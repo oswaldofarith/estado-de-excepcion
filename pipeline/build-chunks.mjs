@@ -191,8 +191,19 @@ function addArea(kind, ring, name) {
   if (kind === 'water') {
     water.push({ p: flat(c), n: name || undefined });
   } else {
+    // el área se guarda en todos los chunks que toca (m:1 en el chunk de su centroide),
+    // así el terreno de los cerros puede pintarse aunque el área venga de un chunk vecino
     const [cx, cz] = centroid(c);
-    getChunk(chunkKey(cx, cz)).areas.push({ k: kind, p: flat(c), n: name || undefined, o: AREA_ORDER[kind] });
+    const main = chunkKey(cx, cz);
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const [x, z] of c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const fp = flat(c);
+    for (let i = Math.floor(x0 / CHUNK); i <= Math.floor(x1 / CHUNK); i++) {
+      for (let j = Math.floor(z0 / CHUNK); j <= Math.floor(z1 / CHUNK); j++) {
+        const k = `${i}_${j}`;
+        getChunk(k).areas.push({ k: kind, p: fp, n: name || undefined, o: AREA_ORDER[kind], m: k === main ? 1 : undefined });
+      }
+    }
   }
   occAreas.push({ kind, ring: c });
 }
