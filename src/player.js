@@ -1,0 +1,117 @@
+// El jugador: caminar, correr, subir y bajar de carros.
+import { makePerson, animatePerson } from './actors.js';
+import { heightAt } from './terrain.js';
+import { input } from './input.js';
+
+const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+const _push = { x: 0, z: 0, hit: false };
+
+export class Player {
+  constructor(scene, world, traffic, x, z) {
+    this.scene = scene; this.world = world; this.traffic = traffic;
+    this.mesh = makePerson(Math.random, { shirt: '#f2f2f2', pants: '#1f2a44', skin: '#a26b47', hair: '#1b1b1b', scale: 1.05 });
+    // guayabera blanca con detalle celeste
+    scene.add(this.mesh);
+    this.pos = { x, z };
+    this.heading = Math.PI; // mirando al oeste, hacia la 9 de Octubre
+    this.vehicle = null;
+    this.speed = 0;
+    this.near = null;
+    this.sync();
+  }
+
+  nearestCar(maxD = 4.5) {
+    let best = null, bd = maxD;
+    for (const v of this.traffic.vehicles) {
+      const d = Math.hypot(v.pos.x - this.pos.x, v.pos.z - this.pos.z) - v.t.L * 0.4;
+      if (d < bd) { bd = d; best = v; }
+    }
+    return best;
+  }
+
+  toggleCar() {
+    if (this.vehicle) {
+      const v = this.vehicle;
+      if (v.absSpeed > 6) return; // demasiado rápido para bajarse
+      // sale por el lado izquierdo; si está bloqueado, por el derecho
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+      for (const s of [-1, 1, 0]) {
+        const x = v.pos.x + fz * s * (v.t.W / 2 + 1.1) - (s === 0 ? fx * (v.t.L / 2 + 1) : 0);
+        const z = v.pos.z - fx * s * (v.t.W / 2 + 1.1) - (s === 0 ? fz * (v.t.L / 2 + 1) : 0);
+        if (!this.world.blocked(x, z)) { this.pos.x = x; this.pos.z = z; break; }
+      }
+      v.driver = null;
+      this.vehicle = null;
+      this.mesh.visible = true;
+      this.heading = v.heading;
+    } else {
+      const v = this.nearestCar();
+      if (!v) return;
+      if (v.driver === 'ai') {
+        // el conductor se baja y se va caminando, sin drama
+        const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+        this.traffic.spawnDriverOut?.(v.pos.x + fz * 2.2, v.pos.z - fx * 2.2);
+        v.ai = null;
+      }
+      v.driver = 'player';
+      this.vehicle = v;
+      this.mesh.visible = false;
+    }
+  }
+
+  update(dt) {
+    if (this.vehicle) {
+      const v = this.vehicle;
+      let throttle = input.throttle, steer = input.steer;
+      if (input.touchMode && input.stickActive) {
+        // en el celular: el carro gira hacia donde apunta el joystick
+        const mag = Math.min(1, Math.hypot(input.moveX, input.moveY));
+        if (mag > 0.15) {
+          const want = Math.atan2(-input.moveY, input.moveX);
+          const diff = angDiff(v.heading, want);
+          const sp = v.speed;
+          if (Math.abs(diff) > 2.4 && sp < 4) { throttle = -mag; steer = Math.max(-1, Math.min(1, -angDiff(v.heading, want + Math.PI) * 2)); }
+          else { throttle = mag; steer = Math.max(-1, Math.min(1, diff * 2.2)); if (sp < 0) steer = -steer; }
+        } else { throttle = 0; steer = 0; }
+      } else if (input.touchMode) { throttle = 0; steer = 0; }
+      v.drive(dt, throttle, steer, input.brake);
+      this.pos.x = v.pos.x; this.pos.z = v.pos.z;
+      this.speed = v.absSpeed;
+    } else {
+      const mx = input.moveX, my = input.moveY;
+      const mag = Math.min(1, Math.hypot(mx, my));
+      const target = mag > 0.1 ? (input.run ? 8.5 : 4.6) * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
+      this.speed += (target - this.speed) * Math.min(1, dt * 10);
+      if (mag > 0.1) {
+        const want = Math.atan2(-my, mx);
+        this.heading += angDiff(this.heading, want) * Math.min(1, dt * 14);
+      }
+      // pendiente: subir los cerros cuesta un poco más
+      const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
+      const slope = (heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x, this.pos.z));
+      const sp = this.speed * (slope > 0 ? Math.max(0.55, 1 - slope * 0.6) : 1);
+      this.pos.x += fx * sp * dt;
+      this.pos.z += fz * sp * dt;
+      this.world.collide(this.pos, 0.45, _push);
+      // empuje de los carros
+      for (const v of this.traffic.vehicles) {
+        const ox = this.pos.x - v.pos.x, oz = this.pos.z - v.pos.z;
+        const vfx = Math.cos(v.heading), vfz = Math.sin(v.heading);
+        const along = ox * vfx + oz * vfz, side = ox * -vfz + oz * vfx;
+        const hl = v.t.L / 2 + 0.4, hw = v.t.W / 2 + 0.4;
+        if (Math.abs(along) < hl && Math.abs(side) < hw) {
+          const pa = hl - Math.abs(along), ps = hw - Math.abs(side);
+          if (ps < pa) { const s = Math.sign(side) || 1; this.pos.x += -vfz * s * ps; this.pos.z += vfx * s * ps; }
+          else { const s = Math.sign(along) || 1; this.pos.x += vfx * s * pa; this.pos.z += vfz * s * pa; }
+        }
+      }
+      animatePerson(this.mesh, this.speed, dt);
+    }
+    this.near = this.vehicle ? null : this.nearestCar();
+    this.sync();
+  }
+  sync() {
+    this.mesh.position.set(this.pos.x, heightAt(this.pos.x, this.pos.z), this.pos.z);
+    this.mesh.rotation.y = -this.heading;
+  }
+}

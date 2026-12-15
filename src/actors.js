@@ -1,0 +1,234 @@
+// Personajes y vehículos: modelos sencillos y física arcade.
+import * as THREE from 'three';
+import { Builder, PRIM, M } from './geom.js';
+import { heightAt } from './terrain.js';
+
+const matActor = new THREE.MeshLambertMaterial({ vertexColors: true });
+export { matActor };
+
+// ---------------- personas ----------------
+const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52'];
+const SHIRT = ['#f4f1e8', '#2d7dd2', '#f2c14e', '#e15554', '#3bb273', '#7768ae', '#ff9f1c', '#ffffff', '#1d3557', '#e84a8a', '#5bc0eb', '#9bc53d'];
+const PANTS = ['#2b2d42', '#3d405b', '#5c4b3a', '#1f4e79', '#6c757d', '#22223b', '#e9e4d8'];
+const HAIR = ['#1b1b1b', '#2e1f14', '#3b2a1a', '#555555', '#140d08'];
+
+const legGeoCache = new Map();
+function legGeo(color) {
+  if (legGeoCache.has(color)) return legGeoCache.get(color);
+  const b = new Builder();
+  b.addGeometry(PRIM.box, M(0, -0.42, 0, 0.2, 0.84, 0.2), color);
+  b.addGeometry(PRIM.box, M(0.05, -0.86, 0, 0.3, 0.1, 0.22), '#222222');
+  const g = b.build();
+  legGeoCache.set(color, g);
+  return g;
+}
+export function makePerson(rnd = Math.random, opts = {}) {
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const skin = opts.skin || pick(SKIN), shirt = opts.shirt || pick(SHIRT), pants = opts.pants || pick(PANTS), hair = opts.hair || pick(HAIR);
+  const b = new Builder();
+  b.addGeometry(PRIM.box, M(0, 1.22, 0, 0.32, 0.62, 0.52), shirt); // torso
+  b.addGeometry(PRIM.box, M(0, 0.95, 0, 0.3, 0.16, 0.48), pants); // cadera
+  b.addGeometry(PRIM.box, M(0, 1.72, 0, 0.28, 0.3, 0.27), skin); // cabeza
+  b.addGeometry(PRIM.box, M(-0.02, 1.88, 0, 0.32, 0.08, 0.3), hair); // pelo
+  b.addGeometry(PRIM.box, M(0.14, 1.75, 0, 0.04, 0.06, 0.18), '#2a2a2a'); // ojos (miran a +x)
+  b.addGeometry(PRIM.box, M(0, 1.2, 0.33, 0.18, 0.6, 0.14), shirt); // brazos
+  b.addGeometry(PRIM.box, M(0, 1.2, -0.33, 0.18, 0.6, 0.14), shirt);
+  b.addGeometry(PRIM.box, M(0, 0.85, 0.33, 0.14, 0.14, 0.12), skin);
+  b.addGeometry(PRIM.box, M(0, 0.85, -0.33, 0.14, 0.14, 0.12), skin);
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(b.build(), matActor);
+  body.castShadow = true;
+  g.add(body);
+  const legL = new THREE.Mesh(legGeo(pants), matActor);
+  const legR = new THREE.Mesh(legGeo(pants), matActor);
+  legL.position.set(0, 0.9, 0.12); legR.position.set(0, 0.9, -0.12);
+  g.add(legL, legR);
+  g.userData = { body, legL, legR, phase: rnd() * 6 };
+  const s = opts.scale || 0.95 + rnd() * 0.12;
+  g.scale.setScalar(s * 1.45); // un poco más grandes para que se lean desde arriba
+  return g;
+}
+export function animatePerson(g, speed, dt) {
+  const u = g.userData;
+  u.phase += dt * (2 + speed * 2.4);
+  const a = Math.sin(u.phase) * Math.min(0.8, speed * 0.18);
+  u.legL.rotation.z = a; u.legR.rotation.z = -a;
+  u.body.position.y = Math.abs(Math.cos(u.phase)) * Math.min(0.06, speed * 0.01);
+}
+
+// ---------------- vehículos ----------------
+export const CAR_TYPES = {
+  sedan: { L: 4.4, W: 1.85, H: 1.45, max: 36, acc: 14, grip: 9, turn: 2.3, mass: 1 },
+  taxi: { L: 4.4, W: 1.85, H: 1.45, max: 34, acc: 13, grip: 9, turn: 2.3, mass: 1 },
+  pickup: { L: 5.2, W: 2.0, H: 1.75, max: 31, acc: 12, grip: 8, turn: 2.0, mass: 1.4 },
+  compact: { L: 3.7, W: 1.7, H: 1.4, max: 32, acc: 15, grip: 10, turn: 2.6, mass: 0.8 },
+  bus: { L: 11, W: 2.6, H: 3.1, max: 24, acc: 6, grip: 7, turn: 1.15, mass: 4 },
+};
+const CAR_COLORS = ['#c0392b', '#ecf0f1', '#2c3e50', '#7f8c8d', '#2980b9', '#bdc3c7', '#16a085', '#8e44ad', '#d35400', '#1e272e', '#f5f6fa', '#273c75', '#44bd32'];
+const BUS_COLORS = ['#e67e22', '#27ae60', '#2980b9', '#c0392b', '#f1c40f'];
+export function randomCarType(rnd = Math.random) {
+  const r = rnd();
+  if (r < 0.3) return 'taxi'; // los taxis amarillos son parte del paisaje guayaquileño
+  if (r < 0.62) return 'sedan';
+  if (r < 0.8) return 'compact';
+  if (r < 0.93) return 'pickup';
+  return 'bus';
+}
+export function makeCarMesh(type, rnd = Math.random) {
+  const t = CAR_TYPES[type];
+  const b = new Builder();
+  const color = type === 'taxi' ? '#f6c90e' : type === 'bus' ? BUS_COLORS[Math.floor(rnd() * BUS_COLORS.length)] : CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)];
+  const glass = '#22313f';
+  const { L, W, H } = t;
+  if (type === 'bus') {
+    b.addGeometry(PRIM.box, M(0, 0.45 + (H - 0.45) / 2, 0, L, H - 0.45, W), color);
+    b.addGeometry(PRIM.box, M(0, H - 0.05, 0, L - 0.4, 0.1, W - 0.3), '#ecf0f1');
+    b.addGeometry(PRIM.box, M(0.3, 1.9, 0, L - 1.2, 0.9, W + 0.02), glass);
+    b.addGeometry(PRIM.box, M(L / 2 - 0.05, 1.8, 0, 0.12, 1.2, W - 0.3), glass);
+    b.addGeometry(PRIM.box, M(0, 1.1, 0, L + 0.02, 0.18, W + 0.02), '#ffffff');
+  } else if (type === 'pickup') {
+    b.addGeometry(PRIM.box, M(0, 0.85, 0, L, 0.75, W), color);
+    b.addGeometry(PRIM.box, M(0.55, 1.55, 0, 1.9, 0.7, W - 0.15), color);
+    b.addGeometry(PRIM.box, M(0.6, 1.55, 0, 1.95, 0.5, W - 0.1), glass);
+    b.addGeometry(PRIM.box, M(-1.45, 1.25, 0, 2.1, 0.06, W - 0.25), '#3a3a3a');
+  } else {
+    const cabL = L * 0.5;
+    b.addGeometry(PRIM.box, M(0, 0.72, 0, L, 0.62, W), color);
+    b.addGeometry(PRIM.box, M(-0.15, 1.27, 0, cabL, 0.5, W - 0.18), color);
+    b.addGeometry(PRIM.box, M(-0.15, 1.25, 0, cabL + 0.05, 0.36, W - 0.12), glass);
+    b.addGeometry(PRIM.box, M(-0.15, 1.53, 0, cabL - 0.3, 0.04, W - 0.3), color);
+    if (type === 'taxi') {
+      b.addGeometry(PRIM.box, M(-0.15, 1.65, 0, 0.5, 0.2, 0.9), '#ffffff');
+      b.addGeometry(PRIM.box, M(0, 0.75, W / 2 + 0.01, 1.6, 0.12, 0.02), '#1e272e');
+      b.addGeometry(PRIM.box, M(0, 0.75, -W / 2 - 0.01, 1.6, 0.12, 0.02), '#1e272e');
+    }
+  }
+  // luces
+  b.addGeometry(PRIM.box, M(L / 2, type === 'bus' ? 0.8 : 0.75, W / 2 - 0.3, 0.06, 0.18, 0.35), '#fffbe0');
+  b.addGeometry(PRIM.box, M(L / 2, type === 'bus' ? 0.8 : 0.75, -W / 2 + 0.3, 0.06, 0.18, 0.35), '#fffbe0');
+  b.addGeometry(PRIM.box, M(-L / 2, type === 'bus' ? 0.8 : 0.78, W / 2 - 0.25, 0.06, 0.16, 0.3), '#c0392b');
+  b.addGeometry(PRIM.box, M(-L / 2, type === 'bus' ? 0.8 : 0.78, -W / 2 + 0.25, 0.06, 0.16, 0.3), '#c0392b');
+  // ruedas
+  const wx = type === 'bus' ? [L / 2 - 1.8, -L / 2 + 2.2] : [L / 2 - 0.85, -L / 2 + 0.85];
+  for (const x of wx) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.36, s * (W / 2 - 0.05), 0.72, 0.28, 0.72, 0, Math.PI / 2), '#1a1a1a');
+  const mesh = new THREE.Mesh(b.build(), matActor);
+  mesh.castShadow = true;
+  const g = new THREE.Group();
+  g.add(mesh);
+  // sombra falsa
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.05, W * 1.1), shadowMat);
+  sh.rotation.x = -Math.PI / 2;
+  sh.position.y = 0.16;
+  g.add(sh);
+  g.userData.body = mesh;
+  return g;
+}
+const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
+
+const _push = { x: 0, z: 0, hit: false };
+export class Vehicle {
+  constructor(world, type, x, z, heading, rnd = Math.random) {
+    this.world = world;
+    this.type = type;
+    this.t = CAR_TYPES[type];
+    this.mesh = makeCarMesh(type, rnd);
+    this.pos = { x, z };
+    this.y = heightAt(x, z);
+    this.heading = heading; // adelante = (cos, sin) en (x,z)
+    this.vel = { x: 0, z: 0 };
+    this.steerVis = 0;
+    this.ai = null;
+    this.driver = null; // 'player' | 'ai' | null
+    this.impact = 0;
+    const L = this.t.L;
+    this.circles = type === 'bus' ? [-3.8, -1.3, 1.3, 3.8] : [-L * 0.28, L * 0.28];
+    this.r = this.t.W / 2 + 0.05;
+    this.sync();
+  }
+  get speed() { return this.vel.x * Math.cos(this.heading) + this.vel.z * Math.sin(this.heading); }
+  get absSpeed() { return Math.hypot(this.vel.x, this.vel.z); }
+
+  // controles: throttle [-1..1], steer [-1..1], brake bool
+  drive(dt, throttle, steer, brake) {
+    const t = this.t;
+    const steps = Math.max(1, Math.ceil((this.absSpeed * dt) / 0.45));
+    const h = dt / steps;
+    this.impact = 0;
+    for (let s = 0; s < steps; s++) {
+      const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
+      const rx = -fz, rz = fx;
+      let vf = this.vel.x * fx + this.vel.z * fz;
+      let vl = this.vel.x * rx + this.vel.z * rz;
+      // aceleración y frenos
+      if (throttle > 0) {
+        if (vf < -0.5) vf += 28 * h * throttle; // frena yendo en reversa
+        else vf += t.acc * throttle * h * (1 - Math.max(0, vf) / t.max);
+      } else if (throttle < 0) {
+        if (vf > 0.5) vf -= 26 * h * -throttle;
+        else vf -= t.acc * 0.6 * -throttle * h * (1 + Math.min(0, vf) / 9);
+      } else vf -= vf * 0.7 * h; // rodadura
+      if (brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 14 * h);
+      vf -= vf * Math.abs(vf) * 0.0012 * h; // aire
+      // giro
+      const sp = Math.abs(vf);
+      const turnK = Math.min(1, sp / 5) / (1 + sp / 28);
+      const dir = vf >= 0 ? 1 : -1;
+      this.heading += steer * t.turn * turnK * dir * h * (brake ? 1.35 : 1);
+      // agarre lateral (el freno de mano lo reduce para derrapar)
+      const grip = brake && sp > 8 ? 1.6 : t.grip;
+      vl *= Math.exp(-grip * h);
+      const nfx = Math.cos(this.heading), nfz = Math.sin(this.heading);
+      this.vel.x = nfx * vf + -nfz * vl;
+      this.vel.z = nfz * vf + nfx * vl;
+      this.integrate(h);
+    }
+    this.steerVis += (steer - this.steerVis) * Math.min(1, dt * 8);
+    this.sync();
+  }
+  integrate(h) {
+    this.pos.x += this.vel.x * h;
+    this.pos.z += this.vel.z * h;
+    // pendiente: los cerros frenan al subir
+    const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
+    const slope = heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x - fx, this.pos.z - fz);
+    this.vel.x -= fx * slope * 2.2 * h;
+    this.vel.z -= fz * slope * 2.2 * h;
+    this.collideWorld();
+  }
+  collideWorld() {
+    const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
+    for (const o of this.circles) {
+      const p = { x: this.pos.x + fx * o, z: this.pos.z + fz * o };
+      this.world.collide(p, this.r, _push);
+      if (_push.hit) {
+        this.pos.x += _push.x; this.pos.z += _push.z;
+        const l = Math.hypot(_push.x, _push.z) || 1;
+        const nx = _push.x / l, nz = _push.z / l;
+        const vn = this.vel.x * nx + this.vel.z * nz;
+        if (vn < 0) {
+          this.vel.x -= nx * vn * 1.3; this.vel.z -= nz * vn * 1.3;
+          this.vel.x *= 0.85; this.vel.z *= 0.85;
+          this.impact = Math.max(this.impact, -vn);
+          // gira un poco al chocar con la esquina
+          const side = Math.sign(o) * (fx * nz - fz * nx);
+          this.heading += side * Math.min(0.25, -vn * 0.012);
+        }
+      }
+    }
+  }
+  sync() {
+    this.y = heightAt(this.pos.x, this.pos.z);
+    const m = this.mesh;
+    m.position.set(this.pos.x, this.y, this.pos.z);
+    m.rotation.set(0, -this.heading, 0);
+    // inclinación con la pendiente
+    const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
+    const L = this.t.L / 2;
+    const pitch = Math.atan2(heightAt(this.pos.x + fx * L, this.pos.z + fz * L) - heightAt(this.pos.x - fx * L, this.pos.z - fz * L), L * 2);
+    const body = m.userData.body;
+    body.rotation.z = pitch;
+    // balanceo al girar
+    const sp = this.speed;
+    body.rotation.x = -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06;
+  }
+}
