@@ -1,0 +1,64 @@
+// Descarga los datos crudos de OpenStreetMap (ODbL) para el BBOX del prototipo.
+// Uso: node pipeline/fetch-osm.mjs  ->  pipeline/raw/osm.json
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { BBOX, OVERPASS } from './config.mjs';
+
+const b = `${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}`;
+// el teleférico (Aerovía) cruza a Durán: lo pedimos con un recuadro más amplio
+const wide = `${BBOX.south - 0.01},${BBOX.west},${BBOX.north + 0.01},${BBOX.east + 0.04}`;
+const query = `[out:json][timeout:180];
+(
+  way["highway"](${b});
+  way["building"](${b});
+  relation["building"](${b});
+  way["building:part"](${b});
+  way["leisure"](${b});
+  relation["leisure"](${b});
+  way["landuse"](${b});
+  relation["landuse"](${b});
+  way["natural"](${b});
+  relation["natural"](${b});
+  way["waterway"](${b});
+  relation["waterway"](${b});
+  way["place"](${b});
+  way["amenity"](${b});
+  way["man_made"](${b});
+  way["railway"](${b});
+  way["aerialway"](${wide});
+  node["aerialway"](${wide});
+  node["tourism"](${b});
+  node["historic"](${b});
+  node["natural"~"tree|peak"](${b});
+  node["amenity"~"place_of_worship|townhall|clock|fountain"](${b});
+  node["man_made"](${b});
+  node["memorial"](${b});
+  node["artwork_type"](${b});
+);
+out body;
+>;
+out skel qt;`;
+
+let lastErr;
+for (const url of OVERPASS) {
+  try {
+    console.log('Consultando', url);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'guayaquil-abierto-pipeline/0.1' },
+      body: 'data=' + encodeURIComponent(query),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    mkdirSync(new URL('./raw/', import.meta.url), { recursive: true });
+    json.fetched_from = url;
+    json.fetched_at = new Date().toISOString();
+    writeFileSync(new URL('./raw/osm.json', import.meta.url), JSON.stringify(json));
+    console.log('OK:', json.elements.length, 'elementos');
+    process.exit(0);
+  } catch (e) {
+    lastErr = e;
+    console.warn('Falló', url, e.message);
+  }
+}
+console.error('No se pudo descargar OSM', lastErr);
+process.exit(1);
