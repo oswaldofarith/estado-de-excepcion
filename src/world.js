@@ -1,0 +1,460 @@
+// Mundo: carga por chunks, mallas fusionadas, colisiones y agua.
+import * as THREE from 'three';
+import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV } from './geom.js';
+import { heightAt, hillsNear, setHills } from './terrain.js';
+import { addRoads } from './graph.js';
+
+const DATA = './data/';
+const COL = {
+  ground: '#cdc6b4', groundHill: '#bdb49c', asphalt: '#4b4e54', major: '#45484e', sidewalk: '#bdb6a8',
+  foot: '#d8cdb6', cycle: '#b8664f', steps: '#cdbb9c',
+  park: '#86b56d', wood: '#4f8b4c', pitch: '#6eab52', parking: '#9b9b98', plaza: '#e0d7c4', pier: '#a2825e',
+  water: '#4f86b0',
+};
+const AREA_Y = { wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, plaza: 0.05, pier: 0.35 };
+const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
+const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
+const FOOT = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor']);
+
+function canvasTex(w, h, draw, repeat = true) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+export class World {
+  constructor(scene, opts) {
+    this.scene = scene;
+    this.radius = opts.radius || 380;
+    this.chunks = new Map();
+    this.queue = [];
+    this.loading = 0;
+    this.exclusions = []; // {x,z,r}: donde van modelos hechos a mano
+    this.nameHooks = []; // {re, fn(building, group)}
+    this.waterSegs = new Map();
+    this.waterPolys = [];
+    this.frameBudget = 1;
+    this.onChunkData = null;
+
+    const windowTex = canvasTex(64, 64, (g) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+      g.fillStyle = '#4d5d70'; g.fillRect(14, 12, 36, 32);
+      g.fillStyle = '#6f8196'; g.fillRect(14, 12, 36, 10);
+      g.fillStyle = '#e6e6e6'; g.fillRect(12, 44, 40, 4);
+    });
+    const roadTex = canvasTex(32, 64, (g) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 32, 64);
+      g.fillStyle = '#f2f2f2'; g.fillRect(15, 0, 2, 34);
+      g.fillStyle = '#c9c9c9'; g.fillRect(0, 0, 1, 64); g.fillRect(31, 0, 1, 64);
+    });
+    roadTex.magFilter = THREE.LinearFilter;
+    const stepsTex = canvasTex(8, 32, (g) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 8, 32);
+      g.fillStyle = '#9d907c'; g.fillRect(0, 26, 8, 6);
+    });
+    // los edificios más altos que la cámara se recortan en el shader (estilo vista cenital)
+    this.roofCap = { value: 1e4 };
+    const build = new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTex });
+    build.onBeforeCompile = (sh) => {
+      sh.uniforms.uRoofCap = this.roofCap;
+      sh.vertexShader = 'uniform float uRoofCap;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = min(transformed.y, uRoofCap);');
+    };
+    this.mat = {
+      build,
+      flat: new THREE.MeshLambertMaterial({ vertexColors: true }),
+      road: new THREE.MeshLambertMaterial({ vertexColors: true, map: roadTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+      steps: new THREE.MeshLambertMaterial({ vertexColors: true, map: stepsTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+      water: new THREE.MeshPhongMaterial({ color: COL.water, shininess: 25, specular: '#2a4a66' }),
+      tree: new THREE.MeshLambertMaterial({ vertexColors: true }),
+    };
+    this.treeGeo = makeTreeGeo();
+    this.palmGeo = makePalmGeo();
+  }
+
+  async init() {
+    const [manifest, water] = await Promise.all([
+      fetch(DATA + 'manifest.json').then((r) => r.json()),
+      fetch(DATA + 'water.json').then((r) => r.json()),
+    ]);
+    this.manifest = manifest;
+    this.C = manifest.chunk;
+    this.bounds = manifest.bounds;
+    setHills(manifest.hills);
+    this.buildWater(water);
+    // suelo infinito de fondo
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshLambertMaterial({ color: COL.ground }));
+    far.rotation.x = -Math.PI / 2;
+    far.position.y = -0.08;
+    this.scene.add(far);
+  }
+
+  buildWater(water) {
+    const b = new Builder();
+    const B = this.bounds;
+    const onBorder = (x1, z1, x2, z2) =>
+      (Math.abs(x1 - x2) < 0.5 && (Math.abs(x1 - B.minX) < 1 || Math.abs(x1 - B.maxX) < 1)) ||
+      (Math.abs(z1 - z2) < 0.5 && (Math.abs(z1 - B.minZ) < 1 || Math.abs(z1 - B.maxZ) < 1));
+    const rail = new Builder();
+    const railC = new THREE.Color('#ece9e2');
+    this.riverEdge = [];
+    for (const w of water) {
+      addFlatPolygon(b, w.p, 0.02, '#ffffff');
+      this.waterPolys.push(w.p);
+      const n = w.p.length / 2;
+      const big = n > 60;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const x1 = w.p[i * 2], z1 = w.p[i * 2 + 1], x2 = w.p[j * 2], z2 = w.p[j * 2 + 1];
+        if (onBorder(x1, z1, x2, z2)) continue;
+        this.addSeg(this.waterSegs, x1, z1, x2, z2);
+        if (big) {
+          this.riverEdge.push([x1, z1, x2, z2]);
+          // baranda del malecón
+          const len = Math.hypot(x2 - x1, z2 - z1);
+          const ry = Math.atan2(-(z2 - z1), x2 - x1);
+          rail.addGeometry(PRIM.box, M((x1 + x2) / 2, 0.55, (z1 + z2) / 2, len + 0.2, 1.1, 0.35, ry), railC);
+        }
+      }
+    }
+    const mesh = new THREE.Mesh(b.build(), this.mat.water);
+    mesh.receiveShadow = true;
+    this.scene.add(mesh);
+    if (!rail.empty) this.scene.add(new THREE.Mesh(rail.build(), this.mat.flat));
+    this.waterMesh = mesh;
+  }
+
+  setRoofCap(y) { this.roofCap.value = y; }
+
+  inWater(x, z) {
+    for (const p of this.waterPolys) if (pointInFlat(x, z, p)) return true;
+    return false;
+  }
+
+  addSeg(map, x1, z1, x2, z2) {
+    const S = 8;
+    const i0 = Math.floor((Math.min(x1, x2) - 2) / S), i1 = Math.floor((Math.max(x1, x2) + 2) / S);
+    const j0 = Math.floor((Math.min(z1, z2) - 2) / S), j1 = Math.floor((Math.max(z1, z2) + 2) / S);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = i * 100003 + j;
+      let l = map.get(k);
+      if (!l) map.set(k, (l = []));
+      l.push(x1, z1, x2, z2);
+    }
+  }
+
+  // empuja un círculo fuera de edificios y agua; devuelve el vector de empuje total
+  collide(pos, r, out = { x: 0, z: 0, hit: false }) {
+    out.x = 0; out.z = 0; out.hit = false;
+    const S = 8;
+    const ci = Math.floor(pos.x / this.C), cj = Math.floor(pos.z / this.C);
+    const maps = [this.waterSegs];
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const c = this.chunks.get(`${ci + di}_${cj + dj}`);
+      if (c && c.segs) maps.push(c.segs);
+    }
+    for (let iter = 0; iter < 2; iter++) {
+      const i0 = Math.floor((pos.x - r) / S), i1 = Math.floor((pos.x + r) / S);
+      const j0 = Math.floor((pos.z - r) / S), j1 = Math.floor((pos.z + r) / S);
+      let moved = false;
+      for (const map of maps) {
+        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+          const l = map.get(i * 100003 + j);
+          if (!l) continue;
+          for (let k = 0; k < l.length; k += 4) {
+            const ax = l[k], az = l[k + 1], bx = l[k + 2], bz = l[k + 3];
+            const dx = bx - ax, dz = bz - az;
+            const L2 = dx * dx + dz * dz || 1;
+            let t = ((pos.x - ax) * dx + (pos.z - az) * dz) / L2;
+            t = t < 0 ? 0 : t > 1 ? 1 : t;
+            const px = ax + dx * t, pz = az + dz * t;
+            let ex = pos.x - px, ez = pos.z - pz;
+            const d2 = ex * ex + ez * ez;
+            if (d2 < r * r) {
+              let d = Math.sqrt(d2);
+              if (d < 1e-4) { ex = dz; ez = -dx; d = Math.hypot(ex, ez) || 1; }
+              const push = r - d;
+              pos.x += (ex / d) * push; pos.z += (ez / d) * push;
+              out.x += (ex / d) * push; out.z += (ez / d) * push;
+              out.hit = true; moved = true;
+            }
+          }
+        }
+      }
+      if (!moved) break;
+    }
+    // límites del mundo
+    const B = this.bounds;
+    if (pos.x < B.minX + r) { out.x += B.minX + r - pos.x; pos.x = B.minX + r; out.hit = true; }
+    if (pos.x > B.maxX - r) { out.x += B.maxX - r - pos.x; pos.x = B.maxX - r; out.hit = true; }
+    if (pos.z < B.minZ + r) { out.z += B.minZ + r - pos.z; pos.z = B.minZ + r; out.hit = true; }
+    if (pos.z > B.maxZ - r) { out.z += B.maxZ - r - pos.z; pos.z = B.maxZ - r; out.hit = true; }
+    return out;
+  }
+
+  // ¿el punto está dentro de algún edificio cargado?
+  blocked(x, z, margin = 0) {
+    const ci = Math.floor(x / this.C), cj = Math.floor(z / this.C);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const c = this.chunks.get(`${ci + di}_${cj + dj}`);
+      if (!c || !c.solid) continue;
+      for (const b of c.solid) {
+        if (x < b.x0 - margin || x > b.x1 + margin || z < b.z0 - margin || z > b.z1 + margin) continue;
+        if (pointInFlat(x, z, b.p)) return true;
+      }
+    }
+    return this.inWater(x, z);
+  }
+
+  update(px, pz) {
+    const C = this.C;
+    const R = this.radius;
+    const want = new Set();
+    const i0 = Math.floor((px - R) / C), i1 = Math.floor((px + R) / C);
+    const j0 = Math.floor((pz - R) / C), j1 = Math.floor((pz + R) / C);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const k = `${i}_${j}`;
+      if (!(k in this.manifest.chunks)) continue;
+      const cx = (i + 0.5) * C, cz = (j + 0.5) * C;
+      if (Math.hypot(cx - px, cz - pz) < R + C * 0.71) want.add(k);
+    }
+    for (const k of want) {
+      if (!this.chunks.has(k)) {
+        const [i, j] = k.split('_').map(Number);
+        const ch = { key: k, i, j, state: 'loading', dist: Math.hypot((i + 0.5) * C - px, (j + 0.5) * C - pz) };
+        this.chunks.set(k, ch);
+        this.load(ch);
+      }
+    }
+    // construye las mallas pendientes, las más cercanas primero
+    const ready = [...this.chunks.values()].filter((c) => c.state === 'data');
+    ready.sort((a, b) => Math.hypot((a.i + 0.5) * C - px, (a.j + 0.5) * C - pz) - Math.hypot((b.i + 0.5) * C - px, (b.j + 0.5) * C - pz));
+    for (let n = 0; n < Math.min(this.frameBudget, ready.length); n++) this.build(ready[n]);
+    // descarga lo que quedó lejos
+    for (const [k, c] of this.chunks) {
+      const d = Math.hypot((c.i + 0.5) * C - px, (c.j + 0.5) * C - pz);
+      if (d > R + C * 1.6 && c.state === 'built') this.unload(c);
+    }
+  }
+
+  get pending() { let n = 0; for (const c of this.chunks.values()) if (c.state !== 'built') n++; return n; }
+
+  async load(ch) {
+    try {
+      const data = await fetch(`${DATA}chunks/${ch.key}.json`).then((r) => r.json());
+      if (ch.state !== 'loading') return;
+      ch.data = data;
+      ch.state = 'data';
+      addRoads(ch.key, data.roads);
+      if (this.onChunkData) this.onChunkData(ch);
+    } catch (e) {
+      console.warn('chunk', ch.key, e);
+      this.chunks.delete(ch.key);
+    }
+  }
+
+  unload(ch) {
+    if (ch.group) {
+      this.scene.remove(ch.group);
+      ch.group.traverse((o) => { if (o.geometry && o.geometry !== this.treeGeo && o.geometry !== this.palmGeo) o.geometry.dispose(); });
+    }
+    this.chunks.delete(ch.key);
+  }
+
+  isExcluded(cx, cz) {
+    for (const e of this.exclusions) if (Math.hypot(cx - e.x, cz - e.z) < e.r) return true;
+    return false;
+  }
+
+  build(ch) {
+    const d = ch.data;
+    const C = this.C;
+    const x0 = ch.i * C, z0 = ch.j * C, x1 = x0 + C, z1 = z0 + C;
+    const group = new THREE.Group();
+    const hilly = hillsNear(x0, z0, x1, z1);
+    const hfn = hilly ? heightAt : null;
+    const flat = new Builder();
+    const roads = new Builder();
+    const steps = new Builder();
+    const builds = new Builder();
+
+    // --- suelo ---
+    const drapedAreas = d.areas.filter((a) => a.k !== 'pier' && areaTouchesHill(a.p));
+    if (hilly || drapedAreas.length) {
+      const N = 40, S = C / N;
+      const base = flat.count;
+      const gc = new THREE.Color();
+      for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+        const x = x0 + i * S, z = z0 + j * S;
+        const y = heightAt(x, z);
+        let kind = null;
+        for (const a of drapedAreas) if (pointInFlat(x, z, a.p)) kind = a.k;
+        gc.set(kind ? COL[kind] : y > 3 ? COL.groundHill : COL.ground);
+        // normal aproximada
+        const e = 1.5;
+        const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e);
+        const nl = Math.hypot(nx, 2 * e, nz);
+        flat.vert(x, y, z, nx / nl, (2 * e) / nl, nz / nl, gc);
+      }
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const a = base + j * (N + 1) + i;
+        flat.idx.push(a, a + N + 1, a + 1, a + 1, a + N + 1, a + N + 2);
+      }
+    } else {
+      const g = new THREE.Color(COL.ground);
+      const a = flat.vert(x0, 0, z0, 0, 1, 0, g), b = flat.vert(x1, 0, z0, 0, 1, 0, g);
+      const c = flat.vert(x1, 0, z1, 0, 1, 0, g), e = flat.vert(x0, 0, z1, 0, 1, 0, g);
+      flat.idx.push(a, e, c, a, c, b);
+    }
+    // --- áreas planas (parques, plazas) ---
+    for (const a of d.areas) {
+      if (!a.m) continue;
+      if (a.k !== 'pier' && areaTouchesHill(a.p)) continue;
+      addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
+      if (a.k === 'pier') addPierSides(flat, a.p);
+    }
+
+    // --- calles ---
+    const step = hilly ? 5 : 0;
+    for (const r of d.roads) {
+      if (DRIVE.has(r.t)) addRibbon(flat, r.p, r.w + 3.4, 0.06, COL.sidewalk, { hfn, step });
+    }
+    for (const r of d.roads) {
+      if (DRIVE.has(r.t)) {
+        const marked = MARKED.has(r.t) && !r.o && r.w >= 9;
+        addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step, vScale: marked ? 9 : 0 });
+      } else if (r.t === 'steps') {
+        addRibbon(steps, r.p, r.w, 0.14, COL.steps, { hfn, step: hilly ? 2 : 0, vScale: 0.55, caps: false });
+      } else if (r.t === 'cycleway') {
+        addRibbon(flat, r.p, r.w, 0.085, COL.cycle, { hfn, step });
+      } else if (FOOT.has(r.t)) {
+        addRibbon(flat, r.p, r.w, 0.08, COL.foot, { hfn, step });
+      }
+    }
+
+    // --- edificios ---
+    ch.segs = new Map();
+    ch.solid = [];
+    for (const b of d.buildings) {
+      let cx = 0, cz = 0, bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
+      const n = b.p.length / 2;
+      for (let i = 0; i < b.p.length; i += 2) {
+        cx += b.p[i]; cz += b.p[i + 1];
+        bx0 = Math.min(bx0, b.p[i]); bx1 = Math.max(bx1, b.p[i]); bz0 = Math.min(bz0, b.p[i + 1]); bz1 = Math.max(bz1, b.p[i + 1]);
+      }
+      cx /= n; cz /= n;
+      if (this.isExcluded(cx, cz)) continue;
+      let hooked = false;
+      if (b.n) for (const h of this.nameHooks) if (h.re.test(b.n)) { h.fn(b, group, { cx, cz }); hooked = true; break; }
+      let base = 0, top = b.h;
+      if (hilly) {
+        let mn = Infinity;
+        for (let i = 0; i < b.p.length; i += 2) mn = Math.min(mn, heightAt(b.p[i], b.p[i + 1]));
+        base = mn - 0.4;
+        top = heightAt(cx, cz) + b.h;
+      }
+      if (!hooked) {
+        if (b.r) addPrism(builds, b.p, base + b.h - 0.7, base + b.h, '#d8d8d2', b.rc, { windows: false });
+        else addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
+      }
+      if (!b.r) {
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          this.addSeg(ch.segs, b.p[i * 2], b.p[i * 2 + 1], b.p[j * 2], b.p[j * 2 + 1]);
+        }
+        ch.solid.push({ p: b.p, x0: bx0, x1: bx1, z0: bz0, z1: bz1 });
+      }
+    }
+
+    const add = (b, mat, shadow) => {
+      if (b.empty) return;
+      const m = new THREE.Mesh(b.build(), mat);
+      m.receiveShadow = true;
+      if (shadow) m.castShadow = true;
+      m.matrixAutoUpdate = false;
+      group.add(m);
+    };
+    add(flat, this.mat.flat);
+    add(roads, this.mat.road);
+    add(steps, this.mat.steps);
+    add(builds, this.mat.build, true);
+
+    // --- árboles ---
+    if (d.trees.length) {
+      const n = d.trees.length / 2;
+      const palms = [], round = [];
+      for (let i = 0; i < n; i++) {
+        const x = d.trees[i * 2], z = d.trees[i * 2 + 1];
+        const hsh = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+        (hsh < 0.38 ? palms : round).push([x, z, hsh]);
+      }
+      const mk = (list, geo) => {
+        if (!list.length) return;
+        const im = new THREE.InstancedMesh(geo, this.mat.tree, list.length);
+        list.forEach(([x, z, h], i) => {
+          const s = 0.75 + h * 0.6;
+          im.setMatrixAt(i, M(x, heightAt(x, z), z, s, s * (0.9 + h * 0.3), s, h * 10));
+        });
+        im.castShadow = true;
+        im.computeBoundingSphere();
+        group.add(im);
+      };
+      mk(round, this.treeGeo);
+      mk(palms, this.palmGeo);
+    }
+
+    this.scene.add(group);
+    ch.group = group;
+    ch.state = 'built';
+    ch.hilly = hilly;
+  }
+}
+
+export function pointInFlat(x, z, p) {
+  let inside = false;
+  const n = p.length / 2;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function areaTouchesHill(p) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
+  return hillsNear(x0, z0, x1, z1);
+}
+function addPierSides(b, p) {
+  const n = p.length / 2;
+  const c = new THREE.Color('#7d6448');
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const ax = p[i * 2], az = p[i * 2 + 1], bx = p[j * 2], bz = p[j * 2 + 1];
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 0.1) continue;
+    b.addGeometry(PRIM.box, M((ax + bx) / 2, 0.15, (az + bz) / 2, len, 0.4, 0.2, Math.atan2(-(bz - az), bx - ax)), c);
+  }
+}
+
+function makeTreeGeo() {
+  const b = new Builder();
+  b.addGeometry(PRIM.cyl6, M(0, 1.6, 0, 0.5, 3.2, 0.5), '#6b4f35');
+  b.addGeometry(PRIM.ico, M(0, 4.6, 0, 5.2, 4.2, 5.2), '#3f7f3a');
+  b.addGeometry(PRIM.ico, M(0.9, 5.6, 0.4, 3.4, 3, 3.4, 0.7), '#4f9443');
+  return b.build();
+}
+function makePalmGeo() {
+  const b = new Builder();
+  b.addGeometry(PRIM.cyl6, M(0, 4, 0, 0.45, 8, 0.45), '#8a7457');
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2;
+    b.addGeometry(PRIM.box, M(Math.cos(a) * 1.7, 7.7, Math.sin(a) * 1.7, 3.6, 0.12, 0.9, -a, 0, -0.35), k % 2 ? '#3d8a3a' : '#4c9c3f');
+  }
+  b.addGeometry(PRIM.ico, M(0, 8, 0, 0.9, 0.9, 0.9), '#6d5a3a');
+  return b.build();
+}
+export { COL };
