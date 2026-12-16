@@ -44,7 +44,7 @@ for (const url of OVERPASS) {
     console.log('Consultando', url);
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'guayaquil-abierto-pipeline/0.1' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'estado-de-excepcion-pipeline/0.1' },
       body: 'data=' + encodeURIComponent(query),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
