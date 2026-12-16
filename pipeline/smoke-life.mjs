@@ -65,10 +65,10 @@ for (let k = 0; k < 30 * 120; k++) {
       // nunca se sale de su calzada; tras una parada vuelve al centro de a poco
       if (D.st === 'cruise' && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(Math.abs(b.pos.z) - 7));
       maxStuck = Math.max(maxStuck, b.ai.stuck);
-      if (b.ai.stuck > 20 && !told++) {
+      if (b.ai.stuck > 9 && !told++) {
         const near = traffic.vehicles.filter((o) => o !== b && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 30)
-          .map((o) => `${o.type} (${o.pos.x.toFixed(0)}, ${o.pos.z.toFixed(1)}) v ${o.ai ? o.ai.speed.toFixed(1) : '-'} ${o.dock ? o.dock.st : ''}`);
-        console.log(`atascado: ${b.type} ${b.route.r.name} en (${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}) ${D.st}; cerca: ${near.join(' | ')}`);
+          .map((o) => `${o.type} (${o.pos.x.toFixed(0)}, ${o.pos.z.toFixed(1)}) v ${o.ai ? o.ai.speed.toFixed(1) : '-'} rumbo ${(o.heading * 57.3).toFixed(0)}° ${o.ai ? 'parado ' + o.ai.stuck.toFixed(1) : ''} ${o.dock ? o.dock.st : ''}`);
+        console.log(`atascado: ${b.type} ${b.route.r.name} en (${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}) ${D.st} rumbo ${(b.heading * 57.3).toFixed(0)}°; cerca: ${near.join(' | ')}`);
       }
       if (Math.cos(b.heading) * (b.route.r.name === 'Prueba este' ? 1 : -1) < -0.5) wrongWay++;
     }
