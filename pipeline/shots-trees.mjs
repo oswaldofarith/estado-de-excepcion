@@ -33,7 +33,7 @@ async function shot(page, cam) {
     const cam2 = new T(c.fov || 50, innerWidth / innerHeight, 1, 3000);
     cam2.position.set(c.p[0], c.p[1], c.p[2]);
     cam2.lookAt(c.t[0], c.t[1], c.t[2]);
-    g.world.forest.uni.uTreeP.value.set(c.t[0], -1e4, c.t[2]); // sin copas transparentes
+    g.world.forest.uni.uTreeP.value.set(0, 1e5, 0); // sin copas transparentes
     g.renderer.render(g.scene, cam2);
     return g.renderer.domElement.toDataURL('image/png');
   }, cam);
@@ -71,7 +71,8 @@ for (const size of sizes) {
       // las 13 especies en fila, en una explanada cerca del jugador
       const p = info.pos;
       await page.evaluate(([x, z]) => window.__gye.world.forest.showroom(x, z), [p[0] + 400, p[1] + 400]);
-      await page.evaluate(([x, z]) => window.__gye.world.forest.rebuild(x, z), [p[0] + 400, p[1] + 400]);
+      // todos con el modelo de detalle (de cerca)
+      await page.evaluate(([x, z]) => { const f = window.__gye.world.forest; f.near = 1e5; f.rebuild(x, z); }, [p[0] + 400, p[1] + 400]);
       const sx = p[0] + 400, sz = p[1] + 400;
       fs.writeFileSync(`${out}/${size.name}-especies.png`, await shot(page, { p: [sx, 16, sz + 95], t: [sx, 7, sz + 10], fov: 55 }));
       fs.writeFileSync(`${out}/${size.name}-especies-izq.png`, await shot(page, { p: [sx - 36, 8, sz + 40], t: [sx - 36, 7, sz], fov: 60 }));

@@ -57,8 +57,10 @@ function petals(b, r, col) {
 function frond(b, y, a, r1, l1, r2, l2, col, hi) {
   const c = Math.cos(a), s = Math.sin(a);
   if (hi) {
-    b.addGeometry(PRIM.box, M(c * r1, y + 0.25, s * r1, l1, 0.08, 0.95, -a, 0, 0.3), col);
-    b.addGeometry(PRIM.box, M(c * r2, y - 0.2, s * r2, l2, 0.08, 0.85, -a, 0, -0.6), col);
+    // la hoja sube, se arquea y cuelga
+    b.addGeometry(PRIM.box, M(c * r1, y + 0.3, s * r1, l1, 0.08, 0.95, -a, 0, 0.42), col);
+    b.addGeometry(PRIM.box, M(c * r2, y - 0.15, s * r2, l2, 0.08, 0.85, -a, 0, -0.55), col);
+    b.addGeometry(PRIM.box, M(c * (r2 + l2 * 0.62), y - 1.05, s * (r2 + l2 * 0.62), l2 * 0.5, 0.07, 0.6, -a, 0, -1.15), col);
   } else {
     b.addGeometry(PRIM.box, M(c * (r1 + r2) / 2, y, s * (r1 + r2) / 2, l1 + l2 * 0.8, 0.1, 0.95, -a, 0, -0.18), col);
   }
@@ -92,11 +94,11 @@ export const MODELS = [
       // pisos de ramas horizontales en zigzag, el follaje oscuro y apretado
       const n = H ? 4 : 2;
       for (let k = 0; k < n; k++) {
-        const t = k / (n - 1 || 1), y = 3.4 + t * 4.8, w = 6.6 - t * 4.2, zz = (k % 2 ? 0.45 : -0.45) * (H ? 1 : 0);
+        const t = k / (n - 1 || 1), y = 3.4 + t * 4.8, w = 6.4 - t * 2.4, zz = (k % 2 ? 0.7 : -0.7) * (H ? 1 : 0);
         if (H && k < 3) for (const [x, , z] of ring(3, w * 0.38, 0, k)) limb(b, [0, y - 0.3, 0], [x, y, z], 0.14, 0.07, '#4b4038', 4);
         blob(b, zz, y, -zz, w, 1.5, w * 0.92, k % 2 ? '#3a5d31' : '#2f4f2a', H, k * 0.9);
       }
-      if (H) blob(b, 0, 9, 0, 1.6, 1.2, 1.6, '#3f6634', H);
+      if (H) blob(b, 0.3, 9, -0.2, 3, 1.3, 3, '#3f6634', H);
     },
   },
   {
@@ -138,7 +140,7 @@ export const MODELS = [
         // racimos de flores amarillas en la parte de arriba
         for (let k = 0; k < 10; k++) {
           const a = k * 2.39, e = 0.25 + (k % 4) * 0.18;
-          blob(b, Math.cos(a) * 3.1 * Math.cos(e), 6.1 + Math.sin(e) * 2.6, Math.sin(a) * 3.1 * Math.cos(e), 1, 0.7, 1, k % 3 ? '#f0c419' : '#f6d64a', false, a);
+          blob(b, Math.cos(a) * 3.1 * Math.cos(e), 6.1 + Math.sin(e) * 2.6, Math.sin(a) * 3.1 * Math.cos(e), 1.6, 1.1, 1.6, k % 3 ? '#f0c419' : '#f6d64a', false, a);
         }
       } else {
         blob(b, 0, 6, 0, 6.6, 5.6, 6.6, '#558f39', H);
