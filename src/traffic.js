@@ -199,7 +199,8 @@ export class Traffic {
     v.vel.x = nfx * ai.speed; v.vel.z = nfz * ai.speed;
     v.pos.x += v.vel.x * dt; v.pos.z += v.vel.z * dt;
     v.steerVis = angDiff(v.heading, want) * 0.8;
-    ai.stuck = ai.speed < 0.3 ? ai.stuck + dt : 0;
+    // detenido sin querer (el bus parado en el andén no cuenta)
+    ai.stuck = ai.speed < 0.3 && !(v.dock && v.dock.st === 'dwell') ? ai.stuck + dt : 0;
     v.sync();
     return true;
   }
