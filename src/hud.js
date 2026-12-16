@@ -151,6 +151,9 @@ const ZONES = [
   ['Barrio Orellana', -2.1848, -79.8934, 380], ['Barrio Garay', -2.1896, -79.8978, 420],
   ['Ciudadela Ferroviaria', -2.1870, -79.9028, 300], ['Ciudadela Bellavista', -2.1826, -79.9110, 600],
   ['El Paraíso', -2.1689, -79.9233, 450], ['Barrio Puerto Lisa', -2.2049, -79.9131, 600],
+  ['Alborada', -2.1365, -79.9010, 720], ['Sauces', -2.1235, -79.8955, 640],
+  ['Brisas del Río', -2.1295, -79.8845, 240], ['Acuarela del Río', -2.1335, -79.8835, 240],
+  ['La Puntilla (Samborondón)', -2.1525, -79.8615, 520], ['Durán', -2.1650, -79.8455, 380],
 ];
 let zonesXZ = null;
 function zoneName(x, z, world) {
@@ -162,6 +165,7 @@ function zoneName(x, z, world) {
     zonesXZ = ZONES.map(([n, lat, lon, r]) => ({ n, x: (lon - o.lon) * KX, z: (o.lat - lat) * KZ, r }));
   }
   if (x < -1200 && world.inWater(x, z)) return 'Estero Salado';
+  if (z < -3500 && x > -1200 && world.inWater(x, z)) return x > 2300 ? 'Río Babahoyo' : 'Río Daule';
   // el barrio más cercano (si está razonablemente cerca)
   let best = null, bd = 1.7;
   for (const zn of zonesXZ) {

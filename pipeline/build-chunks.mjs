@@ -7,7 +7,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { BBOX, ORIGIN, CHUNK } from './config.mjs';
+import { BBOX, ORIGIN, CHUNK, KEEP } from './config.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -27,6 +27,13 @@ const [minX, minZ] = proj(BBOX.north, BBOX.west);
 const [maxX, maxZ] = proj(BBOX.south, BBOX.east);
 const MARGIN = 2;
 const inBox = (x, z, m = 0) => x >= minX - m && x <= maxX + m && z >= minZ - m && z <= maxZ + m;
+// zonas que se guardan (KEEP): rectángulos y círculos; afuera solo quedan el agua y los puentes
+const keepZones = KEEP.map((k) => {
+  if (k.r) { const [x, z] = proj(k.lat, k.lon); return { x, z, r: k.r }; }
+  const [x0, z0] = proj(k.north, k.west), [x1, z1] = proj(k.south, k.east);
+  return { x0, z0, x1, z1 };
+});
+const keep = (x, z) => keepZones.some((k) => (k.r ? Math.hypot(x - k.x, z - k.z) < k.r : x >= k.x0 && x <= k.x1 && z >= k.z0 && z <= k.z1));
 
 // generador pseudoaleatorio determinista (mulberry32)
 function rng(seed) {
@@ -171,6 +178,7 @@ function areaKind(t) {
   if (t.aeroway === 'aerodrome') return 'airfield';
   if (t.landuse === 'retail' && t.name && MALL_RE.test(t.name)) return 'parking';
   if (['school', 'university', 'college'].includes(t.amenity)) return 'campus';
+  if (t.landuse === 'retail' && t.name && PLAZA_RE.test(t.name)) return 'plaza';
   return null;
 }
 const AREA_ORDER = { airfield: 0.5, campus: 1.5, wood: 1, park: 2, pitch: 3, parking: 3, apron: 3.5, plaza: 4, pier: 5, water: 0 };
@@ -192,6 +200,8 @@ const areaName = (id, t) => {
 const campusRings = []; // {ring, e, n, x0..z1}
 // centros comerciales y el terminal: su terreno es parqueadero y el edificio lo pone el juego
 const MALL_RE = /^(San Marino|Mall del Sol|Terminal Terrestre de Guayaquil)/i;
+// plazas comerciales y el mercado del norte: piso de plaza, sin relleno ni árboles (los locales los pone el juego)
+const PLAZA_RE = /^(Garzocentro|CC\. Plaza Mayor|Mercado Municipal - Sauces 9)/i;
 
 // zonas especiales
 const LAS_PENAS = proj(-2.1818, -79.8762);
@@ -212,6 +222,7 @@ function addArea(kind, ring, name, edu) {
   if (c.length < 3) return;
   const a = Math.abs(ringArea(c));
   if (a < 4) return;
+  if (kind !== 'water' && !keep(...centroid(c))) return;
   if (kind === 'water') {
     water.push({ p: flat(c), n: name || undefined });
   } else {
@@ -230,7 +241,7 @@ function addArea(kind, ring, name, edu) {
     }
     if (kind === 'campus') campusRings.push({ ring: c, e: edu, n: name, x0, z0, x1, z1, a, fp });
   }
-  occAreas.push({ kind, ring: c });
+  occAreas.push({ kind, ring: c, bare: !!(name && PLAZA_RE.test(name)) });
 }
 for (const w of ways.values()) {
   const t = w.tags;
@@ -294,12 +305,16 @@ for (const w of ways.values()) {
     }
     continue;
   }
+  // un puente fuera de las zonas se guarda solo si alguno de sus extremos toca una zona
+  const wayKept = pts.some((q) => q && keep(q[0], q[1]));
   let cur = null, curKey = null;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1];
     if (!a || !b) { cur = null; continue; }
     if (!inBox(a[0], a[1], 40) && !inBox(b[0], b[1], 40)) { cur = null; continue; }
-    roadSegs.push({ a, b, w: width, drive, type, name: t.name || '' });
+    const isBridge = !!(t.bridge && t.bridge !== 'no');
+    if (isBridge ? !wayKept : !keep(a[0], a[1]) && !keep(b[0], b[1])) { cur = null; continue; }
+    roadSegs.push({ a, b, w: width, drive, type, name: t.name || '', bridge: isBridge });
     const k = chunkKey((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     if (cur && k === curKey) cur.p.push(r1(b[0]), r1(b[1]));
     else {
@@ -479,7 +494,7 @@ function addBuilding(id, t, ring) {
   if (a < 0) ring = ring.slice().reverse();
   a = Math.abs(a);
   const [cx, cz] = centroid(ring);
-  if (!inBox(cx, cz)) return;
+  if (!inBox(cx, cz) || !keep(cx, cz)) return;
   const LM = LANDMARKS[id];
   if (!LM && underLandmark(cx, cz)) return;
   const R = rng(id);
@@ -611,8 +626,8 @@ const PROFILES = {
   avenida: { lot: [9, 9], depth: [14, 14], tall: 0.08, lv: [2, 4], hi: [7, 8], pal: PALETTE, tallPal: GLASS },
   barrio: { lot: [7, 6], depth: [11, 10], tall: 0.025, lv: [1, 2], hi: [3, 3], pal: HOUSE },
 };
-const TOWER_RE = /Orellana|Juan Tanca Marengo|Joaqu[ií]n Orrantia|Benjam[ií]n Carri[oó]n|Luis Orrantia/i;
-const SHOP_RE = /V[ií]ctor Emilio Estrada/i;
+const TOWER_RE = /Orellana|Juan Tanca Marengo|Joaqu[ií]n Orrantia|Benjam[ií]n Carri[oó]n|Luis Orrantia|Avenida Samborond[oó]n/i;
+const SHOP_RE = /V[ií]ctor Emilio Estrada|Rodolfo Baquerizo|Guillermo Pareja|Isidro Ayora|Antonio Parra Velasco/i;
 function profileFor(seg, z) {
   if (z > NORTH_Z) return null;
   if (TOWER_RE.test(seg.name)) return PROFILES.torres;
@@ -636,6 +651,7 @@ for (const s of roadSegs) {
     while (t < len - 4) {
       const mid = s.a;
       const cx = mid[0] + ux * t, cz = mid[1] + uz * t;
+      if (!keep(cx, cz)) { t += 6; continue; }
       const penas = nearPenas(cx, cz);
       const prof = penas ? null : profileFor(s, cz);
       const lotW = penas ? 6 + R() * 4 : prof ? prof.lot[0] + R() * prof.lot[1] : 8 + R() * 9;
@@ -780,7 +796,7 @@ let trees = 0;
 for (const n of nodes.values()) {
   if (n.tags && n.tags.natural === 'tree') {
     const [x, z] = proj(n.lat, n.lon);
-    if (inBox(x, z)) { getChunk(chunkKey(x, z)).trees.push(r1(x), r1(z)); trees++; }
+    if (inBox(x, z) && keep(x, z)) { getChunk(chunkKey(x, z)).trees.push(r1(x), r1(z)); trees++; }
   }
 }
 for (const w of ways.values()) {
@@ -791,12 +807,12 @@ for (const w of ways.values()) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     for (let s = 0; s < len; s += 9) {
       const x = a[0] + ((b[0] - a[0]) * s) / len, z = a[1] + ((b[1] - a[1]) * s) / len;
-      if (inBox(x, z)) { getChunk(chunkKey(x, z)).trees.push(r1(x), r1(z)); trees++; }
+      if (inBox(x, z) && keep(x, z)) { getChunk(chunkKey(x, z)).trees.push(r1(x), r1(z)); trees++; }
     }
   }
 }
 for (const a of occAreas) {
-  if (a.kind !== 'park' && a.kind !== 'wood' && a.kind !== 'plaza') continue;
+  if ((a.kind !== 'park' && a.kind !== 'wood' && a.kind !== 'plaza') || a.bare) continue;
   const area = Math.abs(ringArea(a.ring));
   const dens = a.kind === 'wood' ? 70 : a.kind === 'park' ? 160 : 450;
   const n = Math.min(400, Math.floor(area / dens));
@@ -814,7 +830,7 @@ for (const a of occAreas) {
 }
 
 // palmeras a los lados (y en el parterre) de las avenidas principales
-const PALM_RE = /Am[eé]ricas|Orellana|Avenida Kennedy|V[ií]ctor Emilio Estrada|Juan Tanca Marengo|Carlos Julio Arosemena|Pedro Men[eé]ndez|Las Monjas|Del Periodista|San Jorge|Malec[oó]n/i;
+const PALM_RE = /Am[eé]ricas|Orellana|Avenida Kennedy|V[ií]ctor Emilio Estrada|Juan Tanca Marengo|Carlos Julio Arosemena|Pedro Men[eé]ndez|Narcisa de Jes[uú]s|Las Monjas|Del Periodista|San Jorge|Malec[oó]n/i;
 let palms = 0;
 for (const s of roadSegs) {
   if (!s.drive || !PALM_RE.test(s.name)) continue;
@@ -826,7 +842,7 @@ for (const s of roadSegs) {
     const off = s.w / 2 + 2.2;
     for (let t = 6 + hash(Math.round(s.a[0] * 7 + side)) * 8; t < len - 3; t += 15) {
       const x = s.a[0] + ux * t - uz * side * off, z = s.a[1] + uz * t + ux * side * off;
-      if (!inBox(x, z)) continue;
+      if (!inBox(x, z) || !keep(x, z)) continue;
       const i = gi(x, z);
       if (i < 0 || grid[i] !== 0) continue;
       grid[i] = 2;
@@ -842,7 +858,7 @@ const pois = [];
 const POI_KEYS = ['tourism', 'historic', 'man_made', 'amenity', 'leisure', 'memorial', 'artwork_type', 'aerialway', 'natural', 'building'];
 const seenNames = new Set();
 function addPoi(name, t, x, z) {
-  if (!name || !inBox(x, z)) return;
+  if (!name || !inBox(x, z) || !keep(x, z)) return;
   const key = name + '|' + Math.round(x / 30) + '|' + Math.round(z / 30);
   if (seenNames.has(key)) return;
   seenNames.add(key);
@@ -1005,6 +1021,105 @@ function freeRect(ring) {
   }
   places.boats = spots;
 }
+
+// ---------- puentes: aberturas en la orilla ----------
+// Las orillas del agua son paredes en el juego. Donde un puente (o su rampa) cruza la orilla se deja
+// una abertura del ancho del tablero: w.g = [lado, t0, t1, ...] (t: fracción del lado del polígono).
+{
+  const bridges = roadSegs.filter((s) => s.drive && s.bridge);
+  const ends = bridges.flatMap((s) => [s.a, s.b]);
+  const nearBridge = (p) => ends.some((e) => Math.hypot(e[0] - p[0], e[1] - p[1]) < 60);
+  const cands = roadSegs.filter((s) => s.drive && (s.bridge || nearBridge(s.a) || nearBridge(s.b)));
+  // intersección de la recta a→b (param t) con la recta c→d (param u)
+  const cross = (ax, az, bx, bz, cx, cz, dx, dz) => {
+    const rx = bx - ax, rz = bz - az, sx = dx - cx, sz = dz - cz, den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) return null;
+    return [((cx - ax) * sz - (cz - az) * sx) / den, ((cx - ax) * rz - (cz - az) * rx) / den];
+  };
+  let gaps = 0;
+  for (const w of water) {
+    const p = w.p, n = p.length / 2;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
+    const segs = cands.filter((s) => Math.max(s.a[0], s.b[0]) > x0 - 20 && Math.min(s.a[0], s.b[0]) < x1 + 20 && Math.max(s.a[1], s.b[1]) > z0 - 20 && Math.min(s.a[1], s.b[1]) < z1 + 20);
+    if (!segs.length) continue;
+    const g = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = p[i * 2], az = p[i * 2 + 1], bx = p[j * 2], bz = p[j * 2 + 1];
+      const L = Math.hypot(bx - ax, bz - az);
+      if (L < 0.01) continue;
+      for (const s of segs) {
+        const c = cross(ax, az, bx, bz, s.a[0], s.a[1], s.b[0], s.b[1]);
+        if (!c || c[0] < 0 || c[0] > 1 || c[1] < -0.02 || c[1] > 1.02) continue;
+        const sl = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) || 1, nx = -(s.b[1] - s.a[1]) / sl, nz = (s.b[0] - s.a[0]) / sl;
+        const ts = [c[0]];
+        for (const o of [-1, 1]) {
+          const h = o * (s.w / 2 + 1.4);
+          const k = cross(ax, az, bx, bz, s.a[0] + nx * h, s.a[1] + nz * h, s.b[0] + nx * h, s.b[1] + nz * h);
+          if (k) ts.push(k[0]);
+        }
+        let t0 = Math.max(0, Math.min(...ts) - 0.5 / L), t1 = Math.min(1, Math.max(...ts) + 0.5 / L);
+        if ((t1 - t0) * L > 80) continue; // cruce casi paralelo a la orilla: no es una entrada al puente
+        g.push(i, Math.round(t0 * 1e5) / 1e5, Math.round(t1 * 1e5) / 1e5);
+        gaps++;
+      }
+    }
+    if (g.length) w.g = g;
+  }
+  console.log('aberturas de puentes en la orilla:', gaps);
+}
+
+// ---------- norte: Garzota, Alborada, Sauces y los puentes (modelos hechos a mano en src/sauces.js) ----------
+{
+  const N = {};
+  const wayById = (id) => ways.get(id);
+  const ptsOf = (w) => w.nodes.map(P).filter(Boolean);
+  const findWay = (test) => [...ways.values()].find((w) => w.tags && test(w.tags, w));
+  const ringBy = (test) => { const w = findWay((t, w) => test(t) && w.nodes[0] === w.nodes[w.nodes.length - 1]); return w ? flat(wayRing(w)) : null; };
+  N.garzocentro = ringBy((t) => t.landuse === 'retail' && /^Garzocentro/i.test(t.name || ''));
+  if (N.garzocentro) {
+    // edificios de OSM dentro del Garzocentro (se dibujan con locales y portales)
+    const gz = []; for (let i = 0; i < N.garzocentro.length; i += 2) gz.push([N.garzocentro[i], N.garzocentro[i + 1]]);
+    N.garzoBlds = [...ways.values()].filter((w) => w.tags && w.tags.building && w.nodes[0] === w.nodes[w.nodes.length - 1])
+      .map((w) => wayRing(w)).filter((r) => r.length > 2 && pointInRing(...centroid(r), gz)).map(flat);
+  }
+  N.plazaMayor = [...ways.values()].filter((w) => w.tags && w.tags.landuse === 'retail' && /^CC\. Plaza Mayor/i.test(w.tags.name || '')).map((w) => flat(wayRing(w)));
+  N.alborada = ringBy((t) => t.building && /Santuario.*Alborada/i.test(t.name || ''));
+  N.mercado = ringBy((t) => t.amenity === 'marketplace' && /Sauces 9/i.test(t.name || ''));
+  const node = (re, key = 'name') => [...nodes.values()].find((n) => n.tags && re.test(n.tags[key] || ''));
+  const ni = node(/Santa Isabel Madre del Precursor/i);
+  if (ni) {
+    // la iglesia mira a la calle más cercana
+    const [x, z] = proj(ni.lat, ni.lon);
+    let best = null;
+    for (const sg of roadSegs) {
+      if (!sg.drive) continue;
+      const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - sg.a[0]) * dx + (z - sg.a[1]) * dz) / L2));
+      const d = Math.hypot(x - sg.a[0] - dx * t, z - sg.a[1] - dz * t);
+      if (!best || d < best.d) best = { d, a: Math.atan2(dz, dx), fx: sg.a[0] + dx * t - x, fz: sg.a[1] + dz * t - z };
+    }
+    N.santaIsabel = { x: r1(x), z: r1(z), a: best ? Math.round(best.a * 1000) / 1000 : 0, f: best ? [r1(best.fx), r1(best.fz)] : [0, 1] };
+  }
+  const nc = node(/H[eé]roes del Cenepa/i);
+  // redondeles: centro y radio a partir de la calle que da la vuelta
+  const ringOfRoads = (re) => {
+    const pts = [...ways.values()].filter((w) => w.tags && w.tags.highway && re.test(w.tags.name || '')).flatMap(ptsOf);
+    if (!pts.length) return null;
+    const [cx, cz] = centroid(pts);
+    const r = pts.reduce((s, p) => s + Math.hypot(p[0] - cx, p[1] - cz), 0) / pts.length;
+    return { x: r1(cx), z: r1(cz), r: r1(r) };
+  };
+  N.cenepa = ringOfRoads(/^Redondel de los H[eé]roes del Cenepa/i);
+  if (N.cenepa && nc) { const [x, z] = proj(nc.lat, nc.lon); N.cenepa.m = [r1(x), r1(z)]; }
+  N.bosque = ringOfRoads(/^Redondel Antonio Parra Velasco/i);
+  // puentes con nombre (cada calzada por separado)
+  N.bridges = [...ways.values()].filter((w) => w.tags && w.tags.bridge && w.tags.bridge !== 'no' && w.tags.highway && /Puente (Unidad Nacional|Guasamda)/i.test(w.tags.name || ''))
+    .map((w) => ({ n: w.tags.name, w: parseFloat(w.tags.width) || ROAD_W[w.tags.highway] || 12, p: flat(ptsOf(w)) }));
+  places.north2 = N;
+  console.log('norte 2:', Object.fromEntries(Object.entries(N).map(([k, v]) => [k, Array.isArray(v) ? v.length : v ? 'ok' : 'FALTA'])));
+}
+
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);
 

@@ -49,6 +49,7 @@ export class World {
     this.queue = [];
     this.loading = 0;
     this.exclusions = []; // {x,z,r}: donde van modelos hechos a mano
+    this.treeClear = []; // {x,z,r}: sin árboles de OSM (plazas y redondeles modelados)
     this.nameHooks = []; // {re, fn(building, group)} → puede devolver {noSolid} o {keep}
     this.areaHooks = []; // {re, fn(area, group)}
     this.chunkHooks = []; // fn(datos, group, {x0,z0,x1,z1}): decorado que depende de las calles del chunk
@@ -151,10 +152,15 @@ export class World {
       const n = w.p.length / 2;
       const big = !!w.n && RIVER_RE.test(w.n);
       const estero = !big && n > 40;
+      // aberturas donde un puente cruza la orilla (lado, t0, t1): ahí no hay pared, baranda ni manglar
+      const gaps = new Map();
+      if (w.g) for (let k = 0; k < w.g.length; k += 3) { let l = gaps.get(w.g[k]); if (!l) gaps.set(w.g[k], (l = [])); l.push([w.g[k + 1], w.g[k + 2]]); }
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
-        const x1 = w.p[i * 2], z1 = w.p[i * 2 + 1], x2 = w.p[j * 2], z2 = w.p[j * 2 + 1];
-        if (onBorder(x1, z1, x2, z2)) continue;
+        const ex1 = w.p[i * 2], ez1 = w.p[i * 2 + 1], ex2 = w.p[j * 2], ez2 = w.p[j * 2 + 1];
+        if (onBorder(ex1, ez1, ex2, ez2)) continue;
+        for (const [t0, t1] of edgePieces(gaps.get(i))) {
+        const x1 = ex1 + (ex2 - ex1) * t0, z1 = ez1 + (ez2 - ez1) * t0, x2 = ex1 + (ex2 - ex1) * t1, z2 = ez1 + (ez2 - ez1) * t1;
         this.addSeg(this.waterSegs, x1, z1, x2, z2);
         if (estero) this.addMangrove(x1, z1, x2, z2);
         if (big) {
@@ -164,6 +170,7 @@ export class World {
           const len = Math.hypot(x2 - x1, z2 - z1);
           const ry = Math.atan2(-(z2 - z1), x2 - x1);
           rail.addGeometry(PRIM.box, M((x1 + x2) / 2, 0.55, (z1 + z2) / 2, len + 0.2, 1.1, 0.35, ry), railC);
+        }
         }
       }
     }
@@ -370,6 +377,58 @@ export class World {
     this.chunks.delete(ch.key);
   }
 
+  // tablero de un puente: donde el borde queda sobre el agua va una viga, baranda con colisión,
+  // una pila cada ~36 m y un farol cada ~32 m (alternando lados)
+  addBridgeDeck(r, ch, flat, bulbs, pools) {
+    const off = r.w / 2 + 1.75; // por fuera de la vereda
+    let acc = hash2(r.p[0], r.p[1]) * 20, lamp = 0;
+    for (let i = 0; i < r.p.length - 2; i += 2) {
+      const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 0.5) continue;
+      const ux = (bx - ax) / len, uz = (bz - az) / len, nx = -uz, nz = ux;
+      const ry = Math.atan2(-uz, ux);
+      const k = Math.max(1, Math.ceil(len / 10));
+      for (let q = 0; q < k; q++) {
+        const s0 = (q / k) * len, s1 = ((q + 1) / k) * len, sm = (s0 + s1) / 2, pl = s1 - s0;
+        for (const sd of [-1, 1]) {
+          const px0 = ax + ux * s0 + nx * sd * off, pz0 = az + uz * s0 + nz * sd * off;
+          const px1 = ax + ux * s1 + nx * sd * off, pz1 = az + uz * s1 + nz * sd * off;
+          if (!this.inWater(px0, pz0) && !this.inWater(px1, pz1)) continue;
+          const mx = (px0 + px1) / 2, mz = (pz0 + pz1) / 2;
+          flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, -0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
+          flat.addGeometry(PRIM.box, M(mx, 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
+          flat.addGeometry(PRIM.box, M(mx, 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
+          this.addSeg(ch.segs, px0 - nx * sd * 0.2, pz0 - nz * sd * 0.2, px1 - nx * sd * 0.2, pz1 - nz * sd * 0.2);
+          if (sd === 1) {
+            // pila bajo el tablero (se ve el fuste saliendo del agua)
+            const before = acc;
+            acc += pl;
+            if (Math.floor(before / 36) !== Math.floor(acc / 36)) {
+              const cx = ax + ux * sm, cz = az + uz * sm;
+              flat.addGeometry(PRIM.box, M(cx, -0.9, cz, 2.2, 1.6, r.w + 3.6, ry), '#9a968e');
+              for (const e of [-1, 1]) flat.addGeometry(PRIM.cyl8, M(cx + nx * e * (r.w / 2), -1.5, cz + nz * e * (r.w / 2), 1.8, 2.2, 1.8), '#8a867e');
+            }
+          }
+        }
+        // faroles altos sobre la baranda, alternando lados
+        lamp += pl;
+        if (lamp >= 32) {
+          lamp = 0;
+          const sd = Math.floor(acc / 32) % 2 ? 1 : -1;
+          const px = ax + ux * sm + nx * sd * (off - 0.1), pz = az + uz * sm + nz * sd * (off - 0.1);
+          if (!this.inWater(px, pz)) continue;
+          const H = 9;
+          flat.addGeometry(PRIM.cyl6, M(px, H / 2, pz, 0.26, H, 0.26), '#5e6670');
+          const lx = px - nx * sd * 1.8, lz = pz - nz * sd * 1.8;
+          flat.addGeometry(PRIM.box, M((px + lx) / 2, H, (pz + lz) / 2, 0.12, 0.12, 1.9, ry + Math.PI / 2), '#5e6670');
+          bulbs.addGeometry(PRIM.box, M(lx, H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
+          pools.addGeometry(_poolQuad, M(lx, 0.3, lz, 15, 1, 15), '#ffffff', true);
+        }
+      }
+    }
+  }
+
   isExcluded(cx, cz) {
     for (const e of this.exclusions) if (Math.hypot(cx - e.x, cz - e.z) < e.r) return true;
     return false;
@@ -510,6 +569,8 @@ export class World {
     const bulbs = new Builder(), pools = new Builder();
     for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1 });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1);
+    // --- puentes sobre el agua: vigas de borde, baranda (sólida), pilas y faroles ---
+    for (const r of ground) if (r.b && DRIVE.has(r.t)) this.addBridgeDeck(r, ch, flat, bulbs, pools);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 
@@ -524,6 +585,7 @@ export class World {
       const palms = [], round = [];
       for (let i = 0; i < n; i++) {
         const x = d.trees[i * 2], z = d.trees[i * 2 + 1];
+        if (this.treeClear.some((e) => Math.hypot(x - e.x, z - e.z) < e.r)) continue;
         const hsh = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
         (hsh < 0.38 ? palms : round).push([x, z, hsh]);
       }
@@ -562,6 +624,19 @@ export class World {
     ch.state = 'built';
     ch.hilly = hilly;
   }
+}
+
+// partes de un lado [0,1] que quedan fuera de las aberturas
+function edgePieces(gaps) {
+  if (!gaps) return [[0, 1]];
+  const out = [];
+  let t = 0;
+  for (const [a, b] of gaps.slice().sort((p, q) => p[0] - q[0])) {
+    if (a > t + 1e-4) out.push([t, a]);
+    t = Math.max(t, b);
+  }
+  if (t < 1 - 1e-4) out.push([t, 1]);
+  return out;
 }
 
 export function pointInFlat(x, z, p) {

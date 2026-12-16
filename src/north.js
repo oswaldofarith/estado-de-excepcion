@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
+import { Sauces } from './sauces.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -240,6 +241,8 @@ export class North {
     const ur = landmarks.pos.urdesa, boats = this.sites.filter((s) => s.key.startsWith('bote'));
     boats.sort((a, b) => Math.hypot(a.x - ur[0], a.z - ur[1]) - Math.hypot(b.x - ur[0], b.z - ur[1]));
     landmarks.pos.estero = boats.length ? [boats[0].x - 25, boats[0].z - 25] : ur;
+    // La Garzota, Alborada, Sauces y los puentes (sauces.js)
+    this.sauces = new Sauces(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

@@ -3,7 +3,19 @@
 // Policentro, San Marino y Mall del Sol; más al norte La Garzota, Alborada, Sauces, Brisas y Acuarela del Río,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2075, west: -79.9200, north: -2.0950, east: -79.8350 };
+export const BBOX = { south: -2.2075, west: -79.9200, north: -2.1100, east: -79.8420 };
+// Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
+// Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
+export const KEEP = [
+  // del centro al aeropuerto y el Terminal Terrestre
+  { south: -2.2075, west: -79.9200, north: -2.1350, east: -79.8710 },
+  // La Garzota, Alborada, Sauces, Brisas del Río y Acuarela del Río, hasta la orilla del Daule
+  { south: -2.1350, west: -79.9200, north: -2.1120, east: -79.8750 },
+  // La Puntilla (Samborondón), donde bajan el puente de la Unidad Nacional y el de Sauces
+  { south: -2.1650, west: -79.8750, north: -2.1180, east: -79.8530 },
+  // Durán, al pie del puente Rafael Mendoza Avilés
+  { lat: -2.1640, lon: -79.8466, r: 380 },
+];
 // Origen del sistema de coordenadas local (metros). x = este, z = sur, y = arriba.
 export const ORIGIN = { lat: -2.1917, lon: -79.8835 };
 export const CHUNK = 200; // tamaño de cada chunk en metros
