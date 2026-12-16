@@ -4,10 +4,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { OVERPASS } from './config.mjs';
 
 const big = '-2.30,-80.08,-1.90,-79.78';
-// Oeste de Guayaquil: Av. Barcelona, cerro San Eduardo, Bellavista, Monumental, Ciudad Deportiva,
-// El Salitral, los puentes de la 17 y El Velero, la Universidad Católica y El Paraíso.
-const sur = '-2.2350,-79.9750,-2.1500,-79.8950';
-const names = 'Barcelona|San Eduardo|San Pedro|Bellavista|Monumental|Isidro Romero|T[uú]nel|Ciudad Deportiva|P[eé]rez Perasso|Embajada|Consulado|United States|Estados Unidos|Salitral|Velero|Puente|17|Cat[oó]lica|Santiago de Guayaquil|Para[ií]so|Ferroviaria|Cuba|Portete|Lisa|Domingo Comin|Perimetral|Universitaria|Ceibos|Kennedy|Atarazana|Carlos Julio|Rodr[ií]guez Bon[ií]n|Bombero|Santa Ana|Mapasingue|Fertisa';
+// Sur de Guayaquil: Ciudadela 9 de Octubre, La Floresta y el Guasmo Norte, con el Mercado Caraguay,
+// la estación sur de la Metrovía, Riocentro Sur, el Complejo Judicial Sur, el Registro Civil y De Prati Sur.
+const sur = '-2.2950,-79.9300,-2.2150,-79.8550';
+const names = 'Caraguay|Riocentro|Judicial|Judicatura|Fiscal[ií]a|Registro Civil|Prati|Floresta|Guasmo|Octubre|Metrov[ií]a|Terminal|Integraci[oó]n|25 de Julio|Domingo Com[ií]n|Clemente Huerta|Trinitaria|Esmeraldas|Unidad Nacional|Pradera|Acacias|Centenario|Mall|Hospital|Mercado|Ecuabulk|Puerto|Malec[oó]n|Pascuales|Isla Trinitaria|Fertisa|Batall[oó]n|Suburbio|Cisne|Floresta|Pradera|Unión de Bananeros|Ximena|Coviem|Huancavilca|Sopeña|Esteros';
 const query = `[out:json][timeout:240];
 (
   nwr["name"~"${names}",i](${sur});
@@ -16,10 +16,13 @@ const query = `[out:json][timeout:240];
   way["bridge"]["highway"](${sur});
   way["tunnel"]["highway"](${sur});
   nwr["leisure"~"^(park|stadium|pitch|sports_centre|track)$"](${sur});
-  nwr["amenity"~"^(school|college|university|hospital|clinic|place_of_worship|marketplace|embassy)$"](${sur});
+  nwr["amenity"~"^(school|college|university|hospital|clinic|place_of_worship|marketplace|embassy|public_building)$"](${sur});
   nwr["office"~"diplomatic|government"](${sur});
   nwr["diplomatic"](${sur});
-  nwr["shop"="mall"](${sur});
+  nwr["shop"~"^(mall|department_store|supermarket)$"](${sur});
+  nwr["amenity"~"^(courthouse|townhall|bus_station|police|fire_station)$"](${sur});
+  nwr["public_transport"="station"](${sur});
+  nwr["building"]["name"](${sur});
   nwr["natural"~"^(peak|hill|ridge)$"](${sur});
   nwr["historic"](${sur});
   nwr["memorial"](${sur});
