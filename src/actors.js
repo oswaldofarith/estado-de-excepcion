@@ -219,7 +219,11 @@ export class Vehicle {
       // aceleración y frenos
       if (throttle > 0) {
         if (vf < -0.5) vf += 30 * h * throttle; // frena yendo en reversa
-        else vf += t.acc * throttle * h * (1 - Math.max(0, vf) / t.max) * (vf < 4 ? 1.25 : 1);
+        else {
+          // los eléctricos empujan casi igual desde cero hasta cerca de su máxima
+          const fr = Math.max(0, vf) / t.max;
+          vf += t.acc * throttle * h * (t.ev ? 1 - fr * fr * fr : 1 - fr) * (vf < 4 && !t.ev ? 1.25 : 1);
+        }
       } else if (throttle < 0) {
         if (vf > 0.5) vf -= 28 * h * -throttle;
         else vf -= t.acc * 0.6 * -throttle * h * (1 + Math.min(0, vf) / 9);

@@ -3,6 +3,7 @@ import { World } from './world.js';
 import { Traffic } from './traffic.js';
 import { Player } from './player.js';
 import { Vehicle } from './actors.js';
+import { randomModelType, modelLabel, showroom } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
@@ -147,7 +148,7 @@ async function boot() {
     const l = pe.len || 1, nx = -(pe.b.z - pe.a.z) / l, nz = (pe.b.x - pe.a.x) / l;
     const x = (pe.a.x + pe.b.x) / 2 + nx * (pe.w / 2 - 1.1), z = (pe.a.z + pe.b.z) / 2 + nz * (pe.w / 2 - 1.1);
     if (world.blocked(x, z) || traffic.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 7)) continue;
-    traffic.addVehicle(new Vehicle(world, ['sedan', 'compact', 'pickup'][i % 3], x, z, Math.atan2(pe.b.z - pe.a.z, pe.b.x - pe.a.x)));
+    traffic.addVehicle(new Vehicle(world, randomModelType(0), x, z, Math.atan2(pe.b.z - pe.a.z, pe.b.x - pe.a.x)));
   }
   traffic.spawnIguanas(...landmarks.pos.seminario);
   hud = new HUD(world, landmarks, new Sectors(sectors));
@@ -219,7 +220,7 @@ function updateCamera(dt) {
 }
 
 // ---------- bucle ----------
-let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0;
+let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, lastVeh = null;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -240,7 +241,13 @@ function frame(now) {
   elevated.update(player, traffic.vehicles);
   skids.update(player.vehicle);
   sound.hornOn = !!player.vehicle && input.horn;
-  sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world) });
+  // al subirse a un carro: qué modelo es
+  if (player.vehicle !== lastVeh) {
+    lastVeh = player.vehicle;
+    const ml = lastVeh && modelLabel(lastVeh);
+    if (ml) hud.toast(`<b>${ml.name}</b>${ml.kind}`, 3);
+  }
+  sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world), near: traffic.nearestAudible(player.pos.x, player.pos.z) });
   hud.update(dt, player);
   updateCamera(dt);
   renderer.render(scene, camera);
@@ -291,4 +298,4 @@ soundBtn.addEventListener('click', () => { sound.start(); sound.setMuted(!sound.
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, get police() { return police; }, scene, camera, renderer };
+window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };

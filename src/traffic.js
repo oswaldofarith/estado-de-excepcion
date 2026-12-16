@@ -8,6 +8,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk } from './crowd.js';
 import { CityLife } from './citylife.js';
 import { metroCircles } from './metrobus.js';
+import { randomModelType, releaseCarMesh } from './carmodels.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -42,7 +43,23 @@ export class Traffic {
   }
 
   addVehicle(v) { this.vehicles.push(v); this.scene.add(v.mesh); return v; }
-  removeVehicle(v) { this.scene.remove(v.mesh); this.vehicles.splice(this.vehicles.indexOf(v), 1); }
+  removeVehicle(v) {
+    this.scene.remove(v.mesh);
+    const i = this.vehicles.indexOf(v);
+    if (i >= 0) this.vehicles.splice(i, 1);
+    releaseCarMesh(v);
+  }
+
+  // el carro de la IA más cercano que se oye: para el sonido de los que pasan
+  nearestAudible(x, z) {
+    let best = null, bd = 45;
+    for (const v of this.vehicles) {
+      if (v.driver !== 'ai' && !v.police) continue;
+      const d = Math.hypot(v.pos.x - x, v.pos.z - z);
+      if (d < bd) { bd = d; best = v; }
+    }
+    return best ? { d: bd, sp: best.absSpeed, snd: best.t.snd || null, big: best.type === 'bus' || best.metro } : null;
+  }
 
   spawnCar(px, pz) {
     // más carros en las avenidas que en las calles de barrio
@@ -58,7 +75,8 @@ export class Traffic {
     if (!e) return;
     const forward = e.oneway || Math.random() < 0.5;
     const from = forward ? e.a : e.b, to = forward ? e.b : e.a;
-    const type = e.major ? randomCarType() : (Math.random() < 0.5 ? 'taxi' : 'compact');
+    // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus
+    const type = e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -159,7 +177,7 @@ export class Traffic {
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
     if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2);
     if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6);
-    ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : 6) * dt, target - ai.speed));
+    ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : v.t.ev ? 9 : 6) * dt, target - ai.speed));
     if (ai.speed < 0) ai.speed = 0;
     // dirección hacia el punto de paso
     const want = Math.atan2(tz - v.pos.z, tx - v.pos.x);

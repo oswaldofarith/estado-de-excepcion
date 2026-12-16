@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - name: Simulación de la vida de la ciudad
         run: node pipeline/smoke-life.mjs
+      - name: Modelos de carros
+        run: node pipeline/smoke-cars.mjs
       - name: Policía con la vida urbana
         run: if [ -f pipeline/smoke-police.mjs ]; then node pipeline/smoke-police.mjs; fi
       - run: npm run build

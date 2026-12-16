@@ -39,6 +39,27 @@ export class CityAudio {
     this.engF.connect(this.eng).connect(this.master);
     this.o1.start(); this.o2.start();
 
+    // eléctricos: un zumbido agudo y suave que sube con la velocidad (casi no se oye)
+    this.whine = ctx.createGain(); this.whine.gain.value = 0;
+    const wf = ctx.createBiquadFilter(); wf.type = 'bandpass'; wf.Q.value = 6; wf.frequency.value = 900;
+    this.w1 = ctx.createOscillator(); this.w1.type = 'sine';
+    this.w2 = ctx.createOscillator(); this.w2.type = 'triangle';
+    const wg = ctx.createGain(); wg.gain.value = 0.35;
+    this.w1.connect(wf); this.w2.connect(wg).connect(wf);
+    wf.connect(this.whine).connect(this.master);
+    this.w1.start(); this.w2.start();
+    // aspereza del diésel: ruido que late al ritmo del motor
+    this.rough = this.loop(this.brown, 'lowpass', 260, 1.2, 0);
+    // los carros que pasan cerca: otro motor más bajito, y su zumbido si son eléctricos
+    this.pass = ctx.createGain(); this.pass.gain.value = 0;
+    this.passF = ctx.createBiquadFilter(); this.passF.type = 'lowpass'; this.passF.Q.value = 2; this.passF.frequency.value = 500;
+    this.p1 = ctx.createOscillator(); this.p1.type = 'sawtooth';
+    this.p1.connect(this.passF).connect(this.pass).connect(this.master); this.p1.start();
+    this.passTire = this.loop(this.white, 'bandpass', 700, 1.5, 0);
+    this.passWhine = ctx.createGain(); this.passWhine.gain.value = 0;
+    this.pw = ctx.createOscillator(); this.pw.type = 'sine';
+    this.pw.connect(this.passWhine).connect(this.master); this.pw.start();
+
     // llantas
     this.skid = this.loop(this.white, 'bandpass', 1900, 9, 0);
     // rumor de ciudad
@@ -116,7 +137,7 @@ export class CityAudio {
   }
 
   // h: 0 a 24; nearRiver en metros
-  update(dt, { vehicle, night, nearRiver }) {
+  update(dt, { vehicle, night, nearRiver, near }) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime, S = (p, v, k = 0.08) => p.setTargetAtTime(v, t, k);
 
@@ -129,12 +150,20 @@ export class CityAudio {
       const inGear = r - gear;
       const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
       const rpm = 0.18 + inGear * 0.62 + (gear === 0 ? inGear * 0.1 : 0.12) + load * 0.08;
-      const big = vehicle.type === 'bus' || vehicle.type === 'pickup' ? 0.7 : 1;
-      const f = (34 + rpm * 120) * big;
+      const snd = vehicle.t.snd || { p: vehicle.type === 'bus' || vehicle.type === 'pickup' ? 0.7 : 1, rough: vehicle.type === 'bus' ? 0.6 : 0 };
+      const f = (34 + rpm * 120) * snd.p;
+      // eléctrico: sin motor, solo el zumbido; híbrido: en silencio cuando va despacio y sin pisar fuerte
+      const electric = snd.ev || (snd.hybrid && sp < 7 && load < 0.7);
       S(this.o1.frequency, f, 0.05);
       S(this.o2.frequency, f / 2, 0.05);
-      S(this.engF.frequency, 300 + rpm * 900 + load * 900, 0.08);
-      S(this.eng.gain, 0.07 + load * 0.07 + rpm * 0.04, 0.1);
+      S(this.engF.frequency, (300 + rpm * 900 + load * 900) * (snd.v8 ? 0.7 : 1), 0.08);
+      S(this.eng.gain, electric ? 0 : (0.07 + load * 0.07 + rpm * 0.04) * (snd.v8 ? 1.25 : 1), electric ? 0.25 : 0.1);
+      const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + load * 0.012 : 0;
+      S(this.whine.gain, wv, 0.12);
+      S(this.w1.frequency, (260 + sp * 34) * (snd.p || 1), 0.05);
+      S(this.w2.frequency, (520 + sp * 68) * (snd.p || 1), 0.05);
+      S(this.rough.g.gain, electric ? 0 : (snd.rough || 0) * (0.05 + load * 0.06), 0.1);
+      S(this.rough.f.frequency, 120 + rpm * 260, 0.08);
       // llantas
       const slip = vehicle.slip || 0;
       const screech = sp > 4 ? clamp((slip - 2.2) / 6, 0, 1) + (vehicle.braking && sp > 9 ? 0.5 : 0) : 0;
@@ -145,7 +174,23 @@ export class CityAudio {
       if (vehicle.impact > 4 && this.hitCool <= 0) { this.thud(vehicle.impact); this.hitCool = 0.3; }
     } else {
       S(this.eng.gain, 0, 0.15);
+      S(this.whine.gain, 0, 0.15);
+      S(this.rough.g.gain, 0, 0.15);
       S(this.skid.g.gain, 0, 0.05);
+    }
+    // el carro de la calle más cercano: se oye pasar (los eléctricos, apenas las llantas)
+    if (near && near.sp > 1) {
+      const k = clamp(1 - near.d / 45, 0, 1) ** 2 * clamp(near.sp / 10, 0.3, 1) * (vehicle ? 0.5 : 1);
+      const ns = near.snd || { p: near.big ? 0.6 : 1 };
+      const ev = !!ns.ev || (ns.hybrid && near.sp < 7);
+      S(this.pass.gain, ev ? 0 : k * 0.06 * (ns.v8 || near.big ? 1.4 : 1), 0.15);
+      S(this.p1.frequency, (40 + near.sp * 4) * (ns.p || 1), 0.1);
+      S(this.passF.frequency, 350 + near.sp * 30, 0.1);
+      S(this.passTire.g.gain, k * clamp(near.sp / 14, 0, 1) * 0.05, 0.15);
+      S(this.passWhine.gain, ev ? k * 0.012 : 0, 0.15);
+      S(this.pw.frequency, 300 + near.sp * 36, 0.1);
+    } else {
+      S(this.pass.gain, 0, 0.3); S(this.passTire.g.gain, 0, 0.3); S(this.passWhine.gain, 0, 0.3);
     }
     S(this.horn.gain, this.hornOn ? 0.12 : 0, 0.015);
 

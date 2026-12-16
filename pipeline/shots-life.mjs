@@ -64,6 +64,32 @@ for (const size of sizes) {
     await ctx.close();
   }
 }
+// todos los modelos de carros estacionados en filas, vistos de cerca
+{
+  const ctx = await browser.newContext(sizes[0]);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(base + '?en=seminario&hora=11', { waitUntil: 'load' });
+  await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+  await page.click('#play');
+  await page.waitForTimeout(3000);
+  const n = await page.evaluate(() => {
+    const g = window.__gye;
+    // sin tráfico alrededor para que se vean solo los modelos
+    for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
+    return g.showroom(0);
+  });
+  for (const zoom of ['lejos', 'cerca']) {
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${out}/modelos-${zoom}.png` });
+    for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1200); }
+  }
+  report.push({ file: 'modelos-lejos.png', size: 'pc', spot: 'modelos', models: n, errors });
+  console.log(JSON.stringify(report[report.length - 1]));
+  await ctx.close();
+}
 await browser.close();
 fs.writeFileSync(`${out}/resumen.json`, JSON.stringify(report, null, 2));
 if (report.some((r) => r.errors.length)) { console.error('hubo errores en la consola'); process.exit(1); }
