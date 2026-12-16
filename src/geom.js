@@ -184,8 +184,8 @@ export function addPrism(b, flat, y0, y1, wallColor, roofColor, opts = {}) {
     const len = Math.hypot(dx, dz);
     if (len < 0.05) continue;
     const nx = dz / len, nz = -dx / len; // exterior para anillos de área positiva
-    const u0 = windows ? u / 3.6 : SOLID_UV, u1 = windows ? (u + len) / 3.6 : SOLID_UV;
-    const v0 = windows ? 0 : SOLID_UV, v1 = windows ? h / 3.2 : SOLID_UV;
+    const u0 = windows ? u / 14.4 : SOLID_UV, u1 = windows ? (u + len) / 14.4 : SOLID_UV;
+    const v0 = windows ? 0 : SOLID_UV, v1 = windows ? h / 12.8 : SOLID_UV;
     // sombreado suave por orientación (sol desde el noreste)
     const lit = shade ? 0.86 + 0.14 * (nx * 0.5 - nz * 0.7) : 1;
     const top = _wc.clone().multiplyScalar(lit);
@@ -198,4 +198,30 @@ export function addPrism(b, flat, y0, y1, wallColor, roofColor, opts = {}) {
     u += len;
   }
   addFlatPolygon(b, flat, y1, _rc);
+}
+
+// caja orientada mínima de un polígono plano [x,z,...] (por los ángulos de sus lados)
+export function orientedBox(p) {
+  const n = p.length / 2;
+  let best = null;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const a = Math.atan2(p[j * 2 + 1] - p[i * 2 + 1], p[j * 2] - p[i * 2]);
+    const ux = Math.cos(a), uz = Math.sin(a);
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (let k = 0; k < n; k++) {
+      const x = p[k * 2], z = p[k * 2 + 1];
+      const u = x * ux + z * uz, v = -x * uz + z * ux;
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+    }
+    const area = (u1 - u0) * (v1 - v0);
+    if (!best || area < best.area) {
+      let L = u1 - u0, Wd = v1 - v0, ang = a, uxx = ux, uzz = uz;
+      const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
+      const cx = cu * ux - cv * uz, cz = cu * uz + cv * ux;
+      if (Wd > L) { [L, Wd] = [Wd, L]; ang = a + Math.PI / 2; uxx = Math.cos(ang); uzz = Math.sin(ang); }
+      best = { area, L, Wd, angle: ang, ux: uxx, uz: uzz, cx, cz };
+    }
+  }
+  return best;
 }

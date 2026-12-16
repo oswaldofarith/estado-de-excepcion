@@ -1,8 +1,9 @@
 // Mundo: carga por chunks, mallas fusionadas, colisiones y agua.
 import * as THREE from 'three';
-import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV } from './geom.js';
+import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 import { heightAt, hillsNear, setHills } from './terrain.js';
-import { addRoads } from './graph.js';
+import { addRoads, nearestEdge } from './graph.js';
+import { glowMat, poolMat } from './fx.js';
 
 const DATA = './data/';
 const COL = {
@@ -15,6 +16,14 @@ const AREA_Y = { wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, plaza: 0.
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const FOOT = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor']);
+const LIT = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'primary_link', 'secondary_link', 'tertiary_link', 'pedestrian']);
+// Las Peñas: casas coloniales con techo de teja y balcones de madera
+const PENAS = { x: 860, z: -1010, r: 230 };
+const TEJA = ['#b5523b', '#a94a35', '#c0643f', '#9a4b37', '#b8603f'];
+const BALCON = ['#6b4a2f', '#f4f1e8', '#4b6b3a', '#2f4f6f', '#7a3b2e'];
+const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+// techo a cuatro aguas: pirámide de base cuadrada de lado 1
+const HIP = (() => { const g = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4); g.rotateY(Math.PI / 4); return g; })();
 
 function canvasTex(w, h, draw, repeat = true) {
   const c = document.createElement('canvas');
@@ -35,17 +44,35 @@ export class World {
     this.queue = [];
     this.loading = 0;
     this.exclusions = []; // {x,z,r}: donde van modelos hechos a mano
-    this.nameHooks = []; // {re, fn(building, group)}
+    this.nameHooks = []; // {re, fn(building, group)} → puede devolver {noSolid} o {keep}
+    this.areaHooks = []; // {re, fn(area, group)}
     this.waterSegs = new Map();
     this.waterPolys = [];
     this.frameBudget = 1;
     this.onChunkData = null;
 
-    const windowTex = canvasTex(64, 64, (g) => {
-      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
-      g.fillStyle = '#4d5d70'; g.fillRect(14, 12, 36, 32);
-      g.fillStyle = '#6f8196'; g.fillRect(14, 12, 36, 10);
-      g.fillStyle = '#e6e6e6'; g.fillRect(12, 44, 40, 4);
+    // fachadas: 4x4 ventanas por tile para que de noche no se enciendan todas igual
+    const drawWin = (g, ox, oy) => {
+      g.fillStyle = '#4d5d70'; g.fillRect(ox + 14, oy + 12, 36, 32);
+      g.fillStyle = '#6f8196'; g.fillRect(ox + 14, oy + 12, 36, 10);
+      g.fillStyle = '#e6e6e6'; g.fillRect(ox + 12, oy + 44, 40, 4);
+    };
+    const windowTex = canvasTex(256, 256, (g) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) drawWin(g, i * 64, j * 64);
+    });
+    const LITC = ['#ffd890', '#ffe7b0', '#ffc878', '#f7f0d8', '#ffdca0'];
+    const windowLit = canvasTex(256, 256, (g) => {
+      g.fillStyle = '#000000'; g.fillRect(0, 0, 256, 256);
+      let k = 7;
+      const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        if (rnd() > 0.48) continue;
+        g.fillStyle = LITC[Math.floor(rnd() * LITC.length)];
+        g.globalAlpha = 0.55 + rnd() * 0.45;
+        g.fillRect(i * 64 + 15, j * 64 + 13, 34, 30);
+      }
+      g.globalAlpha = 1;
     });
     const roadTex = canvasTex(32, 64, (g) => {
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, 32, 64);
@@ -59,7 +86,8 @@ export class World {
     });
     // los edificios más altos que la cámara se recortan en el shader (estilo vista cenital)
     this.roofCap = { value: 1e4 };
-    const build = new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTex });
+    const build = new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTex, emissive: '#ffffff', emissiveMap: windowLit, emissiveIntensity: 0 });
+    this.buildMat = build;
     build.onBeforeCompile = (sh) => {
       sh.uniforms.uRoofCap = this.roofCap;
       sh.vertexShader = 'uniform float uRoofCap;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = min(transformed.y, uRoofCap);');
@@ -316,6 +344,7 @@ export class World {
       if (a.k !== 'pier' && areaTouchesHill(a.p)) continue;
       addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
       if (a.k === 'pier') addPierSides(flat, a.p);
+      if (a.n) for (const h of this.areaHooks) if (h.re.test(a.n)) h.fn(a, group);
     }
 
     // --- calles ---
@@ -348,8 +377,12 @@ export class World {
       }
       cx /= n; cz /= n;
       if (this.isExcluded(cx, cz)) continue;
-      let hooked = false;
-      if (b.n) for (const h of this.nameHooks) if (h.re.test(b.n)) { h.fn(b, group, { cx, cz }); hooked = true; break; }
+      let hooked = false, noSolid = false;
+      if (b.n) for (const h of this.nameHooks) if (h.re.test(b.n)) {
+        const r = h.fn(b, group, { cx, cz }) || {};
+        hooked = !r.keep; noSolid = !!r.noSolid;
+        break;
+      }
       let base = 0, top = b.h;
       if (hilly) {
         let mn = Infinity;
@@ -359,9 +392,12 @@ export class World {
       }
       if (!hooked) {
         if (b.r) addPrism(builds, b.p, base + b.h - 0.7, base + b.h, '#d8d8d2', b.rc, { windows: false });
-        else addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
+        else {
+          addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
+          if (b.h < 16 && Math.hypot(cx - PENAS.x, cz - PENAS.z) < PENAS.r) addColonial(builds, b, base, top, cx, cz);
+        }
       }
-      if (!b.r) {
+      if (!b.r && !noSolid) {
         for (let i = 0; i < n; i++) {
           const j = (i + 1) % n;
           this.addSeg(ch.segs, b.p[i * 2], b.p[i * 2 + 1], b.p[j * 2], b.p[j * 2 + 1]);
@@ -378,6 +414,12 @@ export class World {
       m.matrixAutoUpdate = false;
       group.add(m);
     };
+    // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
+    const bulbs = new Builder(), pools = new Builder();
+    addStreetLamps(d.roads, flat, bulbs, pools, hfn, x0, z0, x1, z1);
+    if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
+    if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
+
     add(flat, this.mat.flat);
     add(roads, this.mat.road);
     add(steps, this.mat.steps);
@@ -439,6 +481,75 @@ function addPierSides(b, p) {
     b.addGeometry(PRIM.box, M((ax + bx) / 2, 0.15, (az + bz) / 2, len, 0.4, 0.2, Math.atan2(-(bz - az), bx - ax)), c);
   }
 }
+
+// casas de Las Peñas: techo de teja a cuatro aguas, cornisa y balcón de madera hacia la calle
+function addColonial(b, bld, base, top, cx, cz) {
+  const obb = orientedBox(bld.p);
+  const n = bld.p.length / 2;
+  // solo footprints casi rectangulares (los generados lo son)
+  let area = 0;
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += bld.p[i * 2] * bld.p[j * 2 + 1] - bld.p[j * 2] * bld.p[i * 2 + 1]; }
+  if (Math.abs(area / 2) < obb.L * obb.Wd * 0.8 || obb.L > 30) return;
+  const hs = hash2(cx, cz);
+  const ry = -obb.angle;
+  const roofH = 1.6 + hs * 1.2;
+  b.addGeometry(PRIM.box, M(obb.cx, top - 0.25, obb.cz, obb.L + 0.6, 0.35, obb.Wd + 0.6, ry), '#f2ede2');
+  b.addGeometry(HIP, M(obb.cx, top + roofH / 2, obb.cz, obb.L + 0.9, roofH, obb.Wd + 0.9, ry), TEJA[Math.floor(hs * TEJA.length)]);
+  // el balcón va en el lado largo más cercano a una calle
+  const e = nearestEdge(cx, cz, 40, () => true);
+  const vx = -obb.uz, vz = obb.ux; // normal del lado largo
+  let side = 1;
+  if (e) {
+    const mx = (e.a.x + e.b.x) / 2 - cx, mz = (e.a.z + e.b.z) / 2 - cz;
+    side = mx * vx + mz * vz >= 0 ? 1 : -1;
+  }
+  if (top - base < 6.5) return; // casas de un piso: sin balcón
+  const off = obb.Wd / 2 + 0.5;
+  const bx = obb.cx + vx * side * off, bz = obb.cz + vz * side * off;
+  const y = base + 3.6;
+  const col = BALCON[Math.floor(hash2(cz, cx) * BALCON.length)];
+  const len = obb.L * 0.82;
+  b.addGeometry(PRIM.box, M(bx, y, bz, len, 0.18, 1.0, ry), '#8a6a4a');
+  b.addGeometry(PRIM.box, M(bx + vx * side * 0.48, y + 0.5, bz + vz * side * 0.48, len, 0.08, 0.06, ry), col);
+  b.addGeometry(PRIM.box, M(bx + vx * side * 0.48, y + 0.25, bz + vz * side * 0.48, len, 0.5, 0.03, ry), col);
+  // tejadillo sobre el balcón
+  b.addGeometry(PRIM.box, M(bx + vx * side * 0.1, y + 2.5, bz + vz * side * 0.1, len + 0.3, 0.12, 1.3, ry, side * 0.18), TEJA[Math.floor(hs * 7) % TEJA.length]);
+}
+
+// faroles a lo largo de las calles con nombre o principales, alternando veredas
+const LAMP_STEP = 30;
+function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
+  for (const r of roads) {
+    if (!LIT.has(r.t) || r.b) continue;
+    const ped = r.t === 'pedestrian';
+    let acc = LAMP_STEP * 0.5 + hash2(r.p[0], r.p[1]) * 10, k = 0;
+    for (let i = 0; i < r.p.length - 2; i += 2) {
+      const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 0.1) continue;
+      const ux = (bx - ax) / len, uz = (bz - az) / len;
+      while (acc < len) {
+        const side = ped ? 0 : (k++ % 2 ? 1 : -1);
+        const off = ped ? 0 : r.w / 2 + 1.3;
+        const px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
+        acc += LAMP_STEP;
+        if (px < x0 || px >= x1 || pz < z0 || pz >= z1) continue;
+        const gy = hfn ? hfn(px, pz) : 0;
+        // brazo hacia la calle
+        const ax2 = ped ? 0 : uz * side * 1.4, az2 = ped ? 0 : -ux * side * 1.4;
+        const H = ped ? 4.2 : 6.5;
+        flat.addGeometry(PRIM.cyl6, M(px, gy + H / 2, pz, 0.22, H, 0.22), '#3b3f44');
+        if (!ped) flat.addGeometry(PRIM.box, M(px + ax2 / 2, gy + H, pz + az2 / 2, Math.abs(ax2) + 0.12, 0.1, Math.abs(az2) + 0.12), '#3b3f44');
+        const lx = px + ax2, lz = pz + az2;
+        bulbs.addGeometry(PRIM.box, M(lx, gy + H - 0.15, lz, 0.6, 0.22, 0.6), '#fff2c8');
+        pools.addGeometry(_poolQuad, M(lx, gy + 0.24, lz, 13, 1, 13), '#ffffff', true);
+        pools.addGeometry(_poolQuad, M(lx, gy + H + 0.1, lz, 3.2, 1, 3.2), '#ffffff', true);
+      }
+      acc -= len;
+    }
+  }
+}
+const _poolQuad = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; })();
 
 function makeTreeGeo() {
   const b = new Builder();
