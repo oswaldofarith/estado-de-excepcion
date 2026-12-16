@@ -209,9 +209,10 @@ export class Police {
   toast(html, s = 4) { if (this.hud) this.hud.toast(html, s); }
 
   // ---------- delitos y nivel de alerta ----------
-  // un delito cuenta solo si lo ve alguna unidad (o si fue en el retén)
+  // un delito cuenta solo si lo ve alguna unidad (seen = true cuando fue en el retén o contra la policía);
+  // después de cada uno hay unos segundos en que otro no vuelve a subir la alerta
   crime(amount, msg, x, z, force = false) {
-    if (this.cool > 0 && !force) return;
+    if (this.cool > 0) { if (this.level > 0) { this.seen = true; this.hidden = 0; this.lastSeen.x = x; this.lastSeen.z = z; } return; }
     if (!force && !this.witness(x, z, 90)) return;
     const before = this.level;
     this.level = Math.min(5, this.level + amount);
@@ -334,7 +335,7 @@ export class Police {
     for (const pr of p.props) this.scene.remove(pr.mesh);
     p.officers = null; p.props = null;
     if (p.car && p.car.driver === 'police' && p.car.mode === 'parked') this.dropCar(p.car);
-    p.car = null; p.passed = false; p.warned = false;
+    p.car = null; p.passed = false; p.warned = false; p.knocked = false;
   }
 
   dropCar(c) {
@@ -421,8 +422,8 @@ export class Police {
     let throttle, steer = clamp(diff * 2.6, -1, 1), brake = false;
     let target = chase ? (this.level >= 3 ? 33 : 28) : (n.edge && n.edge.major ? 12 : 9);
     if (Math.abs(diff) > 0.7) target = Math.min(target, chase ? 11 : 6);
-    if (chase && direct && dPlayer < 14 && player.vehicle && player.vehicle.absSpeed < 3) target = 3; // se cuadra al lado
-    if (chase && direct && !player.vehicle && dPlayer < 9) target = 0;
+    // te alcanzó: se cuadra al lado y para
+    if (chase && direct && dPlayer < 16 && (!player.vehicle || player.vehicle.absSpeed < 3)) target = dPlayer < 9 ? 0 : 3;
     if (!chase) {
       // en ronda frena detrás de otros carros
       const fx = Math.cos(c.heading), fz = Math.sin(c.heading);
@@ -528,7 +529,7 @@ export class Police {
       }
       // detención: quieto junto a un patrullero o a un policía
       let close = false;
-      for (const c of this.cars) if (c.driver === 'police' && Math.hypot(c.pos.x - px, c.pos.z - pz) < (pv ? 9 : 7) && c.absSpeed < 4) { close = true; break; }
+      for (const c of this.cars) if (c.driver === 'police' && Math.hypot(c.pos.x - px, c.pos.z - pz) < (pv ? 10 : 8) && c.absSpeed < 6) { close = true; break; }
       if (!close) for (const p of this.posts) if (p.officers) for (const o of p.officers) if (!o.down && Math.hypot(o.x - px, o.z - pz) < (pv ? 6 : 3.5)) { close = true; break; }
       const still = pv ? pv.absSpeed < 1.2 : player.speed < 1.5;
       this.arrest = close && still ? this.arrest + dt : Math.max(0, this.arrest - dt * 2);
@@ -557,7 +558,7 @@ export class Police {
           pr.x = cx + nx * min; pr.z = cz + nz * min;
           if (sp > 3) { pr.down = true; pr.spin = (Math.random() - 0.5) * 8; }
           v.vel.x *= pr.mass > 1 ? 0.92 : 0.985; v.vel.z *= pr.mass > 1 ? 0.92 : 0.985;
-          if (v === pv && sp > 4) this.crime(1, 'Derribaste el retén', px, pz, true);
+          if (v === pv && sp > 4 && !p.knocked) { p.knocked = true; this.crime(1, 'Derribaste el retén', px, pz, true); }
         }
       }
       if (pr.vx || pr.vz) {

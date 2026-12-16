@@ -84,6 +84,7 @@ for (let i = 0; i < 120; i++) {
 }
 console.log('alerta después del retén', police.level, '·', toasts.map((t) => t.replace(/<[^>]+>/g, ' ').trim()).join(' | '));
 if (police.level < 1) { console.error('pasarse el retén no subió la alerta'); bad++; }
+if (police.level > 2) { console.error('un solo retén subió demasiado la alerta'); bad++; }
 // sigue un rato: deben salir patrulleros a perseguir y moverse sin NaN
 let maxChase = 0, closest = Infinity, busted = false;
 for (let i = 0; i < 600 && !busted; i++) {
@@ -96,6 +97,7 @@ for (let i = 0; i < 600 && !busted; i++) {
 }
 console.log('patrulleros persiguiendo (máx)', maxChase, 'el más cerca llegó a', closest.toFixed(0), 'm', busted ? '· te detuvieron' : '');
 if (!maxChase) { console.error('nadie persigue'); bad++; }
+if (!busted) { console.error('quieto junto a los patrulleros y no te detuvieron'); bad++; }
 if (busted && player.vehicle) { console.error('detenido pero sigue en el carro'); bad++; }
 if (busted) { player.vehicle = car; car.driver = 'player'; }
 police.level = 2; police.paintAlert();
