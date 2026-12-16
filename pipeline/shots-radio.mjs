@@ -17,7 +17,7 @@ const check = (size, name, ok, extra = '') => {
   if (!ok) fails++;
   console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`);
 };
-const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFunction(fn, null, { timeout: ms }); return true; } catch { return false; } };
+const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 const radio = (page) => page.evaluate(() => {
   const r = window.__gye.radio, box = document.getElementById('radio');
   return { on: r.on, idx: r.idx, st: document.getElementById('radio-st').textContent, now: document.getElementById('radio-now').textContent,
@@ -49,8 +49,7 @@ const layout = (page) => page.evaluate(() => {
   let r = await radio(page);
   check(size, 'a pie no hay radio', !r.shown && !r.btn && !r.on);
   await page.keyboard.press('KeyR');
-  await page.waitForTimeout(400);
-  check(size, 'R a pie avisa que la radio es del carro', /radio suena dentro/.test(await page.textContent('#hint')));
+  check(size, 'R a pie avisa que la radio es del carro', await waitFor(page, () => /radio suena dentro/.test(document.getElementById('hint').textContent), 8000));
   await page.keyboard.press('Space');
   const inCar = await waitFor(page, () => !!window.__gye.player.vehicle, 5000);
   check(size, 'sube al carro', inCar);
@@ -59,7 +58,7 @@ const layout = (page) => page.evaluate(() => {
   r = await radio(page);
   check(size, 'en el carro aparece la radio y el botón 📻', r.shown && r.btn, `${r.st} · ${r.now}`);
   check(size, 'el audio está corriendo', r.ctx === 'running', r.ctx);
-  if (r.idx >= 0) check(size, 'la emisora va programando música por delante', r.ahead !== null && r.ahead > 0 && r.ahead < 1, `adelanto ${r.ahead} s`);
+  if (r.idx >= 0) check(size, 'la emisora va programando música por delante', r.ahead !== null && r.ahead > 0 && r.ahead < 3, `adelanto ${r.ahead} s`);
   check(size, 'ayuda de teclas muestra R Q', /cambiar emisora/.test(await page.innerText('#keys')));
   console.log('voces en español en este navegador:', r.voices);
   const lay = await layout(page);
@@ -68,8 +67,10 @@ const layout = (page) => page.evaluate(() => {
   // R recorre las cinco emisoras y la radio apagada
   const seen = new Set([r.idx]);
   for (let k = 0; k < 6; k++) {
+    const was = (await radio(page)).idx;
     await page.keyboard.press('KeyR');
-    await page.waitForTimeout(700);
+    await waitFor(page, (w) => window.__gye.radio.idx !== w, 8000, was);
+    await page.waitForTimeout(300);
     const s = await radio(page);
     seen.add(s.idx);
     if (s.idx === 4) await page.screenshot({ path: `${out}/pc-radio-am.png` });
@@ -78,13 +79,12 @@ const layout = (page) => page.evaluate(() => {
   check(size, 'R pasa por las 5 emisoras y apagada', seen.size === 6, [...seen].join(','));
   const before = (await radio(page)).idx;
   await page.keyboard.press('KeyQ');
-  await page.waitForTimeout(500);
+  await waitFor(page, (w) => window.__gye.radio.idx !== w, 8000, before);
   const after = (await radio(page)).idx;
   check(size, 'Q vuelve a la anterior', after === (before === -1 ? 4 : before === 0 ? -1 : before - 1), `${before} → ${after}`);
   // tocar el nombre de la emisora también cambia
   await page.click('#radio');
-  await page.waitForTimeout(500);
-  check(size, 'clic en el nombre cambia de emisora', (await radio(page)).idx !== after);
+  check(size, 'clic en el nombre cambia de emisora', await waitFor(page, (w) => window.__gye.radio.idx !== w, 8000, after));
   // mapa abierto: el audio se congela
   await page.keyboard.press('KeyM');
   const susp = await waitFor(page, () => window.__gye.cityMap.isOpen && window.__gye.sound.ctx.state === 'suspended', 10000);
@@ -174,7 +174,7 @@ const layout = (page) => page.evaluate(() => {
   await page.screenshot({ path: `${out}/tel-radio.png` });
   const i0 = r.idx;
   await page.tap('#btn-radio');
-  await page.waitForTimeout(600);
+  await waitFor(page, (w) => window.__gye.radio.idx !== w, 8000, i0);
   r = await radio(page);
   check(size, 'el botón 📻 cambia de emisora', r.idx !== i0, `${i0} → ${r.idx} (${r.st})`);
   await page.screenshot({ path: `${out}/tel-radio-cambio.png` });

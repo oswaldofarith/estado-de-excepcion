@@ -124,9 +124,9 @@ const SALSA = {
     if (full && st % 2 === 0) e.shaker(t, st % 4 === 0 ? 0.04 : 0.025);
     // bajo tumbao: quinta en el «y» del 2 y la raíz del acorde que viene en el 4
     if (full) {
-      if (st === 6) e.bass(t, root - 24 + 7, 5 * e.step, 0.32);
-      if (st === 12) e.bass(t, s.key + next[0] - 24, 4 * e.step, 0.34);
-      if (bar === 2 && st === 0) e.bass(t, root - 24, 6 * e.step, 0.34);
+      if (st === 6) e.bass(t, root - 24 + 7, 5 * e.step, 0.24);
+      if (st === 12) e.bass(t, s.key + next[0] - 24, 4 * e.step, 0.26);
+      if (bar === 2 && st === 0) e.bass(t, root - 24, 6 * e.step, 0.26);
     }
     // piano montuno (dos compases)
     const M = 'L.CL.C.CL.CL.CLC';
@@ -287,7 +287,7 @@ const MANGLAR = {
 };
 
 const LAGRIMON = {
-  id: 'lagrimon', name: 'Radio Lagrimón', freq: '90.9 FM', genre: 'Pasillo y rocola', bpm: 104, steps: 6, beat: 2, gain: 1,
+  id: 'lagrimon', name: 'Radio Lagrimón', freq: '90.9 FM', genre: 'Pasillo y rocola', bpm: 104, steps: 6, beat: 2, gain: 8.5,
   rev: 0.3, dly: 0,
   titles: ['Lágrimas en el estero', 'Las Peñas de mi recuerdo', 'Garúa de olvido', 'Faro de mi soledad', 'Otra copa, compadre', 'Río que se lleva', 'Mi barrio del Astillero', 'Ceniza de amor', 'Carta sin remitente'],
   artists: ['Julián del Cerro', 'La Voz del Faro', 'Dúo Las Peñas', 'Rosita del Carmen', 'Trío Mangle Rojo'],
@@ -370,7 +370,7 @@ const TALKS = [
   [['A', 'Me preguntan los oyentes cuál es el mejor bolón de la ciudad.'], ['B', 'El de la esquina de su casa. Siempre es el de la esquina de su casa.']],
 ];
 const ESTERO = {
-  id: 'estero', name: 'La Voz del Estero', freq: '1220 AM', genre: 'Noticias y tertulia', bpm: 120, steps: 16, beat: 4, gain: 1,
+  id: 'estero', name: 'La Voz del Estero', freq: '1220 AM', genre: 'Noticias y tertulia', bpm: 120, steps: 16, beat: 4, gain: 2.4,
   rev: 0.05, dly: 0, am: true,
   song(r) { return { key: 58, prog: [[0, 'M']], sections: [], seg: Math.floor(r() * 5) }; },
   talk(r, s, clock) {
@@ -561,7 +561,10 @@ export class Radio {
       this.paint(true);
     }
     if (!this.on || !this.ses || this.ctx.state !== 'running') { this.paint(); return; }
-    this.schedule(t + Math.max(0.3, dt * 2.5));
+    // se programa por delante según cuánto tardan los cuadros, para que un teléfono lento no corte la música
+    const gap = this.lastT !== undefined ? t - this.lastT : 0;
+    this.lastT = t;
+    this.schedule(t + clamp(Math.max(gap, dt) * 2.2 + 0.15, 0.3, 2.5));
     this.talkTick(t);
     this.paint();
   }
