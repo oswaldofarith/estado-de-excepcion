@@ -261,7 +261,7 @@ export class Vehicle {
           vf += acc * throttle * h * (t.ev ? 1 - fr * fr * fr : 1 - fr) * (vf < 4 && !t.ev ? 1.25 : 1);
         }
       } else if (throttle < 0) {
-        if (vf > 0.5) { vf -= 28 * h * -throttle * (real ? hv.brakeK : 1); stopping = vf > 6; }
+        if (vf > 0.5) { vf -= 28 * h * -throttle * (real ? hv.brakeK : 1); stopping = vf > 6 && throttle < -0.5; }
         else vf -= t.acc * 0.6 * -throttle * h * (1 + Math.min(0, vf) / 9);
       } else vf -= vf * 0.75 * h + Math.sign(vf) * Math.min(Math.abs(vf), 0.6 * h); // rodadura y freno de motor
       if (brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 13 * h);
@@ -275,8 +275,18 @@ export class Vehicle {
       const turnK = Math.min(1, sp / 4) / (1 + sp / 26);
       const dir = vf >= 0 ? 1 : -1;
       const hand = brake && sp > 7;
-      const yawWant = (this.steerIn + (real ? this.pull * Math.min(1, sp / 12) : 0)) * t.turn * turnK * dir * (hand ? 1.55 : 1);
+      let yawWant = (this.steerIn + (real ? this.pull * Math.min(1, sp / 12) : 0)) * t.turn * turnK * dir * (hand ? 1.55 : 1);
       if (real) {
+        // las llantas no dan para girar más cerrado de lo que aguanta su agarre: a alta velocidad el carro
+        // se abre un poco (y si se pasa apenas, la cola se suelta); sin freno de mano, derrapando tiende a
+        // enderezarse hacia donde va
+        if (!hand && sp > 3) {
+          // despacio el carro se abre (subviraje) y no se desliza; rápido la cola se suelta un poco
+          const k = 0.9 + 0.3 * Math.max(0, Math.min(1, (sp - 18) / 10));
+          const ym = (hv.lat * (this.sliding ? 0.84 : 1) * k) / sp;
+          yawWant = Math.max(-ym, Math.min(ym, yawWant));
+          if (this.sliding) yawWant += 2.2 * Math.atan2(vl, Math.max(1, sp));
+        }
         // inercia: el carro tarda en empezar (y en dejar) de girar, más cuanto más pesa; derrapando,
         // la trompa sigue girando un poco por su cuenta hasta que se contravolantea
         this.yawRate += (yawWant - this.yawRate) * Math.min(1, h * hv.yawK * (this.sliding ? 0.55 : 1));
@@ -298,8 +308,11 @@ export class Vehicle {
         if (Math.abs(lost) > lim) { lost = Math.sign(lost) * lim; this.sliding = true; keep = hv.scrub; }
         else if (Math.abs(vl) < 1.2) this.sliding = false;
       }
+      const before = real ? Math.hypot(vf, vl) : 0;
       vl -= lost;
       if (Math.abs(vf) > 0.5) vf += Math.sign(vf) * Math.abs(lost) * keep;
+      // girar no le da velocidad al carro: el impulso que se conserva nunca supera el que traía
+      if (real && Math.hypot(vf, vl) > before) vf = Math.sign(vf) * Math.sqrt(Math.max(0, before * before - vl * vl));
       this.vel.x = fx * vf - fz * vl;
       this.vel.z = fz * vf + fx * vl;
       this.slip = Math.abs(vl);
