@@ -254,11 +254,6 @@ playBtn.addEventListener('click', () => {
   requestAnimationFrame(frame);
 });
 
-const infoEl = document.getElementById('info');
-document.getElementById('btn-info').addEventListener('click', () => infoEl.classList.remove('hidden'));
-document.getElementById('info-close').addEventListener('click', () => infoEl.classList.add('hidden'));
-infoEl.addEventListener('click', (ev) => { if (ev.target === infoEl) infoEl.classList.add('hidden'); });
-
 document.getElementById('clock').addEventListener('click', () => daynight.skip(1));
 const soundBtn = document.getElementById('btn-sound');
 const paintSound = () => { soundBtn.textContent = sound.muted ? '🔇' : '🔊'; soundBtn.classList.toggle('off', sound.muted); };
