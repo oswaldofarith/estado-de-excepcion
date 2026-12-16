@@ -264,6 +264,9 @@ export class CityLife {
       for (const s of this.stations) {
         if (s === D.last) continue;
         if (v.route && !v.route.r.st.has(s.i)) continue; // solo las estaciones de su troncal
+        // en avenida de doble sentido el bus va junto al parterre: el andén le queda a la izquierda
+        // (así los buses de los dos sentidos no se disputan el mismo lado del andén)
+        if (v.route && v.route.lane > 0.5 && (s.x - v.pos.x) * -f.z + (s.z - v.pos.z) * f.x > 0.5) continue;
         const ox = v.pos.x - s.x, oz = v.pos.z - s.z;
         if (Math.abs(ox) > 90 || Math.abs(oz) > 90) continue;
         const c = f.x * s.ux + f.z * s.uz;

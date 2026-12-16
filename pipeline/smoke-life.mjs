@@ -45,7 +45,7 @@ let docks = 0, maxDocked = 0, maxWaiting = 0, maxPark = 0, maxPeds = 0, maxBuses
 const seen = new Set();
 let worst = 0, total = 0;
 const routed = new Set(), types = new Set();
-let offRoute = 0, wrongWay = 0, maxStuck = 0;
+let offRoute = 0, wrongWay = 0, maxStuck = 0, told = 0;
 const t0 = performance.now();
 for (let k = 0; k < 30 * 120; k++) {
   // el jugador camina despacio por la avenida para que entren y salgan cosas del radio
@@ -64,6 +64,11 @@ for (let k = 0; k < 30 * 120; k++) {
       // nunca se sale de la avenida (14 m de ancho); tras una parada vuelve a su carril de a poco
       if (D.st === 'cruise' && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(b.pos.z));
       maxStuck = Math.max(maxStuck, b.ai.stuck);
+      if (b.ai.stuck > 20 && !told++) {
+        const near = traffic.vehicles.filter((o) => o !== b && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 30)
+          .map((o) => `${o.type} (${o.pos.x.toFixed(0)}, ${o.pos.z.toFixed(1)}) v ${o.ai ? o.ai.speed.toFixed(1) : '-'} ${o.dock ? o.dock.st : ''}`);
+        console.log(`atascado: ${b.type} ${b.route.r.name} en (${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}) ${D.st}; cerca: ${near.join(' | ')}`);
+      }
       if (Math.cos(b.heading) * (b.route.r.name === 'Prueba este' ? 1 : -1) < -0.5) wrongWay++;
     }
     if (D.st === 'dwell' && !seen.has(b.id + ':' + D.s.i + ':' + Math.floor(k / 600))) {
