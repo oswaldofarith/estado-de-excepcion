@@ -1,0 +1,44 @@
+ficus       alto 8.2 m · triángulos 568 / 44
+olivo       alto 9.6 m · triángulos 568 / 64
+saman       alto 10.0 m · triángulos 908 / 116
+flamboyan   alto 7.4 m · triángulos 728 / 116
+acacia      alto 8.6 m · triángulos 464 / 64
+nim         alto 9.0 m · triángulos 392 / 44
+almendro    alto 10.6 m · triángulos 616 / 64
+guachapeli  alto 10.9 m · triángulos 504 / 116
+guayacan    alto 8.7 m · triángulos 472 / 104
+palma       alto 16.2 m · triángulos 448 / 132
+adonidia    alto 5.8 m · triángulos 376 / 96
+ceibo       alto 9.9 m · triángulos 812 / 92
+fernan      alto 14.2 m · triángulos 424 / 44
+kigelia     alto 8.5 m · triángulos 814 / 168
+
+3384 cuadros, 83579 árboles en 0.5 s
+por especie: {"adonidia":9176,"palma":5793,"guachapeli":6359,"fernan":2756,"nim":7716,"ficus":10254,"olivo":5315,"almendro":7233,"acacia":8416,"guayacan":4124,"saman":6477,"kigelia":1825,"flamboyan":5981,"ceibo":2154}
+
+por calle del listado:
+  Francisco de Orellana                             7317  olivo 41%, saman 27%, palma 24%
+  Benjam[ií]n Carri[oó]n                             345  olivo 86%, adonidia 12%, ficus 1%
+  Men[eé]ndez Gilbert                                849  olivo 83%, adonidia 13%, acacia 1%
+  de las Am[eé]ricas                                1495  saman 58%, kigelia 24%, adonidia 17%
+  Baquerizo Nazur                                    372  saman 85%, adonidia 14%, ficus 0%
+  ^(Avenida )?(Diez|10) de Agosto                    180  saman 83%, ficus 16%, almendro 1%
+  ^Boyac                                              46  saman 80%, ficus 17%, palma 2%
+  Tanca Marengo                                     2361  flamboyan 75%, adonidia 24%, ficus 0%
+  Carlos Julio Arosemena                            1281  flamboyan 51%, guayacan 38%, adonidia 10%
+  Isidro Ayora                                      2174  acacia 79%, adonidia 20%, ficus 0%
+  Guillermo Pareja                                   111  acacia 74%, ficus 21%, guachapeli 2%
+  ^Avenida Kennedy$                                   88  almendro 80%, ficus 17%, nim 3%
+  ^Avenida Barcelona$                                993  almendro 85%, ficus 14%, adonidia 0%
+  Malec[oó]n del Salado|Parque Lineal del Salado     205  almendro 52%, ficus 23%, guayacan 8%
+  del Bombero                                       1695  guachapeli 55%, ceibo 33%, adonidia 10%
+  V[ií]a a la Costa                                  201  guachapeli 42%, fernan 28%, ceibo 27%
+  V[ií]ctor Emilio Estrada                           258  guayacan 85%, ficus 14%, nim 1%
+  ^(Boulevard|Avenida) 9 de Octubre                  275  palma 89%, saman 9%, almendro 1%
+  Febres Cordero Ri[bv]adeneyra                      763  palma 69%, adonidia 30%, olivo 0%
+  Sim[oó]n Bol[ií]var Promenade|Malec[oó]n Sim[oó]n Bol[ií]var|Malec[oó]n 2000   124  palma 35%, ficus 25%, guayacan 17%
+  ^Avenida (Quito|Machala)$                          532  ceibo 65%, ficus 32%, acacia 1%
+  Plaza Da[ñn]                                       455  kigelia 69%, almendro 26%, palma 1%
+  V[ií]a a Daule                                    2170  flamboyan 68%, nim 31%, adonidia 0%
+
+árboles OK
