@@ -31,6 +31,14 @@ Lo que hay:
 - **Retenes y policía**: 74 puestos policiales en su lugar: 62 UPC (unidades de policía comunitaria), una UVC, 10 EAS (estaciones de acción segura del Municipio) y un antiguo PAI (puesto de auxilio inmediato). Cada uno es una garita con su letrero, luz azul en el techo, sacos de arena y un policía; en la calle más cercana hay un retén con conos, vallas, dos policías con chaleco reflectivo y un patrullero con las luces prendidas. Los carros pasan despacio por el retén. Si te lo pasas rápido, lo derribas, chocas un patrullero, golpeas a un policía, te robas un carro o atropellas a alguien frente a la policía, sube el **nivel de alerta** (las barras de arriba a la izquierda, hasta 5) y te persiguen patrulleros con sirena. Si te pierdes de su vista un rato (la barrita verde se llena), dejan de buscarte; si te alcanzan y te quedas quieto, te detienen, te bajan del carro y te sueltan con una multa. Si paras en un retén sin deber nada, te revisan los documentos y sigues. En el minimapa y en el mapa M los puestos salen como cuadritos con su letra (U, V, E, P) y los patrulleros como puntos. Las garitas, los patrulleros y el indicador de alerta son de diseño propio.
 - **Día y noche**: un día dura 12 minutos. De noche se encienden los postes de las calles, las ventanas, los faroles del Malecón y el haz del faro.
 - **Sonido**: motor con cambios, llantas, golpes, pito, rumor de ciudad, olas cerca del río, pájaros de día y grillos de noche. Todo se sintetiza en el navegador; no hay grabaciones.
+- **Radio del carro**: cinco emisoras inventadas que suenan solo dentro de un vehículo. Cada carro trae su emisora y R (o el botón 📻, o tocar el nombre de la emisora) pasa a la siguiente; Q vuelve a la anterior y después de la última viene «radio apagada». La música no son grabaciones: `src/radio.js` compone cada canción al momento (progresión de acordes, melodía y ritmo del género) y la toca con instrumentos sintetizados.
+  - **Salsa Brava 97.3 FM** (salsa): clave 2-3, congas, bongó y campana, bajo tumbao, piano montuno, trombones y trompetas.
+  - **Perreo del Puerto 104.1 FM** (reguetón): ritmo dembow, bajo 808, colchón de sintetizador y melodía con eco.
+  - **Sabor Manglar 101.5 FM** (cumbia y tropical): güiro, bajo de cumbia, guitarra a contratiempo y acordeón.
+  - **Radio Lagrimón 90.9 FM** (pasillo y rocola): pasillo en 3/4, guitarra punteada y requinto en tono menor.
+  - **La Voz del Estero 1220 AM** (noticias y tertulia): tráfico de calles de Guayaquil, clima, noticias inventadas, conversa entre dos locutores y anuncios, con sonido de AM.
+
+  Entre canciones habla el locutor (de qué canción era, saludos y anuncios falsos como «Bolones Doña Pochita» o «Seguros Tranquilón»). Si el dispositivo tiene una voz en español, la usa; si no, las frases salen escritas debajo de la emisora. Canciones, artistas, locutores y negocios son inventados. La radio se calla con el mapa abierto, con la pestaña oculta y con N.
 
 ## Controles
 
@@ -42,6 +50,7 @@ Lo que hay:
 | Subir o bajar del carro (acción) | E, F o Enter; Espacio a pie o con el carro ya detenido | Botón «Subir» / «Bajar» |
 | Acercar o alejar la cámara | C | Botón «Zoom» |
 | Pito | H | Botón «Pito» (dentro del carro) |
+| Radio: emisora siguiente / anterior | R / Q | Botón 📻 o tocar el nombre de la emisora (dentro del carro) |
 | Adelantar una hora | T | Tocar el reloj |
 | Sonido | N | Botón 🔊 |
 | Ayuda de teclas en pantalla | K la oculta o la muestra | — |

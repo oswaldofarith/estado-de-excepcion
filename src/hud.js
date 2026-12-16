@@ -16,6 +16,7 @@ export class HUD {
     this.enterBtn = this.el('btn-enter');
     this.bBtn = this.el('btn-b');
     this.hornBtn = this.el('btn-horn');
+    this.radioBtn = this.el('btn-radio');
     this.timeEl = this.el('time'); this.sunEl = this.el('sunmoon');
     this.lastLabel = '';
     this.dest = null; // destino marcado en el mapa grande: {x, z, name}
@@ -44,7 +45,7 @@ export class HUD {
     this.keysEl.innerHTML = player.vehicle
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
-        row('<kbd>H</kbd>', 'pito') + common
+        row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + common
       : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
         row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) + common;
@@ -113,6 +114,7 @@ export class HUD {
       this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
     }
+    if (this.radioBtn) this.radioBtn.classList.toggle('hidden', !player.vehicle);
     // destino del mapa grande: al llegar, se avisa y se quita
     if (this.dest && Math.hypot(this.dest.x - x, this.dest.z - z) < (player.vehicle ? 30 : 18)) {
       this.toast(`<b>Llegaste a tu destino</b>${escapeHTML(this.dest.name)}`, 5);

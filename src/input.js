@@ -8,6 +8,7 @@ export const input = {
   runToggle: false, // Shift (o el botón «Correr») cambia entre caminar y correr
   inVehicle: false, // lo pone el jugador; cambia lo que hace el botón «Correr/Freno» del celular
   soundPressed: false, keysPressed: false,
+  radioDir: 0, // R: emisora siguiente (+1), Q: la anterior (-1)
 };
 const keys = new Set();
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -28,6 +29,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyT') input.timePressed = true;
   if (e.code === 'KeyN') input.soundPressed = true;
   if (e.code === 'KeyK') input.keysPressed = true;
+  if (e.code === 'KeyR') input.radioDir = 1;
+  if (e.code === 'KeyQ') input.radioDir = -1;
   // que Espacio o Enter no vuelvan a apretar un botón que quedó enfocado ni muevan la página
   if (['Space', 'Enter', 'NumpadEnter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   input.touchMode = false;
@@ -104,6 +107,7 @@ export function pollInput() {
 export function consumeEnter() { const v = input.enterPressed; input.enterPressed = false; return v; }
 export function consumeSpace() { const v = input.spacePressed; input.spacePressed = false; return v; }
 export function consumeSound() { const v = input.soundPressed; input.soundPressed = false; return v; }
+export function consumeRadio() { const v = input.radioDir; input.radioDir = 0; return v; }
 export function consumeKeys() { const v = input.keysPressed; input.keysPressed = false; return v; }
 export function consumeCam() { const v = input.camPressed; input.camPressed = false; return v; }
 export { isTouch };
@@ -113,4 +117,5 @@ export function consumeTime() { const v = input.timePressed; input.timePressed =
 // al volver del mapa: se olvidan las teclas de una sola vez que se apretaron con el juego en pausa
 export function clearPresses() {
   input.enterPressed = input.camPressed = input.timePressed = input.spacePressed = input.soundPressed = input.keysPressed = false;
+  input.radioDir = 0;
 }

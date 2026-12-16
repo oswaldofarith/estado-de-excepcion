@@ -1,8 +1,8 @@
 // Acciones de teclado y manejo del juego sin ratón.
 // E, F o Enter: subir o bajar del carro. Espacio: a pie sube al carro cercano; manejando es el freno de mano
 // y, con el carro ya detenido, te baja. Shift cambia entre caminar y correr (lo lleva input.js).
-// N silencia, K muestra u oculta la ayuda de teclas. En la pantalla de inicio, Enter o Espacio empiezan el juego.
-import { input, consumeEnter, consumeSpace, consumeSound, consumeKeys } from './input.js';
+// N silencia, K muestra u oculta la ayuda de teclas, R y Q cambian la emisora de la radio del carro. En la pantalla de inicio, Enter o Espacio empiezan el juego.
+import { input, consumeEnter, consumeSpace, consumeSound, consumeKeys, consumeRadio } from './input.js';
 
 let soundBtnRef = null;
 
@@ -11,7 +11,7 @@ const WHY = {
   lift: 'Aquí no te puedes bajar',
 };
 
-export function handleActions(player, hud, sound) {
+export function handleActions(player, hud, sound, radio) {
   const enter = consumeEnter(), space = consumeSpace();
   let r = null;
   if (enter) r = player.toggleCar();
@@ -19,6 +19,8 @@ export function handleActions(player, hud, sound) {
   if (r && WHY[r] && hud) hud.flash(WHY[r]);
   if (consumeSound() && soundBtnRef) soundBtnRef.click();
   if (consumeKeys() && hud) hud.toggleKeys();
+  const rd = consumeRadio();
+  if (rd && radio) { if (player.vehicle) radio.next(rd); else if (hud) hud.flash('La radio suena dentro de un carro'); }
   if (hud && hud.paintKeys) hud.paintKeys(player, input.runToggle, !!(sound && sound.muted));
 }
 
