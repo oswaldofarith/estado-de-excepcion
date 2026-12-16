@@ -176,6 +176,8 @@ export class Traffic {
     };
     for (const o of this.vehicles) {
       if (o === v || Math.abs(o.y - v.y) >= 2) continue;
+      // un carro y el bus se esperan el uno al otro (el bus sale del andén cruzando su carril): pasa el bus
+      if (v.metro && ai.stuck > 4 && !o.metro && o.ai && o.ai.stuck > 2) continue;
       check(o.pos.x, o.pos.z, 2.3, o.t.L / 2);
       if (o.rear) check(o.rear.x, o.rear.z, 2.4, 3.8); // cuerpo trasero del bus articulado
     }

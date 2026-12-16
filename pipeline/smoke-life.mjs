@@ -14,9 +14,10 @@ const { Traffic } = await import('../src/traffic.js');
 const { DECK_H } = await import('../src/metrovia.js');
 
 // --- ciudad de prueba ---
-const roads = [{ t: 'primary', w: 14, n: 'Avenida', p: [] }];
-for (let x = -700; x <= 700; x += 50) roads[0].p.push(x, 0);
-for (let x = -600; x <= 600; x += 120) roads.push({ t: 'residential', w: 8, n: 'Calle', p: [x, -300, x, -150, x, 0, x, 150, x, 300] });
+// avenida con dos calzadas de un solo sentido (como en OpenStreetMap) y las estaciones en el parterre
+const roads = [{ t: 'primary', w: 8, n: 'Avenida', o: 1, p: [] }, { t: 'primary', w: 8, n: 'Avenida', o: 1, p: [] }];
+for (let x = -700; x <= 700; x += 20) { roads[0].p.push(x, 7); roads[1].p.push(-x, -7); }
+for (let x = -600; x <= 600; x += 120) roads.push({ t: 'residential', w: 8, n: 'Calle', p: [x, -300, x, -150, x, -7, x, 7, x, 150, x, 300] });
 for (const z of [-300, 300]) { const r = { t: 'residential', w: 8, n: 'Calle', p: [] }; for (let x = -600; x <= 600; x += 120) r.p.push(x, z); roads.push(r); }
 roads.push({ t: 'footway', w: 2, p: [-60, 40, 60, 40, 60, 120] });
 addRoads('test', roads);
@@ -26,14 +27,14 @@ const world = {
   chunks: new Map([['test', { state: 'built', data: { areas: [park, plaza] } }]]),
   blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null,
 };
-// estaciones al norte de la avenida (z negativa), la calzada queda a su +n: puertas lado 1
-const metro = [-240, 0, 240].map((x, i) => ({ n: 'Prueba ' + i, x, z: -(7 + 0.3 + 2.5), a: 0, l: 30, w: 5, d: 1, s: 1 }));
+// estaciones en el parterre central, con puertas a los dos lados
+const metro = [-240, 0, 240].map((x, i) => ({ n: 'Prueba ' + i, x, z: 0, a: 0, l: 30, w: 5, d: 3, s: 1 }));
 const scene = new THREE.Scene();
 const daynight = { hour: 10 };
 // dos recorridos de troncal por la avenida, uno en cada sentido, que paran en las tres estaciones
 const east = [], west = [];
-for (let x = -700; x <= 700; x += 25) east.push(x, 0);
-for (let x = 700; x >= -700; x -= 25) west.push(x, 0);
+for (let x = -700; x <= 700; x += 25) east.push(x, 7);
+for (let x = 700; x >= -700; x -= 25) west.push(x, -7);
 const metroRoutes = [{ ref: 'T2', name: 'Prueba este', st: [0, 1, 2], p: east }, { ref: 'T1', name: 'Prueba oeste', st: [0, 1, 2], p: west }];
 const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes });
 const player = { pos: { x: 0, z: 40 }, vehicle: null };
@@ -61,8 +62,8 @@ for (let k = 0; k < 30 * 120; k++) {
     const D = b.dock;
     if (b.route) {
       routed.add(b.id); types.add(b.type);
-      // nunca se sale de la avenida (14 m de ancho); tras una parada vuelve a su carril de a poco
-      if (D.st === 'cruise' && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(b.pos.z));
+      // nunca se sale de su calzada; tras una parada vuelve al centro de a poco
+      if (D.st === 'cruise' && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(Math.abs(b.pos.z) - 7));
       maxStuck = Math.max(maxStuck, b.ai.stuck);
       if (b.ai.stuck > 20 && !told++) {
         const near = traffic.vehicles.filter((o) => o !== b && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 30)
@@ -99,9 +100,9 @@ for (const s of traffic.life.stations) for (const p of s.waiting) if (!p.path &&
 
 console.log(`2 min simulados en ${((performance.now() - t0) / 1000).toFixed(1)} s · update ${(total / 3600).toFixed(2)} ms en promedio, ${worst.toFixed(1)} ms el peor`);
 console.log(`máximos: carros ${maxCars}, buses Metrovía ${maxBuses}, buses en andén ${maxDocked}, paradas ${docks}, peatones vereda ${maxPeds}, parque ${maxPark}, esperando ${maxWaiting}`);
-console.log(`buses en troncal: ${routed.size} (${[...types].join(', ')}), lo más lejos del centro de la avenida ${offRoute.toFixed(1)} m, detenido como mucho ${maxStuck.toFixed(1)} s`);
+console.log(`buses en troncal: ${routed.size} (${[...types].join(', ')}), lo más lejos del centro de su calzada ${offRoute.toFixed(1)} m, detenido como mucho ${maxStuck.toFixed(1)} s`);
 if (routed.size < 3) fail('casi no salieron buses por las troncales');
-if (offRoute > 6.5) fail('un bus se salió de la avenida');
+if (offRoute > 4.2) fail('un bus se salió de su calzada');
 if (maxStuck > 20) fail('un bus de troncal se quedó atascado');
 if (wrongWay) fail('un bus iba al revés de su troncal');
 if (docks < 2) fail('los buses casi no pararon en las estaciones');
