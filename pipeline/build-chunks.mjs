@@ -508,6 +508,31 @@ for (const w of ways.values()) {
   }
 }
 
+// ---------- escalinatas de Las Peñas (Cerro Santa Ana) ----------
+// Se guardan aparte para numerar los escalones y decorar el recorrido.
+const stairs = [];
+for (const w of ways.values()) {
+  const t = w.tags;
+  if (!t || t.highway !== 'steps' || !t.name || !/escalinata/i.test(t.name)) continue;
+  const pts = w.nodes.map(P).filter(Boolean);
+  if (pts.length < 2 || !pts.some(([x, z]) => inBox(x, z))) continue;
+  const count = parseInt(t.step_count, 10);
+  stairs.push({ n: t.name, steps: Number.isFinite(count) ? count : undefined, p: flat(pts) });
+}
+// une los tramos que comparten nombre y extremo (la de Diego Noboa viene en dos partes)
+for (let changed = true; changed; ) {
+  changed = false;
+  for (let i = 0; i < stairs.length && !changed; i++) for (let j = 0; j < stairs.length && !changed; j++) {
+    if (i === j || stairs[i].n !== stairs[j].n) continue;
+    const a = stairs[i].p, b = stairs[j].p;
+    if (Math.hypot(a[a.length - 2] - b[0], a[a.length - 1] - b[1]) < 10) {
+      stairs[i].p = a.concat(b.slice(2));
+      stairs.splice(j, 1);
+      changed = true;
+    }
+  }
+}
+
 // ---------- escritura ----------
 rmSync(new URL('./chunks/', OUT), { recursive: true, force: true });
 mkdirSync(new URL('./chunks/', OUT), { recursive: true });
@@ -536,7 +561,8 @@ writeFileSync(new URL('./manifest.json', OUT), JSON.stringify(manifest));
 writeFileSync(new URL('./water.json', OUT), JSON.stringify(water));
 writeFileSync(new URL('./pois.json', OUT), JSON.stringify(pois));
 writeFileSync(new URL('./aerovia.json', OUT), JSON.stringify(aerovia));
+writeFileSync(new URL('./stairs.json', OUT), JSON.stringify(stairs));
 console.log({
   chunks: chunks.size, kb: Math.round(bytes / 1024), osmBuildings, filler, trees,
-  water: water.length, pois: pois.length, aerovia: aerovia.lines.length, pylons: aerovia.pylons.length / 2,
+  water: water.length, pois: pois.length, aerovia: aerovia.lines.length, pylons: aerovia.pylons.length / 2, stairs: stairs.length,
 });
