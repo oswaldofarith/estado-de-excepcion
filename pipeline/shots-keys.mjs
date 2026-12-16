@@ -22,6 +22,7 @@ const state = (page) => page.evaluate(() => {
     started: document.getElementById('start').classList.contains('hidden'), map: window.__gye.cityMap.isOpen,
     dest: !!window.__gye.cityMap.hud.dest, keys: document.getElementById('keys').innerText, hint: document.getElementById('hint').textContent };
 });
+const fps = (page) => page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else res((n / 2).toFixed(1)); }; requestAnimationFrame(f); }));
 const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFunction(fn, null, { timeout: ms }); return true; } catch { return false; } };
 
 // ---------- computadora: solo teclado ----------
@@ -73,7 +74,8 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   const stopped = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed < 0.3, 20000);
   await page.keyboard.up('Space');
   check(size, 'Espacio sostenido frena hasta parar', stopped);
-  await page.waitForTimeout(1200);
+  // con WebGL por software hay pocos cuadros por segundo: se espera a que el juego cuente el carro como parado
+  await waitFor(page, () => (window.__gye.player.stoppedT || 0) > 0.5, 30000);
   await page.keyboard.press('Space');
   check(size, 'Espacio con el carro detenido te baja', await waitFor(page, () => !window.__gye.player.vehicle, 5000));
   // E sube y E baja
@@ -85,18 +87,18 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   check(size, 'E sube y baja', eIn && eOut);
   // Shift alterna caminar y correr
   await page.keyboard.press('Shift');
-  await page.waitForTimeout(400);
-  const r1 = (await state(page)).running;
-  await page.keyboard.down('KeyD'); await page.waitForTimeout(1500);
+  const r1 = await waitFor(page, () => window.__gye.player.running, 10000);
+  await page.keyboard.down('KeyD');
+  const ran = await waitFor(page, () => window.__gye.player.speed > 7, 30000);
   const runSpeed = (await state(page)).speed;
   await page.keyboard.up('KeyD');
   await page.keyboard.press('Shift');
-  await page.waitForTimeout(400);
-  const r2 = (await state(page)).running;
-  await page.keyboard.down('KeyA'); await page.waitForTimeout(1500);
+  const r2 = await waitFor(page, () => !window.__gye.player.running, 10000);
+  await page.keyboard.down('KeyA');
+  const walked = await waitFor(page, () => window.__gye.player.speed > 3.5 && window.__gye.player.speed < 5, 30000);
   const walkSpeed = (await state(page)).speed;
   await page.keyboard.up('KeyA');
-  check(size, 'Shift alterna correr y caminar', r1 && !r2 && runSpeed > walkSpeed + 1, `correr ${runSpeed.toFixed(1)} caminar ${walkSpeed.toFixed(1)}`);
+  check(size, 'Shift alterna correr y caminar', r1 && r2 && ran && walked, `correr ${runSpeed.toFixed(1)} caminar ${walkSpeed.toFixed(1)} m/s`);
   // mapa: M abre, flechas mueven, Enter marca destino, M cierra
   await page.keyboard.press('KeyM');
   await waitFor(page, () => window.__gye.cityMap.isOpen && window.__gye.cityMap.data, 20000);
@@ -113,11 +115,11 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   check(size, 'cerrar el mapa no cambió caminar o correr', !s.running);
   // K oculta la ayuda
   await page.keyboard.press('KeyK');
-  await page.waitForTimeout(400);
-  check(size, 'K oculta la ayuda de teclas', /ver teclas/.test((await state(page)).keys));
+  check(size, 'K oculta la ayuda de teclas', await waitFor(page, () => /ver teclas/.test(document.getElementById('keys').innerText), 15000));
   await page.screenshot({ path: `${out}/pc-ayuda-oculta.png` });
   await page.keyboard.press('KeyK');
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
+  console.log('cuadros por segundo (software):', await fps(page));
   await ctx.close();
 }
 
@@ -135,13 +137,11 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `${out}/tel-a-pie.png` });
   await page.tap('#btn-b');
-  await page.waitForTimeout(500);
-  let s = await state(page);
+  const tr = await waitFor(page, () => window.__gye.player.running && document.getElementById('btn-b').textContent === 'Caminar', 20000);
   const lbl = await page.textContent('#btn-b');
-  check(size, 'botón Correr alterna a correr', s.running && lbl === 'Caminar', lbl);
+  check(size, 'botón Correr alterna a correr', tr, lbl);
   await page.tap('#btn-b');
-  await page.waitForTimeout(500);
-  check(size, 'botón otra vez vuelve a caminar', !(await state(page)).running);
+  check(size, 'botón otra vez vuelve a caminar', await waitFor(page, () => !window.__gye.player.running && document.getElementById('btn-b').textContent === 'Correr', 20000));
   await page.tap('#btn-enter');
   check(size, 'botón Subir sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 5000));
   await page.waitForTimeout(800);
