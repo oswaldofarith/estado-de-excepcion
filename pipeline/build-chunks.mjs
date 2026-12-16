@@ -1,6 +1,6 @@
 // Convierte los datos crudos de OpenStreetMap en chunks listos para el juego.
 // Uso: node pipeline/build-chunks.mjs   (lee pipeline/raw/osm.json o osm.json.gz)
-// Salida: public/data/{manifest,water,pois,aerovia}.json y public/data/chunks/i_j.json
+// Salida: public/data/{manifest,water,pois,aerovia,stairs,places}.json y public/data/regions/I_J.json
 //
 // Coordenadas locales en metros: x = este, z = sur (como Three.js con la cámara mirando al norte).
 // Los edificios que OSM no tiene se rellenan de forma procedural (marcados con g:1).
@@ -150,6 +150,7 @@ const ROAD_W = {
   motorway_link: 8, trunk_link: 8, primary_link: 8, secondary_link: 7, tertiary_link: 7,
   residential: 8, unclassified: 8, living_street: 6, service: 5, road: 7,
   pedestrian: 6, footway: 3, cycleway: 2.5, path: 2, steps: 3, track: 4, corridor: 2,
+  runway: 45, taxiway: 18,
 };
 const DRIVABLE = new Set([
   'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link',
@@ -166,9 +167,14 @@ function areaKind(t) {
   if (t.place === 'square' || (t.highway === 'pedestrian') || t.amenity === 'marketplace') return 'plaza';
   if (t.man_made === 'pier') return 'pier';
   if (t.amenity === 'parking') return 'parking';
+  if (t.aeroway === 'apron') return 'apron';
+  if (t.aeroway === 'aerodrome') return 'airfield';
+  if (t.landuse === 'retail' && t.name && MALL_RE.test(t.name)) return 'parking';
   return null;
 }
-const AREA_ORDER = { wood: 1, park: 2, pitch: 3, parking: 3, plaza: 4, pier: 5, water: 0 };
+const AREA_ORDER = { airfield: 0.5, wood: 1, park: 2, pitch: 3, parking: 3, apron: 3.5, plaza: 4, pier: 5, water: 0 };
+// centros comerciales y el terminal: su terreno es parqueadero y el edificio lo pone el juego
+const MALL_RE = /^(San Marino|Mall del Sol|Terminal Terrestre de Guayaquil)/i;
 
 // zonas especiales
 const LAS_PENAS = proj(-2.1818, -79.8762);
@@ -178,6 +184,7 @@ const nearPenas = (x, z) => Math.hypot(x - LAS_PENAS[0], z - LAS_PENAS[1]) < 260
 const HILLS = [
   { name: 'Cerro Santa Ana', at: proj(-2.18085, -79.87548), h: 42, r: 115 },
   { name: 'Cerro del Carmen', at: proj(-2.18017, -79.88348), h: 50, r: 135 },
+  { name: 'Lomas de Urdesa', at: proj(-2.16350, -79.91060), h: 26, r: 120 },
 ].map((h) => ({ name: h.name, x: r1(h.at[0]), z: r1(h.at[1]), h: h.h, r: h.r }));
 
 // ---------- áreas ----------
@@ -229,24 +236,26 @@ for (const r of rels) {
 const roadSegs = []; // para la grilla
 for (const w of ways.values()) {
   const t = w.tags;
-  if (!t || !t.highway || !(t.highway in ROAD_W)) continue;
+  if (!t) continue;
+  const type = t.highway || (t.aeroway === 'runway' || t.aeroway === 'taxiway' ? t.aeroway : null);
+  if (!type || !(type in ROAD_W)) continue;
   if (t.area === 'yes') continue;
   if (t.tunnel && t.tunnel !== 'no') continue;
-  const width = t.width && !isNaN(parseFloat(t.width)) ? Math.min(30, parseFloat(t.width)) : ROAD_W[t.highway];
-  const drive = DRIVABLE.has(t.highway);
+  const width = t.width && !isNaN(parseFloat(t.width)) ? Math.min(type === 'runway' ? 60 : 30, parseFloat(t.width)) : ROAD_W[type];
+  const drive = DRIVABLE.has(type);
   const pts = w.nodes.map(P);
   let cur = null, curKey = null;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1];
     if (!a || !b) { cur = null; continue; }
     if (!inBox(a[0], a[1], 40) && !inBox(b[0], b[1], 40)) { cur = null; continue; }
-    roadSegs.push({ a, b, w: width, drive, type: t.highway });
+    roadSegs.push({ a, b, w: width, drive, type, name: t.name || '' });
     const k = chunkKey((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     if (cur && k === curKey) cur.p.push(r1(b[0]), r1(b[1]));
     else {
       cur = {
-        t: t.highway, w: width, p: [r1(a[0]), r1(a[1]), r1(b[0]), r1(b[1])],
-        n: t.name || undefined, o: t.oneway === 'yes' || t.junction === 'roundabout' ? 1 : undefined,
+        t: type, w: width, p: [r1(a[0]), r1(a[1]), r1(b[0]), r1(b[1])],
+        n: type === 'runway' ? undefined : t.name || undefined, o: t.oneway === 'yes' || t.junction === 'roundabout' ? 1 : undefined,
         b: t.bridge && t.bridge !== 'no' ? 1 : undefined,
       };
       curKey = k;
@@ -375,6 +384,27 @@ function rectFree(c) {
 }
 
 // ---------- relleno procedural de fachadas a lo largo de las calles ----------
+// Al norte del Cerro del Carmen la ciudad cambia: casas bajas en las ciudadelas (Urdesa, Kennedy,
+// Atarazana, la FAE), torres de vidrio en la Francisco de Orellana y locales en la Víctor Emilio Estrada.
+const NORTH_Z = proj(-2.1770, ORIGIN.lon)[1];
+const HOUSE = ['#f3ead8', '#efe0c4', '#e8eef0', '#f6e7dc', '#e4ead9', '#f2dfd0', '#fbf6ec', '#e9dfcf', '#dfe6ea', '#f4e9b8', '#e7d7e5', '#d9e8e0'];
+const GLASS = ['#7fa6bf', '#5f8aa6', '#9cb8c9', '#6d93a8', '#a9c3cf', '#4f7790', '#8fb1b8'];
+const SHOPS = ['#f2c14e', '#f78154', '#4d9de0', '#3bb273', '#e15554', '#ffffff', '#f3ead8', '#2ec4b6', '#ff9f1c', '#ef476f'];
+const PROFILES = {
+  torres: { lot: [12, 10], depth: [20, 14], tall: 0.32, lv: [3, 6], hi: [9, 16], pal: PALETTE, tallPal: GLASS },
+  comercio: { lot: [7, 6], depth: [12, 10], tall: 0.05, lv: [1, 2], hi: [4, 4], pal: SHOPS, shop: true },
+  avenida: { lot: [9, 9], depth: [14, 14], tall: 0.08, lv: [2, 4], hi: [7, 8], pal: PALETTE, tallPal: GLASS },
+  barrio: { lot: [7, 6], depth: [11, 10], tall: 0.025, lv: [1, 2], hi: [3, 3], pal: HOUSE },
+};
+const TOWER_RE = /Orellana|Juan Tanca Marengo|Joaqu[ií]n Orrantia|Benjam[ií]n Carri[oó]n|Luis Orrantia/i;
+const SHOP_RE = /V[ií]ctor Emilio Estrada/i;
+function profileFor(seg, z) {
+  if (z > NORTH_Z) return null;
+  if (TOWER_RE.test(seg.name)) return PROFILES.torres;
+  if (SHOP_RE.test(seg.name)) return PROFILES.comercio;
+  if (['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.avenida;
+  return PROFILES.barrio;
+}
 let filler = 0;
 const R = rng(20261215);
 const FRONT = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian', 'steps', 'footway', 'service']);
@@ -392,8 +422,9 @@ for (const s of roadSegs) {
       const mid = s.a;
       const cx = mid[0] + ux * t, cz = mid[1] + uz * t;
       const penas = nearPenas(cx, cz);
-      const lotW = penas ? 6 + R() * 4 : 8 + R() * 9;
-      const depth = penas ? 8 + R() * 6 : 16 + R() * 16;
+      const prof = penas ? null : profileFor(s, cz);
+      const lotW = penas ? 6 + R() * 4 : prof ? prof.lot[0] + R() * prof.lot[1] : 8 + R() * 9;
+      const depth = penas ? 8 + R() * 6 : prof ? prof.depth[0] + R() * prof.depth[1] : 16 + R() * 16;
       if (t + lotW > len + 2) break;
       const p0 = [cx + nx * off, cz + nz * off];
       const p1 = [p0[0] + ux * lotW, p0[1] + uz * lotW];
@@ -410,12 +441,20 @@ for (const s of roadSegs) {
           fillRing(ring, 3);
           // marca también el contorno por si la muestra fue gruesa
           const [bx, bz] = centroid(ring);
-          const tall = !penas && R() < 0.06;
-          const levels = penas ? 2 + Math.floor(R() * 2) : tall ? 10 + Math.floor(R() * 18) : 2 + Math.floor(R() * 7);
-          const pal = penas ? VIVID : PALETTE;
+          let levels, pal, shop;
+          if (prof) {
+            const tall = R() < prof.tall;
+            levels = tall ? prof.hi[0] + Math.floor(R() * prof.hi[1]) : prof.lv[0] + Math.floor(R() * prof.lv[1]);
+            pal = tall && prof.tallPal ? prof.tallPal : prof.pal;
+            shop = prof.shop;
+          } else {
+            const tall = !penas && R() < 0.06;
+            levels = penas ? 2 + Math.floor(R() * 2) : tall ? 10 + Math.floor(R() * 18) : 2 + Math.floor(R() * 7);
+            pal = penas ? VIVID : PALETTE;
+          }
           getChunk(chunkKey(bx, bz)).buildings.push({
             h: r1(levels * 3.2 + 1), c: pal[Math.floor(R() * pal.length)], rc: ROOFS[Math.floor(R() * ROOFS.length)],
-            p: flat(ring), g: 1,
+            p: flat(ring), g: 1, s: shop ? 1 : undefined,
           });
           filler++;
           placed = true;
@@ -461,6 +500,30 @@ for (const a of occAreas) {
     if (i < 0 || grid[i] === 1 || grid[i] === 3 || grid[i] === 4) continue;
     getChunk(chunkKey(x, z)).trees.push(r1(x), r1(z));
     placed++; trees++;
+  }
+}
+
+// palmeras a los lados (y en el parterre) de las avenidas principales
+const PALM_RE = /Am[eé]ricas|Orellana|Avenida Kennedy|V[ií]ctor Emilio Estrada|Juan Tanca Marengo|Carlos Julio Arosemena|Pedro Men[eé]ndez|Las Monjas|Del Periodista|San Jorge|Malec[oó]n/i;
+let palms = 0;
+for (const s of roadSegs) {
+  if (!s.drive || !PALM_RE.test(s.name)) continue;
+  const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1];
+  const len = Math.hypot(dx, dz);
+  if (len < 8) continue;
+  const ux = dx / len, uz = dz / len;
+  for (const side of [-1, 1]) {
+    const off = s.w / 2 + 2.2;
+    for (let t = 6 + hash(Math.round(s.a[0] * 7 + side)) * 8; t < len - 3; t += 15) {
+      const x = s.a[0] + ux * t - uz * side * off, z = s.a[1] + uz * t + ux * side * off;
+      if (!inBox(x, z)) continue;
+      const i = gi(x, z);
+      if (i < 0 || grid[i] !== 0) continue;
+      grid[i] = 2;
+      const c = getChunk(chunkKey(x, z));
+      (c.palms || (c.palms = [])).push(r1(x), r1(z));
+      palms++;
+    }
   }
 }
 
@@ -533,18 +596,134 @@ for (let changed = true; changed; ) {
   }
 }
 
+// ---------- lugares del norte modelados a mano: contornos que el juego necesita ----------
+// (estadio, coliseo, aeropuerto, terminal terrestre y centros comerciales)
+const places = { malls: [], airport: { taxiways: [], aprons: [], stands: [], bridges: [] } };
+const ringOf = (w) => flat(wayRing(w));
+const relRing = (r) => { const o = r.members.filter((m) => m.type === 'way' && m.role !== 'inner').map((m) => m.ref); const rr = assembleRings(o); return rr.length ? flat(rr.sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)))[0]) : null; };
+for (const w of ways.values()) {
+  const t = w.tags;
+  if (!t || !w.nodes) continue;
+  const closed = w.nodes[0] === w.nodes[w.nodes.length - 1];
+  if (t.leisure === 'stadium' && /Estadio Modelo/i.test(t.name || '')) places.stadium = ringOf(w);
+  if (t.building && /Coliseo Cerrado Voltaire/i.test(t.name || '')) places.coliseo = ringOf(w);
+  if (t.aeroway === 'runway') places.airport.runway = { p: flat(w.nodes.map(P).filter(Boolean)), w: parseFloat(t.width) || 45, ref: t.ref };
+  if (t.aeroway === 'taxiway') places.airport.taxiways.push(flat(w.nodes.map(P).filter(Boolean)));
+  if (t.aeroway === 'apron' && closed) places.airport.aprons.push(ringOf(w));
+  if (t.aeroway === 'terminal' && closed) places.airport.terminal = ringOf(w);
+  if (t.aeroway === 'jet_bridge') places.airport.bridges.push(flat(w.nodes.map(P).filter(Boolean)));
+  if (t.landuse === 'retail' && closed && MALL_RE.test(t.name || '')) places.malls.push({ n: t.name, area: ringOf(w) });
+  if (t['building:part'] && /Terminal Terrestre/i.test(t.name || '')) places.terminal = ringOf(w);
+  if (t.building && /^Policentro$/i.test(t.name || '')) places.malls.push({ n: 'Policentro', b: ringOf(w) });
+}
+for (const n of nodes.values()) {
+  if (n.tags && n.tags.aeroway === 'parking_position') places.airport.stands.push(proj(n.lat, n.lon).map(r1));
+}
+for (const w of ways.values()) {
+  // las posiciones suelen ser líneas: punto de parada (primer nodo) y hacia dónde mira el avión (último)
+  if (!w.tags || w.tags.aeroway !== 'parking_position' || !w.nodes) continue;
+  const pts = w.nodes.map(P).filter(Boolean);
+  if (pts.length >= 2) places.airport.stands.push([r1(pts[0][0]), r1(pts[0][1]), r1(pts[pts.length - 1][0]), r1(pts[pts.length - 1][1])]);
+}
+for (const r of rels) {
+  const t = r.tags || {};
+  if (t.building && /Estadio Modelo/i.test(t.name || '')) places.stadiumBuilding = relRing(r);
+}
+// la terminal de pasajeros está al lado oeste de la pista; se guarda solo lo que cae en el mapa
+places.airport.stands = places.airport.stands.filter((v) => inBox(v[0], v[1]));
+
+// Para San Marino, Mall del Sol y el Terminal Terrestre OSM no trae el edificio principal (o solo un pedazo):
+// se busca el rectángulo más grande dentro del predio que no pise ninguna calle, y ahí va el modelo.
+function obox(p) {
+  const n = p.length / 2; let best = null;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, a = Math.atan2(p[j * 2 + 1] - p[i * 2 + 1], p[j * 2] - p[i * 2]);
+    const ux = Math.cos(a), uz = Math.sin(a);
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (let k = 0; k < n; k++) { const u = p[k * 2] * ux + p[k * 2 + 1] * uz, v = -p[k * 2] * uz + p[k * 2 + 1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    if (!best || (u1 - u0) * (v1 - v0) < best.area) {
+      let L = u1 - u0, W = v1 - v0, cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, ang = a;
+      const cx = cu * ux - cv * uz, cz = cu * uz + cv * ux;
+      if (W > L) { [L, W] = [W, L]; ang += Math.PI / 2; }
+      best = { area: (u1 - u0) * (v1 - v0), L, W, ang, cx, cz };
+    }
+  }
+  return best;
+}
+function freeRect(ring) {
+  const ob = obox(ring), ux = Math.cos(ob.ang), uz = Math.sin(ob.ang);
+  const loc = [];
+  for (const s of roadSegs) {
+    if (!s.drive) continue;
+    const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), k = Math.max(1, Math.ceil(L / 3));
+    for (let i = 0; i <= k; i++) {
+      const dx = s.a[0] + (s.b[0] - s.a[0]) * i / k - ob.cx, dz = s.a[1] + (s.b[1] - s.a[1]) * i / k - ob.cz;
+      if (Math.abs(dx) > 400 || Math.abs(dz) > 400) continue;
+      loc.push(dx * ux + dz * uz, -dx * uz + dz * ux, s.w / 2 + 3);
+    }
+  }
+  let best = null;
+  for (let cu = -ob.L / 2; cu <= ob.L / 2; cu += 6) for (let cv = -ob.W / 2; cv <= ob.W / 2; cv += 6) for (let L = 50; L <= ob.L; L += 6) {
+    const W = Math.min(L * 0.62, ob.W);
+    if (Math.abs(cu) + L / 2 > ob.L / 2 || Math.abs(cv) + W / 2 > ob.W / 2) break;
+    let hit = false;
+    for (let i = 0; i < loc.length; i += 3) if (Math.abs(loc[i] - cu) < L / 2 + loc[i + 2] && Math.abs(loc[i + 1] - cv) < W / 2 + loc[i + 2]) { hit = true; break; }
+    if (hit) break;
+    if (!best || L * W > best.L * best.W) best = { cu, cv, L, W };
+  }
+  if (!best) return null;
+  return { x: r1(ob.cx + best.cu * ux - best.cv * uz), z: r1(ob.cz + best.cu * uz + best.cv * ux), L: r1(best.L), W: r1(best.W), a: Math.round(ob.ang * 1000) / 1000 };
+}
+// puntos del Estero Salado para los botes: agua abierta, lejos de puentes y calles
+{
+  const pip = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) { const xi = p[i], zi = p[i + 1], xj = p[j], zj = p[j + 1]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+  const est = water.filter((w) => !(w.n && /Guayas|Daule/i.test(w.n)) && w.p.length / 2 > 40);
+  const inW = (x, z) => est.some((w) => pip(x, z, w.p));
+  const roadNear = (x, z, r) => roadSegs.some((s) => { const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L2 = dx * dx + dz * dz || 1; let t = ((x - s.a[0]) * dx + (z - s.a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - s.a[0] - dx * t, z - s.a[1] - dz * t) < r + s.w / 2; });
+  const spots = [];
+  for (const w of est) {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < w.p.length; i += 2) { x0 = Math.min(x0, w.p[i]); x1 = Math.max(x1, w.p[i]); z0 = Math.min(z0, w.p[i + 1]); z1 = Math.max(z1, w.p[i + 1]); }
+    for (let x = x0 + 30; x < x1; x += 40) for (let z = z0 + 30; z < z1; z += 40) {
+      if (!inBox(x, z) || spots.some((s) => Math.hypot(s[0] - x, s[1] - z) < 300)) continue;
+      let d = null;
+      if ([-25, 0, 25].every((o) => inW(x + o, z) && inW(x + o, z + 7) && inW(x + o, z - 7))) d = 0;
+      else if ([-25, 0, 25].every((o) => inW(x, z + o) && inW(x + 7, z + o) && inW(x - 7, z + o))) d = 1;
+      if (d === null || roadNear(x, z, 45)) continue;
+      spots.push([r1(x), r1(z), d]);
+    }
+  }
+  places.boats = spots;
+}
+for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
+if (places.terminal) places.terminalFp = freeRect(places.terminal);
+
 // ---------- escritura ----------
+// Los chunks se agrupan en regiones de REGION×REGION (800 m): menos archivos y menos pedidos al servidor.
+// El juego baja la región entera y arma solo los chunks cercanos.
+const REGION = 4;
 rmSync(new URL('./chunks/', OUT), { recursive: true, force: true });
-mkdirSync(new URL('./chunks/', OUT), { recursive: true });
+rmSync(new URL('./regions/', OUT), { recursive: true, force: true });
+mkdirSync(new URL('./regions/', OUT), { recursive: true });
 const index = {};
+const regions = new Map();
 let bytes = 0;
 for (const [k, c] of chunks) {
   c.areas.sort((a, b) => a.o - b.o);
   for (const a of c.areas) delete a.o;
-  const s = JSON.stringify(c);
-  bytes += s.length;
-  writeFileSync(new URL(`./chunks/${k}.json`, OUT), s);
+  if (!c.buildings.length && !c.roads.length && !c.areas.length && !c.trees.length) continue;
+  const [i, j] = k.split('_').map(Number);
+  const rk = `${Math.floor(i / REGION)}_${Math.floor(j / REGION)}`;
+  if (!regions.has(rk)) regions.set(rk, {});
+  regions.get(rk)[k] = c;
   index[k] = [c.buildings.length, c.roads.length];
+}
+let maxRegion = 0;
+for (const [rk, r] of regions) {
+  const s = JSON.stringify(r);
+  bytes += s.length;
+  maxRegion = Math.max(maxRegion, s.length);
+  writeFileSync(new URL(`./regions/${rk}.json`, OUT), s);
 }
 const manifest = {
   version: 1,
@@ -553,6 +732,7 @@ const manifest = {
   origin: ORIGIN,
   bounds: { minX: r1(minX), minZ: r1(minZ), maxX: r1(maxX), maxZ: r1(maxZ) },
   chunk: CHUNK,
+  region: REGION,
   chunks: index,
   hills: HILLS,
   attribution: 'Datos del mapa © colaboradores de OpenStreetMap (ODbL) · openstreetmap.org/copyright',
@@ -562,7 +742,8 @@ writeFileSync(new URL('./water.json', OUT), JSON.stringify(water));
 writeFileSync(new URL('./pois.json', OUT), JSON.stringify(pois));
 writeFileSync(new URL('./aerovia.json', OUT), JSON.stringify(aerovia));
 writeFileSync(new URL('./stairs.json', OUT), JSON.stringify(stairs));
+writeFileSync(new URL('./places.json', OUT), JSON.stringify(places));
 console.log({
-  chunks: chunks.size, kb: Math.round(bytes / 1024), osmBuildings, filler, trees,
+  chunks: Object.keys(index).length, regions: regions.size, kb: Math.round(bytes / 1024), maxRegionKb: Math.round(maxRegion / 1024), palms, osmBuildings, filler, trees,
   water: water.length, pois: pois.length, aerovia: aerovia.lines.length, pylons: aerovia.pylons.length / 2, stairs: stairs.length,
 });
