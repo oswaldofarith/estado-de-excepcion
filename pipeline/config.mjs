@@ -8,14 +8,17 @@
 // al oeste la Av. Barcelona, el Estadio Monumental, la Ciudad Deportiva, San Eduardo con sus túneles,
 // El Paraíso, la embajada de Estados Unidos y El Salitral en la Vía a la Costa,
 // al sur el Estadio Capwell, el Parque Forestal, el Barrio Centenario, La Saiba y el Mall del Sur,
+// y más al sur la Ciudadela 9 de Octubre, Riocentro Sur, la Terminal 25 de Julio, La Floresta y el Guasmo Norte,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2400, west: -79.9630, north: -2.0420, east: -79.8420 };
+export const BBOX = { south: -2.2650, west: -79.9630, north: -2.0420, east: -79.8420 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
 export const FETCH = [
   { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
   // el oeste: de la Av. Barcelona y el Monumental hasta El Salitral, El Paraíso y los túneles de San Eduardo
   { south: -2.2020, west: -79.9630, north: -2.1600, east: -79.9340 },
+  // el sur nuevo: La Floresta, el Guasmo Norte y el Malecón del Guasmo, hasta el río
+  { south: -2.2650, west: -79.9100, north: -2.2400, east: -79.8550 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -24,6 +27,8 @@ export const KEEP = [
   { south: -2.2075, west: -79.9200, north: -2.1350, east: -79.8710 },
   // el sur: Capwell, Parque Forestal, Centenario, La Saiba, Ciudadela 9 de Octubre y el Mall del Sur
   { south: -2.2390, west: -79.9080, north: -2.2075, east: -79.8760 },
+  // más al sur: Riocentro Sur, la Terminal 25 de Julio, el Complejo Judicial, La Floresta y el Guasmo Norte
+  { south: -2.2630, west: -79.9020, north: -2.2390, east: -79.8660 },
   // La Garzota, Alborada, Sauces, Brisas del Río y Acuarela del Río, hasta la orilla del Daule
   { south: -2.1350, west: -79.9200, north: -2.1120, east: -79.8750 },
   // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas, con el Parque Samanes hasta el Daule
