@@ -6,7 +6,7 @@ import { BBOX, OVERPASS } from './config.mjs';
 const b = `${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}`;
 // el teleférico (Aerovía) cruza a Durán: lo pedimos con un recuadro más amplio
 const wide = `${BBOX.south - 0.01},${BBOX.west},${BBOX.north + 0.01},${BBOX.east + 0.04}`;
-const query = `[out:json][timeout:180];
+const query = `[out:json][timeout:300];
 (
   way["highway"](${b});
   way["building"](${b});
@@ -24,6 +24,14 @@ const query = `[out:json][timeout:180];
   way["amenity"](${b});
   way["man_made"](${b});
   way["railway"](${b});
+  way["aeroway"](${b});
+  relation["aeroway"](${b});
+  way["shop"="mall"](${b});
+  relation["shop"="mall"](${b});
+  node["aeroway"~"aerodrome|terminal|gate"](${b});
+  node["shop"="mall"](${b});
+  node["amenity"="bus_station"](${b});
+  node["leisure"~"stadium|sports_centre"](${b});
   way["aerialway"](${wide});
   node["aerialway"](${wide});
   node["tourism"](${b});
