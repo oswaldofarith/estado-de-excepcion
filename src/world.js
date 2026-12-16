@@ -5,15 +5,17 @@ export { offsetLine };
 import { heightAt, hillsNear, setHills } from './terrain.js';
 import { addRoads, removeRoads, nearestEdge } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
+import { addChurch, addInstitution, addCampus } from './civic.js';
 
 const DATA = './data/';
 const COL = {
   ground: '#cdc6b4', groundHill: '#bdb49c', asphalt: '#4b4e54', major: '#45484e', sidewalk: '#bdb6a8',
   foot: '#d8cdb6', cycle: '#b8664f', steps: '#cdbb9c',
   park: '#86b56d', wood: '#4f8b4c', pitch: '#6eab52', parking: '#9b9b98', plaza: '#e0d7c4', pier: '#a2825e',
+  campus: '#c4c79c',
   water: '#4f86b0', apron: '#a3a49f', airfield: '#9cc47a', runway: '#3d4045', taxiway: '#55585c',
 };
-const AREA_Y = { airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
+const AREA_Y = { campus: 0.025, airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
 // ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla
 const RIVER_RE = /Guayas|Daule/i;
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
@@ -418,15 +420,18 @@ export class World {
       if (a.k !== 'pier' && areaTouchesHill(a.p)) continue;
       addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
       if (a.k === 'pier') addPierSides(flat, a.p);
+      if (a.k === 'campus' && !a.i) addCampus(flat, group, a, hfn);
       if (a.n) for (const h of this.areaHooks) if (h.re.test(a.n)) h.fn(a, group);
     }
 
     // --- calles ---
     const step = hilly ? 5 : 0;
-    for (const r of d.roads) {
+    // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
+    const ground = d.roads.filter((r) => !r.u && !r.e);
+    for (const r of ground) {
       if (DRIVE.has(r.t)) addRibbon(flat, r.p, r.w + 3.4, 0.06, COL.sidewalk, { hfn, step });
     }
-    for (const r of d.roads) {
+    for (const r of ground) {
       if (DRIVE.has(r.t)) {
         const marked = MARKED.has(r.t) && !r.o && r.w >= 9;
         addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step, vScale: marked ? 9 : 0 });
@@ -473,7 +478,11 @@ export class World {
       }
       if (!hooked) {
         if (b.r) addPrism(builds, b.p, base + b.h - 0.7, base + b.h, '#d8d8d2', b.rc, { windows: false });
-        else {
+        else if (b.k === 'ch' && addChurch(builds, b, base, cx, cz)) { /* iglesia */ }
+        else if (b.k === 'un' || b.k === 'sc') {
+          addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
+          addInstitution(builds, b, base, top);
+        } else {
           addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
           if (b.h < 16 && Math.hypot(cx - PENAS.x, cz - PENAS.z) < PENAS.r) addColonial(builds, b, base, top, cx, cz);
           else if (b.s) addStorefront(builds, b, base, cx, cz);
@@ -498,7 +507,7 @@ export class World {
     };
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
-    addStreetLamps(d.roads, flat, bulbs, pools, hfn, x0, z0, x1, z1);
+    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 

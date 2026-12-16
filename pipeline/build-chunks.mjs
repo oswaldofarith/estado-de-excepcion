@@ -1,6 +1,6 @@
 // Convierte los datos crudos de OpenStreetMap en chunks listos para el juego.
 // Uso: node pipeline/build-chunks.mjs   (lee pipeline/raw/osm.json o osm.json.gz)
-// Salida: public/data/{manifest,water,pois,aerovia,stairs,places}.json y public/data/regions/I_J.json
+// Salida: public/data/{manifest,water,pois,aerovia,stairs,places,elevated}.json y public/data/regions/I_J.json
 //
 // Coordenadas locales en metros: x = este, z = sur (como Three.js con la cámara mirando al norte).
 // Los edificios que OSM no tiene se rellenan de forma procedural (marcados con g:1).
@@ -170,9 +170,26 @@ function areaKind(t) {
   if (t.aeroway === 'apron') return 'apron';
   if (t.aeroway === 'aerodrome') return 'airfield';
   if (t.landuse === 'retail' && t.name && MALL_RE.test(t.name)) return 'parking';
+  if (['school', 'university', 'college'].includes(t.amenity)) return 'campus';
   return null;
 }
-const AREA_ORDER = { airfield: 0.5, wood: 1, park: 2, pitch: 3, parking: 3, apron: 3.5, plaza: 4, pier: 5, water: 0 };
+const AREA_ORDER = { airfield: 0.5, campus: 1.5, wood: 1, park: 2, pitch: 3, parking: 3, apron: 3.5, plaza: 4, pier: 5, water: 0 };
+const eduType = (t) => (t.amenity === 'university' || t.amenity === 'college' || t.building === 'university' || t.building === 'college' ? 'un' : 'sc');
+// nombres con los que la gente conoce algunos colegios (el del mapa va igual en el letrero chico)
+const CAMPUS_NAMES = {
+  35577311: 'Colegio Guayaquil',
+  35425522: 'Colegio Técnico Simón Bolívar',
+  46146418: 'Colegio Aguirre Abad',
+  52493221: 'Colegio Rita Lecumberri',
+  393910467: 'Colegio Vicente Rocafuerte',
+  52493220: 'Colegio Ati II Pillahuazo',
+};
+const fixName = (n) => n && n.replace(/T[ée]cnologico/g, 'Tecnológico').replace(/Ciecias/g, 'Ciencias').replace(/\s+/g, ' ').trim();
+const areaName = (id, t) => {
+  if (/Malec[oó]n del Salado/i.test(t.wikipedia || '')) return 'Malecón del Salado';
+  return CAMPUS_NAMES[id] || fixName(t.name);
+};
+const campusRings = []; // {ring, e, n, x0..z1}
 // centros comerciales y el terminal: su terreno es parqueadero y el edificio lo pone el juego
 const MALL_RE = /^(San Marino|Mall del Sol|Terminal Terrestre de Guayaquil)/i;
 
@@ -190,7 +207,7 @@ const HILLS = [
 // ---------- áreas ----------
 const water = [];
 const occAreas = []; // para la grilla de ocupación
-function addArea(kind, ring, name) {
+function addArea(kind, ring, name, edu) {
   const c = clipRing(ring);
   if (c.length < 3) return;
   const a = Math.abs(ringArea(c));
@@ -208,9 +225,10 @@ function addArea(kind, ring, name) {
     for (let i = Math.floor(x0 / CHUNK); i <= Math.floor(x1 / CHUNK); i++) {
       for (let j = Math.floor(z0 / CHUNK); j <= Math.floor(z1 / CHUNK); j++) {
         const k = `${i}_${j}`;
-        getChunk(k).areas.push({ k: kind, p: fp, n: name || undefined, o: AREA_ORDER[kind], m: k === main ? 1 : undefined });
+        getChunk(k).areas.push({ k: kind, p: fp, n: name || undefined, o: AREA_ORDER[kind], m: k === main ? 1 : undefined, e: edu });
       }
     }
+    if (kind === 'campus') campusRings.push({ ring: c, e: edu, n: name, x0, z0, x1, z1, a, fp });
   }
   occAreas.push({ kind, ring: c });
 }
@@ -221,7 +239,7 @@ for (const w of ways.values()) {
   if (t.highway && t.highway !== 'pedestrian') continue;
   if (t.highway === 'pedestrian' && t.area !== 'yes') continue;
   const k = areaKind(t);
-  if (k) addArea(k, wayRing(w), t.name);
+  if (k) addArea(k, wayRing(w), areaName(w.id, t), k === 'campus' ? eduType(t) : undefined);
 }
 for (const r of rels) {
   const t = r.tags || {};
@@ -229,21 +247,53 @@ for (const r of rels) {
   const k = areaKind(t);
   if (!k) continue;
   const outers = r.members.filter((m) => m.type === 'way' && m.role !== 'inner').map((m) => m.ref);
-  for (const ring of assembleRings(outers)) addArea(k, ring, t.name);
+  for (const ring of assembleRings(outers)) addArea(k, ring, areaName(r.id, t), k === 'campus' ? eduType(t) : undefined);
+}
+const inCampus = (x, z) => {
+  let best = null;
+  for (const c of campusRings) {
+    if (x < c.x0 || x > c.x1 || z < c.z0 || z > c.z1 || !pointInRing(x, z, c.ring)) continue;
+    if (!best || c.a < best.a) best = c; // el más chico (una facultad dentro de la ciudadela)
+  }
+  return best;
+};
+// un campus dentro de otro más grande no lleva cerca propia (las facultades de la ciudadela)
+for (const c of campusRings) {
+  const [cx, cz] = centroid(c.ring);
+  const outer = campusRings.find((o) => o !== c && o.a > c.a && cx > o.x0 && cx < o.x1 && cz > o.z0 && cz < o.z1 && pointInRing(cx, cz, o.ring));
+  if (!outer) continue;
+  for (const ch of chunks.values()) for (const a of ch.areas) if (a.p === c.fp) a.i = 1;
 }
 
 // ---------- calles ----------
 const roadSegs = []; // para la grilla
+const wayRoads = new Map(); // id de la vía -> sus tramos en los chunks (para marcar los pasos elevados)
+const tunnels = [];
 for (const w of ways.values()) {
   const t = w.tags;
   if (!t) continue;
   const type = t.highway || (t.aeroway === 'runway' || t.aeroway === 'taxiway' ? t.aeroway : null);
   if (!type || !(type in ROAD_W)) continue;
   if (t.area === 'yes') continue;
-  if (t.tunnel && t.tunnel !== 'no') continue;
   const width = t.width && !isNaN(parseFloat(t.width)) ? Math.min(type === 'runway' ? 60 : 30, parseFloat(t.width)) : ROAD_W[type];
   const drive = DRIVABLE.has(type);
   const pts = w.nodes.map(P);
+  const tunnel = t.tunnel && t.tunnel !== 'no';
+  if (tunnel) {
+    // solo los túneles de verdad (los del cerro); van al grafo para el tráfico pero el juego los dibuja aparte
+    const p = pts.filter(Boolean);
+    let len = 0;
+    for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    if (!drive || len < 150 || !p.some(([x, z]) => inBox(x, z))) continue;
+    const lanes = parseInt(t.lanes, 10);
+    const tw = Number.isFinite(lanes) ? lanes * 3.5 + 1 : width;
+    tunnels.push({ n: t.name || 'Túnel', w: tw, p: flat(p.map((q) => [r1(q[0]), r1(q[1])])) });
+    for (let i = 0; i < p.length - 1; i++) {
+      const k = chunkKey((p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      getChunk(k).roads.push({ t: type, w: tw, p: [r1(p[i][0]), r1(p[i][1]), r1(p[i + 1][0]), r1(p[i + 1][1])], n: t.name || undefined, o: t.oneway === 'yes' ? 1 : undefined, u: 1 });
+    }
+    continue;
+  }
   let cur = null, curKey = null;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1];
@@ -260,7 +310,137 @@ for (const w of ways.values()) {
       };
       curKey = k;
       getChunk(k).roads.push(cur);
+      if (!wayRoads.has(w.id)) wayRoads.set(w.id, []);
+      wayRoads.get(w.id).push(cur);
     }
+  }
+}
+
+// ---------- pasos a desnivel ----------
+// Un puente que cruza otra calle (no el estero) se eleva; las rampas se arman sobre las vías que llegan a él.
+const overpasses = [];
+{
+  const isBridge = (t) => t && t.bridge && t.bridge !== 'no';
+  const driveWay = (w) => w.tags && DRIVABLE.has(w.tags.highway) && w.nodes && !(w.tags.tunnel && w.tags.tunnel !== 'no') && w.tags.area !== 'yes';
+  const inWaterPt = (x, z) => water.some((wa) => { const r = []; for (let i = 0; i < wa.p.length; i += 2) r.push([wa.p[i], wa.p[i + 1]]); return pointInRing(x, z, r); });
+  const waterRings = water.map((wa) => { const r = []; let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (let i = 0; i < wa.p.length; i += 2) { r.push([wa.p[i], wa.p[i + 1]]); x0 = Math.min(x0, wa.p[i]); x1 = Math.max(x1, wa.p[i]); z0 = Math.min(z0, wa.p[i + 1]); z1 = Math.max(z1, wa.p[i + 1]); } return { r, x0, z0, x1, z1 }; });
+  const wet = (x, z) => waterRings.some((w) => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && pointInRing(x, z, w.r));
+  void inWaterPt;
+  const cross = (a, b, c, d) => {
+    const d1 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const d2 = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]);
+    const d3 = (d[0] - c[0]) * (a[1] - c[1]) - (d[1] - c[1]) * (a[0] - c[0]);
+    const d4 = (d[0] - c[0]) * (b[1] - c[1]) - (d[1] - c[1]) * (b[0] - c[0]);
+    return d1 * d2 < 0 && d3 * d4 < 0;
+  };
+  // índice de las calles a nivel
+  const SGI = 40, gridSeg = new Map();
+  const bridgeIds = new Set();
+  for (const w of ways.values()) if (driveWay(w) && isBridge(w.tags)) bridgeIds.add(w.id);
+  for (const w of ways.values()) {
+    if (!w.tags || !w.nodes || bridgeIds.has(w.id)) continue;
+    const t = w.tags;
+    if (!(DRIVABLE.has(t.highway) || t.railway)) continue;
+    if (t.tunnel && t.tunnel !== 'no') continue;
+    const pts = w.nodes.map(P);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (!a || !b) continue;
+      const k = Math.floor((a[0] + b[0]) / 2 / SGI) * 100003 + Math.floor((a[1] + b[1]) / 2 / SGI);
+      if (!gridSeg.has(k)) gridSeg.set(k, []);
+      gridSeg.get(k).push([a, b, w.nodes[i], w.nodes[i + 1]]);
+    }
+  }
+  const crossesRoad = (a, b, ida, idb) => {
+    const i0 = Math.floor(Math.min(a[0], b[0]) / SGI) - 1, i1 = Math.floor(Math.max(a[0], b[0]) / SGI) + 1;
+    const j0 = Math.floor(Math.min(a[1], b[1]) / SGI) - 1, j1 = Math.floor(Math.max(a[1], b[1]) / SGI) + 1;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const [c, d, idc, idd] of gridSeg.get(i * 100003 + j) || []) {
+      if (idc === ida || idc === idb || idd === ida || idd === idb) continue;
+      if (cross(a, b, c, d)) return true;
+    }
+    return false;
+  };
+  const good = new Map();
+  for (const id of bridgeIds) {
+    const w = ways.get(id);
+    const pts = w.nodes.map(P);
+    if (pts.some((p) => !p) || !pts.some(([x, z]) => inBox(x, z))) continue;
+    let over = false, wetN = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (crossesRoad(pts[i], pts[i + 1], w.nodes[i], w.nodes[i + 1])) over = true;
+      if (wet((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2)) wetN++;
+    }
+    if (!wetN) { good.set(id, w); if (over) w.over = true; }
+  }
+  // une tramos de puente consecutivos (en el sentido de la vía)
+  const byFirst = new Map();
+  for (const w of good.values()) { const f = w.nodes[0]; if (!byFirst.has(f)) byFirst.set(f, []); byFirst.get(f).push(w); }
+  const hasPrev = new Set();
+  for (const w of good.values()) for (const n of byFirst.get(w.nodes[w.nodes.length - 1]) || []) if (n !== w && (n.tags.name || '') === (w.tags.name || '')) hasPrev.add(n.id);
+  const used = new Set();
+  const dir = (pts, atEnd) => { const n = pts.length; const [a, b] = atEnd ? [pts[n - 2], pts[n - 1]] : [pts[1], pts[0]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const byNode = new Map();
+  for (const w of ways.values()) if (driveWay(w) && !bridgeIds.has(w.id)) for (const nid of [w.nodes[0], w.nodes[w.nodes.length - 1]]) { if (!byNode.has(nid)) byNode.set(nid, []); byNode.get(nid).push(w); }
+  // camina hasta RAMP metros por la vía que sigue más derecho desde el nodo
+  const RAMP = 60;
+  function extend(nodeId, d, name) {
+    const out = [];
+    let cur = nodeId, cd = d, left = RAMP, guard = 0;
+    while (left > 0 && guard++ < 6) {
+      let best = null, bs = 0.55;
+      for (const w of byNode.get(cur) || []) {
+        const ids = w.nodes[0] === cur ? w.nodes : w.nodes.slice().reverse();
+        const p = ids.map(P);
+        if (p.some((q) => !q) || p.length < 2) continue;
+        const l = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) || 1;
+        let sc = ((p[1][0] - p[0][0]) * cd[0] + (p[1][1] - p[0][1]) * cd[1]) / l;
+        if ((w.tags.name || '') === name) sc += 0.2;
+        if (sc > bs) { bs = sc; best = { ids, p }; }
+      }
+      if (!best) break;
+      let i = 1;
+      for (; i < best.p.length && left > 0; i++) {
+        const a = best.p[i - 1], b = best.p[i];
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (l >= left) { out.push([a[0] + ((b[0] - a[0]) * left) / l, a[1] + ((b[1] - a[1]) * left) / l]); left = 0; break; }
+        out.push(b); left -= l;
+      }
+      if (left <= 0 || i < best.p.length) break;
+      cur = best.ids[best.ids.length - 1];
+      cd = dir(best.p, true);
+    }
+    return out;
+  }
+  for (const w0 of good.values()) {
+    if (used.has(w0.id) || hasPrev.has(w0.id)) continue;
+    const chain = [w0];
+    used.add(w0.id);
+    for (let w = w0, guard = 0; guard < 20; guard++) {
+      const nx = (byFirst.get(w.nodes[w.nodes.length - 1]) || []).find((n) => !used.has(n.id) && (n.tags.name || '') === (w0.tags.name || ''));
+      if (!nx) break;
+      chain.push(nx); used.add(nx.id); w = nx;
+    }
+    let ids = [];
+    for (const w of chain) ids = ids.length ? ids.concat(w.nodes.slice(1)) : w.nodes.slice();
+    const mid = ids.map(P);
+    let span = 0;
+    for (let i = 1; i < mid.length; i++) span += Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]);
+    if (span < 15 || !chain.some((w) => w.over)) continue;
+    const name = w0.tags.name || '';
+    const before = extend(ids[0], dir(mid, false), name).reverse();
+    const after = extend(ids[ids.length - 1], dir(mid, true), name);
+    const pts = [...before, ...mid, ...after];
+    let s0 = 0;
+    for (let i = 1; i <= before.length; i++) s0 += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const layer = Math.max(1, Math.min(2, parseInt(w0.tags.layer, 10) || 1));
+    const t0 = w0.tags;
+    const lanes = parseInt(t0.lanes, 10);
+    const width = Number.isFinite(lanes) ? lanes * 3.4 + 1.2 : ROAD_W[t0.highway] || 8;
+    overpasses.push({
+      n: name || undefined, w: r1(Math.min(16, width)), H: layer * 6.5, o: t0.oneway === 'yes' ? 1 : undefined,
+      s0: r1(s0), s1: r1(s0 + span), p: flat(pts.map((q) => [r1(q[0]), r1(q[1])])),
+    });
+    for (const w of chain) for (const r of wayRoads.get(w.id) || []) r.e = 1;
   }
 }
 
@@ -274,6 +454,23 @@ function parseH(v) {
   return isNaN(n) ? null : n;
 }
 const buildingsAll = [];
+// iglesias marcadas como punto dentro de un edificio sin etiqueta
+const worship = [];
+for (const n of nodes.values()) {
+  const t = n.tags;
+  if (!t || t.amenity !== 'place_of_worship' || (t.religion && t.religion !== 'christian')) continue;
+  const [x, z] = proj(n.lat, n.lon);
+  if (inBox(x, z)) worship.push({ x, z, n: t.name });
+}
+const CHURCH = new Set(['church', 'cathedral', 'chapel', 'basilica', 'temple']);
+// edificios que el juego modela a mano: el contorno viene del mapa aunque no sea un "building"
+const LANDMARKS = {
+  35405074: { n: 'Palacio Municipal de Guayaquil', k: 'pm', h: 21 },
+  35405075: { n: 'Universidad de las Artes (antigua Gobernación)', k: 'gb', h: 19 },
+  431224633: { n: 'Edificio El Telégrafo', k: 'tg', h: 26 },
+};
+const landmarkRings = [];
+function underLandmark(cx, cz) { return landmarkRings.some((r) => pointInRing(cx, cz, r)); }
 function addBuilding(id, t, ring) {
   if (ring.length < 3) return;
   if (!ring.every(([x, z]) => inBox(x, z, 60))) return;
@@ -283,6 +480,8 @@ function addBuilding(id, t, ring) {
   a = Math.abs(a);
   const [cx, cz] = centroid(ring);
   if (!inBox(cx, cz)) return;
+  const LM = LANDMARKS[id];
+  if (!LM && underLandmark(cx, cz)) return;
   const R = rng(id);
   const penas = nearPenas(cx, cz);
   let h = parseH(t.height);
@@ -306,16 +505,32 @@ function addBuilding(id, t, ring) {
   let col = t['building:colour'];
   if (!col || !/^#?[0-9a-f]{6}$/i.test(col)) col = (penas ? VIVID : PALETTE)[Math.floor(R() * (penas ? VIVID.length : PALETTE.length))];
   else if (col[0] !== '#') col = '#' + col;
+  // tipo: iglesia, universidad o colegio (el juego les da otra arquitectura)
+  let k, name = fixName(t.name);
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const wn = worship.find((w) => w.x > x0 && w.x < x1 && w.z > z0 && w.z < z1 && pointInRing(w.x, w.z, ring));
+  if (CHURCH.has(kind) || t.amenity === 'place_of_worship' || wn) { k = 'ch'; if (!name && wn) name = wn.n; }
+  else if (['university', 'college'].includes(kind) || ['university', 'college'].includes(t.amenity)) k = 'un';
+  else if (kind === 'school' || t.amenity === 'school') k = 'sc';
+  else if (kind !== 'house' && kind !== 'roof' && a > 60) { const c = inCampus(cx, cz); if (c) k = c.e; }
+  if (k === 'ch' && parseH(t.height) == null && parseH(t['building:levels']) == null) h = Math.max(h, a > 900 ? 18 : 12);
+  if (LM) { name = LM.n; k = LM.k; h = LM.h; landmarkRings.push(ring); }
   const b = {
     h: r1(h), c: col, rc: ROOFS[Math.floor(R() * ROOFS.length)], p: flat(ring),
-    n: t.name || undefined, r: kind === 'roof' ? 1 : undefined,
+    n: name || undefined, r: kind === 'roof' ? 1 : undefined, k,
   };
   getChunk(chunkKey(cx, cz)).buildings.push(b);
   buildingsAll.push(ring);
 }
+// primero los modelados a mano, para que lo que queda debajo no se dibuje
+for (const id of Object.keys(LANDMARKS)) {
+  const w = ways.get(Number(id));
+  if (w && w.nodes) addBuilding(w.id, w.tags, wayRing(w));
+}
 for (const w of ways.values()) {
   const t = w.tags;
-  if (!t || !t.building || !w.nodes || w.nodes[0] !== w.nodes[w.nodes.length - 1]) continue;
+  if (!t || !t.building || LANDMARKS[w.id] || !w.nodes || w.nodes[0] !== w.nodes[w.nodes.length - 1]) continue;
   addBuilding(w.id, t, wayRing(w));
 }
 for (const r of rels) {
@@ -463,6 +678,101 @@ for (const s of roadSegs) {
       t += lotW + (placed ? 0.3 : 2);
     }
   }
+}
+
+// ---------- campus: pabellones donde el mapa no trae edificios, y la puerta hacia la calle ----------
+const segGrid = new Map();
+const SG = 50;
+for (const sg of roadSegs) {
+  if (!sg.drive) continue;
+  const i0 = Math.floor(Math.min(sg.a[0], sg.b[0]) / SG), i1 = Math.floor(Math.max(sg.a[0], sg.b[0]) / SG);
+  const j0 = Math.floor(Math.min(sg.a[1], sg.b[1]) / SG), j1 = Math.floor(Math.max(sg.a[1], sg.b[1]) / SG);
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    const k = i * 100003 + j;
+    if (!segGrid.has(k)) segGrid.set(k, []);
+    segGrid.get(k).push(sg);
+  }
+}
+function nearestDrive(x, z) {
+  let best = Infinity;
+  const i0 = Math.floor(x / SG) - 1, j0 = Math.floor(z / SG) - 1;
+  for (let i = i0; i <= i0 + 2; i++) for (let j = j0; j <= j0 + 2; j++) for (const sg of segGrid.get(i * 100003 + j) || []) {
+    const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - sg.a[0]) * dx + (z - sg.a[1]) * dz) / l2));
+    best = Math.min(best, Math.hypot(x - sg.a[0] - dx * t, z - sg.a[1] - dz * t) - sg.w / 2);
+  }
+  return best;
+}
+function freeIn(rect, ring) {
+  const [p0, p1, , p3] = rect;
+  const ux = p1[0] - p0[0], uz = p1[1] - p0[1], vx = p3[0] - p0[0], vz = p3[1] - p0[1];
+  const nu = Math.ceil(Math.hypot(ux, uz) / 2), nv = Math.ceil(Math.hypot(vx, vz) / 2);
+  for (let a = 0; a <= nu; a++) for (let b = 0; b <= nv; b++) {
+    const x = p0[0] + (ux * a) / nu + (vx * b) / nv, z = p0[1] + (uz * a) / nu + (vz * b) / nv;
+    if (!pointInRing(x, z, ring)) return false;
+    const i = gi(x, z);
+    if (i < 0 || grid[i] === 1 || grid[i] >= 3) return false;
+  }
+  return true;
+}
+const SCHOOL_COL = ['#f1ead6', '#e8eef2', '#f3e2b8', '#dfe9e1', '#f6efe4'];
+let pavilions = 0;
+const campusByFp = new Map(campusRings.map((c) => [c.fp, c]));
+for (const c of campusRings) {
+  // puerta: el punto del borde más cerca de una calle
+  const ring = c.ring;
+  let gate = null, gd = Infinity;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 8) continue;
+    const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+    const d = nearestDrive(mx, mz) - Math.min(len, 60) * 0.02;
+    if (d < gd) { gd = d; gate = [r1(mx), r1(mz), +((b[0] - a[0]) / len).toFixed(3), +((b[1] - a[1]) / len).toFixed(3)]; }
+  }
+  c.gate = gd < 40 ? gate : null;
+  // pabellones
+  if (c.a < 1500) continue;
+  let covered = 0, cells = 0;
+  for (let z = c.z0; z <= c.z1; z += CELL) for (let x = c.x0; x <= c.x1; x += CELL) {
+    if (!pointInRing(x, z, ring)) continue;
+    cells++;
+    if (grid[gi(x, z)] === 3) covered++;
+  }
+  if (!cells || covered / cells > 0.18) continue;
+  let le = 0, ux = 1, uz = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l > le) { le = l; ux = (b[0] - a[0]) / l; uz = (b[1] - a[1]) / l; }
+  }
+  const vx = -uz, vz = ux;
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const [x, z] of ring) { const u = x * ux + z * uz, v = x * vx + z * vz; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  const R = rng(Math.round(c.x0 * 7 + c.z0 * 13));
+  const max = Math.min(6, 1 + Math.floor(c.a / 3000));
+  const L = Math.max(18, Math.min(60, (u1 - u0) * 0.45)), D = c.e === 'un' ? 14 : 11;
+  let placed = 0, area = covered * CELL * CELL;
+  for (let v = v0 + 7; v + D < v1 - 5 && placed < max; v += D + 16) {
+    for (let u = u0 + 7; u + L < u1 - 5 && placed < max; u += L + 12) {
+      const P = (uu, vv) => [ux * uu + vx * vv, uz * uu + vz * vv];
+      let rect = [P(u, v), P(u + L, v), P(u + L, v + D), P(u, v + D)];
+      if (!freeIn(rect, ring)) continue;
+      if ((area + L * D) / c.a > 0.32) break;
+      if (ringArea(rect) < 0) rect = rect.slice().reverse();
+      fillRing(rect, 3);
+      const [bx, bz] = centroid(rect);
+      const lv = c.e === 'un' ? 3 + Math.floor(R() * 3) : 2 + Math.floor(R() * 2);
+      getChunk(chunkKey(bx, bz)).buildings.push({
+        h: r1(lv * 3.4 + 1), c: SCHOOL_COL[Math.floor(R() * SCHOOL_COL.length)], rc: '#9a8f80',
+        p: flat(rect.map((q) => [r1(q[0]), r1(q[1])])), g: 1, k: c.e,
+      });
+      area += L * D; placed++; pavilions++;
+    }
+  }
+}
+for (const ch of chunks.values()) for (const a of ch.areas) {
+  const c = a.k === 'campus' && campusByFp.get(a.p);
+  if (c && c.gate && a.m) a.gt = c.gate;
 }
 
 // ---------- árboles ----------
@@ -743,7 +1053,9 @@ writeFileSync(new URL('./pois.json', OUT), JSON.stringify(pois));
 writeFileSync(new URL('./aerovia.json', OUT), JSON.stringify(aerovia));
 writeFileSync(new URL('./stairs.json', OUT), JSON.stringify(stairs));
 writeFileSync(new URL('./places.json', OUT), JSON.stringify(places));
+writeFileSync(new URL('./elevated.json', OUT), JSON.stringify({ tunnels, overpasses }));
 console.log({
   chunks: Object.keys(index).length, regions: regions.size, kb: Math.round(bytes / 1024), maxRegionKb: Math.round(maxRegion / 1024), palms, osmBuildings, filler, trees,
-  water: water.length, pois: pois.length, aerovia: aerovia.lines.length, pylons: aerovia.pylons.length / 2, stairs: stairs.length,
+  campus: campusRings.length, pavilions, worship: worship.length, water: water.length, pois: pois.length, aerovia: aerovia.lines.length, pylons: aerovia.pylons.length / 2, stairs: stairs.length,
+  tunnels: tunnels.length, overpasses: overpasses.length,
 });
