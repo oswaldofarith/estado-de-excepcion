@@ -45,7 +45,7 @@ let docks = 0, maxDocked = 0, maxWaiting = 0, maxPark = 0, maxPeds = 0, maxBuses
 const seen = new Set();
 let worst = 0, total = 0;
 const routed = new Set(), types = new Set();
-let offRoute = 0, wrongWay = 0;
+let offRoute = 0, wrongWay = 0, maxStuck = 0;
 const t0 = performance.now();
 for (let k = 0; k < 30 * 120; k++) {
   // el jugador camina despacio por la avenida para que entren y salgan cosas del radio
@@ -61,8 +61,9 @@ for (let k = 0; k < 30 * 120; k++) {
     const D = b.dock;
     if (b.route) {
       routed.add(b.id); types.add(b.type);
-      // fuera de las paradas va por su carril, cerca del recorrido
-      if (D.st === 'cruise' && Math.abs(b.pos.z) > 3.5 && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(b.pos.z));
+      // nunca se sale de la avenida (14 m de ancho); tras una parada vuelve a su carril de a poco
+      if (D.st === 'cruise' && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(b.pos.z));
+      maxStuck = Math.max(maxStuck, b.ai.stuck);
       if (Math.cos(b.heading) * (b.route.r.name === 'Prueba este' ? 1 : -1) < -0.5) wrongWay++;
     }
     if (D.st === 'dwell' && !seen.has(b.id + ':' + D.s.i + ':' + Math.floor(k / 600))) {
@@ -93,9 +94,10 @@ for (const s of traffic.life.stations) for (const p of s.waiting) if (!p.path &&
 
 console.log(`2 min simulados en ${((performance.now() - t0) / 1000).toFixed(1)} s · update ${(total / 3600).toFixed(2)} ms en promedio, ${worst.toFixed(1)} ms el peor`);
 console.log(`máximos: carros ${maxCars}, buses Metrovía ${maxBuses}, buses en andén ${maxDocked}, paradas ${docks}, peatones vereda ${maxPeds}, parque ${maxPark}, esperando ${maxWaiting}`);
-console.log(`buses en troncal: ${routed.size} (${[...types].join(', ')}), lo más lejos del carril ${offRoute.toFixed(1)} m`);
+console.log(`buses en troncal: ${routed.size} (${[...types].join(', ')}), lo más lejos del centro de la avenida ${offRoute.toFixed(1)} m, detenido como mucho ${maxStuck.toFixed(1)} s`);
 if (routed.size < 3) fail('casi no salieron buses por las troncales');
-if (offRoute > 0) fail('un bus se salió de su recorrido');
+if (offRoute > 6.5) fail('un bus se salió de la avenida');
+if (maxStuck > 20) fail('un bus de troncal se quedó atascado');
 if (wrongWay) fail('un bus iba al revés de su troncal');
 if (docks < 2) fail('los buses casi no pararon en las estaciones');
 if (maxWaiting < 3) fail('nadie espera en los andenes');
