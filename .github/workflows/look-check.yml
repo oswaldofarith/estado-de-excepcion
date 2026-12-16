@@ -43,7 +43,7 @@ jobs:
       - name: Capturas antes
         if: always()
         run: |
-          npx vite preview --port 4174 --strictPort --outDir dist-antes &
+          python3 -m http.server 4174 --directory dist-antes &
           sleep 3
           BASE=http://localhost:4174/ node pipeline/shots-look.mjs capturas antes- || true
       - name: Guardar capturas en la rama capturas-fachadas

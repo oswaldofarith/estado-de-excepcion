@@ -465,7 +465,7 @@ export function patchWalls(mat, roofCap) {
     gyeGlass = l.a;
   }`)
       .replace('#include <color_fragment>', `#if defined( USE_COLOR )
-  diffuseColor.rgb *= mix(vec3(1.0), vColor, gyeTint);
+  diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, gyeTint);
 #endif`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= gyeLitC;')
       .replace('#include <opaque_fragment>', /* glsl */ `
@@ -511,7 +511,7 @@ export function makeRoofMaterial(roofCap) {
   diffuseColor.rgb *= c.rgb;
   float gyeTint = c.a;`)
       .replace('#include <color_fragment>', `#if defined( USE_COLOR )
-  diffuseColor.rgb *= mix(vec3(1.0), vColor, gyeTint);
+  diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, gyeTint);
 #endif`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= gyeLitC;');
   };
