@@ -1,0 +1,3989 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-16T03:56:49Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4244859567,
+  "lat": -2.0366795,
+  "lon": -79.9157471,
+  "tags": {
+    "name": "La Joya",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 4268878515,
+  "lat": -2.1436536,
+  "lon": -79.9098497,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ruta Rotonda-Florida y Ruta Juan Tanca Marengo",
+    "network": "Metro",
+    "operator": "Metro Bastion y Metro Express",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 4299035195,
+  "lat": -2.1942719,
+  "lon": -79.8828703,
+  "tags": {
+    "addr:street": "Clemente Ballén",
+    "name": "Mundo Joyas",
+    "shop": "jewelry",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "node",
+  "id": 4300753901,
+  "lat": -2.1933217,
+  "lon": -79.8882478,
+  "tags": {
+    "addr:street": "Clemente Ballén",
+    "name": "La Perla",
+    "shop": "yes",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "node",
+  "id": 4304769438,
+  "lat": -2.0496773,
+  "lon": -79.9144288,
+  "tags": {
+    "addr:city": "Daule",
+    "addr:street": "Avenida Principal Ciudadela La Joya",
+    "name": "Supermaxi La Joya",
+    "shop": "supermarket",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4311880782,
+  "lat": -2.2486812,
+  "lon": -79.8800685,
+  "tags": {
+    "addr:street": "Galo Plaza Lasso",
+    "name": "Panadería Buena Esperanza",
+    "shop": "bakery",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "node",
+  "id": 4313457869,
+  "lat": -2.1601872,
+  "lon": -79.8408284,
+  "tags": {
+    "addr:street": "Samuel Cisneros",
+    "name": "Lady Esperanza",
+    "shop": "beauty",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "node",
+  "id": 4319869380,
+  "lat": -2.2598599,
+  "lon": -79.8829833,
+  "tags": {
+    "addr:street": "Raúl Clemente Huerta",
+    "name": "Cositas Bellas de Galo y Esperanza",
+    "shop": "yes",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "node",
+  "id": 4322211448,
+  "lat": -2.1723126,
+  "lon": -79.9001684,
+  "tags": {
+    "addr:street": "Juan Bautista Arzube C",
+    "name": "Su Joya",
+    "shop": "jewelry",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4333921097,
+  "lat": -2.1904589,
+  "lon": -79.8966220,
+  "tags": {
+    "addr:housenumber": "2204",
+    "addr:street": "Francisco Aguirre Abad",
+    "amenity": "school",
+    "name": "Academia Naval Vision"
+  }
+},
+{
+  "type": "node",
+  "id": 4333928601,
+  "lat": -2.1892140,
+  "lon": -79.8954975,
+  "tags": {
+    "addr:housenumber": "1904",
+    "addr:street": "José Vélez",
+    "amenity": "school",
+    "description": "actualice datos",
+    "name": "Academia Naval Experimental Altamar",
+    "operator": "Naomi Aroni"
+  }
+},
+{
+  "type": "node",
+  "id": 4464915390,
+  "lat": -2.1864253,
+  "lon": -79.8758649,
+  "tags": {
+    "attraction": "big_wheel",
+    "name": "La Perla rueda moscovita",
+    "name:en": "La Perla Ferris wheel",
+    "name:es": "La Perla",
+    "tourism": "attraction",
+    "wikidata": "Q26202338"
+  }
+},
+{
+  "type": "node",
+  "id": 4483293689,
+  "lat": -2.1416338,
+  "lon": -79.9089150,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ruta Rotonda-Florida",
+    "name:es": "Ruta Rotonda-Florida",
+    "operator": "Metro Bastion",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 4483293690,
+  "lat": -2.1416619,
+  "lon": -79.9088610,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ruta Rotonda-Florida",
+    "name:es": "Ruta Rotonda-Florida",
+    "operator": "Metro Bastion",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 4483293692,
+  "lat": -2.1456942,
+  "lon": -79.9107073,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ruta Rotonda-Florida",
+    "name:es": "Ruta Rotonda-Florida",
+    "operator": "Metro Bastion",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 4542184589,
+  "lat": -2.1459761,
+  "lon": -79.9142205,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ruta Rotonda-Florida",
+    "name:es": "Ruta Rotonda-Florida",
+    "operator": "Metrobastion",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 4750661521,
+  "lat": -2.1569977,
+  "lon": -79.8777173,
+  "tags": {
+    "amenity": "school",
+    "name": "Academia de Guerra Naval",
+    "name:es": "Academia de Guerra Naval"
+  }
+},
+{
+  "type": "node",
+  "id": 4879103421,
+  "lat": -2.1317940,
+  "lon": -79.9236551,
+  "tags": {
+    "historic": "memorial",
+    "memorial": "plaque",
+    "name": "Jardines de la Esperanza",
+    "name:es": "Jardines de la Esperanza",
+    "panoramax": "4a428ff9-b03d-4942-b912-7f2e1af3cd7e"
+  }
+},
+{
+  "type": "node",
+  "id": 5254277326,
+  "lat": -2.0583771,
+  "lon": -79.9040306,
+  "tags": {
+    "fixme": "location? realy exist?",
+    "name": "Romareda Etapa 3",
+    "note": "location? realy exist?",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 5297871422,
+  "lat": -2.1907970,
+  "lon": -80.0534519,
+  "tags": {
+    "addr:street": "Vía a la Costa",
+    "amenity": "school",
+    "name": "Unidad de Educación Basica Nueva Esperanza",
+    "opening_hours": "Mo-Fr 07:00-17:00"
+  }
+},
+{
+  "type": "node",
+  "id": 5351216871,
+  "lat": -2.1274851,
+  "lon": -79.9082304,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Puesto Banderas",
+    "leisure": "sports_centre",
+    "name": "Club Perla del Pacífico",
+    "sport": "Natación;Crossfit",
+    "website": "https://www.clubperladelpacificogye.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 5749677442,
+  "lat": -2.1248465,
+  "lon": -80.0044851,
+  "tags": {
+    "name": "Cooperativa Hugo Ortiz",
+    "place": "hamlet"
+  }
+},
+{
+  "type": "node",
+  "id": 5857646104,
+  "lat": -2.1729951,
+  "lon": -79.8855115,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:postcode": "090505",
+    "addr:street": "4 Pasaje 2",
+    "amenity": "place_of_worship",
+    "contact:facebook": "buenaesperanzagye",
+    "contact:instagram": "buenaesperanzagye",
+    "denomination": "roman_catholic",
+    "name": "Iglesia Católica Señor de La Buena Esperanza | Guayaquil ",
+    "phone": "04-2293099",
+    "religion": "christian",
+    "website": "https://www.facebook.com/buenaesperanzagye"
+  }
+},
+{
+  "type": "node",
+  "id": 5862642614,
+  "lat": -2.0650089,
+  "lon": -79.9155236,
+  "tags": {
+    "addr:postcode": "090703",
+    "addr:street": "Salida de Metropolis 2",
+    "amenity": "place_of_worship",
+    "name": "Iglesia San Pío X (Metrópolis II)"
+  }
+},
+{
+  "type": "node",
+  "id": 5862650098,
+  "lat": -2.0689108,
+  "lon": -79.9129771,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Autopista Narcisa de Jesús",
+    "amenity": "fire_station",
+    "email": "dtfbcbg@outlook.es",
+    "name": "Cuartel Metrópolis N°17",
+    "opening_hours": "Mo-Su 00:00-23:59"
+  }
+},
+{
+  "type": "node",
+  "id": 6055993527,
+  "lat": -2.1603805,
+  "lon": -79.8813286,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Pedro Menéndez Gilbert",
+    "amenity": "school",
+    "name": "Escuela de Infantería Aérea"
+  }
+},
+{
+  "type": "node",
+  "id": 6499793269,
+  "lat": -2.1925862,
+  "lon": -79.8792236,
+  "tags": {
+    "access": "yes",
+    "artwork_type": "statue",
+    "description": "El Monumento muestra a Simón Bolívar y José de San Martín, saludándose de pie, vestidos con trajes militares en medio de un hemiciclo formado por diez pilares y diez columnas que tienen las banderas de los países sudamericanos que liberaron. Homs, realiza",
+    "material": "bronze",
+    "name": "Monumento La Rotonda",
+    "name:en": "Rotonda statue to Simon Bolivar and San Martin",
+    "tourism": "artwork",
+    "wikipedia": "es:Hemiciclo de la Rotonda"
+  }
+},
+{
+  "type": "node",
+  "id": 6548556085,
+  "lat": -2.0659616,
+  "lon": -79.9099970,
+  "tags": {
+    "amenity": "doctors",
+    "name": "Su Médico Veranda"
+  }
+},
+{
+  "type": "node",
+  "id": 6820739429,
+  "lat": -2.0507603,
+  "lon": -79.9140381,
+  "tags": {
+    "addr:city": "La Aurora",
+    "addr:street": "Avenida León Febres Cordero",
+    "name": "Entrada a La Joya"
+  }
+},
+{
+  "type": "node",
+  "id": 8656773817,
+  "lat": -2.1208986,
+  "lon": -79.8997072,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "santa esperanza"
+  }
+},
+{
+  "type": "node",
+  "id": 10832956610,
+  "lat": -2.1860605,
+  "lon": -79.8772218,
+  "tags": {
+    "name": "Hotel Perla",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 12494117832,
+  "lat": -2.0638595,
+  "lon": -79.9153166,
+  "tags": {
+    "name": "Cdla. Metrópolis II",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 12771237276,
+  "lat": -2.1778601,
+  "lon": -79.8942478,
+  "tags": {
+    "branch": "Taurus",
+    "contact:facebook": "https://www.instagram.com/taurusfit/",
+    "internet_access": "wlan",
+    "leisure": "fitness_centre",
+    "level": "1",
+    "name": "Taurus Gym - Estadio Modelo",
+    "phone": "042133029",
+    "sport": "fitness;exercise;cycling;running",
+    "website": "https://gimnasiotaurus.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 12773373162,
+  "lat": -2.0685391,
+  "lon": -79.9092996,
+  "tags": {
+    "name": "Cdla. Metrópolis I",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 13278434965,
+  "lat": -2.1819133,
+  "lon": -79.9957150,
+  "tags": {
+    "name": "Esperanza Ferra Soto",
+    "shop": "beauty"
+  }
+},
+{
+  "type": "node",
+  "id": 13349082401,
+  "lat": -2.0303119,
+  "lon": -79.9048207,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Sweet & Coffee - Primax La Joya"
+  }
+},
+{
+  "type": "node",
+  "id": 13349082407,
+  "lat": -2.0282904,
+  "lon": -79.9107066,
+  "tags": {
+    "amenity": "pharmacy",
+    "healthcare": "pharmacy",
+    "name": "FARMACIAS ECONÓMICAS LA JOYA"
+  }
+},
+{
+  "type": "node",
+  "id": 13349082408,
+  "lat": -2.0282542,
+  "lon": -79.9110419,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "RESTAURANTE Los Arbolitos 2 LA JOYA"
+  }
+},
+{
+  "type": "node",
+  "id": 13349082409,
+  "lat": -2.0281972,
+  "lon": -79.9117876,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Sweet & Coffee - Plaza Tía La Joya"
+  }
+},
+{
+  "type": "node",
+  "id": 13349082410,
+  "lat": -2.0281964,
+  "lon": -79.9136747,
+  "tags": {
+    "amenity": "cafe",
+    "cuisine": "coffee_shop",
+    "name": "CAFETERIA JUAN VALDEZ LA JOYA"
+  }
+},
+{
+  "type": "node",
+  "id": 13833086912,
+  "lat": -2.1257921,
+  "lon": -79.9878987,
+  "tags": {
+    "name": "Programa Habitacional - Valle Esperanza",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 13891723122,
+  "lat": -2.1717027,
+  "lon": -79.8387593,
+  "tags": {
+    "historic": "memorial",
+    "memorial": "stone",
+    "name": "La Cruz de la Esperanza"
+  }
+},
+{
+  "type": "node",
+  "id": 13891723124,
+  "lat": -2.1712392,
+  "lon": -79.8385140,
+  "tags": {
+    "name": "Cementerio General - Durán",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 14410120616,
+  "lat": -2.1407638,
+  "lon": -79.9099039,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:postcode": "090501",
+    "addr:street": "Av. Benjamín Carrión Mora",
+    "amenity": "recycling",
+    "building": "container",
+    "mobile": "+593 98 884 5317",
+    "name": "Repiensa Reusa City Mall",
+    "opening_hours": "Mo-Su 10:00-20:00",
+    "operator": "Repiensa Reusa",
+    "operator:type": "community",
+    "recycling:clothes": "yes",
+    "recycling:shoes": "yes",
+    "recycling:textiles": "yes",
+    "recycling_type": "centre"
+  }
+},
+{
+  "type": "way",
+  "id": 28786823,
+  "center": {
+    "lat": -2.0626657,
+    "lon": -79.9255977
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Puente Vicente Rocafuerte",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 28786825,
+  "center": {
+    "lat": -2.0626001,
+    "lon": -79.9254478
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "70",
+    "name": "Puente Vicente Rocafuerte",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 30145903,
+  "center": {
+    "lat": -2.2659724,
+    "lon": -79.8909515
+  },
+  "tags": {
+    "alt_name": "4° Diagonal 54 SE",
+    "highway": "residential",
+    "name": "Teniente Hugo Ortiz Garcés",
+    "sidewalk:both": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 30146127,
+  "center": {
+    "lat": -2.2655189,
+    "lon": -79.8781131
+  },
+  "tags": {
+    "alt_name": "Hugo Ortiz Garcia",
+    "highway": "living_street",
+    "lanes": "1",
+    "name": "4 Paseo 54",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 35671374,
+  "center": {
+    "lat": -2.1028810,
+    "lon": -79.8697277
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Avenida Isla Mocolí",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 35671376,
+  "center": {
+    "lat": -2.1029672,
+    "lon": -79.8697059
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Avenida Isla Mocolí",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 35693206,
+  "center": {
+    "lat": -2.1331936,
+    "lon": -79.8877899
+  },
+  "tags": {
+    "addr:street": "Antonio Parra Velasco",
+    "amenity": "school",
+    "education": "school",
+    "name": "Academia Naval Guayaquil",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 35818750,
+  "center": {
+    "lat": -2.1390807,
+    "lon": -79.9082293
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Benjamín Carrión Mora",
+    "landuse": "retail",
+    "name": "CC. La Rotonda",
+    "opening_hours": "PH,Mo-Su 10:00-20:00",
+    "operator": "Centro Comercial La Rotonda",
+    "source": "Reconocimiento cartográfico por KG 2016",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 45769145,
+  "center": {
+    "lat": -2.0593840,
+    "lon": -79.8724952
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination:ref": "E40;E486",
+    "highway": "trunk_link",
+    "layer": "1",
+    "maxspeed": "40",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 45818504,
+  "center": {
+    "lat": -2.1000704,
+    "lon": -79.9356810
+  },
+  "tags": {
+    "alt_name": "Avenida 39 NO;Vía a Daule",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "loc_name": "Vía a Daule",
+    "maxspeed": "70",
+    "name": "Avenida Camilo Ponce Enríquez",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 45895402,
+  "center": {
+    "lat": -2.0823245,
+    "lon": -79.9391279
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "4",
+    "layer": "1",
+    "maxaxleload": "3",
+    "maxspeed": "90",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt",
+    "turn:lanes": "through|through|through;right|right"
+  }
+},
+{
+  "type": "way",
+  "id": 45895403,
+  "center": {
+    "lat": -2.0821046,
+    "lon": -79.9390844
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "4",
+    "layer": "1",
+    "maxbogieweight": "5",
+    "maxspeed": "90",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 45981860,
+  "center": {
+    "lat": -2.0743394,
+    "lon": -79.9195157
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 45982898,
+  "center": {
+    "lat": -2.0713064,
+    "lon": -79.9249198
+  },
+  "tags": {
+    "alt_name": "Calle 27A NO",
+    "highway": "tertiary",
+    "name": "La Joya De Los Sachas"
+  }
+},
+{
+  "type": "way",
+  "id": 45982964,
+  "center": {
+    "lat": -2.0743872,
+    "lon": -79.9353376
+  },
+  "tags": {
+    "landuse": "cemetery",
+    "name": "Cementerio General - Pascuales"
+  }
+},
+{
+  "type": "way",
+  "id": 46521792,
+  "center": {
+    "lat": -2.1936092,
+    "lon": -79.9670557
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "name": "Esperanza Caputi Olvera",
+    "source": "yahoo",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 47068356,
+  "center": {
+    "lat": -2.2285814,
+    "lon": -79.9369901
+  },
+  "tags": {
+    "admin_level": "9",
+    "landuse": "residential",
+    "name": "Coop. Buena Esperanza"
+  }
+},
+{
+  "type": "way",
+  "id": 47590185,
+  "center": {
+    "lat": -2.0518236,
+    "lon": -79.8830557
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:name": "Vía Perimetral",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Avenida León Febres Cordero Ribadeneyra",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 47590187,
+  "center": {
+    "lat": -2.0519735,
+    "lon": -79.8831550
+  },
+  "tags": {
+    "bridge": "yes",
+    "bridge:name": "Vía Perimetral",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Avenida León Febres Cordero Ribadeneyra",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 47829199,
+  "center": {
+    "lat": -2.2660750,
+    "lon": -79.8856988
+  },
+  "tags": {
+    "alt_name": "4° Diagonal 54 SE",
+    "cutting": "yes",
+    "highway": "residential",
+    "name": "Teniente Hugo Ortiz Garcés",
+    "sidewalk:both": "separate",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 120744251,
+  "center": {
+    "lat": -2.2063778,
+    "lon": -79.9112013
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Callejón Esperanza;Callejón Santa Elena",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 138801810,
+  "center": {
+    "lat": -2.1408357,
+    "lon": -79.9095450
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Benjamín Carrión Mora",
+    "landuse": "retail",
+    "layer": "1",
+    "name": "Centro Comercial City Mall",
+    "name:es": "City Mall",
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "parking": "garage",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG.",
+    "wikidata": "Q16490949",
+    "wikipedia": "es:CityMall"
+  }
+},
+{
+  "type": "way",
+  "id": 149397437,
+  "center": {
+    "lat": -2.1619914,
+    "lon": -79.8804340
+  },
+  "tags": {
+    "area": "yes",
+    "covered": "yes",
+    "name": "Liceo Naval N-S",
+    "public_transport": "platform",
+    "shelter": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 149397438,
+  "center": {
+    "lat": -2.1618678,
+    "lon": -79.8799616
+  },
+  "tags": {
+    "area": "yes",
+    "covered": "yes",
+    "name": "Liceo Naval S-N",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 150594207,
+  "center": {
+    "lat": -2.0712971,
+    "lon": -79.9282762
+  },
+  "tags": {
+    "alt_name": "Calle 27A NO",
+    "highway": "tertiary",
+    "name": "La Joya De Los Sachas",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 150594208,
+  "center": {
+    "lat": -2.0710709,
+    "lon": -79.9272278
+  },
+  "tags": {
+    "alt_name": "Calle 27A NO",
+    "highway": "tertiary",
+    "name": "La Joya De Los Sachas",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 167527729,
+  "center": {
+    "lat": -2.0668322,
+    "lon": -79.9107112
+  },
+  "tags": {
+    "bicycle": "yes",
+    "bridge": "yes",
+    "foot": "yes",
+    "highway": "footway",
+    "layer": "1",
+    "name": "Paso Peatonal \"Metropolis\"",
+    "source": "Bing",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 167527731,
+  "center": {
+    "lat": -2.0744404,
+    "lon": -79.9194230
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 169257489,
+  "center": {
+    "lat": -2.0653714,
+    "lon": -79.9136394
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "maxspeed": "30",
+    "name": "Entrada Metropolis 2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 169257497,
+  "center": {
+    "lat": -2.0664831,
+    "lon": -79.9126883
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "name": "Salida de Metropolis 2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 169378334,
+  "center": {
+    "lat": -2.0681319,
+    "lon": -79.9115821
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "name": "Salida Metropolis 1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 170031881,
+  "center": {
+    "lat": -2.0848870,
+    "lon": -79.9199936
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary_link",
+    "layer": "1",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 170115353,
+  "center": {
+    "lat": -2.0827393,
+    "lon": -79.8968576
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170115361,
+  "center": {
+    "lat": -2.0827071,
+    "lon": -79.8966851
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170115376,
+  "center": {
+    "lat": -2.0827785,
+    "lon": -79.8969787
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170116821,
+  "center": {
+    "lat": -2.0956303,
+    "lon": -79.8929014
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170116831,
+  "center": {
+    "lat": -2.1156405,
+    "lon": -79.8835658
+  },
+  "tags": {
+    "alt_name": "Avenida Narcisa de Jesús",
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170116838,
+  "center": {
+    "lat": -2.1155792,
+    "lon": -79.8834251
+  },
+  "tags": {
+    "alt_name": "Avenida Narcisa de Jesús",
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170116842,
+  "center": {
+    "lat": -2.1156871,
+    "lon": -79.8836727
+  },
+  "tags": {
+    "alt_name": "Avenida Narcisa de Jesús",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170118603,
+  "center": {
+    "lat": -2.1155335,
+    "lon": -79.8833205
+  },
+  "tags": {
+    "alt_name": "Avenida Narcisa de Jesús",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170122520,
+  "center": {
+    "lat": -2.0955167,
+    "lon": -79.8926565
+  },
+  "tags": {
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170122525,
+  "center": {
+    "lat": -2.0955812,
+    "lon": -79.8927957
+  },
+  "tags": {
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170122527,
+  "center": {
+    "lat": -2.0954687,
+    "lon": -79.8925530
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 170123648,
+  "center": {
+    "lat": -2.0679748,
+    "lon": -79.9119401
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Entrada Metropolis 1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 170123657,
+  "center": {
+    "lat": -2.0745171,
+    "lon": -79.9193519
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "40",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "ref": "E40",
+    "sidewalk:both": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 170123664,
+  "center": {
+    "lat": -2.0742673,
+    "lon": -79.9195778
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "source": "Bing",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 170145350,
+  "center": {
+    "lat": -2.1408901,
+    "lon": -79.9096811
+  },
+  "tags": {
+    "amenity": "parking",
+    "name": "City Mall",
+    "parking": "underground",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 170392026,
+  "center": {
+    "lat": -2.0642578,
+    "lon": -79.9154597
+  },
+  "tags": {
+    "name": "Lago Metropolis 2",
+    "natural": "water"
+  }
+},
+{
+  "type": "way",
+  "id": 170997394,
+  "center": {
+    "lat": -2.0988985,
+    "lon": -79.9649297
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "source": "yahoo"
+  }
+},
+{
+  "type": "way",
+  "id": 171171453,
+  "center": {
+    "lat": -2.0816788,
+    "lon": -79.9756709
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Calle Neo Fe y Esperanza NO",
+    "official_name": "Calle Neo Fe y Esperanza NO",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 171171457,
+  "center": {
+    "lat": -2.0827059,
+    "lon": -79.9744673
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Calle Fe y Esperanza B NO",
+    "official_name": "Calle Fe y Esperanza B NO",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 171171487,
+  "center": {
+    "lat": -2.0838635,
+    "lon": -79.9781268
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Calle Neo Esperanza NO",
+    "official_name": "Calle Neo Esperanza NO",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 185394942,
+  "center": {
+    "lat": -2.0916130,
+    "lon": -79.9369111
+  },
+  "tags": {
+    "alt_name": "Avenida 39 NO;Vía a Daule",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "loc_name": "Vía a Daule",
+    "maxspeed": "70",
+    "name": "Avenida Camilo Ponce Enríquez",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 185394943,
+  "center": {
+    "lat": -2.0915793,
+    "lon": -79.9367683
+  },
+  "tags": {
+    "alt_name": "Avenida 39 NO;Vía a Daule",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "loc_name": "Vía a Daule",
+    "maxspeed": "70",
+    "name": "Avenida Camilo Ponce Enríquez",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 266849316,
+  "center": {
+    "lat": -2.0724998,
+    "lon": -79.9370880
+  },
+  "tags": {
+    "alt_name": "Calle 27A NO",
+    "highway": "tertiary",
+    "lane_markings": "no",
+    "name": "La Joya De Los Sachas",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 266849319,
+  "center": {
+    "lat": -2.0717986,
+    "lon": -79.9312217
+  },
+  "tags": {
+    "alt_name": "Calle 27A NO",
+    "highway": "tertiary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "name": "La Joya De Los Sachas",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 272498892,
+  "center": {
+    "lat": -2.1938490,
+    "lon": -79.9657011
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "name": "Esperanza Caputi Olvera",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 272498893,
+  "center": {
+    "lat": -2.1938937,
+    "lon": -79.9654848
+  },
+  "tags": {
+    "access": "private",
+    "alt_name": "Avenida 60",
+    "highway": "residential",
+    "name": "Esperanza Caputi Olvera",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 275689655,
+  "center": {
+    "lat": -2.0653082,
+    "lon": -79.9156962
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "chapel",
+    "name": "Iglesia Metropolis 2",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 317881307,
+  "center": {
+    "lat": -2.0657195,
+    "lon": -79.9102090
+  },
+  "tags": {
+    "addr:city": "Pascuales",
+    "addr:housename": "Plaza Tia",
+    "addr:housenumber": "2",
+    "addr:street": "Autopista Narcisa de Jesús",
+    "landuse": "retail",
+    "layer": "1",
+    "name": "Plaza Tia - Metropolis",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 323731817,
+  "center": {
+    "lat": -2.1320573,
+    "lon": -79.9239849
+  },
+  "tags": {
+    "denomination": "catholic",
+    "landuse": "cemetery",
+    "name": "Jardines de Esperanza",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 323731822,
+  "center": {
+    "lat": -2.1283629,
+    "lon": -79.9293036
+  },
+  "tags": {
+    "addr:full": "AV. JOSE GOMEZ RAUL, VIA A DAULE",
+    "amenity": "school",
+    "contact:phone": "(04) 2252411 / 2252390",
+    "ec:date": "2016-04-26",
+    "ec:import": "IES_Senescyt",
+    "ec:tipo": "INSTITUTO TECNOLÓGICO SUPERIOR",
+    "name": "Unidad Educativa Academia Naval Almirante Illingworth - ANAI",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 369703715,
+  "center": {
+    "lat": -2.0655121,
+    "lon": -79.9137337
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "maxspeed": "30",
+    "name": "Salida de Metropolis 2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 369703719,
+  "center": {
+    "lat": -2.0668704,
+    "lon": -79.9117312
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Entrada Metropolis 2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 388244051,
+  "center": {
+    "lat": -2.0280952,
+    "lon": -79.9123907
+  },
+  "tags": {
+    "landuse": "retail",
+    "name": "Plaza Tía La Joya",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 419271677,
+  "center": {
+    "lat": -2.1187234,
+    "lon": -79.9484844
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 429419761,
+  "center": {
+    "lat": -2.1497615,
+    "lon": -79.8925306
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Guillermo Pareja Rolando",
+    "building": "yes",
+    "building:levels": "4",
+    "name": "Hostal Perla Real",
+    "source": "Reconocimiento cartográfico por KG 2016",
+    "tourism": "hostel"
+  }
+},
+{
+  "type": "way",
+  "id": 430336678,
+  "center": {
+    "lat": -2.0336805,
+    "lon": -79.8896781
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "layer": "1",
+    "oneway": "yes",
+    "source": "improve_osm_tn"
+  }
+},
+{
+  "type": "way",
+  "id": 430376883,
+  "center": {
+    "lat": -2.0611600,
+    "lon": -79.9081548
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Avenida La Joya",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 430376898,
+  "center": {
+    "lat": -2.0618841,
+    "lon": -79.9078833
+  },
+  "tags": {
+    "highway": "primary",
+    "lane_markings": "yes",
+    "lanes": "1",
+    "name": "Avenida La Joya",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 430614925,
+  "center": {
+    "lat": -2.1228381,
+    "lon": -79.9053537
+  },
+  "tags": {
+    "addr:street": "Francisco De Orellana",
+    "brand": "Hyundai",
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "Corporal GYM",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 430633020,
+  "center": {
+    "lat": -2.0662218,
+    "lon": -79.9109260
+  },
+  "tags": {
+    "man_made": "street_cabinet",
+    "name": "Centro de Acopio - Metropolis Urvaseo",
+    "street_cabinet": "waste"
+  }
+},
+{
+  "type": "way",
+  "id": 430840040,
+  "center": {
+    "lat": -2.1030682,
+    "lon": -79.9477734
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "80",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 430840042,
+  "center": {
+    "lat": -2.1030815,
+    "lon": -79.9479018
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 430870497,
+  "center": {
+    "lat": -2.1001254,
+    "lon": -79.9358058
+  },
+  "tags": {
+    "alt_name": "Avenida 39 NO;Vía a Daule",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "loc_name": "Vía a Daule",
+    "maxspeed": "70",
+    "name": "Avenida Camilo Ponce Enríquez",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 430870498,
+  "center": {
+    "lat": -2.0978640,
+    "lon": -79.9359879
+  },
+  "tags": {
+    "alt_name": "Avenida 39 NO;Vía a Daule",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "loc_name": "Vía a Daule",
+    "maxspeed": "70",
+    "name": "Avenida Camilo Ponce Enríquez",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 430872028,
+  "center": {
+    "lat": -2.1069987,
+    "lon": -79.9062765
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Francisco De Orellana",
+    "alt_name": "Colegio Teniente Hugo Ortiz",
+    "amenity": "school",
+    "education": "school",
+    "name": "UE. Fiscal Teniente Hugo Ortiz",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG.",
+    "website": "https://uefthugoortiz.blogspot.com"
+  }
+},
+{
+  "type": "way",
+  "id": 431089932,
+  "center": {
+    "lat": -2.1224252,
+    "lon": -79.9013851
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "baptist",
+    "name": "Iglesia Bíblica Bautista La Esperanza",
+    "religion": "christian",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 431107416,
+  "center": {
+    "lat": -2.1735325,
+    "lon": -79.8818120
+  },
+  "tags": {
+    "addr:street": "Atahualpa Chávez",
+    "amenity": "pharmacy",
+    "building": "yes",
+    "name": "Farmacia de la Buena Esperanza",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431234177,
+  "center": {
+    "lat": -2.0496541,
+    "lon": -79.9141918
+  },
+  "tags": {
+    "landuse": "retail",
+    "layer": "1",
+    "name": "CC. La Piazza -  La Joya",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431705587,
+  "center": {
+    "lat": -2.1203043,
+    "lon": -79.9487586
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 431705588,
+  "center": {
+    "lat": -2.1186457,
+    "lon": -79.9485871
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 431981395,
+  "center": {
+    "lat": -2.1136495,
+    "lon": -79.8946977
+  },
+  "tags": {
+    "alt_name": "Calle 20B NE",
+    "bridge": "yes",
+    "highway": "tertiary",
+    "lanes": "2",
+    "layer": "1",
+    "name": "Avenida del Maestro",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 431996452,
+  "center": {
+    "lat": -2.1811516,
+    "lon": -79.8844397
+  },
+  "tags": {
+    "alt_name": "Cementerio General",
+    "description": "El Cementerio Patrimonial de Guayaquil, enclavado en el corazón de la ciudad sobre las faldas del Cerro del Carmen y bordeado por amplias avenidas, fue declarado Patrimonio Cultural de la Nación el 18 de octubre de 2003 por su valor cultural e histórico.",
+    "image": "https://www.cementeriopatrimonial.org.ec/images/cgeneral/slide/2016/patrimonio-cementerio.jpg",
+    "landuse": "cemetery",
+    "name": "Panteón Patrimonial de la Junta de Beneficencia de Guayaquil (Cementerio General)",
+    "phone": "1800-236368",
+    "religion": "multifaith",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG",
+    "website": "https://www.cementeriopatrimonial.org.ec/",
+    "wikidata": "Q17624754",
+    "wikipedia": "es:Cementerio General de Guayaquil"
+  }
+},
+{
+  "type": "way",
+  "id": 432163705,
+  "center": {
+    "lat": -2.2652835,
+    "lon": -79.8798525
+  },
+  "tags": {
+    "alt_name": "4° Diagonal 54 SE",
+    "highway": "residential",
+    "lanes": "1",
+    "name": "Teniente Hugo Ortiz Garcés"
+  }
+},
+{
+  "type": "way",
+  "id": 432168529,
+  "center": {
+    "lat": -2.2665994,
+    "lon": -79.8900062
+  },
+  "tags": {
+    "alt_name": "4° Diagonal 54 SE",
+    "highway": "residential",
+    "name": "Teniente Hugo Ortiz Garcés",
+    "sidewalk:both": "no",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 432394514,
+  "center": {
+    "lat": -2.1545137,
+    "lon": -79.9117182
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Esperanza de Urbanor",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 432587031,
+  "center": {
+    "lat": -2.1902938,
+    "lon": -79.8967184
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Carchí",
+    "building": "yes",
+    "name": "Academia Naval",
+    "office": "educational_institution",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 433172452,
+  "center": {
+    "lat": -2.2638017,
+    "lon": -79.8891233
+  },
+  "tags": {
+    "addr:street": "Juan Péndola",
+    "amenity": "cafe",
+    "building": "yes",
+    "name": "Esperanza",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 473925199,
+  "center": {
+    "lat": -2.0282732,
+    "lon": -79.9196206
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Parque Lineal de La Joya"
+  }
+},
+{
+  "type": "way",
+  "id": 522064015,
+  "center": {
+    "lat": -2.0612246,
+    "lon": -79.9082259
+  },
+  "tags": {
+    "highway": "primary",
+    "name": "Avenida La Joya",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 545199979,
+  "center": {
+    "lat": -2.0120923,
+    "lon": -79.9602139
+  },
+  "tags": {
+    "alt_ref": "Guayas 6",
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Vía a Daule",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 545199980,
+  "center": {
+    "lat": -2.0120624,
+    "lon": -79.9601368
+  },
+  "tags": {
+    "alt_ref": "Guayas 6",
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "70",
+    "maxweight:signed": "no",
+    "name": "Vía a Daule",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 552031581,
+  "center": {
+    "lat": -2.1309050,
+    "lon": -79.9301671
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Rotonda San Felipe"
+  }
+},
+{
+  "type": "way",
+  "id": 561300340,
+  "center": {
+    "lat": -2.0255162,
+    "lon": -79.9192751
+  },
+  "tags": {
+    "barrier": "wall",
+    "description": "Arturo",
+    "landuse": "residential",
+    "name": "Rey Arturo - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 567216298,
+  "center": {
+    "lat": -2.2346098,
+    "lon": -80.0748115
+  },
+  "tags": {
+    "landuse": "cemetery",
+    "name": "Cementerio General de la Comuna San Pedro"
+  }
+},
+{
+  "type": "way",
+  "id": 605416477,
+  "center": {
+    "lat": -2.0573440,
+    "lon": -79.9073145
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:housenumber": "Urbanización La Perla",
+    "addr:street": "Autopista Terminal Terrestre - Pascuales",
+    "landuse": "residential",
+    "name": "Urbanización La Perla"
+  }
+},
+{
+  "type": "way",
+  "id": 639755379,
+  "center": {
+    "lat": -2.1270725,
+    "lon": -79.8972048
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "7 Pasaje 3 NE",
+    "amenity": "school",
+    "education": "school",
+    "name": "Emma Esperanza Ortiz Bermeo"
+  }
+},
+{
+  "type": "way",
+  "id": 688637354,
+  "center": {
+    "lat": -2.0302727,
+    "lon": -79.9204110
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Gema - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 767978541,
+  "center": {
+    "lat": -2.1120040,
+    "lon": -79.8933871
+  },
+  "tags": {
+    "alt_name": "George Lewis Capwell",
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "name": "Doctor Teodoro Alvarado Oleas"
+  }
+},
+{
+  "type": "way",
+  "id": 817237058,
+  "center": {
+    "lat": -2.0721392,
+    "lon": -79.9340800
+  },
+  "tags": {
+    "alt_name": "Calle 27A NO",
+    "highway": "tertiary",
+    "lane_markings": "yes",
+    "lanes": "2",
+    "name": "La Joya De Los Sachas",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 852067626,
+  "center": {
+    "lat": -2.0626524,
+    "lon": -79.9255206
+  },
+  "tags": {
+    "bridge:structure": "beam",
+    "layer": "1",
+    "man_made": "bridge",
+    "name": "Puente Vicente Rocafuerte"
+  }
+},
+{
+  "type": "way",
+  "id": 857916755,
+  "center": {
+    "lat": -2.0589920,
+    "lon": -79.9096253
+  },
+  "tags": {
+    "highway": "primary",
+    "lane_markings": "yes",
+    "lanes": "1",
+    "maxspeed": "70",
+    "name": "Avenida La Joya",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 857916759,
+  "center": {
+    "lat": -2.0532346,
+    "lon": -79.9128909
+  },
+  "tags": {
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "primary",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Puente Guayaquil - Daule",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 861144738,
+  "center": {
+    "lat": -2.0532561,
+    "lon": -79.9129839
+  },
+  "tags": {
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "primary",
+    "layer": "1",
+    "name": "Puente Guayaquil - Daule",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 861158012,
+  "center": {
+    "lat": -2.0590712,
+    "lon": -79.9096902
+  },
+  "tags": {
+    "highway": "primary",
+    "lane_markings": "yes",
+    "lanes": "1",
+    "maxspeed": "70",
+    "name": "Avenida La Joya",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 861165780,
+  "center": {
+    "lat": -2.0650569,
+    "lon": -79.9072470
+  },
+  "tags": {
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "primary_link",
+    "layer": "1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 861165781,
+  "center": {
+    "lat": -2.0650364,
+    "lon": -79.9071761
+  },
+  "tags": {
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "primary_link",
+    "layer": "1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 895404423,
+  "center": {
+    "lat": -2.0821403,
+    "lon": -79.9387715
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "4",
+    "layer": "1",
+    "maxspeed": "60",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt",
+    "turn:lanes": "through|through|through;right|right"
+  }
+},
+{
+  "type": "way",
+  "id": 910603054,
+  "center": {
+    "lat": -2.2071530,
+    "lon": -79.9034618
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Fiscal Esperanza Caputi",
+    "operator": "Ministerio de Educación",
+    "operator:short": "MINEDUC",
+    "operator:type": "government",
+    "operator:wikidata": "Q25209621"
+  }
+},
+{
+  "type": "way",
+  "id": 916287238,
+  "center": {
+    "lat": -2.0337832,
+    "lon": -79.8896716
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "layer": "1",
+    "oneway": "yes",
+    "surface": "unpaved"
+  }
+},
+{
+  "type": "way",
+  "id": 932647421,
+  "center": {
+    "lat": -2.0258365,
+    "lon": -79.9485224
+  },
+  "tags": {
+    "building": "house",
+    "name": "Club La Rotonda"
+  }
+},
+{
+  "type": "way",
+  "id": 932647422,
+  "center": {
+    "lat": -2.0260877,
+    "lon": -79.9483953
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Rotonda",
+    "sport": "soccer",
+    "surface": "artificial_turf"
+  }
+},
+{
+  "type": "way",
+  "id": 991998662,
+  "center": {
+    "lat": -2.0521775,
+    "lon": -79.9136295
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "Guayaquil",
+    "highway": "trunk_link",
+    "layer": "1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 991998663,
+  "center": {
+    "lat": -2.0520905,
+    "lon": -79.9134697
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination": "La Aurora",
+    "destination:ref": "E40",
+    "highway": "trunk_link",
+    "layer": "1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1055606543,
+  "center": {
+    "lat": -2.1925580,
+    "lon": -79.8792122
+  },
+  "tags": {
+    "historic": "monument",
+    "name": "La Rotonda",
+    "name:en": "The Rotunda"
+  }
+},
+{
+  "type": "way",
+  "id": 1134961120,
+  "center": {
+    "lat": -2.0636833,
+    "lon": -79.9179358
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa E"
+  }
+},
+{
+  "type": "way",
+  "id": 1134961121,
+  "center": {
+    "lat": -2.0656543,
+    "lon": -79.9178365
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa H"
+  }
+},
+{
+  "type": "way",
+  "id": 1134962885,
+  "center": {
+    "lat": -2.0682412,
+    "lon": -79.9108963
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metropolis I",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1134962886,
+  "center": {
+    "lat": -2.0664301,
+    "lon": -79.9145761
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa B"
+  }
+},
+{
+  "type": "way",
+  "id": 1134962887,
+  "center": {
+    "lat": -2.0651049,
+    "lon": -79.9125524
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa A"
+  }
+},
+{
+  "type": "way",
+  "id": 1134962888,
+  "center": {
+    "lat": -2.0612793,
+    "lon": -79.9167971
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa G"
+  }
+},
+{
+  "type": "way",
+  "id": 1134962889,
+  "center": {
+    "lat": -2.0629592,
+    "lon": -79.9205840
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa F"
+  }
+},
+{
+  "type": "way",
+  "id": 1134963255,
+  "center": {
+    "lat": -2.0639273,
+    "lon": -79.9102383
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Urbanización Veranda"
+  }
+},
+{
+  "type": "way",
+  "id": 1137887705,
+  "center": {
+    "lat": -2.0618215,
+    "lon": -79.9080191
+  },
+  "tags": {
+    "highway": "primary",
+    "lane_markings": "yes",
+    "lanes": "1",
+    "name": "Avenida La Joya",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1144636349,
+  "center": {
+    "lat": -2.0630480,
+    "lon": -79.9151961
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa C"
+  }
+},
+{
+  "type": "way",
+  "id": 1144815384,
+  "center": {
+    "lat": -2.0599426,
+    "lon": -79.9066477
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Urb. Brisas de la Perla I",
+    "residential": "urban"
+  }
+},
+{
+  "type": "way",
+  "id": 1159499904,
+  "center": {
+    "lat": -2.0813860,
+    "lon": -79.9760890
+  },
+  "tags": {
+    "highway": "unclassified",
+    "name": "Calle Fe y Esperanza NO",
+    "official_name": "Calle Fe y Esperanza NO",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1177683470,
+  "center": {
+    "lat": -2.0507598,
+    "lon": -79.8830280
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 1180208349,
+  "center": {
+    "lat": -2.2666208,
+    "lon": -79.8897639
+  },
+  "tags": {
+    "alt_name": "4° Diagonal 54 SE",
+    "highway": "residential",
+    "name": "Teniente Hugo Ortiz Garcés",
+    "sidewalk:both": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1180219183,
+  "center": {
+    "lat": -2.2664222,
+    "lon": -79.8902755
+  },
+  "tags": {
+    "alt_name": "4° Diagonal 54 SE",
+    "highway": "residential",
+    "name": "Teniente Hugo Ortiz Garcés",
+    "sidewalk:both": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1181800100,
+  "center": {
+    "lat": -2.0849532,
+    "lon": -79.9198246
+  },
+  "tags": {
+    "alt_name": "Calle 25 NO",
+    "bridge": "yes",
+    "highway": "secondary",
+    "layer": "1",
+    "maxspeed": "70",
+    "name": "Manuel Gomez Lince",
+    "oneway": "yes",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1182028970,
+  "center": {
+    "lat": -2.0678348,
+    "lon": -79.9117465
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Salida Metropolis 1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1182028971,
+  "center": {
+    "lat": -2.0681782,
+    "lon": -79.9116446
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "name": "Entrada Metropolis 1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1183770959,
+  "center": {
+    "lat": -2.0978772,
+    "lon": -79.9361038
+  },
+  "tags": {
+    "alt_name": "Avenida 39 NO;Vía a Daule",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "loc_name": "Vía a Daule",
+    "maxspeed": "70",
+    "name": "Avenida Camilo Ponce Enríquez",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1183986495,
+  "center": {
+    "lat": -2.0826696,
+    "lon": -79.8965616
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Autopista Narcisa de Jesús",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1211751905,
+  "center": {
+    "lat": -2.0557157,
+    "lon": -79.9457448
+  },
+  "tags": {
+    "alt_ref": "Guayas 6",
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "70",
+    "name": "Vía a Daule",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1211751906,
+  "center": {
+    "lat": -2.0556658,
+    "lon": -79.9455452
+  },
+  "tags": {
+    "alt_ref": "Guayas 6",
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "5",
+    "layer": "1",
+    "maxspeed": "70",
+    "name": "Vía a Daule",
+    "oneway": "yes",
+    "ref": "E48",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1213250238,
+  "center": {
+    "lat": -2.0680006,
+    "lon": -79.9118754
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "name": "Entrada Metropolis 1",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1214454617,
+  "center": {
+    "lat": -2.0358583,
+    "lon": -79.9166248
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "noname": "yes",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1216405342,
+  "center": {
+    "lat": -2.0663884,
+    "lon": -79.9125408
+  },
+  "tags": {
+    "access": "private",
+    "highway": "residential",
+    "name": "Entrada Metropolis 2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1216405343,
+  "center": {
+    "lat": -2.0674032,
+    "lon": -79.9125108
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Salida de Metropolis 2",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1216736456,
+  "center": {
+    "lat": -2.1018807,
+    "lon": -79.9100199
+  },
+  "tags": {
+    "alt_name": "Eje N-S",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "layer": "1",
+    "maxspeed": "40",
+    "name": "Avenida Francisco de Orellana",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1216736458,
+  "center": {
+    "lat": -2.1018955,
+    "lon": -79.9101311
+  },
+  "tags": {
+    "alt_name": "Eje N-S",
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "70",
+    "maxweight:signed": "no",
+    "name": "Avenida Francisco de Orellana",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1216736461,
+  "center": {
+    "lat": -2.1019444,
+    "lon": -79.9103330
+  },
+  "tags": {
+    "alt_name": "Eje N-S",
+    "bridge": "yes",
+    "foot": "no",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "70",
+    "name": "Avenida Francisco de Orellana",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1216736463,
+  "center": {
+    "lat": -2.1019725,
+    "lon": -79.9104369
+  },
+  "tags": {
+    "alt_name": "Eje N-S",
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "50",
+    "name": "Avenida Francisco de Orellana",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1225859865,
+  "center": {
+    "lat": -2.0594282,
+    "lon": -79.8724871
+  },
+  "tags": {
+    "bridge": "yes",
+    "destination:ref": "E40;E486",
+    "highway": "trunk_link",
+    "layer": "1",
+    "maxspeed": "40",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1293500053,
+  "center": {
+    "lat": -2.0244908,
+    "lon": -79.9229488
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Topacio - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293500054,
+  "center": {
+    "lat": -2.0236814,
+    "lon": -79.9259851
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Granate - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293501586,
+  "center": {
+    "lat": -2.0305944,
+    "lon": -79.9242862
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Aguamarina - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293501587,
+  "center": {
+    "lat": -2.0292743,
+    "lon": -79.9239305
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Oro - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742233,
+  "center": {
+    "lat": -2.0360391,
+    "lon": -79.9145263
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "Taurus GYM"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742262,
+  "center": {
+    "lat": -2.0301122,
+    "lon": -79.9111934
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Quarzo - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742263,
+  "center": {
+    "lat": -2.0327006,
+    "lon": -79.9109086
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Ámbar - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742264,
+  "center": {
+    "lat": -2.0342276,
+    "lon": -79.9117717
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Murano - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742268,
+  "center": {
+    "lat": -2.0251374,
+    "lon": -79.9126510
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Ópalo - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742270,
+  "center": {
+    "lat": -2.0298659,
+    "lon": -79.9161040
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Perla - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742271,
+  "center": {
+    "lat": -2.0319402,
+    "lon": -79.9163556
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Turquesa - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742272,
+  "center": {
+    "lat": -2.0351259,
+    "lon": -79.9181741
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Tiara - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742273,
+  "center": {
+    "lat": -2.0337259,
+    "lon": -79.9176648
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Platino - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742274,
+  "center": {
+    "lat": -2.0372431,
+    "lon": -79.9188243
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Corona - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742275,
+  "center": {
+    "lat": -2.0392368,
+    "lon": -79.9184589
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Esmeralda - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742277,
+  "center": {
+    "lat": -2.0415722,
+    "lon": -79.9160471
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Diamante - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742278,
+  "center": {
+    "lat": -2.0472989,
+    "lon": -79.9159708
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Brillante - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742279,
+  "center": {
+    "lat": -2.0504136,
+    "lon": -79.9166307
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Onix - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742280,
+  "center": {
+    "lat": -2.0481453,
+    "lon": -79.9134772
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Rubí - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742281,
+  "center": {
+    "lat": -2.0435327,
+    "lon": -79.9139081
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Zafiro - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742282,
+  "center": {
+    "lat": -2.0384646,
+    "lon": -79.9120700
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Coral - La Joya",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1293742298,
+  "center": {
+    "lat": -2.0540550,
+    "lon": -79.9283274
+  },
+  "tags": {
+    "frequency": "60",
+    "landuse": "industrial",
+    "location": "outdoor",
+    "name": "Sub Estación Electrica - La Joya",
+    "operator": "CNEL Guayas Los Rios",
+    "power": "substation",
+    "substation": "distribution",
+    "utility": "power",
+    "voltage": "69000;13800"
+  }
+},
+{
+  "type": "way",
+  "id": 1350505444,
+  "center": {
+    "lat": -2.0581793,
+    "lon": -79.9095932
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Urb. Brisas de la Perla II",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1350511036,
+  "center": {
+    "lat": -2.0638999,
+    "lon": -79.9166182
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II"
+  }
+},
+{
+  "type": "way",
+  "id": 1350511037,
+  "center": {
+    "lat": -2.0690883,
+    "lon": -79.9097230
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis I",
+    "residential": "urban"
+  }
+},
+{
+  "type": "way",
+  "id": 1350534256,
+  "center": {
+    "lat": -2.0644712,
+    "lon": -79.9196265
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Cdla. Metrópolis II - Etapa D"
+  }
+},
+{
+  "type": "way",
+  "id": 1350536479,
+  "center": {
+    "lat": -2.0832812,
+    "lon": -79.9177031
+  },
+  "tags": {
+    "leisure": "fitness_centre",
+    "name": "Taurus Gym"
+  }
+},
+{
+  "type": "way",
+  "id": 1366287769,
+  "center": {
+    "lat": -2.0541264,
+    "lon": -79.9123898
+  },
+  "tags": {
+    "layer": "1",
+    "man_made": "bridge",
+    "name": "Puente Guayaquil - Daule"
+  }
+},
+{
+  "type": "way",
+  "id": 1366290654,
+  "center": {
+    "lat": -2.1029189,
+    "lon": -79.8697156
+  },
+  "tags": {
+    "layer": "1",
+    "man_made": "bridge",
+    "name": "Puente Babahoyo"
+  }
+},
+{
+  "type": "way",
+  "id": 1379211203,
+  "center": {
+    "lat": -2.1774277,
+    "lon": -79.8946639
+  },
+  "tags": {
+    "building": "yes",
+    "contact:facebook": "https://www.instagram.com/taurusfit/",
+    "leisure": "fitness_centre",
+    "name": "Taurus - Peso Libre",
+    "opening_hours": "Mo-Sa 06:00-23:00",
+    "sport": "fitness",
+    "website": "https://gimnasiotaurus.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 1379611231,
+  "center": {
+    "lat": -2.1083983,
+    "lon": -79.8969139
+  },
+  "tags": {
+    "healthcare": "hospice",
+    "name": "Centro Geronto Geriátrico \"Villa Hogar Esperanza N.° 2\""
+  }
+},
+{
+  "type": "way",
+  "id": 1381824730,
+  "center": {
+    "lat": -2.0405801,
+    "lon": -79.9140414
+  },
+  "tags": {
+    "building": "yes",
+    "layer": "1",
+    "name": "Supermercado Del Portal - La Joya",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1381830676,
+  "center": {
+    "lat": -2.0349218,
+    "lon": -79.9155534
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mi Comisariato - La Joya",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1381830691,
+  "center": {
+    "lat": -2.0284673,
+    "lon": -79.9099610
+  },
+  "tags": {
+    "landuse": "commercial",
+    "layer": "1",
+    "name": "Supermercados Fernandez - La Joya"
+  }
+},
+{
+  "type": "way",
+  "id": 1381830694,
+  "center": {
+    "lat": -2.0287920,
+    "lon": -79.9154084
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuartel Bomberos Daule - La Joya"
+  }
+},
+{
+  "type": "way",
+  "id": 1435195377,
+  "center": {
+    "lat": -2.1728907,
+    "lon": -79.8854265
+  },
+  "tags": {
+    "building": "church",
+    "name": "Iglesia Católica - Señor de la Buena Esperanza"
+  }
+},
+{
+  "type": "way",
+  "id": 1437028708,
+  "center": {
+    "lat": -2.1257286,
+    "lon": -79.9518169
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Escuela Particular Mixta - Esperanzas del Futuro"
+  }
+},
+{
+  "type": "way",
+  "id": 1443079027,
+  "center": {
+    "lat": -2.1670734,
+    "lon": -79.7937108
+  },
+  "tags": {
+    "building": "yes",
+    "layer": "1",
+    "name": "Fundación para Ciegos - Esperanza (FUNCE)",
+    "office": "foundation"
+  }
+},
+{
+  "type": "way",
+  "id": 1455530817,
+  "center": {
+    "lat": -2.1437565,
+    "lon": -79.9102743
+  },
+  "tags": {
+    "building": "yes",
+    "landuse": "residential",
+    "name": "City Office Business",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1455530818,
+  "center": {
+    "lat": -2.1431180,
+    "lon": -79.9108724
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "City Office Business 2",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1455584349,
+  "center": {
+    "lat": -2.1116884,
+    "lon": -79.8711761
+  },
+  "tags": {
+    "layer": "1",
+    "man_made": "bridge",
+    "name": "Paso elevado CC Navona"
+  }
+},
+{
+  "type": "way",
+  "id": 1455611354,
+  "center": {
+    "lat": -2.0288408,
+    "lon": -79.9150789
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC LA JOYA"
+  }
+},
+{
+  "type": "way",
+  "id": 1456405579,
+  "center": {
+    "lat": -2.0671461,
+    "lon": -79.9121099
+  },
+  "tags": {
+    "historic": "monument",
+    "name": "Campanario - Metropolis II"
+  }
+},
+{
+  "type": "way",
+  "id": 1456405581,
+  "center": {
+    "lat": -2.0640684,
+    "lon": -79.9070574
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "Taurus GYM"
+  }
+},
+{
+  "type": "way",
+  "id": 1456405582,
+  "center": {
+    "lat": -2.0635962,
+    "lon": -79.9071286
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "Corporal GYM"
+  }
+},
+{
+  "type": "way",
+  "id": 1456405583,
+  "center": {
+    "lat": -2.0645641,
+    "lon": -79.9069480
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "T - Padel by Taurus",
+    "sport": "padel"
+  }
+},
+{
+  "type": "way",
+  "id": 1456414682,
+  "center": {
+    "lat": -2.1114753,
+    "lon": -79.8982890
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "fitness_centre",
+    "name": "Taurus GYM"
+  }
+},
+{
+  "type": "way",
+  "id": 1456607942,
+  "center": {
+    "lat": -2.0615740,
+    "lon": -79.9206355
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Parque Lineal - Metropolis II - A"
+  }
+},
+{
+  "type": "way",
+  "id": 1456607943,
+  "center": {
+    "lat": -2.0606132,
+    "lon": -79.9175883
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Parque Lineal Metropolis II - B"
+  }
+},
+{
+  "type": "way",
+  "id": 1456607944,
+  "center": {
+    "lat": -2.0628534,
+    "lon": -79.9194758
+  },
+  "tags": {
+    "man_made": "wastewater_plant",
+    "name": "Planta Depuradora de Aguas Residuales - Metropolis"
+  }
+},
+{
+  "type": "way",
+  "id": 1456804613,
+  "center": {
+    "lat": -2.0991847,
+    "lon": -79.9113271
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "name": "Igelisa Biblíca Bautista - La Esperanza",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 1462096984,
+  "center": {
+    "lat": -2.2229717,
+    "lon": -79.9010611
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "UE Educación Inicial Esperanza Caputi Olvera"
+  }
+},
+{
+  "type": "way",
+  "id": 1462115844,
+  "center": {
+    "lat": -2.2387784,
+    "lon": -79.9035263
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "UE Hugo Ortiz Garces"
+  }
+},
+{
+  "type": "way",
+  "id": 1473664859,
+  "center": {
+    "lat": -2.1559097,
+    "lon": -79.9156632
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Escuela Particular EB - Rayitos de Esperanza"
+  }
+},
+{
+  "type": "way",
+  "id": 1514249747,
+  "center": {
+    "lat": -2.1257691,
+    "lon": -79.9879018
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Programa Habitacional - Valle Esperanza",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1514725398,
+  "center": {
+    "lat": -2.0513369,
+    "lon": -79.9524165
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Panaderia - La Perla",
+    "opening_hours": "Mo-Su 07:00-15:00",
+    "shop": "bakery"
+  }
+},
+{
+  "type": "way",
+  "id": 1524065159,
+  "center": {
+    "lat": -2.1713136,
+    "lon": -79.8381883
+  },
+  "tags": {
+    "landuse": "cemetery",
+    "name": "Cementerio General - Durán"
+  }
+},
+{
+  "type": "way",
+  "id": 1525017346,
+  "center": {
+    "lat": -2.0513429,
+    "lon": -79.9153975
+  },
+  "tags": {
+    "landuse": "retail",
+    "name": "CC. La Perla Shopping"
+  }
+},
+{
+  "type": "way",
+  "id": 1530437384,
+  "center": {
+    "lat": -2.1837104,
+    "lon": -79.8516216
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Academia Naval Amazonas",
+    "operator": "Ministerio de Educación",
+    "operator:short": "MINEDUC",
+    "operator:type": "government",
+    "operator:wikidata": "Q25209621"
+  }
+},
+{
+  "type": "way",
+  "id": 1530437385,
+  "center": {
+    "lat": -2.1837206,
+    "lon": -79.8512118
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Academia Naval Amazonas - Ext",
+    "operator": "Ministerio de Educación",
+    "operator:short": "MINEDUC",
+    "operator:type": "government",
+    "operator:wikidata": "Q25209621"
+  }
+},
+{
+  "type": "way",
+  "id": 1530480342,
+  "center": {
+    "lat": -2.1824782,
+    "lon": -79.8464610
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Academia Naval - Fragata Guayas",
+    "operator": "Ministerio de Educación",
+    "operator:short": "MINEDUC",
+    "operator:type": "government",
+    "operator:wikidata": "Q25209621"
+  }
+},
+{
+  "type": "way",
+  "id": 1530480343,
+  "center": {
+    "lat": -2.1824083,
+    "lon": -79.8467273
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Academia Naval - Fragata Guayas 2",
+    "operator": "Ministerio de Educación",
+    "operator:short": "MINEDUC",
+    "operator:type": "government",
+    "operator:wikidata": "Q25209621"
+  }
+},
+{
+  "type": "way",
+  "id": 1534190210,
+  "center": {
+    "lat": -2.0847718,
+    "lon": -79.9781111
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Psje. Neo Esperanza NO",
+    "official_name": "Psje. Neo Esperanza NO",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1539384078,
+  "center": {
+    "lat": -2.0728712,
+    "lon": -79.9404775
+  },
+  "tags": {
+    "alt_name": "Calle 27A NO",
+    "highway": "tertiary",
+    "name": "La Joya De Los Sachas",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1541343553,
+  "center": {
+    "lat": -2.0818718,
+    "lon": -79.9744755
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Calle Fe y Esperanza A NO",
+    "official_name": "Calle Fe y Esperanza A NO",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1541349940,
+  "center": {
+    "lat": -2.0818864,
+    "lon": -79.9737863
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Calle Fe y Esperanza NO",
+    "official_name": "Calle Fe y Esperanza NO",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1541349941,
+  "center": {
+    "lat": -2.0822795,
+    "lon": -79.9750004
+  },
+  "tags": {
+    "highway": "residential",
+    "name": "Calle Fe y Esperanza B NO",
+    "official_name": "Calle Fe y Esperanza B NO",
+    "oneway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1544851191,
+  "center": {
+    "lat": -2.0875150,
+    "lon": -79.9753773
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "name": "Av. Manuela Garaycoa de Calderón",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1544851192,
+  "center": {
+    "lat": -2.0874282,
+    "lon": -79.9753705
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "secondary",
+    "lane_markings": "yes",
+    "layer": "1",
+    "maxweight:signed": "no",
+    "name": "Av. Manuela Garaycoa de Calderón",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1554558331,
+  "center": {
+    "lat": -2.1202206,
+    "lon": -79.9488627
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "90",
+    "name": "Vía Perimetral",
+    "oneway": "yes",
+    "ref": "E40",
+    "road_shield_color": "blue",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1554868216,
+  "center": {
+    "lat": -2.1942909,
+    "lon": -79.9316806
+  },
+  "tags": {
+    "building": "school",
+    "name": "perla del pacifico"
+  }
+},
+{
+  "type": "way",
+  "id": 1561123104,
+  "center": {
+    "lat": -2.0988897,
+    "lon": -79.9649737
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "tertiary",
+    "layer": "1",
+    "source": "yahoo"
+  }
+},
+{
+  "type": "way",
+  "id": 1565053305,
+  "center": {
+    "lat": -2.0221316,
+    "lon": -79.8667490
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Academia Naval Almirante Illingwoth - Campus Norte",
+    "operator": "Ministerio de Educación",
+    "operator:short": "MINEDUC",
+    "operator:type": "government",
+    "operator:wikidata": "Q25209621"
+  }
+},
+{
+  "type": "relation",
+  "id": 3667322,
+  "center": {
+    "lat": -2.0653082,
+    "lon": -79.9156962
+  },
+  "tags": {
+    "name": "Iglesia Metropolis 2",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 10344027,
+  "center": {
+    "lat": -2.0646208,
+    "lon": -79.9165411
+  },
+  "tags": {
+    "admin_level": "10",
+    "boundary": "administrative",
+    "name": "Metropolis 2",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 10344029,
+  "center": {
+    "lat": -2.0638908,
+    "lon": -79.9100639
+  },
+  "tags": {
+    "admin_level": "10",
+    "boundary": "administrative",
+    "name": "Urbanización Veranda",
+    "type": "boundary"
+  }
+}
+
+  ]
+}
