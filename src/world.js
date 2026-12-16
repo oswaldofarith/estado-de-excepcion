@@ -6,6 +6,7 @@ import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.j
 import { addRoads, removeRoads, nearestEdge } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
+import { patchWalls, makeRoofMaterial, lookFor, zoneOf, addFacadeBuilding } from './facades.js';
 
 const DATA = './data/';
 const COL = {
@@ -98,12 +99,14 @@ export class World {
     this.roofCap = { value: 1e4 };
     const build = new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTex, emissive: '#ffffff', emissiveMap: windowLit, emissiveIntensity: 0 });
     this.buildMat = build;
-    build.onBeforeCompile = (sh) => {
-      sh.uniforms.uRoofCap = this.roofCap;
-      sh.vertexShader = 'uniform float uRoofCap;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = min(transformed.y, uRoofCap);');
-    };
+    // paredes con el atlas de fachadas (los modelos hechos a mano siguen con sus ventanas de siempre)
+    patchWalls(build, this.roofCap);
+    this.roofMat = makeRoofMaterial(this.roofCap);
+    this.facadeQ = 1; // calidad de las azoteas: la fija look.js según el equipo
+    this.sectors = null; // barrio de cada edificio (colores y estilos); lo pone main.js
     this.mat = {
       build,
+      roof: this.roofMat,
       flat: new THREE.MeshLambertMaterial({ vertexColors: true }),
       road: new THREE.MeshLambertMaterial({ vertexColors: true, map: roadTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
       steps: new THREE.MeshLambertMaterial({ vertexColors: true, map: stepsTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
@@ -533,6 +536,7 @@ export class World {
     const roads = new Builder();
     const steps = new Builder();
     const builds = new Builder();
+    const roofs = new Builder();
 
     // --- suelo ---
     const drapedAreas = d.areas.filter((a) => a.k !== 'pier' && areaTouchesHill(a.p));
@@ -631,10 +635,16 @@ export class World {
         else if (b.k === 'un' || b.k === 'sc') {
           addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
           addInstitution(builds, b, base, top);
-        } else {
+        } else if (b.h < 16 && Math.hypot(cx - PENAS.x, cz - PENAS.z) < PENAS.r) {
           addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
-          if (b.h < 16 && Math.hypot(cx - PENAS.x, cz - PENAS.z) < PENAS.r) addColonial(builds, b, base, top, cx, cz);
-          else if (b.s) addStorefront(builds, b, base, cx, cz);
+          addColonial(builds, b, base, top, cx, cz);
+        } else {
+          // fachada con estilo según el barrio y la altura: ventanas, balcones, locales y azotea
+          const zone = zoneOf(this.sectors ? this.sectors.at(cx, cz) : null);
+          const look = lookFor(b, top - base, cx, cz, zone, !!b.s);
+          const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); return e ? { x: (e.a.x + e.b.x) / 2, z: (e.a.z + e.b.z) / 2 } : null; };
+          addFacadeBuilding(builds, roofs, b, base, top, cx, cz, look, this.facadeQ, road);
+          if (b.s) addStorefront(builds, b, base, cx, cz);
         }
       }
       if (!b.r && !noSolid) {
@@ -670,6 +680,7 @@ export class World {
     add(roads, this.mat.road);
     add(steps, this.mat.steps);
     add(builds, this.mat.build, true);
+    add(roofs, this.roofMat);
 
     // --- árboles ---
     if (d.trees.length) {

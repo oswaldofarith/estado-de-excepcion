@@ -1,6 +1,8 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #fff; overscroll-behavior: none; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* viñeta suave: oscurece apenas las esquinas, como un lente (no cuesta nada al dibujar) */
+#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 58%, rgba(18, 10, 28, 0.28) 100%); }
 .hidden { display: none !important; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; }

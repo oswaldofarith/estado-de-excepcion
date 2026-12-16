@@ -1,0 +1,171 @@
+// Cómo se ve la ciudad: calidad según el equipo, tono de color, sombras, neblina, sombras de nubes,
+// reflejo del cielo en vidrios y agua, y un brillo leve en las luces (solo en computadora).
+//
+// Calidad (se puede fijar con ?calidad=alta|media|baja; si no, se elige sola y baja si el juego va lento):
+//   alta  · computadora: sombras suaves 2048, brillo en luces, nubes, todo en las azoteas
+//   media · celular o computadora modesta: sombras 1024, nubes, azoteas con tanques y aires
+//   baja  · si el celular no llega a ~38 cuadros por segundo: sin sombras ni nubes
+import * as THREE from 'three';
+import { SKY_REFL } from './facades.js';
+
+const TIERS = { baja: 0, media: 1, alta: 2 };
+const NAMES = ['baja', 'media', 'alta'];
+
+export function chooseTier(isTouch) {
+  const q = new URLSearchParams(location.search).get('calidad');
+  if (q && q in TIERS) return { tier: TIERS[q], fixed: true };
+  const cores = navigator.hardwareConcurrency || 4;
+  if (isTouch) return { tier: 1, fixed: false };
+  return { tier: cores <= 4 ? 1 : 2, fixed: false };
+}
+
+// sombras de nubes y neblina, añadidas a cualquier material con luces (Lambert, Phong, Standard)
+const ATMOS = { uWind: { value: new THREE.Vector2() }, uCloud: { value: 0.3 } };
+const CLOUD_GLSL = /* glsl */ `
+uniform vec2 uWind;
+uniform float uCloud;
+float gyeH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gyeN(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(gyeH(i), gyeH(i + vec2(1.0, 0.0)), f.x), mix(gyeH(i + vec2(0.0, 1.0)), gyeH(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+`;
+const CLOUD_APPLY = /* glsl */ `
+#include <lights_fragment_end>
+if (uCloud > 0.001) {
+  vec3 gw = cameraPosition + transpose(mat3(viewMatrix)) * (-vViewPosition);
+  vec2 q = gw.xz * 0.0042 + uWind;
+  float cn = gyeN(q) * 0.62 + gyeN(q * 2.7 + 13.1) * 0.38;
+  float cs = smoothstep(0.52, 0.7, cn);
+  reflectedLight.directDiffuse *= 1.0 - uCloud * cs;
+  reflectedLight.directSpecular *= 1.0 - uCloud * cs;
+}`;
+const PATCHED = '__gyeAtmos';
+const baseKey = THREE.Material.prototype.customProgramCacheKey;
+export function patchMaterial(m) {
+  if (!m || m[PATCHED]) return;
+  m[PATCHED] = true;
+  if (!(m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial)) return;
+  const prev = m.onBeforeCompile;
+  const prevKey = m.customProgramCacheKey !== baseKey ? m.customProgramCacheKey.bind(m) : () => prev.toString();
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
+    sh.uniforms.uWind = ATMOS.uWind;
+    sh.uniforms.uCloud = ATMOS.uCloud;
+    if (!sh.fragmentShader.includes('#include <lights_fragment_end>')) return;
+    sh.fragmentShader = CLOUD_GLSL + sh.fragmentShader.replace('#include <lights_fragment_end>', CLOUD_APPLY);
+  };
+  m.customProgramCacheKey = () => prevKey() + '|gye-atmos-1';
+  m.needsUpdate = true;
+}
+export function patchTree(obj) {
+  obj.traverse((o) => {
+    if (!o.material) return;
+    if (Array.isArray(o.material)) o.material.forEach(patchMaterial);
+    else patchMaterial(o.material);
+  });
+}
+
+export class Look {
+  constructor({ renderer, scene, camera, sun, world, isTouch }) {
+    this.renderer = renderer; this.scene = scene; this.camera = camera; this.sun = sun; this.world = world;
+    const { tier, fixed } = chooseTier(isTouch);
+    this.tier = tier; this.fixed = fixed;
+    this.isTouch = isTouch;
+    // tono: el modo neutral de Khronos respeta los colores y suaviza los blancos quemados del mediodía
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = tier >= 1;
+    renderer.shadowMap.type = tier >= 2 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    this.shadowR = tier >= 2 ? 150 : 110;
+    if (tier >= 1) {
+      sun.castShadow = true;
+      const sz = tier >= 2 ? 2048 : 1024;
+      sun.shadow.mapSize.set(sz, sz);
+      const s = sun.shadow.camera;
+      s.left = -this.shadowR; s.right = this.shadowR; s.top = this.shadowR; s.bottom = -this.shadowR; s.near = 10; s.far = 700;
+      sun.shadow.bias = -0.0008;
+      sun.shadow.normalBias = 0.6;
+      if ('intensity' in sun.shadow) sun.shadow.intensity = 0.82; // sombras no tan negras: rebota luz del cielo
+    }
+    ATMOS.uCloud.value = tier >= 1 ? 0.3 : 0;
+    this.cloudMax = tier >= 1 ? 0.3 : 0;
+    this.wind = new THREE.Vector2(0.7, 0.25);
+    this.waterBase = world.mat.water.color.clone();
+    this.composer = null;
+    this.bloom = null;
+    this.patchT = 0;
+    world.facadeQ = tier;
+    document.body.dataset.calidad = NAMES[tier];
+  }
+
+  get name() { return NAMES[this.tier]; }
+
+  // brillo leve alrededor de luces y focos (solo calidad alta)
+  async initBloom() {
+    if (this.tier < 2) return;
+    try {
+      const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all([
+        import('three/addons/postprocessing/EffectComposer.js'),
+        import('three/addons/postprocessing/RenderPass.js'),
+        import('three/addons/postprocessing/UnrealBloomPass.js'),
+        import('three/addons/postprocessing/OutputPass.js'),
+      ]);
+      const size = this.renderer.getSize(new THREE.Vector2());
+      const composer = new EffectComposer(this.renderer);
+      composer.addPass(new RenderPass(this.scene, this.camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.32, 0.45, 0.95);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+      this.composer = composer; this.bloom = bloom;
+    } catch (e) {
+      console.warn('sin brillo de luces:', e);
+    }
+  }
+
+  setSize(w, h) { if (this.composer) this.composer.setSize(w, h); }
+  setPixelRatio(r) { if (this.composer) this.composer.setPixelRatio(r); }
+
+  // baja un escalón de calidad; devuelve false si ya no hay nada que bajar aquí
+  degrade() {
+    if (this.fixed) return false;
+    if (this.composer) { this.composer = null; this.bloom = null; return true; }
+    if (this.sun.castShadow) { this.sun.castShadow = false; this.tier = Math.min(this.tier, 1); return true; }
+    if (this.cloudMax > 0) { this.cloudMax = 0; ATMOS.uCloud.value = 0; this.tier = 0; this.world.facadeQ = 0; document.body.dataset.calidad = 'baja'; return true; }
+    return false;
+  }
+
+  update(dt, daynight) {
+    // nubes que pasan con la brisa del golfo (de suroeste a noreste)
+    this.wind.x += dt * 0.0045; this.wind.y -= dt * 0.0016;
+    ATMOS.uWind.value.copy(this.wind);
+    ATMOS.uCloud.value = this.cloudMax * (1 - daynight.night) * (0.6 + 0.4 * (1 - daynight.haze));
+    // neblina: más cerca y más densa al amanecer y al atardecer; el color es el del cielo del momento
+    const fog = this.scene.fog;
+    const far = this.farBase || (this.farBase = fog.far);
+    fog.far = far * (1 - 0.18 * daynight.haze);
+    fog.near = fog.far * (0.24 - 0.2 * daynight.haze);
+    // los vidrios reflejan el cielo (más claro hacia arriba) y el agua toma su color
+    SKY_REFL.color.value.copy(daynight.sky).lerp(daynight.zenith, 0.4);
+    SKY_REFL.amount.value = 0.55 + 0.5 * (1 - daynight.night);
+    const w = this.world.mat.water;
+    w.color.copy(this.waterBase).lerp(daynight.sky, 0.32).multiplyScalar(0.55 + 0.45 * (1 - daynight.night));
+    w.specular.copy(this.sun.color).multiplyScalar(0.35 + 0.25 * daynight.haze);
+    if (this.bloom) {
+      // de día solo brillan reflejos fuertes; de noche, focos, ventanas y letreros
+      const n = daynight.night;
+      this.bloom.threshold = 0.95 - 0.42 * n;
+      this.bloom.strength = 0.22 + 0.33 * n + 0.12 * daynight.haze;
+      if (this.bloom.highPassUniforms) this.bloom.highPassUniforms.luminosityThreshold.value = this.bloom.threshold;
+    }
+    // materiales nuevos (lugares que se arman al acercarse) reciben las nubes
+    this.patchT -= dt;
+    if (this.patchT <= 0) { this.patchT = 1; patchTree(this.scene); }
+  }
+
+  render(xray) {
+    if (this.composer && !xray) { this.composer.render(); return; }
+    this.renderer.render(this.scene, this.camera);
+  }
+}

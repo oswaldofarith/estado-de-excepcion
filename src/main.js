@@ -19,6 +19,7 @@ import { CityAudio } from './audio.js';
 import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge } from './graph.js';
+import { Look, patchTree } from './look.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 if (isTouch) document.body.classList.add('touch');
@@ -29,8 +30,6 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPre
 let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = !lowSpec;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const SKY = new THREE.Color('#9cc8e6');
 const scene = new THREE.Scene();
@@ -43,14 +42,6 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff1d8', 1.9);
 sun.position.set(120, 260, -80);
 scene.add(sun, sun.target);
-if (renderer.shadowMap.enabled) {
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  const s = sun.shadow.camera;
-  s.left = -140; s.right = 140; s.top = 140; s.bottom = -140; s.near = 10; s.far = 700;
-  sun.shadow.bias = -0.0008;
-  sun.shadow.normalBias = 0.6;
-}
 
 // día y noche: empieza a las 4:30 de la tarde (o ?hora=20 para otra hora)
 const hq = parseFloat(new URLSearchParams(location.search).get('hora'));
@@ -62,6 +53,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  look.setSize(innerWidth, innerHeight);
 });
 
 // ---------- mundo ----------
@@ -70,6 +62,9 @@ const playBtn = document.getElementById('play');
 playBtn.disabled = true;
 
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
+// calidad visual (sombras, nubes, brillo) según el equipo; ?calidad=alta|media|baja la fija
+const look = new Look({ renderer, scene, camera, sun, world, isTouch });
+look.initBloom();
 const elevated = new Elevated(scene, world);
 let traffic, player, landmarks, hud, cityMap, police;
 const at = new URLSearchParams(location.search).get('en');
@@ -84,6 +79,8 @@ async function boot() {
     fetch('./data/sectors.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
   ]);
+  // barrio de cada edificio, para los colores y estilos de fachada
+  if (sectors) world.sectors = new Sectors(sectors);
   await elevated.init();
   scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
@@ -164,6 +161,7 @@ async function boot() {
   hud.extra = (c, x, z, S, R) => police.drawMinimap(c, x, z, S, R);
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
+  patchTree(scene);
   playBtn.disabled = false;
   if (!document.getElementById('info') || document.getElementById('info').classList.contains('hidden')) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
@@ -223,7 +221,7 @@ function updateCamera(dt) {
 }
 
 // ---------- bucle ----------
-let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, lastVeh = null;
+let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1, lastVeh = null;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -234,6 +232,8 @@ function frame(now) {
   if (consumeTime()) daynight.skip(1);
   daynight.update(dt);
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
+  world.roofMat.emissiveIntensity = NIGHT.value * 1.1;
+  look.update(dt, daynight);
   hud.setClock(daynight.label, daynight.isDay);
   player.update(dt);
   traffic.update(dt, player);
@@ -253,7 +253,7 @@ function frame(now) {
   sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world), near: traffic.nearestAudible(player.pos.x, player.pos.z) });
   hud.update(dt, player);
   updateCamera(dt);
-  renderer.render(scene, camera);
+  look.render(elevated.xray);
   if (elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
     renderer.autoClear = false;
@@ -267,7 +267,13 @@ function frame(now) {
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 3) {
     const avg = fpsAcc / fpsN;
-    if (avg > 1 / 38 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); renderer.setPixelRatio(pixelRatio); }
+    // primero se apagan brillo, sombras y nubes; después se baja la resolución.
+    // tras cada cambio se deja pasar una ventana (el cambio de sombreadores da un tirón)
+    if (fpsCool > 0) fpsCool--;
+    else if (avg > 1 / 38) {
+      if (look.degrade()) fpsCool = 1;
+      else if (pixelRatio > 1 && !look.fixed) { pixelRatio = Math.max(1, pixelRatio - 0.25); renderer.setPixelRatio(pixelRatio); look.setPixelRatio(pixelRatio); }
+    }
     fpsAcc = 0; fpsN = 0;
   }
   if (running) requestAnimationFrame(frame);
@@ -305,4 +311,4 @@ initKeyboardUI({ soundBtn, playBtn, isRunning: () => running });
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };
+window.__gye = { look, daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };

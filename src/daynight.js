@@ -6,21 +6,24 @@ import { setNight } from './fx.js';
 // una hora del juego dura 30 segundos: el día completo toma 12 minutos
 export const SECONDS_PER_HOUR = 30;
 
-// [hora, cielo/neblina, color del sol, intensidad del sol, cielo del hemisferio, suelo, intensidad hemisferio]
+// [hora, horizonte (neblina), color del sol, intensidad del sol, cielo del hemisferio, suelo, intensidad hemisferio, bruma 0–1, cenit]
+// El atardecer guayaquileño: dorado desde las 4:45, naranja y rosado hacia las 6, luego la hora azul.
 const KEYS = [
-  [0, '#0d1a33', '#8fa6e6', 0.32, '#3f5585', '#1b1c26', 0.62],
-  [5.2, '#0f1d3a', '#8fa6e6', 0.3, '#3f5585', '#1b1c26', 0.62],
-  [5.9, '#5a5f86', '#ffb27a', 0.45, '#8a8fb5', '#4a4038', 0.8],
-  [6.5, '#f0b88f', '#ffc58a', 1.0, '#e8c9b0', '#7e6f58', 1.0],
-  [7.6, '#a9cbe3', '#fff0d6', 1.7, '#d6ecff', '#8c8169', 1.2],
-  [12, '#9cc8e6', '#fff6e4', 2.0, '#d6ecff', '#8c8169', 1.28],
-  [16.6, '#a2c6df', '#ffeccd', 1.8, '#d6ecff', '#8c8169', 1.2],
-  [17.7, '#f2b27c', '#ffb36b', 1.25, '#f0cfae', '#7a6550', 1.05],
-  [18.35, '#b5677a', '#ff8c5a', 0.6, '#a27f9a', '#4f4040', 0.85],
-  [18.9, '#2d3560', '#8fa6e6', 0.3, '#56628f', '#25232c', 0.68],
-  [19.6, '#0f1d3a', '#8fa6e6', 0.32, '#3f5585', '#1b1c26', 0.62],
-  [24, '#0d1a33', '#8fa6e6', 0.32, '#3f5585', '#1b1c26', 0.62],
-].map(([h, sky, sun, si, hs, hg, hi]) => ({ h, sky: new THREE.Color(sky), sun: new THREE.Color(sun), si, hs: new THREE.Color(hs), hg: new THREE.Color(hg), hi }));
+  [0, '#0b1730', '#8fa6e6', 0.3, '#34497a', '#15161f', 0.56, 0.3, '#050b1c'],
+  [5.2, '#0e1c3a', '#8fa6e6', 0.3, '#3a4e80', '#181922', 0.58, 0.35, '#07102a'],
+  [5.85, '#4c4f7a', '#ffb27a', 0.42, '#7f84ad', '#43392f', 0.74, 0.9, '#2a3466'],
+  [6.45, '#f0a888', '#ffbe85', 0.95, '#efc4a8', '#7e6f58', 0.96, 0.85, '#7d9cc8'],
+  [7.5, '#b9d2e3', '#fff0d6', 1.7, '#d6ecff', '#8c8169', 1.2, 0.4, '#6fa6d6'],
+  [12, '#a3cbe6', '#fff6e4', 2.0, '#d9eeff', '#8c8169', 1.28, 0.22, '#5a9bd4'],
+  [15.6, '#aacbdf', '#fff0d4', 1.9, '#d9ecff', '#8c8169', 1.22, 0.28, '#5f9bcf'],
+  [16.8, '#e6caa4', '#ffd596', 1.8, '#f0dcc4', '#86745c', 1.12, 0.48, '#79a2c8'],
+  [17.6, '#f2a978', '#ffb066', 1.5, '#f3c9a3', '#7a6450', 1.02, 0.66, '#8a90b8'],
+  [18.15, '#de7e78', '#ff8455', 0.9, '#c98f99', '#5a4646', 0.9, 0.85, '#6a6aa0'],
+  [18.6, '#6d5b8c', '#ff9a6a', 0.48, '#7d78a6', '#2f2a35', 0.76, 0.72, '#33407a'],
+  [19.2, '#29315c', '#8fa6e6', 0.3, '#4b578a', '#1f1e28', 0.62, 0.45, '#121c42'],
+  [20, '#101c3a', '#8fa6e6', 0.3, '#3a4e80', '#181922', 0.58, 0.32, '#081129'],
+  [24, '#0b1730', '#8fa6e6', 0.3, '#34497a', '#15161f', 0.56, 0.3, '#050b1c'],
+].map(([h, sky, sun, si, hs, hg, hi, haze, zen]) => ({ h, sky: new THREE.Color(sky), sun: new THREE.Color(sun), si, hs: new THREE.Color(hs), hg: new THREE.Color(hg), hi, haze, zen: new THREE.Color(zen) }));
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -29,6 +32,8 @@ export class DayNight {
     this.scene = scene; this.sun = sun; this.hemi = hemi;
     this.hour = startHour;
     this.sky = new THREE.Color();
+    this.zenith = new THREE.Color();
+    this.haze = 0;
     this.night = 0;
     this.dir = new THREE.Vector3(0.4, 0.8, -0.3); // dirección hacia el sol (o la luna)
     this.apply();
@@ -55,6 +60,8 @@ export class DayNight {
     const a = KEYS[i], b = KEYS[i + 1];
     const f = (t - a.h) / (b.h - a.h || 1);
     this.sky.copy(a.sky).lerp(b.sky, f);
+    this.zenith.copy(a.zen).lerp(b.zen, f);
+    this.haze = a.haze + (b.haze - a.haze) * f;
     this.scene.background.copy(this.sky);
     this.scene.fog.color.copy(this.sky);
     this.sun.color.copy(a.sun).lerp(b.sun, f);
