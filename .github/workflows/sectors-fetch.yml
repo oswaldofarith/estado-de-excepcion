@@ -1,0 +1,32 @@
+name: Descargar sectores OSM
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipeline/fetch-sectors.mjs'
+      - '.github/workflows/sectors-fetch.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Descargar sectores (Overpass)
+        run: node pipeline/fetch-sectors.mjs
+      - name: Comprimir y guardar
+        run: |
+          gzip -9 -f pipeline/raw/sectors.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f pipeline/raw/sectors.json.gz
+          git commit -m "datos: sectores de OSM ($(date -u +%Y-%m-%d))" || echo "sin cambios"
+          git pull --rebase
+          git push
