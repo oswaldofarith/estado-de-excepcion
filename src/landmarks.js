@@ -4,6 +4,7 @@ import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat, poolMat, lighthouseMat, poolGeo } from './fx.js';
 import { North } from './north.js';
+import { Downtown, DOWNTOWN_INFO } from './downtown.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const glassMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.78, shininess: 90, specular: '#ffffff' });
@@ -43,7 +44,7 @@ export class Landmarks {
       const p = pois.find((p) => FIND[k].test(p.n));
       this.pos[k] = p ? [p.x, p.z] : FALLBACK[k];
     }
-    this.info = INFO.map((i) => ({ ...i, x: (i.at || this.pos[i.key] || [0, 0])[0], z: (i.at || this.pos[i.key] || [0, 0])[1] }));
+    this.info = [...INFO, ...DOWNTOWN_INFO].map((i) => ({ ...i, x: (i.at || this.pos[i.key] || [0, 0])[0], z: (i.at || this.pos[i.key] || [0, 0])[1] }));
     this.anim = [];
     // reemplazan los edificios genéricos de esa zona
     const ex = { morisca: 9, rotonda: 26, perla: 32, faro: 22, sagrado: 14, proceres: 10, bolivar: 6 };
@@ -70,6 +71,7 @@ export class Landmarks {
     this.stairs = [];
     for (const st of stairs) this.escalinata(st);
     this.north = new North(this, places);
+    this.downtown = new Downtown(this);
   }
 
   glow(b) { const o = new THREE.Mesh(b.build(), glowMat); return o; }

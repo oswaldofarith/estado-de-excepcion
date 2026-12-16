@@ -50,7 +50,8 @@ export class HUD {
       }
       // sobre una escalinata: el número de escalón, como las placas pintadas de Las Peñas
       const st = !player.vehicle && this.landmarks.stairAt ? this.landmarks.stairAt(x, z) : null;
-      this.zone.textContent = st ? `Escalón ${st.step} de ${st.steps}` : best ? best.name : zoneName(x, z, this.world);
+      const tunnel = this.world.elev && this.world.elev.inTunnel;
+      this.zone.textContent = tunnel || (st ? `Escalón ${st.step} de ${st.steps}` : best ? best.name : zoneName(x, z, this.world));
       if (st && st.step === st.steps && !this.topToast) { this.topToast = true; this.toast('<b>¡Llegaste a la cima!</b>Subiste los ${st.steps} escalones del Cerro Santa Ana.', 5); }
       if (st && st.step < 20) this.topToast = false;
       if (best && best !== this.lastInfo) this.toast(`<b>${best.name}</b>${best.desc}`, 6);

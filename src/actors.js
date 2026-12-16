@@ -170,6 +170,8 @@ export class Vehicle {
     this.ai = null;
     this.driver = null; // 'player' | 'ai' | null
     this.impact = 0;
+    this.el = null; // paso a desnivel o túnel en el que va (lo maneja elevated.js)
+    this.lift = 0; // altura sobre (o bajo) el suelo
     const L = this.t.L;
     this.circles = type === 'bus' ? [-3.8, -1.3, 1.3, 3.8] : [-L * 0.28, L * 0.28];
     this.r = this.t.W / 2 + 0.05;
@@ -238,12 +240,16 @@ export class Vehicle {
   integrate(h) {
     this.pos.x += this.vel.x * h;
     this.pos.z += this.vel.z * h;
-    // pendiente: los cerros frenan al subir
+    // pendiente: los cerros (y las rampas de los pasos a desnivel) frenan al subir
     const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
-    const slope = heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x - fx, this.pos.z - fz);
+    const elev = this.world.elev;
+    if (elev) this.y = elev.surface(this);
+    const ramp = elev ? elev.slope(this) : null;
+    const slope = ramp != null ? ramp * 2 : heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x - fx, this.pos.z - fz);
     this.vel.x -= fx * slope * 2.2 * h;
     this.vel.z -= fz * slope * 2.2 * h;
-    this.collideWorld();
+    // en un puente o dentro de un túnel mandan las barandas, no los edificios
+    if (!(elev && elev.constrain(this))) this.collideWorld();
   }
   collideWorld() {
     const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
@@ -267,14 +273,15 @@ export class Vehicle {
     }
   }
   sync() {
-    this.y = heightAt(this.pos.x, this.pos.z);
+    this.y = this.world.elev ? this.world.elev.surface(this) : heightAt(this.pos.x, this.pos.z);
     const m = this.mesh;
     m.position.set(this.pos.x, this.y, this.pos.z);
     m.rotation.set(0, -this.heading, 0);
     // inclinación con la pendiente
     const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
     const L = this.t.L / 2;
-    const pitch = Math.atan2(heightAt(this.pos.x + fx * L, this.pos.z + fz * L) - heightAt(this.pos.x - fx * L, this.pos.z - fz * L), L * 2);
+    const rs = this.world.elev ? this.world.elev.slope(this) : null;
+    const pitch = rs != null ? Math.atan(rs) : Math.atan2(heightAt(this.pos.x + fx * L, this.pos.z + fz * L) - heightAt(this.pos.x - fx * L, this.pos.z - fz * L), L * 2);
     const body = m.userData.body;
     body.rotation.z = pitch + this.pitchVis;
     // los faros proyectan luz solo si alguien maneja

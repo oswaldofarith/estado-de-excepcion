@@ -9,6 +9,7 @@ import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, isT
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
+import { Elevated, XRAY } from './elevated.js';
 import { CityAudio } from './audio.js';
 import { riverDist } from './hud.js';
 import { heightAt } from './terrain.js';
@@ -64,6 +65,7 @@ const playBtn = document.getElementById('play');
 playBtn.disabled = true;
 
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
+const elevated = new Elevated(scene, world);
 let traffic, player, landmarks, hud;
 const at = new URLSearchParams(location.search).get('en');
 
@@ -75,6 +77,8 @@ async function boot() {
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     fetch('./data/places.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
+  await elevated.init();
+  scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
   traffic = new Traffic(scene, world, { cars: lowSpec ? 10 : 18, peds: lowSpec ? 18 : 34 });
   const r = landmarks.pos.rotonda;
@@ -163,7 +167,8 @@ function updateCamera(dt) {
   if (ll > maxLead) { lx *= maxLead / ll; lz *= maxLead / ll; }
   const lr = Math.min(1, dt * (v ? 2.2 : 3));
   lead.x += (lx - lead.x) * lr; lead.y += (lz - lead.y) * lr;
-  const gy = heightAt(player.pos.x, player.pos.z);
+  // sobre un paso elevado la cámara sube con el carro; en el túnel se queda a ras del suelo
+  const gy = Math.max(heightAt(player.pos.x, player.pos.z), v ? v.y : -Infinity);
   camTarget.set(player.pos.x + lead.x, gy, player.pos.z + lead.y);
   camPos.x += (camTarget.x - camPos.x) * Math.min(1, dt * 6);
   camPos.z += (camTarget.z + h * 0.42 - camPos.z) * Math.min(1, dt * 6);
@@ -205,12 +210,22 @@ function frame(now) {
   if (player.vehicle && player.vehicle.impact > 7) shake = Math.min(2.5, player.vehicle.impact * 0.12);
   world.update(player.pos.x, player.pos.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
+  elevated.update(player, traffic.vehicles);
   skids.update(player.vehicle);
   sound.hornOn = !!player.vehicle && input.horn;
   sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world) });
   hud.update(dt, player);
   updateCamera(dt);
   renderer.render(scene, camera);
+  if (elevated.xray) {
+    // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    camera.layers.set(XRAY);
+    renderer.render(scene, camera);
+    camera.layers.set(0);
+    renderer.autoClear = true;
+  }
   // calidad adaptativa en teléfonos lentos
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 3) {

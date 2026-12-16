@@ -23,6 +23,7 @@ export class Player {
   nearestCar(maxD = 4.5) {
     let best = null, bd = maxD;
     for (const v of this.traffic.vehicles) {
+      if (Math.abs(v.lift || 0) > 1.2) continue;
       const d = Math.hypot(v.pos.x - this.pos.x, v.pos.z - this.pos.z) - v.t.L * 0.4;
       if (d < bd) { bd = d; best = v; }
     }
@@ -33,6 +34,7 @@ export class Player {
     if (this.vehicle) {
       const v = this.vehicle;
       if (v.absSpeed > 6) return; // demasiado rápido para bajarse
+      if (Math.abs(v.lift || 0) > 1.2) return; // en un puente o en un túnel no hay dónde bajarse
       // sale por el lado izquierdo; si está bloqueado, por el derecho
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
       for (const s of [-1, 1, 0]) {

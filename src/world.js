@@ -51,6 +51,7 @@ export class World {
     this.exclusions = []; // {x,z,r}: donde van modelos hechos a mano
     this.nameHooks = []; // {re, fn(building, group)} → puede devolver {noSolid} o {keep}
     this.areaHooks = []; // {re, fn(area, group)}
+    this.chunkHooks = []; // fn(datos, group, {x0,z0,x1,z1}): decorado que depende de las calles del chunk
     this.waterSegs = new Map();
     this.waterPolys = [];
     this.frameBudget = 1;
@@ -507,6 +508,7 @@ export class World {
     };
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
+    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1 });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }

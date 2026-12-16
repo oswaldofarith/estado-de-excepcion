@@ -24,7 +24,7 @@ export class Skids {
     if (!v) { this.last.clear(); return; }
     const sp = v.absSpeed;
     const skidding = (v.slip > 2.6 && sp > 5) || (v.braking && sp > 9 && v.accel < -10);
-    if (!skidding) { this.last.clear(); return; }
+    if (!skidding || Math.abs(v.lift || 0) > 0.3) { this.last.clear(); return; }
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const back = -v.t.L / 2 + 0.85, side = v.t.W / 2 - 0.25;
     for (const s of [-1, 1]) {

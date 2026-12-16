@@ -22,7 +22,6 @@ export function addRoads(chunkKey, roads) {
   const mine = [];
   seen.set(chunkKey, mine);
   for (const r of roads) {
-    if (r.u) continue; // túneles: todavía sin tráfico
     const drive = DRIVE.has(r.t);
     for (let i = 0; i < r.p.length - 2; i += 2) {
       const a = nodeFor(r.p[i], r.p[i + 1]);

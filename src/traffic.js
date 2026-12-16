@@ -32,6 +32,8 @@ export class Traffic {
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
     const x = from.x + dx * t - (dz / l) * lane, z = from.z + dz * t + (dx / l) * lane;
+    // ni en un puente o túnel a medio camino (aparecería a la altura equivocada)
+    if (this.world.elev && this.world.elev.near(x, z)) return;
     // no aparecer encima de otro carro
     for (const v of this.vehicles) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 9) return;
     const v = new Vehicle(this.world, type, x, z, Math.atan2(dz, dx));
@@ -105,9 +107,10 @@ export class Traffic {
       const side = Math.abs(ox * -fz + oz * fx);
       if (side < rad) target = Math.min(target, Math.max(0, (ahead - v.t.L * 0.5 - 3.5) * 1.1));
     };
-    for (const o of this.vehicles) if (o !== v) check(o.pos.x, o.pos.z, 2.3);
-    if (player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2);
-    for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6);
+    for (const o of this.vehicles) if (o !== v && Math.abs(o.y - v.y) < 2) check(o.pos.x, o.pos.z, 2.3);
+    const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
+    if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2);
+    if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6);
     ai.speed += Math.max(-14 * dt, Math.min(6 * dt, target - ai.speed));
     if (ai.speed < 0) ai.speed = 0;
     // dirección hacia el punto de paso
@@ -169,7 +172,7 @@ export class Traffic {
         if (app > 0.6) { mx = ox / od + (-v.vel.z / vs) * 0.6; mz = oz / od + (v.vel.x / vs) * 0.6; speed = 4.5; p.flee = 0.6; }
       }
       // atropello: se caen y se levantan a los pocos segundos
-      if (vs > 4) {
+      if (vs > 4 && Math.abs(v.lift || 0) < 1.5) {
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
         const along = ox * fx + oz * fz, side = Math.abs(ox * -fz + oz * fx);
         if (Math.abs(along) < v.t.L / 2 + 0.4 && side < v.t.W / 2 + 0.4) {
@@ -274,7 +277,7 @@ export class Traffic {
     for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
       const a = vs[i], b = vs[j];
       const dd = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z);
-      if (dd > a.t.L / 2 + b.t.L / 2 + 1) continue;
+      if (dd > a.t.L / 2 + b.t.L / 2 + 1 || Math.abs(a.y - b.y) > 2) continue;
       const afx = Math.cos(a.heading), afz = Math.sin(a.heading), bfx = Math.cos(b.heading), bfz = Math.sin(b.heading);
       for (const oa of a.circles) for (const ob of b.circles) {
         const ax = a.pos.x + afx * oa, az = a.pos.z + afz * oa, bx = b.pos.x + bfx * ob, bz = b.pos.z + bfz * ob;
