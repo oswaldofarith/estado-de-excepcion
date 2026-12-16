@@ -2,9 +2,11 @@
 // Atarazana, FAE, aeropuerto, terminal terrestre, Kennedy, Urdesa con el Estero Salado,
 // Policentro, San Marino y Mall del Sol; más al norte La Garzota, Alborada, Sauces, Brisas y Acuarela del Río,
 // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas con el Parque Samanes y el Estadio Christian Benítez,
+// más al norte Metrópolis 1 y 2, Veranda, La Perla y La Romareda con el puente Guayaquil–Daule hasta la entrada
+// de La Joya, al oeste el cementerio Jardines de Esperanza,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2075, west: -79.9250, north: -2.0800, east: -79.8420 };
+export const BBOX = { south: -2.2075, west: -79.9340, north: -2.0420, east: -79.8420 };
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
 export const KEEP = [
@@ -14,6 +16,12 @@ export const KEEP = [
   { south: -2.1350, west: -79.9200, north: -2.1120, east: -79.8750 },
   // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas, con el Parque Samanes hasta el Daule
   { south: -2.1120, west: -79.9250, north: -2.0800, east: -79.8760 },
+  // Metrópolis 1 y 2, Veranda, La Perla y La Romareda, hasta el puente Guayaquil–Daule
+  { south: -2.0800, west: -79.9270, north: -2.0505, east: -79.8960 },
+  // La Joya (Daule), donde baja el puente Guayaquil–Daule
+  { lat: -2.0480, lon: -79.9140, r: 420 },
+  // Jardines de Esperanza, al oeste de la Av. Juan Tanca Marengo
+  { south: -2.1380, west: -79.9335, north: -2.1240, east: -79.9195 },
   // La Puntilla (Samborondón), donde bajan el puente de la Unidad Nacional y el de Sauces
   { south: -2.1650, west: -79.8750, north: -2.1180, east: -79.8530 },
   // Durán, al pie del puente Rafael Mendoza Avilés
