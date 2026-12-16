@@ -1047,3 +1047,4 @@ export class Sur {
 }
 // fachada (v) de un marco
 function D_FRONT(f) { return f.D / 2; }
+export { rng, cen, pointIn, shrink, obx, frame, frameRect, line, tree, palm, bench, lamp, parkedCar, truck, figure, flag, twoSided, GABLE, VAULT };

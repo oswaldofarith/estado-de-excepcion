@@ -11,6 +11,7 @@ import { BBOX, ORIGIN, CHUNK, KEEP } from './config.mjs';
 import { north3 } from './north3.mjs';
 import { north4 } from './north4.mjs';
 import { south } from './south.mjs';
+import { south2 } from './south2.mjs';
 import { west } from './west.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
@@ -1448,6 +1449,7 @@ function freeRect(ring) {
     }
     if (!doors) doors = side > 0 ? 2 : 1;
     if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 8)) continue; // misma estación en dos áreas
+    name = name.replace(/^[-–\s]+/, '').replace(/Ciudadella/g, 'Ciudadela').replace(/^Parada\s+/i, '');
     out.push({ n: name, x: r1(x), z: r1(z), a: Math.round(Math.atan2(uz, ux) * 1000) / 1000, l: r1(L), w: r1(W), d: doors, ...(solid ? { s: 1 } : {}) });
   }
   places.metro = out;
@@ -1502,6 +1504,9 @@ console.log('Norte 4:', Object.fromEntries(Object.entries(places.north4).map(([k
 places.south = south({ ways, nodes, rels, relRing, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Sur:', Object.fromEntries(Object.entries(places.south).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.south.notes);
 // El oeste: Monumental, Ciudad Deportiva, la embajada, la Católica, El Salitral, túneles y puentes (pipeline/west.mjs)
+// Más al sur: Mercado Caraguay, Terminal 25 de Julio, Riocentro Sur, Complejo Judicial, Registro Civil, De Prati (pipeline/south2.mjs)
+places.south2 = south2({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Sur 2:', Object.fromEntries(Object.entries(places.south2).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.south2.notes);
 places.west = west({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Oeste:', Object.fromEntries(Object.entries(places.west).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.west.notes);
 

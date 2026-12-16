@@ -1,0 +1,34 @@
+name: Construir dist
+
+# Arma el juego (npm run build) y deja dist/ en la rama «dist», para publicarlo donde no llega GitHub Pages
+# (por ejemplo, la página de Claude). Si existe pipeline/smoke.mjs, lo corre antes con three instalado.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba de armado de los lugares
+        run: if [ -f pipeline/smoke.mjs ]; then node pipeline/smoke.mjs; fi
+      - run: npm run build
+      - name: Relieve en base64 para donde no se sirve .bin
+        run: node -e "const fs=require('fs');fs.writeFileSync('dist/data/terrain.bin.json',JSON.stringify({b64:fs.readFileSync('dist/data/terrain.bin').toString('base64')}))"
+      - name: Guardar dist en la rama dist
+        run: |
+          cd dist
+          git init -q -b dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "dist desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" dist

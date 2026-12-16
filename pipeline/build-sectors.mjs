@@ -28,7 +28,7 @@ const [maxX, maxZ] = proj(BBOX.south, BBOX.east);
 
 // ---------- nombres ----------
 // nombres que no son sectores (zonificación, comercios, edificios, pruebas)
-const JUNK = /^(z[mr]|zona tipo|ejemplo|area por determinar|patio|residencia|edificio|\d+$)|centro comercial|hipermercado|restaurant|facultad|universidad|uide|tecnol[oó]gico|fasco|estaci[oó]n|terminal terrestre|parque seminario|mercado municipal|parque empresarial|mirador|lotizaci[oó]n|industrial|casas colectivas|torre|condominio|\bmanzana\b/i;
+const JUNK = /^(z[mr]|muelle|terminal portuari|balneario|zona tipo|ejemplo|area por determinar|patio|residencia|edificio|\d+$)|centro comercial|hipermercado|restaurant|facultad|universidad|uide|tecnol[oó]gico|fasco|estaci[oó]n|terminal terrestre|parque seminario|mercado municipal|parque empresarial|mirador|lotizaci[oó]n|industrial|casas colectivas|torre|condominio|\bmanzana\b|\bs\.a\.?(\s|$)/i;
 // parroquias urbanas del casco central: para la gente es «el Centro»
 const CENTRO = new Set(['Rocafuerte', 'Olmedo-San Alejo', 'Bolívar-Sagrario', 'Nueve de Octubre Oeste', 'Nueve de Octubre Este', 'Roca', 'Carbo-Concepción', 'Pedro Carbo', 'Bolívar', 'Bolivar', 'Centro']);
 // la parroquia Ayacucho (el Capwell, el Parque Forestal, el Sagrados Corazones) es el «Centro Sur»
@@ -73,6 +73,9 @@ function clean(name) {
   if (CENTRO_SUR.has(n)) return 'Centro Sur';
   // «Acacia» es un punto suelto junto a la base naval que tapaba al Astillero (las Acacias tienen su contorno)
   if (n === 'Acacia') return null;
+  // La Floresta y sus cooperativas: «Coop. Floresta 2», «FLORESTA 1» → «La Floresta 2»
+  m = n.match(/^(?:Cooperativa )?Floresta(?: (\d|I{1,3}))?$/i);
+  if (m) return m[1] ? `La Floresta ${ROMAN[m[1].toUpperCase()] || m[1]}` : 'La Floresta';
   return n;
 }
 // clave para reconocer el mismo sector escrito de dos formas («Ciudadela Garzota» = «Garzota»)
@@ -139,6 +142,8 @@ const EXTRA = [
   // el sur: entre las parroquias del centro y el río quedan franjas sin contorno
   { n: 'Centro Sur', lat: -2.2055, lon: -79.8845, r: 750 },
   { n: 'Del Astillero', lat: -2.2165, lon: -79.8805, r: 650 },
+  // la Terminal 25 de Julio y el Registro Civil del Sur, del lado oeste de la Av. 25 de Julio (junto a la parada Valdivia)
+  { n: 'Ciudadela Valdivia', lat: -2.2410, lon: -79.8975, r: 450 },
   // el oeste: la central térmica y la Vía a la Costa no tienen contorno de sector
   { n: 'El Salitral', lat: -2.1966, lon: -79.9541, r: 600 },
 ];
@@ -179,7 +184,9 @@ for (const e of raw.elements) {
     let area = Math.abs(ringArea(p));
     const holes = inners.map((r) => simplify(r, 4).map((v) => Math.round(v))).filter((h) => h.length >= 8 && h[0] >= x0 && h[0] <= x1 && h[1] >= z0 && h[1] <= z1);
     for (const h of holes) area -= Math.abs(ringArea(h));
-    polys.push({ n: name, src, area, b: [x0, z0, x1, z1], p, holes });
+    // el contorno «Río Guayas» del sur (las cooperativas entre La Floresta y el río) es el Guasmo Norte
+    const nm = name === 'Río Guayas' && src === 'admin' && z0 > proj(-2.23, ORIGIN.lon)[1] ? 'Guasmo Norte' : name;
+    polys.push({ n: nm, src, area, b: [x0, z0, x1, z1], p, holes });
   }
 }
 
