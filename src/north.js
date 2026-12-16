@@ -12,6 +12,7 @@ import { Metrovia } from './metrovia.js';
 import { Kennedy } from './kennedy.js';
 import { Norte4 } from './norte4.js';
 import { Sur } from './sur.js';
+import { Oeste } from './oeste.js';
 import { Samanes } from './samanes.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -258,6 +259,8 @@ export class North {
     this.norte4 = new Norte4(this, { sign, put, ccw });
     // El sur: Capwell, Parque Forestal, Mall del Sur, Salesiana, Armada, Molinera, CNEL… (sur.js)
     this.sur = new Sur(this, { sign, put, ccw });
+    // El oeste: Monumental, Ciudad Deportiva, consulado de EE. UU., Católica, El Salitral, túneles… (oeste.js)
+    this.oeste = new Oeste(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

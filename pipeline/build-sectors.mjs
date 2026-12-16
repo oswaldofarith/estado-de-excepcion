@@ -139,6 +139,8 @@ const EXTRA = [
   // el sur: entre las parroquias del centro y el río quedan franjas sin contorno
   { n: 'Centro Sur', lat: -2.2055, lon: -79.8845, r: 750 },
   { n: 'Del Astillero', lat: -2.2165, lon: -79.8805, r: 650 },
+  // el oeste: la central térmica y la Vía a la Costa no tienen contorno de sector
+  { n: 'El Salitral', lat: -2.1966, lon: -79.9541, r: 600 },
 ];
 
 // ---------- recolectar ----------

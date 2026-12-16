@@ -11,6 +11,7 @@ import { BBOX, ORIGIN, CHUNK, KEEP } from './config.mjs';
 import { north3 } from './north3.mjs';
 import { north4 } from './north4.mjs';
 import { south } from './south.mjs';
+import { west } from './west.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -1500,6 +1501,9 @@ console.log('Norte 4:', Object.fromEntries(Object.entries(places.north4).map(([k
 // El sur: Capwell, Parque Forestal, Mall del Sur, Salesiana, Armada, Molinera… (pipeline/south.mjs)
 places.south = south({ ways, nodes, rels, relRing, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Sur:', Object.fromEntries(Object.entries(places.south).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.south.notes);
+// El oeste: Monumental, Ciudad Deportiva, la embajada, la Católica, El Salitral, túneles y puentes (pipeline/west.mjs)
+places.west = west({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Oeste:', Object.fromEntries(Object.entries(places.west).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.west.notes);
 
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);

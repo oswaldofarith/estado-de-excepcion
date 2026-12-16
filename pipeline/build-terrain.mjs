@@ -212,6 +212,30 @@ for (const p of PADS) {
   }
 }
 
+// 7a) explanadas rectangulares que pide el mapa (places.json → <zona>.pads: estadios y canchas en ladera),
+// a la altura media de su rectángulo (o la de su centro, con low)
+let placesJson = {};
+try { placesJson = JSON.parse(readFileSync(new URL('./places.json', OUT), 'utf8')); } catch { /* sin lugares */ }
+const RECTS = Object.values(placesJson).flatMap((s) => (s && Array.isArray(s.pads) ? s.pads : []));
+for (const r of RECTS) {
+  const F = 18, ext = Math.hypot(r.hl, r.hw) + F;
+  let sum = 0, cnt = 0;
+  for (let u = -r.hl; u <= r.hl; u += STEP) for (let v = -r.hw; v <= r.hw; v += STEP) { sum += at(r.cx + u * r.ux - v * r.uz, r.cz + u * r.uz + v * r.ux); cnt++; }
+  const top = r.low ? at(r.cx, r.cz) : cnt ? sum / cnt : 0; // low: a la altura del centro
+  r.y = top;
+  const i0 = Math.max(0, Math.floor((r.cx - ext - gx0) / STEP)), i1 = Math.min(NX - 1, Math.ceil((r.cx + ext - gx0) / STEP));
+  const j0 = Math.max(0, Math.floor((r.cz - ext - gz0) / STEP)), j1 = Math.min(NZ - 1, Math.ceil((r.cz + ext - gz0) / STEP));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const dx = gx0 + i * STEP - r.cx, dz = gz0 + j * STEP - r.cz;
+    const u = dx * r.ux + dz * r.uz, v = -dx * r.uz + dz * r.ux;
+    const d = Math.hypot(Math.max(0, Math.abs(u) - r.hl), Math.max(0, Math.abs(v) - r.hw));
+    if (d > F) continue;
+    const t = 1 - smooth(0, F, d);
+    hgt[idx(i, j)] = hgt[idx(i, j)] * (1 - t) + top * t;
+  }
+}
+if (RECTS.length) console.log('  explanadas del mapa:', RECTS.map((r) => Math.round(r.y) + ' m').join(', '));
+
 // 7b) bocas de túnel: el modelo de 30 m no ve el corte por donde la vía entra al cerro, y la boca
 // quedaría a media ladera. Para cada túnel se sigue la vía que sale de cada boca (hasta 1,2 km) y se
 // talla una trinchera con pendiente máxima del 3,5 %: la calzada (±12 m) queda a la altura de la vía
