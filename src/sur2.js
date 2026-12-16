@@ -217,22 +217,22 @@ export class Sur2 {
     let idx = 0;
     for (let i = 0; i < K.n; i++) {
       const u = K.u0 + K.nw * (i + 0.5);
-      for (const s of [-1, 1]) for (let v = K.v0 + 6; v < K.v1 - 5; v += 7) {
+      for (const s of [-1, 1]) for (let v = K.v0 + 6; v < K.v1 - 5; v += 9) {
         const pu = u + s * (K.nw * 0.24);
         idx++;
         const kind = (i + (v > vc ? 1 : 0)) % 3; // 0 mariscos, 1 frutas y legumbres, 2 abarrotes
         f.box(b, pu, v, 0, 3.2, 0.95, 4.6, '#bdb6a6');
         f.box(b, pu, v, 0.95, 3.3, 0.06, 4.7, kind === 0 ? '#e6eef2' : '#a5815a');
         if (kind === 0) {
-          for (let k = 0; k < 4; k++) f.box(b, pu + (R() - 0.5) * 2, v + (k - 1.5) * 1.05, 1.0, 1.4, 0.22, 0.6, FISH[Math.floor(R() * FISH.length)], R() * 0.4);
+          for (let k = 0; k < 2; k++) f.box(b, pu + (R() - 0.5) * 2, v + (k - 0.5) * 1.6, 1.0, 1.4, 0.22, 0.6, FISH[Math.floor(R() * FISH.length)], R() * 0.4);
           // sartas de cangrejos colgadas
-          if (idx % 3 === 0) for (let k = 0; k < 3; k++) f.box(b, pu - s * 1.5, v + (k - 1) * 1.2, 1.4, 0.35, 1.1, 0.35, '#c8552f');
+          if (idx % 3 === 0) for (let k = 0; k < 2; k++) f.box(b, pu - s * 1.5, v + (k - 0.5) * 1.6, 1.4, 0.35, 1.1, 0.35, '#c8552f');
         } else if (kind === 1) {
-          for (let k = 0; k < 5; k++) f.box(b, pu + (R() - 0.5) * 2.2, v + (k - 2) * 0.9, 1.0, 0.8, 0.35, 0.7, FRUIT[Math.floor(R() * FRUIT.length)]);
+          for (let k = 0; k < 3; k++) f.box(b, pu + (R() - 0.5) * 2.2, v + (k - 1) * 1.3, 1.0, 0.8, 0.35, 0.7, FRUIT[Math.floor(R() * FRUIT.length)]);
           // racimo de verde
           if (idx % 4 === 0) f.box(b, pu - s * 1.6, v, 1.0, 0.7, 1.6, 1.2, '#5c8f2f');
         } else {
-          for (let k = 0; k < 3; k++) f.box(b, pu - s * 1.2, v + (k - 1) * 1.3, 0.95, 0.9, 1.6 + R(), 1.0, ['#e9d8a6', '#d4a373', '#f4f1de', '#b5838d'][k % 4]);
+          for (let k = 0; k < 2; k++) f.box(b, pu - s * 1.2, v + (k - 0.5) * 1.8, 0.95, 0.9, 1.6 + R(), 1.0, ['#e9d8a6', '#d4a373', '#f4f1de', '#b5838d'][k % 4]);
         }
         // toldito del puesto y foco
         f.box(b, pu - s * 0.6, v, 2.6, 4.2, 0.08, 4.8, ['#d1495b', '#00798c', '#edae49', '#30638e'][idx % 4]);
