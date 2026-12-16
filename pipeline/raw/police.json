@@ -1,0 +1,2982 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-16T20:13:26Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 867670272,
+  "lat": -2.1415629,
+  "lon": -79.8650342,
+  "tags": {
+    "name": "Mi Comisariato",
+    "opening_hours": "PH,Mo-Su 09:00-22:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 889630068,
+  "lat": -2.1759206,
+  "lon": -79.9441695,
+  "tags": {
+    "name": "Mi Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 1266074240,
+  "lat": -2.1892421,
+  "lon": -79.8800058,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "name": "Mi Comisariato",
+    "operator": "El Rosado",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 4189753815,
+  "lat": -2.2028381,
+  "lon": -79.9167085,
+  "tags": {
+    "addr:street": "Milagro",
+    "amenity": "police",
+    "check_date": "2026-08-29",
+    "name": "UPC",
+    "phone": "911"
+  }
+},
+{
+  "type": "node",
+  "id": 4219299691,
+  "lat": -2.2102343,
+  "lon": -79.8882053,
+  "tags": {
+    "addr:street": "Idelfonso Coronel",
+    "amenity": "police",
+    "name": "UPC",
+    "phone": "911"
+  }
+},
+{
+  "type": "node",
+  "id": 4270900392,
+  "lat": -2.1262417,
+  "lon": -79.9091165,
+  "tags": {
+    "name": "despensa del UPC",
+    "shop": "confectionery"
+  }
+},
+{
+  "type": "node",
+  "id": 4278754402,
+  "lat": -2.1949552,
+  "lon": -79.9383110,
+  "tags": {
+    "amenity": "police",
+    "name": "centro médico Forence Morgue",
+    "opening_hours": "Mo-Fr 08:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4302960850,
+  "lat": -2.1935332,
+  "lon": -79.8832312,
+  "tags": {
+    "addr:street": "Francisco Aguirre Abad",
+    "name": "Su Comisariato del Calzado",
+    "shop": "shoes",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "node",
+  "id": 4304633951,
+  "lat": -2.0538343,
+  "lon": -79.8784994,
+  "tags": {
+    "amenity": "police",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4309215068,
+  "lat": -2.0985872,
+  "lon": -79.9363659,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Vía a Daule",
+    "name": "Comisariato Jeronimo",
+    "shop": "yes",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4309244391,
+  "lat": -2.0991137,
+  "lon": -79.9362882,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Vía a Daule",
+    "name": "Mi Comisariato",
+    "shop": "supermarket",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4315866074,
+  "lat": -2.1933363,
+  "lon": -79.9062295,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Pedro Pablo Gómez",
+    "name": "Rulimanes Retenedores",
+    "shop": "car_repair",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4315886160,
+  "lat": -2.1913503,
+  "lon": -79.8922538,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "García Moreno",
+    "name": "Rulimanes Retenedores",
+    "shop": "car_parts",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4316113324,
+  "lat": -2.2421732,
+  "lon": -79.8950463,
+  "tags": {
+    "name": "Mi Comisariao",
+    "shop": "department_store",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4320347276,
+  "lat": -2.2007200,
+  "lon": -79.9005675,
+  "tags": {
+    "addr:street": "Tungurahua",
+    "name": "Comisariato del Constructor",
+    "office": "yes",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4324083900,
+  "lat": -2.1937536,
+  "lon": -79.9053102,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Pedro Pablo Gómez",
+    "name": "Rulimanes & Retenedores",
+    "shop": "yes",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4325457722,
+  "lat": -2.1941710,
+  "lon": -79.9033611,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Pedro Pablo Gómez",
+    "name": "Retenedores y Rulimanes",
+    "shop": "yes",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401753411,
+  "lat": -2.0545744,
+  "lon": -79.8740592,
+  "tags": {
+    "name": "Mi Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 4458016090,
+  "lat": -2.1858527,
+  "lon": -79.8927035,
+  "tags": {
+    "addr:street": "Padre Vicente Solano",
+    "amenity": "police",
+    "name": "UPC Unidad de Policia Comunitaria Kennedy 1",
+    "name:en": "UPC Unidad de Policia Comunitaria Kennedy 1",
+    "name:es": "UPC Unidad de Policia Comunitaria Kennedy 1"
+  }
+},
+{
+  "type": "node",
+  "id": 4458020989,
+  "lat": -2.1576212,
+  "lon": -79.9022640,
+  "tags": {
+    "addr:street": "José Castillo",
+    "amenity": "police",
+    "name": "UPC Unidad de Policia Comunitaria Kennedy 4",
+    "name:en": "UPC Unidad de Policia Comunitaria Kennedy 4",
+    "name:es": "UPC Unidad de Policia Comunitaria Kennedy 4"
+  }
+},
+{
+  "type": "node",
+  "id": 4466270789,
+  "lat": -2.1120629,
+  "lon": -79.9068449,
+  "tags": {
+    "amenity": "police",
+    "name": "Unidad de Policía Comunitaria UPC",
+    "name:es": "Unidad de Policía Comunitaria UPC Guayacanes 5"
+  }
+},
+{
+  "type": "node",
+  "id": 4501344790,
+  "lat": -2.1163438,
+  "lon": -79.8922712,
+  "tags": {
+    "alt_name": "UPC",
+    "amenity": "police",
+    "name": "Unidad de Policía Comunitaria",
+    "old_name": "PAI"
+  }
+},
+{
+  "type": "node",
+  "id": 4606773802,
+  "lat": -2.1048963,
+  "lon": -79.9249126,
+  "tags": {
+    "amenity": "police",
+    "name": "UPC 1 BASTIÓN SUR",
+    "name:es": "UPC 1 BASTIÓN SUR"
+  }
+},
+{
+  "type": "node",
+  "id": 4900183838,
+  "lat": -2.1165707,
+  "lon": -79.8965998,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 5333124250,
+  "lat": -2.1289023,
+  "lon": -79.9389135,
+  "tags": {
+    "amenity": "fountain",
+    "name": "Pileta de la UVC"
+  }
+},
+{
+  "type": "node",
+  "id": 5384183721,
+  "lat": -2.0990079,
+  "lon": -79.9105059,
+  "tags": {
+    "addr:street": "Calle 23 NE",
+    "check_date:opening_hours": "2026-09-01",
+    "name": "Comisariato del Constructor",
+    "opening_hours": "Mo-Su 08:30-18:30",
+    "shop": "department_store",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5862642143,
+  "lat": -2.2154140,
+  "lon": -79.9200859,
+  "tags": {
+    "addr:street": "Milagro (17)",
+    "amenity": "police",
+    "check_date": "2026-08-31",
+    "name": "UPC Unidad de Policía Comunitaria"
+  }
+},
+{
+  "type": "node",
+  "id": 5862642831,
+  "lat": -2.2514574,
+  "lon": -79.8842046,
+  "tags": {
+    "addr:postcode": "090102",
+    "addr:street": "2 Peatonal 10D SE",
+    "amenity": "police",
+    "name": "UPC # 69 Floresta 1"
+  }
+},
+{
+  "type": "node",
+  "id": 5888842617,
+  "lat": -2.1906028,
+  "lon": -79.9428204,
+  "tags": {
+    "amenity": "police",
+    "name": "Comisaría 4 | Portete"
+  }
+},
+{
+  "type": "node",
+  "id": 5991371462,
+  "lat": -2.1307316,
+  "lon": -79.9266495,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 6821279399,
+  "lat": -2.0546699,
+  "lon": -79.8812732,
+  "tags": {
+    "addr:city": "La Aurora",
+    "addr:street": "Avda. Aurora",
+    "name": "PLATICOS POLO",
+    "shop": "houseware"
+  }
+},
+{
+  "type": "node",
+  "id": 12821154678,
+  "lat": -2.1694275,
+  "lon": -79.8992471,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida Carlos Luis Plaza Dañin",
+    "clothes": "men;children;women;suits;underwear",
+    "name": "Rio Store - Mi Comisariato",
+    "payment:cash": "yes",
+    "payment:contactless": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:visa": "yes",
+    "shop": "clothes"
+  }
+},
+{
+  "type": "node",
+  "id": 13353989451,
+  "lat": -2.1955549,
+  "lon": -79.9407859,
+  "tags": {
+    "name": "Policia Judicial - PJ",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 13418601773,
+  "lat": -2.2511755,
+  "lon": -79.8993987,
+  "tags": {
+    "name": "Mini Comisariato",
+    "opening_hours": "Mo-Su,PH 08:30-21:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13991460710,
+  "lat": -2.0872759,
+  "lon": -79.9599087,
+  "tags": {
+    "amenity": "police",
+    "name": "upc"
+  }
+},
+{
+  "type": "node",
+  "id": 13991460711,
+  "lat": -2.0851242,
+  "lon": -79.9695042,
+  "tags": {
+    "amenity": "police",
+    "name": "Upc"
+  }
+},
+{
+  "type": "node",
+  "id": 13997861200,
+  "lat": -2.0862829,
+  "lon": -79.9705357,
+  "tags": {
+    "name": "MINI de Mi Comisariato",
+    "opening_hours": "Mo-Su,PH 08:00-20:00",
+    "operator": "Corporación El Rosado",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 14024726801,
+  "lat": -2.1398078,
+  "lon": -79.8901280,
+  "tags": {
+    "name": "Mini de mi Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 14158610604,
+  "lat": -2.0966405,
+  "lon": -79.9058778,
+  "tags": {
+    "name": "Mini Comisariato",
+    "opening_hours": "Mo-Su,PH 08:00-20:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 35467855,
+  "center": {
+    "lat": -2.1693062,
+    "lon": -79.8990976
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Carlos Luis Plaza Dañín",
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "payment:cash": "yes",
+    "payment:contactless": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "payment:visa": "yes",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 35577012,
+  "center": {
+    "lat": -2.2266955,
+    "lon": -79.8892462
+  },
+  "tags": {
+    "addr:street": "Av. Monseñor Domingo Comin",
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 35683949,
+  "center": {
+    "lat": -2.1421138,
+    "lon": -79.8975756
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Rodolfo Baquerizo Nazur",
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 35684142,
+  "center": {
+    "lat": -2.1418540,
+    "lon": -79.8972279
+  },
+  "tags": {
+    "amenity": "parking",
+    "capacity": "200",
+    "name": "Parqueo \"Mi Comisariato\"",
+    "parking": "surface",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 47675667,
+  "center": {
+    "lat": -2.1445804,
+    "lon": -79.8854433
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida de las Américas",
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 74976710,
+  "center": {
+    "lat": -2.1806870,
+    "lon": -79.8916910
+  },
+  "tags": {
+    "addr:street": "Av. 6NO",
+    "building": "yes",
+    "name": "Mi Comisariato & Ferrisariato",
+    "opening_hours": "Mo-Su 10:30-22:00",
+    "operator": "Corporación \"El Rosado\"",
+    "payment:cash": "yes",
+    "payment:contactless": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 81942803,
+  "center": {
+    "lat": -2.1270745,
+    "lon": -79.9088986
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-31",
+    "name": "UPC El Condor"
+  }
+},
+{
+  "type": "way",
+  "id": 291406776,
+  "center": {
+    "lat": -2.1293449,
+    "lon": -79.9390254
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Av. Eduardo Solá",
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-29",
+    "name": "Unidad de Vigilancia Comunitaria - La Florida"
+  }
+},
+{
+  "type": "way",
+  "id": 293235730,
+  "center": {
+    "lat": -2.2187475,
+    "lon": -79.8932325
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Bogotá",
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 311823325,
+  "center": {
+    "lat": -2.1688214,
+    "lon": -79.8411332
+  },
+  "tags": {
+    "landuse": "commercial",
+    "name": "Mi Comisariato"
+  }
+},
+{
+  "type": "way",
+  "id": 335131832,
+  "center": {
+    "lat": -2.2022678,
+    "lon": -79.8927870
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "operator": "Corporación \"El Rosado\"",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 338912527,
+  "center": {
+    "lat": -2.2275311,
+    "lon": -79.8945085
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Pasaje 1e Se",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC Villamil",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 371982063,
+  "center": {
+    "lat": -2.1400301,
+    "lon": -79.9233436
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Av. del Santuario",
+    "highway": "services",
+    "name": "Centro de Retención Vehicular - CTE",
+    "toilets": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 415135268,
+  "center": {
+    "lat": -2.1517837,
+    "lon": -79.9523992
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC"
+  }
+},
+{
+  "type": "way",
+  "id": 418635571,
+  "center": {
+    "lat": -2.1880024,
+    "lon": -79.8835365
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Boyacá",
+    "building": "yes",
+    "name": "Unidad DE Policia Comunitarias",
+    "short_name": "UPC"
+  }
+},
+{
+  "type": "way",
+  "id": 418635572,
+  "center": {
+    "lat": -2.2027517,
+    "lon": -79.9166644
+  },
+  "tags": {
+    "addr:street": "Milagro",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "UPC"
+  }
+},
+{
+  "type": "way",
+  "id": 426639399,
+  "center": {
+    "lat": -2.1535474,
+    "lon": -79.8791657
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Aeropolicial",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 426928511,
+  "center": {
+    "lat": -2.1687741,
+    "lon": -79.8785340
+  },
+  "tags": {
+    "landuse": "retail",
+    "name": "Mi Comisariato",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 427478763,
+  "center": {
+    "lat": -2.1118038,
+    "lon": -79.9481271
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Vía Perimetral",
+    "amenity": "police",
+    "building": "yes",
+    "description": "UPC. 2 FORTIN",
+    "name": "UPC. 2 FORTIN",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 427713009,
+  "center": {
+    "lat": -2.1405890,
+    "lon": -79.9056120
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Eleodoro Avilés M.",
+    "alt_name": "UPC",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Unidad de Policía Comunitaria",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 429287541,
+  "center": {
+    "lat": -2.1544541,
+    "lon": -79.8907485
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "1er Pasaje 1A NE",
+    "alt_name": "Unidad de Policía Comunitaria",
+    "amenity": "police",
+    "building": "yes",
+    "building:levels": "2",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 429476204,
+  "center": {
+    "lat": -2.1391736,
+    "lon": -79.8931956
+  },
+  "tags": {
+    "addr:street": "José María Roura Oxandaberro",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 429493337,
+  "center": {
+    "lat": -2.1472805,
+    "lon": -79.8903114
+  },
+  "tags": {
+    "addr:street": "Eloy Vazquez Cevallos",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 429494911,
+  "center": {
+    "lat": -2.1428304,
+    "lon": -79.8870150
+  },
+  "tags": {
+    "addr:street": "Calle 15E NE",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 429922141,
+  "center": {
+    "lat": -2.1605627,
+    "lon": -79.9114990
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida Las Aguas Raul Gomez",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "name:es": "UPC URDESA 5",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 430197379,
+  "center": {
+    "lat": -2.1063185,
+    "lon": -79.9586147
+  },
+  "tags": {
+    "addr:city": "GUAYAQUIL",
+    "addr:street": "Modesto Luque Y Calle 30",
+    "building": "house",
+    "building:levels": "1",
+    "name": "UPC. 3 PORTIN",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 430387133,
+  "center": {
+    "lat": -2.1952881,
+    "lon": -79.8964409
+  },
+  "tags": {
+    "addr:street": "Pedro Pablo Gómez",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 430426686,
+  "center": {
+    "lat": -2.1470639,
+    "lon": -79.9025090
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "4 Pasaje 8 NO",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 430440436,
+  "center": {
+    "lat": -2.1303938,
+    "lon": -79.9295448
+  },
+  "tags": {
+    "addr:street": "Felipe Pezo Campuzano",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Policia Nacional Distrito Norte",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 430609856,
+  "center": {
+    "lat": -2.1723845,
+    "lon": -79.9070639
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Víctor Emilio Estrada S",
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 430638520,
+  "center": {
+    "lat": -2.1598495,
+    "lon": -79.9069628
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida 26 NO",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "opening_hours": "24/7",
+    "operator": "Unidad Policial Comunitaria",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 430656135,
+  "center": {
+    "lat": -2.1767781,
+    "lon": -79.9042292
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Víctor Emilio Estrada S",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Estación de Acción Segura - Urdesa",
+    "operator": "Segura EP"
+  }
+},
+{
+  "type": "way",
+  "id": 430808666,
+  "center": {
+    "lat": -2.1772811,
+    "lon": -79.8922755
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida de las Américas",
+    "alt_name": "Cooperativa de la Policía Nacional",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Cooperativa Policía Nacional",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 430814238,
+  "center": {
+    "lat": -2.0900005,
+    "lon": -79.9128569
+  },
+  "tags": {
+    "addr:street": "Francisco De Orellana",
+    "building": "yes",
+    "name": "Comisariato del Construcción"
+  }
+},
+{
+  "type": "way",
+  "id": 430815656,
+  "center": {
+    "lat": -2.1297844,
+    "lon": -79.9255144
+  },
+  "tags": {
+    "addr:street": "5 Pasaje 38B",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Unidad de Policia Comunitaria.",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 430872959,
+  "center": {
+    "lat": -2.1904680,
+    "lon": -79.8803094
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "name:en": "Police",
+    "opening_hours": "24/7",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 431085038,
+  "center": {
+    "lat": -2.1513041,
+    "lon": -79.8654740
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431089934,
+  "center": {
+    "lat": -2.1226074,
+    "lon": -79.9017912
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC Unidad de Policia Comunitaria",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 431090498,
+  "center": {
+    "lat": -2.1206480,
+    "lon": -79.9010574
+  },
+  "tags": {
+    "addr:street": "Presidente Jose Luis Tamayo Terán",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Unidad de Policía Comunitaría UPC",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 431094500,
+  "center": {
+    "lat": -2.1528223,
+    "lon": -79.9359501
+  },
+  "tags": {
+    "addr:street": "1 Callejón 18",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Unidad de Policia Comunitaria"
+  }
+},
+{
+  "type": "way",
+  "id": 431223451,
+  "center": {
+    "lat": -2.1656693,
+    "lon": -79.9369693
+  },
+  "tags": {
+    "addr:street": "Presidente Carlos Arroyo Del Rio",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Ceibos",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 431234864,
+  "center": {
+    "lat": -2.0498056,
+    "lon": -79.9146091
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431238934,
+  "center": {
+    "lat": -2.1889461,
+    "lon": -79.8842386
+  },
+  "tags": {
+    "addr:street": "Rafael Ximena",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "phone": "911",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 431276548,
+  "center": {
+    "lat": -2.0886909,
+    "lon": -79.9412456
+  },
+  "tags": {
+    "addr:street": "Avenida 41",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC-24 - Montebello",
+    "name:es": "UPC",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431431777,
+  "center": {
+    "lat": -2.2513629,
+    "lon": -79.8872069
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "4° Pt. 10 Se",
+    "amenity": "police",
+    "building": "yes",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 431669069,
+  "center": {
+    "lat": -2.2455872,
+    "lon": -79.8838359
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Rita Lecumberri",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 431695864,
+  "center": {
+    "lat": -2.0940620,
+    "lon": -79.9370375
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Vía a Daule",
+    "building": "commercial",
+    "name": "Mi Comisariato",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431723842,
+  "center": {
+    "lat": -2.1328607,
+    "lon": -79.8857407
+  },
+  "tags": {
+    "addr:street": "Martín Ycaza Perez",
+    "name": "UPC",
+    "name:es": "UPC Modelo Sauces (centro de mediación)",
+    "police": "checkpoint",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431766828,
+  "center": {
+    "lat": -2.1664148,
+    "lon": -79.8322261
+  },
+  "tags": {
+    "addr:street": "Amazonas",
+    "building": "warehouse",
+    "name": "Comisariato Del Construción",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 431768822,
+  "center": {
+    "lat": -2.1326944,
+    "lon": -79.9296011
+  },
+  "tags": {
+    "addr:street": "Jose A Gomez",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC San Felipe",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 431993295,
+  "center": {
+    "lat": -2.1754807,
+    "lon": -79.8926058
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Ernesto Noboa y Caamaño",
+    "building": "hospital",
+    "name": "Hospital de la Policia Nacional Guayaquil",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 432158343,
+  "center": {
+    "lat": -2.2201757,
+    "lon": -79.8991290
+  },
+  "tags": {
+    "addr:street": "Oriente",
+    "building": "yes",
+    "name": "Comisariato del Constructor",
+    "shop": "trade",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 432171858,
+  "center": {
+    "lat": -2.2584362,
+    "lon": -79.8889398
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Raúl Clemente Huerta",
+    "building": "yes",
+    "internet_access": "wlan",
+    "name": "Mini Mi Comisariato",
+    "opening_hours": "Mo-Su 08:30-20:00",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 432173591,
+  "center": {
+    "lat": -2.2333253,
+    "lon": -79.9196628
+  },
+  "tags": {
+    "addr:street": "Sgto Fenicio Angulo R",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Comisaría",
+    "name:en": "UPC 36",
+    "name:es": "UPC 36"
+  }
+},
+{
+  "type": "way",
+  "id": 432174022,
+  "center": {
+    "lat": -2.1580804,
+    "lon": -79.8947652
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Emma Ortiz Bermeo",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC Unidad de Policia Comunitaria Kennedy 3",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 432209745,
+  "center": {
+    "lat": -2.2618120,
+    "lon": -79.8785589
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Abdón Calderón Muñoz",
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "opening_hours": "Mo-Su 08:30-21:00",
+    "shop": "supermarket",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 432272277,
+  "center": {
+    "lat": -2.1882863,
+    "lon": -79.9127414
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Presidente José M. Velasco Ibarra",
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-10-04",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 432297480,
+  "center": {
+    "lat": -2.2621724,
+    "lon": -79.8923899
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Av. Monseñor Domingo Comin",
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-09-06",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 432363554,
+  "center": {
+    "lat": -2.2606016,
+    "lon": -79.8795640
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Raúl Clemente Huerta",
+    "building": "yes",
+    "name": "Comisariato del Constructor",
+    "shop": "hardware",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 432385278,
+  "center": {
+    "lat": -2.1491969,
+    "lon": -79.9069983
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Calle 16A NO",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Urdenor II",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 432394453,
+  "center": {
+    "lat": -2.1944337,
+    "lon": -79.8853576
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "10 de Agosto",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 432402079,
+  "center": {
+    "lat": -2.1651534,
+    "lon": -79.9144225
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Jorge Pérez Concha (Av. Circulvalación Sur)",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 432451142,
+  "center": {
+    "lat": -2.1541558,
+    "lon": -79.9115644
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Policia Macional",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 432582213,
+  "center": {
+    "lat": -2.1923593,
+    "lon": -79.9103937
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Pedro Pablo Gómez",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 432603072,
+  "center": {
+    "lat": -2.1192382,
+    "lon": -79.9538023
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-31",
+    "name": "Upc Fortín 1",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 433056627,
+  "center": {
+    "lat": -2.2332729,
+    "lon": -79.9410956
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Pasaje 35A SO",
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-28",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 433076800,
+  "center": {
+    "lat": -2.2289835,
+    "lon": -79.9410213
+  },
+  "tags": {
+    "addr:street": "Piñas",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC 2",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 433095300,
+  "center": {
+    "lat": -2.1946086,
+    "lon": -79.9381365
+  },
+  "tags": {
+    "addr:street": "Puente Portete de Tarqui",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Policia Judicial del Guayas",
+    "name:es": "Policía Judicial (La PJ)",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 433174103,
+  "center": {
+    "lat": -2.1863185,
+    "lon": -79.9100103
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Juan Leon Mera (Avenida 24 SO)",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 433292465,
+  "center": {
+    "lat": -2.2648813,
+    "lon": -79.8829965
+  },
+  "tags": {
+    "addr:street": "9° Tv 11 Se",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Unidades de Policia Comunitaria",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 433513728,
+  "center": {
+    "lat": -2.2029706,
+    "lon": -79.9120825
+  },
+  "tags": {
+    "addr:street": "Portete",
+    "building": "yes",
+    "name": "Comisariato del Constructor",
+    "shop": "hardware",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 433914788,
+  "center": {
+    "lat": -2.2196560,
+    "lon": -79.9393137
+  },
+  "tags": {
+    "addr:street": "Assad Bucaram Elmalín",
+    "building": "yes",
+    "name": "UVC  - Unidad Vigilancia Comunitaria Portete",
+    "office": "security",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 433929389,
+  "center": {
+    "lat": -2.1925454,
+    "lon": -79.9403593
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Comisariato del Constructor",
+    "shop": "building_materials",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 464776530,
+  "center": {
+    "lat": -2.1912470,
+    "lon": -79.8847686
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:housenumber": "729",
+    "addr:postcode": "090312",
+    "addr:street": "Boulevard 9 de Octubre",
+    "building": "yes",
+    "check_date:opening_hours": "2026-08-29",
+    "contact:phone": "+593 4 370-2400",
+    "email": "servicioalcliente@elrosado.com",
+    "name": "Mi Comisariato",
+    "opening_hours": "Mo-Su 09:00-20:00",
+    "operator": "El Rosado",
+    "phone": "+593 4 232-2191",
+    "shop": "supermarket",
+    "website": "https://clubmicomisariato.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 531880912,
+  "center": {
+    "lat": -2.1962169,
+    "lon": -79.9146669
+  },
+  "tags": {
+    "addr:street": "Brasil",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "phone": "911",
+    "source": "Reconocimiento cartográfico por jose_ecu 2017"
+  }
+},
+{
+  "type": "way",
+  "id": 531880913,
+  "center": {
+    "lat": -2.2021035,
+    "lon": -79.8870458
+  },
+  "tags": {
+    "addr:street": "Febrescordero",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "phone": "911",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 552313037,
+  "center": {
+    "lat": -2.1302377,
+    "lon": -79.9323735
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Vía a Daule",
+    "name": "Mi Comisariato",
+    "opening_hours": "Mo 09:00-21:00; Tu-Su 09:00-20:30",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 567888748,
+  "center": {
+    "lat": -2.1289848,
+    "lon": -79.9389075
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Parque UVC"
+  }
+},
+{
+  "type": "way",
+  "id": 601918476,
+  "center": {
+    "lat": -2.1289876,
+    "lon": -79.9383108
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Parque UVC (Area Verde)"
+  }
+},
+{
+  "type": "way",
+  "id": 616821090,
+  "center": {
+    "lat": -2.2111819,
+    "lon": -79.9382342
+  },
+  "tags": {
+    "addr:street": "Vicente Ramón Roca Rodríguez",
+    "amenity": "police",
+    "building": "yes",
+    "building:levels": "1",
+    "building:material": "plaster",
+    "check_date": "2026-08-31",
+    "name": "UPC",
+    "roof:shape": "gabled"
+  }
+},
+{
+  "type": "way",
+  "id": 632568401,
+  "center": {
+    "lat": -2.2587706,
+    "lon": -79.8997841
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Arq Andrés Efraín Alava Mestanza",
+    "alt_name": "Centro De Retención Vehicular Sur",
+    "amenity": "vehicle_inspection",
+    "barrier": "wall",
+    "building": "yes",
+    "name": "ATM -  Centro de Retención Vehicular - Fertisa"
+  }
+},
+{
+  "type": "way",
+  "id": 824785584,
+  "center": {
+    "lat": -2.1689422,
+    "lon": -79.9209041
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Paraiso",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 832298273,
+  "center": {
+    "lat": -2.0802999,
+    "lon": -79.9503716
+  },
+  "tags": {
+    "amenity": "police",
+    "name": "UVC - Unidad de Vigilancia Comunitaria - Pascuales"
+  }
+},
+{
+  "type": "way",
+  "id": 909463242,
+  "center": {
+    "lat": -2.1839394,
+    "lon": -79.8786938
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 975728916,
+  "center": {
+    "lat": -2.0891367,
+    "lon": -79.9129919
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Parque del UPC de las orquideas"
+  }
+},
+{
+  "type": "way",
+  "id": 1006806380,
+  "center": {
+    "lat": -2.2684674,
+    "lon": -79.8986618
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC"
+  }
+},
+{
+  "type": "way",
+  "id": 1010758043,
+  "center": {
+    "lat": -2.1563219,
+    "lon": -79.9080919
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984",
+    "operator:wikipedia": "en:National Police of Ecuador"
+  }
+},
+{
+  "type": "way",
+  "id": 1074591411,
+  "center": {
+    "lat": -2.0694171,
+    "lon": -79.8981266
+  },
+  "tags": {
+    "building": "retail",
+    "layer": "1",
+    "name": "Mi Comisariato - Mucho Lote II",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1170961679,
+  "center": {
+    "lat": -2.1451094,
+    "lon": -79.9230960
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Unidad de Policía Comunitaria - Centro de Mediación",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1171001733,
+  "center": {
+    "lat": -2.0506589,
+    "lon": -79.8797906
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - La Aurora",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1262025842,
+  "center": {
+    "lat": -2.2193377,
+    "lon": -79.9397265
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "layer": "1",
+    "name": "Bloque Policia Nacional"
+  }
+},
+{
+  "type": "way",
+  "id": 1370739118,
+  "center": {
+    "lat": -2.1449321,
+    "lon": -79.9126341
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Av. Juan Tanca Marengo y Pedro J. Valverde",
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "shop": "wholesale"
+  }
+},
+{
+  "type": "way",
+  "id": 1379449600,
+  "center": {
+    "lat": -2.0928187,
+    "lon": -79.9116375
+  },
+  "tags": {
+    "building": "yes",
+    "layer": "1",
+    "name": "Mi Comisariato - Vergeles",
+    "opening_hours": "Mo-Su 09:00-22:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1381830676,
+  "center": {
+    "lat": -2.0349218,
+    "lon": -79.9155534
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mi Comisariato - La Joya",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1387353156,
+  "center": {
+    "lat": -2.1760311,
+    "lon": -79.8987852
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Calle Tercera Oeste - Francisco Urbina Jado - Calle 11 N-O",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Estación de Acción Segura - Kennedy",
+    "operator": "Segura EP"
+  }
+},
+{
+  "type": "way",
+  "id": 1431178248,
+  "center": {
+    "lat": -2.1365807,
+    "lon": -79.9484242
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "layer": "1",
+    "name": "Grupo de Operaciones Especiales - GOE - Policia Nacional"
+  }
+},
+{
+  "type": "way",
+  "id": 1431562830,
+  "center": {
+    "lat": -2.1185055,
+    "lon": -79.9605874
+  },
+  "tags": {
+    "building": "yes",
+    "changing_table": "no",
+    "handwashing:soap": "yes",
+    "name": "Mini Comisariato",
+    "nobrand": "yes",
+    "opening_hours": "Mo-Su,PH 07:30-20:45",
+    "shop": "supermarket",
+    "toilets": "yes",
+    "toilets:access": "no",
+    "toilets:disposal": "flush",
+    "toilets:gender_segregated": "yes",
+    "toilets:hands_drying": "electric_hand_dryer;paper_towel",
+    "toilets:handwashing": "yes",
+    "toilets:paper_supplied": "yes",
+    "toilets:position": "seated;urinal",
+    "toilets:wash": "water_dipper",
+    "toilets:wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1435155254,
+  "center": {
+    "lat": -2.2340496,
+    "lon": -79.8954575
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Comisaria de la Policia - Distrito Portete"
+  }
+},
+{
+  "type": "way",
+  "id": 1435155257,
+  "center": {
+    "lat": -2.2349975,
+    "lon": -79.8964807
+  },
+  "tags": {
+    "name": "UPC - Unidad de Policia Comunitaria",
+    "police": "checkpoint"
+  }
+},
+{
+  "type": "way",
+  "id": 1435161026,
+  "center": {
+    "lat": -2.2017857,
+    "lon": -79.8962133
+  },
+  "tags": {
+    "name": "UPC - Unidad Policia Comunitaria",
+    "police": "checkpoint"
+  }
+},
+{
+  "type": "way",
+  "id": 1435177623,
+  "center": {
+    "lat": -2.1694891,
+    "lon": -79.8858345
+  },
+  "tags": {
+    "name": "UPC - Unidad de Policia Comunitaria",
+    "police": "checkpoint"
+  }
+},
+{
+  "type": "way",
+  "id": 1435195376,
+  "center": {
+    "lat": -2.1726078,
+    "lon": -79.8852706
+  },
+  "tags": {
+    "name": "UPC - UNIDAD POLICIA COMUNITARIA",
+    "police": "checkpoint"
+  }
+},
+{
+  "type": "way",
+  "id": 1437027268,
+  "center": {
+    "lat": -2.1262441,
+    "lon": -79.9627967
+  },
+  "tags": {
+    "building": "house",
+    "name": "UPC - Socio Vivienda 1"
+  }
+},
+{
+  "type": "way",
+  "id": 1437027273,
+  "center": {
+    "lat": -2.1291437,
+    "lon": -79.9499952
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini - Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1449274461,
+  "center": {
+    "lat": -2.1574465,
+    "lon": -79.9392850
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC BOTADO",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1450412449,
+  "center": {
+    "lat": -2.1711993,
+    "lon": -79.8548434
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Comisaria de la Policia - Durán"
+  }
+},
+{
+  "type": "way",
+  "id": 1455599759,
+  "center": {
+    "lat": -2.0734019,
+    "lon": -79.8331977
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - San Nicólas"
+  }
+},
+{
+  "type": "way",
+  "id": 1456080178,
+  "center": {
+    "lat": -2.1955720,
+    "lon": -79.9406968
+  },
+  "tags": {
+    "building": "public",
+    "layer": "1",
+    "name": "Policia Judicial - Guayas"
+  }
+},
+{
+  "type": "way",
+  "id": 1456088004,
+  "center": {
+    "lat": -2.1904367,
+    "lon": -79.9417792
+  },
+  "tags": {
+    "amenity": "bank",
+    "building": "yes",
+    "layer": "1",
+    "name": "Coop. Policia Nacional"
+  }
+},
+{
+  "type": "way",
+  "id": 1456570612,
+  "center": {
+    "lat": -2.1430311,
+    "lon": -79.9215334
+  },
+  "tags": {
+    "building": "public",
+    "name": "Segura EP."
+  }
+},
+{
+  "type": "way",
+  "id": 1456585044,
+  "center": {
+    "lat": -2.1629971,
+    "lon": -79.9096235
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1456585045,
+  "center": {
+    "lat": -2.1620776,
+    "lon": -79.9095430
+  },
+  "tags": {
+    "name": "Garita - Control",
+    "police": "checkpoint"
+  }
+},
+{
+  "type": "way",
+  "id": 1456605820,
+  "center": {
+    "lat": -2.1503475,
+    "lon": -79.9238423
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1456918091,
+  "center": {
+    "lat": -2.1258668,
+    "lon": -79.9116973
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1456919679,
+  "center": {
+    "lat": -2.1302296,
+    "lon": -79.9037804
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Alborada 4",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1461864854,
+  "center": {
+    "lat": -2.2543462,
+    "lon": -79.8758062
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-31",
+    "name": "Unidad de Policia Comunitaria - UPC Lago 1",
+    "name:es": "Unidad de Policia Comunitaria - UPC Lago 1",
+    "opening_hours": "Mo-Sa 08:00-20:00",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1461874583,
+  "center": {
+    "lat": -2.2375722,
+    "lon": -79.9120310
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Malvinas Sur 3",
+    "name:es": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1461891430,
+  "center": {
+    "lat": -2.2329903,
+    "lon": -79.9015646
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Comisariato del IESS",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1461900939,
+  "center": {
+    "lat": -2.2258598,
+    "lon": -79.9011111
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Unidad de Policia Comunitaria - UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1461963653,
+  "center": {
+    "lat": -2.2031416,
+    "lon": -79.9450013
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Unidad Policia Comunitaria",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1461963677,
+  "center": {
+    "lat": -2.2227286,
+    "lon": -79.9431098
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Batallón 1",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1462096965,
+  "center": {
+    "lat": -2.2250779,
+    "lon": -79.9054640
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1462137817,
+  "center": {
+    "lat": -2.2206737,
+    "lon": -79.9166532
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Cisne 3",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1462151475,
+  "center": {
+    "lat": -2.2158850,
+    "lon": -79.9235130
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC Cisne 5",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1462156276,
+  "center": {
+    "lat": -2.2127285,
+    "lon": -79.9319167
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1462852005,
+  "center": {
+    "lat": -2.2512179,
+    "lon": -79.8993197
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "opening_hours": "Mo-Fr 08:00-21:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1462865865,
+  "center": {
+    "lat": -2.2470496,
+    "lon": -79.8979361
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-31",
+    "name": "UVC Esteros",
+    "name:es": "UVC Esteros",
+    "opening_hours": "Mo-Fr 09:30-20:00",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1462879465,
+  "center": {
+    "lat": -2.2579880,
+    "lon": -79.8980180
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1469639013,
+  "center": {
+    "lat": -2.2514471,
+    "lon": -79.8842076
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:housenumber": "Floresta 1",
+    "addr:street": "Roberto Serrano Rolando",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC #69 Floresta 1",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1469662663,
+  "center": {
+    "lat": -2.2511452,
+    "lon": -79.8871968
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Roberto Serrano Rolando",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC  #34 Floresta 1",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1469783904,
+  "center": {
+    "lat": -2.2483562,
+    "lon": -79.8852175
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - 7 LAGOS 3",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1514900437,
+  "center": {
+    "lat": -2.2635525,
+    "lon": -79.8698793
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-31",
+    "name": "UPC - Unión de Bananeros",
+    "name:es": "UPC - Unión de Bananeros",
+    "opening_hours": "08:00-22:00",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1514900447,
+  "center": {
+    "lat": -2.2594239,
+    "lon": -79.8779433
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "check_date": "2026-08-31",
+    "name": "UPC - Floresta 1",
+    "name:es": "UPC - Floresta 1",
+    "opening_hours": "Mo-Fr 08:00-18:00",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1516357037,
+  "center": {
+    "lat": -2.0880019,
+    "lon": -79.9235763
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Bastión Sur No. 2",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1523665942,
+  "center": {
+    "lat": -2.1762471,
+    "lon": -79.8928480
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "layer": "1",
+    "name": "Cuartel Modelo - Policia Nacional del Ecuador",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1523781758,
+  "center": {
+    "lat": -2.1667711,
+    "lon": -79.8389073
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1523799421,
+  "center": {
+    "lat": -2.1690815,
+    "lon": -79.8385256
+  },
+  "tags": {
+    "name": "Comisariato del Constructor",
+    "shop": "trade"
+  }
+},
+{
+  "type": "way",
+  "id": 1523801865,
+  "center": {
+    "lat": -2.1688596,
+    "lon": -79.8331498
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Pedro Menendez Gilbert",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1524414130,
+  "center": {
+    "lat": -2.2677541,
+    "lon": -79.8823479
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC -",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1524506014,
+  "center": {
+    "lat": -2.0734116,
+    "lon": -79.8330170
+  },
+  "tags": {
+    "name": "Unidad de Policia Municipal - San Nicolas",
+    "police": "checkpoint"
+  }
+},
+{
+  "type": "way",
+  "id": 1524711216,
+  "center": {
+    "lat": -2.0354795,
+    "lon": -79.8687223
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1524765279,
+  "center": {
+    "lat": -2.0476261,
+    "lon": -79.8867631
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mi Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1526648848,
+  "center": {
+    "lat": -2.0702910,
+    "lon": -79.9331698
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "opening_hours": "Mo-Su,PH 09:00-22:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1526757618,
+  "center": {
+    "lat": -2.1207266,
+    "lon": -79.9378574
+  },
+  "tags": {
+    "amenity": "parking_space",
+    "name": "Centro de Retención Vehicular - ATM",
+    "parking_space": "normal"
+  }
+},
+{
+  "type": "way",
+  "id": 1526757630,
+  "center": {
+    "lat": -2.1243721,
+    "lon": -79.9420697
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1526825939,
+  "center": {
+    "lat": -2.0786645,
+    "lon": -79.9320477
+  },
+  "tags": {
+    "amenity": "police",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1526835271,
+  "center": {
+    "lat": -2.0847311,
+    "lon": -79.9328605
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - 88",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1530400315,
+  "center": {
+    "lat": -2.1772164,
+    "lon": -79.8412886
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UVC - Primavera II",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1530430531,
+  "center": {
+    "lat": -2.1876114,
+    "lon": -79.8543069
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC -  Abel Gilbert III",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1530430532,
+  "center": {
+    "lat": -2.1874107,
+    "lon": -79.8565270
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - 94",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1530446489,
+  "center": {
+    "lat": -2.1702916,
+    "lon": -79.8509647
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "layer": "1",
+    "name": "UVC - Centro",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1530446491,
+  "center": {
+    "lat": -2.1698295,
+    "lon": -79.8526622
+  },
+  "tags": {
+    "industrial": "scrap_yard",
+    "landuse": "industrial",
+    "name": "Centro de Retención Vehicular - ATD Durán"
+  }
+},
+{
+  "type": "way",
+  "id": 1530480340,
+  "center": {
+    "lat": -2.1801795,
+    "lon": -79.8471585
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1530480359,
+  "center": {
+    "lat": -2.1838861,
+    "lon": -79.8440160
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1531807902,
+  "center": {
+    "lat": -2.2456353,
+    "lon": -79.9258955
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC 22",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1531817429,
+  "center": {
+    "lat": -2.2402919,
+    "lon": -79.9199109
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC 21 - Trinitaria Sur",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1531827437,
+  "center": {
+    "lat": -2.2390850,
+    "lon": -79.9249118
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Comisariato El Constructor",
+    "opening_hours": "Mo-Fr 10:00+",
+    "shop": "hardware"
+  }
+},
+{
+  "type": "way",
+  "id": 1531839056,
+  "center": {
+    "lat": -2.2357104,
+    "lon": -79.9345772
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - D-Miro"
+  }
+},
+{
+  "type": "way",
+  "id": 1537526878,
+  "center": {
+    "lat": -2.2239797,
+    "lon": -79.9107796
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC - Cristo del Consuelo 1",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1548741354,
+  "center": {
+    "lat": -2.1412791,
+    "lon": -79.9368215
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1554020568,
+  "center": {
+    "lat": -2.2189127,
+    "lon": -79.9089264
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:housenumber": "096",
+    "addr:place": "Parroquia Letamendi",
+    "addr:postcode": "090305",
+    "building": "commercial",
+    "name": "Mini Comisariato",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1554508563,
+  "center": {
+    "lat": -2.1354188,
+    "lon": -79.9634420
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC SOCIO VIVIENDA 1"
+  }
+},
+{
+  "type": "way",
+  "id": 1556690372,
+  "center": {
+    "lat": -2.0893415,
+    "lon": -79.9130156
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC Las Orquídeas"
+  }
+},
+{
+  "type": "way",
+  "id": 1566345640,
+  "center": {
+    "lat": -2.0702971,
+    "lon": -79.9416949
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "relation",
+  "id": 6410133,
+  "center": {
+    "lat": -2.1761534,
+    "lon": -79.8927638
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida de las Américas",
+    "amenity": "police",
+    "building": "yes",
+    "name": "Policía Nacional",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 6425762,
+  "center": {
+    "lat": -2.1754692,
+    "lon": -79.8926695
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida de las Américas",
+    "amenity": "hospital",
+    "healthcare": "hospital",
+    "name": "Hospital Policía Nacional Guayaquil",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}
