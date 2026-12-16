@@ -41,7 +41,7 @@ export class HUD {
       this.t = 0;
       const e = nearestEdge(x, z, 25, (e) => !!e.name && e.drive) || nearestEdge(x, z, 12, (e) => !!e.name);
       const name = e ? e.name : '';
-      if (name !== this.lastStreet) { this.lastStreet = name; this.street.textContent = name || 'Centro de Guayaquil'; }
+      if (name !== this.lastStreet) { this.lastStreet = name; this.street.textContent = name || 'Guayaquil'; }
       // lugar cercano
       let best = null, bd = Infinity;
       for (const i of this.landmarks.info) {
@@ -85,9 +85,11 @@ export class HUD {
     c.fillStyle = '#d6cfbd'; c.fillRect(0, 0, W, H);
     c.save();
     c.translate(W / 2, H / 2);
-    // agua
+    // agua (solo los polígonos que caen en el minimapa)
     c.fillStyle = '#5c93bd';
-    for (const p of this.world.waterPolys) {
+    for (const w of this.world.waterBoxes) {
+      if (w.x1 < x - R || w.x0 > x + R || w.z1 < z - R || w.z0 > z + R) continue;
+      const p = w.p;
       c.beginPath();
       for (let i = 0; i < p.length; i += 2) {
         const px = (p[i] - x) * S, pz = (p[i + 1] - z) * S;
@@ -105,12 +107,21 @@ export class HUD {
       c.lineTo((e.b.x - x) * S, (e.b.z - z) * S);
       c.stroke();
     }
-    // lugares
+    // lugares: punto rojo si está a la vista; si está lejos, una flechita en el borde para los grandes
+    c.font = 'bold 9px system-ui'; c.textAlign = 'center';
     for (const i of this.landmarks.info) {
       const px = (i.x - x) * S, pz = (i.z - z) * S;
-      if (Math.hypot(px, pz) > W / 2 - 6) continue;
+      const d = Math.hypot(px, pz);
+      if (d > W / 2 - 6) {
+        if (!i.big || d / S > 2500) continue;
+        const ex = (px / d) * (W / 2 - 7), ez = (pz / d) * (W / 2 - 7);
+        c.fillStyle = 'rgba(230,57,70,0.85)';
+        c.beginPath(); c.arc(ex, ez, 3, 0, Math.PI * 2); c.fill();
+        continue;
+      }
       c.fillStyle = '#e63946';
       c.beginPath(); c.arc(px, pz, 4, 0, Math.PI * 2); c.fill();
+      if (i.short) { c.fillStyle = '#1d3557'; c.fillText(i.short, px, pz - 7); }
     }
     // jugador
     const hd = player.vehicle ? player.vehicle.heading : player.heading;
@@ -124,17 +135,37 @@ export class HUD {
 }
 
 export function riverDist(x, z, world) {
-  let best = Infinity;
-  for (const [x1, z1, x2, z2] of world.riverEdge || []) {
-    const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1;
-    const t = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / l2));
-    best = Math.min(best, Math.hypot(x - x1 - dx * t, z - z1 - dz * t));
-  }
-  return best;
+  return world.riverDist(x, z);
 }
+// barrios y ciudadelas (centro aproximado y radio en metros)
+const ZONES = [
+  ['Cerro del Carmen', -2.1817, -79.8838, 300], ['Puerto Santa Ana', -2.1771, -79.8769, 280],
+  ['Atarazana', -2.1738, -79.8885, 420], ['Ciudadela La FAE', -2.1681, -79.8849, 480],
+  ['Aeropuerto', -2.1560, -79.8815, 650], ['La Garzota', -2.1421, -79.8857, 420],
+  ['Terminal Terrestre', -2.1432, -79.8790, 300], ['Kennedy Norte', -2.1545, -79.8935, 520],
+  ['Kennedy', -2.1650, -79.8985, 520], ['Nueva Kennedy', -2.1712, -79.8995, 380], ['Base Aérea Simón Bolívar', -2.1639, -79.8891, 380], ['Urdesa', -2.1644, -79.9070, 620],
+  ['Miraflores', -2.1647, -79.9184, 420], ['Ciudad Colón', -2.1534, -79.9062, 350],
+  ['Bosques del Salado', -2.1524, -79.9041, 300], ['Ciudadela Modelo', -2.1761, -79.8944, 300],
+  ['Ciudadela Bolivariana', -2.1819, -79.8948, 330], ['Ciudadela Universitaria', -2.1811, -79.8990, 330],
+  ['Barrio Orellana', -2.1848, -79.8934, 380], ['Barrio Garay', -2.1896, -79.8978, 420],
+  ['Ciudadela Ferroviaria', -2.1870, -79.9028, 300], ['Ciudadela Bellavista', -2.1826, -79.9110, 600],
+  ['El Paraíso', -2.1689, -79.9233, 450], ['Barrio Puerto Lisa', -2.2049, -79.9131, 600],
+];
+let zonesXZ = null;
 function zoneName(x, z, world) {
-  if (z < -850 && x > 600) return 'Las Peñas';
-  if (z < -1000) return 'Cerro del Carmen';
+  if (z < -850 && z > -1500 && x > 600) return 'Las Peñas';
   if (z > -800 && z < 1300 && x > 150 && riverDist(x, z, world) < 110) return 'Malecón Simón Bolívar';
-  return 'Centro';
+  if (!zonesXZ) {
+    const o = world.manifest.origin;
+    const KX = 111320 * Math.cos((o.lat * Math.PI) / 180), KZ = 110574;
+    zonesXZ = ZONES.map(([n, lat, lon, r]) => ({ n, x: (lon - o.lon) * KX, z: (o.lat - lat) * KZ, r }));
+  }
+  if (x < -1200 && world.inWater(x, z)) return 'Estero Salado';
+  // el barrio más cercano (si está razonablemente cerca)
+  let best = null, bd = 1.7;
+  for (const zn of zonesXZ) {
+    const d = Math.hypot(x - zn.x, z - zn.z) / zn.r;
+    if (d < bd) { bd = d; best = zn.n; }
+  }
+  return best || (z > -1700 && x > -900 ? 'Centro' : 'Guayaquil');
 }
