@@ -11,6 +11,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: datos-${{ github.workflow }}
+  cancel-in-progress: false
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -28,5 +31,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f pipeline/raw/sectors.json.gz
           git commit -m "datos: sectores de OSM ($(date -u +%Y-%m-%d))" || echo "sin cambios"
-          git pull --rebase
-          git push
+          # si otra acción subió algo mientras tanto, se reintenta y se conservan los datos recién descargados
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 10))
+          done
+          exit 1
