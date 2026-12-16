@@ -50,12 +50,16 @@ export class Player {
       const v = this.nearestCar();
       if (!v) return 'none';
       if (v.driver === 'ai') {
-        // el conductor se baja y se va caminando, sin drama
-        const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-        this.traffic.spawnDriverOut?.(v.pos.x + fz * 2.2, v.pos.z - fx * 2.2);
+        // el conductor se baja: protesta, sale corriendo o corre a avisar a la policía (carjack.js)
+        if (this.carjack) this.carjack.eject(v, this);
+        else {
+          const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+          this.traffic.spawnDriverOut?.(v.pos.x + fz * 2.2, v.pos.z - fx * 2.2);
+        }
         v.ai = null;
       }
       v.driver = 'player';
+      v.yawRate = 0; v.sliding = false;
       this.vehicle = v;
       this.mesh.visible = false;
     }

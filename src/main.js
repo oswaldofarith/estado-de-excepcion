@@ -14,6 +14,8 @@ import { Police } from './police.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
+import { Damage } from './damage.js';
+import { Carjack } from './carjack.js';
 import { Elevated, XRAY } from './elevated.js';
 import { CityAudio } from './audio.js';
 import { riverDist } from './hud.js';
@@ -47,6 +49,7 @@ scene.add(sun, sun.target);
 const hq = parseFloat(new URLSearchParams(location.search).get('hora'));
 const daynight = new DayNight({ scene, sun, hemi, startHour: Number.isFinite(hq) ? ((hq % 24) + 24) % 24 : 16.5 });
 const skids = new Skids(scene);
+const damage = new Damage(scene, lowSpec); // abolladuras, luces rotas, chispas y humo
 const sound = new CityAudio();
 
 addEventListener('resize', () => {
@@ -66,7 +69,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police;
+let traffic, player, landmarks, hud, cityMap, police, carjack;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -140,6 +143,10 @@ async function boot() {
     }
   }
   player = new Player(scene, world, traffic, spawn.x, spawn.z);
+  // el conductor que se baja cuando le quitas el carro
+  carjack = new Carjack(scene, world, traffic, police);
+  player.carjack = carjack;
+  traffic.onRemove = (v) => damage.release(v);
   // algunos carros estacionados cerca
   for (let i = 0; i < 4; i++) {
     const pe = randomEdgeAround(spawn.x, spawn.z, 15, 90, (e) => e.drive && !e.major && e.t !== 'service');
@@ -171,15 +178,21 @@ async function boot() {
 // ---------- cámara ----------
 // Sigue al jugador desde arriba y mira hacia adelante según la velocidad, con movimientos suaves:
 // el adelanto, la altura y el ángulo de visión se acomodan cada uno a su propio ritmo.
+// Manejando, la cámara reacciona a la velocidad: se aleja y abre el ángulo al ir rápido, se queda
+// un poco atrás al acelerar y se adelanta al frenar, vibra levemente a alta velocidad, se inclina
+// apenas al derrapar y se sacude con los choques.
 const camPos = new THREE.Vector3();
 const camTarget = new THREE.Vector3();
 const lead = new THREE.Vector2();
 const ZOOMS = [0.65, 1, 1.5];
-let zoomIdx = 1, shake = 0, camH = 62, fov = 42;
+let zoomIdx = 1, shake = 0, camH = 62, fov = 42, camKick = 0, camRoll = 0, camT = 0;
+const shakeDir = new THREE.Vector2();
 function updateCamera(dt) {
+  camT += dt;
   const v = player.vehicle;
   const sp = v ? v.absSpeed : 0;
-  const base = v ? 78 + sp * 1.5 : 60;
+  // más alto cuanto más rápido, y un poco más pasados los 65 km/h
+  const base = v ? 76 + sp * 1.35 + Math.max(0, sp - 18) * 0.9 : 60;
   // en vertical (celular) se sube la cámara para ver más a los lados
   const portrait = camera.aspect < 1 ? Math.min(1.6, Math.pow(1 / camera.aspect, 0.55)) : 1;
   const hWant = base * ZOOMS[zoomIdx] * portrait;
@@ -192,6 +205,10 @@ function updateCamera(dt) {
   let lx = vx * k, lz = vz * k * (camera.aspect < 1 ? 1.25 : 1);
   const ll = Math.hypot(lx, lz);
   if (ll > maxLead) { lx *= maxLead / ll; lz *= maxLead / ll; }
+  // peso: al acelerar la cámara se queda atrás, al frenar fuerte se va hacia adelante
+  const kickWant = v ? Math.max(-4, Math.min(5, -v.accel * 0.16)) : 0;
+  camKick += (kickWant - camKick) * Math.min(1, dt * 3);
+  if (v) { lx += Math.cos(v.heading) * camKick; lz += Math.sin(v.heading) * camKick; }
   const lr = Math.min(1, dt * (v ? 2.2 : 3));
   lead.x += (lx - lead.x) * lr; lead.y += (lz - lead.y) * lr;
   // sobre un paso elevado la cámara sube con el carro; en el túnel se queda a ras del suelo
@@ -200,20 +217,34 @@ function updateCamera(dt) {
   camPos.x += (camTarget.x - camPos.x) * Math.min(1, dt * 6);
   camPos.z += (camTarget.z + h * 0.42 - camPos.z) * Math.min(1, dt * 6);
   camPos.y += (gy + h - camPos.y) * Math.min(1, dt * 3);
-  // a alta velocidad se abre un poco el ángulo para sentir la velocidad
-  const fovWant = 42 + Math.min(1, sp / 30) * 6;
+  // a alta velocidad se abre el ángulo para sentir la velocidad
+  const fovWant = 42 + Math.pow(Math.min(1, sp / 34), 1.3) * 10;
   if (Math.abs(fovWant - fov) > 0.05) {
     fov += (fovWant - fov) * Math.min(1, dt * 2);
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
+  damage.setCamera(camera, renderer); // tamaño del humo y las chispas en pantalla
   camera.position.copy(camPos);
+  // vibración leve a alta velocidad (y un poco más derrapando)
+  if (v) {
+    const amp = Math.min(1, Math.max(0, sp - 20) / 18) * 0.16 + (v.sliding && sp > 8 ? 0.1 : 0) + v.damage * Math.min(1, sp / 15) * 0.08;
+    if (amp > 0.001) {
+      camera.position.x += (Math.sin(camT * 37) + Math.sin(camT * 23.3) * 0.6) * amp;
+      camera.position.z += (Math.sin(camT * 31.7 + 1.3) + Math.sin(camT * 19.1) * 0.6) * amp;
+    }
+  }
   if (shake > 0) {
-    camera.position.x += (Math.random() - 0.5) * shake;
-    camera.position.z += (Math.random() - 0.5) * shake;
-    shake = Math.max(0, shake - dt * 6);
+    // sacudón del choque: más en la dirección del golpe
+    camera.position.x += ((Math.random() - 0.5) * 0.5 + shakeDir.x * Math.sin(camT * 40)) * shake;
+    camera.position.z += ((Math.random() - 0.5) * 0.5 + shakeDir.y * Math.sin(camT * 40)) * shake;
+    shake = Math.max(0, shake - dt * 5);
   }
   camera.lookAt(camPos.x, camPos.y - h, camPos.z - h * 0.42);
+  // inclinación leve del horizonte con la fuerza de la curva
+  const rollWant = v && sp > 6 ? Math.max(-0.035, Math.min(0.035, -v.yawRate * sp * 0.0011)) : 0;
+  camRoll += (rollWant - camRoll) * Math.min(1, dt * 3);
+  if (Math.abs(camRoll) > 0.0005) camera.rotateZ(camRoll);
   world.setRoofCap(camPos.y - 14);
   // sol o luna
   sun.position.set(camTarget.x + daynight.dir.x * 300, gy + daynight.dir.y * 300, camTarget.z + daynight.dir.z * 300);
@@ -238,7 +269,13 @@ function frame(now) {
   player.update(dt);
   traffic.update(dt, player);
   police.update(dt, player);
-  if (player.vehicle && player.vehicle.impact > 7) shake = Math.min(2.5, player.vehicle.impact * 0.12);
+  const pv = player.vehicle;
+  if (pv && pv.impact > 5) {
+    const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
+    if (sk > shake) { shake = sk; if (pv.hit) shakeDir.set(pv.hit.nx, pv.hit.nz); else shakeDir.set(0, 0); }
+  }
+  damage.update(dt, traffic.vehicles, player); // abolladuras, luces rotas, chispas y humo
+  carjack.update(dt, player, camera); // conductores que se bajaron
   world.update(player.pos.x, player.pos.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
   elevated.update(player, traffic.vehicles);
@@ -311,4 +348,4 @@ initKeyboardUI({ soundBtn, playBtn, isRunning: () => running });
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { look, daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };
+window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };
