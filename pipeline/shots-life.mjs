@@ -1,0 +1,69 @@
+// Capturas del juego en un Chromium sin pantalla (WebGL por software), en tamaño de computadora y
+// de teléfono, junto a una estación de la Metrovía y en el Parque Seminario. Guarda las imágenes y
+// un resumen (llamadas de dibujo, triángulos, actores, errores de la consola) en la carpeta dada.
+// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-life.mjs capturas
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const out = process.argv[2] || 'capturas';
+fs.mkdirSync(out, { recursive: true });
+const base = process.env.BASE || 'http://localhost:4173/';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const report = [];
+
+const sizes = [
+  { name: 'pc', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+  { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+];
+const spots = [
+  { key: 'metrovia', q: 'en=metrovia&hora=10' },
+  { key: 'seminario', q: 'en=seminario&hora=11' },
+  { key: 'noche', q: 'en=metrovia&hora=20.5' },
+];
+
+for (const size of sizes) {
+  for (const spot of spots) {
+    if (size.name === 'pc' && spot.key === 'noche') continue;
+    const ctx = await browser.newContext(size);
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    const t0 = Date.now();
+    await page.goto(base + '?' + spot.q, { waitUntil: 'load' });
+    await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+    await page.click('#play');
+    // un rato en tiempo real (pocos cuadros por segundo con WebGL por software)
+    await page.waitForTimeout(6000);
+    // fuerza un bus de la Metrovía cerca y adelanta la simulación 40 s sin dibujar
+    const sim = await page.evaluate(async () => {
+      const g = window.__gye, T = g.traffic, P = g.player;
+      for (let k = 0; k < 3; k++) T.life.spawnBus(P.pos.x, P.pos.z, true);
+      const t0 = performance.now();
+      let docked = 0;
+      for (let k = 0; k < 800; k++) {
+        T.update(0.05, P);
+        docked = Math.max(docked, T.life.stats().docked);
+      }
+      return { ms: (performance.now() - t0) / 800, docked };
+    });
+    // si hay un bus en un andén, se deja la cámara ahí unos cuadros
+    await page.waitForTimeout(2500);
+    const info = await page.evaluate(() => {
+      const g = window.__gye, r = g.renderer.info;
+      return { calls: r.render.calls, triangles: r.render.triangles, geometries: r.memory.geometries, stats: g.traffic.stats(), hour: g.daynight.hour.toFixed(1) };
+    });
+    const file = `${size.name}-${spot.key}.png`;
+    await page.screenshot({ path: `${out}/${file}` });
+    // vista más cercana para ver detalles (botón de zoom de la cámara)
+    for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1200); }
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/${size.name}-${spot.key}-cerca.png` });
+    report.push({ file, size: size.name, spot: spot.key, load_s: Math.round((Date.now() - t0) / 1000), sim, ...info, errors });
+    console.log(JSON.stringify(report[report.length - 1]));
+    await ctx.close();
+  }
+}
+await browser.close();
+fs.writeFileSync(`${out}/resumen.json`, JSON.stringify(report, null, 2));
+if (report.some((r) => r.errors.length)) { console.error('hubo errores en la consola'); process.exit(1); }

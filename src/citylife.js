@@ -1,0 +1,437 @@
+// Vida de la ciudad alrededor del jugador, aparte del tráfico de las calles (traffic.js):
+// buses articulados de la Metrovía que paran en las estaciones, gente esperando en los andenes
+// que sube y baja de los buses, y gente que pasea, conversa o se sienta en parques y plazas.
+// Todo aparece lejos de la cámara y se va cuando el jugador se aleja; las personas se dibujan
+// con la multitud de instancias de crowd.js.
+import { Vehicle } from './actors.js';
+import './metrobus.js'; // registra el tipo de vehículo «metro»
+import { DECK_H } from './metrovia.js';
+import { heightAt } from './terrain.js';
+import { edgesNear, distToEdge } from './graph.js';
+import { randomLook, stepWalk } from './crowd.js';
+
+const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+const rand = (a, b) => a + Math.random() * (b - a);
+const PARK_Y = { park: 0.035, plaza: 0.05 };
+const RAMP = 7; // largo de la rampa del andén (como en metrovia.js)
+const DOCK = 2.6 / 2 + 0.2; // del borde del andén al centro del bus
+const STOP_AT = 3.6; // el centro del cuerpo delantero se detiene un poco pasado el centro del andén
+
+// ---------- polígonos (arreglos planos x, z) ----------
+function bbox(p) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
+  let A = 0;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) A += (p[j] - p[i]) * (p[j + 1] + p[i + 1]);
+  return { x0, z0, x1, z1, area: Math.abs(A) / 2 };
+}
+function inside(p, x, z) {
+  let c = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    const xi = p[i], zi = p[i + 1], xj = p[j], zj = p[j + 1];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi || 1e-9) + xi) c = !c;
+  }
+  return c;
+}
+
+export class CityLife {
+  constructor(traffic, opts) {
+    this.traffic = traffic;
+    this.world = traffic.world;
+    this.crowd = traffic.crowd;
+    this.stations = (opts.metro || []).map((s, i) => ({ ...s, i, ux: Math.cos(s.a), uz: Math.sin(s.a), y: null, waiting: [], active: false, target: 0, next: 0 }));
+    this.maxBuses = opts.metroBuses ?? 3;
+    this.maxPark = opts.park ?? 20;
+    this.buses = [];
+    this.busId = 0;
+    this.park = []; // gente en parques y plazas
+    this.walkers = []; // gente que entra o sale de un andén (rampa) o sube a un bus
+    this.areaInfo = new WeakMap();
+    this.filled = new Map(); // área → hora en que se pobló (para no repoblarla al instante)
+    this.areas = [];
+    this.timer = 0;
+    this.areaTimer = 0;
+    this.clock = 0;
+  }
+
+  // ======================= Metrovía =======================
+  doors(s) { return [s.d & 1 ? 1 : 0, s.d & 2 ? -1 : 0].filter(Boolean); }
+  platformY(s) { if (s.y == null) s.y = heightAt(s.x, s.z) + DECK_H + 0.04; return s.y; }
+  // punto del andén en coordenadas (u a lo largo, v a lo ancho)
+  P(s, u, v) { return { x: s.x + u * s.ux - v * s.uz, z: s.z + u * s.uz + v * s.ux }; }
+
+  // aparece un bus de la Metrovía en la avenida, antes de una estación cercana (fuera de la vista)
+  spawnBus(px, pz, force = false) {
+    const cands = this.stations.filter((s) => { const d = Math.hypot(s.x - px, s.z - pz); return d > (force ? 0 : 40) && d < 330; });
+    if (!cands.length) return null;
+    const s = cands[Math.floor(Math.random() * cands.length)];
+    const sides = this.doors(s);
+    const sd = sides[Math.floor(Math.random() * sides.length)];
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const back = force ? rand(45, 70) : rand(60, 150);
+    const gx = s.x - s.ux * dir * back + -s.uz * sd * (s.w / 2 + DOCK), gz = s.z - s.uz * dir * back + s.ux * sd * (s.w / 2 + DOCK);
+    if (!force && Math.hypot(gx - px, gz - pz) < 95) return null;
+    // la calle más parecida: cerca del punto y con la misma dirección que el andén
+    let best = null, bd = 14;
+    for (const e of edgesNear(gx, gz, 14)) {
+      if (!e.drive || e.steps || e.t === 'service') continue;
+      const ex = (e.b.x - e.a.x) / (e.len || 1), ez = (e.b.z - e.a.z) / (e.len || 1);
+      const c = ex * s.ux * dir + ez * s.uz * dir;
+      if (Math.abs(c) < 0.85) continue;
+      if (e.oneway && c < 0) continue;
+      const q = distToEdge(e, gx, gz);
+      if (q.d < bd) { bd = q.d; best = { e, q, fwd: c > 0 }; }
+    }
+    if (!best) return null;
+    const { e, q, fwd } = best;
+    if (this.world.elev && this.world.elev.near(q.px, q.pz)) return null;
+    const from = fwd ? e.a : e.b, to = fwd ? e.b : e.a;
+    const T = this.traffic;
+    for (const v of T.vehicles) if (Math.hypot(v.pos.x - q.px, v.pos.z - q.pz) < 20) return null;
+    const heading = Math.atan2(to.z - from.z, to.x - from.x);
+    const v = new Vehicle(this.world, 'metro', q.px, q.pz, heading);
+    v.driver = 'ai';
+    v.metro = true;
+    v.id = ++this.busId;
+    v.ai = { from, to, edge: e, lane: 0, speed: 8, stuck: 0 };
+    v.dock = { st: 'cruise', s: null, last: null, scan: 0, t: 0 };
+    T.pickNext(v);
+    T.addVehicle(v);
+    this.buses.push(v);
+    return v;
+  }
+
+  // preferencia de los buses en un cruce: seguir derecho por la avenida, hacia otra estación
+  edgeWeight(node, dout) {
+    const fx = Math.cos(dout), fz = Math.sin(dout);
+    for (const s of this.stations) {
+      const ox = s.x - node.x, oz = s.z - node.z;
+      if (Math.abs(ox) > 320 || Math.abs(oz) > 320) continue;
+      const along = ox * fx + oz * fz;
+      if (along < 0 || along > 320) continue;
+      if (Math.abs(ox * -fz + oz * fx) < 16 && Math.abs(fx * s.ux + fz * s.uz) > 0.85) return 5;
+    }
+    return 1;
+  }
+
+  // dirección y velocidad del bus cuando entra a una estación (o null para seguir la calle)
+  steer(v, dt) {
+    const D = v.dock, f = { x: Math.cos(v.heading), z: Math.sin(v.heading) };
+    if (D.st === 'cruise' || D.st === 'leave') {
+      if (D.st === 'leave' && (D.t -= dt) <= 0) D.st = 'cruise';
+      if ((D.scan -= dt) > 0) return null;
+      D.scan = 0.25;
+      for (const s of this.stations) {
+        if (s === D.last) continue;
+        const ox = v.pos.x - s.x, oz = v.pos.z - s.z;
+        if (Math.abs(ox) > 90 || Math.abs(oz) > 90) continue;
+        const c = f.x * s.ux + f.z * s.uz;
+        if (Math.abs(c) < 0.92) continue;
+        const dir = Math.sign(c);
+        const along = (ox * s.ux + oz * s.uz) * dir;
+        if (along > -14 || along < -80) continue;
+        const lat = ox * -s.uz + oz * s.ux;
+        const sd = Math.sign(lat);
+        if (!this.doors(s).includes(sd) || Math.abs(lat) > s.w / 2 + 13) continue;
+        D.st = 'approach'; D.s = s; D.dir = dir; D.sd = sd;
+        break;
+      }
+      if (D.st !== 'approach') return null;
+    }
+    const s = D.s, dir = D.dir, sd = D.sd;
+    const ox = v.pos.x - s.x, oz = v.pos.z - s.z;
+    const along = (ox * s.ux + oz * s.uz) * dir;
+    const lat = ox * -s.uz + oz * s.ux;
+    const off = sd * (s.w / 2 + DOCK);
+    const aim = (a) => this.P(s, a * dir, off);
+    if (D.st === 'approach') {
+      // se fue de la estación (lo chocaron, o el jugador lo empujó): sigue de largo
+      if (Math.abs(lat - off) > 18 || along > STOP_AT + 6) { D.st = 'leave'; D.last = s; D.t = 3; return null; }
+      const rest = STOP_AT - along;
+      const p = aim(Math.min(along + 10, STOP_AT + 7));
+      const vmax = Math.sqrt(Math.max(0, 2 * 1.4 * rest)) + 0.3;
+      if (rest < 0.6 || (rest < 2.5 && v.ai.speed < 0.6)) {
+        D.st = 'dwell'; D.t = rand(6, 10);
+        this.onDock(v, s, sd);
+      }
+      return { x: p.x, z: p.z, v: vmax };
+    }
+    if (D.st === 'dwell') {
+      const p = aim(along + 10);
+      if ((D.t -= dt) <= 0) { D.st = 'leave'; D.last = s; D.t = 4; }
+      return { x: p.x, z: p.z, v: 0 };
+    }
+    return null;
+  }
+
+  // el bus llegó: unos suben y otros se bajan
+  onDock(v, s, sd) {
+    const doors = s.l >= 28 ? [-s.l / 4, 0, s.l / 4] : [-s.l / 6, s.l / 6];
+    const top = this.platformY(s);
+    // suben: caminan a la puerta más cercana y desaparecen dentro del bus
+    const board = s.waiting.filter((p) => !p.path).sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
+    for (const p of board) {
+      const u = doors.reduce((a, b) => (Math.abs(b - p.u) < Math.abs(a - p.u) ? b : a));
+      const q = this.P(s, u, sd * (s.w / 2 - 0.3));
+      p.path = [{ x: q.x, z: q.z, y: top }];
+      p.board = true;
+      p.speed = 1.5;
+    }
+    // bajan: salen por las puertas y se van por la rampa
+    if (this.crowd.full) return;
+    const n = Math.floor(Math.random() * 4);
+    for (let k = 0; k < n; k++) {
+      const u = doors[Math.floor(Math.random() * doors.length)] + rand(-0.5, 0.5);
+      const q = this.P(s, u, sd * (s.w / 2 - 0.35));
+      const look = randomLook();
+      const h = this.crowd.add(look);
+      if (!h) break;
+      const w = { h, pos: { x: q.x, z: q.z }, y: top, heading: Math.atan2(-sd * s.ux, sd * s.uz), speed: rand(1.2, 1.6), path: this.exitPath(s, u), delay: 0.4 + k * 0.7 };
+      this.walkers.push(w);
+    }
+  }
+
+  // camino del andén a la calle: torniquetes, rampa y el pie de la rampa
+  exitPath(s, u) {
+    const top = this.platformY(s), g = heightAt(s.x, s.z);
+    const a = this.P(s, Math.max(u, -s.l / 2 + 4.6), rand(-0.6, 0.6)), b = this.P(s, -s.l / 2 - 0.2, rand(-0.3, 0.3));
+    const c = this.P(s, -s.l / 2 - RAMP - 1.2, rand(-0.4, 0.4));
+    return [{ x: a.x, z: a.z, y: top }, { x: b.x, z: b.z, y: top }, { x: c.x, z: c.z, y: g }];
+  }
+
+  // gente esperando en el andén: aparece al acercarse el jugador, llega caminando por la rampa
+  updateStations(dt, px, pz, dens) {
+    for (const s of this.stations) {
+      const d = Math.hypot(s.x - px, s.z - pz);
+      if (!s.active && d < 150) {
+        s.active = true;
+        s.target = Math.round(rand(3, 8) * dens);
+        // al llegar, el andén ya tiene gente (se arma cuando la estación todavía está fuera de la vista)
+        for (let k = 0; k < s.target; k++) this.addWaiting(s, true);
+        s.next = rand(6, 14);
+      } else if (s.active && d > 210) {
+        s.active = false;
+        for (const p of s.waiting) this.crowd.remove(p.h);
+        s.waiting.length = 0;
+      }
+      if (!s.active) continue;
+      // de vez en cuando llega alguien más
+      if ((s.next -= dt) <= 0) {
+        s.next = rand(7, 16);
+        if (s.waiting.length < s.target + 2) this.addWaiting(s, false);
+      }
+      const top = this.platformY(s);
+      for (let i = s.waiting.length - 1; i >= 0; i--) {
+        const p = s.waiting[i];
+        if (p.path) {
+          if (this.walk(p, dt)) {
+            if (p.board) { this.crowd.remove(p.h); s.waiting.splice(i, 1); continue; }
+            p.path = null;
+            p.heading = p.face + rand(-0.4, 0.4);
+          }
+        } else {
+          // parado: mira el celular, se voltea a ver si viene el bus
+          p.idle -= dt;
+          if (p.idle <= 0) { p.idle = rand(2, 7); p.turn = p.face + rand(-1.2, 1.2); }
+          p.heading += angDiff(p.heading, p.turn ?? p.heading) * Math.min(1, dt * 2);
+          p.swing = 0; p.bob = 0; p.y = top;
+        }
+        this.crowd.pose(p.h, p.pos.x, p.y, p.pos.z, p.heading, p.swing, p.bob);
+      }
+    }
+  }
+
+  addWaiting(s, now) {
+    if (this.crowd.full) return;
+    const sides = this.doors(s);
+    const sd = sides[Math.floor(Math.random() * sides.length)];
+    const u = rand(-s.l / 2 + 5.5, s.l / 2 - 2.5), v = sd * rand(0.7, Math.max(0.8, s.w / 2 - 0.7));
+    const q = this.P(s, u, v);
+    const h = this.crowd.add(randomLook());
+    if (!h) return;
+    const face = Math.atan2(sd * s.ux, -sd * s.uz); // de frente a las puertas
+    const p = { h, u, pos: { x: q.x, z: q.z }, y: this.platformY(s), heading: face, face, idle: rand(1, 6), speed: rand(1.1, 1.5), swing: 0, bob: 0 };
+    if (!now) {
+      // entra por la rampa
+      const g = heightAt(s.x, s.z), foot = this.P(s, -s.l / 2 - RAMP - 1.2, 0), top = this.P(s, -s.l / 2 - 0.2, 0), gate = this.P(s, -s.l / 2 + 4.6, 0);
+      p.pos = { x: foot.x, z: foot.z }; p.y = g;
+      p.path = [{ x: top.x, z: top.z, y: p.y + DECK_H + 0.04 }, { x: gate.x, z: gate.z, y: this.platformY(s) }, { x: q.x, z: q.z, y: this.platformY(s) }];
+    }
+    s.waiting.push(p);
+  }
+
+  // avanza por su camino; devuelve true al llegar al final
+  walk(p, dt) {
+    if (p.delay > 0) { p.delay -= dt; p.swing = 0; p.bob = 0; return false; }
+    const t = p.path[0];
+    const dx = t.x - p.pos.x, dz = t.z - p.pos.z, d = Math.hypot(dx, dz);
+    const step = p.speed * dt;
+    if (d <= step + 0.05) {
+      p.pos.x = t.x; p.pos.z = t.z; p.y = t.y;
+      p.path.shift();
+      if (!p.path.length) return true;
+      return false;
+    }
+    p.y += (t.y - p.y) * Math.min(1, step / d);
+    p.pos.x += (dx / d) * step; p.pos.z += (dz / d) * step;
+    p.heading += angDiff(p.heading, Math.atan2(dz, dx)) * Math.min(1, dt * 10);
+    stepWalk(p, p.speed, dt);
+    return false;
+  }
+
+  updateWalkers(dt) {
+    for (let i = this.walkers.length - 1; i >= 0; i--) {
+      const w = this.walkers[i];
+      if (this.walk(w, dt)) {
+        // ya en la calle: sigue como un peatón más de la vereda
+        this.walkers.splice(i, 1);
+        if (!this.traffic.adoptPed(w)) this.crowd.remove(w.h);
+        continue;
+      }
+      this.crowd.pose(w.h, w.pos.x, w.y, w.pos.z, w.heading, w.swing, w.bob);
+    }
+  }
+
+  // ======================= parques y plazas =======================
+  info(a) {
+    let i = this.areaInfo.get(a);
+    if (!i) this.areaInfo.set(a, (i = bbox(a.p)));
+    return i;
+  }
+
+  refreshAreas(px, pz) {
+    const R = 190, out = [];
+    for (const ch of this.world.chunks.values()) {
+      const d = ch.data;
+      if (!d || !d.areas || ch.state !== 'built') continue;
+      for (const a of d.areas) {
+        if (!a.m || !(a.k in PARK_Y)) continue;
+        const b = this.info(a);
+        if (b.area < 150) continue;
+        const cx = Math.max(b.x0, Math.min(px, b.x1)), cz = Math.max(b.z0, Math.min(pz, b.z1));
+        if (Math.hypot(cx - px, cz - pz) < R) out.push(a);
+      }
+    }
+    this.areas = out;
+  }
+
+  randomIn(a, tries = 12) {
+    const b = this.info(a);
+    for (let k = 0; k < tries; k++) {
+      const x = rand(b.x0, b.x1), z = rand(b.z0, b.z1);
+      if (inside(a.p, x, z) && !this.world.blocked(x, z, 0.6)) return { x, z };
+    }
+    return null;
+  }
+
+  // puebla un parque o plaza cuando entra al radio (todavía lejos de la cámara)
+  populate(a, dens) {
+    const b = this.info(a);
+    const want = Math.max(1, Math.min(a.k === 'plaza' ? 7 : 6, Math.round(Math.sqrt(b.area) / 22))) * dens;
+    let n = Math.floor(want) + (Math.random() < want % 1 ? 1 : 0);
+    while (n > 0 && this.park.length < (this.maxParkNow ?? this.maxPark) && !this.crowd.full) {
+      const q = this.randomIn(a);
+      if (!q) break;
+      const r = Math.random();
+      // grupos que conversan (2 o 3), gente sentada en el césped, niños jugando o paseantes
+      if (r < 0.28 && n >= 2) {
+        const k = Math.min(n, 2 + (Math.random() < 0.35 ? 1 : 0));
+        for (let j = 0; j < k; j++) {
+          const ang = (j / k) * Math.PI * 2 + rand(0, 1), x = q.x + Math.cos(ang) * 0.9, z = q.z + Math.sin(ang) * 0.9;
+          this.addParkPed(a, x, z, 'stand', Math.atan2(q.z - z, q.x - x));
+        }
+        n -= k;
+      } else if (r < 0.45 && a.k === 'park') { this.addParkPed(a, q.x, q.z, 'sit', rand(0, 6.28)); n--; }
+      else if (r < 0.58) { this.addParkPed(a, q.x, q.z, 'kid', rand(0, 6.28)); n--; }
+      else { this.addParkPed(a, q.x, q.z, 'walk', rand(0, 6.28)); n--; }
+    }
+  }
+
+  addParkPed(a, x, z, mode, heading) {
+    const h = this.crowd.add(randomLook(Math.random, { kid: mode === 'kid' }));
+    if (!h) return;
+    this.park.push({ h, a, mode, pos: { x, z }, heading, speed: mode === 'kid' ? rand(1.8, 2.6) : rand(0.8, 1.25), target: null, idle: rand(0, 4), sit: mode === 'sit' ? 1 : 0, swing: 0, bob: 0, down: 0, home: { x, z } });
+  }
+
+  updatePark(dt, px, pz, dens) {
+    const T = this.traffic;
+    for (let i = this.park.length - 1; i >= 0; i--) {
+      const p = this.park[i];
+      const b = this.info(p.a);
+      const cx = Math.max(b.x0, Math.min(px, b.x1)), cz = Math.max(b.z0, Math.min(pz, b.z1));
+      if (Math.hypot(cx - px, cz - pz) > 240) { this.crowd.remove(p.h); this.park.splice(i, 1); continue; }
+      const y = heightAt(p.pos.x, p.pos.z) + PARK_Y[p.a.k];
+      if (p.down > 0) {
+        p.down -= dt;
+        this.crowd.pose(p.h, p.pos.x, y, p.pos.z, p.heading, 0, 0, 1);
+        continue;
+      }
+      if (T.hitBy(p)) continue;
+      let moving = 0;
+      if (p.mode === 'walk' || p.mode === 'kid') {
+        if (!p.target) {
+          if ((p.idle -= dt) <= 0) {
+            // los niños corretean cerca de donde están; los demás pasean por todo el parque
+            const q = p.mode === 'kid' ? { x: p.home.x + rand(-7, 7), z: p.home.z + rand(-7, 7) } : this.randomIn(p.a, 6);
+            if (q && inside(p.a.p, q.x, q.z) && !this.world.blocked(q.x, q.z, 0.5)) p.target = q;
+            else p.idle = rand(0.5, 2);
+          }
+        } else {
+          const dx = p.target.x - p.pos.x, dz = p.target.z - p.pos.z, d = Math.hypot(dx, dz);
+          if (d < 0.4) { p.target = null; p.idle = p.mode === 'kid' ? rand(0.2, 1.5) : rand(1.5, 6); }
+          else {
+            const nx = p.pos.x + (dx / d) * p.speed * dt, nz = p.pos.z + (dz / d) * p.speed * dt;
+            if (this.world.blocked(nx, nz, 0.3)) { p.target = null; p.idle = 0.5; }
+            else { p.pos.x = nx; p.pos.z = nz; moving = p.speed; }
+            p.heading += angDiff(p.heading, Math.atan2(dz, dx)) * Math.min(1, dt * 7);
+          }
+        }
+      }
+      if (moving) stepWalk(p, moving, dt); else { p.swing *= 0.8; p.bob = 0; }
+      this.crowd.pose(p.h, p.pos.x, y, p.pos.z, p.heading, p.swing, p.bob, 0, p.sit);
+    }
+    // parques nuevos que entraron al radio
+    if (this.park.length < this.maxParkNow) for (const a of this.areas) {
+      const t = this.filled.get(a);
+      if (t != null && this.clock - t < 90) continue;
+      const b = this.info(a);
+      const cx = Math.max(b.x0, Math.min(px, b.x1)), cz = Math.max(b.z0, Math.min(pz, b.z1));
+      if (Math.hypot(cx - px, cz - pz) < 75 && t == null && this.clock > 2) continue; // demasiado cerca: aparecerían a la vista
+      this.filled.set(a, this.clock);
+      this.populate(a, dens);
+      if (this.park.length >= this.maxParkNow) break;
+    }
+  }
+
+  // ======================= cuadro a cuadro =======================
+  update(dt, player, dens, scale) {
+    const px = player.pos.x, pz = player.pos.z;
+    this.clock += dt;
+    if ((this.areaTimer -= dt) <= 0) {
+      this.areaTimer = 1.5;
+      this.refreshAreas(px, pz);
+      // olvida los parques que quedaron lejos, para poblarlos otra vez al volver
+      for (const [a, t] of this.filled) if (!this.areas.includes(a) && this.clock - t > 20) this.filled.delete(a);
+    }
+    // buses de la Metrovía
+    for (let i = this.buses.length - 1; i >= 0; i--) if (!this.traffic.vehicles.includes(this.buses[i]) || !this.buses[i].metro || this.buses[i].driver !== 'ai') this.buses.splice(i, 1);
+    if ((this.timer -= dt) <= 0) {
+      this.timer = 1.2;
+      if (this.buses.length < Math.round(this.maxBuses * Math.min(1, scale + 0.2))) this.spawnBus(px, pz);
+    }
+    this.updateStations(dt, px, pz, dens);
+    this.updateWalkers(dt);
+    this.maxParkNow = Math.round(this.maxPark * scale);
+    this.updatePark(dt, px, pz, dens);
+  }
+
+  // estado para depurar desde la consola (window.__gye.traffic.life.stats())
+  stats() {
+    return {
+      buses: this.buses.length,
+      docked: this.buses.filter((b) => b.dock && b.dock.st === 'dwell').length,
+      waiting: this.stations.reduce((n, s) => n + s.waiting.length, 0),
+      park: this.park.length, walkers: this.walkers.length, areas: this.areas.length,
+    };
+  }
+}

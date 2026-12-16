@@ -1,10 +1,15 @@
-// Tráfico ambiental, peatones e iguanas.
+// Tráfico ambiental, peatones e iguanas. Los peatones se dibujan con la multitud de instancias
+// (crowd.js); los buses de la Metrovía y la gente de andenes y parques vienen de citylife.js.
 import * as THREE from 'three';
-import { Vehicle, makePerson, animatePerson, randomCarType, matActor } from './actors.js';
-import { graph, randomEdgeAround } from './graph.js';
+import { Vehicle, randomCarType, matActor } from './actors.js';
+import { graph, randomEdgeAround, edgesNear } from './graph.js';
 import { heightAt } from './terrain.js';
 import { Builder, PRIM, M } from './geom.js';
+import { Crowd, randomLook, stepWalk } from './crowd.js';
+import { CityLife } from './citylife.js';
+import { metroCircles } from './metrobus.js';
 
+const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
 export class Traffic {
@@ -13,17 +18,43 @@ export class Traffic {
     this.world = world;
     this.maxCars = opts.cars;
     this.maxPeds = opts.peds;
+    this.daynight = opts.daynight || null;
     this.vehicles = []; // todos los vehículos (IA, estacionados, el del jugador)
     this.peds = [];
     this.iguanas = [];
     this.timer = 0;
+    this.started = false;
+    // calidad: si el teléfono no aguanta 30 cuadros por segundo, baja la cantidad de gente y carros
+    this.scale = 1;
+    this.dtAvg = 1 / 60;
+    this.scaleTimer = 0;
+    const cap = opts.peds + (opts.park ?? 20) + 40;
+    this.crowd = new Crowd(scene, cap, !opts.lowSpec);
+    this.life = new CityLife(this, opts);
+  }
+
+  // gente según la hora: de madrugada casi nadie, de noche menos, de día la ciudad llena
+  density() {
+    const h = this.daynight ? this.daynight.hour : 12;
+    const ped = h < 5 ? 0.25 : h < 6.5 ? 0.25 + (h - 5) * 0.45 : h < 19 ? 1 : h < 22 ? 0.75 : 0.45;
+    const car = h < 5 ? 0.4 : h < 6 ? 0.6 : h < 9 ? 1 : h < 17 ? 0.85 : h < 20 ? 1 : 0.65;
+    return { ped, car };
   }
 
   addVehicle(v) { this.vehicles.push(v); this.scene.add(v.mesh); return v; }
   removeVehicle(v) { this.scene.remove(v.mesh); this.vehicles.splice(this.vehicles.indexOf(v), 1); }
 
   spawnCar(px, pz) {
-    const e = randomEdgeAround(px, pz, 80, 230, (e) => e.drive && e.t !== 'service' && !e.steps);
+    // más carros en las avenidas que en las calles de barrio
+    let e = null, total = 0;
+    for (const c of edgesNear(px, pz, 230)) {
+      if (!c.drive || c.t === 'service' || c.steps || c.len < 8) continue;
+      const d = Math.hypot((c.a.x + c.b.x) / 2 - px, (c.a.z + c.b.z) / 2 - pz);
+      if (d < 80 || d > 230) continue;
+      const w = c.major ? 3 : 1;
+      total += w;
+      if (Math.random() * total < w) e = c;
+    }
     if (!e) return;
     const forward = e.oneway || Math.random() < 0.5;
     const from = forward ? e.a : e.b, to = forward ? e.b : e.a;
@@ -54,7 +85,9 @@ export class Traffic {
       const w = opts.map((e) => {
         const other = e.a === ai.to ? e.b : e.a;
         const d = Math.abs(angDiff(din, Math.atan2(other.z - ai.to.z, other.x - ai.to.x)));
-        const wt = (d < 0.5 ? 4 : d < 1.9 ? 1.2 : 0.1) * (e.major ? 1.5 : 1) * (e.t === 'service' ? 0.2 : 1);
+        let wt = (d < 0.5 ? 4 : d < 1.9 ? 1.2 : 0.1) * (e.major ? 1.5 : 1) * (e.t === 'service' ? 0.2 : 1);
+        // los buses de la Metrovía siguen derecho por las avenidas troncales, hacia la próxima estación
+        if (v.metro) wt *= (d < 0.5 ? 3 : 0.4) * (e.major ? 2 : 0.15) * this.life.edgeWeight(ai.to, Math.atan2(other.z - ai.to.z, other.x - ai.to.x));
         total += wt;
         return wt;
       });
@@ -91,30 +124,45 @@ export class Traffic {
 
   updateAI(v, dt, player) {
     const ai = v.ai;
-    const dx = ai.wp.x - v.pos.x, dz = ai.wp.z - v.pos.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < 2.6 || (dist < 8 && (dx * Math.cos(v.heading) + dz * Math.sin(v.heading)) < 0)) {
+    let dx = ai.wp.x - v.pos.x, dz = ai.wp.z - v.pos.z;
+    let dist = Math.hypot(dx, dz);
+    // pasó el cruce: también cuenta si va corrido a un lado (el bus que entra a la estación)
+    const ex = ai.to.x - ai.from.x, ez = ai.to.z - ai.from.z, el = Math.hypot(ex, ez) || 1;
+    const past = ((v.pos.x - ai.to.x) * ex + (v.pos.z - ai.to.z) * ez) / el;
+    if (dist < 2.6 || (dist < 8 && (dx * Math.cos(v.heading) + dz * Math.sin(v.heading)) < 0) || (past > -1 && dist < 22)) {
       if (!this.advance(v)) return false;
+      dx = ai.wp.x - v.pos.x; dz = ai.wp.z - v.pos.z; dist = Math.hypot(dx, dz);
     }
-    let target = ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
-    if (dist < 16 && ai.turn > 0.6) target = Math.min(target, 5 + (dist / 16) * 4);
+    let target = v.metro ? (ai.edge.major ? 11 : 7) : ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
+    if (dist < 16 && ai.turn > 0.6) target = Math.min(target, (v.metro ? 3.5 : 5) + (dist / 16) * 4);
+    // el bus de la Metrovía se arrima al andén y se detiene
+    let tx = ai.wp.x, tz = ai.wp.z;
+    if (v.metro) {
+      const o = this.life.steer(v, dt);
+      if (o) { tx = o.x; tz = o.z; target = Math.min(target, o.v); }
+    }
     // frena si hay algo delante
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-    const check = (x, z, rad) => {
+    const reach = v.t.L * 0.5 + 16;
+    const check = (x, z, rad, half = 2.1) => {
       const ox = x - v.pos.x, oz = z - v.pos.z;
       const ahead = ox * fx + oz * fz;
-      if (ahead <= 0 || ahead > 16) return;
+      if (ahead <= 0 || ahead > reach) return;
       const side = Math.abs(ox * -fz + oz * fx);
-      if (side < rad) target = Math.min(target, Math.max(0, (ahead - v.t.L * 0.5 - 3.5) * 1.1));
+      if (side < rad) target = Math.min(target, Math.max(0, (ahead - v.t.L * 0.5 - half - 1.4) * 1.1));
     };
-    for (const o of this.vehicles) if (o !== v && Math.abs(o.y - v.y) < 2) check(o.pos.x, o.pos.z, 2.3);
+    for (const o of this.vehicles) {
+      if (o === v || Math.abs(o.y - v.y) >= 2) continue;
+      check(o.pos.x, o.pos.z, 2.3, o.t.L / 2);
+      if (o.rear) check(o.rear.x, o.rear.z, 2.4, 3.8); // cuerpo trasero del bus articulado
+    }
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
     if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2);
     if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6);
-    ai.speed += Math.max(-14 * dt, Math.min(6 * dt, target - ai.speed));
+    ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : 6) * dt, target - ai.speed));
     if (ai.speed < 0) ai.speed = 0;
     // dirección hacia el punto de paso
-    const want = Math.atan2(dz, dx);
+    const want = Math.atan2(tz - v.pos.z, tx - v.pos.x);
     const maxTurn = Math.max(1.2, ai.speed / 3.5) * dt;
     v.heading += Math.max(-maxTurn, Math.min(maxTurn, angDiff(v.heading, want)));
     const nfx = Math.cos(v.heading), nfz = Math.sin(v.heading);
@@ -127,24 +175,57 @@ export class Traffic {
   }
 
   spawnPed(px, pz) {
-    const e = randomEdgeAround(px, pz, 30, 150, (e) => e.t !== 'motorway' && e.t !== 'service');
+    const e = randomEdgeAround(px, pz, 30, 150, (e) => !NO_WALK.has(e.t));
     if (!e) return;
     const t = 0.2 + Math.random() * 0.6;
     const forward = Math.random() < 0.5;
     const from = forward ? e.a : e.b, to = forward ? e.b : e.a;
     const side = e.drive ? (Math.random() < 0.5 ? -1 : 1) * (e.w / 2 + 1.5) : (Math.random() - 0.5) * Math.min(2, e.w * 0.5);
-    const ped = { from, to, edge: e, side, speed: 1.1 + Math.random() * 0.6, mesh: makePerson(), pos: { x: 0, z: 0 }, heading: 0, down: 0, flee: 0 };
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
-    ped.pos.x = from.x + dx * t - (dz / l) * side; ped.pos.z = from.z + dz * t + (dx / l) * side;
-    if (this.world.blocked(ped.pos.x, ped.pos.z)) return;
-    this.peds.push(ped);
-    this.scene.add(ped.mesh);
+    const x = from.x + dx * t - (dz / l) * side, z = from.z + dz * t + (dx / l) * side;
+    if (this.world.blocked(x, z)) return;
+    // ni en la vereda de un paso elevado (quedaría en el suelo, debajo)
+    if (e.drive && this.world.elev && this.world.elev.near(x, z)) return;
+    const h = this.crowd.add(randomLook());
+    if (!h) return;
+    this.peds.push({ from, to, edge: e, side, speed: 1.1 + Math.random() * 0.6, h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 });
+  }
+
+  // un peatón ya dibujado (bajó de la Metrovía, salió de un carro) sigue por la vereda más cercana
+  adoptPed(w) {
+    const e = randomEdgeAround(w.pos.x, w.pos.z, 0, 30, (e) => !NO_WALK.has(e.t) && !e.steps);
+    if (!e) return false;
+    const side = e.drive ? (e.w / 2 + 1.5) * (Math.random() < 0.5 ? -1 : 1) : 0;
+    const fwd = Math.random() < 0.5;
+    this.peds.push({ from: fwd ? e.a : e.b, to: fwd ? e.b : e.a, edge: e, side, speed: w.speed || 1.4, h: w.h, pos: { x: w.pos.x, z: w.pos.z }, heading: w.heading || 0, down: 0, flee: 0, swing: 0, bob: 0 });
+    return true;
+  }
+
+  // ¿lo atropelló un carro? se cae y se levanta a los pocos segundos
+  hitBy(p) {
+    for (const v of this.vehicles) {
+      const vs = v.absSpeed;
+      if (vs <= 4 || Math.abs(v.lift || 0) >= 1.5) continue;
+      const ox = p.pos.x - v.pos.x, oz = p.pos.z - v.pos.z;
+      if (Math.abs(ox) > 12 || Math.abs(oz) > 12) continue;
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+      const along = ox * fx + oz * fz, side = Math.abs(ox * -fz + oz * fx);
+      if (Math.abs(along) < v.t.L / 2 + 0.4 && side < v.t.W / 2 + 0.4) {
+        p.down = 3.5;
+        p.heading = Math.atan2(v.vel.z, v.vel.x);
+        p.pos.x += (v.vel.x / vs) * 2.5; p.pos.z += (v.vel.z / vs) * 2.5;
+        v.vel.x *= 0.85; v.vel.z *= 0.85;
+        return true;
+      }
+    }
+    return false;
   }
 
   updatePed(p, dt, player) {
+    const y = () => heightAt(p.pos.x, p.pos.z);
     if (p.down > 0) {
       p.down -= dt;
-      if (p.down <= 0) { p.mesh.rotation.z = 0; p.mesh.userData.body.rotation.z = 0; }
+      this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1);
       return;
     }
     const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z, l = Math.hypot(dx, dz) || 1;
@@ -152,12 +233,13 @@ export class Traffic {
     let mx = tx - p.pos.x, mz = tz - p.pos.z;
     const d = Math.hypot(mx, mz);
     if (d < 1) {
-      const opts = p.to.edges.filter((e) => e !== p.edge && e.t !== 'motorway');
+      const opts = p.to.edges.filter((e) => e !== p.edge && !NO_WALK.has(e.t));
       const e = opts.length ? opts[Math.floor(Math.random() * opts.length)] : p.edge;
       const nTo = e.a === p.to ? e.b : e.a;
       p.from = p.to; p.to = nTo; p.edge = e;
       if (!e.drive) p.side = (Math.random() - 0.5) * Math.min(2, e.w * 0.5);
       else if (Math.abs(p.side) < 2) p.side = (Math.random() < 0.5 ? -1 : 1) * (e.w / 2 + 1.5);
+      this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, p.swing, p.bob);
       return;
     }
     let speed = p.speed;
@@ -165,43 +247,28 @@ export class Traffic {
     p.flee = Math.max(0, p.flee - dt);
     for (const v of this.vehicles) {
       const ox = p.pos.x - v.pos.x, oz = p.pos.z - v.pos.z;
+      if (Math.abs(ox) > 12 || Math.abs(oz) > 12) continue;
       const od = Math.hypot(ox, oz);
       const vs = v.absSpeed;
       if (od < 12 && vs > 6) {
         const app = (v.vel.x * ox + v.vel.z * oz) / (od * vs || 1);
         if (app > 0.6) { mx = ox / od + (-v.vel.z / vs) * 0.6; mz = oz / od + (v.vel.x / vs) * 0.6; speed = 4.5; p.flee = 0.6; }
       }
-      // atropello: se caen y se levantan a los pocos segundos
-      if (vs > 4 && Math.abs(v.lift || 0) < 1.5) {
-        const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-        const along = ox * fx + oz * fz, side = Math.abs(ox * -fz + oz * fx);
-        if (Math.abs(along) < v.t.L / 2 + 0.4 && side < v.t.W / 2 + 0.4) {
-          p.down = 3.5;
-          p.pos.x += (v.vel.x / vs) * 2.5; p.pos.z += (v.vel.z / vs) * 2.5;
-          p.mesh.rotation.z = 0;
-          p.mesh.userData.body.rotation.z = -Math.PI / 2 + 0.1;
-          p.mesh.position.set(p.pos.x, heightAt(p.pos.x, p.pos.z) + 0.3, p.pos.z);
-          v.vel.x *= 0.85; v.vel.z *= 0.85;
-          return;
-        }
-      }
     }
+    if (this.hitBy(p)) { this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1); return; }
     const ml = Math.hypot(mx, mz) || 1;
     const want = Math.atan2(mz, mx);
     p.heading += angDiff(p.heading, want) * Math.min(1, dt * 8);
     p.pos.x += (mx / ml) * speed * dt; p.pos.z += (mz / ml) * speed * dt;
-    p.mesh.position.set(p.pos.x, heightAt(p.pos.x, p.pos.z), p.pos.z);
-    p.mesh.rotation.y = -p.heading;
-    animatePerson(p.mesh, speed, dt);
+    stepWalk(p, speed, dt);
+    this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, p.swing, p.bob);
   }
 
   // el conductor que se baja cuando el jugador toma su carro
   spawnDriverOut(x, z) {
-    const e = randomEdgeAround(x, z, 0, 25, () => true);
-    if (!e) return;
-    const ped = { from: e.a, to: e.b, edge: e, side: e.drive ? e.w / 2 + 1.5 : 0, speed: 1.6, mesh: makePerson(), pos: { x, z }, heading: 0, down: 0, flee: 0 };
-    this.peds.push(ped);
-    this.scene.add(ped.mesh);
+    const h = this.crowd.add(randomLook());
+    if (!h) return;
+    if (!this.adoptPed({ h, pos: { x, z }, speed: 1.6 })) this.crowd.remove(h);
   }
 
   // iguanas del Parque Seminario
@@ -243,19 +310,43 @@ export class Traffic {
 
   update(dt, player) {
     const px = player.pos.x, pz = player.pos.z;
+    this.adapt(dt);
+    const dens = this.density();
+    const maxCars = Math.round(this.maxCars * dens.car * this.scale);
+    const maxPeds = Math.round(this.maxPeds * dens.ped * this.scale);
+    // al empezar, la ciudad ya está andando: se llenan las calles de una vez
+    if (!this.started) {
+      this.started = true;
+      for (let k = 0; k < 40; k++) {
+        if (this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length < maxCars) this.spawnCar(px, pz);
+        if (this.peds.length < maxPeds) this.spawnPed(px, pz);
+      }
+      for (let k = 0; k < 6; k++) this.life.spawnBus(px, pz);
+    }
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer = 0.35;
-      const ai = this.vehicles.filter((v) => v.driver === 'ai').length;
-      if (ai < this.maxCars) this.spawnCar(px, pz);
-      if (this.peds.length < this.maxPeds) { this.spawnPed(px, pz); this.spawnPed(px, pz); }
+      const ai = this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length;
+      if (ai < maxCars) this.spawnCar(px, pz);
+      if (this.peds.length < maxPeds) { this.spawnPed(px, pz); this.spawnPed(px, pz); }
+      // de noche (o si el teléfono va lento) sobran: se va el más lejano, fuera de la vista
+      if (this.peds.length > maxPeds + 1) {
+        let far = -1, fd = 75;
+        for (let i = 0; i < this.peds.length; i++) { const d = Math.hypot(this.peds[i].pos.x - px, this.peds[i].pos.z - pz); if (d > fd) { fd = d; far = i; } }
+        if (far >= 0) { this.crowd.remove(this.peds[far].h); this.peds.splice(far, 1); }
+      }
+      if (ai > maxCars + 1) {
+        let far = null, fd = 130;
+        for (const v of this.vehicles) if (v.driver === 'ai' && !v.metro) { const d = Math.hypot(v.pos.x - px, v.pos.z - pz); if (d > fd) { fd = d; far = v; } }
+        if (far) this.removeVehicle(far);
+      }
     }
     for (let i = this.vehicles.length - 1; i >= 0; i--) {
       const v = this.vehicles[i];
       const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
       if (v.driver === 'ai') {
         const alive = this.updateAI(v, dt, player);
-        if (!alive || d > 300 || (v.ai.stuck > 8 && d > 60)) this.removeVehicle(v);
+        if (!alive || d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > 60)) this.removeVehicle(v);
       } else if (v.driver === null) {
         if (d > 380) this.removeVehicle(v);
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
@@ -265,23 +356,52 @@ export class Traffic {
     for (let i = this.peds.length - 1; i >= 0; i--) {
       const p = this.peds[i];
       if (Math.hypot(p.pos.x - px, p.pos.z - pz) > 190) {
-        this.scene.remove(p.mesh); this.peds.splice(i, 1); continue;
+        this.crowd.remove(p.h); this.peds.splice(i, 1); continue;
       }
       this.updatePed(p, dt, player);
     }
+    this.life.update(dt, player, dens.ped, this.scale);
+    this.crowd.flush();
     this.updateIguanas(dt, player);
+  }
+
+  // si el promedio baja de ~30 cuadros por segundo, menos actores; si sobra, vuelven de a poco
+  adapt(dt) {
+    this.dtAvg += (dt - this.dtAvg) * 0.05;
+    if ((this.scaleTimer -= dt) > 0) return;
+    this.scaleTimer = 3;
+    if (this.dtAvg > 1 / 30 && this.scale > 0.5) this.scale = Math.max(0.5, this.scale - 0.1);
+    else if (this.dtAvg < 1 / 50 && this.scale < 1) this.scale = Math.min(1, this.scale + 0.1);
+  }
+
+  // estado para depurar desde la consola (window.__gye.traffic.stats())
+  stats() {
+    return {
+      cars: this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length,
+      peds: this.peds.length, crowd: this.crowd.n, scale: this.scale, ...this.life.stats(),
+    };
   }
 
   resolveCarCollisions() {
     const vs = this.vehicles;
+    // puntos de choque de cada vehículo en el mundo (el bus articulado incluye su cuerpo trasero)
+    for (const v of vs) {
+      const c = v._cp || (v._cp = []);
+      if (v.metro || v.type === 'metro') metroCircles(v, c);
+      else {
+        const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+        c.length = 0;
+        for (const o of v.circles) c.push(v.pos.x + fx * o, v.pos.z + fz * o);
+      }
+    }
     for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
       const a = vs[i], b = vs[j];
       const dd = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z);
-      if (dd > a.t.L / 2 + b.t.L / 2 + 1 || Math.abs(a.y - b.y) > 2) continue;
-      const afx = Math.cos(a.heading), afz = Math.sin(a.heading), bfx = Math.cos(b.heading), bfz = Math.sin(b.heading);
-      for (const oa of a.circles) for (const ob of b.circles) {
-        const ax = a.pos.x + afx * oa, az = a.pos.z + afz * oa, bx = b.pos.x + bfx * ob, bz = b.pos.z + bfz * ob;
-        let nx = ax - bx, nz = az - bz;
+      if (dd > a.t.L / 2 + b.t.L / 2 + (a.rear || b.rear ? 15 : 1) || Math.abs(a.y - b.y) > 2) continue;
+      const ca = a._cp, cb = b._cp;
+      let touched = false;
+      for (let ia = 0; ia < ca.length; ia += 2) for (let ib = 0; ib < cb.length; ib += 2) {
+        let nx = ca[ia] - cb[ib], nz = ca[ia + 1] - cb[ib + 1];
         const d = Math.hypot(nx, nz), min = a.r + b.r;
         if (d >= min || d < 1e-4) continue;
         nx /= d; nz /= d;
@@ -290,6 +410,7 @@ export class Traffic {
         const wa = mb / (ma + mb), wb = ma / (ma + mb);
         a.pos.x += nx * pen * wa; a.pos.z += nz * pen * wa;
         b.pos.x -= nx * pen * wb; b.pos.z -= nz * pen * wb;
+        touched = true;
         const rv = (a.vel.x - b.vel.x) * nx + (a.vel.z - b.vel.z) * nz;
         if (rv < 0) {
           const imp = -rv * 1.2;
@@ -302,10 +423,11 @@ export class Traffic {
           if (imp > 6) { if (a.ai) a.ai.stuck = 0; if (b.ai) b.ai.stuck = 0; }
         }
       }
-      a.sync(); b.sync();
+      if (touched) { a.sync(); b.sync(); }
     }
   }
 }
+
 
 function makeIguanaGeo() {
   const b = new Builder();

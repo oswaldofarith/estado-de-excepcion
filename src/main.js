@@ -84,7 +84,11 @@ async function boot() {
   await elevated.init();
   scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
-  traffic = new Traffic(scene, world, { cars: lowSpec ? 10 : 18, peds: lowSpec ? 18 : 34 });
+  // calles con vida: carros, peatones en las veredas, gente en parques y andenes, buses de la Metrovía
+  traffic = new Traffic(scene, world, {
+    cars: lowSpec ? 13 : 22, peds: lowSpec ? 22 : 40, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 2 : 4,
+    lowSpec, daynight, metro: places && places.metro,
+  });
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
   police = new Police(scene, world, traffic, landmarks, lowSpec);
   await police.load();

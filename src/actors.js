@@ -75,10 +75,55 @@ export function randomCarType(rnd = Math.random) {
   if (r < 0.93) return 'pickup';
   return 'bus';
 }
+// La geometría de cada tipo y color se arma una sola vez y se comparte: antes cada carro nuevo
+// armaba la suya y nunca se liberaba, y en un recorrido largo la memoria del celular iba creciendo.
+const bodyCache = new Map(), lightCache = new Map(), shadowCache = new Map();
+function carBodyGeo(type, color) {
+  const key = type + color;
+  let g = bodyCache.get(key);
+  if (!g) bodyCache.set(key, (g = buildCarBody(type, color)));
+  return g;
+}
 export function makeCarMesh(type, rnd = Math.random) {
   const t = CAR_TYPES[type];
-  const b = new Builder();
   const color = type === 'taxi' ? '#f6c90e' : type === 'bus' ? BUS_COLORS[Math.floor(rnd() * BUS_COLORS.length)] : CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)];
+  const { L, W } = t;
+  const mesh = new THREE.Mesh(carBodyGeo(type, color), matActor);
+  mesh.castShadow = true;
+  const g = new THREE.Group();
+  g.add(mesh);
+  // sombra falsa
+  let shg = shadowCache.get(type);
+  if (!shg) shadowCache.set(type, (shg = new THREE.PlaneGeometry(L * 1.05, W * 1.1)));
+  const sh = new THREE.Mesh(shg, shadowMat);
+  sh.rotation.x = -Math.PI / 2;
+  sh.position.y = 0.16;
+  g.add(sh);
+  g.userData.body = mesh;
+  // faros y luces traseras aparte, con su propio material, para que brillen de noche
+  let lg = lightCache.get(type);
+  if (!lg) {
+    const hy = type === 'bus' ? 0.8 : 0.75;
+    const fb = new Builder(), tb = new Builder();
+    for (const s of [-1, 1]) {
+      fb.addGeometry(PRIM.box, M(L / 2, hy, s * (W / 2 - 0.3), 0.08, 0.18, 0.36), '#ffffff');
+      tb.addGeometry(PRIM.box, M(-L / 2, hy + 0.03, s * (W / 2 - 0.25), 0.08, 0.16, 0.32), '#ffffff');
+    }
+    lightCache.set(type, (lg = { f: fb.build(), b: tb.build() }));
+  }
+  const front = new THREE.Mesh(lg.f, headMat), back = new THREE.Mesh(lg.b, tailMat);
+  mesh.add(front, back);
+  // cono de luz de los faros sobre la calle (solo se ve de noche)
+  const beam = new THREE.Mesh(beamGeo(L), beamMat);
+  beam.visible = false;
+  beam.renderOrder = 2;
+  mesh.add(beam);
+  g.userData.beam = beam;
+  return g;
+}
+function buildCarBody(type, color) {
+  const t = CAR_TYPES[type];
+  const b = new Builder();
   const glass = '#22313f';
   const { L, W, H } = t;
   if (type === 'bus') {
@@ -107,32 +152,7 @@ export function makeCarMesh(type, rnd = Math.random) {
   // ruedas
   const wx = type === 'bus' ? [L / 2 - 1.8, -L / 2 + 2.2] : [L / 2 - 0.85, -L / 2 + 0.85];
   for (const x of wx) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.36, s * (W / 2 - 0.05), 0.72, 0.28, 0.72, 0, Math.PI / 2), '#1a1a1a');
-  const mesh = new THREE.Mesh(b.build(), matActor);
-  mesh.castShadow = true;
-  const g = new THREE.Group();
-  g.add(mesh);
-  // sombra falsa
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(L * 1.05, W * 1.1), shadowMat);
-  sh.rotation.x = -Math.PI / 2;
-  sh.position.y = 0.16;
-  g.add(sh);
-  g.userData.body = mesh;
-  // faros y luces traseras aparte, con su propio material, para que brillen de noche
-  const hy = type === 'bus' ? 0.8 : 0.75;
-  const fb = new Builder(), tb = new Builder();
-  for (const s of [-1, 1]) {
-    fb.addGeometry(PRIM.box, M(L / 2, hy, s * (W / 2 - 0.3), 0.08, 0.18, 0.36), '#ffffff');
-    tb.addGeometry(PRIM.box, M(-L / 2, hy + 0.03, s * (W / 2 - 0.25), 0.08, 0.16, 0.32), '#ffffff');
-  }
-  const front = new THREE.Mesh(fb.build(), headMat), back = new THREE.Mesh(tb.build(), tailMat);
-  mesh.add(front, back);
-  // cono de luz de los faros sobre la calle (solo se ve de noche)
-  const beam = new THREE.Mesh(beamGeo(L), beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  mesh.add(beam);
-  g.userData.beam = beam;
-  return g;
+  return b.build();
 }
 const beamCache = new Map();
 function beamGeo(L) {
@@ -154,7 +174,7 @@ export class Vehicle {
     this.world = world;
     this.type = type;
     this.t = CAR_TYPES[type];
-    this.mesh = makeCarMesh(type, rnd);
+    this.mesh = (this.t.make || makeCarMesh)(type, rnd);
     this.pos = { x, z };
     this.y = heightAt(x, z);
     this.heading = heading; // adelante = (cos, sin) en (x,z)
@@ -173,7 +193,7 @@ export class Vehicle {
     this.el = null; // paso a desnivel o túnel en el que va (lo maneja elevated.js)
     this.lift = 0; // altura sobre (o bajo) el suelo
     const L = this.t.L;
-    this.circles = type === 'bus' ? [-3.8, -1.3, 1.3, 3.8] : [-L * 0.28, L * 0.28];
+    this.circles = this.t.circles || (type === 'bus' ? [-3.8, -1.3, 1.3, 3.8] : [-L * 0.28, L * 0.28]);
     this.r = this.t.W / 2 + 0.05;
     this.sync();
   }
@@ -289,5 +309,6 @@ export class Vehicle {
     // balanceo al girar
     const sp = this.speed;
     body.rotation.x = -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06;
+    if (this.t.onSync) this.t.onSync(this); // p. ej. el cuerpo trasero del bus articulado
   }
 }

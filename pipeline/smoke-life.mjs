@@ -1,0 +1,94 @@
+// Prueba de la vida de la ciudad (corre en GitHub Actions, con three instalado): una avenida con
+// tres estaciones de la Metrovía, calles transversales y un parque. Simula dos minutos y revisa que
+// los buses paren junto a los andenes, que haya gente en andenes, veredas y parque, que nadie
+// quede con posiciones NaN y que la multitud de instancias cuadre con las listas de peatones.
+// node pipeline/smoke-life.mjs
+const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
+  { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
+
+const THREE = await import('three');
+const { addRoads } = await import('../src/graph.js');
+const { Traffic } = await import('../src/traffic.js');
+const { DECK_H } = await import('../src/metrovia.js');
+
+// --- ciudad de prueba ---
+const roads = [{ t: 'primary', w: 14, n: 'Avenida', p: [] }];
+for (let x = -700; x <= 700; x += 50) roads[0].p.push(x, 0);
+for (let x = -600; x <= 600; x += 120) roads.push({ t: 'residential', w: 8, n: 'Calle', p: [x, -300, x, -150, x, 0, x, 150, x, 300] });
+for (const z of [-300, 300]) { const r = { t: 'residential', w: 8, n: 'Calle', p: [] }; for (let x = -600; x <= 600; x += 120) r.p.push(x, z); roads.push(r); }
+roads.push({ t: 'footway', w: 2, p: [-60, 40, 60, 40, 60, 120] });
+addRoads('test', roads);
+const park = { k: 'park', m: 1, p: [-110, 30, -30, 30, -30, 110, -110, 110] };
+const plaza = { k: 'plaza', m: 1, p: [30, -40, 90, -40, 90, -100, 30, -100] };
+const world = {
+  chunks: new Map([['test', { state: 'built', data: { areas: [park, plaza] } }]]),
+  blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null,
+};
+// estaciones al norte de la avenida (z negativa), la calzada queda a su +n: puertas lado 1
+const metro = [-240, 0, 240].map((x, i) => ({ n: 'Prueba ' + i, x, z: -(7 + 0.3 + 2.5), a: 0, l: 30, w: 5, d: 1, s: 1 }));
+const scene = new THREE.Scene();
+const daynight = { hour: 10 };
+const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro });
+const player = { pos: { x: 0, z: 40 }, vehicle: null };
+
+let bad = 0;
+const fail = (m) => { console.error('MAL:', m); bad++; };
+const dt = 1 / 30;
+let docks = 0, maxDocked = 0, maxWaiting = 0, maxPark = 0, maxPeds = 0, maxBuses = 0, maxCars = 0;
+const seen = new Set();
+let worst = 0, total = 0;
+const t0 = performance.now();
+for (let k = 0; k < 30 * 120; k++) {
+  // el jugador camina despacio por la avenida para que entren y salgan cosas del radio
+  player.pos.x = Math.sin(k / 3000) * 120;
+  const a = performance.now();
+  traffic.update(dt, player);
+  const ms = performance.now() - a;
+  total += ms; worst = Math.max(worst, ms);
+  const st = traffic.stats();
+  maxDocked = Math.max(maxDocked, st.docked); maxWaiting = Math.max(maxWaiting, st.waiting);
+  maxPark = Math.max(maxPark, st.park); maxPeds = Math.max(maxPeds, st.peds); maxBuses = Math.max(maxBuses, st.buses); maxCars = Math.max(maxCars, st.cars);
+  for (const b of traffic.life.buses) {
+    const D = b.dock;
+    if (D.st === 'dwell' && !seen.has(b.id + ':' + D.s.i + ':' + Math.floor(k / 600))) {
+      seen.add(b.id + ':' + D.s.i + ':' + Math.floor(k / 600));
+      if (D.t > 5.9) {
+        docks++;
+        const s = D.s, ox = b.pos.x - s.x, oz = b.pos.z - s.z;
+        const lat = ox * -s.uz + oz * s.ux, along = (ox * s.ux + oz * s.uz) * D.dir;
+        const want = D.sd * (s.w / 2 + 1.5);
+        console.log(`bus en ${s.n}: a lo largo ${along.toFixed(1)} m, de lado ${lat.toFixed(2)} m (ideal ${want.toFixed(2)}), rumbo ${(b.heading * 57.3).toFixed(0)}°`);
+        if (Math.abs(lat - want) > 1.2 || Math.abs(along - 3.6) > 3) fail('el bus paró lejos del andén');
+      }
+    }
+  }
+  // la multitud cuadra con las listas
+  const L = traffic.life;
+  const listed = traffic.peds.length + L.park.length + L.walkers.length + L.stations.reduce((n, s) => n + s.waiting.length, 0);
+  if (listed !== traffic.crowd.n) { fail(`multitud ${traffic.crowd.n} ≠ personas listadas ${listed} (cuadro ${k})`); break; }
+  const all = [...traffic.peds, ...L.park, ...L.walkers, ...L.stations.flatMap((s) => s.waiting)];
+  const idx = new Set(all.map((p) => p.h.i));
+  if (idx.size !== all.length || [...idx].some((i) => i < 0 || i >= traffic.crowd.n)) { fail('índices de la multitud repetidos o fuera de rango'); break; }
+}
+const m = traffic.crowd.parts.shirt.instanceMatrix.array;
+for (let i = 0; i < traffic.crowd.n * 16; i++) if (!Number.isFinite(m[i])) { fail('matriz de peatón con NaN'); break; }
+for (const v of traffic.vehicles) if (!Number.isFinite(v.pos.x + v.pos.z + v.heading)) fail('vehículo con NaN');
+// la gente del andén queda sobre el andén
+for (const s of traffic.life.stations) for (const p of s.waiting) if (!p.path && Math.abs(p.y - DECK_H - 0.04) > 0.01) fail('persona del andén a otra altura');
+
+console.log(`2 min simulados en ${((performance.now() - t0) / 1000).toFixed(1)} s · update ${(total / 3600).toFixed(2)} ms en promedio, ${worst.toFixed(1)} ms el peor`);
+console.log(`máximos: carros ${maxCars}, buses Metrovía ${maxBuses}, buses en andén ${maxDocked}, paradas ${docks}, peatones vereda ${maxPeds}, parque ${maxPark}, esperando ${maxWaiting}`);
+if (docks < 2) fail('los buses casi no pararon en las estaciones');
+if (maxWaiting < 3) fail('nadie espera en los andenes');
+if (maxPark < 4) fail('el parque está vacío');
+if (maxPeds < 10) fail('pocas personas en las veredas');
+if (maxCars < 8) fail('pocos carros');
+// de noche hay menos gente
+daynight.hour = 3;
+for (let k = 0; k < 30 * 40; k++) traffic.update(dt, player);
+console.log('a las 3 de la mañana:', JSON.stringify(traffic.stats()));
+if (traffic.stats().peds > 20) fail('de madrugada sigue la vereda llena');
+if (bad) process.exit(1);
+console.log('vida urbana: bien');

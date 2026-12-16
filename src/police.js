@@ -484,7 +484,7 @@ export class Police {
     this.aiSet.clear();
     for (const v of this.traffic.vehicles) if (v.driver === 'ai') this.aiSet.add(v);
     // atropellos cerca de la policía
-    for (const p of this.traffic.peds) {
+    for (const p of this.traffic.life ? this.traffic.peds.concat(this.traffic.life.park) : this.traffic.peds) {
       if (p.down > 3.3 && !p._pol) { p._pol = true; if (pv && Math.hypot(p.pos.x - px, p.pos.z - pz) < 8) this.crime(1, 'Atropellaste a un peatón frente a la policía', px, pz); }
       else if (p.down <= 0) p._pol = false;
     }
