@@ -1,8 +1,9 @@
 // Mundo: carga por chunks, mallas fusionadas, colisiones y agua.
 import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
+export { offsetLine };
 import { heightAt, hillsNear, setHills } from './terrain.js';
-import { addRoads, nearestEdge } from './graph.js';
+import { addRoads, removeRoads, nearestEdge } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 
 const DATA = './data/';
@@ -10,9 +11,11 @@ const COL = {
   ground: '#cdc6b4', groundHill: '#bdb49c', asphalt: '#4b4e54', major: '#45484e', sidewalk: '#bdb6a8',
   foot: '#d8cdb6', cycle: '#b8664f', steps: '#cdbb9c',
   park: '#86b56d', wood: '#4f8b4c', pitch: '#6eab52', parking: '#9b9b98', plaza: '#e0d7c4', pier: '#a2825e',
-  water: '#4f86b0',
+  water: '#4f86b0', apron: '#a3a49f', airfield: '#9cc47a', runway: '#3d4045', taxiway: '#55585c',
 };
-const AREA_Y = { wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, plaza: 0.05, pier: 0.35 };
+const AREA_Y = { airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
+// ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla
+const RIVER_RE = /Guayas|Daule/i;
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const FOOT = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor']);
@@ -50,6 +53,8 @@ export class World {
     this.waterPolys = [];
     this.frameBudget = 1;
     this.onChunkData = null;
+    this.regions = new Map(); // región (4x4 chunks) -> promesa con sus datos; se olvida cuando no se usa
+    this.mangrove = new Map(); // chunk -> [x, z, ...] del manglar del estero
 
     // fachadas: 4x4 ventanas por tile para que de noche no se enciendan todas igual
     const drawWin = (g, ox, oy) => {
@@ -102,6 +107,7 @@ export class World {
     };
     this.treeGeo = makeTreeGeo();
     this.palmGeo = makePalmGeo();
+    this.mangroveGeo = makeMangroveGeo();
   }
 
   async init() {
@@ -115,9 +121,10 @@ export class World {
     setHills(manifest.hills);
     this.buildWater(water);
     // suelo infinito de fondo
-    const far = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshLambertMaterial({ color: COL.ground }));
+    const B = this.bounds;
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(B.maxX - B.minX + 6000, B.maxZ - B.minZ + 6000), new THREE.MeshLambertMaterial({ color: COL.ground }));
     far.rotation.x = -Math.PI / 2;
-    far.position.y = -0.08;
+    far.position.set((B.minX + B.maxX) / 2, -0.08, (B.minZ + B.maxZ) / 2);
     this.scene.add(far);
   }
 
@@ -130,18 +137,26 @@ export class World {
     const rail = new Builder();
     const railC = new THREE.Color('#ece9e2');
     this.riverEdge = [];
+    this.riverSegs = new Map();
+    this.waterBoxes = [];
     for (const w of water) {
       addFlatPolygon(b, w.p, 0.02, '#ffffff');
       this.waterPolys.push(w.p);
+      let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+      for (let i = 0; i < w.p.length; i += 2) { x0 = Math.min(x0, w.p[i]); x1 = Math.max(x1, w.p[i]); z0 = Math.min(z0, w.p[i + 1]); z1 = Math.max(z1, w.p[i + 1]); }
+      this.waterBoxes.push({ p: w.p, x0, x1, z0, z1 });
       const n = w.p.length / 2;
-      const big = n > 60;
+      const big = !!w.n && RIVER_RE.test(w.n);
+      const estero = !big && n > 40;
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
         const x1 = w.p[i * 2], z1 = w.p[i * 2 + 1], x2 = w.p[j * 2], z2 = w.p[j * 2 + 1];
         if (onBorder(x1, z1, x2, z2)) continue;
         this.addSeg(this.waterSegs, x1, z1, x2, z2);
+        if (estero) this.addMangrove(x1, z1, x2, z2);
         if (big) {
           this.riverEdge.push([x1, z1, x2, z2]);
+          this.addSeg(this.riverSegs, x1, z1, x2, z2, 60);
           // baranda del malecón
           const len = Math.hypot(x2 - x1, z2 - z1);
           const ry = Math.atan2(-(z2 - z1), x2 - x1);
@@ -159,12 +174,46 @@ export class World {
   setRoofCap(y) { this.roofCap.value = y; }
 
   inWater(x, z) {
-    for (const p of this.waterPolys) if (pointInFlat(x, z, p)) return true;
+    for (const w of this.waterBoxes) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && pointInFlat(x, z, w.p)) return true;
     return false;
   }
 
-  addSeg(map, x1, z1, x2, z2) {
-    const S = 8;
+  // manglar: arbustos cada ~11 m del lado de tierra de la orilla del estero
+  addMangrove(x1, z1, x2, z2) {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    if (len < 4) return;
+    const ux = (x2 - x1) / len, uz = (z2 - z1) / len;
+    for (let s = hash2(x1, z1) * 11; s < len; s += 11) {
+      const px = x1 + ux * s, pz = z1 + uz * s;
+      // de los dos lados, el que queda fuera del agua
+      let ox = -uz * 3, oz = ux * 3;
+      if (this.inWater(px + ox, pz + oz)) { ox = -ox; oz = -oz; }
+      const x = px + ox * (0.6 + hash2(pz, px) * 0.5), z = pz + oz * (0.6 + hash2(pz, px) * 0.5);
+      const k = `${Math.floor(x / this.C)}_${Math.floor(z / this.C)}`;
+      let l = this.mangrove.get(k);
+      if (!l) this.mangrove.set(k, (l = []));
+      l.push(x, z);
+    }
+  }
+
+  // distancia al río más cercano (para el sonido de olas); busca solo en las celdas vecinas
+  riverDist(x, z) {
+    const S = 60;
+    let best = Infinity;
+    const i0 = Math.floor(x / S) - 2, j0 = Math.floor(z / S) - 2;
+    for (let i = i0; i <= i0 + 4; i++) for (let j = j0; j <= j0 + 4; j++) {
+      const l = this.riverSegs.get(i * 100003 + j);
+      if (!l) continue;
+      for (let k = 0; k < l.length; k += 4) {
+        const x1 = l[k], z1 = l[k + 1], dx = l[k + 2] - x1, dz = l[k + 3] - z1, l2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / l2));
+        best = Math.min(best, Math.hypot(x - x1 - dx * t, z - z1 - dz * t));
+      }
+    }
+    return best;
+  }
+
+  addSeg(map, x1, z1, x2, z2, S = 8) {
     const i0 = Math.floor((Math.min(x1, x2) - 2) / S), i1 = Math.floor((Math.max(x1, x2) + 2) / S);
     const j0 = Math.floor((Math.min(z1, z2) - 2) / S), j1 = Math.floor((Math.max(z1, z2) + 2) / S);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
@@ -265,15 +314,39 @@ export class World {
     // descarga lo que quedó lejos
     for (const [k, c] of this.chunks) {
       const d = Math.hypot((c.i + 0.5) * C - px, (c.j + 0.5) * C - pz);
-      if (d > R + C * 1.6 && c.state === 'built') this.unload(c);
+      if (d > R + C * 1.6 && c.state === 'built') { this.unload(c); this.pruneNeeded = true; }
     }
+    if (this.pruneNeeded) { this.pruneNeeded = false; this.pruneRegions(); }
   }
 
   get pending() { let n = 0; for (const c of this.chunks.values()) if (c.state !== 'built') n++; return n; }
 
+  // baja (una sola vez) la región que contiene al chunk
+  region(i, j) {
+    const R = this.manifest.region || 4;
+    const k = `${Math.floor(i / R)}_${Math.floor(j / R)}`;
+    let r = this.regions.get(k);
+    if (!r) {
+      r = { promise: fetch(`${DATA}regions/${k}.json`).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); }), used: 0 };
+      r.promise.catch(() => this.regions.delete(k));
+      this.regions.set(k, r);
+    }
+    return r;
+  }
+
+  // olvida las regiones que no tienen ningún chunk cargado (para que la memoria no crezca al recorrer la ciudad)
+  pruneRegions() {
+    const R = this.manifest.region || 4;
+    const live = new Set();
+    for (const c of this.chunks.values()) live.add(`${Math.floor(c.i / R)}_${Math.floor(c.j / R)}`);
+    for (const k of this.regions.keys()) if (!live.has(k)) this.regions.delete(k);
+  }
+
   async load(ch) {
     try {
-      const data = await fetch(`${DATA}chunks/${ch.key}.json`).then((r) => r.json());
+      const reg = await this.region(ch.i, ch.j).promise;
+      const data = reg[ch.key];
+      if (!data) throw new Error('sin datos');
       if (ch.state !== 'loading') return;
       ch.data = data;
       ch.state = 'data';
@@ -286,9 +359,10 @@ export class World {
   }
 
   unload(ch) {
+    removeRoads(ch.key);
     if (ch.group) {
       this.scene.remove(ch.group);
-      ch.group.traverse((o) => { if (o.geometry && o.geometry !== this.treeGeo && o.geometry !== this.palmGeo) o.geometry.dispose(); });
+      ch.group.traverse((o) => { if (o.geometry && o.geometry !== this.treeGeo && o.geometry !== this.palmGeo && o.geometry !== this.mangroveGeo) o.geometry.dispose(); });
     }
     this.chunks.delete(ch.key);
   }
@@ -362,6 +436,13 @@ export class World {
         addRibbon(flat, r.p, r.w, 0.085, COL.cycle, { hfn, step });
       } else if (FOOT.has(r.t)) {
         addRibbon(flat, r.p, r.w, 0.08, COL.foot, { hfn, step });
+      } else if (r.t === 'runway') {
+        // pista: asfalto oscuro, línea central discontinua y bordes blancos
+        addRibbon(roads, r.p, r.w, 0.07, COL.runway, { vScale: 30, caps: false });
+        for (const sd of [-1, 1]) addRibbon(flat, offsetLine(r.p, sd * (r.w / 2 - 1.2)), 0.9, 0.11, '#f1f1ee', { caps: false });
+      } else if (r.t === 'taxiway') {
+        addRibbon(flat, r.p, r.w, 0.065, COL.taxiway, {});
+        addRibbon(flat, r.p, 0.45, 0.1, '#e8c33a', { caps: false });
       }
     }
 
@@ -395,6 +476,7 @@ export class World {
         else {
           addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
           if (b.h < 16 && Math.hypot(cx - PENAS.x, cz - PENAS.z) < PENAS.r) addColonial(builds, b, base, top, cx, cz);
+          else if (b.s) addStorefront(builds, b, base, cx, cz);
         }
       }
       if (!b.r && !noSolid) {
@@ -448,6 +530,21 @@ export class World {
       mk(round, this.treeGeo);
       mk(palms, this.palmGeo);
     }
+    // palmeras de las avenidas y manglar del estero
+    const inst = (flatList, geo, sMin, sVar) => {
+      if (!flatList || !flatList.length) return;
+      const n = flatList.length / 2;
+      const im = new THREE.InstancedMesh(geo, this.mat.tree, n);
+      for (let i = 0; i < n; i++) {
+        const x = flatList[i * 2], z = flatList[i * 2 + 1], h = hash2(x, z), sc = sMin + h * sVar;
+        im.setMatrixAt(i, M(x, heightAt(x, z), z, sc, sc * (0.9 + h * 0.25), sc, h * 10));
+      }
+      im.castShadow = true;
+      im.computeBoundingSphere();
+      group.add(im);
+    };
+    inst(d.palms, this.palmGeo, 0.95, 0.35);
+    inst(this.mangrove.get(ch.key), this.mangroveGeo, 0.8, 0.6);
 
     this.scene.add(group);
     ch.group = group;
@@ -558,6 +655,58 @@ function makeTreeGeo() {
   b.addGeometry(PRIM.ico, M(0.9, 5.6, 0.4, 3.4, 3, 3.4, 0.7), '#4f9443');
   return b.build();
 }
+// manglar: matas bajas y anchas, verde oscuro, sobre raíces
+function makeMangroveGeo() {
+  const b = new Builder();
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + 0.4;
+    b.addGeometry(PRIM.box, M(Math.cos(a) * 0.9, 0.5, Math.sin(a) * 0.9, 0.18, 1.3, 0.18, 0, Math.sin(a) * 0.5, -Math.cos(a) * 0.5), '#5b4a36');
+  }
+  b.addGeometry(PRIM.ico, M(0, 2.3, 0, 4.6, 2.4, 4.2), '#2f6234');
+  b.addGeometry(PRIM.ico, M(1.3, 2.9, -0.6, 3.2, 2.0, 3.0, 0.8), '#3a713a');
+  b.addGeometry(PRIM.ico, M(-1.2, 2.7, 0.8, 2.8, 1.8, 2.8, 1.7), '#2a5a30');
+  return b.build();
+}
+
+// línea paralela a una polilínea, a una distancia d (positiva hacia la izquierda)
+function offsetLine(p, d) {
+  const out = [];
+  const n = p.length / 2;
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
+    const dx = p[b * 2] - p[a * 2], dz = p[b * 2 + 1] - p[a * 2 + 1];
+    const l = Math.hypot(dx, dz) || 1;
+    out.push(p[i * 2] - (dz / l) * d, p[i * 2 + 1] + (dx / l) * d);
+  }
+  return out;
+}
+
+// locales de la Víctor Emilio Estrada: toldo de color y letrero hacia la calle
+const TOLDO = ['#d1495b', '#00798c', '#edae49', '#30638e', '#3bb273', '#7768ae', '#f78154', '#2b2d42'];
+function addStorefront(b, bld, base, cx, cz) {
+  const obb = orientedBox(bld.p);
+  if (obb.L > 40) return;
+  const e = nearestEdge(cx, cz, 40, (e) => e.drive);
+  // el frente es el lado (de los cuatro) que mira a la calle
+  let ux = obb.ux, uz = obb.uz, half = obb.Wd / 2, span = obb.L;
+  const vx = -obb.uz, vz = obb.ux;
+  let fx = vx, fz = vz;
+  if (e) {
+    const mx = (e.a.x + e.b.x) / 2 - cx, mz = (e.a.z + e.b.z) / 2 - cz;
+    const along = mx * obb.ux + mz * obb.uz, across = mx * vx + mz * vz;
+    if (Math.abs(along) / obb.L > Math.abs(across) / obb.Wd) { fx = obb.ux * Math.sign(along); fz = obb.uz * Math.sign(along); half = obb.L / 2; span = obb.Wd; ux = vx; uz = vz; }
+    else { fx = vx * Math.sign(across || 1); fz = vz * Math.sign(across || 1); }
+  }
+  const h = hash2(cx, cz);
+  const ry = -Math.atan2(uz, ux);
+  const col = TOLDO[Math.floor(h * TOLDO.length)];
+  const ax = obb.cx + fx * (half + 0.8), az = obb.cz + fz * (half + 0.8);
+  b.addGeometry(PRIM.box, M(ax, base + 3.1, az, span * 0.86, 0.14, 1.7, ry), col);
+  b.addGeometry(PRIM.box, M(ax + fx * 0.8, base + 2.85, az + fz * 0.8, span * 0.86, 0.5, 0.08, ry), col);
+  // letrero sobre el toldo
+  b.addGeometry(PRIM.box, M(obb.cx + fx * (half + 0.12), base + 3.9, obb.cz + fz * (half + 0.12), span * 0.6, 0.9, 0.12, ry), h > 0.5 ? '#fdf6e3' : '#222831');
+}
+
 function makePalmGeo() {
   const b = new Builder();
   b.addGeometry(PRIM.cyl6, M(0, 4, 0, 0.45, 8, 0.45), '#8a7457');
