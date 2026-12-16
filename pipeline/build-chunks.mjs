@@ -13,6 +13,7 @@ import { north4 } from './north4.mjs';
 import { south } from './south.mjs';
 import { south2 } from './south2.mjs';
 import { west } from './west.mjs';
+import { coastWater } from './coast.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -259,6 +260,16 @@ for (const r of rels) {
   if (!k) continue;
   const outers = r.members.filter((m) => m.type === 'way' && m.role !== 'inner').map((m) => m.ref);
   for (const ring of assembleRings(outers)) addArea(k, ring, areaName(r.id, t), k === 'campus' ? eduType(t) : undefined);
+}
+// el agua del sur (Trinitaria, el Puerto Marítimo y el Guasmo Sur): en OSM es línea de costa, no polígono
+for (const box of [
+  { south: -2.2950, west: -79.9400, north: -2.2550, east: -79.8668 },
+  { south: -2.2550, west: -79.9400, north: -2.2030, east: -79.8900 },
+]) {
+  for (const w of coastWater({ ways, P, proj, box })) {
+    water.push({ p: flat(w.p), b: w.b });
+    occAreas.push({ kind: 'water', ring: w.p, bare: false });
+  }
 }
 const inCampus = (x, z) => {
   let best = null;
@@ -1282,6 +1293,12 @@ function freeRect(ring) {
     if (g.length) w.g = g;
   }
   console.log('aberturas de puentes en la orilla:', gaps);
+  // el agua sacada de la línea de costa: los lados sobre el recuadro del corte no son orilla
+  for (const w of water) {
+    if (!w.b) continue;
+    if (w.b.length) w.g = (w.g || []).concat(w.b.flatMap((i) => [i, 0, 1]));
+    delete w.b;
+  }
 }
 
 // ---------- norte: Garzota, Alborada, Sauces y los puentes (modelos hechos a mano en src/sauces.js) ----------
