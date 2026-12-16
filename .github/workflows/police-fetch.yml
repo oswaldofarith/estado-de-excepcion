@@ -2,11 +2,6 @@ name: Descargar puestos policiales OSM
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, retenes]
-    paths:
-      - 'pipeline/fetch-police.mjs'
-      - '.github/workflows/police-fetch.yml'
 
 permissions:
   contents: write
