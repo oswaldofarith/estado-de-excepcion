@@ -2,7 +2,10 @@
 // sin NaN, cuántos triángulos tiene cada uno, que blanco, negro, gris y plateado sean 60 % o más,
 // que los eléctricos aceleren más rápido y que las geometrías se liberen al quitar carros.
 // node pipeline/smoke-cars.mjs
-globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => null, style: {} }) };
+const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
+  { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 await import('three');
 const { Vehicle, CAR_TYPES } = await import('../src/actors.js');
 const { MODELS, randomModelType, releaseCarMesh, carModelStats, modelLabel } = await import('../src/carmodels.js');
