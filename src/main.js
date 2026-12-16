@@ -75,12 +75,13 @@ const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs, places, sectors] = await Promise.all([
+  const [pois, aerovia, stairs, places, sectors, metroRoutes] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     fetch('./data/places.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/sectors.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
   ]);
   await elevated.init();
   scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
@@ -88,7 +89,7 @@ async function boot() {
   // calles con vida: carros, peatones en las veredas, gente en parques y andenes, buses de la Metrovía
   traffic = new Traffic(scene, world, {
     cars: lowSpec ? 13 : 22, peds: lowSpec ? 22 : 40, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 2 : 4,
-    lowSpec, daynight, metro: places && places.metro,
+    lowSpec, daynight, metro: places && places.metro, metroRoutes,
   });
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
   police = new Police(scene, world, traffic, landmarks, lowSpec);

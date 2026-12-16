@@ -1,6 +1,9 @@
-// Bus articulado de la Metrovía (diseño propio, formas simplificadas): cuerpo delantero largo,
-// fuelle y cuerpo trasero que sigue al delantero como un remolque. Blanco con las franjas verde
-// azulado y verde de las estaciones (metrovia.js), puertas a los dos lados y letrero de ruta.
+// Buses de la Metrovía (diseño propio, formas simplificadas, sin marcas):
+// · «metro»: el articulado azul de siempre: cuerpo delantero largo, fuelle y cuerpo trasero que
+//   sigue al delantero como un remolque, con franja blanca y puertas a los dos lados.
+// · «metro2_T1», «metro2_T2»…: los buses rígidos nuevos (2025/26, unos 13 m), blancos con una
+//   franja ancha del color de su troncal, aire acondicionado en el techo y ventanas grandes.
+//   Los colores de los buses nuevos son propios: no encontramos fotos claras de su pintura.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
@@ -9,78 +12,105 @@ import { headMat, tailMat, beamMat } from './fx.js';
 
 export const LF = 11.6; // cuerpo delantero
 export const LR = 6.8; // cuerpo trasero
-const W = 2.6, H = 3.2;
+const L2 = 12.8; // bus rígido nuevo
+const W = 2.6, H = 3.2, H2 = 3.35;
 const GAP = 0.55; // del borde de cada cuerpo al centro del fuelle
-const COL = { body: '#f2f4f3', band: '#1f7a8c', stripe: '#7fbf3f', glass: '#22313f', roof: '#d6dbde', door: '#3d4b55', bumper: '#2b3138', sign: '#ffb627' };
+const BLUE = { body: '#1f5fae', band: '#153f78', stripe: '#f2f4f3', glass: '#1c2733', roof: '#c9d1d8', door: '#2a3a4c', bumper: '#22272d', sign: '#ffb627' };
+export const TRUNK_COLORS = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a' };
+const NEW = (c) => ({ body: '#f4f6f6', band: c, stripe: c, glass: '#18222c', roof: '#dde2e5', door: '#33414d', bumper: '#262b31', sign: '#ffb627' });
 
 const matBus = new THREE.MeshLambertMaterial({ vertexColors: true });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 
-// una sola vez: la geometría se comparte entre todos los buses
-let GEO = null;
-function geos() {
-  if (GEO) return GEO;
-  const unit = (L, front) => {
-    const b = new Builder();
-    // caja con la franja baja y la línea verde
-    b.addGeometry(PRIM.box, M(0, 0.45 + (H - 0.45) / 2, 0, L, H - 0.45, W), COL.body);
-    b.addGeometry(PRIM.box, M(0, 0.62, 0, L + 0.02, 0.36, W + 0.02), COL.band);
-    b.addGeometry(PRIM.box, M(0, 1.02, 0, L + 0.02, 0.12, W + 0.02), COL.stripe);
-    // ventanas corridas
-    b.addGeometry(PRIM.box, M(front ? -0.3 : 0, 2.05, 0, L - (front ? 1.6 : 0.8), 0.95, W + 0.03), COL.glass);
-    // techo y aire acondicionado
-    b.addGeometry(PRIM.box, M(0, H + 0.02, 0, L - 0.3, 0.06, W - 0.2), COL.roof);
-    b.addGeometry(PRIM.box, M(front ? 1.2 : 0, H + 0.2, 0, 2.6, 0.32, 1.5), COL.roof);
-    // puertas a los dos lados (las estaciones pueden quedar a la izquierda o a la derecha)
-    const doors = front ? [L / 2 - 1.6, -0.6, -L / 2 + 1.4] : [0.6];
-    for (const u of doors) for (const s of [-1, 1]) {
-      b.addGeometry(PRIM.box, M(u, 1.45, s * (W / 2 + 0.015), 1.25, 2.1, 0.03), COL.door);
-      b.addGeometry(PRIM.box, M(u, 1.75, s * (W / 2 + 0.03), 1.05, 1.15, 0.02), COL.glass);
-    }
-    if (front) {
-      // parabrisas, letrero de ruta y parachoques
-      b.addGeometry(PRIM.box, M(L / 2 - 0.03, 1.85, 0, 0.1, 1.45, W - 0.25), COL.glass);
-      b.addGeometry(PRIM.box, M(L / 2 + 0.01, 2.85, 0, 0.06, 0.28, W - 0.6), COL.sign);
-      b.addGeometry(PRIM.box, M(L / 2 + 0.05, 0.42, 0, 0.14, 0.34, W), COL.bumper);
-    } else {
-      b.addGeometry(PRIM.box, M(-L / 2 - 0.03, 2.05, 0, 0.08, 0.8, W - 0.5), COL.glass);
-      b.addGeometry(PRIM.box, M(-L / 2 - 0.05, 0.42, 0, 0.14, 0.34, W), COL.bumper);
-    }
-    // ruedas
-    const wx = front ? [L / 2 - 2.1, -L / 2 + 1.9] : [-L / 2 + 2.2];
-    for (const x of wx) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.45, s * (W / 2 - 0.1), 0.9, 0.32, 0.9, 0, Math.PI / 2), '#1a1a1a');
-    // fuelle (va con el cuerpo trasero)
-    if (!front) b.addGeometry(PRIM.box, M(L / 2 + GAP, 1.75, 0, GAP * 2 + 0.2, H - 0.7, W - 0.12), '#2f343a');
-    return b.build();
-  };
-  const lights = (L, front) => {
-    const b = new Builder();
-    for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(front ? L / 2 + 0.06 : -L / 2 - 0.06, 0.8, s * (W / 2 - 0.3), 0.08, 0.2, 0.38), '#ffffff');
-    return b.build();
-  };
+function beamGeo(L) {
   const beam = new THREE.BufferGeometry();
-  {
-    const x0 = LF / 2 + 0.2, x1 = x0 + 24, hw = 7, y = 0.22;
-    beam.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-    beam.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-    beam.setIndex([0, 1, 2, 0, 2, 3]);
-    beam.computeVertexNormals();
-  }
-  GEO = {
-    front: unit(LF, true), rear: unit(LR, false),
-    head: lights(LF, true), tail: lights(LR, false), beam,
-    shF: new THREE.PlaneGeometry(LF * 1.04, W * 1.1).rotateX(-Math.PI / 2),
-    shR: new THREE.PlaneGeometry(LR * 1.06 + GAP * 2, W * 1.1).rotateX(-Math.PI / 2).translate(GAP * 0.8, 0, 0),
-  };
-  return GEO;
+  const x0 = L / 2 + 0.2, x1 = x0 + 24, hw = 7, y = 0.22;
+  beam.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
+  beam.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
+  beam.setIndex([0, 1, 2, 0, 2, 3]);
+  beam.computeVertexNormals();
+  return beam;
 }
 
-export function makeMetroMesh() {
-  const G = geos();
+// part: 'front' (delantero del articulado), 'rear' (trasero del articulado) o 'solo' (bus rígido)
+function unit(L, part, COL, Hh) {
+  const front = part !== 'rear', solo = part === 'solo';
+  const b = new Builder();
+  b.addGeometry(PRIM.box, M(0, 0.45 + (Hh - 0.45) / 2, 0, L, Hh - 0.45, W), COL.body);
+  if (solo) {
+    // franja ancha del color de la troncal bajo las ventanas y una delgada arriba
+    b.addGeometry(PRIM.box, M(0, 0.95, 0, L + 0.02, 0.7, W + 0.02), COL.band);
+    b.addGeometry(PRIM.box, M(0, Hh - 0.32, 0, L + 0.02, 0.1, W + 0.02), COL.stripe);
+  } else {
+    b.addGeometry(PRIM.box, M(0, 0.62, 0, L + 0.02, 0.36, W + 0.02), COL.band);
+    b.addGeometry(PRIM.box, M(0, 1.02, 0, L + 0.02, 0.12, W + 0.02), COL.stripe);
+  }
+  // ventanas corridas (más altas en los nuevos)
+  const gh = solo ? 1.15 : 0.95, gy = solo ? 2.08 : 2.05;
+  b.addGeometry(PRIM.box, M(front ? -0.3 : 0, gy, 0, L - (front ? 1.6 : 0.8), gh, W + 0.03), COL.glass);
+  // techo y aire acondicionado (los nuevos tienen dos equipos)
+  b.addGeometry(PRIM.box, M(0, Hh + 0.02, 0, L - 0.3, 0.06, W - 0.2), COL.roof);
+  for (const x of solo ? [2.6, -2.4] : [front ? 1.2 : 0]) b.addGeometry(PRIM.box, M(x, Hh + 0.2, 0, 2.6, 0.32, 1.5), COL.roof);
+  // puertas a los dos lados (las estaciones pueden quedar a la izquierda o a la derecha)
+  const doors = solo ? [L / 2 - 1.6, 0.4, -L / 2 + 2.2] : front ? [L / 2 - 1.6, -0.6, -L / 2 + 1.4] : [0.6];
+  for (const u of doors) for (const s of [-1, 1]) {
+    b.addGeometry(PRIM.box, M(u, 1.45, s * (W / 2 + 0.015), 1.25, 2.1, 0.03), COL.door);
+    b.addGeometry(PRIM.box, M(u, 1.75, s * (W / 2 + 0.03), 1.05, 1.15, 0.02), COL.glass);
+  }
+  if (front) {
+    // parabrisas, letrero de ruta y parachoques
+    b.addGeometry(PRIM.box, M(L / 2 - 0.03, 1.85, 0, 0.1, solo ? 1.65 : 1.45, W - 0.25), COL.glass);
+    b.addGeometry(PRIM.box, M(L / 2 + 0.01, Hh - 0.35, 0, 0.06, 0.28, W - 0.6), COL.sign);
+    b.addGeometry(PRIM.box, M(L / 2 + 0.05, 0.42, 0, 0.14, 0.34, W), COL.bumper);
+  }
+  if (!front || solo) {
+    b.addGeometry(PRIM.box, M(-L / 2 - 0.03, 2.05, 0, 0.08, 0.8, W - 0.5), COL.glass);
+    b.addGeometry(PRIM.box, M(-L / 2 - 0.05, 0.42, 0, 0.14, 0.34, W), COL.bumper);
+  }
+  // ruedas
+  const wx = solo ? [L / 2 - 2.4, -L / 2 + 3.0] : front ? [L / 2 - 2.1, -L / 2 + 1.9] : [-L / 2 + 2.2];
+  for (const x of wx) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.45, s * (W / 2 - 0.1), 0.9, 0.32, 0.9, 0, Math.PI / 2), '#1a1a1a');
+  // fuelle (va con el cuerpo trasero)
+  if (part === 'rear') b.addGeometry(PRIM.box, M(L / 2 + GAP, 1.75, 0, GAP * 2 + 0.2, Hh - 0.7, W - 0.12), '#2f343a');
+  return b.build();
+}
+function lights(L, x) {
+  const b = new Builder();
+  for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(x * (L / 2 + 0.06), 0.8, s * (W / 2 - 0.3), 0.08, 0.2, 0.38), '#ffffff');
+  return b.build();
+}
+
+// geometría compartida entre todos los buses de cada tipo
+const GEO = new Map();
+function geos(key) {
+  let g = GEO.get(key);
+  if (g) return g;
+  if (key === 'metro') {
+    g = {
+      front: unit(LF, 'front', BLUE, H), rear: unit(LR, 'rear', BLUE, H),
+      head: lights(LF, 1), tail: lights(LR, -1), beam: beamGeo(LF),
+      shF: new THREE.PlaneGeometry(LF * 1.04, W * 1.1).rotateX(-Math.PI / 2),
+      shR: new THREE.PlaneGeometry(LR * 1.06 + GAP * 2, W * 1.1).rotateX(-Math.PI / 2).translate(GAP * 0.8, 0, 0),
+    };
+  } else {
+    const ref = key.slice(7);
+    g = {
+      front: unit(L2, 'solo', NEW(TRUNK_COLORS[ref] || '#1f7a8c'), H2),
+      head: lights(L2, 1), tail: lights(L2, -1), beam: beamGeo(L2),
+      shF: new THREE.PlaneGeometry(L2 * 1.04, W * 1.1).rotateX(-Math.PI / 2),
+    };
+  }
+  GEO.set(key, g);
+  return g;
+}
+
+export function makeMetroMesh(type = 'metro') {
+  const G = geos(type);
   const g = new THREE.Group();
   const body = new THREE.Mesh(G.front, matBus);
   body.castShadow = true;
   body.add(new THREE.Mesh(G.head, headMat));
+  if (!G.rear) body.add(new THREE.Mesh(G.tail, tailMat));
   const beam = new THREE.Mesh(G.beam, beamMat);
   beam.visible = false;
   beam.renderOrder = 2;
@@ -88,6 +118,9 @@ export function makeMetroMesh() {
   const sh = new THREE.Mesh(G.shF, shadowMat);
   sh.position.y = 0.16;
   g.add(body, sh);
+  g.userData.body = body;
+  g.userData.beam = beam;
+  if (!G.rear) return g;
   // cuerpo trasero: hijo del grupo, se acomoda en cada cuadro (syncRear)
   const rear = new THREE.Group();
   const rb = new THREE.Mesh(G.rear, matBus);
@@ -98,8 +131,6 @@ export function makeMetroMesh() {
   rear.add(rb, rsh);
   rear.position.set(-(LF / 2 + GAP * 2 + LR / 2), 0, 0);
   g.add(rear);
-  g.userData.body = body;
-  g.userData.beam = beam;
   g.userData.rear = rear;
   return g;
 }
@@ -138,9 +169,9 @@ export function syncRear(v) {
 export function metroCircles(v, out) {
   const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
   out.length = 0;
-  for (const o of [-3.9, -1.3, 1.3, 3.9]) out.push(v.pos.x + fx * o, v.pos.z + fz * o);
+  for (const o of v.t.circles) out.push(v.pos.x + fx * o, v.pos.z + fz * o);
   const r = v.rear;
-  if (r) {
+  if (r && v.t.art) {
     const rx = Math.cos(r.h), rz = Math.sin(r.h);
     for (const o of [-2, 1.4]) out.push(r.x + rx * o, r.z + rz * o);
   }
@@ -149,5 +180,11 @@ export function metroCircles(v, out) {
 
 CAR_TYPES.metro = {
   L: LF, W, H, max: 22, acc: 5, grip: 7, turn: 1.0, mass: 5,
-  make: makeMetroMesh, onSync: syncRear, circles: [-3.9, -1.3, 1.3, 3.9],
+  make: makeMetroMesh, onSync: syncRear, circles: [-3.9, -1.3, 1.3, 3.9], art: true,
 };
+for (const ref of Object.keys(TRUNK_COLORS)) {
+  CAR_TYPES['metro2_' + ref] = {
+    L: L2, W, H: H2, max: 22, acc: 5.5, grip: 7, turn: 1.0, mass: 4.5,
+    make: makeMetroMesh, circles: [-4.6, -1.6, 1.6, 4.6], newBus: true,
+  };
+}

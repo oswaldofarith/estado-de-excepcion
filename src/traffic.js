@@ -159,7 +159,12 @@ export class Traffic {
       const o = this.life.steer(v, dt);
       if (o) { tx = o.x; tz = o.z; target = Math.min(target, o.v); }
     }
-    // frena si hay algo delante
+    return this.moveAI(v, dt, player, tx, tz, target);
+  }
+
+  // frena si hay algo delante y avanza hacia (tx, tz) a la velocidad deseada
+  moveAI(v, dt, player, tx, tz, target) {
+    const ai = v.ai;
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const reach = v.t.L * 0.5 + 16;
     const check = (x, z, rad, half = 2.1) => {
@@ -339,7 +344,7 @@ export class Traffic {
         if (this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length < maxCars) this.spawnCar(px, pz);
         if (this.peds.length < maxPeds) this.spawnPed(px, pz);
       }
-      for (let k = 0; k < 6; k++) this.life.spawnBus(px, pz);
+      for (let k = 0; k < 6; k++) this.life.spawnAny(px, pz);
     }
     this.timer -= dt;
     if (this.timer <= 0) {
@@ -363,7 +368,7 @@ export class Traffic {
       const v = this.vehicles[i];
       const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
       if (v.driver === 'ai') {
-        const alive = this.updateAI(v, dt, player);
+        const alive = v.route ? this.life.driveRoute(v, dt, player) : this.updateAI(v, dt, player);
         if (!alive || d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > 60)) this.removeVehicle(v);
       } else if (v.driver === null) {
         if (d > 380) this.removeVehicle(v);
@@ -405,7 +410,7 @@ export class Traffic {
     // puntos de choque de cada vehículo en el mundo (el bus articulado incluye su cuerpo trasero)
     for (const v of vs) {
       const c = v._cp || (v._cp = []);
-      if (v.metro || v.type === 'metro') metroCircles(v, c);
+      if (v.metro || String(v.type).startsWith('metro')) metroCircles(v, c);
       else {
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
         c.length = 0;

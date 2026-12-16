@@ -12,22 +12,22 @@ import { headMat, tailMat, beamMat } from './fx.js';
 // tx: también sale de taxi amarillo
 const LIST = [
   // ---- 100 % eléctricos ----
-  ['BYD Seal', 'f', 4.80, 1.88, 1.46, 1.2, { e: 1, max: 48, acc: 26 }],
-  ['BYD Sealion', 'u', 4.83, 1.93, 1.62, 1.1, { e: 1, max: 46, acc: 24, coupe: 1 }],
-  ['BYD Tang', 'x', 4.97, 1.95, 1.75, 0.7, { e: 1, max: 45, acc: 23, mass: 1.5 }],
-  ['BYD Yuan Plus', 'u', 4.46, 1.88, 1.62, 1.4, { e: 1, max: 42, acc: 22 }],
-  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 20 }],
-  ['Deepal S05', 'u', 4.62, 1.90, 1.60, 0.5, { e: 1, max: 42, acc: 22, coupe: 1 }],
-  ['Dongfeng Nammi', 'h', 4.02, 1.81, 1.57, 0.6, { e: 1, max: 36, acc: 19 }],
-  ['Dongfeng Vigo', 'u', 4.03, 1.81, 1.57, 0.5, { e: 1, max: 36, acc: 19 }],
-  ['GAC Aion UT', 'h', 4.27, 1.85, 1.58, 0.5, { e: 1, max: 38, acc: 20 }],
-  ['GAC Aion V', 'u', 4.61, 1.88, 1.69, 0.5, { e: 1, max: 42, acc: 22, box: 1 }],
-  ['Geely EX2', 'h', 4.14, 1.80, 1.57, 0.5, { e: 1, max: 37, acc: 19 }],
-  ['Geely EX5', 'u', 4.62, 1.90, 1.67, 0.6, { e: 1, max: 42, acc: 22 }],
-  ['Great Wall Ora 5', 'u', 4.47, 1.83, 1.65, 0.4, { e: 1, max: 40, acc: 21 }],
-  ['Kia EV2', 'u', 4.06, 1.80, 1.58, 0.4, { e: 1, max: 38, acc: 20, box: 1 }],
-  ['Kia EV5', 'u', 4.62, 1.88, 1.72, 0.5, { e: 1, max: 42, acc: 22, box: 1 }],
-  ['Omoda E5', 'u', 4.42, 1.83, 1.59, 0.5, { e: 1, max: 41, acc: 22 }],
+  ['BYD Seal', 'f', 4.80, 1.88, 1.46, 1.2, { e: 1, max: 48, acc: 15 }],
+  ['BYD Sealion', 'u', 4.83, 1.93, 1.62, 1.1, { e: 1, max: 46, acc: 14, coupe: 1 }],
+  ['BYD Tang', 'x', 4.97, 1.95, 1.75, 0.7, { e: 1, max: 45, acc: 13, mass: 1.5 }],
+  ['BYD Yuan Plus', 'u', 4.46, 1.88, 1.62, 1.4, { e: 1, max: 42, acc: 12 }],
+  ['BYD Yuan Pro', 'u', 4.31, 1.83, 1.67, 1.1, { e: 1, max: 38, acc: 11 }],
+  ['Deepal S05', 'u', 4.62, 1.90, 1.60, 0.5, { e: 1, max: 42, acc: 12, coupe: 1 }],
+  ['Dongfeng Nammi', 'h', 4.02, 1.81, 1.57, 0.6, { e: 1, max: 36, acc: 10.5 }],
+  ['Dongfeng Vigo', 'u', 4.03, 1.81, 1.57, 0.5, { e: 1, max: 36, acc: 10.5 }],
+  ['GAC Aion UT', 'h', 4.27, 1.85, 1.58, 0.5, { e: 1, max: 38, acc: 11 }],
+  ['GAC Aion V', 'u', 4.61, 1.88, 1.69, 0.5, { e: 1, max: 42, acc: 12, box: 1 }],
+  ['Geely EX2', 'h', 4.14, 1.80, 1.57, 0.5, { e: 1, max: 37, acc: 10.5 }],
+  ['Geely EX5', 'u', 4.62, 1.90, 1.67, 0.6, { e: 1, max: 42, acc: 12 }],
+  ['Great Wall Ora 5', 'u', 4.47, 1.83, 1.65, 0.4, { e: 1, max: 40, acc: 11.5 }],
+  ['Kia EV2', 'u', 4.06, 1.80, 1.58, 0.4, { e: 1, max: 38, acc: 11, box: 1 }],
+  ['Kia EV5', 'u', 4.62, 1.88, 1.72, 0.5, { e: 1, max: 42, acc: 12, box: 1 }],
+  ['Omoda E5', 'u', 4.42, 1.83, 1.59, 0.5, { e: 1, max: 41, acc: 12 }],
   // ---- combustión e híbridos ----
   ['Chery Arrizo 5', 's', 4.57, 1.82, 1.48, 2.2, { tx: 1 }],
   ['Chery Tiggo 2 Pro', 'u', 4.20, 1.76, 1.57, 3.0, {}],
@@ -39,7 +39,7 @@ const LIST = [
   ['Chevrolet Spark', 'h', 3.64, 1.60, 1.52, 3.2, { tiny: 1 }],
   ['Chevrolet Tracker', 'u', 4.27, 1.79, 1.63, 2.0, {}],
   ['Dongfeng Mage', 'u', 4.56, 1.86, 1.60, 0.8, { coupe: 1 }],
-  ['Ford F-150', 'p', 5.89, 2.03, 1.96, 0.6, { v8: 1, max: 38, acc: 16, mass: 1.75 }],
+  ['Ford F-150', 'p', 5.89, 2.03, 1.96, 0.6, { v8: 1, max: 38, acc: 15, mass: 1.75 }],
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
   ['Hyundai Sonata', 's', 4.90, 1.86, 1.45, 0.6, { max: 39, acc: 15 }],
@@ -102,10 +102,10 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     ev: !!o.e, hybrid: !!o.y, diesel: !!o.d, v8: !!o.v8,
   };
   // los pequeños tienen menos motor; los eléctricos, todo el empuje desde cero
-  const tiny = o.tiny ? 0.88 : 1;
+  const tiny = o.tiny ? 0.92 : 1;
   CAR_TYPES[id] = {
     L, W, H,
-    max: o.max || b.max * tiny,
+    max: o.max || b.max * (o.tiny ? 0.985 : 1),
     acc: o.acc || b.acc * tiny,
     grip: b.grip, turn: b.turn * (L < 4 ? 1.06 : L > 5.2 ? 0.92 : 1),
     mass: o.mass || b.mass * (o.e ? 1.1 : 1),

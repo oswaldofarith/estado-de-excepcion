@@ -38,7 +38,7 @@ for (const size of sizes) {
     // fuerza un bus de la Metrovía cerca y adelanta la simulación 40 s sin dibujar
     const sim = await page.evaluate(async () => {
       const g = window.__gye, T = g.traffic, P = g.player;
-      for (let k = 0; k < 3; k++) T.life.spawnBus(P.pos.x, P.pos.z, true);
+      for (let k = 0; k < 3; k++) T.life.spawnAny(P.pos.x, P.pos.z, true);
       const t0 = performance.now();
       let docked = 0;
       for (let k = 0; k < 800; k++) {
@@ -79,7 +79,9 @@ for (const size of sizes) {
     const g = window.__gye;
     // sin tráfico alrededor para que se vean solo los modelos
     for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
-    return g.showroom(0);
+    const n = g.showroom(0);
+    // y los buses de la Metrovía (articulado azul y los nuevos de cada troncal) en otra fila
+    return n + g.traffic.life.showBuses(g.player.pos.x + 26, g.player.pos.z + 30, Math.PI / 2);
   });
   for (const zoom of ['lejos', 'cerca']) {
     await page.waitForTimeout(2500);

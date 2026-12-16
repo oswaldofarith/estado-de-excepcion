@@ -30,7 +30,12 @@ const world = {
 const metro = [-240, 0, 240].map((x, i) => ({ n: 'Prueba ' + i, x, z: -(7 + 0.3 + 2.5), a: 0, l: 30, w: 5, d: 1, s: 1 }));
 const scene = new THREE.Scene();
 const daynight = { hour: 10 };
-const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro });
+// dos recorridos de troncal por la avenida, uno en cada sentido, que paran en las tres estaciones
+const east = [], west = [];
+for (let x = -700; x <= 700; x += 25) east.push(x, 0);
+for (let x = 700; x >= -700; x -= 25) west.push(x, 0);
+const metroRoutes = [{ ref: 'T2', name: 'Prueba este', st: [0, 1, 2], p: east }, { ref: 'T1', name: 'Prueba oeste', st: [0, 1, 2], p: west }];
+const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes });
 const player = { pos: { x: 0, z: 40 }, vehicle: null };
 
 let bad = 0;
@@ -39,6 +44,8 @@ const dt = 1 / 30;
 let docks = 0, maxDocked = 0, maxWaiting = 0, maxPark = 0, maxPeds = 0, maxBuses = 0, maxCars = 0;
 const seen = new Set();
 let worst = 0, total = 0;
+const routed = new Set(), types = new Set();
+let offRoute = 0, wrongWay = 0;
 const t0 = performance.now();
 for (let k = 0; k < 30 * 120; k++) {
   // el jugador camina despacio por la avenida para que entren y salgan cosas del radio
@@ -52,6 +59,12 @@ for (let k = 0; k < 30 * 120; k++) {
   maxPark = Math.max(maxPark, st.park); maxPeds = Math.max(maxPeds, st.peds); maxBuses = Math.max(maxBuses, st.buses); maxCars = Math.max(maxCars, st.cars);
   for (const b of traffic.life.buses) {
     const D = b.dock;
+    if (b.route) {
+      routed.add(b.id); types.add(b.type);
+      // fuera de las paradas va por su carril, cerca del recorrido
+      if (D.st === 'cruise' && Math.abs(b.pos.z) > 3.5 && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(b.pos.z));
+      if (Math.cos(b.heading) * (b.route.r.name === 'Prueba este' ? 1 : -1) < -0.5) wrongWay++;
+    }
     if (D.st === 'dwell' && !seen.has(b.id + ':' + D.s.i + ':' + Math.floor(k / 600))) {
       seen.add(b.id + ':' + D.s.i + ':' + Math.floor(k / 600));
       if (D.t > 5.9) {
@@ -80,6 +93,10 @@ for (const s of traffic.life.stations) for (const p of s.waiting) if (!p.path &&
 
 console.log(`2 min simulados en ${((performance.now() - t0) / 1000).toFixed(1)} s · update ${(total / 3600).toFixed(2)} ms en promedio, ${worst.toFixed(1)} ms el peor`);
 console.log(`máximos: carros ${maxCars}, buses Metrovía ${maxBuses}, buses en andén ${maxDocked}, paradas ${docks}, peatones vereda ${maxPeds}, parque ${maxPark}, esperando ${maxWaiting}`);
+console.log(`buses en troncal: ${routed.size} (${[...types].join(', ')}), lo más lejos del carril ${offRoute.toFixed(1)} m`);
+if (routed.size < 3) fail('casi no salieron buses por las troncales');
+if (offRoute > 0) fail('un bus se salió de su recorrido');
+if (wrongWay) fail('un bus iba al revés de su troncal');
 if (docks < 2) fail('los buses casi no pararon en las estaciones');
 if (maxWaiting < 3) fail('nadie espera en los andenes');
 if (maxPark < 4) fail('el parque está vacío');

@@ -1,9 +1,10 @@
 // Vida de la ciudad alrededor del jugador, aparte del tráfico de las calles (traffic.js):
-// buses articulados de la Metrovía que paran en las estaciones, gente esperando en los andenes
+// buses de la Metrovía que recorren sus troncales reales (metroroutes.json, sacado de
+// OpenStreetMap por pipeline/build-metro-routes.mjs) y paran en sus estaciones, gente esperando en los andenes
 // que sube y baja de los buses, y gente que pasea, conversa o se sienta en parques y plazas.
 // Todo aparece lejos de la cámara y se va cuando el jugador se aleja; las personas se dibujan
 // con la multitud de instancias de crowd.js.
-import { Vehicle } from './actors.js';
+import { Vehicle, CAR_TYPES } from './actors.js';
 import './metrobus.js'; // registra el tipo de vehículo «metro»
 import { DECK_H } from './metrovia.js';
 import { heightAt } from './terrain.js';
@@ -16,6 +17,41 @@ const PARK_Y = { park: 0.035, plaza: 0.05 };
 const RAMP = 7; // largo de la rampa del andén (como en metrovia.js)
 const DOCK = 2.6 / 2 + 0.2; // del borde del andén al centro del bus
 const STOP_AT = 3.6; // el centro del cuerpo delantero se detiene un poco pasado el centro del andén
+// qué parte de la flota de cada troncal ya son buses nuevos (la Troncal 1 cambió casi todos sus
+// articulados en 2026; en las demás siguen mandando los articulados azules)
+const NEW_SHARE = { T1: 0.8, T2: 0.25, T3: 0.25, T4: 1, EX: 0.4 };
+
+// ---------- recorridos de las troncales ----------
+function prepRoute(r) {
+  const p = r.p, n = p.length / 2, s = new Float32Array(n);
+  for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(p[2 * i] - p[2 * i - 2], p[2 * i + 1] - p[2 * i - 1]);
+  const R = { ref: r.ref, name: r.name, p, n, s, len: s[n - 1], st: new Set(r.st || []), samples: [] };
+  for (let d = 30; d < R.len - 80; d += 25) { const q = routeAt(R, d); R.samples.push(d, q.x, q.z); }
+  return R;
+}
+// punto y dirección a d metros del inicio del recorrido
+function routeAt(R, d) {
+  const { p, s, n } = R;
+  d = Math.max(0, Math.min(R.len - 0.01, d));
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m] <= d) lo = m; else hi = m; }
+  const sl = s[hi] - s[lo] || 1, t = (d - s[lo]) / sl;
+  const x0 = p[2 * lo], z0 = p[2 * lo + 1], x1 = p[2 * hi], z1 = p[2 * hi + 1];
+  return { x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, dx: (x1 - x0) / sl, dz: (z1 - z0) / sl, i: lo };
+}
+// el punto del recorrido más cercano a (x, z), buscando cerca del tramo anterior
+function project(R, x, z, i0) {
+  const { p, s, n } = R;
+  let best = Infinity, bs = 0, bi = i0;
+  for (let i = Math.max(0, i0 - 3); i < Math.min(n - 1, i0 + 14); i++) {
+    const ax = p[2 * i], az = p[2 * i + 1], ex = p[2 * i + 2] - ax, ez = p[2 * i + 3] - az;
+    const l2 = ex * ex + ez * ez || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2));
+    const d = Math.hypot(ax + ex * t - x, az + ez * t - z);
+    if (d < best) { best = d; bi = i; bs = s[i] + t * (s[i + 1] - s[i]); }
+  }
+  return { s: bs, i: bi, d: best };
+}
 
 // ---------- polígonos (arreglos planos x, z) ----------
 function bbox(p) {
@@ -40,7 +76,8 @@ export class CityLife {
     this.world = traffic.world;
     this.crowd = traffic.crowd;
     this.stations = (opts.metro || []).map((s, i) => ({ ...s, i, ux: Math.cos(s.a), uz: Math.sin(s.a), y: null, waiting: [], active: false, target: 0, next: 0 }));
-    this.maxBuses = opts.metroBuses ?? 3;
+    this.routes = (opts.metroRoutes || []).filter((r) => r.p && r.p.length >= 4).map(prepRoute);
+    this.maxBuses = opts.metroBuses ?? (this.routes.length ? 4 : 3);
     this.maxPark = opts.park ?? 20;
     this.buses = [];
     this.busId = 0;
@@ -108,6 +145,102 @@ export class CityLife {
     return v;
   }
 
+  // carril del bus en la calle por donde va el recorrido: al centro si es de un solo sentido,
+  // a la derecha si es de doble sentido
+  laneAt(x, z, dx, dz) {
+    let bd = 12, out = { lane: 1.8, major: true };
+    for (const e of edgesNear(x, z, 12)) {
+      if (!e.drive || e.steps) continue;
+      const ex = (e.b.x - e.a.x) / (e.len || 1), ez = (e.b.z - e.a.z) / (e.len || 1);
+      if (Math.abs(ex * dx + ez * dz) < 0.8) continue;
+      const q = distToEdge(e, x, z);
+      // la Metrovía va por su carril exclusivo, pegado al parterre central
+      if (q.d < bd) { bd = q.d; out = { lane: e.oneway ? 0 : 1.6, major: !!e.major }; }
+    }
+    return out;
+  }
+
+  // aparece un bus en algún punto de una troncal, lejos de la cámara, y la sigue hasta el final
+  spawnRouteBus(px, pz, force = false) {
+    const lo = force ? 35 : 115, hi = force ? 110 : 290, cands = [];
+    for (const r of this.routes) {
+      const S = r.samples;
+      for (let k = 0; k < S.length; k += 3) {
+        const ox = S[k + 1] - px, oz = S[k + 2] - pz;
+        if (Math.abs(ox) > hi || Math.abs(oz) > hi) continue;
+        const d = Math.hypot(ox, oz);
+        if (d > lo && d < hi) cands.push(r, S[k]);
+      }
+    }
+    for (let tries = 0; tries < 6 && cands.length; tries++) {
+      const k = Math.floor(Math.random() * (cands.length / 2)) * 2;
+      const r = cands[k], s = cands[k + 1];
+      const q = routeAt(r, s);
+      const L = this.laneAt(q.x, q.z, q.dx, q.dz);
+      const x = q.x - q.dz * L.lane, z = q.z + q.dx * L.lane;
+      if (this.world.elev && this.world.elev.near(x, z)) continue;
+      if (this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 24)) continue;
+      const type = Math.random() < (NEW_SHARE[r.ref] ?? 0.3) ? 'metro2_' + r.ref : 'metro';
+      const v = new Vehicle(this.world, type, x, z, Math.atan2(q.dz, q.dx));
+      v.driver = 'ai';
+      v.metro = true;
+      v.id = ++this.busId;
+      v.ai = { speed: 8, stuck: 0, lane: L.lane, major: L.major };
+      v.route = { r, s, i: q.i, lane: L.lane, want: L.lane, laneT: 1 };
+      v.dock = { st: 'cruise', s: null, last: null, scan: 0, t: 0 };
+      this.traffic.addVehicle(v);
+      this.buses.push(v);
+      return v;
+    }
+    return null;
+  }
+
+  spawnAny(px, pz, force = false) {
+    return this.routes.length ? this.spawnRouteBus(px, pz, force) : this.spawnBus(px, pz, force);
+  }
+
+  // todos los buses estacionados en fila (para mirarlos desde la consola: __gye.traffic.life.showBuses())
+  showBuses(x, z, h = 0) {
+    const types = ['metro', ...Object.keys(CAR_TYPES).filter((t) => t.startsWith('metro2_'))];
+    const fx = Math.cos(h), fz = Math.sin(h);
+    types.forEach((type, k) => {
+      const o = (k - (types.length - 1) / 2) * 5;
+      const v = new Vehicle(this.world, type, x - fz * o, z + fx * o, h);
+      this.traffic.addVehicle(v);
+    });
+    return types.length;
+  }
+
+  // un cuadro del bus que sigue su troncal; devuelve false cuando termina el recorrido lejos del jugador
+  driveRoute(v, dt, player) {
+    const R = v.route, r = R.r, ai = v.ai;
+    const pr = project(r, v.pos.x, v.pos.z, R.i);
+    R.i = pr.i; R.s = pr.s;
+    if ((R.laneT -= dt) <= 0) {
+      R.laneT = 1;
+      const q = routeAt(r, R.s + 6), L = this.laneAt(q.x, q.z, q.dx, q.dz);
+      R.want = L.lane; ai.major = L.major;
+    }
+    R.lane += (R.want - R.lane) * Math.min(1, dt * 0.7);
+    const a = routeAt(r, R.s + 7 + ai.speed * 0.8);
+    let tx = a.x - a.dz * R.lane, tz = a.z + a.dx * R.lane;
+    // más despacio en las curvas y al final del recorrido
+    const c0 = routeAt(r, R.s + 2), c1 = routeAt(r, R.s + 24);
+    const turn = Math.abs(angDiff(Math.atan2(c0.dz, c0.dx), Math.atan2(c1.dz, c1.dx)));
+    let target = ai.major ? 11 : 8;
+    target = Math.min(target, Math.max(3.2, 11.5 - turn * 9));
+    const rest = r.len - R.s;
+    if (rest < 40) {
+      target = Math.min(target, Math.max(0, rest - 5) * 0.5);
+      const pd = player ? Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z) : 999;
+      if (rest < 8 && pd > 90) return false;
+    }
+    // se arrima al andén de sus estaciones y se detiene
+    const o = this.steer(v, dt);
+    if (o) { tx = o.x; tz = o.z; target = Math.min(target, o.v); }
+    return this.traffic.moveAI(v, dt, player, tx, tz, target);
+  }
+
   // preferencia de los buses en un cruce: seguir derecho por la avenida, hacia otra estación
   edgeWeight(node, dout) {
     const fx = Math.cos(dout), fz = Math.sin(dout);
@@ -130,6 +263,7 @@ export class CityLife {
       D.scan = 0.25;
       for (const s of this.stations) {
         if (s === D.last) continue;
+        if (v.route && !v.route.r.st.has(s.i)) continue; // solo las estaciones de su troncal
         const ox = v.pos.x - s.x, oz = v.pos.z - s.z;
         if (Math.abs(ox) > 90 || Math.abs(oz) > 90) continue;
         const c = f.x * s.ux + f.z * s.uz;
@@ -424,7 +558,9 @@ export class CityLife {
     for (let i = this.buses.length - 1; i >= 0; i--) if (!this.traffic.vehicles.includes(this.buses[i]) || !this.buses[i].metro || this.buses[i].driver !== 'ai') this.buses.splice(i, 1);
     if ((this.timer -= dt) <= 0) {
       this.timer = 1.2;
-      if (this.buses.length < Math.round(this.maxBuses * Math.min(1, scale + 0.2))) this.spawnBus(px, pz);
+      if (this.buses.length < Math.round(this.maxBuses * Math.min(1, scale + 0.2))) {
+        this.spawnAny(px, pz);
+      }
     }
     this.updateStations(dt, px, pz, dens);
     this.updateWalkers(dt);
@@ -436,6 +572,7 @@ export class CityLife {
   stats() {
     return {
       buses: this.buses.length,
+      routed: this.buses.filter((b) => b.route).map((b) => `${b.route.r.ref} ${b.type} ${Math.round(b.route.s)}/${Math.round(b.route.r.len)}`),
       docked: this.buses.filter((b) => b.dock && b.dock.st === 'dwell').length,
       waiting: this.stations.reduce((n, s) => n + s.waiting.length, 0),
       park: this.park.length, walkers: this.walkers.length, areas: this.areas.length,
