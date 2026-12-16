@@ -70,10 +70,22 @@ export class Player {
           const want = Math.atan2(-input.moveY, input.moveX);
           const diff = angDiff(v.heading, want);
           const sp = v.speed;
-          if (Math.abs(diff) > 2.4 && sp < 4) { throttle = -mag; steer = Math.max(-1, Math.min(1, -angDiff(v.heading, want + Math.PI) * 2)); }
-          else { throttle = mag; steer = Math.max(-1, Math.min(1, diff * 2.2)); if (sp < 0) steer = -steer; }
+          // amortigua con el giro actual para no zigzaguear al enderezar
+          const yaw = angDiff(this.lastHeading ?? v.heading, v.heading) / Math.max(dt, 1e-3);
+          if (Math.abs(diff) > 2.4 && sp < 4) {
+            // apunta hacia atrás estando casi quieto: retrocede girando
+            throttle = -mag; steer = Math.max(-1, Math.min(1, -angDiff(v.heading, want + Math.PI) * 2));
+          } else if (Math.abs(diff) > 1.9 && sp > 9) {
+            // giro muy cerrado a buena velocidad: frena mientras dobla
+            throttle = -0.6; steer = Math.sign(diff);
+          } else {
+            throttle = mag * (Math.abs(diff) > 1.2 && sp > 14 ? 0.35 : 1);
+            steer = Math.max(-1, Math.min(1, diff * 2.4 - yaw * 0.22));
+            if (sp < 0) steer = -steer;
+          }
         } else { throttle = 0; steer = 0; }
       } else if (input.touchMode) { throttle = 0; steer = 0; }
+      this.lastHeading = v.heading;
       v.drive(dt, throttle, steer, input.brake);
       this.pos.x = v.pos.x; this.pos.z = v.pos.z;
       this.speed = v.absSpeed;

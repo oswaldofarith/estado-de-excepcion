@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
+import { headMat, tailMat, beamMat } from './fx.js';
 
 const matActor = new THREE.MeshLambertMaterial({ vertexColors: true });
 export { matActor };
@@ -103,11 +104,6 @@ export function makeCarMesh(type, rnd = Math.random) {
       b.addGeometry(PRIM.box, M(0, 0.75, -W / 2 - 0.01, 1.6, 0.12, 0.02), '#1e272e');
     }
   }
-  // luces
-  b.addGeometry(PRIM.box, M(L / 2, type === 'bus' ? 0.8 : 0.75, W / 2 - 0.3, 0.06, 0.18, 0.35), '#fffbe0');
-  b.addGeometry(PRIM.box, M(L / 2, type === 'bus' ? 0.8 : 0.75, -W / 2 + 0.3, 0.06, 0.18, 0.35), '#fffbe0');
-  b.addGeometry(PRIM.box, M(-L / 2, type === 'bus' ? 0.8 : 0.78, W / 2 - 0.25, 0.06, 0.16, 0.3), '#c0392b');
-  b.addGeometry(PRIM.box, M(-L / 2, type === 'bus' ? 0.8 : 0.78, -W / 2 + 0.25, 0.06, 0.16, 0.3), '#c0392b');
   // ruedas
   const wx = type === 'bus' ? [L / 2 - 1.8, -L / 2 + 2.2] : [L / 2 - 0.85, -L / 2 + 0.85];
   for (const x of wx) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.36, s * (W / 2 - 0.05), 0.72, 0.28, 0.72, 0, Math.PI / 2), '#1a1a1a');
@@ -121,6 +117,33 @@ export function makeCarMesh(type, rnd = Math.random) {
   sh.position.y = 0.16;
   g.add(sh);
   g.userData.body = mesh;
+  // faros y luces traseras aparte, con su propio material, para que brillen de noche
+  const hy = type === 'bus' ? 0.8 : 0.75;
+  const fb = new Builder(), tb = new Builder();
+  for (const s of [-1, 1]) {
+    fb.addGeometry(PRIM.box, M(L / 2, hy, s * (W / 2 - 0.3), 0.08, 0.18, 0.36), '#ffffff');
+    tb.addGeometry(PRIM.box, M(-L / 2, hy + 0.03, s * (W / 2 - 0.25), 0.08, 0.16, 0.32), '#ffffff');
+  }
+  const front = new THREE.Mesh(fb.build(), headMat), back = new THREE.Mesh(tb.build(), tailMat);
+  mesh.add(front, back);
+  // cono de luz de los faros sobre la calle (solo se ve de noche)
+  const beam = new THREE.Mesh(beamGeo(L), beamMat);
+  beam.visible = false;
+  beam.renderOrder = 2;
+  mesh.add(beam);
+  g.userData.beam = beam;
+  return g;
+}
+const beamCache = new Map();
+function beamGeo(L) {
+  if (beamCache.has(L)) return beamCache.get(L);
+  const x0 = L / 2 + 0.2, x1 = x0 + 22, hw = 6.5, y = 0.22;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.computeVertexNormals();
+  beamCache.set(L, g);
   return g;
 }
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
@@ -137,6 +160,13 @@ export class Vehicle {
     this.heading = heading; // adelante = (cos, sin) en (x,z)
     this.vel = { x: 0, z: 0 };
     this.steerVis = 0;
+    this.steerIn = 0;
+    this.pitchVis = 0;
+    this.grip = this.t.grip;
+    this.slip = 0;
+    this.accel = 0;
+    this.throttle = 0;
+    this.braking = false;
     this.ai = null;
     this.driver = null; // 'player' | 'ai' | null
     this.impact = 0;
@@ -148,41 +178,61 @@ export class Vehicle {
   get speed() { return this.vel.x * Math.cos(this.heading) + this.vel.z * Math.sin(this.heading); }
   get absSpeed() { return Math.hypot(this.vel.x, this.vel.z); }
 
-  // controles: throttle [-1..1], steer [-1..1], brake bool
+  // controles: throttle [-1..1], steer [-1..1], brake bool (freno de mano)
   drive(dt, throttle, steer, brake) {
     const t = this.t;
+    // el volante no salta: gira rápido hacia donde se pide y vuelve al centro todavía más rápido
+    const back = Math.abs(steer) < Math.abs(this.steerIn) || Math.sign(steer) !== Math.sign(this.steerIn);
+    const rate = (back ? 9 : 5.5) * dt;
+    this.steerIn += Math.max(-rate, Math.min(rate, steer - this.steerIn));
     const steps = Math.max(1, Math.ceil((this.absSpeed * dt) / 0.45));
     const h = dt / steps;
     this.impact = 0;
+    let accel = 0;
     for (let s = 0; s < steps; s++) {
-      const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
-      const rx = -fz, rz = fx;
+      let fx = Math.cos(this.heading), fz = Math.sin(this.heading);
       let vf = this.vel.x * fx + this.vel.z * fz;
-      let vl = this.vel.x * rx + this.vel.z * rz;
+      let vl = this.vel.x * -fz + this.vel.z * fx;
+      const vf0 = vf;
       // aceleración y frenos
       if (throttle > 0) {
-        if (vf < -0.5) vf += 28 * h * throttle; // frena yendo en reversa
-        else vf += t.acc * throttle * h * (1 - Math.max(0, vf) / t.max);
+        if (vf < -0.5) vf += 30 * h * throttle; // frena yendo en reversa
+        else vf += t.acc * throttle * h * (1 - Math.max(0, vf) / t.max) * (vf < 4 ? 1.25 : 1);
       } else if (throttle < 0) {
-        if (vf > 0.5) vf -= 26 * h * -throttle;
+        if (vf > 0.5) vf -= 28 * h * -throttle;
         else vf -= t.acc * 0.6 * -throttle * h * (1 + Math.min(0, vf) / 9);
-      } else vf -= vf * 0.7 * h; // rodadura
-      if (brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 14 * h);
-      vf -= vf * Math.abs(vf) * 0.0012 * h; // aire
-      // giro
+      } else vf -= vf * 0.75 * h + Math.sign(vf) * Math.min(Math.abs(vf), 0.6 * h); // rodadura y freno de motor
+      if (brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 13 * h);
+      vf -= vf * Math.abs(vf) * 0.0011 * h; // aire
+      accel += (vf - vf0) / dt;
+      this.vel.x = fx * vf - fz * vl;
+      this.vel.z = fz * vf + fx * vl;
+      // giro: menos sensible a alta velocidad para que no culebree
       const sp = Math.abs(vf);
-      const turnK = Math.min(1, sp / 5) / (1 + sp / 28);
+      const turnK = Math.min(1, sp / 4) / (1 + sp / 26);
       const dir = vf >= 0 ? 1 : -1;
-      this.heading += steer * t.turn * turnK * dir * h * (brake ? 1.35 : 1);
-      // agarre lateral (el freno de mano lo reduce para derrapar)
-      const grip = brake && sp > 8 ? 1.6 : t.grip;
-      vl *= Math.exp(-grip * h);
-      const nfx = Math.cos(this.heading), nfz = Math.sin(this.heading);
-      this.vel.x = nfx * vf + -nfz * vl;
-      this.vel.z = nfz * vf + nfx * vl;
+      const hand = brake && sp > 7;
+      this.heading += this.steerIn * t.turn * turnK * dir * h * (hand ? 1.55 : 1);
+      // agarre: la velocidad se alinea con la trompa conservando casi todo el impulso;
+      // con freno de mano el agarre cae y el carro derrapa (y se puede contravolantear)
+      const gripTarget = hand ? 1.3 : t.grip;
+      this.grip += (gripTarget - this.grip) * Math.min(1, h * (gripTarget > this.grip ? 2.2 : 14));
+      fx = Math.cos(this.heading); fz = Math.sin(this.heading);
+      vf = this.vel.x * fx + this.vel.z * fz;
+      vl = this.vel.x * -fz + this.vel.z * fx;
+      const lost = vl * (1 - Math.exp(-this.grip * h));
+      vl -= lost;
+      if (Math.abs(vf) > 0.5) vf += Math.sign(vf) * Math.abs(lost) * 0.82;
+      this.vel.x = fx * vf - fz * vl;
+      this.vel.z = fz * vf + fx * vl;
+      this.slip = Math.abs(vl);
       this.integrate(h);
     }
-    this.steerVis += (steer - this.steerVis) * Math.min(1, dt * 8);
+    this.accel = accel / steps;
+    this.throttle = throttle;
+    this.braking = brake || (throttle < 0 && this.speed > 0.5);
+    this.steerVis += (this.steerIn - this.steerVis) * Math.min(1, dt * 8);
+    this.pitchVis += (Math.max(-0.05, Math.min(0.05, this.accel * 0.004)) - this.pitchVis) * Math.min(1, dt * 6);
     this.sync();
   }
   integrate(h) {
@@ -226,7 +276,9 @@ export class Vehicle {
     const L = this.t.L / 2;
     const pitch = Math.atan2(heightAt(this.pos.x + fx * L, this.pos.z + fz * L) - heightAt(this.pos.x - fx * L, this.pos.z - fz * L), L * 2);
     const body = m.userData.body;
-    body.rotation.z = pitch;
+    body.rotation.z = pitch + this.pitchVis;
+    // los faros proyectan luz solo si alguien maneja
+    m.userData.beam.visible = this.driver !== null;
     // balanceo al girar
     const sp = this.speed;
     body.rotation.x = -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06;
