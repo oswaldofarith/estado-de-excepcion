@@ -5,10 +5,18 @@
 // más al norte Metrópolis 1 y 2, Veranda, La Perla y La Romareda con el puente Guayaquil–Daule hasta la entrada
 // de La Joya, al oeste el cementerio Jardines de Esperanza,
 // los cerros de Mapasingue, San Eduardo, San Felipe y Mirador del Norte hasta el borde oeste,
+// al oeste la Av. Barcelona, el Estadio Monumental, la Ciudad Deportiva, San Eduardo con sus túneles,
+// El Paraíso, la embajada de Estados Unidos y El Salitral en la Vía a la Costa,
 // al sur el Estadio Capwell, el Parque Forestal, el Barrio Centenario, La Saiba y el Mall del Sur,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 };
+export const BBOX = { south: -2.2400, west: -79.9630, north: -2.0420, east: -79.8420 };
+// Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
+export const FETCH = [
+  { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
+  // el oeste: de la Av. Barcelona y el Monumental hasta El Salitral, El Paraíso y los túneles de San Eduardo
+  { south: -2.2020, west: -79.9630, north: -2.1600, east: -79.9340 },
+];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
 export const KEEP = [
@@ -24,6 +32,10 @@ export const KEEP = [
   { south: -2.0800, west: -79.9270, north: -2.0505, east: -79.8960 },
   // La Joya (Daule), donde baja el puente Guayaquil–Daule
   { lat: -2.0480, lon: -79.9140, r: 420 },
+  // el oeste: Av. Barcelona, Monumental, Ciudad Deportiva, San Eduardo, la embajada, El Paraíso y los túneles
+  { south: -2.1995, west: -79.9500, north: -2.1620, east: -79.9200 },
+  // la Vía a la Costa hasta El Salitral
+  { south: -2.2010, west: -79.9620, north: -2.1880, east: -79.9500 },
   // Jardines de Esperanza, al oeste de la Av. Juan Tanca Marengo
   { south: -2.1380, west: -79.9335, north: -2.1240, east: -79.9195 },
   // las laderas de los cerros hasta el borde oeste: San Felipe y Mirador del Norte

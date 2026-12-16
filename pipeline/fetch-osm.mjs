@@ -1,9 +1,10 @@
 // Descarga los datos crudos de OpenStreetMap (ODbL) para el BBOX del prototipo.
 // Uso: node pipeline/fetch-osm.mjs  ->  pipeline/raw/osm.json
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { BBOX, OVERPASS } from './config.mjs';
+import { BBOX, FETCH, OVERPASS } from './config.mjs';
 
-const b = `${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}`;
+const b = '@B@'; // se repite por cada recuadro de FETCH
+const boxes = (FETCH || [BBOX]).map((k) => `${k.south},${k.west},${k.north},${k.east}`);
 // el teleférico (Aerovía) cruza a Durán: lo pedimos con un recuadro más amplio
 const wide = `${BBOX.south - 0.01},${BBOX.west},${BBOX.north + 0.01},${BBOX.east + 0.04}`;
 const query = `[out:json][timeout:300];
@@ -48,7 +49,7 @@ const query = `[out:json][timeout:300];
 );
 out body;
 >;
-out skel qt;`;
+out skel qt;`.split('\n').flatMap((l) => (l.includes(b) ? boxes.map((x) => l.replaceAll(b, x)) : [l])).join('\n');
 
 let lastErr;
 for (let round = 0; round < 4; round++) {

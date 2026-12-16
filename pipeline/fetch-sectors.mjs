@@ -1,6 +1,7 @@
 // Descarga de OpenStreetMap (ODbL) los nombres y contornos de sectores, ciudadelas, etapas y manzanas
 // para mostrar en la pantalla en qué sector va el jugador.
 // Uso: node pipeline/fetch-sectors.mjs  ->  pipeline/raw/sectors.json
+// El recuadro es BBOX de config.mjs (incluye el oeste: Av. Barcelona, San Eduardo, El Paraíso, El Salitral).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { BBOX, OVERPASS } from './config.mjs';
 
