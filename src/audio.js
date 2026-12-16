@@ -1,0 +1,184 @@
+// Sonido 100 % procedural con Web Audio: no usa grabaciones, así que no hay licencias de por medio.
+// Motor con cambios simulados, chirrido de llantas, golpes, pito, rumor de ciudad, olas del río,
+// pájaros de día y grillos de noche. Arranca con el toque de "Jugar" (iOS lo exige).
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export class CityAudio {
+  constructor() {
+    this.ctx = null;
+    this.muted = localStorage.getItem('gye-sound') === 'off';
+    this.hornOn = false;
+    this.birdT = 2; this.cricketT = 1; this.farHornT = 8; this.hitCool = 0;
+  }
+
+  // llamar dentro de un toque o clic
+  start() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = (this.ctx = new AC());
+    this.master = ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 0.8;
+    // un compresor suave evita picos cuando suenan varias cosas a la vez
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 4;
+    this.master.connect(comp).connect(ctx.destination);
+
+    // ruidos base (un segundo y medio en bucle)
+    this.white = this.noiseBuffer('white');
+    this.brown = this.noiseBuffer('brown');
+
+    // motor: diente de sierra + cuadrada una octava abajo, por un pasabajos
+    this.eng = ctx.createGain(); this.eng.gain.value = 0;
+    this.engF = ctx.createBiquadFilter(); this.engF.type = 'lowpass'; this.engF.Q.value = 3;
+    this.o1 = ctx.createOscillator(); this.o1.type = 'sawtooth';
+    this.o2 = ctx.createOscillator(); this.o2.type = 'square';
+    const g2 = ctx.createGain(); g2.gain.value = 0.5;
+    this.o1.connect(this.engF); this.o2.connect(g2).connect(this.engF);
+    this.engF.connect(this.eng).connect(this.master);
+    this.o1.start(); this.o2.start();
+
+    // llantas
+    this.skid = this.loop(this.white, 'bandpass', 1900, 9, 0);
+    // rumor de ciudad
+    this.city = this.loop(this.brown, 'lowpass', 380, 0.7, 0);
+    // río: ruido que sube y baja como olas
+    this.river = this.loop(this.white, 'lowpass', 700, 0.5, 0);
+    this.wavePhase = 0;
+
+    // pito: dos cuadradas desafinadas
+    this.horn = ctx.createGain(); this.horn.gain.value = 0;
+    const hf = ctx.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 1800;
+    for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(hf); o.start(); }
+    hf.connect(this.horn).connect(this.master);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!this.ctx) return;
+      if (document.hidden) this.ctx.suspend(); else this.ctx.resume();
+    });
+  }
+
+  noiseBuffer(kind) {
+    const ctx = this.ctx, n = Math.floor(ctx.sampleRate * 1.5);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+    }
+    return buf;
+  }
+
+  loop(buf, type, freq, q, vol) {
+    const ctx = this.ctx;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain(); g.gain.value = vol;
+    src.connect(f).connect(g).connect(this.master);
+    src.start(0, Math.random() * 1.4);
+    return { g, f };
+  }
+
+  setMuted(m) {
+    this.muted = m;
+    localStorage.setItem('gye-sound', m ? 'off' : 'on');
+    if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
+  }
+
+  // un sonido corto con envolvente
+  blip({ type = 'sine', f0, f1, dur, vol, at = 0, filter }) {
+    const ctx = this.ctx, t = ctx.currentTime + at;
+    const o = ctx.createOscillator(); o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur / 4));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = o.connect(g);
+    if (filter) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = filter; node = g.connect(fl); }
+    node.connect(this.master);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  thud(strength) {
+    const ctx = this.ctx, t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = this.brown;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260 + strength * 30;
+    const g = ctx.createGain();
+    const v = clamp(strength / 14, 0.15, 1) * 1.4;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    src.connect(f).connect(g).connect(this.master);
+    src.start(t, Math.random()); src.stop(t + 0.4);
+    this.blip({ type: 'triangle', f0: 120, f1: 45, dur: 0.25, vol: v * 0.5 });
+  }
+
+  // h: 0 a 24; nearRiver en metros
+  update(dt, { vehicle, night, nearRiver }) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime, S = (p, v, k = 0.08) => p.setTargetAtTime(v, t, k);
+
+    // ---- motor ----
+    if (vehicle) {
+      const sp = vehicle.absSpeed, max = vehicle.t.max;
+      // cinco cambios: las revoluciones suben dentro de cada cambio y caen al pasar al siguiente
+      const r = clamp(sp / max, 0, 1) * 5;
+      const gear = Math.min(4, Math.floor(r));
+      const inGear = r - gear;
+      const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
+      const rpm = 0.18 + inGear * 0.62 + (gear === 0 ? inGear * 0.1 : 0.12) + load * 0.08;
+      const big = vehicle.type === 'bus' || vehicle.type === 'pickup' ? 0.7 : 1;
+      const f = (34 + rpm * 120) * big;
+      S(this.o1.frequency, f, 0.05);
+      S(this.o2.frequency, f / 2, 0.05);
+      S(this.engF.frequency, 300 + rpm * 900 + load * 900, 0.08);
+      S(this.eng.gain, 0.07 + load * 0.07 + rpm * 0.04, 0.1);
+      // llantas
+      const slip = vehicle.slip || 0;
+      const screech = sp > 4 ? clamp((slip - 2.2) / 6, 0, 1) + (vehicle.braking && sp > 9 ? 0.5 : 0) : 0;
+      S(this.skid.g.gain, clamp(screech, 0, 1) * 0.22, 0.05);
+      S(this.skid.f.frequency, 1600 + Math.sin(t * 13) * 180 + slip * 30, 0.05);
+      // golpes
+      this.hitCool -= dt;
+      if (vehicle.impact > 4 && this.hitCool <= 0) { this.thud(vehicle.impact); this.hitCool = 0.3; }
+    } else {
+      S(this.eng.gain, 0, 0.15);
+      S(this.skid.g.gain, 0, 0.05);
+    }
+    S(this.horn.gain, this.hornOn ? 0.12 : 0, 0.015);
+
+    // ---- ambiente ----
+    S(this.city.g.gain, 0.16 - night * 0.08, 0.5);
+    this.wavePhase += dt;
+    const w = 0.55 + 0.45 * Math.sin(this.wavePhase * 0.9) * Math.sin(this.wavePhase * 0.37 + 1);
+    const riverVol = clamp(1 - (nearRiver - 15) / 110, 0, 1);
+    S(this.river.g.gain, riverVol * (0.05 + w * 0.09), 0.3);
+    S(this.river.f.frequency, 500 + w * 500, 0.3);
+
+    // pájaros de día, grillos de noche
+    if (night < 0.5) {
+      this.birdT -= dt;
+      if (this.birdT <= 0) {
+        this.birdT = 2 + Math.random() * 6;
+        const base = 2600 + Math.random() * 1800, n = 2 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < n; i++) this.blip({ f0: base * (1 + Math.random() * 0.3), f1: base * (0.7 + Math.random() * 0.6), dur: 0.07 + Math.random() * 0.06, vol: 0.025 * (1 - night * 2), at: i * 0.11 });
+      }
+    } else {
+      this.cricketT -= dt;
+      if (this.cricketT <= 0) {
+        this.cricketT = 0.6 + Math.random() * 1.6;
+        const f = 4300 + Math.random() * 500;
+        for (let i = 0; i < 3; i++) this.blip({ type: 'triangle', f0: f, f1: f * 0.98, dur: 0.035, vol: 0.02 * night, at: i * 0.06 });
+      }
+    }
+    // pitos lejanos de vez en cuando
+    this.farHornT -= dt;
+    if (this.farHornT <= 0) {
+      this.farHornT = (night > 0.5 ? 18 : 7) + Math.random() * 14;
+      const f = 330 + Math.random() * 160, n = Math.random() < 0.4 ? 2 : 1;
+      for (let i = 0; i < n; i++) this.blip({ type: 'square', f0: f, f1: f, dur: 0.22, vol: 0.02, at: i * 0.3, filter: 900 });
+    }
+  }
+}

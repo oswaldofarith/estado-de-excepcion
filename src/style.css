@@ -17,6 +17,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 #hint.show { opacity: 1; }
 #attrib { position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(4px + env(safe-area-inset-bottom)); font-size: 11px; background: #fffc; color: #333; padding: 2px 6px; border-radius: 4px; pointer-events: auto; }
 #attrib a { color: #1a5a8a; }
+#corner { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(178px + env(safe-area-inset-top)); width: 166px; display: flex; gap: 6px; justify-content: center; pointer-events: auto; }
+#corner button { border: 0; border-radius: 16px; background: #0b2233bb; color: #fff; font: 700 14px system-ui, sans-serif; height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 5px; touch-action: manipulation; }
+#sunmoon { font-size: 16px; }
+#btn-sound.off { opacity: .55; }
+#btn-horn { right: calc(30px + env(safe-area-inset-right)); bottom: calc(210px + env(safe-area-inset-bottom)); }
 
 #touch { position: fixed; inset: 0; pointer-events: none; }
 #stick-zone { position: absolute; left: 0; bottom: 0; width: 50%; height: 65%; pointer-events: auto; touch-action: none; }
@@ -42,6 +47,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 
 @media (max-width: 700px) {
   #minimap { width: 112px; height: 112px; }
+  #corner { width: 118px; top: calc(128px + env(safe-area-inset-top)); }
+  #corner button { font-size: 12px; height: 28px; padding: 0 8px; }
   #street { font-size: 16px; }
   #toast { top: auto; bottom: calc(210px + env(safe-area-inset-bottom)); max-width: 80vw; font-size: 13px; }
   #speed { font-size: 24px; top: calc(52px + env(safe-area-inset-top)); }

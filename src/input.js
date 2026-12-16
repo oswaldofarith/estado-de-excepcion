@@ -3,7 +3,7 @@ export const input = {
   moveX: 0, moveY: 0, // ejes en pantalla: x derecha, y arriba (norte)
   throttle: 0, steer: 0, // modo clásico de teclado para el carro
   run: false, brake: false, touchMode: false, stickActive: false,
-  enterPressed: false, camPressed: false,
+  enterPressed: false, camPressed: false, timePressed: false, horn: false,
 };
 const keys = new Set();
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -14,6 +14,7 @@ addEventListener('keydown', (e) => {
   keys.add(e.code);
   if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'Enter') input.enterPressed = true;
   if (e.code === 'KeyC') input.camPressed = true;
+  if (e.code === 'KeyT') input.timePressed = true;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   input.touchMode = false;
 });
@@ -21,7 +22,7 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 let stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
-let bHeld = false;
+let bHeld = false, hornHeld = false;
 export function initTouch() {
   const zone = document.getElementById('stick-zone');
   const base = document.getElementById('stick-base');
@@ -65,6 +66,7 @@ export function initTouch() {
   btn('btn-enter', () => (input.enterPressed = true));
   btn('btn-b', () => (bHeld = true), () => (bHeld = false));
   btn('btn-cam', () => (input.camPressed = true));
+  btn('btn-horn', () => (hornHeld = true), () => (hornHeld = false));
   document.getElementById('touch').classList.remove('hidden');
 }
 
@@ -77,6 +79,7 @@ export function pollInput() {
   const m = Math.hypot(mx, my);
   if (m > 1) { mx /= m; my /= m; }
   input.moveX = mx; input.moveY = my;
+  input.horn = k('KeyH') || hornHeld;
   input.throttle = (up ? 1 : 0) - (down ? 1 : 0);
   input.steer = (right ? 1 : 0) - (left ? 1 : 0);
   input.run = k('ShiftLeft') || k('ShiftRight') || bHeld || (stick.id !== null && Math.hypot(stick.x, stick.y) > 0.92);
@@ -85,3 +88,5 @@ export function pollInput() {
 export function consumeEnter() { const v = input.enterPressed; input.enterPressed = false; return v; }
 export function consumeCam() { const v = input.camPressed; input.camPressed = false; return v; }
 export { isTouch };
+
+export function consumeTime() { const v = input.timePressed; input.timePressed = false; return v; }

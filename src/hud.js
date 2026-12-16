@@ -14,6 +14,15 @@ export class HUD {
     this.lastStreet = '';
     this.enterBtn = this.el('btn-enter');
     this.bBtn = this.el('btn-b');
+    this.hornBtn = this.el('btn-horn');
+    this.timeEl = this.el('time'); this.sunEl = this.el('sunmoon');
+    this.lastLabel = '';
+  }
+  setClock(label, isDay) {
+    if (label === this.lastLabel) return;
+    this.lastLabel = label;
+    this.timeEl.textContent = label;
+    this.sunEl.textContent = isDay ? '☀' : '☾';
   }
   show() { this.el('hud').classList.remove('hidden'); }
 
@@ -39,7 +48,11 @@ export class HUD {
         const d = Math.hypot(i.x - x, i.z - z);
         if (d < i.r && d < bd) { bd = d; best = i; }
       }
-      this.zone.textContent = best ? best.name : zoneName(x, z, this.world);
+      // sobre una escalinata: el número de escalón, como las placas pintadas de Las Peñas
+      const st = !player.vehicle && this.landmarks.stairAt ? this.landmarks.stairAt(x, z) : null;
+      this.zone.textContent = st ? `Escalón ${st.step} de ${st.steps}` : best ? best.name : zoneName(x, z, this.world);
+      if (st && st.step === st.steps && !this.topToast) { this.topToast = true; this.toast('<b>¡Llegaste a la cima!</b>Subiste los ${st.steps} escalones del Cerro Santa Ana.', 5); }
+      if (st && st.step < 20) this.topToast = false;
       if (best && best !== this.lastInfo) this.toast(`<b>${best.name}</b>${best.desc}`, 6);
       this.lastInfo = best;
     }
@@ -58,6 +71,7 @@ export class HUD {
       this.enterBtn.textContent = player.vehicle ? 'Bajar' : 'Subir';
       this.enterBtn.classList.toggle('dim', !player.vehicle && !player.near);
       this.bBtn.textContent = player.vehicle ? 'Freno' : 'Correr';
+      if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
     }
     this.mmTimer -= dt;
     if (this.mmTimer <= 0) { this.mmTimer = 0.1; this.drawMinimap(player); }
@@ -109,7 +123,7 @@ export class HUD {
   }
 }
 
-function riverDist(x, z, world) {
+export function riverDist(x, z, world) {
   let best = Infinity;
   for (const [x1, z1, x2, z2] of world.riverEdge || []) {
     const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1;
