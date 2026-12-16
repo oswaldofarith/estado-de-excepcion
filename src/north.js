@@ -8,6 +8,7 @@ import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
+import { Metrovia } from './metrovia.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -243,6 +244,8 @@ export class North {
     landmarks.pos.estero = boats.length ? [boats[0].x - 25, boats[0].z - 25] : ur;
     // La Garzota, Alborada, Sauces y los puentes (sauces.js)
     this.sauces = new Sauces(this, { sign, put, ccw });
+    // estaciones de la Metrovía (metrovia.js)
+    this.metrovia = new Metrovia(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

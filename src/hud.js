@@ -54,7 +54,7 @@ export class HUD {
       this.zone.textContent = tunnel || (st ? `Escalón ${st.step} de ${st.steps}` : best ? best.name : zoneName(x, z, this.world));
       if (st && st.step === st.steps && !this.topToast) { this.topToast = true; this.toast('<b>¡Llegaste a la cima!</b>Subiste los ${st.steps} escalones del Cerro Santa Ana.', 5); }
       if (st && st.step < 20) this.topToast = false;
-      if (best && best !== this.lastInfo) this.toast(`<b>${best.name}</b>${best.desc}`, 6);
+      if (best && best !== this.lastInfo && !(best.kind === 'metro' && player.vehicle)) this.toast(`<b>${best.name}</b>${best.desc}`, 6);
       this.lastInfo = best;
     }
     // velocidad
@@ -118,6 +118,12 @@ export class HUD {
         const ex = (px / d) * (W / 2 - 7), ez = (pz / d) * (W / 2 - 7);
         c.fillStyle = 'rgba(230,57,70,0.85)';
         c.beginPath(); c.arc(ex, ez, 3, 0, Math.PI * 2); c.fill();
+        continue;
+      }
+      if (i.kind === 'metro') {
+        // estación de la Metrovía: cuadradito azul con una M
+        c.fillStyle = '#1f6f8b'; c.fillRect(px - 5, pz - 5, 10, 10);
+        c.fillStyle = '#ffffff'; c.fillText('M', px, pz + 3.5);
         continue;
       }
       c.fillStyle = '#e63946';
