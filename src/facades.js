@@ -350,12 +350,12 @@ function makeAtlas() {
     for (let k = 0; k < 6; k++) { fill(C, `rgba(140,80,40,${0.15 + R() * 0.2})`, ox + R() * 230, oy + R() * 230, 10 + R() * 30, 8 + R() * 30); }
   };
   RT[2] = (ox, oy) => { // terraza con baldosa
-    fill(C, '#c97a55', ox, oy, 256, 256); tint(0.15, ox, oy, 256, 256);
+    fill(C, '#c28566', ox, oy, 256, 256); tint(0.15, ox, oy, 256, 256);
     for (let y = 0; y < 256; y += 16) for (let x = 0; x < 256; x += 16) fill(C, `rgba(${R() < 0.5 ? '255,255,255' : '0,0,0'},${R() * 0.08})`, ox + x, oy + y, 15, 15);
     for (let k = 0; k < 256; k += 16) { fill(C, '#b8aa98', ox + k, oy, 1, 256); fill(C, '#b8aa98', ox, oy + k, 256, 1); }
   };
   RT[3] = (ox, oy) => { // impermeabilizante oscuro con parches
-    fill(C, '#6e6e6a', ox, oy, 256, 256);
+    fill(C, '#9a9a92', ox, oy, 256, 256); tint(0.45, ox, oy, 256, 256);
     noise(ox, oy, 256, 256, 700, 0.12);
     for (let k = 0; k < 256; k += 32) light(0.07, ox, oy + k, 256, 2);
     for (let k = 0; k < 5; k++) fill(C, 'rgba(30,30,30,0.18)', ox + R() * 220, oy + R() * 220, 20 + R() * 30, 14 + R() * 20);
@@ -467,7 +467,7 @@ export function patchWalls(mat, roofCap) {
       .replace('#include <color_fragment>', `#if defined( USE_COLOR )
   diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, gyeTint);
 #endif`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= gyeLitC;')
+      .replace('#include <emissivemap_fragment>', '// de noche la pared recibe algo del resplandor de la ciudad\n  totalEmissiveRadiance = totalEmissiveRadiance * gyeLitC + totalEmissiveRadiance * diffuseColor.rgb * 0.16;')
       .replace('#include <opaque_fragment>', /* glsl */ `
   if (gyeGlass > 0.01) {
     float fr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.0);
@@ -475,7 +475,7 @@ export function patchWalls(mat, roofCap) {
   }
 #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'gye-walls-2';
+  mat.customProgramCacheKey = () => 'gye-walls-3';
 }
 
 // Material de techos y vallas: textura según la posición en el mundo (no necesita coordenadas)
