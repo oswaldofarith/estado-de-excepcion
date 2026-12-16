@@ -21,6 +21,8 @@ const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 const finite = (v) => [v.pos.x, v.pos.z, v.vel.x, v.vel.z, v.heading, v.yawRate].every(Number.isFinite);
 const dt = 1 / 60;
+// acelerador que mantiene la velocidad pedida (para medir curvas a velocidad constante)
+const hold = (v, target) => (v.speed < target - 0.3 ? 0.8 : v.speed > target + 0.3 ? -0.15 : 0.12);
 
 function car(type, speed = 0) {
   const v = new Vehicle(world, type, 0, 0, 0);
@@ -33,23 +35,23 @@ function maxSlip(type, speed, hand = false) {
   const v = car(type, speed);
   let m = 0, sl = false;
   for (let i = 0; i < 120; i++) {
-    v.drive(dt, speed > 0 ? 0.6 : 0, 1, hand);
+    v.drive(dt, hand ? 0 : hold(v, speed), 1, hand);
     m = Math.max(m, v.slip); sl = sl || v.sliding;
     if (!finite(v)) { fail(type + ' NaN en curva'); break; }
   }
   releaseCarMesh(v);
   return { m, sl };
 }
-// tiempo hasta llegar al 80 % del giro final, a 15 m/s
+// tiempo hasta llegar al 80 % del giro final, a 12 m/s constantes
 function yawTime(type) {
-  const v = car(type, 15);
-  const target = v.steerIn = 1;
-  let t = 0, ref = 0;
-  for (let i = 0; i < 240; i++) { v.drive(dt, 0.3, 1, false); ref = Math.max(ref, Math.abs(v.yawRate)); }
-  const v2 = car(type, 15);
-  for (t = 0; t < 4; t += dt) { v2.drive(dt, 0.3, 1, false); if (Math.abs(v2.yawRate) > ref * 0.8) break; }
+  const v = car(type, 12);
+  let ref = 0;
+  for (let i = 0; i < 300; i++) { v.drive(dt, hold(v, 12), 1, false); if (i > 200) ref = Math.max(ref, Math.abs(v.yawRate)); }
+  const v2 = car(type, 12);
+  let t = 0;
+  for (; t < 4; t += dt) { v2.drive(dt, hold(v2, 12), 1, false); if (Math.abs(v2.yawRate) > ref * 0.8) break; }
   releaseCarMesh(v); releaseCarMesh(v2);
-  return t + target * 0;
+  return t;
 }
 // metros para frenar de 25 m/s a 0
 function brakeDist(type) {
@@ -167,6 +169,7 @@ function runCarjack(withPolice, seed) {
   const v = car(sedan, 0); v.driver = 'ai';
   const player = { vehicle: null, pos: { x: 0, z: 3 } };
   const p = cj.eject(v, player);
+  const mood = p.mood;
   v.driver = 'player'; player.vehicle = v; player.pos = v.pos;
   const seen = new Set();
   for (let t = 0; t < 45; t += dt) {
@@ -180,7 +183,7 @@ function runCarjack(withPolice, seed) {
   }
   Math.random = rnd;
   releaseCarMesh(v);
-  return { mood: p.mood, states: [...seen], crimes, left: cj.list.length };
+  return { mood, states: [...seen], crimes, left: cj.list.length };
 }
 let reports = 0, protests = 0, flees = 0, crimeTotal = 0;
 for (let s = 1; s <= 24; s++) {

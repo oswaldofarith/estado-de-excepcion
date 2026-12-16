@@ -183,7 +183,7 @@ export function handling(t) {
     yawK: 11 / (0.55 + 0.45 * m), // qué tan rápido responde el giro (inercia)
     steerK: 1 / Math.sqrt(0.6 + 0.4 * m), // qué tan rápido gira el volante
     lat: t.grip * 2.05 * (t.ev ? 1.06 : 1) / Math.pow(tall, 0.35) / Math.pow(m, 0.12), // agarre lateral máximo (m/s²)
-    brakeK: 1.12 / (0.72 + 0.28 * m), // frenos
+    brakeK: 0.72 / (0.6 + 0.4 * m), // frenos: un sedán frena a ~20 m/s², un bus a menos de la mitad
     roll: tall, // cuánto se inclina en las curvas
     scrub: m > 2 ? 0.6 : 0.74, // impulso que conserva al alinearse mientras derrapa
   };
