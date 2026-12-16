@@ -90,3 +90,6 @@ export function consumeCam() { const v = input.camPressed; input.camPressed = fa
 export { isTouch };
 
 export function consumeTime() { const v = input.timePressed; input.timePressed = false; return v; }
+
+// al volver del mapa: se olvidan las teclas de una sola vez que se apretaron con el juego en pausa
+export function clearPresses() { input.enterPressed = input.camPressed = input.timePressed = false; }

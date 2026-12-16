@@ -19,6 +19,7 @@
       <div id="corner">
         <button id="clock" title="Adelantar una hora (T)"><span id="sunmoon">☀</span><span id="time">16:30</span></button>
         <button id="btn-sound" title="Sonido">🔊</button>
+        <button id="btn-map" title="Mapa de la ciudad (M)" aria-label="Mapa de la ciudad">🗺️<span class="lbl">Mapa</span></button>
       </div>
       <div id="toast"></div>
       <div id="hint"></div>
@@ -33,6 +34,25 @@
       <button id="btn-horn" class="tbtn small hidden">Pito</button>
     </div>
 
+    <div id="map" class="hidden" role="dialog" aria-label="Mapa de Guayaquil">
+      <canvas id="map-canvas"></canvas>
+      <div id="map-top">
+        <div id="map-title">Mapa de Guayaquil <span class="pause">· juego en pausa</span></div>
+        <div id="map-where"></div>
+        <div id="map-help">
+          <span class="tip-pc">Arrastra para moverte · rueda para acercar · clic para marcar un destino · <kbd>M</kbd> cierra</span>
+          <span class="tip-touch">Arrastra con un dedo · pellizca para acercar · toca para marcar un destino</span>
+        </div>
+      </div>
+      <button id="map-close" aria-label="Cerrar el mapa" title="Cerrar (M o Esc)">✕</button>
+      <div id="map-tools">
+        <button id="map-zin" aria-label="Acercar" title="Acercar (+)">+</button>
+        <button id="map-zout" aria-label="Alejar" title="Alejar (−)">−</button>
+        <button id="map-center" aria-label="Ir a mi posición" title="Ir a mi posición (C)">◎</button>
+      </div>
+      <div id="map-dest" class="hidden"><span id="map-dest-text"></span><button id="map-dest-clear">Quitar</button></div>
+    </div>
+
     <div id="start">
       <picture id="cover" aria-hidden="true">
         <source media="(max-aspect-ratio: 1/1)" type="image/webp" sizes="(max-aspect-ratio: 9/16) 56.25vh, 100vw" srcset="./portada/portada-vertical-720.webp 720w, ./portada/portada-vertical-1080.webp 1080w" />
@@ -44,8 +64,8 @@
       <div class="menu">
         <button id="play">Jugar</button>
         <div id="loading">Cargando el mapa…</div>
-        <p class="tip tip-pc"><kbd>WASD</kbd> moverte · <kbd>E</kbd> subir al carro · <kbd>Shift</kbd> correr</p>
-        <p class="tip tip-touch">Arrastra a la izquierda para moverte · botones a la derecha</p>
+        <p class="tip tip-pc"><kbd>WASD</kbd> moverte · <kbd>E</kbd> subir al carro · <kbd>Shift</kbd> correr · <kbd>M</kbd> mapa</p>
+        <p class="tip tip-touch">Arrastra a la izquierda para moverte · botones a la derecha · 🗺️ mapa</p>
         <button id="btn-info" class="link">Controles y créditos</button>
       </div>
       <div id="start-attrib">Mapa © colaboradores de OpenStreetMap · Relieve: Copernicus DEM</div>
@@ -54,8 +74,9 @@
           <button id="info-close" class="close" aria-label="Cerrar">✕</button>
           <h2>Controles</h2>
           <div class="controls">
-            <div><b>Computadora</b>: WASD o flechas para moverte, Shift para correr, E para subir o bajar de un carro, Espacio para el freno de mano, C para el zoom, H para el pito, T para adelantar una hora.</div>
-            <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes; usa los botones de la derecha. Toca el reloj para adelantar la hora.</div>
+            <div><b>Computadora</b>: WASD o flechas para moverte, Shift para correr, E para subir o bajar de un carro, Espacio para el freno de mano, C para el zoom, H para el pito, T para adelantar una hora, M para abrir o cerrar el mapa de la ciudad.</div>
+            <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes; usa los botones de la derecha. Toca el reloj para adelantar la hora. Toca el minimapa o el botón «Mapa» para ver toda la ciudad.</div>
+            <div><b>Mapa</b>: arrastra para recorrerlo, acerca con la rueda o pellizcando, y toca un punto o un lugar para marcarlo como destino; el minimapa te señala hacia dónde ir.</div>
           </div>
           <h2>Créditos</h2>
           <p class="legal">Prototipo de mundo abierto en Guayaquil, sin misiones. Datos del mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a> (ODbL). Relieve de los cerros: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA. Muchas manzanas se completan con edificios generados. El sonido es sintetizado en el navegador.</p>

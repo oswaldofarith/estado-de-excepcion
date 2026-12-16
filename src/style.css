@@ -13,6 +13,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 #spot:empty { display: none; }
 #speed { margin-top: 4px; font-weight: 800; font-size: 30px; }
 #speed small { font-size: 12px; margin-left: 4px; opacity: .85; }
+#minimap { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
 #minimap { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 160px; height: 160px; border-radius: 50%; border: 3px solid #ffffffcc; box-shadow: 0 2px 10px #0006; background: #c9c3b3; }
 #toast { position: absolute; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: min(520px, 60vw); background: #102a3ccc; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.35; opacity: 0; transition: opacity .4s; text-align: center; }
 #toast b { display: block; font-size: 16px; margin-bottom: 2px; color: #ffd166; }
@@ -21,10 +22,34 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 #hint.show { opacity: 1; }
 #attrib { position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(4px + env(safe-area-inset-bottom)); font-size: 11px; background: #fffc; color: #333; padding: 2px 6px; border-radius: 4px; pointer-events: auto; }
 #attrib a { color: #1a5a8a; }
-#corner { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(178px + env(safe-area-inset-top)); width: 166px; display: flex; gap: 6px; justify-content: center; pointer-events: auto; }
+#corner { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(178px + env(safe-area-inset-top)); width: 166px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; pointer-events: auto; }
 #corner button { border: 0; border-radius: 16px; background: #0b2233bb; color: #fff; font: 700 14px system-ui, sans-serif; height: 32px; padding: 0 10px; display: flex; align-items: center; gap: 5px; touch-action: manipulation; }
 #sunmoon { font-size: 16px; }
 #btn-sound.off { opacity: .55; }
+#btn-map { font-size: 15px; }
+#btn-map .lbl { font-size: 13px; }
+
+/* mapa de la ciudad a pantalla completa */
+#map { position: fixed; inset: 0; z-index: 20; background: #c9c2b2; color: #222; user-select: none; -webkit-user-select: none; }
+#map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#map-canvas:active { cursor: grabbing; }
+#map-top { position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); max-width: calc(100vw - 90px); background: #102a3ce6; color: #fff; padding: 8px 12px; border-radius: 12px; pointer-events: none; box-shadow: 0 2px 10px #0005; }
+#map-title { font-weight: 800; font-size: 16px; }
+#map-title .pause { font-weight: 600; font-size: 12px; color: #ffd166; }
+#map-where { font-size: 13px; opacity: .92; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#map-where:empty { display: none; }
+#map button { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer; touch-action: manipulation; }
+#map-close { position: absolute; right: calc(12px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 46px; height: 46px; border-radius: 50%; border: 0; background: #102a3ce6; color: #fff; font-size: 20px; box-shadow: 0 2px 10px #0005; }
+#map-tools { position: absolute; right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
+#map-tools button { width: 46px; height: 46px; border-radius: 12px; border: 0; background: #ffffffee; color: #102a3c; font-size: 24px; font-weight: 800; line-height: 1; box-shadow: 0 2px 8px #0004; }
+#map-dest { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(52px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 10px; background: #fff; color: #222; padding: 8px 8px 8px 14px; border-radius: 14px; font-size: 14px; box-shadow: 0 3px 14px #0005; border-left: 5px solid #7b2cbf; }
+#map-dest-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#map-dest b { color: #5a189a; }
+#map-dest-clear { flex: none; border: 0; border-radius: 10px; background: #efe7f7; color: #5a189a; font-weight: 700; font-size: 13px; padding: 7px 10px; }
+#map-help { font-size: 11.5px; opacity: .8; margin-top: 3px; line-height: 1.3; }
+#map-help kbd { font: 700 10px system-ui, sans-serif; background: #fff; color: #111; border-radius: 3px; padding: 0 4px; }
+#map-help .tip-touch, body.touch #map-help .tip-pc { display: none; }
+body.touch #map-help .tip-touch { display: inline; }
 #btn-horn { right: calc(30px + env(safe-area-inset-right)); bottom: calc(210px + env(safe-area-inset-bottom)); }
 
 #touch { position: fixed; inset: 0; pointer-events: none; }
@@ -80,6 +105,10 @@ body.touch .tip-touch { display: block; }
   #minimap { width: 112px; height: 112px; }
   #corner { width: 118px; top: calc(128px + env(safe-area-inset-top)); }
   #corner button { font-size: 12px; height: 28px; padding: 0 8px; }
+  #btn-map .lbl { display: none; }
+  #map-top { max-width: calc(100vw - 84px); padding: 7px 10px; }
+  #map-title { font-size: 15px; }
+  #map-dest { font-size: 13px; }
   #street { font-size: 16px; }
   #toast { top: auto; bottom: calc(210px + env(safe-area-inset-bottom)); max-width: 80vw; font-size: 13px; }
   #place { max-width: calc(100vw - 150px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
