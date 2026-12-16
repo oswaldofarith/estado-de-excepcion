@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#87b7d8" />
-    <title>Guayaquil Abierto · centro</title>
+    <title>Estado de excepción · Guayaquil</title>
     <meta name="claude:search" content="Juego de mundo abierto en 3D sencillo para el navegador, ambientado en el centro de Guayaquil con el mapa de OpenStreetMap. Caminas, subes a carros y manejas por calles reales, con tráfico, peatones y lugares como el Malecón 2000, La Rotonda y Las Peñas. Vista desde arriba, controles de teclado y táctiles para celular." />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
@@ -16,6 +16,10 @@
       <div id="place"><div id="street">—</div><div id="zone"></div></div>
       <div id="speed" class="hidden"><span id="kmh">0</span><small>km/h</small></div>
       <canvas id="minimap" width="160" height="160"></canvas>
+      <div id="corner">
+        <button id="clock" title="Adelantar una hora (T)"><span id="sunmoon">☀</span><span id="time">16:30</span></button>
+        <button id="btn-sound" title="Sonido">🔊</button>
+      </div>
       <div id="toast"></div>
       <div id="hint"></div>
       <div id="attrib">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a></div>
@@ -26,19 +30,20 @@
       <button id="btn-enter" class="tbtn big">Subir</button>
       <button id="btn-b" class="tbtn">Correr</button>
       <button id="btn-cam" class="tbtn small">Zoom</button>
+      <button id="btn-horn" class="tbtn small hidden">Pito</button>
     </div>
 
     <div id="start">
       <div class="card">
-        <h1>Guayaquil <span>Abierto</span></h1>
+        <h1>Estado de <span>excepción</span></h1>
         <p class="sub">Recorre el centro: el Malecón, Las Peñas, el Cerro Santa Ana y la 9 de Octubre.</p>
         <button id="play">Jugar</button>
         <div id="loading">Cargando el mapa…</div>
         <div class="controls">
-          <div><b>Computadora</b>: WASD o flechas para moverte, Shift para correr, E para subir o bajar de un carro, Espacio para el freno de mano, C para el zoom.</div>
-          <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes; usa los botones de la derecha.</div>
+          <div><b>Computadora</b>: WASD o flechas para moverte, Shift para correr, E para subir o bajar de un carro, Espacio para el freno de mano, C para el zoom, H para el pito, T para adelantar una hora.</div>
+          <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes; usa los botones de la derecha. Toca el reloj para adelantar la hora.</div>
         </div>
-        <p class="legal">Prototipo de mundo abierto, sin misiones. Datos del mapa © colaboradores de OpenStreetMap (ODbL). Muchas manzanas se completan con edificios generados.</p>
+        <p class="legal">Prototipo de mundo abierto, sin misiones. Datos del mapa © colaboradores de OpenStreetMap (ODbL). Muchas manzanas se completan con edificios generados. El sonido es sintetizado en el navegador.</p>
       </div>
     </div>
     <script type="module" src="./src/main.js"></script>
