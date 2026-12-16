@@ -30,7 +30,9 @@ const [maxX, maxZ] = proj(BBOX.south, BBOX.east);
 // nombres que no son sectores (zonificación, comercios, edificios, pruebas)
 const JUNK = /^(z[mr]|zona tipo|ejemplo|area por determinar|patio|residencia|edificio|\d+$)|centro comercial|hipermercado|restaurant|facultad|universidad|uide|tecnol[oó]gico|fasco|estaci[oó]n|terminal terrestre|parque seminario|mercado municipal|parque empresarial|mirador|lotizaci[oó]n|industrial|casas colectivas|torre|condominio|\bmanzana\b/i;
 // parroquias urbanas del casco central: para la gente es «el Centro»
-const CENTRO = new Set(['Rocafuerte', 'Olmedo-San Alejo', 'Bolívar-Sagrario', 'Nueve de Octubre Oeste', 'Nueve de Octubre Este', 'Roca', 'Carbo-Concepción', 'Pedro Carbo', 'Bolívar', 'Ayacucho', 'Bolivar', 'Centro']);
+const CENTRO = new Set(['Rocafuerte', 'Olmedo-San Alejo', 'Bolívar-Sagrario', 'Nueve de Octubre Oeste', 'Nueve de Octubre Este', 'Roca', 'Carbo-Concepción', 'Pedro Carbo', 'Bolívar', 'Bolivar', 'Centro']);
+// la parroquia Ayacucho (el Capwell, el Parque Forestal, el Sagrados Corazones) es el «Centro Sur»
+const CENTRO_SUR = new Set(['Ayacucho']);
 const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10, XI: 11, XII: 12, XIII: 13, XIV: 14, XV: 15 };
 // como se escribe en Guayaquil: 1era, 2da, 3era, 4ta…
 const ORD = ['', '1era', '2da', '3era', '4ta', '5ta', '6ta', '7ma', '8va', '9na', '10ma', '11va', '12va', '13va', '14va', '15va'];
@@ -68,6 +70,9 @@ function clean(name) {
   n = n.replace(/^Parroquia /, '');
   if (/^Barrio (del Sagrario|de la Merced|de la Victoria|del Puente|de la Sabana)$/.test(n)) return 'Centro';
   if (CENTRO.has(n)) return 'Centro';
+  if (CENTRO_SUR.has(n)) return 'Centro Sur';
+  // «Acacia» es un punto suelto junto a la base naval que tapaba al Astillero (las Acacias tienen su contorno)
+  if (n === 'Acacia') return null;
   return n;
 }
 // clave para reconocer el mismo sector escrito de dos formas («Ciudadela Garzota» = «Garzota»)
@@ -131,6 +136,9 @@ function joinRings(ways) {
 // (La Romareda está en OSM como «La Romadera»: se corrige arriba, en FIX.)
 const EXTRA = [
   { n: 'La Joya', lat: -2.0490, lon: -79.9142, r: 520 },
+  // el sur: entre las parroquias del centro y el río quedan franjas sin contorno
+  { n: 'Centro Sur', lat: -2.2055, lon: -79.8845, r: 750 },
+  { n: 'Del Astillero', lat: -2.2165, lon: -79.8805, r: 650 },
 ];
 
 // ---------- recolectar ----------
