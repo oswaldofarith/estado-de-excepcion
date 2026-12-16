@@ -67,27 +67,34 @@ export class CityLife {
     const s = cands[Math.floor(Math.random() * cands.length)];
     const sides = this.doors(s);
     const sd = sides[Math.floor(Math.random() * sides.length)];
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    const back = force ? rand(45, 70) : rand(60, 150);
-    const gx = s.x - s.ux * dir * back + -s.uz * sd * (s.w / 2 + DOCK), gz = s.z - s.uz * dir * back + s.ux * sd * (s.w / 2 + DOCK);
-    if (!force && Math.hypot(gx - px, gz - pz) < 95) return null;
-    // la calle más parecida: cerca del punto y con la misma dirección que el andén
-    let best = null, bd = 14;
-    for (const e of edgesNear(gx, gz, 14)) {
-      if (!e.drive || e.steps || e.t === 'service') continue;
-      const ex = (e.b.x - e.a.x) / (e.len || 1), ez = (e.b.z - e.a.z) / (e.len || 1);
-      const c = ex * s.ux * dir + ez * s.uz * dir;
-      if (Math.abs(c) < 0.85) continue;
-      if (e.oneway && c < 0) continue;
-      const q = distToEdge(e, gx, gz);
-      if (q.d < bd) { bd = q.d; best = { e, q, fwd: c > 0 }; }
+    // muchas avenidas de la Metrovía son de un solo sentido: probar los dos sentidos y varias distancias
+    const first = Math.random() < 0.5 ? 1 : -1;
+    let best = null;
+    for (let k = 0; k < (force ? 8 : 4) && !best; k++) {
+      const dir = k % 2 ? -first : first;
+      const back = force ? rand(40, 75) : rand(60, 150);
+      const gx = s.x - s.ux * dir * back + -s.uz * sd * (s.w / 2 + DOCK), gz = s.z - s.uz * dir * back + s.ux * sd * (s.w / 2 + DOCK);
+      if (!force && Math.hypot(gx - px, gz - pz) < 95) continue;
+      // la calle más parecida: cerca del punto y con la misma dirección que el andén (una vía de servicio solo si no hay otra)
+      let bd = 16, bs = 16, srv = null;
+      for (const e of edgesNear(gx, gz, 16)) {
+        if (!e.drive || e.steps) continue;
+        const ex = (e.b.x - e.a.x) / (e.len || 1), ez = (e.b.z - e.a.z) / (e.len || 1);
+        const c = ex * s.ux * dir + ez * s.uz * dir;
+        if (Math.abs(c) < 0.85) continue;
+        if (e.oneway && c < 0) continue;
+        const q = distToEdge(e, gx, gz);
+        if (e.t === 'service') { if (q.d < bs) { bs = q.d; srv = { e, q, fwd: c > 0 }; } continue; }
+        if (q.d < bd) { bd = q.d; best = { e, q, fwd: c > 0 }; }
+      }
+      if (!best) best = srv;
+      if (best && this.world.elev && this.world.elev.near(best.q.px, best.q.pz)) best = null;
+      if (best && this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - best.q.px, v.pos.z - best.q.pz) < 20)) best = null;
     }
     if (!best) return null;
     const { e, q, fwd } = best;
-    if (this.world.elev && this.world.elev.near(q.px, q.pz)) return null;
     const from = fwd ? e.a : e.b, to = fwd ? e.b : e.a;
     const T = this.traffic;
-    for (const v of T.vehicles) if (Math.hypot(v.pos.x - q.px, v.pos.z - q.pz) < 20) return null;
     const heading = Math.atan2(to.z - from.z, to.x - from.x);
     const v = new Vehicle(this.world, 'metro', q.px, q.pz, heading);
     v.driver = 'ai';
