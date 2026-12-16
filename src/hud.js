@@ -142,6 +142,7 @@ export class HUD {
       c.beginPath(); c.arc(px, pz, 4, 0, Math.PI * 2); c.fill();
       if (i.short) { c.fillStyle = '#1d3557'; c.fillText(i.short, px, pz - 7); }
     }
+    if (this.extra) this.extra(c, x, z, S, R); // puestos y patrulleros (police.js)
     // destino marcado en el mapa grande: alfiler morado, o una flecha en el borde si está lejos
     if (this.dest) {
       const px = (this.dest.x - x) * S, pz = (this.dest.z - z) * S, d = Math.hypot(px, pz);

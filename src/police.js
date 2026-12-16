@@ -8,7 +8,6 @@ import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Vehicle, CAR_TYPES, makePerson, animatePerson, matActor } from './actors.js';
 import { nearestEdge, randomEdgeAround } from './graph.js';
-import './police.css';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -111,7 +110,7 @@ function signMesh(text, sub, w, h, bg, fg = '#ffffff') {
   g.fillText(sub, W / 2, H * 0.78);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
-  m.userData.own = true;
+  m.userData.own = 'all';
   return m;
 }
 
@@ -143,7 +142,9 @@ function propGeos() {
 
 function disposeTree(o) {
   o.traverse((m) => {
-    if (m.userData.own) { m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); }
+    if (!m.userData.own) return;
+    m.geometry.dispose();
+    if (m.userData.own === 'all') { if (m.material.map) m.material.map.dispose(); m.material.dispose(); }
   });
 }
 
@@ -254,7 +255,7 @@ export class Police {
     // sacos de arena del estado de excepción a un lado
     for (let k = 0; k < (this.lowSpec ? 4 : 7); k++) box(Wd / 2 + 0.9 + (k % 4) * 0.62, D / 2 - 0.2 + Math.floor(k / 4) * -0.5, y + Math.floor(k / 4) * 0.36, 0.58, 0.34, 0.42, k % 2 ? '#bfae86' : '#b39f74');
     const mesh = new THREE.Mesh(b.build(), matActor);
-    mesh.userData.own = true; mesh.castShadow = true;
+    mesh.userData.own = 'geo'; mesh.castShadow = true;
     g.add(mesh);
     // cartel en el techo y luz azul
     const name = p.n ? `${K.t} ${p.n}` : K.t;
@@ -329,7 +330,7 @@ export class Police {
 
   unbuildPost(p) {
     this.scene.remove(p.obj); disposeTree(p.obj); p.obj = null;
-    for (const o of p.officers) this.scene.remove(o.mesh);
+    for (const o of p.officers) { this.scene.remove(o.mesh); o.mesh.userData.body.geometry.dispose(); }
     for (const pr of p.props) this.scene.remove(pr.mesh);
     p.officers = null; p.props = null;
     if (p.car && p.car.driver === 'police' && p.car.mode === 'parked') this.dropCar(p.car);
@@ -465,8 +466,11 @@ export class Police {
       const cruising = this.cars.filter((c) => c.driver === 'police' && c.mode === 'cruise').length;
       if (chasing < want) {
         // primero se suman los de ronda que están cerca
-        const near = this.cars.find((c) => c.driver === 'police' && c.mode === 'cruise' && Math.hypot(c.pos.x - px, c.pos.z - pz) < 260);
-        if (near) { near.mode = 'chase'; near.lights = true; } else this.spawnPatrol(px, pz, 'chase');
+        const near = this.cars.find((c) => c.driver === 'police' && (c.mode === 'cruise' || c.mode === 'parked') && Math.hypot(c.pos.x - px, c.pos.z - pz) < (c.mode === 'parked' ? 160 : 260));
+        if (near) {
+          if (near.mode === 'parked') { near.nav = { from: null, to: null, edge: null, stuck: 0, back: 0 }; if (near.post) near.post.car = null; }
+          near.mode = 'chase'; near.lights = true;
+        } else this.spawnPatrol(px, pz, 'chase');
       }
       if (this.level === 0 && cruising < (this.lowSpec ? 1 : 2)) this.spawnPatrol(px, pz, 'cruise');
     }
@@ -593,6 +597,12 @@ export class Police {
     if (!p.r) return;
     // cruzar la línea del retén
     const r = p.r, ux = Math.cos(r.a), uz = Math.sin(r.a);
+    // los carros de la IA pasan despacio
+    for (const v of this.traffic.vehicles) {
+      if (v.driver !== 'ai' || !v.ai) continue;
+      const dx = v.pos.x - r.x, dz = v.pos.z - r.z;
+      if (Math.abs(dx * ux + dz * uz) < 24 && Math.abs(dx * -uz + dz * ux) < r.w / 2 + 1) v.ai.speed = Math.min(v.ai.speed, 5);
+    }
     const ox = px - r.x, oz = pz - r.z, u = ox * ux + oz * uz, v = ox * -uz + oz * ux;
     const onRoad = Math.abs(v) < r.w / 2 + 2.5;
     if (pv && onRoad && Math.abs(u) < 70 && !p.warned && this.level === 0) {
@@ -651,6 +661,40 @@ export class Police {
     const vol = d < 400 ? 0.09 * Math.max(0, 1 - d / 400) : 0;
     this.siren.g.gain.setTargetAtTime(vol, now, 0.1);
     this.siren.o.frequency.setTargetAtTime(720 + 480 * (0.5 + 0.5 * Math.sin(this.time * 2.4)), now, 0.03);
+  }
+
+  // en el mapa grande (M): todos los puestos; de cerca, con su nombre
+  drawCityMap(c, toScreen, s, W, H, free, take) {
+    const big = s >= 0.3;
+    c.save();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const p of this.posts) {
+      const [x, y] = toScreen(p.x, p.z);
+      if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+      const K = KIND[p.k] || KIND.upc, h = big ? 6.5 : 4;
+      c.fillStyle = K.sign; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+      c.fillRect(x - h, y - h, h * 2, h * 2); c.strokeRect(x - h, y - h, h * 2, h * 2);
+      if (big) { c.fillStyle = '#ffffff'; c.font = '800 9px system-ui, sans-serif'; c.fillText(K.short, x, y + 0.5); }
+      if (s >= 0.6) {
+        const label = `${K.t}${p.n ? ' ' + p.n : ''}`;
+        c.font = '700 10.5px system-ui, sans-serif';
+        const tw = c.measureText(label).width, box = [x - tw / 2 - 2, y + 8, x + tw / 2 + 2, y + 21];
+        if (free(...box)) {
+          take(...box);
+          c.lineWidth = 3; c.strokeStyle = '#ffffffe6'; c.fillStyle = K.sign;
+          c.strokeText(label, x, y + 14.5); c.fillText(label, x, y + 14.5);
+        }
+      }
+      take(x - h, y - h, x + h, y + h);
+    }
+    // si te buscan, la zona donde te vieron por última vez
+    if (this.level > 0) {
+      const [x, y] = toScreen(this.lastSeen.x, this.lastSeen.z);
+      c.strokeStyle = 'rgba(214,40,40,0.85)'; c.lineWidth = 2; c.setLineDash([6, 4]);
+      c.beginPath(); c.arc(x, y, Math.max(10, this.sightRange() * s), 0, Math.PI * 2); c.stroke();
+      c.setLineDash([]);
+    }
+    c.restore();
   }
 
   // en el minimapa: puestos (cuadradito con su letra), patrulleros y la zona donde te buscan

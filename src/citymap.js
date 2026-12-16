@@ -408,6 +408,8 @@ export class CityMap {
     let dpx = -1e4, dpy = -1e4;
     if (dest) { [dpx, dpy] = this.toScreen(dest.x, dest.z); take(dpx - 12, dpy - 30, dpx + 12, dpy + 2); }
 
+    if (this.overlay) this.overlay(c, (x, z) => this.toScreen(x, z), s, W, H, free, take); // puestos policiales (police.js)
+
     // lugares
     c.font = '700 11px system-ui, sans-serif';
     c.strokeStyle = '#ffffffe6'; c.lineWidth = 3;

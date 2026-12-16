@@ -8,6 +8,7 @@ import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
 import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch } from './input.js';
 import { CityMap } from './citymap.js';
+import { Police } from './police.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
@@ -68,7 +69,7 @@ playBtn.disabled = true;
 
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap;
+let traffic, player, landmarks, hud, cityMap, police;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -84,6 +85,9 @@ async function boot() {
   scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
   traffic = new Traffic(scene, world, { cars: lowSpec ? 10 : 18, peds: lowSpec ? 18 : 34 });
+  // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
+  police = new Police(scene, world, traffic, landmarks, lowSpec);
+  await police.load();
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
   // ?en=faro (o cualquier lugar de la lista), ?en=<cerro> o ?en=x,z para empezar en otro punto
@@ -149,6 +153,9 @@ async function boot() {
     onOpen: () => { if (sound.ctx) sound.ctx.suspend(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden) sound.ctx.resume(); last = performance.now(); },
   });
+  police.setHUD(hud, sound, elevated);
+  hud.extra = (c, x, z, S, R) => police.drawMinimap(c, x, z, S, R);
+  cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   playBtn.disabled = false;
   loadingEl.textContent = '';
@@ -222,6 +229,7 @@ function frame(now) {
   hud.setClock(daynight.label, daynight.isDay);
   player.update(dt);
   traffic.update(dt, player);
+  police.update(dt, player);
   if (player.vehicle && player.vehicle.impact > 7) shake = Math.min(2.5, player.vehicle.impact * 0.12);
   world.update(player.pos.x, player.pos.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
@@ -279,4 +287,4 @@ soundBtn.addEventListener('click', () => { sound.start(); sound.setMuted(!sound.
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, scene, camera, renderer };
+window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, get police() { return police; }, scene, camera, renderer };

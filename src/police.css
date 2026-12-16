@@ -1,0 +1,44 @@
+/* Nivel de alerta (police.js): barras como de señal que se llenan, rojas y azules cuando te ven. */
+#alert {
+  position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(66px + env(safe-area-inset-top)); transform: translateY(-6px);
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 12px 7px 10px; border-radius: 12px;
+  background: rgba(14, 22, 30, 0.78); color: #fff;
+  font: 800 12px/1 system-ui, -apple-system, Helvetica, Arial, sans-serif; letter-spacing: 0.08em;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+  z-index: 6;
+}
+#alert.on { opacity: 1; transform: none; }
+#alert .al-head { display: flex; align-items: center; gap: 6px; }
+#alert .al-dot { width: 9px; height: 9px; border-radius: 50%; background: #9aa5ad; }
+#alert.seen .al-dot { animation: al-flash 0.5s steps(1) infinite; }
+#alert .al-bars { display: flex; align-items: flex-end; gap: 3px; height: 21px; }
+#alert .al-bars i { display: block; width: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); }
+#alert .al-bars i.lit { background: #ffd23f; }
+#alert.seen .al-bars i.lit { animation: al-flash 0.5s steps(1) infinite; }
+#alert.seen .al-bars i.lit:nth-child(even) { animation-delay: 0.25s; }
+#alert .al-escape { display: none; width: 54px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+#alert.hidden-from .al-escape { display: block; }
+#alert.hidden-from .al-bars i.lit { background: #c9a93a; opacity: 0.75; }
+#alert .al-escape b { display: block; height: 100%; width: 0; background: #7dd3a8; }
+@keyframes al-flash { 0% { background: #ff3b3b; } 50% { background: #3b82ff; } }
+
+/* Aviso de detención */
+#busted {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) scale(0.94);
+  padding: 16px 26px 14px; border-radius: 14px; text-align: center;
+  background: rgba(16, 20, 24, 0.86); color: #fff; border: 2px solid #ffd23f;
+  font-family: system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 7; max-width: 86vw;
+}
+#busted.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#busted .bz-title { font-weight: 900; font-size: 30px; letter-spacing: 0.18em; color: #ffd23f; }
+#busted .bz-sub { margin-top: 6px; font-size: 14px; font-weight: 600; opacity: 0.9; }
+
+@media (max-width: 700px), (max-height: 520px) {
+  #alert { top: calc(56px + env(safe-area-inset-top)); padding: 5px 9px; gap: 7px; font-size: 10px; }
+  #alert .al-bars { height: 17px; }
+  #alert .al-bars i { width: 5px; }
+  #busted .bz-title { font-size: 24px; }
+  #busted .bz-sub { font-size: 12.5px; }
+}
