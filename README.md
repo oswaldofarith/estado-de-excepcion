@@ -1,14 +1,16 @@
 # Estado de excepción
 
-Juego de mundo abierto en 3D sencillo del centro de Guayaquil, para jugar en el navegador de la computadora o del celular. Por ahora es solo para recorrer: no hay misiones ni historia.
+Juego de mundo abierto en 3D sencillo de Guayaquil, desde el centro hasta el norte, para jugar en el navegador de la computadora o del celular. Por ahora es solo para recorrer: no hay misiones ni historia.
 
-Caminas por las calles reales del centro, subes a cualquier carro y manejas entre el tráfico. Hay peatones, iguanas en el Parque Seminario y modelos hechos a mano de la Catedral, la Torre Morisca, La Rotonda, La Perla, el faro del Cerro Santa Ana, la Aerovía y otros lugares.
+Caminas por las calles reales de la ciudad, subes a cualquier carro y manejas entre el tráfico. Hay peatones, iguanas en el Parque Seminario y modelos hechos a mano de la Catedral, la Torre Morisca, La Rotonda, La Perla, el faro del Cerro Santa Ana, la Aerovía y otros lugares.
 
 Lo que hay:
 
 - **Manejo**: el carro derrapa con el freno de mano, deja marcas en el piso y se puede contravolantear. La cámara mira hacia adelante según la velocidad.
 - **Las Peñas**: casas de colores con techos de teja y balcones de madera, y la escalinata de 444 escalones hasta el faro, con pasamanos, faroles y el número de escalón pintado cada 20 escalones. Al subirla, la pantalla muestra en qué escalón vas.
 - **Catedral**: fachada neogótica blanca con dos torres, rosetón y portadas ojivales, frente al Parque Seminario (que tiene su verja, la pileta y bancas).
+- **El norte**: Atarazana, la Ciudadela La FAE, Kennedy, Urdesa y el Estero Salado, unidos al centro por la avenida de las Américas, la Kennedy (Francisco de Orellana) y la Víctor Emilio Estrada, con palmeras en las avenidas principales, torres en la Orellana y locales con toldos en la Estrada.
+- **Lugares del norte hechos a mano**: el Estadio Modelo Alberto Spencer (graderías de colores, pista atlética, cancha y torres de luz), el Coliseo Voltaire Paladines Polo, el aeropuerto José Joaquín de Olmedo (terminal de techo ondulado, torre de control, mangas, aviones estacionados y uno que aterriza y despega), la base aérea, el Terminal Terrestre con sus buses, el Policentro, San Marino y el Mall del Sol, y botes de remo y kayaks en el estero. Se arman solo cuando te acercas, para no gastar memoria del celular.
 - **Día y noche**: un día dura 12 minutos. De noche se encienden los postes de las calles, las ventanas, los faroles del Malecón y el haz del faro.
 - **Sonido**: motor con cambios, llantas, golpes, pito, rumor de ciudad, olas cerca del río, pájaros de día y grillos de noche. Todo se sintetiza en el navegador; no hay grabaciones.
 
@@ -24,7 +26,7 @@ Lo que hay:
 | Adelantar una hora | T | Tocar el reloj |
 | Sonido | Botón 🔊 | Botón 🔊 |
 
-Para empezar en otro lugar, agrega `?en=faro`, `?en=perla`, `?en=morisca`, `?en=seminario` o `?en=x,z` a la dirección. Para empezar a otra hora, agrega `?hora=20` (de 0 a 24); se pueden juntar: `?en=faro&hora=20`.
+Para empezar en otro lugar, agrega `?en=faro`, `?en=perla`, `?en=morisca`, `?en=seminario`, `?en=estadio`, `?en=coliseo`, `?en=aeropuerto`, `?en=terminal`, `?en=policentro`, `?en=sanmarino`, `?en=malldelsol`, `?en=urdesa`, `?en=kennedy`, `?en=atarazana`, `?en=fae`, `?en=estero` o `?en=x,z` a la dirección. Para empezar a otra hora, agrega `?hora=20` (de 0 a 24); se pueden juntar: `?en=faro&hora=20`.
 
 ## Cómo correrlo
 
@@ -39,10 +41,12 @@ npm run dev
 
 Todo el mapa viene de [OpenStreetMap](https://www.openstreetmap.org/copyright). No se usan datos de Google Maps.
 
-1. `pipeline/fetch-osm.mjs` descarga el centro desde Overpass (la zona está en `pipeline/config.mjs`). Lo corre la acción **OSM fetch** de GitHub y guarda `pipeline/raw/osm.json.gz`.
-2. `npm run data:build` convierte esos datos en `public/data/`: el mapa partido en cuadros de 200 m (`chunks/`), el agua, los lugares, la Aerovía y las escalinatas de Las Peñas (`stairs.json`, con su número de escalones). El juego carga solo los cuadros cercanos al jugador.
+1. `pipeline/fetch-osm.mjs` descarga la ciudad desde Overpass, del centro al aeropuerto y el Terminal Terrestre (la zona está en `pipeline/config.mjs`). Lo corre la acción **Descargar datos OSM** de GitHub y guarda `pipeline/raw/osm.json.gz`.
+2. `npm run data:build` convierte esos datos en `public/data/`: el mapa partido en cuadros de 200 m, agrupados en regiones de 800 m (`regions/`, un archivo por región), el agua, los lugares, la Aerovía, las escalinatas de Las Peñas (`stairs.json`, con su número de escalones) y los contornos de los lugares del norte (`places.json`: estadio, coliseo, pista, terminales, centros comerciales y puntos del estero para los botes). El juego baja solo las regiones cercanas, arma los cuadros alrededor del jugador y suelta los que quedan lejos.
 
-Donde OpenStreetMap no tiene edificios dibujados, el pipeline rellena las manzanas con edificios generados al azar (marcados con `g: 1`), para que la ciudad no se vea vacía. Esos edificios no son reales.
+Donde OpenStreetMap no tiene edificios dibujados, el pipeline rellena las manzanas con edificios generados al azar (marcados con `g: 1`), para que la ciudad no se vea vacía. Esos edificios no son reales. Al norte, el relleno sigue el tipo de calle: torres de vidrio en la Kennedy y la Orellana, locales comerciales en la Víctor Emilio Estrada y casas de uno o dos pisos en los barrios.
+
+OpenStreetMap no trae el edificio principal de San Marino, del Mall del Sol ni del Terminal Terrestre: el pipeline busca el rectángulo más grande dentro de cada predio que no pise ninguna calle y ahí va el modelo hecho a mano.
 
 ## Licencia de los datos
 
