@@ -2,10 +2,11 @@
 import { edgesNear, nearestEdge } from './graph.js';
 
 export class HUD {
-  constructor(world, landmarks) {
-    this.world = world; this.landmarks = landmarks;
+  constructor(world, landmarks, sectors) {
+    this.world = world; this.landmarks = landmarks; this.sectors = sectors;
     this.el = (id) => document.getElementById(id);
-    this.street = this.el('street'); this.zone = this.el('zone');
+    this.street = this.el('street'); this.zone = this.el('zone'); this.spot = this.el('spot');
+    this.lastZone = ''; this.lastSpot = '';
     this.speedBox = this.el('speed'); this.kmh = this.el('kmh');
     this.toastEl = this.el('toast'); this.hintEl = this.el('hint');
     this.mm = this.el('minimap');
@@ -51,7 +52,11 @@ export class HUD {
       // sobre una escalinata: el número de escalón, como las placas pintadas de Las Peñas
       const st = !player.vehicle && this.landmarks.stairAt ? this.landmarks.stairAt(x, z) : null;
       const tunnel = this.world.elev && this.world.elev.inTunnel;
-      this.zone.textContent = tunnel || (st ? `Escalón ${st.step} de ${st.steps}` : best ? best.name : zoneName(x, z, this.world));
+      // debajo de la calle, siempre el sector; más abajo, el túnel, el escalón o el lugar cercano
+      const zone = zoneName(x, z, this.world, this.sectors);
+      const spot = tunnel || (st ? `Escalón ${st.step} de ${st.steps}` : best ? best.name : '');
+      if (zone !== this.lastZone) { this.lastZone = zone; this.zone.textContent = zone; }
+      if (spot !== this.lastSpot) { this.lastSpot = spot; this.spot.textContent = spot; }
       if (st && st.step === st.steps && !this.topToast) { this.topToast = true; this.toast('<b>¡Llegaste a la cima!</b>Subiste los ${st.steps} escalones del Cerro Santa Ana.', 5); }
       if (st && st.step < 20) this.topToast = false;
       if (best && best !== this.lastInfo && !(best.kind === 'metro' && player.vehicle)) this.toast(`<b>${best.name}</b>${best.desc}`, 6);
@@ -166,17 +171,27 @@ const ZONES = [
   ['Los Vergeles', -2.0915, -79.9060, 560], ['Las Orquídeas', -2.0865, -79.9140, 480],
 ];
 let zonesXZ = null;
-function zoneName(x, z, world) {
-  if (z < -850 && z > -1500 && x > 600) return 'Las Peñas';
-  if (z > -800 && z < 1300 && x > 150 && riverDist(x, z, world) < 110) return 'Malecón Simón Bolívar';
+// lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)
+const OVER = new Set(['Parque Samanes']);
+function zoneName(x, z, world, sectors) {
   if (!zonesXZ) {
     const o = world.manifest.origin;
     const KX = 111320 * Math.cos((o.lat * Math.PI) / 180), KZ = 110574;
     zonesXZ = ZONES.map(([n, lat, lon, r]) => ({ n, x: (lon - o.lon) * KX, z: (o.lat - lat) * KZ, r }));
   }
-  if (x < -1200 && world.inWater(x, z)) return 'Estero Salado';
-  if (z < -3500 && x > -1200 && world.inWater(x, z)) return x > 2300 ? 'Río Babahoyo' : 'Río Daule';
-  // el barrio más cercano (si está razonablemente cerca)
+  // agua
+  if (world.inWater(x, z)) {
+    if (x < -1200) return 'Estero Salado';
+    if (z < -3500 && x > -1200) return x > 2300 ? 'Río Babahoyo' : 'Río Daule';
+    if (x > 0) return 'Río Guayas';
+  }
+  // el Malecón: la franja junto al río en el centro
+  if (z > -800 && z < 1300 && x > 150 && riverDist(x, z, world) < 110) return 'Malecón 2000';
+  for (const zn of zonesXZ) if (OVER.has(zn.n) && Math.hypot(x - zn.x, z - zn.z) < zn.r * 0.8) return zn.n;
+  // contornos de OpenStreetMap (barrio, ciudadela o etapa)
+  const s = sectors && sectors.at(x, z);
+  if (s) return s;
+  // donde OSM no tiene contorno: el barrio más cercano de la lista (si está razonablemente cerca)
   let best = null, bd = 1.7;
   for (const zn of zonesXZ) {
     const d = Math.hypot(x - zn.x, z - zn.z) / zn.r;

@@ -5,9 +5,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 
 #hud { position: fixed; inset: 0; pointer-events: none; }
 #place { position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top)); text-shadow: 0 1px 3px #000a; }
+#place { max-width: calc(100vw - 210px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+#street, #zone, #spot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #street { font-weight: 800; font-size: 20px; letter-spacing: .2px; }
-#zone { font-size: 13px; opacity: .9; }
-#speed { position: absolute; left: calc(12px + env(safe-area-inset-left)); top: calc(62px + env(safe-area-inset-top)); font-weight: 800; font-size: 30px; text-shadow: 0 1px 3px #000a; }
+#zone { font-size: 15px; font-weight: 700; color: #ffd166; margin-top: 1px; }
+#spot { font-size: 12px; opacity: .9; }
+#spot:empty { display: none; }
+#speed { margin-top: 4px; font-weight: 800; font-size: 30px; }
 #speed small { font-size: 12px; margin-left: 4px; opacity: .85; }
 #minimap { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: calc(10px + env(safe-area-inset-top)); width: 160px; height: 160px; border-radius: 50%; border: 3px solid #ffffffcc; box-shadow: 0 2px 10px #0006; background: #c9c3b3; }
 #toast { position: absolute; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: min(520px, 60vw); background: #102a3ccc; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.35; opacity: 0; transition: opacity .4s; text-align: center; }
@@ -51,7 +55,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
   #corner button { font-size: 12px; height: 28px; padding: 0 8px; }
   #street { font-size: 16px; }
   #toast { top: auto; bottom: calc(210px + env(safe-area-inset-bottom)); max-width: 80vw; font-size: 13px; }
-  #speed { font-size: 24px; top: calc(52px + env(safe-area-inset-top)); }
+  #place { max-width: calc(100vw - 150px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  #zone { font-size: 14px; }
+  #speed { font-size: 24px; }
 }
 
 @media (pointer: coarse) { #hint { bottom: auto; top: calc(96px + env(safe-area-inset-top)); left: 16px; transform: none; } }

@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "data:fetch": "node pipeline/fetch-osm.mjs",
-    "data:build": "node pipeline/build-chunks.mjs"
+    "data:build": "node pipeline/build-chunks.mjs && node pipeline/build-sectors.mjs",
+    "data:sectors": "node pipeline/fetch-sectors.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

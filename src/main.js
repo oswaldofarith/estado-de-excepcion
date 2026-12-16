@@ -5,6 +5,7 @@ import { Player } from './player.js';
 import { Vehicle } from './actors.js';
 import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
+import { Sectors } from './sectors.js';
 import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, isTouch } from './input.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
@@ -71,11 +72,12 @@ const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs, places] = await Promise.all([
+  const [pois, aerovia, stairs, places, sectors] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     fetch('./data/places.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('./data/sectors.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   await elevated.init();
   scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
@@ -134,7 +136,7 @@ async function boot() {
     traffic.addVehicle(new Vehicle(world, ['sedan', 'compact', 'pickup'][i % 3], x, z, Math.atan2(pe.b.z - pe.a.z, pe.b.x - pe.a.x)));
   }
   traffic.spawnIguanas(...landmarks.pos.seminario);
-  hud = new HUD(world, landmarks);
+  hud = new HUD(world, landmarks, new Sectors(sectors));
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   playBtn.disabled = false;
   loadingEl.textContent = 'Listo';
