@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { gunzipSync } from 'node:zlib';
 import { BBOX, ORIGIN, CHUNK, KEEP } from './config.mjs';
 import { north3 } from './north3.mjs';
+import { north4 } from './north4.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -192,6 +193,8 @@ const CAMPUS_NAMES = {
   52493221: 'Colegio Rita Lecumberri',
   393910467: 'Colegio Vicente Rocafuerte',
   52493220: 'Colegio Ati II Pillahuazo',
+  35693206: 'Academia Naval Guayaquil',
+  430872028: 'Colegio Teniente Hugo Ortiz',
 };
 const fixName = (n) => n && n.replace(/T[ée]cnologico/g, 'Tecnológico').replace(/Ciecias/g, 'Ciencias').replace(/\s+/g, ' ').trim();
 const areaName = (id, t) => {
@@ -1330,7 +1333,7 @@ function freeRect(ring) {
   if (N.cenepa && nc) { const [x, z] = proj(nc.lat, nc.lon); N.cenepa.m = [r1(x), r1(z)]; }
   N.bosque = ringOfRoads(/^Redondel Antonio Parra Velasco/i);
   // puentes con nombre (cada calzada por separado)
-  N.bridges = [...ways.values()].filter((w) => w.tags && w.tags.bridge && w.tags.bridge !== 'no' && w.tags.highway && /Puente (Unidad Nacional|Guasamda)/i.test(w.tags.name || ''))
+  N.bridges = [...ways.values()].filter((w) => w.tags && w.tags.bridge && w.tags.bridge !== 'no' && w.tags.highway && /Puente (Unidad Nacional|Guasamda|Guayaquil ?- ?Daule)/i.test(w.tags.name || ''))
     .map((w) => ({ n: w.tags.name, w: parseFloat(w.tags.width) || ROAD_W[w.tags.highway] || 12, p: flat(ptsOf(w)) }));
   places.north2 = N;
   console.log('norte 2:', Object.fromEntries(Object.entries(N).map(([k, v]) => [k, Array.isArray(v) ? v.length : v ? 'ok' : 'FALTA'])));
@@ -1496,6 +1499,9 @@ function freeRect(ring) {
 // La Garzota, Las Américas, Kennedy y Urdesa (pipeline/north3.mjs)
 places.north3 = north3({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Kennedy/Urdesa:', Object.fromEntries(Object.entries(places.north3).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])));
+// Academia y Liceo Naval, Hugo Ortiz, gimnasios, City Mall, City Office, La Rotonda, cementerios y La Joya (pipeline/north4.mjs)
+places.north4 = north4({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Norte 4:', Object.fromEntries(Object.entries(places.north4).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])));
 
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);

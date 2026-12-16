@@ -164,7 +164,7 @@ export class Sauces {
     const groups = new Map();
     for (const br of N.bridges || []) {
       if (br.w < 5) continue; // la ciclovía va con su puente
-      const key = /Guasamda/i.test(br.n) ? 'guasamda' : /Mendoza/i.test(br.n) ? 'mendoza' : 'perez';
+      const key = /Guasamda/i.test(br.n) ? 'guasamda' : /Mendoza/i.test(br.n) ? 'mendoza' : /Daule/i.test(br.n) ? 'joya' : 'perez';
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(br);
     }
@@ -172,6 +172,7 @@ export class Sauces {
       perez: ['Puente de la Unidad Nacional', 'Carlos Pérez Perasso', 'Cruza el río Daule entre Guayaquil y La Puntilla.', 'Puente U. Nacional'],
       mendoza: ['Puente de la Unidad Nacional', 'Rafael Mendoza Avilés', 'Cruza el río Babahoyo entre La Puntilla y Durán.', 'Puente a Durán'],
       guasamda: ['Puente Sauces–Samborondón', 'Guayaquil · Samborondón', 'Une la Av. Narcisa de Jesús, en Sauces, con La Puntilla.', 'Puente Samborondón'],
+      joya: ['Puente Guayaquil–Daule', 'Hacia La Joya · La Aurora', 'Cruza el río Daule entre Metrópolis y La Joya, en La Aurora.', 'Puente a La Joya'],
     };
     for (const [key, list] of groups) {
       const pts = list.flatMap((b) => [[b.p[0], b.p[1]], [b.p[b.p.length - 2], b.p[b.p.length - 1]]]);
@@ -186,12 +187,14 @@ export class Sauces {
         north.site(`cartel-${key}-${k}`, sx, sz, 10, () => this.bridgeSign(sx, sz, dx / L, dz / L, b.w, m[0], m[1]));
       }
       const start = pts.find((q) => !w.inWater(q[0], q[1])) || pts[0];
-      for (const k of key === 'guasamda' ? ['puentesauces', 'guasamda'] : key === 'mendoza' ? ['puenteduran'] : ['puente', 'unidadnacional']) lm.pos[k] = [start[0] - 25, start[1] - 25];
+      for (const k of key === 'guasamda' ? ['puentesauces', 'guasamda'] : key === 'mendoza' ? ['puenteduran'] : key === 'joya' ? ['puentelajoya', 'puentedaule'] : ['puente', 'unidadnacional']) lm.pos[k] = [start[0] - 25, start[1] - 25];
     }
     // barrios para ?en=
     Object.assign(lm.pos, {
       garzota: ll(-2.1440, -79.8870), alborada: ll(-2.1345, -79.9040), sauces: ll(-2.1255, -79.8965),
       brisas: ll(-2.1295, -79.8845), acuarela: ll(-2.1335, -79.8835), samborondon: ll(-2.1440, -79.8650),
+      metropolis: ll(-2.0665, -79.9120), metropolis1: ll(-2.0685, -79.9093), metropolis2: ll(-2.0640, -79.9160),
+      veranda: ll(-2.0639, -79.9100), laperla: ll(-2.0573, -79.9073), romareda: ll(-2.0606, -79.9040), lajoya: ll(-2.0490, -79.9142),
     });
   }
 

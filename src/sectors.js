@@ -53,7 +53,7 @@ export class Sectors {
     for (const p of this.pts) {
       if (hit ? p.in !== hit.n : p.in) continue;
       const d = Math.hypot(p.x - x, p.z - z);
-      if (d < (p.in ? PT_R_IN : PT_R_FREE) && d < bd) { bd = d; best = p; }
+      if (d < (p.r || (p.in ? PT_R_IN : PT_R_FREE)) && d < bd) { bd = d; best = p; }
     }
     this.last = best ? best.n : hit ? hit.n : null;
     return this.last;

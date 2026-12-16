@@ -36,8 +36,8 @@ const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9,
 const ORD = ['', '1era', '2da', '3era', '4ta', '5ta', '6ta', '7ma', '8va', '9na', '10ma', '11va', '12va', '13va', '14va', '15va'];
 const FIX = [
   [/\bRio\b/g, 'Río'], [/\bColon\b/g, 'Colón'], [/\bOrquideas\b/g, 'Orquídeas'], [/\bCondor\b/g, 'Cóndor'],
-  [/\bIetel\b|\bIETEL\b/g, 'IETEL'], [/\bAlamos\b/g, 'Álamos'], [/\bFerrroviaria\b/g, 'Ferroviaria'],
-  [/\bMaria\b/g, 'María'], [/\bDuran\b/g, 'Durán'], [/^Urbano /, ''], [/^Cdla\.?\s*/, 'Ciudadela '], [/^Coop[.-]\s*/, 'Cooperativa '],
+  [/\bIetel\b|\bIETEL\b/g, 'IETEL'], [/\bAlamos\b/g, 'Álamos'], [/\bOnix\b/g, 'Ónix'], [/\bFerrroviaria\b/g, 'Ferroviaria'],
+  [/\bMaria\b/g, 'María'], [/\bMetropolis\b/g, 'Metrópolis'], [/\bRomadera\b/g, 'Romareda'], [/\bDuran\b/g, 'Durán'], [/^Urbano /, ''], [/^Cdla\.?\s*/, 'Ciudadela '], [/^Coop[.-]\s*/, 'Cooperativa '],
   [/^Urb\.\s*/, ''], [/^Urbanización /, ''], [/^Conjunto Residencial /, ''], [/\s+-\s+/g, ' – '], [/\s{2,}/g, ' '],
 ];
 function titleCase(s) {
@@ -59,6 +59,12 @@ function clean(name) {
   if (m) return `Mucho Lote 1, ${ORD[+m[1]]} etapa`;
   m = n.match(/^(Garzota|Sauces|Samanes|Rosales|Urdenor|Mucho Lote) ([IVX]+)$/i);
   if (m && ROMAN[m[2].toUpperCase()]) return `${m[1]} ${ROMAN[m[2].toUpperCase()]}`;
+  // «Cdla. Metrópolis II – Etapa E», «Metropolis 2» → «Metrópolis 2»
+  m = n.match(/^(?:Ciudadela )?Metrópolis (I{1,2}|1|2)\b/i);
+  if (m) return `Metrópolis ${ROMAN[m[1].toUpperCase()] || m[1]}`;
+  // las urbanizaciones de La Joya: «Brillante – La Joya» → «La Joya, Brillante»
+  m = n.match(/^(.+?) – La Joya$/);
+  if (m) return `La Joya, ${m[1]}`;
   n = n.replace(/^Parroquia /, '');
   if (/^Barrio (del Sagrario|de la Merced|de la Victoria|del Puente|de la Sabana)$/.test(n)) return 'Centro';
   if (CENTRO.has(n)) return 'Centro';
@@ -118,6 +124,14 @@ function joinRings(ways) {
   }
   return rings;
 }
+
+// Sectores que OpenStreetMap no dibuja: un punto aproximado con su alcance en metros, que vale donde
+// no hay contorno. La Joya queda al otro lado del puente Guayaquil–Daule, en el borde del mapa: sus
+// etapas (Rubí, Ónix…) tienen contorno, pero entre ellas y en la llegada del puente no hay nada.
+// (La Romareda está en OSM como «La Romadera»: se corrige arriba, en FIX.)
+const EXTRA = [
+  { n: 'La Joya', lat: -2.0490, lon: -79.9142, r: 520 },
+];
 
 // ---------- recolectar ----------
 const polys = [];
@@ -195,6 +209,7 @@ for (const q of all) {
 // puntos: solo los que no repiten un contorno con el mismo nombre (esos se reparten el área por cercanía)
 const keys = new Set(final.map((q) => key(q.n)));
 const pts = [];
+for (const e of EXTRA) { const [x, z] = proj(e.lat, e.lon); pts.push({ n: e.n, x: Math.round(x), z: Math.round(z), r: e.r, force: true }); }
 for (const p of points) {
   if (keys.has(key(p.n))) continue;
   if (pts.some((o) => o.n === p.n && Math.hypot(o.x - p.x, o.z - p.z) < 300)) continue;
@@ -203,6 +218,7 @@ for (const p of points) {
 
 // sector al que pertenece cada punto (el contorno más pequeño que lo contiene), para no cruzar límites
 for (const p of pts) {
+  if (p.force) continue;
   let best = null;
   for (const q of final) if (contains(q, p.x, p.z) && (!best || q.area < best.area)) best = q;
   p.in = best ? best.n : null;
@@ -214,12 +230,12 @@ const parentCount = {};
 for (const p of pts) if (p.in) parentCount[p.in] = (parentCount[p.in] || 0) + 1;
 const areaOf = Object.fromEntries(final.map((q) => [q.n, Math.max(q.area, areaOfMax(q.n))]));
 function areaOfMax(n) { return Math.max(...final.filter((q) => q.n === n).map((q) => q.area)); }
-pts.splice(0, pts.length, ...pts.filter((p) => !p.in || (parentCount[p.in] >= 2 && areaOf[p.in] > 250000)));
+pts.splice(0, pts.length, ...pts.filter((p) => p.force || !p.in || (parentCount[p.in] >= 2 && areaOf[p.in] > 250000)));
 
 const out = {
   attribution: 'Datos © colaboradores de OpenStreetMap (ODbL)',
   polys: final.map((q) => ({ n: q.n, a: Math.round(q.area), b: q.b, p: q.p, ...(q.holes.length ? { h: q.holes } : {}) })),
-  pts: pts.map((p) => ({ n: p.n, x: p.x, z: p.z, ...(p.in ? { in: p.in } : {}) })),
+  pts: pts.map((p) => ({ n: p.n, x: p.x, z: p.z, ...(p.in ? { in: p.in } : {}), ...(p.r ? { r: p.r } : {}) })),
 };
 writeFileSync(OUT, JSON.stringify(out));
 console.log('sectores:', out.polys.length, 'contornos,', out.pts.length, 'puntos,', Math.round(JSON.stringify(out).length / 1024), 'KB');

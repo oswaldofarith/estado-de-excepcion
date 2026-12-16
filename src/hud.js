@@ -181,6 +181,8 @@ function zoneName(x, z, world, sectors) {
   }
   // agua
   if (world.inWater(x, z)) {
+    // al norte de Samanes (Metrópolis, el puente a La Joya) el agua es el Daule
+    if (z < -12500) return 'Río Daule';
     if (x < -1200) return 'Estero Salado';
     if (z < -3500 && x > -1200) return x > 2300 ? 'Río Babahoyo' : 'Río Daule';
     if (x > 0) return 'Río Guayas';
