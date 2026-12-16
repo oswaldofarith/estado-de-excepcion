@@ -508,6 +508,9 @@ function addBuilding(id, t, ring) {
   const kind = t.building;
   if (h == null) {
     if (kind === 'roof') h = 5;
+    else if (t.leisure === 'bleachers' || kind === 'grandstand') h = 4.5;
+    else if (kind === 'stadium') h = 16;
+    else if (kind === 'sports_hall' || t.leisure === 'sports_centre' || t.leisure === 'sports_hall') h = 10;
     else if (kind === 'cathedral') h = 32;
     else if (kind === 'church' || t.amenity === 'place_of_worship') h = 16;
     else if (kind === 'house' || kind === 'hut' || kind === 'shed' || kind === 'kiosk') h = 3.2 * (1 + Math.floor(R() * 2)) + 1;
@@ -835,9 +838,14 @@ const PROFILES = {
 };
 const TOWER_RE = /Orellana|Juan Tanca Marengo|Joaqu[ií]n Orrantia|Benjam[ií]n Carri[oó]n|Luis Orrantia|Avenida Samborond[oó]n/i;
 const SHOP_RE = /V[ií]ctor Emilio Estrada|Rodolfo Baquerizo|Guillermo Pareja|Isidro Ayora|Antonio Parra Velasco/i;
+// de Samanes al norte la Orellana pasa entre ciudadelas y el parque: sin torres
+const SAMANES_Z = proj(-2.1150, ORIGIN.lon)[1];
+// el Parque Samanes (estadio, coliseo, concha, lagunas y canchas) no lleva fachadas de relleno
+const [NF_X0, NF_Z0] = proj(-2.0985, -79.9075), [NF_X1, NF_Z1] = proj(-2.1065, -79.8770);
+const noFill = (x, z) => x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1;
 function profileFor(seg, z) {
   if (z > NORTH_Z) return null;
-  if (TOWER_RE.test(seg.name)) return PROFILES.torres;
+  if (TOWER_RE.test(seg.name)) return z < SAMANES_Z ? PROFILES.avenida : PROFILES.torres;
   if (SHOP_RE.test(seg.name)) return PROFILES.comercio;
   if (['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.avenida;
   return PROFILES.barrio;
@@ -858,7 +866,7 @@ for (const s of roadSegs) {
     while (t < len - 4) {
       const mid = s.a;
       const cx = mid[0] + ux * t, cz = mid[1] + uz * t;
-      if (!keep(cx, cz)) { t += 6; continue; }
+      if (!keep(cx, cz) || noFill(cx, cz)) { t += 6; continue; }
       const penas = nearPenas(cx, cz);
       const prof = penas ? null : profileFor(s, cz);
       const lotW = penas ? 6 + R() * 4 : prof ? prof.lot[0] + R() * prof.lot[1] : 8 + R() * 9;
@@ -1325,6 +1333,163 @@ function freeRect(ring) {
     .map((w) => ({ n: w.tags.name, w: parseFloat(w.tags.width) || ROAD_W[w.tags.highway] || 12, p: flat(ptsOf(w)) }));
   places.north2 = N;
   console.log('norte 2:', Object.fromEntries(Object.entries(N).map(([k, v]) => [k, Array.isArray(v) ? v.length : v ? 'ok' : 'FALTA'])));
+}
+
+// ---------- Metrovía: estaciones de las troncales ----------
+// Paradas de las rutas troncales (T1, T2, T3 y el expreso) y las áreas de parada de la red Metrovía.
+// Cada estación sale como un andén orientado: centro, ángulo, largo, ancho y de qué lado paran los buses.
+{
+  // rectángulo de área mínima (L a lo largo de u, el lado largo)
+  const orientedBox = (pts) => {
+    let best = null;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (l < 0.5) continue;
+      const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+      let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      for (const p of pts) { const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+      const A = (u1 - u0) * (v1 - v0);
+      if (!best || A < best.A) {
+        const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, cx = cu * ux - cv * uz, cz = cu * uz + cv * ux;
+        best = u1 - u0 >= v1 - v0 ? { A, cx, cz, ux, uz, L: u1 - u0, W: v1 - v0 } : { A, cx, cz, ux: -uz, uz: ux, L: v1 - v0, W: u1 - u0 };
+      }
+    }
+    return best || { cx: pts[0][0], cz: pts[0][1], ux: 1, uz: 0, L: 0, W: 0 };
+  };
+  const isMetro = (t) => /metrov/i.test((t.network || '') + ' ' + (t.name || '') + ' ' + (t.operator || ''));
+  const trunk = rels.filter((r) => r.tags && /^(bus|trolleybus)$/.test(r.tags.route || '') && (isMetro(r.tags) || /^T[1-3]\b|Troncal/i.test(r.tags.name || '')) && /^T[1-3]\b|Troncal/i.test((r.tags.name || '') + ' ' + (r.tags.ref || '')));
+  const areas = rels.filter((r) => r.tags && r.tags.public_transport === 'stop_area' && isMetro(r.tags) && r.tags.name);
+  const memberPts = (m) => {
+    if (m.type === 'node') { const p = P(m.ref); return p ? { pts: [p], way: null } : null; }
+    if (m.type === 'way') { const w = ways.get(m.ref); if (!w) return null; const pts = w.nodes.map(P).filter(Boolean); return pts.length ? { pts, way: w } : null; }
+    return null;
+  };
+  const items = []; // { pts, way, name, area }
+  const used = new Set();
+  for (const a of areas) for (const m of a.members) {
+    const r = memberPts(m); if (!r) continue;
+    used.add(m.type[0] + m.ref);
+    items.push({ ...r, name: a.tags.name, area: a.id });
+  }
+  for (const r of trunk) for (const m of r.members) {
+    if (!/stop|platform/.test(m.role) || used.has(m.type[0] + m.ref)) continue;
+    used.add(m.type[0] + m.ref);
+    const q = memberPts(m); if (!q) continue;
+    const src = m.type === 'node' ? nodes.get(m.ref) : ways.get(m.ref);
+    let name = (src && src.tags && src.tags.name) || '';
+    name = name.replace(/^(Estaci[oó]n\s+)?Metrov[ií]a\s*/i, '').trim();
+    items.push({ ...q, name, area: null });
+  }
+  // agrupa por área o por cercanía (40 m)
+  const groups = [];
+  for (const it of items) {
+    const [cx, cz] = centroid(it.pts);
+    if (!inBox(cx, cz) || !keep(cx, cz)) continue;
+    let g = it.area ? groups.find((g) => g.area === it.area) : null;
+    if (!g) g = groups.find((g) => Math.hypot(g.x - cx, g.z - cz) < 40 && (!it.area || !g.area));
+    if (!g) { g = { area: it.area, x: cx, z: cz, items: [] }; groups.push(g); }
+    g.items.push(it);
+    const all = g.items.flatMap((i) => i.pts); [g.x, g.z] = centroid(all);
+  }
+  // une grupos muy cercanos (dos áreas de la misma estación, una por sentido)
+  const busSegs = roadSegs.filter((s) => s.drive);
+  const nearestRoad = (x, z, R = 30) => {
+    let best = null;
+    for (const s of busSegs) {
+      if (Math.min(s.a[0], s.b[0]) > x + R || Math.max(s.a[0], s.b[0]) < x - R || Math.min(s.a[1], s.b[1]) > z + R || Math.max(s.a[1], s.b[1]) < z - R) continue;
+      const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - s.a[0]) * dx + (z - s.a[1]) * dz) / L2));
+      const px = s.a[0] + dx * t, pz = s.a[1] + dz * t, d = Math.hypot(x - px, z - pz);
+      if (!best || d - s.w / 2 < best.e) best = { s, d, e: d - s.w / 2, px, pz, ux: dx / Math.sqrt(L2), uz: dz / Math.sqrt(L2) };
+    }
+    return best;
+  };
+  // ¿el andén (caja orientada) pisa alguna calzada? devuelve cuánto
+  const overlap = (x, z, ux, uz, L, W) => {
+    let worst = 0;
+    for (let k = -2; k <= 2; k++) {
+      const qx = x + ux * (L / 2 - 1) * (k / 2), qz = z + uz * (L / 2 - 1) * (k / 2);
+      const r = nearestRoad(qx, qz, 20);
+      if (r && r.e < W / 2) worst = Math.max(worst, W / 2 - r.e);
+    }
+    return worst;
+  };
+  const out = [];
+  let moved = 0, loose = 0;
+  for (const g of groups) {
+    const names = g.items.map((i) => i.name).filter(Boolean);
+    let name = names.sort((a, b) => names.filter((n) => n === b).length - names.filter((n) => n === a).length)[0] || '';
+    if (/terminal/i.test(name)) continue; // las terminales son edificios grandes, no andenes
+    // eje: el lado más largo del andén de OSM, o la calle más cercana
+    const pw = g.items.find((i) => i.way && i.pts.length >= 3);
+    let x = g.x, z = g.z, ux, uz, L = 30, W = 4.2;
+    if (pw) {
+      const ob = orientedBox(pw.pts);
+      ux = ob.ux; uz = ob.uz; [x, z] = [ob.cx, ob.cz];
+      L = Math.max(22, Math.min(40, ob.L)); W = Math.max(3.4, Math.min(6, ob.W));
+    }
+    const r = nearestRoad(x, z);
+    if (!r) continue;
+    if (!pw) { ux = r.ux; uz = r.uz; }
+    if (ux * r.ux + uz * r.uz < 0) { ux = -ux; uz = -uz; }
+    // fuera de la calzada: se corre hacia el lado donde ya está (o al parterre / a la derecha)
+    let nx = -uz, nz = ux;
+    let side = Math.sign((x - r.px) * nx + (z - r.pz) * nz);
+    if (!side || r.d < 1) side = r.s.rec && r.s.rec.m ? r.s.rec.m : -1;
+    let ov = overlap(x, z, ux, uz, L, W), tries = 0;
+    while (ov > 0.05 && tries < 12) { x += nx * side * (ov + 0.3); z += nz * side * (ov + 0.3); ov = overlap(x, z, ux, uz, L, W); tries++; moved++; }
+    const solid = ov <= 0.05;
+    if (!solid) loose++;
+    // de qué lados hay calzada pegada al andén: 1 izquierda (normal), 2 derecha, 3 ambos
+    let doors = 0;
+    for (const sd of [1, -1]) {
+      const qx = x + nx * sd * (W / 2 + 2.5), qz = z + nz * sd * (W / 2 + 2.5);
+      const q = nearestRoad(qx, qz, 15);
+      if (q && q.e < 1.5) doors |= sd > 0 ? 1 : 2;
+    }
+    if (!doors) doors = side > 0 ? 2 : 1;
+    if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 8)) continue; // misma estación en dos áreas
+    out.push({ n: name, x: r1(x), z: r1(z), a: Math.round(Math.atan2(uz, ux) * 1000) / 1000, l: r1(L), w: r1(W), d: doors, ...(solid ? { s: 1 } : {}) });
+  }
+  places.metro = out;
+  console.log('Metrovía:', trunk.length, 'rutas troncales,', areas.length, 'áreas;', out.length, 'estaciones (corridas', moved, ', sin sólido', loose + ')');
+}
+
+// ---------- Parque Samanes: estadio, coliseo, concha acústica, lagunas y canchas (src/samanes.js) ----------
+{
+  const S = { pitches: [], lagoons: [], hide: [] };
+  const [ax, az] = proj(-2.0985, -79.9075), [bx, bz] = proj(-2.1065, -79.8770);
+  const inPark = (x, z) => x >= ax && x <= bx && z >= az && z <= bz;
+  for (const w of ways.values()) {
+    const t = w.tags;
+    if (!t || !w.nodes || w.nodes[0] !== w.nodes[w.nodes.length - 1]) continue;
+    const r = wayRing(w);
+    if (r.length < 3) continue;
+    const [cx, cz] = centroid(r);
+    if (!inPark(cx, cz)) continue;
+    if (t.leisure === 'stadium' && /Benítez|Benitez/i.test(t.name || '')) S.stadium = flat(r);
+    else if (/Abel Jim[eé]nez/i.test(t.name || '')) S.coliseo = flat(r);
+    else if (t.amenity === 'theatre' && /Concha/i.test(t.name || '')) S.concha = flat(r);
+    else if (t.natural === 'water' && !t.water?.match(/river|canal/)) S.lagoons.push(flat(r));
+    else if (t.leisure === 'pitch' && !t.access) S.pitches.push({ s: (t.sport || '').split(';')[0], p: flat(r) });
+  }
+  // los edificios de OSM dentro del estadio (graderías) se reemplazan por el modelo
+  if (S.stadium) {
+    const sr = []; for (let i = 0; i < S.stadium.length; i += 2) sr.push([S.stadium[i], S.stadium[i + 1]]);
+    for (const w of ways.values()) {
+      if (!w.tags || !w.tags.building || w.nodes[0] !== w.nodes[w.nodes.length - 1]) continue;
+      const r = wayRing(w); if (r.length < 3) continue;
+      const [cx, cz] = centroid(r);
+      if (pointInRing(cx, cz, sr)) S.hide.push([r1(cx), r1(cz)]);
+    }
+  }
+  // las canchas que caen dentro del estadio son su propia cancha
+  if (S.stadium) {
+    const sr = []; for (let i = 0; i < S.stadium.length; i += 2) sr.push([S.stadium[i], S.stadium[i + 1]]);
+    S.pitches = S.pitches.filter((p) => { let x = 0, z = 0; for (let i = 0; i < p.p.length; i += 2) { x += p.p[i]; z += p.p[i + 1]; } return !pointInRing((x * 2) / p.p.length, (z * 2) / p.p.length, sr); });
+  }
+  places.samanes = S;
+  console.log('Samanes:', { estadio: !!S.stadium, coliseo: !!S.coliseo, concha: !!S.concha, lagunas: S.lagoons.length, canchas: S.pitches.length, ocultos: S.hide.length });
 }
 
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
