@@ -36,7 +36,7 @@ const HILLS = [
   { key: 'sauces9', name: 'Cerro de Sauces 9', seed: [-2.13350, -79.89150], box: [-2.1400, -79.9000, -2.1260, -79.8850], T: 14 },
   { key: 'lomasurdesa', name: 'Lomas de Urdesa', seed: [-2.16365, -79.90750], box: [-2.1700, -79.9150, -2.1560, -79.8990], T: 18 },
   { key: 'mapasingue', name: 'Cerro de Mapasingue', seed: [-2.15200, -79.92300], box: [-2.1640, -79.9500, -2.1380, -79.9150], T: 18 },
-  { key: 'saneduardo', name: 'Cerro San Eduardo', seed: [-2.17231, -79.92701], box: [-2.2000, -79.9500, -2.1640, -79.8950], T: 18 },
+  { key: 'saneduardo', name: 'Cerro San Eduardo', seed: [-2.17231, -79.92701], box: [-2.2000, -79.9570, -2.1640, -79.8950], T: 18 },
   { key: 'miradornorte', name: 'Loma de Mirador del Norte', seed: [-2.13500, -79.91900], box: [-2.1430, -79.9250, -2.1180, -79.9080], T: 22 },
   { key: 'sanfelipe', name: 'Loma de San Felipe', seed: [-2.13000, -79.93000], box: [-2.1430, -79.9500, -2.1050, -79.9250], T: 22 },
 ];
