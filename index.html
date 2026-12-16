@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#87b7d8" />
+    <meta name="theme-color" content="#1c1228" />
     <title>Estado de excepción · Guayaquil</title>
     <meta name="claude:search" content="Juego de mundo abierto en 3D sencillo para el navegador, ambientado en Guayaquil, del centro al norte, con el mapa de OpenStreetMap. Caminas, subes a carros y manejas por calles reales, con tráfico, peatones y lugares como el Malecón 2000, Las Peñas, el Estadio Modelo, el aeropuerto y los centros comerciales del norte. Vista desde arriba, controles de teclado y táctiles para celular." />
     <link rel="stylesheet" href="./src/style.css" />
@@ -34,16 +34,32 @@
     </div>
 
     <div id="start">
-      <div class="card">
-        <h1>Estado de <span>excepción</span></h1>
-        <p class="sub">Recorre el centro: el Malecón, Las Peñas, el Cerro Santa Ana y la 9 de Octubre.</p>
+      <picture id="cover" aria-hidden="true">
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" sizes="(max-aspect-ratio: 9/16) 56.25vh, 100vw" srcset="./portada/portada-vertical-720.webp 720w, ./portada/portada-vertical-1080.webp 1080w" />
+        <source media="(max-aspect-ratio: 1/1)" srcset="./portada/portada-vertical-1080.jpg" />
+        <source type="image/webp" sizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh" srcset="./portada/portada-horizontal-1280.webp 1280w, ./portada/portada-horizontal-1920.webp 1920w" />
+        <img src="./portada/portada-horizontal-1280.jpg" alt="" fetchpriority="high" />
+      </picture>
+      <h1 class="sr-only">Estado de Excepción · Guayaquil</h1>
+      <div class="menu">
         <button id="play">Jugar</button>
         <div id="loading">Cargando el mapa…</div>
-        <div class="controls">
-          <div><b>Computadora</b>: WASD o flechas para moverte, Shift para correr, E para subir o bajar de un carro, Espacio para el freno de mano, C para el zoom, H para el pito, T para adelantar una hora.</div>
-          <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes; usa los botones de la derecha. Toca el reloj para adelantar la hora.</div>
+        <p class="tip tip-pc"><kbd>WASD</kbd> moverte · <kbd>E</kbd> subir al carro · <kbd>Shift</kbd> correr</p>
+        <p class="tip tip-touch">Arrastra a la izquierda para moverte · botones a la derecha</p>
+        <button id="btn-info" class="link">Controles y créditos</button>
+      </div>
+      <div id="start-attrib">Mapa © colaboradores de OpenStreetMap · Relieve: Copernicus DEM</div>
+      <div id="info" class="hidden" role="dialog" aria-label="Controles y créditos">
+        <div class="sheet">
+          <button id="info-close" class="close" aria-label="Cerrar">✕</button>
+          <h2>Controles</h2>
+          <div class="controls">
+            <div><b>Computadora</b>: WASD o flechas para moverte, Shift para correr, E para subir o bajar de un carro, Espacio para el freno de mano, C para el zoom, H para el pito, T para adelantar una hora.</div>
+            <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes; usa los botones de la derecha. Toca el reloj para adelantar la hora.</div>
+          </div>
+          <h2>Créditos</h2>
+          <p class="legal">Prototipo de mundo abierto en Guayaquil, sin misiones. Datos del mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a> (ODbL). Relieve de los cerros: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA. Muchas manzanas se completan con edificios generados. El sonido es sintetizado en el navegador.</p>
         </div>
-        <p class="legal">Prototipo de mundo abierto, sin misiones. Datos del mapa © colaboradores de OpenStreetMap (ODbL). Relieve de los cerros: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA. Muchas manzanas se completan con edificios generados. El sonido es sintetizado en el navegador.</p>
       </div>
     </div>
     <script type="module" src="./src/main.js"></script>

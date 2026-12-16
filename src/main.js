@@ -103,7 +103,7 @@ async function boot() {
     const tick = () => {
       world.update(spawn.x, spawn.z);
       const n = world.pending;
-      loadingEl.textContent = n ? `Cargando el mapa… (${n})` : 'Listo';
+      loadingEl.textContent = n ? `Cargando el mapa… (${n})` : '';
       if (n === 0) res(); else requestAnimationFrame(tick);
     };
     tick();
@@ -144,7 +144,7 @@ async function boot() {
   hud = new HUD(world, landmarks, new Sectors(sectors));
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   playBtn.disabled = false;
-  loadingEl.textContent = 'Listo';
+  loadingEl.textContent = '';
   renderer.render(scene, camera);
 }
 
@@ -253,6 +253,11 @@ playBtn.addEventListener('click', () => {
   if (!at) hud.toast('<b>Bienvenido al Malecón</b>Estás junto a La Rotonda, donde empieza la avenida 9 de Octubre. Explora libremente.', 6);
   requestAnimationFrame(frame);
 });
+
+const infoEl = document.getElementById('info');
+document.getElementById('btn-info').addEventListener('click', () => infoEl.classList.remove('hidden'));
+document.getElementById('info-close').addEventListener('click', () => infoEl.classList.add('hidden'));
+infoEl.addEventListener('click', (ev) => { if (ev.target === infoEl) infoEl.classList.add('hidden'); });
 
 document.getElementById('clock').addEventListener('click', () => daynight.skip(1));
 const soundBtn = document.getElementById('btn-sound');
