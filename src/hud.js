@@ -160,6 +160,10 @@ const ZONES = [
   ['Alborada', -2.1365, -79.9010, 720], ['Sauces', -2.1235, -79.8955, 640],
   ['Brisas del Río', -2.1295, -79.8845, 240], ['Acuarela del Río', -2.1335, -79.8835, 240],
   ['La Puntilla (Samborondón)', -2.1525, -79.8615, 520], ['Durán', -2.1650, -79.8455, 380],
+  // norte nuevo: Sanabria no figura en OpenStreetMap; su lugar es aproximado, entre Guayacanes y Samanes
+  ['Parque Samanes', -2.1025, -79.9000, 560], ['Parque Samanes', -2.1010, -79.8870, 520],
+  ['Samanes', -2.1115, -79.9045, 520], ['Guayacanes', -2.1180, -79.8870, 430], ['Sanabria', -2.1150, -79.8920, 240],
+  ['Los Vergeles', -2.0915, -79.9060, 560], ['Las Orquídeas', -2.0865, -79.9140, 480],
 ];
 let zonesXZ = null;
 function zoneName(x, z, world) {

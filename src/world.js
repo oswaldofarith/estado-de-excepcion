@@ -144,7 +144,11 @@ export class World {
     this.riverSegs = new Map();
     this.waterBoxes = [];
     for (const w of water) {
-      addFlatPolygon(b, w.p, 0.02, '#ffffff');
+      // lagunas y piscinas pequeñas van por encima de los parques y canchas que las rodean
+      let ar = 0;
+      for (let i = 0; i < w.p.length; i += 2) { const j = (i + 2) % w.p.length; ar += w.p[i] * w.p[j + 1] - w.p[j] * w.p[i + 1]; }
+      const pond = Math.abs(ar / 2) < 250000 && !(w.n && RIVER_RE.test(w.n));
+      addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, '#ffffff');
       this.waterPolys.push(w.p);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (let i = 0; i < w.p.length; i += 2) { x0 = Math.min(x0, w.p[i]); x1 = Math.max(x1, w.p[i]); z0 = Math.min(z0, w.p[i + 1]); z1 = Math.max(z1, w.p[i + 1]); }

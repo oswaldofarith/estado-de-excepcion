@@ -9,6 +9,7 @@ import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
 import { Metrovia } from './metrovia.js';
+import { Samanes } from './samanes.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -246,6 +247,8 @@ export class North {
     this.sauces = new Sauces(this, { sign, put, ccw });
     // estaciones de la Metrovía (metrovia.js)
     this.metrovia = new Metrovia(this, { sign, put, ccw });
+    // Parque Samanes, su estadio, lagunas y canchas (samanes.js)
+    this.samanes = new Samanes(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
@@ -272,20 +275,23 @@ export class North {
     this.t -= dt;
     if (this.t > 0 || px === undefined) return;
     this.t = 0.4;
-    let built = false;
+    // se arma uno por vuelta (para no trabar el cuadro), empezando por el más cercano
+    let next = null, nd = Infinity;
     for (const s of this.sites) {
       const d = Math.hypot(s.x - px, s.z - pz) - s.r;
-      if (!s.obj && d < this.near && !built) {
-        s.anim = null;
-        s.obj = s.make(s);
-        s.obj.traverse((m) => { if (m.isMesh) m.matrixAutoUpdate = m.userData.moves || false; m.updateMatrix(); });
-        this.scene.add(s.obj);
-        built = true; // uno por vuelta para no trabar el cuadro
-      } else if (s.obj && d > this.near + 220) {
+      if (!s.obj && d < this.near && d < nd) { next = s; nd = d; }
+      else if (s.obj && d > this.near + 220) {
         this.scene.remove(s.obj);
         disposeTree(s.obj);
         s.obj = null; s.anim = null;
       }
+    }
+    if (next) {
+      const s = next;
+      s.anim = null;
+      s.obj = s.make(s);
+      s.obj.traverse((m) => { if (m.isMesh) m.matrixAutoUpdate = m.userData.moves || false; m.updateMatrix(); });
+      this.scene.add(s.obj);
     }
   }
 
