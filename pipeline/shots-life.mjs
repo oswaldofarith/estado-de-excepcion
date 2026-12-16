@@ -79,16 +79,22 @@ for (const size of sizes) {
     const g = window.__gye;
     // sin tráfico alrededor para que se vean solo los modelos
     for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
-    const n = g.showroom(0);
-    // y los buses de la Metrovía (articulado azul y los nuevos de cada troncal) en otra fila
-    return n + g.traffic.life.showBuses(g.player.pos.x + 26, g.player.pos.z + 30, Math.PI / 2);
+    return g.showroom(0);
   });
   for (const zoom of ['lejos', 'cerca']) {
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${out}/modelos-${zoom}.png` });
     for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1200); }
   }
-  report.push({ file: 'modelos-lejos.png', size: 'pc', spot: 'modelos', models: n, errors });
+  // los buses de la Metrovía: el articulado azul y los nuevos de cada troncal, uno al lado del otro
+  const nb = await page.evaluate(() => {
+    const g = window.__gye;
+    for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
+    return g.traffic.life.showBuses(g.player.pos.x, g.player.pos.z - 4, 0.5);
+  });
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${out}/buses.png` });
+  report.push({ file: 'modelos-lejos.png', size: 'pc', spot: 'modelos', models: n, buses: nb, errors });
   console.log(JSON.stringify(report[report.length - 1]));
   await ctx.close();
 }

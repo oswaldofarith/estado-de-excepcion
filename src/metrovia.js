@@ -29,7 +29,7 @@ export class Metrovia {
       if (s.s) north.solid(h.ccw(ring));
       w.treeClear.push({ x: s.x, z: s.z, r: s.l / 2 + 2 });
       const name = s.n ? `Estación ${s.n}` : 'Estación de la Metrovía';
-      lm.info.push({ key: 'metro' + i, name: `Metrovía · ${s.n || 'estación'}`, desc: s.n ? `${name}: andén elevado con puertas de vidrio. Los buses articulados paran junto a las puertas.` : 'Andén elevado con puertas de vidrio. Los buses articulados paran junto a las puertas.', x: s.x, z: s.z, r: s.l / 2 + 6, kind: 'metro' });
+      lm.info.push({ key: 'metro' + i, name: `Metrovía · ${s.n || 'estación'}`, desc: s.n ? `${name}: andén elevado con puertas de vidrio. Los buses de la Metrovía paran junto a las puertas.` : 'Andén elevado con puertas de vidrio. Los buses de la Metrovía paran junto a las puertas.', x: s.x, z: s.z, r: s.l / 2 + 6, kind: 'metro' });
       north.site('metro' + i, s.x, s.z, s.l / 2, () => this.station(s));
     }
     // punto de partida: la estación más cercana al centro de cada nombre pedido
