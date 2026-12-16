@@ -4,14 +4,17 @@
 // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas con el Parque Samanes y el Estadio Christian Benítez,
 // más al norte Metrópolis 1 y 2, Veranda, La Perla y La Romareda con el puente Guayaquil–Daule hasta la entrada
 // de La Joya, al oeste el cementerio Jardines de Esperanza,
+// al sur el Estadio Capwell, el Parque Forestal, el Barrio Centenario, La Saiba y el Mall del Sur,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2075, west: -79.9340, north: -2.0420, east: -79.8420 };
+export const BBOX = { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 };
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
 export const KEEP = [
   // del centro al aeropuerto y el Terminal Terrestre
   { south: -2.2075, west: -79.9200, north: -2.1350, east: -79.8710 },
+  // el sur: Capwell, Parque Forestal, Centenario, La Saiba, Ciudadela 9 de Octubre y el Mall del Sur
+  { south: -2.2390, west: -79.9080, north: -2.2075, east: -79.8760 },
   // La Garzota, Alborada, Sauces, Brisas del Río y Acuarela del Río, hasta la orilla del Daule
   { south: -2.1350, west: -79.9200, north: -2.1120, east: -79.8750 },
   // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas, con el Parque Samanes hasta el Daule
