@@ -2,7 +2,7 @@
   "version": 0.6,
   "generator": "Overpass API 0.7.62.11 87bfad18",
   "osm3s": {
-    "timestamp_osm_base": "2026-12-16T20:13:26Z",
+    "timestamp_osm_base": "2026-12-16T21:35:39Z",
     "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
   },
   "elements": [
@@ -404,6 +404,16 @@
     "name": "Mini Comisariato",
     "opening_hours": "Mo-Su,PH 08:30-21:00",
     "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13837728153,
+  "lat": -2.2779475,
+  "lon": -79.8892435,
+  "tags": {
+    "name": "Cuartel Sur - Policia Nacional",
+    "place": "quarter"
   }
 },
 {
@@ -1723,6 +1733,24 @@
 },
 {
   "type": "way",
+  "id": 632238780,
+  "center": {
+    "lat": -2.2779176,
+    "lon": -79.8892190
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "3° Pasaje 11h Se",
+    "amenity": "police",
+    "building": "yes",
+    "layer": "1",
+    "name": "Cuartel Sur de la Policia Nacional",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
   "id": 632568401,
   "center": {
     "lat": -2.2587706,
@@ -2462,6 +2490,21 @@
     "amenity": "police",
     "building": "yes",
     "name": "UPC - 7 LAGOS 3",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1514832019,
+  "center": {
+    "lat": -2.2765326,
+    "lon": -79.8774495
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UP No. 72",
     "operator": "Policía Nacional del Ecuador",
     "operator:wikidata": "Q6974984"
   }
