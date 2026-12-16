@@ -18,7 +18,9 @@ export class HUD {
     this.hornBtn = this.el('btn-horn');
     this.timeEl = this.el('time'); this.sunEl = this.el('sunmoon');
     this.lastLabel = '';
+    this.dest = null; // destino marcado en el mapa grande: {x, z, name}
   }
+  setDest(d) { this.dest = d; this.mmTimer = 0; }
   setClock(label, isDay) {
     if (label === this.lastLabel) return;
     this.lastLabel = label;
@@ -79,6 +81,11 @@ export class HUD {
       this.bBtn.textContent = player.vehicle ? 'Freno' : 'Correr';
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
     }
+    // destino del mapa grande: al llegar, se avisa y se quita
+    if (this.dest && Math.hypot(this.dest.x - x, this.dest.z - z) < (player.vehicle ? 30 : 18)) {
+      this.toast(`<b>Llegaste a tu destino</b>${escapeHTML(this.dest.name)}`, 5);
+      this.dest = null;
+    }
     this.mmTimer -= dt;
     if (this.mmTimer <= 0) { this.mmTimer = 0.1; this.drawMinimap(player); }
   }
@@ -135,6 +142,19 @@ export class HUD {
       c.beginPath(); c.arc(px, pz, 4, 0, Math.PI * 2); c.fill();
       if (i.short) { c.fillStyle = '#1d3557'; c.fillText(i.short, px, pz - 7); }
     }
+    // destino marcado en el mapa grande: alfiler morado, o una flecha en el borde si está lejos
+    if (this.dest) {
+      const px = (this.dest.x - x) * S, pz = (this.dest.z - z) * S, d = Math.hypot(px, pz);
+      c.fillStyle = '#7b2cbf'; c.strokeStyle = '#fff'; c.lineWidth = 1.5;
+      if (d < W / 2 - 10) {
+        c.beginPath(); c.arc(px, pz - 7, 5.5, 0, Math.PI * 2); c.moveTo(px - 4, pz - 4); c.lineTo(px, pz); c.lineTo(px + 4, pz - 4); c.fill(); c.stroke();
+      } else {
+        const a = Math.atan2(pz, px), rr = W / 2 - 10;
+        c.save(); c.translate(Math.cos(a) * rr, Math.sin(a) * rr); c.rotate(a);
+        c.beginPath(); c.moveTo(7, 0); c.lineTo(-5, 6); c.lineTo(-5, -6); c.closePath(); c.fill(); c.stroke();
+        c.restore();
+      }
+    }
     // jugador
     const hd = player.vehicle ? player.vehicle.heading : player.heading;
     c.rotate(hd);
@@ -143,6 +163,12 @@ export class HUD {
     c.restore();
     c.fillStyle = '#1d3557'; c.font = 'bold 12px system-ui'; c.textAlign = 'center';
     c.fillText('N', W / 2, 13);
+    if (this.dest) {
+      const m = Math.hypot(this.dest.x - x, this.dest.z - z);
+      const t = m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+      c.font = 'bold 11px system-ui'; c.lineWidth = 3; c.strokeStyle = '#ffffffdd'; c.fillStyle = '#5a189a';
+      c.strokeText(t, W / 2, H - 12); c.fillText(t, W / 2, H - 12);
+    }
   }
 }
 
@@ -200,4 +226,8 @@ function zoneName(x, z, world, sectors) {
     if (d < bd) { bd = d; best = zn.n; }
   }
   return best || (z > -1700 && x > -900 ? 'Centro' : 'Guayaquil');
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }

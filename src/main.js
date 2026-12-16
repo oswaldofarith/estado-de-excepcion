@@ -6,7 +6,8 @@ import { Vehicle } from './actors.js';
 import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
-import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, isTouch } from './input.js';
+import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch } from './input.js';
+import { CityMap } from './citymap.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
@@ -67,7 +68,7 @@ playBtn.disabled = true;
 
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud;
+let traffic, player, landmarks, hud, cityMap;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -142,6 +143,12 @@ async function boot() {
   }
   traffic.spawnIguanas(...landmarks.pos.seminario);
   hud = new HUD(world, landmarks, new Sectors(sectors));
+  // mapa de la ciudad (M): el juego se pausa mientras está abierto
+  cityMap = new CityMap({
+    world, landmarks, hud, getPlayer: () => player,
+    onOpen: () => { if (sound.ctx) sound.ctx.suspend(); },
+    onClose: () => { clearPresses(); if (sound.ctx && !document.hidden) sound.ctx.resume(); last = performance.now(); },
+  });
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   playBtn.disabled = false;
   loadingEl.textContent = '';
@@ -205,6 +212,7 @@ let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  if (cityMap && cityMap.isOpen) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
   if (consumeEnter()) player.toggleCar();
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
@@ -252,7 +260,15 @@ playBtn.addEventListener('click', () => {
   last = performance.now();
   if (!at) hud.toast('<b>Bienvenido al Malecón</b>Estás junto a La Rotonda, donde empieza la avenida 9 de Octubre. Explora libremente.', 6);
   requestAnimationFrame(frame);
+  // el mapa de la ciudad se descarga en segundo plano para que abra al instante
+  setTimeout(() => cityMap && cityMap.load(), 4000);
 });
+
+// mapa de la ciudad: tecla M, botón «Mapa» o tocando el minimapa
+const openMap = () => { if (running && cityMap) cityMap.open(); };
+addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openMap(); });
+document.getElementById('btn-map').addEventListener('click', openMap);
+document.getElementById('minimap').addEventListener('click', openMap);
 
 document.getElementById('clock').addEventListener('click', () => daynight.skip(1));
 const soundBtn = document.getElementById('btn-sound');
@@ -263,4 +279,4 @@ soundBtn.addEventListener('click', () => { sound.start(); sound.setMuted(!sound.
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, scene, camera, renderer };
+window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, scene, camera, renderer };
