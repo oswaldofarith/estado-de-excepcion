@@ -1,0 +1,137 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "panel de controles con Tab, Enter y Esc",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Enter empieza el juego",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ayuda de teclas a pie en pantalla",
+      "ok": true,
+      "extra": "\"W\\nA\\nS\\nD\\ncaminar\\nShift\\ncaminando · cambiar a correr\\nE\\nEspacio\""
+    },
+    {
+      "size": "pc",
+      "name": "carro cerca al empezar",
+      "ok": true,
+      "extra": "E o Espacio para subir al carro"
+    },
+    {
+      "size": "pc",
+      "name": "Espacio sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ayuda de teclas cambia al manejar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "W acelera",
+      "ok": true,
+      "extra": "vel 5.4 m/s"
+    },
+    {
+      "size": "pc",
+      "name": "Espacio en marcha no te baja",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Espacio sostenido frena hasta parar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Espacio con el carro detenido te baja",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "E sube y baja",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Shift alterna correr y caminar",
+      "ok": true,
+      "extra": "correr 7.4 caminar 3.7 m/s"
+    },
+    {
+      "size": "pc",
+      "name": "mapa con teclado: Enter marca destino y M cierra",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "cerrar el mapa no cambió caminar o correr",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "K oculta la ayuda de teclas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "botón Correr alterna a correr",
+      "ok": true,
+      "extra": "Caminar"
+    },
+    {
+      "size": "tel",
+      "name": "botón otra vez vuelve a caminar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "botón Subir sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "en el carro el botón dice Freno y Bajar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "la ayuda de teclas no sale en el celular",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
