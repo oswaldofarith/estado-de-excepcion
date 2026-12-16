@@ -9,16 +9,19 @@
 // El Paraíso, la embajada de Estados Unidos y El Salitral en la Vía a la Costa,
 // al sur el Estadio Capwell, el Parque Forestal, el Barrio Centenario, La Saiba y el Mall del Sur,
 // y más al sur la Ciudadela 9 de Octubre, Riocentro Sur, la Terminal 25 de Julio, La Floresta y el Guasmo Norte,
+// y aún más al sur el Guasmo Sur (ANDEC, El Pedregal, la Maternidad, el Hospital, el Monasterio de Santa Clara,
+// La Plazita, el mercado y el balneario de La Playita), la Base Naval Sur con el Planetario, La Cartonera
+// y el Puerto Marítimo con sus patios de contenedores,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2650, west: -79.9630, north: -2.0420, east: -79.8420 };
+export const BBOX = { south: -2.2950, west: -79.9630, north: -2.0420, east: -79.8420 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
 export const FETCH = [
   { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
   // el oeste: de la Av. Barcelona y el Monumental hasta El Salitral, El Paraíso y los túneles de San Eduardo
   { south: -2.2020, west: -79.9630, north: -2.1600, east: -79.9340 },
-  // el sur nuevo: La Floresta, el Guasmo Norte y el Malecón del Guasmo, hasta el río
-  { south: -2.2650, west: -79.9100, north: -2.2400, east: -79.8550 },
+  // el sur: La Floresta, el Guasmo Norte y el Guasmo Sur hasta el río, la Base Naval Sur y el Puerto Marítimo
+  { south: -2.2950, west: -79.9250, north: -2.2400, east: -79.8550 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -29,6 +32,10 @@ export const KEEP = [
   { south: -2.2390, west: -79.9080, north: -2.2075, east: -79.8760 },
   // más al sur: Riocentro Sur, la Terminal 25 de Julio, el Complejo Judicial, La Floresta y el Guasmo Norte
   { south: -2.2630, west: -79.9020, north: -2.2390, east: -79.8660 },
+  // el Guasmo Sur hasta la orilla del Guayas: ANDEC, El Pedregal, la Maternidad, La Plazita y La Playita
+  { south: -2.2920, west: -79.9020, north: -2.2630, east: -79.8600 },
+  // la Av. 25 de Julio hasta el Puerto Marítimo: Fertisa, la Base Naval Sur, el Planetario y los muelles
+  { south: -2.2920, west: -79.9200, north: -2.2390, east: -79.9020 },
   // La Garzota, Alborada, Sauces, Brisas del Río y Acuarela del Río, hasta la orilla del Daule
   { south: -2.1350, west: -79.9200, north: -2.1120, east: -79.8750 },
   // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas, con el Parque Samanes hasta el Daule
