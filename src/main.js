@@ -69,12 +69,13 @@ const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs] = await Promise.all([
+  const [pois, aerovia, stairs, places] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    fetch('./data/places.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
-  landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs);
+  landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
   traffic = new Traffic(scene, world, { cars: lowSpec ? 10 : 18, peds: lowSpec ? 18 : 34 });
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
@@ -203,7 +204,7 @@ function frame(now) {
   traffic.update(dt, player);
   if (player.vehicle && player.vehicle.impact > 7) shake = Math.min(2.5, player.vehicle.impact * 0.12);
   world.update(player.pos.x, player.pos.z);
-  landmarks.update(dt);
+  landmarks.update(dt, player.pos.x, player.pos.z);
   skids.update(player.vehicle);
   sound.hornOn = !!player.vehicle && input.horn;
   sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world) });

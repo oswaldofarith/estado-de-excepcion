@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat, poolMat, lighthouseMat, poolGeo } from './fx.js';
+import { North } from './north.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const glassMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.78, shininess: 90, specular: '#ffffff' });
@@ -35,7 +36,7 @@ export const INFO = [
 ];
 
 export class Landmarks {
-  constructor(scene, world, pois, aerovia, lowSpec, stairs = []) {
+  constructor(scene, world, pois, aerovia, lowSpec, stairs = [], places = null) {
     this.scene = scene; this.world = world; this.lowSpec = lowSpec;
     this.pos = {};
     for (const k in FALLBACK) {
@@ -68,6 +69,7 @@ export class Landmarks {
     this.boats();
     this.stairs = [];
     for (const st of stairs) this.escalinata(st);
+    this.north = new North(this, places);
   }
 
   glow(b) { const o = new THREE.Mesh(b.build(), glowMat); return o; }
@@ -804,7 +806,7 @@ export class Landmarks {
     });
   }
 
-  update(dt) { for (const f of this.anim) f(dt); }
+  update(dt, px, pz) { for (const f of this.anim) f(dt); this.north.update(dt, px, pz); }
 }
 
 
