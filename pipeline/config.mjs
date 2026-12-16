@@ -3,7 +3,7 @@
 // Policentro, San Marino y Mall del Sol; más al norte La Garzota, Alborada, Sauces, Brisas y Acuarela del Río,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2075, west: -79.9200, north: -2.1100, east: -79.8420 };
+export const BBOX = { south: -2.2075, west: -79.9500, north: -2.0650, east: -79.8420 };
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
 export const KEEP = [
