@@ -144,6 +144,29 @@ export function north4({ ways, nodes, proj, wayRing, flat, centroid, pointInRing
   const corp = named(/^Corporal GYM$/i);
   if (corp) { N.corporal = flat(corp); hideIn(corp); }
 
+  // ---------- Bloques de Apanor (Av. Isidro Ayora y José María Egas, frente a Sauces) ----------
+  // El predio es una franja larga junto a la avenida, sin edificios en OSM: se reparten bloques de
+  // departamentos de cuatro pisos a lo largo, sin pisar las calles de servicio.
+  const apa = named(/Apa[r]?nor/i);
+  if (apa) {
+    hideIn(apa);
+    N.apanor = flat(apa);
+    let best = null;
+    for (let i = 0; i < apa.length; i++) { const [ax, az] = apa[i], [bx, bz] = apa[(i + 1) % apa.length], L = Math.hypot(bx - ax, bz - az); if (!best || L > best.L) best = { L, ux: (bx - ax) / L, uz: (bz - az) / L }; }
+    const { ux, uz } = best, vx = -uz, vz = ux, [cx, cz] = centroid(apa);
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const [x, z] of apa) { const u = (x - cx) * ux + (z - cz) * uz, v = (x - cx) * vx + (z - cz) * vz; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const segs = segsNear(apa, 20), BL = 24, BW = 10, out = [];
+    for (let v = v0 + BW / 2 + 3; v < v1 - BW / 2 - 2; v += BW + 9) for (let u = u0 + BL / 2 + 3; u < u1 - BL / 2 - 2; u += 3) {
+      const x = cx + ux * u + vx * v, z = cz + uz * u + vz * v;
+      const r = rect(x, z, ux, uz, BL, BW);
+      if (!r.every(([px, pz]) => pointInRing(px, pz, apa)) || roadHits(r, segs)) continue;
+      out.push(flat(r)); u += BL + 6;
+    }
+    N.apanorBlocks = out;
+    N.apanorAxis = [R(ux), R(uz)];
+  }
+
   // ---------- City Mall, City Office y La Rotonda (Av. Benjamín Carrión) ----------
   const cm = named(/^Centro Comercial City Mall$/i, (t) => t.landuse === 'retail');
   if (cm) { N.cityMall = flat(cm); hideIn(cm); }
@@ -209,13 +232,13 @@ export function north4({ ways, nodes, proj, wayRing, flat, centroid, pointInRing
           return out;
         });
     }
-    // cuadrícula de tumbas: cada 9 m, alineada con la puerta (o con el lado más largo)
+    // cuadrícula de tumbas: cada 10 m, alineada con la puerta (o con el lado más largo)
     let ux = gate ? gate.ux : 1, uz = gate ? gate.uz : 0;
     if (!gate) { let best = 0; for (let i = 0; i < cgR.length; i++) { const [ax, az] = cgR[i], [bx, bz] = cgR[(i + 1) % cgR.length], L = Math.hypot(bx - ax, bz - az); if (L > best) { best = L; ux = (bx - ax) / L; uz = (bz - az) / L; } } }
     const [cx, cz] = centroid(cgR);
     let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
     for (const [x, z] of cgR) { const u = (x - cx) * ux + (z - cz) * uz, v = -(x - cx) * uz + (z - cz) * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
-    const STEP = 9, tombs = [];
+    const STEP = 10, tombs = [];
     const edgeDist = (x, z) => { let m = Infinity; for (let i = 0; i < cgR.length; i++) m = Math.min(m, segDist(x, z, { a: cgR[i], b: cgR[(i + 1) % cgR.length] })); return m; };
     let k = 0;
     for (let u = u0 + STEP / 2; u < u1; u += STEP) for (let v = v0 + STEP / 2; v < v1; v += STEP) {

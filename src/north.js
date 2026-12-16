@@ -10,6 +10,7 @@ import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
 import { Metrovia } from './metrovia.js';
 import { Kennedy } from './kennedy.js';
+import { Norte4 } from './norte4.js';
 import { Samanes } from './samanes.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -252,6 +253,8 @@ export class North {
     this.samanes = new Samanes(this, { sign, put, ccw });
     // La Garzota, Las Américas, Kennedy y Urdesa (kennedy.js)
     this.kennedy = new Kennedy(this, { sign, put, ccw });
+    // Academia y Liceo Naval, Hugo Ortiz, gimnasios, Apanor, City Mall, La Rotonda, cementerios y La Joya (norte4.js)
+    this.norte4 = new Norte4(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

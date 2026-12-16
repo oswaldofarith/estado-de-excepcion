@@ -1188,3 +1188,6 @@ export class Kennedy {
     return this.pack(g, b, null, gl);
   }
 }
+
+// piezas que reusan otros barrios (norte4.js)
+export { HIP, VAULT, P3, rng, ringCentroid, pointIn, shrink, obx, fanRoof, frame, figure, tree, palm, bench, parkedCar, flag, twoSided };
