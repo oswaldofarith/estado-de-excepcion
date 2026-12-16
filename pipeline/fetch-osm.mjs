@@ -40,6 +40,10 @@ const query = `[out:json][timeout:300];
   node["amenity"~"place_of_worship|townhall|clock|fountain"](${b});
   node["man_made"](${b});
   node["memorial"](${b});
+  nwr["public_transport"](${b});
+  node["highway"="bus_stop"](${b});
+  relation["route"~"^(bus|trolleybus)$"]["network"~"metrov",i](${b});
+  relation["route"~"^(bus|trolleybus)$"]["name"~"metrov",i](${b});
   node["artwork_type"](${b});
 );
 out body;
@@ -47,6 +51,8 @@ out body;
 out skel qt;`;
 
 let lastErr;
+for (let round = 0; round < 4; round++) {
+if (round) { console.log('Reintento en', 20 * round, 's'); await new Promise((r) => setTimeout(r, 20000 * round)); }
 for (const url of OVERPASS) {
   try {
     console.log('Consultando', url);
@@ -55,8 +61,9 @@ for (const url of OVERPASS) {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'estado-de-excepcion-pipeline/0.1' },
       body: 'data=' + encodeURIComponent(query),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
+    const txt = await res.text();
+    if (!res.ok || txt[0] !== '{') throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300)}`);
+    const json = JSON.parse(txt);
     mkdirSync(new URL('./raw/', import.meta.url), { recursive: true });
     json.fetched_from = url;
     json.fetched_at = new Date().toISOString();
@@ -67,6 +74,7 @@ for (const url of OVERPASS) {
     lastErr = e;
     console.warn('Falló', url, e.message);
   }
+}
 }
 console.error('No se pudo descargar OSM', lastErr);
 process.exit(1);

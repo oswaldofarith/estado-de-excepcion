@@ -314,9 +314,9 @@ for (const w of ways.values()) {
     if (!inBox(a[0], a[1], 40) && !inBox(b[0], b[1], 40)) { cur = null; continue; }
     const isBridge = !!(t.bridge && t.bridge !== 'no');
     if (isBridge ? !wayKept : !keep(a[0], a[1]) && !keep(b[0], b[1])) { cur = null; continue; }
-    roadSegs.push({ a, b, w: width, drive, type, name: t.name || '', bridge: isBridge });
+    roadSegs.push({ a, b, w: width, drive, type, name: t.name || '', bridge: isBridge, wid: w.id, one: t.oneway === 'yes' && !t.junction, rec: null });
     const k = chunkKey((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-    if (cur && k === curKey) cur.p.push(r1(b[0]), r1(b[1]));
+    if (cur && k === curKey) { cur.p.push(r1(b[0]), r1(b[1])); roadSegs[roadSegs.length - 1].rec = cur; }
     else {
       cur = {
         t: type, w: width, p: [r1(a[0]), r1(a[1]), r1(b[0]), r1(b[1])],
@@ -325,6 +325,7 @@ for (const w of ways.values()) {
       };
       curKey = k;
       getChunk(k).roads.push(cur);
+      roadSegs[roadSegs.length - 1].rec = cur;
       if (!wayRoads.has(w.id)) wayRoads.set(w.id, []);
       wayRoads.get(w.id).push(cur);
     }
@@ -566,11 +567,28 @@ const gi = (x, z) => {
   return i < 0 || j < 0 || i >= GW || j >= GH ? -1 : j * GW + i;
 };
 function fillRing(ring, v) {
+  // relleno por filas (scanline): por cada fila de celdas se cruzan los lados del polígono con el
+  // centro de la fila y se pintan los tramos de adentro. Da lo mismo que probar celda por celda
+  // con pointInRing, pero no se demora con polígonos enormes (el río).
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const n = ring.length, xs = [];
+  const sx0 = Math.max(minX, x0), sx1 = Math.min(maxX, x1);
   for (let z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z += CELL) {
-    for (let x = Math.max(minX, x0); x <= Math.min(maxX, x1); x += CELL) {
-      if (pointInRing(x + CELL / 2, z + CELL / 2, ring)) {
+    const zc = z + CELL / 2;
+    xs.length = 0;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const zi = ring[i][1], zj = ring[j][1];
+      if (zi > zc !== zj > zc) xs.push(((ring[j][0] - ring[i][0]) * (zc - zi)) / (zj - zi) + ring[i][0]);
+    }
+    if (!xs.length) continue;
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      // celdas con el centro (x + CELL/2) entre xs[k] y xs[k+1], recorriendo la misma rejilla que antes
+      const a = xs[k], b = xs[k + 1];
+      let x = sx0 + Math.max(0, Math.ceil((a - CELL / 2 - sx0) / CELL)) * CELL;
+      for (; x <= sx1 && x + CELL / 2 < b; x += CELL) {
+        if (x + CELL / 2 <= a) continue;
         const i = gi(x, z);
         if (i >= 0 && grid[i] < v) grid[i] = v;
       }
@@ -593,6 +611,195 @@ function fillSeg(a, b, half, v) {
 for (const s of roadSegs) fillSeg(s.a, s.b, s.w / 2 + (s.drive ? 1.2 : 0.3), 1);
 for (const a of occAreas) fillRing(a.ring, a.kind === 'water' ? 4 : 2);
 for (const b of buildingsAll) fillRing(b, 3);
+
+// ---------- parterres: el separador central de las avenidas divididas ----------
+// En OSM una avenida dividida son dos vías de un solo sentido, paralelas y con el mismo nombre.
+// Se buscan esas parejas, se arma el parterre entre las dos calzadas (con su ancho real, punto por punto)
+// y se abre en los cruces. Si las calzadas se pisan (el ancho por defecto es muy grande), se angostan.
+const medians = []; // {p:[x,z,w,...]}
+let medianM = 0;
+{
+  const MED_TYPES = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential']);
+  const cand = roadSegs.filter((sg) => sg.drive && sg.one && !sg.bridge && sg.name && MED_TYPES.has(sg.type));
+  const G = 60, idx = new Map();
+  const put = (sg, i, j) => { const k = i * 100003 + j; if (!idx.has(k)) idx.set(k, []); idx.get(k).push(sg); };
+  for (const sg of cand) {
+    sg.len = Math.hypot(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1]);
+    sg.ux = (sg.b[0] - sg.a[0]) / (sg.len || 1); sg.uz = (sg.b[1] - sg.a[1]) / (sg.len || 1);
+    const i0 = Math.floor(Math.min(sg.a[0], sg.b[0]) / G), i1 = Math.floor(Math.max(sg.a[0], sg.b[0]) / G);
+    const j0 = Math.floor(Math.min(sg.a[1], sg.b[1]) / G), j1 = Math.floor(Math.max(sg.a[1], sg.b[1]) / G);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) put(sg, i, j);
+  }
+  const MAXD = 55;
+  // la calzada gemela más cercana a un punto: sentido contrario, mismo nombre, otra vía
+  function twinAt(sg, x, z) {
+    let best = null;
+    const i0 = Math.floor((x - MAXD) / G), i1 = Math.floor((x + MAXD) / G), j0 = Math.floor((z - MAXD) / G), j1 = Math.floor((z + MAXD) / G);
+    const seen = new Set();
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const o of idx.get(i * 100003 + j) || []) {
+      if (o === sg || o.wid === sg.wid || o.name !== sg.name || seen.has(o)) continue;
+      seen.add(o);
+      if (sg.ux * o.ux + sg.uz * o.uz > -0.9 || o.len < 3) continue;
+      const t = ((x - o.a[0]) * o.ux + (z - o.a[1]) * o.uz);
+      if (t < -1 || t > o.len + 1) continue;
+      const px = o.a[0] + o.ux * t, pz = o.a[1] + o.uz * t, d = Math.hypot(x - px, z - pz);
+      if (d < 3 || d > MAXD) continue;
+      // del lado izquierdo o derecho de sg
+      const side = Math.sign(-sg.uz * (px - x) + sg.ux * (pz - z));
+      if (!best || d < best.d) best = { o, d, side };
+    }
+    return best;
+  }
+  // 1) muestras cada 4 m de cada calzada que tiene gemela
+  const STEP = 4;
+  const samples = new Map(); // sg -> [{t, d, side, o}]
+  const byWay = new Map(); // wid -> [d...] (para angostar)
+  for (const sg of cand) {
+    if (sg.len < 4) continue;
+    const list = [];
+    const n = Math.max(1, Math.round(sg.len / STEP));
+    for (let k = 0; k <= n; k++) {
+      const t = (sg.len * k) / n, x = sg.a[0] + sg.ux * t, z = sg.a[1] + sg.uz * t;
+      const tw = twinAt(sg, x, z);
+      if (!tw) { list.push(null); continue; }
+      list.push({ t, ...tw });
+      if (!byWay.has(sg.wid)) byWay.set(sg.wid, []);
+      byWay.get(sg.wid).push(tw.d);
+    }
+    if (list.some(Boolean)) samples.set(sg, list);
+  }
+  // 2) calzadas demasiado anchas para la separación real: se angostan (mínimo dos carriles)
+  const width = new Map();
+  for (const sg of cand) if (!width.has(sg.wid)) width.set(sg.wid, sg.w);
+  let narrowed = 0;
+  for (const [wid, ds] of byWay) {
+    if (ds.length < 3) continue;
+    ds.sort((a, b) => a - b);
+    const d20 = ds[Math.floor(ds.length * 0.2)];
+    const w = width.get(wid);
+    // se quiere un parterre de al menos 1,6 m: w ≤ d − 1,6 (las dos calzadas iguales)
+    const want = Math.max(6.5, Math.min(w, d20 - 1.6));
+    if (want < w - 0.2) { width.set(wid, r1(want)); narrowed++; }
+  }
+  for (const sg of roadSegs) if (width.has(sg.wid) && sg.one) sg.w = width.get(sg.wid);
+  for (const [wid, w] of width) for (const r of wayRoads.get(wid) || []) r.w = w;
+  // 3) cruces: cualquier calle que atraviese el parterre lo corta (con un margen para doblar)
+  const cross = (a, b, c, d) => {
+    const rx = b[0] - a[0], rz = b[1] - a[1], sx = d[0] - c[0], sz = d[1] - c[1], den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((c[0] - a[0]) * sz - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * rz - (c[1] - a[1]) * rx) / den;
+    return t >= 0 && t <= 1 && u >= -0.05 && u <= 1.05 ? t : null;
+  };
+  const allIdx = new Map(), AG = 50;
+  for (const sg of roadSegs) {
+    if (!sg.drive && sg.type !== 'footway' && sg.type !== 'pedestrian' && sg.type !== 'cycleway') continue;
+    const i0 = Math.floor(Math.min(sg.a[0], sg.b[0]) / AG), i1 = Math.floor(Math.max(sg.a[0], sg.b[0]) / AG);
+    const j0 = Math.floor(Math.min(sg.a[1], sg.b[1]) / AG), j1 = Math.floor(Math.max(sg.a[1], sg.b[1]) / AG);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * 100003 + j; if (!allIdx.has(k)) allIdx.set(k, []); allIdx.get(k).push(sg); }
+  }
+  // tramos elevados: el parterre no pasa por debajo de un paso a desnivel que va a lo largo de la avenida
+  const ovSegs = [];
+  for (const ov of overpasses) for (let i = 0; i + 3 < ov.p.length; i += 2) ovSegs.push({ a: [ov.p[i], ov.p[i + 1]], b: [ov.p[i + 2], ov.p[i + 3]], w: ov.w });
+  const nearOver = (x, z, ux, uz) => ovSegs.some((s) => {
+    const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L = Math.hypot(dx, dz) || 1;
+    if (Math.abs((dx * ux + dz * uz) / L) < 0.7) return false;
+    const t = Math.max(0, Math.min(1, ((x - s.a[0]) * dx + (z - s.a[1]) * dz) / (L * L)));
+    return Math.hypot(x - s.a[0] - dx * t, z - s.a[1] - dz * t) < s.w / 2 + 3;
+  });
+  // cada parterre se arma una sola vez: desde la calzada con el id de vía menor
+  for (const [sg, list] of samples) {
+    let run = [];
+    const flush = () => { if (run.length >= 2) pieces.push(run); run = []; };
+    const pieces = [];
+    for (const s0 of list) {
+      if (!s0 || s0.o.wid < sg.wid) { flush(); continue; }
+      const gap = s0.d - sg.w / 2 - s0.o.w / 2;
+      if (gap < 0.9) { flush(); continue; }
+      const off = (sg.w / 2 + gap / 2) * s0.side;
+      const x = sg.a[0] + sg.ux * s0.t - sg.uz * off, z = sg.a[1] + sg.uz * s0.t + sg.ux * off;
+      // sin edificios ni parques en medio: entonces no es un parterre sino una manzana
+      const gc = grid[gi(x, z)];
+      if (gc === 3 || gc === 4 || (gc === 2 && gap > 14) || (sg.type === 'residential' && gap > 10) || !keep(x, z) || nearOver(x, z, sg.ux, sg.uz)) { flush(); continue; }
+      run.push([x, z, gap]);
+    }
+    flush();
+    for (const pc of pieces) {
+      // cortes en los cruces, sobre la línea central del parterre
+      const L = [0];
+      for (let i = 1; i < pc.length; i++) L.push(L[i - 1] + Math.hypot(pc[i][0] - pc[i - 1][0], pc[i][1] - pc[i - 1][1]));
+      const cuts = [];
+      const x0 = Math.min(...pc.map((q) => q[0])) - 5, x1 = Math.max(...pc.map((q) => q[0])) + 5;
+      const z0 = Math.min(...pc.map((q) => q[1])) - 5, z1 = Math.max(...pc.map((q) => q[1])) + 5;
+      const seen = new Set();
+      for (let i = Math.floor(x0 / AG); i <= Math.floor(x1 / AG); i++) for (let j = Math.floor(z0 / AG); j <= Math.floor(z1 / AG); j++) for (const c of allIdx.get(i * 100003 + j) || []) {
+        if (seen.has(c) || c.wid === sg.wid || (c.name === sg.name && c.one && c.type === sg.type)) continue;
+        seen.add(c);
+        for (let k = 1; k < pc.length; k++) {
+          const t = cross(pc[k - 1], pc[k], c.a, c.b);
+          if (t === null) continue;
+          const mx = pc[k][0] - pc[k - 1][0], mz = pc[k][1] - pc[k - 1][1], ml = Math.hypot(mx, mz) || 1;
+          const cl = Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]) || 1;
+          const sin = Math.max(0.35, Math.abs((mx * (c.b[1] - c.a[1]) - mz * (c.b[0] - c.a[0])) / (ml * cl)));
+          const at = L[k - 1] + t * ml, half = (c.drive ? c.w / 2 + 2.5 : c.w / 2 + 0.6) / sin;
+          cuts.push([at - half, at + half]);
+        }
+      }
+      cuts.sort((a, b) => a[0] - b[0]);
+      // recorre el parterre y deja solo lo que no cae en un corte
+      const total = L[L.length - 1];
+      const keepIv = [];
+      let t = 0;
+      for (const [a, b] of cuts) { if (a > t) keepIv.push([t, a]); t = Math.max(t, b); }
+      if (t < total) keepIv.push([t, total]);
+      const at = (u) => {
+        let k = 1;
+        while (k < L.length - 1 && L[k] < u) k++;
+        const f = (u - L[k - 1]) / ((L[k] - L[k - 1]) || 1);
+        return [0, 1, 2].map((q) => pc[k - 1][q] + (pc[k][q] - pc[k - 1][q]) * f);
+      };
+      for (const [a, b] of keepIv) {
+        // puntas redondeadas: se retira 0,5 m de cada extremo
+        const u0 = a + 0.5, u1 = b - 0.5;
+        if (u1 - u0 < 3) continue;
+        const pts = [at(u0)];
+        for (let k = 0; k < L.length; k++) if (L[k] > u0 && L[k] < u1) pts.push(pc[k]);
+        pts.push(at(u1));
+        medians.push({ p: pts.flatMap((q) => [r1(q[0]), r1(q[1]), r1(q[2])]), n: sg.name, t: sg.type });
+        medianM += u1 - u0;
+      }
+    }
+  }
+  // el parterre ocupa su lugar en la grilla (nada de relleno encima) y va al chunk de cada tramo
+  for (const m of medians) {
+    for (let i = 0; i + 5 < m.p.length; i += 3) {
+      const a = [m.p[i], m.p[i + 1]], b = [m.p[i + 3], m.p[i + 4]];
+      fillSeg(a, b, Math.max(m.p[i + 2], m.p[i + 5]) / 2, 2);
+    }
+    // se reparte por chunk según el punto medio de cada tramo (los tramos se pegan si siguen en el mismo chunk)
+    let cur = null, curK = null;
+    for (let i = 0; i + 5 < m.p.length; i += 3) {
+      const k = chunkKey((m.p[i] + m.p[i + 3]) / 2, (m.p[i + 1] + m.p[i + 4]) / 2);
+      if (cur && k === curK) cur.p.push(m.p[i + 3], m.p[i + 4], m.p[i + 5]);
+      else {
+        cur = { p: m.p.slice(i, i + 6), s: i === 0 ? 1 : undefined };
+        curK = k;
+        const ch = getChunk(k);
+        (ch.medians || (ch.medians = [])).push(cur);
+      }
+      if (i + 6 >= m.p.length - 3) cur.e = 1; // último tramo: punta al final
+    }
+  }
+  // las calzadas con parterre llevan los postes solo por la vereda de afuera (los del centro van en el parterre)
+  const sideOf = new Map();
+  for (const [sg, list] of samples) {
+    const s = list.filter(Boolean);
+    if (s.length < 2) continue;
+    const v = s.reduce((acc, q) => acc + q.side, 0);
+    sideOf.set(sg.rec, (sideOf.get(sg.rec) || 0) + v);
+  }
+  for (const [rec, v] of sideOf) if (rec && v) rec.m = v > 0 ? 1 : -1;
+  console.log('parterres:', medians.length, 'tramos,', Math.round(medianM / 1000), 'km; calzadas angostadas:', narrowed);
+}
 
 function rectFree(c) {
   // c: 4 esquinas; muestrea cada 1 m

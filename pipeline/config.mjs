@@ -1,9 +1,10 @@
 // Zona del juego: del centro de Guayaquil (Malecón 2000, Las Peñas, 9 de Octubre) hacia el norte:
 // Atarazana, FAE, aeropuerto, terminal terrestre, Kennedy, Urdesa con el Estero Salado,
 // Policentro, San Marino y Mall del Sol; más al norte La Garzota, Alborada, Sauces, Brisas y Acuarela del Río,
+// Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas con el Parque Samanes y el Estadio Christian Benítez,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2075, west: -79.9200, north: -2.1100, east: -79.8420 };
+export const BBOX = { south: -2.2075, west: -79.9250, north: -2.0800, east: -79.8420 };
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
 export const KEEP = [
@@ -11,6 +12,8 @@ export const KEEP = [
   { south: -2.2075, west: -79.9200, north: -2.1350, east: -79.8710 },
   // La Garzota, Alborada, Sauces, Brisas del Río y Acuarela del Río, hasta la orilla del Daule
   { south: -2.1350, west: -79.9200, north: -2.1120, east: -79.8750 },
+  // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas, con el Parque Samanes hasta el Daule
+  { south: -2.1120, west: -79.9250, north: -2.0800, east: -79.8760 },
   // La Puntilla (Samborondón), donde bajan el puente de la Unidad Nacional y el de Sauces
   { south: -2.1650, west: -79.8750, north: -2.1180, east: -79.8530 },
   // Durán, al pie del puente Rafael Mendoza Avilés
