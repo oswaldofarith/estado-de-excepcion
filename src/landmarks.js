@@ -1,7 +1,8 @@
 // Lugares icónicos del centro, modelados a mano de forma simplificada (arte original).
 import * as THREE from 'three';
-import { Builder, PRIM, M, box, cyl } from './geom.js';
+import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
+import { glowMat, poolMat, lighthouseMat, poolGeo } from './fx.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const glassMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.78, shininess: 90, specular: '#ffffff' });
@@ -34,7 +35,7 @@ export const INFO = [
 ];
 
 export class Landmarks {
-  constructor(scene, world, pois, aerovia, lowSpec) {
+  constructor(scene, world, pois, aerovia, lowSpec, stairs = []) {
     this.scene = scene; this.world = world; this.lowSpec = lowSpec;
     this.pos = {};
     for (const k in FALLBACK) {
@@ -46,7 +47,11 @@ export class Landmarks {
     // reemplazan los edificios genéricos de esa zona
     const ex = { morisca: 9, rotonda: 26, perla: 32, faro: 22, sagrado: 14, proceres: 10, bolivar: 6 };
     for (const k in ex) world.exclusions.push({ x: this.pos[k][0], z: this.pos[k][1], r: ex[k] });
-    world.nameHooks.push({ re: /Catedral Metropolitana de Guayaquil/i, fn: (b, g) => g.add(this.cathedral(b)) });
+    // la catedral real es la planta en cruz; el rectángulo grande (El Sagrario) cubre toda la manzana y se omite
+    world.nameHooks.push({ re: /Catedral Cat[oó]lica Metropolitana/i, fn: (b, g) => { const c = this.cathedral(b); g.add(c.model); if (c.pool) g.add(c.pool); } });
+    world.nameHooks.push({ re: /El Sagrario/i, fn: () => ({ noSolid: true }) });
+    // el parque cae en dos chunks: se construye una sola vez y queda en la escena
+    world.areaHooks.push({ re: /^Parque Seminario$/i, fn: (a) => { if (!this.parkBuilt) { this.parkBuilt = true; this.scene.add(this.seminarioPark(a)); } } });
     world.nameHooks.push({ re: /Palacio de Cristal/i, fn: (b, g) => g.add(this.crystalPalace(b)) });
 
     this.place('morisca', this.torreMorisca());
@@ -61,6 +66,19 @@ export class Landmarks {
     this.aerovia(aerovia);
     this.malecon();
     this.boats();
+    this.stairs = [];
+    for (const st of stairs) this.escalinata(st);
+  }
+
+  glow(b) { const o = new THREE.Mesh(b.build(), glowMat); return o; }
+  // charcos de luz (de noche) bajo una lista de puntos [x, z, tamaño]
+  pools(list) {
+    if (!list.length) return null;
+    const im = new THREE.InstancedMesh(poolGeo, poolMat, list.length);
+    list.forEach(([x, z, sz, y = 0.25], i) => im.setMatrixAt(i, M(x, heightAt(x, z) + y, z, sz, 1, sz)));
+    im.computeBoundingSphere();
+    im.renderOrder = 2;
+    return im;
   }
 
   place(key, obj, ry = 0) {
@@ -75,7 +93,7 @@ export class Landmarks {
 
   // ---------- Torre Morisca ----------
   torreMorisca() {
-    const b = new Builder();
+    const b = new Builder(), gl = new Builder();
     const W = '#f5f0e4', S = '#ddd0b6', D = '#2f3a44';
     box(b, 0, 0, 0, 7, 1, 7, S);
     box(b, 0, 1, 0, 4.8, 14, 4.8, W);
@@ -91,7 +109,7 @@ export class Landmarks {
       const a = (k * Math.PI) / 2;
       const cx = Math.cos(a) * 2.52, cz = Math.sin(a) * 2.52;
       b.addGeometry(PRIM.cyl16, M(cx, 17.6, cz, 2.9, 0.12, 2.9, -a, 0, Math.PI / 2), '#222222');
-      b.addGeometry(PRIM.cyl16, M(cx * 1.01, 17.6, cz * 1.01, 2.6, 0.14, 2.6, -a, 0, Math.PI / 2), '#fbfbf5');
+      gl.addGeometry(PRIM.cyl16, M(cx * 1.01, 17.6, cz * 1.01, 2.6, 0.14, 2.6, -a, 0, Math.PI / 2), '#fbfbf5');
       b.addGeometry(PRIM.box, M(cx * 1.03, 18.05, cz * 1.03, 0.08, 0.9, 0.12, -a), '#111111');
       b.addGeometry(PRIM.box, M(cx * 1.03 - Math.sin(a) * 0.3, 17.6, cz * 1.03 + Math.cos(a) * 0.3, 0.08, 0.1, 0.7, -a), '#111111');
     }
@@ -111,7 +129,21 @@ export class Landmarks {
     b.addGeometry(PRIM.hemi, M(0, 24.9, 0, 3.2, 2.6, 3.2), '#e7dcc4');
     b.addGeometry(PRIM.cone8, M(0, 27, 0, 0.5, 1.6, 0.5), '#c9a74a');
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.addGeometry(PRIM.cone4, M(sx * 2.3, 24.2, sz * 2.3, 0.5, 1.4, 0.5), S);
-    return this.mesh(b);
+    // arcos de herradura en la base y faroles en las esquinas del zócalo
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2, ox = Math.cos(a) * 2.42, oz = Math.sin(a) * 2.42;
+      b.addGeometry(PRIM.box, M(ox, 2.4, oz, 0.1, 2.6, 1.4, -a), D);
+      b.addGeometry(PRIM.cyl12, M(ox, 3.7, oz, 1.6, 0.1, 1.6, -a, 0, Math.PI / 2), D);
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      cyl(b, sx * 3.2, 1, sz * 3.2, 0.1, 2.4, '#2d2d2d', 6);
+      gl.addGeometry(PRIM.box, M(sx * 3.2, 3.6, sz * 3.2, 0.5, 0.6, 0.5), '#fff3c4');
+    }
+    const g = new THREE.Group();
+    g.add(this.mesh(b), this.glow(gl));
+    const pl = this.pools([[3.2, 3.2, 9], [-3.2, 3.2, 9], [3.2, -3.2, 9], [-3.2, -3.2, 9]].map(([x, z, s]) => [x + this.pos.morisca[0], z + this.pos.morisca[1], s]));
+    if (pl) this.scene.add(pl);
+    return g;
   }
 
   // ---------- La Rotonda ----------
@@ -149,11 +181,23 @@ export class Landmarks {
       b.addGeometry(PRIM.box, M(2.1, 7.4, -s * 0.05, 0.35, 0.3, 0.9), bronze);
     }
     // faroles
-    for (const [x, z] of [[-12, 12], [-12, -12], [18, 15], [18, -15]]) {
+    const gl = new Builder();
+    const lamps = [[-12, 12], [-12, -12], [18, 15], [18, -15], [-2, 20], [-2, -20], [10, 22], [10, -22]];
+    for (const [x, z] of lamps) {
       cyl(b, x, 0, z, 0.15, 5, '#2d2d2d', 6);
-      b.addGeometry(PRIM.sphere, M(x, 5.2, z, 0.8, 0.8, 0.8), '#fff3c4');
+      gl.addGeometry(PRIM.sphere, M(x, 5.2, z, 0.8, 0.8, 0.8), '#fff3c4');
     }
-    return this.mesh(b);
+    // focos que iluminan las columnas desde abajo
+    for (let i = 0; i < 15; i += 2) {
+      const a = -Math.PI * 0.47 + (i / 14) * Math.PI * 0.94;
+      gl.addGeometry(PRIM.box, M(4 + Math.cos(a) * 11.2, 1.0, Math.sin(a) * 11.2, 0.4, 0.2, 0.4), '#fff3c4');
+    }
+    const g = new THREE.Group();
+    g.add(this.mesh(b), this.glow(gl));
+    const [rx, rz] = this.pos.rotonda;
+    const pl = this.pools([...lamps.map(([x, z]) => [rx + x, rz + z, 11]), [rx + 4, rz, 30, 0.3]]);
+    if (pl) this.scene.add(pl);
+    return g;
   }
 
   // ---------- La Perla ----------
@@ -241,10 +285,25 @@ export class Landmarks {
     for (let i = 0; i < 5; i++) box(b, 11.6, 10 + i * 0.36, -8, 3, 0.36, 0.05, i % 2 ? '#ffffff' : '#5aa9e6');
     box(b, 11.6, 10.72, -8, 0.6, 0.36, 0.07, '#ffffff');
     const o = this.mesh(b);
-    // destello del faro
-    const light = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff6c8' }));
-    light.position.y = 17.4;
-    o.add(light);
+    // linterna del faro y su haz giratorio (de noche)
+    const lb = new Builder();
+    lb.addGeometry(PRIM.sphere, M(0, 17.4, 0, 2.2, 2.2, 2.2), '#fff6c8');
+    lb.addGeometry(PRIM.box, M(cx, 4, cz + 3.3, 1.6, 2.4, 0.1), '#ffe2a0'); // ventanas de la capilla
+    lb.addGeometry(PRIM.box, M(cx - 3, 4, cz + 3.3, 1.6, 2.4, 0.1), '#ffe2a0');
+    o.add(this.glow(lb));
+    const beam = new THREE.Group();
+    beam.position.y = 17.4;
+    for (const s of [0, Math.PI]) {
+      const g = new THREE.PlaneGeometry(26, 120);
+      g.rotateX(-Math.PI / 2);
+      g.translate(0, 0, -62);
+      const m = new THREE.Mesh(g, lighthouseMat);
+      m.rotation.y = s;
+      m.renderOrder = 3;
+      beam.add(m);
+    }
+    o.add(beam);
+    this.anim.push((dt) => { beam.rotation.y += dt * 0.9; });
     return o;
   }
 
@@ -316,40 +375,254 @@ export class Landmarks {
     return this.mesh(b);
   }
 
-  // ---------- Catedral Metropolitana (sobre la huella de OSM) ----------
+  // ---------- Catedral Metropolitana (sobre la planta en cruz de OSM) ----------
+  // Neogótica y blanca: dos torres con agujas, tres portadas ojivales, un rosetón y un frontón con cruz.
   cathedral(bld) {
     const obb = orientedBox(bld.p);
-    const b = new Builder();
-    const W = '#f4f2ec', T = '#e3ded2', R = '#8f8a80';
-    const { L, Wd } = obb;
-    // fachada hacia el Parque Seminario
-    const [px, pz] = this.pos.seminario;
-    const dirToPark = (px - obb.cx) * obb.ux + (pz - obb.cz) * obb.uz;
-    const front = dirToPark >= 0 ? 1 : -1;
-    box(b, 0, 0, 0, L - 4, 17, Wd, W);
-    // techo a dos aguas
-    const roofW = Wd / 2 / Math.cos(0.5) + 0.3;
-    b.addGeometry(PRIM.box, M(0, 17 + Math.sin(0.5) * Wd / 4, Wd / 4, L - 4, 0.4, roofW, 0, 0.5), R);
-    b.addGeometry(PRIM.box, M(0, 17 + Math.sin(0.5) * Wd / 4, -Wd / 4, L - 4, 0.4, roofW, 0, -0.5), R);
-    // contrafuertes
-    for (let x = -L / 2 + 6; x < L / 2 - 6; x += 6) for (const s of [-1, 1]) box(b, x, 0, s * (Wd / 2 + 0.5), 1.2, 13, 1, T);
-    // torres gemelas con agujas góticas
-    const fx = front * (L / 2 - 2.5);
-    box(b, fx, 0, 0, 5, 24, Wd - 9, W);
-    b.addGeometry(PRIM.cyl16, M(fx + front * 2.55, 15, 0, 4.2, 0.2, 4.2, 0, 0, Math.PI / 2), '#2d4f7c'); // rosetón
-    for (const s of [-1, 1]) {
-      const tz = s * (Wd / 2 - 3);
-      box(b, fx, 0, tz, 6, 34, 6, W);
-      box(b, fx, 34, tz, 6.6, 0.8, 6.6, T);
-      b.addGeometry(PRIM.box, M(fx + front * 3.05, 26, tz, 0.1, 5, 1.4), '#3a4250');
-      b.addGeometry(PRIM.cone4, M(fx, 41, tz, 6.2, 13, 6.2, Math.PI / 4), '#e8e4da');
-      b.addGeometry(PRIM.cone4, M(fx, 48.5, tz, 0.6, 2, 0.6, Math.PI / 4), '#c9a74a');
+    const b = new Builder(), gl = new Builder();
+    const W = '#f4f2ec', T = '#e2ddd0', R = '#8f8a80', DARK = '#33404f', WOOD = '#5b3d2a';
+    // planta en coordenadas locales (u a lo largo del eje, v transversal)
+    const loc = [];
+    for (let i = 0; i < bld.p.length; i += 2) {
+      const x = bld.p[i] - obb.cx, z = bld.p[i + 1] - obb.cz;
+      loc.push(x * obb.ux + z * obb.uz, -x * obb.uz + z * obb.ux);
     }
-    box(b, fx + front * 2.6, 0, 0, 0.3, 7, 4, '#5b3d2a'); // puerta
-    const o = this.mesh(b);
-    o.position.set(obb.cx, 0, obb.cz);
-    o.rotation.y = -obb.angle;
-    return o;
+    // la fachada mira al Parque Seminario
+    const [px, pz] = this.pos.seminario;
+    const front = (px - obb.cx) * obb.ux + (pz - obb.cz) * obb.uz >= 0 ? 1 : -1;
+    let uF = -Infinity * front;
+    for (let i = 0; i < loc.length; i += 2) uF = front > 0 ? Math.max(uF, loc[i]) : Math.min(uF, loc[i]);
+    let v0 = Infinity, v1 = -Infinity;
+    for (let i = 0; i < loc.length; i += 2) if (Math.abs(loc[i] - uF) < 9) { v0 = Math.min(v0, loc[i + 1]); v1 = Math.max(v1, loc[i + 1]); }
+    const vC = (v0 + v1) / 2, fw = Math.max(20, Math.min(34, v1 - v0));
+    const uB = front > 0 ? -obb.L / 2 : obb.L / 2; // fondo
+    const H = 18;
+    // cuerpo con la forma real de la planta
+    addPrism(b, loc, 0, H, W, '#cfc9bd', { windows: false, shade: true });
+    // techo a dos aguas sobre la nave
+    const naveL = Math.abs(uF - uB) - 6, naveU = (uF + uB) / 2 - front * 3;
+    const roofW = fw / 2 / Math.cos(0.55) + 0.4;
+    for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(naveU, H + Math.sin(0.55) * fw / 4, vC + s * fw / 4, naveL, 0.45, roofW, 0, s * 0.55), R);
+    // contrafuertes con pináculos y ventanales ojivales a los lados de la nave
+    for (let k = 1; k * 6.5 < naveL - 4; k++) {
+      const u = uF - front * (8 + k * 6.5);
+      for (const s of [-1, 1]) {
+        const v = vC + s * (fw / 2 + 0.6);
+        b.addGeometry(PRIM.box, M(u, 7, v, 1.3, 14, 1.2), T);
+        b.addGeometry(PRIM.cone4, M(u, 15.4, v, 1, 2.8, 1, Math.PI / 4), T);
+        const wv = vC + s * (fw / 2 + 0.05);
+        gl.addGeometry(PRIM.box, M(u + front * 3.2, 8.5, wv, 1.5, 7, 0.12), '#e9b860');
+        gl.addGeometry(PRIM.box, M(u + front * 3.2, 12, wv, 1.06, 1.06, 0.12, 0, 0, Math.PI / 4), '#e9b860');
+      }
+    }
+    // atrio con gradas
+    b.addGeometry(PRIM.box, M(uF + front * 4, 0.25, vC, 8, 0.5, fw + 6), '#ddd5c4');
+    b.addGeometry(PRIM.box, M(uF + front * 2.5, 0.6, vC, 5, 0.3, fw + 2), '#e6dfd0');
+    // muro de la fachada entre las torres, frontón y cruz
+    const fu = uF + front * 0.6;
+    const cw = fw - 14; // ancho entre torres
+    b.addGeometry(PRIM.box, M(fu, 12, vC, 1.6, 24, cw + 0.4), W);
+    const d = cw / Math.SQRT2;
+    b.addGeometry(PRIM.box, M(fu, 24, vC, 1.4, d, d, 0, Math.PI / 4), W);
+    b.addGeometry(PRIM.box, M(fu + front * 0.3, 24, vC, 1.0, d * 1.04, 0.5, 0, Math.PI / 4), T);
+    b.addGeometry(PRIM.box, M(fu + front * 0.3, 24, vC, 1.0, 0.5, d * 1.04, 0, Math.PI / 4), T);
+    b.addGeometry(PRIM.box, M(fu, 24 + cw / 2 + 1.6, vC, 0.35, 3.2, 0.35), '#c9a74a');
+    b.addGeometry(PRIM.box, M(fu, 24 + cw / 2 + 2.3, vC, 0.35, 0.35, 1.8), '#c9a74a');
+    // rosetón
+    const ru = fu + front * 0.82;
+    b.addGeometry(PRIM.cyl16, M(ru, 16.5, vC, 8, 0.25, 8, 0, 0, Math.PI / 2), T);
+    gl.addGeometry(PRIM.cyl16, M(ru + front * 0.05, 16.5, vC, 6.6, 0.25, 6.6, 0, 0, Math.PI / 2), '#3b6fb0');
+    for (let k = 0; k < 8; k++) b.addGeometry(PRIM.box, M(ru + front * 0.12, 16.5, vC, 0.2, 6.4, 0.22, 0, (k * Math.PI) / 8), T);
+    gl.addGeometry(PRIM.cyl12, M(ru + front * 0.18, 16.5, vC, 1.6, 0.2, 1.6, 0, 0, Math.PI / 2), '#e9c46a');
+    // portadas ojivales (arco apuntado = rombo sobre el vano)
+    const portal = (v, w, h) => {
+      b.addGeometry(PRIM.box, M(fu + front * 0.85, h / 2 + 0.75, v, 0.3, h + 1, w + 1.4), T);
+      b.addGeometry(PRIM.box, M(fu + front * 0.85, h + 0.75, v, 0.3, (w + 1.4) / Math.SQRT2, (w + 1.4) / Math.SQRT2, 0, Math.PI / 4), T);
+      b.addGeometry(PRIM.box, M(fu + front * 1.0, h / 2 + 0.75, v, 0.2, h, w), WOOD);
+      b.addGeometry(PRIM.box, M(fu + front * 1.0, h + 0.75, v, 0.2, w / Math.SQRT2, w / Math.SQRT2, 0, Math.PI / 4), WOOD);
+    };
+    portal(vC, 3.6, 6.5);
+    // torres gemelas
+    for (const s of [-1, 1]) {
+      const tv = vC + s * (fw / 2 - 3.5);
+      const tu = uF + front * 0.2;
+      b.addGeometry(PRIM.box, M(tu, 17, tv, 7.4, 34, 7), W);
+      for (const y of [12, 23, 33.6]) b.addGeometry(PRIM.box, M(tu, y, tv, 7.9, 0.5, 7.5), T);
+      portal(tv, 2.4, 5);
+      // ventanas: lanceta en el primer cuerpo y campanario abierto arriba
+      gl.addGeometry(PRIM.box, M(tu + front * 3.75, 17.5, tv, 0.12, 5, 1.3), '#e9b860');
+      gl.addGeometry(PRIM.box, M(tu + front * 3.75, 20, tv, 0.12, 0.92, 0.92, 0, Math.PI / 4), '#e9b860');
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2, ox = Math.cos(a) * 3.73, oz = Math.sin(a) * 3.53;
+        b.addGeometry(PRIM.box, M(tu + ox, 28.3, tv + oz, k % 2 ? 1.6 : 0.12, 6, k % 2 ? 0.12 : 1.6), DARK);
+        b.addGeometry(PRIM.box, M(tu + ox, 31.3, tv + oz, k % 2 ? 1.13 : 0.12, 1.13, k % 2 ? 0.12 : 1.13, 0, k % 2 ? 0 : Math.PI / 4, k % 2 ? Math.PI / 4 : 0), DARK);
+      }
+      // pináculos en las esquinas y aguja octogonal
+      for (const a of [-1, 1]) for (const c of [-1, 1]) b.addGeometry(PRIM.cone4, M(tu + a * 3.4, 35.6, tv + c * 3.2, 0.9, 3.2, 0.9, Math.PI / 4), T);
+      b.addGeometry(PRIM.cyl8, M(tu, 34.6, tv, 6.2, 1.2, 6.2), T);
+      b.addGeometry(PRIM.cone8, M(tu, 43, tv, 6, 15.6, 6), '#ebe7dd');
+      b.addGeometry(PRIM.box, M(tu, 51.6, tv, 0.25, 2.2, 0.25), '#c9a74a');
+      b.addGeometry(PRIM.box, M(tu, 52, tv, 0.25, 0.25, 1.2), '#c9a74a');
+    }
+    const g = new THREE.Group();
+    const m = this.mesh(b);
+    g.add(m, this.glow(gl));
+    g.position.set(obb.cx, 0, obb.cz);
+    g.rotation.y = -obb.angle;
+    g.scale.y = 0.82; // que las agujas no choquen con la cámara cuando caminas con zoom
+    // luz cálida sobre el atrio
+    const ax = obb.cx + (uF + front * 5) * obb.ux - vC * obb.uz, az = obb.cz + (uF + front * 5) * obb.uz + vC * obb.ux;
+    return { model: g, pool: this.pools([[ax, az, 26, 0.7]]) };
+  }
+
+  // ---------- Parque Seminario: verja de hierro, pileta con tortugas y bancas ----------
+  seminarioPark(area) {
+    const p = area.p, n = p.length / 2;
+    const b = new Builder(), gl = new Builder();
+    const IRON = '#1f2326', GOLD = '#c9a74a';
+    let cx = 0, cz = 0;
+    for (let i = 0; i < n; i++) { cx += p[i * 2]; cz += p[i * 2 + 1]; }
+    cx /= n; cz /= n;
+    const lamps = [];
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const ax = p[i * 2], az = p[i * 2 + 1], bx = p[j * 2], bz = p[j * 2 + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      if (len < 3) continue;
+      const ux = (bx - ax) / len, uz = (bz - az) / len, ry = Math.atan2(-uz, ux);
+      const gate = len > 20 ? [len / 2 - 2.5, len / 2 + 2.5] : [-1, -1]; // puerta en medio de cada lado largo
+      const run = (s0, s1) => {
+        if (s1 - s0 < 0.5) return;
+        const mx = ax + ux * (s0 + s1) / 2, mz = az + uz * (s0 + s1) / 2;
+        b.addGeometry(PRIM.box, M(mx, 1.75, mz, s1 - s0, 0.08, 0.08, ry), IRON);
+        b.addGeometry(PRIM.box, M(mx, 0.35, mz, s1 - s0, 0.5, 0.25, ry), '#d6cdbb');
+        for (let s = s0; s <= s1; s += 1.2) {
+          const x = ax + ux * s, z = az + uz * s;
+          b.addGeometry(PRIM.box, M(x, 1.1, z, 0.06, 1.5, 0.06), IRON);
+          b.addGeometry(PRIM.cone4, M(x, 1.95, z, 0.12, 0.25, 0.12), GOLD);
+        }
+      };
+      if (gate[0] > 0) {
+        run(0, gate[0]); run(gate[1], len);
+        for (const s of gate) {
+          const x = ax + ux * s, z = az + uz * s;
+          b.addGeometry(PRIM.box, M(x, 1.3, z, 0.7, 2.6, 0.7), '#e7e0d0');
+          b.addGeometry(PRIM.sphere, M(x, 2.85, z, 0.5, 0.5, 0.5), '#e7e0d0');
+          lamps.push([x, z]);
+        }
+      } else run(0, len);
+    }
+    // pileta con tortugas, entre el centro y la esquina suroeste
+    let sw = 0;
+    for (let i = 1; i < n; i++) if (p[i * 2] - p[i * 2 + 1] < p[sw * 2] - p[sw * 2 + 1]) sw = i;
+    const qx = cx + (p[sw * 2] - cx) * 0.45, qz = cz + (p[sw * 2 + 1] - cz) * 0.45;
+    b.addGeometry(PRIM.cyl16, M(qx, 0.3, qz, 9, 0.6, 9), '#d9d2c2');
+    b.addGeometry(PRIM.cyl16, M(qx, 0.36, qz, 7.8, 0.6, 7.8), '#3f7fa8');
+    b.addGeometry(PRIM.cyl8, M(qx, 0.9, qz, 1, 1.2, 1), '#d9d2c2');
+    for (let k = 0; k < 4; k++) {
+      const a = k * 1.7 + 0.4;
+      b.addGeometry(PRIM.hemi, M(qx + Math.cos(a) * 2.6, 0.62, qz + Math.sin(a) * 2.6, 0.7, 0.45, 0.55), '#4f5d34');
+    }
+    // bancas
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + 0.2, r = 11;
+      const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+      if (Math.hypot(x - this.pos.bolivar[0], z - this.pos.bolivar[1]) < 7 || Math.hypot(x - qx, z - qz) < 7) continue;
+      b.addGeometry(PRIM.box, M(x, 0.45, z, 1.8, 0.12, 0.55, -a + Math.PI / 2), '#7a5332');
+      b.addGeometry(PRIM.box, M(x, 0.22, z, 1.6, 0.44, 0.4, -a + Math.PI / 2), '#2d2d2d');
+    }
+    // faroles dentro del parque
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+      lamps.push([cx + Math.cos(a) * 17, cz + Math.sin(a) * 17]);
+    }
+    for (const [x, z] of lamps) {
+      cyl(b, x, 0, z, 0.1, 3.6, IRON, 6);
+      gl.addGeometry(PRIM.box, M(x, 3.9, z, 0.5, 0.6, 0.5), '#fff3c4');
+    }
+    const g = new THREE.Group();
+    g.add(this.mesh(b), this.glow(gl));
+    const pl = this.pools(lamps.map(([x, z]) => [x, z, 10]));
+    if (pl) g.add(pl);
+    return g;
+  }
+
+  // ---------- Escalinatas de Las Peñas ----------
+  // Pasamanos, faroles coloniales y el número de escalón pintado cada 20 escalones (como en la real).
+  escalinata(st) {
+    const pts = [];
+    for (let i = 0; i < st.p.length; i += 2) pts.push([st.p[i], st.p[i + 1]]);
+    const acc = [0];
+    for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = acc[acc.length - 1];
+    const info = { name: st.n, steps: st.steps || 0, pts, acc, total };
+    this.stairs.push(info);
+    const at = (d) => {
+      let j = 1;
+      while (j < acc.length - 1 && acc[j] < d) j++;
+      const f = (d - acc[j - 1]) / (acc[j] - acc[j - 1] || 1);
+      const a = pts[j - 1], c = pts[j];
+      const ux = (c[0] - a[0]) / (acc[j] - acc[j - 1] || 1), uz = (c[1] - a[1]) / (acc[j] - acc[j - 1] || 1);
+      return { x: a[0] + (c[0] - a[0]) * f, z: a[1] + (c[1] - a[1]) * f, ux, uz };
+    };
+    const b = new Builder(), gl = new Builder();
+    const lamps = [];
+    const half = 1.9;
+    // pasamanos: postes y baranda que siguen la pendiente
+    let prev = null;
+    for (let d = 0; d <= total; d += 2.5) {
+      const q = at(d);
+      for (const s of [-1, 1]) {
+        const x = q.x - q.uz * s * half, z = q.z + q.ux * s * half, y = heightAt(x, z);
+        b.addGeometry(PRIM.box, M(x, y + 0.5, z, 0.09, 1.0, 0.09), '#f1ede4');
+        if (prev) {
+          const [px, py, pz] = prev[s];
+          const len = Math.hypot(x - px, y - py, z - pz);
+          const qq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3((x - px) / len, (y - py) / len, (z - pz) / len));
+          b.addGeometry(PRIM.box, new THREE.Matrix4().compose(new THREE.Vector3((x + px) / 2, (y + py) / 2 + 1.0, (z + pz) / 2), qq, new THREE.Vector3(len, 0.08, 0.1)), '#2f5d8a');
+        }
+      }
+      prev = { [-1]: [q.x + q.uz * half, heightAt(q.x + q.uz * half, q.z - q.ux * half), q.z - q.ux * half], [1]: [q.x - q.uz * half, heightAt(q.x - q.uz * half, q.z + q.ux * half), q.z + q.ux * half] };
+    }
+    // faroles coloniales a los lados, alternando
+    let k = 0;
+    for (let d = 6; d < total; d += 13) {
+      const q = at(d), s = k++ % 2 ? 1 : -1;
+      const x = q.x - q.uz * s * (half + 0.7), z = q.z + q.ux * s * (half + 0.7), y = heightAt(x, z);
+      cyl(b, x, y, z, 0.09, 3.2, '#24402f', 6);
+      b.addGeometry(PRIM.cone4, M(x, y + 3.95, z, 0.75, 0.45, 0.75, Math.PI / 4), '#24402f');
+      gl.addGeometry(PRIM.box, M(x, y + 3.45, z, 0.45, 0.6, 0.45), '#ffe6a8');
+      lamps.push([x, z, 9]);
+    }
+    const g = new THREE.Group();
+    g.add(this.mesh(b), this.glow(gl));
+    const pl = this.pools(lamps);
+    if (pl) g.add(pl);
+    // números pintados en el piso, cada 20 escalones
+    if (info.steps) {
+      const marks = [1];
+      for (let n = 20; n < info.steps; n += 20) marks.push(n);
+      marks.push(info.steps);
+      g.add(numberPlates(marks.map((n) => ({ n, ...at((n / info.steps) * total) }))));
+    }
+    this.scene.add(g);
+  }
+
+  // ¿el jugador está sobre una escalinata? devuelve el escalón aproximado
+  stairAt(x, z) {
+    for (const s of this.stairs) {
+      if (!s.steps) continue;
+      for (let i = 1; i < s.pts.length; i++) {
+        const [ax, az] = s.pts[i - 1], [bx, bz] = s.pts[i];
+        const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+        if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 3) {
+          const d = s.acc[i - 1] + Math.sqrt(l2) * t;
+          return { name: s.name, step: Math.max(1, Math.min(s.steps, Math.round((d / s.total) * s.steps))), steps: s.steps };
+        }
+      }
+    }
+    return null;
   }
 
   // ---------- Palacio de Cristal ----------
@@ -489,12 +762,16 @@ export class Landmarks {
     const lb = new Builder();
     lb.addGeometry(PRIM.cyl6, M(0, 2.5, 0, 0.22, 5, 0.22), '#2d3436');
     lb.addGeometry(PRIM.box, M(0, 5, 0, 0.2, 0.2, 1.6), '#2d3436');
-    lb.addGeometry(PRIM.sphere, M(0, 4.9, 0.8, 0.55, 0.55, 0.55), '#fff3c4');
-    lb.addGeometry(PRIM.sphere, M(0, 4.9, -0.8, 0.55, 0.55, 0.55), '#fff3c4');
-    const im = new THREE.InstancedMesh(lb.build(), mat, posts.length);
-    posts.forEach(([x, z], i) => im.setMatrixAt(i, M(x, heightAt(x, z), z)));
-    im.computeBoundingSphere();
-    this.scene.add(im);
+    const gb = new Builder();
+    gb.addGeometry(PRIM.sphere, M(0, 4.9, 0.8, 0.55, 0.55, 0.55), '#fff3c4');
+    gb.addGeometry(PRIM.sphere, M(0, 4.9, -0.8, 0.55, 0.55, 0.55), '#fff3c4');
+    for (const [geo, m] of [[lb.build(), mat], [gb.build(), glowMat]]) {
+      const im = new THREE.InstancedMesh(geo, m, posts.length);
+      posts.forEach(([x, z], i) => im.setMatrixAt(i, M(x, heightAt(x, z), z)));
+      im.computeBoundingSphere();
+      this.scene.add(im);
+    }
+    this.scene.add(this.pools(posts.map(([x, z]) => [x, z, 12])));
   }
 
   // ---------- barcos en el Guayas ----------
@@ -530,28 +807,43 @@ export class Landmarks {
   update(dt) { for (const f of this.anim) f(dt); }
 }
 
-// caja orientada mínima (por los ángulos de los lados)
-function orientedBox(p) {
-  const n = p.length / 2;
-  let best = null;
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    const a = Math.atan2(p[j * 2 + 1] - p[i * 2 + 1], p[j * 2] - p[i * 2]);
-    const ux = Math.cos(a), uz = Math.sin(a);
-    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-    for (let k = 0; k < n; k++) {
-      const x = p[k * 2], z = p[k * 2 + 1];
-      const u = x * ux + z * uz, v = -x * uz + z * ux;
-      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
-    }
-    const area = (u1 - u0) * (v1 - v0);
-    if (!best || area < best.area) {
-      let L = u1 - u0, Wd = v1 - v0, ang = a, uxx = ux, uzz = uz;
-      const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
-      const cx = cu * ux - cv * uz, cz = cu * uz + cv * ux;
-      if (Wd > L) { [L, Wd] = [Wd, L]; ang = a + Math.PI / 2; uxx = Math.cos(ang); uzz = Math.sin(ang); }
-      best = { area, L, Wd, angle: ang, ux: uxx, uz: uzz, cx, cz };
-    }
-  }
-  return best;
+
+// placas con números sobre la escalinata (un atlas de texto, una sola llamada de dibujo)
+function numberPlates(list) {
+  const cols = 8, rows = Math.ceil(list.length / cols), cell = 64;
+  const c = document.createElement('canvas');
+  c.width = cols * cell; c.height = rows * cell;
+  const g = c.getContext('2d');
+  list.forEach((m, i) => {
+    const x = (i % cols) * cell, y = Math.floor(i / cols) * cell;
+    g.fillStyle = '#1f4f86';
+    g.beginPath(); g.roundRect(x + 4, y + 10, cell - 8, cell - 20, 8); g.fill();
+    g.fillStyle = '#ffffff';
+    g.font = `bold ${m.n >= 100 ? 26 : 30}px system-ui, sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(m.n), x + cell / 2, y + cell / 2 + 1);
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const pos = [], uv = [], idx = [];
+  list.forEach((m, i) => {
+    const u0 = (i % cols) / cols, u1 = u0 + 1 / cols;
+    const v1 = 1 - Math.floor(i / cols) / rows, v0 = v1 - 1 / rows;
+    // al costado del paso, con el texto derecho para la cámara (norte arriba)
+    const x = m.x - m.uz * 1.1, z = m.z + m.ux * 1.1, y = heightAt(x, z) + 0.3, s = 0.8;
+    const base = pos.length / 3;
+    pos.push(x - s, y, z - s, x + s, y, z - s, x + s, y, z + s, x - s, y, z + s);
+    uv.push(u0, v1, u1, v1, u1, v0, u0, v0);
+    idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+  mesh.renderOrder = 2;
+  return mesh;
 }
