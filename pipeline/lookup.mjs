@@ -4,16 +4,26 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { OVERPASS } from './config.mjs';
 
 const big = '-2.30,-80.08,-1.90,-79.78';
-const names = 'Perla|Romareda|Veranda|Metr[oó]polis|Joya|Aparnor|Rotonda|Taurus|Corporal|Hugo Ortiz|Liceo Naval|Andrade Lalama|Academia Naval|Cementerio General|Esperanza|City Mall|City Office';
+// Sur de Guayaquil: del Estadio Capwell al Mall del Sur, La Saiba, Centenario y el Guasmo.
+const sur = '-2.2700,-79.9300,-2.1950,-79.8500';
+const names = 'Capwell|Forestal|C[ií]vico|Sagrados Coraz|Mall del Sur|Saiba|Centenario|Salesiana|Alc[ií]var|SERLI|Bloque|Armada|Calder[oó]n|Molinera|CNEL|Electric|T[eé]rmica|Experimental|9 de Octubre|Nueve de Octubre|Chile|Espa[ñn]a|Huancavilca|Cristo del Consuelo|Batallón|Guasmo|Esteros|Floresta|Pradera|Acacias|Unión de Bananeros';
 const query = `[out:json][timeout:240];
 (
-  nwr["name"~"${names}",i](${big});
-  nwr["alt_name"~"${names}",i](${big});
-  nwr["operator"~"Liceo Naval|Aparnor",i](${big});
-  way["bridge"]["highway"~"^(motorway|trunk|primary|secondary|tertiary)(_link)?$"](-2.12,-79.98,-1.98,-79.86);
-  way["man_made"="bridge"](-2.12,-79.98,-1.98,-79.86);
-  nwr["amenity"="school"](-2.168,-79.888,-2.155,-79.872);
-  nwr["military"](-2.168,-79.888,-2.155,-79.872);
+  nwr["name"~"${names}",i](${sur});
+  nwr["alt_name"~"${names}",i](${sur});
+  nwr["official_name"~"${names}",i](${sur});
+  nwr["leisure"~"^(park|stadium|pitch|sports_centre)$"]["name"](${sur});
+  nwr["amenity"~"^(school|college|university|hospital|clinic|place_of_worship|marketplace)$"]["name"](${sur});
+  nwr["shop"="mall"](${sur});
+  nwr["power"~"^(plant|substation|generator)$"](${sur});
+  nwr["historic"](${sur});
+  nwr["memorial"](${sur});
+  nwr["tourism"](${sur});
+  nwr["military"](${sur});
+  nwr["landuse"~"^(industrial|military)$"]["name"](${sur});
+  nwr["man_made"]["name"](${sur});
+  nwr["building"="apartments"](${sur});
+  nwr["place"](${sur});
 );
 out tags center;`;
 
