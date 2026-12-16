@@ -4,6 +4,7 @@
 // Samanes, Guayacanes, Sanabria, Vergeles y Las Orquídeas con el Parque Samanes y el Estadio Christian Benítez,
 // más al norte Metrópolis 1 y 2, Veranda, La Perla y La Romareda con el puente Guayaquil–Daule hasta la entrada
 // de La Joya, al oeste el cementerio Jardines de Esperanza,
+// los cerros de Mapasingue, San Eduardo, San Felipe y Mirador del Norte hasta el borde oeste,
 // al sur el Estadio Capwell, el Parque Forestal, el Barrio Centenario, La Saiba y el Mall del Sur,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
@@ -25,6 +26,10 @@ export const KEEP = [
   { lat: -2.0480, lon: -79.9140, r: 420 },
   // Jardines de Esperanza, al oeste de la Av. Juan Tanca Marengo
   { south: -2.1380, west: -79.9335, north: -2.1240, east: -79.9195 },
+  // las laderas de los cerros hasta el borde oeste: San Felipe y Mirador del Norte
+  { south: -2.1380, west: -79.9340, north: -2.1120, east: -79.9200 },
+  // y el Cerro de Mapasingue y el Cerro San Eduardo
+  { south: -2.2000, west: -79.9340, north: -2.1380, east: -79.9200 },
   // La Puntilla (Samborondón), donde bajan el puente de la Unidad Nacional y el de Sauces
   { south: -2.1650, west: -79.8750, north: -2.1180, east: -79.8530 },
   // Durán, al pie del puente Rafael Mendoza Avilés

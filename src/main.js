@@ -13,7 +13,7 @@ import { Skids } from './skid.js';
 import { Elevated, XRAY } from './elevated.js';
 import { CityAudio } from './audio.js';
 import { riverDist } from './hud.js';
-import { heightAt } from './terrain.js';
+import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge } from './graph.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
@@ -85,11 +85,16 @@ async function boot() {
   traffic = new Traffic(scene, world, { cars: lowSpec ? 10 : 18, peds: lowSpec ? 18 : 34 });
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
-  // ?en=faro (o cualquier lugar de la lista) o ?en=x,z para empezar en otro punto
+  // ?en=faro (o cualquier lugar de la lista), ?en=<cerro> o ?en=x,z para empezar en otro punto
   if (at) {
     const m = at.split(',').map(Number);
     if (m.length === 2 && m.every(Number.isFinite)) { spawn.x = m[0]; spawn.z = m[1]; }
     else if (landmarks.pos[at]) { spawn.x = landmarks.pos[at][0] + 25; spawn.z = landmarks.pos[at][1] + 25; }
+    else {
+      // ?en=santaana, carmen, sauces9, lomasurdesa, mapasingue, saneduardo, miradornorte, sanfelipe: la cima de cada cerro
+      const h = (terrainMeta()?.hills || []).find((q) => q && q.key === at);
+      if (h) { spawn.x = h.x + 10; spawn.z = h.z + 10; }
+    }
   }
   // precarga los chunks alrededor del inicio
   world.frameBudget = 8;

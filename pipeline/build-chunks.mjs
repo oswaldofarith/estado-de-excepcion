@@ -212,13 +212,6 @@ const PLAZA_RE = /^(Garzocentro|CC\. Plaza Mayor|Mercado Municipal - Sauces 9)/i
 const LAS_PENAS = proj(-2.1818, -79.8762);
 const nearPenas = (x, z) => Math.hypot(x - LAS_PENAS[0], z - LAS_PENAS[1]) < 260;
 
-// colinas (gaussianas). La altura real se escala para que el juego sea manejable.
-const HILLS = [
-  { name: 'Cerro Santa Ana', at: proj(-2.18085, -79.87548), h: 42, r: 115 },
-  { name: 'Cerro del Carmen', at: proj(-2.18017, -79.88348), h: 50, r: 135 },
-  { name: 'Lomas de Urdesa', at: proj(-2.16350, -79.91060), h: 26, r: 120 },
-].map((h) => ({ name: h.name, x: r1(h.at[0]), z: r1(h.at[1]), h: h.h, r: h.r }));
-
 // ---------- áreas ----------
 const water = [];
 const occAreas = []; // para la grilla de ocupación
@@ -1547,7 +1540,6 @@ const manifest = {
   chunk: CHUNK,
   region: REGION,
   chunks: index,
-  hills: HILLS,
   attribution: 'Datos del mapa © colaboradores de OpenStreetMap (ODbL) · openstreetmap.org/copyright',
 };
 writeFileSync(new URL('./manifest.json', OUT), JSON.stringify(manifest));

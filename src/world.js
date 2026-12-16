@@ -2,19 +2,20 @@
 import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
-import { heightAt, hillsNear, setHills } from './terrain.js';
+import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.js';
 import { addRoads, removeRoads, nearestEdge } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
 
 const DATA = './data/';
 const COL = {
-  ground: '#cdc6b4', groundHill: '#bdb49c', asphalt: '#4b4e54', major: '#45484e', sidewalk: '#bdb6a8',
+  ground: '#cdc6b4', groundHill: '#bdb49c', groundHigh: '#a7a27c', asphalt: '#4b4e54', major: '#45484e', sidewalk: '#bdb6a8',
   foot: '#d8cdb6', cycle: '#b8664f', steps: '#cdbb9c',
   park: '#86b56d', wood: '#4f8b4c', pitch: '#6eab52', parking: '#9b9b98', plaza: '#e0d7c4', pier: '#a2825e',
   campus: '#c4c79c',
   water: '#4f86b0', apron: '#a3a49f', airfield: '#9cc47a', runway: '#3d4045', taxiway: '#55585c',
 };
+const GROUND = new THREE.Color(COL.ground), GROUND_HILL = new THREE.Color(COL.groundHill), GROUND_HIGH = new THREE.Color(COL.groundHigh);
 const AREA_Y = { campus: 0.025, airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
 // ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla
 const RIVER_RE = /Guayas|Daule/i;
@@ -118,18 +119,74 @@ export class World {
     const [manifest, water] = await Promise.all([
       fetch(DATA + 'manifest.json').then((r) => r.json()),
       fetch(DATA + 'water.json').then((r) => r.json()),
+      loadTerrain(DATA),
     ]);
     this.manifest = manifest;
     this.C = manifest.chunk;
     this.bounds = manifest.bounds;
-    setHills(manifest.hills);
     this.buildWater(water);
+    this.buildBackdrop();
     // suelo infinito de fondo
     const B = this.bounds;
     const far = new THREE.Mesh(new THREE.PlaneGeometry(B.maxX - B.minX + 6000, B.maxZ - B.minZ + 6000), new THREE.MeshLambertMaterial({ color: COL.ground }));
     far.rotation.x = -Math.PI / 2;
     far.position.set((B.minX + B.maxX) / 2, -0.08, (B.minZ + B.maxZ) / 2);
     this.scene.add(far);
+  }
+
+  // Cerros a lo lejos: una malla gruesa (cada 20 m) por región de 800 m, para que se vean antes de que
+  // se armen sus cuadros y más allá del borde del mapa. Dentro del mapa va 2,5 m más abajo, escondida bajo
+  // el suelo de los cuadros armados; se apaga cuando todos sus cuadros están armados o cuando queda lejos.
+  buildBackdrop() {
+    this.backdrop = [];
+    const C = this.C, B = this.bounds, S = 20, n = C / S, G = 4;
+    const groups = new Map();
+    eachTile((i, j) => {
+      const k = `${Math.floor(i / G)}_${Math.floor(j / G)}`;
+      let g = groups.get(k);
+      if (!g) groups.set(k, (g = { tiles: [], i0: Math.floor(i / G) * G, j0: Math.floor(j / G) * G }));
+      g.tiles.push([i, j]);
+    });
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
+    const c = new THREE.Color();
+    for (const g of groups.values()) {
+      const b = new Builder();
+      const inside = [];
+      for (const [i, j] of g.tiles) {
+        const x0 = i * C, z0 = j * C;
+        const isIn = x0 + C > B.minX && x0 < B.maxX && z0 + C > B.minZ && z0 < B.maxZ;
+        if (isIn && (`${i}_${j}` in this.manifest.chunks || this.bareHill(i, j))) inside.push(`${i}_${j}`);
+        const sink = isIn ? 2.5 : 0;
+        const base = b.count;
+        for (let v = 0; v <= n; v++) for (let u = 0; u <= n; u++) {
+          const x = x0 + u * S, z = z0 + v * S, y = heightAt(x, z);
+          const e = 2;
+          const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e), nl = Math.hypot(nx, 2 * e, nz);
+          c.copy(GROUND).lerp(GROUND_HILL, Math.min(1, Math.max(0, (y - 1) / 10))).lerp(GROUND_HIGH, Math.min(1, Math.max(0, (y - 25) / 60)));
+          b.vert(x, Math.max(-0.2, y - sink), z, nx / nl, (2 * e) / nl, nz / nl, c);
+        }
+        for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) {
+          const a = base + v * (n + 1) + u;
+          b.idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2);
+        }
+      }
+      const mesh = new THREE.Mesh(b.build(), mat);
+      mesh.matrixAutoUpdate = false;
+      mesh.receiveShadow = true;
+      this.scene.add(mesh);
+      this.backdrop.push({ mesh, inside, all: inside.length === g.tiles.length,
+        x0: g.i0 * C, z0: g.j0 * C, x1: (g.i0 + G) * C, z1: (g.j0 + G) * C });
+    }
+  }
+
+  updateBackdrop(px, pz) {
+    if (!this.backdrop) return;
+    for (const r of this.backdrop) {
+      const dx = Math.max(r.x0 - px, 0, px - r.x1), dz = Math.max(r.z0 - pz, 0, pz - r.z1);
+      let vis = Math.hypot(dx, dz) < 800;
+      if (vis && r.all) vis = !r.inside.every((k) => { const ch = this.chunks.get(k); return ch && ch.state === 'built'; });
+      r.mesh.visible = vis;
+    }
   }
 
   buildWater(water) {
@@ -148,6 +205,12 @@ export class World {
       let ar = 0;
       for (let i = 0; i < w.p.length; i += 2) { const j = (i + 2) % w.p.length; ar += w.p[i] * w.p[j + 1] - w.p[j] * w.p[i + 1]; }
       const pond = Math.abs(ar / 2) < 250000 && !(w.n && RIVER_RE.test(w.n));
+      // piscinas y lagunitas en las laderas: el agua va a nivel 0 y quedaría enterrada (y sería una pared invisible)
+      if (pond && Math.abs(ar / 2) < 30000) {
+        let up = false;
+        for (let i = 0; i < w.p.length && !up; i += 2) up = heightAt(w.p[i], w.p[i + 1]) > 0.8;
+        if (up) continue;
+      }
       addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, '#ffffff');
       this.waterPolys.push(w.p);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
@@ -309,7 +372,7 @@ export class World {
     const j0 = Math.floor((pz - R) / C), j1 = Math.floor((pz + R) / C);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
       const k = `${i}_${j}`;
-      if (!(k in this.manifest.chunks)) continue;
+      if (!(k in this.manifest.chunks) && !this.bareHill(i, j)) continue;
       const cx = (i + 0.5) * C, cz = (j + 0.5) * C;
       if (Math.hypot(cx - px, cz - pz) < R + C * 0.71) want.add(k);
     }
@@ -321,6 +384,7 @@ export class World {
         this.load(ch);
       }
     }
+    this.updateBackdrop(px, pz);
     // construye las mallas pendientes, las más cercanas primero
     const ready = [...this.chunks.values()].filter((c) => c.state === 'data');
     ready.sort((a, b) => Math.hypot((a.i + 0.5) * C - px, (a.j + 0.5) * C - pz) - Math.hypot((b.i + 0.5) * C - px, (b.j + 0.5) * C - pz));
@@ -356,7 +420,27 @@ export class World {
     for (const k of this.regions.keys()) if (!live.has(k)) this.regions.delete(k);
   }
 
+  // ladera sin calles ni casas en el mapa (dentro del recuadro): se arma solo el terreno, con árboles
+  bareHill(i, j) {
+    const C = this.C, B = this.bounds;
+    if (cellMax(i, j) < 1.5) return false;
+    return (i + 1) * C > B.minX && i * C < B.maxX && (j + 1) * C > B.minZ && j * C < B.maxZ;
+  }
+
   async load(ch) {
+    if (!(ch.key in this.manifest.chunks)) {
+      const C = this.C, trees = [];
+      // matorral seco de los cerros: unos 70 árboles por cuadro, más en las partes altas
+      for (let n = 0; n < 140; n++) {
+        const x = ch.i * C + hash2(ch.i * 7.1 + n, ch.j * 3.3) * C, z = ch.j * C + hash2(ch.j * 5.7 + n * 1.3, ch.i * 2.9 + n) * C;
+        const y = heightAt(x, z);
+        if (y < 2 || hash2(x, z) > 0.35 + y / 120) continue;
+        trees.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10);
+      }
+      ch.data = { roads: [], buildings: [], areas: [], trees, bare: 1 };
+      ch.state = 'data';
+      return;
+    }
     try {
       const reg = await this.region(ch.i, ch.j).promise;
       const data = reg[ch.key];
@@ -461,7 +545,8 @@ export class World {
         const y = heightAt(x, z);
         let kind = null;
         for (const a of drapedAreas) if (pointInFlat(x, z, a.p)) kind = a.k;
-        gc.set(kind ? COL[kind] : y > 3 ? COL.groundHill : COL.ground);
+        if (kind) gc.set(COL[kind]);
+        else gc.copy(GROUND).lerp(GROUND_HILL, Math.min(1, Math.max(0, (y - 1) / 10))).lerp(GROUND_HIGH, Math.min(1, Math.max(0, (y - 25) / 60)));
         // normal aproximada
         const e = 1.5;
         const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e);
