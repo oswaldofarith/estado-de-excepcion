@@ -569,6 +569,9 @@ export class World {
     const bulbs = new Builder(), pools = new Builder();
     for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1 });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1);
+    // --- parterres de las avenidas divididas: bordillo, césped y postes dobles al centro ---
+    const medPalms = [], medTrees = [];
+    if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees);
     // --- puentes sobre el agua: vigas de borde, baranda (sólida), pilas y faroles ---
     for (const r of ground) if (r.b && DRIVE.has(r.t)) this.addBridgeDeck(r, ch, flat, bulbs, pools);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
@@ -616,7 +619,8 @@ export class World {
       im.computeBoundingSphere();
       group.add(im);
     };
-    inst(d.palms, this.palmGeo, 0.95, 0.35);
+    inst(medPalms.length ? (d.palms || []).concat(medPalms) : d.palms, this.palmGeo, 0.95, 0.35);
+    inst(medTrees, this.treeGeo, 0.7, 0.35);
     inst(this.mangrove.get(ch.key), this.mangroveGeo, 0.8, 0.6);
 
     this.scene.add(group);
@@ -712,7 +716,8 @@ function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
       if (len < 0.1) continue;
       const ux = (bx - ax) / len, uz = (bz - az) / len;
       while (acc < len) {
-        const side = ped ? 0 : (k++ % 2 ? 1 : -1);
+        // calzada con parterre: los postes van solo por la vereda de afuera
+        const side = ped ? 0 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
         const off = ped ? 0 : r.w / 2 + 1.3;
         const px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
         acc += LAMP_STEP;
@@ -729,6 +734,136 @@ function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
         pools.addGeometry(_poolQuad, M(lx, gy + H + 0.1, lz, 3.2, 1, 3.2), '#ffffff', true);
       }
       acc -= len;
+    }
+  }
+}
+// parterre: p = [x, z, ancho, ...] por puntos (el ancho cambia a lo largo de la avenida)
+// s / e: el tramo empieza / termina en una punta (el corte de un cruce o el final del parterre)
+const MED_H = 0.24;
+const MED_COL = { grass: new THREE.Color('#78a85a'), grassDark: new THREE.Color('#6a9a4f'), conc: new THREE.Color('#cfc8b8'), curb: new THREE.Color('#e4e0d6'), yellow: new THREE.Color('#e7bd2c'), black: new THREE.Color('#2e2f31') };
+const MED_STEP = 34;
+function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees) {
+  const p = m.p, n = p.length / 3;
+  if (n < 2) return;
+  // normales de cada punto (promedio de los tramos vecinos)
+  const L = [0];
+  for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(p[i * 3] - p[i * 3 - 3], p[i * 3 + 1] - p[i * 3 - 2]));
+  const total = L[n - 1];
+  const nrm = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
+    let tx = p[b * 3] - p[a * 3], tz = p[b * 3 + 1] - p[a * 3 + 1];
+    const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+    nrm.push([-tz, tx]);
+  }
+  const Y = (x, z) => (hfn ? hfn(x, z) : 0);
+  // tapa: el borde de concreto (0,35 m) y el centro con césped si hay espacio
+  const edge = (i, side, inset) => {
+    const w = Math.max(0.2, p[i * 3 + 2] / 2 - inset);
+    return [p[i * 3] + nrm[i][0] * w * side, p[i * 3 + 1] + nrm[i][1] * w * side];
+  };
+  const strip = (inA, inB, colFn) => {
+    const base = flat.count;
+    for (let i = 0; i < n; i++) {
+      const c = colFn(i);
+      const [lx, lz] = edge(i, 1, inA), [rx, rz] = edge(i, -1, inA);
+      const [lx2, lz2] = edge(i, 1, inB), [rx2, rz2] = edge(i, -1, inB);
+      flat.vert(lx, Y(lx, lz) + MED_H, lz, 0, 1, 0, c); flat.vert(lx2, Y(lx2, lz2) + MED_H + 0.005, lz2, 0, 1, 0, c);
+      flat.vert(rx2, Y(rx2, rz2) + MED_H + 0.005, rz2, 0, 1, 0, c); flat.vert(rx, Y(rx, rz) + MED_H, rz, 0, 1, 0, c);
+    }
+    for (let i = 0; i < n - 1; i++) {
+      const a = base + i * 4, b = a + 4;
+      // franja izquierda (lx→lx2) y derecha (rx2→rx), normal hacia arriba
+      flat.idx.push(a, b, a + 1, a + 1, b, b + 1);
+      flat.idx.push(a + 2, b + 2, a + 3, a + 3, b + 2, b + 3);
+      flat.idx.push(a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+    }
+  };
+  const ws = Array.from({ length: n }, (_, i) => p[i * 3 + 2]).sort((a, b) => a - b);
+  const wMin = ws[n >> 1]; // ancho típico del tramo (las puntas pueden ser más finas)
+  const grassy = wMin >= 1.8;
+  strip(0, grassy ? 0.35 : 0, (i) => (grassy ? (hash2(p[i * 3], p[i * 3 + 1]) < 0.5 ? MED_COL.grass : MED_COL.grassDark) : MED_COL.conc));
+  if (grassy) {
+    // el borde de concreto se dibuja aparte (sin el césped encima)
+    const base = flat.count;
+    for (let i = 0; i < n; i++) for (const side of [1, -1]) {
+      const [ax, az] = edge(i, side, 0), [bx, bz] = edge(i, side, 0.35);
+      flat.vert(ax, Y(ax, az) + MED_H + 0.008, az, 0, 1, 0, MED_COL.curb);
+      flat.vert(bx, Y(bx, bz) + MED_H + 0.008, bz, 0, 1, 0, MED_COL.curb);
+    }
+    for (let i = 0; i < n - 1; i++) {
+      const a = base + i * 4, b = a + 4;
+      flat.idx.push(a, b, a + 1, a + 1, b, b + 1); // izquierda
+      flat.idx.push(a + 2, a + 3, b + 2, b + 2, a + 3, b + 3); // derecha
+    }
+  }
+  // costados del bordillo: pintados de amarillo y negro cerca de las puntas
+  const nose = 7;
+  for (const side of [1, -1]) {
+    for (let i = 0; i < n - 1; i++) {
+      const segL = L[i + 1] - L[i];
+      const k = Math.max(1, Math.ceil(segL / 1.2));
+      for (let q = 0; q < k; q++) {
+        const f0 = q / k, f1 = (q + 1) / k;
+        const u = L[i] + segL * (f0 + f1) / 2;
+        const nearNose = (m.s && u < nose) || (m.e && total - u < nose);
+        const c = nearNose ? (Math.floor(u / 1.2) % 2 ? MED_COL.black : MED_COL.yellow) : MED_COL.curb;
+        const A = edge(i, side, 0), B = edge(i + 1, side, 0);
+        const ax = A[0] + (B[0] - A[0]) * f0, az = A[1] + (B[1] - A[1]) * f0, bx = A[0] + (B[0] - A[0]) * f1, bz = A[1] + (B[1] - A[1]) * f1;
+        const nx = nrm[i][0] * side, nz = nrm[i][1] * side;
+        const ya = Y(ax, az), yb = Y(bx, bz);
+        const i0 = flat.vert(ax, ya, az, nx, 0, nz, c), i1 = flat.vert(bx, yb, bz, nx, 0, nz, c);
+        const i2 = flat.vert(bx, yb + MED_H, bz, nx, 0, nz, c), i3 = flat.vert(ax, ya + MED_H, az, nx, 0, nz, c);
+        if (side > 0) flat.idx.push(i0, i1, i2, i0, i2, i3); else flat.idx.push(i0, i3, i2, i0, i2, i1);
+      }
+    }
+  }
+  // puntas: cara de cierre pintada
+  for (const [flag, i, dir] of [[m.s, 0, -1], [m.e, n - 1, 1]]) {
+    if (!flag) continue;
+    const [lx, lz] = edge(i, 1, 0), [rx, rz] = edge(i, -1, 0);
+    const tx = nrm[i][1] * dir, tz = -nrm[i][0] * dir; // tangente hacia afuera
+    const yl = Y(lx, lz), yr = Y(rx, rz);
+    const i0 = flat.vert(lx, yl, lz, tx, 0, tz, MED_COL.yellow), i1 = flat.vert(rx, yr, rz, tx, 0, tz, MED_COL.yellow);
+    const i2 = flat.vert(rx, yr + MED_H, rz, tx, 0, tz, MED_COL.yellow), i3 = flat.vert(lx, yl + MED_H, lz, tx, 0, tz, MED_COL.yellow);
+    flat.idx.push(i0, i1, i2, i0, i2, i3, i0, i2, i1, i0, i3, i2);
+  }
+  // punto, ancho y normal a una distancia u del inicio
+  const at = (u) => {
+    let i = 1;
+    while (i < n - 1 && L[i] < u) i++;
+    const f = (u - L[i - 1]) / ((L[i] - L[i - 1]) || 1);
+    return [p[i * 3 - 3] + (p[i * 3] - p[i * 3 - 3]) * f, p[i * 3 - 2] + (p[i * 3 + 1] - p[i * 3 - 2]) * f, p[i * 3 - 1] + (p[i * 3 + 2] - p[i * 3 - 1]) * f, nrm[i]];
+  };
+  const inside = (x, z) => x >= x0 && x < x1 && z >= z0 && z < z1;
+  // palmeras entre poste y poste; en los parterres anchos, además dos filas de árboles
+  const lamp0 = MED_STEP * 0.5 + hash2(p[0], p[1]) * 8;
+  if (wMin >= 2.2) {
+    for (let u = 4; u < total - 4; u += MED_STEP / 3) {
+      const ph = (((u - lamp0) % MED_STEP) + MED_STEP) % MED_STEP;
+      if (ph < 3.5 || ph > MED_STEP - 3.5) continue;
+      const [x, z, w, [nx, nz]] = at(u);
+      if (!inside(x, z) || w < 2.2) continue;
+      palms.push(x, z);
+      if (w >= 7) for (const sd of [1, -1]) {
+        const v = w / 4 + 0.5, tx = x + nx * v * sd, tz = z + nz * v * sd;
+        if (hash2(tx, tz) < 0.75) trees.push(tx, tz);
+      }
+    }
+  }
+  // postes de doble brazo al centro del parterre
+  if (wMin < 1.2) return;
+  for (let u = lamp0; u < total - 3; u += MED_STEP) {
+    const [px, pz, w, [nx, nz]] = at(u);
+    if (!inside(px, pz)) continue;
+    const gy = Y(px, pz) + MED_H, H = 8.5, arm = w / 2 + 2.6;
+    flat.addGeometry(PRIM.cyl6, M(px, gy + H / 2, pz, 0.26, H, 0.26), '#3b3f44');
+    flat.addGeometry(PRIM.box, M(px, gy + H, pz, Math.abs(nx) * arm * 2 + 0.14, 0.12, Math.abs(nz) * arm * 2 + 0.14), '#3b3f44');
+    for (const sd of [1, -1]) {
+      const lx = px + nx * arm * sd, lz = pz + nz * arm * sd;
+      bulbs.addGeometry(PRIM.box, M(lx, gy + H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
+      pools.addGeometry(_poolQuad, M(lx, gy - MED_H + 0.24, lz, 13, 1, 13), '#ffffff', true);
+      pools.addGeometry(_poolQuad, M(lx, gy + H + 0.1, lz, 3.2, 1, 3.2), '#ffffff', true);
     }
   }
 }
