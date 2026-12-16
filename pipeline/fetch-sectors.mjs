@@ -15,7 +15,7 @@ const query = `[out:json][timeout:300];
   way["landuse"="residential"]["name"](${b});
   relation["landuse"="residential"]["name"](${b});
 );
-out tags geom;`;
+out geom;`;
 
 let lastErr;
 for (let round = 0; round < 4; round++) {
