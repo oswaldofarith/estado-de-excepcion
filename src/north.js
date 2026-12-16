@@ -9,6 +9,7 @@ import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
 import { Metrovia } from './metrovia.js';
+import { Kennedy } from './kennedy.js';
 import { Samanes } from './samanes.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -249,6 +250,8 @@ export class North {
     this.metrovia = new Metrovia(this, { sign, put, ccw });
     // Parque Samanes, su estadio, lagunas y canchas (samanes.js)
     this.samanes = new Samanes(this, { sign, put, ccw });
+    // La Garzota, Las Américas, Kennedy y Urdesa (kennedy.js)
+    this.kennedy = new Kennedy(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

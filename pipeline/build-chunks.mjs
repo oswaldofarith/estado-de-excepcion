@@ -8,6 +8,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { BBOX, ORIGIN, CHUNK, KEEP } from './config.mjs';
+import { north3 } from './north3.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -1491,6 +1492,10 @@ function freeRect(ring) {
   places.samanes = S;
   console.log('Samanes:', { estadio: !!S.stadium, coliseo: !!S.coliseo, concha: !!S.concha, lagunas: S.lagoons.length, canchas: S.pitches.length, ocultos: S.hide.length });
 }
+
+// La Garzota, Las Américas, Kennedy y Urdesa (pipeline/north3.mjs)
+places.north3 = north3({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Kennedy/Urdesa:', Object.fromEntries(Object.entries(places.north3).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])));
 
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);
