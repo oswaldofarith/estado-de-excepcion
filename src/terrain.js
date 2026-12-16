@@ -6,13 +6,20 @@ let T = null;
 
 export async function loadTerrain(base) {
   try {
-    const [meta, bin] = await Promise.all([
+    const [meta, raw] = await Promise.all([
       fetch(base + 'terrain.json').then((r) => (r.ok ? r.json() : null)),
-      fetch(base + 'terrain.bin').then((r) => (r.ok ? r.arrayBuffer() : null)),
+      fetch(base + 'terrain.bin').then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null),
     ]);
-    if (!meta || !bin) return null;
+    if (!meta) return null;
     const { cell, step, n, cells, max } = meta;
     const count = cells.length / 2;
+    // donde no se puede servir un .bin (la página de Claude), el mismo contenido va en base64 en terrain.bin.json
+    let bin = raw && raw.byteLength === count * n * n ? raw : null;
+    if (!bin) {
+      const j = await fetch(base + 'terrain.bin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (j && j.b64) { const s = atob(j.b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); bin = u.buffer; }
+    }
+    if (!bin || bin.byteLength !== count * n * n) return null;
     let i0 = Infinity, j0 = Infinity, i1 = -Infinity, j1 = -Infinity;
     for (let k = 0; k < count; k++) {
       i0 = Math.min(i0, cells[k * 2]); i1 = Math.max(i1, cells[k * 2]);

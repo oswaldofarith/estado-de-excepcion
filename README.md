@@ -78,3 +78,5 @@ Los modelos, colores, sonidos y el código son originales de este proyecto.
 ## Publicar en GitHub Pages
 
 La acción **Pages** construye y publica el juego. En el plan gratuito de GitHub, Pages solo funciona con repositorios públicos: hay que hacer público el repositorio, activar Pages con la fuente «GitHub Actions» y correr la acción.
+
+Donde no se pueden servir archivos `.bin` (por ejemplo, la página de Claude), se publica junto a `dist/data/terrain.json` un `terrain.bin.json` con el mismo relieve en base64 (`{"b64": "…"}`): el juego lo usa si `terrain.bin` no carga. Se arma con `node -e "const fs=require('fs');fs.writeFileSync('dist/data/terrain.bin.json',JSON.stringify({b64:fs.readFileSync('dist/data/terrain.bin').toString('base64')}))"`.
