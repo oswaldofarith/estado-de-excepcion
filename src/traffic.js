@@ -167,24 +167,28 @@ export class Traffic {
     const ai = v.ai;
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const reach = v.t.L * 0.5 + 16;
-    const check = (x, z, rad, half = 2.1) => {
+    ai.blk = null;
+    const check = (x, z, rad, half = 2.1, what) => {
       const ox = x - v.pos.x, oz = z - v.pos.z;
       const ahead = ox * fx + oz * fz;
       if (ahead <= 0 || ahead > reach) return;
       const side = Math.abs(ox * -fz + oz * fx);
-      if (side < rad) target = Math.min(target, Math.max(0, (ahead - v.t.L * 0.5 - half - 1.4) * 1.1));
+      if (side < rad) {
+        const t = Math.max(0, (ahead - v.t.L * 0.5 - half - 1.4) * 1.1);
+        if (t < target) { target = t; ai.blk = what; } // qué lo hace frenar (para depurar)
+      }
     };
     for (const o of this.vehicles) {
       if (o === v || Math.abs(o.y - v.y) >= 2) continue;
       // un carro y el bus se esperan el uno al otro (el bus sale del andén cruzando su carril): pasa el bus
       // (y si lleva rato trabado, avanza despacio igual: los carros le abren paso)
       if (v.metro && !o.metro && (ai.stuck > 6 || (ai.stuck > 4 && o.ai && o.ai.stuck > 2))) continue;
-      check(o.pos.x, o.pos.z, 2.3, o.t.L / 2);
-      if (o.rear) check(o.rear.x, o.rear.z, 2.4, 3.8); // cuerpo trasero del bus articulado
+      check(o.pos.x, o.pos.z, 2.3, o.t.L / 2, o);
+      if (o.rear) check(o.rear.x, o.rear.z, 2.4, 3.8, o); // cuerpo trasero del bus articulado
     }
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
-    if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2);
-    if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6);
+    if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2, 2.1, player);
+    if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6, 2.1, p);
     ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : v.t.ev ? 9 : 6) * dt, target - ai.speed));
     if (ai.speed < 0) ai.speed = 0;
     // dirección hacia el punto de paso

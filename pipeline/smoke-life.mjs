@@ -68,7 +68,7 @@ for (let k = 0; k < 30 * 120; k++) {
       if (b.ai.stuck > 9 && !told++) {
         const near = traffic.vehicles.filter((o) => o !== b && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 30)
           .map((o) => `${o.type} (${o.pos.x.toFixed(0)}, ${o.pos.z.toFixed(1)}) v ${o.ai ? o.ai.speed.toFixed(1) : '-'} rumbo ${(o.heading * 57.3).toFixed(0)}° ${o.ai ? 'parado ' + o.ai.stuck.toFixed(1) : ''} ${o.dock ? o.dock.st : ''}`);
-        console.log(`atascado: ${b.type} ${b.route.r.name} en (${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}) ${D.st} rumbo ${(b.heading * 57.3).toFixed(0)}°; cerca: ${near.join(' | ')}`);
+        console.log(`atascado: ${b.type} ${b.route.r.name} en (${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}) ${D.st} rumbo ${(b.heading * 57.3).toFixed(0)}° frena por ${b.ai.blk ? (b.ai.blk.type || (b.ai.blk === player ? 'jugador' : 'peatón ' + JSON.stringify({ x: b.ai.blk.pos.x.toFixed(1), z: b.ai.blk.pos.z.toFixed(1), side: b.ai.blk.side, flee: b.ai.blk.flee }))) : 'nada'}; cerca: ${near.join(' | ')}`);
       }
       if (Math.cos(b.heading) * (b.route.r.name === 'Prueba este' ? 1 : -1) < -0.5) wrongWay++;
     }
