@@ -8,6 +8,7 @@ import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
 import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch } from './input.js';
+import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
 import { Police } from './police.js';
 import { DayNight } from './daynight.js';
@@ -164,6 +165,7 @@ async function boot() {
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   playBtn.disabled = false;
+  if (!document.getElementById('info') || document.getElementById('info').classList.contains('hidden')) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
   renderer.render(scene, camera);
 }
@@ -227,7 +229,7 @@ function frame(now) {
   last = now;
   if (cityMap && cityMap.isOpen) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
-  if (consumeEnter()) player.toggleCar();
+  handleActions(player, hud, sound); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
   if (consumeTime()) daynight.skip(1);
   daynight.update(dt);
@@ -272,7 +274,10 @@ function frame(now) {
 }
 
 playBtn.addEventListener('click', () => {
+  if (running) return;
   document.getElementById('start').classList.add('hidden');
+  clearPresses();
+  playBtn.blur();
   sound.start();
   hud.show();
   if (isTouch) initTouch();
@@ -285,8 +290,8 @@ playBtn.addEventListener('click', () => {
 });
 
 // mapa de la ciudad: tecla M, botón «Mapa» o tocando el minimapa
-const openMap = () => { if (running && cityMap) cityMap.open(); };
-addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openMap(); });
+const openMap = (kbd) => { if (running && cityMap) { cityMap.kbd = kbd === true; cityMap.open(); } };
+addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openMap(true); });
 document.getElementById('btn-map').addEventListener('click', openMap);
 document.getElementById('minimap').addEventListener('click', openMap);
 
@@ -295,6 +300,7 @@ const soundBtn = document.getElementById('btn-sound');
 const paintSound = () => { soundBtn.textContent = sound.muted ? '🔇' : '🔊'; soundBtn.classList.toggle('off', sound.muted); };
 paintSound();
 soundBtn.addEventListener('click', () => { sound.start(); sound.setMuted(!sound.muted); paintSound(); });
+initKeyboardUI({ soundBtn, playBtn, isRunning: () => running });
 
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 

@@ -33,8 +33,8 @@ export class Player {
   toggleCar() {
     if (this.vehicle) {
       const v = this.vehicle;
-      if (v.absSpeed > 6) return; // demasiado rápido para bajarse
-      if (Math.abs(v.lift || 0) > 1.2) return; // en un puente o en un túnel no hay dónde bajarse
+      if (v.absSpeed > 6) return 'fast'; // demasiado rápido para bajarse
+      if (Math.abs(v.lift || 0) > 1.2) return 'lift'; // en un puente o en un túnel no hay dónde bajarse
       // sale por el lado izquierdo; si está bloqueado, por el derecho
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
       for (const s of [-1, 1, 0]) {
@@ -48,7 +48,7 @@ export class Player {
       this.heading = v.heading;
     } else {
       const v = this.nearestCar();
-      if (!v) return;
+      if (!v) return 'none';
       if (v.driver === 'ai') {
         // el conductor se baja y se va caminando, sin drama
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
@@ -59,6 +59,16 @@ export class Player {
       this.vehicle = v;
       this.mesh.visible = false;
     }
+    this.stoppedT = 0;
+    return 'ok';
+  }
+
+  // Espacio: a pie sube al carro cercano; manejando frena (freno de mano) y, con el carro ya detenido
+  // un momento, te baja. Así frenar hasta parar no te saca del carro sin querer.
+  spaceAction() {
+    if (!this.vehicle) return this.near ? this.toggleCar() : 'none';
+    if ((this.stoppedT || 0) > 0.35 && !input.throttle) return this.toggleCar();
+    return 'brake';
   }
 
   update(dt) {
@@ -91,6 +101,7 @@ export class Player {
       v.drive(dt, throttle, steer, input.brake);
       this.pos.x = v.pos.x; this.pos.z = v.pos.z;
       this.speed = v.absSpeed;
+      this.stoppedT = v.absSpeed < 0.6 ? (this.stoppedT || 0) + dt : 0;
     } else {
       const mx = input.moveX, my = input.moveY;
       const mag = Math.min(1, Math.hypot(mx, my));
@@ -122,6 +133,8 @@ export class Player {
       animatePerson(this.mesh, this.speed, dt);
     }
     this.near = this.vehicle ? null : this.nearestCar();
+    input.inVehicle = !!this.vehicle;
+    this.running = input.runToggle;
     this.sync();
   }
   sync() {

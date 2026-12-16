@@ -4,18 +4,32 @@ export const input = {
   throttle: 0, steer: 0, // modo clásico de teclado para el carro
   run: false, brake: false, touchMode: false, stickActive: false,
   enterPressed: false, camPressed: false, timePressed: false, horn: false,
+  spacePressed: false, // Espacio recién apretado: tecla de acción a pie (y para bajarse con el carro detenido)
+  runToggle: false, // Shift (o el botón «Correr») cambia entre caminar y correr
+  inVehicle: false, // lo pone el jugador; cambia lo que hace el botón «Correr/Freno» del celular
+  soundPressed: false, keysPressed: false,
 };
 const keys = new Set();
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 input.touchMode = isTouch;
 
+// con el mapa de la ciudad o un menú abierto, las teclas son de ellos y no del juego
+const mapEl = document.getElementById('map');
+const startEl = document.getElementById('start');
+const gameKeys = () => (!mapEl || mapEl.classList.contains('hidden')) && (!startEl || startEl.classList.contains('hidden'));
 addEventListener('keydown', (e) => {
-  if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); return; }
+  if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); return; }
   keys.add(e.code);
-  if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'Enter') input.enterPressed = true;
+  if (!gameKeys() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'Enter' || e.code === 'NumpadEnter') input.enterPressed = true;
+  if (e.code === 'Space') input.spacePressed = true;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.runToggle = !input.runToggle;
   if (e.code === 'KeyC') input.camPressed = true;
   if (e.code === 'KeyT') input.timePressed = true;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.code === 'KeyN') input.soundPressed = true;
+  if (e.code === 'KeyK') input.keysPressed = true;
+  // que Espacio o Enter no vuelvan a apretar un botón que quedó enfocado ni muevan la página
+  if (['Space', 'Enter', 'NumpadEnter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   input.touchMode = false;
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
@@ -64,7 +78,8 @@ export function initTouch() {
     if (up) { el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
   };
   btn('btn-enter', () => (input.enterPressed = true));
-  btn('btn-b', () => (bHeld = true), () => (bHeld = false));
+  // «Correr» a pie cambia entre caminar y correr; en el carro, mientras se aprieta, frena
+  btn('btn-b', () => { bHeld = true; if (!input.inVehicle) input.runToggle = !input.runToggle; }, () => (bHeld = false));
   btn('btn-cam', () => (input.camPressed = true));
   btn('btn-horn', () => (hornHeld = true), () => (hornHeld = false));
   document.getElementById('touch').classList.remove('hidden');
@@ -82,14 +97,20 @@ export function pollInput() {
   input.horn = k('KeyH') || hornHeld;
   input.throttle = (up ? 1 : 0) - (down ? 1 : 0);
   input.steer = (right ? 1 : 0) - (left ? 1 : 0);
-  input.run = k('ShiftLeft') || k('ShiftRight') || bHeld || (stick.id !== null && Math.hypot(stick.x, stick.y) > 0.92);
-  input.brake = k('Space') || bHeld;
+  // a pie: Shift o el botón dejan corriendo; en el celular, llevar el joystick al borde también corre
+  input.run = input.runToggle || (stick.id !== null && Math.hypot(stick.x, stick.y) > 0.92);
+  input.brake = k('Space') || (bHeld && input.inVehicle);
 }
 export function consumeEnter() { const v = input.enterPressed; input.enterPressed = false; return v; }
+export function consumeSpace() { const v = input.spacePressed; input.spacePressed = false; return v; }
+export function consumeSound() { const v = input.soundPressed; input.soundPressed = false; return v; }
+export function consumeKeys() { const v = input.keysPressed; input.keysPressed = false; return v; }
 export function consumeCam() { const v = input.camPressed; input.camPressed = false; return v; }
 export { isTouch };
 
 export function consumeTime() { const v = input.timePressed; input.timePressed = false; return v; }
 
 // al volver del mapa: se olvidan las teclas de una sola vez que se apretaron con el juego en pausa
-export function clearPresses() { input.enterPressed = input.camPressed = input.timePressed = false; }
+export function clearPresses() {
+  input.enterPressed = input.camPressed = input.timePressed = input.spacePressed = input.soundPressed = input.keysPressed = false;
+}
