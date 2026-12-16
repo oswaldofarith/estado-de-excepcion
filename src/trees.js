@@ -108,12 +108,12 @@ export const MODELS = [
       // tres brazos gruesos que abren la copa en sombrilla
       for (const [x, , z] of ring(H ? 4 : 3, 3.6, 0, 0.3)) limb(b, [0, 2.8, 0], [x, 6.6, z], 0.46, 0.24, '#5a4a3a');
       if (H) {
-        blob(b, 0, 7.7, 0, 17, 3.4, 17, '#4a8a3a', H);
+        blob(b, 0, 7.7, 0, 15.5, 3.4, 15.5, '#4a8a3a', H);
         for (const [x, , z, a] of ring(6, 5.2, 0, 0.2)) blob(b, x, 8.4, z, 5.2, 2.2, 5.2, a > 3 ? '#559641' : '#4f8f3c', H, a);
         blob(b, 0, 8.9, 0, 7, 2.2, 7, '#5a9a44', H);
         // flores rosadas, como borlas, sobre la copa
         for (const [x, , z, a] of ring(7, 4.2, 0, 0.9)) blob(b, x, 9.4, z, 1.1, 0.45, 1.1, '#e8a3bf', false, a);
-      } else blob(b, 0, 7.9, 0, 17, 4, 17, '#4c8b3b', H);
+      } else blob(b, 0, 7.9, 0, 15.5, 4, 15.5, '#4c8b3b', H);
     },
   },
   {
@@ -332,7 +332,7 @@ const SEE_FRAG = /* glsl */ `
     vec2 c = mix( uTreeP.xz, cameraPosition.xz, t );
     float d = distance( vTreeW.xz, c );
     float k = mod( floor( gl_FragCoord.x ) + floor( gl_FragCoord.y ), 2.0 );
-    if ( d < 4.5 || ( d < 7.5 && k < 1.0 ) ) discard;
+    if ( d < 6.0 || ( d < 9.5 && k < 1.0 ) ) discard;
   }
 }
 `;
