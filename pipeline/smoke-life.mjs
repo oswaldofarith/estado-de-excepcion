@@ -17,8 +17,9 @@ const { DECK_H } = await import('../src/metrovia.js');
 // avenida con dos calzadas de un solo sentido (como en OpenStreetMap) y las estaciones en el parterre
 const roads = [{ t: 'primary', w: 8, n: 'Avenida', o: 1, p: [] }, { t: 'primary', w: 8, n: 'Avenida', o: 1, p: [] }];
 for (let x = -700; x <= 700; x += 20) { roads[0].p.push(x, 7); roads[1].p.push(-x, -7); }
-for (let x = -600; x <= 600; x += 120) roads.push({ t: 'residential', w: 8, n: 'Calle', p: [x, -300, x, -150, x, -7, x, 7, x, 150, x, 300] });
-for (const z of [-300, 300]) { const r = { t: 'residential', w: 8, n: 'Calle', p: [] }; for (let x = -600; x <= 600; x += 120) r.p.push(x, z); roads.push(r); }
+// (las calles transversales no pasan por las estaciones)
+for (let x = -660; x <= 660; x += 120) roads.push({ t: 'residential', w: 8, n: 'Calle', p: [x, -300, x, -150, x, -7, x, 7, x, 150, x, 300] });
+for (const z of [-300, 300]) { const r = { t: 'residential', w: 8, n: 'Calle', p: [] }; for (let x = -660; x <= 660; x += 120) r.p.push(x, z); roads.push(r); }
 roads.push({ t: 'footway', w: 2, p: [-60, 40, 60, 40, 60, 120] });
 addRoads('test', roads);
 const park = { k: 'park', m: 1, p: [-110, 30, -30, 30, -30, 110, -110, 110] };

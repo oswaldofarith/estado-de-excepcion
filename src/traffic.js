@@ -448,8 +448,9 @@ export class Traffic {
           a.vel.x += nx * imp * wa; a.vel.z += nz * imp * wa;
           b.vel.x -= nx * imp * wb; b.vel.z -= nz * imp * wb;
           a.impact = Math.max(a.impact || 0, imp); b.impact = Math.max(b.impact || 0, imp);
-          if (a.ai) a.ai.speed *= 0.4;
-          if (b.ai) b.ai.speed *= 0.4;
+          // (el bus que lleva rato trabado contra un carro sigue empujando despacio)
+          if (a.ai && !(a.metro && a.ai.stuck > 6)) a.ai.speed *= 0.4;
+          if (b.ai && !(b.metro && b.ai.stuck > 6)) b.ai.speed *= 0.4;
           // un carro de la IA golpeado fuerte se queda detenido un rato
           if (imp > 6) { if (a.ai) a.ai.stuck = 0; if (b.ai) b.ai.stuck = 0; }
         }
