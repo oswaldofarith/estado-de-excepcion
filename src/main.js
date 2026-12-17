@@ -114,8 +114,7 @@ async function boot() {
     spawn.x = q.x + nx * s * (q.w / 2 + 1.8); spawn.z = q.z + nz * s * (q.w / 2 + 1.8);
     face = { x: home.b.x, z: home.b.z };
     // el Deepal S05 estacionado en esta orilla, un poco atrás, fuera de las vallas y los conos del retén
-    const cx = q.x + nx * s * (q.w / 2 - 1.3) - ux * 6.5, cz = q.z + nz * s * (q.w / 2 - 1.3) - uz * 6.5;
-    home.car0 = { x: cx, z: cz, a: q.a };
+    home.car0 = [-6.5, -10, -3.5, -14].map((u) => ({ x: q.x + nx * s * (q.w / 2 - 1.3) + ux * u, z: q.z + nz * s * (q.w / 2 - 1.3) + uz * u, a: q.a }));
     startHome = true;
   }
   // ?en=faro (o cualquier lugar de la lista), ?en=<cerro> o ?en=x,z para empezar en otro punto
@@ -152,7 +151,10 @@ async function boot() {
   };
   // punto de inicio sobre una calle libre
   const e = face ? null : at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
-  if (face && !world.blocked(home.car0.x, home.car0.z, 1.2)) ownAt(home.car0.x, home.car0.z, home.car0.a);
+  if (face) {
+    const c = home.car0.find((c) => !world.blocked(c.x, c.z, 1.2));
+    if (c) ownAt(c.x, c.z, c.a);
+  }
   if (e) {
     const t = 0.5;
     spawn.x = e.a.x + (e.b.x - e.a.x) * t; spawn.z = e.a.z + (e.b.z - e.a.z) * t;

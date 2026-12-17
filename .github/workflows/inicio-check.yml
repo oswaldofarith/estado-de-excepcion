@@ -1,0 +1,51 @@
+name: Punto de partida (prueba)
+
+# Prueba que el juego empiece en Sauces 9, frente a la UPC y con el Deepal S05 al lado: primero la
+# prueba de policía en Node y después Chromium sin pantalla (computadora y teléfono).
+# Las capturas y el resumen quedan en la rama «capturas-inicio».
+on:
+  workflow_dispatch:
+  push:
+    branches: [inicio-sauces9]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inicio-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Policía (Node)
+        run: node pipeline/smoke-police.mjs
+      - name: Prueba de armado de los lugares
+        run: if [ -f pipeline/smoke.mjs ]; then node pipeline/smoke.mjs; fi
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Empezar el juego
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-inicio.mjs capturas
+      - name: Guardar capturas en la rama capturas-inicio
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-inicio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-inicio
