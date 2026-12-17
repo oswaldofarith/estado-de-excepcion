@@ -26,6 +26,7 @@ for (const size of sizes) {
     if (size.name === 'pc' && spot.key === 'noche') continue;
     const ctx = await browser.newContext(size);
     const page = await ctx.newPage();
+    page.setDefaultTimeout(150000); // con árboles y fachadas, cada cuadro por software tarda más
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -68,6 +69,7 @@ for (const size of sizes) {
 {
   const ctx = await browser.newContext(sizes[0]);
   const page = await ctx.newPage();
+    page.setDefaultTimeout(150000); // con árboles y fachadas, cada cuadro por software tarda más
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
