@@ -1,0 +1,95 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "?en=bomberos empieza cerca de la Compañía 2",
+      "ok": true,
+      "extra": "a 23 m"
+    },
+    {
+      "size": "pc",
+      "name": "la estación se arma con dos camiones",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "aviso del lugar al acercarse",
+      "ok": true,
+      "extra": "Bomberos · Compañía 2 Salamandra"
+    },
+    {
+      "size": "pc",
+      "name": "subir al camión cisterna",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "la ayuda de teclas muestra L",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "sirena y luces prendidas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el camión avanza",
+      "ok": true,
+      "extra": "vel 2.8 m/s"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "?en=bomberos empieza cerca de la Compañía 2",
+      "ok": true,
+      "extra": "a 23 m"
+    },
+    {
+      "size": "tel",
+      "name": "la estación se arma con dos camiones",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "aviso del lugar al acercarse",
+      "ok": true,
+      "extra": "Bomberos · Compañía 2 Salamandra"
+    },
+    {
+      "size": "tel",
+      "name": "subir al camión cisterna",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "aparece el botón Sirena",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sirena y luces prendidas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
