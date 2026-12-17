@@ -201,6 +201,7 @@ export class Ambulances {
   constructor(scene, world, traffic, landmarks) {
     this.scene = scene; this.world = world; this.traffic = traffic; this.lm = landmarks;
     this.vans = [];
+    this.spots = AMB_SPOTS; // para las pruebas
     this.t = 0; this.time = 0;
     this.hud = null; this.sound = null; this.sirenNode = null;
     this.prevVehicle = null; this.player = null;
@@ -251,8 +252,8 @@ export class Ambulances {
     if (!edges.length && s.tries < 4) return false; // todavía no llegan las calles de ese pedazo
     const gap = (x, z) => { let g = Infinity; for (const e of edges) g = Math.min(g, distToEdge(e, x, z).d - (e.w || 6) / 2); return g; };
     let best = null;
-    for (const o of [0, 1.2, -1.2, 2.4, -2.4, 3.4, -3.4]) {
-      const x = s.x + px * o, z = s.z + pz * o;
+    for (const [o, q] of [[0, 0], [1.2, 0], [-1.2, 0], [2.4, 0], [-2.4, 0], [3.4, 0], [-3.4, 0], [0, 3], [0, -3], [4.6, 0], [-4.6, 0], [2.4, 3], [-2.4, 3], [2.4, -3], [-2.4, -3], [6, 0], [-6, 0]]) {
+      const x = s.x + px * o + fx * q, z = s.z + pz * o + fz * q;
       let free = true, g = Infinity;
       for (const a of [-2.7, 0, 2.7]) for (const b of [-0.9, 0.9]) {
         const qx = x + fx * a + px * b, qz = z + fz * a + pz * b;
@@ -260,7 +261,7 @@ export class Ambulances {
         g = Math.min(g, gap(qx, qz));
       }
       if (!free) continue;
-      const score = (g >= 0.2 ? 0 : 10 - Math.max(-10, g)) + Math.abs(o) * 0.5;
+      const score = (g >= 0.2 ? 0 : 10 - Math.max(-10, g)) + Math.hypot(o, q) * 0.5;
       if (!best || score < best.score) best = { score, x, z };
     }
     s.fit = true; s.ok = !!best;
@@ -270,14 +271,15 @@ export class Ambulances {
 
   park(s) {
     const prev = s.van;
-    if (prev && this.traffic.vehicles.includes(prev) && prev.driver === 'amb') return;
-    if (!this.fit(s)) return;
-    if (this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - s.x, v.pos.z - s.z) < 4.5)) return;
+    if (prev && this.traffic.vehicles.includes(prev) && prev.driver === 'amb') return false;
+    if (!this.fit(s)) return false;
+    if (this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - s.x, v.pos.z - s.z) < 4.5)) { s.wait = this.time + 3; return false; }
     const v = new Ambulance(this.world, s.x, s.z, s.h);
     v.spot = s;
     this.traffic.addVehicle(v);
     this.vans.push(v);
     s.van = v;
+    return true;
   }
   drop(s) {
     const v = s.van;
@@ -296,15 +298,17 @@ export class Ambulances {
     this.t -= dt;
     if (this.t <= 0) {
       this.t = 0.5;
-      // aparecen al acercarte (una por vuelta) y se van al alejarte, si nadie las movió
-      let next = null, nd = Infinity;
+      // aparecen al acercarte (una por vuelta) y se van al alejarte, si nadie las movió. Un puesto que no
+      // cabe o que está ocupado por otro carro no frena a los demás: se prueba el siguiente más cercano.
+      const want = [];
       for (const s of AMB_SPOTS) {
         const d = Math.hypot(s.x - px, s.z - pz);
         const here = s.van && this.traffic.vehicles.includes(s.van) && s.van.driver === 'amb';
-        if (!here && d < 260 && d < nd) { next = s; nd = d; }
+        if (!here && d < 260 && !(s.fit && !s.ok) && !((s.wait || 0) > this.time)) want.push([d, s]);
         else if (s.van && d > 380) this.drop(s);
       }
-      if (next) this.park(next);
+      want.sort((a, b) => a[0] - b[0]);
+      for (let i = 0; i < Math.min(3, want.length); i++) if (this.park(want[i][1])) break;
     }
     if (pv !== this.prevVehicle) {
       const was = this.prevVehicle;

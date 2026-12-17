@@ -96,7 +96,13 @@ for (const size of ['pc', 'tel']) {
       if (!ok) continue;
       if (site) check(size, `se arma ${key}`, await waitFor(page, (k) => { const x = window.__gye.landmarks.north.sites.find((y) => y.key === k); return x && x.obj; }, 30000, site));
       const amb = await waitFor(page, () => { const g = window.__gye, p = g.player.pos; return g.ambulances.vans.some((v) => v.driver === 'amb' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 80); }, 25000);
-      check(size, `ambulancia estacionada en ${key}`, amb);
+      let why = '';
+      if (!amb) why = await page.evaluate(async () => {
+        const g = window.__gye, p = g.player.pos, { AMB_SPOTS } = await import('/src/ambulance.js').catch(() => ({}));
+        const spots = (AMB_SPOTS || g.ambulances.spots || []).filter((s) => Math.hypot(s.x - p.x, s.z - p.z) < 200);
+        return spots.map((s) => `${s.name} d${Math.hypot(s.x - p.x, s.z - p.z).toFixed(0)} fit${s.fit ? 1 : 0} ok${s.ok ? 1 : 0} van${s.van ? s.van.driver : '-'} bl${g.world.blocked(s.x, s.z) ? 1 : 0}`).join('; ') + ` · vans ${g.ambulances.vans.length}`;
+      });
+      check(size, `ambulancia estacionada en ${key}`, amb, why);
       await page.waitForTimeout(2500);
       await page.screenshot({ path: `${out}/${size}-${key}.png` });
     }
