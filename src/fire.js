@@ -149,9 +149,9 @@ class FireTruck extends Vehicle {
     lamp(-TL / 2 + 0.3, 3.0, 1.0, 'r'); lamp(-TL / 2 + 0.3, 3.0, -1.0, 'r');
     for (const l of this.lamps.slice(3)) l.m.scale.set(0.22, 0.22, 0.22);
     body.add(base);
-    this.glowA = new THREE.Mesh(glowGeo, G.r); this.glowA.position.set(TL / 2 - 1.2, 3.5, 1.4); this.glowA.scale.setScalar(6.5);
-    this.glowB = new THREE.Mesh(glowGeo, G.r); this.glowB.position.set(TL / 2 - 1.2, 3.5, -1.4); this.glowB.scale.setScalar(6.5);
-    this.glowW = new THREE.Mesh(glowGeo, G.w); this.glowW.position.set(TL / 2 + 0.5, 3.5, 0); this.glowW.scale.setScalar(4.5);
+    this.glowA = new THREE.Mesh(glowGeo, G.r); this.glowA.position.set(TL / 2 - 1.2, 3.5, 1.4); this.glowA.scale.setScalar(8.5);
+    this.glowB = new THREE.Mesh(glowGeo, G.r); this.glowB.position.set(TL / 2 - 1.2, 3.5, -1.4); this.glowB.scale.setScalar(8.5);
+    this.glowW = new THREE.Mesh(glowGeo, G.w); this.glowW.position.set(TL / 2 + 0.5, 3.5, 0); this.glowW.scale.setScalar(6);
     this.glowA.visible = this.glowB.visible = this.glowW.visible = false;
     body.add(this.glowA, this.glowB, this.glowW);
     this.driver = 'fire'; // estacionado: el tráfico no lo mueve ni lo quita
@@ -294,6 +294,12 @@ export class Fire {
     const box = (u, v, y0, lu, h, lv, col) => { const [x, z] = P(u, v); b.addGeometry(PRIM.box, M(x, y0 + h / 2, z, lu, h, lv, -sa), col); };
     const white = '#efeee7', red = '#b3201c', dark = '#7d1512', glass = '#26343f', door = '#c4c8cc', slat = '#9ea4aa', concrete = '#b7b3a8', yellow = '#e3b72f';
     const front = BD / 2;
+    // azotea gris con pretil rojo alrededor
+    const roof = (cu, w, top) => {
+      box(cu, 0, top, w, 0.15, BD, '#a29d93');
+      box(cu, front, top, w + 0.3, 0.75, 0.3, red); box(cu, -front, top, w + 0.3, 0.75, 0.3, red);
+      box(cu - w / 2, 0, top, 0.3, 0.75, BD + 0.3, red); box(cu + w / 2, 0, top, 0.3, 0.75, BD + 0.3, red);
+    };
     // base (cubre la pendiente) y patio de maniobras de concreto con las líneas de los dos puestos
     box(0, 0, y - 1.5, FW + 0.4, 1.7, BD + 0.4, '#9b978c');
     box(0, front + AP / 2, Math.min(y, ya) - 1.2, FW, 1.33, AP, concrete);
@@ -304,7 +310,7 @@ export class Fire {
     const gu = -3.5, gw = 11, gh = 6.4;
     box(gu, 0, y + 0.2, gw, gh - 0.2, BD, white);
     box(gu, 0, y + 0.2, gw + 0.02, 0.9, BD + 0.02, red); // zócalo
-    box(gu, 0.1, y + gh, gw + 0.3, 0.7, BD + 0.3, red); // pretil
+    roof(gu, gw, y + gh);
     for (const du of [-6.1, -0.9]) {
       box(du, front + 0.03, y + 0.2, 4.7, 4.95, 0.12, dark); // marco
       const open = du < -3 && !this.lowSpec;
@@ -316,7 +322,7 @@ export class Fire {
     const ou = 5.5, ow = 7, oh = 7.6;
     box(ou, 0, y + 0.2, ow, oh - 0.2, BD, white);
     box(ou, 0, y + 0.2, ow + 0.02, 0.9, BD + 0.02, red);
-    box(ou, 0.1, y + oh, ow + 0.3, 0.6, BD + 0.3, red);
+    roof(ou, ow, y + oh);
     box(ou, 0, y + 3.7, ow + 0.04, 0.22, BD + 0.04, red); // franja entre pisos
     for (const du of [-1.9, 1.9]) box(ou + du, front + 0.03, y + 4.6, 2.0, 1.6, 0.06, glass); // ventanas arriba
     box(ou + 1.9, front + 0.03, y + 1.4, 2.0, 1.5, 0.06, glass); // ventana abajo
@@ -342,6 +348,10 @@ export class Fire {
     const face = (m, u, v, yy) => { const [x, z] = P(u, v); m.position.set(x, yy, z); m.rotation.y = Math.atan2(fx, fz); g.add(m); };
     face(textPlane([{ t: 'BOMBEROS', size: 92, y: 0.36, wt: 900 }, { t: `${label(s)}${s.n ? ' · ' + s.n : ''}`, size: 40, y: 0.78, wt: 700 }], 9.4, 1.5, red, '#ffffff'), gu, front + 0.2, y + 5.85);
     const num = s.num ? String(s.num) : 'B';
+    // pintado en la azotea, para leerlo desde arriba
+    const flat = (m, u, v, yy) => { const [x, z] = P(u, v); m.position.set(x, yy, z); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(fx, fz); m.rotation.x = -Math.PI / 2; g.add(m); };
+    flat(textPlane([{ t: 'BOMBEROS', size: 110, y: 0.55, wt: 900 }], 9.6, 2.6, '#a29d93', red), gu, 0.6, y + gh + 0.17);
+    flat(textPlane([{ t: num, size: 120, y: 0.55, wt: 900 }], 3.6, 3.6, red, '#ffffff'), ou, 1.2, y + oh + 0.17);
     face(textPlane([{ t: num, size: 120, y: 0.55, wt: 900 }], 2.2, 2.2, '#ffffff', red, red), tu, tv + 1.56, y + 12.1);
     this.scene.add(g);
     s.obj = g;
@@ -352,8 +362,7 @@ export class Fire {
     const { fx, fz, P } = s.f;
     const head = Math.atan2(fz, fx); // de trompa hacia la calle, listos para salir
     const front = BD / 2;
-    const n = this.lowSpec ? 1 : 2;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < 2; i++) {
       const prev = s.slots[i];
       if (prev && this.traffic.vehicles.includes(prev) && prev.driver === 'fire') continue;
       const [x, z] = P(i === 0 ? -0.9 : -6.1, front + TL / 2 + 0.35);
