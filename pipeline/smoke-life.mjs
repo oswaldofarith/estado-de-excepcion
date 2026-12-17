@@ -202,5 +202,19 @@ if (sameRoute) fail('dos buses del mismo sentido a la vez en una avenida de 1,4 
   const hipY = cr.parts.thighR.instanceMatrix.array[hb.i * 16 + 13];
   if (Math.abs(hipY - (0.5 + 0.11 * hb.look.scale)) > 0.06) fail(`sentado a ${hipY.toFixed(2)} m, la banca está a 0.5`);
 }
+// --- streets.js registra cada parada de bus que dibuja (para que citylife.js ponga gente esperando) ---
+{
+  const { addStreetDetail } = await import('../src/streets.js');
+  const { Builder } = await import('../src/geom.js');
+  const { BUS_STOPS } = await import('../src/stops.js');
+  const before = BUS_STOPS.size, b = () => new Builder();
+  const av = [{ t: 'primary', w: 12, n: 'Avenida de prueba', p: [5000, 5000, 5900, 5000] }];
+  try {
+    addStreetDetail(av, { flat: b(), marks: b(), sem: b(), bulbs: b(), pools: b(), hfn: null, box: { x0: 4900, z0: 4900, x1: 6000, z1: 5100 }, tier: 1, metro: [], isFree: () => true });
+  } catch (e) { fail('addStreetDetail: ' + e.message); }
+  const n = BUS_STOPS.size - before;
+  console.log(`paradas que dibujó streets.js en 900 m de avenida: ${n}`);
+  if (n < 1) fail('streets.js no registró ninguna parada de bus');
+}
 if (bad) process.exit(1);
 console.log('vida urbana: bien');
