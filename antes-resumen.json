@@ -1,0 +1,139 @@
+[
+  {
+    "file": "antes-pc-centro-dia",
+    "failed": "TimeoutError: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-centro-atardecer.png",
+    "load_s": 64,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 83,
+    "textures": 20,
+    "programs": 33,
+    "hour": "17.62",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-centro-noche.png",
+    "load_s": 69,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 99,
+    "textures": 21,
+    "programs": 38,
+    "hour": "20.52",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-kennedy.png",
+    "load_s": 66,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 82,
+    "textures": 20,
+    "programs": 31,
+    "hour": "10.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-alborada-tarde.png",
+    "load_s": 65,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 93,
+    "textures": 20,
+    "programs": 32,
+    "hour": "17.23",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-sauces.png",
+    "load_s": 63,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 75,
+    "textures": 20,
+    "programs": 31,
+    "hour": "10.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-guasmo.png",
+    "load_s": 59,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 78,
+    "textures": 20,
+    "programs": 31,
+    "hour": "16.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-centro-dia.png",
+    "load_s": 47,
+    "calls": 74,
+    "triangles": 1412338,
+    "geometries": 77,
+    "textures": 7,
+    "programs": 14,
+    "hour": "11.03",
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-centro-atardecer.png",
+    "load_s": 44,
+    "calls": 72,
+    "triangles": 1325928,
+    "geometries": 71,
+    "textures": 7,
+    "programs": 15,
+    "hour": "17.63",
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-centro-noche.png",
+    "load_s": 50,
+    "calls": 89,
+    "triangles": 1429530,
+    "geometries": 86,
+    "textures": 8,
+    "programs": 16,
+    "hour": "20.53",
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-alborada-tarde.png",
+    "load_s": 47,
+    "calls": 86,
+    "triangles": 1364972,
+    "geometries": 80,
+    "textures": 7,
+    "programs": 14,
+    "hour": "17.23",
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-sauces.png",
+    "load_s": 48,
+    "calls": 66,
+    "triangles": 1309622,
+    "geometries": 62,
+    "textures": 7,
+    "programs": 14,
+    "hour": "10.02",
+    "calidad": "media",
+    "errors": []
+  }
+]
