@@ -3,9 +3,9 @@
 // Los eléctricos casi no suenan, aceleran de inmediato y son rápidos; las camionetas diésel suenan
 // más graves y ásperas. Colores: blanco, negro, gris y plateado suman cerca de dos tercios.
 import * as THREE from 'three';
-import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES, matActor } from './actors.js';
 import { headMat, tailMat, beamMat } from './fx.js';
+import { buildCarBody, buildCarLights } from './carbody.js';
 
 // silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina
 // L, W, H en metros; w peso (qué tan seguido se ve en la calle); e eléctrico; y híbrido; d diésel; v8
@@ -148,124 +148,7 @@ export function randomModelType(taxi = 0.25, rnd = Math.random) {
   return MODELS[0].id;
 }
 
-// ---------- geometría ----------
-const GLASS = '#1f2c38', DARK = '#1c1c1e', PLASTIC = '#2a2b2d', CHROME = '#9aa0a6', TIRE = '#151515';
-function buildBody(m, color, taxi) {
-  const b = new Builder();
-  const { L, W, H, sil, o } = m;
-  const X = L / 2;
-  const r = sil === 'p' || sil === 'x' ? 0.39 : sil === 'u' ? 0.37 : o.tiny ? 0.29 : 0.32; // radio de rueda
-  const cl = sil === 'p' || sil === 'x' ? 0.42 : sil === 'u' ? 0.3 : 0.2; // despeje
-  const belt = sil === 'p' ? 1.18 : sil === 'x' ? 1.12 : sil === 'u' ? 0.98 : sil === 'h' ? 0.86 : 0.82; // línea de cintura
-  const paint = taxi ? TAXI : color;
-  const tw = W - 0.04;
-  // ---- casco ----
-  const bodyTop = Math.min(belt, H - 0.45);
-  b.addGeometry(PRIM.box, M(0, (cl + bodyTop) / 2 + 0.06, 0, L - 0.16, bodyTop - cl - 0.12, tw), paint);
-  // parachoques: más bajos y un poco más angostos
-  b.addGeometry(PRIM.box, M(X - 0.12, cl + 0.22, 0, 0.26, 0.42, tw - 0.12), sil === 'p' || o.box ? PLASTIC : paint);
-  b.addGeometry(PRIM.box, M(-X + 0.12, cl + 0.22, 0, 0.26, 0.42, tw - 0.12), sil === 'p' ? CHROME : paint);
-  // trompa: parrilla oscura (combustión) o cerrada del color del carro (eléctricos) con una franja de luz
-  if (m.ev) {
-    b.addGeometry(PRIM.box, M(X - 0.02, cl + 0.18, 0, 0.06, 0.12, tw * 0.5), DARK);
-  } else {
-    const gw = sil === 'p' || sil === 'x' ? tw * 0.62 : sil === 'h' && o.tiny ? tw * 0.42 : tw * 0.5;
-    const gh = sil === 'p' || sil === 'x' ? 0.38 : sil === 'u' ? 0.3 : 0.2;
-    b.addGeometry(PRIM.box, M(X - 0.02, bodyTop - gh / 2 - 0.08, 0, 0.06, gh, gw), DARK);
-    b.addGeometry(PRIM.box, M(X - 0.03, cl + 0.16, 0, 0.06, 0.12, tw * 0.6), DARK); // toma baja
-  }
-  // guardafangos de plástico en las SUV y camionetas
-  if (sil === 'u' || sil === 'x' || sil === 'p') {
-    b.addGeometry(PRIM.box, M(0, cl + 0.12, tw / 2 + 0.005, L - 0.5, 0.2, 0.02), PLASTIC);
-    b.addGeometry(PRIM.box, M(0, cl + 0.12, -tw / 2 - 0.005, L - 0.5, 0.2, 0.02), PLASTIC);
-  }
-
-  // ---- cabina ----
-  // hood: largo de la trompa hasta el parabrisas; deck: maletero o balde detrás de la cabina
-  let hood, deck, roofDrop = 0;
-  if (sil === 'h') { hood = L * (o.tiny ? 0.2 : 0.23); deck = 0.12; }
-  else if (sil === 's') { hood = L * 0.27; deck = L * 0.2; }
-  else if (sil === 'f') { hood = L * 0.3; deck = L * 0.16; roofDrop = 1; }
-  else if (sil === 'u') { hood = L * 0.24; deck = 0.1; }
-  else if (sil === 'x') { hood = L * 0.23; deck = 0.06; }
-  else { hood = L * 0.24; deck = L * 0.31; } // camioneta: balde
-  const cw = W - (sil === 'p' || sil === 'x' ? 0.14 : 0.2);
-  const xf = X - hood, xr = -X + deck;
-  const ch = H - bodyTop; // alto de la cabina sobre la cintura
-  const slopeF = Math.min(0.95, ch * (sil === 'p' || sil === 'x' || o.box ? 0.75 : sil === 'f' ? 1.55 : 1.25));
-  const slopeR = sil === 's' ? ch * 0.95 : sil === 'f' ? ch * 1.6 : o.coupe ? ch * 1.1 : sil === 'h' ? ch * 0.55 : ch * 0.28;
-  const roofF = xf - slopeF, roofR = xr + slopeR;
-  const roofL = Math.max(0.6, roofF - roofR), roofC = (roofF + roofR) / 2;
-  // cuerpo de la cabina (pilares) y techo
-  b.addGeometry(PRIM.box, M(roofC, bodyTop + ch / 2 - 0.02, 0, roofL, ch - 0.04, cw), paint);
-  b.addGeometry(PRIM.box, M(roofC, H - 0.03, 0, roofL - 0.12, 0.06, cw - 0.1), taxi ? paint : roofDrop || o.coupe ? DARK : paint);
-  // ventanas laterales: banda de vidrio un poco más ancha que la cabina
-  b.addGeometry(PRIM.box, M(roofC, bodyTop + ch * 0.48, 0, roofL - 0.14, ch * 0.56, cw + 0.03), GLASS);
-  // parabrisas y luneta inclinados (lo que más se ve desde arriba)
-  const wsL = Math.hypot(slopeF, ch), wsA = Math.atan2(ch, slopeF);
-  b.addGeometry(PRIM.box, M(xf - slopeF / 2, bodyTop + ch / 2 - 0.03, 0, wsL, 0.08, cw - 0.06, 0, 0, -wsA), GLASS);
-  b.addGeometry(PRIM.box, M(xf - slopeF / 2 - 0.12, bodyTop + ch / 2 - 0.12, 0, wsL * 0.85, 0.3, cw - 0.02, 0, 0, -wsA), paint); // relleno bajo el vidrio
-  if (slopeR > 0.2) {
-    const rsL = Math.hypot(slopeR, ch), rsA = Math.atan2(ch, slopeR);
-    b.addGeometry(PRIM.box, M(xr + slopeR / 2, bodyTop + ch / 2 - 0.03, 0, rsL, 0.08, cw - 0.08, 0, 0, rsA), GLASS);
-    b.addGeometry(PRIM.box, M(xr + slopeR / 2 + 0.12, bodyTop + ch / 2 - 0.12, 0, rsL * 0.85, 0.3, cw - 0.04, 0, 0, rsA), paint);
-  } else {
-    // portón trasero casi vertical (hatch y SUV)
-    b.addGeometry(PRIM.box, M(xr + 0.04, bodyTop + ch * 0.5, 0, 0.06, ch * 0.5, cw - 0.2), GLASS);
-  }
-  // capó y maletero: tapas del color del carro, apenas más altas que el casco
-  b.addGeometry(PRIM.box, M(X - hood / 2 + 0.05, bodyTop + 0.01, 0, hood - 0.12, 0.04, tw - 0.08), paint);
-  if (sil === 'p') {
-    // balde abierto: piso oscuro y paredes del color del carro
-    const bx = -X + deck / 2 + 0.02, bl = deck - 0.12;
-    b.addGeometry(PRIM.box, M(bx, bodyTop - 0.04, 0, bl, 0.04, tw - 0.22), '#2d2d2d');
-    b.addGeometry(PRIM.box, M(bx, bodyTop + 0.12, tw / 2 - 0.05, bl, 0.26, 0.08), paint);
-    b.addGeometry(PRIM.box, M(bx, bodyTop + 0.12, -tw / 2 + 0.05, bl, 0.26, 0.08), paint);
-    b.addGeometry(PRIM.box, M(-X + 0.08, bodyTop + 0.12, 0, 0.08, 0.26, tw - 0.1), paint);
-  }
-  // barras de techo en las SUV grandes
-  if ((sil === 'x' || (sil === 'u' && L > 4.4 && !o.coupe)) && !m.ev) {
-    for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(roofC - 0.05, H + 0.04, s * (cw / 2 - 0.1), roofL - 0.3, 0.05, 0.05), PLASTIC);
-  }
-  // retrovisores
-  for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(xf - 0.12, bodyTop + 0.12, s * (W / 2 + 0.06), 0.14, 0.1, 0.12), m.ev || taxi ? paint : DARK);
-  // taxi: letrero en el techo y franja negra con cuadritos a los costados
-  if (taxi) {
-    b.addGeometry(PRIM.box, M(roofC, H + 0.1, 0, 0.42, 0.18, 0.85), '#ffffff');
-    b.addGeometry(PRIM.box, M(roofC, H + 0.1, 0, 0.44, 0.06, 0.87), '#222222');
-    for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(0.1, bodyTop - 0.18, s * (tw / 2 + 0.01), L * 0.5, 0.1, 0.02), '#1e272e');
-  }
-  // ruedas y aros
-  const wb = sil === 'p' ? L * 0.6 : L * (o.tiny ? 0.67 : 0.63); // distancia entre ejes
-  const fxw = X - (L - wb) * (sil === 'p' ? 0.38 : 0.45), rxw = fxw - wb;
-  for (const x of [fxw, rxw]) {
-    for (const s of [-1, 1]) {
-      b.addGeometry(PRIM.cyl8, M(x, r, s * (W / 2 - 0.1), r * 2, 0.24, r * 2, 0, Math.PI / 2), TIRE);
-      b.addGeometry(PRIM.cyl8, M(x, r, s * (W / 2 + 0.03), r * 1.15, 0.02, r * 1.15, 0, Math.PI / 2), m.ev ? '#3a3d42' : CHROME);
-    }
-  }
-  return b.build();
-}
-
-// luces: los eléctricos con una franja de lado a lado, los demás con dos faros
-function buildLights(m) {
-  const { L, W, H, sil } = m;
-  const X = L / 2, belt = sil === 'p' ? 1.18 : sil === 'x' ? 1.12 : sil === 'u' ? 0.98 : sil === 'h' ? 0.86 : 0.82;
-  const hy = Math.min(belt, H - 0.45) - 0.14;
-  const fb = new Builder(), tb = new Builder();
-  if (m.ev) {
-    fb.addGeometry(PRIM.box, M(X - 0.04, hy + 0.04, 0, 0.06, 0.05, W - 0.3), '#ffffff');
-    for (const s of [-1, 1]) fb.addGeometry(PRIM.box, M(X - 0.06, hy - 0.08, s * (W / 2 - 0.28), 0.06, 0.1, 0.3), '#ffffff');
-    tb.addGeometry(PRIM.box, M(-X + 0.04, hy + 0.04, 0, 0.06, 0.07, W - 0.2), '#ffffff');
-  } else {
-    const fw = sil === 'p' || sil === 'x' ? 0.42 : 0.36;
-    for (const s of [-1, 1]) {
-      fb.addGeometry(PRIM.box, M(X - 0.04, hy, s * (W / 2 - fw / 2 - 0.1), 0.08, 0.16, fw), '#ffffff');
-      tb.addGeometry(PRIM.box, M(-X + 0.04, hy + 0.02, s * (W / 2 - 0.24), 0.08, sil === 'p' || sil === 'x' ? 0.34 : 0.16, 0.3), '#ffffff');
-    }
-  }
-  return { f: fb.build(), b: tb.build() };
-}
+// ---------- geometría (carbody.js) ----------
 
 // Las geometrías se comparten por modelo y color. Cuando ningún carro usa una y ya hay muchas
 // guardadas, se libera, para que un paseo largo no llene la memoria del celular.
@@ -276,7 +159,7 @@ function makeModelMesh(type, rnd = Math.random) {
   const color = t.taxi ? TAXI : pickPaint(rnd);
   const key = m.id + (t.taxi ? '_tx' : color);
   let e = bodies.get(key);
-  if (!e) bodies.set(key, (e = { g: buildBody(m, color, t.taxi), n: 0 }));
+  if (!e) bodies.set(key, (e = { g: buildCarBody(m, color, t.taxi), n: 0 }));
   e.n++;
   const mesh = new THREE.Mesh(e.g, matActor);
   mesh.castShadow = true;
@@ -291,7 +174,7 @@ function makeModelMesh(type, rnd = Math.random) {
   g.add(sh);
   g.userData.body = mesh;
   let lg = lights.get(m.id);
-  if (!lg) lights.set(m.id, (lg = buildLights(m)));
+  if (!lg) lights.set(m.id, (lg = buildCarLights(m)));
   mesh.add(new THREE.Mesh(lg.f, headMat), new THREE.Mesh(lg.b, tailMat));
   let bg = beams.get(m.id);
   if (!bg) beams.set(m.id, (bg = beamGeo(m.L)));
