@@ -98,7 +98,7 @@ for (const size of sizes) {
       });
       // prueba de ANDEC y del muelle: solo el sitio, sin niebla, desde arriba, y el detalle de sus mallas
       let solo = null;
-      const SK = { andec: 'andec', puerto: 'muelle8' }[spot.key];
+      const SK = { andec: 'andec', puerto: 'muelle8', planetario: 'planetario' }[spot.key];
       if (SK) {
         solo = await page.evaluate((sk) => {
           const g = window.__gye, n = g.landmarks.north, s = n.sites.find((q) => q.key === sk);
@@ -121,7 +121,21 @@ for (const size of sizes) {
           red.depthTest = false; red.fog = false;
           s.obj.traverse((m) => { if (m.isMesh) { m.material = red; m.renderOrder = 999; } });
           r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(bb.bs[0], 180, bb.bs[2] + 120); cam.lookAt(bb.bs[0], 0, bb.bs[2]); } orig(sc, cam); };
-          return { det, chain, withT, withoutT, cam: [cam.position.x, cam.position.y, cam.position.z, cam.far].map(Math.round) };
+          // qué mallas cubren el centro del sitio (posibles tapas)
+          const px = bb.bs[0], pz = bb.bs[2], cover = [];
+          g.scene.updateMatrixWorld(true);
+          g.scene.traverse((m) => {
+            if (!m.isMesh || !m.geometry || !m.visible) return;
+            let inSite = false; for (let q = m; q; q = q.parent) if (q === s.obj) inSite = true;
+            if (inSite) return;
+            if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+            const b0 = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+            if (px < b0.min.x || px > b0.max.x || pz < b0.min.z || pz > b0.max.z) return;
+            const names = []; for (let q = m; q && q !== g.scene; q = q.parent) names.push(q.name || q.type);
+            cover.push({ names: names.join('<'), mat: m.material.type, n: m.geometry.attributes.position.count, y: [b0.min.y, b0.max.y].map(Math.round), xz: [b0.min.x, b0.min.z, b0.max.x, b0.max.z].map(Math.round), ro: m.renderOrder, dt: m.material.depthTest, dw: m.material.depthWrite });
+          });
+          cover.sort((a, b) => b.y[1] - a.y[1]);
+          return { cover: cover.slice(0, 20), py: g.player.pos.y, det, chain, withT, withoutT, cam: [cam.position.x, cam.position.y, cam.position.z, cam.far].map(Math.round) };
         }, SK);
         await page.waitForTimeout(3000);
         await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-solo.png` });
