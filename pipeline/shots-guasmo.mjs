@@ -96,7 +96,29 @@ for (const size of sizes) {
         }
         return out.sort((a, b) => a.d - b.d).slice(0, 25);
       });
-      report.push({ file, seen, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
+      // prueba de ANDEC y del muelle: solo el sitio, sin niebla, desde arriba, y el detalle de sus mallas
+      let solo = null;
+      const SK = { andec: 'andec', puerto: 'muelle8' }[spot.key];
+      if (SK) {
+        solo = await page.evaluate((sk) => {
+          const g = window.__gye, n = g.landmarks.north, s = n.sites.find((q) => q.key === sk);
+          if (!s || !s.obj) return { none: true };
+          const det = [];
+          s.obj.traverse((m) => { if (m.isMesh) { const a = m.geometry.attributes.position; m.geometry.computeBoundingSphere(); const bs = m.geometry.boundingSphere;
+            det.push({ n: a ? a.count : 0, vis: m.visible, mv: m.material.visible, op: m.material.opacity, tr: m.material.transparent, side: m.material.side, fc: m.frustumCulled, ly: m.layers.mask, bs: [bs.center.x, bs.center.y, bs.center.z, bs.radius].map(Math.round), wp: [m.matrixWorld.elements[12], m.matrixWorld.elements[13], m.matrixWorld.elements[14]].map(Math.round), type: m.material.type, mapped: !!m.material.map }); } });
+          let up = s.obj, chain = [];
+          while (up) { chain.push(up.visible); up = up.parent; }
+          g.scene.fog = null;
+          for (const c of g.scene.children) if (c !== s.obj && c.isMesh) c.visible = false;
+          const bb = det.reduce((a, d) => d.n > a.n ? d : a, det[0]);
+          const r = g.renderer, orig = r.render.bind(r);
+          r.render = (sc, cam) => { if (cam === g.camera) { cam.far = 5000; cam.updateProjectionMatrix(); cam.position.set(bb.bs[0], bb.bs[1] + bb.bs[3] * 1.2 + 60, bb.bs[2] + bb.bs[3] * 0.8); cam.lookAt(bb.bs[0], 0, bb.bs[2]); } orig(sc, cam); };
+          return { det, chain };
+        }, SK);
+        await page.waitForTimeout(3000);
+        await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-solo.png` });
+      }
+      report.push({ file, seen, sites, solo, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${prefix}${size.name}-${spot.key}`, failed: String(e), errors });
     }
