@@ -88,7 +88,8 @@ export function makeWaterMaterial(world) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   float wDist = length(cameraPosition - vWPos);
   vec3 wN = wNormal(vWPos.xz, uWTime, vWRough, smoothstep(320.0, 70.0, wDist));
-  normal = normalize((viewMatrix * vec4(wN, 0.0)).xyz);`)
+  // la luz del Phong ve una ola más suave (si no, el brillo se vuelve manchas blancas grandes)
+  normal = normalize((viewMatrix * vec4(normalize(mix(vec3(0.0, 1.0, 0.0), wN, 0.3)), 0.0)).xyz);`)
       .replace('#include <opaque_fragment>', `
   {
     vec3 V = normalize(cameraPosition - vWPos);
@@ -100,17 +101,18 @@ export function makeWaterMaterial(world) {
     // nubes reflejadas (las mismas que pasan con la brisa)
     vec2 cp = (vWPos.xz + R.xz / max(R.y, 0.2) * 500.0) * 0.0042 + uWCloudOff;
     float cl = smoothstep(0.5, 0.74, wNoise(cp) * 0.62 + wNoise(cp * 2.7 + 13.1) * 0.38);
-    sky = mix(sky, mix(vec3(1.0), uWHor, 0.3), cl * uWCloud * 1.8);
+    sky = mix(sky, mix(vec3(1.0), uWHor, 0.3), cl * uWCloud * 1.2);
 #endif
     float refl = mix(0.16, 0.8, fres) * (1.0 - 0.55 * uWNight);
     outgoingLight = mix(outgoingLight, sky * (1.0 - 0.8 * uWNight), refl);
     // destellos del sol (de día) o de la luna (de noche) en las crestas
-    float sp = pow(max(dot(R, normalize(uWSun)), 0.0), 380.0) * step(0.02, uWSun.y);
-    outgoingLight += uWSunCol * sp * (2.2 - 1.4 * uWNight);
+    float sp = pow(max(dot(R, normalize(uWSun)), 0.0), 1100.0) * step(0.02, uWSun.y);
+    sp *= smoothstep(0.35, 0.75, wNoise(vWPos.xz * 0.7 + vec2(uWTime * 0.9, -uWTime * 0.6)));
+    outgoingLight += uWSunCol * min(sp, 1.0) * (1.1 - 0.7 * uWNight);
   }
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gye-water-1-q' + (world.facadeQ | 0);
+  m.customProgramCacheKey = () => 'gye-water-2-q' + (world.facadeQ | 0);
   return m;
 }
 
@@ -131,17 +133,17 @@ function makeShoreMaterial() {
     float br = wNoise(vWPos.xz * 0.11 + vec2(t * 0.05, 0.0));
     // franjas que avanzan hacia la orilla y se rompen
     float ph = vShore.x * 7.0 + t * 1.25 + br * 5.0;
-    float band = smoothstep(0.72, 0.98, sin(ph)) * pow(a, 1.6);
+    float band = smoothstep(0.8, 0.99, sin(ph)) * pow(a, 2.2) * smoothstep(0.4, 0.75, wNoise(vWPos.xz * 0.06 + vec2(t * 0.02, 0.0)));
     float edge = smoothstep(0.80, 1.0, a) * (0.45 + 0.55 * wNoise(vWPos.xz * 0.8 + vec2(t * 0.5, -t * 0.3)));
-    float foam = clamp((band * 0.8 + edge) * (0.55 + 0.45 * wNoise(vWPos.xz * 0.45 - t * 0.15)), 0.0, 1.0) * vShore.z;
+    float foam = clamp((band * 0.45 + edge) * (0.55 + 0.45 * wNoise(vWPos.xz * 0.45 - t * 0.15)), 0.0, 1.0) * vShore.z;
     float mud = vShore.y * pow(a, 1.4) * 0.55;
     vec3 col = mix(vec3(0.33, 0.30, 0.21), vec3(0.93, 0.95, 0.94), foam / max(foam + mud, 0.001));
     outgoingLight = col * uWLight;
-    diffuseColor.a = clamp(foam * 0.75 + mud, 0.0, 0.85);
+    diffuseColor.a = clamp(foam * 0.6 + mud, 0.0, 0.8);
   }
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gye-shore-1';
+  m.customProgramCacheKey = () => 'gye-shore-2';
   return m;
 }
 
@@ -187,17 +189,17 @@ export function makeLampReflections(posts) {
     // franja temblorosa: más fuerte junto a la orilla (v = 1) y cortada por las olas
     float x = (vLUv.x - 0.5) * 2.0;
     float v = vLUv.y;
-    float wob = sin(v * 26.0 - uWTime * 3.1 + wNoise(vWPos.xz * 0.6) * 6.0);
-    float lines = smoothstep(-0.2, 0.9, wob) * (0.6 + 0.4 * wNoise(vWPos.xz * 1.3 + uWTime * 0.7));
-    float shape = (1.0 - smoothstep(0.15, 1.0, abs(x + 0.18 * sin(v * 9.0 + uWTime * 1.7)))) * smoothstep(0.0, 0.55, v) * (0.35 + 0.65 * v);
+    float s = wNoise(vec2(x * 1.7 + vWPos.x * 0.05, v * 16.0 - uWTime * 1.5));
+    float lines = 0.4 + 0.6 * smoothstep(0.25, 0.8, s);
+    float shape = exp(-pow((x + 0.12 * sin(v * 7.0 + uWTime * 1.3)) * 2.2, 2.0)) * smoothstep(0.0, 0.6, v) * (0.3 + 0.7 * v);
     float fade = smoothstep(650.0, 260.0, length(cameraPosition - vWPos));
-    outgoingLight = diffuseColor.rgb * shape * lines * uWNight * 0.9 * fade;
+    outgoingLight = diffuseColor.rgb * shape * lines * uWNight * 0.55 * fade;
   }
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gye-lampwater-1';
+  m.customProgramCacheKey = () => 'gye-lampwater-2';
   const im = new THREE.InstancedMesh(geo, m, posts.length);
-  const L = 11, W = 2.4;
+  const L = 10, W = 2.0;
   posts.forEach(([x, z, nx, nz], i) => {
     // el largo va de la orilla hacia adentro del agua; v = 1 en la orilla
     const ry = Math.atan2(nx, nz);

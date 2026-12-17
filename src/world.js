@@ -291,7 +291,7 @@ export class World {
                 foam.add(x1, z1, x2, z2, nA, nB, 9, 1, 0.55);
               } else {
                 this.riverEdge.push([x1, z1, x2, z2, inx, inz]);
-                foam.add(x1, z1, x2, z2, nA, nB, 5, 0, 1);
+                foam.add(x1, z1, x2, z2, nA, nB, 3.5, 0, 0.8);
                 // baranda del malecón
                 const len = Math.hypot(x2 - x1, z2 - z1);
                 const ry = Math.atan2(-(z2 - z1), x2 - x1);
