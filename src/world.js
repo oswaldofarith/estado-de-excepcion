@@ -627,8 +627,8 @@ export class World {
         hooked = !r.keep; noSolid = !!r.noSolid;
         break;
       }
-      // fuera de las zonas de torres, los edificios comunes sin nombre quedan de 1 a 3 pisos
-      if (!hooked && !b.r && !b.k && !b.n && b.h > 10.6 && !b.lowDone) {
+      // fuera de las zonas de torres, casas, locales y escuelas quedan de 1 a 3 pisos (iglesias y universidades aparte)
+      if (!hooked && !b.r && b.k !== 'ch' && b.k !== 'un' && b.h > 10.6 && !b.lowDone) {
         b.lowDone = 1;
         if (!tallAllowed(cx, cz, this.sectors ? this.sectors.at(cx, cz) : null)) {
           let ar = 0;
