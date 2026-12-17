@@ -9,14 +9,17 @@
 // El Paraíso, la embajada de Estados Unidos y El Salitral en la Vía a la Costa,
 // al sur el Estadio Capwell, el Parque Forestal, el Barrio Centenario, La Saiba y el Mall del Sur,
 // y más al sur la Ciudadela 9 de Octubre, Riocentro Sur, la Terminal 25 de Julio, La Floresta y el Guasmo Norte,
+// Los Ceibos, Ceibos Norte, Santa Cecilia y Los Olivos, y la ESPOL (campus Gustavo Galindo) con su lago,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2650, west: -79.9630, north: -2.0420, east: -79.8420 };
+export const BBOX = { south: -2.2650, west: -79.9740, north: -2.0420, east: -79.8420 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
 export const FETCH = [
   { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
   // el oeste: de la Av. Barcelona y el Monumental hasta El Salitral, El Paraíso y los túneles de San Eduardo
   { south: -2.2020, west: -79.9630, north: -2.1600, east: -79.9340 },
+  // Los Ceibos norte, Ceibos Norte, Santa Cecilia y la ESPOL (campus Gustavo Galindo)
+  { south: -2.1600, west: -79.9740, north: -2.1360, east: -79.9340 },
   // el sur nuevo: La Floresta, el Guasmo Norte y el Malecón del Guasmo, hasta el río
   { south: -2.2650, west: -79.9100, north: -2.2400, east: -79.8550 },
 ];
@@ -41,6 +44,10 @@ export const KEEP = [
   { south: -2.1995, west: -79.9500, north: -2.1620, east: -79.9200 },
   // la Vía a la Costa hasta El Salitral
   { south: -2.2010, west: -79.9620, north: -2.1880, east: -79.9500 },
+  // Ceibos Norte, Santa Cecilia, Los Olivos y el norte de Los Ceibos
+  { south: -2.1625, west: -79.9500, north: -2.1400, east: -79.9335 },
+  // la ESPOL: campus Gustavo Galindo con el Rectorado, la Biblioteca Central, las facultades y el lago
+  { south: -2.1560, west: -79.9735, north: -2.1385, east: -79.9500 },
   // Jardines de Esperanza, al oeste de la Av. Juan Tanca Marengo
   { south: -2.1380, west: -79.9335, north: -2.1240, east: -79.9195 },
   // las laderas de los cerros hasta el borde oeste: San Felipe y Mirador del Norte
