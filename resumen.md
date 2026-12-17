@@ -1,0 +1,11 @@
+- ✓ [computadora] el personaje es el modelo nuevo (malla con esqueleto) 
+- ✓ [computadora] camina con W v=4.41 mezcla=0.91/0.00
+- ✓ [computadora] Shift: corre v=8.41 mezcla=1.00/0.91
+- ✓ [computadora] Shift otra vez: vuelve a caminar v=4.61
+- ✓ [computadora] al soltar se detiene v=0.08 mezcla=0.10
+- ✓ [computadora] cuadros por segundo (informativo, sin GPU) 10.0
+- ✓ [computadora] sin errores en la consola 
+- ✓ [telefono] el personaje es el modelo nuevo (malla con esqueleto) 
+- ✓ [telefono] quieto v=0.00
+- ✓ [telefono] cuadros por segundo (informativo, sin GPU) 1.3
+- ✓ [telefono] sin errores en la consola 

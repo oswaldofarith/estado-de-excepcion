@@ -1,0 +1,68 @@
+[
+ {
+  "size": "computadora",
+  "name": "el personaje es el modelo nuevo (malla con esqueleto)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "camina con W",
+  "ok": true,
+  "extra": "v=4.41 mezcla=0.91/0.00"
+ },
+ {
+  "size": "computadora",
+  "name": "Shift: corre",
+  "ok": true,
+  "extra": "v=8.41 mezcla=1.00/0.91"
+ },
+ {
+  "size": "computadora",
+  "name": "Shift otra vez: vuelve a caminar",
+  "ok": true,
+  "extra": "v=4.61"
+ },
+ {
+  "size": "computadora",
+  "name": "al soltar se detiene",
+  "ok": true,
+  "extra": "v=0.08 mezcla=0.10"
+ },
+ {
+  "size": "computadora",
+  "name": "cuadros por segundo (informativo, sin GPU)",
+  "ok": true,
+  "extra": "10.0"
+ },
+ {
+  "size": "computadora",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "el personaje es el modelo nuevo (malla con esqueleto)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "quieto",
+  "ok": true,
+  "extra": "v=0.00"
+ },
+ {
+  "size": "telefono",
+  "name": "cuadros por segundo (informativo, sin GPU)",
+  "ok": true,
+  "extra": "1.3"
+ },
+ {
+  "size": "telefono",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
