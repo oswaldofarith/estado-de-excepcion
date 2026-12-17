@@ -381,7 +381,7 @@ export class Traffic {
         const alive = v.route ? this.life.driveRoute(v, dt, player) : this.updateAI(v, dt, player);
         if (!alive || d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > 60)) this.removeVehicle(v);
       } else if (v.driver === null) {
-        if (d > 380) this.removeVehicle(v);
+        if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
       }
     }
