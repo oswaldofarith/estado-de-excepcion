@@ -20,12 +20,12 @@ const spots = [
   { key: 'andec', q: 'en=andec&hora=10' },
   { key: 'planetario', q: 'en=planetario&hora=16' },
   { key: 'basenaval', q: 'en=basenaval&hora=9' },
-  { key: 'hospital', q: 'en=hospitalguasmo&hora=11' },
+  { key: 'hospitalguasmo', q: 'en=hospitalguasmo&hora=11' },
   { key: 'maternidad', q: 'en=maternidad&hora=11' },
   { key: 'monasterio', q: 'en=monasterio&hora=17' },
   { key: 'cartonera', q: 'en=cartonera&hora=10' },
   { key: 'playita', q: 'en=playita&hora=12', tel: true },
-  { key: 'mercado', q: 'en=mercadoplayita&hora=19' },
+  { key: 'mercadoplayita', q: 'en=mercadoplayita&hora=19' },
   { key: 'plazita', q: 'en=plazita&hora=20', tel: true },
   { key: 'pedregal', q: 'en=pedregal&hora=10' },
   { key: 'fertisa', q: 'en=fertisa&hora=10' },
@@ -54,10 +54,18 @@ for (const size of sizes) {
       });
       const file = `${prefix}${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}` });
-      for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1300); }
-      await page.waitForTimeout(1500);
-      await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-cerca.png` });
-      report.push({ file, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
+      // vista desde lo alto sobre el lugar (la cámara del juego se reemplaza solo para esta captura)
+      const seen = await page.evaluate((key) => {
+        const g = window.__gye, lm = g.landmarks, it = (lm.info || []).find((i) => i.key === key);
+        if (!it) return null;
+        const h = Math.max(70, Math.min(260, it.r * 1.3));
+        const r = g.renderer, orig = r.render.bind(r);
+        r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } orig(sc, cam); };
+        return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };
+      }, spot.key);
+      await page.waitForTimeout(4000);
+      await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-alto.png` });
+      report.push({ file, seen, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${prefix}${size.name}-${spot.key}`, failed: String(e), errors });
     }

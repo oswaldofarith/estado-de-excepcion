@@ -787,7 +787,7 @@ export class Sur3 {
     if (S.puerto) {
       const [x, z] = this.cen(S.puerto);
       info('puerto', 'Puerto Marítimo Simón Bolívar', 'El puerto de Guayaquil sobre el Estero Salado: los muelles de Contecon con sus grúas pórtico, los barcos portacontenedores y los patios donde se apilan los contenedores; afuera, la fila de tráileres.', x, z, 700, { short: 'Puerto Marítimo', big: true });
-      const q = ((S.quay || {}).puerto || [])[0];
+      const q = ((S.quay || {}).puerto || []).slice().sort((a, b) => Math.hypot(b[2] - b[0], b[3] - b[1]) - Math.hypot(a[2] - a[0], a[3] - a[1]))[0];
       // el punto de partida: junto al muelle, del lado de tierra
       lm.pos.puerto = lm.pos.puertomaritimo = lm.pos.contecon = q ? [(q[0] + q[2]) / 2 - q[4] * 45, (q[1] + q[3]) / 2 - q[5] * 45] : [x, z];
     }
