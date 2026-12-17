@@ -44,8 +44,8 @@ function buildGeometry() {
   part(B.hips, box, M(0.01, 1.0, 0, 0.37, 0.15, 0.5), C.shirt);
   for (const z of [-0.2, 0.2]) part(B.hips, box, M(0.01, 0.97, z, 0.375, 0.03, 0.04), C.shirtShade); // aberturas del ruedo
   // ---- barriga (complexión gruesa)
-  part(B.spine, box, M(0.035, 1.16, 0, 0.39, 0.24, 0.48), C.shirt);
-  part(B.spine, sph, M(0.06, 1.16, 0, 0.36, 0.26, 0.44), C.shirt);
+  part(B.spine, box, M(0.02, 1.16, 0, 0.37, 0.24, 0.5), C.shirt);
+  part(B.spine, sph, M(0.035, 1.15, 0, 0.33, 0.28, 0.46), C.shirt);
   // ---- pecho, hombros, cuello y detalles de la guayabera
   part(B.chest, box, M(0, 1.4, 0, 0.36, 0.3, 0.54), C.shirt);
   for (const s of [-1, 1]) part(B.chest, sph, M(0, 1.48, s * 0.27, 0.32, 0.2, 0.22), C.shirt); // hombros redondeados
@@ -56,14 +56,14 @@ function buildGeometry() {
     part(B.chest, box, M(0.182, 1.32, s * 0.15, 0.008, 0.36, 0.014), C.shirtShade); // alforzas
     part(B.chest, box, M(0.182, 1.32, s * 0.2, 0.008, 0.36, 0.014), C.shirtShade);
     part(B.chest, box, M(-0.182, 1.33, s * 0.13, 0.008, 0.36, 0.014), C.shirtShade); // alforzas de la espalda
-    part(B.spine, box, M(0.22, 1.13, s * 0.15, 0.03, 0.2, 0.014), C.shirtShade);
-    part(B.spine, box, M(0.21, 1.13, s * 0.2, 0.03, 0.2, 0.014), C.shirtShade);
+    part(B.spine, box, M(0.2, 1.15, s * 0.15, 0.03, 0.2, 0.014), C.shirtShade);
+    part(B.spine, box, M(0.19, 1.15, s * 0.2, 0.03, 0.2, 0.014), C.shirtShade);
   }
   part(B.chest, box, M(0.183, 1.36, -0.15, 0.012, 0.1, 0.11), C.shirtShade); // bolsillo (a su izquierda)
   part(B.chest, box, M(0.186, 1.405, -0.15, 0.01, 0.025, 0.115), C.button);
   part(B.chest, box, M(0.183, 1.32, 0.005, 0.008, 0.36, 0.025), C.shirtShade); // tapeta de botones
-  part(B.spine, box, M(0.225, 1.14, 0.005, 0.02, 0.22, 0.025), C.shirtShade);
-  for (const y of [1.44, 1.32, 1.2]) part(y > 1.25 ? B.chest : B.spine, box, M(y > 1.25 ? 0.188 : 0.235, y, 0.005, 0.012, 0.022, 0.022), C.button);
+  part(B.spine, box, M(0.205, 1.15, 0.005, 0.02, 0.22, 0.025), C.shirtShade);
+  for (const y of [1.44, 1.32, 1.2]) part(y > 1.25 ? B.chest : B.spine, box, M(y > 1.25 ? 0.188 : 0.216, y, 0.005, 0.012, 0.022, 0.022), C.button);
 
   // ---- cabeza: redonda, barba tupida, pelo corto rebajado a los lados
   part(B.head, round, M(0.01, 1.79, 0, 0.29, 0.33, 0.28), C.skin);
@@ -71,13 +71,13 @@ function buildGeometry() {
   part(B.head, PRIM.hemi, M(-0.005, 1.845, 0, 0.305, 0.25, 0.29), C.hair); // arriba, más tupido
   part(B.head, box, M(0.115, 1.88, 0, 0.06, 0.05, 0.2, 0, 0, -0.5), C.hair); // entrada del pelo
   for (const s of [-1, 1]) part(B.head, box, M(0.0, 1.78, s * 0.148, 0.06, 0.085, 0.03), C.skinDark); // orejas
-  part(B.head, round, M(0.06, 1.7, 0, 0.22, 0.23, 0.3), C.beard); // barba
-  part(B.head, box, M(0.163, 1.752, 0, 0.035, 0.028, 0.12), C.beard); // bigote
-  part(B.head, box, M(0.172, 1.727, 0, 0.012, 0.02, 0.08), C.teeth); // la sonrisa
+  part(B.head, round, M(0.045, 1.695, 0, 0.22, 0.23, 0.3), C.beard); // barba
+  part(B.head, box, M(0.15, 1.752, 0, 0.035, 0.026, 0.12), C.beard); // bigote
+  part(B.head, box, M(0.157, 1.727, 0, 0.012, 0.018, 0.075), C.teeth); // la sonrisa
   part(B.head, box, M(0.165, 1.785, 0, 0.05, 0.06, 0.045), C.skinDark); // nariz
   for (const s of [-1, 1]) {
-    part(B.head, box, M(0.15, 1.815, s * 0.052, 0.02, 0.022, 0.035), C.eyes);
-    part(B.head, box, M(0.153, 1.845, s * 0.052, 0.02, 0.02, 0.065), C.hair); // cejas
+    part(B.head, box, M(0.148, 1.812, s * 0.055, 0.02, 0.016, 0.03), C.eyes);
+    part(B.head, box, M(0.146, 1.848, s * 0.057, 0.02, 0.014, 0.06), C.hair); // cejas
   }
 
   // ---- brazos: manga corta de guayabera, antebrazo y mano

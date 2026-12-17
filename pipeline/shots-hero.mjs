@@ -34,6 +34,8 @@ async function close(page, path, angle, dist = 6.5) {
   }, [angle, dist]);
   fs.writeFileSync(path, Buffer.from(url.split(',')[1], 'base64'));
 }
+// espera a que se cumpla (sin tarjeta de video el juego va a pocos cuadros por segundo)
+const until = async (page, fn, ms = 20000) => { try { await page.waitForFunction(fn, null, { timeout: ms }); } catch {} };
 const state = (page) => page.evaluate(() => {
   const p = window.__gye.player, u = p.mesh.userData;
   return { hero: !!u.hero, skinned: !!(u.mesh && u.mesh.isSkinnedMesh), speed: p.speed, move: u.move, run: u.run, vis: p.mesh.visible, inCar: !!p.vehicle };
@@ -60,24 +62,24 @@ async function play(size, viewport, phone) {
   } else {
     // dar la vuelta para caminar por la calle (D o A), luego caminar con W
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(2500);
+    await until(page, () => window.__gye.player.mesh.userData.move > 0.9);
     st = await state(page);
     check(size, 'camina con W', st.speed > 4 && st.speed < 5 && st.move > 0.8 && st.run < 0.2, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-camina-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-camina-frente.png`, 0.6);
     await shot(page, `${out}/${size}-juego-camina.png`);
     await page.keyboard.press('ShiftLeft');
-    await page.waitForTimeout(2500);
+    await until(page, () => window.__gye.player.mesh.userData.run > 0.9);
     st = await state(page);
     check(size, 'Shift: corre', st.speed > 8 && st.run > 0.8, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-corre-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-corre-frente.png`, 0.6);
     await page.keyboard.press('ShiftLeft');
-    await page.waitForTimeout(2500);
+    await until(page, () => window.__gye.player.mesh.userData.run < 0.1);
     st = await state(page);
     check(size, 'Shift otra vez: vuelve a caminar', st.speed > 4 && st.speed < 5 && st.run < 0.2, `v=${st.speed.toFixed(2)}`);
     await page.keyboard.up('KeyW');
-    await page.waitForTimeout(2000);
+    await until(page, () => window.__gye.player.mesh.userData.move < 0.1);
     st = await state(page);
     check(size, 'al soltar se detiene', st.speed < 0.3 && st.move < 0.15, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}`);
     await close(page, `${out}/${size}-se-detiene.png`, 0.5);
