@@ -220,7 +220,7 @@ export class Traffic {
     if (e.drive && this.world.elev && this.world.elev.near(x, z)) return;
     const h = this.crowd.add(randomLook());
     if (!h) return;
-    this.peds.push({ from, to, edge: e, side, speed: (1.1 + Math.random() * 0.6) * h.look.pace, h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 });
+    this.peds.push({ from, to, edge: e, side, speed: Math.max(1.0, (1.1 + Math.random() * 0.6) * h.look.pace), h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 });
   }
 
   // un peatón ya dibujado (bajó de la Metrovía, salió de un carro) sigue por la vereda más cercana
@@ -275,6 +275,8 @@ export class Traffic {
       return;
     }
     let speed = p.speed;
+    // en la calzada apuran el paso (aunque sean mayores o vayan con el celular)
+    if (p.edge.drive && Math.abs(((p.pos.x - p.from.x) * dz - (p.pos.z - p.from.z) * dx) / l) < p.edge.w / 2 + 0.3) speed = Math.max(speed, 1.6);
     // se apartan de carros rápidos
     p.flee = Math.max(0, p.flee - dt);
     for (const v of this.vehicles) {
