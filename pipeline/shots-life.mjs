@@ -111,6 +111,23 @@ for (const size of sizes) {
     if (!shots) continue;
     shots.forEach((u, i) => fs.writeFileSync(`${out}/cerca-${type.slice(2)}-${i ? 'atras' : 'frente'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
   }
+  // doce peatones distintos de cerca (ropa, edades y gestos), con una cámara aparte
+  const ppl = await page.evaluate(() => {
+    const g = window.__gye, P = g.player.pos, y = P.y ?? 0;
+    for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
+    const hs = g.traffic.showPeople(P.x + 6, P.z, y);
+    const cam = g.camera.clone(), out = [];
+    for (const [cx, cz, cy] of [[P.x + 6, P.z + 8.5, 1.6], [P.x + 3, P.z + 4.5, 1.3]]) {
+      cam.position.set(cx, y + cy, cz);
+      cam.lookAt(cx, y + 0.95, P.z + 1);
+      cam.fov = 45; cam.updateProjectionMatrix();
+      g.renderer.render(g.scene, cam);
+      out.push(g.renderer.domElement.toDataURL('image/jpeg', 0.88));
+    }
+    for (const h of hs) g.traffic.crowd.remove(h);
+    return out;
+  });
+  ppl.forEach((u, i) => fs.writeFileSync(`${out}/gente-${i ? 'cerca' : 'grupo'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
   // los buses de la Metrovía: el articulado azul y los nuevos de cada troncal, uno al lado del otro
   const nb = await page.evaluate(() => {
     const g = window.__gye;

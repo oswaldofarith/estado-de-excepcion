@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { poolGeo } from './fx.js';
+import { registerStop } from './stops.js';
 
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -384,6 +385,7 @@ export function addStreetDetail(roads, ctx) {
         const cx = x + nx * s * off, cz = z + nz * s * off;
         if (!free(cx, cz) || nearCross(x, z, 26) || nearMetro(cx, cz, 110) || onRoad(cx, cz, ri, 1.2)) continue;
         addBusStop(flat, bulbs, cx, (hfn ? hfn(cx, cz) : 0) + Y_WALK, cz, ux, uz, nx * s, nz * s, hash2(cx, cz));
+        registerStop(cx, (hfn ? hfn(cx, cz) : 0) + Y_WALK, cz, ux, uz, nx * s, nz * s); // gente esperando (citylife.js)
       }
     }
   });

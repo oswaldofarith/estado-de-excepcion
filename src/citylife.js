@@ -10,6 +10,7 @@ import { DECK_H } from './metrovia.js';
 import { heightAt } from './terrain.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { randomLook, stepWalk } from './crowd.js';
+import { BUS_STOPS } from './stops.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -96,6 +97,8 @@ export class CityLife {
     this.busId = 0;
     this.park = []; // gente en parques y plazas
     this.walkers = []; // gente que entra o sale de un andén (rampa) o sube a un bus
+    this.stopsOn = []; // paradas de bus de las avenidas con gente esperando
+    this.stopTimer = 0;
     this.areaInfo = new WeakMap();
     this.filled = new Map(); // área → hora en que se pobló (para no repoblarla al instante)
     this.areas = [];
@@ -459,6 +462,103 @@ export class CityLife {
     }
   }
 
+  // ======================= paradas de bus de las avenidas =======================
+  // Al acercarse el jugador, cada parada tiene de cero a cuatro personas: unas sentadas en la banca,
+  // otras paradas junto al bordillo mirando si viene el bus, a veces dos conversando. De vez en
+  // cuando alguien se va caminando por la vereda y llega otro.
+  updateStops(dt, px, pz, dens) {
+    if ((this.stopTimer -= dt) <= 0) {
+      this.stopTimer = 0.6;
+      for (const st of BUS_STOPS.values()) {
+        const d = Math.hypot(st.x - px, st.z - pz);
+        if (!st.on && d < 120) {
+          st.on = true; st.people = []; st.next = rand(8, 20);
+          const n = Math.floor(rand(0, 4.4) * dens);
+          for (let k = 0; k < n; k++) this.addStopPerson(st, true);
+          this.stopsOn.push(st);
+        }
+      }
+    }
+    for (let j = this.stopsOn.length - 1; j >= 0; j--) {
+      const st = this.stopsOn[j];
+      if (Math.hypot(st.x - px, st.z - pz) > 170) {
+        for (const p of st.people) this.crowd.remove(p.h);
+        st.people = []; st.on = false; this.stopsOn.splice(j, 1);
+        continue;
+      }
+      if ((st.next -= dt) <= 0) {
+        st.next = rand(10, 24);
+        const free = st.people.filter((p) => !p.path);
+        if (free.length && (Math.random() < 0.45 || st.people.length >= 4)) this.leaveStop(st, free[Math.floor(Math.random() * free.length)]);
+        else if (st.people.length < 1 + 3.5 * dens) this.addStopPerson(st, false);
+      }
+      const road = Math.atan2(-st.bz, -st.bx); // de frente a la calle
+      for (const p of st.people) {
+        if (p.path) {
+          if (this.walk(p, dt)) { p.path = null; p.heading = p.face; }
+        } else if (!p.seat) {
+          // parado: de vez en cuando voltea hacia donde vienen los carros
+          p.idle -= dt;
+          if (p.idle <= 0) { p.idle = rand(3, 9); p.turn = p.h.act === 'talk' ? p.face : Math.random() < 0.5 ? p.face : road + p.lookSide * rand(0.6, 1.1); }
+          p.heading += angDiff(p.heading, p.turn ?? p.face) * Math.min(1, dt * 2);
+          p.swing = 0; p.bob = 0;
+        }
+        this.crowd.pose(p.h, p.pos.x, p.y, p.pos.z, p.heading, p.swing, p.bob, 0, p.seat ? 1 : 0);
+      }
+    }
+  }
+
+  // un punto de la parada: along a lo largo de la calle, lat hacia el panel de atrás (negativo: hacia la calle)
+  stopP(st, along, lat) { return { x: st.x + st.ux * along + st.bx * lat, z: st.z + st.uz * along + st.bz * lat }; }
+
+  addStopPerson(st, now) {
+    if (this.crowd.full) return;
+    const h = this.crowd.add(randomLook());
+    if (!h) return;
+    const road = Math.atan2(-st.bz, -st.bx);
+    const used = new Set(st.people.filter((p) => p.seat).map((p) => p.seat));
+    const seats = [-1.2, -0.35, 0.5].filter((a) => !used.has(a));
+    const p = { h, y: st.y, speed: rand(1.1, 1.5) * h.look.pace, swing: 0, bob: 0, idle: rand(1, 6), lookSide: Math.random() < 0.5 ? 1 : -1, seat: null };
+    const partner = st.people.find((q) => !q.seat && !q.path && !q.pair);
+    let spot;
+    if (seats.length && Math.random() < 0.45) {
+      // sentado en la banca, de frente a la calle
+      p.seat = seats[Math.floor(Math.random() * seats.length)];
+      spot = this.stopP(st, p.seat, 0.4);
+      p.face = road;
+    } else if (partner && Math.random() < 0.4) {
+      // conversa con quien ya estaba esperando
+      const q = this.stopP(st, partner.along + (partner.along < 0 ? 0.95 : -0.95), partner.lat);
+      spot = q; p.along = partner.along + (partner.along < 0 ? 0.95 : -0.95); p.lat = partner.lat;
+      p.face = Math.atan2(partner.pos.z - q.z, partner.pos.x - q.x);
+      partner.face = partner.turn = p.face + Math.PI; partner.h.act = 'talk'; h.act = 'talk';
+      p.pair = partner; partner.pair = p;
+    } else {
+      p.along = rand(-2.2, 2.2); p.lat = rand(-0.85, -0.25);
+      spot = this.stopP(st, p.along, p.lat);
+      p.face = road + rand(-0.3, 0.3);
+      if (Math.random() < 0.3) h.act = 'look';
+    }
+    p.heading = p.face;
+    if (now) p.pos = { x: spot.x, z: spot.z };
+    else {
+      // llega caminando por la vereda
+      const from = this.stopP(st, (Math.random() < 0.5 ? -1 : 1) * rand(12, 18), -0.4);
+      p.pos = { x: from.x, z: from.z };
+      p.path = [{ x: spot.x, z: spot.z, y: st.y }];
+      p.heading = Math.atan2(spot.z - from.z, spot.x - from.x);
+    }
+    if (p.seat) h.seatY = st.y + 0.49;
+    st.people.push(p);
+  }
+
+  leaveStop(st, p) {
+    st.people.splice(st.people.indexOf(p), 1);
+    if (p.pair) { p.pair.pair = null; p.pair.h.act = null; }
+    p.h.act = null; p.h.seatY = null;
+    if (!this.traffic.adoptPed(p)) this.crowd.remove(p.h);
+  }
+
   // ======================= parques y plazas =======================
   info(a) {
     let i = this.areaInfo.get(a);
@@ -517,7 +617,8 @@ export class CityLife {
   addParkPed(a, x, z, mode, heading) {
     const h = this.crowd.add(randomLook(Math.random, { kid: mode === 'kid' }));
     if (!h) return;
-    this.park.push({ h, a, mode, pos: { x, z }, heading, speed: mode === 'kid' ? rand(1.8, 2.6) : rand(0.8, 1.25), target: null, idle: rand(0, 4), sit: mode === 'sit' ? 1 : 0, swing: 0, bob: 0, down: 0, home: { x, z } });
+    if (mode === 'stand') h.act = 'talk'; // los grupos conversan
+    this.park.push({ h, a, mode, pos: { x, z }, heading, speed: (mode === 'kid' ? rand(1.8, 2.6) : rand(0.8, 1.25)) * h.look.pace, target: null, idle: rand(0, 4), sit: mode === 'sit' ? 1 : 0, swing: 0, bob: 0, down: 0, home: { x, z } });
   }
 
   updatePark(dt, px, pz, dens) {
@@ -589,6 +690,7 @@ export class CityLife {
     }
     this.updateStations(dt, px, pz, dens);
     this.updateWalkers(dt);
+    this.updateStops(dt, px, pz, dens);
     this.maxParkNow = Math.round(this.maxPark * scale);
     this.updatePark(dt, px, pz, dens);
   }
@@ -601,6 +703,7 @@ export class CityLife {
       headway: this.headway,
       docked: this.buses.filter((b) => b.dock && b.dock.st === 'dwell').length,
       waiting: this.stations.reduce((n, s) => n + s.waiting.length, 0),
+      atStops: this.stopsOn.reduce((n, st) => n + st.people.length, 0),
       park: this.park.length, walkers: this.walkers.length, areas: this.areas.length,
     };
   }
