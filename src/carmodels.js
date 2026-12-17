@@ -81,6 +81,8 @@ function pickPaint(rnd) {
   return PAINT[0][0];
 }
 const TAXI = '#f6c90e';
+// el carro propio del personaje: Deepal S05 en Mercury Silver, un plateado claro y frío
+export const MERCURY_SILVER = '#c5cacf';
 
 // manejo de base por silueta
 const BASE = {
@@ -123,6 +125,8 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
 }
 // el taxi del inicio del juego y otros que se piden por nombre de tipo
 CAR_TYPES.taxi = { ...CAR_TYPES.m_kia_soluto, taxi: true };
+// el carro del personaje principal, estacionado a su lado al empezar
+CAR_TYPES.propio = { ...CAR_TYPES.m_deepal_s05, paint: MERCURY_SILVER, own: true };
 
 // sonido del motor: tono y aspereza según el carro
 function sound(m) {
@@ -273,7 +277,7 @@ const bodies = new Map(), lights = new Map(), shadows = new Map(), beams = new M
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 function makeModelMesh(type, rnd = Math.random) {
   const t = CAR_TYPES[type], m = t.model;
-  const color = t.taxi ? TAXI : pickPaint(rnd);
+  const color = t.taxi ? TAXI : t.paint || pickPaint(rnd);
   const key = m.id + (t.taxi ? '_tx' : color);
   let e = bodies.get(key);
   if (!e) bodies.set(key, (e = { g: buildBody(m, color, t.taxi), n: 0 }));
@@ -333,7 +337,7 @@ export function modelLabel(v) {
   if (!m) return null;
   const kind = m.ev ? 'Eléctrico: casi no suena y acelera de inmediato' : m.hybrid ? 'Híbrido: en lo lento va en silencio'
     : m.v8 ? 'Motor V8' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
-  return { name: m.name + (v.t.taxi ? ' · taxi' : ''), kind };
+  return { name: m.name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : ''), kind };
 }
 
 // para revisar los modelos: los pone todos estacionados en filas alrededor de (x, z)

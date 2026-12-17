@@ -54,6 +54,22 @@ async function play(size, viewport, phone) {
   await waitFor(page, () => window.__gye.traffic.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length >= 4, 60000);
   await page.waitForTimeout(2500);
 
+  // ---- el carro propio: Deepal S05 Mercury Silver estacionado al lado del personaje ----
+  const own = await page.evaluate(() => {
+    const g = window.__gye, c = g.ownCar, p = g.player;
+    if (!c) return null;
+    return { name: c.t.model.name, paint: c.t.paint, ev: !!c.t.ev, d: Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z), alive: g.traffic.vehicles.includes(c) };
+  });
+  check(size, 'el Deepal S05 Mercury Silver está al lado del personaje', !!own && own.name === 'Deepal S05' && own.ev && own.alive && own.d < 9,
+    own ? `${own.paint} · a ${own.d.toFixed(1)} m` : 'no hay carro propio');
+  if (own) {
+    // de cerca: con la tecla C la cámara baja (zoom 0.65) para verlo
+    if (!phone) { await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC'); }
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/${size}-carro-propio.png` });
+    if (!phone) { await page.keyboard.press('KeyC'); await page.waitForTimeout(800); }
+  }
+
   // ---- tomar un carro con conductor ----
   const found = await nextToAiCar(page);
   check(size, 'hay un carro del tráfico cerca para tomar', found);
