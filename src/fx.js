@@ -65,7 +65,7 @@ export function setNight(n) {
   glowMat.emissiveIntensity = n * 1.0;
   headMat.emissiveIntensity = 0.2 + n * 1.2;
   tailMat.emissiveIntensity = 0.15 + n * 0.9;
-  poolMat.opacity = n * 0.5;
+  poolMat.opacity = n * 0.6;
   haloMat.opacity = n * 0.55;
   beamMat.opacity = n * 0.55;
   lighthouseMat.opacity = n * 0.45;
