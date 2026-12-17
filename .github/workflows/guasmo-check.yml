@@ -4,6 +4,8 @@ name: Guasmo Sur y puerto (capturas)
 # pantalla, en computadora y teléfono. Las capturas y el resumen quedan en la rama «capturas-guasmo».
 on:
   workflow_dispatch:
+  push:
+    branches: [guasmo-sur]
 
 permissions:
   contents: write
