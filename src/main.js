@@ -11,6 +11,7 @@ import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, cle
 import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
 import { Police } from './police.js';
+import { Fire } from './fire.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
@@ -71,7 +72,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -97,6 +98,9 @@ async function boot() {
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
   police = new Police(scene, world, traffic, landmarks, lowSpec);
   await police.load();
+  // estaciones de bomberos con sus camiones cisterna (?en=bomberos, cuartel1, cia2…)
+  fire = new Fire(scene, world, traffic, landmarks, lowSpec);
+  await fire.load();
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
   // ?en=faro (o cualquier lugar de la lista), ?en=<cerro> o ?en=x,z para empezar en otro punto
@@ -168,7 +172,8 @@ async function boot() {
   });
   police.setHUD(hud, sound, elevated);
   radio.setHUD(hud);
-  hud.extra = (c, x, z, S, R) => police.drawMinimap(c, x, z, S, R);
+  fire.setHUD(hud, sound);
+  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
@@ -272,6 +277,7 @@ function frame(now) {
   player.update(dt);
   traffic.update(dt, player);
   police.update(dt, player);
+  fire.update(dt, player);
   const pv = player.vehicle;
   if (pv && pv.impact > 5) {
     const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
@@ -356,4 +362,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };
+window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, scene, camera, renderer };

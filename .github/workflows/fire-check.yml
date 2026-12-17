@@ -1,0 +1,51 @@
+name: Bomberos (prueba)
+
+# Prueba de las estaciones de bomberos y los camiones cisterna: la prueba rápida en Node y luego
+# Chromium sin pantalla (computadora y teléfono). Las capturas y el resumen quedan en la rama «capturas-bomberos».
+on:
+  workflow_dispatch:
+  push:
+    branches: [bomberos]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fire-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba rápida de las estaciones
+        run: node pipeline/smoke-fire.mjs
+      - name: Prueba rápida de la policía
+        run: node pipeline/smoke-police.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Estaciones y camiones en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-fire.mjs capturas
+      - name: Guardar capturas en la rama capturas-bomberos
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-bomberos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-bomberos
