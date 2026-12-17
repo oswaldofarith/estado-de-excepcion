@@ -1,5 +1,5 @@
 // El jugador: caminar, correr, subir y bajar de carros.
-import { makePerson, animatePerson } from './actors.js';
+import { makeHero, animateHero } from './hero.js';
 import { heightAt } from './terrain.js';
 import { input } from './input.js';
 
@@ -9,8 +9,8 @@ const _push = { x: 0, z: 0, hit: false };
 export class Player {
   constructor(scene, world, traffic, x, z) {
     this.scene = scene; this.world = world; this.traffic = traffic;
-    this.mesh = makePerson(Math.random, { shirt: '#f2f2f2', pants: '#1f2a44', skin: '#a26b47', hair: '#1b1b1b', scale: 1.05 });
-    // guayabera blanca con detalle celeste
+    // el hombre de la portada: guayabera crema, barba tupida, pelo corto rebajado (hero.js)
+    this.mesh = makeHero({ scale: 1.05 });
     scene.add(this.mesh);
     this.pos = { x, z };
     this.heading = Math.PI; // mirando al oeste, hacia la 9 de Octubre
@@ -110,11 +110,15 @@ export class Player {
       const mx = input.moveX, my = input.moveY;
       const mag = Math.min(1, Math.hypot(mx, my));
       const target = mag > 0.1 ? (input.run ? 8.5 : 4.6) * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
-      this.speed += (target - this.speed) * Math.min(1, dt * 10);
+      // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
+      const rate = target > this.speed ? (this.speed < 4.6 ? 9 : 5) : 8;
+      this.speed += (target - this.speed) * Math.min(1, dt * rate);
+      const h0 = this.heading;
       if (mag > 0.1) {
         const want = Math.atan2(-my, mx);
-        this.heading += angDiff(this.heading, want) * Math.min(1, dt * 14);
+        this.heading += angDiff(this.heading, want) * Math.min(1, dt * 12);
       }
+      const turn = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       // pendiente: subir los cerros cuesta un poco más
       const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
       const slope = (heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x, this.pos.z));
@@ -134,7 +138,7 @@ export class Player {
           else { const s = Math.sign(along) || 1; this.pos.x += vfx * s * pa; this.pos.z += vfz * s * pa; }
         }
       }
-      animatePerson(this.mesh, this.speed, dt);
+      animateHero(this.mesh, this.speed, dt, turn);
     }
     this.near = this.vehicle ? null : this.nearestCar();
     input.inVehicle = !!this.vehicle;

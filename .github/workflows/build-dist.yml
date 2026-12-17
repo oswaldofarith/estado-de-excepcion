@@ -28,6 +28,8 @@ jobs:
         run: if [ -f pipeline/smoke-radio.mjs ]; then node pipeline/smoke-radio.mjs; fi
       - name: Prueba rápida de las estaciones de bomberos
         run: if [ -f pipeline/smoke-fire.mjs ]; then node pipeline/smoke-fire.mjs; fi
+      - name: Prueba del protagonista (esqueleto y andar)
+        run: if [ -f pipeline/smoke-hero.mjs ]; then node pipeline/smoke-hero.mjs; fi
       - run: npm run build
       - name: Relieve en base64 para donde no se sirve .bin
         run: node -e "const fs=require('fs');fs.writeFileSync('dist/data/terrain.bin.json',JSON.stringify({b64:fs.readFileSync('dist/data/terrain.bin').toString('base64')}))"

@@ -1,0 +1,86 @@
+// Prueba en Node del protagonista (src/hero.js): el modelo con esqueleto se arma, y al pasar de quieto a
+// caminar, a correr y de vuelta a quieto (con el mismo suavizado de velocidad que player.js) no hay NaN,
+// ningún hueso salta de un cuadro a otro, los pies no se hunden ni flotan de más, y las manos no se meten en la barriga.
+// Uso: node pipeline/smoke-hero.mjs
+const THREE = await import('three');
+const { makeHero, animateHero } = await import('../src/hero.js');
+
+let fails = 0;
+const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
+
+const g = makeHero();
+g.scale.setScalar(1); // en unidades del modelo (mide ~1,95)
+const { mesh, bones } = g.userData;
+const geo = mesh.geometry;
+check('es una sola malla con esqueleto', mesh.isSkinnedMesh && bones.length === 14, `${bones.length} huesos`);
+check('geometría liviana', geo.index.count / 3 < 4000, `${geo.index.count / 3} triángulos, ${geo.attributes.position.count} vértices`);
+const sk = geo.attributes.skinIndex;
+let badIdx = 0;
+for (let i = 0; i < sk.count; i++) if (sk.getX(i) >= bones.length) badIdx++;
+check('cada vértice va a un hueso válido', badIdx === 0);
+
+// puntos de los pies (talón y punta) y de las manos, en la pose de armado
+const ID = Object.fromEntries(bones.map((b, i) => [b.name, i]));
+const pts = {
+  footL: [[-0.09, 0.0, -0.12], [0.21, 0.0, -0.12]], footR: [[-0.09, 0.0, 0.12], [0.21, 0.0, 0.12]],
+  foreL: [[0.01, 0.86, -0.32]], foreR: [[0.01, 0.86, 0.32]],
+};
+const inv = mesh.skeleton.boneInverses;
+const v = new THREE.Vector3(), m = new THREE.Matrix4();
+const world = (bone, p) => { m.multiplyMatrices(bones[ID[bone]].matrixWorld, inv[ID[bone]]); return v.set(...p).applyMatrix4(m).clone(); };
+
+// plan de velocidades como en player.js (caminar 4,6 m/s, correr 8,5 m/s; Shift alterna)
+const plan = [[0, 1], [4.6, 3], [8.5, 3], [4.6, 2], [0, 2], [8.5, 2], [0, 2]];
+for (const dt of [1 / 60, 1 / 20]) {
+  let speed = 0, t = 0, nan = 0, maxJump = 0, jumpAt = '', minFoot = 9, maxLow = -9, handIn = 0;
+  const prev = bones.map((b) => b.rotation.toArray().slice(0, 3));
+  const stats = { quieto: [], caminar: [], correr: [] };
+  for (const [target, dur] of plan) {
+    for (let k = 0; k < dur / dt; k++) {
+      const rate = target > speed ? (speed < 4.6 ? 9 : 5) : 8;
+      speed += (target - speed) * Math.min(1, dt * rate);
+      const turn = Math.sin(t * 0.7) * 1.2; // va doblando de a poco
+      animateHero(g, speed, dt, turn);
+      g.updateMatrixWorld(true);
+      t += dt;
+      bones.forEach((b, i) => {
+        const r = b.rotation.toArray();
+        for (let a = 0; a < 3; a++) {
+          if (!Number.isFinite(r[a])) nan++;
+          const d = Math.abs(r[a] - prev[i][a]);
+          if (dt < 0.02 && d > maxJump) { maxJump = d; jumpAt = `${b.name} t=${t.toFixed(2)} v=${speed.toFixed(1)}`; }
+          prev[i][a] = r[a];
+        }
+      });
+      const feet = [...pts.footL, ...pts.footR].map((p, j) => world(j < 2 ? 'footL' : 'footR', p).y);
+      const low = Math.min(...feet);
+      if (t > 0.5) { minFoot = Math.min(minFoot, low); maxLow = Math.max(maxLow, low); }
+      for (const [bn, s] of [['foreL', -1], ['foreR', 1]]) {
+        const h = world(bn, pts[bn][0]);
+        if (h.z * s < 0.22 && h.y > 0.95 && h.x > -0.1 && h.x < 0.3) handIn++; // mano dentro de la barriga
+      }
+      const kind = speed < 0.3 ? 'quieto' : speed < 6 ? 'caminar' : 'correr';
+      stats[kind].push(low);
+    }
+  }
+  const tag = `(dt ${dt.toFixed(3)})`;
+  check(`sin NaN ${tag}`, nan === 0);
+  if (dt < 0.02) check('ningún hueso salta entre cuadros (< 0,2 rad a 60 cps)', maxJump < 0.2, `${maxJump.toFixed(3)} rad en ${jumpAt}`);
+  check(`los pies no se hunden ${tag}`, minFoot > -0.09, `punto más bajo ${minFoot.toFixed(3)}`);
+  check(`siempre hay un pie cerca del suelo al caminar ${tag}`, Math.max(...stats.caminar) < 0.12, `máx ${Math.max(...stats.caminar).toFixed(3)}`);
+  check(`las manos no atraviesan la barriga ${tag}`, handIn === 0, `${handIn} cuadros`);
+  console.log(`  pie más bajo: quieto ${Math.min(...stats.quieto).toFixed(3)}, caminar ${Math.min(...stats.caminar).toFixed(3)}..${Math.max(...stats.caminar).toFixed(3)}, correr ${Math.min(...stats.correr).toFixed(3)}..${Math.max(...stats.correr).toFixed(3)}`);
+}
+
+// al detenerse vuelve a la pose de quieto
+for (let k = 0; k < 120; k++) animateHero(g, 0, 1 / 60, 0);
+check('al detenerse queda de pie, quieto', Math.abs(bones[ID.thighL].rotation.z - bones[ID.thighR].rotation.z) < 0.08 && g.userData.move < 0.05, `piernas ${bones[ID.thighL].rotation.z.toFixed(2)} / ${bones[ID.thighR].rotation.z.toFixed(2)}`);
+
+// costo: 10.000 cuadros
+const t0 = performance.now();
+for (let k = 0; k < 10000; k++) animateHero(g, 6 + Math.sin(k * 0.01) * 2.5, 1 / 60, 0.3);
+const per = (performance.now() - t0) / 10000;
+check('animar cuesta poco', per < 0.05, `${(per * 1000).toFixed(1)} µs por cuadro`);
+
+if (fails) { console.error(fails, 'fallas'); process.exit(1); }
+console.log('todo bien');
