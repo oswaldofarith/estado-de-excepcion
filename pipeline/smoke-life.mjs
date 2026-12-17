@@ -37,8 +37,8 @@ const east = [], west = [];
 for (let x = -700; x <= 700; x += 25) east.push(x, 7);
 for (let x = 700; x >= -700; x -= 25) west.push(x, -7);
 const metroRoutes = [{ ref: 'T2', name: 'Prueba este', st: [0, 1, 2], p: east }, { ref: 'T1', name: 'Prueba oeste', st: [0, 1, 2], p: west }];
-const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes, metroHeadway: 30 });
-// (en esta primera parte pasa un bus cada 30 s para ver muchas paradas; la frecuencia real se prueba al final)
+const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes, metroHeadway: 60 });
+// (en esta primera parte pasa un bus cada minuto para ver muchas paradas; la frecuencia real se prueba al final)
 const player = { pos: { x: 0, z: 40 }, vehicle: null };
 
 let bad = 0;
