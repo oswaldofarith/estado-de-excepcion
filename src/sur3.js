@@ -135,6 +135,7 @@ export class Sur3 {
     // ---------- El Pedregal ----------
     if (S.pedregal) {
       const p = S.pedregal;
+      w.exclusions.push({ x: p.x, z: p.z, r: p.r });
       info('pedregal', 'El Pedregal', 'Barrio del Guasmo Sur sobre la Av. Raúl Clemente Huerta: casas de bloque de dos pisos, tiendas de barrio y su parquecito de piedras.', p.x, p.z, 160, { short: 'El Pedregal' });
       north.site('pedregal', p.x, p.z, 40, () => this.plaza('pedregal'));
       lm.pos.pedregal = lm.pos.elpedregal = [p.x + p.fx * (p.e + p.r * 0.5), p.z + p.fz * (p.e + p.r * 0.5)];
@@ -213,6 +214,7 @@ export class Sur3 {
     // ---------- La Plazita ----------
     if (S.plazita) {
       const p = S.plazita;
+      w.exclusions.push({ x: p.x, z: p.z, r: p.r });
       info('plazita', 'La Plazita', 'La placita del Guasmo Sur junto a la parada del Expreso de la Metrovía: kioscos, bancas, palmeras y la gente esperando el bus.', p.x, p.z, 60, { short: 'La Plazita' });
       north.site('plazita', p.x, p.z, 40, () => this.plaza('plazita'));
       lm.pos.plazita = lm.pos.laplazita = [p.x + p.fx * (p.e + p.r * 0.5), p.z + p.fz * (p.e + p.r * 0.5)];
@@ -759,6 +761,8 @@ export class Sur3 {
         const ux = Math.cos(a), uz = Math.sin(a), vx = -uz, vz = ux, BL = c * teu + (c - 1) * 0.4, BW = r * 2.5 + (r - 1) * 0.3, ring = [];
         for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) ring.push(x + ux * su * BL / 2 + vx * sv * BW / 2, z + uz * su * BL / 2 + vz * sv * BW / 2);
         this.solidOnce('blk' + x + ',' + z, ring);
+        // sin árboles ni casas encima de las pilas
+        for (const k of [-1, 0, 1]) w.exclusions.push({ x: x + ux * k * BL / 3, z: z + uz * k * BL / 3, r: Math.max(BW, BL / 3) / 2 + 1.5 });
       }
     }
     let n = 0;
