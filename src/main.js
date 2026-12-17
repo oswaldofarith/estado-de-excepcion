@@ -11,6 +11,7 @@ import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, cle
 import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
 import { Police } from './police.js';
+import { Fire } from './fire.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
@@ -18,6 +19,7 @@ import { Damage } from './damage.js';
 import { Carjack } from './carjack.js';
 import { Elevated, XRAY } from './elevated.js';
 import { CityAudio } from './audio.js';
+import { Radio, STATIONS } from './radio.js';
 import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge } from './graph.js';
@@ -51,6 +53,7 @@ const daynight = new DayNight({ scene, sun, hemi, startHour: Number.isFinite(hq)
 const skids = new Skids(scene);
 const damage = new Damage(scene, lowSpec); // abolladuras, luces rotas, chispas y humo
 const sound = new CityAudio();
+const radio = new Radio(sound, { clock: () => daynight.label });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -69,7 +72,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -95,6 +98,9 @@ async function boot() {
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
   police = new Police(scene, world, traffic, landmarks, lowSpec);
   await police.load();
+  // estaciones de bomberos con sus camiones cisterna (?en=bomberos, cuartel1, cia2…)
+  fire = new Fire(scene, world, traffic, landmarks, lowSpec);
+  await fire.load();
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
   // ?en=faro (o cualquier lugar de la lista), ?en=<cerro> o ?en=x,z para empezar en otro punto
@@ -161,11 +167,13 @@ async function boot() {
   // mapa de la ciudad (M): el juego se pausa mientras está abierto
   cityMap = new CityMap({
     world, landmarks, hud, getPlayer: () => player,
-    onOpen: () => { if (sound.ctx) sound.ctx.suspend(); },
+    onOpen: () => { if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden) sound.ctx.resume(); last = performance.now(); },
   });
   police.setHUD(hud, sound, elevated);
-  hud.extra = (c, x, z, S, R) => police.drawMinimap(c, x, z, S, R);
+  radio.setHUD(hud);
+  fire.setHUD(hud, sound);
+  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
@@ -258,7 +266,7 @@ function frame(now) {
   last = now;
   if (cityMap && cityMap.isOpen) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
-  handleActions(player, hud, sound); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas
+  handleActions(player, hud, sound, radio); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
   if (consumeTime()) daynight.skip(1);
   daynight.update(dt);
@@ -269,6 +277,7 @@ function frame(now) {
   player.update(dt);
   traffic.update(dt, player);
   police.update(dt, player);
+  fire.update(dt, player);
   const pv = player.vehicle;
   if (pv && pv.impact > 5) {
     const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
@@ -288,6 +297,7 @@ function frame(now) {
     if (ml) hud.toast(`<b>${ml.name}</b>${ml.kind}`, 3);
   }
   sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world), near: traffic.nearestAudible(player.pos.x, player.pos.z) });
+  radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
   look.render(elevated.xray);
@@ -322,6 +332,7 @@ playBtn.addEventListener('click', () => {
   clearPresses();
   playBtn.blur();
   sound.start();
+  radio.prime();
   hud.show();
   if (isTouch) initTouch();
   running = true;
@@ -344,8 +355,11 @@ const paintSound = () => { soundBtn.textContent = sound.muted ? '🔇' : '🔊';
 paintSound();
 soundBtn.addEventListener('click', () => { sound.start(); sound.setMuted(!sound.muted); paintSound(); });
 initKeyboardUI({ soundBtn, playBtn, isRunning: () => running });
+// radio del carro: botón 📻 o tocar el nombre de la emisora
+document.getElementById('btn-radio').addEventListener('click', () => radio.next(1));
+document.getElementById('radio').addEventListener('click', () => radio.next(1));
 
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };
+window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, scene, camera, renderer };
