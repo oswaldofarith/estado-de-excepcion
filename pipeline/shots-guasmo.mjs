@@ -105,7 +105,9 @@ for (const size of sizes) {
           if (!s || !s.obj) return { none: true };
           const det = [];
           s.obj.traverse((m) => { if (m.isMesh) { const a = m.geometry.attributes.position; m.geometry.computeBoundingSphere(); const bs = m.geometry.boundingSphere;
-            det.push({ n: a ? a.count : 0, vis: m.visible, mv: m.material.visible, op: m.material.opacity, tr: m.material.transparent, side: m.material.side, fc: m.frustumCulled, ly: m.layers.mask, bs: [bs.center.x, bs.center.y, bs.center.z, bs.radius].map(Math.round), wp: [m.matrixWorld.elements[12], m.matrixWorld.elements[13], m.matrixWorld.elements[14]].map(Math.round), type: m.material.type, mapped: !!m.material.map }); } });
+            const st = {}; for (const nm of ['position', 'normal', 'color', 'uv']) { const at = m.geometry.attributes[nm]; if (!at) { st[nm] = null; continue; } let bad = 0, lo = Infinity, hi = -Infinity; for (let i = 0; i < at.array.length; i++) { const v = at.array[i]; if (!Number.isFinite(v)) bad++; else { if (v < lo) lo = v; if (v > hi) hi = v; } } st[nm] = [at.array.length, bad, +lo.toFixed(2), +hi.toFixed(2)]; }
+            const ix = m.geometry.index; st.index = ix ? [ix.array.length, ix.array.constructor.name, Math.max(...ix.array.slice(0, 200000)), a.count] : null;
+            det.push({ st, n: a ? a.count : 0, vis: m.visible, mv: m.material.visible, op: m.material.opacity, tr: m.material.transparent, side: m.material.side, fc: m.frustumCulled, ly: m.layers.mask, bs: [bs.center.x, bs.center.y, bs.center.z, bs.radius].map(Math.round), wp: [m.matrixWorld.elements[12], m.matrixWorld.elements[13], m.matrixWorld.elements[14]].map(Math.round), type: m.material.type, mapped: !!m.material.map }); } });
           let up = s.obj, chain = [];
           while (up) { chain.push(up.visible); up = up.parent; }
           const bb = det.reduce((a, d) => d.n > a.n ? d : a, det[0]);
