@@ -61,6 +61,9 @@ const MANUAL = [
   { k: 'eas', n: 'La Garzota', lat: -2.14690, lon: -79.88830 }, // terreno que mostró la prensa
   { k: 'pai', n: 'Los Esteros (antiguo)', lat: -2.24596, lon: -79.90345 }, // PAI abandonado frente a una escuela de Los Esteros
   { k: 'pai', n: 'Cerro Santa Ana (antiguo)', lat: null, lon: null, stair: 'Escalinata Diego Noboa y Arteta' }, // a media escalinata
+  // la UPC de Sauces 9 no está en OSM: ubicación real puesta a mano (coincide con el código V4C3+6P5 de los directorios).
+  // Es exacta y es el punto de partida del juego.
+  { k: 'upc', n: 'Sauces 9', lat: -2.1294822, lon: -79.8955337, exact: true },
 ];
 const stairs = JSON.parse(readFileSync(new URL('../public/data/stairs.json', import.meta.url), 'utf8'));
 for (const m of MANUAL) {
@@ -70,7 +73,7 @@ for (const m of MANUAL) {
     if (!s) continue;
     const i = Math.floor(s.p.length / 4) * 2; x = s.p[i] + 4; z = s.p[i + 1];
   } else [x, z] = proj(m.lat, m.lon);
-  posts.push({ k: m.k, n: m.n, x, z, ap: true, src: 'aprox', foot: !!m.stair });
+  posts.push({ k: m.k, n: m.n, x, z, ap: !m.exact, src: m.exact ? 'manual' : 'aprox', foot: !!m.stair });
 }
 
 // ---------- uno por lugar: si un punto y un edificio son el mismo puesto, queda el de OSM con nombre ----------

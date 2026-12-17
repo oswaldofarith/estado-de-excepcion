@@ -39,6 +39,12 @@ police.setHUD({ toast: (h) => toasts.push(h) }, null, null);
 console.log('puestos', police.posts.length, 'claves ?en=', Object.keys(lm.pos).join(' '));
 if (police.posts.length < 50) { console.error('muy pocos puestos'); bad++; }
 for (const k of ['reten', 'upc', 'eas']) if (!lm.pos[k] || !lm.pos[k].every(Number.isFinite)) { console.error('falta ?en=' + k); bad++; }
+// el punto de partida del juego: la UPC de Sauces 9, con su retén en la calle de enfrente
+{
+  const h = police.posts.find((q) => q.k === 'upc' && q.n === 'Sauces 9');
+  if (!h || !h.r || ![h.r.x, h.r.z, h.r.a, h.r.w, h.b.x, h.b.z].every(Number.isFinite)) { console.error('falta la UPC de Sauces 9 con su retén (punto de partida)'); bad++; }
+  else console.log('UPC Sauces 9 en', h.x, h.z, 'retén en', h.r.st);
+}
 
 const nanIn = (o) => {
   let nan = 0;
