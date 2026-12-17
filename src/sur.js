@@ -6,6 +6,7 @@
 // Chile y España. Como en north.js, cada lugar se arma al acercarse y se libera al alejarse.
 // Los contornos vienen de OpenStreetMap (data/places.json → south).
 import * as THREE from 'three';
+import { ambSpot } from './ambulance.js';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
@@ -89,10 +90,6 @@ function lamp(b, gl, x, z, h = 4.5) {
 function parkedCar(b, x, z, a, col) {
   obx(b, x, 0.25, z, 4.3, 0.75, 1.8, a, col);
   obx(b, x - Math.cos(a) * 0.3, 1.0, z - Math.sin(a) * 0.3, 2.3, 0.55, 1.6, a, '#2b3640');
-}
-function ambulance(b, x, z, a) {
-  obx(b, x, 0.3, z, 5.6, 2.2, 2.1, a, '#f4f4f0');
-  obx(b, x + Math.cos(a) * 1.2, 1.4, z + Math.sin(a) * 1.2, 2.6, 0.35, 2.14, a, '#d0342c');
 }
 function truck(b, x, z, a, col) {
   const ca = Math.cos(a), sa = Math.sin(a);
@@ -238,8 +235,9 @@ export class Sur {
     if (S.alcivar) {
       const f = (fr.alcivar = frameRect(S.alcivar, FR.alcivarRing));
       this.solidOnce('alcivar', f.rect(-f.L / 2 + 1, f.L / 2 - 1, -f.D / 2 + 1, f.D / 2 - 4));
-      info('alcivar', 'Hospital Alcívar', 'El hospital de la calle Coronel y Cañar, en el Centenario: torre blanca con vidrios azules y su emergencia.', f.cx, f.cz, 60, { short: 'Hospital Alcívar' });
+      info('alcivar', 'Hospital Alcívar', 'El hospital de la calle Coronel y Cañar, en el Centenario: torre blanca con vidrios azules y su emergencia.', f.cx, f.cz, 60, { short: 'Hospital Alcívar', kind: 'hosp' });
       north.site('alcivar', f.cx, f.cz, 45, () => this.alcivar());
+      ambSpot(...f.F(f.L / 2 - 7, f.D / 2), f.a, 'Hospital Alcívar');
       lm.pos.alcivar = lm.pos.clinicaalcivar = at(f, 14);
     }
 
@@ -766,7 +764,6 @@ export class Sur {
     const eu = u1 - 6, [ex, ez] = f.F(eu, v1 + 3);
     obx(b, ex, 4, ez, 10, 0.45, 6, f.a, '#f6f7f8'); obx(b, ex, 4.45, ez, 10.2, 0.5, 6.2, f.a, '#d0342c');
     g.add(h.put(h.sign('EMERGENCIA', 8, 1.1, { bg: '#d0342c' }), ...P3(f.F(eu, v1 + 6.15), 5.2), f.nx, f.nz));
-    ambulance(b, ...f.F(eu - 2, v1 + 4), f.a + Math.PI / 2);
     obx(gl, ...P3(f.F(u0 + 10, v1 + 0.06), 0.3), 9, 3, 0.1, f.a, '#fff1d0');
     return this.pack(g, b, bw, gl);
   }

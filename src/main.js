@@ -12,6 +12,7 @@ import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
 import { Police } from './police.js';
 import { Fire } from './fire.js';
+import { Ambulances } from './ambulance.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
@@ -72,7 +73,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, ownCar = null, startHome = false;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -103,6 +104,8 @@ async function boot() {
   // estaciones de bomberos con sus camiones cisterna (?en=bomberos, cuartel1, cia2…)
   fire = new Fire(scene, world, traffic, landmarks, lowSpec);
   await fire.load();
+  // ambulancias en las entradas de emergencia de los hospitales y clínicas (?en=ambulancia, vernaza, htmc…)
+  ambulances = new Ambulances(scene, world, traffic, landmarks);
   // punto de partida: en Sauces 9, en la vereda de enfrente de la UPC y mirando hacia ella
   // (sin la UPC en los datos, junto a La Rotonda del Malecón)
   const home = police.posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9' && p.r);
@@ -198,7 +201,8 @@ async function boot() {
   police.setHUD(hud, sound, elevated);
   radio.setHUD(hud);
   fire.setHUD(hud, sound);
-  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); };
+  ambulances.setHUD(hud, sound);
+  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
@@ -304,6 +308,7 @@ function frame(now) {
   traffic.update(dt, player);
   police.update(dt, player);
   fire.update(dt, player);
+  ambulances.update(dt, player);
   const pv = player.vehicle;
   if (pv && pv.impact > 5) {
     const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
@@ -389,4 +394,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, scene, camera, renderer };
+window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, scene, camera, renderer };

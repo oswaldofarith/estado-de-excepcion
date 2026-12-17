@@ -428,6 +428,22 @@ export class CityMap {
         c.font = '700 11px system-ui, sans-serif';
         continue;
       }
+      if (i.kind === 'hosp') {
+        // hospital (hospitals.js): cuadradito azul con una H y, de cerca, su nombre corto
+        const h = s >= 0.3 ? 6 : 4.5;
+        c.fillStyle = '#1f5fa8'; c.fillRect(x - h, y - h, h * 2, h * 2);
+        c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(x - h, y - h, h * 2, h * 2);
+        c.fillStyle = '#fff'; c.font = '900 9px system-ui, sans-serif'; c.fillText('H', x, y + 0.5);
+        c.font = '700 11px system-ui, sans-serif';
+        take(x - h, y - h, x + h, y + h);
+        if (s < 0.3) continue;
+        const tw = c.measureText(i.short).width;
+        if (!free(x - tw / 2 - 2, y + h + 2, x + tw / 2 + 2, y + h + 15)) continue;
+        take(x - tw / 2 - 2, y + h + 2, x + tw / 2 + 2, y + h + 15);
+        c.strokeStyle = '#ffffffe6'; c.lineWidth = 3; c.fillStyle = '#163f73';
+        halo(i.short, x, y + h + 8.5);
+        continue;
+      }
       if (i.kind === 'fire') {
         // estación de bomberos (fire.js): cuadradito rojo con una B y, de cerca, su número
         const h = s >= 0.3 ? 6 : 4.5;

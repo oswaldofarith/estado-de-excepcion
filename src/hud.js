@@ -34,7 +34,7 @@ export class HUD {
   }
   paintKeys(player, run, muted) {
     if (!this.keysEl) return;
-    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (muted ? 'M' : '');
+    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (muted ? 'M' : '');
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
@@ -45,7 +45,7 @@ export class HUD {
     this.keysEl.innerHTML = player.vehicle
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
-        row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire ? row('<kbd>L</kbd>', 'sirena y luces') : '') + common
+        row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') + common
       : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
         row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) + common;
@@ -170,6 +170,12 @@ export class HUD {
         // estación de la Metrovía: cuadradito azul con una M
         c.fillStyle = '#1f6f8b'; c.fillRect(px - 5, pz - 5, 10, 10);
         c.fillStyle = '#ffffff'; c.fillText('M', px, pz + 3.5);
+        continue;
+      }
+      if (i.kind === 'hosp') {
+        // hospital (hospitals.js): cuadradito azul con una H, como las señales de tránsito
+        c.fillStyle = '#1f5fa8'; c.fillRect(px - 5, pz - 5, 10, 10);
+        c.fillStyle = '#ffffff'; c.fillText('H', px, pz + 3.5);
         continue;
       }
       if (i.kind === 'fire') {

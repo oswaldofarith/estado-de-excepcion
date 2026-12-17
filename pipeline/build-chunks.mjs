@@ -14,6 +14,7 @@ import { south } from './south.mjs';
 import { south2 } from './south2.mjs';
 import { west } from './west.mjs';
 import { ceibos } from './ceibos.mjs';
+import { hospitals } from './hospitals.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -1513,6 +1514,10 @@ console.log('Oeste:', Object.fromEntries(Object.entries(places.west).map(([k, v]
 // Los Ceibos y la ESPOL: campus Gustavo Galindo, colegios, Riocentro Ceibos, La Piazza, IESS, Centro de Arte, karts y moteles (pipeline/ceibos.mjs)
 places.ceibos = ceibos({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Ceibos:', Object.fromEntries(Object.entries(places.ceibos).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.ceibos.notes, places.ceibos.aprox);
+// Hospitales: Luis Vernaza, Roberto Gilbert, Alfredo Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
+// Clínica Panamericana y Clínica San Francisco, con los puestos de sus ambulancias (pipeline/hospitals.mjs)
+places.hospitals = hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Hospitales:', Object.fromEntries(Object.entries(places.hospitals).filter(([, v]) => v && v.blds).map(([k, v]) => [k, `${v.blds.length} edif., ${v.amb.length} ambulancias`])), places.hospitals.notes);
 
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);
