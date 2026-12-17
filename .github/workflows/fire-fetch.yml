@@ -2,10 +2,6 @@ name: Descargar estaciones de bomberos OSM
 
 on:
   workflow_dispatch:
-  push:
-    branches: [bomberos]
-    paths:
-      - 'pipeline/fetch-fire.mjs'
 
 permissions:
   contents: write

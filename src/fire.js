@@ -349,9 +349,11 @@ export class Fire {
     face(textPlane([{ t: 'BOMBEROS', size: 92, y: 0.36, wt: 900 }, { t: `${label(s)}${s.n ? ' · ' + s.n : ''}`, size: 40, y: 0.78, wt: 700 }], 9.4, 1.5, red, '#ffffff'), gu, front + 0.2, y + 5.85);
     const num = s.num ? String(s.num) : 'B';
     // pintado en la azotea, para leerlo desde arriba
-    const flat = (m, u, v, yy) => { const [x, z] = P(u, v); m.position.set(x, yy, z); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(fx, fz); m.rotation.x = -Math.PI / 2; g.add(m); };
-    flat(textPlane([{ t: 'BOMBEROS', size: 110, y: 0.55, wt: 900 }], 9.6, 2.6, '#a29d93', red), gu, 0.6, y + gh + 0.17);
-    flat(textPlane([{ t: num, size: 120, y: 0.55, wt: 900 }], 3.6, 3.6, red, '#ffffff'), ou, 1.2, y + oh + 0.17);
+    // a lo largo de la fachada y derecho con el norte arriba, como lo ve la cámara
+    const ua = Math.atan2(uz, ux), ry = Math.cos(ua) >= 0 ? -ua : Math.PI - ua;
+    const flat = (m, u, v, yy, r) => { const [x, z] = P(u, v); m.position.set(x, yy, z); m.rotation.order = 'YXZ'; m.rotation.y = r; m.rotation.x = -Math.PI / 2; g.add(m); };
+    flat(textPlane([{ t: 'BOMBEROS', size: 110, y: 0.55, wt: 900 }], 9.6, 2.6, '#a29d93', red), gu, 0.6, y + gh + 0.17, ry);
+    flat(textPlane([{ t: num, size: 120, y: 0.55, wt: 900 }], 3.6, 3.6, red, '#ffffff'), ou, 1.2, y + oh + 0.17, 0);
     face(textPlane([{ t: num, size: 120, y: 0.55, wt: 900 }], 2.2, 2.2, '#ffffff', red, red), tu, tv + 1.56, y + 12.1);
     this.scene.add(g);
     s.obj = g;
