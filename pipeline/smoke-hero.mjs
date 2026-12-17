@@ -67,8 +67,8 @@ for (const dt of [1 / 60, 1 / 20]) {
         const h = world(bn, pts[bn][0]);
         if (h.z * s < 0.22 && h.y > 0.95 && h.x > -0.1 && h.x < 0.3) handIn++; // mano dentro de la barriga
       }
-      const kind = speed < 0.3 ? 'quieto' : speed < 6 ? 'caminar' : 'correr';
-      stats[kind].push(low);
+      const r = g.userData.run, kind = speed < 0.3 ? 'quieto' : r < 0.1 ? 'caminar' : r > 0.9 ? 'correr' : null;
+      if (kind) stats[kind].push(low);
     }
   }
   const tag = `(dt ${dt.toFixed(3)})`;
