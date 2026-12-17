@@ -88,6 +88,29 @@ for (const size of sizes) {
     await page.screenshot({ path: `${out}/modelos-${zoom}.png` });
     for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1200); }
   }
+  // de cerca, de tres cuartos por delante y por detrás: algunos modelos para ver faros, parrilla,
+  // calaveras y aros (se esconden los demás y se dibuja con una cámara aparte)
+  const close = ['m_byd_seal', 'm_deepal_s05', 'm_kia_ev5', 'm_toyota_hilux', 'm_hyundai_tucson', 'm_kia_rio', 'm_chevrolet_aveo', 'm_mazda_3', 'm_haval_h6', 'm_chevrolet_spark', 'm_ford_f_150', 'm_nissan_kicks'];
+  for (const type of close) {
+    const shots = await page.evaluate((type) => {
+      const g = window.__gye, vs = g.traffic.vehicles, v = vs.find((o) => o.type === type);
+      if (!v) return null;
+      for (const o of vs) if (o.mesh) o.mesh.visible = o === v;
+      const cam = g.camera.clone(), out = [];
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading), sx = -fz, sz = fx;
+      for (const [a, b] of [[4.2, 2.6], [-4.4, -2.4]]) {
+        cam.position.set(v.pos.x + fx * a + sx * b, 1.45, v.pos.z + fz * a + sz * b);
+        cam.lookAt(v.pos.x, 0.65, v.pos.z);
+        cam.fov = 42; cam.updateProjectionMatrix();
+        g.renderer.render(g.scene, cam);
+        out.push(g.renderer.domElement.toDataURL('image/jpeg', 0.85));
+      }
+      for (const o of vs) if (o.mesh) o.mesh.visible = true;
+      return out;
+    }, type);
+    if (!shots) continue;
+    shots.forEach((u, i) => fs.writeFileSync(`${out}/cerca-${type.slice(2)}-${i ? 'atras' : 'frente'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
+  }
   // los buses de la Metrovía: el articulado azul y los nuevos de cada troncal, uno al lado del otro
   const nb = await page.evaluate(() => {
     const g = window.__gye;

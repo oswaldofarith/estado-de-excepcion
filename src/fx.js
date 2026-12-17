@@ -49,10 +49,11 @@ const additive = (map, color) => new THREE.MeshBasicMaterial({
   map, color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
 });
-// charco de luz bajo cada poste
-export const poolMat = additive(radialTex(64, [[0, 'rgba(255,214,140,0.85)'], [0.45, 'rgba(255,190,110,0.35)'], [1, 'rgba(255,170,90,0)']]), '#ffffff');
+// charco de luz bajo cada poste: blanco cálido (LED), suave y sin borde marcado, para que la calle
+// se vea iluminada sin encandilar ni tapar lo que hay debajo
+export const poolMat = additive(radialTex(128, [[0, 'rgba(255,232,196,0.62)'], [0.22, 'rgba(255,226,186,0.46)'], [0.5, 'rgba(255,214,168,0.2)'], [0.78, 'rgba(255,204,150,0.06)'], [1, 'rgba(255,200,140,0)']]), '#ffffff');
 // halo alrededor del foco (se ve desde arriba como un punto brillante)
-export const haloMat = additive(radialTex(64, [[0, 'rgba(255,240,200,1)'], [0.25, 'rgba(255,220,150,0.6)'], [1, 'rgba(255,200,120,0)']]), '#ffffff');
+export const haloMat = additive(radialTex(64, [[0, 'rgba(255,242,214,0.9)'], [0.2, 'rgba(255,226,180,0.45)'], [0.6, 'rgba(255,210,150,0.1)'], [1, 'rgba(255,200,120,0)']]), '#ffffff');
 export const beamMat = additive(beamTex(), '#ffffff');
 // haz giratorio del faro del cerro
 export const lighthouseMat = additive(beamTex(), '#fff3cf');
@@ -61,11 +62,11 @@ export const poolGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotat
 
 export function setNight(n) {
   NIGHT.value = n;
-  glowMat.emissiveIntensity = n * 1.35;
+  glowMat.emissiveIntensity = n * 1.0;
   headMat.emissiveIntensity = 0.2 + n * 1.2;
   tailMat.emissiveIntensity = 0.15 + n * 0.9;
-  poolMat.opacity = n * 0.75;
-  haloMat.opacity = n * 0.9;
+  poolMat.opacity = n * 0.6;
+  haloMat.opacity = n * 0.55;
   beamMat.opacity = n * 0.55;
   lighthouseMat.opacity = n * 0.45;
   poolMat.visible = haloMat.visible = beamMat.visible = lighthouseMat.visible = n > 0.02;

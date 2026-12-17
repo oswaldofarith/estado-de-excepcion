@@ -66,11 +66,8 @@ async function play(size, viewport, phone) {
   check(size, 'el Deepal S05 Mercury Silver está al lado del personaje', !!own && own.name === 'Deepal S05' && own.ev && own.alive && own.d < 9,
     own ? `${own.paint} · a ${own.d.toFixed(1)} m` : 'no hay carro propio');
   if (own) {
-    // de cerca: con la tecla C la cámara baja (zoom 0.65) para verlo
-    if (!phone) { await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC'); }
-    await page.waitForTimeout(1500);
+    // sin cambiar el zoom: la prueba de la cámara mide después desde la altura normal
     await shot(page, `${out}/${size}-carro-propio.png`);
-    if (!phone) { await page.keyboard.press('KeyC'); await page.waitForTimeout(800); }
   }
 
   // ---- tomar un carro con conductor ----

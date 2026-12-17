@@ -3,11 +3,13 @@ import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
 import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.js';
-import { addRoads, removeRoads, nearestEdge } from './graph.js';
+import { addRoads, removeRoads, nearestEdge, distToEdge } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
 import { patchWalls, makeRoofMaterial, lookFor, zoneOf, addFacadeBuilding } from './facades.js';
+import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
+import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 
 const DATA = './data/';
 const COL = {
@@ -24,7 +26,6 @@ const RIVER_RE = /Guayas|Daule/i;
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const FOOT = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor']);
-const LIT = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'primary_link', 'secondary_link', 'tertiary_link', 'pedestrian']);
 // Las Peñas: casas coloniales con techo de teja y balcones de madera
 const PENAS = { x: 860, z: -1010, r: 230 };
 const TEJA = ['#b5523b', '#a94a35', '#c0643f', '#9a4b37', '#b8603f'];
@@ -591,7 +592,8 @@ export class World {
     for (const r of ground) {
       if (DRIVE.has(r.t)) {
         const marked = MARKED.has(r.t) && !r.o && r.w >= 9;
-        addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step, vScale: marked ? 9 : 0 });
+        // las líneas pintadas (carriles, centro, bordes, cebras) las pone streets.js
+        addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step });
       } else if (r.t === 'steps') {
         addRibbon(steps, r.p, r.w, 0.14, COL.steps, { hfn, step: hilly ? 2 : 0, vScale: 0.55, caps: false });
       } else if (r.t === 'cycleway') {
@@ -626,6 +628,15 @@ export class World {
         hooked = !r.keep; noSolid = !!r.noSolid;
         break;
       }
+      // fuera de las zonas de torres, casas, locales y escuelas quedan de 1 a 3 pisos (iglesias y universidades aparte)
+      if (!hooked && !b.r && b.k !== 'ch' && b.k !== 'un' && b.h > 10.6 && !b.lowDone) {
+        b.lowDone = 1;
+        if (!tallAllowed(cx, cz, this.sectors ? this.sectors.at(cx, cz) : null)) {
+          let ar = 0;
+          for (let i = 0; i < n; i++) { const j = (i + 1) % n; ar += b.p[i * 2] * b.p[j * 2 + 1] - b.p[j * 2] * b.p[i * 2 + 1]; }
+          b.h = lowRiseHeight(b.h, cx, cz, Math.abs(ar) / 2);
+        }
+      }
       let base = 0, top = b.h;
       if (hilly) {
         let mn = Infinity;
@@ -646,7 +657,7 @@ export class World {
           // fachada con estilo según el barrio y la altura: ventanas, balcones, locales y azotea
           const zone = zoneOf(this.sectors ? this.sectors.at(cx, cz) : null);
           const look = lookFor(b, top - base, cx, cz, zone, !!b.s);
-          const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); return e ? { x: (e.a.x + e.b.x) / 2, z: (e.a.z + e.b.z) / 2 } : null; };
+          const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); if (!e) return null; const q = distToEdge(e, cx, cz); return { x: q.px, z: q.pz }; };
           addFacadeBuilding(builds, roofs, b, base, top, cx, cz, look, this.facadeQ, road);
           if (b.s) addStorefront(builds, b, base, cx, cz);
         }
@@ -672,6 +683,14 @@ export class World {
     const bulbs = new Builder(), pools = new Builder();
     for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1 });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1);
+    // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
+    const marks = new Builder(), sem = new Builder();
+    addStreetDetail(ground, {
+      flat, marks, sem, bulbs, pools, hfn, box: { x0, z0, x1, z1 }, tier: this.facadeQ,
+      metro: this.metroStops, isFree: (x, z) => !this.isExcluded(x, z),
+    });
+    if (!marks.empty) { const m = new THREE.Mesh(marks.build(), markMaterial()); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
+    if (!sem.empty) { const m = semMesh(sem); m.castShadow = true; group.add(m); }
     // --- parterres de las avenidas divididas: bordillo, césped y postes dobles al centro ---
     const medPalms = [], medTrees = [];
     if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees);
@@ -783,40 +802,6 @@ function addColonial(b, bld, base, top, cx, cz) {
   b.addGeometry(PRIM.box, M(bx + vx * side * 0.1, y + 2.5, bz + vz * side * 0.1, len + 0.3, 0.12, 1.3, ry, side * 0.18), TEJA[Math.floor(hs * 7) % TEJA.length]);
 }
 
-// faroles a lo largo de las calles con nombre o principales, alternando veredas
-const LAMP_STEP = 30;
-function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
-  for (const r of roads) {
-    if (!LIT.has(r.t) || r.b) continue;
-    const ped = r.t === 'pedestrian';
-    let acc = LAMP_STEP * 0.5 + hash2(r.p[0], r.p[1]) * 10, k = 0;
-    for (let i = 0; i < r.p.length - 2; i += 2) {
-      const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3];
-      const len = Math.hypot(bx - ax, bz - az);
-      if (len < 0.1) continue;
-      const ux = (bx - ax) / len, uz = (bz - az) / len;
-      while (acc < len) {
-        // calzada con parterre: los postes van solo por la vereda de afuera
-        const side = ped ? 0 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
-        const off = ped ? 0 : r.w / 2 + 1.3;
-        const px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
-        acc += LAMP_STEP;
-        if (px < x0 || px >= x1 || pz < z0 || pz >= z1) continue;
-        const gy = hfn ? hfn(px, pz) : 0;
-        // brazo hacia la calle
-        const ax2 = ped ? 0 : uz * side * 1.4, az2 = ped ? 0 : -ux * side * 1.4;
-        const H = ped ? 4.2 : 6.5;
-        flat.addGeometry(PRIM.cyl6, M(px, gy + H / 2, pz, 0.22, H, 0.22), '#3b3f44');
-        if (!ped) flat.addGeometry(PRIM.box, M(px + ax2 / 2, gy + H, pz + az2 / 2, Math.abs(ax2) + 0.12, 0.1, Math.abs(az2) + 0.12), '#3b3f44');
-        const lx = px + ax2, lz = pz + az2;
-        bulbs.addGeometry(PRIM.box, M(lx, gy + H - 0.15, lz, 0.6, 0.22, 0.6), '#fff2c8');
-        pools.addGeometry(_poolQuad, M(lx, gy + 0.24, lz, 13, 1, 13), '#ffffff', true);
-        pools.addGeometry(_poolQuad, M(lx, gy + H + 0.1, lz, 3.2, 1, 3.2), '#ffffff', true);
-      }
-      acc -= len;
-    }
-  }
-}
 // parterre: p = [x, z, ancho, ...] por puntos (el ancho cambia a lo largo de la avenida)
 // s / e: el tramo empieza / termina en una punta (el corte de un cruce o el final del parterre)
 const MED_H = 0.24;
@@ -943,7 +928,7 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees) {
       const lx = px + nx * arm * sd, lz = pz + nz * arm * sd;
       bulbs.addGeometry(PRIM.box, M(lx, gy + H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
       pools.addGeometry(_poolQuad, M(lx, gy - MED_H + 0.24, lz, 13, 1, 13), '#ffffff', true);
-      pools.addGeometry(_poolQuad, M(lx, gy + H + 0.1, lz, 3.2, 1, 3.2), '#ffffff', true);
+      pools.addGeometry(_poolQuad, M(lx, gy + H + 0.1, lz, 1.4, 1, 1.4), '#ffffff', true);
     }
   }
 }

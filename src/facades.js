@@ -544,7 +544,7 @@ export function addFacadeBuilding(walls, roofs, b, base, top, cx, cz, look, q, s
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
   const sgn = area >= 0 ? 1 : -1;
   const parapet = look.roof !== 1 && h >= 5 ? 0.9 : 0;
-  let u = 0;
+  let u = 0, nAC = 0, road;
   for (let i = 0; i < n; i++) {
     const ax = p[i * 2], az = p[i * 2 + 1];
     const j = (i + 1) % n;
@@ -577,6 +577,23 @@ export function addFacadeBuilding(walls, roofs, b, base, top, cx, cz, look, q, s
       walls.vert(bx, top + parapet, bz, -nx, 0, -nz, _t); walls.vert(ax, top + parapet, az, -nx, 0, -nz, _t);
       if (sgn > 0) walls.idx.push(w, w + 2, w + 3, w, w + 1, w + 2); else walls.idx.push(w, w + 3, w + 2, w, w + 2, w + 1);
     }
+    // unidades externas de aire acondicionado split, sobre todo en los costados (no en la fachada a la calle)
+    if (q >= 1 && len > 3.5 && nAC < 6) {
+      if (road === undefined) road = sideRoad ? sideRoad() : null;
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+      const front = road && ((road.x - mx) * nx + (road.z - mz) * nz) > 0.6 * Math.hypot(road.x - mx, road.z - mz);
+      const floors = Math.min(4, Math.max(1, Math.floor(h / FLOOR)));
+      for (let f = 0; f < floors && nAC < 6; f++) {
+        if (hash(cx + i, cz + f, 90) > (front ? 0.12 : 0.45)) continue;
+        const t = 0.15 + 0.7 * hash(cx + f, cz + i, 91);
+        const y = base + f * FLOOR + (f === 0 ? 2.3 : 1.1);
+        const px = ax + dx * t + nx * 0.2, pz = az + dz * t + nz * 0.2;
+        const ry = Math.atan2(nx, nz);
+        walls.addGeometry(PRIM.box, M(px, y, pz, 0.85, 0.58, 0.32, ry), '#e3e5e3');
+        walls.addGeometry(PRIM.box, M(px + nx * 0.165, y, pz + nz * 0.165, 0.44, 0.44, 0.02, ry), '#4a4f52');
+        nAC++;
+      }
+    }
     u += len;
   }
   // techo
@@ -599,24 +616,6 @@ export function addFacadeBuilding(walls, roofs, b, base, top, cx, cz, look, q, s
     return null;
   };
   const A2 = Math.abs(area) / 2;
-  const nTanks = A2 < 120 ? 1 : A2 < 400 ? 1 + Math.floor(hash(cx, cz, 21) * 2) : 2 + Math.floor(hash(cx, cz, 21) * 2);
-  const tankCol = hash(cx, cz, 22) < 0.6 ? '#1f2a33' : '#2c62a8';
-  for (let t = 0; t < nTanks; t++) {
-    const s = spot(30 + t, 1);
-    if (!s) continue;
-    // base de bloques y tanque de plástico (los negros y azules de todas las terrazas)
-    walls.addGeometry(PRIM.box, M(s[0], top + 0.3, s[1], 1.6, 0.6, 1.6, 0), '#c9c4ba');
-    walls.addGeometry(PRIM.cyl8, M(s[0], top + 1.25, s[1], 1.3, 1.3, 1.3), tankCol);
-    walls.addGeometry(PRIM.cyl8, M(s[0], top + 1.95, s[1], 0.5, 0.12, 0.5), tankCol);
-  }
-  const nAC = Math.floor(hash(cx, cz, 23) * (A2 < 150 ? 2 : 5));
-  for (let t = 0; t < nAC; t++) {
-    const s = spot(40 + t, 0.7);
-    if (!s) continue;
-    const ry = hash(cx, cz, 50 + t) * Math.PI;
-    walls.addGeometry(PRIM.box, M(s[0], top + 0.38, s[1], 1.0, 0.75, 0.55, ry), '#d7d9d8');
-    walls.addGeometry(PRIM.cyl8, M(s[0], top + 0.79, s[1], 0.55, 0.04, 0.55), '#5d6264');
-  }
   if (h > 11 && A2 > 150) {
     const s = spot(60, 2);
     if (s) walls.addGeometry(PRIM.box, M(s[0], top + 1.3, s[1], 3.2, 2.6, 2.8, hash(cx, cz, 61) * 0.3), _c.set(look.wall).multiplyScalar(0.95));
