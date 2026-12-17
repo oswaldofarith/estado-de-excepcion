@@ -1,8 +1,8 @@
 {
   "version": 0.6,
-  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "generator": "Overpass API 0.7.62.4 2390de5a",
   "osm3s": {
-    "timestamp_osm_base": "2026-12-17T00:42:13Z",
+    "timestamp_osm_base": "2026-12-17T18:57:35Z",
     "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
   },
   "elements": [
@@ -1535,6 +1535,20 @@
     "name": "Estación de Bombeo Interagua",
     "natural": "water",
     "operator": "Interagua",
+    "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1441517646,
+  "center": {
+    "lat": -2.0892312,
+    "lon": -79.9917236
+  },
+  "tags": {
+    "emergency": "water_tank",
+    "name": "Reservorio de Agua - Ciudad Victoria",
+    "natural": "water",
     "water": "reservoir"
   }
 },
