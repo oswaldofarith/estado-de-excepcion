@@ -27,7 +27,7 @@ let bad = 0;
 const fail = (...a) => { console.error(...a); bad++; };
 const scene = new THREE.Scene();
 const solids = [];
-const world = { blocked: () => false, waterSegs: new Map(), exclusions: [], treeClear: [], addSeg() {} };
+const world = { blocked: () => false, collide: () => false, waterSegs: new Map(), elev: null, exclusions: [], treeClear: [], addSeg() {} };
 const worldProxy = new Proxy(world, { get: (t, k) => (k in t ? t[k] : () => false) });
 const lm = { pos: {}, info: [] };
 const signedArea = (p) => { let a = 0; for (let i = 0; i < p.length; i += 2) { const j = (i + 2) % p.length; a += p[i] * p[j + 1] - p[j] * p[i + 1]; } return a / 2; };

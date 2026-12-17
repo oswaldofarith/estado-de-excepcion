@@ -353,7 +353,19 @@ export class Hospitals {
     this.slabs(b, p, y, 2, 4, BLUE, false);
     const tl = f.L * 0.7, td = f.D * 0.6;
     this.block(bw, f, -tl / 2, tl / 2, -td / 2 + f.D * 0.1, td / 2 + f.D * 0.1, y + 8, y + 30, WHITE, ROOF);
-    for (let k = 0; k < 6; k++) f.box(gl, 0, td / 2 + f.D * 0.1 + 0.12, y + 9.6 + k * 3.6, tl - 4, 1.4, 0.2, '#9fc6ea');
+    const v0 = -td / 2 + f.D * 0.1, v1 = td / 2 + f.D * 0.1;
+    for (let k = 0; k < 6; k++) {
+      const yy = y + 9.6 + k * 3.6;
+      f.box(gl, 0, v1 + 0.12, yy, tl - 4, 1.4, 0.2, '#9fc6ea');
+      f.box(gl, 0, v0 - 0.12, yy, tl - 4, 1.4, 0.2, '#9fc6ea');
+      f.box(gl, -tl / 2 - 0.12, (v0 + v1) / 2, yy, 0.2, 1.4, td - 4, '#9fc6ea');
+      f.box(gl, tl / 2 + 0.12, (v0 + v1) / 2, yy, 0.2, 1.4, td - 4, '#9fc6ea');
+    }
+    // franja azul en la esquina, cuarto de máquinas y tanque en la azotea, ventanas del podio
+    f.box(b, tl / 2 - 1.2, v1 + 0.3, y + 8, 2.4, 23, 0.4, BLUE);
+    f.box(b, -tl * 0.15, (v0 + v1) / 2, y + 31, tl * 0.3, 3.2, td * 0.35, '#d9dde2');
+    f.box(b, tl * 0.25, (v0 + v1) / 2 - td * 0.2, y + 31, 3.2, 2.6, 3.2, '#8c96a0');
+    for (let k = 0; k < 2; k++) f.box(gl, 0, this.faceV(p, f) + 0.12, y + 2.4 + k * 3.2, f.L - 6, 1.3, 0.2, '#9fc6ea');
     this.block(b, f, -tl / 2 - 0.3, tl / 2 + 0.3, -td / 2 + f.D * 0.1 - 0.3, td / 2 + f.D * 0.1 + 0.3, y + 30, y + 31, BLUE, ROOF, false);
     this.sign(g, 'HOSPITAL CLÍNICA PANAMERICANA', Math.min(26, tl * 0.85), 2.2, { bg: BLUE }, f, 0, td / 2 + f.D * 0.1, y + 32.6);
     this.sign(g, 'CLÍNICA PANAMERICANA', Math.min(16, f.L * 0.5), 1.4, { bg: '#ffffff', fg: BLUE }, f, -f.L * 0.15, this.faceV(p, f), y + 6.4);
