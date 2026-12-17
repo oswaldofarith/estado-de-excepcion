@@ -128,6 +128,30 @@ for (const size of sizes) {
     return out;
   });
   ppl.forEach((u, i) => fs.writeFileSync(`${out}/gente-${i ? 'cerca' : 'grupo'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
+  // los buses de la Metrovía: el articulado azul y los nuevos de cada troncal, uno al lado del otro
+  const nb = await page.evaluate(() => {
+    const g = window.__gye;
+    for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
+    return g.traffic.life.showBuses(g.player.pos.x, g.player.pos.z - 4, 0.5);
+  });
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${out}/buses.png` });
+  report.push({ file: 'modelos-lejos.png', size: 'pc', spot: 'modelos', models: n, buses: nb, errors });
+  console.log(JSON.stringify(report[report.length - 1]));
+  await ctx.close();
+}
+// una parada de bus de calle (lejos de la Metrovía, donde no se ponen): Av. Pedro Menéndez Gilbert
+{
+  const ctx = await browser.newContext(sizes[0]);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(150000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(base + '?en=4,-1435&hora=10', { waitUntil: 'load' });
+  await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+  await page.click('#play');
+  await page.waitForTimeout(4000);
   // gente esperando en la parada de bus de calle más cercana, vista desde la calzada
   const stopShot = await page.evaluate(() => {
     const g = window.__gye, L = g.traffic.life, P = g.player.pos, st = L.nearestStop(P.x, P.z);
@@ -143,16 +167,7 @@ for (const size of sizes) {
     return { url: g.renderer.domElement.toDataURL('image/jpeg', 0.88), d: Math.round(Math.hypot(st.x - P.x, st.z - P.z)), n: st.people.length, seated: st.people.filter((p) => p.seat).length };
   });
   if (stopShot) fs.writeFileSync(`${out}/gente-parada.jpg`, Buffer.from(stopShot.url.split(',')[1], 'base64'));
-  console.log('parada', stopShot && { d: stopShot.d, n: stopShot.n, seated: stopShot.seated });
-  // los buses de la Metrovía: el articulado azul y los nuevos de cada troncal, uno al lado del otro
-  const nb = await page.evaluate(() => {
-    const g = window.__gye;
-    for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
-    return g.traffic.life.showBuses(g.player.pos.x, g.player.pos.z - 4, 0.5);
-  });
-  await page.waitForTimeout(2500);
-  await page.screenshot({ path: `${out}/buses.png` });
-  report.push({ file: 'modelos-lejos.png', size: 'pc', spot: 'modelos', models: n, buses: nb, errors });
+  report.push({ file: 'gente-parada.jpg', size: 'pc', spot: 'parada', parada: stopShot && { d: stopShot.d, n: stopShot.n, seated: stopShot.seated }, stats: await page.evaluate(() => window.__gye.traffic.stats()), errors });
   console.log(JSON.stringify(report[report.length - 1]));
   await ctx.close();
 }
