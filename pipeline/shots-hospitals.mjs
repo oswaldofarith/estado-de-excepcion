@@ -98,9 +98,9 @@ for (const size of ['pc', 'tel']) {
       const amb = await waitFor(page, () => { const g = window.__gye, p = g.player.pos; return g.ambulances.vans.some((v) => v.driver === 'amb' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 80); }, 25000);
       let why = '';
       if (!amb) why = await page.evaluate(async () => {
-        const g = window.__gye, p = g.player.pos, { AMB_SPOTS } = await import('/src/ambulance.js').catch(() => ({}));
-        const spots = (AMB_SPOTS || g.ambulances.spots || []).filter((s) => Math.hypot(s.x - p.x, s.z - p.z) < 200);
-        return spots.map((s) => `${s.name} d${Math.hypot(s.x - p.x, s.z - p.z).toFixed(0)} fit${s.fit ? 1 : 0} ok${s.ok ? 1 : 0} van${s.van ? s.van.driver : '-'} bl${g.world.blocked(s.x, s.z) ? 1 : 0}`).join('; ') + ` · vans ${g.ambulances.vans.length}`;
+        const g = window.__gye, p = g.player.pos, a = g.ambulances;
+        const spots = (a.spots || []).filter((s) => Math.hypot(s.x - p.x, s.z - p.z) < 200);
+        return spots.map((s) => `${s.name} d${Math.hypot(s.x - p.x, s.z - p.z).toFixed(0)} fit${s.fit ? 1 : 0} ok${s.ok ? 1 : 0} tries${s.tries || 0} wait${((s.wait || 0) - a.time).toFixed(1)} van${s.van ? s.van.driver : '-'} bl${g.world.blocked(s.x, s.z) ? 1 : 0}`).join('; ') + ` · vans ${a.vans.length} · ${JSON.stringify(a.dbg || {})} · carros ${g.traffic.vehicles.length}`;
       });
       check(size, `ambulancia estacionada en ${key}`, amb, why);
       await page.waitForTimeout(2500);
@@ -119,7 +119,7 @@ for (const size of ['pc', 'tel']) {
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
     console.log(`info [${size}] cuadros por segundo ${fps.toFixed(1)}`);
   }
-  check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
+  check(size, 'sin errores en la consola', errors.length === 0, [...new Set(errors)].slice(0, 6).join(' | '));
   await ctx.close();
 }
 

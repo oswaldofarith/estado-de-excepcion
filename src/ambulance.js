@@ -308,6 +308,7 @@ export class Ambulances {
         else if (s.van && d > 380) this.drop(s);
       }
       want.sort((a, b) => a[0] - b[0]);
+      this.dbg = { want: want.length, ticks: ((this.dbg && this.dbg.ticks) || 0) + 1 };
       for (let i = 0; i < Math.min(3, want.length); i++) if (this.park(want[i][1])) break;
     }
     if (pv !== this.prevVehicle) {
