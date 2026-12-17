@@ -59,13 +59,22 @@ for (const size of sizes) {
       const seen = await page.evaluate((key) => {
         const g = window.__gye, lm = g.landmarks, it = (lm.info || []).find((i) => i.key === key);
         if (!it) return null;
-        const h = Math.max(70, Math.min(260, it.r * 1.3));
+        const h = Math.max(70, Math.min(140, it.r * 1.3));
         const r = g.renderer, orig = r.render.bind(r);
         r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };
       }, spot.key);
       await page.waitForTimeout(4000);
       await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-alto.png` });
+      // en el puerto, otra vista más baja sobre el muelle donde empieza el personaje (grúas y barcos)
+      if (spot.key === 'puerto') {
+        await page.evaluate(() => {
+          const g = window.__gye, p = g.player.pos, r = g.renderer, orig = r.render.bind(r);
+          r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(p.x - 60, 70, p.z + 60); cam.lookAt(p.x + 20, 0, p.z - 20); } orig(sc, cam); };
+        });
+        await page.waitForTimeout(4000);
+        await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-muelle.png` });
+      }
       report.push({ file, seen, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${prefix}${size.name}-${spot.key}`, failed: String(e), errors });
