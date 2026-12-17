@@ -14,6 +14,7 @@ import { Norte4 } from './norte4.js';
 import { Sur } from './sur.js';
 import { Sur2 } from './sur2.js';
 import { Oeste } from './oeste.js';
+import { Ceibos } from './ceibos.js';
 import { Samanes } from './samanes.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -263,6 +264,8 @@ export class North {
     this.sur2 = new Sur2(this, { sign, put, ccw });
     // El oeste: Monumental, Ciudad Deportiva, consulado de EE. UU., Católica, El Salitral, túneles… (oeste.js)
     this.oeste = new Oeste(this, { sign, put, ccw });
+    // Los Ceibos y la ESPOL: campus Gustavo Galindo, colegios, Riocentro Ceibos, IESS, Centro de Arte, karts y moteles (ceibos.js)
+    this.ceibos = new Ceibos(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
