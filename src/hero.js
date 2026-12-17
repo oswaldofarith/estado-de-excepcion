@@ -150,7 +150,7 @@ function legPose(q, w) {
   const wFt = -(wTh + wKn) + 0.24 * Math.pow(pos(s), 2) * pos(c + 0.3) - 0.32 * Math.pow(pos(-s), 3) * pos(c + 0.2);
   // correr
   const rTh = 0.66 * s + 0.1;
-  const rKn = -(0.28 + 1.4 * Math.pow(pos(Math.cos(q - 0.3)), 1.5));
+  const rKn = -(0.22 + 1.4 * Math.pow(pos(Math.cos(q - 0.3)), 1.5) + 0.5 * c * c * (c < 0)); // la rodilla amortigua al pisar
   const rFt = -(rTh + rKn) * 0.55 + 0.15 * s - 0.18;
   leg.th = mix(wTh, rTh, w); leg.kn = mix(wKn, rKn, w); leg.ft = mix(wFt, rFt, w);
   return leg;
@@ -222,10 +222,33 @@ export function animateHero(g, speed, dt, turn = 0) {
   hd.rotation.y = -(hips.rotation.y + sp.rotation.y + ch.rotation.y) * 0.8;
   hd.rotation.x = -u.lean * 0.5;
 
-  // pies en el suelo: mide el punto más bajo de los dos zapatos y sube o baja la cadera para que
-  // apoye; corriendo, entre pisada y pisada queda un instante en el aire
+  // pies en el suelo. Caminando (y quieto) la cadera baja o sube para que el pie de apoyo pise justo.
+  // Corriendo, la altura sigue el ciclo: baja al pisar, sube en el instante en el aire, y nunca deja
+  // que un pie se hunda.
   const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
-  hips.position.y += -low + rn * mv * 0.06 * pos(-Math.cos(2 * p));
+  const runD = -cycleLow(rn) - 0.025 * Math.cos(2 * p) - hips.position.y;
+  hips.position.y += mix(-low, Math.max(runD, -low), rn * mv);
+}
+
+// punto más bajo de los pies en todo el ciclo de carrera (cálculo plano, guardado por mezcla)
+const lowCache = new Map();
+function cycleLow(w) {
+  const k = Math.round(w * 50);
+  let v = lowCache.get(k);
+  if (v === undefined) {
+    v = Infinity;
+    for (let i = 0; i < 48; i++) v = Math.min(v, planarLow((i / 48) * Math.PI * 2, k / 50));
+    lowCache.set(k, v);
+  }
+  return v;
+}
+function planarLow(q, w) {
+  const { th, kn, ft } = legPose(q, w);
+  const a2 = th + kn, a3 = a2 + ft;
+  const ky = -0.02 - 0.41 * Math.cos(th), ay = ky - 0.42 * Math.cos(a2);
+  let y = Infinity;
+  for (const [px, py] of SOLE) y = Math.min(y, ay + px * Math.sin(a3) + py * Math.cos(a3));
+  return y;
 }
 
 // altura (en el modelo) del punto más bajo del zapato: talón o punta

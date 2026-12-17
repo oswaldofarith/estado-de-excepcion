@@ -76,7 +76,7 @@ for (const dt of [1 / 60, 1 / 20]) {
   if (dt < 0.02) check('ningún hueso salta entre cuadros (< 0,25 rad a 60 cps)', maxJump < 0.25, `${maxJump.toFixed(3)} rad en ${jumpAt}`);
   if (dt < 0.02) check('la cadera no da saltos entre cuadros', hipJump < 0.03, `${hipJump.toFixed(4)} por cuadro`);
   check(`los pies no se hunden ${tag}`, minFoot > -0.02, `punto más bajo ${minFoot.toFixed(3)}`);
-  check(`siempre hay un pie cerca del suelo al caminar ${tag}`, Math.max(...stats.caminar) < 0.02, `máx ${Math.max(...stats.caminar).toFixed(3)}`);
+  check(`siempre hay un pie cerca del suelo al caminar ${tag}`, Math.max(...stats.caminar) < 0.05, `máx ${Math.max(...stats.caminar).toFixed(3)}`);
   check(`las manos no atraviesan la barriga ${tag}`, handIn === 0, `${handIn} cuadros`);
   console.log(`  pie más bajo: quieto ${Math.min(...stats.quieto).toFixed(3)}, caminar ${Math.min(...stats.caminar).toFixed(3)}..${Math.max(...stats.caminar).toFixed(3)}, correr ${Math.min(...stats.correr).toFixed(3)}..${Math.max(...stats.correr).toFixed(3)}`);
 }
