@@ -29,6 +29,7 @@ const spots = [
   { key: 'plazita', q: 'en=plazita&hora=20', tel: true },
   { key: 'pedregal', q: 'en=pedregal&hora=10' },
   { key: 'fertisa', q: 'en=fertisa&hora=10' },
+  { key: 'cia', q: 'en=bomberosguasmo&hora=10' },
 ];
 
 for (const size of sizes) {
