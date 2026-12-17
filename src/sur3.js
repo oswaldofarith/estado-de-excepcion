@@ -90,8 +90,10 @@ function ship(b, R, x, z, tx, tz, L, Wd) {
   }
 }
 // pila de contenedores (una caja por pila, con su color de arriba y las rayas de los de abajo)
+// (dos cajas por pila: las de abajo juntas y la de arriba con otro color, para no cargar el puerto)
 function stack(b, x, z, a, len, tiers, R) {
-  for (let k = 0; k < tiers; k++) obx(b, x, k * CH + (k ? 0.02 : 0), z, len, CH - 0.04, 2.42, a, BOXES[Math.floor(R() * BOXES.length)]);
+  if (tiers > 1) obx(b, x, 0, z, len, (tiers - 1) * CH - 0.04, 2.42, a, BOXES[Math.floor(R() * BOXES.length)]);
+  obx(b, x, (tiers - 1) * CH, z, len, CH - 0.04, 2.42, a, BOXES[Math.floor(R() * BOXES.length)]);
 }
 // tráiler estacionado (cabezal y plataforma con contenedor), mira hacia a
 function parkedTrailer(b, x, z, a, R, withBox = true) {
