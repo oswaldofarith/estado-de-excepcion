@@ -112,15 +112,15 @@ for (const size of sizes) {
           const r = g.renderer, orig = window.__orig || r.render.bind(r);
           // cuántos triángulos dibuja el cuadro con y sin el sitio, y el sitio en rojo encima de todo
           const cam = g.camera;
-          cam.position.set(bb.bs[0], bb.bs[1] + bb.bs[3] * 1.2 + 60, bb.bs[2] + bb.bs[3] * 0.8); cam.lookAt(bb.bs[0], 0, bb.bs[2]); cam.updateMatrixWorld();
+          cam.position.set(bb.bs[0], 180, bb.bs[2] + 120); cam.lookAt(bb.bs[0], 0, bb.bs[2]); cam.updateMatrixWorld();
           r.info.autoReset = false;
           r.info.reset(); orig(g.scene, cam); const withT = r.info.render.triangles;
           s.obj.visible = false; r.info.reset(); orig(g.scene, cam); const withoutT = r.info.render.triangles; s.obj.visible = true;
           r.info.autoReset = true;
           const red = new s.obj.children[0].material.constructor({ color: 0xff0000 });
-          red.depthTest = false;
+          red.depthTest = false; red.fog = false;
           s.obj.traverse((m) => { if (m.isMesh) { m.material = red; m.renderOrder = 999; } });
-          r.render = (sc, cam) => { if (cam === g.camera) { cam.far = 5000; cam.updateProjectionMatrix(); cam.position.set(bb.bs[0], bb.bs[1] + bb.bs[3] * 1.2 + 60, bb.bs[2] + bb.bs[3] * 0.8); cam.lookAt(bb.bs[0], 0, bb.bs[2]); } orig(sc, cam); };
+          r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(bb.bs[0], 180, bb.bs[2] + 120); cam.lookAt(bb.bs[0], 0, bb.bs[2]); } orig(sc, cam); };
           return { det, chain, withT, withoutT, cam: [cam.position.x, cam.position.y, cam.position.z, cam.far].map(Math.round) };
         }, SK);
         await page.waitForTimeout(3000);
