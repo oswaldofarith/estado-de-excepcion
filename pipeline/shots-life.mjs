@@ -117,9 +117,9 @@ for (const size of sizes) {
     for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
     const hs = g.traffic.showPeople(P.x + 6, P.z, y);
     const cam = g.camera.clone(), out = [];
-    for (const [cx, cz, cy] of [[P.x + 6, P.z + 8.5, 1.6], [P.x + 3, P.z + 4.5, 1.3]]) {
+    for (const [cx, cz, cy, lz] of [[P.x + 6, P.z + 8.5, 1.6, P.z + 1], [P.x + 4.2, P.z + 5.4, 1.4, P.z + 2]]) {
       cam.position.set(cx, y + cy, cz);
-      cam.lookAt(cx, y + 0.95, P.z + 1);
+      cam.lookAt(cx, y + 0.95, lz);
       cam.fov = 45; cam.updateProjectionMatrix();
       g.renderer.render(g.scene, cam);
       out.push(g.renderer.domElement.toDataURL('image/jpeg', 0.88));
@@ -128,6 +128,22 @@ for (const size of sizes) {
     return out;
   });
   ppl.forEach((u, i) => fs.writeFileSync(`${out}/gente-${i ? 'cerca' : 'grupo'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
+  // gente esperando en la parada de bus de calle más cercana, vista desde la calzada
+  const stopShot = await page.evaluate(() => {
+    const g = window.__gye, L = g.traffic.life, P = g.player.pos, st = L.nearestStop(P.x, P.z);
+    if (!st) return null;
+    for (let k = 0; k < 40; k++) L.updateStops(0.5, st.x, st.z, 1);
+    for (let k = 0; k < 4 && st.people.length < 4; k++) L.addStopPerson(st, true);
+    for (let k = 0; k < 4; k++) L.updateStops(0.05, st.x, st.z, 1);
+    const cam = g.camera.clone();
+    cam.position.set(st.x - st.bx * 7 + st.ux * 2.5, st.y + 1.7, st.z - st.bz * 7 + st.uz * 2.5);
+    cam.lookAt(st.x, st.y + 0.9, st.z);
+    cam.fov = 50; cam.updateProjectionMatrix();
+    g.renderer.render(g.scene, cam);
+    return { url: g.renderer.domElement.toDataURL('image/jpeg', 0.88), d: Math.round(Math.hypot(st.x - P.x, st.z - P.z)), n: st.people.length, seated: st.people.filter((p) => p.seat).length };
+  });
+  if (stopShot) fs.writeFileSync(`${out}/gente-parada.jpg`, Buffer.from(stopShot.url.split(',')[1], 'base64'));
+  console.log('parada', stopShot && { d: stopShot.d, n: stopShot.n, seated: stopShot.seated });
   // los buses de la Metrovía: el articulado azul y los nuevos de cada troncal, uno al lado del otro
   const nb = await page.evaluate(() => {
     const g = window.__gye;

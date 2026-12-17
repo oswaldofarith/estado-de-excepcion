@@ -695,6 +695,16 @@ export class CityLife {
     this.updatePark(dt, px, pz, dens);
   }
 
+  // la parada de bus de calle más cercana (para revisarla desde la consola o en las capturas)
+  nearestStop(x, z) {
+    let best = null, bd = Infinity;
+    for (const st of BUS_STOPS.values()) {
+      const d = Math.hypot(st.x - x, st.z - z);
+      if (d < bd) { bd = d; best = st; }
+    }
+    return best;
+  }
+
   // estado para depurar desde la consola (window.__gye.traffic.life.stats())
   stats() {
     return {
@@ -703,7 +713,7 @@ export class CityLife {
       headway: this.headway,
       docked: this.buses.filter((b) => b.dock && b.dock.st === 'dwell').length,
       waiting: this.stations.reduce((n, s) => n + s.waiting.length, 0),
-      atStops: this.stopsOn.reduce((n, st) => n + st.people.length, 0),
+      atStops: this.stopsOn.reduce((n, st) => n + st.people.length, 0), stops: BUS_STOPS.size,
       park: this.park.length, walkers: this.walkers.length, areas: this.areas.length,
     };
   }
