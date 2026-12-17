@@ -62,7 +62,7 @@ for (const size of sizes) {
         const g = window.__gye, lm = g.landmarks, it = (lm.info || []).find((i) => i.key === key);
         if (!it) return null;
         const h = Math.max(70, Math.min(140, it.r * 1.3));
-        const r = g.renderer, orig = r.render.bind(r);
+        const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
         r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };
       }, spot.key);
@@ -71,7 +71,7 @@ for (const size of sizes) {
       // en el puerto, otra vista más baja sobre el muelle donde empieza el personaje (grúas y barcos)
       if (spot.key === 'puerto') {
         await page.evaluate(() => {
-          const g = window.__gye, p = g.player.pos, r = g.renderer, orig = r.render.bind(r);
+          const g = window.__gye, p = g.player.pos, r = g.renderer, orig = window.__orig || r.render.bind(r);
           r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(p.x - 60, 70, p.z + 60); cam.lookAt(p.x + 20, 0, p.z - 20); } orig(sc, cam); };
         });
         await page.waitForTimeout(4000);
@@ -109,9 +109,19 @@ for (const size of sizes) {
           let up = s.obj, chain = [];
           while (up) { chain.push(up.visible); up = up.parent; }
           const bb = det.reduce((a, d) => d.n > a.n ? d : a, det[0]);
-          const r = g.renderer, orig = r.render.bind(r);
+          const r = g.renderer, orig = window.__orig || r.render.bind(r);
+          // cuántos triángulos dibuja el cuadro con y sin el sitio, y el sitio en rojo encima de todo
+          const cam = g.camera;
+          cam.position.set(bb.bs[0], bb.bs[1] + bb.bs[3] * 1.2 + 60, bb.bs[2] + bb.bs[3] * 0.8); cam.lookAt(bb.bs[0], 0, bb.bs[2]); cam.updateMatrixWorld();
+          r.info.autoReset = false;
+          r.info.reset(); orig(g.scene, cam); const withT = r.info.render.triangles;
+          s.obj.visible = false; r.info.reset(); orig(g.scene, cam); const withoutT = r.info.render.triangles; s.obj.visible = true;
+          r.info.autoReset = true;
+          const red = new s.obj.children[0].material.constructor({ color: 0xff0000 });
+          red.depthTest = false;
+          s.obj.traverse((m) => { if (m.isMesh) { m.material = red; m.renderOrder = 999; } });
           r.render = (sc, cam) => { if (cam === g.camera) { cam.far = 5000; cam.updateProjectionMatrix(); cam.position.set(bb.bs[0], bb.bs[1] + bb.bs[3] * 1.2 + 60, bb.bs[2] + bb.bs[3] * 0.8); cam.lookAt(bb.bs[0], 0, bb.bs[2]); } orig(sc, cam); };
-          return { det, chain };
+          return { det, chain, withT, withoutT, cam: [cam.position.x, cam.position.y, cam.position.z, cam.far].map(Math.round) };
         }, SK);
         await page.waitForTimeout(3000);
         await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-solo.png` });
