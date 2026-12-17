@@ -476,6 +476,7 @@ function decorateBuildings(gen, env) {
       const painted = rnd() < 0.3; // pintado directo en la pared o tablero colgado
       if (!painted) flat.addGeometry(PRIM.box, M(sx + w.nx * 0.05, sy, sz + w.nz * 0.05, W + 0.12, H + 0.12, 0.08, ry), rnd() < 0.5 ? '#3a3a3a' : '#f2f2ee');
       decal(deco, sx + w.nx * (painted ? 0.03 : 0.1), sy, sz + w.nz * (painted ? 0.03 : 0.1), w.nx, w.nz, W, H, signUV(si));
+      if (env.shopsAt) env.shopsAt.push({ x: sx, y: sy, z: sz, nx: w.nx, nz: w.nz, name: SIGNS[si][0] });
       // tubo fluorescente encima (se prende de noche)
       if (q >= 1 && rnd() < 0.55) bulbs.addGeometry(PRIM.box, M(sx + w.nx * 0.14, sy + H / 2 + 0.12, sz + w.nz * 0.14, W * 0.55, 0.05, 0.05, ry), '#f2f7ff');
       // toldo de lona
@@ -893,14 +894,14 @@ const RANK = { trunk: 3, primary: 3, secondary: 2, tertiary: 1.6, residential: 1
 
 // arma todo lo de un chunk (sin escena: también lo usa la prueba en Node)
 export function decorateChunk(d, box, env0) {
-  const env = { ...env0, box, deco: new Builder(), lines: [] };
+  const env = { ...env0, box, deco: new Builder(), lines: [], shopsAt: [] };
   const inB = buildingIndex(d.buildings || []), ok = env0.isFree;
   env.free = ok ? (x, z, r) => inB(x, z, r) && ok(x, z) : inB;
   const stats = decorateBuildings(env0.gen || [], env);
   stats.poles = addPoles((d.roads || []).filter((r) => !r.u && !r.e), env);
   const spots = placeVendors(d, env);
   stats.vendors = spots.length;
-  return { deco: env.deco, lines: env.lines, spots, stats };
+  return { deco: env.deco, lines: env.lines, spots, stats, shops: env.shopsAt };
 }
 
 export class Barrio {
@@ -943,7 +944,7 @@ export class Barrio {
   chunk(d, group, box) {
     if (!box.flat) return; // versión vieja del mundo, sin lo que hace falta
     const q = this.world.facadeQ ?? 1;
-    const { deco, lines, spots } = decorateChunk(d, box, {
+    const { deco, lines, spots, shops } = decorateChunk(d, box, {
       flat: box.flat, bulbs: box.bulbs, hfn: box.hfn, gen: box.gen, isFree: box.isFree, q, level: (x, z) => this.level(x, z),
     });
     if (!deco.empty) {
@@ -960,7 +961,7 @@ export class Barrio {
       l.matrixAutoUpdate = false;
       group.add(l);
     }
-    if (box.key) this.spots.set(box.key, { group, list: spots });
+    if (box.key) this.spots.set(box.key, { group, list: spots, shops });
     this.selT = 0;
   }
 
@@ -1049,6 +1050,16 @@ export class Barrio {
       m.instanceMatrix.needsUpdate = true;
       for (const a of ['aShirt', 'aSkin', 'aUmb']) m.geometry.attributes[a].needsUpdate = true;
     });
+  }
+
+  // tienda con rótulo más cercana (para las capturas de prueba y para depurar)
+  nearestShop(x, z) {
+    let best = null, bd = Infinity;
+    for (const s of this.spots.values()) for (const h of s.shops || []) {
+      const d = Math.hypot(h.x - x, h.z - z);
+      if (d < bd) { bd = d; best = h; }
+    }
+    return best;
   }
 
   get visible() { return this.meshes.reduce((n, m) => n + m.count, 0); }
