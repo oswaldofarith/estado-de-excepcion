@@ -20,6 +20,11 @@ const STOP_AT = 3.6; // el centro del cuerpo delantero se detiene un poco pasado
 // qué parte de la flota de cada troncal ya son buses nuevos (la Troncal 1 cambió casi todos sus
 // articulados en 2026; en las demás siguen mandando los articulados azules)
 const NEW_SHARE = { T1: 0.8, T2: 0.25, T3: 0.25, T4: 1, EX: 0.4 };
+// frecuencia: en hora normal pasa un bus de cada troncal y sentido cada 4 minutos. Cada recorrido
+// lleva un horario (buses separados HEADWAY s a la velocidad comercial, con paradas incluidas) y
+// solo aparece un bus donde el horario dice que debe ir uno.
+const HEADWAY = 240;
+const V_SCHED = 6.5; // m/s, unos 23 km/h contando las paradas
 
 // ---------- recorridos de las troncales ----------
 function prepRoute(r) {
@@ -27,6 +32,12 @@ function prepRoute(r) {
   for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(p[2 * i] - p[2 * i - 2], p[2 * i + 1] - p[2 * i - 1]);
   const R = { ref: r.ref, name: r.name, p, n, s, len: s[n - 1], st: new Set(r.st || []), samples: [] };
   for (let d = 30; d < R.len - 80; d += 25) { const q = routeAt(R, d); R.samples.push(d, q.x, q.z); }
+  const b = bbox(p);
+  R.x0 = b.x0; R.z0 = b.z0; R.x1 = b.x1; R.z1 = b.z1;
+  // fase del horario fija por recorrido (la misma en cada partida)
+  let h = 0;
+  for (const c of r.ref + r.name + n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  R.phase = (h % 1000) / 1000;
   return R;
 }
 // punto y dirección a d metros del inicio del recorrido
@@ -77,7 +88,9 @@ export class CityLife {
     this.crowd = traffic.crowd;
     this.stations = (opts.metro || []).map((s, i) => ({ ...s, i, ux: Math.cos(s.a), uz: Math.sin(s.a), y: null, waiting: [], active: false, target: 0, next: 0 }));
     this.routes = (opts.metroRoutes || []).filter((r) => r.p && r.p.length >= 4).map(prepRoute);
-    this.maxBuses = opts.metroBuses ?? (this.routes.length ? 4 : 3);
+    this.maxBuses = opts.metroBuses ?? (this.routes.length ? 6 : 3);
+    this.headway = opts.metroHeadway ?? HEADWAY;
+    this.maxNow = this.maxBuses;
     this.maxPark = opts.park ?? 20;
     this.buses = [];
     this.busId = 0;
@@ -160,37 +173,47 @@ export class CityLife {
     return out;
   }
 
-  // aparece un bus en algún punto de una troncal, lejos de la cámara, y la sigue hasta el final
+  // aparece un bus en una troncal donde su horario dice que va uno, lejos de la cámara, y la sigue hasta el final
   spawnRouteBus(px, pz, force = false) {
-    const lo = force ? 35 : 115, hi = force ? 110 : 290, cands = [];
+    const lo = force ? 35 : 115, hi = force ? 300 : 290, SP = V_SCHED * this.headway;
+    const head = this.clock * V_SCHED;
     for (const r of this.routes) {
+      if (this.buses.length >= this.maxNow) return null;
+      if (px < r.x0 - hi || px > r.x1 + hi || pz < r.z0 - hi || pz > r.z1 + hi) continue;
+      // tramos del recorrido cerca del jugador
+      let sMin = Infinity, sMax = -Infinity;
       const S = r.samples;
       for (let k = 0; k < S.length; k += 3) {
         const ox = S[k + 1] - px, oz = S[k + 2] - pz;
-        if (Math.abs(ox) > hi || Math.abs(oz) > hi) continue;
-        const d = Math.hypot(ox, oz);
-        if (d > lo && d < hi) cands.push(r, S[k]);
+        if (Math.abs(ox) > hi || Math.abs(oz) > hi || ox * ox + oz * oz > hi * hi) continue;
+        sMin = Math.min(sMin, S[k]); sMax = Math.max(sMax, S[k]);
       }
-    }
-    for (let tries = 0; tries < 6 && cands.length; tries++) {
-      const k = Math.floor(Math.random() * (cands.length / 2)) * 2;
-      const r = cands[k], s = cands[k + 1];
-      const q = routeAt(r, s);
-      const L = this.laneAt(q.x, q.z, q.dx, q.dz);
-      const x = q.x - q.dz * L.lane, z = q.z + q.dx * L.lane;
-      if (this.world.elev && this.world.elev.near(x, z)) continue;
-      if (this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 24)) continue;
-      const type = Math.random() < (NEW_SHARE[r.ref] ?? 0.3) ? 'metro2_' + r.ref : 'metro';
-      const v = new Vehicle(this.world, type, x, z, Math.atan2(q.dz, q.dx));
-      v.driver = 'ai';
-      v.metro = true;
-      v.id = ++this.busId;
-      v.ai = { speed: 8, stuck: 0, lane: L.lane, major: L.major };
-      v.route = { r, s, i: q.i, lane: L.lane, want: L.lane, laneT: 1 };
-      v.dock = { st: 'cruise', s: null, last: null, scan: 0, t: 0 };
-      this.traffic.addVehicle(v);
-      this.buses.push(v);
-      return v;
+      if (sMin > sMax) continue;
+      // los buses del horario: el número k va en head + fase − k·SP
+      const top = head + r.phase * SP;
+      for (let k = Math.ceil((top - sMax - 25) / SP); k <= Math.floor((top - sMin + 25) / SP); k++) {
+        const s = top - k * SP;
+        if (s < 0 || s > r.len - 60) continue;
+        if (this.buses.some((b) => b.route && b.route.r === r && b.route.k === k)) continue;
+        const q = routeAt(r, s);
+        const d = Math.hypot(q.x - px, q.z - pz);
+        if (d < lo || d > hi) continue;
+        const L = this.laneAt(q.x, q.z, q.dx, q.dz);
+        const x = q.x - q.dz * L.lane, z = q.z + q.dx * L.lane;
+        if (this.world.elev && this.world.elev.near(x, z)) continue;
+        if (this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 24)) continue;
+        const type = Math.random() < (NEW_SHARE[r.ref] ?? 0.3) ? 'metro2_' + r.ref : 'metro';
+        const v = new Vehicle(this.world, type, x, z, Math.atan2(q.dz, q.dx));
+        v.driver = 'ai';
+        v.metro = true;
+        v.id = ++this.busId;
+        v.ai = { speed: 8, stuck: 0, lane: L.lane, major: L.major };
+        v.route = { r, s, k, i: q.i, lane: L.lane, want: L.lane, laneT: 1 };
+        v.dock = { st: 'cruise', s: null, last: null, scan: 0, t: 0 };
+        this.traffic.addVehicle(v);
+        this.buses.push(v);
+        if (!force) return v;
+      }
     }
     return null;
   }
@@ -561,9 +584,8 @@ export class CityLife {
     for (let i = this.buses.length - 1; i >= 0; i--) if (!this.traffic.vehicles.includes(this.buses[i]) || !this.buses[i].metro || this.buses[i].driver !== 'ai') this.buses.splice(i, 1);
     if ((this.timer -= dt) <= 0) {
       this.timer = 1.2;
-      if (this.buses.length < Math.round(this.maxBuses * Math.min(1, scale + 0.2))) {
-        this.spawnAny(px, pz);
-      }
+      this.maxNow = Math.round(this.maxBuses * Math.min(1, scale + 0.2));
+      if (this.buses.length < this.maxNow) this.spawnAny(px, pz);
     }
     this.updateStations(dt, px, pz, dens);
     this.updateWalkers(dt);
@@ -576,6 +598,7 @@ export class CityLife {
     return {
       buses: this.buses.length,
       routed: this.buses.filter((b) => b.route).map((b) => `${b.route.r.ref} ${b.type} ${Math.round(b.route.s)}/${Math.round(b.route.r.len)}`),
+      headway: this.headway,
       docked: this.buses.filter((b) => b.dock && b.dock.st === 'dwell').length,
       waiting: this.stations.reduce((n, s) => n + s.waiting.length, 0),
       park: this.park.length, walkers: this.walkers.length, areas: this.areas.length,

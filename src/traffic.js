@@ -353,7 +353,8 @@ export class Traffic {
         if (this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length < maxCars) this.spawnCar(px, pz);
         if (this.peds.length < maxPeds) this.spawnPed(px, pz);
       }
-      for (let k = 0; k < 6; k++) this.life.spawnAny(px, pz);
+      // los buses que según su horario ya van cerca (y los demás, como de costumbre)
+      for (let k = 0; k < 6; k++) this.life.spawnAny(px, pz, k === 0);
     }
     this.timer -= dt;
     if (this.timer <= 0) {

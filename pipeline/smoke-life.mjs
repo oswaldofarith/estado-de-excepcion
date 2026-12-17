@@ -37,7 +37,8 @@ const east = [], west = [];
 for (let x = -700; x <= 700; x += 25) east.push(x, 7);
 for (let x = 700; x >= -700; x -= 25) west.push(x, -7);
 const metroRoutes = [{ ref: 'T2', name: 'Prueba este', st: [0, 1, 2], p: east }, { ref: 'T1', name: 'Prueba oeste', st: [0, 1, 2], p: west }];
-const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes });
+const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes, metroHeadway: 30 });
+// (en esta primera parte pasa un bus cada 30 s para ver muchas paradas; la frecuencia real se prueba al final)
 const player = { pos: { x: 0, z: 40 }, vehicle: null };
 
 let bad = 0;
@@ -116,5 +117,35 @@ daynight.hour = 3;
 for (let k = 0; k < 30 * 40; k++) traffic.update(dt, player);
 console.log('a las 3 de la mañana:', JSON.stringify(traffic.stats()));
 if (traffic.stats().peds > 20) fail('de madrugada sigue la vereda llena');
+
+// frecuencia real: parado junto a la estación del medio, un bus de cada sentido cada 4 minutos
+daynight.hour = 10;
+for (const v of traffic.vehicles.slice()) if (v.metro) traffic.removeVehicle(v);
+traffic.life.headway = 240;
+player.pos.x = 0; player.pos.z = 40;
+const passes = { 'Prueba este': [], 'Prueba oeste': [] };
+const lastX = new Map();
+let sameRoute = 0;
+for (let k = 0; k < 30 * 60 * 11; k++) {
+  traffic.update(dt, player);
+  const T = k * dt;
+  const on = {};
+  for (const b of traffic.life.buses) {
+    if (!b.route) continue;
+    const nm = b.route.r.name;
+    on[nm] = (on[nm] || 0) + 1;
+    const px = lastX.get(b);
+    if (px != null && (nm === 'Prueba este' ? px < 0 && b.pos.x >= 0 : px > 0 && b.pos.x <= 0)) passes[nm].push(T);
+    lastX.set(b, b.pos.x);
+  }
+  for (const n in on) if (on[n] > 1) sameRoute++;
+}
+for (const [nm, ts] of Object.entries(passes)) {
+  const gaps = ts.slice(1).map((t, i) => t - ts[i]);
+  console.log(`frecuencia ${nm}: pasaron ${ts.length} buses en 11 min, cada ${gaps.map((g) => (g / 60).toFixed(1) + ' min').join(', ') || '-'}`);
+  if (ts.length < 2) fail(`casi no pasan buses (${nm})`);
+  for (const g of gaps) if (g < 180 || g > 300) fail(`un bus de ${nm} pasó a los ${(g / 60).toFixed(1)} min del anterior`);
+}
+if (sameRoute) fail('dos buses del mismo sentido a la vez en una avenida de 1,4 km');
 if (bad) process.exit(1);
 console.log('vida urbana: bien');
