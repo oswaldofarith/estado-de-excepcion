@@ -18,10 +18,10 @@ const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453
 
 // alturas: calzada 0.10–0.12 (world.js), acera 0.17 (bajita: los peatones caminan a nivel del suelo)
 const WALK = 1.7; // ancho de la acera a cada lado (world.js dibuja la franja base de w + 3.4)
-const Y_WALK = 0.17, Y_LIP = 0.178, Y_GUT = 0.125;
+const Y_WALK = 0.17, Y_LIP = 0.178;
 const C = {
-  walk: new THREE.Color('#c4bdae'), walk2: new THREE.Color('#cbc3b1'), walk3: new THREE.Color('#bab3a6'),
-  lip: new THREE.Color('#ebe7dc'), face: new THREE.Color('#d9d4c8'), gutter: new THREE.Color('#3b3d41'),
+  walk: new THREE.Color('#b3b4b0'), walk2: new THREE.Color('#bbbbb5'), walk3: new THREE.Color('#acaeaa'),
+  lip: new THREE.Color('#ebe7dc'), face: new THREE.Color('#d9d4c8'),
   pole: new THREE.Color('#7d8389'), poleDark: new THREE.Color('#4a4f55'), head: new THREE.Color('#6b7177'),
   lens: new THREE.Color('#fff6e2'), white: new THREE.Color('#ffffff'),
 };
@@ -313,10 +313,10 @@ export function addStreetDetail(roads, ctx) {
             while (j + 1 < sp0.length && ok[j + 1]) j++;
             if (j > i) {
               const sp = sp0.slice(i, j + 1), nrm = nrm0.slice(i, j + 1);
-              band(flat, sp, nrm, s * hw, s * (hw + 0.32), Y_GUT, C.gutter, hfn); // cuneta oscura junto al bordillo
-              face(flat, sp, nrm, s * (hw + 0.32), Y_GUT - 0.01, Y_LIP, -s, C.face, hfn);
-              band(flat, sp, nrm, s * (hw + 0.32), s * (hw + 0.56), Y_LIP, C.lip, hfn);
-              band(flat, sp, nrm, s * (hw + 0.56), s * (hw + WALK), Y_WALK, walkCol, hfn);
+              // la cuneta es la propia calzada; la cara del bordillo baja hasta ella (sin capas casi a la misma altura)
+              face(flat, sp, nrm, s * (hw + 0.02), 0.06, Y_LIP, -s, C.face, hfn);
+              band(flat, sp, nrm, s * (hw + 0.02), s * (hw + 0.26), Y_LIP, C.lip, hfn);
+              band(flat, sp, nrm, s * (hw + 0.26), s * (hw + WALK), Y_WALK, walkCol, hfn);
             }
             i = j + 1;
           }

@@ -20,6 +20,9 @@ const spots = [
   { key: 'kennedy-dia', q: 'en=-1823,-3641&hora=10' },
   { key: 'kennedy-noche', q: 'en=-1823,-3641&hora=21' },
   { key: 'metrovia-dia', q: 'en=metrovia&hora=15' },
+  { key: 'semaforo-dia', q: 'en=99,-727&hora=11' },
+  { key: 'semaforo-noche', q: 'en=99,-727&hora=21' },
+  { key: 'malecon-dia', q: 'en=739,-666&hora=16' },
   { key: 'baja-noche', q: 'en=seminario&hora=21', only: 'tel', extra: 'calidad=baja' },
 ];
 for (const size of sizes) {
