@@ -221,4 +221,21 @@ export function animateHero(g, speed, dt, turn = 0) {
   hd.rotation.z = -(sp.rotation.z + ch.rotation.z) * 0.7 + 0.01 * Math.sin(t * 0.6) * (1 - mv);
   hd.rotation.y = -(hips.rotation.y + sp.rotation.y + ch.rotation.y) * 0.8;
   hd.rotation.x = -u.lean * 0.5;
+
+  // pies en el suelo: mide el punto más bajo de los dos zapatos y sube o baja la cadera para que
+  // apoye; corriendo, entre pisada y pisada queda un instante en el aire
+  const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
+  hips.position.y += -low + rn * mv * 0.06 * pos(-Math.cos(2 * p));
+}
+
+// altura (en el modelo) del punto más bajo del zapato: talón o punta
+const _m = new THREE.Matrix4(), _p = new THREE.Vector3();
+const SOLE = [[-0.095, -0.103, 0], [0.215, -0.103, 0]];
+function soleY(bn, th, sh, ft) {
+  const hips = bn[B.hips];
+  hips.updateMatrix(); bn[th].updateMatrix(); bn[sh].updateMatrix(); bn[ft].updateMatrix();
+  _m.multiplyMatrices(hips.matrix, bn[th].matrix).multiply(bn[sh].matrix).multiply(bn[ft].matrix);
+  let y = Infinity;
+  for (const q of SOLE) y = Math.min(y, _p.set(q[0], q[1], q[2]).applyMatrix4(_m).y);
+  return y;
 }
