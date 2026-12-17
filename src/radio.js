@@ -563,7 +563,7 @@ export class Radio {
     if (!this.on || !this.ses || this.ctx.state !== 'running') { this.paint(); return; }
     // se programa por delante según cuánto tardan los cuadros, para que un teléfono lento no corte la música
     const gap = this.lastT !== undefined ? t - this.lastT : 0;
-    this.lastT = t;
+    this.lastT = t; this.gap = gap;
     this.schedule(t + clamp(Math.max(gap, dt) * 2.2 + 0.15, 0.3, 2.5));
     this.talkTick(t);
     this.paint();
