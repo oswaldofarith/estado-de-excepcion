@@ -1,0 +1,3 @@
+chunks 72 (regiones 0_-1 -1_-1 0_-2 -5_-19 -1_-3), 2.2 ms promedio, 14.1 ms el peor
+vértices {"flat":317648,"marks":17872,"sem":56880,"bulbs":38448,"pools":12784} paradas 4
+bien

@@ -1,0 +1,172 @@
+[
+  {
+    "file": "despues-pc-centro-dia",
+    "load_s": 54,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 101,
+    "programs": 37,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-centro-noche",
+    "load_s": 55,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 109,
+    "programs": 41,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-kennedy-dia",
+    "load_s": 51,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 82,
+    "programs": 32,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-kennedy-noche",
+    "load_s": 52,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 86,
+    "programs": 37,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-metrovia-dia",
+    "load_s": 55,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 117,
+    "programs": 42,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-semaforo-dia",
+    "load_s": 55,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 172,
+    "programs": 44,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-semaforo-noche",
+    "load_s": 52,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 173,
+    "programs": 48,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-malecon-dia",
+    "load_s": 51,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 106,
+    "programs": 37,
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-centro-dia",
+    "load_s": 40,
+    "calls": 75,
+    "triangles": 1452025,
+    "geometries": 80,
+    "programs": 16,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-centro-noche",
+    "load_s": 39,
+    "calls": 88,
+    "triangles": 1473397,
+    "geometries": 87,
+    "programs": 18,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-kennedy-dia",
+    "load_s": 39,
+    "calls": 68,
+    "triangles": 1390761,
+    "geometries": 67,
+    "programs": 15,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-kennedy-noche",
+    "load_s": 39,
+    "calls": 75,
+    "triangles": 1402163,
+    "geometries": 70,
+    "programs": 17,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-metrovia-dia",
+    "load_s": 48,
+    "calls": 87,
+    "triangles": 1658862,
+    "geometries": 81,
+    "programs": 21,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-semaforo-dia",
+    "load_s": 44,
+    "calls": 76,
+    "triangles": 1358618,
+    "geometries": 123,
+    "programs": 21,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-semaforo-noche",
+    "load_s": 43,
+    "calls": 80,
+    "triangles": 1370494,
+    "geometries": 124,
+    "programs": 22,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-malecon-dia",
+    "load_s": 36,
+    "calls": 91,
+    "triangles": 1359706,
+    "geometries": 82,
+    "programs": 16,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-baja-noche",
+    "load_s": 29,
+    "calls": 65,
+    "triangles": 1345971,
+    "geometries": 71,
+    "programs": 16,
+    "calidad": "baja",
+    "errors": []
+  }
+]
