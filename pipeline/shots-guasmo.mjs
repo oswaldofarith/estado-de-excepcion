@@ -31,9 +31,11 @@ const spots = [
   { key: 'fertisa', q: 'en=fertisa&hora=10' },
   { key: 'cia', q: 'en=bomberosguasmo&hora=10' },
 ];
-
+// SOLO=andec,puerto captura solo esos lugares
+const solo = (process.env.SOLO || '').split(',').filter(Boolean);
 for (const size of sizes) {
   for (const spot of spots) {
+    if (solo.length && !solo.includes(spot.key)) continue;
     if (size.name === 'tel' && !spot.tel) continue;
     const ctx = await browser.newContext(size);
     const page = await ctx.newPage();
@@ -75,7 +77,26 @@ for (const size of sizes) {
         await page.waitForTimeout(4000);
         await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-muelle.png` });
       }
-      report.push({ file, seen, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
+      // qué sitios hechos a mano hay cerca y cuáles ya se armaron (con su caja y cuántas mallas)
+      const sites = await page.evaluate(() => {
+        const g = window.__gye, n = g.landmarks.north, p = g.player.pos, out = [];
+        for (const s of n.sites) {
+          const d = Math.hypot(s.x - p.x, s.z - p.z) - s.r;
+          if (d > n.near) continue;
+          let meshes = 0, box = null;
+          if (s.obj) {
+            s.obj.traverse((m) => { if (m.isMesh) meshes++; });
+            const b = new s.obj.position.constructor(), B = new s.obj.position.constructor();
+            try { const bb = { min: b.set(Infinity, Infinity, Infinity), max: B.set(-Infinity, -Infinity, -Infinity) };
+              s.obj.traverse((m) => { if (m.isMesh && m.geometry) { m.geometry.computeBoundingBox(); const q = m.geometry.boundingBox; bb.min.min(q.min); bb.max.max(q.max); } });
+              box = [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z].map(Math.round);
+            } catch (e) { box = String(e); }
+          }
+          out.push({ k: s.key, d: Math.round(d), built: !!s.obj, inScene: !!(s.obj && s.obj.parent), meshes, box });
+        }
+        return out.sort((a, b) => a.d - b.d).slice(0, 25);
+      });
+      report.push({ file, seen, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${prefix}${size.name}-${spot.key}`, failed: String(e), errors });
     }

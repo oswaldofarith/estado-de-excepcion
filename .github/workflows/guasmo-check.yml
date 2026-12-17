@@ -4,6 +4,10 @@ name: Guasmo Sur y puerto (capturas)
 # pantalla, en computadora y teléfono. Las capturas y el resumen quedan en la rama «capturas-guasmo».
 on:
   workflow_dispatch:
+    inputs:
+      solo:
+        description: 'lugares separados por coma (vacío: todos)'
+        default: ''
   push:
     branches: [guasmo-sur]
 
@@ -32,7 +36,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          node pipeline/shots-guasmo.mjs capturas
+          SOLO="${{ github.event_name == 'push' && 'andec,puerto,cartonera,planetario' || inputs.solo }}" node pipeline/shots-guasmo.mjs capturas
       - name: Guardar capturas en la rama capturas-guasmo
         if: always()
         run: |
