@@ -113,8 +113,8 @@ async function boot() {
     const q = home.r, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
     spawn.x = q.x + nx * s * (q.w / 2 + 1.8); spawn.z = q.z + nz * s * (q.w / 2 + 1.8);
     face = { x: home.b.x, z: home.b.z };
-    // el Deepal S05 estacionado en esta orilla, un poco atrás, fuera de las vallas y los conos del retén
-    home.car0 = [-6.5, -10, -3.5, -14].map((u) => ({ x: q.x + nx * s * (q.w / 2 - 1.3) + ux * u, z: q.z + nz * s * (q.w / 2 - 1.3) + uz * u, a: q.a }));
+    // el Deepal S05 estacionado en esta orilla, al lado del personaje, entre el policía del retén y la esquina
+    home.car0 = [-1.5, -6.5, -10].map((u) => ({ x: q.x + nx * s * (q.w / 2 - 1.3) + ux * u, z: q.z + nz * s * (q.w / 2 - 1.3) + uz * u, a: q.a }));
     startHome = true;
   }
   // ?en=faro (o cualquier lugar de la lista), ?en=<cerro> o ?en=x,z para empezar en otro punto
