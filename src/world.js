@@ -679,6 +679,7 @@ export class World {
     // --- edificios ---
     ch.segs = new Map();
     ch.solid = [];
+    const gen = []; // casas y locales con fachada genérica (barrio.js les pone rótulos, grafitis y acometidas)
     for (const b of d.buildings) {
       let cx = 0, cz = 0, bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
       const n = b.p.length / 2;
@@ -726,6 +727,7 @@ export class World {
           const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); if (!e) return null; const q = distToEdge(e, cx, cz); return { x: q.px, z: q.pz }; };
           addFacadeBuilding(builds, roofs, b, base, top, cx, cz, look, this.facadeQ, road);
           if (b.s) addStorefront(builds, b, base, cx, cz);
+          gen.push({ b, base, top, cx, cz });
         }
       }
       if (!b.r && !noSolid) {
@@ -747,7 +749,7 @@ export class World {
     };
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
-    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1 });
+    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, isFree: (x, z) => !this.isExcluded(x, z) });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1);
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
