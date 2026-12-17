@@ -34,7 +34,9 @@ for (const m of MODELS) for (const t of [m.id, m.id + '_tx']) {
   releaseCarMesh(v);
 }
 console.log('triángulos del carro más pesado:', maxTri, '(' + maxName + ')');
-if (maxTri > 900) fail('un carro tiene demasiados triángulos para el celular');
+// Con faros, parrilla, calaveras y aros propios de cada modelo, un carro pesa alrededor de mil
+// triángulos: con unos 30 carros cerca son ~36 mil, poco al lado de la ciudad (más de un millón).
+if (maxTri > 1200) fail('un carro tiene demasiados triángulos para el celular');
 
 // colores
 const N = 3000, neutral = new Set(['#f3f3f0', '#16181b', '#6d7378', '#b9bec3']);

@@ -166,6 +166,16 @@ function edgePanel(b, e0, e1, hw0, hw1, t0, t1, inset, off, color) {
 }
 const bx = (b, x, y, z, sx, sy, sz, c, ry = 0, rx = 0, rz = 0) => b.addGeometry(PRIM.box, M(x, y, z, sx, sy, sz, ry, rx, rz), c);
 const both = (fn) => { fn(1); fn(-1); };
+// piezas planas de una sola cara: lo que solo se ve de un lado no necesita una caja (12 triángulos)
+const FLAT = {
+  disk12: new THREE.CircleGeometry(0.5, 12), disk8: new THREE.CircleGeometry(0.5, 8),
+  ring12: new THREE.RingGeometry(0.41, 0.5, 12, 1), tube12: new THREE.CylinderGeometry(0.5, 0.5, 1, 12, 1, true),
+  quad: new THREE.PlaneGeometry(1, 1),
+};
+// mirando al costado s (+z o -z), girada rz dentro de su plano
+const sideFlat = (b, geo, x, y, z, sx, sy, s, c, rz = 0) => b.addGeometry(geo, M(x, y, z, sx, sy, 1, s > 0 ? 0 : Math.PI, 0, s > 0 ? rz : Math.PI - rz), c);
+// mirando hacia adelante (dir 1) o hacia atrás (dir -1)
+const endFlat = (b, x, y, z, w, h, c, dir = 1) => b.addGeometry(FLAT.quad, M(x, y, z, w, h, 1, dir * Math.PI / 2), c);
 
 // ---------- casco ----------
 export function buildCarBody(m, color, taxi) {
@@ -243,7 +253,7 @@ export function buildCarBody(m, color, taxi) {
   // costados: guardafangos oscuros, plástico, líneas de puertas, manillas
   const arch = g.clad || big ? PLASTIC : '#1a1a1c';
   for (const x of [fxw, rxw]) both((s) => {
-    b.addGeometry(PRIM.cyl16, M(x, r + 0.02, s * (halfLow + 0.004), r * 2.32, 0.012, r * 2.32, 0, Math.PI / 2), arch);
+    sideFlat(b, FLAT.disk12, x, r + 0.02, s * (halfLow + 0.004), r * 2.32, r * 2.32, s, arch);
     if (g.flares) bx(b, x, r * 1.95 + 0.04, s * (halfLow + 0.03), r * 2.5, 0.08, 0.07, PLASTIC);
   });
   if (g.clad) both((s) => bx(b, (fxw + rxw) / 2, cl + 0.09, s * (halfLow - 0.01), fxw - rxw - r * 2.1, 0.14, 0.04, PLASTIC));
@@ -253,7 +263,7 @@ export function buildCarBody(m, color, taxi) {
   const doorF = xf - 0.04;
   const doorM = win[1][0] - (win[1][0] - win[0][0]) * 0.47;
   const doorR = pk ? xr + 0.05 : sil === 's' || sil === 'f' ? win[0][0] + 0.08 : Math.min(win[0][0] + 0.1, rxw + r + 0.12);
-  const lineAt = (x) => both((s) => bx(b, x, (doorTop + doorBot) / 2, s * (halfLow + 0.002), 0.012, doorTop - doorBot, 0.012, DARK));
+  const lineAt = (x) => both((s) => sideFlat(b, FLAT.quad, x, (doorTop + doorBot) / 2, s * (halfLow + 0.006), 0.014, doorTop - doorBot, s, DARK));
   lineAt(doorF); lineAt(doorM); lineAt(doorR);
   const handle = m.ev ? paint : g.chrome ? CHROME : paint === '#16181b' ? '#2a2c2f' : DARK;
   for (const x of [doorM + 0.18, doorR + 0.2]) both((s) => bx(b, x, belt - 0.11, s * (halfLow - 0.002), 0.16, 0.035, 0.03, handle));
@@ -349,7 +359,7 @@ function front(b, m, d, g, paint, fz) {
     case 'cascade': {
       const h = gTop - faceLo - 0.02, y = faceLo + 0.02 + h / 2;
       bx(b, fx - 0.01, y, 0, 0.03, h, gw, DARK);
-      for (let k = 0; k < 5; k++) for (let j = -3; j <= 3; j++) bx(b, fx + 0.004, y + h / 2 - (k + 0.5) * (h / 5), j * gw / 8, 0.012, 0.025, 0.05, '#4a4e53');
+      for (let k = 0; k < 5; k++) for (let j = -3; j <= 3; j++) endFlat(b, fx + 0.01, y + h / 2 - (k + 0.5) * (h / 5), j * gw / 8, 0.05, 0.025, '#4a4e53');
       break;
     }
     case 'dual': {
@@ -375,7 +385,7 @@ function front(b, m, d, g, paint, fz) {
   // parachoques cromado o negro abajo en las camionetas
   if (pk) bx(b, X + 0.02, faceLo - 0.02, 0, 0.08, 0.12, tw - 0.1, g.gr === 'bars' ? CHROME : PLASTIC);
   // placa (sin letras)
-  bx(b, fx + 0.008, faceLo + 0.12, 0, 0.02, 0.12, 0.38, PLATE);
+  endFlat(b, fx + 0.02, faceLo + 0.12, 0, 0.38, 0.12, PLATE);
 }
 
 function rear(b, m, d, g, paint) {
@@ -390,7 +400,7 @@ function rear(b, m, d, g, paint) {
   bx(b, -X + 0.07, cl + 0.08, 0, 0.16, 0.12, tw - 0.3, big || pk ? PLASTIC : '#2b2c2f');
   if (pk) bx(b, -X - 0.02, faceLo - 0.02, 0, 0.08, 0.12, tw - 0.1, g.gr === 'bars' ? CHROME : PLASTIC);
   const plateY = pk ? (bedFloor + belt) / 2 - 0.05 : faceLo + 0.16;
-  bx(b, rx + 0.004, plateY, 0, 0.02, 0.12, 0.38, PLATE);
+  endFlat(b, rx - 0.008, plateY, 0, 0.38, 0.12, PLATE, -1);
   if (!m.ev) b.addGeometry(PRIM.cyl8, M(-X - 0.01, cl + 0.08, tw * 0.3, 0.07, 0.12, 0.07, 0, 0, Math.PI / 2), '#6b6f73');
   if (!pk && m.sil !== 's' && m.sil !== 'f') bx(b, rx + 0.004, top + 0.16, 0, 0.02, 0.025, 0.12, PLASTIC); // limpiaparabrisas trasero
 }
@@ -399,32 +409,31 @@ function wheels(b, m, d, g, taxi) {
   const { r, fxw, rxw, W } = d;
   const style = taxi ? 'steel' : g.wh;
   const face = style === 'steel' ? '#8d9196' : style === 'aero' ? '#4a4e54' : m.ev ? '#3d4146' : CHROME;
+  const spoked = style === 'multi' || style === 'five';
   for (const x of [fxw, rxw]) both((s) => {
+    // llanta: banda de rodadura y los dos flancos
     const zt = s * (W / 2 - 0.11);
-    b.addGeometry(PRIM.cyl16, M(x, r, zt, r * 2, 0.22, r * 2, 0, Math.PI / 2), TIRE);
-    const zf = s * (W / 2 + 0.004);
-    const rr = r * 0.72;
-    b.addGeometry(PRIM.cyl16, M(x, r, zf, rr * 2, 0.02, rr * 2, 0, Math.PI / 2), style === 'multi' || style === 'five' ? '#2a2c30' : face);
-    if (style === 'multi' || style === 'five') {
+    b.addGeometry(FLAT.tube12, M(x, r, zt, r * 2, 0.22, r * 2, 0, Math.PI / 2), TIRE);
+    sideFlat(b, FLAT.disk12, x, r, zt + s * 0.11, r * 2, r * 2, s, TIRE);
+    sideFlat(b, FLAT.disk12, x, r, zt - s * 0.11, r * 2, r * 2, -s, TIRE);
+    // aro
+    const zf = s * (W / 2 + 0.004), rr = r * 0.72;
+    sideFlat(b, FLAT.disk12, x, r, zf, rr * 2, rr * 2, s, spoked ? '#2a2c30' : face);
+    if (spoked) {
       const n = style === 'multi' ? 10 : 5, w = style === 'multi' ? 0.035 : 0.07;
       for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2;
-        b.addGeometry(PRIM.box, M(x + Math.cos(a) * rr * 0.5, r + Math.sin(a) * rr * 0.5, zf + s * 0.008, rr, w, 0.02, 0, 0, a), face);
+        sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * 0.5, r + Math.sin(a) * rr * 0.5, zf + s * 0.008, rr * 0.98, w, s, face, a);
       }
-      b.addGeometry(PRIM.cyl16, M(x, r, zf + s * 0.008, rr * 2.02, 0.012, rr * 2.02, 0, Math.PI / 2), face === CHROME ? '#8e9398' : face); // borde del aro
-      b.addGeometry(PRIM.cyl16, M(x, r, zf + s * 0.012, rr * 1.84, 0.014, rr * 1.84, 0, Math.PI / 2), '#2a2c30');
-      for (let k = 0; k < n; k++) {
-        const a = (k / n) * Math.PI * 2;
-        b.addGeometry(PRIM.box, M(x + Math.cos(a) * rr * 0.5, r + Math.sin(a) * rr * 0.5, zf + s * 0.018, rr * 0.96, w, 0.014, 0, 0, a), face);
-      }
+      sideFlat(b, FLAT.ring12, x, r, zf + s * 0.005, rr * 2.02, rr * 2.02, s, face === CHROME ? '#8e9398' : face); // borde del aro
     } else if (style === 'aero') {
-      b.addGeometry(PRIM.cyl16, M(x, r, zf + s * 0.008, rr * 1.5, 0.012, rr * 1.5, 0, Math.PI / 2), '#6c7178');
-      for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4; b.addGeometry(PRIM.box, M(x + Math.cos(a) * rr * 0.55, r + Math.sin(a) * rr * 0.55, zf + s * 0.014, rr * 0.5, 0.03, 0.01, 0, 0, a + 0.6), '#2a2c30'); }
+      sideFlat(b, FLAT.disk12, x, r, zf + s * 0.005, rr * 1.5, rr * 1.5, s, '#6c7178');
+      for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4; sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * 0.55, r + Math.sin(a) * rr * 0.55, zf + s * 0.009, rr * 0.5, 0.03, s, '#2a2c30', a + 0.6); }
     } else {
       // de lata con tapacubo: ranuras oscuras
-      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.addGeometry(PRIM.box, M(x + Math.cos(a) * rr * 0.66, r + Math.sin(a) * rr * 0.66, zf + s * 0.008, 0.07, 0.03, 0.01, 0, 0, a), '#3b3e42'); }
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * 0.66, r + Math.sin(a) * rr * 0.66, zf + s * 0.005, 0.07, 0.03, s, '#3b3e42', a); }
     }
-    b.addGeometry(PRIM.cyl8, M(x, r, zf + s * 0.022, rr * 0.36, 0.012, rr * 0.36, 0, Math.PI / 2), style === 'steel' ? '#a9adb1' : '#25272a');
+    sideFlat(b, FLAT.disk8, x, r, zf + s * 0.012, rr * 0.36, rr * 0.36, s, style === 'steel' ? '#a9adb1' : '#25272a');
   });
 }
 
