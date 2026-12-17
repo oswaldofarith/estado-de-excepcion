@@ -1,0 +1,1657 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-17T00:42:13Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 600335664,
+  "lat": -2.2140220,
+  "lon": -79.9385365,
+  "tags": {
+    "amenity": "fire_station",
+    "check_date": "2026-09-12",
+    "name": "Benemerito Cuerpo De Bomberos Cuartel 7 Luis Villacreses Moscoso"
+  }
+},
+{
+  "type": "node",
+  "id": 600335696,
+  "lat": -2.2048423,
+  "lon": -79.9281167,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Benemerito Cuerpo De Bomberos Cuartel 3 Coronel Aurelio Carrera"
+  }
+},
+{
+  "type": "node",
+  "id": 600898876,
+  "lat": -2.2449774,
+  "lon": -79.9065520,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Benemerito Cuerpo De Bomberos Cuartel 49 Perseverancia"
+  }
+},
+{
+  "type": "node",
+  "id": 600898926,
+  "lat": -2.2482209,
+  "lon": -79.8801155,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:postcode": "090107",
+    "addr:street": "cuerpo de bonberp",
+    "amenity": "fire_station",
+    "name": "Benemerito Cuerpo De Bomberos Cuartel 34 Jefe Enrique Villacis Paez"
+  }
+},
+{
+  "type": "node",
+  "id": 760591588,
+  "lat": -2.1911906,
+  "lon": -79.8837649,
+  "tags": {
+    "addr:street": "Boulevard 9 de Octubre",
+    "amenity": "fire_station",
+    "name": "Compañía Nº 11 (9 de Octubre)",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 760591589,
+  "lat": -2.1928149,
+  "lon": -79.8948908,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuartel Nº 2"
+  }
+},
+{
+  "type": "node",
+  "id": 760591590,
+  "lat": -2.1924950,
+  "lon": -79.8813101,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Compañía Nº 2 (Salamandra)"
+  }
+},
+{
+  "type": "node",
+  "id": 764607417,
+  "lat": -2.2056665,
+  "lon": -79.8846968,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "GRAL. ELOY ALFARO DELGADO Y PEDRO VICENTE MALDONADO",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 16 ECUADOR"
+  }
+},
+{
+  "type": "node",
+  "id": 774432267,
+  "lat": -2.1963303,
+  "lon": -79.9165612,
+  "tags": {
+    "amenity": "fire_station",
+    "check_date": "2026-09-04",
+    "name": "Cuartel 4"
+  }
+},
+{
+  "type": "node",
+  "id": 1768864464,
+  "lat": -2.1731403,
+  "lon": -79.8531048,
+  "tags": {
+    "amenity": "fire_station",
+    "designation": "Cuerpos de Bomberos",
+    "name": "Bomberos",
+    "source": "bing"
+  }
+},
+{
+  "type": "node",
+  "id": 2544299527,
+  "lat": -2.1431300,
+  "lon": -79.8882365,
+  "tags": {
+    "name": "Estación de bomberos"
+  }
+},
+{
+  "type": "node",
+  "id": 3066006560,
+  "lat": -2.2040953,
+  "lon": -79.8973800,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "José Mascote",
+    "fee": "no",
+    "name": "Museo del Bombero \"Félix Luque Plata\"",
+    "opening_hours": "Mo-Fr 09:00-16:00",
+    "phone": "(593-4) 230 3572",
+    "tourism": "museum"
+  }
+},
+{
+  "type": "node",
+  "id": 4253850190,
+  "lat": -2.1434360,
+  "lon": -79.8880868,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuartel No. 13 \"Crnel. Luis Hidalgo Vernaza\" - BCBG",
+    "opening_hours": "24/7",
+    "operator": "Benemérito Cuerpo de Bomberos de Guayaquil"
+  }
+},
+{
+  "type": "node",
+  "id": 4303250198,
+  "lat": -2.1981055,
+  "lon": -79.8813328,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Benemerito Cuerpo de Bomberos de Guayaquil",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "node",
+  "id": 4418315491,
+  "lat": -2.2188358,
+  "lon": -79.9094773,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "ALBERTO GUERRERO MARTÍNEZ Y CALLE A",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 29 JEFE RUMBEA"
+  }
+},
+{
+  "type": "node",
+  "id": 5213494629,
+  "lat": -2.0429164,
+  "lon": -79.8735392,
+  "tags": {
+    "addr:postcode": "090103",
+    "addr:street": "Avenida León Febres Cordero",
+    "amenity": "fire_station",
+    "name": "parque de ferrara",
+    "opening_hours": "Mo-Su 06:00-22:00"
+  }
+},
+{
+  "type": "node",
+  "id": 5241868370,
+  "lat": -2.1816624,
+  "lon": -79.8916489,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuartel No. 1 \"Crnel. Geo Chambers Vivero\"",
+    "opening_hours": "24/7",
+    "source": "in situ survey Nov 2017 jose_ecu"
+  }
+},
+{
+  "type": "node",
+  "id": 5241874837,
+  "lat": -2.1829474,
+  "lon": -79.8774717,
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Compañía Nº 47",
+    "opening_hours": "24/7",
+    "source": "in situ survey Nov 2017 jose_ecu"
+  }
+},
+{
+  "type": "node",
+  "id": 5862650098,
+  "lat": -2.0689108,
+  "lon": -79.9129771,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Autopista Narcisa de Jesús",
+    "amenity": "fire_station",
+    "email": "dtfbcbg@outlook.es",
+    "name": "Cuartel Metrópolis N°17",
+    "opening_hours": "Mo-Su 00:00-23:59"
+  }
+},
+{
+  "type": "node",
+  "id": 6821279396,
+  "lat": -2.0544424,
+  "lon": -79.8827570,
+  "tags": {
+    "addr:city": "La Aurora",
+    "addr:street": "Ricardo Paredes",
+    "amenity": "fire_station",
+    "name": "Bomberos Daule cuartel 3"
+  }
+},
+{
+  "type": "node",
+  "id": 9702213319,
+  "lat": -2.1831315,
+  "lon": -79.8771018,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Malecón Simón Bolívar",
+    "alt_name": "Planta Proveedora de Agua",
+    "name": "Museo del Benemérito Cuerpo de Bomberos de Guayaquil",
+    "source": "Reconocimiento cartográfico por KG 2016",
+    "tourism": "museum"
+  }
+},
+{
+  "type": "node",
+  "id": 10186533247,
+  "lat": -2.0864678,
+  "lon": -79.9586980,
+  "tags": {
+    "addr:city": "GUAYAQUIL",
+    "addr:street": "VÍA A LAS IGUANAS",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 17 BELISARIO GONZALEZ"
+  }
+},
+{
+  "type": "node",
+  "id": 12697603063,
+  "lat": -2.1953871,
+  "lon": -79.8853159,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "ANTONIO JOSÈ DE SUCRE ENTRE FRANCISCO GARCIA AVILÈS Y BOYACÀ",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 12 AVILES"
+  }
+},
+{
+  "type": "node",
+  "id": 12697670896,
+  "lat": -2.1900613,
+  "lon": -79.8891600,
+  "tags": {
+    "addr:street": "QUITO Y 9 DE OCTUBRE",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 18 ASPIAZU"
+  }
+},
+{
+  "type": "node",
+  "id": 12697674208,
+  "lat": -2.1122808,
+  "lon": -79.9330347,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "KM. 9.5 VÍA A DAULE (BRENTAG)",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 41 CRNL. JUAN YCAZA LAFORGUE"
+  }
+},
+{
+  "type": "node",
+  "id": 12697695583,
+  "lat": -2.0685282,
+  "lon": -79.9300919,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "PASCUALES CALLE PORTOVIEJO ENTRE MONTECRISTI Y PUNÀ",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 32 PATRIA"
+  }
+},
+{
+  "type": "node",
+  "id": 12697713882,
+  "lat": -2.2338104,
+  "lon": -79.9016105,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "CDLA. HUANCAVILCA : AV. REMIGIO CRESPO TORAL Y SIXTO DURÀN BORRERO",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 30 CRNEL. GENARO CUCALON JIMENEZ"
+  }
+},
+{
+  "type": "node",
+  "id": 12697713903,
+  "lat": -2.1065607,
+  "lon": -79.9613798,
+  "tags": {
+    "addr:city": "GUAYAQUIL",
+    "addr:street": "COOP. FLOR DE BASTIÓN BLOQUE 1 (AVENIDA MODESTO LUQUE)",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 20 COMERCIO"
+  }
+},
+{
+  "type": "node",
+  "id": 12697747956,
+  "lat": -2.1436510,
+  "lon": -79.8808634,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "INSTALACIONES DEL TERMINAL TERRESTRE",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 46 GUAYAQUIL INDEPENDIENTE"
+  }
+},
+{
+  "type": "node",
+  "id": 12697784704,
+  "lat": -2.2021250,
+  "lon": -79.8867313,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "LEÓN DE FEBRES CORDERO Y TNTE. CACIQUE HILARIO ALVAREZ",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 42 CRNEL. JAIME CUCALON DE ICAZA"
+  }
+},
+{
+  "type": "node",
+  "id": 12697787266,
+  "lat": -2.1981072,
+  "lon": -79.8810888,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "MALECÓN SIMÓN BOLIVAR ENTRE MEJIA Y CALDERÓN",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 47 JEFE ENRIQUE BAQUERIZO MORENO"
+  }
+},
+{
+  "type": "node",
+  "id": 12697815282,
+  "lat": -2.2463251,
+  "lon": -79.9116436,
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "\"INSTALACIONES DEL PARQUE RECREACIONAL VIERNES SANTO\"",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 49 PERSEVERANCIA"
+  }
+},
+{
+  "type": "node",
+  "id": 13837728153,
+  "lat": -2.2779475,
+  "lon": -79.8892435,
+  "tags": {
+    "name": "Cuartel Sur - Policia Nacional",
+    "place": "quarter"
+  }
+},
+{
+  "type": "way",
+  "id": 35413270,
+  "center": {
+    "lat": -2.1759830,
+    "lon": -79.9424081
+  },
+  "tags": {
+    "access": "no",
+    "bicycle": "no",
+    "foot": "no",
+    "highway": "primary",
+    "horse": "no",
+    "lanes": "2",
+    "maxspeed": "70",
+    "motor_vehicle": "no",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 47070303,
+  "center": {
+    "lat": -2.2023362,
+    "lon": -79.9087709
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "BCBG Cuartel 9 Jefe José Vergara"
+  }
+},
+{
+  "type": "way",
+  "id": 75368138,
+  "center": {
+    "lat": -2.1623930,
+    "lon": -79.9292614
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 75368139,
+  "center": {
+    "lat": -2.1651719,
+    "lon": -79.9332596
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 75368145,
+  "center": {
+    "lat": -2.1633477,
+    "lon": -79.9313317
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 75368154,
+  "center": {
+    "lat": -2.1634435,
+    "lon": -79.9312267
+  },
+  "tags": {
+    "bridge": "yes",
+    "highway": "primary",
+    "lanes": "3",
+    "layer": "1",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 75368155,
+  "center": {
+    "lat": -2.1665768,
+    "lon": -79.9333214
+  },
+  "tags": {
+    "alt_name": "Calle 14;Avenida Primera",
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 172986661,
+  "center": {
+    "lat": -2.1623943,
+    "lon": -79.9264349
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida del Bombero",
+    "amenity": "fire_station",
+    "building": "yes",
+    "check_date": "2026-09-07",
+    "name": "Cuartel Nº 5 Coronel Vicente Adúm Antón",
+    "note": "Benemerito Cuerpo De Bomberos Cuartel 5 Coronel Vicente Adum Anton",
+    "operator": "Bomberos de Guayaquil",
+    "source": "in situ survey Nov 2017 jose_ecu"
+  }
+},
+{
+  "type": "way",
+  "id": 173484356,
+  "center": {
+    "lat": -2.1810076,
+    "lon": -79.9430711
+  },
+  "tags": {
+    "bicycle": "yes",
+    "foot": "yes",
+    "highway": "cycleway",
+    "name": "Ciclovia Avenida del Bombero",
+    "oneway": "no",
+    "segregated": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 187445379,
+  "center": {
+    "lat": -2.1631599,
+    "lon": -79.9306678
+  },
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 187445382,
+  "center": {
+    "lat": -2.1767274,
+    "lon": -79.9429385
+  },
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 206877958,
+  "center": {
+    "lat": -2.1831111,
+    "lon": -79.8771325
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Museo del Bombero"
+  }
+},
+{
+  "type": "way",
+  "id": 383496430,
+  "center": {
+    "lat": -2.1730522,
+    "lon": -79.9402529
+  },
+  "tags": {
+    "foot": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 383496432,
+  "center": {
+    "lat": -2.1655335,
+    "lon": -79.9334285
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 383496433,
+  "center": {
+    "lat": -2.1675099,
+    "lon": -79.9350025
+  },
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 383503565,
+  "center": {
+    "lat": -2.1731170,
+    "lon": -79.9401761
+  },
+  "tags": {
+    "foot": "no",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 383503568,
+  "center": {
+    "lat": -2.1759604,
+    "lon": -79.9425356
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 383794582,
+  "center": {
+    "lat": -2.1793160,
+    "lon": -79.9450551
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "4",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 388594292,
+  "center": {
+    "lat": -2.1632222,
+    "lon": -79.9248649
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "40",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "sidewalk:both": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 429940487,
+  "center": {
+    "lat": -2.2092131,
+    "lon": -79.9003919
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "building": "yes",
+    "name": "Cuartel #6 Crnl. Maio Vernaza Requena",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 430823855,
+  "center": {
+    "lat": -2.1787371,
+    "lon": -79.9450265
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Avenida del Bombero",
+    "amenity": "fuel",
+    "building": "roof",
+    "check_date:opening_hours": "2026-09-20",
+    "compressed_air": "yes",
+    "name": "Primax Av. Del Bombero",
+    "opening_hours:signed": "no",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 430838330,
+  "center": {
+    "lat": -2.1621398,
+    "lon": -79.9270428
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "40",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 431091313,
+  "center": {
+    "lat": -2.1900939,
+    "lon": -79.8890524
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "QUITO Y 9 DE OCTUBRE",
+    "amenity": "fire_station",
+    "building": "yes",
+    "name": "COMPAÑÍA # 18 ASPIAZU",
+    "source": "Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 431098022,
+  "center": {
+    "lat": -2.0627649,
+    "lon": -79.8717108
+  },
+  "tags": {
+    "addr:city": "Samborondón",
+    "addr:street": "Vía Samborondón",
+    "amenity": "fire_station",
+    "building": "yes",
+    "name": "Cuerpo de Bomberos de Samborondón",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 432169943,
+  "center": {
+    "lat": -2.1860970,
+    "lon": -79.8287314
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuerpo de Bomberos - Durán - CUARTEL #6 \"GRAL. ELOY ALFARO\"",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 432411036,
+  "center": {
+    "lat": -2.1759272,
+    "lon": -79.9425742
+  },
+  "tags": {
+    "alt_name": "Calle 14",
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 432471662,
+  "center": {
+    "lat": -2.1909586,
+    "lon": -79.8826270
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Alfredo Baquerizo Moreno",
+    "building": "commercial",
+    "name": "Edificio Tecnico Bomberil",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 432593608,
+  "center": {
+    "lat": -2.1905142,
+    "lon": -79.8833538
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Tnte Gregorio Escobedo",
+    "amenity": "fire_station",
+    "building": "yes",
+    "name": "Benemerito Cuerpo de Bomberos de Guayaquil",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 433302249,
+  "center": {
+    "lat": -2.2488533,
+    "lon": -79.8814478
+  },
+  "tags": {
+    "addr:street": "Rita Lecumberri",
+    "amenity": "fire_station",
+    "building": "yes",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 434023563,
+  "center": {
+    "lat": -2.1817236,
+    "lon": -79.8916229
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Ramón Flores O.",
+    "amenity": "fire_station",
+    "building": "yes",
+    "name": "Cuartel Nº 1 Geo Chambers Vivero",
+    "operator": "Benemerito Cuerpo de Bomberos de Guayaquil",
+    "source": "Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "way",
+  "id": 434173230,
+  "center": {
+    "lat": -2.1720268,
+    "lon": -79.9395884
+  },
+  "tags": {
+    "alt_name": "Calle 14",
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 434211314,
+  "center": {
+    "lat": -2.1626760,
+    "lon": -79.9295753
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 434211321,
+  "center": {
+    "lat": -2.1718412,
+    "lon": -79.9393299
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 434416818,
+  "center": {
+    "lat": -2.2724894,
+    "lon": -79.9030848
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuerpo de Bomberos de Guayaquil"
+  }
+},
+{
+  "type": "way",
+  "id": 541307841,
+  "center": {
+    "lat": -2.1673785,
+    "lon": -79.9355220
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 548143495,
+  "center": {
+    "lat": -2.1722160,
+    "lon": -79.9393541
+  },
+  "tags": {
+    "highway": "secondary",
+    "lanes": "3",
+    "maxspeed": "50",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 548143496,
+  "center": {
+    "lat": -2.1740726,
+    "lon": -79.9407983
+  },
+  "tags": {
+    "highway": "secondary",
+    "lanes": "3",
+    "maxspeed": "50",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 548143497,
+  "center": {
+    "lat": -2.1792254,
+    "lon": -79.9448122
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "5",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 632238780,
+  "center": {
+    "lat": -2.2779176,
+    "lon": -79.8892190
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "3° Pasaje 11h Se",
+    "amenity": "police",
+    "building": "yes",
+    "layer": "1",
+    "name": "Cuartel Sur de la Policia Nacional",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 683235601,
+  "center": {
+    "lat": -2.1620211,
+    "lon": -79.9269440
+  },
+  "tags": {
+    "alt_name": "Calle 14",
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 894221241,
+  "center": {
+    "lat": -2.1729862,
+    "lon": -79.9403320
+  },
+  "tags": {
+    "alt_name": "Calle 14",
+    "foot": "no",
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "30",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 894223382,
+  "center": {
+    "lat": -2.1677314,
+    "lon": -79.9357044
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 894223383,
+  "center": {
+    "lat": -2.1682117,
+    "lon": -79.9363131
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 894223384,
+  "center": {
+    "lat": -2.1697291,
+    "lon": -79.9376293
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 894223385,
+  "center": {
+    "lat": -2.1683937,
+    "lon": -79.9363414
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 894223386,
+  "center": {
+    "lat": -2.1709520,
+    "lon": -79.9384519
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 895688141,
+  "center": {
+    "lat": -2.1629202,
+    "lon": -79.9304334
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1110585214,
+  "center": {
+    "lat": -2.1915032,
+    "lon": -79.8836344
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "9 DE OCTUBRE Y TNTE. CRNL. GREGORIO ESCOBEDO",
+    "building": "fire_station",
+    "height": "11",
+    "name": "COMPAÑÍA # 11 NUEVE DE OCTUBRE"
+  }
+},
+{
+  "type": "way",
+  "id": 1171000885,
+  "center": {
+    "lat": -2.0510096,
+    "lon": -79.8799681
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Bomberos"
+  }
+},
+{
+  "type": "way",
+  "id": 1180706655,
+  "center": {
+    "lat": -2.1732931,
+    "lon": -79.9403128
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1180706656,
+  "center": {
+    "lat": -2.1731875,
+    "lon": -79.9400891
+  },
+  "tags": {
+    "foot": "no",
+    "highway": "secondary",
+    "lanes": "3",
+    "maxspeed": "50",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1180706657,
+  "center": {
+    "lat": -2.1728850,
+    "lon": -79.9401225
+  },
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "70",
+    "name": "Avenida del Bombero",
+    "oneway": "yes",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1370981351,
+  "center": {
+    "lat": -2.1194999,
+    "lon": -79.9560731
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Cooperativa Guerreros del Fortín (Av. Casuarina)",
+    "building": "fire_station",
+    "name": "COMPAÑÍA # 59 JEFE EDUARDO LOPEZ"
+  }
+},
+{
+  "type": "way",
+  "id": 1370981563,
+  "center": {
+    "lat": -2.1122637,
+    "lon": -79.9330221
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "KM. 9.5 VÍA A DAULE (BRENTAG)",
+    "building": "fire_station",
+    "name": "COMPAÑÍA # 41 CRNL. JUAN YCAZA"
+  }
+},
+{
+  "type": "way",
+  "id": 1370992634,
+  "center": {
+    "lat": -2.1953155,
+    "lon": -79.8853040
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "ANTONIO JOSÈ DE SUCRE ENTRE FRANCISCO GARCIA AVILÈS Y BOYACÀ",
+    "building": "fire_station",
+    "name": "COMPAÑÍA # 12 AVILES"
+  }
+},
+{
+  "type": "way",
+  "id": 1370995737,
+  "center": {
+    "lat": -2.2056908,
+    "lon": -79.8846288
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "GRAL. ELOY ALFARO DELGADO Y PEDRO VICENTE MALDONADO",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 16 ECUADOR"
+  }
+},
+{
+  "type": "way",
+  "id": 1370999217,
+  "center": {
+    "lat": -2.0864643,
+    "lon": -79.9586878
+  },
+  "tags": {
+    "addr:city": "GUAYAQUIL",
+    "addr:street": "VÍA A LAS IGUANAS",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 17 BELISARIO GONZALEZ"
+  }
+},
+{
+  "type": "way",
+  "id": 1371003085,
+  "center": {
+    "lat": -2.1065353,
+    "lon": -79.9614066
+  },
+  "tags": {
+    "addr:city": "GUAYAQUIL",
+    "addr:street": "COOP. FLOR DE BASTIÓN BLOQUE 1 (AVENIDA MODESTO LUQUE)",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 20 COMERCIO"
+  }
+},
+{
+  "type": "way",
+  "id": 1371004801,
+  "center": {
+    "lat": -2.2188101,
+    "lon": -79.9094386
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "ALBERTO GUERRERO MARTÍNEZ Y CALLE A",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 29 JEFE RUMBEA"
+  }
+},
+{
+  "type": "way",
+  "id": 1371005684,
+  "center": {
+    "lat": -2.0685627,
+    "lon": -79.9302279
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "PASCUALES CALLE PORTOVIEJO ENTRE MONTECRISTI Y PUNÀ",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 32 PATRIA"
+  }
+},
+{
+  "type": "way",
+  "id": 1371008032,
+  "center": {
+    "lat": -2.1874610,
+    "lon": -79.8785163
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "PANAMÁ Y TOMÁS MARTINEZ",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 38 FLUVIAL HUANCAVILCA"
+  }
+},
+{
+  "type": "way",
+  "id": 1371008033,
+  "center": {
+    "lat": -2.1874449,
+    "lon": -79.8785123
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "PANAMÁ Y TOMÁS MARTINEZ",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 39 FLUVIAL TOA"
+  }
+},
+{
+  "type": "way",
+  "id": 1371010445,
+  "center": {
+    "lat": -2.2021384,
+    "lon": -79.8867360
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "LEÓN DE FEBRES CORDERO Y TNTE. CACIQUE HILARIO ALVAREZ",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 42 CRNEL. JAIME CUCALON DE ICAZA"
+  }
+},
+{
+  "type": "way",
+  "id": 1371011898,
+  "center": {
+    "lat": -2.1110018,
+    "lon": -79.9133485
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "Doctor Teodoro Alvarado Oleas",
+    "amenity": "fire_station",
+    "name": "Compañía Nº 44 General Eloy Alfaro"
+  }
+},
+{
+  "type": "way",
+  "id": 1371013017,
+  "center": {
+    "lat": -2.1436834,
+    "lon": -79.8808465
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "INSTALACIONES DEL TERMINAL TERRESTRE",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 46 GUAYAQUIL INDEPENDIENTE"
+  }
+},
+{
+  "type": "way",
+  "id": 1371014224,
+  "center": {
+    "lat": -2.1982225,
+    "lon": -79.8811302
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "MALECÓN SIMÓN BOLIVAR ENTRE MEJIA Y CALDERÓN",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 47 JEFE ENRIQUE BAQUERIZO MORENO"
+  }
+},
+{
+  "type": "way",
+  "id": 1371015256,
+  "center": {
+    "lat": -2.2463532,
+    "lon": -79.9115832
+  },
+  "tags": {
+    "addr:city": "Guayaquil",
+    "addr:street": "\"INSTALACIONES DEL PARQUE RECREACIONAL VIERNES SANTO\"",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 49 PERSEVERANCIA"
+  }
+},
+{
+  "type": "way",
+  "id": 1381830694,
+  "center": {
+    "lat": -2.0287920,
+    "lon": -79.9154084
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuartel Bomberos Daule - La Joya"
+  }
+},
+{
+  "type": "way",
+  "id": 1431178256,
+  "center": {
+    "lat": -2.1448700,
+    "lon": -79.9440150
+  },
+  "tags": {
+    "emergency": "water_tank",
+    "name": "Reservorios de agua - ESPOL",
+    "natural": "water",
+    "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1437016808,
+  "center": {
+    "lat": -2.1432507,
+    "lon": -79.9752488
+  },
+  "tags": {
+    "building": "fire_station",
+    "layer": "1",
+    "name": "Bomberos Guayaquil - Academia Crnl. Gabriel Gómez Sanchez"
+  }
+},
+{
+  "type": "way",
+  "id": 1441489394,
+  "center": {
+    "lat": -2.1112943,
+    "lon": -79.9742358
+  },
+  "tags": {
+    "emergency": "water_tank",
+    "name": "Reservorio de Agua - Interagua - Janeth Toral",
+    "natural": "water",
+    "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1441489395,
+  "center": {
+    "lat": -2.1125723,
+    "lon": -79.9753204
+  },
+  "tags": {
+    "emergency": "water_tank",
+    "name": "Reservorio de Agua - Interagua - Janeth Toral",
+    "natural": "water",
+    "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1441505830,
+  "center": {
+    "lat": -2.1121554,
+    "lon": -79.9601217
+  },
+  "tags": {
+    "emergency": "water_tank",
+    "name": "Estación de Recarga - Tanqueros de Agua",
+    "natural": "water",
+    "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1441517636,
+  "center": {
+    "lat": -2.0877153,
+    "lon": -79.9757384
+  },
+  "tags": {
+    "barrier": "wall",
+    "emergency": "water_tank",
+    "name": "Estación de Bombeo Interagua",
+    "natural": "water",
+    "operator": "Interagua",
+    "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1455599758,
+  "center": {
+    "lat": -2.0733762,
+    "lon": -79.8343088
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "BCBS COMPAÑIA #9 ciudad celeste"
+  }
+},
+{
+  "type": "way",
+  "id": 1456570613,
+  "center": {
+    "lat": -2.1429061,
+    "lon": -79.9213717
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 48 LIBERTAD"
+  }
+},
+{
+  "type": "way",
+  "id": 1458748015,
+  "center": {
+    "lat": -2.1276190,
+    "lon": -79.9356439
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Compañia Abnegación No. 56 - BCBG"
+  }
+},
+{
+  "type": "way",
+  "id": 1461891431,
+  "center": {
+    "lat": -2.2337896,
+    "lon": -79.9015649
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 30 CRNEL. GENARO CUCALON JIMENEZ"
+  }
+},
+{
+  "type": "way",
+  "id": 1514715088,
+  "center": {
+    "lat": -2.0642402,
+    "lon": -79.9650514
+  },
+  "tags": {
+    "emergency": "water_tank",
+    "name": "Estación de Bombeo - Mi Lote",
+    "natural": "water",
+    "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1523665942,
+  "center": {
+    "lat": -2.1762471,
+    "lon": -79.8928480
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "layer": "1",
+    "name": "Cuartel Modelo - Policia Nacional del Ecuador",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1523801864,
+  "center": {
+    "lat": -2.1693626,
+    "lon": -79.8333949
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Estación 5 - Cuerpo de Bomberos Durán"
+  }
+},
+{
+  "type": "way",
+  "id": 1531807898,
+  "center": {
+    "lat": -2.2489755,
+    "lon": -79.9251319
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Bomberos Guayaquil - Cuartel 14 Crnl. Manuel Marzo"
+  }
+},
+{
+  "type": "way",
+  "id": 1537546144,
+  "center": {
+    "lat": -2.2268894,
+    "lon": -79.9407591
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Compañía 23 - Abdón Calderón"
+  }
+}
+
+  ]
+}

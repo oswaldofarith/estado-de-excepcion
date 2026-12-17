@@ -1,0 +1,48 @@
+name: Radio (prueba)
+
+# Prueba de la radio del carro en Chromium sin pantalla (computadora y teléfono), más la prueba en Node.
+# Las capturas, el resumen, los niveles y 20 s de cada emisora en WAV quedan en la rama «capturas-radio».
+on:
+  workflow_dispatch:
+  push:
+    branches: [radio]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radio-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba de la radio en Node
+        run: node pipeline/smoke-radio.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Radio en el carro (computadora y teléfono)
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-radio.mjs capturas
+      - name: Guardar capturas en la rama capturas-radio
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-radio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-radio
