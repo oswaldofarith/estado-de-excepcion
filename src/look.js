@@ -155,8 +155,9 @@ export class Look {
     if (this.bloom) {
       // de día solo brillan reflejos fuertes; de noche, focos, ventanas y letreros
       const n = daynight.night;
-      this.bloom.threshold = 0.95 - 0.42 * n;
-      this.bloom.strength = 0.22 + 0.33 * n + 0.12 * daynight.haze;
+      // de noche el brillo es leve: los faroles no deben encandilar ni tapar la calle
+      this.bloom.threshold = 0.95 - 0.22 * n;
+      this.bloom.strength = 0.22 + 0.12 * n + 0.12 * daynight.haze;
       if (this.bloom.highPassUniforms) this.bloom.highPassUniforms.luminosityThreshold.value = this.bloom.threshold;
     }
     // materiales nuevos (lugares que se arman al acercarse) reciben las nubes

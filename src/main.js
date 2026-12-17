@@ -87,6 +87,8 @@ async function boot() {
   ]);
   // barrio de cada edificio, para los colores y estilos de fachada
   if (sectors) world.sectors = new Sectors(sectors);
+  // las paradas de bus no se ponen encima de las estaciones de la Metrovía (streets.js)
+  if (places && places.metro) world.metroStops = places.metro;
   await elevated.init();
   scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
