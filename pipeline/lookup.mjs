@@ -34,7 +34,7 @@ for (let round = 0; round < 3; round++) {
       console.log('Consultando', url);
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'estado-de-excepcion-pipeline/0.1' }, body: 'data=' + encodeURIComponent(query) });
       const txt = await res.text();
-      if (!res.ok || txt[0] !== '{') throw new Error(`HTTP ${res.status}: ${txt.slice(0, 200)}`);
+      if (!res.ok || txt[0] !== '{') throw new Error(`HTTP ${res.status}: ${txt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 700)}`);
       mkdirSync(new URL('./raw/', import.meta.url), { recursive: true });
       writeFileSync(new URL('./raw/lookup.json', import.meta.url), txt);
       console.log('OK', JSON.parse(txt).elements.length);
