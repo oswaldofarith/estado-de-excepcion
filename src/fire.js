@@ -251,6 +251,9 @@ export class Fire {
     // ?en=bomberos: la Compañía 2 Salamandra, en el centro (o la primera de la lista)
     const main = this.stations.find((s) => s.k === 'cia' && s.num === 2) || this.stations[0];
     if (main) this.lm.pos.bomberos = [main.r.x - 25, main.r.z - 25];
+    // ?en=bomberosguasmo: la estación sin número del Guasmo Sur, en la Av. 25 de Julio
+    const gs = this.stations.find((s) => !s.num && s.c.z > 7000);
+    if (gs) this.lm.pos.bomberosguasmo = [gs.r.x - 25, gs.r.z - 25];
   }
 
   // marco local de cada estación: u a lo largo de la calle, v hacia la calle desde el centro del edificio
