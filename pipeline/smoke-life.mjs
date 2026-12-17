@@ -42,8 +42,8 @@ const metroRoutes = [{ ref: 'T2', name: 'Prueba este', st: [0, 1, 2], p: east },
 const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes, metroHeadway: 60 });
 // (en esta primera parte pasa un bus cada minuto para ver muchas paradas; la frecuencia real se prueba al final)
 const player = { pos: { x: 0, z: 40 }, vehicle: null };
-// dos paradas de bus en la vereda norte de la avenida (como las pone streets.js)
-for (const x of [-60, 60]) registerStop(x, 0.15, 12.05, 1, 0, 0, 1);
+// dos paradas de bus en la vereda norte de la avenida, lejos de los cruces (como las pone streets.js)
+for (const x of [-120, 120]) registerStop(x, 0.15, 12.05, 1, 0, 0, 1); // a media cuadra, como en streets.js
 let maxStops = 0, maxSeated = 0;
 
 let bad = 0;

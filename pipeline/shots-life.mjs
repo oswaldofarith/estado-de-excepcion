@@ -140,7 +140,7 @@ for (const size of sizes) {
   console.log(JSON.stringify(report[report.length - 1]));
   await ctx.close();
 }
-// una parada de bus de calle (lejos de la Metrovía, donde no se ponen): Av. Pedro Menéndez Gilbert
+// una parada de bus de calle (lejos de la Metrovía, donde no se ponen): en Boyacá o en otra avenida
 {
   const ctx = await browser.newContext(sizes[0]);
   const page = await ctx.newPage();
@@ -148,14 +148,26 @@ for (const size of sizes) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(base + '?en=4,-1435&hora=10', { waitUntil: 'load' });
+  await page.goto(base + '?en=17,-422&hora=10', { waitUntil: 'load' });
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   await page.click('#play');
   await page.waitForTimeout(4000);
   // gente esperando en la parada de bus de calle más cercana, vista desde la calzada
-  const stopShot = await page.evaluate(() => {
-    const g = window.__gye, L = g.traffic.life, P = g.player.pos, st = L.nearestStop(P.x, P.z);
+  const stopShot = await page.evaluate(async () => {
+    const g = window.__gye, L = g.traffic.life, P = g.player.pos;
+    // las paradas salen pocas (no cerca de cruces ni de la Metrovía): si no hay una cerca, se cargan
+    // los chunks de otras avenidas donde streets.js suele poner una
+    let st = L.nearestStop(P.x, P.z);
+    const spots = [[17, -422], [495, -130], [-109, -650], [289, -678], [-763, -115], [92, 827]];
+    for (const [x, z] of spots) {
+      if (st && Math.hypot(st.x - P.x, st.z - P.z) < 400) break;
+      g.world.frameBudget = 50;
+      P.x = x; P.z = z;
+      for (let k = 0; k < 400 && (k < 3 || g.world.pending); k++) { g.world.update(x, z); await new Promise((r) => setTimeout(r, 40)); }
+      st = L.nearestStop(x, z);
+    }
     if (!st) return null;
+    P.x = st.x - st.bx * 3; P.z = st.z - st.bz * 3;
     for (let k = 0; k < 40; k++) L.updateStops(0.5, st.x, st.z, 1);
     for (let k = 0; k < 4 && st.people.length < 4; k++) L.addStopPerson(st, true);
     for (let k = 0; k < 4; k++) L.updateStops(0.05, st.x, st.z, 1);
