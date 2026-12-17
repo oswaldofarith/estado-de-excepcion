@@ -1,5 +1,5 @@
 // Prueba rápida (corre en GitHub Actions, con three instalado): arma los lugares del sur nuevo
-// (sur2.js) con datos reales de data/places.json y revisa que no salgan NaN ni grupos vacíos.
+// (sur2.js y sur3.js, el Guasmo Sur y el puerto) y los tráileres con datos reales de data/places.json y revisa que no salgan NaN ni grupos vacíos.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
@@ -11,13 +11,16 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 
 const THREE = await import('three');
 const { Sur2 } = await import('../src/sur2.js');
+const { Sur3 } = await import('../src/sur3.js');
+const { CAR_TYPES } = await import('../src/actors.js');
+await import('../src/trailer.js');
 
 const raw = fs.readFileSync('public/data/places.json');
 const places = JSON.parse(raw[0] === 0x1f ? zlib.gunzipSync(raw) : raw);
 const manifest = JSON.parse(fs.readFileSync('public/data/manifest.json'));
 const sites = [], segs = [], solids = [];
 const lm = { info: [], pos: {} };
-const world = { exclusions: [], waterSegs: [], addSeg: (arr, ...p) => segs.push(p), manifest };
+const world = { exclusions: [], waterSegs: [], addSeg: (arr, ...p) => segs.push(p), manifest, inWater: () => false };
 const north = {
   lm, world, places,
   site: (key, x, z, r, make) => sites.push({ key, x, z, r, make }),
@@ -28,9 +31,11 @@ const sign = () => new THREE.Object3D();
 const put = (o, x, y, z) => { o.position.set(x, y, z); return o; };
 const ccw = (r) => r;
 new Sur2(north, { sign, put, ccw });
+new Sur3(north, { sign, put, ccw });
 
 let bad = 0;
-const want = ['caraguay', 'terminal25', 'riocentro', 'judicial', 'registro', 'deprati'];
+const want = ['caraguay', 'terminal25', 'riocentro', 'judicial', 'registro', 'deprati',
+  'andec', 'pedregal', 'maternidad', 'monasterio', 'planetario', 'basenaval', 'hospital', 'cartonera', 'plazita', 'mercado', 'playita', 'fertisa', 'patio0', 'muelle0'];
 for (const k of want) if (!sites.find((s) => s.key === k)) { console.error('falta el lugar', k); bad++; }
 for (const s of sites) {
   const g = s.make();
@@ -49,4 +54,13 @@ for (const s of sites) {
 }
 for (const p of segs.flat().concat(solids.flat())) if (!Number.isFinite(p)) { console.error('pared con NaN'); bad++; break; }
 console.log('paredes', segs.length, 'sólidos', solids.length, 'claves ?en=', Object.keys(lm.pos).join(' '));
+// los tráileres: el modelo se arma y no tiene NaN
+for (const k of ['trailer40', 'trailer20']) {
+  const t = CAR_TYPES[k];
+  if (!t || !t.make) { console.error('falta el tráiler', k); bad++; continue; }
+  const m = t.make(k, Math.random);
+  let n = 0; m.traverse((o) => { if (o.geometry) n += o.geometry.attributes.position.count; });
+  console.log(k, n, 'vértices');
+  if (!n) bad++;
+}
 if (bad) process.exit(1);

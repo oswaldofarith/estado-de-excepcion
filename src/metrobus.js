@@ -16,7 +16,8 @@ const L2 = 12.8; // bus rígido nuevo
 const W = 2.6, H = 3.2, H2 = 3.35;
 const GAP = 0.55; // del borde de cada cuerpo al centro del fuelle
 const BLUE = { body: '#1f5fae', band: '#153f78', stripe: '#f2f4f3', glass: '#1c2733', roof: '#c9d1d8', door: '#2a3a4c', bumper: '#22272d', sign: '#ffb627' };
-export const TRUNK_COLORS = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a' };
+// S8: el alimentador de la Av. 25 de Julio al Puerto Marítimo (la troncal T2 termina en la Terminal 25 de Julio)
+export const TRUNK_COLORS = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a', S8: '#7cc242' };
 const NEW = (c) => ({ body: '#f4f6f6', band: c, stripe: c, glass: '#18222c', roof: '#dde2e5', door: '#33414d', bumper: '#262b31', sign: '#ffb627' });
 
 const matBus = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -173,7 +174,7 @@ export function metroCircles(v, out) {
   const r = v.rear;
   if (r && v.t.art) {
     const rx = Math.cos(r.h), rz = Math.sin(r.h);
-    for (const o of [-2, 1.4]) out.push(r.x + rx * o, r.z + rz * o);
+    for (const o of v.t.rearCircles || [-2, 1.4]) out.push(r.x + rx * o, r.z + rz * o);
   }
   return out;
 }

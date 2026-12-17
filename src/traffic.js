@@ -8,6 +8,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk } from './crowd.js';
 import { CityLife } from './citylife.js';
 import { metroCircles } from './metrobus.js';
+import { trailerShare } from './trailer.js';
 import { randomModelType, releaseCarMesh } from './carmodels.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
@@ -58,7 +59,7 @@ export class Traffic {
       const d = Math.hypot(v.pos.x - x, v.pos.z - z);
       if (d < bd) { bd = d; best = v; }
     }
-    return best ? { d: bd, sp: best.absSpeed, snd: best.t.snd || null, big: best.type === 'bus' || best.metro } : null;
+    return best ? { d: bd, sp: best.absSpeed, snd: best.t.snd || null, big: best.type === 'bus' || best.metro || !!best.t.trailer } : null;
   }
 
   spawnCar(px, pz) {
@@ -76,7 +77,9 @@ export class Traffic {
     const forward = e.oneway || Math.random() < 0.5;
     const from = forward ? e.a : e.b, to = forward ? e.b : e.a;
     // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus
-    const type = e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
+    // cerca del puerto, en la 25 de Julio y en la Perimetral pasan muchos tráileres con contenedor
+    const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
+    const type = Math.random() < tr ? (Math.random() < 0.7 ? 'trailer40' : 'trailer20') : e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -418,7 +421,7 @@ export class Traffic {
     // puntos de choque de cada vehículo en el mundo (el bus articulado incluye su cuerpo trasero)
     for (const v of vs) {
       const c = v._cp || (v._cp = []);
-      if (v.metro || String(v.type).startsWith('metro')) metroCircles(v, c);
+      if (v.metro || String(v.type).startsWith('metro') || v.t.art) metroCircles(v, c);
       else {
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
         c.length = 0;

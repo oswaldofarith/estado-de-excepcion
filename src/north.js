@@ -13,6 +13,7 @@ import { Kennedy } from './kennedy.js';
 import { Norte4 } from './norte4.js';
 import { Sur } from './sur.js';
 import { Sur2 } from './sur2.js';
+import { Sur3 } from './sur3.js';
 import { Oeste } from './oeste.js';
 import { Samanes } from './samanes.js';
 
@@ -261,6 +262,8 @@ export class North {
     // El sur: Capwell, Parque Forestal, Mall del Sur, Salesiana, Armada, Molinera, CNEL… (sur.js)
     this.sur = new Sur(this, { sign, put, ccw });
     this.sur2 = new Sur2(this, { sign, put, ccw });
+    // El Guasmo Sur y el Puerto Marítimo: ANDEC, la Maternidad, el Planetario, la Base Naval Sur, el puerto… (sur3.js)
+    this.sur3 = new Sur3(this, { sign, put, ccw });
     // El oeste: Monumental, Ciudad Deportiva, consulado de EE. UU., Católica, El Salitral, túneles… (oeste.js)
     this.oeste = new Oeste(this, { sign, put, ccw });
   }

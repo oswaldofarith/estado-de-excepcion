@@ -14,6 +14,7 @@ import { south } from './south.mjs';
 import { south2 } from './south2.mjs';
 import { west } from './west.mjs';
 import { coastWater } from './coast.mjs';
+import { south3 } from './south3.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -1374,7 +1375,7 @@ function freeRect(ring) {
     return best || { cx: pts[0][0], cz: pts[0][1], ux: 1, uz: 0, L: 0, W: 0 };
   };
   const isMetro = (t) => /metrov/i.test((t.network || '') + ' ' + (t.name || '') + ' ' + (t.operator || ''));
-  const trunk = rels.filter((r) => r.tags && /^(bus|trolleybus)$/.test(r.tags.route || '') && (isMetro(r.tags) || /^T[1-3]\b|Troncal/i.test(r.tags.name || '')) && /^T[1-3]\b|Troncal/i.test((r.tags.name || '') + ' ' + (r.tags.ref || '')));
+  const trunk = rels.filter((r) => r.tags && /^(bus|trolleybus)$/.test(r.tags.route || '') && (isMetro(r.tags) || /^T[1-3]\b|Troncal|Express/i.test(r.tags.name || '')) && /^T[1-3]\b|Troncal|Express/i.test((r.tags.name || '') + ' ' + (r.tags.ref || '')));
   const areas = rels.filter((r) => r.tags && r.tags.public_transport === 'stop_area' && isMetro(r.tags) && r.tags.name);
   const memberPts = (m) => {
     if (m.type === 'node') { const p = P(m.ref); return p ? { pts: [p], way: null } : null; }
@@ -1431,6 +1432,11 @@ function freeRect(ring) {
     }
     return worst;
   };
+  let _stops = null;
+  const namedStops = () => _stops || (_stops = [...nodes.values(), ...ways.values()].filter((e) => e.tags && e.tags.name && !/^\d+$/.test(e.tags.name) && (e.tags.public_transport === 'platform' || e.tags.highway === 'bus_stop')).map((e) => {
+    const p = e.type === 'node' ? P(e.id) : centroid((e.nodes || []).map(P).filter(Boolean));
+    return p && { n: e.tags.name.replace(/^(Parada|Paradero)\s+(de\s+)?(Metrov[ií]a\s+)?/i, '').trim(), x: p[0], z: p[1] };
+  }).filter((q) => q && isFinite(q.x)));
   const out = [];
   let moved = 0, loose = 0;
   for (const g of groups) {
@@ -1466,7 +1472,12 @@ function freeRect(ring) {
     }
     if (!doors) doors = side > 0 ? 2 : 1;
     if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 8)) continue; // misma estación en dos áreas
-    name = name.replace(/^[-–\s]+/, '').replace(/Ciudadella/g, 'Ciudadela').replace(/^Parada\s+/i, '');
+    name = name.replace(/^[-–\s]+/, '').replace(/Ciudadella/g, 'Ciudadela').replace(/^(Parada|Paradero)\s+(de\s+)?(Metrov[ií]a\s+)?/i, '');
+    // andenes del Expreso que en OSM solo tienen número: el nombre de la parada más cercana
+    const clean = (n) => n.replace(/^(Parada|Paradero)\s+(de\s+)?(Metrov[ií]a\s+)?/i, '').trim();
+    if (!name || /^\d+$/.test(name)) { const alt = names.map(clean).find((n) => n && !/^\d+$/.test(n)); if (alt) name = alt; }
+    if (!name || /^\d+$/.test(name)) { const q = namedStops().filter((n) => !/^\d+$/.test(n.n)).find((n) => Math.hypot(n.x - x, n.z - z) < 60); if (q) name = q.n; }
+    name = name.replace(/^Abd[oó]n Calder[oó]n$/i, 'Abdón Calderón');
     out.push({ n: name, x: r1(x), z: r1(z), a: Math.round(Math.atan2(uz, ux) * 1000) / 1000, l: r1(L), w: r1(W), d: doors, ...(solid ? { s: 1 } : {}) });
   }
   places.metro = out;
@@ -1524,6 +1535,10 @@ console.log('Sur:', Object.fromEntries(Object.entries(places.south).map(([k, v])
 // Más al sur: Mercado Caraguay, Terminal 25 de Julio, Riocentro Sur, Complejo Judicial, Registro Civil, De Prati (pipeline/south2.mjs)
 places.south2 = south2({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Sur 2:', Object.fromEntries(Object.entries(places.south2).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.south2.notes);
+// El Guasmo Sur y el Puerto Marítimo: ANDEC, la Maternidad, el Planetario, la Base Naval Sur, el puerto… (pipeline/south3.mjs)
+places.south3 = south3({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+console.log('Sur 3:', Object.fromEntries(Object.entries(places.south3).map(([k, v]) => [k, Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : typeof v])), places.south3.notes,
+  'contenedores:', Object.fromEntries(Object.entries(places.south3.yards).map(([k, v]) => [k, v.length])));
 places.west = west({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Oeste:', Object.fromEntries(Object.entries(places.west).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.west.notes);
 

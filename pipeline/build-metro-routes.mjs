@@ -1,4 +1,4 @@
-// Recorridos de las troncales de la Metrovía (T1, T2, T3 y el Expreso) desde las relaciones
+// Recorridos de las troncales de la Metrovía (T1, T2, T3, el Expreso y el alimentador S8 al Puerto Marítimo) desde las relaciones
 // route=bus de OpenStreetMap (ODbL) que ya baja fetch-osm.mjs. Une las vías de cada relación en
 // orden, las pasa a metros del juego, las simplifica y anota qué estaciones (places.json) toca.
 // Uso: node pipeline/build-metro-routes.mjs  ->  public/data/metroroutes.json
@@ -21,8 +21,8 @@ for (const e of raw.elements) {
 }
 
 // color de la franja de los buses nuevos de cada troncal (T1 amarillo según la Metrovía; los demás, el de OSM)
-const COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', EX: '#e0662a' };
-const trunks = rels.filter((r) => r.tags && r.tags.route === 'bus' && /metrov/i.test(r.tags.network || '') && /^(T[1-9]|EX)\b/.test((r.tags.name || '').replace(/^Bus: Express.*/, 'EX')));
+const COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', EX: '#e0662a', S8: '#7cc242' };
+const trunks = rels.filter((r) => r.tags && r.tags.route === 'bus' && /metrov/i.test(r.tags.network || '') && /^(T[1-9]|EX|S8)\b/.test((r.tags.name || '').replace(/^Bus: Express.*/, 'EX')));
 
 // Une las vías de la relación en tramos continuos. No confía en el orden de los miembros (a veces
 // vienen desordenados o faltan vías fuera de la zona descargada): pega cada vía por el extremo que
@@ -113,7 +113,7 @@ function simplify(pts, tol) {
 const out = [];
 for (const r of trunks) {
   const name = r.tags.name || '';
-  const ref = /^Bus: Express/.test(name) ? 'EX' : name.match(/^(T\d)/)[1];
+  const ref = /^Bus: Express/.test(name) ? 'EX' : name.match(/^(T\d|S8)/)[1];
   const { pieces, gaps } = chain(r);
   const plen = (pts) => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return l; };
   const cut = pieces;
@@ -132,7 +132,7 @@ for (const r of trunks) {
       if (d < 32 && Math.abs(ux * dx + uz * dz) / Math.sqrt(L2) > 0.8) { st.push(i); break; }
     }
   });
-  const dest = name.replace(/^(T\d|Bus: Express - Playita:)\s*/, '').replace('=>', '→').trim();
+  const dest = name.replace(/^(T\d|S8|Bus: Express - Playita:)\s*/, '').replace(/Maritimo/g, 'Marítimo').replace('=>', '→').trim();
   out.push({ ref, name: dest, color: COLOR[ref] || '#1f7a8c', len: Math.round(len), st, p: pts.flatMap(([x, z]) => [Math.round(x * 2) / 2, Math.round(z * 2) / 2]) });
   console.log(`${ref} ${dest}: tramo de ${(len / 1000).toFixed(1)} km, ${pts.length} puntos, ${st.length} estaciones (${gaps} saltos cortos)`);
   }

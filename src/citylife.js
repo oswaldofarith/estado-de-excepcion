@@ -19,7 +19,7 @@ const DOCK = 2.6 / 2 + 0.2; // del borde del andén al centro del bus
 const STOP_AT = 3.6; // el centro del cuerpo delantero se detiene un poco pasado el centro del andén
 // qué parte de la flota de cada troncal ya son buses nuevos (la Troncal 1 cambió casi todos sus
 // articulados en 2026; en las demás siguen mandando los articulados azules)
-const NEW_SHARE = { T1: 0.8, T2: 0.25, T3: 0.25, T4: 1, EX: 0.4 };
+const NEW_SHARE = { T1: 0.8, T2: 0.25, T3: 0.25, T4: 1, EX: 0.4, S8: 1 };
 
 // ---------- recorridos de las troncales ----------
 function prepRoute(r) {
