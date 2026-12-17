@@ -117,7 +117,7 @@ for (const size of sizes) {
     for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
     const hs = g.traffic.showPeople(P.x + 6, P.z, y);
     const cam = g.camera.clone(), out = [];
-    for (const [cx, cz, cy, lz] of [[P.x + 6, P.z + 8.5, 1.6, P.z + 1], [P.x + 4.2, P.z + 5.4, 1.4, P.z + 2]]) {
+    for (const [cx, cz, cy, lz] of [[P.x + 6, P.z + 8.5, 1.6, P.z + 1], [P.x + 4.2, P.z + 4.3, 1.75, P.z + 2]]) {
       cam.position.set(cx, y + cy, cz);
       cam.lookAt(cx, y + 0.95, lz);
       cam.fov = 45; cam.updateProjectionMatrix();
@@ -171,6 +171,7 @@ for (const size of sizes) {
     for (let k = 0; k < 40; k++) L.updateStops(0.5, st.x, st.z, 1);
     for (let k = 0; k < 4 && st.people.length < 4; k++) L.addStopPerson(st, true);
     for (let k = 0; k < 4; k++) L.updateStops(0.05, st.x, st.z, 1);
+    g.traffic.crowd.flush(0); // manda las posiciones nuevas a la tarjeta de video
     const cam = g.camera.clone();
     cam.position.set(st.x - st.bx * 7 + st.ux * 2.5, st.y + 1.7, st.z - st.bz * 7 + st.uz * 2.5);
     cam.lookAt(st.x, st.y + 0.9, st.z);
