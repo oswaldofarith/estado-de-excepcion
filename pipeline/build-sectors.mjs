@@ -146,6 +146,10 @@ const EXTRA = [
   { n: 'Ciudadela Valdivia', lat: -2.2410, lon: -79.8975, r: 450 },
   // el oeste: la central térmica y la Vía a la Costa no tienen contorno de sector
   { n: 'El Salitral', lat: -2.1966, lon: -79.9541, r: 600 },
+  // Los Ceibos y la Vía a la Costa: barrios y el campus que OSM solo marca como punto o no marca
+  { n: 'Los Olivos', lat: -2.1687, lon: -79.9424, r: 250 },
+  { n: 'Bim Bam Bum', lat: -2.1627, lon: -79.9293, r: 300 },
+  { n: 'ESPOL', lat: -2.1476, lon: -79.9630, r: 900 },
 ];
 
 // ---------- recolectar ----------

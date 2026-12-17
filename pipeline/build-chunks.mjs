@@ -15,6 +15,7 @@ import { south2 } from './south2.mjs';
 import { west } from './west.mjs';
 import { coastWater } from './coast.mjs';
 import { south3 } from './south3.mjs';
+import { ceibos } from './ceibos.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -1541,6 +1542,9 @@ console.log('Sur 3:', Object.fromEntries(Object.entries(places.south3).map(([k, 
   'contenedores:', Object.fromEntries(Object.entries(places.south3.yards).map(([k, v]) => [k, v.length])));
 places.west = west({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Oeste:', Object.fromEntries(Object.entries(places.west).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.west.notes);
+// Los Ceibos y la ESPOL: campus Gustavo Galindo, colegios, Riocentro Ceibos, La Piazza, IESS, Centro de Arte, karts y moteles (pipeline/ceibos.mjs)
+places.ceibos = ceibos({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Ceibos:', Object.fromEntries(Object.entries(places.ceibos).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.ceibos.notes, places.ceibos.aprox);
 
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);

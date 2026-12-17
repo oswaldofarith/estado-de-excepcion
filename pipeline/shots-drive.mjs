@@ -15,6 +15,9 @@ const check = (size, name, ok, extra = '') => {
   if (!ok) fails++;
   console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`);
 };
+// con WebGL por software una captura puede tardar mucho mientras el juego corre: se espera más y, si
+// aun así no sale, se anota y la prueba sigue
+const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
 // pone al jugador a pie junto a un carro de la IA (no bus) y devuelve si lo encontró
@@ -54,6 +57,22 @@ async function play(size, viewport, phone) {
   await waitFor(page, () => window.__gye.traffic.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length >= 4, 60000);
   await page.waitForTimeout(2500);
 
+  // ---- el carro propio: Deepal S05 Mercury Silver estacionado al lado del personaje ----
+  const own = await page.evaluate(() => {
+    const g = window.__gye, c = g.ownCar, p = g.player;
+    if (!c) return null;
+    return { name: c.t.model.name, paint: c.t.paint, ev: !!c.t.ev, d: Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z), alive: g.traffic.vehicles.includes(c) };
+  });
+  check(size, 'el Deepal S05 Mercury Silver está al lado del personaje', !!own && own.name === 'Deepal S05' && own.ev && own.alive && own.d < 9,
+    own ? `${own.paint} · a ${own.d.toFixed(1)} m` : 'no hay carro propio');
+  if (own) {
+    // de cerca: con la tecla C la cámara baja (zoom 0.65) para verlo
+    if (!phone) { await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC'); }
+    await page.waitForTimeout(1500);
+    await shot(page, `${out}/${size}-carro-propio.png`);
+    if (!phone) { await page.keyboard.press('KeyC'); await page.waitForTimeout(800); }
+  }
+
   // ---- tomar un carro con conductor ----
   const found = await nextToAiCar(page);
   check(size, 'hay un carro del tráfico cerca para tomar', found);
@@ -64,7 +83,7 @@ async function play(size, viewport, phone) {
     const s = await snapState(page);
     check(size, 'al tomar el carro el conductor se baja', took && s.victims.length === 1, s.victims.join(','));
     await waitFor(page, () => window.__gye.carjack.list.some((q) => q.st !== 'exit'), 15000);
-    await page.screenshot({ path: `${out}/${size}-conductor.png` });
+    await shot(page, `${out}/${size}-conductor.png`);
     const s2 = await snapState(page);
     check(size, 'el conductor protesta, huye o va a la policía', s2.victims.length === 1 && !/exit/.test(s2.victims[0]), s2.victims.join(','));
   }
@@ -76,14 +95,14 @@ async function play(size, viewport, phone) {
     const fast = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 16, 45000);
     await page.waitForTimeout(1200);
     const run = await snapState(page);
-    await page.screenshot({ path: `${out}/${size}-rapido.png` });
+    await shot(page, `${out}/${size}-rapido.png`);
     check(size, 'la cámara se aleja y abre el ángulo con la velocidad', fast && run.fov > rest.fov + 1.5 && run.camY > rest.camY + 5,
       `fov ${rest.fov.toFixed(1)}→${run.fov.toFixed(1)} · altura ${rest.camY.toFixed(0)}→${run.camY.toFixed(0)} · ${run.speed.toFixed(1)} m/s`);
     // curva con freno de mano: derrapa
     await page.evaluate(() => { window.__slid = false; const f = () => { const v = window.__gye.player.vehicle; if (v && v.sliding) window.__slid = true; if (!window.__slidStop) requestAnimationFrame(f); }; f(); });
     await page.keyboard.down('KeyD'); await page.keyboard.down('Space');
     const slid = await waitFor(page, () => window.__slid, 20000);
-    await page.screenshot({ path: `${out}/${size}-derrape.png` });
+    await shot(page, `${out}/${size}-derrape.png`);
     await page.keyboard.up('Space'); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW');
     await page.evaluate(() => { window.__slidStop = true; });
     check(size, 'freno de mano en curva hace derrapar', slid);
@@ -102,7 +121,7 @@ async function play(size, viewport, phone) {
     // acercar la cámara para que se vean las abolladuras y el humo
     if (!phone) { await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC'); await page.waitForTimeout(2500); }
     const s = await snapState(page);
-    await page.screenshot({ path: `${out}/${size}-danio.png` });
+    await shot(page, `${out}/${size}-danio.png`);
     const smoke = await page.evaluate(() => window.__gye.damage.smoke.life.some((l) => l > 0));
     const lights = await page.evaluate(() => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b ? b.f.filter(Boolean).length : 0; });
     check(size, 'los choques abollan, rompen faros y sacan humo', dmg && s.dented >= 1 && smoke && lights >= 1, `daño ${s.damage.toFixed(2)} · faros rotos ${lights} · humo ${smoke}`);
@@ -112,7 +131,7 @@ async function play(size, viewport, phone) {
   if (!phone && hasCar) {
     await page.evaluate(() => { const d = window.__gye.daynight; for (let i = 0; i < 9; i++) d.skip(1); });
     await page.waitForTimeout(3000);
-    await page.screenshot({ path: `${out}/${size}-noche-danio.png` });
+    await shot(page, `${out}/${size}-noche-danio.png`);
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();

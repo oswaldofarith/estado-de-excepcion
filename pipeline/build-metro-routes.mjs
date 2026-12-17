@@ -90,9 +90,48 @@ function chain(rel) {
     pieces.push(seq);
   }
   return {
-    pieces: pieces.map((seq) => seq.map(nodeXY).filter(Boolean)),
+    pieces: orient(pieces).map((seq) => seq.map(nodeXY).filter(Boolean)),
     gaps,
   };
+}
+
+// Sentido de circulación: las vías de un solo sentido (oneway, redondeles, autopistas) dicen por
+// dónde puede ir el bus. Un tramo que quedó al revés se da vuelta, y un trecho de más de 60 m que
+// todavía va en contravía (un salto a la otra calzada, un redondel recorrido al revés) se corta.
+const allowed = new Set(); // "a>b": de a hacia b se puede
+for (const w of ways.values()) {
+  const t = w.tags || {}, hw = t.highway;
+  if (!hw || !w.nodes) continue;
+  let dir = 0;
+  if (/^(yes|true|1)$/.test(t.oneway || '')) dir = 1;
+  else if (t.oneway === '-1' || t.oneway === 'reverse') dir = -1;
+  else if (t.oneway !== 'no' && (/^(roundabout|circular)$/.test(t.junction || '') || hw === 'motorway')) dir = 1;
+  if (!dir) continue;
+  for (let i = 1; i < w.nodes.length; i++) allowed.add(dir > 0 ? w.nodes[i - 1] + '>' + w.nodes[i] : w.nodes[i] + '>' + w.nodes[i - 1]);
+}
+const pairLen = (a, b) => { const p = nodeXY(a), q = nodeXY(b); return p && q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; };
+const pairSign = (a, b) => (allowed.has(a + '>' + b) ? 1 : allowed.has(b + '>' + a) ? -1 : 0);
+export let wrongCut = 0;
+function orient(pieces) {
+  const out = [];
+  for (let seq of pieces) {
+    let ok = 0, bad = 0;
+    for (let i = 1; i < seq.length; i++) { const sg = pairSign(seq[i - 1], seq[i]), l = pairLen(seq[i - 1], seq[i]); if (sg > 0) ok += l; else if (sg < 0) bad += l; }
+    if (bad > ok) seq = seq.slice().reverse();
+    // corta los trechos en contravía (los de doble sentido en medio no cuentan como trecho bueno)
+    let start = 0, runA = -1, runLen = 0;
+    const flush = (a, b) => { if (b - a >= 1) out.push(seq.slice(a, b + 1)); };
+    for (let i = 1; i < seq.length; i++) {
+      const sg = pairSign(seq[i - 1], seq[i]);
+      if (sg < 0) { if (runA < 0) { runA = i - 1; runLen = 0; } runLen += pairLen(seq[i - 1], seq[i]); }
+      else if (sg > 0 && runA >= 0) {
+        if (runLen > 60) { flush(start, runA); start = i - 1; wrongCut += runLen; }
+        runA = -1;
+      }
+    }
+    if (runA >= 0 && runLen > 60) { flush(start, runA); wrongCut += runLen; } else flush(start, seq.length - 1);
+  }
+  return out;
 }
 
 // Douglas-Peucker
@@ -138,4 +177,5 @@ for (const r of trunks) {
   }
 }
 out.sort((a, b) => a.ref.localeCompare(b.ref));
+console.log(`trechos en contravía cortados: ${Math.round(wrongCut)} m`);
 writeFileSync(new URL('../public/data/metroroutes.json', import.meta.url), JSON.stringify(out));

@@ -72,7 +72,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ownCar = null;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -92,7 +92,7 @@ async function boot() {
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
   // calles con vida: carros, peatones en las veredas, gente en parques y andenes, buses de la Metrovía
   traffic = new Traffic(scene, world, {
-    cars: lowSpec ? 13 : 22, peds: lowSpec ? 22 : 40, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 2 : 4,
+    cars: lowSpec ? 13 : 22, peds: lowSpec ? 22 : 40, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes,
   });
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
@@ -134,10 +134,12 @@ async function boot() {
     spawn.x = e.a.x + (e.b.x - e.a.x) * t; spawn.z = e.a.z + (e.b.z - e.a.z) * t;
     const l = e.len || 1, nx = -(e.b.z - e.a.z) / l, nz = (e.b.x - e.a.x) / l;
     spawn.x += nx * (e.w / 2 + 1.8); spawn.z += nz * (e.w / 2 + 1.8);
-    // carro estacionado al lado
-    const car = new Vehicle(world, 'taxi', spawn.x - nx * 3.1, spawn.z - nz * 3.1, Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x));
+    // su carro propio, un Deepal S05 Mercury Silver, estacionado al lado
+    const car = new Vehicle(world, 'propio', spawn.x - nx * 3.1, spawn.z - nz * 3.1, Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x));
     car.pos.x += Math.cos(car.heading) * 2.5; car.pos.z += Math.sin(car.heading) * 2.5; car.sync();
+    car.own = true;
     traffic.addVehicle(car);
+    ownCar = car;
   }
   // si el punto cae en el agua o dentro de un edificio, busca el lugar libre más cercano
   if (world.blocked(spawn.x, spawn.z)) {
@@ -362,4 +364,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, scene, camera, renderer };
+window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, scene, camera, renderer };

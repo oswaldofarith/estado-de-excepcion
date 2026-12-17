@@ -798,3 +798,6 @@ export class Oeste {
     return this.pack(g, b, null, null);
   }
 }
+
+// herramientas compartidas con ceibos.js
+export { rng, cen, pointIn, obx, frame, line, circle, tree, palm, bench, lamp, parkedCar, figure, flag, twoSided, glassMat };
