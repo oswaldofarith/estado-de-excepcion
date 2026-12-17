@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
 import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.js';
-import { addRoads, removeRoads, nearestEdge } from './graph.js';
+import { addRoads, removeRoads, nearestEdge, distToEdge } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
 import { patchWalls, makeRoofMaterial, lookFor, zoneOf, addFacadeBuilding } from './facades.js';
+import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
 
 const DATA = './data/';
@@ -626,6 +627,15 @@ export class World {
         hooked = !r.keep; noSolid = !!r.noSolid;
         break;
       }
+      // fuera de las zonas de torres, los edificios comunes sin nombre quedan de 1 a 3 pisos
+      if (!hooked && !b.r && !b.k && !b.n && b.h > 10.6 && !b.lowDone) {
+        b.lowDone = 1;
+        if (!tallAllowed(cx, cz, this.sectors ? this.sectors.at(cx, cz) : null)) {
+          let ar = 0;
+          for (let i = 0; i < n; i++) { const j = (i + 1) % n; ar += b.p[i * 2] * b.p[j * 2 + 1] - b.p[j * 2] * b.p[i * 2 + 1]; }
+          b.h = lowRiseHeight(b.h, cx, cz, Math.abs(ar) / 2);
+        }
+      }
       let base = 0, top = b.h;
       if (hilly) {
         let mn = Infinity;
@@ -646,7 +656,7 @@ export class World {
           // fachada con estilo según el barrio y la altura: ventanas, balcones, locales y azotea
           const zone = zoneOf(this.sectors ? this.sectors.at(cx, cz) : null);
           const look = lookFor(b, top - base, cx, cz, zone, !!b.s);
-          const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); return e ? { x: (e.a.x + e.b.x) / 2, z: (e.a.z + e.b.z) / 2 } : null; };
+          const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); if (!e) return null; const q = distToEdge(e, cx, cz); return { x: q.px, z: q.pz }; };
           addFacadeBuilding(builds, roofs, b, base, top, cx, cz, look, this.facadeQ, road);
           if (b.s) addStorefront(builds, b, base, cx, cz);
         }

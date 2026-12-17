@@ -21,12 +21,13 @@ const spots = [
   { key: 'centro-noche', q: 'en=seminario&hora=20.5' },
   { key: 'kennedy', q: 'en=-1823,-3641&hora=10' },
   { key: 'alborada-tarde', q: 'en=-1819,-5460&hora=17.2' },
-  { key: 'sur', q: 'en=caraguay&hora=9' },
+  { key: 'sauces', q: 'en=-1470,-7282&hora=10' },
+  { key: 'guasmo', q: 'en=778,7193&hora=16' },
 ];
 
 for (const size of sizes) {
   for (const spot of spots) {
-    if (size.name === 'tel' && (spot.key === 'kennedy' || spot.key === 'sur')) continue;
+    if (size.name === 'tel' && (spot.key === 'kennedy' || spot.key === 'guasmo')) continue;
     const ctx = await browser.newContext(size);
     const page = await ctx.newPage();
     const errors = [];
