@@ -16,19 +16,19 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  { key: 'puerto', q: 'en=puerto&hora=10', tel: true },
-  { key: 'andec', q: 'en=andec&hora=10' },
+  { key: 'puerto', q: 'en=puerto&hora=15', tel: true },
+  { key: 'andec', q: 'en=andec&hora=15' },
   { key: 'planetario', q: 'en=planetario&hora=16' },
   { key: 'basenaval', q: 'en=basenaval&hora=9' },
-  { key: 'hospitalguasmo', q: 'en=hospitalguasmo&hora=11' },
+  { key: 'hospitalguasmo', q: 'en=hospitalguasmo&hora=15' },
   { key: 'maternidad', q: 'en=maternidad&hora=11' },
   { key: 'monasterio', q: 'en=monasterio&hora=17' },
-  { key: 'cartonera', q: 'en=cartonera&hora=10' },
+  { key: 'cartonera', q: 'en=cartonera&hora=15' },
   { key: 'playita', q: 'en=playita&hora=12', tel: true },
   { key: 'mercadoplayita', q: 'en=mercadoplayita&hora=19' },
   { key: 'plazita', q: 'en=plazita&hora=20', tel: true },
-  { key: 'pedregal', q: 'en=pedregal&hora=10' },
-  { key: 'fertisa', q: 'en=fertisa&hora=10' },
+  { key: 'pedregal', q: 'en=pedregal&hora=15' },
+  { key: 'fertisa', q: 'en=fertisa&hora=15' },
   { key: 'cia', q: 'en=bomberosguasmo&hora=10' },
 ];
 // SOLO=andec,puerto captura solo esos lugares
@@ -108,8 +108,6 @@ for (const size of sizes) {
             det.push({ n: a ? a.count : 0, vis: m.visible, mv: m.material.visible, op: m.material.opacity, tr: m.material.transparent, side: m.material.side, fc: m.frustumCulled, ly: m.layers.mask, bs: [bs.center.x, bs.center.y, bs.center.z, bs.radius].map(Math.round), wp: [m.matrixWorld.elements[12], m.matrixWorld.elements[13], m.matrixWorld.elements[14]].map(Math.round), type: m.material.type, mapped: !!m.material.map }); } });
           let up = s.obj, chain = [];
           while (up) { chain.push(up.visible); up = up.parent; }
-          g.scene.fog = null;
-          for (const c of g.scene.children) if (c !== s.obj && c.isMesh) c.visible = false;
           const bb = det.reduce((a, d) => d.n > a.n ? d : a, det[0]);
           const r = g.renderer, orig = r.render.bind(r);
           r.render = (sc, cam) => { if (cam === g.camera) { cam.far = 5000; cam.updateProjectionMatrix(); cam.position.set(bb.bs[0], bb.bs[1] + bb.bs[3] * 1.2 + 60, bb.bs[2] + bb.bs[3] * 0.8); cam.lookAt(bb.bs[0], 0, bb.bs[2]); } orig(sc, cam); };

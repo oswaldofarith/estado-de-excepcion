@@ -36,7 +36,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          SOLO="${{ github.event_name == 'push' && 'andec,puerto' || inputs.solo }}" node pipeline/shots-guasmo.mjs capturas
+          SOLO="${{ github.event_name == 'push' && 'andec,puerto,cartonera' || inputs.solo }}" node pipeline/shots-guasmo.mjs capturas
       - name: Guardar capturas en la rama capturas-guasmo
         if: always()
         run: |
