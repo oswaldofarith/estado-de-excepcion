@@ -72,7 +72,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ownCar = null;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ownCar = null, startHome = false;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -103,8 +103,20 @@ async function boot() {
   // estaciones de bomberos con sus camiones cisterna (?en=bomberos, cuartel1, cia2…)
   fire = new Fire(scene, world, traffic, landmarks, lowSpec);
   await fire.load();
+  // punto de partida: en Sauces 9, en la vereda de enfrente de la UPC y mirando hacia ella
+  // (sin la UPC en los datos, junto a La Rotonda del Malecón)
+  const home = police.posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9' && p.r);
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
+  let face = null;
+  if (!at && home) {
+    const q = home.r, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
+    spawn.x = q.x + nx * s * (q.w / 2 + 1.8); spawn.z = q.z + nz * s * (q.w / 2 + 1.8);
+    face = { x: home.b.x, z: home.b.z };
+    // el Deepal S05 estacionado en esta orilla, al lado del personaje, entre el policía del retén y la esquina
+    home.car0 = [-1.5, -6.5, -10].map((u) => ({ x: q.x + nx * s * (q.w / 2 - 1.3) + ux * u, z: q.z + nz * s * (q.w / 2 - 1.3) + uz * u, a: q.a }));
+    startHome = true;
+  }
   // ?en=faro (o cualquier lugar de la lista), ?en=<cerro> o ?en=x,z para empezar en otro punto
   if (at) {
     const m = at.split(',').map(Number);
@@ -129,19 +141,27 @@ async function boot() {
     tick();
   });
   world.frameBudget = 1;
+  // su carro propio, un Deepal S05 Mercury Silver, estacionado al lado
+  const ownAt = (x, z, a) => {
+    const car = new Vehicle(world, 'propio', x, z, a);
+    car.own = true;
+    traffic.addVehicle(car);
+    ownCar = car;
+    return car;
+  };
   // punto de inicio sobre una calle libre
-  const e = at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
+  const e = face ? null : at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
+  if (face) {
+    const c = home.car0.find((c) => !world.blocked(c.x, c.z, 1.2));
+    if (c) ownAt(c.x, c.z, c.a);
+  }
   if (e) {
     const t = 0.5;
     spawn.x = e.a.x + (e.b.x - e.a.x) * t; spawn.z = e.a.z + (e.b.z - e.a.z) * t;
     const l = e.len || 1, nx = -(e.b.z - e.a.z) / l, nz = (e.b.x - e.a.x) / l;
     spawn.x += nx * (e.w / 2 + 1.8); spawn.z += nz * (e.w / 2 + 1.8);
-    // su carro propio, un Deepal S05 Mercury Silver, estacionado al lado
-    const car = new Vehicle(world, 'propio', spawn.x - nx * 3.1, spawn.z - nz * 3.1, Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x));
+    const car = ownAt(spawn.x - nx * 3.1, spawn.z - nz * 3.1, Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x));
     car.pos.x += Math.cos(car.heading) * 2.5; car.pos.z += Math.sin(car.heading) * 2.5; car.sync();
-    car.own = true;
-    traffic.addVehicle(car);
-    ownCar = car;
   }
   // si el punto cae en el agua o dentro de un edificio, busca el lugar libre más cercano
   if (world.blocked(spawn.x, spawn.z)) {
@@ -153,6 +173,7 @@ async function boot() {
     }
   }
   player = new Player(scene, world, traffic, spawn.x, spawn.z);
+  if (face) player.heading = Math.atan2(face.z - spawn.z, face.x - spawn.x);
   // el conductor que se baja cuando le quitas el carro
   carjack = new Carjack(scene, world, traffic, police);
   player.carjack = carjack;
@@ -277,6 +298,7 @@ function frame(now) {
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
   world.roofMat.emissiveIntensity = NIGHT.value * 1.1;
   look.update(dt, daynight);
+  world.waterFx.update(dt, daynight, sun, look.wind); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay);
   player.update(dt);
   traffic.update(dt, player);
@@ -341,7 +363,8 @@ playBtn.addEventListener('click', () => {
   if (isTouch) initTouch();
   running = true;
   last = performance.now();
-  if (!at) hud.toast('<b>Bienvenido al Malecón</b>Estás junto a La Rotonda, donde empieza la avenida 9 de Octubre. Explora libremente.', 6);
+  if (startHome) hud.toast('<b>Bienvenido a Sauces 9</b>Estás frente a la UPC de Sauces 9, y tu carro está estacionado al lado. Explora libremente.', 6);
+  else if (!at) hud.toast('<b>Bienvenido al Malecón</b>Estás junto a La Rotonda, donde empieza la avenida 9 de Octubre. Explora libremente.', 6);
   requestAnimationFrame(frame);
   // el mapa de la ciudad se descarga en segundo plano para que abra al instante
   setTimeout(() => cityMap && cityMap.load(), 4000);
