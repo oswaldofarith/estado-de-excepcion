@@ -67,7 +67,7 @@ function buildGeometry() {
 
   // ---- cabeza: redonda, barba tupida, pelo corto rebajado a los lados
   part(B.head, round, M(0.01, 1.79, 0, 0.29, 0.33, 0.28), C.skin);
-  part(B.head, sph, M(-0.02, 1.8, 0, 0.27, 0.25, 0.296), C.fade); // lados y nuca rebajados
+  part(B.head, round, M(-0.035, 1.835, 0, 0.26, 0.21, 0.294), C.fade); // lados y nuca rebajados
   part(B.head, PRIM.hemi, M(-0.005, 1.845, 0, 0.305, 0.25, 0.29), C.hair); // arriba, más tupido
   part(B.head, box, M(0.115, 1.88, 0, 0.06, 0.05, 0.2, 0, 0, -0.5), C.hair); // entrada del pelo
   for (const s of [-1, 1]) part(B.head, box, M(0.0, 1.78, s * 0.148, 0.06, 0.085, 0.03), C.skinDark); // orejas
@@ -76,7 +76,7 @@ function buildGeometry() {
   part(B.head, box, M(0.157, 1.727, 0, 0.012, 0.018, 0.075), C.teeth); // la sonrisa
   part(B.head, box, M(0.165, 1.785, 0, 0.05, 0.06, 0.045), C.skinDark); // nariz
   for (const s of [-1, 1]) {
-    part(B.head, box, M(0.148, 1.812, s * 0.055, 0.02, 0.016, 0.03), C.eyes);
+    part(B.head, box, M(0.148, 1.81, s * 0.056, 0.02, 0.013, 0.026), C.eyes);
     part(B.head, box, M(0.146, 1.848, s * 0.057, 0.02, 0.014, 0.06), C.hair); // cejas
   }
 
