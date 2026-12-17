@@ -175,7 +175,7 @@ export function south3({ ways, nodes, proj, wayRing, flat, centroid, pointInRing
   // mercado del Guasmo Sur, a una cuadra de La Playita
   put('mercado', byId(433078140) || named(/Mercado Municipal del Guasmo Sur/i));
   // balneario La Playita del Guasmo
-  put('playita', byId(1514828580) || named(/La Playita del Guasmo/i), { hide: false });
+  put('playita', byId(1514828580) || named(/La Playita del Guasmo/i));
   // La Plazita: en OSM es la parada de la Metrovía; la placita se arma en el claro de la manzana
   const plz = nodeXY(5894238702);
   if (plz) clearing('plazita', plz[0], plz[1], 70, 18); else S.notes.push('sin parada: plazita');
