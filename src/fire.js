@@ -129,7 +129,7 @@ function makeTankerMesh() {
   return g;
 }
 CAR_TYPES.cisterna = {
-  L: TL, W: TW, H: 3.4, max: 27, acc: 7.5, grip: 7.5, turn: 1.35, mass: 3.4,
+  L: TL, W: TW, H: 3.4, max: 27, acc: 5.5, grip: 7.5, turn: 1.35, mass: 3.4,
   circles: [-3, -1, 1, 3], snd: { p: 0.62, rough: 0.55 }, make: makeTankerMesh,
 };
 

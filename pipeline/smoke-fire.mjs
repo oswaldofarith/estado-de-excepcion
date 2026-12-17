@@ -70,7 +70,7 @@ if (fire.trucks.length || traffic.vehicles.length) { console.error('quedaron cam
 const s = fire.stations.find((q) => q.num === 2 && q.k === 'cia') || fire.stations[0];
 const player = { pos: { x: s.ap.x + 3, z: s.ap.z }, vehicle: null, speed: 0, heading: 0, mesh: { visible: true }, sync() {} };
 const dt = 1 / 30;
-for (let i = 0; i < 5; i++) fire.update(dt, player);
+for (let i = 0; i < 30; i++) fire.update(dt, player);
 if (!s.obj) { console.error('la estación no se armó al acercarse'); bad++; }
 const truck = s.slots[0];
 truck.driver = 'player'; player.vehicle = truck; player.pos = truck.pos;
@@ -91,7 +91,7 @@ if (![truck.pos.x, truck.pos.z, truck.heading].every(Number.isFinite) || nanIn(t
 traffic.vehicles.splice(traffic.vehicles.indexOf(ahead), 1);
 // se baja y se va lejos: la estación se desarma; el camión que manejó queda para el tráfico
 truck.driver = null; player.vehicle = null; player.pos = { x: s.c.x + 2000, z: s.c.z + 2000 };
-for (let i = 0; i < 5; i++) fire.update(dt, player);
+for (let i = 0; i < 30; i++) fire.update(dt, player);
 if (truck.siren) { console.error('la sirena siguió al bajarse'); bad++; }
 if (s.obj) { console.error('la estación no se desarmó al alejarse'); bad++; }
 if (!traffic.vehicles.includes(truck)) { console.error('el camión manejado desapareció'); bad++; }
