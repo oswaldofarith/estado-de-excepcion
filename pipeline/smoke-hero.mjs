@@ -2,6 +2,11 @@
 // caminar, a correr y de vuelta a quieto (con el mismo suavizado de velocidad que player.js) no hay NaN,
 // ningún hueso salta de un cuadro a otro, los pies no se hunden ni flotan de más, y las manos no se meten en la barriga.
 // Uso: node pipeline/smoke-hero.mjs
+// (actors.js trae fx.js, que dibuja texturas en un lienzo: aquí se simula el lienzo)
+const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 100 }) },
+  { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 const THREE = await import('three');
 const { makeHero, animateHero } = await import('../src/hero.js');
 
