@@ -8,16 +8,20 @@ import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
 import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch } from './input.js';
+import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
 import { Police } from './police.js';
 import { DayNight } from './daynight.js';
 import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
+import { Damage } from './damage.js';
+import { Carjack } from './carjack.js';
 import { Elevated, XRAY } from './elevated.js';
 import { CityAudio } from './audio.js';
 import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge } from './graph.js';
+import { Look, patchTree } from './look.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 if (isTouch) document.body.classList.add('touch');
@@ -28,8 +32,6 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPre
 let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.5 : 2);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = !lowSpec;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const SKY = new THREE.Color('#9cc8e6');
 const scene = new THREE.Scene();
@@ -42,25 +44,19 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff1d8', 1.9);
 sun.position.set(120, 260, -80);
 scene.add(sun, sun.target);
-if (renderer.shadowMap.enabled) {
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  const s = sun.shadow.camera;
-  s.left = -140; s.right = 140; s.top = 140; s.bottom = -140; s.near = 10; s.far = 700;
-  sun.shadow.bias = -0.0008;
-  sun.shadow.normalBias = 0.6;
-}
 
 // día y noche: empieza a las 4:30 de la tarde (o ?hora=20 para otra hora)
 const hq = parseFloat(new URLSearchParams(location.search).get('hora'));
 const daynight = new DayNight({ scene, sun, hemi, startHour: Number.isFinite(hq) ? ((hq % 24) + 24) % 24 : 16.5 });
 const skids = new Skids(scene);
+const damage = new Damage(scene, lowSpec); // abolladuras, luces rotas, chispas y humo
 const sound = new CityAudio();
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  look.setSize(innerWidth, innerHeight);
 });
 
 // ---------- mundo ----------
@@ -69,8 +65,11 @@ const playBtn = document.getElementById('play');
 playBtn.disabled = true;
 
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
+// calidad visual (sombras, nubes, brillo) según el equipo; ?calidad=alta|media|baja la fija
+const look = new Look({ renderer, scene, camera, sun, world, isTouch });
+look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police;
+let traffic, player, landmarks, hud, cityMap, police, carjack;
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -83,6 +82,8 @@ async function boot() {
     fetch('./data/sectors.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
   ]);
+  // barrio de cada edificio, para los colores y estilos de fachada
+  if (sectors) world.sectors = new Sectors(sectors);
   await elevated.init();
   scene.traverse((o) => { if (o.isLight) o.layers.enable(XRAY); });
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
@@ -142,6 +143,10 @@ async function boot() {
     }
   }
   player = new Player(scene, world, traffic, spawn.x, spawn.z);
+  // el conductor que se baja cuando le quitas el carro
+  carjack = new Carjack(scene, world, traffic, police);
+  player.carjack = carjack;
+  traffic.onRemove = (v) => damage.release(v);
   // algunos carros estacionados cerca
   for (let i = 0; i < 4; i++) {
     const pe = randomEdgeAround(spawn.x, spawn.z, 15, 90, (e) => e.drive && !e.major && e.t !== 'service');
@@ -163,7 +168,9 @@ async function boot() {
   hud.extra = (c, x, z, S, R) => police.drawMinimap(c, x, z, S, R);
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
+  patchTree(scene);
   playBtn.disabled = false;
+  if (!document.getElementById('info') || document.getElementById('info').classList.contains('hidden')) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
   renderer.render(scene, camera);
 }
@@ -171,15 +178,21 @@ async function boot() {
 // ---------- cámara ----------
 // Sigue al jugador desde arriba y mira hacia adelante según la velocidad, con movimientos suaves:
 // el adelanto, la altura y el ángulo de visión se acomodan cada uno a su propio ritmo.
+// Manejando, la cámara reacciona a la velocidad: se aleja y abre el ángulo al ir rápido, se queda
+// un poco atrás al acelerar y se adelanta al frenar, vibra levemente a alta velocidad, se inclina
+// apenas al derrapar y se sacude con los choques.
 const camPos = new THREE.Vector3();
 const camTarget = new THREE.Vector3();
 const lead = new THREE.Vector2();
 const ZOOMS = [0.65, 1, 1.5];
-let zoomIdx = 1, shake = 0, camH = 62, fov = 42;
+let zoomIdx = 1, shake = 0, camH = 62, fov = 42, camKick = 0, camRoll = 0, camT = 0;
+const shakeDir = new THREE.Vector2();
 function updateCamera(dt) {
+  camT += dt;
   const v = player.vehicle;
   const sp = v ? v.absSpeed : 0;
-  const base = v ? 78 + sp * 1.5 : 60;
+  // más alto cuanto más rápido, y un poco más pasados los 65 km/h
+  const base = v ? 76 + sp * 1.35 + Math.max(0, sp - 18) * 0.9 : 60;
   // en vertical (celular) se sube la cámara para ver más a los lados
   const portrait = camera.aspect < 1 ? Math.min(1.6, Math.pow(1 / camera.aspect, 0.55)) : 1;
   const hWant = base * ZOOMS[zoomIdx] * portrait;
@@ -192,6 +205,10 @@ function updateCamera(dt) {
   let lx = vx * k, lz = vz * k * (camera.aspect < 1 ? 1.25 : 1);
   const ll = Math.hypot(lx, lz);
   if (ll > maxLead) { lx *= maxLead / ll; lz *= maxLead / ll; }
+  // peso: al acelerar la cámara se queda atrás, al frenar fuerte se va hacia adelante
+  const kickWant = v ? Math.max(-4, Math.min(5, -v.accel * 0.16)) : 0;
+  camKick += (kickWant - camKick) * Math.min(1, dt * 3);
+  if (v) { lx += Math.cos(v.heading) * camKick; lz += Math.sin(v.heading) * camKick; }
   const lr = Math.min(1, dt * (v ? 2.2 : 3));
   lead.x += (lx - lead.x) * lr; lead.y += (lz - lead.y) * lr;
   // sobre un paso elevado la cámara sube con el carro; en el túnel se queda a ras del suelo
@@ -200,20 +217,34 @@ function updateCamera(dt) {
   camPos.x += (camTarget.x - camPos.x) * Math.min(1, dt * 6);
   camPos.z += (camTarget.z + h * 0.42 - camPos.z) * Math.min(1, dt * 6);
   camPos.y += (gy + h - camPos.y) * Math.min(1, dt * 3);
-  // a alta velocidad se abre un poco el ángulo para sentir la velocidad
-  const fovWant = 42 + Math.min(1, sp / 30) * 6;
+  // a alta velocidad se abre el ángulo para sentir la velocidad
+  const fovWant = 42 + Math.pow(Math.min(1, sp / 34), 1.3) * 10;
   if (Math.abs(fovWant - fov) > 0.05) {
     fov += (fovWant - fov) * Math.min(1, dt * 2);
     camera.fov = fov;
     camera.updateProjectionMatrix();
   }
+  damage.setCamera(camera, renderer); // tamaño del humo y las chispas en pantalla
   camera.position.copy(camPos);
+  // vibración leve a alta velocidad (y un poco más derrapando)
+  if (v) {
+    const amp = Math.min(1, Math.max(0, sp - 20) / 18) * 0.16 + (v.sliding && sp > 8 ? 0.1 : 0) + v.damage * Math.min(1, sp / 15) * 0.08;
+    if (amp > 0.001) {
+      camera.position.x += (Math.sin(camT * 37) + Math.sin(camT * 23.3) * 0.6) * amp;
+      camera.position.z += (Math.sin(camT * 31.7 + 1.3) + Math.sin(camT * 19.1) * 0.6) * amp;
+    }
+  }
   if (shake > 0) {
-    camera.position.x += (Math.random() - 0.5) * shake;
-    camera.position.z += (Math.random() - 0.5) * shake;
-    shake = Math.max(0, shake - dt * 6);
+    // sacudón del choque: más en la dirección del golpe
+    camera.position.x += ((Math.random() - 0.5) * 0.5 + shakeDir.x * Math.sin(camT * 40)) * shake;
+    camera.position.z += ((Math.random() - 0.5) * 0.5 + shakeDir.y * Math.sin(camT * 40)) * shake;
+    shake = Math.max(0, shake - dt * 5);
   }
   camera.lookAt(camPos.x, camPos.y - h, camPos.z - h * 0.42);
+  // inclinación leve del horizonte con la fuerza de la curva
+  const rollWant = v && sp > 6 ? Math.max(-0.035, Math.min(0.035, -v.yawRate * sp * 0.0011)) : 0;
+  camRoll += (rollWant - camRoll) * Math.min(1, dt * 3);
+  if (Math.abs(camRoll) > 0.0005) camera.rotateZ(camRoll);
   world.setRoofCap(camPos.y - 14);
   // sol o luna
   sun.position.set(camTarget.x + daynight.dir.x * 300, gy + daynight.dir.y * 300, camTarget.z + daynight.dir.z * 300);
@@ -221,22 +252,30 @@ function updateCamera(dt) {
 }
 
 // ---------- bucle ----------
-let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, lastVeh = null;
+let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1, lastVeh = null;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (cityMap && cityMap.isOpen) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
-  if (consumeEnter()) player.toggleCar();
+  handleActions(player, hud, sound); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
   if (consumeTime()) daynight.skip(1);
   daynight.update(dt);
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
+  world.roofMat.emissiveIntensity = NIGHT.value * 1.1;
+  look.update(dt, daynight);
   hud.setClock(daynight.label, daynight.isDay);
   player.update(dt);
   traffic.update(dt, player);
   police.update(dt, player);
-  if (player.vehicle && player.vehicle.impact > 7) shake = Math.min(2.5, player.vehicle.impact * 0.12);
+  const pv = player.vehicle;
+  if (pv && pv.impact > 5) {
+    const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
+    if (sk > shake) { shake = sk; if (pv.hit) shakeDir.set(pv.hit.nx, pv.hit.nz); else shakeDir.set(0, 0); }
+  }
+  damage.update(dt, traffic.vehicles, player); // abolladuras, luces rotas, chispas y humo
+  carjack.update(dt, player, camera); // conductores que se bajaron
   world.update(player.pos.x, player.pos.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
   elevated.update(player, traffic.vehicles);
@@ -251,7 +290,7 @@ function frame(now) {
   sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world), near: traffic.nearestAudible(player.pos.x, player.pos.z) });
   hud.update(dt, player);
   updateCamera(dt);
-  renderer.render(scene, camera);
+  look.render(elevated.xray);
   if (elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
     renderer.autoClear = false;
@@ -265,14 +304,23 @@ function frame(now) {
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 3) {
     const avg = fpsAcc / fpsN;
-    if (avg > 1 / 38 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - 0.25); renderer.setPixelRatio(pixelRatio); }
+    // primero se apagan brillo, sombras y nubes; después se baja la resolución.
+    // tras cada cambio se deja pasar una ventana (el cambio de sombreadores da un tirón)
+    if (fpsCool > 0) fpsCool--;
+    else if (avg > 1 / 38) {
+      if (look.degrade()) fpsCool = 1;
+      else if (pixelRatio > 1 && !look.fixed) { pixelRatio = Math.max(1, pixelRatio - 0.25); renderer.setPixelRatio(pixelRatio); look.setPixelRatio(pixelRatio); }
+    }
     fpsAcc = 0; fpsN = 0;
   }
   if (running) requestAnimationFrame(frame);
 }
 
 playBtn.addEventListener('click', () => {
+  if (running) return;
   document.getElementById('start').classList.add('hidden');
+  clearPresses();
+  playBtn.blur();
   sound.start();
   hud.show();
   if (isTouch) initTouch();
@@ -285,8 +333,8 @@ playBtn.addEventListener('click', () => {
 });
 
 // mapa de la ciudad: tecla M, botón «Mapa» o tocando el minimapa
-const openMap = () => { if (running && cityMap) cityMap.open(); };
-addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openMap(); });
+const openMap = (kbd) => { if (running && cityMap) { cityMap.kbd = kbd === true; cityMap.open(); } };
+addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openMap(true); });
 document.getElementById('btn-map').addEventListener('click', openMap);
 document.getElementById('minimap').addEventListener('click', openMap);
 
@@ -295,8 +343,9 @@ const soundBtn = document.getElementById('btn-sound');
 const paintSound = () => { soundBtn.textContent = sound.muted ? '🔇' : '🔊'; soundBtn.classList.toggle('off', sound.muted); };
 paintSound();
 soundBtn.addEventListener('click', () => { sound.start(); sound.setMuted(!sound.muted); paintSound(); });
+initKeyboardUI({ soundBtn, playBtn, isRunning: () => running });
 
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };
+window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, get player() { return player; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, scene, camera, renderer };

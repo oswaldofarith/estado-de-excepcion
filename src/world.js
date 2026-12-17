@@ -6,6 +6,8 @@ import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.j
 import { addRoads, removeRoads, nearestEdge } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
+import { patchWalls, makeRoofMaterial, lookFor, zoneOf, addFacadeBuilding } from './facades.js';
+import { Forest } from './trees.js';
 
 const DATA = './data/';
 const COL = {
@@ -98,21 +100,23 @@ export class World {
     this.roofCap = { value: 1e4 };
     const build = new THREE.MeshLambertMaterial({ vertexColors: true, map: windowTex, emissive: '#ffffff', emissiveMap: windowLit, emissiveIntensity: 0 });
     this.buildMat = build;
-    build.onBeforeCompile = (sh) => {
-      sh.uniforms.uRoofCap = this.roofCap;
-      sh.vertexShader = 'uniform float uRoofCap;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = min(transformed.y, uRoofCap);');
-    };
+    // paredes con el atlas de fachadas (los modelos hechos a mano siguen con sus ventanas de siempre)
+    patchWalls(build, this.roofCap);
+    this.roofMat = makeRoofMaterial(this.roofCap);
+    this.facadeQ = 1; // calidad de las azoteas: la fija look.js según el equipo
+    this.sectors = null; // barrio de cada edificio (colores y estilos); lo pone main.js
     this.mat = {
       build,
+      roof: this.roofMat,
       flat: new THREE.MeshLambertMaterial({ vertexColors: true }),
       road: new THREE.MeshLambertMaterial({ vertexColors: true, map: roadTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
       steps: new THREE.MeshLambertMaterial({ vertexColors: true, map: stepsTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
       water: new THREE.MeshPhongMaterial({ color: COL.water, shininess: 25, specular: '#2a4a66' }),
       tree: new THREE.MeshLambertMaterial({ vertexColors: true }),
     };
-    this.treeGeo = makeTreeGeo();
-    this.palmGeo = makePalmGeo();
     this.mangroveGeo = makeMangroveGeo();
+    // árboles de la ciudad: 13 especies con instancias y viento (trees.js)
+    this.forest = new Forest(scene, { lowSpec: opts.lowSpec });
   }
 
   async init() {
@@ -120,6 +124,7 @@ export class World {
       fetch(DATA + 'manifest.json').then((r) => r.json()),
       fetch(DATA + 'water.json').then((r) => r.json()),
       loadTerrain(DATA),
+      this.forest.init(DATA),
     ]);
     this.manifest = manifest;
     this.C = manifest.chunk;
@@ -395,6 +400,7 @@ export class World {
       if (d > R + C * 1.6 && c.state === 'built') { this.unload(c); this.pruneNeeded = true; }
     }
     if (this.pruneNeeded) { this.pruneNeeded = false; this.pruneRegions(); }
+    this.forest.update(px, pz);
   }
 
   get pending() { let n = 0; for (const c of this.chunks.values()) if (c.state !== 'built') n++; return n; }
@@ -460,8 +466,9 @@ export class World {
     removeRoads(ch.key);
     if (ch.group) {
       this.scene.remove(ch.group);
-      ch.group.traverse((o) => { if (o.geometry && o.geometry !== this.treeGeo && o.geometry !== this.palmGeo && o.geometry !== this.mangroveGeo) o.geometry.dispose(); });
+      ch.group.traverse((o) => { if (o.geometry && o.geometry !== this.mangroveGeo) o.geometry.dispose(); });
     }
+    this.forest.removeChunk(ch.key);
     this.chunks.delete(ch.key);
   }
 
@@ -533,6 +540,7 @@ export class World {
     const roads = new Builder();
     const steps = new Builder();
     const builds = new Builder();
+    const roofs = new Builder();
 
     // --- suelo ---
     const drapedAreas = d.areas.filter((a) => a.k !== 'pier' && areaTouchesHill(a.p));
@@ -631,10 +639,16 @@ export class World {
         else if (b.k === 'un' || b.k === 'sc') {
           addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
           addInstitution(builds, b, base, top);
-        } else {
+        } else if (b.h < 16 && Math.hypot(cx - PENAS.x, cz - PENAS.z) < PENAS.r) {
           addPrism(builds, b.p, base, top, b.c, b.rc, { windows: true });
-          if (b.h < 16 && Math.hypot(cx - PENAS.x, cz - PENAS.z) < PENAS.r) addColonial(builds, b, base, top, cx, cz);
-          else if (b.s) addStorefront(builds, b, base, cx, cz);
+          addColonial(builds, b, base, top, cx, cz);
+        } else {
+          // fachada con estilo según el barrio y la altura: ventanas, balcones, locales y azotea
+          const zone = zoneOf(this.sectors ? this.sectors.at(cx, cz) : null);
+          const look = lookFor(b, top - base, cx, cz, zone, !!b.s);
+          const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); return e ? { x: (e.a.x + e.b.x) / 2, z: (e.a.z + e.b.z) / 2 } : null; };
+          addFacadeBuilding(builds, roofs, b, base, top, cx, cz, look, this.facadeQ, road);
+          if (b.s) addStorefront(builds, b, base, cx, cz);
         }
       }
       if (!b.r && !noSolid) {
@@ -670,32 +684,11 @@ export class World {
     add(roads, this.mat.road);
     add(steps, this.mat.steps);
     add(builds, this.mat.build, true);
+    add(roofs, this.roofMat);
 
-    // --- árboles ---
-    if (d.trees.length) {
-      const n = d.trees.length / 2;
-      const palms = [], round = [];
-      for (let i = 0; i < n; i++) {
-        const x = d.trees[i * 2], z = d.trees[i * 2 + 1];
-        if (this.treeClear.some((e) => Math.hypot(x - e.x, z - e.z) < e.r)) continue;
-        const hsh = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
-        (hsh < 0.38 ? palms : round).push([x, z, hsh]);
-      }
-      const mk = (list, geo) => {
-        if (!list.length) return;
-        const im = new THREE.InstancedMesh(geo, this.mat.tree, list.length);
-        list.forEach(([x, z, h], i) => {
-          const s = 0.75 + h * 0.6;
-          im.setMatrixAt(i, M(x, heightAt(x, z), z, s, s * (0.9 + h * 0.3), s, h * 10));
-        });
-        im.castShadow = true;
-        im.computeBoundingSphere();
-        group.add(im);
-      };
-      mk(round, this.treeGeo);
-      mk(palms, this.palmGeo);
-    }
-    // palmeras de las avenidas y manglar del estero
+    // --- árboles: cada especie en su calle, parque o barrio (trees.js) ---
+    this.forest.plant(this, ch, d, { x0, z0, x1, z1 }, medPalms, medTrees);
+    // manglar del estero
     const inst = (flatList, geo, sMin, sVar) => {
       if (!flatList || !flatList.length) return;
       const n = flatList.length / 2;
@@ -708,8 +701,6 @@ export class World {
       im.computeBoundingSphere();
       group.add(im);
     };
-    inst(medPalms.length ? (d.palms || []).concat(medPalms) : d.palms, this.palmGeo, 0.95, 0.35);
-    inst(medTrees, this.treeGeo, 0.7, 0.35);
     inst(this.mangrove.get(ch.key), this.mangroveGeo, 0.8, 0.6);
 
     this.scene.add(group);
@@ -958,13 +949,6 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees) {
 }
 const _poolQuad = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; })();
 
-function makeTreeGeo() {
-  const b = new Builder();
-  b.addGeometry(PRIM.cyl6, M(0, 1.6, 0, 0.5, 3.2, 0.5), '#6b4f35');
-  b.addGeometry(PRIM.ico, M(0, 4.6, 0, 5.2, 4.2, 5.2), '#3f7f3a');
-  b.addGeometry(PRIM.ico, M(0.9, 5.6, 0.4, 3.4, 3, 3.4, 0.7), '#4f9443');
-  return b.build();
-}
 // manglar: matas bajas y anchas, verde oscuro, sobre raíces
 function makeMangroveGeo() {
   const b = new Builder();
@@ -1017,14 +1001,4 @@ function addStorefront(b, bld, base, cx, cz) {
   b.addGeometry(PRIM.box, M(obb.cx + fx * (half + 0.12), base + 3.9, obb.cz + fz * (half + 0.12), span * 0.6, 0.9, 0.12, ry), h > 0.5 ? '#fdf6e3' : '#222831');
 }
 
-function makePalmGeo() {
-  const b = new Builder();
-  b.addGeometry(PRIM.cyl6, M(0, 4, 0, 0.45, 8, 0.45), '#8a7457');
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * Math.PI * 2;
-    b.addGeometry(PRIM.box, M(Math.cos(a) * 1.7, 7.7, Math.sin(a) * 1.7, 3.6, 0.12, 0.9, -a, 0, -0.35), k % 2 ? '#3d8a3a' : '#4c9c3f');
-  }
-  b.addGeometry(PRIM.ico, M(0, 8, 0, 0.9, 0.9, 0.9), '#6d5a3a');
-  return b.build();
-}
 export { COL };

@@ -19,6 +19,35 @@ export class HUD {
     this.timeEl = this.el('time'); this.sunEl = this.el('sunmoon');
     this.lastLabel = '';
     this.dest = null; // destino marcado en el mapa grande: {x, z, name}
+    this.flashText = ''; this.flashT = 0;
+    // ayuda de teclas en pantalla (computadora): cambia a pie o manejando; K la oculta o la muestra
+    this.keysEl = this.el('keys'); this.keysState = '';
+    try { this.keysHidden = localStorage.getItem('gye-teclas') === 'no'; } catch { this.keysHidden = false; }
+  }
+  // aviso corto en la pista de abajo, p. ej. «Frena para bajarte»
+  flash(text, secs = 1.8) { this.flashText = text; this.flashT = secs; }
+  toggleKeys() {
+    this.keysHidden = !this.keysHidden;
+    try { localStorage.setItem('gye-teclas', this.keysHidden ? 'no' : 'si'); } catch { /* sin almacenamiento */ }
+    this.keysState = '';
+  }
+  paintKeys(player, run, muted) {
+    if (!this.keysEl) return;
+    const state = this.keysHidden ? 'off' : (player.vehicle ? 'car' : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (muted ? 'M' : '');
+    if (state === this.keysState) return;
+    this.keysState = state;
+    const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
+    if (this.keysHidden) { this.keysEl.innerHTML = row('<kbd>K</kbd>', 'ver teclas'); this.keysEl.classList.add('mini'); return; }
+    this.keysEl.classList.remove('mini');
+    const common = row('<kbd>C</kbd>', 'zoom') + row('<kbd>T</kbd>', 'adelantar una hora') + row('<kbd>M</kbd>', 'mapa') +
+      row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>K</kbd>', 'ocultar esta ayuda');
+    this.keysEl.innerHTML = player.vehicle
+      ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
+        row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
+        row('<kbd>H</kbd>', 'pito') + common
+      : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar') +
+        row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
+        row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) + common;
   }
   setDest(d) { this.dest = d; this.mmTimer = 0; }
   setClock(label, isDay) {
@@ -70,15 +99,18 @@ export class HUD {
       this.kmh.textContent = Math.round(player.vehicle.absSpeed * 3.6);
     } else this.speedBox.classList.add('hidden');
     // pista de subir/bajar
-    const hint = player.vehicle ? '' : player.near ? 'Presiona E para subir al carro' : '';
+    const stopped = player.vehicle && (player.stoppedT || 0) > 0.35;
+    const hint = player.vehicle ? (stopped ? 'E o Espacio para bajarte' : '') : player.near ? 'E o Espacio para subir al carro' : '';
     const touchHint = player.vehicle ? '' : player.near ? 'Toca «Subir» para manejar' : '';
-    const h = document.body.classList.contains('touch') ? touchHint : hint;
+    if (this.flashT > 0) this.flashT -= dt;
+    const h = this.flashT > 0 ? this.flashText : document.body.classList.contains('touch') ? touchHint : hint;
     this.hintEl.textContent = h;
     this.hintEl.classList.toggle('show', !!h);
     if (this.enterBtn) {
       this.enterBtn.textContent = player.vehicle ? 'Bajar' : 'Subir';
       this.enterBtn.classList.toggle('dim', !player.vehicle && !player.near);
-      this.bBtn.textContent = player.vehicle ? 'Freno' : 'Correr';
+      this.bBtn.textContent = player.vehicle ? 'Freno' : player.running ? 'Caminar' : 'Correr';
+      this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
     }
     // destino del mapa grande: al llegar, se avisa y se quita

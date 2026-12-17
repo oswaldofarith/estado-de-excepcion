@@ -168,6 +168,29 @@ function beamGeo(L) {
 }
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 
+// Manejo con peso (solo el carro del jugador): cada tipo tiene su inercia de giro, su agarre lateral
+// máximo (pasado ese límite el carro se desliza y derrapa), su frenado y su balanceo. Los pesados
+// (camionetas, SUV grandes, buses) giran y frenan más lento y se inclinan más; los eléctricos llevan
+// la batería abajo y se agarran un poco mejor. Se calcula una vez por tipo.
+const HANDLING = new Map();
+export function handling(t) {
+  let h = HANDLING.get(t);
+  if (h) return h;
+  const m = t.mass || 1;
+  const sil = t.model ? t.model.sil : null;
+  const tall = sil === 'p' || sil === 'x' ? 1.45 : sil === 'u' ? 1.2 : t.H > 2.4 ? 1.9 : t.H > 1.7 ? 1.35 : 1;
+  h = {
+    yawK: 11 / (0.55 + 0.45 * m), // qué tan rápido responde el giro (inercia)
+    steerK: 1 / Math.sqrt(0.6 + 0.4 * m), // qué tan rápido gira el volante
+    lat: t.grip * 2.05 * (t.ev ? 1.06 : 1) / Math.pow(tall, 0.35) / Math.pow(m, 0.12), // agarre lateral máximo (m/s²)
+    brakeK: 0.72 / (0.6 + 0.4 * m), // frenos: un sedán frena a ~20 m/s², un bus a menos de la mitad
+    roll: tall, // cuánto se inclina en las curvas
+    scrub: m > 2 ? 0.6 : 0.74, // impulso que conserva al alinearse mientras derrapa
+  };
+  HANDLING.set(t, h);
+  return h;
+}
+
 const _push = { x: 0, z: 0, hit: false };
 export class Vehicle {
   constructor(world, type, x, z, heading, rnd = Math.random) {
@@ -190,6 +213,12 @@ export class Vehicle {
     this.ai = null;
     this.driver = null; // 'player' | 'ai' | null
     this.impact = 0;
+    this.yawRate = 0; // giro con inercia (rad/s)
+    this.sliding = false; // derrapando: se pasó del agarre lateral
+    this.rollVis = 0;
+    this.damage = 0; // 0 sano .. 1 destrozado (lo lleva damage.js)
+    this.pull = 0; // tiro del volante por una rueda golpeada
+    this.hit = null; // último golpe: { imp, x, z, nx, nz } (lo consume damage.js)
     this.el = null; // paso a desnivel o túnel en el que va (lo maneja elevated.js)
     this.lift = 0; // altura sobre (o bajo) el suelo
     const L = this.t.L;
@@ -203,9 +232,15 @@ export class Vehicle {
   // controles: throttle [-1..1], steer [-1..1], brake bool (freno de mano)
   drive(dt, throttle, steer, brake) {
     const t = this.t;
+    // el carro del jugador maneja con peso; los patrulleros y los carros sueltos siguen con el modelo simple
+    const real = this.driver === 'player';
+    const hv = real ? handling(t) : null;
+    // un motor golpeado rinde menos
+    const sick = real ? Math.max(0, this.damage - 0.4) / 0.6 : 0;
+    const max = t.max * (1 - 0.3 * sick), acc = t.acc * (1 - 0.25 * sick);
     // el volante no salta: gira rápido hacia donde se pide y vuelve al centro todavía más rápido
     const back = Math.abs(steer) < Math.abs(this.steerIn) || Math.sign(steer) !== Math.sign(this.steerIn);
-    const rate = (back ? 9 : 5.5) * dt;
+    const rate = (back ? 9 : 5.5) * dt * (real ? hv.steerK : 1);
     this.steerIn += Math.max(-rate, Math.min(rate, steer - this.steerIn));
     const steps = Math.max(1, Math.ceil((this.absSpeed * dt) / 0.45));
     const h = dt / steps;
@@ -216,20 +251,22 @@ export class Vehicle {
       let vf = this.vel.x * fx + this.vel.z * fz;
       let vl = this.vel.x * -fz + this.vel.z * fx;
       const vf0 = vf;
+      let stopping = false;
       // aceleración y frenos
       if (throttle > 0) {
         if (vf < -0.5) vf += 30 * h * throttle; // frena yendo en reversa
         else {
           // los eléctricos empujan casi igual desde cero hasta cerca de su máxima
-          const fr = Math.max(0, vf) / t.max;
-          vf += t.acc * throttle * h * (t.ev ? 1 - fr * fr * fr : 1 - fr) * (vf < 4 && !t.ev ? 1.25 : 1);
+          const fr = Math.max(0, vf) / max;
+          vf += acc * throttle * h * (t.ev ? 1 - fr * fr * fr : 1 - fr) * (vf < 4 && !t.ev ? 1.25 : 1);
         }
       } else if (throttle < 0) {
-        if (vf > 0.5) vf -= 28 * h * -throttle;
+        if (vf > 0.5) { vf -= 28 * h * -throttle * (real ? hv.brakeK : 1); stopping = vf > 6 && throttle < -0.5; }
         else vf -= t.acc * 0.6 * -throttle * h * (1 + Math.min(0, vf) / 9);
       } else vf -= vf * 0.75 * h + Math.sign(vf) * Math.min(Math.abs(vf), 0.6 * h); // rodadura y freno de motor
       if (brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 13 * h);
       vf -= vf * Math.abs(vf) * 0.0011 * h; // aire
+      if (real && vf > max) vf -= (vf - max) * Math.min(1, h * 2); // motor dañado: no pasa de su nueva máxima
       accel += (vf - vf0) / dt;
       this.vel.x = fx * vf - fz * vl;
       this.vel.z = fz * vf + fx * vl;
@@ -238,7 +275,23 @@ export class Vehicle {
       const turnK = Math.min(1, sp / 4) / (1 + sp / 26);
       const dir = vf >= 0 ? 1 : -1;
       const hand = brake && sp > 7;
-      this.heading += this.steerIn * t.turn * turnK * dir * h * (hand ? 1.55 : 1);
+      let yawWant = (this.steerIn + (real ? this.pull * Math.min(1, sp / 12) : 0)) * t.turn * turnK * dir * (hand ? 1.55 : 1);
+      if (real) {
+        // las llantas no dan para girar más cerrado de lo que aguanta su agarre: a alta velocidad el carro
+        // se abre un poco (y si se pasa apenas, la cola se suelta); sin freno de mano, derrapando tiende a
+        // enderezarse hacia donde va
+        if (!hand && sp > 3) {
+          // despacio el carro se abre (subviraje) y no se desliza; rápido la cola se suelta un poco
+          const k = 0.9 + 0.3 * Math.max(0, Math.min(1, (sp - 18) / 10));
+          const ym = (hv.lat * (this.sliding ? 0.84 : 1) * k) / sp;
+          yawWant = Math.max(-ym, Math.min(ym, yawWant));
+          if (this.sliding) yawWant += 2.2 * Math.atan2(vl, Math.max(1, sp));
+        }
+        // inercia: el carro tarda en empezar (y en dejar) de girar, más cuanto más pesa; derrapando,
+        // la trompa sigue girando un poco por su cuenta hasta que se contravolantea
+        this.yawRate += (yawWant - this.yawRate) * Math.min(1, h * hv.yawK * (this.sliding ? 0.55 : 1));
+        this.heading += this.yawRate * h;
+      } else this.heading += yawWant * h;
       // agarre: la velocidad se alinea con la trompa conservando casi todo el impulso;
       // con freno de mano el agarre cae y el carro derrapa (y se puede contravolantear)
       const gripTarget = hand ? 1.3 : t.grip;
@@ -246,9 +299,20 @@ export class Vehicle {
       fx = Math.cos(this.heading); fz = Math.sin(this.heading);
       vf = this.vel.x * fx + this.vel.z * fz;
       vl = this.vel.x * -fz + this.vel.z * fx;
-      const lost = vl * (1 - Math.exp(-this.grip * h));
+      let lost = vl * (1 - Math.exp(-this.grip * h));
+      let keep = 0.82;
+      if (real) {
+        // las llantas aguantan hasta cierto empuje lateral: pasado ese límite el carro se desliza.
+        // Frenando fuerte el peso se va adelante y atrás se suelta más fácil.
+        const lim = hv.lat * (hand ? 0.38 : 1) * (this.sliding ? 0.84 : 1) * (stopping ? 0.78 : 1) * h;
+        if (Math.abs(lost) > lim) { lost = Math.sign(lost) * lim; this.sliding = true; keep = hv.scrub; }
+        else if (Math.abs(vl) < 1.2) this.sliding = false;
+      }
+      const before = real ? Math.hypot(vf, vl) : 0;
       vl -= lost;
-      if (Math.abs(vf) > 0.5) vf += Math.sign(vf) * Math.abs(lost) * 0.82;
+      if (Math.abs(vf) > 0.5) vf += Math.sign(vf) * Math.abs(lost) * keep;
+      // girar no le da velocidad al carro: el impulso que se conserva nunca supera el que traía
+      if (real && Math.hypot(vf, vl) > before) vf = Math.sign(vf) * Math.sqrt(Math.max(0, before * before - vl * vl));
       this.vel.x = fx * vf - fz * vl;
       this.vel.z = fz * vf + fx * vl;
       this.slip = Math.abs(vl);
@@ -258,8 +322,16 @@ export class Vehicle {
     this.throttle = throttle;
     this.braking = brake || (throttle < 0 && this.speed > 0.5);
     this.steerVis += (this.steerIn - this.steerVis) * Math.min(1, dt * 8);
-    this.pitchVis += (Math.max(-0.05, Math.min(0.05, this.accel * 0.004)) - this.pitchVis) * Math.min(1, dt * 6);
+    this.pitchVis += (Math.max(-0.05, Math.min(0.05, this.accel * 0.004 * (real ? hv.roll : 1))) - this.pitchVis) * Math.min(1, dt * 6);
+    // balanceo por la fuerza lateral en la curva (los altos y pesados se inclinan más)
+    const latA = real ? this.yawRate * this.speed : 0;
+    this.rollVis += (Math.max(-0.1, Math.min(0.1, latA * 0.0042 * (real ? hv.roll : 1))) - this.rollVis) * Math.min(1, dt * 5);
     this.sync();
+  }
+  // registra un golpe (lo usan los choques contra paredes, carros y barandas)
+  bump(imp, x, z, nx, nz) {
+    this.impact = Math.max(this.impact || 0, imp);
+    if (!this.hit || imp > this.hit.imp) this.hit = { imp, x, z, nx, nz };
   }
   integrate(h) {
     this.pos.x += this.vel.x * h;
@@ -288,7 +360,7 @@ export class Vehicle {
         if (vn < 0) {
           this.vel.x -= nx * vn * 1.3; this.vel.z -= nz * vn * 1.3;
           this.vel.x *= 0.85; this.vel.z *= 0.85;
-          this.impact = Math.max(this.impact, -vn);
+          this.bump(-vn, p.x - nx * this.r, p.z - nz * this.r, nx, nz);
           // gira un poco al chocar con la esquina
           const side = Math.sign(o) * (fx * nz - fz * nx);
           this.heading += side * Math.min(0.25, -vn * 0.012);
@@ -309,10 +381,10 @@ export class Vehicle {
     const body = m.userData.body;
     body.rotation.z = pitch + this.pitchVis;
     // los faros proyectan luz solo si alguien maneja
-    m.userData.beam.visible = this.driver !== null;
+    m.userData.beam.visible = this.driver !== null && !this.lightsOut;
     // balanceo al girar
     const sp = this.speed;
-    body.rotation.x = -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06;
+    body.rotation.x = this.driver === 'player' ? -this.rollVis : -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06;
     if (this.t.onSync) this.t.onSync(this); // p. ej. el cuerpo trasero del bus articulado
   }
 }

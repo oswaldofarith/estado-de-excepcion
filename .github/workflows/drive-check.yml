@@ -1,0 +1,53 @@
+name: Manejo y daño (prueba)
+
+# Prueba del manejo con peso, el daño visible, la cámara y el conductor que se baja: primero en Node
+# (física, abolladuras, partículas, conductor y policía) y después en Chromium sin pantalla (computadora
+# y teléfono). Las capturas y el resumen quedan en la rama «capturas-manejo».
+on:
+  workflow_dispatch:
+  push:
+    branches: [manejo]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drive-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Manejo, daño y conductor (Node)
+        run: node pipeline/smoke-drive.mjs
+      - name: Modelos de carros (Node)
+        run: node pipeline/smoke-cars.mjs
+      - name: Policía (Node)
+        run: node pipeline/smoke-police.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Manejar, chocar y tomar un carro
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-drive.mjs capturas
+      - name: Guardar capturas en la rama capturas-manejo
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-manejo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-manejo

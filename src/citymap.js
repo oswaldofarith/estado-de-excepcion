@@ -201,6 +201,7 @@ export class CityMap {
 
     const cv = this.cv;
     cv.addEventListener('pointerdown', (e) => {
+      if (this.kbd) { this.kbd = false; this.redraw(); }
       cv.setPointerCapture(e.pointerId);
       this.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.ptrs.size === 1) this.gesture = { tap: true, t: performance.now(), sx: e.clientX, sy: e.clientY };
@@ -258,8 +259,11 @@ export class CityMap {
       else if (e.code === 'Minus' || e.code === 'NumpadSubtract' || e.code === 'PageDown') this.zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.4);
       else if (e.code === 'KeyC' || e.code === 'Space' || e.code === 'Home') this.center();
       else if (e.code === 'Delete' || e.code === 'Backspace') this.setDest(null);
+      else if (e.code === 'Enter' || e.code === 'NumpadEnter') { this.kbd = true; this.tapAt(innerWidth / 2, innerHeight / 2); }
       else if (/^(Key[WASD]|Arrow|Shift)/.test(e.code)) this.keys.add(e.code);
       else return;
+      // con el teclado aparece una mira en el centro del mapa
+      if (!this.kbd) { this.kbd = true; this.redraw(); }
       e.preventDefault();
     }, true);
     addEventListener('keyup', (e) => this.keys.delete(e.code));
@@ -519,6 +523,25 @@ export class CityMap {
     c.beginPath(); c.moveTo(bx, by - 4); c.lineTo(bx, by + 2); c.lineTo(bx + bl, by + 2); c.lineTo(bx + bl, by - 4); c.stroke();
     c.fillStyle = '#333'; c.font = '700 11px system-ui, sans-serif'; c.textAlign = 'center';
     c.fillText(m >= 1000 ? m / 1000 + ' km' : m + ' m', bx + bl / 2, by - 9);
+
+    // mira en el centro cuando se usa el teclado: Enter marca ese punto como destino
+    if (this.kbd) {
+      const mx = W / 2, my = H / 2;
+      c.save();
+      c.strokeStyle = '#fff'; c.lineWidth = 5;
+      c.beginPath(); c.arc(mx, my, 11, 0, Math.PI * 2);
+      c.moveTo(mx - 20, my); c.lineTo(mx - 6, my); c.moveTo(mx + 6, my); c.lineTo(mx + 20, my);
+      c.moveTo(mx, my - 20); c.lineTo(mx, my - 6); c.moveTo(mx, my + 6); c.lineTo(mx, my + 20);
+      c.stroke();
+      c.strokeStyle = '#7b2cbf'; c.lineWidth = 2.2; c.stroke();
+      c.fillStyle = '#ffffffe6'; c.strokeStyle = '#0006'; c.lineWidth = 1;
+      c.font = '700 12px system-ui, sans-serif'; c.textAlign = 'center';
+      const txt = 'Enter: marcar destino aquí';
+      const tw = c.measureText(txt).width + 14;
+      c.beginPath(); c.roundRect ? c.roundRect(mx - tw / 2, my + 26, tw, 20, 10) : c.rect(mx - tw / 2, my + 26, tw, 20); c.fill(); c.stroke();
+      c.fillStyle = '#2b1240'; c.fillText(txt, mx, my + 40);
+      c.restore();
+    }
   }
 }
 

@@ -150,7 +150,7 @@ export class Elevated {
       if (vn > 0) {
         v.vel.x -= nx * vn * 1.3; v.vel.z -= nz * vn * 1.3;
         v.vel.x *= 0.92; v.vel.z *= 0.92;
-        v.impact = Math.max(v.impact, vn);
+        if (v.bump) v.bump(vn, v.pos.x + nx * v.r, v.pos.z + nz * v.r, -nx, -nz); else v.impact = Math.max(v.impact, vn);
       }
     }
     return true; // va elevado o bajo tierra: los edificios no cuentan

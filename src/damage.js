@@ -1,0 +1,273 @@
+// Daño visible de los carros: abolladuras donde fue el golpe, pintura raspada, faros y luces de atrás
+// rotos con vidrios que saltan, chispas al chocar y humo del capó cuando el carro ya está muy golpeado.
+// Pensado para el celular: la geometría de un carro solo se copia cuando se abolla (máximo unos pocos
+// a la vez) y todo el humo y las chispas se dibujan con dos llamadas.
+import * as THREE from 'three';
+import { headMat, tailMat } from './fx.js';
+
+const MAX_DENTED = 12; // carros abollados con geometría propia a la vez (el del jugador siempre entra)
+const coverMat = new THREE.MeshLambertMaterial({ color: '#1d1f22' }); // faro roto: vidrio oscuro
+const _box = new THREE.BoxGeometry(1, 1, 1);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+// ---------- partículas: humo (mezcla normal) y chispas/vidrios (aditivas) ----------
+const VERT = `
+attribute float size; attribute vec4 tint;
+uniform float uScale; varying vec4 vTint;
+void main() {
+  vTint = tint;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = size * uScale / max(1.0, -mv.z);
+  gl_Position = projectionMatrix * mv;
+}`;
+const FRAG = `
+varying vec4 vTint; uniform float uSoft;
+void main() {
+  vec2 c = gl_PointCoord - 0.5; float d = length(c) * 2.0;
+  float a = mix(step(d, 1.0), 1.0 - smoothstep(0.0, 1.0, d), uSoft);
+  if (a <= 0.01) discard;
+  gl_FragColor = vec4(vTint.rgb, vTint.a * a);
+}`;
+class Pool {
+  constructor(scene, n, additive) {
+    this.n = n; this.i = 0;
+    const g = new THREE.BufferGeometry();
+    this.pos = new Float32Array(n * 3); this.vel = new Float32Array(n * 3);
+    this.size = new Float32Array(n); this.tint = new Float32Array(n * 4);
+    this.life = new Float32Array(n); this.max = new Float32Array(n); this.grow = new Float32Array(n);
+    this.a0 = new Float32Array(n); this.drag = new Float32Array(n); this.grav = new Float32Array(n);
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('size', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('tint', new THREE.BufferAttribute(this.tint, 4).setUsage(THREE.DynamicDrawUsage));
+    this.mat = new THREE.ShaderMaterial({
+      vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
+      blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      uniforms: { uScale: { value: 400 }, uSoft: { value: additive ? 0.6 : 1 } },
+    });
+    this.pts = new THREE.Points(g, this.mat);
+    this.pts.frustumCulled = false;
+    this.pts.renderOrder = 3;
+    this.geo = g; this.alive = 0;
+    scene.add(this.pts);
+  }
+  emit(x, y, z, vx, vy, vz, size, grow, life, r, gc, b, a, drag = 1, grav = 0) {
+    const i = this.i; this.i = (i + 1) % this.n;
+    const k = i * 3, c = i * 4;
+    this.pos[k] = x; this.pos[k + 1] = y; this.pos[k + 2] = z;
+    this.vel[k] = vx; this.vel[k + 1] = vy; this.vel[k + 2] = vz;
+    this.size[i] = size; this.grow[i] = grow; this.life[i] = life; this.max[i] = life;
+    this.tint[c] = r; this.tint[c + 1] = gc; this.tint[c + 2] = b; this.tint[c + 3] = a; this.a0[i] = a;
+    this.drag[i] = drag; this.grav[i] = grav;
+    this.alive = this.n;
+  }
+  update(dt) {
+    if (!this.alive) return;
+    let any = 0;
+    for (let i = 0; i < this.n; i++) {
+      if (this.life[i] <= 0) { this.tint[i * 4 + 3] = 0; continue; }
+      any++;
+      const k = i * 3;
+      this.life[i] -= dt;
+      const dr = Math.exp(-this.drag[i] * dt);
+      this.vel[k] *= dr; this.vel[k + 2] *= dr; this.vel[k + 1] = this.vel[k + 1] * dr - this.grav[i] * dt;
+      this.pos[k] += this.vel[k] * dt; this.pos[k + 1] += this.vel[k + 1] * dt; this.pos[k + 2] += this.vel[k + 2] * dt;
+      this.size[i] += this.grow[i] * dt;
+      const f = Math.max(0, this.life[i] / this.max[i]);
+      this.tint[i * 4 + 3] = this.a0[i] * (f < 0.6 ? f / 0.6 : 1);
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.size.needsUpdate = true;
+    this.geo.attributes.tint.needsUpdate = true;
+    if (!any) this.alive = 0;
+  }
+}
+
+export class Damage {
+  constructor(scene, lowSpec = false) {
+    this.lowSpec = lowSpec;
+    this.smoke = new Pool(scene, lowSpec ? 90 : 160, false);
+    this.sparks = new Pool(scene, lowSpec ? 70 : 120, true);
+    this.dented = new Set();
+    this.t = 0;
+  }
+
+  // la cámara cambia de ángulo: el tamaño de las partículas en pantalla también
+  setCamera(camera, renderer) {
+    const h = renderer.domElement.height;
+    const s = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    this.smoke.mat.uniforms.uScale.value = s;
+    this.sparks.mat.uniforms.uScale.value = s;
+  }
+
+  update(dt, vehicles, player) {
+    this.t += dt;
+    const pv = player.vehicle, px = player.pos.x, pz = player.pos.z;
+    for (const v of vehicles) {
+      const hit = v.hit;
+      if (hit) {
+        v.hit = null;
+        if (hit.imp > 3.5 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 140)) this.apply(v, hit, v === pv);
+      }
+      if (v.damage > 0.42 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 110)) this.smokeFrom(v, dt);
+    }
+    this.smoke.update(dt);
+    this.sparks.update(dt);
+  }
+
+  // un golpe: cuánto daño suma y dónde se abolla
+  apply(v, hit, isPlayer) {
+    const sev = clamp((hit.imp - 3.5) / 14, 0, 1);
+    const m = v.t.mass || 1;
+    v.damage = Math.min(1, (v.damage || 0) + (0.05 + sev * 0.34) / Math.pow(m, 0.3));
+    // chispas en el punto del golpe
+    const y = v.y + 0.6;
+    const n = Math.round((this.lowSpec ? 5 : 9) * (0.4 + sev));
+    for (let i = 0; i < n; i++) {
+      const a = Math.atan2(-hit.nz, -hit.nx) + (Math.random() - 0.5) * 2.4, sp = 4 + Math.random() * 7 * (0.5 + sev);
+      this.sparks.emit(hit.x, y, hit.z, Math.cos(a) * sp + v.vel.x * 0.5, 2 + Math.random() * 4, Math.sin(a) * sp + v.vel.z * 0.5,
+        0.35, -0.2, 0.25 + Math.random() * 0.3, 1, 0.75 + Math.random() * 0.2, 0.35, 1, 2, 14);
+    }
+    if (sev > 0.15) this.puff(hit.x, v.y + 0.5, hit.z, 3 + Math.round(sev * 4), 0.55, 0.52, 0.48, 0.35);
+    // abolladura en la carrocería (los carros lejanos de la IA no gastan memoria del celular)
+    if (!this.dent(v, hit, sev, isPlayer)) return;
+  }
+
+  dent(v, hit, sev, force) {
+    const body = v.mesh && v.mesh.userData.body;
+    if (!body || !body.geometry || !body.geometry.attributes.position) return false;
+    const ud = body.userData;
+    if (!ud.dentGeo) {
+      if (!force && this.dented.size >= MAX_DENTED) return false;
+      ud.origGeo = body.geometry;
+      ud.dentGeo = body.geometry.clone();
+      ud.orig = Float32Array.from(ud.dentGeo.attributes.position.array);
+      body.geometry = ud.dentGeo;
+      this.dented.add(v);
+    }
+    const g = ud.dentGeo, P = g.attributes.position.array, C = g.attributes.color ? g.attributes.color.array : null, O = ud.orig;
+    // punto de contacto y dirección del golpe en coordenadas del carro (x adelante, z al costado)
+    const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
+    const ox = hit.x - v.pos.x, oz = hit.z - v.pos.z;
+    const L = v.t.L / 2, W = v.t.W / 2, H = v.t.H;
+    const cx = clamp(ox * ch + oz * sh, -L, L), cz = clamp(-ox * sh + oz * ch, -W, W);
+    let nx = hit.nx * ch + hit.nz * sh, nz = -hit.nx * sh + hit.nz * ch;
+    const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+    const R = 0.75 + sev * 1.1, depth = 0.06 + sev * 0.34, cap = Math.min(0.55, W * 0.5);
+    const cy = 0.65;
+    for (let i = 0, j = 0; i < P.length; i += 3, j++) {
+      const dx = P[i] - cx, dz = P[i + 2] - cz;
+      const d = Math.hypot(dx, dz);
+      if (d >= R) continue;
+      let f = 1 - d / R; f *= f;
+      const fy = clamp(1.25 - Math.abs(P[i + 1] - cy) / (H * 0.9), 0.25, 1);
+      const k = depth * f * fy;
+      let px = P[i] + nx * k, pz = P[i + 2] + nz * k, py = P[i + 1] - k * 0.22;
+      // ningún punto se hunde más que el límite (para que la carrocería no se dé vuelta)
+      const ex = px - O[i], ey = py - O[i + 1], ez = pz - O[i + 2], el = Math.hypot(ex, ey, ez);
+      if (el > cap) { const s = cap / el; px = O[i] + ex * s; py = O[i + 1] + ey * s; pz = O[i + 2] + ez * s; }
+      P[i] = px; P[i + 1] = py; P[i + 2] = pz;
+      // pintura raspada y ennegrecida
+      if (C) {
+        const sc = 1 - 0.3 * f * (0.4 + sev);
+        const c = j * 3;
+        C[c] = C[c] * sc + 0.03 * f; C[c + 1] = C[c + 1] * sc + 0.03 * f; C[c + 2] = C[c + 2] * sc + 0.03 * f;
+      }
+    }
+    g.attributes.position.needsUpdate = true;
+    if (C) g.attributes.color.needsUpdate = true;
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    // faros o luces de atrás rotos (por lado)
+    if (sev > 0.12 || (v.damage || 0) > 0.5) {
+      if (cx > L - 0.9) this.breakLights(v, body, 'f', cz, sev);
+      else if (cx < -L + 0.9) this.breakLights(v, body, 'b', cz, sev);
+    }
+    // la rueda de ese lado queda torcida: el volante tira un poco
+    if (Math.abs(cx) > L * 0.35 && sev > 0.25) v.pull = clamp((v.pull || 0) + Math.sign(cz || 1) * (cx > 0 ? 1 : -1) * -0.03 * sev, -0.08, 0.08);
+    return true;
+  }
+
+  breakLights(v, body, which, cz, sev) {
+    const ud = body.userData;
+    ud.broken = ud.broken || { f: [false, false], b: [false, false] };
+    const mat = which === 'f' ? headMat : tailMat;
+    const lamp = body.children.find((c) => c.isMesh && c.material === mat);
+    if (!lamp) return;
+    const sides = Math.abs(cz) < 0.35 && sev > 0.45 ? [0, 1] : [cz > 0 ? 1 : 0];
+    if (!lamp.geometry.boundingBox) lamp.geometry.computeBoundingBox();
+    const bb = lamp.geometry.boundingBox;
+    for (const s of sides) {
+      if (ud.broken[which][s]) continue;
+      ud.broken[which][s] = true;
+      // tapa oscura encima del faro de ese lado, como vidrio roto
+      const zc = s ? Math.max(0, bb.min.z) : Math.min(0, bb.max.z);
+      const zEdge = s ? bb.max.z : bb.min.z;
+      const cover = new THREE.Mesh(_box, coverMat);
+      const out = which === 'f' ? bb.max.x + 0.02 : bb.min.x - 0.02;
+      cover.position.set(out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2);
+      cover.scale.set(0.06, bb.max.y - bb.min.y + 0.05, Math.abs(zEdge - zc) + 0.04);
+      body.add(cover);
+      (ud.covers || (ud.covers = [])).push(cover);
+      // vidrios que saltan
+      const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
+      const wx = v.pos.x + out * ch - cover.position.z * sh, wz = v.pos.z + out * sh + cover.position.z * ch;
+      for (let i = 0; i < (this.lowSpec ? 4 : 7); i++) {
+        const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3;
+        const glass = which === 'f' ? [0.85, 0.92, 1] : [1, 0.25, 0.2];
+        this.sparks.emit(wx, v.y + cover.position.y, wz, Math.cos(a) * sp, 2 + Math.random() * 2, Math.sin(a) * sp, 0.22, 0, 0.5 + Math.random() * 0.4, glass[0], glass[1], glass[2], 0.9, 1.5, 12);
+      }
+    }
+    if (which === 'f') {
+      const both = ud.broken.f[0] && ud.broken.f[1];
+      v.lightsOut = both;
+      // con un solo faro, la luz sobre la calle llega solo de un lado
+      const beam = v.mesh.userData.beam;
+      if (beam && !both) { beam.scale.z = 0.55; beam.position.z = (ud.broken.f[0] ? 1 : -1) * 2.6; }
+    }
+  }
+
+  puff(x, y, z, n, size, r, g, b, a = 0.55) {
+    for (let i = 0; i < n; i++) {
+      this.smoke.emit(x + (Math.random() - 0.5) * 0.8, y, z + (Math.random() - 0.5) * 0.8,
+        (Math.random() - 0.5) * 2, 1 + Math.random() * 1.5, (Math.random() - 0.5) * 2,
+        size * (1 + Math.random()), 2.2, 0.9 + Math.random() * 0.6, r, g, b, a, 0.8, -0.3);
+    }
+  }
+
+  // humo del capó: gris claro cuando el carro está golpeado, negro y con llamitas cuando ya no da más
+  smokeFrom(v, dt) {
+    const d = v.damage;
+    v._smk = (v._smk || 0) + dt * (2 + (d - 0.42) * 26) * (this.lowSpec ? 0.6 : 1);
+    if (v._smk < 1) return;
+    v._smk = 0;
+    const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
+    const fwd = v.t.L / 2 - Math.min(1.1, v.t.L * 0.2);
+    const x = v.pos.x + ch * fwd, z = v.pos.z + sh * fwd, y = v.y + Math.min(v.t.H, 1.3);
+    const dark = clamp((d - 0.55) / 0.4, 0, 1);
+    const c = 0.72 - dark * 0.6;
+    // el humo se queda atrás cuando el carro avanza
+    this.smoke.emit(x, y, z, -v.vel.x * 0.25 + (Math.random() - 0.5), 1.6 + Math.random(), -v.vel.z * 0.25 + (Math.random() - 0.5),
+      0.9 + d, 2.4 + d * 1.5, 1.3 + d, c, c, c * 0.98, 0.42 + dark * 0.25, 0.9, -0.4);
+    if (d > 0.86 && Math.random() < 0.6) {
+      this.sparks.emit(x + (Math.random() - 0.5) * 0.6, y - 0.1, z + (Math.random() - 0.5) * 0.6, -v.vel.x * 0.2, 1.5 + Math.random() * 1.5, -v.vel.z * 0.2,
+        0.7, -0.6, 0.35 + Math.random() * 0.25, 1, 0.45 + Math.random() * 0.25, 0.08, 0.9, 1.5, -1);
+    }
+  }
+
+  // el carro sale de la escena: se libera su copia abollada y se vuelve a la geometría compartida
+  release(v) {
+    const body = v.mesh && v.mesh.userData.body;
+    if (!body) return;
+    const ud = body.userData;
+    if (ud.covers) { for (const c of ud.covers) body.remove(c); ud.covers = null; }
+    if (ud.dentGeo) {
+      body.geometry = ud.origGeo;
+      ud.dentGeo.dispose();
+      ud.dentGeo = null; ud.origGeo = null; ud.orig = null;
+    }
+    ud.broken = null;
+    this.dented.delete(v);
+  }
+
+  stats() { return { dented: this.dented.size }; }
+}

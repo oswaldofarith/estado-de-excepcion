@@ -45,6 +45,7 @@ export class Traffic {
 
   addVehicle(v) { this.vehicles.push(v); this.scene.add(v.mesh); return v; }
   removeVehicle(v) {
+    if (this.onRemove) this.onRemove(v); // p. ej. damage.js libera la geometría abollada
     this.scene.remove(v.mesh);
     const i = this.vehicles.indexOf(v);
     if (i >= 0) this.vehicles.splice(i, 1);
@@ -450,7 +451,9 @@ export class Traffic {
           const imp = -rv * 1.2;
           a.vel.x += nx * imp * wa; a.vel.z += nz * imp * wa;
           b.vel.x -= nx * imp * wb; b.vel.z -= nz * imp * wb;
-          a.impact = Math.max(a.impact || 0, imp); b.impact = Math.max(b.impact || 0, imp);
+          // golpe con su punto de contacto y hacia dónde entra en cada uno (para las abolladuras)
+          const cx = ca[ia] - nx * a.r, cz = ca[ia + 1] - nz * a.r;
+          a.bump(imp, cx, cz, nx, nz); b.bump(imp, cx, cz, -nx, -nz);
           // (el bus que lleva rato trabado contra un carro sigue empujando despacio)
           if (a.ai && !(a.metro && a.ai.stuck > 6)) a.ai.speed *= 0.4;
           if (b.ai && !(b.metro && b.ai.stuck > 6)) b.ai.speed *= 0.4;

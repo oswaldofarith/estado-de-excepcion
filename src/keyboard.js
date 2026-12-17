@@ -1,0 +1,45 @@
+// Acciones de teclado y manejo del juego sin ratón.
+// E, F o Enter: subir o bajar del carro. Espacio: a pie sube al carro cercano; manejando es el freno de mano
+// y, con el carro ya detenido, te baja. Shift cambia entre caminar y correr (lo lleva input.js).
+// N silencia, K muestra u oculta la ayuda de teclas. En la pantalla de inicio, Enter o Espacio empiezan el juego.
+import { input, consumeEnter, consumeSpace, consumeSound, consumeKeys } from './input.js';
+
+let soundBtnRef = null;
+
+const WHY = {
+  fast: 'Frena para bajarte',
+  lift: 'Aquí no te puedes bajar',
+};
+
+export function handleActions(player, hud, sound) {
+  const enter = consumeEnter(), space = consumeSpace();
+  let r = null;
+  if (enter) r = player.toggleCar();
+  else if (space) r = player.spaceAction();
+  if (r && WHY[r] && hud) hud.flash(WHY[r]);
+  if (consumeSound() && soundBtnRef) soundBtnRef.click();
+  if (consumeKeys() && hud) hud.toggleKeys();
+  if (hud && hud.paintKeys) hud.paintKeys(player, input.runToggle, !!(sound && sound.muted));
+}
+
+export function initKeyboardUI({ soundBtn, playBtn, isRunning }) {
+  soundBtnRef = soundBtn;
+  const startEl = document.getElementById('start');
+  const infoEl = document.getElementById('info');
+  // pantalla de inicio: Enter o Espacio = Jugar, aunque no haya ningún botón enfocado
+  addEventListener('keydown', (e) => {
+    if (e.repeat || isRunning() || startEl.classList.contains('hidden')) return;
+    if (infoEl && !infoEl.classList.contains('hidden')) return;
+    if (e.code !== 'Enter' && e.code !== 'NumpadEnter' && e.code !== 'Space') return;
+    const a = document.activeElement;
+    if (a && a !== document.body && (a.tagName === 'BUTTON' || a.tagName === 'A')) return; // el botón enfocado ya responde solo
+    e.preventDefault();
+    if (!playBtn.disabled) playBtn.click();
+  });
+  // tras un clic en los botones del juego o del mapa se suelta el foco,
+  // para que Espacio y Enter sigan siendo del juego y no vuelvan a apretar el botón
+  for (const id of ['hud', 'map', 'touch']) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', (e) => { const b = e.target.closest('button, a'); if (b && b.blur) b.blur(); });
+  }
+}

@@ -1,0 +1,59 @@
+name: Luz y fachadas (capturas)
+
+# Arma el juego de main (antes) y de la rama fachadas-luz (después) y toma capturas de los dos en
+# Chromium sin pantalla, en computadora y teléfono, a distintas horas. Quedan en la rama «capturas-fachadas».
+on:
+  workflow_dispatch:
+  push:
+    branches: [fachadas-luz]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: look-check
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: antes
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Armar main (antes)
+        working-directory: antes
+        run: npm ci && npx vite build --outDir ../dist-antes --emptyOutDir
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas después
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE=http://localhost:4173/ node pipeline/shots-look.mjs capturas despues-
+      - name: Capturas antes
+        if: always()
+        run: |
+          python3 -m http.server 4174 --directory dist-antes &
+          sleep 3
+          BASE=http://localhost:4174/ node pipeline/shots-look.mjs capturas antes- || true
+      - name: Guardar capturas en la rama capturas-fachadas
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-fachadas
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-fachadas
