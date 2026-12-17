@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
 import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.js';
-import { addRoads, removeRoads, nearestEdge, distToEdge } from './graph.js';
+import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
 import { patchWalls, makeRoofMaterial, lookFor, zoneOf, addFacadeBuilding } from './facades.js';
 import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
+import { makeWaterMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
 
 const DATA = './data/';
 const COL = {
@@ -21,8 +22,13 @@ const COL = {
 };
 const GROUND = new THREE.Color(COL.ground), GROUND_HILL = new THREE.Color(COL.groundHill), GROUND_HIGH = new THREE.Color(COL.groundHigh);
 const AREA_Y = { campus: 0.025, airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
-// ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla
+// ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla.
+// En los tramos del Guayas y el Daule sin calles ni casas (shore.json) va manglar en vez de malecón.
 const RIVER_RE = /Guayas|Daule/i;
+const LAKE_RE = /Lago|Laguna|Piscina/i; // lagos con nombre: agua quieta, sin manglar
+// tinte del agua: el Guayas y el Daule turbios (café verdoso), los esteros verde oscuro, lagunas más claras
+const TINT = { river: new THREE.Color('#c9bf9f'), estero: new THREE.Color('#a3b79c'), pond: new THREE.Color('#e6eeee') };
+const MANGLE_TINT = [new THREE.Color('#ffffff'), new THREE.Color('#e4ecd8'), new THREE.Color('#f4f8e6'), new THREE.Color('#d6e0cc'), new THREE.Color('#fff8e8')];
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const FOOT = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor']);
@@ -62,7 +68,7 @@ export class World {
     this.frameBudget = 1;
     this.onChunkData = null;
     this.regions = new Map(); // región (4x4 chunks) -> promesa con sus datos; se olvida cuando no se usa
-    this.mangrove = new Map(); // chunk -> [x, z, ...] del manglar del estero
+    this.mangrove = new Map(); // chunk -> [x, z, tipo, enElAgua, azar, ...] del manglar (water.js)
 
     // fachadas: 4x4 ventanas por tile para que de noche no se enciendan todas igual
     const drawWin = (g, ox, oy) => {
@@ -112,25 +118,26 @@ export class World {
       flat: new THREE.MeshLambertMaterial({ vertexColors: true }),
       road: new THREE.MeshLambertMaterial({ vertexColors: true, map: roadTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
       steps: new THREE.MeshLambertMaterial({ vertexColors: true, map: stepsTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
-      water: new THREE.MeshPhongMaterial({ color: COL.water, shininess: 25, specular: '#2a4a66' }),
+      water: makeWaterMaterial(this), // oleaje y reflejos (water.js)
       tree: new THREE.MeshLambertMaterial({ vertexColors: true }),
     };
-    this.mangroveGeo = makeMangroveGeo();
+    this.mangroveGeos = makeMangroveGeos();
     // árboles de la ciudad: 13 especies con instancias y viento (trees.js)
     this.forest = new Forest(scene, { lowSpec: opts.lowSpec });
   }
 
   async init() {
-    const [manifest, water] = await Promise.all([
+    const [manifest, water, shore] = await Promise.all([
       fetch(DATA + 'manifest.json').then((r) => r.json()),
       fetch(DATA + 'water.json').then((r) => r.json()),
+      fetch(DATA + 'shore.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       loadTerrain(DATA),
       this.forest.init(DATA),
     ]);
     this.manifest = manifest;
     this.C = manifest.chunk;
     this.bounds = manifest.bounds;
-    this.buildWater(water);
+    this.buildWater(water, shore);
     this.buildBackdrop();
     // suelo infinito de fondo
     const B = this.bounds;
@@ -195,7 +202,7 @@ export class World {
     }
   }
 
-  buildWater(water) {
+  buildWater(water, shore) {
     const b = new Builder();
     const B = this.bounds;
     const onBorder = (x1, z1, x2, z2) =>
@@ -203,10 +210,22 @@ export class World {
       (Math.abs(z1 - z2) < 0.5 && (Math.abs(z1 - B.minZ) < 1 || Math.abs(z1 - B.maxZ) < 1));
     const rail = new Builder();
     const railC = new THREE.Color('#ece9e2');
+    const foam = new ShoreBuilder();
+    const rough = [];
     this.riverEdge = [];
     this.riverSegs = new Map();
     this.waterBoxes = [];
-    for (const w of water) {
+    // tramos naturales y bordes entre aguas de cada polígono (pipeline/build-shore.mjs)
+    const shoreOf = new Map();
+    if (shore && shore.polys) for (const sp of shore.polys) {
+      const w = water[sp.i];
+      if (!w || w.p.length / 2 !== sp.c || (w.n || undefined) !== (sp.n || undefined)) continue; // datos de otra versión
+      const nat = new Map(), seam = new Map();
+      for (let k = 0; k < sp.s.length; k += 3) { let l = nat.get(sp.s[k]); if (!l) nat.set(sp.s[k], (l = [])); l.push([sp.s[k + 1], sp.s[k + 2]]); }
+      for (let k = 0; k < (sp.w || []).length; k += 3) { let l = seam.get(sp.w[k]); if (!l) seam.set(sp.w[k], (l = [])); l.push([sp.w[k + 1], sp.w[k + 2]]); }
+      shoreOf.set(sp.i, { nat, seam });
+    }
+    water.forEach((w, wi) => {
       // lagunas y piscinas pequeñas van por encima de los parques y canchas que las rodean
       let ar = 0;
       for (let i = 0; i < w.p.length; i += 2) { const j = (i + 2) % w.p.length; ar += w.p[i] * w.p[j + 1] - w.p[j] * w.p[i + 1]; }
@@ -215,16 +234,40 @@ export class World {
       if (pond && Math.abs(ar / 2) < 30000) {
         let up = false;
         for (let i = 0; i < w.p.length && !up; i += 2) up = heightAt(w.p[i], w.p[i + 1]) > 0.8;
-        if (up) continue;
+        if (up) return;
       }
-      addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, '#ffffff');
+      const n = w.p.length / 2;
+      const big = !!w.n && RIVER_RE.test(w.n);
+      const lake = !!w.n && LAKE_RE.test(w.n);
+      const estero = !big && n > 40 && !lake;
+      const v0 = b.count;
+      addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, big ? TINT.river : estero ? TINT.estero : TINT.pond);
+      // oleaje: el río picado, el estero manso, las lagunas casi quietas
+      const r = big ? 1 : estero ? (pond ? 0.45 : 0.6) : 0.3;
+      for (let k = v0; k < b.count; k++) rough.push(r);
       this.waterPolys.push(w.p);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (let i = 0; i < w.p.length; i += 2) { x0 = Math.min(x0, w.p[i]); x1 = Math.max(x1, w.p[i]); z0 = Math.min(z0, w.p[i + 1]); z1 = Math.max(z1, w.p[i + 1]); }
       this.waterBoxes.push({ p: w.p, x0, x1, z0, z1 });
-      const n = w.p.length / 2;
-      const big = !!w.n && RIVER_RE.test(w.n);
-      const estero = !big && n > 40;
+      // hacia adentro del agua: a la izquierda del borde si el polígono va en sentido antihorario
+      const sg = ar >= 0 ? 1 : -1;
+      const en = [];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const dx = w.p[j * 2] - w.p[i * 2], dz = w.p[j * 2 + 1] - w.p[i * 2 + 1], l = Math.hypot(dx, dz) || 1;
+        en.push([(-dz / l) * sg, (dx / l) * sg]);
+      }
+      // normal de cada vértice (promedio de sus dos bordes) para que la franja de orilla no se abra en las esquinas
+      const vn = [];
+      for (let i = 0; i < n; i++) {
+        const a = en[(i + n - 1) % n], c = en[i];
+        let nx = a[0] + c[0], nz = a[1] + c[1];
+        const l = Math.hypot(nx, nz);
+        if (l < 0.3) { nx = c[0]; nz = c[1]; } else { nx /= l; nz /= l; }
+        const k = Math.min(1.8, 1 / Math.max(0.55, nx * c[0] + nz * c[1]));
+        vn.push([nx * k, nz * k]);
+      }
+      const info = shoreOf.get(wi);
       // aberturas donde un puente cruza la orilla (lado, t0, t1): ahí no hay pared, baranda ni manglar
       const gaps = new Map();
       if (w.g) for (let k = 0; k < w.g.length; k += 3) { let l = gaps.get(w.g[k]); if (!l) gaps.set(w.g[k], (l = [])); l.push([w.g[k + 1], w.g[k + 2]]); }
@@ -232,27 +275,54 @@ export class World {
         const j = (i + 1) % n;
         const ex1 = w.p[i * 2], ez1 = w.p[i * 2 + 1], ex2 = w.p[j * 2], ez2 = w.p[j * 2 + 1];
         if (onBorder(ex1, ez1, ex2, ez2)) continue;
+        const [inx, inz] = en[i];
         for (const [t0, t1] of edgePieces(gaps.get(i))) {
-        const x1 = ex1 + (ex2 - ex1) * t0, z1 = ez1 + (ez2 - ez1) * t0, x2 = ex1 + (ex2 - ex1) * t1, z2 = ez1 + (ez2 - ez1) * t1;
-        this.addSeg(this.waterSegs, x1, z1, x2, z2);
-        if (estero) this.addMangrove(x1, z1, x2, z2);
-        if (big) {
-          this.riverEdge.push([x1, z1, x2, z2]);
-          this.addSeg(this.riverSegs, x1, z1, x2, z2, 60);
-          // baranda del malecón
-          const len = Math.hypot(x2 - x1, z2 - z1);
-          const ry = Math.atan2(-(z2 - z1), x2 - x1);
-          rail.addGeometry(PRIM.box, M((x1 + x2) / 2, 0.55, (z1 + z2) / 2, len + 0.2, 1.1, 0.35, ry), railC);
-        }
+          // dentro de cada pedazo: tramos de malecón, naturales y entre dos aguas
+          for (const [u0, u1, kind] of shorePieces(t0, t1, info && info.nat.get(i), info && info.seam.get(i))) {
+            const x1 = ex1 + (ex2 - ex1) * u0, z1 = ez1 + (ez2 - ez1) * u0, x2 = ex1 + (ex2 - ex1) * u1, z2 = ez1 + (ez2 - ez1) * u1;
+            this.addSeg(this.waterSegs, x1, z1, x2, z2);
+            if (kind === 'seam') continue; // el Daule se junta con el Guayas: agua a los dos lados
+            const nA = lerpN(vn[i], vn[j], u0), nB = lerpN(vn[i], vn[j], u1);
+            const natural = kind === 'nat';
+            if (big) {
+              this.addSeg(this.riverSegs, x1, z1, x2, z2, 60);
+              if (natural) {
+                mangroveAlong(this.mangroveList(), x1, z1, x2, z2, inx, inz, true);
+                foam.add(x1, z1, x2, z2, nA, nB, 9, 1, 0.55);
+              } else {
+                this.riverEdge.push([x1, z1, x2, z2, inx, inz]);
+                foam.add(x1, z1, x2, z2, nA, nB, 5, 0, 1);
+                // baranda del malecón
+                const len = Math.hypot(x2 - x1, z2 - z1);
+                const ry = Math.atan2(-(z2 - z1), x2 - x1);
+                rail.addGeometry(PRIM.box, M((x1 + x2) / 2, 0.55, (z1 + z2) / 2, len + 0.2, 1.1, 0.35, ry), railC);
+              }
+            } else if (estero) {
+              mangroveAlong(this.mangroveList(), x1, z1, x2, z2, inx, inz, natural);
+              if (!pond || natural) foam.add(x1, z1, x2, z2, nA, nB, natural ? 5 : 3.5, natural ? 1 : 0.6, 0.25);
+            }
+          }
         }
       }
-    }
-    const mesh = new THREE.Mesh(b.build(), this.mat.water);
+    });
+    const geo = b.build();
+    geo.setAttribute('aRough', new THREE.Float32BufferAttribute(rough, 1));
+    const mesh = new THREE.Mesh(geo, this.mat.water);
     mesh.receiveShadow = true;
     this.scene.add(mesh);
     if (!rail.empty) this.scene.add(new THREE.Mesh(rail.build(), this.mat.flat));
     this.waterMesh = mesh;
+    const foamMesh = foam.build();
+    if (foamMesh) this.scene.add(foamMesh);
+    this.shoreMesh = foamMesh;
+    // reflejo de los faroles del malecón y el tiempo de las olas (main.js llama a waterFx.update)
+    this.waterFx = new WaterFX(this, this.scene);
+    this.waterFx.addLampReflections(this.riverEdge);
+    // reparte el manglar por chunk
+    this.placeMangrove();
   }
+
+  mangroveList() { return this._mg || (this._mg = []); }
 
   setRoofCap(y) { this.roofCap.value = y; }
 
@@ -261,21 +331,17 @@ export class World {
     return false;
   }
 
-  // manglar: arbustos cada ~11 m del lado de tierra de la orilla del estero
-  addMangrove(x1, z1, x2, z2) {
-    const len = Math.hypot(x2 - x1, z2 - z1);
-    if (len < 4) return;
-    const ux = (x2 - x1) / len, uz = (z2 - z1) / len;
-    for (let s = hash2(x1, z1) * 11; s < len; s += 11) {
-      const px = x1 + ux * s, pz = z1 + uz * s;
-      // de los dos lados, el que queda fuera del agua
-      let ox = -uz * 3, oz = ux * 3;
-      if (this.inWater(px + ox, pz + oz)) { ox = -ox; oz = -oz; }
-      const x = px + ox * (0.6 + hash2(pz, px) * 0.5), z = pz + oz * (0.6 + hash2(pz, px) * 0.5);
-      const k = `${Math.floor(x / this.C)}_${Math.floor(z / this.C)}`;
-      let l = this.mangrove.get(k);
-      if (!l) this.mangrove.set(k, (l = []));
-      l.push(x, z);
+  // manglar por chunk: en el agua (raíces mojadas) y en tierra detrás (water.js mangroveAlong)
+  placeMangrove() {
+    const l = this._mg || [];
+    this._mg = null;
+    const S = MANGROVE_STRIDE;
+    for (let k = 0; k < l.length; k += S) {
+      const x = l[k], z = l[k + 1];
+      const key = `${Math.floor(x / this.C)}_${Math.floor(z / this.C)}`;
+      let c = this.mangrove.get(key);
+      if (!c) this.mangrove.set(key, (c = []));
+      for (let q = 0; q < S; q++) c.push(l[k + q]);
     }
   }
 
@@ -467,7 +533,7 @@ export class World {
     removeRoads(ch.key);
     if (ch.group) {
       this.scene.remove(ch.group);
-      ch.group.traverse((o) => { if (o.geometry && o.geometry !== this.mangroveGeo) o.geometry.dispose(); });
+      ch.group.traverse((o) => { if (o.geometry && !this.mangroveGeos.includes(o.geometry)) o.geometry.dispose(); });
     }
     this.forest.removeChunk(ch.key);
     this.chunks.delete(ch.key);
@@ -707,20 +773,35 @@ export class World {
 
     // --- árboles: cada especie en su calle, parque o barrio (trees.js) ---
     this.forest.plant(this, ch, d, { x0, z0, x1, z1 }, medPalms, medTrees);
-    // manglar del estero
-    const inst = (flatList, geo, sMin, sVar) => {
-      if (!flatList || !flatList.length) return;
-      const n = flatList.length / 2;
-      const im = new THREE.InstancedMesh(geo, this.mat.tree, n);
-      for (let i = 0; i < n; i++) {
-        const x = flatList[i * 2], z = flatList[i * 2 + 1], h = hash2(x, z), sc = sMin + h * sVar;
-        im.setMatrixAt(i, M(x, heightAt(x, z), z, sc, sc * (0.9 + h * 0.25), sc, h * 10));
+    // manglar de las orillas: mangle con raíces en el agua y, en la orilla natural, árboles altos detrás
+    const mg = this.mangrove.get(ch.key);
+    if (mg && mg.length) {
+      const S = MANGROVE_STRIDE, low = this.facadeQ < 1;
+      const lists = [[], [], []];
+      for (let k = 0; k < mg.length; k += S) {
+        const x = mg[k], z = mg[k + 1], t = mg[k + 2], wet = mg[k + 3], h = mg[k + 4];
+        if (!wet) {
+          // en tierra: nada en calidad baja, ni encima de calles ni de los lugares hechos a mano
+          if (low || this.isExcluded(x, z) || nearRoad(x, z, 4)) continue;
+        } else if (low && h > 0.6) continue;
+        lists[t].push(x, wet ? 0 : heightAt(x, z), z, h);
       }
-      im.castShadow = true;
-      im.computeBoundingSphere();
-      group.add(im);
-    };
-    inst(this.mangrove.get(ch.key), this.mangroveGeo, 0.8, 0.6);
+      const tint = new THREE.Color();
+      lists.forEach((l, t) => {
+        const n = l.length / 4;
+        if (!n) return;
+        const im = new THREE.InstancedMesh(this.mangroveGeos[t], this.mat.tree, n);
+        for (let i = 0; i < n; i++) {
+          const x = l[i * 4], y = l[i * 4 + 1], z = l[i * 4 + 2], h = l[i * 4 + 3];
+          const sc = (t === 1 ? 0.85 : 0.75) + h * 0.5;
+          im.setMatrixAt(i, M(x, y, z, sc, sc * (0.85 + ((h * 7.1) % 1) * 0.35), sc, h * 37));
+          im.setColorAt(i, tint.copy(MANGLE_TINT[Math.floor(h * 97) % MANGLE_TINT.length]));
+        }
+        im.castShadow = this.facadeQ >= 1;
+        im.computeBoundingSphere();
+        group.add(im);
+      });
+    }
 
     this.scene.add(group);
     ch.group = group;
@@ -730,6 +811,31 @@ export class World {
 }
 
 // partes de un lado [0,1] que quedan fuera de las aberturas
+// parte [t0,t1] de un borde en tramos 'urb' (malecón), 'nat' (orilla natural) y 'seam' (entre dos aguas)
+function shorePieces(t0, t1, nat, seam) {
+  if (!nat && !seam) return [[t0, t1, 'urb']];
+  const cuts = new Set([t0, t1]);
+  for (const l of [nat, seam]) if (l) for (const [a, b] of l) { if (a > t0 && a < t1) cuts.add(a); if (b > t0 && b < t1) cuts.add(b); }
+  const ts = [...cuts].sort((a, b) => a - b);
+  const out = [];
+  const inside = (l, t) => l && l.some(([a, b]) => t >= a && t <= b);
+  for (let k = 0; k + 1 < ts.length; k++) {
+    const a = ts[k], b = ts[k + 1];
+    if (b - a < 1e-5) continue;
+    const m = (a + b) / 2;
+    const kind = inside(seam, m) ? 'seam' : inside(nat, m) ? 'nat' : 'urb';
+    const last = out[out.length - 1];
+    if (last && last[2] === kind && Math.abs(last[1] - a) < 1e-6) last[1] = b; else out.push([a, b, kind]);
+  }
+  return out;
+}
+// ¿hay una calle o vereda a menos de m metros de su borde?
+function nearRoad(x, z, m) {
+  for (const e of edgesNear(x, z, m + 12)) if (distToEdge(e, x, z).d < m + (e.w || 6) / 2) return true;
+  return false;
+}
+function lerpN(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+
 function edgePieces(gaps) {
   if (!gaps) return [[0, 1]];
   const out = [];
@@ -933,19 +1039,6 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees) {
   }
 }
 const _poolQuad = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; })();
-
-// manglar: matas bajas y anchas, verde oscuro, sobre raíces
-function makeMangroveGeo() {
-  const b = new Builder();
-  for (let k = 0; k < 4; k++) {
-    const a = (k / 4) * Math.PI * 2 + 0.4;
-    b.addGeometry(PRIM.box, M(Math.cos(a) * 0.9, 0.5, Math.sin(a) * 0.9, 0.18, 1.3, 0.18, 0, Math.sin(a) * 0.5, -Math.cos(a) * 0.5), '#5b4a36');
-  }
-  b.addGeometry(PRIM.ico, M(0, 2.3, 0, 4.6, 2.4, 4.2), '#2f6234');
-  b.addGeometry(PRIM.ico, M(1.3, 2.9, -0.6, 3.2, 2.0, 3.0, 0.8), '#3a713a');
-  b.addGeometry(PRIM.ico, M(-1.2, 2.7, 0.8, 2.8, 1.8, 2.8, 1.7), '#2a5a30');
-  return b.build();
-}
 
 // línea paralela a una polilínea, a una distancia d (positiva hacia la izquierda)
 function offsetLine(p, d) {
