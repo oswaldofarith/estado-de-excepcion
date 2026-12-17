@@ -488,14 +488,15 @@ export class CityLife {
       }
       if ((st.next -= dt) <= 0) {
         st.next = rand(10, 24);
-        const free = st.people.filter((p) => !p.path);
+        const free = st.people.filter((p) => !p.path && !p.leaving);
         if (free.length && (Math.random() < 0.45 || st.people.length >= 4)) this.leaveStop(st, free[Math.floor(Math.random() * free.length)]);
         else if (st.people.length < 1 + 3.5 * dens) this.addStopPerson(st, false);
       }
       const road = Math.atan2(-st.bz, -st.bx); // de frente a la calle
+      const gone = [];
       for (const p of st.people) {
         if (p.path) {
-          if (this.walk(p, dt)) { p.path = null; p.heading = p.face; }
+          if (this.walk(p, dt)) { p.path = null; p.heading = p.face; if (p.leaving) { gone.push(p); continue; } }
         } else if (!p.seat) {
           // parado: de vez en cuando voltea hacia donde vienen los carros
           p.idle -= dt;
@@ -505,6 +506,7 @@ export class CityLife {
         }
         this.crowd.pose(p.h, p.pos.x, p.y, p.pos.z, p.heading, p.swing, p.bob, 0, p.seat ? 1 : 0);
       }
+      for (const p of gone) { st.people.splice(st.people.indexOf(p), 1); this.crowd.remove(p.h); }
     }
   }
 
@@ -553,10 +555,13 @@ export class CityLife {
   }
 
   leaveStop(st, p) {
-    st.people.splice(st.people.indexOf(p), 1);
-    if (p.pair) { p.pair.pair = null; p.pair.h.act = null; }
-    p.h.act = null; p.h.seatY = null;
-    if (!this.traffic.adoptPed(p)) this.crowd.remove(p.h);
+    if (p.pair) { p.pair.pair = null; p.pair.h.act = null; p.pair = null; }
+    p.h.act = null; p.h.seatY = null; p.seat = null;
+    // se suma a los peatones de la vereda si caben; si no, se va caminando por la vereda y desaparece
+    const T = this.traffic;
+    if (T.peds.length < T.maxPeds && T.adoptPed(p)) { st.people.splice(st.people.indexOf(p), 1); return; }
+    const to = this.stopP(st, (Math.random() < 0.5 ? -1 : 1) * rand(30, 40), -0.4);
+    p.path = [{ x: to.x, z: to.z, y: st.y }]; p.leaving = true;
   }
 
   // ======================= parques y plazas =======================
