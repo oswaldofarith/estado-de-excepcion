@@ -111,6 +111,28 @@ for (const size of ['pc', 'tel']) {
       check(size, `ambulancia estacionada en ${key}`, amb, why);
       await page.waitForTimeout(2500);
       await page.screenshot({ path: `${out}/${size}-${key}.png` });
+      // dónde quedó todo: el jugador, la ambulancia más cercana y el centro y alto del modelo
+      const where = await page.evaluate((k) => {
+        const g = window.__gye, p = g.player.pos;
+        let van = null, bd = Infinity;
+        for (const v of g.ambulances.vans) { const d = Math.hypot(v.pos.x - p.x, v.pos.z - p.z); if (d < bd) { bd = d; van = v; } }
+        const site = k && g.landmarks.north.sites.find((y) => y.key === k);
+        let lo = Infinity, hi = -Infinity, sx = 0, sz = 0, n = 0;
+        if (site && site.obj) site.obj.traverse((m) => {
+          if (!m.isMesh || !m.geometry) return;
+          m.geometry.computeBoundingSphere();
+          const c = m.geometry.boundingSphere.center.clone().applyMatrix4(m.matrixWorld), r = m.geometry.boundingSphere.radius;
+          if (r > 30) { lo = Math.min(lo, c.y - r); hi = Math.max(hi, c.y + r); sx += c.x; sz += c.z; n++; }
+        });
+        return `jugador ${p.x.toFixed(0)},${(p.y || 0).toFixed(1)},${p.z.toFixed(0)} · ambulancia a ${bd.toFixed(0)} m` + (n ? ` · modelo en ${(sx / n).toFixed(0)},${(sz / n).toFixed(0)} y ${lo.toFixed(0)}..${hi.toFixed(0)}` : '');
+      }, site);
+      console.log(`info [${size}] ${key}: ${where}`);
+      // una vista más alta del lugar
+      await page.keyboard.press('KeyC');
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${out}/${size}-${key}-alto.png` });
+      await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC');
+      await page.waitForTimeout(300);
     }
     // mapa M: los hospitales con su H
     await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.vernaza; g.player.pos.x = q[0]; g.player.pos.z = q[1]; });
