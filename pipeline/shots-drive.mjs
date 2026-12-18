@@ -181,7 +181,13 @@ async function play(size, viewport, phone) {
   const burnOk = await page.evaluate(() => {
     const g = window.__gye, p = g.player, ref = p.vehicle || p;
     const h = p.vehicle ? p.vehicle.heading : p.heading, fx = Math.cos(h), fz = Math.sin(h);
-    const B = new g.ownCar.constructor(g.world, 'm_kia_rio', ref.pos.x + fx * 16, ref.pos.z + fz * 16, h + 0.6);
+    // a un costado, en un sitio libre de otros carros
+    let bx = ref.pos.x + fx * 16, bz = ref.pos.z + fz * 16;
+    for (const [a, b] of [[6, 9], [6, -9], [14, 0], [-10, 8], [-10, -8], [20, 6]]) {
+      const x = ref.pos.x + fx * a - fz * b, z = ref.pos.z + fz * a + fx * b;
+      if (!g.traffic.vehicles.some((o) => Math.hypot(o.pos.x - x, o.pos.z - z) < 8)) { bx = x; bz = z; break; }
+    }
+    const B = new g.ownCar.constructor(g.world, 'm_kia_rio', bx, bz, h + 0.6);
     B.driver = null;
     g.traffic.addVehicle(B);
     g.damage.hurt(B, 1);

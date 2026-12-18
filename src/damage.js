@@ -323,8 +323,9 @@ export class Damage {
       const ax = (L / 2 - 0.6) - Math.random() * (L - 1.2) * reach, az = (Math.random() - 0.5) * W * 0.8;
       const x = v.pos.x + ax * ch - az * sh, z = v.pos.z + ax * sh + az * ch;
       const hot = Math.random();
+      // del centro amarillo a puntas rojizas; transparentes para que, juntas, no se vuelvan una mancha blanca
       this.flames.emit(x, top - 0.35 + Math.random() * 0.3, z, (Math.random() - 0.5) * 0.8, 1.6 + Math.random() * 1.8 * (0.5 + f.i), (Math.random() - 0.5) * 0.8,
-        0.7 + f.i * 1.3 + Math.random() * 0.5, -0.5, 0.45 + Math.random() * 0.45 * (0.6 + f.i), 1, 0.38 + hot * 0.4, 0.06 + hot * 0.1, 0.95, 1.2, -2.5);
+        0.6 + f.i * 1.2 + Math.random() * 0.5, -0.55, 0.45 + Math.random() * 0.45 * (0.6 + f.i), 1, 0.22 + hot * 0.5, 0.03 + hot * 0.08, 0.42 + hot * 0.3, 1.2, -2.5);
     }
     // humo negro que sube en columna, más espeso cuanto más arde
     f.sacc += dt * (f.out ? 0.8 : 2.5 + 7 * f.i) * lo;
