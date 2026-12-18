@@ -26,6 +26,9 @@ import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge } from './graph.js';
 import { Look, patchTree } from './look.js';
 import { Barrio } from './barrio.js';
+import { Wallet } from './economy.js';
+import { Fuel } from './fuel.js';
+import { Jobs } from './jobs.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 if (isTouch) document.body.classList.add('touch');
@@ -74,7 +77,8 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, fuelSt, jobs, ownCar = null, startHome = false;
+const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 
 async function boot() {
@@ -109,6 +113,10 @@ async function boot() {
   await fire.load();
   // ambulancias en las entradas de emergencia de los hospitales y clínicas (?en=ambulancia, vernaza, htmc…)
   ambulances = new Ambulances(scene, world, traffic, landmarks);
+  // gasolineras reales de OpenStreetMap (?en=gasolinera, electrolinera) y los trabajos con pago
+  fuelSt = new Fuel(scene, world, landmarks, wallet, damage);
+  jobs = new Jobs(scene, world, traffic, landmarks, wallet, damage);
+  await Promise.all([fuelSt.load(), jobs.load()]);
   // punto de partida: en Sauces 9, en la vereda de enfrente de la UPC y mirando hacia ella
   // (sin la UPC en los datos, junto a La Rotonda del Malecón)
   const home = police.posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9' && p.r);
@@ -220,6 +228,9 @@ async function boot() {
   radio.setHUD(hud);
   fire.setHUD(hud, sound);
   ambulances.setHUD(hud, sound);
+  wallet.bind();
+  fuelSt.setHUD(hud);
+  jobs.setHUD(hud);
   hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);
@@ -328,12 +339,14 @@ function frame(now) {
   police.update(dt, player);
   fire.update(dt, player);
   ambulances.update(dt, player);
+  fuelSt.update(dt, player); // gasolina que se gasta, gasolineras y su menú (G)
   const pv = player.vehicle;
   if (pv && pv.impact > 5) {
     const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
     if (sk > shake) { shake = sk; if (pv.hit) shakeDir.set(pv.hit.nx, pv.hit.nz); else shakeDir.set(0, 0); }
   }
   damage.update(dt, traffic.vehicles, player); // abolladuras, luces rotas, chispas y humo
+  jobs.update(dt, player); // trabajos de bombero, ambulancia y taxi (J)
   carjack.update(dt, player, camera); // conductores que se bajaron
   world.update(player.pos.x, player.pos.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
@@ -413,4 +426,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, scene, camera, renderer };
+window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, wallet, get fuel() { return fuelSt; }, get jobs() { return jobs; }, scene, camera, renderer };

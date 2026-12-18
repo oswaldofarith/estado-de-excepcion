@@ -34,7 +34,7 @@ export class HUD {
   }
   paintKeys(player, run, muted) {
     if (!this.keysEl) return;
-    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (muted ? 'M' : '');
+    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (muted ? 'M' : '') + (this.jobState || '');
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
@@ -45,10 +45,13 @@ export class HUD {
     this.keysEl.innerHTML = player.vehicle
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
-        row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') + common
+        row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') +
+        (this.jobState ? row('<kbd>J</kbd>', this.jobState === 'on' ? 'dejar el trabajo' : 'trabajar (pagan por cada uno)', this.jobState === 'on') : '') +
+        row('<kbd>G</kbd>', 'gasolinera: cargar, arreglar, pintar') + common
       : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
-        row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) + common;
+        row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) +
+        (this.jobState === 'on' ? row('<kbd>J</kbd>', 'dejar el trabajo', true) : '') + row('<kbd>G</kbd>', 'marcar la gasolinera más cercana') + common;
   }
   setDest(d) { this.dest = d; this.mmTimer = 0; }
   setClock(label, isDay) {
@@ -116,7 +119,8 @@ export class HUD {
     }
     if (this.radioBtn) this.radioBtn.classList.toggle('hidden', !player.vehicle);
     // destino del mapa grande: al llegar, se avisa y se quita
-    if (this.dest && Math.hypot(this.dest.x - x, this.dest.z - z) < (player.vehicle ? 30 : 18)) {
+    // (los destinos de los trabajos los maneja jobs.js)
+    if (this.dest && !this.dest.job && Math.hypot(this.dest.x - x, this.dest.z - z) < (player.vehicle ? 30 : 18)) {
       this.toast(`<b>Llegaste a tu destino</b>${escapeHTML(this.dest.name)}`, 5);
       this.dest = null;
     }
@@ -176,6 +180,12 @@ export class HUD {
         // hospital (hospitals.js): cuadradito azul con una H, como las señales de tránsito
         c.fillStyle = '#1f5fa8'; c.fillRect(px - 5, pz - 5, 10, 10);
         c.fillStyle = '#ffffff'; c.fillText('H', px, pz + 3.5);
+        continue;
+      }
+      if (i.kind === 'fuel' || i.kind === 'ev') {
+        // gasolinera (fuel.js): cuadradito naranja con una G; electrolinera: verde con un rayo
+        c.fillStyle = i.kind === 'ev' ? '#2b8a4a' : '#d9480f'; c.fillRect(px - 5, pz - 5, 10, 10);
+        c.fillStyle = '#ffffff'; c.fillText(i.kind === 'ev' ? '⚡' : 'G', px, pz + 3.5);
         continue;
       }
       if (i.kind === 'fire') {

@@ -16,7 +16,9 @@
 
     <div id="hud" class="hidden">
       <div id="place"><div id="street">—</div><div id="zone"></div><div id="spot"></div>
+        <div id="dash"><div id="wallet" title="Tu dinero"><span id="money">$5,00</span><span id="money-delta"></span></div>
         <div id="speed" class="hidden"><span id="kmh">0</span><small>km/h</small></div>
+        <div id="fuel" class="hidden"><span id="fuel-txt">⛽</span><span class="bar"><i id="fuel-bar"></i></span></div></div>
         <div id="radio" class="hidden" role="button" title="Cambiar emisora (R)"><div id="radio-st"></div><div id="radio-now"></div></div></div>
       <canvas id="minimap" width="160" height="160"></canvas>
       <div id="corner">
@@ -24,7 +26,10 @@
         <button id="btn-sound" title="Sonido">🔊</button>
         <button id="btn-radio" class="hidden" title="Cambiar emisora (R)" aria-label="Cambiar emisora de la radio">📻</button>
         <button id="btn-map" title="Mapa de la ciudad (M)" aria-label="Mapa de la ciudad">🗺️<span class="lbl">Mapa</span></button>
+        <button id="btn-fuel" title="Gasolinera (G): cargar, arreglar o pintar; lejos, marca la más cercana" aria-label="Gasolinera">⛽</button>
+        <button id="btn-job" class="hidden" title="Trabajo (J)" aria-label="Trabajo">💼<span class="lbl">Trabajo</span></button>
       </div>
+      <div id="job" class="hidden" aria-live="polite"></div>
       <div id="toast"></div>
       <div id="hint"></div>
       <div id="keys" aria-label="Teclas"></div>
@@ -38,6 +43,8 @@
       <button id="btn-cam" class="tbtn small">Zoom</button>
       <button id="btn-horn" class="tbtn small hidden">Pito</button>
     </div>
+
+    <div id="shop" class="hidden" role="dialog" aria-label="Gasolinera"></div>
 
     <div id="map" class="hidden" role="dialog" aria-label="Mapa de Guayaquil">
       <canvas id="map-canvas"></canvas>
@@ -69,7 +76,7 @@
       <div class="menu">
         <button id="play">Jugar</button>
         <div id="loading">Cargando el mapa…</div>
-        <p class="tip tip-pc"><kbd>Enter</kbd> jugar · <kbd>WASD</kbd> moverte · <kbd>E</kbd> o <kbd>Espacio</kbd> subir y bajar · <kbd>Shift</kbd> caminar o correr · <kbd>R</kbd> radio · <kbd>M</kbd> mapa</p>
+        <p class="tip tip-pc"><kbd>Enter</kbd> jugar · <kbd>WASD</kbd> moverte · <kbd>E</kbd> o <kbd>Espacio</kbd> subir y bajar · <kbd>Shift</kbd> caminar o correr · <kbd>R</kbd> radio · <kbd>M</kbd> mapa · <kbd>J</kbd> trabajo · <kbd>G</kbd> gasolinera</p>
         <p class="tip tip-touch">Arrastra a la izquierda para moverte · botones a la derecha · 📻 radio · 🗺️ mapa</p>
         <button id="btn-info" class="link">Controles y créditos</button>
       </div>
@@ -79,13 +86,14 @@
           <button id="info-close" class="close" aria-label="Cerrar">✕</button>
           <h2>Controles</h2>
           <div class="controls">
-            <div><b>Computadora</b> (todo se juega con el teclado, sin ratón): WASD o flechas para moverte o manejar. E, F o Enter para subir o bajar de un carro; Espacio también te sube al carro que tengas cerca. Manejando, Espacio es el freno de mano y, con el carro ya detenido, te baja. Shift cambia entre caminar y correr. C cambia el zoom, H toca el pito, R cambia la emisora de la radio (Q vuelve a la anterior), T adelanta una hora, N silencia el sonido, M abre o cierra el mapa y K muestra u oculta la ayuda de teclas en pantalla.</div>
-            <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes. «Subir» y «Bajar» es el botón de acción; «Correr» cambia entre caminar y correr y, en el carro, frena mientras lo aprietas. Dentro de un carro, el botón 📻 (o el nombre de la emisora) cambia de emisora. Toca el reloj para adelantar la hora. Toca el minimapa o el botón «Mapa» para ver toda la ciudad.</div>
+            <div><b>Computadora</b> (todo se juega con el teclado, sin ratón): WASD o flechas para moverte o manejar. E, F o Enter para subir o bajar de un carro; Espacio también te sube al carro que tengas cerca. Manejando, Espacio es el freno de mano y, con el carro ya detenido, te baja. Shift cambia entre caminar y correr. C cambia el zoom, H toca el pito, R cambia la emisora de la radio (Q vuelve a la anterior), T adelanta una hora, N silencia el sonido, M abre o cierra el mapa, K muestra u oculta la ayuda de teclas en pantalla, J empieza o deja un trabajo y G abre el menú de la gasolinera (lejos de una, marca la más cercana).</div>
+            <div><b>Trabajos y dinero</b>: empiezas con $5. Súbete a un camión de bomberos, a una ambulancia o a un taxi amarillo y presiona J (o el botón 💼 Trabajo) para apagar incendios, llevar pacientes al hospital o hacer carreras; cada trabajo cumplido paga. La plata se gasta en las gasolineras: detenido junto a los surtidores, G (o ⛽) llena el tanque o carga la batería, arregla el carro o lo pinta de otro color. Sin gasolina, el carro no acelera. El dinero no se guarda al cerrar el juego.</div>
+            <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes. «Subir» y «Bajar» es el botón de acción; «Correr» cambia entre caminar y correr y, en el carro, frena mientras lo aprietas. El botón 💼 Trabajo aparece en un camión de bomberos, una ambulancia o un taxi, y ⛽ abre la gasolinera. Dentro de un carro, el botón 📻 (o el nombre de la emisora) cambia de emisora. Toca el reloj para adelantar la hora. Toca el minimapa o el botón «Mapa» para ver toda la ciudad.</div>
             <div><b>Mapa</b>: arrastra para recorrerlo, acerca con la rueda o pellizcando, y toca un punto o un lugar para marcarlo como destino; el minimapa te señala hacia dónde ir. Con el teclado: WASD o flechas lo mueven (con Shift, más rápido), + y − acercan, Enter marca como destino lo que está en la mira del centro y Supr lo quita.</div>
             <div><b>Pantalla de inicio</b>: Enter o Espacio para jugar, Tab para llegar a «Controles y créditos» y Esc para cerrar este panel.</div>
           </div>
           <h2>Créditos</h2>
-          <p class="legal">Prototipo de mundo abierto en Guayaquil, sin misiones. Datos del mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a> (ODbL). Relieve de los cerros: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA. Muchas manzanas se completan con edificios generados. El sonido es sintetizado en el navegador, también la música de la radio: emisoras, canciones, artistas, locutores y anuncios son inventados para el juego. Los locutores hablan con una voz en español del propio dispositivo, si la tiene; si no, sus frases aparecen escritas.</p>
+          <p class="legal">Prototipo de mundo abierto en Guayaquil. Datos del mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a> (ODbL). Relieve de los cerros: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA. Muchas manzanas se completan con edificios generados. El sonido es sintetizado en el navegador, también la música de la radio: emisoras, canciones, artistas, locutores y anuncios son inventados para el juego. Los locutores hablan con una voz en español del propio dispositivo, si la tiene; si no, sus frases aparecen escritas.</p>
         </div>
       </div>
     </div>

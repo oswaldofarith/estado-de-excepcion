@@ -238,6 +238,22 @@ export function releaseCarMesh(v) {
     e.g.dispose();
   }
 }
+// pintar un carro de otro color (gasolinera): cambia su carrocería por la compartida de ese color.
+// Solo carros de modelo sin pintura especial; si está abollado, primero hay que arreglarlo.
+export function repaintCar(v, color) {
+  const t = v.t, m = t && t.model, body = v.mesh && v.mesh.userData.body;
+  if (!m || !body || t.taxi || t.livery || body.userData.dentGeo) return false;
+  const key = m.id + color;
+  if (body.userData.key === key) return true;
+  let e = bodies.get(key);
+  if (!e) bodies.set(key, (e = { g: buildCarBody(m, color, false, undefined), n: 0 }));
+  e.n++; // antes de soltar la vieja, para que no se libere la nueva por error
+  releaseCarMesh(v);
+  body.geometry = e.g;
+  body.userData.key = key;
+  v.paint = color;
+  return true;
+}
 export function carModelStats() { return { geos: bodies.size, models: MODELS.length }; }
 
 // lo que se le dice al jugador al subirse

@@ -338,6 +338,7 @@ export class CityMap {
 
   placeVisible(i) {
     if (i.kind === 'metro') return this.s > 0.32;
+    if (i.kind === 'fuel' || i.kind === 'ev') return this.s > 0.2;
     return i.big || this.s > 0.16;
   }
 
@@ -442,6 +443,16 @@ export class CityMap {
         take(x - tw / 2 - 2, y + h + 2, x + tw / 2 + 2, y + h + 15);
         c.strokeStyle = '#ffffffe6'; c.lineWidth = 3; c.fillStyle = '#163f73';
         halo(i.short, x, y + h + 8.5);
+        continue;
+      }
+      if (i.kind === 'fuel' || i.kind === 'ev') {
+        // gasolinera (fuel.js): cuadradito naranja con una G (verde con un rayo, la electrolinera)
+        const h = s >= 0.3 ? 5.5 : 4;
+        c.fillStyle = i.kind === 'ev' ? '#2b8a4a' : '#d9480f'; c.fillRect(x - h, y - h, h * 2, h * 2);
+        c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(x - h, y - h, h * 2, h * 2);
+        c.fillStyle = '#fff'; c.font = '900 9px system-ui, sans-serif'; c.fillText(i.kind === 'ev' ? '⚡' : 'G', x, y + 0.5);
+        c.font = '700 11px system-ui, sans-serif';
+        take(x - h, y - h, x + h, y + h);
         continue;
       }
       if (i.kind === 'fire') {

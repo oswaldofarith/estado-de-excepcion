@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "data:fetch": "node pipeline/fetch-osm.mjs",
-    "data:build": "node pipeline/build-chunks.mjs && node pipeline/build-terrain.mjs && node pipeline/build-sectors.mjs && node pipeline/build-map.mjs && node pipeline/build-police.mjs && node pipeline/build-fire.mjs && node pipeline/build-shore.mjs",
+    "data:build": "node pipeline/build-chunks.mjs && node pipeline/build-terrain.mjs && node pipeline/build-sectors.mjs && node pipeline/build-map.mjs && node pipeline/build-police.mjs && node pipeline/build-fire.mjs && node pipeline/build-shore.mjs && node pipeline/build-services.mjs",
     "data:dem": "node pipeline/fetch-dem.mjs",
     "data:sectors": "node pipeline/fetch-sectors.mjs"
   },

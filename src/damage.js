@@ -94,6 +94,7 @@ export class Damage {
     this.smoke = new Pool(scene, lowSpec ? 90 : 160, false);
     this.sparks = new Pool(scene, lowSpec ? 70 : 120, true);
     this.flames = new Pool(scene, lowSpec ? 140 : 260, true);
+    this.water = new Pool(scene, lowSpec ? 90 : 160, false); // chorro del camión de bomberos (jobs.js)
     this.dented = new Set();
     this.burning = new Set();
     this.nearFire = null; // el fuego más cercano al jugador, para el sonido { d, i }
@@ -108,6 +109,7 @@ export class Damage {
     this.smoke.mat.uniforms.uScale.value = s;
     this.sparks.mat.uniforms.uScale.value = s;
     this.flames.mat.uniforms.uScale.value = s;
+    this.water.mat.uniforms.uScale.value = s;
   }
 
   update(dt, vehicles, player) {
@@ -132,6 +134,7 @@ export class Damage {
     this.smoke.update(dt);
     this.sparks.update(dt);
     this.flames.update(dt);
+    this.water.update(dt);
   }
 
   // suma daño a un carro y decide si se queda sin motor o se incendia
@@ -398,6 +401,16 @@ export class Damage {
     if (ud.hidden) { for (const c of ud.hidden) c.visible = true; ud.hidden = null; }
     this.dented.delete(v);
     this.burning.delete(v);
+  }
+
+  // en la gasolinera: el carro queda como nuevo (no si se quemó)
+  repair(v) {
+    if (v.burnt || v.fire) return false;
+    this.release(v);
+    v.damage = 0; v.dead = false; v.pull = 0; v.lightsOut = false; v.mis = false; v.misT = 0;
+    const beam = v.mesh && v.mesh.userData.beam;
+    if (beam) { beam.scale.z = 1; beam.position.z = 0; }
+    return true;
   }
 
   stats() { return { dented: this.dented.size }; }
