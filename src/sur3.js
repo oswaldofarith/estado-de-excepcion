@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, addFlatPolygon } from './geom.js';
 import { glowMat } from './fx.js';
 import { rng, obx, frame, tree, palm, bench, lamp, parkedCar, truck, figure, flag, GABLE } from './sur.js';
+import { ambSpot } from './ambulance.js';
 
 const TAU = Math.PI * 2;
 const CARS = ['#c8423b', '#f4f4f0', '#2b2f33', '#7d868c', '#2f6db5', '#e0b23a', '#9aa3a8'];
@@ -195,8 +196,10 @@ export class Sur3 {
       const B = (this.hoB = { u0: -L / 2, u1: L / 2, v0: -f.D / 2 + 12, v1: -f.D / 2 + 12 + D });
       this.solidOnce('hospital', f.rect(B.u0, B.u1, B.v0, B.v1));
       for (const s of [-1, 1]) this.solidOnce('hospw' + s, f.rect(s > 0 ? L / 2 : -L / 2 - 30, s > 0 ? L / 2 + 30 : -L / 2, B.v0, B.v0 + D * 0.7));
-      info('hospitalguasmo', 'Hospital General Guasmo Sur', 'El gran hospital del Ministerio de Salud en el Guasmo: seis pisos, emergencia, consulta externa y helipuerto en la terraza.', f.cx, f.cz, 200, { short: 'Hospital Guasmo Sur', big: true });
+      info('hospitalguasmo', 'Hospital General Guasmo Sur', 'El gran hospital del Ministerio de Salud en el Guasmo: seis pisos, emergencia, consulta externa y helipuerto en la terraza. Súbete a una ambulancia con E y prende la sirena con L.', f.cx, f.cz, 200, { short: 'Hospital Guasmo Sur', big: true, kind: 'hosp' });
       north.site('hospital', f.cx, f.cz, 220, () => this.hospital());
+      // dos ambulancias bajo la marquesina de emergencia, mirando a la calle
+      { const ue = B.u1 + 15, ve = B.v0 + D * 0.7 + 5.5; for (const du of [-3.5, 3.5]) ambSpot(...f.F(ue + du, ve), f.a - Math.PI / 2, 'Hospital Guasmo Sur'); }
       lm.pos.hospitalguasmo = lm.pos.hospitalguasmosur = lm.pos.hospitaldelguasmo = at(f, 6);
     }
 
@@ -596,12 +599,7 @@ export class Sur3 {
     const ue = B.u1 + 15;
     f.box(b, ue, B.v0 + Dd * 0.7 + 5, 3.4, 14, 0.4, 10, '#e9e6de');
     this.sign(g, 'EMERGENCIA', 8, 1.1, { bg: '#c0392b', fg: '#ffffff' }, f, ue, B.v0 + Dd * 0.7 + 10.05, 4.2);
-    for (let k = 0; k < 2; k++) {
-      const [ax, az] = f.F(ue - 4 + k * 7, B.v0 + Dd * 0.7 + 6);
-      obx(b, ax, 0.3, az, 5.6, 2.2, 2.1, f.a + Math.PI / 2, '#f4f4f0');
-      obx(b, ax, 1.4, az, 2.6, 0.35, 2.14, f.a + Math.PI / 2, '#d0342c');
-      gl.addGeometry(PRIM.box, M(ax, 2.6, az, 0.6, 0.2, 1.0, -f.a), '#ff5a4a');
-    }
+    // las ambulancias de la emergencia son de verdad (ambulance.js), se registran en el constructor
     // el parqueo al frente, con carros, y palmeras en el parterre
     const pv0 = B.v1 + 16, pv1 = f.D / 2 - 6;
     if (pv1 - pv0 > 10) {
