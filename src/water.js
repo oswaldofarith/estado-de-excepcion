@@ -390,7 +390,7 @@ export class Drift {
     }
     scene.add(this.mesh);
     this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: hash2(i, 6) < 0.2 ? 2.4 + hash2(i, 10) * 1.6 : 0.8 + hash2(i, 6) * 1.5, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
-    this.R = 280;
+    this.R = 180; // alrededor del jugador; las nuevas nacen a más de 127 m, fuera de cuadro
     this.started = false;
   }
 
@@ -480,7 +480,7 @@ export class Drift {
         }
       }
       // las nuevas aparecen lejos (fuera de cuadro); al empezar, en todo el círculo
-      if (!it.on && spawned < 6) { spawned++; this.spawn(it, px, pz, first ? 0 : 0.45); }
+      if (!it.on && spawned < 6) { spawned++; this.spawn(it, px, pz, first ? 0 : 0.5); }
       if (it.on) {
         const y = 0.06 + 0.035 * Math.sin(t * 1.1 + it.ph);
         this.mesh.setMatrixAt(i, M(it.x, y, it.z, it.sc * it.sx, it.sc, it.sc, it.yaw, 0.03 * Math.sin(t * 0.9 + it.ph), 0.03 * Math.cos(t * 0.8 + it.ph)));
