@@ -31,6 +31,7 @@ const D = {
   'Geely EX2': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Geely EX5': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1 },
   'Great Wall Ora 5': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', roof: 1 },
+  'Hyundai Ioniq 5': { hl: 'classic', gr: 'closed', tl: 'split', wh: 'aero', clad: 1 },
   'Kia EV2': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'aero', clad: 1 },
   'Kia EV5': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'multi', clad: 1, rails: 1 },
   'Omoda E5': { hl: 'split', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1 },

@@ -1,4 +1,5 @@
-// Prueba en Chromium sin pantalla del manejo con peso, el daño visible, la cámara y el conductor que se baja
+// Prueba en Chromium sin pantalla del manejo con peso, el daño visible, la cámara, el conductor que se baja
+// y el recolector de basura
 // (computadora 1440×900 y teléfono 390×844). Guarda capturas y un resumen en la carpeta dada.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-drive.mjs capturas
 import { chromium } from 'playwright';
@@ -123,6 +124,41 @@ async function play(size, viewport, phone) {
     const lights = await page.evaluate(() => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b ? b.f.filter(Boolean).length : 0; });
     check(size, 'los choques abollan, rompen faros y sacan humo', dmg && s.dented >= 1 && smoke && lights >= 1, `daño ${s.damage.toFixed(2)} · faros rotos ${lights} · humo ${smoke}`);
     if (!phone) { await page.keyboard.press('KeyC'); }
+  }
+  // ---- el recolector de basura: recorre la calle de barrio, para a recoger con la baliza y sigue ----
+  const truck = await page.evaluate(() => {
+    const g = window.__gye, tr = g.traffic, p = g.player;
+    let c = null, bd = 1e9;
+    for (const v of tr.vehicles) {
+      if (v.driver !== 'ai' || !v.ai || v.metro || v.route || v.t.big || v.t.trailer || v.ai.edge.major || Math.abs(v.lift || 0) > 0.5) continue;
+      const d = Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z);
+      if (d < bd) { bd = d; c = v; }
+    }
+    if (!c) return null;
+    const T = new g.ownCar.constructor(g.world, 'basura', c.pos.x, c.pos.z, c.heading);
+    T.driver = 'ai';
+    T.ai = { from: c.ai.from, to: c.ai.to, edge: c.ai.edge, lane: c.ai.lane, speed: 4, stuck: 0, gNext: 10 };
+    tr.pickNext(T);
+    tr.removeVehicle(c);
+    tr.addVehicle(T);
+    window.__truck = T;
+    window.__truck0 = { x: T.pos.x, z: T.pos.z };
+    // el jugador, unos metros detrás, mirando hacia el camión
+    const fx = Math.cos(T.heading), fz = Math.sin(T.heading), v = p.vehicle;
+    if (v) {
+      v.pos.x = T.pos.x - fx * 15; v.pos.z = T.pos.z - fz * 15; v.heading = T.heading; v.vel.x = v.vel.z = 0; v.sync();
+    } else { p.pos.x = T.pos.x - fx * 12 - fz * 3; p.pos.z = T.pos.z - fz * 12 + fx * 3; }
+    return { label: T.t.model.name + ' · ' + T.t.tag };
+  });
+  check(size, 'hay un recolector de basura en la calle', !!truck, truck ? truck.label : 'no se pudo poner');
+  if (truck) {
+    const picking = await waitFor(page, () => window.__truck.ai && window.__truck.ai.pick > 0 && window.__truck.absSpeed < 0.6, 25000);
+    const blink = picking ? await page.evaluate(async () => { let on = 0; for (let i = 0; i < 12; i++) { if (window.__truck.mesh.userData.beacon.visible) on++; await new Promise((r) => setTimeout(r, 120)); } return on; }) : 0;
+    check(size, 'el recolector se para a recoger con la baliza encendida', picking && blink > 0, `baliza encendida ${blink}/12`);
+    await shot(page, `${out}/${size}-recolector.png`);
+    const goes = await waitFor(page, () => { const T = window.__truck; return window.__gye.traffic.vehicles.includes(T) && !(T.ai.pick > 0) && Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z) > 14; }, 30000);
+    const st = await page.evaluate(() => { const T = window.__truck; return { d: Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z), alive: window.__gye.traffic.vehicles.includes(T) }; });
+    check(size, 'el recolector sigue su recorrido', goes, `recorrió ${st.d.toFixed(0)} m${st.alive ? '' : ' (ya no está)'}`);
   }
   // ---- de noche: luces rotas ----
   if (!phone && hasCar) {

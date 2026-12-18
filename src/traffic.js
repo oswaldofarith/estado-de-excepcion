@@ -9,6 +9,7 @@ import { Crowd, randomLook, stepWalk } from './crowd.js';
 import { CityLife } from './citylife.js';
 import { metroCircles } from './metrobus.js';
 import { trailerShare } from './trailer.js';
+import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh } from './carmodels.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
@@ -60,7 +61,7 @@ export class Traffic {
       const d = Math.hypot(v.pos.x - x, v.pos.z - z);
       if (d < bd) { bd = d; best = v; }
     }
-    return best ? { d: bd, sp: best.absSpeed, snd: best.t.snd || null, big: best.type === 'bus' || best.metro || !!best.t.trailer } : null;
+    return best ? { d: bd, sp: best.absSpeed, snd: best.t.snd || null, big: best.type === 'bus' || best.metro || !!best.t.trailer || !!best.t.big } : null;
   }
 
   spawnCar(px, pz) {
@@ -80,7 +81,9 @@ export class Traffic {
     // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus
     // cerca del puerto, en la 25 de Julio y en la Perimetral pasan muchos tráileres con contenedor
     const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
-    const type = Math.random() < tr ? (Math.random() < 0.7 ? 'trailer40' : 'trailer20') : e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
+    let type = Math.random() < tr ? (Math.random() < 0.7 ? 'trailer40' : 'trailer20') : e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
+    // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
+    if (!e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -157,6 +160,8 @@ export class Traffic {
     }
     let target = v.metro ? (ai.edge.major ? 11 : 7) : ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
     if (dist < 16 && ai.turn > 0.6) target = Math.min(target, (v.metro ? 3.5 : 5) + (dist / 16) * 4);
+    // el recolector va despacio y se para a recoger
+    if (v.t.garbage) target = garbageTarget(v, dt, dist, target);
     // el bus de la Metrovía se arrima al andén y se detiene
     let tx = ai.wp.x, tz = ai.wp.z;
     if (v.metro) {
@@ -204,7 +209,7 @@ export class Traffic {
     v.pos.x += v.vel.x * dt; v.pos.z += v.vel.z * dt;
     v.steerVis = angDiff(v.heading, want) * 0.8;
     // detenido sin querer (el bus parado en el andén no cuenta)
-    ai.stuck = ai.speed < 0.3 && !(v.dock && v.dock.st === 'dwell') ? ai.stuck + dt : 0;
+    ai.stuck = ai.speed < 0.3 && !(v.dock && v.dock.st === 'dwell') && !(ai.pick > 0) ? ai.stuck + dt : 0;
     v.sync();
     return true;
   }

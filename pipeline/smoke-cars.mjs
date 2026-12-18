@@ -14,8 +14,9 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 53) fail('faltan modelos del listado (deberían ser 53)');
-if (MODELS.filter((m) => m.ev).length !== 16) fail('deberían ser 16 eléctricos');
+if (MODELS.length !== 54) fail('faltan modelos del listado (deberían ser 54, con el Hyundai Ioniq 5)');
+if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
+for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
 // todos se arman, tamaño razonable
 let maxTri = 0, maxName = '';
@@ -83,6 +84,37 @@ if (Math.max(...ev) >= Math.min(...ice)) fail('algún eléctrico no acelera más
     console.log(`carro propio: ${lab.name} · ${MERCURY_SILVER}`);
     releaseCarMesh(v);
   }
+}
+// el recolector de basura (al estilo de Urvaseo): se arma, mide lo que debe y se para a recoger
+{
+  const { garbageTarget } = await import('../src/garbage.js');
+  const v = new Vehicle(world, 'basura', 0, 0, 0);
+  const g = v.mesh.userData.body.geometry, pos = g.attributes.position.array;
+  for (let i = 0; i < pos.length; i++) if (!Number.isFinite(pos[i])) { fail('recolector con NaN'); break; }
+  g.computeBoundingBox();
+  const bb = g.boundingBox, len = bb.max.x - bb.min.x, wid = bb.max.z - bb.min.z;
+  const tri = (g.index ? g.index.count : pos.length / 3) / 3;
+  console.log(`recolector: ${len.toFixed(1)}×${wid.toFixed(1)}×${bb.max.y.toFixed(1)} m · ${tri} triángulos · ${modelLabel(v).name}`);
+  if (len < 8.5 || len > 10 || wid < 2.4 || wid > 3.1 || bb.max.y < 3.3 || bb.max.y > 3.9) fail('el recolector no tiene tamaño de camión');
+  if (tri > 3000) fail('el recolector tiene demasiados triángulos');
+  if (!v.mesh.userData.beacon) fail('el recolector no tiene baliza');
+  // anda despacio por la calle de barrio, se para unos segundos y sigue
+  v.ai = { edge: { major: false }, speed: 6 };
+  let stops = 0, stopped = 0, maxSp = 0, was = false;
+  for (let t = 0; t < 120; t += 0.1) {
+    const want = garbageTarget(v, 0.1, 30, 9.5);
+    v.ai.speed += Math.max(-1.4, Math.min(0.6, want - v.ai.speed));
+    if (v.ai.speed < 0) v.ai.speed = 0;
+    maxSp = Math.max(maxSp, v.ai.speed);
+    const now = v.ai.pick > 0;
+    if (now && !was) stops++;
+    if (now) stopped += 0.1;
+    was = now;
+  }
+  console.log(`recolector en 2 min: ${stops} paradas, ${stopped.toFixed(0)} s parado, hasta ${(maxSp * 3.6).toFixed(0)} km/h`);
+  if (stops < 2 || stops > 8) fail('el recolector no para a recoger como debe');
+  if (maxSp > 7) fail('el recolector va muy rápido por el barrio');
+  releaseCarMesh(v);
 }
 if (bad) process.exit(1);
 console.log('carros: bien');
