@@ -131,16 +131,18 @@ for (const size of ['pc', 'tel']) {
     check(size, 'empieza el turno de taxista', ok);
     if (ok) {
       const m3 = await money(page);
-      for (let k = 0; k < 2; k++) {
-        await page.evaluate(() => {
-          const g = window.__gye, j = g.jobs.job, v = g.player.vehicle;
-          if (!j) return;
-          v.pos.x = j.tx + Math.cos(j.sp.h + Math.PI / 2) * 3; v.pos.z = j.tz + Math.sin(j.sp.h + Math.PI / 2) * 3; v.vel.x = v.vel.z = 0; v.sync();
-        });
-        await page.waitForTimeout(k ? 1500 : 3000);
-        if (!k) await page.screenshot({ path: `${out}/${size}-7-pasajero.png` });
-      }
-      check(size, 'cobra la carrera', await waitFor(page, (m) => window.__gye.wallet.money > m, 6000, m3), `$${m3} → $${await money(page)}`);
+      const toTarget = () => page.evaluate(() => {
+        const g = window.__gye, j = g.jobs.job, v = g.player.vehicle;
+        if (!j) return;
+        v.pos.x = j.tx + Math.cos(j.sp.h + Math.PI / 2) * 3; v.pos.z = j.tz + Math.sin(j.sp.h + Math.PI / 2) * 3; v.vel.x = v.vel.z = 0; v.sync();
+      });
+      await toTarget();
+      await waitFor(page, () => window.__gye.world.pending === 0, 30000);
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${out}/${size}-7-pasajero.png` });
+      check(size, 'el pasajero se sube', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.stage === 'ride', 40000));
+      await toTarget();
+      check(size, 'cobra la carrera', await waitFor(page, (m) => window.__gye.wallet.money > m, 30000, m3), `$${m3} → $${await money(page)}`);
       await page.screenshot({ path: `${out}/${size}-8-carrera.png` });
     }
   } else console.log(`info [${size}] no había un taxi cerca para probar`);
