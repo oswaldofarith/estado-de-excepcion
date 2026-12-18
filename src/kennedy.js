@@ -7,6 +7,7 @@
 // Como en north.js, cada lugar se arma al acercarse y se libera al alejarse.
 // Los contornos vienen de OpenStreetMap (data/places.json → north3).
 import * as THREE from 'three';
+import { ambSpot } from './ambulance.js';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
@@ -105,11 +106,6 @@ function bench(b, x, z, a) {
 function parkedCar(b, x, z, a, col) {
   obx(b, x, 0.25, z, 4.3, 0.75, 1.8, a, col);
   obx(b, x - Math.cos(a) * 0.3, 1.0, z - Math.sin(a) * 0.3, 2.3, 0.55, 1.6, a, '#2b3640');
-}
-function ambulance(b, x, z, a) {
-  obx(b, x, 0.3, z, 5.6, 2.2, 2.1, a, '#f4f4f0');
-  obx(b, x + Math.cos(a) * 1.2, 1.4, z + Math.sin(a) * 1.2, 2.6, 0.35, 2.14, a, '#d0342c');
-  obx(b, x - Math.cos(a) * 2.2, 2.5, z - Math.sin(a) * 2.2, 0.5, 0.2, 1.2, a, '#2f6db5');
 }
 function patrol(b, x, z, a) {
   obx(b, x, 0.25, z, 4.5, 0.8, 1.85, a, '#f4f4f0');
@@ -232,23 +228,26 @@ export class Kennedy {
     if (F('omni')) {
       const f = this.fr.omni;
       this.solidOnce('omni', f.rect(-f.L / 2 + 4, f.L / 2 - 4, -f.D / 2 + 4, f.D / 2 - 6));
-      info('omni', 'Omni Hospital', 'El hospital de la Av. Abel Romeo Castillo, con su torre blanca y azul y el helipuerto en la azotea.', f.cx, f.cz, 60, { short: 'Omni Hospital' });
+      info('omni', 'Omni Hospital', 'El hospital de la Av. Abel Romeo Castillo, con su torre blanca y azul y el helipuerto en la azotea.', f.cx, f.cz, 60, { short: 'Omni Hospital', kind: 'hosp' });
       north.site('omni', f.cx, f.cz, 50, () => this.omni());
+      { const eu = f.L / 2 - 14, v1 = f.D / 2 - 6; for (const du of [-3.3, 3.3]) ambSpot(...f.F(eu + du, v1 + 4), f.a, 'Omni Hospital'); }
       lm.pos.omni = lm.pos.omnihospital = at(f, 16);
     }
     if (F('kennedyAlborada')) {
       const f = this.fr.kennedyAlborada;
       for (const s of [-1, 1]) this.solidOnce('cka' + s, f.rect(s < 0 ? -f.L / 2 + 3 : 3, s < 0 ? -3 : f.L / 2 - 3, -f.D / 2 + 3, f.D / 2 - 6));
-      info('kennedyalborada', 'Clínica Kennedy Alborada', 'Las dos torres de la clínica en la Alborada, por la Av. Rodolfo Baquerizo Nazur.', f.cx, f.cz, 55, { short: 'Kennedy Alborada' });
+      info('kennedyalborada', 'Clínica Kennedy Alborada', 'Las dos torres de la clínica en la Alborada, por la Av. Rodolfo Baquerizo Nazur.', f.cx, f.cz, 55, { short: 'Kennedy Alborada', kind: 'hosp' });
       north.site('kennedyalborada', f.cx, f.cz, 45, () => this.kennedyAlborada());
+      ambSpot(...f.F(f.L / 4, f.D / 2 - 2), f.a, 'Kennedy Alborada');
       lm.pos.kennedyalborada = at(f, 16);
     }
     if (N.kennedy) {
       this.solidOnce('ck', N.kennedy);
       if (N.kennedyCE) this.solidOnce('ckce', N.kennedyCE);
       const f = F('kennedy');
-      info('clinicakennedy', 'Hospital Clínica Kennedy', 'El hospital de la Nueva Kennedy, junto al Policentro: hospitalización, emergencia y consulta externa.', f.cx, f.cz, 90, { short: 'Clínica Kennedy' });
+      info('clinicakennedy', 'Hospital Clínica Kennedy', 'El hospital de la Nueva Kennedy, junto al Policentro: hospitalización, emergencia y consulta externa.', f.cx, f.cz, 90, { short: 'Clínica Kennedy', kind: 'hosp' });
       north.site('clinicakennedy', f.cx, f.cz, 90, () => this.clinicaKennedy());
+      for (const du of [-3.3, 3.3]) ambSpot(...f.F(f.L * 0.25 + du, f.D / 2 + 4), f.a, 'Clínica Kennedy');
       lm.pos.clinicakennedy = at(f, 16);
     }
 
@@ -786,8 +785,6 @@ export class Kennedy {
     obx(b, ex, 4.45, ez, 14.2, 0.5, 6.2, f.a, '#d0342c');
     g.add(h.put(h.sign('EMERGENCIA', 9, 1.2, { bg: '#d0342c' }), ...P3(f.F(eu, v1 + 6.15), 5.2), f.nx, f.nz));
     obx(gl, ...P3(f.F(eu, v1 + 0.06), 0.3), 8, 3, 0.1, f.a, '#fff6e0');
-    ambulance(b, ...f.F(eu - 3, v1 + 4), f.a + Math.PI / 2);
-    ambulance(b, ...f.F(eu + 3.2, v1 + 4.5), f.a + Math.PI / 2);
     const [ix, iz] = f.F(u0 + 12, v1 + 0.06);
     obx(gl, ix, 0.3, iz, 10, 3, 0.1, f.a, '#fff1d0');
     const [cx, cz] = f.F(u0 + 12, v1 + 2.5);
@@ -803,17 +800,16 @@ export class Kennedy {
     for (const s of [-1, 1]) {
       const u0 = s < 0 ? -L / 2 + 3 : 3, u1 = s < 0 ? -3 : L / 2 - 3;
       this.block(bw, f, u0, u1, v0 + 2, v1 - 2, 7, 26, '#f3f5f6', '#b5bbc0');
-      this.block(bw, f, u0 + 2, u1 - 2, v1 - 2.05, v1 - 1.6, 8, 25, '#3d9a97', '#3d9a97');
-      this.block(b, f, u0 - 0.3, u1 + 0.3, v0 + 1.7, v1 - 1.7, 26, 27, '#3d9a97', '#c9ced2', false);
+      this.block(bw, f, u0 + 2, u1 - 2, v1 - 2.05, v1 - 1.6, 8, 25, '#ee7d1f', '#ee7d1f');
+      this.block(b, f, u0 - 0.3, u1 + 0.3, v0 + 1.7, v1 - 1.7, 26, 27, '#ee7d1f', '#c9ced2', false);
     }
     // puente entre las dos torres
-    this.block(bw, f, -3, 3, -4, 4, 16, 19, '#7fc1bd', '#c9ced2');
-    twoSided(g, h, 'CLÍNICA KENNEDY', 12, 1.8, { bg: '#2c7f7c', sub: 'ALBORADA' }, ...P3(f.F(-L / 4, (v0 + v1) / 2), 22), f.nx, f.nz, (v1 - v0) / 2 - 1.8);
+    this.block(bw, f, -3, 3, -4, 4, 16, 19, '#f6b27a', '#c9ced2');
+    twoSided(g, h, 'CLÍNICA KENNEDY', 12, 1.8, { bg: '#e0691a', sub: 'ALBORADA' }, ...P3(f.F(-L / 4, (v0 + v1) / 2), 22), f.nx, f.nz, (v1 - v0) / 2 - 1.8);
     const [ex, ez] = f.F(L / 4, v1 + 3);
     obx(b, ex, 3.8, ez, 12, 0.45, 6, f.a, '#d0342c');
     g.add(h.put(h.sign('EMERGENCIA', 8, 1.1, { bg: '#d0342c' }), ...P3(f.F(L / 4, v1 + 6.1), 4.9), f.nx, f.nz));
     obx(gl, ...P3(f.F(0, v1 + 0.06), 0.3), L * 0.5, 3, 0.1, f.a, '#fff6e0');
-    ambulance(b, ...f.F(L / 4 + 2, v1 + 4.2), f.a + Math.PI / 2);
     return this.pack(g, b, bw, gl);
   }
 
@@ -822,24 +818,22 @@ export class Kennedy {
     const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), h = this.h, N = this.N;
     const r = this.h.ccw(N.kennedy.slice()), f = this.fr.kennedy;
     addPrism(bw, r, 0, 30, '#f2f4f5', '#b8bec3');
-    addPrism(b, r, 30, 31.2, '#1f5fa8', '#c9ced2', { windows: false });
-    for (const y of [6, 12, 18, 24]) addPrism(bw, shrink(r, 1.004), y - 0.2, y + 0.2, '#3a72b0', '#3a72b0', { windows: false });
-    twoSided(g, h, 'HOSPITAL CLÍNICA KENNEDY', Math.min(30, f.L * 0.5), 2.6, { bg: '#1f5fa8' }, f.cx, 27, f.cz, f.nx, f.nz, f.D / 2 + 0.4);
+    addPrism(b, r, 30, 31.2, '#ee7d1f', '#c9ced2', { windows: false });
+    for (const y of [6, 12, 18, 24]) addPrism(bw, shrink(r, 1.004), y - 0.2, y + 0.2, '#f08a2c', '#f08a2c', { windows: false });
+    twoSided(g, h, 'HOSPITAL CLÍNICA KENNEDY', Math.min(30, f.L * 0.5), 2.6, { bg: '#ee7d1f' }, f.cx, 27, f.cz, f.nx, f.nz, f.D / 2 + 0.4);
     // cruz verde en la azotea
     obx(gl, f.cx, 31.2, f.cz, 6, 1.6, 1.6, f.a, '#3bd16f');
     obx(gl, f.cx, 31.2, f.cz, 1.6, 1.6, 6, f.a, '#3bd16f');
     if (N.kennedyCE) {
       const rc = this.h.ccw(N.kennedyCE.slice()), fc = frame(N.kennedyCE, (N.front || {}).kennedyCE);
       addPrism(bw, rc, 0, 18, '#eef1f2', '#b8bec3');
-      addPrism(b, rc, 18, 19, '#1f5fa8', '#c9ced2', { windows: false });
-      g.add(h.put(h.sign('CONSULTA EXTERNA', Math.min(16, fc.L * 0.6), 1.6, { bg: '#1f5fa8' }), ...P3(fc.F(0, fc.D / 2 + 0.3), 15), fc.nx, fc.nz));
+      addPrism(b, rc, 18, 19, '#ee7d1f', '#c9ced2', { windows: false });
+      g.add(h.put(h.sign('CONSULTA EXTERNA', Math.min(16, fc.L * 0.6), 1.6, { bg: '#ee7d1f' }), ...P3(fc.F(0, fc.D / 2 + 0.3), 15), fc.nx, fc.nz));
     }
     const [ex, ez] = f.F(f.L * 0.25, f.D / 2 + 3);
     obx(b, ex, 4, ez, 14, 0.45, 6, f.a, '#d0342c');
     g.add(h.put(h.sign('EMERGENCIA', 9, 1.2, { bg: '#d0342c' }), ...P3(f.F(f.L * 0.25, f.D / 2 + 6.15), 5.1), f.nx, f.nz));
     obx(gl, ...P3(f.F(0, f.D / 2 + 0.08), 0.3), f.L * 0.6, 3, 0.1, f.a, '#fff6e0');
-    ambulance(b, ...f.F(f.L * 0.25 - 3, f.D / 2 + 4), f.a + Math.PI / 2);
-    ambulance(b, ...f.F(f.L * 0.25 + 3, f.D / 2 + 4.4), f.a + Math.PI / 2);
     return this.pack(g, b, bw, gl);
   }
 

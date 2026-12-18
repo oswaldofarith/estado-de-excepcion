@@ -6,6 +6,7 @@
 // Calcuta. Como en north.js, cada lugar se arma al acercarse y se libera al alejarse. Los contornos vienen
 // de OpenStreetMap (data/places.json → ceibos); los marcados como aproximados no tienen contorno allí.
 import * as THREE from 'three';
+import { ambSpot } from './ambulance.js';
 import { Builder, PRIM, M, addPrism, addRibbon, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
@@ -135,8 +136,13 @@ export class Ceibos {
       const f = fr.iess;
       this.solidOnce('iess', h.ccw(S.iess));
       w.treeClear.push({ x: f.cx, z: f.cz, r: Math.max(f.L, f.D) * 0.55 });
-      info('iessceibos', 'Hospital General del Norte de Guayaquil IESS Los Ceibos', 'El gran hospital del Seguro Social en Los Ceibos: torre de hospitalización, emergencia con marquesina y helipuerto en la azotea.', f.cx, f.cz, 160, { short: 'Hospital IESS Ceibos', big: true });
+      info('iessceibos', 'Hospital General del Norte de Guayaquil IESS Los Ceibos', 'El gran hospital del Seguro Social en Los Ceibos: torre de hospitalización, emergencia con marquesina y helipuerto en la azotea.', f.cx, f.cz, 160, { short: 'Hospital IESS Ceibos', big: true, kind: 'hosp' });
       north.site('cb-iess', f.cx, f.cz, 150, () => this.iess(f));
+      {
+        let v1 = -Infinity; const ring = S.iess;
+        for (let i = 0; i < ring.length; i += 2) v1 = Math.max(v1, (ring[i] - f.cx) * f.nx + (ring[i + 1] - f.cz) * f.nz);
+        for (const du of [-4, 4]) ambSpot(...f.F(-f.L * 0.25 + du, v1 + 6), f.a, 'IESS Los Ceibos');
+      }
       lm.pos.iessceibos = lm.pos.hospitalceibos = at(f, 14);
     }
 
@@ -582,12 +588,6 @@ export class Ceibos {
     f.box(b, eu, v1 + 5, y + 5, 22, 0.6, 10, '#f6f6f4');
     for (const s of [-1, 1]) for (const d of [3, 9]) f.box(b, eu + s * 10, v1 + d, y, 0.6, 5, 0.6, '#9aa0a6');
     this.sign(g, 'EMERGENCIA', 8, 1.2, { bg: '#c8102e', fg: '#ffffff' }, f, eu, v1 + 10.1, y + 5.9, 0.1);
-    for (let k = 0; k < 2; k++) {
-      const [x, z] = f.F(eu - 5 + k * 8, v1 + 6);
-      obx(b, x, y + 0.3, z, 6, 2.6, 2.4, f.a + Math.PI / 2, '#f4f4f4');
-      obx(b, x, y + 1.6, z, 6.05, 0.5, 2.45, f.a + Math.PI / 2, '#e85d04');
-      gl.addGeometry(PRIM.box, M(x, y + 3, z, 0.8, 0.25, 1.6, -f.a), k ? '#ff3b30' : '#3a7bff');
-    }
     // nombre y logotipo de la cruz (diseño propio)
     this.sign(g, 'HOSPITAL GENERAL DEL NORTE DE GUAYAQUIL', 26, 1.6, { bg: GREEN, fg: '#ffffff', sub: 'IESS LOS CEIBOS' }, f, f.L * 0.15, v1 + 0.15, y + 9.4);
     const [cx, cz] = f.F(0, td / 2 + 0.4);

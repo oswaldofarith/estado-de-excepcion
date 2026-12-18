@@ -17,6 +17,7 @@ import { Sur3 } from './sur3.js';
 import { Oeste } from './oeste.js';
 import { Ceibos } from './ceibos.js';
 import { Samanes } from './samanes.js';
+import { Hospitals } from './hospitals.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -269,6 +270,9 @@ export class North {
     this.oeste = new Oeste(this, { sign, put, ccw });
     // Los Ceibos y la ESPOL: campus Gustavo Galindo, colegios, Riocentro Ceibos, IESS, Centro de Arte, karts y moteles (ceibos.js)
     this.ceibos = new Ceibos(this, { sign, put, ccw });
+    // hospitales: Luis Vernaza, Roberto Gilbert, Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
+    // Clínica Panamericana y Clínica San Francisco, con sus ambulancias (hospitals.js, ambulance.js)
+    this.hospitals = new Hospitals(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
