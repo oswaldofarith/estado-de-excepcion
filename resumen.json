@@ -1,0 +1,205 @@
+[
+  {
+    "file": "pc-metrovia.png",
+    "size": "pc",
+    "spot": "metrovia",
+    "load_s": 32,
+    "sim": {
+      "ms": 0.45412500000005823,
+      "docked": 0
+    },
+    "calls": 136,
+    "triangles": 1343127,
+    "geometries": 132,
+    "stats": {
+      "cars": 6,
+      "peds": 14,
+      "crowd": 37,
+      "scale": 0.5,
+      "buses": 2,
+      "routed": [
+        "EX metro2_EX 7291/21295",
+        "T2 metro2_T2 7261/13981"
+      ],
+      "headway": 240,
+      "docked": 0,
+      "waiting": 9,
+      "atStops": 0,
+      "stops": 0,
+      "park": 14,
+      "walkers": 0,
+      "areas": 6
+    },
+    "hour": "10.0",
+    "errors": []
+  },
+  {
+    "file": "pc-seminario.png",
+    "size": "pc",
+    "spot": "seminario",
+    "load_s": 24,
+    "sim": {
+      "ms": 0.3642500000000291,
+      "docked": 0
+    },
+    "calls": 114,
+    "triangles": 1094852,
+    "geometries": 114,
+    "stats": {
+      "cars": 6,
+      "peds": 14,
+      "crowd": 24,
+      "scale": 0.5,
+      "buses": 1,
+      "routed": [
+        "T3 metro 1041/8214"
+      ],
+      "headway": 240,
+      "docked": 0,
+      "waiting": 0,
+      "atStops": 0,
+      "stops": 0,
+      "park": 10,
+      "walkers": 0,
+      "areas": 4
+    },
+    "hour": "11.0",
+    "errors": []
+  },
+  {
+    "file": "tel-metrovia.png",
+    "size": "tel",
+    "spot": "metrovia",
+    "load_s": 25,
+    "sim": {
+      "ms": 0.4334999999999127,
+      "docked": 0
+    },
+    "calls": 106,
+    "triangles": 1323078,
+    "geometries": 99,
+    "stats": {
+      "cars": 6,
+      "peds": 14,
+      "crowd": 37,
+      "scale": 0.5,
+      "buses": 2,
+      "routed": [
+        "EX metro 7305/21295",
+        "T2 metro 7250/13981"
+      ],
+      "headway": 240,
+      "docked": 0,
+      "waiting": 8,
+      "atStops": 0,
+      "stops": 0,
+      "park": 15,
+      "walkers": 0,
+      "areas": 6
+    },
+    "hour": "10.0",
+    "errors": []
+  },
+  {
+    "file": "tel-seminario.png",
+    "size": "tel",
+    "spot": "seminario",
+    "load_s": 20,
+    "sim": {
+      "ms": 0.25875,
+      "docked": 0
+    },
+    "calls": 104,
+    "triangles": 1076835,
+    "geometries": 109,
+    "stats": {
+      "cars": 6,
+      "peds": 14,
+      "crowd": 20,
+      "scale": 0.5,
+      "buses": 1,
+      "routed": [
+        "T3 metro 1022/8214"
+      ],
+      "headway": 240,
+      "docked": 0,
+      "waiting": 0,
+      "atStops": 0,
+      "stops": 0,
+      "park": 6,
+      "walkers": 0,
+      "areas": 4
+    },
+    "hour": "11.0",
+    "errors": []
+  },
+  {
+    "file": "tel-noche.png",
+    "size": "tel",
+    "spot": "noche",
+    "load_s": 25,
+    "sim": {
+      "ms": 0.4752499999999418,
+      "docked": 1
+    },
+    "calls": 105,
+    "triangles": 1333818,
+    "geometries": 99,
+    "stats": {
+      "cars": 4,
+      "peds": 11,
+      "crowd": 32,
+      "scale": 0.5,
+      "buses": 2,
+      "routed": [
+        "EX metro 7411/21295",
+        "T2 metro 7218/13981"
+      ],
+      "headway": 240,
+      "docked": 0,
+      "waiting": 7,
+      "atStops": 0,
+      "stops": 0,
+      "park": 14,
+      "walkers": 0,
+      "areas": 6
+    },
+    "hour": "20.5",
+    "errors": []
+  },
+  {
+    "file": "modelos-lejos.png",
+    "size": "pc",
+    "spot": "modelos",
+    "models": 55,
+    "buses": 7,
+    "errors": []
+  },
+  {
+    "file": "gente-parada.jpg",
+    "size": "pc",
+    "spot": "parada",
+    "parada": {
+      "d": 3,
+      "n": 4,
+      "seated": 0
+    },
+    "stats": {
+      "cars": 4,
+      "peds": 3,
+      "crowd": 7,
+      "scale": 1,
+      "buses": 0,
+      "routed": [],
+      "headway": 240,
+      "docked": 0,
+      "waiting": 0,
+      "atStops": 4,
+      "stops": 1,
+      "park": 0,
+      "walkers": 0,
+      "areas": 0
+    },
+    "errors": []
+  }
+]
