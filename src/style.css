@@ -201,3 +201,7 @@ body.touch.radio-on #job { top: calc(190px + env(safe-area-inset-top)); }
 body.touch.job-on #hint { top: calc(196px + env(safe-area-inset-top)); }
 body.touch.job-on.radio-on #hint { top: calc(254px + env(safe-area-inset-top)); }
 @media (max-width: 700px) { body.job-on #toast { top: auto; } }
+
+/* la alerta policial dentro del bloque de arriba a la izquierda, debajo del dinero (main.js la mueve) */
+#place #alert { position: static; transform: none; display: none; width: max-content; margin-top: 6px; text-shadow: none; }
+#place #alert.on { display: flex; }

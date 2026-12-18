@@ -104,7 +104,7 @@ for (const size of ['pc', 'tel']) {
   });
   await waitFor(page, () => window.__gye.world.pending === 0, 30000);
   check(size, 'el chorro de agua empieza', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.stage === 'spray', 6000));
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(7000); // la cámara llega volando después del salto
   console.log(`info [${size}] escena del incendio`, JSON.stringify(await page.evaluate(() => {
     const g = window.__gye, j = g.jobs.job, v = g.player.vehicle, D = g.damage, r = (n) => Math.round(n * 10) / 10;
     const live = (P) => { let n = 0; for (let i = 0; i < P.n; i++) if (P.life[i] > 0) n++; return n; };
@@ -138,8 +138,21 @@ for (const size of ['pc', 'tel']) {
       });
       await toTarget();
       await waitFor(page, () => window.__gye.world.pending === 0, 30000);
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(6000);
       await page.screenshot({ path: `${out}/${size}-7-pasajero.png` });
+      // nada del bloque de arriba se tapa: dinero, alerta policial, panel del trabajo y aviso
+      const lay = await page.evaluate(() => {
+        const al = document.getElementById('alert'); al.classList.add('on');
+        const hint = document.getElementById('hint'); hint.classList.add('show'); window.__gye.jobs.pt = 7; window.__gye.jobs.paintPanel();
+        const R = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+        const o = { dash: R('dash'), alert: R('alert'), job: R('job'), hint: R('hint') };
+        al.classList.remove('on');
+        return o;
+      });
+      const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      const ks = Object.keys(lay), bad = [];
+      for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) if (hit(lay[ks[a]], lay[ks[b]])) bad.push(ks[a] + '/' + ks[b]);
+      check(size, 'el dinero, la alerta, el trabajo y el aviso no se tapan', bad.length === 0, bad.join(' ') || JSON.stringify(lay));
       check(size, 'el pasajero se sube', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.stage === 'ride', 40000));
       await toTarget();
       check(size, 'cobra la carrera', await waitFor(page, (m) => window.__gye.wallet.money > m, 30000, m3), `$${m3} → $${await money(page)}`);

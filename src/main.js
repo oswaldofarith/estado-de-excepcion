@@ -229,6 +229,8 @@ async function boot() {
   fire.setHUD(hud, sound);
   ambulances.setHUD(hud, sound);
   wallet.bind();
+  // el aviso de alerta policial va debajo del dinero y la velocidad, para no taparlos
+  { const al = document.getElementById('alert'), dash = document.getElementById('dash'); if (al && dash) dash.after(al); }
   fuelSt.setHUD(hud);
   jobs.setHUD(hud);
   hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); };

@@ -336,7 +336,9 @@ export class Jobs {
     const on = !!this.shift;
     this.panel.classList.toggle('hidden', !on);
     document.body.classList.toggle('job-on', on);
-    if (!on || this.pt % 8) return;
+    if (this.pt % 8) return;
+    this.placeTouch(this.touch(), on);
+    if (!on) return;
     const K = KIND[this.shift], j = this.job;
     let task = '', meta = '';
     if (!j) task = 'Esperando la siguiente llamada…';
@@ -352,5 +354,17 @@ export class Jobs {
     const html = `<b>${K.icon} ${K.title}</b><span class="task">${escapeHTML(task)}</span>${meta ? `<span class="meta">${meta}</span>` : ''}`;
     if (html !== this.lastHTML) { this.lastHTML = html; this.panel.innerHTML = html; }
     this.panel.classList.toggle('late', !!(j && j.left < 20 && !(j.kind === 'taxi' && j.stage === 'ride')));
+  }
+  // en el celular el panel va debajo del bloque de arriba (dinero, alerta, radio), que cambia de alto, y el aviso debajo de los dos
+  placeTouch(touch, on) {
+    const hint = document.getElementById('hint'), place = document.getElementById('place');
+    if (!touch || !place || !place.getBoundingClientRect) {
+      if (this.placed) { this.panel.style.top = ''; if (hint) hint.style.top = ''; this.placed = false; }
+      return;
+    }
+    let y = place.getBoundingClientRect().bottom + 8;
+    if (on) { this.panel.style.top = Math.round(y) + 'px'; y = this.panel.getBoundingClientRect().bottom + 8; }
+    if (hint) hint.style.top = Math.round(y) + 'px';
+    this.placed = true;
   }
 }
