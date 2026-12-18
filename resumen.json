@@ -1,0 +1,2651 @@
+[
+  {
+    "file": "pc-puerto.png",
+    "seen": {
+      "x": -2113,
+      "z": 9700,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "muelle8",
+        "d": -328,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -3198,
+          -2,
+          9586,
+          -2408,
+          59,
+          10143
+        ]
+      },
+      {
+        "k": "contecon",
+        "d": -8,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -2844,
+          -1,
+          0,
+          9,
+          15,
+          9940
+        ]
+      },
+      {
+        "k": "muelle7",
+        "d": 211,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -2397,
+          -2,
+          10110,
+          -1711,
+          59,
+          10248
+        ]
+      },
+      {
+        "k": "bote452",
+        "d": 343,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "bote462",
+        "d": 364,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "bote455",
+        "d": 397,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      }
+    ],
+    "solo": {
+      "cover": [
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 38,
+          "y": [
+            0,
+            15
+          ],
+          "xz": [
+            -2844,
+            9750,
+            -2606,
+            9940
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 408,
+          "y": [
+            0,
+            6
+          ],
+          "xz": [
+            -2808,
+            9752,
+            -2618,
+            9883
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshPhongMaterial",
+          "n": 11833,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10067,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshBasicMaterial",
+          "n": 26616,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10072,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 1,
+          "dt": true,
+          "dw": false
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshLambertMaterial",
+          "n": 4,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -13067,
+            -19553,
+            7616,
+            14422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 82,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -2843,
+            9702,
+            -2387,
+            10077
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 78,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -2842,
+            9704,
+            -2389,
+            10075
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 4,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -3000,
+            9800,
+            -2800,
+            10000
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        }
+      ],
+      "pp": [
+        -2613,
+        null,
+        9914
+      ],
+      "det": [
+        {
+          "st": {
+            "position": [
+              63768,
+              0,
+              -3197.75,
+              10142.72
+            ],
+            "normal": [
+              63768,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              63768,
+              0,
+              0.01,
+              0.9
+            ],
+            "uv": [
+              42512,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              35088,
+              "Uint16Array",
+              21255,
+              21256
+            ]
+          },
+          "n": 21256,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            -2803,
+            28,
+            9864,
+            468
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        },
+        {
+          "st": {
+            "position": [
+              6480,
+              0,
+              -3137.99,
+              10095.63
+            ],
+            "normal": [
+              6480,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              6480,
+              0,
+              0.03,
+              1
+            ],
+            "uv": [
+              4320,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              2160,
+              "Uint16Array",
+              2159,
+              2160
+            ]
+          },
+          "n": 2160,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            -2806,
+            47,
+            9869,
+            402
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        }
+      ],
+      "chain": [
+        true,
+        true
+      ],
+      "withT": 966385,
+      "withoutT": 953969,
+      "cam": [
+        -2803,
+        180,
+        9984,
+        1500
+      ]
+    },
+    "load_s": 41,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 70,
+    "textures": 22,
+    "programs": 41,
+    "hour": "15.03",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-andec.png",
+    "seen": {
+      "x": 1533,
+      "z": 7551,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "andec",
+        "d": -91,
+        "built": true,
+        "inScene": true,
+        "meshes": 4,
+        "box": [
+          -9,
+          -3,
+          0,
+          1895,
+          62,
+          7954
+        ]
+      },
+      {
+        "k": "metro75",
+        "d": 343,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -6,
+          -1,
+          0,
+          1130,
+          5,
+          7726
+        ]
+      }
+    ],
+    "solo": {
+      "cover": [
+        {
+          "names": "Mesh",
+          "mat": "MeshLambertMaterial",
+          "n": 7104,
+          "y": [
+            0,
+            1
+          ],
+          "xz": [
+            -4884,
+            -15514,
+            2537,
+            8160
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshPhongMaterial",
+          "n": 11833,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10067,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshBasicMaterial",
+          "n": 26616,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10072,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 1,
+          "dt": true,
+          "dw": false
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshLambertMaterial",
+          "n": 4,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -13067,
+            -19553,
+            7616,
+            14422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 248,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            1400,
+            7588,
+            1600,
+            7821
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 244,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            1406,
+            7589,
+            1571,
+            7819
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        }
+      ],
+      "pp": [
+        1351,
+        null,
+        7449
+      ],
+      "det": [
+        {
+          "st": {
+            "position": [
+              12,
+              0,
+              -9,
+              9
+            ],
+            "normal": [
+              12,
+              0,
+              0,
+              1
+            ],
+            "color": null,
+            "uv": [
+              8,
+              0,
+              0,
+              1
+            ],
+            "index": [
+              6,
+              "Uint16Array",
+              3,
+              4
+            ]
+          },
+          "n": 4,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            0,
+            0,
+            0,
+            9
+          ],
+          "wp": [
+            1299,
+            9,
+            7443
+          ],
+          "type": "MeshBasicMaterial",
+          "mapped": true
+        },
+        {
+          "st": {
+            "position": [
+              15282,
+              0,
+              -3.04,
+              7954.02
+            ],
+            "normal": [
+              15282,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              15282,
+              0,
+              0.01,
+              1
+            ],
+            "uv": [
+              10188,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              7896,
+              "Uint16Array",
+              5093,
+              5094
+            ]
+          },
+          "n": 5094,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            1527,
+            29,
+            7611,
+            421
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        },
+        {
+          "st": {
+            "position": [
+              60,
+              0,
+              0,
+              7471.99
+            ],
+            "normal": [
+              60,
+              0,
+              -0.91,
+              1
+            ],
+            "color": [
+              60,
+              0,
+              0.42,
+              0.8
+            ],
+            "uv": [
+              40,
+              0,
+              0,
+              8.89
+            ],
+            "index": [
+              30,
+              "Uint16Array",
+              19,
+              20
+            ]
+          },
+          "n": 20,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            1307,
+            6,
+            7447,
+            26
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": true
+        },
+        {
+          "st": {
+            "position": [
+              144,
+              0,
+              0.5,
+              7884.17
+            ],
+            "normal": [
+              144,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              144,
+              0,
+              0.07,
+              1
+            ],
+            "uv": [
+              96,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              72,
+              "Uint16Array",
+              47,
+              48
+            ]
+          },
+          "n": 48,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            1599,
+            4,
+            7857,
+            30
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        }
+      ],
+      "chain": [
+        true,
+        true
+      ],
+      "withT": 952929,
+      "withoutT": 950297,
+      "cam": [
+        1527,
+        180,
+        7731,
+        1500
+      ]
+    },
+    "load_s": 27,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 99,
+    "textures": 22,
+    "programs": 44,
+    "hour": "15.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-planetario.png",
+    "seen": {
+      "x": -1951,
+      "z": 8748,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "planetario",
+        "d": -16,
+        "built": true,
+        "inScene": true,
+        "meshes": 4,
+        "box": [
+          -1988,
+          -1,
+          0,
+          7,
+          26,
+          8785
+        ]
+      },
+      {
+        "k": "patio13",
+        "d": 187,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -1866,
+          0,
+          8846,
+          -1819,
+          18,
+          8909
+        ]
+      }
+    ],
+    "solo": {
+      "cover": [
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 3430,
+          "y": [
+            0,
+            9
+          ],
+          "xz": [
+            -2000,
+            8569,
+            -1784,
+            8800
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshPhongMaterial",
+          "n": 11833,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10067,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshBasicMaterial",
+          "n": 26616,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10072,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 1,
+          "dt": true,
+          "dw": false
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshLambertMaterial",
+          "n": 4,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -13067,
+            -19553,
+            7616,
+            14422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        }
+      ],
+      "pp": [
+        -1895,
+        null,
+        8648
+      ],
+      "det": [
+        {
+          "st": {
+            "position": [
+              12,
+              0,
+              -7,
+              7
+            ],
+            "normal": [
+              12,
+              0,
+              0,
+              1
+            ],
+            "color": null,
+            "uv": [
+              8,
+              0,
+              0,
+              1
+            ],
+            "index": [
+              6,
+              "Uint16Array",
+              3,
+              4
+            ]
+          },
+          "n": 4,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            0,
+            0,
+            0,
+            7
+          ],
+          "wp": [
+            -1936,
+            5,
+            8726
+          ],
+          "type": "MeshBasicMaterial",
+          "mapped": true
+        },
+        {
+          "st": {
+            "position": [
+              15237,
+              0,
+              -1987.96,
+              8784.92
+            ],
+            "normal": [
+              15237,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              15237,
+              0,
+              0.01,
+              1
+            ],
+            "uv": [
+              10158,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              7644,
+              "Uint16Array",
+              5078,
+              5079
+            ]
+          },
+          "n": 5079,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            -1938,
+            13,
+            8720,
+            80
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        },
+        {
+          "st": {
+            "position": [
+              72,
+              0,
+              -1949.23,
+              8739.14
+            ],
+            "normal": [
+              72,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              72,
+              0,
+              0.73,
+              0.81
+            ],
+            "uv": [
+              48,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              36,
+              "Uint16Array",
+              23,
+              24
+            ]
+          },
+          "n": 24,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            -1940,
+            3,
+            8731,
+            10
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": true
+        },
+        {
+          "st": {
+            "position": [
+              72,
+              0,
+              -1939.82,
+              8729.16
+            ],
+            "normal": [
+              72,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              72,
+              0,
+              0.52,
+              1
+            ],
+            "uv": [
+              48,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              36,
+              "Uint16Array",
+              23,
+              24
+            ]
+          },
+          "n": 24,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            -1937,
+            2,
+            8727,
+            3
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        }
+      ],
+      "chain": [
+        true,
+        true
+      ],
+      "withT": 1034977,
+      "withoutT": 1032403,
+      "cam": [
+        -1938,
+        180,
+        8840,
+        1500
+      ]
+    },
+    "load_s": 27,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 105,
+    "textures": 23,
+    "programs": 44,
+    "hour": "16.03",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-basenaval.png",
+    "seen": {
+      "x": -2404,
+      "z": 8070,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "basenaval",
+        "d": 16,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -2648,
+          -1,
+          0,
+          6,
+          15,
+          8369
+        ]
+      },
+      {
+        "k": "bote459",
+        "d": 229,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 21,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 89,
+    "textures": 22,
+    "programs": 45,
+    "hour": "9.03",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-hospitalguasmo.png",
+    "seen": {
+      "x": -1310,
+      "z": 9496,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "hospital",
+        "d": -131,
+        "built": true,
+        "inScene": true,
+        "meshes": 5,
+        "box": [
+          -1399,
+          -1,
+          0,
+          17,
+          26,
+          9773
+        ]
+      },
+      {
+        "k": "patio6",
+        "d": 30,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -1220,
+          0,
+          9601,
+          -964,
+          18,
+          9901
+        ]
+      },
+      {
+        "k": "patio2",
+        "d": 315,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -1366,
+          0,
+          9882,
+          -884,
+          18,
+          10365
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 22,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 97,
+    "textures": 23,
+    "programs": 45,
+    "hour": "15.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-maternidad.png",
+    "seen": {
+      "x": 685,
+      "z": 9331,
+      "h": 104
+    },
+    "sites": [
+      {
+        "k": "maternidad",
+        "d": -45,
+        "built": true,
+        "inScene": true,
+        "meshes": 5,
+        "box": [
+          -11,
+          -1,
+          0,
+          740,
+          17,
+          9385
+        ]
+      },
+      {
+        "k": "metro84",
+        "d": 132,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -8,
+          -1,
+          0,
+          534,
+          5,
+          9274
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 24,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 119,
+    "textures": 25,
+    "programs": 44,
+    "hour": "11.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-monasterio.png",
+    "seen": {
+      "x": -629,
+      "z": 7446,
+      "h": 91
+    },
+    "sites": [
+      {
+        "k": "monasterio",
+        "d": -31,
+        "built": true,
+        "inScene": true,
+        "meshes": 4,
+        "box": [
+          -688,
+          -1,
+          0,
+          5,
+          30,
+          7501
+        ]
+      },
+      {
+        "k": "metro89",
+        "d": 56,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -576,
+          -1,
+          0,
+          11,
+          5,
+          7410
+        ]
+      },
+      {
+        "k": "metro90",
+        "d": 369,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -958,
+          -1,
+          0,
+          11,
+          5,
+          7297
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 22,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 132,
+    "textures": 23,
+    "programs": 45,
+    "hour": "17.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-cartonera.png",
+    "seen": {
+      "x": -930,
+      "z": 10161,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "patio3",
+        "d": -82,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -921,
+          0,
+          9927,
+          -832,
+          18,
+          10346
+        ]
+      },
+      {
+        "k": "cartonera",
+        "d": -53,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -1160,
+          -1,
+          0,
+          15,
+          32,
+          10425
+        ]
+      },
+      {
+        "k": "patio2",
+        "d": -49,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -1366,
+          0,
+          9882,
+          -884,
+          18,
+          10365
+        ]
+      },
+      {
+        "k": "patio6",
+        "d": 87,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -1220,
+          0,
+          9601,
+          -964,
+          18,
+          9901
+        ]
+      },
+      {
+        "k": "patio1",
+        "d": 229,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -1369,
+          0,
+          10333,
+          -903,
+          18,
+          10427
+        ]
+      },
+      {
+        "k": "muelle3",
+        "d": 316,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "muelle4",
+        "d": 328,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "patio0",
+        "d": 385,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "patio5",
+        "d": 388,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "muelle5",
+        "d": 390,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "hospital",
+        "d": 427,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      }
+    ],
+    "solo": null,
+    "load_s": 21,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 89,
+    "textures": 22,
+    "programs": 42,
+    "hour": "15.03",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-playita.png",
+    "seen": {
+      "x": -36,
+      "z": 10333,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "playita",
+        "d": -24,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -127,
+          -1,
+          0,
+          80,
+          9,
+          10367
+        ]
+      },
+      {
+        "k": "bote472",
+        "d": 78,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "metro82",
+        "d": 276,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -36,
+          -1,
+          0,
+          6,
+          5,
+          10060
+        ]
+      },
+      {
+        "k": "bote471",
+        "d": 304,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "bote474",
+        "d": 357,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "mercado",
+        "d": 407,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      }
+    ],
+    "solo": null,
+    "load_s": 21,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 105,
+    "textures": 22,
+    "programs": 45,
+    "hour": "12.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-mercadoplayita.png",
+    "seen": {
+      "x": 328,
+      "z": 9920,
+      "h": 78
+    },
+    "sites": [
+      {
+        "k": "mercado",
+        "d": 9,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -8,
+          -1,
+          0,
+          377,
+          9,
+          9972
+        ]
+      },
+      {
+        "k": "metro83",
+        "d": 281,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -6,
+          -1,
+          0,
+          212,
+          5,
+          9761
+        ]
+      },
+      {
+        "k": "plazita",
+        "d": 285,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -2,
+          -1,
+          0,
+          190,
+          7,
+          9749
+        ]
+      },
+      {
+        "k": "bote474",
+        "d": 371,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "metro82",
+        "d": 381,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "playita",
+        "d": 413,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      }
+    ],
+    "solo": null,
+    "load_s": 24,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 126,
+    "textures": 24,
+    "programs": 48,
+    "hour": "19.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-plazita.png",
+    "seen": {
+      "x": 172,
+      "z": 9731,
+      "h": 78
+    },
+    "sites": [
+      {
+        "k": "plazita",
+        "d": 26,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -2,
+          -1,
+          0,
+          190,
+          7,
+          9749
+        ]
+      },
+      {
+        "k": "metro83",
+        "d": 37,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -6,
+          -1,
+          0,
+          212,
+          5,
+          9761
+        ]
+      },
+      {
+        "k": "mercado",
+        "d": 119,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -8,
+          -1,
+          0,
+          377,
+          9,
+          9972
+        ]
+      },
+      {
+        "k": "metro82",
+        "d": 298,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -36,
+          -1,
+          0,
+          6,
+          5,
+          10060
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 24,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 127,
+    "textures": 24,
+    "programs": 50,
+    "hour": "20.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-pedregal.png",
+    "seen": {
+      "x": 666,
+      "z": 7607,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "pedregal",
+        "d": 25,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -3,
+          -1,
+          0,
+          683,
+          6,
+          7624
+        ]
+      },
+      {
+        "k": "metro29",
+        "d": 191,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -6,
+          -1,
+          0,
+          516,
+          5,
+          7624
+        ]
+      },
+      {
+        "k": "metro87",
+        "d": 289,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -10,
+          -1,
+          0,
+          429,
+          5,
+          7659
+        ]
+      },
+      {
+        "k": "metro75",
+        "d": 392,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -6,
+          -1,
+          0,
+          1130,
+          5,
+          7726
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 24,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 117,
+    "textures": 23,
+    "programs": 45,
+    "hour": "15.03",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-fertisa.png",
+    "seen": {
+      "x": -2672,
+      "z": 6979,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "fertisa",
+        "d": -229,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -2939,
+          -1,
+          0,
+          7,
+          23,
+          7143
+        ]
+      },
+      {
+        "k": "patio10",
+        "d": -151,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -2713,
+          0,
+          6762,
+          -2533,
+          18,
+          7104
+        ]
+      },
+      {
+        "k": "patio9",
+        "d": -92,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -2921,
+          0,
+          6729,
+          -2691,
+          18,
+          7127
+        ]
+      },
+      {
+        "k": "muelle11",
+        "d": 13,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -2954,
+          -2,
+          6837,
+          -2825,
+          59,
+          7124
+        ]
+      },
+      {
+        "k": "muelle12",
+        "d": 148,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -2852,
+          -2,
+          7080,
+          -2808,
+          59,
+          7171
+        ]
+      },
+      {
+        "k": "muelle9",
+        "d": 169,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "patio8",
+        "d": 182,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "patio7",
+        "d": 188,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "muelle10",
+        "d": 192,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "bote447",
+        "d": 387,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      },
+      {
+        "k": "bote451",
+        "d": 422,
+        "built": false,
+        "inScene": false,
+        "meshes": 0,
+        "box": null
+      }
+    ],
+    "solo": null,
+    "load_s": 25,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 86,
+    "textures": 22,
+    "programs": 43,
+    "hour": "15.03",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "pc-cia.png",
+    "seen": {
+      "x": -2199,
+      "z": 8920,
+      "h": 70
+    },
+    "sites": [
+      {
+        "k": "planetario",
+        "d": 127,
+        "built": true,
+        "inScene": true,
+        "meshes": 4,
+        "box": [
+          -1988,
+          -1,
+          0,
+          7,
+          26,
+          8785
+        ]
+      },
+      {
+        "k": "patio13",
+        "d": 290,
+        "built": true,
+        "inScene": true,
+        "meshes": 1,
+        "box": [
+          -1866,
+          0,
+          8846,
+          -1819,
+          18,
+          8909
+        ]
+      },
+      {
+        "k": "muelle2",
+        "d": 306,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -2187,
+          -2,
+          9281,
+          -1787,
+          59,
+          9594
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 22,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 104,
+    "textures": 23,
+    "programs": 43,
+    "hour": "10.02",
+    "calidad": "alta",
+    "errors": []
+  },
+  {
+    "file": "tel-puerto.png",
+    "seen": {
+      "x": -2113,
+      "z": 9700,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "muelle8",
+        "d": -328,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -3198,
+          -2,
+          9586,
+          -2408,
+          59,
+          10143
+        ]
+      },
+      {
+        "k": "contecon",
+        "d": -8,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -2844,
+          -1,
+          0,
+          9,
+          15,
+          9940
+        ]
+      },
+      {
+        "k": "muelle7",
+        "d": 211,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -2397,
+          -2,
+          10110,
+          -1711,
+          59,
+          10248
+        ]
+      },
+      {
+        "k": "bote452",
+        "d": 343,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "bote462",
+        "d": 364,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "bote455",
+        "d": 397,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      }
+    ],
+    "solo": {
+      "cover": [
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 38,
+          "y": [
+            0,
+            15
+          ],
+          "xz": [
+            -2844,
+            9750,
+            -2606,
+            9940
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 408,
+          "y": [
+            0,
+            6
+          ],
+          "xz": [
+            -2808,
+            9752,
+            -2618,
+            9883
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshPhongMaterial",
+          "n": 11833,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10067,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshBasicMaterial",
+          "n": 26616,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -10072,
+            -16553,
+            4616,
+            11422
+          ],
+          "ro": 1,
+          "dt": true,
+          "dw": false
+        },
+        {
+          "names": "Mesh",
+          "mat": "MeshLambertMaterial",
+          "n": 4,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -13067,
+            -19553,
+            7616,
+            14422
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 82,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -2843,
+            9702,
+            -2387,
+            10077
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 78,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -2842,
+            9704,
+            -2389,
+            10075
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        },
+        {
+          "names": "Mesh<Group",
+          "mat": "MeshLambertMaterial",
+          "n": 4,
+          "y": [
+            0,
+            0
+          ],
+          "xz": [
+            -3000,
+            9800,
+            -2800,
+            10000
+          ],
+          "ro": 0,
+          "dt": true,
+          "dw": true
+        }
+      ],
+      "pp": [
+        -2613,
+        null,
+        9914
+      ],
+      "det": [
+        {
+          "st": {
+            "position": [
+              63768,
+              0,
+              -3197.75,
+              10142.72
+            ],
+            "normal": [
+              63768,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              63768,
+              0,
+              0.01,
+              0.9
+            ],
+            "uv": [
+              42512,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              35088,
+              "Uint16Array",
+              21255,
+              21256
+            ]
+          },
+          "n": 21256,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            -2803,
+            28,
+            9864,
+            468
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        },
+        {
+          "st": {
+            "position": [
+              6480,
+              0,
+              -3137.99,
+              10095.63
+            ],
+            "normal": [
+              6480,
+              0,
+              -1,
+              1
+            ],
+            "color": [
+              6480,
+              0,
+              0.03,
+              1
+            ],
+            "uv": [
+              4320,
+              0,
+              0.03,
+              0.03
+            ],
+            "index": [
+              2160,
+              "Uint16Array",
+              2159,
+              2160
+            ]
+          },
+          "n": 2160,
+          "vis": true,
+          "mv": true,
+          "op": 1,
+          "tr": false,
+          "side": 0,
+          "fc": true,
+          "ly": 1,
+          "bs": [
+            -2806,
+            47,
+            9869,
+            402
+          ],
+          "wp": [
+            0,
+            0,
+            0
+          ],
+          "type": "MeshLambertMaterial",
+          "mapped": false
+        }
+      ],
+      "chain": [
+        true,
+        true
+      ],
+      "withT": 934729,
+      "withoutT": 922313,
+      "cam": [
+        -2803,
+        180,
+        9984,
+        1500
+      ]
+    },
+    "load_s": 31,
+    "calls": 51,
+    "triangles": 930148,
+    "geometries": 68,
+    "textures": 9,
+    "programs": 22,
+    "hour": "15.04",
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-playita.png",
+    "seen": {
+      "x": -36,
+      "z": 10333,
+      "h": 140
+    },
+    "sites": [
+      {
+        "k": "playita",
+        "d": -24,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -127,
+          -1,
+          0,
+          80,
+          9,
+          10367
+        ]
+      },
+      {
+        "k": "bote472",
+        "d": 78,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "metro82",
+        "d": 276,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -36,
+          -1,
+          0,
+          6,
+          5,
+          10060
+        ]
+      },
+      {
+        "k": "bote471",
+        "d": 304,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "bote474",
+        "d": 357,
+        "built": true,
+        "inScene": true,
+        "meshes": 2,
+        "box": [
+          -4,
+          0,
+          -2,
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "k": "mercado",
+        "d": 407,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -8,
+          -1,
+          0,
+          377,
+          9,
+          9972
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 19,
+    "calls": 104,
+    "triangles": 1036949,
+    "geometries": 97,
+    "textures": 9,
+    "programs": 25,
+    "hour": "12.04",
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "tel-plazita.png",
+    "seen": {
+      "x": 172,
+      "z": 9731,
+      "h": 78
+    },
+    "sites": [
+      {
+        "k": "plazita",
+        "d": 26,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -2,
+          -1,
+          0,
+          190,
+          7,
+          9749
+        ]
+      },
+      {
+        "k": "metro83",
+        "d": 37,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -6,
+          -1,
+          0,
+          212,
+          5,
+          9761
+        ]
+      },
+      {
+        "k": "mercado",
+        "d": 119,
+        "built": true,
+        "inScene": true,
+        "meshes": 3,
+        "box": [
+          -8,
+          -1,
+          0,
+          377,
+          9,
+          9972
+        ]
+      },
+      {
+        "k": "metro82",
+        "d": 298,
+        "built": true,
+        "inScene": true,
+        "meshes": 6,
+        "box": [
+          -36,
+          -1,
+          0,
+          6,
+          5,
+          10060
+        ]
+      }
+    ],
+    "solo": null,
+    "load_s": 20,
+    "calls": 126,
+    "triangles": 1067829,
+    "geometries": 120,
+    "textures": 13,
+    "programs": 33,
+    "hour": "20.04",
+    "calidad": "media",
+    "errors": []
+  }
+]
