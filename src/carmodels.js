@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { CAR_TYPES, matActor } from './actors.js';
 import { headMat, tailMat, beamMat } from './fx.js';
-import { buildCarBody, buildCarLights } from './carbody.js';
+import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
 
 // silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina
 // L, W, H en metros; w peso (qué tan seguido se ve en la calle); e eléctrico; y híbrido; d diésel; v8
@@ -123,6 +123,31 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
   wSum += w;
   MODELS.push(m);
 }
+// ---- vehículos de la policía, los militares y la seguridad municipal (police.js) ----
+// Tienen la velocidad y el manejo de un carro de su clase, no más: la Sportage 2015 y el Cerato 2015
+// (los más comunes de la policía), la Kia Tasman y la Dongfeng Z9 (menos), la Great Wall Poer blanca de
+// las patrullas militares y la Chevrolet D-Max 4x4 negra de la seguridad municipal. No salen en el tráfico.
+const SPECIAL = [
+  // tipo, nombre, silueta, L, W, H, opciones, pintura (livery), etiqueta al subirse
+  ['pol_sportage', 'Kia Sportage 2015', 'u', 4.44, 1.86, 1.65, { max: 33, acc: 12.5 }, 'policia', 'patrullero'],
+  ['pol_cerato', 'Kia Cerato 2015', 's', 4.56, 1.78, 1.45, { max: 35, acc: 13 }, 'policia', 'patrullero'],
+  ['pol_tasman', 'Kia Tasman', 'p', 5.41, 1.93, 1.88, { d: 1, acc: 12.5 }, 'policia', 'patrullero'],
+  ['pol_z9', 'Dongfeng Z9', 'p', 5.29, 1.95, 1.84, { d: 1 }, 'policia', 'patrullero'],
+  ['mil_poer', 'Great Wall Poer', 'p', 5.41, 1.93, 1.87, { d: 1 }, 'militar', 'patrulla militar'],
+  ['muni_dmax', 'Chevrolet D-Max', 'p', 5.27, 1.87, 1.79, { d: 1, mass: 1.5 }, 'muni', 'seguridad municipal · 4x4'],
+];
+for (const [id, name, sil, L, W, H, o, livery, tag] of SPECIAL) {
+  const b = BASE[sil];
+  const m = { id: 'm_' + id, name, sil, L, W, H, w: 0, o, ev: false, hybrid: false, diesel: !!o.d, v8: false };
+  CAR_TYPES[id] = {
+    L, W, H,
+    max: o.max || b.max, acc: o.acc || b.acc,
+    grip: b.grip, turn: b.turn * (L > 5.2 ? 0.92 : 1), mass: o.mass || b.mass,
+    ev: false, model: m, snd: sound(m), make: makeModelMesh,
+    livery, paint: LIVERY[livery], tag,
+  };
+}
+
 // el taxi del inicio del juego y otros que se piden por nombre de tipo
 CAR_TYPES.taxi = { ...CAR_TYPES.m_kia_soluto, taxi: true };
 // el carro del personaje principal, estacionado a su lado al empezar
@@ -161,9 +186,9 @@ const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: t
 function makeModelMesh(type, rnd = Math.random) {
   const t = CAR_TYPES[type], m = t.model;
   const color = t.taxi ? TAXI : t.paint || pickPaint(rnd);
-  const key = m.id + (t.taxi ? '_tx' : color);
+  const key = m.id + (t.taxi ? '_tx' : color) + (t.livery || '');
   let e = bodies.get(key);
-  if (!e) bodies.set(key, (e = { g: buildCarBody(m, color, t.taxi), n: 0 }));
+  if (!e) bodies.set(key, (e = { g: buildCarBody(m, color, t.taxi, t.livery), n: 0 }));
   e.n++;
   const mesh = new THREE.Mesh(e.g, matActor);
   mesh.castShadow = true;
@@ -220,7 +245,7 @@ export function modelLabel(v) {
   if (!m) return null;
   const kind = m.ev ? 'Eléctrico: casi no suena y acelera de inmediato' : m.hybrid ? 'Híbrido: en lo lento va en silencio'
     : m.v8 ? 'Motor V8' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
-  return { name: m.name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : ''), kind };
+  return { name: m.name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
 }
 
 // para revisar los modelos: los pone todos estacionados en filas alrededor de (x, z)

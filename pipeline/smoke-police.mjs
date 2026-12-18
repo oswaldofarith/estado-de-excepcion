@@ -54,14 +54,18 @@ const nanIn = (o) => {
   });
   return nan;
 };
-let withReten = 0;
+let withReten = 0, easMuni = 0, eas = 0;
 for (const p of police.posts) {
   police.buildPost(p);
+  if (p.k === 'eas') { eas++; if (p.muni) easMuni++; }
+  for (const c of [p.car, p.muni]) if (c && nanIn(c.mesh)) { console.error('NaN en el carro de', p.n); bad++; }
   const n = nanIn(p.obj) + p.props.reduce((s, q) => s + nanIn(q.mesh), 0) + p.officers.reduce((s, q) => s + nanIn(q.mesh), 0);
   if (n) { console.error('NaN en', p.k, p.n, p.src); bad++; }
   if (p.r) { withReten++; if (p.props.length < 6) { console.error('retén sin piezas', p.n); bad++; } }
   police.unbuildPost(p);
 }
+console.log('EAS con camioneta municipal', easMuni, 'de', eas);
+if (eas && !easMuni) { console.error('ninguna EAS tiene su camioneta municipal'); bad++; }
 console.log('retenes armados', withReten, 'patrulleros que quedaron', police.cars.length, 'carros en tráfico', traffic.vehicles.length);
 if (police.cars.length || traffic.vehicles.length) { console.error('quedaron patrulleros al desarmar'); bad++; }
 
@@ -75,8 +79,26 @@ for (let k = -6; k <= 6; k++) {
 }
 addRoads('prueba', roads);
 
+// velocidades: los patrulleros, militares y municipales no pasan a un carro común ni al carro propio
+const { Vehicle, CAR_TYPES } = await import('../src/actors.js');
+for (const t of ['pol_sportage', 'pol_cerato', 'pol_tasman', 'pol_z9', 'mil_poer', 'muni_dmax']) {
+  const T = CAR_TYPES[t];
+  if (!T || !T.model) { console.error('falta el tipo', t); bad++; continue; }
+  console.log(t, T.model.name, 'máx', T.max, 'acel', T.acc);
+  if (T.max > 35 || T.acc > 13.5 || T.max >= CAR_TYPES.propio.max) { console.error('demasiado rápido', t); bad++; }
+}
+// una patrulla militar con sus soldados y una municipal de ronda junto a su EAS
+for (const [kind, home] of [['mil', null], ['muni', { x: cx + 60, z: cz + 60 }]]) {
+  let c = null;
+  for (let k = 0; k < 40 && !c; k++) c = police.spawnPatrol(cx + 400, cz + 400, 'cruise', kind, home);
+  if (!c) { console.error('no salió la patrulla', kind); bad++; continue; }
+  if (nanIn(c.mesh)) { console.error('NaN en la patrulla', kind); bad++; }
+  if (kind === 'mil' && !c.squad) { console.error('la patrulla militar no lleva soldados'); bad++; }
+  console.log('patrulla', kind, c.t.model.name, c.type);
+  police.dropCar(c);
+}
+
 // el jugador va en un carro y cruza la línea del retén a 25 m/s
-const { Vehicle } = await import('../src/actors.js');
 const ux = Math.cos(p.r.a), uz = Math.sin(p.r.a);
 const car = new Vehicle(worldProxy, 'sedan', p.r.x - ux * 60, p.r.z - uz * 60, p.r.a);
 car.driver = 'player';
@@ -98,6 +120,7 @@ for (let i = 0; i < 600 && !busted; i++) {
   police.update(dt, player);
   const ch = police.cars.filter((c) => c.mode === 'chase');
   maxChase = Math.max(maxChase, ch.length);
+  for (const c of police.cars) if (c.absSpeed > c.t.max + 1.5) { console.error('patrullero más rápido que su motor', c.type, c.absSpeed.toFixed(1)); bad++; break; }
   for (const c of ch) closest = Math.min(closest, Math.hypot(c.pos.x - car.pos.x, c.pos.z - car.pos.z));
   if (police.bustedEl.classList.contains('show')) busted = true;
 }

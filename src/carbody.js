@@ -71,6 +71,11 @@ const D = {
   'Toyota Hilux': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', step: 1, rollbar: 1, fog: 1 },
   'Toyota Raize': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'five', clad: 1, roof: 1 },
   'Toyota Yaris': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'steel' },
+  // solo de la policía (police.js): no salen en el tráfico
+  'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
+  'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },
+  'Kia Tasman': { hl: 'kia', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1 },
+  'Dongfeng Z9': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1 },
 };
 export const designOf = (m) => D[m.name] || { hl: m.ev ? 'slim' : 'classic', gr: m.ev ? 'closed' : 'hex', tl: 'L', wh: 'five' };
 
@@ -178,7 +183,9 @@ const sideFlat = (b, geo, x, y, z, sx, sy, s, c, rz = 0) => b.addGeometry(geo, M
 const endFlat = (b, x, y, z, w, h, c, dir = 1) => b.addGeometry(FLAT.quad, M(x, y, z, w, h, 1, dir * Math.PI / 2), c);
 
 // ---------- casco ----------
-export function buildCarBody(m, color, taxi) {
+// livery: 'policia' (blanco con franjas verdes y defensa), 'militar' (blanco, barras en el balde
+// para que se agarren los soldados) o 'muni' (negro con franja gris reflectiva): diseños propios, sin escudos
+export function buildCarBody(m, color, taxi, livery) {
   const b = new Builder();
   const d = dims(m), g = designOf(m), { o, sil } = m;
   const { X, r, cl, belt, hoodFront, noseTop, tw, xf, xr, deckY, H, roofF, roofR, cw, tumble, fxw, rxw, pk, big, faceLo, bedFloor } = d;
@@ -305,9 +312,47 @@ export function buildCarBody(m, color, taxi) {
     bx(b, (roofF + roofR) / 2, H + 0.1, 0, 0.44, 0.06, 0.87, '#222222');
     both((s) => bx(b, 0.1, belt - 0.2, s * (halfLow - 0.006), m.L * 0.5, 0.1, 0.02, '#1e272e'));
   }
+  if (livery) paintLivery(b, m, d, livery, halfLow, hwCab);
   // ruedas
   wheels(b, m, d, g, taxi);
   return b.build();
+}
+
+// franjas, defensa y base de la barra de luces de los carros de la policía, militares y municipales
+export const LIVERY = { policia: '#f4f5f2', militar: '#eef0ec', muni: '#141517' };
+function paintLivery(b, m, d, livery, halfLow, hwCab) {
+  const { X, cl, belt, faceLo, noseTop, tw, roofF, roofR, H, pk, bedFloor, xr } = d;
+  const doorTop = belt - 0.02, doorBot = cl + 0.13;
+  const band = (y, h, c, x0 = -X + 0.25, x1 = X - 0.3) => both((s) => bx(b, (x0 + x1) / 2, y, s * (halfLow - 0.004), x1 - x0, h, 0.02, c));
+  if (livery === 'policia') {
+    band(doorBot + (doorTop - doorBot) * 0.42, 0.2, '#1f5a3a');
+    band(doorBot + (doorTop - doorBot) * 0.42 + 0.15, 0.04, '#d9c21c');
+    // capó con un rectángulo verde y techo verde
+    bx(b, X - 0.55, d.hoodFront + 0.03, 0, 0.5, 0.02, tw * 0.5, '#1f5a3a', 0, 0, -0.08);
+  } else if (livery === 'muni') {
+    band(doorBot + (doorTop - doorBot) * 0.45, 0.07, '#9ea4a8');
+    band(doorBot + (doorTop - doorBot) * 0.45 - 0.1, 0.03, '#d9a514');
+  }
+  if (livery === 'policia' || livery === 'muni') {
+    // defensa delantera negra
+    const fx = X + 0.1;
+    bx(b, fx, faceLo + 0.12, 0, 0.06, 0.06, tw * 0.62, '#111214');
+    bx(b, fx, noseTop - 0.08, 0, 0.06, 0.05, tw * 0.5, '#111214');
+    both((s) => bx(b, fx, (faceLo + noseTop) / 2, s * tw * 0.22, 0.06, noseTop - faceLo - 0.02, 0.06, '#111214'));
+    // base de la barra de luces en el techo
+    const cx = (roofF + roofR) / 2;
+    bx(b, cx, H + 0.03, 0, 0.3, 0.06, Math.min(1.35, hwCab(cx, H) * 2 - 0.1), '#1d1e20');
+  }
+  if (livery === 'militar' && pk) {
+    // barras para agarrarse a los dos lados del balde y una al medio
+    const x0 = -X + 0.2, x1 = xr - 0.15, y = belt + 0.62;
+    both((s) => {
+      bx(b, (x0 + x1) / 2, y, s * (halfLow - 0.1), x1 - x0, 0.05, 0.05, '#1b1c1e');
+      for (const x of [x0, (x0 + x1) / 2, x1]) bx(b, x, (belt + y) / 2, s * (halfLow - 0.1), 0.05, y - belt, 0.05, '#1b1c1e');
+    });
+    // bancas
+    both((s) => bx(b, (x0 + x1) / 2, bedFloor + 0.32, s * (halfLow - 0.35), x1 - x0 - 0.2, 0.06, 0.3, '#3a3f2e'));
+  }
 }
 export const TAXI_COLOR = '#f6c90e';
 
