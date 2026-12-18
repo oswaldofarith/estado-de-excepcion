@@ -137,7 +137,7 @@ async function play(size, viewport, phone) {
     if (!c) return null;
     const T = new g.ownCar.constructor(g.world, 'basura', c.pos.x, c.pos.z, c.heading);
     T.driver = 'ai';
-    T.ai = { from: c.ai.from, to: c.ai.to, edge: c.ai.edge, lane: c.ai.lane, speed: 4, stuck: 0, gNext: 10 };
+    T.ai = { from: c.ai.from, to: c.ai.to, edge: c.ai.edge, lane: c.ai.lane, speed: 4, stuck: 0, gNext: 4 };
     tr.pickNext(T);
     tr.removeVehicle(c);
     tr.addVehicle(T);
@@ -152,13 +152,25 @@ async function play(size, viewport, phone) {
   });
   check(size, 'hay un recolector de basura en la calle', !!truck, truck ? truck.label : 'no se pudo poner');
   if (truck) {
-    const picking = await waitFor(page, () => window.__truck.ai && window.__truck.ai.pick > 0 && window.__truck.absSpeed < 0.6, 25000);
-    const blink = picking ? await page.evaluate(async () => { let on = 0; for (let i = 0; i < 12; i++) { if (window.__truck.mesh.userData.beacon.visible) on++; await new Promise((r) => setTimeout(r, 120)); } return on; }) : 0;
-    check(size, 'el recolector se para a recoger con la baliza encendida', picking && blink > 0, `baliza encendida ${blink}/12`);
+    // con WebGL por software el juego corre más lento que el reloj: se vigila cada cuadro y se espera más
+    await page.evaluate(() => {
+      const w = window; w.__tk = { picked: false, lit: 0, at: null, after: 0 };
+      const f = () => {
+        const T = w.__truck, k = w.__tk;
+        if (T.ai && T.ai.pick > 0) { if (!k.picked) k.at = { x: T.pos.x, z: T.pos.z }; k.picked = true; if (T.mesh.userData.beacon.visible) k.lit++; }
+        else if (k.at) k.after = Math.max(k.after, Math.hypot(T.pos.x - k.at.x, T.pos.z - k.at.z));
+        if (!w.__tkStop) requestAnimationFrame(f);
+      };
+      f();
+    });
+    const picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 50000);
+    if (picking) await page.waitForTimeout(1500);
     await shot(page, `${out}/${size}-recolector.png`);
-    const goes = await waitFor(page, () => { const T = window.__truck; return window.__gye.traffic.vehicles.includes(T) && !(T.ai.pick > 0) && Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z) > 14; }, 30000);
-    const st = await page.evaluate(() => { const T = window.__truck; return { d: Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z), alive: window.__gye.traffic.vehicles.includes(T) }; });
-    check(size, 'el recolector sigue su recorrido', goes, `recorrió ${st.d.toFixed(0)} m${st.alive ? '' : ' (ya no está)'}`);
+    const lit = await page.evaluate(() => window.__tk.lit);
+    check(size, 'el recolector se para a recoger con la baliza encendida', picking && lit > 0, `baliza encendida en ${lit} cuadros`);
+    const goes = await waitFor(page, () => window.__gye.traffic.vehicles.includes(window.__truck) && window.__tk.after > 6, 50000);
+    const st = await page.evaluate(() => { window.__tkStop = true; const T = window.__truck; return { d: Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z), after: window.__tk.after, alive: window.__gye.traffic.vehicles.includes(T) }; });
+    check(size, 'el recolector sigue su recorrido después de recoger', goes, `recorrió ${st.d.toFixed(0)} m, ${st.after.toFixed(0)} m después de la parada${st.alive ? '' : ' (ya no está)'}`);
   }
   // ---- de noche: luces rotas ----
   if (!phone && hasCar) {
