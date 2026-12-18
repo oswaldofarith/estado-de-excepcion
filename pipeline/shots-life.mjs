@@ -111,6 +111,23 @@ for (const size of sizes) {
     if (!shots) continue;
     shots.forEach((u, i) => fs.writeFileSync(`${out}/cerca-${type.slice(2)}-${i ? 'atras' : 'frente'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
   }
+  // doce peatones distintos de cerca (ropa, edades y gestos), con una cámara aparte
+  const ppl = await page.evaluate(() => {
+    const g = window.__gye, P = g.player.pos, y = P.y ?? 0;
+    for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
+    const hs = g.traffic.showPeople(P.x + 6, P.z, y);
+    const cam = g.camera.clone(), out = [];
+    for (const [cx, cz, cy, lz] of [[P.x + 6, P.z + 8.5, 1.6, P.z + 1], [P.x + 4.2, P.z + 4.3, 1.75, P.z + 2]]) {
+      cam.position.set(cx, y + cy, cz);
+      cam.lookAt(cx, y + 0.95, lz);
+      cam.fov = 45; cam.updateProjectionMatrix();
+      g.renderer.render(g.scene, cam);
+      out.push(g.renderer.domElement.toDataURL('image/jpeg', 0.88));
+    }
+    for (const h of hs) g.traffic.crowd.remove(h);
+    return out;
+  });
+  ppl.forEach((u, i) => fs.writeFileSync(`${out}/gente-${i ? 'cerca' : 'grupo'}.jpg`, Buffer.from(u.split(',')[1], 'base64')));
   // los buses de la Metrovía: el articulado azul y los nuevos de cada troncal, uno al lado del otro
   const nb = await page.evaluate(() => {
     const g = window.__gye;
@@ -120,6 +137,50 @@ for (const size of sizes) {
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${out}/buses.png` });
   report.push({ file: 'modelos-lejos.png', size: 'pc', spot: 'modelos', models: n, buses: nb, errors });
+  console.log(JSON.stringify(report[report.length - 1]));
+  await ctx.close();
+}
+// una parada de bus de calle (lejos de la Metrovía, donde no se ponen): en Boyacá o en otra avenida
+{
+  const ctx = await browser.newContext(sizes[0]);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(150000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(base + '?en=17,-422&hora=10', { waitUntil: 'load' });
+  await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+  await page.click('#play');
+  await page.waitForTimeout(4000);
+  // gente esperando en la parada de bus de calle más cercana, vista desde la calzada
+  const stopShot = await page.evaluate(async () => {
+    const g = window.__gye, L = g.traffic.life, P = g.player.pos;
+    // las paradas salen pocas (no cerca de cruces ni de la Metrovía): si no hay una cerca, se cargan
+    // los chunks de otras avenidas donde streets.js suele poner una
+    let st = L.nearestStop(P.x, P.z);
+    const spots = [[17, -422], [495, -130], [-109, -650], [289, -678], [-763, -115], [92, 827]];
+    for (const [x, z] of spots) {
+      if (st && Math.hypot(st.x - P.x, st.z - P.z) < 400) break;
+      g.world.frameBudget = 50;
+      P.x = x; P.z = z;
+      for (let k = 0; k < 400 && (k < 3 || g.world.pending); k++) { g.world.update(x, z); await new Promise((r) => setTimeout(r, 40)); }
+      st = L.nearestStop(x, z);
+    }
+    if (!st) return null;
+    P.x = st.x - st.bx * 3; P.z = st.z - st.bz * 3;
+    for (let k = 0; k < 40; k++) L.updateStops(0.5, st.x, st.z, 1);
+    for (let k = 0; k < 4 && st.people.length < 4; k++) L.addStopPerson(st, true);
+    for (let k = 0; k < 4; k++) L.updateStops(0.05, st.x, st.z, 1);
+    g.traffic.crowd.flush(0); // manda las posiciones nuevas a la tarjeta de video
+    const cam = g.camera.clone();
+    cam.position.set(st.x - st.bx * 7 + st.ux * 2.5, st.y + 1.7, st.z - st.bz * 7 + st.uz * 2.5);
+    cam.lookAt(st.x, st.y + 0.9, st.z);
+    cam.fov = 50; cam.updateProjectionMatrix();
+    g.renderer.render(g.scene, cam);
+    return { url: g.renderer.domElement.toDataURL('image/jpeg', 0.88), d: Math.round(Math.hypot(st.x - P.x, st.z - P.z)), n: st.people.length, seated: st.people.filter((p) => p.seat).length };
+  });
+  if (stopShot) fs.writeFileSync(`${out}/gente-parada.jpg`, Buffer.from(stopShot.url.split(',')[1], 'base64'));
+  report.push({ file: 'gente-parada.jpg', size: 'pc', spot: 'parada', parada: stopShot && { d: stopShot.d, n: stopShot.n, seated: stopShot.seated }, stats: await page.evaluate(() => window.__gye.traffic.stats()), errors });
   console.log(JSON.stringify(report[report.length - 1]));
   await ctx.close();
 }

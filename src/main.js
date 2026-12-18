@@ -94,7 +94,7 @@ async function boot() {
   landmarks = new Landmarks(scene, world, pois, aerovia, lowSpec, stairs, places);
   // calles con vida: carros, peatones en las veredas, gente en parques y andenes, buses de la Metrovía
   traffic = new Traffic(scene, world, {
-    cars: lowSpec ? 13 : 22, peds: lowSpec ? 22 : 40, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
+    cars: lowSpec ? 13 : 22, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes,
   });
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
@@ -298,6 +298,7 @@ function frame(now) {
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
   world.roofMat.emissiveIntensity = NIGHT.value * 1.1;
   look.update(dt, daynight);
+  world.waterFx.update(dt, daynight, sun, look.wind); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay);
   player.update(dt);
   traffic.update(dt, player);

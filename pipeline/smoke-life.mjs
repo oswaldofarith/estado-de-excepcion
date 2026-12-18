@@ -12,6 +12,8 @@ const THREE = await import('three');
 const { addRoads } = await import('../src/graph.js');
 const { Traffic } = await import('../src/traffic.js');
 const { DECK_H } = await import('../src/metrovia.js');
+const { registerStop } = await import('../src/stops.js');
+const { Crowd, randomLook } = await import('../src/crowd.js');
 
 // --- ciudad de prueba ---
 // avenida con dos calzadas de un solo sentido (como en OpenStreetMap) y las estaciones en el parterre
@@ -40,6 +42,9 @@ const metroRoutes = [{ ref: 'T2', name: 'Prueba este', st: [0, 1, 2], p: east },
 const traffic = new Traffic(scene, world, { cars: 22, peds: 40, park: 26, metroBuses: 4, lowSpec: false, daynight, metro, metroRoutes, metroHeadway: 60 });
 // (en esta primera parte pasa un bus cada minuto para ver muchas paradas; la frecuencia real se prueba al final)
 const player = { pos: { x: 0, z: 40 }, vehicle: null };
+// dos paradas de bus en la vereda norte de la avenida, lejos de los cruces (como las pone streets.js)
+for (const x of [-120, 120]) registerStop(x, 0.15, 12.05, 1, 0, 0, 1); // a media cuadra, como en streets.js
+let maxStops = 0, maxSeated = 0;
 
 let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
@@ -88,14 +93,21 @@ for (let k = 0; k < 30 * 120; k++) {
   }
   // la multitud cuadra con las listas
   const L = traffic.life;
-  const listed = traffic.peds.length + L.park.length + L.walkers.length + L.stations.reduce((n, s) => n + s.waiting.length, 0);
+  const atStops = L.stopsOn.flatMap((st) => st.people);
+  maxStops = Math.max(maxStops, atStops.length); maxSeated = Math.max(maxSeated, atStops.filter((p) => p.seat && !p.path).length);
+  const listed = traffic.peds.length + L.park.length + L.walkers.length + L.stations.reduce((n, s) => n + s.waiting.length, 0) + atStops.length;
   if (listed !== traffic.crowd.n) { fail(`multitud ${traffic.crowd.n} ≠ personas listadas ${listed} (cuadro ${k})`); break; }
-  const all = [...traffic.peds, ...L.park, ...L.walkers, ...L.stations.flatMap((s) => s.waiting)];
+  const all = [...traffic.peds, ...L.park, ...L.walkers, ...L.stations.flatMap((s) => s.waiting), ...atStops];
   const idx = new Set(all.map((p) => p.h.i));
   if (idx.size !== all.length || [...idx].some((i) => i < 0 || i >= traffic.crowd.n)) { fail('índices de la multitud repetidos o fuera de rango'); break; }
 }
-const m = traffic.crowd.parts.shirt.instanceMatrix.array;
-for (let i = 0; i < traffic.crowd.n * 16; i++) if (!Number.isFinite(m[i])) { fail('matriz de peatón con NaN'); break; }
+for (const [nm, mesh] of Object.entries(traffic.crowd.parts)) {
+  const m = mesh.instanceMatrix.array;
+  for (let i = 0; i < traffic.crowd.n * 16; i++) if (!Number.isFinite(m[i])) { fail('matriz de peatón con NaN (' + nm + ')'); break; }
+}
+console.log(`paradas de bus: hasta ${maxStops} personas esperando, ${maxSeated} sentadas en la banca`);
+if (maxStops < 2) fail('nadie espera en las paradas de bus');
+if (maxSeated < 1) fail('nadie se sienta en la banca de la parada');
 for (const v of traffic.vehicles) if (!Number.isFinite(v.pos.x + v.pos.z + v.heading)) fail('vehículo con NaN');
 // la gente del andén queda sobre el andén
 for (const s of traffic.life.stations) for (const p of s.waiting) if (!p.path && Math.abs(p.y - DECK_H - 0.04) > 0.01) fail('persona del andén a otra altura');
@@ -147,5 +159,62 @@ for (const [nm, ts] of Object.entries(passes)) {
   for (const g of gaps) if (g < 180 || g > 300) fail(`un bus de ${nm} pasó a los ${(g / 60).toFixed(1)} min del anterior`);
 }
 if (sameRoute) fail('dos buses del mismo sentido a la vez en una avenida de 1,4 km');
+// variedad de la gente: edades, ropa, accesorios y gestos
+{
+  const N = 3000, c = {};
+  const inc = (k) => (c[k] = (c[k] || 0) + 1);
+  for (let k = 0; k < N; k++) {
+    const L = randomLook();
+    inc(L.kind); if (L.skirt) inc('falda o vestido'); if (L.acc) inc(L.acc); if (L.hat) inc(L.hat); if (L.phone) inc('celular');
+    if (L.hairStyle === 'long') inc('pelo largo'); if (L.stoop) inc('encorvado');
+    if (!(L.scale > 0.8 && L.scale < 1.7) || !(L.wide > 0.8 && L.wide < 1.3)) { fail('tamaño de persona fuera de rango'); break; }
+  }
+  console.log('variedad en ' + N + ':', Object.entries(c).map(([k, v]) => `${k} ${(v / N * 100).toFixed(0)} %`).join(', '));
+  for (const k of ['man', 'woman', 'teen', 'old', 'kid', 'falda o vestido', 'bag', 'backpack', 'umbrella', 'cap', 'straw', 'celular', 'pelo largo', 'encorvado'])
+    if (!(c[k] > N * 0.015)) fail('casi nadie con ' + k);
+  // cada gesto arma matrices válidas, y lo que no se lleva queda escondido
+  const cr = new Crowd(new THREE.Scene(), 64);
+  const ppl = [];
+  for (let k = 0; k < 60; k++) ppl.push(cr.add(randomLook()));
+  const acts = [null, 'talk', 'look', 'phone', 'call', 'watch', 'rest'];
+  for (let f = 0; f < 200; f++) {
+    cr.day = f < 100;
+    ppl.forEach((h, k) => {
+      h.act = acts[k % acts.length];
+      const mode = k % 5;
+      if (mode === 4) h.seatY = 0.5;
+      cr.pose(h, k, 0, 0, k * 0.3, mode === 0 ? Math.sin(f / 5) * 0.5 : 0, mode === 0 ? 0.03 : 0, mode === 1 ? 1 : 0, mode === 2 ? 1 : mode === 4 ? 1 : 0);
+    });
+    cr.flush(1 / 30);
+  }
+  for (const [nm, mesh] of Object.entries(cr.parts)) {
+    const m = mesh.instanceMatrix.array;
+    for (let i = 0; i < cr.n * 16; i++) if (!Number.isFinite(m[i])) { fail('gesto con NaN (' + nm + ')'); break; }
+  }
+  const shown = (nm, i) => cr.parts[nm].instanceMatrix.array[i * 16 + 5] !== 0;
+  ppl.forEach((h, i) => {
+    if (h.look.acc !== 'backpack' && shown('pack', i)) fail('mochila a quien no la lleva');
+    if (!h.look.skirt && shown('skirt', i)) fail('falda a quien no la lleva');
+    if (shown('umb', i)) fail('paraguas abierto de noche');
+  });
+  // la persona sentada en la banca: la cadera a la altura del asiento
+  const hb = ppl.find((h, k) => k % 5 === 4);
+  const hipY = cr.parts.thighR.instanceMatrix.array[hb.i * 16 + 13];
+  if (Math.abs(hipY - (0.5 + 0.11 * hb.look.scale)) > 0.06) fail(`sentado a ${hipY.toFixed(2)} m, la banca está a 0.5`);
+}
+// --- streets.js registra cada parada de bus que dibuja (para que citylife.js ponga gente esperando) ---
+{
+  const { addStreetDetail } = await import('../src/streets.js');
+  const { Builder } = await import('../src/geom.js');
+  const { BUS_STOPS } = await import('../src/stops.js');
+  const before = BUS_STOPS.size, b = () => new Builder();
+  const av = [{ t: 'primary', w: 12, n: 'Avenida de prueba', p: [5000, 5000, 5900, 5000] }];
+  try {
+    addStreetDetail(av, { flat: b(), marks: b(), sem: b(), bulbs: b(), pools: b(), hfn: null, box: { x0: 4900, z0: 4900, x1: 6000, z1: 5100 }, tier: 1, metro: [], isFree: () => true });
+  } catch (e) { fail('addStreetDetail: ' + e.message); }
+  const n = BUS_STOPS.size - before;
+  console.log(`paradas que dibujó streets.js en 900 m de avenida: ${n}`);
+  if (n < 1) fail('streets.js no registró ninguna parada de bus');
+}
 if (bad) process.exit(1);
 console.log('vida urbana: bien');

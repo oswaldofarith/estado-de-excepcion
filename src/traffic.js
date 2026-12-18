@@ -30,7 +30,7 @@ export class Traffic {
     this.scale = 1;
     this.dtAvg = 1 / 60;
     this.scaleTimer = 0;
-    const cap = opts.peds + (opts.park ?? 20) + 40;
+    const cap = opts.peds + (opts.park ?? 20) + 60; // y la gente de andenes y paradas
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
     this.life = new CityLife(this, opts);
   }
@@ -223,7 +223,7 @@ export class Traffic {
     if (e.drive && this.world.elev && this.world.elev.near(x, z)) return;
     const h = this.crowd.add(randomLook());
     if (!h) return;
-    this.peds.push({ from, to, edge: e, side, speed: 1.1 + Math.random() * 0.6, h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 });
+    this.peds.push({ from, to, edge: e, side, speed: Math.max(1.0, (1.1 + Math.random() * 0.6) * h.look.pace), h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 });
   }
 
   // un peatón ya dibujado (bajó de la Metrovía, salió de un carro) sigue por la vereda más cercana
@@ -278,6 +278,8 @@ export class Traffic {
       return;
     }
     let speed = p.speed;
+    // en la calzada apuran el paso (aunque sean mayores o vayan con el celular)
+    if (p.edge.drive && Math.abs(((p.pos.x - p.from.x) * dz - (p.pos.z - p.from.z) * dx) / l) < p.edge.w / 2 + 0.3) speed = Math.max(speed, 1.6);
     // se apartan de carros rápidos
     p.flee = Math.max(0, p.flee - dt);
     for (const v of this.vehicles) {
@@ -397,7 +399,8 @@ export class Traffic {
       this.updatePed(p, dt, player);
     }
     this.life.update(dt, player, dens.ped, this.scale);
-    this.crowd.flush();
+    if (this.daynight) { const hr = this.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
+    this.crowd.flush(dt);
     this.updateIguanas(dt, player);
   }
 
@@ -408,6 +411,27 @@ export class Traffic {
     this.scaleTimer = 3;
     if (this.dtAvg > 1 / 30 && this.scale > 0.5) this.scale = Math.max(0.5, this.scale - 0.1);
     else if (this.dtAvg < 1 / 50 && this.scale < 1) this.scale = Math.min(1, this.scale + 0.1);
+  }
+
+  // doce personas distintas quietas en fila, cada una con un gesto (para revisarlas de cerca desde
+  // la consola o en las capturas: __gye.traffic.showPeople(x, z, y)); devuelve sus asas
+  showPeople(x, z, y = 0) {
+    const kinds = ['man', 'woman', 'teen', 'old', 'kid', 'woman', 'man', 'old', 'teen', 'woman', 'man', 'kid'];
+    const acts = ['phone', 'call', 'talk', 'watch', 'rest', 'look', 'talk', 'rest', 'phone', 'umbrella', 'look', 'rest'];
+    const out = [];
+    kinds.forEach((kind, k) => {
+      const look = randomLook(Math.random, { kind });
+      if (acts[k] === 'umbrella') look.acc = 'umbrella';
+      const h = this.crowd.add(look);
+      if (!h) return;
+      if (acts[k] !== 'umbrella') h.act = acts[k];
+      this.crowd.paint(h.i, look);
+      const px = x + (k % 6) * 1.2 - 3, pz = z + Math.floor(k / 6) * 2;
+      this.crowd.pose(h, px, y, pz, Math.PI / 2 + (k % 2 ? 0.4 : -0.4));
+      out.push(h);
+    });
+    this.crowd.flush(0);
+    return out;
   }
 
   // estado para depurar desde la consola (window.__gye.traffic.stats())
