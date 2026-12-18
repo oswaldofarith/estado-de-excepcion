@@ -101,7 +101,19 @@ for (const size of ['pc', 'tel']) {
       check(size, `?en=${key} existe`, ok);
       if (!ok) continue;
       if (site) check(size, `se arma ${key}`, await waitFor(page, (k) => { const x = window.__gye.landmarks.north.sites.find((y) => y.key === k); return x && x.obj; }, 30000, site));
-      const amb = await waitFor(page, () => { const g = window.__gye, p = g.player.pos; return g.ambulances.vans.some((v) => v.driver === 'amb' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 80); }, 40000);
+      // una ambulancia estacionada cerca, o en un puesto del lugar (en los hospitales grandes la emergencia queda lejos de la entrada)
+      const amb = await waitFor(page, () => {
+        const g = window.__gye, p = g.player.pos;
+        return g.ambulances.vans.some((v) => v.driver === 'amb' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 80) ||
+          (g.ambulances.spots || []).some((s) => s.van && s.van.driver === 'amb' && Math.hypot(s.x - p.x, s.z - p.z) < 220);
+      }, 40000);
+      // si quedó lejos, acércate a la ambulancia para la captura
+      if (amb) await page.evaluate(() => {
+        const g = window.__gye, p = g.player.pos;
+        let van = null, bd = Infinity;
+        for (const v of g.ambulances.vans) { const d = Math.hypot(v.pos.x - p.x, v.pos.z - p.z); if (d < bd) { bd = d; van = v; } }
+        if (van && bd > 60) { const k = 14 / bd; p.x = van.pos.x + (p.x - van.pos.x) * k; p.z = van.pos.z + (p.z - van.pos.z) * k; }
+      });
       let why = '';
       if (!amb) why = await page.evaluate(async () => {
         const g = window.__gye, p = g.player.pos, a = g.ambulances;
