@@ -109,11 +109,14 @@ async function play(size, viewport, phone) {
   // ---- daño: tres golpes fuertes en la trompa ----
   const hasCar = await page.evaluate(() => !!window.__gye.player.vehicle);
   if (hasCar) {
-    await page.evaluate(() => {
-      const v = window.__gye.player.vehicle, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-      const at = (s, side) => v.bump(s, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
-      at(16, 0.6); setTimeout(() => at(18, -0.6), 400); setTimeout(() => at(20, 0), 900); setTimeout(() => at(17, 0.3), 1400);
-    });
+    // cada golpe espera a que el anterior se cuente (con WebGL por software los cuadros son lentos)
+    for (const [imp, side] of [[16, 0.6], [18, -0.6], [20, 0], [17, 0.3]]) {
+      await page.evaluate(([imp, side]) => {
+        const v = window.__gye.player.vehicle, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+        v.bump(imp, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
+      }, [imp, side]);
+      await waitFor(page, () => !window.__gye.player.vehicle || !window.__gye.player.vehicle.hit, 15000);
+    }
     const dmg = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.damage > 0.6, 20000);
     await page.waitForTimeout(2500);
     // acercar la cámara para que se vean las abolladuras y el humo
@@ -168,6 +171,8 @@ async function play(size, viewport, phone) {
     await shot(page, `${out}/${size}-recolector.png`);
     const lit = await page.evaluate(() => window.__tk.lit);
     check(size, 'el recolector se para a recoger con la baliza encendida', picking && lit > 0, `baliza encendida en ${lit} cuadros`);
+    // la parada dura de 5 a 9 s del juego, que aquí corre más lento que el reloj: se acorta para la prueba
+    await page.evaluate(() => { const T = window.__truck; if (T.ai && T.ai.pick > 0.4) T.ai.pick = 0.4; });
     const goes = await waitFor(page, () => window.__gye.traffic.vehicles.includes(window.__truck) && window.__tk.after > 6, 50000);
     const st = await page.evaluate(() => { window.__tkStop = true; const T = window.__truck; return { d: Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z), after: window.__tk.after, alive: window.__gye.traffic.vehicles.includes(T) }; });
     check(size, 'el recolector sigue su recorrido después de recoger', goes, `recorrió ${st.d.toFixed(0)} m, ${st.after.toFixed(0)} m después de la parada${st.alive ? '' : ' (ya no está)'}`);
@@ -181,7 +186,7 @@ async function play(size, viewport, phone) {
     g.traffic.addVehicle(B);
     g.damage.hurt(B, 1);
     if (!B.fire) return null;
-    B.fire.t = 12; B.fire.boomAt = 20; // ya ardiendo, para no esperar medio minuto
+    B.fire.t = 14; B.fire.boomAt = 60; // ya ardiendo fuerte, para no esperar medio minuto
     window.__burn = B;
     window.__booms = 0;
     const prev = g.damage.onEvent;
@@ -190,8 +195,9 @@ async function play(size, viewport, phone) {
   });
   check(size, 'un carro hecho pedazos queda sin motor y se incendia', !!burnOk && burnOk.dead);
   if (burnOk) {
-    await waitFor(page, () => window.__burn.fire.t > 15, 30000);
+    await waitFor(page, () => window.__burn.fire.t > 15.5, 30000);
     await shot(page, `${out}/${size}-incendio.png`);
+    await page.evaluate(() => { const f = window.__burn.fire; f.boomAt = Math.min(f.boomAt, f.t + 1.5); });
     const boomed = await waitFor(page, () => window.__burn.fire.boomed, 40000);
     await page.waitForTimeout(700);
     await shot(page, `${out}/${size}-explosion.png`);
