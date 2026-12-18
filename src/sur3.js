@@ -198,8 +198,8 @@ export class Sur3 {
       for (const s of [-1, 1]) this.solidOnce('hospw' + s, f.rect(s > 0 ? L / 2 : -L / 2 - 30, s > 0 ? L / 2 + 30 : -L / 2, B.v0, B.v0 + D * 0.7));
       info('hospitalguasmo', 'Hospital General Guasmo Sur', 'El gran hospital del Ministerio de Salud en el Guasmo: seis pisos, emergencia, consulta externa y helipuerto en la terraza. Súbete a una ambulancia con E y prende la sirena con L.', f.cx, f.cz, 200, { short: 'Hospital Guasmo Sur', big: true, kind: 'hosp' });
       north.site('hospital', f.cx, f.cz, 220, () => this.hospital());
-      // dos ambulancias bajo la marquesina de emergencia, mirando a la calle
-      { const ue = B.u1 + 15, ve = B.v0 + D * 0.7 + 5.5; for (const du of [-3.5, 3.5]) ambSpot(...f.F(ue + du, ve), f.a - Math.PI / 2, 'Hospital Guasmo Sur'); }
+      // dos ambulancias en la boca de la marquesina de emergencia, mirando a la calle (bajo el techo no se verían desde arriba)
+      { const ue = B.u1 + 15, ve = B.v0 + D * 0.7 + 11.5; for (const du of [-3.5, 3.5]) ambSpot(...f.F(ue + du, ve), f.a - Math.PI / 2, 'Hospital Guasmo Sur'); }
       lm.pos.hospitalguasmo = lm.pos.hospitalguasmosur = lm.pos.hospitaldelguasmo = at(f, 6);
     }
 
