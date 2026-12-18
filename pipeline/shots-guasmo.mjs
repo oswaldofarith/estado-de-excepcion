@@ -120,8 +120,8 @@ for (const size of sizes) {
           s.obj.visible = false; r.info.reset(); orig(g.scene, cam); const withoutT = r.info.render.triangles; s.obj.visible = true;
           r.info.autoReset = true;
           const red = new s.obj.children[0].material.constructor({ color: 0xff0000 });
-          red.depthTest = false; red.fog = false;
-          s.obj.traverse((m) => { if (m.isMesh) { m.material = red; m.renderOrder = 999; } });
+          red.fog = false;
+          s.obj.traverse((m) => { if (m.isMesh) { m.material = red; } });
           r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(bb.bs[0], 180, bb.bs[2] + 120); cam.lookAt(bb.bs[0], 0, bb.bs[2]); } orig(sc, cam); };
           // qué mallas cubren el centro del sitio (posibles tapas)
           const px = bb.bs[0], pz = bb.bs[2], cover = [];
@@ -137,7 +137,7 @@ for (const size of sizes) {
             cover.push({ names: names.join('<'), mat: m.material.type, n: m.geometry.attributes.position.count, y: [b0.min.y, b0.max.y].map(Math.round), xz: [b0.min.x, b0.min.z, b0.max.x, b0.max.z].map(Math.round), ro: m.renderOrder, dt: m.material.depthTest, dw: m.material.depthWrite });
           });
           cover.sort((a, b) => b.y[1] - a.y[1]);
-          return { cover: cover.slice(0, 20), py: g.player.pos.y, det, chain, withT, withoutT, cam: [cam.position.x, cam.position.y, cam.position.z, cam.far].map(Math.round) };
+          return { cover: cover.slice(0, 20), pp: [g.player.pos.x, g.player.pos.y, g.player.pos.z].map(Math.round), det, chain, withT, withoutT, cam: [cam.position.x, cam.position.y, cam.position.z, cam.far].map(Math.round) };
         }, SK);
         await page.waitForTimeout(3000);
         await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-solo.png` });
