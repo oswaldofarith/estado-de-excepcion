@@ -49,7 +49,8 @@ for (const size of ['pc', 'tel']) {
   if (tel) await page.tap('#play'); else await page.click('#play');
   await page.waitForTimeout(4000);
   const start = await page.evaluate(() => { const g = window.__gye, m = g.landmarks.north.monumentos.at.guacamayo; return Math.hypot(g.player.pos.x - m.x, g.player.pos.z - m.z); });
-  check(size, '?en=guacamayo empieza junto al Guacamayo', start < 30, `a ${start.toFixed(0)} m`);
+  // ?en= deja al jugador en la vereda de la calle más cercana, junto a su carro: a la vista del monumento
+  check(size, '?en=guacamayo empieza a la vista del Guacamayo', start < 50, `a ${start.toFixed(0)} m`);
   for (const key of KEYS) {
     const ok = await page.evaluate((k) => {
       const g = window.__gye, q = g.landmarks.pos[k], m = g.landmarks.north.monumentos.at[k];
@@ -79,11 +80,31 @@ for (const size of ['pc', 'tel']) {
       fs.writeFileSync(`${out}/${size}-${key}-noche.png`, await shot(page, key, 0.5, 1.3, 0.4));
       await page.evaluate(() => window.__gye.daynight.skip(-10));
     }
-    // caminar hacia el monumento: el jugador choca con la base y no lo atraviesa
+    // caminar hacia el monumento: se pone al jugador al este, camina al oeste (A) y choca con la base
     if (!tel) {
-      await page.keyboard.down('KeyW'); await page.waitForTimeout(4500); await page.keyboard.up('KeyW');
+      const p0 = await page.evaluate((k) => {
+        const g = window.__gye, m = g.landmarks.north.monumentos.at[k];
+        g.player.pos.x = m.x + 14; g.player.pos.z = m.z; g.player.speed = 0;
+        return g.player.pos.x;
+      }, key);
+      await page.keyboard.down('KeyA'); await page.waitForTimeout(4500); await page.keyboard.up('KeyA');
+      const r = await page.evaluate((k) => { const g = window.__gye, m = g.landmarks.north.monumentos.at[k]; return { x: g.player.pos.x, d: Math.hypot(g.player.pos.x - m.x, g.player.pos.z - m.z) }; }, key);
+      check(size, `camina hacia ${key}`, p0 - r.x > 1.5, `avanzó ${(p0 - r.x).toFixed(1)} m`);
+      check(size, `no se atraviesa ${key}`, r.d > 2.5, `queda a ${r.d.toFixed(1)} m del centro`);
+    }
+  }
+  // en la computadora, cada atajo ?en= deja a la vista de su monumento
+  if (!tel) {
+    for (const key of KEYS.filter((k) => k !== 'guacamayo')) {
+      await page.goto(base + `?en=${key}&hora=10`, { waitUntil: 'load' });
+      await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+      await page.click('#play');
+      await page.waitForTimeout(4000);
       const d = await page.evaluate((k) => { const g = window.__gye, m = g.landmarks.north.monumentos.at[k]; return Math.hypot(g.player.pos.x - m.x, g.player.pos.z - m.z); }, key);
-      check(size, `no se atraviesa ${key}`, d > 1.5, `queda a ${d.toFixed(1)} m del centro`);
+      check(size, `?en=${key} empieza a la vista`, d < 50, `a ${d.toFixed(0)} m`);
+      await waitFor(page, () => window.__gye.world.pending === 0, 60000);
+      await page.waitForTimeout(2000);
+      await page.screenshot({ path: `${out}/${size}-inicio-${key}.png` });
     }
   }
   if (!tel) {
