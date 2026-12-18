@@ -14,13 +14,13 @@ const { Builder } = await import('../src/geom.js');
 const { addRoads } = await import('../src/graph.js');
 const { Sectors } = await import('../src/sectors.js');
 const { tallAllowed, lowRiseHeight } = await import('../src/skyline.js');
-const { decorateChunk, barrioLevel, barrioAtlas, decalMaterial, N_SIGNS, N_GRAF, VENDOR_KINDS } = await import('../src/barrio.js');
+const { decorateChunk, barrioLevel, barrioAtlas, decalMaterial, litSignMaterial, N_SIGNS, N_GRAF, VENDOR_KINDS } = await import('../src/barrio.js');
 
 const read = (f) => { const raw = fs.readFileSync(f); return JSON.parse(raw[0] === 0x1f ? zlib.gunzipSync(raw) : raw); };
 const sectors = new Sectors(read('public/data/sectors.json'));
 // atlas: 4 columnas de rótulos en 512 px de alto, 4 de grafitis en otros 512
 if (N_SIGNS > 32 || N_GRAF > 16) { console.error('el atlas no alcanza', N_SIGNS, N_GRAF); process.exit(1); }
-barrioAtlas(); decalMaterial();
+barrioAtlas(); decalMaterial(); litSignMaterial();
 
 const groups = {
   sauces: ['-2_-9'], guasmo: ['-3_9', '-1_8', '0_8'], cristo: ['-3_3'], centro: ['0_-1', '-1_-1'],
@@ -67,10 +67,10 @@ for (const [name, regs] of Object.entries(groups)) {
         tot.kinds[s.kind] = (tot.kinds[s.kind] || 0) + 1;
         if (!VENDOR_KINDS.includes(s.kind) || ![s.x, s.y, s.z, s.ry].every(Number.isFinite)) { console.error('vendedor raro', key, s); bad++; }
       }
-      tot.deco += out.deco.count;
+      tot.deco += out.deco.count + out.signs.count;
       tot.lines += out.lines.length / 6;
       const nan = (a) => a.some((v) => !Number.isFinite(v));
-      if (nan(out.deco.pos) || nan(out.deco.uv) || nan(flat.pos) || nan(bulbs.pos) || nan(out.lines)) { console.error('NaN en', name, key); bad++; }
+      if (nan(out.deco.pos) || nan(out.deco.uv) || nan(out.signs.pos) || nan(flat.pos) || nan(bulbs.pos) || nan(out.lines)) { console.error('NaN en', name, key); bad++; }
       if (out.deco.uv.some((v) => v < 0 || v > 1)) { console.error('uv fuera del atlas', key); bad++; }
       if (!out.deco.empty) out.deco.build();
     }
