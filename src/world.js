@@ -29,7 +29,7 @@ const RIVER_RE = /^R[ií]o (Guayas|Daule)\b/i;
 const MUDDY_RE = /^R[ií]o (Guayas|Daule|Babahoyo)\b/i;
 const LAKE_RE = /Lago|Laguna|Piscina/i; // lagos con nombre: agua quieta, sin manglar
 // color del agua: los ríos turbios (café con leche), los esteros verde oliva turbio; en lagunas y piscinas es tinte sobre el azul
-const TINT = { river: new THREE.Color('#7a6845'), estero: new THREE.Color('#5a5f3e'), pond: new THREE.Color('#e6eeee') };
+const TINT = { river: new THREE.Color('#978a58'), estero: new THREE.Color('#6b7149'), pond: new THREE.Color('#e6eeee') };
 const MANGLE_TINT = [new THREE.Color('#ffffff'), new THREE.Color('#e4ecd8'), new THREE.Color('#f4f8e6'), new THREE.Color('#d6e0cc'), new THREE.Color('#fff8e8')];
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);

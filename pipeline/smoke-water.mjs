@@ -79,7 +79,7 @@ ok(lg.boundingBox.min.y > -0.2 && lg.boundingBox.max.y < 1.5, `lechuguín: alto 
   d.update(0.016, 0, 0, 0, 2);
   const on = () => d.items.filter((it) => it.on);
   const n0 = on().length;
-  ok(n0 >= 30, `lechuguines en el río: ${n0} de ${d.max}`);
+  ok(n0 >= 60, `lechuguines en el río: ${n0} de ${d.max}`);
   const start = new Map(on().map((it) => [it, [it.z, it.gen]]));
   for (let k = 0; k < 600; k++) d.update(0.05, 0, 0, k * 0.05, 2); // 30 s
   // (las que se fueron lejos se reponen; se miden las que siguen siendo las mismas)

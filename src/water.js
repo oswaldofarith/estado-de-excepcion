@@ -105,7 +105,7 @@ export function makeWaterMaterial(world) {
     // nubes reflejadas (las mismas que pasan con la brisa)
     vec2 cp = (vWPos.xz + R.xz / max(R.y, 0.2) * 500.0) * 0.0042 + uWCloudOff;
     float cl = smoothstep(0.5, 0.74, wNoise(cp) * 0.62 + wNoise(cp * 2.7 + 13.1) * 0.38);
-    sky = mix(sky, mix(vec3(1.0), uWHor, 0.3), cl * uWCloud * 1.2);
+    sky = mix(sky, mix(vec3(1.0), uWHor, 0.3), cl * uWCloud * 1.2 * (1.0 - 0.5 * vWTurb));
 #endif
     // el agua turbia refleja menos cielo mirando hacia abajo (si no, se ve azul)
     float refl = mix(0.16 - 0.1 * vWTurb, 0.8 - 0.15 * vWTurb, fres) * (1.0 - 0.55 * uWNight);
@@ -377,7 +377,7 @@ export class Drift {
       }
       this.polys.push(poly);
     }
-    this.max = 48;
+    this.max = 90;
     this.mesh = new THREE.InstancedMesh(makeLechuguinGeo(), world.mat.tree, this.max);
     this.mesh.frustumCulled = false; // siempre están alrededor del jugador
     this.mesh.visible = false;
@@ -389,7 +389,7 @@ export class Drift {
       this.mesh.setColorAt(i, tint.setHSL(0.27 + hash2(i, 3) * 0.06, 0.5, 0.82 + hash2(i, 9) * 0.18));
     }
     scene.add(this.mesh);
-    this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: 0.55 + hash2(i, 6) * 1.0, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
+    this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: hash2(i, 6) < 0.2 ? 2.4 + hash2(i, 10) * 1.6 : 0.8 + hash2(i, 6) * 1.5, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
     this.R = 280;
     this.started = false;
   }
@@ -461,7 +461,7 @@ export class Drift {
     for (const p of this.polys) if (px > p.x0 - R && px < p.x1 + R && pz > p.z0 - R && pz < p.z1 + R) { near = true; break; }
     this.mesh.visible = near;
     if (!near) { this.started = false; return; }
-    const n = q >= 2 ? this.max : q >= 1 ? 30 : 14;
+    const n = q >= 2 ? this.max : q >= 1 ? 56 : 24;
     this.mesh.count = n;
     const first = !this.started;
     this.started = true;
@@ -480,7 +480,7 @@ export class Drift {
         }
       }
       // las nuevas aparecen lejos (fuera de cuadro); al empezar, en todo el círculo
-      if (!it.on && spawned < 4) { spawned++; this.spawn(it, px, pz, first ? 0 : 0.45); }
+      if (!it.on && spawned < 6) { spawned++; this.spawn(it, px, pz, first ? 0 : 0.45); }
       if (it.on) {
         const y = 0.06 + 0.035 * Math.sin(t * 1.1 + it.ph);
         this.mesh.setMatrixAt(i, M(it.x, y, it.z, it.sc * it.sx, it.sc, it.sc, it.yaw, 0.03 * Math.sin(t * 0.9 + it.ph), 0.03 * Math.cos(t * 0.8 + it.ph)));
