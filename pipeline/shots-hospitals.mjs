@@ -36,7 +36,7 @@ const besideVan = (page) => page.evaluate(() => {
 const TOUR = [
   ['vernaza', 'hosp-vernaza'], ['gilbert', 'hosp-gilbert'], ['paulson', 'hosp-paulson'], ['ponce', 'hosp-ponce'],
   ['guayaquil', 'hosp-guayaquil'], ['htmc', 'hosp-htmc'], ['panamericana', 'hosp-panamericana'], ['sanfrancisco', 'hosp-sanfrancisco'],
-  ['kennedyalborada', null], ['clinicakennedy', null], ['omni', null], ['alcivar', null], ['iessceibos', null],
+  ['kennedyalborada', null], ['clinicakennedy', null], ['omni', null], ['alcivar', null], ['iessceibos', null], ['hospitalguasmo', 'hospital'],
 ];
 
 for (const size of ['pc', 'tel']) {
