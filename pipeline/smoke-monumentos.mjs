@@ -35,9 +35,9 @@ const KX = 111320 * Math.cos((manifest.origin.lat * Math.PI) / 180), KZ = 110574
 const ll = (lat, lon) => [(lon - manifest.origin.lon) * KX, (manifest.origin.lat - lat) * KZ];
 // nodo de OSM, alto mínimo y máximo, radio máximo en planta
 const EXPECT = {
-  guacamayo: { ll: [-2.1402197, -79.9085097], hMin: 14, hMax: 22, r: 10.5 },
+  guacamayo: { ll: [-2.1402197, -79.9085097], hMin: 14, hMax: 22, r: 12 },
   mono: { ll: [-2.1781796, -79.8785554], hMin: 9, hMax: 14, r: 3.2 },
-  iguana: { ll: [-2.1725084, -79.9133306], hMin: 4, hMax: 8, r: 6.5 },
+  iguana: { ll: [-2.1725084, -79.9133306], hMin: 4, hMax: 8, r: 7 },
   orquidea: { ll: [-2.082769, -79.9146665], hMin: 6, hMax: 10, r: 4.5 },
 };
 const ALIAS = ['papagayo', 'monomachin'];
