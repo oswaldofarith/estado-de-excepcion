@@ -48,6 +48,22 @@ for (const f of fs.readdirSync(path.join(DATA, 'regions'))) {
     for (const b of c.buildings || []) for (let i = 0; i < b.p.length; i += 2) putB(b.p[i], b.p[i + 1]);
   }
 }
+// el Guasmo Sur y el puerto (pipeline/south3.mjs): los muelles, la Base Naval, ANDEC y los patios de
+// contenedores son orilla construida aunque OSM no tenga casas junto al agua
+{
+  const S3 = (JSON.parse(fs.readFileSync(path.join(DATA, 'places.json'))).south3) || {};
+  const seg = (x1, z1, x2, z2) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 10));
+    for (let k = 0; k <= n; k++) putB(x1 + ((x2 - x1) * k) / n, z1 + ((z2 - z1) * k) / n);
+  };
+  for (const k of ['andec', 'basenaval', 'puerto', 'contecon', 'capitania', 'fertisa', 'fertisa1', 'contsud', 'investmega', 'cartonera', 'cartonera2']) {
+    const r = S3[k];
+    if (!Array.isArray(r) || r.length < 6) continue;
+    const n = r.length / 2;
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; seg(r[i * 2], r[i * 2 + 1], r[j * 2], r[j * 2 + 1]); }
+  }
+  for (const list of Object.values(S3.quay || {})) for (const q of list) seg(q[0], q[1], q[2], q[3]);
+}
 const near = (g, x, z, r) => {
   const n = Math.ceil(r / G), i0 = Math.floor(x / G), j0 = Math.floor(z / G), r2 = r * r;
   for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) {
