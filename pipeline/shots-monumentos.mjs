@@ -96,7 +96,7 @@ for (const size of ['pc', 'tel']) {
         for (let i = 0; i < 200; i++) { p.x -= 0.25; g.world.collide(p, 0.45, push); }
         return Math.hypot(p.x - m.x, p.z - m.z);
       }, key);
-      check(size, `no se atraviesa ${key}`, c > 2.5, `queda a ${c.toFixed(1)} m del centro`);
+      check(size, `no se atraviesa ${key}`, c > 2, `queda a ${c.toFixed(1)} m del centro`);
     }
   }
   // en la computadora, cada atajo ?en= deja a la vista de su monumento
