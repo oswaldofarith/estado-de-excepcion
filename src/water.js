@@ -42,6 +42,7 @@ uniform vec2 uWCloudOff;
 uniform float uWCloud;
 varying vec3 vWPos;
 varying float vWRough;
+varying float vWTurb;
 ${NOISE}
 // pendiente de una onda que viaja en la dirección d (longitud L, alto a)
 vec2 wWave(vec2 p, vec2 d, float L, float a, float spd, float t) {
@@ -76,15 +77,18 @@ export function makeWaterMaterial(world) {
   m.onBeforeCompile = (sh) => {
     const q = Math.max(0, Math.min(2, world.facadeQ | 0));
     Object.assign(sh.uniforms, WATER);
-    sh.vertexShader = 'attribute float aRough;\nvarying vec3 vWPos;\nvarying float vWRough;\n' + sh.vertexShader.replace(
+    sh.vertexShader = 'attribute float aRough;\nattribute float aTurb;\nvarying vec3 vWPos;\nvarying float vWRough;\nvarying float vWTurb;\n' + sh.vertexShader.replace(
       '#include <worldpos_vertex>',
-      '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWRough = aRough;'
+      '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWRough = aRough;\nvWTurb = aTurb;'
     );
     sh.fragmentShader = `#define WATER_Q ${q}\n` + WATER_PARS + sh.fragmentShader
       // manchas de sedimento que derivan despacio (el Guayas es turbio)
       .replace('#include <color_fragment>', `#include <color_fragment>
+  // agua turbia (ríos y esteros): el tinte del vértice es el color del agua; de la luz del día (look.js) se toma solo el brillo
+  float wLum = clamp(max(max(diffuse.r, diffuse.g), diffuse.b) / 0.69, 0.25, 1.2);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * wLum, vWTurb);
   float wSed = wNoise(vWPos.xz * 0.006 + vec2(uWTime * 0.004, 0.0)) * 0.65 + wNoise(vWPos.xz * 0.021 - uWTime * 0.006) * 0.35;
-  diffuseColor.rgb *= 0.86 + 0.26 * wSed;`)
+  diffuseColor.rgb *= 0.86 + 0.26 * wSed + vWTurb * 0.08 * (wSed - 0.5);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   float wDist = length(cameraPosition - vWPos);
   vec3 wN = wNormal(vWPos.xz, uWTime, vWRough, smoothstep(320.0, 70.0, wDist));
@@ -103,7 +107,8 @@ export function makeWaterMaterial(world) {
     float cl = smoothstep(0.5, 0.74, wNoise(cp) * 0.62 + wNoise(cp * 2.7 + 13.1) * 0.38);
     sky = mix(sky, mix(vec3(1.0), uWHor, 0.3), cl * uWCloud * 1.2);
 #endif
-    float refl = mix(0.16, 0.8, fres) * (1.0 - 0.55 * uWNight);
+    // el agua turbia refleja menos cielo mirando hacia abajo (si no, se ve azul)
+    float refl = mix(0.16 - 0.1 * vWTurb, 0.8 - 0.15 * vWTurb, fres) * (1.0 - 0.55 * uWNight);
     outgoingLight = mix(outgoingLight, sky * (1.0 - 0.8 * uWNight), refl);
     // destellos del sol (de día) o de la luna (de noche) en las crestas
     float sp = pow(max(dot(R, normalize(uWSun)), 0.0), 1100.0) * step(0.02, uWSun.y);
@@ -112,7 +117,7 @@ export function makeWaterMaterial(world) {
   }
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gye-water-2-q' + (world.facadeQ | 0);
+  m.customProgramCacheKey = () => 'gye-water-3-q' + (world.facadeQ | 0);
   return m;
 }
 
@@ -275,7 +280,13 @@ export class WaterFX {
     this.world = world;
     this.scene = scene;
     this.lamps = null;
+    this.drift = null;
     this.q = world.facadeQ | 0;
+  }
+
+  // lechuguines en los ríos que los traen (polys: [{ p }])
+  addDrift(polys) {
+    if (polys.length) this.drift = new Drift(this.world, this.scene, polys);
   }
 
   // faroles del malecón cada 24 m (los mismos que pone landmarks.js): su reflejo en el agua
@@ -293,7 +304,7 @@ export class WaterFX {
     if (this.lamps) this.scene.add(this.lamps);
   }
 
-  update(dt, daynight, sun, cloudOff) {
+  update(dt, daynight, sun, cloudOff, px, pz) {
     WATER.uWTime.value = (WATER.uWTime.value + dt) % 3600;
     const n = daynight.night;
     WATER.uWNight.value = n;
@@ -308,5 +319,174 @@ export class WaterFX {
     // si look.js bajó la calidad, el agua se vuelve a armar con menos ondas
     const q = this.world.facadeQ | 0;
     if (q !== this.q) { this.q = q; this.world.mat.water.needsUpdate = true; }
+    if (this.drift && px !== undefined) this.drift.update(Math.min(dt, 0.1), px, pz, WATER.uWTime.value, q);
+  }
+}
+
+// ---------- lechuguines: balsas de jacinto de agua que bajan con la corriente del Daule, el Babahoyo y el Guayas ----------
+// Rosetas de hojas redondas verde brillante, algunas con espiga lila. Una balsa es una instancia.
+export function makeLechuguinGeo() {
+  const b = new Builder();
+  b.addGeometry(PRIM.ico, M(0, 0.02, 0, 4.4, 0.12, 3.6, 0.3), '#2f5d2a'); // raíces y hojas al ras del agua
+  const R = [[0, 0, 1], [1.3, 0.45, 0.8], [-1.15, 0.7, 0.85], [0.35, -1.2, 0.75], [-0.95, -0.85, 0.7], [1.55, -0.8, 0.6], [-1.7, -0.15, 0.62]];
+  R.forEach(([x, z, sc], k) => {
+    b.addGeometry(PRIM.ico, M(x, 0.16 * sc, z, 1.05 * sc, 0.34 * sc, 0.95 * sc, k), k % 2 ? '#3f7d35' : '#4c8f3b');
+    const a = k * 2.1;
+    b.addGeometry(PRIM.ico, M(x + Math.cos(a) * 0.35 * sc, 0.3 * sc, z + Math.sin(a) * 0.35 * sc, 0.6 * sc, 0.2 * sc, 0.45 * sc, -a, 0, 0.5), '#5aa045');
+    if (k % 3 === 0) {
+      b.addGeometry(PRIM.box, M(x + 0.1, 0.5 * sc, z, 0.06, 0.5 * sc, 0.06), '#4a7d38');
+      b.addGeometry(PRIM.ico, M(x + 0.1, 0.82 * sc, z, 0.28, 0.42 * sc, 0.28), '#a48fd8');
+    }
+  });
+  return b.build();
+}
+
+const DRIFT_CELL = 250;
+export class Drift {
+  // polys: [{ p: [x, z, ...] }] ríos que llevan lechuguines
+  constructor(world, scene, polys) {
+    this.world = world;
+    this.polys = [];
+    this.segs = new Map();
+    for (const { p } of polys) {
+      const n = p.length / 2;
+      let ar = 0, x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, mi = 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        ar += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1];
+        x0 = Math.min(x0, p[i * 2]); x1 = Math.max(x1, p[i * 2]); z0 = Math.min(z0, p[i * 2 + 1]); z1 = Math.max(z1, p[i * 2 + 1]);
+        if (p[i * 2 + 1] > p[mi * 2 + 1]) mi = i;
+      }
+      // río abajo: hacia el punto más al sur del polígono (la junta con el Guayas, o el golfo)
+      const poly = { p, x0, x1, z0, z1, tx: p[mi * 2], tz: p[mi * 2 + 1] };
+      const sg = ar >= 0 ? 1 : -1;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const ax = p[i * 2], az = p[i * 2 + 1], bx = p[j * 2], bz = p[j * 2 + 1];
+        const l = Math.hypot(bx - ax, bz - az);
+        if (l < 0.5) continue;
+        const s = [ax, az, bx, bz, (-(bz - az) / l) * sg, ((bx - ax) / l) * sg, poly];
+        const c0 = Math.floor(Math.min(ax, bx) / DRIFT_CELL), c1 = Math.floor(Math.max(ax, bx) / DRIFT_CELL);
+        const r0 = Math.floor(Math.min(az, bz) / DRIFT_CELL), r1 = Math.floor(Math.max(az, bz) / DRIFT_CELL);
+        for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) {
+          const k = c * 100003 + r;
+          let L = this.segs.get(k);
+          if (!L) this.segs.set(k, (L = []));
+          L.push(s);
+        }
+      }
+      this.polys.push(poly);
+    }
+    this.max = 48;
+    this.mesh = new THREE.InstancedMesh(makeLechuguinGeo(), world.mat.tree, this.max);
+    this.mesh.frustumCulled = false; // siempre están alrededor del jugador
+    this.mesh.visible = false;
+    this.mesh.castShadow = false;
+    this.mesh.receiveShadow = true;
+    const tint = new THREE.Color();
+    for (let i = 0; i < this.max; i++) {
+      this.mesh.setMatrixAt(i, M(0, -50, 0, 0, 0, 0));
+      this.mesh.setColorAt(i, tint.setHSL(0.27 + hash2(i, 3) * 0.06, 0.5, 0.82 + hash2(i, 9) * 0.18));
+    }
+    scene.add(this.mesh);
+    this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: 0.55 + hash2(i, 6) * 1.0, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
+    this.R = 280;
+    this.started = false;
+  }
+
+  inside(poly, x, z) {
+    if (x < poly.x0 || x > poly.x1 || z < poly.z0 || z > poly.z1) return false;
+    const p = poly.p;
+    let c = false;
+    for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+      const zi = p[i + 1], zj = p[j + 1];
+      if (zi > z !== zj > z && x < ((p[j] - p[i]) * (z - zi)) / (zj - zi) + p[i]) c = !c;
+    }
+    return c;
+  }
+
+  polyAt(x, z) {
+    for (const poly of this.polys) if (this.inside(poly, x, z)) return poly;
+    return null;
+  }
+
+  // corriente: a lo largo de las orillas cercanas, hacia río abajo; empuja hacia el centro si está muy cerca de la orilla
+  flow(it) {
+    const { x, z, poly } = it;
+    let fx = 0, fz = 0, dmin = 1e9, nx = 0, nz = 0;
+    const cx = Math.floor(x / DRIFT_CELL), cz = Math.floor(z / DRIFT_CELL);
+    const dx0 = poly.tx - x, dz0 = poly.tz - z;
+    for (let c = cx - 1; c <= cx + 1; c++) for (let r = cz - 1; r <= cz + 1; r++) {
+      const L = this.segs.get(c * 100003 + r);
+      if (!L) continue;
+      for (const s of L) {
+        const ex = s[2] - s[0], ez = s[3] - s[1], l2 = ex * ex + ez * ez;
+        const t = Math.max(0, Math.min(1, ((x - s[0]) * ex + (z - s[1]) * ez) / l2));
+        const d = Math.hypot(x - s[0] - ex * t, z - s[1] - ez * t);
+        const l = Math.sqrt(l2);
+        let tx = ex / l, tz = ez / l;
+        if (tx * dx0 + tz * dz0 < 0) { tx = -tx; tz = -tz; }
+        const w = s[6] === poly ? 1 / ((d + 25) * (d + 25)) : 0;
+        fx += tx * w; fz += tz * w;
+        if (d < dmin && s[6] === poly) { dmin = d; nx = s[4]; nz = s[5]; }
+      }
+    }
+    let l = Math.hypot(fx, fz);
+    if (l < 1e-9) { fx = dx0; fz = dz0; l = Math.hypot(fx, fz) || 1; }
+    fx /= l; fz /= l;
+    // lejos de la orilla, la corriente es más rápida
+    const v = it.sp * (0.55 + 0.45 * Math.min(1, dmin / 120));
+    it.vx = fx * v; it.vz = fz * v;
+    if (dmin < 14) { const k = (14 - dmin) * 0.06; it.vx += nx * k; it.vz += nz * k; }
+    return dmin;
+  }
+
+  spawn(it, px, pz, rMin) {
+    for (let k = 0; k < 6; k++) {
+      const a = Math.random() * Math.PI * 2, r = this.R * Math.sqrt(rMin + Math.random() * (1 - rMin));
+      const x = px + Math.cos(a) * r, z = pz + Math.sin(a) * r;
+      const poly = this.polyAt(x, z);
+      if (!poly) continue;
+      it.x = x; it.z = z; it.poly = poly; it.on = true; it.gen = (it.gen || 0) + 1;
+      if (this.flow(it) < 8) { it.on = false; continue; }
+      return true;
+    }
+    it.on = false;
+    return false;
+  }
+
+  update(dt, px, pz, t, q) {
+    const R = this.R;
+    let near = false;
+    for (const p of this.polys) if (px > p.x0 - R && px < p.x1 + R && pz > p.z0 - R && pz < p.z1 + R) { near = true; break; }
+    this.mesh.visible = near;
+    if (!near) { this.started = false; return; }
+    const n = q >= 2 ? this.max : q >= 1 ? 30 : 14;
+    this.mesh.count = n;
+    const first = !this.started;
+    this.started = true;
+    let spawned = 0;
+    for (let i = 0; i < n; i++) {
+      const it = this.items[i];
+      if (it.on) {
+        it.x += it.vx * dt; it.z += it.vz * dt;
+        it.yaw += it.spin * dt;
+        it.chk -= dt;
+        if (it.chk <= 0) {
+          it.chk = 0.5;
+          const far = Math.hypot(it.x - px, it.z - pz) > R * 1.15;
+          if (!far && !this.inside(it.poly, it.x, it.z)) it.poly = this.polyAt(it.x, it.z); // del Daule pasa al Guayas
+          if (far || !it.poly || this.flow(it) < 2) it.on = false;
+        }
+      }
+      // las nuevas aparecen lejos (fuera de cuadro); al empezar, en todo el círculo
+      if (!it.on && spawned < 4) { spawned++; this.spawn(it, px, pz, first ? 0 : 0.45); }
+      if (it.on) {
+        const y = 0.06 + 0.035 * Math.sin(t * 1.1 + it.ph);
+        this.mesh.setMatrixAt(i, M(it.x, y, it.z, it.sc * it.sx, it.sc, it.sc, it.yaw, 0.03 * Math.sin(t * 0.9 + it.ph), 0.03 * Math.cos(t * 0.8 + it.ph)));
+      } else this.mesh.setMatrixAt(i, M(0, -50, 0, 0, 0, 0));
+    }
+    if (first) for (let i = 0; i < n; i++) if (!this.items[i].on) this.spawn(this.items[i], px, pz, 0);
+    this.mesh.instanceMatrix.needsUpdate = true;
   }
 }

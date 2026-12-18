@@ -18,9 +18,10 @@ const sizes = [
 ];
 const spots = [
   { key: 'malecon-dia', q: 'en=perla&hora=10.5' },
-  { key: 'malecon-tarde', q: 'en=rotonda&hora=17.3' },
+  { key: 'malecon-tarde', q: 'en=perla&hora=17.3' },
   { key: 'malecon-noche', q: 'en=perla&hora=20.5' },
-  { key: 'daule-manglar', q: 'en=-304,-9938&hora=11' },
+  { key: 'daule-manglar', q: 'en=-277,-9950&hora=11' },
+  { key: 'babahoyo', q: 'en=2321,-7846&hora=10' },
   { key: 'estero-salado', q: 'en=estero&hora=15' },
   { key: 'guayas-sur', q: 'en=521,6033&hora=9' },
   { key: 'norte-orilla', q: 'en=772,-2799&hora=16.5' },
@@ -28,8 +29,8 @@ const spots = [
 
 for (const size of sizes) {
   for (const spot of spots) {
-    if (size.name === 'tel' && !['malecon-dia', 'malecon-noche', 'daule-manglar', 'estero-salado'].includes(spot.key)) continue;
-    if (size.name === 'baja' && !['malecon-dia', 'daule-manglar'].includes(spot.key)) continue;
+    if (size.name === 'tel' && !['malecon-dia', 'malecon-noche', 'daule-manglar', 'babahoyo', 'estero-salado'].includes(spot.key)) continue;
+    if (size.name === 'baja' && !['malecon-dia', 'daule-manglar', 'babahoyo'].includes(spot.key)) continue;
     const ctx = await browser.newContext(size);
     const page = await ctx.newPage();
     const errors = [];
@@ -46,7 +47,7 @@ for (const size of sizes) {
       await page.waitForTimeout(1500);
       const info = await page.evaluate(() => {
         const g = window.__gye, r = g.renderer.info;
-        return { calls: r.render.calls, triangles: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-' };
+        return { calls: r.render.calls, triangles: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', lechuguines: g.world.waterFx.drift ? g.world.waterFx.drift.items.filter((it) => it.on).length : -1 };
       });
       const file = `${prefix}${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}` });

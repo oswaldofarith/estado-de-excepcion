@@ -1,7 +1,8 @@
 // Prueba rápida del agua y el manglar (water.js, shore.json) en Node, con three instalado.
 // Uso: node pipeline/smoke-water.mjs
 import fs from 'node:fs';
-import { makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, makeLampReflections } from '../src/water.js';
+import * as THREE from 'three';
+import { makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, makeLampReflections, makeLechuguinGeo, Drift } from '../src/water.js';
 
 let fail = 0;
 const ok = (c, msg) => { console.log((c ? 'bien  ' : 'FALLA ') + msg); if (!c) fail++; };
@@ -64,6 +65,32 @@ ok(shore.polys.some((p) => p.n === 'Río Daule' && p.s.length) && shore.polys.so
 // 6. no hay lanchas nuevas: water.js no arma barcos
 const src = fs.readFileSync('src/water.js', 'utf8');
 ok(!/lancha|boat|barco/i.test(src.replace(/no hay lanchas|sin lanchas/gi, '')), 'water.js no agrega lanchas');
+
+// 7. lechuguines: balsa liviana que flota al ras del agua y baja con la corriente
+const lg = makeLechuguinGeo();
+lg.computeBoundingBox();
+ok(noNaN(lg) && lg.index.count / 3 <= 500, `lechuguín: ${lg.index.count / 3} triángulos (máx 500)`);
+ok(lg.boundingBox.min.y > -0.2 && lg.boundingBox.max.y < 1.5, `lechuguín: alto ${lg.boundingBox.min.y.toFixed(2)}..${lg.boundingBox.max.y.toFixed(2)} m`);
+{
+  // río recto de 400 m de ancho que corre de norte (z = -3000) a sur (z = 3000)
+  const fakeWorld = { mat: { tree: new THREE.MeshLambertMaterial({ vertexColors: true }) } };
+  const scene = { add() {} };
+  const d = new Drift(fakeWorld, scene, [{ p: [-200, -3000, 200, -3000, 200, 3000, -200, 3000] }]);
+  d.update(0.016, 0, 0, 0, 2);
+  const on = () => d.items.filter((it) => it.on);
+  const n0 = on().length;
+  ok(n0 >= 30, `lechuguines en el río: ${n0} de ${d.max}`);
+  const start = new Map(on().map((it) => [it, [it.z, it.gen]]));
+  for (let k = 0; k < 600; k++) d.update(0.05, 0, 0, k * 0.05, 2); // 30 s
+  // (las que se fueron lejos se reponen; se miden las que siguen siendo las mismas)
+  const kept = on().filter((it) => start.has(it) && start.get(it)[1] === it.gen);
+  const dz = kept.reduce((a, it) => a + it.z - start.get(it)[0], 0) / Math.max(1, kept.length);
+  ok(kept.length > 5 && dz > 10, `bajan con la corriente: ${dz.toFixed(1)} m en 30 s (${kept.length} balsas)`);
+  ok(on().every((it) => Math.abs(it.x) < 200), 'siguen dentro del río');
+  const d2 = new Drift(fakeWorld, scene, [{ p: [-200, -3000, 200, -3000, 200, 3000, -200, 3000] }]);
+  d2.update(0.016, 5000, 0, 0, 2);
+  ok(!d2.mesh.visible, 'lejos del río no se dibujan');
+}
 
 if (fail) { console.error(`${fail} fallas`); process.exit(1); }
 console.log('todo bien');

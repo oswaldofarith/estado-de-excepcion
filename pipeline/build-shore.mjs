@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DATA = path.resolve('public/data');
-const RIVER = /Guayas|Daule/i; // igual que RIVER_RE de world.js (el Babahoyo va como estero)
+const RIVER = /^R[ií]o (Guayas|Daule)\b/i; // igual que RIVER_RE de world.js (el Babahoyo va como estero)
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road', 'pedestrian', 'footway']);
 const ROAD_R = 60; // a menos de esto de una calle o paseo, la orilla es malecón
 const BUILD_R = 40; // a menos de esto de una casa, también

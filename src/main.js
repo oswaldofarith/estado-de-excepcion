@@ -320,7 +320,7 @@ function frame(now) {
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
   world.roofMat.emissiveIntensity = NIGHT.value * 1.1;
   look.update(dt, daynight);
-  world.waterFx.update(dt, daynight, sun, look.wind); // olas, reflejos y faroles en el agua (water.js)
+  world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay);
   player.update(dt);
   traffic.update(dt, player);

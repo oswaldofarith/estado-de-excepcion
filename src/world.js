@@ -24,10 +24,12 @@ const GROUND = new THREE.Color(COL.ground), GROUND_HILL = new THREE.Color(COL.gr
 const AREA_Y = { campus: 0.025, airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
 // ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla.
 // En los tramos del Guayas y el Daule sin calles ni casas (shore.json) va manglar en vez de malecón.
-const RIVER_RE = /Guayas|Daule/i;
+const RIVER_RE = /^R[ií]o (Guayas|Daule)\b/i;
+// ríos de llanura, turbios y con lechuguines que bajan con la corriente (el Babahoyo no tiene malecón aquí: va como estero)
+const MUDDY_RE = /^R[ií]o (Guayas|Daule|Babahoyo)\b/i;
 const LAKE_RE = /Lago|Laguna|Piscina/i; // lagos con nombre: agua quieta, sin manglar
-// tinte del agua: el Guayas y el Daule turbios (café verdoso), los esteros verde oscuro, lagunas más claras
-const TINT = { river: new THREE.Color('#c9bf9f'), estero: new THREE.Color('#a3b79c'), pond: new THREE.Color('#e6eeee') };
+// color del agua: los ríos turbios (café con leche), los esteros verde oliva turbio; en lagunas y piscinas es tinte sobre el azul
+const TINT = { river: new THREE.Color('#7a6845'), estero: new THREE.Color('#5a5f3e'), pond: new THREE.Color('#e6eeee') };
 const MANGLE_TINT = [new THREE.Color('#ffffff'), new THREE.Color('#e4ecd8'), new THREE.Color('#f4f8e6'), new THREE.Color('#d6e0cc'), new THREE.Color('#fff8e8')];
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -211,7 +213,7 @@ export class World {
     const rail = new Builder();
     const railC = new THREE.Color('#ece9e2');
     const foam = new ShoreBuilder();
-    const rough = [];
+    const rough = [], turb = [], driftPolys = [];
     this.riverEdge = [];
     this.riverSegs = new Map();
     this.waterBoxes = [];
@@ -241,10 +243,14 @@ export class World {
       const lake = !!w.n && LAKE_RE.test(w.n);
       const estero = !big && n > 40 && !lake;
       const v0 = b.count;
-      addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, big ? TINT.river : estero ? TINT.estero : TINT.pond);
+      const muddy = !!w.n && MUDDY_RE.test(w.n);
+      if (muddy) driftPolys.push({ p: w.p });
+      addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, muddy ? TINT.river : estero ? TINT.estero : TINT.pond);
       // oleaje: el río picado, el estero manso, las lagunas casi quietas
-      const r = big ? 1 : estero ? (pond ? 0.45 : 0.6) : 0.3;
-      for (let k = v0; k < b.count; k++) rough.push(r);
+      const r = big ? 1 : muddy ? 0.8 : estero ? (pond ? 0.45 : 0.6) : 0.3;
+      // turbio: ríos y esteros; lagos con nombre y piscinas quedan azules
+      const tb = muddy || (estero && !pond) ? 1 : estero ? 0.7 : 0;
+      for (let k = v0; k < b.count; k++) { rough.push(r); turb.push(tb); }
       this.waterPolys.push(w.p);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (let i = 0; i < w.p.length; i += 2) { x0 = Math.min(x0, w.p[i]); x1 = Math.max(x1, w.p[i]); z0 = Math.min(z0, w.p[i + 1]); z1 = Math.max(z1, w.p[i + 1]); }
@@ -307,6 +313,7 @@ export class World {
     });
     const geo = b.build();
     geo.setAttribute('aRough', new THREE.Float32BufferAttribute(rough, 1));
+    geo.setAttribute('aTurb', new THREE.Float32BufferAttribute(turb, 1));
     const mesh = new THREE.Mesh(geo, this.mat.water);
     mesh.receiveShadow = true;
     this.scene.add(mesh);
@@ -318,6 +325,7 @@ export class World {
     // reflejo de los faroles del malecón y el tiempo de las olas (main.js llama a waterFx.update)
     this.waterFx = new WaterFX(this, this.scene);
     this.waterFx.addLampReflections(this.riverEdge);
+    this.waterFx.addDrift(driftPolys);
     // reparte el manglar por chunk
     this.placeMangrove();
   }
