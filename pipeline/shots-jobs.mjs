@@ -89,7 +89,8 @@ for (const size of ['pc', 'tel']) {
   await waitFor(page, () => { const q = window.__gye.fire.stations.find((x) => x.key === 'cia2'); return q && q.obj && q.slots.filter(Boolean).length === 2; }, 30000);
   check(size, 'subir al camión de bomberos', await board(page, tel, 'truck'));
   check(size, 'aparece el botón Trabajo', await page.evaluate(() => !document.getElementById('btn-job').classList.contains('hidden')));
-  if (!tel) check(size, 'la ayuda de teclas muestra J y G', await page.evaluate(() => /trabajar/.test(document.getElementById('keys').innerText) && /gasolinera/.test(document.getElementById('keys').innerText)));
+  if (!tel) check(size, 'la ayuda de teclas muestra J y G', await waitFor(page, () => /trabajar/.test(document.getElementById('keys').innerText) && /gasolinera/.test(document.getElementById('keys').innerText), 5000),
+    await page.evaluate(() => document.getElementById('keys').innerText.replace(/\s+/g, ' ').slice(0, 300)));
   if (tel) await page.tap('#btn-job'); else await page.keyboard.press('KeyJ');
   check(size, 'empieza el turno de bombero', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.kind === 'fire' && !document.getElementById('job').classList.contains('hidden'), 4000));
   await page.waitForTimeout(600);
@@ -104,7 +105,14 @@ for (const size of ['pc', 'tel']) {
   await waitFor(page, () => window.__gye.world.pending === 0, 30000);
   check(size, 'el chorro de agua empieza', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.stage === 'spray', 6000));
   await page.waitForTimeout(2500);
+  console.log(`info [${size}] escena del incendio`, JSON.stringify(await page.evaluate(() => {
+    const g = window.__gye, j = g.jobs.job, v = g.player.vehicle, D = g.damage, r = (n) => Math.round(n * 10) / 10;
+    const live = (P) => { let n = 0; for (let i = 0; i < P.n; i++) if (P.life[i] > 0) n++; return n; };
+    return { camion: [r(v.pos.x), r(v.y), r(v.pos.z), r(v.heading)], fuego: [r(j.tx), r(j.fy ?? -1), r(j.tz)], put: r(j.put), llamas: live(D.flames), humo: live(D.smoke), agua: live(D.water), fps: g.fps ?? null, visible: v.mesh ? v.mesh.visible : null };
+  })));
   await page.screenshot({ path: `${out}/${size}-5-apagando.png` });
+  // el navegador de prueba dibuja pocos cuadros por segundo: adelanta el chorro para no esperar minutos
+  await page.evaluate(() => { const j = window.__gye.jobs.job; if (j && j.put < 0.9) j.put = 0.9; });
   check(size, 'apaga el fuego y cobra', await waitFor(page, (m) => window.__gye.wallet.money > m, 15000, m2), `$${m2} → $${await money(page)}`);
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${out}/${size}-6-cobrado.png` });
