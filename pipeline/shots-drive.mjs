@@ -172,6 +172,32 @@ async function play(size, viewport, phone) {
     const st = await page.evaluate(() => { window.__tkStop = true; const T = window.__truck; return { d: Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z), after: window.__tk.after, alive: window.__gye.traffic.vehicles.includes(T) }; });
     check(size, 'el recolector sigue su recorrido después de recoger', goes, `recorrió ${st.d.toFixed(0)} m, ${st.after.toFixed(0)} m después de la parada${st.alive ? '' : ' (ya no está)'}`);
   }
+  // ---- un carro hecho pedazos arde cada vez más y explota ----
+  const burnOk = await page.evaluate(() => {
+    const g = window.__gye, p = g.player, ref = p.vehicle || p;
+    const h = p.vehicle ? p.vehicle.heading : p.heading, fx = Math.cos(h), fz = Math.sin(h);
+    const B = new g.ownCar.constructor(g.world, 'm_kia_rio', ref.pos.x + fx * 16, ref.pos.z + fz * 16, h + 0.6);
+    B.driver = null;
+    g.traffic.addVehicle(B);
+    g.damage.hurt(B, 1);
+    if (!B.fire) return null;
+    B.fire.t = 12; B.fire.boomAt = 20; // ya ardiendo, para no esperar medio minuto
+    window.__burn = B;
+    window.__booms = 0;
+    const prev = g.damage.onEvent;
+    g.damage.onEvent = (t, v, d) => { if (t === 'boom') window.__booms++; prev && prev(t, v, d); };
+    return { dead: B.dead };
+  });
+  check(size, 'un carro hecho pedazos queda sin motor y se incendia', !!burnOk && burnOk.dead);
+  if (burnOk) {
+    await waitFor(page, () => window.__burn.fire.t > 15, 30000);
+    await shot(page, `${out}/${size}-incendio.png`);
+    const boomed = await waitFor(page, () => window.__burn.fire.boomed, 40000);
+    await page.waitForTimeout(700);
+    await shot(page, `${out}/${size}-explosion.png`);
+    const st = await page.evaluate(() => ({ booms: window.__booms, burnt: !!window.__burn.burnt }));
+    check(size, 'el fuego termina en explosión y queda la carcasa quemada', boomed && st.booms >= 1 && st.burnt, `explosiones ${st.booms}`);
+  }
   // ---- de noche: luces rotas ----
   if (!phone && hasCar) {
     await page.evaluate(() => { const d = window.__gye.daynight; for (let i = 0; i < 9; i++) d.skip(1); });

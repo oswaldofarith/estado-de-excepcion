@@ -217,6 +217,8 @@ export class Vehicle {
     this.sliding = false; // derrapando: se pasó del agarre lateral
     this.rollVis = 0;
     this.damage = 0; // 0 sano .. 1 destrozado (lo lleva damage.js)
+    this.dead = false; // sin motor: quedó destrozado (damage.js)
+    this.fire = null; // en llamas: { t, i, boomAt, boomed } (damage.js)
     this.pull = 0; // tiro del volante por una rueda golpeada
     this.hit = null; // último golpe: { imp, x, z, nx, nz } (lo consume damage.js)
     this.el = null; // paso a desnivel o túnel en el que va (lo maneja elevated.js)
@@ -236,7 +238,16 @@ export class Vehicle {
     const real = this.driver === 'player';
     const hv = real ? handling(t) : null;
     // un motor golpeado rinde menos
-    const sick = real ? Math.max(0, this.damage - 0.4) / 0.6 : 0;
+    const sick = real ? Math.min(1, Math.max(0, this.damage - 0.5) / 0.38) : 0;
+    // destrozado: el motor ya no arranca (se puede seguir girando y frenando mientras rueda);
+    // muy golpeado: falla y se corta a ratos
+    this.wantThrottle = throttle;
+    if (this.dead) throttle = 0;
+    else if (real && this.damage > 0.72) {
+      this.misT = (this.misT || 0) - dt;
+      if (this.misT <= 0) { this.misT = 0.12 + Math.random() * 0.45; this.mis = Math.random() < (this.damage - 0.62) * 1.6; }
+      if (this.mis && throttle > 0) throttle *= 0.12;
+    } else this.mis = false;
     const max = t.max * (1 - 0.3 * sick), acc = t.acc * (1 - 0.25 * sick);
     // el volante no salta: gira rápido hacia donde se pide y vuelve al centro todavía más rápido
     const back = Math.abs(steer) < Math.abs(this.steerIn) || Math.sign(steer) !== Math.sign(this.steerIn);

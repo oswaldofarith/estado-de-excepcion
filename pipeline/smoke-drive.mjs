@@ -4,6 +4,8 @@
 //   acelerando más rápido que uno a gasolina del mismo tipo.
 // - daño: un choque abolla solo ese carro (copia su geometría), no deja NaN, rompe la luz de ese lado y al
 //   quitar el carro vuelve la geometría compartida.
+// - aguante: los toques leves casi no dañan, un choque a 120 km/h deja el carro sin motor; el carro hecho
+//   pedazos se incendia, el fuego crece y explota, empuja y daña lo de al lado.
 // - conductor: sale, protesta o huye; si hay policía cerca y corre a avisar, sube la alerta una sola vez.
 // node pipeline/smoke-drive.mjs
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
@@ -155,6 +157,56 @@ const dmg = new Damage(scene, false);
   console.log('carros de la IA abollados a la vez (máx 12):', dmg.stats().dented);
   if (dmg.stats().dented > 12) fail('demasiadas copias de geometría');
   for (const v of many) { dmg.release(v); releaseCarMesh(v); }
+}
+
+// ---------- aguante, motor muerto, fuego que crece y explosión ----------
+{
+  const d2 = new Damage(new THREE.Scene(), false);
+  const events = [];
+  d2.onEvent = (type) => events.push(type);
+  const hitFront = (v, imp) => { v.bump(imp, v.pos.x + v.t.L / 2, v.pos.z, -1, 0); d2.update(dt, [v], { vehicle: v, pos: v.pos }); };
+  // diez toques a unos 25 km/h: abollado, pero lejos de dañarse en serio
+  const a = car(sedan, 0);
+  for (let k = 0; k < 10; k++) hitFront(a, 7);
+  // dos choques a 50 km/h: golpeado y sigue andando
+  const b = car(sedan, 0);
+  hitFront(b, 14); hitFront(b, 14);
+  // un choque a 120 km/h: destrozado de una vez
+  const c = car(sedan, 0);
+  hitFront(c, 33);
+  console.log(`daño: 10 toques a 25 km/h ${a.damage.toFixed(2)} · 2 choques a 50 km/h ${b.damage.toFixed(2)} · 1 choque a 120 km/h ${c.damage.toFixed(2)}`);
+  if (a.damage > 0.35 || a.dead) fail('los toques leves dañan demasiado');
+  if (b.dead || b.fire) fail('dos choques a 50 km/h dejan el carro inservible');
+  if (!c.dead || !events.includes('dead')) fail('un choque a 120 km/h no deja el carro destrozado');
+  // destrozado: no arranca
+  c.vel.x = c.vel.z = 0;
+  for (let k = 0; k < 120; k++) c.drive(dt, 1, 0, false);
+  console.log(`carro destrozado con el acelerador a fondo 2 s: ${c.absSpeed.toFixed(2)} m/s`);
+  if (c.absSpeed > 0.3) fail('el carro destrozado sigue andando');
+  if (!c.fire) fail('el carro hecho pedazos no se incendia');
+  // el fuego crece y al final explota, empujando y dañando al carro de al lado
+  const n = new Vehicle(world, sedan, 0, 4, 0); n.driver = null;
+  const g0 = c.mesh.userData.body.material;
+  let boomT = null, early = 0, late = 0;
+  const far = { vehicle: null, pos: { x: 40, z: 0 } };
+  for (let t = 0; t < 60; t += dt) {
+    d2.update(dt, [c, n], far);
+    const alive = d2.flames.life.reduce((s, l) => s + (l > 0), 0);
+    if (c.fire.t > 2 && c.fire.t < 4) early = Math.max(early, alive);
+    if (!c.fire.boomed && c.fire.t > 18 && c.fire.t < 20) late = Math.max(late, alive);
+    if (boomT === null && c.fire.boomed) boomT = t;
+  }
+  console.log(`llamas: ${early} al prender, ${late} a los 20 s · explota a los ${boomT === null ? '—' : boomT.toFixed(0)} s · carro vecino daño ${n.damage.toFixed(2)}, empujado a ${Math.hypot(n.vel.x, n.vel.z).toFixed(1)} m/s`);
+  if (!events.includes('fire')) fail('no avisó que el carro prendió');
+  if (!(late > early * 1.8)) fail('el fuego no crece con el tiempo');
+  if (boomT === null || boomT < 25 || boomT > 50) fail('el carro en llamas no explota a su tiempo');
+  if (!events.includes('boom')) fail('no avisó la explosión');
+  if (n.damage < 0.15 || Math.hypot(n.vel.x, n.vel.z) < 1) fail('la explosión no empuja ni daña lo que está cerca');
+  if (c.mesh.userData.body.material === g0) fail('la carcasa no quedó quemada');
+  for (const arr of [d2.flames.pos, d2.flames.size, d2.smoke.pos]) if (arr.some((x) => !Number.isFinite(x))) fail('partículas del fuego con NaN');
+  d2.release(c);
+  if (c.mesh.userData.body.material !== g0) fail('al quitar el carro quemado no vuelve su material');
+  for (const v of [a, b, c, n]) { d2.release(v); releaseCarMesh(v); }
 }
 
 // ---------- conductor que se baja ----------

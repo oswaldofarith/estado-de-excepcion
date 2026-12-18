@@ -184,6 +184,21 @@ async function boot() {
   carjack = new Carjack(scene, world, traffic, police);
   player.carjack = carjack;
   traffic.onRemove = (v) => damage.release(v);
+  // carro destrozado, en llamas o que explota: aviso, sonido y sacudón de cámara
+  damage.onEvent = (type, v, d) => {
+    if (type === 'fire' && v === player.vehicle) hud.toast('<b>¡Tu carro se está quemando!</b>Bájate y aléjate antes de que explote.', 5);
+    if (type === 'dead' && v === player.vehicle) hud.toast('<b>El motor no da más</b>El carro quedó destrozado: bájate y busca otro.', 4);
+    if (type === 'boom') {
+      sound.boom(d);
+      if (d < 70) { const sk = 2.6 * (1 - d / 70); if (sk > shake) { shake = sk; shakeDir.set(0, 0); } }
+      // si el jugador seguía adentro, la explosión lo saca
+      if (v === player.vehicle) { v.vel.x = v.vel.z = 0; player.toggleCar(); }
+      else if (!player.vehicle && d < 9 && d > 0.1) {
+        const k = (9 - d) * 0.35;
+        player.pos.x += ((player.pos.x - v.pos.x) / d) * k; player.pos.z += ((player.pos.z - v.pos.z) / d) * k;
+      }
+    }
+  };
   // algunos carros estacionados cerca
   for (let i = 0; i < 4; i++) {
     const pe = randomEdgeAround(spawn.x, spawn.z, 15, 90, (e) => e.drive && !e.major && e.t !== 'service');
@@ -329,9 +344,9 @@ function frame(now) {
   if (player.vehicle !== lastVeh) {
     lastVeh = player.vehicle;
     const ml = lastVeh && modelLabel(lastVeh);
-    if (ml) hud.toast(`<b>${ml.name}</b>${ml.kind}`, 3);
+    if (ml) hud.toast(`<b>${ml.name}</b>${lastVeh.dead ? 'Destrozado: el motor no arranca' : ml.kind}`, 3);
   }
-  sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world), near: traffic.nearestAudible(player.pos.x, player.pos.z) });
+  sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world), near: traffic.nearestAudible(player.pos.x, player.pos.z), burn: damage.nearFire });
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);

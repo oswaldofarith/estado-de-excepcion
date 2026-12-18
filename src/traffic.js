@@ -387,6 +387,12 @@ export class Traffic {
     for (let i = this.vehicles.length - 1; i >= 0; i--) {
       const v = this.vehicles[i];
       const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
+      // un carro de la IA que quedó destrozado se detiene y su conductor se baja
+      if (v.driver === 'ai' && v.dead && !v.metro && !v.route) {
+        v.driver = null; v.ai = null;
+        const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+        this.spawnDriverOut(v.pos.x + fz * (v.t.W / 2 + 1.2), v.pos.z - fx * (v.t.W / 2 + 1.2));
+      }
       if (v.driver === 'ai') {
         const alive = v.route ? this.life.driveRoute(v, dt, player) : this.updateAI(v, dt, player);
         if (!alive || d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > 60)) this.removeVehicle(v);

@@ -151,8 +151,36 @@ export class CityAudio {
     this.blip({ type: 'triangle', f0: 120, f1: 45, dur: 0.25, vol: v * 0.5 });
   }
 
+  // un carro que explota: estruendo grave y ruido que se apaga (más bajo de lejos)
+  boom(dist) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const k = clamp(1 - dist / 260, 0.05, 1);
+    const src = ctx.createBufferSource(); src.buffer = this.brown;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass';
+    f.frequency.setValueAtTime(1800 * k + 200, t); f.frequency.exponentialRampToValueAtTime(90, t + 1.6);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(2.6 * k, t); g.gain.exponentialRampToValueAtTime(0.001, t + 2.2);
+    src.connect(f).connect(g).connect(this.master);
+    src.start(t, Math.random()); src.stop(t + 2.3);
+    this.blip({ type: 'sine', f0: 95, f1: 28, dur: 1.1, vol: 0.9 * k });
+    this.blip({ type: 'triangle', f0: 60, f1: 22, dur: 1.6, vol: 0.5 * k, at: 0.05 });
+  }
+
+  // motor que no arranca: el arranque gira, tose y se apaga; un eléctrico solo pita su aviso
+  crank(ev) {
+    if (ev) {
+      this.blip({ type: 'sine', f0: 880, f1: 880, dur: 0.16, vol: 0.05 });
+      this.blip({ type: 'sine', f0: 660, f1: 660, dur: 0.22, vol: 0.05, at: 0.22 });
+      return;
+    }
+    for (let i = 0; i < 5; i++) this.blip({ type: 'sawtooth', f0: 72 + Math.random() * 8, f1: 48, dur: 0.12, vol: 0.09, at: i * 0.14, filter: 520 });
+    this.blip({ type: 'square', f0: 110, f1: 40, dur: 0.18, vol: 0.06, at: 0.75, filter: 400 });
+    this.blip({ type: 'triangle', f0: 900, f1: 700, dur: 0.05, vol: 0.03, at: 0.95 }); // tintineo de algo suelto
+  }
+
   // h: 0 a 24; nearRiver en metros
-  update(dt, { vehicle, night, nearRiver, near }) {
+  update(dt, { vehicle, night, nearRiver, near, burn }) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime, S = (p, v, k = 0.08) => p.setTargetAtTime(v, t, k);
 
@@ -173,18 +201,29 @@ export class CityAudio {
       S(this.o1.frequency, f, 0.06);
       S(this.o2.frequency, f / 2, 0.06);
       S(this.engF.frequency, (170 + rpm * 520 + load * 380) * (snd.v8 ? 0.8 : 1), 0.1);
-      S(this.eng.gain, electric ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.v8 ? 1.35 : snd.rough ? 1.1 : 1), electric ? 0.25 : 0.12);
-      S(this.intake.g.gain, electric ? 0 : load * rpm * 0.03, 0.12);
+      // destrozado: el motor está apagado; al pisar, el arranque gira y no prende
+      const dead = !!vehicle.dead, dmg = vehicle.damage || 0;
+      const sput = !dead && dmg > 0.72 && vehicle.mis ? 0.25 : 1; // falla: el motor se corta a ratos
+      this.crankT = (this.crankT || 0) - dt;
+      if (dead && (vehicle.wantThrottle || 0) > 0.2 && this.crankT <= 0) { this.crank(snd.ev); this.crankT = snd.ev ? 1.6 : 1.4; }
+      // golpeteo y ruido metálico de un motor muy golpeado
+      this.knockT = (this.knockT || 0) - dt;
+      if (!dead && !electric && dmg > 0.72 && this.knockT <= 0) {
+        this.knockT = 0.08 + (1 - load) * 0.25 + Math.random() * 0.12;
+        this.blip({ type: 'square', f0: 140 + rpm * 120, f1: 70, dur: 0.05, vol: 0.018 + load * 0.02, filter: 900 });
+      }
+      S(this.eng.gain, electric || dead ? 0 : (0.03 + load * 0.045 + rpm * 0.02) * (snd.v8 ? 1.35 : snd.rough ? 1.1 : 1) * sput, electric ? 0.25 : 0.05);
+      S(this.intake.g.gain, electric || dead ? 0 : load * rpm * 0.03 * sput, 0.12);
       S(this.intake.f.frequency, 260 + rpm * 700, 0.1);
       const v = clamp(sp / 30, 0, 1.3);
       S(this.road.g.gain, v * 0.045, 0.2);
       S(this.road.f.frequency, 260 + v * 260, 0.2);
       S(this.wind.g.gain, v * v * 0.018, 0.2);
-      const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + load * 0.012 : 0;
+      const wv = electric ? clamp(sp / 30, 0, 1) * 0.035 + (dead ? 0 : load * 0.012) : 0;
       S(this.whine.gain, wv, 0.12);
       S(this.w1.frequency, (260 + sp * 34) * (snd.p || 1), 0.05);
       S(this.w2.frequency, (520 + sp * 68) * (snd.p || 1), 0.05);
-      S(this.rough.g.gain, electric ? 0 : (snd.rough || 0) * (0.022 + load * 0.035), 0.1);
+      S(this.rough.g.gain, electric || dead ? 0 : ((snd.rough || 0) + clamp((dmg - 0.55) * 3, 0, 1) * 0.9) * (0.022 + load * 0.035), 0.1);
       S(this.rough.f.frequency, 120 + rpm * 260, 0.08);
       // llantas
       const slip = vehicle.slip || 0;
@@ -218,6 +257,17 @@ export class CityAudio {
       S(this.pass.gain, 0, 0.3); S(this.passTire.g.gain, 0, 0.3); S(this.passWhine.gain, 0, 0.3);
     }
     S(this.horn.gain, this.hornOn ? 0.12 : 0, 0.015);
+
+    // un carro ardiendo cerca: crepitar del fuego, más seguido cuanto más arde
+    if (burn && burn.d < 70) {
+      this.crackT = (this.crackT || 0) - dt;
+      if (this.crackT <= 0) {
+        const k = clamp(1 - burn.d / 70, 0, 1) * (0.3 + burn.i);
+        this.crackT = 0.04 + Math.random() * (0.3 - burn.i * 0.22);
+        this.blip({ type: 'square', f0: 1400 + Math.random() * 2400, f1: 500, dur: 0.02 + Math.random() * 0.03, vol: 0.03 * k, filter: 3500 });
+        if (Math.random() < 0.15) this.blip({ type: 'triangle', f0: 120, f1: 60, dur: 0.25, vol: 0.05 * k });
+      }
+    }
 
     // ---- ambiente ----
     S(this.city.g.gain, 0.16 - night * 0.08, 0.5);

@@ -1,5 +1,8 @@
 // Daño visible de los carros: abolladuras donde fue el golpe, pintura raspada, faros y luces de atrás
 // rotos con vidrios que saltan, chispas al chocar y humo del capó cuando el carro ya está muy golpeado.
+// Los golpes leves casi no dañan; un choque fuerte (de 100 km/h para arriba) deja el carro destrozado
+// y sin motor. Solo un carro hecho pedazos se incendia: arde poco al principio, cada vez más fuerte,
+// y a la media minuto explota, empuja lo que tiene cerca y queda la carcasa quemada.
 // Pensado para el celular: la geometría de un carro solo se copia cuando se abolla (máximo unos pocos
 // a la vez) y todo el humo y las chispas se dibujan con dos llamadas.
 import * as THREE from 'three';
@@ -9,6 +12,9 @@ const MAX_DENTED = 12; // carros abollados con geometría propia a la vez (el de
 const coverMat = new THREE.MeshLambertMaterial({ color: '#1d1f22' }); // faro roto: vidrio oscuro
 const _box = new THREE.BoxGeometry(1, 1, 1);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// umbrales del daño (0 sano .. 1 hecho pedazos)
+export const SMOKE = 0.55, SPUTTER = 0.72, DEAD = 0.88, BURN = 0.98;
+const charMat = new THREE.MeshLambertMaterial({ color: '#1c1a18' }); // carrocería quemada
 
 // ---------- partículas: humo (mezcla normal) y chispas/vidrios (aditivas) ----------
 const VERT = `
@@ -87,7 +93,11 @@ export class Damage {
     this.lowSpec = lowSpec;
     this.smoke = new Pool(scene, lowSpec ? 90 : 160, false);
     this.sparks = new Pool(scene, lowSpec ? 70 : 120, true);
+    this.flames = new Pool(scene, lowSpec ? 140 : 260, true);
     this.dented = new Set();
+    this.burning = new Set();
+    this.nearFire = null; // el fuego más cercano al jugador, para el sonido { d, i }
+    this.onEvent = null; // (tipo, carro, dato): 'dead' | 'fire' | 'boom'
     this.t = 0;
   }
 
@@ -97,6 +107,7 @@ export class Damage {
     const s = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     this.smoke.mat.uniforms.uScale.value = s;
     this.sparks.mat.uniforms.uScale.value = s;
+    this.flames.mat.uniforms.uScale.value = s;
   }
 
   update(dt, vehicles, player) {
@@ -108,17 +119,43 @@ export class Damage {
         v.hit = null;
         if (hit.imp > 3.5 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 140)) this.apply(v, hit, v === pv);
       }
-      if (v.damage > 0.42 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 110)) this.smokeFrom(v, dt);
+      if (v.damage > SMOKE && !v.fire && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 110)) this.smokeFrom(v, dt);
+    }
+    // los que se están quemando (aunque el tráfico ya los haya quitado, se dejan de seguir)
+    this.nearFire = null;
+    for (const v of this.burning) {
+      if (!vehicles.includes(v)) { this.burning.delete(v); continue; }
+      this.burn(v, dt, vehicles, player);
+      const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
+      if (!v.fire.out && (!this.nearFire || d < this.nearFire.d)) this.nearFire = { d, i: v.fire.boomed ? 0.4 : v.fire.i };
     }
     this.smoke.update(dt);
     this.sparks.update(dt);
+    this.flames.update(dt);
+  }
+
+  // suma daño a un carro y decide si se queda sin motor o se incendia
+  hurt(v, add) {
+    const before = v.damage || 0;
+    v.damage = Math.min(1, before + add);
+    if (!v.dead && v.damage >= DEAD) {
+      v.dead = true;
+      if (this.onEvent) this.onEvent('dead', v);
+    }
+    if (!v.fire && v.damage >= BURN) {
+      // no prende al instante: unos segundos de humo negro y después las llamas
+      v.fire = { t: -(3 + Math.random() * 4), i: 0, boomAt: 26 + Math.random() * 10, boomed: false, out: false, acc: 0, sacc: 0 };
+      this.burning.add(v);
+    }
   }
 
   // un golpe: cuánto daño suma y dónde se abolla
   apply(v, hit, isPlayer) {
-    const sev = clamp((hit.imp - 3.5) / 14, 0, 1);
+    // los toques y golpes leves casi no suman; pasado unos 60 km/h el daño sube rápido, y un choque de
+    // 100 km/h o más deja cualquier carro sin motor de una vez
+    const sev = clamp((hit.imp - 4) / 16, 0, 1);
     const m = v.t.mass || 1;
-    v.damage = Math.min(1, (v.damage || 0) + (0.05 + sev * 0.34) / Math.pow(m, 0.3));
+    this.hurt(v, (0.012 + 0.2 * Math.pow(sev, 1.6) + Math.max(0, hit.imp - 17) * 0.06) / Math.pow(m, 0.3));
     // chispas en el punto del golpe
     const y = v.y + 0.6;
     const n = Math.round((this.lowSpec ? 5 : 9) * (0.4 + sev));
@@ -237,21 +274,111 @@ export class Damage {
   // humo del capó: gris claro cuando el carro está golpeado, negro y con llamitas cuando ya no da más
   smokeFrom(v, dt) {
     const d = v.damage;
-    v._smk = (v._smk || 0) + dt * (2 + (d - 0.42) * 26) * (this.lowSpec ? 0.6 : 1);
+    v._smk = (v._smk || 0) + dt * (1.5 + (d - SMOKE) * 26) * (this.lowSpec ? 0.6 : 1);
     if (v._smk < 1) return;
     v._smk = 0;
     const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
     const fwd = v.t.L / 2 - Math.min(1.1, v.t.L * 0.2);
     const x = v.pos.x + ch * fwd, z = v.pos.z + sh * fwd, y = v.y + Math.min(v.t.H, 1.3);
-    const dark = clamp((d - 0.55) / 0.4, 0, 1);
+    const dark = clamp((d - SPUTTER) / (BURN - SPUTTER), 0, 1);
     const c = 0.72 - dark * 0.6;
     // el humo se queda atrás cuando el carro avanza
     this.smoke.emit(x, y, z, -v.vel.x * 0.25 + (Math.random() - 0.5), 1.6 + Math.random(), -v.vel.z * 0.25 + (Math.random() - 0.5),
-      0.9 + d, 2.4 + d * 1.5, 1.3 + d, c, c, c * 0.98, 0.42 + dark * 0.25, 0.9, -0.4);
-    if (d > 0.86 && Math.random() < 0.6) {
+      0.9 + d, 2.4 + d * 1.5, 1.3 + d, c, c, c * 0.98, 0.32 + dark * 0.35, 0.9, -0.4);
+    if (d > 0.93 && Math.random() < 0.6) {
       this.sparks.emit(x + (Math.random() - 0.5) * 0.6, y - 0.1, z + (Math.random() - 0.5) * 0.6, -v.vel.x * 0.2, 1.5 + Math.random() * 1.5, -v.vel.z * 0.2,
         0.7, -0.6, 0.35 + Math.random() * 0.25, 1, 0.45 + Math.random() * 0.25, 0.08, 0.9, 1.5, -1);
     }
+  }
+
+  // un carro en llamas: el fuego crece con el tiempo y al final explota
+  burn(v, dt, vehicles, player) {
+    const f = v.fire;
+    const was = f.t;
+    f.t += dt;
+    if (was < 0 && f.t >= 0 && this.onEvent) this.onEvent('fire', v);
+    const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
+    const L = v.t.L, W = v.t.W, top = v.y + Math.min(v.t.H, 2.2);
+    if (f.t < 0) {
+      // antes de prender: humo negro espeso del capó
+      this.smokeFrom(v, dt);
+      return;
+    }
+    if (!f.boomed) {
+      // de una llamita en el capó a todo el carro en llamas
+      f.i = clamp(0.12 + f.t / 22, 0, 1);
+      if (f.t >= f.boomAt) { this.explode(v, vehicles, player); return; }
+    } else {
+      // después de la explosión arde un rato más y luego solo humea
+      f.after += dt;
+      f.i = clamp(0.9 - f.after / 16, 0.05, 1);
+      if (f.after > 40) f.out = true;
+    }
+    const lo = this.lowSpec ? 0.55 : 1;
+    // llamas: desde la trompa y, a medida que crece, por toda la carrocería
+    f.acc += dt * (f.boomed && f.after > 16 ? 0 : (8 + 46 * f.i) * lo);
+    while (f.acc >= 1) {
+      f.acc -= 1;
+      const reach = 0.15 + 0.85 * f.i;
+      const ax = (L / 2 - 0.6) - Math.random() * (L - 1.2) * reach, az = (Math.random() - 0.5) * W * 0.8;
+      const x = v.pos.x + ax * ch - az * sh, z = v.pos.z + ax * sh + az * ch;
+      const hot = Math.random();
+      this.flames.emit(x, top - 0.35 + Math.random() * 0.3, z, (Math.random() - 0.5) * 0.8, 1.6 + Math.random() * 1.8 * (0.5 + f.i), (Math.random() - 0.5) * 0.8,
+        0.7 + f.i * 1.3 + Math.random() * 0.5, -0.5, 0.45 + Math.random() * 0.45 * (0.6 + f.i), 1, 0.38 + hot * 0.4, 0.06 + hot * 0.1, 0.95, 1.2, -2.5);
+    }
+    // humo negro que sube en columna, más espeso cuanto más arde
+    f.sacc += dt * (f.out ? 0.8 : 2.5 + 7 * f.i) * lo;
+    while (f.sacc >= 1) {
+      f.sacc -= 1;
+      const ax = (Math.random() - 0.5) * L * 0.6, az = (Math.random() - 0.5) * W * 0.5;
+      const c = f.out ? 0.35 : 0.08 + Math.random() * 0.06;
+      this.smoke.emit(v.pos.x + ax * ch - az * sh, top + 0.4, v.pos.z + ax * sh + az * ch, (Math.random() - 0.5) * 0.8, 2.2 + f.i * 1.6 + Math.random(), (Math.random() - 0.5) * 0.8,
+        1.2 + f.i * 1.4, 2.6 + f.i * 2, 2.2 + f.i * 1.5, c, c, c, f.out ? 0.25 : 0.5 + f.i * 0.25, 0.6, -0.5);
+    }
+    // si el jugador está adentro y el carro todavía rueda, se frena solo
+    if (v.driver === null && v.absSpeed > 0.05) v.vel.x *= 0.98, v.vel.z *= 0.98;
+  }
+
+  explode(v, vehicles, player) {
+    const f = v.fire;
+    f.boomed = true; f.after = 0;
+    const x = v.pos.x, z = v.pos.z, y = v.y + 1;
+    // bola de fuego, esquirlas y una nube de humo
+    for (let i = 0; i < (this.lowSpec ? 45 : 90); i++) {
+      const a = Math.random() * Math.PI * 2, e = Math.random() * 1.2, sp = 4 + Math.random() * 9;
+      const hot = Math.random();
+      this.flames.emit(x + (Math.random() - 0.5) * 2, y + Math.random(), z + (Math.random() - 0.5) * 2,
+        Math.cos(a) * Math.cos(e) * sp, Math.sin(e) * sp + 2, Math.sin(a) * Math.cos(e) * sp,
+        2.2 + Math.random() * 2.4, 3.5, 0.5 + Math.random() * 0.6, 1, 0.45 + hot * 0.45, 0.1 + hot * 0.2, 1, 2.8, -1);
+    }
+    for (let i = 0; i < (this.lowSpec ? 18 : 34); i++) {
+      const a = Math.random() * Math.PI * 2, sp = 8 + Math.random() * 14;
+      this.sparks.emit(x, y + 0.5, z, Math.cos(a) * sp, 4 + Math.random() * 9, Math.sin(a) * sp, 0.45, -0.3, 0.6 + Math.random() * 0.8, 1, 0.7, 0.3, 1, 0.8, 14);
+    }
+    this.puff(x, y + 1, z, this.lowSpec ? 10 : 18, 2.4, 0.1, 0.09, 0.08, 0.7);
+    // la carcasa queda negra, sin luces
+    const body = v.mesh && v.mesh.userData.body;
+    if (body) {
+      body.userData.liveMat = body.material;
+      body.material = charMat;
+      body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
+      for (const c of body.userData.hidden) c.visible = false;
+    }
+    if (v.mesh.userData.beam) v.mesh.userData.beam.visible = false;
+    v.lightsOut = true;
+    v.burnt = true;
+    v.vel.x = 0; v.vel.z = 0;
+    // la onda empuja y daña lo que está cerca (otro carro puede terminar ardiendo también)
+    for (const o of vehicles) {
+      if (o === v) continue;
+      const dx = o.pos.x - x, dz = o.pos.z - z, d = Math.hypot(dx, dz);
+      if (d > 10 || d < 0.1) continue;
+      const k = 1 - d / 10;
+      const push = (9 * k) / Math.sqrt(o.t.mass || 1);
+      o.vel.x += (dx / d) * push; o.vel.z += (dz / d) * push;
+      this.hurt(o, 0.55 * k * k / Math.pow(o.t.mass || 1, 0.3));
+    }
+    if (this.onEvent) this.onEvent('boom', v, Math.hypot(player.pos.x - x, player.pos.z - z));
   }
 
   // el carro sale de la escena: se libera su copia abollada y se vuelve a la geometría compartida
@@ -266,7 +393,10 @@ export class Damage {
       ud.dentGeo = null; ud.origGeo = null; ud.orig = null;
     }
     ud.broken = null;
+    if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; }
+    if (ud.hidden) { for (const c of ud.hidden) c.visible = true; ud.hidden = null; }
     this.dented.delete(v);
+    this.burning.delete(v);
   }
 
   stats() { return { dented: this.dented.size }; }
