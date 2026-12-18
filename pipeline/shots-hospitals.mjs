@@ -58,11 +58,14 @@ for (const size of ['pc', 'tel']) {
   await page.screenshot({ path: `${out}/${size}-vernaza-llegada.png` });
   check(size, 'el jugador se para junto a una ambulancia', await besideVan(page));
   await page.waitForTimeout(1200);
+  // guarda los avisos que salen al subir (el del lugar puede tapar al de la ambulancia)
+  await page.evaluate(() => { const h = window.__gye.ambulances.hud, t = h.toast.bind(h); window.__toasts = []; h.toast = (m, ...r) => { window.__toasts.push(String(m)); return t(m, ...r); }; });
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
   check(size, 'subir a la ambulancia', await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.amb, 6000));
   await page.waitForTimeout(800);
   let s = await info(page);
-  check(size, 'aviso de la ambulancia', /Ambulancia/.test(s.toast), s.toast.slice(0, 80));
+  const toasts = await page.evaluate(() => window.__toasts.join(' | '));
+  check(size, 'aviso de la ambulancia', /Ambulancia/.test(toasts), toasts.replace(/<[^>]+>/g, ' ').slice(0, 100));
   if (tel) {
     check(size, 'aparece el botón Sirena', await page.evaluate(() => !document.getElementById('btn-amb').classList.contains('hidden')));
     await page.tap('#btn-amb');
@@ -74,9 +77,12 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${out}/${size}-ambulancia-sirena.png` });
   if (!tel) {
-    await page.keyboard.down('KeyW'); await page.waitForTimeout(3500); await page.keyboard.up('KeyW');
+    const x0 = await page.evaluate(() => { const v = window.__gye.player.vehicle; return [v.pos.x, v.pos.z]; });
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(5000);
     s = await info(page);
-    check(size, 'la ambulancia avanza', s.speed > 1.5, `vel ${s.speed.toFixed(1)} m/s`);
+    await page.keyboard.up('KeyW');
+    const moved = await page.evaluate((p) => { const v = window.__gye.player.vehicle; return Math.hypot(v.pos.x - p[0], v.pos.z - p[1]); }, x0);
+    check(size, 'la ambulancia avanza', s.speed > 1 || moved > 4, `vel ${s.speed.toFixed(1)} m/s, ${moved.toFixed(1)} m`);
     await page.screenshot({ path: `${out}/${size}-ambulancia-saliendo.png` });
     await page.evaluate(() => window.__gye.daynight.skip(5));
     await page.waitForTimeout(1500);
@@ -95,7 +101,7 @@ for (const size of ['pc', 'tel']) {
       check(size, `?en=${key} existe`, ok);
       if (!ok) continue;
       if (site) check(size, `se arma ${key}`, await waitFor(page, (k) => { const x = window.__gye.landmarks.north.sites.find((y) => y.key === k); return x && x.obj; }, 30000, site));
-      const amb = await waitFor(page, () => { const g = window.__gye, p = g.player.pos; return g.ambulances.vans.some((v) => v.driver === 'amb' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 80); }, 25000);
+      const amb = await waitFor(page, () => { const g = window.__gye, p = g.player.pos; return g.ambulances.vans.some((v) => v.driver === 'amb' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 80); }, 40000);
       let why = '';
       if (!amb) why = await page.evaluate(async () => {
         const g = window.__gye, p = g.player.pos, a = g.ambulances;

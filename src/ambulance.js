@@ -249,7 +249,7 @@ export class Ambulances {
     const W = this.world, fx = Math.cos(s.h), fz = Math.sin(s.h), px = -fz, pz = fx;
     const edges = edgesNear(s.x, s.z, 50);
     s.tries = (s.tries || 0) + 1;
-    if (!edges.length && s.tries < 4) return false; // todavía no llegan las calles de ese pedazo
+    if (!edges.length && s.tries < 3) return false; // todavía no llegan las calles de ese pedazo
     const gap = (x, z) => { let g = Infinity; for (const e of edges) g = Math.min(g, distToEdge(e, x, z).d - (e.w || 6) / 2); return g; };
     let best = null;
     for (const [o, q] of [[0, 0], [1.2, 0], [-1.2, 0], [2.4, 0], [-2.4, 0], [3.4, 0], [-3.4, 0], [0, 3], [0, -3], [4.6, 0], [-4.6, 0], [2.4, 3], [-2.4, 3], [2.4, -3], [-2.4, -3], [6, 0], [-6, 0]]) {
@@ -295,9 +295,11 @@ export class Ambulances {
     this.player = player;
     this.time += dt;
     const px = player.pos.x, pz = player.pos.z, pv = player.vehicle;
+    // los puestos se revisan con el reloj de verdad: en un teléfono lento el juego avanza a pasos cortos
+    const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
     this.t -= dt;
-    if (this.t <= 0) {
-      this.t = 0.5;
+    if (this.t <= 0 || now - (this.lastCheck || 0) > 0.3) {
+      this.t = 0.3; this.lastCheck = now;
       // aparecen al acercarte (una por vuelta) y se van al alejarte, si nadie las movió. Un puesto que no
       // cabe o que está ocupado por otro carro no frena a los demás: se prueba el siguiente más cercano.
       const want = [];
