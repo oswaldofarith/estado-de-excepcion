@@ -10,6 +10,7 @@ import { gunzipSync } from 'node:zlib';
 import { BBOX, ORIGIN, CHUNK, KEEP } from './config.mjs';
 import { north3 } from './north3.mjs';
 import { north4 } from './north4.mjs';
+import { north5 } from './north5.mjs';
 import { south } from './south.mjs';
 import { south2 } from './south2.mjs';
 import { west } from './west.mjs';
@@ -1529,6 +1530,9 @@ console.log('Kennedy/Urdesa:', Object.fromEntries(Object.entries(places.north3).
 // Academia y Liceo Naval, Hugo Ortiz, gimnasios, City Mall, City Office, La Rotonda, cementerios y La Joya (pipeline/north4.mjs)
 places.north4 = north4({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Norte 4:', Object.fromEntries(Object.entries(places.north4).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])));
+// Albán Borja, el complejo de Fedeguayas en Miraflores, Fedenador, los colegios 28 de Mayo y Dolores Sucre y el Club Nacional (pipeline/north5.mjs)
+places.north5 = north5({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Miraflores:', Object.fromEntries(Object.entries(places.north5).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.north5.notes);
 
 // El sur: Capwell, Parque Forestal, Mall del Sur, Salesiana, Armada, Molinera… (pipeline/south.mjs)
 places.south = south({ ways, nodes, rels, relRing, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
