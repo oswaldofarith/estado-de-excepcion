@@ -16,15 +16,18 @@ const sizes = [
 ];
 // key: lugar de lm.info para la vista de lo alto; tel: también en teléfono
 const spots = [
-  { key: 'villaitalia', q: 'en=villaitalia&hora=10', tel: true },
-  { key: 'verona', q: 'en=verona&hora=11', tel: true },
-  { key: 'padova', q: 'en=padova&hora=15' },
-  { key: 'perugia', q: 'en=perugia&hora=9' },
-  { key: 'baypark', q: 'en=baypark&hora=19' },
-  { key: 'marbella', q: 'en=marbella&hora=12', tel: true },
-  { key: 'portil', q: 'en=portil&hora=16' },
-  { key: 'lamancha', q: 'en=lamancha&hora=12', tel: true },
+  { key: 'sb-riocentro', q: 'en=riocentroentrerios&hora=11', tel: true },
+  { key: 'sb-village', q: 'en=villageplaza&hora=10' },
+  { key: 'sb-piazza', q: 'en=piazzasamborondon&hora=12', tel: true },
+  { key: 'sb-teatro', q: 'en=sanchezaguilar&hora=16' },
+  { key: 'sb-arcos', q: 'en=arcosplaza&hora=11', tel: true },
+  { key: 'sb-kennedy', q: 'en=kennedysamborondon&hora=10' },
+  { key: 'sb-uees', q: 'en=uees&hora=12', tel: true },
+  { key: 'sb-business', q: 'en=businesscenter&hora=15' },
+  { key: 'sb-liceo', q: 'en=liceopanamericano&hora=9' },
+  { key: 'sb-lagos', q: 'en=plazalagos&hora=17' },
 ];
+const ENKEYS = ['riocentroentrerios','lasterrazas','villageplaza','businesscenter','piazzasamborondon','latorre','bocca','sanchezaguilar','arcosplaza','kennedysamborondon','cenu','ipac','uees','ueesdeportes','alhambra','lamoderna','marbol','liceopanamericano','plazanavona','plazalagos','entrerios','kilometro25'];
 const solo = (process.env.SOLO || '').split(',').filter(Boolean);
 for (const size of sizes) {
   for (const spot of spots) {
@@ -71,7 +74,9 @@ for (const size of sizes) {
         }
         return list.sort((a, b) => a.d - b.d).slice(0, 12);
       });
-      report.push({ file, seen, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
+      const enkeys = await page.evaluate((ks) => { const P = window.__gye.landmarks.pos; return { faltan: ks.filter((k) => !P[k]) }; }, ENKEYS);
+      const signs = await page.evaluate((key) => { const s = window.__gye.landmarks.north.sites.find((t) => t.key === key); const out = []; if (s && s.obj) s.obj.traverse((m) => { const t = m.material && m.material.map; if (t && t.image && t.image.width && m.geometry && m.geometry.type === 'PlaneGeometry') out.push(t.image.width + 'x' + t.image.height); }); return { built: !!(s && s.obj), planes: out.length }; }, spot.key);
+      report.push({ file, seen, enkeys, signs, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${size.name}-${spot.key}`, failed: String(e), errors });
     }
