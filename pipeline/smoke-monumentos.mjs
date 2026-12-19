@@ -46,8 +46,8 @@ const EXPECT = {
   orquidea: { ll: [-2.082769, -79.9146665], hMin: 6, hMax: 10, r: 4.5 },
   guayasquil: { ll: [-2.1548218, -79.8793126], hMin: 26, hMax: 36, r: 15, sdMax: 30 },
   alfaro: { ll: [-2.1546346, -79.8785677], hMin: 10, hMax: 14, r: 5 },
-  // las manos siguen en el punto libre que eligió north3, a unos 30 m del nodo, y su ?en= es el de kennedy.js
-  manos: { hMin: 18, hMax: 24, r: 6, sdMax: 40 },
+  // las manos siguen en el punto libre que eligió north3, a unos 30 m del nodo
+  manos: { hMin: 18, hMax: 24, r: 6 },
   // el terminal es grande: sin revisión de calles (los andenes y buses van junto a sus vías)
   terminal: { hMin: 26, hMax: 31, r: 80, noStart: true, noRoad: true },
 };

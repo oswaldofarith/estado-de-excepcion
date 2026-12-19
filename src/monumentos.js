@@ -204,7 +204,7 @@ export class Monumentos {
     // ---------- Las Manos Entrelazadas: rehace el modelo de kennedy.js en el mismo punto ----------
     const N3 = (north.places && north.places.north3) || {};
     if (N3.manos) {
-      const m = N3.manos, face = [-m.f[1], m.f[0]];
+      const m = N3.manos, face = [m.f[1], -m.f[0]];
       this.at.manos = { x: m.x, z: m.z, face, f: m.f };
       // el punto libre que eligió north3 tenía encima una casa generada
       w.exclusions.push({ x: m.x, z: m.z, r: 8 });
@@ -214,7 +214,8 @@ export class Monumentos {
       if (i) Object.assign(i, { name: 'Las Manos Entrelazadas', desc: d, short: 'Las Manos' });
       else info('manos', 'Las Manos Entrelazadas', d, m.x, m.z, 40, { short: 'Las Manos' });
       if (!this.redo('manos', () => this.manos(this.at.manos))) north.site('manos', m.x, m.z, 10, () => this.manos(this.at.manos));
-      if (!lm.pos.manos) lm.pos.manos = [m.x + m.f[0] * 26 - m.f[1] * 8, m.z + m.f[1] * 26 + m.f[0] * 8];
+      // de frente a los pulgares, en el lado del parterre que tiene espacio (el de kennedy.js caía en la calle)
+      lm.pos.manos = [m.x + face[0] * 11 - 25, m.z + face[1] * 11 - 25];
       lm.pos.manosentrelazadas = lm.pos.hospitalidad = lm.pos.fraternidad = lm.pos.manos;
     }
 
