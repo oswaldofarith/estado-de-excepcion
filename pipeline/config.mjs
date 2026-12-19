@@ -19,9 +19,12 @@
 // por el Terminal Tres Bocas de Petroecuador, hasta el intercambiador de la Vía a la Costa,
 // al norte, ya en La Aurora (Daule), las urbanizaciones Villa Italia y La Rioja con todas sus etapas,
 // junto a la Av. León Febres Cordero,
+// al noreste la vía a Samborondón desde La Puntilla hasta el km 10, con El Batán y Ciudad Celeste (el Buijo,
+// sus plazas y colegios, el parque Bicentenario, Jardines de Parque Magno e Isla Celeste con Estribor y Babor
+// a orillas del Babahoyo),
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0420, east: -79.8420 };
+export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0420, east: -79.8200 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
 export const FETCH = [
   { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
@@ -37,6 +40,8 @@ export const FETCH = [
   { south: -2.2950, west: -79.9700, north: -2.2020, east: -79.9250 },
   // La Aurora (Daule): el lado oeste de Villa Italia y de La Rioja, hasta el río que las rodea
   { south: -2.0700, west: -79.9480, north: -2.0420, east: -79.9340 },
+  // Ciudad Celeste al este del km 10 de la vía a Samborondón: Isla Celeste, Estribor, Babor y la orilla del Babahoyo
+  { south: -2.0950, west: -79.8420, north: -2.0580, east: -79.8200 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -94,6 +99,12 @@ export const KEEP = [
   { south: -2.2000, west: -79.9340, north: -2.1380, east: -79.9200 },
   // La Puntilla (Samborondón), donde bajan el puente de la Unidad Nacional y el de Sauces
   { south: -2.1650, west: -79.8750, north: -2.1180, east: -79.8530 },
+  // la vía a Samborondón de La Puntilla al km 10: una franja a cada lado de la Av. Samborondón
+  { south: -2.1185, west: -79.8780, north: -2.1000, east: -79.8630 },
+  { south: -2.1000, west: -79.8800, north: -2.0860, east: -79.8665 },
+  // El Batán y Ciudad Celeste (km 9 a 11): el Buijo, Plaza Batán, La Piazza, Plaza Celeste, el parque
+  // Bicentenario, los colegios, Jardines de Parque Magno e Isla Celeste con Estribor y Babor, hasta el Babahoyo
+  { south: -2.0860, west: -79.8800, north: -2.0630, east: -79.8250 },
   // Durán, al pie del puente Rafael Mendoza Avilés
   { lat: -2.1640, lon: -79.8466, r: 380 },
 ];

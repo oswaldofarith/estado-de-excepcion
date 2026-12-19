@@ -19,6 +19,7 @@ import { Sur3 } from './sur3.js';
 import { Oeste } from './oeste.js';
 import { Ceibos } from './ceibos.js';
 import { Costa } from './costa.js';
+import { Celeste } from './celeste.js';
 import { Trinitaria } from './trinitaria.js';
 import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
@@ -285,6 +286,9 @@ export class North {
     // la Vía a la Costa: Puerto Azul con el Yacht Club y sus yates, las urbanizaciones, el Panteón Metropolitano,
     // el Terminal Terrestre Costa y las antenas de Cerro Azul (costa.js)
     this.costa = new Costa(this, { sign, put, ccw });
+    // Ciudad Celeste y El Batán en la vía a Samborondón: Plaza Batán, Batán Town Center, colegios, Buijo City Center,
+    // el Parque Bicentenario, Plaza Celeste, La Piazza, Plaza Mía, Porto Celeste e Isla Celeste con el club de Babor (celeste.js)
+    this.celeste = new Celeste(this, { sign, put, ccw });
     // Las Malvinas, la Isla Trinitaria y la Perimetral sur: piscinas de la Coviem y los 4 Mosqueteros, Mercado
     // Huancavilca, Parque Viernes Santo, el Trinipuerto, Tres Bocas y el manglar (trinitaria.js)
     this.trinitaria = new Trinitaria(this, { sign, put, ccw });

@@ -19,6 +19,7 @@ import { coastWater } from './coast.mjs';
 import { south3 } from './south3.mjs';
 import { ceibos } from './ceibos.mjs';
 import { costa } from './costa.mjs';
+import { celeste } from './celeste.mjs';
 import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
 import { aurora, auroraRings, AURORA_BOX } from './aurora.mjs';
@@ -1584,6 +1585,10 @@ console.log('Ceibos:', Object.fromEntries(Object.entries(places.ceibos).map(([k,
 // la Vía a la Costa: Puerto Azul con el Yacht Club, las urbanizaciones, el panteón, el terminal y Cerro Azul (pipeline/costa.mjs)
 places.costa = costa({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
 console.log('Costa:', Object.fromEntries(Object.entries(places.costa).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.costa.routeLen, places.costa.notes, places.costa.aprox, places.costa.gates.map((g) => g.key));
+// Ciudad Celeste y El Batán en la vía a Samborondón: centros comerciales, colegios, el Parque Bicentenario,
+// las portadas de Parque Magno y Estribor, e Isla Celeste con el club de Babor (pipeline/celeste.mjs)
+places.celeste = celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+console.log('Celeste:', Object.keys(places.celeste).filter((k) => Array.isArray(places.celeste[k]) && !['hide', 'notes', 'aprox', 'gates'].includes(k)).join(','), 'tapados', places.celeste.hide.length, 'portadas', places.celeste.gates.map((g) => g.key), 'aprox', places.celeste.aprox, places.celeste.notes);
 // Hospitales: Luis Vernaza, Roberto Gilbert, Alfredo Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
 // Clínica Panamericana y Clínica San Francisco, con los puestos de sus ambulancias (pipeline/hospitals.mjs)
 places.hospitals = hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });

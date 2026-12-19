@@ -266,6 +266,9 @@ const ZONES = [
   ['Los Vergeles', -2.0915, -79.9060, 560], ['Las Orquídeas', -2.0865, -79.9140, 480],
   // La Aurora (Daule): entre las etapas, donde OSM no tiene contorno
   ['Villa Italia (La Aurora)', -2.0597, -79.9322, 450], ['La Rioja (La Aurora)', -2.0515, -79.9333, 450],
+  // la vía a Samborondón: El Batán, Ciudad Celeste e Isla Celeste
+  ['Vía a Samborondón', -2.0980, -79.8730, 520], ['El Batán', -2.0745, -79.8710, 420],
+  ['Ciudad Celeste', -2.0745, -79.8520, 650], ['Isla Celeste', -2.0795, -79.8370, 400],
 ];
 let zonesXZ = null;
 // lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)
@@ -279,7 +282,8 @@ function zoneName(x, z, world, sectors) {
   // agua
   if (world.inWater(x, z)) {
     // al norte de Samanes (Metrópolis, el puente a La Joya) el agua es el Daule
-    if (z < -12500) return 'Río Daule';
+    // (en Ciudad Celeste, el canal y el río del este son del Babahoyo)
+    if (z < -12500) return x > 2300 ? 'Río Babahoyo' : 'Río Daule';
     // al sur: el puerto está sobre el Estero Salado; La Playita y el canal del este dan al Guayas
     if (z > 7000) return x > -900 ? 'Río Guayas' : 'Estero Salado';
     if (x < -1200) return 'Estero Salado';
