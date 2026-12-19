@@ -140,7 +140,7 @@ body.touch .tip-touch { display: block; }
 @media (pointer: coarse) { body.radio-on #hint { top: calc(158px + env(safe-area-inset-top)); } }
 
 /* dinero, velocidad y combustible en una fila (economy.js, fuel.js) */
-#dash { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+#dash { display: flex; width: fit-content; max-width: 100%; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
 #dash #speed { margin-top: 0; }
 #wallet { position: relative; font-weight: 800; font-size: 20px; color: #9be38b; }
 #money-delta { position: absolute; left: 100%; top: -2px; margin-left: 6px; font-size: 14px; font-weight: 800; white-space: nowrap; opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
