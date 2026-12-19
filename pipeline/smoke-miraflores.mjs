@@ -10,6 +10,11 @@ const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(
 const el = () => ({ width: 0, height: 0, style: {}, children: [], getContext: () => ctx, appendChild() {}, addEventListener() {} });
 globalThis.document = { createElement: el, getElementById: () => null, body: el() };
 
+// el relieve (los colegios y el club están en la falda del cerro): terrain.js lo lee con fetch
+globalThis.fetch = async (u) => { if (!fs.existsSync(u)) return { ok: false }; const b = fs.readFileSync(u); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+globalThis.atob ||= (t) => Buffer.from(t, 'base64').toString('binary');
+const T = await import('../src/terrain.js');
+if (!(await T.loadTerrain('public/data/'))) console.log('sin relieve: se prueba en plano');
 const THREE = await import('three');
 const { Miraflores } = await import('../src/miraflores.js');
 const manifest = JSON.parse(fs.readFileSync('public/data/manifest.json', 'utf8'));
@@ -38,7 +43,7 @@ const inside = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 2; i
 // cada lugar: su contorno de OSM y el tope de vértices (para el celular)
 const EXPECT = {
   albanborja: [N.alban, 30000], beisbol: [N.beisbol, 12000], unamuno: [N.unamuno, 8000], fedenador: [N.fedenador && N.fedenador.edificio, 12000],
-  patinodromo: [N.patin, 10000], colegio28: [N.c28 && N.c28.ring, 15000], doloressucre: [N.dolores && N.dolores.ring, 15000], clubnacional: [N.club && N.club.ring, 25000],
+  patinodromo: [N.patin, 10000], colegio28: [N.c28 && N.c28.ring, 20000], doloressucre: [N.dolores && N.dolores.ring, 20000], clubnacional: [N.club && N.club.ring, 30000],
 };
 const ALIAS = ['alban', 'fedeguayas', 'complejomiraflores', 'ramonunamuno', 'patinaje', '28demayo', 'dolores', 'club'];
 console.log('lugares', north.sites.length, 'sólidos', solids.length, 'muros', segs.length, 'ocultos', world.exclusions.length);
