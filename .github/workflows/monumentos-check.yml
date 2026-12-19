@@ -1,11 +1,11 @@
 name: Monumentos (prueba)
 
-# Prueba de los monumentos (Guacamayo, Mono, Iguana y Orquídea): la prueba rápida en Node y luego Chromium sin pantalla
+# Prueba de los monumentos (Guacamayo, Mono, Iguana, Orquídea, Guayas y Quil, Eloy Alfaro, Manos y Terminal): la prueba rápida en Node y luego Chromium sin pantalla
 # (computadora y teléfono). Las capturas y el resumen quedan en la rama «capturas-monumentos».
 on:
   workflow_dispatch:
   push:
-    branches: [monumentos]
+    branches: [monumentos, monumentos2]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -39,6 +39,8 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
+          # en la rama monumentos2 solo los nuevos, para que la prueba no tarde tanto
+          if [ "${GITHUB_REF_NAME}" = monumentos2 ]; then export MON=guayasquil,alfaro,manos,terminal; fi
           node pipeline/shots-monumentos.mjs capturas
       - name: Guardar capturas en la rama capturas-monumentos
         if: always()

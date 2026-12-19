@@ -4,9 +4,11 @@
 // los túneles de los cerros del Carmen y Santa Ana, la Iguana frente al C.C. Aventura Plaza en Las
 // Monjas (Urdesa) y la estructura de orquídeas junto a la Av. Francisco de Orellana, camino al
 // Jardín Botánico en Las Orquídeas. Cada uno va en el punto que le da OpenStreetMap (ver LUGARES).
+// También Guayas y Quil y Eloy Alfaro a la entrada por el Puente de la Unidad Nacional, y los modelos nuevos
+// de las Manos Entrelazadas (Av. de las Américas) y del Terminal Terrestre como pirámide cuadrangular truncada.
 // Como en north.js, cada uno se arma al acercarse y se libera al alejarse.
 import * as THREE from 'three';
-import { Builder, PRIM } from './geom.js';
+import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, palm } from './kennedy.js';
@@ -23,6 +25,11 @@ const LUGARES = {
   iguana: { lat: -2.1725084, lon: -79.9133306, face: [-85, 52], start: [2, 10] },
   // node 14156477869 «Orquideas» (estructura de hierro); mira a la Av. Francisco de Orellana
   orquidea: { lat: -2.082769, lon: -79.9146665, face: [-1, 0.25], start: [-11, 1] },
+  // node 4298787785 «Monumento Guayas y Quil», en el parque bajo el distribuidor del Puente de la Unidad
+  // Nacional (Av. Pedro Menéndez Gilbert); la familia mira al puente y al río
+  guayasquil: { lat: -2.1548218, lon: -79.8793126, face: [1, -0.24], start: [24, -6] },
+  // node 4309839066 «Monumento a Eloy Alfaro», a unos 85 m, en el mismo parque
+  alfaro: { lat: -2.1546346, lon: -79.8785677, face: [1, -0.24], start: [14, -4] },
 };
 
 // ---------- utilidades de escultura ----------
@@ -108,6 +115,33 @@ class Sculpt {
   }
 }
 
+// tronco de pirámide de base rectangular en el marco cl(u, v): caras planas, normales hacia afuera
+const _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3(), _D = new THREE.Vector3(), _N = new THREE.Vector3(), _O = new THREE.Vector3();
+function quadOut(b, A, B, C, D, out, col) {
+  _N.subVectors(B, A).cross(_O.subVectors(D, A)).normalize();
+  if (_N.dot(out) < 0) { [B, D] = [D, B]; _N.negate(); }
+  const c = _c.set(col), i = b.vert(A.x, A.y, A.z, _N.x, _N.y, _N.z, c);
+  b.vert(B.x, B.y, B.z, _N.x, _N.y, _N.z, c); b.vert(C.x, C.y, C.z, _N.x, _N.y, _N.z, c); b.vert(D.x, D.y, D.z, _N.x, _N.y, _N.z, c);
+  b.quad(i, i + 1, i + 2, i + 3);
+}
+function frustum(b, cl, y0, y1, l0, w0, l1, w1, col, top = false) {
+  const P = (u, v, y, V) => { const [x, z] = cl(u, v); return V.set(x, y, z); };
+  const [cx, cz] = cl(0, 0), out = new THREE.Vector3();
+  for (const [su, sv, eu, ev] of [[1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1], [-1, -1, 1, -1]]) {
+    const A = P(su * l0, sv * w0, y0, _A.clone()), B = P(eu * l0, ev * w0, y0, _B.clone());
+    const C = P(eu * l1, ev * w1, y1, _C.clone()), D = P(su * l1, sv * w1, y1, _D.clone());
+    out.set((A.x + B.x) / 2 - cx, 0.001, (A.z + B.z) / 2 - cz);
+    quadOut(b, A, B, C, D, out, col);
+  }
+  if (top) quadOut(b, P(l1, -w1, y1, _A.clone()), P(l1, w1, y1, _B.clone()), P(-l1, w1, y1, _C.clone()), P(-l1, -w1, y1, _D.clone()), out.set(0, 1, 0), col);
+}
+// bus de los andenes (como el de north.js)
+function bus(b, x, z, a, col, y = 0) {
+  const ca = Math.cos(a), sa = Math.sin(a), bx = (H, h, w, c, yy) => b.addGeometry(PRIM.box, M(x, y + yy + h / 2, z, H, h, w, -a), c);
+  bx(12, 3, 2.6, col, 0.4); bx(11.2, 1, 2.66, '#2b3640', 1.9); bx(10, 0.25, 2.2, '#e7e7e7', 3.4);
+  for (const u of [-3.8, 3.8]) for (const v of [-1.2, 1.2]) b.addGeometry(PRIM.cyl8, M(x + u * ca - v * sa, y + 0.5, z + u * sa + v * ca, 1, 0.4, 1, -a, Math.PI / 2, 0), '#202020');
+}
+
 export class Monumentos {
   constructor(north, h) {
     this.north = north; this.h = h;
@@ -151,6 +185,56 @@ export class Monumentos {
     this.post('orquidea', O.x, O.z, 3.6);
     info('orquidea', 'La Orquídea', 'Una estructura de hierro con orquídeas gigantes junto a la Av. Francisco de Orellana, en el camino al Jardín Botánico de Las Orquídeas.', O.x, O.z, 35, { short: 'La Orquídea' });
     north.site('orquidea', O.x, O.z, 8, () => this.orquidea(O));
+
+    // ---------- la entrada por el Puente de la Unidad Nacional ----------
+    const GQ = this.at.guayasquil, EA = this.at.alfaro;
+    w.treeClear.push({ x: GQ.x, z: GQ.z, r: 16 });
+    w.exclusions.push({ x: GQ.x, z: GQ.z, r: 15 });
+    this.post('guayasquil', GQ.x, GQ.z, 14);
+    info('guayasquil', 'Monumento Guayas y Quil', 'El cacique Guayas abraza a Quil y a su hijo junto a un jaguar, sobre el asiento en U de los caciques manteño-huancavilcas. Recibe a quien entra a Guayaquil por el Puente de la Unidad Nacional.', GQ.x, GQ.z, 60, { short: 'Guayas y Quil', big: true });
+    north.site('guayasquil', GQ.x, GQ.z, 22, () => this.guayasquil(GQ));
+    lm.pos.guayas = lm.pos.quil = lm.pos.guayasyquil = lm.pos.guayasquil;
+    w.treeClear.push({ x: EA.x, z: EA.z, r: 8 });
+    w.exclusions.push({ x: EA.x, z: EA.z, r: 7 });
+    this.post('alfaro', EA.x, EA.z, 6.4);
+    info('alfaro', 'Monumento a Eloy Alfaro', 'El general Eloy Alfaro de pie sobre su pedestal, junto a Guayas y Quil, a la entrada de la ciudad por el Puente de la Unidad Nacional.', EA.x, EA.z, 40, { short: 'Eloy Alfaro' });
+    north.site('alfaro', EA.x, EA.z, 9, () => this.alfaro(EA));
+    lm.pos.eloyalfaro = lm.pos.alfaro;
+
+    // ---------- Las Manos Entrelazadas: rehace el modelo de kennedy.js en el mismo punto ----------
+    const N3 = (north.places && north.places.north3) || {};
+    if (N3.manos) {
+      const m = N3.manos, face = [-m.f[1], m.f[0]];
+      this.at.manos = { x: m.x, z: m.z, face, f: m.f };
+      // el punto libre que eligió north3 tenía encima una casa generada
+      w.exclusions.push({ x: m.x, z: m.z, r: 8 });
+      w.treeClear.push({ x: m.x, z: m.z, r: 7 });
+      const i = lm.info.find((q) => q.key === 'manos');
+      const d = 'Dos manos gigantes de aluminio entrelazadas sobre un pedestal alto en la Av. de las Américas, frente al Terminal Terrestre: la Hospitalidad o Fraternidad Guayaquileña.';
+      if (i) Object.assign(i, { name: 'Las Manos Entrelazadas', desc: d, short: 'Las Manos' });
+      else info('manos', 'Las Manos Entrelazadas', d, m.x, m.z, 40, { short: 'Las Manos' });
+      if (!this.redo('manos', () => this.manos(this.at.manos))) north.site('manos', m.x, m.z, 10, () => this.manos(this.at.manos));
+      if (!lm.pos.manos) lm.pos.manos = [m.x + m.f[0] * 26 - m.f[1] * 8, m.z + m.f[1] * 26 + m.f[0] * 8];
+      lm.pos.manosentrelazadas = lm.pos.hospitalidad = lm.pos.fraternidad = lm.pos.manos;
+    }
+
+    // ---------- Terminal Terrestre Jaime Roldós Aguilera: pirámide cuadrangular truncada ----------
+    const fp = north.places && north.places.terminalFp;
+    if (fp) {
+      this.at.terminal = { x: fp.x, z: fp.z, fp, face: [-Math.sin(fp.a), Math.cos(fp.a)] };
+      const i = lm.info.find((q) => q.key === 'terminal');
+      if (i) i.desc = 'El Terminal Terrestre Jaime Roldós Aguilera: una pirámide cuadrangular truncada de vidrio y franjas blancas. De aquí salen los buses a todo el país, día y noche.';
+      this.redo('terminal', () => this.terminal(fp));
+      lm.pos.terminalterrestre = lm.pos.jaimeroldos = lm.pos.terminal;
+    }
+  }
+
+  // cambia el modelo de un lugar que ya existe (mismo punto, mismo sólido)
+  redo(key, make) {
+    const s = this.north.sites.find((q) => q.key === key);
+    if (!s) return false;
+    s.make = make;
+    return true;
   }
 
   solidOnce(key, ring) {
@@ -408,5 +492,197 @@ export class Monumentos {
     const col2 = C.clone().addScaledVector(n, 0.32).addScaledVector(e2, 0.22);
     _m.makeBasis(_X.set(0.28, 0, 0), _Y.set(0, 0.28, 0), _Z.set(0, 0, 0.28)).setPosition(col2);
     b.addGeometry(SPH1, _m, S.tint('#ffffff', 0.02));
+  }
+
+  // ---------- figura humana de bronce: plantilla de 1.8 m que mira hacia u, escalada k veces ----------
+  // o.arms: { l: [codo, muñeca], r: [codo, muñeca] } en coordenadas de la plantilla (v > 0 es la derecha)
+  person(S, base, k, o) {
+    const [u0, y0, v0] = base, T = (u, y, v) => [u0 + u * k, y0 + y * k, v0 + v * k];
+    const BR = o.col || '#7a5c3a', BR2 = o.col2 || '#664b2e';
+    const E = (c, s, col = BR, rot, geo) => S.ell(T(...c), s.map((q) => q * k), col, rot, geo);
+    // piernas
+    for (const s of [-1, 1]) {
+      const st = (o.stride || 0) * s;
+      S.chain([T(st * 0.5, 0.95, s * 0.11), T(st + 0.02, 0.5, s * 0.12), T(st, 0.09, s * 0.12)], 0.075 * k, 0.055 * k, BR);
+      E([st + 0.07, 0.045, s * 0.12], [0.28, 0.09, 0.11], BR2);
+    }
+    if (o.skirt) S.seg(T(0, 1.02, 0), T(0.02, 0.42, 0), 0.2 * k, o.skirt, PRIM.cyl12);
+    if (o.coat) { S.seg(T(-0.01, 1.45, 0), T(0.0, 0.52, 0), 0.215 * k, o.coat, PRIM.cyl12); }
+    E([0, 1.0, 0], [0.27, 0.24, 0.37]);
+    if (o.loin) E([0.05, 0.9, 0], [0.31, 0.26, 0.39], o.loin);
+    E([0, 1.27, 0], [0.27, 0.48, 0.4]);
+    E([0.02, 1.43, 0], [0.3, 0.3, 0.46]);
+    S.seg(T(0, 1.52, 0), T(0.01, 1.66, 0), 0.065 * k, BR);
+    E([0.02, 1.73, 0], [0.22, 0.26, 0.2]);
+    // brazos
+    for (const [s, key] of [[-1, 'l'], [1, 'r']]) {
+      const [el, wr] = o.arms[key];
+      S.chain([T(0, 1.47, s * 0.21), T(...el), T(...wr)], 0.06 * k, 0.045 * k, BR);
+      E(wr.map((q, i) => q + (i === 1 ? -0.04 : 0)), [0.1, 0.12, 0.07], BR2);
+    }
+    if (o.extra) o.extra(T, E);
+  }
+
+  // ---------- Guayas y Quil ----------
+  guayasquil(P) {
+    const g = this.group(P.x, P.z), b = new Builder(), gl = new Builder();
+    const S = new Sculpt(b, P.x, P.z, P.face, 91);
+    const STONE = '#c3bcae', STONE2 = '#a89f90', BR = '#7a5c3a', BR2 = '#5e4429', BR3 = '#8d6c45';
+    // espejo de agua octogonal con su borde
+    S.ell([0, 0.3, 0], [27, 0.6, 27], STONE, [0, 0, 0], PRIM.cyl8);
+    S.ell([0, 0.58, 0], [25.4, 0.06, 25.4], '#3f7fa3', [0, 0, 0], PRIM.cyl8);
+    // zócalo escalonado
+    S.ell([0, 1.2, 0], [15.6, 1.6, 15.6], STONE2, [0, 0, 0], PRIM.cyl8);
+    S.ell([0, 2.6, 0], [13.6, 1.2, 13.6], STONE, [0, 0, 0], PRIM.cyl8);
+    // asiento en U de los caciques manteño-huancavilcas: bloque bajo con los dos brazos levantados
+    const ST = '#6f5a43', ST2 = '#5c4936';
+    S.ell([0, 4.9, 0], [6.4, 3.4, 10.4], ST, [0, 0, 0], PRIM.box);
+    for (const s of [-1, 1]) {
+      S.seg([0, 6.4, s * 4.4], [0, 9.6, s * 5.0], 1.35, ST2, PRIM.cyl8, 2.2);
+      S.ell([0, 9.7, s * 5.05], [3.0, 0.9, 2.2], ST, [0, s * -0.3, 0], PRIM.ico);
+    }
+    S.ell([0, 6.75, 0], [6.6, 0.5, 8.4], ST2, [0, 0, 0], PRIM.box);
+    // relieves de la leyenda al frente y atrás
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) S.ell([s * 3.22, 4.9, -3 + k * 3], [0.2, 2.2, 2.4], k === 1 ? BR3 : BR2, [0, 0, 0], PRIM.box);
+    const yS = 7.0, K = 9.2;
+    // Guayas: de pie, con la lanza en la izquierda y abrazando a Quil con la derecha
+    this.person(S, [0, yS, -0.27 * K], K, {
+      col: BR, col2: BR2, loin: BR2, stride: 0.05,
+      arms: { l: [[0.14, 1.2, -0.34], [0.3, 1.24, -0.36]], r: [[-0.06, 1.52, 0.42], [0.0, 1.47, 0.74]] },
+      extra: (T, E) => {
+        // la lanza llega hasta el zócalo
+        S.seg(T(0.3, -0.41, -0.36), T(0.3, 2.35, -0.36), 0.028 * K, BR2, PRIM.cyl6);
+        S.seg(T(0.3, 2.33, -0.36), T(0.3, 2.62, -0.36), 0.06 * K, BR3, PRIM.cone4);
+        E([0.04, 1.5, 0], [0.26, 0.05, 0.36], BR3);
+        E([0.0, 1.85, 0], [0.26, 0.14, 0.24], BR3);
+        for (const s of [-1, 1]) E([0.02, 1.68, s * 0.115], [0.05, 0.08, 0.02], BR3);
+      },
+    });
+    // Quil: con su anaco, el collar y el hijo en brazos, que mira al río
+    this.person(S, [0.05 * K, yS, 0.25 * K], K * 0.93, {
+      col: BR3, col2: BR2, skirt: BR2,
+      arms: { l: [[0.16, 1.17, -0.17], [0.3, 1.3, 0.06]], r: [[0.16, 1.17, 0.21], [0.3, 1.32, -0.02]] },
+      extra: (T, E) => {
+        E([-0.09, 1.52, 0], [0.12, 0.38, 0.2], BR2);
+        E([0.0, 1.84, 0], [0.25, 0.13, 0.23], BR);
+        E([0.05, 1.5, 0], [0.24, 0.05, 0.34], BR);
+        E([0.32, 1.33, 0.02], [0.17, 0.34, 0.15], BR, [0, -0.5, 0]);
+        E([0.38, 1.54, 0.03], [0.13, 0.14, 0.13], BR);
+      },
+    });
+    // el jaguar echado en el zócalo, a los pies de Guayas, mirando al frente
+    const J = (u, y, v) => [u - 0.6, 3.2 + y, v - 3.6];
+    S.ell(J(4.5, 1.0, 0), [3.8, 1.6, 1.8], BR, [0, 0.04, 0]);
+    S.ell(J(6.4, 1.7, 0), [1.4, 1.3, 1.3], BR);
+    S.ell(J(7.0, 1.5, 0), [0.7, 0.6, 0.75], BR2);
+    for (const s of [-1, 1]) {
+      S.ell(J(6.3, 2.35, s * 0.45), [0.3, 0.4, 0.25], BR2);
+      S.chain([J(5.6, 0.8, s * 0.55), J(6.5, 0.25, s * 0.55), J(7.1, 0.2, s * 0.55)], 0.3, 0.25, BR2);
+      S.ell(J(3.2, 0.9, s * 0.7), [1.4, 1.2, 0.6], BR);
+    }
+    S.chain([J(2.7, 0.9, 0), J(2.3, 0.4, 0.8), J(2.7, 0.2, 1.8)], 0.22, 0.15, BR2);
+    S.b = gl; this.spots(S, gl, 12.4, 8, 0.75);
+    this.plaque(g, S, 'GUAYAS Y QUIL', 'GUAYAQUIL', 7.9, 1.2, 4.4);
+    return this.pack(g, b, null, gl);
+  }
+
+  // ---------- Eloy Alfaro ----------
+  alfaro(P) {
+    const g = this.group(P.x, P.z), b = new Builder(), gl = new Builder();
+    const S = new Sculpt(b, P.x, P.z, P.face, 95);
+    const STONE = '#c9c3b5', STONE2 = '#b0a898', BR = '#5f5a46', BR2 = '#4a4636', BR3 = '#6f6a52';
+    S.ell([0, 0.3, 0], [6.2, 0.6, 6.2], STONE2, [0, 0, 0], PRIM.box);
+    S.ell([0, 0.9, 0], [5.0, 0.6, 5.0], STONE, [0, 0, 0], PRIM.box);
+    S.ell([0, 3.2, 0], [3.2, 4.0, 3.2], STONE, [0, 0, 0], PRIM.box);
+    S.ell([0, 5.35, 0], [3.8, 0.4, 3.8], STONE2, [0, 0, 0], PRIM.box);
+    const K = 3.3;
+    // de pie, con levita larga y capa, la izquierda en la empuñadura del sable y la derecha hacia adelante
+    this.person(S, [0, 5.55, 0], K, {
+      col: BR, col2: BR2, coat: BR3, stride: 0.07,
+      arms: { l: [[0.02, 1.15, -0.3], [0.12, 0.98, -0.24]], r: [[0.24, 1.38, 0.3], [0.5, 1.5, 0.34]] },
+      extra: (T, E) => {
+        E([-0.14, 1.1, 0], [0.12, 0.9, 0.5], BR2, [0, 0.08, 0]);
+        E([0.0, 1.46, 0], [0.32, 0.1, 0.5], BR2);
+        S.seg(T(0.1, 0.95, -0.25), T(-0.12, 0.3, -0.3), 0.025 * K, BR2, PRIM.cyl6);
+        E([0.12, 1.63, 0], [0.12, 0.16, 0.15], BR3);
+        E([0.0, 1.85, 0], [0.2, 0.08, 0.18], BR2);
+      },
+    });
+    S.b = gl; this.spots(S, gl, 2.8, 4, 1.25);
+    this.plaque(g, S, 'ELOY ALFARO', '1842 · 1912', 1.62, 3.4, 2.8);
+    return this.pack(g, b, null, gl);
+  }
+
+  // ---------- Las Manos Entrelazadas (Hospitalidad Guayaquileña) ----------
+  manos(P) {
+    const g = this.group(P.x, P.z), b = new Builder(), gl = new Builder();
+    const S = new Sculpt(b, P.x, P.z, P.face, 99);
+    const C1 = '#d6d0c4', C2 = '#bdb6a8', AL = '#cfd5da', AL2 = '#b4bcc3';
+    // pedestal alto de concreto, que se angosta hacia arriba
+    S.ell([0, 0.35, 0], [7.4, 0.7, 7.4], C2, [0, 0, 0], PRIM.box);
+    S.ell([0, 0.95, 0], [6.2, 0.5, 6.2], C1, [0, 0, 0], PRIM.box);
+    S.seg([0, 1.2, 0], [0, 8.8, 0], 2.3, C1, PRIM.cyl8, 1);
+    S.ell([0, 9.05, 0], [5.4, 0.5, 5.4], C2, [0, 0, 0], PRIM.cyl8);
+    const y0 = 9.3, s = 1.6, Q = (u, y, v) => [u * s, y0 + y * s, v * s];
+    // antebrazos que suben en V y las dos palmas juntas
+    for (const h of [-1, 1]) {
+      const col = h < 0 ? AL : AL2;
+      S.seg(Q(0, 0.1, h * 1.9), Q(0, 3.4, h * 0.62), 0.78 * s, col, PRIM.cyl12);
+      S.ell(Q(0, 4.6, h * 0.5), [3.0 * s, 3.4 * s, 1.05 * s], col);
+      // pulgares cruzados por delante
+      S.chain([Q(1.25, 3.8, h * 0.7), Q(1.75, 4.6, h * 0.35), Q(1.85, 5.2, -h * 0.25)], 0.32 * s, 0.26 * s, col);
+    }
+    // dedos entrelazados: cada dedo pasa por encima y abraza el dorso de la otra mano
+    const fing = (h, u, col) => S.chain([Q(u, 5.7, h * 0.5), Q(u, 6.55, h * 0.18), Q(u, 6.75, -h * 0.55), Q(u, 6.15, -h * 1.15), Q(u, 5.1, -h * 1.22)], 0.33 * s, 0.27 * s, col);
+    [-1.05, -0.35, 0.35, 1.05].forEach((u) => fing(-1, u - 0.17, AL));
+    [-1.05, -0.35, 0.35, 1.05].forEach((u) => fing(1, u + 0.18, AL2));
+    S.b = gl; this.spots(S, gl, 3.2, 4, 1.25);
+    this.plaque(g, S, 'HOSPITALIDAD GUAYAQUILEÑA', '', 3.12, 1.6, 4.6);
+    return this.pack(g, b, null, gl);
+  }
+
+  // ---------- Terminal Terrestre Jaime Roldós Aguilera: pirámide cuadrangular truncada ----------
+  terminal(fp) {
+    const g = this.group(fp.x, fp.z), b = new Builder(), gl = new Builder();
+    const y = 0, ux = Math.cos(fp.a), uz = Math.sin(fp.a);
+    const cl = (u, v) => [fp.x + u * ux - v * uz, fp.z + u * uz + v * ux];
+    const L = fp.L, W = fp.W, H = 25, run = 13, FL = 5;
+    // tronco de pirámide por pisos: franja blanca de losa y paño de vidrio
+    const slice = (bb, y0, y1, r0, r1, col) => frustum(bb, cl, y + y0, y + y1, L / 2 - r0, W / 2 - r0, L / 2 - r1, W / 2 - r1, col);
+    for (let k = 0; k < FL; k++) {
+      const a = (k / FL) * H, c = ((k + 1) / FL) * H, r = (h) => (h / H) * run;
+      slice(b, a, a + 0.9, r(a), r(a + 0.9), '#eef0f0');
+      slice(b, a + 0.9, c, r(a + 0.9), r(c), k % 2 ? '#3d6f8f' : '#467a99');
+      // luz de los pisos por la noche, un poco afuera del vidrio
+      slice(gl, a + 2.6, a + 2.9, r(a + 2.6) - 0.08, r(a + 2.9) - 0.08, '#ffe3b0');
+    }
+    // remate: losa plana con el tragaluz continuo a lo largo
+    const tl = L / 2 - run, tw = W / 2 - run;
+    frustum(b, cl, y + H, y + H + 0.8, tl + 0.4, tw + 0.4, tl + 0.4, tw + 0.4, '#e3e6e8', true);
+    frustum(b, cl, y + H + 0.8, y + H + 3.2, tl - 3, 4.5, tl - 3, 1.2, '#9fc3d6', true);
+    // entradas con marquesina en los dos lados largos
+    for (const s of [-1, 1]) {
+      const [x, z] = cl(0, s * (W / 2 + 2.5));
+      b.addGeometry(PRIM.box, M(x, y + 5.2, z, 30, 0.5, 6, -fp.a), '#e9ecee');
+      for (const u of [-13, -4.5, 4.5, 13]) { const [px, pz] = cl(u, s * (W / 2 + 5)); b.addGeometry(PRIM.cyl8, M(px, y + 2.6, pz, 0.5, 5.2, 0.5), '#9aa2a8'); }
+      const [gx, gz] = cl(0, s * (W / 2 + 0.3));
+      gl.addGeometry(PRIM.box, M(gx, y + 2.4, gz, 26, 4.2, 0.3, -fp.a), '#fff0d2');
+      const [lx, lz] = cl(0, s * (W / 2 + 5.3));
+      g.add(this.h.put(this.h.sign('TERMINAL TERRESTRE', 22, 3, { bg: '#16324f', sub: 'JAIME ROLDÓS AGUILERA' }), lx, y + 7.2, lz, -uz * s, ux * s));
+    }
+    // andenes techados y buses en un lado largo, como antes
+    const COLS = ['#2f8f5b', '#c8423b', '#1f5fa8', '#f2b632', '#ffffff', '#6b3fa0', '#e86a1f'];
+    const v0 = W / 2 + 10, a0 = fp.a;
+    { const [rx, rz] = cl(0, v0); b.addGeometry(PRIM.box, M(rx, y + 5.25, rz, L, 0.5, 16, -a0), '#d5d8db'); }
+    for (let k = 0; k <= 8; k++) { const [x, z] = cl(-L / 2 + (k / 8) * L, v0 - 7); b.addGeometry(PRIM.box, M(x, y + 2.5, z, 0.5, 5, 0.5), '#8d949a'); }
+    const nb = Math.floor(L / 4.4);
+    for (let k = 0; k < nb; k++) {
+      if (k % 3 === 2) continue;
+      const [x, z] = cl(-L / 2 + (k + 0.5) * (L / nb), v0 + 1);
+      bus(b, x, z, a0 + Math.PI / 2, COLS[k % COLS.length], y);
+    }
+    g.add(this.north.mesh(b));
+    g.add(new THREE.Mesh(gl.build(), glowMat));
+    return g;
   }
 }
