@@ -111,7 +111,10 @@ export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing
         const ia = pointInRing(s.a[0], s.a[1], ring);
         const out = ia ? s.b : s.a;
         // el lado de afuera: un poco más allá del cruce
-        const dx = out[0] - p[0], dz = out[1] - p[1], l = Math.hypot(dx, dz) || 1;
+        let dx = out[0] - p[0], dz = out[1] - p[1], l = Math.hypot(dx, dz);
+        // la calle termina justo en el muro: el lado de afuera es el contrario al de adentro (si no, la portada queda sin dirección)
+        if (l < 0.5) { const inn = ia ? s.a : s.b; dx = p[0] - inn[0]; dz = p[1] - inn[1]; l = Math.hypot(dx, dz); }
+        l = l || 1;
         const ox = dx / l, oz = dz / l;
         const px = p[0] + ox * 6, pz = p[1] + oz * 6;
         if (inEtapa(px, pz, E) || pointInRing(px, pz, ring)) continue;
@@ -132,13 +135,19 @@ export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing
             const [d, px, pz] = segDist(x, z, s);
             if (d > 700 || (best && d >= best.d)) continue;
             if (pointInRing(px, pz, ring) || inEtapa(px, pz, E)) continue;
-            best = { d, x, z, px, pz, s };
+            best = { d, x, z, px, pz, s, ex: b[0] - a[0], ez: b[1] - a[1] };
           }
         }
       }
       if (best) {
-        const l = Math.hypot(best.px - best.x, best.pz - best.z) || 1;
-        gates.push({ key: E.key, x: r1(best.x), z: r1(best.z), ox: R2((best.px - best.x) / l), oz: R2((best.pz - best.z) / l), w: 8, st: best.s.name, lane: r1(best.d) });
+        let l = Math.hypot(best.px - best.x, best.pz - best.z), gx = best.px - best.x, gz = best.pz - best.z;
+        // el muro toca la calle: la portada mira hacia afuera del contorno (sin esto quedaba sin dirección y los postes en medio)
+        if (l < 0.5) {
+          let cx = 0, cz = 0; for (const p of ring) { cx += p[0]; cz += p[1]; } cx /= n; cz /= n;
+          gx = best.ez; gz = -best.ex; l = Math.hypot(gx, gz) || 1;
+          if (gx * (best.x - cx) + gz * (best.z - cz) < 0) { gx = -gx; gz = -gz; }
+        }
+        gates.push({ key: E.key, x: r1(best.x), z: r1(best.z), ox: R2(gx / l), oz: R2(gz / l), w: 8, st: best.s.name, lane: r1(best.d) });
         for (let q = wall.length - 4; q >= 0; q -= 4) {
           const mx = (wall[q] + wall[q + 2]) / 2, mz = (wall[q + 1] + wall[q + 3]) / 2;
           if (Math.hypot(mx - best.x, mz - best.z) < 7) wall.splice(q, 4);

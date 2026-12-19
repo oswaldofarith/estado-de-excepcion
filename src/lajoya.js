@@ -112,9 +112,14 @@ export class LaJoya {
       pos(keys, this.startAt(key, f, lot));
     }
     // el Taurus de La Joya, si lo arma norte4.js (que arma todas las sedes de Taurus): solo su ?en=
-    for (const t of (north.places.north4 || {}).taurus || []) {
-      if (t.x > -5180 && t.x < -1050 && t.z > -19990 && t.z < -15000) { const [fx, fz] = t.f || [0, 1]; pos(['tauruslajoya', 'eltaurus'], [t.x + fx * 20 + 25, t.z + fz * 20 + 25]); }
-    }
+    // (el mismo punto de partida que le da norte4.js, al frente del modelo y fuera del edificio)
+    ((north.places.north4 || {}).taurus || []).forEach((t, i) => {
+      if (t.x > -5180 && t.x < -1050 && t.z > -19990 && t.z < -15000) {
+        const p = lm.pos['taurus' + (i + 1)];
+        if (p) { for (const k of ['tauruslajoya', 'eltaurus']) if (!lm.pos[k]) lm.pos[k] = p; }
+        else { const [fx, fz] = t.f || [0, 1]; pos(['tauruslajoya', 'eltaurus'], [t.x + fx * 30 + 25, t.z + fz * 30 + 25]); }
+      }
+    });
     // ---------- el colegio Torremar: el bloque de aulas y la cancha ----------
     if (S.colegio) {
       const f = frame(S.colegio, FR.colegio);
@@ -133,7 +138,7 @@ export class LaJoya {
   }
 
   // lo de La Aurora: postes sólidos, muros y portadas con garita
-  post(x, z, d) { return A.post.call(this, x, z, d); }
+  post(x, z, d) { this.w.exclusions.push({ x, z, r: d + 6 }); return A.post.call(this, x, z, d); }
   mesh(b) { return this.north.mesh(b); }
   pack(g, b, gl) { return A.pack.call(this, g, b, gl); }
   etapa(e, gs, st) { return A.etapa.call(this, e, gs, st); }
@@ -143,6 +148,18 @@ export class LaJoya {
     if (this._solid.has(key)) return;
     this._solid.add(key);
     this.north.solid(this.h.ccw(ring));
+    // ninguna casa del relleno encima del edificio (el anillo agrandado 8 m, por las casas que lo pisan de costado)
+    let cx = 0, cz = 0, n = ring.length / 2;
+    for (let i = 0; i < ring.length; i += 2) { cx += ring[i]; cz += ring[i + 1]; }
+    cx /= n; cz /= n;
+    const p = [];
+    let r = 0;
+    for (let i = 0; i < ring.length; i += 2) {
+      const dx = ring[i] - cx, dz = ring[i + 1] - cz, d = Math.hypot(dx, dz) || 1;
+      p.push(ring[i] + (dx / d) * 8, ring[i + 1] + (dz / d) * 8);
+      r = Math.max(r, d + 8);
+    }
+    this.w.exclusions.push({ x: cx, z: cz, r, p });
   }
   // un letrero con el nombre, sobre la fachada
   sign(g, f, text, wd, ht, opts, u, v, y) {
