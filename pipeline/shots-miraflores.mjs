@@ -18,12 +18,9 @@ async function aerial(page, key, ang, tilt) {
   const data = await page.evaluate(([k, ang, tilt]) => {
     const g = window.__gye, s = g.landmarks.north.sites.find((q) => q.key === k);
     const T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 4000);
-    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, y0 = s.obj.position.y;
-    s.obj.updateMatrixWorld(true);
-    s.obj.traverse((m) => { if (!m.geometry) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); x0 = Math.min(x0, b.min.x); x1 = Math.max(x1, b.max.x); z0 = Math.min(z0, b.min.z); z1 = Math.max(z1, b.max.z); y0 = Math.min(y0, b.min.y); });
-    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, R = Math.max(30, Math.hypot(x1 - x0, z1 - z0) / 2);
+    const y0 = s.obj ? s.obj.position.y : 0, cx = s.x, cz = s.z, R = Math.max(40, s.r * 0.75);
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
-    const d = R * 1.7;
+    const d = R * 1.4;
     cam.position.set(cx + Math.cos(ang) * d * Math.cos(tilt), y0 + d * Math.sin(tilt), cz + Math.sin(ang) * d * Math.cos(tilt));
     cam.lookAt(cx, y0, cz);
     g.renderer.render(g.scene, cam);
@@ -64,12 +61,14 @@ for (const size of ['pc', 'tel']) {
     await page.screenshot({ path: `${out}/${size}-${key}.png` });
     fs.writeFileSync(`${out}/${size}-${key}-arriba.png`, await aerial(page, key, 0.7, 0.75));
     if (!tel) fs.writeFileSync(`${out}/${size}-${key}-lado.png`, await aerial(page, key, 2.6, 0.35));
+    if (!tel && (key === 'beisbol' || key === 'albanborja')) {
+      await page.evaluate(() => window.__gye.daynight.skip(10));
+      await page.waitForTimeout(1500);
+      fs.writeFileSync(`${out}/${size}-${key}-noche.png`, await aerial(page, key, 0.7, 0.45));
+      await page.evaluate(() => window.__gye.daynight.skip(-10));
+    }
   }
   if (!tel) {
-    await page.evaluate(() => window.__gye.daynight.skip(10));
-    await page.waitForTimeout(1500);
-    for (const key of ['beisbol', 'albanborja']) fs.writeFileSync(`${out}/${size}-${key}-noche.png`, await aerial(page, key, 0.7, 0.45));
-    await page.evaluate(() => window.__gye.daynight.skip(-10));
     const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
   }
