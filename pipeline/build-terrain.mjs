@@ -39,6 +39,7 @@ const HILLS = [
   { key: 'saneduardo', name: 'Cerro San Eduardo', seed: [-2.17231, -79.92701], box: [-2.2000, -79.9570, -2.1640, -79.8950], T: 18 },
   { key: 'miradornorte', name: 'Loma de Mirador del Norte', seed: [-2.13500, -79.91900], box: [-2.1430, -79.9250, -2.1180, -79.9080], T: 22 },
   { key: 'sanfelipe', name: 'Loma de San Felipe', seed: [-2.13000, -79.93000], box: [-2.1430, -79.9500, -2.1050, -79.9250], T: 22 },
+  { key: 'cerroazul', name: 'Cerro Azul', seed: [-2.16560, -79.95760], box: [-2.1900, -79.9900, -2.1450, -79.9450], T: 22 },
 ];
 const BASE = 4; // nivel de la ciudad en el modelo (calles a la orilla del río)
 const FEATHER = 130; // m en los que el cerro baja a cero fuera de su contorno

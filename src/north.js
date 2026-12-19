@@ -16,6 +16,7 @@ import { Sur2 } from './sur2.js';
 import { Sur3 } from './sur3.js';
 import { Oeste } from './oeste.js';
 import { Ceibos } from './ceibos.js';
+import { Costa } from './costa.js';
 import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
 import { Monumentos } from './monumentos.js';
@@ -271,6 +272,9 @@ export class North {
     this.oeste = new Oeste(this, { sign, put, ccw });
     // Los Ceibos y la ESPOL: campus Gustavo Galindo, colegios, Riocentro Ceibos, IESS, Centro de Arte, karts y moteles (ceibos.js)
     this.ceibos = new Ceibos(this, { sign, put, ccw });
+    // la Vía a la Costa: Puerto Azul con el Yacht Club y sus yates, las urbanizaciones, el Panteón Metropolitano,
+    // el Terminal Terrestre Costa y las antenas de Cerro Azul (costa.js)
+    this.costa = new Costa(this, { sign, put, ccw });
     // hospitales: Luis Vernaza, Roberto Gilbert, Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
     // Clínica Panamericana y Clínica San Francisco, con sus ambulancias (hospitals.js, ambulance.js)
     this.hospitals = new Hospitals(this, { sign, put, ccw });

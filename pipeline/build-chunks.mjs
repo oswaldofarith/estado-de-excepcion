@@ -16,6 +16,7 @@ import { west } from './west.mjs';
 import { coastWater } from './coast.mjs';
 import { south3 } from './south3.mjs';
 import { ceibos } from './ceibos.mjs';
+import { costa } from './costa.mjs';
 import { hospitals } from './hospitals.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
@@ -1546,6 +1547,9 @@ console.log('Oeste:', Object.fromEntries(Object.entries(places.west).map(([k, v]
 // Los Ceibos y la ESPOL: campus Gustavo Galindo, colegios, Riocentro Ceibos, La Piazza, IESS, Centro de Arte, karts y moteles (pipeline/ceibos.mjs)
 places.ceibos = ceibos({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Ceibos:', Object.fromEntries(Object.entries(places.ceibos).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.ceibos.notes, places.ceibos.aprox);
+// la Vía a la Costa: Puerto Azul con el Yacht Club, las urbanizaciones, el panteón, el terminal y Cerro Azul (pipeline/costa.mjs)
+places.costa = costa({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+console.log('Costa:', Object.fromEntries(Object.entries(places.costa).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.costa.routeLen, places.costa.notes, places.costa.aprox, places.costa.gates.map((g) => g.key));
 // Hospitales: Luis Vernaza, Roberto Gilbert, Alfredo Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
 // Clínica Panamericana y Clínica San Francisco, con los puestos de sus ambulancias (pipeline/hospitals.mjs)
 places.hospitals = hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
