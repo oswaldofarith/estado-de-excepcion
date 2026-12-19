@@ -69,7 +69,7 @@ body.touch.radio-on #mis { top: calc(190px + env(safe-area-inset-top)); }
 #talk .tk-fig.framed .tk-frame { aspect-ratio: 3 / 4; border: 0; border-radius: 6px; background: none; box-shadow: none; filter: drop-shadow(6px 8px 0 #000a); }
 #talk.has-postal .tk-fig.framed.on .tk-frame { box-shadow: none; }
 #talk .tk-fig.framed .tk-frame img { object-fit: contain; object-position: 50% 50%; }
-#talk .tk-fig.framed figcaption { top: 1.2%; left: 50%; right: auto; transform: translateX(-50%); }
+#talk .tk-fig.framed figcaption { top: 1.2%; left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; }
 #talk.solo .tk-left { margin-right: auto; }
 #talk.narra .tk-fig { filter: brightness(.35) saturate(.5); transform: scale(.9); }
 
