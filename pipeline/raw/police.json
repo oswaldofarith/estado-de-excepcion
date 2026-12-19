@@ -1,8 +1,8 @@
 {
   "version": 0.6,
-  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "generator": "Overpass API 0.7.62.4 2390de5a",
   "osm3s": {
-    "timestamp_osm_base": "2026-12-17T18:58:38Z",
+    "timestamp_osm_base": "2026-12-19T14:39:06Z",
     "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
   },
   "elements": [
@@ -131,6 +131,17 @@
     "addr:street": "Vía a Daule",
     "name": "Mi Comisariato",
     "shop": "supermarket",
+    "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
+  }
+},
+{
+  "type": "node",
+  "id": 4315051328,
+  "lat": -2.1837088,
+  "lon": -79.9859400,
+  "tags": {
+    "name": "Comisaria de Policia",
+    "office": "yes",
     "source": "Actualizaciones en Ecuador. Reconocimiento cartográfico por KG 2016."
   }
 },
@@ -2119,6 +2130,34 @@
 },
 {
   "type": "way",
+  "id": 1447228051,
+  "center": {
+    "lat": -2.1814035,
+    "lon": -79.9904003
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "UPC -  Puerto Hondo",
+    "operator": "Policía Nacional del Ecuador",
+    "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1447228054,
+  "center": {
+    "lat": -2.1818168,
+    "lon": -79.9957908
+  },
+  "tags": {
+    "landuse": "retail",
+    "layer": "1",
+    "name": "Mi Comisariato"
+  }
+},
+{
+  "type": "way",
   "id": 1449274461,
   "center": {
     "lat": -2.1574465,
@@ -2516,6 +2555,33 @@
     "name": "UPC - 7 LAGOS 3",
     "operator": "Policía Nacional del Ecuador",
     "operator:wikidata": "Q6974984"
+  }
+},
+{
+  "type": "way",
+  "id": 1514148595,
+  "center": {
+    "lat": -2.1283789,
+    "lon": -80.0074617
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "opening_hours": "Mo-Sa 08:00-20:00",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 1514249750,
+  "center": {
+    "lat": -2.1221083,
+    "lon": -79.9893336
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Mini Comisariato",
+    "shop": "supermarket"
   }
 },
 {
