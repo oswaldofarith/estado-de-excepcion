@@ -44,8 +44,8 @@ const h = {
   ccw,
 };
 const hosp = new Hospitals(north, h);
-const KEYS = ['vernaza', 'gilbert', 'paulson', 'ponce', 'guayaquil', 'htmc', 'panamericana', 'sanfrancisco'];
-const ALIAS = ['luisvernaza', 'robertogilbert', 'hospitaldeninos', 'hospitaldelamujer', 'lorenzoponce', 'hospitalguayaquil', 'teodoromaldonado', 'clinicapanamericana', 'clinicasanfrancisco'];
+const KEYS = ['vernaza', 'gilbert', 'paulson', 'ponce', 'guayaquil', 'htmc', 'panamericana', 'sanfrancisco', 'icaza'];
+const ALIAS = ['luisvernaza', 'robertogilbert', 'hospitaldeninos', 'hospitaldelamujer', 'lorenzoponce', 'hospitalguayaquil', 'teodoromaldonado', 'clinicapanamericana', 'clinicasanfrancisco', 'hospitaldelnino', 'icazabustamante'];
 console.log('hospitales', north.sites.length, 'puestos de ambulancia', AMB_SPOTS.length, 'sólidos', solids.length);
 for (const k of KEYS) {
   if (!lm.info.some((i) => i.key === k && i.kind === 'hosp')) fail('falta en el mapa:', k);

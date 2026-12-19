@@ -1,7 +1,7 @@
 // Hospitales de Guayaquil: contornos de OpenStreetMap para los hospitales hechos a mano en src/hospitals.js
 // (Luis Vernaza, el Roberto Gilbert Elizalde, el Alfredo Paulson, el Instituto de Neurociencias Lorenzo Ponce,
 // el Hospital Guayaquil Dr. Abel Gilbert Pontón, el Teodoro Maldonado Carbo, la Clínica Panamericana y la
-// Clínica San Francisco). Para cada uno devuelve el predio, los edificios (los de OSM cuando existen; si no,
+// Clínica San Francisco, y el Hospital del Niño Francisco de Icaza Bustamante). Para cada uno devuelve el predio, los edificios (los de OSM cuando existen; si no,
 // los rectángulos libres de calles más grandes del predio) y dónde estacionar las ambulancias.
 // Lo llama build-chunks.mjs y devuelve places.hospitals.
 export function hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 }) {
@@ -225,6 +225,26 @@ export function hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInR
       const o = obox(pts);
       const site = rectRing(o, o.u0 - 2, o.u1 + 2, o.v0 - 2, o.v1 + 2);
       put('sanfrancisco', site, { blds: [a, b].filter(Boolean), want: 1 });
+    }
+  }
+
+  // ---------- Hospital del Niño Dr. Francisco de Icaza Bustamante (Av. Quito): el mural mira a la Av. Quito ----------
+  {
+    const site = byId(52826587);
+    const H = put('icaza', site, { rects: 2, opts: { minSide: 12, roadGap: 2.5 } });
+    if (H) {
+      // la fachada principal da a la Av. Quito (no a la calle más cercana)
+      const [cx, cz] = centroid(site);
+      let best = null;
+      for (const s of roadSegs) {
+        if (!/quito/i.test(s.name || '') || Math.abs(s.a[0] - cx) > 300 || Math.abs(s.a[1] - cz) > 300) continue;
+        const [d, px, pz] = segDist(cx, cz, s);
+        if (!best || d < best.d) best = { d, px, pz };
+      }
+      if (best) {
+        const fx = best.px - cx, fz = best.pz - cz, l = Math.hypot(fx, fz) || 1;
+        H.quito = [R2(fx / l), R2(fz / l)];
+      }
     }
   }
 
