@@ -16,6 +16,7 @@ const THREE = await import('three');
 const { Vehicle, CAR_TYPES, handling } = await import('../src/actors.js');
 const { MODELS, releaseCarMesh } = await import('../src/carmodels.js');
 const { Damage } = await import('../src/damage.js');
+const { headMat } = await import('../src/fx.js');
 const { Carjack } = await import('../src/carjack.js');
 
 let bad = 0;
@@ -137,7 +138,7 @@ const dmg = new Damage(scene, false);
   {
     const bm = a.mesh.userData.beam;
     console.log(`luz con un faro roto: corrida ${bm.position.z.toFixed(2)} m de lado, ancho del carro ${a.t.W.toFixed(2)} m`);
-    if (Math.abs(bm.position.z) > a.t.W / 2 || bm.position.x !== 0 || bm.position.y !== 0) fail('la luz de los faros se despega del carro tras el choque');
+    if (Math.abs(bm.position.z) > a.t.W / 2 || bm.position.x > 0 || bm.position.x < -0.7 || bm.position.y !== 0) fail('la luz de los faros se despega del carro tras el choque');
   }
   // varios choques fuertes: humo y motor más lento
   for (let k = 0; k < 6; k++) { a.bump(20, a.pos.x - a.t.L / 2, a.pos.z, 1, 0); dmg.update(dt, [a], player); }
@@ -163,6 +164,31 @@ const dmg = new Damage(scene, false);
   console.log('carros de la IA abollados a la vez (máx 12):', dmg.stats().dented);
   if (dmg.stats().dented > 12) fail('demasiadas copias de geometría');
   for (const v of many) { dmg.release(v); releaseCarMesh(v); }
+}
+
+// ---------- los faros se hunden con la carrocería (no quedan flotando delante del carro chocado) ----------
+{
+  const d3 = new Damage(new THREE.Scene(), false);
+  const v = car(sedan, 0);
+  const pl = { vehicle: v, pos: v.pos };
+  for (const [imp, z] of [[20, 0.5], [22, -0.4], [21, 0.1]]) { v.bump(imp, v.pos.x + v.t.L / 2, v.pos.z + z, -1, 0); d3.update(dt, [v], pl); }
+  const body = v.mesh.userData.body, lamp = body.children.find((c) => c.isMesh && c.material === headMat);
+  const shared = lamp.userData.shared;
+  lamp.geometry.computeBoundingBox();
+  const lb = lamp.geometry.boundingBox, P = body.geometry.attributes.position.array;
+  // la punta de la carrocería a la altura y al costado de los faros
+  let front = -1e9;
+  for (let i = 0; i < P.length; i += 3) if (P[i + 2] > lb.min.z - 0.1 && P[i + 2] < lb.max.z + 0.1 && P[i + 1] > lb.min.y - 0.4 && P[i + 1] < lb.max.y + 0.4) front = Math.max(front, P[i]);
+  const covers = body.userData.covers || [];
+  const coverOut = Math.max(0, ...covers.filter((c) => c.userData.which === 'f').map((c) => c.position.x - front));
+  console.log(`faros tras 3 choques de frente: salen ${(lb.max.x - front).toFixed(2)} m de la carrocería · tapas ${coverOut.toFixed(2)} m · cono de luz corrido ${v.mesh.userData.beam.position.x.toFixed(2)} m`);
+  if (lb.max.x - front > 0.12) fail('los faros quedan flotando delante de la carrocería abollada');
+  if (coverOut > 0.15) fail('las tapas de los faros rotos quedan flotando');
+  if (!shared || shared === lamp.geometry) fail('los faros del carro chocado no tienen su propia copia');
+  d3.release(v);
+  if (lamp.geometry !== shared) fail('al quitar el carro, los faros no vuelven a la geometría compartida');
+  if (v.mesh.userData.beam.position.x !== 0) fail('al quitar el carro, el cono de luz no vuelve a su lugar');
+  releaseCarMesh(v);
 }
 
 // ---------- aguante, motor muerto, fuego que crece y explosión ----------

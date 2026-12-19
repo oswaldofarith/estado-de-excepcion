@@ -230,6 +230,8 @@ export class Damage {
     if (C) g.attributes.color.needsUpdate = true;
     g.computeVertexNormals();
     g.computeBoundingSphere();
+    // los faros, las luces de atrás y sus tapas rotas se hunden junto con la carrocería
+    this.followDent(v, body);
     // faros o luces de atrás rotos (por lado)
     if (sev > 0.12 || (v.damage || 0) > 0.5) {
       if (cx > L - 0.9) this.breakLights(v, body, 'f', cz, sev);
@@ -240,6 +242,53 @@ export class Damage {
     return true;
   }
 
+  // Lo que cuelga de la carrocería (faros, luces de atrás, tapas de vidrio roto y el cono de luz) se
+  // corre lo mismo que se hundió la carrocería alrededor de cada faro, para que nada quede flotando
+  // delante del carro abollado. Funciona con cualquier modelo: mide la carrocería, no la forma del modelo.
+  followDent(v, body) {
+    const ud = body.userData, P = ud.dentGeo && ud.dentGeo.attributes.position.array, O = ud.orig;
+    if (!P) return;
+    const shift = ud.lampShift || (ud.lampShift = { f: [[0, 0, 0], [0, 0, 0]], b: [[0, 0, 0], [0, 0, 0]] });
+    for (const which of ['f', 'b']) {
+      const lamp = body.children.find((c) => c.isMesh && c.material === (which === 'f' ? headMat : tailMat));
+      if (!lamp) continue;
+      if (!lamp.userData.shared) lamp.userData.shared = lamp.geometry;
+      const sg = lamp.userData.shared;
+      if (!sg.boundingBox) sg.computeBoundingBox();
+      const bb = sg.boundingBox, ym = (bb.min.y + bb.max.y) / 2, xe = which === 'f' ? bb.max.x : bb.min.x;
+      for (let s = 0; s < 2; s++) {
+        const zc = s ? (Math.max(0, bb.min.z) + bb.max.z) / 2 : (bb.min.z + Math.min(0, bb.max.z)) / 2;
+        // promedio de lo que se movieron los puntos de la carrocería cerca de ese faro
+        let n = 0, sx = 0, sy = 0, sz = 0, best = 1e9, bi = -1;
+        for (let i = 0; i < O.length; i += 3) {
+          const d = Math.hypot(O[i] - xe, O[i + 2] - zc), dy = Math.abs(O[i + 1] - ym);
+          if (dy < 0.6 && d < best) { best = d; bi = i; }
+          if (d < 0.45 && dy < 0.6) { sx += P[i] - O[i]; sy += P[i + 1] - O[i + 1]; sz += P[i + 2] - O[i + 2]; n++; }
+        }
+        if (!n && bi >= 0) { sx = P[bi] - O[bi]; sy = P[bi + 1] - O[bi + 1]; sz = P[bi + 2] - O[bi + 2]; n = 1; }
+        shift[which][s] = n ? [sx / n, sy / n, sz / n] : [0, 0, 0];
+      }
+      const [a, b] = shift[which];
+      if (Math.hypot(...a) + Math.hypot(...b) < 0.005) continue;
+      // copia propia de la geometría de las luces (la compartida queda intacta para los demás carros)
+      if (lamp.geometry === sg) lamp.geometry = sg.clone();
+      const LP = lamp.geometry.attributes.position.array, LO = sg.attributes.position.array;
+      for (let i = 0; i < LP.length; i += 3) {
+        const d = LO[i + 2] > 0 ? b : a;
+        LP[i] = LO[i] + d[0]; LP[i + 1] = LO[i + 1] + d[1]; LP[i + 2] = LO[i + 2] + d[2];
+      }
+      lamp.geometry.attributes.position.needsUpdate = true;
+      lamp.geometry.computeBoundingSphere();
+    }
+    for (const c of ud.covers || []) {
+      const d = shift[c.userData.which][c.userData.side];
+      c.position.set(c.userData.base[0] + d[0], c.userData.base[1] + d[1], c.userData.base[2] + d[2]);
+    }
+    // el cono de luz nace del frente que quedó
+    const beam = v.mesh.userData.beam;
+    if (beam) beam.position.x = Math.min(0, (shift.f[0][0] + shift.f[1][0]) / 2);
+  }
+
   breakLights(v, body, which, cz, sev) {
     const ud = body.userData;
     ud.broken = ud.broken || { f: [false, false], b: [false, false] };
@@ -247,8 +296,10 @@ export class Damage {
     const lamp = body.children.find((c) => c.isMesh && c.material === mat);
     if (!lamp) return;
     const sides = Math.abs(cz) < 0.35 && sev > 0.45 ? [0, 1] : [cz > 0 ? 1 : 0];
-    if (!lamp.geometry.boundingBox) lamp.geometry.computeBoundingBox();
-    const bb = lamp.geometry.boundingBox;
+    // medidas de las luces sin abollar (la copia abollada se corre con la carrocería)
+    const sg = lamp.userData.shared || lamp.geometry;
+    if (!sg.boundingBox) sg.computeBoundingBox();
+    const bb = sg.boundingBox;
     for (const s of sides) {
       if (ud.broken[which][s]) continue;
       ud.broken[which][s] = true;
@@ -257,7 +308,9 @@ export class Damage {
       const zEdge = s ? bb.max.z : bb.min.z;
       const cover = new THREE.Mesh(_box, coverMat);
       const out = which === 'f' ? bb.max.x + 0.02 : bb.min.x - 0.02;
-      cover.position.set(out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2);
+      cover.userData = { which, side: s, base: [out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2] };
+      const d = ud.lampShift ? ud.lampShift[which][s] : [0, 0, 0];
+      cover.position.set(out + d[0], (bb.min.y + bb.max.y) / 2 + d[1], (zc + zEdge) / 2 + d[2]);
       cover.scale.set(0.06, bb.max.y - bb.min.y + 0.05, Math.abs(zEdge - zc) + 0.04);
       body.add(cover);
       (ud.covers || (ud.covers = [])).push(cover);
@@ -449,6 +502,14 @@ export class Damage {
       ud.dentGeo.dispose();
       ud.dentGeo = null; ud.origGeo = null; ud.orig = null;
     }
+    // las luces vuelven a su geometría compartida
+    for (const c of body.children) {
+      const sg = c.userData && c.userData.shared;
+      if (sg && c.geometry !== sg) { c.geometry.dispose(); c.geometry = sg; }
+    }
+    ud.lampShift = null;
+    const beam = v.mesh.userData.beam;
+    if (beam) beam.position.x = 0;
     ud.broken = null; ud.dents = null;
     if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; }
     if (ud.hidden) { for (const c of ud.hidden) c.visible = true; ud.hidden = null; }

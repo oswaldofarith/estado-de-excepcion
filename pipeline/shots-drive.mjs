@@ -240,12 +240,22 @@ async function play(size, viewport, phone) {
     const one = await waitFor(page, () => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b && (b.f[0] !== b.f[1]); }, 10000);
     await page.waitForTimeout(1500);
     const lb = await page.evaluate(() => {
-      const v = window.__gye.player.vehicle, bm = v.mesh.userData.beam;
-      return { vis: bm.visible, z: bm.position.z, x: bm.position.x, W: v.t.W, out: v.lightsOut };
+      const v = window.__gye.player.vehicle, bm = v.mesh.userData.beam, body = v.mesh.userData.body;
+      // cuánto sale el faro de la punta de la carrocería abollada (a la altura y al costado del faro)
+      const lamp = body.children.find((c) => c.isMesh && c.userData.shared);
+      let stick = 0;
+      if (lamp) {
+        lamp.geometry.computeBoundingBox();
+        const b = lamp.geometry.boundingBox, P = body.geometry.attributes.position.array;
+        let front = -1e9, back = 1e9;
+        for (let i = 0; i < P.length; i += 3) if (P[i + 2] > b.min.z - 0.1 && P[i + 2] < b.max.z + 0.1 && P[i + 1] > b.min.y - 0.4 && P[i + 1] < b.max.y + 0.4) { front = Math.max(front, P[i]); back = Math.min(back, P[i]); }
+        stick = b.max.x > 0 ? b.max.x - front : back - b.min.x;
+      }
+      return { vis: bm.visible, z: bm.position.z, x: bm.position.x, W: v.t.W, out: v.lightsOut, stick };
     });
     await shot(page, `${out}/${size}-noche-un-faro.png`);
-    check(size, 'de noche, con un faro roto la luz sigue pegada al frente del carro', one && lb.vis && !lb.out && Math.abs(lb.z) <= lb.W / 2 && lb.x === 0,
-      `luz ${lb.vis ? 'prendida' : 'apagada'} · corrida ${lb.z.toFixed(2)} m · ancho ${lb.W.toFixed(2)} m`);
+    check(size, 'de noche, con un faro roto la luz sigue pegada al frente del carro', one && lb.vis && !lb.out && Math.abs(lb.z) <= lb.W / 2 && lb.x <= 0 && lb.x > -0.7 && lb.stick < 0.12,
+      `luz ${lb.vis ? 'prendida' : 'apagada'} · corrida ${lb.z.toFixed(2)} m · ancho ${lb.W.toFixed(2)} m · faro sale ${lb.stick.toFixed(2)} m de la carrocería`);
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
