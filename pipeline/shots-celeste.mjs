@@ -63,7 +63,7 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) { // key: la 
 
 // cada ?en= nuevo, cargado de verdad por la dirección: que exista, que el jugador y su carro no queden dentro de un
 // edificio (los de OSM y los de celeste.js) ni en el agua, y una captura de cómo se ve al empezar
-const EN = ['plazabatan', 'batantown', 'colegiomenor', 'buijo', 'bicentenario', 'parquemagno', 'plazaceleste', 'piazzaceleste', 'plazamia',
+const EN = ['plazabatan', 'batantown', 'colegiomenor', 'buijo', 'riocentroplaza', 'hipermarket', 'santuario', 'schoenstatt', 'entradaschoenstatt', 'bicentenario', 'parquemagno', 'plazaceleste', 'piazzaceleste', 'plazamia',
   'humboldtsamborondon', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
 const INSIDE = `(g, x, z) => {
   if (g.world.blocked(x, z, 0)) return 'edificio o agua';
