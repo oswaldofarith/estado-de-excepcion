@@ -1,0 +1,44 @@
+name: Ir ahí desde el mapa (prueba)
+
+# Prueba de «Ir ahí» en el mapa de la ciudad: Chromium sin pantalla en computadora y teléfono.
+# Las capturas quedan en la rama «capturas-viaje».
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: viaje-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Ir ahí en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-viaje.mjs capturas
+      - name: Guardar capturas en la rama capturas-viaje
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-viaje
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-viaje

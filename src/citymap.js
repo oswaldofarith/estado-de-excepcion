@@ -39,6 +39,8 @@ export class CityMap {
     this.whereEl = document.getElementById('map-where');
     this.destBox = document.getElementById('map-dest');
     this.destText = document.getElementById('map-dest-text');
+    this.msgEl = document.getElementById('map-msg');
+    this.onTravel = null; // main.js: lleva al personaje y a su Deepal al destino
     this.isOpen = false;
     this.data = null; this.loading = null;
     this.s = 0; this.cx = 0; this.cz = 0; this.zoomPref = null;
@@ -77,9 +79,24 @@ export class CityMap {
         if (p[i + 1] < c.z0) c.z0 = p[i + 1]; if (p[i + 1] > c.z1) c.z1 = p[i + 1];
       }
     };
+    // puntos de las calles para carros (clases 0 a 2) cada ~40 m, para buscar la calle más cercana al trasladarse
+    const drive = this.drive = new Map();
+    const addPt = (x, z) => {
+      const k = Math.floor(x / 100) * 100003 + Math.floor(z / 100);
+      let l = drive.get(k);
+      if (!l) drive.set(k, (l = []));
+      l.push(x, z);
+    };
     d.roads.forEach((list, cls) => {
       for (const e of list) {
         const p = decode(e);
+        if (cls <= 2) {
+          for (let i = 0; i < p.length - 2; i += 2) {
+            const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 40));
+            for (let k = 0; k < n; k++) addPt(p[i] + (dx * k) / n, p[i + 1] + (dz * k) / n);
+          }
+          addPt(p[p.length - 2], p[p.length - 1]);
+        }
         // tramos de hasta PIECE puntos, cada uno en la celda de su punto medio
         for (let a = 0; a < p.length - 2; a += (PIECE - 1) * 2) {
           const b = Math.min(p.length, a + PIECE * 2);
@@ -152,6 +169,7 @@ export class CityMap {
     this.zoomPref = this.s;
     this.el.classList.add('hidden');
     this.ptrs.clear(); this.gesture = null; this.keys.clear();
+    if (this.msgEl) this.msgEl.classList.add('hidden');
     this.onClose && this.onClose();
   }
 
@@ -197,6 +215,8 @@ export class CityMap {
     $('map-zout').addEventListener('click', () => this.zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.6));
     $('map-center').addEventListener('click', () => this.center());
     $('map-dest-clear').addEventListener('click', () => this.setDest(null));
+    this.goBtn = $('map-go');
+    this.goBtn.addEventListener('click', () => this.travel());
     addEventListener('resize', () => this.resize());
 
     const cv = this.cv;
@@ -260,6 +280,7 @@ export class CityMap {
       else if (e.code === 'KeyC' || e.code === 'Space' || e.code === 'Home') this.center();
       else if (e.code === 'Delete' || e.code === 'Backspace') this.setDest(null);
       else if (e.code === 'Enter' || e.code === 'NumpadEnter') { this.kbd = true; this.tapAt(innerWidth / 2, innerHeight / 2); }
+      else if (e.code === 'KeyT') { if (e.repeat) { e.preventDefault(); return; } this.travel(); }
       else if (/^(Key[WASD]|Arrow|Shift)/.test(e.code)) this.keys.add(e.code);
       else return;
       // con el teclado aparece una mira en el centro del mapa
@@ -313,6 +334,43 @@ export class CityMap {
     }
   }
 
+  // punto de calle para carros más cercano a (x, z), hasta r metros; null si no hay
+  nearestDrive(x, z, r = 300) {
+    if (!this.drive) return null;
+    let best = null, bd = r;
+    const i0 = Math.floor((x - r) / 100), i1 = Math.floor((x + r) / 100), j0 = Math.floor((z - r) / 100), j1 = Math.floor((z + r) / 100);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const l = this.drive.get(i * 100003 + j);
+      if (!l) continue;
+      for (let k = 0; k < l.length; k += 2) {
+        const d = Math.hypot(l[k] - x, l[k + 1] - z);
+        if (d < bd) { bd = d; best = { x: l[k], z: l[k + 1], d }; }
+      }
+    }
+    return best;
+  }
+
+  // ---------- trasladarse al destino (main.js hace el viaje) ----------
+  travel() {
+    const d = this.hud && this.hud.dest;
+    if (!d) { this.say('Primero marca en el mapa a dónde quieres ir.'); return; }
+    if (!this.onTravel) return;
+    if (!this.data) { this.say('El mapa todavía se está cargando.'); return; }
+    const road = this.nearestDrive(d.x, d.z, 350);
+    if (!road) { this.say('No hay una calle para carros cerca de ese punto. Marca otro lugar.'); return; }
+    const why = this.onTravel(d, road); // null si se puede; si no, el motivo
+    if (why) { this.say(why); return; }
+    this.close();
+  }
+
+  say(msg) {
+    if (!this.msgEl) return;
+    this.msgEl.textContent = msg;
+    this.msgEl.classList.remove('hidden');
+    clearTimeout(this.msgT);
+    this.msgT = setTimeout(() => this.msgEl.classList.add('hidden'), 4000);
+  }
+
   setDest(d) {
     if (this.hud) this.hud.setDest(d);
     this.paintDest();
@@ -327,6 +385,7 @@ export class CityMap {
     const km = pl ? Math.hypot(d.x - pl.pos.x, d.z - pl.pos.z) / 1000 : 0;
     const dist = km < 1 ? Math.round(km * 100) * 10 + ' m' : km.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km';
     this.destText.innerHTML = `<b>Destino:</b> ${escapeHTML(d.name)} · ${dist} en línea recta`;
+    if (this.goBtn) this.goBtn.classList.toggle('hidden', !!d.job || !this.onTravel);
   }
 
   // ---------- dibujo ----------
