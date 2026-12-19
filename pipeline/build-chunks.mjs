@@ -19,6 +19,7 @@ import { south3 } from './south3.mjs';
 import { ceibos } from './ceibos.mjs';
 import { costa } from './costa.mjs';
 import { hospitals } from './hospitals.mjs';
+import { trinitaria, mangroveMask } from './trinitaria.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -223,6 +224,7 @@ const nearPenas = (x, z) => Math.hypot(x - LAS_PENAS[0], z - LAS_PENAS[1]) < 260
 // ---------- áreas ----------
 const water = [];
 const occAreas = []; // para la grilla de ocupación
+const OWN_POOLS = new Set([613152854, 157026776, 880321089]);
 function addArea(kind, ring, name, edu) {
   const c = clipRing(ring);
   if (c.length < 3) return;
@@ -255,6 +257,8 @@ for (const w of ways.values()) {
   if (t.building) continue;
   if (t.highway && t.highway !== 'pedestrian') continue;
   if (t.highway === 'pedestrian' && t.area !== 'yes') continue;
+  // las piscinas de la Coviem, los 4 Mosqueteros y Viernes Santo las arma src/trinitaria.js (con su borde y su agua)
+  if (OWN_POOLS.has(w.id)) { occAreas.push({ kind: 'pool', ring: wayRing(w), bare: true }); continue; }
   const k = areaKind(t);
   if (k) addArea(k, wayRing(w), areaName(w.id, t), k === 'campus' ? eduType(t) : undefined);
 }
@@ -270,6 +274,8 @@ for (const r of rels) {
 for (const box of [
   { south: -2.2950, west: -79.9400, north: -2.2550, east: -79.8668 },
   { south: -2.2550, west: -79.9400, north: -2.2030, east: -79.8900 },
+  // al oeste de la Trinitaria: los ramales del Estero Salado entre manglares, por donde pasa la Perimetral
+  { south: -2.2950, west: -79.9700, north: -2.2030, east: -79.9400 },
 ]) {
   for (const w of coastWater({ ways, P, proj, box })) {
     water.push({ p: flat(w.p), b: w.b });
@@ -628,7 +634,7 @@ function fillSeg(a, b, half, v) {
   }
 }
 for (const s of roadSegs) fillSeg(s.a, s.b, s.w / 2 + (s.drive ? 1.2 : 0.3), 1);
-for (const a of occAreas) fillRing(a.ring, a.kind === 'water' ? 4 : 2);
+for (const a of occAreas) fillRing(a.ring, a.kind === 'water' || a.kind === 'pool' ? 4 : 2);
 for (const b of buildingsAll) fillRing(b, 3);
 
 // ---------- parterres: el separador central de las avenidas divididas ----------
@@ -858,8 +864,18 @@ const SHOP_RE = /V[ií]ctor Emilio Estrada|Rodolfo Baquerizo|Guillermo Pareja|Is
 const SAMANES_Z = proj(-2.1150, ORIGIN.lon)[1];
 // el Parque Samanes (estadio, coliseo, concha, lagunas y canchas) no lleva fachadas de relleno
 const [NF_X0, NF_Z0] = proj(-2.0985, -79.9075), [NF_X1, NF_Z1] = proj(-2.1065, -79.8770);
-const noFill = (x, z) => x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1;
+// la Perimetral entre la Trinitaria y la Vía a la Costa pasa entre manglares y lotes industriales:
+// ahí no hay calles con casas, así que tampoco fachadas de relleno
+const NF_BOXES = [[-2.2790, -79.9660, -2.1985, -79.9480]].map(([s, w, n, e]) => {
+  const [x0, z1] = proj(s, w), [x1, z0] = proj(n, e);
+  return [x0, x1, z0, z1];
+});
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]);
+// Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
+const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
+const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
 function profileFor(seg, z) {
+  if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (z > NORTH_Z) return null;
   if (TOWER_RE.test(seg.name)) return z < SAMANES_Z ? PROFILES.avenida : PROFILES.torres;
   if (SHOP_RE.test(seg.name)) return PROFILES.comercio;
@@ -1559,6 +1575,26 @@ console.log('Costa:', Object.fromEntries(Object.entries(places.costa).map(([k, v
 places.hospitals = hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Hospitales:', Object.fromEntries(Object.entries(places.hospitals).filter(([, v]) => v && v.blds).map(([k, v]) => [k, `${v.blds.length} edif., ${v.amb.length} ambulancias`])), places.hospitals.notes);
 
+// Las Malvinas, la Isla Trinitaria y la Perimetral sur: piscinas, mercado, parques, Tres Bocas y el puente (pipeline/trinitaria.mjs)
+places.trinitaria = trinitaria({ ways, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitaria.notes, 'ocultos:', places.trinitaria.hide.length);
+// el bosque de manglar alrededor de la Perimetral sur y la Trinitaria (máscara por chunk)
+{
+  const mg = mangroveMask({ ways, rels, wayRing, assembleRings, proj, grid, gi, keep, CHUNK, boxes: [
+    { south: -2.2790, west: -79.9400, north: -2.2165, east: -79.9080 },
+    { south: -2.2790, west: -79.9660, north: -2.2165, east: -79.9400 },
+    { south: -2.2165, west: -79.9660, north: -2.1985, east: -79.9450 },
+  ], fill: [
+    // la orilla de la Perimetral, de la Vía a la Costa a Tres Bocas
+    { south: -2.2420, west: -79.9660, north: -2.1985, east: -79.9480 },
+    // las islas de manglar entre la Perimetral y la Trinitaria, y el sur de la isla
+    { south: -2.2790, west: -79.9660, north: -2.2420, east: -79.9400 },
+    { south: -2.2790, west: -79.9400, north: -2.2500, east: -79.9080 },
+  ], fadeWest: -79.9660, fadeNorth: -2.1985 });
+  for (const [k, b64] of mg.masks) getChunk(k).mg = b64;
+  console.log('manglar:', mg.sources, 'polígonos,', mg.cells, 'celdas en', mg.masks.size, 'chunks');
+}
+
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);
 
@@ -1575,7 +1611,7 @@ let bytes = 0;
 for (const [k, c] of chunks) {
   c.areas.sort((a, b) => a.o - b.o);
   for (const a of c.areas) delete a.o;
-  if (!c.buildings.length && !c.roads.length && !c.areas.length && !c.trees.length) continue;
+  if (!c.buildings.length && !c.roads.length && !c.areas.length && !c.trees.length && !c.mg) continue;
   const [i, j] = k.split('_').map(Number);
   const rk = `${Math.floor(i / REGION)}_${Math.floor(j / REGION)}`;
   if (!regions.has(rk)) regions.set(rk, {});

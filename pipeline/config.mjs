@@ -70,10 +70,13 @@ export const KEEP = [
   { south: -2.1760, west: -79.9630, north: -2.1600, east: -79.9450 },
   // el Suburbio: Calle 29, Barrio Cuba y el Hospital Guayaquil Dr. Abel Gilbert Pontón (calle 29 y Oriente)
   { south: -2.2165, west: -79.9345, north: -2.2050, east: -79.9195 },
+  // el resto del Suburbio, entre la Av. Portete y la Calle 29 hasta el estero (Batallón del Suburbio)
+  { south: -2.2165, west: -79.9450, north: -2.1995, east: -79.9080 },
   // Las Malvinas, el sur del Suburbio y la Isla Trinitaria con el Trinipuerto (TPG) y su parque ecológico
   { south: -2.2790, west: -79.9400, north: -2.2165, east: -79.9080 },
-  // la Perimetral al oeste de la Trinitaria: el puente sobre el estero, los manglares y el Terminal Tres Bocas
-  { south: -2.2420, west: -79.9650, north: -2.2165, east: -79.9400 },
+  // la Perimetral al oeste de la Trinitaria: el puente sobre el estero, el Terminal Tres Bocas y las islas de manglar
+  // entre la Perimetral y la Trinitaria (la reserva Manglares El Salado)
+  { south: -2.2790, west: -79.9660, north: -2.2165, east: -79.9400 },
   // la Perimetral de Tres Bocas al intercambiador de la Vía a la Costa
   { south: -2.2165, west: -79.9660, north: -2.1985, east: -79.9450 },
   // Jardines de Esperanza, al oeste de la Av. Juan Tanca Marengo

@@ -18,6 +18,7 @@ import { Sur3 } from './sur3.js';
 import { Oeste } from './oeste.js';
 import { Ceibos } from './ceibos.js';
 import { Costa } from './costa.js';
+import { Trinitaria } from './trinitaria.js';
 import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
 import { Monumentos } from './monumentos.js';
@@ -278,6 +279,9 @@ export class North {
     // la Vía a la Costa: Puerto Azul con el Yacht Club y sus yates, las urbanizaciones, el Panteón Metropolitano,
     // el Terminal Terrestre Costa y las antenas de Cerro Azul (costa.js)
     this.costa = new Costa(this, { sign, put, ccw });
+    // Las Malvinas, la Isla Trinitaria y la Perimetral sur: piscinas de la Coviem y los 4 Mosqueteros, Mercado
+    // Huancavilca, Parque Viernes Santo, el Trinipuerto, Tres Bocas y el manglar (trinitaria.js)
+    this.trinitaria = new Trinitaria(this, { sign, put, ccw });
     // hospitales: Luis Vernaza, Roberto Gilbert, Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
     // Clínica Panamericana y Clínica San Francisco, con sus ambulancias (hospitals.js, ambulance.js)
     this.hospitals = new Hospitals(this, { sign, put, ccw });

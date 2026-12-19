@@ -30,6 +30,24 @@ const MUDDY_RE = /^R[ií]o (Guayas|Daule|Babahoyo)\b/i;
 const LAKE_RE = /Lago|Laguna|Piscina/i; // lagos con nombre: agua quieta, sin manglar
 // color del agua: los ríos turbios (café con leche), los esteros verde oliva turbio; en lagunas y piscinas es tinte sobre el azul
 const TINT = { river: new THREE.Color('#978a58'), estero: new THREE.Color('#6b7149'), pond: new THREE.Color('#e6eeee') };
+// el bosque de manglar de un chunk: 16×16 celdas de 12,5 m (máscara en base64); en cada celda marcada un mangle
+// con un desvío al azar: alto (1), con raíces en arco (0) o mata baja (2). En calidad baja, la mitad y sin los de raíces.
+const MG_CELL = 12.5, MG_N = 16;
+function mangroveForest(b64, x0, z0, low) {
+  const bin = atob(b64), out = [];
+  for (let bit = 0; bit < MG_N * MG_N; bit++) {
+    if (!(bin.charCodeAt(bit >> 3) & (1 << (bit & 7)))) continue;
+    const r = Math.floor(bit / MG_N), c = bit % MG_N;
+    const cx = x0 + (c + 0.5) * MG_CELL, cz = z0 + (r + 0.5) * MG_CELL;
+    const h = hash2(cx, cz), h2 = hash2(cz, cx);
+    if (low && h2 > 0.55) continue;
+    const t = h < 0.45 ? 1 : h < 0.7 && !low ? 0 : 2;
+    out.push(cx + (h2 - 0.5) * 8, cz + (hash2(cx + 3.1, cz) - 0.5) * 8, t, h);
+    // en calidad alta, una mata extra en la mitad de las celdas para cerrar el bosque
+    if (!low && h2 < 0.5) out.push(cx + (h - 0.5) * 9, cz + (h2 - 0.25) * 12, 2, h2);
+  }
+  return out;
+}
 const MANGLE_TINT = [new THREE.Color('#ffffff'), new THREE.Color('#e4ecd8'), new THREE.Color('#f4f8e6'), new THREE.Color('#d6e0cc'), new THREE.Color('#fff8e8')];
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -785,9 +803,17 @@ export class World {
     this.forest.plant(this, ch, d, { x0, z0, x1, z1 }, medPalms, medTrees);
     // manglar de las orillas: mangle con raíces en el agua y, en la orilla natural, árboles altos detrás
     const mg = this.mangrove.get(ch.key);
-    if (mg && mg.length) {
+    const forest = d.mg ? mangroveForest(d.mg, x0, z0, this.facadeQ < 1) : null;
+    if ((mg && mg.length) || forest) {
       const S = MANGROVE_STRIDE, low = this.facadeQ < 1;
       const lists = [[], [], []];
+      // el bosque de manglar (máscara del chunk, pipeline/trinitaria.mjs): fuera de calles y de los lugares hechos a mano
+      const ex = forest ? this.exclusions.filter((e) => e.x + e.r > x0 - 6 && e.x - e.r < x1 + 6 && e.z + e.r > z0 - 6 && e.z - e.r < z1 + 6) : null;
+      if (forest) for (let k = 0; k < forest.length; k += 4) {
+        const x = forest[k], z = forest[k + 1], t = forest[k + 2], h = forest[k + 3];
+        if (ex.some((e) => Math.hypot(x - e.x, z - e.z) < e.r) || nearRoad(x, z, 5)) continue;
+        lists[t].push(x, heightAt(x, z), z, h);
+      }
       for (let k = 0; k < mg.length; k += S) {
         const x = mg[k], z = mg[k + 1], t = mg[k + 2], wet = mg[k + 3], h = mg[k + 4];
         if (!wet) {

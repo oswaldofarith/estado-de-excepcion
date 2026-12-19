@@ -200,6 +200,26 @@ export function south3({ ways, nodes, proj, wayRing, flat, centroid, pointInRing
     if (r) yard(key, r, { cols: 3, rows: 3, margin: 5, aisleU: 4, aisleV: 7, max: 40 });
   }
 
+  // ---------- Terminal Portuario de Guayaquil (TPG, el antiguo Trinipuerto) en la Isla Trinitaria ----------
+  // los muelles son los dos espigones de OSM sobre el Estero Salado; los patios, los predios TPG INARPI 1 a 5 y NAPORTEC
+  for (const id of [1150830615, 1150830614]) {
+    const r = byId(id);
+    if (!r) { S.notes.push('sin espigón TPG ' + id); continue; }
+    const q = quayOf('tpg' + id, r, 150);
+    if (q.length) { S.quay.tpg = (S.quay.tpg || []).concat(q); delete S.quay['tpg' + id]; }
+  }
+  for (const [key, id, re, o] of [
+    ['tpg1', 1006788251, /^TPG INARPI 1$/, { max: 90 }],
+    ['tpg2', 1006774974, /^TPG INARPI 2$/, { max: 60 }],
+    ['tpg3', 1006773727, /^TPG INARPI 3$/, { cols: 4, rows: 4, margin: 5, aisleU: 5, aisleV: 7, max: 30 }],
+    ['tpg4', 1006773728, /^TPG INARPI 4$/, { cols: 4, rows: 4, margin: 5, aisleU: 5, aisleV: 7, max: 30 }],
+    ['tpg5', 1006773726, /^TPG INARPI 5$/, { cols: 4, rows: 4, margin: 5, aisleU: 5, aisleV: 7, max: 30 }],
+    ['naportec', 1006774975, /^NAPORTEC/, { max: 60 }],
+  ]) {
+    const r = put(key, byId(id) || named(re), { front: false, hide: false });
+    if (r) yard(key, r, o);
+  }
+
   S.hide = [...new Set(S.hide.map((p) => p.join(',')))].map((s) => s.split(',').map(Number));
   return S;
 }

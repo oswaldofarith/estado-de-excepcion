@@ -1,0 +1,50 @@
+name: Malvinas, Trinitaria y Perimetral sur (capturas)
+
+# Arma el juego y toma capturas de los lugares de Las Malvinas, la Isla Trinitaria y la Perimetral sur en Chromium sin
+# pantalla, en computadora y teléfono. Las capturas y el resumen quedan en la rama «capturas-trinitaria».
+on:
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: 'lugares separados por coma (vacío: todos)'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trinitaria-check
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba de los lugares
+        run: node pipeline/smoke-trinitaria.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          SOLO="${{ inputs.solo }}" node pipeline/shots-trinitaria.mjs capturas
+      - name: Guardar capturas en la rama capturas-trinitaria
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-trinitaria
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-trinitaria
