@@ -1,0 +1,185 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "a pie no hay radio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "R a pie avisa que la radio es del carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "en el carro aparece la radio y el botón 📻",
+      "ok": true,
+      "extra": "📻 Radio Lagrimón · 90.9 FM · ♪ «Lágrimas en el estero» · Rosita del Carmen"
+    },
+    {
+      "size": "pc",
+      "name": "el audio está corriendo",
+      "ok": true,
+      "extra": "running"
+    },
+    {
+      "size": "pc",
+      "name": "la emisora va programando música por delante",
+      "ok": true,
+      "extra": "adelanto 2.59 s · cuadro más lento 0.00 s"
+    },
+    {
+      "size": "pc",
+      "name": "ayuda de teclas muestra R Q",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "la radio no tapa el minimapa y cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,97,308,137]"
+    },
+    {
+      "size": "pc",
+      "name": "después de la última emisora viene radio apagada",
+      "ok": true,
+      "extra": "Radio apagada · R o 📻 para encender"
+    },
+    {
+      "size": "pc",
+      "name": "R pasa por las 5 emisoras y apagada",
+      "ok": true,
+      "extra": "3,4,-1,0,1,2"
+    },
+    {
+      "size": "pc",
+      "name": "Q vuelve a la anterior",
+      "ok": true,
+      "extra": "3 → 2"
+    },
+    {
+      "size": "pc",
+      "name": "clic en el nombre cambia de emisora",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "con el mapa abierto la radio se calla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al cerrar el mapa vuelve a sonar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "N silencia también la radio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al bajarte la radio se apaga y se oculta",
+      "ok": true,
+      "extra": "salida 0"
+    },
+    {
+      "size": "pc",
+      "name": "el carro conserva su emisora",
+      "ok": true,
+      "extra": "emisora 3"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Salsa Brava suena sin errores",
+      "ok": true,
+      "extra": "rms -16.6 dB · pico 0.46 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Perreo del Puerto suena sin errores",
+      "ok": true,
+      "extra": "rms -14.3 dB · pico 0.85 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Sabor Manglar suena sin errores",
+      "ok": true,
+      "extra": "rms -14.9 dB · pico 0.61 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Radio Lagrimón suena sin errores",
+      "ok": true,
+      "extra": "rms -21.1 dB · pico 0.85 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora La Voz del Estero suena sin errores",
+      "ok": true,
+      "extra": "rms -30.9 dB · pico 0.17 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "a pie no sale el botón 📻",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "botón Subir sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "en el carro salen la radio y el botón 📻",
+      "ok": true,
+      "extra": "📻 Perreo del Puerto · 104.1 FM · ♪ «Garúa» · Bebé Estero"
+    },
+    {
+      "size": "tel",
+      "name": "la radio no tapa el minimapa y cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,111,252,152]"
+    },
+    {
+      "size": "tel",
+      "name": "el botón 📻 cambia de emisora",
+      "ok": true,
+      "extra": "1 → 2 (📻 Sabor Manglar · 101.5 FM)"
+    },
+    {
+      "size": "tel",
+      "name": "acostado: la radio no tapa el minimapa",
+      "ok": true,
+      "extra": "[12,97,304,138]"
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
