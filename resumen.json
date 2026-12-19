@@ -1,0 +1,398 @@
+[
+ {
+  "size": "pc",
+  "name": "despues alto-entrerios: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "despues triángulos alto-entrerios",
+  "ok": true,
+  "extra": "993594 triángulos, 99 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "despues alto-ceibos: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "despues triángulos alto-ceibos",
+  "ok": true,
+  "extra": "1030387 triángulos, 86 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "despues medio-sauces3: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "despues triángulos medio-sauces3",
+  "ok": true,
+  "extra": "1012089 triángulos, 94 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "despues medio-alborada: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "despues triángulos medio-alborada",
+  "ok": true,
+  "extra": "1006985 triángulos, 88 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "despues popular-batallon: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "despues triángulos popular-batallon",
+  "ok": true,
+  "extra": "1013293 triángulos, 79 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "despues popular-cristo: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "despues triángulos popular-cristo",
+  "ok": true,
+  "extra": "939567 triángulos, 83 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "despues cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "2.7"
+ },
+ {
+  "size": "pc",
+  "name": "despues sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "despues alto-entrerios: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "despues triángulos alto-entrerios",
+  "ok": true,
+  "extra": "974173 triángulos, 77 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "despues alto-ceibos: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "despues triángulos alto-ceibos",
+  "ok": true,
+  "extra": "1031693 triángulos, 85 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "despues medio-sauces3: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "despues triángulos medio-sauces3",
+  "ok": true,
+  "extra": "1018000 triángulos, 92 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "despues medio-alborada: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "despues triángulos medio-alborada",
+  "ok": true,
+  "extra": "1000640 triángulos, 84 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "despues popular-batallon: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "despues triángulos popular-batallon",
+  "ok": true,
+  "extra": "946771 triángulos, 68 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "despues popular-cristo: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "despues triángulos popular-cristo",
+  "ok": true,
+  "extra": "910913 triángulos, 70 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "despues sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "antes alto-entrerios: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "antes triángulos alto-entrerios",
+  "ok": true,
+  "extra": "997948 triángulos, 95 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "antes alto-ceibos: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "antes triángulos alto-ceibos",
+  "ok": true,
+  "extra": "1032099 triángulos, 86 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "antes medio-sauces3: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "antes triángulos medio-sauces3",
+  "ok": true,
+  "extra": "1024058 triángulos, 96 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "antes medio-alborada: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "antes triángulos medio-alborada",
+  "ok": true,
+  "extra": "1010261 triángulos, 89 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "antes popular-batallon: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "antes triángulos popular-batallon",
+  "ok": true,
+  "extra": "1009758 triángulos, 85 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "antes popular-cristo: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "antes triángulos popular-cristo",
+  "ok": true,
+  "extra": "939687 triángulos, 83 llamadas"
+ },
+ {
+  "size": "pc",
+  "name": "antes cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "3.7"
+ },
+ {
+  "size": "pc",
+  "name": "antes sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "antes alto-entrerios: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "antes triángulos alto-entrerios",
+  "ok": true,
+  "extra": "983133 triángulos, 84 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "antes alto-ceibos: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "antes triángulos alto-ceibos",
+  "ok": true,
+  "extra": "1037191 triángulos, 87 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "antes medio-sauces3: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "antes triángulos medio-sauces3",
+  "ok": true,
+  "extra": "1022624 triángulos, 91 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "antes medio-alborada: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "antes triángulos medio-alborada",
+  "ok": true,
+  "extra": "1002002 triángulos, 83 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "antes popular-batallon: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "antes triángulos popular-batallon",
+  "ok": true,
+  "extra": "948027 triángulos, 69 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "antes popular-cristo: se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "antes triángulos popular-cristo",
+  "ok": true,
+  "extra": "912237 triángulos, 70 llamadas"
+ },
+ {
+  "size": "tel",
+  "name": "antes sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "triángulos alto-entrerios contra main",
+  "ok": true,
+  "extra": "997948 → 993594 (-0.4 %)"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos alto-ceibos contra main",
+  "ok": true,
+  "extra": "1032099 → 1030387 (-0.2 %)"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos medio-sauces3 contra main",
+  "ok": true,
+  "extra": "1024058 → 1012089 (-1.2 %)"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos medio-alborada contra main",
+  "ok": true,
+  "extra": "1010261 → 1006985 (-0.3 %)"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos popular-batallon contra main",
+  "ok": true,
+  "extra": "1009758 → 1013293 (0.4 %)"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos popular-cristo contra main",
+  "ok": true,
+  "extra": "939687 → 939567 (-0.0 %)"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos alto-entrerios contra main",
+  "ok": true,
+  "extra": "983133 → 974173 (-0.9 %)"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos alto-ceibos contra main",
+  "ok": true,
+  "extra": "1037191 → 1031693 (-0.5 %)"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos medio-sauces3 contra main",
+  "ok": true,
+  "extra": "1022624 → 1018000 (-0.5 %)"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos medio-alborada contra main",
+  "ok": true,
+  "extra": "1002002 → 1000640 (-0.1 %)"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos popular-batallon contra main",
+  "ok": true,
+  "extra": "948027 → 946771 (-0.1 %)"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos popular-cristo contra main",
+  "ok": true,
+  "extra": "912237 → 910913 (-0.1 %)"
+ }
+]
