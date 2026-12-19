@@ -208,6 +208,8 @@ export class Police {
       if (!r.ok) return;
       const d = await r.json();
       this.posts = d.posts.map((p) => ({ ...p, obj: null, props: null, officers: null, car: null, passed: false, side: 0, warned: false, check: 0 }));
+      // r.none: la calle de enfrente sin retén (la UPC de Sauces 9, donde empieza el juego)
+      for (const p of this.posts) if (p.r && p.r.none) { p.street = p.r; p.r = null; }
     } catch (e) { console.warn('police.json', e); return; }
     // ?en=reten (el de la EAS de Urdesa), ?en=upc, ?en=eas, ?en=pai
     const pick = (f) => this.posts.find(f);
@@ -275,7 +277,7 @@ export class Police {
     const g = new THREE.Group(), b = new Builder();
     const bx0 = p.b.x, bz0 = p.b.z, y = heightAt(bx0, bz0);
     // la garita mira hacia la calle
-    const fa = p.r ? Math.atan2(p.r.z - bz0, p.r.x - bx0) : 0;
+    const fr = p.r || p.street, fa = fr ? Math.atan2(fr.z - bz0, fr.x - bx0) : 0;
     const fx = Math.cos(fa), fz = Math.sin(fa), sx = -fz, sz = fx;
     const P = (u, v) => [bx0 + sx * u + fx * v, bz0 + sz * u + fz * v];
     const sa = Math.atan2(sz, sx);

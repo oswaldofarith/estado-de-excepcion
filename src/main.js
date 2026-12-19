@@ -119,15 +119,15 @@ async function boot() {
   await Promise.all([fuelSt.load(), jobs.load()]);
   // punto de partida: en Sauces 9, en la vereda de enfrente de la UPC y mirando hacia ella
   // (sin la UPC en los datos, junto a La Rotonda del Malecón)
-  const home = police.posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9' && p.r);
+  const home = police.posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9' && (p.r || p.street));
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
   let face = null;
   if (!at && home) {
-    const q = home.r, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
+    const q = home.r || home.street, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
     spawn.x = q.x + nx * s * (q.w / 2 + 1.8); spawn.z = q.z + nz * s * (q.w / 2 + 1.8);
     face = { x: home.b.x, z: home.b.z };
-    // el Deepal S05 estacionado en esta orilla, al lado del personaje, entre el policía del retén y la esquina
+    // el Deepal S05 estacionado en esta orilla, al lado del personaje, cerca de la esquina
     home.car0 = [-1.5, -6.5, -10].map((u) => ({ x: q.x + nx * s * (q.w / 2 - 1.3) + ux * u, z: q.z + nz * s * (q.w / 2 - 1.3) + uz * u, a: q.a }));
     startHome = true;
   }
