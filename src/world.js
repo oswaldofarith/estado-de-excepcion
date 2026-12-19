@@ -111,6 +111,7 @@ export class World {
     this.treeClear = []; // {x,z,r}: sin árboles de OSM (plazas y redondeles modelados)
     this.nameHooks = []; // {re, fn(building, group)} → puede devolver {noSolid} o {keep}
     this.areaHooks = []; // {re, fn(area, group)}
+    this.noCampus = []; // [re]: campus de OSM cuyo cerco y portada ya los modela un módulo hecho a mano
     this.chunkHooks = []; // fn(datos, group, {x0,z0,x1,z1}): decorado que depende de las calles del chunk
     this.waterSegs = new Map();
     this.waterPolys = [];
@@ -719,7 +720,7 @@ export class World {
       if (a.k !== 'pier' && areaTouchesHill(a.p)) continue;
       addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
       if (a.k === 'pier') addPierSides(flat, a.p);
-      if (a.k === 'campus' && !a.i) addCampus(flat, group, a, hfn);
+      if (a.k === 'campus' && !a.i && !(a.n && this.noCampus.some((re) => re.test(a.n)))) addCampus(flat, group, a, hfn);
       if (a.n) for (const h of this.areaHooks) if (h.re.test(a.n)) h.fn(a, group);
     }
 
