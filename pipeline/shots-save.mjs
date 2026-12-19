@@ -73,8 +73,8 @@ async function run(size, viewport, phone) {
     want.raw ? `$${want.raw.money}, ${JSON.stringify(want.raw).length} bytes` : 'nada');
   await shot(page, `${out}/${size}-1-antes-de-cerrar.png`);
 
-  // ---------- 2) al volver: Continuar ----------
-  await page.reload({ waitUntil: 'load' });
+  // ---------- 2) al volver: Continuar (sin ?hora, para que mande la hora guardada) ----------
+  await page.goto(base, { waitUntil: 'load' });
   await ready(page);
   s = await startInfo(page);
   check(size, 'al volver el botón dice Continuar y muestra lo guardado', /continuar/i.test(s.play) && /\$42,50/.test(s.info) && /2 trabajos/.test(s.info) && /62%/.test(s.info) && s.newBtn, `«${s.play}» · «${s.info}»`);
