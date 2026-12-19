@@ -251,6 +251,33 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
     const cross = roadSegs.some((s) => s.drive && pointInRing(s.a[0], s.a[1], isla) !== pointInRing(s.b[0], s.b[1], isla));
     S.islaPuente = bridge || cross;
     if (!S.islaPuente) S.notes.push('ninguna calle cruza a la isla');
+    // ?en=clubbabor, babor e islaceleste: el punto libre más cercano al club (fuera de las casas de OSM, del club y del
+    // agua), porque delante de un club de forma aproximada puede haber una casa
+    if (S.clubbabor) {
+      const c = S.clubbabor, n = c.length / 2, club = [];
+      let cx = 0, cz = 0; for (let i = 0; i < n; i++) { cx += c[i * 2] / n; cz += c[i * 2 + 1] / n; club.push([c[i * 2], c[i * 2 + 1]]); }
+      const hidden = new Set(S.hide.map(([x, z]) => x + ',' + z));
+      const rings = [];
+      for (const ch of chunks.values()) for (const b of ch.buildings) {
+        let x = 0, z = 0; const m = b.p.length / 2;
+        for (let i = 0; i < b.p.length; i += 2) { x += b.p[i]; z += b.p[i + 1]; }
+        if (Math.abs(x / m - cx) > 260 || Math.abs(z / m - cz) > 260 || hidden.has(r1(x / m) + ',' + r1(z / m))) continue;
+        const r = []; for (let i = 0; i < b.p.length; i += 2) r.push([b.p[i], b.p[i + 1]]);
+        rings.push(r);
+      }
+      const free = (x, z) => [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].every(([a, b]) =>
+        !pointInRing(x + a, z + b, club) && !wetPt(x + a, z + b) && !rings.some((r) => pointInRing(x + a, z + b, r)));
+      const [fx, fz] = S.front.clubbabor || [0, 1];
+      let best = null;
+      for (let d = 20; d <= 200 && !best; d += 5) for (let k = 0; k < 24 && !best; k++) {
+        // primero hacia la fachada, luego a los lados y atrás
+        const a = Math.atan2(fz, fx) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
+        const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+        if (free(x, z)) best = { px: x, pz: z };
+      }
+      if (best) for (const k of ['clubbabor', 'babor', 'islaceleste']) S.spots[k] = { x: r1(best.px), z: r1(best.pz) };
+      else S.notes.push('sin punto libre junto al club de Babor');
+    }
   }
 
   function put(key, r) {

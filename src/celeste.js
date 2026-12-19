@@ -108,7 +108,8 @@ export class Celeste {
       pos(['clubbabor', 'babor', 'islaceleste'], f.F(0, f.D / 2 + 14));
     }
 
-    for (const [k, p] of Object.entries(S.spots || {})) pos([k], [p.x, p.z]);
+    // los puntos sobre la calle que calculó el armado de datos mandan sobre los de delante de cada lugar
+    for (const [k, p] of Object.entries(S.spots || {})) lm.pos[k] = [p.x - 25, p.z - 25];
   }
 
   mesh(b, glass = false) { return this.north.mesh(b, glass ? this.w.buildMat || (this.w.mat && this.w.mat.build) : undefined); }
