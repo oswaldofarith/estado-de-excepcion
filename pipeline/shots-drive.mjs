@@ -190,6 +190,7 @@ async function play(size, viewport, phone) {
     const B = new g.ownCar.constructor(g.world, 'm_kia_rio', bx, bz, h + 0.6);
     B.driver = null;
     g.traffic.addVehicle(B);
+    B.willBurn = true; // este es de los que se incendian
     g.damage.hurt(B, 1);
     if (!B.fire) return null;
     B.fire.t = 14; B.fire.boomAt = 60; // ya ardiendo fuerte, para no esperar medio minuto

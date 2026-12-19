@@ -14,6 +14,8 @@ const _box = new THREE.BoxGeometry(1, 1, 1);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // umbrales del daño (0 sano .. 1 hecho pedazos)
 export const SMOKE = 0.55, SPUTTER = 0.72, DEAD = 0.88, BURN = 0.98;
+// de cada cinco carros que quedan destrozados, uno se incendia; los demás solo quedan muertos y humeando
+export const FIRE_CHANCE = 0.2;
 const charMat = new THREE.MeshLambertMaterial({ color: '#1c1a18' }); // carrocería quemada
 
 // ---------- partículas: humo (mezcla normal) y chispas/vidrios (aditivas) ----------
@@ -143,9 +145,11 @@ export class Damage {
     v.damage = Math.min(1, before + add);
     if (!v.dead && v.damage >= DEAD) {
       v.dead = true;
+      // se decide una sola vez, al destrozarse (una prueba puede fijarlo antes)
+      if (v.willBurn === undefined) v.willBurn = Math.random() < FIRE_CHANCE;
       if (this.onEvent) this.onEvent('dead', v);
     }
-    if (!v.fire && v.damage >= BURN) {
+    if (!v.fire && v.dead && v.willBurn) {
       // no prende al instante: unos segundos de humo negro y después las llamas
       v.fire = { t: -(3 + Math.random() * 4), i: 0, boomAt: 26 + Math.random() * 10, boomed: false, out: false, acc: 0, sacc: 0 };
       this.burning.add(v);
@@ -154,11 +158,11 @@ export class Damage {
 
   // un golpe: cuánto daño suma y dónde se abolla
   apply(v, hit, isPlayer) {
-    // los toques y golpes leves casi no suman; pasado unos 60 km/h el daño sube rápido, y un choque de
-    // 100 km/h o más deja cualquier carro sin motor de una vez
-    const sev = clamp((hit.imp - 4) / 16, 0, 1);
+    // los toques y golpes leves casi no suman; un choque a 50 km/h suma poco (hacen falta unos veinte),
+    // a 80 km/h unos ocho, y uno de 110 km/h o más deja cualquier carro sin motor de una vez
+    const sev = clamp((hit.imp - 4) / 18, 0, 1);
     const m = v.t.mass || 1;
-    this.hurt(v, (0.012 + 0.2 * Math.pow(sev, 1.6) + Math.max(0, hit.imp - 17) * 0.06) / Math.pow(m, 0.3));
+    this.hurt(v, (0.005 + 0.13 * Math.pow(sev, 1.8) + Math.max(0, hit.imp - 24) * 0.12) / Math.pow(m, 0.3));
     // chispas en el punto del golpe
     const y = v.y + 0.6;
     const n = Math.round((this.lowSpec ? 5 : 9) * (0.4 + sev));
@@ -288,7 +292,7 @@ export class Damage {
     // el humo se queda atrás cuando el carro avanza
     this.smoke.emit(x, y, z, -v.vel.x * 0.25 + (Math.random() - 0.5), 1.6 + Math.random(), -v.vel.z * 0.25 + (Math.random() - 0.5),
       0.9 + d, 2.4 + d * 1.5, 1.3 + d, c, c, c * 0.98, 0.32 + dark * 0.35, 0.9, -0.4);
-    if (d > 0.93 && Math.random() < 0.6) {
+    if (d > 0.93 && v.willBurn && Math.random() < 0.6) {
       this.sparks.emit(x + (Math.random() - 0.5) * 0.6, y - 0.1, z + (Math.random() - 0.5) * 0.6, -v.vel.x * 0.2, 1.5 + Math.random() * 1.5, -v.vel.z * 0.2,
         0.7, -0.6, 0.35 + Math.random() * 0.25, 1, 0.45 + Math.random() * 0.25, 0.08, 0.9, 1.5, -1);
     }
@@ -407,7 +411,7 @@ export class Damage {
   repair(v) {
     if (v.burnt || v.fire) return false;
     this.release(v);
-    v.damage = 0; v.dead = false; v.pull = 0; v.lightsOut = false; v.mis = false; v.misT = 0;
+    v.damage = 0; v.dead = false; v.willBurn = undefined; v.pull = 0; v.lightsOut = false; v.mis = false; v.misT = 0;
     const beam = v.mesh && v.mesh.userData.beam;
     if (beam) { beam.scale.z = 1; beam.position.z = 0; }
     return true;

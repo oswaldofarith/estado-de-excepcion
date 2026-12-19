@@ -168,15 +168,32 @@ const dmg = new Damage(scene, false);
   // diez toques a unos 25 km/h: abollado, pero lejos de dañarse en serio
   const a = car(sedan, 0);
   for (let k = 0; k < 10; k++) hitFront(a, 7);
-  // dos choques a 50 km/h: golpeado y sigue andando
+  // seis choques a 50 km/h: golpeado y sigue andando
   const b = car(sedan, 0);
-  hitFront(b, 14); hitFront(b, 14);
-  // un choque a 120 km/h: destrozado de una vez
+  for (let k = 0; k < 6; k++) hitFront(b, 14);
+  // tres choques a 80 km/h: muy golpeado, todavía anda
+  const b2 = car(sedan, 0);
+  for (let k = 0; k < 3; k++) hitFront(b2, 22);
+  // un choque a 120 km/h: destrozado de una vez (este es de los que se incendian)
   const c = car(sedan, 0);
+  c.willBurn = true;
   hitFront(c, 33);
-  console.log(`daño: 10 toques a 25 km/h ${a.damage.toFixed(2)} · 2 choques a 50 km/h ${b.damage.toFixed(2)} · 1 choque a 120 km/h ${c.damage.toFixed(2)}`);
-  if (a.damage > 0.35 || a.dead) fail('los toques leves dañan demasiado');
-  if (b.dead || b.fire) fail('dos choques a 50 km/h dejan el carro inservible');
+  // otro igual que no se incendia: queda muerto, sin fuego
+  const c2 = car(sedan, 0);
+  c2.willBurn = false;
+  hitFront(c2, 33);
+  for (let k = 0; k < 600; k++) d2.update(dt, [c2], { vehicle: c2, pos: c2.pos });
+  console.log(`daño: 10 toques a 25 km/h ${a.damage.toFixed(2)} · 6 choques a 50 km/h ${b.damage.toFixed(2)} · 3 choques a 80 km/h ${b2.damage.toFixed(2)} · 1 choque a 120 km/h ${c.damage.toFixed(2)}`);
+  if (a.damage > 0.15 || a.dead) fail('los toques leves dañan demasiado');
+  if (b.damage > 0.4 || b.dead || b.fire) fail('seis choques a 50 km/h dejan el carro inservible');
+  if (b2.dead || b2.fire) fail('tres choques a 80 km/h dejan el carro inservible');
+  if (!c2.dead || c2.fire) fail('el carro destrozado que no se incendia igual prendió');
+  // de cada cien carros destrozados, cerca de veinte se incendian
+  let burned = 0;
+  for (let k = 0; k < 400; k++) { const v = { damage: 0, t: sedan }; d2.hurt(v, 1); if (v.fire) burned++; }
+  d2.burning.clear();
+  console.log(`carros destrozados que se incendian: ${(burned / 4).toFixed(0)} de cada 100`);
+  if (burned < 50 || burned > 110) fail('no se incendia cerca de uno de cada cinco carros destrozados');
   if (!c.dead || !events.includes('dead')) fail('un choque a 120 km/h no deja el carro destrozado');
   // destrozado: no arranca
   c.vel.x = c.vel.z = 0;
@@ -206,7 +223,7 @@ const dmg = new Damage(scene, false);
   for (const arr of [d2.flames.pos, d2.flames.size, d2.smoke.pos]) if (arr.some((x) => !Number.isFinite(x))) fail('partículas del fuego con NaN');
   d2.release(c);
   if (c.mesh.userData.body.material !== g0) fail('al quitar el carro quemado no vuelve su material');
-  for (const v of [a, b, c, n]) { d2.release(v); releaseCarMesh(v); }
+  for (const v of [a, b, b2, c, c2, n]) { d2.release(v); releaseCarMesh(v); }
 }
 
 // ---------- conductor que se baja ----------
