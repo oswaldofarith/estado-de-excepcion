@@ -27,6 +27,7 @@ const spots = [
   { key: 'pe-zona', q: 'en=pascuales&hora=12', name: 'pascuales' },
   { key: 'pe-zona', q: 'en=prosperina&hora=12', name: 'prosperina' },
 ];
+const ENKEYS = ["acesco", "agripac", "bastionpopular", "casuarina", "centralenriquegarcia", "elfortin", "entradadela8", "franciscodeorellana", "hospitaluniversitario", "laflorida", "mallelfortin", "montebello", "narcisadejesus", "panchojacome", "pascuales", "perimetral", "perimetralnorte", "pronaca", "prosperina", "puentevicenterocafuerte", "viaadaule", "zonaindustrial"];
 const solo = (process.env.SOLO || '').split(',').filter(Boolean);
 for (const size of sizes) {
   for (const spot of spots) {
@@ -73,7 +74,8 @@ for (const size of sizes) {
         }
         return list.sort((a, b) => a.d - b.d).slice(0, 12);
       });
-      report.push({ file, seen, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
+      const enkeys = await page.evaluate((ks) => { const P = window.__gye.landmarks.pos; return ks.filter((k) => !P[k]); }, ENKEYS);
+      report.push({ file, seen, faltan_en: enkeys, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${size.name}-${spot.name || spot.key}`, failed: String(e), errors });
     }
