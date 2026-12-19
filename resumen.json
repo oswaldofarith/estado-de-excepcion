@@ -1,0 +1,245 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "empieza con $5",
+      "ok": true,
+      "extra": "$5,00"
+    },
+    {
+      "size": "pc",
+      "name": "la gasolinera se arma cerca",
+      "ok": true,
+      "extra": "Gasolinera Primax"
+    },
+    {
+      "size": "pc",
+      "name": "subir al Deepal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "aparece el indicador de batería",
+      "ok": true,
+      "extra": "⚡ 35%"
+    },
+    {
+      "size": "pc",
+      "name": "detecta que está en la gasolinera",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se abre el menú de la gasolinera",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "carga la batería con lo que alcanza",
+      "ok": true,
+      "extra": "35% → 80% · quedan $0"
+    },
+    {
+      "size": "pc",
+      "name": "se cierra el menú",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "subir al camión de bomberos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "aparece el botón Trabajo",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "la ayuda de teclas muestra J y G",
+      "ok": true,
+      "extra": "W S acelerar · reversa A D girar Espacio freno de mano E bajarte (o Espacio con el carro parado) H pito R Q cambiar emisora L sirena y luces J trabajar (pagan por cada uno) G gasolinera: cargar, arreglar, pintar C zoom T adelantar una hora M mapa N silenciar K ocultar esta ayuda"
+    },
+    {
+      "size": "pc",
+      "name": "empieza el turno de bombero",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el chorro de agua empieza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "apaga el fuego y cobra",
+      "ok": true,
+      "extra": "$5 → $80"
+    },
+    {
+      "size": "pc",
+      "name": "deja el turno",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "empieza el turno de taxista",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el cliente lleva su flecha y su marca amarilla en el minimapa",
+      "ok": true,
+      "extra": "{\"mark\":\"pick\",\"vis\":true,\"mm\":\"pick\",\"arrow\":false}"
+    },
+    {
+      "size": "pc",
+      "name": "de lejos, una flecha en el borde señala al cliente",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el cliente aparece haciendo señas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el dinero, la alerta, el trabajo y el aviso no se tapan",
+      "ok": true,
+      "extra": "{\"dash\":[12,57,286.875,92],\"alert\":[12,98,157.140625,133],\"job\":[490.15625,12,949.84375,60.484375],\"hint\":[620.8203125,842,819.1796875,870]}"
+    },
+    {
+      "size": "pc",
+      "name": "el pasajero se sube",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el destino queda marcado en verde",
+      "ok": true,
+      "extra": "{\"mark\":\"drop\",\"vis\":true,\"mm\":\"drop\",\"arrow\":false}"
+    },
+    {
+      "size": "pc",
+      "name": "cobra la carrera",
+      "ok": true,
+      "extra": "$80 → $91.02"
+    },
+    {
+      "size": "pc",
+      "name": "al cobrar se quitan las marcas",
+      "ok": true,
+      "extra": "{\"mark\":null,\"vis\":false,\"mm\":null,\"arrow\":false}"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "empieza con $5",
+      "ok": true,
+      "extra": "$5,00"
+    },
+    {
+      "size": "tel",
+      "name": "la gasolinera se arma cerca",
+      "ok": true,
+      "extra": "Gasolinera Primax"
+    },
+    {
+      "size": "tel",
+      "name": "subir al Deepal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "aparece el indicador de batería",
+      "ok": true,
+      "extra": "⚡ 35%"
+    },
+    {
+      "size": "tel",
+      "name": "detecta que está en la gasolinera",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se abre el menú de la gasolinera",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "carga la batería con lo que alcanza",
+      "ok": true,
+      "extra": "35% → 80% · quedan $0"
+    },
+    {
+      "size": "tel",
+      "name": "se cierra el menú",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "subir al camión de bomberos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "aparece el botón Trabajo",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "empieza el turno de bombero",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el chorro de agua empieza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "apaga el fuego y cobra",
+      "ok": true,
+      "extra": "$5 → $79"
+    },
+    {
+      "size": "tel",
+      "name": "deja el turno",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
