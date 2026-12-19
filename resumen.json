@@ -1,0 +1,155 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "el Deepal S05 Mercury Silver está al lado del personaje",
+      "ok": true,
+      "extra": "#c5cacf · a 3.4 m"
+    },
+    {
+      "size": "pc",
+      "name": "hay un carro del tráfico cerca para tomar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al tomar el carro el conductor se baja",
+      "ok": true,
+      "extra": "exit/flee"
+    },
+    {
+      "size": "pc",
+      "name": "el conductor protesta, huye o va a la policía",
+      "ok": true,
+      "extra": "run/flee"
+    },
+    {
+      "size": "pc",
+      "name": "la cámara se aleja y abre el ángulo con la velocidad",
+      "ok": true,
+      "extra": "fov 42.0→44.9 · altura 70→88 · 16.5 m/s"
+    },
+    {
+      "size": "pc",
+      "name": "freno de mano en curva hace derrapar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "los choques abollan, rompen faros y sacan humo",
+      "ok": true,
+      "extra": "daño 0.81 · faros rotos 2 · humo true"
+    },
+    {
+      "size": "pc",
+      "name": "hay un recolector de basura en la calle",
+      "ok": true,
+      "extra": "Recolector de basura · Urvaseo"
+    },
+    {
+      "size": "pc",
+      "name": "el recolector se para a recoger con la baliza encendida",
+      "ok": true,
+      "extra": "baliza encendida en 11 cuadros"
+    },
+    {
+      "size": "pc",
+      "name": "el recolector sigue su recorrido después de recoger",
+      "ok": true,
+      "extra": "recorrió 14 m, 6 m después de la parada"
+    },
+    {
+      "size": "pc",
+      "name": "un carro hecho pedazos queda sin motor y se incendia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el fuego termina en explosión y queda la carcasa quemada",
+      "ok": true,
+      "extra": "explosiones 1"
+    },
+    {
+      "size": "pc",
+      "name": "de noche, con un faro roto la luz sigue pegada al frente del carro",
+      "ok": true,
+      "extra": "luz prendida · corrida -0.52 m · ancho 1.73 m · faro sale 0.00 m de la carrocería"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el Deepal S05 Mercury Silver está al lado del personaje",
+      "ok": true,
+      "extra": "#c5cacf · a 3.4 m"
+    },
+    {
+      "size": "tel",
+      "name": "hay un carro del tráfico cerca para tomar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "al tomar el carro el conductor se baja",
+      "ok": true,
+      "extra": "exit/report"
+    },
+    {
+      "size": "tel",
+      "name": "el conductor protesta, huye o va a la policía",
+      "ok": true,
+      "extra": "run/report"
+    },
+    {
+      "size": "tel",
+      "name": "los choques abollan, rompen faros y sacan humo",
+      "ok": true,
+      "extra": "daño 0.72 · faros rotos 2 · humo true"
+    },
+    {
+      "size": "tel",
+      "name": "hay un recolector de basura en la calle",
+      "ok": true,
+      "extra": "Recolector de basura · Urvaseo"
+    },
+    {
+      "size": "tel",
+      "name": "el recolector se para a recoger con la baliza encendida",
+      "ok": true,
+      "extra": "baliza encendida en 13 cuadros"
+    },
+    {
+      "size": "tel",
+      "name": "el recolector sigue su recorrido después de recoger",
+      "ok": true,
+      "extra": "recorrió 19 m, 6 m después de la parada"
+    },
+    {
+      "size": "tel",
+      "name": "un carro hecho pedazos queda sin motor y se incendia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el fuego termina en explosión y queda la carcasa quemada",
+      "ok": true,
+      "extra": "explosiones 1"
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
