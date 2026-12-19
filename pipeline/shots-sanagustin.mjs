@@ -31,6 +31,29 @@ async function shot(page, V) {
   return Buffer.from(data.split(',')[1], 'base64');
 }
 
+
+async function probe(page, V, nx, ny) {
+  return page.evaluate(([V, nx, ny]) => {
+    const g = window.__gye, s = g.landmarks.north.sites.find((q) => q.key === 'sanagustin');
+    const T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 4000);
+    const y0 = s.obj ? s.obj.position.y : 0;
+    cam.position.set(V.eye[0], y0 + V.eye[1], V.eye[2]); cam.lookAt(V.look[0], y0 + V.look[1], V.look[2]); cam.updateMatrixWorld(true);
+    const V3 = cam.position.constructor, d = new V3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize();
+    const out = [];
+    g.scene.updateMatrixWorld(true);
+    g.scene.traverse((m) => {
+      if (!m.isMesh || !m.geometry || !m.visible) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      const bb = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld), sz = bb.getSize(new V3());
+      if (sz.x > 150 && sz.z > 150) return;
+      for (let t = 3; t < 60; t += 0.5) { const q = cam.position.clone().addScaledVector(d, t); if (bb.containsPoint(q)) {
+        const chain = []; for (let o = m; o; o = o.parent) chain.push((o.name || o.type) + (Object.keys(o.userData || {}).length ? JSON.stringify(Object.keys(o.userData)) : ''));
+        out.push({ t, chain: chain.slice(0, 6).join(' < '), min: bb.min.toArray().map((v) => +v.toFixed(1)), max: bb.max.toArray().map((v) => +v.toFixed(1)), mat: m.material && (m.material.name || m.material.type), n: m.geometry.getAttribute('position').count }); break; } }
+    });
+    return out.sort((a, b) => a.t - b.t).slice(0, 25);
+  }, [V, nx, ny]);
+}
+
 for (const size of ['pc', 'tel']) {
   const tel = size === 'tel';
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
@@ -63,6 +86,7 @@ for (const size of ['pc', 'tel']) {
   for (const [k, v] of Object.entries(info.r)) check(size, 'está en el mapa: ' + k, v && v.d < 120, v ? `${v.name} a ${v.d.toFixed(0)} m del jugador` : '');
   results.push({ size, name: 'triángulos de San Agustín', ok: true, extra: String(Math.round(info.tris)) });
   await page.screenshot({ path: `${out}/${size}-juego.png` });
+  if (!tel) fs.writeFileSync(`${out}/sonda.json`, JSON.stringify(await probe(page, VIEWS.find((v) => v.name === 'colegio'), 0.03, 0.42), null, 1));
   for (const V of VIEWS) if (!tel || ['fachada', 'oblicua', 'colegio', 'aerea'].includes(V.name)) fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V));
   if (!tel) {
     await page.evaluate(() => window.__gye.daynight.skip(10));
