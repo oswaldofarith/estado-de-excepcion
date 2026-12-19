@@ -18,7 +18,7 @@ const { SanAgustin, SA, F0, F2, wpt } = await import('../src/sanagustin.js');
 let bad = 0;
 const fail = (...a) => { console.error('FALLA', ...a); bad++; };
 const solids = [];
-const world = { exclusions: [], treeClear: [], waterSegs: new Map(), addSeg() {} };
+const world = { exclusions: [], treeClear: [], noCampus: [], waterSegs: new Map(), addSeg() {} };
 const north = {
   lm: { pos: {}, info: [] }, world, places: {}, sites: [], lowSpec: process.env.LOW === '1',
   site(key, x, z, r, make) { this.sites.push({ key, x, z, r, make }); },
@@ -48,6 +48,11 @@ const near = (x, z, r) => Math.hypot(x - cx, z - cz) < r;
 const roads = [];
 for (const c of Object.values(regions)) for (const r of c.roads || []) if (r.p.some((v, i) => i % 2 === 0 && near(v, r.p[i + 1], 130))) roads.push(r);
 const names = new Set(roads.map((r) => r.n));
+// el campus de OSM del colegio no pone su cerco genérico (cruzaría el patio)
+const camp = [];
+for (const c of Object.values(regions)) for (const a of c.areas || []) if (a.k === 'campus' && a.n && a.p.some((v, i) => i % 2 === 0 && near(v, a.p[i + 1], 60))) camp.push(a.n);
+if (!camp.length) fail('no encuentro el campus de OSM del colegio');
+for (const n of camp) if (!world.noCampus.some((re) => re.test(n))) fail('el campus sigue con su cerco genérico:', n);
 for (const n of ['Urdaneta', 'Moncayo', 'Solano']) if (![...names].some((s) => s && s.includes(n))) fail('no se encontró la calle', n);
 let walkHits = 0, roadHits = 0;
 for (const r of roads) for (let i = 0; i + 3 < r.p.length; i += 2) {

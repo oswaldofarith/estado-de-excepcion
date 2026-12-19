@@ -62,6 +62,8 @@ export class SanAgustin {
     const ex = SA.exclusion;
     w.exclusions.push({ x: SA.center[0], z: SA.center[1], r: 95, p: ex });
     for (const [F, u, v, r] of [[F0, -3, 22, 24], [F1, 14, 66, 30], [F2, 6, 25, 14]]) { const [x, z] = wpt(F, u, v); w.treeClear.push({ x, z, r }); }
+    // el cerco genérico del campus de OSM cruzaría el patio y su portada quedaría sobre la vereda de Pedro Moncayo
+    if (w.noCampus) w.noCampus.push(/^Unidad Educativa\s*-?\s*San Agust[ií]n$/i);
     for (const k of ['church', 'link', 'casona', 'rear', 'wing', 'wallE', 'wallN', 'gate']) north.solid(h.ccw(SA[k]));
     const [ix, iz] = wpt(F0, 0, 24), [cx2, cz2] = wpt(F2, 6, 25);
     lm.info.push({
