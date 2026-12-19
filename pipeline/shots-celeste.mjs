@@ -61,6 +61,40 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) { // key: la 
   return Buffer.from(data.split(',')[1], 'base64');
 }
 
+// cada ?en= nuevo, cargado de verdad por la dirección: que exista, que el jugador y su carro no queden dentro de un
+// edificio (los de OSM y los de celeste.js) ni en el agua, y una captura de cómo se ve al empezar
+const EN = ['plazabatan', 'batantown', 'colegiomenor', 'buijo', 'bicentenario', 'parquemagno', 'plazaceleste', 'piazzaceleste', 'plazamia',
+  'humboldtsamborondon', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
+const INSIDE = `(g, x, z) => {
+  if (g.world.blocked(x, z, 0)) return 'edificio o agua';
+  const S = (g.landmarks.north && g.landmarks.north.places && g.landmarks.north.places.celeste) || {};
+  const pin = (r) => { let c = false; for (let i = 0, j = r.length / 2 - 1; i < r.length / 2; j = i++) { const xi = r[i * 2], zi = r[i * 2 + 1], xj = r[j * 2], zj = r[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+  for (const [k, r] of Object.entries(S)) if (!['isla', 'islaPuente'].includes(k) && Array.isArray(r) && r.length >= 6 && typeof r[0] === 'number' && pin(r)) return 'dentro de ' + k;
+  return '';
+}`;
+async function spawnPass(ctx, size, tel) {
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  for (const key of EN) {
+    await page.goto(base + '?en=' + key + '&hora=10', { waitUntil: 'load' });
+    const ready = await waitFor(page, () => !document.getElementById('play').disabled, 240000);
+    if (!ready) { check(size, `?en=${key} carga`, false); continue; }
+    if (tel) await page.tap('#play'); else await page.click('#play');
+    await page.waitForTimeout(2500);
+    const st = await page.evaluate(([k, F]) => {
+      const g = window.__gye, q = g.landmarks.pos[k], p = g.player.pos, c = g.ownCar, f = eval(F);
+      return { known: !!q, d: q ? Math.hypot(q[0] - p.x, q[1] - p.z) : -1, p: f(g, p.x, p.z), c: c ? f(g, c.pos.x, c.pos.z) : 'sin carro', x: p.x, z: p.z };
+    }, [key, INSIDE]);
+    check(size, `?en=${key} existe`, st.known);
+    check(size, `?en=${key} el jugador empieza afuera`, st.known && !st.p && st.d < 120, `${st.p || 'afuera'}, a ${st.d.toFixed(0)} m del lugar (${st.x.toFixed(0)}, ${st.z.toFixed(0)})`);
+    check(size, `?en=${key} el carro queda afuera`, !st.c, st.c || 'afuera');
+    await page.screenshot({ path: `${out}/${size}-en-${key}.png` });
+  }
+  check(size, 'sin errores al cargar cada ?en=', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await page.close();
+}
+
 for (const size of ['pc', 'tel']) {
   const tel = size === 'tel';
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
@@ -114,6 +148,7 @@ for (const size of ['pc', 'tel']) {
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await spawnPass(ctx, size, tel);
   await ctx.close();
 }
 await browser.close();
