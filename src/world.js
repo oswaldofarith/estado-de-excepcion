@@ -6,7 +6,7 @@ import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.j
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
-import { patchWalls, makeRoofMaterial, lookFor, zoneOf, addFacadeBuilding } from './facades.js';
+import { patchWalls, makeRoofMaterial, lookFor, zoneOf, tierOf, addFacadeBuilding } from './facades.js';
 import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
@@ -781,8 +781,9 @@ export class World {
           addColonial(builds, b, base, top, cx, cz);
         } else {
           // fachada con estilo según el barrio y la altura: ventanas, balcones, locales y azotea
-          const zone = zoneOf(this.sectors ? this.sectors.at(cx, cz) : null);
-          const look = lookFor(b, top - base, cx, cz, zone, !!b.s);
+          const sec = this.sectors ? this.sectors.at(cx, cz) : null;
+          const zone = zoneOf(sec);
+          const look = lookFor(b, top - base, cx, cz, zone, !!b.s, tierOf(sec, cx, cz, zone));
           const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); if (!e) return null; const q = distToEdge(e, cx, cz); return { x: q.px, z: q.pz }; };
           addFacadeBuilding(builds, roofs, b, base, top, cx, cz, look, this.facadeQ, road);
           if (b.s) addStorefront(builds, b, base, cx, cz);

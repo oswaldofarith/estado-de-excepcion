@@ -45,11 +45,46 @@ export function zoneOf(name) {
   return z;
 }
 
+// ---------- nivel del barrio para los techos de las casas ----------
+// alto: Samborondón, Los Ceibos y la Vía a la Costa (teja y steel panel); medio: Sauces, Samanes, Guayacanes,
+// Alborada y las demás ciudadelas (fibrocemento y terrazas); popular: zinc.
+const RE_ALTO = /Samborond|Puntilla|Entre R[ií]os|Ceibos|Santa Cecilia|Los Olivos|Olimpus|Las Cumbres|Lomas de Urdesa|Puerto Azul|Belohorizonte|Bosques de la Costa|Portofino|TerraNostra|Tarragona|Vilanova|Pedrables|Bonanova|Laguna Dorada|Castelago|Biblos|Matices|Volare|Mocol[ií]|Porto Vita|Porto Acqua|River Park|Plaza Madeira|Isla Sol|Lago Sol|Riona/i;
+// Samborondón: la orilla este del Daule, de La Puntilla hasta Ciudad Celeste (Durán queda al sur, La Aurora al norte)
+const inSamborondon = (x, z) => x > 900 && z > -14200 && z < -3300;
+// Vía a la Costa: Puerto Azul, Belohorizonte, Portofino, Bosques de la Costa y TerraNostra
+const inViaCosta = (x, z) => x < -9000 && z > -2600 && z < 300;
+const tierCache = new Map();
+export function tierOf(name, x, z, zone = zoneOf(name)) {
+  if (zone === 'centro') return 'centro';
+  if (zone === 'popular') return 'popular';
+  if (inSamborondon(x, z) || inViaCosta(x, z)) return 'alto';
+  if (!name) return 'mixto';
+  let t = tierCache.get(name);
+  if (!t) { t = RE_ALTO.test(name) ? 'alto' : zone === 'norte' ? 'medio' : 'mixto'; tierCache.set(name, t); }
+  return t;
+}
+
+// techos (índice en el atlas): 0 losa, 1 zinc, 2 terraza con baldosa, 3 impermeabilizante, 4 steel panel,
+// 5 teja, 6 fibrocemento, 7 steel panel tipo teja. De 4 en adelante van en la segunda textura (8 m por cuadro).
+export const ROOF = { LOSA: 0, ZINC: 1, TERRAZA: 2, IMPERM: 3, STEEL: 4, TEJA: 5, FIBRO: 6, STEELTEJA: 7 };
+const TEJA_COL = ['#2c2c30', '#3a3836', '#9e3a28', '#b0452e', '#8f3324', '#c9652f', '#d2763a', '#bf5a2a'];
+const STEEL_COL = ['#9a3b2c', '#a8442f', '#4b5157', '#5d646b', '#8f979c', '#2f5a46', '#3c3f44'];
+const STEELTEJA_COL = ['#8e3426', '#a13f2b', '#33302f', '#6a2a22'];
+const FIBRO_COL = ['#c9c8c1', '#bdbcb5', '#d2d0c8', '#b3b2ab', '#c4bfb4'];
+const ZINC_COL = ['#b7bec2', '#a9b0b5', '#c3c7c8'];
+
 const hash = (x, z, k = 0) => Math.abs(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453) % 1;
 const pick = (arr, h) => arr[Math.min(arr.length - 1, Math.floor(h * arr.length))];
+function ringArea(p) {
+  let a = 0;
+  for (let i = 0, n = p.length / 2; i < n; i++) { const j = (i + 1) % n; a += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
+  return a / 2;
+}
 
 // Elige estilo, planta baja, color y techo de un edificio genérico de OSM (o de los repartos generados)
-export function lookFor(b, h, cx, cz, zone, isShop) {
+export function lookFor(b, h, cx, cz, zone, isShop, tier) {
+  if (!tier) tier = tierOf(null, cx, cz, zone);
+  if (zone === 'mixto' && (tier === 'alto' || tier === 'medio')) zone = 'norte';
   const r = (k) => hash(cx, cz, k);
   let style, ground, roof, wall = b.c, roofCol = b.rc;
   const gen = PIPE_PALETTE.has(String(b.c).toLowerCase());
@@ -80,9 +115,37 @@ export function lookFor(b, h, cx, cz, zone, isShop) {
     ground = isShop ? pick([0, 1], r(2)) : h < 5 ? 4 : pick([0, 2, 4, 3], r(2));
     roof = pick([0, 0, 2, 3, 1], r(3));
   }
+  // casas unifamiliares (uno o dos pisos en un lote de casa): el techo sale del nivel del barrio
+  let pitch = 0, house = false;
+  if (!tall && !isShop && h <= 8.6 && b.p && b.p.length >= 6) {
+    const A = Math.abs(ringArea(b.p));
+    house = A >= 25 && A <= 420;
+  }
+  if (house && tier !== 'centro') {
+    const t = r(13);
+    if (tier === 'alto') {
+      // teja (negra, roja o naranja) y steel panel, a cuatro aguas
+      if (t < 0.45) { roof = ROOF.TEJA; roofCol = pick(TEJA_COL, r(14)); pitch = 0.42 + r(15) * 0.12; }
+      else if (t < 0.86) { roof = ROOF.STEEL; roofCol = pick(STEEL_COL, r(14)); pitch = 0.24 + r(15) * 0.1; }
+      else { roof = ROOF.STEELTEJA; roofCol = pick(STEELTEJA_COL, r(14)); pitch = 0.3 + r(15) * 0.1; }
+    } else if (tier === 'medio') {
+      // fibrocemento gris con poca caída, o terraza de losa con pretil
+      if (t < 0.5) { roof = ROOF.FIBRO; roofCol = pick(FIBRO_COL, r(14)); pitch = 0.1 + r(15) * 0.05; }
+      else if (t < 0.95) roof = pick([ROOF.LOSA, ROOF.TERRAZA, ROOF.LOSA, ROOF.TERRAZA, ROOF.IMPERM], r(14));
+      else { roof = ROOF.STEEL; roofCol = pick(STEEL_COL, r(14)); pitch = 0.22; }
+    } else if (tier === 'popular') {
+      // zinc casi siempre; alguna casa de dos pisos con la losa a la vista
+      roof = t < (h < 6 ? 0.92 : 0.78) ? ROOF.ZINC : ROOF.LOSA;
+    } else {
+      // barrios sin nivel claro: mezcla de medio y popular
+      if (t < 0.3) { roof = ROOF.FIBRO; roofCol = pick(FIBRO_COL, r(14)); pitch = 0.1; }
+      else if (t < 0.55) roof = ROOF.ZINC;
+      else roof = pick([ROOF.LOSA, ROOF.TERRAZA, ROOF.LOSA], r(14));
+    }
+  }
   if (isShop && ground === 4) ground = 0;
-  if (roof === 1) roofCol = r(6) < 0.3 ? '#a77a5c' : pick(['#b7bec2', '#a9b0b5', '#c3c7c8'], r(7)); // zinc (algunos oxidados)
-  return { style, ground, roof, wall, roofCol };
+  if (roof === 1) roofCol = r(6) < 0.3 ? '#a77a5c' : pick(ZINC_COL, r(7)); // zinc (algunos oxidados)
+  return { style, ground, roof, wall, roofCol, pitch, house };
 }
 
 // ---------- atlas ----------
@@ -407,6 +470,108 @@ function makeAtlas() {
 let ATLAS = null;
 export function atlas() { return ATLAS || (ATLAS = makeAtlas()); }
 
+// ---------- segunda textura de techos (1024×256): steel panel, teja, fibrocemento y steel panel tipo teja ----------
+// Cada cuadro mide 256×256 y cubre 8 m × 8 m (32 px por metro). Las ondas y las filas van a lo largo de "y",
+// que el material gira para que bajen por la caída de cada agua del techo.
+function makeRoofAtlas() {
+  const W = 1024, H = 256;
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); };
+  const C = mk(), T = mk();
+  C.fillStyle = '#ffffff'; C.fillRect(0, 0, W, H);
+  T.fillStyle = '#ffffff'; T.fillRect(0, 0, W, H);
+  const R = rng(20261219);
+  const fill = (g, col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const shade = (a, x, y, w, h) => fill(C, `rgba(0,0,0,${a})`, x, y, w, h);
+  const light = (a, x, y, w, h) => fill(C, `rgba(255,255,255,${a})`, x, y, w, h);
+  const tint = (v, x, y, w, h) => { const c = Math.round(v * 255); fill(T, `rgb(${c},${c},${c})`, x, y, w, h); };
+  const blot = (ox, col, n, r0, r1) => {
+    for (let k = 0; k < n; k++) {
+      C.fillStyle = col; C.beginPath();
+      C.ellipse(ox + 8 + R() * 240, 8 + R() * 240, r0 + R() * (r1 - r0), (r0 + R() * (r1 - r0)) * 0.7, R() * 3, 0, 7); C.fill();
+    }
+  };
+  // 4 · steel panel trapezoidal: crestas cada 0,33 m, caras con luz y sombra
+  {
+    const ox = 0, P = 256 / 24;
+    fill(C, '#e6e6e6', ox, 0, 256, 256);
+    for (let i = 0; i < 24; i++) {
+      const x = ox + i * P;
+      light(0.55, x, 0, 2.2, 256);           // cresta
+      light(0.25, x + 2.2, 0, 1.2, 256);     // cara con sol
+      shade(0.28, x - 1.4, 0, 1.4, 256);     // cara en sombra
+      shade(0.06, x + 4, 0, P - 5.4, 256);   // valle
+      light(0.08, x + 6.2, 0, 0.8, 256);     // nervio chico del valle
+    }
+    for (let k = 0; k < 10; k++) shade(0.04 + R() * 0.05, ox + R() * 250, R() * 200, 2 + R() * 4, 30 + R() * 60); // chorreado
+    shade(0.18, ox, 127, 256, 1.5); light(0.2, ox, 128.5, 256, 1); // traslape de planchas
+  }
+  // 5 · teja de barro o de concreto: canales en columnas de 0,25 m y filas de 0,33 m
+  {
+    const ox = 256, cw = 8, rh = 256 / 24;
+    fill(C, '#f2f2f2', ox, 0, 256, 256);
+    for (let row = 0; row < 24; row++) {
+      const y = row * rh, off = (row % 2) * cw * 0.5;
+      for (let col = -1; col < 33; col++) {
+        const x = ox + col * cw + off;
+        const v = R();
+        const a = v < 0.5 ? 0.12 * v : 0, l = v >= 0.5 ? 0.14 * (v - 0.5) : 0; // cada teja un poco distinta
+        const x0 = Math.max(ox, x), x1 = Math.min(ox + 256, x + cw);
+        if (x1 <= x0) continue;
+        const g = C.createLinearGradient(x, 0, x + cw, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0.38)'); g.addColorStop(0.3, 'rgba(255,255,255,0.18)');
+        g.addColorStop(0.55, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.32)');
+        C.fillStyle = g; C.fillRect(x0, y, x1 - x0, rh);
+        if (a) shade(a, x0, y, x1 - x0, rh);
+        if (l) light(l, x0, y, x1 - x0, rh);
+      }
+      shade(0.42, ox, y + rh - 2, 256, 2); // borde de la fila de arriba que monta sobre la de abajo
+      light(0.12, ox, y, 256, 1);
+    }
+    blot(ox, 'rgba(60,70,40,0.10)', 10, 4, 14); // musgo y polvo
+  }
+  // 6 · fibrocemento ondulado gris: ondas de 0,18 m, planchas de 2,44 m traslapadas, líquenes y manchas
+  {
+    const ox = 512, P = 256 / 44;
+    fill(C, '#c4c3bc', ox, 0, 256, 256); tint(0.35, ox, 0, 256, 256);
+    for (let x = 0; x < 256; x++) { const a = (Math.sin((x / P) * Math.PI * 2) + 1) / 2; shade(0.03 + a * 0.16, ox + x, 0, 1, 256); }
+    for (let k = 0; k < 4; k++) {
+      const y = Math.round(k * 78 + 10), sx = (k % 2) * 17;
+      shade(0.28, ox, y, 256, 2); light(0.18, ox, y + 2, 256, 1);
+      for (let x = sx; x < 256; x += 34) shade(0.12, ox + x, y - 78 < 0 ? 0 : y - 78, 1, 78); // traslape lateral
+    }
+    blot(ox, 'rgba(35,40,30,0.16)', 22, 3, 16);
+    blot(ox, 'rgba(70,80,50,0.12)', 12, 6, 20);
+    blot(ox, 'rgba(255,255,255,0.10)', 6, 10, 26);
+  }
+  // 7 · steel panel tipo teja: escalones cada 0,35 m y ondas de 0,20 m
+  {
+    const ox = 768, rh = 256 / 23, P = 256 / 40;
+    fill(C, '#e8e8e8', ox, 0, 256, 256);
+    for (let x = 0; x < 256; x++) { const a = (Math.sin((x / P) * Math.PI * 2) + 1) / 2; shade(0.04 + a * 0.2, ox + x, 0, 1, 256); }
+    for (let row = 0; row < 23; row++) {
+      const y = row * rh;
+      light(0.35, ox, y, 256, 1.5);
+      const g = C.createLinearGradient(0, y, 0, y + rh);
+      g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.4)');
+      C.fillStyle = g; C.fillRect(ox, y, 256, rh);
+    }
+    shade(0.15, ox + 127, 0, 1.5, 256);
+  }
+  const c = C.getImageData(0, 0, W, H).data, t = T.getImageData(0, 0, W, H).data;
+  const d = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H * 4; i += 4) { d[i] = c[i]; d[i + 1] = c[i + 1]; d[i + 2] = c[i + 2]; d[i + 3] = t[i]; }
+  const x = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+  x.colorSpace = THREE.SRGBColorSpace;
+  x.generateMipmaps = true;
+  x.minFilter = THREE.LinearMipmapLinearFilter;
+  x.magFilter = THREE.LinearFilter;
+  x.anisotropy = 4;
+  x.needsUpdate = true;
+  return x;
+}
+let ROOF2 = null;
+export function roofAtlas() { return ROOF2 || (ROOF2 = makeRoofAtlas()); }
+
 // cielo que reflejan los vidrios (lo actualiza look.js según la hora)
 export const SKY_REFL = { color: { value: new THREE.Color('#9cc8e6') }, amount: { value: 1 } };
 
@@ -488,12 +653,20 @@ export function makeRoofMaterial(roofCap) {
     sh.uniforms.uGyeLit = { value: A0.lit };
     sh.uniforms.uGyeSky = SKY_REFL.color;
     sh.uniforms.uGyeSkyAmt = SKY_REFL.amount;
+    sh.uniforms.uGyeRoof2 = { value: roofAtlas() };
+    // en los techos (u < 10) la v trae el giro de la textura: las ondas y las filas bajan por la caída del agua
     sh.vertexShader = 'uniform float uRoofCap;\nvarying vec2 vGyeUv;\nvarying vec2 vGyeW;\n' + sh.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = min(transformed.y, uRoofCap);\n vGyeUv = uv;\n vGyeW = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = ATLAS_GLSL + 'varying vec2 vGyeW;\n' + sh.fragmentShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+ transformed.y = min(transformed.y, uRoofCap);
+ vGyeUv = uv;
+ vec2 gyeW = (modelMatrix * vec4(transformed, 1.0)).xz;
+ float gyeA = uv.x < 10.0 ? uv.y : 0.0;
+ float gyeC = cos(gyeA), gyeS = sin(gyeA);
+ vGyeW = vec2(gyeC * gyeW.x + gyeS * gyeW.y, -gyeS * gyeW.x + gyeC * gyeW.y);`);
+    sh.fragmentShader = ATLAS_GLSL + 'varying vec2 vGyeW;\nuniform sampler2D uGyeRoof2;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', /* glsl */ `
   vec2 px, cont;
-  float gyeAd = 0.0;
+  float gyeAd = 0.0, gyeR2 = 0.0;
   if (vGyeUv.x >= 10.0) {
     float a = floor(vGyeUv.x - 10.0);
     vec2 lc = vec2(fract(vGyeUv.x), vGyeUv.y);
@@ -502,11 +675,20 @@ export function makeRoofMaterial(roofCap) {
     gyeAd = 1.0;
   } else {
     float r = floor(vGyeUv.x + 0.001);
-    vec2 w = vGyeW / 16.0;
-    cont = w * 256.0;
-    px = vec2(r * 256.0 + fract(w.x) * 255.0, 640.0 + fract(w.y) * 255.0);
+    if (r > 3.5) {
+      vec2 w = vGyeW / 8.0;
+      cont = w * 256.0;
+      px = vec2((r - 4.0) * 256.0 + fract(w.x) * 255.0, fract(w.y) * 255.0);
+      gyeR2 = 1.0;
+    } else {
+      vec2 w = vGyeW / 16.0;
+      cont = w * 256.0;
+      px = vec2(r * 256.0 + fract(w.x) * 255.0, 640.0 + fract(w.y) * 255.0);
+    }
   }
-  vec4 c = gyeSample(uGyeAtlas, px, cont);
+  const vec2 gyeR2S = vec2(1024.0, 256.0);
+  vec2 gyeDx = dFdx(cont), gyeDy = dFdy(cont);
+  vec4 c = gyeR2 > 0.5 ? textureGrad(uGyeRoof2, px / gyeR2S, gyeDx / gyeR2S, gyeDy / gyeR2S) : textureGrad(uGyeAtlas, px / 1024.0, gyeDx / 1024.0, gyeDy / 1024.0);
   vec3 gyeLitC = gyeAd * gyeSample(uGyeLit, px, cont).rgb;
   diffuseColor.rgb *= c.rgb;
   float gyeTint = c.a;`)
@@ -515,7 +697,7 @@ export function makeRoofMaterial(roofCap) {
 #endif`)
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= gyeLitC;');
   };
-  mat.customProgramCacheKey = () => 'gye-roofs-2';
+  mat.customProgramCacheKey = () => 'gye-roofs-3';
   return mat;
 }
 
@@ -528,6 +710,61 @@ function inside(x, z, p) {
     if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) ins = !ins;
   }
   return ins;
+}
+
+// techos con caída (sin pretil ni cosas encima): zinc, steel panel, teja, fibrocemento, steel panel tipo teja
+const SLOPED = new Set([ROOF.ZINC, ROOF.STEEL, ROOF.TEJA, ROOF.FIBRO, ROOF.STEELTEJA]);
+
+// Rectángulo de área mínima que encierra el contorno (lado largo L sobre u, corto W sobre v) y cuánto lo llena
+function obbOf(p, absArea) {
+  const n = p.length / 2;
+  let best = null;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    let ux = p[j * 2] - p[i * 2], uz = p[j * 2 + 1] - p[i * 2 + 1];
+    const l = Math.hypot(ux, uz);
+    if (l < 0.3) continue;
+    ux /= l; uz /= l;
+    const vx = -uz, vz = ux;
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (let k = 0; k < n; k++) {
+      const x = p[k * 2], z = p[k * 2 + 1];
+      const su = x * ux + z * uz, sv = x * vx + z * vz;
+      if (su < u0) u0 = su; if (su > u1) u1 = su; if (sv < v0) v0 = sv; if (sv > v1) v1 = sv;
+    }
+    const ar = (u1 - u0) * (v1 - v0);
+    if (!best || ar < best.ar) best = { ar, ux, uz, vx, vz, u0, u1, v0, v1 };
+  }
+  if (!best) return null;
+  let { ux, uz, vx, vz, u0, u1, v0, v1 } = best;
+  const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
+  const cx = ux * cu + vx * cv, cz = uz * cu + vz * cv;
+  let L = u1 - u0, W = v1 - v0;
+  if (W > L) { [L, W] = [W, L]; [ux, uz, vx, vz] = [vx, vz, -ux, -uz]; }
+  return { cx, cz, ux, uz, vx, vz, L, W, fill: best.ar > 0 ? absArea / best.ar : 0 };
+}
+
+// Techo a cuatro aguas sobre el rectángulo de la casa, con alero de 0,45 m: 4 caras, 6 triángulos.
+// Cada cara lleva en v el giro para que la textura (ondas, filas de teja) baje por su caída.
+function hipRoof(roofs, ob, top, pitch, type, col) {
+  const oh = 0.45, tn = Math.tan(pitch), sp = Math.sin(pitch), cp = Math.cos(pitch);
+  const a = ob.L / 2 + oh, b = ob.W / 2 + oh, r = Math.max(0, a - b);
+  const y0 = top + 0.1 - oh * tn, yr = y0 + b * tn;
+  const P = (s, t, y) => [ob.cx + ob.ux * s + ob.vx * t, y, ob.cz + ob.uz * s + ob.vz * t];
+  const face = (pts, dx, dz) => {
+    const nx = dx * sp, ny = cp, nz = dz * sp, ang = Math.atan2(-dx, dz);
+    const v = roofs.count;
+    for (const q of pts) roofs.vert(q[0], q[1], q[2], nx, ny, nz, col, type + 0.5, ang);
+    // orden de los vértices: la cara mira hacia arriba
+    const A = pts[0], B = pts[1], C = pts[2];
+    const cy = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]);
+    const up = cy > 0;
+    for (let k = 1; k + 1 < pts.length; k++) up ? roofs.tri(v, v + k, v + k + 1) : roofs.tri(v, v + k + 1, v + k);
+  };
+  face([P(-a, b, y0), P(a, b, y0), P(r, 0, yr), P(-r, 0, yr)], ob.vx, ob.vz);
+  face([P(a, -b, y0), P(-a, -b, y0), P(-r, 0, yr), P(r, 0, yr)], -ob.vx, -ob.vz);
+  face([P(a, b, y0), P(a, -b, y0), P(r, 0, yr)], ob.ux, ob.uz);
+  face([P(-a, -b, y0), P(-a, b, y0), P(-r, 0, yr)], -ob.ux, -ob.uz);
 }
 
 // Edificio genérico: paredes con atlas, techo con textura, pretil, y cosas en la azotea
@@ -543,7 +780,10 @@ export function addFacadeBuilding(walls, roofs, b, base, top, cx, cz, look, q, s
   let area = 0;
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; }
   const sgn = area >= 0 ? 1 : -1;
-  const parapet = look.roof !== 1 && h >= 5 ? 0.9 : 0;
+  // casas: rectángulo que las encierra; si la casa lo llena, techo a cuatro aguas encima
+  const ob = look.house ? obbOf(p, Math.abs(area) / 2) : null;
+  const pitched = !!(ob && look.pitch > 0 && ob.fill > 0.78 && ob.W > 3.5 && ob.L < 36);
+  const parapet = !pitched && !SLOPED.has(look.roof) && h >= 5 ? 0.9 : 0;
   let u = 0, nAC = 0, road;
   for (let i = 0; i < n; i++) {
     const ax = p[i * 2], az = p[i * 2 + 1];
@@ -597,13 +837,18 @@ export function addFacadeBuilding(walls, roofs, b, base, top, cx, cz, look, q, s
     u += len;
   }
   // techo
-  const { pts, tris } = triangulateFlat(p);
   _c.set(look.roofCol);
-  const rb = roofs.count;
-  for (const t of pts) roofs.vert(t.x, top + 0.02, t.y, 0, 1, 0, _c, look.roof + 0.5, 0);
-  for (const t of tris) roofs.tri(rb + t[0], rb + t[1], rb + t[2]);
+  if (pitched) hipRoof(roofs, ob, top, look.pitch, look.roof, _c);
+  else {
+    const { pts, tris } = triangulateFlat(p);
+    // en las casas las ondas de zinc, fibrocemento y steel panel bajan por el lado corto
+    const ang = ob ? Math.atan2(-ob.vx, ob.vz) : 0;
+    const rb = roofs.count;
+    for (const t of pts) roofs.vert(t.x, top + 0.02, t.y, 0, 1, 0, _c, look.roof + 0.5, ang);
+    for (const t of tris) roofs.tri(rb + t[0], rb + t[1], rb + t[2]);
+  }
 
-  if (q < 1 || look.roof === 1 || Math.abs(area) < 40) return;
+  if (q < 1 || pitched || SLOPED.has(look.roof) || Math.abs(area) < 40) return;
   // cosas en la azotea, solo donde caben
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (let i = 0; i < n; i++) { x0 = Math.min(x0, p[i * 2]); x1 = Math.max(x1, p[i * 2]); z0 = Math.min(z0, p[i * 2 + 1]); z1 = Math.max(z1, p[i * 2 + 1]); }

@@ -1,0 +1,57 @@
+name: Techos (prueba)
+
+# Prueba de los techos de casas según el nivel del barrio (facades.js): la prueba rápida en Node y luego
+# Chromium sin pantalla (computadora y teléfono), comparando con main. Capturas en la rama «capturas-techos».
+on:
+  workflow_dispatch:
+  push:
+    branches: [techos]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: techos-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba rápida de los techos
+        run: node pipeline/smoke-techos.mjs
+      - name: Prueba rápida del barrio
+        run: if [ -f pipeline/smoke-barrio.mjs ]; then node pipeline/smoke-barrio.mjs; fi
+      - run: npm run build
+      - name: El juego de main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main
+          git worktree add -q ../base FETCH_HEAD
+          cd ../base && npm ci && npx vite build --outDir ../base-dist
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Techos en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          (cd ../base && npx vite preview --outDir ../base-dist --port 4174 --strictPort) &
+          sleep 4
+          BASE0=http://localhost:4174/ node pipeline/shots-techos.mjs capturas
+      - name: Guardar capturas en la rama capturas-techos
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-techos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-techos
