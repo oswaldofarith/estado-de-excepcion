@@ -1,6 +1,6 @@
 // El circo y la feria de la explanada de la Av. Joaquín Orrantia y la Av. de las Américas (arte, nombre y rótulos
 // propios): la carpa a rayas del "Gran Circo Hermanos del Salado" con sus camiones y casas rodantes, y la feria
-// de juegos mecánicos "Feria Alegría": rueda moscovita, carrusel, sillas voladoras, barco pirata, el pulpo, carros chocones
+// de juegos mecánicos "Feria Alegría": rueda moscovita, carrusel, sillas voladoras, barco pirata, el pulpo, carros chocones,
 // una montaña rusa pequeña y un inflable, con kioscos de comida, guirnaldas de focos y el parqueo junto a la avenida.
 // Los juegos se mueven (como en north.js, el lugar se arma al acercarse y se libera al alejarse).
 // El terreno viene de OpenStreetMap (data/places.json → circo).
