@@ -110,7 +110,7 @@ async function play(size, viewport, phone) {
   const hasCar = await page.evaluate(() => !!window.__gye.player.vehicle);
   if (hasCar) {
     // cada golpe espera a que el anterior se cuente (con WebGL por software los cuadros son lentos)
-    for (const [imp, side] of [[16, 0.6], [18, -0.6], [20, 0], [17, 0.3]]) {
+    for (const [imp, side] of [[22, 0.6], [23, -0.6], [22, 0], [23, 0.3], [22, -0.3], [22, 0]]) {
       await page.evaluate(([imp, side]) => {
         const v = window.__gye.player.vehicle, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
         v.bump(imp, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
