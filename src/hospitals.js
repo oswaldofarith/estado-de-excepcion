@@ -2,7 +2,8 @@
 // el complejo del Hospital de Niños Dr. Roberto Gilbert Elizalde y el Hospital de la Mujer Alfredo G. Paulson,
 // el Instituto de Neurociencias Dr. Lorenzo Ponce con sus pabellones entre jardines, el Hospital de
 // Especialidades Guayaquil Dr. Abel Gilbert Pontón, el complejo del Hospital Teodoro Maldonado Carbo del IESS,
-// la Clínica Panamericana y la Clínica San Francisco. Cada uno tiene su entrada de emergencia con ambulancias
+// la Clínica Panamericana, la Clínica San Francisco y el Hospital del Niño Dr. Francisco de Icaza Bustamante
+// en la Av. Quito, con un mural de mosaico vítreo de diseño propio. Cada uno tiene su entrada de emergencia con ambulancias
 // que se manejan (ambulance.js). Los predios y los edificios vienen de OpenStreetMap (data/places.json →
 // hospitals); donde OSM no tiene edificios, se ponen en los espacios libres de calles del predio.
 // Como en north.js, cada hospital se arma al acercarse y se libera al alejarse.
@@ -40,12 +41,13 @@ export class Hospitals {
       ['htmc', 'Hospital de Especialidades Teodoro Maldonado Carbo · IESS', 'Teodoro Maldonado', 'El gran complejo del Seguro Social en la Av. 25 de Julio: la torre de hospitalización, consulta externa, diálisis, el helipuerto y la emergencia.', ['teodoromaldonado', 'hospitaliess']],
       ['panamericana', 'Hospital Clínica Panamericana', 'Clínica Panamericana', 'La clínica de la calle Panamá, en el centro, con su torre blanca y azul.', ['clinicapanamericana']],
       ['sanfrancisco', 'Clínica San Francisco', 'Clínica San Francisco', 'La clínica de la Kennedy y su Torre Médica II, junto a la Av. San Jorge.', ['clinicasanfrancisco']],
+      ['icaza', 'Hospital del Niño Dr. Francisco de Icaza Bustamante', 'Hospital del Niño', 'El hospital de niños del Ministerio de Salud en la Av. Quito, con su gran mural de mosaico vítreo en la fachada.', ['hospitaldelnino', 'icazabustamante', 'franciscodeicaza']],
     ];
     for (const [key, name, short, desc, alias] of LIST) {
       const S = H[key];
       if (!S || !S.blds || !S.blds.length) continue;
       S.key = key; S.name = name;
-      S.f = S.blds.map((b) => frame(b.p, b.front || S.front));
+      S.f = S.blds.map((b) => frame(b.p, S.quito || b.front || S.front));
       S.mf = S.f[S.main || 0];
       for (const b of S.blds) this.solidOnce(b.p);
       const extra = [S.ce, S.h3].filter(Boolean).flatMap((o) => o.blds.map((b) => b.p));
@@ -387,4 +389,101 @@ export class Hospitals {
     });
     return this.pack(g, b, bw, gl);
   }
+
+  // ---------- Hospital del Niño Dr. Francisco de Icaza Bustamante (Av. Quito) ----------
+  icaza(S) {
+    const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder();
+    const f = S.mf, p = S.blds[S.main || 0].p, y = this.baseY(p), L = f.L, D = f.D;
+    const CREAM = '#ebe5d6', CONC = '#cfc8b8', BLUE = '#1f5fa8';
+    // la emergencia queda en una punta; el mural, en la otra mitad de la fachada
+    const A = (S.amb || [])[0];
+    const ua = A ? (A[0] - f.cx) * f.tx + (A[1] - f.cz) * f.tz : L / 2;
+    const sm = ua > 0 ? -1 : 1;
+    // zócalo de dos pisos sobre todo el predio y el bloque largo de seis pisos hacia la Av. Quito
+    const iu = 2.5, iv = 2.5, v1 = D / 2 - iv, sv0 = v1 - Math.min(20, D * 0.42);
+    this.block(bw, f, -L / 2 + iu, L / 2 - iu, -D / 2 + iv, v1 - 1, y - 0.8, y + 8, CREAM, ROOF);
+    this.block(b, f, -L / 2 + iu - 0.25, L / 2 - iu + 0.25, -D / 2 + iv - 0.25, v1 - 0.75, y + 8, y + 8.8, CONC, ROOF, false);
+    const su = L / 2 - iu - 4;
+    this.block(bw, f, -su, su, sv0, v1, y + 8, y + 23, '#f3f1ea', ROOF);
+    this.block(b, f, -su - 0.3, su + 0.3, sv0 - 0.3, v1 + 0.3, y + 23, y + 24, CONC, ROOF, false);
+    // un bloque de cuatro pisos atrás, hacia Pedro Moncayo
+    const ru = Math.min(36, L * 0.25);
+    this.block(bw, f, -ru, ru, -D / 2 + iv + 3, sv0 - 5, y + 8, y + 16, CREAM, ROOF);
+    // quiebrasoles de hormigón en la fachada, menos donde va el mural
+    const m0 = sm > 0 ? L * 0.05 : -L * 0.4, m1 = sm > 0 ? L * 0.4 : -L * 0.05;
+    for (let k = 0; k < 4; k++) {
+      const yy = y + 10.6 + k * 3.6;
+      for (const [u0, u1] of [[-su, m0 - 0.5], [m1 + 0.5, su]]) if (u1 - u0 > 2) f.box(b, (u0 + u1) / 2, v1 + 0.55, yy, u1 - u0, 0.35, 1.1, '#d9d4c7');
+    }
+    // el mural de mosaico vítreo (diseño propio) sobre un muro ciego, con su marco de hormigón
+    const mh = 13.2, mw = Math.min(m1 - m0, mh * 2.5), mu = (m0 + m1) / 2;
+    f.box(b, mu, v1 + 0.12, y + 8.9, mw + 1.2, mh + 1.2, 0.24, '#b9b2a2');
+    const [mx, mz] = f.F(mu, v1 + 0.27);
+    const mural = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), mosaicMat());
+    g.add(this.h.put(mural, mx, y + 9.5 + mh / 2, mz, f.nx, f.nz));
+    // letreros y entrada principal al medio, con su alero azul
+    this.sign(g, 'HOSPITAL DEL NIÑO', Math.min(22, L * 0.18), 2.3, { bg: '#ffffff', fg: BLUE, sub: 'DR. FRANCISCO DE ICAZA BUSTAMANTE' }, f, -sm * L * 0.2, v1 + 0.3, y + 20.6);
+    f.box(b, -sm * L * 0.12, v1 + 3.2, y + 4.2, 18, 0.5, 6, BLUE);
+    for (const s2 of [-1, 1]) f.box(b, -sm * L * 0.12 + s2 * 8.4, v1 + 5.8, y, 0.4, 4.2, 0.4, '#d8dde2');
+    obx(gl, ...this.p3(f, -sm * L * 0.12, v1 + 0.08, y + 0.3), 12, 3, 0.1, f.a, '#fff4dc');
+    this.sign(g, 'MINISTERIO DE SALUD PÚBLICA', 11, 1.0, { bg: BLUE }, f, -sm * L * 0.12, v1 + 0.3, y + 6.2);
+    // ventanas del zócalo bajo el mural
+    for (let k = 0; k < 2; k++) f.box(gl, mu, v1 + 0.1, y + 1.4 + k * 3.6, mw - 4, 1.4, 0.15, '#9fc6ea');
+    // cuarto de máquinas en la azotea
+    f.box(b, sm * -L * 0.25, (sv0 + v1) / 2, y + 24, 12, 3.4, 8, '#d9dde2');
+    this.emergency(g, b, gl, S, y);
+    return this.pack(g, b, bw, gl);
+  }
+}
+
+// ---------- el mural: teselas de vidrio de colores sobre un dibujo de diseño propio ----------
+// (inspirado en los murales de mosaico vítreo de mediados del siglo XX; no copia ninguna obra)
+let muralMat = null;
+function mosaicMat() {
+  if (muralMat) return muralMat;
+  const W = 120, Hh = 48, T = 8; // teselas
+  const d = document.createElement('canvas'); d.width = W; d.height = Hh;
+  const c = d.getContext('2d');
+  const C = { sky: '#2a63b8', deep: '#1b3a7a', turq: '#2aa6a1', sun: '#f2b624', ochre: '#d98a2b', red: '#c8382c', white: '#f1ede2', ink: '#1d1f24', green: '#4c9a3c', pink: '#e27aa0' };
+  // cielo en franjas, el mar abajo
+  for (let j = 0; j < Hh; j++) { c.fillStyle = j < 14 ? C.deep : j < 30 ? C.sky : C.turq; c.fillRect(0, j, W, 1); }
+  c.fillStyle = C.deep; for (let i = 0; i < W; i += 6) { c.beginPath(); c.arc(i + 3, 40, 3, Math.PI, 0); c.fill(); }
+  // el sol con sus rayos
+  c.fillStyle = C.ochre; for (let k = 0; k < 12; k++) { const t = (k / 12) * Math.PI * 2; c.save(); c.translate(18, 12); c.rotate(t); c.fillRect(-1, 7, 2, 6); c.restore(); }
+  c.fillStyle = C.sun; c.beginPath(); c.arc(18, 12, 7, 0, Math.PI * 2); c.fill();
+  c.fillStyle = C.red; c.beginPath(); c.arc(18, 12, 3, 0, Math.PI * 2); c.fill();
+  // una madre que alza a un niño (figura geométrica)
+  c.fillStyle = C.white; c.beginPath(); c.moveTo(40, 44); c.lineTo(52, 14); c.lineTo(64, 44); c.closePath(); c.fill();
+  c.fillStyle = C.ink; c.beginPath(); c.arc(52, 10, 4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = C.red; c.beginPath(); c.arc(52, 22, 5, 0, Math.PI * 2); c.fill();
+  c.fillStyle = C.sun; c.beginPath(); c.arc(52, 16, 2.4, 0, Math.PI * 2); c.fill();
+  // niños de la mano
+  const kid = (x, col) => {
+    c.fillStyle = C.ink; c.beginPath(); c.arc(x, 26, 2.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = col; c.beginPath(); c.moveTo(x - 3.5, 38); c.lineTo(x, 28); c.lineTo(x + 3.5, 38); c.closePath(); c.fill();
+    c.fillStyle = C.ink; c.fillRect(x - 2, 38, 1, 4); c.fillRect(x + 1, 38, 1, 4);
+  };
+  [[74, C.sun], [84, C.red], [94, C.green], [104, C.pink], [113, C.white]].forEach(([x, col]) => kid(x, col));
+  c.fillStyle = C.ink; c.fillRect(74, 31, 39, 1);
+  // una cometa y un pájaro
+  c.fillStyle = C.red; c.beginPath(); c.moveTo(96, 4); c.lineTo(101, 9); c.lineTo(96, 15); c.lineTo(91, 9); c.closePath(); c.fill();
+  c.fillStyle = C.white; c.fillRect(96, 15, 1, 10);
+  c.fillStyle = C.white; c.beginPath(); c.moveTo(70, 8); c.lineTo(76, 11); c.lineTo(82, 8); c.lineTo(76, 13); c.closePath(); c.fill();
+  // marco de teselas negras y blancas alternadas
+  const px = c.getImageData(0, 0, W, Hh).data;
+  const out = document.createElement('canvas'); out.width = W * T; out.height = Hh * T;
+  const o = out.getContext('2d'), R = rng(5151);
+  o.fillStyle = '#8f897c'; o.fillRect(0, 0, out.width, out.height); // la junta
+  for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
+    let r, gg, bb;
+    if (i === 0 || j === 0 || i === W - 1 || j === Hh - 1) [r, gg, bb] = (i + j) % 2 ? [29, 31, 36] : [241, 237, 226];
+    else { const k = (j * W + i) * 4; r = px[k]; gg = px[k + 1]; bb = px[k + 2]; }
+    const v = 0.82 + R() * 0.3; // cada tesela de vidrio tiene su brillo
+    o.fillStyle = `rgb(${Math.min(255, r * v) | 0},${Math.min(255, gg * v) | 0},${Math.min(255, bb * v) | 0})`;
+    const jx = (R() - 0.5) * 1.2, jy = (R() - 0.5) * 1.2;
+    o.fillRect(i * T + 1 + jx, j * T + 1 + jy, T - 1.6, T - 1.6);
+  }
+  const tex = new THREE.CanvasTexture(out); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  muralMat = new THREE.MeshLambertMaterial({ map: tex });
+  return muralMat;
 }
