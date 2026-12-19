@@ -23,6 +23,7 @@ import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
 import { Monumentos } from './monumentos.js';
 import { Penas } from './penas.js';
+import { Multicomercio } from './multicomercio.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -289,6 +290,8 @@ export class North {
     this.monumentos = new Monumentos(this, { sign, put, ccw });
     // Las Peñas y Puerto Santa Ana: fortines, calle de piedra, MAAC, ESPOL, The Point, Maxximus, Yoo y The Hills (penas.js)
     this.penas = new Penas(this, { sign, put, ccw });
+    // el Edificio Multicomercio en Cuenca y Eloy Alfaro, con dos torres caídas y cercado como zona de desastre (multicomercio.js)
+    this.multicomercio = new Multicomercio(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
