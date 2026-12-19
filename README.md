@@ -53,7 +53,7 @@ Lo que hay:
   - **Radio Lagrimón 90.9 FM** (pasillo y rocola): pasillo en 3/4, guitarra punteada y requinto en tono menor.
   - **La Voz del Estero 1220 AM** (noticias y tertulia): tráfico de calles de Guayaquil, clima, noticias inventadas, conversa entre dos locutores y anuncios, con sonido de AM.
 
-  Entre canciones habla el locutor (de qué canción era, saludos y anuncios falsos como «Bolones Doña Pochita» o «Seguros Tranquilón»). Si el dispositivo tiene una voz en español, la usa; si no, las frases salen escritas debajo de la emisora. Canciones, artistas, locutores y negocios son inventados. La radio se calla con el mapa abierto, con la pestaña oculta y con N.
+  Entre canciones habla el locutor: de qué canción era, saludos a barrios, bromas, llamadas de oyentes, avisos del toque de queda y anuncios falsos como «Bolones Doña Pochita» o «Seguros Tranquilón». La AM rota noticias del estado de excepción y de la ciudad, tráfico, clima, tertulia, llamadas y cuñas. Los textos están en `src/radio-talk.js`: cada lista se reparte como un mazo barajado, así que una frase no vuelve hasta que salieron las demás y nunca sale dos veces seguidas; los saludos y el clima cambian según la hora del juego, y de once de la noche a cinco de la mañana se habla del toque de queda. Si el dispositivo tiene una voz en español, la usa; si no, las frases salen escritas debajo de la emisora. Canciones, artistas, locutores y negocios son inventados. La radio se calla con el mapa abierto, con la pestaña oculta y con N.
 
 ## Controles
 

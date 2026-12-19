@@ -83,5 +83,31 @@ for (let i = 0; i < STATIONS.length; i++) {
   console.log('cambio de emisora (13 veces y una hacia atrás): emisora', r.idx);
 }
 
+// variedad de los locutores: muchas pausas a distintas horas, sin huecos sin llenar ni líneas repetidas seguidas
+{
+  const hours = ['07:15', '13:40', '21:30', '23:45', '03:10'];
+  for (const st of STATIONS) {
+    const r = new Radio(null);
+    let clock = '10:00'; r.clock = () => clock;
+    const seen = new Map(); let last = '', total = 0, curfewNight = 0, curfewDay = 0;
+    for (let k = 0; k < 400; k++) {
+      clock = hours[k % hours.length];
+      const prev = {}, next = { seg: k };
+      const lines = st.am ? r.talker.am(k, clock) : (k % 10 === 0 ? r.talker.ident(st, clock) : r.talkLines(st, prev, next));
+      for (const l of lines) {
+        if (!l.text || /[{}]/.test(l.text) || /undefined/.test(l.text)) fail(`${st.id}: línea mal armada «${l.text}»`);
+        if (l.text === last) fail(`${st.id}: la misma línea dos veces seguidas «${l.text}»`);
+        last = l.text; total++;
+        seen.set(l.text, (seen.get(l.text) || 0) + 1);
+        if (/toque de queda/.test(l.text)) { if (clock === '23:45' || clock === '03:10') curfewNight++; if (clock === '07:15' || clock === '13:40') curfewDay++; }
+      }
+    }
+    const top = Math.max(...seen.values());
+    if (seen.size < 120) fail(`${st.id}: solo ${seen.size} frases distintas`);
+    if (curfewNight < 10) fail(`${st.id}: casi no se habla del toque de queda de noche (${curfewNight})`);
+    console.log(`${st.name.padEnd(18)} locutor: ${total} líneas, ${seen.size} distintas, la más repetida ${top} veces · toque de queda de noche ${curfewNight}, de día ${curfewDay}`);
+  }
+}
+
 if (errors) { console.log(`${errors} problemas`); process.exit(1); }
 console.log('radio bien');

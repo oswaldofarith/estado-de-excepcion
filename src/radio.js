@@ -4,6 +4,8 @@
 // después de la última viene «radio apagada». Si el navegador tiene una voz en español, los locutores
 // hablan con ella; si no, sus frases salen escritas debajo del nombre de la emisora.
 
+import { Talker, AM_SEGMENTS } from './radio-talk.js';
+
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const CH = { M: [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10] };
 const SC = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11] };
@@ -62,20 +64,6 @@ function melody(r, { key, scale, prog, rhythms, lo, hi, end, beat }) {
   return out;
 }
 
-// ---------- textos de los locutores (todo inventado para el juego) ----------
-const ADS = [
-  '¿Hambre después del partido? Bolones Doña Pochita: de queso, de chicharrón o mixtos. ¡El bolón que te levanta!',
-  'Encebollados El Pescador Bravo, en la Bahía. Con chifle, limón y su cola bien helada. Cura todo, hasta el chuchaqui.',
-  'Seguros Tranquilón: porque en Guayaquil el que maneja, sufre. Tranquilón, tranquilo tú.',
-  'Academia de manejo Frena Pana. Aprende a manejar sin pitarle a nadie. Bueno, casi.',
-  '¿Calor? Ventiladores El Huracán. Tres velocidades: brisa, ventarrón y aguaje.',
-  'Cyber El Rapidito: copias, impresiones y recargas. Si no es rápido, es gratis. Aplican condiciones.',
-  'Mudanzas Cuesta Arriba: subimos tu refrigeradora hasta el Cerro Santa Ana. Cuatrocientos cuarenta y cuatro escalones, cero excusas.',
-  'Lavadora de carros La Espumita: tu carro brillando como el Malecón un domingo.',
-];
-const NEXT = ['Ahora viene «{t}», de {a}.', 'Sigue «{t}», con {a}.', 'Y para usted, «{t}», de {a}.', 'No se mueva, que aquí suena «{t}», de {a}.'];
-const BACK = ['Eso fue «{t}», de {a}.', 'Acabamos de escuchar «{t}», con {a}.', 'Sonó «{t}», de {a}.'];
-
 // ---------- emisoras ----------
 // Cada emisora sabe hacer una canción nueva (song), tocar un paso (play), la cortina de su locutor (sting)
 // y el fondo suave mientras habla (bed). Los pasos son semicorcheas en 4/4 o corcheas en el pasillo (3/4).
@@ -84,13 +72,6 @@ const SALSA = {
   rev: 0.18, dly: 0,
   titles: ['Sabor del Astillero', 'Te espero en la Bahía', 'Mi Guayaquil de noche', 'Calle Panamá', 'Bajando el cerro', 'Malecón caliente', 'Puerto de amores', 'Clave y aguaje', 'Conga en la Atarazana', 'La vecina del quinto piso'],
   artists: ['La Sonora del Estero', 'Orquesta Aguaje', 'Los Duros del Astillero', 'Combo Salitral', 'Henry Clavijo y su Orquesta', 'La Brava del Puerto'],
-  lines: [
-    '¡Salsa Brava, noventa y siete punto tres! La salsa que suena desde el Astillero hasta la Atarazana.',
-    'Sube el volumen, pana, que esto es salsa brava de verdad.',
-    'Saludos para los taxistas de la nueve de Octubre. ¡Que no pare el sabor!',
-    'Un saludo para la gente del Cristo del Consuelo. Aquí suena Salsa Brava.',
-    'Las calles de Guayaquil y la salsa de siempre: Salsa Brava, noventa y siete punto tres.',
-  ],
   progs: [
     { scale: 'major', prog: [[0, 'M'], [5, 'M'], [7, '7'], [5, 'M']] },
     { scale: 'harm', prog: [[0, 'm'], [5, 'm'], [7, '7'], [0, 'm']] },
@@ -166,13 +147,6 @@ const PERREO = {
   rev: 0.12, dly: 0.28,
   titles: ['Perimetral', 'Bajo el puente', 'Calor de treinta y tres', 'Pa\'l Guasmo', 'Me tienes en visto', 'Malecón a las tres', 'Sin retén', 'Aguacero', 'La del carro rojo', 'Garúa'],
   artists: ['Kilo Manglar', 'La Jefa Marisol', 'DJ Garúa', 'Mono Flow', 'Bebé Estero', 'Los Primos del Puerto'],
-  lines: [
-    '¡Perreo del Puerto, ciento cuatro punto uno! Desde el Guasmo para todo el mundo.',
-    'Esto está que arde, mi gente. Ponle volumen al barrio.',
-    'Saludos a los que van atrapados en la Perimetral. ¡Que suene duro!',
-    'Abajo del puente, arriba del cerro: aquí manda el perreo.',
-    'Perreo del Puerto. Si no se mueve, revise que esté vivo.',
-  ],
   progs: [
     { scale: 'minor', prog: [[0, 'm'], [8, 'M'], [3, 'M'], [10, 'M']] },
     { scale: 'minor', prog: [[0, 'm'], [10, 'M'], [8, 'M'], [10, 'M']] },
@@ -224,13 +198,6 @@ const MANGLAR = {
   rev: 0.15, dly: 0,
   titles: ['La cumbia del cangrejo', 'Aguaje y sabor', 'Morena del manglar', 'Baila la ceiba', 'Pescador de amores', 'Cumbia de la Bahía', 'El chifle', 'Lancha de la Puná'],
   artists: ['Los Caimanes del Estero', 'Sabor Isleño', 'La Sonora Manglareña', 'Los Hermanos Ceibo', 'Grupo Pelícano'],
-  lines: [
-    '¡Sabor Manglar, ciento uno punto cinco, la tropical del estero!',
-    'A bailar, que la cumbia no se para ni con el aguaje.',
-    'Desde el puerto Santa Ana hasta el Guasmo Sur, ¡pura sabrosura!',
-    'Un saludo para las caseritas del mercado Caraguay, que madrugan con cumbia.',
-    'Sabor Manglar: la radio que le pone ritmo al tráfico.',
-  ],
   progs: [
     { scale: 'major', prog: [[0, 'M'], [7, '7'], [7, '7'], [0, 'M']] },
     { scale: 'major', prog: [[0, 'M'], [5, 'M'], [7, '7'], [0, 'M']] },
@@ -291,13 +258,6 @@ const LAGRIMON = {
   rev: 0.3, dly: 0,
   titles: ['Lágrimas en el estero', 'Las Peñas de mi recuerdo', 'Garúa de olvido', 'Faro de mi soledad', 'Otra copa, compadre', 'Río que se lleva', 'Mi barrio del Astillero', 'Ceniza de amor', 'Carta sin remitente'],
   artists: ['Julián del Cerro', 'La Voz del Faro', 'Dúo Las Peñas', 'Rosita del Carmen', 'Trío Mangle Rojo'],
-  lines: [
-    'Radio Lagrimón, noventa punto nueve. Para los que extrañan y para los que recuerdan.',
-    'Sírvase otra, compadre, que la noche es larga y la rocola no perdona.',
-    'Un pasillo para el corazón guayaquileño, que llora pero no se rinde.',
-    'Esta va dedicada a los que miran el río desde Las Peñas pensando en alguien.',
-    'Radio Lagrimón: si le duele, súbale el volumen.',
-  ],
   progs: [
     { prog: [[0, 'm'], [0, 'm'], [5, 'm'], [5, 'm'], [7, '7'], [7, '7'], [0, 'm'], [0, 'm']] },
     { prog: [[0, 'm'], [0, 'm'], [8, 'M'], [8, 'M'], [7, '7'], [7, '7'], [0, 'm'], [7, '7']] },
@@ -350,41 +310,10 @@ const LAGRIMON = {
   },
 };
 
-const ROADS = ['la avenida nueve de Octubre', 'el puente de la Unidad Nacional', 'la Perimetral a la altura de la vía a Daule', 'la avenida Pedro Menéndez Gilbert', 'la avenida de las Américas', 'la calle Chile, en la Bahía', 'la avenida Francisco de Orellana', 'el túnel del cerro Santa Ana', 'la avenida Quito', 'la vía a la Costa'];
-const ROAD_STATE = ['está lenta como procesión de Viernes Santo', 'está despejada; aproveche', 'tiene un carro dañado en el carril derecho', 'está llena por la salida de los colegios', 'tiene un retén policial; tenga a mano sus papeles', 'avanza a vuelta de rueda por un bus atravesado', 'fluye con normalidad, cosa rara'];
-const SKY = ['cielo nublado, como siempre en Guayaquil', 'sol picante; no olvide el protector', 'garúa ligera en la tarde', 'aguacero en camino; ojo con los pasos a desnivel que se inundan', 'brisa del río que alivia un poquito'];
-const NEWS = [
-  'En el Malecón, una iguana se llevó el sánduche de un turista y escapó hacia el parque Seminario. Nadie la pudo alcanzar.',
-  'Vecinos de Urdesa reportan un bache tan grande que ya tiene nombre propio: le dicen El Lago.',
-  'Los cangrejos están en temporada, y en los cangrejales de la ciudad ya hay cola desde temprano.',
-  'Por el estado de excepción hay retenes en varias avenidas. Lleve sus documentos y maneje con calma.',
-  'Un taxista del centro asegura que conoce un atajo que no aparece en ningún mapa. Nadie le cree.',
-  'La Aerovía cruza el río con normalidad. Desde arriba, dicen, hasta el tráfico se ve bonito.',
-  'Un perro callejero lleva tres días durmiendo en la misma banca del parque Centenario. Los vecinos ya le pusieron nombre: Coronel.',
-];
-const TALKS = [
-  [['A', 'Compadre, ¿usted qué opina? ¿Encebollado o guatita para el desayuno?'], ['B', 'Encebollado, sin duda. La guatita es para el almuerzo.'], ['A', 'Eso lo dice porque no ha probado la de mi suegra.']],
-  [['A', '¿Y este calor de hoy?'], ['B', 'Terrible. Salí a la calle y el asfalto me saludó.'], ['A', 'Así es Guayaquil, querido: caliente pero acogedor.']],
-  [['A', 'Dicen que manejar en la Perimetral es deporte extremo.'], ['B', 'Deporte olímpico, más bien. Con medalla para el que llega.']],
-  [['A', '¿Ya subió al cerro Santa Ana a ver el atardecer?'], ['B', 'Cuatrocientos cuarenta y cuatro escalones, mi pana. Llegué sin aire, pero valió la pena.']],
-  [['A', 'Me preguntan los oyentes cuál es el mejor bolón de la ciudad.'], ['B', 'El de la esquina de su casa. Siempre es el de la esquina de su casa.']],
-];
 const ESTERO = {
   id: 'estero', name: 'La Voz del Estero', freq: '1220 AM', genre: 'Noticias y tertulia', bpm: 120, steps: 16, beat: 4, gain: 2.4,
   rev: 0.05, dly: 0, am: true,
-  song(r) { return { key: 58, prog: [[0, 'M']], sections: [], seg: Math.floor(r() * 5) }; },
-  talk(r, s, clock) {
-    const kind = s.seg % 5;
-    const A = (text) => ({ text, voice: 'A' });
-    if (kind === 0) return [A(`Usted escucha La Voz del Estero, mil doscientos veinte AM. ${clock ? `Son las ${clock} en Guayaquil.` : ''}`), A(pick(r, NEWS))];
-    if (kind === 1) {
-      const a = pick(r, ROADS); let b = pick(r, ROADS); if (b === a) b = ROADS[(ROADS.indexOf(a) + 3) % ROADS.length];
-      return [A('Reporte de tráfico.'), A(`${a[0].toUpperCase()}${a.slice(1)} ${pick(r, ROAD_STATE)}.`), A(`Y ${b} ${pick(r, ROAD_STATE)}.`)];
-    }
-    if (kind === 2) return [A(`El clima: ${pick(r, SKY)}. Temperatura de ${26 + Math.floor(r() * 8)} grados.`), A(pick(r, NEWS))];
-    if (kind === 3) return pick(r, TALKS).map(([v, text]) => ({ text, voice: v }));
-    return [{ text: pick(r, ADS), voice: 'B' }];
-  },
+  song(r) { return { key: 58, prog: [[0, 'M']], sections: [], seg: Math.floor(r() * AM_SEGMENTS) }; },
   play() {},
   sting(e, s, st, t) {
     // cortina de noticiero: fanfarria y tic tac
@@ -417,6 +346,7 @@ export class Radio {
     this.ses = null;
     this.talk = null;
     this.rng = makeRng((Date.now() ^ 0x5bd1e995) >>> 0);
+    this.talker = new Talker(this.rng);
     this.ksCache = new Map();
     this.speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
     this.voices = [];
@@ -524,8 +454,8 @@ export class Radio {
       const song = st.song(this.rng);
       ses.song = song; ses.songBars = song.sections.reduce((a, s) => a + s[1], 0);
       ses.bar = 0; ses.st = 0; ses.mode = 'song';
-      if (st.am) { ses.mode = 'talk'; this.startTalk(st.talk(this.rng, song, this.clock()), ses.next); }
-      else if (this.rng() < 0.2) { ses.mode = 'talk'; this.startTalk([{ text: pick(this.rng, st.lines), voice: 'A' }], ses.next); }
+      if (st.am) { ses.mode = 'talk'; this.startTalk(this.talker.am(song.seg, this.clock()), ses.next); }
+      else if (this.rng() < 0.2) { ses.mode = 'talk'; this.startTalk(this.talker.ident(st, this.clock()), ses.next); }
       else ses.bar = 2 * Math.floor((this.rng() * ses.songBars * 0.6) / 2);
       this.ses = ses;
       if (announce) this.static(t, 0.22);
@@ -586,7 +516,7 @@ export class Radio {
           ses.mode = 'talk'; ses.bar = 0;
           const prev = ses.song;
           ses.nextSong = st.song(this.rng);
-          if (st.am) ses.nextSong.seg = (prev.seg + 1) % 5;
+          if (st.am) ses.nextSong.seg = (prev.seg + 1) % AM_SEGMENTS;
           this.startTalk(this.talkLines(st, prev, ses.nextSong), t);
           continue;
         }
@@ -607,17 +537,12 @@ export class Radio {
   }
 
   talkLines(st, prev, next) {
-    const r = this.rng, fill = (s, x) => s.replace('{t}', x.title).replace('{a}', x.artist);
-    if (st.am) return st.talk(r, next, this.clock());
+    if (st.am) return this.talker.am(next.seg, this.clock());
+    const r = this.rng;
     prev.title = prev.title || pick(r, st.titles); prev.artist = prev.artist || pick(r, st.artists);
     next.title = pick(r, st.titles); next.artist = pick(r, st.artists);
     if (next.title === prev.title) next.title = st.titles[(st.titles.indexOf(prev.title) + 1) % st.titles.length];
-    const L = [];
-    if (r() < 0.6) L.push({ text: fill(pick(r, BACK), prev), voice: 'A' });
-    L.push({ text: pick(r, st.lines), voice: 'A' });
-    if (r() < 0.45) L.push({ text: pick(r, ADS), voice: 'B' });
-    L.push({ text: fill(pick(r, NEXT), next), voice: 'A' });
-    return L;
+    return this.talker.music(st, prev, next, this.clock());
   }
 
   // ---------- locutores ----------
