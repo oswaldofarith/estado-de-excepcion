@@ -105,7 +105,7 @@ const save = (file, url) => fs.writeFileSync(`${out}/${file}`, Buffer.from(url.s
       const g = window.__gye, P = g.player.pos, T = g.traffic, V = g.ownCar.constructor;
       for (const v of [...T.vehicles]) if (v !== g.ownCar) T.removeVehicle(v);
       const views = night ? [[5.2, 2.6, 1.3, 0.6, 34], [-5.2, -2.6, 1.3, 0.6, 34]]
-        : [[5.2, 2.6, 1.3, 0.6, 34], [-5.2, -2.6, 1.3, 0.6, 34], [0.2, 6.5, 0.9, 0.7, 34], [2.2, 3.0, 1.7, 0.4, 44], [0, 0, 0, 0, 13]];
+        : [[5.2, 2.6, 1.3, 0.6, 34], [-5.2, -2.6, 1.3, 0.6, 34], [0.2, 6.5, 0.9, 0.7, 34], [2.2, 3.0, 1.7, 0.4, 44], [0, 0, 0, 0, 8]];
       const tw = 360, th = 230, cols = views.length;
       const sheet = document.createElement('canvas');
       sheet.width = tw * cols; sheet.height = th * list.length;
@@ -123,7 +123,7 @@ const save = (file, url) => fs.writeFileSync(`${out}/${file}`, Buffer.from(url.s
         await new Promise((res) => setTimeout(res, 50));
         const saved = [];
         let o = v.mesh;
-        while (o.parent) { for (const ch of o.parent.children) if (ch !== o && !ch.isLight && ch !== g.player.mesh) { saved.push([ch, ch.visible]); ch.visible = false; } o = o.parent; }
+        while (o.parent) { for (const ch of o.parent.children) if (ch !== o && !ch.isLight) { saved.push([ch, ch.visible]); ch.visible = false; } o = o.parent; }
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading), sx = -fz, sz = fx;
         for (let c = 0; c < cols; c++) {
           const [a, bb, h, ly, fov] = views[c];

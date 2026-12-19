@@ -31,9 +31,9 @@ const D = {
   'BYD Seal': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'aero', roof: 1, pano: 1, fr: 1.1 },
   'BYD Sealion': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1, pano: 1, rr: 1.2, hood: 'flat' },
   'BYD Tang': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', rails: 1, wing: 1, pano: 1 },
-  'BYD Yuan Plus': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', rails: 2, wing: 1, clad: 1, cchrome: 1, hood: 'flat' },
+  'BYD Yuan Plus': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', rails: 2, wing: 1, clad: 1, cchrome: 1, pano: 1, hood: 'flat' },
   'BYD Yuan Pro': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1, tone: 'black', hood: 'flat', rr: 0.8 },
-  'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'turbine', roof: 1, hood: 'flat', hero: 'deepal' },
+  'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'turbine', roof: 1, hood: 'flat', hm: 0.9, fr: 1.12, hero: 'deepal' },
   'Dongfeng Nammi': { hl: 'round', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Dongfeng Vigo': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1 },
   'GAC Aion UT': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero' },
@@ -47,7 +47,7 @@ const D = {
   'Omoda E5': { hl: 'split', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1 },
   'Chery Arrizo 5': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', chrome: 1 },
   'Chery Tiggo 2 Pro': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', clad: 1, rails: 1, hood: 'vee', rr: 0.7 },
-  'Chery Tiggo 4 Pro': { hl: 'split', gr: 'hex', tl: 'bar', wh: 'multi', clad: 1, rails: 2, roof: 1, rr: 1.2 },
+  'Chery Tiggo 4 Pro': { hl: 'split', gr: 'hex', tl: 'bar', wh: 'multi', clad: 1, rails: 2, sun: 1, rr: 1.2 },
   'Chevrolet Aveo': { hl: 'classic', gr: 'dual', tl: 'L', wh: 'steel' },
   'Chevrolet D-Max': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, fog: 1 },
   'Chevrolet Groove': { hl: 'split', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1, rails: 1, tone: 'black', hood: 'vee' },
@@ -61,7 +61,7 @@ const D = {
   'Hyundai Sonata': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'twin', chrome: 1, rr: 1.5, fr: 1.1, hood: 'vee', hero: 'sonata' },
   'Hyundai Creta': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'multi', clad: 1, rails: 2, rr: 0.6, hood: 'flat' },
   'Hyundai Grand i10': { hl: 'classic', gr: 'cascade', tl: 'L', wh: 'steel', hood: 'vee', hm: 1.08 },
-  'Hyundai Tucson': { hl: 'split', gr: 'cascade', tl: 'split', wh: 'multi', clad: 1, rr: 0.8, rails: 2, pano: 1, hood: 'clam' },
+  'Hyundai Tucson': { hl: 'split', gr: 'cascade', tl: 'split', wh: 'multi', clad: 1, rr: 0.8, rails: 2, sun: 2, hood: 'clam' },
   'Kia Picanto': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', hm: 0.95, spoiler: 1 },
   'Kia Rio': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },
   'Kia Seltos': { hl: 'split', gr: 'tiger', tl: 'bar', wh: 'multi', clad: 1, rails: 2, tone: 'contrast', rr: 0.8 },
@@ -616,7 +616,7 @@ const HERO = {
       const { H, roofF, roofR, cw, cl, fxw, rxw, r, belt, tw } = d, half = tw / 2;
       bx(b, roofF - 0.16, H + 0.045, 0, 0.2, 0.07, 0.26, DARK); // lidar sobre el parabrisas
       bx(b, roofF - 0.065, H + 0.05, 0, 0.012, 0.04, 0.2, '#07080a');
-      bx(b, roofR + 0.04, H - 0.015, 0, 0.2, 0.035, cw - 0.3, DARK); // alerón
+      bx(b, roofR + 0.04, S.roofAt(roofR + 0.04) + 0.01, 0, 0.2, 0.035, cw - 0.3, DARK); // alerón
       both((s) => {
         bx(b, (fxw + rxw) / 2, cl + 0.1, s * (half - 0.004), fxw - rxw - r * 2.1, 0.11, 0.03, PLASTIC); // moldura baja
         bx(b, (fxw + rxw) / 2, belt - 0.14, s * (half + 0.002), fxw - rxw - r * 2.6, 0.014, 0.012, shade(paint, 1.18)); // filo marcado
@@ -635,7 +635,7 @@ const HERO = {
         bx(tb, rx, top - 0.08, s * (rz - 0.06), 0.03, 0.08, 0.2, W);
         bx(tb, -X + 0.08, top - 0.05, s * (tw / 2 - 0.02), 0.16, 0.03, 0.02, W);
       });
-      bx(tb, roofR + 0.04, H + 0.004, 0, 0.03, 0.02, 0.4, W);
+      bx(tb, roofR + 0.04, H - 0.018, 0, 0.03, 0.02, 0.4, W);
     },
   },
   h6: {
@@ -670,7 +670,7 @@ const HERO = {
     body(b, m, d, S, paint, pillar) {
       const { H, roofR, cw, cl, fxw, rxw, r, tw } = d;
       both((s) => bx(b, (fxw + rxw) / 2, cl + 0.19, s * (tw / 2 + 0.004), fxw - rxw - r * 2.4, 0.022, 0.012, CHROME)); // cromo bajo las puertas
-      bx(b, roofR + 0.05, H - 0.015, 0, 0.2, 0.035, cw - 0.3, pillar); // alerón
+      bx(b, roofR + 0.05, S.roofAt(roofR + 0.05) + 0.01, 0, 0.2, 0.035, cw - 0.3, pillar); // alerón
     },
     lights(fb, tb, m, d) {
       const { X, noseTop, tw, faceLo, belt, H, roofR } = d, fx = X + 0.02, fz = tw / 2 - 0.1, W = '#ffffff';
@@ -686,7 +686,7 @@ const HERO = {
         bx(tb, rx, top - 0.06, s * (rz - 0.07), 0.03, 0.11, 0.24, W);
         bx(tb, -X + 0.09, top - 0.06, s * (tw / 2 - 0.02), 0.18, 0.08, 0.02, W);
       });
-      bx(tb, roofR + 0.05, H + 0.004, 0, 0.03, 0.02, 0.32, W);
+      bx(tb, roofR + 0.05, H - 0.016, 0, 0.03, 0.02, 0.32, W);
     },
   },
   sonata: {
@@ -749,7 +749,7 @@ const HERO = {
     },
     body(b, m, d, S, paint, pillar) {
       const { H, roofR, cw, cl, belt, fxw, rxw, r } = d;
-      bx(b, roofR + 0.04, H - 0.01, 0, 0.18, 0.035, cw - 0.2, DARK); // alerón
+      bx(b, roofR + 0.04, S.roofAt(roofR + 0.04) + 0.01, 0, 0.18, 0.035, cw - 0.2, DARK); // alerón
       // pliegue en Z de las puertas: sombra abajo y filo claro arriba
       both((s) => {
         const xm = (fxw + rxw) / 2, ym = cl + (belt - cl) * 0.42, ln = fxw - rxw - r * 2, a = -0.24;
@@ -762,7 +762,7 @@ const HERO = {
       both((s) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) endFlat(fb, fx, noseTop - 0.065 - i * 0.05, s * (fz - 0.04 - j * 0.072), 0.055, 0.04, W); });
       const rx = -X - 0.022, top = belt - 0.1, rz = tw / 2 - 0.1;
       both((s) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) endFlat(tb, rx, top - 0.02 - i * 0.05, s * (rz - 0.03 - j * 0.065), 0.05, 0.04, W, -1); });
-      bx(tb, roofR + 0.04, H + 0.01, 0, 0.03, 0.02, 0.5, W);
+      bx(tb, roofR + 0.04, H - 0.018, 0, 0.03, 0.02, 0.5, W);
     },
   },
 };
@@ -779,7 +779,8 @@ function wheels(b, m, d, g, taxi) {
     sideFlat(b, FLAT.disk12, x, r, zt + s * 0.11, r * 2, r * 2, s, TIRE);
     sideFlat(b, FLAT.disk12, x, r, zt - s * 0.11, r * 2, r * 2, -s, TIRE);
     // aro
-    const zf = s * (W / 2 + 0.004), rr = r * 0.72;
+    const flare = g.flares ? 0.05 : d.big ? 0.03 : g.clad ? 0.025 : 0.018;
+    const zf = s * (Math.max(W / 2 + 0.004, W / 2 - 0.02 + flare + 0.01)), rr = r * 0.72;
     sideFlat(b, FLAT.disk12, x, r, zf, rr * 2, rr * 2, s, spoked ? '#2a2c30' : face);
     if (spoked) {
       const n = style === 'multi' ? 10 : 5, w = style === 'multi' ? 0.035 : style === 'twin' ? 0.03 : 0.07;
