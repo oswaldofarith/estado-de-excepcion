@@ -28,6 +28,7 @@ import { Hospitals } from './hospitals.js';
 import { Monumentos } from './monumentos.js';
 import { Penas } from './penas.js';
 import { Multicomercio } from './multicomercio.js';
+import { SanAgustin } from './sanagustin.js';
 import { Aurora } from './aurora.js';
 import { LaJoya } from './lajoya.js';
 import { Carga } from './carga.js';
@@ -312,6 +313,8 @@ export class North {
     this.penas = new Penas(this, { sign, put, ccw });
     // el Edificio Multicomercio en Cuenca y Eloy Alfaro, con dos torres caídas y cercado como zona de desastre (multicomercio.js)
     this.multicomercio = new Multicomercio(this, { sign, put, ccw });
+    // la Iglesia y la Unidad Educativa San Agustín, en Pedro Moncayo entre Urdaneta y Padre Solano (sanagustin.js)
+    this.sanagustin = new SanAgustin(this, { sign, put, ccw });
     // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, sus muros, portadas y garitas (aurora.js)
     this.aurora = new Aurora(this, { sign, put, ccw });
     // La Joya y Villa del Rey con sus etapas, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar, el
