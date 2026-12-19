@@ -109,6 +109,30 @@ export class JobMarks {
     this.edgeArrow(camera, from);
   }
 
+  // zona libre de la pantalla para la flecha: debajo de todo lo de arriba y encima de los controles de abajo
+  safeBox(W, H) {
+    const touch = document.body.classList.contains('touch');
+    let top = 90;
+    for (const id of ['place', 'job', 'corner', 'minimap', 'hint']) {
+      const el = document.getElementById(id);
+      if (!el || el.classList.contains('hidden') || (id === 'hint' && !el.classList.contains('show'))) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height && r.top < H * 0.45) top = Math.max(top, r.bottom);
+    }
+    let bottom = H - 120; // el aviso de abajo en la computadora
+    if (touch) {
+      for (const id of ['stick-base', 'btn-horn', 'btn-enter', 'btn-b', 'btn-cam', 'btn-siren']) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.height && r.top > H * 0.4) bottom = Math.min(bottom, r.top);
+      }
+      bottom = Math.min(bottom, H - 260);
+    }
+    const T = Math.min(top + 40, H * 0.45), B = Math.max(bottom - 46, T + 80);
+    return { L: 46, R: W - 46, T, B };
+  }
+
   // flecha en el borde de la pantalla cuando el punto no se ve
   edgeArrow(camera, from) {
     const el = this.arrow;
@@ -120,9 +144,10 @@ export class JobMarks {
     const on = !behind && Math.abs(nx) < 0.94 && Math.abs(ny) < 0.92;
     el.classList.toggle('hidden', on);
     if (on) return;
-    const W = innerWidth, H = innerHeight, touch = document.body.classList.contains('touch');
-    // márgenes: no tapar el bloque de arriba, el minimapa ni los controles táctiles
-    const L = 46, Rm = W - 46, T = touch ? 150 : 120, B = H - (touch ? 230 : 70);
+    const W = innerWidth, H = innerHeight;
+    // márgenes: no tapar el bloque de arriba, el minimapa, los botones ni los controles táctiles
+    if (!this.box || (this.boxN = (this.boxN || 0) + 1) % 15 === 0) this.box = this.safeBox(W, H);
+    const { L, R: Rm, T, B } = this.box;
     const cx = W / 2, cy = (T + B) / 2;
     let dx = nx * W / 2, dy = -ny * H / 2;
     if (!dx && !dy) dy = -1;

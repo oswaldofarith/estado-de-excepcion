@@ -143,6 +143,12 @@ for (const size of ['pc', 'tel']) {
         const a = (j.sp.h || 0) + Math.PI / 2;
         v.pos.x = j.tx + Math.cos(a) * D; v.pos.z = j.tz + Math.sin(a) * D; v.heading = a + Math.PI; v.vel.x = v.vel.z = 0; v.sync();
       }, D);
+      // el taxi unos metros al sur del punto, mirando al norte, para que el punto quede en la pantalla
+      const south = (D) => page.evaluate((D) => {
+        const g = window.__gye, j = g.jobs.job, v = g.player.vehicle;
+        if (!j) return;
+        v.pos.x = j.tx; v.pos.z = j.tz + D; v.heading = -Math.PI / 2; v.vel.x = v.vel.z = 0; v.sync();
+      }, D);
       const look = () => page.evaluate(() => { const g = window.__gye; return { mark: g.jobs.marks.kind, vis: g.jobs.marks.group.visible, mm: g.jobs.hud && g.jobs.hud.dest && g.jobs.hud.dest.look, arrow: !document.getElementById('job-arrow').classList.contains('hidden') }; });
       let L = await look();
       check(size, 'el cliente lleva su flecha y su marca amarilla en el minimapa', L.mark === 'pick' && L.vis && L.mm === 'pick', JSON.stringify(L));
@@ -153,7 +159,7 @@ for (const size of ['pc', 'tel']) {
       check(size, 'de lejos, una flecha en el borde señala al cliente', await waitFor(page, () => !document.getElementById('job-arrow').classList.contains('hidden'), 8000));
       await page.screenshot({ path: `${out}/${size}-7a-flecha-borde.png` });
       // cerca: se ve el cliente haciendo señas con la flecha encima
-      await away(28);
+      await south(14);
       await waitFor(page, () => window.__gye.world.pending === 0, 30000);
       await page.waitForTimeout(6000);
       check(size, 'el cliente aparece haciendo señas', await page.evaluate(() => window.__gye.jobs.people.some((p) => p.g && p.g.userData.arm)));
@@ -178,7 +184,7 @@ for (const size of ['pc', 'tel']) {
       check(size, 'el pasajero se sube', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.stage === 'ride', 40000));
       L = await look();
       check(size, 'el destino queda marcado en verde', L.mark === 'drop' && L.vis && L.mm === 'drop', JSON.stringify(L));
-      await away(45);
+      await south(20);
       await waitFor(page, () => window.__gye.world.pending === 0, 30000);
       await page.waitForTimeout(7000);
       await page.screenshot({ path: `${out}/${size}-8a-destino.png` });
