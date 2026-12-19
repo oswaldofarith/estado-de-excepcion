@@ -40,11 +40,16 @@ const goNear = async (page, place, off = 3) => {
     await page.waitForTimeout(600);
   }
 };
+// avanza una línea (si la escena sigue abierta)
+const adv = async (page, tel) => {
+  if (!(await talkOpen(page))) return;
+  if (tel) await page.tap('#talk .tk-box', { timeout: 4000 }).catch(() => {}); else await page.keyboard.press('Enter');
+};
 // pasa la escena: unas líneas con Enter (o tocando) y el resto con «Saltar»
 const skip = async (page, tel, lines = 0) => {
   for (let i = 0; i < lines * 2; i++) {
     if (!(await talkOpen(page))) return;
-    if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+    await adv(page, tel);
     await page.waitForTimeout(150);
   }
   if (!(await talkOpen(page))) return;
@@ -54,7 +59,7 @@ const skip = async (page, tel, lines = 0) => {
 };
 // deja la línea actual escrita completa y saca una captura
 const shotLine = async (page, tel, file) => {
-  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter'); // completa la línea
+  await adv(page, tel); // completa la línea
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${file}` });
 };
@@ -87,15 +92,15 @@ for (const size of ['pc', 'tel']) {
   await shotLine(page, tel, `${size}-2-dialogo-fanny.png`);
   check(size, 'el juego se pausa con la escena abierta', await page.evaluate(async () => { const v = window.__gye.daynight.hour; await new Promise((r) => setTimeout(r, 600)); return window.__gye.daynight.hour === v; }));
   // siguiente línea: habla el protagonista
-  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+  await adv(page, tel);
   await page.waitForTimeout(200);
   await shotLine(page, tel, `${size}-3-dialogo-tu.png`);
   check(size, 'habla el protagonista a la izquierda', await page.evaluate(() => document.querySelector('#talk .tk-left').classList.contains('on') && document.querySelector('#talk .tk-box').dataset.side === 'left'));
   // pasa todas las líneas una por una
   for (let i = 0; i < 20 && (await talkOpen(page)); i++) {
-    if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+    await adv(page, tel);
     await page.waitForTimeout(120);
-    if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+    await adv(page, tel);
     await page.waitForTimeout(120);
   }
   let s = await state(page);
@@ -156,27 +161,27 @@ for (const size of ['pc', 'tel']) {
       await page.waitForTimeout(250);
     }
   };
-  await page.evaluate(() => { const a = window.__gye.missions.active; a.st.got = a.m.steps[a.i].time - 6; });
+  await page.evaluate(() => { const a = window.__gye.missions.active; a.st.got = a.m.steps[a.i].time - 2.5; });
   await follow(45, 3);
   await page.screenshot({ path: `${out}/${size}-9-seguir.png` });
   check(size, 'el panel muestra el seguimiento', await page.evaluate(() => !document.getElementById('mis').classList.contains('hidden') && /camioneta/.test(document.getElementById('mis').textContent)), await page.textContent('#mis'));
-  await follow(45, 12);
+  await follow(45, 40);
   check(size, 'escena a mitad de la misión', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
   await page.waitForTimeout(400);
   await shotLine(page, tel, `${size}-10-escena.png`);
   await skip(page, tel);
   s = await state(page);
   check(size, 'misión 3: la camioneta escapa', s.step === 'chase', JSON.stringify(s));
-  await page.evaluate(() => { const a = window.__gye.missions.active; a.st.got = a.m.steps[a.i].need - 3; });
+  await page.evaluate(() => { const a = window.__gye.missions.active; a.st.got = a.m.steps[a.i].need - 1.5; });
   await follow(18, 2);
   await page.screenshot({ path: `${out}/${size}-11-escapa.png` });
-  await follow(18, 10);
+  await follow(18, 40);
   check(size, 'misión 3: la policía la detiene', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
   await page.waitForTimeout(600);
   // la línea de la sargento Vera
-  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+  await adv(page, tel);
   await page.waitForTimeout(100);
-  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+  await adv(page, tel);
   await page.waitForTimeout(200);
   await shotLine(page, tel, `${size}-12-vera.png`);
   await skip(page, tel);

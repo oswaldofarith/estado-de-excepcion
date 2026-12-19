@@ -52,7 +52,8 @@ body.touch.radio-on #mis { top: calc(190px + env(safe-area-inset-top)); }
 #talk .tk-left .tk-frame { transform: rotate(-1.5deg); }
 #talk .tk-right .tk-frame { transform: rotate(1.5deg); }
 #talk .tk-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; pointer-events: none; }
-#talk .tk-fig figcaption { position: absolute; bottom: 10px; background: var(--ink); color: #fff; font: 800 12px system-ui, sans-serif; padding: 3px 9px; border-radius: 10px; opacity: .9; }
+#talk .tk-fig figcaption { position: absolute; top: 10px; left: 10px; background: var(--ink); color: #fff; font: 800 12px system-ui, sans-serif; padding: 3px 9px; border-radius: 10px; opacity: .9; }
+#talk .tk-right figcaption { left: auto; right: 10px; }
 #talk.solo .tk-left { margin-right: auto; }
 #talk.narra .tk-fig { filter: brightness(.35) saturate(.5); transform: scale(.9); }
 
