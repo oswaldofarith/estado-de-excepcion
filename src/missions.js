@@ -182,7 +182,7 @@ export class Missions {
     this.player = player;
     if (this.talk.isOpen) return;
     const px = player.pos.x, pz = player.pos.z;
-    if (!this.places.fanny) this.resolve();
+    if (!this.places.aracely) this.resolve();
     this.syncPeople(px, pz);
     this.animatePeople(dt, px, pz);
     this.flashCool -= dt;

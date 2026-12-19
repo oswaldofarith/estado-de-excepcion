@@ -93,7 +93,7 @@ function clothes(p) {
       s += `<path d="M66 262 L70 214 Q100 222 130 214 L134 262 Z" fill="#f5efe0" stroke="${INK}" stroke-width="3"/>
         <path d="M74 214 L70 196 M126 214 L130 196" stroke="#f5efe0" stroke-width="7"/><path d="M74 214 L70 196 M126 214 L130 196" stroke="${INK}" stroke-width="1.6" opacity=".5"/>
         <rect x="88" y="232" width="24" height="16" rx="2" fill="#efe4cc" stroke="${INK}" stroke-width="2"/>
-        <text x="100" y="230" font-family="system-ui,sans-serif" font-weight="900" font-size="8.5" fill="#c1272d" text-anchor="middle">VÍVERES FANNY</text>`;
+        <text x="100" y="230" font-family="system-ui,sans-serif" font-weight="900" font-size="8.5" fill="#c1272d" text-anchor="middle">VÍVERES</text>`;
       break;
     case 'floral':
       for (const [x, y] of [[30, 236], [58, 214], [150, 218], [172, 240], [118, 246], [80, 250], [40, 256], [160, 256]]) s += `<circle cx="${x}" cy="${y}" r="5.5" fill="#ffd166" stroke="${INK}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="2" fill="#e85d75"/>`;

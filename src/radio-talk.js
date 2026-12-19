@@ -42,7 +42,7 @@ const ADS = [
   'Cyber El Rapidito: copias, impresiones y recargas. Si no es rápido, es gratis. Aplican condiciones.',
   'Mudanzas Cuesta Arriba: subimos tu refrigeradora hasta el cerro Santa Ana. Cuatrocientos cuarenta y cuatro escalones, cero excusas.',
   'Lavadora de carros La Espumita: tu carro brillando como el Malecón un domingo.',
-  'Víveres Fanny, en Sauces nueve: arroz, aceite, huevitos y su conversa. Abierto hasta antes del toque de queda.',
+  'Víveres Aracely, en Sauces nueve: arroz, aceite, huevitos y su conversa. Abierto hasta antes del toque de queda.',
   'Vulcanizadora El Clavo Feliz: arreglamos tu llanta mientras te tomas un café. Si te reímos del clavo, va gratis.',
   'Cevichería La Ola Brava: camarón, concha y mixto. ¡Con el limón que te hace cerrar los ojos!',
   'Ópticas Visión Porteña: para que veas el bache antes de caer en él.',

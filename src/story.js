@@ -19,18 +19,18 @@
 
 export const CHARACTERS = {
   tu: { name: 'Tú', role: 'Vecino de Sauces 9', img: 'personajes/tu.webp', framed: true },
-  fanny: {
-    name: 'Doña Fanny', role: 'Dueña de Víveres Fanny, en Sauces 9',
-    look: { skin: '#c48a62', hair: 'bun', hairC: '#b9b4ae', shirt: '#e85d75', wear: 'apron', glasses: true, mood: 'smile', earrings: true, wrinkles: true },
-    npc: { shirt: '#e85d75', pants: '#3d405b', hair: '#b9b4ae', skin: '#c48a62' },
+  aracely: {
+    name: 'Señora Aracely', role: 'Dueña de Víveres Aracely, en Sauces 9', img: 'personajes/aracely.webp', framed: true,
+    look: { skin: '#b9825c', hair: 'curly', hairC: '#2a1c16', shirt: '#efe0cf', wear: 'floral', mood: 'worried', earrings: true, wrinkles: true },
+    npc: { shirt: '#efe0cf', pants: '#3d405b', hair: '#2a1c16', skin: '#b9825c' },
   },
   charo: {
-    name: 'Doña Charo', role: 'Hermana de Doña Fanny, en la Alborada',
+    name: 'Doña Charo', role: 'Hermana de la Señora Aracely, en la Alborada',
     look: { skin: '#a8714c', hair: 'curly', hairC: '#3a2418', shirt: '#3aa38f', wear: 'floral', mood: 'worried', wrinkles: true, bgTop: '#2b1a5c', bgBottom: '#e0526b' },
     npc: { shirt: '#3aa38f', pants: '#3aa38f', hair: '#3a2418', skin: '#a8714c' },
   },
   kleber: {
-    name: 'Kléber', role: 'Motorizado de entregas, sobrino de Doña Fanny',
+    name: 'Kléber', role: 'Motorizado de entregas, sobrino de la Señora Aracely',
     look: { skin: '#9b6a45', hair: 'none', hairC: '#1b1b1b', hat: 'cap', hatC: '#1f6fb3', shirt: '#2b2d42', wear: 'vest', mood: 'grin', bgTop: '#1d2a6b', bgBottom: '#f08a4b' },
     npc: { shirt: '#f2b705', pants: '#2b2d42', hair: '#1f6fb3', skin: '#9b6a45' },
   },
@@ -54,7 +54,7 @@ export const CHARACTERS = {
 // Lugares de la historia: un punto ancla; el juego busca la vereda más cercana (jobspots.json).
 //  near: cerca de otro lugar (entre min y max metros); post: el puesto policial más cercano a la Bahía, a más de min metros.
 export const PLACES = {
-  fanny: { home: true, min: 22, max: 70, who: 'fanny', label: 'Víveres Fanny' },
+  aracely: { home: true, min: 22, max: 70, who: 'aracely', label: 'Víveres Aracely' },
   charo: { at: [-1846, -5394], who: 'charo', label: 'Casa de Doña Charo' },
   kleber: { at: [-1891, -3731], who: 'kleber', label: 'Kléber' },
   lalo: { at: [130, 760], who: 'lalo', label: 'Puesto de Don Lalo' },
@@ -64,13 +64,13 @@ export const PLACES = {
 
 export const MISSIONS = [
   {
-    id: 'viveres', postal: 'guacamayo', title: 'Víveres antes del toque de queda', start: 'fanny', pay: 15,
+    id: 'viveres', postal: 'guacamayo', title: 'Víveres antes del toque de queda', start: 'aracely', pay: 15,
     intro: [
-      ['fanny', '¡Vecino! Qué bueno verlo. ¿Ya escuchó? Con el estado de excepción el toque de queda empieza a las once, y aquí todos andamos a la carrera.'],
-      ['tu', 'Así mismo, Doña Fanny. ¿En qué le ayudo?'],
-      ['fanny', 'Mi hermana Charo vive en la Alborada, en la tercera etapa. Le armé una caja con víveres y sus pastillas de la presión. ¿Me la lleva en su carro?'],
+      ['aracely', '¡Vecino! Qué bueno verlo. ¿Ya escuchó? Con el estado de excepción el toque de queda empieza a las once, y aquí todos andamos a la carrera.'],
+      ['tu', 'Así mismo, Señora Aracely. ¿En qué le ayudo?'],
+      ['aracely', 'Mi hermana Charo vive en la Alborada, en la tercera etapa. Le armé una caja con víveres y sus pastillas de la presión. ¿Me la lleva en su carro?'],
       ['tu', 'Claro, de una. Me paga con un bolón el domingo.'],
-      ['fanny', 'Con bolón y café pasado. Y ojo: si ve una camioneta gris rondando, no se pare. Dicen que anda cobrando la vacuna a los negocios.'],
+      ['aracely', 'Con bolón y café pasado. Y ojo: si ve una camioneta gris rondando, no se pare. Dicen que anda cobrando la vacuna a los negocios.'],
       ['narra', 'Súbete a un carro y lleva la caja a la casa de Doña Charo, en la Alborada.'],
     ],
     steps: [
@@ -78,11 +78,11 @@ export const MISSIONS = [
       { type: 'goto', to: 'charo', text: 'Lleva la caja a Doña Charo, en la Alborada' },
     ],
     outro: [
-      ['charo', '¡Ay, mijo, Dios le pague! Fanny siempre tan pendiente.'],
+      ['charo', '¡Ay, mijo, Dios le pague! Aracely siempre tan pendiente.'],
       ['charo', 'Aquí en la etapa también pasó la camioneta gris. Al de la farmacia de la esquina le dejaron un papelito: que pague cada viernes o le cierran el negocio.'],
       ['tu', '¿Y nadie ha puesto la denuncia?'],
       ['charo', 'Todo el mundo tiene miedo, mijo. Uno no sabe quién está mirando.'],
-      ['narra', '📱 Te llama Kléber, el sobrino de Doña Fanny.'],
+      ['narra', '📱 Te llama Kléber, el sobrino de la Señora Aracely.'],
       ['kleber', '¡Pana! Se me apagó la moto en Kennedy Norte y tengo un pedido para Don Lalo, en la Bahía. ¿Me das un aventón? Te explico en el camino.'],
     ],
   },
@@ -149,24 +149,24 @@ export const MISSIONS = [
       ['lalo', 'Me pidieron veinte dólares cada viernes. A mí y a los vecinos del puesto.'],
       ['vera', 'Con su denuncia y las fotos de la señorita, la Fiscalía puede abrir el caso. Hicieron lo correcto.'],
       ['karina', 'Esta noche sale el reportaje en La Voz del Estero, sin los nombres de los comerciantes, para cuidarlos.'],
-      ['karina', 'Por cierto, Doña Fanny dice que le guardó comida. Y ya mismo empieza el toque de queda.'],
+      ['karina', 'Por cierto, la Señora Aracely dice que le guardó comida. Y ya mismo empieza el toque de queda.'],
     ],
   },
   {
     id: 'toque', postal: 'guacamayo', title: 'Antes del toque de queda', auto: true, pay: 30, bonus: 20,
     intro: [
-      ['narra', 'Faltan pocos minutos para el toque de queda. Vuelve a Sauces 9, a la tienda de Doña Fanny.'],
+      ['narra', 'Faltan pocos minutos para el toque de queda. Vuelve a Sauces 9, a la tienda de la Señora Aracely.'],
     ],
     steps: [
-      { type: 'goto', to: 'fanny', limit: 540, soft: true, text: 'Vuelve a la tienda de Doña Fanny antes del toque de queda' },
+      { type: 'goto', to: 'aracely', limit: 540, soft: true, text: 'Vuelve a la tienda de la Señora Aracely antes del toque de queda' },
     ],
-    outroOnTime: [['fanny', '¡Llegó justito, vecino! Ya iba a bajar la reja.']],
-    outroLate: [['fanny', '¡Vecino, ya pasó la hora! Menos mal que la patrulla de la UPC lo conoce. Entre rapidito.']],
+    outroOnTime: [['aracely', '¡Llegó justito, vecino! Ya iba a bajar la reja.']],
+    outroLate: [['aracely', '¡Vecino, ya pasó la hora! Menos mal que la patrulla de la UPC lo conoce. Entre rapidito.']],
     outro: [
       ['kleber', '¡Pana! Ya salió el reportaje en la radio. Dicen que la Policía detuvo a los de la camioneta gris.'],
-      ['fanny', 'Y en la Bahía los comerciantes se están organizando con la UPC. Eso es lo que hacía falta: que nadie se quede callado.'],
-      ['tu', 'Yo solo manejé, Doña Fanny.'],
-      ['fanny', 'Manejó cuando otros se escondían. Siéntese, que el bolón está caliente.'],
+      ['aracely', 'Y en la Bahía los comerciantes se están organizando con la UPC. Eso es lo que hacía falta: que nadie se quede callado.'],
+      ['tu', 'Yo solo manejé, Señora Aracely.'],
+      ['aracely', 'Manejó cuando otros se escondían. Siéntese, que el bolón está caliente.'],
       ['narra', 'Fin del primer capítulo, «La vacuna». Tu avance queda guardado en este dispositivo.'],
     ],
   },
