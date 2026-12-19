@@ -4,6 +4,11 @@ name: San Agustín (prueba)
 # (computadora y teléfono). Las capturas y el resumen quedan en la rama «capturas-sanagustin».
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'Dirección del juego publicado (vacío: la compilación local)'
+        required: false
+        default: ''
   push:
     branches: [sanagustin]
     paths-ignore: ['pipeline/raw/**']
@@ -39,7 +44,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          node pipeline/shots-sanagustin.mjs capturas
+          BASE="${{ inputs.base }}" node pipeline/shots-sanagustin.mjs capturas
       - name: Guardar capturas en la rama capturas-sanagustin
         if: always()
         run: |
