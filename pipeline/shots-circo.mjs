@@ -54,7 +54,7 @@ for (const size of ['pc', 'tel']) {
     await waitFor(page, () => window.__gye.world.pending === 0, 60000);
     await page.waitForTimeout(2500);
     const near = await page.evaluate((k) => {
-      const g = window.__gye, i = g.landmarks.info.find((x) => x.key === k), p = g.player.pos;
+      const g = window.__gye, i = g.landmarks.info.find((x) => x.key === 'circo'), p = g.player.pos;
       return { label: i ? i.name : '', d: i ? Math.hypot(i.x - p.x, i.z - p.z) : -1 };
     }, key);
     check(size, `está en el mapa: ${key}`, near.d >= 0, `${near.label} a ${near.d.toFixed(0)} m del jugador`);

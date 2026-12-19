@@ -1,7 +1,7 @@
 // El circo y la feria de la explanada de la Av. Joaquín Orrantia y la Av. de las Américas (arte, nombre y rótulos
 // propios): la carpa a rayas del "Gran Circo Hermanos del Salado" con sus camiones y casas rodantes, y la feria
-// de juegos mecánicos "Feria Alegría": rueda moscovita, carrusel, sillas voladoras, barco pirata, carros chocones
-// y una montaña rusa pequeña, con kioscos de comida, guirnaldas de focos y el parqueo junto a la avenida.
+// de juegos mecánicos "Feria Alegría": rueda moscovita, carrusel, sillas voladoras, barco pirata, el pulpo, carros chocones
+// una montaña rusa pequeña y un inflable, con kioscos de comida, guirnaldas de focos y el parqueo junto a la avenida.
 // Los juegos se mueven (como en north.js, el lugar se arma al acercarse y se libera al alejarse).
 // El terreno viene de OpenStreetMap (data/places.json → circo).
 import * as THREE from 'three';
@@ -97,13 +97,15 @@ export class Circo {
     this.solid('sillas', this.poly(S.swing.u, S.swing.v, 2.2, 8));
     for (const s of [-1, 1]) this.solid('rueda' + s, this.rect(S.wheel.u, S.wheel.v + s * 3.2, 7, 1.6));
     this.solid('barco', this.rect(S.ship.u, S.ship.v, 18, 7));
+    this.solid('pulpo', this.poly(S.octo.u, S.octo.v, 2, 8));
+    this.solid('inflable', this.rect(S.castle.u, S.castle.v, 9, 9));
     for (const [i, t] of S.trucks.entries()) this.solid('camion' + i, this.rect(t.u, t.v, t.L + 0.4, t.W + 0.4, t.a));
     this.solid('kioscos', this.rect(S.stalls.u, S.stalls.v0 + (S.stalls.n * 4.6) / 2 - 2.3, 3.4, S.stalls.n * 4.6));
     this.solid('boleteria', this.rect(S.gate.u + 8.5, S.gate.v - 3, 3, 2.6));
     this.solid('estacion', this.rect(S.coaster.u, S.coaster.v + S.coaster.B + 4.5, 10, 4));
     w.treeClear.push({ x: f.cx, z: f.cz, r: Math.max(f.L, f.D) * 0.6 });
     const [tx, tz] = f.F(S.tent.u, S.tent.v);
-    lm.info.push({ key: 'circo', name: 'Gran Circo Hermanos del Salado y Feria Alegría', desc: 'Circo con carpa a rayas y feria de juegos mecánicos en la explanada de la Av. Joaquín Orrantia y la Av. de las Américas: rueda moscovita, carrusel, sillas voladoras, barco pirata, carros chocones y montaña rusa.', r: 110, x: f.cx, z: f.cz, short: 'Circo', big: true });
+    lm.info.push({ key: 'circo', name: 'Gran Circo Hermanos del Salado y Feria Alegría', desc: 'Circo con carpa a rayas y feria de juegos mecánicos en la explanada de la Av. Joaquín Orrantia y la Av. de las Américas: rueda moscovita, carrusel, sillas voladoras, barco pirata, pulpo, carros chocones, montaña rusa e inflable.', r: 110, x: f.cx, z: f.cz, short: 'Circo', big: true });
     north.site('circo', f.cx, f.cz, 140, (site) => this.build(site));
     // ?en=circo deja al jugador en la entrada, mirando la feria
     lm.pos.circo = lm.pos.feria = lm.pos.juegosmecanicos = lm.pos.carpa = f.F(S.gate.u, S.gate.v - 8);
@@ -128,6 +130,8 @@ export class Circo {
       swing: { u: -18, v: 38 },
       ship: { u: -52, v: 22 },
       bumper: { u: 0, v: 2 },
+      octo: { u: -36, v: -4 },
+      castle: { u: 6, v: -40 },
       coaster: { u: eu - 52, v: -44, A: 17, B: 8 },
       stalls: { u: 27, v0: fv - 54, n: 5 },
       park: { v: fv - 9, u0: -L / 2 + 8, u1: 10 },
@@ -494,6 +498,46 @@ export class Circo {
           train[k].rotation.set(0, -Math.atan2(dz, dx), Math.atan2(h1 - h0, Math.hypot(dx, dz)), 'YXZ');
         }
       });
+    }
+
+    // ---------- el pulpo ----------
+    {
+      const Oc = S.octo, grp = this.local(Oc.u, Oc.v, y), sb = new Builder(), mb = new Builder();
+      sb.addGeometry(PRIM.cyl8, M(0, 0.2, 0, 17, 0.4, 17), '#8f979e');
+      sb.addGeometry(PRIM.cyl8, M(0, 2.2, 0, 2.4, 4.4, 2.4), '#7d2f8f');
+      grp.add(this.mesh(sb));
+      mb.addGeometry(PRIM.cyl8, M(0, 4.6, 0, 3, 1.2, 3), '#f2c230');
+      mb.addGeometry(PRIM.cone8, M(0, 5.8, 0, 3, 1.4, 3), '#d0342c');
+      const oc = ['#d0342c', '#2f6db5', '#f2c230', '#5fae4f', '#e87aa8', '#f08a24'];
+      for (let k = 0; k < 6; k++) {
+        const t = (k / 6) * TAU, ex = Math.cos(t) * 7, ez = Math.sin(t) * 7;
+        beam(mb, [Math.cos(t) * 1.2, 4.6, Math.sin(t) * 1.2], [ex, 2.6, ez], 0.35, '#7d2f8f');
+        beam(mb, [ex, 2.6, ez], [ex, 1.6, ez], 0.2, '#5d6870');
+        mb.addGeometry(PRIM.cyl8, M(ex, 1.2, ez, 2.4, 0.9, 2.4), oc[k]);
+        mb.addGeometry(PRIM.cyl8, M(ex, 1.75, ez, 2.5, 0.2, 2.5), '#f4f1e8');
+      }
+      const rot = new THREE.Group(); rot.position.y = 0; rot.add(moving(this.mesh(mb))); moving(rot); grp.add(rot);
+      g.add(grp);
+      g.add(h.put(h.sign('EL PULPO', 3.4, 0.8, { bg: '#7d2f8f', fg: '#ffd65a' }), ...((p) => [p[0], y + 2.2, p[1]])(F(Oc.u, Oc.v + 9.2)), f.nx, f.nz));
+      { const [px, pz] = F(Oc.u, Oc.v + 9.2); for (const s of [-1, 1]) b.addGeometry(PRIM.cyl6, M(px + f.tx * s * 1.8, y + 1.3, pz + f.tz * s * 1.8, 0.12, 2.6, 0.12), '#5d6870'); }
+      anims.push((t) => { rot.rotation.y = t * 0.7; rot.rotation.x = Math.sin(t * 0.9) * 0.12; rot.rotation.z = Math.cos(t * 0.7) * 0.1; });
+    }
+
+    // ---------- inflable para los niños ----------
+    {
+      const Ca = S.castle;
+      fb(Ca.u, Ca.v, y, 8, 1.0, 8, '#2f6db5');
+      fb(Ca.u, Ca.v, y + 1.0, 8, 0.3, 8, '#f2c230');
+      for (const [du, dv, l, w2] of [[0, -3.7, 8, 0.6], [0, 3.7, 8, 0.6], [-3.7, 0, 0.6, 8], [3.7, 0, 0.6, 8]]) fb(Ca.u + du, Ca.v + dv, y + 1.0, l, 2.2, w2, du ? '#d0342c' : '#5fae4f');
+      for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const [x, z] = F(Ca.u + su * 3.7, Ca.v + sv * 3.7);
+        b.addGeometry(PRIM.cyl8, M(x, y + 2.3, z, 1.5, 4.6, 1.5), '#f2c230');
+        b.addGeometry(PRIM.cone8, M(x, y + 5.3, z, 1.8, 1.4, 1.8), '#d0342c');
+      }
+      fb(Ca.u, Ca.v + 4.8, y, 3, 0.5, 2.4, '#5fae4f');
+      fb(Ca.u, Ca.v - 3.7, y + 3.2, 3.5, 1.6, 0.6, '#d0342c');
+      const [x, z] = F(Ca.u - 1, Ca.v + 0.5);
+      person(b, x, y + 1.3, z, f.a, 0.65, '#f2c230', '#2f6db5');
     }
 
     // ---------- gente paseando por la feria ----------
