@@ -388,6 +388,8 @@ async function doTravel(d, road) {
     : carOk ? `Tu Deepal está estacionado al lado${ownCar.dead ? ', todavía destrozado' : ''}.`
     : ownCar && (ownCar.burnt || ownCar.fire) ? 'Tu Deepal se quemó, así que llegaste a pie.' : 'Llegaste a pie.';
   hud.toast(`<b>Llegaste a ${name}</b>${car}`, 5);
+  hud.arriveNote = car; // si al llegar salta el aviso de un lugar, lo lleva también
+  setTimeout(() => { hud.arriveNote = ''; }, 4000);
 }
 
 function finishTravel(el) {

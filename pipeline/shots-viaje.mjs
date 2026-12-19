@@ -87,15 +87,17 @@ async function run(size, viewport, phone) {
   if (phone) await page.tap('#map-go'); else await page.keyboard.press('KeyT');
   await page.waitForTimeout(150);
   await shot(page, `${out}/${size}-2-viajando.png`);
+  const hour0 = await page.evaluate(() => window.__gye.daynight.hour);
   const t1 = await waitTrip(page, from);
   check(size, 'el viaje terminó', t1.ok, `${t1.secs.toFixed(0)} s`);
+  if (!phone) { const h = await page.evaluate(() => window.__gye.daynight.hour); check(size, 'la T del mapa no adelantó la hora', h - hour0 < 0.5, `${hour0.toFixed(2)} → ${h.toFixed(2)}`); }
   await page.waitForTimeout(3000);
   st = await state(page);
   const dGoal = Math.hypot(st.p.x - goal.x, st.p.z - goal.z);
   check(size, 'llegó cerca de La Rotonda', dGoal < 400, `a ${dGoal.toFixed(0)} m`);
   check(size, 'a pie, en un lugar libre', st.onFoot && !st.pBlocked);
   check(size, 'el Deepal está estacionado al lado, a nivel de la calle', st.d > 1 && st.d < 9 && !st.car.blocked && Math.abs(st.car.lift) < 0.5, `a ${st.d.toFixed(1)} m`);
-  check(size, 'el aviso de llegada', /Llegaste a/.test(st.toast) && /Deepal/.test(st.toast), st.toast.slice(0, 120));
+  check(size, 'el aviso dice que el Deepal está al lado', /Deepal está estacionado al lado/.test(st.toast), st.toast.slice(0, 160));
   check(size, 'la partida guardó el nuevo lugar y el carro', !!st.saved && Math.hypot(st.saved.x - st.p.x, st.saved.z - st.p.z) < 8 && !!st.saved.car && Math.hypot(st.saved.car.x - st.car.x, st.saved.car.z - st.car.z) < 1,
     st.saved ? `guardado a ${Math.hypot(st.saved.x - st.p.x, st.saved.z - st.p.z).toFixed(1)} m` : 'nada');
   await shot(page, `${out}/${size}-3-llegada.png`);
@@ -112,6 +114,13 @@ async function run(size, viewport, phone) {
   const still = await state(page);
   check(size, 'con alerta policial no se traslada y lo explica', blocked.open && /policía/.test(blocked.msg) && Math.hypot(still.p.x - st.p.x, still.p.z - st.p.z) < 5, `«${blocked.msg}»`);
   await shot(page, `${out}/${size}-4-con-policia.png`);
+  // de turno de trabajo tampoco
+  await page.evaluate(() => { const po = window.__gye.police; po.level = 0; po.seen = false; window.__gye.jobs.shift = 'taxi'; });
+  if (phone) await page.tap('#map-go'); else await page.keyboard.press('KeyT');
+  await page.waitForTimeout(500);
+  const busy = await page.evaluate(() => ({ open: !document.getElementById('map').classList.contains('hidden'), msg: document.getElementById('map-msg').textContent }));
+  check(size, 'de turno de trabajo no se traslada y lo explica', busy.open && /turno/.test(busy.msg), `«${busy.msg}»`);
+  await page.evaluate(() => { window.__gye.jobs.shift = null; });
   if (phone) await page.tap('#map-close'); else await page.keyboard.press('Escape');
   await page.evaluate(() => { const po = window.__gye.police; po.level = 0; po.seen = false; po.hidden = 0; });
   await page.waitForTimeout(500);

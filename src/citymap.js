@@ -280,7 +280,7 @@ export class CityMap {
       else if (e.code === 'KeyC' || e.code === 'Space' || e.code === 'Home') this.center();
       else if (e.code === 'Delete' || e.code === 'Backspace') this.setDest(null);
       else if (e.code === 'Enter' || e.code === 'NumpadEnter') { this.kbd = true; this.tapAt(innerWidth / 2, innerHeight / 2); }
-      else if (e.code === 'KeyT') { if (e.repeat) { e.preventDefault(); return; } this.travel(); }
+      else if (e.code === 'KeyT') { e.stopImmediatePropagation(); if (!e.repeat) this.travel(); } // T, fuera del mapa, adelanta la hora
       else if (/^(Key[WASD]|Arrow|Shift)/.test(e.code)) this.keys.add(e.code);
       else return;
       // con el teclado aparece una mira en el centro del mapa
