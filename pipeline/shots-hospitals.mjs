@@ -36,7 +36,7 @@ const besideVan = (page) => page.evaluate(() => {
 const TOUR = [
   ['vernaza', 'hosp-vernaza'], ['gilbert', 'hosp-gilbert'], ['paulson', 'hosp-paulson'], ['ponce', 'hosp-ponce'],
   ['guayaquil', 'hosp-guayaquil'], ['htmc', 'hosp-htmc'], ['panamericana', 'hosp-panamericana'], ['sanfrancisco', 'hosp-sanfrancisco'],
-  ['kennedyalborada', null], ['clinicakennedy', null], ['omni', null], ['alcivar', null], ['iessceibos', null], ['hospitalguasmo', 'hospital'],
+  ['kennedyalborada', null], ['clinicakennedy', null], ['omni', null], ['alcivar', null], ['iessceibos', null], ['hospitalguasmo', 'hospital'], ['icaza', 'hosp-icaza'],
 ];
 
 for (const size of ['pc', 'tel']) {
@@ -145,6 +145,21 @@ for (const size of ['pc', 'tel']) {
       await page.screenshot({ path: `${out}/${size}-${key}-alto.png` });
       await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC');
       await page.waitForTimeout(300);
+      // el mural del Hospital del Niño: el jugador se para al otro lado de la Av. Quito, frente al mosaico
+      if (key === 'icaza') {
+        const m = await page.evaluate(() => {
+          const g = window.__gye, site = g.landmarks.north.sites.find((y) => y.key === 'hosp-icaza');
+          let mural = null;
+          if (site && site.obj) site.obj.traverse((o) => { if (o.userData.mural) mural = o; });
+          if (!mural) return '';
+          const p = mural.getWorldPosition(mural.position.clone()), nx = Math.sin(mural.rotation.y), nz = Math.cos(mural.rotation.y);
+          g.player.pos.x = p.x + nx * 18; g.player.pos.z = p.z + nz * 18;
+          return `mural en ${p.x.toFixed(0)},${p.y.toFixed(0)},${p.z.toFixed(0)} mirando ${nx.toFixed(2)},${nz.toFixed(2)}`;
+        });
+        check(size, 'mural del Hospital del Niño', !!m, m);
+        await page.waitForTimeout(6000);
+        await page.screenshot({ path: `${out}/${size}-icaza-mural.png` });
+      }
     }
     // mapa M: los hospitales con su H
     await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.vernaza; g.player.pos.x = q[0]; g.player.pos.z = q[1]; });
