@@ -3,6 +3,8 @@ name: Malvinas, Trinitaria y Perimetral sur (capturas)
 # Arma el juego y toma capturas de los lugares de Las Malvinas, la Isla Trinitaria y la Perimetral sur en Chromium sin
 # pantalla, en computadora y teléfono. Las capturas y el resumen quedan en la rama «capturas-trinitaria».
 on:
+  push:
+    branches: [trinitaria]
   workflow_dispatch:
     inputs:
       solo:
