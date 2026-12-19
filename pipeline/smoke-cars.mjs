@@ -38,6 +38,20 @@ for (const m of MODELS) for (const t of [m.id, m.id + '_tx']) {
   releaseCarMesh(v);
 }
 console.log('triángulos del carro más pesado:', maxTri, '(' + maxName + ')');
+// laca (carpaint.js): cada vértice con su brillo; la pintura negra brilla más que todo, las llantas nada
+{
+  const { buildCarBody } = await import('../src/carbody.js');
+  for (const m of MODELS.slice(0, 54)) for (const far of [false, true]) {
+    const g = buildCarBody(m, '#16181b', false, undefined, far), a = g.attributes.gloss;
+    if (!a || a.count !== g.attributes.position.count) { fail(m.name + ' sin brillo por vértice'); g.dispose(); continue; }
+    let hi = 0, zero = 0;
+    for (let i = 0; i < a.count; i++) { const v = a.getX(i); if (!Number.isFinite(v)) { fail(m.name + ' brillo NaN'); break; } if (v >= 1.1) hi++; if (v === 0) zero++; }
+    if (!hi) fail(m.name + (far ? ' de lejos' : '') + ': la pintura negra no quedó con brillo');
+    if (!zero) fail(m.name + (far ? ' de lejos' : '') + ': las llantas brillan');
+    g.dispose();
+  }
+  console.log('laca: brillo por vértice en todos los modelos (negro brilla, llantas mate)');
+}
 // Con faros, parrilla, calaveras y aros propios de cada modelo, un carro pesa alrededor de mil
 // triángulos: con unos 30 carros cerca son ~36 mil, poco al lado de la ciudad (más de un millón).
 // Con el casco por secciones (trompa redondeada, guardafangos, cabina con sus vidrios) el de cerca
