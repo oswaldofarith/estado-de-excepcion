@@ -58,7 +58,7 @@ for (const size of sizes) {
       const seen = await page.evaluate((key) => {
         const g = window.__gye, it = (g.landmarks.info || []).find((i) => i.key === key);
         if (!it) return null;
-        const h = Math.max(70, Math.min(260, it.r * 1.1));
+        const h = Math.max(70, Math.min(150, it.r * 0.9));
         const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
         r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };

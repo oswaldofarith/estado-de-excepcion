@@ -271,7 +271,7 @@ export class Trinitaria {
     let y = Infinity;
     for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]]) y = Math.min(y, heightAt(...f.F((u * f.L) / 2, (v * f.D) / 2)));
     // la losa de todo el complejo
-    f.box(b, 0, 0, y - 0.1, f.L - 2, 0.2, f.D - 2, DECK);
+    f.box(b, 0, 0, y - 0.2, f.L - 2, 0.2, f.D - 2, DECK);
     // la piscina olímpica (50 × 25) con sus andariveles, y la fosa de clavados al lado
     const PL = Math.min(50, f.L - 30), PW = Math.min(25, f.D - 40), pu = -6, pv = -2;
     const pool = f.rect(pu - PL / 2, pu + PL / 2, pv - PW / 2, pv + PW / 2);

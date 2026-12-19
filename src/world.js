@@ -814,7 +814,7 @@ export class World {
         if (ex.some((e) => Math.hypot(x - e.x, z - e.z) < e.r) || nearRoad(x, z, 5)) continue;
         lists[t].push(x, heightAt(x, z), z, h);
       }
-      for (let k = 0; k < mg.length; k += S) {
+      if (mg) for (let k = 0; k < mg.length; k += S) {
         const x = mg[k], z = mg[k + 1], t = mg[k + 2], wet = mg[k + 3], h = mg[k + 4];
         if (!wet) {
           // en tierra: nada en calidad baja, ni encima de calles ni de los lugares hechos a mano
