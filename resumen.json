@@ -1,0 +1,233 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "?en=guayasquil empieza a la vista",
+      "ok": true,
+      "extra": "a 50 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=guayasquil existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma guayasquil",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: guayasquil",
+      "ok": true,
+      "extra": "Monumento Guayas y Quil a 25 m · «Avenida Benjamín Rosales Aeropuerto Monumento Guayas y Quil »"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia guayasquil",
+      "ok": true,
+      "extra": "avanzó 2.0 m a 12.0 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa guayasquil",
+      "ok": true,
+      "extra": "queda a 7.5 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=alfaro existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma alfaro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: alfaro",
+      "ok": true,
+      "extra": "Monumento a Eloy Alfaro a 14 m · «Avenida Benjamín Rosales Aeropuerto Monumento a Eloy Alfaro »"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia alfaro",
+      "ok": true,
+      "extra": "avanzó 2.3 m a 11.7 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa alfaro",
+      "ok": true,
+      "extra": "queda a 3.7 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=manos existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma manos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: manos",
+      "ok": true,
+      "extra": "Las Manos Entrelazadas a 11 m · «Avenida de las Américas Ciudadela Garzota Las Manos Entrelaz»"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia manos",
+      "ok": true,
+      "extra": "avanzó 1.8 m a 12.2 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa manos",
+      "ok": true,
+      "extra": "queda a 4.5 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=terminal existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma terminal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: terminal",
+      "ok": true,
+      "extra": "Terminal Terrestre de Guayaquil a 94 m · «Avenida de las Américas Ciudadela Garzota Las Manos Entrelaz»"
+    },
+    {
+      "size": "pc",
+      "name": "?en=alfaro empieza a la vista",
+      "ok": true,
+      "extra": "a 38 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=manos empieza a la vista",
+      "ok": true,
+      "extra": "a 8 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=terminal empieza a la vista",
+      "ok": true,
+      "extra": "a 117 m"
+    },
+    {
+      "size": "pc",
+      "name": "cuadros por segundo (swiftshader)",
+      "ok": true,
+      "extra": "3.0"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "?en=guayasquil empieza a la vista",
+      "ok": true,
+      "extra": "a 50 m"
+    },
+    {
+      "size": "tel",
+      "name": "?en=guayasquil existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma guayasquil",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: guayasquil",
+      "ok": true,
+      "extra": "Monumento Guayas y Quil a 25 m · «Avenida Benjamín Rosales Aeropuerto Monumento Guayas y Quil »"
+    },
+    {
+      "size": "tel",
+      "name": "?en=alfaro existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma alfaro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: alfaro",
+      "ok": true,
+      "extra": "Monumento a Eloy Alfaro a 15 m · «Avenida Benjamín Rosales Aeropuerto Monumento a Eloy Alfaro »"
+    },
+    {
+      "size": "tel",
+      "name": "?en=manos existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma manos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: manos",
+      "ok": true,
+      "extra": "Las Manos Entrelazadas a 11 m · «Avenida de las Américas Ciudadela Garzota Las Manos Entrelaz»"
+    },
+    {
+      "size": "tel",
+      "name": "?en=terminal existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma terminal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: terminal",
+      "ok": true,
+      "extra": "Terminal Terrestre de Guayaquil a 94 m · «BUS Terminal Terrestre Terminal Terrestre de Guayaquil $5,00»"
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
