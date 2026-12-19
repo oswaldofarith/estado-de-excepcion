@@ -106,7 +106,15 @@ export class Multicomercio {
     const [l0, l1, m0, m1] = MC.lot, H0 = 14.4, FH = 3.6;
     bx(b, cu, cv, 0, l1 - l0, H0, m1 - m0, COL.durazno);
     bx(b, cu, cv, H0, l1 - l0 - 0.6, 0.12, m1 - m0 - 0.6, COL.techo);
-    for (let k = 1; k <= 4; k++) bx(b, cu, cv, k * FH - 0.45, l1 - l0 + 0.5, k === 4 ? 1.1 : 0.45, m1 - m0 + 0.5, k === 4 ? COL.naranja : COL.franja);
+    for (let k = 1; k < 4; k++) bx(b, cu, cv, k * FH - 0.45, l1 - l0 + 0.5, 0.45, m1 - m0 + 0.5, COL.franja);
+    // pretil naranja alrededor de la azotea, para que el techo gris se vea
+    {
+      const W = l1 - l0 + 0.5, D = m1 - m0 + 0.5, y = H0 - 0.45, h = 1.1, t = 0.5;
+      bx(b, cu, m0 - 0.25 + t / 2, y, W, h, t, COL.naranja);
+      bx(b, cu, m1 + 0.25 - t / 2, y, W, h, t, COL.naranja);
+      bx(b, l0 - 0.25 + t / 2, cv, y, t, h, D, COL.naranja);
+      bx(b, l1 + 0.25 - t / 2, cv, y, t, h, D, COL.naranja);
+    }
     for (const f of faces(l0, l1, m0, m1)) {
       // planta baja: pilares naranja y persianas de los locales (quemadas, arrancadas o cerradas)
       const nb = Math.round(f.len / 4.2), bw = f.len / nb;
