@@ -32,26 +32,41 @@ async function shot(page, V) {
 }
 
 
-async function probe(page, V, nx, ny) {
-  return page.evaluate(([V, nx, ny]) => {
+async function probe(page, V, pts) {
+  return page.evaluate(([V, pts]) => {
     const g = window.__gye, s = g.landmarks.north.sites.find((q) => q.key === 'sanagustin');
     const T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 4000);
     const y0 = s.obj ? s.obj.position.y : 0;
     cam.position.set(V.eye[0], y0 + V.eye[1], V.eye[2]); cam.lookAt(V.look[0], y0 + V.look[1], V.look[2]); cam.updateMatrixWorld(true);
-    const V3 = cam.position.constructor, d = new V3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize();
-    const out = [];
     g.scene.updateMatrixWorld(true);
-    g.scene.traverse((m) => {
-      if (!m.isMesh || !m.geometry || !m.visible) return;
-      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-      const bb = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld), sz = bb.getSize(new V3());
-      if (sz.x > 150 && sz.z > 150) return;
-      for (let t = 3; t < 60; t += 0.5) { const q = cam.position.clone().addScaledVector(d, t); if (bb.containsPoint(q)) {
-        const chain = []; for (let o = m; o; o = o.parent) chain.push((o.name || o.type) + (Object.keys(o.userData || {}).length ? JSON.stringify(Object.keys(o.userData)) : ''));
-        out.push({ t, chain: chain.slice(0, 6).join(' < '), min: bb.min.toArray().map((v) => +v.toFixed(1)), max: bb.max.toArray().map((v) => +v.toFixed(1)), mat: m.material && (m.material.name || m.material.type), n: m.geometry.getAttribute('position').count }); break; } }
-    });
-    return out.sort((a, b) => a.t - b.t).slice(0, 25);
-  }, [V, nx, ny]);
+    const V3 = cam.position.constructor;
+    const res = [];
+    for (const [nx, ny] of pts) {
+      const o = cam.position.clone(), d = new V3(nx, ny, 0.5).unproject(cam).sub(o).normalize();
+      let best = null;
+      const A = new V3(), B = new V3(), C = new V3(), e1 = new V3(), e2 = new V3(), pv = new V3(), tv = new V3(), qv = new V3();
+      g.scene.traverse((m) => {
+        if (!m.isMesh || !m.geometry || !m.visible || m.isInstancedMesh) return;
+        let vis = true; for (let q = m; q; q = q.parent) if (!q.visible) vis = false; if (!vis) return;
+        const pos = m.geometry.getAttribute('position'); if (!pos) return;
+        const idx = m.geometry.index, n = idx ? idx.count : pos.count, W = m.matrixWorld;
+        for (let i = 0; i < n; i += 3) {
+          const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
+          A.fromBufferAttribute(pos, ia).applyMatrix4(W); B.fromBufferAttribute(pos, ib).applyMatrix4(W); C.fromBufferAttribute(pos, ic).applyMatrix4(W);
+          if (A.distanceTo(o) > 80 && B.distanceTo(o) > 80 && C.distanceTo(o) > 80) continue;
+          e1.subVectors(B, A); e2.subVectors(C, A); pv.crossVectors(d, e2); const det = e1.dot(pv); if (Math.abs(det) < 1e-9) continue;
+          tv.subVectors(o, A); const u = tv.dot(pv) / det; if (u < 0 || u > 1) continue; qv.crossVectors(tv, e1); const v = d.dot(qv) / det; if (v < 0 || u + v > 1) continue;
+          const t = e2.dot(qv) / det; if (t > 0.5 && (!best || t < best.t)) {
+            const col = m.geometry.getAttribute('color');
+            const chain = []; for (let q = m; q; q = q.parent) chain.push((q.name || q.type) + (q.userData && Object.keys(q.userData).length ? JSON.stringify(q.userData).slice(0, 60) : ''));
+            best = { t: +t.toFixed(2), p: o.clone().addScaledVector(d, t).toArray().map((x) => +x.toFixed(1)), chain: chain.slice(0, 6).join(' < '), n: pos.count, col: col ? [col.getX(ia), col.getY(ia), col.getZ(ia)].map((x) => +x.toFixed(2)) : null, mat: m.material && m.material.type, tri: [A, B, C].map((P) => P.toArray().map((x) => +x.toFixed(1))) };
+          }
+        }
+      });
+      res.push({ nx, ny, best });
+    }
+    return res;
+  }, [V, pts]);
 }
 
 for (const size of ['pc', 'tel']) {
@@ -86,7 +101,7 @@ for (const size of ['pc', 'tel']) {
   for (const [k, v] of Object.entries(info.r)) check(size, 'está en el mapa: ' + k, v && v.d < 120, v ? `${v.name} a ${v.d.toFixed(0)} m del jugador` : '');
   results.push({ size, name: 'triángulos de San Agustín', ok: true, extra: String(Math.round(info.tris)) });
   await page.screenshot({ path: `${out}/${size}-juego.png` });
-  if (!tel) fs.writeFileSync(`${out}/sonda.json`, JSON.stringify(await probe(page, VIEWS.find((v) => v.name === 'colegio'), 0.03, 0.42), null, 1));
+  if (!tel) fs.writeFileSync(`${out}/sonda.json`, JSON.stringify(await probe(page, VIEWS.find((v) => v.name === 'colegio'), [[0.03, 0.42], [0.2, 0.42], [0.3, 0.3], [-0.2, 0.4], [0.1, 0.33]]), null, 1));
   for (const V of VIEWS) if (!tel || ['fachada', 'oblicua', 'colegio', 'aerea'].includes(V.name)) fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V));
   if (!tel) {
     await page.evaluate(() => window.__gye.daynight.skip(10));
