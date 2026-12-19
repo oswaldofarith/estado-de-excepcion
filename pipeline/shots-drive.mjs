@@ -173,7 +173,13 @@ async function play(size, viewport, phone) {
       };
       f();
     });
-    const picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 50000);
+    // si la cuadra que le tocó es corta o de avenida y todavía no paró, se le pide la parada (la frecuencia
+    // de las paradas solas ya la mide smoke-cars)
+    let picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 25000);
+    if (!picking) {
+      await page.evaluate(() => { const T = window.__truck; if (T.ai) { T.ai.pick = 5; T.ai.gNext = 99; } });
+      picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 30000);
+    }
     if (picking) await page.waitForTimeout(1500);
     await shot(page, `${out}/${size}-recolector.png`);
     const lit = await page.evaluate(() => window.__tk.lit);
