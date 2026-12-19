@@ -85,7 +85,16 @@ export class Missions {
         const hx = home ? home.x : -1338.6, hz = home ? home.z : -6879.7;
         sp = this.spotNear(hx, hz, d.min, d.max, 40) || this.spotNear(hx, hz, 0, 200, 40);
       } else if (d.at) sp = this.spotNear(d.at[0], d.at[1], 0, 300, 0);
-      else if (d.near && P[d.near]) sp = this.spotNear(P[d.near].x, P[d.near].z, d.min, d.max, 35);
+      else if (d.near && P[d.near]) {
+        // cerca de otro lugar: otra vereda a esa distancia o, si no hay, unos pasos más allá en la misma vereda
+        const n = P[d.near];
+        sp = this.spotNear(n.x, n.z, d.min, d.max, 35);
+        if (!sp) {
+          const a = n.h + Math.PI / 2, k = (d.min + d.max) / 2;
+          sp = { x: n.x + Math.cos(a) * k, z: n.z + Math.sin(a) * k, h: n.h, street: n.street };
+          if (this.world.blocked && this.world.blocked(sp.x, sp.z)) { sp.x = n.x - Math.cos(a) * k; sp.z = n.z - Math.sin(a) * k; }
+        }
+      }
       else if (d.post) {
         // el puesto policial con calle más cercano a la Bahía, a más de min metros
         let best = null, bd = Infinity;
