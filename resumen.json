@@ -1,0 +1,1393 @@
+[
+  {
+    "file": "pc-lj-brillante.png",
+    "seen": {
+      "x": -3573,
+      "z": -15990,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-elcondado",
+        "d": -189,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-plazamadeira",
+        "d": -174,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-rubi",
+        "d": -107,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-onix",
+        "d": -33,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-brillante",
+        "d": 2,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lajoya",
+        "d": 114,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "cartel-joya-1",
+        "d": 117,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-zafiro",
+        "d": 327,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -3379,
+      null,
+      -15714
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 119,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-bali.png",
+    "seen": {
+      "x": -2077,
+      "z": -15458,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-pazin",
+        "d": -234,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": -194,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-elcondado",
+        "d": -62,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-bali",
+        "d": -56,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-design",
+        "d": -26,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-vicrieel",
+        "d": 147,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-torremar",
+        "d": 302,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      -2094,
+      null,
+      -15613
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 113,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-elcondado.png",
+    "seen": {
+      "x": -2779,
+      "z": -16071,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-elcondado",
+        "d": -470,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-pazin",
+        "d": -24,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": 16,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-design",
+        "d": 132,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-bali",
+        "d": 319,
+        "built": true,
+        "meshes": 10
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -2419,
+      null,
+      -15863
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 123,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-paz.png",
+    "seen": null,
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-pazin",
+        "d": -317,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": -277,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-vicrieel",
+        "d": -100,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-torremar",
+        "d": 2,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-bali",
+        "d": 106,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-elcondado",
+        "d": 206,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-design",
+        "d": 270,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-colegio",
+        "d": 300,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      -1793,
+      null,
+      -15602
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 109,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-torremar.png",
+    "seen": {
+      "x": -1384,
+      "z": -15639,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-vicrieel",
+        "d": -306,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-torremar",
+        "d": -241,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-pazin",
+        "d": 29,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": 69,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-colegio",
+        "d": 292,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      -1367,
+      null,
+      -15473
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 113,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-design.png",
+    "seen": {
+      "x": -2266,
+      "z": -15563,
+      "h": 130
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-design",
+        "d": -174,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-elcondado",
+        "d": -139,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-pazin",
+        "d": -57,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": -17,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-bali",
+        "d": -13,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-vicrieel",
+        "d": 269,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -2262,
+      null,
+      -15532
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 137,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-plazamadeira.png",
+    "seen": {
+      "x": -3797,
+      "z": -15510,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-plazamadeira",
+        "d": -361,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-onix",
+        "d": -53,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-elcondado",
+        "d": 406,
+        "built": true,
+        "meshes": 6
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -3765,
+      null,
+      -15234
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 140,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-vicrieel.png",
+    "seen": {
+      "x": -1497,
+      "z": -15285,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-vicrieel",
+        "d": -406,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-torremar",
+        "d": -164,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-pazin",
+        "d": 1,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": 41,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-colegio",
+        "d": 349,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-bali",
+        "d": 396,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -1471,
+      null,
+      -15410
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 127,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-cerrolajoya.png",
+    "seen": null,
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-plazamadeira",
+        "d": 14,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-toreno",
+        "d": 233,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "lj-onix",
+        "d": 389,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      -4450,
+      null,
+      -15490
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 70,
+    "textures": 17,
+    "errors": []
+  },
+  {
+    "file": "pc-villadelrey.png",
+    "seen": {
+      "x": -4179,
+      "z": -19053,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-vr-reycarlos",
+        "d": -158,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-reyeduardo",
+        "d": -89,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-princesadiana",
+        "d": 11,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-reyarturo",
+        "d": 72,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-reinabeatriz",
+        "d": 174,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-opalo",
+        "d": 328,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -3807,
+      null,
+      -18869
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 133,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-plazatia.png",
+    "seen": {
+      "x": -3213,
+      "z": -18091,
+      "h": 89
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-opalo",
+        "d": -170,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-quarzo",
+        "d": -170,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-plazatia",
+        "d": -118,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-ambar",
+        "d": 58,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-perla",
+        "d": 93,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-vivantino",
+        "d": 198,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-turquesa",
+        "d": 216,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-vr-reinabeatriz",
+        "d": 236,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-platino",
+        "d": 266,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-murano",
+        "d": 299,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-vr-reycarlos",
+        "d": 341,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-vr-reyarturo",
+        "d": 345,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -3216,
+      null,
+      -18051
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 125,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-taurus0.png",
+    "seen": {
+      "x": -3454,
+      "z": -17213,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-platino",
+        "d": -144,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-coral",
+        "d": -68,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-murano",
+        "d": -65,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-vivantino",
+        "d": -50,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "taurus0",
+        "d": -7,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-ambar",
+        "d": 61,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-tiara",
+        "d": 109,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-turquesa",
+        "d": 147,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-corona",
+        "d": 208,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-esmeralda",
+        "d": 239,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-diamante",
+        "d": 267,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-quarzo",
+        "d": 356,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -3475,
+      null,
+      -17221
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 142,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-lj-vivantino.png",
+    "seen": {
+      "x": -3428,
+      "z": -17531,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "lj-vivantino",
+        "d": -312,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-platino",
+        "d": -186,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-ambar",
+        "d": -164,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-murano",
+        "d": -161,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-turquesa",
+        "d": -45,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-quarzo",
+        "d": 70,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-coral",
+        "d": 138,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-perla",
+        "d": 142,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-tiara",
+        "d": 233,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "taurus0",
+        "d": 261,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-corona",
+        "d": 398,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-opalo",
+        "d": 398,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -3390,
+      null,
+      -17497
+    ],
+    "blocked": false,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 129,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "tel-lj-brillante.png",
+    "seen": {
+      "x": -3573,
+      "z": -15990,
+      "h": 150
+    },
+    "tri_alto": 1130306,
+    "sites": [
+      {
+        "k": "lj-elcondado",
+        "d": -189,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-plazamadeira",
+        "d": -174,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-rubi",
+        "d": -107,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-onix",
+        "d": -33,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-brillante",
+        "d": 2,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lajoya",
+        "d": 114,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "cartel-joya-1",
+        "d": 117,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-zafiro",
+        "d": 327,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -3379,
+      null,
+      -15714
+    ],
+    "blocked": false,
+    "calls": 101,
+    "triangles": 453449,
+    "geometries": 109,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-lj-bali.png",
+    "seen": {
+      "x": -2077,
+      "z": -15458,
+      "h": 150
+    },
+    "tri_alto": 1173634,
+    "sites": [
+      {
+        "k": "lj-pazin",
+        "d": -234,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": -194,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-elcondado",
+        "d": -62,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-bali",
+        "d": -56,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-design",
+        "d": -26,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-vicrieel",
+        "d": 147,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-torremar",
+        "d": 302,
+        "built": true,
+        "meshes": 6
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      -2094,
+      null,
+      -15613
+    ],
+    "blocked": false,
+    "calls": 99,
+    "triangles": 466711,
+    "geometries": 114,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-lj-paz.png",
+    "seen": null,
+    "tri_alto": 462854,
+    "sites": [
+      {
+        "k": "lj-pazin",
+        "d": -317,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": -277,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-vicrieel",
+        "d": -100,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-torremar",
+        "d": 2,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-bali",
+        "d": 106,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-elcondado",
+        "d": 206,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-design",
+        "d": 270,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-colegio",
+        "d": 300,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      -1793,
+      null,
+      -15602
+    ],
+    "blocked": false,
+    "calls": 98,
+    "triangles": 460830,
+    "geometries": 103,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-lj-torremar.png",
+    "seen": {
+      "x": -1384,
+      "z": -15639,
+      "h": 150
+    },
+    "tri_alto": 1121001,
+    "sites": [
+      {
+        "k": "lj-vicrieel",
+        "d": -306,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-torremar",
+        "d": -241,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-pazin",
+        "d": 29,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-paz",
+        "d": 69,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "lj-colegio",
+        "d": 292,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      -1367,
+      null,
+      -15473
+    ],
+    "blocked": false,
+    "calls": 95,
+    "triangles": 1119739,
+    "geometries": 98,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-cerrolajoya.png",
+    "seen": null,
+    "tri_alto": 946096,
+    "sites": [
+      {
+        "k": "lj-plazamadeira",
+        "d": 14,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-toreno",
+        "d": 233,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "lj-onix",
+        "d": 389,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 19,
+    "pos": [
+      -4450,
+      null,
+      -15490
+    ],
+    "blocked": false,
+    "calls": 45,
+    "triangles": 946780,
+    "geometries": 59,
+    "textures": 4,
+    "errors": []
+  },
+  {
+    "file": "tel-villadelrey.png",
+    "seen": {
+      "x": -4179,
+      "z": -19053,
+      "h": 150
+    },
+    "tri_alto": 209742,
+    "sites": [
+      {
+        "k": "lj-vr-reycarlos",
+        "d": -158,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-reyeduardo",
+        "d": -89,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-princesadiana",
+        "d": 11,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-reyarturo",
+        "d": 72,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-reinabeatriz",
+        "d": 174,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-opalo",
+        "d": 328,
+        "built": true,
+        "meshes": 6
+      }
+    ],
+    "load_s": 19,
+    "pos": [
+      -3807,
+      null,
+      -18869
+    ],
+    "blocked": false,
+    "calls": 103,
+    "triangles": 297841,
+    "geometries": 114,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-lj-plazatia.png",
+    "seen": {
+      "x": -3213,
+      "z": -18091,
+      "h": 89
+    },
+    "tri_alto": 516326,
+    "sites": [
+      {
+        "k": "lj-opalo",
+        "d": -170,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-quarzo",
+        "d": -170,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-plazatia",
+        "d": -118,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-ambar",
+        "d": 58,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-perla",
+        "d": 93,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-vivantino",
+        "d": 198,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "lj-turquesa",
+        "d": 216,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-vr-reinabeatriz",
+        "d": 236,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-platino",
+        "d": 266,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-murano",
+        "d": 299,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-vr-reycarlos",
+        "d": 341,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-vr-reyarturo",
+        "d": 345,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 20,
+    "pos": [
+      -3216,
+      null,
+      -18051
+    ],
+    "blocked": false,
+    "calls": 120,
+    "triangles": 485156,
+    "geometries": 128,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-taurus0.png",
+    "seen": {
+      "x": -3454,
+      "z": -17213,
+      "h": 70
+    },
+    "tri_alto": 476984,
+    "sites": [
+      {
+        "k": "lj-platino",
+        "d": -144,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-coral",
+        "d": -68,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-murano",
+        "d": -65,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-vivantino",
+        "d": -50,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "taurus0",
+        "d": -7,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "lj-ambar",
+        "d": 61,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-tiara",
+        "d": 109,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "lj-turquesa",
+        "d": 147,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-corona",
+        "d": 208,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-esmeralda",
+        "d": 239,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-diamante",
+        "d": 267,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "lj-quarzo",
+        "d": 356,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      -3475,
+      null,
+      -17221
+    ],
+    "blocked": false,
+    "calls": 117,
+    "triangles": 445472,
+    "geometries": 124,
+    "textures": 12,
+    "errors": []
+  }
+]
