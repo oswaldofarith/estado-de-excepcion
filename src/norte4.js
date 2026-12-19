@@ -259,7 +259,7 @@ export class Norte4 {
     if (N.joya) {
       const P = N.joya, px = -P.uz, pz = P.ux, d = P.w / 2 + 1.8;
       for (const s of [-1, 1]) this.post('joya' + s, P.x + px * d * s, P.z + pz * d * s, 2.6);
-      info('lajoya', 'La Joya', 'La urbanización de La Aurora (Daule), al bajar el puente Guayaquil–Daule. El mapa llega hasta su entrada.', P.x, P.z, 60, { short: 'La Joya' });
+      info('lajoya', 'La Joya', 'La urbanización de La Aurora (Daule), al bajar el puente Guayaquil–Daule: el arco de su entrada por el Vial 8.', P.x, P.z, 60, { short: 'La Joya' });
       north.site('lajoya', P.x, P.z, 20, () => this.joya(P));
     }
   }

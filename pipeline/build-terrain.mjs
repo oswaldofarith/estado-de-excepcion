@@ -40,6 +40,8 @@ const HILLS = [
   { key: 'miradornorte', name: 'Loma de Mirador del Norte', seed: [-2.13500, -79.91900], box: [-2.1430, -79.9250, -2.1180, -79.9080], T: 22 },
   { key: 'sanfelipe', name: 'Loma de San Felipe', seed: [-2.13000, -79.93000], box: [-2.1430, -79.9500, -2.1050, -79.9250], T: 22 },
   { key: 'cerroazul', name: 'Cerro Azul', seed: [-2.16560, -79.95760], box: [-2.1900, -79.9900, -2.1450, -79.9450], T: 22 },
+  // la loma larga entre La Rioja (La Aurora) y La Joya, al oeste del Vial 8 (pipeline/lajoya.mjs)
+  { key: 'cerrolajoya', name: 'Cerro entre La Rioja y La Joya', seed: [-2.05100, -79.92400], box: [-2.0600, -79.9290, -2.0340, -79.9180], T: 25 },
 ];
 const BASE = 4; // nivel de la ciudad en el modelo (calles a la orilla del río)
 const FEATHER = 130; // m en los que el cerro baja a cero fuera de su contorno

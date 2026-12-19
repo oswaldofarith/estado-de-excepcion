@@ -55,12 +55,16 @@ const inSamborondon = (x, z) => x > 900 && z > -14200 && z < -3300;
 const inViaCosta = (x, z) => x < -9000 && z > -2600 && z < 300;
 // La Aurora (Daule): Villa Italia y La Rioja, urbanizaciones cerradas de clase media (calles con nombres de ciudades)
 const inLaAurora = (x, z) => x > -6300 && x < -4500 && z > -16200 && z < -14000;
+// La Joya, Villa del Rey y sus vecinas de la Av. León Febres Cordero (Bali, El Condado, Vicrieel): clase media,
+// salvo las de nombre en RE_ALTO (Plaza Madeira, Volare)
+const inLaJoya = (x, z) => x > -5180 && x < -1050 && z > -19990 && z < -15000;
 const tierCache = new Map();
 export function tierOf(name, x, z, zone = zoneOf(name)) {
   if (zone === 'centro') return 'centro';
   if (zone === 'popular') return 'popular';
   if (inSamborondon(x, z) || inViaCosta(x, z)) return 'alto';
   if (inLaAurora(x, z)) return 'medio';
+  if (inLaJoya(x, z)) return name && RE_ALTO.test(name) ? 'alto' : 'medio';
   if (!name) return 'mixto';
   let t = tierCache.get(name);
   if (!t) { t = RE_ALTO.test(name) ? 'alto' : zone === 'norte' ? 'medio' : 'mixto'; tierCache.set(name, t); }

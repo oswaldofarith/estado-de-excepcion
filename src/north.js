@@ -29,6 +29,7 @@ import { Monumentos } from './monumentos.js';
 import { Penas } from './penas.js';
 import { Multicomercio } from './multicomercio.js';
 import { Aurora } from './aurora.js';
+import { LaJoya } from './lajoya.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -312,6 +313,9 @@ export class North {
     this.multicomercio = new Multicomercio(this, { sign, put, ccw });
     // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, sus muros, portadas y garitas (aurora.js)
     this.aurora = new Aurora(this, { sign, put, ccw });
+    // La Joya y Villa del Rey con sus etapas, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar, el
+    // Parque de la Paz y las plazas de la Av. León Febres Cordero (lajoya.js)
+    this.lajoya = new LaJoya(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

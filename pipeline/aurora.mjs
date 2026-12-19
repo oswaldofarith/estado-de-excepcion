@@ -47,7 +47,7 @@ export function auroraRings({ ways, wayRing }) {
   return out;
 }
 
-export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1 }) {
+export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras = true }) {
   const S = { etapas: [], gates: [], notes: [], spots: {} };
   const R2 = (v) => Math.round(v * 100) / 100;
   const segDist = (x, z, s) => {
@@ -204,15 +204,16 @@ export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing
     S[u] = { c: [r1(x / es.length), r1(z / es.length)] };
   }
   // el Redondel La Rioja (círculo de césped en OSM) y el parque junto al puente, donde se encuentran las dos urbanizaciones
+  // extras: el redondel y el parque de La Aurora (La Joya usa este mismo cálculo de muros y portadas sin ellos)
   const find = (id, re) => { let w = ways.get(id); if (!closed(w) || (re && !re.test((w.tags && w.tags.name) || ''))) w = re ? [...ways.values()].find((q) => q.tags && closed(q) && re.test(q.tags.name || '')) : null; return w; };
-  const rd = find(1591399893, /^Redondel La Rioja$/i);
+  const rd = extras && find(1591399893, /^Redondel La Rioja$/i);
   if (rd) {
     const ring = wayRing(rd), [x, z] = centroid(ring);
     let r = 0;
     for (const [px, pz] of ring) r = Math.max(r, Math.hypot(px - x, pz - z));
     S.redondel = { c: [r1(x), r1(z)], r: r1(r) };
   }
-  const pk = find(1293742297, null);
+  const pk = extras && find(1293742297, null);
   if (pk && pk.tags && pk.tags.leisure === 'park') { const [x, z] = centroid(wayRing(pk)); S.park = { c: [r1(x), r1(z)], p: flat(wayRing(pk)) }; }
   for (const e of S.etapas) if (!S.gates.some((g) => g.key === e.key)) S.notes.push(`${e.n}: sin entrada`);
   S.wallLen = Math.round(wallLen);
@@ -225,10 +226,12 @@ export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing
 // agregan a `ways`/`nodes` como si vinieran de OSM (ids negativos, highway=residential, aurora=inventada),
 // así el resto del pipeline las dibuja, las mete al grafo del tráfico y les pone casas al frente.
 // Se llama justo después de indexar OSM, antes de procesar calles y edificios.
-export function auroraStreets({ ways, nodes, P, unproj, pointInRing, centroid }) {
+// ringsOf: otra lista de contornos (La Joya y Villa del Rey usan esta misma cuadrícula); idBase: dónde empiezan los
+// ids negativos, para que dos llamadas no se pisen
+export function auroraStreets({ ways, nodes, P, unproj, pointInRing, centroid, ringsOf = auroraRings, idBase = -9.1e14 }) {
   const DRV = new Set(['residential', 'unclassified', 'living_street', 'tertiary', 'secondary', 'tertiary_link', 'secondary_link', 'service']);
   const SP = 40, CROSS = 130, INSET = 8; // separación de calles, de calles transversales y distancia al muro
-  const rings = auroraRings({ ways, wayRing: (w) => w.nodes.map(P).filter(Boolean).slice(0, w.nodes[0] === w.nodes[w.nodes.length - 1] ? -1 : undefined) });
+  const rings = ringsOf({ ways, wayRing: (w) => w.nodes.map(P).filter(Boolean).slice(0, w.nodes[0] === w.nodes[w.nodes.length - 1] ? -1 : undefined) });
   const inRing = (x, z, r) => pointInRing(x, z, r);
   const isDrive = (w) => w.tags && DRV.has(w.tags.highway) && !(w.tags.bridge && w.tags.bridge !== 'no') && !(w.tags.tunnel && w.tags.tunnel !== 'no') && w.tags.area !== 'yes';
   let X0 = Infinity, Z0 = Infinity, X1 = -Infinity, Z1 = -Infinity;
@@ -274,7 +277,7 @@ export function auroraStreets({ ways, nodes, P, unproj, pointInRing, centroid })
   };
   const crossesRing = (a, b, ring) => ring.some((p, i) => segCross(a, b, p, ring[(i + 1) % ring.length]));
 
-  let nid = -9.1e14, wid = -9.1e14;
+  let nid = idBase, wid = idBase;
   const out = [];
   const empty = rings.filter((E) => driveLen.get(E.key) < 40);
   // primero las que tienen una calle más cerca (las de adentro se conectan después a las ya trazadas)

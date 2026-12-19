@@ -266,6 +266,8 @@ const ZONES = [
   ['Los Vergeles', -2.0915, -79.9060, 560], ['Las Orquídeas', -2.0865, -79.9140, 480],
   // La Aurora (Daule): entre las etapas, donde OSM no tiene contorno
   ['Villa Italia (La Aurora)', -2.0597, -79.9322, 450], ['La Rioja (La Aurora)', -2.0515, -79.9333, 450],
+  // La Joya y Villa del Rey, y el cerro que las separa de La Rioja
+  ['Cerro entre La Rioja y La Joya', -2.0490, -79.9235, 350], ['La Joya', -2.0360, -79.9160, 650], ['Villa del Rey', -2.0230, -79.9190, 450],
   // la vía a Samborondón: El Batán, Ciudad Celeste e Isla Celeste
   ['Vía a Samborondón', -2.0980, -79.8730, 520], ['El Batán', -2.0745, -79.8710, 420],
   ['Ciudad Celeste', -2.0745, -79.8520, 650], ['Isla Celeste', -2.0795, -79.8370, 400],
