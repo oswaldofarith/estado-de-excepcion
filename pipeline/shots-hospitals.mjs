@@ -143,6 +143,8 @@ for (const size of ['pc', 'tel']) {
       await page.keyboard.press('KeyC');
       await page.waitForTimeout(1500);
       await page.screenshot({ path: `${out}/${size}-${key}-alto.png` });
+      await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC');
+      await page.waitForTimeout(300);
       // el mural del Hospital del Niño: el jugador se para al otro lado de la Av. Quito, frente al mosaico
       if (key === 'icaza') {
         const m = await page.evaluate(() => {
@@ -151,15 +153,13 @@ for (const size of ['pc', 'tel']) {
           if (site && site.obj) site.obj.traverse((o) => { if (o.userData.mural) mural = o; });
           if (!mural) return '';
           const p = mural.getWorldPosition(mural.position.clone()), nx = Math.sin(mural.rotation.y), nz = Math.cos(mural.rotation.y);
-          g.player.pos.x = p.x + nx * 34; g.player.pos.z = p.z + nz * 34;
+          g.player.pos.x = p.x + nx * 18; g.player.pos.z = p.z + nz * 18;
           return `mural en ${p.x.toFixed(0)},${p.y.toFixed(0)},${p.z.toFixed(0)} mirando ${nx.toFixed(2)},${nz.toFixed(2)}`;
         });
         check(size, 'mural del Hospital del Niño', !!m, m);
-        await page.waitForTimeout(5000);
+        await page.waitForTimeout(6000);
         await page.screenshot({ path: `${out}/${size}-icaza-mural.png` });
       }
-      await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC');
-      await page.waitForTimeout(300);
     }
     // mapa M: los hospitales con su H
     await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.vernaza; g.player.pos.x = q[0]; g.player.pos.z = q[1]; });
