@@ -140,6 +140,7 @@ export class Jobs {
   pay(amount, html) {
     this.wallet.add(amount);
     this.done++; this.earned += amount;
+    if (this.onPay) this.onPay(amount); // avance de la partida (main.js, save.js)
     this.say(html + (this.shift ? `<br><small>${this.touch() ? 'Toca «Trabajo»' : 'J'} para dejar el turno; la siguiente llamada llega en unos segundos.</small>` : ''), 6);
     this.clearJob();
     this.wait = 5;

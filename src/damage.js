@@ -196,6 +196,8 @@ export class Damage {
     const cx = clamp(ox * ch + oz * sh, -L, L), cz = clamp(-ox * sh + oz * ch, -W, W);
     let nx = hit.nx * ch + hit.nz * sh, nz = -hit.nx * sh + hit.nz * ch;
     const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+    // el carro propio recuerda sus golpes (en coordenadas del carro) para la partida guardada (save.js)
+    if (v.own) { const L2 = ud.dents || (ud.dents = []); L2.push([+cx.toFixed(3), +cz.toFixed(3), +nx.toFixed(3), +nz.toFixed(3), +sev.toFixed(3)]); if (L2.length > 24) L2.shift(); }
     const R = 0.75 + sev * 1.1, depth = 0.06 + sev * 0.34, cap = Math.min(0.55, W * 0.5);
     const cy = 0.65;
     for (let i = 0, j = 0; i < P.length; i += 3, j++) {
@@ -255,7 +257,7 @@ export class Damage {
       // vidrios que saltan
       const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
       const wx = v.pos.x + out * ch - cover.position.z * sh, wz = v.pos.z + out * sh + cover.position.z * ch;
-      for (let i = 0; i < (this.lowSpec ? 4 : 7); i++) {
+      for (let i = 0; i < (this.quiet ? 0 : this.lowSpec ? 4 : 7); i++) {
         const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3;
         const glass = which === 'f' ? [0.85, 0.92, 1] : [1, 0.25, 0.2];
         this.sparks.emit(wx, v.y + cover.position.y, wz, Math.cos(a) * sp, 2 + Math.random() * 2, Math.sin(a) * sp, 0.22, 0, 0.5 + Math.random() * 0.4, glass[0], glass[1], glass[2], 0.9, 1.5, 12);
@@ -364,18 +366,7 @@ export class Damage {
       this.sparks.emit(x, y + 0.5, z, Math.cos(a) * sp, 4 + Math.random() * 9, Math.sin(a) * sp, 0.45, -0.3, 0.6 + Math.random() * 0.8, 1, 0.7, 0.3, 1, 0.8, 14);
     }
     this.puff(x, y + 1, z, this.lowSpec ? 10 : 18, 2.4, 0.1, 0.09, 0.08, 0.7);
-    // la carcasa queda negra, sin luces
-    const body = v.mesh && v.mesh.userData.body;
-    if (body) {
-      body.userData.liveMat = body.material;
-      body.material = charMat;
-      body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
-      for (const c of body.userData.hidden) c.visible = false;
-    }
-    if (v.mesh.userData.beam) v.mesh.userData.beam.visible = false;
-    v.lightsOut = true;
-    v.burnt = true;
-    v.vel.x = 0; v.vel.z = 0;
+    this.char(v);
     // la onda empuja y daña lo que está cerca (otro carro puede terminar ardiendo también)
     for (const o of vehicles) {
       if (o === v) continue;
@@ -389,6 +380,55 @@ export class Damage {
     if (this.onEvent) this.onEvent('boom', v, Math.hypot(player.pos.x - x, player.pos.z - z));
   }
 
+  // la carcasa queda negra, sin luces
+  char(v) {
+    const body = v.mesh && v.mesh.userData.body;
+    if (body && !body.userData.liveMat) {
+      body.userData.liveMat = body.material;
+      body.material = charMat;
+      body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
+      for (const c of body.userData.hidden) c.visible = false;
+    }
+    if (v.mesh && v.mesh.userData.beam) v.mesh.userData.beam.visible = false;
+    v.lightsOut = true;
+    v.burnt = true;
+    v.vel.x = 0; v.vel.z = 0;
+  }
+
+  // ---------- partida guardada (save.js) ----------
+  // lo que hay que guardar del daño de un carro (el propio)
+  snapshot(v) {
+    const body = v.mesh && v.mesh.userData.body;
+    const burnt = !!(v.burnt || v.fire);
+    return {
+      damage: burnt ? 1 : Math.round((v.damage || 0) * 1000) / 1000, dead: burnt || !!v.dead, burnt,
+      pull: v.pull || 0, dents: (body && body.userData.dents ? body.userData.dents.slice() : []),
+      broken: body && body.userData.broken ? { f: body.userData.broken.f.slice(), b: body.userData.broken.b.slice() } : null,
+    };
+  }
+  // al retomar la partida: las mismas abolladuras, luces rotas, volante torcido o la carcasa quemada
+  restore(v, c) {
+    if (!c) return;
+    const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
+    this.quiet = true;
+    v.damage = 0; // los golpes se repiten en orden; las luces rotas se ponen después, tal como estaban
+    for (const [cx, cz, nx, nz, sev] of c.dents || []) {
+      const hit = { x: v.pos.x + cx * ch - cz * sh, z: v.pos.z + cx * sh + cz * ch, nx: nx * ch - nz * sh, nz: nx * sh + nz * ch };
+      this.dent(v, hit, sev, true);
+    }
+    const body = v.mesh && v.mesh.userData.body;
+    if (body && c.broken) {
+      for (const w of ['f', 'b']) for (const s of [0, 1]) {
+        const now = body.userData.broken && body.userData.broken[w][s];
+        if (c.broken[w] && c.broken[w][s] && !now) this.breakLights(v, body, w, s ? 1 : -1, 0);
+      }
+    }
+    this.quiet = false;
+    v.damage = c.damage || 0; v.dead = !!c.dead; v.pull = c.pull || 0;
+    if (v.dead) v.willBurn = false; // ya pasó lo que tenía que pasar
+    if (c.burnt) { v.damage = 1; v.dead = true; this.char(v); }
+  }
+
   // el carro sale de la escena: se libera su copia abollada y se vuelve a la geometría compartida
   release(v) {
     const body = v.mesh && v.mesh.userData.body;
@@ -400,7 +440,7 @@ export class Damage {
       ud.dentGeo.dispose();
       ud.dentGeo = null; ud.origGeo = null; ud.orig = null;
     }
-    ud.broken = null;
+    ud.broken = null; ud.dents = null;
     if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; }
     if (ud.hidden) { for (const c of ud.hidden) c.visible = true; ud.hidden = null; }
     this.dented.delete(v);
