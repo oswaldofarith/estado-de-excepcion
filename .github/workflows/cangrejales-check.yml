@@ -1,0 +1,49 @@
+name: Bulevar de los cangrejales (prueba)
+
+# Prueba del Bulevar de Los Sauces: armado en Node (pipeline/smoke-cangrejales.mjs) y capturas de la rama cangrejales,
+# de día y de noche, en computadora y teléfono. Quedan en «capturas-cangrejales».
+on:
+  workflow_dispatch:
+  push:
+    branches: [cangrejales]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cangrejales-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Armado del bulevar en Node
+        run: node pipeline/smoke-cangrejales.mjs | tee smoke-cangrejales.txt
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE=http://localhost:4173/ node pipeline/shots-cangrejales.mjs capturas
+      - name: Guardar capturas en la rama capturas-cangrejales
+        if: always()
+        run: |
+          mkdir -p capturas
+          cp smoke-cangrejales.txt capturas/ 2>/dev/null || true
+          cd capturas
+          git init -q -b capturas-cangrejales
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-cangrejales

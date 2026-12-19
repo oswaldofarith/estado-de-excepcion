@@ -17,8 +17,8 @@ import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js
 import { heightAt } from './terrain.js';
 import { NIGHT } from './fx.js';
 
-const hash = (x, z, k = 0) => Math.abs(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453) % 1;
-function rng(seed) { let k = Math.floor(seed * 2147483646) + 1; return () => ((k = (k * 16807) % 2147483647) / 2147483647); }
+export const hash = (x, z, k = 0) => Math.abs(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453) % 1;
+export function rng(seed) { let k = Math.floor(seed * 2147483646) + 1; return () => ((k = (k * 16807) % 2147483647) / 2147483647); }
 
 // ---------------- cuánto barrio hay en cada lugar ----------------
 const UPSCALE = /Urdesa|Kennedy|Ceibos|Puerto Azul|Ciudad del Río|Puerto Santa Ana|Santa Cecilia|Los Olivos|Belo Horizonte|Bosques|Entre Ríos|Puntilla|Castellana|Samborond|Villa Club|La Joya|Mocolí|Laguna|Lago|Torres del Salado|Colinas de los Ceibos/i;
@@ -96,13 +96,13 @@ export const N_GRAF = GRAF.length;
 const NOTICES = GRAF.map((g, i) => (g.k === 'notice' ? i : -1)).filter((i) => i >= 0);
 const ART = GRAF.map((g, i) => (g.k !== 'notice' ? i : -1)).filter((i) => i >= 0);
 
-const FONTS = {
+export const FONTS = {
   brush: '"Marker Felt", "Chalkboard SE", "Comic Sans MS", "Segoe Print", cursive',
   block: 'Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif',
   serif: 'Georgia, "Times New Roman", serif',
 };
 // letras pintadas a mano: cada una un poco torcida, con su contorno
-function handText(g, text, cx, cy, maxW, size, fg, outline, rnd, font, weight = 'bold') {
+export function handText(g, text, cx, cy, maxW, size, fg, outline, rnd, font, weight = 'bold') {
   g.font = `${weight} ${size}px ${font}`;
   let w = g.measureText(text).width || size * text.length * 0.6;
   if (w > maxW) { size *= maxW / w; g.font = `${weight} ${size}px ${font}`; w = maxW; }
@@ -122,7 +122,7 @@ function handText(g, text, cx, cy, maxW, size, fg, outline, rnd, font, weight = 
   }
 }
 // dibujitos pintados a mano (sin logos)
-function icon(g, kind, x, y, s, rnd) {
+export function icon(g, kind, x, y, s, rnd) {
   g.save();
   g.translate(x, y);
   g.lineCap = 'round'; g.lineJoin = 'round';
@@ -195,7 +195,7 @@ function icon(g, kind, x, y, s, rnd) {
   g.restore();
   void rnd;
 }
-function weather(g, x, y, w, h, rnd, n = 26) {
+export function weather(g, x, y, w, h, rnd, n = 26) {
   // pintura gastada: manchas claras y oscuras, chorreados
   for (let k = 0; k < n; k++) {
     g.fillStyle = rnd() < 0.5 ? `rgba(255,255,255,${0.05 + rnd() * 0.08})` : `rgba(40,30,20,${0.04 + rnd() * 0.07})`;
@@ -698,8 +698,8 @@ function addPoles(roads, env) {
 // Cada tipo es una sola geometría (persona + carretilla) con colores por vértice; la camisa, la piel
 // y la sombrilla se pintan por instancia (atributo aTint: 1 camisa, 2 piel, 3 sombrilla).
 const S = 1.45; // las personas se dibujan más grandes para leerse desde la cámara alta (como crowd.js)
-function tinted(b, tint, geo, m, color, t) { const s = b.count; b.addGeometry(geo, m, color); for (let i = s; i < b.count; i++) tint[i] = t; }
-function person(b, tint, opts = {}) {
+export function tinted(b, tint, geo, m, color, t) { const s = b.count; b.addGeometry(geo, m, color); for (let i = s; i < b.count; i++) tint[i] = t; }
+export function person(b, tint, opts = {}) {
   const P = (x, y, z, sx, sy, sz) => M(x * S, y * S, z * S, sx * S, sy * S, sz * S);
   const pants = opts.pants || '#2b2d42';
   for (const z of [-0.12, 0.12]) {
@@ -799,12 +799,12 @@ const KINDS = [
   } },
 ];
 export const VENDOR_KINDS = KINDS.map((k) => k.key);
-const SHIRTS = ['#f4f1e8', '#2d7dd2', '#f2c14e', '#e15554', '#3bb273', '#7768ae', '#ff9f1c', '#ffffff', '#1d3557', '#e84a8a', '#5bc0eb', '#9bc53d', '#f5c400', '#1e4fa3', '#d9d4c5', '#444b55'];
-const SKINS = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52', '#9a6240'];
+export const SHIRTS = ['#f4f1e8', '#2d7dd2', '#f2c14e', '#e15554', '#3bb273', '#7768ae', '#ff9f1c', '#ffffff', '#1d3557', '#e84a8a', '#5bc0eb', '#9bc53d', '#f5c400', '#1e4fa3', '#d9d4c5', '#444b55'];
+export const SKINS = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52', '#9a6240'];
 const UMB = ['#e63946', '#2d7dd2', '#f4d35e', '#3bb273', '#ff9f1c', '#e84a8a', '#7768ae'];
 const _col = new THREE.Color();
 
-function vendorMaterial() {
+export function vendorMaterial() {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = 'attribute float aTint;\nattribute vec3 aShirt;\nattribute vec3 aSkin;\nattribute vec3 aUmb;\n' + sh.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
@@ -907,9 +907,11 @@ const RANK = { trunk: 3, primary: 3, secondary: 2, tertiary: 1.6, residential: 1
 // arma todo lo de un chunk (sin escena: también lo usa la prueba en Node)
 export function decorateChunk(d, box, env0) {
   const env = { ...env0, box, deco: new Builder(), signs: new Builder(), lines: [], shopsAt: [] };
-  const inB = buildingIndex(d.buildings || []), ok = env0.isFree;
-  env.free = ok ? (x, z, r) => inB(x, z, r) && ok(x, z) : inB;
-  const stats = decorateBuildings(env0.gen || [], env);
+  const inB = buildingIndex(d.buildings || []), ok = env0.isFree, skip = env0.skip;
+  const free0 = ok ? (x, z, r) => inB(x, z, r) && ok(x, z) : inB;
+  // skip: lugares hechos a mano (el bulevar de los cangrejales) donde no van tiendas, postes ni vendedores
+  env.free = skip ? (x, z, r) => !skip(x, z) && free0(x, z, r) : free0;
+  const stats = decorateBuildings(skip ? (env0.gen || []).filter((g) => !skip(g.cx, g.cz)) : env0.gen || [], env);
   stats.poles = addPoles((d.roads || []).filter((r) => !r.u && !r.e), env);
   const spots = placeVendors(d, env);
   stats.vendors = spots.length;
@@ -958,6 +960,7 @@ export class Barrio {
     const q = this.world.facadeQ ?? 1;
     const { deco, signs, lines, spots, shops } = decorateChunk(d, box, {
       flat: box.flat, bulbs: box.bulbs, hfn: box.hfn, gen: box.gen, isFree: box.isFree, q, level: (x, z) => this.level(x, z),
+      skip: this.world.barrioSkip ? (x, z) => this.world.barrioSkip(x, z) : null,
     });
     if (!deco.empty) {
       const m = new THREE.Mesh(deco.build(), decalMaterial());

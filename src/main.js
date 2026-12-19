@@ -26,6 +26,7 @@ import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge, edgesNear } from './graph.js';
 import { Look, patchTree } from './look.js';
 import { Barrio } from './barrio.js';
+import { Cangrejales } from './cangrejales.js';
 import { Wallet, money$, round2 } from './economy.js';
 import { Fuel } from './fuel.js';
 import { Jobs } from './jobs.js';
@@ -81,7 +82,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, fuelSt, jobs, missions, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, cangrejales, fuelSt, jobs, missions, ownCar = null, startHome = false;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
@@ -118,6 +119,8 @@ async function boot() {
   });
   // vida de barrio: rótulos pintados, grafitis, postes con cables y vendedores ambulantes (antes de la precarga)
   barrio = new Barrio(scene, world, { lowSpec });
+  // el Bulevar de Los Sauces, la zona de los cangrejales (Av. Isidro Ayora junto a Sauces 6; ?en=cangrejales)
+  cangrejales = new Cangrejales(scene, world, traffic, landmarks, { lowSpec, sound, Vehicle, carType: randomModelType, renderer });
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
   police = new Police(scene, world, traffic, landmarks, lowSpec);
   await police.load();
@@ -191,6 +194,13 @@ async function boot() {
     spawn.x += nx * (e.w / 2 + 1.8); spawn.z += nz * (e.w / 2 + 1.8);
     const car = ownAt(spawn.x - nx * 3.1, spawn.z - nz * 3.1, Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x));
     car.pos.x += Math.cos(car.heading) * 2.5; car.pos.z += Math.sin(car.heading) * 2.5; car.sync();
+  }
+  // lugares que dicen exactamente dónde aparecer, hacia dónde mirar y dónde queda el carro (cangrejales.js)
+  const ex = at && !resume && landmarks.exact && landmarks.exact[at];
+  if (ex) {
+    spawn.x = ex.x; spawn.z = ex.z;
+    if (ex.face) face = ex.face;
+    if (ownCar && ex.car) { ownCar.pos.x = ex.car.x; ownCar.pos.z = ex.car.z; ownCar.heading = ex.car.h; ownCar.sync(); }
   }
   // partida guardada: el Deepal donde lo dejaste, con su color, su batería y sus golpes
   if (resume && saved.car) {
@@ -532,6 +542,7 @@ function frame(now) {
   player.update(dt);
   traffic.update(dt, player);
   barrio.update(dt, player.pos.x, player.pos.z);
+  cangrejales.update(dt, player.pos.x, player.pos.z, { vehicle: player.vehicle });
   police.update(dt, player);
   fire.update(dt, player);
   ambulances.update(dt, player);
@@ -651,4 +662,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, wallet, get fuel() { return fuelSt; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
