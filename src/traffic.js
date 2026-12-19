@@ -10,7 +10,7 @@ import { CityLife } from './citylife.js';
 import { metroCircles } from './metrobus.js';
 import { trailerShare } from './trailer.js';
 import { garbageTarget } from './garbage.js';
-import { randomModelType, releaseCarMesh } from './carmodels.js';
+import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -369,6 +369,7 @@ export class Traffic {
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer = 0.35;
+      updateCarLods(this.vehicles, px, pz);
       const ai = this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length;
       if (ai < maxCars) this.spawnCar(px, pz);
       if (this.peds.length < maxPeds) { this.spawnPed(px, pz); this.spawnPed(px, pz); }

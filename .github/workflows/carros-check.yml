@@ -1,0 +1,53 @@
+name: Modelos de carros (prueba)
+
+# Prueba de los modelos de carros: en Node (medidas, triángulos de cerca y de lejos, colores, aceleración)
+# y capturas en Chromium sin pantalla: hojas con todos los modelos y la vista del juego de día y de noche.
+# Las capturas y el resumen quedan en la rama «capturas-carros».
+on:
+  workflow_dispatch:
+  push:
+    branches: [carros]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carros-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Modelos de carros (Node)
+        run: node pipeline/smoke-cars.mjs
+      - name: Manejo y daño (Node)
+        run: node pipeline/smoke-drive.mjs
+      - name: Policía (Node)
+        run: node pipeline/smoke-police.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Hojas de modelos y vista del juego
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-cars.mjs capturas
+      - name: Guardar capturas en la rama capturas-carros
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-carros
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-carros

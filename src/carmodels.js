@@ -233,9 +233,10 @@ export function releaseCarMesh(v) {
   const e = bodies.get(key);
   if (!e) return;
   e.n--;
-  if (e.n <= 0 && bodies.size > 48 && body.geometry === e.g) {
+  if (e.n <= 0 && bodies.size > 48 && (body.geometry === e.g || body.geometry === e.gf)) {
     bodies.delete(key);
     e.g.dispose();
+    if (e.gf) e.gf.dispose();
   }
 }
 // pintar un carro de otro color (gasolinera): cambia su carrocería por la compartida de ese color.
@@ -254,6 +255,25 @@ export function repaintCar(v, color) {
   v.paint = color;
   return true;
 }
+// Nivel de detalle: los carros a más de ~70 m del jugador usan su versión liviana (el mismo contorno,
+// sin parrilla, manillas ni rayos de los aros). Se revisa unas veces por segundo desde traffic.js.
+// Un carro abollado se queda con su geometría (la abolladura es una copia de la de cerca).
+const FAR_IN = 75, FAR_OUT = 65;
+export function updateCarLods(vehicles, px, pz) {
+  for (const v of vehicles) {
+    const t = v.t, body = v.mesh && v.mesh.userData.body;
+    if (!t || !t.model || !body || body.userData.dentGeo) continue;
+    const e = bodies.get(body.userData.key);
+    if (!e) continue;
+    const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
+    const far = v.driver !== 'player' && (body.geometry === e.gf ? d > FAR_OUT : d > FAR_IN);
+    if (far) {
+      if (!e.gf) e.gf = buildCarBody(t.model, colorOfKey(body.userData.key, t), t.taxi, t.livery, true);
+      if (body.geometry !== e.gf) body.geometry = e.gf;
+    } else if (body.geometry !== e.g) body.geometry = e.g;
+  }
+}
+function colorOfKey(key, t) { return t.taxi ? TAXI : key.slice(t.model.id.length, t.model.id.length + 7); }
 export function carModelStats() { return { geos: bodies.size, models: MODELS.length }; }
 
 // lo que se le dice al jugador al subirse
