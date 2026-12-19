@@ -9,6 +9,7 @@ import { Crowd, randomLook, stepWalk } from './crowd.js';
 import { CityLife } from './citylife.js';
 import { metroCircles } from './metrobus.js';
 import { trailerShare } from './trailer.js';
+import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 
@@ -33,6 +34,7 @@ export class Traffic {
     this.scaleTimer = 0;
     const cap = opts.peds + (opts.park ?? 20) + 60; // y la gente de andenes y paradas
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
+    this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
   }
 
@@ -77,13 +79,22 @@ export class Traffic {
     }
     if (!e) return;
     const forward = e.oneway || Math.random() < 0.5;
-    const from = forward ? e.a : e.b, to = forward ? e.b : e.a;
+    let from = forward ? e.a : e.b, to = forward ? e.b : e.a;
     // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus
-    // cerca del puerto, en la 25 de Julio y en la Perimetral pasan muchos tráileres con contenedor
-    const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
-    let type = Math.random() < tr ? (Math.random() < 0.7 ? 'trailer40' : 'trailer20') : e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
+    // los tráileres y camiones con cajón van por sus rutas, de La Aurora y la vía a Daule por la Perimetral a los
+    // puertos y de vuelta (carga.js); con datos viejos, sin esas rutas, aparecen como antes en la 25 de Julio y la Perimetral
+    let type = null, plan = null;
+    if (graph.cargo) {
+      if (Math.random() < cargoShare(e) && this.vehicles.filter((o) => o.cargo).length < this.maxCargo && (plan = cargoPlan(e))) {
+        from = plan.from; to = plan.to; type = plan.type;
+      }
+    } else {
+      const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
+      if (Math.random() < tr) type = Math.random() < 0.7 ? 'trailer40' : 'trailer20';
+    }
+    if (!type) type = e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
-    if (!e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
+    if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -95,6 +106,7 @@ export class Traffic {
     const v = new Vehicle(this.world, type, x, z, Math.atan2(dz, dx));
     v.driver = 'ai';
     v.ai = { from, to, edge: e, lane, speed: 6, stuck: 0 };
+    if (plan) v.cargo = { g: plan.g };
     this.pickNext(v);
     this.addVehicle(v);
   }
@@ -103,14 +115,17 @@ export class Traffic {
     const ai = v.ai;
     const din = Math.atan2(ai.to.z - ai.from.z, ai.to.x - ai.from.x);
     const opts = ai.to.edges.filter((e) => e !== ai.edge && e.drive && !e.steps && (!e.oneway || e.a === ai.to));
-    let next = null;
-    if (opts.length) {
+    // el tráiler sigue su ruta hacia el puerto o hacia la salida (carga.js)
+    let next = v.cargo ? cargoNext(v, ai) || null : null;
+    if (next) { /* ya eligió */ } else if (opts.length) {
       // prefiere seguir derecho
       let total = 0;
       const w = opts.map((e) => {
         const other = e.a === ai.to ? e.b : e.a;
         const d = Math.abs(angDiff(din, Math.atan2(other.z - ai.to.z, other.x - ai.to.x)));
         let wt = (d < 0.5 ? 4 : d < 1.9 ? 1.2 : 0.1) * (e.major ? 1.5 : 1) * (e.t === 'service' ? 0.2 : 1);
+        // los tráileres y camiones grandes no se meten a las calles de barrio
+        if (v.t.cargo && /residential|living_street|service|unclassified/.test(e.t)) wt *= 0.05;
         // los buses de la Metrovía siguen derecho por las avenidas troncales, hacia la próxima estación
         if (v.metro) wt *= (d < 0.5 ? 3 : 0.4) * (e.major ? 2 : 0.15) * this.life.edgeWeight(ai.to, Math.atan2(other.z - ai.to.z, other.x - ai.to.x));
         // la camioneta que escapa (missions.js) prefiere las calles que la alejan de quien la sigue
@@ -151,13 +166,22 @@ export class Traffic {
 
   updateAI(v, dt, player) {
     const ai = v.ai;
+    // el tráiler que llegó al final del mapa no desaparece a la vista: se queda parado ahí hasta que lo dejas atrás
+    if (v.parked) {
+      if (!player || Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z) > 160) return false;
+      return this.moveAI(v, dt, player, v.pos.x + Math.cos(v.heading) * 5, v.pos.z + Math.sin(v.heading) * 5, 0);
+    }
     let dx = ai.wp.x - v.pos.x, dz = ai.wp.z - v.pos.z;
     let dist = Math.hypot(dx, dz);
     // pasó el cruce: también cuenta si va corrido a un lado (el bus que entra a la estación)
     const ex = ai.to.x - ai.from.x, ez = ai.to.z - ai.from.z, el = Math.hypot(ex, ez) || 1;
     const past = ((v.pos.x - ai.to.x) * ex + (v.pos.z - ai.to.z) * ez) / el;
     if (dist < 2.6 || (dist < 8 && (dx * Math.cos(v.heading) + dz * Math.sin(v.heading)) < 0) || (past > -1 && dist < 22)) {
-      if (!this.advance(v)) return false;
+      if (!this.advance(v)) {
+        if (!v.t.cargo || !player || Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z) > 160) return false;
+        v.parked = true;
+        return this.moveAI(v, dt, player, v.pos.x + Math.cos(v.heading) * 5, v.pos.z + Math.sin(v.heading) * 5, 0);
+      }
       dx = ai.wp.x - v.pos.x; dz = ai.wp.z - v.pos.z; dist = Math.hypot(dx, dz);
     }
     let target = v.metro ? (ai.edge.major ? 11 : 7) : ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
@@ -165,6 +189,8 @@ export class Traffic {
     if (dist < 16 && ai.turn > 0.6) target = Math.min(target, (v.metro ? 3.5 : 5) + (dist / 16) * 4);
     // el recolector va despacio y se para a recoger
     if (v.t.garbage) target = garbageTarget(v, dt, dist, target);
+    // el tráiler que llegó al puerto o al patio espera un rato (carga o descarga) antes de volver
+    if (v.cargo && cargoHold(v, ai, dist, dt)) target = 0;
     // el bus de la Metrovía se arrima al andén y se detiene
     let tx = ai.wp.x, tz = ai.wp.z;
     if (v.metro) {
@@ -212,7 +238,7 @@ export class Traffic {
     v.pos.x += v.vel.x * dt; v.pos.z += v.vel.z * dt;
     v.steerVis = angDiff(v.heading, want) * 0.8;
     // detenido sin querer (el bus parado en el andén no cuenta)
-    ai.stuck = ai.speed < 0.3 && !(v.dock && v.dock.st === 'dwell') && !(ai.pick > 0) ? ai.stuck + dt : 0;
+    ai.stuck = ai.speed < 0.3 && !(v.dock && v.dock.st === 'dwell') && !(ai.pick > 0) && !(v.cargo && v.cargo.dwell > 0) && !v.parked ? ai.stuck + dt : 0;
     v.sync();
     return true;
   }
@@ -399,8 +425,9 @@ export class Traffic {
       }
       if (v.driver === 'ai') {
         const alive = v.route ? this.life.driveRoute(v, dt, player) : this.updateAI(v, dt, player);
-        // los carros de una misión (v.keep) no desaparecen por estar lejos o trabados
-        if (!alive || (!v.keep && (d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > 60)))) this.removeVehicle(v);
+        // los carros de una misión (v.keep) no desaparecen por estar lejos o trabados; los tráileres trabados (en la
+        // fila del puerto o detrás de uno parado al final del mapa) solo cuando ya no se ven
+        if (!alive || (!v.keep && (d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > (v.t.cargo ? 160 : 60))))) this.removeVehicle(v);
       } else if (v.driver === null) {
         if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);

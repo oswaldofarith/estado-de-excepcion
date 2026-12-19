@@ -22,6 +22,7 @@ import { costa } from './costa.mjs';
 import { celeste } from './celeste.mjs';
 import { samborondon } from './samborondon.mjs';
 import { perimetral, perimetralNoFill } from './perimetral.mjs';
+import { carga } from './carga.mjs';
 import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
 import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
@@ -1649,6 +1650,12 @@ console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitar
   for (const [k, b64] of mg.masks) getChunk(k).mg = b64;
   console.log('manglar:', mg.sources, 'polígonos,', mg.cells, 'celdas en', mg.masks.size, 'chunks');
 }
+
+// los tráileres y camiones de carga: sus rutas por la Perimetral hasta los puertos, los patios de contenedores y
+// la fila en la entrada de cada puerto (pipeline/carga.mjs; va al final, cuando ya están todas las calles)
+places.carga = carga({ ways, proj, wayRing, flat, centroid, pointInRing, chunks, r1 });
+console.log('Carga:', places.carga.stats.marked, 'vértices con ruta en', places.carga.stats.records, 'tramos;', places.carga.depots.map((d) => d.n + ' ' + d.blocks.length).join(', '),
+  '; filas', places.carga.queues.map((q) => q.k + ' ' + q.s.length).join(', '), '; ocultos', places.carga.hide.length, places.carga.notes);
 
 for (const m of places.malls) if (m.area) m.fp = freeRect(m.area);
 if (places.terminal) places.terminalFp = freeRect(places.terminal);

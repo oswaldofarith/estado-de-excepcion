@@ -7,6 +7,7 @@ export const graph = {
   nodes: new Map(), // key -> {x,z,edges:[]}
   count: 0, // aristas vivas {a,b,len,w,t,name,oneway,drive,major}
   cells: new Map(), // índice espacial de aristas (celdas de 30 m)
+  cargo: false, // los datos traen las rutas de los tráileres (carga.js)
 };
 const CELL = 30;
 const ck = (i, j) => i * 100003 + j;
@@ -23,6 +24,14 @@ export function addRoads(chunkKey, roads) {
   seen.set(chunkKey, mine);
   for (const r of roads) {
     const drive = DRIVE.has(r.t);
+    // por donde pasan los tráileres: la distancia a los puertos y a las salidas en cada vértice (carga.js)
+    if (r.f) graph.cargo = true;
+    // (cuatro valores por vértice: a los dos grupos de puertos y a las salidas de la vía a Daule y de La Aurora)
+    if (r.f) for (let i = 0, s = r.f.length / (r.p.length / 2), k = 0; i < r.p.length; i += 2, k += s) {
+      const f = r.f.slice(k, k + s);
+      if (f.every((x) => x < 0)) continue;
+      nodeFor(r.p[i], r.p[i + 1]).f = f;
+    }
     for (let i = 0; i < r.p.length - 2; i += 2) {
       const a = nodeFor(r.p[i], r.p[i + 1]);
       const b = nodeFor(r.p[i + 2], r.p[i + 3]);

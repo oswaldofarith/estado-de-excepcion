@@ -8,6 +8,8 @@
 
 // la zona: de la Prosperina (sur) a Pascuales y el puente Vicente Rocafuerte (norte), de la Casuarina al cruce
 // con la Narcisa de Jesús
+import { isDepot } from './carga.mjs';
+
 export const PERI_ZONE = { south: -2.1420, west: -79.9600, north: -2.0440, east: -79.9150 };
 const IND = (t) => t && (t.landuse === 'industrial' || t.man_made === 'works' || t.industrial || t.power === 'plant' || t.power === 'substation' || t.man_made === 'wastewater_plant');
 
@@ -224,6 +226,8 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
     const taken = [];
     let n = 0;
     for (const c of cands) {
+      // los patios de contenedores los arma carga.mjs (bloques de contenedores apilados, no galpones)
+      if (isDepot(c.id, c.t)) continue;
       const [cx, cz] = centroid(c.r);
       // un lote dentro de otro (la planta dentro del predio): se queda el grande, con el nombre del chico si el grande no tiene
       const par = taken.find((o) => pointInRing(cx, cz, o.r));

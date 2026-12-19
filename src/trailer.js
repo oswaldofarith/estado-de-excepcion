@@ -1,7 +1,11 @@
-// Tráileres con contenedor (diseño propio, formas simplificadas, sin marcas): el cabezal con su
-// cabina alta y el tanque de combustible, y la plataforma con un contenedor de 40 o de 20 pies que
-// sigue al cabezal desde la quinta rueda, como el cuerpo trasero del bus articulado.
-// Circulan mucho cerca del Puerto Marítimo, en la Av. 25 de Julio y en la Perimetral (traffic.js).
+// Tráileres y camiones de carga (diseño propio, formas simplificadas, sin marcas ni logos):
+// - el cabezal, de cabina alta plana (cabover) o trompudo, con el capó largo adelante, los escapes y el tanque de
+//   combustible;
+// - la plataforma con un contenedor de 40 o de 20 pies (trailer40, trailer20) o el furgón cerrado de 13 m
+//   (trailerVan), que sigue al cabezal desde la quinta rueda, como el cuerpo trasero del bus articulado;
+// - el camión con cajón (camion): de una pieza, con el cajón metálico cerrado o de estacas con la lona encima.
+// Circulan por la Perimetral, la vía a Daule y la 25 de Julio hacia los puertos (carga.js decide por dónde) y se
+// ven estacionados en los patios de contenedores (rigInto los dibuja quietos, en la misma geometría del patio).
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
@@ -10,14 +14,28 @@ import { headMat, tailMat, beamMat } from './fx.js';
 
 const LC = 6.4; // cabezal
 const W = 2.5;
-const CAB = ['#c0392b', '#f4f4f0', '#1f5fae', '#2c3e50', '#e67e22', '#27ae60', '#7f8c8d'];
+const CAB = ['#c0392b', '#f4f4f0', '#1f5fae', '#2c3e50', '#e67e22', '#27ae60', '#7f8c8d', '#f2c230', '#8e1b1b', '#e8e8e2'];
 // contenedores: colores parecidos a los de las navieras, sin nombres ni logos
 export const BOX_COLORS = ['#b3392e', '#2f5f8f', '#e0a526', '#3f7d4f', '#8a8f94', '#d9d6cc', '#6b3f2a', '#1f7a8c', '#c7652a', '#4b4f8a'];
-const KINDS = { trailer40: 12.2, trailer20: 6.1 };
+// furgones y cajones: casi todos blancos o de aluminio
+const VAN_COLORS = ['#f2f2ee', '#f2f2ee', '#d8dcdf', '#c9ced2', '#e9e6dc', '#2f5f8f', '#8a2b2b'];
+const KINDS = { trailer40: 12.2, trailer20: 6.1, trailerVan: 13.2 };
 const HITCH = LC / 2 - 1.4; // la quinta rueda queda sobre el eje de atrás del cabezal
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
+
+// Las piezas se arman con un "kit" que pone cada caja en el Builder, sola (para el vehículo que anda) o con la
+// posición y el giro de un tráiler estacionado en un patio (para la geometría fija del patio).
+const _T = new THREE.Matrix4();
+class Kit {
+  constructor(b, Wm = null) { this.b = b; this.W = Wm; }
+  m(x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) { const m = M(x, y, z, sx, sy, sz, ry, rx, rz); return this.W ? _T.multiplyMatrices(this.W, m) : m; }
+  box(x, y, z, sx, sy, sz, col, ry = 0) { this.b.addGeometry(PRIM.box, this.m(x, y, z, sx, sy, sz, ry), col); }
+  cyl(x, y, z, sx, sy, sz, col, ry = 0, rx = 0, rz = 0, prim = PRIM.cyl8) { this.b.addGeometry(prim, this.m(x, y, z, sx, sy, sz, ry, rx, rz), col); }
+  wheel(x, z) { this.cyl(x, 0.52, z, 1.04, 0.34, 1.04, '#1a1a1a', 0, Math.PI / 2); }
+}
+const shade = (col, k) => '#' + new THREE.Color(col).multiplyScalar(k).getHexString();
 
 function beamGeo(L) {
   const g = new THREE.BufferGeometry();
@@ -27,48 +45,100 @@ function beamGeo(L) {
   g.setIndex([0, 1, 2, 0, 2, 3]);
   return g;
 }
-const wheel = (b, x, z) => b.addGeometry(PRIM.cyl8, M(x, 0.52, z, 1.04, 0.34, 1.04, 0, Math.PI / 2), '#1a1a1a');
 
-function cabGeo(color) {
-  const b = new Builder();
+// ---------- el cabezal ----------
+function cabover(k, color) {
   // chasis y defensa
-  b.addGeometry(PRIM.box, M(-0.4, 0.75, 0, LC - 0.6, 0.35, W - 0.5), '#2a2d31');
-  b.addGeometry(PRIM.box, M(LC / 2 - 0.1, 0.55, 0, 0.3, 0.45, W), '#bfc4c8');
+  k.box(-0.4, 0.75, 0, LC - 0.6, 0.35, W - 0.5, '#2a2d31');
+  k.box(LC / 2 - 0.1, 0.55, 0, 0.3, 0.45, W, '#bfc4c8');
   // cabina alta, techo con deflector
-  b.addGeometry(PRIM.box, M(LC / 2 - 1.35, 2.05, 0, 2.5, 2.3, W), color);
-  b.addGeometry(PRIM.box, M(LC / 2 - 1.5, 3.45, 0, 2.1, 0.5, W - 0.3), color);
-  b.addGeometry(PRIM.box, M(LC / 2 - 0.08, 2.3, 0, 0.1, 0.95, W - 0.3), '#1e2a35'); // parabrisas
-  for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(LC / 2 - 0.9, 2.35, s * (W / 2 + 0.01), 1.1, 0.75, 0.04), '#1e2a35');
-  b.addGeometry(PRIM.box, M(LC / 2 - 0.05, 1.25, 0, 0.1, 0.6, 1.3), '#9aa1a6'); // parrilla
+  k.box(LC / 2 - 1.35, 2.05, 0, 2.5, 2.3, W, color);
+  k.box(LC / 2 - 1.5, 3.45, 0, 2.1, 0.5, W - 0.3, color);
+  k.box(LC / 2 - 0.08, 2.3, 0, 0.1, 0.95, W - 0.3, '#1e2a35'); // parabrisas
+  for (const s of [-1, 1]) k.box(LC / 2 - 0.9, 2.35, s * (W / 2 + 0.01), 1.1, 0.75, 0.04, '#1e2a35');
+  k.box(LC / 2 - 0.05, 1.25, 0, 0.1, 0.6, 1.3, '#9aa1a6'); // parrilla
   // escapes verticales detrás de la cabina y tanques de combustible
   for (const s of [-1, 1]) {
-    b.addGeometry(PRIM.cyl8, M(LC / 2 - 2.75, 2.6, s * 1.0, 0.18, 2.6, 0.18), '#b9bec2');
-    b.addGeometry(PRIM.cyl8, M(LC / 2 - 3.0, 0.75, s * (W / 2 - 0.25), 0.55, 1.1, 0.55, 0, 0, Math.PI / 2), '#cfd3d6');
+    k.cyl(LC / 2 - 2.75, 2.6, s * 1.0, 0.18, 2.6, 0.18, '#b9bec2');
+    k.cyl(LC / 2 - 3.0, 0.75, s * (W / 2 - 0.25), 0.55, 1.1, 0.55, '#cfd3d6', 0, 0, Math.PI / 2);
   }
-  // quinta rueda
-  b.addGeometry(PRIM.cyl12, M(-HITCH + 0.0, 1.0, 0, 1.2, 0.12, 1.2), '#3a3d40');
-  for (const x of [LC / 2 - 1.2, -LC / 2 + 1.5, -LC / 2 + 0.3]) for (const s of [-1, 1]) wheel(b, x, s * (W / 2 - 0.15));
-  return b.build();
+  fifthAndWheels(k);
 }
-function trailerGeo(len, color) {
-  const b = new Builder();
+// el trompudo: el motor va adelante, bajo un capó largo; la cabina queda detrás del eje delantero
+function hood(k, color) {
+  const F = LC / 2;
+  k.box(-0.4, 0.75, 0, LC - 0.6, 0.35, W - 0.6, '#2a2d31');
+  k.box(F - 0.1, 0.6, 0, 0.32, 0.5, W, '#c9ced2'); // defensa cromada
+  // capó: un poco más angosto que la cabina, con la parrilla alta y los guardafangos
+  k.box(F - 1.05, 1.62, 0, 1.9, 1.15, W - 0.55, color);
+  k.box(F - 1.0, 2.25, 0, 1.75, 0.14, W - 0.75, shade(color, 0.92));
+  k.box(F - 0.13, 1.55, 0, 0.1, 1.05, 1.25, '#b9bec2'); // parrilla
+  for (let i = 0; i < 4; i++) k.box(F - 0.08, 1.15 + i * 0.26, 0, 0.04, 0.05, 1.15, '#7d858b');
+  for (const s of [-1, 1]) {
+    k.box(F - 1.1, 1.2, s * (W / 2 - 0.12), 1.7, 0.35, 0.3, shade(color, 0.85)); // guardafangos
+    k.cyl(F - 1.25, 2.55, s * (W / 2 - 0.35), 0.12, 0.55, 0.12, '#b9bec2'); // filtros de aire
+    k.box(F - 0.2, 2.05, s * 0.85, 0.06, 0.18, 0.32, '#f4f1d0'); // faros (bloque)
+  }
+  // la cabina: alta, con parabrisas partido y el dormitorio detrás
+  k.box(0.55, 2.2, 0, 1.75, 2.4, W, color);
+  k.box(-0.15, 3.55, 0, 0.8, 0.55, W - 0.25, color); // deflector sobre el dormitorio
+  k.box(1.43, 2.65, 0, 0.06, 0.85, W - 0.35, '#1e2a35');
+  k.box(1.46, 2.65, 0, 0.03, 0.85, 0.06, color); // la división del parabrisas
+  for (const s of [-1, 1]) {
+    k.box(0.75, 2.75, s * (W / 2 + 0.01), 0.9, 0.7, 0.04, '#1e2a35');
+    k.box(1.55, 2.6, s * (W / 2 + 0.25), 0.08, 0.55, 0.18, '#2a2d31'); // espejos
+    // escapes a los lados de la cabina y tanques bajo la puerta
+    k.cyl(-0.25, 2.7, s * (W / 2 - 0.15), 0.2, 3.0, 0.2, '#c9ced2');
+    k.cyl(0.4, 0.75, s * (W / 2 - 0.25), 0.6, 1.25, 0.6, '#d6dadd', 0, 0, Math.PI / 2);
+    k.box(0.55, 1.0, s * (W / 2 + 0.02), 0.9, 0.08, 0.3, '#3a3d40'); // estribo
+  }
+  fifthAndWheels(k);
+}
+function fifthAndWheels(k) {
+  k.cyl(-HITCH, 1.0, 0, 1.2, 0.12, 1.2, '#3a3d40', 0, 0, 0, PRIM.cyl12);
+  for (const x of [LC / 2 - 1.2, -LC / 2 + 1.5, -LC / 2 + 0.3]) for (const s of [-1, 1]) k.wheel(x, s * (W / 2 - 0.15));
+  for (const s of [-1, 1]) k.box(-LC / 2 + 0.9, 1.15, s * (W / 2 - 0.1), 2.2, 0.08, 0.5, '#2a2d31'); // loderas
+}
+
+// ---------- lo que arrastra ----------
+function containerTrailer(k, len, color) {
   const L = len + 0.4;
   // plataforma, vigas y patas de apoyo
-  b.addGeometry(PRIM.box, M(0, 1.15, 0, L, 0.25, W - 0.1), '#33373b');
-  for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(L / 2 - 2.2, 0.6, s * 0.8, 0.15, 0.9, 0.15), '#4a4e52');
+  k.box(0, 1.15, 0, L, 0.25, W - 0.1, '#33373b');
+  for (const s of [-1, 1]) k.box(L / 2 - 2.2, 0.6, s * 0.8, 0.15, 0.9, 0.15, '#4a4e52');
   // el contenedor: cuerpo, nervaduras y puertas de atrás
   const y0 = 1.28, H = 2.59;
-  b.addGeometry(PRIM.box, M(0, y0 + H / 2, 0, len, H, 2.44), color);
+  k.box(0, y0 + H / 2, 0, len, H, 2.44, color);
   const n = Math.round(len / 1.0);
-  const rib = '#' + new THREE.Color(color).multiplyScalar(0.78).getHexString();
-  for (let i = 1; i < n; i++) for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(-len / 2 + (i * len) / n, y0 + H / 2, s * 1.225, 0.08, H - 0.1, 0.03), rib);
-  b.addGeometry(PRIM.box, M(-len / 2 - 0.02, y0 + H / 2, 0, 0.04, H - 0.15, 2.3), '#5b5f63');
-  b.addGeometry(PRIM.box, M(0, y0 + H + 0.02, 0, len - 0.2, 0.04, 2.3), '#d2d4d0');
+  const rib = shade(color, 0.78);
+  for (let i = 1; i < n; i++) for (const s of [-1, 1]) k.box(-len / 2 + (i * len) / n, y0 + H / 2, s * 1.225, 0.08, H - 0.1, 0.03, rib);
+  k.box(-len / 2 - 0.02, y0 + H / 2, 0, 0.04, H - 0.15, 2.3, '#5b5f63');
+  k.box(0, y0 + H + 0.02, 0, len - 0.2, 0.04, 2.3, '#d2d4d0');
   // ejes de atrás (tres en el de 40, dos en el de 20)
   const axles = len > 9 ? [-len / 2 + 1.2, -len / 2 + 2.5, -len / 2 + 3.8] : [-len / 2 + 1.0, -len / 2 + 2.3];
-  for (const x of axles) for (const s of [-1, 1]) wheel(b, x, s * (W / 2 - 0.15));
-  return b.build();
+  for (const x of axles) for (const s of [-1, 1]) k.wheel(x, s * (W / 2 - 0.15));
 }
+// el furgón: caja de aluminio alta, con los postes, la franja de abajo, el faldón lateral y las puertas de atrás
+function vanTrailer(k, len, color) {
+  const y0 = 1.25, H = 2.85, Wb = W - 0.04;
+  k.box(0, y0 - 0.12, 0, len, 0.22, W - 0.2, '#2f3337');
+  k.box(0, y0 + H / 2, 0, len, H, Wb, color);
+  const post = shade(color, 0.86);
+  for (let x = -len / 2 + 0.6; x < len / 2 - 0.3; x += 1.2) for (const s of [-1, 1]) k.box(x, y0 + H / 2, s * (Wb / 2 + 0.01), 0.06, H - 0.1, 0.02, post);
+  for (const s of [-1, 1]) {
+    k.box(0, y0 + 0.12, s * (Wb / 2 + 0.02), len, 0.18, 0.02, '#9aa1a6'); // franja de abajo
+    k.box(0.6, 0.72, s * (W / 2 - 0.12), len - 6.5, 0.5, 0.04, '#d6d9dc'); // faldón aerodinámico
+  }
+  k.box(0, y0 + H + 0.03, 0, len - 0.1, 0.06, Wb - 0.1, '#e2e4e2');
+  k.box(-len / 2 - 0.03, y0 + H / 2, 0, 0.05, H - 0.1, Wb - 0.1, shade(color, 0.92)); // puertas
+  k.box(-len / 2 - 0.06, y0 + H / 2, 0, 0.03, H - 0.3, 0.05, '#5b5f63');
+  for (const s of [-1, 1]) k.box(-len / 2 - 0.07, y0 + H / 2, s * 0.35, 0.03, H - 0.4, 0.04, '#7d858b');
+  k.box(-len / 2 + 0.1, 0.65, 0, 0.12, 0.25, W - 0.2, '#c0392b'); // parachoques trasero
+  for (const s of [-1, 1]) k.box(len / 2 - 2.2, 0.6, s * 0.8, 0.15, 0.9, 0.15, '#4a4e52');
+  for (const x of [-len / 2 + 1.3, -len / 2 + 2.6, -len / 2 + 3.9]) for (const s of [-1, 1]) k.wheel(x, s * (W / 2 - 0.15));
+}
+function rearGeoOf(k, type, len, color) { if (type === 'trailerVan') vanTrailer(k, len, color); else containerTrailer(k, len, color); }
+
 function lights(L, x, y = 0.85) {
   const b = new Builder();
   for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(x * (L / 2 + 0.06), y, s * (W / 2 - 0.3), 0.08, 0.2, 0.38), '#ffffff');
@@ -77,13 +147,17 @@ function lights(L, x, y = 0.85) {
 
 const GEO = new Map();
 function geo(key, build) { let g = GEO.get(key); if (!g) GEO.set(key, (g = build())); return g; }
+const built = (fn) => { const b = new Builder(); fn(new Kit(b)); return b.build(); };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const CABS = { cabover, hood };
 
 export function makeTrailerMesh(type) {
   const len = KINDS[type] || 12.2;
-  const cab = CAB[Math.floor(Math.random() * CAB.length)];
-  const box = BOX_COLORS[Math.floor(Math.random() * BOX_COLORS.length)];
+  const style = Math.random() < 0.45 ? 'hood' : 'cabover';
+  const cab = pick(CAB);
+  const box = type === 'trailerVan' ? pick(VAN_COLORS) : pick(BOX_COLORS);
   const g = new THREE.Group();
-  const body = new THREE.Mesh(geo('cab' + cab, () => cabGeo(cab)), mat);
+  const body = new THREE.Mesh(geo(style + cab, () => built((k) => CABS[style](k, cab))), mat);
   body.castShadow = true;
   body.add(new THREE.Mesh(geo('head', () => lights(LC, 1, 0.75)), headMat));
   const beam = new THREE.Mesh(geo('beam', () => beamGeo(LC)), beamMat);
@@ -95,9 +169,9 @@ export function makeTrailerMesh(type) {
   g.add(body, sh);
   g.userData.body = body;
   g.userData.beam = beam;
-  // la plataforma con el contenedor: hija del grupo, se acomoda en cada cuadro (syncTrailer)
+  // la plataforma con el contenedor o el furgón: hija del grupo, se acomoda en cada cuadro (syncTrailer)
   const rear = new THREE.Group();
-  const rb = new THREE.Mesh(geo('tr' + len + box, () => trailerGeo(len, box)), mat);
+  const rb = new THREE.Mesh(geo(type + box, () => built((k) => rearGeoOf(k, type, len, box))), mat);
   rb.castShadow = true;
   rb.add(new THREE.Mesh(geo('tail' + len, () => lights(len + 0.4, -1, 0.95)), tailMat));
   const rsh = new THREE.Mesh(geo('shr' + len, () => new THREE.PlaneGeometry(len * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
@@ -140,13 +214,103 @@ function syncTrailer(v) {
 
 for (const [type, len] of Object.entries(KINDS)) {
   CAR_TYPES[type] = {
-    L: LC, W, H: 3.9, max: 22, acc: 4.5, grip: 7, turn: 1.1, mass: 6,
+    L: LC, W, H: type === 'trailerVan' ? 4.1 : 3.9, max: 22, acc: 4.5, grip: 7, turn: 1.1, mass: 6,
     make: makeTrailerMesh, onSync: syncTrailer, circles: [-1.6, 1.6], art: true, snd: { p: 0.6, rough: 0.7 },
-    rearCircles: len > 9 ? [-4.6, -1.5, 1.6, 4.6] : [-1.6, 1.6], trailer: true,
+    rearCircles: len > 9 ? [-4.6, -1.5, 1.6, 4.6] : [-1.6, 1.6], trailer: true, cargo: true,
   };
 }
 
+// ---------- el camión con cajón (de una pieza) ----------
+const LT = 9.4;
+function camion(k, cabCol, kind, boxCol) {
+  const F = LT / 2;
+  k.box(-0.3, 0.72, 0, LT - 0.8, 0.32, W - 0.7, '#2a2d31'); // chasis
+  k.box(F - 0.1, 0.55, 0, 0.28, 0.42, W - 0.05, '#bfc4c8');
+  // cabina plana, más baja que la del cabezal
+  k.box(F - 1.05, 1.95, 0, 1.9, 2.05, W - 0.1, cabCol);
+  k.box(F - 0.07, 2.2, 0, 0.08, 0.85, W - 0.4, '#1e2a35');
+  for (const s of [-1, 1]) {
+    k.box(F - 0.65, 2.25, s * (W / 2 - 0.04), 0.9, 0.7, 0.04, '#1e2a35');
+    k.box(F + 0.05, 2.25, s * (W / 2 + 0.2), 0.07, 0.5, 0.16, '#2a2d31');
+    k.box(F - 0.6, 1.0, s * (W / 2 - 0.02), 0.6, 0.08, 0.28, '#3a3d40'); // estribo
+    k.cyl(F - 2.4, 0.75, s * (W / 2 - 0.3), 0.5, 0.9, 0.5, '#cfd3d6', 0, 0, Math.PI / 2); // tanque
+  }
+  k.box(F - 0.04, 1.2, 0, 0.08, 0.45, 1.2, '#9aa1a6');
+  // el cajón: de F - 2.2 hacia atrás
+  const bl = LT - 2.25, bx = F - 2.2 - bl / 2, y0 = 1.05;
+  if (kind === 'box') {
+    const H = 2.55;
+    k.box(bx, y0 + H / 2, 0, bl, H, W - 0.02, boxCol);
+    const post = shade(boxCol, 0.84);
+    for (let x = bx - bl / 2 + 0.5; x < bx + bl / 2 - 0.2; x += 1.1) for (const s of [-1, 1]) k.box(x, y0 + H / 2, s * (W / 2), 0.06, H - 0.1, 0.02, post);
+    k.box(bx, y0 + H + 0.03, 0, bl - 0.1, 0.06, W - 0.1, '#e2e4e2');
+    k.box(bx - bl / 2 - 0.03, y0 + H / 2, 0, 0.05, H - 0.1, W - 0.12, shade(boxCol, 0.9));
+    k.box(bx - bl / 2 - 0.06, y0 + H / 2, 0, 0.03, H - 0.3, 0.05, '#5b5f63');
+  } else {
+    // estacas de madera y la lona amarrada encima
+    const H = 1.9, wood = '#9a6b3f';
+    k.box(bx, y0 + 0.05, 0, bl, 0.14, W - 0.02, '#6e4b2c');
+    for (let x = bx - bl / 2 + 0.1; x <= bx + bl / 2 - 0.05; x += 0.62) for (const s of [-1, 1]) k.box(x, y0 + H / 2, s * (W / 2 - 0.04), 0.1, H, 0.08, wood);
+    for (const s of [-1, 1]) for (const y of [0.55, 1.2, 1.8]) k.box(bx, y0 + y, s * (W / 2 - 0.03), bl, 0.12, 0.05, wood);
+    for (const y of [0.55, 1.2, 1.8]) { k.box(bx - bl / 2, y0 + y, 0, 0.05, 0.12, W - 0.1, wood); k.box(bx + bl / 2, y0 + y, 0, 0.05, 0.12, W - 0.1, wood); }
+    k.box(bx, y0 + H + 0.25, 0, bl + 0.1, 0.5, W + 0.04, boxCol); // la lona, un poco abultada
+    k.box(bx, y0 + H + 0.52, 0, bl - 0.6, 0.12, W - 0.6, shade(boxCol, 0.9));
+    for (let x = bx - bl / 2 + 0.8; x < bx + bl / 2; x += 1.6) k.box(x, y0 + H + 0.25, 0, 0.04, 0.54, W + 0.08, '#3a3328'); // sogas
+  }
+  k.box(-F + 0.15, 0.62, 0, 0.12, 0.22, W - 0.3, '#c0392b');
+  for (const x of [F - 1.15, -F + 1.6, -F + 2.8]) for (const s of [-1, 1]) k.wheel(x, s * (W / 2 - 0.15));
+}
+const LONAS = ['#2f5f8f', '#3f7d4f', '#7f8c8d', '#c7652a', '#1f2a36', '#8a2b2b'];
+export function makeCamionMesh() {
+  const cab = pick(CAB), kind = Math.random() < 0.6 ? 'box' : 'stake';
+  const col = kind === 'box' ? pick(VAN_COLORS) : pick(LONAS);
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(geo('camion' + cab + kind + col, () => built((k) => camion(k, cab, kind, col))), mat);
+  body.castShadow = true;
+  body.add(new THREE.Mesh(geo('headT', () => lights(LT, 1, 0.72)), headMat));
+  body.add(new THREE.Mesh(geo('tailT', () => lights(LT, -1, 0.85)), tailMat));
+  const beam = new THREE.Mesh(geo('beamT', () => beamGeo(LT)), beamMat);
+  beam.visible = false;
+  beam.renderOrder = 2;
+  body.add(beam);
+  const sh = new THREE.Mesh(geo('shT', () => new THREE.PlaneGeometry(LT * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
+  sh.position.y = 0.16;
+  g.add(body, sh);
+  g.userData.body = body;
+  g.userData.beam = beam;
+  return g;
+}
+CAR_TYPES.camion = {
+  L: LT, W, H: 3.7, max: 25, acc: 5.5, grip: 7.5, turn: 1.35, mass: 4,
+  make: makeCamionMesh, circles: [-3.3, -1.1, 1.1, 3.3], big: true, cargo: true, snd: { p: 0.65, rough: 0.6 },
+};
+
+// ---------- estacionados (para los patios y la fila de la entrada del puerto) ----------
+// Un tráiler quieto en la geometría fija de un patio: en (x, z), mirando hacia a (ángulo en el plano x, z como el
+// heading de los vehículos). load: 'box' contenedor de 40, 'box20', 'van' furgón, null sin carga (la plataforma sola).
+const _W = new THREE.Matrix4(), _Rm = new THREE.Matrix4(), _Tm = new THREE.Matrix4();
+export function rigInto(b, x, z, a, R = Math.random, load = 'box', y = 0) {
+  const pk = (arr) => arr[Math.floor(R() * arr.length)];
+  _W.makeTranslation(x, y, z).multiply(_Rm.makeRotationY(-a));
+  (R() < 0.45 ? hood : cabover)(new Kit(b, _W.clone()), pk(CAB));
+  const len = load === 'van' ? 13.2 : load === 'box20' ? 6.1 : 12.2;
+  // la plataforma, recta detrás del cabezal
+  _W.multiply(_Tm.makeTranslation(-HITCH - (len / 2 - 1.2), 0, 0));
+  const kr = new Kit(b, _W.clone());
+  if (load === 'van') vanTrailer(kr, len, pk(VAN_COLORS));
+  else if (load) containerTrailer(kr, len, pk(BOX_COLORS));
+  else {
+    // plataforma vacía (portacontenedor)
+    kr.box(0, 1.15, 0, len + 0.4, 0.25, W - 0.1, '#33373b');
+    for (const s of [-1, 1]) kr.box(0, 1.33, s * (W / 2 - 0.2), len + 0.4, 0.12, 0.12, '#3a3d40');
+    for (const xx of [-len / 2 + 1.2, -len / 2 + 2.5, -len / 2 + 3.8]) for (const s of [-1, 1]) kr.wheel(xx, s * (W / 2 - 0.15));
+  }
+}
+// la planta de un tráiler de 40 quieto (para hacerlo sólido): [adelante, atrás] desde (x, z) a lo largo de a
+export const RIG_SPAN = [LC / 2, HITCH + 12.2 + 0.2 - 1.2];
+
 // ¿la calle va cerca del puerto, por la 25 de Julio o por la Perimetral? Ahí hay muchos tráileres
+// (lo que se usaba antes de carga.js; queda para los datos sin las rutas de la carga)
 export function trailerShare(x, z, name = '') {
   if (/Perimetral|25 de Julio|Cacique Tomal|Puerto Mar|Portete/i.test(name)) return 0.3;
   // zona del puerto, Fertisa y las bodegas de contenedores (al oeste de la 25 de Julio, desde la Terminal 25 de Julio)
