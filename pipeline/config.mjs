@@ -15,6 +15,8 @@
 // Los Ceibos, Ceibos Norte, Santa Cecilia y Los Olivos, y la ESPOL (campus Gustavo Galindo) con su lago,
 // la Vía a la Costa hasta Laguna Club: Cerro Azul con sus antenas, el Terminal Terrestre Costa, el Panteón Metropolitano,
 // Bosques de la Costa, Puerto Azul con el Guayaquil Yacht Club, Belo Horizonte, Portofino y los ramales del Estero Mongón,
+// al suroeste Las Malvinas y la Isla Trinitaria con el Trinipuerto (TPG), y la Perimetral sur entre manglares,
+// por el Terminal Tres Bocas de Petroecuador, hasta el intercambiador de la Vía a la Costa,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
 export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0420, east: -79.8420 };
@@ -29,6 +31,8 @@ export const FETCH = [
   { south: -2.2150, west: -79.9990, north: -2.1600, east: -79.9630 },
   // el sur: La Floresta, el Guasmo Norte y el Guasmo Sur hasta el río, la Base Naval Sur y el Puerto Marítimo
   { south: -2.2950, west: -79.9250, north: -2.2400, east: -79.8550 },
+  // Las Malvinas, la Isla Trinitaria, la Perimetral sur con Tres Bocas y los manglares del Estero Salado
+  { south: -2.2950, west: -79.9700, north: -2.2020, east: -79.9250 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -66,6 +70,12 @@ export const KEEP = [
   { south: -2.1760, west: -79.9630, north: -2.1600, east: -79.9450 },
   // el Suburbio: Calle 29, Barrio Cuba y el Hospital Guayaquil Dr. Abel Gilbert Pontón (calle 29 y Oriente)
   { south: -2.2165, west: -79.9345, north: -2.2050, east: -79.9195 },
+  // Las Malvinas, el sur del Suburbio y la Isla Trinitaria con el Trinipuerto (TPG) y su parque ecológico
+  { south: -2.2790, west: -79.9400, north: -2.2165, east: -79.9080 },
+  // la Perimetral al oeste de la Trinitaria: el puente sobre el estero, los manglares y el Terminal Tres Bocas
+  { south: -2.2420, west: -79.9650, north: -2.2165, east: -79.9400 },
+  // la Perimetral de Tres Bocas al intercambiador de la Vía a la Costa
+  { south: -2.2165, west: -79.9660, north: -2.1985, east: -79.9450 },
   // Jardines de Esperanza, al oeste de la Av. Juan Tanca Marengo
   { south: -2.1380, west: -79.9335, north: -2.1240, east: -79.9195 },
   // las laderas de los cerros hasta el borde oeste: San Felipe y Mirador del Norte
