@@ -1,0 +1,776 @@
+[
+  {
+    "file": "pc-malvinas.png",
+    "seen": {
+      "x": -2625,
+      "z": 4821,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-sign-malvinas",
+        "d": -227,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      -2809,
+      null,
+      4556
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 122,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-coviem.png",
+    "seen": {
+      "x": -1903,
+      "z": 5120,
+      "h": 108
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-coviem",
+        "d": -69,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "tr-mosq",
+        "d": 78,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "terminal25",
+        "d": 102,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "tr-mercado",
+        "d": 245,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "hosp-htmc",
+        "d": 395,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -1879,
+      null,
+      5269
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 117,
+    "textures": 23,
+    "errors": []
+  },
+  {
+    "file": "pc-mosqueteros.png",
+    "seen": {
+      "x": -1614,
+      "z": 5132,
+      "h": 108
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-mosq",
+        "d": -101,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "terminal25",
+        "d": -69,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "tr-coviem",
+        "d": 51,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "metro94",
+        "d": 252,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro66",
+        "d": 320,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "hosp-htmc",
+        "d": 337,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "riocentro",
+        "d": 400,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      -1661,
+      null,
+      5242
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 128,
+    "textures": 23,
+    "errors": []
+  },
+  {
+    "file": "pc-mercadohuancavilca.png",
+    "seen": {
+      "x": -2271,
+      "z": 5057,
+      "h": 90
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-mercado",
+        "d": -85,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "tr-coviem",
+        "d": 116,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "tr-mosq",
+        "d": 402,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -2236,
+      null,
+      5166
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 138,
+    "textures": 23,
+    "errors": []
+  },
+  {
+    "file": "pc-barriofertisa.png",
+    "seen": {
+      "x": -2403,
+      "z": 6821,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-sign-fertisa",
+        "d": -210,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "patio10",
+        "d": 29,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "fertisa",
+        "d": 79,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "patio9",
+        "d": 226,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "patio7",
+        "d": 318,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "patio8",
+        "d": 337,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "muelle11",
+        "d": 344,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      -2359,
+      null,
+      6849
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 120,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-viernessanto.png",
+    "seen": {
+      "x": -2873,
+      "z": 5905,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-vs",
+        "d": -137,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "tr-vs-gate",
+        "d": -30,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "tr-vs-muelle",
+        "d": 298,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -2657,
+      null,
+      5908
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 127,
+    "textures": 22,
+    "errors": []
+  },
+  {
+    "file": "pc-trinitaria.png",
+    "seen": {
+      "x": -4094,
+      "z": 6922,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "patio20",
+        "d": 321,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "patio17",
+        "d": 366,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "patio21",
+        "d": 372,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -4059,
+      null,
+      5919
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 119,
+    "textures": 22,
+    "errors": []
+  },
+  {
+    "file": "pc-muelletrinitaria.png",
+    "seen": {
+      "x": -3693,
+      "z": 6513,
+      "h": 72
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-muelle",
+        "d": -68,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "patio19",
+        "d": 201,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "patio18",
+        "d": 219,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "bote616",
+        "d": 260,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote607",
+        "d": 263,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "patio21",
+        "d": 285,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "patio17",
+        "d": 318,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "tr-eco",
+        "d": 331,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "patio16",
+        "d": 345,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote612",
+        "d": 391,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "patio20",
+        "d": 392,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -3778,
+      null,
+      6547
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 97,
+    "textures": 22,
+    "errors": []
+  },
+  {
+    "file": "pc-trinipuerto.png",
+    "seen": {
+      "x": -4888,
+      "z": 6141,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "muelle13",
+        "d": -234,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "tr-tpg",
+        "d": -141,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "patio15",
+        "d": -27,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "muelle14",
+        "d": 23,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "patio14",
+        "d": 138,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote598",
+        "d": 316,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "patio22",
+        "d": 340,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote597",
+        "d": 360,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "muelle15",
+        "d": 396,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      -4861,
+      null,
+      6163
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 105,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-tresbocas.png",
+    "seen": {
+      "x": -8312,
+      "z": 4202,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-tresbocas",
+        "d": -298,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "tr-tb-muelle",
+        "d": -168,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "bote445",
+        "d": 119,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote636",
+        "d": 303,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote443",
+        "d": 344,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote438",
+        "d": 370,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote446",
+        "d": 403,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      -8290,
+      null,
+      4203
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 67,
+    "textures": 17,
+    "errors": []
+  },
+  {
+    "file": "pc-manglar.png",
+    "seen": {
+      "x": -7457,
+      "z": 4353,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-sign-manglar",
+        "d": -232,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote32",
+        "d": 285,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote28",
+        "d": 346,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote19",
+        "d": 407,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -7433,
+      null,
+      4369
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 105,
+    "textures": 20,
+    "errors": []
+  },
+  {
+    "file": "pc-puenteperimetral.png",
+    "seen": {
+      "x": -7075,
+      "z": 4460,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "tr-sign-manglar",
+        "d": 354,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote32",
+        "d": 370,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote28",
+        "d": 392,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote638",
+        "d": 403,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -6868,
+      null,
+      4526
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 118,
+    "textures": 23,
+    "errors": []
+  },
+  {
+    "file": "pc-intercambiador.png",
+    "seen": {
+      "x": -7931,
+      "z": -541,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "co-panteon",
+        "d": 53,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -7906,
+      null,
+      -519
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 114,
+    "textures": 23,
+    "errors": []
+  },
+  {
+    "file": "tel-coviem.png",
+    "seen": {
+      "x": -1903,
+      "z": 5120,
+      "h": 108
+    },
+    "tri_alto": 983823,
+    "sites": [
+      {
+        "k": "tr-coviem",
+        "d": -69,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "tr-mosq",
+        "d": 78,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "terminal25",
+        "d": 102,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "tr-mercado",
+        "d": 245,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "hosp-htmc",
+        "d": 395,
+        "built": true,
+        "meshes": 10
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -1879,
+      null,
+      5269
+    ],
+    "calls": 93,
+    "triangles": 971290,
+    "geometries": 100,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-manglar.png",
+    "seen": {
+      "x": -7457,
+      "z": 4353,
+      "h": 150
+    },
+    "tri_alto": 1257469,
+    "sites": [
+      {
+        "k": "tr-sign-manglar",
+        "d": -232,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote32",
+        "d": 285,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote28",
+        "d": 346,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote19",
+        "d": 407,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      -7433,
+      null,
+      4369
+    ],
+    "calls": 104,
+    "triangles": 1189735,
+    "geometries": 83,
+    "textures": 5,
+    "errors": []
+  }
+]
