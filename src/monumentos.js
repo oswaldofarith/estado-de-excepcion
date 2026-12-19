@@ -194,7 +194,7 @@ export class Monumentos {
     info('guayasquil', 'Monumento Guayas y Quil', 'El cacique Guayas abraza a Quil y a su hijo junto a un jaguar, sobre el asiento en U de los caciques manteño-huancavilcas. Recibe a quien entra a Guayaquil por el Puente de la Unidad Nacional.', GQ.x, GQ.z, 60, { short: 'Guayas y Quil', big: true });
     north.site('guayasquil', GQ.x, GQ.z, 22, () => this.guayasquil(GQ));
     lm.pos.guayas = lm.pos.quil = lm.pos.guayasyquil = lm.pos.guayasquil;
-    w.treeClear.push({ x: EA.x, z: EA.z, r: 8 });
+    w.treeClear.push({ x: EA.x, z: EA.z, r: 13 });
     w.exclusions.push({ x: EA.x, z: EA.z, r: 7 });
     this.post('alfaro', EA.x, EA.z, 6.4);
     info('alfaro', 'Monumento a Eloy Alfaro', 'El general Eloy Alfaro de pie sobre su pedestal, junto a Guayas y Quil, a la entrada de la ciudad por el Puente de la Unidad Nacional.', EA.x, EA.z, 40, { short: 'Eloy Alfaro' });
@@ -507,7 +507,7 @@ export class Monumentos {
       S.chain([T(st * 0.5, 0.95, s * 0.11), T(st + 0.02, 0.5, s * 0.12), T(st, 0.09, s * 0.12)], 0.075 * k, 0.055 * k, BR);
       E([st + 0.07, 0.045, s * 0.12], [0.28, 0.09, 0.11], BR2);
     }
-    if (o.skirt) S.seg(T(0, 1.02, 0), T(0.02, 0.42, 0), 0.2 * k, o.skirt, PRIM.cyl12);
+    if (o.skirt) E([0.01, 0.74, 0], [0.42, 0.62, 0.5], o.skirt);
     if (o.coat) { S.seg(T(-0.01, 1.45, 0), T(0.0, 0.52, 0), 0.215 * k, o.coat, PRIM.cyl12); }
     E([0, 1.0, 0], [0.27, 0.24, 0.37]);
     if (o.loin) E([0.05, 0.9, 0], [0.31, 0.26, 0.39], o.loin);
@@ -618,7 +618,7 @@ export class Monumentos {
   manos(P) {
     const g = this.group(P.x, P.z), b = new Builder(), gl = new Builder();
     const S = new Sculpt(b, P.x, P.z, P.face, 99);
-    const C1 = '#d6d0c4', C2 = '#bdb6a8', AL = '#cfd5da', AL2 = '#b4bcc3';
+    const C1 = '#d6d0c4', C2 = '#bdb6a8', AL = '#d5dbe0', AL2 = '#a5aeb6';
     // pedestal alto de concreto, que se angosta hacia arriba
     S.ell([0, 0.35, 0], [7.4, 0.7, 7.4], C2, [0, 0, 0], PRIM.box);
     S.ell([0, 0.95, 0], [6.2, 0.5, 6.2], C1, [0, 0, 0], PRIM.box);
@@ -634,7 +634,7 @@ export class Monumentos {
       S.chain([Q(1.25, 3.8, h * 0.7), Q(1.75, 4.6, h * 0.35), Q(1.85, 5.2, -h * 0.25)], 0.32 * s, 0.26 * s, col);
     }
     // dedos entrelazados: cada dedo pasa por encima y abraza el dorso de la otra mano
-    const fing = (h, u, col) => S.chain([Q(u, 5.7, h * 0.5), Q(u, 6.55, h * 0.18), Q(u, 6.75, -h * 0.55), Q(u, 6.15, -h * 1.15), Q(u, 5.1, -h * 1.22)], 0.33 * s, 0.27 * s, col);
+    const fing = (h, u, col) => S.chain([Q(u, 5.7, h * 0.5), Q(u, 6.55, h * 0.18), Q(u, 6.75, -h * 0.55), Q(u, 6.15, -h * 1.15), Q(u, 4.5, -h * 1.2)], 0.33 * s, 0.25 * s, col);
     [-1.05, -0.35, 0.35, 1.05].forEach((u) => fing(-1, u - 0.17, AL));
     [-1.05, -0.35, 0.35, 1.05].forEach((u) => fing(1, u + 0.18, AL2));
     S.b = gl; this.spots(S, gl, 3.2, 4, 1.25);

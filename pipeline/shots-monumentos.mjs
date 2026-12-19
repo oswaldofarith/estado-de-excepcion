@@ -27,7 +27,7 @@ const HT = { guacamayo: 17, mono: 11.5, iguana: 9, orquidea: 8, guayasquil: 31, 
 // el terminal es más largo que alto: la cámara se aleja más
 const FAR = { terminal: 3.4, guayasquil: 1.3 };
 // qué tan lejos puede quedar el jugador al empezar (el terminal es enorme y su ?en= está en la calle de enfrente)
-const NEAR = { terminal: 110, guayasquil: 60 };
+const NEAR = { terminal: 130, guayasquil: 60 };
 
 async function shot(page, key, ang, dist, hy) {
   const data = await page.evaluate(([k, ang, dist, hy, H, F]) => {
