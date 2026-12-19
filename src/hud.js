@@ -269,6 +269,11 @@ const ZONES = [
   // la vía a Samborondón: El Batán, Ciudad Celeste e Isla Celeste
   ['Vía a Samborondón', -2.0980, -79.8730, 520], ['El Batán', -2.0745, -79.8710, 420],
   ['Ciudad Celeste', -2.0745, -79.8520, 650], ['Isla Celeste', -2.0795, -79.8370, 400],
+  // la Perimetral norte y la vía a Daule, donde OSM no tiene contorno del barrio
+  ['La Prosperina', -2.1391, -79.9395, 450], ['La Florida', -2.1265, -79.9330, 420], ['Pancho Jácome', -2.1309, -79.9455, 420],
+  ['El Fortín', -2.1146, -79.9528, 480], ['Entrada de la 8', -2.1198, -79.9497, 220], ['Montebello', -2.0866, -79.9425, 420],
+  ['Bastión Popular', -2.0933, -79.9257, 520], ['Zona industrial vía a Daule', -2.1050, -79.9380, 520],
+  ['Zona industrial de Pascuales', -2.0620, -79.9440, 520], ['Pascuales', -2.0695, -79.9340, 520],
 ];
 let zonesXZ = null;
 // lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)

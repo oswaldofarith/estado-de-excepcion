@@ -1,10 +1,12 @@
 // Descarga los datos crudos de OpenStreetMap (ODbL) para el BBOX del prototipo.
 // Uso: node pipeline/fetch-osm.mjs  ->  pipeline/raw/osm.json
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { BBOX, FETCH, OVERPASS } from './config.mjs';
+import { BBOX, FETCH, OVERPASS, PERIMETRAL_FETCH } from './config.mjs';
 
 const b = '@B@'; // se repite por cada recuadro de FETCH
 const boxes = (FETCH || [BBOX]).map((k) => `${k.south},${k.west},${k.north},${k.east}`);
+// en la Perimetral norte también los hospitales que OSM tiene solo como punto (el Hospital Universitario)
+const per = PERIMETRAL_FETCH && `${PERIMETRAL_FETCH.south},${PERIMETRAL_FETCH.west},${PERIMETRAL_FETCH.north},${PERIMETRAL_FETCH.east}`;
 // el teleférico (Aerovía) cruza a Durán: lo pedimos con un recuadro más amplio
 const wide = `${BBOX.south - 0.01},${BBOX.west},${BBOX.north + 0.01},${BBOX.east + 0.04}`;
 const query = `[out:json][timeout:300];
@@ -51,6 +53,7 @@ const query = `[out:json][timeout:300];
   node["artwork_type"](${b});
   node["barrier"~"^(gate|lift_gate|sliding_gate|swing_gate|entrance)$"](${b});
   node["building"="guardhouse"](${b});
+  ${per ? `node["amenity"="hospital"](${per});\n  node["healthcare"="hospital"](${per});` : ''}
 );
 out body;
 >;

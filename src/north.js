@@ -21,6 +21,7 @@ import { Ceibos } from './ceibos.js';
 import { Costa } from './costa.js';
 import { Celeste } from './celeste.js';
 import { Samborondon } from './samborondon.js';
+import { Perimetral } from './perimetral.js';
 import { Trinitaria } from './trinitaria.js';
 import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
@@ -294,6 +295,9 @@ export class North {
     // La Torre, Bocca, el Teatro Sánchez Aguilar, Arcos Plaza, la Clínica Kennedy, la UEES, los colegios, Plaza Navona
     // y Plaza Lagos (samborondon.js)
     this.samborondon = new Samborondon(this, { sign, put, ccw });
+    // la Perimetral norte y la vía a Daule: el Mall El Fortín, el Hospital Universitario, la Entrada de la 8 y la zona
+    // industrial hasta Pascuales y el puente Vicente Rocafuerte (perimetral.js)
+    this.perimetral = new Perimetral(this, { sign, put, ccw });
     // Las Malvinas, la Isla Trinitaria y la Perimetral sur: piscinas de la Coviem y los 4 Mosqueteros, Mercado
     // Huancavilca, Parque Viernes Santo, el Trinipuerto, Tres Bocas y el manglar (trinitaria.js)
     this.trinitaria = new Trinitaria(this, { sign, put, ccw });

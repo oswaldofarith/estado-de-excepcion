@@ -21,6 +21,7 @@ import { ceibos } from './ceibos.mjs';
 import { costa } from './costa.mjs';
 import { celeste } from './celeste.mjs';
 import { samborondon } from './samborondon.mjs';
+import { perimetral, perimetralNoFill } from './perimetral.mjs';
 import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
 import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
@@ -882,7 +883,9 @@ const NF_BOXES = [[-2.2790, -79.9660, -2.1985, -79.9480]].map(([s, w, n, e]) => 
   const [x0, z1] = proj(s, w), [x1, z0] = proj(n, e);
   return [x0, x1, z0, z1];
 });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]);
+// la zona industrial de la Perimetral norte y la vía a Daule: dentro de sus lotes, galpones y no casas (pipeline/perimetral.mjs)
+const periNoFill = perimetralNoFill({ ways, proj, wayRing, pointInRing });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -1598,6 +1601,11 @@ console.log('Celeste:', Object.keys(places.celeste).filter((k) => Array.isArray(
 // Marbol, Plaza Navona y Plaza Lagos (pipeline/samborondon.mjs)
 places.sambo = samborondon({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
 console.log('Samborondón:', Object.keys(places.sambo).filter((k) => Array.isArray(places.sambo[k]) && !['hide', 'notes', 'aprox', 'osm'].includes(k)).join(','), 'tapados', places.sambo.hide.length, 'con OSM', places.sambo.osm.join(','), places.sambo.notes);
+// la Perimetral norte y la vía a Daule: el Mall El Fortín, el Hospital Universitario, la Entrada de la 8 y la zona
+// industrial hasta Pascuales y el puente Vicente Rocafuerte (pipeline/perimetral.mjs)
+places.peri = perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+console.log('Perimetral:', ['mall', 'hosp', 'ocho'].filter((k) => places.peri[k]).join(','), 'industrias', places.peri.ind.length, '(con nombre', places.peri.ind.filter((o) => o.n).length + ')',
+  'galpones', places.peri.ind.reduce((a, o) => a + o.sh.length, 0), 'tapados', places.peri.hide.length, 'aprox', places.peri.aprox, places.peri.notes);
 // Hospitales: Luis Vernaza, Roberto Gilbert, Alfredo Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
 // Clínica Panamericana y Clínica San Francisco, con los puestos de sus ambulancias (pipeline/hospitals.mjs)
 places.hospitals = hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });

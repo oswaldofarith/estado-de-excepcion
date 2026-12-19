@@ -22,9 +22,14 @@
 // al noreste la vía a Samborondón desde La Puntilla hasta el km 10, con El Batán y Ciudad Celeste (el Buijo,
 // sus plazas y colegios, el parque Bicentenario, Jardines de Parque Magno e Isla Celeste con Estribor y Babor
 // a orillas del Babahoyo),
+// al noroeste la Perimetral norte de la Prosperina a Pascuales: La Florida, Pancho Jácome, El Fortín con su mall,
+// la Entrada de la 8 (Av. Casuarina), Montebello, Bastión Popular y la zona industrial de la vía a Daule, hasta
+// Pascuales y el puente Vicente Rocafuerte, donde se une con la Narcisa de Jesús y la Francisco de Orellana,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
 export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0420, east: -79.8200 };
+// la Perimetral norte y la vía a Daule (ver pipeline/perimetral.mjs): lo que se descarga para esa zona
+export const PERIMETRAL_FETCH = { south: -2.1360, west: -79.9600, north: -2.0420, east: -79.9340 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
 export const FETCH = [
   { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
@@ -42,6 +47,8 @@ export const FETCH = [
   { south: -2.0700, west: -79.9480, north: -2.0420, east: -79.9340 },
   // Ciudad Celeste al este del km 10 de la vía a Samborondón: Isla Celeste, Estribor, Babor y la orilla del Babahoyo
   { south: -2.0950, west: -79.8420, north: -2.0580, east: -79.8200 },
+  // la Perimetral norte y la vía a Daule: El Fortín, la Entrada de la 8, la zona industrial y Pascuales
+  PERIMETRAL_FETCH,
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -107,6 +114,12 @@ export const KEEP = [
   { south: -2.0860, west: -79.8800, north: -2.0630, east: -79.8250 },
   // Durán, al pie del puente Rafael Mendoza Avilés
   { lat: -2.1640, lon: -79.8466, r: 380 },
+  // la Perimetral norte entre la Prosperina y Montebello, con la vía a Daule y sus barrios: La Florida, Pancho Jácome,
+  // El Fortín (el mall y la Entrada de la 8 de la Av. Casuarina), Bastión Popular y la zona industrial
+  { south: -2.1400, west: -79.9600, north: -2.0800, east: -79.9250 },
+  // Pascuales y la zona industrial del norte (Pronaca, Acesco, el terminal de Petroecuador) hasta el puente
+  // Vicente Rocafuerte, donde la Perimetral se une con la Narcisa de Jesús y la Francisco de Orellana
+  { south: -2.0800, west: -79.9560, north: -2.0440, east: -79.9250 },
 ];
 // Origen del sistema de coordenadas local (metros). x = este, z = sur, y = arriba.
 export const ORIGIN = { lat: -2.1917, lon: -79.8835 };
