@@ -1,8 +1,8 @@
 // Marcas de los trabajos en el mundo (jobs.js): dónde está el cliente o el paciente y dónde hay que dejarlo.
-//  · Recoger: una flecha amarilla que flota y rebota sobre la persona, con un anillo en la vereda.
+//  · Recoger: un alfiler amarillo con 🙋 (o 🚑) que flota y rebota sobre la persona, con un anillo que late en la vereda.
 //  · Dejar: una columna de luz verde que se ve de lejos, un anillo en el suelo del tamaño de la zona
-//    donde hay que detenerse y la flecha verde encima.
-// La flecha se dibuja por encima de los edificios para que no se pierda, y crece con la distancia.
+//    donde hay que detenerse y un alfiler verde con 🏁 encima.
+// El alfiler mira siempre a la cámara, se dibuja por encima de los edificios y crece con la distancia.
 // Si el punto queda fuera de la pantalla, una flecha en el borde (#job-arrow) señala hacia dónde ir.
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
@@ -10,21 +10,29 @@ import { heightAt } from './terrain.js';
 const COLORS = { pick: '#ffc21a', drop: '#2fd36b' };
 const v3 = new THREE.Vector3();
 
-function pinGeo() {
-  // flecha que apunta hacia abajo: cono + caja, con el centro en la punta
-  const cone = new THREE.ConeGeometry(1.15, 1.6, 4);
-  cone.rotateX(Math.PI); cone.rotateY(Math.PI / 4); cone.translate(0, 0.8, 0);
-  const stem = new THREE.BoxGeometry(0.85, 1.4, 0.85);
-  stem.translate(0, 2.3, 0);
-  const g = new THREE.BufferGeometry();
-  const pa = [];
-  for (const s of [cone.toNonIndexed(), stem.toNonIndexed()]) {
-    const p = s.getAttribute('position');
-    for (let i = 0; i < p.count; i++) pa.push(p.getX(i), p.getY(i), p.getZ(i));
-  }
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pa, 3));
-  g.computeVertexNormals();
-  return g;
+// alfiler dibujado en un lienzo: se ve de frente desde cualquier ángulo de la cámara
+function pinTexture(color, icon) {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 168;
+  const g = c.getContext('2d');
+  const x = 64, r = 52, cy = 60;
+  g.beginPath();
+  g.moveTo(x, 162);
+  g.bezierCurveTo(x - 20, 128, x - r, 104, x - r, cy);
+  g.arc(x, cy, r, Math.PI, 0);
+  g.bezierCurveTo(x + r, 104, x + 20, 128, x, 162);
+  g.closePath();
+  g.fillStyle = color; g.fill();
+  g.lineWidth = 8; g.strokeStyle = '#1a1206'; g.stroke();
+  g.beginPath(); g.arc(x, cy, 34, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+  g.font = '44px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#1a1206';
+  g.fillText(icon, x, cy + 3);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
 }
 
 export class JobMarks {
@@ -32,14 +40,11 @@ export class JobMarks {
     this.scene = scene;
     this.t = 0;
     this.kind = null; // 'pick' | 'drop' | null
-    const pin = new THREE.Group();
-    this.pinMat = new THREE.MeshBasicMaterial({ color: COLORS.pick, depthTest: false, fog: false });
-    this.pinEdge = new THREE.MeshBasicMaterial({ color: '#1a1206', depthTest: false, fog: false, side: THREE.BackSide });
-    const pg = pinGeo();
-    const edge = new THREE.Mesh(pg, this.pinEdge); edge.scale.setScalar(1.18); edge.position.y = -0.12; edge.renderOrder = 20;
-    const fill = new THREE.Mesh(pg, this.pinMat); fill.renderOrder = 21;
-    pin.add(edge, fill);
-    this.pin = pin;
+    this.pinMat = new THREE.SpriteMaterial({ depthTest: false, depthWrite: false, fog: false, transparent: true });
+    this.pin = new THREE.Sprite(this.pinMat);
+    this.pin.center.set(0.5, 0); // la punta abajo, sobre el punto
+    this.pin.renderOrder = 21;
+    this.tex = {};
     this.ringMat = new THREE.MeshBasicMaterial({ color: COLORS.pick, transparent: true, opacity: 0.7, depthWrite: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48).rotateX(-Math.PI / 2), this.ringMat);
     this.ring.renderOrder = 4;
@@ -69,7 +74,10 @@ export class JobMarks {
     this.kind = kind; this.x = x; this.z = z; this.r = r; this.icon = icon;
     this.y = heightAt(x, z);
     const c = COLORS[kind];
-    this.pinMat.color.set(c); this.ringMat.color.set(c); this.diskMat.color.set(c);
+    const key = kind + icon;
+    if (!this.tex[key]) this.tex[key] = pinTexture(c, icon);
+    this.pinMat.map = this.tex[key]; this.pinMat.needsUpdate = true;
+    this.ringMat.color.set(c); this.diskMat.color.set(c);
     this.beam.visible = kind === 'drop';
     this.group.position.set(x, this.y, z);
     this.group.visible = true;
@@ -88,10 +96,9 @@ export class JobMarks {
     // la flecha crece con la distancia de la cámara para que se lea igual de cerca que de lejos
     const cd = camera ? camera.position.distanceTo(v3.set(this.x, this.y, this.z)) : 60;
     const s = Math.min(4.5, Math.max(1, cd / 55));
-    const head = drop ? 9 : 3.4; // sobre la cabeza de la persona, o más alto en la llegada
-    this.pin.scale.setScalar(s);
-    this.pin.position.y = head + Math.abs(Math.sin(t * 3.2)) * 1.1 * s;
-    this.pin.rotation.y = t * 1.6;
+    const head = drop ? 6 : 3.4; // sobre la cabeza de la persona, o más alto en la llegada
+    this.pin.scale.set(3 * s, 3.9 * s, 1);
+    this.pin.position.y = head + Math.abs(Math.sin(t * 3.2)) * 0.9 * s;
     // anillo que late en el suelo
     const R = drop ? this.r : 2.2;
     const pulse = drop ? 1 : 1 + ((t * 0.9) % 1) * 0.8;

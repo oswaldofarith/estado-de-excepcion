@@ -124,7 +124,15 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(1200);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
   await waitFor(page, () => !window.__gye.player.vehicle, 4000);
-  const hasTaxi = await page.evaluate(() => window.__gye.traffic.vehicles.some((q) => q.t.taxi && !q.dead));
+  // si no pasa un taxi cerca, se pone uno en la calle junto al jugador
+  const hasTaxi = await page.evaluate(() => {
+    const g = window.__gye, T = g.traffic;
+    if (T.vehicles.some((q) => q.t.taxi && !q.dead && Math.hypot(q.pos.x - g.player.pos.x, q.pos.z - g.player.pos.z) < 400)) return true;
+    const V = (T.vehicles[0] || g.ownCar).constructor, P = g.player.pos;
+    const v = new V(T.world, 'm_kia_soluto_tx', P.x + 6, P.z, 0);
+    T.addVehicle(v);
+    return true;
+  });
   if (hasTaxi && await board(page, tel, 'taxi')) {
     if (tel) await page.tap('#btn-job'); else await page.keyboard.press('KeyJ');
     const ok = await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.kind === 'taxi', 4000);
@@ -143,12 +151,6 @@ for (const size of ['pc', 'tel']) {
         const a = (j.sp.h || 0) + Math.PI / 2;
         v.pos.x = j.tx + Math.cos(a) * D; v.pos.z = j.tz + Math.sin(a) * D; v.heading = a + Math.PI; v.vel.x = v.vel.z = 0; v.sync();
       }, D);
-      // el taxi unos metros al sur del punto, mirando al norte, para que el punto quede en la pantalla
-      const south = (D) => page.evaluate((D) => {
-        const g = window.__gye, j = g.jobs.job, v = g.player.vehicle;
-        if (!j) return;
-        v.pos.x = j.tx; v.pos.z = j.tz + D; v.heading = -Math.PI / 2; v.vel.x = v.vel.z = 0; v.sync();
-      }, D);
       const look = () => page.evaluate(() => { const g = window.__gye; return { mark: g.jobs.marks.kind, vis: g.jobs.marks.group.visible, mm: g.jobs.hud && g.jobs.hud.dest && g.jobs.hud.dest.look, arrow: !document.getElementById('job-arrow').classList.contains('hidden') }; });
       let L = await look();
       check(size, 'el cliente lleva su flecha y su marca amarilla en el minimapa', L.mark === 'pick' && L.vis && L.mm === 'pick', JSON.stringify(L));
@@ -158,15 +160,10 @@ for (const size of ['pc', 'tel']) {
       await page.waitForTimeout(5000);
       check(size, 'de lejos, una flecha en el borde señala al cliente', await waitFor(page, () => !document.getElementById('job-arrow').classList.contains('hidden'), 8000));
       await page.screenshot({ path: `${out}/${size}-7a-flecha-borde.png` });
-      // cerca: se ve el cliente haciendo señas con la flecha encima
-      await south(14);
-      await waitFor(page, () => window.__gye.world.pending === 0, 30000);
-      await page.waitForTimeout(6000);
-      check(size, 'el cliente aparece haciendo señas', await page.evaluate(() => window.__gye.jobs.people.some((p) => p.g && p.g.userData.arm)));
-      await page.screenshot({ path: `${out}/${size}-7b-cliente.png` });
       await toTarget();
       await waitFor(page, () => window.__gye.world.pending === 0, 30000);
-      await page.waitForTimeout(3000);
+      await page.waitForTimeout(1200);
+      check(size, 'el cliente aparece haciendo señas', await page.evaluate(() => window.__gye.jobs.people.some((p) => p.g && p.g.userData.arm)));
       await page.screenshot({ path: `${out}/${size}-7-pasajero.png` });
       // nada del bloque de arriba se tapa: dinero, alerta policial, panel del trabajo y aviso
       const lay = await page.evaluate(() => {
@@ -184,10 +181,14 @@ for (const size of ['pc', 'tel']) {
       check(size, 'el pasajero se sube', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.stage === 'ride', 40000));
       L = await look();
       check(size, 'el destino queda marcado en verde', L.mark === 'drop' && L.vis && L.mm === 'drop', JSON.stringify(L));
-      await south(20);
-      await waitFor(page, () => window.__gye.world.pending === 0, 30000);
-      await page.waitForTimeout(7000);
+      // la marca de llegada, puesta un momento delante del taxi para verla de cerca en la captura
+      await page.evaluate(() => {
+        const g = window.__gye, v = g.player.vehicle;
+        g.jobs.marks.show('drop', v.pos.x + Math.cos(v.heading) * 16, v.pos.z + Math.sin(v.heading) * 16, 12, '🏁');
+      });
+      await page.waitForTimeout(2500);
       await page.screenshot({ path: `${out}/${size}-8a-destino.png` });
+      await page.evaluate(() => window.__gye.jobs.mark());
       await toTarget();
       check(size, 'cobra la carrera', await waitFor(page, (m) => window.__gye.wallet.money > m, 30000, m3), `$${m3} → $${await money(page)}`);
       await page.screenshot({ path: `${out}/${size}-8-carrera.png` });
