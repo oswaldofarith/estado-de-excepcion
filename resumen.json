@@ -1,0 +1,1152 @@
+[
+  {
+    "file": "pc-sb-riocentro.png",
+    "seen": {
+      "x": 2085,
+      "z": -5506,
+      "h": 121
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-riocentro",
+        "d": -139,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-terrazas",
+        "d": 26,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-village",
+        "d": 28,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-arcos",
+        "d": 59,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-torre",
+        "d": 67,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-piazza",
+        "d": 97,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-bocca",
+        "d": 125,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-ipac",
+        "d": 171,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-business",
+        "d": 179,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-teatro",
+        "d": 202,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-kennedy",
+        "d": 258,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-cenu",
+        "d": 268,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      2140,
+      null,
+      -5498
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 123,
+    "textures": 23,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-village.png",
+    "seen": {
+      "x": 2118,
+      "z": -5715,
+      "h": 116
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-village",
+        "d": -188,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-arcos",
+        "d": 6,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-riocentro",
+        "d": 17,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-kennedy",
+        "d": 39,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "sb-business",
+        "d": 92,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-terrazas",
+        "d": 98,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-teatro",
+        "d": 267,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-torre",
+        "d": 282,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-piazza",
+        "d": 301,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote3",
+        "d": 305,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-bocca",
+        "d": 339,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-ipac",
+        "d": 355,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      2116,
+      null,
+      -5715
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 114,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-piazza.png",
+    "seen": {
+      "x": 2317,
+      "z": -5236,
+      "h": 143
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-piazza",
+        "d": -108,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-torre",
+        "d": -58,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-bocca",
+        "d": -43,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-ipac",
+        "d": -29,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-riocentro",
+        "d": 85,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-cenu",
+        "d": 109,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-terrazas",
+        "d": 197,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-village",
+        "d": 278,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-arcos",
+        "d": 291,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-teatro",
+        "d": 312,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote1",
+        "d": 355,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-business",
+        "d": 391,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      2208,
+      null,
+      -5256
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 119,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-teatro.png",
+    "seen": {
+      "x": 1788,
+      "z": -5454,
+      "h": 83
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-teatro",
+        "d": -120,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-terrazas",
+        "d": -20,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-business",
+        "d": 56,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-riocentro",
+        "d": 80,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-arcos",
+        "d": 97,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-torre",
+        "d": 174,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-bocca",
+        "d": 200,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-village",
+        "d": 215,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-piazza",
+        "d": 322,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-kennedy",
+        "d": 389,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-ipac",
+        "d": 404,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      1818,
+      null,
+      -5443
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 120,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-arcos.png",
+    "seen": {
+      "x": 1978,
+      "z": -5637,
+      "h": 85
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 3
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-arcos",
+        "d": -121,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-business",
+        "d": -57,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-terrazas",
+        "d": -47,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-riocentro",
+        "d": -7,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-village",
+        "d": 3,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-teatro",
+        "d": 84,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-kennedy",
+        "d": 163,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-torre",
+        "d": 232,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-bocca",
+        "d": 282,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-piazza",
+        "d": 324,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-ipac",
+        "d": 404,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      1945,
+      null,
+      -5631
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 120,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-kennedy.png",
+    "seen": {
+      "x": 2100,
+      "z": -5914,
+      "h": 90
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 2
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-kennedy",
+        "d": -99,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "sb-village",
+        "d": 34,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-arcos",
+        "d": 194,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-business",
+        "d": 198,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-riocentro",
+        "d": 240,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "bote5",
+        "d": 250,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-uees",
+        "d": 257,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-terrazas",
+        "d": 306,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote3",
+        "d": 405,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      2158,
+      null,
+      -5935
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 137,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-uees.png",
+    "seen": {
+      "x": 1970,
+      "z": -6536,
+      "h": 150
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 3
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-uees",
+        "d": -348,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-ueesdep",
+        "d": 29,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-alhambra",
+        "d": 50,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      1988,
+      null,
+      -6552
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 109,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-business.png",
+    "seen": {
+      "x": 1811,
+      "z": -5712,
+      "h": 138
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-business",
+        "d": -161,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-arcos",
+        "d": 78,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-terrazas",
+        "d": 129,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-teatro",
+        "d": 147,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-village",
+        "d": 153,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-riocentro",
+        "d": 200,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-kennedy",
+        "d": 200,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-torre",
+        "d": 421,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      1777,
+      null,
+      -5753
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 118,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-liceo.png",
+    "seen": {
+      "x": 1925,
+      "z": -7538,
+      "h": 145
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 3
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-liceo",
+        "d": -104,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "cartel-guasamda-2",
+        "d": 140,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "cartel-guasamda-1",
+        "d": 153,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "sb-marbol",
+        "d": 314,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      1812,
+      null,
+      -7510
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 141,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-sb-lagos.png",
+    "seen": {
+      "x": 937,
+      "z": -10349,
+      "h": 150
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-lagos",
+        "d": -277,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "bote522",
+        "d": 183,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote10",
+        "d": 338,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote96",
+        "d": 389,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      991,
+      null,
+      -10307
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 108,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "tel-sb-riocentro.png",
+    "seen": {
+      "x": 2085,
+      "z": -5506,
+      "h": 121
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 998698,
+    "sites": [
+      {
+        "k": "sb-riocentro",
+        "d": -139,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-terrazas",
+        "d": 26,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-village",
+        "d": 28,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-arcos",
+        "d": 59,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-torre",
+        "d": 67,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-piazza",
+        "d": 97,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-bocca",
+        "d": 125,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-ipac",
+        "d": 171,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-business",
+        "d": 179,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-teatro",
+        "d": 202,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-kennedy",
+        "d": 258,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-cenu",
+        "d": 268,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 19,
+    "pos": [
+      2140,
+      null,
+      -5498
+    ],
+    "calls": 102,
+    "triangles": 1006628,
+    "geometries": 106,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-sb-piazza.png",
+    "seen": {
+      "x": 2317,
+      "z": -5236,
+      "h": 143
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 1
+    },
+    "tri_alto": 1021603,
+    "sites": [
+      {
+        "k": "sb-piazza",
+        "d": -108,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-torre",
+        "d": -58,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-bocca",
+        "d": -43,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-ipac",
+        "d": -29,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-riocentro",
+        "d": 85,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-cenu",
+        "d": 109,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-terrazas",
+        "d": 197,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-village",
+        "d": 278,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-arcos",
+        "d": 291,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-teatro",
+        "d": 312,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote1",
+        "d": 355,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-business",
+        "d": 391,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 20,
+    "pos": [
+      2208,
+      null,
+      -5256
+    ],
+    "calls": 112,
+    "triangles": 1012103,
+    "geometries": 121,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-sb-arcos.png",
+    "seen": {
+      "x": 1978,
+      "z": -5637,
+      "h": 85
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 3
+    },
+    "tri_alto": 1019272,
+    "sites": [
+      {
+        "k": "sb-arcos",
+        "d": -121,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-business",
+        "d": -57,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-terrazas",
+        "d": -47,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-riocentro",
+        "d": -7,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-village",
+        "d": 3,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-teatro",
+        "d": 84,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-kennedy",
+        "d": 163,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "sb-torre",
+        "d": 232,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-bocca",
+        "d": 282,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-piazza",
+        "d": 324,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-ipac",
+        "d": 404,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 20,
+    "pos": [
+      1945,
+      null,
+      -5631
+    ],
+    "calls": 96,
+    "triangles": 1008465,
+    "geometries": 100,
+    "textures": 9,
+    "errors": []
+  },
+  {
+    "file": "tel-sb-uees.png",
+    "seen": {
+      "x": 1970,
+      "z": -6536,
+      "h": 150
+    },
+    "enkeys": {
+      "faltan": []
+    },
+    "signs": {
+      "built": true,
+      "planes": 3
+    },
+    "tri_alto": 1015758,
+    "sites": [
+      {
+        "k": "sb-uees",
+        "d": -348,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-ueesdep",
+        "d": 29,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-alhambra",
+        "d": 50,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 19,
+    "pos": [
+      1988,
+      null,
+      -6552
+    ],
+    "calls": 81,
+    "triangles": 995296,
+    "geometries": 87,
+    "textures": 13,
+    "errors": []
+  }
+]
