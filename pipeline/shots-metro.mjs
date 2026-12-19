@@ -52,9 +52,13 @@ async function view(page, i, ang = 0.8, tilt = 0.5, d = 38) {
   return { png: Buffer.from(data.png.split(',')[1], 'base64'), tri: data.tri };
 }
 const stationIndex = (page, name) => page.evaluate((n) => window.__gye.metroRide.stations.findIndex((s) => (s.b || s.n) === n), name);
-async function openMenu(page, tel) {
+// pose: 'parado' o 'sentado' para escoger la escena del próximo viaje (se sortea al abrir el menú)
+async function openMenu(page, tel, pose) {
+  if (pose) await page.evaluate((p) => { window.__rnd = Math.random; Math.random = () => (p === 'parado' ? 0.1 : 0.9); }, pose);
   if (tel) await page.tap('#btn-metro'); else await page.keyboard.press('KeyB');
-  return waitFor(page, () => !document.getElementById('metro').classList.contains('hidden'), null, 5000);
+  const ok = await waitFor(page, () => !document.getElementById('metro').classList.contains('hidden'), null, 5000);
+  if (pose) await page.evaluate(() => { if (window.__rnd) Math.random = window.__rnd; });
+  return ok;
 }
 async function pick(page, tel, line, name) {
   const k = await page.evaluate((ref) => window.__gye.metroRide.lines.findIndex((L) => L.ref === ref), line);
@@ -78,10 +82,13 @@ async function pick(page, tel, line, name) {
 // la escena del viaje: de pie o sentado, con la versión que va con la pantalla
 async function rideShot(page, size, path) {
   const ok = await waitFor(page, () => { const im = document.querySelector('#travel.ride .ride-img'); return im && im.complete && im.naturalWidth > 0; }, null, 15000);
-  const r = await page.evaluate(() => { const im = document.querySelector('#travel .ride-img'); return im ? { src: im.currentSrc || im.src, w: im.naturalWidth, h: im.naturalHeight, text: document.querySelector('#travel .ride-text').textContent } : null; });
+  const r = await page.evaluate(() => { const im = document.querySelector('#travel .ride-img'); return im ? { pos: getComputedStyle(im).objectPosition, origin: getComputedStyle(im).transformOrigin, vw: innerWidth, vh: innerHeight, src: im.currentSrc || im.src, w: im.naturalWidth, h: im.naturalHeight, text: document.querySelector('#travel .ride-text').textContent } : null; });
   if (ok) await shot(page, path);
   const tel = size === 'tel';
+  if (ok) { await page.waitForTimeout(1200); await shot(page, path.replace('.png', '-2.png')); }
   check(size, 'se ve la escena dentro del bus durante el viaje', ok && r && (tel ? r.h > r.w : r.w > r.h), r ? `${r.src.split('/').pop()} ${r.w}×${r.h}; «${r.text}»` : 'sin imagen');
+  // el logo está abajo a la izquierda de la imagen: esa esquina no se recorta ni se aleja con el acercamiento
+  check(size, 'la escena no corta el logo (anclada abajo a la izquierda)', r && r.pos === '0% 100%' && /^0px /.test(r.origin) && r.origin.endsWith(`${r.vh}px`), r ? `object-position ${r.pos}, origen ${r.origin}, pantalla ${r.vw}×${r.vh}` : '');
   return r ? (/parado/.test(r.src) ? 'parado' : 'sentado') : null;
 }
 async function waitArrive(page, i) {
@@ -93,9 +100,10 @@ async function waitArrive(page, i) {
   return { ok, secs: (Date.now() - t0) / 1000 };
 }
 
+const VIEWS = { pc: { viewport: { width: 1440, height: 900 } }, tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 for (const size of ['pc', 'tel']) {
   const tel = size === 'tel';
-  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext(VIEWS[size]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -117,7 +125,7 @@ for (const size of ['pc', 'tel']) {
   if (iArbol >= 0) { const v = await view(page, iArbol); fs.writeFileSync(`${out}/${size}-1-el-arbol-cerca.png`, v.png); }
 
   // ---------- 2) menú y viaje a Las Peñas ----------
-  check(size, 'se abre el menú de la Metrovía', await openMenu(page, tel));
+  check(size, 'se abre el menú de la Metrovía', await openMenu(page, tel, 'parado'));
   const menu = await page.evaluate(() => ({ tabs: document.querySelectorAll('#metro .mtab').length, rows: document.querySelectorAll('#metro .mrow').length, here: (document.querySelector('#metro .mrow.here') || { textContent: '' }).textContent, text: document.getElementById('metro').textContent.slice(0, 200) }));
   check(size, 'el menú muestra las cuatro troncales', menu.tabs === 4, `${menu.tabs} pestañas, ${menu.rows} paradas; ${menu.text}`);
   await shot(page, `${out}/${size}-2-menu.png`);
@@ -139,7 +147,7 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- 3) con transbordo a la Troncal 3 ----------
   const t3 = await page.evaluate(() => { const L = window.__gye.metroRide.lines.find((q) => q.ref === 'T3'); return L.order[Math.floor(L.order.length * 0.4)]; });
-  check(size, 'se abre el menú en Las Peñas', await openMenu(page, tel));
+  check(size, 'se abre el menú en Las Peñas', await openMenu(page, tel, 'sentado'));
   await page.waitForTimeout(300);
   const via = await page.evaluate(() => (document.querySelector('#metro .mrow small') || { textContent: '' }).textContent);
   await shot(page, `${out}/${size}-4-menu-t3.png`);
@@ -185,6 +193,25 @@ for (const size of ['pc', 'tel']) {
     note(size, 'cuadros por segundo (swiftshader)', fps.toFixed(1));
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await ctx.close();
+}
+// otras formas de pantalla: solo la escena del viaje (computadora muy ancha, celular de lado y celular muy alto)
+for (const [size, opts] of [['ancha', { viewport: { width: 1920, height: 820 } }], ['tel-lado', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }], ['tel-alto', { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true }]]) {
+  const ctx = await browser.newContext(opts);
+  const page = await ctx.newPage();
+  await page.goto(base + '?hora=10', { waitUntil: 'load' });
+  for (const pose of ['parado', 'sentado']) {
+    const v = opts.viewport.height > opts.viewport.width;
+    await page.evaluate(([pose, v]) => {
+      const el = document.getElementById('travel');
+      el.className = 'ride';
+      el.innerHTML = `<img class="ride-img" alt="" src="./metrovia/viaje-${pose}-${v ? 'vertical' : 'horizontal'}.webp" /><div class="ride-text">🚇 Viajando a Las Peñas…<small>Llegando al andén</small></div>`;
+    }, [pose, v]);
+    const ok = await waitFor(page, () => { const im = document.querySelector('#travel .ride-img'); return im && im.complete && im.naturalWidth > 0; }, null, 15000);
+    await page.waitForTimeout(400);
+    await shot(page, `${out}/${size}-viaje-${pose}.png`);
+    check(size, `escena ${pose} en ${opts.viewport.width}×${opts.viewport.height}`, ok);
+  }
   await ctx.close();
 }
 await browser.close();

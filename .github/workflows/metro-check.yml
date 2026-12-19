@@ -4,6 +4,11 @@ name: "Metrovía, troncales y viaje entre estaciones (prueba)"
 # Las capturas quedan en la rama «capturas-metro».
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: "Dirección del juego ya publicado (vacío: se prueba el armado de esta rama)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -29,10 +34,16 @@ jobs:
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Metrovía en el navegador
+        env:
+          PUBLICADO: ${{ inputs.base }}
         run: |
-          npx vite preview --port 4173 --strictPort &
-          sleep 3
-          node pipeline/shots-metro.mjs capturas
+          if [ -n "$PUBLICADO" ]; then
+            BASE="$PUBLICADO" node pipeline/shots-metro.mjs capturas
+          else
+            npx vite preview --port 4173 --strictPort &
+            sleep 3
+            node pipeline/shots-metro.mjs capturas
+          fi
       - name: Guardar capturas en la rama capturas-metro
         if: always()
         run: |
