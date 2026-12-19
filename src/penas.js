@@ -444,7 +444,7 @@ export class Penas {
     this.fortGate = gateEdge(FR, 1022 - fx, -1284 - fz); // la puerta, en el lado contrario al río
     this.wallsSolid(FR, this.fortGate);
     info('fortin', 'Fortín del Cerro', 'El fuerte de la cima del Cerro Santa Ana, hoy museo naval: murallas de piedra y cañones que apuntaban al río Guayas contra los piratas.', fx, fz, 35, { short: 'Fortín' });
-    start(['fortin', 'fortindelcerro', 'museonaval'], 880, -1172);
+    start(['fortin', 'fortindelcerro'], 880, -1172);
     north.site('fortin', fx, fz, 24, () => this.fortin(FR));
 
     // ---------- Fortín La Planchada ----------
@@ -473,7 +473,7 @@ export class Penas {
     for (const [ring] of ESPOL) { const [cx, cz] = centroid(ring); hide(cx, cz); north.solid(pos(ring)); }
     const gate = { x: 795.1, z: -815.7, ux: -0.48, uz: 0.88 }; // la entrada desde el Malecón; u hacia adentro
     info('espolpenas', 'ESPOL Las Peñas', 'El campus histórico de la Escuela Superior Politécnica del Litoral, al pie del Cerro Santa Ana, junto al Malecón.', 700, -805, 110, { short: 'ESPOL Las Peñas' });
-    start(['espolpenas', 'espol'], gate.x + 14, gate.z - 10);
+    start(['espolpenas', 'espolpeñas', 'espolmalecon'], gate.x + 14, gate.z - 10);
     north.site('espolpenas', 690, -810, 120, () => this.espol(gate));
 
     // ---------- The Point (137 m, 36 pisos que giran 6° cada uno) ----------
