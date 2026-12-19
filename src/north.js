@@ -20,6 +20,7 @@ import { Oeste } from './oeste.js';
 import { Ceibos } from './ceibos.js';
 import { Costa } from './costa.js';
 import { Celeste } from './celeste.js';
+import { Samborondon } from './samborondon.js';
 import { Trinitaria } from './trinitaria.js';
 import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
@@ -289,6 +290,10 @@ export class North {
     // Ciudad Celeste y El Batán en la vía a Samborondón: Plaza Batán, Batán Town Center, colegios, Buijo City Center,
     // el Parque Bicentenario, Plaza Celeste, La Piazza, Plaza Mía, Porto Celeste e Isla Celeste con el club de Babor (celeste.js)
     this.celeste = new Celeste(this, { sign, put, ccw });
+    // los primeros kilómetros de la vía a Samborondón: Riocentro Entre Ríos, Las Terrazas, Village Plaza, La Piazza,
+    // La Torre, Bocca, el Teatro Sánchez Aguilar, Arcos Plaza, la Clínica Kennedy, la UEES, los colegios, Plaza Navona
+    // y Plaza Lagos (samborondon.js)
+    this.samborondon = new Samborondon(this, { sign, put, ccw });
     // Las Malvinas, la Isla Trinitaria y la Perimetral sur: piscinas de la Coviem y los 4 Mosqueteros, Mercado
     // Huancavilca, Parque Viernes Santo, el Trinipuerto, Tres Bocas y el manglar (trinitaria.js)
     this.trinitaria = new Trinitaria(this, { sign, put, ccw });

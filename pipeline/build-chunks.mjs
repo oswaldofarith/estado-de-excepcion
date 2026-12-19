@@ -20,6 +20,7 @@ import { south3 } from './south3.mjs';
 import { ceibos } from './ceibos.mjs';
 import { costa } from './costa.mjs';
 import { celeste } from './celeste.mjs';
+import { samborondon } from './samborondon.mjs';
 import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
 import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
@@ -1592,6 +1593,11 @@ console.log('Costa:', Object.fromEntries(Object.entries(places.costa).map(([k, v
 // las portadas de Parque Magno y Estribor, e Isla Celeste con el club de Babor (pipeline/celeste.mjs)
 places.celeste = celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
 console.log('Celeste:', Object.keys(places.celeste).filter((k) => Array.isArray(places.celeste[k]) && !['hide', 'notes', 'aprox', 'gates'].includes(k)).join(','), 'tapados', places.celeste.hide.length, 'portadas', places.celeste.gates.map((g) => g.key), 'aprox', places.celeste.aprox, places.celeste.notes);
+// los primeros kilómetros de la vía a Samborondón: Riocentro Entre Ríos, Las Terrazas, Village Plaza, La Piazza, La Torre,
+// Bocca, Arcos Plaza, el Business Center, el Teatro Sánchez Aguilar, la Clínica Kennedy, la UEES, los colegios, Alhambra,
+// Marbol, Plaza Navona y Plaza Lagos (pipeline/samborondon.mjs)
+places.sambo = samborondon({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+console.log('Samborondón:', Object.keys(places.sambo).filter((k) => Array.isArray(places.sambo[k]) && !['hide', 'notes', 'aprox', 'osm'].includes(k)).join(','), 'tapados', places.sambo.hide.length, 'con OSM', places.sambo.osm.join(','), places.sambo.notes);
 // Hospitales: Luis Vernaza, Roberto Gilbert, Alfredo Paulson, Lorenzo Ponce, Hospital Guayaquil, Teodoro Maldonado Carbo,
 // Clínica Panamericana y Clínica San Francisco, con los puestos de sus ambulancias (pipeline/hospitals.mjs)
 places.hospitals = hospitals({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
