@@ -160,11 +160,13 @@ for (const size of ['pc', 'tel']) {
       await page.waitForTimeout(5000);
       check(size, 'de lejos, una flecha en el borde señala al cliente', await waitFor(page, () => !document.getElementById('job-arrow').classList.contains('hidden'), 8000));
       await page.screenshot({ path: `${out}/${size}-7a-flecha-borde.png` });
-      await toTarget();
+      // cerca, fuera del radio de subida, para que la cámara llegue y se vea al cliente esperando
+      await away(22);
       await waitFor(page, () => window.__gye.world.pending === 0, 30000);
-      await page.waitForTimeout(1200);
+      await page.waitForTimeout(6000);
       check(size, 'el cliente aparece haciendo señas', await page.evaluate(() => window.__gye.jobs.people.some((p) => p.g && p.g.userData.arm)));
       await page.screenshot({ path: `${out}/${size}-7-pasajero.png` });
+      await toTarget();
       // nada del bloque de arriba se tapa: dinero, alerta policial, panel del trabajo y aviso
       const lay = await page.evaluate(() => {
         const al = document.getElementById('alert'); al.classList.add('on');

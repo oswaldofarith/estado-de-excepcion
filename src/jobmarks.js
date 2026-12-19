@@ -148,7 +148,9 @@ export class JobMarks {
     const behind = v3.z > 1;
     let nx = v3.x, ny = v3.y;
     if (behind) { nx = -nx; ny = -ny; }
-    const on = !behind && Math.abs(nx) < 0.94 && Math.abs(ny) < 0.92;
+    const m = from ? Math.hypot(this.x - from.x, this.z - from.z) : 1e9;
+    // ya estás encima (o la cámara aún llega tras un salto): la flecha sobra
+    const on = m < 15 || (!behind && Math.abs(nx) < 0.94 && Math.abs(ny) < 0.92);
     el.classList.toggle('hidden', on);
     if (on) return;
     const W = innerWidth, H = innerHeight;
@@ -163,7 +165,6 @@ export class JobMarks {
     el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px)`;
     if (this.arrowPoint) this.arrowPoint.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
     if (this.arrowDist && from) {
-      const m = Math.hypot(this.x - from.x, this.z - from.z);
       const txt = m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
       if (this.arrowDist.textContent !== txt) this.arrowDist.textContent = txt;
     }
