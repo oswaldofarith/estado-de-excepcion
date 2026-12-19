@@ -38,7 +38,7 @@ matCar.onBeforeCompile = (sh) => {
   vec3 rW = inverseTransformDirection(reflect(-gV, gN), viewMatrix);
   vec3 env = rW.y >= 0.0 ? mix(uCarHor, uCarZen, smoothstep(0.0, 0.75, rW.y)) : mix(uCarHor * 0.6, uCarGnd, smoothstep(0.0, 0.3, -rW.y));
   float edge = 1.0 - nv;
-  float fr = 0.09 + 0.55 * edge * edge * edge;
+  float fr = 0.055 + 0.6 * edge * edge * edge;
   // las pinturas oscuras dependen del reflejo para verse; las claras ya se ven por su color
   float dark = 1.0 - clamp(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * 2.2, 0.0, 1.0);
   outgoingLight += vGloss * (env * fr * uCarAmt * (0.4 + 0.6 * dark) + uCarRim * edge * edge * (0.35 + 0.65 * dark));

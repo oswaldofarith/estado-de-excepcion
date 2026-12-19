@@ -146,7 +146,9 @@ export class World {
     const roadTex = canvasTex(32, 64, (g) => {
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, 32, 64);
       g.fillStyle = '#f2f2f2'; g.fillRect(15, 0, 2, 34);
-      g.fillStyle = '#c9c9c9'; g.fillRect(0, 0, 1, 64); g.fillRect(31, 0, 1, 64);
+      // bordes de la pista; las calles toman el color liso de la esquina de abajo (SOLID_UV), que antes caía
+      // sobre este borde gris y oscurecía todo el asfalto un 25 % (los carros negros se perdían en él)
+      g.fillStyle = '#c9c9c9'; g.fillRect(0, 0, 1, 56); g.fillRect(31, 0, 1, 64);
     });
     roadTex.magFilter = THREE.LinearFilter;
     const stepsTex = canvasTex(8, 32, (g) => {

@@ -19,14 +19,15 @@ const report = [];
 const ROW = [['m_kia_sportage', '#16181b'], ['m_hyundai_sonata', '#16181b'], ['m_chevrolet_aveo', '#f3f3f0'], ['m_chery_tiggo_4_pro', '#16181b'],
   ['m_toyota_hilux', '#16181b'], ['m_kia_picanto', '#6d7378'], ['m_suzuki_swift', '#16181b']];
 
-for (const size of ['pc', 'tel']) {
+const SPOTS = (process.env.SPOTS || 'seminario,rotonda').split(',');
+for (const spot of SPOTS) for (const size of ['pc', 'tel']) {
   const ctx = await browser.newContext(sizes[size]);
   const page = await ctx.newPage();
   page.setDefaultTimeout(200000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(base + '?en=seminario&hora=11', { waitUntil: 'load' });
+  await page.goto(base + '?en=' + spot + '&hora=11', { waitUntil: 'load' });
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   await page.click('#play');
   await page.waitForTimeout(4000);
@@ -48,7 +49,7 @@ for (const size of ['pc', 'tel']) {
     return list;
   }, ROW);
   // diagnóstico: de qué color sale el asfalto junto al Deepal y qué lo oscurece (textura, sombra)
-  if (size === 'pc') {
+  if (size === 'pc' && spot === SPOTS[0]) {
     const d = await page.evaluate(() => {
       const g = window.__gye, own = g.ownCar, R = g.renderer, gl = R.getContext();
       const d = window.__gye.daynight; d.hour = 11; d.apply();
@@ -78,7 +79,7 @@ for (const size of ['pc', 'tel']) {
     await page.waitForTimeout(2500);
     await page.evaluate((h) => { const d = window.__gye.daynight; d.hour = h; d.apply(); }, hour);
     await page.waitForTimeout(400);
-    await page.screenshot({ path: `${out}/${tag}-${size}-${name}.jpg`, type: 'jpeg', quality: 85 });
+    await page.screenshot({ path: `${out}/${tag}-${spot}-${size}-${name}.jpg`, type: 'jpeg', quality: 85 });
     // acercamiento a la fila con la misma inclinación de la cámara del juego
     const url = await page.evaluate(() => {
       const g = window.__gye, own = g.ownCar, cam = g.camera.clone();
@@ -90,10 +91,10 @@ for (const size of ['pc', 'tel']) {
       const tri = g.renderer.info.render.triangles;
       return { img: g.renderer.domElement.toDataURL('image/jpeg', 0.88), tri };
     });
-    fs.writeFileSync(`${out}/${tag}-${size}-${name}-cerca.jpg`, Buffer.from(url.img.split(',')[1], 'base64'));
+    fs.writeFileSync(`${out}/${tag}-${spot}-${size}-${name}-cerca.jpg`, Buffer.from(url.img.split(',')[1], 'base64'));
     const tri = await page.evaluate(() => window.__gye.renderer.info.render.triangles);
-    report.push({ size, name, placed: placed.length, triangles: tri, errors: [...errors] });
-    console.log(size, name, 'triángulos', tri, errors.length ? 'ERRORES ' + errors.join(' | ') : '');
+    report.push({ spot, size, name, placed: placed.length, triangles: tri, errors: [...errors] });
+    console.log(spot, size, name, 'triángulos', tri, errors.length ? 'ERRORES ' + errors.join(' | ') : '');
   }
   await ctx.close();
 }
