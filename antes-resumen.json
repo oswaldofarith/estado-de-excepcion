@@ -1,0 +1,122 @@
+[
+  {
+    "file": "antes-pc-9oct-dia",
+    "load_s": 25,
+    "calls": 114,
+    "triangles": 1057134,
+    "geometries": 144,
+    "programs": 26,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-bancaria-dia",
+    "load_s": 23,
+    "calls": 100,
+    "triangles": 1013620,
+    "geometries": 117,
+    "programs": 22,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-bancaria-noche",
+    "load_s": 24,
+    "calls": 103,
+    "triangles": 1020470,
+    "geometries": 115,
+    "programs": 25,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-urdesa-dia",
+    "load_s": 21,
+    "calls": 98,
+    "triangles": 976608,
+    "geometries": 102,
+    "programs": 24,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-centenario-dia",
+    "load_s": 21,
+    "calls": 102,
+    "triangles": 973631,
+    "geometries": 115,
+    "programs": 25,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-pc-panama-dia",
+    "load_s": 21,
+    "calls": 115,
+    "triangles": 1049352,
+    "geometries": 131,
+    "programs": 26,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-9oct-dia",
+    "load_s": 21,
+    "calls": 118,
+    "triangles": 1066597,
+    "geometries": 128,
+    "programs": 25,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-bancaria-dia",
+    "load_s": 23,
+    "calls": 101,
+    "triangles": 1014146,
+    "geometries": 112,
+    "programs": 22,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-bancaria-noche",
+    "load_s": 22,
+    "calls": 107,
+    "triangles": 1024906,
+    "geometries": 115,
+    "programs": 25,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-urdesa-dia",
+    "load_s": 20,
+    "calls": 104,
+    "triangles": 997135,
+    "geometries": 103,
+    "programs": 23,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-centenario-dia",
+    "load_s": 21,
+    "calls": 88,
+    "triangles": 959535,
+    "geometries": 93,
+    "programs": 26,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "antes-tel-panama-dia",
+    "load_s": 20,
+    "calls": 107,
+    "triangles": 1030202,
+    "geometries": 103,
+    "programs": 23,
+    "calidad": "media",
+    "errors": []
+  }
+]

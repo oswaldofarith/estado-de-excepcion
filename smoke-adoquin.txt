@@ -1,0 +1,4 @@
+metros por calle {"9 de Octubre":3924,"Julián Coronel":1389,"Carchi":1590,"Víctor Emilio Estrada":5562,"Pedro Carbo":2292,"Panamá":873}
+metros por zona {"bancaria":927,"centenario":9711}
+vértices 17512 máximo en un chunk 816 tiempo 284 ms
+bien

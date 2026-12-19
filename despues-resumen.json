@@ -1,0 +1,122 @@
+[
+  {
+    "file": "despues-pc-9oct-dia",
+    "load_s": 25,
+    "calls": 116,
+    "triangles": 1057944,
+    "geometries": 145,
+    "programs": 26,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-bancaria-dia",
+    "load_s": 25,
+    "calls": 98,
+    "triangles": 1012704,
+    "geometries": 119,
+    "programs": 22,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-bancaria-noche",
+    "load_s": 24,
+    "calls": 107,
+    "triangles": 1022936,
+    "geometries": 115,
+    "programs": 25,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-urdesa-dia",
+    "load_s": 21,
+    "calls": 98,
+    "triangles": 973830,
+    "geometries": 102,
+    "programs": 24,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-centenario-dia",
+    "load_s": 21,
+    "calls": 100,
+    "triangles": 974655,
+    "geometries": 112,
+    "programs": 26,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-pc-panama-dia",
+    "load_s": 21,
+    "calls": 110,
+    "triangles": 1045486,
+    "geometries": 121,
+    "programs": 26,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-9oct-dia",
+    "load_s": 21,
+    "calls": 123,
+    "triangles": 1069709,
+    "geometries": 131,
+    "programs": 25,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-bancaria-dia",
+    "load_s": 22,
+    "calls": 96,
+    "triangles": 1011376,
+    "geometries": 110,
+    "programs": 22,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-bancaria-noche",
+    "load_s": 23,
+    "calls": 105,
+    "triangles": 1023364,
+    "geometries": 113,
+    "programs": 25,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-urdesa-dia",
+    "load_s": 20,
+    "calls": 102,
+    "triangles": 999396,
+    "geometries": 100,
+    "programs": 24,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-centenario-dia",
+    "load_s": 20,
+    "calls": 92,
+    "triangles": 963229,
+    "geometries": 98,
+    "programs": 26,
+    "calidad": "media",
+    "errors": []
+  },
+  {
+    "file": "despues-tel-panama-dia",
+    "load_s": 19,
+    "calls": 103,
+    "triangles": 1033248,
+    "geometries": 100,
+    "programs": 23,
+    "calidad": "media",
+    "errors": []
+  }
+]
