@@ -11,6 +11,7 @@ import { Sauces } from './sauces.js';
 import { Metrovia } from './metrovia.js';
 import { Kennedy } from './kennedy.js';
 import { Miraflores } from './miraflores.js';
+import { Circo } from './circo.js';
 import { Norte4 } from './norte4.js';
 import { Sur } from './sur.js';
 import { Sur2 } from './sur2.js';
@@ -264,6 +265,8 @@ export class North {
     this.kennedy = new Kennedy(this, { sign, put, ccw });
     // Albán Borja, el complejo de Fedeguayas en Miraflores, Fedenador, los colegios 28 de Mayo y Dolores Sucre y el Club Nacional (miraflores.js)
     this.miraflores = new Miraflores(this, { sign, put, ccw });
+    // el circo y la feria de juegos mecánicos de la Joaquín Orrantia y la Av. de las Américas (circo.js)
+    this.circo = new Circo(this, { sign, put, ccw });
     // Academia y Liceo Naval, Hugo Ortiz, gimnasios, Apanor, City Mall, La Rotonda, cementerios y La Joya (norte4.js)
     this.norte4 = new Norte4(this, { sign, put, ccw });
     // El sur: Capwell, Parque Forestal, Mall del Sur, Salesiana, Armada, Molinera, CNEL… (sur.js)

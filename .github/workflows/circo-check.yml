@@ -1,0 +1,53 @@
+name: Circo (prueba)
+
+# Prueba de circo.js (el circo y la feria de la Joaquín Orrantia y la Av. de las Américas): la prueba rápida en Node y luego Chromium sin pantalla
+# (computadora y teléfono). Las capturas y el resumen quedan en la rama «capturas-circo».
+on:
+  workflow_dispatch:
+  push:
+    branches: [circo]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: circo-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba rápida del circo
+        run: node pipeline/smoke-circo.mjs
+      - name: Prueba rápida de los lugares
+        run: if [ -f pipeline/smoke.mjs ]; then node pipeline/smoke.mjs; fi
+      - name: Prueba rápida de los bomberos
+        run: if [ -f pipeline/smoke-fire.mjs ]; then node pipeline/smoke-fire.mjs; fi
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: El circo en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-circo.mjs capturas
+      - name: Guardar capturas en la rama capturas-circo
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-circo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-circo
