@@ -1,0 +1,230 @@
+[
+ {
+  "size": "computadora",
+  "name": "sin partida: el botón dice Jugar y no hay «Partida nueva»",
+  "ok": true,
+  "extra": "«Jugar»"
+ },
+ {
+  "size": "computadora",
+  "name": "empieza con $5 y el Deepal al lado",
+  "ok": true,
+  "extra": "$5, carro a 3.4 m"
+ },
+ {
+  "size": "computadora",
+  "name": "se guardó en el navegador",
+  "ok": true,
+  "extra": "$42.5, 453 bytes"
+ },
+ {
+  "size": "computadora",
+  "name": "al volver el botón dice Continuar y muestra lo guardado",
+  "ok": true,
+  "extra": "«Continuar» · «Partida guardada hace un momento$42,50 · 2 trabajos · Deepal al 62%»"
+ },
+ {
+  "size": "computadora",
+  "name": "vuelve con $42,50 y 2 trabajos",
+  "ok": true,
+  "extra": "$42.5"
+ },
+ {
+  "size": "computadora",
+  "name": "el Deepal rojo, al 62%, abollado",
+  "ok": true,
+  "extra": "#b3261e 0.62 daño 0.072"
+ },
+ {
+  "size": "computadora",
+  "name": "el Deepal y el personaje donde quedaron",
+  "ok": true,
+  "extra": "carro a 0.00 m, personaje a 4.00 m"
+ },
+ {
+  "size": "computadora",
+  "name": "la hora guardada (las 2 de la tarde)",
+  "ok": true,
+  "extra": "14.02"
+ },
+ {
+  "size": "computadora",
+  "name": "la sección de misiones se conservó",
+  "ok": true,
+  "extra": "{\"prueba\":1,\"actual\":\"entrega\"}"
+ },
+ {
+  "size": "computadora",
+  "name": "el aviso dice que sigue donde lo dejó",
+  "ok": true,
+  "extra": "Seguimos donde lo dejasteTienes $42,50 · 2 trabajos hechos. Tu Deepal está al lado y tiene 62% de batería."
+ },
+ {
+  "size": "computadora",
+  "name": "guardado manejando: vuelve adentro de su carro",
+  "ok": true,
+  "extra": "ok, adentro: true"
+ },
+ {
+  "size": "computadora",
+  "name": "«Partida nueva» pide confirmar",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "Cancelar no borra nada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "tras confirmar: sin partida y el botón dice Jugar",
+  "ok": true,
+  "extra": "«Jugar»"
+ },
+ {
+  "size": "computadora",
+  "name": "partida nueva: $5 en Sauces 9 con el Deepal sano y plateado",
+  "ok": true,
+  "extra": "$5, carro a 3.4 m, UPC a 12.4 m"
+ },
+ {
+  "size": "computadora",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "sin almacenamiento: la pantalla de inicio lo avisa",
+  "ok": true,
+  "extra": "«Este navegador no deja guardar la partida aquí: puedes jugar, pero lo avanzado se pierde al cerrar el juego.»"
+ },
+ {
+  "size": "computadora",
+  "name": "sin almacenamiento: el juego corre igual",
+  "ok": true,
+  "extra": "{\"money\":8,\"saved\":false,\"running\":true}"
+ },
+ {
+  "size": "computadora",
+  "name": "sin almacenamiento: sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "sin partida: el botón dice Jugar y no hay «Partida nueva»",
+  "ok": true,
+  "extra": "«Jugar»"
+ },
+ {
+  "size": "telefono",
+  "name": "empieza con $5 y el Deepal al lado",
+  "ok": true,
+  "extra": "$5, carro a 3.4 m"
+ },
+ {
+  "size": "telefono",
+  "name": "se guardó en el navegador",
+  "ok": true,
+  "extra": "$42.5, 453 bytes"
+ },
+ {
+  "size": "telefono",
+  "name": "al volver el botón dice Continuar y muestra lo guardado",
+  "ok": true,
+  "extra": "«Continuar» · «Partida guardada hace un momento$42,50 · 2 trabajos · Deepal al 62%»"
+ },
+ {
+  "size": "telefono",
+  "name": "vuelve con $42,50 y 2 trabajos",
+  "ok": true,
+  "extra": "$42.5"
+ },
+ {
+  "size": "telefono",
+  "name": "el Deepal rojo, al 62%, abollado",
+  "ok": true,
+  "extra": "#b3261e 0.62 daño 0.072"
+ },
+ {
+  "size": "telefono",
+  "name": "el Deepal y el personaje donde quedaron",
+  "ok": true,
+  "extra": "carro a 0.00 m, personaje a 4.00 m"
+ },
+ {
+  "size": "telefono",
+  "name": "la hora guardada (las 2 de la tarde)",
+  "ok": true,
+  "extra": "14.02"
+ },
+ {
+  "size": "telefono",
+  "name": "la sección de misiones se conservó",
+  "ok": true,
+  "extra": "{\"prueba\":1,\"actual\":\"entrega\"}"
+ },
+ {
+  "size": "telefono",
+  "name": "el aviso dice que sigue donde lo dejó",
+  "ok": true,
+  "extra": "Seguimos donde lo dejasteTienes $42,50 · 2 trabajos hechos. Tu Deepal está al lado y tiene 62% de batería."
+ },
+ {
+  "size": "telefono",
+  "name": "guardado manejando: vuelve adentro de su carro",
+  "ok": true,
+  "extra": "ok, adentro: true"
+ },
+ {
+  "size": "telefono",
+  "name": "«Partida nueva» pide confirmar",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "Cancelar no borra nada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "tras confirmar: sin partida y el botón dice Jugar",
+  "ok": true,
+  "extra": "«Jugar»"
+ },
+ {
+  "size": "telefono",
+  "name": "partida nueva: $5 en Sauces 9 con el Deepal sano y plateado",
+  "ok": true,
+  "extra": "$5, carro a 3.4 m, UPC a 12.4 m"
+ },
+ {
+  "size": "telefono",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "sin almacenamiento: la pantalla de inicio lo avisa",
+  "ok": true,
+  "extra": "«Este navegador no deja guardar la partida aquí: puedes jugar, pero lo avanzado se pierde al cerrar el juego.»"
+ },
+ {
+  "size": "telefono",
+  "name": "sin almacenamiento: el juego corre igual",
+  "ok": true,
+  "extra": "{\"money\":8,\"saved\":false,\"running\":true}"
+ },
+ {
+  "size": "telefono",
+  "name": "sin almacenamiento: sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
