@@ -143,7 +143,7 @@ for (const size of ['pc', 'tel']) {
         const a = (j.sp.h || 0) + Math.PI / 2;
         v.pos.x = j.tx + Math.cos(a) * D; v.pos.z = j.tz + Math.sin(a) * D; v.heading = a + Math.PI; v.vel.x = v.vel.z = 0; v.sync();
       }, D);
-      const look = () => page.evaluate(() => { const g = window.__gye; return { mark: g.jobs.marks.kind, vis: g.jobs.marks.group.visible, mm: g.hud && g.hud.dest && g.hud.dest.look, arrow: !document.getElementById('job-arrow').classList.contains('hidden') }; });
+      const look = () => page.evaluate(() => { const g = window.__gye; return { mark: g.jobs.marks.kind, vis: g.jobs.marks.group.visible, mm: g.jobs.hud && g.jobs.hud.dest && g.jobs.hud.dest.look, arrow: !document.getElementById('job-arrow').classList.contains('hidden') }; });
       let L = await look();
       check(size, 'el cliente lleva su flecha y su marca amarilla en el minimapa', L.mark === 'pick' && L.vis && L.mm === 'pick', JSON.stringify(L));
       // lejos y fuera de la pantalla: la flecha del borde señala hacia el cliente
