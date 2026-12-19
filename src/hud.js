@@ -94,7 +94,11 @@ export class HUD {
       if (spot !== this.lastSpot) { this.lastSpot = spot; this.spot.textContent = spot; }
       if (st && st.step === st.steps && !this.topToast) { this.topToast = true; this.toast('<b>¡Llegaste a la cima!</b>Subiste los ${st.steps} escalones del Cerro Santa Ana.', 5); }
       if (st && st.step < 20) this.topToast = false;
-      if (best && best !== this.lastInfo && !(best.kind === 'metro' && player.vehicle)) this.toast(`<b>${best.name}</b>${best.desc}`, 6);
+      if (best && best !== this.lastInfo && !(best.kind === 'metro' && player.vehicle)) {
+        // al llegar con «Ir ahí» (main.js), el aviso del lugar dice también dónde quedó el carro
+        this.toast(`<b>${best.name}</b>${best.desc}${this.arriveNote ? ' ' + escapeHTML(this.arriveNote) : ''}`, 6);
+        this.arriveNote = '';
+      }
       this.lastInfo = best;
     }
     // velocidad

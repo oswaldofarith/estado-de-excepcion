@@ -1,5 +1,6 @@
-// Capturas de los monumentos (Guacamayo, Mono Machín, Iguana y Orquídea) en un Chromium sin pantalla, en
-// computadora y teléfono: empieza en ?en=guacamayo, comprueba el punto de partida, y va a cada uno: espera
+// Capturas de los monumentos (Guacamayo, Mono Machín, Iguana, Orquídea, Guayas y Quil, Eloy Alfaro, las Manos
+// Entrelazadas y el Terminal Terrestre) en un Chromium sin pantalla, en computadora y teléfono: empieza en el
+// ?en= del primero (MON=guayasquil,alfaro… elige cuáles), comprueba el punto de partida, y va a cada uno: espera
 // que se arme, toma la vista del juego y tres vistas de cerca con una cámara aparte (y una de noche).
 // Uso (con el juego en http://localhost:4173/): node pipeline/shots-monumentos.mjs capturas
 import { chromium } from 'playwright';
@@ -17,23 +18,29 @@ const check = (size, name, ok, extra = '') => {
   console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`);
 };
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
-const KEYS = ['guacamayo', 'mono', 'iguana', 'orquidea'];
+const ALL = ['guacamayo', 'mono', 'iguana', 'orquidea', 'guayasquil', 'alfaro', 'manos', 'terminal'];
+const KEYS = process.env.MON ? process.env.MON.split(',').filter((k) => ALL.includes(k)) : ALL;
+const K0 = KEYS[0];
 // vistas: distancia (en altos del monumento), ángulo desde el frente y altura de la cámara (fracción del alto)
 const VIEWS = { frente: [1.25, 0, 0.45], lado: [1.25, 1.2, 0.5], atras: [1.3, 2.6, 0.55] };
-const HT = { guacamayo: 17, mono: 11.5, iguana: 9, orquidea: 8 };
+const HT = { guacamayo: 17, mono: 11.5, iguana: 9, orquidea: 8, guayasquil: 31, alfaro: 11.7, manos: 21, terminal: 28 };
+// el terminal es más largo que alto: la cámara se aleja más
+const FAR = { terminal: 3.4, guayasquil: 1.3 };
+// qué tan lejos puede quedar el jugador al empezar (el terminal es enorme y su ?en= está en la calle de enfrente)
+const NEAR = { terminal: 130, guayasquil: 60 };
 
 async function shot(page, key, ang, dist, hy) {
-  const data = await page.evaluate(([k, ang, dist, hy, H]) => {
+  const data = await page.evaluate(([k, ang, dist, hy, H, F]) => {
     const g = window.__gye, m = g.landmarks.north.monumentos.at[k], s = g.landmarks.north.sites.find((q) => q.key === k);
     const y0 = s && s.obj ? s.obj.position.y : 0, L = Math.hypot(...m.face), fx = m.face[0] / L, fz = m.face[1] / L;
     const c = Math.cos(ang), sn = Math.sin(ang), dx = fx * c - fz * sn, dz = fz * c + fx * sn;
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
     const T = g.camera.constructor, cam = new T(55, innerWidth / innerHeight, 0.5, 3000);
-    cam.position.set(m.x + dx * H * dist, y0 + H * hy + 1.5, m.z + dz * H * dist);
+    cam.position.set(m.x + dx * H * dist * F, y0 + H * hy + 1.5, m.z + dz * H * dist * F);
     cam.lookAt(m.x, y0 + H * 0.45, m.z);
     g.renderer.render(g.scene, cam);
     return g.renderer.domElement.toDataURL('image/png');
-  }, [key, ang, dist, hy, HT[key]]);
+  }, [key, ang, dist, hy, HT[key], FAR[key] || 1]);
   return Buffer.from(data.split(',')[1], 'base64');
 }
 
@@ -44,17 +51,17 @@ for (const size of ['pc', 'tel']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto(base + '?en=guacamayo&hora=10', { waitUntil: 'load' });
+  await page.goto(base + `?en=${K0}&hora=10`, { waitUntil: 'load' });
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   if (tel) await page.tap('#play'); else await page.click('#play');
   await page.waitForTimeout(4000);
-  const start = await page.evaluate(() => { const g = window.__gye, m = g.landmarks.north.monumentos.at.guacamayo; return Math.hypot(g.player.pos.x - m.x, g.player.pos.z - m.z); });
+  const start = await page.evaluate((k) => { const g = window.__gye, m = g.landmarks.north.monumentos.at[k]; return Math.hypot(g.player.pos.x - m.x, g.player.pos.z - m.z); }, K0);
   // ?en= deja al jugador en la vereda de la calle más cercana, junto a su carro: a la vista del monumento
-  check(size, '?en=guacamayo empieza a la vista del Guacamayo', start < 50, `a ${start.toFixed(0)} m`);
+  check(size, `?en=${K0} empieza a la vista`, start < (NEAR[K0] || 50), `a ${start.toFixed(0)} m`);
   for (const key of KEYS) {
     const ok = await page.evaluate((k) => {
       const g = window.__gye, q = g.landmarks.pos[k], m = g.landmarks.north.monumentos.at[k];
-      if (!q) return false;
+      if (!q || !m) return false;
       g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25;
       g.player.heading = Math.atan2(m.z - g.player.pos.z, m.x - g.player.pos.x);
       return true;
@@ -68,20 +75,20 @@ for (const size of ['pc', 'tel']) {
       const g = window.__gye, i = g.landmarks.info.find((x) => x.key === k), p = g.player.pos;
       return { label: i ? i.name : '', d: i ? Math.hypot(i.x - p.x, i.z - p.z) : -1, place: (document.getElementById('place') || {}).innerText || '' };
     }, key);
-    check(size, `lugar cercano: ${key}`, near.d >= 0 && near.d < 40, `${near.label} a ${near.d.toFixed(0)} m · «${near.place.replace(/\s+/g, ' ').slice(0, 60)}»`);
+    check(size, `lugar cercano: ${key}`, near.d >= 0 && near.d < (NEAR[key] || 40), `${near.label} a ${near.d.toFixed(0)} m · «${near.place.replace(/\s+/g, ' ').slice(0, 60)}»`);
     await page.screenshot({ path: `${out}/${size}-${key}.png` });
     for (const [name, [dist, ang, hy]] of Object.entries(VIEWS)) {
       if (tel && name !== 'frente') continue;
       fs.writeFileSync(`${out}/${size}-${key}-${name}.png`, await shot(page, key, ang, dist, hy));
     }
-    if (!tel && key === 'guacamayo') {
+    if (!tel && (key === 'guacamayo' || key === 'guayasquil' || key === 'terminal')) {
       await page.evaluate(() => window.__gye.daynight.skip(10));
       await page.waitForTimeout(1500);
       fs.writeFileSync(`${out}/${size}-${key}-noche.png`, await shot(page, key, 0.5, 1.3, 0.4));
       await page.evaluate(() => window.__gye.daynight.skip(-10));
     }
     // caminar hacia el monumento: se pone al jugador al este, camina al oeste (A) y choca con la base
-    if (!tel) {
+    if (!tel && key !== 'terminal') {
       const p0 = await page.evaluate((k) => {
         const g = window.__gye, m = g.landmarks.north.monumentos.at[k];
         g.player.pos.x = m.x + 14; g.player.pos.z = m.z; g.player.speed = 0;
@@ -101,13 +108,13 @@ for (const size of ['pc', 'tel']) {
   }
   // en la computadora, cada atajo ?en= deja a la vista de su monumento
   if (!tel) {
-    for (const key of KEYS.filter((k) => k !== 'guacamayo')) {
+    for (const key of KEYS.filter((k) => k !== K0)) {
       await page.goto(base + `?en=${key}&hora=10`, { waitUntil: 'load' });
       await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
       await page.click('#play');
       await page.waitForTimeout(4000);
       const d = await page.evaluate((k) => { const g = window.__gye, m = g.landmarks.north.monumentos.at[k]; return Math.hypot(g.player.pos.x - m.x, g.player.pos.z - m.z); }, key);
-      check(size, `?en=${key} empieza a la vista`, d < 50, `a ${d.toFixed(0)} m`);
+      check(size, `?en=${key} empieza a la vista`, d < (NEAR[key] || 50), `a ${d.toFixed(0)} m`);
       await waitFor(page, () => window.__gye.world.pending === 0, 60000);
       await page.waitForTimeout(2000);
       await page.screenshot({ path: `${out}/${size}-inicio-${key}.png` });

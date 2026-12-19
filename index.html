@@ -9,6 +9,7 @@
     <meta name="claude:search" content="Juego de mundo abierto en 3D sencillo para el navegador, ambientado en Guayaquil, del centro al norte, con el mapa de OpenStreetMap. Caminas, subes a carros y manejas por calles reales, con tráfico, peatones y lugares como el Malecón 2000, Las Peñas, el Estadio Modelo, el aeropuerto y los centros comerciales del norte. Vista desde arriba, controles de teclado y táctiles para celular." />
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/police.css" />
+    <link rel="stylesheet" href="./src/missions.css" />
   </head>
   <body>
     <canvas id="game"></canvas>
@@ -31,6 +32,8 @@
       </div>
       <div id="job" class="hidden" aria-live="polite"></div>
       <div id="job-arrow" class="hidden" aria-hidden="true"><span class="ja-point"><i></i></span><span class="ja-icon"></span><span class="ja-dist"></span></div>
+      <div id="mis" class="hidden" aria-live="polite"></div>
+      <div id="mis-arrow" class="hidden" aria-hidden="true"><span class="ja-point"><i></i></span><span class="ja-icon"></span><span class="ja-dist"></span></div>
       <div id="toast"></div>
       <div id="hint"></div>
       <div id="keys" aria-label="Teclas"></div>
@@ -47,14 +50,15 @@
 
     <div id="shop" class="hidden" role="dialog" aria-label="Gasolinera"></div>
 
+    <div id="travel" class="hidden" role="status"></div>
     <div id="map" class="hidden" role="dialog" aria-label="Mapa de Guayaquil">
       <canvas id="map-canvas"></canvas>
       <div id="map-top">
         <div id="map-title">Mapa de Guayaquil <span class="pause">· juego en pausa</span></div>
         <div id="map-where"></div>
         <div id="map-help">
-          <span class="tip-pc"><kbd>WASD</kbd> o flechas mueven · <kbd>+</kbd> <kbd>−</kbd> acercan · <kbd>Enter</kbd> marca el centro como destino · <kbd>Supr</kbd> lo quita · <kbd>C</kbd> vuelve a ti · <kbd>M</kbd> cierra · también con el ratón</span>
-          <span class="tip-touch">Arrastra con un dedo · pellizca para acercar · toca para marcar un destino</span>
+          <span class="tip-pc"><kbd>WASD</kbd> o flechas mueven · <kbd>+</kbd> <kbd>−</kbd> acercan · <kbd>Enter</kbd> marca el centro como destino · <kbd>T</kbd> te lleva allí · <kbd>Supr</kbd> lo quita · <kbd>C</kbd> vuelve a ti · <kbd>M</kbd> cierra · también con el ratón</span>
+          <span class="tip-touch">Arrastra con un dedo · pellizca para acercar · toca para marcar un destino e «Ir ahí» para llegar al instante</span>
         </div>
       </div>
       <button id="map-close" aria-label="Cerrar el mapa" title="Cerrar (M o Esc)">✕</button>
@@ -63,7 +67,8 @@
         <button id="map-zout" aria-label="Alejar" title="Alejar (−)">−</button>
         <button id="map-center" aria-label="Ir a mi posición" title="Ir a mi posición (C)">◎</button>
       </div>
-      <div id="map-dest" class="hidden"><span id="map-dest-text"></span><button id="map-dest-clear">Quitar</button></div>
+      <div id="map-dest" class="hidden"><span id="map-dest-text"></span><button id="map-go" title="Ir ahí con tu carro (T)">🚗 Ir ahí</button><button id="map-dest-clear">Quitar</button></div>
+      <div id="map-msg" class="hidden" role="status"></div>
     </div>
 
     <div id="start">
@@ -77,6 +82,12 @@
       <div class="menu">
         <button id="play">Jugar</button>
         <div id="loading">Cargando el mapa…</div>
+        <div id="save-info" class="hidden"></div>
+        <button id="btn-new" class="link hidden">Partida nueva</button>
+        <div id="new-confirm" class="hidden" role="alertdialog" aria-label="Empezar una partida nueva">
+          <p>¿Empezar de cero? Se borra la partida guardada y vuelves a Sauces 9 con $5 y tu Deepal como nuevo.</p>
+          <div><button id="new-yes">Sí, empezar de cero</button><button id="new-no">Cancelar</button></div>
+        </div>
         <p class="tip tip-pc"><kbd>Enter</kbd> jugar · <kbd>WASD</kbd> moverte · <kbd>E</kbd> o <kbd>Espacio</kbd> subir y bajar · <kbd>Shift</kbd> caminar o correr · <kbd>R</kbd> radio · <kbd>M</kbd> mapa · <kbd>J</kbd> trabajo · <kbd>G</kbd> gasolinera</p>
         <p class="tip tip-touch">Arrastra a la izquierda para moverte · botones a la derecha · 📻 radio · 🗺️ mapa</p>
         <button id="btn-info" class="link">Controles y créditos</button>
@@ -88,9 +99,9 @@
           <h2>Controles</h2>
           <div class="controls">
             <div><b>Computadora</b> (todo se juega con el teclado, sin ratón): WASD o flechas para moverte o manejar. E, F o Enter para subir o bajar de un carro; Espacio también te sube al carro que tengas cerca. Manejando, Espacio es el freno de mano y, con el carro ya detenido, te baja. Shift cambia entre caminar y correr. C cambia el zoom, H toca el pito, R cambia la emisora de la radio (Q vuelve a la anterior), T adelanta una hora, N silencia el sonido, M abre o cierra el mapa, K muestra u oculta la ayuda de teclas en pantalla, J empieza o deja un trabajo y G abre el menú de la gasolinera (lejos de una, marca la más cercana).</div>
-            <div><b>Trabajos y dinero</b>: empiezas con $5. Súbete a un camión de bomberos, a una ambulancia o a un taxi amarillo y presiona J (o el botón 💼 Trabajo) para apagar incendios, llevar pacientes al hospital o hacer carreras; cada trabajo cumplido paga. La plata se gasta en las gasolineras: detenido junto a los surtidores, G (o ⛽) llena el tanque o carga la batería, arregla el carro o lo pinta de otro color. Sin gasolina, el carro no acelera. El dinero no se guarda al cerrar el juego.</div>
+            <div><b>Trabajos y dinero</b>: empiezas con $5. Súbete a un camión de bomberos, a una ambulancia o a un taxi amarillo y presiona J (o el botón 💼 Trabajo) para apagar incendios, llevar pacientes al hospital o hacer carreras; cada trabajo cumplido paga. La plata se gasta en las gasolineras: detenido junto a los surtidores, G (o ⛽) llena el tanque o carga la batería, arregla el carro o lo pinta de otro color. Sin gasolina, el carro no acelera. La partida se guarda sola en este navegador: el dinero, tu Deepal (dónde lo dejaste, su color, su batería y sus golpes) y lo avanzado. Al volver, «Continuar» sigue donde quedaste y «Partida nueva» empieza de cero.</div>
             <div><b>Celular</b>: arrastra a la izquierda para moverte o manejar hacia donde apuntes. «Subir» y «Bajar» es el botón de acción; «Correr» cambia entre caminar y correr y, en el carro, frena mientras lo aprietas. El botón 💼 Trabajo aparece en un camión de bomberos, una ambulancia o un taxi, y ⛽ abre la gasolinera. Dentro de un carro, el botón 📻 (o el nombre de la emisora) cambia de emisora. Toca el reloj para adelantar la hora. Toca el minimapa o el botón «Mapa» para ver toda la ciudad.</div>
-            <div><b>Mapa</b>: arrastra para recorrerlo, acerca con la rueda o pellizcando, y toca un punto o un lugar para marcarlo como destino; el minimapa te señala hacia dónde ir. Con el teclado: WASD o flechas lo mueven (con Shift, más rápido), + y − acercan, Enter marca como destino lo que está en la mira del centro y Supr lo quita.</div>
+            <div><b>Mapa</b>: arrastra para recorrerlo, acerca con la rueda o pellizcando, y toca un punto o un lugar para marcarlo como destino; el minimapa te señala hacia dónde ir. «🚗 Ir ahí» (o T) te lleva al instante a la calle más cercana a ese punto, con tu Deepal estacionado al lado; no se puede con la policía detrás ni en un turno de trabajo. Con el teclado: WASD o flechas lo mueven (con Shift, más rápido), + y − acercan, Enter marca como destino lo que está en la mira del centro, T te lleva allí y Supr lo quita.</div>
             <div><b>Pantalla de inicio</b>: Enter o Espacio para jugar, Tab para llegar a «Controles y créditos» y Esc para cerrar este panel.</div>
           </div>
           <h2>Créditos</h2>

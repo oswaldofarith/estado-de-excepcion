@@ -1,4 +1,4 @@
-// Dinero, combustible y precios del juego. El personaje empieza cada partida con $5 (no se guarda):
+// Dinero, combustible y precios del juego. El personaje empieza la partida con $5 (se guarda en save.js):
 // gana plata con los trabajos (jobs.js) y la gasta en las gasolineras (fuel.js) en gasolina o carga,
 // en arreglar el carro o en cambiarle el color. Los precios son de juego, no los oficiales.
 
@@ -113,6 +113,7 @@ export class Wallet {
   constructor() {
     this.money = START_MONEY;
     this.el = null; this.deltaEl = null; this.t = 0;
+    this.onChange = null; // la partida se guarda al ganar o gastar (save.js)
   }
   bind() {
     this.el = document.getElementById('money');
@@ -129,6 +130,7 @@ export class Wallet {
   }
   show(n) {
     this.paint();
+    if (this.onChange) this.onChange(n);
     if (!this.deltaEl) return;
     this.deltaEl.textContent = (n >= 0 ? '+' : '−') + money$(Math.abs(n));
     this.deltaEl.className = n >= 0 ? 'up show' : 'down show';

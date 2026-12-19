@@ -11,6 +11,7 @@ import { BBOX, ORIGIN, CHUNK, KEEP } from './config.mjs';
 import { north3 } from './north3.mjs';
 import { north4 } from './north4.mjs';
 import { north5 } from './north5.mjs';
+import { circo } from './circo.mjs';
 import { south } from './south.mjs';
 import { south2 } from './south2.mjs';
 import { west } from './west.mjs';
@@ -1550,6 +1551,9 @@ console.log('Norte 4:', Object.fromEntries(Object.entries(places.north4).map(([k
 // Albán Borja, el complejo de Fedeguayas en Miraflores, Fedenador, los colegios 28 de Mayo y Dolores Sucre y el Club Nacional (pipeline/north5.mjs)
 places.north5 = north5({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 console.log('Miraflores:', Object.fromEntries(Object.entries(places.north5).map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v])), places.north5.notes);
+// el circo y la feria de la explanada de la Joaquín Orrantia y la Av. de las Américas (pipeline/circo.mjs)
+places.circo = circo({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, chunks, r1 });
+console.log('Circo:', places.circo.lot ? places.circo.lot.length / 2 : 0, 'puntos,', (places.circo.hide || []).length, 'edificios ocultos', places.circo.notes);
 
 // El sur: Capwell, Parque Forestal, Mall del Sur, Salesiana, Armada, Molinera… (pipeline/south.mjs)
 places.south = south({ ways, nodes, rels, relRing, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });

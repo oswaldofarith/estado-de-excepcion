@@ -1,0 +1,51 @@
+name: Misiones con historia (prueba)
+
+# Prueba de las misiones con historia y sus escenas de diálogo: la prueba rápida en Node y luego Chromium
+# sin pantalla (computadora y teléfono). Las capturas quedan en la rama «capturas-misiones».
+on:
+  workflow_dispatch:
+  push:
+    branches: [misiones]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: missions-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba rápida de las misiones
+        run: node pipeline/smoke-missions.mjs
+      - name: Prueba rápida de trabajos y gasolineras
+        run: node pipeline/smoke-jobs.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Misiones en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-missions.mjs capturas
+      - name: Guardar capturas en la rama capturas-misiones
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-misiones
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-misiones

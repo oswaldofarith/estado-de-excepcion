@@ -90,6 +90,13 @@ class Pool {
   }
 }
 
+// cono de luz de un solo faro: más angosto y corrido hacia el faro sano, sin salirse del ancho
+// del carro (vale para cualquier modelo porque solo usa el ancho del tipo)
+export function beamOneSide(beam, W, side) {
+  beam.scale.set(1, 1, 0.5);
+  beam.position.z = side * Math.max(0, W / 2 - 0.35);
+}
+
 export class Damage {
   constructor(scene, lowSpec = false) {
     this.lowSpec = lowSpec;
@@ -196,6 +203,8 @@ export class Damage {
     const cx = clamp(ox * ch + oz * sh, -L, L), cz = clamp(-ox * sh + oz * ch, -W, W);
     let nx = hit.nx * ch + hit.nz * sh, nz = -hit.nx * sh + hit.nz * ch;
     const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+    // el carro propio recuerda sus golpes (en coordenadas del carro) para la partida guardada (save.js)
+    if (v.own) { const L2 = ud.dents || (ud.dents = []); L2.push([+cx.toFixed(3), +cz.toFixed(3), +nx.toFixed(3), +nz.toFixed(3), +sev.toFixed(3)]); if (L2.length > 24) L2.shift(); }
     const R = 0.75 + sev * 1.1, depth = 0.06 + sev * 0.34, cap = Math.min(0.55, W * 0.5);
     const cy = 0.65;
     for (let i = 0, j = 0; i < P.length; i += 3, j++) {
@@ -221,6 +230,8 @@ export class Damage {
     if (C) g.attributes.color.needsUpdate = true;
     g.computeVertexNormals();
     g.computeBoundingSphere();
+    // los faros, las luces de atrás y sus tapas rotas se hunden junto con la carrocería
+    this.followDent(v, body);
     // faros o luces de atrás rotos (por lado)
     if (sev > 0.12 || (v.damage || 0) > 0.5) {
       if (cx > L - 0.9) this.breakLights(v, body, 'f', cz, sev);
@@ -231,6 +242,53 @@ export class Damage {
     return true;
   }
 
+  // Lo que cuelga de la carrocería (faros, luces de atrás, tapas de vidrio roto y el cono de luz) se
+  // corre lo mismo que se hundió la carrocería alrededor de cada faro, para que nada quede flotando
+  // delante del carro abollado. Funciona con cualquier modelo: mide la carrocería, no la forma del modelo.
+  followDent(v, body) {
+    const ud = body.userData, P = ud.dentGeo && ud.dentGeo.attributes.position.array, O = ud.orig;
+    if (!P) return;
+    const shift = ud.lampShift || (ud.lampShift = { f: [[0, 0, 0], [0, 0, 0]], b: [[0, 0, 0], [0, 0, 0]] });
+    for (const which of ['f', 'b']) {
+      const lamp = body.children.find((c) => c.isMesh && c.material === (which === 'f' ? headMat : tailMat));
+      if (!lamp) continue;
+      if (!lamp.userData.shared) lamp.userData.shared = lamp.geometry;
+      const sg = lamp.userData.shared;
+      if (!sg.boundingBox) sg.computeBoundingBox();
+      const bb = sg.boundingBox, ym = (bb.min.y + bb.max.y) / 2, xe = which === 'f' ? bb.max.x : bb.min.x;
+      for (let s = 0; s < 2; s++) {
+        const zc = s ? (Math.max(0, bb.min.z) + bb.max.z) / 2 : (bb.min.z + Math.min(0, bb.max.z)) / 2;
+        // promedio de lo que se movieron los puntos de la carrocería cerca de ese faro
+        let n = 0, sx = 0, sy = 0, sz = 0, best = 1e9, bi = -1;
+        for (let i = 0; i < O.length; i += 3) {
+          const d = Math.hypot(O[i] - xe, O[i + 2] - zc), dy = Math.abs(O[i + 1] - ym);
+          if (dy < 0.6 && d < best) { best = d; bi = i; }
+          if (d < 0.45 && dy < 0.6) { sx += P[i] - O[i]; sy += P[i + 1] - O[i + 1]; sz += P[i + 2] - O[i + 2]; n++; }
+        }
+        if (!n && bi >= 0) { sx = P[bi] - O[bi]; sy = P[bi + 1] - O[bi + 1]; sz = P[bi + 2] - O[bi + 2]; n = 1; }
+        shift[which][s] = n ? [sx / n, sy / n, sz / n] : [0, 0, 0];
+      }
+      const [a, b] = shift[which];
+      if (Math.hypot(...a) + Math.hypot(...b) < 0.005) continue;
+      // copia propia de la geometría de las luces (la compartida queda intacta para los demás carros)
+      if (lamp.geometry === sg) lamp.geometry = sg.clone();
+      const LP = lamp.geometry.attributes.position.array, LO = sg.attributes.position.array;
+      for (let i = 0; i < LP.length; i += 3) {
+        const d = LO[i + 2] > 0 ? b : a;
+        LP[i] = LO[i] + d[0]; LP[i + 1] = LO[i + 1] + d[1]; LP[i + 2] = LO[i + 2] + d[2];
+      }
+      lamp.geometry.attributes.position.needsUpdate = true;
+      lamp.geometry.computeBoundingSphere();
+    }
+    for (const c of ud.covers || []) {
+      const d = shift[c.userData.which][c.userData.side];
+      c.position.set(c.userData.base[0] + d[0], c.userData.base[1] + d[1], c.userData.base[2] + d[2]);
+    }
+    // el cono de luz nace del frente que quedó
+    const beam = v.mesh.userData.beam;
+    if (beam) beam.position.x = Math.min(0, (shift.f[0][0] + shift.f[1][0]) / 2);
+  }
+
   breakLights(v, body, which, cz, sev) {
     const ud = body.userData;
     ud.broken = ud.broken || { f: [false, false], b: [false, false] };
@@ -238,8 +296,10 @@ export class Damage {
     const lamp = body.children.find((c) => c.isMesh && c.material === mat);
     if (!lamp) return;
     const sides = Math.abs(cz) < 0.35 && sev > 0.45 ? [0, 1] : [cz > 0 ? 1 : 0];
-    if (!lamp.geometry.boundingBox) lamp.geometry.computeBoundingBox();
-    const bb = lamp.geometry.boundingBox;
+    // medidas de las luces sin abollar (la copia abollada se corre con la carrocería)
+    const sg = lamp.userData.shared || lamp.geometry;
+    if (!sg.boundingBox) sg.computeBoundingBox();
+    const bb = sg.boundingBox;
     for (const s of sides) {
       if (ud.broken[which][s]) continue;
       ud.broken[which][s] = true;
@@ -248,14 +308,16 @@ export class Damage {
       const zEdge = s ? bb.max.z : bb.min.z;
       const cover = new THREE.Mesh(_box, coverMat);
       const out = which === 'f' ? bb.max.x + 0.02 : bb.min.x - 0.02;
-      cover.position.set(out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2);
+      cover.userData = { which, side: s, base: [out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2] };
+      const d = ud.lampShift ? ud.lampShift[which][s] : [0, 0, 0];
+      cover.position.set(out + d[0], (bb.min.y + bb.max.y) / 2 + d[1], (zc + zEdge) / 2 + d[2]);
       cover.scale.set(0.06, bb.max.y - bb.min.y + 0.05, Math.abs(zEdge - zc) + 0.04);
       body.add(cover);
       (ud.covers || (ud.covers = [])).push(cover);
       // vidrios que saltan
       const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
       const wx = v.pos.x + out * ch - cover.position.z * sh, wz = v.pos.z + out * sh + cover.position.z * ch;
-      for (let i = 0; i < (this.lowSpec ? 4 : 7); i++) {
+      for (let i = 0; i < (this.quiet ? 0 : this.lowSpec ? 4 : 7); i++) {
         const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3;
         const glass = which === 'f' ? [0.85, 0.92, 1] : [1, 0.25, 0.2];
         this.sparks.emit(wx, v.y + cover.position.y, wz, Math.cos(a) * sp, 2 + Math.random() * 2, Math.sin(a) * sp, 0.22, 0, 0.5 + Math.random() * 0.4, glass[0], glass[1], glass[2], 0.9, 1.5, 12);
@@ -264,9 +326,11 @@ export class Damage {
     if (which === 'f') {
       const both = ud.broken.f[0] && ud.broken.f[1];
       v.lightsOut = both;
-      // con un solo faro, la luz sobre la calle llega solo de un lado
+      // con un solo faro, la luz sobre la calle es más angosta y corta, y nace del faro que queda: el cono
+      // se corre hacia ese lado solo lo que hay del centro del carro al faro, para que siga saliendo del
+      // frente del carro y no de un costado (antes se corría 2,6 m y de noche parecía alumbrar desde afuera)
       const beam = v.mesh.userData.beam;
-      if (beam && !both) { beam.scale.z = 0.55; beam.position.z = (ud.broken.f[0] ? 1 : -1) * 2.6; }
+      if (beam && !both) beamOneSide(beam, v.t.W || 1.8, ud.broken.f[0] ? 1 : -1);
     }
   }
 
@@ -364,18 +428,7 @@ export class Damage {
       this.sparks.emit(x, y + 0.5, z, Math.cos(a) * sp, 4 + Math.random() * 9, Math.sin(a) * sp, 0.45, -0.3, 0.6 + Math.random() * 0.8, 1, 0.7, 0.3, 1, 0.8, 14);
     }
     this.puff(x, y + 1, z, this.lowSpec ? 10 : 18, 2.4, 0.1, 0.09, 0.08, 0.7);
-    // la carcasa queda negra, sin luces
-    const body = v.mesh && v.mesh.userData.body;
-    if (body) {
-      body.userData.liveMat = body.material;
-      body.material = charMat;
-      body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
-      for (const c of body.userData.hidden) c.visible = false;
-    }
-    if (v.mesh.userData.beam) v.mesh.userData.beam.visible = false;
-    v.lightsOut = true;
-    v.burnt = true;
-    v.vel.x = 0; v.vel.z = 0;
+    this.char(v);
     // la onda empuja y daña lo que está cerca (otro carro puede terminar ardiendo también)
     for (const o of vehicles) {
       if (o === v) continue;
@@ -389,6 +442,55 @@ export class Damage {
     if (this.onEvent) this.onEvent('boom', v, Math.hypot(player.pos.x - x, player.pos.z - z));
   }
 
+  // la carcasa queda negra, sin luces
+  char(v) {
+    const body = v.mesh && v.mesh.userData.body;
+    if (body && !body.userData.liveMat) {
+      body.userData.liveMat = body.material;
+      body.material = charMat;
+      body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
+      for (const c of body.userData.hidden) c.visible = false;
+    }
+    if (v.mesh && v.mesh.userData.beam) v.mesh.userData.beam.visible = false;
+    v.lightsOut = true;
+    v.burnt = true;
+    v.vel.x = 0; v.vel.z = 0;
+  }
+
+  // ---------- partida guardada (save.js) ----------
+  // lo que hay que guardar del daño de un carro (el propio)
+  snapshot(v) {
+    const body = v.mesh && v.mesh.userData.body;
+    const burnt = !!(v.burnt || v.fire);
+    return {
+      damage: burnt ? 1 : Math.round((v.damage || 0) * 1000) / 1000, dead: burnt || !!v.dead, burnt,
+      pull: v.pull || 0, dents: (body && body.userData.dents ? body.userData.dents.slice() : []),
+      broken: body && body.userData.broken ? { f: body.userData.broken.f.slice(), b: body.userData.broken.b.slice() } : null,
+    };
+  }
+  // al retomar la partida: las mismas abolladuras, luces rotas, volante torcido o la carcasa quemada
+  restore(v, c) {
+    if (!c) return;
+    const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
+    this.quiet = true;
+    v.damage = 0; // los golpes se repiten en orden; las luces rotas se ponen después, tal como estaban
+    for (const [cx, cz, nx, nz, sev] of c.dents || []) {
+      const hit = { x: v.pos.x + cx * ch - cz * sh, z: v.pos.z + cx * sh + cz * ch, nx: nx * ch - nz * sh, nz: nx * sh + nz * ch };
+      this.dent(v, hit, sev, true);
+    }
+    const body = v.mesh && v.mesh.userData.body;
+    if (body && c.broken) {
+      for (const w of ['f', 'b']) for (const s of [0, 1]) {
+        const now = body.userData.broken && body.userData.broken[w][s];
+        if (c.broken[w] && c.broken[w][s] && !now) this.breakLights(v, body, w, s ? 1 : -1, 0);
+      }
+    }
+    this.quiet = false;
+    v.damage = c.damage || 0; v.dead = !!c.dead; v.pull = c.pull || 0;
+    if (v.dead) v.willBurn = false; // ya pasó lo que tenía que pasar
+    if (c.burnt) { v.damage = 1; v.dead = true; this.char(v); }
+  }
+
   // el carro sale de la escena: se libera su copia abollada y se vuelve a la geometría compartida
   release(v) {
     const body = v.mesh && v.mesh.userData.body;
@@ -400,7 +502,15 @@ export class Damage {
       ud.dentGeo.dispose();
       ud.dentGeo = null; ud.origGeo = null; ud.orig = null;
     }
-    ud.broken = null;
+    // las luces vuelven a su geometría compartida
+    for (const c of body.children) {
+      const sg = c.userData && c.userData.shared;
+      if (sg && c.geometry !== sg) { c.geometry.dispose(); c.geometry = sg; }
+    }
+    ud.lampShift = null;
+    const beam = v.mesh.userData.beam;
+    if (beam) beam.position.x = 0;
+    ud.broken = null; ud.dents = null;
     if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; }
     if (ud.hidden) { for (const c of ud.hidden) c.visible = true; ud.hidden = null; }
     this.dented.delete(v);
@@ -413,7 +523,7 @@ export class Damage {
     this.release(v);
     v.damage = 0; v.dead = false; v.willBurn = undefined; v.pull = 0; v.lightsOut = false; v.mis = false; v.misT = 0;
     const beam = v.mesh && v.mesh.userData.beam;
-    if (beam) { beam.scale.z = 1; beam.position.z = 0; }
+    if (beam) { beam.scale.set(1, 1, 1); beam.position.set(0, 0, 0); }
     return true;
   }
 

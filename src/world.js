@@ -106,7 +106,7 @@ export class World {
     this.chunks = new Map();
     this.queue = [];
     this.loading = 0;
-    this.exclusions = []; // {x,z,r}: donde van modelos hechos a mano
+    this.exclusions = []; // {x,z,r} o {p: anillo}: donde van modelos hechos a mano
     this.treeClear = []; // {x,z,r}: sin árboles de OSM (plazas y redondeles modelados)
     this.nameHooks = []; // {re, fn(building, group)} → puede devolver {noSolid} o {keep}
     this.areaHooks = []; // {re, fn(area, group)}
@@ -646,7 +646,7 @@ export class World {
   }
 
   isExcluded(cx, cz) {
-    for (const e of this.exclusions) if (Math.hypot(cx - e.x, cz - e.z) < e.r) return true;
+    for (const e of this.exclusions) if (Math.hypot(cx - e.x, cz - e.z) < e.r && (!e.p || pointInFlat(cx, cz, e.p))) return true;
     return false;
   }
 

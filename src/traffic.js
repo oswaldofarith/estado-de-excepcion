@@ -10,7 +10,7 @@ import { CityLife } from './citylife.js';
 import { metroCircles } from './metrobus.js';
 import { trailerShare } from './trailer.js';
 import { garbageTarget } from './garbage.js';
-import { randomModelType, releaseCarMesh } from './carmodels.js';
+import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -113,6 +113,8 @@ export class Traffic {
         let wt = (d < 0.5 ? 4 : d < 1.9 ? 1.2 : 0.1) * (e.major ? 1.5 : 1) * (e.t === 'service' ? 0.2 : 1);
         // los buses de la Metrovía siguen derecho por las avenidas troncales, hacia la próxima estación
         if (v.metro) wt *= (d < 0.5 ? 3 : 0.4) * (e.major ? 2 : 0.15) * this.life.edgeWeight(ai.to, Math.atan2(other.z - ai.to.z, other.x - ai.to.x));
+        // la camioneta que escapa (missions.js) prefiere las calles que la alejan de quien la sigue
+        if (v.flee) wt *= Math.hypot(other.x - v.flee.x, other.z - v.flee.z) > Math.hypot(ai.to.x - v.flee.x, ai.to.z - v.flee.z) ? 3 : 0.35;
         total += wt;
         return wt;
       });
@@ -159,6 +161,7 @@ export class Traffic {
       dx = ai.wp.x - v.pos.x; dz = ai.wp.z - v.pos.z; dist = Math.hypot(dx, dz);
     }
     let target = v.metro ? (ai.edge.major ? 11 : 7) : ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
+    if (v.rush) target *= v.rush; // apurado: la camioneta que escapa (missions.js)
     if (dist < 16 && ai.turn > 0.6) target = Math.min(target, (v.metro ? 3.5 : 5) + (dist / 16) * 4);
     // el recolector va despacio y se para a recoger
     if (v.t.garbage) target = garbageTarget(v, dt, dist, target);
@@ -198,7 +201,7 @@ export class Traffic {
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
     if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2, 2.1, player);
     if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6, 2.1, p);
-    ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : v.t.ev ? 9 : 6) * dt, target - ai.speed));
+    ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : v.rush ? 10 : v.t.ev ? 9 : 6) * dt, target - ai.speed));
     if (ai.speed < 0) ai.speed = 0;
     // dirección hacia el punto de paso
     const want = Math.atan2(tz - v.pos.z, tx - v.pos.x);
@@ -369,6 +372,7 @@ export class Traffic {
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer = 0.35;
+      updateCarLods(this.vehicles, px, pz);
       const ai = this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length;
       if (ai < maxCars) this.spawnCar(px, pz);
       if (this.peds.length < maxPeds) { this.spawnPed(px, pz); this.spawnPed(px, pz); }
@@ -380,7 +384,7 @@ export class Traffic {
       }
       if (ai > maxCars + 1) {
         let far = null, fd = 130;
-        for (const v of this.vehicles) if (v.driver === 'ai' && !v.metro) { const d = Math.hypot(v.pos.x - px, v.pos.z - pz); if (d > fd) { fd = d; far = v; } }
+        for (const v of this.vehicles) if (v.driver === 'ai' && !v.metro && !v.keep) { const d = Math.hypot(v.pos.x - px, v.pos.z - pz); if (d > fd) { fd = d; far = v; } }
         if (far) this.removeVehicle(far);
       }
     }
@@ -395,7 +399,8 @@ export class Traffic {
       }
       if (v.driver === 'ai') {
         const alive = v.route ? this.life.driveRoute(v, dt, player) : this.updateAI(v, dt, player);
-        if (!alive || d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > 60)) this.removeVehicle(v);
+        // los carros de una misión (v.keep) no desaparecen por estar lejos o trabados
+        if (!alive || (!v.keep && (d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > 60)))) this.removeVehicle(v);
       } else if (v.driver === null) {
         if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);

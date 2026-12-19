@@ -19,6 +19,7 @@ if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
 // todos se arman, tamaño razonable
+const HEROES = ['Deepal S05', 'Haval H6', 'Hyundai Sonata', 'Hyundai Ioniq 5'];
 let maxTri = 0, maxName = '';
 for (const m of MODELS) for (const t of [m.id, m.id + '_tx']) {
   if (!CAR_TYPES[t]) continue;
@@ -30,14 +31,43 @@ for (const m of MODELS) for (const t of [m.id, m.id + '_tx']) {
   const bb = g.boundingBox, len = bb.max.x - bb.min.x, wid = bb.max.z - bb.min.z, hi = bb.max.y;
   if (Math.abs(len - m.L) > 0.35 || Math.abs(wid - m.W) > 0.4 || Math.abs(hi - m.H) > 0.35) fail(`${m.name}: medidas ${len.toFixed(2)}×${wid.toFixed(2)}×${hi.toFixed(2)} lejos de ${m.L}×${m.W}×${m.H}`);
   const tri = (g.index ? g.index.count : pos.length / 3) / 3;
-  if (tri > maxTri) { maxTri = tri; maxName = m.name; }
+  // los cuatro con más detalle (el carro del personaje, el H6, el Sonata y el Ioniq 5) pueden pesar más
+  if (HEROES.includes(m.name)) { if (!t.endsWith('_tx')) console.log(`${m.name}: ${tri} triángulos de cerca`); if (tri > 2700) fail(m.name + ' pesa demasiado aun con su detalle extra'); }
+  else if (tri > maxTri) { maxTri = tri; maxName = m.name; }
   if (!modelLabel(v)) fail(t + ' sin etiqueta');
   releaseCarMesh(v);
 }
 console.log('triángulos del carro más pesado:', maxTri, '(' + maxName + ')');
 // Con faros, parrilla, calaveras y aros propios de cada modelo, un carro pesa alrededor de mil
 // triángulos: con unos 30 carros cerca son ~36 mil, poco al lado de la ciudad (más de un millón).
-if (maxTri > 1200) fail('un carro tiene demasiados triángulos para el celular');
+// Con el casco por secciones (trompa redondeada, guardafangos, cabina con sus vidrios) el de cerca
+// llega a ~1700; los que están a más de 70 m usan la versión liviana, de pocos cientos.
+if (maxTri > 1900) fail('un carro tiene demasiados triángulos para el celular');
+{
+  const { buildCarBody } = await import('../src/carbody.js');
+  const { updateCarLods } = await import('../src/carmodels.js');
+  let maxFar = 0, farName = '';
+  for (const m of MODELS) {
+    const g = buildCarBody(m, '#f3f3f0', false, undefined, true);
+    const pos = g.attributes.position.array;
+    for (let i = 0; i < pos.length; i++) if (!Number.isFinite(pos[i])) { fail(m.name + ' de lejos con NaN'); break; }
+    const tri = g.index.count / 3;
+    if (tri > maxFar) { maxFar = tri; farName = m.name; }
+    g.dispose();
+  }
+  console.log('triángulos de lejos, el más pesado:', maxFar, '(' + farName + ')');
+  if (maxFar > 520) fail('la versión de lejos pesa demasiado');
+  // un carro lejos cambia a la versión liviana y vuelve al acercarse
+  const v = new Vehicle(world, 'm_kia_sportage', 0, 0, 0);
+  const body = v.mesh.userData.body, near = body.geometry;
+  updateCarLods([v], 200, 0);
+  if (body.geometry === near) fail('el carro lejano no cambia a la versión liviana');
+  const farTri = body.geometry.index.count / 3, nearTri = near.index.count / 3;
+  updateCarLods([v], 10, 0);
+  if (body.geometry !== near) fail('el carro no vuelve a la versión de cerca');
+  console.log(`Sportage: ${nearTri} triángulos de cerca, ${farTri} de lejos`);
+  releaseCarMesh(v);
+}
 
 // colores
 const N = 3000, neutral = new Set(['#f3f3f0', '#16181b', '#6d7378', '#b9bec3']);

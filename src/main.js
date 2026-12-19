@@ -3,7 +3,7 @@ import { World } from './world.js';
 import { Traffic } from './traffic.js';
 import { Player } from './player.js';
 import { Vehicle } from './actors.js';
-import { randomModelType, modelLabel, showroom } from './carmodels.js';
+import { randomModelType, modelLabel, showroom, repaintCar } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
@@ -23,12 +23,16 @@ import { CityAudio } from './audio.js';
 import { Radio, STATIONS } from './radio.js';
 import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
-import { randomEdgeAround, nearestEdge } from './graph.js';
+import { randomEdgeAround, nearestEdge, edgesNear } from './graph.js';
 import { Look, patchTree } from './look.js';
 import { Barrio } from './barrio.js';
-import { Wallet } from './economy.js';
+import { Wallet, money$, round2 } from './economy.js';
 import { Fuel } from './fuel.js';
 import { Jobs } from './jobs.js';
+import { SaveGame } from './save.js';
+import { initStartSave } from './savescreen.js';
+import { Missions } from './missions.js';
+import { MISSIONS as MISSION_LIST } from './story.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 if (isTouch) document.body.classList.add('touch');
@@ -77,9 +81,18 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, fuelSt, jobs, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, fuelSt, jobs, missions, ownCar = null, startHome = false;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
+// partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
+// Con ?en= (lugares de prueba) no se lee ni se escribe, para no pisar la partida de verdad.
+const saveGame = new SaveGame({ off: !!at });
+const saved = saveGame.data;
+const resume = !!(saved && saved.player);
+const progress = saved ? { ...saved.progress } : { jobs: 0, earned: 0, since: Date.now() };
+if (saved) wallet.money = saved.money;
+if (saved && saved.hour !== undefined && !Number.isFinite(hq)) { daynight.hour = saved.hour; daynight.apply(); }
+initStartSave(saveGame, playBtn);
 
 async function boot() {
   await world.init();
@@ -123,7 +136,7 @@ async function boot() {
   const r = landmarks.pos.rotonda;
   const spawn = { x: r[0] - 36, z: r[1] + 6 };
   let face = null;
-  if (!at && home) {
+  if (!at && home && !resume) {
     const q = home.r || home.street, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
     spawn.x = q.x + nx * s * (q.w / 2 + 1.8); spawn.z = q.z + nz * s * (q.w / 2 + 1.8);
     face = { x: home.b.x, z: home.b.z };
@@ -142,6 +155,8 @@ async function boot() {
       if (h) { spawn.x = h.x + 10; spawn.z = h.z + 10; }
     }
   }
+  // partida guardada: donde quedó el personaje
+  if (resume) { spawn.x = saved.player.x; spawn.z = saved.player.z; }
   // precarga los chunks alrededor del inicio
   world.frameBudget = 8;
   world.update(spawn.x, spawn.z);
@@ -164,7 +179,7 @@ async function boot() {
     return car;
   };
   // punto de inicio sobre una calle libre
-  const e = face ? null : at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
+  const e = face || (resume && saved.car) ? null : at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
   if (face) {
     const c = home.car0.find((c) => !world.blocked(c.x, c.z, 1.2));
     if (c) ownAt(c.x, c.z, c.a);
@@ -177,6 +192,14 @@ async function boot() {
     const car = ownAt(spawn.x - nx * 3.1, spawn.z - nz * 3.1, Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x));
     car.pos.x += Math.cos(car.heading) * 2.5; car.pos.z += Math.sin(car.heading) * 2.5; car.sync();
   }
+  // partida guardada: el Deepal donde lo dejaste, con su color, su batería y sus golpes
+  if (resume && saved.car) {
+    const c = saved.car;
+    const car = ownAt(c.x, c.z, c.heading);
+    if (c.paint) repaintCar(car, c.paint);
+    car.fuel = c.fuel;
+    damage.restore(car, c);
+  }
   // si el punto cae en el agua o dentro de un edificio, busca el lugar libre más cercano
   if (world.blocked(spawn.x, spawn.z)) {
     search: for (let rr = 4; rr < 160; rr += 4) {
@@ -188,6 +211,16 @@ async function boot() {
   }
   player = new Player(scene, world, traffic, spawn.x, spawn.z);
   if (face) player.heading = Math.atan2(face.z - spawn.z, face.x - spawn.x);
+  if (resume) {
+    player.heading = saved.player.heading;
+    // si ibas manejando tu carro, sigues adentro (destrozado o quemado, te bajas al lado)
+    if (saved.player.inOwn && ownCar && Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z) < 12) {
+      ownCar.driver = 'player'; player.vehicle = ownCar; player.mesh.visible = false;
+      player.pos.x = ownCar.pos.x; player.pos.z = ownCar.pos.z;
+      if (ownCar.dead) player.toggleCar();
+      lastVeh = player.vehicle;
+    }
+  }
   // el conductor que se baja cuando le quitas el carro
   carjack = new Carjack(scene, world, traffic, police);
   player.carjack = carjack;
@@ -222,7 +255,7 @@ async function boot() {
   cityMap = new CityMap({
     world, landmarks, hud, getPlayer: () => player,
     onOpen: () => { if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
-    onClose: () => { clearPresses(); if (sound.ctx && !document.hidden) sound.ctx.resume(); last = performance.now(); },
+    onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
   police.setHUD(hud, sound, elevated);
   radio.setHUD(hud);
@@ -234,8 +267,23 @@ async function boot() {
   fuelSt.setHUD(hud);
   jobs.setHUD(hud);
   jobs.camera = camera;
-  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); };
-  cityMap.overlay = (...a) => police.drawCityMap(...a);
+  // la partida se guarda al ganar o gastar plata, cada 15 s y al cerrar la página (save.js)
+  wallet.onChange = () => saveGame.soon(1);
+  jobs.onPay = (a) => { progress.jobs++; progress.earned = round2(progress.earned + a); };
+  saveGame.collect = collectSave;
+  saveGame.onFail = () => hud.flash('No se pudo guardar la partida en este navegador', 3);
+  // misiones con historia (missions.js): escenas de diálogo con los personajes; el juego se pausa durante la escena
+  missions = new Missions({ scene, world, traffic, police, jobs, wallet, hud, camera });
+  missions.talk.onOpen = () => { if (sound.ctx) sound.ctx.suspend(); radio.pause(); };
+  missions.talk.onClose = () => { clearPresses(); if (sound.ctx && !document.hidden) sound.ctx.resume(); last = performance.now(); };
+  // el avance de las misiones va en la partida guardada (save.js); con ?mision= (prueba) no se lee ni se escribe
+  if (!missions.test) {
+    saveGame.register('misiones', { save: () => missions.save(), load: (d) => missions.load(d) });
+    missions.onProgress = () => saveGame.write();
+  }
+  hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); missions.drawMinimap(c, x, z, S, R); };
+  cityMap.overlay = (...a) => { police.drawCityMap(...a); missions.drawCityMap(...a); };
+  cityMap.onTravel = travelTo; // «Ir ahí» o T en el mapa
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
   playBtn.disabled = false;
@@ -243,6 +291,151 @@ async function boot() {
   loadingEl.textContent = '';
   renderer.render(scene, camera);
 }
+
+// ---------- trasladarse desde el mapa ----------
+// «Ir ahí» (o T): el personaje aparece en la calle para carros más cercana al destino marcado,
+// con su Deepal estacionado al lado (si iba manejándolo, llega adentro). No se puede con la
+// policía detrás (sería escaparse sin más) ni en un turno de trabajo (el vehículo de trabajo se quedaría atrás).
+let traveling = false;
+function travelTo(d, road) {
+  if (!running || !player || traveling) return 'Espera un momento.';
+  if (police.level > 0) return 'Con la policía buscándote no puedes trasladarte. Piérdete de su vista primero.';
+  if (jobs.shift) return `Estás de turno de trabajo. Déjalo con ${isTouch ? 'el botón 💼 Trabajo' : 'la tecla J'} antes de trasladarte.`;
+  traveling = true;
+  doTravel(d, road);
+  return null;
+}
+
+// carga los chunks alrededor de (x, z); false si no terminó a tiempo
+function loadAround(x, z, onTick) {
+  world.frameBudget = 8;
+  const t0 = performance.now();
+  return new Promise((res) => {
+    const tick = () => {
+      world.update(x, z);
+      const n = world.pending;
+      if (onTick) onTick(n);
+      if (n === 0) { world.frameBudget = 1; res(true); }
+      else if (performance.now() - t0 > 30000) { world.frameBudget = 1; res(false); }
+      else requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}
+
+// un tramo de calle libre cerca de (x, z): dónde va el carro (a la derecha, en el sentido de la vía) y dónde el personaje
+function travelSpot(x, z) {
+  const free = (px, pz, r, m) => !world.blocked(px, pz, m) && !elevated.near(px, pz) && !traffic.vehicles.some((v) => v !== ownCar && Math.hypot(v.pos.x - px, v.pos.z - pz) < r);
+  for (const R of [40, 120, 300]) {
+    const list = [];
+    for (const e of edgesNear(x, z, R)) {
+      if (!e.drive || e.steps || e.len < 14 || !(e.w > 4)) continue;
+      const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2;
+      // mejor una calle de barrio o avenida que una autopista o un acceso de servicio
+      const pen = e.t === 'motorway' || e.t === 'motorway_link' ? 80 : e.t === 'trunk' || e.t === 'trunk_link' ? 30 : e.t === 'service' ? 15 : 0;
+      list.push({ e, score: Math.hypot(mx - x, mz - z) + pen });
+    }
+    list.sort((a, b) => a.score - b.score);
+    for (const { e } of list.slice(0, 40)) {
+      const a = Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x), ux = Math.cos(a), uz = Math.sin(a), nx = -uz, nz = ux;
+      for (const t of [0.5, 0.3, 0.7]) {
+        const mx = e.a.x + (e.b.x - e.a.x) * t, mz = e.a.z + (e.b.z - e.a.z) * t;
+        for (const s of e.oneway ? [1] : [1, -1]) {
+          const cx = mx + nx * s * (e.w / 2 - 1.3), cz = mz + nz * s * (e.w / 2 - 1.3);
+          const px = mx + nx * s * (e.w / 2 + 1.8), pz = mz + nz * s * (e.w / 2 + 1.8);
+          if (!free(cx, cz, 6, 1.2) || !free(px, pz, 2.5, 0.4)) continue;
+          return { cx, cz, ca: s > 0 ? a : a + Math.PI, px, pz };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+async function doTravel(d, road) {
+  const el = document.getElementById('travel');
+  const name = String(d.name || 'el punto marcado').replace(/[<>&]/g, '');
+  const msg = (n) => { el.innerHTML = `Yendo a ${name}…<small>${n ? `Cargando la zona (${n})` : 'Buscando dónde estacionar'}</small>`; };
+  msg(1);
+  el.classList.remove('hidden');
+  const from = { x: player.pos.x, z: player.pos.z };
+  const ok = await loadAround(road.x, road.z, msg);
+  const spot = ok ? travelSpot(road.x, road.z) : null;
+  if (!spot) {
+    // no hubo dónde dejarlo: vuelve a cargar lo de antes y se queda donde estaba
+    el.innerHTML = 'Volviendo…';
+    await loadAround(from.x, from.z);
+    finishTravel(el);
+    hud.toast('<b>No se pudo llegar ahí</b>No encontré una calle libre junto a ese punto. Prueba marcando otro lugar.', 5);
+    return;
+  }
+  const pv = player.vehicle;
+  const carOk = !!ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt && !ownCar.fire;
+  // un carro ajeno se queda donde estaba, sin conductor
+  if (pv && (pv !== ownCar || !carOk)) { pv.driver = null; pv.vel.x = pv.vel.z = 0; player.vehicle = null; player.mesh.visible = true; }
+  if (carOk) {
+    const c = ownCar;
+    c.pos.x = spot.cx; c.pos.z = spot.cz; c.heading = spot.ca;
+    c.vel.x = c.vel.z = 0; c.yawRate = 0; c.sliding = false; c.accel = 0; c.impact = 0; c.hit = null; c.el = null; c.lift = 0;
+    c.sync();
+  }
+  if (player.vehicle === ownCar && carOk) { player.pos.x = ownCar.pos.x; player.pos.z = ownCar.pos.z; player.heading = ownCar.heading; }
+  else {
+    player.pos.x = spot.px; player.pos.z = spot.pz;
+    player.heading = carOk ? Math.atan2(spot.cz - spot.pz, spot.cx - spot.px) : spot.ca;
+  }
+  player.speed = 0;
+  lastVeh = player.vehicle;
+  // la cámara salta de una vez, sin cruzar la ciudad volando
+  const gy = heightAt(player.pos.x, player.pos.z);
+  camPos.set(player.pos.x, gy + camH, player.pos.z + camH * 0.42);
+  lead.set(0, 0);
+  hud.setDest(null);
+  // la partida guarda el nuevo lugar (y el Deepal)
+  lastGround = { x: round2(player.pos.x), z: round2(player.pos.z), heading: round2(player.vehicle ? player.vehicle.heading : player.heading) };
+  finishTravel(el);
+  saveGame.write();
+  const car = player.vehicle === ownCar ? 'Vas en tu Deepal.'
+    : carOk ? `Tu Deepal está estacionado al lado${ownCar.dead ? ', todavía destrozado' : ''}.`
+    : ownCar && (ownCar.burnt || ownCar.fire) ? 'Tu Deepal se quemó, así que llegaste a pie.' : 'Llegaste a pie.';
+  hud.toast(`<b>Llegaste a ${name}</b>${car}`, 5);
+  hud.arriveNote = car; // si al llegar salta el aviso de un lugar, lo lleva también
+  setTimeout(() => { hud.arriveNote = ''; }, 4000);
+}
+
+function finishTravel(el) {
+  el.classList.add('hidden');
+  traveling = false;
+  clearPresses();
+  if (sound.ctx && !document.hidden) sound.ctx.resume();
+  last = performance.now();
+}
+
+// ---------- partida guardada ----------
+// En un puente o en un túnel no se guarda la posición del momento, sino la última a nivel de la calle.
+let lastGround = null;
+function collectSave() {
+  if (!player || !running) return null;
+  const pv = player.vehicle, src = pv ? pv.pos : player.pos;
+  if (!pv || Math.abs(pv.lift || 0) < 0.5) lastGround = { x: round2(src.x), z: round2(src.z), heading: round2(pv ? pv.heading : player.heading) };
+  const here = lastGround || { x: round2(src.x), z: round2(src.z), heading: 0 };
+  let car = null;
+  if (ownCar && traffic.vehicles.includes(ownCar)) {
+    const inside = pv === ownCar;
+    car = {
+      x: inside ? here.x : round2(ownCar.pos.x), z: inside ? here.z : round2(ownCar.pos.z), heading: round2(inside ? here.heading : ownCar.heading),
+      paint: ownCar.paint || null, fuel: Math.round((ownCar.fuel ?? 0.35) * 1000) / 1000,
+      ...damage.snapshot(ownCar),
+    };
+  }
+  return {
+    money: wallet.money, hour: Math.round(daynight.hour * 100) / 100,
+    player: { ...here, inOwn: !!ownCar && pv === ownCar }, car, progress,
+  };
+}
+const saveNow = () => { if (running) saveGame.write(); };
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
 // ---------- cámara ----------
 // Sigue al jugador desde arriba y mira hacia adelante según la velocidad, con movimientos suaves:
@@ -325,7 +518,7 @@ let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (cityMap && cityMap.isOpen) { if (running) requestAnimationFrame(frame); return; }
+  if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen)) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
   handleActions(player, hud, sound, radio); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
@@ -350,6 +543,8 @@ function frame(now) {
   }
   damage.update(dt, traffic.vehicles, player); // abolladuras, luces rotas, chispas y humo
   jobs.update(dt, player); // trabajos de bombero, ambulancia y taxi (J)
+  saveGame.update(dt); // guardado automático de la partida
+  missions.update(dt, player); // misiones con historia y sus escenas de diálogo
   carjack.update(dt, player, camera); // conductores que se bajaron
   world.update(player.pos.x, player.pos.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
@@ -403,12 +598,39 @@ playBtn.addEventListener('click', () => {
   if (isTouch) initTouch();
   running = true;
   last = performance.now();
-  if (startHome) hud.toast('<b>Bienvenido a Sauces 9</b>Estás frente a la UPC de Sauces 9, y tu carro está estacionado al lado. Explora libremente.', 6);
+  if (resumed()) hud.toast(resumeToast(), 7);
+  else if (startHome) hud.toast('<b>Bienvenido a Sauces 9</b>Estás frente a la UPC de Sauces 9, y tu carro está estacionado al lado. Explora libremente.', 6);
   else if (!at) hud.toast('<b>Bienvenido al Malecón</b>Estás junto a La Rotonda, donde empieza la avenida 9 de Octubre. Explora libremente.', 6);
   requestAnimationFrame(frame);
+  // la primera vez: quién te busca para la primera misión
+  setTimeout(() => {
+    const m = missions && missions.next, p = m && !m.auto && !missions.active && missions.places[m.start];
+    if (!p || missions.talk.isOpen) return;
+    const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
+    const first = m === MISSION_LIST[0];
+    hud.toast(`<b>💬 ${first ? 'Doña Fanny te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
+  }, 7500);
   // el mapa de la ciudad se descarga en segundo plano para que abra al instante
   setTimeout(() => cityMap && cityMap.load(), 4000);
 });
+
+// el aviso al retomar: plata, avance y dónde está tu carro
+const resumed = () => resume && !!player;
+function resumeToast() {
+  let car = '';
+  if (ownCar) {
+    const d = Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z);
+    const st = ownCar.burnt ? 'quedó calcinado' : ownCar.dead ? 'está destrozado' : `tiene ${Math.round((ownCar.fuel ?? 0) * 100)}% de batería`;
+    if (player.vehicle === ownCar) car = `Vas en tu Deepal, que ${st}.`;
+    else if (d < 25) car = `Tu Deepal está al lado y ${st}.`;
+    else {
+      car = `Tu Deepal está a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'} y ${st}; te lo marqué en el minimapa.`;
+      if (!ownCar.burnt) hud.setDest({ x: ownCar.pos.x, z: ownCar.pos.z, name: 'Tu Deepal S05' });
+    }
+  }
+  const jobs$ = progress.jobs ? ` · ${progress.jobs} ${progress.jobs === 1 ? 'trabajo hecho' : 'trabajos hechos'}` : '';
+  return `<b>Seguimos donde lo dejaste</b>Tienes ${money$(wallet.money)}${jobs$}. ${car}`;
+}
 
 // mapa de la ciudad: tecla M, botón «Mapa» o tocando el minimapa
 const openMap = (kbd) => { if (running && cityMap) { cityMap.kbd = kbd === true; cityMap.open(); } };
@@ -429,4 +651,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, wallet, get fuel() { return fuelSt; }, get jobs() { return jobs; }, scene, camera, renderer };
+window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, wallet, get fuel() { return fuelSt; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };

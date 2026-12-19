@@ -11,6 +11,7 @@ import { Sauces } from './sauces.js';
 import { Metrovia } from './metrovia.js';
 import { Kennedy } from './kennedy.js';
 import { Miraflores } from './miraflores.js';
+import { Circo } from './circo.js';
 import { Norte4 } from './norte4.js';
 import { Sur } from './sur.js';
 import { Sur2 } from './sur2.js';
@@ -22,6 +23,8 @@ import { Trinitaria } from './trinitaria.js';
 import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
 import { Monumentos } from './monumentos.js';
+import { Penas } from './penas.js';
+import { Multicomercio } from './multicomercio.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -265,6 +268,8 @@ export class North {
     this.kennedy = new Kennedy(this, { sign, put, ccw });
     // Albán Borja, el complejo de Fedeguayas en Miraflores, Fedenador, los colegios 28 de Mayo y Dolores Sucre y el Club Nacional (miraflores.js)
     this.miraflores = new Miraflores(this, { sign, put, ccw });
+    // el circo y la feria de juegos mecánicos de la Joaquín Orrantia y la Av. de las Américas (circo.js)
+    this.circo = new Circo(this, { sign, put, ccw });
     // Academia y Liceo Naval, Hugo Ortiz, gimnasios, Apanor, City Mall, La Rotonda, cementerios y La Joya (norte4.js)
     this.norte4 = new Norte4(this, { sign, put, ccw });
     // El sur: Capwell, Parque Forestal, Mall del Sur, Salesiana, Armada, Molinera, CNEL… (sur.js)
@@ -287,6 +292,10 @@ export class North {
     this.hospitals = new Hospitals(this, { sign, put, ccw });
     // los animales gigantes de cerámica (Guacamayo, Mono Machín, Iguana) y la Orquídea de hierro (monumentos.js)
     this.monumentos = new Monumentos(this, { sign, put, ccw });
+    // Las Peñas y Puerto Santa Ana: fortines, calle de piedra, MAAC, ESPOL, The Point, Maxximus, Yoo y The Hills (penas.js)
+    this.penas = new Penas(this, { sign, put, ccw });
+    // el Edificio Multicomercio en Cuenca y Eloy Alfaro, con dos torres caídas y cercado como zona de desastre (multicomercio.js)
+    this.multicomercio = new Multicomercio(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

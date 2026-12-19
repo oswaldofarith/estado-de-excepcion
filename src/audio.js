@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export class CityAudio {
   constructor() {
     this.ctx = null;
-    this.muted = localStorage.getItem('gye-sound') === 'off';
+    try { this.muted = localStorage.getItem('gye-sound') === 'off'; } catch { this.muted = false; } // sin almacenamiento
     this.hornOn = false;
     this.birdT = 2; this.cricketT = 1; this.farHornT = 8; this.hitCool = 0;
   }
@@ -119,7 +119,7 @@ export class CityAudio {
 
   setMuted(m) {
     this.muted = m;
-    localStorage.setItem('gye-sound', m ? 'off' : 'on');
+    try { localStorage.setItem('gye-sound', m ? 'off' : 'on'); } catch { /* sin almacenamiento */ }
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
   }
 
