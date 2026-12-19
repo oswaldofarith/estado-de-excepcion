@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const MAJOR = new Set(['motorway', 'trunk', 'primary', 'secondary', 'trunk_link', 'primary_link', 'secondary_link']);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'road', 'living_street', 'service',
   'primary_link', 'secondary_link', 'tertiary_link', 'trunk_link', 'pedestrian']);
 
@@ -16,10 +17,11 @@ const BY_NAME = [
   { re: /julian coronel/ },
   { re: /^carchi$/, zMax: 600 }, // desde el norte hasta la altura de la Colón (aproximado)
 ];
-// zonas: la bancaria (de la P. Icaza a la Clemente Ballén, entre Pedro Carbo y el Malecón) y el Barrio Centenario (OSM)
+// zonas: la bancaria (de la P. Icaza a la Clemente Ballén, entre Pedro Carbo y el Malecón) y las calles internas
+// del Barrio Centenario (polígono de OSM)
 const ZONES = [
   { name: 'zona bancaria', skip: /simon bolivar/, p: grow([281, -67, 448, 9, 331, 371, 166, 318], 9) },
-  { name: 'Barrio Centenario', p: [-929, 3617, -886, 3267, -879, 3257, -765, 2645, -214, 2896, -266, 3246, -333, 3580, -273, 3715, -289, 3757, -680, 3666, -720, 3910, -747, 3791, -833, 3660, -874, 3631] },
+  { name: 'Barrio Centenario', minor: true, p: [-929, 3617, -886, 3267, -879, 3257, -765, 2645, -214, 2896, -266, 3246, -333, 3580, -273, 3715, -289, 3757, -680, 3666, -720, 3910, -747, 3791, -833, 3660, -874, 3631] },
 ];
 for (const z of ZONES) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
@@ -53,6 +55,7 @@ export function pavedTest(r) {
   for (let i = 0; i < r.p.length; i += 2) { x0 = Math.min(x0, r.p[i]); x1 = Math.max(x1, r.p[i]); z0 = Math.min(z0, r.p[i + 1]); z1 = Math.max(z1, r.p[i + 1]); }
   for (const zn of ZONES) {
     if (zn.skip && zn.skip.test(n)) continue;
+    if (zn.minor && MAJOR.has(r.t)) continue; // las avenidas del borde (Domingo Comín, Quito) siguen de asfalto
     if (x1 < zn.box[0] || x0 > zn.box[2] || z1 < zn.box[1] || z0 > zn.box[3]) continue;
     zs.push(zn.p);
   }
@@ -104,18 +107,18 @@ export function addPaving(b, r, y, hfn, test) {
 }
 const _white = new THREE.Color('#ffffff');
 
-// textura: adoquín rectangular en espiga suave (grises cálidos con algunas piezas rojizas), juntas oscuras
+// textura: adoquín rectangular trabado, gris con algunas piezas ocres, juntas oscuras
 let _mat = null;
 export function pavingMaterial() {
   if (_mat) return _mat;
   const S = 256, c = document.createElement('canvas');
   c.width = S; c.height = S;
   const g = c.getContext('2d');
-  g.fillStyle = '#5d5853'; // junta
+  g.fillStyle = '#5b5a57'; // junta
   g.fillRect(0, 0, S, S);
   let k = 7;
   const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
-  const tones = ['#8d877f', '#958e85', '#857f78', '#9a938a', '#8a8279', '#94776a', '#8b6d61'];
+  const tones = ['#8b8986', '#93908c', '#84827e', '#989590', '#8e8b86', '#93846f', '#8a7b68']; // grises y unas ocres
   // piezas de 24 x 12 cm (la textura mide 2.4 m): 10 x 20 piezas, en hileras trabadas
   const pw = S / 10, ph = S / 20;
   for (let row = 0; row < 20; row++) {
@@ -126,8 +129,8 @@ export function pavingMaterial() {
       g.fillStyle = t < 0.12 ? tones[5 + (t < 0.06 ? 0 : 1)] : tones[Math.floor(rnd() * 5)];
       g.fillRect(x + 1, yy + 1, pw - 2, ph - 2);
       // brillo leve arriba-izquierda, sombra abajo: relieve de la pieza
-      g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(x + 1, yy + 1, pw - 2, 1.5);
-      g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(x + 1, yy + ph - 2.5, pw - 2, 1.5);
+      g.fillStyle = 'rgba(255,255,255,0.05)'; g.fillRect(x + 1, yy + 1, pw - 2, 1.5);
+      g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(x + 1, yy + ph - 2.5, pw - 2, 1.5);
     }
   }
   const tex = new THREE.CanvasTexture(c);
