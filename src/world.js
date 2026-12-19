@@ -31,22 +31,50 @@ const LAKE_RE = /Lago|Laguna|Piscina/i; // lagos con nombre: agua quieta, sin ma
 // color del agua: los ríos turbios (café con leche), los esteros verde oliva turbio; en lagunas y piscinas es tinte sobre el azul
 const TINT = { river: new THREE.Color('#978a58'), estero: new THREE.Color('#6b7149'), pond: new THREE.Color('#e6eeee') };
 // el bosque de manglar de un chunk: 16×16 celdas de 12,5 m (máscara en base64); en cada celda marcada un mangle
-// con un desvío al azar: alto (1), con raíces en arco (0) o mata baja (2). En calidad baja, la mitad y sin los de raíces.
+// con un desvío al azar: alto (1), con raíces en arco (0) o mata baja (2). Según la calidad (tier 0 baja, 1 media,
+// 2 alta): en alta todos los tipos y una mata extra en la mitad de las celdas; en media sin los de raíces; en baja,
+// además, solo la mitad de las celdas. Debajo, el suelo de lodo verde oscuro (mangroveGround) cierra el bosque.
 const MG_CELL = 12.5, MG_N = 16;
-function mangroveForest(b64, x0, z0, low) {
-  const bin = atob(b64), out = [];
+function mgBits(b64) {
+  const bin = atob(b64), on = new Uint8Array(MG_N * MG_N);
+  for (let bit = 0; bit < MG_N * MG_N; bit++) on[bit] = (bin.charCodeAt(bit >> 3) >> (bit & 7)) & 1;
+  return on;
+}
+function mangroveForest(b64, x0, z0, tier) {
+  const on = mgBits(b64), out = [];
   for (let bit = 0; bit < MG_N * MG_N; bit++) {
-    if (!(bin.charCodeAt(bit >> 3) & (1 << (bit & 7)))) continue;
+    if (!on[bit]) continue;
     const r = Math.floor(bit / MG_N), c = bit % MG_N;
     const cx = x0 + (c + 0.5) * MG_CELL, cz = z0 + (r + 0.5) * MG_CELL;
     const h = hash2(cx, cz), h2 = hash2(cz, cx);
-    if (low && h2 > 0.55) continue;
-    const t = h < 0.45 ? 1 : h < 0.7 && !low ? 0 : 2;
-    out.push(cx + (h2 - 0.5) * 8, cz + (hash2(cx + 3.1, cz) - 0.5) * 8, t, h);
-    // en calidad alta, una mata extra en la mitad de las celdas para cerrar el bosque
-    if (!low && h2 < 0.5) out.push(cx + (h - 0.5) * 9, cz + (h2 - 0.25) * 12, 2, h2);
+    if (tier < 1 && h2 > 0.55) continue;
+    const t = tier >= 2 ? (h < 0.45 ? 1 : h < 0.7 ? 0 : 2) : h < (tier >= 1 ? 0.5 : 0.35) ? 1 : 2;
+    out.push(cx + (h2 - 0.5) * 6, cz + (hash2(cx + 3.1, cz) - 0.5) * 6, t, h);
+    if (tier >= 2 && h2 < 0.5) out.push(cx + (h - 0.5) * 9, cz + (h2 - 0.25) * 12, 2, h2);
   }
   return out;
+}
+// el suelo del manglar: una franja por cada tramo de celdas seguidas en una fila, a ras del terreno
+const MG_MUD = [new THREE.Color('#46542f'), new THREE.Color('#4f5c34'), new THREE.Color('#3f4d2b')];
+function mangroveGround(b, b64, x0, z0, skip, hfn) {
+  const on = mgBits(b64);
+  for (let r = 0; r < MG_N; r++) {
+    for (let c = 0; c < MG_N; ) {
+      if (!on[r * MG_N + c] || skip(x0 + (c + 0.5) * MG_CELL, z0 + (r + 0.5) * MG_CELL)) { c++; continue; }
+      let e = c + 1;
+      while (e < MG_N && on[r * MG_N + e] && !skip(x0 + (e + 0.5) * MG_CELL, z0 + (r + 0.5) * MG_CELL)) e++;
+      const xa = x0 + c * MG_CELL + 0.6, xb = x0 + e * MG_CELL - 0.6, za = z0 + r * MG_CELL + 0.6, zb = z0 + (r + 1) * MG_CELL - 0.6;
+      const col = MG_MUD[(r + c) % MG_MUD.length], base = b.count, n = Math.max(1, Math.round((xb - xa) / MG_CELL));
+      // a lo largo de la franja, un vértice por celda arriba y abajo, para seguir el terreno
+      for (let k = 0; k <= n; k++) {
+        const x = xa + ((xb - xa) * k) / n;
+        b.vert(x, hfn(x, za) + 0.05, za, 0, 1, 0, col);
+        b.vert(x, hfn(x, zb) + 0.05, zb, 0, 1, 0, col);
+      }
+      for (let k = 0; k < n; k++) { const i = base + k * 2; b.tri(i, i + 1, i + 3); b.tri(i, i + 3, i + 2); }
+      c = e;
+    }
+  }
 }
 const MANGLE_TINT = [new THREE.Color('#ffffff'), new THREE.Color('#e4ecd8'), new THREE.Color('#f4f8e6'), new THREE.Color('#d6e0cc'), new THREE.Color('#fff8e8')];
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
@@ -793,6 +821,7 @@ export class World {
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 
+    if (d.mg) mangroveGround(flat, d.mg, x0, z0, (x, z) => this.isExcluded(x, z), hfn || (() => 0));
     add(flat, this.mat.flat);
     add(roads, this.mat.road);
     add(steps, this.mat.steps);
@@ -803,7 +832,7 @@ export class World {
     this.forest.plant(this, ch, d, { x0, z0, x1, z1 }, medPalms, medTrees);
     // manglar de las orillas: mangle con raíces en el agua y, en la orilla natural, árboles altos detrás
     const mg = this.mangrove.get(ch.key);
-    const forest = d.mg ? mangroveForest(d.mg, x0, z0, this.facadeQ < 1) : null;
+    const forest = d.mg ? mangroveForest(d.mg, x0, z0, this.facadeQ ?? 2) : null;
     if ((mg && mg.length) || forest) {
       const S = MANGROVE_STRIDE, low = this.facadeQ < 1;
       const lists = [[], [], []];
@@ -812,7 +841,7 @@ export class World {
       if (forest) for (let k = 0; k < forest.length; k += 4) {
         const x = forest[k], z = forest[k + 1], t = forest[k + 2], h = forest[k + 3];
         if (ex.some((e) => Math.hypot(x - e.x, z - e.z) < e.r) || nearRoad(x, z, 5)) continue;
-        lists[t].push(x, heightAt(x, z), z, h);
+        lists[t].push(x, heightAt(x, z), z, h + 1); // h ≥ 1: del bosque, más grande
       }
       if (mg) for (let k = 0; k < mg.length; k += S) {
         const x = mg[k], z = mg[k + 1], t = mg[k + 2], wet = mg[k + 3], h = mg[k + 4];
@@ -828,8 +857,8 @@ export class World {
         if (!n) return;
         const im = new THREE.InstancedMesh(this.mangroveGeos[t], this.mat.tree, n);
         for (let i = 0; i < n; i++) {
-          const x = l[i * 4], y = l[i * 4 + 1], z = l[i * 4 + 2], h = l[i * 4 + 3];
-          const sc = (t === 1 ? 0.85 : 0.75) + h * 0.5;
+          const x = l[i * 4], y = l[i * 4 + 1], z = l[i * 4 + 2], big = l[i * 4 + 3] >= 1, h = l[i * 4 + 3] % 1;
+          const sc = ((t === 1 ? 0.85 : 0.75) + h * 0.5) * (big ? 1.55 : 1);
           im.setMatrixAt(i, M(x, y, z, sc, sc * (0.85 + ((h * 7.1) % 1) * 0.35), sc, h * 37));
           im.setColorAt(i, tint.copy(MANGLE_TINT[Math.floor(h * 97) % MANGLE_TINT.length]));
         }
