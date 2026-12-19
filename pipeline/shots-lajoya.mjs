@@ -25,6 +25,10 @@ const spots = [
   { key: 'lj-plazamadeira', q: 'en=plazamadeira&hora=16' },
   { key: 'lj-vicrieel', q: 'en=vicrieel&hora=12' },
   { key: 'cerrolajoya', q: 'en=cerrolajoya&hora=17', tel: true },
+  { key: 'villadelrey', q: 'en=villadelrey&hora=10', tel: true },
+  { key: 'lj-plazatia', q: 'en=plazatia&hora=11', tel: true },
+  { key: 'taurus0', q: 'en=tauruslajoya&hora=18', tel: true },
+  { key: 'lj-vivantino', q: 'en=vivantino&hora=13' },
 ];
 const solo = (process.env.SOLO || '').split(',').filter(Boolean);
 for (const size of sizes) {
@@ -46,7 +50,7 @@ for (const size of sizes) {
       await page.waitForTimeout(1500);
       const info = await page.evaluate(() => {
         const g = window.__gye, r = g.renderer.info, p = g.player.pos;
-        return { pos: [p.x, p.y, p.z].map(Math.round), calls: r.render.calls, triangles: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures };
+        return { pos: [p.x, p.y, p.z].map(Math.round), blocked: g.world.blocked(p.x, p.z), calls: r.render.calls, triangles: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures };
       });
       const file = `${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}` });
@@ -82,4 +86,4 @@ for (const size of sizes) {
 }
 await browser.close();
 fs.writeFileSync(`${out}/resumen.json`, JSON.stringify(report, null, 2));
-if (report.some((r) => r.failed || r.errors.length)) { console.error('hubo errores'); process.exit(1); }
+if (report.some((r) => r.failed || r.errors.length || r.blocked)) { console.error('hubo errores'); process.exit(1); }

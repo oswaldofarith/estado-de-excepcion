@@ -32,6 +32,8 @@ jobs:
       - name: Prueba de los lugares
         run: node pipeline/smoke-lajoya.mjs
       - run: npm run build
+      - name: La copia armada para la página de Claude (paquetes de regiones)
+        run: node pipeline/pack-claude.mjs dist
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Capturas
