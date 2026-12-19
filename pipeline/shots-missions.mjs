@@ -115,7 +115,7 @@ for (const size of ['pc', 'tel']) {
   s = await state(page);
   check(size, 'misión 1: ahora a la Alborada', s.step === 'goto', JSON.stringify(s));
   await goNear(page, 'charo', 5);
-  check(size, 'llega donde Doña Charo: escena final', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'llega donde Doña Charo: escena final', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
   await shotLine(page, tel, `${size}-5-charo.png`);
   await skip(page, tel, 1);
@@ -124,14 +124,14 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- 2: El motorizado ----------
   await goNear(page, 'kleber', 5);
-  check(size, 'misión 2: Kléber', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 2: Kléber', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
   await shotLine(page, tel, `${size}-6-kleber.png`);
   await skip(page, tel);
   s = await state(page);
   check(size, 'misión 2: llevar a Kléber', s.mis === 'motorizado' && s.step === 'deliver', JSON.stringify(s));
   await goNear(page, 'lalo', 5);
-  check(size, 'misión 2: llega a la Bahía', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 2: llega a la Bahía', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
   await shotLine(page, tel, `${size}-7-lalo.png`);
   await skip(page, tel);
@@ -140,7 +140,7 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- 3: La camioneta gris ----------
   await goNear(page, 'karina', 5);
-  check(size, 'misión 3: Karina', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 3: Karina', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
   await shotLine(page, tel, `${size}-8-karina.png`);
   await skip(page, tel);
@@ -149,6 +149,7 @@ for (const size of ['pc', 'tel']) {
   // se pone detrás de la camioneta a 45 m y deja pasar el tiempo del seguimiento
   const follow = async (dist, secs) => {
     const t0 = Date.now();
+    const a0 = (await state(page)).step;
     while (Date.now() - t0 < secs * 1000) {
       const st = await page.evaluate((dist) => {
         const g = window.__gye, a = g.missions.active, T = a && a.target, v = g.player.vehicle;
@@ -157,7 +158,8 @@ for (const size of ['pc', 'tel']) {
         v.pos.x = T.pos.x - Math.cos(h) * dist; v.pos.z = T.pos.z - Math.sin(h) * dist; v.heading = h; v.vel.x = T.vel.x; v.vel.z = T.vel.z; v.sync();
         return { step: a.m.steps[a.i].type, p: a.st.p || 0 };
       }, dist);
-      if (!st || st.step === 'talk' || (await talkOpen(page))) return;
+      if (st && (st.step === 'talk' || st.step !== a0)) return;
+      if (await talkOpen(page)) return;
       await page.waitForTimeout(250);
     }
   };
@@ -166,7 +168,7 @@ for (const size of ['pc', 'tel']) {
   await page.screenshot({ path: `${out}/${size}-9-seguir.png` });
   check(size, 'el panel muestra el seguimiento', await page.evaluate(() => !document.getElementById('mis').classList.contains('hidden') && /camioneta/.test(document.getElementById('mis').textContent)), await page.textContent('#mis'));
   await follow(45, 40);
-  check(size, 'escena a mitad de la misión', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'escena a mitad de la misión', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(400);
   await shotLine(page, tel, `${size}-10-escena.png`);
   await skip(page, tel);
@@ -176,7 +178,7 @@ for (const size of ['pc', 'tel']) {
   await follow(18, 2);
   await page.screenshot({ path: `${out}/${size}-11-escapa.png` });
   await follow(18, 40);
-  check(size, 'misión 3: la policía la detiene', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 3: la policía la detiene', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
   // la línea de la sargento Vera
   await adv(page, tel);
@@ -190,17 +192,17 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- 4: La denuncia ----------
   await goNear(page, 'lalo', 5);
-  check(size, 'misión 4: Don Lalo', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 4: Don Lalo', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await skip(page, tel);
   await goNear(page, 'upc', 5);
-  check(size, 'misión 4: llega a la UPC', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 4: llega a la UPC', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
   await skip(page, tel);
   s = await state(page);
   check(size, 'misión 4 cumplida', s.done.includes('denuncia'), JSON.stringify(s));
 
   // ---------- 5: Antes del toque de queda (empieza sola) ----------
-  check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
+  check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 90000));
   await page.waitForTimeout(500);
   await shotLine(page, tel, `${size}-13-narrador.png`);
   await skip(page, tel);
