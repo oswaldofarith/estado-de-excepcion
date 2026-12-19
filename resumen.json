@@ -1,0 +1,371 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "?en=ambulancia empieza junto al Luis Vernaza",
+      "ok": true,
+      "extra": "a 38 m"
+    },
+    {
+      "size": "pc",
+      "name": "se arma el Luis Vernaza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se estacionan ambulancias cerca",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el jugador se para junto a una ambulancia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "subir a la ambulancia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "aviso de la ambulancia",
+      "ok": true,
+      "extra": " Ambulancia · Luis Vernaza Ágil y rápida. L (o el botón Sirena) prende la sirena y las luces, y los "
+    },
+    {
+      "size": "pc",
+      "name": "la ayuda de teclas muestra L",
+      "ok": true,
+      "extra": "W S acelerar · reversa A D girar Espacio freno de mano E bajarte (o Espacio con el carro parado) H pito R Q cambiar emis"
+    },
+    {
+      "size": "pc",
+      "name": "sirena y luces prendidas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "la ambulancia avanza",
+      "ok": true,
+      "extra": "vel 5.9 m/s, 1.9 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=vernaza existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma vernaza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en vernaza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=gilbert existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma gilbert",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en gilbert",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=paulson existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma paulson",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en paulson",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=ponce existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma ponce",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en ponce",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=guayaquil existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma guayaquil",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en guayaquil",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=htmc existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma htmc",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en htmc",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=panamericana existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma panamericana",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en panamericana",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=sanfrancisco existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma sanfrancisco",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en sanfrancisco",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=kennedyalborada existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en kennedyalborada",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=clinicakennedy existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en clinicakennedy",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=omni existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en omni",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=alcivar existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en alcivar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=iessceibos existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en iessceibos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=hospitalguasmo existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma hospitalguasmo",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en hospitalguasmo",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=icaza existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma icaza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ambulancia estacionada en icaza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "mural del Hospital del Niño",
+      "ok": true,
+      "extra": "mural en -1081,16,1242 mirando -0.96,-0.29"
+    },
+    {
+      "size": "pc",
+      "name": "cuadros por segundo (swiftshader)",
+      "ok": true,
+      "extra": "5.3"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "?en=ambulancia empieza junto al Luis Vernaza",
+      "ok": true,
+      "extra": "a 38 m"
+    },
+    {
+      "size": "tel",
+      "name": "se arma el Luis Vernaza",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se estacionan ambulancias cerca",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el jugador se para junto a una ambulancia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "subir a la ambulancia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "aviso de la ambulancia",
+      "ok": true,
+      "extra": " Ambulancia · Luis Vernaza Ágil y rápida. L (o el botón Sirena) prende la sirena y las luces, y los "
+    },
+    {
+      "size": "tel",
+      "name": "aparece el botón Sirena",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sirena y luces prendidas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
