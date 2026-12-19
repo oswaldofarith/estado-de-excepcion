@@ -63,13 +63,13 @@ function mangroveGround(b, b64, x0, z0, skip, hfn) {
       if (!on[r * MG_N + c] || skip(x0 + (c + 0.5) * MG_CELL, z0 + (r + 0.5) * MG_CELL)) { c++; continue; }
       let e = c + 1;
       while (e < MG_N && on[r * MG_N + e] && !skip(x0 + (e + 0.5) * MG_CELL, z0 + (r + 0.5) * MG_CELL)) e++;
-      const xa = x0 + c * MG_CELL + 0.6, xb = x0 + e * MG_CELL - 0.6, za = z0 + r * MG_CELL + 0.6, zb = z0 + (r + 1) * MG_CELL - 0.6;
-      const col = MG_MUD[(r + c) % MG_MUD.length], base = b.count, n = Math.max(1, Math.round((xb - xa) / MG_CELL));
+      const xa = x0 + c * MG_CELL, xb = x0 + e * MG_CELL, za = z0 + r * MG_CELL, zb = z0 + (r + 1) * MG_CELL;
+      const base = b.count, n = Math.max(1, Math.round((xb - xa) / MG_CELL));
       // a lo largo de la franja, un vértice por celda arriba y abajo, para seguir el terreno
       for (let k = 0; k <= n; k++) {
         const x = xa + ((xb - xa) * k) / n;
-        b.vert(x, hfn(x, za) + 0.05, za, 0, 1, 0, col);
-        b.vert(x, hfn(x, zb) + 0.05, zb, 0, 1, 0, col);
+        b.vert(x, hfn(x, za) + 0.05, za, 0, 1, 0, MG_MUD[Math.floor(hash2(x, za) * 3)]);
+        b.vert(x, hfn(x, zb) + 0.05, zb, 0, 1, 0, MG_MUD[Math.floor(hash2(x, zb) * 3)]);
       }
       for (let k = 0; k < n; k++) { const i = base + k * 2; b.tri(i, i + 1, i + 3); b.tri(i, i + 3, i + 2); }
       c = e;
