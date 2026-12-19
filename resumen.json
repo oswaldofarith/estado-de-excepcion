@@ -1,0 +1,308 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=albanborja existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma albanborja",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: albanborja",
+  "ok": true,
+  "extra": "Centro Comercial Albán Borja a 82 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=beisbol existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma beisbol",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: beisbol",
+  "ok": true,
+  "extra": "Diamante de la Liga de Béisbol Miraflores a 81 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=unamuno existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma unamuno",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: unamuno",
+  "ok": true,
+  "extra": "Cancha Ramón Unamuno a 42 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=fedenador existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma fedenador",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: fedenador",
+  "ok": true,
+  "extra": "Fedenador a 1 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=patinodromo existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma patinodromo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: patinodromo",
+  "ok": true,
+  "extra": "Patinódromo Carlos Merino a 50 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegio28 existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma colegio28",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: colegio28",
+  "ok": true,
+  "extra": "Colegio Fiscal 28 de Mayo a 103 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=doloressucre existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma doloressucre",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: doloressucre",
+  "ok": true,
+  "extra": "Colegio Fiscal Dolores Sucre a 131 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=clubnacional existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma clubnacional",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: clubnacional",
+  "ok": true,
+  "extra": "Club Nacional a 140 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "4.3"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=albanborja existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma albanborja",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: albanborja",
+  "ok": true,
+  "extra": "Centro Comercial Albán Borja a 82 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=beisbol existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma beisbol",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: beisbol",
+  "ok": true,
+  "extra": "Diamante de la Liga de Béisbol Miraflores a 81 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=unamuno existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma unamuno",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: unamuno",
+  "ok": true,
+  "extra": "Cancha Ramón Unamuno a 42 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=fedenador existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma fedenador",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: fedenador",
+  "ok": true,
+  "extra": "Fedenador a 1 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=patinodromo existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma patinodromo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: patinodromo",
+  "ok": true,
+  "extra": "Patinódromo Carlos Merino a 50 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegio28 existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma colegio28",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: colegio28",
+  "ok": true,
+  "extra": "Colegio Fiscal 28 de Mayo a 103 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=doloressucre existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma doloressucre",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: doloressucre",
+  "ok": true,
+  "extra": "Colegio Fiscal Dolores Sucre a 131 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=clubnacional existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma clubnacional",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: clubnacional",
+  "ok": true,
+  "extra": "Club Nacional a 140 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
