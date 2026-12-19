@@ -17,6 +17,8 @@
 // Bosques de la Costa, Puerto Azul con el Guayaquil Yacht Club, Belo Horizonte, Portofino y los ramales del Estero Mongón,
 // al suroeste Las Malvinas y la Isla Trinitaria con el Trinipuerto (TPG), y la Perimetral sur entre manglares,
 // por el Terminal Tres Bocas de Petroecuador, hasta el intercambiador de la Vía a la Costa,
+// al norte, ya en La Aurora (Daule), las urbanizaciones Villa Italia y La Rioja con todas sus etapas,
+// junto a la Av. León Febres Cordero,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
 export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0420, east: -79.8420 };
@@ -33,6 +35,8 @@ export const FETCH = [
   { south: -2.2950, west: -79.9250, north: -2.2400, east: -79.8550 },
   // Las Malvinas, la Isla Trinitaria, la Perimetral sur con Tres Bocas y los manglares del Estero Salado
   { south: -2.2950, west: -79.9700, north: -2.2020, east: -79.9250 },
+  // La Aurora (Daule): el lado oeste de Villa Italia y de La Rioja, hasta el río que las rodea
+  { south: -2.0700, west: -79.9480, north: -2.0420, east: -79.9340 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -53,6 +57,9 @@ export const KEEP = [
   { south: -2.1120, west: -79.9250, north: -2.0800, east: -79.8760 },
   // Metrópolis 1 y 2, Veranda, La Perla y La Romareda, hasta el puente Guayaquil–Daule
   { south: -2.0800, west: -79.9270, north: -2.0505, east: -79.8960 },
+  // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, a lo largo de la Av. León Febres Cordero
+  // y la Av. La Rioja, hasta el redondel donde se unen con la vía que baja de Metrópolis y La Joya
+  { south: -2.0650, west: -79.9420, north: -2.0440, east: -79.9250 },
   // La Joya (Daule), donde baja el puente Guayaquil–Daule
   { lat: -2.0480, lon: -79.9140, r: 420 },
   // el oeste: Av. Barcelona, Monumental, Ciudad Deportiva, San Eduardo, la embajada, El Paraíso y los túneles

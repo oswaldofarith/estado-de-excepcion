@@ -49,6 +49,8 @@ const query = `[out:json][timeout:300];
   relation["route"~"^(bus|trolleybus)$"]["network"~"metrov",i](${b});
   relation["route"~"^(bus|trolleybus)$"]["name"~"metrov",i](${b});
   node["artwork_type"](${b});
+  node["barrier"~"^(gate|lift_gate|sliding_gate|swing_gate|entrance)$"](${b});
+  node["building"="guardhouse"](${b});
 );
 out body;
 >;
