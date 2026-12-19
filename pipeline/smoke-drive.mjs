@@ -133,6 +133,12 @@ const dmg = new Damage(scene, false);
   if (maxd > 0.56) fail('la carrocería se hunde demasiado');
   const br = a.mesh.userData.body.userData.broken;
   if (!br || !br.f[1]) fail('no se rompió el faro del lado del golpe');
+  // con un solo faro, el cono de luz sigue naciendo del frente del carro, no de un costado
+  {
+    const bm = a.mesh.userData.beam;
+    console.log(`luz con un faro roto: corrida ${bm.position.z.toFixed(2)} m de lado, ancho del carro ${a.t.W.toFixed(2)} m`);
+    if (Math.abs(bm.position.z) > a.t.W / 2 || bm.position.x !== 0 || bm.position.y !== 0) fail('la luz de los faros se despega del carro tras el choque');
+  }
   // varios choques fuertes: humo y motor más lento
   for (let k = 0; k < 6; k++) { a.bump(20, a.pos.x - a.t.L / 2, a.pos.z, 1, 0); dmg.update(dt, [a], player); }
   for (let k = 0; k < 120; k++) dmg.update(dt, [a], player);

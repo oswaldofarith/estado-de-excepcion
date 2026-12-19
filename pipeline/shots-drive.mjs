@@ -229,6 +229,23 @@ async function play(size, viewport, phone) {
     await page.evaluate(() => { const d = window.__gye.daynight; for (let i = 0; i < 9; i++) d.skip(1); });
     await page.waitForTimeout(3000);
     await shot(page, `${out}/${size}-noche-danio.png`);
+    // de noche, un choque que rompe un solo faro: la luz sigue saliendo del frente del carro
+    await page.evaluate(() => {
+      const g = window.__gye, v = g.player.vehicle;
+      g.damage.repair(v);
+      v.vel.x = v.vel.z = 0;
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading), side = v.t.W * 0.38;
+      v.bump(12, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
+    });
+    const one = await waitFor(page, () => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b && (b.f[0] !== b.f[1]); }, 10000);
+    await page.waitForTimeout(1500);
+    const lb = await page.evaluate(() => {
+      const v = window.__gye.player.vehicle, bm = v.mesh.userData.beam;
+      return { vis: bm.visible, z: bm.position.z, x: bm.position.x, W: v.t.W, out: v.lightsOut };
+    });
+    await shot(page, `${out}/${size}-noche-un-faro.png`);
+    check(size, 'de noche, con un faro roto la luz sigue pegada al frente del carro', one && lb.vis && !lb.out && Math.abs(lb.z) <= lb.W / 2 && lb.x === 0,
+      `luz ${lb.vis ? 'prendida' : 'apagada'} · corrida ${lb.z.toFixed(2)} m · ancho ${lb.W.toFixed(2)} m`);
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();

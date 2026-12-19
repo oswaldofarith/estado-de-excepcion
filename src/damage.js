@@ -90,6 +90,13 @@ class Pool {
   }
 }
 
+// cono de luz de un solo faro: más angosto y corrido hacia el faro sano, sin salirse del ancho
+// del carro (vale para cualquier modelo porque solo usa el ancho del tipo)
+export function beamOneSide(beam, W, side) {
+  beam.scale.set(1, 1, 0.5);
+  beam.position.z = side * Math.max(0, W / 2 - 0.35);
+}
+
 export class Damage {
   constructor(scene, lowSpec = false) {
     this.lowSpec = lowSpec;
@@ -266,9 +273,11 @@ export class Damage {
     if (which === 'f') {
       const both = ud.broken.f[0] && ud.broken.f[1];
       v.lightsOut = both;
-      // con un solo faro, la luz sobre la calle llega solo de un lado
+      // con un solo faro, la luz sobre la calle es más angosta y corta, y nace del faro que queda: el cono
+      // se corre hacia ese lado solo lo que hay del centro del carro al faro, para que siga saliendo del
+      // frente del carro y no de un costado (antes se corría 2,6 m y de noche parecía alumbrar desde afuera)
       const beam = v.mesh.userData.beam;
-      if (beam && !both) { beam.scale.z = 0.55; beam.position.z = (ud.broken.f[0] ? 1 : -1) * 2.6; }
+      if (beam && !both) beamOneSide(beam, v.t.W || 1.8, ud.broken.f[0] ? 1 : -1);
     }
   }
 
@@ -453,7 +462,7 @@ export class Damage {
     this.release(v);
     v.damage = 0; v.dead = false; v.willBurn = undefined; v.pull = 0; v.lightsOut = false; v.mis = false; v.misT = 0;
     const beam = v.mesh && v.mesh.userData.beam;
-    if (beam) { beam.scale.z = 1; beam.position.z = 0; }
+    if (beam) { beam.scale.set(1, 1, 1); beam.position.set(0, 0, 0); }
     return true;
   }
 
