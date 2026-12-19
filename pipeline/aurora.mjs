@@ -218,3 +218,166 @@ export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing
   S.wallLen = Math.round(wallLen);
   return S;
 }
+
+// Etapas que OSM deja sin calles (Verona, Nápoles, Padova, Palermo, Perugia, Bay Park, Marbella, Portil):
+// se les traza una cuadrícula de calles inventada dentro del muro, a lo largo del eje largo de la etapa,
+// y una vía de acceso desde la calle de carros más cercana (de afuera o de la etapa vecina). Las calles se
+// agregan a `ways`/`nodes` como si vinieran de OSM (ids negativos, highway=residential, aurora=inventada),
+// así el resto del pipeline las dibuja, las mete al grafo del tráfico y les pone casas al frente.
+// Se llama justo después de indexar OSM, antes de procesar calles y edificios.
+export function auroraStreets({ ways, nodes, P, unproj, pointInRing, centroid }) {
+  const DRV = new Set(['residential', 'unclassified', 'living_street', 'tertiary', 'secondary', 'tertiary_link', 'secondary_link', 'service']);
+  const SP = 40, CROSS = 130, INSET = 8; // separación de calles, de calles transversales y distancia al muro
+  const rings = auroraRings({ ways, wayRing: (w) => w.nodes.map(P).filter(Boolean).slice(0, w.nodes[0] === w.nodes[w.nodes.length - 1] ? -1 : undefined) });
+  const inRing = (x, z, r) => pointInRing(x, z, r);
+  const isDrive = (w) => w.tags && DRV.has(w.tags.highway) && !(w.tags.bridge && w.tags.bridge !== 'no') && !(w.tags.tunnel && w.tags.tunnel !== 'no') && w.tags.area !== 'yes';
+  let X0 = Infinity, Z0 = Infinity, X1 = -Infinity, Z1 = -Infinity;
+  for (const E of rings) for (const [x, z] of E.ring) { X0 = Math.min(X0, x); X1 = Math.max(X1, x); Z0 = Math.min(Z0, z); Z1 = Math.max(Z1, z); }
+  const M = 900;
+  // nodos de calles de carros cerca de la zona: candidatos para el acceso
+  const cand = [];
+  const driveLen = new Map(rings.map((E) => [E.key, 0]));
+  for (const w of ways.values()) {
+    if (!isDrive(w) || !w.nodes) continue;
+    let prev = null;
+    for (const id of w.nodes) {
+      const p = P(id);
+      if (!p) { prev = null; continue; }
+      if (p[0] < X0 - M || p[0] > X1 + M || p[1] < Z0 - M || p[1] > Z1 + M) { prev = null; continue; }
+      cand.push({ id, x: p[0], z: p[1] });
+      if (prev) {
+        const mx = (prev[0] + p[0]) / 2, mz = (prev[1] + p[1]) / 2;
+        for (const E of rings) if (inRing(mx, mz, E.ring)) driveLen.set(E.key, driveLen.get(E.key) + Math.hypot(p[0] - prev[0], p[1] - prev[1]));
+      }
+      prev = p;
+    }
+  }
+  const etapaOf = (x, z) => rings.filter((E) => inRing(x, z, E.ring));
+  const nearestOnRing = (x, z, ring) => {
+    let best = null;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2));
+      const px = a[0] + dx * t, pz = a[1] + dz * t, d = Math.hypot(x - px, z - pz);
+      if (!best || d < best.d) best = { d, x: px, z: pz, nx: -dz, nz: dx };
+    }
+    const l = Math.hypot(best.nx, best.nz) || 1;
+    best.nx /= l; best.nz /= l;
+    if (!inRing(best.x + best.nx * 2, best.z + best.nz * 2, ring)) { best.nx = -best.nx; best.nz = -best.nz; } // normal hacia adentro
+    return best;
+  };
+  const segCross = (a, b, c, d) => {
+    const rx = b[0] - a[0], rz = b[1] - a[1], sx = d[0] - c[0], sz = d[1] - c[1], den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) return false;
+    const t = ((c[0] - a[0]) * sz - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * rz - (c[1] - a[1]) * rx) / den;
+    return t > 0 && t < 1 && u > 0 && u < 1;
+  };
+  const crossesRing = (a, b, ring) => ring.some((p, i) => segCross(a, b, p, ring[(i + 1) % ring.length]));
+
+  let nid = -9.1e14, wid = -9.1e14;
+  const out = [];
+  const empty = rings.filter((E) => driveLen.get(E.key) < 40);
+  // primero las que tienen una calle más cerca (las de adentro se conectan después a las ya trazadas)
+  const dist0 = (E) => Math.min(...cand.filter((c) => !inRing(c.x, c.z, E.ring)).map((c) => nearestOnRing(c.x, c.z, E.ring).d));
+  const order = empty.map((E) => ({ E, d: dist0(E) })).sort((a, b) => a.d - b.d).map((o) => o.E);
+  for (const E of order) {
+    const ring = E.ring, [cx, cz] = centroid(ring);
+    // eje largo (componentes principales)
+    let sxx = 0, szz = 0, sxz = 0;
+    for (const [x, z] of ring) { sxx += (x - cx) ** 2; szz += (z - cz) ** 2; sxz += (x - cx) * (z - cz); }
+    const ang = 0.5 * Math.atan2(2 * sxz, sxx - szz);
+    const ux = Math.cos(ang), uz = Math.sin(ang), vx = -uz, vz = ux;
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const [x, z] of ring) {
+      const u = (x - cx) * ux + (z - cz) * uz, v = (x - cx) * vx + (z - cz) * vz;
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+    }
+    // recorta la recta o + t·d contra el contorno: tramos de adentro, alejados del muro
+    const clip = (ox, oz, dx, dz) => {
+      const ts = [];
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length], ex = b[0] - a[0], ez = b[1] - a[1];
+        const den = dx * ez - dz * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((a[0] - ox) * ez - (a[1] - oz) * ex) / den, s = ((a[0] - ox) * dz - (a[1] - oz) * dx) / den;
+        if (s >= 0 && s < 1) ts.push(t);
+      }
+      ts.sort((p, q) => p - q);
+      const iv = [];
+      for (let i = 0; i + 1 < ts.length; i++) {
+        const tm = (ts[i] + ts[i + 1]) / 2;
+        if (!inRing(ox + dx * tm, oz + dz * tm, ring)) continue;
+        // que no quede pegada al muro: recorta hasta que esté a INSET del contorno
+        let a = ts[i] + INSET, b = ts[i + 1] - INSET;
+        while (a < b && nearestOnRing(ox + dx * a, oz + dz * a, ring).d < INSET) a += 2;
+        while (b > a && nearestOnRing(ox + dx * b, oz + dz * b, ring).d < INSET) b -= 2;
+        if (b - a >= 25) iv.push([a, b]);
+      }
+      return iv;
+    };
+    const lines = []; // {ox, oz, dx, dz, a, b, kind, pts:[{t,id}]}
+    const nL = Math.max(1, Math.floor((v1 - v0 - 2 * INSET) / SP) + 1);
+    const vs = Array.from({ length: nL }, (_, i) => (v0 + v1) / 2 + (i - (nL - 1) / 2) * SP);
+    for (const v of vs) { const ox = cx + vx * v, oz = cz + vz * v; for (const [a, b] of clip(ox, oz, ux, uz)) lines.push({ ox, oz, dx: ux, dz: uz, a, b, k: 'l', pts: [] }); }
+    const nC = Math.max(1, Math.round((u1 - u0 - 2 * INSET) / CROSS));
+    const ua = u0 + INSET + 20, ub = u1 - INSET - 20;
+    const us = nC === 1 ? [(u0 + u1) / 2] : Array.from({ length: nC }, (_, i) => ua + ((ub - ua) * i) / (nC - 1));
+    for (const u of us) { const ox = cx + ux * u, oz = cz + uz * u; for (const [a, b] of clip(ox, oz, vx, vz)) lines.push({ ox, oz, dx: vx, dz: vz, a, b, k: 'c', pts: [] }); }
+    const mk = (x, z) => { const id = nid--; const [lat, lon] = unproj(x, z); nodes.set(id, { type: 'node', id, lat, lon }); return id; };
+    // cruces entre calles y transversales: nodo compartido
+    const L = lines.filter((q) => q.k === 'l'), C = lines.filter((q) => q.k === 'c');
+    for (const l of L) for (const c of C) {
+      // l: o + t·u, c: o' + s·v
+      const dx = c.ox - l.ox, dz = c.oz - l.oz;
+      const t = dx * ux + dz * uz, s = -(dx * vx + dz * vz);
+      if (t < l.a - 0.5 || t > l.b + 0.5 || s < c.a - 0.5 || s > c.b + 0.5) continue;
+      const id = mk(l.ox + ux * t, l.oz + uz * t);
+      l.pts.push({ t: Math.max(l.a, Math.min(l.b, t)), id }); c.pts.push({ t: Math.max(c.a, Math.min(c.b, s)), id });
+    }
+    // solo lo que queda unido a alguna transversal (o la única calle, si es angosta)
+    const keepL = lines.filter((q) => q.pts.length || lines.length === 1);
+    for (const q of keepL) {
+      for (const t of [q.a, q.b]) if (!q.pts.some((p) => Math.abs(p.t - t) < 3)) q.pts.push({ t, id: mk(q.ox + q.dx * t, q.oz + q.dz * t) });
+      q.pts.sort((p, r) => p.t - r.t);
+    }
+    if (!keepL.length) continue;
+    // acceso: el nodo de calle de carros más cercano fuera de esta etapa (mejor si está fuera de toda etapa)
+    let best = null;
+    for (const c of cand) {
+      if (inRing(c.x, c.z, ring)) continue;
+      const r = nearestOnRing(c.x, c.z, ring);
+      const host = etapaOf(c.x, c.z);
+      const score = r.d + (host.length ? 40 : 0);
+      if (best && score >= best.score) continue;
+      // que el camino no atraviese otras etapas (salvo la que contiene al nodo)
+      if (rings.some((O) => O !== E && !host.includes(O) && crossesRing([c.x, c.z], [r.x, r.z], O.ring))) continue;
+      best = { score, c, r, host };
+    }
+    if (!best || best.r.d > 700) continue;
+    const { c, r } = best;
+    // la vía de acceso entra por el muro y sigue hasta la calle trazada más cercana
+    const inX = r.x + r.nx * (INSET + 2), inZ = r.z + r.nz * (INSET + 2);
+    let tgt = null;
+    for (const q of keepL) {
+      const t = Math.max(q.a, Math.min(q.b, (inX - q.ox) * q.dx + (inZ - q.oz) * q.dz));
+      const x = q.ox + q.dx * t, z = q.oz + q.dz * t, d = Math.hypot(x - inX, z - inZ);
+      if (!tgt || d < tgt.d) tgt = { d, q, t, x, z };
+    }
+    let tid;
+    const snap = tgt.q.pts.find((p) => Math.abs(p.t - tgt.t) < 6);
+    if (snap) tid = snap.id;
+    else { tid = mk(tgt.x, tgt.z); tgt.q.pts.push({ t: tgt.t, id: tid }); tgt.q.pts.sort((p, q2) => p.t - q2.t); }
+    const acc = [c.id, mk(inX, inZ)];
+    if (tgt.d > 3) acc.push(tid); else acc[1] = tid;
+    let n = 0;
+    const addWay = (nd, name) => { const id = wid--; ways.set(id, { type: 'way', id, nodes: nd, tags: { highway: 'residential', name, aurora: 'inventada' } }); return id; };
+    addWay(acc, `Acceso ${E.name}`);
+    for (const q of keepL) addWay(q.pts.map((p) => p.id), `${q.k === 'c' ? 'Transversal' : 'Calle'} ${++n} · ${E.name}`);
+    let len = Math.hypot(c.x - r.x, c.z - r.z);
+    for (const q of keepL) len += q.b - q.a;
+    out.push({ key: E.key, name: E.name, calles: keepL.length, len: Math.round(len), via: best.host.map((h) => h.name).join(', ') || null, accLen: Math.round(r.d) });
+    // los nodos nuevos sirven de acceso a las etapas encerradas que vienen después
+    for (const q of keepL) for (const p of q.pts) { const nn = nodes.get(p.id); const [x, z] = P(p.id) || [0, 0]; if (nn) cand.push({ id: p.id, x, z }); }
+  }
+  return out;
+}

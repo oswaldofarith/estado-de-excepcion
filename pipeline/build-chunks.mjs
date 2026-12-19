@@ -22,7 +22,7 @@ import { costa } from './costa.mjs';
 import { celeste } from './celeste.mjs';
 import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
-import { aurora, auroraRings, AURORA_BOX } from './aurora.mjs';
+import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -136,6 +136,9 @@ function wayRing(w) {
   if (pts.length > 1 && w.nodes[0] === w.nodes[w.nodes.length - 1]) pts.pop();
   return pts;
 }
+// La Aurora: calles inventadas para las etapas que OSM deja vacías (antes de procesar calles y edificios)
+const auroraSynth = auroraStreets({ ways, nodes, P, unproj: (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX], pointInRing, centroid });
+console.log(`La Aurora: calles inventadas en ${auroraSynth.length} etapas — ` + auroraSynth.map((e) => `${e.name} ${e.calles} calles ${e.len} m (acceso ${e.accLen} m${e.via ? ' por ' + e.via : ''})`).join('; '));
 // une los "outer" de una multipolígono en anillos cerrados
 function assembleRings(wayIds) {
   const segs = wayIds.map((id) => ways.get(id)).filter((w) => w && w.nodes).map((w) => w.nodes.slice());

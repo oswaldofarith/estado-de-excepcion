@@ -17,14 +17,13 @@ const sizes = [
 // key: lugar de lm.info para la vista de lo alto; tel: también en teléfono
 const spots = [
   { key: 'villaitalia', q: 'en=villaitalia&hora=10', tel: true },
-  { key: 'toscana', q: 'en=toscana&hora=16' },
-  { key: 'florencia', q: 'en=florencia&hora=19' },
-  { key: 'verona', q: 'en=verona&hora=11' },
-  { key: 'larioja', q: 'en=larioja&hora=15', tel: true },
-  { key: 'redondellarioja', q: 'en=redondellarioja&hora=17' },
-  { key: 'bolonia', q: 'en=bolonia&hora=9' },
+  { key: 'verona', q: 'en=verona&hora=11', tel: true },
+  { key: 'padova', q: 'en=padova&hora=15' },
+  { key: 'perugia', q: 'en=perugia&hora=9' },
+  { key: 'baypark', q: 'en=baypark&hora=19' },
+  { key: 'marbella', q: 'en=marbella&hora=12', tel: true },
+  { key: 'portil', q: 'en=portil&hora=16' },
   { key: 'lamancha', q: 'en=lamancha&hora=12', tel: true },
-  { key: 'salamanca', q: 'en=salamanca&hora=20' },
 ];
 const solo = (process.env.SOLO || '').split(',').filter(Boolean);
 for (const size of sizes) {
