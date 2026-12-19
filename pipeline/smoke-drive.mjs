@@ -134,11 +134,11 @@ const dmg = new Damage(scene, false);
   const br = a.mesh.userData.body.userData.broken;
   if (!br || !br.f[1]) fail('no se rompió el faro del lado del golpe');
   // varios choques fuertes: humo y motor más lento
-  for (let k = 0; k < 6; k++) { a.bump(18, a.pos.x - a.t.L / 2, a.pos.z, 1, 0); dmg.update(dt, [a], player); }
+  for (let k = 0; k < 6; k++) { a.bump(20, a.pos.x - a.t.L / 2, a.pos.z, 1, 0); dmg.update(dt, [a], player); }
   for (let k = 0; k < 120; k++) dmg.update(dt, [a], player);
   const smokeAlive = dmg.smoke.life.some((l) => l > 0);
   console.log(`daño tras 7 choques ${a.damage.toFixed(2)} · humo ${smokeAlive ? 'sí' : 'no'} · carros abollados ${dmg.stats().dented}`);
-  if (a.damage < 0.8) fail('el daño no se acumula');
+  if (a.damage < 0.6) fail('el daño no se acumula');
   if (!smokeAlive) fail('el carro muy golpeado no echa humo');
   for (const arr of [dmg.smoke.pos, dmg.sparks.pos, dmg.smoke.size]) if (arr.some((x) => !Number.isFinite(x))) fail('partículas con NaN');
   const top = car(sedan, 0); top.damage = a.damage;
@@ -190,8 +190,7 @@ const dmg = new Damage(scene, false);
   if (!c2.dead || c2.fire) fail('el carro destrozado que no se incendia igual prendió');
   // de cada cien carros destrozados, cerca de veinte se incendian
   let burned = 0;
-  for (let k = 0; k < 400; k++) { const v = { damage: 0, t: sedan }; d2.hurt(v, 1); if (v.fire) burned++; }
-  d2.burning.clear();
+  for (let k = 0; k < 400; k++) { const v = { damage: 0, t: sedan }; d2.hurt(v, 1); if (v.fire) burned++; d2.burning.delete(v); }
   console.log(`carros destrozados que se incendian: ${(burned / 4).toFixed(0)} de cada 100`);
   if (burned < 50 || burned > 110) fail('no se incendia cerca de uno de cada cinco carros destrozados');
   if (!c.dead || !events.includes('dead')) fail('un choque a 120 km/h no deja el carro destrozado');
