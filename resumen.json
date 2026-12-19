@@ -1,0 +1,416 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=faro existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en faro",
+  "ok": true,
+  "extra": "Faro del Cerro Santa Ana, a 13 m, altura 67.4"
+ },
+ {
+  "size": "pc",
+  "name": "?en=sagrado existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en sagrado",
+  "ok": true,
+  "extra": "Sagrado Corazón de Jesús, a 9 m, altura 85.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=perla existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en perla",
+  "ok": true,
+  "extra": "La Perla, a 23 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=fortin existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma fortin",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en fortin",
+  "ok": true,
+  "extra": "Fortín del Cerro, a 23 m, altura 67.6"
+ },
+ {
+  "size": "pc",
+  "name": "?en=planchada existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma planchada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en planchada",
+  "ok": true,
+  "extra": "Fortín La Planchada, a 14 m, altura 0.5"
+ },
+ {
+  "size": "pc",
+  "name": "?en=numapompilio existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma numapompilio",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en numapompilio",
+  "ok": true,
+  "extra": "Calle Numa Pompilio Llona, a 2 m, altura 7.7"
+ },
+ {
+  "size": "pc",
+  "name": "?en=maac existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma maac",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en maac",
+  "ok": true,
+  "extra": "MAAC, a 46 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=espolpenas existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma espolpenas",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en espolpenas",
+  "ok": true,
+  "extra": "ESPOL Las Peñas, a 111 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=thepoint existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma thepoint",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en thepoint",
+  "ok": true,
+  "extra": "The Point, a 42 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=maxximus existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma maxximus",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en maxximus",
+  "ok": true,
+  "extra": "Maxximus, a 31 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=yoo existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma yoo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en yoo",
+  "ok": true,
+  "extra": "Yoo Guayaquil, a 62 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=thehills existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma thehills",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en thehills",
+  "ok": true,
+  "extra": "The Hills, a 126 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "4.7"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=faro existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en faro",
+  "ok": true,
+  "extra": "Faro del Cerro Santa Ana, a 13 m, altura 67.4"
+ },
+ {
+  "size": "tel",
+  "name": "?en=sagrado existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en sagrado",
+  "ok": true,
+  "extra": "Sagrado Corazón de Jesús, a 9 m, altura 85.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=perla existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en perla",
+  "ok": true,
+  "extra": "La Perla, a 23 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=fortin existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma fortin",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en fortin",
+  "ok": true,
+  "extra": "Fortín del Cerro, a 23 m, altura 67.6"
+ },
+ {
+  "size": "tel",
+  "name": "?en=planchada existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma planchada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en planchada",
+  "ok": true,
+  "extra": "Fortín La Planchada, a 14 m, altura 0.5"
+ },
+ {
+  "size": "tel",
+  "name": "?en=numapompilio existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma numapompilio",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en numapompilio",
+  "ok": true,
+  "extra": "Calle Numa Pompilio Llona, a 2 m, altura 7.7"
+ },
+ {
+  "size": "tel",
+  "name": "?en=maac existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma maac",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en maac",
+  "ok": true,
+  "extra": "MAAC, a 46 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=espolpenas existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma espolpenas",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en espolpenas",
+  "ok": true,
+  "extra": "ESPOL Las Peñas, a 111 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=thepoint existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma thepoint",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en thepoint",
+  "ok": true,
+  "extra": "The Point, a 42 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=maxximus existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma maxximus",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en maxximus",
+  "ok": true,
+  "extra": "Maxximus, a 31 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=yoo existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma yoo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en yoo",
+  "ok": true,
+  "extra": "Yoo Guayaquil, a 62 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=thehills existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma thehills",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en thehills",
+  "ok": true,
+  "extra": "The Hills, a 126 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
