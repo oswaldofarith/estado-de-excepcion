@@ -1,0 +1,46 @@
+[
+  {
+    "file": "hoja-*.jpg",
+    "types": 66,
+    "errors": []
+  },
+  {
+    "file": "cuatro-*.jpg",
+    "errors": []
+  },
+  {
+    "file": "comunes-*.jpg",
+    "models": 17,
+    "errors": []
+  },
+  {
+    "file": "juego-pc-dia.png",
+    "size": "pc",
+    "models": 56,
+    "calls": 397,
+    "triangles": 1312493,
+    "geometries": 332,
+    "farBodies": 3,
+    "errors": []
+  },
+  {
+    "file": "juego-tel-dia.png",
+    "size": "tel",
+    "models": 56,
+    "calls": 311,
+    "triangles": 1265969,
+    "geometries": 292,
+    "farBodies": 6,
+    "errors": []
+  },
+  {
+    "file": "juego-pc-noche.png",
+    "size": "pc",
+    "models": 56,
+    "calls": 398,
+    "triangles": 1317345,
+    "geometries": 337,
+    "farBodies": 3,
+    "errors": []
+  }
+]
