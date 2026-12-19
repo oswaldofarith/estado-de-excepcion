@@ -11,6 +11,7 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
   const byId = (id) => { const w = ways.get(id); return w && closed(w) ? wayRing(w) : null; };
   // solo dentro de la zona (para no confundir con lugares del mismo nombre en Guayaquil)
   const [ZX0, ZZ0] = P(-2.0500, -79.8800), [ZX1, ZZ1] = P(-2.0900, -79.8250);
+  const cen2 = (f) => { let x = 0, z = 0; const n = f.length / 2; for (let i = 0; i < f.length; i += 2) { x += f[i] / n; z += f[i + 1] / n; } return [x, z]; };
   const inZone = (r) => { const [x, z] = centroid(r); return x > ZX0 && x < ZX1 && z > ZZ0 && z < ZZ1; };
   const all = [...ways.values()].filter((w) => w.tags && closed(w));
   const named = (re, extra = () => true) => {
@@ -117,7 +118,7 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
     return out;
   };
   // un lugar que OSM no tiene: rectángulo en el punto dado, con la fachada hacia la calle más cercana
-  const approx = (key, lat, lon, L, D, re) => {
+  const approx = (key, lat, lon, L, D, re, mark = true) => {
     const [x0, z0] = P(lat, lon);
     const best = frontTo(key, x0, z0, re);
     const [fx, fz] = S.front[key] || [0, 1];
@@ -132,7 +133,7 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
     }
     if (!out) { S.notes.push('sin sitio libre: ' + key); return null; }
     S[key] = flat(out);
-    S.aprox.push(key);
+    if (mark) S.aprox.push(key);
     hideIn(out);
     if (!best) S.notes.push('sin calle cerca: ' + key);
     return out;
@@ -198,12 +199,71 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
   fit('colmenor', byId(853026736) || named(/Colegio Menor/i, (t) => t.amenity === 'school'), 70, 22, /Celeste|Febres/i);
   // ---------- el Primer Redondel ----------
   fit('buijo', byId(1352818111) || named(/Buijo City/i), 70, 34, /Febres/i);
+  // Riocentro Plaza, que también se conoce como el Hipermarket de Ciudad Celeste, junto al redondel del Parque Bicentenario
+  fit('riocentro', byId(1352811054) || named(/Riocentro Plaza|Hipermarket/i, (t) => t.landuse === 'retail' || !!t.shop), 110, 56, /Febres/i);
   put('bicentenario', byId(1524506024) || named(/Parque Bicentenario/i, (t) => t.leisure === 'park'));
   const magno = byId(773025353) || named(/Jardines de Parque Magno/i);
   if (magno) { S.lots.magno = flat(magno); gateCross('magno', 'JARDINES DE PARQUE MAGNO', magno); } else S.notes.push('sin contorno: magno');
   fit('plazaceleste', byId(1352818104) || named(/Plaza Celeste/i, (t) => t.landuse === 'retail'), 74, 30, /Febres/i);
   // ---------- el Segundo y el Tercer Redondel ----------
   fit('piazza', byId(853026735) || named(/La Piazza.*Celeste/i, (t) => t.landuse === 'retail'), 96, 38, /Febres/i);
+  // el santuario de Schoenstatt: el punto de OSM a la orilla del río (está escrito «Shoenstatt»); se entra por la calle
+  // que sale de la avenida enfrente del Supermaxi de La Piazza
+  {
+    let sn = null;
+    for (const e of nodes.values()) {
+      const t = e.tags || {};
+      if (t.amenity === 'place_of_worship' && /Sc?hoen?s?tat/i.test(t.name || '') && e.lat > -2.09 && e.lat < -2.05 && e.lon > -79.88 && e.lon < -79.825) { sn = e; break; }
+    }
+    if (!sn) S.notes.push('sin punto: santuario');
+    else {
+      approx('santuario', sn.lat, sn.lon, 34, 26, null, false);
+      const smx = byId(1455596802) || named(/Supermaxi/i);
+      const av = smx && S.santuario && nearRoad(...centroid(smx), /Febres/i, 300);
+      if (av) {
+        // la calle que sale de la avenida hacia el santuario (no la calle de servicio que corre junto a la avenida):
+        // de las vías que tocan la avenida cerca de ese punto, la que más se aleja de ella hacia el santuario
+        const [sx, sz] = cen2(S.santuario);
+        const off = (x, z) => { const r = nearRoad(x, z, /Febres/i, 300); return r ? r.d : 0; };
+        const ways = new Map();
+        for (const q of roadSegs) {
+          if (!q.drive || q.bridge || /Febres/i.test(q.name || '')) continue;
+          if (Math.abs(q.a[0] - av.px) > 300 || Math.abs(q.a[1] - av.pz) > 300) continue;
+          if (!ways.has(q.wid)) ways.set(q.wid, []);
+          ways.get(q.wid).push(q);
+        }
+        let best = null;
+        for (const segs of ways.values()) {
+          let near = null;
+          for (const q of segs) { const [d] = segDist(av.px, av.pz, q); if (!near || d < near.d) near = { d, q }; }
+          if (near.d > 50) continue;
+          // los puntos de la vía en orden, desde el extremo que está junto a la avenida
+          const pts = [segs[0].a, ...segs.map((q) => q.b)];
+          if (off(...pts[pts.length - 1]) < off(...pts[0])) pts.reverse();
+          const far = pts[pts.length - 1], reach = off(...far);
+          if ((far[0] - av.px) * (sx - av.px) + (far[1] - av.pz) * (sz - av.pz) <= 0) continue;
+          if (reach < 40) continue;
+          if (!best || reach > best.reach) best = { reach, pts, q: near.q };
+        }
+        if (best) {
+          // unos 14 m adentro desde la avenida, y al menos 8 m pasado el cruce con las calles que corren junto a ella
+          const P = best.pts;
+          let i = 0, walk = 0;
+          const need = Math.max(8, 14 - off(...P[0]));
+          let x = P[0][0], z = P[0][1], dx = P[1][0] - P[0][0], dz = P[1][1] - P[0][1];
+          for (; i < P.length - 1; i++) {
+            dx = P[i + 1][0] - P[i][0]; dz = P[i + 1][1] - P[i][1];
+            const L = Math.hypot(dx, dz);
+            if (walk + L >= need || i === P.length - 2) { const t = Math.min(1, (need - walk) / (L || 1)); x = P[i][0] + dx * t; z = P[i][1] + dz * t; break; }
+            walk += L;
+          }
+          const l = Math.hypot(dx, dz) || 1;
+          // la portada mira hacia la avenida (ox, oz: de adentro hacia afuera)
+          S.schEntrada = { x: r1(x), z: r1(z), ox: R2(-dx / l), oz: R2(-dz / l), w: r1(Math.max(7, Math.min(best.q.w || 7, 12))) };
+        } else S.notes.push('sin calle de entrada: santuario');
+      } else S.notes.push('sin Supermaxi: santuario');
+    }
+  }
   // Plaza Mía: junto al Tercer Redondel (código plus W5G5+WMH de su ficha, del lado del redondel)
   {
     const r = named(/Plaza M[ií]a/i);

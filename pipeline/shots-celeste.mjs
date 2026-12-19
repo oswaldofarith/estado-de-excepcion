@@ -15,7 +15,7 @@ const check = (size, name, ok, extra = '') => { results.push({ size, name, ok, e
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 // [?en=, sitio que se arma, aviso del mapa]
 const KEYS = [['plazabatan', 'ce-plazabatan', 'ce-plazabatan'], ['batantown', 'ce-batantown', 'ce-batantown'], ['colegiomenor', 'ce-colmenor', 'ce-colmenor'],
-  ['buijo', 'ce-buijo', 'ce-buijo'], ['bicentenario', 'ce-bicentenario', 'ce-bicentenario'], ['parquemagno', 'ce-gate-magno', 'ce-urb-magno'],
+  ['buijo', 'ce-buijo', 'ce-buijo'], ['riocentroplaza', 'ce-riocentro', 'ce-riocentro'], ['santuario', 'ce-santuario', 'ce-santuario'], ['entradaschoenstatt', 'ce-sch-entrada', 'ce-sch-entrada'], ['bicentenario', 'ce-bicentenario', 'ce-bicentenario'], ['parquemagno', 'ce-gate-magno', 'ce-urb-magno'],
   ['plazaceleste', 'ce-plazaceleste', 'ce-plazaceleste'], ['piazzaceleste', 'ce-piazza', 'ce-piazza'], ['plazamia', 'ce-plazamia', 'ce-plazamia'],
   ['humboldtsamborondon', 'ce-humboldt', 'ce-humboldt'], ['portoceleste', 'ce-porto', 'ce-porto'], ['estribor', 'ce-gate-estribor', 'ce-urb-estribor'],
   ['clubbabor', 'ce-clubbabor', 'ce-clubbabor'], ['islaceleste', 'ce-malecon', 'ce-isla']];

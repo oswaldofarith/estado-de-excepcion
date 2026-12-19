@@ -21,6 +21,7 @@ const SPEC = [
   ['batantown', 'Batán Town Center', 'El centro de locales y oficinas del km 8,5 de la vía a Samborondón, frente a Plaza Batán: dos pisos de locales alrededor de un jardín central y la torre de oficinas; la segunda etapa sigue en obra.', ['batantown', 'batantowncenter'], 'town', 'Batán Town Center'],
   ['colmenor', 'Colegio Menor Samborondón', 'El colegio de la entrada de Ciudad Celeste, con su edificio de aulas, el asta con la bandera y las canchas de fútbol.', ['colegiomenor', 'colmenor'], 'school', 'Colegio Menor'],
   ['buijo', 'Buijo City Center', 'El centro comercial junto al Primer Redondel de Ciudad Celeste, en la Av. León Febres Cordero: dos pisos de locales con su parqueadero.', ['buijo', 'buijocitycenter'], 'mall', 'Buijo City Center'],
+  ['riocentro', 'Riocentro Plaza', 'El centro comercial del redondel del Parque Bicentenario, en la Av. León Febres Cordero, que también se conoce como el Hipermarket de Ciudad Celeste: el hipermercado, dos pisos de locales y un parqueadero grande al frente.', ['riocentroplaza', 'riocentroceleste', 'hipermarket', 'hipermarketbuijo'], 'mall', 'Riocentro Plaza'],
   ['plazaceleste', 'Plaza Celeste', 'El centro de locales y oficinas de Ciudad Celeste: dos torres sobre una planta de locales, frente a la Av. León Febres Cordero.', ['plazaceleste'], 'towers', 'Plaza Celeste'],
   ['piazza', 'La Piazza Ciudad Celeste', 'El centro comercial del Segundo Redondel de Ciudad Celeste: portales de arcos, el supermercado y los restaurantes.', ['piazzaceleste', 'lapiazzaceleste', 'lapiazzaciudadceleste'], 'piazza', 'La Piazza'],
   ['plazamia', 'Plaza Mía', 'La plaza de locales junto al Tercer Redondel de Ciudad Celeste, al final de la Av. León Febres Cordero.', ['plazamia'], 'mall', 'Plaza Mía'],
@@ -29,6 +30,7 @@ const SPEC = [
 ];
 const STYLE = {
   plazabatan: { H: 10, wall: '#efe6d6', trim: '#8a5a3c', glass: '#6f97b3', sign: 'PLAZA BATÁN', sub: 'CENTRO COMERCIAL', bg: '#8a5a3c' },
+  riocentro: { H: 12, wall: '#f3f1eb', trim: '#2d5f73', glass: '#86a9bf', sign: 'RIOCENTRO PLAZA', sub: 'HIPERMARKET', bg: '#2d5f73', floors: 2 },
   buijo: { H: 9, wall: '#f2f0ea', trim: '#1d5f8f', glass: '#7fa9c6', sign: 'BUIJO CITY CENTER', sub: 'CIUDAD CELESTE', bg: '#1d5f8f', floors: 2 },
   plazamia: { H: 6, wall: '#f6f1e7', trim: '#b2563a', glass: '#7d9fb4', sign: 'PLAZA MÍA', sub: 'LOCALES', bg: '#b2563a' },
   colmenor: { H: 8, wall: '#f1ede2', trim: '#2f5d8c', sign: 'COLEGIO MENOR', sub: 'SAMBORONDÓN', bg: '#2f5d8c', flags: ['ec'] },
@@ -67,6 +69,23 @@ export class Celeste {
       this.post('bic-mon', f.cx, f.cz, 3.2);
       // de la plaza del monumento hacia el lado de la avenida
       pos(['bicentenario', 'parquebicentenario'], f.F(0, Math.min(f.D / 2 - 6, 16)));
+    }
+
+    // ---------- el santuario de Schoenstatt y su entrada enfrente del Supermaxi de La Piazza ----------
+    if (S.santuario) {
+      const f = (this.fr.santuario = frame(S.santuario, FR.santuario));
+      this.solidOnce('santuario', f.rect(-4.6, 4.6, -9.6, 2.6));
+      w.treeClear.push({ x: f.cx, z: f.cz, r: 22 });
+      info('ce-santuario', 'Santuario de Schoenstatt (Samborondón)', 'El santuario católico de Schoenstatt en Ciudad Celeste, a la orilla del río: la capilla blanca con su campanario, la plaza con la cruz y las bancas entre los árboles. Se entra por la calle que sale de la Av. León Febres Cordero, enfrente del Supermaxi de La Piazza. (La forma de la capilla es aproximada: OpenStreetMap solo tiene el punto.)', f.cx, f.cz, 70, { short: 'Santuario de Schoenstatt', big: true });
+      north.site('ce-santuario', f.cx, f.cz, 120, () => this.santuario(f));
+      pos(['santuario', 'schoenstatt', 'santuarioschoenstatt'], f.F(0, f.D / 2 - 3));
+    }
+    if (S.schEntrada) {
+      const E = S.schEntrada, tx = -E.oz, tz = E.ox, half = E.w / 2 + 1.5;
+      for (const sg of [-1, 1]) this.post(`sch-${sg}`, E.x + tx * sg * half, E.z + tz * sg * half, 1.6);
+      info('ce-sch-entrada', 'Entrada al santuario de Schoenstatt', 'La entrada al santuario, en la calle que sale de la Av. León Febres Cordero enfrente del Supermaxi de La Piazza.', E.x, E.z, 35, { short: 'Entrada al santuario' });
+      north.site('ce-sch-entrada', E.x, E.z, 60, () => this.schGate(E));
+      pos(['entradaschoenstatt'], [E.x + E.ox * 6, E.z + E.oz * 6]);
     }
 
     // ---------- portadas: Jardines de Parque Magno, Estribor (y Babor, si OSM la trae) ----------
@@ -416,6 +435,66 @@ export class Celeste {
   }
 
   // ---------- portada de urbanización (como las de la Vía a la Costa) ----------
+  // la capilla del santuario: blanca, con techo a dos aguas, el campanario sobre la entrada y la plaza al frente
+  santuario(f) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), r = rng(1914), low = this.north.lowSpec;
+    const y = this.base(f), W = 8, C0 = -9, C1 = 2.4, top = y + 0.4 + 5.2, th = 0.62, half = W / 2 + 0.5;
+    const white = '#f6f4ee', roof = '#8a4b3a', cc = (C0 + C1) / 2, len = C1 - C0;
+    f.box(b, 0, cc, y - 0.2, W + 3, 0.6, len + 3, '#d8d3c8');
+    f.box(b, 0, cc, y + 0.4, W, 5.2, len, white);
+    // el techo a dos aguas y sus hastiales
+    for (const sg of [-1, 1]) {
+      const [x, z] = f.F((sg * half) / 2, cc);
+      b.addGeometry(PRIM.box, M(x, top + (half / 2) * Math.tan(th), z, half / Math.cos(th) + 0.1, 0.22, len + 1, -f.a, 0, -sg * th), roof);
+    }
+    for (const v of [C0 + 0.15, C1 - 0.15]) for (let k = 0; k < 6; k++) f.box(b, 0, v, top + (k * half * Math.tan(th)) / 6, W * (1 - (k + 0.5) / 6), (half * Math.tan(th)) / 6, 0.3, white);
+    // la puerta, el óculo y las ventanas de los costados
+    f.box(b, 0, C1 + 0.06, y + 0.4, 1.8, 2.7, 0.1, '#6b4a2e');
+    f.box(b, 0, C1 + 0.06, y + 3.6, 1.1, 1.1, 0.1, '#8fb3cf');
+    for (const sg of [-1, 1]) for (const v of [-6.5, -2.5]) f.box(b, sg * (W / 2 + 0.05), v, y + 2, 0.1, 1.6, 0.9, '#8fb3cf');
+    // el campanario sobre la entrada, con la cruz
+    const by = top + half * Math.tan(th) - 0.4;
+    f.box(b, 0, C1 - 1.2, by, 1.6, 2.2, 1.6, white);
+    f.box(b, 0, C1 - 1.2, by + 0.5, 1.7, 1, 1.0, '#3a3a3a');
+    { const [x, z] = f.F(0, C1 - 1.2); b.addGeometry(PRIM.cone4, M(x, by + 2.2 + 0.8, z, 2.1, 1.6, 2.1, -f.a + Math.PI / 4), roof); }
+    f.box(b, 0, C1 - 1.2, by + 3.8, 0.14, 1.3, 0.14, '#c9a44a');
+    f.box(b, 0, C1 - 1.2, by + 4.6, 0.7, 0.14, 0.14, '#c9a44a');
+    // la plaza con la cruz grande, las bancas y los árboles
+    const pv0 = C1 + 1.5, pv1 = f.D / 2 - 1;
+    f.box(b, 0, (pv0 + pv1) / 2, y, Math.min(18, f.L - 4), 0.06, pv1 - pv0, '#e2dccf');
+    f.box(b, -6.5, pv0 + 3, y, 0.4, 5.5, 0.4, '#7a5a3a');
+    f.box(b, -6.5, pv0 + 3, y + 3.8, 2.2, 0.35, 0.4, '#7a5a3a');
+    for (const u of [-3.2, 3.2]) for (let k = 0; k < (low ? 2 : 3); k++) { const [x, z] = f.F(u, pv0 + 2 + k * 2.6); bench(b, x, y, z, f.a); }
+    for (const [u, v] of [[-8, -10], [8, -10], [-8, -1], [8, -1], [-8.5, pv1 - 2], [8.5, pv1 - 2]]) {
+      if (Math.abs(u) > f.L / 2 || Math.abs(v) > f.D / 2) continue;
+      const [x, z] = f.F(u, v);
+      tree(b, x, heightAt(x, z), z, 0.8 + r() * 0.4, r() < 0.5 ? '#4f8a3f' : '#3f7a3a');
+    }
+    for (const sg of [-1, 1]) { const [x, z] = f.F(sg * 5.5, pv1 - 1); lamp(b, gl, x, heightAt(x, z), z, 4.5); }
+    // el letrero en un muro bajo junto a la plaza
+    f.box(b, 5.5, pv1 - 0.6, y, 7.2, 1.3, 0.4, '#e8e3d8');
+    this.sign2(f, 'SANTUARIO DE SCHOENSTATT', 6.6, 0.9, { bg: '#3b4f6b', fg: '#ffffff', sub: 'SAMBORONDÓN' }, 5.5, pv1 - 0.38, y + 0.75);
+    return this.pack(g, b, null, gl);
+  }
+  // la entrada al santuario desde la avenida: dos pilares, el arco con el nombre y una cruz
+  schGate(E) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder();
+    const y = heightAt(E.x, E.z), tx = -E.oz, tz = E.ox, a = Math.atan2(tz, tx), half = E.w / 2 + 1.5;
+    for (const sg of [-1, 1]) {
+      const x = E.x + tx * sg * half, z = E.z + tz * sg * half;
+      obx(b, x, y, z, 1.6, 5, 1.6, a, '#ece7dc');
+      obx(b, x, y + 5, z, 2, 0.4, 2, a, '#8a4b3a');
+      gl.addGeometry(PRIM.sphere, M(x, y + 5.7, z, 0.5, 0.5, 0.5), '#fff1c8');
+    }
+    obx(b, E.x, y + 4.2, E.z, half * 2 + 1.6, 1.1, 1, a, '#3b4f6b');
+    obx(b, E.x, y + 5.3, E.z, 0.16, 1.4, 0.16, a, '#c9a44a');
+    obx(b, E.x, y + 6.0, E.z, 0.8, 0.16, 0.16, a, '#c9a44a');
+    twoSided(g, this.h, 'SANTUARIO DE SCHOENSTATT', Math.min(half * 2 - 0.5, 10), 0.9, { bg: '#3b4f6b', fg: '#ffffff', sub: 'CIUDAD CELESTE' }, E.x, y + 4.75, E.z, E.ox, E.oz, 0.55);
+    for (const sg of [-1, 1]) { const x = E.x + tx * sg * (half + 2.5) - E.ox * 2, z = E.z + tz * sg * (half + 2.5) - E.oz * 2; palm(b, x, heightAt(x, z), z, 0.85); }
+    if (b.idx.length) g.add(this.mesh(b));
+    if (gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
+    return g;
+  }
   gate(G) {
     const g = new THREE.Group(), b = new Builder(), gl = new Builder();
     const y = heightAt(G.x, G.z), tx = -G.oz, tz = G.ox, a = Math.atan2(tz, tx), half = G.w / 2 + 2;

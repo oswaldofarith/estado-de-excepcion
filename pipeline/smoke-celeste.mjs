@@ -40,7 +40,7 @@ for (const f of fs.readdirSync('public/data/regions')) {
 console.log('edificios en la zona', buildings.length);
 
 // los ?en= que tienen que existir (los de lugares que OSM no trae se avisan, no fallan)
-const KEYS = { plazabatan: 'plazabatan', batantown: 'batantown', colmenor: 'colegiomenor', buijo: 'buijo', bicentenario: 'bicentenario', magno: 'parquemagno',
+const KEYS = { plazabatan: 'plazabatan', batantown: 'batantown', colmenor: 'colegiomenor', buijo: 'buijo', riocentro: 'riocentroplaza', santuario: 'santuario', schEntrada: 'entradaschoenstatt', bicentenario: 'bicentenario', magno: 'parquemagno',
   plazaceleste: 'plazaceleste', piazza: 'piazzaceleste', plazamia: 'plazamia', humboldt: 'humboldtsamborondon', porto: 'portoceleste', estribor: 'estribor',
   clubbabor: 'clubbabor', isla: 'islaceleste', viasamborondon: 'viasamborondon', ciudadceleste: 'ciudadceleste', elbatan: 'elbatan', tercerredondel: 'tercerredondel' };
 const has = (k) => S[k] || (S.gates || []).some((g) => g.key === k) || (S.spots || {})[k];
