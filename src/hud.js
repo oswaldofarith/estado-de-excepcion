@@ -202,9 +202,17 @@ export class HUD {
     // destino marcado en el mapa grande: alfiler morado, o una flecha en el borde si está lejos
     if (this.dest) {
       const px = (this.dest.x - x) * S, pz = (this.dest.z - z) * S, d = Math.hypot(px, pz);
-      c.fillStyle = '#7b2cbf'; c.strokeStyle = '#fff'; c.lineWidth = 1.5;
+      // los trabajos: amarillo donde espera la persona, verde donde se la deja (jobs.js), con un anillo que late
+      const look = this.dest.look;
+      c.fillStyle = look === 'pick' ? '#f2a900' : look === 'drop' ? '#1f9d55' : '#7b2cbf'; c.strokeStyle = '#fff'; c.lineWidth = 1.5;
       if (d < W / 2 - 10) {
-        c.beginPath(); c.arc(px, pz - 7, 5.5, 0, Math.PI * 2); c.moveTo(px - 4, pz - 4); c.lineTo(px, pz); c.lineTo(px + 4, pz - 4); c.fill(); c.stroke();
+        if (look) {
+          const k = (performance.now() / 900) % 1;
+          c.save(); c.globalAlpha = 1 - k; c.strokeStyle = c.fillStyle; c.lineWidth = 2.5;
+          c.beginPath(); c.arc(px, pz, 6 + k * 14, 0, Math.PI * 2); c.stroke(); c.restore();
+        }
+        c.beginPath(); c.arc(px, pz - 7, look ? 7 : 5.5, 0, Math.PI * 2); c.moveTo(px - 4, pz - 4); c.lineTo(px, pz); c.lineTo(px + 4, pz - 4); c.fill(); c.stroke();
+        if (look) { c.save(); c.font = '9px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(look === 'pick' ? '🙋' : '🏁', px, pz - 7); c.restore(); }
       } else {
         const a = Math.atan2(pz, px), rr = W / 2 - 10;
         c.save(); c.translate(Math.cos(a) * rr, Math.sin(a) * rr); c.rotate(a);

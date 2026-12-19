@@ -205,3 +205,11 @@ body.touch.job-on.radio-on #hint { top: calc(254px + env(safe-area-inset-top)); 
 /* la alerta policial dentro del bloque de arriba a la izquierda, debajo del dinero (main.js la mueve) */
 #place #alert { position: static; transform: none; display: none; width: max-content; margin-top: 6px; text-shadow: none; }
 #place #alert.on { display: flex; }
+
+/* flecha en el borde de la pantalla hacia el cliente o el destino del trabajo (jobmarks.js) */
+#job-arrow { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 4; }
+#job-arrow .ja-point { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: #ffc21a; border: 3px solid #1a1206; box-shadow: 0 2px 8px #0008; }
+#job-arrow[data-kind="drop"] .ja-point { background: #2fd36b; }
+#job-arrow .ja-point i { position: absolute; right: -15px; top: 50%; margin-top: -11px; border-left: 16px solid #1a1206; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+#job-arrow .ja-icon { position: absolute; left: -14px; top: -15px; width: 28px; text-align: center; font-size: 22px; line-height: 30px; }
+#job-arrow .ja-dist { position: absolute; left: -40px; top: 29px; width: 80px; text-align: center; font: 800 12px/1 system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }

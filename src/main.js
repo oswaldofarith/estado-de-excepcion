@@ -233,6 +233,7 @@ async function boot() {
   { const al = document.getElementById('alert'), dash = document.getElementById('dash'); if (al && dash) dash.after(al); }
   fuelSt.setHUD(hud);
   jobs.setHUD(hud);
+  jobs.camera = camera;
   hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => police.drawCityMap(...a);
   camPos.set(player.pos.x, 62, player.pos.z + 26);

@@ -536,11 +536,13 @@ export class CityMap {
 
     // destino: línea punteada desde el jugador y alfiler
     if (dest) {
-      c.strokeStyle = '#7b2cbf'; c.lineWidth = 2.5; c.setLineDash([7, 6]);
+      // los trabajos: amarillo donde espera la persona, verde donde se la deja (jobs.js)
+      const col = dest.look === 'pick' ? '#e09b00' : dest.look === 'drop' ? '#1f9d55' : '#7b2cbf';
+      c.strokeStyle = col; c.lineWidth = 2.5; c.setLineDash([7, 6]);
       c.beginPath(); c.moveTo(ppx, ppy); c.lineTo(dpx, dpy); c.stroke();
       c.setLineDash([]);
-      if (dpx > -30 && dpy > -40 && dpx < W + 30 && dpy < H + 10) drawPin(c, dpx, dpy);
-      else edgeArrow(c, W, H, dpx, dpy, '#7b2cbf');
+      if (dpx > -30 && dpy > -40 && dpx < W + 30 && dpy < H + 10) drawPin(c, dpx, dpy, col);
+      else edgeArrow(c, W, H, dpx, dpy, col);
     }
     // jugador: flecha con su rumbo; si quedó fuera de la vista, una flecha en el borde
     if (pl) {
@@ -588,9 +590,9 @@ export class CityMap {
   }
 }
 
-function drawPin(c, x, y) {
+function drawPin(c, x, y, col = '#7b2cbf') {
   c.save();
-  c.fillStyle = '#7b2cbf'; c.strokeStyle = '#fff'; c.lineWidth = 2;
+  c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 2;
   c.beginPath();
   c.moveTo(x, y);
   c.bezierCurveTo(x - 4, y - 8, x - 10, y - 13, x - 10, y - 20);

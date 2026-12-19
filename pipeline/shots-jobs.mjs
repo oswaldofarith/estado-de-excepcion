@@ -136,9 +136,31 @@ for (const size of ['pc', 'tel']) {
         if (!j) return;
         v.pos.x = j.tx + Math.cos(j.sp.h + Math.PI / 2) * 3; v.pos.z = j.tz + Math.sin(j.sp.h + Math.PI / 2) * 3; v.vel.x = v.vel.z = 0; v.sync();
       });
-      await toTarget();
+      // el taxi a D metros del punto, a lo largo de la calle
+      const away = (D) => page.evaluate((D) => {
+        const g = window.__gye, j = g.jobs.job, v = g.player.vehicle;
+        if (!j) return;
+        const a = (j.sp.h || 0) + Math.PI / 2;
+        v.pos.x = j.tx + Math.cos(a) * D; v.pos.z = j.tz + Math.sin(a) * D; v.heading = a + Math.PI; v.vel.x = v.vel.z = 0; v.sync();
+      }, D);
+      const look = () => page.evaluate(() => { const g = window.__gye; return { mark: g.jobs.marks.kind, vis: g.jobs.marks.group.visible, mm: g.hud && g.hud.dest && g.hud.dest.look, arrow: !document.getElementById('job-arrow').classList.contains('hidden') }; });
+      let L = await look();
+      check(size, 'el cliente lleva su flecha y su marca amarilla en el minimapa', L.mark === 'pick' && L.vis && L.mm === 'pick', JSON.stringify(L));
+      // lejos y fuera de la pantalla: la flecha del borde señala hacia el cliente
+      await away(260);
+      await waitFor(page, () => window.__gye.world.pending === 0, 30000);
+      await page.waitForTimeout(5000);
+      check(size, 'de lejos, una flecha en el borde señala al cliente', await waitFor(page, () => !document.getElementById('job-arrow').classList.contains('hidden'), 8000));
+      await page.screenshot({ path: `${out}/${size}-7a-flecha-borde.png` });
+      // cerca: se ve el cliente haciendo señas con la flecha encima
+      await away(28);
       await waitFor(page, () => window.__gye.world.pending === 0, 30000);
       await page.waitForTimeout(6000);
+      check(size, 'el cliente aparece haciendo señas', await page.evaluate(() => window.__gye.jobs.people.some((p) => p.g && p.g.userData.arm)));
+      await page.screenshot({ path: `${out}/${size}-7b-cliente.png` });
+      await toTarget();
+      await waitFor(page, () => window.__gye.world.pending === 0, 30000);
+      await page.waitForTimeout(3000);
       await page.screenshot({ path: `${out}/${size}-7-pasajero.png` });
       // nada del bloque de arriba se tapa: dinero, alerta policial, panel del trabajo y aviso
       const lay = await page.evaluate(() => {
@@ -154,9 +176,17 @@ for (const size of ['pc', 'tel']) {
       for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) if (hit(lay[ks[a]], lay[ks[b]])) bad.push(ks[a] + '/' + ks[b]);
       check(size, 'el dinero, la alerta, el trabajo y el aviso no se tapan', bad.length === 0, bad.join(' ') || JSON.stringify(lay));
       check(size, 'el pasajero se sube', await waitFor(page, () => window.__gye.jobs.job && window.__gye.jobs.job.stage === 'ride', 40000));
+      L = await look();
+      check(size, 'el destino queda marcado en verde', L.mark === 'drop' && L.vis && L.mm === 'drop', JSON.stringify(L));
+      await away(45);
+      await waitFor(page, () => window.__gye.world.pending === 0, 30000);
+      await page.waitForTimeout(7000);
+      await page.screenshot({ path: `${out}/${size}-8a-destino.png` });
       await toTarget();
       check(size, 'cobra la carrera', await waitFor(page, (m) => window.__gye.wallet.money > m, 30000, m3), `$${m3} → $${await money(page)}`);
       await page.screenshot({ path: `${out}/${size}-8-carrera.png` });
+      L = await look();
+      check(size, 'al cobrar se quitan las marcas', !L.vis && !L.arrow && !L.mm, JSON.stringify(L));
     }
   } else console.log(`info [${size}] no había un taxi cerca para probar`);
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));

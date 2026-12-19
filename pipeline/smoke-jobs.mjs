@@ -161,11 +161,18 @@ const run = (veh, label, steps) => {
   const m0 = wallet.money;
   press('KeyJ');
   if (!jobs.shift || !jobs.job) return fail(label, 'no empezó el turno');
+  const looks = [];
   for (let k = 0; k < steps && jobs.job; k++) {
     const j = jobs.job;
+    looks.push((jobs.marks.kind || '-') + '/' + ((hud.dest && hud.dest.look) || '-'));
     veh.pos.x = j.tx + 2; veh.pos.z = j.tz; // llega y se detiene
     for (let i = 0; i < 30 * 10 && jobs.job === j && j.stage !== 'deliver' && j.stage !== 'ride' || (jobs.job === j && i < 3); i++) jobs.update(dt, player);
   }
+  // la flecha amarilla sobre la persona y luego la luz verde en el destino; el incendio no lleva marca
+  const want = label === 'bombero' ? ['-/-'] : ['pick/pick', 'drop/drop'];
+  if (looks.join() !== want.join()) fail(label, 'marcas', looks.join(), 'esperaba', want.join());
+  if (jobs.marks.kind || jobs.marks.group.visible) fail(label, 'la marca quedó después de cobrar');
+  if (label === 'taxi' && !jobs.people.length && !looks.length) fail('taxi sin pasajero');
   const got = E.round2(wallet.money - m0);
   console.log(label, 'cobró', E.money$(got), '·', toasts[toasts.length - 1].replace(/<[^>]+>/g, ' ').slice(0, 90));
   if (!(got > 0)) fail(label, 'no pagó');

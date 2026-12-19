@@ -32,9 +32,9 @@ export function makePerson(rnd = Math.random, opts = {}) {
   b.addGeometry(PRIM.box, M(0, 1.72, 0, 0.28, 0.3, 0.27), skin); // cabeza
   b.addGeometry(PRIM.box, M(-0.02, 1.88, 0, 0.32, 0.08, 0.3), hair); // pelo
   b.addGeometry(PRIM.box, M(0.14, 1.75, 0, 0.04, 0.06, 0.18), '#2a2a2a'); // ojos (miran a +x)
-  b.addGeometry(PRIM.box, M(0, 1.2, 0.33, 0.18, 0.6, 0.14), shirt); // brazos
+  if (!opts.hail) b.addGeometry(PRIM.box, M(0, 1.2, 0.33, 0.18, 0.6, 0.14), shirt); // brazos (con opts.hail, el derecho va en alto)
   b.addGeometry(PRIM.box, M(0, 1.2, -0.33, 0.18, 0.6, 0.14), shirt);
-  b.addGeometry(PRIM.box, M(0, 0.85, 0.33, 0.14, 0.14, 0.12), skin);
+  if (!opts.hail) b.addGeometry(PRIM.box, M(0, 0.85, 0.33, 0.14, 0.14, 0.12), skin);
   b.addGeometry(PRIM.box, M(0, 0.85, -0.33, 0.14, 0.14, 0.12), skin);
   const g = new THREE.Group();
   const body = new THREE.Mesh(b.build(), matActor);
@@ -45,6 +45,17 @@ export function makePerson(rnd = Math.random, opts = {}) {
   legL.position.set(0, 0.9, 0.12); legR.position.set(0, 0.9, -0.12);
   g.add(legL, legR);
   g.userData = { body, legL, legR, phase: rnd() * 6 };
+  if (opts.hail) {
+    // brazo levantado, con el giro en el hombro (jobs.js lo mueve para saludar)
+    const ab = new Builder();
+    ab.addGeometry(PRIM.box, M(0, 0.3, 0, 0.16, 0.6, 0.14), shirt);
+    ab.addGeometry(PRIM.box, M(0, 0.66, 0, 0.14, 0.14, 0.12), skin);
+    const arm = new THREE.Mesh(ab.build(), matActor);
+    arm.position.set(0, 1.46, 0.36);
+    arm.castShadow = true;
+    g.add(arm);
+    g.userData.arm = arm;
+  }
   const s = opts.scale || 0.95 + rnd() * 0.12;
   g.scale.setScalar(s * 1.45); // un poco más grandes para que se lean desde arriba
   return g;

@@ -10,7 +10,9 @@ import { makePerson, animatePerson } from './actors.js';
 import { heightAt } from './terrain.js';
 import { pickSpot, firePay, ambPay, taxiFare, money$ } from './economy.js';
 import { AMB_SPOTS } from './ambulance.js';
+import { JobMarks } from './jobmarks.js';
 
+const HAIL_SHIRTS = ['#ff6b1a', '#ff2e88', '#19c3ff', '#b6ff1a'];
 const KIND = {
   fire: { icon: '🚒', title: 'Bombero', veh: 'el camión de bomberos' },
   amb: { icon: '🚑', title: 'Ambulancia', veh: 'la ambulancia' },
@@ -29,6 +31,8 @@ export class Jobs {
     this.job = null; this.wait = 0; this.t = 0; this.bumpCool = 0;
     this.done = 0; this.earned = 0;
     this.people = [];
+    this.marks = new JobMarks(scene); // flecha sobre el cliente y luz en el destino
+    this.camera = null; // main.js
     addEventListener('keydown', (e) => {
       if (e.code !== 'KeyJ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !this.player) return;
       const map = document.getElementById('map'), start = document.getElementById('start');
@@ -49,6 +53,7 @@ export class Jobs {
     this.panel = document.getElementById('job');
     this.btn = document.getElementById('btn-job');
     if (this.btn) this.btn.addEventListener('click', () => this.toggle());
+    this.marks.bindArrow();
   }
 
   touch() { return document.body.classList.contains('touch'); }
@@ -81,6 +86,7 @@ export class Jobs {
       for (const p of j.people || []) this.removePerson(p);
       if (this.hud && this.hud.dest && this.hud.dest.job) this.hud.setDest(null);
     }
+    this.marks.hide();
     this.job = null;
   }
 
@@ -121,8 +127,14 @@ export class Jobs {
   mark() {
     const j = this.job;
     if (!j || !this.hud) return;
-    const name = j.stage === 'deliver' || j.stage === 'ride' ? j.destName : j.kind === 'fire' ? 'Incendio · ' + j.where : (j.kind === 'amb' ? 'Paciente · ' : 'Pasajero · ') + j.where;
-    this.hud.setDest({ x: j.tx, z: j.tz, name, job: true });
+    const going = j.stage === 'deliver' || j.stage === 'ride';
+    const name = going ? j.destName : j.kind === 'fire' ? 'Incendio · ' + j.where : (j.kind === 'amb' ? 'Paciente · ' : 'Pasajero · ') + j.where;
+    // en el minimapa: amarillo donde está la persona, verde donde se la deja (el incendio, como siempre)
+    const look = j.kind === 'fire' ? null : going ? 'drop' : 'pick';
+    this.hud.setDest({ x: j.tx, z: j.tz, name, job: true, look });
+    if (!look) this.marks.hide();
+    else if (look === 'pick') this.marks.show('pick', j.sp.x, j.sp.z, 2, j.kind === 'amb' ? '🚑' : '🙋');
+    else this.marks.show('drop', j.tx, j.tz, Math.min(25, (j.reach || 25) * 0.8), '🏁');
   }
   say(html, secs = 5) { if (this.hud) this.hud.toast(html, secs); }
   pay(amount, html) {
@@ -139,13 +151,14 @@ export class Jobs {
   }
 
   // ---------- personas en la vereda ----------
-  addPerson(x, z, h, lying = false) {
-    const g = makePerson(Math.random, lying ? { shirt: '#f4f1e8' } : {});
+  addPerson(x, z, h, lying = false, hail = false) {
+    // el pasajero va con camiseta llamativa y el brazo en alto, haciéndole señas al taxi
+    const g = makePerson(Math.random, lying ? { shirt: '#f4f1e8' } : hail ? { shirt: HAIL_SHIRTS[Math.floor(Math.random() * HAIL_SHIRTS.length)], hail: true, scale: 1.08 } : {});
     g.position.set(x, heightAt(x, z) + (lying ? 0.32 : 0), z);
     g.rotation.y = -h;
     if (lying) { g.rotation.order = 'YXZ'; g.rotation.x = Math.PI / 2; }
     this.scene.add(g);
-    const p = { g, x, z, lying, t: Math.random() * 6 };
+    const p = { g, x, z, lying, hail, t: Math.random() * 6 };
     this.people.push(p);
     return p;
   }
@@ -153,6 +166,7 @@ export class Jobs {
     if (!p || !p.g) return;
     this.scene.remove(p.g);
     p.g.userData.body.geometry.dispose();
+    if (p.g.userData.arm) p.g.userData.arm.geometry.dispose();
     p.g = null;
     this.people = this.people.filter((q) => q !== p);
   }
@@ -176,7 +190,13 @@ export class Jobs {
     if (this.hud) this.hud.jobState = this.shift ? 'on' : k ? 'can' : '';
     if (k && k !== this.lastK && !this.shift && this.hud) this.hud.flash(this.touch() ? 'Toca «Trabajo» para trabajar de ' + KIND[k].title.toLowerCase() : 'J para trabajar de ' + KIND[k].title.toLowerCase(), 4);
     this.lastK = k;
-    for (const p of this.people) if (p.g && !p.lying) { p.t += dt; animatePerson(p.g, 0, dt); p.g.children[0].position.y = Math.max(0, Math.sin(p.t * 5)) * 0.05; }
+    for (const p of this.people) if (p.g && !p.lying) {
+      p.t += dt; animatePerson(p.g, 0, dt);
+      p.g.children[0].position.y = Math.max(0, Math.sin(p.t * (p.hail ? 7 : 5))) * (p.hail ? 0.09 : 0.05);
+      const arm = p.g.userData.arm;
+      if (arm) arm.rotation.x = Math.sin(p.t * 7) * 0.45; // saluda de lado a lado
+    }
+    if (this.job) this.marks.update(dt, this.camera, player.pos);
     if (!this.shift) { this.paintPanel(); return; }
     if (!this.job) {
       this.wait -= dt;
@@ -218,7 +238,7 @@ export class Jobs {
           j.people.push(this.addPerson(j.sp.x, j.sp.z, j.sp.h + Math.PI / 2, true));
           const s = this.sideOf(j.sp, 1.6);
           j.people.push(this.addPerson(s.x + Math.cos(j.sp.h + Math.PI / 2) * 1.2, s.z + Math.sin(j.sp.h + Math.PI / 2) * 1.2, j.sp.h + Math.PI));
-        } else j.people.push(this.addPerson(j.sp.x, j.sp.z, j.sp.h + Math.PI));
+        } else j.people.push(this.addPerson(j.sp.x, j.sp.z, j.sp.h + Math.PI, false, true));
       }
       if (right && d < (j.kind === 'amb' ? 11 : 9) && slow) {
         j.board = (j.board || 0) + dt;
