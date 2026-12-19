@@ -13,9 +13,11 @@
 // La Plazita, el mercado y el balneario de La Playita), la Base Naval Sur con el Planetario, La Cartonera
 // y el Puerto Marítimo con sus patios de contenedores,
 // Los Ceibos, Ceibos Norte, Santa Cecilia y Los Olivos, y la ESPOL (campus Gustavo Galindo) con su lago,
+// la Vía a la Costa hasta Laguna Club: Cerro Azul con sus antenas, el Terminal Terrestre Costa, el Panteón Metropolitano,
+// Bosques de la Costa, Puerto Azul con el Guayaquil Yacht Club, Belo Horizonte, Portofino y los ramales del Estero Mongón,
 // y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2950, west: -79.9740, north: -2.0420, east: -79.8420 };
+export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0420, east: -79.8420 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
 export const FETCH = [
   { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
@@ -23,6 +25,8 @@ export const FETCH = [
   { south: -2.2020, west: -79.9630, north: -2.1600, east: -79.9340 },
   // Los Ceibos norte, Ceibos Norte, Santa Cecilia y la ESPOL (campus Gustavo Galindo)
   { south: -2.1600, west: -79.9740, north: -2.1360, east: -79.9340 },
+  // la Vía a la Costa: Puerto Azul, Bosques de la Costa, Belo Horizonte, Portofino, Laguna Club y el Estero Mongón
+  { south: -2.2150, west: -79.9990, north: -2.1600, east: -79.9630 },
   // el sur: La Floresta, el Guasmo Norte y el Guasmo Sur hasta el río, la Base Naval Sur y el Puerto Marítimo
   { south: -2.2950, west: -79.9250, north: -2.2400, east: -79.8550 },
 ];
@@ -55,6 +59,11 @@ export const KEEP = [
   { south: -2.1625, west: -79.9500, north: -2.1400, east: -79.9335 },
   // la ESPOL: campus Gustavo Galindo con el Rectorado, la Biblioteca Central, las facultades y el lago
   { south: -2.1560, west: -79.9735, north: -2.1385, east: -79.9500 },
+  // la Vía a la Costa: Terminal Terrestre Costa, Panteón Metropolitano, Bosques de la Costa, Puerto Azul,
+  // Belo Horizonte, Portofino y Laguna Club
+  { south: -2.1990, west: -79.9935, north: -2.1720, east: -79.9450 },
+  // Cerro Azul con sus antenas
+  { south: -2.1760, west: -79.9630, north: -2.1600, east: -79.9450 },
   // el Suburbio: Calle 29, Barrio Cuba y el Hospital Guayaquil Dr. Abel Gilbert Pontón (calle 29 y Oriente)
   { south: -2.2165, west: -79.9345, north: -2.2050, east: -79.9195 },
   // Jardines de Esperanza, al oeste de la Av. Juan Tanca Marengo

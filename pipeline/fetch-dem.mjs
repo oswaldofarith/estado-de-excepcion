@@ -16,13 +16,16 @@ const tileName = (lat, lon) => {
   const ew = (lo < 0 ? 'W' : 'E') + String(Math.abs(lo)).padStart(3, '0');
   return `Copernicus_DSM_COG_10_${ns}_00_${ew}_00_DEM`;
 };
-// la celda que cubre el juego: S03 (de -3 a -2) y W080 (de -80 a -79)
-const name = tileName(DEM_BOX.south, DEM_BOX.west);
-if (name !== tileName(DEM_BOX.north - 1e-9, DEM_BOX.east - 1e-9)) throw new Error('el recuadro cruza dos celdas del DEM');
+// las celdas que cubren el juego: S03 (de -3 a -2) y W080 (de -80 a -79); la Vía a la Costa entra en W081
+if (tileName(DEM_BOX.south, DEM_BOX.west).slice(0, 30) !== tileName(DEM_BOX.north - 1e-9, DEM_BOX.west).slice(0, 30)) throw new Error('el recuadro cruza dos filas de celdas del DEM');
 const latTop = Math.floor(DEM_BOX.south) + 1, lonLeft = Math.floor(DEM_BOX.west);
+const lonCells = [];
+for (let lo = lonLeft; lo < DEM_BOX.east; lo++) lonCells.push(lo);
 
+async function readCell(lo, file) {
+const name = tileName(DEM_BOX.south, lo + 0.5);
 let buf;
-if (process.argv[2]) buf = readFileSync(process.argv[2]);
+if (file) buf = readFileSync(file);
 else {
   const url = `https://copernicus-dem-30m.s3.amazonaws.com/${name}/${name}.tif`;
   console.log('Descargando', url);
@@ -30,7 +33,6 @@ else {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   buf = Buffer.from(await res.arrayBuffer());
 }
-
 // ---- lector mínimo de GeoTIFF por mosaicos (deflate + predictor de coma flotante) ----
 const le = buf.toString('latin1', 0, 2) === 'II';
 const u16 = (o) => (le ? buf.readUInt16LE(o) : buf.readUInt16BE(o));
@@ -80,14 +82,22 @@ function tile(t) {
   cache.set(t, a);
   return a;
 }
-const sample = (r, c) => tile(Math.floor(r / TH) * across + Math.floor(c / TW))[(r % TH) * TW + (c % TW)];
+return { name, W, H, sample: (r, c) => tile(Math.floor(r / TH) * across + Math.floor(c / TW))[(r % TH) * TW + (c % TW)] };
+}
 
 // ---- recorte: filas de norte a sur, columnas de oeste a este, en pasos de 1/W grados ----
+const cells = [];
+for (const lo of lonCells) cells.push(await readCell(lo, lonCells.length === 1 ? process.argv[2] : null));
+const { W, H } = cells[0];
+const name = cells.map((c) => c.name).join(' + ');
 const r0 = Math.floor((latTop - DEM_BOX.north) * H), r1 = Math.ceil((latTop - DEM_BOX.south) * H);
 const c0 = Math.floor((DEM_BOX.west - lonLeft) * W), c1 = Math.ceil((DEM_BOX.east - lonLeft) * W);
 const rows = r1 - r0 + 1, cols = c1 - c0 + 1;
 const out = new Int16Array(rows * cols); // decímetros
-for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out[r * cols + c] = Math.round(sample(r0 + r, c0 + c) * 10);
+for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+  const cc = c0 + c, k = Math.min(cells.length - 1, Math.floor(cc / W));
+  out[r * cols + c] = Math.round(cells[k].sample(r0 + r, cc - k * W) * 10);
+}
 // cada muestra está en el centro de su píxel
 const header = { source: name, north: latTop - (r0 + 0.5) / H, west: lonLeft + (c0 + 0.5) / W, dlat: 1 / H, dlon: 1 / W, rows, cols, unit: 0.1 };
 const hb = Buffer.from(JSON.stringify(header));
