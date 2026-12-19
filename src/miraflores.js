@@ -131,6 +131,40 @@ function fence(b, nb, f, hl, hw, y, h = 4) {
   }
 }
 
+// sube a la altura y todo lo que fn agregue al builder (para piezas de kennedy.js que van a nivel 0)
+function lift(b, y, fn) { const n0 = b.pos.length; fn(); if (y) for (let i = n0 + 1; i < b.pos.length; i += 3) b.pos[i] += y; }
+// altura mínima y máxima del suelo bajo un contorno (vértices y centro)
+function groundSpan(r) {
+  let lo = Infinity, hi = -Infinity;
+  const [cx, cz] = ringCentroid(r);
+  for (const [x, z] of [[cx, cz], ...Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]])]) { const y = heightAt(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  return [lo, hi];
+}
+// plataforma bajo una cancha cuando el suelo se inclina; devuelve la altura de la cancha
+function terrace(b, r, top = '#b9b3a6') {
+  const [lo, hi] = groundSpan(r);
+  if (hi - lo > 0.25) addPrism(b, r, lo - 0.4, hi, '#b9b3a6', top, { windows: false });
+  return hi;
+}
+// muros que siguen la pendiente: se cortan en tramos donde el suelo sube o baja casi un metro
+// (en lo plano queda un solo tramo por lado), cada uno con la altura mínima y máxima del suelo bajo él
+function hillWall(b, walls, step, piece) {
+  for (const [x0, z0, x1, z1] of walls) {
+    const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0), n = Math.max(1, Math.ceil(L / step));
+    const P = (k) => [x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n];
+    let k0 = 0, lo = Infinity, hi = -Infinity;
+    for (let k = 0; k <= n; k++) {
+      const [x, z] = P(k), y = heightAt(x, z), nlo = Math.min(lo, y), nhi = Math.max(hi, y);
+      if (k > k0 + 0 && nhi - nlo > 0.9 && k - 1 > k0) {
+        const [ax, az] = P(k0), [bx, bz] = P(k - 1);
+        piece((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) + 0.02, a, lo, hi, ax, az, bx, bz);
+        k0 = k - 1; const [px, pz] = P(k0), py = heightAt(px, pz); lo = Math.min(py, y); hi = Math.max(py, y);
+      } else { lo = nlo; hi = nhi; }
+    }
+    const [ax, az] = P(k0), [bx, bz] = P(n);
+    if (n > k0) piece((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) + 0.02, a, lo, hi, ax, az, bx, bz);
+  }
+}
 export class Miraflores {
   constructor(north, h) {
     this.north = north; this.h = h;
@@ -571,36 +605,36 @@ export class Miraflores {
     return { ring, gate, walls, blds, main, pitches: S.pitches, f };
   }
   school(Ls, o) {
-    const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), nb = new Builder(), h = this.h, f = Ls.f;
-    const y = heightAt(f.cx, f.cz);
-    // muro: blanco con franja del color del colegio
-    for (const [x0, z0, x1, z1] of Ls.walls) {
-      const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
-      obx(b, (x0 + x1) / 2, y, (z0 + z1) / 2, L, 2.6, 0.25, a, o.wall);
-      obx(b, (x0 + x1) / 2, y + 1.9, (z0 + z1) / 2, L + 0.02, 0.3, 0.27, a, o.trim);
-      obx(b, (x0 + x1) / 2, y + 2.6, (z0 + z1) / 2, L + 0.02, 0.12, 0.35, a, '#d9dcdf');
-    }
+    const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), nb = new Builder(), h = this.h;
+    // el Dolores Sucre está en la falda del cerro: cada pieza va a la altura del suelo donde cae
+    const yA = heightAt;
+    // muro: blanco con franja del color del colegio, en tramos que siguen la pendiente
+    hillWall(b, Ls.walls, 3, (x, z, L, a, lo, hi) => {
+      obx(b, x, lo - 0.4, z, L, hi - lo + 3, 0.25, a, o.wall);
+      obx(b, x, hi + 1.9, z, L + 0.02, 0.3, 0.27, a, o.trim);
+      obx(b, x, hi + 2.6, z, L + 0.02, 0.12, 0.35, a, '#d9dcdf');
+    });
     // portada: dos pilares, dintel con el nombre y reja
-    const G = Ls.gate, ga = Math.atan2(G.ez, G.ex);
-    for (const e of [-1, 1]) obx(b, G.x + G.ex * e * (G.w / 2 + 0.5), y, G.z + G.ez * e * (G.w / 2 + 0.5), 1.1, 5, 1.1, ga, o.trim);
+    const G = Ls.gate, ga = Math.atan2(G.ez, G.ex), y = yA(G.x, G.z);
+    for (const e of [-1, 1]) obx(b, G.x + G.ex * e * (G.w / 2 + 0.5), y - 0.5, G.z + G.ez * e * (G.w / 2 + 0.5), 1.1, 5.5, 1.1, ga, o.trim);
     obx(b, G.x, y + 4.2, G.z, G.w + 2.2, 1.6, 0.8, ga, o.wall);
     twoSided(g, h, o.sign, G.w + 1.6, 1.2, { bg: o.bg }, G.x, y + 5, G.z, G.ox, G.oz, 0.42);
-    for (let k = 0; k < 9; k++) obx(b, G.x + G.ex * (-G.w / 2 + (G.w * (k + 0.5)) / 9) - G.ox * 1.5, y, G.z + G.ez * (-G.w / 2 + (G.w * (k + 0.5)) / 9) - G.oz * 1.5, 0.06, 2.2, 0.06, ga, '#3a4046');
+    for (let k = 0; k < 9; k++) { const x = G.x + G.ex * (-G.w / 2 + (G.w * (k + 0.5)) / 9) - G.ox * 1.5, z = G.z + G.ez * (-G.w / 2 + (G.w * (k + 0.5)) / 9) - G.oz * 1.5; obx(b, x, yA(x, z) - 0.3, z, 0.06, 2.5, 0.06, ga, '#3a4046'); }
     // garita del guardia junto a la portada
-    { const x = G.x + G.ex * (G.w / 2 + 3) - G.ox * 3, z = G.z + G.ez * (G.w / 2 + 3) - G.oz * 3; obx(b, x, y, z, 2.6, 2.6, 2.4, ga, o.wall); obx(b, x, y + 2.6, z, 3, 0.25, 2.8, ga, o.trim); obx(gl, x + G.ox * 1.22, y + 1.2, z + G.oz * 1.22, 1.4, 0.8, 0.05, ga, '#fff1d0'); }
+    { const x = G.x + G.ex * (G.w / 2 + 3) - G.ox * 3, z = G.z + G.ez * (G.w / 2 + 3) - G.oz * 3, yg = yA(x, z); obx(b, x, yg - 0.4, z, 2.6, 3, 2.4, ga, o.wall); obx(b, x, yg + 2.6, z, 3, 0.25, 2.8, ga, o.trim); obx(gl, x + G.ox * 1.22, yg + 1.2, z + G.oz * 1.22, 1.4, 0.8, 0.05, ga, '#fff1d0'); }
     // banderas en el patio, frente a la portada
-    flag(b, G.x - G.ox * 9 + G.ex * 3, G.z - G.oz * 9 + G.ez * 3, 9, G.ox, G.oz, 'ec');
-    flag(b, G.x - G.ox * 9 - G.ex * 3, G.z - G.oz * 9 - G.ez * 3, 9, G.ox, G.oz, 'gye');
-    // pabellones: pisos con franja, corredor y techo
+    for (const [e, kind] of [[1, 'ec'], [-1, 'gye']]) { const x = G.x - G.ox * 9 + G.ex * 3 * e, z = G.z - G.oz * 9 + G.ez * 3 * e; lift(b, yA(x, z), () => flag(b, x, z, 9, G.ox, G.oz, kind)); }
+    // pabellones: zócalo hasta el punto más alto del suelo, pisos con franja, corredor y techo
+    let mainTop = 0;
     for (const q of Ls.blds) {
-      const r = this.h.ccw(q.ring), H = q.floors * 3.4;
-      addPrism(bw, r, y, y + H, o.wall, '#b9bfc4');
-      for (let k = 1; k <= q.floors; k++) {
-        // losa saliente de cada piso, del color del colegio
-        const [cx, cz] = ringCentroid(r), big = [];
-        for (let i = 0; i < r.length; i += 2) { const dx = r[i] - cx, dz = r[i + 1] - cz, d = Math.hypot(dx, dz) || 1; big.push(r[i] + (dx / d) * 0.6, r[i + 1] + (dz / d) * 0.6); }
-        addPrism(b, big, y + k * 3.4 - 0.35, y + k * 3.4, k === q.floors ? '#d9dcdf' : o.trim, '#c9ced2', { windows: false });
-      }
+      const r = this.h.ccw(q.ring), H = q.floors * 3.4, [lo, hi] = groundSpan(r);
+      if (hi - lo > 0.25) addPrism(b, r, lo - 0.4, hi, '#cfc8b8', '#cfc8b8', { windows: false });
+      addPrism(bw, r, hi, hi + H, o.wall, '#b9bfc4');
+      const [cx, cz] = ringCentroid(r), big = [];
+      for (let i = 0; i < r.length; i += 2) { const dx = r[i] - cx, dz = r[i + 1] - cz, d = Math.hypot(dx, dz) || 1; big.push(r[i] + (dx / d) * 0.6, r[i + 1] + (dz / d) * 0.6); }
+      // losa saliente de cada piso, del color del colegio
+      for (let k = 1; k <= q.floors; k++) addPrism(b, big, hi + k * 3.4 - 0.35, hi + k * 3.4, k === q.floors ? '#d9dcdf' : o.trim, '#c9ced2', { windows: false });
+      if (q === Ls.main) mainTop = hi + H;
     }
     // nombre en el pabellón principal, mirando hacia la portada
     {
@@ -609,15 +643,15 @@ export class Miraflores {
       // borde del edificio en esa dirección
       let reach = 0;
       for (let i = 0; i < r.length; i += 2) reach = Math.max(reach, (r[i] - cx) * dx + (r[i + 1] - cz) * dz);
-      g.add(h.put(h.sign(o.sign, 12, 1.4, { bg: o.bg }), cx + dx * (reach + 0.7), y + Ls.main.floors * 3.4 - 1.4, cz + dz * (reach + 0.7), dx, dz));
+      g.add(h.put(h.sign(o.sign, 12, 1.4, { bg: o.bg }), cx + dx * (reach + 0.7), mainTop - 1.4, cz + dz * (reach + 0.7), dx, dz));
     }
-    // canchas del colegio
-    for (const p of Ls.pitches) court(b, nb, p, '', y + 0.06);
+    // canchas del colegio, sobre una plataforma donde el suelo se inclina
+    for (const p of Ls.pitches) court(b, nb, p, '', terrace(b, this.h.ccw(p)) + 0.06);
     // estudiantes en el patio
     for (let k = 0; k < 10; k++) {
-      const x = G.x - G.ox * (14 + (k % 4) * 2.2) + G.ex * ((k * 3.7) % 14 - 7), z = G.z - G.oz * (14 + (k % 4) * 2.2) + G.ez * ((k * 3.7) % 14 - 7);
-      b.addGeometry(PRIM.box, M(x, y + 0.65, z, 0.45, 1.3, 0.35, k), k % 2 ? '#f4f4f0' : '#1f3a64');
-      b.addGeometry(PRIM.sphere, M(x, y + 1.5, z, 0.3, 0.34, 0.3), '#b78560');
+      const x = G.x - G.ox * (14 + (k % 4) * 2.2) + G.ex * ((k * 3.7) % 14 - 7), z = G.z - G.oz * (14 + (k % 4) * 2.2) + G.ez * ((k * 3.7) % 14 - 7), ys = yA(x, z);
+      b.addGeometry(PRIM.box, M(x, ys + 0.65, z, 0.45, 1.3, 0.35, k), k % 2 ? '#f4f4f0' : '#1f3a64');
+      b.addGeometry(PRIM.sphere, M(x, ys + 1.5, z, 0.3, 0.34, 0.3), '#b78560');
     }
     return this.pack(g, b, bw, gl, nb);
   }
@@ -652,49 +686,49 @@ export class Miraflores {
   }
   clubNacional() {
     const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), nb = new Builder(), h = this.h, Lc = this.club, f = Lc.f;
-    const y = heightAt(f.cx, f.cz);
-    // cerco: muro bajo con malla verde encima
-    for (const [x0, z0, x1, z1] of Lc.walls) {
-      const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0);
-      obx(b, (x0 + x1) / 2, y, (z0 + z1) / 2, L, 1.2, 0.3, a, '#efe9dc');
-      obx(nb, (x0 + x1) / 2, y + 1.2, (z0 + z1) / 2, L, 1.8, 0.05, a, '#ffffff');
+    const yA = heightAt;
+    // cerco: muro bajo con malla verde encima, en tramos que siguen la pendiente
+    hillWall(b, Lc.walls, 3, (x, z, L, a, lo, hi, x0, z0, x1, z1) => {
+      obx(b, x, lo - 0.4, z, L, hi - lo + 1.6, 0.3, a, '#efe9dc');
+      obx(nb, x, hi + 1.2, z, L, 1.8, 0.05, a, '#ffffff');
       const n = Math.max(1, Math.round(L / 3.5));
-      for (let k = 0; k <= n; k++) obx(b, x0 + ((x1 - x0) * k) / n, y + 1.2, z0 + ((z1 - z0) * k) / n, 0.1, 1.8, 0.1, a, '#2f5d3a');
-    }
+      for (let k = 0; k < n; k++) obx(b, x0 + ((x1 - x0) * k) / n, hi + 1.2, z0 + ((z1 - z0) * k) / n, 0.1, 1.8, 0.1, a, '#2f5d3a');
+    });
     // portada del club
-    const G = Lc.gate, ga = Math.atan2(G.ez, G.ex);
-    for (const e of [-1, 1]) obx(b, G.x + G.ex * e * (G.w / 2 + 0.6), y, G.z + G.ez * e * (G.w / 2 + 0.6), 1.2, 4.6, 1.2, ga, '#efe9dc');
+    const G = Lc.gate, ga = Math.atan2(G.ez, G.ex), y = yA(G.x, G.z);
+    for (const e of [-1, 1]) obx(b, G.x + G.ex * e * (G.w / 2 + 0.6), y - 0.5, G.z + G.ez * e * (G.w / 2 + 0.6), 1.2, 5.1, 1.2, ga, '#efe9dc');
     obx(b, G.x, y + 3.8, G.z, G.w + 2.4, 1.4, 1, ga, '#1d3b2a');
     twoSided(g, h, 'CLUB NACIONAL', G.w + 1, 1.1, { bg: '#1d3b2a', fg: '#e8c65a' }, G.x, y + 4.5, G.z, G.ox, G.oz, 0.52);
-    { const x = G.x + G.ex * (G.w / 2 + 3) - G.ox * 3, z = G.z + G.ez * (G.w / 2 + 3) - G.oz * 3; obx(b, x, y, z, 2.6, 2.6, 2.4, ga, '#efe9dc'); obx(b, x, y + 2.6, z, 3, 0.25, 2.8, ga, '#1d3b2a'); }
-    // casa club: blanca, dos pisos, techo de teja y terraza hacia las piscinas
-    const H = Lc.house, hr = this.h.ccw(H.ring);
-    addPrism(bw, hr, y, y + 7, '#f6f3ea', '#c9b99a');
-    b.addGeometry(HIP, M(H.x, y + 7, H.z, H.hw * 2 + 2, 3.2, H.hd * 2 + 2, -f.a), '#a5442e');
+    { const x = G.x + G.ex * (G.w / 2 + 3) - G.ox * 3, z = G.z + G.ez * (G.w / 2 + 3) - G.oz * 3, yg = yA(x, z); obx(b, x, yg - 0.4, z, 2.6, 3, 2.4, ga, '#efe9dc'); obx(b, x, yg + 2.6, z, 3, 0.25, 2.8, ga, '#1d3b2a'); }
+    // casa club: blanca, dos pisos, techo de teja y terraza hacia las piscinas, sobre un zócalo de piedra
+    const H = Lc.house, hr = this.h.ccw(H.ring), [hlo, hhi] = groundSpan(hr), yh = hhi;
+    if (hhi - hlo > 0.25) addPrism(b, hr, hlo - 0.4, hhi, '#b8ab94', '#b8ab94', { windows: false });
+    addPrism(bw, hr, yh, yh + 7, '#f6f3ea', '#c9b99a');
+    b.addGeometry(HIP, M(H.x, yh + 7, H.z, H.hw * 2 + 2, 3.2, H.hd * 2 + 2, -f.a), '#a5442e');
     for (const s of [-1, 1]) {
       const [x, z] = [H.x + f.nx * s * (H.hd + 2), H.z + f.nz * s * (H.hd + 2)];
-      obx(b, x, y + 3.3, z, H.hw * 2 - 2, 0.3, 4, f.a, '#f6f3ea');
-      for (let k = 0; k < 6; k++) obx(b, x + f.tx * (-H.hw + 2 + ((H.hw * 2 - 4) * k) / 5) + f.nx * s * 1.6, y, z + f.tz * (-H.hw + 2 + ((H.hw * 2 - 4) * k) / 5) + f.nz * s * 1.6, 0.4, 3.3, 0.4, f.a, '#f6f3ea');
-      obx(gl, H.x + f.nx * s * (H.hd + 0.06), y + 0.4, H.z + f.nz * s * (H.hd + 0.06), H.hw * 1.4, 2.2, 0.06, f.a, '#fff1d0');
+      obx(b, x, yh + 3.3, z, H.hw * 2 - 2, 0.3, 4, f.a, '#f6f3ea');
+      for (let k = 0; k < 6; k++) { const px = x + f.tx * (-H.hw + 2 + ((H.hw * 2 - 4) * k) / 5) + f.nx * s * 1.6, pz = z + f.tz * (-H.hw + 2 + ((H.hw * 2 - 4) * k) / 5) + f.nz * s * 1.6, py = Math.min(yh, yA(px, pz)) - 0.3; obx(b, px, py, pz, 0.4, yh + 3.3 - py, 0.4, f.a, '#f6f3ea'); }
+      obx(gl, H.x + f.nx * s * (H.hd + 0.06), yh + 0.4, H.z + f.nz * s * (H.hd + 0.06), H.hw * 1.4, 2.2, 0.06, f.a, '#fff1d0');
     }
-    g.add(h.put(h.sign('CLUB NACIONAL', 9, 1.1, { bg: '#1d3b2a', fg: '#e8c65a' }), H.x + f.nx * (H.hd + 4.1), y + 5.2, H.z + f.nz * (H.hd + 4.1), f.nx, f.nz));
-    flag(b, H.x + f.tx * (H.hw + 3), H.z + f.tz * (H.hw + 3), 11, f.nx, f.nz, 'ec');
+    g.add(h.put(h.sign('CLUB NACIONAL', 9, 1.1, { bg: '#1d3b2a', fg: '#e8c65a' }), H.x + f.nx * (H.hd + 4.1), yh + 5.2, H.z + f.nz * (H.hd + 4.1), f.nx, f.nz));
+    { const x = H.x + f.tx * (H.hw + 3), z = H.z + f.tz * (H.hw + 3); lift(b, yA(x, z), () => flag(b, x, z, 11, f.nx, f.nz, 'ec')); }
     // piscinas: borde de piedra, reposeras y sombrillas
     const umb = ['#d0342c', '#f2c230', '#2f6db5', '#f4f4f0'];
     for (const [pi, p] of Lc.pools.entries()) {
-      const pf = frame(p), pl = pf.L / 2, pd = pf.D / 2;
-      for (const [u, v, L, W] of [[0, -pd - 1.2, pf.L + 4.8, 2.4], [0, pd + 1.2, pf.L + 4.8, 2.4], [-pl - 1.2, 0, 2.4, pf.D], [pl + 1.2, 0, 2.4, pf.D]]) fbox(b, pf, u, v, y + 0.02, L, 0.12, W, '#e7dcc6');
+      const pf = frame(p), pl = pf.L / 2, pd = pf.D / 2, yp = yA(pf.cx, pf.cz);
+      for (const [u, v, L, W] of [[0, -pd - 1.2, pf.L + 4.8, 2.4], [0, pd + 1.2, pf.L + 4.8, 2.4], [-pl - 1.2, 0, 2.4, pf.D], [pl + 1.2, 0, 2.4, pf.D]]) fbox(b, pf, u, v, yp + 0.02, L, 0.12, W, '#e7dcc6');
       if (pi > 0 || pf.L < 10) continue;
       for (let k = 0; k < Math.floor(pf.L / 3); k++) {
         const u = -pl + 1.5 + k * 3;
-        fbox(b, pf, u, pd + 3.6, y, 0.7, 0.35, 1.9, '#f4f4f0');
-        if (k % 2 === 0) { const [x, z] = pf.F(u + 1.5, pd + 5.6); b.addGeometry(PRIM.cyl6, M(x, y + 1.2, z, 0.08, 2.4, 0.08), '#d9dcdf'); b.addGeometry(PRIM.cone8, M(x, y + 2.5, z, 2.6, 0.7, 2.6), umb[k % umb.length]); }
+        fbox(b, pf, u, pd + 3.6, yp, 0.7, 0.35, 1.9, '#f4f4f0');
+        if (k % 2 === 0) { const [x, z] = pf.F(u + 1.5, pd + 5.6); b.addGeometry(PRIM.cyl6, M(x, yp + 1.2, z, 0.08, 2.4, 0.08), '#d9dcdf'); b.addGeometry(PRIM.cone8, M(x, yp + 2.5, z, 2.6, 0.7, 2.6), umb[k % umb.length]); }
       }
     }
-    // canchas
-    for (const c of Lc.pitches) court(b, nb, c.p, c.s, y + 0.06);
+    // canchas, sobre una plataforma donde el suelo se inclina
+    for (const c of Lc.pitches) court(b, nb, c.p, c.s, terrace(b, this.h.ccw(c.p), c.s === 'soccer' ? '#4f8f44' : '#b9b3a6') + 0.06);
     // palmeras en el borde de la entrada
-    for (let k = -3; k <= 3; k++) if (k) { const x = G.x - G.ox * 6 + G.ex * k * 7, z = G.z - G.oz * 6 + G.ez * k * 7; if (pointIn(x, z, this.N.club.ring)) palm(b, x, z, 0.9); }
+    for (let k = -3; k <= 3; k++) if (k) { const x = G.x - G.ox * 6 + G.ex * k * 7, z = G.z - G.oz * 6 + G.ez * k * 7; if (pointIn(x, z, this.N.club.ring)) lift(b, yA(x, z), () => palm(b, x, z, 0.9)); }
     return this.pack(g, b, bw, gl, nb);
   }
 }
