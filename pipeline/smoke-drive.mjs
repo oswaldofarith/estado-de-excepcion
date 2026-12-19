@@ -174,15 +174,15 @@ const dmg = new Damage(scene, false);
   // tres choques a 80 km/h: muy golpeado, todavía anda
   const b2 = car(sedan, 0);
   for (let k = 0; k < 3; k++) hitFront(b2, 22);
-  // un choque a 120 km/h: destrozado de una vez (este es de los que se incendian)
-  const c = car(sedan, 0);
-  c.willBurn = true;
-  hitFront(c, 33);
-  // otro igual que no se incendia: queda muerto, sin fuego
+  // un choque a 120 km/h de un carro que no se incendia: queda muerto, sin fuego
   const c2 = car(sedan, 0);
   c2.willBurn = false;
   hitFront(c2, 33);
   for (let k = 0; k < 600; k++) d2.update(dt, [c2], { vehicle: c2, pos: c2.pos });
+  // otro choque igual, este de un carro que se incendia
+  const c = car(sedan, 0);
+  c.willBurn = true;
+  hitFront(c, 33);
   console.log(`daño: 10 toques a 25 km/h ${a.damage.toFixed(2)} · 6 choques a 50 km/h ${b.damage.toFixed(2)} · 3 choques a 80 km/h ${b2.damage.toFixed(2)} · 1 choque a 120 km/h ${c.damage.toFixed(2)}`);
   if (a.damage > 0.15 || a.dead) fail('los toques leves dañan demasiado');
   if (b.damage > 0.4 || b.dead || b.fire) fail('seis choques a 50 km/h dejan el carro inservible');
