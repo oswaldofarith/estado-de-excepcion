@@ -49,7 +49,7 @@ for (const q of [2, 0]) {
     t.ms += dt; t.max = Math.max(t.max, dt);
     if (!r) { if (key !== '-10_-40' || true) console.log('sin tramo en', key); continue; }
     for (const k of ['locales', 'terrazas', 'mesas', 'asientos', 'motos', 'puestos', 'humo']) t[k] += r.stats[k] || 0;
-    for (const b of [r.deco, r.signs, r.signsLit, r.bulbs, r.pools]) {
+    for (const b of [r.deco, r.ground, r.signs, r.signsLit, r.bulbs, r.pools]) {
       t.verts += b.count;
       const nan = (a) => a.some((v) => !Number.isFinite(v));
       if (nan(b.pos) || nan(b.nor) || nan(b.uv) || nan(b.col)) fail('NaN en', key, q);

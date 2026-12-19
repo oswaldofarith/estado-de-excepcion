@@ -14,7 +14,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { NIGHT, poolMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { nearestEdge } from './graph.js';
-import { hash, rng, FONTS, handText, icon, weather, person, tinted, vendorMaterial, SHIRTS, SKINS } from './barrio.js';
+import { hash, rng, FONTS, handText, icon, weather, person, tinted, SHIRTS, SKINS } from './barrio.js';
 
 // ---------------- dónde queda ----------------
 // eje de la calzada este de la Isidro Ayora (de norte a sur, z creciente); la vereda empieza 6 m al este
@@ -80,7 +80,7 @@ const SIGNS = [
   ['Donde Don Chalo', 'El rey del cangrejo criollo', '#2a9d8f', '#ffffff', '#073b4c', 'serif'],
   ['El Manglar de Sauces', 'Cangrejo criollo y encocado', '#264653', '#e9c46a', '#000000', 'brush'],
   ['Las Tenazas', 'Abierto hasta las 2 de la mañana', '#d62828', '#ffffff', '#5c0a0a', 'block'],
-  ['Doña Fanny', 'Cangrejos · Sopa marinera', '#ffc2d1', '#7b1e3c', '#ffffff', 'brush'],
+  ['Doña Mechita', 'Cangrejos · Sopa marinera', '#ffc2d1', '#7b1e3c', '#ffffff', 'brush'],
   ['El Cangrejo Feliz', 'Al ajillo · Arroz con menestra', '#0077b6', '#ffffff', '#03045e', 'brush'],
   ['Mi Cangrejito', 'Combo familiar · Para llevar', '#80ed99', '#1b4332', '#ffffff', 'block'],
   ['El Morenito', 'Cangrejo · Camarón · Pescado frito', '#ffd6a5', '#1d1d1d', '#ffffff', 'serif'],
@@ -197,11 +197,33 @@ const signUV = (i) => cell((i % 2) * SW, Math.floor(i / 2) * SH, SW, SH);
 const TOTEM_UV = cell(0, 768, 512, 256), MENU_UV = cell(512, 768, 256, 256), NEON_UV = cell(768, 768, 256, 256);
 
 // ---------------- materiales (uno de cada uno para todo el bulevar) ----------------
+const GLOW = { value: 0 }, GLOW_P = { value: 0 };
+function glowing(m, key, u = GLOW) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    sh.uniforms.uGlow = u;
+    sh.fragmentShader = 'uniform float uGlow;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor.rgb * uGlow;');
+  };
+  m.customProgramCacheKey = () => key;
+  return m;
+}
+// la gente: los mismos colores por instancia que los vendedores de barrio.js, y algo de luz de noche
+function peopleMaterial() {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'attribute float aTint;\nattribute vec3 aShirt;\nattribute vec3 aSkin;\nattribute vec3 aUmb;\n' + sh.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+  if (aTint > 0.5) vColor.rgb *= aTint > 2.5 ? aUmb : (aTint > 1.5 ? aSkin : aShirt);`);
+  };
+  return glowing(m, 'gye-cangrejal-gente-1', GLOW_P);
+}
 let MATS = null;
 export function cangrejalMats() {
   if (MATS) return MATS;
   const atlas = cangrejalAtlas();
-  const deco = new THREE.MeshLambertMaterial({ vertexColors: true });
+  // la utilería bajo las cubiertas se ve iluminada de noche (por los foquitos y los tubos): brilla con su propio color
+  const deco = glowing(new THREE.MeshLambertMaterial({ vertexColors: true }), 'gye-cangrejal-deco-1');
+  const ground = new THREE.MeshLambertMaterial({ vertexColors: true });
   const signLit = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas, emissive: '#ffffff', emissiveMap: atlas, emissiveIntensity: 0, alphaTest: 0.3, side: THREE.DoubleSide });
   const sign = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas, side: THREE.DoubleSide });
   // foquitos, tubos y brasas: su propio color, más fuerte de noche
@@ -245,7 +267,7 @@ export function cangrejalMats() {
       }`,
     transparent: true, depthWrite: false,
   });
-  MATS = { deco, signLit, sign, bulb, pool, wire, smoke };
+  MATS = { deco, ground, signLit, sign, bulb, pool, wire, smoke, people: peopleMaterial() };
   return MATS;
 }
 
@@ -257,6 +279,7 @@ const ACCENT = ['#1d6fb8', '#0f8b8d', '#d7263d', '#f29e4c', '#2a9d8f', '#5e548e'
 const PLASTIC = ['#f1f1ee', '#f1f1ee', '#c8102e', '#1f6fb2', '#2b9348', '#f2c230'];
 const CLOTH = ['#ffffff', '#e63946', '#457b9d', '#f4a261', '#2a9d8f', '#ffd166'];
 const FOCO = ['#ff3b3b', '#ffd23f', '#3bceac', '#4d96ff', '#ff5ec4', '#fff3b0', '#9b5de5'];
+const NEON = ['#ff2e88', '#2ee6ff', '#7cff4f', '#ffb000', '#b04dff', '#ff4040'];
 const MOTO = ['#c1121f', '#1d3557', '#111111', '#e9ecef', '#2b9348', '#f77f00', '#5a189a'];
 
 // cara (triángulo o cuadrilátero) con normal propia, mirando hacia "out"
@@ -430,7 +453,7 @@ function canopy(env, z0, z1, front, back, H, accent, posts2) {
   const N = Math.max(2, Math.ceil((z1 - z0) / 0.5));
   const ph = hash(z0, 1, 831) * 6;
   const Y = (z, s) => H + 0.2 * Math.sin(((z - z0) / 2.7) * Math.PI * 2 + ph) + 0.35 * (s - front) / Math.max(0.5, back - front);
-  const top = '#eef2f4', under = '#cfd8dc';
+  const top = '#eef2f4', under = '#cfd8dc', led = NEON[Math.floor(hash(z0, 2, 832) * NEON.length)];
   for (let i = 0; i < N; i++) {
     const za = z0 + ((z1 - z0) * i) / N, zb = z0 + ((z1 - z0) * (i + 1)) / N;
     const [ax, aZ] = at(za, front), [bx, bZ] = at(zb, front), [cx, cZ] = at(zb, back), [dx, dZ] = at(za, back);
@@ -443,6 +466,9 @@ function canopy(env, z0, z1, front, back, H, accent, posts2) {
     const f = frame(za, {});
     face(deco, [qa, qb, pb, pa], accent, [-f.nx, 0, -f.nz]);
     face(deco, [qa, qb, pb, pa], accent, [f.nx, 0, f.nz]);
+    // manguera de luz de color por el borde de la cubierta
+    const lx = qb[0] - qa[0], lz = qb[2] - qa[2];
+    bulbs.addGeometry(PRIM.box, M((qa[0] + qb[0]) / 2 - f.nx * 0.04, (qa[1] + qb[1]) / 2, (qa[2] + qb[2]) / 2 - f.nz * 0.04, 0.06, 0.06, Math.hypot(lx, lz) + 0.03, Math.atan2(-f.nz, f.nx)), led);
   }
   // columnas
   const nPost = Math.max(2, Math.round((z1 - z0) / 3.6) + 1);
@@ -464,7 +490,7 @@ function canopy(env, z0, z1, front, back, H, accent, posts2) {
   for (let z = z0 + 0.2; z <= z1 - 0.2; z += step, k++) {
     const u = ((z - z0) % 3.6) / 3.6, sag = Math.sin(u * Math.PI) * 0.22;
     const [x, zz] = at(z, front - 0.05), y = G(x, zz) + Y(z, front) - 0.3 - sag;
-    bulbs.addGeometry(PRIM.box, M(x, y - 0.06, zz, 0.1, 0.12, 0.1), FOCO[(k + Math.floor(ph * 3)) % FOCO.length]);
+    bulbs.addGeometry(PRIM.box, M(x, y - 0.07, zz, 0.15, 0.17, 0.15), FOCO[(k + Math.floor(ph * 3)) % FOCO.length]);
     if (prev) lines.push(prev[0], prev[1], prev[2], x, y, zz);
     prev = [x, y, zz];
   }
@@ -502,8 +528,8 @@ export function buildStrip(d, box, env0 = {}) {
   if (za >= zb || box.x1 < -1860 || box.x0 > -1806) return null;
   const q = env0.q ?? 1;
   const G = env0.hfn ? (x, z) => env0.hfn(x, z) || 0 : () => 0;
-  const env = { q, G, deco: new Builder(), signs: new Builder(), signsLit: new Builder(), bulbs: new Builder(), pools: new Builder(), lines: [], smoke: [] };
-  const { deco, signs, signsLit, bulbs, pools } = env;
+  const env = { q, G, deco: new Builder(), ground: new Builder(), signs: new Builder(), signsLit: new Builder(), bulbs: new Builder(), pools: new Builder(), lines: [], smoke: [] };
+  const { deco, ground, signs, signsLit, bulbs, pools } = env;
   const seats = [], cooks = [], trips = [];
   const stats = { locales: 0, terrazas: 0, mesas: 0, asientos: 0, motos: 0, puestos: 0 };
   const samples = facades(d, za, zb);
@@ -520,12 +546,12 @@ export function buildStrip(d, box, env0 = {}) {
         const z0 = sm.z - 0.5 + h * 0.5, z1 = z0 + 0.5;
         const col = s < CURB + 0.3 ? '#9ea3a6' : TILE[Math.floor(hash(sm.z + h * 0.5, s, 841) * TILE.length)];
         const [ax, aZ] = at(z0, s), [bx, bZ] = at(z1, s), [cx, cZ] = at(z1, sb), [dx, dZ] = at(z0, sb);
-        face(deco, [[ax, G(ax, aZ) + 0.19, aZ], [bx, G(bx, bZ) + 0.19, bZ], [cx, G(cx, cZ) + 0.19, cZ], [dx, G(dx, dZ) + 0.19, dZ]], col, [0, 1, 0]);
+        face(ground, [[ax, G(ax, aZ) + 0.19, aZ], [bx, G(bx, bZ) + 0.19, bZ], [cx, G(cx, cZ) + 0.19, cZ], [dx, G(dx, dZ) + 0.19, dZ]], col, [0, 1, 0]);
       }
     }
     // bordillo pintado
     const [kx, kz] = at(sm.z, CURB + 0.07), f = frame(sm.z, {});
-    deco.addGeometry(PRIM.box, M(kx, G(kx, kz) + 0.13, kz, 0.16, 0.14, 1.0, Math.atan2(-f.nz, f.nx)), Math.floor(sm.z / 2) % 2 ? '#f1f3f4' : '#f2c230');
+    ground.addGeometry(PRIM.box, M(kx, G(kx, kz) + 0.13, kz, 0.16, 0.14, 1.0, Math.atan2(-f.nz, f.nx)), Math.floor(sm.z / 2) % 2 ? '#f1f3f4' : '#f2c230');
   }
 
   // ciclovía verde y línea del parqueo, sobre la calzada
@@ -533,7 +559,7 @@ export function buildStrip(d, box, env0 = {}) {
     const z1 = Math.min(zb, z + 2), f = frame(z, {});
     const rd = (s0, s1, col, y = 0.135) => {
       const [ax, aZ] = at(z, s0), [bx, bZ] = at(z1, s0), [cx, cZ] = at(z1, s1), [dx, dZ] = at(z, s1);
-      face(deco, [[ax, G(ax, aZ) + y, aZ], [bx, G(bx, bZ) + y, bZ], [cx, G(cx, cZ) + y, cZ], [dx, G(dx, dZ) + y, dZ]], col, [0, 1, 0]);
+      face(ground, [[ax, G(ax, aZ) + y, aZ], [bx, G(bx, bZ) + y, bZ], [cx, G(cx, cZ) + y, cZ], [dx, G(dx, dZ) + y, dZ]], col, [0, 1, 0]);
     };
     rd(1.9, 3.1, '#2f8f5b');
     rd(1.82, 1.92, '#f4f4f4', 0.137); rd(3.08, 3.18, '#f4f4f4', 0.137);
@@ -543,10 +569,10 @@ export function buildStrip(d, box, env0 = {}) {
       const [bx, bz] = at(z + 1, 2.5), y = G(bx, bz) + 0.139, ry = Math.atan2(-f.nz, f.nx);
       for (const o of [-0.45, 0.45]) for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
-        deco.addGeometry(PRIM.box, M(bx + Math.sin(a) * 0.28, y, bz + o + Math.cos(a) * 0.28, 0.06, 0.01, 0.23, ry + a), '#f4f4f4');
+        ground.addGeometry(PRIM.box, M(bx + Math.sin(a) * 0.28, y, bz + o + Math.cos(a) * 0.28, 0.06, 0.01, 0.23, ry + a), '#f4f4f4');
       }
-      deco.addGeometry(PRIM.box, M(bx - 0.12, y, bz, 0.06, 0.01, 0.9, ry), '#f4f4f4');
-      deco.addGeometry(PRIM.box, M(bx - 0.3, y, bz + 0.15, 0.4, 0.01, 0.06, ry - 0.6), '#f4f4f4');
+      ground.addGeometry(PRIM.box, M(bx - 0.12, y, bz, 0.06, 0.01, 0.9, ry), '#f4f4f4');
+      ground.addGeometry(PRIM.box, M(bx - 0.3, y, bz + 0.15, 0.4, 0.01, 0.06, ry - 0.6), '#f4f4f4');
     }
   }
   // puestos de parqueo: rayas y motos
@@ -556,14 +582,14 @@ export function buildStrip(d, box, env0 = {}) {
     for (const zz of [st.z0, st.z1]) {
       const [x0, z0] = at(zz, 3.34), [x1, z1] = at(zz, CURB - 0.05), f = frame(zz, {});
       const y = G(x0, z0) + 0.137;
-      deco.addGeometry(PRIM.box, M((x0 + x1) / 2, y, (z0 + z1) / 2, CURB - 3.4, 0.01, 0.12, Math.atan2(-f.nz, f.nx)), '#f4f4f4');
+      ground.addGeometry(PRIM.box, M((x0 + x1) / 2, y, (z0 + z1) / 2, CURB - 3.4, 0.01, 0.12, Math.atan2(-f.nz, f.nx)), '#f4f4f4');
     }
     if (st.moto) {
       const n = 3 + Math.floor(hash(st.zc, 1, 851) * 2);
       for (let k = 0; k < n; k++) {
         const z = st.z0 + 0.9 + k * ((STALL - 1.8) / Math.max(1, n - 1));
         const [x, zz] = at(z, 4.9), f = frame(z, {});
-        moto(deco, x, G(x, zz) + 0.12, zz, Math.atan2(f.nz, -f.nx) + (hash(z, k, 852) - 0.5) * 0.25, MOTO[Math.floor(hash(z, k, 853) * MOTO.length)]);
+        moto(ground, x, G(x, zz) + 0.12, zz, Math.atan2(f.nz, -f.nx) + (hash(z, k, 852) - 0.5) * 0.25, MOTO[Math.floor(hash(z, k, 853) * MOTO.length)]);
         stats.motos++;
       }
     }
@@ -574,10 +600,10 @@ export function buildStrip(d, box, env0 = {}) {
     const sm = samples[Math.min(samples.length - 1, Math.max(0, Math.floor(z - za)))];
     if (!sm || sm.sf < 7.6) continue;
     const [x, zz] = at(z, 6.55), y = G(x, zz) + 0.19, f = frame(z, {}), ry = Math.atan2(-f.nz, f.nx);
-    deco.addGeometry(PRIM.box, M(x, y + 0.3, zz, 0.55, 0.6, 1.2, ry), '#c9c3b6');
-    deco.addGeometry(PRIM.ico, M(x, y + 0.75, zz - 0.25, 0.6, 0.55, 0.6), '#3a7d44');
-    deco.addGeometry(PRIM.ico, M(x, y + 0.78, zz + 0.25, 0.62, 0.6, 0.6), '#2d6a4f');
-    if (q >= 1) for (let k = 0; k < 4; k++) deco.addGeometry(PRIM.box, M(x + (hash(z, k, 861) - 0.5) * 0.4, y + 0.98, zz + (hash(z, k, 862) - 0.5) * 0.9, 0.08, 0.08, 0.08), ['#ff5d8f', '#ffd166', '#f8f9fa', '#c77dff'][k]);
+    ground.addGeometry(PRIM.box, M(x, y + 0.3, zz, 0.55, 0.6, 1.2, ry), '#c9c3b6');
+    ground.addGeometry(PRIM.ico, M(x, y + 0.75, zz - 0.25, 0.6, 0.55, 0.6), '#3a7d44');
+    ground.addGeometry(PRIM.ico, M(x, y + 0.78, zz + 0.25, 0.62, 0.6, 0.6), '#2d6a4f');
+    if (q >= 1) for (let k = 0; k < 4; k++) ground.addGeometry(PRIM.box, M(x + (hash(z, k, 861) - 0.5) * 0.4, y + 0.98, zz + (hash(z, k, 862) - 0.5) * 0.9, 0.08, 0.08, 0.08), ['#ff5d8f', '#ffd166', '#f8f9fa', '#c77dff'][k]);
   }
   // letrero del bulevar en los dos extremos
   for (const z of [ZA + 6, ZB - 2.5]) {
@@ -790,7 +816,7 @@ export class Cangrejales {
     this.mats = cangrejalMats();
     this.capSit = this.lowSpec ? 70 : 170;
     this.capWalk = this.lowSpec ? 24 : 52;
-    const vm = vendorMaterial();
+    const vm = this.mats.people;
     this.sit = instMesh(scene, seated, this.capSit, vm, false);
     this.walk = instMesh(scene, (b, t) => person(b, t), this.capWalk, vm, !this.lowSpec);
     this.music = opts.sound ? new Cumbia(opts.sound) : null;
@@ -835,6 +861,7 @@ export class Cangrejales {
       return m;
     };
     add(r.deco, this.mats.deco, { cast: !this.lowSpec && q >= 1 });
+    add(r.ground, this.mats.ground);
     add(r.signs, this.mats.sign);
     add(r.signsLit, this.mats.signLit);
     add(r.bulbs, this.mats.bulb, { recv: false });
@@ -904,9 +931,11 @@ export class Cangrejales {
   update(dt, px, pz, o = {}) {
     this.t += dt;
     const n = NIGHT.value, m = this.mats;
-    m.signLit.emissiveIntensity = n * 0.8;
-    m.bulb.color.setScalar(0.3 + 0.75 * n);
-    m.pool.opacity = n * 0.55;
+    m.signLit.emissiveIntensity = n * 0.95;
+    m.bulb.color.setScalar(0.3 + 0.8 * n);
+    GLOW.value = n * 0.42;
+    GLOW_P.value = n * 0.36;
+    m.pool.opacity = n * 0.75;
     m.pool.visible = n > 0.02;
     m.smoke.uniforms.uTime.value = this.t;
     m.smoke.uniforms.uLight.value = 1 - n * 0.55;
