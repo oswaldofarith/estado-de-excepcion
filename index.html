@@ -28,6 +28,7 @@
         <button id="btn-radio" class="hidden" title="Cambiar emisora (R)" aria-label="Cambiar emisora de la radio">📻</button>
         <button id="btn-map" title="Mapa de la ciudad (M)" aria-label="Mapa de la ciudad">🗺️<span class="lbl">Mapa</span></button>
         <button id="btn-fuel" title="Gasolinera (G): cargar, arreglar o pintar; lejos, marca la más cercana" aria-label="Gasolinera">⛽</button>
+        <button id="btn-metro" title="Metrovía (B): junto a un andén, escoger a dónde ir; lejos, marca la estación más cercana" aria-label="Metrovía">🚇</button>
         <button id="btn-job" class="hidden" title="Trabajo (J)" aria-label="Trabajo">💼<span class="lbl">Trabajo</span></button>
       </div>
       <div id="job" class="hidden" aria-live="polite"></div>
@@ -50,6 +51,7 @@
 
     <div id="shop" class="hidden" role="dialog" aria-label="Gasolinera"></div>
 
+    <div id="metro" class="hidden" role="dialog" aria-label="Metrovía"></div>
     <div id="travel" class="hidden" role="status"></div>
     <div id="map" class="hidden" role="dialog" aria-label="Mapa de Guayaquil">
       <canvas id="map-canvas"></canvas>
@@ -88,7 +90,7 @@
           <p>¿Empezar de cero? Se borra la partida guardada y vuelves a Sauces 9 con $5 y tu Deepal como nuevo.</p>
           <div><button id="new-yes">Sí, empezar de cero</button><button id="new-no">Cancelar</button></div>
         </div>
-        <p class="tip tip-pc"><kbd>Enter</kbd> jugar · <kbd>WASD</kbd> moverte · <kbd>E</kbd> o <kbd>Espacio</kbd> subir y bajar · <kbd>Shift</kbd> caminar o correr · <kbd>R</kbd> radio · <kbd>M</kbd> mapa · <kbd>J</kbd> trabajo · <kbd>G</kbd> gasolinera</p>
+        <p class="tip tip-pc"><kbd>Enter</kbd> jugar · <kbd>WASD</kbd> moverte · <kbd>E</kbd> o <kbd>Espacio</kbd> subir y bajar · <kbd>Shift</kbd> caminar o correr · <kbd>R</kbd> radio · <kbd>M</kbd> mapa · <kbd>J</kbd> trabajo · <kbd>G</kbd> gasolinera · <kbd>B</kbd> Metrovía</p>
         <p class="tip tip-touch">Arrastra a la izquierda para moverte · botones a la derecha · 📻 radio · 🗺️ mapa</p>
         <button id="btn-info" class="link">Controles y créditos</button>
       </div>

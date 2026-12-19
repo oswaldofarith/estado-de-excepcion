@@ -29,6 +29,8 @@ import { Barrio } from './barrio.js';
 import { Cangrejales } from './cangrejales.js';
 import { Wallet, money$, round2 } from './economy.js';
 import { Fuel } from './fuel.js';
+import { MetroRide } from './metroride.js';
+import { preloadRide, showRide, hideRide } from './rideview.js';
 import { Jobs } from './jobs.js';
 import { SaveGame } from './save.js';
 import { initStartSave } from './savescreen.js';
@@ -82,7 +84,7 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, cangrejales, fuelSt, jobs, missions, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, cangrejales, fuelSt, jobs, missions, metroRide, ownCar = null, startHome = false;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
@@ -105,6 +107,10 @@ async function boot() {
     fetch('./data/sectors.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
   ]);
+  // troncales de la Metrovía: recorridos, orden de las paradas y las estaciones (las de OSM y las paradas
+  // nuevas de la Troncal 4 y las terminales, en una sola lista; metro-lines.mjs). El formato viejo era solo la lista de recorridos.
+  const metro = Array.isArray(metroRoutes) ? { routes: metroRoutes, lines: [], stations: places && places.metro } : metroRoutes;
+  if (places && metro.stations) places.metro = metro.stations;
   // barrio de cada edificio, para los colores y estilos de fachada
   if (sectors) world.sectors = new Sectors(sectors);
   // las paradas de bus no se ponen encima de las estaciones de la Metrovía (streets.js)
@@ -115,7 +121,7 @@ async function boot() {
   // calles con vida: carros, peatones en las veredas, gente en parques y andenes, buses de la Metrovía
   traffic = new Traffic(scene, world, {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
-    lowSpec, daynight, metro: places && places.metro, metroRoutes,
+    lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
   // vida de barrio: rótulos pintados, grafitis, postes con cables y vendedores ambulantes (antes de la precarga)
   barrio = new Barrio(scene, world, { lowSpec });
@@ -133,6 +139,8 @@ async function boot() {
   fuelSt = new Fuel(scene, world, landmarks, wallet, damage);
   jobs = new Jobs(scene, world, traffic, landmarks, wallet, damage);
   await Promise.all([fuelSt.load(), jobs.load()]);
+  // viajar en la Metrovía de una estación a otra (B o 🚇 junto al andén)
+  metroRide = new MetroRide(metro, { wallet, daynight, onRide: metroTo, canRide: rideBlock, onOpen: preloadRide });
   // punto de partida: en Sauces 9, en la vereda de enfrente de la UPC y mirando hacia ella
   // (sin la UPC en los datos, junto a La Rotonda del Malecón)
   const home = police.posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9' && (p.r || p.street));
@@ -275,6 +283,7 @@ async function boot() {
   // el aviso de alerta policial va debajo del dinero y la velocidad, para no taparlos
   { const al = document.getElementById('alert'), dash = document.getElementById('dash'); if (al && dash) dash.after(al); }
   fuelSt.setHUD(hud);
+  metroRide.setHUD(hud);
   jobs.setHUD(hud);
   jobs.camera = camera;
   // la partida se guarda al ganar o gastar plata, cada 15 s y al cerrar la página (save.js)
@@ -413,8 +422,75 @@ async function doTravel(d, road) {
   setTimeout(() => { hud.arriveNote = ''; }, 4000);
 }
 
+// ---------- viajar en la Metrovía ----------
+// Igual que «Ir ahí», pero a pie y de una estación a otra: el personaje aparece al pie del andén de destino.
+function rideBlock() {
+  if (!running || !player || traveling) return 'Espera un momento.';
+  if (player.vehicle) return 'Bájate del carro para subir a la Metrovía.';
+  if (police.level > 0) return 'Con la policía buscándote no puedes subir a la Metrovía. Piérdete de su vista primero.';
+  if (jobs.shift) return `Estás de turno de trabajo. Déjalo con ${isTouch ? 'el botón 💼 Trabajo' : 'la tecla J'} antes de viajar.`;
+  return null;
+}
+// dónde queda el personaje al llegar: al pie de la rampa de la estación (o junto a la parada), en un lugar libre
+function stationFoot(s) {
+  const ux = Math.cos(s.a), uz = Math.sin(s.a);
+  const P = (u, v) => ({ x: s.x + u * ux - v * uz, z: s.z + u * uz + v * ux });
+  const low = s.k === 'p' || s.k === 't';
+  const tries = low
+    ? [[-s.l / 2 - 1.4, 0], [s.l / 2 + 1.8, 0], [0, s.w / 2 + 0.9], [-s.l / 2 - 1.4, s.w / 2 + 0.9], [-s.l / 2 - 3, 0]]
+    : [[-s.l / 2 - 8.6, 0], [-s.l / 2 - 8.6, 1.6], [-s.l / 2 - 8.6, -1.6], [s.l / 2 + 2.6, 0], [-s.l / 2 - 10.5, 0]];
+  for (const [u, v] of tries) {
+    const q = P(u, v);
+    if (!world.blocked(q.x, q.z, 0.4) && !elevated.near(q.x, q.z)) return { ...q, h: u < 0 ? s.a : s.a + Math.PI };
+  }
+  const q = P(tries[0][0], tries[0][1]);
+  return { ...q, h: s.a };
+}
+async function metroTo(s, info) {
+  if (rideBlock()) return;
+  traveling = true;
+  const el = document.getElementById('travel');
+  const name = String(info.name).replace(/[<>&]/g, '');
+  // la escena del viaje (de pie o sentado, al azar) se ve por lo menos unos segundos, aunque la zona ya esté cargada
+  const ride = showRide(el);
+  const t0 = performance.now();
+  const msg = (n) => ride.setText(`🚇 Viajando a ${name}…<small>${n ? `Cargando la zona (${n})` : 'Llegando al andén'}</small>`);
+  msg(1);
+  el.classList.remove('hidden');
+  const from = { x: player.pos.x, z: player.pos.z };
+  const ok = await loadAround(s.x, s.z, msg);
+  if (!ok) {
+    ride.setText('Volviendo…');
+    await loadAround(from.x, from.z);
+    finishTravel(el);
+    wallet.add(0.3);
+    hud.toast('<b>No se pudo llegar</b>La zona de esa estación tardó demasiado en cargar. Te devolvimos el pasaje.', 5);
+    return;
+  }
+  msg(0);
+  await Promise.race([ride.ready, new Promise((r) => setTimeout(r, 1500))]);
+  const wait = RIDE_MIN - (performance.now() - t0);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  const q = stationFoot(s);
+  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0;
+  lastVeh = null;
+  const gy = heightAt(player.pos.x, player.pos.z);
+  camPos.set(player.pos.x, gy + camH, player.pos.z + camH * 0.42);
+  lead.set(0, 0);
+  hud.setDest(null);
+  // el reloj avanza lo que duró el viaje
+  daynight.skip(info.min / 60);
+  lastGround = { x: round2(player.pos.x), z: round2(player.pos.z), heading: round2(player.heading) };
+  finishTravel(el);
+  saveGame.write();
+  const car = ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Deepal se quedó donde lo dejaste.' : '';
+  hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
+}
+const RIDE_MIN = 3200; // milisegundos que se ve, como mínimo, la escena del viaje
+
 function finishTravel(el) {
   el.classList.add('hidden');
+  hideRide(el);
   traveling = false;
   clearPresses();
   if (sound.ctx && !document.hidden) sound.ctx.resume();
@@ -528,7 +604,7 @@ let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen)) { if (running) requestAnimationFrame(frame); return; }
+  if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen)) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
   handleActions(player, hud, sound, radio); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
@@ -547,6 +623,7 @@ function frame(now) {
   fire.update(dt, player);
   ambulances.update(dt, player);
   fuelSt.update(dt, player); // gasolina que se gasta, gasolineras y su menú (G)
+  metroRide.update(dt, player); // ¿junto a un andén de la Metrovía? (B)
   const pv = player.vehicle;
   if (pv && pv.impact > 5) {
     const sk = Math.min(2.6, (pv.impact - 3) * 0.14);
@@ -662,4 +739,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };

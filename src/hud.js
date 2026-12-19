@@ -51,7 +51,8 @@ export class HUD {
       : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
         row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) +
-        (this.jobState === 'on' ? row('<kbd>J</kbd>', 'dejar el trabajo', true) : '') + row('<kbd>G</kbd>', 'marcar la gasolinera más cercana') + common;
+        (this.jobState === 'on' ? row('<kbd>J</kbd>', 'dejar el trabajo', true) : '') + row('<kbd>G</kbd>', 'marcar la gasolinera más cercana') +
+        row('<kbd>B</kbd>', this.metroAt ? 'Metrovía: escoger a dónde ir' : 'marcar la estación de Metrovía más cercana', !!this.metroAt) + common;
   }
   setDest(d) { this.dest = d; this.mmTimer = 0; }
   setClock(label, isDay) {

@@ -36,6 +36,8 @@ jobs:
         run: if [ -f pipeline/smoke-hospitals.mjs ]; then node pipeline/smoke-hospitals.mjs; fi
       - name: Prueba rápida de los monumentos
         run: if [ -f pipeline/smoke-monumentos.mjs ]; then node pipeline/smoke-monumentos.mjs; fi
+      - name: Metrovía (troncales y viaje)
+        run: if [ -f pipeline/smoke-metro.mjs ]; then node pipeline/smoke-metro.mjs; fi
       - name: Prueba rápida de trabajos y gasolineras
         run: if [ -f pipeline/smoke-jobs.mjs ]; then node pipeline/smoke-jobs.mjs; fi
       - name: Prueba rápida de la partida guardada

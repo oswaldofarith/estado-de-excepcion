@@ -15,6 +15,11 @@ const COL = {
   floor: '#c9c3b6', bench: '#3c4a55', gate: '#9aa3a8', ramp: '#aaa497', rail: '#c5ccd0',
 };
 export const DECK_H = 0.95;
+export const CURB_H = 0.18; // altura del andén de las paradas a nivel de calle (Troncal 4) y de las terminales
+// colores de las troncales (los de la franja de sus buses)
+export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad' };
+// altura del piso del andén sobre el terreno: elevado en las estaciones, casi a nivel en las paradas y terminales
+export const deckH = (s) => (s.k === 'p' || s.k === 't' ? CURB_H : DECK_H);
 
 export class Metrovia {
   constructor(north, h) {
@@ -28,6 +33,13 @@ export class Metrovia {
       for (const [u, v] of [[-s.l / 2, -s.w / 2], [s.l / 2, -s.w / 2], [s.l / 2, s.w / 2], [-s.l / 2, s.w / 2]]) ring.push(s.x + u * ux - v * uz, s.z + u * uz + v * ux);
       if (s.s) north.solid(h.ccw(ring));
       w.treeClear.push({ x: s.x, z: s.z, r: s.l / 2 + 2 });
+      if (s.k === 'p' || s.k === 't') {
+        if (s.nm) continue; // la terminal 25 de Julio ya tiene su patio de buses (sur2.js)
+        const lines = (s.ln || []).map((r) => 'Troncal ' + r.slice(1)).join(' y ');
+        lm.info.push({ key: 'metro' + i, name: `Metrovía · ${s.n}`, desc: s.k === 't' ? `${s.n}: andenes techados donde empiezan y terminan los buses${lines ? ' de la ' + lines : ''}.` : `Parada de la ${lines || 'Metrovía'} junto a la vereda, con techo, banca y el cartel de la parada.`, x: s.x, z: s.z, r: s.l / 2 + 5, kind: 'metro' });
+        north.site('metro' + i, s.x, s.z, s.l / 2, () => this.stop(s));
+        continue;
+      }
       const name = s.n ? `Estación ${s.n}` : 'Estación de la Metrovía';
       lm.info.push({ key: 'metro' + i, name: `Metrovía · ${s.n || 'estación'}`, desc: s.n ? `${name}: andén elevado con puertas de vidrio. Los buses de la Metrovía paran junto a las puertas.` : 'Andén elevado con puertas de vidrio. Los buses de la Metrovía paran junto a las puertas.', x: s.x, z: s.z, r: s.l / 2 + 6, kind: 'metro' });
       north.site('metro' + i, s.x, s.z, s.l / 2, () => this.station(s));
@@ -37,6 +49,77 @@ export class Metrovia {
     const side = (s, d) => [s.x - Math.sin(s.a) * d * (s.d & 1 ? -1 : 1), s.z + Math.cos(s.a) * d * (s.d & 1 ? -1 : 1)];
     const first = byName(/Plaza del Centenario/i) || list[0];
     if (first) lm.pos.metrovia = side(first, -(first.w / 2 + 6));
+    // ?en=metro-<estación> (por ejemplo metro-las-penas o metro-el-arbol): al pie de su andén; ?en=t1…t4: la terminal de cada troncal
+    const foot = (s) => { const u = s.k === 'p' || s.k === 't' ? -s.l / 2 - 1.4 : -s.l / 2 - 8.6; return [s.x + u * Math.cos(s.a) - 25, s.z + u * Math.sin(s.a) - 25]; };
+    const slug = (n) => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    for (const s of list) { if (!s.n || s.nm) continue; const k = 'metro-' + slug(s.b || s.n); if (!lm.pos[k]) lm.pos[k] = foot(s); }
+    for (const [k, re] of [['t1', /^Terminal Guasmo$/], ['t2', /^Terminal 25 de Julio$/], ['t3', /^Terminal Basti/], ['t4', /^Terminal Batall/], ['riodaule', /^Terminal R[ií]o Daule$/]]) {
+      const s = byName(re);
+      if (s && !lm.pos[k]) lm.pos[k] = s.nm ? [s.x - 25, s.z - 25] : foot(s);
+    }
+  }
+
+  // parada a nivel de la vereda (Troncal 4) o terminal: andén bajo con borde amarillo del lado del bus,
+  // techo plano sobre postes, panel trasero, banca y un tótem con el nombre y la franja de la troncal
+  stop(s) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder();
+    const ux = Math.cos(s.a), uz = Math.sin(s.a), L = s.l, W = s.w, T = s.k === 't';
+    const y = heightAt(s.x, s.z);
+    const P = (u, v) => [s.x + u * ux - v * uz, s.z + u * uz + v * ux];
+    const bx = (bb, u, v, y0, l, hh, ww, col) => { const [x, z] = P(u, v); bb.addGeometry(PRIM.box, M(x, y0 + hh / 2, z, l, hh, ww, -s.a), col); };
+    const col = LINE_COLOR[(s.ln || [])[0]] || COL.band;
+    const top = y + CURB_H, H = T ? 4.2 : 2.7;
+    // andén y borde amarillo del lado de la calle (v < 0: el bus para a la izquierda del andén)
+    bx(b, 0, 0, y - 0.3, L, CURB_H + 0.3, W, COL.deck);
+    bx(b, 0, -(W / 2 - 0.2), top, L - 0.2, 0.02, 0.3, COL.edge);
+    if (T) bx(b, 0, W / 2 - 0.2, top, L - 0.2, 0.02, 0.3, COL.edge);
+    // postes y techo
+    const np = Math.max(2, Math.round(L / (T ? 6 : 5)));
+    for (let k = 0; k <= np; k++) {
+      const u = -L / 2 + 0.4 + ((L - 0.8) * k) / np;
+      for (const v of T ? [-W / 2 + 0.5, W / 2 - 0.5] : [W / 2 - 0.25]) { const [x, z] = P(u, v); b.addGeometry(PRIM.cyl8, M(x, top + H / 2, z, 0.16, H, 0.16), COL.steel); }
+    }
+    if (T) {
+      const [x, z] = P(0, 0);
+      b.addGeometry(VAULT, M(x, top + H, z, L + 1, 1.2, W + 1.6, -s.a), COL.roof);
+      b.addGeometry(PRIM.box, M(x, top + H - 0.05, z, L + 1, 0.12, W + 1.6, -s.a), '#8f9aa1');
+      for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 + 0.75), top + H - 0.45, L + 1, 0.4, 0.1, col);
+    } else {
+      bx(b, 0, -0.3, top + H, L + 0.6, 0.12, W + 1.2, COL.roof);
+      bx(b, 0, -(W / 2 + 0.9), top + H - 0.25, L + 0.6, 0.35, 0.08, col);
+      // panel trasero de vidrio con zócalo, y banca
+      bx(b, 0, W / 2 - 0.12, top, L - 1, 0.5, 0.1, COL.wall);
+      bx(gb, 0, W / 2 - 0.12, top + 0.5, L - 1, 1.7, 0.05, 0);
+      bx(b, 0, W / 2 - 0.55, top + 0.45, Math.min(5, L - 3), 0.07, 0.5, COL.bench);
+      for (const e of [-2, 2]) bx(b, e, W / 2 - 0.55, top, 0.1, 0.45, 0.4, COL.steel);
+    }
+    if (T) for (let k = -1; k <= 1; k++) {
+      bx(b, k * L * 0.28, 0, top + 0.42, 3, 0.08, 0.6, COL.bench);
+      for (const e of [-1.2, 1.2]) bx(b, k * L * 0.28 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
+    }
+    bx(gl, 0, 0, top + H - 0.15, L - 1, 0.06, 0.25, '#fff1c8');
+    // tótem con el nombre (de cara a la calle y a la vereda)
+    const lines = (s.ln || []).join(' · ');
+    const u0 = L / 2 + 0.7;
+    bx(b, u0, 0, top, 0.25, 3.2, 0.25, COL.steel);
+    for (const e of [-1, 1]) {
+      const sg = this.h.sign('METROVÍA ' + lines, 2.6, 1.1, { bg: col, sub: s.n });
+      const [x, z] = P(u0, e * 0.16);
+      this.h.put(sg, x, top + 2.7, z, -uz * e, ux * e);
+      g.add(sg);
+    }
+    if (T) {
+      const sg = this.h.sign(s.n.toUpperCase(), Math.min(L * 0.8, 4 + s.n.length * 0.7), 1.4, { bg: '#1f6f8b' });
+      const [x, z] = P(0, -(W / 2 + 0.82));
+      this.h.put(sg, x, top + H - 0.2, z, uz, -ux);
+      g.add(sg);
+    }
+    g.add(this.north.mesh(b));
+    g.add(new THREE.Mesh(gl.build(), glowMat));
+    const glass = new THREE.Mesh(gb.build(), glassMat);
+    glass.renderOrder = 2;
+    g.add(glass);
+    return g;
   }
 
   station(s) {

@@ -6,7 +6,7 @@
 // con la multitud de instancias de crowd.js.
 import { Vehicle, CAR_TYPES } from './actors.js';
 import './metrobus.js'; // registra el tipo de vehículo «metro»
-import { DECK_H } from './metrovia.js';
+import { DECK_H, deckH } from './metrovia.js';
 import { heightAt } from './terrain.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { randomLook, stepWalk } from './crowd.js';
@@ -109,7 +109,8 @@ export class CityLife {
 
   // ======================= Metrovía =======================
   doors(s) { return [s.d & 1 ? 1 : 0, s.d & 2 ? -1 : 0].filter(Boolean); }
-  platformY(s) { if (s.y == null) s.y = heightAt(s.x, s.z) + DECK_H + 0.04; return s.y; }
+  platformY(s) { if (s.y == null) s.y = heightAt(s.x, s.z) + deckH(s) + 0.04; return s.y; }
+  low(s) { return s.k === 'p' || s.k === 't'; }
   // punto del andén en coordenadas (u a lo largo, v a lo ancho)
   P(s, u, v) { return { x: s.x + u * s.ux - v * s.uz, z: s.z + u * s.uz + v * s.ux }; }
 
@@ -292,7 +293,8 @@ export class CityLife {
         if (v.route && !v.route.r.st.has(s.i)) continue; // solo las estaciones de su troncal
         // en avenida de doble sentido el bus va junto al parterre: el andén le queda a la izquierda
         // (así los buses de los dos sentidos no se disputan el mismo lado del andén)
-        if (v.route && v.route.lane > 0.5 && (s.x - v.pos.x) * -f.z + (s.z - v.pos.z) * f.x > 0.5) continue;
+        // (las paradas de la Troncal 4 y las terminales están en la vereda de la derecha)
+        if (v.route && v.route.lane > 0.5 && !this.low(s) && (s.x - v.pos.x) * -f.z + (s.z - v.pos.z) * f.x > 0.5) continue;
         const ox = v.pos.x - s.x, oz = v.pos.z - s.z;
         if (Math.abs(ox) > 90 || Math.abs(oz) > 90) continue;
         const c = f.x * s.ux + f.z * s.uz;
@@ -364,6 +366,7 @@ export class CityLife {
   // camino del andén a la calle: torniquetes, rampa y el pie de la rampa
   exitPath(s, u) {
     const top = this.platformY(s), g = heightAt(s.x, s.z);
+    if (this.low(s)) { const a = this.P(s, u, rand(-0.3, 0.3)), c = this.P(s, -s.l / 2 - 1.4, rand(-0.5, 0.5)); return [{ x: a.x, z: a.z, y: top }, { x: c.x, z: c.z, y: g }]; }
     const a = this.P(s, Math.max(u, -s.l / 2 + 4.6), rand(-0.6, 0.6)), b = this.P(s, -s.l / 2 - 0.2, rand(-0.3, 0.3));
     const c = this.P(s, -s.l / 2 - RAMP - 1.2, rand(-0.4, 0.4));
     return [{ x: a.x, z: a.z, y: top }, { x: b.x, z: b.z, y: top }, { x: c.x, z: c.z, y: g }];
@@ -372,6 +375,7 @@ export class CityLife {
   // gente esperando en el andén: aparece al acercarse el jugador, llega caminando por la rampa
   updateStations(dt, px, pz, dens) {
     for (const s of this.stations) {
+      if (s.nm) continue; // la terminal 25 de Julio tiene su gente en sur2.js
       const d = Math.hypot(s.x - px, s.z - pz);
       if (!s.active && d < 150) {
         s.active = true;
@@ -415,13 +419,17 @@ export class CityLife {
     if (this.crowd.full) return;
     const sides = this.doors(s);
     const sd = sides[Math.floor(Math.random() * sides.length)];
-    const u = rand(-s.l / 2 + 5.5, s.l / 2 - 2.5), v = sd * rand(0.7, Math.max(0.8, s.w / 2 - 0.7));
+    const u = this.low(s) ? rand(-s.l / 2 + 1, s.l / 2 - 1) : rand(-s.l / 2 + 5.5, s.l / 2 - 2.5), v = this.low(s) && s.k === 'p' ? rand(-0.4, 0.5) : sd * rand(0.7, Math.max(0.8, s.w / 2 - 0.7));
     const q = this.P(s, u, v);
     const h = this.crowd.add(randomLook());
     if (!h) return;
     const face = Math.atan2(sd * s.ux, -sd * s.uz); // de frente a las puertas
     const p = { h, u, pos: { x: q.x, z: q.z }, y: this.platformY(s), heading: face, face, idle: rand(1, 6), speed: rand(1.1, 1.5), swing: 0, bob: 0 };
-    if (!now) {
+    if (!now && this.low(s)) {
+      const g = heightAt(s.x, s.z), foot = this.P(s, -s.l / 2 - 1.4, rand(-0.5, 0.5));
+      p.pos = { x: foot.x, z: foot.z }; p.y = g;
+      p.path = [{ x: q.x, z: q.z, y: this.platformY(s) }];
+    } else if (!now) {
       // entra por la rampa
       const g = heightAt(s.x, s.z), foot = this.P(s, -s.l / 2 - RAMP - 1.2, 0), top = this.P(s, -s.l / 2 - 0.2, 0), gate = this.P(s, -s.l / 2 + 4.6, 0);
       p.pos = { x: foot.x, z: foot.z }; p.y = g;
