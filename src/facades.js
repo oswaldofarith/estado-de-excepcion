@@ -53,11 +53,14 @@ const RE_ALTO = /Samborond|Puntilla|Entre R[ií]os|Ceibos|Santa Cecilia|Los Oliv
 const inSamborondon = (x, z) => x > 900 && z > -14200 && z < -3300;
 // Vía a la Costa: Puerto Azul, Belohorizonte, Portofino, Bosques de la Costa y TerraNostra
 const inViaCosta = (x, z) => x < -9000 && z > -2600 && z < 300;
+// La Aurora (Daule): Villa Italia y La Rioja, urbanizaciones cerradas de clase media (calles con nombres de ciudades)
+const inLaAurora = (x, z) => x > -6300 && x < -4500 && z > -16200 && z < -14000;
 const tierCache = new Map();
 export function tierOf(name, x, z, zone = zoneOf(name)) {
   if (zone === 'centro') return 'centro';
   if (zone === 'popular') return 'popular';
   if (inSamborondon(x, z) || inViaCosta(x, z)) return 'alto';
+  if (inLaAurora(x, z)) return 'medio';
   if (!name) return 'mixto';
   let t = tierCache.get(name);
   if (!t) { t = RE_ALTO.test(name) ? 'alto' : zone === 'norte' ? 'medio' : 'mixto'; tierCache.set(name, t); }
