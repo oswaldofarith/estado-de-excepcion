@@ -19,6 +19,7 @@ if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
 // todos se arman, tamaño razonable
+const HEROES = ['Deepal S05', 'Haval H6', 'Hyundai Sonata', 'Hyundai Ioniq 5'];
 let maxTri = 0, maxName = '';
 for (const m of MODELS) for (const t of [m.id, m.id + '_tx']) {
   if (!CAR_TYPES[t]) continue;
@@ -30,7 +31,9 @@ for (const m of MODELS) for (const t of [m.id, m.id + '_tx']) {
   const bb = g.boundingBox, len = bb.max.x - bb.min.x, wid = bb.max.z - bb.min.z, hi = bb.max.y;
   if (Math.abs(len - m.L) > 0.35 || Math.abs(wid - m.W) > 0.4 || Math.abs(hi - m.H) > 0.35) fail(`${m.name}: medidas ${len.toFixed(2)}×${wid.toFixed(2)}×${hi.toFixed(2)} lejos de ${m.L}×${m.W}×${m.H}`);
   const tri = (g.index ? g.index.count : pos.length / 3) / 3;
-  if (tri > maxTri) { maxTri = tri; maxName = m.name; }
+  // los cuatro con más detalle (el carro del personaje, el H6, el Sonata y el Ioniq 5) pueden pesar más
+  if (HEROES.includes(m.name)) { if (!t.endsWith('_tx')) console.log(`${m.name}: ${tri} triángulos de cerca`); if (tri > 2700) fail(m.name + ' pesa demasiado aun con su detalle extra'); }
+  else if (tri > maxTri) { maxTri = tri; maxName = m.name; }
   if (!modelLabel(v)) fail(t + ' sin etiqueta');
   releaseCarMesh(v);
 }

@@ -93,6 +93,64 @@ const save = (file, url) => fs.writeFileSync(`${out}/${file}`, Buffer.from(url.s
   await ctx.close();
 }
 
+// ---------- los cuatro con más detalle: Deepal S05, Haval H6, Sonata e Ioniq 5 ----------
+// Cada uno de tres cuartos por delante y por detrás, de lado, de cerca junto al personaje (a su altura)
+// y desde arriba como en el juego; y una hoja de noche con las luces prendidas.
+{
+  const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
+  const list = [['Deepal S05', '#c5cacf'], ['Haval H6', '#ecece8'], ['Hyundai Sonata', '#1f3550'], ['Hyundai Ioniq 5', '#9fa59a']];
+  for (const night of [false, true]) {
+    if (night) await page.evaluate(() => { const g = window.__gye; for (let i = 0; i < 9; i++) g.daynight && g.daynight.skip && g.daynight.skip(1); });
+    const url = await page.evaluate(async ({ list, night }) => {
+      const g = window.__gye, P = g.player.pos, T = g.traffic, V = g.ownCar.constructor;
+      for (const v of [...T.vehicles]) if (v !== g.ownCar) T.removeVehicle(v);
+      const views = night ? [[5.2, 2.6, 1.3, 0.6, 34], [-5.2, -2.6, 1.3, 0.6, 34]]
+        : [[5.2, 2.6, 1.3, 0.6, 34], [-5.2, -2.6, 1.3, 0.6, 34], [0.2, 6.5, 0.9, 0.7, 34], [2.2, 3.0, 1.7, 0.4, 44], [0, 0, 0, 0, 13]];
+      const tw = 360, th = 230, cols = views.length;
+      const sheet = document.createElement('canvas');
+      sheet.width = tw * cols; sheet.height = th * list.length;
+      const cx = sheet.getContext('2d');
+      cx.fillStyle = '#222'; cx.fillRect(0, 0, sheet.width, sheet.height);
+      const cam = g.camera.clone();
+      cam.aspect = g.renderer.domElement.width / g.renderer.domElement.height;
+      for (let r = 0; r < list.length; r++) {
+        const [name, paint] = list[r];
+        const id = 'm_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const v = new V(T.world, id, P.x + 3, P.z + 3, 0);
+        T.addVehicle(v);
+        g.repaintCar(v, paint);
+        v.lights = night;
+        await new Promise((res) => setTimeout(res, 50));
+        const saved = [];
+        let o = v.mesh;
+        while (o.parent) { for (const ch of o.parent.children) if (ch !== o && !ch.isLight && ch !== g.player.mesh) { saved.push([ch, ch.visible]); ch.visible = false; } o = o.parent; }
+        const fx = Math.cos(v.heading), fz = Math.sin(v.heading), sx = -fz, sz = fx;
+        for (let c = 0; c < cols; c++) {
+          const [a, bb, h, ly, fov] = views[c];
+          cam.fov = fov; cam.updateProjectionMatrix();
+          if (fov < 20) cam.position.set(v.pos.x, v.y + 30, v.pos.z + 12.6);
+          else cam.position.set(v.pos.x + fx * a + sx * bb, v.y + h, v.pos.z + fz * a + sz * bb);
+          cam.lookAt(v.pos.x, v.y + ly, v.pos.z);
+          g.renderer.render(g.scene, cam);
+          const src = g.renderer.domElement, sw = src.width, sh = src.height;
+          const cw = Math.min(sw, sh * tw / th), chh = cw * th / tw;
+          cx.drawImage(src, (sw - cw) / 2, (sh - chh) / 2, cw, chh, c * tw, r * th, tw, th);
+        }
+        for (const [ch, vis] of saved) ch.visible = vis;
+        cx.fillStyle = 'rgba(0,0,0,0.6)'; cx.fillRect(0, r * th, 190, 22);
+        cx.fillStyle = '#fff'; cx.font = '15px sans-serif';
+        cx.fillText(name, 6, r * th + 16);
+        T.removeVehicle(v);
+      }
+      return sheet.toDataURL('image/jpeg', 0.88);
+    }, { list, night });
+    save(`cuatro-${night ? 'noche' : 'dia'}.jpg`, url);
+    console.log('cuatro', night ? 'noche' : 'día');
+  }
+  report.push({ file: 'cuatro-*.jpg', errors: [...errors] });
+  await ctx.close();
+}
+
 // ---------- los más comunes en Guayaquil, de cerca y desde arriba como en el juego ----------
 // Cada modelo en cuatro pinturas (blanco, plata, rojo y negro), con la cámara inclinada como la del
 // juego, para ver si se distinguen sin mirar la placa: techo, barras, quemacocos, capó, largo.

@@ -23,14 +23,17 @@ import { Builder, PRIM, M } from './geom.js';
 //    con los pilares negros (techo flotante) · rails: 2 = barras plateadas y más gruesas · sun: quemacocos
 //    (vidrio oscuro adelante en el techo) · hood: capó con dos nervaduras (ribs, el de siempre), con las
 //    juntas a los lados (clam), con una V al centro (vee) o liso (flat) · cchrome: pieza plateada en el
-//    pilar de atrás
+//    pilar de atrás · sun: 2 = techo panorámico oscuro, casi todo el techo
+// hero: los cuatro con más detalle (el Deepal S05 del personaje, el Haval H6, el Sonata y el Ioniq 5): trompa,
+//    cola, luces y detalles propios en HERO, más abajo · wh también: turbine (aspas), pixel (cuadritos), twin
+//    (rayos dobles)
 const D = {
   'BYD Seal': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'aero', roof: 1, pano: 1, fr: 1.1 },
   'BYD Sealion': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1, pano: 1, rr: 1.2, hood: 'flat' },
   'BYD Tang': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', rails: 1, wing: 1, pano: 1 },
   'BYD Yuan Plus': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', rails: 2, wing: 1, clad: 1, cchrome: 1, hood: 'flat' },
   'BYD Yuan Pro': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1, tone: 'black', hood: 'flat', rr: 0.8 },
-  'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero', roof: 1, hood: 'flat' },
+  'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'turbine', roof: 1, hood: 'flat', hero: 'deepal' },
   'Dongfeng Nammi': { hl: 'round', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Dongfeng Vigo': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1 },
   'GAC Aion UT': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero' },
@@ -38,7 +41,7 @@ const D = {
   'Geely EX2': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Geely EX5': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1, pano: 1, rr: 1.2 },
   'Great Wall Ora 5': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', roof: 1 },
-  'Hyundai Ioniq 5': { hl: 'classic', gr: 'closed', tl: 'split', wh: 'aero', clad: 1, hm: 0.85, fr: 1.1, rr: 0.6 },
+  'Hyundai Ioniq 5': { hl: 'classic', gr: 'closed', tl: 'split', wh: 'pixel', clad: 1, hm: 0.85, fr: 1.1, rr: 0.6, roof: 1, pano: 1, hood: 'clam', hero: 'ioniq' },
   'Kia EV2': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'aero', clad: 1 },
   'Kia EV5': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'multi', clad: 1, rails: 1, rr: 0.7 },
   'Omoda E5': { hl: 'split', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1 },
@@ -54,8 +57,8 @@ const D = {
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },
-  'Haval H6': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', rails: 1, chrome: 1, hm: 1.05, rr: 1.3 },
-  'Hyundai Sonata': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'multi', chrome: 1, rr: 1.5, fr: 1.1 },
+  'Haval H6': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', rails: 2, chrome: 1, hm: 1.05, rr: 1.3, sun: 2, hero: 'h6' },
+  'Hyundai Sonata': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'twin', chrome: 1, rr: 1.5, fr: 1.1, hood: 'vee', hero: 'sonata' },
   'Hyundai Creta': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'multi', clad: 1, rails: 2, rr: 0.6, hood: 'flat' },
   'Hyundai Grand i10': { hl: 'classic', gr: 'cascade', tl: 'L', wh: 'steel', hood: 'vee', hm: 1.08 },
   'Hyundai Tucson': { hl: 'split', gr: 'cascade', tl: 'split', wh: 'multi', clad: 1, rr: 0.8, rails: 2, pano: 1, hood: 'clam' },
@@ -375,8 +378,9 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   // parachoques, parrilla y tomas
   const fz = halfLow - 0.1; // medio ancho de la trompa
   bx(b, X - 0.07, cl + 0.07, 0, 0.16, 0.1, tw - 0.34, PLASTIC); // labio bajo
-  front(b, m, d, g, paint, fz);
-  rear(b, m, d, g, paint);
+  const hero = g.hero && HERO[g.hero];
+  if (hero) { hero.front(b, m, d, g, paint, fz); hero.rear(b, m, d, g, paint); hero.body(b, m, d, S, paint, pillar); }
+  else { front(b, m, d, g, paint, fz); rear(b, m, d, g, paint); }
   // costados: plástico, líneas de puertas, manillas
   if (g.clad) both((s) => bx(b, (fxw + rxw) / 2, cl + 0.09, s * (halfLow - 0.005), fxw - rxw - r * 2.1, 0.14, 0.04, PLASTIC));
   const doorTop = belt - 0.03, doorBot = cl + 0.15;
@@ -416,8 +420,9 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   });
   // quemacocos: vidrio oscuro adelante en el techo
   if (g.sun && !taxi && !livery && roofF - roofR > 1.2) {
-    const xs = roofF - 0.6;
-    bx(b, xs, H + 0.024, 0, 0.6, 0.012, Math.min(0.8, hwCab(xs, H) * 2 - 0.36), '#16212b');
+    const big2 = g.sun === 2, len = big2 ? roofF - roofR - 0.62 : 0.6, xs = big2 ? (roofF + roofR) / 2 + 0.05 : roofF - 0.6;
+    bx(b, xs, H + 0.024, 0, len, 0.012, Math.min(big2 ? 1.0 : 0.8, hwCab(xs, H) * 2 - 0.36), '#16212b');
+    if (big2) bx(b, xs + len * 0.08, H + 0.026, 0, 0.03, 0.012, Math.min(1.0, hwCab(xs, H) * 2 - 0.36), DARK); // marco entre los dos paneles
   }
   if (g.spoiler) bx(b, roofR + 0.02, H - 0.02, 0, 0.22, 0.04, cw - 0.4, pillar);
   if (g.step) both((s) => bx(b, (fxw + rxw) / 2, cl - 0.02, s * (halfLow + 0.02), fxw - rxw - r * 2.2, 0.04, 0.16, PLASTIC));
@@ -579,11 +584,194 @@ function rear(b, m, d, g, paint) {
   if (!pk && m.sil !== 's' && m.sil !== 'f') bx(b, rx + 0.004, top + 0.16, 0, 0.02, 0.025, 0.12, PLASTIC); // limpiaparabrisas trasero
 }
 
+// ---------- los cuatro con más detalle ----------
+// Diseños propios que siguen lo que hace reconocible a cada uno, sin logos ni letreros:
+// Deepal S05: trompa cerrada con una franja de luz de lado a lado, faros abajo, lidar sobre el
+//   parabrisas, techo negro, alerón, moldura baja negra, aros de aspas y barra de luz atrás.
+// Haval H6: parrilla grande con tachas cromadas, faros delgados, cortinas de aire con cromo, barras
+//   plateadas, techo panorámico, cromo en ventanas y puertas, barra roja de lado a lado y escapes.
+// Hyundai Sonata: franja de luz de lado a lado sobre la trompa, parrilla baja ancha, cromo que sube
+//   del faro por el filo del capó, caída de sedán coupé, colita en la tapa y calaveras en H.
+// Hyundai Ioniq 5: faros y calaveras de cuadritos (píxeles) en marcos negros, capó tipo concha,
+//   parachoques en V, pliegue en Z de las puertas, techo de vidrio con pilares negros, aros de píxeles.
+const HERO = {
+  deepal: {
+    front(b, m, d, g, paint, fz) {
+      const { X, noseTop, tw, faceLo } = d, fx = X + 0.012;
+      bx(b, fx - 0.006, noseTop - 0.045, 0, 0.03, 0.05, tw - 0.22, SMOKE); // franja de la luz
+      both((s) => bx(b, fx - 0.006, noseTop - 0.17, s * (fz - 0.16), 0.03, 0.1, 0.3, SMOKE)); // faros
+      bx(b, fx - 0.01, faceLo + 0.08, 0, 0.03, 0.1, tw * 0.46, DARK); // toma baja
+      both((s) => bx(b, fx - 0.01, faceLo + 0.1, s * (fz - 0.05), 0.03, 0.16, 0.07, DARK)); // cortinas de aire
+      bx(b, fx, faceLo + 0.02, 0, 0.03, 0.02, tw * 0.42, '#9ba0a6'); // labio plateado
+      endFlat(b, fx + 0.02, faceLo + 0.2, 0, 0.38, 0.12, PLATE);
+    },
+    rear(b, m, d, g, paint) {
+      const { X, cl, tw, belt, faceLo } = d, rx = -X - 0.012, top = belt - 0.1;
+      bx(b, rx + 0.006, top - 0.06, 0, 0.03, 0.1, tw - 0.14, SMOKE);
+      bx(b, -X + 0.07, cl + 0.09, 0, 0.16, 0.14, tw - 0.3, '#2b2c2f');
+      bx(b, rx, cl + 0.07, 0, 0.03, 0.05, tw * 0.5, '#9ba0a6'); // difusor plateado
+      endFlat(b, rx - 0.008, faceLo + 0.16, 0, 0.38, 0.12, PLATE, -1);
+    },
+    body(b, m, d, S, paint, pillar) {
+      const { H, roofF, roofR, cw, cl, fxw, rxw, r, belt, tw } = d, half = tw / 2;
+      bx(b, roofF - 0.16, H + 0.045, 0, 0.2, 0.07, 0.26, DARK); // lidar sobre el parabrisas
+      bx(b, roofF - 0.065, H + 0.05, 0, 0.012, 0.04, 0.2, '#07080a');
+      bx(b, roofR + 0.04, H - 0.015, 0, 0.2, 0.035, cw - 0.3, DARK); // alerón
+      both((s) => {
+        bx(b, (fxw + rxw) / 2, cl + 0.1, s * (half - 0.004), fxw - rxw - r * 2.1, 0.11, 0.03, PLASTIC); // moldura baja
+        bx(b, (fxw + rxw) / 2, belt - 0.14, s * (half + 0.002), fxw - rxw - r * 2.6, 0.014, 0.012, shade(paint, 1.18)); // filo marcado
+      });
+    },
+    lights(fb, tb, m, d) {
+      const { X, noseTop, tw, belt, H, roofR } = d, fx = X + 0.02, fz = tw / 2 - 0.1, W = '#ffffff';
+      bx(fb, fx, noseTop - 0.045, 0, 0.03, 0.022, tw - 0.26, W);
+      both((s) => {
+        bx(fb, fx, noseTop - 0.17, s * (fz - 0.16), 0.03, 0.05, 0.26, W);
+        bx(fb, fx - 0.05, noseTop - 0.05, s * (fz + 0.02), 0.1, 0.022, 0.02, W);
+      });
+      const rx = -X - 0.02, top = belt - 0.1, rz = tw / 2 - 0.1;
+      bx(tb, rx, top - 0.05, 0, 0.03, 0.03, tw - 0.18, W);
+      both((s) => {
+        bx(tb, rx, top - 0.08, s * (rz - 0.06), 0.03, 0.08, 0.2, W);
+        bx(tb, -X + 0.08, top - 0.05, s * (tw / 2 - 0.02), 0.16, 0.03, 0.02, W);
+      });
+      bx(tb, roofR + 0.04, H + 0.004, 0, 0.03, 0.02, 0.4, W);
+    },
+  },
+  h6: {
+    front(b, m, d, g, paint, fz) {
+      const { X, noseTop, tw, faceLo } = d, fx = X + 0.012;
+      const gTop = noseTop - 0.06, gh = gTop - faceLo - 0.03, gy = faceLo + 0.03 + gh / 2, gw = tw * 0.5;
+      bx(b, fx - 0.01, gy, 0, 0.03, gh, gw, DARK); // parrilla grande
+      bx(b, fx - 0.01, faceLo + 0.06, 0, 0.032, 0.1, gw + 0.16, DARK); // se abre abajo
+      bx(b, fx + 0.002, gTop, 0, 0.034, 0.03, gw + 0.04, CHROME);
+      both((s) => bx(b, fx + 0.002, gy, s * (gw / 2 + 0.01), 0.034, gh, 0.025, CHROME));
+      for (let i = 0; i < 5; i++) for (let j = -3; j <= 3; j++) endFlat(b, fx + 0.012, gTop - 0.05 - i * (gh - 0.08) / 4, j * gw / 8, 0.035, 0.035, '#8e9398'); // tachas
+      both((s) => {
+        bx(b, fx - 0.006, noseTop - 0.06, s * (fz - 0.17), 0.03, 0.08, 0.36, SMOKE); // faros delgados
+        bx(b, fx - 0.01, faceLo + 0.12, s * (fz - 0.04), 0.03, 0.2, 0.06, DARK); // cortinas de aire
+        bx(b, fx, faceLo + 0.12, s * (fz - 0.08), 0.032, 0.2, 0.015, CHROME);
+      });
+      bx(b, fx + 0.004, faceLo, 0, 0.034, 0.025, tw * 0.62, CHROME); // labio cromado
+      endFlat(b, fx + 0.02, faceLo + 0.1, 0, 0.38, 0.12, PLATE);
+    },
+    rear(b, m, d, g, paint) {
+      const { X, cl, tw, belt, faceLo } = d, rx = -X - 0.012, top = belt - 0.1;
+      bx(b, rx + 0.006, top - 0.06, 0, 0.03, 0.14, tw - 0.12, SMOKE);
+      bx(b, rx + 0.004, top - 0.15, 0, 0.032, 0.018, tw * 0.5, CHROME); // cromo bajo las calaveras
+      bx(b, -X + 0.07, cl + 0.09, 0, 0.16, 0.14, tw - 0.3, '#2b2c2f');
+      both((s) => {
+        bx(b, rx - 0.004, cl + 0.12, s * tw * 0.3, 0.03, 0.07, 0.24, CHROME); // escapes
+        bx(b, rx - 0.008, cl + 0.12, s * tw * 0.3, 0.03, 0.045, 0.2, '#151617');
+      });
+      endFlat(b, rx - 0.008, faceLo + 0.22, 0, 0.38, 0.12, PLATE, -1);
+      bx(b, rx + 0.004, top + 0.16, 0, 0.02, 0.025, 0.12, PLASTIC); // limpiaparabrisas
+    },
+    body(b, m, d, S, paint, pillar) {
+      const { H, roofR, cw, cl, fxw, rxw, r, tw } = d;
+      both((s) => bx(b, (fxw + rxw) / 2, cl + 0.19, s * (tw / 2 + 0.004), fxw - rxw - r * 2.4, 0.022, 0.012, CHROME)); // cromo bajo las puertas
+      bx(b, roofR + 0.05, H - 0.015, 0, 0.2, 0.035, cw - 0.3, pillar); // alerón
+    },
+    lights(fb, tb, m, d) {
+      const { X, noseTop, tw, faceLo, belt, H, roofR } = d, fx = X + 0.02, fz = tw / 2 - 0.1, W = '#ffffff';
+      both((s) => {
+        bx(fb, fx, noseTop - 0.06, s * (fz - 0.17), 0.03, 0.05, 0.34, W);
+        bx(fb, fx, noseTop - 0.095, s * (fz - 0.3), 0.03, 0.015, 0.1, W);
+        bx(fb, fx - 0.05, noseTop - 0.055, s * (fz + 0.03), 0.12, 0.035, 0.02, W);
+        bx(fb, fx, faceLo + 0.05, s * (fz - 0.12), 0.03, 0.03, 0.14, W);
+      });
+      const rx = -X - 0.02, top = belt - 0.1, rz = tw / 2 - 0.1;
+      bx(tb, rx, top - 0.06, 0, 0.03, 0.035, tw - 0.2, W);
+      both((s) => {
+        bx(tb, rx, top - 0.06, s * (rz - 0.07), 0.03, 0.11, 0.24, W);
+        bx(tb, -X + 0.09, top - 0.06, s * (tw / 2 - 0.02), 0.18, 0.08, 0.02, W);
+      });
+      bx(tb, roofR + 0.05, H + 0.004, 0, 0.03, 0.02, 0.32, W);
+    },
+  },
+  sonata: {
+    front(b, m, d, g, paint, fz) {
+      const { X, noseTop, tw, faceLo } = d, fx = X + 0.012;
+      bx(b, fx - 0.006, noseTop - 0.035, 0, 0.03, 0.04, tw - 0.2, SMOKE); // franja de luz
+      both((s) => bx(b, fx - 0.006, noseTop - 0.11, s * (fz - 0.15), 0.03, 0.07, 0.3, SMOKE)); // faros
+      const gh = Math.max(0.1, noseTop - 0.16 - faceLo), gy = faceLo + gh / 2 + 0.01, gw = tw * 0.7;
+      bx(b, fx - 0.01, gy, 0, 0.03, gh, gw, DARK); // parrilla baja y ancha
+      for (let i = 0; i < 3; i++) for (let j = -4; j <= 4; j++) endFlat(b, fx + 0.008, gy + gh / 2 - (i + 0.5) * gh / 3, j * gw / 10, 0.045, 0.03, '#3d4146');
+      both((s) => bx(b, fx, gy, s * (gw / 2 + 0.04), 0.03, gh * 0.8, 0.05, PLASTIC));
+      endFlat(b, fx + 0.02, faceLo + 0.07, 0, 0.38, 0.12, PLATE);
+    },
+    rear(b, m, d, g, paint) {
+      const { X, cl, tw, deckY, faceLo } = d, rx = -X - 0.012, top = deckY - 0.1;
+      bx(b, rx + 0.006, top - 0.07, 0, 0.03, 0.12, tw - 0.14, SMOKE);
+      bx(b, -X + 0.07, cl + 0.08, 0, 0.16, 0.12, tw - 0.3, '#1f2023'); // difusor
+      both((s) => bx(b, rx - 0.004, cl + 0.09, s * tw * 0.32, 0.03, 0.05, 0.16, CHROME)); // escapes
+      endFlat(b, rx - 0.008, faceLo + 0.16, 0, 0.38, 0.12, PLATE, -1);
+    },
+    body(b, m, d, S, paint, pillar) {
+      const { X, xf, belt, hoodFront, tw, deckY } = d;
+      bx(b, -X + 0.1, deckY + 0.025, 0, 0.14, 0.03, tw - 0.4, paint); // colita en la tapa
+      // cromo que sube del faro por el filo del capó hasta la línea de las ventanas
+      const x0 = X - 0.25, y0 = hoodFront, x1 = xf + 0.02, y1 = belt + 0.02, xm = (x0 + x1) / 2;
+      both((s) => bx(b, xm, (y0 + y1) / 2 + 0.01, s * (S.hwAt(xm) - 0.05), x0 - x1, 0.014, 0.014, CHROME, 0, 0, -Math.atan2(y1 - y0, x0 - x1)));
+    },
+    lights(fb, tb, m, d) {
+      const { X, noseTop, tw, deckY } = d, fx = X + 0.02, fz = tw / 2 - 0.1, W = '#ffffff';
+      bx(fb, fx, noseTop - 0.035, 0, 0.03, 0.018, tw - 0.22, W); // franja de lado a lado
+      both((s) => {
+        bx(fb, fx, noseTop - 0.11, s * (fz - 0.15), 0.03, 0.04, 0.26, W);
+        bx(fb, fx - 0.06, noseTop - 0.04, s * (fz + 0.02), 0.14, 0.018, 0.02, W);
+      });
+      const rx = -X - 0.02, top = deckY - 0.1, rz = tw / 2 - 0.1;
+      bx(tb, rx, top - 0.03, 0, 0.03, 0.018, tw - 0.2, W);
+      both((s) => {
+        for (const dy of [-0.03, -0.12]) bx(tb, rx, top + dy, s * (rz - 0.1), 0.03, 0.022, 0.22, W);
+        bx(tb, rx, top - 0.075, s * (rz - 0.2), 0.03, 0.1, 0.025, W);
+        bx(tb, -X + 0.1, top - 0.03, s * (tw / 2 - 0.02), 0.2, 0.02, 0.02, W);
+      });
+      bx(tb, -X + 0.14, deckY + 0.02, 0, 0.03, 0.02, 0.3, W);
+    },
+  },
+  ioniq: {
+    front(b, m, d, g, paint, fz) {
+      const { X, noseTop, tw, faceLo } = d, fx = X + 0.012;
+      bx(b, fx - 0.004, noseTop - 0.01, 0, 0.03, 0.012, tw - 0.3, DARK); // junta del capó tipo concha
+      both((s) => bx(b, fx - 0.006, noseTop - 0.09, s * (fz - 0.15), 0.03, 0.12, 0.3, '#121315')); // marcos de los faros
+      both((s) => bx(b, fx, faceLo + 0.12, s * tw * 0.17, 0.03, 0.03, tw * 0.38, DARK, 0, -s * 0.28, 0)); // parachoques en V
+      bx(b, fx - 0.01, faceLo + 0.05, 0, 0.03, 0.08, tw * 0.5, DARK); // toma baja
+      endFlat(b, fx + 0.02, faceLo + 0.2, 0, 0.38, 0.12, PLATE);
+    },
+    rear(b, m, d, g, paint) {
+      const { X, cl, tw, belt, faceLo } = d, rx = -X - 0.012, top = belt - 0.1;
+      bx(b, rx + 0.006, top - 0.07, 0, 0.03, 0.19, tw - 0.08, '#121315'); // banda negra de lado a lado
+      bx(b, -X + 0.07, cl + 0.09, 0, 0.16, 0.14, tw - 0.3, PLASTIC);
+      bx(b, rx - 0.002, cl + 0.07, 0, 0.03, 0.03, tw * 0.5, '#9ba0a6');
+      endFlat(b, rx - 0.008, faceLo + 0.12, 0, 0.38, 0.12, PLATE, -1);
+    },
+    body(b, m, d, S, paint, pillar) {
+      const { H, roofR, cw, cl, belt, fxw, rxw, r } = d;
+      bx(b, roofR + 0.04, H - 0.01, 0, 0.18, 0.035, cw - 0.2, DARK); // alerón
+      // pliegue en Z de las puertas: sombra abajo y filo claro arriba
+      both((s) => {
+        const xm = (fxw + rxw) / 2, ym = cl + (belt - cl) * 0.42, ln = fxw - rxw - r * 2, a = -0.24;
+        sideFlat(b, FLAT.quad, xm, ym, s * (S.hwAt(xm) + 0.007), ln, 0.03, s, shade(paint, 0.7), a);
+        sideFlat(b, FLAT.quad, xm, ym + 0.025, s * (S.hwAt(xm) + 0.008), ln, 0.012, s, shade(paint, 1.2), a);
+      });
+    },
+    lights(fb, tb, m, d) {
+      const { X, noseTop, tw, belt, H, roofR } = d, fx = X + 0.022, fz = tw / 2 - 0.1, W = '#ffffff';
+      both((s) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) endFlat(fb, fx, noseTop - 0.065 - i * 0.05, s * (fz - 0.04 - j * 0.072), 0.055, 0.04, W); });
+      const rx = -X - 0.022, top = belt - 0.1, rz = tw / 2 - 0.1;
+      both((s) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) endFlat(tb, rx, top - 0.02 - i * 0.05, s * (rz - 0.03 - j * 0.065), 0.05, 0.04, W, -1); });
+      bx(tb, roofR + 0.04, H + 0.01, 0, 0.03, 0.02, 0.5, W);
+    },
+  },
+};
+
 function wheels(b, m, d, g, taxi) {
   const { r, fxw, rxw, W } = d;
   const style = taxi ? 'steel' : g.wh;
-  const face = style === 'steel' ? '#8d9196' : style === 'aero' ? '#4a4e54' : m.ev ? '#3d4146' : CHROME;
-  const spoked = style === 'multi' || style === 'five';
+  const face = style === 'steel' ? '#8d9196' : style === 'aero' ? '#4a4e54' : style === 'pixel' ? '#b9bdc2' : style === 'turbine' ? '#25282c' : m.ev ? '#3d4146' : CHROME;
+  const spoked = style === 'multi' || style === 'five' || style === 'twin';
   for (const x of [fxw, rxw]) both((s) => {
     // llanta: banda de rodadura y los dos flancos
     const zt = s * (W / 2 - 0.11);
@@ -594,12 +782,27 @@ function wheels(b, m, d, g, taxi) {
     const zf = s * (W / 2 + 0.004), rr = r * 0.72;
     sideFlat(b, FLAT.disk12, x, r, zf, rr * 2, rr * 2, s, spoked ? '#2a2c30' : face);
     if (spoked) {
-      const n = style === 'multi' ? 10 : 5, w = style === 'multi' ? 0.035 : 0.07;
+      const n = style === 'multi' ? 10 : 5, w = style === 'multi' ? 0.035 : style === 'twin' ? 0.03 : 0.07;
       for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2;
-        sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * 0.5, r + Math.sin(a) * rr * 0.5, zf + s * 0.008, rr * 0.98, w, s, face, a);
+        if (style === 'twin') for (const da of [-0.13, 0.13]) sideFlat(b, FLAT.quad, x + Math.cos(a + da) * rr * 0.5, r + Math.sin(a + da) * rr * 0.5, zf + s * 0.008, rr * 0.98, w, s, face, a + da * 0.6);
+        else sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * 0.5, r + Math.sin(a) * rr * 0.5, zf + s * 0.008, rr * 0.98, w, s, face, a);
       }
       sideFlat(b, FLAT.ring12, x, r, zf + s * 0.005, rr * 2.02, rr * 2.02, s, face === CHROME ? '#8e9398' : face); // borde del aro
+    } else if (style === 'pixel') {
+      // tapa clara con cuadritos oscuros en dos anillos (como píxeles)
+      for (const [ring, n, q] of [[0.42, 8, 0.07], [0.72, 12, 0.08]]) for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + ring;
+        sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * ring, r + Math.sin(a) * rr * ring, zf + s * 0.006, q, q, s, '#2a2d31', a);
+      }
+    } else if (style === 'turbine') {
+      // aspas curvas como de turbina, en gris oscuro con filo claro
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2;
+        sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * 0.55, r + Math.sin(a) * rr * 0.55, zf + s * 0.007, rr * 0.85, 0.08, s, '#4c5158', a + 0.55);
+        sideFlat(b, FLAT.quad, x + Math.cos(a + 0.12) * rr * 0.6, r + Math.sin(a + 0.12) * rr * 0.6, zf + s * 0.009, rr * 0.7, 0.014, s, '#9ba0a6', a + 0.6);
+      }
+      sideFlat(b, FLAT.ring12, x, r, zf + s * 0.005, rr * 2.02, rr * 2.02, s, '#6c7178');
     } else if (style === 'aero') {
       sideFlat(b, FLAT.disk12, x, r, zf + s * 0.005, rr * 1.5, rr * 1.5, s, '#6c7178');
       for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4; sideFlat(b, FLAT.quad, x + Math.cos(a) * rr * 0.55, r + Math.sin(a) * rr * 0.55, zf + s * 0.009, rr * 0.5, 0.03, s, '#2a2c30', a + 0.6); }
@@ -621,6 +824,7 @@ export function buildCarLights(m) {
   const lampH = g.hl === 'slim' || g.hl === 'split' ? 0.08 : g.hl === 'bar' ? 0.05 : big ? 0.2 : 0.15;
   const lampY = noseTop - lampH / 2 - 0.03;
   const lw = g.hl === 'kia' ? 0.12 : g.hl === 'round' ? 0.22 : big ? 0.44 : 0.36;
+  if (g.hero && HERO[g.hero]) { HERO[g.hero].lights(fb, tb, m, d); return { f: fb.build(), b: tb.build() }; }
   switch (g.hl) {
     case 'bar':
       bx(fb, fx, noseTop - 0.04, 0, 0.03, 0.035, tw - 0.26, W);
