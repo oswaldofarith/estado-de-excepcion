@@ -17,6 +17,7 @@ import { JobMarks } from './jobmarks.js';
 import { money$ } from './economy.js';
 import { CHARACTERS, PLACES, MISSIONS } from './story.js';
 import { Talk, escapeHTML } from './talk.js';
+import { postalFor } from './postales.js';
 
 // la camioneta gris de la historia: una Hilux doble cabina gris oscuro
 CAR_TYPES.mis_gris = { ...CAR_TYPES.m_toyota_hilux, paint: '#5d6166', tag: 'camioneta gris' };
@@ -218,7 +219,7 @@ export class Missions {
     if (v && m.car) v.vel.x = v.vel.z = 0;
     this.armed = false;
     this.marks.hide();
-    this.talk.open(m.intro, { title: m.title, done: () => this.nextStep() });
+    this.talk.open(m.intro, { title: m.title, postal: this.postalOf(m), done: () => this.nextStep() });
   }
   nextStep() {
     const a = this.active;
@@ -227,7 +228,7 @@ export class Missions {
     a.st = { t: 0 };
     const st = a.m.steps[a.i];
     if (!st) return this.complete();
-    if (st.type === 'talk') return this.talk.open(st.lines, { title: a.m.title, done: () => this.nextStep() });
+    if (st.type === 'talk') return this.talk.open(st.lines, { title: a.m.title, postal: this.postalOf(a.m), done: () => this.nextStep() });
     if (st.type === 'follow' || st.type === 'chase') this.ensureTarget(st);
     if (st.to) {
       const pl = this.places[st.to];
@@ -390,6 +391,8 @@ export class Missions {
     else if (a.target) { this.marks.show('target', a.target.pos.x, a.target.pos.z, 2, '🚙'); this.marks.track(a.target); }
     else this.marks.hide();
   }
+  // la postal de fondo de las escenas de una misión (postales.js)
+  postalOf(m) { return postalFor(m, MISSIONS.indexOf(m)); }
   whoText(m) {
     const n = (m.who || []).map(nameOf);
     return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0] || '';
@@ -403,6 +406,7 @@ export class Missions {
     const lines = [...(a.late ? m.outroLate || [] : m.outroOnTime || []), ...(m.outro || [])];
     this.talk.open(lines, {
       title: m.title,
+      postal: this.postalOf(m),
       done: () => {
         this.releaseTarget();
         this.active = null;

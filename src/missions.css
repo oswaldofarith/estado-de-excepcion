@@ -38,6 +38,17 @@ body.touch.radio-on #mis { top: calc(190px + env(safe-area-inset-top)); }
 }
 #talk.hidden { display: none; }
 @keyframes tk-in { from { opacity: 0; } to { opacity: 1; } }
+/* la postal de Guayaquil de fondo (postales.js), con sombra arriba y abajo para que se lean el título y el globo */
+#talk .tk-bg { position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .35s; pointer-events: none; }
+#talk .tk-bg.on { opacity: 1; }
+#talk .tk-bg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#talk .tk-shade { position: absolute; inset: 0; z-index: 0; pointer-events: none; display: none;
+  background: linear-gradient(180deg, #120a20b3 0%, #120a2026 18%, #120a200d 42%, #120a2099 74%, #120a20eb 100%); }
+#talk.has-postal .tk-shade { display: block; }
+#talk .tk-top, #talk .tk-stage { position: relative; z-index: 1; }
+#talk .tk-postal { margin: 0 auto 0 12px; font: 700 12px system-ui, sans-serif; color: #fff; background: #1b0f24b3; border: 1px solid #ffffff55; padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
+#talk .tk-postal:empty { display: none; }
+#talk.has-postal .tk-fig.on .tk-frame { box-shadow: 7px 7px 0 var(--ink), 0 10px 30px #000a; }
 #talk .tk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 6px calc(16px + env(safe-area-inset-left)); }
 #talk .tk-chip { display: inline-block; background: #ffd166; color: var(--ink); font-weight: 900; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; padding: 5px 12px; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 3px 3px 0 var(--ink); transform: rotate(-2deg); max-width: 70vw; }
 #talk .tk-chip.hidden { visibility: hidden; }
@@ -54,6 +65,11 @@ body.touch.radio-on #mis { top: calc(190px + env(safe-area-inset-top)); }
 #talk .tk-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; pointer-events: none; }
 #talk .tk-fig figcaption { position: absolute; top: 10px; left: 10px; background: var(--ink); color: #fff; font: 800 12px system-ui, sans-serif; padding: 3px 9px; border-radius: 10px; opacity: .9; }
 #talk .tk-right figcaption { left: auto; right: 10px; }
+/* el protagonista: su retrato ya trae marco de metal, va entero y sin el borde de cómic */
+#talk .tk-fig.framed .tk-frame { aspect-ratio: 3 / 4; border: 0; border-radius: 6px; background: none; box-shadow: none; filter: drop-shadow(6px 8px 0 #000a); }
+#talk.has-postal .tk-fig.framed.on .tk-frame { box-shadow: none; }
+#talk .tk-fig.framed .tk-frame img { object-fit: contain; object-position: 50% 50%; }
+#talk .tk-fig.framed figcaption { top: 1.2%; left: 50%; right: auto; transform: translateX(-50%); }
 #talk.solo .tk-left { margin-right: auto; }
 #talk.narra .tk-fig { filter: brightness(.35) saturate(.5); transform: scale(.9); }
 
@@ -81,6 +97,7 @@ body.touch.radio-on #mis { top: calc(190px + env(safe-area-inset-top)); }
 
 /* celular en vertical: los dos retratos lado a lado, arriba del globo */
 @media (max-aspect-ratio: 4/5) {
+  #talk .tk-postal { position: absolute; top: calc(100% - 2px); left: calc(16px + env(safe-area-inset-left)); margin: 0; font-size: 11px; }
   #talk .tk-stage { padding: 0 12px; align-items: center; }
   #talk .tk-frame { height: auto; width: min(44vw, 260px); }
   #talk .tk-box { margin-top: 0; padding: 10px 14px 8px; }

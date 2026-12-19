@@ -1,11 +1,12 @@
 // Historia del primer capítulo, «La vacuna»: cinco misiones en cadena durante el estado de excepción,
 // de Sauces 9 a la Alborada, Kennedy Norte, La Bahía, una UPC del centro y de vuelta a Sauces 9.
 // Personajes, nombres y negocios son inventados para el juego. El protagonista es el hombre de la portada;
-// nadie lo llama por su nombre (en los diálogos aparece como «Tú»).
+// nadie lo llama por su nombre (en los diálogos aparece como «Tú», con su retrato enmarcado: framed).
 //
 // Cada misión: id, título, dónde empieza (start: un lugar de PLACES), si hace falta llegar en carro (car),
 // la escena de entrada (intro), los pasos (steps), la escena de salida (outro) y el pago (pay).
 // Con auto: true empieza sola apenas termina la anterior, sin marca en el mapa.
+// postal: la postal de Guayaquil que va de fondo en sus escenas (src/postales.js); sin postal, rota entre todas.
 // Las líneas son [quién, texto]; 'narra' es el narrador (sin retrato).
 //
 // Pasos:
@@ -17,7 +18,7 @@
 //  · talk: una escena en medio de la misión.
 
 export const CHARACTERS = {
-  tu: { name: 'Tú', role: 'Vecino de Sauces 9', img: 'personajes/tu.webp' },
+  tu: { name: 'Tú', role: 'Vecino de Sauces 9', img: 'personajes/tu.webp', framed: true },
   fanny: {
     name: 'Doña Fanny', role: 'Dueña de Víveres Fanny, en Sauces 9',
     look: { skin: '#c48a62', hair: 'bun', hairC: '#b9b4ae', shirt: '#e85d75', wear: 'apron', glasses: true, mood: 'smile', earrings: true, wrinkles: true },
@@ -63,7 +64,7 @@ export const PLACES = {
 
 export const MISSIONS = [
   {
-    id: 'viveres', title: 'Víveres antes del toque de queda', start: 'fanny', pay: 15,
+    id: 'viveres', postal: 'guacamayo', title: 'Víveres antes del toque de queda', start: 'fanny', pay: 15,
     intro: [
       ['fanny', '¡Vecino! Qué bueno verlo. ¿Ya escuchó? Con el estado de excepción el toque de queda empieza a las once, y aquí todos andamos a la carrera.'],
       ['tu', 'Así mismo, Doña Fanny. ¿En qué le ayudo?'],
@@ -86,7 +87,7 @@ export const MISSIONS = [
     ],
   },
   {
-    id: 'motorizado', title: 'El motorizado', start: 'kleber', car: true, who: ['kleber'], pay: 20,
+    id: 'motorizado', postal: 'iguana', title: 'El motorizado', start: 'kleber', car: true, who: ['kleber'], pay: 20,
     intro: [
       ['kleber', '¡Llegaste, bacán! La moto no prende ni a empujones. Se la dejé encargada al guardia del edificio.'],
       ['kleber', 'Ahora sí, a la Bahía. Llevo unos repuestos de celular para el puesto de Don Lalo.'],
@@ -107,7 +108,7 @@ export const MISSIONS = [
     ],
   },
   {
-    id: 'camioneta', title: 'La camioneta gris', start: 'karina', car: true, who: ['karina'], pay: 40,
+    id: 'camioneta', postal: 'mono', title: 'La camioneta gris', start: 'karina', car: true, who: ['karina'], pay: 40,
     intro: [
       ['karina', 'Ahí está la gris, saliendo por la calle de atrás. Yo me voy con usted.'],
       ['karina', 'Sígala sin que nos vea: ni muy cerca, ni muy lejos. No se le pegue.'],
@@ -134,7 +135,7 @@ export const MISSIONS = [
     ],
   },
   {
-    id: 'denuncia', title: 'La denuncia', start: 'lalo', car: true, who: ['lalo', 'karina'], pay: 25,
+    id: 'denuncia', postal: 'iguana', title: 'La denuncia', start: 'lalo', car: true, who: ['lalo', 'karina'], pay: 25,
     intro: [
       ['lalo', 'Ya me contó Karina. ¿Usted cree que sirva de algo denunciar?'],
       ['tu', 'Si nadie denuncia, siguen cobrando, Don Lalo. Y ya no está solo.'],
@@ -152,7 +153,7 @@ export const MISSIONS = [
     ],
   },
   {
-    id: 'toque', title: 'Antes del toque de queda', auto: true, pay: 30, bonus: 20,
+    id: 'toque', postal: 'guacamayo', title: 'Antes del toque de queda', auto: true, pay: 30, bonus: 20,
     intro: [
       ['narra', 'Faltan pocos minutos para el toque de queda. Vuelve a Sauces 9, a la tienda de Doña Fanny.'],
     ],

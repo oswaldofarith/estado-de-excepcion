@@ -89,6 +89,8 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(1200);
   const imgs = await page.evaluate(() => [...document.querySelectorAll('#talk .tk-fig:not(.hidden) img')].map((i) => ({ id: i.dataset.id, ok: i.complete && i.naturalWidth > 0 })));
   check(size, 'los dos retratos cargan', imgs.length === 2 && imgs.every((i) => i.ok), JSON.stringify(imgs));
+  check(size, 'la postal de fondo carga', await waitFor(page, () => { const i = document.querySelector('#talk .tk-bg img'); return document.querySelector('#talk .tk-bg.on') && i.naturalWidth > 0; }, 15000), await page.evaluate(() => { const i = document.querySelector('#talk .tk-bg img'); return i.currentSrc + ' ' + i.naturalWidth + 'x' + i.naturalHeight; }));
+  check(size, 'el protagonista va con su retrato enmarcado', await page.evaluate(() => document.querySelector('#talk .tk-left').classList.contains('framed')));
   await shotLine(page, tel, `${size}-2-dialogo-fanny.png`);
   check(size, 'el juego se pausa con la escena abierta', await page.evaluate(async () => { const v = window.__gye.daynight.hour; await new Promise((r) => setTimeout(r, 600)); return window.__gye.daynight.hour === v; }));
   // siguiente línea: habla el protagonista

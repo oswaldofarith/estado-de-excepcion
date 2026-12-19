@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import { CHARACTERS, PLACES, MISSIONS } from '../src/story.js';
 import { portraitSVG, portraitURL } from '../src/portraits.js';
+import { POSTALES, postalFor, postalURL } from '../src/postales.js';
 
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
@@ -59,6 +60,22 @@ const posts = JSON.parse(fs.readFileSync('public/data/police.json', 'utf8')).pos
 check('hay UPC de Sauces 9', posts.some((p) => p.k === 'upc' && p.n === 'Sauces 9'));
 const far = posts.filter((p) => p.k === 'upc' && (p.r || p.street) && Math.hypot(p.x - PLACES.upc.from[0], p.z - PLACES.upc.from[1]) > PLACES.upc.min);
 check('hay una UPC para la denuncia', far.length > 0, far.length + ' UPC');
+
+// postales de fondo de las escenas
+const pids = new Set();
+for (const p of POSTALES) {
+  check(`postal ${p.id}: id único y nombre`, !pids.has(p.id) && !!p.name, p.name); pids.add(p.id);
+  for (const tel of [false, true]) {
+    const f = 'public/' + postalURL(p, tel), ok = fs.existsSync(f);
+    check(`postal ${p.id}: archivo ${tel ? 'celular' : 'compu'}`, ok && fs.statSync(f).size < 450 * 1024, ok ? Math.round(fs.statSync(f).size / 1024) + ' KB' : f);
+  }
+}
+check('hay postales', POSTALES.length > 0, POSTALES.length + '');
+MISSIONS.forEach((m, i) => {
+  if (m.postal) check(`misión ${m.id}: postal ${m.postal} existe`, pids.has(m.postal));
+  check(`misión ${m.id}: tiene postal de fondo`, !!postalFor(m, i), (postalFor(m, i) || {}).id);
+});
+check('el protagonista usa el retrato enmarcado', CHARACTERS.tu.framed === true && fs.existsSync('public/' + CHARACTERS.tu.img));
 
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien');
 process.exit(fails ? 1 : 0);

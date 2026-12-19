@@ -3,9 +3,11 @@
 //  · A la izquierda va el protagonista (Tú) y a la derecha la otra persona; el que habla se ilumina.
 //  · El narrador ('narra') sale en un recuadro al centro, sin retrato.
 //  · Enter, Espacio, clic o un toque: completa la línea o pasa a la siguiente. Esc o «Saltar»: termina la escena.
+//  · De fondo va una postal de Guayaquil (postales.js), con una sombra abajo para que el texto se lea.
 // Mientras la escena está abierta, el juego se pausa (main.js) y las teclas son solo de la escena.
 import { CHARACTERS } from './story.js';
 import { portraitURL } from './portraits.js';
+import { postalURL } from './postales.js';
 
 const CPS = 46; // letras por segundo
 const escapeHTML = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,7 +49,9 @@ export class Talk {
     el.setAttribute('aria-modal', 'true');
     el.setAttribute('aria-label', 'Escena de la misión');
     el.innerHTML = `
-      <div class="tk-top"><span class="tk-chip"></span><button type="button" class="tk-skip">Saltar ⏭</button></div>
+      <picture class="tk-bg"><source media="(max-aspect-ratio: 4/5)"><img alt="" draggable="false"></picture>
+      <div class="tk-shade"></div>
+      <div class="tk-top"><span class="tk-chip"></span><span class="tk-postal"></span><button type="button" class="tk-skip">Saltar ⏭</button></div>
       <div class="tk-stage">
         <figure class="tk-fig tk-left"><div class="tk-frame"><img alt="" draggable="false"></div><figcaption></figcaption></figure>
         <figure class="tk-fig tk-right"><div class="tk-frame"><img alt="" draggable="false"></div><figcaption></figcaption></figure>
@@ -60,6 +64,10 @@ export class Talk {
     document.body.appendChild(el);
     this.el = el;
     this.chip = el.querySelector('.tk-chip');
+    this.bg = el.querySelector('.tk-bg'); this.bgSrc = el.querySelector('.tk-bg source'); this.bgImg = el.querySelector('.tk-bg img');
+    this.postalEl = el.querySelector('.tk-postal');
+    this.bgImg.addEventListener('load', () => this.bg.classList.add('on'));
+    this.bgImg.addEventListener('error', () => this.bg.classList.remove('on'));
     this.figL = el.querySelector('.tk-left'); this.figR = el.querySelector('.tk-right');
     this.box = el.querySelector('.tk-box');
     this.nameEl = el.querySelector('.tk-name b'); this.roleEl = el.querySelector('.tk-name small');
@@ -70,14 +78,31 @@ export class Talk {
     el.addEventListener('pointerdown', (e) => { if (e.target.closest('.tk-skip')) return; e.preventDefault(); this.advance(); });
   }
 
-  // abre una escena: lines = [[quién, texto], …]; title: nombre de la misión; done: al terminar
-  open(lines, { title = '', done = null } = {}) {
+  // la postal de fondo (o ninguna, con el fondo oscuro de siempre)
+  setPostal(p) {
+    const id = p ? p.id : '';
+    this.el.classList.toggle('has-postal', !!p);
+    this.postalEl.textContent = p ? `📮 ${p.name}` : '';
+    if (this.bg.dataset.id === id) return;
+    this.bg.dataset.id = id;
+    this.bg.classList.remove('on');
+    if (!p) { this.bgSrc.removeAttribute('srcset'); this.bgImg.removeAttribute('src'); return; }
+    this.bgSrc.srcset = postalURL(p, true);
+    this.bgImg.style.objectPosition = p.focus || '50% 45%';
+    this.bgImg.alt = `Postal de Guayaquil: ${p.name}`;
+    this.bgImg.src = postalURL(p);
+    if (this.bgImg.complete && this.bgImg.naturalWidth) this.bg.classList.add('on');
+  }
+
+  // abre una escena: lines = [[quién, texto], …]; title: nombre de la misión; postal: fondo; done: al terminar
+  open(lines, { title = '', done = null, postal = null } = {}) {
     const ls = (lines || []).filter((l) => l && l[1]);
     if (!ls.length) { if (done) done(); return; }
     this.build();
     this.lines = ls; this.i = -1; this.done = done;
     this.chip.textContent = title;
     this.chip.classList.toggle('hidden', !title);
+    this.setPostal(postal);
     // los dos que conversan en esta escena: Tú a la izquierda, y a la derecha la primera otra persona que habla
     this.left = 'tu';
     this.right = null;
@@ -131,6 +156,7 @@ export class Talk {
     const src = portraitOf(id);
     if (img.dataset.id !== id) { img.dataset.id = id; img.src = src; img.alt = CHARACTERS[id].name; }
     fig.dataset.id = id;
+    fig.classList.toggle('framed', !!CHARACTERS[id].framed);
     fig.querySelector('figcaption').textContent = CHARACTERS[id].name;
     fig.classList.toggle('on', !!active);
   }
