@@ -405,7 +405,10 @@ export function sagradoModel(lm) {
   gl.addGeometry(PRIM.cone8, M(0, B0 + 11.05, 1.5, 0.35, 0.6, 0.35), '#ffcf7a');
   // focos al pie del pedestal
   for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU + Math.PI / 4; gl.addGeometry(PRIM.box, M(Math.cos(a) * 6.2, 0.7, Math.sin(a) * 6.2, 0.6, 0.35, 0.6), '#fff2c8'); }
-  const o = lm.mesh(b);
+  // de noche los focos la iluminan: el monumento se ve claro sobre el cerro
+  const lit = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#fff1d6', emissiveIntensity: 0 });
+  lm.anim.push(() => { lit.emissiveIntensity = NIGHT.value * 0.4; });
+  const o = lm.mesh(b, lit);
   o.add(lm.glow(gl));
   return o;
 }
@@ -440,6 +443,7 @@ export class Penas {
     // ---------- Fortín del Cerro (museo naval, cima del Santa Ana) ----------
     const FR = pos(RING.fortin), [fx, fz] = centroid(FR);
     hide(873.75, -1150.25);
+    hide(887.42, -1141.53); // una casa de relleno montada sobre la esquina de la muralla
     w.treeClear.push({ x: fx, z: fz, r: 20 });
     this.fortGate = gateEdge(FR, 1022 - fx, -1284 - fz); // la puerta, en el lado contrario al río
     this.wallsSolid(FR, this.fortGate);
@@ -464,15 +468,16 @@ export class Penas {
     // ---------- MAAC ----------
     const MA = pos(RING.maac), [mx, mz] = centroid(MA);
     hide(898.32, -769.02);
+    hide(869.98, -729.13); // un edificio de relleno que se mete en la esquina del museo
     north.solid(MA);
-    info('maac', 'MAAC', 'El Museo Antropológico y de Arte Contemporáneo, en el extremo norte del Malecón 2000, junto a Las Peñas.', mx, mz, 45);
+    info('maac', 'MAAC', 'El Museo Antropológico y de Arte Contemporáneo, en el extremo norte del Malecón 2000, junto a Las Peñas.', mx, mz, 55);
     start(['maac', 'museo'], 852, -770);
     north.site('maac', mx, mz, 34, () => this.maac(MA));
 
     // ---------- ESPOL, campus Las Peñas ----------
     for (const [ring] of ESPOL) { const [cx, cz] = centroid(ring); hide(cx, cz); north.solid(pos(ring)); }
     const gate = { x: 795.1, z: -815.7, ux: -0.48, uz: 0.88 }; // la entrada desde el Malecón; u hacia adentro
-    info('espolpenas', 'ESPOL Las Peñas', 'El campus histórico de la Escuela Superior Politécnica del Litoral, al pie del Cerro Santa Ana, junto al Malecón.', 700, -805, 110, { short: 'ESPOL Las Peñas' });
+    info('espolpenas', 'ESPOL Las Peñas', 'El campus histórico de la Escuela Superior Politécnica del Litoral, al pie del Cerro Santa Ana, junto al Malecón.', 700, -805, 125, { short: 'ESPOL Las Peñas' });
     start(['espolpenas', 'espolpeñas', 'espolmalecon'], gate.x + 14, gate.z - 10);
     north.site('espolpenas', 690, -810, 120, () => this.espol(gate));
 
@@ -497,7 +502,7 @@ export class Penas {
     this.yooAt = { x: 712, z: -1666, a: Math.atan2(36.5, 98.2) }; // centro del área (el promedio de vértices se corre al sur)
     const Y = this.yooAt;
     north.solid(rrect(Y.x, Y.z, 86, 44, 10, Y.a, 3));
-    info('yoo', 'Yoo Guayaquil', 'La torre de 176 m y 46 pisos diseñada con Philippe Starck: pisos que se van angostando con curvas suaves, arcos de medio punto y mucha vegetación.', Y.x, Y.z, 55, { short: 'Yoo', big: true });
+    info('yoo', 'Yoo Guayaquil', 'La torre de 176 m y 46 pisos diseñada con Philippe Starck: pisos que se van angostando con curvas suaves, arcos de medio punto y mucha vegetación.', Y.x, Y.z, 75, { short: 'Yoo', big: true });
     start(['yoo', 'yooguayaquil'], 690, -1608);
     north.site('yoo', Y.x, Y.z, 60, () => this.yoo());
 
@@ -508,7 +513,7 @@ export class Penas {
     this.hillsV = [715, -1885];
     this.hillsT = [[670, -1840, 143], [652, -1885, 128], [685, -1905, 115], [716, -1845, 101], [725, -1922, 88], [757, -1930, 74]].map(([x, z, hh]) => this.curvedTower(x, z, hh));
     for (const t of this.hillsT) north.solid(t.ring);
-    info('thehills', 'The Hills', 'Seis torres residenciales curvas diseñadas por MVRDV, de distintas alturas (la más alta de 40 pisos), unidas por un valle verde en terrazas que baja hacia el río.', hx, hz, 70, { short: 'The Hills', big: true });
+    info('thehills', 'The Hills', 'Seis torres residenciales curvas diseñadas por MVRDV, de distintas alturas (la más alta de 40 pisos), unidas por un valle verde en terrazas que baja hacia el río.', hx, hz, 135, { short: 'The Hills', big: true });
     start(['thehills', 'hills'], 640, -1800);
     north.site('thehills', hx, hz, 80, () => this.theHills());
   }

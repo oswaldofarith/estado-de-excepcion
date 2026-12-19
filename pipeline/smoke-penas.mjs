@@ -40,11 +40,12 @@ for (const f of fs.readdirSync('public/data/regions')) {
   }
 }
 
+const FORT = [858.1, -1144.7, 861.5, -1158.5, 892.6, -1156.6, 882.8, -1141.2]; // la huella de OSM del museo naval
 const KEYS = ['faro', 'sagrado', 'perla', 'fortin', 'planchada', 'numapompilio', 'maac', 'espolpenas', 'thepoint', 'maxximus', 'yoo', 'thehills'];
 for (const low of [false, true]) {
   const tag = low ? 'celular' : 'computadora';
   const solids = [];
-  const world = { exclusions: [], treeClear: [], waterSegs: new Map(), addSeg(m, ...s) { if (s.some((v) => !Number.isFinite(v))) fail('segmento con NaN'); } };
+  const world = { exclusions: [{ x: base.perla[0], z: base.perla[1], r: 32 }, { x: base.faro[0], z: base.faro[1], r: 22 }, { x: base.sagrado[0], z: base.sagrado[1], r: 14 }], treeClear: [], waterSegs: new Map(), addSeg(m, ...s) { if (s.some((v) => !Number.isFinite(v))) fail('segmento con NaN'); } };
   const pointInFlat = inside;
   world.isExcluded = (x, z) => world.exclusions.some((e) => Math.hypot(x - e.x, z - e.z) < e.r && (!e.p || pointInFlat(x, z, e.p)));
   const lm = { anim: [], info: KEYS.slice(0, 3).map((key) => ({ key, x: 0, z: 0 })), pos: { ...base }, lowSpec: low,
@@ -69,18 +70,24 @@ for (const low of [false, true]) {
     const p = lm.pos[k];
     if (!p || !p.every(Number.isFinite)) { fail(tag, 'falta ?en=' + k); continue; }
     const sx = p[0] + 25, sz = p[1] + 25;
+    const inf = lm.info.find((i) => i.key === k);
+    if (inf && Math.hypot(sx - inf.x, sz - inf.z) > inf.r) fail(tag, k, 'al llegar con ?en= no sale el aviso del lugar (queda a', Math.hypot(sx - inf.x, sz - inf.z).toFixed(0), 'm, radio', inf.r + ')');
     if (solids.some((r) => inside(sx, sz, r))) fail(tag, k, 'el punto de partida cae dentro de un sólido');
     const hit = buildings.find((b) => !world.isExcluded(b.cx, b.cz) && inside(sx, sz, b.p));
     if (hit) fail(tag, k, 'el punto de partida cae dentro de un edificio', hit.n || '(sin nombre)');
   }
-  // casas genéricas que quedan metidas dentro de un sólido nuevo
+  // edificios que quedan montados sobre un modelo nuevo (sus muros o las plazas del faro, del Sagrado Corazón y de La Perla)
+  const circ = (x, z, r) => { const o = []; for (let k = 0; k < 24; k++) o.push(x + Math.cos((k / 24) * Math.PI * 2) * r, z + Math.sin((k / 24) * Math.PI * 2) * r); return o; };
+  const areas = [...solids.map((r) => ({ r, what: 'sólido' })), { r: FORT, what: 'Fortín del Cerro' }, { r: circ(base.faro[0], base.faro[1], 17.5), what: 'plaza del faro' }, { r: circ(base.sagrado[0], base.sagrado[1], 12.8), what: 'plaza del Sagrado Corazón' }, { r: circ(base.perla[0], base.perla[1], 18), what: 'La Perla' }];
+  const overlaps = (a, b) => { for (let i = 0; i < a.length; i += 2) if (inside(a[i], a[i + 1], b)) return true; for (let i = 0; i < b.length; i += 2) if (inside(b[i], b[i + 1], a)) return true; return false; };
   let stuck = 0;
   for (const b of buildings) {
     if (world.isExcluded(b.cx, b.cz)) continue;
-    const r = solids.find((s) => inside(b.cx, b.cz, s));
-    if (r) { stuck++; if (stuck <= 8) console.log(' ', tag, 'edificio sin tapar dentro de un modelo nuevo:', b.n || '(sin nombre)', b.cx.toFixed(1), b.cz.toFixed(1)); }
+    const sp = b.p.map((v, i) => (i % 2 ? b.cz + (v - b.cz) * 0.95 : b.cx + (v - b.cx) * 0.95)); // un poco hacia adentro: tocar un borde no cuenta
+    const a = areas.find((q) => overlaps(sp, q.r));
+    if (a) { stuck++; console.log(' ', tag, 'edificio montado sobre', a.what + ':', b.n || '(sin nombre)', b.g ? 'genérico' : 'de OSM', b.cx.toFixed(1), b.cz.toFixed(1)); }
   }
-  if (stuck) fail(tag, stuck, 'edificios genéricos quedan dentro de los modelos nuevos');
+  if (stuck) fail(tag, stuck, 'edificios quedan montados sobre los modelos nuevos');
   // arma cada lugar, lo anima y cuenta
   const count = (g) => { let verts = 0, meshes = 0, nan = 0; g.updateMatrixWorld(true); g.traverse((m) => { if (!m.isMesh || m.userData.text) return; const pa = m.geometry.getAttribute('position'); verts += pa.count * (m.count || 1); meshes++; for (const v of pa.array) if (!Number.isFinite(v)) { nan++; break; } }); return { verts, meshes, nan }; };
   for (const [k, g] of Object.entries(models)) { const c = count(g); if (c.nan) fail(tag, k, 'NaN'); console.log(' ', tag, k, 'vértices', c.verts, 'mallas', c.meshes); }

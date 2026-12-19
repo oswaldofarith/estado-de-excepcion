@@ -37,7 +37,7 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) {
       if (obj) {
         obj.updateMatrixWorld(true);
         obj.traverse((m) => {
-          if (!m.isMesh || !m.geometry || m.userData.text) return;
+          if (!m.isMesh || !m.geometry || m.userData.text || m.renderOrder >= 3 || (m.material && m.material.blending === 2)) return; // sin letreros ni haces de luz
           if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
           const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
           if (b.isEmpty() || ![b.min.x, b.max.x, b.min.y, b.max.y].every(Number.isFinite)) return;
@@ -50,7 +50,7 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) {
     }
     const T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 6000);
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
-    const d = Math.max(28, S * k) * (innerWidth < innerHeight ? 1.6 : 1);
+    const d = Math.max(28, S * k) * (innerWidth < innerHeight ? 1.25 : 1);
     cam.position.set(cx + Math.cos(ang) * d * Math.cos(tilt), cy + d * Math.sin(tilt), cz + Math.sin(ang) * d * Math.cos(tilt));
     cam.lookAt(cx, cy, cz);
     g.renderer.render(g.scene, cam);
@@ -82,7 +82,7 @@ for (const size of ['pc', 'tel']) {
     if (!ok) continue;
     if (!STATIC.includes(key)) check(size, `se arma ${key}`, await waitFor(page, (k) => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === k); return s && s.obj; }, 40000, key));
     await waitFor(page, () => window.__gye.world.pending === 0, 60000);
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(5000); // que la cámara termine de llegar
     const st = await page.evaluate(([k, F]) => {
       const g = window.__gye, { i } = eval(F)(g, k), p = g.player.pos;
       return { d: Math.hypot(i.x - p.x, i.z - p.z), y: g.player.mesh.position.y, name: i.name };
@@ -104,8 +104,8 @@ for (const size of ['pc', 'tel']) {
     await page.evaluate(() => { const g = window.__gye; g.player.pos.x = 860; g.player.pos.z = -1250; });
     await waitFor(page, () => window.__gye.world.pending === 0, 60000);
     await page.waitForTimeout(2000);
-    fs.writeFileSync(`${out}/${size}-vista-penas.png`, await view(page, 'faro', 0.1, 0.3, 1, [880, 30, -1000, 520]));
-    fs.writeFileSync(`${out}/${size}-vista-puerto.png`, await view(page, 'thepoint', 0.2, 0.18, 1, [760, 60, -1620, 560]));
+    fs.writeFileSync(`${out}/${size}-vista-penas.png`, await view(page, 'faro', 0.1, 0.3, 1, [880, 30, -1000, 300]));
+    fs.writeFileSync(`${out}/${size}-vista-puerto.png`, await view(page, 'thepoint', 0.2, 0.18, 1, [760, 70, -1620, 330]));
     const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
   }
