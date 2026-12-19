@@ -55,7 +55,7 @@ export function pavedTest(r) {
   for (let i = 0; i < r.p.length; i += 2) { x0 = Math.min(x0, r.p[i]); x1 = Math.max(x1, r.p[i]); z0 = Math.min(z0, r.p[i + 1]); z1 = Math.max(z1, r.p[i + 1]); }
   for (const zn of ZONES) {
     if (zn.skip && zn.skip.test(n)) continue;
-    if (zn.minor && MAJOR.has(r.t)) continue; // las avenidas del borde (Domingo Comín, Quito) siguen de asfalto
+    if (zn.minor && (MAJOR.has(r.t) || r.t === 'service')) continue; // las avenidas del borde (Domingo Comín, Quito) y sus carriles laterales siguen de asfalto
     if (x1 < zn.box[0] || x0 > zn.box[2] || z1 < zn.box[1] || z0 > zn.box[3]) continue;
     zs.push(zn.p);
   }
