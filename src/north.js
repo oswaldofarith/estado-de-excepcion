@@ -25,6 +25,7 @@ import { Hospitals } from './hospitals.js';
 import { Monumentos } from './monumentos.js';
 import { Penas } from './penas.js';
 import { Multicomercio } from './multicomercio.js';
+import { Aurora } from './aurora.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -296,6 +297,8 @@ export class North {
     this.penas = new Penas(this, { sign, put, ccw });
     // el Edificio Multicomercio en Cuenca y Eloy Alfaro, con dos torres caídas y cercado como zona de desastre (multicomercio.js)
     this.multicomercio = new Multicomercio(this, { sign, put, ccw });
+    // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, sus muros, portadas y garitas (aurora.js)
+    this.aurora = new Aurora(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

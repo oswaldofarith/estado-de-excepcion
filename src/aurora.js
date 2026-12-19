@@ -1,0 +1,155 @@
+// La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas (arte original, formas simplificadas).
+// Cada etapa lleva su muro perimetral con las aberturas donde pasan sus calles y, en cada entrada desde la
+// calle pública, la portada con el nombre de la etapa, la pluma y la garita del guardia. Las casas las pone el
+// relleno de fachadas de build-chunks.mjs; los muros, entradas y puntos de partida vienen de
+// pipeline/aurora.mjs (data/places.json → aurora). Como en north.js, cada etapa se arma al acercarse y se
+// libera al alejarse; los muros son sólidos desde el inicio.
+import * as THREE from 'three';
+import { Builder, PRIM, M } from './geom.js';
+import { glowMat } from './fx.js';
+import { heightAt } from './terrain.js';
+import { obx, palm, lamp, twoSided } from './oeste.js';
+
+// muro, remate, letrero y piedra de la portada de cada urbanización
+const STYLE = {
+  vi: { wall: '#ece3cf', cap: '#b5653d', band: '#8a3b23', stone: '#e7dcc4', fg: '#fff6e8', urb: 'VILLA ITALIA' },
+  lr: { wall: '#f1eee6', cap: '#6f7d8c', band: '#2f4a6b', stone: '#e8e4da', fg: '#ffffff', urb: 'LA RIOJA' },
+};
+const DESC = {
+  vi: 'Urbanización de La Aurora (Daule), junto a la Av. León Febres Cordero: etapas cerradas con muro y garita, de nombres italianos.',
+  lr: 'Urbanización de La Aurora (Daule), a lo largo de la Av. La Rioja hasta su redondel: etapas cerradas con muro y garita, de nombres españoles.',
+};
+
+export class Aurora {
+  constructor(north, h) {
+    this.north = north; this.h = h;
+    const lm = north.lm, w = north.world, S = (north.places && north.places.aurora) || {};
+    this.S = S; this.w = w;
+    if (!S.etapas) return;
+    const info = (key, name, desc, x, z, r, extra = {}) => lm.info.push({ key, name, desc, r, x, z, ...extra });
+    // ?en= suma 25 m en x y z; se resta para caer justo en el punto
+    const pos = (keys, p) => { for (const k of keys) if (!lm.pos[k]) lm.pos[k] = [p[0] - 25, p[1] - 25]; };
+    const gatesOf = new Map();
+    for (const G of S.gates || []) {
+      if (!gatesOf.has(G.key)) gatesOf.set(G.key, []);
+      gatesOf.get(G.key).push(G);
+    }
+    for (const e of S.etapas) {
+      const st = STYLE[e.u] || STYLE.vi, urb = e.u === 'lr' ? 'La Rioja' : 'Villa Italia';
+      // el muro es sólido desde el inicio (aunque todavía no se vea), para que nadie lo atraviese de lejos
+      for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
+      const gs = gatesOf.get(e.key) || [];
+      for (const G of gs) {
+        const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
+        for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8);
+        // la garita
+        const gx = G.x + tx * (half + 3.2) - G.ox * 4, gz = G.z + tz * (half + 3.2) - G.oz * 4;
+        this.post(gx, gz, 3.2);
+      }
+      const vacia = e.calles < 40;
+      const desc = `Etapa ${e.n} de la urbanización ${urb}. ` + (vacia
+        ? 'En OpenStreetMap todavía no tiene calles ni casas: aquí es un lote cercado con su muro.'
+        : 'Calles cerradas con casas de dos pisos, su muro perimetral y la garita en la entrada.') + ' (El muro sigue el contorno de OSM y es aproximado.)';
+      info(e.key, `${e.n} (${urb})`, desc, e.c[0], e.c[1], Math.min(e.r, 260), { short: e.n });
+      if (S.spots && S.spots[e.key]) pos([e.key, e.key + (e.u === 'lr' ? 'larioja' : 'villaitalia')], S.spots[e.key]);
+      north.site('au-' + e.key, e.c[0], e.c[1], e.r, () => this.etapa(e, gs, st));
+    }
+    for (const u of ['vi', 'lr']) {
+      if (!S[u]) continue;
+      const name = u === 'lr' ? 'La Rioja' : 'Villa Italia', key = u === 'lr' ? 'larioja' : 'villaitalia';
+      info(key, `Urbanización ${name}`, DESC[u], S[u].c[0], S[u].c[1], 600, { short: name, big: true });
+      // la entrada principal más ancha de sus etapas con calles
+      const G = (S.gates || []).filter((g) => g.main && !g.via && g.lane == null && S.etapas.find((e) => e.key === g.key && e.u === u)).sort((a, b) => b.w - a.w)[0];
+      if (G) pos([key, u === 'lr' ? 'rioja' : 'italia'], [G.x + G.ox * 14, G.z + G.oz * 14]);
+    }
+    if (S.redondel) {
+      const [x, z] = S.redondel.c, r = S.redondel.r;
+      info('redondellarioja', 'Redondel La Rioja', 'El redondel de la Av. La Rioja con la Av. León Febres Cordero, en La Aurora: de aquí salen las etapas de La Rioja.', x, z, 120, { short: 'Redondel La Rioja' });
+      pos(['redondellarioja', 'redondel'], [x + r + 10, z]);
+      pos(['aurora', 'laaurora'], [x + r + 10, z]);
+      this.post(x, z, 5);
+      north.site('au-redondel', x, z, r + 10, () => this.redondel(x, z, r));
+    }
+  }
+
+  post(x, z, d) {
+    const r = d / 2;
+    this.north.solid(this.h.ccw([x - r, z - r, x + r, z - r, x + r, z + r, x - r, z + r]));
+  }
+  mesh(b) { return this.north.mesh(b); }
+  pack(g, b, gl) {
+    if (b && b.idx.length) g.add(this.mesh(b));
+    if (gl && gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
+    return g;
+  }
+
+  // ---------- una etapa: su muro y sus portadas ----------
+  etapa(e, gs, st) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder();
+    const W = e.w;
+    for (let i = 0; i + 3 < W.length; i += 4) {
+      const x1 = W[i], z1 = W[i + 1], x2 = W[i + 2], z2 = W[i + 3];
+      const L = Math.hypot(x2 - x1, z2 - z1);
+      if (L < 0.3) continue;
+      const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2, a = Math.atan2(z2 - z1, x2 - x1);
+      const y = Math.min(heightAt(x1, z1), heightAt(x2, z2), heightAt(mx, mz)) - 0.3;
+      obx(b, mx, y, mz, L + 0.25, 2.9, 0.25, a, st.wall);
+      obx(b, mx, y + 2.9, mz, L + 0.3, 0.14, 0.36, a, st.cap);
+    }
+    for (const G of gs) this.gate(g, b, gl, G, e, st);
+    return this.pack(g, b, gl);
+  }
+
+  // portada: pilares, viga con el nombre de la etapa, isla con las plumas y garita del guardia
+  gate(g, b, gl, G, e, st) {
+    const y = heightAt(G.x, G.z), tx = -G.oz, tz = G.ox, a = Math.atan2(tz, tx), half = G.w / 2 + 2;
+    for (const s of [-1, 1]) {
+      const x = G.x + tx * s * half, z = G.z + tz * s * half;
+      obx(b, x, y, z, 1.8, 5.4, 1.8, a, st.stone);
+      obx(b, x, y + 5.4, z, 2.2, 0.45, 2.2, a, st.band);
+      gl.addGeometry(PRIM.sphere, M(x, y + 6.1, z, 0.55, 0.55, 0.55), '#fff1c8');
+    }
+    // un pasaje entre dos etapas o hacia un lote sin calles no lleva portada de entrada, solo los pilares
+    if (G.via) return;
+    obx(b, G.x, y + 4.5, G.z, half * 2 + 1.8, 1.2, 1.1, a, st.band);
+    twoSided(g, this.h, e.n.toUpperCase(), Math.min(half * 2 - 1, 11), 1.0, { bg: st.band, fg: st.fg, sub: st.urb }, G.x, y + 5.1, G.z, G.ox, G.oz, 0.6);
+    // isla central con la pluma de entrada y la de salida
+    obx(b, G.x - G.ox * 4, y, G.z - G.oz * 4, 0.9, 0.25, 8, a + Math.PI / 2, '#c9c4b8');
+    for (const s of [-1, 1]) {
+      const bx = G.x + tx * s * 0.6 - G.ox * s * 2.5, bz = G.z + tz * s * 0.6 - G.oz * s * 2.5;
+      obx(b, bx, y, bz, 0.5, 1.1, 0.5, a, '#f2c230');
+      for (let k = 0; k < 4; k++) {
+        const u = s * (0.6 + k * 0.9 + 0.45);
+        obx(b, G.x + tx * u - G.ox * s * 2.5, y + 1.0, G.z + tz * u - G.oz * s * 2.5, 0.9, 0.12, 0.12, a, k % 2 ? '#ffffff' : '#d0342c');
+      }
+    }
+    // garita, a un lado y adentro, con su ventana hacia la calle y la luz encendida
+    const gx = G.x + tx * (half + 3.2) - G.ox * 4, gz = G.z + tz * (half + 3.2) - G.oz * 4, gy = heightAt(gx, gz);
+    obx(b, gx, gy, gz, 3.2, 2.8, 3.2, a, st.stone);
+    obx(b, gx, gy + 2.8, gz, 4, 0.35, 4, a, st.band);
+    obx(b, gx + G.ox * 1.62, gy + 1.1, gz + G.oz * 1.62, 2.2, 1, 0.06, a, '#9cc0d8');
+    gl.addGeometry(PRIM.box, M(gx, gy + 2.6, gz, 1, 0.12, 1), '#fff1c8');
+    // palmeras y faroles a los lados, del lado de afuera
+    for (const s of [-1, 1]) {
+      const x = G.x + tx * s * (half + 2.5) + G.ox * 3, z = G.z + tz * s * (half + 2.5) + G.oz * 3;
+      if (s < 0 || !G.main) palm(b, x, heightAt(x, z), z, 0.85);
+      else lamp(b, gl, x, heightAt(x, z), z, 4.5);
+    }
+  }
+
+  // ---------- Redondel La Rioja: el césped con palmeras y faroles ----------
+  redondel(x, z, r) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), y = heightAt(x, z);
+    const n = Math.max(6, Math.round((r * 2 * Math.PI) / 14));
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * Math.PI * 2, px = x + Math.cos(t) * (r - 3), pz = z + Math.sin(t) * (r - 3);
+      if (i % 2) palm(b, px, heightAt(px, pz), pz, 0.9);
+      else lamp(b, gl, px, heightAt(px, pz), pz, 5);
+    }
+    // monumento sencillo al centro: base y un letrero de dos caras
+    obx(b, x, y, z, 5, 0.8, 5, 0, '#d9d3c6');
+    obx(b, x, y + 0.8, z, 1.4, 4, 1.4, Math.PI / 4, '#2f4a6b');
+    twoSided(g, this.h, 'LA RIOJA', 5, 1.1, { bg: '#2f4a6b', fg: '#ffffff', sub: 'LA AURORA' }, x, y + 1.6, z, 1, 0, 1.05);
+    return this.pack(g, b, gl);
+  }
+}

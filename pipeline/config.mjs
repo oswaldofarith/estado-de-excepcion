@@ -59,7 +59,7 @@ export const KEEP = [
   { south: -2.0800, west: -79.9270, north: -2.0505, east: -79.8960 },
   // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, a lo largo de la Av. León Febres Cordero
   // y la Av. La Rioja, hasta el redondel donde se unen con la vía que baja de Metrópolis y La Joya
-  { south: -2.0650, west: -79.9420, north: -2.0440, east: -79.9250 },
+  { south: -2.0650, west: -79.9395, north: -2.0463, east: -79.9250 },
   // La Joya (Daule), donde baja el puente Guayaquil–Daule
   { lat: -2.0480, lon: -79.9140, r: 420 },
   // el oeste: Av. Barcelona, Monumental, Ciudad Deportiva, San Eduardo, la embajada, El Paraíso y los túneles

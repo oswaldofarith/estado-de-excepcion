@@ -21,6 +21,7 @@ import { ceibos } from './ceibos.mjs';
 import { costa } from './costa.mjs';
 import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
+import { aurora, auroraRings, AURORA_BOX } from './aurora.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -637,6 +638,11 @@ function fillSeg(a, b, half, v) {
 for (const s of roadSegs) fillSeg(s.a, s.b, s.w / 2 + (s.drive ? 1.2 : 0.3), 1);
 for (const a of occAreas) fillRing(a.ring, a.kind === 'water' || a.kind === 'pool' ? 4 : 2);
 for (const b of buildingsAll) fillRing(b, 3);
+// La Aurora: los muros de las etapas de Villa Italia y La Rioja se calculan aquí, antes del relleno de casas,
+// para que ninguna casa quede montada sobre un muro
+const auroraEtapas = auroraRings({ ways, wayRing });
+const auroraData = aurora({ rings: auroraEtapas, ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1 });
+for (const e of auroraData.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
 
 // ---------- parterres: el separador central de las avenidas divididas ----------
 // En OSM una avenida dividida son dos vías de un solo sentido, paralelas y con el mismo nombre.
@@ -875,7 +881,11 @@ const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) 
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
+// Villa Italia y La Rioja: casas de urbanización, de dos pisos y lotes parejos
+const [AU_X0, AU_Z1] = proj(AURORA_BOX.south, AURORA_BOX.west), [AU_X1, AU_Z0] = proj(AURORA_BOX.north, AURORA_BOX.east);
+PROFILES.urbanizacion = { lot: [8, 2], depth: [12, 3], tall: 0, lv: [2, 1], hi: [2, 1], pal: HOUSE };
 function profileFor(seg, z) {
+  if (seg.a[0] >= AU_X0 && seg.a[0] <= AU_X1 && z >= AU_Z0 && z <= AU_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (z > NORTH_Z) return null;
   if (TOWER_RE.test(seg.name)) return z < SAMANES_Z ? PROFILES.avenida : PROFILES.torres;
@@ -1581,6 +1591,8 @@ console.log('Hospitales:', Object.fromEntries(Object.entries(places.hospitals).f
 
 // Las Malvinas, la Isla Trinitaria y la Perimetral sur: piscinas, mercado, parques, Tres Bocas y el puente (pipeline/trinitaria.mjs)
 places.trinitaria = trinitaria({ ways, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+places.aurora = auroraData;
+console.log(`La Aurora: ${auroraData.etapas.length} etapas, ${auroraData.gates.length} entradas, ${auroraData.wallLen} m de muro${auroraData.notes.length ? ' — ' + auroraData.notes.join('; ') : ''}`);
 console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitaria.notes, 'ocultos:', places.trinitaria.hide.length);
 // el bosque de manglar alrededor de la Perimetral sur y la Trinitaria (máscara por chunk)
 {
