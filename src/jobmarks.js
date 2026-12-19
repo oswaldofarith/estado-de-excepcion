@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
 
-const COLORS = { pick: '#ffc21a', drop: '#2fd36b' };
+// pick: persona que espera; drop: llegada; mis: quien da una misión (missions.js); target: el carro a seguir
+const COLORS = { pick: '#ffc21a', drop: '#2fd36b', mis: '#ff4f9a', target: '#ff3b3b' };
 const v3 = new THREE.Vector3();
 
 // alfiler dibujado en un lienzo: se ve de frente desde cualquier ángulo de la cámara
@@ -62,8 +63,8 @@ export class JobMarks {
     this.arrow = null;
   }
 
-  bindArrow() {
-    this.arrow = document.getElementById('job-arrow');
+  bindArrow(id = 'job-arrow') {
+    this.arrow = document.getElementById(id);
     this.arrowIcon = this.arrow && this.arrow.querySelector('.ja-icon');
     this.arrowDist = this.arrow && this.arrow.querySelector('.ja-dist');
     this.arrowPoint = this.arrow && this.arrow.querySelector('.ja-point');
@@ -71,6 +72,7 @@ export class JobMarks {
 
   // kind 'pick': persona en (x, z); 'drop': zona de llegada de radio r. icon: texto para la flecha del borde
   show(kind, x, z, r = 3, icon = '') {
+    this.obj = null;
     this.kind = kind; this.x = x; this.z = z; this.r = r; this.icon = icon;
     this.y = heightAt(x, z);
     const c = COLORS[kind];
@@ -83,8 +85,12 @@ export class JobMarks {
     this.group.visible = true;
     if (this.arrow) { this.arrow.dataset.kind = kind; if (this.arrowIcon) this.arrowIcon.textContent = icon; }
   }
+  // la marca sigue a algo que se mueve (un carro: v.pos)
+  track(obj) { this.obj = obj; }
+  untrack() { this.obj = null; }
   hide() {
     this.kind = null;
+    this.obj = null;
     this.group.visible = false;
     if (this.arrow) this.arrow.classList.add('hidden');
   }
@@ -92,6 +98,10 @@ export class JobMarks {
   update(dt, camera, from) {
     if (!this.kind) return;
     this.t += dt;
+    if (this.obj && this.obj.pos) {
+      this.x = this.obj.pos.x; this.z = this.obj.pos.z; this.y = this.obj.y ?? heightAt(this.x, this.z);
+      this.group.position.set(this.x, this.y, this.z);
+    }
     const t = this.t, drop = this.kind === 'drop';
     // la flecha crece con la distancia de la cámara para que se lea igual de cerca que de lejos
     const cd = camera ? camera.position.distanceTo(v3.set(this.x, this.y, this.z)) : 60;
@@ -120,7 +130,7 @@ export class JobMarks {
   safeBox(W, H) {
     const touch = document.body.classList.contains('touch');
     let top = 90;
-    for (const id of ['place', 'job', 'corner', 'minimap', 'hint']) {
+    for (const id of ['place', 'job', 'mis', 'corner', 'minimap', 'hint']) {
       const el = document.getElementById(id);
       if (!el || el.classList.contains('hidden') || (id === 'hint' && !el.classList.contains('show'))) continue;
       const r = el.getBoundingClientRect();

@@ -63,6 +63,9 @@ export class Jobs {
   // ---------- J o el botón ----------
   toggle() {
     if (this.shift) return this.endShift('Dejaste el trabajo');
+    // durante una misión (missions.js) no se empieza un turno
+    const busy = this.blocked && this.blocked();
+    if (busy) { if (busy !== 'busy' && this.hud) this.hud.toast(`<b>Trabajos</b>${busy}`, 4); return; }
     const v = this.player && this.player.vehicle;
     const k = jobKind(v);
     if (!k) {
@@ -380,11 +383,14 @@ export class Jobs {
   placeTouch(touch, on) {
     const hint = document.getElementById('hint'), place = document.getElementById('place');
     if (!touch || !place || !place.getBoundingClientRect) {
-      if (this.placed) { this.panel.style.top = ''; if (hint) hint.style.top = ''; this.placed = false; }
+      if (this.placed) { this.panel.style.top = ''; if (hint) hint.style.top = ''; const mis = document.getElementById('mis'); if (mis) mis.style.top = ''; this.placed = false; }
       return;
     }
     let y = place.getBoundingClientRect().bottom + 8;
     if (on) { this.panel.style.top = Math.round(y) + 'px'; y = this.panel.getBoundingClientRect().bottom + 8; }
+    // el panel de la misión (missions.js) va en el mismo lugar
+    const mis = document.getElementById('mis');
+    if (mis && !mis.classList.contains('hidden')) { mis.style.top = Math.round(y) + 'px'; y = mis.getBoundingClientRect().bottom + 8; }
     if (hint) hint.style.top = Math.round(y) + 'px';
     this.placed = true;
   }

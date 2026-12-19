@@ -1,0 +1,227 @@
+// Prueba de las misiones con historia en un Chromium sin pantalla (computadora y teléfono):
+// empieza en Sauces 9, camina hasta Doña Fanny y abre la escena de diálogo (con capturas de los retratos),
+// la pasa con Enter (o tocando), sube al Deepal y juega las cinco misiones del primer capítulo llevando el
+// carro de un lugar a otro (la prueba lo traslada), con el seguimiento y la escapada de la camioneta gris.
+// Al final revisa el pago, que el avance quede guardado y que siga ahí al recargar la página.
+// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-missions.mjs capturas
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const out = process.argv[2] || 'capturas';
+fs.mkdirSync(out, { recursive: true });
+const base = process.env.BASE || 'http://localhost:4173/';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let fails = 0;
+const check = (size, name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`); };
+const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
+const start = async (page, tel, q) => {
+  await page.goto(base + q, { waitUntil: 'load' });
+  await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+  if (tel) await page.tap('#play'); else await page.click('#play');
+  await page.waitForTimeout(2500);
+};
+const talkOpen = (page) => page.evaluate(() => window.__gye.missions.talk.isOpen);
+const state = (page) => page.evaluate(() => {
+  const M = window.__gye.missions, a = M.active, st = a && a.m.steps[a.i];
+  return { mis: a ? a.m.id : null, step: st ? st.type : null, done: [...M.done], money: window.__gye.wallet.money, talk: M.talk.isOpen };
+});
+// lleva al jugador (en su carro, si va en uno) cerca de un lugar de la historia: primero a 45 m, espera
+// que carguen las calles, y después junto al lugar
+const goNear = async (page, place, off = 3) => {
+  for (const dist of [45, off]) {
+    await page.evaluate(([place, dist]) => {
+      const g = window.__gye, M = g.missions, p = M.places[place], P = g.player, v = P.vehicle;
+      const a = p.h + Math.PI; // hacia la calle
+      const x = p.x + Math.cos(a) * dist, z = p.z + Math.sin(a) * dist;
+      if (v) { v.pos.x = x; v.pos.z = z; v.vel.x = v.vel.z = 0; v.heading = p.h + Math.PI / 2; v.sync(); }
+      P.pos.x = x; P.pos.z = z;
+    }, [place, dist]);
+    if (dist > off) await waitFor(page, () => window.__gye.world.pending === 0, 60000);
+    await page.waitForTimeout(600);
+  }
+};
+// pasa la escena: unas líneas con Enter (o tocando) y el resto con «Saltar»
+const skip = async (page, tel, lines = 0) => {
+  for (let i = 0; i < lines * 2; i++) {
+    if (!(await talkOpen(page))) return;
+    if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+  }
+  if (!(await talkOpen(page))) return;
+  if (tel) await page.tap('#talk .tk-skip'); else await page.keyboard.press('Escape');
+  await waitFor(page, () => !window.__gye.missions.talk.isOpen, 4000);
+  await page.waitForTimeout(300);
+};
+// deja la línea actual escrita completa y saca una captura
+const shotLine = async (page, tel, file) => {
+  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter'); // completa la línea
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/${file}` });
+};
+
+for (const size of ['pc', 'tel']) {
+  const tel = size === 'tel';
+  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await start(page, tel, '?hora=16');
+  const pl = await page.evaluate(() => { const M = window.__gye.missions; return Object.fromEntries(Object.entries(M.places).map(([k, p]) => [k, { x: Math.round(p.x), z: Math.round(p.z), label: p.label, where: M.where(p) }])); });
+  check(size, 'los seis lugares de la historia', Object.keys(pl).length === 6, JSON.stringify(pl));
+  check(size, 'Doña Fanny espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('fanny'), 8000));
+  await page.waitForTimeout(5500);
+  await page.screenshot({ path: `${out}/${size}-0-inicio.png` });
+
+  // ---------- 1: Víveres ----------
+  await page.evaluate(() => { const g = window.__gye, p = g.missions.places.fanny, P = g.player; P.pos.x = p.x + Math.cos(p.h + Math.PI) * 7; P.pos.z = p.z + Math.sin(p.h + Math.PI) * 7; P.heading = p.h; });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${out}/${size}-1-fanny.png` });
+  await page.evaluate(() => { const g = window.__gye, p = g.missions.places.fanny, P = g.player; P.pos.x = p.x + Math.cos(p.h + Math.PI) * 2.5; P.pos.z = p.z + Math.sin(p.h + Math.PI) * 2.5; });
+  check(size, 'al llegar a Doña Fanny se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 6000));
+  check(size, 'la escena se ve', await page.evaluate(() => { const t = document.getElementById('talk'); return !!t && !t.classList.contains('hidden') && t.getBoundingClientRect().height > 300; }));
+  await page.waitForTimeout(1200);
+  const imgs = await page.evaluate(() => [...document.querySelectorAll('#talk .tk-fig:not(.hidden) img')].map((i) => ({ id: i.dataset.id, ok: i.complete && i.naturalWidth > 0 })));
+  check(size, 'los dos retratos cargan', imgs.length === 2 && imgs.every((i) => i.ok), JSON.stringify(imgs));
+  await shotLine(page, tel, `${size}-2-dialogo-fanny.png`);
+  check(size, 'el juego se pausa con la escena abierta', await page.evaluate(async () => { const v = window.__gye.daynight.hour; await new Promise((r) => setTimeout(r, 600)); return window.__gye.daynight.hour === v; }));
+  // siguiente línea: habla el protagonista
+  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  await shotLine(page, tel, `${size}-3-dialogo-tu.png`);
+  check(size, 'habla el protagonista a la izquierda', await page.evaluate(() => document.querySelector('#talk .tk-left').classList.contains('on') && document.querySelector('#talk .tk-box').dataset.side === 'left'));
+  // pasa todas las líneas una por una
+  for (let i = 0; i < 20 && (await talkOpen(page)); i++) {
+    if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+    if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+  }
+  let s = await state(page);
+  check(size, 'misión 1: primer paso, subir al carro', s.mis === 'viveres' && s.step === 'car', JSON.stringify(s));
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/${size}-4-panel.png` });
+  // sube al Deepal
+  await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
+  await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
+  if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
+  check(size, 'sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 6000));
+  s = await state(page);
+  check(size, 'misión 1: ahora a la Alborada', s.step === 'goto', JSON.stringify(s));
+  await goNear(page, 'charo', 5);
+  check(size, 'llega donde Doña Charo: escena final', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(600);
+  await shotLine(page, tel, `${size}-5-charo.png`);
+  await skip(page, tel, 1);
+  s = await state(page);
+  check(size, 'misión 1 cumplida y pagada', s.done.includes('viveres') && s.money >= 19.99, JSON.stringify(s));
+
+  // ---------- 2: El motorizado ----------
+  await goNear(page, 'kleber', 5);
+  check(size, 'misión 2: Kléber', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(600);
+  await shotLine(page, tel, `${size}-6-kleber.png`);
+  await skip(page, tel);
+  s = await state(page);
+  check(size, 'misión 2: llevar a Kléber', s.mis === 'motorizado' && s.step === 'deliver', JSON.stringify(s));
+  await goNear(page, 'lalo', 5);
+  check(size, 'misión 2: llega a la Bahía', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(600);
+  await shotLine(page, tel, `${size}-7-lalo.png`);
+  await skip(page, tel);
+  s = await state(page);
+  check(size, 'misión 2 cumplida', s.done.includes('motorizado'), JSON.stringify(s));
+
+  // ---------- 3: La camioneta gris ----------
+  await goNear(page, 'karina', 5);
+  check(size, 'misión 3: Karina', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(600);
+  await shotLine(page, tel, `${size}-8-karina.png`);
+  await skip(page, tel);
+  check(size, 'aparece la camioneta gris', await waitFor(page, () => { const a = window.__gye.missions.active; return !!(a && a.target); }, 12000));
+  await page.waitForTimeout(4000);
+  // se pone detrás de la camioneta a 45 m y deja pasar el tiempo del seguimiento
+  const follow = async (dist, secs) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < secs * 1000) {
+      const st = await page.evaluate((dist) => {
+        const g = window.__gye, a = g.missions.active, T = a && a.target, v = g.player.vehicle;
+        if (!T || !v) return null;
+        const h = T.heading;
+        v.pos.x = T.pos.x - Math.cos(h) * dist; v.pos.z = T.pos.z - Math.sin(h) * dist; v.heading = h; v.vel.x = T.vel.x; v.vel.z = T.vel.z; v.sync();
+        return { step: a.m.steps[a.i].type, p: a.st.p || 0 };
+      }, dist);
+      if (!st || st.step === 'talk' || (await talkOpen(page))) return;
+      await page.waitForTimeout(250);
+    }
+  };
+  await page.evaluate(() => { const a = window.__gye.missions.active; a.st.got = a.m.steps[a.i].time - 6; });
+  await follow(45, 3);
+  await page.screenshot({ path: `${out}/${size}-9-seguir.png` });
+  check(size, 'el panel muestra el seguimiento', await page.evaluate(() => !document.getElementById('mis').classList.contains('hidden') && /camioneta/.test(document.getElementById('mis').textContent)), await page.textContent('#mis'));
+  await follow(45, 12);
+  check(size, 'escena a mitad de la misión', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(400);
+  await shotLine(page, tel, `${size}-10-escena.png`);
+  await skip(page, tel);
+  s = await state(page);
+  check(size, 'misión 3: la camioneta escapa', s.step === 'chase', JSON.stringify(s));
+  await page.evaluate(() => { const a = window.__gye.missions.active; a.st.got = a.m.steps[a.i].need - 3; });
+  await follow(18, 2);
+  await page.screenshot({ path: `${out}/${size}-11-escapa.png` });
+  await follow(18, 10);
+  check(size, 'misión 3: la policía la detiene', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(600);
+  // la línea de la sargento Vera
+  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+  await page.waitForTimeout(100);
+  if (tel) await page.tap('#talk .tk-box'); else await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  await shotLine(page, tel, `${size}-12-vera.png`);
+  await skip(page, tel);
+  s = await state(page);
+  check(size, 'misión 3 cumplida', s.done.includes('camioneta'), JSON.stringify(s));
+
+  // ---------- 4: La denuncia ----------
+  await goNear(page, 'lalo', 5);
+  check(size, 'misión 4: Don Lalo', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await skip(page, tel);
+  await goNear(page, 'upc', 5);
+  check(size, 'misión 4: llega a la UPC', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(600);
+  await skip(page, tel);
+  s = await state(page);
+  check(size, 'misión 4 cumplida', s.done.includes('denuncia'), JSON.stringify(s));
+
+  // ---------- 5: Antes del toque de queda (empieza sola) ----------
+  check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(500);
+  await shotLine(page, tel, `${size}-13-narrador.png`);
+  await skip(page, tel);
+  await goNear(page, 'fanny', 5);
+  check(size, 'misión 5: vuelve donde Doña Fanny', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(400);
+  await skip(page, tel);
+  s = await state(page);
+  check(size, 'capítulo terminado', s.done.length === 5 && !s.mis, JSON.stringify(s));
+  check(size, 'pagos de las cinco misiones', s.money >= 5 + 15 + 20 + 40 + 25 + 30 + 20 - 0.01, '$' + s.money);
+  await page.screenshot({ path: `${out}/${size}-14-final.png` });
+
+  // ---------- avance guardado ----------
+  const saved = await page.evaluate(() => { const k = Object.keys(localStorage).join(','); return { k, mis: localStorage.getItem('estado-de-excepcion.misiones'), part: localStorage.getItem('estado-de-excepcion.partida') }; });
+  check(size, 'el avance se guarda', /viveres/.test((saved.mis || '') + (saved.part || '')), saved.k);
+  await start(page, tel, '?hora=16');
+  const after = await page.evaluate(() => [...window.__gye.missions.done]);
+  check(size, 'al recargar sigue el avance', after.length === 5, JSON.stringify(after));
+
+  // ---------- ?mision=3 para probar ----------
+  await start(page, tel, '?en=-1300,-6850&mision=3');
+  check(size, '?mision=3 empieza en la tercera', await page.evaluate(() => window.__gye.missions.next.id === 'camioneta'));
+
+  check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+await browser.close();
+console.log(fails ? `\n${fails} fallas` : '\nTodo bien');
+process.exit(fails ? 1 : 0);

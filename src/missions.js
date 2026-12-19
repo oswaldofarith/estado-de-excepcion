@@ -1,0 +1,516 @@
+// Misiones con historia (story.js): el primer capítulo, «La vacuna», cinco misiones en cadena por Guayaquil.
+//
+// La persona que da la siguiente misión espera en la vereda con el brazo en alto, marcada con un 💬 rosado
+// en la calle, en el minimapa y en el mapa grande. Al llegar a su lado (a pie, o detenido en un carro si la
+// misión lo pide) se abre la escena de diálogo (talk.js) y empieza la misión: los pasos se ven en el panel
+// de arriba, con el destino marcado como en los trabajos (jobmarks.js). Al cumplirla, otra escena y el pago.
+// Si falla, la persona vuelve a esperarte en el mismo lugar para intentarlo de nuevo.
+//
+// Mientras haces una misión no se puede empezar un turno de trabajo (jobs.js), y al revés.
+// El avance (qué misiones terminaste) se guarda con save() / load(), que main.js conecta con la partida.
+// ?mision=3 empieza directo en la tercera misión (para probar), sin leer ni guardar el avance.
+import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
+import './carmodels.js';
+import { heightAt } from './terrain.js';
+import { edgesNear } from './graph.js';
+import { JobMarks } from './jobmarks.js';
+import { money$ } from './economy.js';
+import { CHARACTERS, PLACES, MISSIONS } from './story.js';
+import { Talk, escapeHTML } from './talk.js';
+
+// la camioneta gris de la historia: una Hilux doble cabina gris oscuro
+CAR_TYPES.mis_gris = { ...CAR_TYPES.m_toyota_hilux, paint: '#5d6166', tag: 'camioneta gris' };
+
+const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
+const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const nameOf = (id) => (CHARACTERS[id] ? CHARACTERS[id].name : '');
+const MIS_COLOR = '#ff4f9a';
+
+export class Missions {
+  constructor({ scene, world, traffic, police, jobs, wallet, hud, camera }) {
+    Object.assign(this, { scene, world, traffic, police, jobs, wallet, hud, camera });
+    this.talk = new Talk();
+    this.marks = new JobMarks(scene);
+    this.marks.bindArrow('mis-arrow');
+    this.panel = document.getElementById('mis');
+    this.places = {};
+    this.done = new Set();
+    this.active = null; // { m, i (paso), st (estado del paso), veh, target, t }
+    this.people = new Map(); // lugar → persona en la vereda
+    this.armed = true; // se vuelve a armar al alejarse de la persona (después de fallar o salir de la escena)
+    this.flashCool = 0;
+    this.pending = null; // misión automática que empieza en un momento
+    this.onProgress = null; // main.js: guardar la partida
+    this.test = false;
+    const q = new URLSearchParams(location.search).get('mision');
+    if (q) {
+      const n = Math.max(1, Math.min(MISSIONS.length, parseInt(q, 10) || 1));
+      for (let i = 0; i < n - 1; i++) this.done.add(MISSIONS[i].id);
+      this.test = true;
+    }
+    this.resolve();
+    // los trabajos no empiezan durante una misión
+    if (jobs) jobs.blocked = () => (this.active ? 'Termina primero la misión que estás haciendo.' : this.talk.isOpen ? 'busy' : '');
+  }
+
+  // ---------- avance (partida guardada) ----------
+  save() { return { v: 1, done: MISSIONS.filter((m) => this.done.has(m.id)).map((m) => m.id) }; }
+  load(d) {
+    if (this.test || !d || d.v !== 1 || !Array.isArray(d.done)) return;
+    for (const id of d.done) if (MISSIONS.some((m) => m.id === id)) this.done.add(id);
+  }
+  get next() { return MISSIONS.find((m) => !this.done.has(m.id)) || null; }
+  get finished() { return MISSIONS.every((m) => this.done.has(m.id)); }
+
+  // ---------- lugares de la historia: veredas reales (jobspots.json) ----------
+  spotNear(x, z, minD = 0, maxD = 400, want = 0) {
+    const data = this.jobs && this.jobs.data;
+    if (!data) return null;
+    let best = null, bd = Infinity;
+    for (const s of data.spots) {
+      const d = Math.hypot(s[0] - x, s[1] - z);
+      if (d < minD || d > maxD) continue;
+      const e = Math.abs(d - want);
+      if (e < bd) { bd = e; best = s; }
+    }
+    return best && { x: best[0], z: best[1], h: best[2] / 100, street: data.names[best[3]] || '' };
+  }
+  resolve() {
+    const P = this.places;
+    const posts = (this.police && this.police.posts) || [];
+    const home = posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9');
+    for (const [id, d] of Object.entries(PLACES)) {
+      let sp = null;
+      if (d.home) {
+        const hx = home ? home.x : -1338.6, hz = home ? home.z : -6879.7;
+        sp = this.spotNear(hx, hz, d.min, d.max, 40) || this.spotNear(hx, hz, 0, 200, 40);
+      } else if (d.at) sp = this.spotNear(d.at[0], d.at[1], 0, 300, 0);
+      else if (d.near && P[d.near]) sp = this.spotNear(P[d.near].x, P[d.near].z, d.min, d.max, 35);
+      else if (d.post) {
+        // el puesto policial con calle más cercano a la Bahía, a más de min metros
+        let best = null, bd = Infinity;
+        for (const p of posts) {
+          const q = p.r || p.street;
+          if (p.k !== 'upc' || !q || !p.b) continue;
+          const dd = Math.hypot(p.x - d.from[0], p.z - d.from[1]);
+          if (dd < d.min || dd >= bd) continue;
+          bd = dd; best = p;
+        }
+        if (best) {
+          // en la vereda del puesto, mirando hacia la calle
+          const q = best.r || best.street, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
+          const x = q.x + nx * s * (q.w / 2 + 1.6), z = q.z + nz * s * (q.w / 2 + 1.6);
+          sp = { x, z, h: Math.atan2(best.b.z - z, best.b.x - x), street: q.st || '', name: best.n ? 'UPC ' + best.n : 'UPC' };
+        }
+      }
+      if (sp) P[id] = { ...sp, id, who: d.who, label: sp.name || d.label };
+    }
+  }
+  where(p) {
+    const sec = this.hud && this.hud.sectors ? this.hud.sectors.at(p.x, p.z) : '';
+    return [p.street, sec].filter(Boolean).join(', ');
+  }
+
+  // ---------- personas en la vereda ----------
+  wanted() {
+    // quién tiene que estar parado en cada lugar ahora
+    const w = new Map();
+    const a = this.active;
+    if (!a) {
+      const m = this.next;
+      if (m && !m.auto && this.places[m.start]) w.set(m.start, 'giver');
+    } else {
+      const st = a.m.steps[a.i];
+      if (st && st.to && this.places[st.to] && this.places[st.to].who) w.set(st.to, 'wait');
+      // en la escena final, quien habla sigue ahí
+    }
+    return w;
+  }
+  syncPeople(px, pz) {
+    const want = this.wanted();
+    for (const [pid, p] of this.people) {
+      const role = want.get(pid);
+      const pl = this.places[pid];
+      const far = !pl || Math.hypot(pl.x - px, pl.z - pz) > 430;
+      if (role !== p.role || far) { this.removePerson(p); this.people.delete(pid); }
+    }
+    for (const [pid, role] of want) {
+      if (this.people.has(pid)) continue;
+      const pl = this.places[pid];
+      if (!pl || Math.hypot(pl.x - px, pl.z - pz) > 360) continue;
+      const c = CHARACTERS[pl.who];
+      const g = makePerson(Math.random, { ...(c && c.npc), hail: role === 'giver', scale: 1.06 });
+      g.position.set(pl.x, heightAt(pl.x, pl.z), pl.z);
+      g.rotation.y = -(pl.h + Math.PI);
+      this.scene.add(g);
+      this.people.set(pid, { g, role, t: Math.random() * 6, x: pl.x, z: pl.z });
+    }
+  }
+  removePerson(p) {
+    if (!p || !p.g) return;
+    this.scene.remove(p.g);
+    p.g.userData.body.geometry.dispose();
+    if (p.g.userData.arm) p.g.userData.arm.geometry.dispose();
+    p.g = null;
+  }
+  animatePeople(dt, px, pz) {
+    for (const p of this.people.values()) {
+      if (!p.g) continue;
+      p.t += dt;
+      animatePerson(p.g, 0, dt);
+      const arm = p.g.userData.arm;
+      if (arm) arm.rotation.x = Math.sin(p.t * 6) * 0.45;
+      p.g.children[0].position.y = Math.max(0, Math.sin(p.t * 5)) * 0.05;
+      // mira hacia ti cuando te acercas
+      const d = Math.hypot(px - p.x, pz - p.z);
+      if (d < 30 && d > 0.5) p.g.rotation.y = -Math.atan2(pz - p.z, px - p.x);
+    }
+  }
+
+  // ---------- cada cuadro ----------
+  update(dt, player) {
+    this.player = player;
+    if (this.talk.isOpen) return;
+    const px = player.pos.x, pz = player.pos.z;
+    if (!this.places.fanny) this.resolve();
+    this.syncPeople(px, pz);
+    this.animatePeople(dt, px, pz);
+    this.flashCool -= dt;
+    if (this.pending) { this.pending.t -= dt; if (this.pending.t <= 0) { const m = this.pending.m; this.pending = null; this.begin(m); } }
+    if (this.active) this.step(dt, player);
+    else this.idle(dt, player);
+    this.paintPanel();
+    if (this.marks.kind) this.marks.update(dt, this.camera, player.pos);
+  }
+
+  idle(dt, player) {
+    const m = this.next;
+    if (!m || m.auto || this.pending) { this.marks.hide(); return; }
+    const pl = this.places[m.start];
+    if (!pl) { this.marks.hide(); return; }
+    if (this.marks.kind !== 'mis' || this.marks.x !== pl.x) this.marks.show('mis', pl.x, pl.z, 2, '💬');
+    const v = player.vehicle;
+    const d = Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z);
+    if (d > 16) this.armed = true;
+    if (!this.armed) return;
+    const reach = v ? d < 11 && v.absSpeed < 2.5 : d < 4.5;
+    if (!reach) return;
+    if (this.jobs && this.jobs.shift) return this.say(`Deja el turno de trabajo (${this.touch() ? 'toca «Dejar»' : 'J'}) para hablar con ${nameOf(pl.who)}`);
+    if (m.car && (!v || v.dead)) return this.say(`${nameOf(pl.who)} necesita que vengas en un carro`);
+    this.begin(m);
+  }
+  say(t, secs = 3) { if (this.flashCool <= 0 && this.hud) { this.hud.flash(t, secs); this.flashCool = secs; } }
+  touch() { return document.body.classList.contains('touch'); }
+
+  // empieza una misión: la escena de entrada y después el primer paso
+  begin(m) {
+    const v = this.player.vehicle;
+    this.active = { m, i: -1, veh: m.car ? v : null, t: 0, late: false };
+    if (v && m.car) v.vel.x = v.vel.z = 0;
+    this.armed = false;
+    this.marks.hide();
+    this.talk.open(m.intro, { title: m.title, done: () => this.nextStep() });
+  }
+  nextStep() {
+    const a = this.active;
+    if (!a) return;
+    a.i++;
+    a.st = { t: 0 };
+    const st = a.m.steps[a.i];
+    if (!st) return this.complete();
+    if (st.type === 'talk') return this.talk.open(st.lines, { title: a.m.title, done: () => this.nextStep() });
+    if (st.type === 'follow' || st.type === 'chase') this.ensureTarget(st);
+    if (st.to) {
+      const pl = this.places[st.to];
+      if (!pl) return this.fail('No encontré el lugar en el mapa.');
+      this.marks.show('drop', pl.x, pl.z, 9, '🏁');
+      if (this.hud) this.hud.setDest({ x: pl.x, z: pl.z, name: pl.label, job: true, mis: true, look: 'drop' });
+    }
+    if (st.type === 'car') this.marks.hide();
+    if (st.text && this.hud) this.hud.toast(`<b>💬 ${escapeHTML(a.m.title)}</b>${escapeHTML(st.text)}${st.to ? ' · ' + escapeHTML(this.where(this.places[st.to]) || this.places[st.to].label) : ''}`, 5);
+  }
+
+  alive(v) { return !!v && this.traffic.vehicles.includes(v); }
+  // la camioneta gris del paso: si aún no hay calles cargadas cerca, se vuelve a intentar en el próximo cuadro
+  ensureTarget(st) {
+    const a = this.active;
+    if (!a.target || !this.alive(a.target)) a.target = this.spawnTarget();
+    if (!a.target) return false;
+    a.target.keep = true;
+    if (st.type === 'chase') { a.target.rush = 1.55; a.target.flee = this.player.pos; }
+    this.marks.show('target', a.target.pos.x, a.target.pos.z, 2, '🚙');
+    this.marks.track(a.target);
+    return true;
+  }
+
+  // la camioneta gris sale por una calle cercana, alejándose de ti
+  spawnTarget() {
+    const p = this.player.pos;
+    let best = null, bs = -Infinity;
+    for (const e of edgesNear(p.x, p.z, 110)) {
+      if (!e.drive || e.steps || e.t === 'service' || e.len < 14) continue;
+      const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2, d = Math.hypot(mx - p.x, mz - p.z);
+      if (d < 30 || d > 95) continue;
+      if (this.world.elev && this.world.elev.near(mx, mz)) continue;
+      const s = -Math.abs(d - 55) + (e.major ? 15 : 0) + Math.random() * 10;
+      if (s > bs) { bs = s; best = e; }
+    }
+    if (!best) return null;
+    const e = best;
+    // hacia el extremo más lejano de ti (si es de una sola vía, en su sentido)
+    const away = Math.hypot(e.b.x - p.x, e.b.z - p.z) > Math.hypot(e.a.x - p.x, e.a.z - p.z);
+    const fwd = e.oneway || away;
+    const from = fwd ? e.a : e.b, to = fwd ? e.b : e.a;
+    const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
+    const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
+    const x = from.x + dx * 0.5 - (dz / l) * lane, z = from.z + dz * 0.5 + (dx / l) * lane;
+    // que no aparezca encima de otro carro
+    for (const o of this.traffic.vehicles) if (o !== this.player.vehicle && Math.hypot(o.pos.x - x, o.pos.z - z) < 8) this.traffic.removeVehicle(o);
+    const v = new Vehicle(this.world, 'mis_gris', x, z, Math.atan2(dz, dx));
+    v.driver = 'ai';
+    v.ai = { from, to, edge: e, lane, speed: 7, stuck: 0 };
+    v.keep = true;
+    v.story = true;
+    this.traffic.pickNext(v);
+    this.traffic.addVehicle(v);
+    return v;
+  }
+  releaseTarget() {
+    const a = this.active, v = a && a.target;
+    if (!v) return;
+    v.keep = false; v.rush = 0; v.flee = null;
+    this.marks.untrack();
+    a.target = null;
+  }
+
+  step(dt, player) {
+    const a = this.active, st = a.m.steps[a.i];
+    if (!st) return;
+    const s = a.st;
+    s.t += dt;
+    const v = player.vehicle;
+    const px = player.pos.x, pz = player.pos.z;
+    // con alguien a bordo: si el carro queda destrozado, se acaba la misión
+    if (a.m.who && a.veh && a.veh.dead) return this.fail(`El carro quedó destrozado y ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'se bajaron' : 'se bajó'}.`);
+    if (a.m.who && a.veh && !this.alive(a.veh)) return this.fail('Dejaste el carro muy lejos.');
+    if (a.m.who && a.veh && v !== a.veh) {
+      if (!s.warn) { s.warn = true; this.say(`${this.whoText(a.m)} te ${a.m.who.length > 1 ? 'esperan' : 'espera'} en el carro`, 3); }
+    } else s.warn = false;
+    // si te alejas del carro, una flecha te lleva de vuelta
+    const away = a.m.who && a.veh && v !== a.veh;
+    if (away) { if (this.marks.kind !== 'pick' || s.backMark !== a.veh) { this.marks.show('pick', a.veh.pos.x, a.veh.pos.z, 2, '🚗'); this.marks.track(a.veh); s.backMark = a.veh; } }
+    else if (s.backMark) { s.backMark = null; this.marks.untrack(); this.nextMarks(); }
+
+    if (st.type === 'car') {
+      if (v && !v.dead) { if (a.m.car !== false) a.veh = v; return this.nextStep(); }
+      return;
+    }
+    if (st.type === 'goto' || st.type === 'deliver') {
+      const pl = this.places[st.to];
+      const d = Math.hypot(pl.x - px, pl.z - pz);
+      s.d = d;
+      if (st.limit) {
+        s.left = st.limit - s.t;
+        if (s.left <= 0 && !a.late) {
+          a.late = true;
+          if (!st.soft) return this.fail('Se acabó el tiempo.');
+          this.say('Ya empezó el toque de queda: llega igual, con cuidado', 4);
+        }
+      }
+      const inCar = v && (st.type !== 'deliver' || v === a.veh);
+      const arrived = inCar ? d < 13 && v.absSpeed < 2 : st.type === 'goto' && !v && d < 5;
+      if (arrived) {
+        if (v) v.vel.x = v.vel.z = 0;
+        this.clearDest();
+        return this.nextStep();
+      }
+      return;
+    }
+    if (st.type === 'follow' || st.type === 'chase') {
+      if (!a.target) {
+        if (this.ensureTarget(st)) s.t = 0;
+        else { if (s.t > 8) return this.fail('La camioneta gris se perdió entre el tráfico.'); return; }
+      }
+      const T = a.target;
+      if (!this.alive(T)) return this.fail('La camioneta gris se perdió de vista.');
+      const d = Math.hypot(T.pos.x - px, T.pos.z - pz);
+      s.d = d;
+      if (T === v) return this.fail('No te metas con los de la camioneta: eso le toca a la Policía.');
+      if (T.dead) { T.driver = null; T.ai = null; }
+      if (st.type === 'follow') {
+        if (d < st.near) {
+          s.close = (s.close || 0) + dt;
+          this.say('¡Muy cerca! Si te pegas, te van a ver', 1.5);
+          if (s.close > 4) return this.fail('Te acercaste demasiado y los de la camioneta te vieron.');
+        } else s.close = Math.max(0, (s.close || 0) - dt * 0.5);
+        if (d > st.far) {
+          s.lost = (s.lost || 0) + dt;
+          this.say('¡La estás perdiendo! Acércate un poco', 1.5);
+          if (s.lost > 9) return this.fail('Le perdiste el rastro a la camioneta gris.');
+        } else s.lost = 0;
+        if (d >= st.near && d <= st.far && v) s.got = (s.got || 0) + dt;
+        s.p = Math.min(1, (s.got || 0) / st.time);
+        if (s.p >= 1) {
+          // se detiene un momento frente a un local: la escena
+          T.vel.x = T.vel.z = 0; if (T.ai) T.ai.speed = 0;
+          if (v) { v.vel.x *= 0.2; v.vel.z *= 0.2; }
+          return this.nextStep();
+        }
+      } else {
+        if (d < st.near) s.got = (s.got || 0) + dt;
+        s.p = Math.min(1, (s.got || 0) / st.need);
+        if (d > st.lost && s.t > 3) return this.fail('La camioneta gris se escapó. La Policía sigue buscándola.');
+        if (d > st.near * 1.6) this.say('¡No la pierdas de vista!', 1.5);
+        if (s.t > st.limit) return this.fail('La camioneta gris se escapó. La Policía sigue buscándola.');
+        if (s.p >= 1 || T.dead) {
+          // los patrulleros le cierran el paso: la camioneta se detiene
+          T.driver = null; T.ai = null; T.rush = 0; T.flee = null;
+          T.vel.x *= 0.15; T.vel.z *= 0.15;
+          if (v) { v.vel.x *= 0.2; v.vel.z *= 0.2; }
+          this.releaseTarget();
+          return this.nextStep();
+        }
+      }
+    }
+  }
+  // vuelve a poner la marca del paso actual (después de la flecha hacia tu carro)
+  nextMarks() {
+    const a = this.active, st = a && a.m.steps[a.i];
+    if (!st) return;
+    if (st.to) { const pl = this.places[st.to]; this.marks.show('drop', pl.x, pl.z, 9, '🏁'); }
+    else if (a.target) { this.marks.show('target', a.target.pos.x, a.target.pos.z, 2, '🚙'); this.marks.track(a.target); }
+    else this.marks.hide();
+  }
+  whoText(m) {
+    const n = (m.who || []).map(nameOf);
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0] || '';
+  }
+  clearDest() { if (this.hud && this.hud.dest && this.hud.dest.mis) this.hud.setDest(null); }
+
+  complete() {
+    const a = this.active, m = a.m;
+    this.marks.hide();
+    this.clearDest();
+    const lines = [...(a.late ? m.outroLate || [] : m.outroOnTime || []), ...(m.outro || [])];
+    this.talk.open(lines, {
+      title: m.title,
+      done: () => {
+        this.releaseTarget();
+        this.active = null;
+        this.done.add(m.id);
+        const amount = m.pay + (m.bonus && !a.late ? m.bonus : 0);
+        if (amount) this.wallet.add(amount);
+        if (this.onProgress && !this.test) this.onProgress();
+        const nx = this.next;
+        const extra = m.bonus && !a.late ? ` (con ${money$(m.bonus)} de bono por llegar a tiempo)` : '';
+        let tail = '';
+        if (!nx) tail = 'Terminaste el primer capítulo. ¡Gracias por jugar!';
+        else if (nx.auto) tail = '';
+        else tail = `Siguiente: busca a ${nameOf(this.places[nx.start] && this.places[nx.start].who)} (💬 en el mapa).`;
+        if (this.hud) this.hud.toast(`<b>💬 Misión cumplida · +${money$(amount)}</b>${escapeHTML(m.title)}${extra}. ${tail}`, 7);
+        if (nx && nx.auto) this.pending = { m: nx, t: 2.5 };
+      },
+    });
+  }
+
+  fail(why) {
+    const a = this.active;
+    if (!a) return;
+    const m = a.m;
+    if (a.target) {
+      const T = a.target;
+      T.rush = 0; T.flee = null; T.keep = false;
+      this.marks.untrack();
+    }
+    this.marks.hide();
+    this.clearDest();
+    this.active = null;
+    this.armed = false;
+    const giver = !m.auto && this.places[m.start] ? nameOf(this.places[m.start].who) : '';
+    const again = m.auto ? 'Vuelve a intentarlo: empieza de nuevo en un momento.' : `${giver} te espera donde mismo para intentarlo otra vez.`;
+    if (this.hud) this.hud.toast(`<b>💬 Misión fallida</b>${escapeHTML(why)} ${again}`, 7);
+    if (m.auto) this.pending = { m, t: 6 };
+  }
+
+  // ---------- panel de arriba ----------
+  paintPanel() {
+    const el = this.panel;
+    if (!el) return;
+    const a = this.active, st = a && a.m.steps[a.i];
+    const on = !!(a && st && st.type !== 'talk');
+    el.classList.toggle('hidden', !on);
+    document.body.classList.toggle('mis-on', on);
+    if (!on) return;
+    this.pt = (this.pt || 0) + 1;
+    if (this.pt % 6) return;
+    const s = a.st || {};
+    let task = st.text || '', meta = '', bar = -1;
+    if (st.to && this.places[st.to]) meta = fmtD(s.d ?? 0);
+    if (s.left !== undefined && st.limit) meta += (meta ? ' · ' : '') + (s.left > 0 ? `⏱ ${fmtT(s.left)}` : 'fuera de hora');
+    if (st.type === 'follow' || st.type === 'chase') {
+      meta = s.d !== undefined ? `A ${fmtD(s.d)} de la camioneta` : '';
+      bar = s.p || 0;
+      if (st.type === 'chase') meta += ` · ⏱ ${fmtT(st.limit - s.t)}`;
+      else meta += s.d < st.near ? ' · ¡muy cerca!' : s.d > st.far ? ' · ¡muy lejos!' : ' · bien';
+    }
+    if (a.m.who && a.veh && this.player.vehicle !== a.veh) task = `Vuelve al carro: ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'esperan' : 'espera'} adentro`;
+    const html = `<b>💬 ${escapeHTML(a.m.title)}</b><span class="task">${escapeHTML(task)}</span>${meta ? `<span class="meta">${escapeHTML(meta)}</span>` : ''}${bar >= 0 ? `<span class="bar"><i style="width:${Math.round(bar * 100)}%"></i></span>` : ''}`;
+    if (html !== this.lastHTML) { this.lastHTML = html; el.innerHTML = html; }
+    el.classList.toggle('late', !!(st.limit && s.left !== undefined && s.left < 60) || (st.type === 'follow' && (s.d < st.near || s.d > st.far)));
+  }
+
+  // ---------- minimapa y mapa grande ----------
+  markPoint() {
+    if (this.active || this.pending) return null;
+    const m = this.next;
+    return m && !m.auto ? this.places[m.start] : null;
+  }
+  drawMinimap(c, x, z, S, R) {
+    const p = this.markPoint();
+    const a = this.active, T = a && a.target;
+    if (T && this.alive(T)) {
+      const px = (T.pos.x - x) * S, pz = (T.pos.z - z) * S;
+      if (Math.hypot(px, pz) < R * S - 6) {
+        c.fillStyle = '#ff3b3b'; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(px, pz, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+    }
+    if (!p) return;
+    const px = (p.x - x) * S, pz = (p.z - z) * S, d = Math.hypot(px, pz), W = R * S * 2;
+    c.save();
+    c.fillStyle = MIS_COLOR; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+    if (d < W / 2 - 10) {
+      const k = (performance.now() / 900) % 1;
+      c.save(); c.globalAlpha = 1 - k; c.strokeStyle = MIS_COLOR; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(px, pz, 6 + k * 14, 0, Math.PI * 2); c.stroke(); c.restore();
+      c.beginPath(); c.arc(px, pz - 7, 7, 0, Math.PI * 2); c.moveTo(px - 4, pz - 4); c.lineTo(px, pz); c.lineTo(px + 4, pz - 4); c.fill(); c.stroke();
+      c.font = '9px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('💬', px, pz - 7);
+    } else {
+      const ang = Math.atan2(pz, px), rr = W / 2 - 10;
+      c.translate(Math.cos(ang) * rr, Math.sin(ang) * rr); c.rotate(ang);
+      c.beginPath(); c.moveTo(7, 0); c.lineTo(-5, 6); c.lineTo(-5, -6); c.closePath(); c.fill(); c.stroke();
+    }
+    c.restore();
+  }
+  drawCityMap(c, toScreen, s, W, H) {
+    const p = this.markPoint();
+    if (!p) return;
+    const [x, y] = toScreen(p.x, p.z);
+    if (x < -30 || y < -30 || x > W + 30 || y > H + 30) return;
+    c.save();
+    c.fillStyle = MIS_COLOR; c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y - 12, 11, 0, Math.PI * 2); c.moveTo(x - 6, y - 5); c.lineTo(x, y + 1); c.lineTo(x + 6, y - 5); c.fill(); c.stroke();
+    c.font = '13px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('💬', x, y - 12);
+    const label = 'Misión · ' + nameOf(p.who);
+    c.font = '800 11px system-ui, sans-serif'; c.lineWidth = 3; c.strokeStyle = '#ffffffe6'; c.fillStyle = '#b0125e';
+    c.strokeText(label, x, y + 12); c.fillText(label, x, y + 12);
+    c.restore();
+  }
+
+  // para probar: salta al lugar de la misión que sigue (o al destino del paso actual)
+  debugGo() {
+    const a = this.active, st = a && a.m.steps[a.i];
+    const p = st && st.to ? this.places[st.to] : this.markPoint();
+    return p ? { x: p.x, z: p.z } : null;
+  }
+}

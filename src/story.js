@@ -1,0 +1,172 @@
+// Historia del primer capítulo, «La vacuna»: cinco misiones en cadena durante el estado de excepción,
+// de Sauces 9 a la Alborada, Kennedy Norte, La Bahía, una UPC del centro y de vuelta a Sauces 9.
+// Personajes, nombres y negocios son inventados para el juego. El protagonista es el hombre de la portada;
+// nadie lo llama por su nombre (en los diálogos aparece como «Tú»).
+//
+// Cada misión: id, título, dónde empieza (start: un lugar de PLACES), si hace falta llegar en carro (car),
+// la escena de entrada (intro), los pasos (steps), la escena de salida (outro) y el pago (pay).
+// Con auto: true empieza sola apenas termina la anterior, sin marca en el mapa.
+// Las líneas son [quién, texto]; 'narra' es el narrador (sin retrato).
+//
+// Pasos:
+//  · car: súbete a un carro.
+//  · goto: llega a un lugar en carro y detente (con limit, una cuenta regresiva; soft: no falla, solo pierde el bono).
+//  · deliver: lleva a quien subió (who) hasta un lugar y detente; si el carro queda destrozado, falla.
+//  · follow: sigue a la camioneta gris sin acercarte ni alejarte demasiado durante time segundos.
+//  · chase: la camioneta escapa; mantente a menos de near metros hasta sumar need segundos.
+//  · talk: una escena en medio de la misión.
+
+export const CHARACTERS = {
+  tu: { name: 'Tú', role: 'Vecino de Sauces 9', img: 'personajes/tu.webp' },
+  fanny: {
+    name: 'Doña Fanny', role: 'Dueña de Víveres Fanny, en Sauces 9',
+    look: { skin: '#c48a62', hair: 'bun', hairC: '#b9b4ae', shirt: '#e85d75', wear: 'apron', glasses: true, mood: 'smile', earrings: true, wrinkles: true },
+    npc: { shirt: '#e85d75', pants: '#3d405b', hair: '#b9b4ae', skin: '#c48a62' },
+  },
+  charo: {
+    name: 'Doña Charo', role: 'Hermana de Doña Fanny, en la Alborada',
+    look: { skin: '#a8714c', hair: 'curly', hairC: '#3a2418', shirt: '#3aa38f', wear: 'floral', mood: 'worried', wrinkles: true, bgTop: '#2b1a5c', bgBottom: '#e0526b' },
+    npc: { shirt: '#3aa38f', pants: '#3aa38f', hair: '#3a2418', skin: '#a8714c' },
+  },
+  kleber: {
+    name: 'Kléber', role: 'Motorizado de entregas, sobrino de Doña Fanny',
+    look: { skin: '#9b6a45', hair: 'none', hairC: '#1b1b1b', hat: 'cap', hatC: '#1f6fb3', shirt: '#2b2d42', wear: 'vest', mood: 'grin', bgTop: '#1d2a6b', bgBottom: '#f08a4b' },
+    npc: { shirt: '#f2b705', pants: '#2b2d42', hair: '#1f6fb3', skin: '#9b6a45' },
+  },
+  lalo: {
+    name: 'Don Lalo', role: 'Comerciante de la Bahía',
+    look: { skin: '#8a5a3a', hair: 'short', hairC: '#2a2320', hat: 'straw', shirt: '#4fa8de', wear: 'stripes', mustache: '#2a2320', mood: 'serious', wrinkles: true, bgTop: '#3b1556', bgBottom: '#f2a541' },
+    npc: { shirt: '#4fa8de', pants: '#5c4b3a', hair: '#e9d7a0', skin: '#8a5a3a' },
+  },
+  karina: {
+    name: 'Karina', role: 'Reportera de La Voz del Estero (1220 AM)',
+    look: { skin: '#b97f58', hair: 'long', hairC: '#24150f', shirt: '#e9e4d8', wear: 'press', earrings: true, mood: 'smile', bgTop: '#4a1460', bgBottom: '#ff8c5a' },
+    npc: { shirt: '#2d3e50', pants: '#1f4e79', hair: '#24150f', skin: '#b97f58' },
+  },
+  vera: {
+    name: 'Sargento Vera', role: 'Policía de la UPC',
+    look: { skin: '#a06a46', hair: 'none', hairC: '#1b1b1b', hat: 'police', hatC: '#55603a', shirt: '#55603a', wear: 'uniform', mood: 'serious', bgTop: '#14203c', bgBottom: '#c2456b' },
+    npc: { shirt: '#55603a', pants: '#3f4a2c', hair: '#3f4a2c', skin: '#a06a46' },
+  },
+};
+
+// Lugares de la historia: un punto ancla; el juego busca la vereda más cercana (jobspots.json).
+//  near: cerca de otro lugar (entre min y max metros); post: el puesto policial más cercano a la Bahía, a más de min metros.
+export const PLACES = {
+  fanny: { home: true, min: 22, max: 70, who: 'fanny', label: 'Víveres Fanny' },
+  charo: { at: [-1846, -5394], who: 'charo', label: 'Casa de Doña Charo' },
+  kleber: { at: [-1891, -3731], who: 'kleber', label: 'Kléber' },
+  lalo: { at: [130, 760], who: 'lalo', label: 'Puesto de Don Lalo' },
+  karina: { near: 'lalo', min: 22, max: 60, who: 'karina', label: 'Karina' },
+  upc: { post: true, from: [130, 760], min: 650, who: 'vera', label: 'UPC' },
+};
+
+export const MISSIONS = [
+  {
+    id: 'viveres', title: 'Víveres antes del toque de queda', start: 'fanny', pay: 15,
+    intro: [
+      ['fanny', '¡Vecino! Qué bueno verlo. ¿Ya escuchó? Con el estado de excepción el toque de queda empieza a las once, y aquí todos andamos a la carrera.'],
+      ['tu', 'Así mismo, Doña Fanny. ¿En qué le ayudo?'],
+      ['fanny', 'Mi hermana Charo vive en la Alborada, en la tercera etapa. Le armé una caja con víveres y sus pastillas de la presión. ¿Me la lleva en su carro?'],
+      ['tu', 'Claro, de una. Me paga con un bolón el domingo.'],
+      ['fanny', 'Con bolón y café pasado. Y ojo: si ve una camioneta gris rondando, no se pare. Dicen que anda cobrando la vacuna a los negocios.'],
+      ['narra', 'Súbete a un carro y lleva la caja a la casa de Doña Charo, en la Alborada.'],
+    ],
+    steps: [
+      { type: 'car', text: 'Súbete a un carro: tu Deepal está al lado' },
+      { type: 'goto', to: 'charo', text: 'Lleva la caja a Doña Charo, en la Alborada' },
+    ],
+    outro: [
+      ['charo', '¡Ay, mijo, Dios le pague! Fanny siempre tan pendiente.'],
+      ['charo', 'Aquí en la etapa también pasó la camioneta gris. Al de la farmacia de la esquina le dejaron un papelito: que pague cada viernes o le cierran el negocio.'],
+      ['tu', '¿Y nadie ha puesto la denuncia?'],
+      ['charo', 'Todo el mundo tiene miedo, mijo. Uno no sabe quién está mirando.'],
+      ['narra', '📱 Te llama Kléber, el sobrino de Doña Fanny.'],
+      ['kleber', '¡Pana! Se me apagó la moto en Kennedy Norte y tengo un pedido para Don Lalo, en la Bahía. ¿Me das un aventón? Te explico en el camino.'],
+    ],
+  },
+  {
+    id: 'motorizado', title: 'El motorizado', start: 'kleber', car: true, who: ['kleber'], pay: 20,
+    intro: [
+      ['kleber', '¡Llegaste, bacán! La moto no prende ni a empujones. Se la dejé encargada al guardia del edificio.'],
+      ['kleber', 'Ahora sí, a la Bahía. Llevo unos repuestos de celular para el puesto de Don Lalo.'],
+      ['tu', 'Súbete. ¿Y esa cara de susto?'],
+      ['kleber', 'Hace rato me siguió una camioneta gris desde la Garzota. Me pitaban y me hacían señas. Mejor vámonos ya.'],
+    ],
+    steps: [
+      { type: 'deliver', to: 'lalo', text: 'Lleva a Kléber al puesto de Don Lalo, en la Bahía' },
+    ],
+    outro: [
+      ['lalo', '¡Kléber, muchacho! Pensé que ya no llegabas.'],
+      ['kleber', 'Gracias a mi pana, Don Lalo. Si no, todavía estaba empujando la moto.'],
+      ['lalo', 'Ustedes no saben lo que ha sido esta semana. La camioneta gris viene cada viernes. Que veinte dólares por puesto, que es «por seguridad».'],
+      ['karina', 'Por eso estoy aquí. Soy Karina, de La Voz del Estero. Estamos haciendo un reportaje sobre la vacuna en la Bahía.'],
+      ['karina', 'Si la gente denuncia con pruebas, la Policía puede actuar. Nos falta saber a dónde va esa camioneta después de cobrar.'],
+      ['tu', '¿Y cómo piensa averiguarlo?'],
+      ['karina', 'Con su ayuda, si se anima. Búsqueme aquí cerquita cuando esté listo.'],
+    ],
+  },
+  {
+    id: 'camioneta', title: 'La camioneta gris', start: 'karina', car: true, who: ['karina'], pay: 40,
+    intro: [
+      ['karina', 'Ahí está la gris, saliendo por la calle de atrás. Yo me voy con usted.'],
+      ['karina', 'Sígala sin que nos vea: ni muy cerca, ni muy lejos. No se le pegue.'],
+      ['tu', 'Tranquila. No se nos va.'],
+      ['karina', 'Y nada de hacerse el héroe. Nosotros solo miramos y anotamos. Lo demás le toca a la Policía.'],
+    ],
+    steps: [
+      { type: 'follow', time: 60, near: 16, far: 110, text: 'Sigue a la camioneta gris sin que te vea' },
+      {
+        type: 'talk', lines: [
+          ['karina', '¡Se paró frente a ese local! Ya tengo la placa y las fotos.'],
+          ['karina', 'Uy… el de la gorra nos está mirando. ¡Nos vio! Se están yendo.'],
+          ['karina', 'Ya llamé al 911 y a la UPC. No se le acerque mucho: solo no la pierda de vista hasta que lleguen los patrulleros.'],
+        ],
+      },
+      { type: 'chase', need: 20, near: 40, lost: 230, limit: 150, text: '¡Se escapa! No la pierdas de vista hasta que llegue la Policía' },
+    ],
+    outro: [
+      ['narra', 'Dos patrulleros le cierran el paso a la camioneta gris en la siguiente esquina.'],
+      ['vera', 'Sargento Vera, de la UPC. Ya los tenemos. Buen trabajo con la placa y las fotos, señorita.'],
+      ['vera', 'Y usted, caballero: la próxima vez llame al 911 desde el primer momento. Estas cosas se hacen con la Policía, no solos.'],
+      ['tu', 'Entendido, mi sargento.'],
+      ['vera', 'Para que esto llegue a algo, los comerciantes tienen que poner la denuncia. Tráigalos a la UPC.'],
+    ],
+  },
+  {
+    id: 'denuncia', title: 'La denuncia', start: 'lalo', car: true, who: ['lalo', 'karina'], pay: 25,
+    intro: [
+      ['lalo', 'Ya me contó Karina. ¿Usted cree que sirva de algo denunciar?'],
+      ['tu', 'Si nadie denuncia, siguen cobrando, Don Lalo. Y ya no está solo.'],
+      ['lalo', 'Tiene razón. Vamos. Karina nos acompaña para contar lo que vio.'],
+    ],
+    steps: [
+      { type: 'deliver', to: 'upc', text: 'Lleva a Don Lalo y a Karina a la UPC' },
+    ],
+    outro: [
+      ['vera', 'Pasen, pasen. Aquí les tomamos la declaración.'],
+      ['lalo', 'Me pidieron veinte dólares cada viernes. A mí y a los vecinos del puesto.'],
+      ['vera', 'Con su denuncia y las fotos de la señorita, la Fiscalía puede abrir el caso. Hicieron lo correcto.'],
+      ['karina', 'Esta noche sale el reportaje en La Voz del Estero, sin los nombres de los comerciantes, para cuidarlos.'],
+      ['karina', 'Por cierto, Doña Fanny dice que le guardó comida. Y ya mismo empieza el toque de queda.'],
+    ],
+  },
+  {
+    id: 'toque', title: 'Antes del toque de queda', auto: true, pay: 30, bonus: 20,
+    intro: [
+      ['narra', 'Faltan pocos minutos para el toque de queda. Vuelve a Sauces 9, a la tienda de Doña Fanny.'],
+    ],
+    steps: [
+      { type: 'goto', to: 'fanny', limit: 540, soft: true, text: 'Vuelve a la tienda de Doña Fanny antes del toque de queda' },
+    ],
+    outroOnTime: [['fanny', '¡Llegó justito, vecino! Ya iba a bajar la reja.']],
+    outroLate: [['fanny', '¡Vecino, ya pasó la hora! Menos mal que la patrulla de la UPC lo conoce. Entre rapidito.']],
+    outro: [
+      ['kleber', '¡Pana! Ya salió el reportaje en la radio. Dicen que la Policía detuvo a los de la camioneta gris.'],
+      ['fanny', 'Y en la Bahía los comerciantes se están organizando con la UPC. Eso es lo que hacía falta: que nadie se quede callado.'],
+      ['tu', 'Yo solo manejé, Doña Fanny.'],
+      ['fanny', 'Manejó cuando otros se escondían. Siéntese, que el bolón está caliente.'],
+      ['narra', 'Fin del primer capítulo, «La vacuna». Tu avance queda guardado en este dispositivo.'],
+    ],
+  },
+];
