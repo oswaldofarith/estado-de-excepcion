@@ -110,7 +110,8 @@ export class Hospitals {
     if (top) addPrism(b, r, y + floors * fh, y + floors * fh + 0.9, col, ROOF, { windows: false });
   }
   // marquesina de emergencia sobre las ambulancias, con su letrero hacia la calle
-  emergency(g, b, gl, S, y, col = RED) {
+  // off: cuánto se mete la marquesina hacia el edificio desde el centro de la ambulancia
+  emergency(g, b, gl, S, y, col = RED, off = 2.6) {
     const A = S.amb || [];
     if (!A.length) return;
     let x = 0, z = 0; for (const a of A) { x += a[0]; z += a[1]; } x /= A.length; z /= A.length;
@@ -119,7 +120,7 @@ export class Hospitals {
     let px = -hz, pz = hx; if ((x - mx) * px + (z - mz) * pz < 0) { px = -px; pz = -pz; } // hacia la calle
     const len = 8 + (A.length - 1) * 8, yy = Math.max(y, heightAt(x, z));
     // la marquesina va del edificio hasta media ambulancia, para no tapar el techo del carro
-    const cx = x - px * 2.6, cz = z - pz * 2.6;
+    const cx = x - px * off, cz = z - pz * off;
     obx(b, cx, yy + 4.3, cz, len, 0.4, 5.6, hd, '#f6f6f4');
     obx(b, cx + px * 2.85, yy + 4.1, cz + pz * 2.85, len + 0.2, 0.75, 0.15, hd, col);
     g.add(this.h.put(this.h.sign('EMERGENCIA', Math.min(len - 1, 9), 1.1, { bg: col }), cx + px * 2.96, yy + 4.5, cz + pz * 2.96, px, pz));
@@ -420,6 +421,7 @@ export class Hospitals {
     f.box(b, mu, v1 + 0.12, y + 8.9, mw + 1.2, mh + 1.2, 0.24, '#b9b2a2');
     const [mx, mz] = f.F(mu, v1 + 0.27);
     const mural = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), mosaicMat());
+    mural.userData.mural = true;
     g.add(this.h.put(mural, mx, y + 9.5 + mh / 2, mz, f.nx, f.nz));
     // letreros y entrada principal al medio, con su alero azul
     this.sign(g, 'HOSPITAL DEL NIÑO', Math.min(22, L * 0.18), 2.3, { bg: '#ffffff', fg: BLUE, sub: 'DR. FRANCISCO DE ICAZA BUSTAMANTE' }, f, -sm * L * 0.2, v1 + 0.3, y + 20.6);
@@ -431,7 +433,8 @@ export class Hospitals {
     for (let k = 0; k < 2; k++) f.box(gl, mu, v1 + 0.1, y + 1.4 + k * 3.6, mw - 4, 1.4, 0.15, '#9fc6ea');
     // cuarto de máquinas en la azotea
     f.box(b, sm * -L * 0.25, (sv0 + v1) / 2, y + 24, 12, 3.4, 8, '#d9dde2');
-    this.emergency(g, b, gl, S, y);
+    // las ambulancias se estacionan junto a la vereda: la marquesina queda detrás, sin taparlas desde arriba
+    this.emergency(g, b, gl, S, y, RED, 4.1);
     return this.pack(g, b, bw, gl);
   }
 }
