@@ -264,6 +264,8 @@ const ZONES = [
   ['Parque Samanes', -2.1025, -79.9000, 560], ['Parque Samanes', -2.1010, -79.8870, 520],
   ['Samanes', -2.1115, -79.9045, 520], ['Guayacanes', -2.1180, -79.8870, 430], ['Sanabria', -2.1150, -79.8920, 240],
   ['Los Vergeles', -2.0915, -79.9060, 560], ['Las Orquídeas', -2.0865, -79.9140, 480],
+  // La Aurora (Daule): entre las etapas, donde OSM no tiene contorno
+  ['Villa Italia (La Aurora)', -2.0597, -79.9322, 450], ['La Rioja (La Aurora)', -2.0515, -79.9333, 450],
 ];
 let zonesXZ = null;
 // lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)
