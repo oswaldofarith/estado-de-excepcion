@@ -726,7 +726,7 @@ export class Miraflores {
       }
     }
     // canchas, sobre una plataforma donde el suelo se inclina
-    for (const c of Lc.pitches) court(b, nb, c.p, c.s, terrace(b, this.h.ccw(c.p), c.s === 'soccer' ? '#4f8f44' : '#b9b3a6') + 0.06);
+    for (const c of Lc.pitches) court(b, nb, c.p, c.s, terrace(b, this.h.ccw(c.p), c.s === 'soccer' || (!c.s && frame(c.p).L > 40) ? '#4f8f44' : '#b9b3a6') + 0.06);
     // palmeras en el borde de la entrada
     for (let k = -3; k <= 3; k++) if (k) { const x = G.x - G.ox * 6 + G.ex * k * 7, z = G.z - G.oz * 6 + G.ez * k * 7; if (pointIn(x, z, this.N.club.ring)) lift(b, yA(x, z), () => palm(b, x, z, 0.9)); }
     return this.pack(g, b, bw, gl, nb);
