@@ -46,7 +46,7 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) {
         });
       }
       if (box) { cx = (box.min.x + box.max.x) / 2; cy = (box.min.y + box.max.y) / 2; cz = (box.min.z + box.max.z) / 2; S = Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z); }
-      else { cx = i.x; cz = i.z; cy = g.player.pos.y; S = i.r * 1.5; }
+      else { cx = i.x; cz = i.z; cy = g.player.mesh.position.y; S = i.r * 1.5; }
     }
     const T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 6000);
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
@@ -85,7 +85,7 @@ for (const size of ['pc', 'tel']) {
     await page.waitForTimeout(2500);
     const st = await page.evaluate(([k, F]) => {
       const g = window.__gye, { i } = eval(F)(g, k), p = g.player.pos;
-      return { d: Math.hypot(i.x - p.x, i.z - p.z), y: p.y, name: i.name };
+      return { d: Math.hypot(i.x - p.x, i.z - p.z), y: g.player.mesh.position.y, name: i.name };
     }, [key, FIND_OBJ]);
     check(size, `jugador bien parado en ${key}`, Number.isFinite(st.y) && st.d < 400, `${st.name}, a ${st.d.toFixed(0)} m, altura ${st.y.toFixed(1)}`);
     await page.screenshot({ path: `${out}/${size}-${key}.png` });
