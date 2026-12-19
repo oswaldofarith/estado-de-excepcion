@@ -7,6 +7,7 @@
 //   baja  · si el celular no llega a ~38 cuadros por segundo: sin sombras ni nubes
 import * as THREE from 'three';
 import { SKY_REFL } from './facades.js';
+import { updateCarPaint } from './carpaint.js';
 
 const TIERS = { baja: 0, media: 1, alta: 2 };
 const NAMES = ['baja', 'media', 'alta'];
@@ -149,6 +150,8 @@ export class Look {
     // los vidrios reflejan el cielo (más claro hacia arriba) y el agua toma su color
     SKY_REFL.color.value.copy(daynight.sky).lerp(daynight.zenith, 0.4);
     SKY_REFL.amount.value = 0.55 + 0.5 * (1 - daynight.night);
+    // la laca de los carros refleja el mismo cielo (carpaint.js)
+    updateCarPaint(daynight, daynight.hemi);
     const w = this.world.mat.water;
     w.color.copy(this.waterBase).lerp(daynight.sky, 0.32).multiplyScalar(0.55 + 0.45 * (1 - daynight.night));
     w.specular.copy(this.sun.color).multiplyScalar(0.35 + 0.25 * daynight.haze);

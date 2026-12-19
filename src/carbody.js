@@ -4,6 +4,7 @@
 // Diseños propios inspirados en las proporciones de cada carro: sin logos, emblemas ni letreros.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
+import { glossify, hexKey } from './carpaint.js';
 
 // ---------- rasgos de cada modelo ----------
 // hl faros: slim (delgados), split (luz diurna arriba y faro abajo), bar (franja de lado a lado),
@@ -371,7 +372,7 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
       sideFlat(b, FLAT.disk8, x, r, s * (d.W / 2 + 0.004), r * 1.44, r * 1.44, s, g.wh === 'aero' ? '#4a4e54' : '#9aa0a6');
     });
     bx(b, X + 0.005, faceLo + 0.12, 0, 0.03, 0.1, tw * 0.5, DARK);
-    return b.build();
+    return glossify(b.build(), glossFor(paint, rocker));
   }
   if (g.chrome) both((s) => bx(b, (winR + winF) / 2, belt + 0.035, s * (hwCab((winR + winF) / 2, belt + 0.04) + 0.004), winF - winR, 0.02, 0.012, CHROME));
 
@@ -437,7 +438,21 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   if (livery) paintLivery(b, m, d, livery, halfLow, hwCab);
   // ruedas
   wheels(b, m, d, g, taxi);
-  return b.build();
+  return glossify(b.build(), glossFor(paint, rocker));
+}
+
+// brillo de cada color de la carrocería (carpaint.js): laca, vidrio y cromo brillan; llantas y
+// plásticos casi nada. La pintura negra brilla un poco más: es lo que la separa del asfalto.
+function glossFor(paint, rocker) {
+  const P = hexKey(paint), R = hexKey(rocker);
+  const G = new Map([
+    [hexKey(GLASS), 1], [hexKey(GLASS_TOP), 1], [hexKey(SMOKE), 0.9], ['16212b', 1],
+    [hexKey(CHROME), 0.7], ['8e9398', 0.6], [hexKey(TONE_LIGHT), 0.9],
+    [hexKey(DARK), 0.55], ['1a1a1c', 0.15], ['2a2c2f', 0.5], [hexKey(PLASTIC), 0.12], [hexKey(TIRE), 0], ['2a2c30', 0.25],
+    [hexKey(PLATE), 0.2], ['ffffff', 0.3],
+  ]);
+  const pg = lum(paint) < 0.05 ? 1.15 : 1;
+  return (k) => (k === P ? pg : k === R ? 0.7 : G.has(k) ? G.get(k) : 0.35);
 }
 // balde: piso, paredes del color del carro, compuerta y bordes negros
 function farBed(b, d, paint, halfLow) {

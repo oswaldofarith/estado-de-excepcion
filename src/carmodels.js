@@ -3,7 +3,8 @@
 // Los eléctricos casi no suenan, aceleran de inmediato y son rápidos; las camionetas diésel suenan
 // más graves y ásperas. Colores: blanco, negro, gris y plateado suman cerca de dos tercios.
 import * as THREE from 'three';
-import { CAR_TYPES, matActor } from './actors.js';
+import { CAR_TYPES } from './actors.js';
+import { matCar } from './carpaint.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
 
@@ -191,7 +192,7 @@ function makeModelMesh(type, rnd = Math.random) {
   let e = bodies.get(key);
   if (!e) bodies.set(key, (e = { g: buildCarBody(m, color, t.taxi, t.livery), n: 0 }));
   e.n++;
-  const mesh = new THREE.Mesh(e.g, matActor);
+  const mesh = new THREE.Mesh(e.g, matCar);
   mesh.castShadow = true;
   mesh.userData.key = key;
   const g = new THREE.Group();
