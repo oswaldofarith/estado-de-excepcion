@@ -169,11 +169,14 @@ for (const size of ['pc', 'tel']) {
   // ---------- 4) lejos de toda estación ----------
   await page.evaluate(() => { const p = window.__gye.player; p.pos.x += 220; p.pos.z += 160; });
   await settle(page, 1200);
+  await waitFor(page, () => window.__gye.metroRide.at == null, null, 20000);
   if (tel) await page.tap('#btn-metro'); else await page.keyboard.press('KeyB');
   await page.waitForTimeout(700);
   st = await state(page);
   const dest = await page.evaluate(() => { const h = window.__gye.metroRide.hud; return h && h.dest && h.dest.name; });
   check(size, 'lejos, marca la estación más cercana', !st.open && /Metrovía/.test(dest || ''), `${dest}; aviso: ${st.toast}`);
+
+  if (st.open) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
 
   // ---------- 5) terminales y paradas de la Troncal 4 ----------
   const spots = tel ? ['t4', 'metro-hospital-del-nino'] : ['t1', 't2', 't3', 't4', 'riodaule', 'metro-mercado-santa-teresita', 'metro-hospital-del-nino', 'metro-la-merced'];

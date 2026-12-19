@@ -155,6 +155,7 @@ export class MetroRide {
     const p = this.player;
     if (!p || !this.hud) return;
     if (p.vehicle) { this.hud.toast('<b>Metrovía</b>Bájate del carro y acércate al andén de una estación para viajar.', 4); return; }
+    this.at = this.stationAt(p.pos.x, p.pos.z); // con la posición de ahora (update la revisa cada cuarto de segundo)
     if (this.at == null) {
       // lejos: marca la estación más cercana en el minimapa
       let best = null, bd = Infinity;
