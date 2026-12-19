@@ -20,7 +20,7 @@ export const CAR_REFL = {
   rim: { value: new THREE.Color('#000000') },
 };
 
-export const matCar = new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffffff', shininess: 34 });
+export const matCar = new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffffff', shininess: 24 });
 matCar.onBeforeCompile = (sh) => {
   sh.uniforms.uCarZen = CAR_REFL.zenith;
   sh.uniforms.uCarHor = CAR_REFL.horizon;
@@ -30,7 +30,7 @@ matCar.onBeforeCompile = (sh) => {
   sh.vertexShader = 'attribute float gloss;\nvarying float vGloss;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGloss = gloss;');
   sh.fragmentShader = 'varying float vGloss;\nuniform vec3 uCarZen, uCarHor, uCarGnd, uCarRim;\nuniform float uCarAmt;\n' + sh.fragmentShader
     // el brillo del sol solo donde hay laca, vidrio o cromo
-    .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = vGloss * 0.5;')
+    .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\nspecularStrength = vGloss * 0.05;')
     .replace('#include <envmap_fragment>', /* glsl */ `#include <envmap_fragment>
 {
   vec3 gN = normalize(normal), gV = normalize(vViewPosition);

@@ -47,6 +47,32 @@ for (const size of ['pc', 'tel']) {
     g.player.pos.x = own.pos.x - fz * 3.2; g.player.pos.z = own.pos.z + fx * 3.2;
     return list;
   }, ROW);
+  // diagnóstico: de qué color sale el asfalto junto al Deepal y qué lo oscurece (textura, sombra)
+  if (size === 'pc') {
+    const d = await page.evaluate(() => {
+      const g = window.__gye, own = g.ownCar, R = g.renderer, gl = R.getContext();
+      const d = window.__gye.daynight; d.hour = 11; d.apply();
+      const fx = Math.cos(own.heading), fz = Math.sin(own.heading);
+      const P = own.mesh.position.clone(); P.x += fz * 2.6; P.z -= fx * 2.6; P.y += 0.12;
+      const C = new (P.constructor)();
+      const px = () => {
+        R.setRenderTarget(null); R.render(g.scene, g.camera);
+        C.copy(P).project(g.camera);
+        const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, x = Math.round((C.x + 1) / 2 * w), y = Math.round((C.y + 1) / 2 * h);
+        const b = new Uint8Array(4); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b);
+        return [x, y, Array.from(b.slice(0, 3)).map((v) => v.toString(16).padStart(2, '0')).join('')];
+      };
+      const out = {};
+      out.base = px();
+      const roadMat = g.world.mat.road, map = roadMat.map;
+      roadMat.map = null; roadMat.needsUpdate = true; out.sinTextura = px(); roadMat.map = map; roadMat.needsUpdate = true;
+      const sun = g.look.sun; const cs = sun.castShadow; sun.castShadow = false; out.sinSombra = px(); sun.castShadow = cs;
+      out.sol = [sun.intensity, sun.color.getHexString(), sun.position.toArray().map((v) => Math.round(v))];
+      return out;
+    });
+    console.log('ASFALTO', JSON.stringify(d));
+    report.push({ asfalto: d });
+  }
   for (const [name, hour] of [['dia', 11], ['tarde', 17.2], ['noche', 21.5]]) {
     await page.evaluate((h) => { const d = window.__gye.daynight; d.hour = h; d.apply(); }, hour);
     await page.waitForTimeout(2500);
