@@ -1,0 +1,126 @@
+[
+  {
+    "asfalto": {
+      "base": [
+        811,
+        390,
+        "2a2f36"
+      ],
+      "sinTextura": [
+        811,
+        390,
+        "2a2f36"
+      ],
+      "sinSombra": [
+        811,
+        390,
+        "2a2f36"
+      ],
+      "sol": [
+        1.9333333333333333,
+        "fff5e1",
+        [
+          126,
+          287,
+          428
+        ]
+      ]
+    }
+  },
+  {
+    "spot": "seminario",
+    "size": "pc",
+    "name": "dia",
+    "placed": 7,
+    "triangles": 1247555,
+    "errors": []
+  },
+  {
+    "spot": "seminario",
+    "size": "pc",
+    "name": "tarde",
+    "placed": 7,
+    "triangles": 1286665,
+    "errors": []
+  },
+  {
+    "spot": "seminario",
+    "size": "pc",
+    "name": "noche",
+    "placed": 7,
+    "triangles": 1262423,
+    "errors": []
+  },
+  {
+    "spot": "seminario",
+    "size": "tel",
+    "name": "dia",
+    "placed": 7,
+    "triangles": 1231525,
+    "errors": []
+  },
+  {
+    "spot": "seminario",
+    "size": "tel",
+    "name": "tarde",
+    "placed": 7,
+    "triangles": 1276901,
+    "errors": []
+  },
+  {
+    "spot": "seminario",
+    "size": "tel",
+    "name": "noche",
+    "placed": 7,
+    "triangles": 1252223,
+    "errors": []
+  },
+  {
+    "spot": "rotonda",
+    "size": "pc",
+    "name": "dia",
+    "placed": 7,
+    "triangles": 1093485,
+    "errors": []
+  },
+  {
+    "spot": "rotonda",
+    "size": "pc",
+    "name": "tarde",
+    "placed": 7,
+    "triangles": 1129663,
+    "errors": []
+  },
+  {
+    "spot": "rotonda",
+    "size": "pc",
+    "name": "noche",
+    "placed": 7,
+    "triangles": 1098785,
+    "errors": []
+  },
+  {
+    "spot": "rotonda",
+    "size": "tel",
+    "name": "dia",
+    "placed": 7,
+    "triangles": 1090975,
+    "errors": []
+  },
+  {
+    "spot": "rotonda",
+    "size": "tel",
+    "name": "tarde",
+    "placed": 7,
+    "triangles": 1127153,
+    "errors": []
+  },
+  {
+    "spot": "rotonda",
+    "size": "tel",
+    "name": "noche",
+    "placed": 7,
+    "triangles": 1094967,
+    "errors": []
+  }
+]
