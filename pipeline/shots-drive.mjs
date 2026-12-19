@@ -89,6 +89,11 @@ async function play(size, viewport, phone) {
   // ---- manejo: acelerar (cámara se aleja y abre el ángulo) ----
   const rest = await snapState(page);
   if (!phone) {
+    // con más tráfico, se despeja el camino para medir la cámara a buena velocidad
+    await page.evaluate(() => {
+      const g = window.__gye, tr = g.traffic, p = g.player;
+      for (const o of tr.vehicles.slice()) if (o !== p.vehicle && o.driver === 'ai' && !o.metro && !o.route && !o.police && Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 150) tr.removeVehicle(o);
+    });
     await page.keyboard.down('KeyW');
     const fast = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 16, 45000);
     await page.waitForTimeout(1200);
@@ -142,6 +147,8 @@ async function play(size, viewport, phone) {
     T.driver = 'ai';
     T.ai = { from: c.ai.from, to: c.ai.to, edge: c.ai.edge, lane: c.ai.lane, speed: 4, stuck: 0, gNext: 4 };
     tr.pickNext(T);
+    // con más tráfico, se despeja la cuadra para que nadie empuje al camión durante la parada
+    for (const o of tr.vehicles.slice()) if (o !== c && o.driver === 'ai' && !o.metro && !o.route && !o.police && Math.hypot(o.pos.x - c.pos.x, o.pos.z - c.pos.z) < 40) tr.removeVehicle(o);
     tr.removeVehicle(c);
     tr.addVehicle(T);
     window.__truck = T;
