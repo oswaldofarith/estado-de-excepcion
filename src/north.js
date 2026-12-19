@@ -22,6 +22,7 @@ import { Costa } from './costa.js';
 import { Samanes } from './samanes.js';
 import { Hospitals } from './hospitals.js';
 import { Monumentos } from './monumentos.js';
+import { Penas } from './penas.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -286,6 +287,8 @@ export class North {
     this.hospitals = new Hospitals(this, { sign, put, ccw });
     // los animales gigantes de cerámica (Guacamayo, Mono Machín, Iguana) y la Orquídea de hierro (monumentos.js)
     this.monumentos = new Monumentos(this, { sign, put, ccw });
+    // Las Peñas y Puerto Santa Ana: fortines, calle de piedra, MAAC, ESPOL, The Point, Maxximus, Yoo y The Hills (penas.js)
+    this.penas = new Penas(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

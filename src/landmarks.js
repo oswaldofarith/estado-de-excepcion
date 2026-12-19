@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
-import { glowMat, poolMat, lighthouseMat, poolGeo } from './fx.js';
+import { glowMat, poolMat, poolGeo } from './fx.js';
 import { North } from './north.js';
 import { Downtown, DOWNTOWN_INFO } from './downtown.js';
+import { perlaModel, faroModel, sagradoModel, SAGRADO_RY } from './penas.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const glassMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.78, shininess: 90, specular: '#ffffff' });
@@ -58,9 +59,10 @@ export class Landmarks {
 
     this.place('morisca', this.torreMorisca());
     this.place('rotonda', this.rotonda(), 0);
-    this.place('perla', this.perla());
-    this.place('faro', this.faro());
-    this.place('sagrado', this.sagrado());
+    // La Perla, el faro y el Sagrado Corazón están en penas.js
+    this.place('perla', perlaModel(this));
+    this.place('faro', faroModel(this));
+    this.place('sagrado', sagradoModel(this), SAGRADO_RY);
     this.place('proceres', this.proceres());
     this.place('bolivar', this.equestrian(), Math.PI);
     this.place('olmedo', this.statueOnPedestal('#5d4c33', 3.5));
@@ -202,127 +204,6 @@ export class Landmarks {
     const pl = this.pools([...lamps.map(([x, z]) => [rx + x, rz + z, 11]), [rx + 4, rz, 30, 0.3]]);
     if (pl) this.scene.add(pl);
     return g;
-  }
-
-  // ---------- La Perla ----------
-  perla() {
-    const g = new THREE.Group();
-    const b = new Builder();
-    const steel = '#e8ecef', blue = '#2f6fa8';
-    const H = 30, R = 25;
-    box(b, 0, 0, 0, 30, 1, 14, '#d4ccbb');
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-      const x0 = sx * 11, z0 = sz * 4.5;
-      const len = Math.hypot(x0, H, z0 - sz * 1.8);
-      const dirx = -x0 / len, diry = H / len, dirz = (sz * 1.8 - z0) / len;
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dirx, diry, dirz));
-      const m = new THREE.Matrix4().compose(new THREE.Vector3(x0 / 2, H / 2 + 0.5, (z0 + sz * 1.8) / 2), q, new THREE.Vector3(0.8, len, 0.8));
-      b.addGeometry(PRIM.box, m, blue);
-    }
-    box(b, 0, 1, 0, 6, 3, 5, '#f2f2f2');
-    g.add(this.mesh(b));
-    const w = new Builder();
-    w.addGeometry(PRIM.cyl12, M(0, 0, 0, 2.4, 4.4, 2.4, 0, Math.PI / 2), steel);
-    const seg = 48;
-    for (const zz of [-1.4, 1.4]) {
-      for (let i = 0; i < seg; i++) {
-        const a = (i / seg) * Math.PI * 2, a2 = ((i + 1) / seg) * Math.PI * 2;
-        const x1 = Math.cos(a) * R, y1 = Math.sin(a) * R, x2 = Math.cos(a2) * R, y2 = Math.sin(a2) * R;
-        w.addGeometry(PRIM.box, M((x1 + x2) / 2, (y1 + y2) / 2, zz, Math.hypot(x2 - x1, y2 - y1) + 0.1, 0.6, 0.5, 0, 0, Math.atan2(y2 - y1, x2 - x1)), steel);
-      }
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        w.addGeometry(PRIM.box, M(Math.cos(a) * R / 2, Math.sin(a) * R / 2, zz, R, 0.25, 0.25, 0, 0, a), steel);
-      }
-    }
-    const wheel = this.mesh(w);
-    wheel.position.y = H + 0.5;
-    g.add(wheel);
-    // góndolas (siempre derechas)
-    const gb = new Builder();
-    gb.addGeometry(PRIM.box, M(0, -1.6, 0, 2.2, 2.2, 2.2), '#ffffff');
-    gb.addGeometry(PRIM.box, M(0, -1.4, 0, 2.25, 1.0, 2.25), '#3a5a78');
-    gb.addGeometry(PRIM.box, M(0, -0.3, 0, 0.15, 0.8, 0.15), '#888888');
-    const N = 32;
-    const gond = new THREE.InstancedMesh(gb.build(), mat, N);
-    const colors = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a', '#457b9d', '#9b5de5', '#f15bb5', '#00bbf9'];
-    for (let i = 0; i < N; i++) gond.setColorAt(i, new THREE.Color(colors[i % colors.length]));
-    g.add(gond);
-    let ang = 0;
-    const tmp = new THREE.Matrix4();
-    this.anim.push((dt) => {
-      ang += dt * 0.06;
-      wheel.rotation.z = ang;
-      for (let i = 0; i < N; i++) {
-        const a = ang + (i / N) * Math.PI * 2;
-        tmp.makeTranslation(Math.cos(a) * R, H + 0.5 + Math.sin(a) * R, 0);
-        gond.setMatrixAt(i, tmp);
-      }
-      gond.instanceMatrix.needsUpdate = true;
-    });
-    return g;
-  }
-
-  // ---------- Faro y capilla del Cerro Santa Ana ----------
-  faro() {
-    const b = new Builder();
-    b.addGeometry(PRIM.cyl16, M(0, 0.4, 0, 30, 0.8, 30), '#d9cfba');
-    cyl(b, 0, 0.8, 0, 3, 1.2, '#cfc3aa', 12);
-    for (let i = 0; i < 7; i++) cyl(b, 0, 2 + i * 2, 0, 1.75 - i * 0.05, 2, i % 2 ? '#1f5fa8' : '#f7f7f2', 16);
-    cyl(b, 0, 16, 0, 2.4, 0.35, '#f7f7f2', 16);
-    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; cyl(b, Math.cos(a) * 2.2, 16.3, Math.sin(a) * 2.2, 0.06, 0.9, '#333333', 6); }
-    cyl(b, 0, 16.35, 0, 1.25, 2.1, '#ffe7a3', 8);
-    b.addGeometry(PRIM.cone8, M(0, 19.1, 0, 3, 1.8, 3), '#b33a2b');
-    b.addGeometry(PRIM.sphere, M(0, 20.1, 0, 0.5, 0.5, 0.5), '#b33a2b');
-    // capilla
-    const cx = -15, cz = 7;
-    box(b, cx, 0, cz, 10, 6.5, 6.5, '#f5f2ea');
-    b.addGeometry(PRIM.box, M(cx, 6.5, cz + 1.7, 10.2, 0.3, 3.9, 0, 0.55), '#b85b3a');
-    b.addGeometry(PRIM.box, M(cx, 6.5, cz - 1.7, 10.2, 0.3, 3.9, 0, -0.55), '#b85b3a');
-    box(b, cx + 5.8, 0, cz, 3, 10, 3, '#f5f2ea');
-    b.addGeometry(PRIM.cone4, M(cx + 5.8, 11.2, cz, 3.4, 2.4, 3.4, Math.PI / 4), '#b85b3a');
-    box(b, cx + 7.35, 7.4, cz, 0.1, 1.6, 1, '#3b2f2f');
-    b.addGeometry(PRIM.box, M(cx + 5.8, 13.2, cz, 0.15, 1.6, 0.15), '#333');
-    b.addGeometry(PRIM.box, M(cx + 5.8, 13.4, cz, 0.15, 0.15, 0.9), '#333');
-    // asta con bandera de Guayaquil (franjas celeste y blanco)
-    cyl(b, 10, 0, -8, 0.12, 12, '#d0d0d0', 6);
-    for (let i = 0; i < 5; i++) box(b, 11.6, 10 + i * 0.36, -8, 3, 0.36, 0.05, i % 2 ? '#ffffff' : '#5aa9e6');
-    box(b, 11.6, 10.72, -8, 0.6, 0.36, 0.07, '#ffffff');
-    const o = this.mesh(b);
-    // linterna del faro y su haz giratorio (de noche)
-    const lb = new Builder();
-    lb.addGeometry(PRIM.sphere, M(0, 17.4, 0, 2.2, 2.2, 2.2), '#fff6c8');
-    lb.addGeometry(PRIM.box, M(cx, 4, cz + 3.3, 1.6, 2.4, 0.1), '#ffe2a0'); // ventanas de la capilla
-    lb.addGeometry(PRIM.box, M(cx - 3, 4, cz + 3.3, 1.6, 2.4, 0.1), '#ffe2a0');
-    o.add(this.glow(lb));
-    const beam = new THREE.Group();
-    beam.position.y = 17.4;
-    for (const s of [0, Math.PI]) {
-      const g = new THREE.PlaneGeometry(26, 120);
-      g.rotateX(-Math.PI / 2);
-      g.translate(0, 0, -62);
-      const m = new THREE.Mesh(g, lighthouseMat);
-      m.rotation.y = s;
-      m.renderOrder = 3;
-      beam.add(m);
-    }
-    o.add(beam);
-    this.anim.push((dt) => { beam.rotation.y += dt * 0.9; });
-    return o;
-  }
-
-  // ---------- Sagrado Corazón (Cerro del Carmen) ----------
-  sagrado() {
-    const b = new Builder();
-    const w = '#f6f5f0';
-    b.addGeometry(PRIM.cyl16, M(0, 0.3, 0, 24, 0.6, 24), '#d7d0c0');
-    box(b, 0, 0.6, 0, 6, 2, 6, '#cfc8b8');
-    box(b, 0, 2.6, 0, 4, 6, 4, '#e3ddd0');
-    cyl(b, 0, 8.6, 0, 1.6, 7, w, 12, 0.9);
-    box(b, 0, 13.6, 0, 1.4, 1.6, 4.8, w); // brazos abiertos
-    b.addGeometry(PRIM.sphere, M(0, 16.2, 0, 1.3, 1.5, 1.3), w);
-    box(b, 0.75, 13.8, 0, 0.1, 0.7, 0.7, '#c94b4b'); // corazón
-    return this.mesh(b);
   }
 
   // ---------- Columna de los Próceres ----------
