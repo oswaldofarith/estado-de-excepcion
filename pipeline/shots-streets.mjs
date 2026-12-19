@@ -11,10 +11,11 @@ const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const report = [];
 const sizes = [
-  { name: 'pc', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, q: 'calidad=alta' },
+  { name: 'pc', viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, q: process.env.PCQ || 'calidad=alta' },
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
-const spots = [
+const SPOTS = process.env.SPOTS ? JSON.parse(process.env.SPOTS) : null;
+const spots = SPOTS || [
   { key: 'centro-dia', q: 'en=seminario&hora=11' },
   { key: 'centro-noche', q: 'en=seminario&hora=21' },
   { key: 'kennedy-dia', q: 'en=-1823,-3641&hora=10' },

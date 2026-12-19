@@ -10,6 +10,7 @@ import { patchWalls, makeRoofMaterial, lookFor, zoneOf, addFacadeBuilding } from
 import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
+import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
 
 const DATA = './data/';
@@ -706,6 +707,7 @@ export class World {
     const step = hilly ? 5 : 0;
     // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
     const ground = d.roads.filter((r) => !r.u && !r.e);
+    const paving = new Builder();
     for (const r of ground) {
       if (DRIVE.has(r.t)) addRibbon(flat, r.p, r.w + 3.4, 0.06, COL.sidewalk, { hfn, step });
     }
@@ -714,6 +716,9 @@ export class World {
         const marked = MARKED.has(r.t) && !r.o && r.w >= 9;
         // las líneas pintadas (carriles, centro, bordes, cebras) las pone streets.js
         addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step });
+        // regeneración urbana: adoquines encima del asfalto (adoquin.js)
+        const pv = pavedTest(r);
+        if (pv) addPaving(paving, r, (marked ? 0.12 : 0.1) + 0.006, hfn, pv);
       } else if (r.t === 'steps') {
         addRibbon(steps, r.p, r.w, 0.14, COL.steps, { hfn, step: hilly ? 2 : 0, vScale: 0.55, caps: false });
       } else if (r.t === 'cycleway') {
@@ -824,6 +829,7 @@ export class World {
     if (d.mg) mangroveGround(flat, d.mg, x0, z0, (x, z) => this.isExcluded(x, z), hfn || (() => 0));
     add(flat, this.mat.flat);
     add(roads, this.mat.road);
+    add(paving, pavingMaterial());
     add(steps, this.mat.steps);
     add(builds, this.mat.build, true);
     add(roofs, this.roofMat);

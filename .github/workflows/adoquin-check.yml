@@ -1,0 +1,62 @@
+name: Adoquines (prueba)
+
+# Prueba de las calles adoquinadas (adoquin.js): metros por calle en Node y capturas de main (antes) y de la
+# rama adoquines (después) en los tramos de la regeneración. Quedan en «capturas-adoquines».
+on:
+  workflow_dispatch:
+  push:
+    branches: [adoquines]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adoquin-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: antes
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Adoquines en Node
+        run: node pipeline/smoke-adoquin.mjs | tee smoke-adoquin.txt && node pipeline/smoke-streets.mjs
+      - run: npm run build
+      - name: Armar main (antes)
+        working-directory: antes
+        run: npm ci && npx vite build --outDir ../dist-antes --emptyOutDir
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas después
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE=http://localhost:4173/ PCQ=calidad=media SPOTS='[{"key":"9oct-dia","q":"en=0,-60&hora=11"},{"key":"bancaria-dia","q":"en=330,160&hora=11"},{"key":"bancaria-noche","q":"en=330,160&hora=21"},{"key":"urdesa-dia","q":"en=-2600,-2050&hora=10"},{"key":"centenario-dia","q":"en=-530,2827&hora=16"},{"key":"panama-dia","q":"en=520,-300&hora=11"}]' node pipeline/shots-streets.mjs capturas despues-
+      - name: Capturas antes
+        if: always()
+        run: |
+          python3 -m http.server 4174 --directory dist-antes &
+          sleep 3
+          BASE=http://localhost:4174/ PCQ=calidad=media SPOTS='[{"key":"9oct-dia","q":"en=0,-60&hora=11"},{"key":"bancaria-dia","q":"en=330,160&hora=11"},{"key":"bancaria-noche","q":"en=330,160&hora=21"},{"key":"urdesa-dia","q":"en=-2600,-2050&hora=10"},{"key":"centenario-dia","q":"en=-530,2827&hora=16"},{"key":"panama-dia","q":"en=520,-300&hora=11"}]' node pipeline/shots-streets.mjs capturas antes- || true
+      - name: Guardar capturas en la rama capturas-adoquines
+        if: always()
+        run: |
+          mkdir -p capturas
+          cp smoke-adoquin.txt capturas/ 2>/dev/null || true
+          cd capturas
+          git init -q -b capturas-adoquines
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-adoquines
