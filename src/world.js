@@ -533,11 +533,26 @@ export class World {
     const k = `${Math.floor(i / R)}_${Math.floor(j / R)}`;
     let r = this.regions.get(k);
     if (!r) {
-      r = { promise: fetch(`${DATA}regions/${k}.json`).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); }), used: 0 };
+      // donde no caben tantos archivos (la página de Claude), las regiones van juntas de a 2×2 en packs/
+      const P = this.manifest.regionPack;
+      const promise = P ? this.pack(Math.floor(Math.floor(i / R) / P) + '_' + Math.floor(Math.floor(j / R) / P)).then((p) => { if (!p[k]) throw new Error('falta ' + k); return p[k]; })
+        : fetch(`${DATA}regions/${k}.json`).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
+      r = { promise, used: 0 };
       r.promise.catch(() => this.regions.delete(k));
       this.regions.set(k, r);
     }
     return r;
+  }
+
+  pack(g) {
+    if (!this.packs) this.packs = new Map();
+    let p = this.packs.get(g);
+    if (!p) {
+      p = fetch(`${DATA}packs/${g}.json`).then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); });
+      p.catch(() => this.packs.delete(g));
+      this.packs.set(g, p);
+    }
+    return p;
   }
 
   // olvida las regiones que no tienen ningún chunk cargado (para que la memoria no crezca al recorrer la ciudad)
@@ -546,6 +561,11 @@ export class World {
     const live = new Set();
     for (const c of this.chunks.values()) live.add(`${Math.floor(c.i / R)}_${Math.floor(c.j / R)}`);
     for (const k of this.regions.keys()) if (!live.has(k)) this.regions.delete(k);
+    const P = this.manifest.regionPack;
+    if (P && this.packs) {
+      const g = new Set([...live].map((k) => k.split('_').map((v) => Math.floor(+v / P)).join('_')));
+      for (const k of this.packs.keys()) if (!g.has(k)) this.packs.delete(k);
+    }
   }
 
   // ladera sin calles ni casas en el mapa (dentro del recuadro): se arma solo el terreno, con árboles
