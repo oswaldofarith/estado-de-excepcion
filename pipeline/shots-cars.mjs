@@ -93,6 +93,65 @@ const save = (file, url) => fs.writeFileSync(`${out}/${file}`, Buffer.from(url.s
   await ctx.close();
 }
 
+// ---------- los más comunes en Guayaquil, de cerca y desde arriba como en el juego ----------
+// Cada modelo en cuatro pinturas (blanco, plata, rojo y negro), con la cámara inclinada como la del
+// juego, para ver si se distinguen sin mirar la placa: techo, barras, quemacocos, capó, largo.
+{
+  const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
+  const names = ['Kia Sportage', 'Hyundai Tucson', 'Chery Tiggo 2 Pro', 'Chery Tiggo 4 Pro', 'Hyundai Creta', 'Kia Seltos', 'Nissan Kicks', 'Chevrolet Tracker',
+    'BYD Yuan Plus', 'BYD Yuan Pro', 'BYD Sealion', 'Deepal S05', 'Chevrolet Groove', 'Kia Picanto', 'Chevrolet Spark', 'Suzuki Swift', 'Hyundai Grand i10'];
+  const paints = ['#ecece8', '#a7abaf', '#9a1c1c', '#1c1e21'];
+  const half = Math.ceil(names.length / 2);
+  for (const [pi, list] of [[1, names.slice(0, half)], [2, names.slice(half)]]) {
+    const url = await page.evaluate(async ({ list, paints }) => {
+      const g = window.__gye, P = g.player.pos, T = g.traffic, V = g.ownCar.constructor;
+      for (const v of [...T.vehicles]) if (v !== g.ownCar) T.removeVehicle(v);
+      const tw = 300, th = 190, cols = paints.length + 1;
+      const sheet = document.createElement('canvas');
+      sheet.width = tw * cols; sheet.height = th * list.length;
+      const cx = sheet.getContext('2d');
+      cx.fillStyle = '#222'; cx.fillRect(0, 0, sheet.width, sheet.height);
+      const cam = g.camera.clone();
+      cam.aspect = g.renderer.domElement.width / g.renderer.domElement.height;
+      for (let r = 0; r < list.length; r++) {
+        const id = 'm_' + list[r].toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        for (let c = 0; c < cols; c++) {
+          const v = new V(T.world, id, P.x + 3, P.z + 3, 0);
+          T.addVehicle(v);
+          if (c < paints.length) g.repaintCar(v, paints[c]);
+          const saved = [];
+          let o = v.mesh;
+          while (o.parent) { for (const ch of o.parent.children) if (ch !== o && !ch.isLight) { saved.push([ch, ch.visible]); ch.visible = false; } o = o.parent; }
+          if (c < paints.length) {
+            // como la cámara del juego: desde arriba, inclinada hacia el sur
+            cam.fov = 13; cam.updateProjectionMatrix();
+            cam.position.set(v.pos.x, v.y + 30, v.pos.z + 12.6);
+          } else {
+            // tres cuartos por delante, para ver la trompa y los aros
+            cam.fov = 30; cam.updateProjectionMatrix();
+            cam.position.set(v.pos.x + 6.5, v.y + 3.2, v.pos.z + 5.5);
+          }
+          cam.lookAt(v.pos.x, v.y + 0.6, v.pos.z);
+          g.renderer.render(g.scene, cam);
+          const src = g.renderer.domElement, sw = src.width, sh = src.height;
+          const cw = Math.min(sw, sh * tw / th), chh = cw * th / tw;
+          cx.drawImage(src, (sw - cw) / 2, (sh - chh) / 2, cw, chh, c * tw, r * th, tw, th);
+          for (const [ch, vis] of saved) ch.visible = vis;
+          T.removeVehicle(v);
+        }
+        cx.fillStyle = 'rgba(0,0,0,0.6)'; cx.fillRect(0, r * th, 200, 22);
+        cx.fillStyle = '#fff'; cx.font = '15px sans-serif';
+        cx.fillText(list[r], 6, r * th + 16);
+      }
+      return sheet.toDataURL('image/jpeg', 0.85);
+    }, { list, paints });
+    save(`comunes-${pi}.jpg`, url);
+    console.log('comunes', pi, list.length, 'modelos');
+  }
+  report.push({ file: 'comunes-*.jpg', models: names.length, errors: [...errors] });
+  await ctx.close();
+}
+
 // ---------- con la cámara del juego ----------
 for (const [size, hour] of [['pc', 11], ['tel', 11], ['pc', 20.5]]) {
   const { ctx, page, errors } = await open(size, `en=seminario&hora=${hour}`);

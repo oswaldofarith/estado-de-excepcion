@@ -18,13 +18,19 @@ import { Builder, PRIM, M } from './geom.js';
 // pano: techo de vidrio · hm, fr, rr: capó más largo o corto, parabrisas y caída de atrás más o menos
 // inclinados (multiplican lo de su silueta) · skid: protector plateado abajo · flares: guardafangos anchos · step: estribos · rollbar: barra en el
 // balde · spoiler: alerón · chrome: marco cromado de ventanas · fog: neblineros · wing: ala cromada
+// Rasgos que se ven desde la cámara de arriba, para distinguir los modelos parecidos:
+// tone: techo de dos colores (black: negro; contrast: blanco sobre carro oscuro y negro sobre carro claro),
+//    con los pilares negros (techo flotante) · rails: 2 = barras plateadas y más gruesas · sun: quemacocos
+//    (vidrio oscuro adelante en el techo) · hood: capó con dos nervaduras (ribs, el de siempre), con las
+//    juntas a los lados (clam), con una V al centro (vee) o liso (flat) · cchrome: pieza plateada en el
+//    pilar de atrás
 const D = {
   'BYD Seal': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'aero', roof: 1, pano: 1, fr: 1.1 },
-  'BYD Sealion': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1, pano: 1, rr: 1.2 },
+  'BYD Sealion': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1, pano: 1, rr: 1.2, hood: 'flat' },
   'BYD Tang': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', rails: 1, wing: 1, pano: 1 },
-  'BYD Yuan Plus': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', rails: 1, wing: 1, clad: 1 },
-  'BYD Yuan Pro': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1 },
-  'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero', roof: 1 },
+  'BYD Yuan Plus': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', rails: 2, wing: 1, clad: 1, cchrome: 1, hood: 'flat' },
+  'BYD Yuan Pro': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1, tone: 'black', hood: 'flat', rr: 0.8 },
+  'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero', roof: 1, hood: 'flat' },
   'Dongfeng Nammi': { hl: 'round', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Dongfeng Vigo': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1 },
   'GAC Aion UT': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero' },
@@ -37,37 +43,37 @@ const D = {
   'Kia EV5': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'multi', clad: 1, rails: 1, rr: 0.7 },
   'Omoda E5': { hl: 'split', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1 },
   'Chery Arrizo 5': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', chrome: 1 },
-  'Chery Tiggo 2 Pro': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', clad: 1, rails: 1 },
-  'Chery Tiggo 4 Pro': { hl: 'split', gr: 'hex', tl: 'bar', wh: 'multi', clad: 1, rails: 1, roof: 1, rr: 1.2 },
+  'Chery Tiggo 2 Pro': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', clad: 1, rails: 1, hood: 'vee', rr: 0.7 },
+  'Chery Tiggo 4 Pro': { hl: 'split', gr: 'hex', tl: 'bar', wh: 'multi', clad: 1, rails: 2, roof: 1, rr: 1.2 },
   'Chevrolet Aveo': { hl: 'classic', gr: 'dual', tl: 'L', wh: 'steel' },
   'Chevrolet D-Max': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, fog: 1 },
-  'Chevrolet Groove': { hl: 'split', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1, rails: 1 },
+  'Chevrolet Groove': { hl: 'split', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1, rails: 1, tone: 'black', hood: 'vee' },
   'Chevrolet Sail': { hl: 'classic', gr: 'dual', tl: 'L', wh: 'steel' },
-  'Chevrolet Spark': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', rr: 0.6, fr: 0.9 },
-  'Chevrolet Tracker': { hl: 'split', gr: 'dual', tl: 'L', wh: 'multi', clad: 1, roof: 1, rr: 1.3 },
+  'Chevrolet Spark': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', rr: 0.6, fr: 0.9, rails: 2 },
+  'Chevrolet Tracker': { hl: 'split', gr: 'dual', tl: 'L', wh: 'multi', clad: 1, sun: 1, rr: 1.3, hood: 'vee' },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },
   'Haval H6': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', rails: 1, chrome: 1, hm: 1.05, rr: 1.3 },
   'Hyundai Sonata': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'multi', chrome: 1, rr: 1.5, fr: 1.1 },
-  'Hyundai Creta': { hl: 'split', gr: 'cascade', tl: 'bar', wh: 'multi', clad: 1, rails: 1 },
-  'Hyundai Grand i10': { hl: 'classic', gr: 'cascade', tl: 'L', wh: 'steel' },
-  'Hyundai Tucson': { hl: 'split', gr: 'cascade', tl: 'split', wh: 'multi', clad: 1, rr: 0.8 },
-  'Kia Picanto': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', hm: 0.95 },
+  'Hyundai Creta': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'multi', clad: 1, rails: 2, rr: 0.6, hood: 'flat' },
+  'Hyundai Grand i10': { hl: 'classic', gr: 'cascade', tl: 'L', wh: 'steel', hood: 'vee', hm: 1.08 },
+  'Hyundai Tucson': { hl: 'split', gr: 'cascade', tl: 'split', wh: 'multi', clad: 1, rr: 0.8, rails: 2, pano: 1, hood: 'clam' },
+  'Kia Picanto': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', hm: 0.95, spoiler: 1 },
   'Kia Rio': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },
-  'Kia Seltos': { hl: 'split', gr: 'tiger', tl: 'bar', wh: 'multi', clad: 1, rails: 1, rr: 0.8 },
+  'Kia Seltos': { hl: 'split', gr: 'tiger', tl: 'bar', wh: 'multi', clad: 1, rails: 2, tone: 'contrast', rr: 0.8 },
   'Kia Soluto': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'steel' },
   'Kia Sonet': { hl: 'classic', gr: 'tiger', tl: 'bar', wh: 'five', clad: 1, rails: 1 },
-  'Kia Sportage': { hl: 'kia', gr: 'tiger', tl: 'L', wh: 'multi', clad: 1, roof: 1, hm: 1.08, rr: 1.5 },
+  'Kia Sportage': { hl: 'kia', gr: 'tiger', tl: 'L', wh: 'multi', clad: 1, roof: 1, hm: 1.08, rr: 1.5, chrome: 1, hood: 'clam' },
   'Mazda 3': { hl: 'slim', gr: 'hex', tl: 'round', wh: 'multi', wing: 1, hm: 1.12 },
   'Mazda CX-5': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'multi', wing: 1, clad: 1, hm: 1.12, fr: 1.1, rr: 1.4 },
-  'Nissan Kicks': { hl: 'split', gr: 'vmotion', tl: 'L', wh: 'multi', clad: 1, roof: 1, rr: 1.3 },
+  'Nissan Kicks': { hl: 'split', gr: 'vmotion', tl: 'L', wh: 'multi', clad: 1, tone: 'contrast', rr: 1.3, hood: 'vee' },
   'Nissan Versa': { hl: 'slim', gr: 'vmotion', tl: 'L', wh: 'five', chrome: 1 },
   'Nissan X-Trail': { hl: 'split', gr: 'vmotion', tl: 'L', wh: 'multi', clad: 1, rails: 1 },
   'Renault Duster': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', clad: 1, rails: 1, skid: 1, rr: 0.7 },
   'Renault Logan': { hl: 'classic', gr: 'bars', tl: 'L', wh: 'steel' },
   'Suzuki Fronx': { hl: 'split', gr: 'hex', tl: 'bar', wh: 'multi', clad: 1, roof: 1 },
-  'Suzuki Swift': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', spoiler: 1, rr: 0.7 },
+  'Suzuki Swift': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', spoiler: 1, rr: 0.7, tone: 'black' },
   'Toyota Corolla Cross': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'multi', clad: 1, rails: 1, rr: 1.2 },
   'Toyota Fortuner': { hl: 'slim', gr: 'bars', tl: 'L', wh: 'multi', rails: 1, skid: 1, step: 1, chrome: 1, hm: 1.05 },
   'Toyota Hilux': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', step: 1, rollbar: 1, fog: 1 },
@@ -306,8 +312,10 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   const S = shapeOf(m), { d, g, halfLow, lowSec, cabSec, hwAt, winR, winF, bpx, cpx, hwCab } = S, { o, sil } = m;
   const { X, r, cl, belt, hoodFront, tw, xf, xr, H, roofF, roofR, cw, fxw, rxw, pk, big, bedFloor, faceLo } = d;
   const paint = taxi ? TAXI_COLOR : color;
-  const pillar = g.roof && !taxi ? DARK : paint;
-  const roofTop = taxi ? paint : g.pano ? GLASS_TOP : g.roof ? DARK : paint;
+  // techo de dos colores: negro, o el que contrasta con la pintura (blanco sobre un carro oscuro)
+  const tone = g.tone && !taxi && !livery ? (g.tone === 'black' || lum(paint) > 0.2 ? DARK : TONE_LIGHT) : null;
+  const pillar = (g.roof || tone) && !taxi ? DARK : paint;
+  const roofTop = taxi ? paint : g.pano ? GLASS_TOP : tone || (g.roof ? DARK : paint);
   const rocker = g.clad || big ? PLASTIC : shade(paint, 0.82);
 
   // casco
@@ -331,7 +339,7 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
     if (K === 0) return paint;
     if (K === 1) return inWin(xm) ? GLASS : Math.abs(xm - bpx) <= 0.045 ? DARK : pillar;
     const front = xm > roofF - 0.01, back = xm < roofR + 0.01;
-    if (K === 2) return front || back ? pillar : g.pano && !taxi ? paint : roofTop;
+    if (K === 2) return front || back ? pillar : g.pano && !taxi ? (g.roof ? DARK : paint) : roofTop;
     if (front) return GLASS_TOP;
     if (back) return pk ? pillar : GLASS_TOP;
     return roofTop;
@@ -348,7 +356,7 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   // espejos
   both((s) => {
     bx(b, xf - 0.1, belt + 0.05, s * (hwAt(xf - 0.1) + 0.03), 0.08, 0.05, 0.1, PLASTIC);
-    bx(b, xf - 0.14, belt + 0.1, s * (hwAt(xf - 0.14) + 0.1), 0.13, 0.12, 0.17, g.roof && !taxi ? DARK : paint);
+    bx(b, xf - 0.14, belt + 0.1, s * (hwAt(xf - 0.14) + 0.1), 0.13, 0.12, 0.17, pillar);
   });
   if (far) {
     if (pk) farBed(b, d, paint, halfLow);
@@ -378,8 +386,17 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   lineAt(doorF); lineAt(doorM); lineAt(doorR);
   const handle = m.ev ? paint : g.chrome ? CHROME : paint === '#16181b' ? '#2a2c2f' : DARK;
   for (const x of [doorM + 0.18, doorR + 0.2]) both((s) => bx(b, x, belt - 0.11, s * (hwAt(x) - 0.002), 0.16, 0.035, 0.03, handle));
-  // capó: dos nervaduras suaves (más claras con la luz)
-  both((s) => bx(b, (X - 0.2 + xf) / 2, (hoodFront + belt) / 2 + 0.03, s * tw * 0.22, X - 0.25 - xf, 0.012, 0.03, shade(paint, 1.12), 0, 0, -Math.atan2(belt - hoodFront, X - 0.2 - xf)));
+  // capó: dos nervaduras suaves (más claras con la luz), las juntas a los lados, una V o liso
+  const hx = (X - 0.2 + xf) / 2, hy = (hoodFront + belt) / 2, hlen = X - 0.25 - xf, hang = -Math.atan2(belt - hoodFront, X - 0.2 - xf);
+  const hood = g.hood || 'ribs';
+  if (hood === 'ribs') both((s) => bx(b, hx, hy + 0.03, s * tw * 0.22, hlen, 0.012, 0.03, shade(paint, 1.12), 0, 0, hang));
+  else if (hood === 'clam') both((s) => bx(b, hx, hy + 0.02, s * tw * 0.37, hlen, 0.012, 0.02, DARK, 0, 0, hang));
+  else if (hood === 'vee') both((s) => bx(b, hx, hy + 0.032, s * tw * 0.1, hlen * 0.92, 0.012, 0.035, shade(paint, 1.2), s * 0.12, 0, hang));
+  // pieza plateada en el pilar de atrás
+  if (g.cchrome) both((s) => {
+    const y = belt + (H - belt) * 0.42;
+    bx(b, winR - 0.02, y, s * (hwCab(winR, y) + 0.006), 0.1, (H - belt) * 0.62, 0.012, CHROME, 0, 0, 0.45);
+  });
   // balde de la camioneta
   if (pk) {
     farBed(b, d, paint, halfLow);
@@ -392,10 +409,16 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   }
   // barras de techo
   if (g.rails) both((s) => {
-    const y = H + 0.03, z = s * (hwCab((roofF + roofR) / 2, H) - 0.07);
-    bx(b, (roofF + roofR) / 2, y + 0.015, z, roofF - roofR - 0.2, 0.035, 0.05, g.roof ? CHROME : DARK);
+    const y = H + 0.03, z = s * (hwCab((roofF + roofR) / 2, H) - 0.08);
+    const silver = g.rails === 2 || pillar === DARK;
+    bx(b, (roofF + roofR) / 2, y + (silver ? 0.02 : 0.015), z, roofF - roofR - 0.2, silver ? 0.045 : 0.035, silver ? 0.07 : 0.05, silver ? CHROME : DARK);
     for (const x of [roofF - 0.15, roofR + 0.15]) bx(b, x, y - 0.01, z, 0.12, 0.04, 0.06, DARK);
   });
+  // quemacocos: vidrio oscuro adelante en el techo
+  if (g.sun && !taxi && !livery && roofF - roofR > 1.2) {
+    const xs = roofF - 0.6;
+    bx(b, xs, H + 0.024, 0, 0.6, 0.012, Math.min(0.8, hwCab(xs, H) * 2 - 0.36), '#16212b');
+  }
   if (g.spoiler) bx(b, roofR + 0.02, H - 0.02, 0, 0.22, 0.04, cw - 0.4, pillar);
   if (g.step) both((s) => bx(b, (fxw + rxw) / 2, cl - 0.02, s * (halfLow + 0.02), fxw - rxw - r * 2.2, 0.04, 0.16, PLASTIC));
   // aleta de tiburón (antena) atrás en el techo
@@ -420,6 +443,8 @@ function farBed(b, d, paint, halfLow) {
   bx(b, -X + 0.04, (bedFloor + belt + 0.02) / 2, 0, 0.08, belt + 0.02 - bedFloor, tw - 0.12, paint); // compuerta
   both((s) => bx(b, bc, belt + 0.05, s * (halfLow - 0.04), bl + 0.06, 0.02, 0.1, DARK)); // bordes
 }
+const lum = (c) => { const k = new THREE.Color(c); return 0.3 * k.r + 0.59 * k.g + 0.11 * k.b; };
+const TONE_LIGHT = '#e8e9e4';
 const shade = (c, f) => '#' + new THREE.Color(c).multiplyScalar(f).getHexString();
 
 // franjas, defensa y base de la barra de luces de los carros de la policía, militares y municipales
