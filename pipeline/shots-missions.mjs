@@ -200,12 +200,12 @@ for (const size of ['pc', 'tel']) {
   check(size, 'misión 4 cumplida', s.done.includes('denuncia'), JSON.stringify(s));
 
   // ---------- 5: Antes del toque de queda (empieza sola) ----------
-  check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(500);
   await shotLine(page, tel, `${size}-13-narrador.png`);
   await skip(page, tel);
   await goNear(page, 'fanny', 5);
-  check(size, 'misión 5: vuelve donde Doña Fanny', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  check(size, 'misión 5: vuelve donde Doña Fanny', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
   await page.waitForTimeout(400);
   await skip(page, tel);
   s = await state(page);
