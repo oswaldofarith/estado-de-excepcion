@@ -1,0 +1,80 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=sanagustin existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma San Agustín",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: sanagustin",
+  "ok": true,
+  "extra": "Iglesia de San Agustín a 31 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: colegiosanagustin",
+  "ok": true,
+  "extra": "Unidad Educativa San Agustín a 71 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos de San Agustín",
+  "ok": true,
+  "extra": "22520"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "3.0"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=sanagustin existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma San Agustín",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: sanagustin",
+  "ok": true,
+  "extra": "Iglesia de San Agustín a 31 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: colegiosanagustin",
+  "ok": true,
+  "extra": "Unidad Educativa San Agustín a 71 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos de San Agustín",
+  "ok": true,
+  "extra": "22520"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
