@@ -1,0 +1,422 @@
+[
+  {
+    "file": "pc-llegada-noche",
+    "load_s": 37,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 152,
+    "programs": 55,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "Bulevar de Los Sauces\nLa zona de los cangrejales, en la Av. Isidro Ayora junto a Sauces 6: cangrejo criollo, mesas en la",
+    "errors": []
+  },
+  {
+    "file": "pc-llegada-dia",
+    "load_s": 32,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 158,
+    "programs": 50,
+    "calidad": "alta",
+    "gente": 20,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "pc-mesas-noche",
+    "load_s": 29,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 189,
+    "programs": 59,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "pc-mesas-dia",
+    "load_s": 29,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 196,
+    "programs": 53,
+    "calidad": "alta",
+    "gente": 20,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "pc-arriba-noche",
+    "load_s": 28,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 223,
+    "programs": 59,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "pc-norte-noche",
+    "load_s": 28,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 219,
+    "programs": 62,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 13,
+      "terrazas": 10,
+      "mesas": 57,
+      "asientos": 198,
+      "motos": 60
+    },
+    "jugador": [
+      -1848.4,
+      -7753.7
+    ],
+    "carro": [
+      -1851.7,
+      -7755.9
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 1,0 km. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "pc-sur-noche",
+    "load_s": 28,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 196,
+    "programs": 60,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 13,
+      "mesas": 74,
+      "asientos": 256,
+      "motos": 60
+    },
+    "jugador": [
+      -1854.2,
+      -7374.5
+    ],
+    "carro": [
+      -1857.3,
+      -7377.1
+    ],
+    "aviso": "Bulevar de Los Sauces\nLa zona de los cangrejales, en la Av. Isidro Ayora junto a Sauces 6: cangrejo criollo, mesas en la",
+    "errors": []
+  },
+  {
+    "file": "tel-llegada-noche",
+    "load_s": 31,
+    "calls": 152,
+    "triangles": 1166649,
+    "geometries": 142,
+    "programs": 33,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "tel-llegada-dia",
+    "load_s": 31,
+    "calls": 140,
+    "triangles": 1141097,
+    "geometries": 139,
+    "programs": 29,
+    "calidad": "media",
+    "gente": 22,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "tel-mesas-noche",
+    "load_s": 26,
+    "calls": 151,
+    "triangles": 1166704,
+    "geometries": 163,
+    "programs": 33,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "tel-mesas-dia",
+    "load_s": 24,
+    "calls": 141,
+    "triangles": 1150358,
+    "geometries": 168,
+    "programs": 29,
+    "calidad": "media",
+    "gente": 21,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "tel-arriba-noche",
+    "load_s": 24,
+    "calls": 165,
+    "triangles": 1169812,
+    "geometries": 171,
+    "programs": 37,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "tel-norte-noche",
+    "load_s": 24,
+    "calls": 162,
+    "triangles": 1178519,
+    "geometries": 180,
+    "programs": 34,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 13,
+      "terrazas": 10,
+      "mesas": 57,
+      "asientos": 198,
+      "motos": 60
+    },
+    "jugador": [
+      -1848.4,
+      -7753.7
+    ],
+    "carro": [
+      -1851.7,
+      -7755.9
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 1,0 km. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "tel-sur-noche",
+    "load_s": 24,
+    "calls": 132,
+    "triangles": 1097274,
+    "geometries": 166,
+    "programs": 36,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 13,
+      "mesas": 74,
+      "asientos": 256,
+      "motos": 60
+    },
+    "jugador": [
+      -1854.2,
+      -7374.5
+    ],
+    "carro": [
+      -1857.3,
+      -7377.1
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 750 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  },
+  {
+    "file": "tel-baja-noche",
+    "load_s": 28,
+    "calls": 118,
+    "triangles": 1045623,
+    "geometries": 124,
+    "programs": 27,
+    "calidad": "baja",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 16,
+      "terrazas": 14,
+      "mesas": 75,
+      "asientos": 258,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "💬 Doña Fanny te está buscando\nEstá a pocos pasos, frente a su tienda, a 910 m. Busca el 💬 rosado en el minimapa.",
+    "errors": []
+  }
+]
