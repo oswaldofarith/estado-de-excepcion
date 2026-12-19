@@ -67,9 +67,9 @@ export function tierOf(name, x, z, zone = zoneOf(name)) {
 // techos (índice en el atlas): 0 losa, 1 zinc, 2 terraza con baldosa, 3 impermeabilizante, 4 steel panel,
 // 5 teja, 6 fibrocemento, 7 steel panel tipo teja. De 4 en adelante van en la segunda textura (8 m por cuadro).
 export const ROOF = { LOSA: 0, ZINC: 1, TERRAZA: 2, IMPERM: 3, STEEL: 4, TEJA: 5, FIBRO: 6, STEELTEJA: 7 };
-const TEJA_COL = ['#2c2c30', '#3a3836', '#9e3a28', '#b0452e', '#8f3324', '#c9652f', '#d2763a', '#bf5a2a'];
-const STEEL_COL = ['#9a3b2c', '#a8442f', '#4b5157', '#5d646b', '#8f979c', '#2f5a46', '#3c3f44'];
-const STEELTEJA_COL = ['#8e3426', '#a13f2b', '#33302f', '#6a2a22'];
+const TEJA_COL = ['#48484d', '#4a4644', '#9e3a28', '#b0452e', '#8f3324', '#c9652f', '#d2763a', '#bf5a2a'];
+const STEEL_COL = ['#9a3b2c', '#a8442f', '#4b5157', '#5d646b', '#8f979c', '#2f5a46', '#50555b'];
+const STEELTEJA_COL = ['#8e3426', '#a13f2b', '#4a4644', '#6a2a22'];
 const FIBRO_COL = ['#c9c8c1', '#bdbcb5', '#d2d0c8', '#b3b2ab', '#c4bfb4'];
 const ZINC_COL = ['#b7bec2', '#a9b0b5', '#c3c7c8'];
 
@@ -539,9 +539,9 @@ function makeRoofAtlas() {
       shade(0.28, ox, y, 256, 2); light(0.18, ox, y + 2, 256, 1);
       for (let x = sx; x < 256; x += 34) shade(0.12, ox + x, y - 78 < 0 ? 0 : y - 78, 1, 78); // traslape lateral
     }
-    blot(ox, 'rgba(35,40,30,0.16)', 22, 3, 16);
-    blot(ox, 'rgba(70,80,50,0.12)', 12, 6, 20);
-    blot(ox, 'rgba(255,255,255,0.10)', 6, 10, 26);
+    blot(ox, 'rgba(35,40,30,0.07)', 10, 6, 22);
+    blot(ox, 'rgba(70,80,50,0.06)', 6, 10, 26);
+    blot(ox, 'rgba(255,255,255,0.06)', 4, 10, 26);
   }
   // 7 · steel panel tipo teja: escalones cada 0,35 m y ondas de 0,20 m
   {
