@@ -28,8 +28,8 @@ function store() {
   try { localStorage.setItem(KEY, JSON.stringify(prefs)); return true; } catch { return false; }
 }
 
-// otros paneles que, abiertos, no dejan abrir este (mapa, pantalla de inicio, gasolinera, Metrovía)
-const BLOCKERS = ['map', 'start', 'shop', 'metro'];
+// otros paneles que, abiertos, no dejan abrir este (mapa, pantalla de inicio, gasolinera, Metrovía, teléfono)
+const BLOCKERS = ['map', 'start', 'shop', 'metro', 'phone'];
 const blocked = () => BLOCKERS.some((id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
 
 export class Options {

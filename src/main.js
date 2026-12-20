@@ -38,6 +38,7 @@ import { initStartSave } from './savescreen.js';
 import { Missions } from './missions.js';
 import { MISSIONS as MISSION_LIST } from './story.js';
 import { Options } from './options.js';
+import { Phone } from './phone.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 if (isTouch) document.body.classList.add('touch');
@@ -308,11 +309,20 @@ async function boot() {
   }
   // menú de opciones (O o el botón ⚙️): el juego se pausa mientras está abierto (options.js)
   options = new Options({
-    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen,
+    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen),
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
   options.onChange = (k, on) => { if (k === 'gasto') fuelSt.lastPct = null; }; // repinta el medidor
+  // el teléfono (P o 📱): mensajes de la app QuéFue para aceptar misiones; el juego se pausa mientras está abierto (phone.js)
+  phone = new Phone({
+    missions, hud, sound, clock: () => daynight.label,
+    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || options.isOpen,
+    onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
+    onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
+  });
+  missions.phone = phone;
+  phone.rebuild(MISSION_LIST, (m) => missions.done.has(m.id), (m) => missions.isAccepted(m) && !m.auto);
   hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); missions.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => { police.drawCityMap(...a); missions.drawCityMap(...a); };
   cityMap.onTravel = travelTo; // «Ir ahí» o T en el mapa
@@ -329,7 +339,7 @@ async function boot() {
 // puede llegar caminando), y su Deepal queda estacionado en la calle para carros más cercana. Si iba manejando
 // el Deepal, llega adentro, en esa calle. No se puede con la policía detrás (sería escaparse sin más) ni en un
 // turno de trabajo (el vehículo de trabajo se quedaría atrás).
-let traveling = false, options = null;
+let traveling = false, options = null, phone = null;
 function travelTo(d, road) {
   if (!running || !player || traveling) return 'Espera un momento.';
   if (police.level > 0) return 'Con la policía buscándote no puedes trasladarte. Piérdete de su vista primero.';
@@ -768,7 +778,7 @@ let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen)) { if (running) requestAnimationFrame(frame); return; }
+  if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen) || (phone && phone.isOpen)) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
   handleActions(player, hud, sound, radio); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
@@ -851,6 +861,7 @@ playBtn.addEventListener('click', () => {
   if (isTouch) initTouch();
   running = true;
   if (options) options.enabled = true;
+  if (phone) phone.enabled = true;
   last = performance.now();
   if (resumed()) hud.toast(resumeToast(), 7);
   else if (startHome) hud.toast('<b>Bienvenido a Sauces 9</b>Estás frente a la UPC de Sauces 9, y tu carro está estacionado al lado. Explora libremente.', 6);
@@ -858,8 +869,8 @@ playBtn.addEventListener('click', () => {
   requestAnimationFrame(frame);
   // la primera vez: quién te busca para la primera misión
   setTimeout(() => {
-    const m = missions && missions.next, p = m && !m.auto && !missions.active && missions.places[m.start];
-    if (!p || missions.talk.isOpen) return;
+    const m = missions && missions.next, p = m && !m.auto && !missions.active && missions.isAccepted(m) && missions.places[m.start];
+    if (!p || missions.talk.isOpen) return; // si aún no la aceptas, el aviso llega como mensaje al teléfono
     const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
     const first = m === MISSION_LIST[0];
     hud.toast(`<b>💬 ${first ? 'La Señora Aracely te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
@@ -905,4 +916,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get phone() { return phone; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };

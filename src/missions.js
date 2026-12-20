@@ -1,6 +1,8 @@
 // Misiones con historia (story.js): el primer capítulo, «La vacuna», cinco misiones en cadena por Guayaquil.
 //
-// La persona que da la siguiente misión espera en la vereda con el brazo en alto, marcada con un 💬 rosado
+// La siguiente misión te la ofrecen por mensaje en el teléfono (phone.js, app QuéFue): la persona te escribe,
+// abres el teléfono (P o 📱), eliges su chat y respondes. Al aceptar, te manda la ubicación y desde ahí
+// la persona que da la siguiente misión espera en la vereda con el brazo en alto, marcada con un 💬 rosado
 // en la calle, en el minimapa y en el mapa grande. Al llegar a su lado (a pie, o detenido en un carro si la
 // misión lo pide) se abre la escena de diálogo (talk.js) y empieza la misión: los pasos se ven en el panel
 // de arriba, con el destino marcado como en los trabajos (jobmarks.js). Al cumplirla, otra escena y el pago.
@@ -8,7 +10,8 @@
 //
 // Mientras haces una misión no se puede empezar un turno de trabajo (jobs.js), y al revés.
 // El avance (qué misiones terminaste) se guarda con save() / load(), que main.js conecta con la partida.
-// ?mision=3 empieza directo en la tercera misión (para probar), sin leer ni guardar el avance.
+// ?mision=3 empieza directo en la tercera misión (para probar), sin leer ni guardar el avance y con las
+// misiones ya aceptadas (sin esperar el mensaje).
 import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
 import './carmodels.js';
 import { heightAt } from './terrain.js';
@@ -42,11 +45,17 @@ export class Missions {
     this.flashCool = 0;
     this.pending = null; // misión automática que empieza en un momento
     this.onProgress = null; // main.js: guardar la partida
+    this.accepted = new Set(); // misiones aceptadas por el teléfono (la persona ya te espera)
+    this.phone = null; // main.js: el teléfono (phone.js), que recibe las ofertas
+    this.offered = null; // id de la misión ya ofrecida por mensaje
+    this.offerWait = 7; // segundos hasta que llegue el mensaje de la siguiente misión
+    this.informed = new Set(); // avisos de las misiones automáticas ya mandados
     this.test = false;
     const q = new URLSearchParams(location.search).get('mision');
     if (q) {
       const n = Math.max(1, Math.min(MISSIONS.length, parseInt(q, 10) || 1));
       for (let i = 0; i < n - 1; i++) this.done.add(MISSIONS[i].id);
+      for (const m of MISSIONS) this.accepted.add(m.id);
       this.test = true;
     }
     this.resolve();
@@ -55,10 +64,32 @@ export class Missions {
   }
 
   // ---------- avance (partida guardada) ----------
-  save() { return { v: 1, done: MISSIONS.filter((m) => this.done.has(m.id)).map((m) => m.id) }; }
+  // acc: las misiones aceptadas por el teléfono que aún no terminas (las partidas de antes no lo traen)
+  save() { return { v: 1, done: MISSIONS.filter((m) => this.done.has(m.id)).map((m) => m.id), acc: MISSIONS.filter((m) => this.accepted.has(m.id) && !this.done.has(m.id)).map((m) => m.id) }; }
   load(d) {
     if (this.test || !d || d.v !== 1 || !Array.isArray(d.done)) return;
     for (const id of d.done) if (MISSIONS.some((m) => m.id === id)) this.done.add(id);
+    if (Array.isArray(d.acc)) for (const id of d.acc) if (MISSIONS.some((m) => m.id === id)) this.accepted.add(id);
+  }
+  isAccepted(m) { return !!m && (m.auto || this.accepted.has(m.id) || this.done.has(m.id)); }
+  // respondiste que sí en el teléfono: la persona sale a esperarte a la vereda
+  accept(m) {
+    if (!m || this.accepted.has(m.id)) return;
+    this.accepted.add(m.id);
+    this.armed = true;
+    if (this.onProgress && !this.test) this.onProgress();
+    const pl = this.places[m.start];
+    if (this.hud && pl) this.hud.toast(`<b>💬 Misión aceptada · ${escapeHTML(m.title)}</b>${escapeHTML(nameOf(pl.who))} te espera: busca el 💬 rosado en el minimapa.`, 6);
+  }
+  // el mensaje con la siguiente misión llega solo, un rato después de terminar la anterior
+  offers(dt) {
+    if (this.active || this.pending || !this.phone) return;
+    const m = this.next;
+    if (!m || m.auto || this.isAccepted(m) || this.offered === m.id || !m.chat) return;
+    this.offerWait -= dt;
+    if (this.offerWait > 0) return;
+    this.offered = m.id;
+    this.phone.offer(m);
   }
   get next() { return MISSIONS.find((m) => !this.done.has(m.id)) || null; }
   get finished() { return MISSIONS.every((m) => this.done.has(m.id)); }
@@ -128,7 +159,7 @@ export class Missions {
     const a = this.active;
     if (!a) {
       const m = this.next;
-      if (m && !m.auto && this.places[m.start]) w.set(m.start, 'giver');
+      if (m && !m.auto && this.isAccepted(m) && this.places[m.start]) w.set(m.start, 'giver');
     } else {
       const st = a.m.steps[a.i];
       if (st && st.to && this.places[st.to] && this.places[st.to].who) w.set(st.to, 'wait');
@@ -186,6 +217,7 @@ export class Missions {
     this.syncPeople(px, pz);
     this.animatePeople(dt, px, pz);
     this.flashCool -= dt;
+    this.offers(dt);
     if (this.pending) { this.pending.t -= dt; if (this.pending.t <= 0) { const m = this.pending.m; this.pending = null; this.begin(m); } }
     if (this.active) this.step(dt, player);
     else this.idle(dt, player);
@@ -195,7 +227,7 @@ export class Missions {
 
   idle(dt, player) {
     const m = this.next;
-    if (!m || m.auto || this.pending) { this.marks.hide(); return; }
+    if (!m || m.auto || this.pending || !this.isAccepted(m)) { this.marks.hide(); return; }
     const pl = this.places[m.start];
     if (!pl) { this.marks.hide(); return; }
     if (this.marks.kind !== 'mis' || this.marks.x !== pl.x) this.marks.show('mis', pl.x, pl.z, 2, '💬');
@@ -216,6 +248,8 @@ export class Missions {
   begin(m) {
     const v = this.player.vehicle;
     this.active = { m, i: -1, veh: m.car ? v : null, t: 0, late: false };
+    // la misión automática avisa por el teléfono (una sola vez)
+    if (m.auto && m.chat && this.phone && !this.informed.has(m.id)) { this.informed.add(m.id); this.phone.info(m); }
     if (v && m.car) v.vel.x = v.vel.z = 0;
     this.armed = false;
     this.marks.hide();
@@ -419,9 +453,11 @@ export class Missions {
         let tail = '';
         if (!nx) tail = 'Terminaste el primer capítulo. ¡Gracias por jugar!';
         else if (nx.auto) tail = '';
-        else tail = `Siguiente: busca a ${nameOf(this.places[nx.start] && this.places[nx.start].who)} (💬 en el mapa).`;
+        else if (this.isAccepted(nx)) tail = `Siguiente: busca a ${nameOf(this.places[nx.start] && this.places[nx.start].who)} (💬 en el mapa).`;
+        else tail = 'Atento al teléfono 📱: ya mismo te escriben.';
         if (this.hud) this.hud.toast(`<b>💬 Misión cumplida · +${money$(amount)}</b>${escapeHTML(m.title)}${extra}. ${tail}`, 7);
         if (nx && nx.auto) this.pending = { m: nx, t: 2.5 };
+        this.offerWait = 5; // y unos segundos después, el mensaje de la siguiente
       },
     });
   }
@@ -476,7 +512,7 @@ export class Missions {
   markPoint() {
     if (this.active || this.pending) return null;
     const m = this.next;
-    return m && !m.auto ? this.places[m.start] : null;
+    return m && !m.auto && this.isAccepted(m) ? this.places[m.start] : null;
   }
   drawMinimap(c, x, z, S, R) {
     const p = this.markPoint();

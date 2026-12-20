@@ -16,6 +16,12 @@
 //  · follow: sigue a la camioneta gris sin acercarte ni alejarte demasiado durante time segundos.
 //  · chase: la camioneta escapa; mantente a menos de near metros hasta sumar need segundos.
 //  · talk: una escena en medio de la misión.
+//
+// chat: el mensaje con el que te ofrecen la misión en el teléfono (phone.js, app de mensajería QuéFue).
+//  from: quién escribe; msgs: sus mensajes; yes / no: tus dos respuestas (con yes aceptas la misión);
+//  ok: lo que te contestan al aceptar (después mandan la ubicación del lugar donde empieza);
+//  wait: lo que te contestan si dices que ahorita no; later: tu respuesta para aceptar después de decir que no.
+//  En una misión automática (auto) el chat es solo un aviso: no se responde.
 
 export const CHARACTERS = {
   tu: { name: 'Tú', role: 'Vecino de Sauces 9', img: 'personajes/tu.webp', framed: true },
@@ -65,6 +71,15 @@ export const PLACES = {
 export const MISSIONS = [
   {
     id: 'viveres', postal: 'guacamayo', title: 'Víveres antes del toque de queda', start: 'aracely', pay: 15,
+    chat: {
+      from: 'aracely',
+      msgs: ['Vecino, buenas tardes. ¿Está por aquí por Sauces 9?', 'Necesito un favorcito antes del toque de queda 🙏 Le tengo una caja para mi hermana en la Alborada. ¿Me la lleva en su carro?'],
+      yes: 'Claro, Señora Aracely. Ya voy para allá.',
+      no: 'Ahorita no puedo, le aviso apenas me desocupe.',
+      ok: ['¡Dios le pague, vecino! Lo espero frente a la tienda.'],
+      wait: 'Ya, vecino, no se preocupe. Pero no se demore mucho, que la caja no se va sola 😅',
+      later: 'Ya me desocupé, Señora Aracely. Voy para allá.',
+    },
     intro: [
       ['aracely', '¡Vecino! Qué bueno verlo. ¿Ya escuchó? Con el estado de excepción el toque de queda empieza a las once, y aquí todos andamos a la carrera.'],
       ['tu', 'Así mismo, Señora Aracely. ¿En qué le ayudo?'],
@@ -82,12 +97,20 @@ export const MISSIONS = [
       ['charo', 'Aquí en la etapa también pasó la camioneta gris. Al de la farmacia de la esquina le dejaron un papelito: que pague cada viernes o le cierran el negocio.'],
       ['tu', '¿Y nadie ha puesto la denuncia?'],
       ['charo', 'Todo el mundo tiene miedo, mijo. Uno no sabe quién está mirando.'],
-      ['narra', '📱 Te llama Kléber, el sobrino de la Señora Aracely.'],
-      ['kleber', '¡Pana! Se me apagó la moto en Kennedy Norte y tengo un pedido para Don Lalo, en la Bahía. ¿Me das un aventón? Te explico en el camino.'],
+      ['narra', '📱 Te vibra el teléfono: un mensaje de Kléber, el sobrino de la Señora Aracely.'],
     ],
   },
   {
     id: 'motorizado', postal: 'iguana', title: 'El motorizado', start: 'kleber', car: true, who: ['kleber'], pay: 20,
+    chat: {
+      from: 'kleber',
+      msgs: ['¡Pana! Se me apagó la moto en Kennedy Norte 😩', 'Tengo que llevarle un pedido a Don Lalo en la Bahía. ¿Me das un aventón? Te explico en el camino'],
+      yes: 'De una, Kléber. Mándame la ubicación.',
+      no: 'Ahorita no, pana. Más rato te escribo.',
+      ok: ['¡Bacán! Aquí te espero, frente al edificio 👇'],
+      wait: 'Ya, pana. Aquí sigo empujando la moto 🛵',
+      later: 'Ya estoy libre, Kléber. Voy por ti.',
+    },
     intro: [
       ['kleber', '¡Llegaste, bacán! La moto no prende ni a empujones. Se la dejé encargada al guardia del edificio.'],
       ['kleber', 'Ahora sí, a la Bahía. Llevo unos repuestos de celular para el puesto de Don Lalo.'],
@@ -104,11 +127,20 @@ export const MISSIONS = [
       ['karina', 'Por eso estoy aquí. Soy Karina, de La Voz del Estero. Estamos haciendo un reportaje sobre la vacuna en la Bahía.'],
       ['karina', 'Si la gente denuncia con pruebas, la Policía puede actuar. Nos falta saber a dónde va esa camioneta después de cobrar.'],
       ['tu', '¿Y cómo piensa averiguarlo?'],
-      ['karina', 'Con su ayuda, si se anima. Búsqueme aquí cerquita cuando esté listo.'],
+      ['karina', 'Con su ayuda, si se anima. Le escribo apenas esa camioneta vuelva a aparecer.'],
     ],
   },
   {
     id: 'camioneta', postal: 'mono', title: 'La camioneta gris', start: 'karina', car: true, who: ['karina'], pay: 40,
+    chat: {
+      from: 'karina',
+      msgs: ['Hola, soy Karina, de La Voz del Estero. Don Lalo me pasó su número.', 'La camioneta gris está otra vez rondando la Bahía. ¿Me ayuda a seguirla? Solo mirar y anotar, nada más.'],
+      yes: 'Cuente conmigo, Karina. ¿Dónde la encuentro?',
+      no: 'Hoy no puedo, Karina. Disculpe.',
+      ok: ['Gracias. Estoy a una cuadra del puesto de Don Lalo. Venga en carro 🚗'],
+      wait: 'Entiendo. Si cambia de idea, me escribe. La camioneta vuelve cada rato.',
+      later: 'Ya puedo, Karina. Voy para la Bahía.',
+    },
     intro: [
       ['karina', 'Ahí está la gris, saliendo por la calle de atrás. Yo me voy con usted.'],
       ['karina', 'Sígala sin que nos vea: ni muy cerca, ni muy lejos. No se le pegue.'],
@@ -132,10 +164,20 @@ export const MISSIONS = [
       ['vera', 'Y usted, caballero: la próxima vez llame al 911 desde el primer momento. Estas cosas se hacen con la Policía, no solos.'],
       ['tu', 'Entendido, mi sargento.'],
       ['vera', 'Para que esto llegue a algo, los comerciantes tienen que poner la denuncia. Tráigalos a la UPC.'],
+      ['karina', 'Voy a hablar con Don Lalo. Seguro le escribe.'],
     ],
   },
   {
     id: 'denuncia', postal: 'iguana', title: 'La denuncia', start: 'lalo', car: true, who: ['lalo', 'karina'], pay: 25,
+    chat: {
+      from: 'lalo',
+      msgs: ['Buenas, joven. Le habla Don Lalo, el de la Bahía.', 'Ya me decidí: vamos a poner la denuncia. ¿Nos lleva a la UPC a Karina y a mí?'],
+      yes: 'Claro, Don Lalo. Voy a la Bahía a recogerlos.',
+      no: 'Ahorita no puedo, Don Lalo. Le escribo más tarde.',
+      ok: ['Aquí lo esperamos en el puesto. Que Dios lo bendiga.'],
+      wait: 'Está bien, joven. Pero no lo deje para muy tarde, que después me arrepiento.',
+      later: 'Ya puedo, Don Lalo. Voy para allá.',
+    },
     intro: [
       ['lalo', 'Ya me contó Karina. ¿Usted cree que sirva de algo denunciar?'],
       ['tu', 'Si nadie denuncia, siguen cobrando, Don Lalo. Y ya no está solo.'],
@@ -154,6 +196,10 @@ export const MISSIONS = [
   },
   {
     id: 'toque', postal: 'guacamayo', title: 'Antes del toque de queda', auto: true, pay: 30, bonus: 20,
+    chat: {
+      from: 'aracely',
+      msgs: ['Vecino, ya mismo empieza el toque de queda ⏰', 'Véngase rapidito a la tienda, que le guardé comida. ¡Antes de que baje la reja!'],
+    },
     intro: [
       ['narra', 'Faltan pocos minutos para el toque de queda. Vuelve a Sauces 9, a la tienda de la Señora Aracely.'],
     ],

@@ -1,5 +1,6 @@
 // Prueba de las misiones con historia en un Chromium sin pantalla (computadora y teléfono):
-// empieza en Sauces 9, camina hasta Señora Aracely y abre la escena de diálogo (con capturas de los retratos),
+// cada misión llega como mensaje al teléfono del juego (app QuéFue, tecla P o 📱) y se acepta respondiendo
+// en el chat (la primera vez, antes se dice «ahorita no»); empieza en Sauces 9, camina hasta Señora Aracely y abre la escena de diálogo (con capturas de los retratos),
 // la pasa con Enter (o tocando), sube al Deepal y juega las cinco misiones del primer capítulo llevando el
 // carro de un lugar a otro (la prueba lo traslada), con el seguimiento y la escapada de la camioneta gris.
 // Al final revisa el pago, que el avance quede guardado y que siga ahí al recargar la página.
@@ -40,6 +41,45 @@ const goNear = async (page, place, off = 3) => {
     await page.waitForTimeout(600);
   }
 };
+// el teléfono: espera el mensaje de quien ofrece la misión, abre el teléfono y el chat y responde que sí
+// (con decline, antes responde «ahorita no» y luego acepta con la respuesta de después)
+const phoneOpen = (page) => page.evaluate(() => { const el = document.getElementById('phone'); return !!el && !el.classList.contains('hidden') && el.getBoundingClientRect().height > 300; });
+const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots = '' } = {}) => {
+  check(size, `${mis}: llega el mensaje de ${who}`, await waitFor(page, (w) => window.__gye.phone.threads.some((t) => t.who === w && t.offer), 40000, who));
+  await page.waitForTimeout(400);
+  if (shots) {
+    check(size, `${mis}: aviso del mensaje y punto rojo en 📱`, await page.evaluate(() => document.getElementById('btn-phone').classList.contains('new') && /QuéFue/.test(document.getElementById('toast').textContent)));
+    await page.screenshot({ path: `${out}/${shots}-a-aviso.png` });
+  }
+  if (tel) await page.tap('#btn-phone'); else await page.keyboard.press('KeyP');
+  check(size, `${mis}: se abre el teléfono`, await waitFor(page, () => !document.getElementById('phone').classList.contains('hidden'), 3000) && (await phoneOpen(page)));
+  if (shots) {
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${out}/${shots}-b-chats.png` });
+    check(size, 'el juego se pausa con el teléfono abierto', await page.evaluate(async () => { const v = window.__gye.daynight.hour; await new Promise((r) => setTimeout(r, 600)); return window.__gye.daynight.hour === v; }));
+  }
+  if (tel) await page.tap(`#phone [data-chat="${who}"]`);
+  else {
+    // el chat con el mensaje nuevo ya está elegido: Enter lo abre
+    check(size, `${mis}: el chat nuevo queda elegido`, await page.evaluate((w) => window.__gye.phone.threads[window.__gye.phone.sel].who === w, who));
+    await page.keyboard.press('Enter');
+  }
+  check(size, `${mis}: se abre el chat`, await waitFor(page, (w) => window.__gye.phone.view === 'chat' && window.__gye.phone.chat === w && document.querySelectorAll('#phone .ph-reply').length > 0, 3000, who));
+  if (shots) await page.screenshot({ path: `${out}/${shots}-c-chat.png` });
+  if (decline) {
+    if (tel) await page.tap('#phone [data-reply="1"]'); else await page.keyboard.press('Digit2');
+    check(size, `${mis}: «ahorita no» no acepta la misión`, await waitFor(page, (w) => { const t = window.__gye.phone.thread(w, false); return t.declined && document.querySelectorAll('#phone .ph-reply').length === 1; }, 4000, who) && !(await page.evaluate((m) => window.__gye.missions.accepted.has(m), mis)));
+    await page.waitForTimeout(2000);
+  }
+  if (tel) await page.tap('#phone [data-reply="0"]'); else await page.keyboard.press(decline ? 'Digit1' : 'Enter');
+  check(size, `${mis}: responder acepta la misión`, await waitFor(page, (m) => window.__gye.missions.accepted.has(m), 3000, mis));
+  check(size, `${mis}: mandan la ubicación`, await waitFor(page, () => !!document.querySelector('#phone .ph-loc'), 8000));
+  if (shots) { await page.waitForTimeout(300); await page.screenshot({ path: `${out}/${shots}-d-ubicacion.png` }); }
+  if (tel) await page.tap('#phone .ph-x'); else await page.keyboard.press('KeyP');
+  check(size, `${mis}: se cierra el teléfono`, await waitFor(page, () => document.getElementById('phone').classList.contains('hidden') && !window.__gye.phone.isOpen, 3000));
+  await page.waitForTimeout(300);
+};
+
 // avanza una línea (si la escena sigue abierta)
 const adv = async (page, tel) => {
   if (!(await talkOpen(page))) return;
@@ -75,7 +115,10 @@ for (const size of ['pc', 'tel']) {
   await start(page, tel, '?hora=16');
   const pl = await page.evaluate(() => { const M = window.__gye.missions; return Object.fromEntries(Object.entries(M.places).map(([k, p]) => [k, { x: Math.round(p.x), z: Math.round(p.z), label: p.label, where: M.where(p) }])); });
   check(size, 'los seis lugares de la historia', Object.keys(pl).length === 6, JSON.stringify(pl));
+  check(size, 'nadie espera en la vereda antes del mensaje', await page.evaluate(() => !window.__gye.missions.people.has('aracely') && !window.__gye.missions.markPoint()));
+  await acceptByPhone(page, tel, size, 'aracely', 'viveres', { decline: true, shots: `${size}-0` });
   check(size, 'Señora Aracely espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('aracely'), 8000));
+  check(size, 'el 💬 de la misión en el mapa', await page.evaluate(() => !!window.__gye.missions.markPoint()));
   await page.waitForTimeout(5500);
   await page.screenshot({ path: `${out}/${size}-0-inicio.png` });
 
@@ -125,6 +168,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'misión 1 cumplida y pagada', s.done.includes('viveres') && s.money >= 19.99, JSON.stringify(s));
 
   // ---------- 2: El motorizado ----------
+  await acceptByPhone(page, tel, size, 'kleber', 'motorizado');
   await goNear(page, 'kleber', 5);
   check(size, 'misión 2: Kléber', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
@@ -141,6 +185,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'misión 2 cumplida', s.done.includes('motorizado'), JSON.stringify(s));
 
   // ---------- 3: La camioneta gris ----------
+  await acceptByPhone(page, tel, size, 'karina', 'camioneta');
   await goNear(page, 'karina', 5);
   check(size, 'misión 3: Karina', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
@@ -193,6 +238,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'misión 3 cumplida', s.done.includes('camioneta'), JSON.stringify(s));
 
   // ---------- 4: La denuncia ----------
+  await acceptByPhone(page, tel, size, 'lalo', 'denuncia', { shots: `${size}-11` });
   await goNear(page, 'lalo', 5);
   check(size, 'misión 4: Don Lalo', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await skip(page, tel);
@@ -205,6 +251,7 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- 5: Antes del toque de queda (empieza sola) ----------
   check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 90000));
+  check(size, 'misión 5: la Señora Aracely avisa por el teléfono', await waitFor(page, () => window.__gye.phone.thread('aracely', false).msgs.some((m) => /toque de queda/.test(m.text || '')), 8000));
   await page.waitForTimeout(500);
   await shotLine(page, tel, `${size}-13-narrador.png`);
   await skip(page, tel);
@@ -223,6 +270,8 @@ for (const size of ['pc', 'tel']) {
   await start(page, tel, '?hora=16');
   const after = await page.evaluate(() => [...window.__gye.missions.done]);
   check(size, 'al recargar sigue el avance', after.length === 5, JSON.stringify(after));
+  const chats = await page.evaluate(() => window.__gye.phone.threads.map((t) => t.who + ':' + t.msgs.length));
+  check(size, 'al recargar el teléfono tiene los cuatro chats', chats.length === 4, chats.join(' '));
 
   // ---------- ?mision=3 para probar ----------
   await start(page, tel, '?en=-1300,-6850&mision=3');

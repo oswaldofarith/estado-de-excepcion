@@ -1,0 +1,82 @@
+/* Teléfono del protagonista con la app de mensajería QuéFue (phone.js) */
+
+/* botón 📱 de la esquina, con el puntito de mensajes nuevos */
+#corner #btn-phone { position: relative; }
+#corner #btn-phone.on { background: #f39c12ee; color: #1a0f1f; }
+#corner #btn-phone.new::after { content: attr(data-n); position: absolute; right: -5px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #ff3b5c; color: #fff; font: 800 11px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #0b2233; }
+#corner #btn-phone.new { animation: latido 1.4s ease-in-out infinite; }
+#toast .ph-hint { display: block; font-size: 12px; opacity: .8; margin-top: 3px; }
+
+/* el teléfono: a la derecha en la computadora, casi toda la pantalla en el celular */
+#phone { position: fixed; inset: 0; z-index: 17; display: flex; align-items: center; justify-content: flex-end; padding: 16px calc(26px + env(safe-area-inset-right)) 16px 16px; background: #0a061466; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+#phone.hidden { display: none; }
+#phone .ph-body { position: relative; width: 360px; height: min(700px, 100%); display: flex; flex-direction: column; background: #10151d; border-radius: 34px; padding: 10px; box-sizing: border-box; box-shadow: 0 0 0 2px #2b3440, 0 18px 50px #000c; color: #14202c; }
+#phone .ph-status { display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 16px; color: #fff; font-size: 12px; font-weight: 700; }
+#phone .ph-notch { width: 80px; height: 18px; border-radius: 10px; background: #000; }
+#phone .ph-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; background: #eef2f7; }
+
+/* encabezado de la app y del chat */
+#phone .ph-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px; background: linear-gradient(180deg, #123a63, #0f2f52); color: #fff; }
+#phone .ph-head svg { width: 30px; height: 30px; flex: none; }
+#phone .ph-head > b { flex: 1; font-size: 20px; font-weight: 900; letter-spacing: .3px; }
+#phone .ph-x, #phone .ph-back { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #ffffff1f; color: #fff; font-size: 16px; cursor: pointer; touch-action: manipulation; }
+#phone .ph-back { font-size: 26px; line-height: 30px; background: none; width: 28px; }
+#phone .ph-who { flex: 1; min-width: 0; }
+#phone .ph-who b { display: block; font-size: 16px; }
+#phone .ph-who small { display: block; font-size: 12px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#phone .ph-av { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: #c9d6e4; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #123a63; }
+#phone .ph-chat-head .ph-av { width: 38px; height: 38px; }
+
+/* lista de chats */
+#phone .ph-list { flex: 1; overflow: auto; background: #fff; }
+#phone .ph-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid #e3e8ef; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+#phone .ph-row:hover, #phone .ph-row.sel { background: #e3f1ff; }
+#phone .ph-row.sel { box-shadow: inset 4px 0 0 #1c7fe0; }
+#phone .ph-txt { flex: 1; min-width: 0; }
+#phone .ph-txt b { display: block; font-size: 15px; }
+#phone .ph-txt small { display: block; font-size: 13px; color: #5b6878; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#phone .ph-row.unread .ph-txt small { color: #14202c; font-weight: 600; }
+#phone .ph-txt i, #phone .ph-who i { color: #1c7fe0; font-style: normal; font-weight: 600; }
+#phone .ph-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+#phone .ph-side small { font-size: 11px; color: #7c8796; }
+#phone .ph-n { min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #1c7fe0; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; }
+#phone .ph-n.ph-q { background: #ff8a1f; }
+#phone .ph-ghost { cursor: default; opacity: .9; }
+#phone .ph-empty { padding: 40px 20px; text-align: center; color: #6b7686; font-size: 14px; }
+
+/* conversación */
+#phone .ph-msgs { flex: 1; overflow: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; background: #e6ecf4 radial-gradient(#d3dcea 1px, transparent 1.5px) 0 0 / 18px 18px; }
+#phone .ph-msg { position: relative; max-width: 80%; padding: 7px 10px 16px; border-radius: 14px; font-size: 14px; line-height: 1.32; box-shadow: 0 1px 1px #0002; word-wrap: break-word; }
+#phone .ph-msg em { position: absolute; right: 8px; bottom: 3px; font-size: 10px; font-style: normal; color: #7c8796; }
+#phone .ph-msg.them { align-self: flex-start; background: #fff; border-top-left-radius: 4px; }
+#phone .ph-msg.me { align-self: flex-end; background: #c8e9ff; border-top-right-radius: 4px; }
+#phone .ph-msg.me em { color: #3d6f99; }
+#phone .ph-loc { padding-top: 0; overflow: hidden; min-width: 200px; }
+#phone .ph-loc .ph-map { display: block; height: 70px; margin: 0 -10px 6px; background: #9fd29a linear-gradient(115deg, transparent 44%, #fff 45%, #fff 50%, transparent 51%), linear-gradient(20deg, transparent 60%, #f2e3a0 61%, #f2e3a0 66%, transparent 67%); font-size: 30px; line-height: 70px; text-align: center; }
+#phone .ph-loc b { display: block; font-size: 14px; }
+#phone .ph-loc small { display: block; font-size: 12px; color: #5b6878; }
+#phone .ph-loc .ph-tip { display: block; font-size: 11.5px; color: #b0125e; font-weight: 700; margin-top: 3px; }
+#phone .ph-typing { display: flex; gap: 4px; padding: 10px 12px; }
+#phone .ph-typing i { width: 7px; height: 7px; border-radius: 50%; background: #8c98a8; animation: ph-dot 1s infinite ease-in-out; }
+#phone .ph-typing i:nth-child(2) { animation-delay: .15s; }
+#phone .ph-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes ph-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+/* respuestas para mandar */
+#phone .ph-replies { flex: none; padding: 8px 10px 6px; background: #f6f8fb; border-top: 1px solid #dbe2ea; }
+#phone .ph-replies.ph-none { padding: 10px; font-size: 12.5px; color: #7c8796; text-align: center; }
+#phone .ph-replies.ph-none:empty { display: none; }
+#phone .ph-rh { font-size: 11.5px; font-weight: 700; color: #5b6878; margin: 0 2px 5px; }
+#phone .ph-reply { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 6px; padding: 9px 12px; border: 2px solid #c9d4e0; border-radius: 18px; background: #fff; color: #14202c; font: 600 14px/1.3 inherit; font-family: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+#phone .ph-reply.yes { border-color: #1c7fe0; }
+#phone .ph-reply:hover, #phone .ph-reply.sel { background: #e3f1ff; }
+#phone .ph-reply.sel { box-shadow: 0 0 0 2px #1c7fe055; }
+#phone kbd { display: inline-block; flex: none; min-width: 16px; padding: 0 5px; border-radius: 4px; background: #dfe6ee; color: #14202c; font: 700 11.5px/18px system-ui, sans-serif; text-align: center; }
+#phone .ph-foot { flex: none; padding: 7px 10px 9px; background: #f6f8fb; border-top: 1px solid #e3e8ef; font-size: 11.5px; color: #5b6878; text-align: center; }
+
+@media (max-width: 700px), (max-height: 560px) {
+  #phone { justify-content: center; padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); }
+  #phone .ph-body { width: min(400px, 100%); height: 100%; border-radius: 26px; padding: 6px; }
+  #phone .ph-screen { border-radius: 20px; }
+  #phone .ph-reply { padding: 11px 12px; font-size: 15px; }
+}

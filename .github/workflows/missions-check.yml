@@ -1,11 +1,11 @@
 name: Misiones con historia (prueba)
 
-# Prueba de las misiones con historia y sus escenas de diálogo: la prueba rápida en Node y luego Chromium
+# Prueba de las misiones con historia, sus escenas de diálogo y el teléfono que las ofrece (QuéFue): la prueba rápida en Node y luego Chromium
 # sin pantalla (computadora y teléfono). Las capturas quedan en la rama «capturas-misiones».
 on:
   workflow_dispatch:
   push:
-    branches: [misiones]
+    branches: [misiones, telefono]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -28,6 +28,8 @@ jobs:
       - run: npm ci
       - name: Prueba rápida de las misiones
         run: node pipeline/smoke-missions.mjs
+      - name: Prueba rápida del teléfono
+        run: node pipeline/smoke-phone.mjs
       - name: Prueba rápida de trabajos y gasolineras
         run: node pipeline/smoke-jobs.mjs
       - run: npm run build
