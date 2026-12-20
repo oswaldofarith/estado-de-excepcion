@@ -97,6 +97,8 @@ npm run dev
 
 `npm run build` deja la versión para publicar en `dist/`.
 
+El ícono del juego (pestaña del navegador, acceso directo en el teléfono) está en `public/favicon.ico` y `public/iconos/`, con `public/manifest.webmanifest`; se dibuja con `python3 pipeline/iconos/hacer-iconos.py`.
+
 ## De dónde salen los datos
 
 Todo el mapa viene de [OpenStreetMap](https://www.openstreetmap.org/copyright). No se usan datos de Google Maps.
