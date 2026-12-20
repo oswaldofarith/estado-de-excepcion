@@ -148,6 +148,7 @@ export class VillaClub {
       const f = frame(S.parque.p);
       info('vc-parquelaaurora', 'Parque Municipal de La Aurora', 'El parque del centro de La Aurora, cabecera de la parroquia, junto a la Av. León Febres Cordero: la glorieta, los caminos, bancas y árboles, con la sede del municipio, el mercado y las tiendas alrededor.', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 80, { short: 'La Aurora', big: true });
       this.post(f.cx, f.cz, 7);
+      w.treeClear.push({ x: f.cx, z: f.cz, r: 11 });
       north.site('vc-parque', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 40, () => this.parque(f));
       const [x, z] = f.F(0, f.D / 2 + 6);
       pos(['centrolaaurora', 'parquelaaurora', 'parquemunicipallaaurora', 'auroracentro'], [x, z]);
@@ -157,6 +158,7 @@ export class VillaClub {
       const c = S.colibri;
       info('vc-colibri', 'Monumento del colibrí', 'Un colibrí con las alas abiertas junto a una flor, sobre su pedestal en el Redondel de Natura, en la Av. Villa Club. (No encontré una fuente pública con el sitio ni la forma del monumento: el lugar y el modelo son aproximados.)', c.x, c.z, 80, { short: 'Colibrí' });
       this.post(c.x, c.z, 5);
+      w.treeClear.push({ x: c.x, z: c.z, r: 16 });
       north.site('vc-colibri', c.x, c.z, c.r + 10, () => this.colibri(c));
       pos(['colibri', 'monumentocolibri', 'monumentoalcolibri', 'redondeldenatura'], [c.x + c.r + 12, c.z]);
     }
@@ -335,41 +337,47 @@ export class VillaClub {
     // el pedestal
     cyl(b, x, y, z, 2.6, 0.5, '#cfc9bb', 12);
     cyl(b, x, y + 0.5, z, 1.9, 2.4, '#e2dccd', 12);
+    const bb = new Builder();
     // el ave, mirando a la avenida (hacia el sur del mapa), con el cuerpo erguido como al libar
     const a = 0, t = 0.75, ct = Math.cos(t), sn = Math.sin(t);
     const fwd = [Math.sin(a) * ct, sn, Math.cos(a) * ct], side = [Math.cos(a), 0, -Math.sin(a)];
     const at = (o, d, k) => [o[0] + d[0] * k, o[1] + d[1] * k, o[2] + d[2] * k];
     const C0 = [x, y + 2.9 + 3.2, z - 0.8];
     const GREEN = '#1e8f6a', BACK = '#2fae7c';
-    b.addGeometry(PRIM.sphere, M(...C0, 1.6, 1.5, 3.4, a, -t), GREEN);
-    b.addGeometry(PRIM.sphere, M(...at(C0, fwd, 0.2).map((q, i) => (i === 1 ? q - 0.25 : q)), 1.25, 1.2, 2.6, a, -t), '#e9efe4');
+    bb.addGeometry(PRIM.sphere, M(...C0, 1.6, 1.5, 3.4, a, -t), GREEN);
+    bb.addGeometry(PRIM.sphere, M(...at(C0, fwd, 0.2).map((q, i) => (i === 1 ? q - 0.25 : q)), 1.25, 1.2, 2.6, a, -t), '#e9efe4');
     const head = at(C0, fwd, 1.95);
-    b.addGeometry(PRIM.sphere, M(...head, 1.35, 1.3, 1.45, a, -t), BACK);
-    b.addGeometry(PRIM.sphere, M(...at(head, [0, -1, 0], 0.45).map((q, i) => (i === 2 ? q + Math.cos(a) * 0.35 : q)), 0.9, 0.6, 0.8, a, -t), '#c0264a');
-    for (const s of [-1, 1]) b.addGeometry(PRIM.sphere, M(...at(at(head, side, s * 0.58), fwd, 0.25), 0.22, 0.22, 0.22), '#111111');
+    bb.addGeometry(PRIM.sphere, M(...head, 1.35, 1.3, 1.45, a, -t), BACK);
+    bb.addGeometry(PRIM.sphere, M(...at(head, [0, -1, 0], 0.45).map((q, i) => (i === 2 ? q + Math.cos(a) * 0.35 : q)), 0.9, 0.6, 0.8, a, -t), '#c0264a');
+    for (const s of [-1, 1]) bb.addGeometry(PRIM.sphere, M(...at(at(head, side, s * 0.58), fwd, 0.25), 0.22, 0.22, 0.22), '#111111');
     // el pico largo, casi horizontal, hacia la flor
     const t2 = 0.18, bdir = [Math.sin(a) * Math.cos(t2), Math.sin(t2), Math.cos(a) * Math.cos(t2)];
     const tip = at(head, bdir, 3.3);
-    b.addGeometry(PRIM.box, M(...at(head, bdir, 1.9), 0.16, 0.16, 2.6, a, -t2), '#2a2a2a');
+    bb.addGeometry(PRIM.box, M(...at(head, bdir, 1.9), 0.16, 0.16, 2.6, a, -t2), '#2a2a2a');
     // la cola en abanico y las dos alas abiertas en V
     const tail = at(C0, fwd, -2.1);
-    for (const s of [-1, 0, 1]) b.addGeometry(PRIM.box, M(...at(tail, side, s * 0.35), 0.55, 0.1, 1.9, a + s * 0.28, -t + 0.2), '#16694e');
+    for (const s of [-1, 0, 1]) bb.addGeometry(PRIM.box, M(...at(tail, side, s * 0.35), 0.55, 0.1, 1.9, a + s * 0.28, -t + 0.2), '#16694e');
     for (const s of [-1, 1]) {
       const wc = at(at(C0, side, s * 2.3), [0, 1, 0], 0.9);
-      b.addGeometry(PRIM.box, M(...wc, 3.8, 0.12, 1.3, a, -0.2, s * 0.55), '#3c7f6f');
-      b.addGeometry(PRIM.box, M(...at(at(wc, side, s * 1.2), [0, 1, 0], 0.8), 2.2, 0.1, 0.9, a, -0.2, s * 0.85), '#4f9a86');
+      bb.addGeometry(PRIM.box, M(...wc, 3.8, 0.12, 1.3, a, -0.2, s * 0.55), '#3c7f6f');
+      bb.addGeometry(PRIM.box, M(...at(at(wc, side, s * 1.2), [0, 1, 0], 0.8), 2.2, 0.1, 0.9, a, -0.2, s * 0.85), '#4f9a86');
     }
     // la flor: su tallo desde el pedestal y la corola abierta hacia el pico
     const fl = at(tip, bdir, 1.0);
     const fx = fl[0], fz = fl[2];
     const gy = heightAt(fx, fz - 0.4);
-    b.addGeometry(PRIM.box, M(fx, (gy + fl[1]) / 2, fz - 0.4, 0.25, fl[1] - gy, 0.25), '#3a6b2e');
-    for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(fx + s * 0.7, gy + (fl[1] - gy) * (s > 0 ? 0.4 : 0.6), fz - 0.4, 1.5, 0.1, 0.6, 0, 0, s * 0.4), '#4f8a3f');
+    bb.addGeometry(PRIM.box, M(fx, (gy + fl[1]) / 2, fz - 0.4, 0.25, fl[1] - gy, 0.25), '#3a6b2e');
+    for (const s of [-1, 1]) bb.addGeometry(PRIM.box, M(fx + s * 0.7, gy + (fl[1] - gy) * (s > 0 ? 0.4 : 0.6), fz - 0.4, 1.5, 0.1, 0.6, 0, 0, s * 0.4), '#4f8a3f');
     for (let k = 0; k < 5; k++) {
       const q = (k / 5) * Math.PI * 2;
-      b.addGeometry(PRIM.sphere, M(fx + Math.cos(q) * 0.7, fl[1] + Math.sin(q) * 0.7, fz + 0.3, 0.9, 0.9, 0.3), '#e8443a');
+      bb.addGeometry(PRIM.sphere, M(fx + Math.cos(q) * 0.7, fl[1] + Math.sin(q) * 0.7, fz + 0.3, 0.9, 0.9, 0.3), '#e8443a');
     }
-    b.addGeometry(PRIM.sphere, M(fx, fl[1], fz + 0.35, 0.5, 0.5, 0.4), '#f0b429');
+    bb.addGeometry(PRIM.sphere, M(fx, fl[1], fz + 0.35, 0.5, 0.5, 0.4), '#f0b429');
+    // el ave y la flor, a 1,6 veces su tamaño desde lo alto del pedestal (que se vea desde la avenida)
+    const K = 1.6, py = y + 2.9, i0 = b.count;
+    for (let i = 0; i < bb.pos.length; i += 3) b.pos.push(x + (bb.pos[i] - x) * K, py + (bb.pos[i + 1] - py) * K, z + (bb.pos[i + 2] - z) * K);
+    b.nor.push(...bb.nor); b.col.push(...bb.col); b.uv.push(...bb.uv);
+    for (const q of bb.idx) b.idx.push(q + i0);
     // la placa con el nombre y las luces del pedestal
     g.add(this.h.put(this.h.sign('COLIBRÍ', 2.6, 0.7, { bg: '#2d4f44', fg: '#ffffff', sub: 'VILLA CLUB' }), x, y + 1.7, z + 1.95, 0, 1));
     for (let k = 0; k < 4; k++) { const q = (k / 4) * Math.PI * 2 + Math.PI / 4; gl.addGeometry(PRIM.box, M(x + Math.cos(q) * 2.4, y + 0.6, z + Math.sin(q) * 2.4, 0.4, 0.2, 0.4), '#fff1c8'); }
