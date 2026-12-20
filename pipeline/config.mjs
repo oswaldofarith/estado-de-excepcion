@@ -26,9 +26,11 @@
 // al noroeste la Perimetral norte de la Prosperina a Pascuales: La Florida, Pancho Jácome, El Fortín con su mall,
 // la Entrada de la 8 (Av. Casuarina), Montebello, Bastión Popular y la zona industrial de la vía a Daule, hasta
 // Pascuales y el puente Vicente Rocafuerte, donde se une con la Narcisa de Jesús y la Francisco de Orellana,
-// y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
+// y desde ahí la vía a Daule hasta el Zoológico El Pantanal (km 17 a 24): la Penitenciaría del Litoral, la Regional
+// y La Roca, El Rosado, Ciudad Santiago, Los Lojas, el Guayaquil Country Club, RANSA, Unilever, el Lago de Capeira
+// y Protisa, y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0100, east: -79.8200 };
+export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0000, east: -79.8200 };
 // la Perimetral norte y la vía a Daule (ver pipeline/perimetral.mjs): lo que se descarga para esa zona
 export const PERIMETRAL_FETCH = { south: -2.1360, west: -79.9600, north: -2.0420, east: -79.9340 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
@@ -135,6 +137,12 @@ export const KEEP = [
   // Pascuales y la zona industrial del norte (Pronaca, Acesco, el terminal de Petroecuador) hasta el puente
   // Vicente Rocafuerte, donde la Perimetral se une con la Narcisa de Jesús y la Francisco de Orellana
   { south: -2.0800, west: -79.9560, north: -2.0440, east: -79.9250 },
+  // la vía a Daule del km 17 al 24 (pipeline/viadaule.mjs): las cárceles, El Rosado y la cantera; Ciudad Santiago, el
+  // reservorio y Los Lojas, a orillas del Daule; el Country Club, RANSA, Unilever, el Lago de Capeira, Protisa y
+  // el Zoológico El Pantanal
+  { south: -2.0440, west: -79.9580, north: -2.0280, east: -79.9380 },
+  { south: -2.0300, west: -79.9560, north: -2.0100, east: -79.9300 },
+  { south: -2.0240, west: -79.9760, north: -2.0000, east: -79.9540 },
 ];
 // Origen del sistema de coordenadas local (metros). x = este, z = sur, y = arriba.
 export const ORIGIN = { lat: -2.1917, lon: -79.8835 };

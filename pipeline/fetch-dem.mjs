@@ -8,7 +8,8 @@ import { inflateSync, gzipSync } from 'node:zlib';
 import { BBOX } from './config.mjs';
 
 // el recuadro del juego con margen (los cerros se ven un poco más allá del borde)
-export const DEM_BOX = { south: BBOX.south - 0.012, west: BBOX.west - 0.025, north: BBOX.north + 0.008, east: BBOX.east + 0.008 };
+export const DEM_BOX = { south: BBOX.south - 0.012, west: BBOX.west - 0.025, north: Math.min(BBOX.north + 0.008, -2.0), east: BBOX.east + 0.008 };
+// (la celda S03 del DEM llega hasta -2,0: el Zoológico El Pantanal queda justo debajo)
 
 const tileName = (lat, lon) => {
   const la = Math.floor(lat), lo = Math.floor(lon);
