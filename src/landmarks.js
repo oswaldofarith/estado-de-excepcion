@@ -665,6 +665,7 @@ export class Landmarks {
   }
 
   update(dt, px, pz) { for (const f of this.anim) f(dt); this.north.update(dt, px, pz); }
+  prepare(x, z, R) { this.north.prepare(x, z, R); }
 }
 
 
