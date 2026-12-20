@@ -100,8 +100,12 @@ for (const size of ['pc', 'tel']) {
     check(size, `${name}: se sube a un carro parqueado`, r.inCar, JSON.stringify(r));
     if (!r.inCar) { await page.evaluate(() => { const g = window.__gye; if (g.player.vehicle) g.player.toggleCar(); }); continue; }
     await page.waitForTimeout(600);
+    // en swiftshader el juego va a pocos cuadros por segundo: se acelera hasta que avance unos metros (o 40 s)
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(2500);
+    for (let t = 0; t < 40; t++) {
+      await page.waitForTimeout(1000);
+      if (await page.evaluate(() => { const v = window.__gye.player.vehicle, s = window.__slot; return v && Math.hypot(v.pos.x - s.x, v.pos.z - s.z) > 4; })) break;
+    }
     await page.keyboard.up('KeyW');
     await page.waitForTimeout(1500);
     const m = await page.evaluate(() => {
