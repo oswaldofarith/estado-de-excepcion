@@ -239,6 +239,13 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
       const p = P(nd.lat, nd.lon);
       if (inExtra(...p)) pts.push([p[0], p[1], t.name.replace(/\s+/g, ' ').trim().replace(/^PINGUINO$/i, 'Pingüino').replace(/^UNILEVER$/i, 'Unilever')]);
     }
+    // cada punto con nombre va al lote que lo contiene o, si cae entre lotes (Protisa), al más cercano a menos de 90 m
+    const ptName = new Map();
+    for (const [x, z, nm] of pts) {
+      let best = cands.find((c) => pointInRing(x, z, c.r)), bd = 90;
+      if (!best) for (const c of cands) for (const [a, b] of c.r) { const d = Math.hypot(a - x, b - z); if (d < bd) { bd = d; best = c; } }
+      if (best) { if (!ptName.has(best.id)) ptName.set(best.id, []); if (!ptName.get(best.id).includes(nm)) ptName.get(best.id).push(nm); }
+    }
     let n = 0;
     for (const c of cands) {
       // los patios de contenedores los arma carga.mjs (bloques de contenedores apilados, no galpones)
@@ -250,11 +257,11 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
       if (wetPt(cx, cz)) continue;
       let name = (c.t.name || '').replace(/\s+/g, ' ').trim();
       // en la vía a Daule, un lote sin nombre toma el de las fábricas que OSM marca como punto dentro de él
-      // (Unilever y Pingüino, Protisa)
-      if (!name && inExtra(cx, cz)) name = [...new Set(pts.filter(([x, z]) => pointInRing(x, z, c.r)).map((p) => p[2]))].join(' - ');
+      // (Unilever y Pingüino; Protisa, que OSM pone entre dos lotes)
+      if (!name && inExtra(cx, cz)) name = (ptName.get(c.id) || []).join(' - ');
       const o = { r: c.r, n: name, kind: KIND(c.t, name), id: c.id };
       taken.push(o);
-      if (++n >= 140) break;
+      if (++n >= 200) break;
     }
     const seed = (k) => { let a = k >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
     for (const o of taken) {

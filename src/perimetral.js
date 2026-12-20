@@ -28,7 +28,10 @@ const KIND_DESC = {
   shed: 'los galpones y las bodegas',
 };
 // ?en= de algunas plantas grandes (el resto se ve en el mapa)
-const PLANT_KEYS = [[/Pronaca/i, 'pronaca'], [/Acesco/i, 'acesco'], [/Petroecuador/i, 'terminalpascuales'], [/Enrique Garc[ií]a/i, 'centralenriquegarcia'], [/Agripac/i, 'agripac']];
+const PLANT_KEYS = [[/Pronaca/i, 'pronaca'], [/Acesco/i, 'acesco'], [/Petroecuador/i, 'terminalpascuales'], [/Enrique Garc[ií]a/i, 'centralenriquegarcia'], [/Agripac/i, 'agripac'],
+  // la vía a Daule del km 17 al 24
+  [/Unilever/i, 'unilever'], [/Ping[uü]ino/i, 'pinguino'], [/RANSA Bod N\S* 1/i, 'ransa'], [/RANSA Bod N\S* 2/i, 'ransa2'], [/Protisa/i, 'protisa'],
+  [/^El Rosado$/i, 'elrosadobodega'], [/PEPSICO/i, 'pepsico'], [/Difare/i, 'difare'], [/Indurama|Consenso/i, 'indurama']];
 
 export class Perimetral {
   constructor(north, h) {
@@ -82,7 +85,7 @@ export class Perimetral {
       if (o.n) {
         info('pe-' + o.k, o.n, `Planta de la zona industrial de la vía a Daule (nombre de OpenStreetMap), con ${KIND_DESC[o.kind] || KIND_DESC.shed}.`, f.cx, f.cz, Math.min(r + 20, 260), { short: o.n.length > 26 ? o.n.slice(0, 25) + '…' : o.n });
         sx += f.cx; sz += f.cz; sn++;
-        for (const [re, k] of PLANT_KEYS) if (re.test(o.n) && o.gate) pos([k], this.gateOut(o, f, 22));
+        for (const [re, k] of PLANT_KEYS) if (re.test(o.n)) pos([k], o.gate ? this.gateOut(o, f, 22) : f.F(0, f.D / 2 + 20));
       }
     }
     const zi = S.spots && S.spots.zonaindustrial;

@@ -52,7 +52,11 @@ const KIND_NAME = { pol: 'un patrullero', mil: 'una camioneta militar', muni: 'u
 const squadCache = new Map();
 function squadGeo(m) {
   let g = squadCache.get(m.id);
-  if (g) return g;
+  if (!g) squadCache.set(m.id, (g = buildSquad(m)));
+  return g;
+}
+// la escuadra en el balde, como geometría nueva (vía a Daule la usa en las camionetas parqueadas, que se liberan con su sitio)
+export function buildSquad(m) {
   const d = dims(m), b = new Builder();
   const camo = ['#4f5a3a', '#5d6644', '#3f4930'], skin = '#8a5a3c';
   const x0 = -d.X + 0.25, x1 = d.xr - 0.25, bc = (x0 + x1) / 2, y0 = d.bedFloor + 0.02;
@@ -74,8 +78,7 @@ function squadGeo(m) {
   const zs = Math.max(0.35, d.tw / 2 - 0.48);
   soldier(bc - 0.45, zs, 1, 0); soldier(bc + 0.4, zs, 1, 1);
   soldier(bc - 0.05, -zs, -1, 2); soldier(bc + 0.75, -zs, -1, 0);
-  squadCache.set(m.id, (g = b.build()));
-  return g;
+  return b.build();
 }
 
 class PatrolCar extends Vehicle {
