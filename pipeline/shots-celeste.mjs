@@ -77,7 +77,7 @@ async function spawnPass(ctx, size, tel) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   for (const key of EN) {
-    await page.goto(base + '?en=' + key + '&hora=10', { waitUntil: 'load' });
+    await page.goto(base + '?en=' + key + '&hora=10', { waitUntil: 'load', timeout: 90000 });
     const ready = await waitFor(page, () => !document.getElementById('play').disabled, 240000);
     if (!ready) { check(size, `?en=${key} carga`, false); continue; }
     if (tel) await page.tap('#play'); else await page.click('#play');
@@ -155,6 +155,7 @@ for (const size of ['pc', 'tel']) {
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await page.close(); // la página de arriba queda dibujando Estribor y le quita la CPU a la prueba de llegada
   await spawnPass(ctx, size, tel);
   await ctx.close();
 }
