@@ -126,6 +126,15 @@ for (let i = 0; i < 3; i++) p0.update(0.35, player);
 ok(sp.v && sp.v.type.startsWith('pol_') && sp.v.t.livery === 'policia', `el patrullero es de verdad (${sp.v && sp.v.type})`);
 ok(sm.v && sm.v.type === 'mil_poer', 'la camioneta militar es de verdad');
 ok(sc.v && sc.v.type.startsWith('camion_p') && sc.v.t.cargo, `el camión es de verdad (${sc.v && sc.v.type})`);
+{
+  const bB = new Builder(), sb = parkSlot(7100, 7000, 0, { owner: bB, type: 'bus' });
+  bB.build();
+  player.pos.x = 7103; player.pos.z = 7004;
+  for (let i = 0; i < 3; i++) p0.update(0.35, player);
+  ok(sb && sb.v && sb.v.type.startsWith('bus_p') && sb.v.t.L > 10, `el bus del andén es de verdad (${sb && sb.v && sb.v.type})`);
+  player.pos.x = 7003; player.pos.z = 7006;
+  for (let i = 0; i < 3; i++) p0.update(0.35, player);
+}
 ok([sp, sm, sc].every((s) => s.v && s.v.driver === null && traffic.vehicles.includes(s.v)), 'los tres están sin chofer en el tráfico');
 { const [g] = CAR_TYPES[tpC].parkGeo(); console.log(`camión de media distancia: ${(g.index ? g.index.count : g.attributes.position.count) / 3} triángulos`); }
 let maxT = 0, sum = 0;

@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
+import { parkSlot } from './parked.js';
 import { rng, palm } from './kennedy.js';
 
 const TAU = Math.PI * 2;
@@ -136,11 +137,8 @@ function frustum(b, cl, y0, y1, l0, w0, l1, w1, col, top = false) {
   if (top) quadOut(b, P(l1, -w1, y1, _A.clone()), P(l1, w1, y1, _B.clone()), P(-l1, w1, y1, _C.clone()), P(-l1, -w1, y1, _D.clone()), out.set(0, 1, 0), col);
 }
 // bus de los andenes (como el de north.js)
-function bus(b, x, z, a, col, y = 0) {
-  const ca = Math.cos(a), sa = Math.sin(a), bx = (H, h, w, c, yy) => b.addGeometry(PRIM.box, M(x, y + yy + h / 2, z, H, h, w, -a), c);
-  bx(12, 3, 2.6, col, 0.4); bx(11.2, 1, 2.66, '#2b3640', 1.9); bx(10, 0.25, 2.2, '#e7e7e7', 3.4);
-  for (const u of [-3.8, 3.8]) for (const v of [-1.2, 1.2]) b.addGeometry(PRIM.cyl8, M(x + u * ca - v * sa, y + 0.5, z + u * sa + v * ca, 1, 0.4, 1, -a, Math.PI / 2, 0), '#202020');
-}
+// bus en su andén: un bus de verdad (parked.js), que se puede tomar y manejar
+function bus(b, x, z, a) { parkSlot(x, z, a, { owner: b, type: 'bus' }); }
 
 export class Monumentos {
   constructor(north, h) {

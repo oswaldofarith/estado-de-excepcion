@@ -120,7 +120,7 @@ for (const size of ['pc', 'tel']) {
   // los que no son carros de la calle: patrulleros del cuartel, camionetas militares de las cárceles, camiones de los mercados
   const typed = await page.evaluate(() => {
     const P = window.__gye.landmarks.pos;
-    return [['cuartel', 'pol', P.cuartel], ['penitenciaria', 'mil', P.penitenciaria], ['regional', 'mil', P.regional], ['caraguay', 'camion', P.caraguay], ['mercadoplayita', 'camion', P.mercadoplayita]].filter((e) => e[2]);
+    return [['cuartel', 'pol', P.cuartel], ['penitenciaria', 'mil', P.penitenciaria], ['regional', 'mil', P.regional], ['caraguay', 'camion', P.caraguay], ['mercadoplayita', 'camion', P.mercadoplayita], ['terminal', 'bus', P.terminal], ['terminalcosta', 'bus', P.terminalcosta]].filter((e) => e[2]);
   });
   note(size, 'lugares con patrulleros, camionetas militares y camiones', typed.map((e) => e[0]).join(', '));
   for (const [name, pre, at] of typed) {

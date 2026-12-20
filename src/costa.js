@@ -8,11 +8,11 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
+import { parkSlot } from './parked.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
 
 const TAU = Math.PI * 2;
 const HULLS = ['#f7f7f4', '#f2f2ee', '#eef1f4', '#1f2a36', '#f4f4f0', '#2b4c7e', '#f6f5f0'];
-const BUS = ['#e8e8e4', '#1f5fa8', '#d0342c', '#f2b632', '#2f8a57'];
 
 // un yate (o velero) con la proa hacia ang; casco en el agua a la altura y
 function addYacht(b, x, y, z, ang, len, kind, col) {
@@ -435,10 +435,7 @@ export class Costa {
       if (r() < 0.25) continue;
       const u = -AW / 2 + 4 + k * 7, vv = a0 - 3.5 - 6.5;
       const [x, z] = f.F(u, vv), a = f.a + Math.PI / 2;
-      obx(b, x, y + 0.4, z, 12, 2.9, 2.55, a, BUS[Math.floor(r() * BUS.length)]);
-      obx(b, x, y + 1.9, z, 11.4, 0.9, 2.6, a, '#24313d');
-      obx(b, x, y + 3.3, z, 11.6, 0.15, 2.4, a, '#f4f4f0');
-      for (const s of [-3.8, 3.8]) for (const q of [-1, 1]) { const wx = x + Math.cos(a) * s - Math.sin(a) * q * 1.2, wz = z + Math.sin(a) * s + Math.cos(a) * q * 1.2; b.addGeometry(PRIM.cyl8, M(wx, y + 0.5, wz, 1, 0.3, 1, -a, Math.PI / 2), '#1d1d1d'); }
+      parkSlot(x, z, a, { owner: b, type: 'bus' }); // un bus de verdad (parked.js), que se puede tomar y manejar
     }
     // taxis y carros al frente
     for (let k = -3; k <= 3; k++) {

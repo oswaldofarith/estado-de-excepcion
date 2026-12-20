@@ -133,6 +133,14 @@ export function makeCarMesh(type, rnd = Math.random) {
   g.userData.beam = beam;
   return g;
 }
+// los buses parqueados en los andenes de los terminales (parked.js): cada uno con su color fijo, para que el de lejos
+// y el de cerca sean el mismo
+for (const [i, c] of BUS_COLORS.entries()) {
+  CAR_TYPES['bus_p' + i] = {
+    ...CAR_TYPES.bus, paint: c, circles: [-3.8, -1.3, 1.3, 3.8], big: true, snd: { p: 0.7, rough: 0.6 },
+    make: () => makeCarMesh('bus', () => (i + 0.5) / BUS_COLORS.length), parkGeo: () => [carBodyGeo('bus', c), matActor],
+  };
+}
 function buildCarBody(type, color) {
   const t = CAR_TYPES[type];
   const b = new Builder();

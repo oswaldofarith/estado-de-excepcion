@@ -26,9 +26,9 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 
 // el tamaño de cada clase de puesto (medio largo, medio ancho): los carros de siempre, los patrulleros del
 // cuartel, las camionetas militares de las cárceles y los camiones con cajón de los mercados y las bodegas
-const SIZE = { car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], camion: [4.8, 1.3] };
+const SIZE = { car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], camion: [4.8, 1.3], bus: [6.0, 1.3] };
 // un carro parqueado en (x, z) mirando hacia a (adelante = (cos a, sin a)); show: solo se ve (vitrinas, detrás de vidrio);
-// type: qué vehículo es (sin type, un carro de la calle; 'pol' un patrullero, 'mil_poer', 'camion')
+// type: qué vehículo es (sin type, un carro de la calle; 'pol' un patrullero, 'mil_poer', 'camion', 'bus')
 export function parkSlot(x, z, a, opt = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(a)) return null;
   const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), [hl, hw] = SIZE[opt.type] || SIZE.car;
@@ -99,6 +99,7 @@ function slotsNear(x, z, r, out, keepD = false) {
 
 const AVAIL = 0, REAL = 1, GONE = 2;
 const POL = ['pol_sportage', 'pol_cerato', 'pol_tasman', 'pol_z9'];
+const BUS = [0, 1, 2, 3, 4].map((i) => 'bus_p' + i); // actors.js: el bus, cada uno con su color fijo
 const CAMION = [0, 1, 2, 3, 4, 5].map((i) => 'camion_p' + i); // trailer.js: el camión con cajón, cada uno con su pinta fija
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
@@ -171,6 +172,7 @@ export class Parked {
     if (!s.type) return pick(this.types);
     if (s.type === 'pol') return pick(POL);
     if (s.type === 'camion') return pick(CAMION) in CAR_TYPES ? pick(CAMION) : 'camion';
+    if (s.type === 'bus') return pick(BUS);
     return s.type;
   }
   // el puesto de una clase (type empieza con pre) más cercano a (x, z), para las pruebas

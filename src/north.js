@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
+import { parkSlot } from './parked.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
 import { Sauces9 } from './sauces9.js';
@@ -182,15 +183,8 @@ function airliner(b, x, y, z, a, lv, s = 1) {
   part(PRIM.box, 0.5, 3.9, 0, 22, 0.35, 3.96, 0, 0, 0, '#2b3640');
 }
 
-function bus(b, x, z, a, col, y = 0) {
-  obox(b, x, y + 0.4, z, 12, 3, 2.6, a, col);
-  obox(b, x, y + 1.9, z, 11.2, 1, 2.66, a, '#2b3640'); // ventanas
-  obox(b, x, y + 3.4, z, 10, 0.25, 2.2, a, '#e7e7e7');
-  for (const u of [-3.8, 3.8]) for (const v of [-1.2, 1.2]) {
-    const ca = Math.cos(a), sa = Math.sin(a);
-    b.addGeometry(PRIM.cyl8, M(x + u * ca - v * sa, y + 0.5, z + u * sa + v * ca, 1, 0.4, 1, -a, 0, Math.PI / 2), '#202020');
-  }
-}
+// bus en su andén: un bus de verdad (parked.js), que se puede tomar y manejar
+function bus(b, x, z, a) { parkSlot(x, z, a, { owner: b, type: 'bus' }); }
 
 export class North {
   constructor(landmarks, places) {
