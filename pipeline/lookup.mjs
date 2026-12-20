@@ -3,24 +3,29 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { OVERPASS } from './config.mjs';
 
-// La vía a Daule de Pascuales al Zoológico El Pantanal: el Lago de Capeira, Ciudad Santiago, la Penitenciaría del
-// Litoral y La Roca, el Parque Empresarial California y las industrias del camino.
-const box = '-2.1100,-80.0300,-1.9400,-79.9000';
+const big = '-2.30,-80.08,-1.90,-79.78';
+// La Isla Trinitaria con el Trinipuerto, Las Malvinas, la Coviem, el complejo 4 Mosqueteros, el Mercado Huancavilca,
+// Fertisa, el Parque Acuático Viernes Santo y la Perimetral sur con el Terminal 3 Bocas y su manglar,
+// hasta el intercambiador de la Vía a la Costa.
+const sur = '-2.3000,-79.9750,-2.1750,-79.8850';
+const names = 'Malvinas|Trinitaria|Trinipuerto|Coviem|Mosqueteros|Huancavilca|Fertisa|Viernes Santo|Perimetral|Tres Bocas|3 Bocas|Terminal|Piscina|Acu[aá]tico|Mercado|Estero|Salado|Manglar|Reserva|Isla|Puerto|Intercambiador|Puente|Nigeria|Polic|Parque|Complejo|Cancha|Coliseo|Guasmo|Suburbio|Batall[oó]n|Ciudadela|Cooperativa|Coop|Bloque|Cristo|Portete|Valdivia|Floresta|Esperanza';
 const query = `[out:json][timeout:240];
 (
-  nwr["name"](${box});
-  nwr["tourism"](${box});
-  nwr["amenity"~"^(prison|police|fuel|school|hospital|place_of_worship|marketplace|bus_station)$"](${box});
-  nwr["landuse"~"^(military|industrial|commercial|retail|residential|quarry|reservoir|basin)$"](${box});
-  nwr["military"](${box});
-  nwr["natural"~"^(water|wetland)$"](${box});
-  nwr["water"](${box});
-  nwr["leisure"](${box});
-  nwr["barrier"~"^(wall|fence|gate)$"]["name"](${box});
-  way["highway"~"^(motorway|trunk|primary|secondary|motorway_link|trunk_link|primary_link)$"](${box});
-  nwr["place"](${box});
-  nwr["man_made"~"^(works|tower|silo|storage_tank|chimney|watchtower)$"](${box});
-  nwr["power"~"^(plant|substation)$"](${box});
+  nwr["name"~"${names}",i](${sur});
+  nwr["alt_name"~"${names}",i](${sur});
+  nwr["leisure"~"^(water_park|swimming_pool|sports_centre|stadium|park|nature_reserve|pitch|marina)$"]["name"](${sur});
+  nwr["leisure"~"^(water_park|swimming_pool|stadium|nature_reserve)$"](${sur});
+  nwr["boundary"="protected_area"](${sur});
+  nwr["amenity"~"^(marketplace|bus_station|ferry_terminal|police|school|hospital|place_of_worship)$"](${sur});
+  nwr["man_made"~"^(pier|breakwater|bridge)$"](${sur});
+  nwr["natural"~"^(wetland|water|coastline)$"](${sur});
+  nwr["wetland"](${sur});
+  way["highway"~"^(motorway|trunk|primary|motorway_link|trunk_link)$"](${sur});
+  node["highway"="motorway_junction"](${sur});
+  nwr["place"](${sur});
+  nwr["building"]["name"](${sur});
+  nwr["landuse"]["name"](${sur});
+  nwr["public_transport"="station"](${sur});
 );
 out tags center bb;`;
 
