@@ -262,9 +262,11 @@ export class Metrovia {
       for (const sd of [-1, 1]) bx(b, u, sd * (W / 2 + 0.12), top, 0.18, EAVE - top, 0.18, COL.steel);
     }
     for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 + 0.12), EAVE - 0.22, L + 0.6, 0.22, 0.14, COL.steel);
-    // techo a dos aguas con lucernarios
+    // techo a dos aguas con lucernarios (en la terminal Guasmo el andén queda bajo el techo grande de la terminal,
+    // que viene de OSM a 5 m: ahí va un techo plano más bajo)
     const RW = W + 2.2;
-    gableRoof(b, rf, f, { L: L + 2.2, W: RW, y: EAVE, rise: RW * 0.18, lantern: true, col: RED });
+    if (/^Terminal Guasmo$/.test(s.n || '')) bx(rf, 0, 0, EAVE, L + 2.2, 0.12, RW, RED);
+    else gableRoof(b, rf, f, { L: L + 2.2, W: RW, y: EAVE, rise: RW * 0.18, lantern: true, col: RED });
     bx(gl, 0, 0, EAVE - 0.08, L - 1, 0.06, 0.28, '#fff1c8');
     // bancas al centro
     for (let k = -1; k <= 1; k++) {

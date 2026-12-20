@@ -127,7 +127,7 @@ for (const size of ['pc', 'tel']) {
   // ---------- 2) menú y viaje a Las Peñas ----------
   check(size, 'se abre el menú de la Metrovía', await openMenu(page, tel, 'parado'));
   const menu = await page.evaluate(() => ({ tabs: document.querySelectorAll('#metro .mtab').length, rows: document.querySelectorAll('#metro .mrow').length, here: (document.querySelector('#metro .mrow.here') || { textContent: '' }).textContent, text: document.getElementById('metro').textContent.slice(0, 200) }));
-  check(size, 'el menú muestra las cuatro troncales', menu.tabs === 4, `${menu.tabs} pestañas, ${menu.rows} paradas; ${menu.text}`);
+  check(size, 'el menú muestra las cuatro troncales y la Expreso Playita', menu.tabs === 5, `${menu.tabs} pestañas, ${menu.rows} paradas; ${menu.text}`);
   await shot(page, `${out}/${size}-2-menu.png`);
   let money0 = (await state(page)).money;
   const iPenas = await stationIndex(page, 'Las Peñas');
@@ -192,7 +192,8 @@ for (const size of ['pc', 'tel']) {
     if (i != null) {
       const v = await view(page, i, 0.9, 0.45, k.startsWith('metro-') ? 30 : 55); fs.writeFileSync(`${out}/${size}-6-${k}-cerca.png`, v.png);
       // a la altura de la calle, por el lado de los buses (se ve el «BUS SOLO» pintado y el cartel con el nombre)
-      const w = await view(page, i, -1.25, 0.12, 24); fs.writeFileSync(`${out}/${size}-6-${k}-calle.png`, w.png);
+      const sd = await page.evaluate((i) => { const s = window.__gye.metroRide.stations[i]; return s.k === 'p' ? -1 : s.d & 1 ? 1 : -1; }, i);
+      const w = await view(page, i, sd * 1.05, 0.12, 26); fs.writeFileSync(`${out}/${size}-6-${k}-calle.png`, w.png);
     }
   }
   // ---------- 6) la Troncal 2 Expreso Playita: de La Playita al Mall del Sur ----------
