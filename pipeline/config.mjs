@@ -55,6 +55,9 @@ export const FETCH = [
   // Villa Club, Casa Laguna (Paradisa a Pontiana), Plaza Parque Town Center y Vistana, al norte de la Av. León
   // Febres Cordero y al este de La Joya (ver pipeline/villaclub.mjs)
   { south: -2.0440, west: -79.8920, north: -2.0180, east: -79.8680 },
+  // la vía a Daule de Pascuales al Zoológico El Pantanal (km 17 a 23): la Penitenciaría del Litoral y La Roca, Ciudad
+  // Santiago, el Lago de Capeira y las industrias del camino (ver pipeline/viadaule.mjs)
+  { south: -2.0440, west: -79.9760, north: -2.0000, east: -79.9340 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
