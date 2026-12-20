@@ -45,7 +45,8 @@ export class Celeste {
     const FR = S.front || {}, AP = new Set(S.aprox || []), OSM = new Set(S.osm || []);
     const info = (key, name, desc, x, z, r, extra = {}) => lm.info.push({ key, name, desc, r, x, z, ...extra });
     // main.js pone al jugador 25 m al este y 25 m al sur del punto de ?en=
-    const pos = (keys, p) => { for (const k of keys) if (!lm.pos[k]) lm.pos[k] = [p[0] - 25, p[1] - 25]; };
+    // una casa del relleno con el centro a unos pasos del punto de llegada lo taparía: esa no se levanta
+    const pos = (keys, p) => { let put = false; for (const k of keys) if (!lm.pos[k]) { lm.pos[k] = [p[0] - 25, p[1] - 25]; put = true; } if (put) w.exclusions.push({ x: p[0], z: p[1], r: 4.5 }); };
     for (const [x, z] of S.hide || []) w.exclusions.push({ x, z, r: 3 });
     this.osm = OSM;
 

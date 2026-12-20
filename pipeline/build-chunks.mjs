@@ -31,6 +31,7 @@ import { villaclub, villaclubRings, villaclubNoFill, VILLACLUB_BOX } from './vil
 import { viadaule, viadauleRings, viadauleNoFill, laRoca, vdNewArea, CS_BOX } from './viadaule.mjs';
 import { duran, duranNoFill, duranLow, duranRoofed } from './duran.mjs';
 import { sauces9Fill, inSauces9 } from './sauces9.mjs';
+import { mocoli, mocoliRings, mocoliNoFill, mocoliHouses } from './mocoli.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -155,6 +156,10 @@ console.log(`La Joya: calles inventadas en ${lajoyaSynth.length} etapas` + (lajo
 const villaclubSynth = auroraStreets({ ways, nodes, P, unproj: (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX], pointInRing, centroid,
   ringsOf: villaclubRings, idBase: -9.3e14 });
 console.log(`Villa Club: calles inventadas en ${villaclubSynth.length} etapas` + (villaclubSynth.length ? ' — ' + villaclubSynth.map((e) => `${e.name} ${e.calles} calles ${e.len} m`).join('; ') : ''));
+// la Isla Mocolí y las urbanizaciones de los primeros kilómetros de la vía a Samborondón: la misma cuadrícula (pipeline/mocoli.mjs)
+const mocoliSynth = auroraStreets({ ways, nodes, P, unproj: (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX], pointInRing, centroid,
+  ringsOf: mocoliRings, idBase: -9.4e14 });
+console.log(`Mocolí y la vía a Samborondón: calles inventadas en ${mocoliSynth.length} urbanizaciones` + (mocoliSynth.length ? ' — ' + mocoliSynth.map((e) => `${e.name} ${e.calles} calles ${e.len} m`).join('; ') : ''));
 // une los "outer" de una multipolígono en anillos cerrados
 function assembleRings(wayIds) {
   const segs = wayIds.map((id) => ways.get(id)).filter((w) => w && w.nodes).map((w) => w.nodes.slice());
@@ -247,14 +252,47 @@ const nearPenas = (x, z) => Math.hypot(x - LAS_PENAS[0], z - LAS_PENAS[1]) < 260
 const water = [];
 const occAreas = []; // para la grilla de ocupación
 const OWN_POOLS = new Set([613152854, 157026776, 880321089]);
-function addArea(kind, ring, name, edu) {
-  const c = clipRing(ring);
+// las islas del río que el juego ya pisa: en OSM son anillos interiores del polígono del río. El agua del juego es un
+// solo anillo por polígono, así que la isla entra como un agujero unido a la orilla por un corte de ancho cero
+// (w.k: los lados del corte, que no son orilla). Por ahora solo la Isla Mocolí, dentro del Río Babahoyo.
+const ISLANDS = new Set([33774386]);
+function keyhole(c, h) {
+  // la isla en el sentido contrario al del río (así el relleno «nonzero» del mapa también la deja en blanco)
+  if (Math.sign(ringArea(c)) === Math.sign(ringArea(h))) h = h.slice().reverse();
+  let best = Infinity, bi = 0, bj = 0;
+  for (let i = 0; i < c.length; i++) for (let j = 0; j < h.length; j++) {
+    const d = Math.hypot(c[i][0] - h[j][0], c[i][1] - h[j][1]);
+    if (d < best) { best = d; bi = i; bj = j; }
+  }
+  const out = [...c.slice(0, bi + 1), ...h.slice(bj), ...h.slice(0, bj + 1), ...c.slice(bi)];
+  return { ring: out, slit: [c[bi], h[bj]] };
+}
+function addArea(kind, ring, name, edu, holes) {
+  let c = clipRing(ring);
   if (c.length < 3) return;
+  const slits = [];
+  if (kind === 'water' && holes) for (const h of holes) {
+    if (h.length < 3 || !pointInRing(...centroid(h), c)) continue;
+    const k = keyhole(c, h);
+    c = k.ring;
+    slits.push(k.slit);
+  }
   const a = Math.abs(ringArea(c));
   if (a < 4) return;
   if (kind !== 'water' && !keep(...centroid(c))) return;
   if (kind === 'water') {
-    water.push({ p: flat(c), n: name || undefined });
+    const w = { p: flat(c), n: name || undefined };
+    if (slits.length) {
+      // los lados del corte: los dos que unen, en un sentido y en el otro, la orilla con la isla
+      const same = (x, z, q) => Math.abs(x - r1(q[0])) < 0.05 && Math.abs(z - r1(q[1])) < 0.05;
+      const n = w.p.length / 2, k = [];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, ax = w.p[i * 2], az = w.p[i * 2 + 1], bx = w.p[j * 2], bz = w.p[j * 2 + 1];
+        for (const [a, b] of slits) if ((same(ax, az, a) && same(bx, bz, b)) || (same(ax, az, b) && same(bx, bz, a))) k.push(i);
+      }
+      w.k = k;
+    }
+    water.push(w);
   } else {
     // el área se guarda en todos los chunks que toca (m:1 en el chunk de su centroide),
     // así el terreno de los cerros puede pintarse aunque el área venga de un chunk vecino
@@ -290,7 +328,9 @@ for (const r of rels) {
   const k = areaKind(t);
   if (!k) continue;
   const outers = r.members.filter((m) => m.type === 'way' && m.role !== 'inner').map((m) => m.ref);
-  for (const ring of assembleRings(outers)) addArea(k, ring, areaName(r.id, t), k === 'campus' ? eduType(t) : undefined);
+  const islands = k === 'water' ? r.members.filter((m) => m.type === 'way' && m.role === 'inner' && ISLANDS.has(m.ref)).map((m) => m.ref) : [];
+  const holes = islands.length ? assembleRings(islands).map(clipRing) : null;
+  for (const ring of assembleRings(outers)) addArea(k, ring, areaName(r.id, t), k === 'campus' ? eduType(t) : undefined, holes);
 }
 // el agua del sur (Trinitaria, el Puerto Marítimo y el Guasmo Sur): en OSM es línea de costa, no polígono
 for (const box of [
@@ -675,6 +715,11 @@ for (const e of villaclubWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 
 // (pipeline/viadaule.mjs)
 const viadauleWalls = aurora({ rings: viadauleRings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
 for (const e of viadauleWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
+// la Isla Mocolí y las urbanizaciones de los primeros kilómetros de la vía a Samborondón: sus muros (pipeline/mocoli.mjs)
+const mocoliEtapas = mocoliRings({ ways, wayRing });
+const mocoliWalls = aurora({ rings: mocoliEtapas, ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
+for (const e of mocoliWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
+const moHouses = mocoliHouses(mocoliEtapas, pointInRing);
 const vdRoca = laRoca({ ways, wayRing, roadSegs, pointInRing, centroid });
 if (vdRoca) fillRing(vdRoca, 3);
 
@@ -921,7 +966,9 @@ const vcNoFill = villaclubNoFill({ ways, wayRing, pointInRing });
 const vdNoFill = viadauleNoFill({ ways, wayRing, pointInRing, roca: vdRoca });
 // los mercados, el Municipio, la estación del tren, los parques y el colegio de Durán (pipeline/duran.mjs)
 const duNoFill = duranNoFill({ ways, wayRing, pointInRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z);
+// el golf, los parques, las canchas y la subestación de la Isla Mocolí y la vía a Samborondón (pipeline/mocoli.mjs)
+const moNoFill = mocoliNoFill({ ways, wayRing, pointInRing });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -934,7 +981,9 @@ const [LJ_X0, LJ_Z1] = proj(LAJOYA_BOX.south, LAJOYA_BOX.west), [LJ_X1, LJ_Z0] =
 const [VC_X0, VC_Z1] = proj(VILLACLUB_BOX.south, VILLACLUB_BOX.west), [VC_X1, VC_Z0] = proj(VILLACLUB_BOX.north, VILLACLUB_BOX.east);
 // Ciudad Santiago: también
 const [CS_X0, CS_Z1] = proj(CS_BOX.south, CS_BOX.west), [CS_X1, CS_Z0] = proj(CS_BOX.north, CS_BOX.east);
-function profileFor(seg, z) {
+function profileFor(seg, z, x = seg.a[0]) {
+  // dentro del muro de una urbanización de Samborondón o de la Isla Mocolí (pipeline/mocoli.mjs)
+  if (!['trunk', 'primary', 'secondary'].includes(seg.type) && moHouses(x, z)) return PROFILES.urbanizacion;
   if (seg.a[0] >= AU_X0 && seg.a[0] <= AU_X1 && z >= AU_Z0 && z <= AU_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (seg.a[0] >= LJ_X0 && seg.a[0] <= LJ_X1 && z >= LJ_Z0 && z <= LJ_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (seg.a[0] >= VC_X0 && seg.a[0] <= VC_X1 && z >= VC_Z0 && z <= VC_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
@@ -971,7 +1020,7 @@ for (const s of roadSegs) {
       // la vía a Daule del km 17 al norte pasa entre potreros, cárceles e industrias: sin fachadas a lo largo de la troncal
       if (!keep(cx, cz) || noFill(cx, cz) || (/^trunk/.test(s.type) && vdNewArea(cx, cz))) { t += 6; continue; }
       const penas = nearPenas(cx, cz);
-      const prof = penas ? null : profileFor(s, cz);
+      const prof = penas ? null : profileFor(s, cz, cx);
       const lotW = penas ? 6 + R() * 4 : prof ? prof.lot[0] + R() * prof.lot[1] : 8 + R() * 9;
       const depth = penas ? 8 + R() * 6 : prof ? prof.depth[0] + R() * prof.depth[1] : 16 + R() * 16;
       if (t + lotW > len + 2) break;
@@ -1689,6 +1738,16 @@ places.viadaule.notes = [...viadauleWalls.notes, ...places.viadaule.notes];
 }
 // la primera parte de Durán: el Monumento del Pez, la estación del tren y sus vías, La Ferroviaria, el Municipio, los
 // mercados, el malecón, Primavera II, Abel Gilbert, la Unidad Educativa Isla Santay y la Aerovía (pipeline/duran.mjs)
+// la Isla Mocolí y las urbanizaciones de los primeros kilómetros de la vía a Samborondón: muros y portadas, áreas comunes
+// con su casa club, el golf, el redondel, la feria, la subestación y las torres (pipeline/mocoli.mjs)
+places.mocoli = { ...mocoliWalls, ...mocoli({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: mocoliWalls }) };
+places.mocoli.notes = [...mocoliWalls.notes, ...places.mocoli.notes];
+// las que no tienen calles en OSM: las suyas son las trazadas a mano (auroraStreets)
+for (const e of places.mocoli.etapas) if (mocoliSynth.some((q) => q.name === e.n)) e.inv = 1;
+{
+  const M = places.mocoli;
+  console.log(`Mocolí y la vía a Samborondón: ${M.etapas.length} urbanizaciones (${M.isla} en la isla), ${M.gates.length} entradas, ${M.wallLen} m de muro; áreas comunes ${M.areas.length}, casas club ${M.clubs.length}; golf ${M.golf ? M.golf.greens.length + ' greens' + (M.golf.club ? ' con casa club' : '') : 'no'}; redondel ${M.redondel ? 'sí' : 'no'}; puente ${M.puente ? M.puente.L + ' m' : 'no'}; feria ${M.feria ? 'sí' : 'no'}; torres ${M.towers.map((t) => t.key).join(',') || 'ninguna'}; tapados ${M.hide.length} — ${M.notes.join('; ')}`);
+}
 places.duran = duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 {
   const D = places.duran;

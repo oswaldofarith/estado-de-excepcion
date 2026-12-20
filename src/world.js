@@ -327,10 +327,12 @@ export class World {
       // aberturas donde un puente cruza la orilla (lado, t0, t1): ahí no hay pared, baranda ni manglar
       const gaps = new Map();
       if (w.g) for (let k = 0; k < w.g.length; k += 3) { let l = gaps.get(w.g[k]); if (!l) gaps.set(w.g[k], (l = [])); l.push([w.g[k + 1], w.g[k + 2]]); }
+      // el corte de ancho cero que une la orilla con una isla (la Isla Mocolí en el Babahoyo): no es orilla
+      const slit = w.k ? new Set(w.k) : null;
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
         const ex1 = w.p[i * 2], ez1 = w.p[i * 2 + 1], ex2 = w.p[j * 2], ez2 = w.p[j * 2 + 1];
-        if (onBorder(ex1, ez1, ex2, ez2)) continue;
+        if (onBorder(ex1, ez1, ex2, ez2) || (slit && slit.has(i))) continue;
         const [inx, inz] = en[i];
         for (const [t0, t1] of edgePieces(gaps.get(i))) {
           // dentro de cada pedazo: tramos de malecón, naturales y entre dos aguas

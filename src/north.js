@@ -38,6 +38,7 @@ import { VillaClub } from './villaclub.js';
 import { Carga } from './carga.js';
 import { ViaDaule } from './viadaule.js';
 import { Duran } from './duran.js';
+import { Mocoli } from './mocoli.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -344,6 +345,9 @@ export class North {
     // el centro con el Municipio, los mercados y el malecón, Primavera II, Abel Gilbert, la U.E. Isla Santay y el
     // parque de la Aerovía (duran.js). Va al final para que las claves que ya existen no cambien.
     this.duran = new Duran(this, { sign, put, ccw });
+    // la Isla Mocolí y las urbanizaciones de los primeros kilómetros de la vía a Samborondón: sus muros, portadas y
+    // garitas, las áreas comunes con la casa club, el golf, el redondel, la feria y la subestación (mocoli.js)
+    this.mocoli = new Mocoli(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

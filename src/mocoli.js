@@ -1,0 +1,439 @@
+// La Isla Mocolí y las urbanizaciones de los primeros kilómetros de la vía a Samborondón (de La Puntilla a Entre
+// Ríos y Terrasol), en arte original: formas simplificadas y letreros con el nombre, sin logotipos. Cada
+// urbanización cerrada que OpenStreetMap dibuja con su contorno lleva su muro con las aberturas de sus calles y, en
+// cada entrada desde la calle pública, la portada con el nombre, las plumas y la garita: el mismo modelo de La
+// Aurora (src/aurora.js), con colores propios para la isla y para la vía. Adentro, las áreas comunes que OSM marca
+// (piscinas, parques y canchas) llevan bancas, juegos y tumbonas, y la casa club va junto a la más grande. En la isla,
+// el campo de golf con sus greens y su casa club, el redondel de la entrada con el letrero, la feria y la
+// subestación. Los datos vienen de pipeline/mocoli.mjs (data/places.json → mocoli). Como en north.js, cada lugar se
+// arma al acercarse y se libera al alejarse; los muros son sólidos desde el inicio.
+import * as THREE from 'three';
+import { Builder, PRIM, M, addPrism, addFlatPolygon, cyl } from './geom.js';
+import { heightAt } from './terrain.js';
+import { Aurora } from './aurora.js';
+import { rng, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar } from './oeste.js';
+
+// muro, remate, letrero y piedra de la portada: en la isla tonos de río y arena, en la vía tonos de tierra
+const ISLA = [
+  { wall: '#f3efe6', cap: '#2f7f86', band: '#1d5960', stone: '#e6dfd0', fg: '#ffffff' },
+  { wall: '#f1ede4', cap: '#3d6f96', band: '#244a6b', stone: '#e4ddcf', fg: '#ffffff' },
+  { wall: '#efeae0', cap: '#5f8a5a', band: '#3a5c37', stone: '#e2dccc', fg: '#ffffff' },
+  { wall: '#f2ebdf', cap: '#b78a4a', band: '#7a5628', stone: '#e8dcc6', fg: '#fff8ea' },
+];
+const VIA = [
+  { wall: '#f0ebe1', cap: '#9a5a36', band: '#6a351b', stone: '#e6dccb', fg: '#ffffff' },
+  { wall: '#eeeae2', cap: '#6f7550', band: '#454b2c', stone: '#e2ddcf', fg: '#ffffff' },
+  { wall: '#f1ece3', cap: '#7b5a7a', band: '#4e3550', stone: '#e6e0d5', fg: '#ffffff' },
+  { wall: '#efe8dc', cap: '#a7743c', band: '#6e4619', stone: '#e8dcc4', fg: '#fff6e6' },
+  { wall: '#eef0ec', cap: '#4f7f7a', band: '#2c534f', stone: '#e0e3dc', fg: '#ffffff' },
+];
+const AP = ' (El muro sigue el contorno de OpenStreetMap y es aproximado.)';
+const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a'];
+const A = Aurora.prototype;
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const hash = (s) => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+
+export class Mocoli {
+  constructor(north, h) {
+    this.north = north; this.h = h;
+    const lm = north.lm, w = north.world, S = (north.places && north.places.mocoli) || {};
+    this.S = S; this.w = w;
+    if (!S.etapas) return;
+    const info = (key, name, desc, x, z, r, extra = {}) => lm.info.push({ key, name, desc, r, x, z, ...extra });
+    // ?en= suma 25 m en x y z; se resta para caer justo en el punto. Una clave que ya existe no se cambia;
+    // una casa del relleno con el centro a unos pasos del punto de llegada lo taparía: esa no se levanta
+    const pos = (keys, p) => {
+      let put = false;
+      for (const k of keys) if (p && k && !lm.pos[k]) { lm.pos[k] = [p[0] - 25, p[1] - 25]; put = true; }
+      if (put) w.exclusions.push({ x: p[0], z: p[1], r: 4.5 });
+    };
+    this.pos = pos;
+    for (const [x, z] of S.hide || []) w.exclusions.push({ x, z, r: 3 });
+    const gatesOf = new Map();
+    for (const G of S.gates || []) {
+      if (!gatesOf.has(G.key)) gatesOf.set(G.key, []);
+      gatesOf.get(G.key).push(G);
+    }
+    const clubOf = new Map((S.clubs || []).map((c) => [c.key, c]));
+    const areasOf = new Map();
+    for (const a of S.areas || []) { if (!areasOf.has(a.key)) areasOf.set(a.key, []); areasOf.get(a.key).push(a); }
+    const U = S.urbs || {};
+
+    // ---------- las urbanizaciones: muro, portadas, áreas comunes y casa club ----------
+    for (const e of S.etapas) {
+      const isla = e.u === 'isla', pal = isla ? ISLA : VIA;
+      const st = { ...pal[hash(e.key) % pal.length], urb: isla ? 'ISLA MOCOLÍ' : 'SAMBORONDÓN' };
+      for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
+      const gs = gatesOf.get(e.key) || [];
+      for (const G of gs) {
+        const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
+        for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8);
+        if (!G.via) this.post(G.x + tx * (half + 3.2) - G.ox * 4, G.z + tz * (half + 3.2) - G.oz * 4, 3.2);
+      }
+      const club = clubOf.get(e.key), areas = areasOf.get(e.key) || [];
+      const torres = /torre|tower|edificio/i.test(e.n);
+      const donde = isla ? 'en la Isla Mocolí (Samborondón)' : 'en la vía a Samborondón';
+      const calles = e.inv
+        ? 'En OpenStreetMap todavía no tiene calles: las suyas son trazadas a mano dentro del muro.'
+        : !e.calles ? 'En OpenStreetMap no tiene calles adentro.'
+          : torres ? 'Torres de departamentos con su cerramiento y la garita en la entrada.'
+            : 'Calles cerradas con casas de uno y dos pisos, su muro perimetral y la garita en la entrada.';
+      const comun = [];
+      if (areas.some((a) => a.k === 'pool')) comun.push('piscina');
+      if (areas.some((a) => a.k === 'park')) comun.push('parque');
+      if (areas.some((a) => a.k === 'pitch')) comun.push('canchas');
+      const extra = (comun.length ? ` Áreas comunes: ${comun.join(', ')}.` : '') + (club ? ' La casa club va junto a ellas (su lugar y su forma son aproximados).' : '');
+      const name = torres || /^\d|tenis/i.test(e.n) ? e.n : `Urbanización ${e.n}`;
+      info(e.key, name, `${e.n}, urbanización cerrada ${donde}. ${calles}${extra}${AP}`, e.c[0], e.c[1], Math.min(e.r, 500), { short: e.n, big: e.r > 180 });
+      const s = slug(e.n), start = (Array.isArray(U[e.key]) && U[e.key]) || (S.spots && S.spots[e.key]) || e.c;
+      // la clave corta para la que no choca con otra urbanización de la ciudad, y siempre la que dice dónde está
+      pos([s.endsWith('mocoli') ? s : s + (isla ? 'mocoli' : 'samborondon'), s], start);
+      north.site(e.key, e.c[0], e.c[1], e.r, () => this.etapa({ ...e, n: e.n.toUpperCase() }, gs, st));
+      if (club) this.solidOnce(e.key + '-club', club.p);
+      if (club || areas.length) {
+        const pts = areas.map((a) => a.c).concat(club ? [[club.x, club.z]] : []);
+        let cx = 0, cz = 0, r = 30;
+        for (const p of pts) { cx += p[0] / pts.length; cz += p[1] / pts.length; }
+        for (const p of pts) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz) + 40);
+        north.site(e.key + '-comun', cx, cz, r + 60, () => this.comun(e, club, areas, st));
+      }
+    }
+
+    // ---------- la Isla Mocolí: el nombre, el puente, el golf, el redondel, la feria y la subestación ----------
+    const isla = (S.redondel && S.redondel.c) || null;
+    if (S.isla) {
+      // el centro de la isla: el promedio de sus urbanizaciones
+      const is = S.etapas.filter((e) => e.u === 'isla'), c = [0, 0];
+      for (const e of is) { c[0] += e.c[0] / is.length; c[1] += e.c[1] / is.length; }
+      info('mo-isla', 'Isla Mocolí', `La isla del río Babahoyo frente a La Puntilla, en Samborondón: ${S.isla} urbanizaciones cerradas, el campo de golf, colegios y centros de locales, unidos a la vía a Samborondón por el puente de la Av. Isla Mocolí. Antes de las urbanizaciones era una isla de manglar y cultivos.`, c[0], c[1], 1400, { short: 'Isla Mocolí', big: true });
+    }
+    if (S.puente) {
+      const P = S.puente, mx = (P.a[0] + P.b[0]) / 2, mz = (P.a[1] + P.b[1]) / 2;
+      info('mo-puente', 'Puente de la Isla Mocolí', `El puente de unos ${Math.round(P.L / 10) * 10} m que cruza el brazo del río Babahoyo entre La Puntilla y la Isla Mocolí, con la Av. Isla Mocolí.`, mx, mz, P.L / 2 + 40, { short: 'Puente Mocolí' });
+      pos(['puentemocoli', 'puenteislamocoli'], [P.a[0] - P.d[0] * 30, P.a[1] - P.d[1] * 30]);
+      // la entrada a la isla: al bajar del puente
+      pos(['islamocoli', 'mocoli'], [P.b[0] + P.d[0] * 40, P.b[1] + P.d[1] * 40]);
+    }
+    if (S.golf) {
+      const G = S.golf, cl = G.club;
+      info('mo-golf', 'Campo de golf de la Isla Mocolí', `El campo de golf en el centro de la isla, rodeado por las urbanizaciones: ${G.greens.length} greens con su bandera, las trampas de arena, los carritos y la casa club junto a la ${cl ? cl.st || 'avenida' : 'avenida'}. (El contorno del campo es de OpenStreetMap; los greens, las trampas y la casa club son aproximados.)`, G.c[0], G.c[1], 450, { short: 'Golf Mocolí', big: true });
+      if (cl) this.solidOnce('mo-golfclub', cl.p);
+      north.site('mo-golf', G.c[0], G.c[1], 700, () => this.golf(G));
+      if (cl) pos(['golfmocoli', 'golf', 'clubdegolf', 'mocoligolf'], [cl.x + cl.fx * 22, cl.z + cl.fz * 22]);
+      else pos(['golfmocoli', 'golf'], G.c);
+    }
+    if (S.redondel) {
+      const [x, z] = S.redondel.c, r = S.redondel.r;
+      info('mo-redondel', 'Redondel de la Isla Mocolí', 'El redondel de la entrada a la isla, en la Av. Isla Mocolí: césped, palmeras y el letrero con el nombre de la isla. (El letrero es original y aproximado.)', x, z, r + 60, { short: 'Redondel Mocolí' });
+      this.post(x, z, 7);
+      w.treeClear.push({ x, z, r: 9 });
+      north.site('mo-redondel', x, z, r + 40, () => this.redondel(x, z, r));
+      pos(['redondelmocoli', 'redondelislamocoli'], [x + r + 12, z]);
+    }
+    if (S.feria) {
+      const F = S.feria, f = frame(F.p, F.f);
+      info('mo-feria', 'Feria de la Isla Mocolí', 'El terreno de la feria de la isla, junto a la avenida: kioscos de comida y artesanías, mesas con sombrillas y luces colgadas. (Los kioscos y las mesas son aproximados.)', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 40, { short: 'Feria' });
+      w.treeClear.push({ x: f.cx, z: f.cz, r: Math.max(f.L, f.D) * 0.6 });
+      north.site('mo-feria', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 60, () => this.feria(f, F.p));
+      const [x, z] = f.F(0, f.D / 2 + 10);
+      pos(['feriamocoli', 'feriaislamocoli'], [x, z]);
+    }
+    if (S.sub) {
+      const f = frame(S.sub.p);
+      info('mo-sub', 'Subestación de la Isla Mocolí', 'La subestación eléctrica de la CNEL que alimenta la isla: los transformadores y los pórticos detrás de su malla.', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 30, { short: 'Subestación' });
+      this.solidOnce('mo-sub', S.sub.p, 2);
+      north.site('mo-sub', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 60, () => this.sub(f));
+      const [x, z] = f.F(0, f.D / 2 + 8);
+      pos(['subestacionmocoli'], [x, z]);
+    }
+    for (const T of S.towers || []) {
+      const desc = T.key === 'mocoli360'
+        ? 'Las torres de departamentos de Mocolí 360, en la punta sur de la isla, frente al río.'
+        : 'Pacifica 1000, el edificio de departamentos de la urbanización Pacífica, en la orilla este de la isla.';
+      info('mo-' + T.key, T.n, desc, T.c[0], T.c[1], 120, { short: T.n });
+      pos([T.key, slug(T.n)], [T.c[0] + 30, T.c[1]]);
+    }
+    if (isla && !lm.pos.islamocoli) pos(['islamocoli', 'mocoli'], [isla[0] + 110, isla[1]]);
+  }
+
+  // lo de La Aurora: postes sólidos, muros y portadas con garita
+  post(x, z, d) { this.w.exclusions.push({ x, z, r: d + 6 }); return A.post.call(this, x, z, d); }
+  mesh(b) { return this.north.mesh(b); }
+  pack(g, b, gl) { return A.pack.call(this, g, b, gl); }
+  etapa(e, gs, st) { return A.etapa.call(this, e, gs, st); }
+  gate(g, b, gl, G, e, st) { return A.gate.call(this, g, b, gl, G, e, st); }
+  solidOnce(key, ring, grow = 6) {
+    this._solid = this._solid || new Set();
+    if (this._solid.has(key)) return;
+    this._solid.add(key);
+    this.north.solid(this.h.ccw(ring));
+    // ninguna casa del relleno encima (el anillo agrandado unos metros)
+    let cx = 0, cz = 0, n = ring.length / 2;
+    for (let i = 0; i < ring.length; i += 2) { cx += ring[i]; cz += ring[i + 1]; }
+    cx /= n; cz /= n;
+    const p = [];
+    let r = 0;
+    for (let i = 0; i < ring.length; i += 2) {
+      const dx = ring[i] - cx, dz = ring[i + 1] - cz, d = Math.hypot(dx, dz) || 1;
+      p.push(ring[i] + (dx / d) * grow, ring[i + 1] + (dz / d) * grow);
+      r = Math.max(r, d + grow);
+    }
+    this.w.exclusions.push({ x: cx, z: cz, r, p });
+  }
+  sign(g, f, text, wd, ht, opts, u, v, y) {
+    const [x, z] = f.F(u, v);
+    g.add(this.h.put(this.h.sign(text, wd, ht, opts), x, y, z, f.nx, f.nz));
+  }
+  base(f) { return Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([u, v]) => heightAt(...f.F((u * f.L) / 2, (v * f.D) / 2)))); }
+
+  // la casa club: un piso con terraza techada hacia el área común, el nombre y palmeras
+  clubhouse(g, b, gl, club, st, title, sub, floors = 1) {
+    const f = frame(club.p, [club.fx, club.fz]), y = this.base(f), H = floors === 2 ? 7.6 : 4.4, v = f.D / 2;
+    addPrism(b, this.h.ccw(club.p), y - 0.3, y + H, '#f4f0e8', '#b9b2a6');
+    f.box(b, 0, v + 0.06, y + 0.4, f.L - 2, 2.6, 0.12, '#8fb3c6');
+    if (floors === 2) f.box(b, 0, v + 0.06, y + 4.2, f.L - 2, 2.2, 0.12, '#8fb3c6');
+    // la terraza con su techo y sus columnas
+    f.box(b, 0, v + 2.2, y + 3.3, f.L + 1, 0.3, 4.6, st.cap);
+    for (const s of [-1, 1]) for (const k of [0.15, 0.85]) f.box(b, s * (f.L / 2 - 0.5) * k * 1.1, v + 4.2, y, 0.3, 3.3, 0.3, '#f4f0e8');
+    f.box(b, 0, v + 2.2, y + 0.02, f.L, 0.12, 4.4, '#d9cdb5');
+    f.box(b, 0, 0, y + H, f.L + 0.6, 0.5, f.D + 0.6, st.band);
+    this.sign(g, f, title, Math.min(f.L * 0.7, 10), 1.0, { bg: st.band, fg: st.fg, sub }, 0, v + 0.35, y + H - 1.2);
+    for (const s of [-1, 1]) { const [x, z] = f.F(s * (f.L / 2 + 2), v + 3); palm(b, x, heightAt(x, z), z, 0.8); }
+    const [lx, lz] = f.F(0, v + 4.5);
+    gl.addGeometry(PRIM.sphere, M(lx, y + 3.1, lz, 0.4, 0.4, 0.4), '#fff1c8');
+    return f;
+  }
+
+  // ---------- las áreas comunes de una urbanización ----------
+  comun(e, club, areas, st) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), r = rng(hash(e.key));
+    const low = this.north.lowSpec;
+    if (club) this.clubhouse(g, b, gl, club, st, 'CASA CLUB', e.n.toUpperCase());
+    for (const a of areas) {
+      const f = frame(a.p), y = heightAt(f.cx, f.cz);
+      if (a.k === 'pool') {
+        // el borde de la piscina, tumbonas y sombrillas alrededor
+        for (const s of [-1, 1]) {
+          f.box(b, 0, s * (f.D / 2 + 1.2), y + 0.02, f.L + 4.8, 0.1, 2.4, '#e8e1d2');
+          f.box(b, s * (f.L / 2 + 1.2), 0, y + 0.02, 2.4, 0.1, f.D, '#e8e1d2');
+        }
+        const n = Math.max(2, Math.min(low ? 4 : 8, Math.round(f.L / 3)));
+        for (let k = 0; k < n; k++) {
+          const u = -f.L / 2 + ((k + 0.5) * f.L) / n, [x, z] = f.F(u, f.D / 2 + 1.3);
+          obx(b, x, y + 0.1, z, 0.7, 0.3, 1.8, f.a + Math.PI / 2, '#f6f6f2');
+          obx(b, x, y + 0.4, z, 0.7, 0.08, 0.6, f.a + Math.PI / 2, '#2f7f86');
+          if (k % 2 === 0) {
+            const [ux, uz] = f.F(u + 1.4, f.D / 2 + 1.6);
+            b.addGeometry(PRIM.cyl6, M(ux, y + 1.2, uz, 0.08, 2.4, 0.08), '#dcdcdc');
+            cyl(b, ux, y + 2.2, uz, 1.5, 0.5, k % 4 ? '#e8e0c8' : st.cap, 8, 0.1);
+          }
+        }
+      } else if (a.k === 'park') {
+        // bancas en el borde, un juego infantil y faroles
+        if (a.a > 600) {
+          const [px, pz] = f.F(0, 0), py = heightAt(px, pz);
+          // columpio: dos patas en A, el travesaño y los dos asientos
+          for (const s of [-1, 1]) for (const t of [-1, 1]) {
+            const [x, z] = f.F(s * 1.6 + t * 0.35, 0);
+            obx(b, x, py, z, 0.12, 2.4, 0.12, f.a, '#c8402e');
+          }
+          f.box(b, 0, 0, py + 2.4, 3.6, 0.12, 0.12, '#c8402e');
+          for (const s of [-1, 1]) f.box(b, s * 0.7, 0, py + 0.5, 0.5, 0.06, 0.25, '#2b4c7e');
+          // resbaladera
+          const [sx, sz] = f.F(0, Math.min(5, f.D / 3));
+          obx(b, sx, py, sz, 1.2, 1.6, 1.2, f.a, '#f0b429');
+          obx(b, sx, py + 0.6, sz + 0.0, 0.7, 0.08, 3, f.a + Math.PI / 2, '#3f8a5a');
+        }
+        const nb = low ? 2 : 4;
+        for (let k = 0; k < nb; k++) {
+          const u = (r() - 0.5) * f.L * 0.7, v = (k % 2 ? 1 : -1) * (f.D / 2 - 2);
+          const [x, z] = f.F(u, v);
+          if (pointIn(x, z, a.p)) bench(b, x, heightAt(x, z), z, f.a);
+        }
+        for (let k = 0; k < (low ? 1 : 2); k++) {
+          const [x, z] = f.F((k ? 1 : -1) * f.L * 0.3, 0);
+          if (pointIn(x, z, a.p)) lamp(b, gl, x, heightAt(x, z), z, 4.5);
+        }
+      } else if (a.k === 'pitch') {
+        // los arcos en las cabeceras de la cancha
+        const long = f.L >= f.D, Lh = (long ? f.L : f.D) / 2 - 1;
+        if (Lh < 6) continue;
+        for (const s of [-1, 1]) {
+          const u = long ? s * Lh : 0, v = long ? 0 : s * Lh, aa = long ? f.a + Math.PI / 2 : f.a;
+          const [x, z] = f.F(u, v), w = Math.min(5, (long ? f.D : f.L) * 0.3);
+          const tx = Math.cos(aa), tz = -Math.sin(aa);
+          for (const q of [-1, 1]) b.addGeometry(PRIM.box, M(x + tx * q * w / 2, y + 1.1, z + tz * q * w / 2, 0.12, 2.2, 0.12), '#f4f4f0');
+          obx(b, x, y + 2.2, z, w, 0.12, 0.12, aa, '#f4f4f0');
+        }
+      }
+    }
+    return this.pack(g, b, gl);
+  }
+
+  // ---------- el campo de golf: el césped, los greens con su bandera, las trampas, la casa club y los carritos ----------
+  golf(G) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), r = rng(9091), low = this.north.lowSpec;
+    addFlatPolygon(b, this.h.ccw(G.p), 0.05, '#6aa84a', heightAt);
+    G.greens.forEach(([x, z], k) => {
+      const y = heightAt(x, z), rr = 9 + r() * 3;
+      // el green, más claro, y su collar
+      cyl(b, x, y, z, rr + 2.5, 0.08, '#5f9e44', 16);
+      cyl(b, x, y, z, rr, 0.12, '#8ccf62', 16);
+      // la bandera con el número del hoyo
+      const a = r() * Math.PI * 2, fx = x + Math.cos(a) * rr * 0.4, fz = z + Math.sin(a) * rr * 0.4;
+      b.addGeometry(PRIM.cyl6, M(fx, y + 1.4, fz, 0.06, 2.8, 0.06), '#f4f4f0');
+      obx(b, fx + 0.45, y + 2.4, fz, 0.9, 0.55, 0.04, 0, k % 2 ? '#d0342c' : '#f0b429');
+      g.add(this.h.put(this.h.sign(String(k + 1), 0.7, 0.5, { bg: '#ffffff', fg: '#1d3b2a' }), fx, y + 1.2, fz + 0.1, 0, 1));
+      // una o dos trampas de arena al lado
+      for (let t = 0; t < (k % 3 ? 1 : 2); t++) {
+        const q = a + Math.PI * (0.6 + t * 0.8), d = rr + 6;
+        const bx = x + Math.cos(q) * d, bz = z + Math.sin(q) * d;
+        if (!pointIn(bx, bz, G.p)) continue;
+        b.addGeometry(PRIM.sphere, M(bx, heightAt(bx, bz) - 0.05, bz, 7, 0.3, 4.5, q), '#e8d9a8');
+      }
+      // el tee del hoyo siguiente: un rectángulo corto con dos marcas
+      const nx = G.greens[(k + 1) % G.greens.length];
+      const dx = nx[0] - x, dz = nx[1] - z, L = Math.hypot(dx, dz) || 1;
+      const tx = x + (dx / L) * (rr + 14), tz = z + (dz / L) * (rr + 14);
+      if (pointIn(tx, tz, G.p)) {
+        const ty = heightAt(tx, tz), aa = Math.atan2(-dz, dx);
+        obx(b, tx, ty, tz, 6, 0.1, 4, aa, '#7cc05a');
+        for (const s of [-1, 1]) b.addGeometry(PRIM.sphere, M(tx - (dz / L) * s * 1.4, ty + 0.15, tz + (dx / L) * s * 1.4, 0.3, 0.3, 0.3), '#f4f4f0');
+      }
+    });
+    // árboles y palmeras en el rough, lejos de los greens
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < G.p.length; i += 2) { x0 = Math.min(x0, G.p[i]); x1 = Math.max(x1, G.p[i]); z0 = Math.min(z0, G.p[i + 1]); z1 = Math.max(z1, G.p[i + 1]); }
+    const nt = low ? 40 : 110;
+    for (let k = 0, tries = 0; k < nt && tries < nt * 8; tries++) {
+      const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0);
+      if (!pointIn(x, z, G.p) || G.greens.some(([gx, gz]) => Math.hypot(gx - x, gz - z) < 30)) continue;
+      if (G.club && Math.hypot(G.club.x - x, G.club.z - z) < 40) continue;
+      const y = heightAt(x, z);
+      if (r() < 0.45) palm(b, x, y, z, 0.8 + r() * 0.3); else tree(b, x, y, z, 0.8 + r() * 0.5, r() < 0.5 ? '#3f7a34' : '#4f8a3f');
+      k++;
+    }
+    // la casa club del golf: dos pisos, la terraza hacia el campo, los carritos y el parqueo
+    if (G.club) {
+      const st = { cap: '#2f6b46', band: '#1f4a30', fg: '#ffffff' };
+      const f = this.clubhouse(g, b, gl, G.club, st, 'CLUB DE GOLF', 'ISLA MOCOLÍ', 2);
+      const y = this.base(f);
+      for (let k = 0; k < (low ? 3 : 6); k++) {
+        const [x, z] = f.F(-f.L / 2 + 2 + k * 2.4, -f.D / 2 - 4);
+        const yy = heightAt(x, z);
+        obx(b, x, yy + 0.25, z, 1.2, 0.7, 2.2, f.a + Math.PI / 2, '#f4f4f0');
+        obx(b, x, yy + 1.6, z, 1.3, 0.08, 2.3, f.a + Math.PI / 2, '#2f6b46');
+        for (const s of [-1, 1]) obx(b, x, yy + 0.9, z + s * 0.9, 0.08, 0.7, 0.08, f.a, '#3a3a3a');
+      }
+      for (let k = 0; k < (low ? 3 : 8); k++) {
+        const [x, z] = f.F(-f.L / 2 + 1.5 + k * 3.1, f.D / 2 + 12);
+        if (pointIn(x, z, G.p)) continue;
+        parkedCar(b, x, heightAt(x, z), z, f.a + Math.PI / 2, CARS[k % CARS.length]);
+      }
+      void y;
+    }
+    return this.pack(g, b, gl);
+  }
+
+  // ---------- el redondel: césped, palmeras en círculo y el letrero de la isla en el centro ----------
+  redondel(x, z, r) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), y = heightAt(x, z);
+    const R = Math.max(10, Math.min(r * 0.55, 40)), n = Math.max(8, Math.round(R / 3.5));
+    for (let k = 0; k < n; k++) {
+      const t = (k / n) * Math.PI * 2, px = x + Math.cos(t) * R, pz = z + Math.sin(t) * R;
+      palm(b, px, heightAt(px, pz), pz, 0.95);
+      const fx = x + Math.cos(t + 0.2) * (R - 4), fz = z + Math.sin(t + 0.2) * (R - 4);
+      b.addGeometry(PRIM.sphere, M(fx, heightAt(fx, fz) + 0.3, fz, 1.6, 0.7, 1.6), k % 3 ? '#3f7d3a' : k % 2 ? '#d8436a' : '#f0b429');
+    }
+    // el letrero: un muro bajo de piedra con el nombre a los dos lados
+    obx(b, x, y, z, 12, 1.6, 1.2, 0, '#e2d8c4');
+    obx(b, x, y + 1.6, z, 12.6, 0.25, 1.5, 0, '#2f7f86');
+    for (const s of [-1, 1]) g.add(this.h.put(this.h.sign('ISLA MOCOLÍ', 10, 1.0, { bg: '#1d5960', fg: '#ffffff', sub: 'SAMBORONDÓN' }), x, y + 0.85, z + s * 0.65, 0, s));
+    for (const s of [-1, 1]) for (const t of [-1, 1]) gl.addGeometry(PRIM.box, M(x + s * 4.5, y + 0.1, z + t * 2.2, 0.4, 0.2, 0.4), '#fff1c8');
+    return this.pack(g, b, gl);
+  }
+
+  // ---------- la feria: kioscos en fila frente a la avenida, mesas con sombrilla y luces colgadas ----------
+  feria(f, P) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), r = rng(5150), low = this.north.lowSpec;
+    const COL = ['#d0342c', '#2f7f86', '#f0b429', '#3f8a5a', '#7b5a7a', '#2b4c7e'];
+    const nk = Math.max(3, Math.min(low ? 6 : 12, Math.floor(f.L / 5)));
+    const v = f.D / 2 - 5;
+    for (let k = 0; k < nk; k++) {
+      const u = -f.L / 2 + 4 + ((k + 0.5) * (f.L - 8)) / nk, [x, z] = f.F(u, v);
+      if (!pointIn(x, z, P)) continue;
+      const y = heightAt(x, z), c = COL[k % COL.length];
+      obx(b, x, y, z, 3.2, 2.4, 2.6, f.a, '#f2ede2');
+      // el mostrador abierto hacia la avenida y el techo de lona
+      const [mx, mz] = f.F(u, v + 1.35);
+      obx(b, mx, y + 0.9, mz, 3.0, 0.15, 0.6, f.a, '#8a6a4a');
+      const [tx, tz] = f.F(u, v + 0.4);
+      obx(b, tx, y + 2.4, tz, 3.6, 0.25, 3.6, f.a, c);
+    }
+    // mesas con sombrilla en el medio
+    const nm = low ? 6 : 14;
+    for (let k = 0, tries = 0; k < nm && tries < nm * 6; tries++) {
+      const [x, z] = f.F((r() - 0.5) * (f.L - 10), (r() - 0.5) * (f.D - 16) - 3);
+      if (!pointIn(x, z, P)) continue;
+      const y = heightAt(x, z);
+      cyl(b, x, y, z, 0.8, 0.75, '#f4f4f0', 8);
+      for (let q = 0; q < 4; q++) { const t = (q / 4) * Math.PI * 2; cyl(b, x + Math.cos(t) * 1.3, y, z + Math.sin(t) * 1.3, 0.25, 0.45, '#d9d6cf', 6); }
+      b.addGeometry(PRIM.cyl6, M(x, y + 1.3, z, 0.06, 2.6, 0.06), '#dcdcdc');
+      cyl(b, x, y + 2.4, z, 1.7, 0.45, COL[k % COL.length], 8, 0.1);
+      k++;
+    }
+    // las luces colgadas de poste a poste, a lo largo de la feria
+    const posts = [];
+    for (let k = 0; k <= 4; k++) {
+      const [x, z] = f.F(-f.L / 2 + 3 + (k * (f.L - 6)) / 4, -2);
+      if (!pointIn(x, z, P)) continue;
+      const y = heightAt(x, z);
+      b.addGeometry(PRIM.cyl6, M(x, y + 2.5, z, 0.12, 5, 0.12), '#5a5f64');
+      posts.push([x, y + 4.8, z]);
+    }
+    for (let k = 0; k + 1 < posts.length; k++) {
+      const [ax, ay, az] = posts[k], [bx, by, bz] = posts[k + 1];
+      for (let q = 1; q < 8; q++) {
+        const t = q / 8, sag = Math.sin(t * Math.PI) * 0.8;
+        gl.addGeometry(PRIM.sphere, M(ax + (bx - ax) * t, ay + (by - ay) * t - sag, az + (bz - az) * t, 0.2, 0.2, 0.2), q % 3 ? '#fff1c8' : '#ffd27a');
+      }
+    }
+    // el letrero en la entrada
+    const [sx, sz] = f.F(0, f.D / 2 - 1), sy = heightAt(sx, sz);
+    for (const s of [-1, 1]) { const [x, z] = f.F(s * 4, f.D / 2 - 1); b.addGeometry(PRIM.cyl6, M(x, heightAt(x, z) + 2, z, 0.18, 4, 0.18), '#6b5641'); }
+    this.sign(g, f, 'FERIA', 7, 1.0, { bg: '#d0342c', fg: '#ffffff', sub: 'ISLA MOCOLÍ' }, 0, f.D / 2 - 0.9, sy + 3.4);
+    return this.pack(g, b, gl);
+  }
+
+  // ---------- la subestación: la malla, los transformadores y los pórticos ----------
+  sub(f) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), y = this.base(f), P = this.S.sub.p;
+    addFlatPolygon(b, this.h.ccw(P), 0.06, '#b9b6ae', heightAt);
+    // la malla perimetral
+    const n = P.length / 2;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, x1 = P[i * 2], z1 = P[i * 2 + 1], x2 = P[j * 2], z2 = P[j * 2 + 1];
+      const L = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1);
+      obx(b, (x1 + x2) / 2, y, (z1 + z2) / 2, L, 2.4, 0.05, a, '#9aa0a6');
+      for (let s = 0; s <= L; s += 3) b.addGeometry(PRIM.cyl6, M(x1 + ((x2 - x1) * s) / L, y + 1.3, z1 + ((z2 - z1) * s) / L, 0.07, 2.6, 0.07), '#6b7176');
+    }
+    // dos transformadores con sus radiadores y aisladores
+    for (const s of [-1, 1]) {
+      const [x, z] = f.F(s * f.L * 0.22, -f.D * 0.12);
+      obx(b, x, y, z, 4.2, 3.2, 3, f.a, '#7d868c');
+      obx(b, x, y + 3.2, z, 3.4, 0.6, 2.2, f.a, '#6b7176');
+      for (const q of [-1, 0, 1]) b.addGeometry(PRIM.cyl6, M(x + Math.cos(f.a) * q * 1.1, y + 4.4, z - Math.sin(f.a) * q * 1.1, 0.18, 1.6, 0.18), '#c9a56a');
+      for (const q of [-1, 1]) { const [rx, rz] = f.F(s * f.L * 0.22, -f.D * 0.12 + q * 1.9); obx(b, rx, y + 0.4, rz, 3.6, 2.2, 0.5, f.a, '#5e676d'); }
+    }
+    // los pórticos de llegada de las líneas
+    for (const s of [-1, 1]) {
+      const [x, z] = f.F(s * f.L * 0.3, f.D * 0.25);
+      obx(b, x, y, z, 0.4, 9, 0.4, f.a, '#9aa0a6');
+    }
+    f.box(b, 0, f.D * 0.25, y + 9, f.L * 0.62, 0.4, 0.4, '#9aa0a6');
+    // la caseta de control
+    f.box(b, 0, f.D * 0.3, y, 6, 3, 4, '#e8e2d6');
+    this.sign(g, f, 'SUBESTACIÓN', 4, 0.6, { bg: '#1f3b57', fg: '#ffffff', sub: 'ISLA MOCOLÍ' }, 0, f.D / 2 + 0.1, y + 1.8);
+    return this.pack(g, b, gl);
+  }
+}

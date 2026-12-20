@@ -22,7 +22,7 @@
 // de La Rioja, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar y el camposanto Parque de la Paz,
 // al este, cruzando el puente de la Unidad Nacional, la primera parte de Durán: el Monumento del Pez, La Ferroviaria,
 // la estación del tren, el centro con el Municipio y sus mercados, el malecón, Primavera II, Abel Gilbert y la Aerovía,
-// al noreste la vía a Samborondón desde La Puntilla hasta el km 10, con El Batán y Ciudad Celeste (el Buijo,
+// al noreste la vía a Samborondón desde La Puntilla hasta el km 10, con sus urbanizaciones y la Isla Mocolí, con El Batán y Ciudad Celeste (el Buijo,
 // sus plazas y colegios, el parque Bicentenario, Jardines de Parque Magno e Isla Celeste con Estribor y Babor
 // a orillas del Babahoyo),
 // al noroeste la Perimetral norte de la Prosperina a Pascuales: La Florida, Pancho Jácome, El Fortín con su mall,
@@ -133,6 +133,12 @@ export const KEEP = [
   // El Batán y Ciudad Celeste (km 9 a 11): el Buijo, Plaza Batán, La Piazza, Plaza Celeste, el parque
   // Bicentenario, los colegios, Jardines de Parque Magno e Isla Celeste con Estribor y Babor, hasta el Babahoyo
   { south: -2.0860, west: -79.8800, north: -2.0630, east: -79.8250 },
+  // la Isla Mocolí entera (pipeline/mocoli.mjs): sus urbanizaciones (L'Isola, Sotavento, Arrecife, Ensenada, Barlovento,
+  // Pacífica, Puerto Mocolí, Blue Bay, Isla del Río, Península, Sotileza, Mónaco, Dubái, Apolo y El Parque), el Mocolí
+  // Golf Club, el redondel, la Feria Gastronómica y la subestación, hasta la orilla del Babahoyo
+  { south: -2.1185, west: -79.8700, north: -2.0895, east: -79.8520 },
+  // y el borde este de Terrasol, entre la isla y El Batán
+  { south: -2.0895, west: -79.8665, north: -2.0855, east: -79.8600 },
   // la primera parte de Durán (pipeline/duran.mjs): del pie del puente de la Unidad Nacional con el Monumento del Pez
   // al malecón y la estación de la Aerovía: La Ferroviaria, la estación del tren con el inicio de la línea férrea, el
   // centro con el Municipio, el mercado antiguo y el de Las Manuelas, Abel Gilbert y la Unidad Educativa Isla Santay

@@ -261,6 +261,8 @@ const ZONES = [
   ['Alborada', -2.1365, -79.9010, 720], ['Sauces', -2.1235, -79.8955, 640],
   ['Brisas del Río', -2.1295, -79.8845, 240], ['Acuarela del Río', -2.1335, -79.8835, 240],
   ['La Puntilla (Samborondón)', -2.1525, -79.8615, 520], 
+  // la Isla Mocolí, en el río Babahoyo frente a La Puntilla
+  ['Isla Mocolí', -2.1060, -79.8600, 900],
   // Durán, al otro lado del río (pipeline/duran.mjs): la entrada del puente, la estación, La Ferroviaria, el centro,
   // Primavera II, la 2 de Mayo, Abel Gilbert y el malecón de la Aerovía
   ['Durán (entrada del puente)', -2.1630, -79.8463, 250], ['Durán (estación del tren)', -2.1661, -79.8469, 170],
@@ -304,7 +306,8 @@ function zoneName(x, z, world, sectors) {
     // al sur: el puerto está sobre el Estero Salado; La Playita y el canal del este dan al Guayas
     if (z > 7000) return x > -900 ? 'Río Guayas' : 'Estero Salado';
     if (x < -1200) return 'Estero Salado';
-    if (z < -3500 && x > -1200) return x > 2300 ? 'Río Babahoyo' : 'Río Daule';
+    // el brazo entre La Puntilla y la Isla Mocolí también es del Babahoyo
+    if (z < -3500 && x > -1200) return x > 2300 || (x > 1200 && z < -7800 && z > -11600) ? 'Río Babahoyo' : 'Río Daule';
     if (x > 0) return 'Río Guayas';
   }
   // el Malecón: la franja junto al río en el centro
