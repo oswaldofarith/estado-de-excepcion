@@ -85,11 +85,15 @@ for (const size of ['pc', 'tel']) {
     await goTo(page, V.at[0] + 30, V.at[1] + 30);
     if (V.name === 'antena') {
       const ok = await waitFor(page, () => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === 'antena-sauces9'); return s && s.obj; }, 45000);
-      const diag = await page.evaluate(() => {
+      const t0 = await page.evaluate(() => window.__gye.landmarks.north.time);
+      await page.waitForTimeout(1000);
+      const diag = await page.evaluate((t0) => {
         const g = window.__gye, n = g.landmarks.north, p = g.player.pos, s = n.sites.find((y) => y.key === 'antena-sauces9');
         const dd = (q) => Math.hypot(q.x - p.x, q.z - p.z) - q.r;
-        return `jugador ${p.x.toFixed(0)},${p.z.toFixed(0)}${g.player.vehicle ? ' (en carro)' : ''} · antena a ${s ? dd(s).toFixed(0) : '?'} m · sitios por armar más cerca ${n.sites.filter((q) => !q.obj && s && dd(q) < dd(s)).length}`;
-      });
+        let made = '';
+        if (s && !s.obj) { try { const o = s.make(s); let k = 0; o.traverse(() => k++); made = ` · armada a mano: ${k} piezas`; s.obj = o; n.scene.add(o); } catch (e) { made = ` · al armarla falla: ${e && e.message}`; } }
+        return `jugador ${p.x.toFixed(0)},${p.z.toFixed(0)}${g.player.vehicle ? ' (en carro)' : ''} · antena a ${s ? dd(s).toFixed(0) : '?'} m · sitios por armar más cerca ${n.sites.filter((q) => !q.obj && s && dd(q) < dd(s)).length} · reloj del norte avanzó ${(n.time - t0).toFixed(2)} s${made}`;
+      }, t0);
       check(size, 'se arma la antena', ok, diag);
     }
     fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V));
