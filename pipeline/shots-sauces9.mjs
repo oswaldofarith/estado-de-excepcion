@@ -32,7 +32,12 @@ const views = (S) => [
   { name: 'sector1', at: G(60, 400), h: 90, d: 50 },
 ];
 
+// en computadora puede abrirse el diálogo de una misión al empezar: con él abierto el juego queda en pausa
+async function closeTalk(page) {
+  return page.evaluate(() => { const t = window.__gye.missions && window.__gye.missions.talk; if (t && t.isOpen) { t.close(); return true; } return false; });
+}
 async function goTo(page, x, z) {
+  await closeTalk(page);
   await page.evaluate(([x, z]) => {
     const g = window.__gye, v = g.player.vehicle;
     // si va en carro, el juego pone al jugador donde está el carro: se mueve el carro también
@@ -67,6 +72,7 @@ for (const size of ['pc', 'tel']) {
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   if (tel) await page.tap('#play'); else await page.click('#play');
   await page.waitForTimeout(4000);
+  if (await closeTalk(page)) await page.waitForTimeout(1000);
   const st = await page.evaluate(() => {
     const g = window.__gye, n = g.landmarks.north, S = n.places.sauces9, p = g.player.pos;
     const inside = (x, z, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > z) !== (r[j + 1] > z) && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
