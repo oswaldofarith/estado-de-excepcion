@@ -82,6 +82,18 @@ ok(p0.stats.box + p0.stats.mid === 0, 'con el lugar desarmado no se dibuja ning�
 player.pos.x = 0; player.pos.z = 0;
 for (let i = 0; i < 3; i++) p0.update(0.35, player);
 ok(!traffic.vehicles.some((w) => w.parkSlot), 'con el lugar desarmado no aparecen carros de verdad');
+// el lugar se vuelve a armar (otro Builder con los mismos puestos): vuelven los carros
+const b3 = new Builder();
+for (let r = 0; r < 4; r++) for (let k = 0; k < 30; k++) parkStall(b3, -40 + k * 2.7, 0, -12 + r * 8, Math.PI / 2 + (r % 2 ? Math.PI : 0));
+b3.build();
+for (let i = 0; i < 3; i++) p0.update(0.35, player);
+ok(traffic.vehicles.some((w) => w.parkSlot), `con el lugar armado otra vez vuelven los carros de verdad (${JSON.stringify(p0.stats)})`);
+// te vas lejos de un salto y el tráfico quita los parqueados antes que el parqueo: no cuentan como tomados
+const takenBefore = p0.stats.taken;
+for (const w of traffic.vehicles.filter((w) => w.parkSlot)) traffic.removeVehicle(w);
+player.pos.x = 3000; player.pos.z = 0;
+for (let i = 0; i < 3; i++) p0.update(0.35, player);
+ok(p0.stats.taken === takenBefore && p0.reals.size === 0, 'si el tráfico quita los parqueados, el puesto queda libre y no tomado');
 // sin dueño (parkSlot directo): siempre está
 parkSlot(5000, 5000, 0);
 player.pos.x = 5000; player.pos.z = 5003;

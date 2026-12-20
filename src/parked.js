@@ -172,7 +172,7 @@ export class Parked {
   // ¿sigue quieto en su puesto, sin que nadie lo toque?
   intact(s) {
     const v = s.v;
-    return v && this.traffic.vehicles.includes(v) && v.driver === null && !(v.damage > 0.004) && !v.fire && !v.dead &&
+    return v && v.driver === null && !(v.damage > 0.004) && !v.fire && !v.dead &&
       Math.hypot(v.pos.x - s.x, v.pos.z - s.z) < 1.2 && Math.abs(angDiff(v.heading, s.a)) < 0.35;
   }
   release(s, gone) {
@@ -183,6 +183,11 @@ export class Parked {
     if (gone) { this.gone.add(s); this.stats.taken++; }
   }
 
+  // para revisar desde la consola: window.__gye.parked.debug()
+  debug(r = 60) {
+    const near = slotsNear(this.px || 0, this.pz || 0, r, [], true).map((s) => ({ st: s.st, live: s.live, owned: s.owned, blk: s.blk, show: s.show, d: Math.round(Math.hypot(s.x - this.px, s.z - this.pz)) }));
+    return { px: this.px, pz: this.pz, refreshes: this.nRefresh, reals: this.reals.size, gone: this.gone.size, near: near.slice(0, 40) };
+  }
   update(dt, player) {
     if (!nSlots) return;
     const px = player.pos.x, pz = player.pos.z, R = this.R;
@@ -199,7 +204,10 @@ export class Parked {
   refresh(px, pz) {
     const R = this.R, tr = this.traffic;
     // los de verdad y los vacíos, estén donde estén (también si llegaste de un salto, en taxi o en metro)
+    this.px = px; this.pz = pz; this.nRefresh = (this.nRefresh || 0) + 1;
     for (const s of this.reals) {
+      // el tráfico lo quitó por lejano (llegaste de un salto): el puesto vuelve a estar libre
+      if (!tr.vehicles.includes(s.v)) { this.release(s, false); continue; }
       if (!this.intact(s)) { this.release(s, true); continue; } // te lo llevaste, lo chocaron o lo movieron
       if (Math.hypot(s.x - px, s.z - pz) > R.real + 12) { const v = s.v; this.release(s, false); tr.removeVehicle(v); }
     }

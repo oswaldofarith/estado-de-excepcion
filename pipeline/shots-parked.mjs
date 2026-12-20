@@ -92,13 +92,13 @@ for (const size of ['pc', 'tel']) {
       if (!v) return { err: 'no está' };
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
       P.pos.x = v.pos.x + fz * (v.t.W / 2 + 1); P.pos.z = v.pos.z - fx * (v.t.W / 2 + 1);
-      const slot = v.parkSlot;
-      window.__slot = slot;
       const res = P.toggleCar();
-      return { res, inCar: P.vehicle === v, type: v.type, slot: [slot.x, slot.z] };
+      const w = P.vehicle, slot = w && w.parkSlot;
+      window.__slot = slot;
+      return { res, inCar: !!slot, type: w && w.type, slot: slot ? [slot.x, slot.z] : null };
     }, c);
     check(size, `${name}: se sube a un carro parqueado`, r.inCar, JSON.stringify(r));
-    if (!r.inCar) continue;
+    if (!r.inCar) { await page.evaluate(() => { const g = window.__gye; if (g.player.vehicle) g.player.toggleCar(); }); continue; }
     await page.waitForTimeout(600);
     await page.keyboard.down('KeyW');
     await page.waitForTimeout(2500);
@@ -113,9 +113,11 @@ for (const size of ['pc', 'tel']) {
     fs.writeFileSync(`${out}/${size}-${name}-manejando.png`, await page.screenshot());
     await page.evaluate(() => { const g = window.__gye, v = g.player.vehicle; if (v) { v.vel.x = v.vel.z = 0; g.player.toggleCar(); } });
   }
-  // la vista del juego en el parqueo de Sauces 9, con la cámara del juego
+  // de vuelta en el parqueo de Sauces 9: los puestos vuelven a llenarse
   await goTo(page, -1197, -6566);
   await page.waitForTimeout(1500);
+  const back = await page.evaluate(() => ({ stats: { ...window.__gye.parked.stats }, dbg: window.__gye.parked.debug(40) }));
+  check(size, 'al volver a Sauces 9 el parqueo vuelve a tener carros', back.stats.real > 0, JSON.stringify(back.stats) + ' · ' + JSON.stringify(back.dbg).slice(0, 900));
   await page.screenshot({ path: `${out}/${size}-juego-sauces9.png` });
   note(size, 'cuadros por segundo en el parqueo de Sauces 9 (swiftshader)', (await fpsOf(page)).toFixed(1));
   if (!tel) {
