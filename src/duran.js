@@ -670,6 +670,17 @@ export class Duran {
       if (k % 3 === 0 && IN(u, f.D * 0.07, 0.5)) { const [x, z] = f.F(u, f.D * 0.07); lamp(b, gl, x, y0(x, z), z); }
       for (const v of [f.D * 0.42, -f.D * 0.42]) if (IN(u, v, 1) && R() < 0.75) { const [x, z] = f.F(u, v); if (R() < 0.4) palm(b, x, y0(x, z), z, 0.8 + R() * 0.2); else tree(b, x, y0(x, z), z, 0.9 + R() * 0.3, R() < 0.5 ? '#4f8a3f' : '#5d9a44'); }
     }
+    // árboles sueltos por el resto del parque, lejos de los senderos y del centro de los extremos
+    {
+      const n = low ? 10 : 24;
+      for (let k = 0, tries = 0; k < n && tries < 300; tries++) {
+        const u = (R() - 0.5) * f.L, v = (R() - 0.5) * f.D;
+        if ([0, f.D * 0.3, -f.D * 0.3].some((q) => Math.abs(v - q) < 2.6) || !IN(u, v, 2.5)) continue;
+        if (Math.hypot(u + f.L * 0.3, v + f.D * 0.15) < 7 || Math.hypot(u - f.L * 0.3, v) < 7) continue;
+        const [x, z] = f.F(u, v); k++;
+        if (R() < 0.3) palm(b, x, y0(x, z), z, 0.8 + R() * 0.2); else tree(b, x, y0(x, z), z, 0.8 + R() * 0.4, ['#4f8a3f', '#5d9a44', '#3f7a35'][Math.floor(R() * 3)]);
+      }
+    }
     // los juegos: columpios y tobogán en un extremo, sobre piso de caucho
     const ju = -f.L * 0.3;
     if (IN(ju, -f.D * 0.15, 4)) {
