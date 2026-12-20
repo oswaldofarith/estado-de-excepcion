@@ -1,0 +1,868 @@
+[
+  {
+    "file": "pc-holcim.png",
+    "seen": {
+      "x": -17752,
+      "z": -1372,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-holcim",
+        "d": 39,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      -17312,
+      null,
+      -1241
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 71,
+    "textures": 20,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-canteraholcim.png",
+    "seen": {
+      "x": -21301,
+      "z": -2503,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-q-canteraholcim",
+        "d": -288,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -20856,
+      null,
+      -2302
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 78,
+    "textures": 20,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-huayco.png",
+    "seen": {
+      "x": -11580,
+      "z": -2138,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-q-huayco",
+        "d": -157,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -11603,
+      null,
+      -1758
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 97,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-sanantonio.png",
+    "seen": {
+      "x": -12188,
+      "z": -1436,
+      "h": 129
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-q-sanantonio",
+        "d": -108,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "c2-q-huayco",
+        "d": 425,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -12217,
+      null,
+      -1416
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 87,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-puertohondo.png",
+    "seen": {
+      "x": -15718,
+      "z": -99,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-ph",
+        "d": -116,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-casasyjardines",
+        "d": 423,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-albadelacosta",
+        "d": 426,
+        "built": true,
+        "meshes": 8
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -15663,
+      null,
+      76
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 100,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-peajechongon.png",
+    "seen": {
+      "x": -22941,
+      "z": 3381,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-villablanca",
+        "d": -17,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-peaje",
+        "d": -1,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-farodelporto",
+        "d": 261,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -22891,
+      null,
+      3320
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 116,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-chongon.png",
+    "seen": {
+      "x": -21759,
+      "z": 4829,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-chongon",
+        "d": -56,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "c2-c2-boquetto2",
+        "d": 105,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "c2-c2-boquetto1",
+        "d": 137,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-boquetto3",
+        "d": 299,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1524496810",
+        "d": 321,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-paseodelsol1",
+        "d": 331,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-boquetto4",
+        "d": 367,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-bellavita2",
+        "d": 388,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-villageranio1",
+        "d": 424,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      -21778,
+      null,
+      4857
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 141,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-terranostra.png",
+    "seen": {
+      "x": -12909,
+      "z": -343,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-terranostra",
+        "d": -257,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-portoalegre",
+        "d": 94,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-arcadia",
+        "d": 264,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-puertoseymour",
+        "d": 399,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -12863,
+      null,
+      -859
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 122,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-costasol.png",
+    "seen": {
+      "x": -17818,
+      "z": 890,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-costasol",
+        "d": -213,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-albadelacosta",
+        "d": 419,
+        "built": true,
+        "meshes": 8
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -17338,
+      null,
+      1437
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 99,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-u-viadivento.png",
+    "seen": {
+      "x": -20532,
+      "z": 4191,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-villageranio3",
+        "d": -138,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-viadivento6",
+        "d": -71,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-viadivento1",
+        "d": -57,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "c2-c2-villageranio2",
+        "d": 58,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-villageranio4",
+        "d": 110,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-viadivento2",
+        "d": 120,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-viadivento5",
+        "d": 139,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-viadivento4",
+        "d": 211,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-viadivento7",
+        "d": 257,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-viadivento8",
+        "d": 266,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-viadivento3",
+        "d": 270,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-rosedal1",
+        "d": 289,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      -20539,
+      null,
+      4486
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 131,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-farodelporto.png",
+    "seen": {
+      "x": -22684,
+      "z": 2518,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-farodelporto",
+        "d": -153,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1337618759",
+        "d": -43,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "c2-c2-villablanca",
+        "d": 378,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-mirabella",
+        "d": 386,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -22369,
+      null,
+      2787
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 129,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-c2-portoalegre.png",
+    "seen": {
+      "x": -13175,
+      "z": -1039,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-terranostra",
+        "d": -169,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-portoalegre",
+        "d": -111,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-arcadia",
+        "d": 172,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-puertoseymour",
+        "d": 269,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -13066,
+      null,
+      -928
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 124,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-pe-i1536683426.png",
+    "seen": {
+      "x": -18352,
+      "z": 207,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-costamarii",
+        "d": -350,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1536683426",
+        "d": -38,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1536683427",
+        "d": 22,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-costasol",
+        "d": 77,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i550316416",
+        "d": 322,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1449737962",
+        "d": 368,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "c2-c2-costabrisa",
+        "d": 371,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -18363,
+      null,
+      29
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 104,
+    "textures": 22,
+    "errors": []
+  },
+  {
+    "file": "pc-cerroblanco.png",
+    "seen": {
+      "x": -14935,
+      "z": -695,
+      "h": 144
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "c2-c2-ciudadroyale",
+        "d": 86,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1447458302",
+        "d": 99,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-costagardens",
+        "d": 356,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -14931,
+      null,
+      -707
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 87,
+    "textures": 22,
+    "errors": []
+  },
+  {
+    "file": "tel-holcim.png",
+    "seen": {
+      "x": -17752,
+      "z": -1372,
+      "h": 150
+    },
+    "tri_alto": 1038087,
+    "sites": [
+      {
+        "k": "c2-holcim",
+        "d": 39,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      -17312,
+      null,
+      -1241
+    ],
+    "calls": 31,
+    "triangles": 1038815,
+    "geometries": 60,
+    "textures": 4,
+    "errors": []
+  },
+  {
+    "file": "tel-c2-canteraholcim.png",
+    "seen": {
+      "x": -21301,
+      "z": -2503,
+      "h": 150
+    },
+    "tri_alto": 808707,
+    "sites": [
+      {
+        "k": "c2-q-canteraholcim",
+        "d": -288,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 20,
+    "pos": [
+      -20856,
+      null,
+      -2302
+    ],
+    "calls": 60,
+    "triangles": 828149,
+    "geometries": 73,
+    "textures": 4,
+    "errors": []
+  },
+  {
+    "file": "tel-puertohondo.png",
+    "seen": {
+      "x": -15718,
+      "z": -99,
+      "h": 150
+    },
+    "tri_alto": 1161732,
+    "sites": [
+      {
+        "k": "c2-ph",
+        "d": -116,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-casasyjardines",
+        "d": 423,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-albadelacosta",
+        "d": 426,
+        "built": true,
+        "meshes": 8
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -15663,
+      null,
+      76
+    ],
+    "calls": 88,
+    "triangles": 1139739,
+    "geometries": 89,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-peajechongon.png",
+    "seen": {
+      "x": -22941,
+      "z": 3381,
+      "h": 150
+    },
+    "tri_alto": 877219,
+    "sites": [
+      {
+        "k": "c2-c2-villablanca",
+        "d": -17,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-peaje",
+        "d": -1,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-farodelporto",
+        "d": 261,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      -22891,
+      null,
+      3320
+    ],
+    "calls": 80,
+    "triangles": 864273,
+    "geometries": 103,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-c2-terranostra.png",
+    "seen": {
+      "x": -12909,
+      "z": -343,
+      "h": 150
+    },
+    "tri_alto": 1226743,
+    "sites": [
+      {
+        "k": "c2-c2-terranostra",
+        "d": -257,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-portoalegre",
+        "d": 94,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "c2-c2-arcadia",
+        "d": 264,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-puertoseymour",
+        "d": 399,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -12863,
+      null,
+      -859
+    ],
+    "calls": 104,
+    "triangles": 1189781,
+    "geometries": 109,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-cerroblanco.png",
+    "seen": {
+      "x": -14935,
+      "z": -695,
+      "h": 144
+    },
+    "tri_alto": 1079249,
+    "sites": [
+      {
+        "k": "c2-c2-ciudadroyale",
+        "d": 86,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1447458302",
+        "d": 99,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "c2-c2-costagardens",
+        "d": 356,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 20,
+    "pos": [
+      -14931,
+      null,
+      -707
+    ],
+    "calls": 38,
+    "triangles": 1077803,
+    "geometries": 67,
+    "textures": 6,
+    "errors": []
+  }
+]
