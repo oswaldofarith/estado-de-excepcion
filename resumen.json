@@ -1,0 +1,1376 @@
+[
+  {
+    "file": "pc-du-pez.png",
+    "seen": {
+      "x": 4136,
+      "z": -3171,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-lineal2",
+        "d": -36,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-pez",
+        "d": -2,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-lineal1",
+        "d": 24,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-lineal0",
+        "d": 103,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "cartel-mendoza-1",
+        "d": 112,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote299",
+        "d": 123,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-estacion",
+        "d": 227,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via4-0",
+        "d": 238,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via11-0",
+        "d": 257,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via13-0",
+        "d": 260,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via12-1",
+        "d": 285,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via12-0",
+        "d": 293,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      4136,
+      null,
+      -3179
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 116,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-du-estacion.png",
+    "seen": {
+      "x": 4074,
+      "z": -2837,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-estacion",
+        "d": -61,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "du-via5-10",
+        "d": -37,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via11-0",
+        "d": -35,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via0-0",
+        "d": -14,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via2-0",
+        "d": 21,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal0",
+        "d": 33,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via4-0",
+        "d": 33,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via2-1",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via3-1",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via9-0",
+        "d": 45,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-9",
+        "d": 49,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via1-0",
+        "d": 58,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      4094,
+      null,
+      -2780
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 118,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-du-km0.png",
+    "seen": {
+      "x": 4064,
+      "z": -2832,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-estacion",
+        "d": -61,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "du-via5-10",
+        "d": -37,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via11-0",
+        "d": -35,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via0-0",
+        "d": -14,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via2-0",
+        "d": 21,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-lineal0",
+        "d": 33,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via4-0",
+        "d": 33,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via2-1",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via3-1",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via9-0",
+        "d": 45,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-9",
+        "d": 49,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via1-0",
+        "d": 58,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      4094,
+      null,
+      -2780
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 126,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-du-ferro1.png",
+    "seen": {
+      "x": 4119,
+      "z": -2581,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-via2-1",
+        "d": -67,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via7-0",
+        "d": 17,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via11-0",
+        "d": 23,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-ferro1",
+        "d": 28,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-via3-0",
+        "d": 30,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via10-0",
+        "d": 33,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via9-0",
+        "d": 37,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-estacion",
+        "d": 37,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via4-0",
+        "d": 40,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via8-0",
+        "d": 41,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via3-1",
+        "d": 44,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via2-0",
+        "d": 56,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      3958,
+      null,
+      -2730
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 116,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-du-ferroviaria.png",
+    "seen": {
+      "x": 4119,
+      "z": -2581,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-ferro2",
+        "d": 3,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-yo",
+        "d": 32,
+        "built": true,
+        "meshes": 17
+      },
+      {
+        "k": "du-via5-5",
+        "d": 135,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via5-6",
+        "d": 162,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via5-4",
+        "d": 176,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-3",
+        "d": 199,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-7",
+        "d": 232,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-2",
+        "d": 264,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-8",
+        "d": 297,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-9",
+        "d": 368,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-estacion",
+        "d": 418,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-1",
+        "d": 420,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      4327,
+      null,
+      -2361
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 168,
+    "textures": 42,
+    "errors": []
+  },
+  {
+    "file": "pc-du-municipio.png",
+    "seen": {
+      "x": 3510,
+      "z": -2378,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-municipio",
+        "d": -25,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-malecon",
+        "d": 134,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-cesar0",
+        "d": 201,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-manuelas",
+        "d": 231,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-cesar1",
+        "d": 279,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote209",
+        "d": 281,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote232",
+        "d": 421,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      3472,
+      null,
+      -2401
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 125,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-du-cesar.png",
+    "seen": {
+      "x": 3724,
+      "z": -2328,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-cesar0",
+        "d": -41,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-cesar1",
+        "d": 26,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-municipio",
+        "d": 142,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-malecon",
+        "d": 375,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-via2-1",
+        "d": 378,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via7-0",
+        "d": 401,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-ferro1",
+        "d": 427,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-manuelas",
+        "d": 429,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      3719,
+      null,
+      -2349
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 127,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-du-manuelas.png",
+    "seen": {
+      "x": 3218,
+      "z": -2198,
+      "h": 72
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-manuelas",
+        "d": -66,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-malecon",
+        "d": 21,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-municipio",
+        "d": 290,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote209",
+        "d": 377,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      3192,
+      null,
+      -2211
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 109,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-du-malecon.png",
+    "seen": {
+      "x": 3226,
+      "z": -2345,
+      "h": 142
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-malecon",
+        "d": -75,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-manuelas",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-municipio",
+        "d": 222,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote209",
+        "d": 282,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      3228,
+      null,
+      -2302
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 109,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-du-alfaro.png",
+    "seen": {
+      "x": 3230,
+      "z": -2358,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-malecon",
+        "d": -75,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-manuelas",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-municipio",
+        "d": 222,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote209",
+        "d": 282,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      3228,
+      null,
+      -2302
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 101,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-du-primavera.png",
+    "seen": {
+      "x": 4461,
+      "z": -1603,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-primavera",
+        "d": 7,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-parqueprim",
+        "d": 283,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-isla",
+        "d": 289,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      4304,
+      null,
+      -1287
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 144,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-du-parqueprim.png",
+    "seen": {
+      "x": 4480,
+      "z": -1613,
+      "h": 105
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-parqueprim",
+        "d": -41,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-primavera",
+        "d": 393,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      4497,
+      null,
+      -1655
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 121,
+    "textures": 23,
+    "errors": []
+  },
+  {
+    "file": "pc-du-abel.png",
+    "seen": {
+      "x": 3230,
+      "z": -870,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-abel",
+        "d": 9,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      3308,
+      null,
+      -1325
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 122,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-du-isla.png",
+    "seen": {
+      "x": 4180,
+      "z": -999,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-isla",
+        "d": -12,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-primavera",
+        "d": 317,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      4169,
+      null,
+      -1005
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 129,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-du-aeroparque.png",
+    "seen": {
+      "x": 3115,
+      "z": -444,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-aeroparque",
+        "d": 16,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      2935,
+      null,
+      -478
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 125,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "pc-du-vagon.png",
+    "seen": {
+      "x": 3091,
+      "z": -437,
+      "h": 70
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-aeroparque",
+        "d": 16,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      2935,
+      null,
+      -478
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 114,
+    "textures": 24,
+    "errors": []
+  },
+  {
+    "file": "tel-du-pez.png",
+    "seen": {
+      "x": 4136,
+      "z": -3171,
+      "h": 70
+    },
+    "tri_alto": 1143553,
+    "sites": [
+      {
+        "k": "du-lineal2",
+        "d": -36,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-pez",
+        "d": -2,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-lineal1",
+        "d": 24,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-lineal0",
+        "d": 103,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "cartel-mendoza-1",
+        "d": 112,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote299",
+        "d": 123,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-estacion",
+        "d": 227,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via4-0",
+        "d": 238,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via11-0",
+        "d": 257,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via13-0",
+        "d": 260,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via12-1",
+        "d": 285,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via12-0",
+        "d": 293,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      4136,
+      null,
+      -3179
+    ],
+    "calls": 99,
+    "triangles": 1146417,
+    "geometries": 101,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-du-estacion.png",
+    "seen": {
+      "x": 4074,
+      "z": -2837,
+      "h": 70
+    },
+    "tri_alto": 1162554,
+    "sites": [
+      {
+        "k": "du-estacion",
+        "d": -61,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "du-via5-10",
+        "d": -37,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via11-0",
+        "d": -35,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via0-0",
+        "d": -14,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via2-0",
+        "d": 21,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-lineal0",
+        "d": 33,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-via4-0",
+        "d": 33,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via2-1",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via3-1",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via9-0",
+        "d": 45,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via5-9",
+        "d": 49,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-via1-0",
+        "d": 58,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      4094,
+      null,
+      -2780
+    ],
+    "calls": 107,
+    "triangles": 1166184,
+    "geometries": 105,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-du-municipio.png",
+    "seen": {
+      "x": 3510,
+      "z": -2378,
+      "h": 70
+    },
+    "tri_alto": 1164228,
+    "sites": [
+      {
+        "k": "du-municipio",
+        "d": -25,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-malecon",
+        "d": 134,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-cesar0",
+        "d": 201,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "du-manuelas",
+        "d": 231,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-cesar1",
+        "d": 279,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "bote209",
+        "d": 281,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote232",
+        "d": 421,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      3472,
+      null,
+      -2401
+    ],
+    "calls": 107,
+    "triangles": 1162513,
+    "geometries": 105,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-du-manuelas.png",
+    "seen": {
+      "x": 3218,
+      "z": -2198,
+      "h": 72
+    },
+    "tri_alto": 1111373,
+    "sites": [
+      {
+        "k": "du-manuelas",
+        "d": -66,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-malecon",
+        "d": 21,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-municipio",
+        "d": 290,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote209",
+        "d": 377,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      3192,
+      null,
+      -2211
+    ],
+    "calls": 85,
+    "triangles": 1111577,
+    "geometries": 90,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-du-malecon.png",
+    "seen": {
+      "x": 3226,
+      "z": -2345,
+      "h": 142
+    },
+    "tri_alto": 1126841,
+    "sites": [
+      {
+        "k": "du-malecon",
+        "d": -75,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-manuelas",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-municipio",
+        "d": 222,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote209",
+        "d": 282,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      3228,
+      null,
+      -2302
+    ],
+    "calls": 84,
+    "triangles": 1118473,
+    "geometries": 103,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-du-parqueprim.png",
+    "seen": {
+      "x": 4480,
+      "z": -1613,
+      "h": 105
+    },
+    "tri_alto": 1180168,
+    "sites": [
+      {
+        "k": "du-parqueprim",
+        "d": -41,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-primavera",
+        "d": 393,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      4497,
+      null,
+      -1655
+    ],
+    "calls": 89,
+    "triangles": 1167717,
+    "geometries": 98,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-du-isla.png",
+    "seen": {
+      "x": 4180,
+      "z": -999,
+      "h": 70
+    },
+    "tri_alto": 1264106,
+    "sites": [
+      {
+        "k": "du-isla",
+        "d": -12,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-primavera",
+        "d": 317,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      4169,
+      null,
+      -1005
+    ],
+    "calls": 118,
+    "triangles": 1231666,
+    "geometries": 117,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-du-aeroparque.png",
+    "seen": {
+      "x": 3115,
+      "z": -444,
+      "h": 150
+    },
+    "tri_alto": 1189411,
+    "sites": [
+      {
+        "k": "du-aeroparque",
+        "d": 16,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      2935,
+      null,
+      -478
+    ],
+    "calls": 110,
+    "triangles": 1148437,
+    "geometries": 122,
+    "textures": 11,
+    "errors": []
+  }
+]
