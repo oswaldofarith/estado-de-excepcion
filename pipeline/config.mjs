@@ -83,6 +83,9 @@ export const KEEP = [
   { south: -2.0560, west: -79.9300, north: -2.0110, east: -79.9040 },
   // al este de La Joya: El Condado, Bali, Plaza Design, el Parque de la Paz, Vicrieel y el colegio Torremar
   { south: -2.0560, west: -79.9100, north: -2.0430, east: -79.8930 },
+  // Villa Club, Santa María de Casa Grande, Casa Laguna, Vistana, Bosquira, Plaza Parque Town Center, el centro de
+  // La Aurora, Ciudad Millenium, El Dorado, Matices y Casole, a lo largo de la Av. León Febres Cordero (pipeline/villaclub.mjs)
+  { south: -2.0670, west: -79.9100, north: -2.0200, east: -79.8690 },
   // el oeste: Av. Barcelona, Monumental, Ciudad Deportiva, San Eduardo, la embajada, El Paraíso y los túneles
   { south: -2.1995, west: -79.9500, north: -2.1620, east: -79.9200 },
   // la Vía a la Costa hasta El Salitral
