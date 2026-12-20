@@ -356,8 +356,7 @@ export class CityMap {
     if (!d) { this.say('Primero marca en el mapa a dónde quieres ir.'); return; }
     if (!this.onTravel) return;
     if (!this.data) { this.say('El mapa todavía se está cargando.'); return; }
-    const road = this.nearestDrive(d.x, d.z, 350);
-    if (!road) { this.say('No hay una calle para carros cerca de ese punto. Marca otro lugar.'); return; }
+    const road = this.nearestDrive(d.x, d.z, 350); // dónde dejar el carro; null si no hay calle cerca (se llega a pie)
     const why = this.onTravel(d, road); // null si se puede; si no, el motivo
     if (why) { this.say(why); return; }
     this.close();

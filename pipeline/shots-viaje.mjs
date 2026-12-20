@@ -1,8 +1,9 @@
 // Prueba en Chromium sin pantalla de «Ir ahí» en el mapa (computadora 1440×900 y teléfono 390×844):
 // 1) se marca un destino lejano (La Rotonda del Malecón, desde Sauces 9) y se viaja: con el teclado
 //    (Enter y T) en la computadora y con toques en el teléfono;
-// 2) el personaje queda a pie en una calle libre cerca del destino, con su Deepal estacionado al lado,
-//    y la partida guarda el nuevo lugar;
+// 2) el personaje queda a pie en el punto marcado (o el lugar libre más cercano al que se llega caminando),
+//    con su Deepal estacionado en la calle más cercana, y la partida guarda el nuevo lugar;
+//    también al centro del Estadio Modelo (pc) y a un punto en el río (teléfono): llega a tierra firme;
 // 3) con la policía buscándote no se puede: el mapa sigue abierto y lo explica;
 // 4) manejando el Deepal, llegas adentro de él (en la computadora, con el ratón);
 // 5) al recargar, «Continuar» te deja en el nuevo lugar con el carro al lado.
@@ -94,13 +95,43 @@ async function run(size, viewport, phone) {
   await page.waitForTimeout(3000);
   st = await state(page);
   const dGoal = Math.hypot(st.p.x - goal.x, st.p.z - goal.z);
-  check(size, 'llegó cerca de La Rotonda', dGoal < 400, `a ${dGoal.toFixed(0)} m`);
+  check(size, 'llegó al punto marcado, en La Rotonda', dGoal < 60, `a ${dGoal.toFixed(0)} m`);
   check(size, 'a pie, en un lugar libre', st.onFoot && !st.pBlocked);
-  check(size, 'el Deepal está estacionado al lado, a nivel de la calle', st.d > 1 && st.d < 9 && !st.car.blocked && Math.abs(st.car.lift) < 0.5, `a ${st.d.toFixed(1)} m`);
-  check(size, 'el aviso dice que el Deepal está al lado', /Deepal está estacionado al lado/.test(st.toast), st.toast.slice(0, 160));
+  check(size, 'el Deepal quedó estacionado en una calle cercana, a nivel de la calle', st.d > 1 && st.d < 400 && !st.car.blocked && Math.abs(st.car.lift) < 0.5, `a ${st.d.toFixed(1)} m`);
+  check(size, 'el aviso dice dónde quedó el Deepal', /Deepal (está estacionado al lado|quedó estacionado en la calle más cercana)/.test(st.toast), st.toast.slice(0, 160));
   check(size, 'la partida guardó el nuevo lugar y el carro', !!st.saved && Math.hypot(st.saved.x - st.p.x, st.saved.z - st.p.z) < 8 && !!st.saved.car && Math.hypot(st.saved.car.x - st.car.x, st.saved.car.z - st.car.z) < 1,
     st.saved ? `guardado a ${Math.hypot(st.saved.x - st.p.x, st.saved.z - st.p.z).toFixed(1)} m` : 'nada');
   await shot(page, `${out}/${size}-3-llegada.png`);
+
+  // ---------- 1b) cualquier punto: el centro del Estadio Modelo (pc) o un punto en el río (teléfono) ----------
+  const target = phone
+    ? await page.evaluate(() => {
+      const g = window.__gye, r = g.landmarks.pos.morisca; // la Torre Morisca, en el Malecón, junto al río Guayas
+      if (!r) return null;
+      for (let d = 60; d <= 800; d += 20) for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2, x = r[0] + Math.cos(a) * d, z = r[1] + Math.sin(a) * d;
+        if (g.world.inWater(x, z) && g.world.inWater(x + 15, z) && g.world.inWater(x - 15, z)) return { x, z, what: 'un punto en el río' };
+      }
+      return null;
+    })
+    : await page.evaluate(() => { const r = window.__gye.landmarks.pos.estadio; return r && { x: r[0], z: r[1], what: 'el centro del Estadio Modelo' }; });
+  check(size, 'hay un punto difícil para probar', !!target, target ? target.what : '');
+  if (target) {
+    const from2 = (await state(page)).p;
+    await openMap(page, phone);
+    await centerOn(page, target.x, target.z);
+    if (phone) { await page.touchscreen.tap(W / 2, H / 2); await page.waitForTimeout(300); await page.tap('#map-go'); }
+    else { await page.keyboard.press('Enter'); await page.waitForTimeout(300); await page.keyboard.press('KeyT'); }
+    const tb = await waitTrip(page, from2);
+    await page.waitForTimeout(2500);
+    const sb = await state(page);
+    const dT = Math.hypot(sb.p.x - target.x, sb.p.z - target.z);
+    const wet = await page.evaluate(() => { const p = window.__gye.player; return window.__gye.world.inWater(p.pos.x, p.pos.z); });
+    check(size, `a ${target.what}: llega a pie, en tierra firme y libre`, tb.ok && sb.onFoot && !sb.pBlocked && !wet && dT < 260, `a ${dT.toFixed(0)} m del punto, ${tb.secs.toFixed(0)} s`);
+    check(size, `a ${target.what}: el aviso dice dónde quedó el Deepal`, /Deepal/.test(sb.toast), sb.toast.slice(0, 160));
+    await shot(page, `${out}/${size}-3b-punto-dificil.png`);
+    st = sb;
+  }
 
   // ---------- 2) con la policía buscándote ----------
   await page.evaluate(() => { const po = window.__gye.police; po.level = 2; po.seen = true; });
@@ -158,6 +189,8 @@ async function run(size, viewport, phone) {
   const dHere = Math.hypot(st3.p.x - here.x, st3.p.z - here.z);
   check(size, 'al volver: en el nuevo lugar con el Deepal al lado', dHere < 8 && st3.d >= 0 && st3.d < 12, `personaje a ${dHere.toFixed(1)} m, carro a ${st3.d.toFixed(1)} m`);
   await shot(page, `${out}/${size}-6-continuar.png`);
+  const lm = await page.evaluate(() => { const g = window.__gye.landmarks; return { t: !!g.pos.terminal, e: !!g.pos.estadio }; });
+  check(size, 'el Terminal Terrestre y el Estadio Modelo siguen en el juego', lm.t && lm.e);
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
