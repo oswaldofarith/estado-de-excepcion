@@ -154,6 +154,8 @@ export class MetroRide {
   // ---------- B o 🚇 ----------
   action() {
     if (this.isOpen) return this.close();
+    // junto a una estación de la Aerovía, la B y el botón abren su menú (aeroride.js)
+    if (this.aero) { if (this.aero.isOpen) return this.aero.close(); if (this.aero.action()) return; }
     const p = this.player;
     if (!p || !this.hud) return;
     if (p.vehicle) { this.hud.toast('<b>Metrovía</b>Bájate del carro y acércate al andén de una estación para viajar.', 4); return; }
@@ -245,8 +247,9 @@ export class MetroRide {
     const at = player.vehicle ? null : this.stationAt(player.pos.x, player.pos.z);
     if (at != null && at !== this.at && this.hud) this.hud.flash(this.touch() ? `Metrovía · ${baseOf(this.stations[at])}: toca 🚇 para escoger a dónde ir` : `Metrovía · ${baseOf(this.stations[at])}: B para escoger a dónde ir`, 4);
     this.at = at;
-    if (this.hud && this.hud.metroAt !== (at != null)) { this.hud.metroAt = at != null; this.hud.keysState = ''; }
-    if (this.btn) this.btn.classList.toggle('on', at != null);
+    const on = this.aero && this.aero.at != null ? 'aero' : at != null;
+    if (this.hud && this.hud.metroAt !== on) { this.hud.metroAt = on; this.hud.keysState = ''; }
+    if (this.btn) this.btn.classList.toggle('on', !!on);
     if (this.isOpen && at == null) this.close();
   }
 }

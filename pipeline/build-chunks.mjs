@@ -1255,6 +1255,30 @@ for (const n of nodes.values()) {
     aerovia.stations.push({ n: n.tags.name || 'Estación', x: r1(x), z: r1(z) });
   }
 }
+// el edificio de cada estación (way aerialway=station): su rectángulo orientado, para dibujar la estación con su
+// tamaño y quitar el edificio genérico que OSM pone ahí (bx, bz = el centro con que world.js lo reconoce)
+for (const w of ways.values()) {
+  if (!w.tags || w.tags.aerialway !== 'station' || !w.tags.building) continue;
+  const ring = wayRing(w);
+  if (ring.length < 3) continue;
+  let best = null;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l < 0.5) continue;
+    const ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (const p of ring) { const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const A = (u1 - u0) * (v1 - v0);
+    if (!best || A < best.A) { const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2; best = { A, cx: cu * ux - cv * uz, cz: cu * uz + cv * ux, a: Math.atan2(uz, ux), L: u1 - u0, W: v1 - v0 }; }
+  }
+  if (!best) continue;
+  const [bx, bz] = centroid(ring);
+  let st = null, sd = 45;
+  for (const s of aerovia.stations) { const d = Math.hypot(s.x - best.cx, s.z - best.cz); if (d < sd) { sd = d; st = s; } }
+  const hall = { x: r1(best.cx), z: r1(best.cz), a: Math.round(best.a * 1000) / 1000, L: r1(best.L), W: r1(best.W), bx: r1(bx), bz: r1(bz) };
+  if (st && !st.hall) st.hall = hall;
+  else (aerovia.halls || (aerovia.halls = [])).push({ ...hall, tech: /technical/i.test(w.tags.note || '') ? 1 : 0 });
+}
 // las torres son nodos del cable; las marcamos desde la línea
 for (const w of ways.values()) {
   if (!w.tags || w.tags.aerialway !== 'gondola') continue;

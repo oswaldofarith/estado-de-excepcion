@@ -6,6 +6,7 @@ import { glowMat, poolMat, poolGeo } from './fx.js';
 import { North } from './north.js';
 import { Downtown, DOWNTOWN_INFO } from './downtown.js';
 import { perlaModel, faroModel, sagradoModel, SAGRADO_RY } from './penas.js';
+import { aeroFrames, buildAeroStation, rectCorners, AERO_BLUE, CABLE_H } from './aerovia.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const glassMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.78, shininess: 90, specular: '#ffffff' });
@@ -330,9 +331,14 @@ export class Landmarks {
     const pylons = [];
     for (let i = 0; i < data.pylons.length; i += 2) pylons.push([data.pylons[i], data.pylons[i + 1]]);
     const isPylon = (p) => pylons.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1);
-    const isStation = (p) => data.stations.some((s) => Math.hypot(s.x - p[0], s.z - p[1]) < 25);
+    // las estaciones con su edificio de OSM (aerovia.js); las torres que OSM marca dentro de una estación son
+    // parte de ella (el cable va a la altura de la sala), y las de al lado bajan hacia la estación
+    this.aeroFrames = aeroFrames(data, this.world);
+    const inHall = (p) => this.aeroFrames.some((f) => { const ox = p[0] - f.x, oz = p[1] - f.z; return Math.abs(ox * f.ux + oz * f.uz) < f.L / 2 + 4 && Math.abs(ox * f.vx + oz * f.vz) < f.W / 2 + 4; });
+    const isStation = (p) => data.stations.some((s) => Math.hypot(s.x - p[0], s.z - p[1]) < 25) || inHall(p);
+    const nearSt = (p) => Math.min(Infinity, ...this.aeroFrames.map((f) => Math.hypot(p[0] - f.node.x, p[1] - f.node.z)));
     const b = new Builder();
-    const hs = pts.map((p) => (isStation(p) ? 14 : isPylon(p) ? 36 : null));
+    const hs = pts.map((p) => (isStation(p) ? CABLE_H : isPylon(p) ? CABLE_H + Math.max(2, Math.min(22, (nearSt(p) - 20) * 0.35)) : null));
     // interpola alturas faltantes
     for (let i = 0; i < hs.length; i++) if (hs[i] == null) hs[i] = 30;
     const ground = pts.map((p) => heightAt(p[0], p[1]));
@@ -346,19 +352,23 @@ export class Landmarks {
       b.addGeometry(PRIM.box, M(x, y0 + hs[i] / 2, z, 1.6, hs[i], 2.2, ry), '#c7ccd1');
       b.addGeometry(PRIM.box, M(x, y0 + hs[i], z, 1.4, 0.8, 9, ry), '#9aa3ab');
     }
-    for (const s of data.stations) {
-      const y0 = heightAt(s.x, s.z);
-      // orientación de la estación según la línea
-      let ry = 0, best = Infinity;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const d = Math.hypot(pts[i][0] - s.x, pts[i][1] - s.z);
-        if (d < best) { best = d; ry = Math.atan2(-(pts[i + 1][1] - pts[i][1]), pts[i + 1][0] - pts[i][0]); }
+    // sala elevada, cubierta y torre de la escalera de cada estación
+    const sgl = new Builder();
+    for (const f of this.aeroFrames) {
+      this.world.exclusions.push({ x: f.hide.x, z: f.hide.z, r: 4 });
+      const r = buildAeroStation(b, sgl, f, { booth: !(f.stop && f.stop.key === 'duran') });
+      for (const m of r.signs) this.scene.add(m);
+      // la torre de la escalera choca con el jugador
+      const T = f.tower, c = rectCorners(f, T.u, T.v, r.tower.sx, r.tower.sz);
+      for (let i = 0; i < 4; i++) { const [x1, z1] = c[i], [x2, z2] = c[(i + 1) % 4]; this.world.addSeg(this.world.waterSegs, x1, z1, x2, z2); }
+      // ?en=aeroviacentro, aeroviamosqueteros, aeroviadurantorre: al pie de la torre, mirando la estación
+      const keys = { centro: ['aeroviacentro', 'aeroviaquito', 'aerovia9deoctubre'], mosqueteros: ['aeroviamosqueteros', 'estacionmosqueteros'], duran: ['aeroviadurantorre'] }[f.stop && f.stop.key];
+      if (keys) {
+        this.exact = this.exact || {};
+        for (const k of keys) { this.exact[k] = { x: f.foot.x, z: f.foot.z, face: { x: f.x, z: f.z } }; this.pos[k] = [f.foot.x - 25, f.foot.z - 25]; }
       }
-      if (best > 40) continue;
-      box(b, s.x, y0, s.z, 6, 11, 6, '#d9dde0', ry);
-      box(b, s.x, y0 + 11, s.z, 26, 6, 14, '#f0f2f3', ry);
-      box(b, s.x, y0 + 17, s.z, 28, 0.8, 16, '#2c7fb8', ry);
     }
+    if (!sgl.empty) this.scene.add(this.mesh(sgl, glassMat));
     // cables (dos sentidos)
     const cable = (off) => {
       const out = [];
@@ -379,10 +389,11 @@ export class Landmarks {
     this.scene.add(this.mesh(b));
     // cabinas
     const cb = new Builder();
-    cb.addGeometry(PRIM.box, M(0, -3.2, 0, 2.6, 2.4, 2.4), '#ffffff');
-    cb.addGeometry(PRIM.box, M(0, -3.0, 0, 2.65, 1.1, 2.45), '#2c4a66');
-    cb.addGeometry(PRIM.box, M(0, -3.9, 0, 2.7, 0.3, 2.5), '#e74c3c');
-    cb.addGeometry(PRIM.box, M(0, -1.1, 0, 0.15, 2.2, 0.15), '#555555');
+    // cabinas azules, con la franja de ventanas oscura y el techo claro (como las de la Aerovía)
+    cb.addGeometry(PRIM.box, M(0, -3.2, 0, 2.5, 2.3, 2.3), AERO_BLUE);
+    cb.addGeometry(PRIM.box, M(0, -2.9, 0, 2.55, 0.95, 2.35), '#21384f');
+    cb.addGeometry(PRIM.box, M(0, -1.95, 0, 2.2, 0.25, 2), '#e9eef2');
+    cb.addGeometry(PRIM.box, M(0, -1.1, 0, 0.14, 1.6, 0.14), '#5a6168');
     const lens = cables.map((c) => { let t = 0; const acc = [0]; for (let i = 1; i < c.length; i++) { t += Math.hypot(c[i][0] - c[i - 1][0], c[i][2] - c[i - 1][2]); acc.push(t); } return acc; });
     const N = this.lowSpec ? 16 : 30;
     const im = new THREE.InstancedMesh(cb.build(), mat, N * 2);

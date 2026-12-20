@@ -760,7 +760,7 @@ export class Duran {
       const n = Math.max(1, Math.round(s.L / 2.5)), ux = Math.cos(s.a), uz = Math.sin(s.a);
       for (let k = 0; k <= n; k++) { const t = (s.L * k) / n, x = s.x1 + ux * t - s.nx * 0.3, z = s.z1 + uz * t - s.nz * 0.3; b.addGeometry(PRIM.box, M(x, y0(x, z) + 0.55, z, 0.1, 1.1, 0.1, -s.a), '#e8eef0'); }
     }
-    // la boletería y la escalera bajo la estación (la estación elevada la dibuja la Aerovía)
+    // la boletería bajo la estación (la estación elevada, con su torre de escalera, la dibuja aerovia.js)
     if (st) {
       const dx = A.c[0] - st.x, dz = A.c[1] - st.z, l = Math.hypot(dx, dz) || 1, nx = dx / l, nz = dz / l, a = Math.atan2(nz, nx);
       const hx = st.x + nx * 9, hz = st.z + nz * 9, y = y0(hx, hz) - 0.1;
@@ -768,8 +768,7 @@ export class Duran {
       b.addGeometry(PRIM.box, M(hx + nx * 3.02, y + 1.6, hz + nz * 3.02, 0.06, 2.4, 7, -a), '#5f8aa6');
       b.addGeometry(PRIM.box, M(hx, y + 3.75, hz, 6.6, 0.3, 9.6, -a), '#2c7fb8');
       this.signAt(g, 'AEROVÍA · ESTACIÓN DURÁN', 6.4, 0.8, { bg: '#2c7fb8', fg: '#ffffff' }, hx + nx * 3.4, y + 4.4, hz + nz * 3.4, nx, nz);
-      // la escalera que sube a la estación
-      for (let k = 0; k < 14; k++) { const x = st.x + nx * 4 - nz * 4.5 + nx * k * 0.0, z = st.z + nz * 4 + nx * 4.5; b.addGeometry(PRIM.box, M(x + nz * 0 - nz * 0 + (-nz) * 0 + nx * (k * 0.0), y + 0.4 + k * 0.75, z + 0, 1.8, 0.3, 1.6, -a), '#c7ccd1'); }
+      // la escalera y el ascensor van en la torre de la estación (aerovia.js)
     }
     // el vagón de carga, de recuerdo, sobre su tramo de vía
     if (S.bagon) {
