@@ -125,6 +125,8 @@ for (const size of ['pc', 'tel']) {
   note(size, 'lugares con patrulleros, camionetas militares y camiones', typed.map((e) => e[0]).join(', '));
   for (const [name, pre, at] of typed) {
     await goTo(page, at[0], at[1]);
+    // el lugar se arma unos cuadros después de llegar (en swiftshader, varios segundos)
+    await waitFor(page, ([pre, x, z]) => !!window.__gye.parked.findType(pre, x, z, 700), 45000, [pre, at[0], at[1]]);
     const s = await page.evaluate(([pre, x, z]) => window.__gye.parked.findType(pre, x, z, 700), [pre, at[0], at[1]]);
     if (!s) { check(size, `${name}: tiene puestos de ${pre}`, false, 'no se encontró ninguno a 700 m'); continue; }
     const ox = -Math.sin(s.a) * 4.5, oz = Math.cos(s.a) * 4.5;
