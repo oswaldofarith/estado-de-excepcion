@@ -32,6 +32,7 @@ import { SanAgustin } from './sanagustin.js';
 import { Centenario } from './centenario.js';
 import { Aurora } from './aurora.js';
 import { LaJoya } from './lajoya.js';
+import { VillaClub } from './villaclub.js';
 import { Carga } from './carga.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -322,6 +323,9 @@ export class North {
     // La Joya y Villa del Rey con sus etapas, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar, el
     // Parque de la Paz y las plazas de la Av. León Febres Cordero (lajoya.js)
     this.lajoya = new LaJoya(this, { sign, put, ccw });
+    // Villa Club, Santa María de Casa Grande, Casa Laguna, Sambo City, Vistana, Bosquira, Plaza Parque, Matices y Casole,
+    // sus plazas, El Dorado, Ciudad Millenium, el parque de La Aurora y el colibrí del Redondel de Natura (villaclub.js)
+    this.villaclub = new VillaClub(this, { sign, put, ccw });
     // los patios de contenedores junto a la Perimetral y la 25 de Julio, y la fila de tráileres en la entrada de
     // Contecon, Fertisa, TPG y Naportec (carga.js; las rutas de los tráileres las calcula pipeline/carga.mjs)
     this.carga = new Carga(this, { sign, put, ccw });
