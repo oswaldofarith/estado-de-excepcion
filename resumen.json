@@ -1,0 +1,104 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=parqueseminario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma el Seminario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: catedral",
+  "ok": true,
+  "extra": "Catedral Metropolitana a 60 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: seminario",
+  "ok": true,
+  "extra": "Parque Seminario a 47 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: bolivar",
+  "ok": true,
+  "extra": "Monumento a Bolívar a 47 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: unipark",
+  "ok": true,
+  "extra": "Unipark Hotel a 93 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos del Seminario",
+  "ok": true,
+  "extra": "25569"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "2.0"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=parqueseminario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma el Seminario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: catedral",
+  "ok": true,
+  "extra": "Catedral Metropolitana a 60 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: seminario",
+  "ok": true,
+  "extra": "Parque Seminario a 47 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: bolivar",
+  "ok": true,
+  "extra": "Monumento a Bolívar a 47 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: unipark",
+  "ok": true,
+  "extra": "Unipark Hotel a 93 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos del Seminario",
+  "ok": true,
+  "extra": "25569"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
