@@ -1,0 +1,128 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=centenario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma el Parque Centenario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: centenario",
+  "ok": true,
+  "extra": "Parque Centenario a 40 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: proceres",
+  "ok": true,
+  "extra": "Columna de los Próceres a 37 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: aurigas",
+  "ok": true,
+  "extra": "Los Aurigas a 38 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: cronos",
+  "ok": true,
+  "extra": "Cronos a 99 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: hermes",
+  "ok": true,
+  "extra": "Hermes a 91 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: artesaplicadas",
+  "ok": true,
+  "extra": "Las Artes Aplicadas a 102 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos del parque",
+  "ok": true,
+  "extra": "26094"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "1.7"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=centenario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma el Parque Centenario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: centenario",
+  "ok": true,
+  "extra": "Parque Centenario a 40 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: proceres",
+  "ok": true,
+  "extra": "Columna de los Próceres a 37 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: aurigas",
+  "ok": true,
+  "extra": "Los Aurigas a 38 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: cronos",
+  "ok": true,
+  "extra": "Cronos a 99 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: hermes",
+  "ok": true,
+  "extra": "Hermes a 91 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: artesaplicadas",
+  "ok": true,
+  "extra": "Las Artes Aplicadas a 102 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos del parque",
+  "ok": true,
+  "extra": "26094"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
