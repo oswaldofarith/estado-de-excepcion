@@ -379,6 +379,18 @@ export class North {
     }
   }
 
+  // arma de una vez los sitios cercanos a (x, z) (al trasladarse desde el mapa: así sus paredes ya existen
+  // cuando se busca dónde dejar al personaje)
+  prepare(x, z, R = 200) {
+    for (const s of this.sites) {
+      if (s.obj || Math.hypot(s.x - x, s.z - z) - s.r > R) continue;
+      s.anim = null;
+      s.obj = s.make(s);
+      s.obj.traverse((m) => { if (m.isMesh) m.matrixAutoUpdate = m.userData.moves || false; m.updateMatrix(); });
+      this.scene.add(s.obj);
+    }
+  }
+
   mesh(b, m = mat, shadow = true) {
     const o = new THREE.Mesh(b.build(), m);
     if (shadow && !this.lowSpec) { o.castShadow = true; o.receiveShadow = true; }
