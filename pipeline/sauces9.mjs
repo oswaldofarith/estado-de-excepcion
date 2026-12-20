@@ -76,6 +76,9 @@ export function sauces9Fill(ctx) {
   const R = rng(20261220);
   const ringOf = (id) => { const w = ways.get(id); return w ? wayRing(w) : null; };
   const park = ringOf(PARK_ID), expl = ringOf(EXPLANADA_ID), market = ringOf(MARKET_ID);
+  // la explanada, el parque y el mercado quedan abiertos: ninguna casa encima
+  const open = [park, expl, market].filter(Boolean);
+  for (const r of open) fillRing(r, 2);
   const free = (x, z) => Math.hypot(x - UPC[0], z - UPC[1]) > 18 && Math.hypot(x - ANTENNA[0], z - ANTENNA[1]) > 8;
   // la base de la antena queda libre
   { const r = []; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; r.push([ANTENNA[0] + Math.cos(a) * 6, ANTENNA[1] + Math.sin(a) * 6]); } fillRing(r, 2); }
@@ -137,7 +140,7 @@ export function sauces9Fill(ctx) {
         const lotW = ave ? 6 + R() * 2 : 5.5 + R() * 1.5;
         if (t + lotW > len + 1) break;
         const hx = cx + ux * 3 + nx * (off + 4), hz = cz + uz * 3 + nz * (off + 4);
-        if (!inSauces9(cx, cz) || !free(hx, hz) || SECTORS.some((r) => pip(hx, hz, r))) { t += 3; continue; }
+        if (!inSauces9(cx, cz) || !free(hx, hz) || SECTORS.some((r) => pip(hx, hz, r)) || open.some((r) => pip(hx, hz, r) || pip(cx + nx * (off + 1), cz + nz * (off + 1), r))) { t += 3; continue; }
         // hasta dónde llega el fondo: la mitad de la manzana si atrás hay otra peatonal, o hasta lo que haya
         const mx = cx + ux * lotW / 2 + nx * off, mz = cz + uz * lotW / 2 + nz * off;
         let depth = 10 + R() * 3;

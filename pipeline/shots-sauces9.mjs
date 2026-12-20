@@ -25,7 +25,7 @@ const views = (S) => [
   { name: 'peatonales', at: G(600, 360), h: 45, d: 30 },
   { name: 'peatonales-cerca', at: G(600, 360), h: 14, d: 18 },
   { name: 'sector2', at: [-1215, -6545], h: 110, d: 60 },
-  { name: 'parqueadero', at: [-1190, -6520], h: 35, d: 25 },
+  { name: 'parqueadero', at: [-1197, -6566], h: 40, d: 35 },
   { name: 'explanada', at: S.explC, h: 70, d: 55 },
   { name: 'parque', at: S.parkC, h: 30, d: 30 },
   { name: 'antena', at: S.ant, h: 28, d: 45, y: 18 },
