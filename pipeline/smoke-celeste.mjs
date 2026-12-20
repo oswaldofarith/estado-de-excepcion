@@ -42,8 +42,23 @@ console.log('edificios en la zona', buildings.length);
 // los ?en= que tienen que existir (los de lugares que OSM no trae se avisan, no fallan)
 const KEYS = { plazabatan: 'plazabatan', batantown: 'batantown', colmenor: 'colegiomenor', buijo: 'buijo', riocentro: 'riocentroplaza', santuario: 'santuario', schEntrada: 'entradaschoenstatt', bicentenario: 'bicentenario', magno: 'parquemagno',
   plazaceleste: 'plazaceleste', piazza: 'piazzaceleste', plazamia: 'plazamia', humboldt: 'humboldtsamborondon', porto: 'portoceleste', estribor: 'estribor',
-  clubbabor: 'clubbabor', isla: 'islaceleste', viasamborondon: 'viasamborondon', ciudadceleste: 'ciudadceleste', elbatan: 'elbatan', tercerredondel: 'tercerredondel' };
+  clubbabor: 'clubbabor', isla: 'islaceleste', estsocial: 'areasocialestribor', oasis: 'parqueoasis', viasamborondon: 'viasamborondon', ciudadceleste: 'ciudadceleste', elbatan: 'elbatan', tercerredondel: 'tercerredondel' };
 const has = (k) => S[k] || (S.gates || []).some((g) => g.key === k) || (S.spots || {})[k];
+
+// Estribor por dentro: los solares del plano con su casa, sin casas de relleno adentro
+if (S.estribor && S.lots && S.lots.estribor) {
+  const E = S.estribor, R = S.lots.estribor;
+  const inE = buildings.filter((b) => inside(b.cx, b.cz, R));
+  const fill = inE.filter((b) => b.g).length, houses = inE.length - fill;
+  console.log('Estribor:', E.lots.length, 'solares,', houses, 'volúmenes de casa,', fill, 'de relleno,', (E.pools || []).length, 'piscinas');
+  if (E.lots.length < 300) fail('Estribor tiene solo', E.lots.length, 'solares con casa');
+  if (houses < E.lots.length) fail('Estribor: hay menos casas que solares', houses);
+  if (fill) fail('Estribor: quedan', fill, 'casas de relleno adentro');
+  if (!(E.pools || []).length) fail('Estribor: el Área Social no tiene piscinas');
+  for (const L of E.lots) if (L.length !== 8 || !L.every(Number.isFinite)) { fail('Estribor: solar mal formado', JSON.stringify(L)); break; }
+  const inS = buildings.filter((b) => inside(b.cx, b.cz, E.social) || inside(b.cx, b.cz, E.oasis));
+  if (inS.length) fail('Estribor: hay', inS.length, 'edificios dentro del Área Social o del parque Oasis');
+} else if (S.lots && S.lots.estribor) fail('places.celeste no trae estribor (los solares del plano)');
 
 for (const low of [false, true]) {
   const tag = low ? 'celular' : 'computadora';
