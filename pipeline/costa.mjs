@@ -353,6 +353,6 @@ export function costa({ ways, nodes, proj, wayRing, flat, centroid, pointInRing,
   // ---------- puntos para ?en= ----------
   const spot = (k, lat, lon) => { const [x, z] = P(lat, lon); S.spots[k] = { x: r1(x), z: r1(z) }; };
   spot('viaalacosta', -2.1846, -79.9700);
-  spot('puertohondo', -2.1880, -79.9925);
+  // Puerto Hondo (km 17) lo pone pipeline/costa2.mjs, en el pueblo
   return S;
 }

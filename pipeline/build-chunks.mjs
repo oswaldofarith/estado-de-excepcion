@@ -32,6 +32,7 @@ import { viadaule, viadauleRings, viadauleNoFill, laRoca, vdNewArea, CS_BOX } fr
 import { duran, duranNoFill, duranLow, duranRoofed } from './duran.mjs';
 import { sauces9Fill, inSauces9 } from './sauces9.mjs';
 import { mocoli, mocoliRings, mocoliNoFill, mocoliHouses } from './mocoli.mjs';
+import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -160,6 +161,10 @@ console.log(`Villa Club: calles inventadas en ${villaclubSynth.length} etapas` +
 const mocoliSynth = auroraStreets({ ways, nodes, P, unproj: (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX], pointInRing, centroid,
   ringsOf: mocoliRings, idBase: -9.4e14 });
 console.log(`Mocolí y la vía a Samborondón: calles inventadas en ${mocoliSynth.length} urbanizaciones` + (mocoliSynth.length ? ' — ' + mocoliSynth.map((e) => `${e.name} ${e.calles} calles ${e.len} m`).join('; ') : ''));
+// la Vía a la Costa del km 10 al peaje de Chongón: la misma cuadrícula para las urbanizaciones sin calles (pipeline/costa2.mjs)
+const costa2Synth = auroraStreets({ ways, nodes, P, unproj: (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX], pointInRing, centroid,
+  ringsOf: costa2Rings, idBase: -9.5e14 });
+console.log(`Vía a la Costa: calles inventadas en ${costa2Synth.length} urbanizaciones` + (costa2Synth.length ? ' — ' + costa2Synth.map((e) => `${e.name} ${e.calles} calles ${e.len} m`).join('; ') : ''));
 // une los "outer" de una multipolígono en anillos cerrados
 function assembleRings(wayIds) {
   const segs = wayIds.map((id) => ways.get(id)).filter((w) => w && w.nodes).map((w) => w.nodes.slice());
@@ -720,6 +725,9 @@ const mocoliEtapas = mocoliRings({ ways, wayRing });
 const mocoliWalls = aurora({ rings: mocoliEtapas, ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
 for (const e of mocoliWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
 const moHouses = mocoliHouses(mocoliEtapas, pointInRing);
+// la Vía a la Costa del km 10 al peaje de Chongón: los muros de sus urbanizaciones (pipeline/costa2.mjs)
+const costa2Walls = aurora({ rings: costa2Rings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
+for (const e of costa2Walls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
 const vdRoca = laRoca({ ways, wayRing, roadSegs, pointInRing, centroid });
 if (vdRoca) fillRing(vdRoca, 3);
 
@@ -968,7 +976,9 @@ const vdNoFill = viadauleNoFill({ ways, wayRing, pointInRing, roca: vdRoca });
 const duNoFill = duranNoFill({ ways, wayRing, pointInRing });
 // el golf, los parques, las canchas y la subestación de la Isla Mocolí y la vía a Samborondón (pipeline/mocoli.mjs)
 const moNoFill = mocoliNoFill({ ways, wayRing, pointInRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z);
+// la Vía a la Costa del km 10 al peaje: casas solo en las urbanizaciones, las cooperativas y los pueblos (pipeline/costa2.mjs)
+const c2Fill = costa2Fill({ ways, wayRing, pointInRing });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -988,6 +998,9 @@ function profileFor(seg, z, x = seg.a[0]) {
   if (seg.a[0] >= LJ_X0 && seg.a[0] <= LJ_X1 && z >= LJ_Z0 && z <= LJ_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (seg.a[0] >= VC_X0 && seg.a[0] <= VC_X1 && z >= VC_Z0 && z <= VC_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (seg.a[0] >= CS_X0 && seg.a[0] <= CS_X1 && z >= CS_Z0 && z <= CS_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
+  // la Vía a la Costa del km 10 al peaje: casas de urbanización en las cerradas, de pueblo en Puerto Hondo y Chongón
+  const c2 = c2Fill.kind(seg.a[0], z);
+  if (c2) return c2 === 'urb' && !['trunk', 'primary', 'secondary'].includes(seg.type) ? PROFILES.urbanizacion : PROFILES.barrio;
   // Durán: casas de barrio de uno y dos pisos, locales en las avenidas (pipeline/duran.mjs)
   if (duranLow(seg.a[0], z)) return ['trunk', 'primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
@@ -1773,6 +1786,20 @@ console.log(`La Joya: ${lajoyaWalls.etapas.length} contornos (${lajoyaWalls.etap
 places.villaclub = { ...villaclubWalls, ...villaclub({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: villaclubWalls }) };
 places.villaclub.notes = [...villaclubWalls.notes, ...places.villaclub.notes];
 console.log(`Villa Club: ${villaclubWalls.etapas.length} contornos (${villaclubWalls.etapas.map((e) => e.n).join(', ')}), ${villaclubWalls.gates.length} entradas, ${villaclubWalls.wallLen} m de muro; lugares ${['piazza', 'plazalaguna', 'plazalaguna2', 'plazacl', 'ppshops', 'plazole', 'eldorado', 'platinum', 'parque', 'colibri'].filter((k) => places.villaclub[k]).join(',') || 'ninguno'}; tapados ${places.villaclub.hide.length} — ${places.villaclub.notes.join('; ')}`);
+// la Vía a la Costa del km 10 al peaje de Chongón: urbanizaciones, Holcim, las canteras, Puerto Hondo, el peaje y Chongón
+// (pipeline/costa2.mjs)
+{
+  const C2 = costa2({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: costa2Walls });
+  places.costa2 = { ...costa2Walls, ...C2, spots: { ...costa2Walls.spots, ...C2.spots }, notes: [...costa2Walls.notes, ...C2.notes] };
+  // las urbanizaciones quedan planas aunque su contorno suba al pie del cerro (build-terrain → flats)
+  // un contorno sin nombre con muy poco muro (casi todo da a la vía o al agua) no es una urbanización cerrada
+  const C2short = new Set(places.costa2.etapas.filter((e) => e.n === 'Urbanización' && e.w.length < 40).map((e) => e.key));
+  places.costa2.etapas = places.costa2.etapas.filter((e) => !C2short.has(e.key));
+  places.costa2.gates = places.costa2.gates.filter((g) => !C2short.has(g.key));
+  places.costa2.flats = places.costa2.etapas.map((e) => ({ key: e.key, f: 40 }));
+  const V = places.costa2;
+  console.log(`Vía a la Costa (km 10 al peaje): ${V.etapas.length} urbanizaciones (${V.etapas.map((e) => e.n).join(', ')}), ${V.gates.length} entradas; urbs ${Object.keys(V.urbs).length}; Holcim ${V.holcim ? 'sí' : 'no'}; canteras ${V.quarries.map((q) => q.n).join(', ')}; peaje ${V.peaje ? V.peaje.lanes.length + ' carriles' : 'no'}; Puerto Hondo ${V.ph && V.ph.park ? 'parque' : '-'} ${V.ph ? V.ph.pools.length + ' piscinas' : ''}; Chongón ${V.chongon ? 'sí' : 'no'}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')} — ${V.notes.join('; ')}`);
+}
 // la vía a Daule del km 17 al 24 y el Parque California: las cárceles con su puesto militar, La Roca, Ciudad Santiago, el
 // zoológico, el Lago de Capeira y el Country Club (pipeline/viadaule.mjs)
 places.viadaule = { ...viadauleWalls, ...viadaule({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: viadauleWalls, roca: vdRoca }) };

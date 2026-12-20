@@ -20,6 +20,7 @@ import { Sur3 } from './sur3.js';
 import { Oeste } from './oeste.js';
 import { Ceibos } from './ceibos.js';
 import { Costa } from './costa.js';
+import { Costa2 } from './costa2.js';
 import { Celeste } from './celeste.js';
 import { Samborondon } from './samborondon.js';
 import { Perimetral } from './perimetral.js';
@@ -300,6 +301,9 @@ export class North {
     // la Vía a la Costa: Puerto Azul con el Yacht Club y sus yates, las urbanizaciones, el Panteón Metropolitano,
     // el Terminal Terrestre Costa y las antenas de Cerro Azul (costa.js)
     this.costa = new Costa(this, { sign, put, ccw });
+    // la Vía a la Costa del km 10 al peaje de Chongón: urbanizaciones, Holcim, las canteras, Puerto Hondo, el peaje
+    // y Chongón (costa2.js)
+    this.costa2 = new Costa2(this, { sign, put, ccw });
     // Ciudad Celeste y El Batán en la vía a Samborondón: Plaza Batán, Batán Town Center, colegios, Buijo City Center,
     // el Parque Bicentenario, Plaza Celeste, La Piazza, Plaza Mía, Porto Celeste e Isla Celeste con el club de Babor (celeste.js)
     this.celeste = new Celeste(this, { sign, put, ccw });

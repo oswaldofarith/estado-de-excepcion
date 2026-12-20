@@ -31,7 +31,10 @@ const KIND_DESC = {
 const PLANT_KEYS = [[/Pronaca/i, 'pronaca'], [/Acesco/i, 'acesco'], [/Petroecuador/i, 'terminalpascuales'], [/Enrique Garc[ií]a/i, 'centralenriquegarcia'], [/Agripac/i, 'agripac'],
   // la vía a Daule del km 17 al 24
   [/Unilever/i, 'unilever'], [/Ping[uü]ino/i, 'pinguino'], [/RANSA Bod N\S* 1/i, 'ransa'], [/RANSA Bod N\S* 2/i, 'ransa2'], [/Protisa/i, 'protisa'],
-  [/^El Rosado$/i, 'elrosadobodega'], [/PEPSICO/i, 'pepsico'], [/Difare/i, 'difare'], [/Indurama|Consenso/i, 'indurama']];
+  [/^El Rosado$/i, 'elrosadobodega'], [/PEPSICO/i, 'pepsico'], [/Difare/i, 'difare'], [/Indurama|Consenso/i, 'indurama'],
+  // la Vía a la Costa del km 10 al peaje
+  [/Cargill/i, 'cargill'], [/Electroquil|EnergyQuil/i, 'electroquil'], [/Pinturas Unidas/i, 'pinturasunidas'], [/Terminal Portuario.*Puerto Hondo|\bTPI\b/i, 'tpi'],
+  [/Ecuapromar/i, 'ecuapromar'], [/Kobrec/i, 'kobrec']];
 
 export class Perimetral {
   constructor(north, h) {
@@ -74,7 +77,7 @@ export class Perimetral {
       pos(['entradadela8', 'entradade8', 'laocho', 'casuarina', 'avcasuarina'], [O.x + O.dx * 70, O.z + O.dz * 70]);
     }
     // ---------- la zona industrial ----------
-    let sx = 0, sz = 0, sn = 0;
+    let sx = 0, sz = 0, sn = 0, cxs = 0, czs = 0, cn = 0;
     for (const o of S.ind || []) {
       const lot = o.lot, f = frame(lot, o.f);
       for (const s of o.sh) north.solid(h.ccw(s.p));
@@ -83,13 +86,14 @@ export class Perimetral {
       const r = Math.max(f.L, f.D) / 2;
       north.site('pe-' + o.k, f.cx, f.cz, r + 50, () => this.plant(o, f));
       if (o.n) {
-        info('pe-' + o.k, o.n, `Planta de la zona industrial de la vía a Daule (nombre de OpenStreetMap), con ${KIND_DESC[o.kind] || KIND_DESC.shed}.`, f.cx, f.cz, Math.min(r + 20, 260), { short: o.n.length > 26 ? o.n.slice(0, 25) + '…' : o.n });
-        sx += f.cx; sz += f.cz; sn++;
+        info('pe-' + o.k, o.n, `Planta de la zona industrial de la ${o.z === 'costa' ? 'Vía a la Costa' : 'vía a Daule'} (nombre de OpenStreetMap), con ${KIND_DESC[o.kind] || KIND_DESC.shed}.`, f.cx, f.cz, Math.min(r + 20, 260), { short: o.n.length > 26 ? o.n.slice(0, 25) + '…' : o.n });
+        if (o.z === 'costa') { cxs += f.cx; czs += f.cz; cn++; } else { sx += f.cx; sz += f.cz; sn++; }
         for (const [re, k] of PLANT_KEYS) if (re.test(o.n)) pos([k], o.gate ? this.gateOut(o, f, 22) : this.edgeOut(lot, f, 15));
       }
     }
     const zi = S.spots && S.spots.zonaindustrial;
     if (sn) info('pe-zona', 'Zona industrial de la vía a Daule', 'Las plantas, bodegas y galpones entre la vía a Daule, la Perimetral y Pascuales: tanques, silos y chimeneas detrás de sus portones.', zi ? zi.x : sx / sn, zi ? zi.z : sz / sn, 900, { short: 'Zona industrial', big: true });
+    if (cn) info('pe-zona-costa', 'Industrias de la Vía a la Costa', 'Las plantas y bodegas entre Puerto Hondo y Chongón: alimento para camarón, la termoeléctrica, pinturas, plásticos y bodegas, detrás de sus portones a lo largo de la vía.', cxs / cn, czs / cn, 1200, { short: 'Industrias de la Costa', big: true });
     if (S.puente) info('pe-puente', 'Puente Vicente Rocafuerte', 'El puente de Pascuales sobre el río Daule hacia La Aurora, donde la Perimetral se encuentra con la Narcisa de Jesús y la Francisco de Orellana.', S.puente[0], S.puente[1], 160, { short: 'Puente Vicente Rocafuerte' });
     // ?en= de la vía y de los barrios
     const ALIAS = { prosperina: ['laprosperina'], panchojacome: ['franciscojacome', 'panchojacome'], elfortin: ['cooperativaelfortin'], laflorida: ['florida', 'laflorida'],

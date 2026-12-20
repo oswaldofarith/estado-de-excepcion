@@ -14,7 +14,11 @@ export const PERI_ZONE = { south: -2.1420, west: -79.9600, north: -2.0440, east:
 // y la vía a Daule del km 17 al 24 (pipeline/viadaule.mjs): El Rosado, Impromaf, RANSA, Unilever y Pingüino, la
 // subestación Safando y Protisa; sus lotes llevan el mismo tratamiento (al este queda La Joya, que no entra)
 export const PERI_EXTRA = [{ south: -2.0440, west: -79.9760, north: -2.0000, east: -79.9380 }];
-const ZONES = [PERI_ZONE, ...PERI_EXTRA];
+// y la Vía a la Costa del km 10 al peaje de Chongón (pipeline/costa2.mjs): Cargill, Electroquil, Agripac, Pinturas
+// Unidas, el terminal de Puerto Hondo y las demás (la planta de Holcim la arma src/costa2.js)
+export const PERI_COSTA = { south: -2.2470, west: -80.0970, north: -2.1600, east: -79.9990 };
+const COSTA_SKIP = new Set([831191494]);
+const ZONES = [PERI_ZONE, ...PERI_EXTRA, PERI_COSTA];
 const IND = (t) => t && (t.landuse === 'industrial' || t.man_made === 'works' || t.industrial || t.power === 'plant' || t.power === 'substation' || t.man_made === 'wastewater_plant');
 
 // los lotes industriales de la zona (para que el relleno de fachadas no los llene de casas)
@@ -44,6 +48,8 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
   const inZ = (x, z) => ZB.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
   const [EX0, EZ0] = P(PERI_EXTRA[0].north, PERI_EXTRA[0].west), [EX1, EZ1] = P(PERI_EXTRA[0].south, PERI_EXTRA[0].east);
   const inExtra = (x, z) => x > EX0 && x < EX1 && z > EZ0 && z < EZ1;
+  const [CX0, CZ0] = P(PERI_COSTA.north, PERI_COSTA.west), [CX1, CZ1] = P(PERI_COSTA.south, PERI_COSTA.east);
+  const inCosta = (x, z) => x > CX0 && x < CX1 && z > CZ0 && z < CZ1;
   const inZone = (r) => inZ(...centroid(r));
   const all = [...ways.values()].filter((w) => w.tags && closed(w));
   const byId = (id) => { const w = ways.get(id); if (!w || !closed(w)) return null; const r = wayRing(w); return r && r.length > 2 && inZone(r) ? r : null; };
@@ -222,22 +228,22 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
   {
     const KIND = (t, n) => {
       if (/Petroecuador|Terminal|Combustible|Gasolin|\bGas\b|Petro|Lubric|Asfalt/i.test(n)) return 'tanks';
-      if (t.power === 'plant' || /Central|Termo|Generaci[oó]n|El[eé]ctrica Pasc/i.test(n)) return 'power';
+      if (t.power === 'plant' || /Central|Termo|Generaci[oó]n|El[eé]ctrica Pasc|Electroquil|EnergyQuil/i.test(n)) return 'power';
       if (t.power === 'substation' || /Sub ?estaci[oó]n/i.test(n)) return 'sub';
       if (t.man_made === 'wastewater_plant' || /Depuradora|Aguas Residuales|Tratamiento/i.test(n)) return 'water';
-      if (/Pronaca|Agripac|Molin|Champion|Cacao|Harin|Alimento|Balancead|Grano|Arroz|Cereal|Silo|Az[uú]car/i.test(n)) return 'silos';
-      if (/Cement|Hormig|Concret|Holcim|Intaco|Morter/i.test(n)) return 'cement';
+      if (/Pronaca|Agripac|Molin|Champion|Cacao|Harin|Alimento|Balancead|Grano|Arroz|Cereal|Silo|Az[uú]car|Cargill|Aquanutrition|Balnova/i.test(n)) return 'silos';
+      if (/Cement|Hormig|Concret|Holcim|Intaco|Morter|Precreto|Ditelme/i.test(n)) return 'cement';
       return 'shed';
     };
     const cands = all.filter((w) => IND(w.tags)).map((w) => { const r = wayRing(w); return r && r.length > 2 && inZone(r) ? { r, a: area(r), t: w.tags, id: w.id } : null; })
-      .filter((c) => c && c.a >= 2500 && c.a < 600000).sort((a, b) => b.a - a.a);
+      .filter((c) => c && c.a >= 2500 && c.a < 600000 && !COSTA_SKIP.has(c.id)).sort((a, b) => b.a - a.a);
     const taken = [];
     const pts = [];
     for (const nd of nodes.values()) {
       const t = nd.tags;
       if (!t || !t.name || !(t.man_made === 'works' || t.building === 'industrial' || t.industrial)) continue;
       const p = P(nd.lat, nd.lon);
-      if (inExtra(...p)) pts.push([p[0], p[1], t.name.replace(/\s+/g, ' ').trim().replace(/^PINGUINO$/i, 'Pingüino').replace(/^UNILEVER$/i, 'Unilever')]);
+      if (inExtra(...p) || inCosta(...p)) pts.push([p[0], p[1], t.name.replace(/\s+/g, ' ').trim().replace(/^PINGUINO$/i, 'Pingüino').replace(/^UNILEVER$/i, 'Unilever')]);
     }
     // cada punto con nombre va al lote que lo contiene o, si cae entre lotes (Protisa), al más cercano a menos de 90 m
     const ptName = new Map();
@@ -246,7 +252,7 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
       if (!best) for (const c of cands) for (const [a, b] of c.r) { const d = Math.hypot(a - x, b - z); if (d < bd) { bd = d; best = c; } }
       if (best) { if (!ptName.has(best.id)) ptName.set(best.id, []); if (!ptName.get(best.id).includes(nm)) ptName.get(best.id).push(nm); }
     }
-    let n = 0;
+    let n = 0, nc = 0;
     for (const c of cands) {
       // los patios de contenedores los arma carga.mjs (bloques de contenedores apilados, no galpones)
       if (isDepot(c.id, c.t)) continue;
@@ -258,15 +264,18 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
       let name = (c.t.name || '').replace(/\s+/g, ' ').trim();
       // en la vía a Daule, un lote sin nombre toma el de las fábricas que OSM marca como punto dentro de él
       // (Unilever y Pingüino; Protisa, que OSM pone entre dos lotes)
-      if (!name && inExtra(cx, cz)) name = (ptName.get(c.id) || []).join(' - ');
-      const o = { r: c.r, n: name, kind: KIND(c.t, name), id: c.id };
+      if (!name && (inExtra(cx, cz) || inCosta(cx, cz))) name = (ptName.get(c.id) || []).join(' - ');
+      // la Vía a la Costa lleva su propia cuenta: no le quita lugar a la Perimetral y la vía a Daule
+      const costa = inCosta(cx, cz);
+      if (costa ? nc >= 120 : n >= 200) continue;
+      if (costa) nc++; else n++;
+      const o = { r: c.r, n: name, kind: KIND(c.t, name), id: c.id, costa };
       taken.push(o);
-      if (++n >= 200) break;
     }
     const seed = (k) => { let a = k >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
     for (const o of taken) {
       const lot = o.r, [cx, cz] = centroid(lot), key = 'i' + o.id;
-      const best = frontTo(key, cx, cz, /Perimetral|Daule|Casuarina|Pascuales/i);
+      const best = frontTo(key, cx, cz, o.costa ? /Costa|Chong[oó]n/i : /Perimetral|Daule|Casuarina|Pascuales/i);
       const [fx, fz] = S.front[key] || [0, 1];
       const R = seed(o.id);
       const ob = obb(lot);
@@ -317,7 +326,7 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
         }
         if (bd > 120) gate = null;
       }
-      S.ind.push({ k: key, n: o.n, kind: o.kind, lot: flat(lot), sh: sh.map((s) => ({ p: flat(s.r), h: s.h })), sp, gate, f: [R2(fx), R2(fz)], ob: ob2.length });
+      S.ind.push({ k: key, n: o.n, kind: o.kind, lot: flat(lot), sh: sh.map((s) => ({ p: flat(s.r), h: s.h })), sp, gate, f: [R2(fx), R2(fz)], ob: ob2.length, ...(o.costa ? { z: 'costa' } : {}) });
     }
     if (!S.ind.length) S.notes.push('OSM no trae lotes industriales en la zona');
   }

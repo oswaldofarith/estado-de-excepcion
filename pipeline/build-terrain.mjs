@@ -42,6 +42,11 @@ const HILLS = [
   { key: 'cerroazul', name: 'Cerro Azul', seed: [-2.16560, -79.95760], box: [-2.1900, -79.9900, -2.1450, -79.9450], T: 22 },
   // la loma larga entre La Rioja (La Aurora) y La Joya, al oeste del Vial 8 (pipeline/lajoya.mjs)
   { key: 'cerrolajoya', name: 'Cerro entre La Rioja y La Joya', seed: [-2.05100, -79.92400], box: [-2.0600, -79.9290, -2.0340, -79.9180], T: 25 },
+  // la cordillera al norte de la Vía a la Costa, del km 10 al peaje (pipeline/costa2.mjs): Cerro Blanco y el Bototillo
+  // sobre Puerto Hondo y Holcim, y la cordillera de Chongón con la cantera de Holcim. Solo la sierra: la llanura de
+  // las urbanizaciones y la meseta de Chongón (40 a 60 m en el modelo) quedan a nivel, como el resto de la ciudad.
+  { key: 'cerroblanco', name: 'Cerro Blanco', seed: [-2.16000, -79.99500], box: [-2.1840, -80.0600, -2.1350, -79.9900], T: 55 },
+  { key: 'chongon', name: 'Cordillera de Chongón', seed: [-2.15000, -80.06500], box: [-2.1780, -80.0990, -2.1350, -80.0600], T: 75 },
 ];
 const BASE = 4; // nivel de la ciudad en el modelo (calles a la orilla del río)
 const FEATHER = 130; // m en los que el cerro baja a cero fuera de su contorno
@@ -221,10 +226,11 @@ let placesJson = {};
 try { placesJson = JSON.parse(readFileSync(new URL('./places.json', OUT), 'utf8')); } catch { /* sin lugares */ }
 const RECTS = Object.values(placesJson).flatMap((s) => (s && Array.isArray(s.pads) ? s.pads : []));
 for (const r of RECTS) {
-  const F = 18, ext = Math.hypot(r.hl, r.hw) + F;
+  const F = r.f || 18, ext = Math.hypot(r.hl, r.hw) + F;
   let sum = 0, cnt = 0;
   for (let u = -r.hl; u <= r.hl; u += STEP) for (let v = -r.hw; v <= r.hw; v += STEP) { sum += at(r.cx + u * r.ux - v * r.uz, r.cz + u * r.uz + v * r.ux); cnt++; }
-  const top = r.low ? at(r.cx, r.cz) : cnt ? sum / cnt : 0; // low: a la altura del centro
+  // at: a la altura de ese punto (la entrada de una planta al pie del cerro); low: a la del centro; si no, la media
+  const top = r.at ? at(r.at[0], r.at[1]) : r.low ? at(r.cx, r.cz) : cnt ? sum / cnt : 0;
   r.y = top;
   const i0 = Math.max(0, Math.floor((r.cx - ext - gx0) / STEP)), i1 = Math.min(NX - 1, Math.ceil((r.cx + ext - gx0) / STEP));
   const j0 = Math.max(0, Math.floor((r.cz - ext - gz0) / STEP)), j1 = Math.min(NZ - 1, Math.ceil((r.cz + ext - gz0) / STEP));
@@ -238,6 +244,30 @@ for (const r of RECTS) {
   }
 }
 if (RECTS.length) console.log('  explanadas del mapa:', RECTS.map((r) => Math.round(r.y) + ' m').join(', '));
+
+// 7a') contornos que quedan planos (places.json → <zona>.flats: urbanizaciones al pie de un cerro): adentro, a la
+// altura más baja de su borde; afuera se mezcla con el cerro en f metros
+// (cada uno trae su contorno p, o la clave de una de las etapas de su zona)
+const FLATS = Object.values(placesJson).flatMap((s) => (s && Array.isArray(s.flats) ? s.flats.map((r) => (r.p ? r : { ...r, p: ((s.etapas || []).find((e) => e.key === r.key) || {}).p })).filter((r) => Array.isArray(r.p)) : []));
+for (const r of FLATS) {
+  const p = r.p, n = p.length / 2, F = r.f || 40;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, top = Infinity;
+  for (let k = 0; k < n; k++) { x0 = Math.min(x0, p[k * 2]); x1 = Math.max(x1, p[k * 2]); z0 = Math.min(z0, p[k * 2 + 1]); z1 = Math.max(z1, p[k * 2 + 1]); top = Math.min(top, at(p[k * 2], p[k * 2 + 1])); }
+  r.y = top;
+  const inside = (x, z) => { let c = false; for (let a = 0, b = n - 1; a < n; b = a++) { const za = p[a * 2 + 1], zb = p[b * 2 + 1]; if (za > z !== zb > z && x < p[a * 2] + ((z - za) / (zb - za)) * (p[b * 2] - p[a * 2])) c = !c; } return c; };
+  const edge = (x, z) => { let d = Infinity; for (let a = 0, b = n - 1; a < n; b = a++) { const ax = p[b * 2], az = p[b * 2 + 1], dx = p[a * 2] - ax, dz = p[a * 2 + 1] - az, L = dx * dx + dz * dz || 1; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)); d = Math.min(d, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return d; };
+  const i0 = Math.max(0, Math.floor((x0 - F - gx0) / STEP)), i1 = Math.min(NX - 1, Math.ceil((x1 + F - gx0) / STEP));
+  const j0 = Math.max(0, Math.floor((z0 - F - gz0) / STEP)), j1 = Math.min(NZ - 1, Math.ceil((z1 + F - gz0) / STEP));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = gx0 + i * STEP, z = gz0 + j * STEP, k = idx(i, j);
+    if (hgt[k] <= top) continue;
+    const d = inside(x, z) ? 0 : edge(x, z);
+    if (d > F) continue;
+    const t = 1 - smooth(0, F, d);
+    hgt[k] = hgt[k] * (1 - t) + top * t;
+  }
+}
+if (FLATS.length) console.log('  contornos planos:', FLATS.length, 'sobre', FLATS.filter((r) => r.y > 0.5).length, 'a más de medio metro');
 
 // 7b) bocas de túnel: el modelo de 30 m no ve el corte por donde la vía entra al cerro, y la boca
 // quedaría a media ladera. Para cada túnel se sigue la vía que sale de cada boca (hasta 1,2 km) y se
