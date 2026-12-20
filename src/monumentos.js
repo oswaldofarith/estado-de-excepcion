@@ -195,7 +195,7 @@ export class Monumentos {
     north.site('guayasquil', GQ.x, GQ.z, 22, () => this.guayasquil(GQ));
     lm.pos.guayas = lm.pos.quil = lm.pos.guayasyquil = lm.pos.guayasquil;
     // Eloy Alfaro: el redondel de césped con el anillo de postes y cadenas (el anillo es el sólido)
-    w.treeClear.push({ x: EA.x, z: EA.z, r: 15 });
+    w.treeClear.push({ x: EA.x, z: EA.z, r: 19 });
     w.exclusions.push({ x: EA.x, z: EA.z, r: 14 });
     { const R = 9.5, ring = []; for (let k = 0; k < 20; k++) { const a = (k / 20) * TAU; ring.push(EA.x + Math.cos(a) * R, EA.z + Math.sin(a) * R); } this.solidOnce('alfaro', ring); }
     info('alfaro', 'Monumento a Eloy Alfaro', 'El Viejo Luchador en bronce, con la espada en alto, sobre una ola de piedra por la que sube el pueblo montonero. En su redondel junto a Guayas y Quil, a la entrada de la ciudad por el Puente de la Unidad Nacional.', EA.x, EA.z, 45, { short: 'Eloy Alfaro' });
