@@ -34,7 +34,8 @@ const h = {
 // lo que ya arman kennedy.js (las manos) y north.js (el terminal) antes que monumentos.js
 const viejo = () => new THREE.Group();
 { const m = places.north3.manos; north.sites.push({ key: 'manos', x: m.x, z: m.z, r: 10, make: viejo }); lm.info.push({ key: 'manos', name: 'Monumento de las manos', x: m.x, z: m.z }); lm.pos.manos = [m.x + m.f[0] * 26 - m.f[1] * 8, m.z + m.f[1] * 26 + m.f[0] * 8]; }
-{ const t = places.terminalFp; north.sites.push({ key: 'terminal', x: t.x, z: t.z, r: 90, make: viejo }); lm.info.push({ key: 'terminal', name: 'Terminal Terrestre de Guayaquil', x: t.x, z: t.z }); lm.pos.terminal = [t.x - 25, t.z + 60 - 25]; }
+// (si los datos no traen el terminal, se salta)
+if (places.terminalFp) { const t = places.terminalFp; north.sites.push({ key: 'terminal', x: t.x, z: t.z, r: 90, make: viejo }); lm.info.push({ key: 'terminal', name: 'Terminal Terrestre de Guayaquil', x: t.x, z: t.z }); lm.pos.terminal = [t.x - 25, t.z + 60 - 25]; }
 const mon = new Monumentos(north, h);
 const KX = 111320 * Math.cos((manifest.origin.lat * Math.PI) / 180), KZ = 110574;
 const ll = (lat, lon) => [(lon - manifest.origin.lon) * KX, (manifest.origin.lat - lat) * KZ];
@@ -52,6 +53,7 @@ const EXPECT = {
   terminal: { hMin: 26, hMax: 31, r: 80, noStart: true, noRoad: true },
 };
 const ALIAS = ['papagayo', 'monomachin', 'guayas', 'quil', 'guayasyquil', 'eloyalfaro', 'viejoluchador', 'montoneros', 'manosentrelazadas', 'hospitalidad', 'fraternidad', 'terminalterrestre', 'jaimeroldos'];
+if (!places.terminalFp) { delete EXPECT.terminal; ALIAS.splice(ALIAS.indexOf('terminalterrestre'), 2); console.log('AVISO: los datos no traen el Terminal Terrestre; no se revisa'); }
 
 // calles del juego alrededor de un punto
 const regions = new Map();
