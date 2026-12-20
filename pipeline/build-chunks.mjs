@@ -1299,18 +1299,6 @@ for (const st of aerovia.stations) {
     }
   }
   st.roads = near;
-  // y los edificios de alrededor (su contorno), para que la torre no se meta en uno
-  const blds = [];
-  for (const w of ways.values()) {
-    const t = w.tags;
-    if (!t || !t.building || t.aerialway || !w.nodes) continue;
-    const ring = wayRing(w);
-    if (ring.length < 3) continue;
-    const [cx, cz] = centroid(ring);
-    if (Math.hypot(cx - st.hall.x, cz - st.hall.z) > 80) continue;
-    blds.push(ring.flatMap(([x, z]) => [r1(x), r1(z)]));
-  }
-  st.blds = blds;
 }
 // las torres son nodos del cable; las marcamos desde la línea
 for (const w of ways.values()) {
@@ -1879,6 +1867,22 @@ const manifest = {
 writeFileSync(new URL('./manifest.json', OUT), JSON.stringify(manifest));
 writeFileSync(new URL('./water.json', OUT), JSON.stringify(water));
 writeFileSync(new URL('./pois.json', OUT), JSON.stringify(pois));
+// los edificios que se dibujan alrededor de cada estación (contorno y altura): la torre de la escalera no se mete
+// en uno, y el personaje no llega detrás de uno alto que lo tape (aerovia.js). Sin el edificio de la estación.
+for (const st of aerovia.stations) {
+  if (!st.hall) continue;
+  const blds = [];
+  for (const c of chunks.values()) for (const b of c.buildings) {
+    if (!b.p || b.p.length < 6) continue;
+    let cx = 0, cz = 0;
+    for (let i = 0; i < b.p.length; i += 2) { cx += b.p[i]; cz += b.p[i + 1]; }
+    cx /= b.p.length / 2; cz /= b.p.length / 2;
+    if (Math.hypot(cx - st.hall.x, cz - st.hall.z) > 90) continue;
+    if (Math.hypot(cx - st.hall.bx, cz - st.hall.bz) < 4) continue;
+    blds.push({ h: r1(b.h || 8), p: b.p.map(r1) });
+  }
+  st.blds = blds;
+}
 writeFileSync(new URL('./aerovia.json', OUT), JSON.stringify(aerovia));
 writeFileSync(new URL('./stairs.json', OUT), JSON.stringify(stairs));
 writeFileSync(new URL('./places.json', OUT), JSON.stringify(places));

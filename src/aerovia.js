@@ -73,14 +73,26 @@ export function aeroFrames(data, world) {
       let c = 30;
       const R = s.roads || [];
       for (let i = 0; i + 4 < R.length; i += 5) c = Math.min(c, segDist(px, pz, R[i], R[i + 1], R[i + 2], R[i + 3]) - R[i + 4] / 2 - r);
-      for (const q of s.blds || []) c = Math.min(c, ringInside(px, pz, q) ? -r - 2 : ringDist(px, pz, q) - r);
+      for (const q of s.blds || []) c = Math.min(c, ringInside(px, pz, q.p) ? -r - 2 : ringDist(px, pz, q.p) - r);
       return c;
+    };
+    // la cámara mira desde el sur (z+), alta: un edificio (o la misma sala) al sur del punto de llegada lo tapa si es
+    // más alto que unas 2,4 veces la distancia
+    const hidden = (px, pz, cu, cv, du0) => {
+      for (let dz = 0.5; dz < 45; dz += 0.5) {
+        const y = dz * 2.2, qz = pz + dz;
+        const ou = (px - x) * ux + (qz - z) * uz, ov2 = (px - x) * vx + (qz - z) * vz;
+        if (y < 22 && Math.abs(ou) < L / 2 + 3 && Math.abs(ov2) < W / 2 + 3) return true; // la sala con su techo
+        if (y < 15 && Math.abs(ou - cu) < (du0 ? 4.6 : 3.9) && Math.abs(ov2 - cv) < (du0 ? 3.9 : 4.6)) return true; // la torre
+        for (const q of s.blds || []) if (q.h > y && ringInside(px, qz, q.p)) return true;
+      }
+      return false;
     };
     let best = null;
     for (const [cu, cv, du0, dv0, bonus] of cands) {
       const [px, pz] = F(cu, cv), [qx, qz] = F(cu + du0 * 5.2, cv + dv0 * 5.6);
       if (wet(px, pz) || wet(qx, qz)) continue;
-      const sc = Math.min(clear(px, pz, 3.4), clear(qx, qz, 0.6) + 1.5) + bonus;
+      const sc = Math.min(clear(px, pz, 3.4), clear(qx, qz, 0.6) + 1.5) + bonus - (hidden(qx, qz, cu, cv, du0) ? 12 : 0);
       if (!best || sc > best.sc) best = { sc, cu, cv, du0, dv0 };
     }
     if (!best) best = { cu: back ? -L / 2 + 6 : -L / 2 - 4.2, cv: back ? W / 2 + 4.6 : 0, du0: back ? 0 : -1, dv0: back ? 1 : 0 };
