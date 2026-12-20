@@ -669,6 +669,25 @@ export class World {
     }
   }
 
+  // ¿el polígono pisa el andén de alguna estación de la Metrovía? (15 puntos repartidos sobre cada andén)
+  onMetro(p, x0, z0, x1, z1) {
+    if (!this.metroStops) return false;
+    if (!this._metroPts) {
+      this._metroPts = [];
+      for (const s of this.metroStops) {
+        if (s.nm) continue;
+        const ux = Math.cos(s.a), uz = Math.sin(s.a), pts = [];
+        for (const u of [-0.42, -0.2, 0, 0.2, 0.42]) for (const v of [-0.4, 0, 0.4]) pts.push(s.x + u * s.l * ux - v * s.w * uz, s.z + u * s.l * uz + v * s.w * ux);
+        this._metroPts.push({ x: s.x, z: s.z, r: s.l / 2 + 1, pts });
+      }
+    }
+    for (const m of this._metroPts) {
+      if (m.x < x0 - m.r || m.x > x1 + m.r || m.z < z0 - m.r || m.z > z1 + m.r) continue;
+      for (let i = 0; i < m.pts.length; i += 2) if (pointInFlat(m.pts[i], m.pts[i + 1], p)) return true;
+    }
+    return false;
+  }
+
   isExcluded(cx, cz) {
     for (const e of this.exclusions) if (Math.hypot(cx - e.x, cz - e.z) < e.r && (!e.p || pointInFlat(cx, cz, e.p))) return true;
     return false;
@@ -771,6 +790,9 @@ export class World {
       }
       cx /= n; cz /= n;
       if (this.isExcluded(cx, cz)) continue;
+      // las casas que OSM pone donde quedó un andén de la Metrovía (el andén se corrió fuera de la calzada) no se
+      // levantan, para que la estación se vea entera; los techos sueltos y las iglesias se quedan
+      if (!b.r && b.k !== 'ch' && this.onMetro(b.p, bx0, bz0, bx1, bz1)) continue;
       let hooked = false, noSolid = false;
       if (b.n) for (const h of this.nameHooks) if (h.re.test(b.n)) {
         const r = h.fn(b, group, { cx, cz }) || {};

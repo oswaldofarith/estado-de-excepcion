@@ -131,6 +131,25 @@ export const LINES = [
       { to: 'el Suburbio', stops: T4_OUT },
     ],
   },
+  {
+    // la variante Expreso Playita de la Troncal 2: sus paradas del Guasmo Sur (por Abdón Calderón, Clemente Huerta y la
+    // 25 de Julio) ya están en OSM; hacia el norte solo para en algunas estaciones de la Troncal 2 y da la vuelta en el
+    // Colegio Aguirre Abad (Moovit, diciembre de 2026). Los buses van por la relación «Express - Playita» de OSM (EX).
+    ref: 'EX', tag: 'T2 Exp', name: 'Troncal 2 Expreso Playita', long: 'La Playita – Aguirre Abad', color: '#e0662a', osm: true,
+    prefer: 'abdon calderon|clemente huerta|25 de julio|quito|pedro moncayo|machala',
+    dirs: [
+      { to: 'Colegio Aguirre Abad', stops: [
+        'La Playita', 'La Placita', 'Abdón Calderón', 'Unión de Bananeros', 'Martín Avilés', 'Iglesia La Dolorosa', 'Las Canchas',
+        'Virgen de Monserrate', 'Mercado Las Esclusas', 'Roberto Serrano', 'Valdivia', 'U. Agraria', 'Hospital del I.E.S.S.', 'Mall del Sur',
+        'Parroquia Bolivar', 'Iglesia de La Victoria', 'Plaza del Centenario', 'Colegio San Augustin', 'Colegio Aguirre Abad',
+      ] },
+      { to: 'La Playita', stops: [
+        'Colegio Aguirre Abad', 'Colegio San Augustin', 'Plaza del Centenario', 'Iglesia de La Victoria', 'Parroquia Bolivar', 'Mall del Sur',
+        'Hospital del I.E.S.S.', 'U. Agraria', 'Valdivia', 'Roberto Serrano', 'Juan Pendola', 'Mercado Las Esclusas', 'Virgen de Monserrate',
+        'Las Canchas', 'Iglesia La Dolorosa', 'Martín Avilés', 'Unión de Bananeros', 'Abdón Calderón', 'La Placita', 'La Playita',
+      ] },
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------------------------
@@ -434,7 +453,7 @@ export function buildLines(places, regionsDir, osm, relRoutes = []) {
       lineDirs.push(dir);
       console.log(`${L.ref} → ${D.to}: ${(len / 1000).toFixed(1)} km, ${st.length} paradas`);
     }
-    lines.push({ ref: L.ref, name: L.name, long: L.long, color: L.color, dirs: lineDirs.map((d) => ({ to: d.to, st: d.st, sa: d.sa, len: d.len })) });
+    lines.push({ ref: L.ref, tag: L.tag, name: L.name, long: L.long, color: L.color, dirs: lineDirs.map((d) => ({ to: d.to, st: d.st, sa: d.sa, len: d.len })) });
   }
   // los recorridos de OSM de T1 a T3: solo paran en las estaciones de su troncal (y en sus terminales)
   for (const L of lines) {
@@ -451,7 +470,7 @@ export function buildLines(places, regionsDir, osm, relRoutes = []) {
     }
   }
   // nombre de cada destino en el menú (las dos paradas Este y Oeste son el mismo destino)
-  for (const s of stations) if (!s.b) { const b = String(s.n || '').replace(/\s+(Este|Oeste|Norte|Sur)$/i, ''); if (b !== s.n) s.b = b; }
+  for (const s of stations) if (!s.b && !/\b(del?|la)\s+\S+$/i.test(s.n || '')) { const b = String(s.n || '').replace(/\s+(Este|Oeste|Norte|Sur)$/i, ''); if (b !== s.n) s.b = b; }
   // qué troncales paran en cada estación
   for (const r of out) for (const i of r.st) { const s = stations[i]; s.ln = [...new Set([...(s.ln || []), r.ref])].sort(); }
   for (const L of lines) for (const d of L.dirs) for (const i of d.st) { const s = stations[i]; s.ln = [...new Set([...(s.ln || []), L.ref])].sort(); }

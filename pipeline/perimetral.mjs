@@ -11,11 +11,16 @@
 import { isDepot } from './carga.mjs';
 
 export const PERI_ZONE = { south: -2.1420, west: -79.9600, north: -2.0440, east: -79.9150 };
+// y la vía a Daule del km 17 al 24 (pipeline/viadaule.mjs): El Rosado, Impromaf, RANSA, Unilever y Pingüino, la
+// subestación Safando y Protisa; sus lotes llevan el mismo tratamiento (al este queda La Joya, que no entra)
+export const PERI_EXTRA = [{ south: -2.0440, west: -79.9760, north: -2.0000, east: -79.9380 }];
+const ZONES = [PERI_ZONE, ...PERI_EXTRA];
 const IND = (t) => t && (t.landuse === 'industrial' || t.man_made === 'works' || t.industrial || t.power === 'plant' || t.power === 'substation' || t.man_made === 'wastewater_plant');
 
 // los lotes industriales de la zona (para que el relleno de fachadas no los llene de casas)
 export function perimetralNoFill({ ways, proj, wayRing, pointInRing }) {
-  const [x0, z0] = proj(PERI_ZONE.north, PERI_ZONE.west), [x1, z1] = proj(PERI_ZONE.south, PERI_ZONE.east);
+  const boxes = ZONES.map((Z) => { const [x0, z0] = proj(Z.north, Z.west), [x1, z1] = proj(Z.south, Z.east); return [x0, z0, x1, z1]; });
+  const inB = (x, z) => boxes.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
   const lots = [];
   for (const w of ways.values()) {
     if (!IND(w.tags) || !w.nodes || w.nodes[0] !== w.nodes[w.nodes.length - 1]) continue;
@@ -23,10 +28,10 @@ export function perimetralNoFill({ ways, proj, wayRing, pointInRing }) {
     if (r.length < 3) continue;
     let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
     for (const [x, z] of r) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); }
-    if (c < x0 || a > x1 || d < z0 || b > z1) continue;
+    if (!boxes.some(([x0, z0, x1, z1]) => !(c < x0 || a > x1 || d < z0 || b > z1))) continue;
     lots.push({ r, a, b, c, d });
   }
-  return (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && lots.some((l) => x >= l.a && x <= l.c && z >= l.b && z <= l.d && pointInRing(x, z, l.r));
+  return (x, z) => inB(x, z) && lots.some((l) => x >= l.a && x <= l.c && z >= l.b && z <= l.d && pointInRing(x, z, l.r));
 }
 
 export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water }) {
@@ -34,8 +39,11 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
   const R2 = (v) => Math.round(v * 100) / 100;
   const P = (lat, lon) => proj(lat, lon);
   const closed = (w) => w && w.nodes && w.nodes.length > 3 && w.nodes[0] === w.nodes[w.nodes.length - 1];
-  const [ZX0, ZZ0] = P(PERI_ZONE.north, PERI_ZONE.west), [ZX1, ZZ1] = P(PERI_ZONE.south, PERI_ZONE.east);
-  const inZ = (x, z) => x > ZX0 && x < ZX1 && z > ZZ0 && z < ZZ1;
+  const ZB = ZONES.map((Z) => [...P(Z.north, Z.west), ...P(Z.south, Z.east)]);
+  const ZX0 = Math.min(...ZB.map((b) => b[0])), ZZ0 = Math.min(...ZB.map((b) => b[1])), ZX1 = Math.max(...ZB.map((b) => b[2])), ZZ1 = Math.max(...ZB.map((b) => b[3]));
+  const inZ = (x, z) => ZB.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+  const [EX0, EZ0] = P(PERI_EXTRA[0].north, PERI_EXTRA[0].west), [EX1, EZ1] = P(PERI_EXTRA[0].south, PERI_EXTRA[0].east);
+  const inExtra = (x, z) => x > EX0 && x < EX1 && z > EZ0 && z < EZ1;
   const inZone = (r) => inZ(...centroid(r));
   const all = [...ways.values()].filter((w) => w.tags && closed(w));
   const byId = (id) => { const w = ways.get(id); if (!w || !closed(w)) return null; const r = wayRing(w); return r && r.length > 2 && inZone(r) ? r : null; };
@@ -224,6 +232,20 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
     const cands = all.filter((w) => IND(w.tags)).map((w) => { const r = wayRing(w); return r && r.length > 2 && inZone(r) ? { r, a: area(r), t: w.tags, id: w.id } : null; })
       .filter((c) => c && c.a >= 2500 && c.a < 600000).sort((a, b) => b.a - a.a);
     const taken = [];
+    const pts = [];
+    for (const nd of nodes.values()) {
+      const t = nd.tags;
+      if (!t || !t.name || !(t.man_made === 'works' || t.building === 'industrial' || t.industrial)) continue;
+      const p = P(nd.lat, nd.lon);
+      if (inExtra(...p)) pts.push([p[0], p[1], t.name.replace(/\s+/g, ' ').trim().replace(/^PINGUINO$/i, 'Pingüino').replace(/^UNILEVER$/i, 'Unilever')]);
+    }
+    // cada punto con nombre va al lote que lo contiene o, si cae entre lotes (Protisa), al más cercano a menos de 90 m
+    const ptName = new Map();
+    for (const [x, z, nm] of pts) {
+      let best = cands.find((c) => pointInRing(x, z, c.r)), bd = 90;
+      if (!best) for (const c of cands) for (const [a, b] of c.r) { const d = Math.hypot(a - x, b - z); if (d < bd) { bd = d; best = c; } }
+      if (best) { if (!ptName.has(best.id)) ptName.set(best.id, []); if (!ptName.get(best.id).includes(nm)) ptName.get(best.id).push(nm); }
+    }
     let n = 0;
     for (const c of cands) {
       // los patios de contenedores los arma carga.mjs (bloques de contenedores apilados, no galpones)
@@ -233,10 +255,13 @@ export function perimetral({ ways, nodes, proj, wayRing, flat, centroid, pointIn
       const par = taken.find((o) => pointInRing(cx, cz, o.r));
       if (par) { if (!par.n && c.t.name) { par.n = c.t.name; par.kind = KIND(c.t, c.t.name); } continue; }
       if (wetPt(cx, cz)) continue;
-      const name = (c.t.name || '').replace(/\s+/g, ' ').trim();
+      let name = (c.t.name || '').replace(/\s+/g, ' ').trim();
+      // en la vía a Daule, un lote sin nombre toma el de las fábricas que OSM marca como punto dentro de él
+      // (Unilever y Pingüino; Protisa, que OSM pone entre dos lotes)
+      if (!name && inExtra(cx, cz)) name = (ptName.get(c.id) || []).join(' - ');
       const o = { r: c.r, n: name, kind: KIND(c.t, name), id: c.id };
       taken.push(o);
-      if (++n >= 140) break;
+      if (++n >= 200) break;
     }
     const seed = (k) => { let a = k >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
     for (const o of taken) {

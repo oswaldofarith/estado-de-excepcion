@@ -277,6 +277,9 @@ const ZONES = [
   ['El Fortín', -2.1146, -79.9528, 480], ['Entrada de la 8', -2.1198, -79.9497, 220], ['Montebello', -2.0866, -79.9425, 420],
   ['Bastión Popular', -2.0933, -79.9257, 520], ['Zona industrial vía a Daule', -2.1050, -79.9380, 520],
   ['Zona industrial de Pascuales', -2.0620, -79.9440, 520], ['Pascuales', -2.0695, -79.9340, 520],
+  // la vía a Daule del km 17 a El Pantanal
+  ['Vía a Daule km 17', -2.0420, -79.9460, 520], ['Ciudad Santiago', -2.0222, -79.9394, 480], ['Los Lojas', -2.0136, -79.9414, 280],
+  ['Vía a Daule km 22', -2.0125, -79.9580, 520], ['Lago de Capeira', -2.0065, -79.9689, 380], ['El Pantanal', -2.0024, -79.9646, 300],
 ];
 let zonesXZ = null;
 // lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)

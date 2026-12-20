@@ -34,7 +34,8 @@ const h = {
 // lo que ya arman kennedy.js (las manos) y north.js (el terminal) antes que monumentos.js
 const viejo = () => new THREE.Group();
 { const m = places.north3.manos; north.sites.push({ key: 'manos', x: m.x, z: m.z, r: 10, make: viejo }); lm.info.push({ key: 'manos', name: 'Monumento de las manos', x: m.x, z: m.z }); lm.pos.manos = [m.x + m.f[0] * 26 - m.f[1] * 8, m.z + m.f[1] * 26 + m.f[0] * 8]; }
-{ const t = places.terminalFp; north.sites.push({ key: 'terminal', x: t.x, z: t.z, r: 90, make: viejo }); lm.info.push({ key: 'terminal', name: 'Terminal Terrestre de Guayaquil', x: t.x, z: t.z }); lm.pos.terminal = [t.x - 25, t.z + 60 - 25]; }
+// (si los datos no traen el terminal, se salta)
+if (places.terminalFp) { const t = places.terminalFp; north.sites.push({ key: 'terminal', x: t.x, z: t.z, r: 90, make: viejo }); lm.info.push({ key: 'terminal', name: 'Terminal Terrestre de Guayaquil', x: t.x, z: t.z }); lm.pos.terminal = [t.x - 25, t.z + 60 - 25]; }
 const mon = new Monumentos(north, h);
 const KX = 111320 * Math.cos((manifest.origin.lat * Math.PI) / 180), KZ = 110574;
 const ll = (lat, lon) => [(lon - manifest.origin.lon) * KX, (manifest.origin.lat - lat) * KZ];
@@ -45,13 +46,14 @@ const EXPECT = {
   iguana: { ll: [-2.1725084, -79.9133306], hMin: 4, hMax: 8, r: 7 },
   orquidea: { ll: [-2.082769, -79.9146665], hMin: 6, hMax: 10, r: 4.5 },
   guayasquil: { ll: [-2.1548218, -79.8793126], hMin: 26, hMax: 36, r: 15, sdMax: 30 },
-  alfaro: { ll: [-2.1546346, -79.8785677], hMin: 10, hMax: 14, r: 5 },
+  alfaro: { ll: [-2.1546346, -79.8785677], hMin: 13, hMax: 16, r: 13.5 },
   // las manos siguen en el punto libre que eligió north3, a unos 30 m del nodo
   manos: { hMin: 18, hMax: 24, r: 6 },
   // el terminal es grande: sin revisión de calles (los andenes y buses van junto a sus vías)
   terminal: { hMin: 26, hMax: 31, r: 80, noStart: true, noRoad: true },
 };
-const ALIAS = ['papagayo', 'monomachin', 'guayas', 'quil', 'guayasyquil', 'eloyalfaro', 'manosentrelazadas', 'hospitalidad', 'fraternidad', 'terminalterrestre', 'jaimeroldos'];
+const ALIAS = ['papagayo', 'monomachin', 'guayas', 'quil', 'guayasyquil', 'eloyalfaro', 'viejoluchador', 'montoneros', 'manosentrelazadas', 'hospitalidad', 'fraternidad', 'terminalterrestre', 'jaimeroldos'];
+if (!places.terminalFp) { delete EXPECT.terminal; ALIAS.splice(ALIAS.indexOf('terminalterrestre'), 2); console.log('AVISO: los datos no traen el Terminal Terrestre; no se revisa'); }
 
 // calles del juego alrededor de un punto
 const regions = new Map();

@@ -28,7 +28,10 @@ const KIND_DESC = {
   shed: 'los galpones y las bodegas',
 };
 // ?en= de algunas plantas grandes (el resto se ve en el mapa)
-const PLANT_KEYS = [[/Pronaca/i, 'pronaca'], [/Acesco/i, 'acesco'], [/Petroecuador/i, 'terminalpascuales'], [/Enrique Garc[ií]a/i, 'centralenriquegarcia'], [/Agripac/i, 'agripac']];
+const PLANT_KEYS = [[/Pronaca/i, 'pronaca'], [/Acesco/i, 'acesco'], [/Petroecuador/i, 'terminalpascuales'], [/Enrique Garc[ií]a/i, 'centralenriquegarcia'], [/Agripac/i, 'agripac'],
+  // la vía a Daule del km 17 al 24
+  [/Unilever/i, 'unilever'], [/Ping[uü]ino/i, 'pinguino'], [/RANSA Bod N\S* 1/i, 'ransa'], [/RANSA Bod N\S* 2/i, 'ransa2'], [/Protisa/i, 'protisa'],
+  [/^El Rosado$/i, 'elrosadobodega'], [/PEPSICO/i, 'pepsico'], [/Difare/i, 'difare'], [/Indurama|Consenso/i, 'indurama']];
 
 export class Perimetral {
   constructor(north, h) {
@@ -82,7 +85,7 @@ export class Perimetral {
       if (o.n) {
         info('pe-' + o.k, o.n, `Planta de la zona industrial de la vía a Daule (nombre de OpenStreetMap), con ${KIND_DESC[o.kind] || KIND_DESC.shed}.`, f.cx, f.cz, Math.min(r + 20, 260), { short: o.n.length > 26 ? o.n.slice(0, 25) + '…' : o.n });
         sx += f.cx; sz += f.cz; sn++;
-        for (const [re, k] of PLANT_KEYS) if (re.test(o.n) && o.gate) pos([k], this.gateOut(o, f, 22));
+        for (const [re, k] of PLANT_KEYS) if (re.test(o.n)) pos([k], o.gate ? this.gateOut(o, f, 22) : this.edgeOut(lot, f, 15));
       }
     }
     const zi = S.spots && S.spots.zonaindustrial;
@@ -103,6 +106,8 @@ export class Perimetral {
     return f.F(0, f.D / 2 + 16);
   }
   // delante del portón, hacia la calle (el pipeline ya buscó un punto libre de edificios: o.st)
+  // sin portón: desde el centro hacia el frente hasta salir del lote, y unos metros más
+  edgeOut(lot, f, d) { let v = 0; while (v < f.D && pointIn(...f.F(0, v), lot)) v += 4; return f.F(0, v + d); }
   gateOut(o, f, d) { if (o.st) return o.st; const [fx, fz] = o.f; return [o.gate[0] + fx * d, o.gate[1] + fz * d]; }
   octo(x, z, r) { const o = []; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; o.push(x + Math.cos(a) * r, z + Math.sin(a) * r); } return o; }
 

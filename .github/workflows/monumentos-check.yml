@@ -5,7 +5,7 @@ name: Monumentos (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [monumentos, monumentos2]
+    branches: [monumentos, monumentos2, monumentos3]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -41,6 +41,7 @@ jobs:
           sleep 3
           # en la rama monumentos2 solo los nuevos, para que la prueba no tarde tanto
           if [ "${GITHUB_REF_NAME}" = monumentos2 ]; then export MON=guayasquil,alfaro,manos,terminal; fi
+          if [ "${GITHUB_REF_NAME}" = monumentos3 ]; then export MON=alfaro,guayasquil; fi
           node pipeline/shots-monumentos.mjs capturas
       - name: Guardar capturas en la rama capturas-monumentos
         if: always()

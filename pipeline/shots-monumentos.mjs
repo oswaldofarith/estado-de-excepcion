@@ -23,7 +23,7 @@ const KEYS = process.env.MON ? process.env.MON.split(',').filter((k) => ALL.incl
 const K0 = KEYS[0];
 // vistas: distancia (en altos del monumento), ángulo desde el frente y altura de la cámara (fracción del alto)
 const VIEWS = { frente: [1.25, 0, 0.45], lado: [1.25, 1.2, 0.5], atras: [1.3, 2.6, 0.55] };
-const HT = { guacamayo: 17, mono: 11.5, iguana: 9, orquidea: 8, guayasquil: 31, alfaro: 11.7, manos: 21, terminal: 28 };
+const HT = { guacamayo: 17, mono: 11.5, iguana: 9, orquidea: 8, guayasquil: 31, alfaro: 15.2, manos: 21, terminal: 28 };
 // el terminal es más largo que alto: la cámara se aleja más
 const FAR = { terminal: 3.4, guayasquil: 1.3 };
 // qué tan lejos puede quedar el jugador al empezar (el terminal es enorme y su ?en= está en la calle de enfrente)
@@ -81,7 +81,7 @@ for (const size of ['pc', 'tel']) {
       if (tel && name !== 'frente') continue;
       fs.writeFileSync(`${out}/${size}-${key}-${name}.png`, await shot(page, key, ang, dist, hy));
     }
-    if (!tel && (key === 'guacamayo' || key === 'guayasquil' || key === 'terminal')) {
+    if (!tel && (key === 'guacamayo' || key === 'guayasquil' || key === 'alfaro' || key === 'terminal')) {
       await page.evaluate(() => window.__gye.daynight.skip(10));
       await page.waitForTimeout(1500);
       fs.writeFileSync(`${out}/${size}-${key}-noche.png`, await shot(page, key, 0.5, 1.3, 0.4));

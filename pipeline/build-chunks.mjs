@@ -27,6 +27,8 @@ import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
 import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
 import { lajoya, lajoyaRings, lajoyaNoFill, LAJOYA_BOX } from './lajoya.mjs';
+import { villaclub, villaclubRings, villaclubNoFill, VILLACLUB_BOX } from './villaclub.mjs';
+import { viadaule, viadauleRings, viadauleNoFill, laRoca, vdNewArea, CS_BOX } from './viadaule.mjs';
 import { sauces9Fill, inSauces9 } from './sauces9.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
@@ -148,6 +150,10 @@ console.log(`La Aurora: calles inventadas en ${auroraSynth.length} etapas — ` 
 const lajoyaSynth = auroraStreets({ ways, nodes, P, unproj: (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX], pointInRing, centroid,
   ringsOf: (o) => lajoyaRings(o).filter((E) => E.urb !== 'paz' && E.urb !== 'torremar'), idBase: -9.2e14 });
 console.log(`La Joya: calles inventadas en ${lajoyaSynth.length} etapas` + (lajoyaSynth.length ? ' — ' + lajoyaSynth.map((e) => `${e.name} ${e.calles} calles ${e.len} m`).join('; ') : ''));
+// Villa Club, Casa Laguna, Vistana, Bosquira y sus vecinas: la misma cuadrícula (pipeline/villaclub.mjs)
+const villaclubSynth = auroraStreets({ ways, nodes, P, unproj: (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX], pointInRing, centroid,
+  ringsOf: villaclubRings, idBase: -9.3e14 });
+console.log(`Villa Club: calles inventadas en ${villaclubSynth.length} etapas` + (villaclubSynth.length ? ' — ' + villaclubSynth.map((e) => `${e.name} ${e.calles} calles ${e.len} m`).join('; ') : ''));
 // une los "outer" de una multipolígono en anillos cerrados
 function assembleRings(wayIds) {
   const segs = wayIds.map((id) => ways.get(id)).filter((w) => w && w.nodes).map((w) => w.nodes.slice());
@@ -659,6 +665,14 @@ for (const e of auroraData.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) f
 // La Joya, Villa del Rey, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar y el Parque de la Paz: sus muros
 const lajoyaWalls = aurora({ rings: lajoyaRings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
 for (const e of lajoyaWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
+const villaclubWalls = aurora({ rings: villaclubRings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
+for (const e of villaclubWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
+// la vía a Daule del km 17 al 24: los muros de las etapas de Ciudad Santiago y el recuadro de La Roca, que OSM no tiene
+// (pipeline/viadaule.mjs)
+const viadauleWalls = aurora({ rings: viadauleRings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
+for (const e of viadauleWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
+const vdRoca = laRoca({ ways, wayRing, roadSegs, pointInRing, centroid });
+if (vdRoca) fillRing(vdRoca, 3);
 
 // ---------- parterres: el separador central de las avenidas divididas ----------
 // En OSM una avenida dividida son dos vías de un solo sentido, paralelas y con el mismo nombre.
@@ -897,7 +911,11 @@ const NF_BOXES = [[-2.2790, -79.9660, -2.1985, -79.9480]].map(([s, w, n, e]) => 
 const periNoFill = perimetralNoFill({ ways, proj, wayRing, pointInRing });
 // el Parque de la Paz, el colegio Torremar y las plazas de La Joya (pipeline/lajoya.mjs)
 const ljNoFill = lajoyaNoFill({ ways, wayRing, pointInRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || inSauces9(x, z);
+// las plazas, el parque y los colegios de Villa Club y La Aurora (pipeline/villaclub.mjs)
+const vcNoFill = villaclubNoFill({ ways, wayRing, pointInRing });
+// las cárceles, La Roca, el Parque California, el zoológico y el Country Club (pipeline/viadaule.mjs)
+const vdNoFill = viadauleNoFill({ ways, wayRing, pointInRing, roca: vdRoca });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || inSauces9(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -906,9 +924,15 @@ const [AU_X0, AU_Z1] = proj(AURORA_BOX.south, AURORA_BOX.west), [AU_X1, AU_Z0] =
 PROFILES.urbanizacion = { lot: [8, 2], depth: [12, 3], tall: 0, lv: [2, 1], hi: [2, 1], pal: HOUSE };
 // La Joya y Villa del Rey: también casas de urbanización
 const [LJ_X0, LJ_Z1] = proj(LAJOYA_BOX.south, LAJOYA_BOX.west), [LJ_X1, LJ_Z0] = proj(LAJOYA_BOX.north, LAJOYA_BOX.east);
+// Villa Club, Casa Laguna, Vistana y sus vecinas: también
+const [VC_X0, VC_Z1] = proj(VILLACLUB_BOX.south, VILLACLUB_BOX.west), [VC_X1, VC_Z0] = proj(VILLACLUB_BOX.north, VILLACLUB_BOX.east);
+// Ciudad Santiago: también
+const [CS_X0, CS_Z1] = proj(CS_BOX.south, CS_BOX.west), [CS_X1, CS_Z0] = proj(CS_BOX.north, CS_BOX.east);
 function profileFor(seg, z) {
   if (seg.a[0] >= AU_X0 && seg.a[0] <= AU_X1 && z >= AU_Z0 && z <= AU_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (seg.a[0] >= LJ_X0 && seg.a[0] <= LJ_X1 && z >= LJ_Z0 && z <= LJ_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
+  if (seg.a[0] >= VC_X0 && seg.a[0] <= VC_X1 && z >= VC_Z0 && z <= VC_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
+  if (seg.a[0] >= CS_X0 && seg.a[0] <= CS_X1 && z >= CS_Z0 && z <= CS_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (z > NORTH_Z) return null;
   if (TOWER_RE.test(seg.name)) return z < SAMANES_Z ? PROFILES.avenida : PROFILES.torres;
@@ -936,7 +960,8 @@ for (const s of roadSegs) {
     while (t < len - 4) {
       const mid = s.a;
       const cx = mid[0] + ux * t, cz = mid[1] + uz * t;
-      if (!keep(cx, cz) || noFill(cx, cz)) { t += 6; continue; }
+      // la vía a Daule del km 17 al norte pasa entre potreros, cárceles e industrias: sin fachadas a lo largo de la troncal
+      if (!keep(cx, cz) || noFill(cx, cz) || (/^trunk/.test(s.type) && vdNewArea(cx, cz))) { t += 6; continue; }
       const penas = nearPenas(cx, cz);
       const prof = penas ? null : profileFor(s, cz);
       const lotW = penas ? 6 + R() * 4 : prof ? prof.lot[0] + R() * prof.lot[1] : 8 + R() * 9;
@@ -1224,7 +1249,8 @@ for (const w of ways.values()) {
   if (t.aeroway === 'terminal' && closed) places.airport.terminal = ringOf(w);
   if (t.aeroway === 'jet_bridge') places.airport.bridges.push(flat(w.nodes.map(P).filter(Boolean)));
   if (t.landuse === 'retail' && closed && MALL_RE.test(t.name || '')) places.malls.push({ n: t.name, area: ringOf(w) });
-  if (t['building:part'] && /Terminal Terrestre/i.test(t.name || '')) places.terminal = ringOf(w);
+  // el edificio de la Terminal Terrestre; en OSM a veces pierde el nombre, por eso también va por su id (way 1133404068)
+  if (t['building:part'] && (/Terminal Terrestre/i.test(t.name || '') || w.id === 1133404068)) places.terminal = ringOf(w);
   if (t.building && /^Policentro$/i.test(t.name || '')) places.malls.push({ n: 'Policentro', b: ringOf(w) });
 }
 for (const n of nodes.values()) {
@@ -1238,7 +1264,8 @@ for (const w of ways.values()) {
 }
 for (const r of rels) {
   const t = r.tags || {};
-  if (t.building && /Estadio Modelo/i.test(t.name || '')) places.stadiumBuilding = relRing(r);
+  // el Estadio Modelo; en OSM la relación del edificio pasó a llamarse "Estadio Alberto Spencer"
+  if (t.building && /Estadio (Modelo|Alberto Spencer)/i.test(t.name || '')) places.stadiumBuilding = relRing(r);
 }
 // la terminal de pasajeros está al lado oeste de la pista; se guarda solo lo que cae en el mapa
 places.airport.stands = places.airport.stands.filter((v) => inBox(v[0], v[1]));
@@ -1639,6 +1666,19 @@ places.lajoya.notes = [...lajoyaWalls.notes, ...places.lajoya.notes];
 // Sauces 9 con más detalle (pipeline/sauces9.mjs → src/sauces9.js)
 places.sauces9 = sauces9Data;
 console.log(`La Joya: ${lajoyaWalls.etapas.length} contornos (${lajoyaWalls.etapas.map((e) => e.n).join(', ')}), ${lajoyaWalls.gates.length} entradas, ${lajoyaWalls.wallLen} m de muro; plazas ${['plazatia', 'taurus', 'design', 'vivantino'].filter((k) => places.lajoya[k]).join(',') || 'ninguna'}; tapados ${places.lajoya.hide.length} — ${places.lajoya.notes.join('; ')}`);
+// Villa Club y sus vecinas de La Aurora: muros y portadas, las plazas, El Dorado, Ciudad Millenium, el parque de La Aurora
+// y el colibrí (pipeline/villaclub.mjs)
+places.villaclub = { ...villaclubWalls, ...villaclub({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: villaclubWalls }) };
+places.villaclub.notes = [...villaclubWalls.notes, ...places.villaclub.notes];
+console.log(`Villa Club: ${villaclubWalls.etapas.length} contornos (${villaclubWalls.etapas.map((e) => e.n).join(', ')}), ${villaclubWalls.gates.length} entradas, ${villaclubWalls.wallLen} m de muro; lugares ${['piazza', 'plazalaguna', 'plazalaguna2', 'plazacl', 'ppshops', 'plazole', 'eldorado', 'platinum', 'parque', 'colibri'].filter((k) => places.villaclub[k]).join(',') || 'ninguno'}; tapados ${places.villaclub.hide.length} — ${places.villaclub.notes.join('; ')}`);
+// la vía a Daule del km 17 al 24 y el Parque California: las cárceles con su puesto militar, La Roca, Ciudad Santiago, el
+// zoológico, el Lago de Capeira y el Country Club (pipeline/viadaule.mjs)
+places.viadaule = { ...viadauleWalls, ...viadaule({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: viadauleWalls, roca: vdRoca }) };
+places.viadaule.notes = [...viadauleWalls.notes, ...places.viadaule.notes];
+{
+  const V = places.viadaule;
+  console.log(`Vía a Daule: cárceles ${V.carceles.map((c) => `${c.n} (${c.bl.length} pabellones${c.post ? ', puesto' : ''}, ${c.guards.length} guardias)`).join('; ')}; Ciudad Santiago ${viadauleWalls.etapas.length} etapas (${viadauleWalls.etapas.map((e) => e.n).join(', ')}), ${viadauleWalls.gates.length} entradas; California ${V.cal.map((c) => `${c.n} ${c.bl.length} bloques`).join(', ')}; zoo ${V.zoo ? 'sí' + (V.zoo.aprox ? ' (aprox)' : '') : 'no'}; spots ${Object.keys(V.spots).join(',')}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')} — ${V.notes.join('; ')}`);
+}
 console.log(`La Aurora: ${auroraData.etapas.length} etapas, ${auroraData.gates.length} entradas, ${auroraData.wallLen} m de muro${auroraData.notes.length ? ' — ' + auroraData.notes.join('; ') : ''}`);
 console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitaria.notes, 'ocultos:', places.trinitaria.hide.length);
 // el bosque de manglar alrededor de la Perimetral sur y la Trinitaria (máscara por chunk)
