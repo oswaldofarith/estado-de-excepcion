@@ -10,6 +10,7 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { HIP, P3, rng, ringCentroid, pointIn, shrink, obx, frame, figure, tree, palm, bench, parkedCar, flag, twoSided } from './kennedy.js';
+import { parkSlot } from './parked.js';
 
 const TAU = Math.PI * 2;
 // prisma triangular de base 1 × 1 y alto 1, con la cumbrera a lo largo de x (frontones y techos a dos aguas)
@@ -483,7 +484,7 @@ export class Norte4 {
     this.block(b, f, -L / 2, L / 2, -D / 2, D / 2 - 2, 0, 5.5, '#d9dde1', '#8c949b', false);
     this.block(bw, f, -L / 2 + 0.6, L / 2 - 0.6, D / 2 - 2.4, D / 2 - 0.4, 0.2, 5.2, '#7fa6bf', '#8c949b');
     obx(gl, ...P3(f.F(0, D / 2 - 2.5), 0.4), L - 2, 4.2, 0.05, f.a, '#f4f8ff');
-    for (let u = -L / 2 + 4; u < L / 2 - 3; u += 6.5) parkedCar(b, ...f.F(u, D / 2 - 6), f.a + 0.4, ['#c0392b', '#f4f4f0', '#2c3e50', '#7f8c8d'][Math.round(u) & 3]);
+    for (let u = -L / 2 + 4; u < L / 2 - 3; u += 6.5) parkSlot(...f.F(u, D / 2 - 6), f.a + 0.4, { show: true, owner: b }); // en la vitrina: se ven, no se sacan
     // piso de arriba: el gimnasio, fachada oscura con vidrio y luces
     this.block(b, f, -L / 2, L / 2, -D / 2, D / 2 - 1, 5.5, 11.5, '#24272b', '#55595e', false);
     this.block(bw, f, -L / 2 + 0.8, L / 2 - 0.8, D / 2 - 1.3, D / 2 - 0.5, 6.2, 10.6, '#30404a', '#55595e');

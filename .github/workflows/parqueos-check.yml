@@ -1,0 +1,49 @@
+name: Carros parqueados de verdad (prueba)
+
+# Prueba de los carros parqueados que se pueden manejar: en Node (pipeline/smoke-parked.mjs) y capturas de la rama parqueos,
+# de día y de noche, en computadora y teléfono. Quedan en «capturas-parqueos».
+on:
+  workflow_dispatch:
+  push:
+    branches: [parqueos]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: parqueos-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Carros parqueados en Node
+        run: node pipeline/smoke-parked.mjs | tee smoke-parked.txt
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE=http://localhost:4173/ node pipeline/shots-parked.mjs capturas
+      - name: Guardar capturas en la rama capturas-parqueos
+        if: always()
+        run: |
+          mkdir -p capturas
+          cp smoke-parked.txt capturas/ 2>/dev/null || true
+          cd capturas
+          git init -q -b capturas-parqueos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-parqueos

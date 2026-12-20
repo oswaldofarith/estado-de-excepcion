@@ -12,6 +12,7 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { CnelGarzota } from './cnel.js';
+import { parkStall } from './parked.js';
 
 const TAU = Math.PI * 2;
 // techo de cuatro aguas: tronco de pirámide de base 1 × 1 (se escala a lo largo y ancho)
@@ -104,10 +105,8 @@ function bench(b, x, z, a) {
   obx(b, x, 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a');
   obx(b, x, 0, z, 1.6, 0.42, 0.4, a, '#6b6f73');
 }
-function parkedCar(b, x, z, a, col) {
-  obx(b, x, 0.25, z, 4.3, 0.75, 1.8, a, col);
-  obx(b, x - Math.cos(a) * 0.3, 1.0, z - Math.sin(a) * 0.3, 2.3, 0.55, 1.6, a, '#2b3640');
-}
+// carro parqueado: ya no es decorado, es un puesto con un carro de verdad que se puede tomar y manejar (parked.js)
+function parkedCar(b, x, z, a, col) { parkStall(b, x, 0, z, a); }
 function patrol(b, x, z, a) {
   obx(b, x, 0.25, z, 4.5, 0.8, 1.85, a, '#f4f4f0');
   obx(b, x, 0.55, z, 4.52, 0.22, 1.87, a, '#2f6b3a');

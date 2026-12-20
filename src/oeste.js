@@ -9,6 +9,7 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { heightAt } from './terrain.js';
+import { parkStall } from './parked.js';
 
 const TAU = Math.PI * 2;
 const netMat = new THREE.MeshLambertMaterial({ color: '#f4f4f4', transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
@@ -88,10 +89,8 @@ function lamp(b, gl, x, y, z, h = 4.5) {
   b.addGeometry(PRIM.cyl6, M(x, y + h / 2, z, 0.16, h, 0.16), '#2f3438');
   gl.addGeometry(PRIM.sphere, M(x, y + h + 0.2, z, 0.55, 0.55, 0.55), '#fff1c8');
 }
-function parkedCar(b, x, y, z, a, col) {
-  obx(b, x, y + 0.25, z, 4.3, 0.75, 1.8, a, col);
-  obx(b, x - Math.cos(a) * 0.3, y + 1.0, z - Math.sin(a) * 0.3, 2.3, 0.55, 1.6, a, '#2b3640');
-}
+// carro parqueado: ya no es decorado, es un puesto con un carro de verdad que se puede tomar y manejar (parked.js)
+function parkedCar(b, x, y, z, a, col) { parkStall(b, x, y, z, a); }
 // estatua sencilla de una persona (pies en y)
 function figure(b, x, y, z, a, s, cloth, skin = cloth) {
   const ca = Math.cos(a), sa = Math.sin(a);

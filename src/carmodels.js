@@ -274,6 +274,35 @@ export function updateCarLods(vehicles, px, pz) {
     } else if (body.geometry !== e.g) body.geometry = e.g;
   }
 }
+// ---------- carros parqueados (parked.js) ----------
+// Unas pocas combinaciones fijas de modelo y color para los carros de los parqueos: lejos se dibujan todos juntos
+// (una malla por combinación) y cerca cada uno es un vehículo de verdad con la misma carrocería.
+let parkPool = null;
+export function parkedTypes(n) {
+  if (parkPool && parkPool.length === n) return parkPool;
+  let s = 20261220;
+  const r = () => (s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296;
+  const used = new Set();
+  parkPool = [];
+  for (let tries = 0; parkPool.length < n && tries < 500; tries++) {
+    const id = randomModelType(0, r), col = pickPaint(r);
+    if (used.has(id + col) || CAR_TYPES[id].model.L > 5.5) continue; // la F-150 no cabe en un puesto de 5 m
+    used.add(id + col);
+    const tp = 'park_' + parkPool.length;
+    CAR_TYPES[tp] = { ...CAR_TYPES[id], paint: col };
+    parkPool.push(tp);
+  }
+  return parkPool;
+}
+// la carrocería liviana (la de lejos) de una de esas combinaciones; queda guardada para siempre
+export function parkedBodyGeo(type) {
+  const t = CAR_TYPES[type], m = t.model, key = m.id + t.paint;
+  let e = bodies.get(key);
+  if (!e) bodies.set(key, (e = { g: buildCarBody(m, t.paint, false, undefined), n: 0 }));
+  if (!e.pinned) { e.pinned = true; e.n++; }
+  if (!e.gf) e.gf = buildCarBody(m, t.paint, false, undefined, true);
+  return e.gf;
+}
 function colorOfKey(key, t) { return t.taxi ? TAXI : key.slice(t.model.id.length, t.model.id.length + 7); }
 export function carModelStats() { return { geos: bodies.size, models: MODELS.length }; }
 

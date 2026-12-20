@@ -10,6 +10,7 @@ import { ambSpot } from './ambulance.js';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
+import { parkStall } from './parked.js';
 
 const TAU = Math.PI * 2;
 const ID = new THREE.Matrix4();
@@ -87,10 +88,8 @@ function lamp(b, gl, x, z, h = 4.5) {
   b.addGeometry(PRIM.cyl6, M(x, h / 2, z, 0.16, h, 0.16), '#2f3438');
   gl.addGeometry(PRIM.sphere, M(x, h + 0.2, z, 0.55, 0.55, 0.55), '#fff1c8');
 }
-function parkedCar(b, x, z, a, col) {
-  obx(b, x, 0.25, z, 4.3, 0.75, 1.8, a, col);
-  obx(b, x - Math.cos(a) * 0.3, 1.0, z - Math.sin(a) * 0.3, 2.3, 0.55, 1.6, a, '#2b3640');
-}
+// carro parqueado: ya no es decorado, es un puesto con un carro de verdad que se puede tomar y manejar (parked.js)
+function parkedCar(b, x, z, a, col) { parkStall(b, x, 0, z, a); }
 function truck(b, x, z, a, col) {
   const ca = Math.cos(a), sa = Math.sin(a);
   obx(b, x + ca * 4.2, 0.4, z + sa * 4.2, 2.4, 2.6, 2.4, a, col);

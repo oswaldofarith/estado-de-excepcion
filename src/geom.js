@@ -40,6 +40,7 @@ export class Builder {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setIndex(this.count > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
     g.computeBoundingSphere();
+    if (this._onBuild) this._onBuild(g); // carros parqueados de este decorado (parked.js)
     return g;
   }
 }

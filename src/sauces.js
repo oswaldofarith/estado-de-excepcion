@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
+import { parkStall } from './parked.js';
 
 const TAU = Math.PI * 2;
 // techo a dos aguas: prisma triangular a lo largo de z (base y=0, cumbrera y=1)
@@ -86,10 +87,8 @@ function bench(b, x, z, a) {
   obx(b, x, 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a');
   obx(b, x, 0, z, 1.6, 0.42, 0.4, a, '#6b6f73');
 }
-function parkedCar(b, x, z, a, col) {
-  obx(b, x, 0.25, z, 4.3, 0.75, 1.8, a, col);
-  obx(b, x - Math.cos(a) * 0.3, 1.0, z - Math.sin(a) * 0.3, 2.3, 0.55, 1.6, a, '#2b3640');
-}
+// carro parqueado: ya no es decorado, es un puesto con un carro de verdad que se puede tomar y manejar (parked.js)
+function parkedCar(b, x, z, a, col) { parkStall(b, x, 0, z, a); }
 
 export class Sauces {
   // h: ayudas de north.js (sign, put, ccw, mesh…)

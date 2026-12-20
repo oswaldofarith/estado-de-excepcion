@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
+import { parkStall } from './parked.js';
 
 const FOOT = new Set(['footway', 'pedestrian', 'path']);
 const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a', '#e8c547', '#b8b8b2'];
@@ -198,9 +199,9 @@ export class Sauces9 {
         // líneas blancas a los lados del puesto
         for (const s of [u, u + SW]) { const [lx, lz] = P(s, vm); b.addGeometry(PRIM.box, M(lx, y + 0.07, lz, 0.12, 0.02, SD, -Math.atan2(vz, vx) + Math.PI / 2), '#f2f0ea'); }
         if (R() < 0.55 && free(x, z) && cars < 80) {
-          const col = CARS[Math.floor(R() * CARS.length)], fx = vx * dir, fz = vz * dir;
-          obox(b, x, y + 0.25, z, 4.2, 0.75, 1.8, fx, fz, col);
-          obox(b, x - fx * 0.3, y + 1.0, z - fz * 0.3, 2.3, 0.55, 1.6, fx, fz, '#2b3640');
+          R(); // (antes, el color del carro de mentira: se deja para que los demás puestos no cambien)
+          // un carro de verdad, que se puede tomar y manejar (parked.js)
+          parkStall(b, x, y, z, Math.atan2(vz * dir, vx * dir));
           cars++;
         }
       }
