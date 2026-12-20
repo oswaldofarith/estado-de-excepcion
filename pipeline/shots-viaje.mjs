@@ -106,8 +106,9 @@ async function run(size, viewport, phone) {
   // ---------- 1b) cualquier punto: el centro del Estadio Modelo (pc) o un punto en el río (teléfono) ----------
   const target = phone
     ? await page.evaluate(() => {
-      const g = window.__gye, r = g.landmarks.pos.rotonda;
-      for (let d = 60; d <= 400; d += 20) for (let k = 0; k < 16; k++) {
+      const g = window.__gye, r = g.landmarks.pos.morisca; // la Torre Morisca, en el Malecón, junto al río Guayas
+      if (!r) return null;
+      for (let d = 60; d <= 800; d += 20) for (let k = 0; k < 16; k++) {
         const a = (k / 16) * Math.PI * 2, x = r[0] + Math.cos(a) * d, z = r[1] + Math.sin(a) * d;
         if (g.world.inWater(x, z) && g.world.inWater(x + 15, z) && g.world.inWater(x - 15, z)) return { x, z, what: 'un punto en el río' };
       }
