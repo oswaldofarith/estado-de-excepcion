@@ -9,7 +9,7 @@
 // Los contornos y puntos vienen de pipeline/viadaule.mjs (data/places.json → viadaule). Como en north.js, cada lugar
 // se arma al acercarse y se libera al alejarse; los muros, cercas y bodegas son sólidos desde el inicio.
 import * as THREE from 'three';
-import { Builder, PRIM, M, addPrism } from './geom.js';
+import { Builder, PRIM, M, addPrism, addFlatPolygon } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Aurora } from './aurora.js';
 import { CAR_TYPES, matActor } from './actors.js';
@@ -347,11 +347,11 @@ export class ViaDaule {
         soldier(b, x, heightAt(x, z), z, P.a + Math.PI / 2 * (k === 2 ? -1 : 0) + (k === 1 ? 0.6 : 0), k);
       }
       // carpa del puesto
-      const kx = P.x - fx * 5 + lx * 5, kz = P.z - fz * 5 + lz * 5, ky = heightAt(kx, kz);
+      const kx = P.x - fx * 6 + lx * 10, kz = P.z - fz * 6 + lz * 10, ky = heightAt(kx, kz);
       for (const [u, v] of [[-2, -1.8], [2, -1.8], [2, 1.8], [-2, 1.8]]) { const x = kx + fx * u + lx * v, z = kz + fz * u + lz * v; obx(b, x, ky, z, 0.12, 2.4, 0.12, P.a, '#3a3a33'); }
       obx(b, kx, ky + 2.4, kz, 4.6, 0.25, 4.2, P.a, '#4f5a3a');
       obx(b, kx, ky + 0.4, kz, 1.6, 0.8, 0.8, P.a, '#6b7351');
-      flag(b, P.x - fx * 2 - lx * 6, heightAt(P.x - lx * 6, P.z - lz * 6), P.z - fz * 2 - lz * 6, 7, fx, fz, 'ec');
+      flag(b, P.x - fx * 2 - lx * 9, heightAt(P.x - lx * 9, P.z - lz * 9), P.z - fz * 2 - lz * 9, 7, fx, fz, 'ec');
       const sx = P.x + lx * 7 + fx * 3, sz = P.z + lz * 7 + fz * 3, sy = heightAt(sx, sz);
       for (const s of [-1, 1]) obx(b, sx + lx * s * 1.3, sy, sz + lz * s * 1.3, 0.12, 2.2, 0.12, P.a, '#2f3438');
       twoSided(g, this.h, 'CONTROL MILITAR', 3, 0.8, { bg: '#3f4930', fg: '#f2f2ea', sub: 'FUERZAS ARMADAS' }, sx, sy + 1.8, sz, fx, fz, 0.05);
@@ -405,7 +405,7 @@ export class ViaDaule {
       if (bl.n) {
         const label = bl.n.length <= 2 ? 'BLOQUE ' + bl.n.toUpperCase() : bl.n.toUpperCase();
         const [sx, sz] = at(0.5, 0.2);
-        this.wallSign(g, label, Math.min(best * 0.5, 9), 1.1, { bg: '#1f3f66', fg: '#ffffff' }, sx, y + Hh - 1.0, sz, nx, nz);
+        this.wallSign(g, label, Math.min(best * 0.6, 15), 2, { bg: '#1f3f66', fg: '#ffffff' }, sx, y + Hh - 1.0, sz, nx, nz);
       }
     }
     // camiones de carga parqueados en el patio (sin tocar las bodegas)
@@ -456,10 +456,13 @@ export class ViaDaule {
     const f = frame(ring, G ? [G.ox, G.oz] : null);
     const inside = (u, v, m = 4) => { const [x, z] = f.F(u, v); return pointIn(x, z, ring) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([du, dv]) => pointIn(...f.F(u + du, v + dv), ring)); };
     const R = rng(4523);
+    // pasto adentro del cerco
+    addFlatPolygon(b, ring, 0.03, '#6f8f4a', heightAt);
     // el estanque con su isla y los caimanes
-    const pond = (() => { for (const [u, v] of [[-f.L * 0.15, 0], [f.L * 0.15, -f.D * 0.1], [0, -f.D * 0.2], [0, 0]]) if (inside(u, v, Math.min(f.L, f.D) * 0.14 + 4)) return [u, v]; return null; })();
+    const PR = Math.min(14, Math.max(6, Math.min(f.L, f.D) * 0.12));
+    const pond = (() => { for (const [u, v] of [[-f.L * 0.15, 0], [f.L * 0.15, -f.D * 0.1], [0, -f.D * 0.2], [0, 0]]) if (inside(u, v, PR + 6)) return [u, v]; return null; })();
     if (pond) {
-      const pr = Math.max(6, Math.min(f.L, f.D) * 0.12), [px, pz] = f.F(...pond), py = heightAt(px, pz);
+      const pr = PR, [px, pz] = f.F(...pond), py = heightAt(px, pz);
       b.addGeometry(PRIM.cyl16, M(px, py - 0.15, pz, pr * 2 + 1.6, 0.4, pr * 2 + 1.6), '#8a7a5c');
       b.addGeometry(PRIM.cyl16, M(px, py + 0.02, pz, pr * 2, 0.12, pr * 2), '#3f6f6a');
       b.addGeometry(PRIM.cyl12, M(px, py + 0.05, pz, pr * 0.5, 0.4, pr * 0.5), '#6f8a4a');
@@ -482,11 +485,15 @@ export class ViaDaule {
       }
     }
     // recintos en los lugares libres: las tortugas, los venados y el aviario
-    const spots = [];
-    for (let k = 0; k < 60 && spots.length < 3; k++) {
-      const u = (R() - 0.5) * f.L * 0.8, v = (R() - 0.5) * f.D * 0.8;
+    const spots = [], cand = [];
+    for (let k = 0; k < 200; k++) cand.push([(R() - 0.5) * f.L * 0.8, (R() - 0.5) * f.D * 0.8]);
+    // los más cercanos al portón primero, para que se vean al entrar
+    const gu = G ? f.D / 2 : 0;
+    cand.sort((p, q) => Math.hypot(p[0], p[1] - gu) - Math.hypot(q[0], q[1] - gu));
+    for (const [u, v] of cand) {
+      if (spots.length >= 3) break;
       if (!inside(u, v, 12)) continue;
-      if (pond && Math.hypot(u - pond[0], v - pond[1]) < Math.min(f.L, f.D) * 0.12 + 18) continue;
+      if (pond && Math.hypot(u - pond[0], v - pond[1]) < PR + 18) continue;
       if (spots.some(([a, c]) => Math.hypot(a - u, c - v) < 26)) continue;
       spots.push([u, v]);
     }
@@ -544,11 +551,11 @@ export class ViaDaule {
       }
     });
     // árboles, palmeras, senderos y bancas
-    for (let k = 0, n = 0; k < 120 && n < (low ? 10 : 26); k++) {
+    for (let k = 0, n = 0; k < 300 && n < (low ? 18 : 60); k++) {
       const u = (R() - 0.5) * f.L * 0.9, v = (R() - 0.5) * f.D * 0.9;
       if (!inside(u, v, 3)) continue;
       if (spots.some(([a, c]) => Math.hypot(a - u, c - v) < 13)) continue;
-      if (pond && Math.hypot(u - pond[0], v - pond[1]) < Math.min(f.L, f.D) * 0.12 + 6) continue;
+      if (pond && Math.hypot(u - pond[0], v - pond[1]) < PR + 6) continue;
       const [x, z] = f.F(u, v), y = heightAt(x, z);
       if (n % 3) tree(b, x, y, z, 0.8 + R() * 0.5, ['#4f8a3f', '#3f7a35', '#5a9a46'][n % 3]); else palm(b, x, y, z, 0.8);
       n++;
