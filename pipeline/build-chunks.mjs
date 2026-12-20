@@ -1279,6 +1279,39 @@ for (const w of ways.values()) {
   if (st && !st.hall) st.hall = hall;
   else (aerovia.halls || (aerovia.halls = [])).push({ ...hall, tech: /technical/i.test(w.tags.note || '') ? 1 : 0 });
 }
+// las calles con carros junto a cada estación (x1, z1, x2, z2, ancho): la torre de la escalera va donde no estorbe (aerovia.js)
+for (const st of aerovia.stations) {
+  if (!st.hall) continue;
+  const near = [];
+  for (const w of ways.values()) {
+    const t = w.tags;
+    if (!t || !DRIVABLE.has(t.highway) || t.area === 'yes' || !w.nodes) continue;
+    if (t.tunnel && t.tunnel !== 'no') continue;
+    const lanes = parseInt(t.lanes, 10);
+    const width = Number.isFinite(lanes) ? lanes * 3.4 + 1.2 : ROAD_W[t.highway] || 8;
+    const pts = w.nodes.map(P).filter(Boolean);
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [x1, z1] = pts[i], [x2, z2] = pts[i + 1];
+      const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1;
+      const k = Math.max(0, Math.min(1, ((st.hall.x - x1) * dx + (st.hall.z - z1) * dz) / l2));
+      if (Math.hypot(x1 + dx * k - st.hall.x, z1 + dz * k - st.hall.z) > 70) continue;
+      near.push(r1(x1), r1(z1), r1(x2), r1(z2), r1(width));
+    }
+  }
+  st.roads = near;
+  // y los edificios de alrededor (su contorno), para que la torre no se meta en uno
+  const blds = [];
+  for (const w of ways.values()) {
+    const t = w.tags;
+    if (!t || !t.building || t.aerialway || !w.nodes) continue;
+    const ring = wayRing(w);
+    if (ring.length < 3) continue;
+    const [cx, cz] = centroid(ring);
+    if (Math.hypot(cx - st.hall.x, cz - st.hall.z) > 80) continue;
+    blds.push(ring.flatMap(([x, z]) => [r1(x), r1(z)]));
+  }
+  st.blds = blds;
+}
 // las torres son nodos del cable; las marcamos desde la línea
 for (const w of ways.values()) {
   if (!w.tags || w.tags.aerialway !== 'gondola') continue;

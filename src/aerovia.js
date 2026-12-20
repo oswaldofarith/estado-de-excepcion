@@ -26,6 +26,14 @@ const lineOf = (data) => {
   return pts;
 };
 
+const segDist = (px, pz, x1, z1, x2, z2) => {
+  const dx = x2 - x1, dz = z2 - z1, l2 = dx * dx + dz * dz || 1;
+  const k = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / l2));
+  return Math.hypot(x1 + dx * k - px, z1 + dz * k - pz);
+};
+const ringDist = (px, pz, q) => { let d = Infinity; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) d = Math.min(d, segDist(px, pz, q[j], q[j + 1], q[i], q[i + 1])); return d; };
+const ringInside = (px, pz, q) => { let c = false; for (let i = 0, j = q.length - 2; i < q.length; j = i, i += 2) { const xi = q[i], zi = q[i + 1], xj = q[j], zj = q[j + 1]; if ((zi > pz) !== (zj > pz) && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) c = !c; } return c; };
+
 // el marco de cada estación con edificio en OSM: centro, eje (a lo largo del cable), tamaño, de qué lados
 // entra el cable, la torre de la escalera y el punto donde se llega a pie (la puerta de la torre)
 export function aeroFrames(data, world) {
@@ -52,14 +60,31 @@ export function aeroFrames(data, world) {
     const back = k > 0, fwd = k < pts.length - 1; // el cable entra por -u (desde el centro) y por +u (hacia Durán)
     const F = (u, v) => [x + ux * u + vx * v, z + uz * u + vz * v];
     // torre de la escalera: en la punta libre si es terminal; si no, al costado que no da al río
-    let tu, tv, du, dv; // centro de la torre y hacia dónde mira su puerta
-    if (!back) { tu = -L / 2 - 4.2; tv = 0; du = -1; dv = 0; }
-    else if (!fwd) { tu = L / 2 + 4.2; tv = 0; du = 1; dv = 0; }
-    else {
-      const wet = (sv) => { const [px, pz] = F(0, sv * (W / 2 + 12)); return world && world.inWater ? world.inWater(px, pz) : false; };
-      const sv = wet(1) && !wet(-1) ? -1 : 1;
-      tu = -L / 2 + 6; tv = sv * (W / 2 + 4.6); du = 0; dv = sv;
+    // (de los lugares posibles, el que queda más lejos de las calles con carros y de los edificios: aerovia.json
+    // trae las calles y edificios de alrededor de cada estación)
+    const wet = (px, pz) => (world && world.inWater ? world.inWater(px, pz) : false);
+    const cands = [];
+    for (const su of [-1, 1]) {
+      if ((su < 0 && back) || (su > 0 && fwd)) continue; // por ahí entra el cable
+      for (const cv of [0, -W / 2 + 3.2, W / 2 - 3.2]) cands.push([su * (L / 2 + 4.2), cv, su, 0, 0.6]);
     }
+    for (const sv of [-1, 1]) for (const cu of [-L / 2 + 6, 0, L / 2 - 6]) for (const ex of [0, 5, 10]) cands.push([cu, sv * (W / 2 + 4.6 + ex), 0, sv, -ex * 0.12]); // más lejos, con una pasarela más larga
+    const clear = (px, pz, r) => {
+      let c = 30;
+      const R = s.roads || [];
+      for (let i = 0; i + 4 < R.length; i += 5) c = Math.min(c, segDist(px, pz, R[i], R[i + 1], R[i + 2], R[i + 3]) - R[i + 4] / 2 - r);
+      for (const q of s.blds || []) c = Math.min(c, ringInside(px, pz, q) ? -r - 2 : ringDist(px, pz, q) - r);
+      return c;
+    };
+    let best = null;
+    for (const [cu, cv, du0, dv0, bonus] of cands) {
+      const [px, pz] = F(cu, cv), [qx, qz] = F(cu + du0 * 5.2, cv + dv0 * 5.6);
+      if (wet(px, pz) || wet(qx, qz)) continue;
+      const sc = Math.min(clear(px, pz, 3.4), clear(qx, qz, 0.6) + 1.5) + bonus;
+      if (!best || sc > best.sc) best = { sc, cu, cv, du0, dv0 };
+    }
+    if (!best) best = { cu: back ? -L / 2 + 6 : -L / 2 - 4.2, cv: back ? W / 2 + 4.6 : 0, du0: back ? 0 : -1, dv0: back ? 1 : 0 };
+    const tu = best.cu, tv = best.cv, du = best.du0, dv = best.dv0; // centro de la torre y hacia dónde mira su puerta
     const st = AERO_STOPS.find((q) => q.re.test(s.n));
     const [tx, tz] = F(tu, tv);
     const [fx, fz] = F(tu + du * 5.2, tv + dv * 5.6);
@@ -199,7 +224,7 @@ export function buildAeroStation(b, gl, f, opts = {}) {
   if (!T.du) at(T.u, (T.v + Math.sign(T.v) * (W / 2)) / 2, DECK + 1.8, 3.2, 3.6, Math.abs(T.v) - W / 2 + 0.4, '#e9ecee');
   // boletería bajo la sala
   if (opts.booth !== false) {
-    const bu = T.du ? T.u * 0.55 : T.u + 6, bv = T.du ? -W / 4 : T.v - Math.sign(T.v) * 5.5;
+    const bu = T.du ? T.u * 0.55 : T.u > 0 ? T.u - 6 : T.u + 6, bv = T.du ? -W / 4 : T.v - Math.sign(T.v) * 5.5;
     at(bu, bv, 1.5, 5.4, 3, 3.6, white);
     at(bu, bv, 3.15, 6, 0.3, 4.2, AERO_BLUE);
     at(bu, bv - (T.du ? 0 : Math.sign(T.v) * 0), 1.4, 5.5, 1.1, 3.7, '#5f8aa6', gl);
