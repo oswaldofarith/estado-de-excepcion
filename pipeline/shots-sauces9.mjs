@@ -33,7 +33,12 @@ const views = (S) => [
 ];
 
 async function goTo(page, x, z) {
-  await page.evaluate(([x, z]) => { const g = window.__gye; g.player.pos.x = x; g.player.pos.z = z; g.world.update(x, z); }, [x, z]);
+  await page.evaluate(([x, z]) => {
+    const g = window.__gye, v = g.player.vehicle;
+    // si va en carro, el juego pone al jugador donde está el carro: se mueve el carro también
+    if (v && v.pos) { v.pos.x = x; v.pos.z = z; if (v.vel) { v.vel.x = 0; v.vel.z = 0; } }
+    g.player.pos.x = x; g.player.pos.z = z; g.world.update(x, z);
+  }, [x, z]);
   await waitFor(page, () => window.__gye.world.pending === 0, 60000);
   await page.waitForTimeout(1500);
 }
@@ -78,7 +83,15 @@ for (const size of ['pc', 'tel']) {
   for (const V of views(st.S)) {
     if (tel && !['peatonales', 'sector2', 'explanada'].includes(V.name)) continue;
     await goTo(page, V.at[0] + 30, V.at[1] + 30);
-    if (V.name === 'antena') check(size, 'se arma la antena', await waitFor(page, () => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === 'antena-sauces9'); return s && s.obj; }, 30000));
+    if (V.name === 'antena') {
+      const ok = await waitFor(page, () => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === 'antena-sauces9'); return s && s.obj; }, 45000);
+      const diag = await page.evaluate(() => {
+        const g = window.__gye, n = g.landmarks.north, p = g.player.pos, s = n.sites.find((y) => y.key === 'antena-sauces9');
+        const dd = (q) => Math.hypot(q.x - p.x, q.z - p.z) - q.r;
+        return `jugador ${p.x.toFixed(0)},${p.z.toFixed(0)}${g.player.vehicle ? ' (en carro)' : ''} · antena a ${s ? dd(s).toFixed(0) : '?'} m · sitios por armar más cerca ${n.sites.filter((q) => !q.obj && s && dd(q) < dd(s)).length}`;
+      });
+      check(size, 'se arma la antena', ok, diag);
+    }
     fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V));
   }
   if (!tel) {
