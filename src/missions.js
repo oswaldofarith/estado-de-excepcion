@@ -49,6 +49,7 @@ export class Missions {
     this.phone = null; // main.js: el teléfono (phone.js), que recibe las ofertas
     this.offered = null; // id de la misión ya ofrecida por mensaje
     this.offerWait = 7; // segundos hasta que llegue el mensaje de la siguiente misión
+    this.offerAt = 0;
     this.informed = new Set(); // avisos de las misiones automáticas ya mandados
     this.test = false;
     const q = new URLSearchParams(location.search).get('mision');
@@ -86,9 +87,11 @@ export class Missions {
     if (this.active || this.pending || !this.phone) return;
     const m = this.next;
     if (!m || m.auto || this.isAccepted(m) || this.offered === m.id || !m.chat) return;
-    this.offerWait -= dt;
-    if (this.offerWait > 0) return;
-    this.offered = m.id;
+    // en tiempo real (no el del juego, que se frena en equipos lentos)
+    const now = performance.now();
+    if (!this.offerAt) this.offerAt = now + this.offerWait * 1000;
+    if (now < this.offerAt) return;
+    this.offered = m.id; this.offerAt = 0;
     this.phone.offer(m);
   }
   get next() { return MISSIONS.find((m) => !this.done.has(m.id)) || null; }
@@ -457,7 +460,7 @@ export class Missions {
         else tail = 'Atento al teléfono 📱: ya mismo te escriben.';
         if (this.hud) this.hud.toast(`<b>💬 Misión cumplida · +${money$(amount)}</b>${escapeHTML(m.title)}${extra}. ${tail}`, 7);
         if (nx && nx.auto) this.pending = { m: nx, t: 2.5 };
-        this.offerWait = 5; // y unos segundos después, el mensaje de la siguiente
+        this.offerWait = 5; this.offerAt = 0; // y unos segundos después, el mensaje de la siguiente
       },
     });
   }

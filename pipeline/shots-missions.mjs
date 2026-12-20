@@ -61,7 +61,7 @@ const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots
   if (tel) await page.tap(`#phone [data-chat="${who}"]`);
   else {
     // el chat con el mensaje nuevo ya está elegido: Enter lo abre
-    check(size, `${mis}: el chat nuevo queda elegido`, await page.evaluate((w) => window.__gye.phone.threads[window.__gye.phone.sel].who === w, who));
+    check(size, `${mis}: el chat nuevo queda elegido`, await page.evaluate((w) => { const t = window.__gye.phone.threads[window.__gye.phone.sel]; return !!t && t.who === w; }, who));
     await page.keyboard.press('Enter');
   }
   check(size, `${mis}: se abre el chat`, await waitFor(page, (w) => window.__gye.phone.view === 'chat' && window.__gye.phone.chat === w && document.querySelectorAll('#phone .ph-reply').length > 0, 3000, who));
