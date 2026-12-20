@@ -66,7 +66,7 @@ function getMosaicMat() {
 }
 
 // marco local de un monumento: u hacia donde mira, v al costado, y hacia arriba
-class Sculpt {
+export class Sculpt {
   constructor(b, x, z, face, seed = 1) {
     const L = Math.hypot(face[0], face[1]) || 1;
     this.b = b; this.x = x; this.z = z;

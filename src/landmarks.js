@@ -30,7 +30,7 @@ export const INFO = [
   { key: 'penas', name: 'Las Peñas', desc: 'Barrio histórico de casas de colores al pie del Cerro Santa Ana.', r: 120, at: [880, -930] },
   { key: 'seminario', name: 'Parque Seminario', desc: 'El Parque de las Iguanas, frente a la Catedral.', r: 55 },
   { key: 'catedral', name: 'Catedral Metropolitana', desc: 'La catedral de Guayaquil, frente al Parque Seminario.', r: 35, at: [-52.7, 319.7] },
-  { key: 'proceres', name: 'Parque Centenario', desc: 'La Columna de los Próceres del 9 de Octubre, en el corazón del centro.', r: 60 },
+  { key: 'proceres', name: 'Columna de los Próceres', desc: 'El monumento a los próceres del 9 de Octubre de 1820, en el centro del Parque Centenario: Olmedo, Villamil, Antepara y Febres Cordero al pie, y la Libertad con la antorcha en la cima.', r: 18 },
   { key: 'sagrado', name: 'Cerro del Carmen', desc: 'El monumento al Sagrado Corazón de Jesús en la cima del cerro.', r: 60 },
   { key: 'cristal', name: 'Palacio de Cristal', desc: 'Antiguo mercado de hierro y vidrio del Malecón, hoy sala de exposiciones.', r: 45, at: [83.5, 1138.5] },
   { key: 'maac', name: 'MAAC', desc: 'Museo Antropológico y de Arte Contemporáneo, en el extremo norte del Malecón.', r: 45, at: [898.3, -769] },
@@ -63,7 +63,7 @@ export class Landmarks {
     this.place('perla', perlaModel(this));
     this.place('faro', faroModel(this));
     this.place('sagrado', sagradoModel(this), SAGRADO_RY);
-    this.place('proceres', this.proceres());
+    // la Columna de los Próceres y el Parque Centenario están en centenario.js
     this.place('bolivar', this.equestrian(), Math.PI);
     this.place('olmedo', this.statueOnPedestal('#5d4c33', 3.5));
     this.place('sucre', this.statueOnPedestal('#5d4c33', 3));
@@ -204,31 +204,6 @@ export class Landmarks {
     const pl = this.pools([...lamps.map(([x, z]) => [rx + x, rz + z, 11]), [rx + 4, rz, 30, 0.3]]);
     if (pl) this.scene.add(pl);
     return g;
-  }
-
-  // ---------- Columna de los Próceres ----------
-  proceres() {
-    const b = new Builder();
-    const marble = '#f1eee7', bronze = '#5c4a2f';
-    box(b, 0, 0, 0, 16, 0.6, 16, '#d6cdbb');
-    box(b, 0, 0.6, 0, 12, 0.8, 12, '#cbc1ac');
-    box(b, 0, 1.4, 0, 7, 7, 7, marble);
-    for (let k = 0; k < 4; k++) {
-      const a = (k * Math.PI) / 2;
-      const x = Math.cos(a) * 4.4, z = Math.sin(a) * 4.4;
-      box(b, x, 1.4, z, 1.6, 1, 1.6, '#cbc1ac');
-      box(b, x, 2.4, z, 0.8, 1.6, 1, bronze);
-      box(b, x, 4, z, 0.9, 1.5, 1.1, bronze);
-      b.addGeometry(PRIM.sphere, M(x, 5.2, z, 0.65, 0.7, 0.65), bronze);
-    }
-    cyl(b, 0, 8.4, 0, 1.25, 20, marble, 16, 1.05);
-    box(b, 0, 28.4, 0, 3, 1, 3, marble);
-    box(b, 0, 29.4, 0, 0.9, 2.2, 1.1, bronze);
-    b.addGeometry(PRIM.sphere, M(0, 31.1, 0, 0.7, 0.8, 0.7), bronze);
-    b.addGeometry(PRIM.box, M(-0.3, 30.6, 1.3, 0.2, 2.4, 1.6, 0, 0.3), bronze); // alas
-    b.addGeometry(PRIM.box, M(-0.3, 30.6, -1.3, 0.2, 2.4, 1.6, 0, -0.3), bronze);
-    b.addGeometry(PRIM.box, M(0.4, 32.1, 0, 0.18, 1.6, 0.18), bronze); // antorcha
-    return this.mesh(b);
   }
 
   // ---------- Bolívar ecuestre (Parque Seminario) ----------

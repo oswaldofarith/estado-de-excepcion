@@ -29,6 +29,7 @@ import { Monumentos } from './monumentos.js';
 import { Penas } from './penas.js';
 import { Multicomercio } from './multicomercio.js';
 import { SanAgustin } from './sanagustin.js';
+import { Centenario } from './centenario.js';
 import { Aurora } from './aurora.js';
 import { LaJoya } from './lajoya.js';
 import { Carga } from './carga.js';
@@ -315,6 +316,7 @@ export class North {
     this.multicomercio = new Multicomercio(this, { sign, put, ccw });
     // la Iglesia y la Unidad Educativa San Agustín, en Pedro Moncayo entre Urdaneta y Padre Solano (sanagustin.js)
     this.sanagustin = new SanAgustin(this, { sign, put, ccw });
+    this.centenario = new Centenario(this, { sign, put, ccw });
     // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, sus muros, portadas y garitas (aurora.js)
     this.aurora = new Aurora(this, { sign, put, ccw });
     // La Joya y Villa del Rey con sus etapas, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar, el
