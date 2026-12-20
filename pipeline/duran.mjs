@@ -164,6 +164,13 @@ export function duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadS
   const freeRect = (r) => {
     const pts = [...r, ...r.map((p, i) => { const q = r[(i + 1) % 4]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }), cen(r)];
     if (pts.some(([x, z]) => roadAt(x, z, 1.5))) return false;
+    // ninguna calle (tampoco peatonal) puede cruzar el lote: se recorre cada tramo cercano cada 2 m
+    const [rx, rz] = cen(r);
+    for (const sg of roadSegs) {
+      if (Math.abs(sg.a[0] - rx) > 250 || Math.abs(sg.a[1] - rz) > 250) continue;
+      const L = Math.hypot(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1]), n = Math.max(1, Math.ceil(L / 2));
+      for (let k = 0; k <= n; k++) { const t = k / n; if (pointInRing(sg.a[0] + (sg.b[0] - sg.a[0]) * t, sg.a[1] + (sg.b[1] - sg.a[1]) * t, r)) return false; }
+    }
     return !osmB.some((o) => o.r.some(([x, z]) => pointInRing(x, z, r)) || pts.some(([x, z]) => pointInRing(x, z, o.r)));
   };
   // un oriented box de un conjunto de puntos, con el eje largo a lo largo de dirección (ux, uz)

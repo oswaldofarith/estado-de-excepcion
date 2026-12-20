@@ -78,7 +78,7 @@ export class Duran {
 
     // ---------- las vías del tren, la estación, la locomotora y el comienzo de la línea ----------
     for (const [i, R] of (S.rails || []).entries()) {
-      // en pedazos de unos 250 m, para armar sólo lo cercano
+      // en pedazos de unos 120 m, para armar sólo lo cercano (y que no se adelanten a la estación)
       const P = pairs(R.p);
       let cur = [P[0]], len = 0;
       const flush = (k) => {
@@ -89,8 +89,17 @@ export class Duran {
       };
       let k = 0;
       for (let j = 1; j < P.length; j++) {
+        const segL = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]);
+        if (segL > 120) {
+          // un tramo recto muy largo: se corta en pedazos
+          const m = Math.ceil(segL / 120);
+          for (let q = 1; q < m; q++) {
+            const t = q / m, mid = [P[j - 1][0] + (P[j][0] - P[j - 1][0]) * t, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * t];
+            cur.push(mid); flush(k++); cur = [mid]; len = 0;
+          }
+        }
         cur.push(P[j]); len += Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]);
-        if (len > 250 && j < P.length - 1) { flush(k++); cur = [P[j]]; len = 0; }
+        if (len > 120 && j < P.length - 1) { flush(k++); cur = [P[j]]; len = 0; }
       }
       flush(k);
     }
@@ -100,7 +109,7 @@ export class Duran {
       w.treeClear.push({ x: E.x, z: E.z, r: E.L / 2 + 10 });
       info('du-estacion', 'Estación del tren de Durán', 'La estación de Durán, donde empieza la línea del ferrocarril que sube a la Sierra: el edificio de madera de dos pisos con su andén techado, la locomotora de vapor y un coche de pasajeros en la vía, y las vías del patio. (Los edificios y las vías siguen OpenStreetMap; la fachada, la locomotora y el coche son una recreación original.)', E.x, E.z, Math.max(60, E.L), { short: 'Estación del tren', big: true });
       pos(['estaciontren', 'estaciondeltren', 'tren', 'ferrocarril', 'estacionferrocarril', 'estacionduran'], sp.estacion || [E.x + E.n[0] * 20, E.z + E.n[1] * 20]);
-      north.site('du-estacion', E.x, E.z, E.L / 2 + 30, () => this.estacion(E, S.loco, S.km0));
+      north.site('du-estacion', E.x, E.z, E.L / 2 + 90, () => this.estacion(E, S.loco, S.km0));
     }
     if (S.loco) {
       const L = S.loco, ux = Math.cos(L.a), uz = Math.sin(L.a);
@@ -232,6 +241,22 @@ export class Duran {
     if (S.santay) pos(['puentesantay', 'puenteislasantay', 'santay'], S.santay);
   }
 
+  // la cubierta de un techo plano: franjas alternas (planchas de zinc o losa) en el contorno, y tragaluces si se piden
+  deck(b, p, y, cols, opts = {}) {
+    const f = frame(p), step = opts.step || 2.6, cell = opts.cell || 9, R = rng(opts.seed || 5);
+    for (let u = -f.L / 2 + step / 2, i = 0; u < f.L / 2; u += step, i++) {
+      for (let v = -f.D / 2 + cell / 2; v < f.D / 2 + cell / 2; v += cell) {
+        const [x, z] = f.F(u, v);
+        if (!pointIn(x, z, p)) continue;
+        let col = cols[i % cols.length];
+        if (opts.sky && i % opts.sky === Math.floor(opts.sky / 2)) col = '#9cc7de';
+        if (opts.rust && R() < opts.rust) col = ['#9a5b34', '#7d4a2c', '#a8754a'][Math.floor(R() * 3)];
+        b.addGeometry(PRIM.box, M(x, y + 0.06, z, step - 0.12, 0.12, cell + 0.02, -f.a), col);
+      }
+    }
+    return f;
+  }
+
   pack(g, b, gl) {
     if (b && b.idx.length) g.add(this.north.mesh(b));
     if (gl && gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
@@ -288,7 +313,7 @@ export class Duran {
   // ---------- un parque lineal: sendero, bancas, faroles, árboles y palmeras ----------
   lineal(L, i) {
     const g = new THREE.Group(), b = new Builder(), gl = new Builder(), low = this.north.lowSpec;
-    const f = frame(L.p), R = rng(91 + i * 7);
+    const f = frame(L.p), R = rng(91 + i * 7), P = this.S.pez;
     const y0 = (x, z) => heightAt(x, z);
     addFlatPolygon(b, L.p, 0.04, '#6fa354', y0);
     // el sendero a lo largo del eje largo (u), con su borde
@@ -299,13 +324,13 @@ export class Duran {
       obx(b, x, y0(x, z) + 0.02, z, (f.L - 6) / n + 0.05, 0.06, Math.min(2.4, f.D * 0.35), f.a, '#d8cdb4');
       if (k % 2 === 0) for (const s of [-1, 1]) {
         const v = s * Math.min(f.D * 0.32, 3.2), [qx, qz] = f.F(u, v);
-        if (!pointIn(qx, qz, L.p)) continue;
+        if (!pointIn(qx, qz, L.p) || (P && Math.hypot(qx - P.x, qz - P.z) < 10)) continue;
         const r = R();
         if (r < 0.35) palm(b, qx, y0(qx, qz), qz, 0.8 + R() * 0.2);
         else if (r < 0.7 || low) tree(b, qx, y0(qx, qz), qz, 0.8 + R() * 0.3, R() < 0.5 ? '#4f8a3f' : '#5d9a44');
         else bench(b, qx, y0(qx, qz), qz, f.a);
       }
-      if (k % 3 === 1) { const [qx, qz] = f.F(u, Math.min(f.D * 0.22, 2)); if (pointIn(qx, qz, L.p)) lamp(b, gl, qx, y0(qx, qz), qz); }
+      if (k % 3 === 1) { const [qx, qz] = f.F(u, Math.min(f.D * 0.22, 2)); if (pointIn(qx, qz, L.p) && !(P && Math.hypot(qx - P.x, qz - P.z) < 8)) lamp(b, gl, qx, y0(qx, qz), qz); }
     }
     return this.pack(g, b, gl);
   }
@@ -465,6 +490,19 @@ export class Duran {
       for (const yy of [3.8, 7.6]) b.addGeometry(PRIM.box, M(mx + s.nx * 0.1, y + yy, mz + s.nz * 0.1, s.L, 0.3, 0.25, -s.a), '#2f5d7c');
       b.addGeometry(PRIM.box, M(mx + s.nx * 0.15, y + H + 0.3, mz + s.nz * 0.15, s.L + 0.4, 0.6, 0.45, -s.a), '#d8d0bd');
     }
+    // la azotea: losa clara con juntas, equipos del aire acondicionado, tanques de agua y un tragaluz al medio
+    {
+      const f = this.deck(b, Mu.p, y + H, ['#d8d2c4', '#cdc6b6'], { step: 4, cell: 12, seed: 17 });
+      const R = rng(29);
+      for (let k = 0; k < 14; k++) {
+        const u = (R() - 0.5) * f.L * 0.8, v = (R() - 0.5) * f.D * 0.8, [x, z] = f.F(u, v);
+        if (!pointIn(x, z, shrink(Mu.p, 3))) continue;
+        if (k % 5 === 0) b.addGeometry(PRIM.cyl12, M(x, y + H + 1.1, z, 2, 2, 2), '#2f5d7c');
+        else b.addGeometry(PRIM.box, M(x, y + H + 0.7, z, 2.4, 1.2, 1.6, -f.a), '#e2e4e5');
+      }
+      const [x, z] = f.F(0, 0);
+      if (pointIn(x, z, Mu.p)) b.addGeometry(PRIM.box, M(x, y + H + 0.6, z, Math.min(14, f.L * 0.3), 1, Math.min(8, f.D * 0.3), -f.a), '#8fb6cc');
+    }
     // el pórtico en el lado que mira a la calle Loja: columnas, losa, escalinata y letrero
     const F = sideToward(Mu.p, Mu.f[0], Mu.f[1]);
     if (F) {
@@ -503,6 +541,8 @@ export class Duran {
       b.addGeometry(PRIM.box, M((s.x1 + s.x2) / 2 + s.nx * 0.05, y + 3.4, (s.z1 + s.z2) / 2 + s.nz * 0.05, s.L, 0.5, 0.06, -s.a), '#8fb0a1');
       b.addGeometry(PRIM.box, M((s.x1 + s.x2) / 2 + s.nx * 0.06, y + 0.25, (s.z1 + s.z2) / 2 + s.nz * 0.06, s.L, 0.5, 0.06, -s.a), '#9c9384');
     }
+    // el techo de zinc viejo, con planchas oxidadas
+    this.deck(b, p, y + H, ['#a3a7a8', '#8e9293'], { step: 2.2, cell: 7, rust: 0.22, seed: 41 + i });
     // el letrero desteñido en el lado de la calle
     if (i === 0) {
       const F = sideToward(p, Ce.f[0], Ce.f[1]);
@@ -528,8 +568,7 @@ export class Duran {
       for (let u = 2; u < s.L - 1; u += 4) b.addGeometry(PRIM.box, M(s.x1 + ux * u + s.nx * 0.14, y + 4.4, s.z1 + uz * u + s.nz * 0.14, 0.14, 8.6, 0.14, -s.a), '#e7e3da');
     }
     // el techo metálico de dos aguas sobre la azotea, y los equipos del aire acondicionado
-    const f = frame(p);
-    for (const s of [-1, 1]) { const [x, z] = f.F(0, (s * f.D) / 4); b.addGeometry(PRIM.box, M(x, y + H + 1, z, f.L * 0.92, 0.14, f.D * 0.5 + 0.3, -f.a, s * 0.12), '#9fb3c0'); }
+    const f = this.deck(b, shrink(p, 1.2), y + H, ['#c3ccd2', '#aeb9c0'], { step: 2.4, cell: 10, sky: 6, seed: 53 });
     for (const s of [-1, 1]) for (let k = -2; k <= 2; k += 2) { const [x, z] = f.F(k * f.L * 0.15, s * f.D * 0.42); b.addGeometry(PRIM.box, M(x, y + H + 0.5, z, 2, 1, 1.4, -f.a), '#d5d8da'); }
     // la entrada principal hacia la calle con el letrero
     const F = sideToward(p, Ma.f[0], Ma.f[1]);
