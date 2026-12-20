@@ -280,10 +280,10 @@ export class CnelGarzota {
       box(0, (v0 + v1) / 2 + 0.1, 0.05, 4, 0.2, v1 - v0 + 0.2, COL.vereda);
       for (let u = -A + 2; u < u1 - 1; u += 5.6) if (Math.abs(u) > 3) { const [x, z] = f.F(u, B + 3.6 + (r() - 0.5)); palmW(b, x, 0.2, z, 11 + r() * 3, r); }
       for (let u = -A + 1.2; u < u1 - 0.5; u += 1.8) if (Math.abs(u) > 2.5 && r() < 0.7) { const [x, z] = f.F(u, B + 1.2); b.addGeometry(PRIM.ico, M(x, 0.65, z, 1.3, 1, 1.3, u), r() < 0.25 ? '#c94a5a' : '#3f7d34'); }
-      // tres astas: la bandera de Guayaquil, la del Ecuador y una sin bandera
+      // tres astas a la derecha de la puerta (que no tapen el letrero): la de Guayaquil, la del Ecuador y una sin bandera
       const kinds = ['gye', 'ec', null];
       for (let k = 0; k < 3; k++) {
-        const [x, z] = f.F(4.2 + k * 2.1, B + 5.2);
+        const [x, z] = f.F(-6.2 - k * 2.1, B + 5.9);
         if (kinds[k]) flag(b, x, 0.2, z, 10.5, f.nx, f.nz, kinds[k]);
         else b.addGeometry(PRIM.cyl6, M(x, 0.2 + 5.25, z, 0.18, 10.5, 0.18), '#d9dcdf');
       }
