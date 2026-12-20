@@ -29,12 +29,13 @@ export const P = (u, v) => [C[0] + u * E[0] + v * N[0], C[1] + u * E[1] + v * N[
 // dirección (du, dv) del marco → vector del mundo
 const D = (du, dv) => [du * E[0] + dv * N[0], du * E[1] + dv * N[1]];
 // el lugar de cada estatua (nodos de OSM, en u, v) y hacia dónde mira (hacia afuera del parque, a su calle)
-// m: hacia qué lado del pedestal queda el paseo (en la v de la escultura, que mira al este y tiene +v al sur)
+// los dos Aurigas miran hacia el paseo, uno frente al otro, y m dice de qué lado del caballo va el auriga (en la v de
+// la escultura, que es su derecha): del lado de Lorenzo de Garaycoa, para que se vea desde la entrada
 export const SITES = {
   // nodes 4955195668 y 4955195967 «Los Aurigas»: a los dos lados de la entrada por Lorenzo de Garaycoa (en OSM
   // quedan a 16 y 6 m del eje del paseo; aquí se ponen parejos, a unos 10,5 m)
-  aurigaN: { u: 77.5, v: 14.6, face: [1, 0], m: 1 },
-  aurigaS: { u: 79.0, v: -6.4, face: [1, 0], m: -1 },
+  aurigaN: { u: 77.5, v: 14.6, face: [0, -1], m: -1 },
+  aurigaS: { u: 79.0, v: -6.4, face: [0, 1], m: 1 },
   // node 4955191062 (en OSM «Poséidon», con la descripción de Cronos), hacia la 9 de Octubre y Pedro Moncayo
   cronos: { u: -58.4, v: 13.0, face: [-1, 0] },
   // node 4955201703 «Hermes», hacia Víctor Manuel Rendón y la 6 de Marzo
