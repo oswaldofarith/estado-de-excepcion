@@ -1,6 +1,7 @@
-// Estaciones de la Metrovía (arte original, formas simplificadas): andén elevado con rampa,
-// paneles de vidrio con puertas del lado de los buses, columnas, techo curvo, torniquetes,
-// bancas y el cartel con el nombre de la estación. Las posiciones vienen de las paradas de las
+// Estaciones de la Metrovía (arte original, formas simplificadas, como lucen en Guayaquil): andén elevado de
+// hormigón con rampa y barandas, paredes bajas crema con zócalo, vidrio con parantes y puertas de marco azul del
+// lado de los buses, techo a dos aguas de lámina roja con lucernarios y el cartel azul con el nombre; «BUS SOLO»
+// pintado en el carril. La parada Aeropuerto es distinta (casco blanco curvo y vidrio verdoso). Las posiciones vienen de las paradas de las
 // troncales en OpenStreetMap (data/places.json → metro). Como en north.js, cada estación se arma
 // al acercarse y se libera al alejarse.
 import * as THREE from 'three';
@@ -8,8 +9,23 @@ import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
 
-const VAULT = new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1, true, 0, Math.PI).rotateZ(Math.PI / 2);
 const glassMat = new THREE.MeshLambertMaterial({ color: '#a9d6e2', transparent: true, opacity: 0.38, depthWrite: false });
+const apGlassMat = new THREE.MeshLambertMaterial({ color: '#7fcfb5', transparent: true, opacity: 0.45, depthWrite: false });
+// casco de la parada Aeropuerto: medio cilindro recortado (hasta 64° desde arriba) y sus puntas redondeadas
+const AP_A = 1.12;
+const AP_SHELL = new THREE.CylinderGeometry(0.5, 0.5, 1, 20, 1, true, Math.PI / 2 - AP_A, AP_A * 2).rotateZ(Math.PI / 2);
+// la cara de adentro (para verlo desde el andén): la misma forma un poco más chica, con las caras al revés
+function inner(geo) {
+  const g = geo.clone().scale(1, 0.985, 0.985), ix = g.index, n = g.attributes.normal;
+  if (ix) for (let i = 0; i < ix.count; i += 3) { const t = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, t); }
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+  return g;
+}
+const AP_SHELL_IN = inner(AP_SHELL);
+const AP_CAP = new THREE.SphereGeometry(0.5, 12, 8, Math.PI / 2, Math.PI, 0, AP_A);
+const AP_CAP_IN = inner(AP_CAP);
+// colores de las estaciones de verdad: lámina roja, paredes crema con zócalo, marcos y cartel azules
+const RED = '#b8473b', RED_D = '#8a3027', CREAM = '#e6d5ad', PLINTH = '#a08a66', BLUE = '#1f5aa6', SIGN_BLUE = '#1d5ca8', SOFFIT = '#d8cfbd', RAIL = '#9aa3a8';
 const COL = {
   deck: '#b8b2a5', edge: '#e6c229', wall: '#d9d4c8', steel: '#566672', roof: '#e9eef0', band: '#1f7a8c', band2: '#7fbf3f',
   floor: '#c9c3b6', bench: '#3c4a55', gate: '#9aa3a8', ramp: '#aaa497', rail: '#c5ccd0',
@@ -17,7 +33,9 @@ const COL = {
 export const DECK_H = 0.95;
 export const CURB_H = 0.18; // altura del andén de las paradas a nivel de calle (Troncal 4) y de las terminales
 // colores de las troncales (los de la franja de sus buses)
-export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad' };
+export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a' };
+// nombre de cada troncal para los textos («Troncal 1»…, y la variante Expreso Playita de la Troncal 2)
+export const lineName = (ref) => (ref === 'EX' ? 'Troncal 2 Expreso Playita' : 'Troncal ' + String(ref).slice(1));
 // altura del piso del andén sobre el terreno: elevado en las estaciones, casi a nivel en las paradas y terminales
 export const deckH = (s) => (s.k === 'p' || s.k === 't' ? CURB_H : DECK_H);
 
@@ -35,7 +53,7 @@ export class Metrovia {
       w.treeClear.push({ x: s.x, z: s.z, r: s.l / 2 + 2 });
       if (s.k === 'p' || s.k === 't') {
         if (s.nm) continue; // la terminal 25 de Julio ya tiene su patio de buses (sur2.js)
-        const lines = (s.ln || []).map((r) => 'Troncal ' + r.slice(1)).join(' y ');
+        const lines = (s.ln || []).map(lineName).join(' y ');
         lm.info.push({ key: 'metro' + i, name: `Metrovía · ${s.n}`, desc: s.k === 't' ? `${s.n}: andenes techados donde empiezan y terminan los buses${lines ? ' de la ' + lines : ''}.` : `Parada de la ${lines || 'Metrovía'} junto a la vereda, con techo, banca y el cartel de la parada.`, x: s.x, z: s.z, r: s.l / 2 + 5, kind: 'metro' });
         north.site('metro' + i, s.x, s.z, s.l / 2, () => this.stop(s));
         continue;
@@ -59,106 +77,148 @@ export class Metrovia {
     }
   }
 
-  // parada a nivel de la vereda (Troncal 4) o terminal: andén bajo con borde amarillo del lado del bus,
-  // techo plano sobre postes, panel trasero, banca y un tótem con el nombre y la franja de la troncal
-  stop(s) {
-    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder();
-    const ux = Math.cos(s.a), uz = Math.sin(s.a), L = s.l, W = s.w, T = s.k === 't';
-    const y = heightAt(s.x, s.z);
+  // marco local de una estación: u a lo largo del andén, v de lado (P pasa a metros del mapa)
+  frame(s) {
+    const ux = Math.cos(s.a), uz = Math.sin(s.a);
     const P = (u, v) => [s.x + u * ux - v * uz, s.z + u * uz + v * ux];
+    const dir = (du, dy, dv) => [du * ux - dv * uz, dy, du * uz + dv * ux];
     const bx = (bb, u, v, y0, l, hh, ww, col) => { const [x, z] = P(u, v); bb.addGeometry(PRIM.box, M(x, y0 + hh / 2, z, l, hh, ww, -s.a), col); };
-    const col = LINE_COLOR[(s.ln || [])[0]] || COL.band;
-    const top = y + CURB_H, H = T ? 4.2 : 2.7;
+    return { ux, uz, P, dir, bx, a: s.a };
+  }
+
+  // carteles azules con el nombre colgados bajo el alero, en los dos extremos
+  nameSigns(g, s, f, L, W, y) {
+    const name = (s.b || s.n || 'Metrovía').toUpperCase();
+    for (const e of [-1, 1]) {
+      const sg = this.h.sign(name, W, 0.62, { bg: SIGN_BLUE });
+      const [x, z] = f.P(e * L, 0);
+      this.h.put(sg, x, y, z, e * f.ux, e * f.uz);
+      g.add(sg);
+    }
+  }
+
+  // «BUS SOLO» y la flecha pintados en el carril, antes de llegar al andén (fwd: sentido de marcha a lo largo de u)
+  busSolo(g, s, f, v, fwd, L) {
+    const mat = busSoloMat();
+    if (!mat) return;
+    const u = -fwd * (L / 2 + 7.5), [x, z] = f.P(u, v);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 6.5), mat);
+    m.rotation.x = -Math.PI / 2;
+    const hold = new THREE.Group();
+    const fx = fwd * f.ux, fz = fwd * f.uz;
+    hold.position.set(x, heightAt(x, z) + 0.135, z);
+    hold.rotation.y = Math.atan2(-fx, -fz);
+    hold.add(m);
+    g.add(hold);
+  }
+
+  // parada a nivel de la vereda (Troncal 4): andén bajo cercado con rejas, techo a dos aguas de lámina roja
+  // sobre postes, casetilla crema con el torniquete y el cartel azul con el nombre
+  stop(s) {
+    if (s.k === 't') return this.terminal(s);
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder(), rf = new Builder();
+    const f = this.frame(s), bx = f.bx, L = s.l, W = s.w;
+    const y = heightAt(s.x, s.z), top = y + CURB_H, EAVE = top + 2.55;
     // andén y borde amarillo del lado de la calle (v < 0: el bus para a la izquierda del andén)
     bx(b, 0, 0, y - 0.3, L, CURB_H + 0.3, W, COL.deck);
     bx(b, 0, -(W / 2 - 0.2), top, L - 0.2, 0.02, 0.3, COL.edge);
-    if (T) bx(b, 0, W / 2 - 0.2, top, L - 0.2, 0.02, 0.3, COL.edge);
-    // postes y techo
-    const np = Math.max(2, Math.round(L / (T ? 6 : 5)));
+    // rejas: atrás y en el extremo de salida; adelante queda abierto para subir al bus
+    rails(b, f, top, [[-L / 2 + 0.1, W / 2 - 0.08, L / 2 - 0.1, W / 2 - 0.08], [L / 2 - 0.08, -W / 2 + 0.5, L / 2 - 0.08, W / 2 - 0.08]], 1.05);
+    // postes
+    const np = Math.max(2, Math.round(L / 4.5));
+    for (let k = 0; k <= np; k++) {
+      const u = -L / 2 + 0.25 + ((L - 0.5) * k) / np;
+      for (const v of [-W / 2 + 0.3, W / 2 - 0.1]) bx(b, u, v, top, 0.14, EAVE - top, 0.14, COL.steel);
+    }
+    // casetilla crema con franja azul y torniquete, en el extremo de entrada
+    const cl = Math.min(2.2, L * 0.16);
+    bx(b, -L / 2 + cl / 2 + 0.15, W / 4, top, cl, 2.3, W / 2 - 0.1, CREAM);
+    bx(b, -L / 2 + cl / 2 + 0.15, W / 4, top, cl + 0.04, 0.22, W / 2 - 0.06, PLINTH);
+    bx(b, -L / 2 + cl / 2 + 0.15, W / 4, top + 2.1, cl + 0.06, 0.2, W / 2 - 0.04, BLUE);
+    bx(gb, -L / 2 + cl / 2 + 0.15, -0.04, top + 1.0, cl - 0.5, 0.8, 0.05, 0);
+    for (const v of [-W / 2 + 0.7, -W / 2 + 1.3]) bx(b, -L / 2 + cl + 0.6, v, top, 0.45, 1, 0.16, COL.gate);
+    // banca
+    bx(b, L * 0.12, W / 2 - 0.5, top + 0.45, Math.min(4, L - 5), 0.07, 0.45, COL.bench);
+    for (const e of [-1.6, 1.6]) bx(b, L * 0.12 + e, W / 2 - 0.5, top, 0.1, 0.45, 0.4, COL.steel);
+    // techo
+    const RW = W + 1.4;
+    gableRoof(b, rf, f, { L: L + 0.8, W: RW, y: EAVE, rise: RW * 0.17, lantern: L >= 10, col: RED });
+    for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 - (sd > 0 ? 0.1 : 0.3)), EAVE - 0.18, L + 0.2, 0.18, 0.12, COL.steel);
+    bx(gl, 0, 0, EAVE - 0.06, L - 1, 0.05, 0.22, '#fff1c8');
+    this.nameSigns(g, s, f, L / 2 + 0.46, Math.min(W + 0.9, 5.5), EAVE - 0.38);
+    this.busSolo(g, s, f, -(W / 2 + 1.6), 1, L);
+    return this.finish(g, b, gl, gb, rf);
+  }
+
+  // terminal: andenes largos con techo de lámina roja a cuatro aguas, lucernarios y columnas a los dos lados
+  terminal(s) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder(), rf = new Builder();
+    const f = this.frame(s), bx = f.bx, L = s.l, W = s.w;
+    const y = heightAt(s.x, s.z), top = y + CURB_H, EAVE = top + 3.6;
+    bx(b, 0, 0, y - 0.3, L, CURB_H + 0.3, W, COL.deck);
+    for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 - 0.2), top, L - 0.2, 0.02, 0.3, COL.edge);
+    const np = Math.max(2, Math.round(L / 6));
     for (let k = 0; k <= np; k++) {
       const u = -L / 2 + 0.4 + ((L - 0.8) * k) / np;
-      for (const v of T ? [-W / 2 + 0.5, W / 2 - 0.5] : [W / 2 - 0.25]) { const [x, z] = P(u, v); b.addGeometry(PRIM.cyl8, M(x, top + H / 2, z, 0.16, H, 0.16), COL.steel); }
+      for (const v of [-W / 2 + 0.5, W / 2 - 0.5]) bx(b, u, v, top, 0.2, EAVE - top, 0.2, COL.steel);
     }
-    if (T) {
-      const [x, z] = P(0, 0);
-      b.addGeometry(VAULT, M(x, top + H, z, L + 1, 1.2, W + 1.6, -s.a), COL.roof);
-      b.addGeometry(PRIM.box, M(x, top + H - 0.05, z, L + 1, 0.12, W + 1.6, -s.a), '#8f9aa1');
-      for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 + 0.75), top + H - 0.45, L + 1, 0.4, 0.1, col);
-    } else {
-      bx(b, 0, -0.3, top + H, L + 0.6, 0.12, W + 1.2, COL.roof);
-      bx(b, 0, -(W / 2 + 0.9), top + H - 0.25, L + 0.6, 0.35, 0.08, col);
-      // panel trasero de vidrio con zócalo, y banca
-      bx(b, 0, W / 2 - 0.12, top, L - 1, 0.5, 0.1, COL.wall);
-      bx(gb, 0, W / 2 - 0.12, top + 0.5, L - 1, 1.7, 0.05, 0);
-      bx(b, 0, W / 2 - 0.55, top + 0.45, Math.min(5, L - 3), 0.07, 0.5, COL.bench);
-      for (const e of [-2, 2]) bx(b, e, W / 2 - 0.55, top, 0.1, 0.45, 0.4, COL.steel);
+    for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 - 0.5), EAVE - 0.25, L, 0.25, 0.16, COL.steel);
+    // boletería crema en un extremo
+    bx(b, -L / 2 + 2, 0, top, 3, 2.5, 2.2, CREAM);
+    bx(b, -L / 2 + 2, 0, top, 3.04, 0.25, 2.24, PLINTH);
+    bx(b, -L / 2 + 2, 0, top + 2.3, 3.1, 0.22, 2.3, BLUE);
+    bx(gb, -L / 2 + 3.52, 0, top + 1, 0.05, 0.9, 1.6, 0);
+    for (let k = -1; k <= 1; k++) {
+      bx(b, k * L * 0.28 + 2, 0, top + 0.42, 3, 0.08, 0.6, COL.bench);
+      for (const e of [-1.2, 1.2]) bx(b, k * L * 0.28 + 2 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
     }
-    if (T) for (let k = -1; k <= 1; k++) {
-      bx(b, k * L * 0.28, 0, top + 0.42, 3, 0.08, 0.6, COL.bench);
-      for (const e of [-1.2, 1.2]) bx(b, k * L * 0.28 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
-    }
-    bx(gl, 0, 0, top + H - 0.15, L - 1, 0.06, 0.25, '#fff1c8');
-    // tótem con el nombre (de cara a la calle y a la vereda)
-    const lines = (s.ln || []).join(' · ');
-    const u0 = L / 2 + 0.7;
-    bx(b, u0, 0, top, 0.25, 3.2, 0.25, COL.steel);
-    for (const e of [-1, 1]) {
-      const sg = this.h.sign('METROVÍA ' + lines, 2.6, 1.1, { bg: col, sub: s.n });
-      const [x, z] = P(u0, e * 0.16);
-      this.h.put(sg, x, top + 2.7, z, -uz * e, ux * e);
-      g.add(sg);
-    }
-    if (T) {
-      const sg = this.h.sign(s.n.toUpperCase(), Math.min(L * 0.8, 4 + s.n.length * 0.7), 1.4, { bg: '#1f6f8b' });
-      const [x, z] = P(0, -(W / 2 + 0.82));
-      this.h.put(sg, x, top + H - 0.2, z, uz, -ux);
-      g.add(sg);
-    }
+    const RW = W + 2.4;
+    gableRoof(b, rf, f, { L: L + 2, W: RW, y: EAVE, rise: RW * 0.2, hip: true, lantern: true, col: RED });
+    bx(gl, 0, 0, EAVE - 0.1, L - 2, 0.06, 0.3, '#fff1c8');
+    this.nameSigns(g, s, f, L / 2 + 0.3, Math.min(W + 1, 7), EAVE - 0.45);
+    return this.finish(g, b, gl, gb, rf);
+  }
+
+  finish(g, b, gl, gb, rf) {
     g.add(this.north.mesh(b));
-    g.add(new THREE.Mesh(gl.build(), glowMat));
-    const glass = new THREE.Mesh(gb.build(), glassMat);
-    glass.renderOrder = 2;
-    g.add(glass);
+    if (rf && !rf.empty) g.add(this.north.mesh(rf, roofMat()));
+    if (!gl.empty) g.add(new THREE.Mesh(gl.build(), glowMat));
+    if (!gb.empty) {
+      const glass = new THREE.Mesh(gb.build(), glassMat);
+      glass.renderOrder = 2;
+      g.add(glass);
+    }
     return g;
   }
 
+  // estación elevada (Troncales 1 a 3), como las de la Metrovía: andén alto de hormigón con rampa y barandas,
+  // paredes bajas color crema con zócalo, vidrio con parantes azules, puertas de vidrio con marco azul del lado
+  // de los buses, techo a dos aguas de lámina roja con lucernarios a lo largo y el cartel azul con el nombre
   station(s) {
-    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder();
-    const ux = Math.cos(s.a), uz = Math.sin(s.a), L = s.l, W = s.w;
+    if (/^aeropuerto$/i.test(s.n || '')) return this.airport(s);
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder(), rf = new Builder();
+    const f = this.frame(s), bx = f.bx, L = s.l, W = s.w;
     const y = heightAt(s.x, s.z);
-    const P = (u, v) => [s.x + u * ux - v * uz, s.z + u * uz + v * ux];
-    const bx = (bb, u, v, y0, l, hh, ww, col) => { const [x, z] = P(u, v); bb.addGeometry(PRIM.box, M(x, y0 + hh / 2, z, l, hh, ww, -s.a), col); };
-    const D = DECK_H, top = y + D, roofY = top + 3.1;
-    // andén: losa con borde amarillo (guía) del lado de las puertas
-    bx(b, 0, 0, y, L, D, W, COL.deck);
-    bx(b, 0, 0, top, L - 0.2, 0.04, W - 0.2, COL.floor);
+    const D = DECK_H, top = y + D, EAVE = top + 2.75;
     const doorSides = [];
     if (s.d & 1) doorSides.push(1);
     if (s.d & 2) doorSides.push(-1);
-    for (const sd of doorSides) bx(b, 0, sd * (W / 2 - 0.35), top + 0.04, L - 0.4, 0.02, 0.4, COL.edge);
-    // rampa con barandas en un extremo (en escalones bajos para no torcer la caja) y escalera en el otro
-    const RL = 7, RW = 2.2, steps = 7;
-    for (let k = 0; k < steps; k++) {
-      const hh = (D * (k + 1)) / (steps + 1), u = -L / 2 - RL + (RL / steps) * (k + 0.5);
-      bx(b, u, 0, y, RL / steps + 0.02, hh, RW, COL.ramp);
-    }
-    for (const v of [-RW / 2, RW / 2]) {
-      for (let k = 0; k <= 3; k++) bx(b, -L / 2 - RL + (RL / 3) * k, v, y, 0.08, 1 + (D * k) / 3, 0.08, COL.rail);
-      const [x0, z0] = P(-L / 2 - RL, v), [x1, z1] = P(-L / 2, v);
-      const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, rise = D;
-      b.addGeometry(PRIM.box, M(mx, y + 1 + rise / 2, mz, Math.hypot(RL, rise), 0.07, 0.07, -s.a, 0, Math.atan2(rise, RL)), COL.rail);
-    }
-    for (let k = 0; k < 4; k++) bx(b, L / 2 + 0.35 * (k + 0.5), 0, y, 0.36, D - (D / 4) * k, 1.8, COL.ramp);
+    this.deckAndRamp(b, f, s, y, D, doorSides);
     // boletería y torniquetes junto a la rampa
-    bx(b, -L / 2 + 1.6, -(W / 2 - 1), top, 2.4, 2.4, 1.4, COL.wall);
-    bx(gb, -L / 2 + 1.6, -(W / 2 - 1.75), top + 1.1, 1.8, 0.9, 0.05, 0);
-    for (let k = -1; k <= 1; k++) bx(b, -L / 2 + 3.6, k * 0.8 + 0.3, top, 0.5, 1, 0.18, COL.gate);
-    // paredes bajas, columnas y vidrio; las puertas quedan del lado de los buses
-    const doors = L >= 28 ? [-L / 4, 0, L / 4] : [-L / 6, L / 6];
-    const DW = 2.4;
+    bx(b, -L / 2 + 1.5, -(W / 2 - 0.95), top, 2.4, 2.4, 1.5, CREAM);
+    bx(b, -L / 2 + 1.5, -(W / 2 - 0.95), top, 2.44, 0.18, 1.54, PLINTH);
+    bx(b, -L / 2 + 1.5, -(W / 2 - 0.95), top + 2.25, 2.5, 0.18, 1.6, BLUE);
+    bx(gb, -L / 2 + 1.5, -(W / 2 - 1.72), top + 1.05, 1.7, 0.85, 0.05, 0);
+    for (let k = -1; k <= 1; k++) {
+      const v = k * 0.75 + 0.35;
+      bx(b, -L / 2 + 3.5, v, top, 0.5, 1, 0.16, COL.gate);
+      bx(b, -L / 2 + 3.5, v, top + 1, 0.54, 0.06, 0.2, BLUE);
+    }
+    // paredes y puertas
+    const doors = L >= 30 ? [-L / 4 + 1, L / 8, L / 2 - 5] : L >= 24 ? [-L / 6 + 1, L / 4] : [L / 6];
+    const DW = 2.3, WH = 1.0;
     for (const sd of [1, -1]) {
-      const open = doorSides.includes(sd);
-      // tramos de pared entre puertas
+      const open = doorSides.includes(sd), v = sd * (W / 2 - 0.08);
       const cuts = open ? doors.map((u) => [u - DW / 2, u + DW / 2]) : [];
       let u0 = -L / 2 + 0.1;
       const spans = [];
@@ -166,80 +226,258 @@ export class Metrovia {
       spans.push([u0, L / 2 - 0.1]);
       for (const [a, c] of spans) {
         if (c - a < 0.2) continue;
-        const um = (a + c) / 2, l = c - a, v = sd * (W / 2 - 0.08);
-        bx(b, um, v, top, l, 0.9, 0.14, COL.wall);
-        bx(gb, um, v, top + 0.9, l, 1.9, 0.06, 0);
-        bx(b, um, v, top + 2.8, l, 0.12, 0.16, COL.steel);
+        const um = (a + c) / 2, l = c - a;
+        bx(b, um, v, top, l, WH, 0.16, CREAM);
+        bx(b, um, v, top, l + 0.02, 0.14, 0.2, PLINTH);
+        bx(b, um, v, top + WH, l, 0.06, 0.22, BLUE);
+        bx(gb, um, v, top + WH, l, 1.45, 0.05, 0);
+        const nm = Math.max(1, Math.round(l / 1.5));
+        for (let k = 1; k < nm; k++) bx(b, a + (l * k) / nm, v, top + WH, 0.06, 1.45, 0.1, BLUE);
+        bx(b, um, v, top + WH + 1.45, l, 0.3, 0.18, CREAM);
       }
-      // puertas: marcos y hojas de vidrio corridas
       if (open) for (const u of doors) {
-        for (const e of [-DW / 2, DW / 2]) bx(b, u + e, sd * (W / 2 - 0.08), top, 0.12, 2.9, 0.18, COL.steel);
-        bx(b, u, sd * (W / 2 - 0.08), top + 2.6, DW, 0.3, 0.18, COL.band);
-        bx(gb, u - DW / 2 - 0.55, sd * (W / 2 - 0.25), top, 1.1, 2.5, 0.05, 0);
+        for (const e of [-DW / 2, DW / 2]) bx(b, u + e, v, top, 0.12, 2.75, 0.2, BLUE);
+        bx(b, u, v, top + 2.35, DW + 0.1, 0.4, 0.2, BLUE);
+        bx(gb, u - DW / 4, v - sd * 0.1, top, DW / 2 - 0.08, 2.3, 0.05, 0);
+        bx(gb, u + DW / 4, v - sd * 0.1, top, DW / 2 - 0.08, 2.3, 0.05, 0);
+        bx(b, u, v - sd * 0.1, top, 0.07, 2.3, 0.08, BLUE);
       }
     }
-    // extremos cerrados con vidrio (el de la rampa con su paso)
+    // extremos: el de la rampa abierto entre los torniquetes, el otro cerrado con vidrio
     for (const e of [-1, 1]) {
       const u = e * (L / 2 - 0.08);
       if (e < 0) {
-        for (const v of [-(W / 4 + RW / 4), W / 4 + RW / 4]) bx(gb, u, v, top + 0.9, 0.06, 1.9, W / 2 - RW / 2, 0);
-      } else bx(gb, u, 0, top + 0.9, 0.06, 1.9, W - 0.2, 0);
-      bx(b, u, 0, top + 2.8, 0.16, 0.12, W, COL.steel);
+        for (const v of [-(W / 4 + 0.6), W / 4 + 0.6]) { bx(b, u, v, top, 0.16, WH, W / 2 - 1.2, CREAM); bx(gb, u, v, top + WH, 0.05, 1.45, W / 2 - 1.2, 0); }
+      } else {
+        bx(b, u, 0, top, 0.16, WH, W - 0.2, CREAM);
+        bx(gb, u, 0, top + WH, 0.05, 1.45, W - 0.2, 0);
+        for (const v of [-W / 4, 0, W / 4]) bx(b, u, v, top + WH, 0.1, 1.45, 0.06, BLUE);
+      }
+      bx(b, u, 0, top + WH + 1.45, 0.18, 0.3, W, CREAM);
     }
-    // columnas que sostienen el techo
+    // columnas metálicas hasta el alero
     const nc = Math.max(2, Math.round(L / 6));
     for (let k = 0; k <= nc; k++) {
-      const u = -L / 2 + 0.3 + ((L - 0.6) * k) / nc;
-      for (const sd of [-1, 1]) {
-        const [x, z] = P(u, sd * (W / 2 + 0.25));
-        b.addGeometry(PRIM.cyl8, M(x, top + 1.55, z, 0.22, 3.1, 0.22), COL.steel);
-      }
+      const u = -L / 2 + 0.2 + ((L - 0.4) * k) / nc;
+      for (const sd of [-1, 1]) bx(b, u, sd * (W / 2 + 0.12), top, 0.18, EAVE - top, 0.18, COL.steel);
     }
-    // techo curvo con alero y franja de color
-    {
-      const [x, z] = P(0, 0);
-      b.addGeometry(VAULT, M(x, roofY, z, L + 1.4, 1.5, W + 2, -s.a), COL.roof);
-      b.addGeometry(PRIM.box, M(x, roofY - 0.05, z, L + 1.4, 0.12, W + 2, -s.a), '#8f9aa1');
-    }
-    // nervios transversales y lucernario a lo largo del techo
-    const nr = Math.max(3, Math.round(L / 3.2));
-    for (let k = 0; k <= nr; k++) {
-      const u = -L / 2 - 0.5 + ((L + 1) * k) / nr, [x, z] = P(u, 0);
-      b.addGeometry(VAULT, M(x, roofY + 0.02, z, 0.22, 1.56, W + 2.1, -s.a), COL.band);
-    }
-    bx(b, 0, 0, roofY + 0.72, L - 2, 0.06, 0.9, '#8cc7d6');
-    for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 + 1.02), roofY - 0.55, L + 1.4, 0.5, 0.1, sd > 0 ? COL.band : COL.band2);
-    // luz bajo el techo
-    bx(gl, 0, 0, roofY - 0.2, L - 1, 0.08, 0.3, '#fff1c8');
+    for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 + 0.12), EAVE - 0.22, L + 0.6, 0.22, 0.14, COL.steel);
+    // techo a dos aguas con lucernarios
+    const RW = W + 2.2;
+    gableRoof(b, rf, f, { L: L + 2.2, W: RW, y: EAVE, rise: RW * 0.18, lantern: true, col: RED });
+    bx(gl, 0, 0, EAVE - 0.08, L - 1, 0.06, 0.28, '#fff1c8');
     // bancas al centro
     for (let k = -1; k <= 1; k++) {
-      if (Math.abs(k * L * 0.25) > L / 2 - 3) continue;
+      if (Math.abs(k * L * 0.25) > L / 2 - 4) continue;
+      bx(b, k * L * 0.25 + 2, 0, top + 0.42, 2.4, 0.08, 0.6, COL.bench);
+      for (const e of [-1, 1]) bx(b, k * L * 0.25 + 2 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
+    }
+    this.nameSigns(g, s, f, L / 2 + 1.16, Math.min(W + 1.4, 7), EAVE - 0.42);
+    for (const sd of doorSides) this.busSolo(g, s, f, sd * (W / 2 + 1.7), sd, L);
+    return this.finish(g, b, gl, gb, rf);
+  }
+
+  // andén de hormigón con el borde amarillo de las puertas, rampa con barandas en un extremo y escalera en el otro
+  deckAndRamp(b, f, s, y, D, doorSides) {
+    const bx = f.bx, L = s.l, W = s.w, top = y + D;
+    bx(b, 0, 0, y, L, D, W, COL.deck);
+    bx(b, 0, 0, y, L + 0.04, 0.22, W + 0.04, '#8f897d');
+    bx(b, 0, 0, top, L - 0.2, 0.04, W - 0.2, COL.floor);
+    for (const sd of doorSides) bx(b, 0, sd * (W / 2 - 0.35), top + 0.04, L - 0.4, 0.02, 0.4, COL.edge);
+    const RL = 7, RW = 2.2, steps = 7;
+    for (let k = 0; k < steps; k++) {
+      const hh = (D * (k + 1)) / (steps + 1), u = -L / 2 - RL + (RL / steps) * (k + 0.5);
+      bx(b, u, 0, y, RL / steps + 0.02, hh, RW, COL.ramp);
+    }
+    for (const v of [-RW / 2, RW / 2]) {
+      for (let k = 0; k <= 4; k++) bx(b, -L / 2 - RL + (RL / 4) * k, v, y, 0.07, 1 + (D * k) / 4, 0.07, RAIL);
+      const [x0, z0] = f.P(-L / 2 - RL, v), [x1, z1] = f.P(-L / 2, v);
+      const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+      for (const hh of [1, 0.5]) b.addGeometry(PRIM.box, M(mx, y + hh + D / 2, mz, Math.hypot(RL, D), 0.06, 0.06, -s.a, 0, Math.atan2(D, RL)), RAIL);
+    }
+    for (let k = 0; k < 4; k++) bx(b, L / 2 + 0.35 * (k + 0.5), 0, y, 0.36, D - (D / 4) * k, 1.8, COL.ramp);
+    for (const v of [-0.95, 0.95]) {
+      bx(b, L / 2 + 1.4, v, y, 0.07, 1, 0.07, RAIL);
+      bx(b, L / 2 + 0.05, v, top, 0.07, 1, 0.07, RAIL);
+    }
+  }
+
+  // la parada Aeropuerto es distinta: un tubo blanco de techo curvo que baja en las puntas, vidrio verdoso
+  // con tirantes blancos en diagonal y puertas corredizas del lado de los buses
+  airport(s) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder();
+    const f = this.frame(s), bx = f.bx, L = s.l, W = s.w;
+    const y = heightAt(s.x, s.z), D = DECK_H, top = y + D;
+    const doorSides = [];
+    if (s.d & 1) doorSides.push(1);
+    if (s.d & 2) doorSides.push(-1);
+    this.deckAndRamp(b, f, s, y, D, doorSides);
+    const WHITE = '#eef1f2', SH = 3.7, SA = W / 2 + 0.8; // semiejes del casco: alto (desde el andén) y ancho
+    const edgeY = top + SH * Math.cos(AP_A), edgeV = SA * Math.sin(AP_A); // el casco llega hasta 64° desde arriba; debajo, vidrio
+    {
+      const [x, z] = f.P(0, 0);
+      b.addGeometry(AP_SHELL, M(x, top, z, L, SH * 2, SA * 2, -s.a), WHITE);
+      b.addGeometry(AP_SHELL_IN, M(x, top - 0.03, z, L, SH * 2, SA * 2, -s.a), '#d3d8da');
+      for (const e of [-1, 1]) {
+        const [cx, cz] = f.P(e * L / 2, 0);
+        b.addGeometry(AP_CAP, M(cx, top, cz, 5, SH * 2, SA * 2, -s.a + (e < 0 ? Math.PI : 0)), WHITE);
+        b.addGeometry(AP_CAP_IN, M(cx, top - 0.03, cz, 5, SH * 2, SA * 2, -s.a + (e < 0 ? Math.PI : 0)), '#d3d8da');
+      }
+    }
+    // vigas bajo el borde del casco y vidrio verdoso a los dos lados, con puertas del lado de los buses
+    const doors = L >= 30 ? [-L / 4, 0, L / 4] : [-L / 6, L / 6];
+    const DW = 2.4;
+    for (const sd of [1, -1]) {
+      const v = sd * (W / 2 - 0.08), open = doorSides.includes(sd);
+      bx(b, 0, sd * edgeV, edgeY - 0.25, L, 0.25, edgeV - W / 2 + 0.3, WHITE);
+      bx(b, 0, v, top, L - 0.2, 0.35, 0.14, '#cfd5d7');
+      bx(agb(this), 0, v, top + 0.35, L - 0.2, edgeY - top - 0.6, 0.05, 0);
+      const nb = Math.max(3, Math.round(L / 4));
+      for (let k = 0; k <= nb; k++) {
+        const u = -L / 2 + 0.1 + ((L - 0.2) * k) / nb;
+        bx(b, u, v, top, 0.16, edgeY - top, 0.18, WHITE);
+        if (k < nb) {
+          const u1 = -L / 2 + 0.1 + ((L - 0.2) * (k + 1)) / nb, du = u1 - u, dh = edgeY - top - 0.5;
+          if (open && doors.some((d) => Math.abs(d - (u + u1) / 2) < du / 2 + 0.2)) continue;
+          const [x, z] = f.P((u + u1) / 2, v + sd * 0.05);
+          const ang = (k % 2 ? 1 : -1) * Math.atan2(dh, du);
+          b.addGeometry(PRIM.box, M(x, top + 0.35 + dh / 2, z, Math.hypot(du, dh), 0.1, 0.08, -s.a, 0, ang), WHITE);
+        }
+      }
+      if (open) for (const u of doors) {
+        bx(b, u, v, top + 2.35, DW + 0.2, 0.3, 0.2, '#2a8a74');
+        for (const e of [-DW / 2, DW / 2]) bx(b, u + e, v, top, 0.12, 2.65, 0.2, WHITE);
+      }
+    }
+    bx(gl, 0, 0, edgeY + 0.8, L - 2, 0.06, 0.3, '#fff1c8');
+    for (let k = -1; k <= 1; k++) {
       bx(b, k * L * 0.25 + 2, 0, top + 0.42, 2.4, 0.08, 0.6, COL.bench);
       for (const e of [-1, 1]) bx(b, k * L * 0.25 + 2 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
     }
     g.add(this.north.mesh(b));
     g.add(new THREE.Mesh(gl.build(), glowMat));
-    const glass = new THREE.Mesh(gb.build(), glassMat);
+    const glass = new THREE.Mesh(this._agb.build(), apGlassMat);
     glass.renderOrder = 2;
     g.add(glass);
-    // carteles: METROVÍA y el nombre de la estación, a la vista en los dos extremos y sobre el techo
-    const name = s.n || 'Metrovía';
-    for (const e of [-1, 1]) {
-      const sg = this.h.sign('METROVÍA', 5.2, 1.3, { bg: '#1f6f8b', sub: name });
-      const [x, z] = P(e * (L / 2 + 0.75), 0);
-      this.h.put(sg, x, roofY + 0.2, z, e * ux, e * uz);
-      g.add(sg);
-    }
-    {
-      const top2 = this.h.sign(name, Math.min(L * 0.8, 3 + name.length * 0.9), 1.5, { bg: '', fg: '#1f6f8b' });
-      const hold = new THREE.Group();
-      const [x, z] = P(0, 0);
-      hold.position.set(x, roofY + 0.78, z);
-      hold.rotation.y = -s.a;
-      top2.rotation.x = -Math.PI / 2;
-      hold.add(top2);
-      g.add(hold);
-    }
+    this._agb = null;
+    this.nameSigns(g, s, f, L / 2 + 2.6, W, edgeY - 0.1);
+    for (const sd of doorSides) this.busSolo(g, s, f, sd * (W / 2 + 1.7), sd, L);
     return g;
   }
+}
+
+// vidrio verdoso de la parada Aeropuerto (un Builder por estación)
+function agb(m) { if (!m._agb) m._agb = new Builder(); return m._agb; }
+
+// ---------------------------------------------------------------------------------------------
+// techo a dos aguas (o a cuatro, hip) de lámina ondulada: pendientes con las ondas hacia el alero,
+// cielo raso, tímpanos, cumbrera y lucernarios elevados a lo largo de la cumbrera
+// ---------------------------------------------------------------------------------------------
+const RIB = 0.42; // separación de las ondas de la lámina (m)
+function gableRoof(b, rf, f, o) {
+  const { L, W, y, rise, col } = o, hl = L / 2, hw = W / 2, top = y + rise;
+  const ridge = o.hip ? Math.max(0.5, hl - hw * 0.95) : hl;
+  for (const sd of [-1, 1]) {
+    const pts = [[-hl, y, sd * hw], [hl, y, sd * hw], [ridge, top, 0], [-ridge, top, 0]];
+    lquad(rf, f, pts, col, [0, 1, sd * 0.6], [[-hl / RIB, 0], [hl / RIB, 0], [ridge / RIB, 1], [-ridge / RIB, 1]]);
+    lquad(b, f, pts.map(([u, yy, v]) => [u, yy - 0.06, v]), SOFFIT, [0, -1, 0]);
+    // canal del alero
+    f.bx(b, 0, sd * (hw - 0.05), y - 0.16, L, 0.16, 0.1, col === RED ? RED_D : col);
+  }
+  for (const e of [-1, 1]) {
+    if (o.hip) {
+      const pts = [[e * hl, y, -hw], [e * hl, y, hw], [e * ridge, top, 0]];
+      lquad(rf, f, pts, col, [e * 0.6, 1, 0], [[-hw / RIB, 0], [hw / RIB, 0], [0, 1]]);
+      lquad(b, f, pts.map(([u, yy, v]) => [u, yy - 0.06, v]), SOFFIT, [0, -1, 0]);
+    } else {
+      const pts = [[e * hl, y - 0.16, -hw], [e * hl, y - 0.16, hw], [e * hl, top, 0]];
+      lquad(b, f, pts, col === RED ? RED_D : col, [e, 0, 0]);
+      lquad(b, f, pts.map(([u, yy, v]) => [u - e * 0.05, yy, v]), SOFFIT, [-e, 0, 0]);
+    }
+  }
+  // cumbrera
+  f.bx(rf, 0, 0, top - 0.06, ridge * 2 + 0.1, 0.12, 0.24, col === RED ? RED_D : col);
+  if (!o.lantern) return;
+  // lucernarios: tramos de techito elevado sobre la cumbrera, con persianas oscuras debajo
+  const run = ridge * 2 - 1.2;
+  if (run < 3) return;
+  const n = Math.max(1, Math.round(run / 9)), seg = run / n, wl = Math.min(2, W * 0.3), rl = rise * (wl / W), yl = top + 0.38;
+  for (let k = 0; k < n; k++) {
+    const uc = -run / 2 + seg * (k + 0.5), ls = seg - (n > 1 ? 1.4 : 0.4);
+    const lf = { ...f, P: (u, v) => f.P(u + uc, v), bx: (bb, u, v, y0, l, hh, ww, c) => f.bx(bb, u + uc, v, y0, l, hh, ww, c) };
+    gableRoof(b, rf, lf, { L: ls, W: wl, y: yl, rise: rl, col });
+    for (const sd of [-1, 1]) f.bx(b, uc, sd * (wl / 2 - 0.25), top - 0.2, ls - 0.3, yl - top + 0.15, 0.05, '#3d4a50');
+    for (const e of [-1, 1]) f.bx(b, uc + e * (ls / 2 - 0.25), 0, top - 0.2, 0.05, yl - top + 0.15, wl - 0.5, '#3d4a50');
+  }
+}
+
+// cuadrilátero (o triángulo) en coordenadas locales [u, y, v], de cara a `hint`; uv opcional por vértice
+const _k = new THREE.Color();
+function lquad(b, f, pts, col, hint, uvs) {
+  const w = pts.map(([u, yy, v]) => { const [x, z] = f.P(u, v); return [x, yy, z]; });
+  const a = w[0], p1 = w[1], d = w[w.length - 1];
+  const ex = p1[0] - a[0], ey = p1[1] - a[1], ez = p1[2] - a[2], fx = d[0] - a[0], fy = d[1] - a[1], fz = d[2] - a[2];
+  let nx = ey * fz - ez * fy, ny = ez * fx - ex * fz, nz = ex * fy - ey * fx;
+  const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+  const h = f.dir(...hint);
+  const flip = nx * h[0] + ny * h[1] + nz * h[2] < 0;
+  if (flip) { nx = -nx; ny = -ny; nz = -nz; }
+  const c = _k.set(col);
+  const id = w.map((p, i) => b.vert(p[0], p[1], p[2], nx, ny, nz, c, uvs ? uvs[i][0] : undefined, uvs ? uvs[i][1] : undefined));
+  if (id.length === 3) { if (flip) b.tri(id[0], id[2], id[1]); else b.tri(id[0], id[1], id[2]); }
+  else if (flip) b.idx.push(id[0], id[3], id[2], id[0], id[2], id[1]);
+  else b.idx.push(id[0], id[1], id[2], id[0], id[2], id[3]);
+}
+
+// barandas de tubo: postes cada metro y medio y dos pasamanos, en tramos [u0, v0, u1, v1]
+function rails(b, f, y, spans, H) {
+  for (const [u0, v0, u1, v1] of spans) {
+    const l = Math.hypot(u1 - u0, v1 - v0), n = Math.max(1, Math.round(l / 1.5));
+    for (let k = 0; k <= n; k++) { const t = k / n; f.bx(b, u0 + (u1 - u0) * t, v0 + (v1 - v0) * t, y, 0.06, H, 0.06, RAIL); }
+    const [x, z] = f.P((u0 + u1) / 2, (v0 + v1) / 2), ang = Math.atan2(v1 - v0, u1 - u0);
+    for (const hh of [H, H * 0.5, 0.12]) b.addGeometry(PRIM.box, M(x, y + hh, z, l, 0.05, 0.05, -(f.a + ang)), RAIL);
+  }
+}
+
+// lámina ondulada: franjas claras y oscuras que se repiten (multiplican el color de cada vértice)
+let _roofMat = null;
+function roofMat() {
+  if (_roofMat) return _roofMat;
+  let map = null;
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 4;
+    const gc = c.getContext('2d');
+    const gr = gc.createLinearGradient(0, 0, 32, 0);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.4, '#eeeeee'); gr.addColorStop(0.62, '#a4a4a4'); gr.addColorStop(0.8, '#d6d6d6'); gr.addColorStop(1, '#ffffff');
+    gc.fillStyle = gr; gc.fillRect(0, 0, 32, 4);
+    map = new THREE.CanvasTexture(c);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+  }
+  _roofMat = new THREE.MeshLambertMaterial({ vertexColors: true, map });
+  return _roofMat;
+}
+
+// «BUS SOLO» con su flecha, en blanco sobre fondo transparente (se lee al llegar a la parada)
+let _busSolo;
+function busSoloMat() {
+  if (_busSolo !== undefined) return _busSolo;
+  if (typeof document === 'undefined') return (_busSolo = null);
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 640;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f1efe6';
+  g.beginPath(); g.moveTo(128, 12); g.lineTo(178, 92); g.lineTo(146, 92); g.lineTo(146, 190); g.lineTo(110, 190); g.lineTo(110, 92); g.lineTo(78, 92); g.closePath(); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 118px system-ui, -apple-system, Helvetica, Arial, sans-serif';
+  // letras altas y angostas, como las pintadas en la calzada
+  g.save(); g.translate(128, 330); g.scale(0.78, 1.5); g.fillText('BUS', 0, 0); g.restore();
+  g.save(); g.translate(128, 530); g.scale(0.6, 1.5); g.fillText('SOLO', 0, 0); g.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  _busSolo = new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
+  return _busSolo;
 }
