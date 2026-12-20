@@ -149,7 +149,7 @@ for (const size of ['pc', 'tel']) {
     await waitFor(page, () => window.__gye.world.pending === 0 && window.__gye.landmarks.north.sites.filter((s) => s.key.startsWith('ce-estcasas-')).some((s) => s.obj), 60000);
     await page.waitForTimeout(3000);
     const e = await page.evaluate(() => { const i = window.__gye.landmarks.info, f = (k) => i.find((q) => q.key === k); return [f('ce-urb-estribor'), f('ce-estsocial')].map((q) => q && [q.x, q.z]); });
-    if (e[0]) fs.writeFileSync(`${out}/${size}-vista-estribor.png`, await view(page, null, 0.9, 0.85, 1, [e[0][0], 0, e[0][1], 650]));
+    if (e[0]) fs.writeFileSync(`${out}/${size}-vista-estribor.png`, await view(page, null, 0.9, 0.62, 1, [e[0][0], 0, e[0][1], 330]));
     if (e[1]) fs.writeFileSync(`${out}/${size}-vista-estribor-casas.png`, await view(page, null, 2.2, 0.32, 1, [e[1][0] - 60, 4, e[1][1] + 20, 110]));
     const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
