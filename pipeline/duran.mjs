@@ -80,8 +80,22 @@ export function duranNoFill({ ways, wayRing, pointInRing }) {
   return (x, z) => inDu(x, z) && lots.some((l) => x >= l.a && x <= l.c && z >= l.b && z <= l.d && pointInRing(x, z, l.r));
 }
 
+// las calles de servicio y los pasillos que OSM dibuja dentro de los mercados y el Municipio (que son sólidos): no se
+// dibujan ni llevan tráfico
+export function duranRoofed({ ways, wayRing, pointInRing }) {
+  const rings = [];
+  for (const k of ['cesar1', 'cesar2', 'manuelas', 'municipio']) {
+    const w = ways.get(LOTS[k][0]);
+    if (w && closed(w)) { const r = wayRing(w); if (r && r.length > 2) rings.push(r); }
+  }
+  // un tramo cuenta como de adentro si casi todos sus puntos caen dentro de un mismo contorno
+  return (pts, type) => !/^(trunk|primary|secondary|tertiary)/.test(type) && pts.length > 1 &&
+    rings.some((r) => pts.filter(([x, z]) => pointInRing(x, z, r)).length >= Math.max(2, pts.length - 1));
+}
+
 export function duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 }) {
   const S = { hide: [], notes: [], aprox: [], spots: {}, rails: [], ferro: [], lineal: [] };
+  const roofed = []; // los contornos de los mercados y el Municipio (ningún ?en= cae adentro)
   const R2 = (v) => Math.round(v * 100) / 100;
   const all = [...ways.values()].filter((w) => w.tags);
   const ringOf = (w) => { const r = w && closed(w) ? wayRing(w) : null; return r && r.length > 2 ? r : null; };
@@ -111,12 +125,15 @@ export function duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadS
   };
   const drive = roadSegs.filter((s) => s.drive && !s.bridge && inDu((s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2));
   const nearRoad = (x, z, re, maxD = 400, test = () => true) => {
+    // nunca un punto dentro de un edificio hecho a mano (los mercados, el Municipio)
+    const avoid = roofed.length ? roofed : null;
     let best = null;
     for (const s of drive) {
       if (re && !re.test(s.name)) continue;
       if (!test(s)) continue;
       if (Math.abs(s.a[0] - x) > maxD + 300 || Math.abs(s.a[1] - z) > maxD + 300) continue;
       const [d, px, pz] = segDist(x, z, s);
+      if (avoid && avoid.some((r) => pointInRing(px, pz, r))) continue;
       if (d <= maxD && (!best || d < best.d)) best = { d, px, pz, s };
     }
     return best;
@@ -311,6 +328,7 @@ export function duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadS
     if (r) {
       const f = frontOf(r, /^Loja$/i);
       S.municipio = { p: flat(r), c: centroid(r).map(r1), f, a: Math.round(area(r)) };
+      roofed.push(r);
       hideIn(r);
       spotNear('municipio', ...centroid(r), /^Loja$/i, 150);
     } else S.notes.push('el Municipio de Durán: no está en los datos de OSM');
@@ -319,6 +337,7 @@ export function duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadS
     const rs = ['cesar1', 'cesar2'].map(lot).filter(Boolean);
     if (rs.length) {
       S.cesar = rs.map((r) => ({ p: flat(r), c: centroid(r).map(r1), f: frontOf(r), a: Math.round(area(r)) }));
+      roofed.push(...rs);
       for (const r of rs) hideIn(r);
       spotNear('cesar', ...centroid(rs[0]), null, 150);
     } else S.notes.push('el Antiguo Mercado César Yánez: no está en los datos de OSM');
@@ -327,6 +346,7 @@ export function duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadS
     const r = lot('manuelas');
     if (r) {
       S.manuelas = { p: flat(r), c: centroid(r).map(r1), f: frontOf(r), a: Math.round(area(r)) };
+      roofed.push(r);
       hideIn(r);
       spotNear('manuelas', ...centroid(r), null, 150);
     } else S.notes.push('el Mercado Las Manuelas: no está en los datos de OSM');

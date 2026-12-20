@@ -29,7 +29,7 @@ import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
 import { lajoya, lajoyaRings, lajoyaNoFill, LAJOYA_BOX } from './lajoya.mjs';
 import { villaclub, villaclubRings, villaclubNoFill, VILLACLUB_BOX } from './villaclub.mjs';
 import { viadaule, viadauleRings, viadauleNoFill, laRoca, vdNewArea, CS_BOX } from './viadaule.mjs';
-import { duran, duranNoFill, duranLow } from './duran.mjs';
+import { duran, duranNoFill, duranLow, duranRoofed } from './duran.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -323,6 +323,7 @@ for (const c of campusRings) {
 const roadSegs = []; // para la grilla
 const wayRoads = new Map(); // id de la vía -> sus tramos en los chunks (para marcar los pasos elevados)
 const tunnels = [];
+const duRoofed = duranRoofed({ ways, wayRing, pointInRing });
 for (const w of ways.values()) {
   const t = w.tags;
   if (!t) continue;
@@ -332,6 +333,8 @@ for (const w of ways.values()) {
   const width = t.width && !isNaN(parseFloat(t.width)) ? Math.min(type === 'runway' ? 60 : 30, parseFloat(t.width)) : ROAD_W[type];
   const drive = DRIVABLE.has(type);
   const pts = w.nodes.map(P);
+  // los pasillos y calles de servicio dentro de los mercados y el Municipio de Durán (sólidos): fuera
+  if (duRoofed(pts.filter(Boolean), type)) continue;
   const tunnel = t.tunnel && t.tunnel !== 'no';
   if (tunnel) {
     // solo los túneles de verdad (los del cerro); van al grafo para el tráfico pero el juego los dibuja aparte

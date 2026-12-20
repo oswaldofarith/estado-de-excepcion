@@ -245,14 +245,18 @@ export class Duran {
   deck(b, p, y, cols, opts = {}) {
     const f = frame(p), step = opts.step || 2.6, cell = opts.cell || 9, R = rng(opts.seed || 5);
     for (let u = -f.L / 2 + step / 2, i = 0; u < f.L / 2; u += step, i++) {
-      for (let v = -f.D / 2 + cell / 2; v < f.D / 2 + cell / 2; v += cell) {
-        const [x, z] = f.F(u, v);
-        if (!pointIn(x, z, p)) continue;
-        let col = cols[i % cols.length];
-        if (opts.sky && i % opts.sky === Math.floor(opts.sky / 2)) col = '#9cc7de';
-        if (opts.rust && R() < opts.rust) col = ['#9a5b34', '#7d4a2c', '#a8754a'][Math.floor(R() * 3)];
-        b.addGeometry(PRIM.box, M(x, y + 0.06, z, step - 0.12, 0.12, cell + 0.02, -f.a), col);
-      }
+      let col = cols[i % cols.length];
+      if (opts.sky && i % opts.sky === Math.floor(opts.sky / 2)) col = opts.skyCol || '#a9c9da';
+      // una plancha va solo si sus cuatro esquinas caen dentro; si no, se prueba con la mitad (hasta 1/4)
+      const put = (v, len, depth) => {
+        const ok = [[-1, -1], [1, -1], [1, 1], [-1, 1]].every(([a, c]) => pointIn(...f.F(u + (a * step) / 2, v + (c * len) / 2), p));
+        if (ok) {
+          const [x, z] = f.F(u, v);
+          const c = opts.rust && R() < opts.rust ? ['#9a5b34', '#7d4a2c', '#a8754a'][Math.floor(R() * 3)] : col;
+          b.addGeometry(PRIM.box, M(x, y + 0.06, z, step - 0.12, 0.12, len + 0.02, -f.a), c);
+        } else if (depth < 2) { put(v - len / 4, len / 2, depth + 1); put(v + len / 4, len / 2, depth + 1); }
+      };
+      for (let v = -f.D / 2 + cell / 2; v < f.D / 2 + cell / 2; v += cell) put(v, cell, 0);
     }
     return f;
   }
@@ -568,7 +572,7 @@ export class Duran {
       for (let u = 2; u < s.L - 1; u += 4) b.addGeometry(PRIM.box, M(s.x1 + ux * u + s.nx * 0.14, y + 4.4, s.z1 + uz * u + s.nz * 0.14, 0.14, 8.6, 0.14, -s.a), '#e7e3da');
     }
     // el techo metálico de dos aguas sobre la azotea, y los equipos del aire acondicionado
-    const f = this.deck(b, shrink(p, 1.2), y + H, ['#c3ccd2', '#aeb9c0'], { step: 2.4, cell: 10, sky: 6, seed: 53 });
+    const f = this.deck(b, p, y + H, ['#c3ccd2', '#b8c2c9'], { step: 2.4, cell: 10, sky: 8, seed: 53 });
     for (const s of [-1, 1]) for (let k = -2; k <= 2; k += 2) { const [x, z] = f.F(k * f.L * 0.15, s * f.D * 0.42); b.addGeometry(PRIM.box, M(x, y + H + 0.5, z, 2, 1, 1.4, -f.a), '#d5d8da'); }
     // la entrada principal hacia la calle con el letrero
     const F = sideToward(p, Ma.f[0], Ma.f[1]);
