@@ -16,7 +16,7 @@ let fails = 0;
 const check = (size, name, ok, extra = '') => { results.push({ size, name, ok, extra }); if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`); };
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 // vistas fijas (x, altura sobre el suelo, z), sacadas del marco de centenario.js
-const VIEWS = [{"name":"frente","eye":[-417.5,4,-181.6],"look":[-473.2,13,-204.8]},{"name":"columna","eye":[-449.2,12,-208],"look":[-473.2,16,-204.8]},{"name":"cima","eye":[-463.1,25,-207],"look":[-473.2,25,-204.8]},{"name":"base","eye":[-463.1,3,-193.4],"look":[-473.2,4,-204.8]},{"name":"aerea","eye":[-410.4,70,-102.1],"look":[-476.1,0,-195.2]},{"name":"aurigas","eye":[-379.2,4,-180.4],"look":[-397.4,3.5,-185.9]},{"name":"auriga","eye":[-383.8,4,-196.4],"look":[-394.8,4,-196.2]},{"name":"cronos","eye":[-535.8,3.5,-239.5],"look":[-525.3,3.5,-234.2]},{"name":"hermes","eye":[-466.7,3.5,-291.7],"look":[-468.7,3.5,-279.8]},{"name":"aplicadas","eye":[-474.6,3.5,-90.2],"look":[-473.5,3.5,-101.2]},{"name":"fuente","eye":[-504.6,4,-149.6],"look":[-522.3,1.5,-141.2]},{"name":"paseo","eye":[-424.8,2,-192.2],"look":[-473.2,10,-204.8]}];
+const VIEWS = [{"name":"frente","eye":[-416.7,4,-191.4],"look":[-473.2,13,-204.8]},{"name":"columna","eye":[-449.2,12,-208],"look":[-473.2,16,-204.8]},{"name":"cima","eye":[-463.1,25,-207],"look":[-473.2,25,-204.8]},{"name":"base","eye":[-463.1,3,-193.4],"look":[-473.2,4,-204.8]},{"name":"aerea","eye":[-410.4,70,-102.1],"look":[-476.1,0,-195.2]},{"name":"aurigas","eye":[-379.2,4,-180.4],"look":[-397.4,3.5,-185.9]},{"name":"auriga","eye":[-388.3,4.5,-188.4],"look":[-397.4,4.5,-185.9]},{"name":"cronos","eye":[-535.8,3.5,-239.5],"look":[-525.3,3.5,-234.2]},{"name":"hermes","eye":[-466.7,3.5,-291.7],"look":[-468.7,3.5,-279.8]},{"name":"aplicadas","eye":[-474.6,3.5,-90.2],"look":[-473.5,3.5,-101.2]},{"name":"fuente","eye":[-504.6,4,-149.6],"look":[-522.3,1.5,-141.2]},{"name":"paseo","eye":[-424.8,2,-192.2],"look":[-473.2,10,-204.8]}];
 async function shot(page, V) {
   const data = await page.evaluate((V) => {
     const g = window.__gye, s = g.landmarks.north.sites.find((q) => q.key === 'centenario');
@@ -60,7 +60,7 @@ for (const size of ['pc', 'tel']) {
     let tris = 0; if (s && s.obj) s.obj.traverse((m) => { if (m.isMesh && m.geometry.index) tris += m.geometry.index.count / 3; });
     return { r, tris, blocked: typeof g.world.blocked === 'function' ? g.world.blocked(g.landmarks.info.find((x) => x.key === 'centenario').x, g.landmarks.info.find((x) => x.key === 'centenario').z) : null };
   });
-  for (const [k, v] of Object.entries(info.r)) check(size, 'está en el mapa: ' + k, v && v.d < 160, v ? `${v.name} a ${v.d.toFixed(0)} m del jugador` : '');
+  for (const [k, v] of Object.entries(info.r)) check(size, 'está en el mapa: ' + k, v && v.d < (k === 'centenario' || k === 'proceres' ? 60 : 140), v ? `${v.name} a ${v.d.toFixed(0)} m del jugador` : '');
   results.push({ size, name: 'triángulos del parque', ok: true, extra: String(Math.round(info.tris)) });
   await page.screenshot({ path: `${out}/${size}-juego.png` });
   for (const V of VIEWS) if (!tel || ['frente', 'columna', 'aurigas', 'aerea'].includes(V.name)) fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V));

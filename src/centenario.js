@@ -101,6 +101,15 @@ export class Centenario {
     lm.pos.hermes = start(-6.5, 56);
     lm.pos.artesaplicadas = lm.pos.aplicadas = start(13, -78);
     lm.pos.fuenteleones = lm.pos.fuentedelosleones = start(-12, -60);
+    // y el punto exacto donde aparece el personaje, mirando lo que vino a ver (el carro queda en la calle más cercana)
+    lm.exact = lm.exact || {};
+    const ex = (keys, at, look) => { const [x, z] = P(...at), [fx, fz] = P(...look); for (const k of keys) lm.exact[k] = { x, z, face: { x: fx, z: fz } }; };
+    ex(['centenario', 'parquecentenario', 'proceres', 'columna', 'columnadelosproceres'], [40, 2.6], [0, 0]);
+    ex(['aurigas', 'losaurigas'], [87, 4.2], [0, 0]);
+    ex(['cronos'], [-63, 9.5], [SITES.cronos.u, SITES.cronos.v]);
+    ex(['hermes'], [-15, 82], [SITES.hermes.u, SITES.hermes.v]);
+    ex(['artesaplicadas', 'aplicadas'], [33, -106], [SITES.aplicadas.u, SITES.aplicadas.v]);
+    ex(['fuenteleones', 'fuentedelosleones'], [-12, -60], [FUENTE.u, FUENTE.v]);
   }
 
   build() {
@@ -389,20 +398,23 @@ export class Centenario {
     S.ell([0, y2 + 0.05, 0], [2.3, 0.3, 2.3], COL.blanco, [0, 0, 0], PRIM.cyl16);
     { const cg = new THREE.CylinderGeometry(0.5, 0.33, 1, 16); S.ell([0, y2 + 0.7, 0], [3.4, 1.0, 3.4], COL.blanco, [0, 0, 0], cg); cg.dispose(); }
     bx([0, y2 + 1.42, 0], [3.5, 0.45, 3.5], COL.blanco);
-    // la joven arrodillada y el Ícaro en el capitel
+    // la joven arrodillada y el Ícaro en las esquinas del ábaco del capitel, mirando hacia afuera
+    const yA = y2 + 1.65;
     for (const s of [-1, 1]) {
-      const p = S.p(0, 0, s * 1.8), d = S.d(0, 0, s);
+      const p = S.p(-1.25, 0, s * 1.25), d = S.d(-0.6, 0, s);
       const SF = new Sculpt(b, p.x, p.z, [d.x, d.z], 7 + s);
       if (s < 0) {
-        // la joven arrodillada
-        SF.ell([0.05, y2 + 0.72, 0], [0.42, 0.5, 0.5], COL.bronce3, [0, 0, 0], G);
-        SF.ell([0.12, y2 + 1.1, 0], [0.3, 0.5, 0.36], COL.bronce3, [0, 0, 0], G);
-        SF.ell([0.18, y2 + 1.42, 0], [0.18, 0.2, 0.17], COL.bronce3, [0, 0, 0], G);
+        // la joven arrodillada, con las manos juntas
+        SF.ell([-0.1, yA + 0.22, 0], [0.5, 0.36, 0.48], COL.bronce3, [0, 0, 0], G);
+        SF.ell([0.05, yA + 0.62, 0], [0.32, 0.6, 0.4], COL.bronce3, [0, -0.15, 0], G);
+        SF.ell([0.12, yA + 1.02, 0], [0.2, 0.23, 0.19], COL.bronce3, [0, 0, 0], G);
+        SF.ell([0.24, yA + 0.72, 0], [0.16, 0.24, 0.14], COL.bronce2, [0, 0, 0], G);
       } else {
-        // Ícaro con las alas abiertas
-        SF.ell([0.1, y2 + 1.05, 0], [0.3, 0.7, 0.32], COL.bronce3, [0, 0, 0], G);
-        SF.ell([0.14, y2 + 1.46, 0], [0.17, 0.19, 0.17], COL.bronce3, [0, 0, 0], G);
-        for (const w of [-1, 1]) SF.ell([-0.1, y2 + 1.25, w * 0.55], [0.12, 0.55, 0.9], COL.bronce2, [0, 0, w * 0.5], G);
+        // Ícaro de pie con las alas abiertas
+        SF.seg([0, yA + 0.05, 0], [0, yA + 0.7, 0], 0.16, COL.bronce3, G);
+        SF.ell([0.02, yA + 0.95, 0], [0.3, 0.5, 0.36], COL.bronce3, [0, 0, 0], G);
+        SF.ell([0.04, yA + 1.3, 0], [0.18, 0.2, 0.18], COL.bronce3, [0, 0, 0], G);
+        for (const w of [-1, 1]) SF.seg([-0.08, yA + 1.12, w * 0.15], [-0.2, yA + 1.55, w * 0.85], 0.16, COL.bronce2, G, 0.25);
       }
     }
     // la Libertad con la antorcha y el cóndor, en la cima
@@ -421,62 +433,67 @@ export class Centenario {
         const was = S.b; S.b = gl; S.ell(T(0.06, 2.62, 0.26), [0.22 * K, 0.4 * K, 0.22 * K], '#ffb347', [0, 0, 0], PRIM.cone8); S.b = was;
       },
     });
-    // el cóndor que levanta el vuelo, a los pies de la Libertad, mirando al este
-    const cy = yT + 1.0;
-    S.ell([0.7, cy + 0.35, -0.55], [0.95, 0.55, 0.55], COL.bronce2, [0, 0.4, 0], G);
-    S.ell([1.15, cy + 0.72, -0.55], [0.32, 0.28, 0.28], COL.bronce3, [0, 0, 0], G);
-    S.ell([1.3, cy + 0.68, -0.55], [0.22, 0.08, 0.1], COL.bronce3, [0, -0.3, 0], G);
-    S.ell([1.0, cy + 0.58, -0.55], [0.36, 0.18, 0.4], '#9b8f78', [0, 0, 0], G);
-    for (const w of [-1, 1]) {
-      S.ell([0.5, cy + 0.95, -0.55 + w * 0.95], [0.75, 0.12, 1.5], COL.bronce2, [0, 0.3, w * 0.6], G);
-      S.ell([0.25, cy + 1.45, -0.55 + w * 1.6], [0.5, 0.1, 0.8], COL.bronce2, [0, 0.4, w * 0.9], G);
+    // el cóndor que levanta el vuelo, a los pies de la Libertad, mirando al este, con las alas abiertas
+    {
+      const cu = 0.75, cv = -0.1, cy = yT + 0.95;
+      S.seg([cu - 0.55, cy + 0.05, cv], [cu + 0.45, cy + 0.45, cv], 0.26, COL.bronce2, G);
+      S.seg([cu + 0.4, cy + 0.42, cv], [cu + 0.62, cy + 0.72, cv], 0.1, '#9b8f78', G);
+      S.ell([cu + 0.68, cy + 0.78, cv], [0.24, 0.22, 0.2], COL.bronce3, [0, 0, 0], G);
+      S.ell([cu + 0.84, cy + 0.74, cv], [0.18, 0.07, 0.08], COL.bronce3, [0, -0.4, 0], G);
+      // cada ala: el brazo pegado al cuerpo y la mano con las plumas largas, levantadas
+      for (const w of [-1, 1]) {
+        const sh = [cu + 0.15, cy + 0.36, cv + w * 0.16], el = [cu - 0.05, cy + 0.85, cv + w * 1.05], tip = [cu - 0.35, cy + 1.6, cv + w * 1.85];
+        S.seg(sh, el, 0.14, COL.bronce2, G, 0.35);
+        S.seg(el, tip, 0.12, COL.bronce2, G, 0.3);
+        for (let f = 0; f < 3; f++) S.seg([el[0] - 0.05 * f, el[1] + 0.15 * f, el[2] + w * 0.2 * f], [tip[0] - 0.25 - 0.1 * f, tip[1] - 0.25 + 0.05 * f, tip[2] + w * (0.05 + 0.12 * f)], 0.08, COL.bronce, G, 0.3);
+      }
+      // la cola
+      S.seg([cu - 0.5, cy + 0.05, cv], [cu - 0.95, cy - 0.1, cv], 0.12, COL.bronce2, G, 0.35);
     }
     // luces del monumento: reflectores en las gradas
     this.spots(S, gl, 7.6, 8, 0.38);
     // placas
-    const pE = S.p(3.56, 3.6, 0), pW = S.p(-3.56, 3.6, 0);
-    g.add(this.h.put(this.h.sign('A LOS PRÓCERES DE LA INDEPENDENCIA', 3.6, 0.62, { bg: '#5a4a32', fg: '#efe2bf', sub: '9 DE OCTUBRE DE 1820' }), pE.x + E[0] * 0.08, 3.6, pE.z + E[1] * 0.08, E[0], E[1]));
-    g.add(this.h.put(this.h.sign('GUAYAQUIL A SUS PRÓCERES', 3.6, 0.62, { bg: '#5a4a32', fg: '#efe2bf', sub: '1820 · 1918' }), pW.x - E[0] * 0.08, 3.6, pW.z - E[1] * 0.08, -E[0], -E[1]));
+    const pE = S.p(3.86, 7.5, 0), pW = S.p(-3.86, 7.5, 0);
+    g.add(this.h.put(this.h.sign('A LOS PRÓCERES DE LA INDEPENDENCIA · 9 DE OCTUBRE DE 1820', 5.4, 0.36, { bg: '#5a4a32', fg: '#efe2bf' }), pE.x + E[0] * 0.02, 7.5, pE.z + E[1] * 0.02, E[0], E[1]));
+    g.add(this.h.put(this.h.sign('GUAYAQUIL A SUS PRÓCERES · 1820 · 1918', 4.4, 0.36, { bg: '#5a4a32', fg: '#efe2bf' }), pW.x - E[0] * 0.02, 7.5, pW.z - E[1] * 0.02, -E[0], -E[1]));
   }
 
-  // ---------- caballo: plantilla de un caballo real (1,6 m a la cruz) que mira hacia u, escalada k veces ----------
-  // rear: ángulo con que se levanta sobre las patas de atrás
+  // ---------- caballo: plantilla de un caballo (1,6 m a la cruz) que mira hacia u, escalada k veces ----------
+  // rear: ángulo con que se encabrita, girando sobre las patas de atrás; devuelve la función que lleva un punto del
+  // caballo (u, y, v) al marco de la escultura
   horse(S, base, k, rear, col = COL.bronce, col2 = COL.bronce2) {
-    const G = this.G, [u0, y0, v0] = base, c = Math.cos(rear), s = Math.sin(rear), pu = -0.95;
-    // gira alrededor de las patas de atrás y escala
-    const H = (u, y, v) => { const du = u - pu; return [u0 + (pu + du * c - y * s) * k, y0 + (du * s + y * c) * k, v0 + v * k]; };
-    const E2 = (p, sz, cc = col, rot = [0, 0, 0]) => S.ell(H(...p), sz.map((q) => q * k), cc, [rot[0], rot[1] + rear, rot[2]], G);
-    const leg = (pts, r0, r1) => {
-      for (let i = 0; i + 1 < pts.length; i++) {
-        const r = (r0 + (r1 - r0) * (i / Math.max(1, pts.length - 2))) * k;
-        S.seg(pts[i], pts[i + 1], r, col, PRIM.cyl8);
-        if (i + 2 < pts.length) S.ell(pts[i + 1], [2 * r, 2 * r, 2 * r], col, [0, 0, 0], G);
-      }
-      const h = pts[pts.length - 1];
-      S.ell(h, [0.2 * k, 0.16 * k, 0.2 * k], col2, [0, 0, 0], G);
-    };
-    // cuerpo: grupa, barriga y pecho
-    E2([-0.75, 1.3, 0], [0.95, 0.78, 0.72]);
-    E2([0, 1.25, 0], [1.6, 0.72, 0.66]);
-    E2([0.72, 1.32, 0], [0.82, 0.8, 0.64]);
-    // cuello, cabeza y crin
-    E2([1.08, 1.78, 0], [0.5, 0.95, 0.42], col, [0, 0.75, 0]);
-    E2([1.42, 2.22, 0], [0.62, 0.3, 0.3], col, [0, -0.5, 0]);
-    E2([1.66, 2.04, 0], [0.24, 0.2, 0.22], col2);
-    for (const w of [-1, 1]) E2([1.26, 2.42, w * 0.08], [0.06, 0.16, 0.06], col2);
-    E2([0.95, 1.98, 0], [0.24, 0.85, 0.16], col2, [0, 0.75, 0]);
-    // cola
-    const t0 = H(-1.18, 1.5, 0), t1 = H(-1.45, 1.1, 0), t2 = [t1[0] - 0.15 * k, y0 + 0.5 * k, t1[2]];
-    S.seg(t0, t1, 0.1 * k, col2, PRIM.cyl8); S.seg(t1, t2, 0.09 * k, col2, PRIM.cyl8);
-    // patas de atrás: firmes en el suelo
+    const G = this.G, [u0, y0, v0] = base, c = Math.cos(rear), s = Math.sin(rear), pu = -0.95, py = 0.1;
+    const H = (u, y, v) => { const du = u - pu, dy = y - py; return [u0 + (pu + du * c - dy * s) * k, y0 + (py + du * s + dy * c) * k, v0 + v * k]; };
+    // pieza alargada entre dos puntos del caballo (un elipsoide), con radio r
+    const sg = (a, b, r, cc = col, geo = G) => S.seg(H(...a), H(...b), r * k, cc, geo);
+    const ball = (p, r, cc = col) => S.ell(H(...p), [2 * r * k, 2 * r * k, 2 * r * k], cc, [0, 0, 0], G);
+    // tronco: de la grupa al pecho, con la grupa y el pecho redondeados
+    sg([-0.95, 1.28, 0], [0.82, 1.3, 0], 0.34);
+    ball([-0.72, 1.3, 0], 0.37);
+    ball([0.62, 1.3, 0], 0.36);
+    ball([-0.05, 1.18, 0], 0.33);
+    // cuello hacia arriba y adelante, la cabeza hacia abajo
+    sg([0.7, 1.45, 0], [1.12, 2.15, 0], 0.22);
+    sg([1.1, 2.22, 0], [1.5, 1.92, 0], 0.13);
+    ball([1.12, 2.2, 0], 0.15);
+    ball([1.52, 1.9, 0], 0.09, col2);
+    for (const w of [-1, 1]) sg([1.06, 2.32, w * 0.07], [1.0, 2.46, w * 0.08], 0.03, col2, PRIM.cyl6);
+    // la crin a lo largo del cuello
+    sg([0.62, 1.62, 0], [1.02, 2.34, 0], 0.07, col2);
+    // la cola, suelta hacia atrás y abajo
+    sg([-1.25, 1.42, 0], [-1.42, 1.02, 0], 0.08, col2);
+    // patas de atrás: firmes en el pedestal (en el marco de la escultura, sin girar)
     for (const w of [-1, 1]) {
-      const hip = H(-0.85, 1.15, w * 0.24), hock = [u0 + (pu - 0.25) * k, y0 + 0.55 * k, v0 + w * 0.24 * k], hoof = [u0 + (pu + 0.05) * k, y0 + 0.08 * k, v0 + w * 0.24 * k];
-      leg([hip, hock, hoof], 0.13, 0.08);
+      const hip = H(-0.82, 1.15, w * 0.2), hock = [u0 + (pu - 0.3) * k, y0 + 0.58 * k, v0 + w * 0.2 * k], hoof = [u0 + (pu + 0.05) * k, y0 + 0.08 * k, v0 + w * 0.2 * k];
+      S.seg(hip, hock, 0.12 * k, col, G); S.seg(hock, hoof, 0.07 * k, col, PRIM.cyl8);
+      S.ell(hoof, [0.2 * k, 0.14 * k, 0.18 * k], col2, [0, 0, 0], G);
     }
-    // patas de adelante: dobladas en el aire
+    // patas de adelante: dobladas en el aire, una más alta que la otra
     for (const w of [-1, 1]) {
-      const sh = H(0.72, 1.05, w * 0.22), kn = H(1.05 + (w > 0 ? 0.08 : 0), 0.72, w * 0.22), hf = H(0.85 + (w > 0 ? 0.12 : 0), 0.3, w * 0.22);
-      leg([sh, kn, hf], 0.11, 0.07);
+      const q = w > 0 ? 0.1 : -0.05;
+      sg([0.68, 1.05, w * 0.18], [0.95 + q, 0.72, w * 0.18], 0.09);
+      sg([0.95 + q, 0.72, w * 0.18], [0.72 + q, 0.4, w * 0.18], 0.06, col, PRIM.cyl8);
+      ball([0.72 + q, 0.36, w * 0.18], 0.08, col2);
     }
     return H;
   }
@@ -489,9 +506,9 @@ export class Centenario {
     this.pedestal(S, lu, lv, hP);
     // el caballo encabritado y el auriga que lo sujeta, del lado del paseo (m: hacia dónde queda el paseo en v)
     const K = 1.25;
-    const H = this.horse(S, [-0.2, hP, -m * 0.25], K, 0.42);
-    const head = H(1.6, 2.05, 0);
-    const k2 = 1.3, ub = 0.95, vb = m * 0.75;
+    const H = this.horse(S, [-0.3, hP, -m * 0.3], K, 0.6);
+    const head = H(1.42, 1.98, 0);
+    const k2 = 1.3, ub = 0.75, vb = m * 0.78;
     this.figure(S, [ub, hP, vb], k2, {
       lean: -0.18, loin: COL.bronce2,
       legs: { l: [[-0.12, 0.52, -0.13], [-0.32, 0.09, -0.15]], r: [[0.2, 0.55, 0.12], [0.3, 0.09, 0.13]] },
@@ -582,10 +599,10 @@ export class Centenario {
       extra: (T, E2) => {
         // la rueda de la industria, apoyada a su izquierda: aro, rayos y dientes
         const rc = [0.0, 0.52, -0.62], R = 0.42;
-        E2(rc, [2 * R, 0.08, 2 * R], COL.bronce2, [0, 0, Math.PI / 2], PRIM.cyl12);
+        E2(rc, [2 * R, 0.08, 2 * R], COL.bronce2, [0, Math.PI / 2, 0], PRIM.cyl12);
         for (let q = 0; q < 12; q++) {
           const a = (q / 12) * TAU, ca = Math.cos(a), sa = Math.sin(a);
-          E2([rc[0] + ca * R, rc[1] + sa * R, rc[2]], [0.1, 0.1, 0.1], COL.bronce3, [0, 0, 0], PRIM.box);
+          E2([rc[0], rc[1] + sa * R, rc[2] + ca * R], [0.1, 0.1, 0.1], COL.bronce3, [0, 0, 0], PRIM.box);
         }
         E2(rc, [0.16, 0.16, 0.14], COL.bronce3);
         // el ovillo de las hilanderas en la derecha, con el hilo que cae

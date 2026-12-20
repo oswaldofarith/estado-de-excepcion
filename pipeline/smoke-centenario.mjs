@@ -77,6 +77,11 @@ for (const k of keys) {
   if (solids.some((r) => inside(sx, sz, r))) fail(k, 'el punto de partida cae dentro de algo sólido');
   if (roadAt(sx, sz, 25)) console.log(k, 'aviso: hay calle a menos de 25 m del punto de partida (main.js lo lleva a la calle)');
   if (!near(sx, sz, 120)) fail(k, 'el punto de partida queda lejos');
+  const ex = north.lm.exact && north.lm.exact[k];
+  if (!ex || !Number.isFinite(ex.x + ex.z + ex.face.x + ex.face.z)) { fail('falta el punto exacto de ?en=' + k); continue; }
+  if (solids.some((r) => inside(ex.x, ex.z, r))) fail(k, 'el punto exacto cae dentro de algo sólido');
+  if (roadAt(ex.x, ex.z)) fail(k, 'el punto exacto cae en la calzada');
+  if (!near(ex.x, ex.z, 125)) fail(k, 'el punto exacto queda lejos');
 }
 for (const k of ['centenario', 'aurigas', 'cronos', 'hermes', 'artesaplicadas']) if (!north.lm.info.some((i) => i.key === k)) fail('falta en el mapa', k);
 // las estatuas quedan cerca de su nodo de OSM y lejos de la calzada
