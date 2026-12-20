@@ -6,7 +6,7 @@
 // OpenStreetMap (data/places.json → celeste); los que OSM aún no tiene van en el punto que dan las páginas de
 // cada lugar y se dicen aproximados en su descripción.
 import * as THREE from 'three';
-import { Builder, PRIM, M, addPrism } from './geom.js';
+import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
@@ -91,7 +91,7 @@ export class Celeste {
     // ---------- portadas: Jardines de Parque Magno, Estribor (y Babor, si OSM la trae) ----------
     const URB = {
       magno: ['Jardines de Parque Magno', 'La urbanización junto al Parque Bicentenario, frente al Primer Redondel de Ciudad Celeste, con su portada y su garita.', ['parquemagno', 'jardinesdeparquemagno']],
-      estribor: ['Estribor', 'La urbanización de la mitad oeste de Isla Celeste, entre el canal y el río Babahoyo, con su portada y su garita.', ['estribor']],
+      estribor: ['Estribor', 'La urbanización de la mitad oeste de Isla Celeste, entre el canal y el río Babahoyo, con su portada y su garita.' + (S.estribor && S.estribor.lots ? ` Adentro, los ${S.estribor.lots.length} solares del plano de la urbanización con casas de cuatro tipos (diseño del juego: el plano no trae modelos de casa), el Área Social con sus piscinas y el parque Oasis que baja al río. La manzana 11 queda vacía porque el plano la marca como un solo solar sin lotizar.` : ''), ['estribor']],
       babor: ['Babor', 'La urbanización de la mitad este de Isla Celeste, con el club de piscinas y canchas.', ['babor']],
     };
     for (const G of S.gates || []) {
@@ -126,6 +126,9 @@ export class Celeste {
       north.site('ce-clubbabor', f.cx, f.cz, 170, () => this.club(f));
       pos(['clubbabor', 'babor', 'islaceleste'], f.F(0, f.D / 2 + 14));
     }
+
+    // ---------- Estribor por dentro: el Área Social, el parque Oasis y los solares con sus casas ----------
+    if (S.estribor) this.estriborInit(S.estribor, info, pos);
 
     // los puntos sobre la calle que calculó el armado de datos mandan sobre los de delante de cada lugar
     for (const [k, p] of Object.entries(S.spots || {})) lm.pos[k] = [p.x - 25, p.z - 25];
@@ -618,5 +621,261 @@ export class Celeste {
     for (let k = -2; k <= 2; k++) { const [x, z] = f.F(k * 9, v + 8); palm(b, x, heightAt(x, z), z, 0.9); }
     for (const s of [-1, 1]) { const [x, z] = f.F(s * (L / 2 + 4), v + 4); lamp(b, gl, x, heightAt(x, z), z, 5); }
     return this.pack(g, b, bw, gl);
+  }
+
+  // ---------- Estribor (Isla Celeste) por dentro ----------
+  // El plano de lotización de la urbanización da los solares, el solar del Área Social y la forma del parque Oasis
+  // (pipeline/estribor.mjs). Las casas son edificios de los chunks; aquí va lo de cada solar (la entrada del carro,
+  // el muro bajo o el seto, un árbol y a veces el carro), la casa club con sus piscinas y el parque.
+  estriborInit(E, info, pos) {
+    const north = this.north, w = this.w;
+    if (E.social) {
+      const f = (this.fr.estsocial = frame(E.social, E.sfront));
+      // la casa club va entre las piscinas y el parqueadero del frente
+      let vp = -Infinity;
+      for (const p of E.pools || []) for (let i = 0; i < p.length; i += 2) vp = Math.max(vp, (p[i] - f.cx) * f.nx + (p[i + 1] - f.cz) * f.nz);
+      const c0 = Math.min(Number.isFinite(vp) ? vp + 4 : f.D / 2 - 27, f.D / 2 - 22), cb = [c0, c0 + 13];
+      this.solidOnce('estsocial', f.rect(-12, 12, cb[0], cb[1]));
+      w.treeClear.push({ x: f.cx, z: f.cz, r: Math.min(f.L, f.D) / 2 });
+      info('ce-estsocial', 'Área Social de Estribor', 'La casa club de Estribor, en el solar que el plano de la urbanización deja para el Área Social: el edificio de dos pisos con su terraza, las dos piscinas con la losa, sombrillas y tumbonas, los juegos para niños, la pérgola de las parrillas y el parqueadero al frente. El edificio y lo de alrededor son diseño del juego; las piscinas tienen la forma que trae OpenStreetMap.', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 15, { short: 'Área Social', big: true });
+      north.site('ce-estsocial', f.cx, f.cz, Math.max(f.L, f.D) / 2 + 120, () => this.estSocial(f, E, cb));
+      pos(['areasocialestribor', 'piscinaestribor'], f.F(0, f.D / 2 + 6));
+    }
+    if (E.oasis && E.camino) {
+      const [cx, cz] = cen(E.oasis);
+      let R = 0;
+      for (let i = 0; i < E.oasis.length; i += 2) R = Math.max(R, Math.hypot(E.oasis[i] - cx, E.oasis[i + 1] - cz));
+      info('ce-oasis', 'Parque Oasis (Estribor)', 'El parque de Estribor que baja del Área Social hasta la orilla del río: el sendero con bancas y faroles, la laguna con su pileta, las palmeras, el kiosko y el mirador de madera sobre el río, con parqueaderos a los dos lados. La forma sale del plano de la urbanización; lo de adentro es diseño del juego.', cx, cz, R, { short: 'Parque Oasis', big: true });
+      north.site('ce-oasis', cx, cz, R + 140, () => this.estOasis(E));
+      pos(['parqueoasis', 'oasisestribor'], [cx, cz]);
+    }
+    // los solares, en grupos de 160 m: cada grupo se arma al acercarse
+    const cells = new Map();
+    for (const L of E.lots || []) {
+      const k = Math.floor((L[0] + L[2]) / 320) + '_' + Math.floor((L[1] + L[3]) / 320);
+      if (!cells.has(k)) cells.set(k, []);
+      cells.get(k).push(L);
+    }
+    for (const [k, lots] of cells) {
+      let cx = 0, cz = 0, R = 0;
+      for (const L of lots) { cx += (L[0] + L[2]) / 2 / lots.length; cz += (L[1] + L[3]) / 2 / lots.length; }
+      for (const L of lots) R = Math.max(R, Math.hypot((L[0] + L[2]) / 2 - cx, (L[1] + L[3]) / 2 - cz));
+      north.site('ce-estcasas-' + k, cx, cz, R + 160, () => this.estCasas(lots));
+    }
+  }
+
+  // la casa club, las piscinas, los juegos, la pérgola y el parqueadero
+  estSocial(f, E, cb) {
+    const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), low = this.north.lowSpec, r = rng(4471);
+    const y = this.base(f), L = f.L, D = f.D, v = D / 2, NAVY = '#1d4f7a', WHITE = '#f6f5f0', [c0, c1] = cb;
+    // las piscinas: la losa alrededor, el borde y el agua (con la forma de OSM)
+    for (const p of E.pools || []) {
+      const ob = orientedBox(p), tx = -ob.uz, tz = ob.ux;
+      const deck = [];
+      for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) deck.push(ob.cx + ob.ux * su * (ob.L / 2 + 3.5) + tx * sv * (ob.Wd / 2 + 3.5), ob.cz + ob.uz * su * (ob.L / 2 + 3.5) + tz * sv * (ob.Wd / 2 + 3.5));
+      addPrism(b, this.h.ccw(deck), y - 0.3, y + 0.06, '#d9d1c1', '#e9e1d0', { windows: false });
+      addPrism(b, this.h.ccw(p), y - 0.3, y + 0.16, '#f1efe8', '#3fa7d6', { windows: false });
+      // tumbonas y sombrillas a lo largo de la piscina
+      const n = low ? 2 : 4;
+      for (let k = 0; k < n; k++) {
+        const t = -ob.L / 2 + ((k + 0.5) * ob.L) / n, s = k % 2 ? 1 : -1;
+        const x = ob.cx + ob.ux * t + tx * s * (ob.Wd / 2 + 2.2), z = ob.cz + ob.uz * t + tz * s * (ob.Wd / 2 + 2.2);
+        obx(b, x, y + 0.06, z, 1.9, 0.35, 0.7, ob.angle, '#ffffff');
+        obx(b, x + ob.ux * 0.7, y + 0.3, z + ob.uz * 0.7, 0.6, 0.45, 0.7, ob.angle, '#ffffff');
+        b.addGeometry(PRIM.cyl6, M(x - ob.ux * 1.4, y + 1.2, z - ob.uz * 1.4, 0.1, 2.3, 0.1), '#e9e6dc');
+        b.addGeometry(PRIM.cone8, M(x - ob.ux * 1.4, y + 2.6, z - ob.uz * 1.4, 3, 0.6, 3), k % 2 ? NAVY : '#f2f2ee');
+      }
+      // la silla del salvavidas en una esquina
+      {
+        const x = ob.cx + ob.ux * (ob.L / 2 + 1.6), z = ob.cz + ob.uz * (ob.L / 2 + 1.6);
+        for (const s of [-1, 1]) obx(b, x + tx * s * 0.4, y, z + tz * s * 0.4, 0.12, 1.8, 0.12, ob.angle, '#ffffff');
+        obx(b, x, y + 1.8, z, 0.8, 0.12, 1, ob.angle, '#ffffff');
+        obx(b, x, y + 1.9, z, 0.12, 0.8, 1, ob.angle, '#d0342c');
+      }
+    }
+    // la casa club: planta baja con vidrio hacia las piscinas, segundo piso más corto con terraza y el nombre al frente
+    addPrism(bw, this.h.ccw(f.rect(-12, 12, c0, c1)), y - 0.3, y + 4, WHITE, '#c9c6bf');
+    addPrism(bw, this.h.ccw(f.rect(-12, 4, c0 + 1, c1)), y + 4, y + 7.6, WHITE, '#c9c6bf');
+    f.box(b, 0, (c0 + c1) / 2, y + 4, 25, 0.35, c1 - c0 + 1.2, NAVY);
+    f.box(b, -4, (c0 + c1) / 2 + 0.5, y + 7.6, 17, 0.4, c1 - c0 + 0.4, NAVY);
+    f.box(b, 0, c0 - 0.07, y + 0.4, 21, 3, 0.1, '#7fa9c6');
+    f.box(b, -4, c1 + 0.07, y + 0.4, 6, 2.8, 0.1, '#6f97b3');
+    // la baranda de la terraza del segundo piso (del lado del ala de un piso)
+    f.box(b, 12 - 0.1, (c0 + c1) / 2, y + 4.35, 0.12, 1.05, c1 - c0, '#e8e8e4');
+    f.box(b, 8, c0 + 0.1, y + 4.35, 8, 1.05, 0.12, '#e8e8e4');
+    // alero de la entrada
+    f.box(b, -4, c1 + 2, y + 3.2, 8, 0.3, 4, NAVY);
+    for (const s of [-1, 1]) f.box(b, -4 + s * 3.6, c1 + 3.7, y, 0.3, 3.2, 0.3, '#e8e6e0');
+    { const [x, z] = f.F(-4, c1 + 2); gl.addGeometry(PRIM.box, M(x, y + 3.15, z, 1, 0.08, 1, -f.a), '#fff1c8'); }
+    this.sign2(f, 'ÁREA SOCIAL', 7, 1.2, { bg: NAVY, fg: '#ffffff', sub: 'ESTRIBOR' }, -4, c1 + 0.25, y + 5.9);
+    // la pérgola de las parrillas y los juegos para niños, del lado del parque
+    {
+      const vv = -v + 10;
+      f.box(b, -L / 4, vv, y, 10, 0.08, 7, '#d9d1c1');
+      for (const su of [-1, 1]) for (const sv of [-1, 1]) f.box(b, -L / 4 + su * 4.6, vv + sv * 3.1, y, 0.25, 2.8, 0.25, '#7a5a3a');
+      for (let k = -4; k <= 4; k++) f.box(b, -L / 4 + k * 1.1, vv, y + 2.8, 0.15, 0.15, 7, '#8a6a4a');
+      f.box(b, -L / 4 - 3, vv - 2.2, y, 2, 0.95, 0.8, '#6b6f73');
+      f.box(b, -L / 4 + 1, vv, y, 3.2, 0.75, 1.2, '#8a6a4a');
+      const u = L / 4;
+      f.box(b, u, vv, y, 12, 0.1, 10, '#d9b37a');
+      for (const s of [-1, 1]) f.box(b, u + s * 3, vv - 2, y, 0.25, 3, 0.25, '#d0342c');
+      f.box(b, u, vv - 2, y + 3, 6.2, 0.25, 0.25, '#d0342c');
+      for (const s of [-1, 1]) f.box(b, u + s * 1.3, vv - 2, y + 0.6, 0.8, 0.1, 0.5, '#2b4c7e');
+      f.box(b, u + 3.5, vv + 2.5, y, 2, 2.4, 2, '#f2c230');
+      f.box(b, u + 3.5, vv + 0.2, y + 0.6, 1, 0.2, 4, '#2f8a57', -0.5);
+    }
+    // el cerramiento: muro bajo con reja, abierto en la entrada del parqueadero
+    const fence = (u0, v0, u1, v1) => {
+      const l = Math.hypot(u1 - u0, v1 - v0), a = Math.atan2(v1 - v0, u1 - u0);
+      f.box(b, (u0 + u1) / 2, (v0 + v1) / 2, y, l, 0.6, 0.25, '#e8e3d8', a);
+      if (!low) f.box(b, (u0 + u1) / 2, (v0 + v1) / 2, y + 0.6, l, 1.2, 0.06, '#2f3a44', a);
+    };
+    fence(-L / 2, -v, L / 2, -v);
+    for (const s of [-1, 1]) fence(s * L / 2, -v, s * L / 2, v);
+    for (const s of [-1, 1]) fence(s * L / 2, v, s * 4, v);
+    // el parqueadero del frente
+    f.box(b, 0, (c1 + 4 + v) / 2, y, L - 2, 0.05, v - c1 - 4, '#5b5e62');
+    const pr = rng(919);
+    for (let u = -L / 2 + 3; u < L / 2 - 2; u += 2.8) {
+      if (Math.abs(u) < 4 || pr() < 0.4) continue;
+      const [x, z] = f.F(u, v - 3.2);
+      parkedCar(b, x, heightAt(x, z), z, f.a + Math.PI / 2, CARS[Math.floor(pr() * CARS.length)]);
+    }
+    // palmeras alrededor de las piscinas y faroles en el parqueadero
+    for (let k = 0; k < (low ? 5 : 10); k++) {
+      const u = (r() - 0.5) * (L - 4), vv = -v + 18 + r() * (c0 - (-v + 18) - 2);
+      const [x, z] = f.F(u, vv);
+      if ((E.pools || []).some((p) => pointIn(x, z, p))) continue;
+      const near = (E.pools || []).some((p) => { const ob = orientedBox(p); return Math.abs((x - ob.cx) * ob.ux + (z - ob.cz) * ob.uz) < ob.L / 2 + 4.5 && Math.abs(-(x - ob.cx) * ob.uz + (z - ob.cz) * ob.ux) < ob.Wd / 2 + 4.5; });
+      if (!near) palm(b, x, heightAt(x, z), z, 0.85);
+    }
+    for (const s of [-1, 1]) { const [x, z] = f.F(s * (L / 2 - 2), v - 2); lamp(b, gl, x, heightAt(x, z), z, 5); }
+    return this.pack(g, b, bw, gl);
+  }
+
+  // el parque Oasis: sendero, laguna con pileta, palmeras, kiosko, mirador sobre el río y los parqueaderos
+  estOasis(E) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), low = this.north.lowSpec, r = rng(1185);
+    const O = E.oasis, P = [];
+    for (let i = 0; i < E.camino.length; i += 2) P.push([E.camino[i], E.camino[i + 1]]);
+    const segD = (x, z) => {
+      let m = Infinity;
+      for (let i = 0; i + 1 < P.length; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
+        m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t));
+      }
+      return m;
+    };
+    // el sendero, con bancas y faroles a los lados
+    let k = 0;
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [x1, z1] = P[i], [x2, z2] = P[i + 1], l = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1);
+      const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+      obx(b, mx, heightAt(mx, mz), mz, l + 2.4, 0.07, 2.6, a, '#d9cdb5');
+      const nx = -Math.sin(a), nz = Math.cos(a);
+      for (let t = 6; t < l - 2; t += low ? 22 : 13) {
+        const s = k++ % 2 ? 1 : -1, x = x1 + ((x2 - x1) * t) / l + nx * s * 2.4, z = z1 + ((z2 - z1) * t) / l + nz * s * 2.4;
+        if (!pointIn(x, z, O)) continue;
+        if (k % 3) bench(b, x, heightAt(x, z), z, a); else lamp(b, gl, x, heightAt(x, z), z, 4.5);
+      }
+    }
+    // la laguna con la pileta y su borde de piedra
+    const [lx, lz] = E.laguna || cen(O), ly = heightAt(lx, lz);
+    b.addGeometry(PRIM.cyl12, M(lx, ly + 0.2, lz, 13.4, 0.4, 11), '#cfc6b4');
+    b.addGeometry(PRIM.cyl12, M(lx, ly + 0.25, lz, 12.2, 0.4, 9.8), '#3f8fb5');
+    b.addGeometry(PRIM.cyl8, M(lx, ly + 0.7, lz, 1.6, 0.6, 1.6), '#d9d4c8');
+    gl.addGeometry(PRIM.cyl6, M(lx, ly + 1.6, lz, 0.35, 1.8, 0.35), '#bfe6f5');
+    for (let j = 0; j < 6; j++) {
+      const t = (j / 6) * TAU, x = lx + Math.cos(t) * 8.6, z = lz + Math.sin(t) * 7.4;
+      if (pointIn(x, z, O) && segD(x, z) > 2.5) palm(b, x, heightAt(x, z), z, 0.8 + r() * 0.25);
+    }
+    // el kiosko
+    if (E.kiosko) {
+      const [kx, kz] = E.kiosko, ky = heightAt(kx, kz);
+      b.addGeometry(PRIM.cyl8, M(kx, ky + 0.15, kz, 7, 0.3, 7), '#d9d1c1');
+      for (let j = 0; j < 6; j++) { const t = (j / 6) * TAU; b.addGeometry(PRIM.cyl6, M(kx + Math.cos(t) * 2.9, ky + 1.6, kz + Math.sin(t) * 2.9, 0.22, 2.9, 0.22), '#f4f1ea'); }
+      b.addGeometry(PRIM.cone8, M(kx, ky + 4, kz, 7.6, 1.8, 7.6), '#9e3a28');
+      gl.addGeometry(PRIM.sphere, M(kx, ky + 2.9, kz, 0.4, 0.4, 0.4), '#fff1c8');
+    }
+    // el mirador de madera en la punta del sendero, sobre la orilla
+    {
+      const [x1, z1] = P[P.length - 2], [x2, z2] = P[P.length - 1], a = Math.atan2(z2 - z1, x2 - x1);
+      const mx = x2 + Math.cos(a) * 3, mz = z2 + Math.sin(a) * 3, my = Math.max(heightAt(x2, z2), 0.3);
+      obx(b, mx, my + 0.25, mz, 8, 0.25, 6, a, '#a2825e');
+      for (const s of [-1, 1]) obx(b, mx - Math.sin(a) * s * 3, my + 0.5, mz + Math.cos(a) * s * 3, 8, 1, 0.1, a, '#7a5a3a');
+      obx(b, mx + Math.cos(a) * 4, my + 0.5, mz + Math.sin(a) * 4, 0.1, 1, 6, a, '#7a5a3a');
+      for (const s of [-1, 1]) for (const t of [-3.5, 0, 3.5]) obx(b, mx + Math.cos(a) * t - Math.sin(a) * s * 2.8, my - 2, mz + Math.sin(a) * t + Math.cos(a) * s * 2.8, 0.25, 2.3, 0.25, a, '#6b5641');
+    }
+    // árboles y palmeras por todo el parque, lejos del sendero y de la laguna
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (let i = 0; i < O.length; i += 2) { x0 = Math.min(x0, O[i]); x1 = Math.max(x1, O[i]); z0 = Math.min(z0, O[i + 1]); z1 = Math.max(z1, O[i + 1]); }
+    for (let j = 0; j < (low ? 70 : 160); j++) {
+      const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0);
+      if (!pointIn(x, z, O) || segD(x, z) < 3.5 || Math.hypot((x - lx) / 1.2, z - lz) < 9) continue;
+      if (E.kiosko && Math.hypot(x - E.kiosko[0], z - E.kiosko[1]) < 6) continue;
+      if (r() < 0.45) palm(b, x, heightAt(x, z), z, 0.75 + r() * 0.3); else tree(b, x, heightAt(x, z), z, 0.7 + r() * 0.45, r() < 0.5 ? '#4f8a3f' : '#3f7a3a');
+    }
+    // el letrero en la entrada de abajo, mirando hacia el Área Social
+    {
+      const [x1, z1] = P[0], [x2, z2] = P[1], l = Math.hypot(x2 - x1, z2 - z1), nx = (x1 - x2) / l, nz = (z1 - z2) / l, a = Math.atan2(nz, nx) + Math.PI / 2;
+      const sx = x1 - nz * 3.4, sz = z1 + nx * 3.4, sy = heightAt(sx, sz);
+      obx(b, sx, sy, sz, 4.6, 1.1, 0.5, a, '#e8e3d8');
+      g.add(this.h.put(this.h.sign('PARQUE OASIS', 4.2, 0.8, { bg: '#2f6b45', fg: '#ffffff', sub: 'ESTRIBOR' }), sx + nx * 0.27, sy + 0.6, sz + nz * 0.27, nx, nz));
+    }
+    // los parqueaderos a los lados del parque: carros en batería
+    for (const s of E.parq || []) {
+      const [ax, az, bx, bz] = s, l = Math.hypot(bx - ax, bz - az), a = Math.atan2(bz - az, bx - ax), pr = rng(Math.round(ax * 7));
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+      obx(b, mx, heightAt(mx, mz), mz, l, 0.05, 5.4, a, '#5b5e62');
+      for (let t = 1.5; t < l - 1; t += 2.8) {
+        if (pr() < (low ? 0.6 : 0.4)) continue;
+        const x = ax + ((bx - ax) * t) / l, z = az + ((bz - az) * t) / l;
+        parkedCar(b, x, heightAt(x, z), z, a + Math.PI / 2, CARS[Math.floor(pr() * CARS.length)]);
+      }
+    }
+    this.flushSigns(g);
+    if (b.idx.length) g.add(this.mesh(b));
+    if (gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
+    return g;
+  }
+
+  // lo de cada solar: la entrada del carro, el muro bajo o el seto del frente, un árbol del jardín y a veces el carro
+  estCasas(lots) {
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), low = this.north.lowSpec;
+    for (const [ax, az, bx, bz, Ds, t, sf, dl] of lots) {
+      const W = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / W, uz = (bz - az) / W, sg = Ds < 0 ? -1 : 1;
+      const nx = -uz * sg, nz = ux * sg, au = Math.atan2(uz, ux), an = Math.atan2(nz, nx);
+      const r = rng(Math.round(ax * 13 + az * 7));
+      const F = (u, v) => [ax + ux * u + nx * v, az + uz * u + nz * v];
+      const [fx, fz] = F(W / 2, 0), y = heightAt(fx, fz);
+      // la entrada del carro, del lado del garaje
+      const du = dl ? 2.6 : W - 2.6, dlen = t === 1 ? sf - 1 : sf;
+      { const [x, z] = F(du, dlen / 2); obx(b, x, y, z, dlen, 0.06, 3, an, '#d3cec4'); }
+      // el muro bajo con reja, o el seto, a lo largo del frente (sin tapar la entrada)
+      const hedge = r() < 0.5;
+      for (const [u0, u1] of [[0.3, du - 1.7], [du + 1.7, W - 0.3]]) {
+        if (u1 - u0 < 0.8) continue;
+        const [x, z] = F((u0 + u1) / 2, 0.35);
+        if (hedge) obx(b, x, y, z, u1 - u0, 1.1, 0.7, au, '#3f7a3a');
+        else {
+          obx(b, x, y, z, u1 - u0, 0.7, 0.22, au, '#ece7dc');
+          if (!low) obx(b, x, y + 0.7, z, u1 - u0, 0.7, 0.05, au, '#2f3a44');
+        }
+      }
+      // un árbol o una palmera en el jardín
+      if (r() < (low ? 0.45 : 0.7)) {
+        const [x, z] = F(dl ? W * 0.72 : W * 0.28, Math.min(sf * 0.55, 3));
+        if (r() < 0.45) palm(b, x, y, z, 0.55 + r() * 0.15); else tree(b, x, y, z, 0.55 + r() * 0.2, r() < 0.5 ? '#4f8a3f' : '#3f7a3a');
+      }
+      // el carro en la entrada
+      if (dlen >= 4.6 && r() < (low ? 0.35 : 0.55)) {
+        const [x, z] = F(du, dlen / 2 + 0.1);
+        parkedCar(b, x, y, z, an, CARS[Math.floor(r() * CARS.length)]);
+      }
+    }
+    if (b.idx.length) g.add(this.mesh(b));
+    if (gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
+    return g;
   }
 }

@@ -3,6 +3,8 @@
 // Parque Bicentenario, Jardines de Parque Magno, Plaza Celeste, La Piazza, Plaza Mía, el Colegio Alemán
 // Humboldt, Porto Celeste e Isla Celeste con Estribor y Babor). Lo llama build-chunks.mjs y devuelve places.celeste.
 // Lo que OSM no tiene (todavía) se pone en el punto que dan las páginas del lugar y queda anotado en «aprox».
+import { estribor as estriborPlano } from './estribor.mjs';
+
 export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water }) {
   const S = { hide: [], front: {}, notes: [], aprox: [], gates: [], spots: {}, lots: {} };
   const R2 = (v) => Math.round(v * 100) / 100;
@@ -347,6 +349,19 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
     frontTo(key, cx, cz, /Febres/i);
     hideIn(r);
     return r;
+  }
+
+  // ---------- Estribor por dentro: solares y casas, el Área Social y el parque Oasis (pipeline/estribor.mjs) ----------
+  if (estribor) {
+    const E = estriborPlano({ ring: estribor, babor, chunks, roadSegs, pointInRing, r1, flat, water });
+    S.estribor = { lots: E.lots, social: E.social, sfront: E.sfront, pools: E.pools, oasis: E.oasis, camino: E.camino, laguna: E.laguna, kiosko: E.kiosko, m11: E.m11, parq: E.parq };
+    for (const n of E.notes) S.notes.push('estribor: ' + n);
+    console.log(`Estribor: ${E.lots.length} solares con casa (${E.casas} volúmenes), ${E.quitados} casas de relleno quitadas`);
+    // ?en= de la piscina del Área Social y del parque: en la calle más cercana
+    for (const [keys, f] of [[['areasocialestribor', 'piscinaestribor'], E.social], [['parqueoasis', 'oasisestribor'], E.oasis]]) {
+      const [cx, cz] = cen2(f), q = nearRoad(cx, cz, null, 200);
+      if (q) for (const k of keys) S.spots[k] = { x: r1(q.px), z: r1(q.pz) };
+    }
   }
 
   // ---------- puntos para ?en= ----------
