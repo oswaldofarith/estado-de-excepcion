@@ -27,6 +27,7 @@ import { hospitals } from './hospitals.mjs';
 import { trinitaria, mangroveMask } from './trinitaria.mjs';
 import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
 import { lajoya, lajoyaRings, lajoyaNoFill, LAJOYA_BOX } from './lajoya.mjs';
+import { sauces9Fill, inSauces9 } from './sauces9.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -896,7 +897,7 @@ const NF_BOXES = [[-2.2790, -79.9660, -2.1985, -79.9480]].map(([s, w, n, e]) => 
 const periNoFill = perimetralNoFill({ ways, proj, wayRing, pointInRing });
 // el Parque de la Paz, el colegio Torremar y las plazas de La Joya (pipeline/lajoya.mjs)
 const ljNoFill = lajoyaNoFill({ ways, wayRing, pointInRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z);
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || inSauces9(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -915,6 +916,10 @@ function profileFor(seg, z) {
   if (['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.avenida;
   return PROFILES.barrio;
 }
+// Sauces 9: casas adosadas frente a las peatonales, bloques en U y los frentes con reja (pipeline/sauces9.mjs);
+// el relleno genérico no entra ahí (noFill)
+const sauces9Data = sauces9Fill({ roadSegs, grid, gi, fillRing, rectFree, getChunk, chunkKey, flat, ringArea, centroid, r1, rng, ways, wayRing });
+console.log('sauces 9:', sauces9Data.stats);
 let filler = 0;
 const R = rng(20261215);
 const FRONT = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'pedestrian', 'steps', 'footway', 'service']);
@@ -1631,6 +1636,8 @@ places.aurora = auroraData;
 // La Joya y Villa del Rey: muros y portadas de sus etapas y vecinas, el Parque de la Paz, Torremar y las plazas (pipeline/lajoya.mjs)
 places.lajoya = { ...lajoyaWalls, ...lajoya({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: lajoyaWalls }) };
 places.lajoya.notes = [...lajoyaWalls.notes, ...places.lajoya.notes];
+// Sauces 9 con más detalle (pipeline/sauces9.mjs → src/sauces9.js)
+places.sauces9 = sauces9Data;
 console.log(`La Joya: ${lajoyaWalls.etapas.length} contornos (${lajoyaWalls.etapas.map((e) => e.n).join(', ')}), ${lajoyaWalls.gates.length} entradas, ${lajoyaWalls.wallLen} m de muro; plazas ${['plazatia', 'taurus', 'design', 'vivantino'].filter((k) => places.lajoya[k]).join(',') || 'ninguna'}; tapados ${places.lajoya.hide.length} — ${places.lajoya.notes.join('; ')}`);
 console.log(`La Aurora: ${auroraData.etapas.length} etapas, ${auroraData.gates.length} entradas, ${auroraData.wallLen} m de muro${auroraData.notes.length ? ' — ' + auroraData.notes.join('; ') : ''}`);
 console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitaria.notes, 'ocultos:', places.trinitaria.hide.length);

@@ -8,6 +8,7 @@ import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
+import { Sauces9 } from './sauces9.js';
 import { Metrovia } from './metrovia.js';
 import { Kennedy } from './kennedy.js';
 import { Miraflores } from './miraflores.js';
@@ -268,6 +269,8 @@ export class North {
     landmarks.pos.estero = boats.length ? [boats[0].x - 25, boats[0].z - 25] : ur;
     // La Garzota, Alborada, Sauces y los puentes (sauces.js)
     this.sauces = new Sauces(this, { sign, put, ccw });
+    // Sauces 9 con más detalle: patios con reja, peatonales, parqueaderos, explanada, parque y antena (sauces9.js)
+    this.sauces9 = new Sauces9(this, { sign, put, ccw });
     // estaciones de la Metrovía (metrovia.js)
     this.metrovia = new Metrovia(this, { sign, put, ccw });
     // Parque Samanes, su estadio, lagunas y canchas (samanes.js)
