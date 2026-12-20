@@ -1,0 +1,449 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "?en=guacamayo empieza a la vista",
+      "ok": true,
+      "extra": "a 35 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=guacamayo existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma guacamayo",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: guacamayo",
+      "ok": true,
+      "extra": "El Guacamayo a 12 m · «Felipe Pezo Campuzano Lomas de Prosperina El Guacamayo $5,00»"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia guacamayo",
+      "ok": true,
+      "extra": "avanzó 1.1 m a 12.9 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa guacamayo",
+      "ok": true,
+      "extra": "queda a 3.7 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=mono existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma mono",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: mono",
+      "ok": true,
+      "extra": "El Mono Machín a 11 m · «Pedro Menéndez Gilbert Atarazana El Mono Machín $5,00»"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia mono",
+      "ok": true,
+      "extra": "avanzó 1.5 m a 12.5 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa mono",
+      "ok": true,
+      "extra": "queda a 2.6 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=iguana existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma iguana",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: iguana",
+      "ok": true,
+      "extra": "La Iguana a 10 m · «Presidente Juan de Dios Martínez Mera Bellavista La Iguana $»"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia iguana",
+      "ok": true,
+      "extra": "avanzó 1.7 m a 12.3 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa iguana",
+      "ok": true,
+      "extra": "queda a 3.5 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=orquidea existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma orquidea",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: orquidea",
+      "ok": true,
+      "extra": "La Orquídea a 11 m · «25 N-E Pdte. Isidro Ayora Cueva Ciudadela Las Orquídeas La O»"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia orquidea",
+      "ok": true,
+      "extra": "avanzó 1.9 m a 12.1 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa orquidea",
+      "ok": true,
+      "extra": "queda a 2.3 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=guayasquil existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma guayasquil",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: guayasquil",
+      "ok": true,
+      "extra": "Monumento Guayas y Quil a 24 m · «Avenida Benjamín Rosales Aeropuerto Monumento Guayas y Quil »"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia guayasquil",
+      "ok": true,
+      "extra": "avanzó 2.1 m a 11.9 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa guayasquil",
+      "ok": true,
+      "extra": "queda a 7.5 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=alfaro existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma alfaro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: alfaro",
+      "ok": true,
+      "extra": "Monumento a Eloy Alfaro a 16 m · «Avenida Benjamín Rosales Aeropuerto Monumento a Eloy Alfaro »"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia alfaro",
+      "ok": true,
+      "extra": "avanzó 2.2 m a 11.8 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa alfaro",
+      "ok": true,
+      "extra": "queda a 13.3 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=manos existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma manos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: manos",
+      "ok": true,
+      "extra": "Las Manos Entrelazadas a 11 m · «Avenida de las Américas Ciudadela Garzota Las Manos Entrelaz»"
+    },
+    {
+      "size": "pc",
+      "name": "camina hacia manos",
+      "ok": true,
+      "extra": "avanzó 1.6 m a 12.4 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa manos",
+      "ok": true,
+      "extra": "queda a 4.5 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "?en=terminal existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "se arma terminal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: terminal",
+      "ok": true,
+      "extra": "Terminal Terrestre de Guayaquil a 94 m · «BUS Terminal Terrestre Terminal Terrestre de Guayaquil $5,00»"
+    },
+    {
+      "size": "pc",
+      "name": "?en=mono empieza a la vista",
+      "ok": true,
+      "extra": "a 22 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=iguana empieza a la vista",
+      "ok": true,
+      "extra": "a 38 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=orquidea empieza a la vista",
+      "ok": true,
+      "extra": "a 37 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=guayasquil empieza a la vista",
+      "ok": true,
+      "extra": "a 50 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=alfaro empieza a la vista",
+      "ok": true,
+      "extra": "a 38 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=manos empieza a la vista",
+      "ok": true,
+      "extra": "a 8 m"
+    },
+    {
+      "size": "pc",
+      "name": "?en=terminal empieza a la vista",
+      "ok": true,
+      "extra": "a 117 m"
+    },
+    {
+      "size": "pc",
+      "name": "cuadros por segundo (swiftshader)",
+      "ok": true,
+      "extra": "2.0"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "?en=guacamayo empieza a la vista",
+      "ok": true,
+      "extra": "a 35 m"
+    },
+    {
+      "size": "tel",
+      "name": "?en=guacamayo existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma guacamayo",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: guacamayo",
+      "ok": true,
+      "extra": "El Guacamayo a 12 m · «Felipe Pezo Campuzano Lomas de Prosperina El Guacamayo $5,00»"
+    },
+    {
+      "size": "tel",
+      "name": "?en=mono existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma mono",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: mono",
+      "ok": true,
+      "extra": "El Mono Machín a 11 m · «Pedro Menéndez Gilbert Atarazana El Mono Machín $5,00»"
+    },
+    {
+      "size": "tel",
+      "name": "?en=iguana existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma iguana",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: iguana",
+      "ok": true,
+      "extra": "La Iguana a 10 m · «Presidente Juan de Dios Martínez Mera Bellavista La Iguana $»"
+    },
+    {
+      "size": "tel",
+      "name": "?en=orquidea existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma orquidea",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: orquidea",
+      "ok": true,
+      "extra": "La Orquídea a 11 m · «25 N-E Pdte. Isidro Ayora Cueva Ciudadela Las Orquídeas La O»"
+    },
+    {
+      "size": "tel",
+      "name": "?en=guayasquil existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma guayasquil",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: guayasquil",
+      "ok": true,
+      "extra": "Monumento Guayas y Quil a 25 m · «Avenida Benjamín Rosales Aeropuerto Monumento Guayas y Quil »"
+    },
+    {
+      "size": "tel",
+      "name": "?en=alfaro existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma alfaro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: alfaro",
+      "ok": true,
+      "extra": "Monumento a Eloy Alfaro a 16 m · «Avenida Benjamín Rosales Aeropuerto Monumento a Eloy Alfaro »"
+    },
+    {
+      "size": "tel",
+      "name": "?en=manos existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma manos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: manos",
+      "ok": true,
+      "extra": "Las Manos Entrelazadas a 11 m · «Avenida de las Américas Ciudadela Garzota Las Manos Entrelaz»"
+    },
+    {
+      "size": "tel",
+      "name": "?en=terminal existe",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "se arma terminal",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: terminal",
+      "ok": true,
+      "extra": "Terminal Terrestre de Guayaquil a 94 m · «BUS Terminal Terrestre Terminal Terrestre de Guayaquil $5,00»"
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
