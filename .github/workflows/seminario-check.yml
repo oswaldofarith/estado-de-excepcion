@@ -1,0 +1,58 @@
+name: Catedral y Parque Seminario (prueba)
+
+# Prueba de seminario.js (la Catedral, el Parque Seminario con el monumento a Bolívar y el Unipark Hotel): la prueba rápida en Node y luego Chromium sin pantalla
+# (computadora y teléfono). Las capturas y el resumen quedan en la rama «capturas-seminario».
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Dirección del juego publicado (vacío: la compilación local)'
+        required: false
+        default: ''
+  push:
+    branches: [seminario]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seminario-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba rápida del Seminario
+        run: node pipeline/smoke-seminario.mjs
+      - name: Prueba rápida de los lugares
+        run: if [ -f pipeline/smoke.mjs ]; then node pipeline/smoke.mjs; fi
+      - name: Prueba rápida de los bomberos
+        run: if [ -f pipeline/smoke-fire.mjs ]; then node pipeline/smoke-fire.mjs; fi
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: El Seminario en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE="${{ inputs.base }}" node pipeline/shots-seminario.mjs capturas
+      - name: Guardar capturas en la rama capturas-seminario
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-seminario
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-seminario
