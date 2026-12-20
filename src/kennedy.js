@@ -1,9 +1,9 @@
 // La Garzota, la avenida de las Américas, Kennedy y Urdesa (arte original, formas simplificadas):
-// el templo budista, los edificios De Plata, De Bronce y el azul de la CNEL, el monumento a
-// Roldós, las manos de la Fraternidad Guayaquileña, el centro comercial El Terminal, el Sky
-// Building, el Centro de Convenciones, el Cuartel Modelo, los hospitales Omni, Clínica Kennedy
-// Alborada y Clínica Kennedy, el Parque Japonés, el Hilton Colón, el World Trade Center, el
-// Gobierno Zonal, Guayarte, la Plaza Triángulo y su parque, La Redonda y el portón de Las Lomas.
+// el templo budista, el edificio De Plata, el de CNEL EP (en cnel.js), el monumento a Roldós,
+// las manos de la Fraternidad Guayaquileña, el centro comercial El Terminal, el Sky Building, el
+// Centro de Convenciones, el Cuartel Modelo, los hospitales Omni, Clínica Kennedy Alborada y
+// Clínica Kennedy, el Parque Japonés, el Hilton Colón, el World Trade Center, el Gobierno Zonal,
+// Guayarte, la Plaza Triángulo y su parque, La Redonda y el portón de Las Lomas.
 // Como en north.js, cada lugar se arma al acercarse y se libera al alejarse.
 // Los contornos vienen de OpenStreetMap (data/places.json → north3).
 import * as THREE from 'three';
@@ -11,6 +11,7 @@ import { ambSpot } from './ambulance.js';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
+import { CnelGarzota } from './cnel.js';
 
 const TAU = Math.PI * 2;
 // techo de cuatro aguas: tronco de pirámide de base 1 × 1 (se escala a lo largo y ancho)
@@ -159,18 +160,9 @@ export class Kennedy {
       north.site('plata', f.cx, f.cz, 35, () => this.plata());
       lm.pos.plata = lm.pos.edificioplata = at(f, 18);
     }
-    if (F('electrica')) {
-      const f = this.fr.electrica, half = f.L / 2;
-      // la manzana se reparte entre el edificio azul de la CNEL y el De Bronce
-      this.cnelU = [-half + 2, -2], this.bronceU = [2, half - 2];
-      this.solidOnce('cnel', f.rect(this.cnelU[0], this.cnelU[1], -f.D / 2 + 3, f.D / 2 - 3));
-      this.solidOnce('bronce', f.rect(this.bronceU[0], this.bronceU[1], -f.D / 2 + 6, f.D / 2 - 6));
-      const [ax, az] = f.F(-half / 2, 0), [bx, bz] = f.F(half / 2, 0);
-      info('cnel', 'Edificio azul de CNEL EP', 'El edificio de vidrio azul de la empresa eléctrica (CNEL EP) en La Garzota.', ax, az, 35, { short: 'CNEL EP' });
-      info('bronce', 'Edificio De Bronce', 'El edificio de vidrios color bronce, junto al edificio azul de la CNEL.', bx, bz, 30, { short: 'De Bronce' });
-      north.site('electrica', f.cx, f.cz, 40, () => this.electrica());
-      const [px, pz] = f.F(-half / 2, f.D / 2 + 18), [qx, qz] = f.F(half / 2, f.D / 2 + 18);
-      lm.pos.cnel = [px, pz]; lm.pos.bronce = [qx, qz];
+    if (N.electrica) {
+      // el edificio de CNEL EP llena su manzana (src/cnel.js)
+      this.cnel = new CnelGarzota(north, this.h, N.electrica);
     }
     if (N.roldos) {
       const R = N.roldos, rIn = Math.max(6, R.r - 9);
@@ -442,34 +434,6 @@ export class Kennedy {
     obx(gl, lx, 0.3, lz, 10, 3, 0.1, f.a, '#fff1d0');
     const [sx, sz] = f.F(0, D / 2 - 1.85);
     g.add(h.put(h.sign('EDIFICIO DE PLATA', 16, 2, { bg: '#7d868e', sub: 'LA GARZOTA' }), sx, 12.5, sz, f.nx, f.nz));
-    return this.pack(g, b, bw, gl);
-  }
-
-  // ---------- Edificio azul de CNEL EP y Edificio De Bronce ----------
-  electrica() {
-    const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), f = this.fr.electrica, h = this.h;
-    const D = f.D, [c0, c1] = this.cnelU, [b0, b1] = this.bronceU;
-    // CNEL: siete pisos de vidrio azul con aletas blancas
-    this.block(bw, f, c0, c1, -D / 2 + 3, D / 2 - 3, 0, 25, '#2f6fb5', '#8f9aa3');
-    this.block(b, f, c0 - 0.4, c1 + 0.4, -D / 2 + 2.6, D / 2 - 2.6, 25, 26.4, '#f2f4f5', '#c2c8cc', false);
-    for (let u = c0 + 1.5; u <= c1 - 1.4; u += (c1 - c0 - 3) / 6) { const [fx, fz] = f.F(u, D / 2 - 2.6); obx(b, fx, 0, fz, 0.5, 25, 0.9, f.a, '#f2f4f5'); }
-    const [kx, kz] = f.F((c0 + c1) / 2, D / 2 - 2.5);
-    obx(b, kx, 3.8, kz, c1 - c0 - 2, 0.4, 4, f.a, '#f2f4f5');
-    obx(gl, kx, 0.3, kz, (c1 - c0) * 0.6, 3, 0.15, f.a, '#e8f3ff');
-    const [cx, cz] = f.F((c0 + c1) / 2, 0);
-    // letrero en la azotea, adelante y atrás
-    obx(b, cx, 26.4, cz, (c1 - c0) * 0.7, 0.3, 0.4, f.a, '#c2c8cc');
-    twoSided(g, h, 'CNEL EP', (c1 - c0) * 0.62, 3.2, { bg: '#1f4f8f', sub: 'CORPORACIÓN NACIONAL DE ELECTRICIDAD' }, cx, 28.4, cz, f.nx, f.nz, 0.25);
-    flag(b, ...f.F(c1 + 1.6, D / 2 + 3), 12, f.nx, f.nz);
-    // De Bronce: seis pisos de vidrio bronce con remate dorado
-    this.block(bw, f, b0, b1, -D / 2 + 6, D / 2 - 6, 0, 21, '#9a6b3c', '#7a6a58');
-    this.block(b, f, b0 - 0.3, b1 + 0.3, -D / 2 + 5.7, D / 2 - 5.7, 21, 22.6, '#c8a061', '#a08a6a', false);
-    this.block(b, f, b0 - 0.3, b1 + 0.3, -D / 2 + 5.7, D / 2 - 5.7, 0, 1.2, '#5e4a36', '#5e4a36', false);
-    const [bx, bz] = f.F((b0 + b1) / 2, D / 2 - 5.65);
-    g.add(h.put(h.sign('EDIFICIO DE BRONCE', (b1 - b0) * 0.7, 1.8, { bg: '#5e4a36', fg: '#f3d9a4' }), bx, 18.5, bz, f.nx, f.nz));
-    const [ex, ez] = f.F((b0 + b1) / 2, D / 2 - 4.5);
-    obx(b, ex, 3.4, ez, 8, 0.35, 2.6, f.a, '#c8a061');
-    obx(gl, ex, 0.3, ez, 6, 2.8, 0.12, f.a, '#ffe2b0');
     return this.pack(g, b, bw, gl);
   }
 
