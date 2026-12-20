@@ -31,6 +31,9 @@ for (let r = 0; r < 4; r++) for (let k = 0; k < 30; k++) slots.push(parkStall(b,
 ok(new Set(slots).size === 120, 'se anotan 120 puestos distintos');
 ok(parkStall(b, -40.4, 0, -12.3, Math.PI / 2) === slots[0], 'el mismo puesto anotado otra vez no se repite');
 ok(!b.empty, 'el decorado lleva los topes de concreto');
+parkSlot(20000, 0, 0);
+ok(parkSlot(20002, 1.2, Math.PI / 2) === null, 'un carro atravesado encima de otro no se anota');
+ok(parkSlot(20000, 2.6, 0) !== null, 'el de al lado, sin cruzarse, sí');
 const p0 = new Parked(scene, world, traffic, { lowSpec: false, Vehicle });
 const player = { pos: { x: 300, z: 300 } };
 const step = (n = 1, dt = 0.35) => { for (let i = 0; i < n; i++) p0.update(dt, player); };

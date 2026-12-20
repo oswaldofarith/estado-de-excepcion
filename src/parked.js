@@ -29,9 +29,14 @@ export function parkSlot(x, z, a, opt = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(a)) return null;
   const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
   // el mismo puesto se vuelve a anotar cuando el decorado se arma otra vez; y dos carros encimados no caben
+  // (antes, las cajas podían cruzarse; dos carros de verdad encimados se empujarían al aparecer)
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const c = cells.get(cellKey(cx + i, cz + j));
-    if (c) for (const s of c) if (Math.abs(s.x - x) < 2.3 && Math.abs(s.z - z) < 2.3 && Math.hypot(s.x - x, s.z - z) < 2.3) return s;
+    if (c) for (const s of c) if (Math.abs(s.x - x) < 2.3 && Math.abs(s.z - z) < 2.3 && Math.hypot(s.x - x, s.z - z) < 2.3) { if (opt.owner) own(opt.owner, s); return s; }
+  }
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    const c = cells.get(cellKey(cx + i, cz + j));
+    if (c) for (const s of c) if (Math.abs(s.x - x) < 5.5 && Math.abs(s.z - z) < 5.5 && overlap(x, z, a, s.x, s.z, s.a)) return null;
   }
   const s = { x, z, a, h: hash(x, z), y: null, show: !!opt.show, st: 0, v: null, owned: false, live: 0 };
   const k = cellKey(cx, cz);
@@ -58,9 +63,24 @@ const alive = (s) => !s.owned || s.live > 0;
 // lo que antes era el carro de mentira en el decorado: ahora el tope de concreto detrás del puesto, y el puesto
 // anotado con su carro de verdad. y es la base del decorado en ese punto (0 si el lugar sube su malla después).
 export function parkStall(b, x, y, z, a) {
+  const slot = parkSlot(x, z, a, { owner: b });
+  if (!slot) return null; // ahí no cabe: se cruzaría con otro carro
   const c = Math.cos(a), s = Math.sin(a);
   b.addGeometry(PRIM.box, M(x - c * 2.55, y + 0.06, z - s * 2.55, 0.22, 0.12, 1.5, -a), '#c9c5ba');
-  return parkSlot(x, z, a, { owner: b });
+  return slot;
+}
+// ¿se cruzan dos carros parqueados? (rectángulos de 4.5 × 1.95 m, por ejes separadores)
+const HL = 2.25, HW = 0.975;
+function overlap(x1, z1, a1, x2, z2, a2) {
+  const dx = x2 - x1, dz = z2 - z1;
+  const ax = [Math.cos(a1), Math.sin(a1), -Math.sin(a1), Math.cos(a1), Math.cos(a2), Math.sin(a2), -Math.sin(a2), Math.cos(a2)];
+  for (let k = 0; k < 8; k += 2) {
+    const ux = ax[k], uz = ax[k + 1];
+    const r1 = HL * Math.abs(ax[0] * ux + ax[1] * uz) + HW * Math.abs(ax[2] * ux + ax[3] * uz);
+    const r2 = HL * Math.abs(ax[4] * ux + ax[5] * uz) + HW * Math.abs(ax[6] * ux + ax[7] * uz);
+    if (Math.abs(dx * ux + dz * uz) > r1 + r2) return false;
+  }
+  return true;
 }
 // puestos dentro de r de (x, z)
 function slotsNear(x, z, r, out, keepD = false) {
