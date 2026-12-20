@@ -42,6 +42,8 @@ export class MetroRide {
       if (e.ctrlKey || e.metaKey || e.altKey || !this.player) return;
       const map = document.getElementById('map'), start = document.getElementById('start');
       if ((map && !map.classList.contains('hidden')) || (start && !start.classList.contains('hidden'))) return;
+      const opts = document.getElementById('opts'); // menú de opciones abierto (options.js)
+      if (opts && !opts.classList.contains('hidden')) return;
       if (!this.isOpen) { if (e.code === 'KeyB' && !e.repeat) { e.preventDefault(); this.action(); } return; }
       e.preventDefault();
       e.stopImmediatePropagation();

@@ -41,7 +41,7 @@ export class HUD {
     if (this.keysHidden) { this.keysEl.innerHTML = row('<kbd>K</kbd>', 'ver teclas'); this.keysEl.classList.add('mini'); return; }
     this.keysEl.classList.remove('mini');
     const common = row('<kbd>C</kbd>', 'zoom') + row('<kbd>T</kbd>', 'adelantar una hora') + row('<kbd>M</kbd>', 'mapa') +
-      row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>K</kbd>', 'ocultar esta ayuda');
+      row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>O</kbd>', 'opciones') + row('<kbd>K</kbd>', 'ocultar esta ayuda');
     this.keysEl.innerHTML = player.vehicle
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
@@ -260,7 +260,13 @@ const ZONES = [
   ['El Paraíso', -2.1689, -79.9233, 450], ['Barrio Puerto Lisa', -2.2049, -79.9131, 600],
   ['Alborada', -2.1365, -79.9010, 720], ['Sauces', -2.1235, -79.8955, 640],
   ['Brisas del Río', -2.1295, -79.8845, 240], ['Acuarela del Río', -2.1335, -79.8835, 240],
-  ['La Puntilla (Samborondón)', -2.1525, -79.8615, 520], ['Durán', -2.1650, -79.8455, 380],
+  ['La Puntilla (Samborondón)', -2.1525, -79.8615, 520], 
+  // Durán, al otro lado del río (pipeline/duran.mjs): la entrada del puente, la estación, La Ferroviaria, el centro,
+  // Primavera II, la 2 de Mayo, Abel Gilbert y el malecón de la Aerovía
+  ['Durán (entrada del puente)', -2.1630, -79.8463, 250], ['Durán (estación del tren)', -2.1661, -79.8469, 170],
+  ['La Ferroviaria (Durán)', -2.1695, -79.8457, 420], ['Centro de Durán', -2.1702, -79.8519, 380],
+  ['Primavera II (Durán)', -2.1772, -79.8434, 450], ['Cdla. 2 de Mayo (Durán)', -2.1819, -79.8462, 260],
+  ['Abel Gilbert (Durán)', -2.1838, -79.8545, 520], ['Malecón de la Aerovía (Durán)', -2.1878, -79.8556, 230],
   // norte nuevo: Sanabria no figura en OpenStreetMap; su lugar es aproximado, entre Guayacanes y Samanes
   ['Parque Samanes', -2.1025, -79.9000, 560], ['Parque Samanes', -2.1010, -79.8870, 520],
   ['Samanes', -2.1115, -79.9045, 520], ['Guayacanes', -2.1180, -79.8870, 430], ['Sanabria', -2.1150, -79.8920, 240],
@@ -302,7 +308,7 @@ function zoneName(x, z, world, sectors) {
     if (x > 0) return 'Río Guayas';
   }
   // el Malecón: la franja junto al río en el centro
-  if (z > -800 && z < 1300 && x > 150 && riverDist(x, z, world) < 110) return 'Malecón 2000';
+  if (z > -800 && z < 1300 && x > 150 && x < 2300 && riverDist(x, z, world) < 110) return 'Malecón 2000';
   for (const zn of zonesXZ) if (OVER.has(zn.n) && Math.hypot(x - zn.x, z - zn.z) < zn.r * 0.8) return zn.n;
   // contornos de OpenStreetMap (barrio, ciudadela o etapa)
   const s = sectors && sectors.at(x, z);

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { headMat, tailMat, beamMat } from './fx.js';
+import { prefs } from './options.js';
 
 const matActor = new THREE.MeshLambertMaterial({ vertexColors: true });
 export { matActor };
@@ -253,10 +254,10 @@ export class Vehicle {
     // destrozado: el motor ya no arranca (se puede seguir girando y frenando mientras rueda);
     // muy golpeado: falla y se corta a ratos
     this.wantThrottle = throttle;
-    // sin gasolina o sin batería (fuel.js): el motor no empuja
+    // sin gasolina o sin batería (fuel.js): el motor no empuja, salvo con el gasto apagado (options.js)
     // (S todavía frena mientras rueda hacia adelante, pero no arranca en reversa)
     if (this.dead) throttle = 0;
-    else if (real && this.fuel !== undefined && this.fuel <= 0 && (throttle > 0 || this.speed < 0.5)) throttle = 0;
+    else if (real && prefs.gasto && this.fuel !== undefined && this.fuel <= 0 && (throttle > 0 || this.speed < 0.5)) throttle = 0;
     else if (real && this.damage > 0.72) {
       this.misT = (this.misT || 0) - dt;
       if (this.misT <= 0) { this.misT = 0.12 + Math.random() * 0.45; this.mis = Math.random() < (this.damage - 0.62) * 1.6; }

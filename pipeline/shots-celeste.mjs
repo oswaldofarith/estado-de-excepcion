@@ -18,8 +18,8 @@ const KEYS = [['plazabatan', 'ce-plazabatan', 'ce-plazabatan'], ['batantown', 'c
   ['buijo', 'ce-buijo', 'ce-buijo'], ['riocentroplaza', 'ce-riocentro', 'ce-riocentro'], ['santuario', 'ce-santuario', 'ce-santuario'], ['entradaschoenstatt', 'ce-sch-entrada', 'ce-sch-entrada'], ['bicentenario', 'ce-bicentenario', 'ce-bicentenario'], ['parquemagno', 'ce-gate-magno', 'ce-urb-magno'],
   ['plazaceleste', 'ce-plazaceleste', 'ce-plazaceleste'], ['piazzaceleste', 'ce-piazza', 'ce-piazza'], ['plazamia', 'ce-plazamia', 'ce-plazamia'],
   ['humboldtsamborondon', 'ce-humboldt', 'ce-humboldt'], ['portoceleste', 'ce-porto', 'ce-porto'], ['estribor', 'ce-gate-estribor', 'ce-urb-estribor'],
-  ['clubbabor', 'ce-clubbabor', 'ce-clubbabor'], ['islaceleste', 'ce-malecon', 'ce-isla']];
-const NIGHT = ['plazaceleste', 'piazzaceleste', 'clubbabor'];
+  ['clubbabor', 'ce-clubbabor', 'ce-clubbabor'], ['islaceleste', 'ce-malecon', 'ce-isla'], ['areasocialestribor', 'ce-estsocial', 'ce-estsocial'], ['parqueoasis', 'ce-oasis', 'ce-oasis']];
+const NIGHT = ['plazaceleste', 'piazzaceleste', 'clubbabor', 'areasocialestribor'];
 
 // el objeto del lugar en la escena y su aviso
 const FIND_OBJ = `(g, [en, sk, ik]) => {
@@ -64,7 +64,7 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) { // key: la 
 // cada ?en= nuevo, cargado de verdad por la dirección: que exista, que el jugador y su carro no queden dentro de un
 // edificio (los de OSM y los de celeste.js) ni en el agua, y una captura de cómo se ve al empezar
 const EN = ['plazabatan', 'batantown', 'colegiomenor', 'buijo', 'riocentroplaza', 'hipermarket', 'santuario', 'schoenstatt', 'entradaschoenstatt', 'bicentenario', 'parquemagno', 'plazaceleste', 'piazzaceleste', 'plazamia',
-  'humboldtsamborondon', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
+  'humboldtsamborondon', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'areasocialestribor', 'piscinaestribor', 'parqueoasis', 'oasisestribor', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
 const INSIDE = `(g, x, z) => {
   if (g.world.blocked(x, z, 0)) return 'edificio o agua';
   const S = (g.landmarks.north && g.landmarks.north.places && g.landmarks.north.places.celeste) || {};
@@ -77,7 +77,7 @@ async function spawnPass(ctx, size, tel) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   for (const key of EN) {
-    await page.goto(base + '?en=' + key + '&hora=10', { waitUntil: 'load' });
+    await page.goto(base + '?en=' + key + '&hora=10', { waitUntil: 'load', timeout: 90000 });
     const ready = await waitFor(page, () => !document.getElementById('play').disabled, 240000);
     if (!ready) { check(size, `?en=${key} carga`, false); continue; }
     if (tel) await page.tap('#play'); else await page.click('#play');
@@ -144,10 +144,18 @@ for (const size of ['pc', 'tel']) {
     const c = await page.evaluate(() => { const i = window.__gye.landmarks.info, f = (k) => i.find((q) => q.key === k); return [f('ce-plazaceleste'), f('ce-isla')].map((q) => q && [q.x, q.z]); });
     if (c[0]) fs.writeFileSync(`${out}/${size}-vista-avenida.png`, await view(page, null, 1.9, 0.22, 1, [c[0][0], 20, c[0][1], 700]));
     if (c[1]) fs.writeFileSync(`${out}/${size}-vista-isla.png`, await view(page, null, 0.6, 0.6, 1, [c[1][0], 0, c[1][1], 900]));
+    // Estribor desde el aire y una calle entre las casas
+    await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.areasocialestribor; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; });
+    await waitFor(page, () => window.__gye.world.pending === 0 && window.__gye.landmarks.north.sites.filter((s) => s.key.startsWith('ce-estcasas-')).some((s) => s.obj), 60000);
+    await page.waitForTimeout(3000);
+    const e = await page.evaluate(() => { const i = window.__gye.landmarks.info, f = (k) => i.find((q) => q.key === k); return [f('ce-urb-estribor'), f('ce-estsocial')].map((q) => q && [q.x, q.z]); });
+    if (e[0]) fs.writeFileSync(`${out}/${size}-vista-estribor.png`, await view(page, null, 0.9, 0.62, 1, [e[0][0], 0, e[0][1], 330]));
+    if (e[1]) fs.writeFileSync(`${out}/${size}-vista-estribor-casas.png`, await view(page, null, 2.2, 0.32, 1, [e[1][0] - 60, 4, e[1][1] + 20, 110]));
     const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
+  await page.close(); // la página de arriba queda dibujando Estribor y le quita la CPU a la prueba de llegada
   await spawnPass(ctx, size, tel);
   await ctx.close();
 }

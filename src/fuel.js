@@ -9,6 +9,7 @@ import { Builder, PRIM, M, box } from './geom.js';
 import { matActor } from './actors.js';
 import { heightAt } from './terrain.js';
 import { repaintCar } from './carmodels.js';
+import { prefs } from './options.js';
 import { fuelSpec, fillQuote, repairQuote, canPaint, PAINTS, PRICE, money$, round2 } from './economy.js';
 
 const IL = 7, IW = 1.4, LANE = 3.3; // isla de surtidores y carriles a cada lado (como en build-services.mjs)
@@ -211,12 +212,13 @@ export class Fuel {
     this.player = player;
     const v = player.vehicle;
     // consumo: solo el carro que manejas gasta, según lo recorrido y cuánto aceleras
+    // (con el gasto apagado en el menú de opciones, options.js, no gasta nada)
     if (v) {
       if (v.fuel === undefined) v.fuel = v.own ? 0.35 : v.fire || v.amb ? 1 : round2(0.25 + Math.random() * 0.6);
       if (v !== this.lastV) { this.lastV = v; this.lastPos = { x: v.pos.x, z: v.pos.z }; this.lowWarned = v.fuel < 0.15; this.emptyWarned = v.fuel <= 0; }
       const d = Math.hypot(v.pos.x - this.lastPos.x, v.pos.z - this.lastPos.z);
       this.lastPos.x = v.pos.x; this.lastPos.z = v.pos.z;
-      if (d > 0 && d < 8 && v.fuel > 0) {
+      if (d > 0 && d < 8 && v.fuel > 0 && prefs.gasto) {
         const spec = fuelSpec(v);
         const th = Math.abs(v.wantThrottle || 0);
         v.fuel = Math.max(0, v.fuel - ((d / 1000) * spec.perKm * (0.6 + 0.4 * th)) / spec.cap);
@@ -254,13 +256,16 @@ export class Fuel {
     if (!this.fuelEl) return;
     this.fuelEl.classList.toggle('hidden', !v);
     if (!v) return;
-    const pct = Math.max(0, Math.round(v.fuel * 100));
-    if (pct === this.lastPct && v === this.gaugeV) return;
-    this.lastPct = pct; this.gaugeV = v;
+    const pct = Math.max(0, Math.round(v.fuel * 100)), free = !prefs.gasto;
+    if (pct === this.lastPct && v === this.gaugeV && free === this.lastFree) return;
+    this.lastPct = pct; this.gaugeV = v; this.lastFree = free;
     const ev = fuelSpec(v).ev;
-    this.fuelTxt.textContent = `${ev ? '⚡' : '⛽'} ${pct}%`;
+    // con el gasto apagado: el nivel no baja, la barra va en gris y lleva ∞
+    this.fuelTxt.textContent = `${ev ? '⚡' : '⛽'} ${pct}%${free ? ' ∞' : ''}`;
     this.fuelBar.style.width = pct + '%';
-    this.fuelEl.classList.toggle('low', pct < 15);
+    this.fuelEl.classList.toggle('low', pct < 15 && !free);
+    this.fuelEl.classList.toggle('free', free);
+    this.fuelEl.title = free ? 'Sin gasto de combustible ni batería (menú de opciones, O)' : '';
   }
 
   // ---------- la gasolinera en 3D ----------
