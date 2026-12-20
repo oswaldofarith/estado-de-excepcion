@@ -179,9 +179,9 @@ for (const r of trunks) {
 }
 console.log(`trechos en contravía cortados: ${Math.round(wrongCut)} m`);
 // Las troncales 1 a 4 se arman parada por parada (metro-lines.mjs); de las relaciones quedan el Expreso y el S8.
-const T = buildLines(places, new URL('../public/data/regions/', import.meta.url), { ways, nodes, proj }, out.filter((r) => /^T[1-3]$/.test(r.ref)));
+const T = buildLines(places, new URL('../public/data/regions/', import.meta.url), { ways, nodes, proj }, out.filter((r) => /^(T[1-3]|EX)$/.test(r.ref)));
 for (const n of T.notes) console.log('  ! ' + n);
-const routes = [...T.routes, ...out.filter((r) => !/^T[1-4]$/.test(r.ref))];
+const routes = [...T.routes, ...out.filter((r) => !/^(T[1-4]|EX)$/.test(r.ref))];
 routes.sort((a, b) => a.ref.localeCompare(b.ref));
 console.log(`${T.stations.length} estaciones y paradas (${T.stations.length - places.metro.length} nuevas)`);
 writeFileSync(new URL('../public/data/metroroutes.json', import.meta.url), JSON.stringify({ routes, lines: T.lines, stations: T.stations }));

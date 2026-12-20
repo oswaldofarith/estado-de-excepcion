@@ -127,7 +127,7 @@ for (const size of ['pc', 'tel']) {
   // ---------- 2) menú y viaje a Las Peñas ----------
   check(size, 'se abre el menú de la Metrovía', await openMenu(page, tel, 'parado'));
   const menu = await page.evaluate(() => ({ tabs: document.querySelectorAll('#metro .mtab').length, rows: document.querySelectorAll('#metro .mrow').length, here: (document.querySelector('#metro .mrow.here') || { textContent: '' }).textContent, text: document.getElementById('metro').textContent.slice(0, 200) }));
-  check(size, 'el menú muestra las cuatro troncales', menu.tabs === 4, `${menu.tabs} pestañas, ${menu.rows} paradas; ${menu.text}`);
+  check(size, 'el menú muestra las cuatro troncales y la Expreso Playita', menu.tabs === 5, `${menu.tabs} pestañas, ${menu.rows} paradas; ${menu.text}`);
   await shot(page, `${out}/${size}-2-menu.png`);
   let money0 = (await state(page)).money;
   const iPenas = await stationIndex(page, 'Las Peñas');
@@ -179,7 +179,7 @@ for (const size of ['pc', 'tel']) {
   if (st.open) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
 
   // ---------- 5) terminales y paradas de la Troncal 4 ----------
-  const spots = tel ? ['t4', 'metro-hospital-del-nino'] : ['t1', 't2', 't3', 't4', 'riodaule', 'metro-mercado-santa-teresita', 'metro-hospital-del-nino', 'metro-la-merced'];
+  const spots = tel ? ['t4', 'metro-hospital-del-nino', 'metro-aeropuerto'] : ['t1', 't2', 't3', 't4', 'riodaule', 'metro-mercado-santa-teresita', 'metro-hospital-del-nino', 'metro-la-merced', 'metro-aeropuerto', 'metro-la-playita', 'metro-plaza-del-centenario', 'metro-u-agraria'];
   for (const k of spots) {
     const ok = await page.evaluate((k) => { const g = window.__gye, q = g.landmarks.pos[k]; if (!q) return false; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; return true; }, k);
     check(size, `?en=${k} existe`, ok);
@@ -189,7 +189,27 @@ for (const size of ['pc', 'tel']) {
     check(size, `en ${k} se puede viajar`, st.at != null, `estación: ${st.at}, triángulos ${st.tri}`);
     await shot(page, `${out}/${size}-6-${k}.png`);
     const i = await page.evaluate(() => window.__gye.metroRide.at);
-    if (i != null) { const v = await view(page, i, 0.9, 0.45, k.startsWith('metro-') ? 30 : 55); fs.writeFileSync(`${out}/${size}-6-${k}-cerca.png`, v.png); }
+    if (i != null) {
+      const v = await view(page, i, 0.9, 0.45, k.startsWith('metro-') ? 30 : 55); fs.writeFileSync(`${out}/${size}-6-${k}-cerca.png`, v.png);
+      // a la altura de la calle, por el lado de los buses (se ve el «BUS SOLO» pintado y el cartel con el nombre)
+      const sd = await page.evaluate((i) => { const s = window.__gye.metroRide.stations[i]; return s.k === 'p' ? -1 : s.d & 1 ? 1 : -1; }, i);
+      const w = await view(page, i, sd * 1.05, 0.12, 26); fs.writeFileSync(`${out}/${size}-6-${k}-calle.png`, w.png);
+    }
+  }
+  // ---------- 6) la Troncal 2 Expreso Playita: de La Playita al Mall del Sur ----------
+  if (!tel) {
+    const ok = await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos['metro-la-playita']; if (!q) return false; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; g.wallet.add(5); return true; });
+    await settle(page, 3000);
+    const open = ok && (await openMenu(page, tel));
+    const tabs = await page.evaluate(() => [...document.querySelectorAll('#metro .mtab')].map((b) => b.textContent.trim()));
+    check(size, 'el menú tiene la pestaña de la Expreso Playita', tabs.some((t) => /T2 Exp/.test(t)), tabs.join(' | '));
+    const pk = open && (await pick(page, tel, 'EX', 'Mall del Sur'));
+    if (pk) await page.waitForTimeout(500);
+    await shot(page, `${out}/${size}-7-expreso-playita.png`);
+    const i = await stationIndex(page, 'Mall del Sur');
+    const r = pk ? await waitArrive(page, i) : { ok: false, secs: 0 };
+    check(size, 'viaje en la Expreso Playita de La Playita al Mall del Sur', r.ok, `${r.secs.toFixed(0)} s`);
+    await shot(page, `${out}/${size}-7-mall-del-sur.png`);
   }
   if (!tel) {
     const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));

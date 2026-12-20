@@ -4,7 +4,7 @@
 // de destino no pasa por la estación de partida). El Deepal se queda estacionado donde estaba.
 // Los recorridos y el orden de las paradas vienen de metroroutes.json (pipeline/metro-lines.mjs).
 import { money$ } from './economy.js';
-import { LINE_COLOR } from './metrovia.js';
+import { LINE_COLOR, lineName } from './metrovia.js';
 
 export const FARE = 0.3; // pasaje de la Metrovía (dólares)
 const V = 6.5; // m/s, velocidad comercial con paradas (como los buses de citylife.js)
@@ -202,7 +202,7 @@ export class MetroRide {
     const here = baseOf(this.stations[this.from]);
     const mine = this.linesAt(this.from);
     const L = this.lines[this.tab];
-    const tabs = this.lines.map((x, k) => `<button class="mtab${k === this.tab ? ' on' : ''}" data-tab="${k}" style="--c:${x.color}"><b>${x.ref}</b><small>${escapeHTML(x.long)}</small></button>`).join('');
+    const tabs = this.lines.map((x, k) => `<button class="mtab${k === this.tab ? ' on' : ''}" data-tab="${k}" style="--c:${x.color}"><b>${escapeHTML(x.tag || x.ref)}</b><small>${escapeHTML(x.long)}</small></button>`).join('');
     const rows = L.order.map((n, k) => {
       if (n === here) return `<div class="mrow here" style="--c:${L.color}"><i></i><span>${escapeHTML(n)}</span><em>Estás aquí</em></div>`;
       const p = this.plan(this.from, L.ref, n);
@@ -214,8 +214,8 @@ export class MetroRide {
     const lst = this.el.querySelector('.mlist'), top = keepScroll && lst ? lst.scrollTop : 0;
     this.el.innerHTML = `<div class="sheet"><button class="close" data-close aria-label="Cerrar">✕</button>
       <h2>Metrovía · ${escapeHTML(here)}</h2>
-      <div class="sub">Pasa${mine.length > 1 ? 'n' : ''} la${mine.length > 1 ? 's' : ''} ${mine.map((r) => 'Troncal ' + r.slice(1)).join(' y ')}. Escoge a dónde ir: el pasaje cuesta ${money$(FARE)}${this.wallet.money < FARE ? ', y no te alcanza' : ''}.</div>
-      <div class="mtabs">${tabs}</div>
+      <div class="sub">Pasa${mine.length > 1 ? 'n' : ''} la${mine.length > 1 ? 's' : ''} ${mine.map(lineName).join(' y ')}. Escoge a dónde ir: el pasaje cuesta ${money$(FARE)}${this.wallet.money < FARE ? ', y no te alcanza' : ''}.</div>
+      <div class="mtabs" style="--n:${this.lines.length}">${tabs}</div>
       <div class="mlist">${rows}</div>${pc}</div>`;
     const list = this.el.querySelector('.mlist');
     if (keepScroll) list.scrollTop = top;
@@ -230,7 +230,7 @@ export class MetroRide {
     if (!this.wallet.spend(FARE)) { this.hud && this.hud.toast(`<b>No te alcanza para el pasaje</b>Cuesta ${money$(FARE)}. Gana algo en un trabajo (${this.touch() ? 'botón 💼' : 'tecla J'}) y vuelve.`, 5); return; }
     this.close();
     const min = this.minutes(p);
-    const leg = p.legs.map((l) => `Troncal ${l.L.ref.slice(1)}`).join(' y ');
+    const leg = p.legs.map((l) => lineName(l.L.ref)).join(' y ');
     const via = p.legs.length > 1 ? `, con transbordo en ${p.legs[0].to}` : '';
     this.onRide(this.stations[p.stop], { name, min, text: `${min} minutos en la ${leg}${via}.` });
   }

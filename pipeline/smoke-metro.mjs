@@ -23,8 +23,8 @@ if (Array.isArray(M) || !M.routes || !M.lines || !M.stations) fail('metroroutes.
 const S = M.stations;
 if (S.length < places.metro.length) fail('faltan estaciones de places.json');
 for (let i = 0; i < places.metro.length; i++) if (S[i].x !== places.metro[i].x || S[i].z !== places.metro[i].z) { fail(`la estación ${i} cambió de lugar`); break; }
-const MIN = { T1: 20, T2: 20, T3: 20, T4: 12 };
-for (const ref of ['T1', 'T2', 'T3', 'T4']) {
+const MIN = { T1: 20, T2: 20, T3: 20, T4: 12, EX: 15 };
+for (const ref of ['T1', 'T2', 'T3', 'T4', 'EX']) {
   const L = M.lines.find((l) => l.ref === ref);
   if (!L) { fail(`falta la ${ref}`); continue; }
   if (L.dirs.length !== 2) fail(`${ref} sin los dos sentidos`);
@@ -37,6 +37,13 @@ for (const ref of ['T1', 'T2', 'T3', 'T4']) {
   }
   const r = M.routes.filter((x) => x.ref === ref);
   if (!r.length) fail(`${ref} sin recorrido para los buses`);
+}
+// la Troncal 2 Expreso Playita: pasa por las paradas del sur que pidió Oswaldo
+{
+  const ex = M.lines.find((l) => l.ref === 'EX');
+  const names = new Set((ex ? ex.dirs : []).flatMap((d) => d.st.map((i) => S[i].b || S[i].n)));
+  for (const n of ['La Playita', 'La Placita', 'Abdón Calderón', 'Unión de Bananeros', 'Martín Avilés', 'Las Canchas', 'Virgen de Monserrate', 'Mercado Las Esclusas', 'Juan Pendola', 'Roberto Serrano', 'Valdivia', 'U. Agraria'])
+    if (!names.has(n)) fail(`la Expreso Playita no para en ${n}`);
 }
 // la Troncal 4: sus recorridos pasan junto a cada parada a nivel de la vereda
 const t4 = M.routes.filter((r) => r.ref === 'T4');
@@ -91,6 +98,39 @@ if (Math.abs(money - (5 - 2 * FARE)) > 1e-9) fail(`se cobró mal el pasaje: qued
 money = 0.1;
 R.choose('T4', 'Las Peñas');
 if (rides.length !== 2) fail('sin plata igual viajó');
+// la Expreso Playita: de La Playita al Mall del Sur sin transbordo
+money = 5;
+R.from = S.findIndex((s) => s.n === 'La Playita');
+R.choose('EX', 'Mall del Sur');
+const last = rides[rides.length - 1];
+if (rides.length !== 3 || last.s.n !== 'Mall del Sur') fail(`el viaje en la Expreso Playita no llegó al Mall del Sur (${rides.length} viajes, último a ${last && last.s.n})`);
+else { console.log('Expreso Playita:', last.info.name, '·', last.info.text); if (/transbordo/.test(last.info.text)) fail('La Playita → Mall del Sur pide transbordo'); }
+
+// ---------- 2b) los modelos de las estaciones: todas se arman sin errores ni números raros ----------
+{
+  const THREE = await import('three');
+  const { Metrovia } = await import('../src/metrovia.js');
+  const fake = Object.assign(Object.create(Metrovia.prototype), { north: { mesh: (b, m) => new THREE.Mesh(b.build(), m) }, h: { sign: () => new THREE.Object3D(), put: (o) => o } });
+  let built = 0, verts = 0;
+  const kinds = {};
+  for (const s of S) {
+    if (s.nm) continue;
+    let g;
+    try { g = s.k === 'p' || s.k === 't' ? fake.stop(s) : fake.station(s); }
+    catch (e) { fail(`la estación ${s.n} no se arma: ${e.message}`); continue; }
+    built++;
+    const kind = /^aeropuerto$/i.test(s.n || '') ? 'aeropuerto' : s.k || 'elevada';
+    kinds[kind] = (kinds[kind] || 0) + 1;
+    g.traverse?.((o) => {
+      const pos = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+      if (!pos) return;
+      verts += pos.count;
+      for (let i = 0; i < pos.array.length; i++) if (!Number.isFinite(pos.array[i])) { fail(`${s.n}: vértice raro`); break; }
+    });
+  }
+  console.log(`modelos armados: ${built} (${Object.entries(kinds).map(([k, n]) => k + ' ' + n).join(', ')}), ${verts} vértices`);
+  if (!kinds.aeropuerto) fail('la parada Aeropuerto no usa su diseño');
+}
 
 // ---------- 3) los buses de la Troncal 4 en las calles reales ----------
 const THREE = await import('three');
