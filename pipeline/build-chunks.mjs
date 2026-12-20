@@ -1244,7 +1244,8 @@ for (const w of ways.values()) {
   if (t.aeroway === 'terminal' && closed) places.airport.terminal = ringOf(w);
   if (t.aeroway === 'jet_bridge') places.airport.bridges.push(flat(w.nodes.map(P).filter(Boolean)));
   if (t.landuse === 'retail' && closed && MALL_RE.test(t.name || '')) places.malls.push({ n: t.name, area: ringOf(w) });
-  if (t['building:part'] && /Terminal Terrestre/i.test(t.name || '')) places.terminal = ringOf(w);
+  // el edificio de la Terminal Terrestre; en OSM a veces pierde el nombre, por eso también va por su id (way 1133404068)
+  if (t['building:part'] && (/Terminal Terrestre/i.test(t.name || '') || w.id === 1133404068)) places.terminal = ringOf(w);
   if (t.building && /^Policentro$/i.test(t.name || '')) places.malls.push({ n: 'Policentro', b: ringOf(w) });
 }
 for (const n of nodes.values()) {
@@ -1258,7 +1259,8 @@ for (const w of ways.values()) {
 }
 for (const r of rels) {
   const t = r.tags || {};
-  if (t.building && /Estadio Modelo/i.test(t.name || '')) places.stadiumBuilding = relRing(r);
+  // el Estadio Modelo; en OSM la relación del edificio pasó a llamarse "Estadio Alberto Spencer"
+  if (t.building && /Estadio (Modelo|Alberto Spencer)/i.test(t.name || '')) places.stadiumBuilding = relRing(r);
 }
 // la terminal de pasajeros está al lado oeste de la pista; se guarda solo lo que cae en el mapa
 places.airport.stands = places.airport.stands.filter((v) => inBox(v[0], v[1]));
