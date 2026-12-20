@@ -29,6 +29,7 @@ import { aurora, auroraRings, auroraStreets, AURORA_BOX } from './aurora.mjs';
 import { lajoya, lajoyaRings, lajoyaNoFill, LAJOYA_BOX } from './lajoya.mjs';
 import { villaclub, villaclubRings, villaclubNoFill, VILLACLUB_BOX } from './villaclub.mjs';
 import { viadaule, viadauleRings, viadauleNoFill, laRoca, vdNewArea, CS_BOX } from './viadaule.mjs';
+import { duran, duranNoFill, duranLow } from './duran.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -914,7 +915,9 @@ const ljNoFill = lajoyaNoFill({ ways, wayRing, pointInRing });
 const vcNoFill = villaclubNoFill({ ways, wayRing, pointInRing });
 // las cárceles, La Roca, el Parque California, el zoológico y el Country Club (pipeline/viadaule.mjs)
 const vdNoFill = viadauleNoFill({ ways, wayRing, pointInRing, roca: vdRoca });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z);
+// los mercados, el Municipio, la estación del tren, los parques y el colegio de Durán (pipeline/duran.mjs)
+const duNoFill = duranNoFill({ ways, wayRing, pointInRing });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -932,6 +935,8 @@ function profileFor(seg, z) {
   if (seg.a[0] >= LJ_X0 && seg.a[0] <= LJ_X1 && z >= LJ_Z0 && z <= LJ_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (seg.a[0] >= VC_X0 && seg.a[0] <= VC_X1 && z >= VC_Z0 && z <= VC_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
   if (seg.a[0] >= CS_X0 && seg.a[0] <= CS_X1 && z >= CS_Z0 && z <= CS_Z1 && !['trunk', 'primary', 'secondary'].includes(seg.type)) return PROFILES.urbanizacion;
+  // Durán: casas de barrio de uno y dos pisos, locales en las avenidas (pipeline/duran.mjs)
+  if (duranLow(seg.a[0], z)) return ['trunk', 'primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (z > NORTH_Z) return null;
   if (TOWER_RE.test(seg.name)) return z < SAMANES_Z ? PROFILES.avenida : PROFILES.torres;
@@ -1671,6 +1676,13 @@ places.viadaule.notes = [...viadauleWalls.notes, ...places.viadaule.notes];
 {
   const V = places.viadaule;
   console.log(`Vía a Daule: cárceles ${V.carceles.map((c) => `${c.n} (${c.bl.length} pabellones${c.post ? ', puesto' : ''}, ${c.guards.length} guardias)`).join('; ')}; Ciudad Santiago ${viadauleWalls.etapas.length} etapas (${viadauleWalls.etapas.map((e) => e.n).join(', ')}), ${viadauleWalls.gates.length} entradas; California ${V.cal.map((c) => `${c.n} ${c.bl.length} bloques`).join(', ')}; zoo ${V.zoo ? 'sí' + (V.zoo.aprox ? ' (aprox)' : '') : 'no'}; spots ${Object.keys(V.spots).join(',')}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')} — ${V.notes.join('; ')}`);
+}
+// la primera parte de Durán: el Monumento del Pez, la estación del tren y sus vías, La Ferroviaria, el Municipio, los
+// mercados, el malecón, Primavera II, Abel Gilbert, la Unidad Educativa Isla Santay y la Aerovía (pipeline/duran.mjs)
+places.duran = duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+{
+  const D = places.duran;
+  console.log(`Durán: ${['pez', 'estacion', 'loco', 'km0', 'municipio', 'cesar', 'manuelas', 'malecon', 'alfaro', 'yo', 'primavera', 'abel', 'isla', 'aeroparque', 'aerovia', 'bagon', 'santay'].filter((k) => D[k]).join(',')}; vías ${D.rails.length}; Ferroviaria ${D.ferro.map((f) => f.n + (f.gate ? ' (' + f.gate.calle + ')' : '')).join(', ')}; parques lineales ${D.lineal.length}; spots ${Object.keys(D.spots).join(',')}; tapados ${D.hide.length}; aprox ${D.aprox.join(',')}${D.notes.length ? ' — ' + D.notes.join('; ') : ''}`);
 }
 console.log(`La Aurora: ${auroraData.etapas.length} etapas, ${auroraData.gates.length} entradas, ${auroraData.wallLen} m de muro${auroraData.notes.length ? ' — ' + auroraData.notes.join('; ') : ''}`);
 console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitaria.notes, 'ocultos:', places.trinitaria.hide.length);
