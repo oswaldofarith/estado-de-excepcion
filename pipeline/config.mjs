@@ -15,6 +15,10 @@
 // Los Ceibos, Ceibos Norte, Santa Cecilia y Los Olivos, y la ESPOL (campus Gustavo Galindo) con su lago,
 // la Vía a la Costa hasta Laguna Club: Cerro Azul con sus antenas, el Terminal Terrestre Costa, el Panteón Metropolitano,
 // Bosques de la Costa, Puerto Azul con el Guayaquil Yacht Club, Belo Horizonte, Portofino y los ramales del Estero Mongón,
+// y más al oeste, del km 10 al peaje de Chongón (km 26): Terra Nostra, Puerto Seymour, Arcadia, Vía al Sol y Costalmar,
+// las canteras de Huayco y San Antonio, Puerto Hondo con su terminal portuario, la planta de Holcim y su cantera,
+// Costasol, la Salesiana, Costa Brisa, el SEK, Valle Alto, Villas del Bosque, las industrias del camino, Chongón con
+// sus urbanizaciones (Costanera, Vía di Vento, Ciudad Olimpo, Villa Geranio, Paseo del Sol, Boquetto, Rosedal) y el peaje,
 // al suroeste Las Malvinas y la Isla Trinitaria con el Trinipuerto (TPG), y la Perimetral sur entre manglares,
 // por el Terminal Tres Bocas de Petroecuador, hasta el intercambiador de la Vía a la Costa,
 // al norte, ya en La Aurora (Daule), las urbanizaciones Villa Italia y La Rioja con todas sus etapas,
@@ -32,7 +36,7 @@
 // y La Roca, El Rosado, Ciudad Santiago, Los Lojas, el Guayaquil Country Club, RANSA, Unilever, el Lago de Capeira
 // y Protisa, y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2950, west: -79.9990, north: -2.0000, east: -79.8200 };
+export const BBOX = { south: -2.2950, west: -80.0990, north: -2.0000, east: -79.8200 };
 // la Perimetral norte y la vía a Daule (ver pipeline/perimetral.mjs): lo que se descarga para esa zona
 export const PERIMETRAL_FETCH = { south: -2.1360, west: -79.9600, north: -2.0420, east: -79.9340 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
@@ -44,6 +48,9 @@ export const FETCH = [
   { south: -2.1600, west: -79.9740, north: -2.1360, east: -79.9340 },
   // la Vía a la Costa: Puerto Azul, Bosques de la Costa, Belo Horizonte, Portofino, Laguna Club y el Estero Mongón
   { south: -2.2150, west: -79.9990, north: -2.1600, east: -79.9630 },
+  // la Vía a la Costa del km 10 al peaje de Chongón: Terra Nostra, Puerto Hondo, Holcim y su cantera, Valle Alto y
+  // Chongón con sus urbanizaciones (ver pipeline/costa2.mjs)
+  { south: -2.2470, west: -80.0970, north: -2.1620, east: -79.9990 },
   // el sur: La Floresta, el Guasmo Norte y el Guasmo Sur hasta el río, la Base Naval Sur y el Puerto Marítimo
   { south: -2.2950, west: -79.9250, north: -2.2400, east: -79.8550 },
   // Las Malvinas, la Isla Trinitaria, la Perimetral sur con Tres Bocas y los manglares del Estero Salado
@@ -106,6 +113,19 @@ export const KEEP = [
   // la Vía a la Costa: Terminal Terrestre Costa, Panteón Metropolitano, Bosques de la Costa, Puerto Azul,
   // Belo Horizonte, Portofino y Laguna Club
   { south: -2.1990, west: -79.9935, north: -2.1720, east: -79.9450 },
+  // la Vía a la Costa del km 10 a Puerto Hondo: Terra Nostra, Puerto Seymour, Arcadia, Porto Alegre, Vía al Sol,
+  // Costalmar, Ciudad Royale, el pueblo de Puerto Hondo y su terminal portuario (pipeline/costa2.mjs)
+  { south: -2.1990, west: -80.0300, north: -2.1660, east: -79.9935 },
+  // las canteras de Caliza Huayco y Minas San Antonio, al norte de la vía
+  { south: -2.1770, west: -79.9935, north: -2.1660, east: -79.9820 },
+  // de Puerto Hondo a Costasol: la planta de Holcim, el GIR, Alba de la Costa, la Salesiana y Costasol
+  { south: -2.2140, west: -80.0560, north: -2.1690, east: -80.0300 },
+  // Costa Brisa, Costamar, el SEK, Valle Alto, Oporto, Viasole y Villas del Bosque
+  { south: -2.2120, west: -80.0720, north: -2.1850, east: -80.0560 },
+  // la cantera de Holcim, al pie de la cordillera de Chongón
+  { south: -2.1760, west: -80.0830, north: -2.1620, east: -80.0650 },
+  // Chongón con sus urbanizaciones y el peaje (km 24 a 26)
+  { south: -2.2460, west: -80.0960, north: -2.2050, east: -80.0600 },
   // Cerro Azul con sus antenas
   { south: -2.1760, west: -79.9630, north: -2.1600, east: -79.9450 },
   // el Suburbio: Calle 29, Barrio Cuba y el Hospital Guayaquil Dr. Abel Gilbert Pontón (calle 29 y Oriente)
