@@ -261,11 +261,16 @@ function camion(k, cabCol, kind, boxCol) {
   for (const x of [F - 1.15, -F + 1.6, -F + 2.8]) for (const s of [-1, 1]) k.wheel(x, s * (W / 2 - 0.15));
 }
 const LONAS = ['#2f5f8f', '#3f7d4f', '#7f8c8d', '#c7652a', '#1f2a36', '#8a2b2b'];
-export function makeCamionMesh() {
-  const cab = pick(CAB), kind = Math.random() < 0.6 ? 'box' : 'stake';
-  const col = kind === 'box' ? pick(VAN_COLORS) : pick(LONAS);
+// los camiones parqueados (parked.js) tienen su pinta fija, para que el de lejos y el de cerca sean el mismo
+const PARKED_CAMION = [['#f4f4f0', 'box', '#f2f2ee'], ['#1f5fae', 'box', '#d8dcdf'], ['#c0392b', 'stake', '#2f5f8f'],
+  ['#e8e8e2', 'box', '#8a2b2b'], ['#2c3e50', 'stake', '#3f7d4f'], ['#f2c230', 'box', '#e9e6dc']];
+const camionGeo = (cab, kind, col) => geo('camion' + cab + kind + col, () => built((k) => camion(k, cab, kind, col)));
+export function makeCamionMesh(f) {
+  const fixed = Array.isArray(f) ? f : null; // actors.js la llama con (tipo, rnd)
+  const cab = fixed ? fixed[0] : pick(CAB), kind = fixed ? fixed[1] : Math.random() < 0.6 ? 'box' : 'stake';
+  const col = fixed ? fixed[2] : kind === 'box' ? pick(VAN_COLORS) : pick(LONAS);
   const g = new THREE.Group();
-  const body = new THREE.Mesh(geo('camion' + cab + kind + col, () => built((k) => camion(k, cab, kind, col))), mat);
+  const body = new THREE.Mesh(camionGeo(cab, kind, col), mat);
   body.castShadow = true;
   body.add(new THREE.Mesh(geo('headT', () => lights(LT, 1, 0.72)), headMat));
   body.add(new THREE.Mesh(geo('tailT', () => lights(LT, -1, 0.85)), tailMat));
@@ -284,6 +289,9 @@ CAR_TYPES.camion = {
   L: LT, W, H: 3.7, max: 25, acc: 5.5, grip: 7.5, turn: 1.35, mass: 4,
   make: makeCamionMesh, circles: [-3.3, -1.1, 1.1, 3.3], big: true, cargo: true, snd: { p: 0.65, rough: 0.6 },
 };
+for (const [i, f] of PARKED_CAMION.entries()) {
+  CAR_TYPES['camion_p' + i] = { ...CAR_TYPES.camion, make: () => makeCamionMesh(f), parkGeo: () => [camionGeo(...f), mat], paint: f[0] };
+}
 
 // ---------- estacionados (para los patios y la fila de la entrada del puerto) ----------
 // Un tráiler quieto en la geometría fija de un patio: en (x, z), mirando hacia a (ángulo en el plano x, z como el

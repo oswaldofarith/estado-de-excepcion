@@ -10,7 +10,7 @@ import { ambSpot } from './ambulance.js';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
-import { parkStall } from './parked.js';
+import { parkStall, parkSlot } from './parked.js';
 
 const TAU = Math.PI * 2;
 const ID = new THREE.Matrix4();
@@ -90,12 +90,8 @@ function lamp(b, gl, x, z, h = 4.5) {
 }
 // carro parqueado: ya no es decorado, es un puesto con un carro de verdad que se puede tomar y manejar (parked.js)
 function parkedCar(b, x, z, a, col) { parkStall(b, x, 0, z, a); }
-function truck(b, x, z, a, col) {
-  const ca = Math.cos(a), sa = Math.sin(a);
-  obx(b, x + ca * 4.2, 0.4, z + sa * 4.2, 2.4, 2.6, 2.4, a, col);
-  obx(b, x - ca * 1.2, 0.9, z - sa * 1.2, 8, 2.8, 2.5, a, '#e9e6de');
-  for (const u of [-3.6, 0.6, 4.2]) for (const v of [-1.15, 1.15]) b.addGeometry(PRIM.cyl8, M(x + u * ca - v * sa, 0.5, z + u * sa + v * ca, 1, 0.4, 1, -a, 0, Math.PI / 2), '#202020');
-}
+// camión con cajón parqueado: ya no es decorado, es un camión de verdad que se puede tomar y manejar (parked.js, trailer.js)
+function truck(b, x, z, a, col) { parkSlot(x, z, a, { owner: b, type: 'camion' }); }
 // persona sencilla (estatua): pies en y
 function figure(b, x, y, z, a, s, cloth, skin = cloth) {
   const ca = Math.cos(a), sa = Math.sin(a);

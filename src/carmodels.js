@@ -296,11 +296,11 @@ export function parkedTypes(n) {
 }
 // la carrocería liviana (la de lejos) de una de esas combinaciones; queda guardada para siempre
 export function parkedBodyGeo(type) {
-  const t = CAR_TYPES[type], m = t.model, key = m.id + t.paint;
+  const t = CAR_TYPES[type], m = t.model, key = m.id + t.paint + (t.livery || '');
   let e = bodies.get(key);
-  if (!e) bodies.set(key, (e = { g: buildCarBody(m, t.paint, false, undefined), n: 0 }));
+  if (!e) bodies.set(key, (e = { g: buildCarBody(m, t.paint, false, t.livery), n: 0 }));
   if (!e.pinned) { e.pinned = true; e.n++; }
-  if (!e.gf) e.gf = buildCarBody(m, t.paint, false, undefined, true);
+  if (!e.gf) e.gf = buildCarBody(m, t.paint, false, t.livery, true);
   return e.gf;
 }
 function colorOfKey(key, t) { return t.taxi ? TAXI : key.slice(t.model.id.length, t.model.id.length + 7); }

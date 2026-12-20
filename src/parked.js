@@ -24,10 +24,14 @@ let nSlots = 0;
 const cellKey = (cx, cz) => cx * 100003 + cz;
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 
-// un carro parqueado en (x, z) mirando hacia a (adelante = (cos a, sin a)); show: solo se ve (vitrinas, detrás de vidrio)
+// el tamaño de cada clase de puesto (medio largo, medio ancho): los carros de siempre, los patrulleros del
+// cuartel, las camionetas militares de las cárceles y los camiones con cajón de los mercados y las bodegas
+const SIZE = { car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], camion: [4.8, 1.3] };
+// un carro parqueado en (x, z) mirando hacia a (adelante = (cos a, sin a)); show: solo se ve (vitrinas, detrás de vidrio);
+// type: qué vehículo es (sin type, un carro de la calle; 'pol' un patrullero, 'mil_poer', 'camion')
 export function parkSlot(x, z, a, opt = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(a)) return null;
-  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), [hl, hw] = SIZE[opt.type] || SIZE.car;
   // el mismo puesto se vuelve a anotar cuando el decorado se arma otra vez; y dos carros encimados no caben
   // (antes, las cajas podían cruzarse; dos carros de verdad encimados se empujarían al aparecer)
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
@@ -36,9 +40,9 @@ export function parkSlot(x, z, a, opt = {}) {
   }
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const c = cells.get(cellKey(cx + i, cz + j));
-    if (c) for (const s of c) if (Math.abs(s.x - x) < 5.5 && Math.abs(s.z - z) < 5.5 && overlap(x, z, a, s.x, s.z, s.a)) return null;
+    if (c) for (const s of c) if (Math.abs(s.x - x) < 11 && Math.abs(s.z - z) < 11 && overlap(x, z, a, hl, hw, s.x, s.z, s.a, s.hl, s.hw)) return null;
   }
-  const s = { x, z, a, h: hash(x, z), y: null, show: !!opt.show, st: 0, v: null, owned: false, live: 0 };
+  const s = { x, z, a, hl, hw, type: opt.type || null, h: hash(x, z), y: null, show: !!opt.show, st: 0, v: null, owned: false, live: 0 };
   const k = cellKey(cx, cz);
   let c = cells.get(k);
   if (!c) cells.set(k, (c = []));
@@ -69,15 +73,14 @@ export function parkStall(b, x, y, z, a) {
   b.addGeometry(PRIM.box, M(x - c * 2.55, y + 0.06, z - s * 2.55, 0.22, 0.12, 1.5, -a), '#c9c5ba');
   return slot;
 }
-// ¿se cruzan dos carros parqueados? (rectángulos de 4.5 × 1.95 m, por ejes separadores)
-const HL = 2.25, HW = 0.975;
-function overlap(x1, z1, a1, x2, z2, a2) {
+// ¿se cruzan dos vehículos parqueados? (rectángulos de su tamaño, por ejes separadores)
+function overlap(x1, z1, a1, l1, w1, x2, z2, a2, l2, w2) {
   const dx = x2 - x1, dz = z2 - z1;
   const ax = [Math.cos(a1), Math.sin(a1), -Math.sin(a1), Math.cos(a1), Math.cos(a2), Math.sin(a2), -Math.sin(a2), Math.cos(a2)];
   for (let k = 0; k < 8; k += 2) {
     const ux = ax[k], uz = ax[k + 1];
-    const r1 = HL * Math.abs(ax[0] * ux + ax[1] * uz) + HW * Math.abs(ax[2] * ux + ax[3] * uz);
-    const r2 = HL * Math.abs(ax[4] * ux + ax[5] * uz) + HW * Math.abs(ax[6] * ux + ax[7] * uz);
+    const r1 = l1 * Math.abs(ax[0] * ux + ax[1] * uz) + w1 * Math.abs(ax[2] * ux + ax[3] * uz);
+    const r2 = l2 * Math.abs(ax[4] * ux + ax[5] * uz) + w2 * Math.abs(ax[6] * ux + ax[7] * uz);
     if (Math.abs(dx * ux + dz * uz) > r1 + r2) return false;
   }
   return true;
@@ -95,6 +98,8 @@ function slotsNear(x, z, r, out, keepD = false) {
 }
 
 const AVAIL = 0, REAL = 1, GONE = 2;
+const POL = ['pol_sportage', 'pol_cerato', 'pol_tasman', 'pol_z9'];
+const CAMION = [0, 1, 2, 3, 4, 5].map((i) => 'camion_p' + i); // trailer.js: el camión con cajón, cada uno con su pinta fija
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 const boxMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -143,7 +148,7 @@ export class Parked {
       ? { touch: 9, real: 42, cap: 8, mid: 105, midCap: 140, far: 250, rearm: 330 }
       : { touch: 10, real: 58, cap: 16, mid: 175, midCap: 420, far: 330, rearm: 420 };
     this.types = parkedTypes(lowSpec ? 10 : 18);
-    this.models = this.types.map(() => null); // Pool por combinación, armado la primera vez que se necesita
+    this.models = new Map(); // Pool por tipo (modelo y color), armado la primera vez que se necesita
     this.t = 0;
     this.near = [];
     this.lastBuild = 0;
@@ -161,7 +166,19 @@ export class Parked {
   }
   get slotCount() { return nSlots; }
 
-  typeOf(s) { return this.types[Math.floor(s.h * this.types.length) % this.types.length]; }
+  typeOf(s) {
+    const pick = (arr) => arr[Math.floor(s.h * arr.length) % arr.length];
+    if (!s.type) return pick(this.types);
+    if (s.type === 'pol') return pick(POL);
+    if (s.type === 'camion') return pick(CAMION) in CAR_TYPES ? pick(CAMION) : 'camion';
+    return s.type;
+  }
+  // el puesto de una clase (type empieza con pre) más cercano a (x, z), para las pruebas
+  findType(pre, x, z, r) {
+    let best = null, bd = Infinity;
+    for (const s of slotsNear(x, z, r, [], true)) if (s.type && s.type.startsWith(pre)) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; best = s; } }
+    return best && { x: best.x, z: best.z, a: best.a, st: best.st, live: best.live, owned: best.owned, blk: best.blk, type: this.typeOf(best) };
+  }
   ground(s) { if (s.y === null) s.y = heightAt(s.x, s.z); return s.y; }
   // ¿el puesto quedó dentro de un edificio o en el agua? (se revisa una vez, cuando ya está cargado ese pedazo)
   solid(s) {
@@ -262,7 +279,7 @@ export class Parked {
       for (const s of slotsNear(v.pos.x, v.pos.z, 2.6, tmp, true)) blocked.add(s);
     }
     // dibujo: carrocería del modelo a media distancia, caja más lejos
-    for (const p of this.models) if (p) p.begin();
+    for (const p of this.models.values()) if (p) p.begin();
     this.boxes.begin(); this.shadows.begin();
     let mid = 0, built = 0;
     const st = this.stats;
@@ -271,14 +288,21 @@ export class Parked {
       if (s.d > R.far) break;
       if (s.st === REAL) { st.real++; continue; }
       if (s.st === GONE || blocked.has(s) || !alive(s) || this.solid(s)) continue;
-      const ti = Math.floor(s.h * this.types.length) % this.types.length, tp = this.types[ti], t = CAR_TYPES[tp];
+      const tp = this.typeOf(s), t = CAR_TYPES[tp];
+      if (!t) continue;
       const y = this.ground(s);
       _q.setFromAxisAngle(_up, -s.a);
       let pool = null;
       if (s.d < R.mid && mid < R.midCap) {
-        pool = this.models[ti];
-        // la carrocería de cada combinación se arma la primera vez (una o dos por vuelta, para no trabar el cuadro)
-        if (!pool && built < 2) { built++; pool = this.models[ti] = new Pool(this.scene, parkedBodyGeo(tp), matCar, !this.lowSpec); }
+        pool = this.models.get(tp);
+        // la carrocería de cada combinación se arma la primera vez (una o dos por vuelta, para no trabar el cuadro);
+        // los camiones traen su propia malla liviana (parkGeo); un tipo sin carrocería se queda en caja
+        if (pool === undefined && built < 2) {
+          built++;
+          const gm = t.parkGeo ? t.parkGeo() : t.model ? [parkedBodyGeo(tp), matCar] : null;
+          pool = gm ? new Pool(this.scene, gm[0], gm[1], !this.lowSpec) : null;
+          this.models.set(tp, pool);
+        }
       }
       if (pool) {
         _m.compose(_p.set(s.x, y, s.z), _q, _s.set(1, 1, 1));
@@ -287,12 +311,12 @@ export class Parked {
         this.shadows.push(_m);
         mid++; st.mid++;
       } else {
-        _m.compose(_p.set(s.x, y, s.z), _q, _s.set(t.L / 4.3, Math.min(1.15, t.H / 1.45), t.W / 1.8));
+        _m.compose(_p.set(s.x, y, s.z), _q, _s.set(t.L / 4.3, Math.min(t.big ? 2.4 : 1.15, t.H / 1.45), t.W / 1.8));
         this.boxes.push(_m, _c.set(t.paint));
         st.box++;
       }
     }
-    for (const p of this.models) if (p) p.end();
+    for (const p of this.models.values()) if (p) p.end();
     this.boxes.end(); this.shadows.end();
     st.slots = nSlots;
   }

@@ -107,7 +107,27 @@ parkSlot(6000, 6000, 0, { show: true });
 player.pos.x = 6000; player.pos.z = 6003;
 for (let i = 0; i < 3; i++) p0.update(0.35, player);
 ok(!traffic.vehicles.some((w) => w.parkSlot && w.pos.x === 6000) && p0.stats.mid + p0.stats.box === 1, 'el carro de vitrina se dibuja y no se vuelve vehículo');
-// cuánto pesan las carrocerías de media distancia
+// los que no son carros de la calle: patrulleros del cuartel, camionetas militares de las cárceles y camiones con cajón
+await import('../src/trailer.js');
+const bT = new Builder();
+const sp = parkSlot(7000, 7000, 0, { owner: bT, type: 'pol' }), sm = parkSlot(7000, 7004, 0, { owner: bT, type: 'mil_poer' });
+const sc = parkSlot(7000, 7010, 0, { owner: bT, type: 'camion' });
+ok(sp && sm && sc, 'se anotan un patrullero, una camioneta militar y un camión');
+ok(parkSlot(7004, 7010, 0, { type: 'camion' }) === null, 'dos camiones encimados no caben');
+ok(parkSlot(7006.5, 7010, 0) === null && parkSlot(7008, 7010, 0) !== null, 'un carro pegado a la punta del camión no cabe; un poco más allá sí');
+bT.build();
+player.pos.x = 7120; player.pos.z = 7005;
+for (let i = 0; i < 3; i++) p0.update(0.35, player);
+const tpC = p0.typeOf(sc), poolC = p0.models.get(tpC);
+ok(tpC.startsWith('camion_p') && poolC && poolC.n === 1, `a 120 m el camión se dibuja con su propia carrocería (${tpC})`);
+ok(p0.models.get(p0.typeOf(sp)) && p0.models.get('mil_poer'), 'el patrullero y la camioneta militar también, con sus franjas');
+player.pos.x = 7003; player.pos.z = 7006;
+for (let i = 0; i < 3; i++) p0.update(0.35, player);
+ok(sp.v && sp.v.type.startsWith('pol_') && sp.v.t.livery === 'policia', `el patrullero es de verdad (${sp.v && sp.v.type})`);
+ok(sm.v && sm.v.type === 'mil_poer', 'la camioneta militar es de verdad');
+ok(sc.v && sc.v.type.startsWith('camion_p') && sc.v.t.cargo, `el camión es de verdad (${sc.v && sc.v.type})`);
+ok([sp, sm, sc].every((s) => s.v && s.v.driver === null && traffic.vehicles.includes(s.v)), 'los tres están sin chofer en el tráfico');
+{ const [g] = CAR_TYPES[tpC].parkGeo(); console.log(`camión de media distancia: ${(g.index ? g.index.count : g.attributes.position.count) / 3} triángulos`); }
 let maxT = 0, sum = 0;
 for (const t of parkedTypes(18)) { const g = parkedBodyGeo(t); const tri = (g.index ? g.index.count : g.attributes.position.count) / 3; maxT = Math.max(maxT, tri); sum += tri; }
 console.log(`carrocerías de media distancia: hasta ${maxT} triángulos, ${Math.round(sum / 18)} en promedio`);

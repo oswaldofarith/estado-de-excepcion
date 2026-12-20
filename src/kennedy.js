@@ -12,7 +12,7 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { CnelGarzota } from './cnel.js';
-import { parkStall } from './parked.js';
+import { parkStall, parkSlot } from './parked.js';
 
 const TAU = Math.PI * 2;
 // techo de cuatro aguas: tronco de pirámide de base 1 × 1 (se escala a lo largo y ancho)
@@ -107,12 +107,8 @@ function bench(b, x, z, a) {
 }
 // carro parqueado: ya no es decorado, es un puesto con un carro de verdad que se puede tomar y manejar (parked.js)
 function parkedCar(b, x, z, a, col) { parkStall(b, x, 0, z, a); }
-function patrol(b, x, z, a) {
-  obx(b, x, 0.25, z, 4.5, 0.8, 1.85, a, '#f4f4f0');
-  obx(b, x, 0.55, z, 4.52, 0.22, 1.87, a, '#2f6b3a');
-  obx(b, x - Math.cos(a) * 0.3, 1.05, z - Math.sin(a) * 0.3, 2.3, 0.55, 1.65, a, '#2b3640');
-  obx(b, x - Math.cos(a) * 0.3, 1.6, z - Math.sin(a) * 0.3, 0.4, 0.15, 1.2, a, '#2f6db5');
-}
+// patrullero estacionado en el cuartel: un patrullero de verdad (Kia, Chevrolet, Tasman o Z9), se puede tomar y manejar
+function patrol(b, x, z, a) { parkSlot(x, z, a, { owner: b, type: 'pol' }); }
 // bandera del Ecuador (o de Guayaquil) en su asta: la tela mira hacia (nx, nz)
 function flag(b, x, z, h, nx, nz, kind = 'ec') {
   b.addGeometry(PRIM.cyl6, M(x, h / 2, z, 0.18, h, 0.18), '#d9dcdf');

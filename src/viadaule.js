@@ -12,10 +12,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, addFlatPolygon } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Aurora } from './aurora.js';
-import { CAR_TYPES, matActor } from './actors.js';
-import { buildSquad } from './police.js';
-import { buildCarBody } from './carbody.js';
-import { matCar } from './carpaint.js';
+import { parkSlot } from './parked.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, flag, twoSided, parkedCar } from './oeste.js';
 
 const STYLE = { cs: { wall: '#efe9de', cap: '#2f5d7c', band: '#1d3f5c', stone: '#e2dccd', fg: '#ffffff', urb: 'CIUDAD SANTIAGO' } };
@@ -73,12 +70,6 @@ function run(seg, step, fn) {
     fn(mx, Math.min(heightAt(ax, az), heightAt(bx, bz), heightAt(mx, mz)) - 0.3, mz, L / n, a, ax, az, bx, bz);
   }
 }
-// rectángulo (contorno plano) de largo L hacia a y ancho W, centrado en (x, z)
-const rectAt = (x, z, L, W, a) => {
-  const c = Math.cos(a), s = Math.sin(a), o = [];
-  for (const [u, v] of [[-L / 2, -W / 2], [L / 2, -W / 2], [L / 2, W / 2], [-L / 2, W / 2]]) o.push(x + u * c - v * s, z + u * s + v * c);
-  return o;
-};
 
 // soldado de pie (pies en y), mirando hacia a: botas, camuflaje, chaleco, fusil cruzado, pasamontañas negro y casco
 function soldier(b, x, y, z, a, k = 0) {
@@ -158,7 +149,6 @@ export class ViaDaule {
       w.treeClear.push({ x: C.c[0], z: C.c[1], r });
       const G = C.gate;
       if (G) for (const s of [-1, 1]) this.post(G.x - G.oz * s * (G.w / 2 + 1.2), G.z + G.ox * s * (G.w / 2 + 1.2), 1.8);
-      if (C.post) for (const t of this.trucksAt(C.post, low)) { north.solid(h.ccw(rectAt(t.x, t.z, 5.6, 2.1, t.a))); }
       if (C.post) { w.exclusions.push({ x: C.post.x, z: C.post.z, r: 14 }); w.treeClear.push({ x: C.post.x, z: C.post.z, r: 16 }); }
       info('vd-' + C.k, T.name, T.desc, C.c[0], C.c[1], Math.min(r + 40, 500), { short: T.name, big: C.k !== 'roca' });
       const out = G ? [G.x + G.ox * 24, G.z + G.oz * 24] : C.c;
@@ -218,19 +208,8 @@ export class ViaDaule {
     const a = P.a + Math.PI, lx = -Math.sin(a), lz = Math.cos(a);
     return (low ? [0] : [-1.6, 1.6]).map((s) => ({ x: P.x + lx * s * 2, z: P.z + lz * s * 2, a }));
   }
-  truck(g, x, z, a) {
-    const t = CAR_TYPES.mil_poer;
-    if (!t || !t.model) return;
-    const grp = new THREE.Group();
-    // geometría nueva (se libera con el sitio), con la pintura y las franjas de la patrulla militar
-    const body = new THREE.Mesh(buildCarBody(t.model, t.paint, false, t.livery), matCar);
-    const squad = new THREE.Mesh(buildSquad(t.model), matActor);
-    body.castShadow = squad.castShadow = true;
-    grp.add(body, squad);
-    grp.position.set(x, heightAt(x, z), z);
-    grp.rotation.y = -a;
-    g.add(grp);
-  }
+  // una camioneta militar Great Wall Poer de verdad (parked.js): se puede tomar y manejar; se arma con el sitio
+  truck(b, x, z, a) { parkSlot(x, z, a, { owner: b, type: 'mil_poer' }); }
 
   // ---------- una cárcel: muro alto con alambre de púas, torres, portón con el letrero, los edificios y los militares ----------
   carcel(C, T) {
@@ -334,10 +313,10 @@ export class ViaDaule {
         obx(b, x, yy + 0.5, z, 0.62, 0.18, 3.02, a + Math.PI / 2, '#c0392b');
       }
     }
-    // ---------- el puesto militar: camionetas con la escuadra, sacos de arena, soldados, la bandera y el letrero ----------
+    // ---------- el puesto militar: camionetas militares de verdad (se pueden manejar), sacos de arena, soldados, la bandera y el letrero ----------
     const P = C.post;
     if (P) {
-      for (const t of this.trucksAt(P, low)) this.truck(g, t.x, t.z, t.a);
+      for (const t of this.trucksAt(P, low)) this.truck(b, t.x, t.z, t.a);
       const fx = Math.cos(P.a), fz = Math.sin(P.a), lx = -fz, lz = fx;
       const bx = P.x + fx * 6, bz = P.z + fz * 6;
       sandbags(b, bx, bz, 2.4, P.a - 1.4 + Math.PI, P.a + 1.4 + Math.PI);
@@ -415,13 +394,9 @@ export class ViaDaule {
       for (let k = 0; k < 40 && n < 5; k++) {
         const u = (r() - 0.5) * f.L * 0.8, v = (r() - 0.5) * f.D * 0.8, [x, z] = f.F(u, v);
         if (!pointIn(x, z, C.lot) || C.bl.some((q) => pointIn(x, z, q.p) || Math.hypot(...cen(q.p).map((c, i) => c - [x, z][i])) < Math.sqrt(q.a) * 0.75 + 10)) continue;
-        const y = heightAt(x, z), a = f.a + (r() < 0.5 ? 0 : Math.PI);
-        obx(b, x, y + 1.2, z, 12, 2.9, 2.5, a, ['#e9e7e2', '#c9ccd0', '#b33a2e'][n % 3]);
-        const cx = x + Math.cos(a) * 7.4, cz = z + Math.sin(a) * 7.4;
-        obx(b, cx, y + 0.6, cz, 2.6, 2.8, 2.5, a, '#2c4a6b');
-        obx(b, cx + Math.cos(a) * 0.9, y + 2.2, cz + Math.sin(a) * 0.9, 0.08, 0.9, 2.1, a, '#9cc0d8');
-        for (const ox of [-4, 3.5, 7.4]) for (const s of [-1, 1]) obx(b, x + Math.cos(a) * ox - Math.sin(a) * s * 1.1, y, z + Math.sin(a) * ox + Math.cos(a) * s * 1.1, 1, 1, 0.4, a, '#1b1b1b');
-        n++;
+        const a = f.a + (r() < 0.5 ? 0 : Math.PI);
+        // un camión con cajón de verdad (parked.js), que se puede tomar y manejar
+        if (parkSlot(x, z, a, { owner: b, type: 'camion' })) n++;
       }
     }
     // ---------- la portada con el nombre, la pluma y la garita ----------

@@ -117,6 +117,41 @@ for (const size of ['pc', 'tel']) {
     fs.writeFileSync(`${out}/${size}-${name}-manejando.png`, await page.screenshot());
     await page.evaluate(() => { const g = window.__gye, v = g.player.vehicle; if (v) { v.vel.x = v.vel.z = 0; g.player.toggleCar(); } });
   }
+  // los que no son carros de la calle: patrulleros del cuartel, camionetas militares de las cárceles, camiones de los mercados
+  const typed = await page.evaluate(() => {
+    const P = window.__gye.landmarks.pos;
+    return [['cuartel', 'pol', P.cuartel], ['penitenciaria', 'mil', P.penitenciaria], ['regional', 'mil', P.regional], ['caraguay', 'camion', P.caraguay], ['mercadoplayita', 'camion', P.mercadoplayita]].filter((e) => e[2]);
+  });
+  note(size, 'lugares con patrulleros, camionetas militares y camiones', typed.map((e) => e[0]).join(', '));
+  for (const [name, pre, at] of typed) {
+    await goTo(page, at[0], at[1]);
+    const s = await page.evaluate(([pre, x, z]) => window.__gye.parked.findType(pre, x, z, 700), [pre, at[0], at[1]]);
+    if (!s) { check(size, `${name}: tiene puestos de ${pre}`, false, 'no se encontró ninguno a 700 m'); continue; }
+    const ox = -Math.sin(s.a) * 4.5, oz = Math.cos(s.a) * 4.5;
+    await goTo(page, s.x + ox, s.z + oz);
+    await waitFor(page, ([x, z]) => window.__gye.traffic.vehicles.some((v) => v.parkSlot && Math.hypot(v.pos.x - x, v.pos.z - z) < 0.5), 20000, [s.x, s.z]).catch(() => {});
+    const r = await page.evaluate(([x, z, pre]) => {
+      const g = window.__gye, v = g.traffic.vehicles.find((w) => w.parkSlot && Math.hypot(w.pos.x - x, w.pos.z - z) < 0.5);
+      return { real: !!v, type: v && v.type, slot: g.parked.findType(pre, x, z, 3) };
+    }, [s.x, s.z, pre]);
+    check(size, `${name}: el ${pre} parqueado es de verdad`, r.real && r.type && (pre === 'mil' ? r.type === 'mil_poer' : r.type.startsWith(pre)), JSON.stringify(r));
+    if (!tel || name === 'cuartel') {
+      fs.writeFileSync(`${out}/${size}-${name}-cerca.png`, await shot(page, [s.x, s.z], 7, 16, 1));
+      fs.writeFileSync(`${out}/${size}-${name}-arriba.png`, await shot(page, [s.x, s.z], 45, 40));
+    }
+    if (!r.real) continue;
+    // subirse y bajarse
+    const e = await page.evaluate(([x, z]) => {
+      const g = window.__gye, P = g.player, v = g.traffic.vehicles.find((w) => w.parkSlot && Math.hypot(w.pos.x - x, w.pos.z - z) < 0.5);
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+      P.pos.x = v.pos.x + fz * (v.t.W / 2 + 1); P.pos.z = v.pos.z - fx * (v.t.W / 2 + 1);
+      P.toggleCar();
+      const inside = P.vehicle === v;
+      if (P.vehicle) P.toggleCar();
+      return { inside };
+    }, [s.x, s.z]);
+    check(size, `${name}: se sube al ${pre}`, e.inside, JSON.stringify(e));
+  }
   // de vuelta en el parqueo de Sauces 9: los puestos vuelven a llenarse
   await goTo(page, -1197, -6566);
   await page.waitForTimeout(1500);
