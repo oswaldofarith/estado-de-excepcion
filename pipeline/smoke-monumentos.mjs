@@ -45,13 +45,13 @@ const EXPECT = {
   iguana: { ll: [-2.1725084, -79.9133306], hMin: 4, hMax: 8, r: 7 },
   orquidea: { ll: [-2.082769, -79.9146665], hMin: 6, hMax: 10, r: 4.5 },
   guayasquil: { ll: [-2.1548218, -79.8793126], hMin: 26, hMax: 36, r: 15, sdMax: 30 },
-  alfaro: { ll: [-2.1546346, -79.8785677], hMin: 10, hMax: 14, r: 5 },
+  alfaro: { ll: [-2.1546346, -79.8785677], hMin: 13, hMax: 16, r: 13.5 },
   // las manos siguen en el punto libre que eligió north3, a unos 30 m del nodo
   manos: { hMin: 18, hMax: 24, r: 6 },
   // el terminal es grande: sin revisión de calles (los andenes y buses van junto a sus vías)
   terminal: { hMin: 26, hMax: 31, r: 80, noStart: true, noRoad: true },
 };
-const ALIAS = ['papagayo', 'monomachin', 'guayas', 'quil', 'guayasyquil', 'eloyalfaro', 'manosentrelazadas', 'hospitalidad', 'fraternidad', 'terminalterrestre', 'jaimeroldos'];
+const ALIAS = ['papagayo', 'monomachin', 'guayas', 'quil', 'guayasyquil', 'eloyalfaro', 'viejoluchador', 'montoneros', 'manosentrelazadas', 'hospitalidad', 'fraternidad', 'terminalterrestre', 'jaimeroldos'];
 
 // calles del juego alrededor de un punto
 const regions = new Map();

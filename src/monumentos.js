@@ -4,7 +4,7 @@
 // los túneles de los cerros del Carmen y Santa Ana, la Iguana frente al C.C. Aventura Plaza en Las
 // Monjas (Urdesa) y la estructura de orquídeas junto a la Av. Francisco de Orellana, camino al
 // Jardín Botánico en Las Orquídeas. Cada uno va en el punto que le da OpenStreetMap (ver LUGARES).
-// También Guayas y Quil y Eloy Alfaro a la entrada por el Puente de la Unidad Nacional, y los modelos nuevos
+// También Guayas y Quil y Eloy Alfaro (la ola de los montoneros) a la entrada por el Puente de la Unidad Nacional, y los modelos nuevos
 // de las Manos Entrelazadas (Av. de las Américas) y del Terminal Terrestre como pirámide cuadrangular truncada.
 // Como en north.js, cada uno se arma al acercarse y se libera al alejarse.
 import * as THREE from 'three';
@@ -29,7 +29,7 @@ const LUGARES = {
   // Nacional (Av. Pedro Menéndez Gilbert); la familia mira al puente y al río
   guayasquil: { lat: -2.1548218, lon: -79.8793126, face: [1, -0.24], start: [24, -6] },
   // node 4309839066 «Monumento a Eloy Alfaro», a unos 85 m, en el mismo parque
-  alfaro: { lat: -2.1546346, lon: -79.8785677, face: [1, -0.24], start: [14, -4] },
+  alfaro: { lat: -2.1546346, lon: -79.8785677, face: [1, -0.24], start: [16, -4] },
 };
 
 // ---------- utilidades de escultura ----------
@@ -194,12 +194,13 @@ export class Monumentos {
     info('guayasquil', 'Monumento Guayas y Quil', 'El cacique Guayas abraza a Quil y a su hijo junto a un jaguar, sobre el asiento en U de los caciques manteño-huancavilcas. Recibe a quien entra a Guayaquil por el Puente de la Unidad Nacional.', GQ.x, GQ.z, 60, { short: 'Guayas y Quil', big: true });
     north.site('guayasquil', GQ.x, GQ.z, 22, () => this.guayasquil(GQ));
     lm.pos.guayas = lm.pos.quil = lm.pos.guayasyquil = lm.pos.guayasquil;
-    w.treeClear.push({ x: EA.x, z: EA.z, r: 13 });
-    w.exclusions.push({ x: EA.x, z: EA.z, r: 7 });
-    this.post('alfaro', EA.x, EA.z, 6.4);
-    info('alfaro', 'Monumento a Eloy Alfaro', 'El general Eloy Alfaro de pie sobre su pedestal, junto a Guayas y Quil, a la entrada de la ciudad por el Puente de la Unidad Nacional.', EA.x, EA.z, 40, { short: 'Eloy Alfaro' });
-    north.site('alfaro', EA.x, EA.z, 9, () => this.alfaro(EA));
-    lm.pos.eloyalfaro = lm.pos.alfaro;
+    // Eloy Alfaro: el redondel de césped con el anillo de postes y cadenas (el anillo es el sólido)
+    w.treeClear.push({ x: EA.x, z: EA.z, r: 15 });
+    w.exclusions.push({ x: EA.x, z: EA.z, r: 14 });
+    { const R = 9.5, ring = []; for (let k = 0; k < 20; k++) { const a = (k / 20) * TAU; ring.push(EA.x + Math.cos(a) * R, EA.z + Math.sin(a) * R); } this.solidOnce('alfaro', ring); }
+    info('alfaro', 'Monumento a Eloy Alfaro', 'El Viejo Luchador en bronce, con la espada en alto, sobre una ola de piedra por la que sube el pueblo montonero. En su redondel junto a Guayas y Quil, a la entrada de la ciudad por el Puente de la Unidad Nacional.', EA.x, EA.z, 45, { short: 'Eloy Alfaro' });
+    north.site('alfaro', EA.x, EA.z, 16, () => this.alfaro(EA));
+    lm.pos.eloyalfaro = lm.pos.viejoluchador = lm.pos.montoneros = lm.pos.alfaro;
 
     // ---------- Las Manos Entrelazadas: rehace el modelo de kennedy.js en el mismo punto ----------
     const N3 = (north.places && north.places.north3) || {};
@@ -587,30 +588,211 @@ export class Monumentos {
     return this.pack(g, b, null, gl);
   }
 
-  // ---------- Eloy Alfaro ----------
+  // ---------- Eloy Alfaro: el Viejo Luchador sobre la ola del pueblo montonero ----------
+  // Como en las fotos: un redondel de césped con un anillo de postes blancos y cadenas; una gran ola curva de
+  // piedra oscura con franjas claras que se enroscan en espiral, sobre una base color arena con la placa verde; por
+  // la cresta sube el pueblo (montoneros que trepan, un puño en alto, una rama de laurel dorada) y en lo alto Eloy
+  // Alfaro de pie, en bronce verdoso, con levita abotonada y barba, la espada en alto y el brazo izquierdo abierto.
+  // u hacia el frente, v a su derecha: la ola sube de derecha (v-) a izquierda del que mira (v+) y se enrosca ahí.
   alfaro(P) {
     const g = this.group(P.x, P.z), b = new Builder(), gl = new Builder();
     const S = new Sculpt(b, P.x, P.z, P.face, 95);
-    const STONE = '#c9c3b5', STONE2 = '#b0a898', BR = '#5f5a46', BR2 = '#4a4636', BR3 = '#6f6a52';
-    S.ell([0, 0.3, 0], [6.2, 0.6, 6.2], STONE2, [0, 0, 0], PRIM.box);
-    S.ell([0, 0.9, 0], [5.0, 0.6, 5.0], STONE, [0, 0, 0], PRIM.box);
-    S.ell([0, 3.2, 0], [3.2, 4.0, 3.2], STONE, [0, 0, 0], PRIM.box);
-    S.ell([0, 5.35, 0], [3.8, 0.4, 3.8], STONE2, [0, 0, 0], PRIM.box);
-    const K = 3.3;
-    // de pie, con levita larga y capa, la izquierda en la empuñadura del sable y la derecha hacia adelante
-    this.person(S, [0, 5.55, 0], K, {
-      col: BR, col2: BR2, coat: BR3, stride: 0.07,
-      arms: { l: [[0.02, 1.15, -0.3], [0.12, 0.98, -0.24]], r: [[0.24, 1.38, 0.3], [0.5, 1.5, 0.34]] },
+    const Y0 = 0.7; // alto del piso del monumento
+    // redondel: borde, césped, piso de piedra con su borde y el anillo de postes con cadenas
+    S.ell([0, 0.12, 0], [26.6, 0.24, 26.6], '#b9b3a6', [0, 0, 0], PRIM.cyl16);
+    S.ell([0, 0.26, 0], [25.8, 0.1, 25.8], '#5f9a46', [0, 0, 0], PRIM.cyl16);
+    S.ell([0, 0.4, 0], [19.4, 0.6, 19.4], '#bdb8ad', [0, 0, 0], PRIM.cyl16);
+    S.ell([0, Y0 - 0.02, 0], [18.8, 0.06, 18.8], '#d2cdc2', [0, 0, 0], PRIM.cyl16);
+    const NP = 22, RP = 9.2;
+    for (let k = 0; k < NP; k++) {
+      const a = (k / NP) * TAU, a2 = ((k + 1) / NP) * TAU, c = [Math.cos(a) * RP, 0, Math.sin(a) * RP], c2 = [Math.cos(a2) * RP, 0, Math.sin(a2) * RP];
+      S.ell([c[0], Y0 + 0.55, c[2]], [0.3, 1.1, 0.3], '#f1efe9', [a, 0, 0], PRIM.box);
+      S.ell([c[0], Y0 + 1.19, c[2]], [0.4, 0.18, 0.4], '#f1efe9', [a + Math.PI / 4, 0, 0], PRIM.cone4);
+      // cadena que cuelga entre dos postes
+      const m = [(c[0] + c2[0]) / 2, Y0 + 0.62, (c[2] + c2[2]) / 2];
+      S.seg([c[0], Y0 + 0.92, c[2]], m, 0.025, '#2e2e2e', PRIM.cyl6);
+      S.seg(m, [c2[0], Y0 + 0.92, c2[2]], 0.025, '#2e2e2e', PRIM.cyl6);
+    }
+    // cantero de flores rojas y arbustos al frente, en el césped
+    for (let k = 0; k < 19; k++) {
+      const a = -0.75 + (k / 18) * 1.5, r = 11.2 + (k % 2) * 0.6;
+      S.ell([Math.cos(a) * r, 0.55, Math.sin(a) * r], [1.1, 0.6, 1.1], k % 3 === 1 ? '#3f7d37' : '#c8333b', [a, 0, 0], PRIM.ico);
+    }
+    for (const a of [1.15, -1.25, 2.6, -2.7]) S.ell([Math.cos(a) * 11.6, 0.9, Math.sin(a) * 11.6], [1.8, 1.4, 1.8], '#4d8a3a', [a, 0, 0], PRIM.ico);
+
+    // ---------- la ola ----------
+    // cresta (v ≤ 4.3) y rizo elíptico al frente de la ola (centro E, radios rv y ry)
+    const CR = [[-8.6, 0.4], [-8, 0.72], [-7.3, 1.7], [-6, 3.0], [-4.2, 4.6], [-2.2, 6.1], [0.2, 7.4], [2.4, 8.4], [4.3, 9.0], [5.6, 9.2]];
+    const yc = (v) => {
+      let i = 1; while (i < CR.length - 2 && CR[i + 1][0] < v) i++;
+      const [p0, p1, p2, p3] = [CR[i - 1], CR[i], CR[i + 1], CR[Math.min(CR.length - 1, i + 2)]];
+      const t = Math.max(0, Math.min(1, (v - p1[0]) / (p2[0] - p1[0]))), t2 = t * t, t3 = t2 * t;
+      // Catmull-Rom sobre las alturas (los puntos van casi parejos en v)
+      return 0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+    };
+    const EV = 4.3, EY = 4.6, RV = 2.1, RY = 4.4, VT = -8.0, YB = Y0 - 0.1;
+    // media anchura: más delgada arriba y en el rizo
+    const hT = (y, v = 0) => 1.15 * (1 - 0.3 * Math.min(1, Math.max(0, y / 9))) * (1 - 0.3 * Math.min(1, Math.max(0, (v - 2.5) / 4.2)));
+    const uM = (v) => -0.025 * v * v; // la ola se curva hacia atrás en las puntas
+    // columnas: a lo largo de la cresta y luego por el ángulo del rizo
+    const cols = [];
+    for (let v = VT; v < EV - 0.01; v += 0.35) cols.push({ v, top: yc(v), bot: YB });
+    for (let d = 90; d >= 0; d -= 7.5) {
+      const th = (d * Math.PI) / 180, v = EV + RV * Math.cos(th), s = Math.sin(th);
+      cols.push({ v, top: EY + RY * s, bot: Math.max(YB, EY - RY * s) });
+    }
+    const NR = 16, KC = 4, RC = 0.32, STONE = new THREE.Color('#4f4b45');
+    const pos = [], idx = [], cB = new THREE.Color();
+    const W = (u, y, v) => [u * S.fx + v * S.tx, y, u * S.fz + v * S.tz];
+    let ring = 0;
+    for (const c of cols) {
+      const pts = [], mid = uM(c.v);
+      for (let j = 0; j <= NR; j++) { const y = c.bot + ((c.top - c.bot) * j) / NR; pts.push([mid + hT(y, c.v), y]); }
+      for (let k = 1; k < KC; k++) { const f = (k / KC) * Math.PI; pts.push([mid + hT(c.top, c.v) * Math.cos(f), c.top + RC * Math.sin(f)]); }
+      for (let j = NR; j >= 0; j--) { const y = c.bot + ((c.top - c.bot) * j) / NR; pts.push([mid - hT(y, c.v), y]); }
+      for (let k = 1; k < KC; k++) { const f = Math.PI + (k / KC) * Math.PI; pts.push([mid + hT(c.bot, c.v) * Math.cos(f), c.bot + RC * Math.sin(f)]); }
+      for (const [u, y] of pts) pos.push(...W(u, y, c.v));
+      ring = pts.length;
+    }
+    for (let i = 0; i + 1 < cols.length; i++) for (let k = 0; k < ring; k++) {
+      const a = i * ring + k, bb = i * ring + ((k + 1) % ring), c = a + ring, d = bb + ring;
+      idx.push(a, c, d, a, d, bb);
+    }
+    // tapas de los extremos
+    for (const [i, flip] of [[0, true], [cols.length - 1, false]]) {
+      let cx = 0, cy = 0, cz = 0;
+      for (let k = 0; k < ring; k++) { cx += pos[(i * ring + k) * 3]; cy += pos[(i * ring + k) * 3 + 1]; cz += pos[(i * ring + k) * 3 + 2]; }
+      const ci = pos.length / 3; pos.push(cx / ring, cy / ring, cz / ring);
+      for (let k = 0; k < ring; k++) { const a = i * ring + k, bb = i * ring + ((k + 1) % ring); if (flip) idx.push(ci, bb, a); else idx.push(ci, a, bb); }
+    }
+    const wave = new THREE.BufferGeometry();
+    wave.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    wave.setIndex(idx);
+    wave.computeVertexNormals();
+    b.addGeometry(wave, new THREE.Matrix4().makeTranslation(P.x, 0, P.z), STONE);
+    wave.dispose();
+    // franjas claras en las dos caras: paralelas a la cresta y en arcos concéntricos alrededor del ojo del rizo
+    const LINE = new THREE.Color('#cdb88c'), SAND = new THREE.Color('#d9c28c');
+    const face = (s, v, y, off) => { const u = uM(v) + s * (hT(y, v) + off); return S.p(u, y, v); };
+    const fnorm = (s, v) => S.d(s, s * 0.05, s * 0.05 * v).normalize();
+    const ribbon = (s, line, w, col) => {
+      for (let i = 0; i + 1 < line.length; i++) {
+        const [v0, y0] = line[i], [v1, y1] = line[i + 1], L = Math.hypot(v1 - v0, y1 - y0) || 1, pv = (-(y1 - y0) / L) * (w / 2), py = ((v1 - v0) / L) * (w / 2);
+        const n = fnorm(s, (v0 + v1) / 2), q = [face(s, v0 - pv, y0 - py, 0.035), face(s, v0 + pv, y0 + py, 0.035), face(s, v1 + pv, y1 + py, 0.035), face(s, v1 - pv, y1 - py, 0.035)];
+        const i0 = b.vert(q[0].x, q[0].y, q[0].z, n.x, n.y, n.z, col);
+        for (let k = 1; k < 4; k++) b.vert(q[k].x, q[k].y, q[k].z, n.x, n.y, n.z, col);
+        if (s > 0) b.quad(i0, i0 + 1, i0 + 2, i0 + 3); else b.quad(i0, i0 + 3, i0 + 2, i0 + 1);
+      }
+    };
+    for (const dk of [0.75, 1.5, 2.25, 3.0, 3.65]) {
+      const line = [];
+      for (let v = VT; v < EV; v += 0.3) { const y = yc(v) - dk; if (y > Y0 + 0.05) line.push([v, y]); }
+      const ry = RY - dk, rv = RV * (ry / RY);
+      for (let d = 90; d >= -90; d -= 6) { const th = (d * Math.PI) / 180, y = EY + ry * Math.sin(th); if (y < Y0 + 0.05) break; line.push([EV + rv * Math.cos(th), y]); }
+      for (const s of [1, -1]) ribbon(s, line, 0.14, LINE);
+    }
+    // el ojo del rizo: el hueco color arena
+    for (const s of [1, -1]) for (let k = 0; k < 6; k++) {
+      const f = 1 - k / 6, line = [];
+      for (let d = 0; d <= 360; d += 20) { const th = (d * Math.PI) / 180; line.push([EV + 0.5 * f * Math.cos(th), EY + 0.85 * f * Math.sin(th)]); }
+      ribbon(s, line, 0.16, SAND);
+    }
+
+    // ---------- base color arena con la placa verde ----------
+    const BASE = '#dcc690', BASE2 = '#cdb57c';
+    S.ell([0.15, Y0 + 1.95, -0.6], [4.4, 3.9, 7.4], BASE, [0, 0, 0], PRIM.box);
+    S.ell([0.15, Y0 + 3.95, -0.6], [4.6, 0.14, 7.6], BASE2, [0, 0, 0], PRIM.box);
+    // escalón bajo a la derecha y el borde del hueco a la izquierda
+    S.ell([0.2, Y0 + 1.0, -5.0], [3.8, 2.0, 1.6], BASE, [0, 0, 0], PRIM.box);
+    S.ell([0.1, Y0 + 0.45, -6.3], [3.2, 0.9, 1.4], BASE2, [0, 0, 0], PRIM.box);
+    S.ell([0.2, Y0 + 0.6, 3.6], [3.4, 1.2, 1.2], BASE2, [0, 0, 0], PRIM.box);
+    // placa de bronce verde al frente, con su letrero (y otra igual atrás)
+    for (const s of [1, -1]) {
+      S.ell([0.15 + s * 2.2, Y0 + 1.75, -s * 1.85], [0.1, 1.25, 1.6], '#2f6a4d', [0, 0, 0], PRIM.box);
+      const p = S.p(0.15 + s * 2.27, Y0 + 1.75, -s * 1.85);
+      g.add(this.h.put(this.h.sign('ELOY ALFARO', 1.4, 0.75, { bg: '#2f6a4d', fg: '#e9e2c8', sub: '1842 · 1912' }), p.x, p.y, p.z, S.fx * s, S.fz * s));
+    }
+
+    // ---------- el pueblo que sube por la cresta ----------
+    const PEO = ['#3f4139', '#47493f', '#383a33', '#4b4c43'], LAUR = '#c9a23a';
+    const top = (v) => (v <= EV ? yc(v) : EY + RY * Math.sqrt(Math.max(0, 1 - ((v - EV) / RV) ** 2)));
+    // el bulto de cuerpos a lo largo de la cresta
+    for (let v = -6.4, i = 0; v < 5.2; v += 0.8, i++) {
+      const y = top(v), sc = 0.8 + 0.4 * Math.min(1, Math.max(0, (v + 6) / 9));
+      S.ell([uM(v) + (i % 2 ? 0.3 : -0.3), y + 0.05, v], [1.9 * hT(y, v), 0.75 * sc, 1.0 * sc], PEO[i % 4], [0.3 * (i % 3), 0.4, 0.2], SPH1);
+    }
+    // montoneros: v, corrimiento en u, escala y gesto; trepan hacia v+, de perfil para el que mira de frente
+    const FIG = [
+      [-5.6, 0.35, 1.3, 'trepa'], [-4.8, -0.4, 1.35, 'trepa'], [-4.0, 0.45, 1.4, 'alcanza'], [-3.2, -0.35, 1.45, 'trepa'],
+      [-2.4, 0.5, 1.5, 'alcanza'], [-1.6, -0.45, 1.55, 'trepa'], [-0.8, 0.5, 1.6, 'alcanza'], [0.0, -0.5, 1.6, 'trepa'],
+      [0.8, 0.55, 1.65, 'alcanza'], [1.6, -0.5, 1.7, 'trepa'], [2.4, 0.6, 1.75, 'alcanza'], [3.1, -0.55, 1.75, 'mira'],
+      [3.6, 0.75, 1.7, 'mira'], [5.0, 0.55, 1.8, 'puño'], [5.75, -0.2, 1.6, 'laurel'],
+    ];
+    FIG.forEach(([v, du, k, pose], i) => {
+      const col = PEO[i % 4], col2 = PEO[(i + 2) % 4], y = top(v) - 0.2 * k, u = uM(v) + du;
+      const lean = pose === 'mira' ? -0.1 : pose === 'puño' || pose === 'laurel' ? 0.2 : pose === 'alcanza' ? 0.55 : 0.8;
+      const ax = [0, Math.cos(lean), Math.sin(lean)];
+      const at = (c, d) => [c[0] + ax[0] * d, c[1] + ax[1] * d, c[2] + ax[2] * d];
+      const hip = [u, y + 0.25 * k, v - 0.1 * k];
+      S.ell(hip, [0.6 * k, 0.5 * k, 0.6 * k], col2, [0, 0, lean], SPH1);
+      const tc = at(hip, 0.45 * k);
+      S.ell(tc, [0.6 * k, 0.85 * k, 0.46 * k], col, [0, 0, lean], SPH1);
+      const head = at(tc, 0.6 * k);
+      const hb = pose === 'mira' ? [head[0], head[1], head[2] - 0.04 * k] : [head[0], head[1], head[2] + 0.06 * k];
+      S.ell(hb, [0.32 * k, 0.38 * k, 0.34 * k], col, [0, 0, pose === 'mira' ? -0.4 : lean * 0.5], SPH1);
+      for (const s of [-1, 1]) {
+        const sh = at([tc[0] + s * 0.27 * k, tc[1], tc[2]], 0.27 * k);
+        let el, ha;
+        const up = (pose === 'puño' && s > 0) || (pose === 'laurel' && s < 0);
+        if (up) { el = [sh[0] + s * 0.06 * k, sh[1] + 0.42 * k, sh[2] + 0.12 * k]; ha = [sh[0] + s * 0.08 * k, sh[1] + 0.84 * k, sh[2] + 0.22 * k]; }
+        else if (pose === 'mira') { el = [sh[0] + s * 0.05 * k, sh[1] - 0.25 * k, sh[2] + 0.2 * k]; ha = [sh[0] + s * 0.02 * k, sh[1] - 0.02 * k, sh[2] + 0.42 * k]; }
+        else if (pose === 'alcanza' && s > 0) { el = [sh[0], sh[1] + 0.14 * k, sh[2] + 0.34 * k]; ha = [sh[0], sh[1] + 0.36 * k, sh[2] + 0.64 * k]; }
+        else { el = [sh[0], sh[1] - 0.12 * k, sh[2] + 0.32 * k]; ha = [sh[0], sh[1] - 0.36 * k, sh[2] + 0.52 * k]; }
+        S.seg(sh, el, 0.09 * k, col, PRIM.cyl8);
+        S.seg(el, ha, 0.08 * k, col, PRIM.cyl8);
+        S.ell(el, [0.18 * k, 0.18 * k, 0.18 * k], col, [0, 0, 0], PRIM.ico);
+        S.ell(ha, [0.19 * k, 0.21 * k, 0.17 * k], col2, [0, 0, 0], PRIM.ico);
+        // la rama de laurel dorada, en alto
+        if (up && pose === 'laurel') {
+          const t0 = ha, t1 = [ha[0], ha[1] + 0.85 * k, ha[2] + 0.08 * k];
+          S.seg(t0, t1, 0.025 * k, LAUR, PRIM.cyl6);
+          for (let q = 1; q <= 5; q++) {
+            const f = q / 5.5, c = [t0[0] + (t1[0] - t0[0]) * f, t0[1] + (t1[1] - t0[1]) * f, t0[2] + (t1[2] - t0[2]) * f];
+            for (const w of [-1, 1]) S.ell([c[0], c[1] + 0.04 * k, c[2] + w * 0.08 * k], [0.05 * k, 0.07 * k, 0.15 * k], LAUR, [0, 0, w * 0.7], PRIM.ico);
+          }
+          S.ell([t1[0], t1[1] + 0.05 * k, t1[2]], [0.06 * k, 0.15 * k, 0.06 * k], LAUR, [0, 0, 0], PRIM.ico);
+        }
+      }
+    });
+    // el montículo de cuerpos donde se para Alfaro
+    for (const [du, dy, dv, s] of [[0, 9.1, 4.3, 1.5], [0.6, 9.3, 3.7, 1.1], [-0.6, 9.25, 4.8, 1.1], [0.2, 9.5, 4.4, 1.0]]) {
+      S.ell([uM(4.3) + du, dy, dv], [1.6 * s, 0.9 * s, 1.5 * s], PEO[Math.round(dy * 10) % 4], [dv, 0.2, 0.1], SPH1);
+    }
+
+    // ---------- Eloy Alfaro, en bronce verdoso ----------
+    const BR = '#7a8343', BR2 = '#5b6331', BR3 = '#9a9f56', K = 1.8, ang = 0.32;
+    const fu = S.d(Math.cos(ang), 0, Math.sin(ang)), wp = S.p(uM(4.3) + 0.15, 0, 4.25);
+    const SA = new Sculpt(b, wp.x, wp.z, [fu.x, fu.z], 97);
+    this.person(SA, [0, 9.75, 0], K, {
+      col: BR, col2: BR2, coat: BR, stride: 0.08,
+      arms: { l: [[0.06, 1.25, -0.47], [0.16, 1.1, -0.74]], r: [[0.05, 1.78, 0.36], [0.1, 2.12, 0.46]] },
       extra: (T, E) => {
-        E([-0.14, 1.1, 0], [0.12, 0.9, 0.5], BR2, [0, 0.08, 0]);
-        E([0.0, 1.46, 0], [0.32, 0.1, 0.5], BR2);
-        S.seg(T(0.1, 0.95, -0.25), T(-0.12, 0.3, -0.3), 0.025 * K, BR2, PRIM.cyl6);
-        E([0.12, 1.63, 0], [0.12, 0.16, 0.15], BR3);
-        E([0.0, 1.85, 0], [0.2, 0.08, 0.18], BR2);
+        // faldones de la levita y su vuelo
+        E([-0.01, 0.66, 0], [0.44, 0.5, 0.52], BR2);
+        E([0.0, 1.47, 0], [0.33, 0.1, 0.5], BR2);
+        // botones de la levita
+        for (let q = 0; q < 6; q++) E([0.2, 0.95 + q * 0.09, 0.05], [0.05, 0.05, 0.05], BR3);
+        // barba, bigote y frente despejada
+        E([0.12, 1.63, 0], [0.13, 0.17, 0.17], BR3);
+        E([0.19, 1.665, 0], [0.04, 0.035, 0.12], BR3);
+        // mano izquierda abierta
+        E([0.2, 1.06, -0.82], [0.05, 0.17, 0.13], BR2, [0, 0, -0.6]);
+        // la espada en alto, con su guarda
+        SA.seg(T(0.1, 2.15, 0.47), T(0.15, 3.05, 0.6), 0.016 * K, '#b5b083', PRIM.cyl6);
+        SA.seg(T(0.1, 2.2, 0.38), T(0.1, 2.2, 0.56), 0.02 * K, BR3, PRIM.cyl6);
       },
     });
-    S.b = gl; this.spots(S, gl, 2.8, 4, 1.25);
-    this.plaque(g, S, 'ELOY ALFARO', '1842 · 1912', 1.62, 3.4, 2.8);
+    S.b = gl; this.spots(S, gl, 7.4, 6, Y0 + 0.15);
     return this.pack(g, b, null, gl);
   }
 
