@@ -1,0 +1,488 @@
+[
+ {
+  "size": "pc",
+  "name": "aparece junto a la parada El Árbol de la Troncal 4",
+  "ok": true,
+  "extra": "estación: El Árbol, en (-4654, 869)"
+ },
+ {
+  "size": "pc",
+  "name": "el botón 🚇 se enciende en la estación",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "triángulos en El Árbol",
+  "ok": true,
+  "extra": "1094309"
+ },
+ {
+  "size": "pc",
+  "name": "se abre el menú de la Metrovía",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "el menú muestra las cuatro troncales y la Expreso Playita",
+  "ok": true,
+  "extra": "5 pestañas, 26 paradas; ✕\n      Metrovía · El Árbol\n      Pasa la Troncal 4. Escoge a dónde ir: el pasaje cuesta $0,30.\n      T1Guasmo – Río DauleT225 de Julio – Río DauleT3Bastión Popular – CentroT4Suburbio – CentroT2 ExpLa"
+ },
+ {
+  "size": "pc",
+  "name": "Las Peñas está en la Troncal 4",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se ve la escena dentro del bus durante el viaje",
+  "ok": true,
+  "extra": "viaje-parado-horizontal.webp 1600×900; «🚇 Viajando a Las Peñas…Cargando la zona (12)»"
+ },
+ {
+  "size": "pc",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "object-position 0% 100%, origen 0px 900px, pantalla 1440×900"
+ },
+ {
+  "size": "pc",
+  "name": "aparece en Las Peñas",
+  "ok": true,
+  "extra": "en 0 s; aviso: ESPOL Las PeñasEl campus histórico de la Escuela Superior Politécnica del Litoral, al pie del Cerro Santa Ana, junto al Malecón."
+ },
+ {
+  "size": "pc",
+  "name": "cobra el pasaje de $0,30",
+  "ok": true,
+  "extra": "de 8 a 7.7"
+ },
+ {
+  "size": "pc",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Las Peñas se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: Las Peñas"
+ },
+ {
+  "size": "pc",
+  "name": "se abre el menú en Las Peñas",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Cerros de Mapasingue está en la Troncal 3",
+  "ok": true,
+  "extra": "transbordo en La Merced"
+ },
+ {
+  "size": "pc",
+  "name": "se ve la escena dentro del bus durante el viaje",
+  "ok": true,
+  "extra": "viaje-sentado-horizontal.webp 1600×900; «🚇 Viajando a Cerros de Mapasingue…Cargando la zona (15)»"
+ },
+ {
+  "size": "pc",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "object-position 0% 100%, origen 0px 900px, pantalla 1440×900"
+ },
+ {
+  "size": "pc",
+  "name": "aparece en Cerros de Mapasingue (Troncal 3)",
+  "ok": true,
+  "extra": "en 0 s; aviso: Llegaste a Cerros de Mapasingue33 minutos en la Troncal 3. Tu Deepal se quedó donde lo dejaste."
+ },
+ {
+  "size": "pc",
+  "name": "el transbordo no cobra otro pasaje",
+  "ok": true,
+  "extra": "de 7.7 a 7.4"
+ },
+ {
+  "size": "pc",
+  "name": "escenas que salieron al azar",
+  "ok": true,
+  "extra": "parado, sentado"
+ },
+ {
+  "size": "pc",
+  "name": "lejos, marca la estación más cercana",
+  "ok": true,
+  "extra": "Metrovía · Mapasingue; aviso: Metrovía · MapasingueLa estación más cercana, a 80 m. Quedó marcada en el minimapa. Al llegar al andén, presiona B para escoger a dónde ir."
+ },
+ {
+  "size": "pc",
+  "name": "?en=t1 existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en t1 se puede viajar",
+  "ok": true,
+  "extra": "estación: Terminal Guasmo, triángulos 1073748"
+ },
+ {
+  "size": "pc",
+  "name": "?en=t2 existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en t2 se puede viajar",
+  "ok": true,
+  "extra": "estación: Terminal 25 de Julio, triángulos 1087046"
+ },
+ {
+  "size": "pc",
+  "name": "?en=t3 existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en t3 se puede viajar",
+  "ok": true,
+  "extra": "estación: Terminal Bastión Popular, triángulos 1028671"
+ },
+ {
+  "size": "pc",
+  "name": "?en=t4 existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en t4 se puede viajar",
+  "ok": true,
+  "extra": "estación: Terminal Batallón del Suburbio, triángulos 1027688"
+ },
+ {
+  "size": "pc",
+  "name": "?en=riodaule existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en riodaule se puede viajar",
+  "ok": true,
+  "extra": "estación: Terminal Río Daule, triángulos 1048390"
+ },
+ {
+  "size": "pc",
+  "name": "?en=metro-mercado-santa-teresita existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en metro-mercado-santa-teresita se puede viajar",
+  "ok": true,
+  "extra": "estación: Mercado Santa Teresita, triángulos 1055088"
+ },
+ {
+  "size": "pc",
+  "name": "?en=metro-hospital-del-nino existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en metro-hospital-del-nino se puede viajar",
+  "ok": true,
+  "extra": "estación: Hospital del Niño, triángulos 1021220"
+ },
+ {
+  "size": "pc",
+  "name": "?en=metro-la-merced existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en metro-la-merced se puede viajar",
+  "ok": true,
+  "extra": "estación: La Merced, triángulos 1010099"
+ },
+ {
+  "size": "pc",
+  "name": "?en=metro-aeropuerto existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en metro-aeropuerto se puede viajar",
+  "ok": true,
+  "extra": "estación: Aeropuerto, triángulos 1062398"
+ },
+ {
+  "size": "pc",
+  "name": "?en=metro-la-playita existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en metro-la-playita se puede viajar",
+  "ok": true,
+  "extra": "estación: La Playita, triángulos 1040884"
+ },
+ {
+  "size": "pc",
+  "name": "?en=metro-plaza-del-centenario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en metro-plaza-del-centenario se puede viajar",
+  "ok": true,
+  "extra": "estación: Plaza del Centenario, triángulos 1144862"
+ },
+ {
+  "size": "pc",
+  "name": "?en=metro-u-agraria existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en metro-u-agraria se puede viajar",
+  "ok": true,
+  "extra": "estación: U. Agraria, triángulos 1018247"
+ },
+ {
+  "size": "pc",
+  "name": "el menú tiene la pestaña de la Expreso Playita",
+  "ok": true,
+  "extra": "T1Guasmo – Río Daule | T225 de Julio – Río Daule | T3Bastión Popular – Centro | T4Suburbio – Centro | T2 ExpLa Playita – Aguirre Abad"
+ },
+ {
+  "size": "pc",
+  "name": "viaje en la Expreso Playita de La Playita al Mall del Sur",
+  "ok": true,
+  "extra": "0 s"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "2.0"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "aparece junto a la parada El Árbol de la Troncal 4",
+  "ok": true,
+  "extra": "estación: El Árbol, en (-4654, 869)"
+ },
+ {
+  "size": "tel",
+  "name": "el botón 🚇 se enciende en la estación",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "triángulos en El Árbol",
+  "ok": true,
+  "extra": "1092835"
+ },
+ {
+  "size": "tel",
+  "name": "se abre el menú de la Metrovía",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "el menú muestra las cuatro troncales y la Expreso Playita",
+  "ok": true,
+  "extra": "5 pestañas, 26 paradas; ✕\n      Metrovía · El Árbol\n      Pasa la Troncal 4. Escoge a dónde ir: el pasaje cuesta $0,30.\n      T1Guasmo – Río DauleT225 de Julio – Río DauleT3Bastión Popular – CentroT4Suburbio – CentroT2 ExpLa"
+ },
+ {
+  "size": "tel",
+  "name": "Las Peñas está en la Troncal 4",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se ve la escena dentro del bus durante el viaje",
+  "ok": true,
+  "extra": "viaje-parado-vertical.webp 900×1600; «🚇 Viajando a Las Peñas…Cargando la zona (12)»"
+ },
+ {
+  "size": "tel",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "object-position 0% 100%, origen 0px 844px, pantalla 390×844"
+ },
+ {
+  "size": "tel",
+  "name": "aparece en Las Peñas",
+  "ok": true,
+  "extra": "en 1 s; aviso: Llegaste a Las Peñas28 minutos en la Troncal 4. Tu Deepal se quedó donde lo dejaste."
+ },
+ {
+  "size": "tel",
+  "name": "cobra el pasaje de $0,30",
+  "ok": true,
+  "extra": "de 8 a 7.7"
+ },
+ {
+  "size": "tel",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en Las Peñas se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: Las Peñas"
+ },
+ {
+  "size": "tel",
+  "name": "se abre el menú en Las Peñas",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Cerros de Mapasingue está en la Troncal 3",
+  "ok": true,
+  "extra": "transbordo en La Merced"
+ },
+ {
+  "size": "tel",
+  "name": "se ve la escena dentro del bus durante el viaje",
+  "ok": true,
+  "extra": "viaje-sentado-vertical.webp 900×1600; «🚇 Viajando a Cerros de Mapasingue…Cargando la zona (15)»"
+ },
+ {
+  "size": "tel",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "object-position 0% 100%, origen 0px 844px, pantalla 390×844"
+ },
+ {
+  "size": "tel",
+  "name": "aparece en Cerros de Mapasingue (Troncal 3)",
+  "ok": true,
+  "extra": "en 1 s; aviso: Llegaste a Cerros de Mapasingue33 minutos en la Troncal 3. Tu Deepal se quedó donde lo dejaste."
+ },
+ {
+  "size": "tel",
+  "name": "el transbordo no cobra otro pasaje",
+  "ok": true,
+  "extra": "de 7.7 a 7.4"
+ },
+ {
+  "size": "tel",
+  "name": "escenas que salieron al azar",
+  "ok": true,
+  "extra": "parado, sentado"
+ },
+ {
+  "size": "tel",
+  "name": "lejos, marca la estación más cercana",
+  "ok": true,
+  "extra": "Metrovía · Mapasingue; aviso: Metrovía · MapasingueLa estación más cercana, a 80 m. Quedó marcada en el minimapa. Al llegar al andén, toca 🚇 para escoger a dónde ir."
+ },
+ {
+  "size": "tel",
+  "name": "?en=t4 existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en t4 se puede viajar",
+  "ok": true,
+  "extra": "estación: Terminal Batallón del Suburbio, triángulos 1049830"
+ },
+ {
+  "size": "tel",
+  "name": "?en=metro-hospital-del-nino existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en metro-hospital-del-nino se puede viajar",
+  "ok": true,
+  "extra": "estación: Hospital del Niño, triángulos 1033690"
+ },
+ {
+  "size": "tel",
+  "name": "?en=metro-aeropuerto existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en metro-aeropuerto se puede viajar",
+  "ok": true,
+  "extra": "estación: Aeropuerto, triángulos 1087040"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "ancha",
+  "name": "escena parado en 1920×820",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "ancha",
+  "name": "escena sentado en 1920×820",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel-lado",
+  "name": "escena parado en 844×390",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel-lado",
+  "name": "escena sentado en 844×390",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel-alto",
+  "name": "escena parado en 360×800",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel-alto",
+  "name": "escena sentado en 360×800",
+  "ok": true,
+  "extra": ""
+ }
+]
