@@ -20,6 +20,8 @@
 // al norte, ya en La Aurora (Daule), las urbanizaciones Villa Italia y La Rioja con todas sus etapas,
 // junto a la Av. León Febres Cordero, y más al norte La Joya con sus etapas y Villa del Rey, el cerro que las separa
 // de La Rioja, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar y el camposanto Parque de la Paz,
+// al este, cruzando el puente de la Unidad Nacional, la primera parte de Durán: el Monumento del Pez, La Ferroviaria,
+// la estación del tren, el centro con el Municipio y sus mercados, el malecón, Primavera II, Abel Gilbert y la Aerovía,
 // al noreste la vía a Samborondón desde La Puntilla hasta el km 10, con El Batán y Ciudad Celeste (el Buijo,
 // sus plazas y colegios, el parque Bicentenario, Jardines de Parque Magno e Isla Celeste con Estribor y Babor
 // a orillas del Babahoyo),
@@ -60,6 +62,8 @@ export const FETCH = [
   // la vía a Daule de Pascuales al Zoológico El Pantanal (km 17 a 23): la Penitenciaría del Litoral y La Roca, Ciudad
   // Santiago, el Lago de Capeira y las industrias del camino (ver pipeline/viadaule.mjs)
   { south: -2.0440, west: -79.9760, north: -2.0000, east: -79.9340 },
+  // Durán, al este de la caja grande: Primavera II y el borde este de La Ferroviaria (pipeline/duran.mjs)
+  { south: -2.1950, west: -79.8420, north: -2.1550, east: -79.8340 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -129,8 +133,12 @@ export const KEEP = [
   // El Batán y Ciudad Celeste (km 9 a 11): el Buijo, Plaza Batán, La Piazza, Plaza Celeste, el parque
   // Bicentenario, los colegios, Jardines de Parque Magno e Isla Celeste con Estribor y Babor, hasta el Babahoyo
   { south: -2.0860, west: -79.8800, north: -2.0630, east: -79.8250 },
-  // Durán, al pie del puente Rafael Mendoza Avilés
-  { lat: -2.1640, lon: -79.8466, r: 380 },
+  // la primera parte de Durán (pipeline/duran.mjs): del pie del puente de la Unidad Nacional con el Monumento del Pez
+  // al malecón y la estación de la Aerovía: La Ferroviaria, la estación del tren con el inicio de la línea férrea, el
+  // centro con el Municipio, el mercado antiguo y el de Las Manuelas, Abel Gilbert y la Unidad Educativa Isla Santay
+  { south: -2.1890, west: -79.8600, north: -2.1580, east: -79.8440 },
+  // y al este, Primavera II con su parque y el borde este de La Ferroviaria
+  { south: -2.1815, west: -79.8440, north: -2.1640, east: -79.8380 },
   // la Perimetral norte entre la Prosperina y Montebello, con la vía a Daule y sus barrios: La Florida, Pancho Jácome,
   // El Fortín (el mall y la Entrada de la 8 de la Av. Casuarina), Bastión Popular y la zona industrial
   { south: -2.1400, west: -79.9600, north: -2.0800, east: -79.9250 },

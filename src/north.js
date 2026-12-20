@@ -35,6 +35,7 @@ import { LaJoya } from './lajoya.js';
 import { VillaClub } from './villaclub.js';
 import { Carga } from './carga.js';
 import { ViaDaule } from './viadaule.js';
+import { Duran } from './duran.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -333,6 +334,10 @@ export class North {
     // la vía a Daule del km 17 a El Pantanal: la Penitenciaría del Litoral, la Regional y La Roca con el control militar
     // afuera, el Parque Empresarial California, Ciudad Santiago y el Zoológico El Pantanal (viadaule.js)
     this.viadaule = new ViaDaule(this, { sign, put, ccw });
+    // la primera parte de Durán: el Monumento del Pez al pie del puente, la estación del tren y el km 0, La Ferroviaria,
+    // el centro con el Municipio, los mercados y el malecón, Primavera II, Abel Gilbert, la U.E. Isla Santay y el
+    // parque de la Aerovía (duran.js). Va al final para que las claves que ya existen no cambien.
+    this.duran = new Duran(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
