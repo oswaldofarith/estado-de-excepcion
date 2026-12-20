@@ -1,0 +1,12 @@
+- ✓ [pc] hay datos de Sauces 9 {"houses":2243,"blocks":19,"fronts":2206}
+- ✓ [pc] ?en=parquesauces9 empieza en la explanada en -1039.0,-6848.1 · «Sauces 9»
+- ✓ [pc] se arman el parque, la explanada y la antena 
+- ✓ [pc] se arma la antena jugador -924,-6470 · antena a -28 m · sitios por armar más cerca 0 · reloj del norte avanzó 0.05 s · diálogo cerrado · mapa cerrado · metro cerrado
+- ✓ [pc] cuadros por segundo en Sauces 9 (swiftshader) 2.3
+- ✓ [pc] sin errores en la consola 
+- ✓ [pc] se arma el mercado 
+- ✓ [tel] hay datos de Sauces 9 {"houses":2243,"blocks":19,"fronts":2206}
+- ✓ [tel] ?en=parquesauces9 empieza en la explanada en -1039.0,-6848.1 · «Sauces 9»
+- ✓ [tel] se arman el parque, la explanada y la antena 
+- ✓ [tel] sin errores en la consola 
+- ✓ [tel] se arma el mercado 

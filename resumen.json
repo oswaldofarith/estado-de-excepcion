@@ -1,0 +1,74 @@
+[
+ {
+  "size": "pc",
+  "name": "hay datos de Sauces 9",
+  "ok": true,
+  "extra": "{\"houses\":2243,\"blocks\":19,\"fronts\":2206}"
+ },
+ {
+  "size": "pc",
+  "name": "?en=parquesauces9 empieza en la explanada",
+  "ok": true,
+  "extra": "en -1039.0,-6848.1 · «Sauces 9»"
+ },
+ {
+  "size": "pc",
+  "name": "se arman el parque, la explanada y la antena",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma la antena",
+  "ok": true,
+  "extra": "jugador -924,-6470 · antena a -28 m · sitios por armar más cerca 0 · reloj del norte avanzó 0.05 s · diálogo cerrado · mapa cerrado · metro cerrado"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo en Sauces 9 (swiftshader)",
+  "ok": true,
+  "extra": "2.3"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma el mercado",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "hay datos de Sauces 9",
+  "ok": true,
+  "extra": "{\"houses\":2243,\"blocks\":19,\"fronts\":2206}"
+ },
+ {
+  "size": "tel",
+  "name": "?en=parquesauces9 empieza en la explanada",
+  "ok": true,
+  "extra": "en -1039.0,-6848.1 · «Sauces 9»"
+ },
+ {
+  "size": "tel",
+  "name": "se arman el parque, la explanada y la antena",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma el mercado",
+  "ok": true,
+  "extra": ""
+ }
+]
