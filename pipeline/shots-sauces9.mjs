@@ -92,7 +92,7 @@ for (const size of ['pc', 'tel']) {
         const dd = (q) => Math.hypot(q.x - p.x, q.z - p.z) - q.r;
         let made = '';
         if (s && !s.obj) { try { const o = s.make(s); let k = 0; o.traverse(() => k++); made = ` · armada a mano: ${k} piezas`; s.obj = o; n.scene.add(o); } catch (e) { made = ` · al armarla falla: ${e && e.message}`; } }
-        return `jugador ${p.x.toFixed(0)},${p.z.toFixed(0)}${g.player.vehicle ? ' (en carro)' : ''} · antena a ${s ? dd(s).toFixed(0) : '?'} m · sitios por armar más cerca ${n.sites.filter((q) => !q.obj && s && dd(q) < dd(s)).length} · reloj del norte avanzó ${(n.time - t0).toFixed(2)} s${made}`;
+        return `jugador ${p.x.toFixed(0)},${p.z.toFixed(0)}${g.player.vehicle ? ' (en carro)' : ''} · antena a ${s ? dd(s).toFixed(0) : '?'} m · sitios por armar más cerca ${n.sites.filter((q) => !q.obj && s && dd(q) < dd(s)).length} · reloj del norte avanzó ${(n.time - t0).toFixed(2)} s · diálogo ${g.missions && g.missions.talk.isOpen ? 'abierto' : 'cerrado'} · mapa ${g.cityMap && g.cityMap.isOpen ? 'abierto' : 'cerrado'} · metro ${g.metroRide && g.metroRide.isOpen ? 'abierto' : 'cerrado'}${made}`;
       }, t0);
       check(size, 'se arma la antena', ok, diag);
     }
