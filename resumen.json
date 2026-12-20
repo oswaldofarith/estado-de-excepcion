@@ -1,0 +1,470 @@
+[
+ {
+  "size": "pc",
+  "name": "aparece al pie de la estación de Av. Quito y 9 de Octubre",
+  "ok": true,
+  "extra": "estación: centro, en (-620, -251)"
+ },
+ {
+  "size": "pc",
+  "name": "el botón 🚇 se enciende junto a la estación",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "triángulos en la estación del centro",
+  "ok": true,
+  "extra": "1253375"
+ },
+ {
+  "size": "pc",
+  "name": "se abre el menú de la Aerovía (centro)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "el menú muestra las tres estaciones",
+  "ok": true,
+  "extra": "Av. Quito y 9 de OctubreCentro, junto al Parque CentenarioEstás aquí | Los 4 MosqueterosMalecón, junto a la ESPOL de Las Peñas10 min | DuránMalecón Dr. Roberto Gilbert19 min — Escoge en qué estación te bajas: el pasaje cuesta $0,70. La cabina cruza el río Guayas."
+ },
+ {
+  "size": "pc",
+  "name": "el menú de la Metrovía no se abre a la vez",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Los 4 Mosqueteros está en el menú",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se ve la escena de la cabina de la Aerovía durante el viaje",
+  "ok": true,
+  "extra": "aerovia/viaje-horizontal.webp 1600×900; «🚡 Viajando a Los 4 Mosqueteros…Cargando la zona (11)»"
+ },
+ {
+  "size": "pc",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "0% 100%"
+ },
+ {
+  "size": "pc",
+  "name": "aparece al pie de la estación Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "en 2 s, en (725.7, -680.2); aviso: Llegaste a Los 4 Mosqueteros10 minutos en la Aerovía, pasando por Julián Coronel. Tu Deepal se quedó donde lo dejaste."
+ },
+ {
+  "size": "pc",
+  "name": "cobra el pasaje de $0,70",
+  "ok": true,
+  "extra": "de 8 a 7.3"
+ },
+ {
+  "size": "pc",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Los 4 Mosqueteros se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: mosqueteros"
+ },
+ {
+  "size": "pc",
+  "name": "se abre el menú de la Aerovía (mosqueteros)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "el menú muestra las tres estaciones",
+  "ok": true,
+  "extra": "Av. Quito y 9 de OctubreCentro, junto al Parque Centenario10 min | Los 4 MosqueterosMalecón, junto a la ESPOL de Las PeñasEstás aquí | DuránMalecón Dr. Roberto Gilbert11 min — Escoge en qué estación te bajas: el pasaje cuesta $0,70. La cabina cruza el río Guayas."
+ },
+ {
+  "size": "pc",
+  "name": "el menú de la Metrovía no se abre a la vez",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Durán está en el menú",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se ve la escena de la cabina de la Aerovía durante el viaje",
+  "ok": true,
+  "extra": "aerovia/viaje-horizontal.webp 1600×900; «🚡 Viajando a Durán…Cargando la zona (10)»"
+ },
+ {
+  "size": "pc",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "0% 100%"
+ },
+ {
+  "size": "pc",
+  "name": "aparece al pie de la estación Durán",
+  "ok": true,
+  "extra": "en 3 s, en (2963.2, -449.8); aviso: Aerovía: estación DuránLa estación de Durán de la Aerovía, el teleférico que cruza el río desde el centro de Guayaquil: las cabinas llegan arriba y se baja por la escalera al parque del malecón."
+ },
+ {
+  "size": "pc",
+  "name": "cobra el pasaje de $0,70",
+  "ok": true,
+  "extra": "de 7.3 a 6.6"
+ },
+ {
+  "size": "pc",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Durán se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: duran"
+ },
+ {
+  "size": "pc",
+  "name": "se abre el menú de la Aerovía (duran)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "el menú muestra las tres estaciones",
+  "ok": true,
+  "extra": "Av. Quito y 9 de OctubreCentro, junto al Parque Centenario19 min | Los 4 MosqueterosMalecón, junto a la ESPOL de Las Peñas11 min | DuránMalecón Dr. Roberto GilbertEstás aquí — Escoge en qué estación te bajas: el pasaje cuesta $0,70. La cabina cruza el río Guayas."
+ },
+ {
+  "size": "pc",
+  "name": "el menú de la Metrovía no se abre a la vez",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Av. Quito y 9 de Octubre está en el menú",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se ve la escena de la cabina de la Aerovía durante el viaje",
+  "ok": true,
+  "extra": "aerovia/viaje-horizontal.webp 1600×900; «🚡 Viajando a Av. Quito y 9 de Octubre…Cargando la zona (14)»"
+ },
+ {
+  "size": "pc",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "0% 100%"
+ },
+ {
+  "size": "pc",
+  "name": "aparece al pie de la estación Av. Quito y 9 de Octubre",
+  "ok": true,
+  "extra": "en 3 s, en (-619.7, -251.1); aviso: Llegaste a Av. Quito y 9 de Octubre19 minutos en la Aerovía, pasando por Los 4 Mosqueteros y Julián Coronel. Tu Deepal se quedó donde lo dejaste."
+ },
+ {
+  "size": "pc",
+  "name": "cobra el pasaje de $0,70",
+  "ok": true,
+  "extra": "de 6.6 a 5.9"
+ },
+ {
+  "size": "pc",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Av. Quito y 9 de Octubre se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: centro"
+ },
+ {
+  "size": "pc",
+  "name": "el menú se cierra",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está la estación Parque Centenario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está la estación Julián Coronel",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está la estación Cuatro Mosqueteros",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está la estación Durán",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "3.3"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "aparece al pie de la estación de Av. Quito y 9 de Octubre",
+  "ok": true,
+  "extra": "estación: centro, en (-620, -251)"
+ },
+ {
+  "size": "tel",
+  "name": "el botón 🚇 se enciende junto a la estación",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "triángulos en la estación del centro",
+  "ok": true,
+  "extra": "1260963"
+ },
+ {
+  "size": "tel",
+  "name": "se abre el menú de la Aerovía (centro)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "el menú muestra las tres estaciones",
+  "ok": true,
+  "extra": "Av. Quito y 9 de OctubreCentro, junto al Parque CentenarioEstás aquí | Los 4 MosqueterosMalecón, junto a la ESPOL de Las Peñas10 min | DuránMalecón Dr. Roberto Gilbert19 min — Escoge en qué estación te bajas: el pasaje cuesta $0,70. La cabina cruza el río Guayas."
+ },
+ {
+  "size": "tel",
+  "name": "el menú de la Metrovía no se abre a la vez",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Los 4 Mosqueteros está en el menú",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se ve la escena de la cabina de la Aerovía durante el viaje",
+  "ok": true,
+  "extra": "aerovia/viaje-vertical.webp 900×1600; «🚡 Viajando a Los 4 Mosqueteros…Cargando la zona (11)»"
+ },
+ {
+  "size": "tel",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "0% 100%"
+ },
+ {
+  "size": "tel",
+  "name": "aparece al pie de la estación Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "en 2 s, en (725.7, -680.2); aviso: Llegaste a Los 4 Mosqueteros10 minutos en la Aerovía, pasando por Julián Coronel. Tu Deepal se quedó donde lo dejaste."
+ },
+ {
+  "size": "tel",
+  "name": "cobra el pasaje de $0,70",
+  "ok": true,
+  "extra": "de 8 a 7.3"
+ },
+ {
+  "size": "tel",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en Los 4 Mosqueteros se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: mosqueteros"
+ },
+ {
+  "size": "tel",
+  "name": "se abre el menú de la Aerovía (mosqueteros)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "el menú muestra las tres estaciones",
+  "ok": true,
+  "extra": "Av. Quito y 9 de OctubreCentro, junto al Parque Centenario10 min | Los 4 MosqueterosMalecón, junto a la ESPOL de Las PeñasEstás aquí | DuránMalecón Dr. Roberto Gilbert11 min — Escoge en qué estación te bajas: el pasaje cuesta $0,70. La cabina cruza el río Guayas."
+ },
+ {
+  "size": "tel",
+  "name": "el menú de la Metrovía no se abre a la vez",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Durán está en el menú",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se ve la escena de la cabina de la Aerovía durante el viaje",
+  "ok": true,
+  "extra": "aerovia/viaje-vertical.webp 900×1600; «🚡 Viajando a Durán…Cargando la zona (10)»"
+ },
+ {
+  "size": "tel",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "0% 100%"
+ },
+ {
+  "size": "tel",
+  "name": "aparece al pie de la estación Durán",
+  "ok": true,
+  "extra": "en 2 s, en (2963.2, -449.8); aviso: Aerovía: estación DuránLa estación de Durán de la Aerovía, el teleférico que cruza el río desde el centro de Guayaquil: las cabinas llegan arriba y se baja por la escalera al parque del malecón."
+ },
+ {
+  "size": "tel",
+  "name": "cobra el pasaje de $0,70",
+  "ok": true,
+  "extra": "de 7.3 a 6.6"
+ },
+ {
+  "size": "tel",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en Durán se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: duran"
+ },
+ {
+  "size": "tel",
+  "name": "se abre el menú de la Aerovía (duran)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "el menú muestra las tres estaciones",
+  "ok": true,
+  "extra": "Av. Quito y 9 de OctubreCentro, junto al Parque Centenario19 min | Los 4 MosqueterosMalecón, junto a la ESPOL de Las Peñas11 min | DuránMalecón Dr. Roberto GilbertEstás aquí — Escoge en qué estación te bajas: el pasaje cuesta $0,70. La cabina cruza el río Guayas."
+ },
+ {
+  "size": "tel",
+  "name": "el menú de la Metrovía no se abre a la vez",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Av. Quito y 9 de Octubre está en el menú",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se ve la escena de la cabina de la Aerovía durante el viaje",
+  "ok": true,
+  "extra": "aerovia/viaje-vertical.webp 900×1600; «🚡 Viajando a Av. Quito y 9 de Octubre…Cargando la zona (14)»"
+ },
+ {
+  "size": "tel",
+  "name": "la escena no corta el logo (anclada abajo a la izquierda)",
+  "ok": true,
+  "extra": "0% 100%"
+ },
+ {
+  "size": "tel",
+  "name": "aparece al pie de la estación Av. Quito y 9 de Octubre",
+  "ok": true,
+  "extra": "en 2 s, en (-619.7, -251.1); aviso: Llegaste a Av. Quito y 9 de Octubre19 minutos en la Aerovía, pasando por Los 4 Mosqueteros y Julián Coronel. Tu Deepal se quedó donde lo dejaste."
+ },
+ {
+  "size": "tel",
+  "name": "cobra el pasaje de $0,70",
+  "ok": true,
+  "extra": "de 6.6 a 5.9"
+ },
+ {
+  "size": "tel",
+  "name": "llega a pie",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en Av. Quito y 9 de Octubre se puede volver a viajar",
+  "ok": true,
+  "extra": "estación: centro"
+ },
+ {
+  "size": "tel",
+  "name": "el menú se cierra",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "ancha",
+  "name": "escena de la Aerovía en 1920×820",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel-lado",
+  "name": "escena de la Aerovía en 844×390",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel-alto",
+  "name": "escena de la Aerovía en 360×800",
+  "ok": true,
+  "extra": ""
+ }
+]
