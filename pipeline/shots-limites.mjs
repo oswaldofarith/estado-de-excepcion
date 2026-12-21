@@ -75,8 +75,14 @@ for (const size of sizes) {
         for (const s of n.sites) {
           const d = Math.hypot(s.x - p.x, s.z - p.z) - s.r;
           if (d > n.near) continue;
-          let meshes = 0; if (s.obj) s.obj.traverse((m) => { if (m.isMesh) meshes++; });
-          list.push({ k: s.key, d: Math.round(d), built: !!s.obj, meshes });
+          let meshes = 0, vis = 0; const bb = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity };
+          if (s.obj) s.obj.traverse((m) => {
+            if (!m.isMesh) return; meshes++; if (m.visible && m.parent && m.parent.visible !== false) vis++;
+            const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; if (!b) return;
+            bb.x0 = Math.min(bb.x0, b.min.x); bb.x1 = Math.max(bb.x1, b.max.x); bb.y0 = Math.min(bb.y0, b.min.y); bb.y1 = Math.max(bb.y1, b.max.y); bb.z0 = Math.min(bb.z0, b.min.z); bb.z1 = Math.max(bb.z1, b.max.z);
+          });
+          for (const k in bb) bb[k] = Math.round(bb[k]);
+          list.push({ k: s.key, d: Math.round(d), built: !!s.obj, meshes, vis, inScene: !!(s.obj && s.obj.parent), bb: s.obj && s.key.startsWith('sn-') ? bb : undefined });
         }
         return list.sort((a, b) => a.d - b.d).slice(0, 12);
       });
