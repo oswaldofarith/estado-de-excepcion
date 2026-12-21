@@ -35,6 +35,7 @@ import { mocoli, mocoliRings, mocoliNoFill, mocoliHouses } from './mocoli.mjs';
 import { sambonorte, SN_SKIP_BUILDINGS } from './sambonorte.mjs';
 import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
 import { noroeste, noroesteFill } from './noroeste.mjs';
+import { suburbio, suburbioFill } from './suburbio.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
@@ -995,10 +996,13 @@ const c2Fill = costa2Fill({ ways, wayRing, pointInRing });
 // el noroeste (Flor de Bastión, Socio Vivienda, Sergio Toral, Monte Sinaí): nada dentro del hospital, el cuartel, la
 // cantera, la subestación ni las depuradoras (pipeline/noroeste.mjs)
 const nwFill = noroesteFill({ ways, wayRing, pointInRing });
+// el Suburbio: nada en la plazoleta del Cristo del Consuelo, la piscina de olas, el parque de Puerto Lisa ni el estadio
+// Yeyo Úraga (pipeline/suburbio.mjs)
+const sbFill = suburbioFill({ ways, wayRing, pointInRing, nodes, roadSegs });
 // el sur de Durán: casas solo en las ciudadelas; nada en la Isla Santay, el hospital, el club de Difare ni la UMO
 // (pipeline/santay.mjs; aquí también se busca el terreno libre de la UMO, antes del relleno)
 const sdFill = santayFill({ ways, wayRing, pointInRing, roadSegs, rectFree, keep });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z);
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z) || sbFill.noFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -1834,6 +1838,13 @@ places.noroeste = noroeste({ ways, nodes, wayRing, flat, centroid, pointInRing, 
 {
   const V = places.noroeste;
   console.log(`Noroeste: ${['hospital', 'salud', 'replica', 'tia', 'cementerio', 'subestacion', 'militar', 'cantera'].filter((k) => V[k]).join(',')}; bloques ${V.bloques.length}; barrios ${V.barrios.length}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
+}
+// el Suburbio: el Cristo del Consuelo, el Cisne II, la piscina de olas, el mercado y el cementerio del Batallón, el parque
+// de Puerto Lisa, el estadio Yeyo Úraga, La 18 y los barrios (pipeline/suburbio.mjs)
+places.suburbio = suburbio({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+{
+  const V = places.suburbio;
+  console.log(`Suburbio: ${['cristo', 'cisne', 'olas', 'mercado', 'cementerio', 'puertolisa', 'yeyo', 'la18'].filter((k) => V[k]).join(',')}; barrios ${V.barrios.length}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
 }
 // la Isla Santay con sus puentes peatonales y el sur de Durán: la Eco Aldea, el muelle, la cocodrilera, los barrios, el
 // Hospital Ortega Moreira, el Club Difare, la UMO de la Policía y el Imperio (pipeline/santay.mjs)

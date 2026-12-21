@@ -46,6 +46,7 @@ import { Noroeste } from './noroeste.js';
 import { Santay } from './santay.js';
 import { SamboNorte } from './sambonorte.js';
 import { Custodia } from './custodia.js';
+import { Suburbio } from './suburbio.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -379,6 +380,9 @@ export class North {
     // Alterno Norte, la ECOTEC, el CC Plaza Málaga, los parqueaderos con carros y los lugares de la vía a Salitre
     // (sambonorte.js). Al final, para no cambiar claves.
     this.sambonorte = new SamboNorte(this, { sign, put, ccw });
+    // el Suburbio: la plazoleta del Cristo del Consuelo, el Cisne II, la piscina de olas, el mercado y la terminal del
+    // Batallón, el cementerio, el parque de Puerto Lisa, el Yeyo Úraga y La 18 (suburbio.js). Al final, para no cambiar claves.
+    this.suburbio = new Suburbio(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

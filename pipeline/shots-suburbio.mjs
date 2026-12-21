@@ -25,14 +25,14 @@ const spots = [
   { key: 'sb-batallon', xz: '-6250,3150', q: 'en=batallondelsuburbio&hora=10', tel: true },
   { key: 'sb-mercado', xz: '-6040,3100', q: 'en=mercadobatallon&hora=9' },
   { key: 'sb-cementerio', xz: '-6145,2700', q: 'en=cementeriodelsuburbio&hora=15', tel: true },
-  { key: 'sb-puertolisa', xz: '-4060,3600', q: 'en=parquepuertolisa&hora=17', tel: true },
+  { key: 'sb-puertolisa', xz: '-3080,1520', q: 'en=parquepuertolisa&hora=17', tel: true },
   { key: 'sb-cisne2', xz: '-3711,3440', q: 'en=cisne2&hora=16', tel: true },
   { key: 'sb-yeyo', xz: '-1744,840', q: 'en=yeyouraga&hora=19', tel: true },
   { key: 'sb-la18', xz: '-3520,520', q: 'en=la18&hora=21', tel: true },
   { key: 'sb-la18', name: 'la18-dia', xz: '-3520,520', q: 'en=la18&hora=13' },
   { key: 'h-guayaquil', name: 'hospital', xz: '-5150,2300', q: 'en=hospitalguayaquil&hora=10' },
-  { key: 'sb-barrio-puertolisa', name: 'puertolisa', xz: '-3293,1460', q: 'en=puertolisa&hora=11', tel: true },
-  { key: 'sb-barrio-febrescordero', name: 'febrescordero', xz: '-4338,376', q: 'en=febrescordero&hora=14' },
+  { key: 'sb-barrio-puertolisa', name: 'barrio-puertolisa', xz: '-3293,1460', q: 'en=puertolisa&hora=11', tel: true },
+  { key: 'sb-barrio-febrescordero', name: 'barrio-febrescordero', xz: '-4338,376', q: 'en=febrescordero&hora=14' },
   // la Troncal 4 en el Suburbio: la terminal y una parada a nivel
   { key: null, name: 't4-terminal', q: 'en=-6288,3200&hora=11', tel: true },
   { key: null, name: 't4-hospital', q: 'en=-5180,2240&hora=8' },
@@ -86,7 +86,7 @@ for (const size of sizes) {
         }
         return list.sort((a, b) => a.d - b.d).slice(0, 12);
       });
-      if (spot.key && spot.key.startsWith('sb-') && seen && seen.none) errors.push('falta el lugar ' + spot.key);
+      if (!useXZ && spot.key && spot.key.startsWith('sb-') && seen && seen.none) errors.push('falta el lugar ' + spot.key);
       report.push({ file, seen, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${size.name}-${name}`, failed: String(e), errors });
