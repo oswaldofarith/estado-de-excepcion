@@ -1,0 +1,1234 @@
+[
+  {
+    "file": "pc-sa-ecoaldea.png",
+    "seen": {
+      "x": 1643,
+      "z": 4012,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sa-aldea",
+        "d": -536,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "sa-croc",
+        "d": 175,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "sa-muelle",
+        "d": 254,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 35,
+    "pos": [
+      1643,
+      null,
+      4012
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 64,
+    "textures": 21,
+    "errors": []
+  },
+  {
+    "file": "pc-sa-basculante.png",
+    "seen": {
+      "x": 190,
+      "z": 2901,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sa-bas",
+        "d": -30,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sa-port-basculante",
+        "d": 414,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "molinera",
+        "d": 424,
+        "built": true,
+        "meshes": 6
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      190,
+      null,
+      2901
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 62,
+    "textures": 21,
+    "errors": []
+  },
+  {
+    "file": "pc-sa-puenteduran.png",
+    "seen": {
+      "x": 3001,
+      "z": -34,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-aeroparque",
+        "d": 257,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "sa-port-duran",
+        "d": 367,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      3008,
+      null,
+      -34
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 65,
+    "textures": 19,
+    "errors": []
+  },
+  {
+    "file": "pc-sa-cocodrilera.png",
+    "seen": {
+      "x": 1757,
+      "z": 4190,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sa-aldea",
+        "d": -305,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "sa-croc",
+        "d": -4,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      1790,
+      null,
+      4190
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 67,
+    "textures": 20,
+    "errors": []
+  },
+  {
+    "file": "pc-sa-mirador.png",
+    "seen": {
+      "x": 1955,
+      "z": 3606,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sa-aldea",
+        "d": -26,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "sa-mir",
+        "d": -1,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      1963,
+      null,
+      3614
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 68,
+    "textures": 20,
+    "errors": []
+  },
+  {
+    "file": "pc-sa-muelle.png",
+    "seen": {
+      "x": 1359,
+      "z": 4011,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sa-aldea",
+        "d": -273,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "sa-muelle",
+        "d": 0,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "sa-croc",
+        "d": 388,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      1381,
+      null,
+      3991
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 63,
+    "textures": 19,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-hospital.png",
+    "seen": {
+      "x": 5991,
+      "z": -838,
+      "h": 144
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i1524105604",
+        "d": -35,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sd-hosp",
+        "d": 9,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "pe-i1524105603",
+        "d": 108,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i431976409",
+        "d": 169,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i831191513",
+        "d": 280,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1524105606",
+        "d": 284,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1284242572",
+        "d": 287,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i550177183",
+        "d": 288,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i431976405",
+        "d": 354,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i831191514",
+        "d": 404,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      5932,
+      null,
+      -818
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 93,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-difare.png",
+    "seen": {
+      "x": 6323,
+      "z": -1280,
+      "h": 139
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-difare",
+        "d": -48,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "pe-i431976405",
+        "d": 24,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1524094740",
+        "d": 99,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1284242572",
+        "d": 118,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i431939703",
+        "d": 242,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1524094737",
+        "d": 259,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1524105603",
+        "d": 349,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1524105604",
+        "d": 360,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i431976409",
+        "d": 384,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      6379,
+      null,
+      -1189
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 115,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-umo.png",
+    "seen": {
+      "x": 7598,
+      "z": -819,
+      "h": 82
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-umo",
+        "d": -29,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "pe-i1443073034",
+        "d": 7,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443073032",
+        "d": 343,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1532008213",
+        "d": 344,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      7624,
+      null,
+      -876
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 113,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-imperio.png",
+    "seen": {
+      "x": 8537,
+      "z": 2028,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-imp",
+        "d": -57,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i831191511",
+        "d": 325,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      8494,
+      null,
+      2131
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 116,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-loshelechos.png",
+    "seen": {
+      "x": 4218,
+      "z": -609,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-s-loshelechos",
+        "d": -4,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-isla",
+        "d": 366,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 36,
+    "pos": [
+      4225,
+      null,
+      -610
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 123,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-elbosque.png",
+    "seen": {
+      "x": 5379,
+      "z": -1300,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-s-elbosque",
+        "d": 12,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1524105606",
+        "d": 97,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i550177183",
+        "d": 312,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 39,
+    "pos": [
+      5356,
+      null,
+      -1304
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 120,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-brisasdesantay.png",
+    "seen": {
+      "x": 6941,
+      "z": 1294,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-s-brisasdesantay",
+        "d": 22,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i432175136",
+        "d": 381,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      6883,
+      null,
+      1299
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 117,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-panorama.png",
+    "seen": {
+      "x": 6997,
+      "z": -298,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-s-panorama",
+        "d": 3,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i431976415",
+        "d": 199,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i431976416",
+        "d": 282,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i831191522",
+        "d": 342,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 35,
+    "pos": [
+      7002,
+      null,
+      -315
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 131,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-sd-ladelia.png",
+    "seen": {
+      "x": 8066,
+      "z": 2550,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sd-s-ladelia",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      8065,
+      null,
+      2584
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 104,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-pe-zona-duran.png",
+    "seen": {
+      "x": 6987,
+      "z": -818,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i1532008213",
+        "d": 44,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      7017,
+      null,
+      -829
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 88,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-du-malecon.png",
+    "seen": {
+      "x": 3226,
+      "z": -2345,
+      "h": 142
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-malecon",
+        "d": -75,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-manuelas",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-municipio",
+        "d": 222,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote217",
+        "d": 263,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      3228,
+      null,
+      -2302
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 102,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-du-isla.png",
+    "seen": {
+      "x": 4180,
+      "z": -999,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-isla",
+        "d": -12,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-primavera",
+        "d": 317,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sd-s-loshelechos",
+        "d": 386,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 35,
+    "pos": [
+      4169,
+      null,
+      -1005
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 144,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "tel-sa-ecoaldea.png",
+    "seen": {
+      "x": 1643,
+      "z": 4012,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1417132,
+    "sites": [
+      {
+        "k": "sa-aldea",
+        "d": -536,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "sa-croc",
+        "d": 175,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "sa-muelle",
+        "d": 254,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      1643,
+      null,
+      4012
+    ],
+    "calls": 69,
+    "triangles": 1369248,
+    "geometries": 58,
+    "textures": 5,
+    "errors": []
+  },
+  {
+    "file": "tel-sa-basculante.png",
+    "seen": {
+      "x": 190,
+      "z": 2901,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1099754,
+    "sites": [
+      {
+        "k": "sa-bas",
+        "d": -30,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sa-port-basculante",
+        "d": 414,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "molinera",
+        "d": 424,
+        "built": true,
+        "meshes": 6
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      190,
+      null,
+      2901
+    ],
+    "calls": 23,
+    "triangles": 1093410,
+    "geometries": 54,
+    "textures": 5,
+    "errors": []
+  },
+  {
+    "file": "tel-sa-puenteduran.png",
+    "seen": {
+      "x": 3001,
+      "z": -34,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1117741,
+    "sites": [
+      {
+        "k": "du-aeroparque",
+        "d": 257,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "sa-port-duran",
+        "d": 367,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      3008,
+      null,
+      -34
+    ],
+    "calls": 32,
+    "triangles": 1110038,
+    "geometries": 59,
+    "textures": 3,
+    "errors": []
+  },
+  {
+    "file": "tel-sd-hospital.png",
+    "seen": {
+      "x": 5991,
+      "z": -838,
+      "h": 144
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1125998,
+    "sites": [
+      {
+        "k": "pe-i1524105604",
+        "d": -35,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sd-hosp",
+        "d": 9,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "pe-i1524105603",
+        "d": 108,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i431976409",
+        "d": 169,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i831191513",
+        "d": 280,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1524105606",
+        "d": 284,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1284242572",
+        "d": 287,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i550177183",
+        "d": 288,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i431976405",
+        "d": 354,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i831191514",
+        "d": 404,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      5932,
+      null,
+      -818
+    ],
+    "calls": 67,
+    "triangles": 1123122,
+    "geometries": 72,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-sd-difare.png",
+    "seen": {
+      "x": 6323,
+      "z": -1280,
+      "h": 139
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1161995,
+    "sites": [
+      {
+        "k": "sd-difare",
+        "d": -48,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "pe-i431976405",
+        "d": 24,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1524094740",
+        "d": 99,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1284242572",
+        "d": 118,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i431939703",
+        "d": 242,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1524094737",
+        "d": 259,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1524105603",
+        "d": 349,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1524105604",
+        "d": 360,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i431976409",
+        "d": 384,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      6379,
+      null,
+      -1189
+    ],
+    "calls": 86,
+    "triangles": 1181880,
+    "geometries": 93,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-sd-umo.png",
+    "seen": {
+      "x": 7598,
+      "z": -819,
+      "h": 82
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1144170,
+    "sites": [
+      {
+        "k": "sd-umo",
+        "d": -29,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "pe-i1443073034",
+        "d": 7,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443073032",
+        "d": 343,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1532008213",
+        "d": 344,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      7624,
+      null,
+      -876
+    ],
+    "calls": 91,
+    "triangles": 1145002,
+    "geometries": 95,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-sd-imperio.png",
+    "seen": {
+      "x": 8537,
+      "z": 2028,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1140606,
+    "sites": [
+      {
+        "k": "sd-imp",
+        "d": -57,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i831191511",
+        "d": 325,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      8494,
+      null,
+      2131
+    ],
+    "calls": 97,
+    "triangles": 1145372,
+    "geometries": 99,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-du-malecon.png",
+    "seen": {
+      "x": 3226,
+      "z": -2345,
+      "h": 142
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1157085,
+    "sites": [
+      {
+        "k": "du-malecon",
+        "d": -75,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-manuelas",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-municipio",
+        "d": 222,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote217",
+        "d": 263,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      3228,
+      null,
+      -2302
+    ],
+    "calls": 76,
+    "triangles": 1150857,
+    "geometries": 85,
+    "textures": 10,
+    "errors": []
+  }
+]
