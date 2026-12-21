@@ -53,6 +53,12 @@ const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots
   }
   if (tel) await page.tap('#btn-phone'); else await page.keyboard.press('KeyP');
   check(size, `${mis}: se abre el teléfono`, await waitFor(page, () => !document.getElementById('phone').classList.contains('hidden'), 3000) && (await phoneOpen(page)));
+  // manejando: el teléfono se ve en la mano dentro del carro, con la app sobre la pantalla del celular de la foto
+  if (await page.evaluate(() => !!window.__gye.player.vehicle)) {
+    check(size, `${mis}: en el carro se ve la foto del celular en la mano`, await waitFor(page, () => { const i = document.querySelector('#phone.car .ph-car-bg'); return !!i && i.complete && i.naturalWidth > 0; }, 8000) && (await page.evaluate(() => document.querySelector('#phone .ph-car-bg').decode().then(() => true, () => false))));
+    const r = await page.evaluate(() => { const b = document.querySelector('#phone .ph-car-scr').getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: innerWidth, h: innerHeight }; });
+    check(size, `${mis}: la pantalla del celular entra completa`, r.l >= -2 && r.t >= -2 && r.r <= r.w + 2 && r.b <= r.h + 2 && r.r - r.l > 200, JSON.stringify(r));
+  }
   if (shots) {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${out}/${shots}-b-chats.png` });
@@ -168,7 +174,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'misión 1 cumplida y pagada', s.done.includes('viveres') && s.money >= 19.99, JSON.stringify(s));
 
   // ---------- 2: El motorizado ----------
-  await acceptByPhone(page, tel, size, 'kleber', 'motorizado');
+  await acceptByPhone(page, tel, size, 'kleber', 'motorizado', { shots: `${size}-5c` });
   await goNear(page, 'kleber', 5);
   check(size, 'misión 2: Kléber', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);

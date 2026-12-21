@@ -332,6 +332,7 @@ async function boot() {
   phone = new Phone({
     missions, hud, sound, clock: () => daynight.label,
     isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || options.isOpen,
+    inCar: () => !!(player && player.vehicle), // manejando, el teléfono se ve en la mano dentro del carro
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });

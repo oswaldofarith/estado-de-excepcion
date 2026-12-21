@@ -80,3 +80,13 @@
   #phone .ph-screen { border-radius: 20px; }
   #phone .ph-reply { padding: 11px 12px; font-size: 15px; }
 }
+
+/* en el carro: la foto del celular en la mano llena la pantalla y la app va sobre la pantalla del celular (phone.js, layout) */
+#phone.car { display: block; padding: 0; overflow: hidden; background: #07090d; }
+#phone .ph-car { position: absolute; inset: 0; }
+#phone .ph-car-bg { position: absolute; display: block; max-width: none; will-change: transform; /* capa propia, como la foto del viaje en Metrovía: se pinta completa */ user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#phone .ph-car-scr { position: absolute; overflow: hidden; background: #10151d; transform-origin: 50% 50%; }
+#phone.car .ph-body { position: absolute; left: 0; top: 0; width: 360px; height: 760px; transform-origin: 0 0; padding: 0; border-radius: 0; box-shadow: none; background: #10151d; }
+#phone.car .ph-status { height: 30px; padding: 2px 22px 0; }
+#phone.car .ph-screen { border-radius: 0; }
+body.phone-car #game, body.phone-car #hud { visibility: hidden; }
