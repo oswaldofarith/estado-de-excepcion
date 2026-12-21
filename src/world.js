@@ -829,8 +829,10 @@ export class World {
         } else {
           // fachada con estilo según el barrio y la altura: ventanas, balcones, locales y azotea
           const sec = this.sectors ? this.sectors.at(cx, cz) : null;
-          const zone = zoneOf(sec);
-          const look = lookFor(b, top - base, cx, cz, zone, !!b.s, tierOf(sec, cx, cz, zone));
+          // las casas de las laderas (pipeline/build-laderas.mjs) son de barrio popular aunque el sector sea del
+          // centro (Santa Ana, el Carmen): bloque pintado de colores o sin enlucir y techo de zinc
+          const zone = b.lad ? 'popular' : zoneOf(sec);
+          const look = lookFor(b, top - base, cx, cz, zone, !!b.s, b.lad ? 'popular' : tierOf(sec, cx, cz, zone));
           const road = () => { const e = nearestEdge(cx, cz, 60, (e) => e.drive); if (!e) return null; const q = distToEdge(e, cx, cz); return { x: q.px, z: q.pz }; };
           addFacadeBuilding(builds, roofs, b, base, top, cx, cz, look, this.facadeQ, road);
           if (b.s) addStorefront(builds, b, base, cx, cz);
