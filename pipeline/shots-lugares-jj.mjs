@@ -16,19 +16,29 @@ const check = (size, name, ok, extra = '') => { if (!ok) fails++; console.log(`$
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
 // cámara aparte: frame = 'rect' (el del Rectorado) o 'aero' (el de la terminal); (u, v) del ojo y del punto mirado
-async function view(page, frame, eye, look, file) {
-  const data = await page.evaluate(([frame, eye, look]) => {
+// la altura del suelo sale del edificio armado (lo más bajo de sus piezas), porque el jugador no guarda su altura
+async function view(page, frame, eye, look, file, site = frame === 'rect' ? 'cb-rectorado' : 'aeropuerto') {
+  const data = await page.evaluate(([frame, eye, look, site]) => {
     const g = window.__gye, N = g.landmarks.north, f = frame === 'rect' ? N.ceibos.fr.rectorado : N.airportF;
     if (!f) return null;
+    const s = N.sites.find((y) => y.key === site);
+    let y0 = Infinity;
+    if (s && s.obj) s.obj.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      o.updateMatrixWorld(true);
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox, e = o.matrixWorld.elements;
+      if (bb && isFinite(bb.min.y) && Math.abs(e[1]) + Math.abs(e[9]) < 1e-6) y0 = Math.min(y0, bb.min.y * e[5] + e[13]);
+    });
+    if (!isFinite(y0)) y0 = 0;
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
     const T = g.camera.constructor, cam = new T(55, innerWidth / innerHeight, 0.5, 4000);
     const [ex, ez] = f.F(eye[0], eye[1]), [lx, lz] = f.F(look[0], look[1]);
-    const y0 = g.player.pos.y || 0;
     cam.position.set(ex, y0 + eye[2], ez);
     cam.lookAt(lx, y0 + look[2], lz);
     g.renderer.render(g.scene, cam);
     return g.renderer.domElement.toDataURL('image/png');
-  }, [frame, eye, look]);
+  }, [frame, eye, look, site]);
   if (data) fs.writeFileSync(`${out}/${file}.png`, Buffer.from(data.split(',')[1], 'base64'));
   return !!data;
 }
@@ -68,8 +78,8 @@ for (const size of ['pc', 'tel']) {
   check(size, 'se arma la plaza del obelisco', await built(page, 'cb-espol-plaza'));
   await waitFor(page, () => window.__gye.world.pending === 0, 60000);
   await page.waitForTimeout(2000);
-  await view(page, 'rect', [-5, -50, 6], [-40, -75, 7], `${size}-rect-6-obelisco`);
-  await view(page, 'rect', [-70, -40, 28], [-40, -75, 4], `${size}-rect-7-obelisco-astas`);
+  await view(page, 'rect', [-5, -50, 6], [-40, -75, 7], `${size}-rect-6-obelisco`, 'cb-espol-plaza');
+  await view(page, 'rect', [-70, -40, 28], [-40, -75, 4], `${size}-rect-7-obelisco-astas`, 'cb-espol-plaza');
   // ---------- Aeropuerto José Joaquín de Olmedo ----------
   await go(page, 'aeropuerto');
   check(size, 'se arma el aeropuerto', await built(page, 'aeropuerto'));
