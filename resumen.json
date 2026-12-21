@@ -1,0 +1,1304 @@
+[
+  {
+    "file": "pc-cristo.png",
+    "seen": {
+      "x": -3577,
+      "z": 3562,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-cristo",
+        "d": -34,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-cisne2",
+        "d": 37,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "bote770",
+        "d": 156,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote769",
+        "d": 196,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote761",
+        "d": 267,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote763",
+        "d": 425,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 38,
+    "pos": [
+      -3541,
+      null,
+      3566
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 112,
+    "textures": 27,
+    "hud": "Buena Fe",
+    "errors": []
+  },
+  {
+    "file": "pc-cristo-noche.png",
+    "seen": {
+      "x": -3577,
+      "z": 3562,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-cristo",
+        "d": -34,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-cisne2",
+        "d": 37,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "bote770",
+        "d": 156,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote769",
+        "d": 196,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote761",
+        "d": 267,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote763",
+        "d": 425,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 37,
+    "pos": [
+      -3541,
+      null,
+      3566
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 134,
+    "textures": 28,
+    "hud": "Buena Fe",
+    "errors": []
+  },
+  {
+    "file": "pc-olas.png",
+    "seen": {
+      "x": -6383,
+      "z": 2961,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-olas",
+        "d": -29,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "sb-cem",
+        "d": 97,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-mercado",
+        "d": 311,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "metro101",
+        "d": 325,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro128",
+        "d": 379,
+        "built": true,
+        "meshes": 7
+      }
+    ],
+    "load_s": 36,
+    "pos": [
+      -6366,
+      null,
+      2924
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 126,
+    "textures": 29,
+    "hud": "Valencia",
+    "errors": []
+  },
+  {
+    "file": "pc-batallon.png",
+    "seen": {
+      "x": -5896,
+      "z": 2963,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-s-batallondelsuburbio",
+        "d": 8,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-cem",
+        "d": 62,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-mercado",
+        "d": 83,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "metro128",
+        "d": 128,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro102",
+        "d": 205,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "sb-olas",
+        "d": 374,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "metro101",
+        "d": 398,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -5939,
+      null,
+      2980
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 137,
+    "textures": 30,
+    "hud": "Pueblo Viejo",
+    "errors": []
+  },
+  {
+    "file": "pc-mercado.png",
+    "seen": {
+      "x": -6030,
+      "z": 3103,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-mercado",
+        "d": -18,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-s-batallondelsuburbio",
+        "d": 154,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-cem",
+        "d": 187,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "metro101",
+        "d": 264,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro128",
+        "d": 282,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "sb-olas",
+        "d": 357,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "metro102",
+        "d": 376,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 39,
+    "pos": [
+      -5996,
+      null,
+      3142
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 163,
+    "textures": 28,
+    "hud": "Bahía de Caráquez",
+    "errors": []
+  },
+  {
+    "file": "pc-cementerio.png",
+    "seen": {
+      "x": -6102,
+      "z": 2752,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-cem",
+        "d": -65,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "metro128",
+        "d": 5,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro102",
+        "d": 106,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "sb-s-batallondelsuburbio",
+        "d": 147,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-mercado",
+        "d": 193,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-olas",
+        "d": 349,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 38,
+    "pos": [
+      -5981,
+      null,
+      2845
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 132,
+    "textures": 34,
+    "hud": "Assad Bucaram Elmhalín",
+    "errors": []
+  },
+  {
+    "file": "pc-puertolisa.png",
+    "seen": {
+      "x": -3004,
+      "z": 1481,
+      "h": 112,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-puertolisa",
+        "d": -46,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-s-puertolisa",
+        "d": 242,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "metro109",
+        "d": 347,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro121",
+        "d": 370,
+        "built": true,
+        "meshes": 7
+      }
+    ],
+    "load_s": 43,
+    "pos": [
+      -3052,
+      null,
+      1542
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 139,
+    "textures": 30,
+    "hud": "Bolivia",
+    "errors": []
+  },
+  {
+    "file": "pc-cisne2.png",
+    "seen": {
+      "x": -3707,
+      "z": 3486,
+      "h": 133,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-cisne2",
+        "d": -110,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "sb-cristo",
+        "d": 91,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote769",
+        "d": 211,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote761",
+        "d": 259,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "sb-s-elcisne",
+        "d": 293,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote770",
+        "d": 342,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote766",
+        "d": 411,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 38,
+    "pos": [
+      -3693,
+      null,
+      3450
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 135,
+    "textures": 28,
+    "hud": "Buena Fe",
+    "errors": []
+  },
+  {
+    "file": "pc-yeyo.png",
+    "seen": {
+      "x": -1745,
+      "z": 807,
+      "h": 81,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-yeyo",
+        "d": -40,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 41,
+    "pos": [
+      -1757,
+      null,
+      855
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 140,
+    "textures": 28,
+    "hud": "Cuenca",
+    "errors": []
+  },
+  {
+    "file": "pc-la18.png",
+    "seen": {
+      "x": -3514,
+      "z": 499,
+      "h": 72,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-la18",
+        "d": -61,
+        "built": true,
+        "meshes": 37
+      }
+    ],
+    "load_s": 46,
+    "pos": [
+      -3510,
+      null,
+      480
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 158,
+    "textures": 43,
+    "hud": "Brasil",
+    "errors": []
+  },
+  {
+    "file": "pc-la18-dia.png",
+    "seen": {
+      "x": -3514,
+      "z": 499,
+      "h": 72,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-la18",
+        "d": -61,
+        "built": true,
+        "meshes": 37
+      }
+    ],
+    "load_s": 47,
+    "pos": [
+      -3510,
+      null,
+      480
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 163,
+    "textures": 42,
+    "hud": "Brasil",
+    "errors": []
+  },
+  {
+    "file": "pc-hospital.png",
+    "seen": {
+      "x": -5257,
+      "z": 2331,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "hosp-guayaquil",
+        "d": -54,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro103",
+        "d": 126,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro127",
+        "d": 148,
+        "built": true,
+        "meshes": 7
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -5257,
+      null,
+      2331
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 132,
+    "textures": 28,
+    "hud": "Julio Jaramillo Laurido",
+    "errors": []
+  },
+  {
+    "file": "pc-barrio-puertolisa.png",
+    "seen": {
+      "x": -3293,
+      "z": 1460,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-s-puertolisa",
+        "d": 59,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-puertolisa",
+        "d": 95,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro108",
+        "d": 293,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro122",
+        "d": 294,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -3223,
+      null,
+      1472
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 125,
+    "textures": 28,
+    "hud": "Doctor Rafael García Goyena",
+    "errors": []
+  },
+  {
+    "file": "pc-barrio-febrescordero.png",
+    "seen": {
+      "x": -4338,
+      "z": 376,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sb-s-febrescordero",
+        "d": 1,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -4323,
+      null,
+      368
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 128,
+    "textures": 29,
+    "hud": "Calle Carlos Gómez Rendón",
+    "errors": []
+  },
+  {
+    "file": "pc-t4-terminal.png",
+    "seen": {
+      "x": -6277,
+      "z": 3227,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "metro101",
+        "d": 13,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-mercado",
+        "d": 206,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-olas",
+        "d": 216,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "sb-cem",
+        "d": 288,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-s-batallondelsuburbio",
+        "d": 411,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -6277,
+      null,
+      3227
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 128,
+    "textures": 29,
+    "hud": "Assad Bucaram Elmhalín",
+    "errors": []
+  },
+  {
+    "file": "pc-t4-hospital.png",
+    "seen": {
+      "x": -5180,
+      "z": 2221,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "hosp-guayaquil",
+        "d": -69,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro103",
+        "d": 162,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro127",
+        "d": 177,
+        "built": true,
+        "meshes": 7
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -5180,
+      null,
+      2221
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 145,
+    "textures": 28,
+    "hud": "Eduardo Puig A",
+    "errors": []
+  },
+  {
+    "file": "tel-cristo.png",
+    "seen": {
+      "x": -3577,
+      "z": 3562,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1271710,
+    "sites": [
+      {
+        "k": "sb-cristo",
+        "d": -34,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-cisne2",
+        "d": 37,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "bote770",
+        "d": 156,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote769",
+        "d": 196,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote761",
+        "d": 267,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote763",
+        "d": 425,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -3541,
+      null,
+      3566
+    ],
+    "calls": 102,
+    "triangles": 1257504,
+    "geometries": 102,
+    "textures": 10,
+    "hud": "Buena Fe",
+    "errors": []
+  },
+  {
+    "file": "tel-olas.png",
+    "seen": {
+      "x": -6383,
+      "z": 2961,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1241442,
+    "sites": [
+      {
+        "k": "sb-olas",
+        "d": -29,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "sb-cem",
+        "d": 97,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-mercado",
+        "d": 311,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "metro101",
+        "d": 325,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro128",
+        "d": 379,
+        "built": true,
+        "meshes": 7
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      -6366,
+      null,
+      2924
+    ],
+    "calls": 112,
+    "triangles": 1236606,
+    "geometries": 111,
+    "textures": 12,
+    "hud": "Valencia",
+    "errors": []
+  },
+  {
+    "file": "tel-batallon.png",
+    "seen": {
+      "x": -5896,
+      "z": 2963,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1235105,
+    "sites": [
+      {
+        "k": "sb-s-batallondelsuburbio",
+        "d": 8,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-cem",
+        "d": 62,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-mercado",
+        "d": 83,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "metro128",
+        "d": 128,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro102",
+        "d": 205,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "sb-olas",
+        "d": 374,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "metro101",
+        "d": 398,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -5939,
+      null,
+      2980
+    ],
+    "calls": 99,
+    "triangles": 1225686,
+    "geometries": 110,
+    "textures": 14,
+    "hud": "Pueblo Viejo",
+    "errors": []
+  },
+  {
+    "file": "tel-cementerio.png",
+    "seen": {
+      "x": -6102,
+      "z": 2752,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1180202,
+    "sites": [
+      {
+        "k": "sb-cem",
+        "d": -65,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "metro128",
+        "d": 5,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro102",
+        "d": 106,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "sb-s-batallondelsuburbio",
+        "d": 147,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-mercado",
+        "d": 193,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-olas",
+        "d": 349,
+        "built": true,
+        "meshes": 10
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      -5981,
+      null,
+      2845
+    ],
+    "calls": 95,
+    "triangles": 1181086,
+    "geometries": 106,
+    "textures": 17,
+    "hud": "Assad Bucaram Elmhalín",
+    "errors": []
+  },
+  {
+    "file": "tel-puertolisa.png",
+    "seen": {
+      "x": -3004,
+      "z": 1481,
+      "h": 112,
+      "none": false
+    },
+    "tri_alto": 1322966,
+    "sites": [
+      {
+        "k": "sb-puertolisa",
+        "d": -46,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-s-puertolisa",
+        "d": 242,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "metro109",
+        "d": 347,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro121",
+        "d": 370,
+        "built": true,
+        "meshes": 7
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      -3052,
+      null,
+      1542
+    ],
+    "calls": 118,
+    "triangles": 1326459,
+    "geometries": 120,
+    "textures": 13,
+    "hud": "Bolivia",
+    "errors": []
+  },
+  {
+    "file": "tel-cisne2.png",
+    "seen": {
+      "x": -3707,
+      "z": 3486,
+      "h": 133,
+      "none": false
+    },
+    "tri_alto": 1291205,
+    "sites": [
+      {
+        "k": "sb-cisne2",
+        "d": -110,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "sb-cristo",
+        "d": 91,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote769",
+        "d": 211,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote761",
+        "d": 259,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "sb-s-elcisne",
+        "d": 293,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote770",
+        "d": 342,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote766",
+        "d": 411,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -3693,
+      null,
+      3450
+    ],
+    "calls": 94,
+    "triangles": 1240684,
+    "geometries": 98,
+    "textures": 12,
+    "hud": "Buena Fe",
+    "errors": []
+  },
+  {
+    "file": "tel-yeyo.png",
+    "seen": {
+      "x": -1745,
+      "z": 807,
+      "h": 81,
+      "none": false
+    },
+    "tri_alto": 1242495,
+    "sites": [
+      {
+        "k": "sb-yeyo",
+        "d": -40,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      -1757,
+      null,
+      855
+    ],
+    "calls": 115,
+    "triangles": 1208895,
+    "geometries": 118,
+    "textures": 11,
+    "hud": "Cuenca",
+    "errors": []
+  },
+  {
+    "file": "tel-la18.png",
+    "seen": {
+      "x": -3514,
+      "z": 499,
+      "h": 72,
+      "none": false
+    },
+    "tri_alto": 1198528,
+    "sites": [
+      {
+        "k": "sb-la18",
+        "d": -61,
+        "built": true,
+        "meshes": 37
+      }
+    ],
+    "load_s": 37,
+    "pos": [
+      -3510,
+      null,
+      480
+    ],
+    "calls": 113,
+    "triangles": 1179344,
+    "geometries": 123,
+    "textures": 31,
+    "hud": "Brasil",
+    "errors": []
+  },
+  {
+    "file": "tel-barrio-puertolisa.png",
+    "seen": {
+      "x": -3293,
+      "z": 1460,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1283213,
+    "sites": [
+      {
+        "k": "sb-s-puertolisa",
+        "d": 59,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-puertolisa",
+        "d": 95,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "metro108",
+        "d": 293,
+        "built": true,
+        "meshes": 7
+      },
+      {
+        "k": "metro122",
+        "d": 294,
+        "built": true,
+        "meshes": 7
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -3223,
+      null,
+      1472
+    ],
+    "calls": 100,
+    "triangles": 1258747,
+    "geometries": 109,
+    "textures": 11,
+    "hud": "Doctor Rafael García Goyena",
+    "errors": []
+  },
+  {
+    "file": "tel-t4-terminal.png",
+    "seen": {
+      "x": -6277,
+      "z": 3227,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1223761,
+    "sites": [
+      {
+        "k": "metro101",
+        "d": 13,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "sb-mercado",
+        "d": 206,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sb-olas",
+        "d": 216,
+        "built": true,
+        "meshes": 10
+      },
+      {
+        "k": "sb-cem",
+        "d": 288,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "sb-s-batallondelsuburbio",
+        "d": 411,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -6277,
+      null,
+      3227
+    ],
+    "calls": 103,
+    "triangles": 1189219,
+    "geometries": 108,
+    "textures": 13,
+    "hud": "Assad Bucaram Elmhalín",
+    "errors": []
+  }
+]
