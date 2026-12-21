@@ -163,7 +163,7 @@ const HELPERS = () => {
     const ws = v.mesh.userData.body.userData.wheels || [];
     info.wheels = ws.length;
     const r0 = ws.length ? ws[0].rotation.z : null;
-    v.speed = 8; // sin chofer nadie lo mueve: se llama a sync() como lo haría update()
+    v.vel.x = Math.cos(v.heading) * 8; v.vel.z = Math.sin(v.heading) * 8; // sin chofer nadie lo mueve: se llama a sync() como lo haría update()
     for (let i = 0; i < 10; i++) { v.sync(); await new Promise((r) => setTimeout(r, 50)); }
     info.wheelTurned = ws.length ? Math.abs(ws[0].rotation.z - r0) > 0.05 : false;
     T.removeVehicle(v);
