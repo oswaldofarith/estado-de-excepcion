@@ -175,14 +175,14 @@ function buildGeometry() {
     const { x } = torsoX(y, 0.004, 1);
     part(y > 1.26 ? B.chest : y > 1.05 ? B.spine : B.hips, ico, M(x + 0.012, y, 0.004, 0.012, 0.018, 0.018), C.button);
   }
-  part(B.chest, ico, M(0.118, 1.505, 0, 0.018, 0.09, 0.07), C.skin); // escote abierto
+  part(B.chest, sph, M(0.117, 1.512, 0, 0.012, 0.075, 0.055), C.skin); // escote abierto
   for (const s of [-1, 1]) part(B.chest, ico, M(0.088, 1.545, s * 0.052, 0.09, 0.022, 0.065, -s * 0.55, 0, -0.55), C.shirt); // cuello de la camisa
 
   // ---- cabeza: proporción de adulto, barba tupida, pelo corto rebajado a los lados
   const hy = 1.785;
   part(B.head, round, M(0.0, hy, 0, 0.23, 0.265, 0.2), C.skin);
-  part(B.head, round, M(-0.03, hy + 0.025, 0, 0.222, 0.205, 0.208), C.fade); // lados y nuca rebajados
-  part(B.head, PRIM.hemi, M(-0.012, hy + 0.012, 0, 0.246, 0.27, 0.214, 0, 0, 0.5), C.hair); // arriba, más tupido
+  part(B.head, round, M(-0.03, hy + 0.0, 0, 0.222, 0.2, 0.208), C.fade); // lados y nuca rebajados
+  part(B.head, PRIM.hemi, M(-0.012, hy + 0.012, 0, 0.25, 0.29, 0.218, 0, 0, 0.5), C.hair); // arriba, más tupido
   part(B.head, round, M(0.0, hy - 0.04, 0, 0.165, 0.13, 0.208), C.beard); // patillas y barba a los lados
   part(B.head, round, M(0.04, hy - 0.1, 0, 0.19, 0.15, 0.18), C.beard); // mentón y quijada
   part(B.head, sph, M(0.112, hy - 0.058, 0, 0.032, 0.024, 0.088), C.beard); // bigote
