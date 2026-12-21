@@ -158,10 +158,11 @@ for (const size of ['pc', 'tel']) {
   // En cada uno: se busca el puesto, se sube, lo maneja unos metros (adelante o en reversa), revisa el puesto vacío y se baja.
   const props = await page.evaluate((tel) => {
     const P = window.__gye.landmarks.pos, pick = (...k) => { for (const x of k) if (P[x]) return P[x]; return null; };
-    const all = [['puerto', 'rig_', pick('contecon', 'fertisa', 'puertomaritimo', 'puerto')], ['terminal25', 'metro_p', pick('terminal25')],
+    const L = window.__gye.landmarks, cg = (L.info || []).filter((e) => e.key && e.key.startsWith('cg-')).map((e) => [e.x, e.z]);
+    const all = [['puerto', 'rig_', cg[0] || pick('contecon', 'fertisa')], ['puerto2', 'rig_', cg[cg.length - 1] || null], ['terminal25', 'metro_p', pick('terminal25')],
       ['circo', 'circo_', pick('circo')], ['chocones', 'chocon', pick('circo')], ['cangrejales', 'moto', pick('cangrejales')],
       ['holcim', 'mixer', pick('holcim')], ['cantera', 'volqueta', pick('huayco', 'sanantonio', 'canteraholcim')]];
-    return all.filter((e) => e[2] && (!tel || ['rig_', 'metro_p', 'moto'].includes(e[1])));
+    return all.filter((e) => e[2] && (!tel || ['puerto', 'terminal25', 'cangrejales'].includes(e[0])));
   }, tel);
   note(size, 'lugares con vehículos que eran adorno', props.map((e) => e[0]).join(', '));
   for (const [name, pre, at] of props) {
