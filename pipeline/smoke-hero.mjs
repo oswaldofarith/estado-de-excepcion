@@ -251,14 +251,16 @@ g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.update
   check('mirar: algo arriba al frente no lo gira de lado', Math.abs(aU) < 0.1, `${aU.toFixed(2)}`);
   // parado sin nada que mirar: la cabeza al frente (la captura sola gira hasta ~60°)
   {
-    const q = new THREE.Quaternion(), f = new THREE.Vector3();
+    const q = new THREE.Quaternion(), qc = new THREE.Quaternion(), f = new THREE.Vector3(), fc = new THREE.Vector3();
     let worst = 0;
     for (let k = 0; k < 600; k++) {
       animateHero(b, 0, 1 / 60, 0); b.updateMatrixWorld(true);
       b.userData.bones[ID.head].getWorldQuaternion(q); f.set(1, 0, 0).applyQuaternion(q);
-      if (k > 60) worst = Math.max(worst, Math.abs(Math.atan2(-f.z, f.x)));
+      b.userData.bones[ID.chest].getWorldQuaternion(qc); fc.set(1, 0, 0).applyQuaternion(qc);
+      let d = Math.atan2(-f.z, f.x) - Math.atan2(-fc.z, fc.x); d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (k > 60) worst = Math.max(worst, Math.abs(d));
     }
-    check('parado: la cabeza mira al frente si no hay nada que mirar', worst < 0.45, `${worst.toFixed(2)} rad`);
+    check('parado: la cabeza mira hacia donde va el pecho si no hay nada que mirar', worst < 0.3, `${worst.toFixed(2)} rad`);
   }
   const chest = bones[ID.chest], ys = [];
   for (let k = 0; k < 360; k++) { animateHero(g, 0, 1 / 60, 0); g.updateMatrixWorld(true); ys.push(world('chest', [0.15, 1.45, 0]).x); }

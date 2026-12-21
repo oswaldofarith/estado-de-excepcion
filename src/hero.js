@@ -461,7 +461,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
     _v1.set(1, 0, 0).applyQuaternion(_P2); _v2.set(1, 0, 0).applyQuaternion(_G2);
     const dyaw = Math.atan2(-_v2.z, _v2.x) - Math.atan2(-_v1.z, _v1.x);
     const d = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-    rotModel(bn, B.head, _ay, -0.75 * d * iw);
+    rotModel(bn, B.head, _ay, -0.8 * d * iw);
   }
   // (los giros van en el espacio del cuerpo: girar = alrededor de la vertical, asentir = del eje lateral,
   // sea como sea que la captura tenga orientado cada hueso)
