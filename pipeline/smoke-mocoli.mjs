@@ -69,7 +69,10 @@ for (const low of [false, true]) {
   if (!(S.etapas || []).length) { console.error('sin urbanizaciones de Mocolí'); bad++; }
   let sinEntrada = 0;
   for (const e of S.etapas || []) {
-    if (e.w.length < 12) { console.error('muro muy corto en', e.n); bad++; }
+    // las etapas de adentro de otra urbanización (La Gran Vittoria - Etapa Carlota) quedan detrás del muro de afuera y
+    // las separan calles internas: el muro de la etapa puede ser corto o no tener
+    const etapaDe = (S.etapas || []).some((o) => o !== e && e.n.startsWith(o.n + ' -'));
+    if (e.w.length < 12 && !etapaDe) { console.error('muro muy corto en', e.n); bad++; }
     if (!(S.gates || []).some((g) => g.key === e.key)) sinEntrada++;
   }
   if (!low) console.log('urbanizaciones', (S.etapas || []).length, 'en la isla', S.isla, 'sin entrada', sinEntrada);
