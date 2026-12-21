@@ -68,6 +68,8 @@ export class Santay {
       const r = Math.max(60, ...C.map((K) => Math.hypot(K.c[0] - E[0], K.c[1] - E[1]) + 20));
       info('sa-ecoaldea', 'Eco Aldea Isla Santay', 'La Eco Aldea de la isla: las casas de los pescadores en palafitos, de madera y caña con techo de zinc, unidas por pasarelas; el centro de visitantes con el museo de la isla, el restaurante, el patio de comidas y la escuelita.' + ' (Las casas son una recreación aproximada sobre los edificios de OpenStreetMap.)', E[0], E[1], r, { short: 'Eco Aldea' });
       north.site('sa-aldea', E[0], E[1], r, () => this.aldea(C, E));
+      // claros en el manglar: la portada y el patio de la aldea
+      w.exclusions.push({ x: E[0], z: E[1], r: 9 });
     }
     // la cocodrilera: el corral al lado del edificio
     if (S.cocodrilera) {
@@ -78,6 +80,7 @@ export class Santay {
       else if (Kc) { const dx = x - Kc.c[0], dz = z - Kc.c[1], l = Math.hypot(dx, dz) || 1; x = Kc.c[0] + (dx / l) * 18; z = Kc.c[1] + (dz / l) * 18; }
       this.croc = [x, z];
       this.ring(x, z, R, 'croc', 1.3);
+      w.exclusions.push({ x, z, r: R + 3 });
       info('sa-cocodrilera', 'Cocodrilera de la Isla Santay', 'El criadero de cocodrilos de la isla: el corral con la poza y los cocodrilos tomando sol en la orilla.' + ' (La poza es la de OpenStreetMap; el corral es aproximado.)', x, z, R + 20, { short: 'Cocodrilera' });
       north.site('sa-croc', x, z, R + 10, () => this.cocodrilera(x, z, pond));
       pos(['cocodrilera', 'cocodrilerasantay'], [x + R + 6, z]);
@@ -88,6 +91,7 @@ export class Santay {
       this.solidOnce('mir', [x - 2.5, z - 2.5, x + 2.5, z - 2.5, x + 2.5, z + 2.5, x - 2.5, z + 2.5]);
       info('sa-mirador', 'Mirador de la Isla Santay', 'La torre de madera desde donde se ve el manglar, el Guayas y, al fondo, Guayaquil.' + ' (La torre es aproximada; el punto es el de OpenStreetMap.)', x, z, 25, { short: 'Mirador' });
       north.site('sa-mir', x, z, 12, () => this.mirador(x, z));
+      w.exclusions.push({ x, z, r: 7 });
       pos(['miradorsantay'], [x + 8, z + 8]);
     }
     // el muelle con la lancha
@@ -95,6 +99,7 @@ export class Santay {
       const [x, z, ox, oz] = S.muelle;
       info('sa-muelle', 'Muelle de la Isla Santay', 'El muelle de la Eco Aldea, donde atracan las lanchas que vienen desde el malecón de Guayaquil.' + ' (El muelle es aproximado; el punto es el de OpenStreetMap.)', x + ox * 20, z + oz * 20, 35, { short: 'Muelle Santay' });
       north.site('sa-muelle', x + ox * 20, z + oz * 20, 30, () => this.muelle(x, z, ox, oz));
+      w.exclusions.push({ x: x - ox * 4, z: z - oz * 4, r: 8 });
       pos(['muellesantay'], [x - ox * 10, z - oz * 10]);
     }
 
@@ -117,6 +122,7 @@ export class Santay {
       // la portada en la orilla de la isla (u va de la isla a la ciudad)
       const ax = B.a[0] - ux * 4, az = B.a[1] - uz * 4;
       north.site('sa-port-' + B.k, ax, az, 10, () => this.portada(ax, az, ux, uz, B.k === 'basculante' ? 'GUAYAQUIL' : 'DURÁN'));
+      w.exclusions.push({ x: ax, z: az, r: 7 });
     }
 
     // ---------- los barrios del sur de Durán ----------

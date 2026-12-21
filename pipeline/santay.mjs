@@ -273,13 +273,23 @@ export function santay({ ways, nodes, wayRing, flat, centroid, pointInRing, road
       const e0 = pts2[0], e1 = pts2[pts2.length - 1];
       const ux = (e1[0] - e0[0]) / (L || 1), uz = (e1[1] - e0[1]) / (L || 1);
       const out = { k: B.k, n: B.n, a: [r1(e0[0]), r1(e0[1])], b: [r1(e1[0]), r1(e1[1])], u: [R2(ux), R2(uz)], L: Math.round(L) };
+      // un punto del tablero a s metros del extremo de la isla, siguiendo la vía (el de Durán no es recto)
+      const cum = [0];
+      for (let i = 1; i < pts2.length; i++) cum.push(cum[i - 1] + Math.hypot(pts2[i][0] - pts2[i - 1][0], pts2[i][1] - pts2[i - 1][1]));
+      const tot = cum[cum.length - 1];
+      const at = (sx) => {
+        sx = Math.max(0, Math.min(tot, sx));
+        let i = 1; while (i < cum.length - 1 && cum[i] < sx) i++;
+        const t = (sx - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+        return [pts2[i - 1][0] + (pts2[i][0] - pts2[i - 1][0]) * t, pts2[i - 1][1] + (pts2[i][1] - pts2[i - 1][1]) * t];
+      };
       // el basculante: el tramo móvil a media travesía, sobre el canal (aproximado)
-      if (B.k === 'basculante') { out.m = [r1((e0[0] + e1[0]) / 2), r1((e0[1] + e1[1]) / 2)]; S.aprox.push('tramo basculante'); }
+      if (B.k === 'basculante') { const m = at(tot / 2); out.m = [r1(m[0]), r1(m[1])]; S.aprox.push('tramo basculante'); }
       S.puentes.push(out);
       // en el tablero, a 30 m de la orilla de la ciudad, y a media travesía
-      spot(B.k === 'basculante' ? 'puentebasculante' : 'puenteduranisla', e1[0] - ux * 30, e1[1] - uz * 30);
-      spot(B.k === 'basculante' ? 'puentebasculantemedio' : 'puentesantaymedio', (e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2);
-      spot(B.k === 'basculante' ? 'puentebasculanteisla' : 'puenteduranladoisla', e0[0] + ux * 30, e0[1] + uz * 30);
+      spot(B.k === 'basculante' ? 'puentebasculante' : 'puenteduranisla', ...at(tot - 30));
+      spot(B.k === 'basculante' ? 'puentebasculantemedio' : 'puentesantaymedio', ...at(tot / 2));
+      spot(B.k === 'basculante' ? 'puentebasculanteisla' : 'puenteduranladoisla', ...at(30));
     }
   }
 

@@ -1880,7 +1880,7 @@ console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitar
     // las islas de manglar entre la Perimetral y la Trinitaria, y el sur de la isla
     { south: -2.2790, west: -79.9660, north: -2.2420, east: -79.9400 },
     { south: -2.2790, west: -79.9400, north: -2.2500, east: -79.9080 },
-  ], fadeWest: -79.9660, fadeNorth: -2.1985, island: { ring: sdFill.island, band: 110, inner: 0.1 } });
+  ], fadeWest: -79.9660, fadeNorth: -2.1985, island: { ring: sdFill.island, band: 110, inner: 1 } });
   for (const [k, b64] of mg.masks) getChunk(k).mg = b64;
   console.log('manglar:', mg.sources, 'polígonos,', mg.cells, 'celdas en', mg.masks.size, 'chunks');
 }
