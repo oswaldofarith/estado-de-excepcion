@@ -444,9 +444,9 @@ export class Noche {
     const w = this.world;
     const orig = w.addBridgeDeck.bind(w);
     const BOXV = PRIM.box.attributes.position.count;
-    w.addBridgeDeck = (r, ch, flat, bulbs, pools) => {
+    w.addBridgeDeck = (r, ch, flat, bulbs, pools, ...rest) => {
       const b0 = bulbs.count;
-      orig(r, ch, flat, bulbs, pools);
+      orig(r, ch, flat, bulbs, pools, ...rest);
       const refl = ch.__nocheRefl || (ch.__nocheRefl = []);
       // los focos que acaba de poner el puente (cajas de BOXV vértices)
       const P = bulbs.pos;
