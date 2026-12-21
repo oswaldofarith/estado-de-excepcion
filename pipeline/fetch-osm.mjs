@@ -53,6 +53,8 @@ const query = `[out:json][timeout:300];
   node["artwork_type"](${b});
   node["barrier"~"^(gate|lift_gate|sliding_gate|swing_gate|entrance)$"](${b});
   node["building"="guardhouse"](${b});
+  // las casetas de los peajes (Chongón, Samborondón, el PAN)
+  nwr["barrier"="toll_booth"](${b});
   // el Zoológico El Pantanal (OSM lo trae como way tourism=zoo) y las fábricas que OSM tiene solo como punto (Protisa)
   way["tourism"="zoo"](${b});
   node["building"="industrial"]["name"](${b});

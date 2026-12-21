@@ -81,6 +81,11 @@ export const FETCH = [
   NOROESTE_FETCH,
   // la Isla Santay y el sur de Durán con la zona industrial de la vía Durán–Tambo (ver pipeline/santay.mjs)
   { south: -2.2600, west: -79.8560, north: -2.1550, east: -79.7880 },
+  // el norte de Samborondón (ver pipeline/sambonorte.mjs): la vía a Samborondón del km 11 al peaje, el redondel, la vía
+  // al PAN con el Puente Alterno Norte sobre el Babahoyo y su peaje
+  { south: -2.0640, west: -79.8420, north: -2.0280, east: -79.7930 },
+  // y la vía a Salitre hasta las urbanizaciones Málaga 1 y 2
+  { south: -2.0420, west: -79.8800, north: -2.0120, east: -79.8420 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
