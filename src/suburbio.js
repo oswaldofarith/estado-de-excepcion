@@ -33,7 +33,14 @@ export class Suburbio {
     if (!S.barrios) return;
     const info = (key, name, desc, x, z, r, extra = {}) => lm.info.push({ key, name, desc, r, x, z, ...extra });
     // ?en= suma 25 m en x y z; se resta para caer justo en el punto
-    const pos = (keys, p) => { for (const k of keys) if (p && p.every(Number.isFinite) && !lm.pos[k]) lm.pos[k] = [p[0] - 25, p[1] - 25]; };
+    // con look, se aparece justo en el punto y mirando hacia el lugar (el carro queda en la calle más cercana, main.js)
+    const pos = (keys, p, look) => {
+      for (const k of keys) {
+        if (!p || !p.every(Number.isFinite) || lm.pos[k]) continue;
+        lm.pos[k] = [p[0] - 25, p[1] - 25];
+        if (look && look.every(Number.isFinite)) (lm.exact = lm.exact || {})[k] = { x: p[0], z: p[1], face: { x: look[0], z: look[1] } };
+      }
+    };
     for (const [x, z] of S.hide || []) w.exclusions.push({ x, z, r: 3 });
     const sp = S.spots || {};
     const site = (key, x, z, r, make) => north.site(key, x, z, r, (s) => { const g = make(s); g.position.y = heightAt(x, z); return g; });
@@ -47,7 +54,7 @@ export class Suburbio {
       this.solidOnce('cristo', this.h.ccw(this.square(mx, mz, 4.6, this.face(Cr))));
       info('sb-cristo', 'Plazoleta y Monumento del Cristo del Consuelo', 'En el Cisne II, al borde del brazo del Estero Salado: una cruz de 36 m de hierro y acero con un Cristo crucificado de bronce de 15 m, obra del escultor Nixon Córdova (2016). Alrededor, la plazoleta adoquinada de unos 10 000 m² con luminarias, bancas y jardineras, donde el barrio se reúne y los domingos hay misa. (La cruz, el Cristo y la plazoleta son aproximados; el lugar y las calles que la rodean siguen OpenStreetMap.)', mx, mz, 70, { short: 'Cristo del Consuelo', big: true });
       site('sb-cristo', mx, mz, 70, (s) => this.cristo(Cr, s));
-      pos(['cristodelconsuelo', 'cristo', 'monumentocristodelconsuelo', 'plazoletacristodelconsuelo'], sp.cristodelconsuelo);
+      pos(['cristodelconsuelo', 'cristo', 'monumentocristodelconsuelo', 'plazoletacristodelconsuelo'], sp.cristodelconsuelo, S.cristo.m);
     }
 
     // ---------- el Complejo Deportivo Municipal Cisne II ----------
@@ -57,7 +64,7 @@ export class Suburbio {
       this.walls(Ci.p, gaps, 'cisne', 2.4);
       info('sb-cisne2', 'Complejo Deportivo Municipal Cisne II', 'El complejo municipal del Cisne II, junto al Cristo del Consuelo: la cancha de la Liga Barrial Cisne II con sus graderías, canchas de fútbol, básquet, vóley y tenis, el diamante de béisbol y los postes de luz para jugar de noche. (Las graderías, la cerca y la portada son aproximadas; las canchas siguen OpenStreetMap.)', Ci.c[0], Ci.c[1], ringR(Ci.p, Ci.c), { short: 'Complejo Cisne II' });
       site('sb-cisne2', Ci.c[0], Ci.c[1], ringR(Ci.p, Ci.c), () => this.cisne(Ci));
-      pos(['cisne2', 'cisneii', 'complejocisne2', 'complejodeportivocisne2', 'ligabarrialcisne2'], sp.cisne2);
+      pos(['cisne2', 'cisneii', 'complejocisne2', 'complejodeportivocisne2', 'ligabarrialcisne2'], sp.cisne2, S.cisne.c);
     }
 
     // ---------- la piscina de olas artificiales del Batallón del Suburbio ----------
@@ -69,7 +76,7 @@ export class Suburbio {
       this.olGate = this.nearestOn(Ol.p, ...f.F(0, f.D / 2));
       info('sb-olas', 'Piscina de Olas Artificiales del Batallón del Suburbio', 'La laguna de olas del Municipio en el Batallón del Suburbio, en el pasaje 48 y la Assad Bucaram: una piscina de unos 1 200 m² donde una máquina levanta olas de hasta 60 cm que mueren en una playa de poca hondura; hay vestidores, baños, la piscina de los niños, áreas verdes y salvavidas. Abre de miércoles a domingo. (Las instalaciones son aproximadas; el terreno sigue OpenStreetMap.)', f.cx, f.cz, 70, { short: 'Piscina de olas' });
       site('sb-olas', f.cx, f.cz, 70, (s) => this.olas(Ol, f, s));
-      pos(['piscinadeolas', 'lagunadeolas', 'olasartificiales', 'piscinadeolasdelsuburbio', 'lagunadeolasartificiales'], sp.piscinadeolas);
+      pos(['piscinadeolas', 'lagunadeolas', 'olasartificiales', 'piscinadeolasdelsuburbio', 'lagunadeolasartificiales'], sp.piscinadeolas, S.olas.c);
     }
 
     // ---------- el mercado municipal del Batallón del Suburbio ----------
@@ -79,9 +86,10 @@ export class Suburbio {
       const L = Math.min(f.L - 12, 80), D = Math.min(f.D - 24, 60);
       this.md = [L, D];
       this.solidOnce('mercado', f.rect(-L / 2, L / 2, -f.D / 2 + 6, -f.D / 2 + 6 + D));
+      { const [hx, hz] = f.F(0, -f.D / 2 + 6 + D / 2); w.treeClear.push({ x: hx, z: hz, r: Math.hypot(L, D) / 2 + 4 }); } // sin árboles sobre el techo
       info('sb-mercado', 'Mercado Municipal Batallón del Suburbio', 'El mercado municipal del Batallón, a pasos del terminal de la Troncal 4: el galpón de dos naves con techo de zinc, los puestos de mariscos, verduras y comida, y los camiones descargando afuera.' + AP, f.cx, f.cz, 70, { short: 'Mercado del Batallón' });
       site('sb-mercado', f.cx, f.cz, 70, () => this.mercado(f));
-      pos(['mercadobatallon', 'mercadodelbatallon', 'mercadobatallondelsuburbio'], sp.mercadobatallon);
+      pos(['mercadobatallon', 'mercadodelbatallon', 'mercadobatallondelsuburbio'], sp.mercadobatallon, S.mercado.c);
     }
     pos(['terminalt4', 'terminalbatallon', 'terminaltroncal4'], sp.terminalt4);
 
@@ -93,7 +101,7 @@ export class Suburbio {
       w.treeClear.push({ x: Ce.c[0], z: Ce.c[1], r: ringR(Ce.p, Ce.c) * 0.8 });
       info('sb-cementerio', 'Cementerio del Suburbio', 'El Cementerio Padre Ángel de María Canales, el cementerio del Suburbio en el Batallón: el muro blanco, la portada con la cruz y los pabellones de nichos pintados entre los caminos. (Los nichos y la portada son aproximados; el muro sigue el contorno de OpenStreetMap.)', Ce.c[0], Ce.c[1], ringR(Ce.p, Ce.c), { short: 'Cementerio del Suburbio', big: true });
       site('sb-cem', Ce.c[0], Ce.c[1], ringR(Ce.p, Ce.c), () => this.cementerio(Ce));
-      pos(['cementeriodelsuburbio', 'cementeriosuburbio', 'cementeriopadreangel', 'cementeriobatallon'], sp.cementeriodelsuburbio);
+      pos(['cementeriodelsuburbio', 'cementeriosuburbio', 'cementeriopadreangel', 'cementeriobatallon'], sp.cementeriodelsuburbio, S.cementerio.c);
     }
 
     // ---------- el parque polifuncional de Puerto Lisa ----------
@@ -101,10 +109,10 @@ export class Suburbio {
     if (Pl) {
       this.plPlan(Pl);
       const B = this.plb;
-      if (B) this.solidOnce('plpoli', B.ring);
+      if (B) { this.solidOnce('plpoli', B.ring); const c = cen(B.ring); w.treeClear.push({ x: c[0], z: c[1], r: ringR(B.ring, c) + 3 }); }
       info('sb-puertolisa', 'Parque Polifuncional de Puerto Lisa', 'El parque de Puerto Lisa, en la Octava y Venezuela, que el Municipio entregó renovado en 2025: el edificio polifuncional con consultorio, clases y asesoría, las canchas de cemento de fútbol y básquet, la pista de patinaje, los juegos infantiles, las máquinas de ejercicio y el parque de agua para los niños. (El edificio y los juegos son aproximados; las canchas y el terreno siguen OpenStreetMap.)', Pl.c[0], Pl.c[1], ringR(Pl.p, Pl.c), { short: 'Parque Puerto Lisa' });
       site('sb-puertolisa', Pl.c[0], Pl.c[1], ringR(Pl.p, Pl.c), () => this.puertolisa(Pl));
-      pos(['parquepuertolisa', 'parquedepuertolisa', 'polifuncionalpuertolisa', 'parquepuertoliza'], sp.parquepuertolisa);
+      pos(['parquepuertolisa', 'parquedepuertolisa', 'polifuncionalpuertolisa', 'parquepuertoliza'], sp.parquepuertolisa, S.puertolisa.c);
     }
 
     // ---------- el estadio de béisbol Yeyo Úraga ----------
@@ -120,7 +128,7 @@ export class Suburbio {
       }
       info('sb-yeyo', 'Estadio de Béisbol Yeyo Úraga', 'El estadio de béisbol de Guayaquil, en la calle 17 y la Gómez Rendón: la tribuna detrás del home, el diamante de tierra, la cerca de los jardines y las torres de luz para los juegos de noche. (La tribuna, el diamante y las luces son aproximados; la cancha sigue OpenStreetMap.)', Ye.c[0], Ye.c[1], 90, { short: 'Estadio Yeyo Úraga', big: true });
       site('sb-yeyo', Ye.c[0], Ye.c[1], 90, () => this.yeyo(Ye));
-      pos(['yeyouraga', 'estadioyeyouraga', 'yeyo', 'estadiodebeisbol'], sp.yeyouraga);
+      pos(['yeyouraga', 'estadioyeyouraga', 'yeyo', 'estadiodebeisbol'], sp.yeyouraga, S.yeyo.c);
     }
 
     // ---------- La 18 ----------
@@ -130,7 +138,7 @@ export class Suburbio {
       for (const [i, r] of this.l18.rows.entries()) this.solidOnce('l18' + i, this.h.ccw(r));
       info('sb-la18', 'La 18', 'La 18, la cuadra de la calle Salinas (la antigua calle 18) en la Gómez Rendón: un callejón peatonal con portón en cada punta, la zona de tolerancia más conocida de Guayaquil, con sus cantinas y salones de dos pisos y los letreros de neón que se prenden de noche. (Los locales y sus nombres son inventados; el callejón sigue OpenStreetMap.)', La.c[0], La.c[1], 80, { short: 'La 18' });
       site('sb-la18', La.c[0], La.c[1], 80, (s) => this.la18(s));
-      pos(['la18', 'la18ava', 'calle18', 'calle18ava'], sp.la18);
+      pos(['la18', 'la18ava', 'calle18', 'calle18ava'], sp.la18, S.la18.axis && S.la18.axis.slice(0, 2));
     }
 
     // ---------- los barrios: nombre, ?en= y el letrero de bienvenida ----------
@@ -254,6 +262,9 @@ export class Suburbio {
     obx(b, mx, y0 + 26.2, mz, 19, 1.6, 1.6, a, STEEL);
     // las aristas de la cruz, un poco más oscuras
     for (const s2 of [-1, 1]) { const [x, z] = P(s2 * 0.86, 0); obx(b, x, y0, z, 0.12, 36, 1.75, a, '#7f878e'); }
+    // de noche la cruz se ve iluminada: franjas de luz por el frente del poste y del travesaño
+    for (const s2 of [-1, 1]) { const [x, z] = P(s2 * 0.6, 0.88); obx(gl, x, y0 + 0.5, z, 0.14, 35, 0.06, a, '#fff1cf'); }
+    { const [x, z] = P(0, 0.84); for (const yy of [y0 + 26.5, y0 + 27.3]) obx(gl, x, yy, z, 18.6, 0.12, 0.06, a, '#fff1cf'); }
     // el Cristo crucificado de bronce: 15 m de los pies a las manos, delante de la cruz
     const BR = '#7a5a32', BRd = '#634826';
     const fv = 1.25; // qué tanto se adelanta del frente de la cruz
@@ -320,6 +331,16 @@ export class Suburbio {
       const ob = orientedBox(p.p), a = Math.atan2(ob.uz, ob.ux), nx = -ob.uz, nz = ob.ux;
       const ar = ob.L * ob.Wd;
       if (p.s === 'soccer' && ar > ba) { ba = ar; big = { ob, a, nx, nz }; }
+      // el piso (las canchas chicas son de cemento pintado) y las líneas blancas
+      const hard = p.s !== 'soccer' && p.s !== 'baseball';
+      if (hard) obx(b, ob.cx, 0.02, ob.cz, ob.L, 0.04, ob.Wd, a, p.s === 'basketball' ? '#3f7f8f' : '#b9b2a2');
+      if (p.s !== 'baseball') {
+        const yl = hard ? 0.065 : 0.03, m = 0.8;
+        for (const sv of [-1, 1]) { obx(b, ob.cx + nx * sv * (ob.Wd / 2 - m), yl, ob.cz + nz * sv * (ob.Wd / 2 - m), ob.L - 2 * m, 0.03, 0.14, a, '#f4f4f0'); obx(b, ob.cx + ob.ux * sv * (ob.L / 2 - m), yl, ob.cz + ob.uz * sv * (ob.L / 2 - m), 0.14, 0.03, ob.Wd - 2 * m, a, '#f4f4f0'); }
+        obx(b, ob.cx, yl, ob.cz, 0.14, 0.03, ob.Wd - 2 * m, a, '#f4f4f0');
+        const rc = Math.min(ob.Wd * 0.14, 9.15);
+        for (let k = 0; k < 16; k++) { const t0 = (k / 16) * Math.PI * 2, t1 = ((k + 1) / 16) * Math.PI * 2, x0 = ob.cx + Math.cos(t0) * rc, z0 = ob.cz + Math.sin(t0) * rc, x1 = ob.cx + Math.cos(t1) * rc, z1 = ob.cz + Math.sin(t1) * rc; obx(b, (x0 + x1) / 2, yl, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) + 0.05, 0.03, 0.14, Math.atan2(z1 - z0, x1 - x0), '#f4f4f0'); }
+      }
       if (p.lit) for (const su of [-1, 1]) for (const sv of [-1, 1]) {
         const x = ob.cx + ob.ux * su * (ob.L / 2 + 0.8) + nx * sv * (ob.Wd / 2 + 0.8), z = ob.cz + ob.uz * su * (ob.L / 2 + 0.8) + nz * sv * (ob.Wd / 2 + 0.8);
         const H = ar > 3000 ? 14 : 9;
@@ -370,11 +391,12 @@ export class Suburbio {
     const L = Math.min(f.L - 18, 48), D = Math.min(f.D - 24, 30);
     // la piscina: la máquina de olas en el fondo (v negativo) y la playa hacia el frente
     const v0 = -f.D / 2 + 10, v1 = v0 + D;
-    { const [x, z] = f.F(0, (v0 + v1) / 2); obx(b, x, 0.1, z, L + 1.6, 0.3, D + 1.6, f.a, '#eef1f2'); }
+    { const [x, z] = f.F(0, (v0 + v1) / 2); obx(b, x, 0.1, z, L + 1.6, 0.2, D + 1.6, f.a, '#eef1f2'); }
+    // el agua va un poco más arriba que el borde blanco, de lo hondo (junto a la máquina) a lo bajito (junto a la playa)
     const deep = '#1f8fc9', shallow = '#5ec3e6', beach = '#e7d7ab';
     for (let k = 0; k < 6; k++) {
       const va = v0 + (D * k) / 6, vb = v0 + (D * (k + 1)) / 6, c = new THREE.Color(deep).lerp(new THREE.Color(shallow), k / 5);
-      const [x, z] = f.F(0, (va + vb) / 2); obx(b, x, 0.2, z, L, 0.22 - k * 0.02, vb - va + 0.02, f.a, '#' + c.getHexString());
+      const [x, z] = f.F(0, (va + vb) / 2); obx(b, x, 0.12, z, L, 0.24, vb - va + 0.02, f.a, '#' + c.getHexString());
     }
     { const [x, z] = f.F(0, v1 + 2); obx(b, x, 0.1, z, L + 1.6, 0.18, 4, f.a, beach); }
     // la casa de máquinas de las olas con las rejillas
@@ -384,8 +406,8 @@ export class Suburbio {
     const waves = [];
     for (let k = 0; k < 4; k++) {
       const wb = new Builder();
-      wb.addGeometry(PRIM.box, M(0, 0, 0, L - 0.4, 0.22, 1.6), '#e9f7fc');
-      wb.addGeometry(PRIM.box, M(0, -0.06, -1.4, L - 0.4, 0.14, 1.4), '#9fdcf1');
+      wb.addGeometry(PRIM.box, M(0, 0, 0, L - 0.4, 0.16, 0.9), '#f4fbfe');
+      wb.addGeometry(PRIM.box, M(0, -0.05, -1.1, L - 0.4, 0.12, 1.4), '#8fd3ee');
       const m = this.mesh(wb);
       m.userData.moves = true;
       m.rotation.y = -f.a;
@@ -477,8 +499,9 @@ export class Suburbio {
     const ob = orientedBox(Ce.p), a = Math.atan2(ob.uz, ob.ux), nx = -ob.uz, nz = ob.ux;
     const paths = Ce.paths || [], gaps = Ce.gate ? [[Ce.gate[0], Ce.gate[1]]] : [];
     let n = 0;
-    for (let v = -ob.Wd / 2 + 10; v < ob.Wd / 2 - 8 && n < 140; v += 11) {
-      for (let u = -ob.L / 2 + 10; u < ob.L / 2 - 8 && n < 140; u += 14) {
+    const cap = this.north.lowSpec ? 260 : 520;
+    for (let v = -ob.Wd / 2 + 10; v < ob.Wd / 2 - 8 && n < cap; v += 12) {
+      for (let u = -ob.L / 2 + 10; u < ob.L / 2 - 8 && n < cap; u += 15) {
         const x = ob.cx + ob.ux * u + nx * v, z = ob.cz + ob.uz * u + nz * v;
         if (!inFlat(x, z, Ce.p) || edgeD(x, z, Ce.p) < 6) continue;
         if (paths.some((s) => segD(x, z, s[0], s[1], s[2], s[3]) < 6)) continue;
