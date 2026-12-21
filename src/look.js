@@ -97,6 +97,7 @@ export class Look {
     this.composer = null;
     this.bloom = null;
     this.patchT = 0;
+    this.fogMul = 1;
     world.facadeQ = tier;
     document.body.dataset.calidad = NAMES[tier];
   }
@@ -145,7 +146,7 @@ export class Look {
     // neblina: más cerca y más densa al amanecer y al atardecer; el color es el del cielo del momento
     const fog = this.scene.fog;
     const far = this.farBase || (this.farBase = fog.far);
-    fog.far = far * (1 - 0.18 * daynight.haze);
+    fog.far = far * (1 - 0.18 * daynight.haze) * this.fogMul; // fogMul: cielo cargado de lluvia (lluvia.js)
     fog.near = fog.far * (0.24 - 0.2 * daynight.haze);
     // los vidrios reflejan el cielo (más claro hacia arriba) y el agua toma su color
     SKY_REFL.color.value.copy(daynight.sky).lerp(daynight.zenith, 0.4);
@@ -155,12 +156,18 @@ export class Look {
     const w = this.world.mat.water;
     w.color.copy(this.waterBase).lerp(daynight.sky, 0.32).multiplyScalar(0.55 + 0.45 * (1 - daynight.night));
     w.specular.copy(this.sun.color).multiplyScalar(0.35 + 0.25 * daynight.haze);
+    // atardecer y amanecer: el sol bajo y la bruma dejan las sombras más suaves y el cielo alumbra un poco más
+    // (antes las sombras del atardecer quedaban casi negras)
+    const dusk = daynight.haze * (1 - daynight.night);
+    if ('intensity' in this.sun.shadow) this.sun.shadow.intensity = 0.82 - 0.3 * dusk;
+    daynight.hemi.intensity *= 1 + 0.22 * dusk;
     if (this.bloom) {
       // de día solo brillan reflejos fuertes; de noche, focos, ventanas y letreros
       const n = daynight.night;
       // de noche el brillo es leve: los faroles no deben encandilar ni tapar la calle
-      this.bloom.threshold = 0.95 - 0.22 * n;
-      this.bloom.strength = 0.22 + 0.12 * n + 0.12 * daynight.haze;
+      // (con más letreros y ventanas encendidas se bajó otro poco para que los faroles no hagan halos grandes)
+      this.bloom.threshold = 0.95 - 0.14 * n;
+      this.bloom.strength = 0.22 + 0.04 * n + 0.08 * daynight.haze * (1 - n);
       if (this.bloom.highPassUniforms) this.bloom.highPassUniforms.luminosityThreshold.value = this.bloom.threshold;
     }
     // materiales nuevos (lugares que se arman al acercarse) reciben las nubes

@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
+import { floodlight } from './noche.js';
 import { heightAt } from './terrain.js';
 import { parkSlot } from './parked.js';
 import { rng, palm } from './kennedy.js';
@@ -250,6 +251,7 @@ export class Monumentos {
     if (b && b.idx.length) g.add(this.north.mesh(b));
     if (bm && bm.idx.length) g.add(this.north.mesh(bm, getMosaicMat()));
     if (gl && gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
+    floodlight(g); // de noche la luz de los focos del piso sube por el monumento (noche.js)
     return g;
   }
   // letrero bajo, de dos caras, al frente y atrás del pedestal

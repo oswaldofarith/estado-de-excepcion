@@ -26,6 +26,8 @@ import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge, edgesNear, distToEdge } from './graph.js';
 import { Look, patchTree } from './look.js';
 import { Barrio } from './barrio.js';
+import { Lluvia } from './lluvia.js';
+import { Noche } from './noche.js';
 import { Cangrejales } from './cangrejales.js';
 import { Parked } from './parked.js';
 import { Wallet, money$, round2 } from './economy.js';
@@ -87,6 +89,9 @@ const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 // calidad visual (sombras, nubes, brillo) según el equipo; ?calidad=alta|media|baja la fija
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 look.initBloom();
+// aguaceros de invierno con calles mojadas (lluvia.js) y la noche con vida: neones, ventanas, puentes (noche.js)
+const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
+const noche = new Noche(scene, world, { tier: look.tier });
 const elevated = new Elevated(scene, world);
 let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
@@ -131,6 +136,7 @@ async function boot() {
   parkedCars = new Parked(scene, world, traffic, { lowSpec, Vehicle });
   // vida de barrio: rótulos pintados, grafitis, postes con cables y vendedores ambulantes (antes de la precarga)
   barrio = new Barrio(scene, world, { lowSpec });
+  noche.init(pois);
   // el Bulevar de Los Sauces, la zona de los cangrejales (Av. Isidro Ayora junto a Sauces 6; ?en=cangrejales)
   cangrejales = new Cangrejales(scene, world, traffic, landmarks, { lowSpec, sound, Vehicle, carType: randomModelType, renderer });
   // puestos policiales y retenes (antes del punto de inicio, para que ?en=reten, upc, eas o pai funcionen)
@@ -278,6 +284,7 @@ async function boot() {
   }
   traffic.spawnIguanas(...landmarks.pos.seminario);
   hud = new HUD(world, landmarks, new Sectors(sectors));
+  lluvia.onStart = (k) => hud.toast(k === 'aguacero' ? '<b>🌧️ Se largó el aguacero</b>Las calles se ponen resbalosas y los faroles se reflejan en los charcos.' : '<b>🌦️ Empezó a llover</b>Garúa sobre la ciudad.', 4);
   // mapa de la ciudad (M): el juego se pausa mientras está abierto
   cityMap = new CityMap({
     world, landmarks, hud, getPlayer: () => player,
@@ -789,6 +796,8 @@ function frame(now) {
   daynight.update(dt);
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
   world.roofMat.emissiveIntensity = NIGHT.value * 1.1;
+  lluvia.update(dt, daynight, look);
+  noche.update(dt, daynight);
   look.update(dt, daynight);
   world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay);
@@ -920,4 +929,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { lluvia, noche, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };

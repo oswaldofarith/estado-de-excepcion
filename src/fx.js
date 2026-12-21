@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 
 export const NIGHT = { value: 0 }; // 0 = día, 1 = noche cerrada
+// calles mojadas (lluvia.js): cuánto está mojado el piso (0–1), cuánto llueve ahora (0–1) y un reloj para las ondas
+export const WET = { uWet: { value: 0 }, uRain: { value: 0 }, uWetT: { value: 0 } };
 
 function radialTex(size, stops) {
   const c = document.createElement('canvas');
@@ -55,6 +57,97 @@ export const poolMat = additive(radialTex(128, [[0, 'rgba(255,232,196,0.62)'], [
 // halo alrededor del foco (se ve desde arriba como un punto brillante)
 export const haloMat = additive(radialTex(64, [[0, 'rgba(255,242,214,0.9)'], [0.2, 'rgba(255,226,180,0.45)'], [0.6, 'rgba(255,210,150,0.1)'], [1, 'rgba(255,200,120,0)']]), '#ffffff');
 export const beamMat = additive(beamTex(), '#ffffff');
+
+// Con la calle mojada, el charco de luz de cada poste se vuelve el reflejo del foco: una franja que tiembla,
+// corrida hacia la cámara como en el asfalto de verdad. El centro y el tamaño del charco salen de las derivadas
+// (sirve igual para las mallas fusionadas de los chunks y para las instancias de los lugares).
+const POOL_WET_V = /* glsl */ `
+varying vec3 vGyeWP;
+`;
+const POOL_WET_F = /* glsl */ `
+uniform float uWet;
+uniform float uRain;
+uniform float uWetT;
+varying vec3 vGyeWP;
+float gyePH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gyePN(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(gyePH(i), gyePH(i + vec2(1.0, 0.0)), f.x), mix(gyePH(i + vec2(0.0, 1.0)), gyePH(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+`;
+const POOL_WET_APPLY = /* glsl */ `
+#include <map_fragment>
+{
+  float ta = diffuseColor.a / max(opacity, 1e-3);
+  vec3 lit = diffuseColor.rgb * ta;
+  if (uWet > 0.01) {
+    vec2 P = vGyeWP.xz;
+    vec2 dPx = dFdx(P), dPy = dFdy(P), dUx = dFdx(vMapUv), dUy = dFdy(vMapUv);
+    float det = dUx.x * dUy.y - dUy.x * dUx.y;
+    if (abs(det) > 1e-9) {
+      mat2 Pm = mat2(dPx, dPy);
+      mat2 Ui = mat2(dUy.y, -dUx.y, -dUy.x, dUx.x) / det;
+      mat2 J = Pm * Ui;
+      vec2 c = P - J * (vMapUv - 0.5);
+      float rad = length(J * vec2(0.5, 0.0));
+      if (rad > 3.2) {
+        // el foco está a ~0,6 del ancho del charco; su reflejo cae entre el poste y la cámara
+        float hl = rad * 1.2;
+        float hc = max(4.0, cameraPosition.y - vGyeWP.y);
+        vec2 cam = cameraPosition.xz;
+        vec2 ax = c - cam; float al = length(ax); ax = al > 0.01 ? ax / al : vec2(0.0, 1.0);
+        vec2 R = cam + (c - cam) * hc / (hc + hl);
+        vec2 d = P - R;
+        float a = dot(d, ax), b = dot(d, vec2(-ax.y, ax.x));
+        float L = rad * 0.55, W = 0.22 + rad * 0.05;
+        float ripple = 0.55 + 0.45 * gyePN(vec2(b * 1.5, a * 2.2 - uWetT * (1.5 + 3.0 * uRain)));
+        float s = exp(-a * a / (L * L) - b * b / (W * W)) * ripple;
+        float edge = smoothstep(0.5, 0.36, max(abs(vMapUv.x - 0.5), abs(vMapUv.y - 0.5)));
+#ifdef USE_COLOR
+        vec3 tint = vec3(1.0);
+#else
+        vec3 tint = vec3(1.0, 0.86, 0.66);
+#endif
+        lit = lit * (1.0 + 0.55 * uWet) + diffuse * tint * s * edge * uWet * 1.6;
+      }
+    }
+  }
+  diffuseColor = vec4(lit, opacity);
+}
+`;
+export function wetPool(m, key) {
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, WET);
+    sh.vertexShader = POOL_WET_V + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+#ifdef USE_INSTANCING
+  vGyeWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+#else
+  vGyeWP = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#endif`);
+    sh.fragmentShader = POOL_WET_F + sh.fragmentShader.replace('#include <map_fragment>', POOL_WET_APPLY);
+  };
+  m.customProgramCacheKey = () => key;
+}
+wetPool(poolMat, 'gye-pool-wet-1');
+
+// Faros: con la calle mojada el haz brilla más, y detrás de cada carro (u entre 2 y 3, ver beamGeo de
+// carmodels.js y actors.js) aparece el reflejo rojo de las luces de freno. Los haces viejos (u de 0 a 1) no cambian.
+beamMat.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, WET);
+  sh.fragmentShader = 'uniform float uWet;\nuniform float uWetT;\n' + sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
+  if (vMapUv.x > 1.5) {
+    float t = vMapUv.x - 2.0, y = (vMapUv.y - 0.5) * 2.0;
+    float lane = exp(-pow((abs(y) - 0.42) / 0.16, 2.0));
+    float wob = 0.7 + 0.3 * sin(t * 26.0 - uWetT * 9.0 + y * 3.0);
+    float k = lane * exp(-t * 2.6) * smoothstep(0.0, 0.08, t) * wob * uWet * 2.2;
+    diffuseColor = vec4(vec3(1.0, 0.09, 0.05) * k, opacity);
+  } else {
+    #include <map_fragment>
+    diffuseColor.rgb *= 1.0 + 0.7 * uWet;
+  }`);
+};
+beamMat.customProgramCacheKey = () => 'gye-beam-wet-1';
 // haz giratorio del faro del cerro
 export const lighthouseMat = additive(beamTex(), '#fff3cf');
 

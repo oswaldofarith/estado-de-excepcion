@@ -179,9 +179,11 @@ function beamGeo(L) {
   if (beamCache.has(L)) return beamCache.get(L);
   const x0 = L / 2 + 0.2, x1 = x0 + 22, hw = 6.5, y = 0.22;
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3]);
+  // atrás, el reflejo rojo de las luces de freno en la calle mojada (u de 2 a 3; fx.js lo dibuja solo si llovió)
+  const r0 = -L / 2 - 0.15, r1 = r0 - 8, rw = 1.5;
+  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw, r0, y, -rw, r0, y, rw, r1, y, rw, r1, y, -rw], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0, 2, 0, 2, 1, 3, 1, 3, 0], 2));
+  g.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6]);
   g.computeVertexNormals();
   beamCache.set(L, g);
   return g;

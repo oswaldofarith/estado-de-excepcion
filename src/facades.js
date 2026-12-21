@@ -546,6 +546,15 @@ export function roofAtlas() { return ROOF2 || (ROOF2 = makeRoofAtlas()); }
 // cielo que reflejan los vidrios (lo actualiza look.js según la hora)
 export const SKY_REFL = { color: { value: new THREE.Color('#9cc8e6') }, amount: { value: 1 } };
 
+// ventanas encendidas de noche (las mueve noche.js): qué parte está prendida según la hora y un reloj lento
+// con el que cada ventana se prende y se apaga por su cuenta cada uno o dos minutos
+export const WIN = { uWinFrac: { value: 0.6 }, uWinT: { value: 0 } };
+const WIN_GLSL = /* glsl */ `
+uniform float uWinFrac;
+uniform float uWinT;
+float gyeWinH(vec2 p) { return fract(sin(dot(p, vec2(41.31, 289.17))) * 43758.5453); }
+`;
+
 // GLSL común: de las coordenadas del vértice a pixeles del atlas
 const ATLAS_GLSL = /* glsl */ `
 uniform sampler2D uGyeAtlas;
@@ -568,9 +577,11 @@ export function patchWalls(mat, roofCap) {
     sh.uniforms.uGyeLit = { value: A0.lit };
     sh.uniforms.uGyeSky = SKY_REFL.color;
     sh.uniforms.uGyeSkyAmt = SKY_REFL.amount;
+    sh.uniforms.uWinFrac = WIN.uWinFrac;
+    sh.uniforms.uWinT = WIN.uWinT;
     sh.vertexShader = 'uniform float uRoofCap;\nvarying vec2 vGyeUv;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y = min(transformed.y, uRoofCap);\n vGyeUv = uv;');
-    sh.fragmentShader = ATLAS_GLSL + sh.fragmentShader
+    sh.fragmentShader = ATLAS_GLSL + WIN_GLSL + sh.fragmentShader
       .replace('#include <map_fragment>', /* glsl */ `
   float gyeTint = 1.0, gyeGlass = 0.0;
   vec3 gyeLitC = vec3(0.0);
@@ -599,6 +610,20 @@ export function patchWalls(mat, roofCap) {
     gyeTint = c.a;
     gyeLitC = l.rgb;
     gyeGlass = l.a;
+    if (m >= gh && gyeGlass > 0.01) {
+      // cada ventana (una bahía por un piso) decide si está prendida: unas pocas al anochecer, casi todas
+      // a las 8 de la noche, pocas de madrugada; de vez en cuando una se apaga o se prende
+      vec2 cell = vec2(floor(tu * 4.0) + k * 37.0, floor((m - gh) / ${TILE_H.toFixed(1)} * 4.0));
+      float h1 = gyeWinH(cell), h2 = gyeWinH(cell + 17.3);
+      float ep = floor(uWinT * (0.4 + h2) + h1 * 9.0);
+      float hh = gyeWinH(cell + ep * 3.17);
+      float on = step(hh, uWinFrac);
+      vec3 pal = h2 < 0.55 ? vec3(1.0, 0.76, 0.42) : h2 < 0.85 ? vec3(1.0, 0.9, 0.72) : vec3(0.78, 0.9, 1.0);
+      if (hh < uWinFrac * 0.1) pal = vec3(0.42, 0.58, 1.0) * (0.55 + 0.45 * fract(sin(floor(uWinT * 90.0 + h1 * 50.0)) * 9137.1)); // un televisor
+      float lum = dot(l.rgb, vec3(0.3, 0.5, 0.2));
+      vec3 lit = lum > 0.06 ? l.rgb : pal * gyeGlass * (0.55 + 0.45 * h1);
+      gyeLitC = lit * on;
+    }
   }`)
       .replace('#include <color_fragment>', `#if defined( USE_COLOR )
   diffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, gyeTint);
@@ -611,7 +636,7 @@ export function patchWalls(mat, roofCap) {
   }
 #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'gye-walls-3';
+  mat.customProgramCacheKey = () => 'gye-walls-4';
 }
 
 // Material de techos y vallas: textura según la posición en el mundo (no necesita coordenadas)

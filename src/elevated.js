@@ -5,7 +5,10 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
-import { glowMat } from './fx.js';
+import { glowMat, poolMat } from './fx.js';
+import { patchWet } from './lluvia.js';
+
+const POOL_Q = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; })();
 
 const RAMP = 55; // largo de cada rampa de un paso elevado
 const TRAMP = 45; // rampa de entrada de los túneles
@@ -189,7 +192,7 @@ export class Elevated {
   }
 
   buildMeshes() {
-    const deck = new Builder(), struct = new Builder(), bulbs = new Builder();
+    const deck = new Builder(), struct = new Builder(), bulbs = new Builder(), pools = new Builder();
     const tDeck = new Builder(), tWall = new Builder(), tLamps = new Builder();
     const asphalt = new THREE.Color('#4a4d53'), line = new THREE.Color('#f2f2ee'), concrete = new THREE.Color('#bdb8ae');
     const strip = (b, S, hw, yf, color, y0 = 0) => {
@@ -234,6 +237,8 @@ export class Elevated {
             const lx = q.x - q.tz * off, lz = q.z + q.tx * off;
             struct.addGeometry(PRIM.cyl6, M(lx, y + 3, lz, 0.18, 6, 0.18), '#3b3f44');
             bulbs.addGeometry(PRIM.box, M(lx + q.tz * sd * 1.2, y + 6, lz - q.tx * sd * 1.2, 0.6, 0.22, 0.6), '#fff1c8');
+            // charco de luz sobre la calzada del paso elevado (antes el farol no alumbraba nada)
+            pools.addGeometry(POOL_Q, M(lx + q.tz * sd * 1.6, y + 0.2, lz - q.tx * sd * 1.6, 9, 1, 9), '#ffffff', true);
           }
         }
       } else {
@@ -275,6 +280,9 @@ export class Elevated {
     add(struct, mat);
     add(deck, road);
     add(bulbs, glowMat);
+    const pm = add(pools, poolMat);
+    if (pm) pm.renderOrder = 2;
+    patchWet(road, false, 0.3); // la calzada del paso elevado también se moja (lluvia.js)
     add(tDeck, road, XRAY);
     add(tWall, mat, XRAY);
     add(tLamps, glowMat, XRAY);

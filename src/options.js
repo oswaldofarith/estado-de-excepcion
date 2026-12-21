@@ -12,6 +12,11 @@ export const OPTIONS = [
     on: 'El carro que manejas gasta gasolina, diésel o batería al andar; sin carga no acelera.',
     off: 'Ningún carro gasta: el tanque o la batería se quedan como están y nunca te quedas varado.',
   },
+  {
+    key: 'lluvia', icon: '🌧️', label: 'Lluvia de invierno', def: true,
+    on: 'De diciembre a mayo caen aguaceros en la tarde o la noche y las calles quedan mojadas; en verano, a veces garúa en la mañana.',
+    off: 'Nunca llueve: el cielo sigue despejado y las calles secas.',
+  },
 ];
 
 const KEY = 'gye-opciones';
