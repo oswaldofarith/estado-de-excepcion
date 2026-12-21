@@ -87,6 +87,9 @@ export const FETCH = [
   { south: -2.0640, west: -79.8420, north: -2.0280, east: -79.7930 },
   // y la vía a Salitre hasta las urbanizaciones Málaga 1 y 2
   { south: -2.0420, west: -79.8800, north: -2.0120, east: -79.8420 },
+  // el Nuevo Samborondón al este de Ciudad Celeste (ver pipeline/nuevosamb.mjs): el Guayaquil Country Club con su golf,
+  // y Santiago del Nuevo Samborondón con el Hospital Santiago y el Hombre Renacido, hasta la orilla del Babahoyo
+  { south: -2.0980, west: -79.8200, north: -2.0580, east: -79.7990 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -177,6 +180,9 @@ export const KEEP = [
   { south: -2.0200, west: -79.8780, north: -2.0175, east: -79.8690 },
   { south: -2.0630, west: -79.8520, north: -2.0300, east: -79.8240 },
   { south: -2.0500, west: -79.8240, north: -2.0380, east: -79.7930 },
+  // el Nuevo Samborondón (pipeline/nuevosamb.mjs): del borde este de Ciudad Celeste con La Costa al Guayaquil Country
+  // Club y a Santiago del Nuevo Samborondón con el Hospital Santiago y el Hombre Renacido, hasta el Babahoyo
+  { south: -2.0960, west: -79.8250, north: -2.0600, east: -79.8020 },
   // la Isla Mocolí entera (pipeline/mocoli.mjs): sus urbanizaciones (L'Isola, Sotavento, Arrecife, Ensenada, Barlovento,
   // Pacífica, Puerto Mocolí, Blue Bay, Isla del Río, Península, Sotileza, Mónaco, Dubái, Apolo y El Parque), el Mocolí
   // Golf Club, el redondel, la Feria Gastronómica y la subestación, hasta la orilla del Babahoyo
