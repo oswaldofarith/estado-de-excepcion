@@ -1,0 +1,116 @@
+[
+  {
+    "file": "pc-dia",
+    "traffic": {
+      "closure": true,
+      "ai_cerca": 0,
+      "ai_en_el_cierre": 0,
+      "camionetas_militares": 1
+    },
+    "load_s": 57,
+    "pos": [
+      602,
+      null,
+      -368
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 185,
+    "errors": []
+  },
+  {
+    "file": "pc-tarde",
+    "traffic": {
+      "closure": true,
+      "ai_cerca": 1,
+      "ai_en_el_cierre": 0,
+      "camionetas_militares": 1
+    },
+    "load_s": 56,
+    "pos": [
+      602,
+      null,
+      -368
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 199,
+    "errors": []
+  },
+  {
+    "file": "pc-noche",
+    "traffic": {
+      "closure": true,
+      "ai_cerca": 1,
+      "ai_en_el_cierre": 0,
+      "camionetas_militares": 1
+    },
+    "load_s": 58,
+    "pos": [
+      602,
+      null,
+      -368
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 187,
+    "errors": []
+  },
+  {
+    "file": "tel-dia",
+    "traffic": {
+      "closure": true,
+      "ai_cerca": 1,
+      "ai_en_el_cierre": 0,
+      "camionetas_militares": 1
+    },
+    "load_s": 51,
+    "pos": [
+      602,
+      null,
+      -368
+    ],
+    "calls": 127,
+    "triangles": 1279639,
+    "geometries": 129,
+    "errors": []
+  },
+  {
+    "file": "tel-tarde",
+    "traffic": {
+      "closure": true,
+      "ai_cerca": 1,
+      "ai_en_el_cierre": 0,
+      "camionetas_militares": 1
+    },
+    "load_s": 50,
+    "pos": [
+      602,
+      null,
+      -368
+    ],
+    "calls": 140,
+    "triangles": 1290797,
+    "geometries": 138,
+    "errors": []
+  },
+  {
+    "file": "tel-noche",
+    "traffic": {
+      "closure": true,
+      "ai_cerca": 1,
+      "ai_en_el_cierre": 0,
+      "camionetas_militares": 1
+    },
+    "load_s": 51,
+    "pos": [
+      602,
+      null,
+      -368
+    ],
+    "calls": 137,
+    "triangles": 1277727,
+    "geometries": 131,
+    "errors": []
+  }
+]
