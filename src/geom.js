@@ -184,13 +184,35 @@ export function addDisc(b, x, z, r, y, c, hfn, seg = 10) {
 // Edificio extruido: paredes con UV de ventanas y techo plano
 const _wc = new THREE.Color();
 const _rc = new THREE.Color();
+// Con windows (lo normal), las paredes usan el mismo atlas de fachadas que los edificios genéricos
+// (facades.js): un estilo de pisos según la altura y una planta baja con locales, rejas o soportal.
+// opts.style (0–7) y opts.ground (0–3, 4 = sin planta baja) lo fijan a mano; opts.facade = 'old'
+// deja la textura de ventanas de antes. Lo muy bajito (muros, kioscos) queda liso.
+const STYLE_TALL = [3, 1, 6, 2, 3, 0], STYLE_MID = [0, 1, 2, 5, 6, 1], STYLE_LOW = [0, 4, 5, 7, 0, 4];
+const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+function prismLook(flat, h, opts) {
+  const r = hash2(flat[0], flat[1]), r2 = hash2(flat[1] + 3.1, flat[0] - 7.7);
+  const list = h >= 30 ? STYLE_TALL : h >= 11 ? STYLE_MID : STYLE_LOW;
+  const style = opts.style ?? list[Math.floor(r * list.length)];
+  const ground = opts.ground ?? (h < 5 ? 4 : h >= 30 ? (r2 < 0.6 ? 1 : 3) : h >= 11 ? [0, 1, 1, 3][Math.floor(r2 * 4)] : [0, 2, 2, 1][Math.floor(r2 * 4)]);
+  return { k: style + 8 * ground, off: 0.5 + Math.floor(r2 * 8) * 0.25 };
+}
 export function addPrism(b, flat, y0, y1, wallColor, roofColor, opts = {}) {
-  const { windows = true, shade = true } = opts;
+  const { shade = true } = opts;
   const n = flat.length / 2;
   _wc.set(wallColor); _rc.set(roofColor);
   const dark = _wc.clone().multiplyScalar(shade ? 0.78 : 1);
   let u = 0;
   const h = y1 - y0;
+  const old = opts.facade === 'old';
+  const windows = (opts.windows ?? true) && (old || h >= 2.6);
+  let lk = windows && !old ? prismLook(flat, h, opts) : null, vb = 0;
+  if (lk) {
+    // un cuerpo encima de otro (torre sobre su base): sin planta baja y con los pisos contados desde abajo
+    if (b.gyeY0 === undefined || y0 < b.gyeY0) b.gyeY0 = y0;
+    if (y0 > b.gyeY0 + 2 && opts.ground === undefined) { lk.k = (lk.k % 8) + 32; vb = y0 - b.gyeY0; }
+  }
+  const ub = lk ? (lk.k + 1) * 200 + lk.off : 0;
   for (let i = 0; i < n; i++) {
     const ax = flat[i * 2], az = flat[i * 2 + 1];
     const j = (i + 1) % n;
@@ -199,8 +221,11 @@ export function addPrism(b, flat, y0, y1, wallColor, roofColor, opts = {}) {
     const len = Math.hypot(dx, dz);
     if (len < 0.05) continue;
     const nx = dz / len, nz = -dx / len; // exterior para anillos de área positiva
-    const u0 = windows ? u / 14.4 : SOLID_UV, u1 = windows ? (u + len) / 14.4 : SOLID_UV;
-    const v0 = windows ? 0 : SOLID_UV, v1 = windows ? h / 12.8 : SOLID_UV;
+    let u0 = SOLID_UV, u1 = SOLID_UV, v0 = SOLID_UV, v1 = SOLID_UV;
+    if (lk) {
+      if ((u + len) / 14.4 > 190) u = 0; // el atlas da para unos 190 tramos seguidos
+      u0 = ub + u / 14.4; u1 = ub + (u + len) / 14.4; v0 = vb; v1 = vb + h;
+    } else if (windows) { u0 = u / 14.4; u1 = (u + len) / 14.4; v0 = 0; v1 = h / 12.8; }
     // sombreado suave por orientación (sol desde el noreste)
     const lit = shade ? 0.86 + 0.14 * (nx * 0.5 - nz * 0.7) : 1;
     const top = _wc.clone().multiplyScalar(lit);

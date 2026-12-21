@@ -24,12 +24,13 @@ const spots = [
   { key: 'kennedy', q: 'en=-1823,-3641&hora=10' },
   { key: 'sauces', q: 'en=-1470,-7282&hora=11' },
   { key: 'guasmo', q: 'en=778,7193&hora=16' },
+  { key: 'riocentro', q: 'en=riocentroplaza&hora=11' },
 ];
 
 for (const size of sizes) {
   for (const spot of spots) {
     if (only && !only.includes(spot.key)) continue;
-    if (size.name === 'tel' && (spot.key === 'kennedy' || spot.key === 'guasmo')) continue;
+    if (size.name === 'tel' && (spot.key === 'kennedy' || spot.key === 'guasmo' || spot.key === 'riocentro')) continue;
     const ctx = await browser.newContext(size);
     const page = await ctx.newPage();
     const errors = [];
@@ -39,7 +40,7 @@ for (const size of sizes) {
     const name = `${prefix}${size.name}-${spot.key}`;
     const stats = () => page.evaluate(() => {
       const g = window.__gye, r = g.renderer.info, c = g.camera;
-      return { calls: r.render.calls, triangles: r.render.triangles, lowView: +g.lowView.toFixed(2), cam: [c.position.x, c.position.y, c.position.z].map((v) => Math.round(v * 10) / 10), fov: Math.round(c.fov), towers: g.horizon.towers ? g.horizon.towers.length : 0, hillTris: g.horizon.hillTris || 0, calidad: g.look ? g.look.name : '-' };
+      return { calls: r.render.calls, triangles: r.render.triangles, lowView: +g.lowView.toFixed(2), cam: [c.position.x, c.position.y, c.position.z].map((v) => Math.round(v * 10) / 10), fov: Math.round(c.fov), towers: g.horizon.towers ? g.horizon.towers.length : 0, streetTris: g.streetLevel.tris, hillTris: g.horizon.hillTris || 0, calidad: g.look ? g.look.name : '-' };
     });
     try {
       await page.goto(`${base}?${spot.q}&${size.q}&vista=baja`, { waitUntil: 'load' });

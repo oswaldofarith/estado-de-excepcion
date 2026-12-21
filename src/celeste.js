@@ -202,25 +202,38 @@ export class Celeste {
 
   // ---------- centro comercial de uno o dos pisos ----------
   mall(key, f, y, b, bw, gl) {
-    const St = STYLE[key], H = St.H, v = f.D / 2;
-    this.body(key, f, y, H, St.wall, '#c9c6bf', b, bw);
-    if (!this.osm.has(key)) {
-      // franja de vidrio de las vitrinas y la marquesina corrida
-      f.box(b, 0, v + 0.06, y + 0.4, f.L - 2, 3, 0.12, St.glass);
-      f.box(b, 0, v + 1.4, y + 3.6, f.L, 0.35, 2.8, St.trim);
-      if (St.floors === 2) {
-        f.box(b, 0, v + 0.06, y + 4.6, f.L - 2, 2.6, 0.12, St.glass);
-        f.box(b, 0, v + 1.0, y + 7.4, f.L, 0.3, 2, St.trim);
-      }
-      // el remate de la fachada con el nombre
-      f.box(b, 0, v - 0.2, y + H, Math.min(f.L * 0.5, 30), 2.4, 0.6, St.trim);
-      for (const s of [-1, 1]) f.box(b, (s * f.L) / 2 - s * 0.5, 0, y + H, 1, 0.7, f.D, St.trim);
+    const St = STYLE[key], H = St.H, v = f.D / 2, L = f.L;
+    // paredes lisas de centro comercial (sin ventanas de oficina) con un remate de color arriba
+    this.body(key, f, y, H, St.wall, '#c9c6bf', b, bw, false);
+    if (this.osm.has(key)) {
+      const r = this.h.ccw(this.S[key]), cx = r.reduce((a, c, i) => a + (i % 2 ? 0 : c), 0) / (r.length / 2), cz = r.reduce((a, c, i) => a + (i % 2 ? c : 0), 0) / (r.length / 2);
+      const big = r.map((c, i) => (i % 2 ? cz + (c - cz) * 1.004 : cx + (c - cx) * 1.004));
+      addPrism(b, big, y + H - 1.3, y + H + 0.5, St.trim, '#c9c6bf', { windows: false });
     } else {
-      f.box(b, 0, v + 0.3, y + H, Math.min(f.L * 0.5, 30), 2.4, 0.6, St.trim);
+      f.box(b, 0, 0, y + H - 1.3, L + 0.3, 1.8, f.D + 0.3, St.trim);
+    }
+    const fv = v + 0.2; // la fachada del frente, apenas por fuera de la huella
+    // vitrinas de la planta baja y del segundo piso, con pilastras cada 9 m
+    f.box(b, 0, fv, y + 0.35, L - 2, 3.1, 0.3, St.glass);
+    f.box(b, 0, fv + 1.4, y + 3.6, L, 0.35, 2.8, St.trim);
+    if (St.floors === 2) {
+      f.box(b, 0, fv, y + 4.6, L - 2, 2.7, 0.3, St.glass);
+      f.box(b, 0, fv + 0.9, y + 7.5, L, 0.3, 1.8, St.trim);
+    }
+    for (let u = -L / 2 + 4.5; u < L / 2 - 4; u += 9) f.box(b, u, fv + 0.2, y, 0.9, H - 1.3, 0.5, '#e4dfd4');
+    // la entrada principal: un volumen de vidrio más alto que el resto, con el nombre encima
+    f.box(b, 0, fv + 0.5, y, 16, H + 2.2, 1.2, St.glass);
+    f.box(b, 0, fv + 0.5, y + H + 2.2, 16.6, 0.7, 1.6, St.trim);
+    for (const s of [-1, 1]) f.box(b, s * 8.3, fv + 0.5, y, 0.8, H + 2.2, 1.4, St.trim);
+    f.box(b, 0, v + 0.6, y + H + 2.9, Math.min(L * 0.5, 30), 2.6, 0.6, St.trim); // el letrero, sobre la entrada
+    // atrás: andenes de carga y puertas enrollables
+    for (let u = -L / 2 + 8; u < -L / 2 + 8 + Math.min(4, Math.floor(L / 30)) * 7; u += 7) {
+      f.box(b, u, -v - 0.15, y, 4.2, 4.2, 0.3, '#8c9196');
+      f.box(b, u, -v - 1.5, y, 5.4, 1.2, 3, '#a9a59c');
     }
     this.canopy(f, b, gl, 0, y, 9, 4.2, St.trim);
     const sw = Math.min(f.L * 0.45, 24);
-    this.sign2(f, St.sign, sw, 1.7, { bg: St.bg, fg: '#ffffff', sub: St.sub }, 0, v + 0.7, y + H + 1.2);
+    this.sign2(f, St.sign, sw, 1.7, { bg: St.bg, fg: '#ffffff', sub: St.sub }, 0, v + 1.0, y + H + 4.2);
     // aire acondicionado en el techo
     const r = rng(key.length * 13);
     for (let k = 0; k < (this.north.lowSpec ? 2 : 5); k++) f.box(b, (r() - 0.5) * f.L * 0.6, (r() - 0.5) * f.D * 0.5, y + H, 2.4, 1.3, 1.6, '#bfc3c6');
