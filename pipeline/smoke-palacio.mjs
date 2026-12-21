@@ -19,24 +19,6 @@ const { buildGuayas, buildYachtClub, shipFrame } = await import('../src/guayas.j
 const { Downtown, DOWNTOWN_INFO } = await import('../src/downtown.js');
 const { WaterFX } = await import('../src/water.js');
 
-// cuenta triángulos por línea de municipio.js y avisa de vértices lejos del centro (para afinar)
-const { Builder } = await import('../src/geom.js');
-const tally = new Map(), far = new Map();
-const _v3 = new THREE.Vector3();
-for (const fn of ['addGeometry', 'addColored']) {
-  const orig = Builder.prototype[fn];
-  Builder.prototype[fn] = function (geo, matrix, ...r) {
-    const st = new Error().stack.split('\n').find((l) => /municipio\.js/.test(l));
-    if (st) {
-      const k = st.match(/municipio\.js:(\d+)/)[1];
-      const t = (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
-      tally.set(k, (tally.get(k) || 0) + t);
-      const p = geo.attributes.position;
-      for (let i = 0; i < p.count; i++) { _v3.fromBufferAttribute(p, i).applyMatrix4(matrix); if (Math.hypot(_v3.x, _v3.z) > 70 || Math.abs(_v3.y) > 60) { far.set(k, [_v3.x.toFixed(1), _v3.y.toFixed(1), _v3.z.toFixed(1)]); break; } }
-    }
-    return orig.call(this, geo, matrix, ...r);
-  };
-}
 let bad = 0;
 const fail = (...m) => { console.error('FALLA:', ...m); bad++; };
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) { const zi = p[i + 1], zj = p[j + 1]; if (zi > z !== zj > z && x < ((p[j] - p[i]) * (z - zi)) / (zj - zi) + p[i]) c = !c; } return c; };
@@ -52,7 +34,10 @@ const water = JSON.parse(fs.readFileSync('public/data/water.json'));
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const stats = (g) => {
   let tris = 0, nan = 0, meshes = 0, lines = 0;
+  const seen = new Set(); // la capa de focos de noche reusa la misma geometría: se cuenta una vez
   g.traverse((m) => {
+    if (m.geometry && seen.has(m.geometry)) return;
+    if (m.geometry) seen.add(m.geometry);
     if (m.isLineSegments) { lines += m.geometry.attributes.position.count / 2; return; }
     if (!m.isMesh) return;
     meshes++;
@@ -72,14 +57,8 @@ for (const low of [false, true]) {
     if (!s.meshes) fail(n, 'sale vacío');
     if (s.tris > max) fail(n, 'demasiados triángulos', s.tris);
   }
-  if (!low) {
-    console.log('triángulos por línea de municipio.js', [...tally].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, t]) => k + ':' + t).join(' '));
-    if (far.size) console.log('vértices lejos del centro', [...far]);
-    P.updateMatrixWorld(true);
-    P.children.forEach((o, i) => { const bx = new THREE.Box3().setFromObject(o, false); console.log('hijo', i, o.type, o.userData, bx.min.toArray().map((v) => v.toFixed(0)), bx.max.toArray().map((v) => v.toFixed(0))); });
-  }
-  tally.clear(); far.clear();
   // el palacio queda dentro de su huella (salvo cornisas, columnas y cúpulas que asoman unos metros)
+  P.updateMatrixWorld(true); G.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(P), c = box.getCenter(new THREE.Vector3());
   if (!inside(palacio.p, c.x, c.z)) fail('el palacio no está sobre su huella', c.x.toFixed(1), c.z.toFixed(1));
   if (box.max.y - box.min.y < 28 || box.max.y - box.min.y > 40) fail('altura rara del palacio', (box.max.y - box.min.y).toFixed(1));
