@@ -159,6 +159,7 @@ uniform float uNight;
 uniform vec3 uC;
 uniform float uH;
 uniform float uR;
+uniform vec3 uTint;
 varying vec3 vW;
 varying vec3 vN;
 varying vec3 vCol;
@@ -169,19 +170,20 @@ void main() {
   float up = max(0.0, n.y) * smoothstep(uR * 1.15, uR * 0.15, rl);
   float h = clamp((vW.y - uC.y) / uH, 0.0, 1.0);
   float k = (side * (1.25 - 0.8 * h) * (0.5 + 0.5 * smoothstep(uR * 1.3, uR * 0.3, rl)) + 0.16 * up * (1.0 - 0.7 * h)) * uNight;
-  gl_FragColor = vec4(vCol * vec3(1.0, 0.86, 0.64) * k * 0.62, 1.0);
+  gl_FragColor = vec4(vCol * uTint * k * 0.62, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 const floodMats = new Set();
-// la llama monumentos.js al armar cada monumento
-export function floodlight(g) {
+// la llama monumentos.js al armar cada monumento; tint cambia el color de los focos (el Palacio Municipal se ilumina de azul)
+const WARM = new THREE.Color(1.0, 0.86, 0.64);
+export function floodlight(g, tint = WARM) {
   const meshes = [];
   g.updateMatrixWorld(true);
   const box = new THREE.Box3(), tmp = new THREE.Box3();
   g.traverse((o) => {
     if (!o.isMesh || !o.geometry || !o.geometry.attributes.normal) return;
-    if (o.userData.text) return; // los letreros ya traen su propia luz
+    if (o.userData.text || o.userData.noFlood) return; // los letreros ya traen su propia luz (y el vidrio no se ilumina)
     const m = o.material;
     if (m === glowMat) return;
     if (m && m.blending === THREE.AdditiveBlending) return;
@@ -193,7 +195,7 @@ export function floodlight(g) {
   if (!meshes.length || box.isEmpty()) return;
   const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uNight: NIGHT, uC: { value: new THREE.Vector3(c.x, box.min.y, c.z) }, uH: { value: Math.max(3, sz.y) }, uR: { value: Math.max(3, Math.max(sz.x, sz.z) / 2) } },
+    uniforms: { uNight: NIGHT, uC: { value: new THREE.Vector3(c.x, box.min.y, c.z) }, uH: { value: Math.max(3, sz.y) }, uR: { value: Math.max(3, Math.max(sz.x, sz.z) / 2) }, uTint: { value: new THREE.Color(tint) } },
     vertexShader: FLOOD_V, fragmentShader: FLOOD_F, vertexColors: true,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,

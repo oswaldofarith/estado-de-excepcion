@@ -3,18 +3,24 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
+import { buildPalacio, palacioFrame } from './municipio.js';
+import { buildYachtClub, buildGuayas, guayasSolid, shipFrame } from './guayas.js';
 
 const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-const glassMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.7, shininess: 90, specular: '#ffffff' });
 
 // La Bahía: el mercado al aire libre entre el Malecón y la calle Chile, al sur de la 10 de Agosto.
 // El mapa no la tiene como área; se arma con sus calles.
 export const BAHIA = { x0: -60, x1: 320, z0: 540, z1: 980 };
 export const inBahia = (x, z) => x > BAHIA.x0 && x < BAHIA.x1 && z > BAHIA.z0 && z < BAHIA.z1;
 
+// la huella del Palacio Municipal en OpenStreetMap (para los ?en= exactos, antes de que cargue el chunk)
+const PALACIO_P = [333.6, 373, 320, 429.8, 257.5, 416.3, 271.8, 359.3];
+
 export const DOWNTOWN_INFO = [
-  { key: 'municipio', name: 'Palacio Municipal', desc: 'Sede del Municipio de Guayaquil, con su pasaje central techado de vidrio.', r: 40, at: [296, 395] },
+  { key: 'municipio', name: 'Palacio Municipal', desc: 'Sede del Municipio de Guayaquil: las cuatro cúpulas de pizarra de las esquinas, los portales, el arco de «Honor y Patria» hacia la Plaza de la Administración y el pasaje central techado de vidrio. De noche se ilumina de azul.', r: 40, at: [296, 395] },
+  { key: 'yachtclubnaval', name: 'Yacht Club Naval', desc: 'El club de la Armada en el Malecón, frente al Palacio Municipal, con su muelle sobre el Guayas.', r: 25, at: [368, 369] },
+  { key: 'baeguayas', name: 'BAE Guayas', desc: 'El buque escuela de la Armada del Ecuador: un velero de tres palos con el casco blanco, atracado en el muelle del Yacht Club Naval. De noche se encienden las luces de los palos.', r: 45, at: (() => { const S = shipFrame(); return [Math.round(S.cx), Math.round(S.cz)]; })() },
   { key: 'uartes', name: 'Universidad de las Artes', desc: 'La antigua Gobernación, frente al Malecón, hoy sede de la Universidad de las Artes.', r: 40, at: [313, 307] },
   { key: 'telegrafo', name: 'Edificio El Telégrafo', desc: 'El edificio del antiguo diario, con su torre del reloj; hoy es parte de la Universidad de las Artes.', r: 30, at: [-189, 358] },
   { key: 'bahia', name: 'La Bahía', desc: 'El mercado popular del centro: cuadras enteras de puestos con toldos de colores.', r: 190, at: [130, 760] },
@@ -67,59 +73,25 @@ export class Downtown {
     this.lm = lm;
     const w = lm.world;
     w.nameHooks.push({ re: /^Palacio Municipal de Guayaquil$/, fn: (b, g) => { g.add(this.palacio(b)); } });
+    // el Yacht Club Naval y, en su muelle, el buque escuela Guayas (guayas.js)
+    w.nameHooks.push({ re: /^Yacht Club Naval$/, fn: (b, g) => { g.add(buildYachtClub(lm, b)); g.add(buildGuayas(lm, lm.lowSpec)); } });
+    guayasSolid(w);
+    // ?en= exactos: frente al arco del pasaje, en la esquina con el Malecón; en el muelle del club, junto a la pasarela
+    lm.exact = lm.exact || {};
+    const ex = (keys, at, look) => { for (const k of keys) { lm.exact[k] = { x: at[0], z: at[1], face: { x: look[0], z: look[1] } }; lm.pos[k] = [at[0] - 25, at[1] - 25]; } };
+    const F = palacioFrame(PALACIO_P);
+    ex(['palaciomunicipal', 'municipio', 'municipiodeguayaquil', 'alcaldia', 'honorypatria'], F.P(F.hx + 6, -F.hz - 9), F.P(0, -F.hz));
+    const S = shipFrame();
+    ex(['baeguayas', 'buqueescuela', 'buqueescuelaguayas'], S.P(-14, S.dockZ - 7), S.P(4, 0));
+    ex(['yachtclubnaval', 'clubnaval'], [391, 373.5], [368, 369]); // en el paso al muelle, mirando el club
     w.nameHooks.push({ re: /antigua Gobernaci[oó]n/, fn: (b, g) => { g.add(this.gobernacion(b)); } });
     w.nameHooks.push({ re: /^Edificio El Tel[eé]grafo$/, fn: (b, g) => { g.add(this.telegrafo(b)); } });
     w.areaHooks.push({ re: /^Malec[oó]n del Salado$/, fn: (a) => { if (!this.saladoBuilt) { this.saladoBuilt = true; lm.scene.add(this.salado(a)); } } });
     w.chunkHooks.push((d, group, box) => this.bahia(d, group, box));
   }
 
-  // ---------- Palacio Municipal: gris claro, pasaje central con techo de vidrio y cúpulas en las esquinas ----------
-  palacio(bd) {
-    const ob = orientedBox(bd.p), g = new THREE.Group(), b = new Builder(), gl = new Builder();
-    const L = ob.L - 0.6, W = ob.Wd - 0.6, H = 17;
-    const wall = '#d9d4c8', trim = '#efebe2';
-    // dos alas a los lados del pasaje central (a lo largo del eje largo)
-    const pw = Math.min(8, W * 0.2);
-    const wingW = (W - pw) / 2;
-    for (const sd of [-1, 1]) {
-      const off = sd * (pw / 2 + wingW / 2);
-      neoBlock(b, -ob.uz * off, ob.ux * off, ob.ux, ob.uz, L, wingW, H, wall, trim);
-    }
-    // pasaje: bóveda de vidrio con arcos de hierro
-    const ry = Math.atan2(-ob.uz, ob.ux);
-    const vault = new THREE.CylinderGeometry(pw / 2, pw / 2, L, 12, 1, true, 0, Math.PI);
-    gl.addGeometry(vault, M(0, H - 1, 0, 1, 1, 1, ry, 0, Math.PI / 2), '#bfe0ee');
-    vault.dispose();
-    for (let s = -L / 2; s <= L / 2 + 0.01; s += L / Math.max(6, Math.round(L / 5))) {
-      for (let k = 0; k <= 6; k++) {
-        const a = (k / 6) * Math.PI, v = Math.cos(a) * pw / 2;
-        b.addGeometry(PRIM.box, M(ob.ux * s - ob.uz * v, H - 1 + Math.sin(a) * pw / 2, ob.uz * s + ob.ux * v, 0.25, 0.25, pw * 0.28, ry), '#4b5560');
-      }
-    }
-    // pórticos de entrada del pasaje en los dos extremos
-    for (const e of [-1, 1]) {
-      const x = ob.ux * e * (L / 2 + 0.4), z = ob.uz * e * (L / 2 + 0.4);
-      b.addGeometry(PRIM.box, M(x, H / 2 + 1, z, 1.2, H + 2, pw + 3, ry), trim);
-      b.addGeometry(PRIM.box, M(x + ob.ux * e * 0.1, H * 0.35, z + ob.uz * e * 0.1, 1.3, H * 0.7, pw - 1, ry), '#4a3d30');
-    }
-    // cúpulas en las cuatro esquinas
-    for (const a of [-1, 1]) for (const c of [-1, 1]) {
-      const s = a * (L / 2 - 3), v = c * (W / 2 - 3);
-      const x = ob.ux * s - ob.uz * v, z = ob.uz * s + ob.ux * v;
-      b.addGeometry(PRIM.box, M(x, H + 2.2, z, 5.4, 2.4, 5.4, ry), trim);
-      b.addGeometry(PRIM.hemi, M(x, H + 3.4, z, 5, 4.4, 5), '#6f8a96');
-      b.addGeometry(PRIM.cyl6, M(x, H + 6.2, z, 0.3, 1.4, 0.3), '#c9b37a');
-    }
-    // asta con la bandera de la ciudad (celeste y blanco) sobre la entrada del Malecón
-    const f = frontAxis(ob, 1, 0);
-    const fx = f.fx * (f.depth / 2 - 2), fz = f.fz * (f.depth / 2 - 2);
-    b.addGeometry(PRIM.cyl6, M(fx, H + 4, fz, 0.2, 8, 0.2), '#d0d0d0');
-    for (let k = 0; k < 5; k++) b.addGeometry(PRIM.box, M(fx - f.fz * 1.6, H + 7.4 - k * 0.42, fz + f.fx * 1.6, 0.06, 0.42, 3, Math.atan2(-f.fz, f.fx)), k % 2 ? '#ffffff' : '#5fb3e6');
-    g.add(this.lm.mesh(b));
-    g.add(this.lm.mesh(gl, glassMat));
-    g.position.set(ob.cx, heightAt(ob.cx, ob.cz), ob.cz);
-    return g;
-  }
+  // ---------- Palacio Municipal (municipio.js) ----------
+  palacio(bd) { return buildPalacio(this.lm, bd); }
 
   // ---------- antigua Gobernación (Universidad de las Artes): blanca, frontón central hacia el Malecón ----------
   gobernacion(bd) {

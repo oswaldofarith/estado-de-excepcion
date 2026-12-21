@@ -88,7 +88,10 @@ export function makeWaterMaterial(world) {
   float wLum = clamp(max(max(diffuse.r, diffuse.g), diffuse.b) / 0.69, 0.25, 1.2);
   diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * wLum, vWTurb);
   float wSed = wNoise(vWPos.xz * 0.006 + vec2(uWTime * 0.004, 0.0)) * 0.65 + wNoise(vWPos.xz * 0.021 - uWTime * 0.006) * 0.35;
-  diffuseColor.rgb *= 0.86 + 0.26 * wSed + vWTurb * 0.08 * (wSed - 0.5);`)
+  diffuseColor.rgb *= 0.86 + 0.26 * wSed + vWTurb * 0.08 * (wSed - 0.5);
+  // vetas largas de lodo que la corriente estira río abajo (norte a sur), como se ve el Guayas desde arriba
+  float wVeta = wNoise(vec2(vWPos.x * 0.05, vWPos.z * 0.0042 - uWTime * 0.012)) * 0.7 + wNoise(vec2(vWPos.x * 0.13 + 7.0, vWPos.z * 0.011 - uWTime * 0.03)) * 0.3;
+  diffuseColor.rgb *= 1.0 + vWTurb * 0.13 * (wVeta - 0.5);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   float wDist = length(cameraPosition - vWPos);
   vec3 wN = wNormal(vWPos.xz, uWTime, vWRough, smoothstep(320.0, 70.0, wDist));
@@ -117,7 +120,7 @@ export function makeWaterMaterial(world) {
   }
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gye-water-3-q' + (world.facadeQ | 0);
+  m.customProgramCacheKey = () => 'gye-water-4-q' + (world.facadeQ | 0);
   return m;
 }
 
@@ -285,8 +288,11 @@ export class WaterFX {
   }
 
   // lechuguines en los ríos que los traen (polys: [{ p }])
+  // dos capas: balsas grandes y, como en la foto aérea del Malecón, muchas matas sueltas pequeñas
   addDrift(polys) {
-    if (polys.length) this.drift = new Drift(this.world, this.scene, polys);
+    if (!polys.length) return;
+    this.drift = new Drift(this.world, this.scene, polys);
+    this.drift2 = new Drift(this.world, this.scene, [], { src: this.drift, geo: makeLechuguinSmallGeo(), max: 420, counts: [110, 240, 420], small: true, R: 150 });
   }
 
   // faroles del malecón cada 24 m (los mismos que pone landmarks.js): su reflejo en el agua
@@ -320,7 +326,17 @@ export class WaterFX {
     const q = this.world.facadeQ | 0;
     if (q !== this.q) { this.q = q; this.world.mat.water.needsUpdate = true; }
     if (this.drift && px !== undefined) this.drift.update(Math.min(dt, 0.1), px, pz, WATER.uWTime.value, q);
+    if (this.drift2 && px !== undefined) this.drift2.update(Math.min(dt, 0.1), px, pz, WATER.uWTime.value, q);
   }
+}
+
+// mata suelta de lechuguín (1 a 2 m): pocas hojas, barata para poner cientos
+export function makeLechuguinSmallGeo() {
+  const b = new Builder();
+  b.addGeometry(PRIM.ico, M(0, 0.03, 0, 1.5, 0.12, 1.2, 0.4), '#305f2b');
+  b.addGeometry(PRIM.ico, M(0.25, 0.16, 0.1, 0.8, 0.3, 0.7, 0.2), '#4c8f3b');
+  b.addGeometry(PRIM.ico, M(-0.35, 0.13, -0.2, 0.65, 0.26, 0.6, 1.1), '#5aa045');
+  return b.build();
 }
 
 // ---------- lechuguines: balsas de jacinto de agua que bajan con la corriente del Daule, el Babahoyo y el Guayas ----------
@@ -344,10 +360,12 @@ export function makeLechuguinGeo() {
 const DRIFT_CELL = 250;
 export class Drift {
   // polys: [{ p: [x, z, ...] }] ríos que llevan lechuguines
-  constructor(world, scene, polys) {
+  // opt: { src: otra Drift de la que copia los polígonos, geo, max, counts: [baja, media, alta], small }
+  constructor(world, scene, polys, opt = {}) {
     this.world = world;
     this.polys = [];
     this.segs = new Map();
+    if (opt.src) { this.polys = opt.src.polys; this.segs = opt.src.segs; polys = []; }
     for (const { p } of polys) {
       const n = p.length / 2;
       let ar = 0, x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, mi = 0;
@@ -377,8 +395,9 @@ export class Drift {
       }
       this.polys.push(poly);
     }
-    this.max = 90;
-    this.mesh = new THREE.InstancedMesh(makeLechuguinGeo(), world.mat.tree, this.max);
+    this.max = opt.max || 90;
+    this.counts = opt.counts || [24, 56, 90];
+    this.mesh = new THREE.InstancedMesh(opt.geo || makeLechuguinGeo(), world.mat.tree, this.max);
     this.mesh.frustumCulled = false; // siempre están alrededor del jugador
     this.mesh.visible = false;
     this.mesh.castShadow = false;
@@ -389,8 +408,8 @@ export class Drift {
       this.mesh.setColorAt(i, tint.setHSL(0.27 + hash2(i, 3) * 0.06, 0.5, 0.82 + hash2(i, 9) * 0.18));
     }
     scene.add(this.mesh);
-    this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: hash2(i, 6) < 0.2 ? 2.4 + hash2(i, 10) * 1.6 : 0.8 + hash2(i, 6) * 1.5, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
-    this.R = 180; // alrededor del jugador; las nuevas nacen a más de 127 m, fuera de cuadro
+    this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: opt.small ? 0.55 + hash2(i, 6) * 1.1 : hash2(i, 6) < 0.2 ? 2.4 + hash2(i, 10) * 1.6 : 0.8 + hash2(i, 6) * 1.5, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
+    this.R = opt.R || 180; // alrededor del jugador; las nuevas nacen lejos, fuera de cuadro
     this.started = false;
   }
 
@@ -461,7 +480,7 @@ export class Drift {
     for (const p of this.polys) if (px > p.x0 - R && px < p.x1 + R && pz > p.z0 - R && pz < p.z1 + R) { near = true; break; }
     this.mesh.visible = near;
     if (!near) { this.started = false; return; }
-    const n = q >= 2 ? this.max : q >= 1 ? 56 : 24;
+    const n = Math.min(this.max, this.counts[Math.max(0, Math.min(2, q))]);
     this.mesh.count = n;
     const first = !this.started;
     this.started = true;

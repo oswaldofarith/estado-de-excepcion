@@ -1,0 +1,65 @@
+name: Palacio Municipal, Yacht Club Naval y BAE Guayas (capturas)
+
+# Arma el juego y toma capturas del Palacio Municipal, el Yacht Club Naval, el BAE Guayas y el río con lechuguines,
+# en computadora y teléfono, de día y de noche, más el río antes del cambio. Quedan en la rama «capturas-palacio».
+on:
+  push:
+    branches: [palacio-guayas]
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: 'vistas separadas por coma (vacío: todas)'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: palacio-check
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: antes
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba del palacio, el club y el barco
+        run: node pipeline/smoke-palacio.mjs
+      - run: npm run build
+      - name: Armar main (antes)
+        working-directory: antes
+        run: npm ci && npx vite build --outDir ../dist-antes --emptyOutDir
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas después
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          SOLO="${{ inputs.solo }}" BASE=http://localhost:4173/ node pipeline/shots-palacio.mjs capturas
+      - name: Capturas antes
+        if: always()
+        run: |
+          python3 -m http.server 4174 --directory dist-antes &
+          sleep 3
+          BASE=http://localhost:4174/ node pipeline/shots-palacio.mjs capturas antes- antes || true
+      - name: Guardar capturas en la rama capturas-palacio
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-palacio
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-palacio

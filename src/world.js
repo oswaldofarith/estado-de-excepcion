@@ -30,7 +30,7 @@ const RIVER_RE = /^R[ií]o (Guayas|Daule)\b/i;
 const MUDDY_RE = /^R[ií]o (Guayas|Daule|Babahoyo)\b/i;
 const LAKE_RE = /Lago|Laguna|Piscina/i; // lagos con nombre: agua quieta, sin manglar
 // color del agua: los ríos turbios (café con leche), los esteros verde oliva turbio; en lagunas y piscinas es tinte sobre el azul
-const TINT = { river: new THREE.Color('#978a58'), estero: new THREE.Color('#6b7149'), pond: new THREE.Color('#e6eeee') };
+const TINT = { river: new THREE.Color('#8e7356'), estero: new THREE.Color('#6b7149'), pond: new THREE.Color('#e6eeee') };
 // el bosque de manglar de un chunk: 16×16 celdas de 12,5 m (máscara en base64); en cada celda marcada un mangle
 // con un desvío al azar: alto (1), con raíces en arco (0) o mata baja (2). Según la calidad (tier 0 baja, 1 media,
 // 2 alta): en alta todos los tipos y una mata extra en la mitad de las celdas; en media sin los de raíces; en baja,
