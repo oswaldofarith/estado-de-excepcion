@@ -28,7 +28,7 @@ for (const k of ['terminal', 'stadiumBuilding', 'villaclub', 'aurora', 'mocoli',
 const S = places.sambonorte || {};
 console.log('norte de Samborondón: peajes', (S.peajes || []).map((p) => `${p.key} ${p.lanes ? p.lanes.length : '?'} carriles`).join(', '),
   '| redondel', !!S.redondel, '| PAN', S.pan ? Math.round(S.pan.L) + ' m' : 'no', '| ECOTEC', !!S.ecotec, '| Plaza Málaga', !!S.malaga,
-  '| parqueaderos', (S.parking || []).length, '| lugares', (S.lugares || []).length);
+  '| parqueaderos', (S.parking || []).length, '| lugares', Object.keys(S.lugares || {}).length);
 if (S.notes && S.notes.length) console.log('notas:', S.notes.join(' | '));
 if (S.aprox && S.aprox.length) console.log('aproximado:', S.aprox.join(' | '));
 for (const k of ['peajesamborondon', 'peajepan']) if (!(S.peajes || []).some((p) => p.key === k)) { console.error('falta el peaje', k); bad++; }

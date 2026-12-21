@@ -18,12 +18,12 @@ const sizes = [
 ];
 // key: lugar de lm.info para la vista de lo alto; tel: también en teléfono
 const spots = [
-  { key: 'sn-peajesamborondon', q: 'en=peajesamborondon&hora=10', tel: true },
-  { key: 'sn-peajepan', q: 'en=peajepan&hora=16', tel: true },
+  { key: 'peajesamborondon', q: 'en=peajesamborondon&hora=10', tel: true },
+  { key: 'peajepan', q: 'en=peajepan&hora=16', tel: true },
   { key: 'sn-redondel', q: 'en=redondelsamborondon&hora=9', tel: true },
   { key: 'sn-pan', q: 'en=pan&hora=17', tel: true },
   { key: 'sn-ecotec', q: 'en=ecotecsamborondon&hora=11' },
-  { key: 'sn-malaga', q: 'en=plazamalaga&hora=12', tel: true },
+  { key: 'sn-plazamalaga', q: 'en=plazamalaga&hora=12', tel: true },
   { key: 'mo-malaga1', q: 'en=malaga1salitre&hora=10', tel: true },
   { key: 'mo-malaga2', q: 'en=malaga2salitre&hora=15' },
   { key: 'mo-lagranvittoria', q: 'en=lagranvittoriasalitre&hora=11' },
