@@ -58,9 +58,9 @@ if (uWet > 0.003) {
     vec2 c = vec2(0.25 + 0.5 * h, 0.25 + 0.5 * fract(h * 7.31));
     float ph = fract(uWetT * (0.9 + 0.6 * h) + h * 5.0);
     float d = length(fract(q) - c);
-    rip = smoothstep(0.07, 0.0, abs(d - ph * 0.42)) * (1.0 - ph) * step(gyeWH(cell + 3.7), uRain) * pud;
+    rip = smoothstep(0.06, 0.0, abs(d - ph * 0.42)) * (1.0 - ph) * step(gyeWH(cell + 3.7), uRain * 0.45) * pud;
   }` : ''}
-  gyeWetRefl = uWetSky * uWet * flatK * ((0.05 + 0.3 * pud) * (0.35 + 0.65 * fres) + 0.5 * fres * pud) + uWetSky * rip * 0.55;
+  gyeWetRefl = uWetSky * uWet * flatK * ((0.05 + 0.3 * pud) * (0.35 + 0.65 * fres) + 0.5 * fres * pud) + uWetSky * rip * 0.22;
 }`;
 const BASE_KEY = THREE.Material.prototype.customProgramCacheKey;
 function chain(m, fn, key) {
@@ -99,7 +99,7 @@ function makeDrops(n) {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uCenter: { value: new THREE.Vector3() }, uSize: { value: new THREE.Vector3(100, 80, 100) },
-      uT: { value: 0 }, uVel: { value: new THREE.Vector3(1.6, -13, 0.7) }, uLen: { value: 1.3 },
+      uT: { value: 0 }, uVel: { value: new THREE.Vector3(1.6, -13, 0.7) }, uLen: { value: 1.7 },
       uColor: { value: new THREE.Color('#c9d3dc') }, uAlpha: { value: 0.4 },
     },
     vertexShader: /* glsl */ `
@@ -276,7 +276,7 @@ export class Lluvia {
       u.uCenter.value.copy(cam.position).addScaledVector(_f, 34);
       u.uT.value = (u.uT.value + dt) % 1000;
       u.uColor.value.copy(daynight.sky).lerp(WHITE, 0.45).multiplyScalar(1 - 0.35 * n);
-      u.uAlpha.value = 0.28 + 0.22 * this.rain;
+      u.uAlpha.value = 0.32 + 0.28 * this.rain;
       d.geometry.setDrawRange(0, 2 * Math.floor(this.nDrops * Math.min(1, 0.15 + this.rain)));
     }
     this.sounds(dt);

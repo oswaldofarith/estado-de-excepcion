@@ -32,6 +32,7 @@ const KIND = {
 };
 const NAMED = new Set(['club', 'bar']); // estos llevan su nombre de OSM en el letrero
 const COLS = 4, ROWS = 16, SW = 256, SH = 64, MAX_SLOTS = COLS * ROWS;
+const WHITE_C = new THREE.Color('#ffffff');
 const NAME_COLORS = [PINK, CYAN, PURPLE, YELLOW, GREEN, ORANGE, BLUE, RED];
 
 function drawSlot(g, i, text, color) {
@@ -167,7 +168,7 @@ void main() {
   float side = max(0.0, dot(normalize(n.xz + vec2(1e-4)), rad / rl)) * (1.0 - abs(n.y));
   float up = max(0.0, n.y) * smoothstep(uR * 1.15, uR * 0.15, rl);
   float h = clamp((vW.y - uC.y) / uH, 0.0, 1.0);
-  float k = (side * (1.25 - 0.8 * h) * (0.5 + 0.5 * smoothstep(uR * 1.3, uR * 0.3, rl)) + 0.4 * up * (1.0 - 0.7 * h)) * uNight;
+  float k = (side * (1.25 - 0.8 * h) * (0.5 + 0.5 * smoothstep(uR * 1.3, uR * 0.3, rl)) + 0.16 * up * (1.0 - 0.7 * h)) * uNight;
   gl_FragColor = vec4(vCol * vec3(1.0, 0.86, 0.64) * k * 0.62, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -265,6 +266,8 @@ export class Noche {
     };
     this.groundMat = pm(true);
     this.wallMat = pm(false);
+    // el borde de arriba de cada letrero, que es lo que se ve con la cámara alta: una raya del color del neón
+    this.tubeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
     this.streakMat = new THREE.ShaderMaterial({
       uniforms: { uNight: NIGHT, uT: WATER.uWTime },
       vertexShader: STREAK_V, fragmentShader: STREAK_F,
@@ -377,6 +380,8 @@ export class Noche {
     const nv = [], nuv = [], nf = [], ni = [];
     const gv = [], gc = [], guv = [], gi = [];
     const wv = [], wc = [], wuv = [], wi = [];
+    const tv = [], tc = [], tuv = [], ti = [];
+    const soft = new THREE.Color();
     const quad = (P, C, U, I, a, b, c, e, col) => {
       const base = P.length / 3;
       P.push(...a, ...b, ...c, ...e);
@@ -406,8 +411,13 @@ export class Noche {
       const mode = s.blink ? 2 : seed < 0.12 ? 1 : 0;
       for (let k = 0; k < 4; k++) nf.push(seed, mode);
       ni.push(base, base + 1, base + 2, base, base + 2, base + 3);
-      // resplandor en la pared alrededor del letrero
-      const col = s.color, gw = hw + 1.4, gh = hh + 1.1;
+      // la caja del letrero vista desde arriba: su tapa encendida
+      const tw = hw, tdp = 0.32;
+      quad(tv, tc, tuv, ti,
+        [cx - rx * tw - nx * 0.05, cy + hh, cz - rz * tw - nz * 0.05], [cx - rx * tw + nx * tdp, cy + hh, cz - rz * tw + nz * tdp],
+        [cx + rx * tw + nx * tdp, cy + hh, cz + rz * tw + nz * tdp], [cx + rx * tw - nx * 0.05, cy + hh, cz + rz * tw - nz * 0.05], s.color);
+      // resplandor en la pared alrededor del letrero y en la vereda: el color del neón, un poco lavado
+      const col = soft.copy(s.color).lerp(WHITE_C, 0.3), gw = hw + 1.4, gh = hh + 1.1;
       quad(wv, wc, wuv, wi,
         [cx - rx * gw - nx * 0.06, cy - gh, cz - rz * gw - nz * 0.06], [cx + rx * gw - nx * 0.06, cy - gh, cz + rz * gw - nz * 0.06],
         [cx + rx * gw - nx * 0.06, cy + gh, cz + rz * gw - nz * 0.06], [cx - rx * gw - nx * 0.06, cy + gh, cz - rz * gw - nz * 0.06], col);
@@ -436,6 +446,7 @@ export class Noche {
     };
     mk(flatGeo(gv, gc, guv, gi), this.groundMat, 2);
     mk(flatGeo(wv, wc, wuv, wi), this.wallMat, 2);
+    mk(flatGeo(tv, tc, tuv, ti), this.tubeMat, 3);
   }
 
   // faroles de los puentes: el doble de faroles (uno cada ~16 m, alternando lados), una fila de focos pequeños
@@ -522,9 +533,10 @@ export class Noche {
     WIN.uWinT.value = (WIN.uWinT.value + dt / 60) % 997;
     const n = daynight.night;
     const on = n > 0.02;
-    this.groundMat.opacity = n * 0.55 * (1 + 0.3 * WET.uWet.value);
-    this.wallMat.opacity = n * 0.42;
-    this.groundMat.visible = this.wallMat.visible = this.streakMat.visible = on;
+    this.groundMat.opacity = n * 0.32 * (1 + 0.5 * WET.uWet.value);
+    this.wallMat.opacity = n * 0.3;
+    this.tubeMat.opacity = n * 0.95;
+    this.groundMat.visible = this.wallMat.visible = this.tubeMat.visible = this.streakMat.visible = on;
     for (const m of floodMats) m.visible = on;
     this.pruneT = (this.pruneT || 0) - dt;
     if (this.pruneT <= 0) { this.pruneT = 5; pruneFlood(this.scene); }
