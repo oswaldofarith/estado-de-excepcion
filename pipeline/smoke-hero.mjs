@@ -57,6 +57,8 @@ function inTorso(hw) {
 
 // plan de velocidades como en player.js (caminar 4,6 m/s, correr 8,5 m/s; Shift alterna)
 const plan = [[0, 1], [4.6, 3], [8.5, 3], [4.6, 2], [0, 2], [8.5, 2], [0, 2]];
+// el primer cuadro pasa de la pose de armado a la de parado (antes de dibujarse por primera vez)
+animateHero(g, 0, 1 / 60, 0);
 for (const dt of [1 / 60, 1 / 20]) {
   let speed = 0, t = 0, nan = 0, maxJump = 0, hipJump = 0, lastHip = null, jumpAt = '', minFoot = 9, maxLow = -9, handIn = 0;
   const prev = bones.map((b) => b.rotation.toArray().slice(0, 3));
@@ -120,7 +122,8 @@ for (const [name, speed, opts] of [['jump', 0, { rate: 1.35 }], ['jump', 8.5, { 
     const now = pose();
     now.forEach((q, i) => { if (![q.x, q.y, q.z, q.w].every(Number.isFinite)) nan++; if (k > 0 || !opts.now) maxD = Math.max(maxD, q.angleTo(prev[i])); });
     prev = now;
-    const hy = bones[0].position.y; hipD = Math.max(hipD, Math.abs(hy - lastHip)); lastHip = hy;
+    // con now, el primer cuadro aparece ya sentado (al bajar del carro): no cuenta como salto
+    const hy = bones[0].position.y; if (k > 0 || !opts.now) hipD = Math.max(hipD, Math.abs(hy - lastHip)); lastHip = hy;
     const low = Math.min(...[...pts.footL, ...pts.footR].map((p, j) => world(j < 2 ? 'footL' : 'footR', p).y));
     minFoot = Math.min(minFoot, low); maxFoot = Math.max(maxFoot, low);
   }
