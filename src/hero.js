@@ -3,6 +3,7 @@
 // Es una sola malla con esqueleto (SkinnedMesh, una llamada de dibujo) para que caminar y correr
 // muevan cadera, torso, brazos con codo, rodillas y pies sin sumar costo en el celular.
 // Mira hacia +x (como el resto de personas del juego); los pies apoyan en y = 0.
+import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { matActor } from './actors.js';
@@ -130,7 +131,7 @@ export function makeHero(opts = {}) {
   g.add(mesh);
   const rest = bones.map((bn) => bn.position.clone());
   g.userData = { hero: true, mesh, bones, rest, phase: 0, move: 0, run: 0, lean: 0, t: 0 };
-  g.scale.setScalar((opts.scale || 1.05) * 1.45); // mismo tamaño que el resto de personas
+  regPerson(g, (opts.scale || 1.05) * UP); // mismo tamaño que el resto de personas
   return g;
 }
 

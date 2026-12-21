@@ -6,6 +6,7 @@
 // Cada persona tiene su ropa, su edad, su contextura y sus gestos: mueve los brazos al caminar, mira
 // el celular o habla por él, se cubre del sol con un paraguas, conversa moviendo las manos, mira la
 // hora o voltea a ver si viene el bus. Los adultos mayores caminan un poco encorvados y más despacio.
+import { gente } from './gente.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 
@@ -270,7 +271,9 @@ export class Crowd {
   // sit: 0..1 sentado en el suelo, o en una banca si su asa tiene seatY (la altura del asiento)
   pose(h, x, y, z, heading, swing = 0, bob = 0, fall = 0, sit = 0) {
     if (!h || h.i < 0) return;
-    const i = h.i, L = h.look, s = L.scale, P = this.parts, t = this.t + L.seed * 20;
+    const i = h.i, L = h.look, s = L.scale * gente.k, P = this.parts, t = this.t + L.seed * 20;
+    const lp = h.lp || (h.lp = new Float32Array(8));
+    lp[0] = x; lp[1] = y; lp[2] = z; lp[3] = heading; lp[4] = swing; lp[5] = bob; lp[6] = fall; lp[7] = sit; h.posed = true;
     const bench = sit > 0.01 && h.seatY != null;
     const moving = Math.abs(swing) > 0.01 || bob > 0.001;
     _e.set(0, -heading, fall * FALL, 'YXZ');
@@ -360,6 +363,14 @@ export class Crowd {
       const kn = (a) => -(pos(-a) * 0.9 + (moving ? 0.08 : 0.02)) * (1 - sit);
       leg(1, aR, kn(aR), P.thighR, P.shinR);
       leg(-1, aL, kn(aL), P.thighL, P.shinL);
+    }
+  }
+
+  // vuelve a posar a todos con su última postura (al cambiar el tamaño de la gente)
+  repose() {
+    for (let i = 0; i < this.n; i++) {
+      const h = this.owners[i];
+      if (h && h.posed) { const p = h.lp; this.pose(h, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]); }
     }
   }
 

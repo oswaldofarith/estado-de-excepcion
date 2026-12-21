@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { World } from './world.js';
 import { Traffic } from './traffic.js';
+import { setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
 import { Vehicle } from './actors.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget } from './carmodels.js';
@@ -800,7 +801,7 @@ function updateCamera(dt) {
 // detrás del personaje. Manejando siempre se usa la vista de arriba. Se recuerda entre partidas.
 const vistaQ = new URLSearchParams(location.search).get('vista');
 let lowView = vistaQ ? vistaQ === 'baja' : (() => { try { return localStorage.getItem('gye-vista') === 'baja'; } catch { return false; } })();
-let lowT = lowView ? 1 : 0, camShoulder = 0.55, hidHero = false, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 4.4, lowFov = 0, lastFov = 42;
+let lowT = lowView ? 1 : 0, camShoulder = 0.55, hidHero = false, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 5.5, lowFov = 0, lastFov = 42;
 const lookD = { x: 0, y: 0 };
 const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new THREE.Vector3(), lowAim = new THREE.Vector3(), sunAim = new THREE.Vector3();
 const topPos = new THREE.Vector3(), topQ = new THREE.Quaternion(), poseCam = new THREE.PerspectiveCamera();
@@ -817,10 +818,12 @@ function updateLowView(dt, v, gy) {
   if (!want && lowT < 0.002) lowT = 0;
   consumeLook(lookD);
   const s = lowT * lowT * (3 - 2 * lowT);
+  // la gente baja a su tamaño real al acercarse la cámara (desde arriba se dibuja más grande)
+  if (setGenteK(1 - s * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
   player.camYaw = want && lowT > 0.5 ? camYaw : null;
   if (hidHero && (s <= 0.001 || !want) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
   if (s <= 0.001) {
-    camYaw = null; camDist = 4.4;
+    camYaw = null; camDist = 5.5;
     if (camera.near !== 1 || camera.fov !== fov) { camera.near = 1; camera.far = 1500; camera.fov = fov; camera.updateProjectionMatrix(); }
     lastFov = fov;
     horizon.update(dt, camera, daynight, 0);
@@ -846,12 +849,13 @@ function updateLowView(dt, v, gy) {
   const fx = Math.cos(camYaw), fz = Math.sin(camYaw), rx = -fz, rz = fx;
   const py = player.mesh ? player.mesh.position.y : gy;
   // hombro derecho; si ahí hay una pared, el izquierdo, o ninguno
-  let sh = 0.55;
-  if (world.blocked(player.pos.x + rx * 0.75, player.pos.z + rz * 0.75, 0.25)) sh = world.blocked(player.pos.x - rx * 0.75, player.pos.z - rz * 0.75, 0.25) ? 0 : -0.55;
+  const sh0 = isTouch ? 0.35 : 0.45;
+  let sh = sh0;
+  if (world.blocked(player.pos.x + rx * 0.75, player.pos.z + rz * 0.75, 0.25)) sh = world.blocked(player.pos.x - rx * 0.75, player.pos.z - rz * 0.75, 0.25) ? 0 : -sh0;
   camShoulder += (sh - camShoulder) * Math.min(1, dt * 4);
-  pivot.set(player.pos.x + rx * camShoulder, py + 2.3, player.pos.z + rz * camShoulder);
-  // distancia: más atrás al correr; se acerca si hay una pared detrás
-  const distWant = 4.3 + Math.min(1, player.speed / 7) * 0.8;
+  pivot.set(player.pos.x + rx * camShoulder, py + 1.65, player.pos.z + rz * camShoulder);
+  // distancia: más atrás en el celular (pantalla angosta) y al correr; se acerca si hay una pared detrás
+  const distWant = (isTouch ? 6.4 : 5.4) + Math.min(1, player.speed / 7) * 0.9;
   const cp = Math.cos(camPitch), spch = Math.sin(camPitch);
   let free = distWant;
   for (let t = 0.6; t <= distWant + 0.01; t += 0.35) {
@@ -859,7 +863,7 @@ function updateLowView(dt, v, gy) {
     if (world.blocked(x, z, 0.3)) { free = Math.max(0.9, t - 0.45); break; }
   }
   camDist = free < camDist ? free : camDist + (free - camDist) * Math.min(1, dt * 2.5);
-  const lift = Math.max(0, 1.6 - camDist) * 0.9; // muy pegado a una pared: sube un poco para no tapar al personaje
+  const lift = Math.max(0, 1.8 - camDist) * 0.8; // muy pegado a una pared: sube un poco para no tapar al personaje
   lowPos.set(pivot.x - fx * cp * camDist, pivot.y + spch * camDist + lift, pivot.z - fz * cp * camDist);
   const floor = heightAt(lowPos.x, lowPos.z) + 0.5;
   if (lowPos.y < floor) lowPos.y = floor;
@@ -867,7 +871,7 @@ function updateLowView(dt, v, gy) {
   lowLook.set(pivot.x + fx * ahead, pivot.y - Math.tan(camPitch) * ahead * 0.85 - lift * 0.6, pivot.z + fz * ahead);
   lowAim.set(pivot.x + fx * 42, py, pivot.z + fz * 42);
   // con la cámara pegada a la cabeza (contra una pared) se esconde al personaje para no tapar la vista
-  const hide = want && lowT > 0.8 && camDist < 1.35;
+  const hide = want && lowT > 0.8 && camDist < 1.15;
   if (player.mesh && hide !== hidHero) { hidHero = hide; player.mesh.visible = !hide; }
   poseCam.position.copy(lowPos);
   poseCam.lookAt(lowLook);

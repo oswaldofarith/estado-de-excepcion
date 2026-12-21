@@ -26,6 +26,7 @@ const spots = [
   { key: 'sauces', q: 'en=-1470,-7282&hora=11' },
   { key: 'guasmo', q: 'en=778,7193&hora=16' },
   { key: 'riocentro', q: 'en=riocentroplaza&hora=11' },
+  { key: 'carros', q: 'en=-1823,-3641&hora=10', cars: true },
 ];
 
 for (const size of sizes) {
@@ -49,6 +50,18 @@ for (const size of sizes) {
       await page.click('#play');
       await page.waitForTimeout(8000);
       await page.evaluate(() => { const d = window.__gye.daynight; d.update = () => d.apply(); });
+      if (spot.cars) {
+        // carros junto al personaje para ver las proporciones: uno al lado, otros adelante
+        await page.evaluate(() => {
+          const g = window.__gye, p = g.player, vs = g.traffic.vehicles;
+          const V = vs.length ? vs[0].constructor : null;
+          if (!V) return;
+          const h = p.heading, fx = Math.cos(h), fz = Math.sin(h), rx = -fz, rz = fx;
+          const put = (t, f, r, a) => g.traffic.addVehicle(new V(g.world, t, p.pos.x + fx * f + rx * r, p.pos.z + fz * f + rz * r, h + a));
+          put('sedan', 0.5, 2.4, 0); put('pickup', 7, -0.5, Math.PI / 2); put('taxi', 4, -3, 0); put('bus', 15, 2, Math.PI / 2);
+        });
+        await page.waitForTimeout(1500);
+      }
       await page.waitForTimeout(2500);
       const shots = {};
       await page.screenshot({ path: `${out}/${name}-baja.png` });

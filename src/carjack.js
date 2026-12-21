@@ -2,6 +2,7 @@
 // (brazos en alto, saltitos y un grito), sale corriendo, o corre a avisar a la policía si hay un puesto
 // o un patrullero cerca. Si lo alcanza, sube un nivel de alerta (solo si todavía no te buscaban).
 // Son pocas personas a la vez (máximo tres) y cada una cuesta cinco llamadas de dibujo.
+import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { matActor } from './actors.js';
@@ -45,8 +46,8 @@ function makeVictim() {
   rig.add(body, armL, armR, legL, legR);
   body.castShadow = true;
   g.add(rig);
-  g.scale.setScalar((0.95 + Math.random() * 0.12) * 1.45);
   g.userData = { rig, body, armL, armR, legL, legR, geos };
+  regPerson(g, (0.95 + Math.random() * 0.12) * UP);
   return g;
 }
 

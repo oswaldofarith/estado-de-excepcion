@@ -1,4 +1,5 @@
 // Personajes y vehículos: modelos sencillos y física arcade.
+import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { spinWheels } from './car3d.js';
 import { Builder, PRIM, M } from './geom.js';
@@ -59,7 +60,7 @@ export function makePerson(rnd = Math.random, opts = {}) {
     g.userData.arm = arm;
   }
   const s = opts.scale || 0.95 + rnd() * 0.12;
-  g.scale.setScalar(s * 1.45); // un poco más grandes para que se lean desde arriba
+  regPerson(g, s * UP); // un poco más grandes para que se lean desde arriba (en la vista baja, tamaño real)
   return g;
 }
 export function animatePerson(g, speed, dt) {
