@@ -163,8 +163,10 @@ const HELPERS = () => {
     const ws = v.mesh.userData.body.userData.wheels || [];
     info.wheels = ws.length;
     const r0 = ws.length ? ws[0].rotation.z : null;
-    v.vel.x = Math.cos(v.heading) * 8; v.vel.z = Math.sin(v.heading) * 8; // sin chofer nadie lo mueve: se llama a sync() como lo haría update()
-    for (let i = 0; i < 10; i++) { v.sync(); await new Promise((r) => setTimeout(r, 50)); }
+    // sin chofer el tráfico lo frena en cada cuadro: se le da velocidad antes de cada sync(), como haría update()
+    const spins = [];
+    for (let i = 0; i < 10; i++) { v.vel.x = Math.cos(v.heading) * 8; v.vel.z = Math.sin(v.heading) * 8; v.sync(); spins.push(+ws[0].rotation.z.toFixed(2)); await new Promise((r) => setTimeout(r, 50)); }
+    info.spins = spins;
     info.wheelTurned = ws.length ? Math.abs(ws[0].rotation.z - r0) > 0.05 : false;
     T.removeVehicle(v);
     // choque de frente, de noche, con un detallado
