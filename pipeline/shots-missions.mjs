@@ -44,7 +44,7 @@ const goNear = async (page, place, off = 3) => {
 // el teléfono: espera el mensaje de quien ofrece la misión, abre el teléfono y el chat y responde que sí
 // (con decline, antes responde «ahorita no» y luego acepta con la respuesta de después)
 const phoneOpen = (page) => page.evaluate(() => { const el = document.getElementById('phone'); return !!el && !el.classList.contains('hidden') && el.getBoundingClientRect().height > 300; });
-const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots = '', only = '' } = {}) => {
+const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots = '', only = '', pick = false } = {}) => {
   check(size, `${mis}: llega el mensaje de ${who}`, await waitFor(page, (w) => window.__gye.phone.threads.some((t) => t.who === w && t.offer), 40000, who));
   await page.waitForTimeout(400);
   if (shots) {
@@ -66,8 +66,10 @@ const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots
   }
   if (tel) await page.tap(`#phone [data-chat="${who}"]`);
   else {
-    // el chat con el mensaje nuevo ya está elegido: Enter lo abre
-    check(size, `${mis}: el chat nuevo queda elegido`, await page.evaluate((w) => { const t = window.__gye.phone.threads[window.__gye.phone.sel]; return !!t && t.who === w; }, who));
+    // el chat con el mensaje nuevo ya está elegido: Enter lo abre (con dos chats sin leer, se baja con ↓ hasta el que toca)
+    const selIs = () => page.evaluate((w) => { const t = window.__gye.phone.threads[window.__gye.phone.sel]; return !!t && t.who === w; }, who);
+    if (pick) for (let k = 0; k < 6 && !(await selIs()); k++) await page.keyboard.press('ArrowDown');
+    check(size, `${mis}: el chat nuevo queda elegido`, await selIs());
     await page.keyboard.press('Enter');
   }
   check(size, `${mis}: se abre el chat`, await waitFor(page, (w) => window.__gye.phone.view === 'chat' && window.__gye.phone.chat === w && document.querySelectorAll('#phone .ph-reply').length > 0, 3000, who));
@@ -294,7 +296,7 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { localStorage.clear(); window.__gye.missions.t0 -= 70000; }); // que el mensaje llegue ya
   const jp = await page.evaluate(() => { const M = window.__gye.missions; return ['rectorado', 'aeropuerto'].map((k) => M.places[k] && M.places[k].label + ' (' + Math.round(M.places[k].x) + ', ' + Math.round(M.places[k].z) + ')'); });
   check(size, 'JJ: el Rectorado y el aeropuerto están en el mapa', jp.every(Boolean), jp.join(' · '));
-  await acceptByPhone(page, tel, size, 'jj', 'jj', { shots: `${size}-jj-0`, only: 'Voy' });
+  await acceptByPhone(page, tel, size, 'jj', 'jj', { shots: `${size}-jj-0`, only: 'Voy', pick: true });
   // al Deepal y hasta la vía frente al Rectorado
   await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
@@ -320,7 +322,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'JJ: el reloj de 5 minutos se ve en pantalla y corre', !!clock && clock.vis && /⏱ 4:5\d/.test(clock.t) && clock.h >= 24, JSON.stringify(clock));
   await page.screenshot({ path: `${out}/${size}-jj-4-reloj.png` });
   // se acaba el tiempo: falla y JJ vuelve a esperar en el Rectorado
-  await page.evaluate(() => { window.__gye.missions.active.st.t = 299.4; });
+  await page.evaluate(() => { const a = window.__gye.missions.active; if (a && a.st) a.st.t = 299.4; });
   check(size, 'JJ: al acabarse el tiempo la misión falla', await waitFor(page, () => !window.__gye.missions.active && /perdió su vuelo/.test(document.getElementById('toast').textContent), 8000), await page.evaluate(() => document.getElementById('toast').textContent));
   await page.screenshot({ path: `${out}/${size}-jj-5-fallo.png` });
   check(size, 'JJ: sigue aceptada para reintentar', await page.evaluate(() => window.__gye.missions.accepted.has('jj') && !window.__gye.missions.done.has('jj')));
