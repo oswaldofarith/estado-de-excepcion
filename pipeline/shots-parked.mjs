@@ -183,7 +183,7 @@ for (const size of ['pc', 'tel']) {
       return { real: true, type: v.type, inside: P.vehicle === v, L: v.t.L, rear: !!v.mesh.userData.rear };
     }, [s.x, s.z]);
     check(size, `${name}: el ${pre} es de verdad y se sube`, r.real && r.inside && r.type.startsWith(pre === 'rig_' ? 'rig_p' : pre), JSON.stringify(r));
-    if (!tel || name === 'puerto') fs.writeFileSync(`${out}/${size}-${name}-cerca.png`, await shot(page, [s.x, s.z], 7, (r.L || 5) + 12, 1));
+    if (!tel || name === 'puerto') fs.writeFileSync(`${out}/${size}-${name}-cerca.png`, await shot(page, [s.x, s.z], 16, (r.L || 5) + 14, 1));
     if (!r.inside) { await page.evaluate(() => { const g = window.__gye; if (g.player.vehicle) g.player.toggleCar(); }); continue; }
     const moved = () => page.evaluate(() => { const v = window.__gye.player.vehicle, s = window.__start; return v ? Math.hypot(v.pos.x - s[0], v.pos.z - s[1]) : 0; });
     for (const key of ['KeyW', 'KeyS']) {
