@@ -42,6 +42,86 @@ const state = (page) => page.evaluate(() => {
   return { hero: !!u.hero, skinned: !!(u.mesh && u.mesh.isSkinnedMesh), speed: p.speed, move: u.move, run: u.run, vis: p.mesh.visible, inCar: !!p.vehicle, act: u.act, near: !!p.near, btn: (document.getElementById('btn-enter') || {}).textContent };
 });
 
+// Pisada: parado en la vereda (no se hunde), con un pie en la vereda y otro en la calle (rodilla doblada),
+// y en la escalinata de Las Peñas (cada pie en su escalón). Se lo lleva a cada lugar y se espera a que el
+// piso de ese chunk esté listo (suelo.js).
+async function pisada(page, size) {
+  // una calle de barrio larga cerca: punto medio del tramo, su normal y el medio ancho
+  const spot = await page.evaluate(() => {
+    const g = window.__gye, p = g.player, out = [];
+    for (const ch of g.world.chunks.values()) {
+      if (ch.state !== 'built' || !ch.data) continue;
+      for (const r of ch.data.roads) {
+        if (!['residential', 'tertiary', 'secondary', 'unclassified'].includes(r.t) || r.b || r.e || r.u || r.m || r.w < 6) continue;
+        for (let i = 0; i + 3 < r.p.length; i += 2) {
+          const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3], L = Math.hypot(bx - ax, bz - az);
+          if (L < 26) continue;
+          const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+          out.push({ x: mx, z: mz, ux: (bx - ax) / L, uz: (bz - az) / L, hw: r.w / 2, d: Math.hypot(mx - p.pos.x, mz - p.pos.z) });
+        }
+      }
+    }
+    out.sort((a, b) => a.d - b.d);
+    return out.slice(0, 12);
+  });
+  const put = (x, z, h) => page.evaluate(([x, z, h]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; p.heading = h; p.speed = 0; p.gy = null; p.sync(); }, [x, z, h]);
+  const feet = () => page.evaluate(() => {
+    const g = window.__gye, p = g.player, b = p.mesh.userData.bones, v = (bn) => { const w = b.find((q) => q.name === bn).getWorldPosition(p.mesh.position.clone()); return w.y; };
+    return { body: p.mesh.position.y, terrain: g.suelo.heightAt(p.pos.x, p.pos.z), floor: g.suelo.groundY(p.pos.x, p.pos.z), footL: v('footL'), footR: v('footR') };
+  });
+  let done = false;
+  for (const s of spot) {
+    const nx = -s.uz, nz = s.ux, h = Math.atan2(s.uz, s.ux);
+    // en la vereda, a 1 m del bordillo
+    await put(s.x + nx * (s.hw + 1.0), s.z + nz * (s.hw + 1.0), h);
+    await page.waitForTimeout(1500);
+    const f = await feet();
+    if (!(f.floor - f.terrain > 0.12 && f.floor - f.terrain < 0.25)) continue; // sin vereda ahí
+    await page.waitForTimeout(1200);
+    const a = await feet();
+    check(size, 'parado en la vereda: el cuerpo está a la altura de la vereda, no del terreno', a.body - a.terrain > 0.12, `vereda +${(a.floor - a.terrain).toFixed(2)} m, cuerpo +${(a.body - a.terrain).toFixed(2)} m`);
+    await close(page, `${out}/${size}-pisa-vereda.png`, Math.PI / 2 + 0.25, 4.5);
+    // un pie en la vereda y otro en la calle: el centro justo en el borde del bordillo, mirando a lo largo
+    await put(s.x + nx * (s.hw + 0.12), s.z + nz * (s.hw + 0.12), h);
+    await page.waitForTimeout(2500);
+    const b = await feet();
+    check(size, 'en el borde del bordillo: un pie arriba y otro abajo', Math.abs(b.footL - b.footR) > 0.06, `pies a ${b.footL.toFixed(2)} y ${b.footR.toFixed(2)} m`);
+    await close(page, `${out}/${size}-pisa-bordillo.png`, Math.PI + 0.35, 4.2);
+    await close(page, `${out}/${size}-pisa-bordillo-lado.png`, Math.PI / 2 + 0.1, 4.2);
+    done = true;
+    break;
+  }
+  check(size, 'encontró una vereda para probar la pisada', done);
+  // escalinata de Las Peñas: a un tercio del recorrido, mirando hacia arriba
+  const st = await page.evaluate(() => {
+    const s = (window.__gye.landmarks.stairs || []).find((q) => q.total > 40);
+    if (!s) return null;
+    const d = s.total * 0.35;
+    let j = 1; while (j < s.acc.length - 1 && s.acc[j] < d) j++;
+    const a = s.pts[j - 1], c = s.pts[j], f = (d - s.acc[j - 1]) / (s.acc[j] - s.acc[j - 1] || 1);
+    return { x: a[0] + (c[0] - a[0]) * f, z: a[1] + (c[1] - a[1]) * f, ux: c[0] - a[0], uz: c[1] - a[1], name: s.name };
+  });
+  if (!st) { check(size, 'escalinata de Las Peñas (no está en este juego)', true); return; }
+  await put(st.x, st.z, Math.atan2(st.uz, st.ux));
+  await until(page, () => { const g = window.__gye, p = g.player; return g.suelo.groundY(p.pos.x, p.pos.z) - g.suelo.heightAt(p.pos.x, p.pos.z) > 0.03; }, 60000);
+  await page.waitForTimeout(2500);
+  let c = await feet();
+  // sube: que mire hacia arriba (si el terreno baja hacia adelante, se da la vuelta)
+  const up = await page.evaluate(() => { const g = window.__gye, p = g.player; return g.suelo.heightAt(p.pos.x + Math.cos(p.heading) * 3, p.pos.z + Math.sin(p.heading) * 3) > g.suelo.heightAt(p.pos.x, p.pos.z); });
+  if (!up) { await page.evaluate(() => { const p = window.__gye.player; p.heading += Math.PI; p.sync(); }); await page.waitForTimeout(1500); c = await feet(); }
+  check(size, `en la escalinata (${st.name}): pisa los escalones, no la cuesta del cerro`, c.floor - c.terrain > 0.02 && c.body - c.terrain > 0, `escalón +${(c.floor - c.terrain).toFixed(2)} m sobre el cerro, pies a ${c.footL.toFixed(2)} y ${c.footR.toFixed(2)} m`);
+  await close(page, `${out}/${size}-escalinata-quieto.png`, Math.PI / 2 + 0.3, 4.5);
+  // sube caminando un rato
+  await page.evaluate(() => window.__gye.setView(true));
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(2500);
+  await close(page, `${out}/${size}-escalinata-sube.png`, Math.PI / 2 + 0.3, 4.5);
+  await shot(page, `${out}/${size}-escalinata-vista-baja.png`);
+  await page.waitForTimeout(1500);
+  await page.keyboard.up('KeyW');
+  await page.evaluate(() => window.__gye.setView(false));
+}
+
 async function play(size, viewport, phone) {
   const ctx = await browser.newContext(phone ? { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport });
   const page = await ctx.newPage();
@@ -117,6 +197,7 @@ async function play(size, viewport, phone) {
     await close(page, `${out}/${size}-baja.png`, Math.PI / 2 + 0.6);
     await until(page, () => !window.__gye.player.mesh.userData.act, 45000);
   }
+  if (!phone) await pisada(page, size);
   // rendimiento: cuadros por segundo con el personaje en pantalla (SwiftShader, sin GPU)
   const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / 3); }; requestAnimationFrame(f); }));
   check(size, 'cuadros por segundo (informativo, sin GPU)', true, fps.toFixed(1));

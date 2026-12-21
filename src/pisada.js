@@ -42,9 +42,11 @@ export function twoBone(H, K, A, T, side) {
   const ht = sub(T, H);
   const d = Math.max(Math.abs(l1 - l2) + 1e-4, Math.min(l1 + l2 - 1e-4, len(ht)));
   const ha = sub(A, H), hk = sub(K, H);
-  let ax = cross(ha, hk);
-  if (len(ax) < 1e-6 * l1 * l2) ax = side; // pierna recta: dobla hacia adelante por el lateral
-  ax = norm(ax);
+  if (len(sub(T, A)) < 1e-6) return { t: [0, 0, 0, 1], s: [0, 0, 0, 1] }; // ya está donde debe
+  // eje de la rodilla: el plano en que ya está doblada; con la pierna casi recta manda el lateral del
+  // muslo (así no cambia de lado de un cuadro a otro ni se dobla hacia atrás)
+  const c0 = cross(ha, hk), sl = 0.08 * len(ha) * len(hk);
+  let ax = norm([c0[0] + side[0] * sl, c0[1] + side[1] * sl, c0[2] + side[2] * sl]);
   const a0 = Math.acos(clamp1(dot(norm(ha), norm(hk))));
   const b0 = Math.acos(clamp1(dot(norm(sub(H, K)), norm(sub(A, K)))));
   const a1 = Math.acos(clamp1((l2 * l2 - l1 * l1 - d * d) / (-2 * l1 * d)));

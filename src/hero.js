@@ -410,12 +410,12 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const [hx, hz] = W(heel), [tx, tz] = W(toe);
     const gh = (ground(hx, hz, ref) - rootY) / s, gt = (ground(tx, tz, ref) - rootY) / s;
     let want = Math.max(gh, gt);
-    if (c < 0.5) {
-      const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * 0.5, toe[1], toe[2] + (toe[2] - heel[2]) * 0.5]);
+    if (c < 0.9) {
+      const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * 0.6, toe[1], toe[2] + (toe[2] - heel[2]) * 0.6]);
       want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
     }
     want = Math.max(-0.5, Math.min(0.5, want));
-    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? 24 : 14));
+    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.5 ? 40 : 24) : 14));
     // rampa: inclinación entre talón y punta (un escalón o un bordillo no inclinan el pie)
     const dd = gt - gh, fx = toe[0] - heel[0], fz = toe[2] - heel[2], fl = Math.hypot(fx, fz) || 1;
     const tilt = Math.abs(dd) < 0.09 ? Math.atan2(dd, fl) * c : 0;
@@ -431,7 +431,9 @@ function footIK(g, u, bn, ground, dt, w, mv) {
       if (ik.lock[i]) { off[0] = ox; off[1] = oz; }
     }
     if (!ik.lock[i]) { const k = 1 - Math.min(1, dt * 10); off[0] *= k; off[1] *= k; }
-    return { ti, si, fi, Gt, Gs, Gf, H, K, A, tilt, ax: [-fz / fl, 0, fx / fl] };
+    // parado: el pie que la captura deja apenas levantado (talón al aire) se apoya del todo
+    const plant = Math.min(heel[1], toe[1]) * c * (1 - mv);
+    return { ti, si, fi, Gt, Gs, Gf, H, K, A, tilt, plant, ax: [-fz / fl, 0, fx / fl] };
   });
   // la cadera baja (o sube un poco) para que la pierna del pie más bajo llegue a su piso
   const pelWant = Math.max(-0.35, Math.min(0.2, Math.min(ik.dy[0], ik.dy[1])));
@@ -440,7 +442,7 @@ function footIK(g, u, bn, ground, dt, w, mv) {
   hips.position.y += shift;
   legs.forEach((L, i) => {
     const up = [0, shift, 0];
-    const T = vadd(L.A, [ik.off[i][0] * w, ik.dy[i] * w, ik.off[i][1] * w]);
+    const T = vadd(L.A, [ik.off[i][0] * w, (ik.dy[i] - L.plant) * w, ik.off[i][1] * w]);
     const r = twoBone(vadd(L.H, up), vadd(L.K, up), vadd(L.A, up), T, qrot(L.Gt, [0, 0, 1]));
     const Gt = qmul(r.t, L.Gt), Gs = qmul(r.s, L.Gs);
     const Gf = Math.abs(L.tilt) > 1e-4 ? qmul(qaxis(L.ax, L.tilt * w), L.Gf) : L.Gf;
