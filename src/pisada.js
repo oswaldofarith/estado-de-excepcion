@@ -40,7 +40,11 @@ export function qfromTo(a, b) {
 export function twoBone(H, K, A, T, side) {
   const l1 = len(sub(K, H)), l2 = len(sub(A, K));
   const ht = sub(T, H);
-  const d = Math.max(Math.abs(l1 - l2) + 1e-4, Math.min(l1 + l2 - 1e-4, len(ht)));
+  // alcance blando: cerca de la pierna estirada del todo se frena de a poco (la rodilla no salta)
+  const dmax = l1 + l2 - 1e-4, ds = 0.97 * dmax;
+  let d = len(ht);
+  if (d > ds) d = ds + (dmax - ds) * (1 - Math.exp(-(d - ds) / (dmax - ds)));
+  d = Math.max(Math.abs(l1 - l2) + 1e-4, d);
   const ha = sub(A, H), hk = sub(K, H);
   if (len(sub(T, A)) < 1e-6) return { t: [0, 0, 0, 1], s: [0, 0, 0, 1] }; // ya está donde debe
   // eje de la rodilla: el plano en que ya está doblada; con la pierna casi recta manda el lateral del

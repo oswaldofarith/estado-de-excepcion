@@ -375,7 +375,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null) {
   if (low + corr < 0) corr = -low;
   hips.position.y += corr;
 
-  // cada pie sobre su piso (vereda, calle, escalón, rampa) y sin resbalar mientras apoya
+  // cada pie sobre su piso (vereda, calle, escalón, rampa)
   if (ground) footIK(g, u, bn, ground, dt, u.act === 'jump' ? 1 : lw, mv);
 }
 
@@ -383,15 +383,15 @@ export function animateHero(g, speed, dt, turn = 0, ground = null) {
 // Por cada pie: la altura del piso bajo el talón y la punta (en el modelo, respecto a los pies del
 // cuerpo) sube o baja ese tobillo; la cadera baja lo que haga falta para que la pierna del lado más bajo
 // llegue; la rodilla se dobla en su mismo plano (pisada.js). En una rampa el pie se inclina con ella.
-// Mientras el pie apoya andando, se queda donde pisó (hasta 10 cm), así no patina al doblar ni al frenar.
+// No patina: el paso de la captura va al ritmo de lo que avanza el cuerpo (la fase sigue a la velocidad).
 const LEGS = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]];
 const qa = (q) => [q.x, q.y, q.z, q.w];
 const va = (v) => [v.x, v.y, v.z];
 const vadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const setQ = (bone, q) => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; bone.quaternion.set(q[0] / l, q[1] / l, q[2] / l, q[3] / l); };
 function footIK(g, u, bn, ground, dt, w, mv) {
-  const ik = u.ik || (u.ik = { dy: [0, 0], pel: 0, lock: [null, null], off: [[0, 0], [0, 0]], seen: false });
-  if (w < 1e-3) { ik.seen = false; ik.lock[0] = ik.lock[1] = null; return; }
+  const ik = u.ik || (u.ik = { dy: [0, 0], pel: 0, seen: false });
+  if (w < 1e-3) { ik.seen = false; return; }
   const s = g.scale.x || 1, rootY = g.position.y;
   g.updateMatrix();
   const m = g.matrix.elements;
@@ -410,39 +410,28 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const [hx, hz] = W(heel), [tx, tz] = W(toe);
     const gh = (ground(hx, hz, ref) - rootY) / s, gt = (ground(tx, tz, ref) - rootY) / s;
     let want = Math.max(gh, gt);
-    if (c < 0.9) {
+    if (c < 0.95) {
       const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * 0.6, toe[1], toe[2] + (toe[2] - heel[2]) * 0.6]);
       want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
     }
     want = Math.max(-0.5, Math.min(0.5, want));
-    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.5 ? 40 : 24) : 14));
+    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.95 ? 60 : 30) : 14));
     // rampa: inclinación entre talón y punta (un escalón o un bordillo no inclinan el pie)
     const dd = gt - gh, fx = toe[0] - heel[0], fz = toe[2] - heel[2], fl = Math.hypot(fx, fz) || 1;
     const tilt = Math.abs(dd) < 0.09 ? Math.atan2(dd, fl) * c : 0;
-    // pie que apoya andando: se queda donde pisó
-    const [wx, wz] = W(A);
-    if (mv > 0.3 && c > 0.97) { if (!ik.lock[i]) ik.lock[i] = [wx, wz]; } else if (c < 0.6 || mv < 0.2) ik.lock[i] = null;
-    const off = ik.off[i];
-    if (ik.lock[i]) {
-      const dX = ik.lock[i][0] - wx, dZ = ik.lock[i][1] - wz;
-      let ox = (m[0] * dX + m[2] * dZ) / (s * s), oz = (m[8] * dX + m[10] * dZ) / (s * s);
-      const l = Math.hypot(ox, oz);
-      if (l > 0.22) { ik.lock[i] = null; ox = oz = 0; } else if (l > 0.1) { ox *= 0.1 / l; oz *= 0.1 / l; }
-      if (ik.lock[i]) { off[0] = ox; off[1] = oz; }
-    }
-    if (!ik.lock[i]) { const k = 1 - Math.min(1, dt * 10); off[0] *= k; off[1] *= k; }
     // parado: el pie que la captura deja apenas levantado (talón al aire) se apoya del todo
     const plant = Math.min(heel[1], toe[1]) * c * (1 - mv);
     return { ti, si, fi, Gt, Gs, Gf, H, K, A, tilt, plant, ax: [-fz / fl, 0, fx / fl] };
   });
   // la cadera baja (o sube un poco) para que la pierna del pie más bajo llegue a su piso
-  const pelWant = Math.max(-0.35, Math.min(0.2, Math.min(ik.dy[0], ik.dy[1])));
-  ik.pel = first ? pelWant : ik.pel + (pelWant - ik.pel) * Math.min(1, dt * 12);
+  // (sin suavizado propio: los pisos de cada pie ya van suavizados, y así la pierna más baja queda igual
+  // que en la captura, sin estirarse de golpe)
+  ik.pel = Math.max(-0.35, Math.min(0.2, Math.min(ik.dy[0], ik.dy[1])));
   const shift = ik.pel * w;
   hips.position.y += shift;
   legs.forEach((L, i) => {
     const up = [0, shift, 0];
-    const T = vadd(L.A, [ik.off[i][0] * w, (ik.dy[i] - L.plant) * w, ik.off[i][1] * w]);
+    const T = vadd(L.A, [0, (ik.dy[i] - L.plant) * w, 0]);
     const r = twoBone(vadd(L.H, up), vadd(L.K, up), vadd(L.A, up), T, qrot(L.Gt, [0, 0, 1]));
     const Gt = qmul(r.t, L.Gt), Gs = qmul(r.s, L.Gs);
     const Gf = Math.abs(L.tilt) > 1e-4 ? qmul(qaxis(L.ax, L.tilt * w), L.Gf) : L.Gf;

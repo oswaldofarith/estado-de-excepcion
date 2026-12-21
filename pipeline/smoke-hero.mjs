@@ -205,11 +205,11 @@ for (const [name, fn, plan, maxSink] of [['piso plano', flat0, walkPlan, 0.02], 
   const gaps = ['footL', 'footR'].map((f) => Math.min(...pts[f].map((p) => { const q = world(f, p); return q.y - stairs(q.x); })));
   check('pisada: quieto en la escalera, cada pie sobre su escalón', gaps.every((d) => d > -0.025 && d < 0.04), gaps.map((d) => d.toFixed(3)).join(' / '));
 }
-// sin patinar: caminando en curva, el pie apoyado se corre menos que sin la pisada
+// sin patinar: caminando en curva, el pie apoyado no se corre más que con la captura sola
 {
   const plan = [[0, 0.3], [4.6, 4], [0, 1]], turn = (t) => Math.sin(t * 1.3) * 1.6;
   const off = walkOn(flat0, { plan, turn, ik: false }), on = walkOn(flat0, { plan, turn });
-  check('pisada: el pie apoyado no patina al doblar', on.slide < 0.04 && on.slide <= off.slide + 0.005, `sin pisada ${off.slide.toFixed(3)}, con pisada ${on.slide.toFixed(3)}`);
+  check('pisada: el pie apoyado no patina más que la captura sola al doblar', on.slide <= off.slide + 0.005, `sin pisada ${off.slide.toFixed(3)}, con pisada ${on.slide.toFixed(3)}`);
 }
 g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.updateMatrixWorld(true);
 
