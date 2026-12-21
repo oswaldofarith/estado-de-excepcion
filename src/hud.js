@@ -276,7 +276,7 @@ const ZONES = [
   ['Primavera 1 (Durán)', -2.1640, -79.8415, 330], ['Abel Gilbert 1 (Durán)', -2.1605, -79.8375, 380],
   ['Divino Niño (Durán)', -2.1683, -79.8345, 260], ['La Unión (Durán)', -2.1678, -79.8302, 280],
   ['Héctor Cobos (Durán)', -2.1476, -79.8333, 600], ['San Gabriel (Durán)', -2.1565, -79.8236, 380],
-  ['Club El Pedregal (Durán)', -2.1494, -79.8400, 130], ['Peñón del Río (Durán)', -2.1260, -79.8360, 650],
+  ['Club El Pedregal (Durán)', -2.1494, -79.8400, 200], ['Peñón del Río (Durán)', -2.1260, -79.8360, 650],
   // el sur de Durán (pipeline/santay.mjs): las ciudadelas tienen contorno en OSM; aquí lo que no lo tiene
   ['Hospital Ortega Moreira (Durán)', -2.1841, -79.8296, 130], ['Club Deportivo Difare (Durán)', -2.1801, -79.8267, 160],
   ['UMO Zona 8 (Durán)', -2.1837, -79.8150, 130], ['Vía Durán–Tambo (zona industrial)', -2.1960, -79.8050, 900],
