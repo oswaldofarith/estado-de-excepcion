@@ -1,0 +1,1154 @@
+[
+  {
+    "file": "pc-dn-pedregal.png",
+    "seen": {
+      "x": 4842,
+      "z": -4683,
+      "h": 108
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-pedregal",
+        "d": -12,
+        "built": true,
+        "meshes": 12
+      },
+      {
+        "k": "bote348",
+        "d": 244,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote336",
+        "d": 389,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      4879,
+      null,
+      -4560
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 122,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-cantera.png",
+    "seen": {
+      "x": 5267,
+      "z": -7320,
+      "h": 126
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-cantera",
+        "d": -17,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-s-penondelrio",
+        "d": 275,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote345",
+        "d": 417,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      5025,
+      null,
+      -7331
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 87,
+    "textures": 22,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-cerropenon.png",
+    "seen": {
+      "x": 5506,
+      "z": -7431,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-cantera",
+        "d": 38,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      5559,
+      null,
+      -7380
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 85,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-barrio-penondelrio.png",
+    "seen": {
+      "x": 4950,
+      "z": -7055,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-s-penondelrio",
+        "d": 105,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-cantera",
+        "d": 213,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote349",
+        "d": 387,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      4983,
+      null,
+      -6942
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 92,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-barrio-primavera1.png",
+    "seen": {
+      "x": 4672,
+      "z": -3063,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-j-areacomunprimavera1",
+        "d": -16,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parquerecreacionalprimavera1",
+        "d": -8,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-s-primavera1",
+        "d": 0,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-j-juegosprimavera1",
+        "d": 7,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parquelaprimavera",
+        "d": 69,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal0",
+        "d": 361,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "dn-j-juegos2abelgilbert1",
+        "d": 361,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal1",
+        "d": 414,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      4651,
+      null,
+      -3057
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 121,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-j-parquelaprimavera.png",
+    "seen": {
+      "x": 4562,
+      "z": -3189,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-j-parquelaprimavera",
+        "d": -63,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-juegosprimavera1",
+        "d": 75,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-areacomunprimavera1",
+        "d": 93,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parquerecreacionalprimavera1",
+        "d": 93,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-s-primavera1",
+        "d": 132,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "dn-j-juegos2abelgilbert1",
+        "d": 314,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal0",
+        "d": 339,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal1",
+        "d": 360,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal2",
+        "d": 399,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "dn-j-juegosabelgilbert1",
+        "d": 430,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      4583,
+      null,
+      -3171
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 136,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-barrio-abelgilbert1.png",
+    "seen": {
+      "x": 5117,
+      "z": -3450,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-j-juegosabelgilbert1",
+        "d": 0,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-s-abelgilbert1",
+        "d": 1,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-j-parqueabelgilbert1",
+        "d": 59,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parque2abelgilbert1",
+        "d": 162,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-juegos2abelgilbert1",
+        "d": 167,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "dn-j-juegos3abelgilbert1",
+        "d": 183,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      5133,
+      null,
+      -3431
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 125,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-j-parqueabelgilbert1.png",
+    "seen": {
+      "x": 5211,
+      "z": -3303,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-j-parqueabelgilbert1",
+        "d": -77,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-juegosabelgilbert1",
+        "d": 90,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-s-abelgilbert1",
+        "d": 146,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-j-juegos3abelgilbert1",
+        "d": 199,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parque2abelgilbert1",
+        "d": 260,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "dn-j-juegos2abelgilbert1",
+        "d": 277,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      5219,
+      null,
+      -3314
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 124,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-barrio-hectorcobos.png",
+    "seen": {
+      "x": 5584,
+      "z": -4876,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-s-hectorcobos",
+        "d": 4,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-s-arbolitos",
+        "d": 225,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      5568,
+      null,
+      -4872
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 124,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-barrio-arbolitos.png",
+    "seen": {
+      "x": 5807,
+      "z": -4844,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-s-arbolitos",
+        "d": 12,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-s-hectorcobos",
+        "d": 190,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      5779,
+      null,
+      -4824
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 128,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-barrio-sangabriel.png",
+    "seen": {
+      "x": 6662,
+      "z": -3892,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-s-sangabriel",
+        "d": -2,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      6652,
+      null,
+      -3892
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 123,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-divinonino.png",
+    "seen": {
+      "x": 5412,
+      "z": -2589,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-s-pedromenendezgilbert",
+        "d": 99,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-via5-0",
+        "d": 355,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      5374,
+      null,
+      -2595
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 126,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-maxcortez.png",
+    "seen": {
+      "x": 5383,
+      "z": -3913,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-j-juegos3abelgilbert1",
+        "d": 193,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parque2abelgilbert1",
+        "d": 203,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      5478,
+      null,
+      -3821
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 129,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-cementerio.png",
+    "seen": {
+      "x": 4992,
+      "z": -2243,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-via5-0",
+        "d": -35,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via5-1",
+        "d": 179,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via5-2",
+        "d": 295,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-via5-3",
+        "d": 389,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      5041,
+      null,
+      -2331
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 151,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-pedregal-noche.png",
+    "seen": {
+      "x": 4842,
+      "z": -4683,
+      "h": 108
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-pedregal",
+        "d": -12,
+        "built": true,
+        "meshes": 12
+      },
+      {
+        "k": "bote348",
+        "d": 244,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote336",
+        "d": 389,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      4879,
+      null,
+      -4560
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 135,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-du-malecon.png",
+    "seen": {
+      "x": 3226,
+      "z": -2345,
+      "h": 142
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-malecon",
+        "d": -75,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-manuelas",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-municipio",
+        "d": 222,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote220",
+        "d": 263,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      3228,
+      null,
+      -2302
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 105,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-du-primavera.png",
+    "seen": {
+      "x": 4461,
+      "z": -1603,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-primavera",
+        "d": 7,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-parqueprim",
+        "d": 283,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-isla",
+        "d": 289,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      4304,
+      null,
+      -1287
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 143,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "tel-dn-pedregal.png",
+    "seen": {
+      "x": 4842,
+      "z": -4683,
+      "h": 108
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1235025,
+    "sites": [
+      {
+        "k": "dn-pedregal",
+        "d": -12,
+        "built": true,
+        "meshes": 12
+      },
+      {
+        "k": "bote348",
+        "d": 244,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote336",
+        "d": 389,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      4879,
+      null,
+      -4560
+    ],
+    "calls": 128,
+    "triangles": 1304980,
+    "geometries": 117,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-dn-cantera.png",
+    "seen": {
+      "x": 5267,
+      "z": -7320,
+      "h": 126
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1126286,
+    "sites": [
+      {
+        "k": "dn-cantera",
+        "d": -17,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-s-penondelrio",
+        "d": 275,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote345",
+        "d": 417,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      5025,
+      null,
+      -7331
+    ],
+    "calls": 40,
+    "triangles": 1149893,
+    "geometries": 70,
+    "textures": 5,
+    "errors": []
+  },
+  {
+    "file": "tel-dn-cerropenon.png",
+    "seen": {
+      "x": 5506,
+      "z": -7431,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1136004,
+    "sites": [
+      {
+        "k": "dn-cantera",
+        "d": 38,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 22,
+    "pos": [
+      5559,
+      null,
+      -7380
+    ],
+    "calls": 50,
+    "triangles": 1148799,
+    "geometries": 77,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-dn-barrio-primavera1.png",
+    "seen": {
+      "x": 4672,
+      "z": -3063,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1311454,
+    "sites": [
+      {
+        "k": "dn-j-areacomunprimavera1",
+        "d": -16,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parquerecreacionalprimavera1",
+        "d": -8,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-s-primavera1",
+        "d": 0,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-j-juegosprimavera1",
+        "d": 7,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parquelaprimavera",
+        "d": 69,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-lineal0",
+        "d": 361,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "dn-j-juegos2abelgilbert1",
+        "d": 361,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal1",
+        "d": 414,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      4651,
+      null,
+      -3057
+    ],
+    "calls": 111,
+    "triangles": 1297337,
+    "geometries": 108,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-dn-j-parquelaprimavera.png",
+    "seen": {
+      "x": 4562,
+      "z": -3189,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1292787,
+    "sites": [
+      {
+        "k": "dn-j-parquelaprimavera",
+        "d": -63,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-juegosprimavera1",
+        "d": 75,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-areacomunprimavera1",
+        "d": 93,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-j-parquerecreacionalprimavera1",
+        "d": 93,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "dn-s-primavera1",
+        "d": 132,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-j-juegos2abelgilbert1",
+        "d": 314,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "du-lineal0",
+        "d": 339,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal1",
+        "d": 360,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "du-lineal2",
+        "d": 399,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "dn-j-juegosabelgilbert1",
+        "d": 430,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      4583,
+      null,
+      -3171
+    ],
+    "calls": 120,
+    "triangles": 1298714,
+    "geometries": 126,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-dn-barrio-hectorcobos.png",
+    "seen": {
+      "x": 5584,
+      "z": -4876,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1356923,
+    "sites": [
+      {
+        "k": "dn-s-hectorcobos",
+        "d": 4,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "dn-s-arbolitos",
+        "d": 225,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      5568,
+      null,
+      -4872
+    ],
+    "calls": 98,
+    "triangles": 1331370,
+    "geometries": 112,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-dn-divinonino.png",
+    "seen": {
+      "x": 5412,
+      "z": -2589,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1275851,
+    "sites": [
+      {
+        "k": "dn-s-pedromenendezgilbert",
+        "d": 99,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-via5-0",
+        "d": 355,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      5374,
+      null,
+      -2595
+    ],
+    "calls": 109,
+    "triangles": 1260565,
+    "geometries": 114,
+    "textures": 10,
+    "errors": []
+  }
+]
