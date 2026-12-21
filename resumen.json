@@ -1,0 +1,594 @@
+[
+  {
+    "file": "pc-peajesamborondon.png",
+    "seen": {
+      "x": 6217,
+      "z": -17201,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sn-peajesamborondon",
+        "d": -36,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true,
+        "bb": {
+          "x0": -8,
+          "x1": 6227,
+          "y0": -1,
+          "y1": 8,
+          "z0": -17221,
+          "z1": 0
+        }
+      },
+      {
+        "k": "sn-redondel",
+        "d": 385,
+        "built": true,
+        "meshes": 3,
+        "vis": 3,
+        "inScene": true,
+        "bb": {
+          "x0": -4,
+          "x1": 5723,
+          "y0": -1,
+          "y1": 8,
+          "z0": -17122,
+          "z1": 0
+        }
+      }
+    ],
+    "load_s": 38,
+    "pos": [
+      6163,
+      null,
+      -17201
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 103,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-sn-pan.png",
+    "seen": {
+      "x": 8799,
+      "z": -16263,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "sn-pan",
+        "d": -70,
+        "built": true,
+        "meshes": 3,
+        "vis": 3,
+        "inScene": true,
+        "bb": {
+          "x0": -3,
+          "x1": 9099,
+          "y0": -1,
+          "y1": 3,
+          "z0": -16329,
+          "z1": 0
+        }
+      },
+      {
+        "k": "bote417",
+        "d": 200,
+        "built": true,
+        "meshes": 2,
+        "vis": 2,
+        "inScene": true
+      },
+      {
+        "k": "bote411",
+        "d": 275,
+        "built": true,
+        "meshes": 2,
+        "vis": 2,
+        "inScene": true
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      8479,
+      null,
+      -16352
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 101,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-mo-malaga1.png",
+    "seen": {
+      "x": 1875,
+      "z": -17888,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "mo-malaga1",
+        "d": -342,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true
+      },
+      {
+        "k": "mo-ciudaddelvalle",
+        "d": -301,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true
+      },
+      {
+        "k": "sn-pk-1072106458",
+        "d": -86,
+        "built": true,
+        "meshes": 1,
+        "vis": 1,
+        "inScene": true,
+        "bb": {
+          "x0": 1618,
+          "x1": 1639,
+          "y0": 0,
+          "y1": 0,
+          "z0": -17960,
+          "z1": -17773
+        }
+      },
+      {
+        "k": "sn-malaga",
+        "d": -54,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-lagunaazul",
+        "d": 12,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-ciudaddelvalle-comun",
+        "d": 13,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-departamentosmillenniumgardens",
+        "d": 99,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-lagranvittoria",
+        "d": 115,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-napoli",
+        "d": 136,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-vilanova",
+        "d": 175,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-lagunaazul-comun",
+        "d": 247,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-napoli-comun",
+        "d": 266,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      }
+    ],
+    "load_s": 41,
+    "pos": [
+      1706,
+      null,
+      -17752
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 137,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-terminal.png",
+    "seen": {
+      "x": 473,
+      "z": -5375,
+      "h": 108
+    },
+    "checks": {
+      "need": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "terminal",
+        "d": 27,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true
+      },
+      {
+        "k": "elterminal",
+        "d": 300,
+        "built": true,
+        "meshes": 26,
+        "vis": 26,
+        "inScene": true
+      },
+      {
+        "k": "sky",
+        "d": 397,
+        "built": true,
+        "meshes": 5,
+        "vis": 5,
+        "inScene": true
+      }
+    ],
+    "load_s": 36,
+    "pos": [
+      469,
+      null,
+      -5258
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 115,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "tel-peajesamborondon.png",
+    "seen": {
+      "x": 6217,
+      "z": -17201,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1140260,
+    "sites": [
+      {
+        "k": "sn-peajesamborondon",
+        "d": -36,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true,
+        "bb": {
+          "x0": -8,
+          "x1": 6227,
+          "y0": -1,
+          "y1": 8,
+          "z0": -17221,
+          "z1": 0
+        }
+      },
+      {
+        "k": "sn-redondel",
+        "d": 385,
+        "built": true,
+        "meshes": 3,
+        "vis": 3,
+        "inScene": true,
+        "bb": {
+          "x0": -4,
+          "x1": 5723,
+          "y0": -1,
+          "y1": 8,
+          "z0": -17122,
+          "z1": 0
+        }
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      6163,
+      null,
+      -17201
+    ],
+    "calls": 69,
+    "triangles": 1124403,
+    "geometries": 80,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-sn-pan.png",
+    "seen": {
+      "x": 8799,
+      "z": -16263,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 442554,
+    "sites": [
+      {
+        "k": "sn-pan",
+        "d": -70,
+        "built": true,
+        "meshes": 3,
+        "vis": 3,
+        "inScene": true,
+        "bb": {
+          "x0": -3,
+          "x1": 9099,
+          "y0": -1,
+          "y1": 3,
+          "z0": -16329,
+          "z1": 0
+        }
+      },
+      {
+        "k": "bote417",
+        "d": 200,
+        "built": true,
+        "meshes": 2,
+        "vis": 2,
+        "inScene": true
+      },
+      {
+        "k": "bote411",
+        "d": 275,
+        "built": true,
+        "meshes": 2,
+        "vis": 2,
+        "inScene": true
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      8479,
+      null,
+      -16352
+    ],
+    "calls": 71,
+    "triangles": 1132293,
+    "geometries": 80,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-mo-malaga1.png",
+    "seen": {
+      "x": 1875,
+      "z": -17888,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1225522,
+    "sites": [
+      {
+        "k": "mo-malaga1",
+        "d": -342,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true
+      },
+      {
+        "k": "mo-ciudaddelvalle",
+        "d": -301,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true
+      },
+      {
+        "k": "sn-pk-1072106458",
+        "d": -86,
+        "built": true,
+        "meshes": 1,
+        "vis": 1,
+        "inScene": true,
+        "bb": {
+          "x0": 1618,
+          "x1": 1639,
+          "y0": 0,
+          "y1": 0,
+          "z0": -17960,
+          "z1": -17773
+        }
+      },
+      {
+        "k": "sn-malaga",
+        "d": -54,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true,
+        "bb": {
+          "x0": -9,
+          "x1": 1731,
+          "y0": -1,
+          "y1": 8,
+          "z0": -17820,
+          "z1": 0
+        }
+      },
+      {
+        "k": "mo-lagunaazul",
+        "d": 12,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-ciudaddelvalle-comun",
+        "d": 13,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-departamentosmillenniumgardens",
+        "d": 99,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-lagranvittoria",
+        "d": 115,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-napoli",
+        "d": 136,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-vilanova",
+        "d": 175,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-lagunaazul-comun",
+        "d": 247,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      },
+      {
+        "k": "mo-napoli-comun",
+        "d": 266,
+        "built": false,
+        "meshes": 0,
+        "vis": 0,
+        "inScene": false
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      1706,
+      null,
+      -17752
+    ],
+    "calls": 85,
+    "triangles": 1173671,
+    "geometries": 97,
+    "textures": 14,
+    "errors": []
+  },
+  {
+    "file": "tel-terminal.png",
+    "seen": {
+      "x": 473,
+      "z": -5375,
+      "h": 108
+    },
+    "checks": {
+      "need": true
+    },
+    "tri_alto": 1183001,
+    "sites": [
+      {
+        "k": "terminal",
+        "d": 27,
+        "built": true,
+        "meshes": 4,
+        "vis": 4,
+        "inScene": true
+      },
+      {
+        "k": "elterminal",
+        "d": 300,
+        "built": true,
+        "meshes": 26,
+        "vis": 26,
+        "inScene": true
+      },
+      {
+        "k": "sky",
+        "d": 397,
+        "built": true,
+        "meshes": 5,
+        "vis": 5,
+        "inScene": true
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      469,
+      null,
+      -5258
+    ],
+    "calls": 85,
+    "triangles": 1171611,
+    "geometries": 98,
+    "textures": 12,
+    "errors": []
+  }
+]
