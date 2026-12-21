@@ -68,7 +68,7 @@ for (const size of sizes) {
       // vista a la altura de la gente, desde atrás del personaje y mirando el lugar (o hacia donde mira el personaje)
       if (spot.suelo != null) {
         await page.evaluate(([key, ly, mira]) => {
-          const g = window.__gye, p = g.player.pos, it = (g.landmarks.info || []).find((i) => i.key === key);
+          const g = window.__gye, p0 = g.player.pos, p = { x: p0.x, y: Number.isFinite(p0.y) ? p0.y : 0, z: p0.z }, it = (g.landmarks.info || []).find((i) => i.key === key);
           let fx, fz;
           if (it && mira !== 'frente') { const d = Math.hypot(it.x - p.x, it.z - p.z) || 1; fx = (it.x - p.x) / d; fz = (it.z - p.z) / d; }
           else { fx = Math.cos(g.player.heading); fz = Math.sin(g.player.heading); }
