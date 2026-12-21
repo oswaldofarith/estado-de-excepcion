@@ -1,0 +1,74 @@
+[
+ {
+  "size": "pc",
+  "name": "se arma santaana (3_-6) con sus casas de ladera",
+  "ok": true,
+  "extra": "79 de ladera · 168 edificios · 168 sólidos"
+ },
+ {
+  "size": "pc",
+  "name": "se arma carmen (1_-6) con sus casas de ladera",
+  "ok": true,
+  "extra": "43 de ladera · 71 edificios · 62 sólidos"
+ },
+ {
+  "size": "pc",
+  "name": "se arma mapasingue (-26_-25) con sus casas de ladera",
+  "ok": true,
+  "extra": "192 de ladera · 234 edificios · 234 sólidos"
+ },
+ {
+  "size": "pc",
+  "name": "se arma miradornorte (-19_-32) con sus casas de ladera",
+  "ok": true,
+  "extra": "96 de ladera · 149 edificios · 149 sólidos"
+ },
+ {
+  "size": "pc",
+  "name": "se arma saneduardo (-17_-4) con sus casas de ladera",
+  "ok": true,
+  "extra": "133 de ladera · 159 edificios · 159 sólidos"
+ },
+ {
+  "size": "pc",
+  "name": "se arma sanfelipe (-26_-38) con sus casas de ladera",
+  "ok": true,
+  "extra": "64 de ladera · 96 edificios · 96 sólidos"
+ },
+ {
+  "size": "pc",
+  "name": "se arma cerroazul (-39_-21) con sus casas de ladera",
+  "ok": true,
+  "extra": "67 de ladera · 137 edificios · 137 sólidos"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo en Mapasingue (swiftshader)",
+  "ok": true,
+  "extra": "3.0"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma santaana (3_-6) con sus casas de ladera",
+  "ok": true,
+  "extra": "79 de ladera · 168 edificios · 168 sólidos"
+ },
+ {
+  "size": "tel",
+  "name": "se arma mapasingue (-26_-25) con sus casas de ladera",
+  "ok": true,
+  "extra": "192 de ladera · 234 edificios · 234 sólidos"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
