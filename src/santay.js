@@ -521,6 +521,11 @@ export class Santay {
     const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), h = this.h;
     const p = this.h.ccw(shrinkTo(Im.p, 0.95));
     addPrism(bw, p, 0, 7.5, '#231a2e', '#2a2a2e', { windows: false });
+    // el borde del techo con neón morado (se ve desde lejos y desde arriba)
+    for (let i = 0; i < p.length; i += 2) {
+      const j = (i + 2) % p.length, x0 = p[i], z0 = p[i + 1], x1 = p[j], z1 = p[j + 1];
+      obx(gl, (x0 + x1) / 2, 7.5, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0), 0.22, 0.35, Math.atan2(z1 - z0, x1 - x0), '#b04dff');
+    }
     // la fachada: franja de neón, la puerta con la marquesina y la corona
     const front = f.D * 0.95 / 2 + 0.08;
     { const [x, z] = f.F(0, front); obx(gl, x, 6.6, z, f.L * 0.92, 0.18, 0.12, f.a, '#ff3fbf'); obx(gl, x, 0.25, z, f.L * 0.92, 0.12, 0.12, f.a, '#8a4dff'); }
