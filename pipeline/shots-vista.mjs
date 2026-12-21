@@ -71,7 +71,8 @@ for (const size of sizes) {
       } else {
         await page.tap('#btn-view');
       }
-      await page.waitForTimeout(2500);
+      await page.waitForFunction(() => window.__gye.lowView < 0.01, null, { timeout: 30000 }).catch(() => {});
+      await page.waitForTimeout(800);
       await page.screenshot({ path: `${out}/${name}-arriba.png` });
       shots.arriba = await stats();
       report.push({ file: name, load_s: Math.round((Date.now() - t0) / 1000), shots, errors });
