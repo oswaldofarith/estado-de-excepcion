@@ -41,6 +41,7 @@ import { Carga } from './carga.js';
 import { ViaDaule } from './viadaule.js';
 import { Duran } from './duran.js';
 import { Mocoli } from './mocoli.js';
+import { Noroeste } from './noroeste.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -346,6 +347,10 @@ export class North {
     // la Isla Mocolí y las urbanizaciones de los primeros kilómetros de la vía a Samborondón: sus muros, portadas y
     // garitas, las áreas comunes con la casa club, el golf, el redondel, la feria y la subestación (mocoli.js)
     this.mocoli = new Mocoli(this, { sign, put, ccw });
+    // el noroeste por la Av. Casuarina: Flor de Bastión, Socio Vivienda, Sergio Toral y Monte Sinaí, con el Hospital
+    // General de Monte Sinaí, los bloques de Socio Vivienda, la UE Réplica, el TIA, el cementerio, la subestación, el
+    // cuartel, la cantera y los letreros de los barrios (noroeste.js). Va al final para que las claves que ya existen no cambien.
+    this.noroeste = new Noroeste(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

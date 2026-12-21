@@ -288,6 +288,9 @@ const ZONES = [
   // la vía a Daule del km 17 a El Pantanal
   ['Vía a Daule km 17', -2.0420, -79.9460, 520], ['Ciudad Santiago', -2.0222, -79.9394, 480], ['Los Lojas', -2.0136, -79.9414, 280],
   ['Vía a Daule km 22', -2.0125, -79.9580, 520], ['Lago de Capeira', -2.0065, -79.9689, 380], ['El Pantanal', -2.0024, -79.9646, 300],
+  // el noroeste por la Av. Casuarina, donde OSM no tiene contorno del barrio (pipeline/noroeste.mjs)
+  ['Flor de Bastión', -2.1040, -79.9680, 900], ['Socio Vivienda', -2.1350, -79.9680, 600], ['Sergio Toral', -2.1100, -79.9870, 800],
+  ['Monte Sinaí', -2.1215, -80.0080, 900],
 ];
 let zonesXZ = null;
 // lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)

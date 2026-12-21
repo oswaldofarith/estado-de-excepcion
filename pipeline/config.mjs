@@ -32,6 +32,7 @@
 // al noroeste la Perimetral norte de la Prosperina a Pascuales: La Florida, Pancho Jácome, El Fortín con su mall,
 // la Entrada de la 8 (Av. Casuarina), Montebello, Bastión Popular y la zona industrial de la vía a Daule, hasta
 // Pascuales y el puente Vicente Rocafuerte, donde se une con la Narcisa de Jesús y la Francisco de Orellana,
+// al oeste de la Perimetral, por la Av. Casuarina, Flor de Bastión, Socio Vivienda, Sergio Toral y Monte Sinaí,
 // y desde ahí la vía a Daule hasta el Zoológico El Pantanal (km 17 a 24): la Penitenciaría del Litoral, la Regional
 // y La Roca, El Rosado, Ciudad Santiago, Los Lojas, el Guayaquil Country Club, RANSA, Unilever, el Lago de Capeira
 // y Protisa, y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
@@ -39,6 +40,8 @@
 export const BBOX = { south: -2.2950, west: -80.0990, north: -2.0000, east: -79.8200 };
 // la Perimetral norte y la vía a Daule (ver pipeline/perimetral.mjs): lo que se descarga para esa zona
 export const PERIMETRAL_FETCH = { south: -2.1360, west: -79.9600, north: -2.0420, east: -79.9340 };
+// el noroeste: de la Entrada de la 8 (Av. Casuarina) a Monte Sinaí
+export const NOROESTE_FETCH = { south: -2.1450, west: -80.0250, north: -2.0870, east: -79.9600 };
 // Overpass descarga por partes, para no pedir toda la franja oeste de norte a sur (Los Ceibos, Mapasingue…)
 export const FETCH = [
   { south: -2.2400, west: -79.9340, north: -2.0420, east: -79.8420 },
@@ -71,6 +74,9 @@ export const FETCH = [
   { south: -2.0440, west: -79.9760, north: -2.0000, east: -79.9340 },
   // Durán, al este de la caja grande: Primavera II y el borde este de La Ferroviaria (pipeline/duran.mjs)
   { south: -2.1950, west: -79.8420, north: -2.1550, east: -79.8340 },
+  // el noroeste, al oeste de la Perimetral: Flor de Bastión, Socio Vivienda, Sergio Toral y Monte Sinaí
+  // (ver pipeline/noroeste.mjs)
+  NOROESTE_FETCH,
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -177,6 +183,13 @@ export const KEEP = [
   { south: -2.0440, west: -79.9580, north: -2.0280, east: -79.9380 },
   { south: -2.0300, west: -79.9560, north: -2.0100, east: -79.9300 },
   { south: -2.0240, west: -79.9760, north: -2.0000, east: -79.9540 },
+  // el noroeste al oeste de la Perimetral (pipeline/noroeste.mjs): Flor de Bastión, Valerio Estacio, Janeth Toral,
+  // Nueva Prosperina y Socio Vivienda 1 a 4 con Sueño Guayaquileño
+  { south: -2.1440, west: -79.9800, north: -2.0880, east: -79.9600 },
+  // y más al oeste Sergio Toral, Hogar de Cristo y Monte Sinaí con su hospital, el cementerio y el complejo deportivo
+  { south: -2.1360, west: -80.0240, north: -2.1000, east: -79.9800 },
+  // y el norte de Sergio Toral, hasta la depuradora y las escuelas de la calle principal
+  { south: -2.1000, west: -80.0000, north: -2.0920, east: -79.9800 },
 ];
 // Origen del sistema de coordenadas local (metros). x = este, z = sur, y = arriba.
 export const ORIGIN = { lat: -2.1917, lon: -79.8835 };

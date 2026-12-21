@@ -150,6 +150,13 @@ const EXTRA = [
   { n: 'Los Olivos', lat: -2.1687, lon: -79.9424, r: 250 },
   { n: 'Bim Bam Bum', lat: -2.1627, lon: -79.9293, r: 300 },
   { n: 'ESPOL', lat: -2.1476, lon: -79.9630, r: 900 },
+  // el noroeste (pipeline/noroeste.mjs): entre las cooperativas con contorno quedan calles sin sector en OSM
+  { n: 'Flor de Bastión', lat: -2.0985, lon: -79.9720, r: 1250 },
+  { n: 'Paraíso de la Flor', lat: -2.1050, lon: -79.9525, r: 380 },
+  { n: 'Sergio Toral', lat: -2.1100, lon: -79.9870, r: 900 },
+  { n: 'Sergio Toral', lat: -2.0970, lon: -79.9890, r: 650 },
+  { n: 'Monte Sinaí', lat: -2.1215, lon: -80.0150, r: 900 },
+  { n: 'Socio Vivienda', lat: -2.1360, lon: -79.9700, r: 700 },
 ];
 
 // ---------- recolectar ----------

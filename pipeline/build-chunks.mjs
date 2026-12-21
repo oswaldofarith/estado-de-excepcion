@@ -33,6 +33,7 @@ import { duran, duranNoFill, duranLow, duranRoofed } from './duran.mjs';
 import { sauces9Fill, inSauces9 } from './sauces9.mjs';
 import { mocoli, mocoliRings, mocoliNoFill, mocoliHouses } from './mocoli.mjs';
 import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
+import { noroeste, noroesteFill } from './noroeste.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -951,6 +952,10 @@ const PROFILES = {
   comercio: { lot: [7, 6], depth: [12, 10], tall: 0.05, lv: [1, 2], hi: [4, 4], pal: SHOPS, shop: true },
   avenida: { lot: [9, 9], depth: [14, 14], tall: 0.08, lv: [2, 4], hi: [7, 8], pal: PALETTE, tallPal: GLASS },
   barrio: { lot: [7, 6], depth: [11, 10], tall: 0.025, lv: [1, 2], hi: [3, 3], pal: HOUSE },
+  // Monte Sinaí y Sergio Toral: casas de bloque de un piso, alguna de dos (pipeline/noroeste.mjs)
+  sinai: { lot: [7, 6], depth: [9, 7], tall: 0.12, lv: [1, 1], hi: [2, 1], pal: HOUSE },
+  // Socio Vivienda: las casitas iguales del programa de vivienda, en hilera
+  socio: { lot: [6.5, 0.6], depth: [9, 1], tall: 0.06, lv: [1, 1], hi: [2, 1], pal: HOUSE },
 };
 const TOWER_RE = /Orellana|Juan Tanca Marengo|Joaqu[ií]n Orrantia|Benjam[ií]n Carri[oó]n|Luis Orrantia|Avenida Samborond[oó]n/i;
 const SHOP_RE = /V[ií]ctor Emilio Estrada|Rodolfo Baquerizo|Guillermo Pareja|Isidro Ayora|Antonio Parra Velasco/i;
@@ -978,7 +983,10 @@ const duNoFill = duranNoFill({ ways, wayRing, pointInRing });
 const moNoFill = mocoliNoFill({ ways, wayRing, pointInRing });
 // la Vía a la Costa del km 10 al peaje: casas solo en las urbanizaciones, las cooperativas y los pueblos (pipeline/costa2.mjs)
 const c2Fill = costa2Fill({ ways, wayRing, pointInRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z);
+// el noroeste (Flor de Bastión, Socio Vivienda, Sergio Toral, Monte Sinaí): nada dentro del hospital, el cuartel, la
+// cantera, la subestación ni las depuradoras (pipeline/noroeste.mjs)
+const nwFill = noroesteFill({ ways, wayRing, pointInRing });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -1001,6 +1009,9 @@ function profileFor(seg, z, x = seg.a[0]) {
   // la Vía a la Costa del km 10 al peaje: casas de urbanización en las cerradas, de pueblo en Puerto Hondo y Chongón
   const c2 = c2Fill.kind(seg.a[0], z);
   if (c2) return c2 === 'urb' && !['trunk', 'primary', 'secondary'].includes(seg.type) ? PROFILES.urbanizacion : PROFILES.barrio;
+  // el noroeste: locales en las avenidas; casitas de Socio Vivienda, de un piso en Monte Sinaí, de barrio en el resto
+  const nw = nwFill.kind(seg.a[0], z);
+  if (nw) return ['trunk', 'primary', 'secondary'].includes(seg.type) ? PROFILES.comercio : PROFILES[nw];
   // Durán: casas de barrio de uno y dos pisos, locales en las avenidas (pipeline/duran.mjs)
   if (duranLow(seg.a[0], z)) return ['trunk', 'primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
@@ -1799,6 +1810,14 @@ console.log(`Villa Club: ${villaclubWalls.etapas.length} contornos (${villaclubW
   places.costa2.flats = places.costa2.etapas.map((e) => ({ key: e.key, f: 40 }));
   const V = places.costa2;
   console.log(`Vía a la Costa (km 10 al peaje): ${V.etapas.length} urbanizaciones (${V.etapas.map((e) => e.n).join(', ')}), ${V.gates.length} entradas; urbs ${Object.keys(V.urbs).length}; Holcim ${V.holcim ? 'sí' : 'no'}; canteras ${V.quarries.map((q) => q.n).join(', ')}; peaje ${V.peaje ? V.peaje.lanes.length + ' carriles' : 'no'}; Puerto Hondo ${V.ph && V.ph.park ? 'parque' : '-'} ${V.ph ? V.ph.pools.length + ' piscinas' : ''}; Chongón ${V.chongon ? 'sí' : 'no'}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')} — ${V.notes.join('; ')}`);
+}
+// el noroeste: el Hospital General de Monte Sinaí, los bloques de Socio Vivienda, su centro de salud, la UE Réplica
+// Vicente Rocafuerte, el TIA de Monte Sinaí, el cementerio, la subestación, el cuartel, la cantera y los barrios
+// (pipeline/noroeste.mjs)
+places.noroeste = noroeste({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+{
+  const V = places.noroeste;
+  console.log(`Noroeste: ${['hospital', 'salud', 'replica', 'tia', 'cementerio', 'subestacion', 'militar', 'cantera'].filter((k) => V[k]).join(',')}; bloques ${V.bloques.length}; barrios ${V.barrios.length}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
 }
 // la vía a Daule del km 17 al 24 y el Parque California: las cárceles con su puesto militar, La Roca, Ciudad Santiago, el
 // zoológico, el Lago de Capeira y el Country Club (pipeline/viadaule.mjs)
