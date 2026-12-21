@@ -72,7 +72,7 @@ function run(seg, step, fn) {
 }
 
 // soldado de pie (pies en y), mirando hacia a: botas, camuflaje, chaleco, fusil cruzado, pasamontañas negro y casco
-function soldier(b, x, y, z, a, k = 0) {
+export function soldier(b, x, y, z, a, k = 0) {
   const ca = Math.cos(a), sa = Math.sin(a);
   const P = (u, v) => [x + u * ca - v * sa, z + u * sa + v * ca];
   const shirt = CAMO[k % 3], pants = CAMO[(k + 1) % 3];
@@ -92,7 +92,7 @@ function soldier(b, x, y, z, a, k = 0) {
   b.addGeometry(PRIM.box, M(x, y + 1.88, z, 0.34, 0.13, 0.34, -a), '#3c4529');
 }
 // sacos de arena en arco (centro, radio, desde/hasta en radianes), tres hiladas
-function sandbags(b, x, z, r, t0, t1) {
+export function sandbags(b, x, z, r, t0, t1) {
   const n = Math.max(3, Math.round((Math.abs(t1 - t0) * r) / 0.62));
   for (let c = 0; c < 3; c++) for (let k = 0; k < n; k++) {
     const t = t0 + ((t1 - t0) * (k + (c % 2) * 0.5)) / n;

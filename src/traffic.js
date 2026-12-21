@@ -206,6 +206,10 @@ export class Traffic {
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const reach = v.t.L * 0.5 + 16;
     ai.blk = null;
+    // los carriles cerrados (world.closures: el puesto militar del Malecón, custodia.js): se corre al carril libre
+    const cl = this.world.closures;
+    const near = cl && cl.length ? cl.filter((c) => Math.hypot(v.pos.x - (c.ax + c.bx) / 2, v.pos.z - (c.az + c.bz) / 2) < c.half + 45) : null;
+    if (near && near.length) { const o = closureSteer(v, near, tx, tz, ai.speed); if (o) { tx = o.x; tz = o.z; } }
     const check = (x, z, rad, half = 2.1, what) => {
       const ox = x - v.pos.x, oz = z - v.pos.z;
       const ahead = ox * fx + oz * fz;
@@ -227,6 +231,11 @@ export class Traffic {
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
     if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2, 2.1, player);
     if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6, 2.1, p);
+    // y si la barrera igual le queda delante, frena antes de llegar
+    if (near && near.length) for (const c of near) {
+      const n = Math.max(1, Math.ceil(c.half));
+      for (let k = 0; k <= n; k++) check(c.ax + ((c.bx - c.ax) * k) / n, c.az + ((c.bz - c.az) * k) / n, c.r + v.t.W / 2, 0.3, 'cierre');
+    }
     ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : v.rush ? 10 : v.t.ev ? 9 : 6) * dt, target - ai.speed));
     if (ai.speed < 0) ai.speed = 0;
     // dirección hacia el punto de paso
@@ -545,4 +554,26 @@ function makeIguanaGeo() {
   b.addGeometry(PRIM.box, M(-0.95, 0.07, 0.03, 0.3, 0.05, 0.05), d, 0.2);
   for (const sx of [0.18, -0.15]) for (const sz of [-1, 1]) b.addGeometry(PRIM.box, M(sx, 0.06, sz * 0.15, 0.06, 0.12, 0.14, 0, sz * 0.5), d);
   return b.build();
+}
+
+// carril cerrado (cápsula de a a b con radio r): si el punto que el carro mira adelante cae encima, lo corre hacia el
+// lado libre (el del punto de paso) para que pase rozando el cierre por el carril de al lado
+export function closureSteer(v, list, tx, tz, speed) {
+  const fx = Math.cos(v.heading), fz = Math.sin(v.heading), look = Math.min(26, 10 + speed * 1.4);
+  const lx = v.pos.x + fx * look, lz = v.pos.z + fz * look;
+  for (const c of list) {
+    const ex = c.bx - c.ax, ez = c.bz - c.az, l2 = ex * ex + ez * ez || 1;
+    const t = Math.max(0, Math.min(1, ((lx - c.ax) * ex + (lz - c.az) * ez) / l2));
+    const px = c.ax + ex * t, pz = c.az + ez * t;
+    if ((px - v.pos.x) * fx + (pz - v.pos.z) * fz < -c.r) continue; // ya lo pasó
+    const clear = c.r + v.t.W / 2 + 0.7;
+    let ox = lx - px, oz = lz - pz, d = Math.hypot(ox, oz);
+    if (d >= clear) continue;
+    if (d < 0.05) {
+      const sgn = (tx - px) * -ez + (tz - pz) * ex >= 0 ? 1 : -1;
+      ox = -ez * sgn; oz = ex * sgn; d = Math.hypot(ox, oz) || 1;
+    }
+    return { x: px + (ox / d) * clear, z: pz + (oz / d) * clear };
+  }
+  return null;
 }

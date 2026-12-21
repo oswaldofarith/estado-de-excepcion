@@ -43,6 +43,7 @@ import { Duran } from './duran.js';
 import { Mocoli } from './mocoli.js';
 import { Noroeste } from './noroeste.js';
 import { Santay } from './santay.js';
+import { Custodia } from './custodia.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -356,6 +357,9 @@ export class North {
     // muelle, el tramo basculante, los barrios, el Hospital Ortega Moreira, el Club Difare, la UMO de la Policía y el
     // Imperio (santay.js). Va al final para que las claves que ya existen no cambien.
     this.santay = new Santay(this, { sign, put, ccw });
+    // el contingente militar del Malecón frente al edificio del Banco del Litoral: camionetas, barreras, conos y soldados
+    // en el carril de la acera, que queda cerrado para el tráfico (custodia.js). Al final, para no cambiar claves.
+    this.custodia = new Custodia(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
