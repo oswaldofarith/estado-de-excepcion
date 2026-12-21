@@ -72,13 +72,15 @@ export class Santay {
     // la cocodrilera: el corral al lado del edificio
     if (S.cocodrilera) {
       const Kc = (S.casas || []).find((K) => K.k === 'cocodrilera');
-      let [x, z] = S.cocodrilera;
-      if (Kc) { const dx = x - Kc.c[0], dz = z - Kc.c[1], l = Math.hypot(dx, dz) || 1; x = Kc.c[0] + (dx / l) * 18; z = Kc.c[1] + (dz / l) * 18; }
+      let [x, z] = S.cocodrilera, R = 9, pond = null;
+      // la poza de OSM (es agua en el mapa): el corral la rodea y los cocodrilos toman sol en la orilla
+      if (S.poza) { [x, z] = S.poza.c; pond = S.poza.r; R = S.poza.r + 5; }
+      else if (Kc) { const dx = x - Kc.c[0], dz = z - Kc.c[1], l = Math.hypot(dx, dz) || 1; x = Kc.c[0] + (dx / l) * 18; z = Kc.c[1] + (dz / l) * 18; }
       this.croc = [x, z];
-      this.ring(x, z, 9, 'croc', 1.3);
-      info('sa-cocodrilera', 'Cocodrilera de la Isla Santay', 'El criadero de cocodrilos de la costa de la isla: el corral con la poza y los cocodrilos tomando sol.' + ' (El corral es aproximado.)', x, z, 30, { short: 'Cocodrilera' });
-      north.site('sa-croc', x, z, 20, () => this.cocodrilera(x, z));
-      pos(['cocodrilera', 'cocodrilerasantay'], [x + 14, z]);
+      this.ring(x, z, R, 'croc', 1.3);
+      info('sa-cocodrilera', 'Cocodrilera de la Isla Santay', 'El criadero de cocodrilos de la isla: el corral con la poza y los cocodrilos tomando sol en la orilla.' + ' (La poza es la de OpenStreetMap; el corral es aproximado.)', x, z, R + 20, { short: 'Cocodrilera' });
+      north.site('sa-croc', x, z, R + 10, () => this.cocodrilera(x, z, pond));
+      pos(['cocodrilera', 'cocodrilerasantay'], [x + R + 6, z]);
     }
     // el mirador
     if (S.mirador) {
@@ -302,14 +304,18 @@ export class Santay {
   }
 
   // ---------- la cocodrilera ----------
-  cocodrilera(x, z) {
+  cocodrilera(x, z, pond) {
     const g = new THREE.Group(), b = new Builder();
     this.wallMesh(b, 'croc', '#7d6246', '#5c4a36');
-    // la poza y la orilla de arena
-    b.addGeometry(PRIM.cyl8, M(x, 0.03, z, 14, 0.06, 14), '#c9b27f');
-    b.addGeometry(PRIM.cyl8, M(x + 1.5, 0.07, z - 1, 9, 0.06, 8), '#3f6b6a');
-    // los cocodrilos: cuerpo, cabeza y cola
-    const CR = [[-3.5, 3, 0.4], [3, 3.5, 2.2], [-1, -4.5, 4], [4.5, -0.5, 1.1]];
+    // los cocodrilos: cuerpo, cabeza y cola (en la orilla de la poza de OSM, o en una poza propia)
+    let CR;
+    if (pond) {
+      CR = [0.3, 1.9, 3.4, 4.6, 5.5].map((t, k) => { const rr = pond + 1.6 + (k % 2) * 0.8; return [Math.cos(t) * rr, Math.sin(t) * rr, t + Math.PI / 2 + (k % 2 ? 0.4 : -0.3)]; });
+    } else {
+      b.addGeometry(PRIM.cyl8, M(x, 0.03, z, 14, 0.06, 14), '#c9b27f');
+      b.addGeometry(PRIM.cyl8, M(x + 1.5, 0.07, z - 1, 9, 0.06, 8), '#3f6b6a');
+      CR = [[-3.5, 3, 0.4], [3, 3.5, 2.2], [-1, -4.5, 4], [4.5, -0.5, 1.1]];
+    }
     for (const [du, dv, a] of CR) {
       const cx = x + du, cz = z + dv, ux = Math.cos(a), uz = Math.sin(a);
       obx(b, cx, 0.1, cz, 1.9, 0.35, 0.55, a, '#4a5a32');
@@ -491,7 +497,7 @@ export class Santay {
       for (let u = -18; u <= 18; u += 6) { const [lx, lz] = f.F(u, 2); obx(b, lx, 0.06, lz, 0.15, 0.02, 24, a, '#f4f4f0'); }
       { const [qx, qz] = f.F(0, -12); flag(b, qx, 0, qz, 11, f.nx, f.nz); }
       // pelotones en formación
-      for (let r = 0; r < 3; r++) for (let k = -5; k <= 5; k++) { const [px, pz] = f.F(k * 2.2, 6 + r * 2.2); figure(b, px, 0, pz, Math.atan2(f.nz, f.nx) + Math.PI, 1, OLIVE, '#7a5238'); }
+      for (let r = 0; r < 2; r++) for (let k = -3; k <= 3; k++) { const [px, pz] = f.F(k * 2.4, 6 + r * 2.4); figure(b, px, 0, pz, Math.atan2(f.nz, f.nx) + Math.PI, 1, OLIVE, '#7a5238'); }
     }
     // los patrulleros parqueados: camionetas blancas y verdes con la barra de luces
     for (let k = 0; k < 6; k++) {

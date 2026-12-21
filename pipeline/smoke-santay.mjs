@@ -38,7 +38,9 @@ if ((S.casas || []).length < 5) { console.error('pocas casas en la isla:', (S.ca
 const water = read('public/data/water.json');
 const wl = Array.isArray(water) ? water : water.water || water.polys || [];
 const pip0 = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) { const zi = p[i + 1], zj = p[j + 1]; if (zi > z !== zj > z && x < ((p[j] - p[i]) * (z - zi)) / (zj - zi) + p[i]) c = !c; } return c; };
-for (const k of ['ecoaldea', 'mirador', 'cocodrilera']) if (S[k] && wl.some((w) => w.p && pip0(S[k][0], S[k][1], w.p))) { console.error('la isla sigue siendo agua en', k); bad++; }
+// (sin contar las pozas chicas, como la de la cocodrilera)
+for (const k of ['ecoaldea', 'mirador', 'museo']) if (S[k] && wl.some((w) => w.p && w.p.length > 200 && pip0(S[k][0], S[k][1], w.p))) { console.error('la isla sigue siendo agua en', k); bad++; }
+if (!S.poza) console.log('sin la poza de la cocodrilera en OSM: el corral lleva poza propia');
 // las aberturas de la orilla donde llegan los puentes (cuatro: dos por puente)
 {
   let near = 0;

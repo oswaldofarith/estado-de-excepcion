@@ -116,6 +116,8 @@ export function santayFill({ ways, wayRing, pointInRing, roadSegs, rectFree, kee
 
 export function santay({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water, umo }) {
   const S = { hide: [], notes: [], aprox: [], spots: {}, barrios: [], casas: [], puentes: [] };
+  // punto dentro de un contorno plano [x,z,x,z…]
+  const pif = (x, z, f) => { let c = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if ((f[i + 1] > z) !== (f[j + 1] > z) && x < ((f[j] - f[i]) * (z - f[i + 1])) / (f[j + 1] - f[i + 1]) + f[i]) c = !c; return c; };
   const R2 = (v) => Math.round(v * 100) / 100;
   const byId = (id) => { const w = ways.get(id); return w && closed(w) ? wayRing(w) : null; };
   const node = (id) => { const n = nodes.get(id); return n ? P(n.lat, n.lon) : null; };
@@ -176,7 +178,6 @@ export function santay({ ways, nodes, wayRing, flat, centroid, pointInRing, road
     const bb = boxOf(isle);
     S.isla = { c: [r1(cx), r1(cz)], r: r1(Math.max(bb.c - bb.a, bb.d - bb.b) / 2) };
     // ¿el río quedó con la isla como agujero? (si no, la isla sigue siendo agua)
-    const pif = (x, z, f) => { let c = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if ((f[i + 1] > z) !== (f[j + 1] > z) && x < ((f[j] - f[i]) * (z - f[i + 1])) / (f[j + 1] - f[i + 1]) + f[i]) c = !c; return c; };
     if (water.some((w) => pif(cx, cz, w.p))) S.notes.push('el río no dejó el agujero de la isla');
   }
   // los edificios de OSM en la isla: el juego los cambia por palafitos (tapados aquí)
@@ -219,9 +220,21 @@ export function santay({ ways, nodes, wayRing, flat, centroid, pointInRing, road
       S.muelle = [r1(px), r1(pz), R2(ox), R2(oz)];
     }
   }
-  // la cocodrilera: el corral al lado del edificio, en un claro de la isla
-  // (el edificio y el punto de OSM; el corral es aproximado)
+  // la cocodrilera: el corral alrededor de la poza que OSM dibuja como agua (si está), o al lado del edificio
+  // (el edificio, el punto y la poza son de OSM; el corral es aproximado)
   S.aprox.push('cocodrilera', 'palafitos');
+  {
+    const [x, z] = S.cocodrilera;
+    const w = water.find((w) => w.p && w.p.length < 200 && pif(x, z, w.p)) ||
+      water.find((w) => w.p && w.p.length < 200 && /cocodril/i.test(w.n || '') && Math.hypot(w.p[0] - x, w.p[1] - z) < 120);
+    if (w) {
+      let cx = 0, cz = 0; const n = w.p.length / 2;
+      for (let i = 0; i < w.p.length; i += 2) { cx += w.p[i]; cz += w.p[i + 1]; }
+      cx /= n; cz /= n;
+      let r = 0; for (let i = 0; i < w.p.length; i += 2) r = Math.max(r, Math.hypot(w.p[i] - cx, w.p[i + 1] - cz));
+      if (r < 60) S.poza = { c: [r1(cx), r1(cz)], r: r1(r) };
+    }
+  }
   // el pueblo de Santay (la comuna de la isla, al norte) y San Francisco: puntos de OSM
   S.pueblos = [];
   for (const n of nodes.values()) {
