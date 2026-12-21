@@ -407,7 +407,10 @@ export class NuevoSamb {
     const tower = (B, floors, wall, band, label, sub) => {
       const f = frame(B.p, B.f), y = this.low(B.p), H = floors * 3.9;
       addPrism(b, this.h.ccw(B.p), y - 0.3, y + H, wall, '#9aa0a4');
-      f.box(b, 0, 0, y + H, f.L + 0.6, 1.2, f.D + 0.6, band);
+      // la cornisa de color alrededor de la azotea (solo el borde)
+      f.box(b, 0, f.D / 2, y + H, f.L + 0.6, 1.2, 0.8, band);
+      f.box(b, 0, -f.D / 2, y + H, f.L + 0.6, 1.2, 0.8, band);
+      for (const s of [-1, 1]) f.box(b, s * f.L / 2, 0, y + H, 0.8, 1.2, f.D + 0.6, band);
       // el cuarto de máquinas en la azotea
       f.box(b, f.L * 0.2, 0, y + H + 1.2, f.L * 0.3, 2.6, f.D * 0.35, '#c9cdd0');
       if (label) g.add(this.h.put(this.h.sign(label, Math.min(f.L * 0.6, 22), 2.0, { bg: band, fg: '#ffffff', sub }), ...this.at(f, 0, f.D / 2 + 0.35, y + H - 2.4), f.nx, f.nz));

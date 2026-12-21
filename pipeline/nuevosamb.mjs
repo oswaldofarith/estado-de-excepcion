@@ -287,8 +287,8 @@ export function nuevosamb({ ways, nodes, proj, wayRing, flat, centroid, pointInR
     // el parqueo junto a la casa club
     lot('countryclub', ringF(CLUB.parqueo));
     // ?en=: frente a la casa club, en la calle de adentro
-    // (al borde del parqueo, mirando la entrada de la casa club)
-    S.spots.countryclub = PF(846, 256).map(r1);
+    // (en la calle de adentro, a unos 25 m al norte de la casa club, mirándola)
+    S.spots.countryclub = PF(865, 225).map(r1);
     S.club = G;
     S.aprox.push('country club: el campo, los lagos, los greens y los edificios');
   }
@@ -352,8 +352,8 @@ export function nuevosamb({ ways, nodes, proj, wayRing, flat, centroid, pointInR
       const r = rect(x - fx * (HOSP.D / 2 + 22), z - fz * (HOSP.D / 2 + 22), HOSP.L * 0.9, 34, fx, fz);
       if (!crossesRoad(r, 1) && !(O && O.r.some(([a, b]) => pointInRing(a, b, r)))) lot('hospital', r);
       else S.notes.push('hospital: el parqueo choca con una calle o la torre');
-      // en la vereda frente a la entrada, entre el hospital y el bulevar (no en el parterre)
-      for (const k of ['hospitalsantiago', 'santiagodelnuevosamborondon', 'santiagonuevosamborondon', 'nuevosamborondon']) S.spots[k] = [r1(x + fx * (HOSP.D / 2 + 5)), r1(z + fz * (HOSP.D / 2 + 5))];
+      // en la calzada del bulevar frente a la entrada (no en el parterre), para ver el edificio entero
+      for (const k of ['hospitalsantiago', 'santiagodelnuevosamborondon', 'santiagonuevosamborondon', 'nuevosamborondon']) S.spots[k] = [r1(x + fx * (HOSP.D / 2 + 14)), r1(z + fz * (HOSP.D / 2 + 14))];
     }
     spotAt(['hombrerenacido', 'monumentohombrerenacido', 'renacido'], T.renacido.x + T.renacido.r + 10, T.renacido.z, 60);
     S.santiago = T;
