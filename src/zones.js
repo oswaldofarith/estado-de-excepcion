@@ -29,6 +29,9 @@ const inLaJoya = (x, z) => x > -5180 && x < -1050 && z > -19990 && z < -15000;
 // Villa Club, Casa Laguna, Vistana y sus vecinas, de Natura a Casole (pipeline/villaclub.mjs): también clase media,
 // salvo Matices y Casole
 const inVillaClub = (x, z) => x > -2950 && x < 1500 && z > -18990 && z < -13900;
+// la vía a Salitre y el norte de Samborondón hasta el peaje y el PAN (pipeline/sambonorte.mjs): clase media, salvo
+// las de nombre en RE_ALTO
+const inSamboNorte = (x, z) => x > 1500 && x < 10500 && z > -19300 && z < -14100;
 const tierCache = new Map();
 export function tierOf(name, x, z, zone = zoneOf(name)) {
   if (zone === 'centro') return 'centro';
@@ -37,6 +40,7 @@ export function tierOf(name, x, z, zone = zoneOf(name)) {
   if (inLaAurora(x, z)) return 'medio';
   if (inLaJoya(x, z)) return name && RE_ALTO.test(name) ? 'alto' : 'medio';
   if (inVillaClub(x, z)) return name && RE_ALTO.test(name) ? 'alto' : 'medio';
+  if (inSamboNorte(x, z)) return name && RE_ALTO.test(name) ? 'alto' : 'medio';
   if (!name) return 'mixto';
   let t = tierCache.get(name);
   if (!t) { t = RE_ALTO.test(name) ? 'alto' : zone === 'norte' ? 'medio' : 'mixto'; tierCache.set(name, t); }

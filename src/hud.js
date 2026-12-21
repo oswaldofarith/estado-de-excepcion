@@ -286,6 +286,11 @@ const ZONES = [
   // la vía a Samborondón: El Batán, Ciudad Celeste e Isla Celeste
   ['Vía a Samborondón', -2.0980, -79.8730, 520], ['El Batán', -2.0745, -79.8710, 420],
   ['Ciudad Celeste', -2.0745, -79.8520, 650], ['Isla Celeste', -2.0795, -79.8370, 400],
+  // el norte de Samborondón hasta los límites del mapa (pipeline/sambonorte.mjs)
+  ['Vía a Salitre', -2.0400, -79.8680, 900], ['Málaga (vía a Salitre)', -2.0250, -79.8685, 380],
+  ['Vía a Samborondón km 13', -2.0395, -79.8520, 600], ['Barranca', -2.0520, -79.8380, 520],
+  ['Redondel de Samborondón', -2.0368, -79.8315, 260], ['Vía al PAN', -2.0420, -79.8180, 600],
+  ['Puente Alterno Norte', -2.0446, -79.8044, 330],
   // la Perimetral norte y la vía a Daule, donde OSM no tiene contorno del barrio
   ['La Prosperina', -2.1391, -79.9395, 450], ['La Florida', -2.1265, -79.9330, 420], ['Pancho Jácome', -2.1309, -79.9455, 420],
   ['El Fortín', -2.1146, -79.9528, 480], ['Entrada de la 8', -2.1198, -79.9497, 220], ['Montebello', -2.0866, -79.9425, 420],

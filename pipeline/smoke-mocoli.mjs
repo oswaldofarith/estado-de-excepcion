@@ -76,7 +76,7 @@ for (const low of [false, true]) {
   if (sinEntrada > (S.etapas || []).length * 0.15) { console.error('demasiadas sin entrada:', sinEntrada); bad++; }
   const want = ['islamocoli', 'mocoli', 'puentemocoli'];
   for (const [k, en] of [['golf', 'golfmocoli'], ['redondel', 'redondelmocoli'], ['feria', 'feriamocoli'], ['sub', 'subestacionmocoli']]) if (S[k]) want.push(en);
-  for (const e of S.etapas || []) { const k = e.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); want.push(k.endsWith('mocoli') ? k : k + (e.u === 'isla' ? 'mocoli' : 'samborondon')); }
+  for (const e of S.etapas || []) { const k = e.n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); want.push(k.endsWith('mocoli') ? k : k + (e.u === 'isla' ? 'mocoli' : e.u === 'salitre' ? 'salitre' : 'samborondon')); }
   for (const k of want) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
   // al llegar con ?en= no se cae dentro de un edificio, de un sólido ni en el agua
   let dentro = 0;

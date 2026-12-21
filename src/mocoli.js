@@ -62,7 +62,8 @@ export class Mocoli {
     // ---------- las urbanizaciones: muro, portadas, áreas comunes y casa club ----------
     for (const e of S.etapas) {
       const isla = e.u === 'isla', pal = isla ? ISLA : VIA;
-      const st = { ...pal[hash(e.key) % pal.length], urb: isla ? 'ISLA MOCOLÍ' : 'SAMBORONDÓN' };
+      const salitre = e.u === 'salitre';
+      const st = { ...pal[hash(e.key) % pal.length], urb: isla ? 'ISLA MOCOLÍ' : salitre ? 'VÍA A SALITRE' : 'SAMBORONDÓN' };
       for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
       const gs = gatesOf.get(e.key) || [];
       for (const G of gs) {
@@ -72,7 +73,7 @@ export class Mocoli {
       }
       const club = clubOf.get(e.key), areas = areasOf.get(e.key) || [];
       const torres = /torre|tower|edificio/i.test(e.n);
-      const donde = isla ? 'en la Isla Mocolí (Samborondón)' : 'en la vía a Samborondón';
+      const donde = isla ? 'en la Isla Mocolí (Samborondón)' : salitre ? 'en la vía a Salitre' : 'en la vía a Samborondón';
       const calles = e.inv
         ? 'En OpenStreetMap todavía no tiene calles: las suyas son trazadas a mano dentro del muro.'
         : !e.calles ? 'En OpenStreetMap no tiene calles adentro.'
@@ -87,7 +88,7 @@ export class Mocoli {
       info(e.key, name, `${e.n}, urbanización cerrada ${donde}. ${calles}${extra}${AP}`, e.c[0], e.c[1], Math.min(e.r, 500), { short: e.n, big: e.r > 180 });
       const s = slug(e.n), start = (Array.isArray(U[e.key]) && U[e.key]) || (S.spots && S.spots[e.key]) || e.c;
       // la clave corta para la que no choca con otra urbanización de la ciudad, y siempre la que dice dónde está
-      pos([s.endsWith('mocoli') ? s : s + (isla ? 'mocoli' : 'samborondon'), s], start);
+      pos([s.endsWith('mocoli') ? s : s + (isla ? 'mocoli' : salitre ? 'salitre' : 'samborondon'), s], start);
       north.site(e.key, e.c[0], e.c[1], e.r, () => this.etapa({ ...e, n: e.n.toUpperCase() }, gs, st));
       if (club) this.solidOnce(e.key + '-club', club.p);
       if (club || areas.length) {

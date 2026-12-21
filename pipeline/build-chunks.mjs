@@ -32,6 +32,7 @@ import { viadaule, viadauleRings, viadauleNoFill, laRoca, vdNewArea, CS_BOX } fr
 import { duran, duranNoFill, duranLow, duranRoofed } from './duran.mjs';
 import { sauces9Fill, inSauces9 } from './sauces9.mjs';
 import { mocoli, mocoliRings, mocoliNoFill, mocoliHouses } from './mocoli.mjs';
+import { sambonorte, SN_SKIP_BUILDINGS } from './sambonorte.mjs';
 import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
 import { noroeste, noroesteFill } from './noroeste.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
@@ -597,6 +598,8 @@ function addBuilding(id, t, ring) {
   if (!inBox(cx, cz) || !keep(cx, cz)) return;
   const LM = LANDMARKS[id];
   if (!LM && underLandmark(cx, cz)) return;
+  // la cubierta del peaje de Samborondón la dibuja src/sambonorte.js (OSM la tiene como edificio sobre los carriles)
+  if (SN_SKIP_BUILDINGS.has(id)) return;
   const R = rng(id);
   const penas = nearPenas(cx, cz);
   let h = parseH(t.height);
@@ -1858,6 +1861,13 @@ for (const e of places.mocoli.etapas) if (mocoliSynth.some((q) => q.name === e.n
 {
   const M = places.mocoli;
   console.log(`Mocolí y la vía a Samborondón: ${M.etapas.length} urbanizaciones (${M.isla} en la isla), ${M.gates.length} entradas, ${M.wallLen} m de muro; áreas comunes ${M.areas.length}, casas club ${M.clubs.length}; golf ${M.golf ? M.golf.greens.length + ' greens' + (M.golf.club ? ' con casa club' : '') : 'no'}; redondel ${M.redondel ? 'sí' : 'no'}; puente ${M.puente ? M.puente.L + ' m' : 'no'}; feria ${M.feria ? 'sí' : 'no'}; torres ${M.towers.map((t) => t.key).join(',') || 'ninguna'}; tapados ${M.hide.length} — ${M.notes.join('; ')}`);
+}
+// el norte de Samborondón hasta los límites del mapa: los peajes de Samborondón y del PAN, el redondel, el Puente
+// Alterno Norte, la ECOTEC, el CC Plaza Málaga, los parqueaderos y los lugares conocidos (pipeline/sambonorte.mjs)
+places.sambonorte = sambonorte({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+{
+  const N = places.sambonorte;
+  console.log(`Norte de Samborondón: peajes ${N.peajes.map((p) => p.key + ' (' + p.lanes.length + ' carriles)').join(', ') || 'ninguno'}; redondel ${N.redondel ? 'sí' : 'no'}; PAN ${N.pan ? N.pan.L + ' m' : 'no'}; ECOTEC ${N.ecotec ? 'sí' : 'no'}; Plaza Málaga ${N.malaga ? (N.malaga.osm ? 'con edificios de OSM' : 'edificio aproximado') : 'no'}; parqueaderos ${N.parking.length} (${N.parking.reduce((s, p) => s + p.s.length, 0)} puestos); lugares ${Object.keys(N.lugares).length}; spots ${Object.keys(N.spots).join(',')}; tapados ${N.hide.length}; aprox ${N.aprox.join(', ')}${N.notes.length ? ' — ' + N.notes.join('; ') : ''}`);
 }
 places.duran = duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 {

@@ -31,8 +31,8 @@ const cen = (r) => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]
 const area = (r) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return Math.abs(a) / 2; };
 export const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-// nombre de OSM → [urbanización, nombre de la etapa]
-function pick(name) {
+// nombre de OSM → [urbanización, nombre de la etapa] (pipeline/mocoli.mjs lo usa para no repetir sus muros)
+export function pick(name) {
   let m;
   if (/^(?:Urbanizaci[oó]n )?Villa Club$/i.test(name)) return ['vc', 'Villa Club'];
   if ((m = name.match(/^(.+?)\s*-\s*(?:Urb\.\s*)?Villa Club$/i))) return ['vc', m[1]];

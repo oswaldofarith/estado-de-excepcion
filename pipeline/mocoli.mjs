@@ -11,6 +11,7 @@
 // mocoliNoFill para que el relleno no ponga casas en el golf, los parques ni las canchas, mocoliHouses para que el
 // relleno dentro de los muros sean casas de urbanización, y mocoli al final (places.mocoli).
 import { ORIGIN } from './config.mjs';
+import { pick as villaclubPick } from './villaclub.mjs';
 
 // la zona: La Puntilla y Entre Ríos, la franja de la vía hasta el km 8 y la Isla Mocolí (lat/lon)
 export const MOCOLI_ZONES = [
@@ -20,16 +21,23 @@ export const MOCOLI_ZONES = [
   // la isla, que antes quedaba fuera del mapa salvo su orilla oeste (KEEP en config.mjs)
   { south: -2.1185, west: -79.8700, north: -2.0895, east: -79.8520 },
   { south: -2.0895, west: -79.8665, north: -2.0855, east: -79.8600 },
+  // los límites del norte (pipeline/sambonorte.mjs): la vía a Salitre de Estancias del Río y Parque Norte hasta Málaga 2
+  // (sin Lógare ni Savali, que quedan al norte del límite), con La Gran Vittoria, Piamonte, Vilanova, Milán, Napoli y
+  // Cataluña del lado de La Aurora; las de Villa Club (Sambo City, Matices, Casole) siguen en pipeline/villaclub.mjs
+  { south: -2.0640, west: -79.8850, north: -2.0185, east: -79.8560 },
 ];
+// la vía a Salitre (para el letrero y la descripción): lo de esa zona al norte de Celeste
+const SALITRE = { south: -2.0640, west: -79.8850, north: -2.0185, east: -79.8560 };
 // la isla (para el nombre de la urbanización y los colores)
 const ISLA = { south: -2.1185, west: -79.8686, north: -2.0900, east: -79.8530 };
 
 const KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180), KZ = 110574;
 const P = (lat, lon) => [(lon - ORIGIN.lon) * KX, (ORIGIN.lat - lat) * KZ];
 const box = (b) => { const [x0, z0] = P(b.north, b.west), [x1, z1] = P(b.south, b.east); return { x0, z0, x1, z1 }; };
-const ZB = MOCOLI_ZONES.map(box), IB = box(ISLA);
+const ZB = MOCOLI_ZONES.map(box), IB = box(ISLA), SB = box(SALITRE);
 export const inMocoli = (x, z) => ZB.some((b) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1);
 const inIsla = (x, z) => x >= IB.x0 && x <= IB.x1 && z >= IB.z0 && z <= IB.z1;
+const inSalitre = (x, z) => x >= SB.x0 && x <= SB.x1 && z >= SB.z0 && z <= SB.z1;
 const closed = (w) => w && w.nodes && w.nodes.length > 3 && w.nodes[0] === w.nodes[w.nodes.length - 1];
 const cen = (r) => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } return [x / r.length, z / r.length]; };
 const area = (r) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return Math.abs(a) / 2; };
@@ -38,7 +46,11 @@ const RESID = (t) => t.barrier === 'wall' || t.landuse === 'residential' || t.pl
 // nombres que no son urbanizaciones (barrios de Guayaquil al otro lado del Daule y de Durán al otro lado del Babahoyo)
 const NOT = /^(Ciudadela La FAE|Ciudadela Santa Leonor|Urbanizaci[oó]n R[ií]o Guayas|Cdla\.|Ejemplo)/i;
 // el nombre que va en el letrero: sin «Urbanización», «Conjunto Residencial» ni «Ciudadela»
-export const shortName = (n) => n.replace(/^(Urbanizaci[oó]n|Urb\.|Conjunto Residencial|Ciudadela|Condominios?\s*-?)\s+/i, '').trim();
+// (y sin el guion que a veces queda delante, «Urbanización - Recreo»), con la primera letra en mayúscula
+export const shortName = (n) => {
+  const s = n.replace(/^(Urbanizaci[oó]n|Urb\.|Conjunto Residencial|Ciudadela|Condominios?\s*-?)\s+/i, '').replace(/^[\s\-–]+/, '').trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 
 // los contornos con muro (para aurora() y auroraStreets())
 export function mocoliRings({ ways, wayRing }) {
@@ -46,7 +58,7 @@ export function mocoliRings({ ways, wayRing }) {
   for (const w of ways.values()) {
     if (!w.tags || !closed(w) || !w.tags.name || !RESID(w.tags)) continue;
     const t = w.tags;
-    if (t.landuse === 'retail' || t.landuse === 'commercial' || t.amenity || t.building || NOT.test(t.name)) continue;
+    if (t.landuse === 'retail' || t.landuse === 'commercial' || t.amenity || t.building || NOT.test(t.name) || villaclubPick(t.name)) continue;
     const ring = wayRing(w);
     if (!ring || ring.length < 3) continue;
     const [cx, cz] = cen(ring);
@@ -55,7 +67,7 @@ export function mocoliRings({ ways, wayRing }) {
     // los condominios chicos (un edificio, unas pocas casas) no llevan muro propio
     if (a < 2500) continue;
     const name = shortName(t.name);
-    out.push({ key: 'mo-' + slug(name), name, urb: inIsla(cx, cz) ? 'isla' : 'via', id: w.id, wall: t.barrier === 'wall', ring, a, full: t.name });
+    out.push({ key: 'mo-' + slug(name), name, urb: inIsla(cx, cz) ? 'isla' : inSalitre(cx, cz) ? 'salitre' : 'via', id: w.id, wall: t.barrier === 'wall', ring, a, full: t.name });
   }
   // dos contornos con el mismo nombre: cada uno con su clave
   out.sort((p, q) => q.a - p.a);

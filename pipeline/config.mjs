@@ -28,7 +28,8 @@
 // la estación del tren, el centro con el Municipio y sus mercados, el malecón, Primavera II, Abel Gilbert y la Aerovía,
 // al noreste la vía a Samborondón desde La Puntilla hasta el km 10, con sus urbanizaciones y la Isla Mocolí, con El Batán y Ciudad Celeste (el Buijo,
 // sus plazas y colegios, el parque Bicentenario, Jardines de Parque Magno e Isla Celeste con Estribor y Babor
-// a orillas del Babahoyo),
+// a orillas del Babahoyo), y más al norte hasta los límites del mapa: la vía a Salitre hasta Málaga, la vía a Samborondón
+// hasta su peaje y la vía al PAN con el Puente Alterno Norte y su peaje,
 // al noroeste la Perimetral norte de la Prosperina a Pascuales: La Florida, Pancho Jácome, El Fortín con su mall,
 // la Entrada de la 8 (Av. Casuarina), Montebello, Bastión Popular y la zona industrial de la vía a Daule, hasta
 // Pascuales y el puente Vicente Rocafuerte, donde se une con la Narcisa de Jesús y la Francisco de Orellana,
@@ -168,6 +169,14 @@ export const KEEP = [
   // El Batán y Ciudad Celeste (km 9 a 11): el Buijo, Plaza Batán, La Piazza, Plaza Celeste, el parque
   // Bicentenario, los colegios, Jardines de Parque Magno e Isla Celeste con Estribor y Babor, hasta el Babahoyo
   { south: -2.0860, west: -79.8800, north: -2.0630, east: -79.8250 },
+  // los límites del mapa por el norte de Samborondón (pipeline/sambonorte.mjs): la vía a Salitre de La Aurora a las
+  // urbanizaciones Málaga 1 y 2 con sus vecinas (Parque Norte, La Delicia, Bonaterra, Castilla, Mallorca, Compostela)
+  // y el CC Plaza Málaga; la vía Samborondón con la ECOTEC hasta el redondel y el peaje de Samborondón, Barranca, y la
+  // vía al PAN con el Puente Alterno Norte sobre el Babahoyo hasta su peaje
+  { south: -2.0630, west: -79.8690, north: -2.0175, east: -79.8520 },
+  { south: -2.0200, west: -79.8780, north: -2.0175, east: -79.8690 },
+  { south: -2.0630, west: -79.8520, north: -2.0300, east: -79.8240 },
+  { south: -2.0500, west: -79.8240, north: -2.0380, east: -79.7930 },
   // la Isla Mocolí entera (pipeline/mocoli.mjs): sus urbanizaciones (L'Isola, Sotavento, Arrecife, Ensenada, Barlovento,
   // Pacífica, Puerto Mocolí, Blue Bay, Isla del Río, Península, Sotileza, Mónaco, Dubái, Apolo y El Parque), el Mocolí
   // Golf Club, el redondel, la Feria Gastronómica y la subestación, hasta la orilla del Babahoyo

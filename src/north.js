@@ -44,6 +44,7 @@ import { Duran } from './duran.js';
 import { Mocoli } from './mocoli.js';
 import { Noroeste } from './noroeste.js';
 import { Santay } from './santay.js';
+import { SamboNorte } from './sambonorte.js';
 import { Custodia } from './custodia.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -374,6 +375,10 @@ export class North {
     // el contingente militar del Malecón frente al edificio del Banco del Litoral: camionetas, barreras, conos y soldados
     // en el carril de la acera, que queda cerrado para el tráfico (custodia.js). Al final, para no cambiar claves.
     this.custodia = new Custodia(this, { sign, put, ccw });
+    // el norte de Samborondón hasta los límites del mapa: los peajes de Samborondón y del PAN, el redondel, el Puente
+    // Alterno Norte, la ECOTEC, el CC Plaza Málaga, los parqueaderos con carros y los lugares de la vía a Salitre
+    // (sambonorte.js). Al final, para no cambiar claves.
+    this.sambonorte = new SamboNorte(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
