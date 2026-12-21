@@ -1,0 +1,228 @@
+{
+ "_": "Modelos 3D de carros con licencia libre que usa el juego de cerca (pipeline/car3d.mjs). file: el GLB original, bajado de Sketchfab (no va en el repositorio). roles: expresión (sobre material | malla | nodo) → papel para las piezas que la regla general no adivina. colorRoles: papel por color y lugar (hex, tol, role, where front/rear, ymin/ymax en metros). yaw: grados para girarlo si la trompa no queda hacia +X. tris: triángulos que quedan.",
+ "cars": [
+  {
+   "id": "m_deepal_s05",
+   "file": "/mnt/project-files/carros3d/originales/deepal_s05.glb",
+   "L": 4.62,
+   "tris": 14000,
+   "title": "Deepal S05 (hecho para el juego a partir de fotos)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": "",
+   "noAutoLights": true,
+   "keepLogos": true,
+   "noAutoPaint": true,
+   "simpErr": 0.006
+  },
+  {
+   "id": "m_chevrolet_aveo",
+   "file": "/mnt/project-files/carros3d/originales/aveo.glb",
+   "L": 4.31,
+   "tris": 11000,
+   "title": "Chevrolet Aveo MK2 2007-2012",
+   "author": "DEMON_SCARY1235",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/chevrolet-aveo-mk2-2007-2012-e4a7bfb102e84e10b6abb8c83bd6f911",
+   "roles": {
+    "am5eunew1 \\|": "paint",
+    "indicator": "other",
+    "mirror": "chrome",
+    "underbody": "dark"
+   },
+   "wheelSource": "tire_01a",
+   "W": 1.73,
+   "H": 1.49,
+   "wheelFrac": 0.45,
+   "colorRoles": [
+    {
+     "role": "dark",
+     "lmin": 0.75,
+     "sat": 0.08,
+     "ymax": 0.75,
+     "set": "#1c1d1f",
+     "from": [
+      "none",
+      "other",
+      "dark"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_chevrolet_spark",
+   "file": "/mnt/project-files/carros3d/originales/spark.glb",
+   "L": 3.64,
+   "tris": 11000,
+   "title": "Chevrolet Spark MK3 2009-2022",
+   "author": "DEMON_SCARY1235",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/chevrolet-spark-mk3-2009-2022-131573e2229e47e7ac626328bebb1848",
+   "roles": {
+    "am5eunew1 \\|": "paint",
+    "indicator": "other",
+    "mirror": "chrome",
+    "underbody": "dark"
+   },
+   "wheelSource": "tire_01a",
+   "W": 1.6,
+   "H": 1.52,
+   "wheelFrac": 0.45,
+   "colorRoles": [
+    {
+     "role": "dark",
+     "lmin": 0.75,
+     "sat": 0.08,
+     "ymax": 0.75,
+     "set": "#1c1d1f",
+     "from": [
+      "none",
+      "other",
+      "dark"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_kia_picanto",
+   "file": "/mnt/project-files/carros3d/originales/picanto.glb",
+   "L": 3.6,
+   "tris": 6000,
+   "title": "2017 Kia Picanto (Low Poly)",
+   "author": "BMW'S Lost Proxy",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/2017-kia-picanto-low-poly-8bc26508a885431f82c3e862bf53310e",
+   "noAutoPaint": true,
+   "colorRoles": [
+    {
+     "lmax": 0.42,
+     "ymin": 0.92,
+     "role": "glass"
+    },
+    {
+     "where": "rear",
+     "x": 0.42,
+     "zmax": 0.3,
+     "ymin": 0.55,
+     "ymax": 1.0,
+     "lmin": 0.25,
+     "role": "paint",
+     "from": [
+      "none",
+      "other",
+      "paint"
+     ]
+    },
+    {
+     "where": "front",
+     "x": 0.42,
+     "zmax": 0.2,
+     "ymin": 0.5,
+     "ymax": 0.75,
+     "role": "dark",
+     "from": [
+      "none",
+      "other"
+     ],
+     "set": "#1a1b1c"
+    },
+    {
+     "where": "front",
+     "x": 0.42,
+     "zmax": 0.3,
+     "ymin": 0.2,
+     "ymax": 0.5,
+     "role": "dark",
+     "from": [
+      "none",
+      "other"
+     ],
+     "set": "#1a1b1c"
+    },
+    {
+     "where": "rear",
+     "x": 0.42,
+     "zmax": 0.3,
+     "ymin": 0.2,
+     "ymax": 0.55,
+     "role": "dark",
+     "from": [
+      "none",
+      "other"
+     ],
+     "set": "#1a1b1c"
+    },
+    {
+     "lmin": 0.3,
+     "sat": 0.1,
+     "ymin": 0.25,
+     "role": "paint"
+    }
+   ],
+   "subdiv": 3
+  },
+  {
+   "id": "m_hyundai_tucson",
+   "file": "/mnt/project-files/carros3d/originales/tucson.glb",
+   "L": 4.63,
+   "tris": 11000,
+   "title": "2015 Hyundai Tucson",
+   "author": "razor24",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589"
+  },
+  {
+   "id": "m_kia_sonet",
+   "file": "/mnt/project-files/carros3d/originales/sonet.glb",
+   "L": 4.12,
+   "tris": 11000,
+   "title": "Kia Sonet 2023",
+   "author": "UZBEK 3D",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/kia-sonet-2023-2404c3131b7e439ebb41d0d664044f15",
+   "roles": {
+    "^leather12\\.005 \\|": "paint"
+   },
+   "noAutoPaint": true
+  },
+  {
+   "id": "m_toyota_hilux",
+   "file": "/mnt/project-files/carros3d/originales/hilux.glb",
+   "L": 5.33,
+   "tris": 7000,
+   "title": "Toyota Hilux Low Poly",
+   "author": "sebodeweb",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc"
+  },
+  {
+   "id": "m_chery_tiggo_2_pro",
+   "file": "/mnt/project-files/carros3d/originales/tiggo2x.glb",
+   "L": 4.2,
+   "tris": 11000,
+   "title": "CHERY TIGGO 2X 2020",
+   "author": "GARAGISTA",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/chery-tiggo-2x-2020-96b2778d188b457d839137ebe02871a5",
+   "keepHidden": true
+  },
+  {
+   "id": "m_chevrolet_tracker",
+   "file": "/mnt/project-files/carros3d/originales/tracker.glb",
+   "L": 4.27,
+   "tris": 11000,
+   "title": "Chevrolet Tracker_RS",
+   "author": "UZBEK 3D",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/chevrolet-tracker-rs-1db339b60b9c4bda94b6a83f934acc21",
+   "colorRoles": [
+    {
+     "role": "glass",
+     "hex": "#160d0d",
+     "tol": 0.06,
+     "ymin": 0.85
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+// Carros detallados de cerca: modelos 3D de carros reales con licencia libre (pipeline/carros3d.json, convertidos
+// por pipeline/car3d.mjs a public/carros3d/<id>.json). Cada uno se baja solo cuando un carro de ese modelo se acerca
+// al jugador, así la portada no espera. Mientras no llega, o lejos, se ve el carro de siempre (carbody.js).
+//
+// Un modelo trae: la carrocería en una sola malla con colores por vértice (la pintura marcada para cambiar de color),
+// las luces de adelante y de atrás aparte (para que brillen de noche y se rompan al chocar, igual que antes) y una
+// rueda que se copia en las cuatro posiciones y gira con el carro. Con la misma convención que carbody.js: largo en
+// X con la trompa hacia +X, alto en Y desde el suelo, ancho en Z. Sin texturas: los logos no pasan.
+import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { matCar } from './carpaint.js';
+
+const BASE = './carros3d/';
+const GLOSS = [0.35, 1, 1, 0.7, 0.15, 0.03, 0.55, 0.2, 0.5, 0.5]; // por código de papel (car3d.mjs CODE)
+const PAINT = 1, GLASS = 2;
+
+let index = null; // id → créditos
+const state = new Map(); // id → 'loading' | datos decodificados | 'none'
+let enabled = true;
+
+export function setDetailedCars(on) { enabled = !!on; }
+export function detailedCarsOn() { return enabled; }
+
+// la lista de modelos (pequeña); se pide una vez al empezar a manejar cerca de carros
+export function loadIndex() {
+  if (index) return index instanceof Promise ? null : index;
+  index = fetch(BASE + 'index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []).then((list) => {
+    index = new Map(list.map((e) => [e.id, e]));
+    return index;
+  });
+  return null;
+}
+export function carCredits() { return index instanceof Map ? [...index.values()] : []; }
+export function hasDetail(id) { return index instanceof Map && index.has(id); }
+
+// pide el modelo si hace falta; devuelve los datos cuando ya están
+export function detailFor(id) {
+  if (!enabled || !(index instanceof Map) || !index.has(id)) return null;
+  const s = state.get(id);
+  if (s && s !== 'loading' && s !== 'none') return s;
+  if (!s) {
+    state.set(id, 'loading');
+    Promise.all([fetch(BASE + id + '.json').then((r) => (r.ok ? r.json() : null)), MeshoptDecoder.ready])
+      .then(([j]) => state.set(id, j ? decode(j) : 'none'))
+      .catch(() => state.set(id, 'none'));
+  }
+  return null;
+}
+
+function b64(s) {
+  const bin = atob(s), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+const s2l = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+function decodePart(p) {
+  const n = p.nv;
+  const q = new Uint16Array(n * 4), nr = new Int8Array(n * 4), col = new Uint8Array(n * 4), idx = new Uint16Array(p.ni);
+  MeshoptDecoder.decodeVertexBuffer(new Uint8Array(q.buffer), n, 8, b64(p.pos));
+  MeshoptDecoder.decodeVertexBuffer(new Uint8Array(nr.buffer), n, 4, b64(p.nrm));
+  MeshoptDecoder.decodeVertexBuffer(col, n, 4, b64(p.col));
+  MeshoptDecoder.decodeIndexBuffer(new Uint8Array(idx.buffer), p.ni, 2, b64(p.idx));
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) {
+    pos[i * 3 + a] = p.min[a] + (q[i * 4 + a] / 65535) * (p.max[a] - p.min[a]);
+    nrm[i * 3 + a] = nr[i * 4 + a] / 127;
+  }
+  return { n, pos, nrm, col, idx };
+}
+function decode(j) {
+  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, parts: {} };
+  for (const [k, p] of Object.entries(j.parts)) d.parts[k] = decodePart(p);
+  // altura del techo en el medio (para el letrero del taxi)
+  const b = d.parts.body;
+  let top = 0;
+  if (b) for (let i = 0; i < b.n; i++) if (Math.abs(b.pos[i * 3]) < 0.5 && Math.abs(b.pos[i * 3 + 2]) < 0.35) top = Math.max(top, b.pos[i * 3 + 1]);
+  d.roof = top || j.H;
+  return d;
+}
+
+const _c = new THREE.Color();
+// geometría con colores lineales y brillo (como la que arma carbody.js); paint = color de la pintura o null
+function geo(part, paint) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(part.pos.slice(), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(part.nrm, 3));
+  const n = part.n, C = new Float32Array(n * 3), G = new Float32Array(n);
+  const pc = paint ? _c.set(paint).clone() : null; // THREE.Color.set con hex queda lineal
+  const dark = pc ? pc.r * 0.3 + pc.g * 0.59 + pc.b * 0.11 < 0.01 : false;
+  for (let i = 0; i < n; i++) {
+    const code = part.col[i * 4 + 3];
+    if (code === PAINT && pc) { C[i * 3] = pc.r; C[i * 3 + 1] = pc.g; C[i * 3 + 2] = pc.b; G[i] = dark ? 1.15 : 1; }
+    else {
+      for (let a = 0; a < 3; a++) C[i * 3 + a] = s2l(part.col[i * 4 + a] / 255);
+      G[i] = GLOSS[code] ?? 0.35;
+    }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  g.setAttribute('gloss', new THREE.BufferAttribute(G, 1));
+  g.setIndex(new THREE.BufferAttribute(part.idx, 1));
+  g.computeBoundingSphere();
+  return g;
+}
+
+// carrocería de cerca para un modelo y un color (la guarda carmodels.js junto a las otras)
+export function detailedBody(d, color, taxi) {
+  const g = geo(d.parts.body, color);
+  if (!taxi) return g;
+  // letrero del taxi en el techo, como el de carbody.js
+  const sign = new THREE.BoxGeometry(0.42, 0.18, 0.85).toNonIndexed();
+  sign.translate(-0.1, d.roof + 0.1, 0);
+  const n = sign.attributes.position.count;
+  const C = new Float32Array(n * 3).fill(1), G = new Float32Array(n).fill(0.3);
+  sign.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  sign.setAttribute('gloss', new THREE.BufferAttribute(G, 1));
+  sign.deleteAttribute('uv');
+  return mergeTwo(g, sign);
+}
+function mergeTwo(a, b) {
+  const out = new THREE.BufferGeometry();
+  const na = a.attributes.position.count, nb = b.attributes.position.count;
+  for (const k of ['position', 'normal', 'color', 'gloss']) {
+    const s = a.attributes[k].itemSize, arr = new Float32Array((na + nb) * s);
+    arr.set(a.attributes[k].array, 0); arr.set(b.attributes[k].array, na * s);
+    out.setAttribute(k, new THREE.BufferAttribute(arr, s));
+  }
+  const ia = a.index.array, I = new Uint32Array(ia.length + nb);
+  I.set(ia, 0);
+  for (let i = 0; i < nb; i++) I[ia.length + i] = na + i;
+  out.setIndex(new THREE.BufferAttribute(I, 1));
+  out.computeBoundingSphere();
+  return out;
+}
+
+// luces y rueda: una por modelo
+const shared = new Map();
+export function detailedShared(d) {
+  let s = shared.get(d.id);
+  if (s) return s;
+  const plain = (p) => {
+    if (!p) return new THREE.BufferGeometry();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p.pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3));
+    g.setIndex(new THREE.BufferAttribute(p.idx, 1));
+    g.computeBoundingSphere();
+    return g;
+  };
+  s = { f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33 };
+  shared.set(d.id, s);
+  return s;
+}
+
+// ruedas sueltas: se agregan al pasar a la versión de cerca y se quitan al alejarse
+export function attachWheels(body, s) {
+  if (body.userData.wheels || !s.wheel) return;
+  const ws = [];
+  s.wpos.forEach((p, q) => {
+    const w = new THREE.Mesh(s.wheel, matCar);
+    w.position.set(p[0], p[1], p[2]);
+    // las del lado derecho (z negativo) son la misma rueda en espejo
+    if (q === 1 || q === 3) w.scale.z = -1;
+    w.castShadow = false;
+    w.userData.front = q < 2;
+    body.add(w);
+    ws.push(w);
+  });
+  body.userData.wheels = ws;
+  body.userData.wheelR = s.r;
+  body.userData.spin = 0;
+}
+export function detachWheels(body) {
+  const ws = body.userData.wheels;
+  if (!ws) return;
+  for (const w of ws) body.remove(w);
+  body.userData.wheels = null;
+}
+// giro y dirección de las ruedas (actors.js, en cada cuadro)
+export function spinWheels(v, body) {
+  const ws = body.userData.wheels;
+  const now = performance.now();
+  const dt = Math.min(0.1, (now - (body.userData.wt || now)) / 1000);
+  body.userData.wt = now;
+  const sp = v.speed || 0;
+  body.userData.spin = (body.userData.spin - (sp * dt) / (body.userData.wheelR || 0.33)) % (Math.PI * 2);
+  const steer = -(v.steerVis || 0) * 0.45;
+  for (const w of ws) { w.rotation.z = body.userData.spin; w.rotation.y = w.userData.front ? steer : 0; }
+}

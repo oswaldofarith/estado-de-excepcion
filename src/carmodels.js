@@ -7,6 +7,7 @@ import { CAR_TYPES } from './actors.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedCarsOn } from './car3d.js';
 
 // silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina
 // L, W, H en metros; w peso (qué tan seguido se ve en la calle); e eléctrico; y híbrido; d diésel; v8
@@ -207,6 +208,7 @@ function makeModelMesh(type, rnd = Math.random) {
   let lg = lights.get(m.id);
   if (!lg) lights.set(m.id, (lg = buildCarLights(m)));
   mesh.add(new THREE.Mesh(lg.f, headMat), new THREE.Mesh(lg.b, tailMat));
+  mesh.userData.lampGeo = lg; // las luces del carro de siempre (car3d.js las cambia de cerca)
   let bg = beams.get(m.id);
   if (!bg) beams.set(m.id, (bg = beamGeo(m.L)));
   const beam = new THREE.Mesh(bg, beamMat);
@@ -236,10 +238,11 @@ export function releaseCarMesh(v) {
   const e = bodies.get(key);
   if (!e) return;
   e.n--;
-  if (e.n <= 0 && bodies.size > 48 && (body.geometry === e.g || body.geometry === e.gf)) {
+  if (e.n <= 0 && bodies.size > 48 && (body.geometry === e.g || body.geometry === e.gf || body.geometry === e.gd)) {
     bodies.delete(key);
     e.g.dispose();
     if (e.gf) e.gf.dispose();
+    if (e.gd) e.gd.dispose();
   }
 }
 // pintar un carro de otro color (gasolinera): cambia su carrocería por la compartida de ese color.
@@ -256,24 +259,74 @@ export function repaintCar(v, color) {
   body.geometry = e.g;
   body.userData.key = key;
   v.paint = color;
+  if (body.userData.level === 0) { body.userData.level = 1; setLevel(v, body, e, 0); }
   return true;
 }
-// Nivel de detalle: los carros a más de ~70 m del jugador usan su versión liviana (el mismo contorno,
-// sin parrilla, manillas ni rayos de los aros). Se revisa unas veces por segundo desde traffic.js.
-// Un carro abollado se queda con su geometría (la abolladura es una copia de la de cerca).
-const FAR_IN = 75, FAR_OUT = 65;
+// Nivel de detalle: de cerca (a menos de ~32 m) el modelo 3D detallado del carro real, si hay uno (car3d.js);
+// a media distancia el carro de siempre; a más de ~70 m su versión liviana (el mismo contorno, sin parrilla,
+// manillas ni rayos de los aros). Se revisa unas veces por segundo desde traffic.js. Un carro abollado se
+// queda con su geometría (la abolladura es una copia de la que tenía al chocar).
+const FAR_IN = 75, FAR_OUT = 65, NEAR_IN = 32, NEAR_OUT = 38;
+let nearMax = 12; // carros detallados a la vez (el del jugador siempre entra)
+export function setDetailBudget(n) { nearMax = n; }
+const _near = [];
 export function updateCarLods(vehicles, px, pz) {
+  const idx = detailedCarsOn() ? loadIndex() : null;
+  _near.length = 0;
   for (const v of vehicles) {
     const t = v.t, body = v.mesh && v.mesh.userData.body;
     if (!t || !t.model || !body || body.userData.dentGeo) continue;
     const e = bodies.get(body.userData.key);
     if (!e) continue;
     const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
-    const far = v.driver !== 'player' && (body.geometry === e.gf ? d > FAR_OUT : d > FAR_IN);
-    if (far) {
-      if (!e.gf) e.gf = buildCarBody(t.model, colorOfKey(body.userData.key, t), t.taxi, t.livery, true);
-      if (body.geometry !== e.gf) body.geometry = e.gf;
-    } else if (body.geometry !== e.g) body.geometry = e.g;
+    const lv = body.userData.level || 1;
+    let want = v.driver !== 'player' && (lv === 2 ? d > FAR_OUT : d > FAR_IN) ? 2 : 1;
+    if (want === 1 && idx && idx.has(t.model.id) && (v.driver === 'player' || d < (lv === 0 ? NEAR_OUT : NEAR_IN))) {
+      _near.push(v); v._lodD = v.driver === 'player' ? -1 : d; v._lodE = e;
+      continue;
+    }
+    setLevel(v, body, e, want);
+  }
+  // los más cercanos primero, hasta el máximo; los demás se quedan con el de siempre
+  _near.sort((a, b) => a._lodD - b._lodD);
+  _near.forEach((v, i) => {
+    const body = v.mesh.userData.body;
+    if (i >= nearMax || !setLevel(v, body, v._lodE, 0)) setLevel(v, body, v._lodE, 1);
+  });
+}
+// 0 de cerca (detallado), 1 el de siempre, 2 liviano. Devuelve false si el detallado todavía no llegó.
+function setLevel(v, body, e, lv) {
+  const t = v.t;
+  if (lv === 0) {
+    const dd = detailFor(t.model.id);
+    if (!dd) return false;
+    if (body.userData.level === 0 && body.geometry === e.gd) return true;
+    if (!e.gd) e.gd = detailedBody(dd, colorOfKey(body.userData.key, t), t.taxi);
+    body.geometry = e.gd;
+    const s = detailedShared(dd);
+    lamps(body, s.f, s.b);
+    attachWheels(body, s);
+    body.userData.level = 0;
+    return true;
+  }
+  const g = lv === 2 ? (e.gf || (e.gf = buildCarBody(t.model, colorOfKey(body.userData.key, t), t.taxi, t.livery, true))) : e.g;
+  if (body.geometry !== g) body.geometry = g;
+  if (body.userData.level === 0) {
+    const lg = body.userData.lampGeo;
+    if (lg) lamps(body, lg.f, lg.b);
+    detachWheels(body);
+  }
+  body.userData.level = lv;
+  return true;
+}
+// cambia la geometría de las luces (y la que damage.js toma como la compartida)
+function lamps(body, f, b) {
+  for (const c of body.children) {
+    if (!c.isMesh) continue;
+    const g = c.material === headMat ? f : c.material === tailMat ? b : null;
+    if (!g) continue;
+    c.geometry = g;
+    c.userData.shared = g;
   }
 }
 // ---------- carros parqueados (parked.js) ----------

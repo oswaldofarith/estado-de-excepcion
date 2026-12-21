@@ -17,6 +17,11 @@ export const OPTIONS = [
     on: 'De diciembre a mayo caen aguaceros en la tarde o la noche y las calles quedan mojadas; en verano, a veces garúa en la mañana.',
     off: 'Nunca llueve: el cielo sigue despejado y las calles secas.',
   },
+  {
+    key: 'carros3d', icon: '🚘', label: 'Carros reales de cerca', def: true,
+    on: 'Los carros que tienes cerca se ven con modelos 3D detallados de los carros de verdad; se bajan cuando te acercas.',
+    off: 'Todos los carros usan los modelos sencillos del juego: baja menos datos y va más fluido en celulares viejos.',
+  },
 ];
 
 const KEY = 'gye-opciones';
@@ -41,6 +46,7 @@ export class Options {
   constructor({ onOpen, onClose, isBusy } = {}) {
     this.onOpen = onOpen; this.onClose = onClose; this.isBusy = isBusy; // isBusy: () => true si otra escena tapa (diálogos)
     this.onChange = null;
+    this.credits = null; // () => [{ title, author, license, url }] (car3d.js)
     this.isOpen = false; this.sel = 0;
     this.el = document.getElementById('opts');
     this.btn = document.getElementById('btn-opts');
@@ -94,6 +100,15 @@ export class Options {
   }
   toggle(key) { this.set(key, !prefs[key]); if (this.isOpen) this.paint(); }
 
+  // créditos que piden las licencias de los modelos 3D de los carros
+  creditsHTML() {
+    const list = this.credits ? this.credits() : [];
+    if (!list.length) return '';
+    // los modelos de otros autores llevan su enlace y su licencia; los hechos para el juego, solo el nombre
+    const items = list.map((c) => (c.url ? `<a href="${escapeHTML(c.url)}" target="_blank" rel="noopener">${escapeHTML(c.title)}</a> de ${escapeHTML(c.author)} (${escapeHTML(c.license)})` : escapeHTML(c.title))).join(' · ');
+    return `<div class="credits"><b>Modelos 3D de los carros</b> (sin logos y adaptados al juego): ${items}</div>`;
+  }
+
   paint() {
     if (!this.el) return;
     const touch = document.body.classList.contains('touch');
@@ -108,6 +123,7 @@ export class Options {
       <h2>⚙️ Opciones</h2>
       <div class="sub">El juego está en pausa. Tus opciones se guardan en este navegador.</div>
       ${rows}
+      ${this.creditsHTML()}
       ${this.saveFailed ? '<div class="warn">Este navegador no deja guardar: la opción vale hasta que cierres el juego.</div>' : ''}
       <div class="foot">${touch ? 'Toca un interruptor para cambiarlo · toca fuera para cerrar' : '<kbd>Enter</kbd> o el número cambia la opción · <kbd>O</kbd> o <kbd>Esc</kbd> cierra'}</div></div>`;
   }

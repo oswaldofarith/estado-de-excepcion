@@ -3,7 +3,7 @@ import { World } from './world.js';
 import { Traffic } from './traffic.js';
 import { Player } from './player.js';
 import { Vehicle } from './actors.js';
-import { randomModelType, modelLabel, showroom, repaintCar } from './carmodels.js';
+import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
@@ -42,10 +42,12 @@ import { SaveGame } from './save.js';
 import { initStartSave } from './savescreen.js';
 import { Missions } from './missions.js';
 import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
-import { Options } from './options.js';
+import { Options, prefs as optPrefs } from './options.js';
+import { setDetailedCars, carCredits } from './car3d.js';
 import { Phone } from './phone.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
+setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------
@@ -327,7 +329,9 @@ async function boot() {
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
-  options.onChange = (k, on) => { if (k === 'gasto') fuelSt.lastPct = null; }; // repinta el medidor
+  options.onChange = (k, on) => { if (k === 'gasto') fuelSt.lastPct = null; if (k === 'carros3d') setDetailedCars(on); }; // repinta el medidor
+  options.credits = carCredits;
+  setDetailedCars(optPrefs.carros3d);
   // el teléfono (P o 📱): mensajes de la app QuéFue para aceptar misiones; el juego se pausa mientras está abierto (phone.js)
   phone = new Phone({
     missions, hud, sound, clock: () => daynight.label,

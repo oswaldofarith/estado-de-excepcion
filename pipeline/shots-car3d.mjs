@@ -1,0 +1,228 @@
+// Capturas de los carros detallados de cerca (car3d.js) en un Chromium sin pantalla:
+// - hoja de día: cada modelo detallado de tres cuartos por delante, por detrás y de lado, y al final el de siempre
+// - hoja de noche: los mismos con las luces prendidas
+// - el carro del jugador (Deepal S05) de cerca, y un carro detallado chocado de noche
+// - la vista del juego con todos estacionados (computadora y teléfono, de día y de noche), con y sin los detallados,
+//   con triángulos dibujados y cuadros por segundo de cada caso
+// - las ruedas: que giren cuando el carro avanza
+// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-car3d.mjs capturas
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const out = process.argv[2] || 'capturas';
+fs.mkdirSync(out, { recursive: true });
+const base = process.env.BASE || 'http://localhost:4173/';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const report = [];
+const sizes = {
+  pc: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+  tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+};
+const ids = JSON.parse(fs.readFileSync('public/carros3d/index.json', 'utf8')).map((e) => e.id);
+
+async function open(size, q) {
+  const ctx = await browser.newContext(sizes[size]);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(300000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(base + '?' + q, { waitUntil: 'load' });
+  await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+  await page.click('#play');
+  await page.waitForTimeout(3000);
+  return { ctx, page, errors };
+}
+const save = (file, url) => fs.writeFileSync(`${out}/${file}`, Buffer.from(url.split(',')[1], 'base64'));
+
+// en la página: pone un carro, espera a que le llegue el modelo detallado (o el de siempre) y lo fotografía
+const HELPERS = () => {
+  const g = window.__gye;
+  const H = {};
+  H.clear = () => { for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) g.traffic.removeVehicle(v); };
+  H.level = (v) => v.mesh.userData.body.userData.level || 1;
+  H.waitLevel = async (v, lv, ms = 20000) => {
+    const t0 = performance.now();
+    while (H.level(v) !== lv && performance.now() - t0 < ms) await new Promise((r) => setTimeout(r, 100));
+    return H.level(v) === lv;
+  };
+  H.alone = (v) => {
+    const saved = [];
+    let o = v.mesh;
+    while (o.parent) { for (const c of o.parent.children) if (c !== o && !c.isLight) { saved.push([c, c.visible]); c.visible = false; } o = o.parent; }
+    return () => { for (const [c, vis] of saved) c.visible = vis; };
+  };
+  H.shoot = (cx, v, view, col, row, tw, th) => {
+    const [a, b, h, ly, fov] = view;
+    const cam = g.camera.clone();
+    cam.aspect = g.renderer.domElement.width / g.renderer.domElement.height;
+    cam.fov = fov; cam.updateProjectionMatrix();
+    const fx = Math.cos(v.heading), fz = Math.sin(v.heading), sx = -fz, sz = fx;
+    cam.position.set(v.pos.x + fx * a + sx * b, v.y + h, v.pos.z + fz * a + sz * b);
+    cam.lookAt(v.pos.x, v.y + ly, v.pos.z);
+    g.renderer.render(g.scene, cam);
+    const src = g.renderer.domElement, sw = src.width, sh = src.height;
+    const cw = Math.min(sw, sh * tw / th), ch = cw * th / tw;
+    cx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, col * tw, row * th, tw, th);
+  };
+  H.label = (cx, text, row, th, w = 300) => {
+    cx.fillStyle = 'rgba(0,0,0,0.6)'; cx.fillRect(0, row * th, w, 22);
+    cx.fillStyle = '#fff'; cx.font = '15px sans-serif'; cx.fillText(text, 6, row * th + 16);
+  };
+  H.fps = async (ms = 4000) => {
+    let n = 0, run = true;
+    const tick = () => { n++; if (run) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    await new Promise((r) => setTimeout(r, ms));
+    run = false;
+    return Math.round((n * 1000) / ms * 10) / 10;
+  };
+  window.__H = H;
+};
+
+// ---------- hojas de los modelos, de día y de noche ----------
+{
+  const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
+  await page.evaluate(HELPERS);
+  const paints = ['#c5cacf', '#ecece8', '#9a1c1c', '#1f3550', '#1c1e21'];
+  for (const night of [false, true]) {
+    if (night) await page.evaluate(() => { const g = window.__gye; for (let i = 0; i < 9; i++) g.daynight && g.daynight.skip && g.daynight.skip(1); });
+    const res = await page.evaluate(async ({ ids, paints, night }) => {
+      const g = window.__gye, H = window.__H, P = g.player.pos, T = g.traffic, V = g.ownCar.constructor;
+      H.clear();
+      const views = night ? [[5.4, 2.8, 1.3, 0.6, 34], [-5.4, -2.8, 1.3, 0.6, 34]]
+        : [[5.4, 2.8, 1.3, 0.6, 34], [-5.4, -2.8, 1.3, 0.6, 34], [0.2, 6.8, 0.9, 0.7, 34], [3.2, 4.2, 3.4, 0.4, 34]];
+      const tw = 360, th = 230, cols = views.length + (night ? 0 : 1);
+      const sheet = document.createElement('canvas');
+      sheet.width = tw * cols; sheet.height = th * ids.length;
+      const cx = sheet.getContext('2d');
+      cx.fillStyle = '#222'; cx.fillRect(0, 0, sheet.width, sheet.height);
+      const info = [];
+      for (let r = 0; r < ids.length; r++) {
+        const id = ids[r];
+        g.options.set('carros3d', true);
+        const v = new V(T.world, id, P.x + 3, P.z + 3, 0);
+        T.addVehicle(v);
+        g.repaintCar(v, paints[r % paints.length]);
+        v.lights = night;
+        const ok = await H.waitLevel(v, 0);
+        await new Promise((res) => setTimeout(res, 100));
+        const back = H.alone(v);
+        views.forEach((vw, c) => H.shoot(cx, v, vw, c, r, tw, th));
+        const geo = v.mesh.userData.body.geometry;
+        const tris = geo.index ? geo.index.count / 3 : 0;
+        if (!night) {
+          // el de siempre, para comparar
+          g.options.set('carros3d', false);
+          await H.waitLevel(v, 1, 5000);
+          H.shoot(cx, v, views[0], views.length, r, tw, th);
+          g.options.set('carros3d', true);
+        }
+        back();
+        H.label(cx, `${v.t.model.name}${ok ? '' : ' (SIN DETALLE)'} · ${tris} tri`, r, th);
+        info.push({ id, detailed: ok, tris });
+        T.removeVehicle(v);
+      }
+      return { url: sheet.toDataURL('image/jpeg', 0.86), info };
+    }, { ids, paints, night });
+    save(`detalle-${night ? 'noche' : 'dia'}.jpg`, res.url);
+    report.push({ file: `detalle-${night ? 'noche' : 'dia'}.jpg`, models: res.info });
+    console.log('hoja', night ? 'noche' : 'día', JSON.stringify(res.info));
+  }
+  report.push({ file: 'detalle-*.jpg', errors: [...errors] });
+  await ctx.close();
+}
+
+// ---------- el carro del jugador, las ruedas y un choque de noche ----------
+{
+  const { ctx, page, errors } = await open('pc', 'en=seminario&hora=20.5');
+  await page.evaluate(HELPERS);
+  const res = await page.evaluate(async () => {
+    const g = window.__gye, H = window.__H, P = g.player.pos, T = g.traffic, V = g.ownCar.constructor;
+    H.clear();
+    const shots = {}, info = {};
+    // el Deepal del jugador
+    const own = g.ownCar;
+    info.ownType = own.type;
+    info.ownDetailed = await H.waitLevel(own, 0);
+    {
+      const tw = 640, th = 400, c = document.createElement('canvas');
+      c.width = tw * 2; c.height = th;
+      const cx = c.getContext('2d');
+      own.lights = true;
+      const back = H.alone(own);
+      H.shoot(cx, own, [5, 2.6, 1.2, 0.6, 36], 0, 0, tw, th);
+      H.shoot(cx, own, [-5, -2.6, 1.2, 0.6, 36], 1, 0, tw, th);
+      back();
+      shots.propio = c.toDataURL('image/jpeg', 0.88);
+    }
+    // ruedas: avanza el carro y mira si giran
+    const v = new V(T.world, 'm_chevrolet_aveo', P.x + 6, P.z + 3, 0);
+    T.addVehicle(v);
+    info.aveoDetailed = await H.waitLevel(v, 0);
+    const ws = v.mesh.userData.body.userData.wheels || [];
+    info.wheels = ws.length;
+    const r0 = ws.length ? ws[0].rotation.z : null;
+    v.speed = 8;
+    await new Promise((r) => setTimeout(r, 600));
+    info.wheelTurned = ws.length ? Math.abs(ws[0].rotation.z - r0) > 0.05 : false;
+    T.removeVehicle(v);
+    // choque de frente, de noche, con un detallado
+    const w = new V(T.world, 'm_chevrolet_tracker', P.x + 3, P.z + 3, 0);
+    T.addVehicle(w);
+    info.trackerDetailed = await H.waitLevel(w, 0);
+    w.lights = true;
+    const fx = Math.cos(w.heading), fz = Math.sin(w.heading), sx = -fz, sz = fx;
+    for (let i = 0; i < 3; i++) g.damage.apply(w, { imp: 20, x: w.pos.x + fx * w.t.L / 2 + sx * 0.6, z: w.pos.z + fz * w.t.L / 2 + sz * 0.6, nx: -fx, nz: -fz }, true);
+    await new Promise((r) => setTimeout(r, 300));
+    info.dented = !!w.mesh.userData.body.userData.dentGeo;
+    {
+      const tw = 640, th = 400, c = document.createElement('canvas');
+      c.width = tw * 2; c.height = th;
+      const cx = c.getContext('2d');
+      const back = H.alone(w);
+      H.shoot(cx, w, [5.5, 3, 1.7, 0.5, 42], 0, 0, tw, th);
+      H.shoot(cx, w, [-1.5, 6, 2.5, 0.5, 42], 1, 0, tw, th);
+      back();
+      shots.choque = c.toDataURL('image/jpeg', 0.88);
+    }
+    T.removeVehicle(w);
+    return { shots, info };
+  });
+  save('propio-noche.jpg', res.shots.propio);
+  save('choque-noche.jpg', res.shots.choque);
+  report.push({ file: 'propio-noche.jpg / choque-noche.jpg', ...res.info, errors });
+  console.log(JSON.stringify(res.info));
+  await ctx.close();
+}
+
+// ---------- con la cámara del juego: con y sin detallados, computadora y teléfono, día y noche ----------
+for (const [size, hour] of [['pc', 11], ['tel', 11], ['pc', 20.5], ['tel', 20.5]]) {
+  const { ctx, page, errors } = await open(size, `en=seminario&hora=${hour}`);
+  await page.evaluate(HELPERS);
+  const tag = `${size}-${hour > 18 ? 'noche' : 'dia'}`;
+  await page.evaluate(() => { window.__H.clear(); return window.__gye.showroom(0); });
+  for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1200); }
+  const row = { file: `juego-${tag}`, size };
+  for (const on of [true, false]) {
+    await page.evaluate((on) => window.__gye.options.set('carros3d', on), on);
+    await page.waitForTimeout(on ? 8000 : 3000);
+    await page.screenshot({ path: `${out}/juego-${tag}-${on ? 'detalle' : 'antes'}.png` });
+    const m = await page.evaluate(async () => {
+      const g = window.__gye, H = window.__H, r = g.renderer.info;
+      const near = g.traffic.vehicles.filter((v) => v.mesh && v.mesh.userData.body && H.level(v) === 0).length;
+      const fps = await H.fps(4000);
+      return { triangles: r.render.triangles, calls: r.render.calls, detailed: near, fps };
+    });
+    row[on ? 'conDetalle' : 'sinDetalle'] = m;
+  }
+  row.errors = errors;
+  report.push(row);
+  console.log(JSON.stringify(row));
+  await ctx.close();
+}
+
+fs.writeFileSync(`${out}/resumen.json`, JSON.stringify(report, null, 2));
+await browser.close();
+const bad = report.filter((r) => r.errors && r.errors.length);
+if (bad.length) { console.error('errores en la consola:', JSON.stringify(bad.map((r) => r.errors))); process.exit(1); }
