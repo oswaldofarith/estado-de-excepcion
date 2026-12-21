@@ -213,6 +213,24 @@ for (const [name, fn, plan, maxSink] of [['piso plano', flat0, walkPlan, 0.02], 
 }
 g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.updateMatrixWorld(true);
 
+// en lo plano la pisada no cambia la pose: parado y caminando, rodillas y tobillos como en la captura
+{
+  const a = makeHero(), b = makeHero();
+  for (const h of [a, b]) { h.scale.setScalar(1); h.updateMatrixWorld(true); }
+  const bA = a.userData.bones, bB = b.userData.bones, pA = new THREE.Vector3(), pB = new THREE.Vector3();
+  let worst = 0, at = '';
+  for (let k = 0; k < 360; k++) {
+    const sp = k < 120 ? 0 : 4.6 / SC;
+    animateHero(a, sp, 1 / 60, 0); animateHero(b, sp, 1 / 60, 0, flat0);
+    a.updateMatrixWorld(true); b.updateMatrixWorld(true);
+    for (const n of ['shinL', 'footL', 'shinR', 'footR']) {
+      const j = ID[n]; bA[j].getWorldPosition(pA); bB[j].getWorldPosition(pB);
+      const d = pA.distanceTo(pB); if (d > worst) { worst = d; at = `${n} t=${(k / 60).toFixed(2)}`; }
+    }
+  }
+  check('pisada: en lo plano la pose queda como la captura', worst < 0.03, `${worst.toFixed(3)} (${at})`);
+}
+
 // mirar: parado, gira la cabeza hacia lo que mira (a la izquierda, a la derecha) sin torcerse de más,
 // y respira (el pecho se mueve) sin NaN
 {

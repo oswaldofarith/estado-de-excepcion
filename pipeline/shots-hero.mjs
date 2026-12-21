@@ -81,8 +81,19 @@ async function pisada(page, size) {
     const a = await feet();
     check(size, 'parado en la vereda: el cuerpo está a la altura de la vereda, no del terreno', a.body - a.terrain > 0.12, `vereda +${(a.floor - a.terrain).toFixed(2)} m, cuerpo +${(a.body - a.terrain).toFixed(2)} m`);
     await close(page, `${out}/${size}-pisa-vereda.png`, Math.PI / 2 + 0.25, 4.5);
-    // un pie en la vereda y otro en la calle: el centro justo en el borde del bordillo, mirando a lo largo
-    await put(s.x + nx * (s.hw + 0.12), s.z + nz * (s.hw + 0.12), h);
+    // un pie en la vereda y otro en la calle: el centro justo en el borde del bordillo (donde el piso sube
+    // de golpe, buscado desde la calle hacia la vereda), mirando a lo largo
+    const edge = await page.evaluate(([x, z, nx, nz, hw]) => {
+      const gY = window.__gye.suelo.groundY;
+      let prev = gY(x + nx * (hw - 0.6), z + nz * (hw - 0.6));
+      for (let d = hw - 0.58; d < hw + 1.2; d += 0.02) {
+        const y = gY(x + nx * d, z + nz * d);
+        if (y - prev > 0.05) return d - 0.01;
+        prev = y;
+      }
+      return hw + 0.12;
+    }, [s.x, s.z, nx, nz, s.hw]);
+    await put(s.x + nx * edge, s.z + nz * edge, h);
     await page.waitForTimeout(2500);
     const b = await feet();
     check(size, 'en el borde del bordillo: un pie arriba y otro abajo', Math.abs(b.footL - b.footR) > 0.06, `pies a ${b.footL.toFixed(2)} y ${b.footR.toFixed(2)} m`);

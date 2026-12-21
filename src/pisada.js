@@ -40,10 +40,11 @@ export function qfromTo(a, b) {
 export function twoBone(H, K, A, T, side) {
   const l1 = len(sub(K, H)), l2 = len(sub(A, K));
   const ht = sub(T, H);
-  // alcance blando: cerca de la pierna estirada del todo se frena de a poco (la rodilla no salta)
-  const dmax = l1 + l2 - 1e-4, ds = 0.97 * dmax;
+  // alcance blando: si hay que estirar la pierna más de lo que ya está y llega cerca del todo, se frena de
+  // a poco (la rodilla no salta); si no hay que estirarla, el tobillo va justo adonde debe
+  const dmax = l1 + l2 - 1e-4, ds = Math.min(dmax, Math.max(0.97 * dmax, len(sub(A, H))));
   let d = len(ht);
-  if (d > ds) d = ds + (dmax - ds) * (1 - Math.exp(-(d - ds) / (dmax - ds)));
+  if (d > ds) d = dmax - ds < 1e-6 ? dmax : ds + (dmax - ds) * (1 - Math.exp(-(d - ds) / (dmax - ds)));
   d = Math.max(Math.abs(l1 - l2) + 1e-4, d);
   const ha = sub(A, H), hk = sub(K, H);
   if (len(sub(T, A)) < 1e-6) return { t: [0, 0, 0, 1], s: [0, 0, 0, 1] }; // ya está donde debe
