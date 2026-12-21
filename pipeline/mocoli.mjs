@@ -25,6 +25,8 @@ export const MOCOLI_ZONES = [
   // (sin Lógare ni Savali, que quedan al norte del límite), con La Gran Vittoria, Piamonte, Vilanova, Milán, Napoli y
   // Cataluña del lado de La Aurora; las de Villa Club (Sambo City, Matices, Casole) siguen en pipeline/villaclub.mjs
   { south: -2.0640, west: -79.8850, north: -2.0185, east: -79.8560 },
+  // La Costa Samborondón, al este de Ciudad Celeste (pipeline/nuevosamb.mjs): solo su contorno, junto al Humboldt
+  { south: -2.0770, west: -79.8330, north: -2.0720, east: -79.8300 },
 ];
 // la vía a Salitre (para el letrero y la descripción): lo de esa zona al norte de Celeste
 const SALITRE = { south: -2.0640, west: -79.8850, north: -2.0185, east: -79.8560 };

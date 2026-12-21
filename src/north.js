@@ -47,6 +47,7 @@ import { Santay } from './santay.js';
 import { SamboNorte } from './sambonorte.js';
 import { Custodia } from './custodia.js';
 import { Suburbio } from './suburbio.js';
+import { NuevoSamb } from './nuevosamb.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -383,6 +384,9 @@ export class North {
     // el Suburbio: la plazoleta del Cristo del Consuelo, el Cisne II, la piscina de olas, el mercado y la terminal del
     // Batallón, el cementerio, el parque de Puerto Lisa, el Yeyo Úraga y La 18 (suburbio.js). Al final, para no cambiar claves.
     this.suburbio = new Suburbio(this, { sign, put, ccw });
+    // Nuevo Samborondón al este de Ciudad Celeste: la casa club de La Costa, el Guayaquil Country Club con el golf, y
+    // Santiago con el Hospital Santiago, las torres y el Hombre Renacido (nuevosamb.js). Al final, para no cambiar claves.
+    this.nuevosamb = new NuevoSamb(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

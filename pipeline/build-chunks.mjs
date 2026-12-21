@@ -33,6 +33,7 @@ import { duran, duranNoFill, duranLow, duranRoofed } from './duran.mjs';
 import { sauces9Fill, inSauces9 } from './sauces9.mjs';
 import { mocoli, mocoliRings, mocoliNoFill, mocoliHouses } from './mocoli.mjs';
 import { sambonorte, SN_SKIP_BUILDINGS } from './sambonorte.mjs';
+import { nuevosamb, nuevosambNoFill } from './nuevosamb.mjs';
 import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
 import { noroeste, noroesteFill } from './noroeste.mjs';
 import { suburbio, suburbioFill } from './suburbio.mjs';
@@ -1002,7 +1003,10 @@ const sbFill = suburbioFill({ ways, wayRing, pointInRing, nodes, roadSegs });
 // el sur de Durán: casas solo en las ciudadelas; nada en la Isla Santay, el hospital, el club de Difare ni la UMO
 // (pipeline/santay.mjs; aquí también se busca el terreno libre de la UMO, antes del relleno)
 const sdFill = santayFill({ ways, wayRing, pointInRing, roadSegs, rectFree, keep });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z) || sbFill.noFill(x, z);
+// el Nuevo Samborondón al este de Ciudad Celeste: arrozales, el Country Club y Santiago, sin casas de relleno salvo
+// en el caserío del camino y dentro de La Costa (pipeline/nuevosamb.mjs)
+const nsNoFill = nuevosambNoFill({ ways, wayRing });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z) || sbFill.noFill(x, z) || nsNoFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -1879,6 +1883,13 @@ places.sambonorte = sambonorte({ ways, nodes, proj, wayRing, flat, centroid, poi
 {
   const N = places.sambonorte;
   console.log(`Norte de Samborondón: peajes ${N.peajes.map((p) => p.key + ' (' + p.lanes.length + ' carriles)').join(', ') || 'ninguno'}; redondel ${N.redondel ? 'sí' : 'no'}; PAN ${N.pan ? N.pan.L + ' m' : 'no'}; ECOTEC ${N.ecotec ? 'sí' : 'no'}; Plaza Málaga ${N.malaga ? (N.malaga.osm ? 'con edificios de OSM' : 'edificio aproximado') : 'no'}; parqueaderos ${N.parking.length} (${N.parking.reduce((s, p) => s + p.s.length, 0)} puestos); lugares ${Object.keys(N.lugares).length}; spots ${Object.keys(N.spots).join(',')}; tapados ${N.hide.length}; aprox ${N.aprox.join(', ')}${N.notes.length ? ' — ' + N.notes.join('; ') : ''}`);
+}
+// el Nuevo Samborondón: la casa club de La Costa, el Guayaquil Country Club con su golf y Santiago con el Hospital
+// Santiago, las torres y el Hombre Renacido (pipeline/nuevosamb.mjs)
+places.nuevosamb = nuevosamb({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
+{
+  const N = places.nuevosamb, T = N.santiago || {}, G = N.club || {};
+  console.log(`Nuevo Samborondón: La Costa ${N.lacosta ? (N.lacosta.club ? 'con casa club' : 'sin casa club') : 'no'}; club ${G.greens ? G.greens.length + ' greens, ' + G.lagos.length + ' lagos' + (G.portada ? ', portada' : '') : 'no'}; Santiago ${['hospital', 'consultorios', 'oficinas', 'puente', 'bulevar'].filter((k) => T[k]).join(',')}; renacido ${T.renacido ? 'r=' + T.renacido.r : 'no'}; parqueos ${N.parking.map((p) => p.id + ' ' + p.s.length).join(', ')}; spots ${Object.keys(N.spots).join(',')}; tapados ${N.hide.length}; aprox ${N.aprox.join(', ')}${N.notes.length ? ' — ' + N.notes.join('; ') : ''}`);
 }
 places.duran = duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 {

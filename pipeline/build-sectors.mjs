@@ -40,7 +40,7 @@ const FIX = [
   [/\bRio\b/g, 'Río'], [/\bColon\b/g, 'Colón'], [/\bOrquideas\b/g, 'Orquídeas'], [/\bCondor\b/g, 'Cóndor'],
   [/\bIetel\b|\bIETEL\b/g, 'IETEL'], [/\bAlamos\b/g, 'Álamos'], [/\bOnix\b/g, 'Ónix'], [/\bFerrroviaria\b/g, 'Ferroviaria'],
   [/\bMaria\b/g, 'María'], [/\bMetropolis\b/g, 'Metrópolis'], [/\bRomadera\b/g, 'Romareda'], [/\bDuran\b/g, 'Durán'], [/^Urbano /, ''], [/^Cdla\.?\s*/, 'Ciudadela '], [/^Coop[.-]\s*/, 'Cooperativa '],
-  [/^Urb\.\s*/, ''], [/^Urbanización /, ''], [/^Conjunto Residencial /, ''], [/\s+-\s+/g, ' – '], [/\s{2,}/g, ' '],
+  [/^Urb\.\s*/, ''], [/^Urbanización (?:[-–]\s*)?/, ''], [/^Conjunto Residencial /, ''], [/\s+-\s+/g, ' – '], [/\s{2,}/g, ' '],
 ];
 function titleCase(s) {
   if (s !== s.toUpperCase()) return s;
