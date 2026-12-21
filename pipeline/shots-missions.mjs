@@ -154,7 +154,7 @@ for (const size of ['pc', 'tel']) {
   await adv(page, tel);
   await page.waitForTimeout(200);
   await shotLine(page, tel, `${size}-3-dialogo-tu.png`);
-  check(size, 'habla el protagonista a la izquierda', await page.evaluate(() => document.querySelector('#talk .tk-left').classList.contains('on') && document.querySelector('#talk .tk-box').dataset.side === 'left'));
+  check(size, 'habla el protagonista a la izquierda', await waitFor(page, () => document.querySelector('#talk .tk-left').classList.contains('on') && document.querySelector('#talk .tk-box').dataset.side === 'left', 3000));
   // pasa todas las líneas una por una
   for (let i = 0; i < 20 && (await talkOpen(page)); i++) {
     await adv(page, tel);
@@ -317,13 +317,19 @@ for (const size of ['pc', 'tel']) {
   await skip(page, tel);
   let js = await state(page);
   check(size, 'JJ: empieza el viaje al aeropuerto', js.mis === 'jj' && js.step === 'deliver', JSON.stringify(js));
+  // el reloj corre con el tiempo del juego (en el navegador sin pantalla van pocos cuadros por segundo): se mira que
+  // avance y que muestre lo que falta, adelantándolo a los 70 s
+  const t0 = await page.evaluate(() => window.__gye.missions.active.st.t);
   await page.waitForTimeout(3000);
+  const t1 = await page.evaluate(() => window.__gye.missions.active.st.t);
+  await page.evaluate(() => { window.__gye.missions.active.st.t = 70; });
+  const shown = await waitFor(page, () => /⏱ 3:[45]\d/.test((document.querySelector('#mis .clock') || {}).textContent || ''), 15000);
   const clock = await page.evaluate(() => { const c = document.querySelector('#mis .clock'), r = c && c.getBoundingClientRect(); return c ? { t: c.textContent, h: Math.round(r.height), vis: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight } : null; });
-  check(size, 'JJ: el reloj de 5 minutos se ve en pantalla y corre', !!clock && clock.vis && /⏱ 4:5\d/.test(clock.t) && clock.h >= 24, JSON.stringify(clock));
+  check(size, 'JJ: el reloj de 5 minutos se ve en pantalla y corre', t1 > t0 && shown && !!clock && clock.vis && clock.h >= 24, JSON.stringify({ t0, t1, ...clock }));
   await page.screenshot({ path: `${out}/${size}-jj-4-reloj.png` });
   // se acaba el tiempo: falla y JJ vuelve a esperar en el Rectorado
-  await page.evaluate(() => { const a = window.__gye.missions.active; if (a && a.st) a.st.t = 299.4; });
-  check(size, 'JJ: al acabarse el tiempo la misión falla', await waitFor(page, () => !window.__gye.missions.active && /perdió su vuelo/.test(document.getElementById('toast').textContent), 8000), await page.evaluate(() => document.getElementById('toast').textContent));
+  await page.evaluate(() => { const a = window.__gye.missions.active; if (a && a.st) a.st.t = 301; });
+  check(size, 'JJ: al acabarse el tiempo la misión falla', await waitFor(page, () => !window.__gye.missions.active && /perdió su vuelo/.test(document.getElementById('toast').textContent), 20000), await page.evaluate(() => document.getElementById('toast').textContent));
   await page.screenshot({ path: `${out}/${size}-jj-5-fallo.png` });
   check(size, 'JJ: sigue aceptada para reintentar', await page.evaluate(() => window.__gye.missions.accepted.has('jj') && !window.__gye.missions.done.has('jj')));
   // otra vez: ahora sí llega a tiempo
