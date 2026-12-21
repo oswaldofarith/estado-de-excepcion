@@ -40,9 +40,11 @@ function sheet(b, f, u0, u1, prof, top, bot) {
     // normal de la cara de arriba
     const sv = Math.hypot(v1 - v0, y1 - y0) || 1, ny = (v1 - v0) / sv, nn = -(y1 - y0) / sv;
     const nx = f.nx * nn, nz = f.nz * nn;
+    // la cara de abajo mira hacia abajo pero se ilumina como la de arriba: en las fotos el cielo raso del alero es
+    // blanco (le rebota la luz del piso), y con su normal real el juego lo pintaba café por la luz del suelo
     for (const [dy, s, col] of [[0.3, 1, top], [-0.3, -1, bot]]) {
-      const k = C(col), i0 = b.vert(ax, y0 + dy, az, nx * s, ny * s, nz * s, k), i1 = b.vert(bx, y0 + dy, bz, nx * s, ny * s, nz * s, k);
-      const i2 = b.vert(cx, y1 + dy, cz, nx * s, ny * s, nz * s, k), i3 = b.vert(dx, y1 + dy, dz, nx * s, ny * s, nz * s, k);
+      const k = C(col), i0 = b.vert(ax, y0 + dy, az, nx, ny, nz, k), i1 = b.vert(bx, y0 + dy, bz, nx, ny, nz, k);
+      const i2 = b.vert(cx, y1 + dy, cz, nx, ny, nz, k), i3 = b.vert(dx, y1 + dy, dz, nx, ny, nz, k);
       // el orden de los triángulos depende de hacia dónde mira la cara
       const ux = bx - ax, uz = bz - az, wx = dx - ax, wy = y1 - y0, wz = dz - az;
       const cxp = 0 * wz - uz * wy, cyp = uz * wx - ux * wz, czp = ux * wy - 0 * wx;
@@ -126,14 +128,14 @@ export function olmedo({ g, b, gl, A, f, y, sign, put, ccw }) {
   f.box(b, sw - 0.1, sm, y + 11.6, 0.2, 5.4, sv1 - sv0, '#5f93ad');
   for (let v = sv0; v <= sv1; v += 3) f.box(b, sw - 0.22, v, y + 11.6, 0.06, 5.4, 0.14, MULL);
   { const [x, z] = f.F(sw - 0.3, sm + 2); g.add(put(sign('Aeropuerto José Joaquín de Olmedo', 30, 2, { bg: '', fg: '#1d5fae' }), x, y + 9.4, z, -f.tx, -f.tz)); }
-  // jardín con palmeras, plantas rojas y moradas, y un estanque con piedras
+  // jardín con palmeras (lejos del muro, para que no tapen las letras), plantas rojas y moradas, y un estanque con piedras
   const gu0 = OFFICE[1] + 3, gu1 = h0 - 2;
   for (let u = gu0; u < gu1; u += 3) for (let v = 6; v < 46; v += 3) { const [x, z] = f.F(u, v); if (clear(x, z, 2.2)) f.box(b, u, v, heightAt(x, z) + 0.02, 3.05, 0.06, 3.05, R() < 0.5 ? '#5a9442' : '#4f8a3b'); }
   { const pu = (gu0 + gu1) / 2 + 2, pv = 26, [x, z] = f.F(pu, pv), yy = heightAt(x, z);
     b.addGeometry(PRIM.cyl16, M(x, yy + 0.2, z, 13, 0.4, 20, -f.a), '#b9b2a2');
     b.addGeometry(PRIM.cyl16, M(x, yy + 0.38, z, 12, 0.1, 19, -f.a), '#3e6f7c');
     for (let k = 0; k < 7; k++) { const [rx, rz] = f.F(pu - 4 + R() * 8, pv - 7 + R() * 14); b.addGeometry(PRIM.sphere, M(rx, yy + 0.45, rz, 0.9 + R() * 0.8, 0.6, 0.9 + R() * 0.6), '#8f8b82'); } }
-  for (let k = 0; k < 9; k++) { const u = gu0 + 1 + R() * (gu1 - gu0 - 2), v = 6 + R() * 38, [x, z] = f.F(u, v); if (clear(x, z, 2) && (Math.abs(u - (gu0 + gu1) / 2 - 2) > 7 || Math.abs(v - 26) > 10.5)) palm(b, x, heightAt(x, z), z, 0.9 + R() * 0.3); }
+  for (let k = 0; k < 9; k++) { const u = gu0 + 1 + R() * (gu1 - gu0 - 2), v = 6 + R() * 38, [x, z] = f.F(u, v); if (u < gu1 - 7 && clear(x, z, 2) && (Math.abs(u - (gu0 + gu1) / 2 - 2) > 7 || Math.abs(v - 26) > 10.5)) palm(b, x, heightAt(x, z), z, 0.9 + R() * 0.3); }
   for (let k = 0; k < 40; k++) { const u = gu0 + R() * (gu1 - gu0), v = 5 + R() * 40, [x, z] = f.F(u, v); if (!clear(x, z, 1) || (Math.abs(u - (gu0 + gu1) / 2 - 2) < 7 && Math.abs(v - 26) < 10.5)) continue; b.addGeometry(PRIM.sphere, M(x, heightAt(x, z) + 0.45, z, 1.6, 0.9, 1.6), ['#c62a4b', '#7d2f6e', '#3f7a35', '#d2502e'][k % 4]); }
   // ---------- bloque de oficinas: vidrio verde entre pilares de piedra beige ----------
   const [o0, o1, ov0, ov1] = OFFICE, oy = heightAt(...f.F((o0 + o1) / 2, (ov0 + ov1) / 2)), OH = 18;
