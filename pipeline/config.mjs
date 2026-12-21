@@ -35,9 +35,11 @@
 // al oeste de la Perimetral, por la Av. Casuarina, Flor de Bastión, Socio Vivienda, Sergio Toral y Monte Sinaí,
 // y desde ahí la vía a Daule hasta el Zoológico El Pantanal (km 17 a 24): la Penitenciaría del Litoral, la Regional
 // y La Roca, El Rosado, Ciudad Santiago, Los Lojas, el Guayaquil Country Club, RANSA, Unilever, el Lago de Capeira
-// y Protisa, y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks).
+// y Protisa, y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks),
+// la Isla Santay en medio del Guayas con sus dos puentes peatonales (al Malecón de Guayaquil y a Durán), y el sur de
+// Durán: Los Helechos, El Bosque, Brisas de Santay, Panorama, La Delia y la zona industrial de la vía Durán–Tambo.
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2950, west: -80.0990, north: -2.0000, east: -79.8200 };
+export const BBOX = { south: -2.2950, west: -80.0990, north: -2.0000, east: -79.7880 };
 // la Perimetral norte y la vía a Daule (ver pipeline/perimetral.mjs): lo que se descarga para esa zona
 export const PERIMETRAL_FETCH = { south: -2.1360, west: -79.9600, north: -2.0420, east: -79.9340 };
 // el noroeste: de la Entrada de la 8 (Av. Casuarina) a Monte Sinaí
@@ -77,6 +79,8 @@ export const FETCH = [
   // el noroeste, al oeste de la Perimetral: Flor de Bastión, Socio Vivienda, Sergio Toral y Monte Sinaí
   // (ver pipeline/noroeste.mjs)
   NOROESTE_FETCH,
+  // la Isla Santay y el sur de Durán con la zona industrial de la vía Durán–Tambo (ver pipeline/santay.mjs)
+  { south: -2.2600, west: -79.8560, north: -2.1550, east: -79.7880 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -190,6 +194,18 @@ export const KEEP = [
   { south: -2.1360, west: -80.0240, north: -2.1000, east: -79.9800 },
   // y el norte de Sergio Toral, hasta la depuradora y las escuelas de la calle principal
   { south: -2.1000, west: -80.0000, north: -2.0920, east: -79.9800 },
+  // la Isla Santay entera, en medio del Guayas, con la Eco Aldea, el museo, la cocodrilera y el muelle, y los dos puentes
+  // peatonales: el basculante desde el Malecón de Guayaquil y el de Durán (pipeline/santay.mjs)
+  { south: -2.2560, west: -79.8830, north: -2.1920, east: -79.8290 },
+  // el sur de Durán: Los Helechos, Brisas del Guayas, El Bosque y la Antigua Feria, el Hospital General Dr. Enrique
+  // Ortega Moreira y el club de Difare, hasta la vía Durán–Tambo
+  { south: -2.2000, west: -79.8600, north: -2.1700, east: -79.8300 },
+  // Panorama, Brisas de Santay con su lago, la plaza de toros y las industrias de la vía Durán–Tambo
+  { south: -2.2100, west: -79.8300, north: -2.1700, east: -79.8030 },
+  // La Delia y la vía Durán–Virgen de Fátima con el Imperio
+  { south: -2.2250, west: -79.8250, north: -2.2000, east: -79.8000 },
+  // las bodegas del este: Novoparc, GrandPark, Cofare y la vía Durán–Tambo hasta el borde del mapa
+  { south: -2.2050, west: -79.8030, north: -2.1700, east: -79.7880 },
 ];
 // Origen del sistema de coordenadas local (metros). x = este, z = sur, y = arriba.
 export const ORIGIN = { lat: -2.1917, lon: -79.8835 };
