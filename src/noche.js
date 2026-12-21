@@ -181,6 +181,7 @@ export function floodlight(g) {
   const box = new THREE.Box3(), tmp = new THREE.Box3();
   g.traverse((o) => {
     if (!o.isMesh || !o.geometry || !o.geometry.attributes.normal) return;
+    if (o.userData.text) return; // los letreros ya traen su propia luz
     const m = o.material;
     if (m === glowMat) return;
     if (m && m.blending === THREE.AdditiveBlending) return;
