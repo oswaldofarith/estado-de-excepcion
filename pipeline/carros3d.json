@@ -227,6 +227,138 @@
      "ymin": 0.85
     }
    ]
+  },
+  {
+   "id": "m_renault_logan",
+   "file": "/mnt/project-files/carros3d/originales/taxi2.glb",
+   "L": 4.4,
+   "tris": 9000,
+   "title": "Taxi 2",
+   "author": "solid3DDD",
+   "url": "https://sketchfab.com/3d-models/taxi-2-0b5310fbf2c14b3e807c63f2ee1ca7bf",
+   "license": "CC-BY-4.0",
+   "roles": {
+    "^body \\|": "paint",
+    "lgnGascap": "paint",
+    "taxiSign": "drop"
+   },
+   "noAutoPaint": true
+  },
+  {
+   "id": "m_renault_duster",
+   "file": "/mnt/project-files/carros3d/originales/duster2011.glb",
+   "L": 4.32,
+   "tris": 11000,
+   "title": "2011 Dacia (Renault) Duster",
+   "author": "razor24",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/2011-dacia-renault-duster-30bc2e09de66426bb67be72c95fa2476",
+   "roles": {
+    "^varnish \\|": "paint",
+    "^black_plastic \\|": "dark"
+   }
+  },
+  {
+   "id": "m_suzuki_swift",
+   "file": "/mnt/project-files/carros3d/originales/swift.glb",
+   "L": 3.86,
+   "tris": 11000,
+   "title": "Suzuki Swift",
+   "author": "Casacade Models",
+   "url": "https://sketchfab.com/3d-models/suzuki-swift-218c3c0c6afd4d0eb343bd50d8868fd0",
+   "license": "CC-BY-4.0",
+   "roles": {
+    "Pearl_Ablaze_Red": "paint",
+    "AIRCROSS": "dark",
+    "Interior \\| Mesh\\d+_\\S*_EX_PARTS": "dark"
+   },
+   "noAutoPaint": true
+  },
+  {
+   "id": "m_nissan_versa",
+   "file": "/mnt/project-files/carros3d/originales/versa.glb",
+   "L": 4.29,
+   "tris": 11000,
+   "title": "Nissan Versa 1.8 SL 2010",
+   "author": "Velrifea",
+   "url": "https://sketchfab.com/3d-models/free-nissan-versa-18-sl-2010-3745e5e9b3ef4bacb1a9476b5f15c2c6",
+   "license": "CC-BY-4.0",
+   "roles": {
+    "^Material\\.0(28|26) \\|": "lamp",
+    "^Material\\.030 \\|": "glass",
+    "^Material\\.022 \\|": "tire",
+    "^Material\\.037 \\|": "rim",
+    "^Material\\.0(03|23) \\|": "paint"
+   },
+   "noAutoPaint": true,
+   "yaw": 270
+  },
+  {
+   "id": "m_chevrolet_sail",
+   "file": "/mnt/project-files/carros3d/originales/aveo2009.glb",
+   "L": 4.3,
+   "tris": 11000,
+   "title": "2009 Chevrolet Aveo",
+   "author": "creativelion",
+   "url": "https://sketchfab.com/3d-models/2009-chevrolet-aveo-0b2cf39c664043ccbdb5fa0261ae5644",
+   "license": "CC-BY-4.0",
+   "roles": {
+    "^lights \\|": "lamp"
+   }
+  },
+  {
+   "id": "m_hyundai_grand_i10",
+   "file": "/mnt/project-files/carros3d/originales/i10aura.glb",
+   "L": 3.99,
+   "tris": 11000,
+   "title": "hyundai i10 (aura)",
+   "author": "I95XP",
+   "url": "https://sketchfab.com/3d-models/hyundai-i10-aura-064ab4fa32104628890b4b130c4db143",
+   "license": "CC-BY-4.0",
+   "roles": {
+    "^winf \\|": "glass",
+    "^lens \\|": "lamp"
+   }
+  },
+  {
+   "id": "m_hyundai_creta",
+   "file": "/mnt/project-files/carros3d/originales/creta.glb",
+   "L": 4.33,
+   "tris": 11000,
+   "title": "Hyundai Creta",
+   "author": "MattDoesBlender",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/hyundai-creta-67645b6f549441a786e2b4050dc0268b",
+   "colorRoles": [
+    {
+     "role": "dark",
+     "hex": "#e7e7e7",
+     "tol": 0.1,
+     "ymin": 1.4,
+     "set": "#1c1d1f",
+     "from": [
+      "none",
+      "other",
+      "chrome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m_chery_tiggo_7_pro",
+   "file": "/mnt/project-files/carros3d/originales/tiggo7.glb",
+   "L": 4.5,
+   "tris": 11000,
+   "title": "CHERY TIGGO 7 HIGH ENERGY",
+   "author": "GARAGISTA",
+   "license": "CC-BY-4.0",
+   "url": "https://sketchfab.com/3d-models/chery-tiggo-7-high-energy-8692e25707a64ec094adeb2763ca2f94",
+   "roles": {
+    "^Color_M02 \\|": "paint",
+    "^(auto_10|Baigao) \\|": "glass",
+    "^(auto_7|auto_15|Material__98) \\|": "lamp"
+   },
+   "noAutoPaint": true
   }
  ]
 }

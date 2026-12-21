@@ -35,6 +35,7 @@ const LIST = [
   ['Chery Arrizo 5', 's', 4.57, 1.82, 1.48, 2.2, { tx: 1 }],
   ['Chery Tiggo 2 Pro', 'u', 4.20, 1.76, 1.57, 3.0, {}],
   ['Chery Tiggo 4 Pro', 'u', 4.32, 1.83, 1.66, 2.2, {}],
+  ['Chery Tiggo 7 Pro', 'u', 4.50, 1.84, 1.70, 1.2, {}],
   ['Chevrolet Aveo', 's', 4.31, 1.73, 1.49, 4.0, { tx: 1 }],
   ['Chevrolet D-Max', 'p', 5.27, 1.87, 1.79, 3.2, { d: 1 }],
   ['Chevrolet Groove', 'u', 4.32, 1.74, 1.62, 3.0, {}],
@@ -47,7 +48,7 @@ const LIST = [
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
   ['Hyundai Sonata', 's', 4.90, 1.86, 1.45, 1.0, { max: 39, acc: 15 }],
   ['Hyundai Creta', 'u', 4.33, 1.79, 1.64, 2.2, {}],
-  ['Hyundai Grand i10', 'h', 3.82, 1.68, 1.52, 2.8, { tiny: 1, tx: 1 }],
+  ['Hyundai Grand i10', 's', 3.99, 1.68, 1.52, 2.8, { tiny: 1, tx: 1 }],
   ['Hyundai Tucson', 'u', 4.63, 1.87, 1.67, 2.0, {}],
   ['Kia Picanto', 'h', 3.60, 1.60, 1.49, 3.4, { tiny: 1 }],
   ['Kia Rio', 's', 4.38, 1.73, 1.46, 2.6, { tx: 1 }],
@@ -58,7 +59,7 @@ const LIST = [
   ['Mazda 3', 'f', 4.66, 1.80, 1.44, 1.4, { max: 37, acc: 14.5 }],
   ['Mazda CX-5', 'u', 4.57, 1.84, 1.68, 1.4, {}],
   ['Nissan Kicks', 'u', 4.30, 1.76, 1.59, 1.6, {}],
-  ['Nissan Versa', 's', 4.50, 1.74, 1.47, 2.2, { tx: 1 }],
+  ['Nissan Versa', 'h', 4.29, 1.70, 1.53, 2.2, { tx: 1 }],
   ['Nissan X-Trail', 'u', 4.68, 1.84, 1.72, 1.0, {}],
   ['Renault Duster', 'u', 4.34, 1.80, 1.66, 1.6, { box: 1 }],
   ['Renault Logan', 's', 4.40, 1.73, 1.50, 1.8, { tx: 1 }],
@@ -173,7 +174,8 @@ function sound(m) {
 // Por ahora el tráfico y los parqueos salen solo de los modelos que tienen versión detallada (car3d.js), en
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 const DETAILED = ['m_deepal_s05', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
-  'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker'];
+  'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
+  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro'];
 let detModels = null;
 export function randomModelType(taxi = 0.25, rnd = Math.random) {
   if (detailedCarsOn()) {

@@ -10,6 +10,8 @@
 // y correr con TOOLS=<esa carpeta>/node_modules:
 //   TOOLS=/tmp/tools/node_modules node pipeline/car3d.mjs [id …]        convierte (todos si no se dice cuál)
 //   TOOLS=… node pipeline/car3d.mjs --list <archivo.glb>                 muestra materiales y nodos para armar la tabla
+//   HL='^material \\|' TOOLS=… node pipeline/car3d.mjs --preview <archivo.glb> <salida.png>   resalta lo que casa con HL
+//   DBGC=1 / DBGW=1 al convertir: colores sin papel por área / piezas candidatas a rueda
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -522,6 +524,11 @@ async function convert(entry, opts = {}) {
     nt = T.length / 9;
     console.log(`  ocultos fuera: ${gone} de ${n0} triángulos; dados vuelta: ${flip}; de dos caras: ${dbl}`);
   }
+  if (process.env.DBGC) {
+    const area = new Map();
+    for (let t = 0; t < nt; t++) if (!R[t] || R[t] === 'paint') { const k = (R[t] || '') + '#' + C[t].map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join(''); area.set(k, (area.get(k) || 0) + A[t]); }
+    console.log('   colores:', [...area].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, a]) => k + ' ' + a.toFixed(2)).join('  '));
+  }
   // el material más grande sin papel suele ser la pintura
   if (!entry.noAutoPaint && !R.some((r) => r === 'paint')) {
     const area = new Map();
@@ -583,7 +590,7 @@ async function convert(entry, opts = {}) {
     wheel = { r: +(rad.reduce((a, b) => a + b) / 4).toFixed(3), pos: ctr.map((c, q) => [+c[0].toFixed(3), +rad[q].toFixed(3), +c[2].toFixed(3)]) };
     for (let q = 1; q < 4; q++) for (const t of W.tri[q]) drop[t] = 1;
     for (const t of W.tri[0]) drop[t] = 2;
-  } else console.log('  ruedas fijas (no se encontraron las cuatro)', W.tri.map((l) => l.length));
+  } else console.log('  ruedas fijas (no se encontraron las cuatro)', W.tri.map((l) => l.length), W.box.map((b) => b.min.map((v) => v.toFixed(2)) + ' / ' + b.max.map((v) => v.toFixed(2))));
   // ---- grupos por papel y color: cada uno se adelgaza aparte para no mezclar colores ----
   const groups = new Map();
   for (let t = 0; t < nt; t++) {
@@ -727,6 +734,7 @@ function autoWheels(T, R, PR, L) {
   for (const c of cs) {
     const dx = c.max[0] - c.min[0], dy = c.max[1] - c.min[1], dz = c.max[2] - c.min[2];
     const cx = (c.max[0] + c.min[0]) / 2, cz = (c.max[2] + c.min[2]) / 2;
+    if (process.env.DBGW && dy > 0.08 * L && c.min[1] < 0.1 * L) console.log('   comp', c.tris.length, c.min.map((v) => v.toFixed(2)).join(','), c.max.map((v) => v.toFixed(2)).join(','));
     if (dy < 0.1 * L || dy > 0.24 * L || Math.abs(dx - dy) > 0.15 * dy || dz > 0.7 * dy || c.min[1] > 0.05 * L) continue;
     if (Math.abs(cx) < 0.2 * L || Math.abs(cz) < 0.1 * L) continue;
     const q = (cx > 0 ? 0 : 2) + (cz > 0 ? 0 : 1);
@@ -929,6 +937,9 @@ async function preview(src, out, mode) {
       // un color por primitiva, con la lista para saber cuál es cuál
       const hue = (i) => { const h = (i * 0.61803) % 1; const f = (n) => { const k = (n + h * 6) % 6; return 0.85 - 0.7 * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; };
       for (let t = 0; t < r.PR.length; t++) cols.push(...hue(r.PR[t]));
+    } else if (process.env.HL) {
+      const re = new RegExp(process.env.HL, 'i');
+      for (let t = 0; t < r.PR.length; t++) { const o = r.prims[r.PR[t]]; cols.push(...(o && re.test(o.matName + ' | ' + o.node.getName()) ? [1, 0, 0.8] : r.C[t].map((v) => 0.35 + 0.3 * v))); }
     } else for (const c of r.C) cols.push(...c);
   }
   await sheet(T, cols, out);
