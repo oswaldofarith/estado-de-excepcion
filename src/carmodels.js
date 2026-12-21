@@ -170,7 +170,21 @@ function sound(m) {
 }
 
 // un carro de la calle al azar, según lo que más se ve; taxi = qué parte son taxis amarillos
+// Por ahora el tráfico y los parqueos salen solo de los modelos que tienen versión detallada (car3d.js), en
+// colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
+const DETAILED = ['m_deepal_s05', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
+  'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker'];
+let detModels = null;
 export function randomModelType(taxi = 0.25, rnd = Math.random) {
+  if (detailedCarsOn()) {
+    if (!detModels) detModels = MODELS.filter((m) => DETAILED.includes(m.id));
+    const tx = detModels.filter((m) => m.o.tx);
+    if (tx.length && rnd() < taxi) return tx[Math.floor(rnd() * tx.length)].id + '_tx';
+    // pesos parejos con un piso, para que también se vean los menos vendidos
+    let r = rnd() * detModels.reduce((a, m) => a + Math.max(m.w, 2), 0);
+    for (const m of detModels) if ((r -= Math.max(m.w, 2)) < 0) return m.id;
+    return detModels[0].id;
+  }
   if (rnd() < taxi) {
     let r = rnd() * wTaxi;
     for (const m of MODELS) if (m.o.tx && (r -= m.w) < 0) return m.id + '_tx';

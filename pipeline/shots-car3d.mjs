@@ -224,6 +224,28 @@ for (const [size, hour] of [['pc', 11], ['tel', 11], ['pc', 20.5], ['tel', 20.5]
   await ctx.close();
 }
 
+// ---------- el tráfico de verdad: solo modelos detallados, en colores distintos ----------
+for (const [size, hour] of [['pc', 11], ['tel', 11], ['tel', 20.5]]) {
+  const { ctx, page, errors } = await open(size, `en=seminario&hora=${hour}`);
+  await page.evaluate(HELPERS);
+  await page.waitForTimeout(9000);
+  const tag = `${size}-${hour > 18 ? 'noche' : 'dia'}`;
+  await page.screenshot({ path: `${out}/trafico-${tag}.png` });
+  for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1200); }
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: `${out}/trafico-${tag}-cerca.png` });
+  const m = await page.evaluate(async () => {
+    const g = window.__gye, H = window.__H, r = g.renderer.info, vs = g.traffic.vehicles.filter((v) => v.t && v.t.model);
+    const models = {}, paints = new Set();
+    for (const v of vs) { models[v.t.model.id + (v.t.taxi ? '_tx' : '')] = (models[v.t.model.id + (v.t.taxi ? '_tx' : '')] || 0) + 1; if (v.paint) paints.add(v.paint); }
+    const fps = await H.fps(4000);
+    return { cars: vs.length, detailedNow: vs.filter((v) => H.level(v) === 0).length, models, paints: paints.size, triangles: r.render.triangles, calls: r.render.calls, fps };
+  });
+  report.push({ file: `trafico-${tag}`, size, ...m, errors });
+  console.log(JSON.stringify(report[report.length - 1]));
+  await ctx.close();
+}
+
 fs.writeFileSync(`${out}/resumen.json`, JSON.stringify(report, null, 2));
 await browser.close();
 const bad = report.filter((r) => r.errors && r.errors.length);
