@@ -412,7 +412,7 @@ export class Noche {
       for (let k = 0; k < 4; k++) nf.push(seed, mode);
       ni.push(base, base + 1, base + 2, base, base + 2, base + 3);
       // la caja del letrero vista desde arriba: su tapa encendida
-      const tw = hw, tdp = 0.32;
+      const tw = hw, tdp = 0.55;
       quad(tv, tc, tuv, ti,
         [cx - rx * tw - nx * 0.05, cy + hh, cz - rz * tw - nz * 0.05], [cx - rx * tw + nx * tdp, cy + hh, cz - rz * tw + nz * tdp],
         [cx + rx * tw + nx * tdp, cy + hh, cz + rz * tw + nz * tdp], [cx + rx * tw - nx * 0.05, cy + hh, cz + rz * tw - nz * 0.05], s.color);
