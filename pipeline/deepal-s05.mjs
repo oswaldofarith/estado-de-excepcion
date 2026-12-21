@@ -29,7 +29,7 @@ const curve = (k) => (s) => {
   return (2 * t3 - 3 * t2 + 1) * p1[1] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2[1] + (t3 - t2) * m2;
 };
 // silueta de arriba: trompa baja y plana, capó que sube, parabrisas inclinado, techo largo, alerón, vidrio de atrás
-const top = curve([[0, 1.0], [0.12, 1.035], [0.5, 1.065], [0.95, 1.105], [1.2, 1.145], [1.55, 1.37], [1.85, 1.535], [2.2, 1.595], [3.0, 1.605], [3.6, 1.6], [3.95, 1.585], [4.12, 1.56], [4.3, 1.43], [4.48, 1.235], [4.58, 1.13], [4.62, 1.09]]);
+const top = curve([[0, 0.78], [0.05, 0.85], [0.14, 0.895], [0.5, 0.955], [0.95, 1.015], [1.3, 1.075], [1.55, 1.3], [1.85, 1.5], [2.2, 1.595], [3.0, 1.605], [3.6, 1.6], [3.95, 1.585], [4.12, 1.56], [4.3, 1.43], [4.48, 1.235], [4.58, 1.13], [4.62, 1.09]]);
 // piso
 const floor = curve([[0, 0.36], [0.18, 0.25], [0.5, 0.21], [2.3, 0.19], [4.1, 0.22], [4.45, 0.27], [4.62, 0.37]]);
 // medio ancho visto desde arriba
@@ -127,7 +127,7 @@ function roleAt(c, n) {
   }
   if (y < yb + 0.15 && az > 0.5 * hw) return 'black_clad';
   // ---- vidrios ----
-  if (s > 1.2 && s < 1.97 && up && az < 0.66 && y > ysh + 0.02) return 'glass'; // parabrisas
+  if (s > 1.32 && s < 1.97 && up && az < 0.66 && y > ysh + 0.02) return 'glass'; // parabrisas
   if (side && s > 1.5 && s < 3.86 && y > ysh + 0.04 && y < yt - 0.09) return 'glass'; // ventanas de costado
   if (n[1] > 0.8 && s > 1.95 && s < 3.85 && az < 0.5) return 'glass'; // techo de vidrio
   return 'carpaint';
