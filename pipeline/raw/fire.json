@@ -2,7 +2,7 @@
   "version": 0.6,
   "generator": "Overpass API 0.7.62.11 87bfad18",
   "osm3s": {
-    "timestamp_osm_base": "2026-12-19T14:39:06Z",
+    "timestamp_osm_base": "2026-12-21T13:13:24Z",
     "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
   },
   "elements": [
@@ -347,6 +347,18 @@
     "addr:street": "INSTALACIONES DEL TERMINAL TERRESTRE",
     "amenity": "fire_station",
     "name": "COMPAÑÍA # 46 GUAYAQUIL INDEPENDIENTE"
+  }
+},
+{
+  "type": "node",
+  "id": 12697771166,
+  "lat": -2.2363704,
+  "lon": -80.0783271,
+  "tags": {
+    "addr:city": "Chongón",
+    "addr:street": "CHONGÓN",
+    "amenity": "fire_station",
+    "name": "COMPAÑÍA # 40 CRNEL. HUGO HUERTA DE NULLY"
   }
 },
 {
@@ -1026,6 +1038,21 @@
 },
 {
   "type": "way",
+  "id": 678010262,
+  "center": {
+    "lat": -2.2364129,
+    "lon": -80.0783426
+  },
+  "tags": {
+    "addr:city": "Chongón",
+    "addr:street": "CHONGÓN",
+    "amenity": "fire_station",
+    "building": "yes",
+    "name": "COMPAÑÍA # 40 CRNEL. HUGO HUERTA DE NULLY"
+  }
+},
+{
+  "type": "way",
   "id": 683235601,
   "center": {
     "lat": -2.1620211,
@@ -1455,6 +1482,18 @@
 },
 {
   "type": "way",
+  "id": 1382432985,
+  "center": {
+    "lat": -2.0052709,
+    "lon": -79.9648020
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Bomberos Guayaquil - Compañía 55 Vencedores"
+  }
+},
+{
+  "type": "way",
   "id": 1431178256,
   "center": {
     "lat": -2.1448700,
@@ -1550,6 +1589,31 @@
     "name": "Reservorio de Agua - Ciudad Victoria",
     "natural": "water",
     "water": "reservoir"
+  }
+},
+{
+  "type": "way",
+  "id": 1443093819,
+  "center": {
+    "lat": -2.1730598,
+    "lon": -79.8055538
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "building": "fire_station",
+    "name": "bomberos"
+  }
+},
+{
+  "type": "way",
+  "id": 1447458313,
+  "center": {
+    "lat": -2.1866225,
+    "lon": -80.0465996
+  },
+  "tags": {
+    "amenity": "fire_station",
+    "name": "Cuartel Holcim N. 11 - CIA Pichincha 21"
   }
 },
 {
