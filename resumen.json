@@ -1,0 +1,902 @@
+[
+  {
+    "file": "pc-nw-hospital.png",
+    "seen": {
+      "x": -13140,
+      "z": -7265,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-hosp",
+        "d": 3,
+        "built": true,
+        "meshes": 6
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -13215,
+      null,
+      -7232
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 116,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-bloques.png",
+    "seen": {
+      "x": -8770,
+      "z": -6910,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-bloques",
+        "d": -280,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "nw-s-sociovivienda",
+        "d": 155,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-salud",
+        "d": 246,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -8745,
+      null,
+      -6947
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 131,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-sociovivienda.png",
+    "seen": {
+      "x": -8821,
+      "z": -6833,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-bloques",
+        "d": -161,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "nw-s-sociovivienda",
+        "d": 36,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-salud",
+        "d": 51,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-replica",
+        "d": 397,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      -8852,
+      null,
+      -6769
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 108,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-flordebastion.png",
+    "seen": {
+      "x": -9400,
+      "z": -9697,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-s-flordebastion",
+        "d": 2,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -9398,
+      null,
+      -9682
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 106,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-sergiotoral.png",
+    "seen": {
+      "x": -10545,
+      "z": -7851,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-s-sergiotoral",
+        "d": 37,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-q",
+        "d": 424,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -10573,
+      null,
+      -7892
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 121,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-montesinai.png",
+    "seen": {
+      "x": -12537,
+      "z": -7342,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-s-montesinai",
+        "d": -8,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-tia",
+        "d": 28,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -12532,
+      null,
+      -7342
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 139,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-paraisodelaflor.png",
+    "seen": {
+      "x": -7308,
+      "z": -9067,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-mall",
+        "d": -141,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "nw-s-paraisodelaflor",
+        "d": -2,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134954701",
+        "d": 175,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1465199647",
+        "d": 188,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1134954698",
+        "d": 263,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954700",
+        "d": 317,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954699",
+        "d": 327,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959688",
+        "d": 340,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "cg-998786360",
+        "d": 363,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954697",
+        "d": 389,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      -7312,
+      null,
+      -9098
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 137,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-replica.png",
+    "seen": {
+      "x": -8990,
+      "z": -6319,
+      "h": 72
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-replica",
+        "d": -35,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "nw-bloques",
+        "d": 344,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -9009,
+      null,
+      -6286
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 135,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-tia.png",
+    "seen": {
+      "x": -12566,
+      "z": -7283,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-tia",
+        "d": -14,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "nw-s-montesinai",
+        "d": 54,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      -12541,
+      null,
+      -7274
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 144,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-cementerio.png",
+    "seen": {
+      "x": -13959,
+      "z": -7300,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-cem",
+        "d": -192,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -13847,
+      null,
+      -7301
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 105,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-subestacion.png",
+    "seen": {
+      "x": -11441,
+      "z": -7107,
+      "h": 134
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-sub",
+        "d": -21,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-s-valleesperanza",
+        "d": 268,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -11529,
+      null,
+      -7014
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 115,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-cuartel.png",
+    "seen": {
+      "x": -13262,
+      "z": -9564,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-mil",
+        "d": -68,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -13123,
+      null,
+      -9530
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 93,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-salud.png",
+    "seen": {
+      "x": -8922,
+      "z": -6741,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-bloques",
+        "d": -161,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "nw-s-sociovivienda",
+        "d": 36,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-salud",
+        "d": 51,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-replica",
+        "d": 397,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -8852,
+      null,
+      -6769
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 114,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-nw-cantera.png",
+    "seen": {
+      "x": -11274,
+      "z": -7978,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "nw-q",
+        "d": -157,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -11373,
+      null,
+      -8055
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 104,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "pc-terminal.png",
+    "seen": {
+      "x": 473,
+      "z": -5375,
+      "h": 108
+    },
+    "checks": {
+      "need": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "terminal",
+        "d": 27,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "elterminal",
+        "d": 300,
+        "built": true,
+        "meshes": 26
+      },
+      {
+        "k": "sky",
+        "d": 397,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      469,
+      null,
+      -5258
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 109,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-bastionpopular.png",
+    "seen": null,
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [],
+    "load_s": 29,
+    "pos": [
+      -4687,
+      null,
+      -10891
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 129,
+    "textures": 26,
+    "errors": []
+  },
+  {
+    "file": "tel-nw-hospital.png",
+    "seen": {
+      "x": -13140,
+      "z": -7265,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1168978,
+    "sites": [
+      {
+        "k": "nw-hosp",
+        "d": 3,
+        "built": true,
+        "meshes": 6
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -13215,
+      null,
+      -7232
+    ],
+    "calls": 89,
+    "triangles": 1157128,
+    "geometries": 100,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-nw-bloques.png",
+    "seen": {
+      "x": -8770,
+      "z": -6910,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1210076,
+    "sites": [
+      {
+        "k": "nw-bloques",
+        "d": -280,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "nw-s-sociovivienda",
+        "d": 155,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-salud",
+        "d": 246,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -8745,
+      null,
+      -6947
+    ],
+    "calls": 94,
+    "triangles": 1176801,
+    "geometries": 104,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-nw-sociovivienda.png",
+    "seen": {
+      "x": -8821,
+      "z": -6833,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1171338,
+    "sites": [
+      {
+        "k": "nw-bloques",
+        "d": -161,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "nw-s-sociovivienda",
+        "d": 36,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-salud",
+        "d": 51,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-replica",
+        "d": 397,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -8852,
+      null,
+      -6769
+    ],
+    "calls": 82,
+    "triangles": 1134664,
+    "geometries": 92,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-nw-flordebastion.png",
+    "seen": {
+      "x": -9400,
+      "z": -9697,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1229609,
+    "sites": [
+      {
+        "k": "nw-s-flordebastion",
+        "d": 2,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -9398,
+      null,
+      -9682
+    ],
+    "calls": 94,
+    "triangles": 1201931,
+    "geometries": 103,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-nw-sergiotoral.png",
+    "seen": {
+      "x": -10545,
+      "z": -7851,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1136601,
+    "sites": [
+      {
+        "k": "nw-s-sergiotoral",
+        "d": 37,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-q",
+        "d": 424,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -10573,
+      null,
+      -7892
+    ],
+    "calls": 104,
+    "triangles": 1133907,
+    "geometries": 111,
+    "textures": 11,
+    "errors": []
+  },
+  {
+    "file": "tel-nw-montesinai.png",
+    "seen": {
+      "x": -12537,
+      "z": -7342,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1263873,
+    "sites": [
+      {
+        "k": "nw-s-montesinai",
+        "d": -8,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "nw-tia",
+        "d": 28,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -12532,
+      null,
+      -7342
+    ],
+    "calls": 106,
+    "triangles": 1198001,
+    "geometries": 109,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-terminal.png",
+    "seen": {
+      "x": 473,
+      "z": -5375,
+      "h": 108
+    },
+    "checks": {
+      "need": true
+    },
+    "tri_alto": 1126649,
+    "sites": [
+      {
+        "k": "terminal",
+        "d": 27,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "elterminal",
+        "d": 300,
+        "built": true,
+        "meshes": 26
+      },
+      {
+        "k": "sky",
+        "d": 397,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      469,
+      null,
+      -5258
+    ],
+    "calls": 84,
+    "triangles": 1131667,
+    "geometries": 93,
+    "textures": 11,
+    "errors": []
+  }
+]
