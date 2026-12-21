@@ -70,7 +70,7 @@ async function play(size, viewport, phone) {
     await close(page, `${out}/${size}-camina-frente.png`, 0.6);
     await shot(page, `${out}/${size}-juego-camina.png`);
     await page.keyboard.press('ShiftLeft');
-    await until(page, () => window.__gye.player.mesh.userData.run > 0.9);
+    await until(page, () => window.__gye.player.speed > 8 && window.__gye.player.mesh.userData.run > 0.9);
     st = await state(page);
     check(size, 'Shift: corre', st.speed > 8 && st.run > 0.8, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-corre-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }

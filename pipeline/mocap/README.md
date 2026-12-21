@@ -16,7 +16,7 @@ también aparece en «Controles y créditos» del juego:
 | walk | 08_02 | 140–264 | caminar (una vuelta de dos pasos) |
 | jog | 35_17 | 28–117 | trotar |
 | run | 16_55 | 104–175 | correr |
-| idle | 40_10 | 150–570 | parado esperando el bus |
+| idle | 40_11 | 240–660 | parado esperando el bus |
 | jump | 16_01 | 70–235 | salto en el sitio |
 | sit | 13_01 | 390–590 | sentarse (al entrar al carro) |
 | stand | 13_01 | 860–990 | pararse (al bajar del carro) |

@@ -192,6 +192,19 @@ def settle(clip, b, closed):
     clip['h'][:, 1] += s
     return clip
 
+def level_head(clip, down=4.0):
+    """la cabeza mira al frente (apenas hacia abajo) en promedio: en la pose en T de la captura la persona
+    tiene la cabeza algo inclinada y eso, pasado tal cual, deja al protagonista mirando al cielo"""
+    pitch = []
+    for k in range(len(clip['q'])):
+        Rw, _ = fk_ours(clip['q'][k], clip['h'][k])
+        x = Rw[3][:, 0]; pitch.append(np.degrees(np.arctan2(x[1], np.hypot(x[0], x[2]))))
+    a = np.radians(-np.mean(pitch) - down)
+    rz = np.array([0, 0, np.sin(a / 2), np.cos(a / 2)])
+    for k in range(len(clip['q'])): clip['q'][k][3] = qmul(clip['q'][k][3], rz)
+    clip['head'] = float(np.mean(pitch))
+    return clip
+
 def qx(a):
     return np.array([np.sin(a / 2), 0, 0, np.cos(a / 2)])
 def qmul(a, b):
@@ -260,7 +273,7 @@ CLIPS = [
     ('walk', '08_02', (140, 264), 32, True),   # caminar
     ('jog', '35_17', (28, 117), 24, True),     # trotar
     ('run', '16_55', (104, 175), 22, True),     # correr
-    ('idle', '40_10', (150, 570), 56, True),   # parado esperando el bus
+    ('idle', '40_11', (240, 660), 56, True),   # parado esperando el bus
     ('jump', '16_01', (70, 235), 36, False),   # salto en el sitio
     ('sit', '13_01', (390, 590), 28, False),   # sentarse (para entrar al carro)
     ('stand', '13_01', (860, 990), 22, False), # pararse (al bajar del carro)
@@ -279,9 +292,10 @@ if __name__ == '__main__':
             if name == 'jump': c['h'][:, 0] = 0; c['h'][:, 2] = 0
         c = settle(c, b, closed)
         c = clear_belly(c)
+        c = level_head(c, 12.0 if name == 'sit' else 4.0)
         clips[name] = c
         print(name, src, a, z, 'dur', round(c['dur'], 3), 'stride', round(c['stride'], 3), 'speed', round(c['stride'] / c['dur'], 2),
-              'yaw', round(c['yaw'], 1), 'abd', [round(x, 2) for x in c['abd']], 'hipY', round(c['h'][:, 1].min(), 3), round(c['h'][:, 1].max(), 3))
+              'yaw', round(c['yaw'], 1), 'abd', [round(x, 2) for x in c['abd']], 'head', round(c['head'], 1), 'hipY', round(c['h'][:, 1].min(), 3), round(c['h'][:, 1].max(), 3))
     data = {k: pack(c) for k, c in clips.items()}
     with open(out, 'w') as f:
         f.write('// Generado por pipeline/mocap/retarget.py a partir de capturas de movimiento de la base de datos de\n'
