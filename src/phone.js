@@ -129,7 +129,8 @@ export class Phone {
     const m = th && th.offer;
     if (!m) return [];
     const c = m.chat;
-    return th.declined ? [{ text: c.later || c.yes, yes: true }] : [{ text: c.yes, yes: true }, { text: c.no, yes: false }];
+    // sin c.no (como el encargo de JJ) solo se puede aceptar
+    return th.declined ? [{ text: c.later || c.yes, yes: true }] : [{ text: c.yes, yes: true }, ...(c.no ? [{ text: c.no, yes: false }] : [])];
   }
   answer(i) {
     const th = this.thread(this.chat, false), r = this.replies(th)[i];

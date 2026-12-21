@@ -41,7 +41,7 @@ import { Jobs } from './jobs.js';
 import { SaveGame } from './save.js';
 import { initStartSave } from './savescreen.js';
 import { Missions } from './missions.js';
-import { MISSIONS as MISSION_LIST } from './story.js';
+import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options } from './options.js';
 import { Phone } from './phone.js';
 
@@ -337,7 +337,7 @@ async function boot() {
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
   missions.phone = phone;
-  phone.rebuild(MISSION_LIST, (m) => missions.done.has(m.id), (m) => missions.isAccepted(m) && !m.auto);
+  phone.rebuild([...MISSION_LIST, ...ENCARGOS], (m) => missions.done.has(m.id), (m) => missions.isAccepted(m) && !m.auto);
   hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); missions.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => { police.drawCityMap(...a); missions.drawCityMap(...a); };
   cityMap.onTravel = travelTo; // «Ir ahí» o T en el mapa

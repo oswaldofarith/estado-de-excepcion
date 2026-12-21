@@ -3,7 +3,7 @@
 // tenga retrato, que los lugares de la historia caigan cerca de una vereda real (jobspots.json) y que
 // los retratos SVG se armen sin valores rotos.
 import fs from 'node:fs';
-import { CHARACTERS, PLACES, MISSIONS } from '../src/story.js';
+import { CHARACTERS, PLACES, MISSIONS, ENCARGOS } from '../src/story.js';
 import { portraitSVG, portraitURL } from '../src/portraits.js';
 import { POSTALES, postalFor, postalURL } from '../src/postales.js';
 
@@ -13,7 +13,7 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 
 const TYPES = new Set(['car', 'goto', 'deliver', 'follow', 'chase', 'talk']);
 const speakers = new Set();
 const ids = new Set();
-for (const m of MISSIONS) {
+for (const m of [...MISSIONS, ...ENCARGOS]) {
   check(`misión ${m.id}: id único`, !ids.has(m.id)); ids.add(m.id);
   check(`misión ${m.id}: título`, typeof m.title === 'string' && m.title.length > 3, m.title);
   check(`misión ${m.id}: escena de entrada`, Array.isArray(m.intro) && m.intro.length > 0);
@@ -36,6 +36,15 @@ for (const m of MISSIONS) {
     check(`misión ${m.id}: línea con texto`, Array.isArray(l) && typeof l[1] === 'string' && l[1].length > 2, String(l[1]).slice(0, 30));
   }
 }
+// los encargos sueltos: se aceptan por el teléfono y el paso con tiempo dice por qué falla
+for (const m of ENCARGOS) {
+  check(`encargo ${m.id}: suelto y no automático`, m.side === true && !m.auto);
+  check(`encargo ${m.id}: chat con respuesta para aceptar`, !!(m.chat && m.chat.from && CHARACTERS[m.chat.from] && m.chat.msgs.length && m.chat.yes), m.chat && m.chat.yes);
+  for (const st of m.steps) if (st.limit && !st.soft) check(`encargo ${m.id}: tiempo límite y motivo al fallar`, st.limit > 0 && typeof st.late === 'string', st.limit + ' s');
+}
+const jj = ENCARGOS.find((m) => m.id === 'jj');
+check('JJ: acepta con «Voy» y espera en el Rectorado', jj && jj.chat.yes === 'Voy' && jj.start === 'rectorado' && PLACES.rectorado.who === 'jj');
+check('JJ: 5 minutos para llegar al aeropuerto', jj && jj.steps[0].to === 'aeropuerto' && jj.steps[0].limit === 300);
 check('la misión automática no es la primera', !MISSIONS[0].auto);
 for (const s of speakers) check(`quien habla existe: ${s}`, s === 'narra' || !!CHARACTERS[s]);
 // nadie del juego se llama como alguien real conocido: los nombres son simples y sin apellido
@@ -54,6 +63,26 @@ for (const [id, p] of Object.entries(PLACES)) {
   if (!p.at) continue;
   const d = nearest(p.at[0], p.at[1]);
   check(`lugar ${id}: vereda a menos de 150 m`, d < 150, Math.round(d) + ' m');
+}
+// los lugares con punto exacto (spot) caen junto a una calle para carros
+const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
+const spots = Object.entries(PLACES).filter(([, p]) => p.spot);
+if (spots.length) {
+  const best = Object.fromEntries(spots.map(([id]) => [id, Infinity]));
+  for (const f of fs.readdirSync('public/data/regions')) {
+    const reg = JSON.parse(fs.readFileSync('public/data/regions/' + f, 'utf8'));
+    for (const c of Object.values(reg)) for (const r of c.roads || []) {
+      if (!DRIVE.has(r.t)) continue;
+      for (let i = 0; i < r.p.length - 2; i += 2) {
+        const [ax, az, bx, bz] = r.p.slice(i, i + 4), dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+        for (const [id, p] of spots) {
+          const [x, z] = p.spot, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+          best[id] = Math.min(best[id], Math.hypot(ax + t * dx - x, az + t * dz - z));
+        }
+      }
+    }
+  }
+  for (const [id] of spots) check(`lugar ${id}: a menos de 8 m de una calle`, best[id] < 8, best[id].toFixed(1) + ' m');
 }
 // la UPC de Sauces 9 (el inicio) y alguna UPC lejos de la Bahía
 const posts = JSON.parse(fs.readFileSync('public/data/police.json', 'utf8')).posts || [];

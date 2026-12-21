@@ -112,3 +112,10 @@ body.touch.radio-on #mis { top: calc(190px + env(safe-area-inset-top)); }
   #talk .tk-text { font-size: 15px; min-height: 0; }
   #talk .tk-name b { font-size: 15px; }
 }
+
+/* ---------- reloj grande de los pasos con tiempo límite (encargo de JJ) ---------- */
+#mis .clock { display: block; font: 900 30px/1.05 system-ui, -apple-system, sans-serif; color: #fff; letter-spacing: .02em; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0008; margin-bottom: 2px; }
+#mis.timed { border-width: 3px; }
+#mis.timed.late .clock { color: #ffd166; animation: mis-tick 1s steps(2) infinite; }
+@keyframes mis-tick { 50% { opacity: .55; } }
+body.touch #mis .clock { font-size: 26px; }

@@ -44,7 +44,7 @@ const goNear = async (page, place, off = 3) => {
 // el teléfono: espera el mensaje de quien ofrece la misión, abre el teléfono y el chat y responde que sí
 // (con decline, antes responde «ahorita no» y luego acepta con la respuesta de después)
 const phoneOpen = (page) => page.evaluate(() => { const el = document.getElementById('phone'); return !!el && !el.classList.contains('hidden') && el.getBoundingClientRect().height > 300; });
-const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots = '' } = {}) => {
+const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots = '', only = '' } = {}) => {
   check(size, `${mis}: llega el mensaje de ${who}`, await waitFor(page, (w) => window.__gye.phone.threads.some((t) => t.who === w && t.offer), 40000, who));
   await page.waitForTimeout(400);
   if (shots) {
@@ -71,6 +71,10 @@ const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots
     await page.keyboard.press('Enter');
   }
   check(size, `${mis}: se abre el chat`, await waitFor(page, (w) => window.__gye.phone.view === 'chat' && window.__gye.phone.chat === w && document.querySelectorAll('#phone .ph-reply').length > 0, 3000, who));
+  if (only) {
+    const rs = await page.evaluate(() => [...document.querySelectorAll('#phone .ph-reply')].map((b) => b.textContent.replace(/^\d/, '').trim()));
+    check(size, `${mis}: la única respuesta es «${only}»`, rs.length === 1 && rs[0] === only, JSON.stringify(rs));
+  }
   if (shots) await page.screenshot({ path: `${out}/${shots}-c-chat.png` });
   if (decline) {
     if (tel) await page.tap('#phone [data-reply="1"]'); else await page.keyboard.press('Digit2');
@@ -119,8 +123,10 @@ for (const size of ['pc', 'tel']) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
   await start(page, tel, '?hora=16');
+  // el encargo suelto de JJ tiene su propia parte al final: aquí no se ofrece, para no cruzarse con el capítulo
+  await page.evaluate(() => window.__gye.missions.sideOffered.add('jj'));
   const pl = await page.evaluate(() => { const M = window.__gye.missions; return Object.fromEntries(Object.entries(M.places).map(([k, p]) => [k, { x: Math.round(p.x), z: Math.round(p.z), label: p.label, where: M.where(p) }])); });
-  check(size, 'los seis lugares de la historia', Object.keys(pl).length === 6, JSON.stringify(pl));
+  check(size, 'los ocho lugares de la historia', Object.keys(pl).length === 8, JSON.stringify(pl));
   check(size, 'nadie espera en la vereda antes del mensaje', await page.evaluate(() => !window.__gye.missions.people.has('aracely') && !window.__gye.missions.markPoint()));
   await acceptByPhone(page, tel, size, 'aracely', 'viveres', { decline: true, shots: `${size}-0` });
   check(size, 'Señora Aracely espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('aracely'), 8000));
@@ -282,6 +288,55 @@ for (const size of ['pc', 'tel']) {
   // ---------- ?mision=3 para probar ----------
   await start(page, tel, '?en=-1300,-6850&mision=3');
   check(size, '?mision=3 empieza en la tercera', await page.evaluate(() => window.__gye.missions.next.id === 'camioneta'));
+
+  // ---------- encargo suelto: JJ, del Rectorado de la ESPOL al aeropuerto en 5 minutos ----------
+  await start(page, tel, '?en=rectorado&hora=10');
+  await page.evaluate(() => { localStorage.clear(); window.__gye.missions.t0 -= 70000; }); // que el mensaje llegue ya
+  const jp = await page.evaluate(() => { const M = window.__gye.missions; return ['rectorado', 'aeropuerto'].map((k) => M.places[k] && M.places[k].label + ' (' + Math.round(M.places[k].x) + ', ' + Math.round(M.places[k].z) + ')'); });
+  check(size, 'JJ: el Rectorado y el aeropuerto están en el mapa', jp.every(Boolean), jp.join(' · '));
+  await acceptByPhone(page, tel, size, 'jj', 'jj', { shots: `${size}-jj-0`, only: 'Voy' });
+  // al Deepal y hasta la vía frente al Rectorado
+  await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
+  await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
+  if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
+  check(size, 'JJ: sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 6000));
+  await goNear(page, 'rectorado', 16);
+  check(size, 'JJ espera frente al Rectorado', await waitFor(page, () => window.__gye.missions.people.has('rectorado'), 8000));
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${out}/${size}-jj-1-espera.png` });
+  await goNear(page, 'rectorado', 5);
+  check(size, 'JJ: al llegar se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await page.waitForTimeout(1200);
+  const jimgs = await page.evaluate(() => [...document.querySelectorAll('#talk .tk-fig:not(.hidden) img')].map((i) => ({ id: i.dataset.id, ok: i.complete && i.naturalWidth > 0 })));
+  check(size, 'JJ: su retrato y el tuyo cargan', jimgs.length === 2 && jimgs.every((i) => i.ok) && jimgs.some((i) => i.id === 'jj'), JSON.stringify(jimgs));
+  await shotLine(page, tel, `${size}-jj-2-te-demoraste.png`);
+  await adv(page, tel); await page.waitForTimeout(200);
+  await shotLine(page, tel, `${size}-jj-3-le-metia-el-pie.png`);
+  await skip(page, tel);
+  let js = await state(page);
+  check(size, 'JJ: empieza el viaje al aeropuerto', js.mis === 'jj' && js.step === 'deliver', JSON.stringify(js));
+  await page.waitForTimeout(3000);
+  const clock = await page.evaluate(() => { const c = document.querySelector('#mis .clock'), r = c && c.getBoundingClientRect(); return c ? { t: c.textContent, h: Math.round(r.height), vis: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight } : null; });
+  check(size, 'JJ: el reloj de 5 minutos se ve en pantalla y corre', !!clock && clock.vis && /⏱ 4:5\d/.test(clock.t) && clock.h >= 24, JSON.stringify(clock));
+  await page.screenshot({ path: `${out}/${size}-jj-4-reloj.png` });
+  // se acaba el tiempo: falla y JJ vuelve a esperar en el Rectorado
+  await page.evaluate(() => { window.__gye.missions.active.st.t = 299.4; });
+  check(size, 'JJ: al acabarse el tiempo la misión falla', await waitFor(page, () => !window.__gye.missions.active && /perdió su vuelo/.test(document.getElementById('toast').textContent), 8000), await page.evaluate(() => document.getElementById('toast').textContent));
+  await page.screenshot({ path: `${out}/${size}-jj-5-fallo.png` });
+  check(size, 'JJ: sigue aceptada para reintentar', await page.evaluate(() => window.__gye.missions.accepted.has('jj') && !window.__gye.missions.done.has('jj')));
+  // otra vez: ahora sí llega a tiempo
+  await goNear(page, 'rectorado', 25);
+  await goNear(page, 'rectorado', 5);
+  check(size, 'JJ: se puede reintentar', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
+  await skip(page, tel);
+  const m0 = await page.evaluate(() => window.__gye.wallet.money);
+  await goNear(page, 'aeropuerto', 4);
+  check(size, 'JJ: llega al aeropuerto a tiempo', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
+  await page.waitForTimeout(1200);
+  await shotLine(page, tel, `${size}-jj-6-aeropuerto.png`);
+  await skip(page, tel);
+  js = await state(page);
+  check(size, 'JJ: misión cumplida y pagada', js.done.includes('jj') && !js.mis && js.money >= m0 + 30 - 0.01, JSON.stringify(js));
 
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();

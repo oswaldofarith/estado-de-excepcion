@@ -11,14 +11,18 @@
 // Mientras haces una misión no se puede empezar un turno de trabajo (jobs.js), y al revés.
 // El avance (qué misiones terminaste) se guarda con save() / load(), que main.js conecta con la partida.
 // ?mision=3 empieza directo en la tercera misión (para probar), sin leer ni guardar el avance y con las
-// misiones ya aceptadas (sin esperar el mensaje).
+// misiones ya aceptadas (sin esperar el mensaje). ?mision=jj deja aceptado ese encargo suelto (JJ ya te
+// espera en el Rectorado de la ESPOL), también sin leer ni guardar el avance.
+//
+// Los encargos sueltos (ENCARGOS en story.js) van aparte del capítulo: te escriben solos un rato después de
+// empezar a jugar, y su persona te espera al mismo tiempo que la de la siguiente misión del capítulo.
 import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
 import './carmodels.js';
 import { heightAt } from './terrain.js';
 import { edgesNear } from './graph.js';
 import { JobMarks } from './jobmarks.js';
 import { money$ } from './economy.js';
-import { CHARACTERS, PLACES, MISSIONS } from './story.js';
+import { CHARACTERS, PLACES, MISSIONS, ENCARGOS } from './story.js';
 import { Talk, escapeHTML } from './talk.js';
 import { postalFor } from './postales.js';
 
@@ -29,6 +33,8 @@ const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLo
 const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const nameOf = (id) => (CHARACTERS[id] ? CHARACTERS[id].name : '');
 const MIS_COLOR = '#ff4f9a';
+// todas: las del capítulo (en cadena) y los encargos sueltos (story.js)
+const ALL = [...MISSIONS, ...ENCARGOS];
 
 export class Missions {
   constructor({ scene, world, traffic, police, jobs, wallet, hud, camera }) {
@@ -51,12 +57,17 @@ export class Missions {
     this.offerWait = 7; // segundos hasta que llegue el mensaje de la siguiente misión
     this.offerAt = 0;
     this.informed = new Set(); // avisos de las misiones automáticas ya mandados
+    this.sideOffered = new Set(); // encargos sueltos ya ofrecidos por mensaje
+    this.t0 = performance.now(); // para el primer mensaje de cada encargo suelto
+    this.landmarks = null;
     this.test = false;
     const q = new URLSearchParams(location.search).get('mision');
-    if (q) {
+    const side = q && ENCARGOS.find((m) => m.id === q);
+    if (side) { this.accepted.add(side.id); this.test = true; }
+    else if (q) {
       const n = Math.max(1, Math.min(MISSIONS.length, parseInt(q, 10) || 1));
       for (let i = 0; i < n - 1; i++) this.done.add(MISSIONS[i].id);
-      for (const m of MISSIONS) this.accepted.add(m.id);
+      for (const m of ALL) this.accepted.add(m.id);
       this.test = true;
     }
     this.resolve();
@@ -66,11 +77,11 @@ export class Missions {
 
   // ---------- avance (partida guardada) ----------
   // acc: las misiones aceptadas por el teléfono que aún no terminas (las partidas de antes no lo traen)
-  save() { return { v: 1, done: MISSIONS.filter((m) => this.done.has(m.id)).map((m) => m.id), acc: MISSIONS.filter((m) => this.accepted.has(m.id) && !this.done.has(m.id)).map((m) => m.id) }; }
+  save() { return { v: 1, done: ALL.filter((m) => this.done.has(m.id)).map((m) => m.id), acc: ALL.filter((m) => this.accepted.has(m.id) && !this.done.has(m.id)).map((m) => m.id) }; }
   load(d) {
     if (this.test || !d || d.v !== 1 || !Array.isArray(d.done)) return;
-    for (const id of d.done) if (MISSIONS.some((m) => m.id === id)) this.done.add(id);
-    if (Array.isArray(d.acc)) for (const id of d.acc) if (MISSIONS.some((m) => m.id === id)) this.accepted.add(id);
+    for (const id of d.done) if (ALL.some((m) => m.id === id)) this.done.add(id);
+    if (Array.isArray(d.acc)) for (const id of d.acc) if (ALL.some((m) => m.id === id)) this.accepted.add(id);
   }
   isAccepted(m) { return !!m && (m.auto || this.accepted.has(m.id) || this.done.has(m.id)); }
   // respondiste que sí en el teléfono: la persona sale a esperarte a la vereda
@@ -85,6 +96,7 @@ export class Missions {
   // el mensaje con la siguiente misión llega solo, un rato después de terminar la anterior
   offers(dt) {
     if (this.active || this.pending || !this.phone) return;
+    this.offerSide();
     const m = this.next;
     if (!m || m.auto || this.isAccepted(m) || this.offered === m.id || !m.chat) return;
     // en tiempo real (no el del juego, que se frena en equipos lentos)
@@ -94,7 +106,30 @@ export class Missions {
     this.offered = m.id; this.offerAt = 0;
     this.phone.offer(m);
   }
+  // los encargos sueltos: cada uno llega una vez, offerAfter segundos (reales) después de empezar a jugar
+  offerSide() {
+    const now = performance.now();
+    for (const m of ENCARGOS) {
+      if (!m.chat || this.isAccepted(m) || this.sideOffered.has(m.id)) continue;
+      if (now - this.t0 < (m.offerAfter || 60) * 1000) continue;
+      this.sideOffered.add(m.id);
+      this.phone.offer(m);
+    }
+  }
   get next() { return MISSIONS.find((m) => !this.done.has(m.id)) || null; }
+  // quiénes te esperan ahora en la vereda: la siguiente del capítulo y los encargos aceptados
+  givers() {
+    const out = [];
+    const m = this.next;
+    if (m && !m.auto && this.isAccepted(m) && this.places[m.start]) out.push({ m, p: this.places[m.start] });
+    for (const e of ENCARGOS) if (!this.done.has(e.id) && this.accepted.has(e.id) && this.places[e.start]) out.push({ m: e, p: this.places[e.start] });
+    return out;
+  }
+  nearestGiver(x, z) {
+    let best = null, bd = Infinity;
+    for (const g of this.givers()) { const d = Math.hypot(g.p.x - x, g.p.z - z); if (d < bd) { bd = d; best = g; } }
+    return best;
+  }
   get finished() { return MISSIONS.every((m) => this.done.has(m.id)); }
 
   // ---------- lugares de la historia: veredas reales (jobspots.json) ----------
@@ -116,7 +151,8 @@ export class Missions {
     const home = posts.find((p) => p.k === 'upc' && p.n === 'Sauces 9');
     for (const [id, d] of Object.entries(PLACES)) {
       let sp = null;
-      if (d.home) {
+      if (d.spot) sp = { x: d.spot[0], z: d.spot[1], h: d.spot[2], street: d.street || '' };
+      else if (d.home) {
         const hx = home ? home.x : -1338.6, hz = home ? home.z : -6879.7;
         sp = this.spotNear(hx, hz, d.min, d.max, 40) || this.spotNear(hx, hz, 0, 200, 40);
       } else if (d.at) sp = this.spotNear(d.at[0], d.at[1], 0, 300, 0);
@@ -161,8 +197,7 @@ export class Missions {
     const w = new Map();
     const a = this.active;
     if (!a) {
-      const m = this.next;
-      if (m && !m.auto && this.isAccepted(m) && this.places[m.start]) w.set(m.start, 'giver');
+      if (!this.pending) for (const g of this.givers()) w.set(g.m.start, 'giver');
     } else {
       const st = a.m.steps[a.i];
       if (st && st.to && this.places[st.to] && this.places[st.to].who) w.set(st.to, 'wait');
@@ -229,10 +264,9 @@ export class Missions {
   }
 
   idle(dt, player) {
-    const m = this.next;
-    if (!m || m.auto || this.pending || !this.isAccepted(m)) { this.marks.hide(); return; }
-    const pl = this.places[m.start];
-    if (!pl) { this.marks.hide(); return; }
+    const g = this.pending ? null : this.nearestGiver(player.pos.x, player.pos.z);
+    if (!g) { this.marks.hide(); return; }
+    const m = g.m, pl = g.p;
     if (this.marks.kind !== 'mis' || this.marks.x !== pl.x) this.marks.show('mis', pl.x, pl.z, 2, '💬');
     const v = player.vehicle;
     const d = Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z);
@@ -360,7 +394,7 @@ export class Missions {
         s.left = st.limit - s.t;
         if (s.left <= 0 && !a.late) {
           a.late = true;
-          if (!st.soft) return this.fail('Se acabó el tiempo.');
+          if (!st.soft) return this.fail(st.late || 'Se acabó el tiempo.');
           this.say('Ya empezó el toque de queda: llega igual, con cuidado', 4);
         }
       }
@@ -454,11 +488,13 @@ export class Missions {
         const nx = this.next;
         const extra = m.bonus && !a.late ? ` (con ${money$(m.bonus)} de bono por llegar a tiempo)` : '';
         let tail = '';
-        if (!nx) tail = 'Terminaste el primer capítulo. ¡Gracias por jugar!';
+        if (m.side) tail = nx && !nx.auto && this.isAccepted(nx) ? `Siguiente del capítulo: busca a ${nameOf(this.places[nx.start] && this.places[nx.start].who)} (💬 en el mapa).` : '';
+        else if (!nx) tail = 'Terminaste el primer capítulo. ¡Gracias por jugar!';
         else if (nx.auto) tail = '';
         else if (this.isAccepted(nx)) tail = `Siguiente: busca a ${nameOf(this.places[nx.start] && this.places[nx.start].who)} (💬 en el mapa).`;
         else tail = 'Atento al teléfono 📱: ya mismo te escriben.';
         if (this.hud) this.hud.toast(`<b>💬 Misión cumplida · +${money$(amount)}</b>${escapeHTML(m.title)}${extra}. ${tail}`, 7);
+        if (m.side) return;
         if (nx && nx.auto) this.pending = { m: nx, t: 2.5 };
         this.offerWait = 5; this.offerAt = 0; // y unos segundos después, el mensaje de la siguiente
       },
@@ -498,7 +534,10 @@ export class Missions {
     const s = a.st || {};
     let task = st.text || '', meta = '', bar = -1;
     if (st.to && this.places[st.to]) meta = fmtD(s.d ?? 0);
-    if (s.left !== undefined && st.limit) meta += (meta ? ' · ' : '') + (s.left > 0 ? `⏱ ${fmtT(s.left)}` : 'fuera de hora');
+    // con tiempo límite que hace fallar la misión: un reloj grande que cuenta hacia atrás
+    let clock = '';
+    if (st.limit && !st.soft) clock = `<span class="clock" role="timer">⏱ ${fmtT(s.left ?? st.limit)}</span>`;
+    else if (s.left !== undefined && st.limit) meta += (meta ? ' · ' : '') + (s.left > 0 ? `⏱ ${fmtT(s.left)}` : 'fuera de hora');
     if (st.type === 'follow' || st.type === 'chase') {
       meta = s.d !== undefined ? `A ${fmtD(s.d)} de la camioneta` : '';
       bar = s.p || 0;
@@ -506,19 +545,20 @@ export class Missions {
       else meta += s.d < st.near ? ' · ¡muy cerca!' : s.d > st.far ? ' · ¡muy lejos!' : ' · bien';
     }
     if (a.m.who && a.veh && this.player.vehicle !== a.veh) task = `Vuelve al carro: ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'esperan' : 'espera'} adentro`;
-    const html = `<b>💬 ${escapeHTML(a.m.title)}</b><span class="task">${escapeHTML(task)}</span>${meta ? `<span class="meta">${escapeHTML(meta)}</span>` : ''}${bar >= 0 ? `<span class="bar"><i style="width:${Math.round(bar * 100)}%"></i></span>` : ''}`;
+    const html = `${clock}<b>💬 ${escapeHTML(a.m.title)}</b><span class="task">${escapeHTML(task)}</span>${meta ? `<span class="meta">${escapeHTML(meta)}</span>` : ''}${bar >= 0 ? `<span class="bar"><i style="width:${Math.round(bar * 100)}%"></i></span>` : ''}`;
     if (html !== this.lastHTML) { this.lastHTML = html; el.innerHTML = html; }
+    el.classList.toggle('timed', !!clock);
     el.classList.toggle('late', !!(st.limit && s.left !== undefined && s.left < 60) || (st.type === 'follow' && (s.d < st.near || s.d > st.far)));
   }
 
   // ---------- minimapa y mapa grande ----------
   markPoint() {
     if (this.active || this.pending) return null;
-    const m = this.next;
-    return m && !m.auto && this.isAccepted(m) ? this.places[m.start] : null;
+    const P = this.player && this.player.pos, g = P ? this.nearestGiver(P.x, P.z) : this.givers()[0];
+    return g ? g.p : null;
   }
+  markPoints() { return this.active || this.pending ? [] : this.givers().map((g) => g.p); }
   drawMinimap(c, x, z, S, R) {
-    const p = this.markPoint();
     const a = this.active, T = a && a.target;
     if (T && this.alive(T)) {
       const px = (T.pos.x - x) * S, pz = (T.pos.z - z) * S;
@@ -527,7 +567,9 @@ export class Missions {
         c.beginPath(); c.arc(px, pz, 5, 0, Math.PI * 2); c.fill(); c.stroke();
       }
     }
-    if (!p) return;
+    for (const q of this.markPoints()) this.drawMinimapPoint(c, q, x, z, S, R);
+  }
+  drawMinimapPoint(c, p, x, z, S, R) {
     const px = (p.x - x) * S, pz = (p.z - z) * S, d = Math.hypot(px, pz), W = R * S * 2;
     c.save();
     c.fillStyle = MIS_COLOR; c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
@@ -545,8 +587,9 @@ export class Missions {
     c.restore();
   }
   drawCityMap(c, toScreen, s, W, H) {
-    const p = this.markPoint();
-    if (!p) return;
+    for (const p of this.markPoints()) this.drawCityPoint(c, p, toScreen, W, H);
+  }
+  drawCityPoint(c, p, toScreen, W, H) {
     const [x, y] = toScreen(p.x, p.z);
     if (x < -30 || y < -30 || x > W + 30 || y > H + 30) return;
     c.save();

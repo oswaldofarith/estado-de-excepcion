@@ -55,6 +55,11 @@ export const CHARACTERS = {
     look: { skin: '#a06a46', hair: 'none', hairC: '#1b1b1b', hat: 'police', hatC: '#55603a', shirt: '#55603a', wear: 'uniform', mood: 'serious', bgTop: '#14203c', bgBottom: '#c2456b' },
     npc: { shirt: '#55603a', pants: '#3f4a2c', hair: '#3f4a2c', skin: '#a06a46' },
   },
+  // JJ: su retrato es la ilustración que mandó Oswaldo (con marco de metal, como el tuyo)
+  jj: {
+    name: 'JJ', role: 'Te escribe desde la ESPOL', img: 'personajes/jj.webp', framed: true,
+    npc: { shirt: '#a8742f', pants: '#2b2d42', hair: '#1b1410', skin: '#b07a52' },
+  },
 };
 
 // Lugares de la historia: un punto ancla; el juego busca la vereda más cercana (jobspots.json).
@@ -66,7 +71,38 @@ export const PLACES = {
   lalo: { at: [130, 760], who: 'lalo', label: 'Puesto de Don Lalo' },
   karina: { near: 'lalo', min: 22, max: 60, who: 'karina', label: 'Karina' },
   upc: { post: true, from: [130, 760], min: 650, who: 'vera', label: 'UPC' },
+  // spot: un punto exacto [x, z, h] (h: hacia dónde queda la vereda), sacado de las calles de OSM
+  // · frente al Rectorado, en la vereda de la vía de servicio de una sola mano que pasa delante del pórtico
+  rectorado: { spot: [-8974.4, -4901.5, -2.814], who: 'jj', label: 'Rectorado de la ESPOL', street: 'Campus Gustavo Galindo' },
+  // · la vía de llegada frente a la terminal de pasajeros (Callejón 2A en OSM)
+  aeropuerto: { spot: [-146.5, -4797.5, 2.09], label: 'Aeropuerto José Joaquín de Olmedo', street: 'Terminal de pasajeros' },
 };
+
+// Encargos sueltos: no son parte del capítulo. Te escriben al teléfono un rato después de empezar a jugar
+// (offerAfter segundos), los puedes hacer cuando quieras y se hacen una sola vez. Un paso con limit y sin
+// soft falla al acabarse el tiempo (late: el porqué) y quien te lo pidió te espera donde mismo para reintentar.
+// La ruta del Rectorado de la ESPOL a la terminal es de unos 12,1 km (Av. Principal de la ESPOL, viaducto
+// Flavio Alfaro, Juan Tanca Marengo, Joaquín Orrantia y Av. de las Américas).
+export const ENCARGOS = [
+  {
+    id: 'jj', side: true, offerAfter: 60, postal: 'mono', title: 'Vuelo a Quito', start: 'rectorado', car: true, who: ['jj'], pay: 30,
+    chat: {
+      from: 'jj',
+      msgs: ['¿Puedes venir ahorita al rectorado de la ESPOL? Urgente'],
+      yes: 'Voy',
+    },
+    intro: [
+      ['jj', 'Te demoraste. Vamos rápido al aeropuerto, tengo un vuelo a Quito y no puedo perderlo.'],
+      ['tu', 'Pero me hubieras dicho eso y le metía más el pie.'],
+    ],
+    steps: [
+      { type: 'deliver', to: 'aeropuerto', limit: 300, late: 'Se acabó el tiempo y JJ perdió su vuelo a Quito.', text: 'Lleva a JJ al aeropuerto José Joaquín de Olmedo en 5 minutos' },
+    ],
+    outro: [
+      ['jj', '¡Llegamos a tiempo! Gracias, ahí te debo una.'],
+    ],
+  },
+];
 
 export const MISSIONS = [
   {
