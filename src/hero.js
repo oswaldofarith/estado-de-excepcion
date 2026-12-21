@@ -424,9 +424,9 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     return { ti, si, fi, Gt, Gs, Gf, H, K, A, tilt, plant, ax: [-fz / fl, 0, fx / fl] };
   });
   // la cadera baja (o sube un poco) para que la pierna del pie más bajo llegue a su piso
-  // (sin suavizado propio: los pisos de cada pie ya van suavizados, y así la pierna más baja queda igual
-  // que en la captura, sin estirarse de golpe)
-  ik.pel = Math.max(-0.35, Math.min(0.2, Math.min(ik.dy[0], ik.dy[1])));
+  // la cadera baja con el pie más bajo, sin tirones (si queda alta, la rodilla se estira de a poco)
+  const pelWant = Math.max(-0.35, Math.min(0.2, Math.min(ik.dy[0], ik.dy[1])));
+  ik.pel = first ? pelWant : ik.pel + (pelWant - ik.pel) * Math.min(1, dt * 10);
   const shift = ik.pel * w;
   hips.position.y += shift;
   legs.forEach((L, i) => {
