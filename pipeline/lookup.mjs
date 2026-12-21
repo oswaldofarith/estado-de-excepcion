@@ -5,22 +5,25 @@ import { OVERPASS } from './config.mjs';
 
 // La Vía a la Costa del km 8 al peaje de Chongón: urbanizaciones, Puerto Hondo, Cerro Blanco, canteras, Holcim
 // e industrias del camino.
-const box = '-2.2700,-80.1300,-2.1300,-79.9800';
+// El Nuevo Samborondón al este de Ciudad Celeste: La Costa, el Country Club, Santiago del Nuevo Samborondón con su
+// hospital y el Hombre Renacido, hasta la orilla del Babahoyo.
+const box = '-2.1000,-79.8450,-2.0450,-79.7900';
 const query = `[out:json][timeout:240];
 (
-  nwr["barrier"="toll_booth"](${box});
-  way["highway"~"^(motorway|trunk|primary|secondary|motorway_link|trunk_link)$"](${box});
-  node["highway"="motorway_junction"](${box});
-  nwr["landuse"~"^(industrial|quarry|residential|commercial|retail|cemetery|landfill)$"](${box});
-  nwr["man_made"~"^(works|pier|tower|silo|chimney|storage_tank)$"](${box});
-  nwr["industrial"](${box});
-  nwr["place"](${box});
-  nwr["leisure"]["name"](${box});
-  nwr["boundary"="protected_area"](${box});
-  nwr["amenity"]["name"](${box});
-  nwr["building"]["name"](${box});
-  nwr["name"~"Holcim|Hondo|Chong|Cerro Blanco|Cantera|Calizas|Urbanizaci|Ciudadela|Club|Terra|Colinas|Valle|Costa|Salado|Pac[ií]fic|Sol|Mar",i](${box});
-  nwr["natural"~"^(peak|water|bay|coastline|wetland)$"](${box});
+  nwr["name"](${box});
+  way["highway"](${box});
+  nwr["landuse"](${box});
+  nwr["leisure"](${box});
+  nwr["amenity"](${box});
+  nwr["tourism"](${box});
+  nwr["historic"](${box});
+  nwr["artwork_type"](${box});
+  nwr["construction"](${box});
+  nwr["building"](${box});
+  nwr["barrier"](${box});
+  nwr["natural"](${box});
+  nwr["golf"](${box});
+  nwr["waterway"](${box});
 );
 out tags center bb;`;
 
