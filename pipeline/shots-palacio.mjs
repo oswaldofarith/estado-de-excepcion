@@ -21,9 +21,9 @@ const SC = [427.18, 382.24], SH = [0.1948, -0.981], SN = [0.981, 0.1948];
 const ship = (x, z) => [SC[0] + SH[0] * x + SN[0] * z, SC[1] + SH[1] * x + SN[1] * z];
 const cam = (eye, ey, look, ly) => ({ eye, ey, look, ly });
 const CAMS = {
-  plaza: cam(pal(8, -49), 1.8, pal(0, -30), 13),
-  malecon: cam(pal(52, 6), 2.2, pal(28, 2), 13),
-  esquina: cam(pal(60, -45), 3, pal(20, -15), 14),
+  plaza: cam(pal(3, -78), 2, pal(0, -29), 14),
+  malecon: cam(pal(88, 4), 2, pal(31, 0), 13),
+  esquina: cam(pal(75, -72), 8, pal(15, -10), 12),
   alto: cam(pal(90, -85), 75, pal(0, 0), 8),
   muelle: cam(ship(-22, -15), 2.0, ship(4, 0), 10),
   rio: cam(ship(-15, 55), 7, ship(2, 0), 12),

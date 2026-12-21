@@ -10,7 +10,7 @@ import { heightAt } from './terrain.js';
 import { floodlight } from './noche.js';
 
 const WALL = '#a7aaa8', PIL = '#b9bbb8', TRIM = '#eceae4', BASE = '#8c8f8d', DARK = '#262a2e', IRON = '#1b1d20', DOOR = '#3d3128';
-const BRONZE = '#4a4538', GOLD = '#c8a24c', SLATE = '#6f7b83';
+const BRONZE = '#4a4538', GOLD = '#c8a24c', SLATE = '#b4bbbf';
 // la luz azul de los focos de noche
 export const PALACIO_BLUE = new THREE.Color(0.36, 0.64, 1.6);
 
@@ -69,12 +69,12 @@ function getDomeMat() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const x = c.getContext('2d');
-  x.fillStyle = '#56616a'; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = '#aab2b7'; x.fillRect(0, 0, 128, 128);
   for (let r = 0; r < 8; r++) for (let i = -1; i < 9; i++) {
     const cx = i * 16 + (r % 2 ? 8 : 0), cy = r * 16;
-    x.fillStyle = (r + i) % 3 ? '#66727b' : '#5e6a73';
+    x.fillStyle = (r + i) % 3 ? '#c4cacd' : '#b6bdc1';
     x.beginPath(); x.arc(cx, cy, 8, 0, Math.PI); x.fill();
-    x.strokeStyle = '#3c454c'; x.lineWidth = 1.5;
+    x.strokeStyle = '#7d868c'; x.lineWidth = 1.5;
     x.beginPath(); x.arc(cx, cy, 8, 0, Math.PI); x.stroke();
   }
   const t = new THREE.CanvasTexture(c);
@@ -341,11 +341,11 @@ export function buildPalacio(lm, bd) {
   // ---------- los pabellones del pasaje: arco triunfal, columnas pareadas, frontón y ático con águilas ----------
   const eagle = (x, y, z, ry) => {
     b.addGeometry(PRIM.box, M(x, y + 0.25, z, 1.3, 0.5, 1.3, ry), TRIM);
-    b.addGeometry(PRIM.ico, M(x, y + 1.15, z, 0.9, 1.4, 0.8, ry), BRONZE);
+    b.addGeometry(PRIM.ico, M(x, y + 1.15, z, 0.9, 1.4, 0.8, ry), TRIM);
     const fx = Math.sin(ry), fz = Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry);
-    b.addGeometry(PRIM.ico, M(x + fx * 0.3, y + 2.0, z + fz * 0.3, 0.5, 0.5, 0.55, ry), BRONZE);
+    b.addGeometry(PRIM.ico, M(x + fx * 0.3, y + 2.0, z + fz * 0.3, 0.5, 0.5, 0.55, ry), TRIM);
     b.addGeometry(PRIM.cone4, M(x + fx * 0.65, y + 1.95, z + fz * 0.65, 0.16, 0.35, 0.16, ry, Math.PI / 2), GOLD);
-    for (const e of [-1, 1]) b.addGeometry(PRIM.box, M(x + rx * e * 1.0, y + 1.75, z + rz * e * 1.0, 1.9, 0.75, 0.12, ry, 0, e * 0.55), BRONZE);
+    for (const e of [-1, 1]) b.addGeometry(PRIM.box, M(x + rx * e * 1.0, y + 1.75, z + rz * e * 1.0, 1.9, 0.75, 0.12, ry, 0, e * 0.55), TRIM);
   };
   const pavilion = (sg, text) => {
     const nx = 0, nz = sg, tx = nz, tz = -nx, ryf = Math.atan2(nx, nz), d = hz;
@@ -364,11 +364,11 @@ export function buildPalacio(lm, bd) {
     // ángeles recostados sobre el arco (relieve simplificado)
     for (const e of [-1, 1]) {
       const [x, z] = at(e * 2.6, 2.05);
-      b.addGeometry(PRIM.ico, M(x, 14.6, z, 2.0, 0.7, 0.5, ryf, 0, e * 0.35), TRIM);
-      const [hx2, hz2] = at(e * 1.5, 2.1);
-      b.addGeometry(PRIM.ico, M(hx2, 15.0, hz2, 0.45, 0.45, 0.4, ryf), TRIM);
-      const [wx, wz] = at(e * 3.2, 1.95);
-      b.addGeometry(PRIM.box, M(wx, 15.5, wz, 0.5, 1.8, 0.12, ryf, 0, e * 0.5), TRIM);
+      b.addGeometry(PRIM.sphere, M(x, 14.5, z, 2.2, 0.6, 0.3, ryf, 0, e * 0.4), TRIM); // cuerpo, tendido sobre la curva
+      const [hx2, hz2] = at(e * 1.4, 1.95);
+      b.addGeometry(PRIM.sphere, M(hx2, 15.0, hz2, 0.5, 0.5, 0.3, ryf), TRIM);
+      const [wx, wz] = at(e * 3.0, 1.9);
+      b.addGeometry(PRIM.sphere, M(wx, 15.3, wz, 1.0, 1.9, 0.16, ryf, 0, e * 0.6), TRIM); // ala
     }
     // reja de hierro en el arco (el pasaje se ve detrás)
     for (let s = -3.45; s <= 3.46; s += 0.3) Bx(s, 0, 8.9, 0.86, 0.94, 0.06, IRON);

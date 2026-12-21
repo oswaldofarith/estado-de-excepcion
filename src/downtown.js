@@ -82,8 +82,8 @@ export class Downtown {
     const F = palacioFrame(PALACIO_P);
     ex(['palaciomunicipal', 'municipio', 'municipiodeguayaquil', 'alcaldia', 'honorypatria'], F.P(F.hx + 6, -F.hz - 9), F.P(0, -F.hz));
     const S = shipFrame();
-    ex(['baeguayas', 'buqueescuela', 'buqueescuelaguayas'], S.P(-14, S.dockZ - 7), S.P(4, 0));
-    ex(['yachtclubnaval', 'clubnaval'], [391, 373.5], [368, 369]); // en el paso al muelle, mirando el club
+    ex(['baeguayas', 'buqueescuela', 'buqueescuelaguayas'], [370, 392], S.P(4, 0)); // en la orilla del Malecón, frente al barco
+    ex(['yachtclubnaval', 'clubnaval'], [366, 389], [368, 369]); // en el Malecón, al pie del club
     w.nameHooks.push({ re: /antigua Gobernaci[oó]n/, fn: (b, g) => { g.add(this.gobernacion(b)); } });
     w.nameHooks.push({ re: /^Edificio El Tel[eé]grafo$/, fn: (b, g) => { g.add(this.telegrafo(b)); } });
     w.areaHooks.push({ re: /^Malec[oó]n del Salado$/, fn: (a) => { if (!this.saladoBuilt) { this.saladoBuilt = true; lm.scene.add(this.salado(a)); } } });

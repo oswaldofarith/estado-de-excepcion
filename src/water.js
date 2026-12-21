@@ -292,7 +292,7 @@ export class WaterFX {
   addDrift(polys) {
     if (!polys.length) return;
     this.drift = new Drift(this.world, this.scene, polys);
-    this.drift2 = new Drift(this.world, this.scene, [], { src: this.drift, geo: makeLechuguinSmallGeo(), max: 420, counts: [110, 240, 420], small: true, R: 150 });
+    this.drift2 = new Drift(this.world, this.scene, [], { src: this.drift, geo: makeLechuguinSmallGeo(), max: 420, counts: [90, 190, 320], small: true, R: 150 });
   }
 
   // faroles del malecón cada 24 m (los mismos que pone landmarks.js): su reflejo en el agua
@@ -333,9 +333,9 @@ export class WaterFX {
 // mata suelta de lechuguín (1 a 2 m): pocas hojas, barata para poner cientos
 export function makeLechuguinSmallGeo() {
   const b = new Builder();
-  b.addGeometry(PRIM.ico, M(0, 0.03, 0, 1.5, 0.12, 1.2, 0.4), '#305f2b');
-  b.addGeometry(PRIM.ico, M(0.25, 0.16, 0.1, 0.8, 0.3, 0.7, 0.2), '#4c8f3b');
-  b.addGeometry(PRIM.ico, M(-0.35, 0.13, -0.2, 0.65, 0.26, 0.6, 1.1), '#5aa045');
+  b.addGeometry(PRIM.ico, M(0, 0.03, 0, 1.5, 0.12, 1.2, 0.4), '#2a4f25');
+  b.addGeometry(PRIM.ico, M(0.25, 0.16, 0.1, 0.8, 0.3, 0.7, 0.2), '#3d6e31');
+  b.addGeometry(PRIM.ico, M(-0.35, 0.13, -0.2, 0.65, 0.26, 0.6, 1.1), '#477a37');
   return b.build();
 }
 
@@ -349,9 +349,9 @@ export function makeLechuguinGeo() {
     b.addGeometry(PRIM.ico, M(x, 0.16 * sc, z, 1.05 * sc, 0.34 * sc, 0.95 * sc, k), k % 2 ? '#3f7d35' : '#4c8f3b');
     const a = k * 2.1;
     b.addGeometry(PRIM.ico, M(x + Math.cos(a) * 0.35 * sc, 0.3 * sc, z + Math.sin(a) * 0.35 * sc, 0.6 * sc, 0.2 * sc, 0.45 * sc, -a, 0, 0.5), '#5aa045');
-    if (k % 3 === 0) {
-      b.addGeometry(PRIM.box, M(x + 0.1, 0.5 * sc, z, 0.06, 0.5 * sc, 0.06), '#4a7d38');
-      b.addGeometry(PRIM.ico, M(x + 0.1, 0.82 * sc, z, 0.28, 0.42 * sc, 0.28), '#a48fd8');
+    if (k === 0 || k === 4) {
+      b.addGeometry(PRIM.box, M(x + 0.1, 0.4 * sc, z, 0.05, 0.4 * sc, 0.05), '#4a7d38');
+      b.addGeometry(PRIM.ico, M(x + 0.1, 0.66 * sc, z, 0.2, 0.3 * sc, 0.2), '#a08cc9');
     }
   });
   return b.build();
@@ -408,7 +408,7 @@ export class Drift {
       this.mesh.setColorAt(i, tint.setHSL(0.27 + hash2(i, 3) * 0.06, 0.5, 0.82 + hash2(i, 9) * 0.18));
     }
     scene.add(this.mesh);
-    this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: opt.small ? 0.55 + hash2(i, 6) * 1.1 : hash2(i, 6) < 0.2 ? 2.4 + hash2(i, 10) * 1.6 : 0.8 + hash2(i, 6) * 1.5, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
+    this.items = Array.from({ length: this.max }, (_, i) => ({ on: false, x: 0, z: 0, vx: 0, vz: 0, poly: null, yaw: hash2(i, 1) * 6.28, spin: (hash2(i, 2) - 0.5) * 0.06, ph: hash2(i, 4) * 6.28, sp: 0.6 + hash2(i, 5) * 0.5, sc: opt.small ? 0.55 + hash2(i, 6) * 1.1 : hash2(i, 6) < 0.08 ? 1.8 + hash2(i, 10) * 1.0 : 0.6 + hash2(i, 6) * 1.2, sx: 0.8 + hash2(i, 7) * 0.5, chk: hash2(i, 8) * 0.5 }));
     this.R = opt.R || 180; // alrededor del jugador; las nuevas nacen lejos, fuera de cuadro
     this.started = false;
   }

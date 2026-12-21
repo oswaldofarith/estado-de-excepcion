@@ -8,6 +8,7 @@ import { Builder, PRIM, M, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { makeLechuguinSmallGeo } from './water.js';
 import { heightAt } from './terrain.js';
+import { floodlight } from './noche.js';
 
 const WHITE = '#f3f2ec', BLACK = '#1c1c1e', RED = '#7a2d24', WOOD = '#ad8656', SPAR = '#cfae78', VARNISH = '#7a5a3a';
 const SAIL = '#eee8d8', GOLD = '#d1a748', DARK = '#23272b', HOUSE = '#6d4a2f';
@@ -346,6 +347,7 @@ export function buildGuayas(lm, lowSpec) {
   g.add(new THREE.LineSegments(lg2, rigMat));
   g.position.set(S.cx, 0, S.cz);
   g.rotation.y = S.ry;
+  floodlight(g); // de noche, los reflectores del muelle lo bañan de luz cálida
   return g;
 }
 const rigMat = new THREE.LineBasicMaterial({ color: '#2b2620' });
@@ -431,6 +433,7 @@ export function buildYachtClub(lm, bd) {
   }
   g.add(lm.mesh(b));
   g.position.set(ob.cx, heightAt(ob.cx, ob.cz), ob.cz);
+  floodlight(g);
   return g;
 }
 

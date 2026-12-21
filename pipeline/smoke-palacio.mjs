@@ -89,8 +89,8 @@ if (!world.nameHooks.some((h) => h.re.test('Yacht Club Naval'))) fail('falta el 
 if (segs.length < 10) fail('el casco del buque no es sólido');
 const notIn = (k, p) => { const e = lm.exact[k]; if (e && inside(p, e.x, e.z)) fail(`?en=${k} cae dentro del edificio`); };
 notIn('palaciomunicipal', palacio.p); notIn('yachtclubnaval', club.p);
-for (const k of ['baeguayas']) { const e = lm.exact[k]; if (e && !piers.some((a) => inside(a.p, e.x, e.z))) fail(`?en=${k} no cae en el muelle`); }
-for (const k of ['yachtclubnaval']) { const e = lm.exact[k]; if (e && !piers.some((a) => inside(a.p, e.x, e.z))) console.log(`aviso: ?en=${k} no cae sobre el área del muelle`, e.x, e.z); }
+// el juego mueve al jugador si aparece en el agua (el muelle cuenta como agua): los puntos van en tierra
+for (const k of ['palaciomunicipal', 'baeguayas', 'yachtclubnaval']) { const e = lm.exact[k]; if (e && water.some((w) => w.p && inside(w.p, e.x, e.z))) fail(`?en=${k} cae en el agua`, e.x, e.z); }
 console.log('?en=', Object.fromEntries(['palaciomunicipal', 'baeguayas', 'yachtclubnaval'].map((k) => [k, [lm.exact[k].x.toFixed(1), lm.exact[k].z.toFixed(1)]])));
 
 // lechuguines: las dos capas aparecen y flotan frente al Malecón
