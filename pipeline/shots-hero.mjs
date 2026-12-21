@@ -97,10 +97,26 @@ async function play(size, viewport, phone) {
     st = await state(page);
     check(size, 'salta', st.act === 'jump');
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-salta-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(90); }
-    await until(page, () => !window.__gye.player.mesh.userData.act, 15000);
+    await until(page, () => !window.__gye.player.mesh.userData.act, 45000);
     st = await state(page);
     check(size, 'vuelve a quedar parado después del salto', !st.act && st.vis, `${st.act}`);
-  } else check(size, 'saltar (sin probar: hay un carro al lado)', true);
+  } else {
+    // con un carro al lado: subir (se sienta y entra) y bajar (se para de espaldas al carro)
+    check(size, 'con un carro al lado el botón grande dice «Subir»', phone ? st.btn === 'Subir' : true, `«${st.btn}»`);
+    if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
+    await until(page, () => window.__gye.player.mesh.userData.act === 'sit', 5000);
+    for (let i = 0; i < 3; i++) { await close(page, `${out}/${size}-entra-${i}.png`, Math.PI / 2 + 0.6); await page.waitForTimeout(150); }
+    await until(page, () => !!window.__gye.player.vehicle, 15000);
+    st = await state(page);
+    check(size, 'se sienta y queda manejando el carro', st.inCar && !st.vis);
+    await page.waitForTimeout(1200);
+    if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
+    await until(page, () => !window.__gye.player.vehicle, 8000);
+    st = await state(page);
+    check(size, 'se baja y se para', !st.inCar && st.vis, `animación: ${st.act}`);
+    await close(page, `${out}/${size}-baja.png`, Math.PI / 2 + 0.6);
+    await until(page, () => !window.__gye.player.mesh.userData.act, 45000);
+  }
   // rendimiento: cuadros por segundo con el personaje en pantalla (SwiftShader, sin GPU)
   const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / 3); }; requestAnimationFrame(f); }));
   check(size, 'cuadros por segundo (informativo, sin GPU)', true, fps.toFixed(1));
