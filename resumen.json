@@ -1,0 +1,221 @@
+[
+  {
+    "file": "pc-dia",
+    "load_s": 89,
+    "pos": [
+      341,
+      366
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 119,
+    "textures": 31,
+    "balsas": 90,
+    "matas": 320,
+    "tris": {
+      "plaza": 1,
+      "malecon": 1,
+      "esquina": 1,
+      "alto": 1,
+      "rioalto": 1,
+      "riobajo": 1
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-barco",
+    "load_s": 67,
+    "pos": [
+      370,
+      392
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 116,
+    "textures": 29,
+    "balsas": 90,
+    "matas": 320,
+    "tris": {
+      "muelle": 1,
+      "rio": 1,
+      "popa": 1,
+      "proa": 1,
+      "barcoalto": 1
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-tarde",
+    "load_s": 48,
+    "pos": [
+      366,
+      389
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 129,
+    "textures": 30,
+    "balsas": 90,
+    "matas": 320,
+    "tris": {
+      "rio": 1,
+      "esquina": 1,
+      "riobajo": 1
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-noche",
+    "load_s": 72,
+    "pos": [
+      341,
+      366
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 122,
+    "textures": 32,
+    "balsas": 90,
+    "matas": 320,
+    "tris": {
+      "plaza": 1,
+      "malecon": 1,
+      "esquina": 1,
+      "rio": 1,
+      "muelle": 1
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-dia",
+    "load_s": 70,
+    "pos": [
+      341,
+      366
+    ],
+    "calls": 104,
+    "triangles": 1364951,
+    "geometries": 115,
+    "textures": 15,
+    "balsas": 56,
+    "matas": 190,
+    "tris": {
+      "plaza": 1435382,
+      "malecon": 1392633,
+      "esquina": 1415939,
+      "alto": 1425305,
+      "rioalto": 1338530,
+      "riobajo": 1330790
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-barco",
+    "load_s": 53,
+    "pos": [
+      370,
+      392
+    ],
+    "calls": 97,
+    "triangles": 1300022,
+    "geometries": 111,
+    "textures": 14,
+    "balsas": 56,
+    "matas": 190,
+    "tris": {
+      "muelle": 1301518,
+      "rio": 1401541,
+      "popa": 1308822,
+      "proa": 1400642,
+      "barcoalto": 1341022
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-tarde",
+    "load_s": 41,
+    "pos": [
+      366,
+      389
+    ],
+    "calls": 110,
+    "triangles": 1353766,
+    "geometries": 125,
+    "textures": 14,
+    "balsas": 56,
+    "matas": 190,
+    "tris": {
+      "rio": 1454347,
+      "esquina": 1454037,
+      "riobajo": 1370036
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-noche",
+    "load_s": 58,
+    "pos": [
+      341,
+      366
+    ],
+    "calls": 116,
+    "triangles": 1404309,
+    "geometries": 119,
+    "textures": 15,
+    "balsas": 56,
+    "matas": 190,
+    "tris": {
+      "plaza": 1471234,
+      "malecon": 1428879,
+      "esquina": 1453135,
+      "rio": 1460788,
+      "muelle": 1326633
+    },
+    "errors": []
+  },
+  {
+    "file": "baja-dia",
+    "load_s": 59,
+    "pos": [
+      341,
+      366
+    ],
+    "calls": 80,
+    "triangles": 1222027,
+    "geometries": 105,
+    "textures": 13,
+    "balsas": 24,
+    "matas": 90,
+    "tris": {
+      "plaza": 1280146,
+      "malecon": 1239253,
+      "esquina": 1259043,
+      "alto": 1264637,
+      "rioalto": 1182494,
+      "riobajo": 1177160
+    },
+    "errors": []
+  },
+  {
+    "file": "baja-barco",
+    "load_s": 45,
+    "pos": [
+      370,
+      392
+    ],
+    "calls": 69,
+    "triangles": 1164166,
+    "geometries": 94,
+    "textures": 12,
+    "balsas": 24,
+    "matas": 90,
+    "tris": {
+      "muelle": 1167096,
+      "rio": 1251653,
+      "popa": 1171840,
+      "proa": 1253772,
+      "barcoalto": 1190228
+    },
+    "errors": []
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "file": "antes-pc-dia",
+    "load_s": 68,
+    "pos": [
+      362,
+      333
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 115,
+    "textures": 29,
+    "balsas": 90,
+    "matas": 320,
+    "tris": {
+      "rioalto": 1,
+      "riobajo": 1,
+      "malecon": 1,
+      "alto": 1
+    },
+    "errors": []
+  }
+]
