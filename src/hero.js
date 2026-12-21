@@ -451,20 +451,22 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   const gw = lw * (1 - 0.75 * u.run * mv);
   u.gy += (gyw * gw - u.gy) * Math.min(1, dt * 3.5);
   u.gp += (gpw * gw - u.gp) * Math.min(1, dt * 3.5);
-  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_ay, u.look + u.gy * 0.68));
-  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_az, u.gp * 0.8));
-  bn[B.chest].quaternion.multiply(_qa.setFromAxisAngle(_ay, u.look * 0.3 + u.gy * 0.22));
-  bn[B.spine].quaternion.multiply(_qa.setFromAxisAngle(_ay, u.gy * 0.1));
+  // (los giros van en el espacio del cuerpo: girar = alrededor de la vertical, asentir = del eje lateral,
+  // sea como sea que la captura tenga orientado cada hueso)
+  rotModel(bn, B.spine, _ay, u.gy * 0.1);
+  rotModel(bn, B.chest, _ay, u.look * 0.3 + u.gy * 0.22);
+  rotModel(bn, B.head, _az, u.gp * 0.8);
+  rotModel(bn, B.head, _ay, u.look + u.gy * 0.68);
 
   // respira: el pecho sube y los hombros se abren un poco; después de correr, más hondo y más rápido
   u.ex += ((u.run * mv > 0.5 ? 1 : 0) - u.ex) * dt * (u.run * mv > 0.5 ? 0.12 : 0.05);
   u.bp = (u.bp + dt * Math.PI * 2 * (0.27 + 0.33 * u.ex)) % (Math.PI * 2);
   const br = Math.sin(u.bp) * (1 + 1.6 * u.ex) * (0.35 + 0.65 * (1 - mv)) * lw;
-  bn[B.chest].quaternion.multiply(_q.setFromAxisAngle(_az, 0.016 * br));
-  bn[B.spine].quaternion.multiply(_q.setFromAxisAngle(_az, 0.007 * br));
-  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_az, -0.014 * br));
-  bn[B.armL].quaternion.premultiply(_q.setFromAxisAngle(_ax, 0.018 * br));
-  bn[B.armR].quaternion.premultiply(_q.setFromAxisAngle(_ax, -0.018 * br));
+  rotModel(bn, B.spine, _az, 0.007 * br);
+  rotModel(bn, B.chest, _az, 0.016 * br);
+  rotModel(bn, B.head, _az, -0.023 * br);
+  rotModel(bn, B.armL, _ax, 0.018 * br);
+  rotModel(bn, B.armR, _ax, -0.018 * br);
 
   // pies en el suelo: parado y caminando el pie de apoyo pisa justo; trotando, corriendo y saltando
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
@@ -475,6 +477,19 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
 
   // cada pie sobre su piso (vereda, calle, escalón, rampa)
   if (ground) footIK(g, u, bn, ground, dt, u.act === 'jump' ? 1 : lw, mv);
+}
+
+
+// gira un hueso alrededor de un eje del cuerpo (no del hueso): local' = P⁻¹ · R · P · local
+const PARENT = BONES.map((b) => b[1]);
+const _P = new THREE.Quaternion(), _R = new THREE.Quaternion();
+function rotModel(bn, j, axis, ang) {
+  if (Math.abs(ang) < 1e-5) return;
+  _P.identity();
+  for (let p = PARENT[j]; p >= 0; p = PARENT[p]) _P.premultiply(bn[p].quaternion);
+  _R.setFromAxisAngle(axis, ang);
+  const q = bn[j].quaternion;
+  q.premultiply(_P).premultiply(_R).premultiply(_P.invert()).normalize();
 }
 
 // ---------- pisada: los pies se apoyan en lo que tienen debajo ----------
@@ -518,7 +533,7 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const dd = gt - gh, fx = toe[0] - heel[0], fz = toe[2] - heel[2], fl = Math.hypot(fx, fz) || 1;
     const tilt = Math.abs(dd) < 0.09 ? Math.atan2(dd, fl) * c : 0;
     // parado: el pie que la captura deja apenas levantado (talón al aire) se apoya del todo
-    const plant = Math.min(heel[1], toe[1]) * c * (1 - mv);
+    const plant = Math.min(heel[1], toe[1]) * c * (1 - smooth(mv / 0.3)); // solo parado
     return { ti, si, fi, Gt, Gs, Gf, H, K, A, tilt, plant, ax: [-fz / fl, 0, fx / fl] };
   });
   // la cadera baja (o sube un poco) para que la pierna del pie más bajo llegue a su piso

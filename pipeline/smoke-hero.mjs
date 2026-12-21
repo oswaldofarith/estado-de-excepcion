@@ -234,15 +234,20 @@ g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.update
 // mirar: parado, gira la cabeza hacia lo que mira (a la izquierda, a la derecha) sin torcerse de más,
 // y respira (el pecho se mueve) sin NaN
 {
-  const head = bones[ID.head], fwd = new THREE.Vector3(), q = new THREE.Quaternion();
+  // dos protagonistas iguales, uno mira y el otro no: cuánto giró la cabeza del que mira
+  const a = makeHero(), b = makeHero(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), fwd = new THREE.Vector3();
+  for (const h of [a, b]) { h.scale.setScalar(1); h.updateMatrixWorld(true); }
   const look = (tgt, secs) => {
-    for (let k = 0; k < secs * 60; k++) { animateHero(g, 0, 1 / 60, 0, null, tgt); g.updateMatrixWorld(true); }
-    head.getWorldQuaternion(q); fwd.set(1, 0, 0).applyQuaternion(q);
+    for (let k = 0; k < secs * 60; k++) { animateHero(a, 0, 1 / 60, 0, null, tgt); animateHero(b, 0, 1 / 60, 0); }
+    a.updateMatrixWorld(true); b.updateMatrixWorld(true);
+    a.userData.bones[ID.head].getWorldQuaternion(qa); b.userData.bones[ID.head].getWorldQuaternion(qb);
+    fwd.set(1, 0, 0).applyQuaternion(qa.multiply(qb.invert()));
     return Math.atan2(-fwd.z, fwd.x);
   };
-  const a0 = look(null, 1.5), aL = look({ x: 2, y: 1.7, z: -4 }, 2), aR = look({ x: 2, y: 1.7, z: 4 }, 2), aB = look({ x: -4, y: 1.7, z: 0.2 }, 2);
-  check('mirar: la cabeza gira hacia lo que mira', aL - a0 > 0.5 && a0 - aR > 0.5, `al frente ${a0.toFixed(2)}, izquierda ${aL.toFixed(2)}, derecha ${aR.toFixed(2)}`);
-  check('mirar: algo que queda atrás no lo tuerce', Math.abs(aB - a0) < 0.35, `${aB.toFixed(2)}`);
+  const aL = look({ x: 2, y: 1.7, z: -4 }, 2), aR = look({ x: 2, y: 1.7, z: 4 }, 2), aB = look({ x: -4, y: 1.7, z: 0.2 }, 2), aU = look({ x: 3, y: 3.5, z: 0 }, 2);
+  check('mirar: la cabeza gira hacia lo que mira', aL > 0.5 && aL < 1.3 && aR < -0.5 && aR > -1.3, `izquierda ${aL.toFixed(2)}, derecha ${aR.toFixed(2)} rad`);
+  check('mirar: algo que queda atrás no lo tuerce', Math.abs(aB) < 0.35, `${aB.toFixed(2)}`);
+  check('mirar: algo arriba al frente no lo gira de lado', Math.abs(aU) < 0.1, `${aU.toFixed(2)}`);
   const chest = bones[ID.chest], ys = [];
   for (let k = 0; k < 360; k++) { animateHero(g, 0, 1 / 60, 0); g.updateMatrixWorld(true); ys.push(world('chest', [0.15, 1.45, 0]).x); }
   const amp = Math.max(...ys) - Math.min(...ys);
