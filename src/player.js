@@ -2,6 +2,7 @@
 import { makeHero, animateHero, heroAction, heroActionLeft, heroStop } from './hero.js';
 import { gente } from './gente.js';
 import { heightAt } from './terrain.js';
+import { groundY, tickSuelo } from './suelo.js';
 import { input } from './input.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -158,7 +159,7 @@ export class Player {
       this.heading = e.h0 + angDiff(e.h0, e.h1) * s;
       e.lx = this.pos.x; e.lz = this.pos.z;
       this.speed = 0;
-      animateHero(this.mesh, 0, dt, 0);
+      animateHero(this.mesh, 0, dt, 0, groundY);
       if (e.t >= e.dur || e.v.dead) this.finishEnter();
     } else {
       const mx = input.moveX, my = input.moveY;
@@ -212,16 +213,30 @@ export class Player {
           else { const s = Math.sign(along) || 1; this.pos.x += vfx * s * pa; this.pos.z += vfz * s * pa; }
         }
       }
-      animateHero(this.mesh, this.speed, dt, turn);
+      // el cuerpo a la altura del piso que pisa (acera, calle, escalón), y cada pie sobre el suyo
+      tickSuelo(this.pos.x, this.pos.z);
+      this.sync(dt);
+      this.synced = true;
+      animateHero(this.mesh, this.speed, dt, turn, groundY);
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
     input.inVehicle = !!this.vehicle;
     input.nearCar = !!this.near;
     this.running = input.runToggle;
-    this.sync();
+    if (!this.synced) this.sync(dt);
+    this.synced = false;
   }
-  sync() {
-    this.mesh.position.set(this.pos.x, heightAt(this.pos.x, this.pos.z), this.pos.z);
+  // dt: suaviza el paso de un piso a otro (bordillo, escalón); sin dt (lo llevaron a otra parte) va directo
+  sync(dt = 0) {
+    const x = this.pos.x, z = this.pos.z;
+    let y;
+    if (this.vehicle) { y = heightAt(x, z); this.gy = null; }
+    else {
+      const t = groundY(x, z, this.gy ?? undefined);
+      y = dt > 0 && this.gy != null && Math.abs(t - this.gy) < 1.5 ? this.gy + (t - this.gy) * Math.min(1, dt * 12) : t;
+      this.gy = y;
+    }
+    this.mesh.position.set(x, y, z);
     this.mesh.rotation.y = -this.heading;
   }
 }

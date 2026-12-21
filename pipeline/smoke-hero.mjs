@@ -2,6 +2,7 @@
 // caminar, a correr y de vuelta a quieto (con el mismo suavizado de velocidad que player.js) no hay NaN,
 // ningún hueso salta de un cuadro a otro, los pies no se hunden ni flotan de más, y las manos no se meten en la barriga.
 // También salta, se sienta (para entrar al carro) y se para (al bajar) sin hundirse ni dar saltos raros.
+// Y la pisada: cada pie se apoya en su piso (bordillo, escalones, rampa) sin meterse en él ni patinar.
 // Uso: node pipeline/smoke-hero.mjs
 // (actors.js trae fx.js, que dibuja texturas en un lienzo: aquí se simula el lienzo)
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
@@ -136,11 +137,96 @@ for (const [name, speed, opts] of [['jump', 0, { rate: 1.35 }], ['jump', 8.5, { 
   if (name === 'sit') { g.userData.act = null; g.userData.aw = 0; }
 }
 
+// ---------- pisada: pies sobre el piso que tienen debajo ----------
+// El protagonista anda por un piso de prueba (en unidades del modelo); el cuerpo va a la altura del piso
+// bajo su centro, suavizada como en player.js, y cada pie se apoya en el suyo (bordillo, escalones, rampa).
+function walkOn(groundFn, { plan, turn = () => 0, x0 = -2, ik = true }) {
+  const u = g.userData;
+  u.act = null; u.aw = 0; u.ik = null;
+  g.position.set(x0, groundFn(x0, 0), 0); g.rotation.set(0, 0, 0);
+  let heading = 0, speed = 0, t = 0, gy = g.position.y;
+  let nan = 0, maxJump = 0, jumpAt = '', sink = 9, sinkAt = '', hipJump = 0, lastHip = null;
+  const slide = { cur: [null, null], max: 0, sum: 0, n: 0 };
+  const prev = bones.map((b) => b.quaternion.clone());
+  const dt = 1 / 60;
+  for (const [target, dur] of plan) for (let k = 0; k < dur / dt; k++) {
+    const rate = target > speed ? (speed < 4.6 ? 9 : 5) : 8;
+    speed += (target - speed) * Math.min(1, dt * rate);
+    const w = turn(t);
+    heading += w * dt;
+    const v = speed / SC; // en unidades del modelo por segundo
+    g.position.x += Math.cos(heading) * v * dt; g.position.z += Math.sin(heading) * v * dt;
+    const tg = groundFn(g.position.x, g.position.z, gy);
+    gy += (tg - gy) * Math.min(1, dt * 12);
+    g.position.y = gy; g.rotation.y = -heading;
+    animateHero(g, v, dt, w, ik ? groundFn : null);
+    g.updateMatrixWorld(true);
+    t += dt;
+    bones.forEach((b, i) => {
+      const q = b.quaternion;
+      if (![q.x, q.y, q.z, q.w].every(Number.isFinite)) nan++;
+      const d = q.angleTo(prev[i]);
+      if (t > 0.1 && d > maxJump) { maxJump = d; jumpAt = `${b.name} t=${t.toFixed(2)}`; }
+      prev[i].copy(q);
+    });
+    const hy = bones[0].getWorldPosition(v3).y;
+    if (lastHip !== null) hipJump = Math.max(hipJump, Math.abs(hy - lastHip));
+    lastHip = hy;
+    ['footL', 'footR'].forEach((f, j) => {
+      const ps = pts[f].map((p) => world(f, p));
+      let low = Infinity;
+      for (const p of ps) {
+        const gap = p.y - groundFn(p.x, p.z, p.y + 0.3);
+        if (t > 0.3 && gap < sink) { sink = gap; sinkAt = `${f} t=${t.toFixed(2)} x=${p.x.toFixed(2)}`; }
+        low = Math.min(low, gap);
+      }
+      // patinar: cuánto se corre en el piso un pie que está apoyado (los dos puntos a menos de 1 cm)
+      const c = ps.every((p) => p.y - groundFn(p.x, p.z, p.y + 0.3) < 0.012) && speed > 1;
+      const mid = ps[0].clone().add(ps[1]).multiplyScalar(0.5);
+      if (c) {
+        if (!slide.cur[j]) slide.cur[j] = mid;
+        else { const d = Math.hypot(mid.x - slide.cur[j].x, mid.z - slide.cur[j].z); slide.max = Math.max(slide.max, d); }
+      } else if (slide.cur[j]) { slide.cur[j] = null; }
+    });
+  }
+  return { nan, maxJump, jumpAt, sink, sinkAt, hipJump, slide: slide.max };
+}
+const v3 = new THREE.Vector3();
+const flat0 = () => 0;
+const curb = (x) => (x > 1.5 ? 0.12 : 0) + (x > 4.5 ? -0.12 : 0); // sube a la vereda y baja del otro lado (0,17 m reales)
+const stairs = (x) => (x > 0.5 ? Math.min(14, Math.ceil((x - 0.5) / 0.3)) * 0.11 : 0); // escalones de 0,3 × 0,11 (17 cm reales)
+const ramp = (x) => Math.max(0, x) * 0.15; // rampa del 15 %
+const walkPlan = [[0, 0.5], [4.6, 3.2], [0, 1.2]];
+for (const [name, fn, plan, maxSink] of [['piso plano', flat0, walkPlan, 0.02], ['subir y bajar un bordillo', curb, walkPlan, 0.03],
+  ['subir escalones', stairs, [[0, 0.5], [3, 4], [0, 1.2]], 0.03], ['subir una rampa', ramp, walkPlan, 0.03], ['correr por la vereda', curb, [[0, 0.3], [8.5, 1.6], [0, 1.2]], 0.04]]) {
+  const r = walkOn(fn, { plan });
+  check(`pisada, ${name}: sin NaN ni saltos de pose`, r.nan === 0 && r.maxJump < 0.45, `giro máx. ${r.maxJump.toFixed(3)} rad (${r.jumpAt})`);
+  check(`pisada, ${name}: los pies no se meten en el piso`, r.sink > -maxSink, `lo más hundido ${r.sink.toFixed(3)} (${r.sinkAt})`);
+  check(`pisada, ${name}: la cadera se mueve suave`, r.hipJump < 0.06, `${r.hipJump.toFixed(4)} por cuadro`);
+}
+// parado en un escalón: los dos pies apoyan cada uno en su piso
+{
+  walkOn(stairs, { plan: [[0, 0.5], [3, 1.2], [0, 2]] });
+  const gaps = ['footL', 'footR'].map((f) => Math.min(...pts[f].map((p) => { const q = world(f, p); return q.y - stairs(q.x); })));
+  check('pisada: quieto en la escalera, cada pie sobre su escalón', gaps.every((d) => d > -0.025 && d < 0.04), gaps.map((d) => d.toFixed(3)).join(' / '));
+}
+// sin patinar: caminando en curva, el pie apoyado se corre menos que sin la pisada
+{
+  const plan = [[0, 0.3], [4.6, 4], [0, 1]], turn = (t) => Math.sin(t * 1.3) * 1.6;
+  const off = walkOn(flat0, { plan, turn, ik: false }), on = walkOn(flat0, { plan, turn });
+  check('pisada: el pie apoyado no patina al doblar', on.slide < 0.04 && on.slide <= off.slide + 1e-3, `sin pisada ${off.slide.toFixed(3)}, con pisada ${on.slide.toFixed(3)}`);
+}
+g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.updateMatrixWorld(true);
+
 // costo: 10.000 cuadros
 const t0 = performance.now();
 for (let k = 0; k < 10000; k++) animateHero(g, (6 + Math.sin(k * 0.01) * 2.5) / SC, 1 / 60, 0.3);
 const per = (performance.now() - t0) / 10000;
 check('animar cuesta poco', per < 0.05, `${(per * 1000).toFixed(1)} µs por cuadro`);
+const t1 = performance.now();
+for (let k = 0; k < 10000; k++) { g.position.x += 0.05; animateHero(g, (6 + Math.sin(k * 0.01) * 2.5) / SC, 1 / 60, 0.3, curb); }
+const perIK = (performance.now() - t1) / 10000;
+check('animar con la pisada cuesta poco', perIK < 0.08, `${(perIK * 1000).toFixed(1)} µs por cuadro`);
 
 if (fails) { console.error(fails, 'fallas'); process.exit(1); }
 console.log('todo bien');

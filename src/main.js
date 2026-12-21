@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { World } from './world.js';
+import { initSuelo } from './suelo.js';
 import { Traffic } from './traffic.js';
 import { setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
@@ -91,6 +92,7 @@ const playBtn = document.getElementById('play');
 playBtn.disabled = true;
 
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
+initSuelo(world); // el piso que pisan los pies del protagonista (suelo.js)
 // calidad visual (sombras, nubes, brillo) según el equipo; ?calidad=alta|media|baja la fija
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
 const horizon = new Horizon(scene, world, { lowSpec, quality: () => look.tier });

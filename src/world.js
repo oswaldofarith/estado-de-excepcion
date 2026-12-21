@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
 import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.js';
+import { addStairs } from './escalones.js';
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
 import { addChurch, addInstitution, addCampus } from './civic.js';
@@ -765,7 +766,9 @@ export class World {
         const pv = pavedTest(r);
         if (pv) addPaving(paving, r, (marked ? 0.12 : 0.1) + 0.006, hfn, pv);
       } else if (r.t === 'steps') {
-        addRibbon(steps, r.p, r.w, 0.14, COL.steps, { hfn, step: hilly ? 2 : 0, vScale: 0.55, caps: false });
+        // en el cerro, escalones de verdad (escalones.js); en lo plano no hay desnivel que dibujar
+        if (hfn) addStairs(steps, r.p, r.w, COL.steps, hfn);
+        else addRibbon(steps, r.p, r.w, 0.14, COL.steps, { hfn, step: 0, vScale: 0.55, caps: false });
       } else if (r.t === 'cycleway') {
         addRibbon(flat, r.p, r.w, 0.085, COL.cycle, { hfn, step });
       } else if (FOOT.has(r.t)) {
@@ -849,12 +852,13 @@ export class World {
       }
     }
 
-    const add = (b, mat, shadow) => {
+    const add = (b, mat, shadow, walk) => {
       if (b.empty) return;
       const m = new THREE.Mesh(b.build(), mat);
       m.receiveShadow = true;
       if (shadow) m.castShadow = true;
       m.matrixAutoUpdate = false;
+      if (walk) m.userData.walk = true; // se pisa: suelo.js lee su altura para los pies del protagonista
       group.add(m);
     };
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
@@ -878,10 +882,10 @@ export class World {
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 
     if (d.mg) mangroveGround(flat, d.mg, x0, z0, (x, z) => this.isExcluded(x, z), hfn || (() => 0));
-    add(flat, this.mat.flat);
-    add(roads, this.mat.road);
-    add(paving, pavingMaterial());
-    add(steps, this.mat.steps);
+    add(flat, this.mat.flat, false, true);
+    add(roads, this.mat.road, false, true);
+    add(paving, pavingMaterial(), false, true);
+    add(steps, this.mat.steps, false, true);
     add(builds, this.mat.build, true);
     add(roofs, this.roofMat);
 
