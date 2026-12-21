@@ -451,6 +451,18 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   const gw = lw * (1 - 0.75 * u.run * mv);
   u.gy += (gyw * gw - u.gy) * Math.min(1, dt * 3.5);
   u.gp += (gpw * gw - u.gp) * Math.min(1, dt * 3.5);
+  // parado: la captura de reposo está algo encorvada y mira mucho a los lados por su cuenta; se endereza
+  // un poco y la cabeza vuelve al frente, así lo que mira lo decide lo que pasa cerca (mirada.js)
+  const iw = lw * (1 - mv);
+  if (iw > 1e-3) {
+    rotModel(bn, B.spine, _az, 0.11 * iw);
+    rotModel(bn, B.chest, _az, 0.07 * iw);
+    modelQ(bn, B.chest, _P2); modelQ(bn, B.head, _G2);
+    _v1.set(1, 0, 0).applyQuaternion(_P2); _v2.set(1, 0, 0).applyQuaternion(_G2);
+    const dyaw = Math.atan2(-_v2.z, _v2.x) - Math.atan2(-_v1.z, _v1.x);
+    const d = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+    rotModel(bn, B.head, _ay, -0.75 * d * iw);
+  }
   // (los giros van en el espacio del cuerpo: girar = alrededor de la vertical, asentir = del eje lateral,
   // sea como sea que la captura tenga orientado cada hueso)
   rotModel(bn, B.spine, _ay, u.gy * 0.1);
@@ -483,6 +495,13 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
 // gira un hueso alrededor de un eje del cuerpo (no del hueso): local' = P⁻¹ · R · P · local
 const PARENT = BONES.map((b) => b[1]);
 const _P = new THREE.Quaternion(), _R = new THREE.Quaternion();
+// rotación del hueso en el espacio del cuerpo
+const _P2 = new THREE.Quaternion(), _G2 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
+function modelQ(bn, j, out) {
+  out.copy(bn[j].quaternion);
+  for (let p = PARENT[j]; p >= 0; p = PARENT[p]) out.premultiply(bn[p].quaternion);
+  return out;
+}
 function rotModel(bn, j, axis, ang) {
   if (Math.abs(ang) < 1e-5) return;
   _P.identity();

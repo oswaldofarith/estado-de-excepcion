@@ -249,6 +249,17 @@ g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.update
   check('mirar: la cabeza gira hacia lo que mira', aL > 0.5 && aL < 1.3 && aR < -0.5 && aR > -1.3, `izquierda ${aL.toFixed(2)}, derecha ${aR.toFixed(2)} rad`);
   check('mirar: algo que queda atrás no lo tuerce', Math.abs(aB) < 0.35, `${aB.toFixed(2)}`);
   check('mirar: algo arriba al frente no lo gira de lado', Math.abs(aU) < 0.1, `${aU.toFixed(2)}`);
+  // parado sin nada que mirar: la cabeza al frente (la captura sola gira hasta ~60°)
+  {
+    const q = new THREE.Quaternion(), f = new THREE.Vector3();
+    let worst = 0;
+    for (let k = 0; k < 600; k++) {
+      animateHero(b, 0, 1 / 60, 0); b.updateMatrixWorld(true);
+      b.userData.bones[ID.head].getWorldQuaternion(q); f.set(1, 0, 0).applyQuaternion(q);
+      if (k > 60) worst = Math.max(worst, Math.abs(Math.atan2(-f.z, f.x)));
+    }
+    check('parado: la cabeza mira al frente si no hay nada que mirar', worst < 0.45, `${worst.toFixed(2)} rad`);
+  }
   const chest = bones[ID.chest], ys = [];
   for (let k = 0; k < 360; k++) { animateHero(g, 0, 1 / 60, 0); g.updateMatrixWorld(true); ys.push(world('chest', [0.15, 1.45, 0]).x); }
   const amp = Math.max(...ys) - Math.min(...ys);
