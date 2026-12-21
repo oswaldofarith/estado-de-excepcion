@@ -158,14 +158,17 @@ def sole_low(q, h):
     return min(float((Pw[f] + Rw[f] @ s)[1]) for f in (10, 13) for s in SOLE)
 
 def src_contact(b, lo, hi, n, closed):
+    """altura del pie más bajo en la captura (escala del modelo), remuestreada a n cuadros"""
     R, Pos = b.fk(); I = b.idx
     g = min(Pos[:, I['LeftToeBase'], 1].min(), Pos[:, I['RightToeBase'], 1].min())
     up = (Pos[0, I['LeftUpLeg'], 1] + Pos[0, I['RightUpLeg'], 1]) / 2 - g
-    toe = np.minimum(Pos[:, I['LeftToeBase'], 1], Pos[:, I['RightToeBase'], 1]) - g
-    fl, fr = Pos[:, I['LeftFoot'], 1] - g, Pos[:, I['RightFoot'], 1] - g
-    ank = np.percentile(np.minimum(fl, fr), 3)  # tobillo con el pie apoyado
-    heel = np.minimum(fl, fr) - ank
-    c = np.minimum(toe, heel).clip(0, None) * OUR_HIP_Y / up
+    feet = []
+    for side in ('Left', 'Right'):
+        toe = Pos[:, I[side + 'ToeBase'], 1] - g
+        ank = Pos[:, I[side + 'Foot'], 1] - g
+        heel = ank - np.percentile(ank, 3)  # tobillo de ese pie cuando apoya
+        feet.append(np.minimum(toe, heel))
+    c = np.minimum(*feet).clip(0, None) * OUR_HIP_Y / up
     c = c[lo:hi + 1]
     m = len(c) - 1
     out = np.zeros(n)
@@ -175,13 +178,18 @@ def src_contact(b, lo, hi, n, closed):
     return out
 
 def settle(clip, b, closed):
-    """sube o baja la cadera para que el pie más bajo quede a la misma altura que en la captura"""
+    """sube o baja la cadera para que el pie más bajo quede a la misma altura que en la captura
+    (suavizado: las piernas del protagonista no son iguales a las de la persona capturada)"""
     n = len(clip['q'])
     c = src_contact(b, clip['f0'], clip['f1'], n, closed)
     c = np.where(c < 0.012, 0, c)  # apoyo: justo en el suelo
-    for k in range(n):
-        low = sole_low(clip['q'][k], clip['h'][k])
-        clip['h'][k, 1] += c[k] - low
+    low = np.array([sole_low(clip['q'][k], clip['h'][k]) for k in range(n)])
+    s = c - low
+    for _ in range(2):
+        if closed: s = 0.25 * np.roll(s, 1) + 0.5 * s + 0.25 * np.roll(s, -1)
+        else: s = np.concatenate([[s[0]], 0.25 * s[:-2] + 0.5 * s[1:-1] + 0.25 * s[2:], [s[-1]]])
+    s = np.maximum(s, -low)  # ningún pie bajo el suelo
+    clip['h'][:, 1] += s
     return clip
 
 def qx(a):
