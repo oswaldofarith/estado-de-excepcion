@@ -1,5 +1,6 @@
 // Prueba en Chromium sin pantalla del protagonista: aparece el modelo de la portada, camina con W,
-// Shift lo pone a correr y al soltar se detiene. Guarda primeros planos (de lado y de frente, quieto,
+// Shift lo pone a correr, al soltar se detiene y Espacio (o «Saltar» en el teléfono) lo hace saltar.
+// Al paso normal (W) el cuerpo ya va a trote suave: el juego avanza 4,6 m/s, más rápido que caminar. Guarda primeros planos (de lado y de frente, quieto,
 // caminando y corriendo) y la vista normal del juego, en computadora 1440×900 y teléfono 390×844.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-hero.mjs capturas
 import { chromium } from 'playwright';
@@ -38,7 +39,7 @@ async function close(page, path, angle, dist = 6.5) {
 const until = async (page, fn, ms = 20000) => { try { await page.waitForFunction(fn, null, { timeout: ms }); } catch {} };
 const state = (page) => page.evaluate(() => {
   const p = window.__gye.player, u = p.mesh.userData;
-  return { hero: !!u.hero, skinned: !!(u.mesh && u.mesh.isSkinnedMesh), speed: p.speed, move: u.move, run: u.run, vis: p.mesh.visible, inCar: !!p.vehicle };
+  return { hero: !!u.hero, skinned: !!(u.mesh && u.mesh.isSkinnedMesh), speed: p.speed, move: u.move, run: u.run, vis: p.mesh.visible, inCar: !!p.vehicle, act: u.act, near: !!p.near, btn: (document.getElementById('btn-enter') || {}).textContent };
 });
 
 async function play(size, viewport, phone) {
@@ -64,7 +65,7 @@ async function play(size, viewport, phone) {
     await page.keyboard.down('KeyW');
     await until(page, () => window.__gye.player.mesh.userData.move > 0.9);
     st = await state(page);
-    check(size, 'camina con W', st.speed > 4 && st.speed < 5 && st.move > 0.8 && st.run < 0.2, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
+    check(size, 'camina con W (a trote suave)', st.speed > 4 && st.speed < 5 && st.move > 0.8 && st.run < 0.95, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-camina-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-camina-frente.png`, 0.6);
     await shot(page, `${out}/${size}-juego-camina.png`);
@@ -75,15 +76,31 @@ async function play(size, viewport, phone) {
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-corre-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-corre-frente.png`, 0.6);
     await page.keyboard.press('ShiftLeft');
-    await until(page, () => window.__gye.player.mesh.userData.run < 0.1);
+    await until(page, () => window.__gye.player.speed < 5 && window.__gye.player.mesh.userData.run < 0.95);
     st = await state(page);
-    check(size, 'Shift otra vez: vuelve a caminar', st.speed > 4 && st.speed < 5 && st.run < 0.2, `v=${st.speed.toFixed(2)}`);
+    check(size, 'Shift otra vez: vuelve al paso normal', st.speed > 4 && st.speed < 5 && st.run < 0.95, `v=${st.speed.toFixed(2)}`);
     await page.keyboard.up('KeyW');
     await until(page, () => window.__gye.player.mesh.userData.move < 0.1);
     st = await state(page);
     check(size, 'al soltar se detiene', st.speed < 0.3 && st.move < 0.15, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}`);
     await close(page, `${out}/${size}-se-detiene.png`, 0.5);
   }
+  // saltar: Espacio en la computadora; en el teléfono, el botón grande dice «Saltar» si no hay carro cerca
+  await page.waitForTimeout(800);
+  st = await state(page);
+  if (!st.near) {
+    if (phone) {
+      check(size, 'el botón grande dice «Saltar» a pie sin carro cerca', st.btn === 'Saltar', `«${st.btn}»`);
+      await page.tap('#btn-enter');
+    } else await page.keyboard.press('Space');
+    await until(page, () => window.__gye.player.mesh.userData.act === 'jump', 5000);
+    st = await state(page);
+    check(size, 'salta', st.act === 'jump');
+    for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-salta-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(90); }
+    await until(page, () => !window.__gye.player.mesh.userData.act, 15000);
+    st = await state(page);
+    check(size, 'vuelve a quedar parado después del salto', !st.act && st.vis, `${st.act}`);
+  } else check(size, 'saltar (sin probar: hay un carro al lado)', true);
   // rendimiento: cuadros por segundo con el personaje en pantalla (SwiftShader, sin GPU)
   const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / 3); }; requestAnimationFrame(f); }));
   check(size, 'cuadros por segundo (informativo, sin GPU)', true, fps.toFixed(1));

@@ -7,6 +7,7 @@ export const input = {
   spacePressed: false, // Espacio recién apretado: tecla de acción a pie (y para bajarse con el carro detenido)
   runToggle: false, // Shift (o el botón «Correr») cambia entre caminar y correr
   inVehicle: false, // lo pone el jugador; cambia lo que hace el botón «Correr/Freno» del celular
+  nearCar: false, // lo pone el jugador: a pie con un carro al lado, el botón grande es «Subir»; si no, «Saltar»
   soundPressed: false, keysPressed: false,
   radioDir: 0, // R: emisora siguiente (+1), Q: la anterior (-1)
   viewPressed: false, // V (o el botón «Vista»): cámara de arriba o baja detrás del hombro
@@ -83,7 +84,8 @@ export function initTouch() {
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); input.touchMode = true; down(); });
     if (up) { el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
   };
-  btn('btn-enter', () => (input.enterPressed = true));
+  // el botón grande: «Subir» o «Bajar» del carro; a pie y sin carro cerca, «Saltar»
+  btn('btn-enter', () => { if (input.inVehicle || input.nearCar) input.enterPressed = true; else input.spacePressed = true; });
   // «Correr» a pie cambia entre caminar y correr; en el carro, mientras se aprieta, frena
   btn('btn-b', () => { bHeld = true; if (!input.inVehicle) input.runToggle = !input.runToggle; }, () => (bHeld = false));
   btn('btn-cam', () => (input.camPressed = true));

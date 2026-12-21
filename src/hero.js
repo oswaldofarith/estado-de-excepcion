@@ -1,12 +1,14 @@
 // El protagonista, hecho a partir del hombre de la portada: complexión gruesa, guayabera crema con
 // bolsillo y alforzas, barba tupida oscura, pelo corto con los lados rebajados, piel trigueña.
-// Es una sola malla con esqueleto (SkinnedMesh, una llamada de dibujo) para que caminar y correr
-// muevan cadera, torso, brazos con codo, rodillas y pies sin sumar costo en el celular.
+// Es una sola malla con esqueleto (SkinnedMesh, una llamada de dibujo). Se mueve con animaciones de
+// captura de movimiento de personas reales (heroanim-data.js): parado, caminar, trotar, correr, saltar,
+// sentarse y pararse, mezcladas según la velocidad, sin sumar costo en el celular.
 // Mira hacia +x (como el resto de personas del juego); los pies apoyan en y = 0.
 import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { matActor } from './actors.js';
+import { HERO_ANIMS } from './heroanim-data.js';
 
 export const HERO_COLORS = {
   skin: '#b27a52', skinDark: '#9a6644',
@@ -238,133 +240,139 @@ export function makeHero(opts = {}) {
   const g = new THREE.Group();
   g.add(mesh);
   const rest = bones.map((bn) => bn.position.clone());
-  g.userData = { hero: true, mesh, bones, rest, phase: 0, move: 0, run: 0, lean: 0, look: 0, t: 0 };
+  g.userData = { hero: true, mesh, bones, rest, phase: 0, move: 0, run: 0, lean: 0, look: 0, t: 0, it: 0,
+    w: [1, 0, 0], act: null, at: 0, arate: 1, aw: 0, ahold: false };
   regPerson(g, (opts.scale || 1.05) * UP); // mismo tamaño que el resto de personas
   return g;
 }
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
-const mix = (a, b, t) => a + (b - a) * t;
-const pos = (v) => (v > 0 ? v : 0);
-const leg = { th: 0, kn: 0, ft: 0 };
-const arm = { ua: 0, fa: 0 };
 
-// pierna en su fase q (q = π/2: talón adelante; q = 3π/2: empuja atrás). w = caminar→correr
-function legPose(q, w) {
-  const s = Math.sin(q), c = Math.cos(q);
-  // caminar
-  const wTh = 0.4 * s;
-  const wKn = -(0.06 + 0.62 * Math.pow(pos(Math.cos(q - 0.35)), 2) + 0.08 * pos(-c) * pos(s));
-  const wFt = -(wTh + wKn) + 0.24 * Math.pow(pos(s), 2) * pos(c + 0.3) - 0.32 * Math.pow(pos(-s), 3) * pos(c + 0.2);
-  // correr
-  const rTh = 0.66 * s + 0.1;
-  const rKn = -(0.22 + 1.4 * Math.pow(pos(Math.cos(q - 0.3)), 1.5) + 0.5 * c * c * (c < 0)); // la rodilla amortigua al pisar
-  const rFt = -(rTh + rKn) * 0.55 + 0.15 * s - 0.18;
-  leg.th = mix(wTh, rTh, w); leg.kn = mix(wKn, rKn, w); leg.ft = mix(wFt, rFt, w);
-  return leg;
+// Animaciones: cuaterniones locales de los 14 huesos y desplazamiento de la cadera, cuadro por cuadro.
+// Las vueltas de caminar, trotar y correr empiezan con el pie izquierdo adelante, así se mezclan
+// en la misma fase del paso.
+const NB = BONES.length;
+const CLIP = {};
+for (const [k, c] of Object.entries(HERO_ANIMS)) {
+  CLIP[k] = { dur: c.dur, stride: c.stride, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
+    q: Float32Array.from(c.q, (v) => v / 1000), h: Float32Array.from(c.h, (v) => v / 1000) };
 }
-// brazo: a = +1 adelante, -1 atrás (opuesto a la pierna del mismo lado)
-function armPose(a, w) {
-  arm.ua = mix(0.36 * a + 0.02, 0.85 * a - 0.12, w);
-  arm.fa = mix(0.22 + 0.22 * pos(a), 1.3 + 0.3 * a, w);
-  return arm;
+const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
+// velocidad natural de cada una (en largos del modelo por segundo): ~1,7 caminar, ~3,2 trotar, ~4,3 correr
+const NAT = LOCO.map((c) => c.stride / c.dur);
+
+const accQ = new Float32Array(NB * 4), accH = new Float32Array(3);
+let accN = 0;
+function addClip(c, x, w) {
+  if (w < 1e-4) return;
+  // x: cuadro (con fracción); las vueltas dan la vuelta, los tramos se quedan en el último cuadro
+  let i0, i1, f;
+  if (c.loop) { x = ((x % c.n) + c.n) % c.n; i0 = Math.floor(x); i1 = (i0 + 1) % c.n; f = x - i0; }
+  else { x = Math.max(0, Math.min(c.n - 1, x)); i0 = Math.min(c.n - 2, Math.floor(x)); i1 = i0 + 1; f = x - i0; }
+  const q = c.q, a = i0 * NB * 4, b = i1 * NB * 4;
+  for (let j = 0; j < NB; j++) {
+    const o = j * 4;
+    let ax = q[a + o], ay = q[a + o + 1], az = q[a + o + 2], aw = q[a + o + 3];
+    let bx = q[b + o], by = q[b + o + 1], bz = q[b + o + 2], bw = q[b + o + 3];
+    if (ax * bx + ay * by + az * bz + aw * bw < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; }
+    let x2 = ax + (bx - ax) * f, y2 = ay + (by - ay) * f, z2 = az + (bz - az) * f, w2 = aw + (bw - aw) * f;
+    // mismo hemisferio que lo ya sumado
+    if (accN && accQ[o] * x2 + accQ[o + 1] * y2 + accQ[o + 2] * z2 + accQ[o + 3] * w2 < 0) { x2 = -x2; y2 = -y2; z2 = -z2; w2 = -w2; }
+    accQ[o] += x2 * w; accQ[o + 1] += y2 * w; accQ[o + 2] += z2 * w; accQ[o + 3] += w2 * w;
+  }
+  const h = c.h, ha = i0 * 3, hb = i1 * 3;
+  for (let k = 0; k < 3; k++) accH[k] += (h[ha + k] + (h[hb + k] - h[ha + k]) * f) * w;
+  accN++;
 }
+
+// Empieza una animación de una sola vez: 'jump' (saltar), 'sit' (sentarse para entrar al carro),
+// 'stand' (pararse al bajar). rate: más rápido que la captura; hold: se queda en el último cuadro;
+// now: sin mezclar desde la pose anterior. Devuelve cuánto dura (s).
+export function heroAction(g, name, { rate = 1, hold = false, now = false } = {}) {
+  const u = g.userData, c = CLIP[name];
+  if (!u || !c) return 0;
+  u.act = name; u.at = 0; u.arate = rate; u.ahold = hold;
+  if (now) u.aw = 1;
+  return c.dur / rate;
+}
+// corta la animación de una sola vez (por ejemplo, si el juego mueve al jugador a otro lado)
+export function heroStop(g) { const u = g.userData; if (u) { u.act = null; u.aw = 0; } }
+// tiempo que le queda a la animación de una sola vez (0 si no hay)
+export function heroActionLeft(g) {
+  const u = g.userData;
+  return u.act ? Math.max(0, (CLIP[u.act].dur - u.at) / u.arate) : 0;
+}
+
+const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion();
+const _ax = new THREE.Vector3(1, 0, 0), _ay = new THREE.Vector3(0, 1, 0);
 
 // speed: m/s (como Player.speed); turn: rad/s del rumbo (para inclinarse en las curvas)
 export function animateHero(g, speed, dt, turn = 0) {
   const u = g.userData, bn = u.bones;
   if (!u.hero) return;
   u.t += dt;
-  // mezclas suaves: quieto → caminar → correr
-  u.move += (smooth(speed / 2.6) - u.move) * Math.min(1, dt * 7);
-  u.run += (smooth((speed - 5) / 3) - u.run) * Math.min(1, dt * 4);
-  const mv = u.move, rn = u.run;
-  // la fase avanza con lo recorrido: el paso se alarga al correr y la cadencia sube con la velocidad
-  const stride = mix(4.2, 6.1, rn);
-  u.phase = (u.phase + (Math.PI * 2 * speed / stride) * dt) % (Math.PI * 2);
-  const p = u.phase, t = u.t;
-  // al detenerse, las piernas vuelven juntas sin saltar (la mezcla con "quieto" hace el resto)
-  const L = legPose(p, rn), thL = L.th, knL = L.kn, ftL = L.ft;
-  const R = legPose(p + Math.PI, rn), thR = R.th, knR = R.kn, ftR = R.ft;
-  const breath = Math.sin(t * 1.7);
-  // quieto: peso apenas sobre una pierna, respiración
-  const iTh = 0.03, iKn = -0.05, iFt = 0.02;
-  bn[B.thighL].rotation.z = mix(iTh + 0.02, thL, mv);
-  bn[B.shinL].rotation.z = mix(iKn - 0.03, knL, mv);
-  bn[B.footL].rotation.z = mix(iFt, ftL, mv);
-  bn[B.thighR].rotation.z = mix(iTh - 0.01, thR, mv);
-  bn[B.shinR].rotation.z = mix(iKn, knR, mv);
-  bn[B.footR].rotation.z = mix(iFt + 0.01, ftR, mv);
-  // piernas un poco abiertas al estar quieto
-  bn[B.thighL].rotation.x = mix(0.04, 0.0, mv); bn[B.thighR].rotation.x = mix(-0.04, 0.0, mv);
+  // velocidad respecto al cuerpo: el mismo paso se ve igual de cerca (vista baja) o de lejos
+  const v = speed / (g.scale.x || 1);
+  // cuánto de cada andar: caminar → trotar → correr
+  let tw = 1, tj = 0, tr = 0;
+  if (v > NAT[2]) { tw = 0; tr = 1; }
+  else if (v > NAT[1]) { tr = (v - NAT[1]) / (NAT[2] - NAT[1]); tj = 1 - tr; tw = 0; }
+  else if (v > NAT[0]) { tj = (v - NAT[0]) / (NAT[1] - NAT[0]); tw = 1 - tj; }
+  const k = Math.min(1, dt * 5), w = u.w;
+  w[0] += (tw - w[0]) * k; w[1] += (tj - w[1]) * k; w[2] += (tr - w[2]) * k;
+  const ws = w[0] + w[1] + w[2]; w[0] /= ws; w[1] /= ws; w[2] /= ws;
+  u.move += (smooth((v - 0.05) / 0.9) - u.move) * Math.min(1, dt * 7);
+  u.run = w[1] + w[2]; // trotar o correr: hay un instante con los dos pies en el aire
+  const mv = u.move;
+  // la fase avanza con lo recorrido; muy despacio, el paso no se vuelve cámara lenta
+  const stride = w[0] * LOCO[0].stride + w[1] * LOCO[1].stride + w[2] * LOCO[2].stride;
+  u.phase = (u.phase + (Math.max(v, NAT[0] * 0.55 * mv) / stride) * dt) % 1;
+  u.it = (u.it + dt) % CLIP.idle.dur;
 
-  const aL = armPose(-Math.sin(p), rn), uaL = aL.ua, faL = aL.fa;
-  const aR = armPose(Math.sin(p), rn), uaR = aR.ua, faR = aR.fa;
-  const iUa = 0.04 + breath * 0.01, iFa = 0.14;
-  bn[B.armL].rotation.z = mix(iUa, uaL, mv); bn[B.foreL].rotation.z = mix(iFa, faL, mv);
-  bn[B.armR].rotation.z = mix(iUa, uaR, mv); bn[B.foreR].rotation.z = mix(iFa, faR, mv);
-  // brazos separados del cuerpo (la barriga), un poco más pegados al correr
-  const abd = mix(0.1, 0.075, rn * mv);
-  bn[B.armL].rotation.x = abd; bn[B.armR].rotation.x = -abd;
-  bn[B.foreL].rotation.x = 0.04; bn[B.foreR].rotation.x = -0.04;
-
-  // cadera: sube y baja, se mece hacia la pierna de apoyo, gira con el paso
-  const bobW = 0.022 * Math.cos(2 * p) - 0.008;
-  const bobR = -0.045 * Math.cos(2 * p) - 0.07;
-  const hips = bn[B.hips], r0 = u.rest[B.hips];
-  hips.position.set(r0.x + mix(0, 0.02, rn) * mv, r0.y + mix(0.002 * breath, mix(bobW, bobR, rn), mv), r0.z + mix(0.008 * Math.sin(t * 0.45), mix(0.024, 0.012, rn) * Math.cos(p), mv));
-  hips.rotation.y = -mix(0.13, 0.17, rn) * Math.sin(p) * mv;
-  // inclinarse hacia adentro en las curvas, más corriendo
-  const leanWant = Math.max(-0.15, Math.min(0.15, turn * speed * 0.016));
-  u.lean += (leanWant - u.lean) * Math.min(1, dt * 6);
-  hips.rotation.x = u.lean + mix(0, 0.03 * Math.cos(p), mv) * (1 - rn);
-  // torso: se inclina hacia adelante al correr y contrarresta el giro de la cadera
-  const sp = bn[B.spine], ch = bn[B.chest], hd = bn[B.head];
-  sp.rotation.z = mv * mix(-0.04, -0.2, rn);
-  sp.rotation.y = mix(0.12, 0.14, rn) * Math.sin(p) * mv;
-  ch.rotation.y = mix(0.1, 0.16, rn) * Math.sin(p) * mv;
-  ch.rotation.z = 0.012 * breath * (1 - mv) + mv * mix(-0.01, -0.06, rn) + mv * 0.015 * Math.cos(2 * p) * rn;
-  ch.rotation.x = -u.lean * 0.4;
-  // la cabeza mira al frente: compensa la inclinación y el giro
-  hd.rotation.z = -(sp.rotation.z + ch.rotation.z) * 0.7 + 0.01 * Math.sin(t * 0.6) * (1 - mv);
-  hd.rotation.y = -(hips.rotation.y + sp.rotation.y + ch.rotation.y) * 0.8;
-  hd.rotation.x = -u.lean * 0.5;
-  // al doblar, la cabeza mira primero hacia donde va y el pecho la sigue un poco
-  const lookWant = Math.max(-0.45, Math.min(0.45, -turn * 0.12)) * (0.4 + 0.6 * mv);
-  u.look += (lookWant - u.look) * Math.min(1, dt * 8);
-  hd.rotation.y += u.look;
-  ch.rotation.y += u.look * 0.3;
-
-  // pies en el suelo. Caminando (y quieto) la cadera baja o sube para que el pie de apoyo pise justo.
-  // Corriendo, la altura sigue el ciclo: baja al pisar, sube en el instante en el aire, y nunca deja
-  // que un pie se hunda.
-  const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
-  const runD = -cycleLow(rn) - 0.025 * Math.cos(2 * p) - hips.position.y;
-  hips.position.y += mix(-low, Math.max(runD, -low), rn * mv);
-}
-
-// punto más bajo de los pies en todo el ciclo de carrera (cálculo plano, guardado por mezcla)
-const lowCache = new Map();
-function cycleLow(w) {
-  const k = Math.round(w * 50);
-  let v = lowCache.get(k);
-  if (v === undefined) {
-    v = Infinity;
-    for (let i = 0; i < 48; i++) v = Math.min(v, planarLow((i / 48) * Math.PI * 2, k / 50));
-    lowCache.set(k, v);
+  // animación de una sola vez encima (saltar, sentarse, pararse)
+  let aw = 0, ac = null;
+  if (u.act) {
+    ac = CLIP[u.act];
+    u.at += dt * u.arate;
+    const done = u.at >= ac.dur;
+    if (done && !u.ahold) u.aw -= u.aw * Math.min(1, dt * 7);
+    else u.aw += (1 - u.aw) * Math.min(1, dt * 14);
+    if (done && !u.ahold && u.aw < 0.01) { u.act = null; u.aw = 0; ac = null; }
+    aw = u.aw;
   }
-  return v;
-}
-function planarLow(q, w) {
-  const { th, kn, ft } = legPose(q, w);
-  const a2 = th + kn, a3 = a2 + ft;
-  const ky = -0.02 - 0.41 * Math.cos(th), ay = ky - 0.42 * Math.cos(a2);
-  let y = Infinity;
-  for (const [px, py] of SOLE) y = Math.min(y, ay + px * Math.sin(a3) + py * Math.cos(a3));
-  return y;
-}
 
+  accQ.fill(0); accH.fill(0); accN = 0;
+  if (ac) addClip(ac, (u.at / ac.dur) * (ac.n - 1), aw);
+  const lw = 1 - aw;
+  for (let i = 0; i < 3; i++) addClip(LOCO[i], u.phase * LOCO[i].n, lw * mv * w[i]);
+  addClip(CLIP.idle, (u.it / CLIP.idle.dur) * CLIP.idle.n, lw * (1 - mv));
+  for (let j = 0; j < NB; j++) {
+    const o = j * 4;
+    const l = Math.hypot(accQ[o], accQ[o + 1], accQ[o + 2], accQ[o + 3]) || 1;
+    bn[j].quaternion.set(accQ[o] / l, accQ[o + 1] / l, accQ[o + 2] / l, accQ[o + 3] / l);
+  }
+  const hips = bn[B.hips], r0 = u.rest[B.hips];
+  hips.position.set(r0.x + accH[0], r0.y + accH[1], r0.z + accH[2]);
+
+  // inclinarse hacia adentro en las curvas, más corriendo; la cabeza se queda más derecha
+  const leanWant = Math.max(-0.15, Math.min(0.15, turn * speed * 0.016)) * lw;
+  u.lean += (leanWant - u.lean) * Math.min(1, dt * 6);
+  hips.quaternion.premultiply(_q.setFromAxisAngle(_ax, u.lean));
+  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_ax, -u.lean * 0.5));
+  // al doblar, la cabeza mira primero hacia donde va y el pecho la sigue un poco
+  const lookWant = Math.max(-0.45, Math.min(0.45, -turn * 0.12)) * (0.4 + 0.6 * mv) * lw;
+  u.look += (lookWant - u.look) * Math.min(1, dt * 8);
+  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_ay, u.look));
+  bn[B.chest].quaternion.multiply(_qa.setFromAxisAngle(_ay, u.look * 0.3));
+
+  // pies en el suelo: parado y caminando el pie de apoyo pisa justo; trotando, corriendo y saltando
+  // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
+  const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
+  let corr = -low * lw * (1 - u.run * mv);
+  if (low + corr < 0) corr = -low;
+  hips.position.y += corr;
+}
 // altura (en el modelo) del punto más bajo del zapato: talón o punta
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3();
 const SOLE = [[-0.095, -0.103, 0], [0.215, -0.103, 0]];

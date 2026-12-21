@@ -1,5 +1,6 @@
-// El jugador: caminar, correr, subir y bajar de carros.
-import { makeHero, animateHero } from './hero.js';
+// El jugador: caminar, correr, saltar, subir y bajar de carros.
+import { makeHero, animateHero, heroAction, heroActionLeft, heroStop } from './hero.js';
+import { gente } from './gente.js';
 import { heightAt } from './terrain.js';
 import { input } from './input.js';
 
@@ -47,8 +48,14 @@ export class Player {
       v.driver = null;
       this.vehicle = null;
       this.mesh.visible = true;
-      this.heading = v.heading;
+      // se para de espaldas al carro, como quien acaba de salir del asiento
+      const ox = this.pos.x - v.pos.x, oz = this.pos.z - v.pos.z;
+      this.heading = Math.hypot(ox, oz) > 0.1 ? Math.atan2(oz, ox) : v.heading;
+      this.speed = 0;
+      this.busyT = heroAction(this.mesh, 'stand', { rate: 1.7, now: true }) * 0.75;
+      this.entering = null;
     } else {
+      if (this.entering) return 'busy';
       const v = this.nearestCar();
       if (!v) return 'none';
       if (v.driver === 'ai') {
@@ -62,17 +69,45 @@ export class Player {
       }
       v.driver = 'player';
       v.yawRate = 0; v.sliding = false;
-      this.vehicle = v;
-      this.mesh.visible = false;
+      // se acerca a la puerta de su lado, se da la vuelta y se sienta; al terminar ya maneja
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+      const side = (this.pos.x - v.pos.x) * -fz + (this.pos.z - v.pos.z) * fx >= 0 ? 1 : -1;
+      const d = v.t.W / 2 + 0.35;
+      this.entering = { v, x0: this.pos.x, z0: this.pos.z, h0: this.heading, t: 0,
+        x1: v.pos.x - fz * side * d + fx * v.t.L * 0.05, z1: v.pos.z + fx * side * d + fz * v.t.L * 0.05,
+        h1: Math.atan2(fx * side, -fz * side),
+        dur: heroAction(this.mesh, 'sit', { rate: 2.1, hold: true }) };
+      this.speed = 0;
+      this.stoppedT = 0;
+      return 'ok';
     }
     this.stoppedT = 0;
     return 'ok';
   }
 
-  // Espacio: a pie sube al carro cercano; manejando frena (freno de mano) y, con el carro ya detenido
-  // un momento, te baja. Así frenar hasta parar no te saca del carro sin querer.
+  // termina de entrar: ya sentado, el carro es suyo
+  finishEnter() {
+    const e = this.entering;
+    this.entering = null;
+    if (!e) return;
+    const v = e.v;
+    this.vehicle = v;
+    this.mesh.visible = false;
+    this.pos.x = v.pos.x; this.pos.z = v.pos.z;
+    this.stoppedT = 0;
+  }
+
+  // a pie: un salto en el sitio (sigue avanzando si venía caminando o corriendo)
+  jump() {
+    if (this.vehicle || this.entering || heroActionLeft(this.mesh) > 0.15) return 'busy';
+    heroAction(this.mesh, 'jump', { rate: 1.35 });
+    return 'jump';
+  }
+
+  // Espacio: a pie sube al carro cercano (o salta si no hay ninguno); manejando frena (freno de mano) y,
+  // con el carro ya detenido un momento, te baja. Así frenar hasta parar no te saca del carro sin querer.
   spaceAction() {
-    if (!this.vehicle) return this.near ? this.toggleCar() : 'none';
+    if (!this.vehicle) return this.near ? this.toggleCar() : this.jump();
     if ((this.stoppedT || 0) > 0.35 && !input.throttle) return this.toggleCar();
     return 'brake';
   }
@@ -108,6 +143,23 @@ export class Player {
       this.pos.x = v.pos.x; this.pos.z = v.pos.z;
       this.speed = v.absSpeed;
       this.stoppedT = v.absSpeed < 0.6 ? (this.stoppedT || 0) + dt : 0;
+    } else if (this.entering) {
+      // entrando al carro: llega a la puerta y se sienta (no se mueve con el joystick)
+      const e = this.entering;
+      if (e.lx !== undefined && Math.hypot(this.pos.x - e.lx, this.pos.z - e.lz) > 2) {
+        // el juego lo llevó a otra parte a medio entrar: el carro queda donde estaba
+        if (e.v.driver === 'player') e.v.driver = null;
+        this.entering = null; heroStop(this.mesh);
+        return this.update(dt);
+      }
+      e.t += dt;
+      const k = Math.min(1, e.t / 0.3), s = k * k * (3 - 2 * k);
+      this.pos.x = e.x0 + (e.x1 - e.x0) * s; this.pos.z = e.z0 + (e.z1 - e.z0) * s;
+      this.heading = e.h0 + angDiff(e.h0, e.h1) * s;
+      e.lx = this.pos.x; e.lz = this.pos.z;
+      this.speed = 0;
+      animateHero(this.mesh, 0, dt, 0);
+      if (e.t >= e.dur || e.v.dead) this.finishEnter();
     } else {
       const mx = input.moveX, my = input.moveY;
       let mag = Math.min(1, Math.hypot(mx, my));
@@ -127,15 +179,18 @@ export class Player {
           want = Math.atan2(fz * my + fx * mx, fx * my - fz * mx);
         }
       }
-      const target = mag > 0.1 ? (input.run ? 8.5 : 4.6) * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
+      // en la vista baja la gente se dibuja a su tamaño real (gente.k < 1): el paso se acorta igual,
+      // así caminar y correr se ven igual de rápidos para su cuerpo desde arriba y desde abajo
+      if (this.busyT > 0) { this.busyT -= dt; if (mag > 0.1) this.busyT -= dt * 2; mag = this.busyT > 0 ? 0 : mag; }
+      const target = mag > 0.1 ? (input.run ? 8.5 : 4.6) * gente.k * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
-      const rate = target > this.speed ? (this.speed < 4.6 ? 9 : 5) : 8;
+      const rate = target > this.speed ? (this.speed < 4.6 * gente.k ? 9 : 5) : 8;
       this.speed += (target - this.speed) * Math.min(1, dt * rate);
       // giro suave: se voltea rápido pero sin saltar, y al dar media vuelta frena un momento
       if (mag > 0.1) {
-        const d = angDiff(this.heading, want), maxW = (this.speed > 5 ? 7.5 : 10) * dt;
+        const d = angDiff(this.heading, want), maxW = (this.speed > 5 * gente.k ? 7.5 : 10) * dt;
         this.heading += Math.max(-maxW, Math.min(maxW, d * Math.min(1, dt * 10)));
-        if (Math.abs(d) > 1.9 && this.speed > 2) this.speed -= this.speed * Math.min(1, dt * 6) * 0.6;
+        if (Math.abs(d) > 1.9 && this.speed > 2 * gente.k) this.speed -= this.speed * Math.min(1, dt * 6) * 0.6;
       }
       const turn = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       // pendiente: subir los cerros cuesta un poco más
@@ -159,8 +214,9 @@ export class Player {
       }
       animateHero(this.mesh, this.speed, dt, turn);
     }
-    this.near = this.vehicle ? null : this.nearestCar();
+    this.near = this.vehicle || this.entering ? null : this.nearestCar();
     input.inVehicle = !!this.vehicle;
+    input.nearCar = !!this.near;
     this.running = input.runToggle;
     this.sync();
   }

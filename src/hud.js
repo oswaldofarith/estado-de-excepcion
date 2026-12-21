@@ -52,7 +52,7 @@ export class HUD {
       : (player.camYaw != null ? row('<kbd>W</kbd>', 'avanzar') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar · <kbd>S</kbd> darte la vuelta') : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar')) +
         row('<kbd>V</kbd>', player.camYaw != null ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista baja, detrás del hombro') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
-        row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) +
+        (player.near ? row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', true) : row('<kbd>Espacio</kbd>', 'saltar')) +
         (this.jobState === 'on' ? row('<kbd>J</kbd>', 'dejar el trabajo', true) : '') + row('<kbd>G</kbd>', 'marcar la gasolinera más cercana') +
         row('<kbd>B</kbd>', this.metroAt ? (this.metroAt === 'aero' ? 'Aerovía: escoger dónde bajarte' : 'Metrovía: escoger a dónde ir') : 'marcar la estación de Metrovía más cercana', !!this.metroAt) + common;
   }
@@ -118,8 +118,8 @@ export class HUD {
     this.hintEl.textContent = h;
     this.hintEl.classList.toggle('show', !!h);
     if (this.enterBtn) {
-      this.enterBtn.textContent = player.vehicle ? 'Bajar' : 'Subir';
-      this.enterBtn.classList.toggle('dim', !player.vehicle && !player.near);
+      this.enterBtn.textContent = player.vehicle ? 'Bajar' : player.near || player.entering ? 'Subir' : 'Saltar';
+      this.enterBtn.classList.toggle('dim', !!player.entering);
       this.bBtn.textContent = player.vehicle ? 'Freno' : player.running ? 'Caminar' : 'Correr';
       this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
