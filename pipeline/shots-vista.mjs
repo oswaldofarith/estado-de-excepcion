@@ -20,6 +20,7 @@ const spots = [
   { key: 'malecon-dia', q: 'hora=10.5' },
   { key: 'centro-atardecer', q: 'en=seminario&hora=17.7' },
   { key: 'centro-noche', q: 'en=seminario&hora=20.5' },
+  { key: 'centro-lluvia', q: 'en=seminario&hora=15&lluvia=si' },
   { key: 'santaana', q: 'en=santaana&hora=16.5' },
   { key: 'kennedy', q: 'en=-1823,-3641&hora=10' },
   { key: 'sauces', q: 'en=-1470,-7282&hora=11' },
