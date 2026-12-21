@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { parkSlot } from './parked.js';
-import { olmedo, terminalFrame, OFFICE } from './aeropuerto.js';
+import { olmedo, terminalFrame, OFFICE, underCover } from './aeropuerto.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
 import { Sauces9 } from './sauces9.js';
@@ -393,6 +393,7 @@ export class North {
 
   update(dt, px, pz) {
     this.time += dt;
+    if (px !== undefined) { this.px = px; this.pz = pz; }
     for (const s of this.sites) if (s.obj && s.anim) s.anim(dt, this.time);
     this.t -= dt;
     if (this.t > 0 || px === undefined) return;
@@ -572,7 +573,13 @@ export class North {
     const cl = (u, v) => [ob.cx + u * ob.ux - v * ob.uz, ob.cz + u * ob.uz + v * ob.ux];
     // la terminal, el alero, el viaducto de salidas, el jardín, las oficinas y el parqueo (aeropuerto.js)
     const fT = (this.airportF = terminalFrame(A, land));
-    this.airportCars = olmedo({ g, b, gl, A, f: fT, y, sign, put, ccw });
+    const cover = new Builder();
+    this.airportCars = olmedo({ g, b, gl, A, f: fT, y, sign, put, ccw, cover });
+    const coverMesh = this.mesh(cover);
+    g.add(coverMesh);
+    // el alero y el viaducto se esconden mientras el jugador pasa por debajo, para que la cámara de arriba lo vea
+    const hideCover = () => { const hide = this.px !== undefined && underCover(fT, this.px, this.pz); if (coverMesh.visible === hide) coverMesh.visible = !hide; };
+    this.sites.find((s) => s.key === 'aeropuerto').anim = hideCover;
     // torre de control al extremo norte de la terminal, del lado aire
     const north = ob.uz < 0 ? 1 : -1;
     const [twx0, twz0] = cl(north * (ob.L / 2 + 26), 0);
@@ -622,6 +629,7 @@ export class North {
       const gy = heightAt(x0, z0) + 0.2;
       const CYCLE = 70;
       this.sites.find((s) => s.key === 'aeropuerto').anim = (dt, time) => {
+        hideCover();
         const t = time % CYCLE;
         let s, alt, dir = 1, pitch = 0;
         if (t < 22) { // aproximación y aterrizaje desde el norte

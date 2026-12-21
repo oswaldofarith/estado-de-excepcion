@@ -32,12 +32,17 @@ async function view(page, frame, eye, look, file, site = frame === 'rect' ? 'cb-
     });
     if (!isFinite(y0)) y0 = 0;
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
+    // lo que el juego esconde cuando el jugador está debajo (el alero y el viaducto) se ve en estas vistas
+    const hid = [];
+    if (s && s.obj) s.obj.traverse((o) => { if (o.isMesh && !o.visible) { o.visible = true; hid.push(o); } });
     const T = g.camera.constructor, cam = new T(55, innerWidth / innerHeight, 0.5, 4000);
     const [ex, ez] = f.F(eye[0], eye[1]), [lx, lz] = f.F(look[0], look[1]);
     cam.position.set(ex, y0 + eye[2], ez);
     cam.lookAt(lx, y0 + look[2], lz);
     g.renderer.render(g.scene, cam);
-    return g.renderer.domElement.toDataURL('image/png');
+    const url = g.renderer.domElement.toDataURL('image/png');
+    for (const o of hid) o.visible = false;
+    return url;
   }, [frame, eye, look, site]);
   if (data) fs.writeFileSync(`${out}/${file}.png`, Buffer.from(data.split(',')[1], 'base64'));
   return !!data;
@@ -90,6 +95,14 @@ for (const size of ['pc', 'tel']) {
   check(size, 'el parqueo tiene puestos con carros', ap.cars > 100, `${ap.cars} puestos`);
   check(size, '?en=aeropuertoparqueo existe', ap.parqueo);
   await page.screenshot({ path: `${out}/${size}-aero-0-juego.png` });
+  // donde se deja a JJ (bajo el alero y el viaducto): se esconden para que la cámara de arriba vea al jugador
+  await page.evaluate(() => { const g = window.__gye, q = g.missions.places.aeropuerto; g.player.pos.x = q.x; g.player.pos.z = q.z; });
+  await page.waitForTimeout(1500);
+  const cov = await page.evaluate(() => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === 'aeropuerto'); let n = 0; s.obj.traverse((o) => { if (o.isMesh && !o.visible) n++; }); return n; });
+  check(size, 'bajo el alero se esconden el alero y el viaducto', cov > 0, `${cov} piezas escondidas`);
+  await page.screenshot({ path: `${out}/${size}-aero-0b-bajo-alero.png` });
+  await go(page, 'aeropuerto');
+  await page.waitForTimeout(800);
   await view(page, 'aero', [80, 125, 10], [50, 44, 12], `${size}-aero-1-fachada`);
   await view(page, 'aero', [-10, 82, 4], [40, 50, 10], `${size}-aero-2-viaducto-alero`);
   await view(page, 'aero', [-75, 60, 4], [-34, 20, 8], `${size}-aero-3-muro-jardin`);

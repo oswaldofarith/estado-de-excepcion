@@ -31,6 +31,11 @@ export function terminalFrame(A, land) { return frame(A.terminal, land); }
 // el bloque de oficinas junto a la terminal (también lo usa north.js para que sea sólido)
 export const OFFICE = [-92, -58, 8, 38];
 const FACADE = 44.6, HALL = [-34, 130];
+// ¿(x, z) está bajo el alero o el viaducto, fuera del edificio? (para esconderlos con la cámara de arriba)
+export function underCover(f, x, z) {
+  const dx = x - f.cx, dz = z - f.cz, u = dx * f.tx + dz * f.tz, v = dx * f.nx + dz * f.nz;
+  return u > HALL[0] - 9 && u < HALL[1] + 9 && v > FACADE - 2 && v < 77;
+}
 
 // lámina curva de dos caras (el alero): perfil y(v) entre u0 y u1
 function sheet(b, f, u0, u1, prof, top, bot) {
@@ -63,7 +68,9 @@ function toyCar(b, x, y, z, a, col, taxi) {
 }
 
 // arma la terminal en los builders de north.js; devuelve el alto del techo
-export function olmedo({ g, b, gl, A, f, y, sign, put, ccw }) {
+// cover: el alero y el viaducto van aparte, para que north.js los esconda cuando el jugador pasa por debajo (con la
+// cámara de arriba no se vería ni el carro ni la gente de la acera)
+export function olmedo({ g, b, gl, A, f, y, sign, put, ccw, cover = b }) {
   const R = rng(4242), [h0, h1] = HALL;
   // ---------- el cuerpo: vidrio claro abajo, techo bajo el alero ----------
   const ring = ccw(A.terminal);
@@ -90,35 +97,35 @@ export function olmedo({ g, b, gl, A, f, y, sign, put, ccw }) {
   // ---------- el gran alero blanco curvo ----------
   const prof = [];
   for (let v = -47; v <= 74; v += 4.25) prof.push([v, y + 17.3 + (v > 18 ? 5.2 * ((v - 18) / 56) ** 1.7 : 0)]);
-  sheet(b, f, h0 - 6, h1 + 6, prof, WHITE, '#dfe2e5');
+  sheet(cover, f, h0 - 6, h1 + 6, prof, WHITE, '#dfe2e5');
   const [lv, ly] = prof[prof.length - 1];
-  { const [x0, z0] = f.F(h0 - 6, lv), [x1, z1] = f.F(h1 + 6, lv), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; b.addGeometry(PRIM.cyl12, M(mx, ly, mz, 1.3, L + 12, 1.3, -f.a, 0, Math.PI / 2), WHITE); }
-  for (const s of [h0 - 6, h1 + 6]) for (let i = 0; i + 1 < prof.length; i++) { const [v0, y0] = prof[i], [v1, y1] = prof[i + 1]; f.box(b, s, (v0 + v1) / 2, (y0 + y1) / 2 - 0.35, 0.2, 0.7, v1 - v0 + 0.1, '#eceef0'); }
+  { const [x0, z0] = f.F(h0 - 6, lv), [x1, z1] = f.F(h1 + 6, lv), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; cover.addGeometry(PRIM.cyl12, M(mx, ly, mz, 1.3, L + 12, 1.3, -f.a, 0, Math.PI / 2), WHITE); }
+  for (const s of [h0 - 6, h1 + 6]) for (let i = 0; i + 1 < prof.length; i++) { const [v0, y0] = prof[i], [v1, y1] = prof[i + 1]; f.box(cover, s, (v0 + v1) / 2, (y0 + y1) / 2 - 0.35, 0.2, 0.7, v1 - v0 + 0.1, '#eceef0'); }
   // columnas esbeltas del alero, en la acera (no en la calle)
   const yAt = (v) => y + 17.3 + (v > 18 ? 5.2 * ((v - 18) / 56) ** 1.7 : 0);
   for (let u = h0 + 6; u <= h1 - 2; u += 22) { const [x, z] = f.F(u, 56.3); if (clear(x, z, 0.5)) { const hh = yAt(56.3) - 0.3 - y; b.addGeometry(PRIM.cyl8, M(x, y + hh / 2, z, 0.9, hh, 0.9), '#eef0f2'); } }
   // ---------- viaducto de salidas sobre la acera de llegadas, con taxis ----------
   const DV0 = 57.8, DV1 = 69.2, DY = 7.2, du0 = h0 - 6, du1 = h1 + 5, DL = du1 - du0, dm = (du0 + du1) / 2;
-  f.box(b, dm, (DV0 + DV1) / 2, y + DY - 1.3, DL, 1.3, DV1 - DV0, '#bdbab2');
-  f.box(b, dm, (DV0 + DV1) / 2, y + DY - 0.02, DL, 0.04, DV1 - DV0 - 1.6, '#4a4d52');
-  for (const v of [DV0 + 0.3, DV1 - 0.3]) { f.box(b, dm, v, y + DY, DL, 1.05, 0.4, '#e8e6e1'); f.box(b, dm, v, y + DY + 1.05, DL, 0.08, 0.5, '#a9b4bd'); }
-  for (let u = du0 + 2; u < du1; u += 6) f.box(b, u, (DV0 + DV1) / 2 + 0.6, y + DY + 0.02, 3, 0.03, 0.15, '#f4f4f0');
-  for (const s of [du0, du1]) f.box(b, s, (DV0 + DV1) / 2, y + DY - 1.3, 0.6, 2.4, DV1 - DV0, '#bdbab2');
+  f.box(cover, dm, (DV0 + DV1) / 2, y + DY - 1.3, DL, 1.3, DV1 - DV0, '#bdbab2');
+  f.box(cover, dm, (DV0 + DV1) / 2, y + DY - 0.02, DL, 0.04, DV1 - DV0 - 1.6, '#4a4d52');
+  for (const v of [DV0 + 0.3, DV1 - 0.3]) { f.box(cover, dm, v, y + DY, DL, 1.05, 0.4, '#e8e6e1'); f.box(cover, dm, v, y + DY + 1.05, DL, 0.08, 0.5, '#a9b4bd'); }
+  for (let u = du0 + 2; u < du1; u += 6) f.box(cover, u, (DV0 + DV1) / 2 + 0.6, y + DY + 0.02, 3, 0.03, 0.15, '#f4f4f0');
+  for (const s of [du0, du1]) f.box(cover, s, (DV0 + DV1) / 2, y + DY - 1.3, 0.6, 2.4, DV1 - DV0, '#bdbab2');
   for (let u = du0 + 3; u <= du1 - 2; u += 14) for (const v of [58.4, 69]) {
     const [x, z] = f.F(u, v); if (!clear(x, z, 0.35)) continue;
     const hy = heightAt(x, z); b.addGeometry(PRIM.cyl12, M(x, (hy + y + DY - 1.3) / 2, z, 1, y + DY - 1.3 - hy, 1), '#cfcbc2');
   }
-  for (let u = du0 + 8; u < du1 - 4; u += 25) { const [x, z] = f.F(u, DV1 - 0.4); b.addGeometry(PRIM.cyl6, M(x, y + DY + 3, z, 0.18, 6, 0.18), '#5b636a'); gl.addGeometry(PRIM.sphere, M(x - f.nx * 0.8, y + DY + 6, z - f.nz * 0.8, 0.6, 0.35, 0.6), '#fff1c8'); }
+  for (let u = du0 + 8; u < du1 - 4; u += 25) { const [x, z] = f.F(u, DV1 - 0.4); cover.addGeometry(PRIM.cyl6, M(x, y + DY + 3, z, 0.18, 6, 0.18), '#5b636a'); cover.addGeometry(PRIM.sphere, M(x - f.nx * 0.8, y + DY + 6, z - f.nz * 0.8, 0.6, 0.35, 0.6), '#fff1c8'); }
   // taxis amarillos y algún carro particular dejando pasajeros
   for (let u = du0 + 7; u < du1 - 5; u += 7 + R() * 9) {
     const lane = R() < 0.6 ? 60.6 : 64.6, [x, z] = f.F(u, lane), taxi = R() < 0.72;
-    toyCar(b, x, y + DY, z, f.a + (R() < 0.5 ? 0 : Math.PI), taxi ? '#f2c40f' : ['#e8e8e8', '#1f2a36', '#8a929a', '#9b2c2c'][Math.floor(R() * 4)], taxi);
+    toyCar(cover, x, y + DY, z, f.a + (R() < 0.5 ? 0 : Math.PI), taxi ? '#f2c40f' : ['#e8e8e8', '#1f2a36', '#8a929a', '#9b2c2c'][Math.floor(R() * 4)], taxi);
   }
   // pasarelas cubiertas del viaducto a la terminal
   for (const u of [8, 52, 96]) {
-    f.box(b, u, (FACADE + DV0) / 2, y + DY - 0.5, 8, 0.5, DV0 - FACADE, '#bdbab2');
-    for (const s of [-1, 1]) f.box(b, u + s * 3.9, (FACADE + DV0) / 2, y + DY, 0.12, 2.6, DV0 - FACADE, '#9fc0d2');
-    f.box(b, u, (FACADE + DV0) / 2, y + DY + 2.6, 8.2, 0.3, DV0 - FACADE, WHITE);
+    f.box(cover, u, (FACADE + DV0) / 2, y + DY - 0.5, 8, 0.5, DV0 - FACADE, '#bdbab2');
+    for (const s of [-1, 1]) f.box(cover, u + s * 3.9, (FACADE + DV0) / 2, y + DY, 0.12, 2.6, DV0 - FACADE, '#9fc0d2');
+    f.box(cover, u, (FACADE + DV0) / 2, y + DY + 2.6, 8.2, 0.3, DV0 - FACADE, WHITE);
   }
   // ---------- muro de piedra con letras azules, en el costado, con su jardín y estanque ----------
   const sw = h0 - 0.15, sv0 = 2, sv1 = 44.2, sm = (sv0 + sv1) / 2;

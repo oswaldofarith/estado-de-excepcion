@@ -102,7 +102,9 @@ export class Ceibos {
       w.treeClear.push({ x: f.cx, z: f.cz, r: Math.max(f.L, f.D) * 0.6 });
       info('rectorado', 'Rectorado de la ESPOL', 'El edificio del rectorado, con su pórtico y las banderas, junto a la plaza del obelisco y el busto del Ing. Gustavo Galindo.', f.cx, f.cz, 60, { short: 'Rectorado ESPOL' });
       north.site('cb-rectorado', f.cx, f.cz, 70, () => this.rectorado(f));
-      lm.pos.rectorado = lm.pos.espol = at(f, 22);
+      lm.pos.espol = at(f, 22);
+      // ?en=rectorado aparece (main.js suma 25 m en x y z) en la calle de servicio frente al pórtico, mirando el edificio
+      { const [sx, sz] = f.F(14, 36); lm.pos.rectorado = [sx - 25, sz - 25]; }
     }
     if (E.obelisco) {
       const P = E.obelisco;
