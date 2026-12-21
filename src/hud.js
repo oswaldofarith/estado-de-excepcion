@@ -16,6 +16,7 @@ export class HUD {
     this.enterBtn = this.el('btn-enter');
     this.bBtn = this.el('btn-b');
     this.hornBtn = this.el('btn-horn');
+    this.viewBtn = this.el('btn-view');
     this.radioBtn = this.el('btn-radio');
     this.timeEl = this.el('time'); this.sunEl = this.el('sunmoon');
     this.lastLabel = '';
@@ -34,7 +35,7 @@ export class HUD {
   }
   paintKeys(player, run, muted) {
     if (!this.keysEl) return;
-    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (muted ? 'M' : '') + (this.jobState || '');
+    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (player.camYaw != null ? 'L' : '') + (muted ? 'M' : '') + (this.jobState || '');
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
@@ -48,7 +49,8 @@ export class HUD {
         row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') +
         (this.jobState ? row('<kbd>J</kbd>', this.jobState === 'on' ? 'dejar el trabajo' : 'trabajar (pagan por cada uno)', this.jobState === 'on') : '') +
         row('<kbd>G</kbd>', 'gasolinera: cargar, arreglar, pintar') + common
-      : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar') +
+      : (player.camYaw != null ? row('<kbd>W</kbd>', 'avanzar') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar · <kbd>S</kbd> darte la vuelta') : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar')) +
+        row('<kbd>V</kbd>', player.camYaw != null ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista baja, detrás del hombro') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
         row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', player.near) +
         (this.jobState === 'on' ? row('<kbd>J</kbd>', 'dejar el trabajo', true) : '') + row('<kbd>G</kbd>', 'marcar la gasolinera más cercana') +
@@ -121,6 +123,7 @@ export class HUD {
       this.bBtn.textContent = player.vehicle ? 'Freno' : player.running ? 'Caminar' : 'Correr';
       this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
+      if (this.viewBtn) this.viewBtn.classList.toggle('hidden', !!player.vehicle);
     }
     if (this.radioBtn) this.radioBtn.classList.toggle('hidden', !player.vehicle);
     // destino del mapa grande: al llegar, se avisa y se quita

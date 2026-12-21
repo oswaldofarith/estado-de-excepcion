@@ -7,7 +7,8 @@ import { randomModelType, modelLabel, showroom, repaintCar } from './carmodels.j
 import { Landmarks } from './landmarks.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
-import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch } from './input.js';
+import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch, consumeView, consumeLook, initLook } from './input.js';
+import { Horizon, setLowFog } from './horizon.js';
 import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
 import { Police } from './police.js';
@@ -88,6 +89,7 @@ playBtn.disabled = true;
 const world = new World(scene, { radius: lowSpec ? 300 : 400 });
 // calidad visual (sombras, nubes, brillo) según el equipo; ?calidad=alta|media|baja la fija
 const look = new Look({ renderer, scene, camera, sun, world, isTouch });
+const horizon = new Horizon(scene, world, { lowSpec, quality: () => look.tier });
 look.initBloom();
 // aguaceros de invierno con calles mojadas (lluvia.js) y la noche con vida: neones, ventanas, puentes (noche.js)
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
@@ -753,8 +755,7 @@ function updateCamera(dt) {
   const fovWant = 42 + Math.pow(Math.min(1, sp / 34), 1.3) * 10;
   if (Math.abs(fovWant - fov) > 0.05) {
     fov += (fovWant - fov) * Math.min(1, dt * 2);
-    camera.fov = fov;
-    camera.updateProjectionMatrix();
+    if (lowT === 0) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
   damage.setCamera(camera, renderer); // tamaño del humo y las chispas en pantalla
   camera.position.copy(camPos);
@@ -777,10 +778,98 @@ function updateCamera(dt) {
   const rollWant = v && sp > 6 ? Math.max(-0.035, Math.min(0.035, -v.yawRate * sp * 0.0011)) : 0;
   camRoll += (rollWant - camRoll) * Math.min(1, dt * 3);
   if (Math.abs(camRoll) > 0.0005) camera.rotateZ(camRoll);
-  world.setRoofCap(camPos.y - 14);
-  // sol o luna
-  sun.position.set(camTarget.x + daynight.dir.x * 300, gy + daynight.dir.y * 300, camTarget.z + daynight.dir.z * 300);
-  sun.target.position.copy(camTarget);
+  // vista baja a pie: detrás del hombro, mezclada con la de arriba al cambiar
+  const s = updateLowView(dt, v, gy);
+  world.setRoofCap(s > 0.01 ? 1e5 : camPos.y - 14);
+  // sol o luna (en la vista baja, las sombras se calculan delante de la cámara)
+  const tg = s > 0.001 ? sunAim.lerpVectors(camTarget, lowAim, s) : camTarget;
+  sun.position.set(tg.x + daynight.dir.x * 300, tg.y + daynight.dir.y * 300, tg.z + daynight.dir.z * 300);
+  sun.target.position.copy(tg);
+}
+
+// ---------- vista baja ----------
+// A pie, la V (o el botón «Vista» en el celular) cambia entre la vista de arriba y una cámara baja
+// detrás del hombro. Arrastrar sobre la ciudad mira alrededor; al caminar la cámara vuelve sola
+// detrás del personaje. Manejando siempre se usa la vista de arriba. Se recuerda entre partidas.
+const vistaQ = new URLSearchParams(location.search).get('vista');
+let lowView = vistaQ ? vistaQ === 'baja' : (() => { try { return localStorage.getItem('gye-vista') === 'baja'; } catch { return false; } })();
+let lowT = lowView ? 1 : 0, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 4.4, lowFov = 0, lastFov = 42;
+const lookD = { x: 0, y: 0 };
+const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new THREE.Vector3(), lowAim = new THREE.Vector3(), sunAim = new THREE.Vector3();
+const topPos = new THREE.Vector3(), topQ = new THREE.Quaternion(), poseCam = new THREE.PerspectiveCamera();
+const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+function toggleView() {
+  if (player.vehicle) { hud.toast('<b>Vista baja</b>Es solo para caminar: bájate del carro y aprieta V.', 3); return; }
+  lowView = !lowView;
+  try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
+  hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
+}
+function updateLowView(dt, v, gy) {
+  const want = lowView && !v;
+  lowT += ((want ? 1 : 0) - lowT) * Math.min(1, dt * 2.6);
+  if (!want && lowT < 0.002) lowT = 0;
+  consumeLook(lookD);
+  const s = lowT * lowT * (3 - 2 * lowT);
+  player.camYaw = want && lowT > 0.5 ? camYaw : null;
+  if (s <= 0.001) {
+    camYaw = null; camDist = 4.4;
+    if (camera.near !== 1 || camera.fov !== fov) { camera.near = 1; camera.far = 1500; camera.fov = fov; camera.updateProjectionMatrix(); }
+    lastFov = fov;
+    horizon.update(dt, camera, daynight, 0);
+    return 0;
+  }
+  if (camYaw === null) { camYaw = player.heading; camPitch = 0.14; lookHold = 0; }
+  if (want) {
+    if (lookD.x || lookD.y) {
+      camYaw += lookD.x * (isTouch ? 0.007 : 0.0055);
+      camPitch = Math.max(-0.3, Math.min(0.85, camPitch + lookD.y * (isTouch ? 0.005 : 0.004)));
+      lookHold = 1.6;
+    }
+    lookHold -= dt;
+    const sp = player.speed;
+    if (lookHold <= 0 && sp > 0.5) {
+      // al caminar, la cámara vuelve detrás del personaje (en el celular solo si va más o menos hacia adelante)
+      const d = angD(camYaw, player.heading);
+      if (Math.abs(d) < (input.touchMode ? 1.2 : 2.3)) camYaw += d * Math.min(1, dt * (input.touchMode ? 1.4 : 3.2) * Math.min(1, sp / 3));
+      camPitch += (0.14 - camPitch) * Math.min(1, dt * 0.8);
+    }
+  }
+  const fx = Math.cos(camYaw), fz = Math.sin(camYaw), rx = -fz, rz = fx;
+  const py = player.mesh ? player.mesh.position.y : gy;
+  const shoulder = 0.55;
+  pivot.set(player.pos.x + rx * shoulder, py + 2.3, player.pos.z + rz * shoulder);
+  // distancia: más atrás al correr; se acerca si hay una pared detrás
+  const distWant = 4.3 + Math.min(1, player.speed / 7) * 0.8;
+  const cp = Math.cos(camPitch), spch = Math.sin(camPitch);
+  let free = distWant;
+  for (let t = 0.6; t <= distWant + 0.01; t += 0.35) {
+    const x = pivot.x - fx * cp * t, z = pivot.z - fz * cp * t;
+    if (world.blocked(x, z, 0.3)) { free = Math.max(0.9, t - 0.45); break; }
+  }
+  camDist = free < camDist ? free : camDist + (free - camDist) * Math.min(1, dt * 2.5);
+  const lift = Math.max(0, 1.6 - camDist) * 0.9; // muy pegado a una pared: sube un poco para no tapar al personaje
+  lowPos.set(pivot.x - fx * cp * camDist, pivot.y + spch * camDist + lift, pivot.z - fz * cp * camDist);
+  const floor = heightAt(lowPos.x, lowPos.z) + 0.5;
+  if (lowPos.y < floor) lowPos.y = floor;
+  const ahead = 8;
+  lowLook.set(pivot.x + fx * ahead, pivot.y - Math.tan(camPitch) * ahead * 0.85 - lift * 0.6, pivot.z + fz * ahead);
+  lowAim.set(pivot.x + fx * 42, py, pivot.z + fz * 42);
+  poseCam.position.copy(lowPos);
+  poseCam.lookAt(lowLook);
+  // mezcla con la vista de arriba
+  topPos.copy(camera.position); topQ.copy(camera.quaternion);
+  camera.position.lerpVectors(topPos, lowPos, s);
+  camera.quaternion.slerpQuaternions(topQ, poseCam.quaternion, s);
+  const fovLow = camera.aspect < 1 ? 70 : 60;
+  const f = fov + (fovLow - fov) * s;
+  const near = s > 0.3 ? 0.4 : 1, far = s > 0.02 ? 5200 : 1500;
+  if (Math.abs(f - lastFov) > 0.05 || camera.near !== near || camera.far !== far) {
+    camera.fov = f; camera.near = near; camera.far = far; camera.updateProjectionMatrix(); lastFov = f;
+  }
+  // neblina: la ciudad cercana se ve limpia; más allá, cerros y torres se pierden poco a poco
+  setLowFog(scene.fog, s, world.radius * 0.95, lowSpec ? 520 : 760);
+  horizon.update(dt, camera, daynight, s);
+  return s;
 }
 
 // ---------- bucle ----------
@@ -792,6 +881,7 @@ function frame(now) {
   pollInput();
   handleActions(player, hud, sound, radio); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;
+  if (consumeView()) toggleView();
   if (consumeTime()) daynight.skip(1);
   daynight.update(dt);
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
@@ -872,6 +962,7 @@ playBtn.addEventListener('click', () => {
   radio.prime();
   hud.show();
   if (isTouch) initTouch();
+  initLook(canvas);
   running = true;
   if (options) options.enabled = true;
   if (phone) phone.enabled = true;
@@ -929,4 +1020,4 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
-window.__gye = { lluvia, noche, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { lluvia, noche, horizon, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };

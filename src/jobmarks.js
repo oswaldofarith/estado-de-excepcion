@@ -138,7 +138,7 @@ export class JobMarks {
     }
     let bottom = H - 120; // el aviso de abajo en la computadora
     if (touch) {
-      for (const id of ['stick-base', 'btn-horn', 'btn-enter', 'btn-b', 'btn-cam', 'btn-siren']) {
+      for (const id of ['stick-base', 'btn-horn', 'btn-enter', 'btn-b', 'btn-cam', 'btn-view', 'btn-siren']) {
         const el = document.getElementById(id);
         if (!el) continue;
         const r = el.getBoundingClientRect();

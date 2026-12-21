@@ -84,7 +84,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 #map-help kbd { font: 700 10px system-ui, sans-serif; background: #fff; color: #111; border-radius: 3px; padding: 0 4px; }
 #map-help .tip-touch, body.touch #map-help .tip-pc { display: none; }
 body.touch #map-help .tip-touch { display: inline; }
-#btn-horn { right: calc(30px + env(safe-area-inset-right)); bottom: calc(210px + env(safe-area-inset-bottom)); }
+#btn-horn, #btn-view { right: calc(30px + env(safe-area-inset-right)); bottom: calc(210px + env(safe-area-inset-bottom)); }
 
 #touch { position: fixed; inset: 0; pointer-events: none; }
 #stick-zone { position: absolute; left: 0; bottom: 0; width: 50%; height: 65%; pointer-events: auto; touch-action: none; }

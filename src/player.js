@@ -17,6 +17,8 @@ export class Player {
     this.vehicle = null;
     this.speed = 0;
     this.near = null;
+    // con la cámara baja detrás del hombro, main.js pone aquí hacia dónde mira (si no, null: vista de arriba)
+    this.camYaw = null;
     this.sync();
   }
 
@@ -108,16 +110,28 @@ export class Player {
       this.stoppedT = v.absSpeed < 0.6 ? (this.stoppedT || 0) + dt : 0;
     } else {
       const mx = input.moveX, my = input.moveY;
-      const mag = Math.min(1, Math.hypot(mx, my));
+      let mag = Math.min(1, Math.hypot(mx, my));
+      // en la vista de arriba el joystick y las flechas apuntan en la pantalla (arriba = norte)
+      let want = Math.atan2(-my, mx);
+      const h0 = this.heading;
+      if (this.camYaw !== null) {
+        const cy = this.camYaw;
+        if (!input.touchMode) {
+          // cámara baja con teclado: W avanza, A y D giran, S da media vuelta y camina hacia la cámara
+          if (input.steer) this.heading += input.steer * dt * (input.throttle ? 2.3 : 2.9);
+          mag = input.throttle ? 1 : 0;
+          want = input.throttle < 0 ? cy + Math.PI : this.heading;
+        } else {
+          // cámara baja en el celular: el joystick apunta respecto a la cámara (arriba = hacia adelante)
+          const fx = Math.cos(cy), fz = Math.sin(cy);
+          want = Math.atan2(fz * my + fx * mx, fx * my - fz * mx);
+        }
+      }
       const target = mag > 0.1 ? (input.run ? 8.5 : 4.6) * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
       const rate = target > this.speed ? (this.speed < 4.6 ? 9 : 5) : 8;
       this.speed += (target - this.speed) * Math.min(1, dt * rate);
-      const h0 = this.heading;
-      if (mag > 0.1) {
-        const want = Math.atan2(-my, mx);
-        this.heading += angDiff(this.heading, want) * Math.min(1, dt * 12);
-      }
+      if (mag > 0.1) this.heading += angDiff(this.heading, want) * Math.min(1, dt * 12);
       const turn = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       // pendiente: subir los cerros cuesta un poco más
       const fx = Math.cos(this.heading), fz = Math.sin(this.heading);

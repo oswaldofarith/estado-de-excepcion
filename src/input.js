@@ -9,6 +9,8 @@ export const input = {
   inVehicle: false, // lo pone el jugador; cambia lo que hace el botón «Correr/Freno» del celular
   soundPressed: false, keysPressed: false,
   radioDir: 0, // R: emisora siguiente (+1), Q: la anterior (-1)
+  viewPressed: false, // V (o el botón «Vista»): cámara de arriba o baja detrás del hombro
+  lookDX: 0, lookDY: 0, // arrastre en la pantalla (pixeles) para girar la cámara baja
 };
 const keys = new Set();
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -26,6 +28,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space') input.spacePressed = true;
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.runToggle = !input.runToggle;
   if (e.code === 'KeyC') input.camPressed = true;
+  if (e.code === 'KeyV') input.viewPressed = true;
   if (e.code === 'KeyT') input.timePressed = true;
   if (e.code === 'KeyN') input.soundPressed = true;
   if (e.code === 'KeyK') input.keysPressed = true;
@@ -84,6 +87,7 @@ export function initTouch() {
   // «Correr» a pie cambia entre caminar y correr; en el carro, mientras se aprieta, frena
   btn('btn-b', () => { bHeld = true; if (!input.inVehicle) input.runToggle = !input.runToggle; }, () => (bHeld = false));
   btn('btn-cam', () => (input.camPressed = true));
+  btn('btn-view', () => (input.viewPressed = true));
   btn('btn-horn', () => (hornHeld = true), () => (hornHeld = false));
   document.getElementById('touch').classList.remove('hidden');
 }
@@ -110,12 +114,36 @@ export function consumeSound() { const v = input.soundPressed; input.soundPresse
 export function consumeRadio() { const v = input.radioDir; input.radioDir = 0; return v; }
 export function consumeKeys() { const v = input.keysPressed; input.keysPressed = false; return v; }
 export function consumeCam() { const v = input.camPressed; input.camPressed = false; return v; }
+export function consumeView() { const v = input.viewPressed; input.viewPressed = false; return v; }
+// cuánto se arrastró desde la última vez (para girar la cámara baja)
+export function consumeLook(out) { out.x = input.lookDX; out.y = input.lookDY; input.lookDX = input.lookDY = 0; return out; }
+
+// Arrastrar sobre la ciudad (un dedo fuera del joystick, o el ratón con el botón apretado) gira la cámara baja.
+// Lo que no sea la vista baja ignora el arrastre (main.js lo descarta).
+export function initLook(canvas) {
+  const drag = new Map();
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const d = drag.get(e.pointerId);
+    if (!d) return;
+    input.lookDX += e.clientX - d.x; input.lookDY += e.clientY - d.y;
+    d.x = e.clientX; d.y = e.clientY;
+  });
+  const end = (e) => drag.delete(e.pointerId);
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.style.touchAction = 'none';
+}
 export { isTouch };
 
 export function consumeTime() { const v = input.timePressed; input.timePressed = false; return v; }
 
 // al volver del mapa: se olvidan las teclas de una sola vez que se apretaron con el juego en pausa
 export function clearPresses() {
-  input.enterPressed = input.camPressed = input.timePressed = input.spacePressed = input.soundPressed = input.keysPressed = false;
-  input.radioDir = 0;
+  input.enterPressed = input.camPressed = input.timePressed = input.spacePressed = input.soundPressed = input.keysPressed = input.viewPressed = false;
+  input.radioDir = 0; input.lookDX = input.lookDY = 0;
 }
