@@ -18,6 +18,61 @@ const NAVY = '#0b3d6e', GOLD = '#f2a900';
 const CARS = ['#e8e8e8', '#1f2a36', '#8a929a', '#3a5f8a', '#f2f2f2', '#2f2f2f', '#9b2c2c', '#c9b48a'];
 const hf = (x, z) => heightAt(x, z);
 
+// lados de un contorno con su normal hacia afuera
+function pointInRing(x, z, p) {
+  let c = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    const xi = p[i], zi = p[i + 1], xj = p[j], zj = p[j + 1];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+function ringDist(x, z, p) {
+  let d = Infinity;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    const ax = p[j], az = p[j + 1], dx = p[i] - ax, dz = p[i + 1] - az, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+    d = Math.min(d, Math.hypot(ax + t * dx - x, az + t * dz - z));
+  }
+  return d;
+}
+function ringEdges(p) {
+  const out = [], n = p.length / 2;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, ax = p[i * 2], az = p[i * 2 + 1], bx = p[j * 2], bz = p[j * 2 + 1], L = Math.hypot(bx - ax, bz - az);
+    if (L < 0.5) continue;
+    const ex = (bx - ax) / L, ez = (bz - az) / L, mx = (ax + bx) / 2, mz = (az + bz) / 2;
+    let ox = -ez, oz = ex;
+    if (pointInRing(mx + ox * 0.6, mz + oz * 0.6, p)) { ox = -ox; oz = -oz; }
+    out.push({ L, ex, ez, ox, oz, mx, mz, a: Math.atan2(ez, ex) });
+  }
+  return out;
+}
+// pirámide truncada de base cuadrada (caras planas)
+const TRUNC = (() => { const g = new THREE.CylinderGeometry(0.21, 0.5, 1, 4, 1).toNonIndexed(); g.deleteAttribute('normal'); g.computeVertexNormals(); return g; })();
+const skyMat = new THREE.MeshLambertMaterial({ color: '#4d7590', transparent: true, opacity: 0.85 });
+const orbMat = new THREE.MeshLambertMaterial({ color: '#cfeeff', transparent: true, opacity: 0.5, depthWrite: false });
+// tortuga gigante (escultura de diseño propio) mirando hacia (dx, dz)
+function tortoise(b, x, y, z, dx, dz, s) {
+  const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+  const a = Math.atan2(dz, dx), ry = Math.atan2(dx, dz), P = (f, sd) => [x + dx * f * s - dz * sd * s, z + dz * f * s + dx * sd * s];
+  const BR = '#6e6a58', SK = '#7f7a66';
+  obx(b, x, y, z, 7 * s, 0.4 * s, 5 * s, a, '#9b9a94');
+  for (const [f, sd] of [[1.5, 1.6], [1.5, -1.6], [-1.5, 1.5], [-1.5, -1.5]]) { const [px, pz] = P(f, sd); b.addGeometry(PRIM.cyl8, M(px, y + 0.4 * s + 0.6 * s, pz, 1 * s, 1.2 * s, 1 * s), SK); }
+  b.addGeometry(PRIM.cyl16, M(x, y + 1.25 * s, z, 5.6 * s, 0.4 * s, 4.4 * s, -a), '#5b5747');
+  b.addGeometry(PRIM.hemi, M(x, y + 1.4 * s, z, 5.2 * s, 3.2 * s, 4.1 * s, -a), BR);
+  for (const [f, sd] of [[0, 0], [1.2, 0.8], [1.2, -0.8], [-1.2, 0.8], [-1.2, -0.8]]) { const [px, pz] = P(f, sd); b.addGeometry(PRIM.sphere, M(px, y + (2.6 + (f || sd ? -0.45 : 0.3)) * s, pz, 1.4 * s, 0.7 * s, 1.3 * s), '#635f4f'); }
+  const [nx, nz] = P(2.9, 0); b.addGeometry(PRIM.cyl8, M(nx, y + 2.1 * s, nz, 0.8 * s, 1.9 * s, 0.8 * s, ry, 0.75), SK);
+  const [hx, hz] = P(3.6, 0); b.addGeometry(PRIM.sphere, M(hx, y + 2.9 * s, hz, 1.1 * s, 0.85 * s, 1.3 * s, ry), SK);
+}
+// estandarte blanco con franja celeste (de diseño propio)
+function banner(b, x, y0, z, h, nx, nz) {
+  b.addGeometry(PRIM.cyl6, M(x, y0 + h / 2, z, 0.18, h, 0.18), '#d9dcdf');
+  const tx = -nz, tz = nx, a = Math.atan2(tz, tx), w = 3.8, cx = x + tx * (w / 2 + 0.15), cz = z + tz * (w / 2 + 0.15);
+  obx(b, cx, y0 + h - 2.2, cz, w, 2, 0.06, a, '#ffffff');
+  obx(b, cx, y0 + h - 1.7, cz, w, 0.5, 0.08, a, '#3fa7e0');
+}
+
 export class Ceibos {
   constructor(north, h) {
     this.north = north; this.h = h;
@@ -51,8 +106,9 @@ export class Ceibos {
     }
     if (E.obelisco) {
       const P = E.obelisco;
-      for (const [k, p, d] of [['obelisco', E.obelisco, 2.6], ['busto', E.busto, 1.6], ['galapago', E.galapago, 2.4]]) if (p) this.post('espol-' + k, p.x, p.z, d);
+      for (const [k, p, d] of [['obelisco', E.obelisco, 5.4], ['busto', E.busto, 1.6], ['galapago', E.galapago, 2.4]]) if (p) this.post('espol-' + k, p.x, p.z, d);
       north.site('cb-espol-plaza', P.x, P.z, 30, () => this.espolPlaza());
+      lm.pos.espolplaza = [P.x, P.z];
     }
     if (E.biblioteca) {
       const f = (fr.biblioteca = frame(E.biblioteca, FR.biblioteca));
@@ -266,36 +322,123 @@ export class Ceibos {
     return this.pack(g, b, null, gl);
   }
   rectorado(f) {
-    const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), E = this.S.espol;
-    const y = this.baseY(E.rectorado), H = 13;
-    this.footprint(bw, E.rectorado, y, y + H, '#f2efe8', '#c9c6bf');
-    // cornisa azul y franja dorada
-    this.footprint(bw, E.rectorado, y + H - 1.2, y + H + 0.3, NAVY, '#c9c6bf', false);
-    // pórtico con columnas y escalinata al frente
-    const v = f.D / 2;
-    f.box(b, 0, v + 4, y, 22, 0.6, 8, '#d9d6ce');
-    f.box(b, 0, v + 8.6, y, 22, 0.3, 1.2, '#cfccc4');
-    for (let k = -3; k <= 3; k++) f.box(b, k * 3.3, v + 7, y + 0.6, 0.8, 8.4, 0.8, '#ffffff');
-    f.box(b, 0, v + 4.2, y + 9, 24, 0.9, 8.6, '#ffffff');
-    f.box(b, 0, v + 8.6, y + 9.9, 24, 0.6, 0.3, GOLD);
-    for (let k = 0; k < 3; k++) f.box(gl, 0, v + 0.12, y + 2 + k * 3.5, Math.min(f.L - 4, 30), 1.4, 0.1, '#a9c4d8');
-    this.sign(g, 'RECTORADO', 12, 1.4, { bg: NAVY, fg: '#ffffff', sub: 'ESCUELA SUPERIOR POLITÉCNICA DEL LITORAL' }, f, 0, v + 8.8, y + 11.3, 0.15);
-    // astas con las banderas en el patio
-    for (const [s, kind, hh] of [[-1, 'ec', 11], [1, 'gye', 9]]) { const [x, z] = f.F(s * 9, v + 15); if (this.clear(x, z, 1)) flag(b, x, heightAt(x, z), z, hh, f.nx, f.nz, kind); }
-    for (let k = -2; k <= 2; k++) { if (!k) continue; const [x, z] = f.F(k * 8, v + 11); if (this.clear(x, z, 1.5)) bench(b, x, heightAt(x, z), z, f.a); }
-    return this.pack(g, b, bw, gl);
+    const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), sky = new Builder(), E = this.S.espol;
+    const ring = E.rectorado, y = this.baseY(ring), H = 8.2;
+    const CREAM = '#ebe1ca', EAVE = '#f6f2e9', DARK = '#23303a', MULL = '#d8d1c0';
+    // dos pisos de muro crema sobre la planta real (las ventanas van aparte)
+    this.footprint(bw, ring, y, y + H, CREAM, '#d4cfc4', false);
+    const edges = ringEdges(ring), dRing = (x, z) => ringDist(x, z, ring);
+    let sign = null;
+    edges.forEach((e, i) => {
+      const front = e.ox * f.nx + e.oz * f.nz, por = front > 0.5 && e.L > 6;
+      const P = (t, o) => [e.mx + e.ex * t + e.ox * o, e.mz + e.ez * t + e.oz * o];
+      // planta baja de vidrio oscuro y la franja de ventanas del segundo piso, con parantes claros
+      if (e.L > 2.5) {
+        for (const [y0, h] of [[0.6, 2.7], [4.3, 2.3]]) {
+          const [x, z] = P(0, 0.06); obx(b, x, y + y0, z, e.L - 1.2, h, 0.12, e.a, DARK);
+          for (let t = -e.L / 2 + 1.4; t < e.L / 2 - 1; t += 1.8) { const [mx, mz] = P(t, 0.14); obx(b, mx, y + y0, mz, 0.14, h, 0.1, e.a, MULL); }
+        }
+      }
+      // alero plano: hondo sobre el pórtico del frente, corto en los otros lados
+      const w = por ? 4.4 : 1.4, [ex, ez] = P(0, w / 2);
+      obx(b, ex, y + H - 0.62 - (i % 2) * 0.03, ez, e.L + w, 0.56, w, e.a, EAVE);
+      if (!por) return;
+      // piso del pórtico y columnas cuadradas
+      const [px, pz] = P(0, w / 2); obx(b, px, y, pz, e.L, 0.18, w, e.a, '#cbc4b4');
+      const nc = Math.max(1, Math.round(e.L / 5));
+      for (let k = 0; k <= nc; k++) {
+        const t = -e.L / 2 + 0.6 + (k / nc) * (e.L - 1.2), [cx, cz] = P(t, w - 0.6);
+        if (this.clear(cx, cz, 0.4)) obx(b, cx, y, cz, 0.7, H - 0.62, 0.7, e.a, '#f3eee3');
+      }
+      if (!sign || e.L * front > sign.L * sign.front) sign = { ...e, front, w };
+    });
+    // letras «espol» sobre la esquina del alero y la placa con el 6⁴ (rotulado propio)
+    if (sign) {
+      const e = sign, t = e.L / 2 - 4.5, o = e.w + 0.08;
+      const x = e.mx + e.ex * t + e.ox * o, z = e.mz + e.ez * t + e.oz * o;
+      g.add(this.h.put(this.h.sign('espol', 5.2, 1.6, { bg: '', fg: '#1c6db5' }), x, y + H + 0.55, z, e.ox, e.oz));
+      obx(b, x - e.ox * 0.05, y + H - 0.06, z - e.oz * 0.05, 5.6, 0.12, 0.4, e.a, EAVE);
+      const t2 = e.L / 2 - 1.2, x2 = e.mx + e.ex * t2 + e.ox * 0.2, z2 = e.mz + e.ez * t2 + e.oz * 0.2;
+      g.add(this.h.put(this.h.sign('6⁴', 1.3, 1.3, { bg: '#1c6db5', fg: '#ffffff' }), x2, y + 3.6, z2, e.ox, e.oz));
+    }
+    // banda de claraboyas a lo largo del techo
+    for (const v of [9, -3, -15]) for (let u = -56; u <= 56; u += 3.6) {
+      const ok = [[-1.8, -1.6], [1.8, -1.6], [1.8, 1.6], [-1.8, 1.6]].every(([du, dv]) => { const [x, z] = f.F(u + du, v + dv); return pointInRing(x, z, ring) && dRing(x, z) > 1.2; });
+      if (!ok) continue;
+      f.box(b, u, v, y + H, 3.2, 0.4, 2.6, '#e6e1d6');
+      f.box(sky, u, v, y + H + 0.4, 3.0, 0.9, 2.2, '#3b5a70');
+    }
+    // jardín del frente: césped, setos de ixoras rojas y palmeras
+    const R = rng(91);
+    for (let u = -64; u <= 64; u += 4) for (let v = 2; v <= 62; v += 4) {
+      const [x, z] = f.F(u, v);
+      if (pointInRing(x, z, ring) || dRing(x, z) < 5.2 || !this.clear(x, z, 3)) continue;
+      obx(b, x, hf(x, z) + 0.02, z, 4.05, 0.06, 4.05, f.a, R() < 0.5 ? '#5e9a43' : '#66a247');
+    }
+    for (const e of edges) {
+      if (e.ox * f.nx + e.oz * f.nz <= 0.5 || e.L < 6) continue;
+      for (let t = -e.L / 2 + 1; t <= e.L / 2 - 1; t += 1.3) {
+        const x = e.mx + e.ex * t + e.ox * 5.6, z = e.mz + e.ez * t + e.oz * 5.6;
+        if (pointInRing(x, z, ring) || dRing(x, z) < 5.3 || !this.clear(x, z, 0.9)) continue;
+        const yy = hf(x, z); obx(b, x, yy, z, 1.3, 0.55, 0.9, e.a, '#3d7634'); obx(b, x, yy + 0.55, z, 1.2, 0.22, 0.8, e.a, R() < 0.8 ? '#d3242e' : '#e8433b');
+      }
+    }
+    for (const [u, v] of [[-50, 26], [-40, 44], [-20, 44], [-3, 40], [28, 30], [33, 44], [48, 30], [55, 18]]) {
+      const [x, z] = f.F(u, v); if (dRing(x, z) > 7 && !pointInRing(x, z, ring) && this.clear(x, z, 2.5)) palm(b, x, hf(x, z), z, 0.95 + R() * 0.25);
+    }
+    // la tortuga gigante del jardín (escultura de diseño propio)
+    const [tx, tz] = f.F(-30, 34);
+    if (this.clear(tx, tz, 3)) {
+      tortoise(b, tx, hf(tx, tz), tz, f.nx, f.nz, 1);
+      for (let k = 0; k < 16; k++) { const t = (k / 16) * TAU, x = tx + Math.cos(t) * 4.6, z = tz + Math.sin(t) * 4.6; const yy = hf(x, z); obx(b, x, yy, z, 1.1, 0.5, 0.7, -t + Math.PI / 2, '#3d7634'); obx(b, x, yy + 0.5, z, 1, 0.2, 0.6, -t + Math.PI / 2, '#d3242e'); }
+    }
+    // tótem negro con el sello celeste junto al acceso
+    const [ox, oz] = f.F(-9, 45);
+    if (this.clear(ox, oz, 1.2)) {
+      const yy = hf(ox, oz), ry = Math.atan2(f.nx, f.nz);
+      obx(b, ox, yy, oz, 1.6, 0.3, 0.8, f.a, '#6b6f73');
+      obx(b, ox, yy + 0.3, oz, 1.4, 4.2, 0.45, f.a, '#18191b');
+      for (const [r, c, d] of [[1.1, '#3fa7e0', 0.24], [0.78, '#ffffff', 0.27], [0.52, '#3fa7e0', 0.3]]) b.addGeometry(PRIM.cyl16, M(ox + f.nx * d, yy + 3.2, oz + f.nz * d, r, 0.04, r, ry, Math.PI / 2), c);
+      g.add(this.h.put(this.h.sign('ESPOL', 1.2, 0.36, { bg: '', fg: '#e9eef2' }), ox + f.nx * 0.24, yy + 1.7, oz + f.nz * 0.24, f.nx, f.nz));
+    }
+    // garita del guardia con la pluma de la barrera (levantada) en la entrada del camino curvo
+    const [gx, gz] = f.F(-6, 44.5), [bx, bz] = f.F(-2.8, 46);
+    if (this.clear(gx, gz, 1.6)) {
+      const yy = hf(gx, gz);
+      obx(b, gx, yy, gz, 2.8, 2.6, 2.6, f.a, '#ece6d8'); obx(b, gx, yy + 2.6, gz, 3.4, 0.3, 3.2, f.a, '#1c6db5');
+      obx(b, gx + f.nx * 1.31, yy + 1.1, gz + f.nz * 1.31, 2, 1, 0.04, f.a, '#9fc3da'); obx(b, gx + f.tx * 1.41, yy + 1.1, gz + f.tz * 1.41, 0.04, 1, 1.8, f.a, '#9fc3da');
+      if (this.clear(bx, bz, 0.2)) {
+        const by = hf(bx, bz); obx(b, bx, by, bz, 0.5, 1.1, 0.5, f.a, '#e2b100');
+        const up = 1.1, L = 5;
+        for (let k = 0; k < 5; k++) { const s = (k + 0.5) * (L / 5), x = bx + f.tx * s * Math.cos(up), z = bz + f.tz * s * Math.cos(up); b.addGeometry(PRIM.box, M(x, by + 1.05 + s * Math.sin(up), z, L / 5, 0.12, 0.12, -f.a, 0, up), k % 2 ? '#d0202a' : '#ffffff'); }
+      }
+    }
+    return this.pack(g, b, bw, gl, [[sky, skyMat]]);
   }
   espolPlaza() {
-    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), E = this.S.espol;
-    // obelisco (diseño propio)
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), glass = new Builder(), E = this.S.espol, ring = E.rectorado;
+    // obelisco: pirámide truncada negra con el nombre y una esfera de vidrio arriba, rodeada de astas (diseño propio)
     if (E.obelisco) {
-      const { x, z } = E.obelisco, y = heightAt(x, z);
-      obx(b, x, y, z, 4, 0.8, 4, 0, '#bdb6a6');
-      obx(b, x, y + 0.8, z, 2.4, 1.6, 2.4, 0, '#e3ddd0');
-      for (let k = 0; k < 6; k++) obx(b, x, y + 2.4 + k * 2.2, z, 1.5 - k * 0.16, 2.2, 1.5 - k * 0.16, 0, '#f4f1ea');
-      b.addGeometry(PRIM.cone4, M(x, y + 16.3, z, 0.9, 1.4, 0.9, Math.PI / 4), '#f4f1ea');
-      gl.addGeometry(PRIM.box, M(x, y + 0.85, z, 4.2, 0.1, 4.2), '#ffe9b5');
+      const { x, z } = E.obelisco, y = heightAt(x, z), BH = 10, W = 3.4, top = 0.42;
+      obx(b, x, y, z, 7, 0.4, 7, 0, '#8e9092');
+      obx(b, x, y + 0.4, z, 5.2, 0.4, 5.2, 0, '#a6a8aa');
+      b.addGeometry(TRUNC, M(x, y + 0.8 + BH / 2, z, W * Math.SQRT2, BH, W * Math.SQRT2, Math.PI / 4), '#24272b');
+      obx(b, x, y + 0.8 + BH, z, W * top + 0.2, 0.25, W * top + 0.2, 0, '#b7babd');
+      glass.addGeometry(PRIM.sphere, M(x, y + BH + 2.15, z, 2.3, 2.3, 2.3), '#bfe6ff');
+      gl.addGeometry(PRIM.sphere, M(x, y + BH + 2.15, z, 0.5, 0.5, 0.5), '#e8f6ff');
+      for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const hh = 3.2, off = (W / 2) * (1 - (1 - top) * (hh - 0.8) / BH) + 0.1;
+        g.add(this.h.put(this.h.sign('espol', 2.4, 0.8, { bg: '', fg: '#e9eef2' }), x + nx * off, y + hh, z + nz * off, nx, nz));
+      }
+      // las astas con banderas en círculo
+      const kinds = ['ec', 'gye', 'espol', 'ec', 'gye', 'espol', 'ec', 'gye', 'espol', 'gye'];
+      kinds.forEach((k, i) => {
+        const t = (i / kinds.length) * TAU, px = x + Math.cos(t) * 9, pz = z + Math.sin(t) * 9;
+        if (pointInRing(px, pz, ring) || !this.clear(px, pz, 0.5)) return;
+        if (k === 'espol') banner(b, px, heightAt(px, pz), pz, 9, Math.cos(t), Math.sin(t)); else flag(b, px, heightAt(px, pz), pz, 9.5, Math.cos(t), Math.sin(t), k);
+      });
       for (let k = 0; k < 4; k++) { const t = (k / 4) * TAU + Math.PI / 4; bench(b, x + Math.cos(t) * 6, y, z + Math.sin(t) * 6, t + Math.PI / 2); }
+      for (let k = 0; k < 8; k++) { const t = (k / 8) * TAU + 0.2, px = x + Math.cos(t) * 15, pz = z + Math.sin(t) * 15; if (!pointInRing(px, pz, ring) && ringDist(px, pz, ring) > 5 && this.clear(px, pz, 2)) palm(b, px, heightAt(px, pz), pz, 1); }
     }
     // busto del Ing. Gustavo Galindo (diseño propio)
     if (E.busto) {
@@ -304,15 +447,9 @@ export class Ceibos {
       obx(b, x, y + 1.8, z, 1.2, 0.7, 0.7, 0, '#5b4a3a');
       b.addGeometry(PRIM.sphere, M(x, y + 2.85, z, 0.6, 0.72, 0.6), '#5b4a3a');
     }
-    // el galápago Polito (diseño propio): caparazón, cabeza y patas
-    if (E.galapago) {
-      const { x, z } = E.galapago, y = heightAt(x, z);
-      obx(b, x, y, z, 2.6, 0.4, 2, 0, '#9aa3ab');
-      b.addGeometry(PRIM.hemi, M(x, y + 0.4, z, 2.2, 1.6, 1.8), '#4f5d3b');
-      b.addGeometry(PRIM.sphere, M(x + 1.35, y + 0.85, z, 0.55, 0.45, 0.45), '#6b7a52');
-      for (const [u, v] of [[0.7, 0.7], [0.7, -0.7], [-0.7, 0.7], [-0.7, -0.7]]) b.addGeometry(PRIM.cyl6, M(x + u, y + 0.55, z + v, 0.35, 0.4, 0.35), '#6b7a52');
-    }
-    return this.pack(g, b, null, gl);
+    // el galápago Polito, más chico que el del jardín
+    if (E.galapago) { const { x, z } = E.galapago; tortoise(b, x, heightAt(x, z), z, 1, 0, 0.55); }
+    return this.pack(g, b, null, gl, [[glass, orbMat]]);
   }
   biblioteca(f) {
     const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), glass = new Builder(), E = this.S.espol;

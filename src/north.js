@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { parkSlot } from './parked.js';
+import { olmedo, terminalFrame, OFFICE } from './aeropuerto.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
 import { Sauces9 } from './sauces9.js';
@@ -74,6 +75,14 @@ function quad(b, a, bb, c, d, col, hint) {
   if (flip) b.idx.push(i0, i3, i2, i0, i2, i1); else b.idx.push(i0, i1, i2, i0, i2, i3);
 }
 // caja orientada: centro (x,z), base y, largo a lo largo del ángulo a
+// hacia dónde queda el lado tierra de la terminal: lejos de la plataforma de los aviones más cercana
+function landDir(A) {
+  const [x, z] = centroid(A.terminal), ob = orientedBox(A.terminal);
+  let nx = -ob.uz, nz = ob.ux, best = null;
+  for (const p of A.aprons || []) { const [cx, cz] = centroid(p), d = Math.hypot(cx - x, cz - z); if (!best || d < best.d) best = { d, cx, cz }; }
+  if (best && (best.cx - x) * nx + (best.cz - z) * nz > 0) { nx = -nx; nz = -nz; }
+  return [nx, nz];
+}
 function obox(b, x, y, z, L, H, W, a, col) { b.addGeometry(PRIM.box, M(x, y + H / 2, z, L, H, W, -a), col); }
 // anillo de pared vertical alrededor de un centro (elipse con ejes u,v)
 function ellWall(b, f, A, B, y0, y1, colFn, N, out = 1) {
@@ -226,6 +235,11 @@ export class North {
       info('aeropuerto', 'Aeropuerto José Joaquín de Olmedo', 'La terminal de pasajeros. Mira despegar y aterrizar los aviones sobre la pista 03/21.', x, z, 260, { short: 'Aeropuerto', big: true });
       this.site('aeropuerto', x, z, 260, () => this.airport(A));
       landmarks.pos.aeropuerto = this.landside(A, 45);
+      // la terminal y el bloque de oficinas son sólidos; ?en=aeropuertoparqueo deja en el parqueo grande
+      const f = terminalFrame(A, landDir(A));
+      this.solid(ccw(A.terminal));
+      this.solid(ccw(f.rect(...OFFICE)));
+      landmarks.pos.aeropuertoparqueo = f.F(60, 140);
       // base aérea: posiciones lejos de la terminal (al sur, junto a la Ciudadela La FAE)
       const far = A.stands.filter((s) => Math.hypot(s[0] - x, s[1] - z) > 900);
       if (far.length) {
@@ -373,10 +387,7 @@ export class North {
   front(ring, d) { const e = longEdges(ring, 1)[0]; return [e.x + e.nx * d, e.z + e.nz * d]; }
   // lado tierra de la terminal (opuesto a la pista)
   landside(A, d) {
-    const [x, z] = centroid(A.terminal), ob = orientedBox(A.terminal);
-    let nx = -ob.uz, nz = ob.ux;
-    const rp = A.runway ? A.runway.p : null;
-    if (rp) { const rx = rp[0] - x, rz = rp[1] - z; if (rx * nx + rz * nz > 0) { nx = -nx; nz = -nz; } }
+    const [x, z] = centroid(A.terminal), ob = orientedBox(A.terminal), [nx, nz] = landDir(A);
     return [x + nx * (ob.Wd / 2 + d), z + nz * (ob.Wd / 2 + d)];
   }
 
@@ -555,38 +566,17 @@ export class North {
     const g = new THREE.Group(), b = new Builder(), gl = new Builder(), planes = new Builder();
     const ring = ccw(A.terminal), ob = orientedBox(ring), [tx, tz] = centroid(ring);
     const y = heightAt(tx, tz), ang = Math.atan2(ob.uz, ob.ux);
-    // lado aire (hacia la pista)
-    let ax = -ob.uz, az = ob.ux;
+    // lado aire (hacia la plataforma de los aviones) y lado tierra (la calle y el parqueo)
+    const land = landDir(A), lx = land[0], lz = land[1], ax = -lx, az = -lz;
     const rp = A.runway && A.runway.p;
-    if (rp) { const m = Math.floor(rp.length / 4) * 2; if ((rp[m] - tx) * ax + (rp[m + 1] - tz) * az < 0) { ax = -ax; az = -az; } }
-    // cuerpo de vidrio y techo blanco ondulado
-    addPrism(b, ring, y, y + 12, '#7fa6c4', '#d9dcdf', { windows: false });
-    addPrism(b, ring, y, y + 1.2, '#9aa0a6', '#9aa0a6', { windows: false });
     const cl = (u, v) => [ob.cx + u * ob.ux - v * ob.uz, ob.cz + u * ob.uz + v * ob.ux];
-    obox(b, ob.cx, y + 12, ob.cz, ob.L + 8, 1, ob.Wd + 22, ang, '#f1f2f3');
-    const nv = Math.max(4, Math.round(ob.L / 22));
-    for (let k = 0; k < nv; k++) {
-      const [x, z] = cl(-ob.L / 2 + (k + 0.5) * (ob.L / nv), 0);
-      b.addGeometry(PRIM.cyl16, M(x, y + 13, z, ob.L / nv * 0.86, ob.Wd + 22, 6, -ang, Math.PI / 2), '#f7f8f9');
-    }
-    // columnas del alero del lado tierra y franja de luz
-    const lx = -ax, lz = -az;
-    for (let k = 0; k <= nv * 2; k++) {
-      const u = -ob.L / 2 + (k / (nv * 2)) * ob.L, [x, z] = cl(u, 0);
-      const px = x + lx * (ob.Wd / 2 + 9), pz = z + lz * (ob.Wd / 2 + 9);
-      b.addGeometry(PRIM.cyl8, M(px, y + 6, pz, 0.9, 12, 0.9), '#e6e7e8');
-    }
-    for (const s of [-1, 1]) {
-      const x = ob.cx + s * ax * (ob.Wd / 2 + 0.3), z = ob.cz + s * az * (ob.Wd / 2 + 0.3);
-      gl.addGeometry(PRIM.box, M(x, y + 6, z, ob.L * 0.9, 0.6, 0.3, -ang), '#fff3d0');
-    }
-    // letrero del lado tierra
-    const sx = ob.cx + lx * (ob.Wd / 2 + 11.5), sz = ob.cz + lz * (ob.Wd / 2 + 11.5);
-    g.add(put(sign('AEROPUERTO JOSÉ JOAQUÍN DE OLMEDO', 60, 4.6, { bg: '#ffffff', fg: '#16324f', sub: 'GUAYAQUIL · ECUADOR' }), sx, y + 15.2, sz, lx, lz));
-    // torre de control al extremo norte de la terminal, del lado tierra
+    // la terminal, el alero, el viaducto de salidas, el jardín, las oficinas y el parqueo (aeropuerto.js)
+    const fT = (this.airportF = terminalFrame(A, land));
+    this.airportCars = olmedo({ g, b, gl, A, f: fT, y, sign, put, ccw });
+    // torre de control al extremo norte de la terminal, del lado aire
     const north = ob.uz < 0 ? 1 : -1;
     const [twx0, twz0] = cl(north * (ob.L / 2 + 26), 0);
-    const twx = twx0 + lx * (ob.Wd / 2 + 4), twz = twz0 + lz * (ob.Wd / 2 + 4);
+    const twx = twx0 + ax * (ob.Wd / 2 + 4), twz = twz0 + az * (ob.Wd / 2 + 4);
     cyl(b, twx, y, twz, 3.4, 38, '#e9e9e6', 12, 2.6);
     cyl(b, twx, y + 38, twz, 5.2, 1, '#cfd3d7', 12);
     cyl(b, twx, y + 39, twz, 5, 4, '#2c4e66', 12);
