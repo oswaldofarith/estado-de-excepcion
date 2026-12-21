@@ -14,7 +14,7 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 54) fail('faltan modelos del listado (deberían ser 54, con el Hyundai Ioniq 5)');
+if (MODELS.length !== 55) fail('faltan modelos del listado (deberían ser 55, con el Hyundai Ioniq 5 y el Chery Tiggo 7 Pro)');
 if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
