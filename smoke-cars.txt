@@ -1,0 +1,23 @@
+modelos: 54 · eléctricos: 17
+Deepal S05: 1676 triángulos de cerca
+Hyundai Ioniq 5: 1596 triángulos de cerca
+Haval H6: 1942 triángulos de cerca
+Hyundai Sonata: 1650 triángulos de cerca
+triángulos del carro más pesado: 1858 (Ford F-150)
+laca: brillo por vértice en todos los modelos (negro brilla, llantas mate)
+triángulos de lejos, el más pesado: 502 (Chevrolet D-Max)
+Sportage: 1688 triángulos de cerca, 424 de lejos
+colores neutros 66 % · taxis 26 % · eléctricos 14 % de los particulares
+geometrías guardadas después de 3000 carros: 48
+  0-100 km/h BYD Seal: 2.0 s
+  0-100 km/h BYD Yuan Plus: 2.6 s
+  0-100 km/h Dongfeng Nammi: 3.2 s
+  0-100 km/h Kia Picanto: 7.5 s
+  0-100 km/h Chevrolet Aveo: 4.5 s
+  0-100 km/h Toyota Hilux: 6.6 s
+  0-100 km/h Ford F-150: 3.5 s
+  0-100 km/h Mazda 3: 3.8 s
+carro propio: Deepal S05 · tu carro · #c5cacf
+recolector: 9.5×2.9×3.8 m · 1576 triángulos · Recolector de basura · Urvaseo
+recolector en 2 min: 7 paradas, 56 s parado, hasta 23 km/h
+carros: bien

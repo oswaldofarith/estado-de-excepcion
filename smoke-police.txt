@@ -1,0 +1,16 @@
+puestos 116 claves ?en= reten upc eas pai
+UPC Sauces 9 en -1338.6 -6879.7 sin retén
+EAS con camioneta municipal 9 de 10
+retenes armados 111 patrulleros que quedaron 0 carros en tráfico 0
+pol_sportage Kia Sportage 2015 máx 33 acel 12.5
+pol_cerato Kia Cerato 2015 máx 35 acel 13
+pol_tasman Kia Tasman máx 32 acel 12.5
+pol_z9 Dongfeng Z9 máx 32 acel 12
+mil_poer Great Wall Poer máx 32 acel 12
+muni_dmax Chevrolet D-Max máx 32 acel 12
+patrulla mil Great Wall Poer mil_poer
+patrulla muni Chevrolet D-Max muni_dmax
+alerta después del retén 1 · Retén policial · UPC El Condor Control del estado de excepción. Pasa despacio. | Derribaste el retén La policía te busca. Piérdete de su vista para que dejen de buscarte.
+patrulleros persiguiendo (máx) 1 el más cerca llegó a 1 m · te detuvieron
+alerta después de esconderse 0 detenido false
+police ok

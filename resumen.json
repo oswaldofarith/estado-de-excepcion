@@ -1,0 +1,584 @@
+[
+ {
+  "size": "pc",
+  "name": "el juego tiene carros parqueados",
+  "ok": true,
+  "extra": "139 puestos anotados · {\"touch\":9,\"real\":42,\"cap\":8,\"mid\":105,\"midCap\":140,\"far\":250,\"rearm\":330}"
+ },
+ {
+  "size": "pc",
+  "name": "sauces9: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":139,\"real\":7,\"mid\":2,\"box\":36,\"spawned\":7,\"taken\":0} · el más cercano a 5.1 m"
+ },
+ {
+  "size": "pc",
+  "name": "sauces9: no pasan del tope",
+  "ok": true,
+  "extra": "7 de verdad"
+ },
+ {
+  "size": "pc",
+  "name": "sauces9: se sube a un carro parqueado",
+  "ok": true,
+  "extra": "{\"res\":\"ok\",\"inCar\":true,\"type\":\"park_1\",\"slot\":[-1201.8870738919463,-6564.62599107269]}"
+ },
+ {
+  "size": "pc",
+  "name": "sauces9: el carro parqueado se maneja",
+  "ok": true,
+  "extra": "se movió 5.3 m"
+ },
+ {
+  "size": "pc",
+  "name": "sauces9: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.33418257135008,\"slotSt\":2,\"slotV\":false,\"stillParked\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "riocentro: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":269,\"real\":8,\"mid\":114,\"box\":8,\"spawned\":15,\"taken\":2} · el más cercano a 35.2 m"
+ },
+ {
+  "size": "pc",
+  "name": "riocentro: no pasan del tope",
+  "ok": true,
+  "extra": "8 de verdad"
+ },
+ {
+  "size": "pc",
+  "name": "citymall: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":306,\"real\":7,\"mid\":8,\"box\":20,\"spawned\":22,\"taken\":2} · el más cercano a 23.5 m"
+ },
+ {
+  "size": "pc",
+  "name": "citymall: no pasan del tope",
+  "ok": true,
+  "extra": "7 de verdad"
+ },
+ {
+  "size": "pc",
+  "name": "rotonda: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":333,\"real\":5,\"mid\":16,\"box\":32,\"spawned\":27,\"taken\":2} · el más cercano a 28.2 m"
+ },
+ {
+  "size": "pc",
+  "name": "rotonda: no pasan del tope",
+  "ok": true,
+  "extra": "5 de verdad"
+ },
+ {
+  "size": "pc",
+  "name": "lugares con patrulleros, camionetas militares y camiones",
+  "ok": true,
+  "extra": "cuartel, penitenciaria, regional, caraguay, cartonera, terminal, terminalcosta"
+ },
+ {
+  "size": "pc",
+  "name": "cuartel: el pol parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"pol_z9\",\"slot\":{\"x\":-1017.3487861246902,\"z\":-1615.6030469541984,\"a\":1.3464960375853194,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"pol_z9\"}}"
+ },
+ {
+  "size": "pc",
+  "name": "cuartel: se sube al pol",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "penitenciaria: el mil parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"mil_poer\",\"slot\":{\"x\":-6922,\"z\":-15232.3,\"a\":3.411592653589793,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"mil_poer\"}}"
+ },
+ {
+  "size": "pc",
+  "name": "penitenciaria: se sube al mil",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "regional: el mil parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"mil_poer\",\"slot\":{\"x\":-6998.8,\"z\":-15724.8,\"a\":3.791592653589793,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"mil_poer\"}}"
+ },
+ {
+  "size": "pc",
+  "name": "regional: se sube al mil",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "caraguay: el camion parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"camion_p4\",\"slot\":{\"x\":-322.7565209223981,\"z\":3892.2091896438583,\"a\":4.652987579966528,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"camion_p4\"}}"
+ },
+ {
+  "size": "pc",
+  "name": "caraguay: se sube al camion",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "cartonera: el camion parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"camion_p1\",\"slot\":{\"x\":-933.3339461656608,\"z\":9937.89695960038,\"a\":-1.575651639642803,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"camion_p1\"}}"
+ },
+ {
+  "size": "pc",
+  "name": "cartonera: se sube al camion",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "terminal: el bus parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"bus_p3\",\"slot\":{\"x\":485.61248471671735,\"z\":-5335.535091956174,\"a\":1.1977963267948966,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"bus_p3\"}}"
+ },
+ {
+  "size": "pc",
+  "name": "terminal: se sube al bus",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "terminalcosta: el bus parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"bus_p0\",\"slot\":{\"x\":-7269.964844731071,\"z\":-1085.084926645714,\"a\":3.617222259952262,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"bus_p0\"}}"
+ },
+ {
+  "size": "pc",
+  "name": "terminalcosta: se sube al bus",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "lugares con vehículos que eran adorno",
+  "ok": true,
+  "extra": "puerto, puerto2, terminal25, circo, chocones, cangrejales, holcim, cantera"
+ },
+ {
+  "size": "pc",
+  "name": "puerto: el rig_ es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"rig_p1\",\"inside\":true,\"L\":6.4,\"rear\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "puerto: el rig_ se maneja",
+  "ok": true,
+  "extra": "se movió 5.4 m"
+ },
+ {
+  "size": "pc",
+  "name": "puerto: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.423830966762368,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "puerto2: el rig_ es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"rig_p3\",\"inside\":true,\"L\":6.4,\"rear\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "puerto2: el rig_ se maneja",
+  "ok": true,
+  "extra": "se movió 5.0 m"
+ },
+ {
+  "size": "pc",
+  "name": "puerto2: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.0061806829169955,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "terminal25: el metro_p es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"metro_p1\",\"inside\":true,\"L\":11.6,\"rear\":true}"
+ },
+ {
+  "size": "pc",
+  "name": "terminal25: el metro_p se maneja",
+  "ok": true,
+  "extra": "se movió 5.1 m"
+ },
+ {
+  "size": "pc",
+  "name": "terminal25: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.071804483042195,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "circo: el circo_ es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"circo_semi_2f6db5\",\"inside\":true,\"L\":13,\"rear\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "circo: el circo_ se maneja",
+  "ok": true,
+  "extra": "se movió 4.5 m"
+ },
+ {
+  "size": "pc",
+  "name": "circo: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":4.530467081375808,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "chocones: el chocon es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"chocon_5fae4f\",\"inside\":true,\"L\":2.3,\"rear\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "chocones: el chocon se maneja",
+  "ok": true,
+  "extra": "se movió 5.1 m"
+ },
+ {
+  "size": "pc",
+  "name": "chocones: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.097493165558704,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "cangrejales: el moto es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"moto_111111\",\"inside\":true,\"L\":2,\"rear\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "cangrejales: el moto se maneja",
+  "ok": true,
+  "extra": "se movió 5.0 m"
+ },
+ {
+  "size": "pc",
+  "name": "cangrejales: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.047049189729443,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "holcim: el mixer es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"mixer_0\",\"inside\":true,\"L\":12.4,\"rear\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "holcim: el mixer se maneja",
+  "ok": true,
+  "extra": "se movió 5.7 m"
+ },
+ {
+  "size": "pc",
+  "name": "holcim: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.6965012997463225,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "cantera: el volqueta es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"volqueta_0\",\"inside\":true,\"L\":7.6,\"rear\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "cantera: el volqueta se maneja",
+  "ok": true,
+  "extra": "se movió 5.1 m"
+ },
+ {
+  "size": "pc",
+  "name": "cantera: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.054193745195146,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "al volver a Sauces 9 el parqueo vuelve a tener carros",
+  "ok": true,
+  "extra": "{\"slots\":532,\"real\":7,\"mid\":2,\"box\":36,\"spawned\":96,\"taken\":11} · {\"px\":-1196.9993536677753,\"pz\":-6566.240084190533,\"refreshes\":134,\"reals\":7,\"gone\":0,\"near\":[{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":10},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":8},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":5},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6}]}"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo en el parqueo de Sauces 9 (swiftshader)",
+  "ok": true,
+  "extra": "2.0"
+ },
+ {
+  "size": "pc",
+  "name": "dibujo en el parqueo de Sauces 9",
+  "ok": true,
+  "extra": "{\"tri\":1216351,\"calls\":121,\"stats\":{\"slots\":532,\"real\":7,\"mid\":2,\"box\":36,\"spawned\":96,\"taken\":11}}"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "el juego tiene carros parqueados",
+  "ok": true,
+  "extra": "139 puestos anotados · {\"touch\":9,\"real\":42,\"cap\":8,\"mid\":105,\"midCap\":140,\"far\":250,\"rearm\":330}"
+ },
+ {
+  "size": "tel",
+  "name": "sauces9: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":139,\"real\":7,\"mid\":2,\"box\":36,\"spawned\":7,\"taken\":0} · el más cercano a 5.1 m"
+ },
+ {
+  "size": "tel",
+  "name": "sauces9: no pasan del tope",
+  "ok": true,
+  "extra": "7 de verdad"
+ },
+ {
+  "size": "tel",
+  "name": "sauces9: se sube a un carro parqueado",
+  "ok": true,
+  "extra": "{\"res\":\"ok\",\"inCar\":true,\"type\":\"park_1\",\"slot\":[-1201.8870738919463,-6564.62599107269]}"
+ },
+ {
+  "size": "tel",
+  "name": "sauces9: el carro parqueado se maneja",
+  "ok": true,
+  "extra": "se movió 6.3 m"
+ },
+ {
+  "size": "tel",
+  "name": "sauces9: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":6.325833258853006,\"slotSt\":2,\"slotV\":false,\"stillParked\":false}"
+ },
+ {
+  "size": "tel",
+  "name": "riocentro: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":269,\"real\":8,\"mid\":114,\"box\":8,\"spawned\":15,\"taken\":2} · el más cercano a 35.4 m"
+ },
+ {
+  "size": "tel",
+  "name": "riocentro: no pasan del tope",
+  "ok": true,
+  "extra": "8 de verdad"
+ },
+ {
+  "size": "tel",
+  "name": "citymall: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":333,\"real\":7,\"mid\":8,\"box\":36,\"spawned\":22,\"taken\":2} · el más cercano a 23.5 m"
+ },
+ {
+  "size": "tel",
+  "name": "citymall: no pasan del tope",
+  "ok": true,
+  "extra": "7 de verdad"
+ },
+ {
+  "size": "tel",
+  "name": "rotonda: hay carros de verdad en el parqueo",
+  "ok": true,
+  "extra": "{\"slots\":333,\"real\":5,\"mid\":16,\"box\":34,\"spawned\":27,\"taken\":2} · el más cercano a 28.2 m"
+ },
+ {
+  "size": "tel",
+  "name": "rotonda: no pasan del tope",
+  "ok": true,
+  "extra": "5 de verdad"
+ },
+ {
+  "size": "tel",
+  "name": "lugares con patrulleros, camionetas militares y camiones",
+  "ok": true,
+  "extra": "cuartel, penitenciaria, regional, caraguay, cartonera, terminal, terminalcosta"
+ },
+ {
+  "size": "tel",
+  "name": "cuartel: el pol parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"pol_z9\",\"slot\":{\"x\":-1017.3487861246902,\"z\":-1615.6030469541984,\"a\":1.3464960375853194,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"pol_z9\"}}"
+ },
+ {
+  "size": "tel",
+  "name": "cuartel: se sube al pol",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "penitenciaria: el mil parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"mil_poer\",\"slot\":{\"x\":-6922,\"z\":-15232.3,\"a\":3.411592653589793,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"mil_poer\"}}"
+ },
+ {
+  "size": "tel",
+  "name": "penitenciaria: se sube al mil",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "regional: el mil parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"mil_poer\",\"slot\":{\"x\":-6998.8,\"z\":-15724.8,\"a\":3.791592653589793,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"mil_poer\"}}"
+ },
+ {
+  "size": "tel",
+  "name": "regional: se sube al mil",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "caraguay: el camion parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"camion_p4\",\"slot\":{\"x\":-322.7565209223981,\"z\":3892.2091896438583,\"a\":4.652987579966528,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"camion_p4\"}}"
+ },
+ {
+  "size": "tel",
+  "name": "caraguay: se sube al camion",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "cartonera: el camion parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"camion_p1\",\"slot\":{\"x\":-933.3339461656608,\"z\":9937.89695960038,\"a\":-1.575651639642803,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"camion_p1\"}}"
+ },
+ {
+  "size": "tel",
+  "name": "cartonera: se sube al camion",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "terminal: el bus parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"bus_p3\",\"slot\":{\"x\":485.61248471671735,\"z\":-5335.535091956174,\"a\":1.1977963267948966,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"bus_p3\"}}"
+ },
+ {
+  "size": "tel",
+  "name": "terminal: se sube al bus",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "terminalcosta: el bus parqueado es de verdad",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"bus_p0\",\"slot\":{\"x\":-7269.964844731071,\"z\":-1085.084926645714,\"a\":3.617222259952262,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"bus_p0\"}}"
+ },
+ {
+  "size": "tel",
+  "name": "terminalcosta: se sube al bus",
+  "ok": true,
+  "extra": "{\"inside\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "lugares con vehículos que eran adorno",
+  "ok": true,
+  "extra": "puerto, terminal25, cangrejales"
+ },
+ {
+  "size": "tel",
+  "name": "puerto: el rig_ es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"rig_p1\",\"inside\":true,\"L\":6.4,\"rear\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "puerto: el rig_ se maneja",
+  "ok": true,
+  "extra": "se movió 5.9 m"
+ },
+ {
+  "size": "tel",
+  "name": "puerto: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":5.9353180596207915,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "tel",
+  "name": "terminal25: el metro_p es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"metro_p1\",\"inside\":true,\"L\":11.6,\"rear\":true}"
+ },
+ {
+  "size": "tel",
+  "name": "terminal25: el metro_p se maneja",
+  "ok": true,
+  "extra": "se movió 7.4 m"
+ },
+ {
+  "size": "tel",
+  "name": "terminal25: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":7.380817711980904,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "tel",
+  "name": "cangrejales: el moto es de verdad y se sube",
+  "ok": true,
+  "extra": "{\"real\":true,\"type\":\"moto_111111\",\"inside\":true,\"L\":2,\"rear\":false}"
+ },
+ {
+  "size": "tel",
+  "name": "cangrejales: el moto se maneja",
+  "ok": true,
+  "extra": "se movió 7.1 m"
+ },
+ {
+  "size": "tel",
+  "name": "cangrejales: su puesto queda vacío",
+  "ok": true,
+  "extra": "{\"moved\":7.077829793072538,\"slotSt\":2,\"stillParked\":false,\"nan\":false}"
+ },
+ {
+  "size": "tel",
+  "name": "al volver a Sauces 9 el parqueo vuelve a tener carros",
+  "ok": true,
+  "extra": "{\"slots\":479,\"real\":7,\"mid\":2,\"box\":36,\"spawned\":86,\"taken\":5} · {\"px\":-1197.1838710336544,\"pz\":-6565.990472915923,\"refreshes\":107,\"reals\":7,\"gone\":0,\"near\":[{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":10},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":8},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":5},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6},{\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"show\":false,\"d\":6}]}"
+ },
+ {
+  "size": "tel",
+  "name": "cuadros por segundo en el parqueo de Sauces 9 (swiftshader)",
+  "ok": true,
+  "extra": "7.3"
+ },
+ {
+  "size": "tel",
+  "name": "dibujo en el parqueo de Sauces 9",
+  "ok": true,
+  "extra": "{\"tri\":1219735,\"calls\":122,\"stats\":{\"slots\":479,\"real\":7,\"mid\":2,\"box\":36,\"spawned\":86,\"taken\":5}}"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]

@@ -1,0 +1,24 @@
+T1 → Terminal Río Daule: 25 paradas, 19.2 km, de Terminal Guasmo a Terminal Río Daule
+T1 → Terminal Guasmo: 24 paradas, 18.9 km, de Terminal Río Daule a Terminal Guasmo
+T2 → Terminal Río Daule: 24 paradas, 14.9 km, de Terminal 25 de Julio a Terminal Río Daule
+T2 → Terminal 25 de Julio: 26 paradas, 15.1 km, de Terminal Río Daule a Terminal 25 de Julio
+T3 → I.E.S.S.: 22 paradas, 18.3 km, de Terminal Bastión Popular a I.E.S.S.
+T3 → Terminal Bastión Popular: 27 paradas, 19.1 km, de I.E.S.S. a Terminal Bastión Popular
+T4 → el Centro: 25 paradas, 15.6 km, de Terminal Batallón del Suburbio a Los Próceres
+T4 → el Suburbio: 17 paradas, 9.5 km, de Los Próceres a Terminal Batallón del Suburbio
+EX → Colegio Aguirre Abad: 19 paradas, 16.6 km, de La Playita a Colegio Aguirre Abad
+EX → La Playita: 20 paradas, 18.5 km, de Colegio Aguirre Abad a La Playita
+Troncal 4: 26 destinos, 29 paradas a nivel de la vereda en sus recorridos
+viajes posibles: 16362 (13331 con transbordo), el más largo 96 min, sin ruta 0
+viajes: Las Peñas (28 minutos en la Troncal 4.) · Universidad Católica (35 minutos en la Troncal 4 y Troncal 3, con transbordo en El Castillo.)
+Expreso Playita: Mall del Sur · 27 minutos en la Troncal 2 Expreso Playita.
+modelos armados: 128 (elevada 97, aeropuerto 1, t 3, p 27), 492332 vértices
+bus T4 en El Árbol (p): a lo largo 3.1 m, de lado -2.79 m (ideal -2.60)
+bus T4 en El Árbol (p): a lo largo 3.1 m, de lado -2.62 m (ideal -2.60)
+bus T4 en El Árbol (p): a lo largo 3.1 m, de lado -2.60 m (ideal -2.60)
+bus T4 en Iglesia de Fátima (p): a lo largo 3.1 m, de lado -2.60 m (ideal -2.60)
+bus T4 en Iglesia de Fátima (p): a lo largo 3.1 m, de lado -2.60 m (ideal -2.60)
+bus T4 en Hospital Guayaquil (p): a lo largo 3.1 m, de lado -2.60 m (ideal -2.60)
+bus T4 en El Árbol (p): a lo largo 3.1 m, de lado -2.60 m (ideal -2.60)
+buses de la Troncal 4: 19, paradas hechas 7, peor error de lado 0.19 m
+todo bien

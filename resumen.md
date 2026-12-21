@@ -1,0 +1,97 @@
+- ✓ [pc] el juego tiene carros parqueados 139 puestos anotados · {"touch":9,"real":42,"cap":8,"mid":105,"midCap":140,"far":250,"rearm":330}
+- ✓ [pc] sauces9: hay carros de verdad en el parqueo {"slots":139,"real":7,"mid":2,"box":36,"spawned":7,"taken":0} · el más cercano a 5.1 m
+- ✓ [pc] sauces9: no pasan del tope 7 de verdad
+- ✓ [pc] sauces9: se sube a un carro parqueado {"res":"ok","inCar":true,"type":"park_1","slot":[-1201.8870738919463,-6564.62599107269]}
+- ✓ [pc] sauces9: el carro parqueado se maneja se movió 5.3 m
+- ✓ [pc] sauces9: su puesto queda vacío {"moved":5.33418257135008,"slotSt":2,"slotV":false,"stillParked":false}
+- ✓ [pc] riocentro: hay carros de verdad en el parqueo {"slots":269,"real":8,"mid":114,"box":8,"spawned":15,"taken":2} · el más cercano a 35.2 m
+- ✓ [pc] riocentro: no pasan del tope 8 de verdad
+- ✓ [pc] citymall: hay carros de verdad en el parqueo {"slots":306,"real":7,"mid":8,"box":20,"spawned":22,"taken":2} · el más cercano a 23.5 m
+- ✓ [pc] citymall: no pasan del tope 7 de verdad
+- ✓ [pc] rotonda: hay carros de verdad en el parqueo {"slots":333,"real":5,"mid":16,"box":32,"spawned":27,"taken":2} · el más cercano a 28.2 m
+- ✓ [pc] rotonda: no pasan del tope 5 de verdad
+- ✓ [pc] lugares con patrulleros, camionetas militares y camiones cuartel, penitenciaria, regional, caraguay, cartonera, terminal, terminalcosta
+- ✓ [pc] cuartel: el pol parqueado es de verdad {"real":true,"type":"pol_z9","slot":{"x":-1017.3487861246902,"z":-1615.6030469541984,"a":1.3464960375853194,"st":1,"live":1,"owned":true,"blk":false,"type":"pol_z9"}}
+- ✓ [pc] cuartel: se sube al pol {"inside":true}
+- ✓ [pc] penitenciaria: el mil parqueado es de verdad {"real":true,"type":"mil_poer","slot":{"x":-6922,"z":-15232.3,"a":3.411592653589793,"st":1,"live":1,"owned":true,"blk":false,"type":"mil_poer"}}
+- ✓ [pc] penitenciaria: se sube al mil {"inside":true}
+- ✓ [pc] regional: el mil parqueado es de verdad {"real":true,"type":"mil_poer","slot":{"x":-6998.8,"z":-15724.8,"a":3.791592653589793,"st":1,"live":1,"owned":true,"blk":false,"type":"mil_poer"}}
+- ✓ [pc] regional: se sube al mil {"inside":true}
+- ✓ [pc] caraguay: el camion parqueado es de verdad {"real":true,"type":"camion_p4","slot":{"x":-322.7565209223981,"z":3892.2091896438583,"a":4.652987579966528,"st":1,"live":1,"owned":true,"blk":false,"type":"camion_p4"}}
+- ✓ [pc] caraguay: se sube al camion {"inside":true}
+- ✓ [pc] cartonera: el camion parqueado es de verdad {"real":true,"type":"camion_p1","slot":{"x":-933.3339461656608,"z":9937.89695960038,"a":-1.575651639642803,"st":1,"live":1,"owned":true,"blk":false,"type":"camion_p1"}}
+- ✓ [pc] cartonera: se sube al camion {"inside":true}
+- ✓ [pc] terminal: el bus parqueado es de verdad {"real":true,"type":"bus_p3","slot":{"x":485.61248471671735,"z":-5335.535091956174,"a":1.1977963267948966,"st":1,"live":1,"owned":true,"blk":false,"type":"bus_p3"}}
+- ✓ [pc] terminal: se sube al bus {"inside":true}
+- ✓ [pc] terminalcosta: el bus parqueado es de verdad {"real":true,"type":"bus_p0","slot":{"x":-7269.964844731071,"z":-1085.084926645714,"a":3.617222259952262,"st":1,"live":1,"owned":true,"blk":false,"type":"bus_p0"}}
+- ✓ [pc] terminalcosta: se sube al bus {"inside":true}
+- ✓ [pc] lugares con vehículos que eran adorno puerto, puerto2, terminal25, circo, chocones, cangrejales, holcim, cantera
+- ✓ [pc] puerto: el rig_ es de verdad y se sube {"real":true,"type":"rig_p1","inside":true,"L":6.4,"rear":true}
+- ✓ [pc] puerto: el rig_ se maneja se movió 5.4 m
+- ✓ [pc] puerto: su puesto queda vacío {"moved":5.423830966762368,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] puerto2: el rig_ es de verdad y se sube {"real":true,"type":"rig_p3","inside":true,"L":6.4,"rear":true}
+- ✓ [pc] puerto2: el rig_ se maneja se movió 5.0 m
+- ✓ [pc] puerto2: su puesto queda vacío {"moved":5.0061806829169955,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] terminal25: el metro_p es de verdad y se sube {"real":true,"type":"metro_p1","inside":true,"L":11.6,"rear":true}
+- ✓ [pc] terminal25: el metro_p se maneja se movió 5.1 m
+- ✓ [pc] terminal25: su puesto queda vacío {"moved":5.071804483042195,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] circo: el circo_ es de verdad y se sube {"real":true,"type":"circo_semi_2f6db5","inside":true,"L":13,"rear":false}
+- ✓ [pc] circo: el circo_ se maneja se movió 4.5 m
+- ✓ [pc] circo: su puesto queda vacío {"moved":4.530467081375808,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] chocones: el chocon es de verdad y se sube {"real":true,"type":"chocon_5fae4f","inside":true,"L":2.3,"rear":false}
+- ✓ [pc] chocones: el chocon se maneja se movió 5.1 m
+- ✓ [pc] chocones: su puesto queda vacío {"moved":5.097493165558704,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] cangrejales: el moto es de verdad y se sube {"real":true,"type":"moto_111111","inside":true,"L":2,"rear":false}
+- ✓ [pc] cangrejales: el moto se maneja se movió 5.0 m
+- ✓ [pc] cangrejales: su puesto queda vacío {"moved":5.047049189729443,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] holcim: el mixer es de verdad y se sube {"real":true,"type":"mixer_0","inside":true,"L":12.4,"rear":false}
+- ✓ [pc] holcim: el mixer se maneja se movió 5.7 m
+- ✓ [pc] holcim: su puesto queda vacío {"moved":5.6965012997463225,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] cantera: el volqueta es de verdad y se sube {"real":true,"type":"volqueta_0","inside":true,"L":7.6,"rear":false}
+- ✓ [pc] cantera: el volqueta se maneja se movió 5.1 m
+- ✓ [pc] cantera: su puesto queda vacío {"moved":5.054193745195146,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [pc] al volver a Sauces 9 el parqueo vuelve a tener carros {"slots":532,"real":7,"mid":2,"box":36,"spawned":96,"taken":11} · {"px":-1196.9993536677753,"pz":-6566.240084190533,"refreshes":134,"reals":7,"gone":0,"near":[{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":10},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":8},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":5},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6}]}
+- ✓ [pc] cuadros por segundo en el parqueo de Sauces 9 (swiftshader) 2.0
+- ✓ [pc] dibujo en el parqueo de Sauces 9 {"tri":1216351,"calls":121,"stats":{"slots":532,"real":7,"mid":2,"box":36,"spawned":96,"taken":11}}
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] el juego tiene carros parqueados 139 puestos anotados · {"touch":9,"real":42,"cap":8,"mid":105,"midCap":140,"far":250,"rearm":330}
+- ✓ [tel] sauces9: hay carros de verdad en el parqueo {"slots":139,"real":7,"mid":2,"box":36,"spawned":7,"taken":0} · el más cercano a 5.1 m
+- ✓ [tel] sauces9: no pasan del tope 7 de verdad
+- ✓ [tel] sauces9: se sube a un carro parqueado {"res":"ok","inCar":true,"type":"park_1","slot":[-1201.8870738919463,-6564.62599107269]}
+- ✓ [tel] sauces9: el carro parqueado se maneja se movió 6.3 m
+- ✓ [tel] sauces9: su puesto queda vacío {"moved":6.325833258853006,"slotSt":2,"slotV":false,"stillParked":false}
+- ✓ [tel] riocentro: hay carros de verdad en el parqueo {"slots":269,"real":8,"mid":114,"box":8,"spawned":15,"taken":2} · el más cercano a 35.4 m
+- ✓ [tel] riocentro: no pasan del tope 8 de verdad
+- ✓ [tel] citymall: hay carros de verdad en el parqueo {"slots":333,"real":7,"mid":8,"box":36,"spawned":22,"taken":2} · el más cercano a 23.5 m
+- ✓ [tel] citymall: no pasan del tope 7 de verdad
+- ✓ [tel] rotonda: hay carros de verdad en el parqueo {"slots":333,"real":5,"mid":16,"box":34,"spawned":27,"taken":2} · el más cercano a 28.2 m
+- ✓ [tel] rotonda: no pasan del tope 5 de verdad
+- ✓ [tel] lugares con patrulleros, camionetas militares y camiones cuartel, penitenciaria, regional, caraguay, cartonera, terminal, terminalcosta
+- ✓ [tel] cuartel: el pol parqueado es de verdad {"real":true,"type":"pol_z9","slot":{"x":-1017.3487861246902,"z":-1615.6030469541984,"a":1.3464960375853194,"st":1,"live":1,"owned":true,"blk":false,"type":"pol_z9"}}
+- ✓ [tel] cuartel: se sube al pol {"inside":true}
+- ✓ [tel] penitenciaria: el mil parqueado es de verdad {"real":true,"type":"mil_poer","slot":{"x":-6922,"z":-15232.3,"a":3.411592653589793,"st":1,"live":1,"owned":true,"blk":false,"type":"mil_poer"}}
+- ✓ [tel] penitenciaria: se sube al mil {"inside":true}
+- ✓ [tel] regional: el mil parqueado es de verdad {"real":true,"type":"mil_poer","slot":{"x":-6998.8,"z":-15724.8,"a":3.791592653589793,"st":1,"live":1,"owned":true,"blk":false,"type":"mil_poer"}}
+- ✓ [tel] regional: se sube al mil {"inside":true}
+- ✓ [tel] caraguay: el camion parqueado es de verdad {"real":true,"type":"camion_p4","slot":{"x":-322.7565209223981,"z":3892.2091896438583,"a":4.652987579966528,"st":1,"live":1,"owned":true,"blk":false,"type":"camion_p4"}}
+- ✓ [tel] caraguay: se sube al camion {"inside":true}
+- ✓ [tel] cartonera: el camion parqueado es de verdad {"real":true,"type":"camion_p1","slot":{"x":-933.3339461656608,"z":9937.89695960038,"a":-1.575651639642803,"st":1,"live":1,"owned":true,"blk":false,"type":"camion_p1"}}
+- ✓ [tel] cartonera: se sube al camion {"inside":true}
+- ✓ [tel] terminal: el bus parqueado es de verdad {"real":true,"type":"bus_p3","slot":{"x":485.61248471671735,"z":-5335.535091956174,"a":1.1977963267948966,"st":1,"live":1,"owned":true,"blk":false,"type":"bus_p3"}}
+- ✓ [tel] terminal: se sube al bus {"inside":true}
+- ✓ [tel] terminalcosta: el bus parqueado es de verdad {"real":true,"type":"bus_p0","slot":{"x":-7269.964844731071,"z":-1085.084926645714,"a":3.617222259952262,"st":1,"live":1,"owned":true,"blk":false,"type":"bus_p0"}}
+- ✓ [tel] terminalcosta: se sube al bus {"inside":true}
+- ✓ [tel] lugares con vehículos que eran adorno puerto, terminal25, cangrejales
+- ✓ [tel] puerto: el rig_ es de verdad y se sube {"real":true,"type":"rig_p1","inside":true,"L":6.4,"rear":true}
+- ✓ [tel] puerto: el rig_ se maneja se movió 5.9 m
+- ✓ [tel] puerto: su puesto queda vacío {"moved":5.9353180596207915,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [tel] terminal25: el metro_p es de verdad y se sube {"real":true,"type":"metro_p1","inside":true,"L":11.6,"rear":true}
+- ✓ [tel] terminal25: el metro_p se maneja se movió 7.4 m
+- ✓ [tel] terminal25: su puesto queda vacío {"moved":7.380817711980904,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [tel] cangrejales: el moto es de verdad y se sube {"real":true,"type":"moto_111111","inside":true,"L":2,"rear":false}
+- ✓ [tel] cangrejales: el moto se maneja se movió 7.1 m
+- ✓ [tel] cangrejales: su puesto queda vacío {"moved":7.077829793072538,"slotSt":2,"stillParked":false,"nan":false}
+- ✓ [tel] al volver a Sauces 9 el parqueo vuelve a tener carros {"slots":479,"real":7,"mid":2,"box":36,"spawned":86,"taken":5} · {"px":-1197.1838710336544,"pz":-6565.990472915923,"refreshes":107,"reals":7,"gone":0,"near":[{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":10},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":8},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":5},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6},{"st":1,"live":1,"owned":true,"blk":false,"show":false,"d":6}]}
+- ✓ [tel] cuadros por segundo en el parqueo de Sauces 9 (swiftshader) 7.3
+- ✓ [tel] dibujo en el parqueo de Sauces 9 {"tri":1219735,"calls":122,"stats":{"slots":479,"real":7,"mid":2,"box":36,"spawned":86,"taken":5}}
+- ✓ [tel] sin errores en la consola 

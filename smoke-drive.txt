@@ -1,0 +1,16 @@
+derrape sedán: a 25 km/h 1.30 m/s · a 108 km/h 2.55 m/s · freno de mano a 65 km/h 5.60 m/s
+respuesta del giro (s): sedán 0.20 · camioneta 0.22 · bus 0.43
+frenado de 90 km/h a 0 (m): sedán 15.0 · camioneta 17.7 · bus 32.5
+0 a 100 km/h: eléctrico 2.0 s · gasolina 3.8 s
+abolladura: 694 vértices movidos, hundimiento máx 0.23 m · daño 0.05
+luz con un faro roto: corrida -0.52 m de lado, ancho del carro 1.73 m
+daño tras 7 choques 0.71 · humo sí · carros abollados 1
+0 a 100 km/h sano 4.5 s · muy golpeado 30.0 s
+carros de la IA abollados a la vez (máx 12): 12
+faros tras 3 choques de frente: salen -0.00 m de la carrocería · tapas 0.02 m · cono de luz corrido -0.41 m
+daño: 10 toques a 25 km/h 0.10 · 6 choques a 50 km/h 0.30 · 3 choques a 80 km/h 0.41 · 1 choque a 120 km/h 1.00
+carros destrozados que se incendian: 20 de cada 100
+carro destrozado con el acelerador a fondo 2 s: 0.00 m/s
+llamas: 15 al prender, 48 a los 20 s · explota a los 37 s · carro vecino daño 0.20, empujado a 5.4 m/s
+conductores: 12 protestan, 6 huyen, 6 van a la policía (alertas: 6)
+todo bien

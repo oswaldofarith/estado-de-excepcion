@@ -1,0 +1,69 @@
+ok: se anotan 120 puestos distintos
+ok: el mismo puesto anotado otra vez no se repite
+ok: el decorado lleva los topes de concreto
+ok: un carro atravesado encima de otro no se anota
+ok: el de al lado, sin cruzarse, sí
+ok: antes de armar el decorado no hay carros
+ok: a 120 m se dibujan sin ser vehículos (cajas 86, carrocerías 34)
+ok: junto al parqueadero hay carros de verdad: 16 (tope 16 más los de menos de 10 m)
+ok: todos los puestos a menos de 10 m son de verdad (14)
+ok: son carros sin chofer de las combinaciones de parqueo
+ok: el carro que te llevas deja su puesto vacío y ya no es del parqueo
+ok: tu carro sigue en el tráfico
+ok: el puesto vacío no se vuelve a llenar mientras estás cerca
+ok: lejos no queda ningún carro de verdad del parqueo
+ok: lejos, el puesto vacío vuelve a llenarse
+ok: en el teléfono hay menos carros de verdad: 12 contra 16
+ok: en el teléfono, a media distancia no pasan de 140
+ok: con el lugar desarmado no se dibuja ningún carro
+ok: con el lugar desarmado no aparecen carros de verdad
+ok: con el lugar armado otra vez vuelven los carros de verdad ({"slots":242,"real":16,"mid":104,"box":0,"spawned":33,"taken":1})
+ok: si el tráfico quita los parqueados, el puesto queda libre y no tomado
+ok: un puesto sin decorado (como el de pruebas) sí tiene carro
+ok: el carro de vitrina se dibuja y no se vuelve vehículo
+ok: se anotan un patrullero, una camioneta militar y un camión
+ok: dos camiones encimados no caben
+ok: un carro pegado a la punta del camión no cabe; un poco más allá sí
+ok: a 120 m el camión se dibuja con su propia carrocería (camion_p2)
+ok: el patrullero y la camioneta militar también, con sus franjas
+ok: el patrullero es de verdad (pol_sportage)
+ok: la camioneta militar es de verdad
+ok: el camión es de verdad (camion_p2)
+ok: el bus del andén es de verdad (bus_p3)
+ok: los tres están sin chofer en el tráfico
+ok: se anotan tráileres, articulados, camiones del circo, chocones, motos, mixers y volquetas
+ok: dos chocones lado a lado caben
+ok: dos motos a 1,2 m caben
+ok: un carro sobre el remolque del tráiler no cabe
+ok: rig_box: 6 variantes
+ok: rig_box20: 2 variantes
+ok: rig_van: 2 variantes
+ok: rig_flat: 2 variantes
+ok: metro_p: 4 variantes
+ok: circo_semi: 3 variantes
+ok: circo_casa: 2 variantes
+ok: chocon: 6 variantes
+ok: moto: 7 variantes
+ok: mixer: 1 variantes
+ok: volqueta: 1 variantes
+ok: rig_box es de verdad (rig_p4)
+ok: rig_box: el remolque va detrás (6.7 m)
+ok: rig_box20 es de verdad (rig_p6)
+ok: rig_box20: el remolque va detrás (3.6 m)
+ok: rig_van es de verdad (rig_p8)
+ok: rig_van: el remolque va detrás (7.2 m)
+ok: rig_flat es de verdad (rig_p10)
+ok: rig_flat: el remolque va detrás (6.7 m)
+ok: metro_p es de verdad (metro_p2)
+ok: metro_p: el remolque va detrás (10.3 m)
+ok: circo_semi es de verdad (circo_semi_2f6db5)
+ok: circo_casa es de verdad (circo_casa_e8e2cf)
+ok: chocon es de verdad (chocon_2f6db5)
+ok: moto es de verdad (moto_c1121f)
+ok: la moto lleva a alguien solo cuando la manejan
+ok: mixer es de verdad (mixer_0)
+ok: volqueta es de verdad (volqueta_0)
+camión de media distancia: 916 triángulos
+carrocerías de media distancia: hasta 502 triángulos, 427 en promedio
+en el teléfono, 140 carros a media distancia serían hasta 60 mil triángulos
+todo bien

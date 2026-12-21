@@ -1,0 +1,16 @@
+tr-sign-malvinas     104 vértices  1×6×8 m  centro -2811,4523
+tr-coviem         5855 vértices  137×9×138 m  centro -1903,5120
+tr-mosq           3384 vértices  113×13×106 m  centro -1614,5132
+tr-mercado        3752 vértices  92×13×81 m  centro -2271,5057
+tr-sign-fertisa     104 vértices  1×6×8 m  centro -2400,6820
+tr-vs             4963 vértices  91×10×64 m  centro -2697,5956
+tr-vs-gate         440 vértices  7×8×23 m  centro -2746,5893
+tr-vs-muelle      1568 vértices  28×3×9 m  centro -3115,5894
+tr-eco            1603 vértices  33×13×39 m  centro -4095,6923
+tr-muelle         2336 vértices  28×3×9 m  centro -3693,6513
+tr-tpg             824 vértices  12×11×26 m  centro -4896,6145
+tr-tresbocas      3538 vértices  182×20×172 m  centro -8312,4202
+tr-tb-muelle      1132 vértices  40×8×18 m  centro -8287,4235
+tr-sign-manglar     104 vértices  8×6×3 m  centro -7460,4363
+sitios 14 sólidos 12 chunks con manglar 795 celdas 135052
+claves ?en= malvinas lasmalvinas coviem piscinacoviem lagunadelsur mosqueteros 4mosqueteros cuatromosqueteros mercadohuancavilca huancavilca mercado barriofertisa fertisabarrio viernessanto parqueviernessanto parqueacuatico trinitaria islatrinitaria parqueecologico muelletrinitaria trinipuerto tpg terminalportuario tresbocas 3bocas terminaltresbocas puenteperimetral manglar perimetralsur manglares intercambiador intercambiadorcosta

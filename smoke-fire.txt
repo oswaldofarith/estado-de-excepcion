@@ -1,0 +1,4 @@
+estaciones 31 claves ?en= cuartel1 cuartel2 cuartel3 cuartel4 cuartel5 cuartel6 cuartel7 cuartel9 cuartel13 cuartel14 cia2 cia11 cia12 cia16 cia17 cia18 cia23 cia29 cia30 cia32 cia34 cia38 cia41 cia42 cia44 cia46 cia47 cia48 cia49 cia56 bomberos bomberosguasmo
+camiones que quedaron 0 vehículos en tráfico 0
+camión a 46 km/h tras 3 s · el carro de adelante va a 2.5 · luces sí
+fire ok

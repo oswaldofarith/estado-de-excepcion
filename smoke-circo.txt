@@ -1,0 +1,3 @@
+circo: vértices 31008 mallas 36 fuera del terreno (muestra) 2
+sólidos 11 ocultos 182
+circo: todo bien
