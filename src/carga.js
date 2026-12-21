@@ -16,7 +16,8 @@ import { Builder, PRIM, M, addFlatPolygon } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, obx, lamp } from './oeste.js';
-import { rigInto, BOX_COLORS, RIG_SPAN } from './trailer.js';
+import { BOX_COLORS, RIG_SPAN } from './trailer.js';
+import { parkSlot } from './parked.js';
 
 // ---------- 1) el tráfico de carga ----------
 const TYPES = [['trailer40', 0.4], ['trailer20', 0.13], ['trailerVan', 0.17], ['camion', 0.3]];
@@ -137,7 +138,7 @@ export class Carga {
       w.treeClear.push({ x: cx, z: cz, r: r * 0.9 });
       // cada bloque de pilas es sólido (se camina y se maneja por los pasillos)
       for (const bl of d.blocks) north.solid(h.ccw(this.blockRing(d, bl)));
-      for (const [i, [x, z, a]] of d.pk.entries()) if (!north.lowSpec || i % 2 === 0) north.solid(h.ccw(this.rigRing(x, z, a)));
+      // (los tráileres esperando ya no son sólidos: son de verdad, parked.js, y se pueden tomar y manejar)
       const where = d.z === 'n' ? 'junto a la Perimetral, entre la Prosperina y la vía a Daule' : 'junto a la Av. 25 de Julio, camino al Puerto Marítimo';
       const key = 'cg-' + d.k;
       info(key, d.n, `Patio de contenedores ${where}: las pilas de contenedores de colores, las grúas apiladoras moviéndolos y los tráileres que entran a dejarlos o a recogerlos por el portón con su garita.`, cx, cz, Math.min(160, r), { short: d.n });
@@ -150,7 +151,6 @@ export class Carga {
     // (en el celular, los ocho primeros)
     for (const q0 of C.queues || []) {
       const q = north.lowSpec ? { k: q0.k, s: q0.s.slice(0, 8) } : q0;
-      for (const [x, z, a] of q.s) north.solid(h.ccw(this.rigRing(x, z, a)));
       let x = 0, z = 0;
       for (const s of q.s) { x += s[0]; z += s[1]; }
       x /= q.s.length; z /= q.s.length;
@@ -233,7 +233,7 @@ export class Carga {
     }
     // grúas apiladoras, tráileres esperando y torres de luz
     for (const [x, z, ra] of d.rs) reachStacker(b, x, heightAt(x, z), z, ra, R);
-    for (const [i, [x, z, ra, box]] of d.pk.entries()) if (!lowSpec || i % 2 === 0) rigInto(b, x, z, ra, R, box ? (R() < 0.2 ? 'van' : 'box') : null, heightAt(x, z));
+    for (const [i, [x, z, ra, box]] of d.pk.entries()) if (!lowSpec || i % 2 === 0) parkSlot(x, z, ra, { owner: b, type: box ? (R() < 0.2 ? 'rig_van' : 'rig_box') : 'rig_flat' });
     let nl = 0;
     for (const [x, z, c, r] of d.blocks) {
       if (R() > 0.3 || nl > 5) continue;
@@ -249,8 +249,10 @@ export class Carga {
     const g = new THREE.Group(), b = new Builder(), R = rng(9100 + q.k.length * 31 + q.s.length);
     for (const [x, z, a] of q.s) {
       const r = R();
-      rigInto(b, x, z, a, R, r < 0.62 ? 'box' : r < 0.75 ? 'box20' : r < 0.88 ? 'van' : null, heightAt(x, z));
+      parkSlot(x, z, a, { owner: b, type: r < 0.62 ? 'rig_box' : r < 0.75 ? 'rig_box20' : r < 0.88 ? 'rig_van' : 'rig_flat' });
     }
+    // el Builder vacío igual se arma: así los tráileres de la fila existen mientras exista el lugar
+    if (b.empty) b.addGeometry(PRIM.box, M(q.s[0][0], heightAt(q.s[0][0], q.s[0][1]) - 2, q.s[0][1], 0.01, 0.01, 0.01), '#000000');
     return this.pack(g, b);
   }
   get signs() { return (this._signs = this._signs || []); }

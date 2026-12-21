@@ -9,6 +9,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { ringCentroid, pointIn, obx, frame, parkedCar, twoSided } from './kennedy.js';
+import { parkSlot } from './parked.js';
 
 const TAU = Math.PI * 2;
 const _c = new THREE.Color();
@@ -99,7 +100,7 @@ export class Circo {
     this.solid('barco', this.rect(S.ship.u, S.ship.v, 18, 7));
     this.solid('pulpo', this.poly(S.octo.u, S.octo.v, 2, 8));
     this.solid('inflable', this.rect(S.castle.u, S.castle.v, 9, 9));
-    for (const [i, t] of S.trucks.entries()) this.solid('camion' + i, this.rect(t.u, t.v, t.L + 0.4, t.W + 0.4, t.a));
+    // (los camiones y las casas rodantes ya no son sólidos: son de verdad, parked.js, y se pueden tomar y manejar)
     this.solid('kioscos', this.rect(S.stalls.u, S.stalls.v0 + (S.stalls.n * 4.6) / 2 - 2.3, 3.4, S.stalls.n * 4.6));
     this.solid('boleteria', this.rect(S.gate.u + 8.5, S.gate.v - 3, 3, 2.6));
     this.solid('estacion', this.rect(S.coaster.u, S.coaster.v + S.coaster.B + 4.5, 10, 4));
@@ -271,21 +272,10 @@ export class Circo {
     }
 
     // ---------- camiones y casas rodantes del circo ----------
+    // cada uno es un vehículo de verdad (propcars.js), con su pinta: se toma con E y se maneja
     for (const t of S.trucks) {
-      const ca = Math.cos(t.a), sa = Math.sin(t.a), at = (du, dv) => [t.u + du * ca - dv * sa, t.v + du * sa + dv * ca];
-      if (t.kind === 'semi') {
-        fb(...at(-1.5, 0), y + 1.1, t.L - 3, 3.0, t.W, t.col, t.a);
-        fb(...at(-1.5, 0), y + 2.2, t.L - 2.9, 0.5, t.W + 0.04, '#f4f1e8', t.a);
-        fb(...at(t.L / 2 - 1.3, 0), y + 0.5, 2.6, 2.6, t.W - 0.1, '#e8e8e8', t.a);
-        fb(...at(t.L / 2 - 0.3, 0), y + 1.8, 0.6, 0.9, t.W - 0.4, '#2b3640', t.a);
-        for (const du of [-t.L / 2 + 1.5, -t.L / 2 + 3, t.L / 2 - 1.3]) for (const s of [-1, 1]) fb(...at(du, s * (t.W / 2 - 0.15)), y, 1.0, 1.0, 0.35, '#1d1f22', t.a);
-      } else {
-        fb(...at(0, 0), y + 0.45, t.L, 2.4, t.W, t.col, t.a);
-        fb(...at(0, 0), y + 1.4, t.L + 0.02, 0.3, t.W + 0.02, '#2f6db5', t.a);
-        for (const du of [-2.2, 0.5, 2.6]) fb(...at(du, t.W / 2), y + 1.7, 1.1, 0.7, 0.05, '#7fb8d8', t.a);
-        fb(...at(0.3, t.W / 2 + 1.2), y + 2.6, t.L * 0.6, 0.08, 2.4, '#d0342c', t.a);
-        for (const s of [-1, 1]) fb(...at(s * 1.4, 0), y, 0.9, 0.9, t.W + 0.1, '#1d1f22', t.a);
-      }
+      const [x, z] = F(t.u, t.v);
+      parkSlot(x, z, f.a + t.a, { owner: b, type: t.kind === 'semi' ? 'circo_semi' : 'circo_casa' });
     }
 
     // ---------- kioscos de comida a lo largo del camino ----------
@@ -309,15 +299,18 @@ export class Circo {
 
     // ---------- carros chocones ----------
     const Bm = S.bumper, BL = 22, BW = 14;
-    fb(Bm.u, Bm.v, y, BL, 0.25, BW, '#4a4f55');
-    for (const [du, dv, l, w2] of [[0, -BW / 2, BL, 0.4], [0, BW / 2, BL, 0.4], [-BL / 2, 0, 0.4, BW], [BL / 2, 0, 0.4, BW]]) fb(Bm.u + du, Bm.v + dv, y + 0.25, l, 0.5, w2, '#f2c230');
+    // la pista casi a ras del suelo (los chocones de verdad ruedan sobre ella) y el borde acolchado amarillo
+    fb(Bm.u, Bm.v, y, BL, 0.08, BW, '#4a4f55');
+    for (const [du, dv, l, w2] of [[0, -BW / 2, BL, 0.4], [0, BW / 2, BL, 0.4], [-BL / 2, 0, 0.4, BW], [BL / 2, 0, 0.4, BW]]) fb(Bm.u + du, Bm.v + dv, y + 0.08, l, 0.5, w2, '#f2c230');
+    // tres chocones libres a un lado de la pista: esos se toman con E y se manejan (los otros seis andan con su gente)
+    for (const du of [-6, -2.6, 0.8]) { const [x, z] = F(Bm.u + du, Bm.v + BW / 2 - 1.05); parkSlot(x, z, f.a, { owner: b, type: 'chocon' }); }
     for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]) fb(Bm.u + su * (BL / 2 - 0.3), Bm.v + sv * (BW / 2 - 0.3), y, 0.35, 4.6, 0.35, '#5d6870');
     fb(Bm.u, Bm.v, y + 4.6, BL + 1, 0.3, BW + 1, '#f4f1e8');
     for (let k = 0; k < 8; k++) fb(Bm.u - BL / 2 + (k + 0.5) * (BL / 8), Bm.v, y + 4.9, BL / 8, 0.6, BW + 1.02, k % 2 ? '#d0342c' : '#2f6db5');
     for (let k = 0; k < 10; k++) fg(Bm.u - BL / 2 + 1 + k * ((BL - 2) / 9), Bm.v + BW / 2 + 0.52, y + 4.55, 0.25, 0.25, 0.1, k % 2 ? '#ffd65a' : '#7fd0ff');
     twoSided(g, h, 'CARROS CHOCONES', 9, 1.2, { bg: '#2f6db5', fg: '#ffd65a' }, ...F(Bm.u, Bm.v - BW / 2 - 0.55), y + 5.4, -f.nx, -f.nz, 0.05);
     {
-      const grp = this.local(Bm.u, Bm.v, y + 0.25), cols = ['#d0342c', '#2f6db5', '#f2c230', '#5fae4f', '#e87aa8', '#f08a24'], cars = [];
+      const grp = this.local(Bm.u, Bm.v, y + 0.08), cols = ['#d0342c', '#2f6db5', '#f2c230', '#5fae4f', '#e87aa8', '#f08a24'], cars = [];
       for (let i = 0; i < 6; i++) {
         const cb = new Builder();
         cb.addGeometry(PRIM.box, M(0, 0.3, 0, 2.1, 0.45, 1.4), cols[i]);
@@ -331,8 +324,8 @@ export class Circo {
       anims.push((t) => {
         for (let i = 0; i < cars.length; i++) {
           const p = i * 1.7, w1 = 0.37 + i * 0.05, w2 = 0.53 - i * 0.04;
-          const x = Math.sin(t * w1 + p) * (BL / 2 - 2.2), z = Math.sin(t * w2 + p * 1.3) * (BW / 2 - 1.8);
-          const vx = Math.cos(t * w1 + p) * w1 * (BL / 2 - 2.2), vz = Math.cos(t * w2 + p * 1.3) * w2 * (BW / 2 - 1.8);
+          const x = Math.sin(t * w1 + p) * (BL / 2 - 2.2), z = Math.sin(t * w2 + p * 1.3) * (BW / 2 - 3.2);
+          const vx = Math.cos(t * w1 + p) * w1 * (BL / 2 - 2.2), vz = Math.cos(t * w2 + p * 1.3) * w2 * (BW / 2 - 3.2);
           cars[i].position.set(x, 0, z); cars[i].rotation.y = -Math.atan2(vz, vx);
         }
       });

@@ -32,6 +32,20 @@ export class Builder {
     if (geo.index) for (let i = 0; i < geo.index.count; i++) this.idx.push(base + geo.index.getX(i));
     else for (let i = 0; i < p.count; i++) this.idx.push(base + i);
   }
+  // Incrusta una geometría que ya trae sus colores por vértice (p. ej. otra hecha con un Builder)
+  addColored(geo, matrix) {
+    const p = geo.attributes.position, n = geo.attributes.normal, c = geo.attributes.color;
+    _m3.getNormalMatrix(matrix);
+    const base = this.count;
+    for (let i = 0; i < p.count; i++) {
+      _v.fromBufferAttribute(p, i).applyMatrix4(matrix);
+      _n.fromBufferAttribute(n, i).applyMatrix3(_m3).normalize();
+      _c.setRGB(c.getX(i), c.getY(i), c.getZ(i));
+      this.vert(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z, _c);
+    }
+    if (geo.index) for (let i = 0; i < geo.index.count; i++) this.idx.push(base + geo.index.getX(i));
+    else for (let i = 0; i < p.count; i++) this.idx.push(base + i);
+  }
   build() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));

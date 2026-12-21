@@ -137,7 +137,13 @@ function vanTrailer(k, len, color) {
   for (const s of [-1, 1]) k.box(len / 2 - 2.2, 0.6, s * 0.8, 0.15, 0.9, 0.15, '#4a4e52');
   for (const x of [-len / 2 + 1.3, -len / 2 + 2.6, -len / 2 + 3.9]) for (const s of [-1, 1]) k.wheel(x, s * (W / 2 - 0.15));
 }
-function rearGeoOf(k, type, len, color) { if (type === 'trailerVan') vanTrailer(k, len, color); else containerTrailer(k, len, color); }
+// la plataforma vacía (portacontenedor), sin carga
+function flatTrailer(k, len) {
+  k.box(0, 1.15, 0, len + 0.4, 0.25, W - 0.1, '#33373b');
+  for (const s of [-1, 1]) k.box(0, 1.33, s * (W / 2 - 0.2), len + 0.4, 0.12, 0.12, '#3a3d40');
+  for (const xx of [-len / 2 + 1.2, -len / 2 + 2.5, -len / 2 + 3.8]) for (const s of [-1, 1]) k.wheel(xx, s * (W / 2 - 0.15));
+}
+function rearGeoOf(k, type, len, color) { if (type === 'trailerVan') vanTrailer(k, len, color); else if (type === 'flat') flatTrailer(k, len); else containerTrailer(k, len, color); }
 
 function lights(L, x, y = 0.85) {
   const b = new Builder();
@@ -151,11 +157,14 @@ const built = (fn) => { const b = new Builder(); fn(new Kit(b)); return b.build(
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const CABS = { cabover, hood };
 
-export function makeTrailerMesh(type) {
-  const len = KINDS[type] || 12.2;
-  const style = Math.random() < 0.45 ? 'hood' : 'cabover';
-  const cab = pick(CAB);
-  const box = type === 'trailerVan' ? pick(VAN_COLORS) : pick(BOX_COLORS);
+export function makeTrailerMesh(type, fx) {
+  // fx: la pinta fija de un tráiler parqueado (parked.js): { style, cab, kind, box, len }
+  const f = fx && fx.style ? fx : null;
+  const len = f ? f.len : KINDS[type] || 12.2;
+  const style = f ? f.style : Math.random() < 0.45 ? 'hood' : 'cabover';
+  const cab = f ? f.cab : pick(CAB);
+  const box = f ? f.box : type === 'trailerVan' ? pick(VAN_COLORS) : pick(BOX_COLORS);
+  if (f) type = f.kind;
   const g = new THREE.Group();
   const body = new THREE.Mesh(geo(style + cab, () => built((k) => CABS[style](k, cab))), mat);
   body.castShadow = true;
@@ -189,7 +198,7 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 function syncTrailer(v) {
   const rear = v.mesh.userData.rear;
   if (!rear) return;
-  const len = KINDS[v.type] || 12.2, TRAIL = len / 2 - 1.2;
+  const len = v.t.len || KINDS[v.type] || 12.2, TRAIL = len / 2 - 1.2;
   const h = v.heading, fx = Math.cos(h), fz = Math.sin(h);
   const hx = v.pos.x - fx * HITCH, hz = v.pos.z - fz * HITCH;
   let r = v.rear;
@@ -291,6 +300,34 @@ CAR_TYPES.camion = {
 };
 for (const [i, f] of PARKED_CAMION.entries()) {
   CAR_TYPES['camion_p' + i] = { ...CAR_TYPES.camion, make: () => makeCamionMesh(f), parkGeo: () => [camionGeo(...f), mat], paint: f[0] };
+}
+
+// ---------- los tráileres parqueados en los patios y en la fila de la entrada del puerto (parked.js) ----------
+// Cada uno con su pinta fija (cabezal, color y carga), para que el de lejos y el de cerca sean el mismo. Se toman y se
+// manejan como los que andan por la Perimetral. group: la clase de puesto que llenan (rig_box, rig_box20, rig_van, rig_flat).
+const PARKED_RIG = [
+  ['hood', '#c0392b', 'box', '#2f5f8f'], ['cabover', '#f4f4f0', 'box', '#b3392e'], ['hood', '#1f5fae', 'box', '#e0a526'],
+  ['cabover', '#2c3e50', 'box', '#3f7d4f'], ['hood', '#e67e22', 'box', '#8a8f94'], ['cabover', '#27ae60', 'box', '#1f7a8c'],
+  ['hood', '#f2c230', 'box20', '#c7652a'], ['cabover', '#7f8c8d', 'box20', '#4b4f8a'],
+  ['hood', '#e8e8e2', 'van', '#f2f2ee'], ['cabover', '#8e1b1b', 'van', '#d8dcdf'],
+  ['hood', '#2c3e50', 'flat', null], ['cabover', '#f4f4f0', 'flat', null],
+];
+const RIG_KIND = { box: ['trailer40', 12.2], box20: ['trailer20', 6.1], van: ['trailerVan', 13.2], flat: ['flat', 12.2] };
+for (const [i, [style, cab, load, box]] of PARKED_RIG.entries()) {
+  const [kind, len] = RIG_KIND[load], fx = { style, cab, kind, box, len };
+  const base = CAR_TYPES[kind === 'flat' ? 'trailer40' : kind];
+  // la planta completa, recta: el cabezal y la plataforma detrás (para el dibujo de lejos)
+  const parkGeo = () => [geo('rigP' + i, () => built((k) => {
+    CABS[style](k, cab);
+    const kr = new Kit(k.b, new THREE.Matrix4().makeTranslation(-HITCH - (len / 2 - 1.2), 0, 0));
+    rearGeoOf(kr, kind, len, box);
+  })), mat];
+  CAR_TYPES['rig_p' + i] = {
+    ...base, H: kind === 'flat' ? 3.6 : base.H, len, group: 'rig_' + load, paint: cab, big: true,
+    rearCircles: len > 9 ? [-4.6, -1.5, 1.6, 4.6] : [-1.6, 1.6],
+    pl: LC / 2 + HITCH + len - 1.2, po: (LC / 2 - (HITCH + len - 1.2)) / 2,
+    make: () => makeTrailerMesh(kind, fx), parkGeo,
+  };
 }
 
 // ---------- estacionados (para los patios y la fila de la entrada del puerto) ----------

@@ -136,6 +136,49 @@ ok(sc.v && sc.v.type.startsWith('camion_p') && sc.v.t.cargo, `el camión es de v
   for (let i = 0; i < 3; i++) p0.update(0.35, player);
 }
 ok([sp, sm, sc].every((s) => s.v && s.v.driver === null && traffic.vehicles.includes(s.v)), 'los tres están sin chofer en el tráfico');
+// los que eran adorno: tráileres del puerto, articulados de la Metrovía, circo, chocones, motos, mixers y volquetas
+{
+  const KIND = [['rig_box', 'rig_p'], ['rig_box20', 'rig_p'], ['rig_van', 'rig_p'], ['rig_flat', 'rig_p'], ['metro_p', 'metro_p'],
+    ['circo_semi', 'circo_semi_'], ['circo_casa', 'circo_casa_'], ['chocon', 'chocon_'], ['moto', 'moto_'], ['mixer', 'mixer_'], ['volqueta', 'volqueta_']];
+  const bX = new Builder(), got = [];
+  KIND.forEach(([type], i) => got.push(parkSlot(9000 + i * 40, 9000, 0, { owner: bX, type })));
+  ok(got.every(Boolean), 'se anotan tráileres, articulados, camiones del circo, chocones, motos, mixers y volquetas');
+  { const c2 = parkSlot(9000 + 7 * 40, 9001.8, 0, { type: 'chocon' }); ok(c2 && c2 !== got[7], 'dos chocones lado a lado caben'); }
+  { const m2 = parkSlot(9000 + 8 * 40, 9001.2, 0, { type: 'moto' }); ok(m2 && m2 !== got[8], 'dos motos a 1,2 m caben'); }
+  ok(parkSlot(9000 - 5, 9000, 0) === null, 'un carro sobre el remolque del tráiler no cabe');
+  bX.build();
+  for (const [type, pre] of KIND) {
+    const groupTypes = Object.keys(CAR_TYPES).filter((k) => CAR_TYPES[k].group === type);
+    ok(groupTypes.length > 0 && groupTypes.every((k) => k.startsWith(pre)), `${type}: ${groupTypes.length} variantes`);
+    for (const k of groupTypes) {
+      const [g] = CAR_TYPES[k].parkGeo();
+      const tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      if (!(tri > 0 && tri < 4000)) fail(`${k}: la carrocería de lejos tiene ${tri} triángulos`);
+    }
+  }
+  KIND.forEach(([type, pre], i) => {
+    const s = got[i];
+    player.pos.x = s.x + 3; player.pos.z = s.z + 4;
+    for (let j = 0; j < 3; j++) p0.update(0.35, player);
+    const v = s.v;
+    ok(v && v.type.startsWith(pre) && v.driver === null && traffic.vehicles.includes(v), `${type} es de verdad (${v && v.type})`);
+    if (!v) return;
+    if (!Number.isFinite(v.pos.x + v.pos.z + v.y + v.heading)) fail(`${type} con NaN`);
+    if (v.t.trailer || v.t.art) {
+      v.sync();
+      ok(v.mesh.userData.rear && v.rear && Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z) > 3, `${type}: el remolque va detrás (${v.rear && Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z).toFixed(1)} m)`);
+    }
+    if (type === 'moto') {
+      const r = v.mesh.userData.rider;
+      v.driver = 'player'; v.sync();
+      const on = r ? r.visible : true;
+      v.driver = null; v.sync();
+      ok(on && (!r || !r.visible), 'la moto lleva a alguien solo cuando la manejan');
+    }
+  });
+  player.pos.x = 300; player.pos.z = 300;
+  for (let j = 0; j < 3; j++) p0.update(0.35, player);
+}
 { const [g] = CAR_TYPES[tpC].parkGeo(); console.log(`camión de media distancia: ${(g.index ? g.index.count : g.attributes.position.count) / 3} triángulos`); }
 let maxT = 0, sum = 0;
 for (const t of parkedTypes(18)) { const g = parkedBodyGeo(t); const tri = (g.index ? g.index.count : g.attributes.position.count) / 3; maxT = Math.max(maxT, tri); sum += tri; }

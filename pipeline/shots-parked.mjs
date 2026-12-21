@@ -154,6 +154,53 @@ for (const size of ['pc', 'tel']) {
     }, [s.x, s.z]);
     check(size, `${name}: se sube al ${pre}`, e.inside, JSON.stringify(e));
   }
+  // los que eran adorno: tráileres del puerto, articulados del 25 de Julio, circo, chocones, motos, mixers y volquetas.
+  // En cada uno: se busca el puesto, se sube, lo maneja unos metros (adelante o en reversa), revisa el puesto vacío y se baja.
+  const props = await page.evaluate((tel) => {
+    const P = window.__gye.landmarks.pos, pick = (...k) => { for (const x of k) if (P[x]) return P[x]; return null; };
+    const all = [['puerto', 'rig_', pick('contecon', 'fertisa', 'puertomaritimo', 'puerto')], ['terminal25', 'metro_p', pick('terminal25')],
+      ['circo', 'circo_', pick('circo')], ['chocones', 'chocon', pick('circo')], ['cangrejales', 'moto', pick('cangrejales')],
+      ['holcim', 'mixer', pick('holcim')], ['cantera', 'volqueta', pick('huayco', 'sanantonio', 'canteraholcim')]];
+    return all.filter((e) => e[2] && (!tel || ['rig_', 'metro_p', 'moto'].includes(e[1])));
+  }, tel);
+  note(size, 'lugares con vehículos que eran adorno', props.map((e) => e[0]).join(', '));
+  for (const [name, pre, at] of props) {
+    await goTo(page, at[0], at[1]);
+    await waitFor(page, ([pre, x, z]) => !!window.__gye.parked.findType(pre, x, z, 900), 45000, [pre, at[0], at[1]]);
+    const s = await page.evaluate(([pre, x, z]) => window.__gye.parked.findType(pre, x, z, 900), [pre, at[0], at[1]]);
+    if (!s) { check(size, `${name}: tiene puestos de ${pre}`, false, 'no se encontró ninguno a 900 m'); continue; }
+    await goTo(page, s.x - Math.sin(s.a) * 6, s.z + Math.cos(s.a) * 6);
+    await waitFor(page, ([x, z]) => window.__gye.traffic.vehicles.some((v) => v.parkSlot && Math.hypot(v.pos.x - x, v.pos.z - z) < 0.5), 20000, [s.x, s.z]);
+    const r = await page.evaluate(([x, z]) => {
+      const g = window.__gye, P = g.player, v = g.traffic.vehicles.find((w) => w.parkSlot && Math.hypot(w.pos.x - x, w.pos.z - z) < 0.5);
+      if (!v) return { real: false, slot: g.parked.findType('', x, z, 3) };
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+      P.pos.x = v.pos.x + fz * (v.t.W / 2 + 1); P.pos.z = v.pos.z - fx * (v.t.W / 2 + 1);
+      P.toggleCar();
+      window.__slot = v.parkSlot || P.vehicle && P.vehicle.parkSlot;
+      window.__start = [v.pos.x, v.pos.z];
+      return { real: true, type: v.type, inside: P.vehicle === v, L: v.t.L, rear: !!v.mesh.userData.rear };
+    }, [s.x, s.z]);
+    check(size, `${name}: el ${pre} es de verdad y se sube`, r.real && r.inside && r.type.startsWith(pre === 'rig_' ? 'rig_p' : pre), JSON.stringify(r));
+    if (!tel || name === 'puerto') fs.writeFileSync(`${out}/${size}-${name}-cerca.png`, await shot(page, [s.x, s.z], 7, (r.L || 5) + 12, 1));
+    if (!r.inside) { await page.evaluate(() => { const g = window.__gye; if (g.player.vehicle) g.player.toggleCar(); }); continue; }
+    const moved = () => page.evaluate(() => { const v = window.__gye.player.vehicle, s = window.__start; return v ? Math.hypot(v.pos.x - s[0], v.pos.z - s[1]) : 0; });
+    for (const key of ['KeyW', 'KeyS']) {
+      await page.keyboard.down(key);
+      for (let t = 0; t < 25 && (await moved()) < 4; t++) await page.waitForTimeout(1000);
+      await page.keyboard.up(key);
+      if ((await moved()) >= 4) break;
+    }
+    await page.waitForTimeout(1200);
+    const m = await page.evaluate(() => {
+      const g = window.__gye, v = g.player.vehicle, s = window.__slot, a = window.__start;
+      return { moved: v ? Math.hypot(v.pos.x - a[0], v.pos.z - a[1]) : 0, slotSt: s && s.st, stillParked: !!(v && v.parkSlot), nan: v ? !Number.isFinite(v.pos.x + v.pos.z + v.y) : false };
+    });
+    check(size, `${name}: el ${pre} se maneja`, m.moved > 3 && !m.nan, `se movió ${m.moved.toFixed(1)} m`);
+    check(size, `${name}: su puesto queda vacío`, m.slotSt === 2 && !m.stillParked, JSON.stringify(m));
+    fs.writeFileSync(`${out}/${size}-${name}-manejando.png`, await page.screenshot());
+    await page.evaluate(() => { const g = window.__gye, v = g.player.vehicle; if (v) { v.vel.x = v.vel.z = 0; g.player.toggleCar(); } });
+  }
   // de vuelta en el parqueo de Sauces 9: los puestos vuelven a llenarse
   await goTo(page, -1197, -6566);
   await page.waitForTimeout(1500);

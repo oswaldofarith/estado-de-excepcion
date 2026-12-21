@@ -14,6 +14,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { NIGHT, poolMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { nearestEdge } from './graph.js';
+import { parkSlot } from './parked.js';
 import { hash, rng, FONTS, handText, icon, weather, person, tinted, SHIRTS, SKINS } from './barrio.js';
 
 // ---------------- dónde queda ----------------
@@ -280,7 +281,6 @@ const PLASTIC = ['#f1f1ee', '#f1f1ee', '#c8102e', '#1f6fb2', '#2b9348', '#f2c230
 const CLOTH = ['#ffffff', '#e63946', '#457b9d', '#f4a261', '#2a9d8f', '#ffd166'];
 const FOCO = ['#ff3b3b', '#ffd23f', '#3bceac', '#4d96ff', '#ff5ec4', '#fff3b0', '#9b5de5'];
 const NEON = ['#ff2e88', '#2ee6ff', '#7cff4f', '#ffb000', '#b04dff', '#ff4040'];
-const MOTO = ['#c1121f', '#1d3557', '#111111', '#e9ecef', '#2b9348', '#f77f00', '#5a189a'];
 
 // cara (triángulo o cuadrilátero) con normal propia, mirando hacia "out"
 function face(b, pts, col, out) {
@@ -416,18 +416,6 @@ function table(env, x, z, ry, plastic, full, food, seats4) {
     if (full) out.push({ x: cx, y: y0, z: cz, ry: fr });
   }
   return out;
-}
-
-// moto parqueada (de frente a la calle)
-function moto(deco, x, y, z, ry, col) {
-  const c = Math.cos(ry), s = Math.sin(ry);
-  const L = (a) => [x + a * c, z - a * s];
-  for (const a of [-0.62, 0.62]) { const [wx, wz] = L(a); deco.addGeometry(PRIM.cyl8, M(wx, y + 0.31, wz, 0.6, 0.12, 0.6, ry, Math.PI / 2), '#151515'); }
-  let [bx, bz] = L(0); deco.addGeometry(PRIM.box, M(bx, y + 0.55, bz, 1.0, 0.28, 0.24, ry), col);
-  [bx, bz] = L(0.25); deco.addGeometry(PRIM.box, M(bx, y + 0.78, bz, 0.42, 0.2, 0.3, ry), col);
-  [bx, bz] = L(-0.25); deco.addGeometry(PRIM.box, M(bx, y + 0.78, bz, 0.55, 0.1, 0.28, ry), '#1d1d1d');
-  [bx, bz] = L(0.58); deco.addGeometry(PRIM.box, M(bx, y + 0.72, bz, 0.08, 0.6, 0.08, ry, 0, -0.35), '#9aa0a6');
-  [bx, bz] = L(0.66); deco.addGeometry(PRIM.box, M(bx, y + 1.02, bz, 0.06, 0.05, 0.7, ry), '#2b2b2b');
 }
 
 // cangrejo gigante de fibra de vidrio sobre la cubierta
@@ -589,7 +577,8 @@ export function buildStrip(d, box, env0 = {}) {
       for (let k = 0; k < n; k++) {
         const z = st.z0 + 0.9 + k * ((STALL - 1.8) / Math.max(1, n - 1));
         const [x, zz] = at(z, 4.9), f = frame(z, {});
-        moto(ground, x, G(x, zz) + 0.12, zz, Math.atan2(f.nz, -f.nx) + (hash(z, k, 852) - 0.5) * 0.25, MOTO[Math.floor(hash(z, k, 853) * MOTO.length)]);
+        // una moto de verdad (propcars.js): se toma con E y se maneja (adelante = -ry, como en el decorado)
+        parkSlot(x, zz, -(Math.atan2(f.nz, -f.nx) + (hash(z, k, 852) - 0.5) * 0.25), { owner: ground, type: 'moto' });
         stats.motos++;
       }
     }

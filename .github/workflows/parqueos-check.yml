@@ -27,6 +27,13 @@ jobs:
       - run: npm ci
       - name: Carros parqueados en Node
         run: node pipeline/smoke-parked.mjs | tee smoke-parked.txt
+      - name: Otras pruebas de los lugares que cambiaron (puerto, Metrovía, circo, cangrejales, Vía a la Costa, tráfico)
+        run: |
+          fail=0
+          for t in smoke smoke-cars smoke-drive smoke-police smoke-fire smoke-metro smoke-circo smoke-cangrejales smoke-costa2 smoke-trinitaria; do
+            if [ -f pipeline/$t.mjs ]; then echo "::group::$t"; node pipeline/$t.mjs > $t.txt 2>&1 || { echo "FALLA $t"; fail=1; }; tail -25 $t.txt; echo "::endgroup::"; fi
+          done
+          exit $fail
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
@@ -39,7 +46,7 @@ jobs:
         if: always()
         run: |
           mkdir -p capturas
-          cp smoke-parked.txt capturas/ 2>/dev/null || true
+          cp smoke*.txt capturas/ 2>/dev/null || true
           cd capturas
           git init -q -b capturas-parqueos
           git config user.name "github-actions[bot]"

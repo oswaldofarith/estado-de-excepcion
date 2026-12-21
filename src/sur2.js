@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism } from './geom.js';
 import { glowMat } from './fx.js';
+import { parkSlot } from './parked.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { rng, obx, frame, line, tree, palm, bench, lamp, parkedCar, truck, figure, flag, GABLE, VAULT } from './sur.js';
 
@@ -13,22 +14,6 @@ const TAU = Math.PI * 2;
 const CARS = ['#c8423b', '#f4f4f0', '#2b2f33', '#7d868c', '#2f6db5', '#e0b23a', '#9aa3a8'];
 const glassMat = new THREE.MeshLambertMaterial({ color: '#7fb2cf', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
 
-// bus articulado de la Metrovía (dos cuerpos y el fuelle), base en y, mira hacia a
-function artic(b, gl, x, z, a, col = '#c63d33') {
-  const ca = Math.cos(a), sa = Math.sin(a);
-  for (const [u, l] of [[-4.6, 9.6], [6.0, 10.2]]) {
-    const px = x + ca * u, pz = z + sa * u;
-    obx(b, px, 0.45, pz, l, 2.7, 2.55, a, col);
-    obx(b, px, 1.55, pz, l - 0.6, 0.95, 2.6, a, '#24323d'); // ventanas
-    obx(b, px, 0.45, pz, l + 0.02, 0.35, 2.58, a, '#f4f4f0'); // franja baja
-    obx(b, px, 3.15, pz, l * 0.5, 0.3, 1.6, a, '#d7dadc'); // equipos del techo
-    for (const uu of [-l / 2 + 1.6, l / 2 - 1.8]) for (const v of [-1.2, 1.2]) b.addGeometry(PRIM.cyl8, M(px + uu * ca - v * sa, 0.5, pz + uu * sa + v * ca, 1, 0.38, 1, -a, 0, Math.PI / 2), '#202020');
-  }
-  obx(b, x + ca * 0.7, 0.55, z + sa * 0.7, 1.3, 2.5, 2.4, a, '#3a3f44'); // fuelle
-  const fx = x + ca * 11.1, fz = z + sa * 11.1;
-  obx(gl, fx, 0.9, fz, 0.1, 0.35, 2.0, a, '#fff6d8'); // faros
-  obx(gl, fx, 2.75, fz, 0.1, 0.35, 1.6, a, '#ffb347'); // letrero de ruta
-}
 // persona de pie (gente en la fila, sin detalle)
 function person(b, x, z, a, R) {
   const C = ['#d0342c', '#2f6db5', '#f2c230', '#3bb273', '#f4f4f0', '#6b4c8a', '#2b2f33'];
@@ -289,12 +274,12 @@ export class Sur2 {
     }
     // carriles: líneas blancas y buses articulados detenidos junto a los andenes
     for (const v of [-D * 0.45, -D * 0.15, D * 0.15, D * 0.45]) line(f, b, pu0, v, pu1, v, 0.06, '#f4f4f0', 0.18);
-    const COLS = ['#c63d33', '#c63d33', '#2f7bbf', '#3a9a5b'];
-    let k = 0;
     for (const v of lanes) for (const s of [-1, 1]) {
       if (R() < 0.3) continue;
       const u = pu0 + 16 + R() * (pl - 40), [x, z] = f.F(u, v + s * (PW / 2 + 1.7));
-      artic(b, gl, x, z, f.a + (s > 0 ? 0 : Math.PI), COLS[k++ % COLS.length]);
+      // un articulado de verdad (parked.js), que se puede tomar y manejar; el punto anotado es el cuerpo delantero
+      const a = f.a + (s > 0 ? 0 : Math.PI);
+      parkSlot(x + Math.cos(a) * 5.3, z + Math.sin(a) * 5.3, a, { owner: b, type: 'metro_p' });
     }
     // edificio de boletería y torniquetes en el extremo, con el vestíbulo de vidrio
     const bu0 = -L / 2 + 3, bu1 = -L / 2 + 31, bv0 = -D / 2 + 8, bv1 = D / 2 - 10;

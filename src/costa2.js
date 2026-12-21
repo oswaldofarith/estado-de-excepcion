@@ -9,6 +9,7 @@
 // arma al acercarse y se libera al alejarse; los muros, los silos y las columnas son sólidos desde el inicio.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
+import { parkSlot } from './parked.js';
 import { heightAt } from './terrain.js';
 import { Aurora } from './aurora.js';
 import { cen, obx, frame, palm, twoSided } from './oeste.js';
@@ -230,12 +231,10 @@ export class Costa2 {
     // el despacho: galpón con los camiones de cemento esperando
     box(60, 80, y0, 64, 12, 30, '#d1cdc3');
     box(60, 80, y0 + 12, 66, 1, 32, '#7d8a96');
+    // los mixers son de verdad (propcars.js): se toman con E y se manejan; la cabina mira hacia -v
     for (let k = 0; k < 4; k++) {
-      const u = 36 + k * 15, v = 104;
-      box(u, v, y0 + 0.6, 2.5, 2.8, 2.5, '#2f5d8a'); // cabina
-      const [x, z] = at(u, v + 6.5);
-      b.addGeometry(PRIM.cyl12, M(x, y0 + 2.6, z, 2.4, 9, 2.4, -a, Math.PI / 2), '#e9e7e1'); // la tolva
-      box(u, v + 5, y0 + 0.4, 2.4, 0.8, 12, DARK);
+      const u = 36 + k * 15, v = 104, [x, z] = at(u, v + 5), [fx, fz] = at(u, v);
+      parkSlot(x, z, Math.atan2(fz - z, fx - x), { owner: b, type: 'mixer' });
     }
     // las bandas: del lado de la cantera (cerro arriba) a la torre, y del horno al domo
     const belt = (u0, v0, h0, u1, v1, h1) => {
@@ -298,12 +297,8 @@ export class Costa2 {
     const [qx, qz] = Q.mouth || Q.c;
     const dx = Q.c[0] - qx, dz = Q.c[1] - qz, dl = Math.hypot(dx, dz) || 1, ux = dx / dl, uz = dz / dl;
     const ang = Math.atan2(uz, ux);
-    const truck = (x, z, a) => {
-      const y = heightAt(x, z), c = Math.cos(a), s = Math.sin(a);
-      obx(b, x + c * 2.6, y + 0.9, z + s * 2.6, 2.4, 2.2, 2.8, a, '#e3b21b'); // cabina
-      obx(b, x - c * 1.2, y + 1.1, z - s * 1.2, 5.6, 2.4, 3.2, a, '#d9a514'); // tolva
-      obx(b, x, y, z, 7.4, 1.1, 2.6, a, '#3a3a3a');
-    };
+    // las volquetas son de verdad (propcars.js): se toman con E y se manejan
+    const truck = (x, z, a) => { parkSlot(x, z, a, { owner: b, type: 'volqueta' }); };
     for (let k = 0; k < 3; k++) {
       const t = 30 + R() * Math.min(dl * 0.8, 260), off = (R() - 0.5) * 60;
       const x = qx + ux * t - uz * off, z = qz + uz * t + ux * off;

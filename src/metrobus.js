@@ -20,6 +20,9 @@ const BLUE = { body: '#1f5fae', band: '#153f78', stripe: '#f2f4f3', glass: '#1c2
 export const TRUNK_COLORS = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a', S8: '#7cc242' };
 const NEW = (c) => ({ body: '#f4f6f6', band: c, stripe: c, glass: '#18222c', roof: '#dde2e5', door: '#33414d', bumper: '#262b31', sign: '#ffb627' });
 
+// los articulados detenidos en los andenes de la Terminal 25 de Julio (parked.js): rojos, azules y verdes
+const ART = (body, band) => ({ ...BLUE, body, band });
+const PARKED_COLS = [ART('#c63d33', '#8e2620'), ART('#1f5fae', '#153f78'), ART('#2f7bbf', '#1f5a8f'), ART('#3a9a5b', '#25693c')];
 const matBus = new THREE.MeshLambertMaterial({ vertexColors: true });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 
@@ -86,9 +89,10 @@ const GEO = new Map();
 function geos(key) {
   let g = GEO.get(key);
   if (g) return g;
-  if (key === 'metro') {
+  if (key === 'metro' || key.startsWith('metro_p')) {
+    const COL = key === 'metro' ? BLUE : PARKED_COLS[+key.slice(7)];
     g = {
-      front: unit(LF, 'front', BLUE, H), rear: unit(LR, 'rear', BLUE, H),
+      front: unit(LF, 'front', COL, H), rear: unit(LR, 'rear', COL, H),
       head: lights(LF, 1), tail: lights(LR, -1), beam: beamGeo(LF),
       shF: new THREE.PlaneGeometry(LF * 1.04, W * 1.1).rotateX(-Math.PI / 2),
       shR: new THREE.PlaneGeometry(LR * 1.06 + GAP * 2, W * 1.1).rotateX(-Math.PI / 2).translate(GAP * 0.8, 0, 0),
@@ -183,6 +187,24 @@ CAR_TYPES.metro = {
   L: LF, W, H, max: 22, acc: 5, grip: 7, turn: 1.0, mass: 5,
   make: makeMetroMesh, onSync: syncRear, circles: [-3.9, -1.3, 1.3, 3.9], art: true,
 };
+// parqueados: el bus entero recto, para el dibujo de lejos (parked.js); se toman y se manejan como el articulado azul
+for (const [i, c] of PARKED_COLS.entries()) {
+  const id = 'metro_p' + i;
+  CAR_TYPES[id] = {
+    ...CAR_TYPES.metro, group: 'metro_p', paint: c.body, big: true, make: () => makeMetroMesh(id),
+    pl: LF + GAP * 2 + LR, po: -(GAP * 2 + LR) / 2,
+    parkGeo: () => {
+      let g = GEO.get(id + 'park');
+      if (!g) {
+        const G = geos(id), b = new Builder();
+        b.addColored(G.front, new THREE.Matrix4());
+        b.addColored(G.rear, new THREE.Matrix4().makeTranslation(-(LF / 2 + GAP * 2 + LR / 2), 0, 0));
+        GEO.set(id + 'park', (g = b.build()));
+      }
+      return [g, matBus];
+    },
+  };
+}
 for (const ref of Object.keys(TRUNK_COLORS)) {
   CAR_TYPES['metro2_' + ref] = {
     L: L2, W, H: H2, max: 22, acc: 5.5, grip: 7, turn: 1.0, mass: 4.5,

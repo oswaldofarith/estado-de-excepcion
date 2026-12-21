@@ -16,6 +16,9 @@ import { CAR_TYPES } from './actors.js';
 import { parkedTypes, parkedBodyGeo } from './carmodels.js';
 import { matCar } from './carpaint.js';
 import { Builder, PRIM, M } from './geom.js';
+import './propcars.js'; // registra los tipos de circo, chocones, motos, mixers y volquetas
+import './trailer.js'; // registra los tráileres parqueados (rig_p*)
+import './metrobus.js'; // registra los articulados parqueados (metro_p*)
 
 // ---------- los puestos, anotados por el decorado ----------
 const CELL = 48;
@@ -26,23 +29,32 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 
 // el tamaño de cada clase de puesto (medio largo, medio ancho): los carros de siempre, los patrulleros del
 // cuartel, las camionetas militares de las cárceles y los camiones con cajón de los mercados y las bodegas
-const SIZE = { car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], camion: [4.8, 1.3], bus: [6.0, 1.3] };
+// (y, en los que tienen remolque o cuerpo trasero, cuánto se corre el centro hacia atrás desde el punto anotado)
+const SIZE = {
+  car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], camion: [4.8, 1.3], bus: [6.0, 1.3],
+  // los tráileres del puerto (el punto es el cabezal; el contenedor va detrás), el articulado de la Metrovía
+  rig_box: [8.0, 1.3, -4.8], rig_flat: [8.0, 1.3, -4.8], rig_van: [8.5, 1.3, -5.3], rig_box20: [4.95, 1.3, -1.75],
+  metro_p: [9.75, 1.3, -3.95],
+  // el circo, los carros chocones, las motos de los cangrejales, los mixers de Holcim y las volquetas de las canteras
+  circo_semi: [6.5, 1.3], circo_casa: [4.0, 1.25], chocon: [1.15, 0.8], moto: [1.0, 0.4], mixer: [6.2, 1.25], volqueta: [3.9, 1.6],
+};
 // un carro parqueado en (x, z) mirando hacia a (adelante = (cos a, sin a)); show: solo se ve (vitrinas, detrás de vidrio);
 // type: qué vehículo es (sin type, un carro de la calle; 'pol' un patrullero, 'mil_poer', 'camion', 'bus')
 export function parkSlot(x, z, a, opt = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(a)) return null;
-  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), [hl, hw] = SIZE[opt.type] || SIZE.car;
+  const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), [hl, hw, off = 0] = SIZE[opt.type] || SIZE.car;
+  const ox = Math.cos(a) * off, oz = Math.sin(a) * off, same = Math.min(2.3, hw * 2.2);
   // el mismo puesto se vuelve a anotar cuando el decorado se arma otra vez; y dos carros encimados no caben
   // (antes, las cajas podían cruzarse; dos carros de verdad encimados se empujarían al aparecer)
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const c = cells.get(cellKey(cx + i, cz + j));
-    if (c) for (const s of c) if (Math.abs(s.x - x) < 2.3 && Math.abs(s.z - z) < 2.3 && Math.hypot(s.x - x, s.z - z) < 2.3) { if (opt.owner) own(opt.owner, s); return s; }
+    if (c) for (const s of c) if (Math.abs(s.x - x) < 2.3 && Math.abs(s.z - z) < 2.3 && Math.hypot(s.x - x, s.z - z) < Math.min(same, s.hw * 2.2)) { if (opt.owner) own(opt.owner, s); return s; }
   }
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const c = cells.get(cellKey(cx + i, cz + j));
-    if (c) for (const s of c) if (Math.abs(s.x - x) < 11 && Math.abs(s.z - z) < 11 && overlap(x, z, a, hl, hw, s.x, s.z, s.a, s.hl, s.hw)) return null;
+    if (c) for (const s of c) if (Math.abs(s.x - x) < 22 && Math.abs(s.z - z) < 22 && overlap(x + ox, z + oz, a, hl, hw, s.x + s.ox, s.z + s.oz, s.a, s.hl, s.hw)) return null;
   }
-  const s = { x, z, a, hl, hw, type: opt.type || null, h: hash(x, z), y: null, show: !!opt.show, st: 0, v: null, owned: false, live: 0 };
+  const s = { x, z, a, hl, hw, ox, oz, type: opt.type || null, h: hash(x, z), y: null, show: !!opt.show, st: 0, v: null, owned: false, live: 0 };
   const k = cellKey(cx, cz);
   let c = cells.get(k);
   if (!c) cells.set(k, (c = []));
@@ -101,6 +113,7 @@ const AVAIL = 0, REAL = 1, GONE = 2;
 const POL = ['pol_sportage', 'pol_cerato', 'pol_tasman', 'pol_z9'];
 const BUS = [0, 1, 2, 3, 4].map((i) => 'bus_p' + i); // actors.js: el bus, cada uno con su color fijo
 const CAMION = [0, 1, 2, 3, 4, 5].map((i) => 'camion_p' + i); // trailer.js: el camión con cajón, cada uno con su pinta fija
+const GROUPS = new Map();
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 const boxMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -173,7 +186,10 @@ export class Parked {
     if (s.type === 'pol') return pick(POL);
     if (s.type === 'camion') return pick(CAMION) in CAR_TYPES ? pick(CAMION) : 'camion';
     if (s.type === 'bus') return pick(BUS);
-    return s.type;
+    // las demás clases: los tipos de vehículo que dicen pertenecer a ella (group), cada puesto con el suyo
+    let g = GROUPS.get(s.type);
+    if (!g || !g.length) GROUPS.set(s.type, (g = Object.keys(CAR_TYPES).filter((k) => CAR_TYPES[k].group === s.type)));
+    return g.length ? pick(g) : s.type;
   }
   // el puesto de una clase (type empieza con pre) más cercano a (x, z), para las pruebas
   findType(pre, x, z, r) {
@@ -306,14 +322,16 @@ export class Parked {
           this.models.set(tp, pool);
         }
       }
+      // los de remolque o cuerpo trasero: la sombra y la caja cubren todo el largo (pl), corridas hacia atrás (po)
+      const PL = t.pl || t.L, PO = t.po || 0, sx = s.x + Math.cos(s.a) * PO, sz = s.z + Math.sin(s.a) * PO;
       if (pool) {
         _m.compose(_p.set(s.x, y, s.z), _q, _s.set(1, 1, 1));
         pool.push(_m);
-        _m.compose(_p.set(s.x, y + 0.16, s.z), _q, _s.set(t.L * 1.04, 1, t.W * 1.08));
+        _m.compose(_p.set(sx, y + 0.16, sz), _q, _s.set(PL * 1.04, 1, t.W * 1.08));
         this.shadows.push(_m);
         mid++; st.mid++;
       } else {
-        _m.compose(_p.set(s.x, y, s.z), _q, _s.set(t.L / 4.3, Math.min(t.big ? 2.4 : 1.15, t.H / 1.45), t.W / 1.8));
+        _m.compose(_p.set(sx, y, sz), _q, _s.set(PL / 4.3, Math.min(t.big ? 2.4 : 1.15, t.H / 1.45), t.W / 1.8));
         this.boxes.push(_m, _c.set(t.paint));
         st.box++;
       }
