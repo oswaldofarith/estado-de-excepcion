@@ -3,24 +3,24 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { OVERPASS } from './config.mjs';
 
-// La Vía a la Costa del km 8 al peaje de Chongón: urbanizaciones, Puerto Hondo, Cerro Blanco, canteras, Holcim
-// e industrias del camino.
-const box = '-2.2700,-80.1300,-2.1300,-79.9800';
+// Límites del mapa al noreste: la vía a Samborondón del km 10 a la cabecera cantonal, la vía a Salitre hasta Málaga,
+// el peaje y el Puente Alterno Norte (PAN).
+const box = '-2.0900,-79.9300,-1.8800,-79.6800';
 const query = `[out:json][timeout:240];
 (
   nwr["barrier"="toll_booth"](${box});
-  way["highway"~"^(motorway|trunk|primary|secondary|motorway_link|trunk_link)$"](${box});
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link)$"](${box});
+  way["bridge"]["highway"](${box});
   node["highway"="motorway_junction"](${box});
-  nwr["landuse"~"^(industrial|quarry|residential|commercial|retail|cemetery|landfill)$"](${box});
-  nwr["man_made"~"^(works|pier|tower|silo|chimney|storage_tank)$"](${box});
-  nwr["industrial"](${box});
+  nwr["landuse"~"^(industrial|residential|commercial|retail|cemetery|farmland)$"]["name"](${box});
   nwr["place"](${box});
   nwr["leisure"]["name"](${box});
-  nwr["boundary"="protected_area"](${box});
   nwr["amenity"]["name"](${box});
+  nwr["shop"]["name"](${box});
   nwr["building"]["name"](${box});
-  nwr["name"~"Holcim|Hondo|Chong|Cerro Blanco|Cantera|Calizas|Urbanizaci|Ciudadela|Club|Terra|Colinas|Valle|Costa|Salado|Pac[ií]fic|Sol|Mar",i](${box});
-  nwr["natural"~"^(peak|water|bay|coastline|wetland)$"](${box});
+  nwr["name"~"M[aá]laga|Peaje|PAN|Alterno|Puente|Salitre|Samborond|Urbanizaci|Ciudadela|Club|Hacienda|Iglesia|Parque",i](${box});
+  nwr["natural"~"^(water|wetland)$"]["name"](${box});
+  nwr["waterway"="river"](${box});
 );
 out tags center bb;`;
 
