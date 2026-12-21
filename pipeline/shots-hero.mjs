@@ -137,6 +137,7 @@ async function play(size, viewport, phone) {
   await shot(page, `${out}/${size}-juego-quieto.png`);
   await close(page, `${out}/${size}-quieto-frente.png`, 0.5);
   await close(page, `${out}/${size}-quieto-lado.png`, Math.PI / 2);
+  await close(page, `${out}/${size}-tela-cerca.png`, 0.35, 2.6); // la tela, el pelo y la barba de cerca
   if (phone) {
     check(size, 'quieto', st.speed < 0.2 && st.move < 0.1, `v=${st.speed.toFixed(2)}`);
     await shot(page, `${out}/${size}-juego.png`);

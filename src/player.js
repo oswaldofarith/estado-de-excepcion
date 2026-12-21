@@ -1,6 +1,7 @@
 // El jugador: caminar, correr, saltar, subir y bajar de carros.
 import { makeHero, animateHero, heroAction, heroActionLeft, heroStop } from './hero.js';
 import { gente } from './gente.js';
+import { newGaze, pickGaze } from './mirada.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { input } from './input.js';
@@ -217,7 +218,8 @@ export class Player {
       tickSuelo(this.pos.x, this.pos.z);
       this.sync(dt);
       this.synced = true;
-      animateHero(this.mesh, this.speed, dt, turn, groundY);
+      this.gz ??= newGaze();
+      animateHero(this.mesh, this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
     input.inVehicle = !!this.vehicle;

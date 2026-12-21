@@ -7,7 +7,6 @@
 import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
-import { matActor } from './actors.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 
@@ -218,8 +217,79 @@ function buildGeometry() {
   for (let i = 0; i < n; i++) { si[i * 4] = wA[i]; si[i * 4 + 1] = wB[i]; sw[i * 4] = 1 - wT[i]; sw[i * 4 + 1] = wT[i]; }
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
   geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  // qué tela es cada vértice (por su color): 0 piel, 1 guayabera, 2 pantalón, 3 pelo, 4 barba, 5 zapatos
+  const KIND = [['shirt', 1], ['shirtShade', 1], ['button', 1], ['pants', 2], ['hair', 3], ['fade', 3], ['beard', 4], ['shoes', 5], ['sole', 5]]
+    .map(([k, v]) => [new THREE.Color(C[k]), v]);
+  const ca = geo.attributes.color, cloth = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = ca.getX(i), gg = ca.getY(i), bb = ca.getZ(i);
+    for (const [c, v] of KIND) if (Math.abs(c.r - r) + Math.abs(c.g - gg) + Math.abs(c.b - bb) < 0.004) { cloth[i] = v; break; }
+  }
+  geo.setAttribute('cloth', new THREE.Float32BufferAttribute(cloth, 1));
   return geo;
 }
+
+// Textura de la ropa y el pelo, hecha en el sombreador sobre la posición de reposo de cada vértice (así se
+// queda pegada a la tela al moverse): lino con hebras y las alforzas de la guayabera, sarga del pantalón,
+// mechones del pelo, barba tupida, cuero de los zapatos. De lejos se apaga sola para no titilar.
+const CLOTH_GLSL = /* glsl */ `
+varying vec3 vRest;
+varying float vCloth;
+float hN(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  vec2 o = vec2(0.0, 1.0);
+  #define H(c) fract(sin(dot(i + c, vec3(127.1, 311.7, 74.7))) * 43758.5453)
+  return mix(mix(mix(H(o.xxx), H(o.yxx), f.x), mix(H(o.xyx), H(o.yyx), f.x), f.y),
+             mix(mix(H(o.xxy), H(o.yxy), f.x), mix(H(o.xyy), H(o.yyy), f.x), f.y), f.z);
+  #undef H
+}
+// cuánto se ve un detalle de esa frecuencia a este tamaño en pantalla
+float hAA(float f) { return 1.0 - smoothstep(0.25, 0.6, f * length(fwidth(vRest))); }
+`;
+const CLOTH_APPLY = /* glsl */ `
+{
+  vec3 p = vRest;
+  float k = vCloth, m = 1.0;
+  if (k > 0.5 && k < 1.5) {
+    // lino: hebras gruesas a lo ancho y algo de arruga
+    m += (hN(p * vec3(22.0, 120.0, 22.0)) - 0.5) * 0.12 * hAA(120.0);
+    m += (hN(p * 7.0) - 0.5) * 0.08;
+    // alforzas: dos pares de pliegues a cada lado del pecho, al frente
+    float az = abs(p.z);
+    float pl = max(1.0 - abs(az - 0.075) / 0.006, 0.0) + max(1.0 - abs(az - 0.098) / 0.006, 0.0);
+    float front = smoothstep(0.06, 0.1, p.x) * smoothstep(0.95, 1.02, p.y) * (1.0 - smoothstep(1.42, 1.48, p.y));
+    m -= pl * front * 0.16 * hAA(80.0);
+  } else if (k > 1.5 && k < 2.5) {
+    // sarga: rayitas en diagonal y gastado
+    m += sin((p.y + 0.6 * (p.x + p.z)) * 260.0) * 0.045 * hAA(45.0);
+    m += (hN(p * 11.0) - 0.5) * 0.12;
+  } else if (k > 2.5 && k < 3.5) {
+    // pelo: mechones peinados hacia atrás, más claros arriba
+    m += (hN(p * vec3(30.0, 90.0, 150.0)) - 0.5) * 0.34 * hAA(150.0);
+    m += (hN(p * 160.0) - 0.5) * 0.2 * hAA(160.0);
+    m += smoothstep(1.86, 1.95, p.y) * 0.12;
+  } else if (k > 3.5 && k < 4.5) {
+    // barba tupida: puntos de pelo
+    m += (hN(p * 210.0) - 0.5) * 0.42 * hAA(210.0);
+    m += (hN(p * 40.0) - 0.5) * 0.12;
+  } else if (k > 4.5) {
+    // cuero
+    m += (hN(p * 70.0) - 0.5) * 0.12 * hAA(70.0) + (hN(p * 9.0) - 0.5) * 0.1;
+  } else {
+    // piel: apenas más rosada en mejillas y nudillos, sin manchas
+    m += (hN(p * 6.0) - 0.5) * 0.05;
+  }
+  diffuseColor.rgb *= m;
+}
+`;
+const matHero = new THREE.MeshLambertMaterial({ vertexColors: true });
+matHero.onBeforeCompile = (sh) => {
+  sh.vertexShader = 'attribute float cloth;\nvarying vec3 vRest;\nvarying float vCloth;\n' +
+    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;\nvCloth = cloth;');
+  sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY);
+};
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-1';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
@@ -232,7 +302,7 @@ export function makeHero(opts = {}) {
     return bone;
   });
   BONES.forEach(([, parent], i) => { if (parent >= 0) bones[parent].add(bones[i]); });
-  const mesh = new THREE.SkinnedMesh(heroGeo, matActor);
+  const mesh = new THREE.SkinnedMesh(heroGeo, matHero);
   mesh.add(bones[0]);
   mesh.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(bones));
@@ -241,7 +311,7 @@ export function makeHero(opts = {}) {
   const g = new THREE.Group();
   g.add(mesh);
   const rest = bones.map((bn) => bn.position.clone());
-  g.userData = { hero: true, mesh, bones, rest, phase: 0, move: 0, run: 0, lean: 0, look: 0, t: 0, it: 0,
+  g.userData = { hero: true, mesh, bones, rest, phase: 0, move: 0, run: 0, lean: 0, look: 0, gy: 0, gp: 0, ex: 0, bp: 0, t: 0, it: 0,
     w: [1, 0, 0], act: null, at: 0, arate: 1, aw: 0, ahold: false };
   regPerson(g, (opts.scale || 1.05) * UP); // mismo tamaño que el resto de personas
   return g;
@@ -306,11 +376,12 @@ export function heroActionLeft(g) {
 }
 
 const _q = new THREE.Quaternion(), _qa = new THREE.Quaternion();
-const _ax = new THREE.Vector3(1, 0, 0), _ay = new THREE.Vector3(0, 1, 0);
+const _ax = new THREE.Vector3(1, 0, 0), _ay = new THREE.Vector3(0, 1, 0), _az = new THREE.Vector3(0, 0, 1);
 
 // speed: m/s (como Player.speed); turn: rad/s del rumbo (para inclinarse en las curvas)
 // ground(x, z, ref): altura del piso en el mundo (suelo.js); con ella cada pie pisa lo que tiene debajo
-export function animateHero(g, speed, dt, turn = 0, ground = null) {
+// gaze: punto del mundo que mira (mirada.js) o null
+export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) {
   const u = g.userData, bn = u.bones;
   if (!u.hero) return;
   u.t += dt;
@@ -365,8 +436,35 @@ export function animateHero(g, speed, dt, turn = 0, ground = null) {
   // al doblar, la cabeza mira primero hacia donde va y el pecho la sigue un poco
   const lookWant = Math.max(-0.45, Math.min(0.45, -turn * 0.12)) * (0.4 + 0.6 * mv) * lw;
   u.look += (lookWant - u.look) * Math.min(1, dt * 8);
-  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_ay, u.look));
-  bn[B.chest].quaternion.multiply(_qa.setFromAxisAngle(_ay, u.look * 0.3));
+  // mirar lo que pasa cerca (un carro, alguien): la cabeza gira y el pecho la sigue un poco;
+  // corriendo casi no, y si queda muy atrás no se tuerce
+  let gyw = 0, gpw = 0;
+  if (gaze) {
+    const m = g.matrix.elements, s2 = m[0] * m[0] + m[1] * m[1] + m[2] * m[2] || 1;
+    const dx = gaze.x - m[12], dz = gaze.z - m[14];
+    const lx = (m[0] * dx + m[2] * dz) / s2, lz = (m[8] * dx + m[10] * dz) / s2;
+    const a = Math.atan2(-lz, lx);
+    const k = 1 - smooth((Math.abs(a) - 1.25) / 0.5);
+    gyw = Math.max(-1.15, Math.min(1.15, a)) * k;
+    gpw = Math.max(-0.35, Math.min(0.3, Math.atan2(gaze.y - (m[13] + 1.62 * Math.sqrt(s2)), Math.hypot(dx, dz)))) * k;
+  }
+  const gw = lw * (1 - 0.75 * u.run * mv);
+  u.gy += (gyw * gw - u.gy) * Math.min(1, dt * 3.5);
+  u.gp += (gpw * gw - u.gp) * Math.min(1, dt * 3.5);
+  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_ay, u.look + u.gy * 0.68));
+  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_az, u.gp * 0.8));
+  bn[B.chest].quaternion.multiply(_qa.setFromAxisAngle(_ay, u.look * 0.3 + u.gy * 0.22));
+  bn[B.spine].quaternion.multiply(_qa.setFromAxisAngle(_ay, u.gy * 0.1));
+
+  // respira: el pecho sube y los hombros se abren un poco; después de correr, más hondo y más rápido
+  u.ex += ((u.run * mv > 0.5 ? 1 : 0) - u.ex) * dt * (u.run * mv > 0.5 ? 0.12 : 0.05);
+  u.bp = (u.bp + dt * Math.PI * 2 * (0.27 + 0.33 * u.ex)) % (Math.PI * 2);
+  const br = Math.sin(u.bp) * (1 + 1.6 * u.ex) * (0.35 + 0.65 * (1 - mv)) * lw;
+  bn[B.chest].quaternion.multiply(_q.setFromAxisAngle(_az, 0.016 * br));
+  bn[B.spine].quaternion.multiply(_q.setFromAxisAngle(_az, 0.007 * br));
+  bn[B.head].quaternion.multiply(_q.setFromAxisAngle(_az, -0.014 * br));
+  bn[B.armL].quaternion.premultiply(_q.setFromAxisAngle(_ax, 0.018 * br));
+  bn[B.armR].quaternion.premultiply(_q.setFromAxisAngle(_ax, -0.018 * br));
 
   // pies en el suelo: parado y caminando el pie de apoyo pisa justo; trotando, corriendo y saltando
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde

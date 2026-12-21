@@ -213,6 +213,27 @@ for (const [name, fn, plan, maxSink] of [['piso plano', flat0, walkPlan, 0.02], 
 }
 g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.updateMatrixWorld(true);
 
+// mirar: parado, gira la cabeza hacia lo que mira (a la izquierda, a la derecha) sin torcerse de más,
+// y respira (el pecho se mueve) sin NaN
+{
+  const head = bones[ID.head], fwd = new THREE.Vector3(), q = new THREE.Quaternion();
+  const look = (tgt, secs) => {
+    for (let k = 0; k < secs * 60; k++) { animateHero(g, 0, 1 / 60, 0, null, tgt); g.updateMatrixWorld(true); }
+    head.getWorldQuaternion(q); fwd.set(1, 0, 0).applyQuaternion(q);
+    return Math.atan2(-fwd.z, fwd.x);
+  };
+  const a0 = look(null, 1.5), aL = look({ x: 2, y: 1.7, z: -4 }, 2), aR = look({ x: 2, y: 1.7, z: 4 }, 2), aB = look({ x: -4, y: 1.7, z: 0.2 }, 2);
+  check('mirar: la cabeza gira hacia lo que mira', aL - a0 > 0.5 && a0 - aR > 0.5, `al frente ${a0.toFixed(2)}, izquierda ${aL.toFixed(2)}, derecha ${aR.toFixed(2)}`);
+  check('mirar: algo que queda atrás no lo tuerce', Math.abs(aB - a0) < 0.35, `${aB.toFixed(2)}`);
+  const chest = bones[ID.chest], ys = [];
+  for (let k = 0; k < 360; k++) { animateHero(g, 0, 1 / 60, 0); g.updateMatrixWorld(true); ys.push(world('chest', [0.15, 1.45, 0]).x); }
+  const amp = Math.max(...ys) - Math.min(...ys);
+  check('respira: el pecho se mueve, poco', amp > 0.002 && amp < 0.15 && ys.every(Number.isFinite), `${amp.toFixed(4)}`);
+  const cl = geo.attributes.cloth, cnt = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < cl.count; i++) cnt[cl.getX(i)]++;
+  check('cada parte sabe qué tela es', cnt.every((c) => c > 20), cnt.join(' / '));
+}
+
 // costo: 10.000 cuadros
 const t0 = performance.now();
 for (let k = 0; k < 10000; k++) animateHero(g, (6 + Math.sin(k * 0.01) * 2.5) / SC, 1 / 60, 0.3);
