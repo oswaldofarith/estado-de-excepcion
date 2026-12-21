@@ -8,6 +8,7 @@ jobs:
   foto:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Bajar fotos aéreas (Esri World Imagery) de la zona
         run: |
           mkdir fotos && cd fotos
@@ -17,6 +18,7 @@ jobs:
           get sur    "-79.8350,-2.0950,-79.8100,-2.0700" 2000,2000
           get norte  "-79.8250,-2.0750,-79.8000,-2.0550" 2000,1600
           get costa  "-79.8360,-2.0800,-79.8260,-2.0700" 1600,1600
+          pip install -q pillow && python3 ../pipeline/tmp-busqueda/wayback.py
           ls -la
           git init -q -b foto-nuevosamb
           git config user.name "github-actions[bot]"
