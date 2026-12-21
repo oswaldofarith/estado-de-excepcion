@@ -30,6 +30,9 @@ async function play(size, viewport, phone) {
   if (phone) await page.tap('#play'); else { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('Enter'); }
   await waitFor(page, () => document.getElementById('start').classList.contains('hidden'), 8000);
   await page.waitForTimeout(2500);
+  // con swiftshader el juego va a 2 o 3 cuadros por segundo, y el letrero se escribe
+  // a los 0.3 s de juego (6 cuadros): se espera a que diga algo antes de leerlo
+  await waitFor(page, () => document.getElementById('zone').textContent !== '', 15000);
   const st = await page.evaluate(() => {
     const g = window.__gye, p = g.player, c = g.ownCar;
     const h = g.police.posts.find((q) => q.k === 'upc' && q.n === 'Sauces 9');
