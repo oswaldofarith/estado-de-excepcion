@@ -181,6 +181,7 @@
    "license": "CC-BY-4.0",
    "url": "https://sketchfab.com/3d-models/kia-sonet-2023-2404c3131b7e439ebb41d0d664044f15",
    "roles": {
+    "vehiclelights128": "lamp",
     "^leather12\\.005 \\|": "paint"
    },
    "noAutoPaint": true
@@ -204,7 +205,10 @@
    "author": "GARAGISTA",
    "license": "CC-BY-4.0",
    "url": "https://sketchfab.com/3d-models/chery-tiggo-2x-2020-96b2778d188b457d839137ebe02871a5",
-   "keepHidden": true
+   "keepHidden": true,
+   "roles": {
+    "mflanc_brake": "lamp"
+   }
   },
   {
    "id": "m_chevrolet_tracker",

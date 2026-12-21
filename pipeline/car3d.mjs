@@ -464,6 +464,45 @@ async function convert(entry, opts = {}) {
     for (let t = 0; t < nt; t++) if (gone.has(find(t))) { R[t] = 'drop'; k++; }
     if (k) console.log(`  logos fuera: ${gone.size} piezas, ${k} triángulos`);
   }
+  // ---- luces: «lamp» se parte en las de adelante y las de atrás; los micas (vidrio pegado a una luz, en las puntas)
+  // pasan a ser parte de la luz, si no la tapan y de noche no brilla nada ----
+  {
+    for (let t = 0; t < nt; t++) if (R[t] === 'lamp') R[t] = T[t * 9] + T[t * 9 + 3] + T[t * 9 + 6] > 0 ? 'head' : 'tail';
+    const cell = 0.05, hk = (x, y, z) => Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell);
+    const lamp = new Map();
+    for (let t = 0; t < nt; t++) if (R[t] === 'head' || R[t] === 'tail') for (let c = 0; c < 3; c++) lamp.set(hk(T[t * 9 + c * 3], T[t * 9 + c * 3 + 1], T[t * 9 + c * 3 + 2]), R[t]);
+    const near = (x, y, z) => {
+      const i = Math.floor(x / cell), j = Math.floor(y / cell), k = Math.floor(z / cell);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const r = lamp.get((i + a) + ',' + (j + b) + ',' + (k + c)); if (r) return r; }
+      return null;
+    };
+    const par = new Int32Array(nt).map((_, i) => i), find = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+    const owner = new Map(), key = (o) => Math.round(T[o] * 2000) + ',' + Math.round(T[o + 1] * 2000) + ',' + Math.round(T[o + 2] * 2000);
+    for (let t = 0; t < nt; t++) if (R[t] === 'glass') for (let c = 0; c < 3; c++) {
+      const k = key(t * 9 + c * 3), o = owner.get(k);
+      if (o === undefined) owner.set(k, t); else { const a = find(o), b = find(t); if (a !== b) par[a] = b; }
+    }
+    const comp = new Map();
+    for (let t = 0; t < nt; t++) {
+      if (R[t] !== 'glass') continue;
+      const r = find(t); let b = comp.get(r);
+      if (!b) comp.set(r, (b = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity], role: null }));
+      for (let c = 0; c < 3; c++) {
+        const o = t * 9 + c * 3;
+        for (let a = 0; a < 3; a++) { const v = T[o + a]; if (v < b.min[a]) b.min[a] = v; if (v > b.max[a]) b.max[a] = v; }
+        if (!b.role) b.role = near(T[o], T[o + 1], T[o + 2]);
+      }
+    }
+    let k = 0;
+    for (let t = 0; t < nt; t++) {
+      if (R[t] !== 'glass') continue;
+      const b = comp.get(find(t));
+      if (!b.role || Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) > 0.9) continue;
+      if (Math.min(Math.abs(b.min[0]), Math.abs(b.max[0])) < 0.28 * L || Math.sign(b.min[0]) !== Math.sign(b.max[0])) continue;
+      R[t] = b.role; k++;
+    }
+    if (k) console.log(`  micas de las luces: ${k} triángulos`);
+  }
   // ---- lo que no se ve desde afuera se va; las caras que se ven del revés se dan vuelta ----
   const isWheel = (t) => R[t] === 'tire' || R[t] === 'rim';
   if (entry.keepHidden !== true) {

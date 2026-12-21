@@ -40,7 +40,7 @@ const HELPERS = () => {
   const g = window.__gye;
   const H = {};
   H.clear = () => { for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar) g.traffic.removeVehicle(v); };
-  H.level = (v) => v.mesh.userData.body.userData.level || 1;
+  H.level = (v) => v.mesh.userData.body.userData.level ?? 1;
   H.waitLevel = async (v, lv, ms = 20000) => {
     const t0 = performance.now();
     while (H.level(v) !== lv && performance.now() - t0 < ms) await new Promise((r) => setTimeout(r, 100));
@@ -163,8 +163,8 @@ const HELPERS = () => {
     const ws = v.mesh.userData.body.userData.wheels || [];
     info.wheels = ws.length;
     const r0 = ws.length ? ws[0].rotation.z : null;
-    v.speed = 8;
-    await new Promise((r) => setTimeout(r, 600));
+    v.speed = 8; // sin chofer nadie lo mueve: se llama a sync() como lo haría update()
+    for (let i = 0; i < 10; i++) { v.sync(); await new Promise((r) => setTimeout(r, 50)); }
     info.wheelTurned = ws.length ? Math.abs(ws[0].rotation.z - r0) > 0.05 : false;
     T.removeVehicle(v);
     // choque de frente, de noche, con un detallado
