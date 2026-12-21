@@ -28,7 +28,7 @@ check('cada vértice va a un hueso válido', badIdx === 0);
 const ID = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const pts = {
   footL: [[-0.09, 0.0, -0.12], [0.21, 0.0, -0.12]], footR: [[-0.09, 0.0, 0.12], [0.21, 0.0, 0.12]],
-  foreL: [[0.01, 0.86, -0.32]], foreR: [[0.01, 0.86, 0.32]],
+  foreL: [[0.01, 0.86, -0.25]], foreR: [[0.01, 0.86, 0.25]],
 };
 const inv = mesh.skeleton.boneInverses;
 const v = new THREE.Vector3(), m = new THREE.Matrix4();

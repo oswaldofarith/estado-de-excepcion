@@ -131,7 +131,12 @@ export class Player {
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
       const rate = target > this.speed ? (this.speed < 4.6 ? 9 : 5) : 8;
       this.speed += (target - this.speed) * Math.min(1, dt * rate);
-      if (mag > 0.1) this.heading += angDiff(this.heading, want) * Math.min(1, dt * 12);
+      // giro suave: se voltea rápido pero sin saltar, y al dar media vuelta frena un momento
+      if (mag > 0.1) {
+        const d = angDiff(this.heading, want), maxW = (this.speed > 5 ? 7.5 : 10) * dt;
+        this.heading += Math.max(-maxW, Math.min(maxW, d * Math.min(1, dt * 10)));
+        if (Math.abs(d) > 1.9 && this.speed > 2) this.speed -= this.speed * Math.min(1, dt * 6) * 0.6;
+      }
       const turn = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       // pendiente: subir los cerros cuesta un poco más
       const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
