@@ -38,7 +38,9 @@
 // y La Roca, El Rosado, Ciudad Santiago, Los Lojas, el Guayaquil Country Club, RANSA, Unilever, el Lago de Capeira
 // y Protisa, y al este los puentes hacia Samborondón y Durán (lo que queda fuera de KEEP se descarta en build-chunks),
 // la Isla Santay en medio del Guayas con sus dos puentes peatonales (al Malecón de Guayaquil y a Durán), y el sur de
-// Durán: Los Helechos, El Bosque, Brisas de Santay, Panorama, La Delia y la zona industrial de la vía Durán–Tambo.
+// Durán: Los Helechos, El Bosque, Brisas de Santay, Panorama, La Delia y la zona industrial de la vía Durán–Tambo,
+// y el norte de Durán: Primavera 1, Abel Gilbert, Pedro Menéndez Gilbert, Héctor Cobos, Los Arbolitos, San Gabriel,
+// el Club El Pedregal y Peñón del Río con su cerro, a orillas del Babahoyo.
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
 export const BBOX = { south: -2.2950, west: -80.0990, north: -2.0000, east: -79.7880 };
 // la Perimetral norte y la vía a Daule (ver pipeline/perimetral.mjs): lo que se descarga para esa zona
@@ -90,6 +92,9 @@ export const FETCH = [
   // el Nuevo Samborondón al este de Ciudad Celeste (ver pipeline/nuevosamb.mjs): el Guayaquil Country Club con su golf,
   // y Santiago del Nuevo Samborondón con el Hospital Santiago y el Hombre Renacido, hasta la orilla del Babahoyo
   { south: -2.0980, west: -79.8200, north: -2.0580, east: -79.7990 },
+  // el norte de Durán (ver pipeline/duranorte.mjs): Héctor Cobos, Los Arbolitos, San Gabriel, el Club El Pedregal y
+  // Peñón del Río con su cerro, hasta la orilla del Babahoyo
+  { south: -2.1550, west: -79.8420, north: -2.1150, east: -79.8150 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -226,6 +231,11 @@ export const KEEP = [
   { south: -2.2250, west: -79.8250, north: -2.2000, east: -79.8000 },
   // las bodegas del este: Novoparc, GrandPark, Cofare y la vía Durán–Tambo hasta el borde del mapa
   { south: -2.2050, west: -79.8030, north: -2.1700, east: -79.7880 },
+  // el norte de Durán (pipeline/duranorte.mjs): Primavera 1, Abel Gilbert 1, Pedro Menéndez Gilbert, La Unión, el
+  // Arbolito, el cementerio y la Av. Jaime Nebot, del lado norte de la Av. Nicolás Lapentti
+  { south: -2.1720, west: -79.8440, north: -2.1550, east: -79.8150 },
+  // y más al norte Héctor Cobos, Los Arbolitos, San Gabriel, el SECAP, el Club El Pedregal y Peñón del Río con su cerro
+  { south: -2.1550, west: -79.8420, north: -2.1180, east: -79.8200 },
 ];
 // Origen del sistema de coordenadas local (metros). x = este, z = sur, y = arriba.
 export const ORIGIN = { lat: -2.1917, lon: -79.8835 };

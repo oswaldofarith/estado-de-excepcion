@@ -47,6 +47,9 @@ const HILLS = [
   // las urbanizaciones y la meseta de Chongón (40 a 60 m en el modelo) quedan a nivel, como el resto de la ciudad.
   { key: 'cerroblanco', name: 'Cerro Blanco', seed: [-2.16000, -79.99500], box: [-2.1840, -80.0600, -2.1350, -79.9900], T: 55 },
   { key: 'chongon', name: 'Cordillera de Chongón', seed: [-2.15000, -80.06500], box: [-2.1780, -80.0990, -2.1350, -80.0600], T: 75 },
+  // el Cerro Peñón del Río, al norte de Durán a orillas del Babahoyo (pipeline/duranorte.mjs): unos 57 m, con la cantera
+  // municipal en la cara oeste
+  { key: 'penon', name: 'Cerro Peñón del Río', seed: [-2.12450, -79.83400], box: [-2.1300, -79.8390, -2.1200, -79.8270], T: 15 },
 ];
 const BASE = 4; // nivel de la ciudad en el modelo (calles a la orilla del río)
 const FEATHER = 130; // m en los que el cerro baja a cero fuera de su contorno

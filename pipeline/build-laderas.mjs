@@ -146,6 +146,15 @@ for (const r of rels) {
   addPoly('r' + r.id, r.tags, joinRings(outer), joinRings(inner));
 }
 
+// las zonas sin casas que pide el mapa y que OSM no trae (places.json → <zona>.noLadera: la cantera del Peñón del Río)
+try {
+  const pj = JSON.parse(readFileSync(new URL('places.json', OUT)));
+  for (const [zk, z] of Object.entries(pj)) for (const q of (z && z.noLadera) || []) {
+    const ring = []; for (let i = 0; i + 1 < q.p.length; i += 2) ring.push([q.p[i], q.p[i + 1]]);
+    addPoly(zk + ':' + (q.k || ''), { landuse: 'quarry', name: q.k }, [ring], []);
+  }
+} catch { /* sin lugares */ }
+
 // ---------- grilla ----------
 const S = Math.round((CHUNK + 2 * M) / RES);
 const occ = new Uint8Array(S * S); // 1: ocupado (casa, calle, agua, parque)

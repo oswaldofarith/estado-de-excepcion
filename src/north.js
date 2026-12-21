@@ -48,6 +48,7 @@ import { SamboNorte } from './sambonorte.js';
 import { Custodia } from './custodia.js';
 import { Suburbio } from './suburbio.js';
 import { NuevoSamb } from './nuevosamb.js';
+import { DuranNorte } from './duranorte.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -387,6 +388,9 @@ export class North {
     // Nuevo Samborondón al este de Ciudad Celeste: la casa club de La Costa, el Guayaquil Country Club con el golf, y
     // Santiago con el Hospital Santiago, las torres y el Hombre Renacido (nuevosamb.js). Al final, para no cambiar claves.
     this.nuevosamb = new NuevoSamb(this, { sign, put, ccw });
+    // el norte de Durán: el Club El Pedregal con su piscina de olas, la cantera del Cerro Peñón del Río, los juegos de
+    // Primavera 1 y Abel Gilbert 1 y los letreros de los barrios (duranorte.js). Al final, para no cambiar claves.
+    this.duranorte = new DuranNorte(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

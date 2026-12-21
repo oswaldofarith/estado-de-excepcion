@@ -37,6 +37,7 @@ import { nuevosamb, nuevosambNoFill } from './nuevosamb.mjs';
 import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
 import { noroeste, noroesteFill } from './noroeste.mjs';
 import { suburbio, suburbioFill } from './suburbio.mjs';
+import { duranorte, duranorteFill, dnLow } from './duranorte.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
@@ -1000,13 +1001,15 @@ const nwFill = noroesteFill({ ways, wayRing, pointInRing });
 // el Suburbio: nada en la plazoleta del Cristo del Consuelo, la piscina de olas, el parque de Puerto Lisa ni el estadio
 // Yeyo Úraga (pipeline/suburbio.mjs)
 const sbFill = suburbioFill({ ways, wayRing, pointInRing, nodes, roadSegs });
+// el norte de Durán: el Club El Pedregal y la cantera del Peñón del Río (pipeline/duranorte.mjs)
+const dnFill = duranorteFill();
 // el sur de Durán: casas solo en las ciudadelas; nada en la Isla Santay, el hospital, el club de Difare ni la UMO
 // (pipeline/santay.mjs; aquí también se busca el terreno libre de la UMO, antes del relleno)
 const sdFill = santayFill({ ways, wayRing, pointInRing, roadSegs, rectFree, keep });
 // el Nuevo Samborondón al este de Ciudad Celeste: arrozales, el Country Club y Santiago, sin casas de relleno salvo
 // en el caserío del camino y dentro de La Costa (pipeline/nuevosamb.mjs)
 const nsNoFill = nuevosambNoFill({ ways, wayRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z) || sbFill.noFill(x, z) || nsNoFill(x, z);
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z) || sbFill.noFill(x, z) || nsNoFill(x, z) || dnFill.noFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -1036,6 +1039,8 @@ function profileFor(seg, z, x = seg.a[0]) {
   if (sdFill.kind(seg.a[0], z)) return ['primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : seg.type === 'trunk' ? null : PROFILES.barrio;
   // Durán: casas de barrio de uno y dos pisos, locales en las avenidas (pipeline/duran.mjs)
   if (duranLow(seg.a[0], z)) return ['trunk', 'primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
+  // el norte de Durán, hasta el Peñón del Río: lo mismo (pipeline/duranorte.mjs)
+  if (dnLow(seg.a[0], z)) return ['trunk', 'primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (z > NORTH_Z) return null;
   if (TOWER_RE.test(seg.name)) return z < SAMANES_Z ? PROFILES.avenida : PROFILES.torres;
@@ -1895,6 +1900,13 @@ places.duran = duran({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSe
 {
   const D = places.duran;
   console.log(`Durán: ${['pez', 'estacion', 'loco', 'km0', 'municipio', 'cesar', 'manuelas', 'malecon', 'alfaro', 'yo', 'primavera', 'abel', 'isla', 'aeroparque', 'aerovia', 'bagon', 'santay'].filter((k) => D[k]).join(',')}; vías ${D.rails.length}; Ferroviaria ${D.ferro.map((f) => f.n + (f.gate ? ' (' + f.gate.calle + ')' : '')).join(', ')}; parques lineales ${D.lineal.length}; spots ${Object.keys(D.spots).join(',')}; tapados ${D.hide.length}; aprox ${D.aprox.join(',')}${D.notes.length ? ' — ' + D.notes.join('; ') : ''}`);
+}
+// el norte de Durán: Primavera 1 y Abel Gilbert 1 con sus zonas de juegos, los barrios hasta el Peñón del Río, el Club
+// El Pedregal y la cantera del cerro (pipeline/duranorte.mjs)
+places.duranorte = duranorte({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+{
+  const V = places.duranorte;
+  console.log(`Norte de Durán: ${['pedregal', 'cantera'].filter((k) => V[k]).join(',')}; lugares ${Object.keys(V.lugares).join(',')}; juegos ${V.juegos.length}; barrios ${V.barrios.length}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
 }
 console.log(`La Aurora: ${auroraData.etapas.length} etapas, ${auroraData.gates.length} entradas, ${auroraData.wallLen} m de muro${auroraData.notes.length ? ' — ' + auroraData.notes.join('; ') : ''}`);
 console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitaria.notes, 'ocultos:', places.trinitaria.hide.length);
