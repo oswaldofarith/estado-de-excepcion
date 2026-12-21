@@ -19,17 +19,17 @@ const sizes = [
 ];
 // key: lugar de lm.info para la vista de lo alto (si no está, desde el personaje); tel: también en teléfono
 const spots = [
-  { key: 'sb-cristo', xz: '-3577,3600', q: 'en=cristodelconsuelo&hora=11', tel: true },
-  { key: 'sb-cristo', name: 'cristo-noche', xz: '-3577,3600', q: 'en=cristodelconsuelo&hora=20' },
-  { key: 'sb-olas', xz: '-6387,2990', q: 'en=piscinadeolas&hora=12', tel: true },
+  { key: 'sb-cristo', xz: '-3577,3600', q: 'en=cristodelconsuelo&hora=11', tel: true, suelo: 16 },
+  { key: 'sb-cristo', name: 'cristo-noche', xz: '-3577,3600', q: 'en=cristodelconsuelo&hora=20', suelo: 16 },
+  { key: 'sb-olas', xz: '-6387,2990', q: 'en=piscinadeolas&hora=12', tel: true, suelo: 1 },
   { key: 'sb-batallon', xz: '-6250,3150', q: 'en=batallondelsuburbio&hora=10', tel: true },
-  { key: 'sb-mercado', xz: '-6040,3100', q: 'en=mercadobatallon&hora=9' },
-  { key: 'sb-cementerio', xz: '-6145,2700', q: 'en=cementeriodelsuburbio&hora=15', tel: true },
-  { key: 'sb-puertolisa', xz: '-3080,1520', q: 'en=parquepuertolisa&hora=17', tel: true },
-  { key: 'sb-cisne2', xz: '-3711,3440', q: 'en=cisne2&hora=16', tel: true },
-  { key: 'sb-yeyo', xz: '-1744,840', q: 'en=yeyouraga&hora=19', tel: true },
-  { key: 'sb-la18', xz: '-3520,520', q: 'en=la18&hora=21', tel: true },
-  { key: 'sb-la18', name: 'la18-dia', xz: '-3520,520', q: 'en=la18&hora=13' },
+  { key: 'sb-mercado', xz: '-6040,3100', q: 'en=mercadobatallon&hora=9', suelo: 3 },
+  { key: 'sb-cementerio', xz: '-6145,2700', q: 'en=cementeriodelsuburbio&hora=15', tel: true, suelo: 3 },
+  { key: 'sb-puertolisa', xz: '-3080,1520', q: 'en=parquepuertolisa&hora=17', tel: true, suelo: 2 },
+  { key: 'sb-cisne2', xz: '-3711,3440', q: 'en=cisne2&hora=16', tel: true, suelo: 2 },
+  { key: 'sb-yeyo', xz: '-1744,840', q: 'en=yeyouraga&hora=16', tel: true, suelo: 4 },
+  { key: 'sb-la18', xz: '-3520,520', q: 'en=la18&hora=21', tel: true, suelo: 3, mira: 'frente' },
+  { key: 'sb-la18', name: 'la18-dia', xz: '-3520,520', q: 'en=la18&hora=13', suelo: 3, mira: 'frente' },
   { key: 'h-guayaquil', name: 'hospital', xz: '-5150,2300', q: 'en=hospitalguayaquil&hora=10' },
   { key: 'sb-barrio-puertolisa', name: 'barrio-puertolisa', xz: '-3293,1460', q: 'en=puertolisa&hora=11', tel: true },
   { key: 'sb-barrio-febrescordero', name: 'barrio-febrescordero', xz: '-4338,376', q: 'en=febrescordero&hora=14' },
@@ -65,6 +65,20 @@ for (const size of sizes) {
       });
       const file = `${size.name}-${name}.png`;
       await page.screenshot({ path: `${out}/${file}` });
+      // vista a la altura de la gente, desde atrás del personaje y mirando el lugar (o hacia donde mira el personaje)
+      if (spot.suelo != null) {
+        await page.evaluate(([key, ly, mira]) => {
+          const g = window.__gye, p = g.player.pos, it = (g.landmarks.info || []).find((i) => i.key === key);
+          let fx, fz;
+          if (it && mira !== 'frente') { const d = Math.hypot(it.x - p.x, it.z - p.z) || 1; fx = (it.x - p.x) / d; fz = (it.z - p.z) / d; }
+          else { fx = Math.cos(g.player.heading); fz = Math.sin(g.player.heading); }
+          const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
+          const lx = it && mira !== 'frente' ? it.x : p.x + fx * 40, lz = it && mira !== 'frente' ? it.z : p.z + fz * 40;
+          r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(p.x - fx * 9, p.y + 3.2, p.z - fz * 9); cam.lookAt(lx, p.y + ly, lz); } orig(sc, cam); };
+        }, [spot.key, spot.suelo, spot.mira || '']);
+        await page.waitForTimeout(3000);
+        await page.screenshot({ path: `${out}/${size.name}-${name}-suelo.png` });
+      }
       // vista desde lo alto sobre el lugar (la cámara del juego se reemplaza solo para esta captura)
       const seen = await page.evaluate((key) => {
         const g = window.__gye, it = (g.landmarks.info || []).find((i) => i.key === key) || { x: g.player.pos.x, z: g.player.pos.z, r: 120, none: true };

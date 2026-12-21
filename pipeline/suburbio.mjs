@@ -320,5 +320,26 @@ export function suburbio({ ways, nodes, wayRing, flat, centroid, pointInRing, ro
     }
     S.barrios.push({ k: B.k, n: B.n, c: [r1(x), r1(z)], r: B.r, at: [r1(px), r1(pz)], sign: sg, alias: B.alias });
   }
+  // dónde se para el personaje al llegar con ?en= (mirando el lugar): se camina desde el punto hacia el lugar hasta
+  // quedar fuera de la calzada, para no aparecer en medio de la calle
+  S.stand = {};
+  const looks = { cristodelconsuelo: S.cristo && S.cristo.m, cisne2: S.cisne && S.cisne.c, piscinadeolas: S.olas && S.olas.c, mercadobatallon: S.mercado && S.mercado.c,
+    cementeriodelsuburbio: S.cementerio && S.cementerio.c, parquepuertolisa: S.puertolisa && S.puertolisa.c, yeyouraga: S.yeyo && S.yeyo.c, la18: S.la18 && S.la18.axis && S.la18.axis.slice(0, 2) };
+  const clear = (x, z) => {
+    let m = Infinity;
+    for (const s of roadSegs) {
+      if (!s.drive || s.bridge || Math.abs(s.a[0] - x) > 200 || Math.abs(s.a[1] - z) > 200) continue;
+      m = Math.min(m, segDist(x, z, s)[0] - s.w / 2);
+    }
+    return m;
+  };
+  for (const [k, look] of Object.entries(looks)) {
+    const p = S.spots[k];
+    if (!p || !look) continue;
+    const d = Math.hypot(look[0] - p[0], look[1] - p[1]) || 1, ux = (look[0] - p[0]) / d, uz = (look[1] - p[1]) / d;
+    let st = null;
+    for (let t = 0; t <= Math.min(45, d - 3); t += 0.5) { const x = p[0] + ux * t, z = p[1] + uz * t; if (clear(x, z) >= 2.2) { st = [r1(x), r1(z)]; break; } }
+    if (st) S.stand[k] = st; else S.notes.push('sin punto fuera de la calle para ' + k);
+  }
   return S;
 }

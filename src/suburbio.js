@@ -38,7 +38,8 @@ export class Suburbio {
       for (const k of keys) {
         if (!p || !p.every(Number.isFinite) || lm.pos[k]) continue;
         lm.pos[k] = [p[0] - 25, p[1] - 25];
-        if (look && look.every(Number.isFinite)) (lm.exact = lm.exact || {})[k] = { x: p[0], z: p[1], face: { x: look[0], z: look[1] } };
+        const st = (S.stand && S.stand[keys[0]]) || p;
+        if (look && look.every(Number.isFinite)) (lm.exact = lm.exact || {})[k] = { x: st[0], z: st[1], face: { x: look[0], z: look[1] } };
       }
     };
     for (const [x, z] of S.hide || []) w.exclusions.push({ x, z, r: 3 });
@@ -509,7 +510,7 @@ export class Suburbio {
         n++;
         if (n % 4 === 0) {
           // un mausoleo familiar pintado con su techito
-          obx(b, x, 0, z, 4, 3, 3.2, a, LOUD[n % LOUD.length]);
+          obx(b, x, 0, z, 4, 3, 3.2, a, LOUD[(n / 4) % LOUD.length]);
           obx(b, x, 3, z, 4.6, 0.3, 3.8, a, '#efeae0');
           obx(b, x, 3.3, z, 0.25, 1.2, 0.25, a, '#f6f4ee');
           obx(b, x, 3.9, z, 0.9, 0.2, 0.25, a, '#f6f4ee');
