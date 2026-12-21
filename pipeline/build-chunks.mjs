@@ -34,6 +34,7 @@ import { sauces9Fill, inSauces9 } from './sauces9.mjs';
 import { mocoli, mocoliRings, mocoliNoFill, mocoliHouses } from './mocoli.mjs';
 import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
 import { noroeste, noroesteFill } from './noroeste.mjs';
+import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -235,6 +236,8 @@ const CAMPUS_NAMES = {
   46146418: 'Colegio Aguirre Abad',
   52493221: 'Colegio Rita Lecumberri',
   393910467: 'Colegio Vicente Rocafuerte',
+  // el lote de canchas y piscinas que Wikimapia marca como el club de Difare (OSM: sede del Liceo San Francisco de Asís)
+  1524094743: 'Club Deportivo Difare',
   52493220: 'Colegio Ati II Pillahuazo',
   35693206: 'Academia Naval Guayaquil',
   430872028: 'Colegio Teniente Hugo Ortiz',
@@ -260,8 +263,9 @@ const occAreas = []; // para la grilla de ocupación
 const OWN_POOLS = new Set([613152854, 157026776, 880321089]);
 // las islas del río que el juego ya pisa: en OSM son anillos interiores del polígono del río. El agua del juego es un
 // solo anillo por polígono, así que la isla entra como un agujero unido a la orilla por un corte de ancho cero
-// (w.k: los lados del corte, que no son orilla). Por ahora solo la Isla Mocolí, dentro del Río Babahoyo.
-const ISLANDS = new Set([33774386]);
+// (w.k: los lados del corte, que no son orilla). La Isla Mocolí, dentro del Río Babahoyo, y la Isla Santay, dentro del
+// Guayas (pipeline/santay.mjs).
+const ISLANDS = new Set([33774386, SANTAY_ISLAND]);
 function keyhole(c, h) {
   // la isla en el sentido contrario al del río (así el relleno «nonzero» del mapa también la deja en blanco)
   if (Math.sign(ringArea(c)) === Math.sign(ringArea(h))) h = h.slice().reverse();
@@ -415,6 +419,8 @@ for (const w of ways.values()) {
         t: type, w: width, p: [r1(a[0]), r1(a[1]), r1(b[0]), r1(b[1])],
         n: type === 'runway' ? undefined : t.name || undefined, o: t.oneway === 'yes' || t.junction === 'roundabout' ? 1 : undefined,
         b: t.bridge && t.bridge !== 'no' ? 1 : undefined,
+        // los puentes peatonales de la Isla Santay: world.js les pone baranda y pilas como a los de carros
+        pb: SANTAY_BRIDGES.includes(w.id) ? 1 : undefined,
       };
       curKey = k;
       getChunk(k).roads.push(cur);
@@ -986,7 +992,10 @@ const c2Fill = costa2Fill({ ways, wayRing, pointInRing });
 // el noroeste (Flor de Bastión, Socio Vivienda, Sergio Toral, Monte Sinaí): nada dentro del hospital, el cuartel, la
 // cantera, la subestación ni las depuradoras (pipeline/noroeste.mjs)
 const nwFill = noroesteFill({ ways, wayRing, pointInRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z);
+// el sur de Durán: casas solo en las ciudadelas; nada en la Isla Santay, el hospital, el club de Difare ni la UMO
+// (pipeline/santay.mjs; aquí también se busca el terreno libre de la UMO, antes del relleno)
+const sdFill = santayFill({ ways, wayRing, pointInRing, roadSegs, rectFree, keep });
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -1012,6 +1021,8 @@ function profileFor(seg, z, x = seg.a[0]) {
   // el noroeste: locales en las avenidas; casitas de Socio Vivienda, de un piso en Monte Sinaí, de barrio en el resto
   const nw = nwFill.kind(seg.a[0], z);
   if (nw) return ['trunk', 'primary', 'secondary'].includes(seg.type) ? PROFILES.comercio : PROFILES[nw];
+  // el sur de Durán: casas de barrio en las ciudadelas, locales en las avenidas (pipeline/santay.mjs)
+  if (sdFill.kind(seg.a[0], z)) return ['primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : seg.type === 'trunk' ? null : PROFILES.barrio;
   // Durán: casas de barrio de uno y dos pisos, locales en las avenidas (pipeline/duran.mjs)
   if (duranLow(seg.a[0], z)) return ['trunk', 'primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
   if (lowBarrio(seg.a[0], z)) return ['trunk', 'primary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
@@ -1464,10 +1475,12 @@ function freeRect(ring) {
 // Las orillas del agua son paredes en el juego. Donde un puente (o su rampa) cruza la orilla se deja
 // una abertura del ancho del tablero: w.g = [lado, t0, t1, ...] (t: fracción del lado del polígono).
 {
-  const bridges = roadSegs.filter((s) => s.drive && s.bridge);
+  // (también los dos puentes peatonales de la Isla Santay, que se caminan)
+  const walk = (s) => s.drive || SANTAY_BRIDGES.includes(s.wid);
+  const bridges = roadSegs.filter((s) => walk(s) && s.bridge);
   const ends = bridges.flatMap((s) => [s.a, s.b]);
   const nearBridge = (p) => ends.some((e) => Math.hypot(e[0] - p[0], e[1] - p[1]) < 60);
-  const cands = roadSegs.filter((s) => s.drive && (s.bridge || nearBridge(s.a) || nearBridge(s.b)));
+  const cands = roadSegs.filter((s) => walk(s) && (s.bridge || nearBridge(s.a) || nearBridge(s.b)));
   // intersección de la recta a→b (param t) con la recta c→d (param u)
   const cross = (ax, az, bx, bz, cx, cz, dx, dz) => {
     const rx = bx - ax, rz = bz - az, sx = dx - cx, sz = dz - cz, den = rx * sz - rz * sx;
@@ -1819,6 +1832,13 @@ places.noroeste = noroeste({ ways, nodes, wayRing, flat, centroid, pointInRing, 
   const V = places.noroeste;
   console.log(`Noroeste: ${['hospital', 'salud', 'replica', 'tia', 'cementerio', 'subestacion', 'militar', 'cantera'].filter((k) => V[k]).join(',')}; bloques ${V.bloques.length}; barrios ${V.barrios.length}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
 }
+// la Isla Santay con sus puentes peatonales y el sur de Durán: la Eco Aldea, el muelle, la cocodrilera, los barrios, el
+// Hospital Ortega Moreira, el Club Difare, la UMO de la Policía y el Imperio (pipeline/santay.mjs)
+places.santay = santay({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water, umo: sdFill.umo });
+{
+  const V = places.santay;
+  console.log(`Santay: ${['isla', 'muelle', 'hospital', 'difare', 'umo', 'imperio'].filter((k) => V[k]).join(',')}; casas ${V.casas.length}; puentes ${V.puentes.map((p) => p.k + ' ' + p.L + ' m').join(', ')}; barrios ${V.barrios.length}; pueblos ${(V.pueblos || []).map((p) => p.n).join(', ')}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
+}
 // la vía a Daule del km 17 al 24 y el Parque California: las cárceles con su puesto militar, La Roca, Ciudad Santiago, el
 // zoológico, el Lago de Capeira y el Country Club (pipeline/viadaule.mjs)
 places.viadaule = { ...viadauleWalls, ...viadaule({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: viadauleWalls, roca: vdRoca }) };
@@ -1852,13 +1872,15 @@ console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitar
     { south: -2.2790, west: -79.9400, north: -2.2165, east: -79.9080 },
     { south: -2.2790, west: -79.9660, north: -2.2165, east: -79.9400 },
     { south: -2.2165, west: -79.9660, north: -2.1985, east: -79.9450 },
+    // la Isla Santay entera (pipeline/santay.mjs)
+    { south: -2.2560, west: -79.8830, north: -2.1920, east: -79.8290 },
   ], fill: [
     // la orilla de la Perimetral, de la Vía a la Costa a Tres Bocas
     { south: -2.2420, west: -79.9660, north: -2.1985, east: -79.9480 },
     // las islas de manglar entre la Perimetral y la Trinitaria, y el sur de la isla
     { south: -2.2790, west: -79.9660, north: -2.2420, east: -79.9400 },
     { south: -2.2790, west: -79.9400, north: -2.2500, east: -79.9080 },
-  ], fadeWest: -79.9660, fadeNorth: -2.1985 });
+  ], fadeWest: -79.9660, fadeNorth: -2.1985, island: { ring: sdFill.island, band: 110, inner: 0.1 } });
   for (const [k, b64] of mg.masks) getChunk(k).mg = b64;
   console.log('manglar:', mg.sources, 'polígonos,', mg.cells, 'celdas en', mg.masks.size, 'chunks');
 }

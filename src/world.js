@@ -620,9 +620,10 @@ export class World {
   }
 
   // tablero de un puente: donde el borde queda sobre el agua va una viga, baranda con colisión,
-  // una pila cada ~36 m y un farol cada ~32 m (alternando lados)
+  // una pila cada ~36 m y un farol cada ~32 m (alternando lados). Los puentes peatonales de la Isla Santay (r.pb) no
+  // tienen vereda: la baranda va al borde del tablero y los faroles son más bajos
   addBridgeDeck(r, ch, flat, bulbs, pools) {
-    const off = r.w / 2 + 1.75; // por fuera de la vereda
+    const off = r.pb ? r.w / 2 + 0.45 : r.w / 2 + 1.75; // por fuera de la vereda
     let acc = hash2(r.p[0], r.p[1]) * 20, lamp = 0;
     for (let i = 0; i < r.p.length - 2; i += 2) {
       const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3];
@@ -660,12 +661,12 @@ export class World {
           const sd = Math.floor(acc / 32) % 2 ? 1 : -1;
           const px = ax + ux * sm + nx * sd * (off - 0.1), pz = az + uz * sm + nz * sd * (off - 0.1);
           if (!this.inWater(px, pz)) continue;
-          const H = 9;
+          const H = r.pb ? 5 : 9, arm = r.pb ? 1 : 1.8;
           flat.addGeometry(PRIM.cyl6, M(px, H / 2, pz, 0.26, H, 0.26), '#5e6670');
-          const lx = px - nx * sd * 1.8, lz = pz - nz * sd * 1.8;
-          flat.addGeometry(PRIM.box, M((px + lx) / 2, H, (pz + lz) / 2, 0.12, 0.12, 1.9, ry + Math.PI / 2), '#5e6670');
+          const lx = px - nx * sd * arm, lz = pz - nz * sd * arm;
+          flat.addGeometry(PRIM.box, M((px + lx) / 2, H, (pz + lz) / 2, 0.12, 0.12, arm + 0.1, ry + Math.PI / 2), '#5e6670');
           bulbs.addGeometry(PRIM.box, M(lx, H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
-          pools.addGeometry(_poolQuad, M(lx, 0.3, lz, 15, 1, 15), '#ffffff', true);
+          pools.addGeometry(_poolQuad, M(lx, 0.3, lz, r.pb ? 9 : 15, 1, r.pb ? 9 : 15), '#ffffff', true);
         }
       }
     }
@@ -872,7 +873,7 @@ export class World {
     const medPalms = [], medTrees = [];
     if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees);
     // --- puentes sobre el agua: vigas de borde, baranda (sólida), pilas y faroles ---
-    for (const r of ground) if (r.b && DRIVE.has(r.t)) this.addBridgeDeck(r, ch, flat, bulbs, pools);
+    for (const r of ground) if (r.b && (DRIVE.has(r.t) || r.pb)) this.addBridgeDeck(r, ch, flat, bulbs, pools);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 

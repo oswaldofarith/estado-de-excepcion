@@ -42,7 +42,7 @@ for (const low of [false, true]) {
   if (!(S.rails || []).some((r) => r.main)) { console.error('sin la línea principal del tren'); bad++; }
   const want = ['monumentopez', 'entradaduran', 'estaciontren', 'lineaferrea', 'km0', 'ferroviariaduran', 'ferroviaria1', 'ferroviaria2', 'ferroviaria3',
     'municipioduran', 'duran', 'mercadoantiguo', 'cesaryanez', 'lasmanuelas', 'maleconduran', 'alfaroduran', 'primavera2', 'parquelineal',
-    'parquelinealpuente', 'abelgilbert3', 'islasantay', 'aeroviaduran', 'parqueaerovia', 'vagon', 'puentesantay'];
+    'parquelinealpuente', 'abelgilbert3', 'colegioislasantay', 'aeroviaduran', 'parqueaerovia', 'vagon', 'puentesantay'];
   for (const k of want) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
   for (const k of ['du-estacion', 'du-municipio', 'du-manuelas', 'du-pez', 'du-malecon', 'du-isla', 'du-parqueprim', 'du-aeroparque'])
     if (!sites.some((s) => s.key === k)) { console.error('falta el sitio', k); bad++; }

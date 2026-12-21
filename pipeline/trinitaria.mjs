@@ -188,7 +188,9 @@ export function trinitaria({ ways, proj, wayRing, flat, centroid, pointInRing, r
 export const MG = 12.5;
 // fill: cajas donde OSM no trae el polígono del manglar pero la tierra libre lo es (la orilla de la Perimetral);
 // ahí se salta lo que tenga uso propio (industrias, camaroneras, viviendas, comercios).
-export function mangroveMask({ ways, rels, wayRing, assembleRings, proj, grid, gi, keep, CHUNK, boxes, fill = [], fadeWest, fadeNorth }) {
+// island: { ring, band, inner } — una isla entera como fuente (la Isla Santay, que en OSM es un parque): ahí el área del
+// parque no estorba, el manglar va cerrado en los primeros band m desde la orilla y salteado (fracción inner) adentro.
+export function mangroveMask({ ways, rels, wayRing, assembleRings, proj, grid, gi, keep, CHUNK, boxes, fill = [], fadeWest, fadeNorth, island }) {
   // el borde oeste del mapa: el bosque se ralea en los últimos 250 m en vez de cortarse en línea recta
   const xWest = fadeWest !== undefined ? proj(-2.2, fadeWest)[0] : -Infinity;
   const zNorth = fadeNorth !== undefined ? proj(fadeNorth, -79.9)[1] : -Infinity;
@@ -225,6 +227,23 @@ export function mangroveMask({ ways, rels, wayRing, assembleRings, proj, grid, g
     const inner = r.members.filter((m) => m.type === 'way' && m.role === 'inner').map((m) => m.ref);
     sources.push([...assembleRings(outer), ...assembleRings(inner)]);
   }
+  let isle = null;
+  if (island && island.ring && island.ring.length > 2) {
+    sources.push([island.ring]);
+    const r = island.ring;
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const [x, z] of r) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const shore = (x, z) => {
+      let m = Infinity;
+      for (let a = 0, b = r.length - 1; a < r.length; b = a++) {
+        const [xa, za] = r[a], [xb, zb] = r[b], dx = xb - xa, dz = zb - za, l2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - xa) * dx + (z - za) * dz) / l2));
+        m = Math.min(m, Math.hypot(x - xa - dx * t, z - za - dz * t));
+      }
+      return m;
+    };
+    isle = { in: (x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1 && pip(x, z, r), shore, band: island.band || 120, inner: island.inner || 0.12 };
+  }
   const out = new Map();
   let cells = 0;
   for (const bx of boxes) {
@@ -259,14 +278,17 @@ export function mangroveMask({ ways, rels, wayRing, assembleRings, proj, grid, g
         if (xc < x0 || xc > x1 || zc < z0 || zc > z1) continue;
         if (!spans.some(([a, b]) => xc > a && xc < b) && !inFill(xc, zc)) continue;
         if (!keep(xc, zc)) continue;
-        if (xc - xWest < 250 && hash(xc, zc) > (xc - xWest) / 250) continue;
-        if (zc - zNorth < 200 && hash(zc, xc) > (zc - zNorth) / 200) continue;
+        // en la isla: cerrado junto a la orilla, salteado adentro; el área del parque de la isla no cuenta
+        const onIsle = isle && isle.in(xc, zc);
+        if (!onIsle && xc - xWest < 250 && hash(xc, zc) > (xc - xWest) / 250) continue;
+        if (!onIsle && zc - zNorth < 200 && hash(zc, xc) > (zc - zNorth) / 200) continue;
+        if (onIsle && isle.shore(xc, zc) > isle.band && hash(xc * 0.7, zc * 1.3) > isle.inner) continue;
         // tierra libre alrededor (9 muestras a 4 m): nada de calles, edificios ni áreas; el centro, seco
         let ok = true;
         for (const du of [-4, 0, 4]) for (const dv of [-4, 0, 4]) {
           const g = gi(xc + du, zc + dv);
           const v = g < 0 ? 4 : grid[g];
-          if (v === 1 || v === 2 || v === 3 || (du === 0 && dv === 0 && v === 4)) ok = false;
+          if (v === 1 || (v === 2 && !onIsle) || v === 3 || (du === 0 && dv === 0 && v === 4)) ok = false;
         }
         if (!ok) continue;
         const key = `${i}_${j}`;

@@ -1,0 +1,52 @@
+name: La Isla Santay y el sur de Durán (capturas)
+
+# Arma el juego y toma capturas de la Isla Santay, sus dos puentes peatonales y el sur de Durán (las ciudadelas, el hospital,
+# el Club Difare, la UMO, el Imperio, las fábricas) en Chromium sin pantalla, en computadora y teléfono. Las capturas y el resumen quedan en la rama «capturas-santay».
+on:
+  push:
+    branches: [santay]
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: 'lugares separados por coma (vacío: todos)'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: santay-check
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba de los lugares
+        run: node pipeline/smoke-santay.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          SOLO="${{ inputs.solo }}" node pipeline/shots-santay.mjs capturas
+      - name: Guardar capturas en la rama capturas-santay
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-santay
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-santay

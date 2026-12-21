@@ -29,7 +29,7 @@ const spots = [
   { key: 'du-primavera', q: 'en=primavera2&hora=10' },
   { key: 'du-parqueprim', q: 'en=parquelineal&hora=16', tel: true },
   { key: 'du-abel', q: 'en=abelgilbert3&hora=12' },
-  { key: 'du-isla', q: 'en=islasantay&hora=10', tel: true },
+  { key: 'du-isla', q: 'en=colegioislasantay&hora=10', tel: true },
   { key: 'du-aeroparque', q: 'en=parqueaerovia&hora=17', tel: true },
   { key: 'du-vagon', q: 'en=vagon&hora=12' },
 ];

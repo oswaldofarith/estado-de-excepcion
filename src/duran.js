@@ -215,7 +215,8 @@ export class Duran {
       const I = S.isla;
       north.solid(h.ccw(rect(I.c[0], I.c[1], I.L - 1, I.D - 1, I.a)));
       info('du-isla', 'Unidad Educativa Isla Santay', 'La escuela fiscal Isla Santay, en la Cdla. 2 de Mayo de Durán: su edificio de dos pisos con aulas, el patio, el asta de la bandera y el cerramiento. (No está en OpenStreetMap: va en el lote libre más cercano a la dirección del directorio de colegios, calle Z; el sitio y la forma son aproximados.)', I.c[0], I.c[1], 50, { short: 'UE Isla Santay' });
-      pos(['islasantay', 'colegioislasantay', 'unidadeducativaislasantay', 'escuelaislasantay'], sp.isla || I.c);
+      // islasantay es la isla (santay.js); la escuela va por sus claves propias
+      pos(['colegioislasantay', 'unidadeducativaislasantay', 'escuelaislasantay', 'ueislasantay'], sp.isla || I.c);
       north.site('du-isla', I.c[0], I.c[1], Math.hypot(I.L, I.D) / 2 + 4, () => this.isla(I));
     }
 
@@ -238,7 +239,8 @@ export class Duran {
       info('du-vagon', 'Vagón del ferrocarril', 'Un vagón de carga del antiguo ferrocarril, de recuerdo en el parque de la Aerovía de Durán, sobre su tramo de vía.', B.x, B.z, 25, { short: 'Vagón' });
       pos(['vagon', 'vagonferrocarril', 'bagon'], sp.aerovia || [B.x + uz * 8, B.z - ux * 8]);
     }
-    if (S.santay) pos(['puentesantay', 'puenteislasantay', 'santay'], S.santay);
+    // santay es la isla (santay.js); aquí, la salida del puente en Durán
+    if (S.santay) pos(['puentesantay', 'puenteislasantay'], S.santay);
   }
 
   // la cubierta de un techo plano: franjas alternas (planchas de zinc o losa) en el contorno, y tragaluces si se piden

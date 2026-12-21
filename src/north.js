@@ -42,6 +42,7 @@ import { ViaDaule } from './viadaule.js';
 import { Duran } from './duran.js';
 import { Mocoli } from './mocoli.js';
 import { Noroeste } from './noroeste.js';
+import { Santay } from './santay.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -351,6 +352,10 @@ export class North {
     // General de Monte Sinaí, los bloques de Socio Vivienda, la UE Réplica, el TIA, el cementerio, la subestación, el
     // cuartel, la cantera y los letreros de los barrios (noroeste.js). Va al final para que las claves que ya existen no cambien.
     this.noroeste = new Noroeste(this, { sign, put, ccw });
+    // la Isla Santay con sus dos puentes peatonales y el sur de Durán: la Eco Aldea, la cocodrilera, el mirador, el
+    // muelle, el tramo basculante, los barrios, el Hospital Ortega Moreira, el Club Difare, la UMO de la Policía y el
+    // Imperio (santay.js). Va al final para que las claves que ya existen no cambien.
+    this.santay = new Santay(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

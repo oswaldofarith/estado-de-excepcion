@@ -269,6 +269,9 @@ const ZONES = [
   ['La Ferroviaria (Durán)', -2.1695, -79.8457, 420], ['Centro de Durán', -2.1702, -79.8519, 380],
   ['Primavera II (Durán)', -2.1772, -79.8434, 450], ['Cdla. 2 de Mayo (Durán)', -2.1819, -79.8462, 260],
   ['Abel Gilbert (Durán)', -2.1838, -79.8545, 520], ['Malecón de la Aerovía (Durán)', -2.1878, -79.8556, 230],
+  // el sur de Durán (pipeline/santay.mjs): las ciudadelas tienen contorno en OSM; aquí lo que no lo tiene
+  ['Hospital Ortega Moreira (Durán)', -2.1841, -79.8296, 130], ['Club Deportivo Difare (Durán)', -2.1801, -79.8267, 160],
+  ['UMO Zona 8 (Durán)', -2.1837, -79.8150, 130], ['Vía Durán–Tambo (zona industrial)', -2.1960, -79.8050, 900],
   // norte nuevo: Sanabria no figura en OpenStreetMap; su lugar es aproximado, entre Guayacanes y Samanes
   ['Parque Samanes', -2.1025, -79.9000, 560], ['Parque Samanes', -2.1010, -79.8870, 520],
   ['Samanes', -2.1115, -79.9045, 520], ['Guayacanes', -2.1180, -79.8870, 430], ['Sanabria', -2.1150, -79.8920, 240],
@@ -295,11 +298,16 @@ const ZONES = [
 let zonesXZ = null;
 // lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)
 const OVER = new Set(['Parque Samanes']);
+// la Isla Santay: su contorno de OpenStreetMap simplificado (lat, lon), para nombrarla aunque no sea un barrio
+const SANTAY = [-2.2534, -79.8429, -2.2533, -79.8404, -2.2491, -79.8391, -2.2334, -79.8393, -2.2152, -79.8336, -2.2073, -79.8340, -2.2020, -79.8370, -2.1957, -79.8437, -2.1937, -79.8616, -2.2078, -79.8740, -2.2139, -79.8772, -2.2204, -79.8776, -2.2307, -79.8676, -2.2418, -79.8603, -2.2431, -79.8571, -2.2441, -79.8584, -2.2468, -79.8560, -2.2515, -79.8504];
+let santayXZ = null;
 function zoneName(x, z, world, sectors) {
   if (!zonesXZ) {
     const o = world.manifest.origin;
     const KX = 111320 * Math.cos((o.lat * Math.PI) / 180), KZ = 110574;
     zonesXZ = ZONES.map(([n, lat, lon, r]) => ({ n, x: (lon - o.lon) * KX, z: (o.lat - lat) * KZ, r }));
+    santayXZ = [];
+    for (let i = 0; i < SANTAY.length; i += 2) santayXZ.push((SANTAY[i + 1] - o.lon) * KX, (o.lat - SANTAY[i]) * KZ);
   }
   // agua
   if (world.inWater(x, z)) {
@@ -312,6 +320,16 @@ function zoneName(x, z, world, sectors) {
     // el brazo entre La Puntilla y la Isla Mocolí también es del Babahoyo
     if (z < -3500 && x > -1200) return x > 2300 || (x > 1200 && z < -7800 && z > -11600) ? 'Río Babahoyo' : 'Río Daule';
     if (x > 0) return 'Río Guayas';
+  }
+  // la Isla Santay (y sus orillas de manglar)
+  {
+    const p = santayXZ;
+    let c = false;
+    for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+      const zi = p[i + 1], zj = p[j + 1];
+      if (zi > z !== zj > z && x < ((p[j] - p[i]) * (z - zi)) / (zj - zi) + p[i]) c = !c;
+    }
+    if (c) return 'Isla Santay';
   }
   // el Malecón: la franja junto al río en el centro
   if (z > -800 && z < 1300 && x > 150 && x < 2300 && riverDist(x, z, world) < 110) return 'Malecón 2000';
