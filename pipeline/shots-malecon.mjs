@@ -58,6 +58,18 @@ const spots = [
     uartesesquina: v([369, 266], 2, [347, 286], 9),
     uartesalto: v([395, 360], 70, [315, 300], 0),
   } },
+  // los edificios que quedan dentro del Malecón: la explanada de La Rotonda sin edificios inventados, el C.C. Malecón
+  // bajito, y la Plaza Olmedo con el Palacio de Cristal
+  { key: 'rotonda', q: 'en=malecon9deoctubre&hora=10&lluvia=no', views: {
+    rotonda: v([540, 70], 1.7, [450, 100], 6),
+    rotondaalto: v([600, 40], 90, [460, 110], 0),
+    ccmalecon: v([380, 640], 70, [300, 700], 0),
+  } },
+  { key: 'olmedo', q: 'en=maleconplazaolmedo&hora=10&lluvia=no', views: {
+    olmedo: v([210, 1000], 1.7, [120, 1060], 6),
+    olmedoalto: v([260, 1080], 110, [100, 1120], 0),
+    cristal: v([170, 1180], 2, [84, 1140], 8),
+  } },
   { key: 'noche', q: 'en=previsora&hora=21&lluvia=no', views: {
     previsora: v([452, 92], 1.7, [412, 30], 60),
     uartes: v([376, 330], 1.7, [330, 300], 10),

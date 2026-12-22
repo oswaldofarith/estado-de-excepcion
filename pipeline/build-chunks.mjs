@@ -41,6 +41,7 @@ import { suburbio, suburbioFill } from './suburbio.mjs';
 import { duranorte, duranorteFill, dnLow } from './duranorte.mjs';
 import { recreo, recreoFill } from './recreo.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
+import { inMalecon, inMaleconFloor, maleconLowH } from './malecon-zona.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -627,6 +628,8 @@ function addBuilding(id, t, ring) {
     else if (a < 2000) h = 3.2 * (4 + Math.floor(R() * 7)) + 1;
     else h = 3.2 * (3 + Math.floor(R() * 4)) + 1;
   }
+  // en el Malecón 2000 los edificios de OSM sin nombre ni altura son pabellones bajos (pipeline/malecon-zona.mjs)
+  if (!t.name && kind !== 'roof' && parseH(t.height) == null && parseH(t['building:levels']) == null && inMaleconFloor(cx, cz)) h = maleconLowH(a);
   h = Math.max(3, Math.min(160, h));
   let col = t['building:colour'];
   if (!col || !/^#?[0-9a-f]{6}$/i.test(col)) col = (penas ? VIVID : PALETTE)[Math.floor(R() * (penas ? VIVID.length : PALETTE.length))];
@@ -1119,10 +1122,13 @@ for (const s of roadSegs) {
             levels = penas ? 2 + Math.floor(R() * 2) : tall ? 10 + Math.floor(R() * 18) : 2 + Math.floor(R() * 7);
             pal = penas ? VIVID : PALETTE;
           }
-          getChunk(chunkKey(bx, bz)).buildings.push({
+          const fb = {
             h: r1(levels * 3.2 + 1), c: pal[Math.floor(R() * pal.length)], rc: ROOFS[Math.floor(R() * ROOFS.length)],
             p: flat(ring), g: 1, s: shop ? 1 : undefined,
-          });
+          };
+          // en el Malecón 2000 no hay fachadas de relleno; el lote se arma igual (mismos números al azar y la misma
+          // grilla) para que el resto de la ciudad no cambie, pero no se guarda (pipeline/malecon-zona.mjs)
+          if (!inMalecon(bx, bz)) getChunk(chunkKey(bx, bz)).buildings.push(fb);
           filler++;
           placed = true;
         }
