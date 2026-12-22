@@ -32,6 +32,7 @@ export class HUD {
     this.keysHidden = !this.keysHidden;
     try { localStorage.setItem('gye-teclas', this.keysHidden ? 'no' : 'si'); } catch { /* sin almacenamiento */ }
     this.keysState = '';
+    this.flash(this.keysHidden ? 'Teclas ocultas · K las vuelve a mostrar' : 'K oculta las teclas', 2.5);
   }
   paintKeys(player, run, muted) {
     if (!this.keysEl) return;
@@ -39,7 +40,8 @@ export class HUD {
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
-    if (this.keysHidden) { this.keysEl.innerHTML = row('<kbd>K</kbd>', 'ver teclas') + row('<kbd>F1</kbd>', 'todos los controles'); this.keysEl.classList.add('mini'); return; }
+    // K la oculta del todo (#keys:empty no se dibuja); la pantalla de F1 recuerda que K la vuelve a mostrar
+    if (this.keysHidden) { this.keysEl.innerHTML = ''; return; }
     this.keysEl.classList.remove('mini');
     const common = row('<kbd>C</kbd>', 'zoom') + row('<kbd>T</kbd>', 'adelantar una hora') + row('<kbd>M</kbd>', 'mapa') +
       row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>P</kbd>', 'teléfono: mensajes y misiones') + row('<kbd>O</kbd>', 'opciones') + row('<kbd>K</kbd>', 'ocultar esta ayuda') + row('<kbd>F1</kbd>', 'todos los controles y atajos');

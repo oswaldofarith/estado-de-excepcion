@@ -134,9 +134,11 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   check(size, 'cerrar el mapa no cambió caminar o correr', !s.running);
   // K oculta la ayuda
   await page.keyboard.press('KeyK');
-  check(size, 'K oculta la ayuda de teclas', await waitFor(page, () => /ver teclas/.test(document.getElementById('keys').innerText), 15000));
+  check(size, 'K oculta la ayuda de teclas del todo', await waitFor(page, () => { const k = document.getElementById('keys'); return !k.innerText.trim() && getComputedStyle(k).display === 'none'; }, 15000));
+  check(size, 'al ocultarla avisa que K la vuelve a mostrar', /K las vuelve a mostrar/.test(await page.textContent('#hint')));
   await page.screenshot({ path: `${out}/pc-ayuda-oculta.png` });
   await page.keyboard.press('KeyK');
+  check(size, 'K la vuelve a mostrar', await waitFor(page, () => /ocultar esta ayuda/.test(document.getElementById('keys').innerText), 15000));
   // F1 jugando: abre los controles, pausa el juego y las teclas del juego no actúan (M no abre el mapa)
   check(size, 'la ayuda de teclas menciona F1', /F1/.test((await state(page)).keys));
   await page.keyboard.press('F1');
