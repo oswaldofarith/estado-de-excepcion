@@ -34,7 +34,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          SPOTS="${{ inputs.spots }}" BASE=http://localhost:4173/ node pipeline/probe-hundido.mjs capturas
+          SPOTS="${{ inputs.spots }}" BASE=http://localhost:4173/ node pipeline/probe-hundido2.mjs capturas
       - name: Guardar capturas en la rama capturas-hundido
         if: always()
         run: |
