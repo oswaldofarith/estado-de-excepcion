@@ -5,9 +5,8 @@
 //
 // También lleva lo común a las pantallas que tapan todo (esta y la de Créditos, start.js): saber si alguna está
 // abierta y avisarle al juego al abrir y cerrar.
-import { input } from './input.js';
 
-const hooks = { onOpen: null, onClose: null, isBusy: null, running: null };
+const hooks = { onOpen: null, onClose: null, isBusy: null, running: null, flipRun: null };
 // main.js: onOpen/onClose pausan y retoman el juego; isBusy() dice si otra escena manda (diálogo, viaje…)
 export function setOverlayHooks(h) { Object.assign(hooks, h); }
 const shown = (id) => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); };
@@ -121,7 +120,8 @@ const coarse = () => document.body.classList.contains('touch') || matchMedia('(p
 
 class Controls {
   constructor() {
-    this.el = document.getElementById('ctrls');
+    // sin página (pruebas en Node) no se arma nada
+    this.el = typeof document !== 'undefined' && document.getElementById ? document.getElementById('ctrls') : null;
     this.isOpen = false; this.tab = 'pc'; this.back = null;
     if (!this.el) return;
     this.el.innerHTML = `<div class="sheet" role="document">
@@ -192,7 +192,7 @@ class Controls {
       if (!toggle || e.repeat || !this.canOpen()) return;
       e.preventDefault(); e.stopImmediatePropagation();
       // el ? se escribe con Shift, y Shift jugando cambia entre caminar y correr: se deshace ese cambio
-      if (e.key === '?' && e.shiftKey && hooks.running && hooks.running()) input.runToggle = !input.runToggle;
+      if (e.key === '?' && e.shiftKey && hooks.running && hooks.running() && hooks.flipRun) hooks.flipRun();
       this.open();
       return;
     }

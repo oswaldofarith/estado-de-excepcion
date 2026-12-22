@@ -349,6 +349,7 @@ async function boot() {
   // pantallas de controles (F1 o ?) y de créditos: el juego se pausa mientras están abiertas (controls.js, start.js)
   setOverlayHooks({
     running: () => running,
+    flipRun: () => { input.runToggle = !input.runToggle; },
     isBusy: () => traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen) || options.isOpen || admin.isOpen,
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
