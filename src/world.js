@@ -198,7 +198,8 @@ export class World {
     this.buildBackdrop();
     // suelo infinito de fondo
     const B = this.bounds;
-    const far = new THREE.Mesh(new THREE.PlaneGeometry(B.maxX - B.minX + 6000, B.maxZ - B.minZ + 6000), new THREE.MeshLambertMaterial({ color: COL.ground }));
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(B.maxX - B.minX + 6000, B.maxZ - B.minZ + 6000), new THREE.MeshLambertMaterial({ color: COL.ground, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
+    // el suelo de fondo se empuja hacia atrás: con la cámara a ras del piso no le gana a lo que está encima
     far.rotation.x = -Math.PI / 2;
     far.position.set((B.minX + B.maxX) / 2, -0.08, (B.minZ + B.maxZ) / 2);
     this.scene.add(far);

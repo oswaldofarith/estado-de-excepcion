@@ -41,10 +41,8 @@ const spots = [
     adentro: v(at(TM - 40, -9), 1.7, at(TM - 25, 0), 1.3),
     // desde lo alto: reja, entrada y piso
     alto: v(at(TM - 5, 25), 55, at(TM, -25), 0),
-    // pruebas del piso a ras del suelo
-    adentro4: v(at(TM - 40, -9), 4, at(TM - 25, 0), 1.3),
+    // desde más adentro, en el césped
     adentrolejos: v(at(TM - 40, -30), 1.7, at(TM - 25, 0), 1.3),
-    adentrosinsombra: { ...v(at(TM - 40, -9), 1.7, at(TM - 25, 0), 1.3), nosh: true },
   } },
   { key: 'perla', q: 'en=perla&hora=10&lluvia=no', views: {
     perla: v([935, -560], 18, [849, -583], 25),
@@ -112,13 +110,7 @@ for (const size of sizes) {
         await page.evaluate((c) => {
           const g = window.__gye, r = g.renderer;
           window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
-          if (c.nosh || window.__sh !== undefined) {
-            if (c.nosh) { window.__sh = window.__sh ?? r.shadowMap.enabled; r.shadowMap.enabled = false; }
-            else if (window.__sh !== undefined) { r.shadowMap.enabled = window.__sh; delete window.__sh; }
-            g.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
-          }
-          r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(c.from[0], c.y, c.from[1]); cam.lookAt(c.to[0], c.ty, c.to[1]); } orig(sc, cam);
-            if (window.__probe) { const cv = window.__pc || (window.__pc = document.createElement('canvas')); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); const el = r.domElement; x.drawImage(el, el.width * 0.62, el.height * 0.85, 1, 1, 0, 0, 1, 1); window.__px = Array.from(x.getImageData(0, 0, 1, 1).data.slice(0, 3)); } };
+          r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(c.from[0], c.y, c.from[1]); cam.lookAt(c.to[0], c.ty, c.to[1]); } orig(sc, cam); };
         }, c);
         await page.waitForTimeout(3500);
         // el piso del Malecón debajo de la cámara: armado o no
@@ -126,47 +118,6 @@ for (const size of sizes) {
           const s = window.__gye.landmarks.north.sites.find((s) => s.key.startsWith('malecon-piso-') && +s.key.slice(13) <= c.from[1] && c.from[1] < +s.key.slice(13) + 90);
           return s ? (s.obj ? 'armado' : 'sin armar') : 'fuera';
         }, c);
-        if (name === 'adentro') {
-          // qué objeto pinta el suelo de beige: se esconde uno por uno y se mira un punto del piso
-          info.culpable = await page.evaluate(async (c) => {
-            const g = window.__gye, [x, z] = c.from, frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-            window.__probe = true; await frame(); await frame();
-            const base = window.__px, cands = [];
-            g.scene.traverse((o) => {
-              if (!(o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine) || !o.visible) return;
-              const gm = o.geometry; if (!gm) return; if (!gm.boundingBox) gm.computeBoundingBox();
-              const b = gm.boundingBox.clone().applyMatrix4(o.matrixWorld);
-              if (o.isInstancedMesh || b.min.x - 40 <= x && b.max.x + 40 >= x && b.min.z - 40 <= z && b.max.z + 40 >= z) cands.push([o, b]);
-            });
-            const out = [];
-            for (const [o, b] of cands) {
-              o.visible = false; await frame();
-              const p = window.__px; o.visible = true;
-              if (p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 12) {
-                const m = [].concat(o.material)[0] || {};
-                out.push({ px: p, y: [b.min.y.toFixed(2), b.max.y.toFixed(2)], x: [b.min.x.toFixed(0), b.max.x.toFixed(0)], z: [b.min.z.toFixed(0), b.max.z.toFixed(0)], tipo: o.type + '/' + m.type, color: m.color && m.color.getHexString(), side: m.side, tris: gm_tris(o), ud: JSON.stringify(o.userData).slice(0, 80), padres: nombres(o) });
-              }
-            }
-            window.__probe = false;
-            function gm_tris(o) { const gm = o.geometry; return gm.index ? gm.index.count / 3 : (gm.attributes.position ? gm.attributes.position.count / 3 : 0); }
-            function nombres(o) { const n = []; for (let p = o.parent; p && n.length < 4; p = p.parent) n.push(p.name || p.type); return n.join('<'); }
-            return { base, n: cands.length, out: out.slice(0, 12) };
-          }, c);
-          // qué hay en el suelo bajo la cámara (para revisar el piso)
-          info.suelo = await page.evaluate((c) => {
-            const g = window.__gye, out = [], [x, z] = c.from;
-            g.scene.traverse((o) => {
-              if (!o.isMesh || !o.geometry) return;
-              const gm = o.geometry; if (!gm.boundingBox) gm.computeBoundingBox();
-              const b = gm.boundingBox.clone().applyMatrix4(o.matrixWorld);
-              if (b.min.x > x || b.max.x < x || b.min.z > z || b.max.z < z || b.min.y > 1.2) return;
-              let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
-              const m = Array.isArray(o.material) ? o.material[0] : o.material;
-              out.push({ y: [b.min.y.toFixed(2), b.max.y.toFixed(2)], vis, tipo: m && m.type, color: m && m.color && m.color.getHexString(), map: !!(m && m.map), vc: !!(m && m.vertexColors), off: m && m.polygonOffset ? [m.polygonOffsetFactor, m.polygonOffsetUnits] : 0, depthTest: m && m.depthTest, transp: m && m.transparent, ro: o.renderOrder, tris: gm.index ? gm.index.count / 3 : 0, n: o.name || (o.parent && o.parent.name) || '' });
-            });
-            return out.slice(0, 40);
-          }, c);
-        }
         await page.screenshot({ path: `${out}/${size.name}-${spot.key}-${name}.png` });
       }
       report.push({ file: `${size.name}-${spot.key}`, checks, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
