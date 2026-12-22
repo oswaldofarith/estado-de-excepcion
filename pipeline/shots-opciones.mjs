@@ -49,7 +49,16 @@ async function intoOwnCar(page, phone) {
   // con pocos cuadros por segundo el juego tarda en notar el carro al lado: se espera antes de tocar Subir
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 20000);
   if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  return waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000);
+  const ok = await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000);
+  if (!ok) console.log('  no subió:', await page.evaluate(() => {
+    const g = window.__gye, c = g.ownCar, p = g.player, b = document.getElementById('btn-enter');
+    return JSON.stringify({ veh: p.vehicle ? (p.vehicle === c ? 'propio' : 'otro') : null, near: p.near ? (p.near === c ? 'propio' : 'otro') : null,
+      entering: p.entering && { t: +p.entering.t.toFixed(2), dur: +p.entering.dur.toFixed(2) }, act: p.mesh.userData.act || null, busy: p.busyT,
+      d: +Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z).toFixed(1), lift: c.lift, dead: !!c.dead, driver: c.driver === p ? 'yo' : c.driver,
+      btn: b && { txt: b.textContent, hidden: b.classList.contains('hidden'), disp: getComputedStyle(b).display },
+      opts: !document.getElementById('opts').classList.contains('hidden'), hora: g.daynight.hour });
+  }));
+  return ok;
 }
 // mueve el carro 5 m por cuadro, 40 veces (200 m), como si anduviera: ¿cuánto gastó?
 const roll = (page) => page.evaluate(async () => {
