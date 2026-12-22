@@ -30,11 +30,23 @@ jobs:
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - name: Diagnóstico
+      - name: Después (esta rama), en compu y en celular
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          SPOTS="${{ inputs.spots }}" BASE=http://localhost:4173/ node pipeline/probe-hundido2.mjs capturas
+          TAG=despues- QUALS=alta,baja BASE=http://localhost:4173/ node pipeline/probe-hundido2.mjs capturas
+          kill %1 || true
+      - name: Antes (main), mismos puntos
+        run: |
+          cp pipeline/probe-hundido2.mjs /tmp/probe.mjs
+          rm -rf dist
+          git fetch -q --depth 1 origin main
+          git checkout -q FETCH_HEAD -- src
+          npm run build
+          npx vite preview --port 4174 --strictPort &
+          sleep 3
+          cp /tmp/probe.mjs pipeline/probe-hundido2.mjs
+          TAG=antes- QUALS=alta,baja BASE=http://localhost:4174/ node pipeline/probe-hundido2.mjs capturas
       - name: Guardar capturas en la rama capturas-hundido
         if: always()
         run: |

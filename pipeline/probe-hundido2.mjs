@@ -6,13 +6,16 @@ const out = process.argv[2] || 'capturas';
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const PTS = (process.env.PTS || '800,-1395,90;790,-1385,90;815,-1380,120;780,-1405,80;830,-1400,110;805,-1360,90;760,-1345,90;850,-1380,150').split(';').map((s) => s.split(',').map(Number));
+const TAG = process.env.TAG || '';
+const QUALS = (process.env.QUALS || 'alta').split(',');
+const PTS = (process.env.PTS || '767,-1366,90;740,-1358,110;700,-1350,120;660,-1350,90;975,-1282,60;990,-1262,40').split(';').map((s) => s.split(',').map(Number));
 const report = [];
+const errors = [];
+for (const q of QUALS) {
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 760 } });
 const page = await ctx.newPage();
-const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
-await page.goto(`${base}?en=757,-1405&hora=15&lluvia=si&vista=baja&calidad=alta`, { waitUntil: 'load' });
+await page.goto(`${base}?en=757,-1405&hora=15&lluvia=si&vista=baja&calidad=${q}`, { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
 await page.click('#play');
 await page.waitForTimeout(8000);
@@ -57,11 +60,14 @@ for (const [x, z, hd] of PTS) {
     list.sort((a, b) => b.y - a.y);
     return { hero: [m.x, m.y, m.z].map((v) => +v.toFixed(2)), gy: +g.suelo.groundY(m.x, m.z, m.y).toFixed(2), h: +g.suelo.heightAt(m.x, m.z).toFixed(2), inWater: g.world.inWater(m.x, m.z), cam: [g.camera.position.x, g.camera.position.y, g.camera.position.z].map((v) => +v.toFixed(1)), under: list.slice(0, 6) };
   });
-  const f = `p2-${x}_${z}.png`;
+  const f = `${TAG}${q}-${x}_${z}.png`;
   await page.screenshot({ path: `${out}/${f}` });
-  report.push({ x, z, f, ...info });
+  const over = info.under.filter((u) => u.y > info.hero[1] + 0.3);
+  report.push({ tag: TAG, q, x, z, f, tapado: over.length > 0, ...info });
   console.log(JSON.stringify(report[report.length - 1]));
+}
+await ctx.close();
 }
 report.push({ errors });
 await browser.close();
-fs.writeFileSync(`${out}/probe2.json`, JSON.stringify(report, null, 1));
+fs.writeFileSync(`${out}/${TAG}probe2.json`, JSON.stringify(report, null, 1));

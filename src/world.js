@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
-import { heightAt, hillsNear, loadTerrain, eachTile, cellMax } from './terrain.js';
+import { heightAt, hillsNear, loadTerrain, eachTile, cellMax, coarseDrops } from './terrain.js';
 import { addStairs } from './escalones.js';
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
@@ -215,6 +215,12 @@ export class World {
     });
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
     const c = new THREE.Color();
+    // dentro del mapa, al pie de los cerros, la malla de 20 m quedaría encima del suelo de los cuadros: se baja
+    // lo justo (terrain.js). Las claves son del vértice en toda la ciudad, para que los mosaicos vecinos coincidan.
+    const isInTile = (i, j) => i * C + C > B.minX && i * C < B.maxX && j * C + C > B.minZ && j * C < B.maxZ;
+    const cells = [];
+    eachTile((i, j) => { if (isInTile(i, j)) for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) cells.push([i * n + u, j * n + v]); });
+    const drops = coarseDrops(S, 0, 0, cells, (gi, gj) => Math.max(-0.2, heightAt(gi * S, gj * S) - 2.5), 1.5);
     for (const g of groups.values()) {
       const b = new Builder();
       const inside = [];
@@ -229,7 +235,8 @@ export class World {
           const e = 2;
           const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e), nl = Math.hypot(nx, 2 * e, nz);
           c.copy(GROUND).lerp(GROUND_HILL, Math.min(1, Math.max(0, (y - 1) / 10))).lerp(GROUND_HIGH, Math.min(1, Math.max(0, (y - 25) / 60)));
-          b.vert(x, Math.max(-0.2, y - sink), z, nx / nl, (2 * e) / nl, nz / nl, c);
+          const dr = isIn ? drops.get((i * n + u) * 1048576 + j * n + v) || 0 : 0;
+          b.vert(x, Math.max(-0.2, y - sink) - dr, z, nx / nl, (2 * e) / nl, nz / nl, c);
         }
         for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) {
           const a = base + v * (n + 1) + u;
