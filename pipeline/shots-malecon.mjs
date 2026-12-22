@@ -117,7 +117,8 @@ for (const size of sizes) {
             else if (window.__sh !== undefined) { r.shadowMap.enabled = window.__sh; delete window.__sh; }
             g.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
           }
-          r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(c.from[0], c.y, c.from[1]); cam.lookAt(c.to[0], c.ty, c.to[1]); } orig(sc, cam); };
+          r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(c.from[0], c.y, c.from[1]); cam.lookAt(c.to[0], c.ty, c.to[1]); } orig(sc, cam);
+            if (window.__probe) { const cv = window.__pc || (window.__pc = document.createElement('canvas')); cv.width = 1; cv.height = 1; const x = cv.getContext('2d'); const el = r.domElement; x.drawImage(el, el.width * 0.62, el.height * 0.85, 1, 1, 0, 0, 1, 1); window.__px = Array.from(x.getImageData(0, 0, 1, 1).data.slice(0, 3)); } };
         }, c);
         await page.waitForTimeout(3500);
         // el piso del Malecón debajo de la cámara: armado o no
@@ -126,6 +127,31 @@ for (const size of sizes) {
           return s ? (s.obj ? 'armado' : 'sin armar') : 'fuera';
         }, c);
         if (name === 'adentro') {
+          // qué objeto pinta el suelo de beige: se esconde uno por uno y se mira un punto del piso
+          info.culpable = await page.evaluate(async (c) => {
+            const g = window.__gye, [x, z] = c.from, frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            window.__probe = true; await frame(); await frame();
+            const base = window.__px, cands = [];
+            g.scene.traverse((o) => {
+              if (!(o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine) || !o.visible) return;
+              const gm = o.geometry; if (!gm) return; if (!gm.boundingBox) gm.computeBoundingBox();
+              const b = gm.boundingBox.clone().applyMatrix4(o.matrixWorld);
+              if (o.isInstancedMesh || b.min.x - 40 <= x && b.max.x + 40 >= x && b.min.z - 40 <= z && b.max.z + 40 >= z) cands.push([o, b]);
+            });
+            const out = [];
+            for (const [o, b] of cands) {
+              o.visible = false; await frame();
+              const p = window.__px; o.visible = true;
+              if (p && Math.abs(p[0] - base[0]) + Math.abs(p[1] - base[1]) + Math.abs(p[2] - base[2]) > 12) {
+                const m = [].concat(o.material)[0] || {};
+                out.push({ px: p, y: [b.min.y.toFixed(2), b.max.y.toFixed(2)], x: [b.min.x.toFixed(0), b.max.x.toFixed(0)], z: [b.min.z.toFixed(0), b.max.z.toFixed(0)], tipo: o.type + '/' + m.type, color: m.color && m.color.getHexString(), side: m.side, tris: gm_tris(o), ud: JSON.stringify(o.userData).slice(0, 80), padres: nombres(o) });
+              }
+            }
+            window.__probe = false;
+            function gm_tris(o) { const gm = o.geometry; return gm.index ? gm.index.count / 3 : (gm.attributes.position ? gm.attributes.position.count / 3 : 0); }
+            function nombres(o) { const n = []; for (let p = o.parent; p && n.length < 4; p = p.parent) n.push(p.name || p.type); return n.join('<'); }
+            return { base, n: cands.length, out: out.slice(0, 12) };
+          }, c);
           // qué hay en el suelo bajo la cámara (para revisar el piso)
           info.suelo = await page.evaluate((c) => {
             const g = window.__gye, out = [], [x, z] = c.from;
