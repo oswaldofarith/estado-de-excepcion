@@ -6,7 +6,7 @@ import { glowMat, poolMat, poolGeo } from './fx.js';
 import { North } from './north.js';
 import { adminPrefs } from './adminprefs.js';
 import { Downtown, DOWNTOWN_INFO } from './downtown.js';
-import { perlaModel, faroModel, sagradoModel, SAGRADO_RY } from './penas.js';
+import { perlaModel, faroModel, sagradoModel, SAGRADO_RY, PERLA_RY } from './penas.js';
 import { aeroFrames, buildAeroStation, rectCorners, AERO_BLUE, CABLE_H } from './aerovia.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -61,7 +61,9 @@ export class Landmarks {
     this.place('morisca', this.torreMorisca());
     this.place('rotonda', this.rotonda(), 0);
     // La Perla, el faro y el Sagrado Corazón están en penas.js
-    this.place('perla', perlaModel(this));
+    // La Perla mira a lo largo de su muelle, que va de norte a sur junto a la orilla (como en la foto aérea, apenas
+    // inclinada de nor-noroeste a sur-sureste); la boletería queda del lado de tierra
+    this.place('perla', perlaModel(this), PERLA_RY);
     this.place('faro', faroModel(this));
     this.place('sagrado', sagradoModel(this), SAGRADO_RY);
     // la Columna de los Próceres y el Parque Centenario están en centenario.js; la Catedral, el Parque Seminario y el

@@ -35,7 +35,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const HOOKS = [
   { id: 'palacio', name: 'Palacio Municipal', osm: 'Palacio Municipal de Guayaquil', chunk: [1, 1], desc: 'En el Malecón Simón Bolívar, con sus torres de cúpulas de escamas y el pasaje de bóveda de vidrio.' },
   { id: 'yacht', name: 'Yacht Club Naval y buque escuela Guayas', osm: 'Yacht Club Naval', chunk: [1, 1], desc: 'El club en el Malecón y, en su muelle, el BAE Guayas.', offExtra: ' El casco del barco sigue siendo sólido.' },
-  { id: 'gobernacion', name: 'Universidad de las Artes (antigua Gobernación)', osm: 'Universidad de las Artes (antigua Gobernación)', chunk: [1, 1], desc: 'Blanca, con frontón central hacia el Malecón.' },
+  { id: 'gobernacion', name: 'Universidad de las Artes (antigua Gobernación)', osm: 'Universidad de las Artes (antigua Gobernación)', chunk: [1, 1], desc: 'Toda la manzana: portales de arcos, el gran arco con la cúpula hacia el Malecón, la esquina ochavada y el techo en cruz.' },
+  { id: 'previsora', name: 'Edificio La Previsora', osm: 'La Previsora', chunk: [2, 0], desc: 'La torre de vidrio con zócalo de piedra en la 9 de Octubre y el Malecón.' },
   { id: 'telegrafo', name: 'Edificio El Telégrafo', osm: 'Edificio El Telégrafo', chunk: [-1, 1], desc: 'El edificio del antiguo diario, con su torre del reloj.' },
   { id: 'cristal', name: 'Palacio de Cristal', osm: 'Palacio de Cristal', chunk: [0, 5], desc: 'El antiguo mercado de hierro y vidrio del Malecón.' },
 ];

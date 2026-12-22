@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { buildPalacio, palacioFrame } from './municipio.js';
+import { buildUArtes } from './uartes.js';
+import { buildPrevisora } from './previsora.js';
 import { buildYachtClub, buildGuayas, guayasSolid, shipFrame } from './guayas.js';
 
 const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
@@ -21,7 +23,8 @@ export const DOWNTOWN_INFO = [
   { key: 'municipio', name: 'Palacio Municipal', desc: 'Sede del Municipio de Guayaquil: las cuatro cúpulas de pizarra de las esquinas, los portales, el arco de «Honor y Patria» hacia la Plaza de la Administración y el pasaje central techado de vidrio. De noche se ilumina de azul.', r: 40, at: [296, 395] },
   { key: 'yachtclubnaval', name: 'Yacht Club Naval', desc: 'El club de la Armada en el Malecón, frente al Palacio Municipal, con su muelle sobre el Guayas.', r: 25, at: [368, 369] },
   { key: 'baeguayas', name: 'BAE Guayas', desc: 'El buque escuela de la Armada del Ecuador: un velero de tres palos con el casco blanco, atracado en el muelle del Yacht Club Naval. De noche se encienden las luces de los palos.', r: 45, at: (() => { const S = shipFrame(); return [Math.round(S.cx), Math.round(S.cz)]; })() },
-  { key: 'uartes', name: 'Universidad de las Artes', desc: 'La antigua Gobernación, frente al Malecón, hoy sede de la Universidad de las Artes.', r: 40, at: [313, 307] },
+  { key: 'uartes', name: 'Universidad de las Artes', desc: 'La antigua Gobernación y Correos, en el Malecón y la Aguirre, hoy sede de la Universidad de las Artes: toda la manzana, neoclásica y crema, con portales de arcos, el gran arco de entrada entre columnas pareadas y la cúpula plateada hacia el Malecón, la esquina ochavada con su frontón y el techo en cruz de planchas grises. (La huella es la de OpenStreetMap; los detalles son una recreación aproximada a partir de fotos.)', r: 40, at: [313, 307] },
+  { key: 'previsora', name: 'Edificio La Previsora', desc: 'La torre más alta del centro, en la 9 de Octubre y el Malecón: un zócalo de piedra crema con ventanitas cuadradas y portales de arcos, y encima la torre de vidrio verdoso partida por pilastras crema, con la fila de ventanas en arco en lo alto. (La huella es la de OpenStreetMap; los paños y las medidas son aproximados.)', r: 45, at: [412, 30], short: 'La Previsora' },
   { key: 'telegrafo', name: 'Edificio El Telégrafo', desc: 'El edificio del antiguo diario, con su torre del reloj; hoy es parte de la Universidad de las Artes.', r: 30, at: [-189, 358] },
   { key: 'bahia', name: 'La Bahía', desc: 'El mercado popular del centro: cuadras enteras de puestos con toldos de colores.', r: 190, at: [130, 760] },
   { key: 'salado', name: 'Malecón del Salado', desc: 'El paseo a orillas del Estero Salado, al final de la 9 de Octubre.', r: 230, at: [-1694, -483] },
@@ -34,18 +37,6 @@ export const DOWNTOWN_INFO = [
   { key: 'cguayaquil', name: 'Colegio Guayaquil', desc: 'Colegio fiscal en Gómez Rendón y Machala.', r: 50, at: [-1193, 1243] },
   { key: 'simon', name: 'Colegio Técnico Simón Bolívar', desc: 'El técnico de la avenida de las Américas.', r: 60, at: [-1004, -2030] },
 ];
-
-// el lado de la huella que mira hacia una dirección (para la fachada principal)
-function frontAxis(ob, dx, dz) {
-  const opts = [
-    [ob.ux, ob.uz, ob.L, ob.Wd], [-ob.ux, -ob.uz, ob.L, ob.Wd],
-    [-ob.uz, ob.ux, ob.Wd, ob.L], [ob.uz, -ob.ux, ob.Wd, ob.L],
-  ];
-  let best = opts[0], bd = -2;
-  for (const o of opts) { const d = o[0] * dx + o[1] * dz; if (d > bd) { bd = d; best = o; } }
-  // fx,fz: hacia afuera de la fachada; depth: medida en esa dirección; width: a lo largo de la fachada
-  return { fx: best[0], fz: best[1], depth: best[2], width: best[3] };
-}
 
 // bloque neoclásico: zócalo, pilastras, cornisa y balaustrada
 function neoBlock(b, cx, cz, ux, uz, L, W, H, wall, trim) {
@@ -84,7 +75,12 @@ export class Downtown {
     const S = shipFrame();
     ex(['baeguayas', 'buqueescuela', 'buqueescuelaguayas'], [370, 392], S.P(4, 0)); // en la orilla del Malecón, frente al barco
     ex(['yachtclubnaval', 'clubnaval'], [366, 389], [368, 369]); // en el Malecón, al pie del club
-    w.nameHooks.push({ re: /antigua Gobernaci[oó]n/, fn: (b, g) => { g.add(this.gobernacion(b)); } });
+    // la Universidad de las Artes en la antigua Gobernación y Correos (uartes.js) y el Edificio La Previsora (previsora.js)
+    w.nameHooks.push({ re: /antigua Gobernaci[oó]n/, fn: (b, g) => { g.add(buildUArtes(lm, b)); } });
+    w.nameHooks.push({ re: /^La Previsora$/, fn: (b, g) => { g.add(buildPrevisora(lm, b)); } });
+    // ?en=: en el Malecón frente al arco de la UArtes; en la esquina de la 9 de Octubre y el Malecón, mirando La Previsora
+    ex(['uartes', 'universidaddelasartes', 'gobernacion', 'antiguagobernacion', 'correos'], [351, 316], [320, 308]);
+    ex(['previsora', 'laprevisora', 'edificiolaprevisora', 'torrelaprevisora'], [446, 72], [412, 30]);
     w.nameHooks.push({ re: /^Edificio El Tel[eé]grafo$/, fn: (b, g) => { g.add(this.telegrafo(b)); } });
     w.areaHooks.push({ re: /^Malec[oó]n del Salado$/, fn: (a) => { if (!this.saladoBuilt) { this.saladoBuilt = true; lm.scene.add(this.salado(a)); } } });
     w.chunkHooks.push((d, group, box) => this.bahia(d, group, box));
@@ -92,31 +88,6 @@ export class Downtown {
 
   // ---------- Palacio Municipal (municipio.js) ----------
   palacio(bd) { return buildPalacio(this.lm, bd); }
-
-  // ---------- antigua Gobernación (Universidad de las Artes): blanca, frontón central hacia el Malecón ----------
-  gobernacion(bd) {
-    const ob = orientedBox(bd.p), g = new THREE.Group(), b = new Builder();
-    const H = 15, wall = '#f1ede4', trim = '#d8cfbd';
-    neoBlock(b, 0, 0, ob.ux, ob.uz, ob.L - 0.6, ob.Wd - 0.6, H, wall, trim);
-    const f = frontAxis(ob, 1, 0);
-    const ry = Math.atan2(-f.fz, f.fx); // eje x local = hacia afuera de la fachada
-    const px = f.fx * (f.depth / 2 + 1.2), pz = f.fz * (f.depth / 2 + 1.2);
-    const pw = Math.min(f.width * 0.45, 20);
-    // pórtico con columnas y frontón triangular
-    for (let i = 0; i < 6; i++) {
-      const s = -pw / 2 + (pw / 5) * i;
-      b.addGeometry(PRIM.cyl12, M(px - f.fz * s, H / 2 + 0.9, pz + f.fx * s, 1.1, H - 1.8, 1.1), '#f6f3ec');
-    }
-    b.addGeometry(PRIM.box, M(px, H + 0.3, pz, 2.6, 0.8, pw + 2, ry), trim);
-    const ped = new THREE.CylinderGeometry(0.5, 0.5, 1, 3, 1, false, Math.PI / 2);
-    b.addGeometry(ped, M(px, H + 1.9, pz, 3.2, 2.4, (pw + 2) / 0.866, ry, 0, Math.PI / 2), wall);
-    ped.dispose();
-    // reloj en el frontón y escudo
-    b.addGeometry(PRIM.cyl16, M(px + f.fx * 1.25, H + 2.1, pz + f.fz * 1.25, 1.6, 0.2, 1.6, ry, 0, Math.PI / 2), '#2d3a48');
-    g.add(this.lm.mesh(b));
-    g.position.set(ob.cx, heightAt(ob.cx, ob.cz), ob.cz);
-    return g;
-  }
 
   // ---------- El Telégrafo: edificio de esquina con torre del reloj y cúpula ----------
   telegrafo(bd) {

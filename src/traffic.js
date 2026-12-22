@@ -15,6 +15,14 @@ import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
+// ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
+// (world.walkCut: la del Malecón 2000, malecon2000.js); se calcula una vez por calle
+function walkable(world, e) {
+  if (NO_WALK.has(e.t)) return false;
+  if (e.drive || !world.walkCut) return true;
+  if (e.cut === undefined) e.cut = !!world.walkCut(e.a.x, e.a.z, e.b.x, e.b.z);
+  return !e.cut;
+}
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
 export class Traffic {
@@ -257,7 +265,7 @@ export class Traffic {
   }
 
   spawnPed(px, pz) {
-    const e = randomEdgeAround(px, pz, 30, 150, (e) => !NO_WALK.has(e.t));
+    const e = randomEdgeAround(px, pz, 30, 150, (e) => walkable(this.world, e));
     if (!e) return;
     const t = 0.2 + Math.random() * 0.6;
     const forward = Math.random() < 0.5;
@@ -275,7 +283,7 @@ export class Traffic {
 
   // un peatón ya dibujado (bajó de la Metrovía, salió de un carro) sigue por la vereda más cercana
   adoptPed(w) {
-    const e = randomEdgeAround(w.pos.x, w.pos.z, 0, 30, (e) => !NO_WALK.has(e.t) && !e.steps);
+    const e = randomEdgeAround(w.pos.x, w.pos.z, 0, 30, (e) => walkable(this.world, e) && !e.steps);
     if (!e) return false;
     const side = e.drive ? (e.w / 2 + 1.5) * (Math.random() < 0.5 ? -1 : 1) : 0;
     const fwd = Math.random() < 0.5;
@@ -315,7 +323,7 @@ export class Traffic {
     let mx = tx - p.pos.x, mz = tz - p.pos.z;
     const d = Math.hypot(mx, mz);
     if (d < 1) {
-      const opts = p.to.edges.filter((e) => e !== p.edge && !NO_WALK.has(e.t));
+      const opts = p.to.edges.filter((e) => e !== p.edge && walkable(this.world, e));
       const e = opts.length ? opts[Math.floor(Math.random() * opts.length)] : p.edge;
       const nTo = e.a === p.to ? e.b : e.a;
       p.from = p.to; p.to = nTo; p.edge = e;

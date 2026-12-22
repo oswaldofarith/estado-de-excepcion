@@ -190,6 +190,8 @@ function cannon(b, x, y, z, dx, dz, k = 1) {
 // ======================= modelos que reemplazan a los de landmarks.js =======================
 
 // ---------- La Perla: 57,5 m de alto, 36 cabinas, una vuelta cada 8 minutos, más de 1.400 luces led ----------
+// el plano de la rueda (el eje x del modelo) va hacia (0.17, 0.985): casi de norte a sur, como el muelle
+export const PERLA_RY = Math.atan2(-0.985, 0.17);
 export function perlaModel(lm) {
   const g = new THREE.Group();
   const b = new Builder(), gl = new Builder();

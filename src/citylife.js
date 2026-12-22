@@ -654,7 +654,7 @@ export class CityLife {
           if ((p.idle -= dt) <= 0) {
             // los niños corretean cerca de donde están; los demás pasean por todo el parque
             const q = p.mode === 'kid' ? { x: p.home.x + rand(-7, 7), z: p.home.z + rand(-7, 7) } : this.randomIn(p.a, 6);
-            if (q && inside(p.a.p, q.x, q.z) && !this.world.blocked(q.x, q.z, 0.5)) p.target = q;
+            if (q && inside(p.a.p, q.x, q.z) && !this.world.blocked(q.x, q.z, 0.5) && !(this.world.walkCut && this.world.walkCut(p.pos.x, p.pos.z, q.x, q.z))) p.target = q;
             else p.idle = rand(0.5, 2);
           }
         } else {

@@ -50,6 +50,7 @@ import { Suburbio } from './suburbio.js';
 import { NuevoSamb } from './nuevosamb.js';
 import { DuranNorte } from './duranorte.js';
 import { Recreo } from './recreo.js';
+import { Malecon2000 } from './malecon2000.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -396,6 +397,9 @@ export class North {
     // El Recreo y la vía a Yaguachi hasta el Redondel La Toma (recreo.js): la cantera del Cerro Grande, los parqueaderos, el
     // mercado, Roquetas del Mar, La Vienesa y los letreros de las etapas. Al final, para no cambiar claves.
     this.recreo = new Recreo(this, { sign, put, ccw });
+    // el Malecón 2000: la reja azul hacia la avenida con sus entradas, y el piso de adoquines naranja (malecon2000.js).
+    // Al final, para no cambiar claves.
+    this.malecon2000 = new Malecon2000(this);
   }
 
   // un lugar que se arma al acercarse
