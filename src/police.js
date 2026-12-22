@@ -716,6 +716,7 @@ export class Police {
       }
       v.vel.x = v.vel.z = 0;
       v.driver = null; player.vehicle = null; player.mesh.visible = true; player.heading = v.heading;
+      if (player.standUp) player.standUp();
       this.prevVehicle = null;
       player.sync();
     }

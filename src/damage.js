@@ -130,7 +130,7 @@ export class Damage {
         v.hit = null;
         if (hit.imp > 3.5 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 140)) this.apply(v, hit, v === pv);
       }
-      if (v.damage > SMOKE && !v.fire && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 110)) this.smokeFrom(v, dt);
+      if (v.damage > SMOKE && !(v.fire && typeof v.fire === 'object') && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 110)) this.smokeFrom(v, dt);
     }
     // los que se están quemando (aunque el tráfico ya los haya quitado, se dejan de seguir)
     this.nearFire = null;

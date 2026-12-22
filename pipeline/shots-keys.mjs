@@ -72,12 +72,14 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   check(size, 'carro cerca al empezar', s.near, s.hint);
   await page.screenshot({ path: `${out}/pc-a-pie.png` });
   await page.keyboard.press('Space');
-  check(size, 'Espacio sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 5000));
+  // subir tarda unos 0.8 s de juego; con WebGL por software (1 a 4 cuadros por segundo) son 20 s o más
+  check(size, 'Espacio sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 45000));
   await page.waitForTimeout(800);
   s = await state(page);
   check(size, 'ayuda de teclas cambia al manejar', /freno de mano/.test(s.keys));
   // acelera
-  await page.keyboard.down('KeyW'); await page.waitForTimeout(3500);
+  await page.keyboard.down('KeyW');
+  await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 2, 30000);
   s = await state(page);
   check(size, 'W acelera', s.speed > 2, `vel ${s.speed.toFixed(1)} m/s`);
   await page.screenshot({ path: `${out}/pc-manejando.png` });
@@ -97,10 +99,10 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   check(size, 'Espacio con el carro detenido te baja', await waitFor(page, () => !window.__gye.player.vehicle, 5000));
   // E sube y E baja
   await page.keyboard.press('KeyE');
-  const eIn = await waitFor(page, () => !!window.__gye.player.vehicle, 4000);
+  const eIn = await waitFor(page, () => !!window.__gye.player.vehicle, 45000);
   await page.waitForTimeout(500);
   await page.keyboard.press('KeyE');
-  const eOut = await waitFor(page, () => !window.__gye.player.vehicle, 4000);
+  const eOut = await waitFor(page, () => !window.__gye.player.vehicle, 20000);
   check(size, 'E sube y baja', eIn && eOut);
   // Shift alterna caminar y correr
   await page.keyboard.press('Shift');
@@ -229,7 +231,7 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   await page.tap('#btn-b');
   check(size, 'botón otra vez vuelve a caminar', await waitFor(page, () => !window.__gye.player.running && document.getElementById('btn-b').textContent === 'Correr', 20000));
   await page.tap('#btn-enter');
-  check(size, 'botón Subir sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 5000));
+  check(size, 'botón Subir sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 45000));
   await page.waitForTimeout(800);
   check(size, 'en el carro el botón dice Freno y Bajar', (await page.textContent('#btn-b')) === 'Freno' && (await page.textContent('#btn-enter')) === 'Bajar');
   await page.screenshot({ path: `${out}/tel-carro.png` });

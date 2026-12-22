@@ -42,8 +42,10 @@ export class MetroRide {
       if (e.ctrlKey || e.metaKey || e.altKey || !this.player) return;
       const map = document.getElementById('map'), start = document.getElementById('start');
       if ((map && !map.classList.contains('hidden')) || (start && !start.classList.contains('hidden'))) return;
-      const opts = document.getElementById('opts'); // menú de opciones abierto (options.js)
-      if (opts && !opts.classList.contains('hidden')) return;
+      // otro panel abierto encima (opciones, teléfono, escena de diálogo, controles, créditos, administración,
+      // pantalla de viaje, gasolinera): la B no abre la Metrovía ni la Aerovía por debajo
+      const shown = (id) => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); };
+      if (['opts', 'phone', 'talk', 'ctrls', 'info', 'admin', 'travel', 'shop'].some(shown)) return;
       if (!this.isOpen) { if (e.code === 'KeyB' && !e.repeat) { e.preventDefault(); this.action(); } return; }
       e.preventDefault();
       e.stopImmediatePropagation();

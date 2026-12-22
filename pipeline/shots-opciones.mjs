@@ -48,7 +48,7 @@ async function intoOwnCar(page, phone) {
   });
   await page.waitForTimeout(600);
   if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  return waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 8000);
+  return waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000);
 }
 // mueve el carro 5 m por cuadro, 40 veces (200 m), como si anduviera: ¿cuánto gastó?
 const roll = (page) => page.evaluate(async () => {

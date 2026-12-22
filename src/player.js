@@ -39,7 +39,18 @@ export class Player {
     if (this.vehicle) {
       const v = this.vehicle;
       if (v.absSpeed > 6) return 'fast'; // demasiado rápido para bajarse
-      if (Math.abs(v.lift || 0) > 1.2) return 'lift'; // en un puente o en un túnel no hay dónde bajarse
+      if (Math.abs(v.lift || 0) > 1.2) {
+        // en un puente o en un túnel no hay dónde bajarse… salvo que el carro ya no ande (destrozado, en llamas o
+        // sin carga): entonces se baja en el piso libre más cercano fuera del puente (main.js pone liftExit)
+        const stuck = v.dead || v.burnt || (v.fire && typeof v.fire === 'object') || (v.fuel !== undefined && v.fuel <= 0);
+        const spot = stuck && this.liftExit ? this.liftExit(v) : null;
+        if (!spot) return 'lift';
+        v.driver = null; this.vehicle = null; this.mesh.visible = true;
+        this.pos.x = spot.x; this.pos.z = spot.z; this.heading = v.heading;
+        this.standUp();
+        this.sync();
+        return 'ok';
+      }
       // sale por el lado izquierdo; si está bloqueado, por el derecho
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
       for (const s of [-1, 1, 0]) {
@@ -85,6 +96,14 @@ export class Player {
     }
     this.stoppedT = 0;
     return 'ok';
+  }
+
+  // lo bajaron del carro sin el botón (viaje con «Ir ahí», arresto, carro varado en un puente): se para,
+  // en vez de quedarse con la pose de sentado (que se sostiene mientras maneja)
+  standUp() {
+    this.entering = null;
+    this.speed = 0; this.stoppedT = 0;
+    this.busyT = heroAction(this.mesh, 'stand', { rate: 1.7, now: true }) * 0.75;
   }
 
   // termina de entrar: ya sentado, el carro es suyo

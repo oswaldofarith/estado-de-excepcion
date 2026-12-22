@@ -346,7 +346,11 @@ export class Missions {
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const x = from.x + dx * 0.5 - (dz / l) * lane, z = from.z + dz * 0.5 + (dx / l) * lane;
     // que no aparezca encima de otro carro
-    for (const o of this.traffic.vehicles) if (o !== this.player.vehicle && Math.hypot(o.pos.x - x, o.pos.z - z) < 8) this.traffic.removeVehicle(o);
+    // (solo carros del tráfico: nunca tu Deepal, ni uno de la misión, ni patrulleros, bomberos o ambulancias)
+    for (const o of [...this.traffic.vehicles]) {
+      if (o === this.player.vehicle || o.own || o.keep || o.story || o.driver !== 'ai' || o.police || o.metro || o.route || o.t.ev) continue;
+      if (Math.hypot(o.pos.x - x, o.pos.z - z) < 8) this.traffic.removeVehicle(o);
+    }
     const v = new Vehicle(this.world, 'mis_gris', x, z, Math.atan2(dz, dx));
     v.driver = 'ai';
     v.ai = { from, to, edge: e, lane, speed: 7, stuck: 0 };

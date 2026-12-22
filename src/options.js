@@ -72,6 +72,7 @@ export class Options {
       e.stopImmediatePropagation();
       if (e.repeat && (e.code === 'KeyO' || e.code === 'Escape')) return;
       if (e.code === 'Escape' || e.code === 'KeyO') return this.close();
+      if (e.code === 'F1') { if (!e.repeat) { this.close(); controls.open(); } return; } // la ayuda del pie lo ofrece
       const n = /^(Digit|Numpad)([1-9])$/.exec(e.code);
       if (n && +n[2] <= OPTIONS.length) { this.sel = +n[2] - 1; return this.toggle(OPTIONS[this.sel].key); }
       if (e.code === 'ArrowUp' || e.code === 'KeyW') { this.sel = (this.sel + OPTIONS.length - 1) % OPTIONS.length; return this.paint(); }

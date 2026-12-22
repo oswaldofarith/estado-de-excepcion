@@ -183,10 +183,10 @@ export class Fuel {
       <div class="foot">${touch ? 'Toca fuera para cerrar' : '<kbd>Esc</kbd> o <kbd>G</kbd> cierra'}</div></div>`;
   }
   choose(n) {
-    if (!this.open) return;
-    const v = this.player.vehicle;
+    const v = this.player && this.player.vehicle;
+    if (!this.open || !v) return; // sin carro (por ejemplo, a mitad de un viaje con «Ir ahí») no hay qué cargar
     const o = this.options().find((q) => q.n === n);
-    if (!v || !o || o.off) return;
+    if (!o || o.off) return;
     if (o.act === 'fill') {
       const q = fillQuote(v, this.wallet.money);
       if (q.cost <= 0 || !this.wallet.spend(q.cost)) return;

@@ -78,7 +78,8 @@ async function basics(size, ctxOpts, phone) {
   console.log(`[${size}] subir:`, samples.join(' · '));
   check(size, 'sube al Deepal (con tiempo de sobra)', inside && s.own, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
   if (inside && !phone) {
-    await page.keyboard.down('KeyW'); await page.waitForTimeout(6000);
+    await page.keyboard.down('KeyW');
+    await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 2, 30000);
     s = await pstate(page);
     await page.keyboard.up('KeyW');
     check(size, 'W acelera', s.speed > 2, `${s.speed} m/s`);
@@ -97,7 +98,9 @@ async function basics(size, ctxOpts, phone) {
   // caminar
   if (!phone) {
     const p0 = await page.evaluate(() => ({ ...window.__gye.player.pos }));
-    await page.keyboard.down('KeyW'); await page.waitForTimeout(4000); await page.keyboard.up('KeyW');
+    await page.keyboard.down('KeyW');
+    await waitFor(page, (a) => Math.hypot(window.__gye.player.pos.x - a.x, window.__gye.player.pos.z - a.z) > 1, 30000, p0);
+    await page.keyboard.up('KeyW');
     const p1 = await page.evaluate(() => ({ ...window.__gye.player.pos }));
     check(size, 'camina con W', Math.hypot(p1.x - p0.x, p1.z - p0.z) > 1, `${Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(1)} m`);
   }

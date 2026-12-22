@@ -280,6 +280,17 @@ async function boot() {
   // el conductor que se baja cuando le quitas el carro
   carjack = new Carjack(scene, world, traffic, police);
   player.carjack = carjack;
+  // carro que ya no anda en un puente o un túnel: el piso libre más cercano que no quede bajo la vía elevada
+  player.liftExit = (v) => {
+    for (let r = 4; r <= 260; r += 2) {
+      const n = Math.max(8, Math.ceil(r * 1.5));
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2, x = v.pos.x + Math.cos(a) * r, z = v.pos.z + Math.sin(a) * r;
+        if (footFree(x, z) && !elevated.near(x, z)) return { x, z };
+      }
+    }
+    return null;
+  };
   traffic.onRemove = (v) => damage.release(v);
   // carro destrozado, en llamas o que explota: aviso, sonido y sacudón de cámara
   damage.onEvent = (type, v, d) => {
@@ -393,6 +404,7 @@ function travelTo(d, road) {
   const B = world.bounds;
   if (d.x < B.minX || d.x > B.maxX || d.z < B.minZ || d.z > B.maxZ) return 'Ese punto queda fuera de la ciudad del juego. Marca otro lugar.';
   traveling = true;
+  if (fuelSt && fuelSt.open) fuelSt.close(); // la gasolinera no queda abierta durante el viaje
   doTravel(d, road);
   return null;
 }
@@ -554,7 +566,7 @@ async function doTravel(d, road) {
     return;
   }
   // un carro ajeno se queda donde estaba, sin conductor; el Deepal también, si no hay calle donde dejarlo
-  if (pv && !(driving && spot)) { pv.driver = null; pv.vel.x = pv.vel.z = 0; player.vehicle = null; player.mesh.visible = true; }
+  if (pv && !(driving && spot)) { pv.driver = null; pv.vel.x = pv.vel.z = 0; player.vehicle = null; player.mesh.visible = true; player.standUp(); }
   const parked = carOk && !!spot;
   if (parked) {
     const c = ownCar;
@@ -619,6 +631,7 @@ function stationFoot(s) {
 async function metroTo(s, info) {
   if (rideBlock()) return;
   traveling = true;
+  if (fuelSt && fuelSt.open) fuelSt.close(); // la gasolinera no queda abierta durante el viaje
   const el = document.getElementById('travel');
   const name = String(info.name).replace(/[<>&]/g, '');
   // la escena del viaje (de pie o sentado, al azar) se ve por lo menos unos segundos, aunque la zona ya esté cargada
@@ -671,6 +684,7 @@ function aeroFoot(f) {
 async function aeroTo(f, info) {
   if (rideBlock('la Aerovía')) return;
   traveling = true;
+  if (fuelSt && fuelSt.open) fuelSt.close(); // la gasolinera no queda abierta durante el viaje
   const el = document.getElementById('travel');
   const name = String(info.name).replace(/[<>&]/g, '');
   const ride = showRide(el, 'aerovia');
@@ -1048,7 +1062,10 @@ function resumeToast() {
 }
 
 // mapa de la ciudad: tecla M, botón «Mapa» o tocando el minimapa
-const openMap = (kbd) => { if (running && cityMap) { cityMap.kbd = kbd === true; cityMap.open(); } };
+const openMap = (kbd) => {
+  // con otro panel o la pantalla de viaje encima, el mapa no se abre por debajo
+  if (traveling || (options && options.isOpen) || (phone && phone.isOpen) || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (admin && admin.isOpen) || overlayOpen()) return;
+  if (running && cityMap) { cityMap.kbd = kbd === true; cityMap.open(); } };
 // entrada escondida al panel de administración (no está en ningún menú, para que los jugadores no lo vean):
 // ?admin o #admin en la dirección, cinco toques o clics seguidos en la portada, o escribir «admin» en la
 // pantalla de inicio. Si la ciudad todavía está cargando, se abre al terminar.

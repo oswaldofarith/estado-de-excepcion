@@ -42,7 +42,8 @@ export function fillQuote(v, money) {
 
 // arreglo: según qué tan golpeado está; quemado no tiene arreglo
 export function repairQuote(v) {
-  if (v.burnt || v.fire) return { ok: false, cost: 0, why: v.burnt ? 'quedó calcinado' : 'se está quemando' };
+  // ojo: en los camiones de bomberos v.fire es true (fire.js); en llamas es un objeto (damage.js)
+  if (v.burnt || (v.fire && typeof v.fire === 'object')) return { ok: false, cost: 0, why: v.burnt ? 'quedó calcinado' : 'se está quemando' };
   const d = v.damage || 0;
   if (d < 0.02 && !v.lightsOut && !v.dead) return { ok: false, cost: 0, why: 'está sano' };
   const big = (v.t && v.t.mass) || 1;
