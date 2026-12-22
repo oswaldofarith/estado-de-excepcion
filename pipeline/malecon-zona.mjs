@@ -1,7 +1,7 @@
 // El Malecón 2000 para el armado del mapa (build-chunks.mjs): adentro no van las fachadas de relleno, porque en el
 // Malecón solo están sus edificios reales (Cinema Malecón, el MAAC, los patios de comidas, los clubes de yates, el
 // Centro Comercial Malecón, la Torre Morisca, el Palacio de Cristal y las naves del Mercado del Río), y los edificios
-// de OSM sin altura van bajitos, como los pabellones que son.
+// de OSM sin altura van bajitos, como los pabellones que son (los clubes de yates incluidos), menos el cine.
 //   floor — el piso de la reja al río (src/malecon2000-data.js, de pipeline/malecon2000.mjs), de la Olmedo al MAAC;
 //   sur — de la Plaza Olmedo al Palacio de Cristal y el Mercado del Río, hasta la León de Febres Cordero: lo que queda a
 //         más de 40 m al este de la Eloy Alfaro (la primera cuadra junto a la avenida es ciudad: la iglesia San José…).
@@ -42,3 +42,5 @@ export function inMaleconSur(x, z) {
 export const inMalecon = (x, z) => inMaleconFloor(x, z) || inMaleconSur(x, z);
 // altura de un pabellón del Malecón según su área en planta: un piso, dos, o tres los más grandes
 export const maleconLowH = (a) => (a < 300 ? 4.2 : a < 1300 ? 7.4 : 10.6);
+// los que conservan su altura: el cine IMAX (en las regiones ya armadas solo queda su nombre) y el MAAC
+export const maleconTall = (n) => !!n && /imax|cinema|MAAC/i.test(n);

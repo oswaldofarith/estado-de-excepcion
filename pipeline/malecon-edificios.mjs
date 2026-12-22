@@ -1,9 +1,9 @@
 // Aplica a las regiones ya armadas lo mismo que build-chunks.mjs hace en el Malecón 2000 (pipeline/malecon-zona.mjs):
-// quita las fachadas de relleno (g) y baja los edificios de OSM sin nombre a pabellones. Sirve para no rearmar toda la
+// quita las fachadas de relleno (g) y baja a pabellones los edificios de OSM sin altura (menos el cine). Sirve para no rearmar toda la
 // ciudad; build-chunks.mjs da el mismo resultado la próxima vez que se arme.
 // Uso: node pipeline/malecon-edificios.mjs
 import fs from 'node:fs';
-import { inMalecon, inMaleconFloor, maleconLowH } from './malecon-zona.mjs';
+import { inMalecon, inMaleconFloor, maleconLowH, maleconTall } from './malecon-zona.mjs';
 
 const R = 'public/data/regions/';
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -22,7 +22,7 @@ for (const f of fs.readdirSync(R)) {
       for (let i = 0; i < b.p.length; i += 2) { x += b.p[i]; z += b.p[i + 1]; }
       x /= n; z /= n;
       if (b.g && inMalecon(x, z)) { quitados++; cambio = true; continue; }
-      if (!b.g && !b.n && !b.r && inMaleconFloor(x, z)) {
+      if (!b.g && !b.r && !maleconTall(b.n) && inMaleconFloor(x, z)) {
         let a = 0;
         for (let i = 0, j = b.p.length - 2; i < b.p.length; j = i, i += 2) a += b.p[j] * b.p[i + 1] - b.p[i] * b.p[j + 1];
         const h = r1(Math.max(3, maleconLowH(Math.abs(a / 2))));

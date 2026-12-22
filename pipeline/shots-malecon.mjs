@@ -63,7 +63,7 @@ const spots = [
   { key: 'rotonda', q: 'en=malecon9deoctubre&hora=10&lluvia=no', views: {
     rotonda: v([540, 70], 1.7, [450, 100], 6),
     rotondaalto: v([600, 40], 90, [460, 110], 0),
-    ccmalecon: v([380, 640], 70, [300, 700], 0),
+    ccmalecon: v([330, 600], 45, [300, 700], 0),
   } },
   { key: 'olmedo', q: 'en=maleconplazaolmedo&hora=10&lluvia=no', views: {
     olmedo: v([210, 1000], 1.7, [120, 1060], 6),

@@ -41,7 +41,7 @@ import { suburbio, suburbioFill } from './suburbio.mjs';
 import { duranorte, duranorteFill, dnLow } from './duranorte.mjs';
 import { recreo, recreoFill } from './recreo.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
-import { inMalecon, inMaleconFloor, maleconLowH } from './malecon-zona.mjs';
+import { inMalecon, inMaleconFloor, maleconLowH, maleconTall } from './malecon-zona.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -628,8 +628,8 @@ function addBuilding(id, t, ring) {
     else if (a < 2000) h = 3.2 * (4 + Math.floor(R() * 7)) + 1;
     else h = 3.2 * (3 + Math.floor(R() * 4)) + 1;
   }
-  // en el Malecón 2000 los edificios de OSM sin nombre ni altura son pabellones bajos (pipeline/malecon-zona.mjs)
-  if (!t.name && kind !== 'roof' && parseH(t.height) == null && parseH(t['building:levels']) == null && inMaleconFloor(cx, cz)) h = maleconLowH(a);
+  // en el Malecón 2000 los edificios de OSM sin altura son pabellones bajos, salvo el cine (pipeline/malecon-zona.mjs)
+  if (!maleconTall(t.name) && t.amenity !== 'cinema' && kind !== 'roof' && parseH(t.height) == null && parseH(t['building:levels']) == null && inMaleconFloor(cx, cz)) h = maleconLowH(a);
   h = Math.max(3, Math.min(160, h));
   let col = t['building:colour'];
   if (!col || !/^#?[0-9a-f]{6}$/i.test(col)) col = (penas ? VIVID : PALETTE)[Math.floor(R() * (penas ? VIVID.length : PALETTE.length))];
