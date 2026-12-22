@@ -33,11 +33,17 @@ if (S.notes && S.notes.length) console.log('notas:', S.notes.join(' | '));
 const ET = ['florencia', 'bari', 'genova', 'toscana', 'verona', 'napoles', 'padova', 'palermo', 'perugia', 'baypark',
   'asturias', 'bolonia', 'almeria', 'toreno', 'canaria', 'lamancha', 'lapalma', 'marbella', 'portil', 'salamanca'];
 if ((S.etapas || []).length !== ET.length) { console.error('etapas:', (S.etapas || []).length, 'de', ET.length); bad++; }
-for (const k of [...ET, 'villaitalia', 'larioja', 'aurora', 'redondellarioja']) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
+for (const k of [...ET, 'villaitalia', 'larioja', 'aurora', 'redondellarioja', 'garitabolonia', 'clubbolonia', 'canchabolonia']) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
 for (const e of S.etapas || []) {
   if (e.w.length < 40) { console.error('muro muy corto en', e.n); bad++; }
   if (!(S.gates || []).some((g) => g.key === e.key)) { console.error('sin entrada:', e.n); bad++; }
 }
+const R = S.rioja || {};
+const nb = ((R.bolonia && R.bolonia.lots) || []).length / 6, nf = (R.fach || []).length / 8;
+console.log('Bolonia:', nb, 'solares con casa;', nf, 'casas con fachada de La Rioja');
+if (nb < 350) { console.error('Bolonia con pocos solares:', nb); bad++; }
+if (nf < 1500 || (R.fach || []).length % 8) { console.error('fachadas de La Rioja:', nf); bad++; }
+for (const v of R.fach || []) if (!Number.isFinite(v)) { console.error('fachada con NaN'); bad++; break; }
 let tris = 0;
 for (const s of sites) {
   const g = s.make();

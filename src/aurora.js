@@ -9,6 +9,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { obx, palm, lamp, twoSided } from './oeste.js';
+import { riojaFachadas, riojaJardines, boloniaParque, riojaGarita } from './riojafach.js';
 
 // muro, remate, letrero y piedra de la portada de cada urbanización
 const STYLE = {
@@ -42,17 +43,59 @@ export class Aurora {
       for (const G of gs) {
         const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
         for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8);
+        if (e.u === 'lr' && !G.via) {
+          // la garita de La Rioja: la torre y la oficina a la izquierda, entrando (src/riojafach.js)
+          this.post(G.x + tx * (half + 3.9) - G.ox * 2.9, G.z + tz * (half + 3.9) - G.oz * 2.9, 4.6);
+          this.post(G.x + tx * (half + 1.05) - G.ox * 2.95, G.z + tz * (half + 1.05) - G.oz * 2.95, 1.1);
+          continue;
+        }
         // la garita
         const gx = G.x + tx * (half + 3.2) - G.ox * 4, gz = G.z + tz * (half + 3.2) - G.oz * 4;
         this.post(gx, gz, 3.2);
       }
       const vacia = e.calles < 40;
-      const desc = `Etapa ${e.n} de la urbanización ${urb}. ` + (vacia
-        ? 'En OpenStreetMap todavía no tiene calles ni casas: aquí es un lote cercado con su muro.'
-        : 'Calles cerradas con casas de dos pisos, su muro perimetral y la garita en la entrada.') + ' (El muro sigue el contorno de OSM y es aproximado.)';
+      const desc = `Etapa ${e.n} de la urbanización ${urb}. ` + (e.plano
+        ? 'Hecha a detalle con su croquis: las filas de casas de dos pisos con su jardín al frente, la franja verde, el lago, el parque con la casa club, la piscina y la canchita, y la garita con los carriles de visitante y residente. (El croquis va encajado sobre las calles de OpenStreetMap; las posiciones son aproximadas, a pocos metros.)'
+        : (vacia
+          ? 'En OpenStreetMap todavía no tiene calles ni casas: aquí es un lote cercado con su muro.'
+          : 'Calles cerradas con casas de dos pisos, su muro perimetral y la garita en la entrada.') + ' (El muro sigue el contorno de OSM y es aproximado.)');
       info(e.key, `${e.n} (${urb})`, desc, e.c[0], e.c[1], Math.min(e.r, 260), { short: e.n });
       if (S.spots && S.spots[e.key]) pos([e.key, e.key + (e.u === 'lr' ? 'larioja' : 'villaitalia')], S.spots[e.key]);
       north.site('au-' + e.key, e.c[0], e.c[1], e.r, () => this.etapa(e, gs, st));
+    }
+    // las casas de La Rioja: sus fachadas (y en Bolonia el jardín del frente), en grupos de 200 m
+    const R = S.rioja || {}, cells = new Map();
+    const cell = (x, z) => { const k = Math.floor(x / 200) + '_' + Math.floor(z / 200); if (!cells.has(k)) cells.set(k, { f: [], j: [] }); return cells.get(k); };
+    for (let i = 0; i + 7 < (R.fach || []).length; i += 8) cell(R.fach[i], R.fach[i + 1]).f.push(...R.fach.slice(i, i + 8));
+    const BL = (R.bolonia && R.bolonia.lots) || [];
+    for (let i = 0; i + 5 < BL.length; i += 6) cell(BL[i], BL[i + 1]).j.push(...BL.slice(i, i + 6));
+    for (const [k, C] of cells) {
+      const [i, j] = k.split('_').map(Number);
+      north.site('au-fach-' + k, i * 200 + 100, j * 200 + 100, 140 + 150, () => {
+        const g = new THREE.Group(), b = new Builder();
+        riojaFachadas(b, C.f, north.lowSpec);
+        riojaJardines(b, C.j, north.lowSpec);
+        return this.pack(g, b, null);
+      });
+    }
+    // Bolonia: el parque con la casa club, la piscina y la canchita, y la franja verde
+    if (R.bolonia) {
+      const B = R.bolonia, cen = (p) => p.reduce((a, [x, z]) => [a[0] + x / p.length, a[1] + z / p.length], [0, 0]);
+      const [px, pz] = cen(B.park), [cx, cz] = cen(B.club), [kx, kz] = cen(B.court);
+      this.north.solid(this.h.ccw(B.club.flat()));
+      north.site('au-bolonia-parque', px, pz, 160, () => {
+        const g = new THREE.Group(), b = new Builder(), gl = new Builder();
+        boloniaParque(b, gl, B, north.lowSpec);
+        return this.pack(g, b, gl);
+      });
+      info('clubbolonia', 'Casa club de Bolonia', 'El parque de la Etapa Bolonia (La Rioja), como en su croquis: la casa club de teja, la piscina, la canchita y los árboles. (Posiciones aproximadas, a pocos metros.)', cx, cz, 50, { short: 'Club Bolonia' });
+      pos(['clubbolonia', 'parquebolonia', 'piscinabolonia'], [cx + (px - cx) * 0.2 - 8, cz + (pz - cz) * 0.2 - 8]);
+      pos(['canchabolonia'], [kx + 6, kz + 6]);
+      const G = (S.gates || []).filter((q) => q.key === 'bolonia' && !q.via).sort((a, b) => b.w - a.w)[0];
+      if (G) {
+        pos(['garitabolonia', 'entradabolonia'], [G.x + G.ox * 16, G.z + G.oz * 16]);
+        info('garitabolonia', 'Garita de Bolonia', 'La entrada de la Etapa Bolonia, como en la foto: la torre con su frontón curvo y las persianas, la oficina, y el pórtico de teja con los carriles de visitante y residente y sus plumas. (Arte original, formas simplificadas.)', G.x, G.z, 25, { short: 'Garita Bolonia', ox: G.ox, oz: G.oz });
+      }
     }
     for (const u of ['vi', 'lr']) {
       if (!S[u]) continue;
@@ -103,6 +146,13 @@ export class Aurora {
   // portada: pilares, viga con el nombre de la etapa, isla con las plumas y garita del guardia
   gate(g, b, gl, G, e, st) {
     const y = heightAt(G.x, G.z), tx = -G.oz, tz = G.ox, a = Math.atan2(tz, tx), half = G.w / 2 + 2;
+    // La Rioja: la garita de las fotos (src/riojafach.js), con sus palmeras afuera
+    if (e.u === 'lr' && !G.via) {
+      riojaGarita(g, this.h, b, gl, G, e, this.north.lowSpec);
+      const x = G.x - tx * (half + 2.5) + G.ox * 3, z = G.z - tz * (half + 2.5) + G.oz * 3;
+      palm(b, x, heightAt(x, z), z, 0.85);
+      return;
+    }
     for (const s of [-1, 1]) {
       const x = G.x + tx * s * half, z = G.z + tz * s * half;
       obx(b, x, y, z, 1.8, 5.4, 1.8, a, st.stone);

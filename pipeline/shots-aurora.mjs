@@ -24,6 +24,10 @@ const spots = [
   { key: 'marbella', q: 'en=marbella&hora=12', tel: true },
   { key: 'portil', q: 'en=portil&hora=16' },
   { key: 'lamancha', q: 'en=lamancha&hora=12', tel: true },
+  { key: 'bolonia', q: 'en=bolonia&hora=10', tel: true },
+  { key: 'garitabolonia', q: 'en=garitabolonia&hora=11', tel: true, low: true },
+  { key: 'clubbolonia', q: 'en=clubbolonia&hora=15', low: true },
+  { key: 'asturias', q: 'en=asturias&hora=9', low: true },
 ];
 const solo = (process.env.SOLO || '').split(',').filter(Boolean);
 for (const size of sizes) {
@@ -50,14 +54,16 @@ for (const size of sizes) {
       const file = `${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}` });
       // vista desde lo alto sobre el lugar (la cámara del juego se reemplaza solo para esta captura)
-      const seen = await page.evaluate((key) => {
+      const seen = await page.evaluate(([key, low]) => {
         const g = window.__gye, it = (g.landmarks.info || []).find((i) => i.key === key);
         if (!it) return null;
-        const h = Math.max(70, Math.min(150, it.r * 0.9));
+        const h = low ? 9 : Math.max(70, Math.min(150, it.r * 0.9));
         const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
-        r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } orig(sc, cam); };
+        // low: a la altura de la calle, desde afuera (ox, oz) o en diagonal, mirando el lugar
+        const ox = it.ox != null ? it.ox : 0.6, oz = it.oz != null ? it.oz : 0.8, d = low ? 26 : 0;
+        r.render = (sc, cam) => { if (cam === g.camera) { if (low) { cam.position.set(it.x + ox * d, h, it.z + oz * d); cam.lookAt(it.x, 4, it.z); } else { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };
-      }, spot.key);
+      }, [spot.key, !!spot.low]);
       await page.waitForTimeout(4000);
       const tri2 = await page.evaluate(() => window.__gye.renderer.info.render.triangles);
       await page.screenshot({ path: `${out}/${size.name}-${spot.key}-alto.png` });
