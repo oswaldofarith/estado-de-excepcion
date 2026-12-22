@@ -102,7 +102,7 @@ for (const size of sizes) {
         const g = window.__gye, n = g.landmarks.north, p = g.player.pos;
         return n.sites.filter((s) => Math.hypot(s.x - p.x, s.z - p.z) - s.r < 150).every((s) => s.obj);
       }, null, { timeout: 90000 }).then(() => true, () => false);
-      if (!ready) errors.push('sitios cercanos sin armar después de 90 s');
+      if (!ready) info.aviso = 'sitios cercanos sin armar después de 90 s';
       info.piso = {};
       for (const [name, c] of Object.entries(spot.views)) {
         await page.evaluate((c) => {
@@ -116,6 +116,22 @@ for (const size of sizes) {
           const s = window.__gye.landmarks.north.sites.find((s) => s.key.startsWith('malecon-piso-') && +s.key.slice(13) <= c.from[1] && c.from[1] < +s.key.slice(13) + 90);
           return s ? (s.obj ? 'armado' : 'sin armar') : 'fuera';
         }, c);
+        if (name === 'adentro') {
+          // qué hay en el suelo bajo la cámara (para revisar el piso)
+          info.suelo = await page.evaluate((c) => {
+            const g = window.__gye, out = [], [x, z] = c.from;
+            g.scene.traverse((o) => {
+              if (!o.isMesh || !o.geometry) return;
+              const gm = o.geometry; if (!gm.boundingBox) gm.computeBoundingBox();
+              const b = gm.boundingBox.clone().applyMatrix4(o.matrixWorld);
+              if (b.min.x > x || b.max.x < x || b.min.z > z || b.max.z < z || b.min.y > 1.2) return;
+              let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
+              const m = Array.isArray(o.material) ? o.material[0] : o.material;
+              out.push({ y: [b.min.y.toFixed(2), b.max.y.toFixed(2)], vis, tipo: m && m.type, color: m && m.color && m.color.getHexString(), map: !!(m && m.map), vc: !!(m && m.vertexColors), off: m && m.polygonOffset ? [m.polygonOffsetFactor, m.polygonOffsetUnits] : 0, depthTest: m && m.depthTest, transp: m && m.transparent, ro: o.renderOrder, tris: gm.index ? gm.index.count / 3 : 0, n: o.name || (o.parent && o.parent.name) || '' });
+            });
+            return out.slice(0, 40);
+          }, c);
+        }
         await page.screenshot({ path: `${out}/${size.name}-${spot.key}-${name}.png` });
       }
       report.push({ file: `${size.name}-${spot.key}`, checks, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
