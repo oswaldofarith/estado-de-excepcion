@@ -1,4 +1,4 @@
-// Capturas de urbanizaciones de Samborondón y Daule (sin postes ni cables) y de Sauces (con cables), de día y de noche,
+// Capturas de urbanizaciones de Samborondón, Daule, Ciudad Santiago y la Vía a la Costa (sin postes ni cables) y de Sauces (con cables), de día y de noche,
 // en computadora y teléfono, en Chromium sin pantalla (WebGL por software).
 // Uso: BASE=http://localhost:4173/ node pipeline/shots-soterrado.mjs carpeta prefijo
 import { chromium } from 'playwright';
@@ -20,6 +20,9 @@ const spots = [
   { key: 'mocoli-dia', q: 'en=2700,-9500&hora=11' },
   { key: 'aurora-dia', q: 'en=-5500,-15200&hora=10' },
   { key: 'villaclub-dia', q: 'en=-1000,-17000&hora=16' },
+  { key: 'santiago-dia', q: 'en=-7000,-18530&hora=10' },
+  { key: 'puertoazul-dia', q: 'en=-9300,0&hora=11' },
+  { key: 'olimpo-noche', q: 'en=-21400,3950&hora=21' },
   { key: 'sauces-dia', q: 'en=-999,-7163&hora=10' },
 ];
 for (const size of sizes) {

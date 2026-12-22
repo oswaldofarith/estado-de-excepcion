@@ -1,7 +1,8 @@
 // Prueba rápida (GitHub Actions, con three instalado): en las urbanizaciones de Samborondón y Daule el cableado va
 // bajo tierra (src/soterrado.js). Arma la vida de barrio (barrio.js) en regiones reales con y sin esa regla y revisa
 // que en La Puntilla, Isla Mocolí, Ciudad Celeste, La Aurora, Villa Club y La Joya casi no queden postes con cables
-// (solo en algún borde con calle pública), y que en Guayaquil (Sauces, el Guasmo) salgan exactamente los mismos.
+// (solo en algún borde con calle pública), lo mismo en Ciudad Santiago y la Vía a la Costa (Puerto Azul, Ciudad Olimpo),
+// y que en Guayaquil (Sauces, el Guasmo) salgan exactamente los mismos.
 // También cuenta los kilómetros de calles de todo el mapa que quedan sin cables.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -25,16 +26,17 @@ const under = makeSoterrado(places, sectors);
 
 // puntos de control: dentro de la regla y fuera
 let bad = 0;
-const must = { 'La Puntilla': [1800, -5000], 'Isla Mocolí': [2700, -9500], 'La Aurora (Villa Italia)': [-5500, -15200], 'Villa Club': [-1000, -17000] };
-const not = { Sauces: [-1200, -6800], Centro: [400, -400], 'Durán': [6000, -5000], 'Pascuales': [-6500, -17000] };
+const must = { 'La Puntilla': [1800, -5000], 'Isla Mocolí': [2700, -9500], 'La Aurora (Villa Italia)': [-5500, -15200], 'Villa Club': [-1000, -17000], 'Ciudad Santiago VIII': [-7000, -18530], 'Puerto Azul': [-9300, 0], 'Ciudad Olimpo': [-21400, 3950] };
+const not = { Sauces: [-1200, -6800], Centro: [400, -400], 'Durán': [6000, -5000], 'Pascuales': [-6500, -17000], 'Comuna San Pedro': [-21761, 4764], 'Los Lojas': [-6600, -19700] };
 for (const [n, [x, z]] of Object.entries(must)) if (!under(x, z)) { console.error('debería ir soterrado:', n); bad++; }
 for (const [n, [x, z]] of Object.entries(not)) if (under(x, z)) { console.error('no debería ir soterrado:', n); bad++; }
 
 const groups = {
   puntilla: ['2_-7'], mocoli: ['3_-12'], celeste: ['6_-17'], aurora: ['-7_-19'], villaclub: ['-2_-22'], lajoya: ['-5_-24'],
+  santiago: ['-9_-24'], puertoazul: ['-12_0'], olimpo: ['-27_4'],
   sauces: ['-2_-9'], guasmo: ['-3_9'], salitre: ['7_-22'],
 };
-const SOT = ['puntilla', 'mocoli', 'celeste', 'aurora', 'villaclub', 'lajoya'], GYE = ['sauces', 'guasmo'];
+const SOT = ['puntilla', 'mocoli', 'celeste', 'aurora', 'villaclub', 'lajoya', 'puertoazul', 'olimpo'], GYE = ['sauces', 'guasmo'];
 const res = {};
 for (const [name, regs] of Object.entries(groups)) {
   const tot = { chunks: 0, con: 0, sin: 0, lineasCon: 0, lineasSin: 0 };
@@ -75,6 +77,8 @@ for (const g of SOT) {
   if (!t.sin) { console.error('sin postes para comparar en', g); bad++; }
   else if (t.con > t.sin * 0.15) { console.error('quedan demasiados postes en', g, t.con, 'de', t.sin); bad++; }
 }
+// la región de Ciudad Santiago lleva también parte de Los Lojas, que sigue con cables
+if (res.santiago && !(res.santiago.con < res.santiago.sin * 0.6)) { console.error('quedan demasiados postes en santiago', res.santiago); bad++; }
 for (const g of GYE) {
   const t = res[g];
   if (!t.sin || t.con !== t.sin || t.lineasCon !== t.lineasSin) { console.error('cambió Guayaquil en', g, t); bad++; }
