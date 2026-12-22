@@ -94,7 +94,7 @@ export function rioja({ rings, chunks, roadSegs, pointInRing, r1, flat, water = 
     // las áreas verdes del croquis
     for (const [poly, name] of [[park, 'Parque de Bolonia'], [strip, 'Área verde de Bolonia']]) {
       const [px, pz] = poly.reduce((a, [x, z]) => [a[0] + x / poly.length, a[1] + z / poly.length], [0, 0]);
-      getChunk(px, pz).areas.push({ k: 'park', p: flat(poly), n: name, o: 2 });
+      getChunk(px, pz).areas.push({ k: 'park', p: flat(poly), n: name, o: 2, m: 1 });
       trees.add(getChunk(px, pz));
     }
     // árboles del relleno que caerían en una casa, en la casa club o en la cancha

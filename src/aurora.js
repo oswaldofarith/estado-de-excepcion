@@ -47,6 +47,12 @@ export class Aurora {
           // la garita de La Rioja: la torre y la oficina a la izquierda, entrando (src/riojafach.js)
           this.post(G.x + tx * (half + 3.9) - G.ox * 2.9, G.z + tz * (half + 3.9) - G.oz * 2.9, 4.6);
           this.post(G.x + tx * (half + 1.05) - G.ox * 2.95, G.z + tz * (half + 1.05) - G.oz * 2.95, 1.1);
+          // va en su propio sitio, chico, para que se arme apenas uno llega a la entrada (el de la etapa es grande)
+          north.site('au-garita-' + e.key + '-' + gs.indexOf(G), G.x, G.z, 40, () => {
+            const g = new THREE.Group(), b = new Builder(), gl = new Builder();
+            this.gate(g, b, gl, G, e, st);
+            return this.pack(g, b, gl);
+          });
           continue;
         }
         // la garita
@@ -139,7 +145,7 @@ export class Aurora {
       obx(b, mx, y, mz, L + 0.25, 2.9, 0.25, a, st.wall);
       obx(b, mx, y + 2.9, mz, L + 0.3, 0.14, 0.36, a, st.cap);
     }
-    for (const G of gs) this.gate(g, b, gl, G, e, st);
+    for (const G of gs) if (!(e.u === 'lr' && !G.via)) this.gate(g, b, gl, G, e, st);
     return this.pack(g, b, gl);
   }
 
