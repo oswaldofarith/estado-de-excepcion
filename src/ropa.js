@@ -166,7 +166,7 @@ export function vestir(L, rnd, ctx = {}) {
   const pEme = (adult || kind === 'kid' ? 0.04 : 0.02) + 0.62 * cap;
   const pBsc = (cap > 0.3 ? 0.05 : 0.16) * (kind === 'old' ? 0.5 : 1);
   const pTri = 0.09 * (kind === 'old' ? 0.5 : 1);
-  const fanMul = fem && kind === 'woman' ? 0.65 : 1;
+  const fanMul = (fem && kind === 'woman' ? 0.65 : 1) * (ctx.centro ? 0.6 : 1); // en el centro manda la ropa de oficina
   const r = rnd();
   let fan = false;
   if (r < pEme * fanMul) { team(EMELEC, PAT.EMELEC); fan = true; }

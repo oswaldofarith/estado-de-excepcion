@@ -250,7 +250,10 @@ export function pedAccessories() {
     }),
     // trenza larga por la espalda, desde la nuca (va con el pecho, así no sigue los giros de la cabeza)
     braid: pieces((add) => {
-      const back = (y) => (y > 1.56 ? -0.1 - (y - 1.56) * 0.12 : -0.035 - (y > 1.45 ? 0.155 - (y - 1.45) * 0.6 : 0.158));
+      // va por encima del chal o del poncho (todas las que la llevan tienen uno): sigue el perfil del manto
+      const PR = [[1.63, 0.095], [1.6, 0.2], [1.56, 0.3], [1.5, 0.338], [1.42, 0.345], [1.15, 0.388], [0.95, 0.4]];
+      const capeR = (y) => { for (let k = 1; k < PR.length; k++) if (y >= PR[k][0]) { const [y0, r0] = PR[k - 1], [y1, r1] = PR[k]; return r1 + (r0 - r1) * (y - y1) / (y0 - y1); } return 0.4; };
+      const back = (y) => Math.min(-0.1 - Math.max(0, y - 1.56) * 0.12, 0.03 - 0.7 * capeR(y) - 0.018);
       for (let k = 0; k < 11; k++) {
         const y = 1.73 - k * 0.058;
         add(ico0, Mx(back(y) - 0.012, y, (k % 2 ? 1 : -1) * 0.008, 0.05, 0.075, 0.05 - k * 0.0015, 0, 0, (k % 2 ? 1 : -1) * 0.5));
