@@ -104,6 +104,19 @@ async function basics(size, ctxOpts, phone) {
     const p1 = await page.evaluate(() => ({ ...window.__gye.player.pos }));
     check(size, 'camina con W', Math.hypot(p1.x - p0.x, p1.z - p0.z) > 1, `${Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(1)} m`);
   }
+  // la policía te atrapa en el carro: te bajan y el personaje queda de pie, no sentado en el aire
+  await page.evaluate(() => { const g = window.__gye, c = g.ownCar, p = g.player; p.pos.x = c.pos.x - Math.sin(c.heading) * 2.2; p.pos.z = c.pos.z + Math.cos(c.heading) * 2.2; });
+  await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 20000);
+  if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
+  if (await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000)) {
+    const b0 = await page.evaluate(() => { const g = window.__gye; g.police.bust(g.player); const u = g.player.mesh.userData; return { veh: !!g.player.vehicle, vis: g.player.mesh.visible, act: u.act || null }; });
+    check(size, 'atrapado en el carro: lo bajan y empieza a pararse', !b0.veh && b0.vis && b0.act !== 'sit', JSON.stringify(b0));
+    const up = await waitFor(page, () => !window.__gye.player.mesh.userData.act, 40000);
+    const b1 = await page.evaluate(() => { const u = window.__gye.player.mesh.userData; return { act: u.act || null, aw: +(u.aw || 0).toFixed(2) }; });
+    check(size, 'atrapado en el carro: queda de pie', up, JSON.stringify(b1));
+    await shot(page, `${out}/${size}-04-atrapado.jpg`);
+    await page.evaluate(() => { const g = window.__gye; if (g.police.bustedEl) g.police.bustedEl.classList.remove('show'); });
+  } else check(size, 'atrapado en el carro: vuelve a subir', false);
   // teléfono
   page.__tag = 'telefono';
   if (phone) await page.tap('#btn-phone'); else await page.keyboard.press('KeyP');
