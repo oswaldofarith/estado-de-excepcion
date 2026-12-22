@@ -8,7 +8,7 @@
 // todos los materiales. El modo se avisa con fog.near < 0 (lo pone setLowFog); con fog.near ≥ 0 la
 // neblina es la de siempre, idéntica a la original.
 import * as THREE from 'three';
-import { heightAt, terrainMeta } from './terrain.js';
+import { heightAt, terrainMeta, coarseDrops } from './terrain.js';
 import { NIGHT } from './fx.js';
 
 const TAIL = 1500; // metros de referencia del tramo lejano (fog.far / TAIL escala con la bruma de la hora)
@@ -174,7 +174,8 @@ export class Horizon {
   }
 
   // Cerros: una malla gruesa del relieve, solo donde hay cerro, un poco hundida para que el fondo de
-  // world.js y los cuadros armados (que son más exactos) queden siempre encima.
+  // world.js y los cuadros armados (que son más exactos) queden siempre encima. Al pie de los cerros se
+  // hunde más (coarseDrops), porque ahí la malla gruesa pasaba por encima de la calle.
   buildHills() {
     const meta = terrainMeta();
     const B = this.world.bounds;
@@ -183,6 +184,12 @@ export class Horizon {
     const nx = Math.ceil((B.maxX - B.minX) / S) + 1, nz = Math.ceil((B.maxZ - B.minZ) / S) + 1;
     const H = new Float32Array(nx * nz);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = heightAt(B.minX + i * S, B.minZ + j * S);
+    const cells = [];
+    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      if (Math.max(H[j * nx + i], H[j * nx + i + 1], H[(j + 1) * nx + i], H[(j + 1) * nx + i + 1]) >= 4) cells.push([i, j]);
+    }
+    // al pie de los cerros la malla gruesa quedaría encima del suelo de los cuadros: se baja lo justo (terrain.js)
+    const drops = coarseDrops(S, B.minX, B.minZ, cells, (i, j) => H[j * nx + i] - SINK, 2, (i, j) => j * nx + i);
     const pos = [], nor = [], col = [], idx = [], vmap = new Int32Array(nx * nz).fill(-1);
     const G = new THREE.Color('#bdb49c'), GH = new THREE.Color('#8f9a6a'), GT = new THREE.Color('#a7a27c'), c = new THREE.Color();
     const vert = (i, j) => {
@@ -192,16 +199,14 @@ export class Horizon {
       const hx = H[j * nx + Math.min(nx - 1, i + 1)] - H[j * nx + Math.max(0, i - 1)];
       const hz = H[Math.min(nz - 1, j + 1) * nx + i] - H[Math.max(0, j - 1) * nx + i];
       const nl = Math.hypot(hx, 4 * S, hz);
-      pos.push(B.minX + i * S, y - SINK, B.minZ + j * S);
+      pos.push(B.minX + i * S, y - SINK - (drops.get(k) || 0), B.minZ + j * S);
       nor.push(-hx / nl, (4 * S) / nl, -hz / nl);
       // cerros verdes de vegetación seca, más pelados arriba
       c.copy(G).lerp(GH, Math.min(1, Math.max(0, (y - 6) / 30))).lerp(GT, Math.min(1, Math.max(0, (y - 70) / 120)));
       col.push(c.r, c.g, c.b);
       return (vmap[k] = pos.length / 3 - 1);
     };
-    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
-      const a = H[j * nx + i], b = H[j * nx + i + 1], d = H[(j + 1) * nx + i], e = H[(j + 1) * nx + i + 1];
-      if (Math.max(a, b, d, e) < 4) continue;
+    for (const [i, j] of cells) {
       const v0 = vert(i, j), v1 = vert(i + 1, j), v2 = vert(i, j + 1), v3 = vert(i + 1, j + 1);
       idx.push(v0, v2, v1, v1, v2, v3);
     }
