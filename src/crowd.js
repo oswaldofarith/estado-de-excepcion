@@ -345,7 +345,7 @@ function pedMaterial(tex) {
         if (aBW > 0.001) SK = SK * (1.0 - aBW) + pedBone(pid, int(aBone.y + 0.5)) * aBW;
         vec3 objectNormal = normalize(mat3(SK) * normal);`)
       .replace('#include <begin_vertex>', 'vec3 transformed = (SK * vec4(pr, 1.0)).xyz;');
-    sh.fragmentShader = FRAG_HEAD + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = pedColor(vColor);');
+    sh.fragmentShader = FRAG_HEAD + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = pedColor(vColor.rgb);');
   };
   mat.customProgramCacheKey = () => 'ped-skin-1';
   return mat;
