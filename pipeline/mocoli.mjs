@@ -27,7 +27,18 @@ export const MOCOLI_ZONES = [
   { south: -2.0640, west: -79.8850, north: -2.0185, east: -79.8560 },
   // La Costa Samborondón, al este de Ciudad Celeste (pipeline/nuevosamb.mjs): solo su contorno, junto al Humboldt
   { south: -2.0770, west: -79.8330, north: -2.0720, east: -79.8300 },
+  // El Batán y el Buijo, entre Laguna del Sol y la entrada de Ciudad Celeste: Aires de Batán, La Laguna, Vista al
+  // Parque, El Cortijo, Vereda del Río, Ribera del Buijo y las demás (las etapas de Ciudad Celeste y Jardines de
+  // Parque Magno que caen en la caja quedan fuera: CELESTE, CELESTE_IDS)
+  { south: -2.0870, west: -79.8800, north: -2.0640, east: -79.8495 },
 ];
+// las etapas de Ciudad Celeste las arma su propio módulo (pipeline/celeste.mjs, src/celeste.js), no esta zona
+const CELESTE = /^(Urb\.?\s*)?(Babor|Estribor|La (Serena|Marina|Brisa|R[ií]a|Pen[ií]nsula|Costanera|Arboleda|Cristalina|Dorada|Riviera|Estela|Coral[ií]a|Delfina))$/i;
+const CELESTE_BOX = { south: -2.0850, west: -79.8560, north: -2.0600, east: -79.8250 };
+// contornos que cierra pipeline/celeste.mjs (las 16 etapas de Ciudad Celeste y Jardines de Parque Magno, con su
+// muro, portada y garita): esta zona no los toca aunque caigan en la caja de El Batán
+const CELESTE_IDS = new Set([47573492, 503776197, 1178382299, 1293742193, 1293742195, 1293742242, 1293742243, 1293742244,
+  1293742245, 1293742246, 1293742247, 1293742248, 1293742249, 1524506025, 1524506026, 773025353]);
 // la vía a Salitre (para el letrero y la descripción): lo de esa zona al norte de Celeste
 const SALITRE = { south: -2.0640, west: -79.8850, north: -2.0185, east: -79.8560 };
 // la isla (para el nombre de la urbanización y los colores)
@@ -36,7 +47,8 @@ const ISLA = { south: -2.1185, west: -79.8686, north: -2.0900, east: -79.8530 };
 const KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180), KZ = 110574;
 const P = (lat, lon) => [(lon - ORIGIN.lon) * KX, (ORIGIN.lat - lat) * KZ];
 const box = (b) => { const [x0, z0] = P(b.north, b.west), [x1, z1] = P(b.south, b.east); return { x0, z0, x1, z1 }; };
-const ZB = MOCOLI_ZONES.map(box), IB = box(ISLA), SB = box(SALITRE);
+const ZB = MOCOLI_ZONES.map(box), IB = box(ISLA), SB = box(SALITRE), CB = box(CELESTE_BOX);
+const inCeleste = (x, z) => x >= CB.x0 && x <= CB.x1 && z >= CB.z0 && z <= CB.z1;
 export const inMocoli = (x, z) => ZB.some((b) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1);
 const inIsla = (x, z) => x >= IB.x0 && x <= IB.x1 && z >= IB.z0 && z <= IB.z1;
 const inSalitre = (x, z) => x >= SB.x0 && x <= SB.x1 && z >= SB.z0 && z <= SB.z1;
@@ -46,11 +58,13 @@ const area = (r) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length;
 export const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const RESID = (t) => t.barrier === 'wall' || t.landuse === 'residential' || t.place === 'neighbourhood';
 // nombres que no son urbanizaciones (barrios de Guayaquil al otro lado del Daule y de Durán al otro lado del Babahoyo)
-const NOT = /^(Ciudadela La FAE|Ciudadela Santa Leonor|Urbanizaci[oó]n R[ií]o Guayas|Cdla\.|Ejemplo)/i;
+// y el pueblo del Buijo Histórico, que no es urbanización cerrada (Ágora City Park, en el Buijo, sí lo es aunque OSM le
+// diga «Cdla.»)
+const NOT = /^(Ciudadela La FAE|Ciudadela Santa Leonor|Urbanizaci[oó]n R[ií]o Guayas|Cdla\.(?! [ÁA]gora)|Ejemplo|Buij[oó] Hist[oó]rico)/i;
 // el nombre que va en el letrero: sin «Urbanización», «Conjunto Residencial» ni «Ciudadela»
 // (y sin el guion que a veces queda delante, «Urbanización - Recreo»), con la primera letra en mayúscula
 export const shortName = (n) => {
-  const s = n.replace(/^(Urbanizaci[oó]n|Urb\.|Conjunto Residencial|Ciudadela|Condominios?\s*-?)\s+/i, '').replace(/^[\s\-–]+/, '').trim();
+  const s = n.replace(/^(Urbanizaci[oó]n|Urb\.|Conjunto Residencial|Ciudadela|Cdla\.|Condominios?\s*-?)\s+/i, '').replace(/^[\s\-–]+/, '').trim();
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
@@ -65,6 +79,7 @@ export function mocoliRings({ ways, wayRing }) {
     if (!ring || ring.length < 3) continue;
     const [cx, cz] = cen(ring);
     if (!inMocoli(cx, cz)) continue;
+    if (CELESTE_IDS.has(w.id) || /Jardines de Parque Magno/i.test(t.name) || (CELESTE.test(t.name) && inCeleste(cx, cz))) continue;
     const a = area(ring);
     // los condominios chicos (un edificio, unas pocas casas) no llevan muro propio
     if (a < 2500) continue;

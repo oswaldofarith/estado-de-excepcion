@@ -28,6 +28,23 @@ const VIA = [
   { wall: '#eef0ec', cap: '#4f7f7a', band: '#2c534f', stone: '#e0e3dc', fg: '#ffffff' },
 ];
 const AP = ' (El muro sigue el contorno de OpenStreetMap y es aproximado.)';
+// la portada (gate): ancho de cada ala y los tres estilos de las garitas de Ciudad Celeste
+const WING = 3.4;
+const PORTADA = [
+  { wall: '#efe4cf', base: '#6b5a4c', trim: '#5b4636', roof: '#b4553a', dark: '#4a3a2e', letter: '#3a2c22', panel: '#1f5aa6', arch: true },
+  { wall: '#f1e9d6', base: '#a8553c', trim: '#e9dfc8', roof: '#3f7f5a', dark: '#3a3a36', letter: '#2b5c43', panel: '#1f5aa6', arch: false },
+  { wall: '#efe6d3', base: '#8f8577', trim: '#e8dfcc', roof: '#6b4433', dark: '#5a3b2b', letter: '#4a3226', panel: '#1f5aa6', arch: false },
+];
+// techo a dos aguas: prisma triangular de largo 1 (eje x, la cumbrera), alto 1, ancho 1, con el cielo raso abajo
+// (desde la calle el techo de la portada se ve desde abajo)
+const GABLE = (() => {
+  const g = new THREE.BufferGeometry();
+  const v = [-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 1, 0, -0.5, 1, 0, 0.5, 0, 0.5, -0.5, 0, 0.5, -0.5, 1, 0, 0.5, 1, 0, -0.5, 0, 0.5, -0.5, 0, -0.5, -0.5, 1, 0, 0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 1, 0];
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  g.setIndex([0, 2, 1, 0, 3, 2, 4, 6, 5, 4, 7, 6, 8, 10, 9, 11, 13, 12, 0, 1, 4, 0, 4, 5]);
+  g.computeVertexNormals();
+  return g;
+})();
 const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a'];
 const A = Aurora.prototype;
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -68,8 +85,10 @@ export class Mocoli {
       const gs = gatesOf.get(e.key) || [];
       for (const G of gs) {
         const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-        for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8);
-        if (!G.via) this.post(G.x + tx * (half + 3.2) - G.ox * 4, G.z + tz * (half + 3.2) - G.oz * 4, 3.2);
+        if (G.via) { for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8); continue; }
+        // la portada: las dos alas (una es la garita) y el letrero bajo de afuera son sólidos
+        for (const s of [-1, 1]) this.rectSolid(G.x + tx * s * (half + WING / 2) - G.ox * 0.6, G.z + tz * s * (half + WING / 2) - G.oz * 0.6, WING, 4.6, tx, tz);
+        this.rectSolid(G.x - tx * (half + 6.5) + G.ox * 5, G.z - tz * (half + 6.5) + G.oz * 5, 5.6, 1.2, tx, tz);
       }
       const club = clubOf.get(e.key), areas = areasOf.get(e.key) || [];
       const torres = /torre|tower|edificio/i.test(e.n);
@@ -162,7 +181,138 @@ export class Mocoli {
   mesh(b) { return this.north.mesh(b); }
   pack(g, b, gl) { return A.pack.call(this, g, b, gl); }
   etapa(e, gs, st) { return A.etapa.call(this, e, gs, st); }
-  gate(g, b, gl, G, e, st) { return A.gate.call(this, g, b, gl, G, e, st); }
+  rectSolid(cx, cz, L, W, tx, tz) {
+    const ox = tz, oz = -tx, p = [];
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) p.push(cx + tx * (u * L) / 2 + ox * (v * W) / 2, cz + tz * (u * L) / 2 + oz * (v * W) / 2);
+    this.north.solid(this.h.ccw(p));
+    this.w.exclusions.push({ x: cx, z: cz, r: Math.max(L, W) / 2 + 6 });
+  }
+
+  // ---------- la portada de una urbanización, según las garitas de Ciudad Celeste que mandó Oswaldo ----------
+  // Un pórtico crema sobre la calle entre dos alas (la de la derecha, entrando, es la garita del guardia, con sus
+  // ventanas hacia la calle), el nombre sobre la entrada, las plumas de entrada y salida, y afuera el letrero bajo
+  // con el nombre sobre una base de piedra. Tres estilos, uno por urbanización: arcos con techo de teja y torre
+  // (como La Costanera), techo largo de lámina verde con la torre-mirador al centro (como la portada de las fotos de
+  // Kubiloc) y frontón de dos aguas con cerchas a la vista y el cupulín encima (como Babor). Diseños propios: solo el
+  // nombre, sin logotipos.
+  gate(g, b, gl, G, e, st) {
+    if (G.via) return A.gate.call(this, g, b, gl, G, e, st);
+    const k = hash(e.key) % 3, P = PORTADA[k];
+    const y = heightAt(G.x, G.z) - 0.05, tx = -G.oz, tz = G.ox, ox = G.ox, oz = G.oz, a = Math.atan2(tz, tx);
+    const half = G.w / 2 + 2, H = 4.6, low = this.north.lowSpec;
+    // un punto del marco de la portada: u a lo ancho (hacia tx), v hacia afuera
+    const F = (u, v) => [G.x + tx * u + ox * v, G.z + tz * u + oz * v];
+    const bx = (u, v, y0, L, h, W, col, rot = a) => { const [x, z] = F(u, v); obx(b, x, y0, z, L, h, W, rot, col); };
+    const gable = (u, v, y0, L, rise, W, col, along) => {
+      // along = 't': cumbrera a lo ancho de la calle; 'o': cumbrera a lo largo de la calle (frontón hacia afuera)
+      const [x, z] = F(u, v), ry = along === 't' ? -a : -Math.atan2(oz, ox);
+      b.addGeometry(GABLE, M(x, y0, z, L, rise, W, ry), col);
+    };
+    const pyramid = (u, v, y0, s, h, col) => { const [x, z] = F(u, v); b.addGeometry(PRIM.cone4, M(x, y0 + h / 2, z, s * 1.42, h, s * 1.42, -a + Math.PI / 4), col); };
+    const light = (u, v, yy) => { const [x, z] = F(u, v); gl.addGeometry(PRIM.sphere, M(x, yy, z, 0.4, 0.4, 0.4), '#fff1c8'); };
+    const wingX = half + WING / 2;
+    // ---- las alas: zócalo, paredes crema, cornisa; la de la derecha (u > 0) es la garita
+    for (const s of [-1, 1]) {
+      const u = s * wingX;
+      bx(u, -0.6, y, WING, 0.8, 4.6, P.base);
+      bx(u, -0.6, y + 0.8, WING - 0.1, H - 0.8, 4.5, P.wall);
+      bx(u, -0.6, y + H, WING + 0.5, 0.35, 5.1, P.trim);
+      if (s > 0) {
+        // la garita: ventana hacia la calle y hacia afuera, la puerta por dentro y la luz encendida
+        bx(half - 0.02, -0.6, y + 1.2, 0.06, 1.3, 2.8, '#8fb0c4');
+        bx(u, 1.72, y + 1.2, 2.0, 1.3, 0.06, '#8fb0c4');
+        bx(u, -2.92, y + 0.05, 1.0, 2.2, 0.06, '#5a4636');
+        light(u, -0.6, y + H - 0.3);
+      } else {
+        // el ala de la izquierda: una ventana alta y un portón peatonal de reja hacia afuera
+        bx(u, 1.72, y + 2.2, 1.0, 1.0, 0.06, '#3c4a52');
+        for (let q = 0; q < 7; q++) bx(u - WING / 2 - 0.2 - q * 0.24, -0.6, y, 0.05, 2.1, 0.05, '#2e3236');
+        for (const hh of [0.1, 1.95]) bx(u - WING / 2 - 0.92, -0.6, y + hh, 1.55, 0.08, 0.06, '#2e3236');
+      }
+    }
+    // ---- el pórtico sobre la calle, con el nombre de los dos lados
+    const span = half * 2, top = H + 1.3;
+    if (P.arch) {
+      // arco rebajado: el dintel grueso y el intradós escalonado hacia las alas
+      bx(0, -0.6, y + H - 0.4, span + 0.2, top - H + 0.4, 1.4, P.wall);
+      const n = low ? 6 : 12;
+      for (let i = 0; i < n; i++) {
+        const u0 = -half + (i * span) / n, u1 = u0 + span / n, um = (u0 + u1) / 2;
+        const t = um / half, drop = 1.5 * (1 - Math.sqrt(Math.max(0, 1 - t * t)));
+        if (drop > 0.05) bx(um, -0.6, y + H - 0.4 - drop, span / n + 0.02, drop, 1.4, P.wall);
+      }
+      bx(0, -0.6, y + top, span + WING * 2 + 0.6, 0.35, 1.9, P.trim);
+    } else {
+      // viga recta sobre ménsulas en diagonal (cerchas a la vista)
+      bx(0, -0.6, y + H - 0.1, span + 0.2, top - H + 0.1, 1.2, P.wall);
+      for (const s of [-1, 1]) for (const v of [-1.2, 0.0]) {
+        const [x, z] = F(s * (half - 0.8), v - 0.6 + 0.6);
+        b.addGeometry(PRIM.box, M(x, y + H - 0.7, z, 1.9, 0.22, 0.22, -a, 0, s * 0.7), P.dark);
+      }
+    }
+    for (const sgn of [1, -1]) {
+      const [x, z] = F(0, -0.6 + sgn * 0.74);
+      g.add(this.h.put(this.h.sign(e.n, Math.min(span - 1, 9), 0.95, { bg: P.wall, fg: P.letter }), x, y + H + 0.5, z, ox * sgn, oz * sgn));
+    }
+    // ---- techos
+    if (k === 0) {
+      // teja: las alas con techo a cuatro aguas, la torre al centro con su ventana y su techo de teja
+      for (const s of [-1, 1]) pyramid(s * wingX, -0.6, y + H + 0.35, 5.0, 1.3, P.roof);
+      bx(0, -0.6, y + top + 0.35, 2.8, 2.6, 2.4, P.wall);
+      bx(0, -0.6, y + top + 2.95, 3.3, 0.3, 2.9, P.trim);
+      for (const sg of [1, -1]) bx(0, -0.6 + sg * 1.21, y + top + 1.0, 0.9, 1.3, 0.06, '#2f3438');
+      pyramid(0, -0.6, y + top + 3.25, 3.6, 1.5, P.roof);
+      for (const s of [-1, 1]) { const [x, z] = F(s * (half + WING + 0.1), -0.6); cyl(b, x, y + top + 0.35, z, 0.25, 0.6, P.trim, 6); b.addGeometry(PRIM.sphere, M(x, y + top + 1.1, z, 0.45, 0.45, 0.45), P.trim); }
+    } else if (k === 1) {
+      // lámina verde: un solo techo largo de dos aguas sobre todo el conjunto y la torre-mirador al centro
+      gable(0, -0.6, y + top + 0.35, span + WING * 2 + 2.4, 1.1, 6.2, P.roof, 't');
+      bx(0, -0.6, y + top + 0.35, 2.6, 2.8, 2.6, P.wall);
+      // el mirador: cuatro pilares, el balcón abierto y su techo de pirámide
+      for (const [du, dv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) bx(du * 1.15, -0.6 + dv * 1.15, y + top + 3.15, 0.3, 1.4, 0.3, P.wall);
+      bx(0, -0.6, y + top + 3.1, 3.0, 0.12, 3.0, P.trim);
+      bx(0, -0.6, y + top + 4.55, 3.0, 0.2, 3.0, P.trim);
+      pyramid(0, -0.6, y + top + 4.75, 4.2, 1.6, P.roof);
+      for (const sg of [1, -1]) bx(0, -0.6 + sg * 1.31, y + top + 1.3, 0.9, 0.9, 0.06, '#2f3438');
+      light(0, -0.6, y + top + 4.3);
+    } else {
+      // frontón: dos aguas de lámina café sobre la calle con el frontón hacia afuera, las alas con techo bajo y el
+      // cupulín con su techito en la cumbrera
+      gable(0, -0.6, y + top + 0.35, 6.2, 2.0, span + 2.6, P.roof, 'o');
+      for (const sg of [1, -1]) {
+        // el frontón crema de cada lado, un poco más chico que el techo para que el alero se vea, con su ojo de buey
+        const [x, z] = F(0, -0.6 + sg * 3.13);
+        b.addGeometry(GABLE, M(x, y + top + 0.5, z, 0.05, 1.6, span + 0.6, -Math.atan2(oz, ox)), P.wall);
+        bx(0, -0.6 + sg * 3.17, y + top + 0.9, 0.9, 0.7, 0.04, P.dark);
+      }
+      for (const s of [-1, 1]) gable(s * wingX, -0.6, y + H + 0.35, WING + 1.2, 0.7, 5.6, P.roof, 't');
+      bx(0, -0.6, y + top + 2.6, 1.5, 1.2, 1.5, P.wall);
+      gable(0, -0.6, y + top + 3.8, 2.0, 0.7, 2.0, P.roof, 'o');
+      light(0, 0.9, y + top - 0.2);
+    }
+    // ---- las plumas: la isla al medio (un poco adentro) con la de entrada y la de salida
+    bx(0, -4, y, 0.9, 0.25, 8, '#c9c4b8', a + Math.PI / 2);
+    for (const s of [-1, 1]) {
+      bx(s * 0.6, -s * 2.5, y, 0.5, 1.1, 0.5, '#f2c230');
+      for (let q = 0; q < 4; q++) bx(s * (0.6 + q * 0.9 + 0.45), -s * 2.5, y + 1.0, 0.9, 0.12, 0.12, q % 2 ? '#ffffff' : '#d0342c');
+    }
+    // ---- el letrero bajo de afuera: base de piedra, el panel azul con la franja y el nombre
+    const su = -(half + 6.5), sv = 5;
+    bx(su, sv, y, 5.6, 0.7, 1.2, P.base);
+    bx(su, sv, y + 0.7, 5.2, 1.5, 0.5, P.panel);
+    bx(su, sv, y + 0.7, 5.2, 0.18, 0.54, '#e2b93b');
+    bx(su, sv, y + 2.2, 5.4, 0.18, 0.7, P.wall);
+    {
+      const [x, z] = F(su, sv + 0.27);
+      g.add(this.h.put(this.h.sign(e.n.toUpperCase(), 4.8, 1.1, { bg: P.panel, fg: '#ffffff', sub: st.urb }), x, y + 1.5, z, ox, oz));
+    }
+    // jardinera con arbustos al pie del letrero y una palmera del lado de afuera de cada ala
+    if (!low) for (let q = 0; q < 5; q++) { const [x, z] = F(su - 2.2 + q * 1.1, sv + 1.2); b.addGeometry(PRIM.ico, M(x, y + 0.35, z, 0.9, 0.7, 0.9), q % 2 ? '#3f7d3a' : '#c2413a'); }
+    for (const s of [-1, 1]) {
+      const [x, z] = F(s * (half + WING + 2.2), 2.5);
+      if (s > 0 || !low) palm(b, x, heightAt(x, z), z, 0.85);
+    }
+    if (G.main) { const [x, z] = F(half + WING + 1.2, 4.5); lamp(b, gl, x, heightAt(x, z), z, 4.5); }
+  }
   solidOnce(key, ring, grow = 6) {
     this._solid = this._solid || new Set();
     if (this._solid.has(key)) return;

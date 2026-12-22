@@ -31,6 +31,17 @@ const spots = [
   { key: 'mo-terrasol', q: 'en=terrasolsamborondon&hora=12', tel: true },
   { key: 'mo-lapuntilla', q: 'en=lapuntillasamborondon&hora=17' },
   { key: 'mo-apolo', q: 'en=apolomocoli&hora=10' },
+  // El Batán y el Buijo (cerramientos nuevos) y la portada nueva al estilo de las garitas de Ciudad Celeste
+  { key: 'mo-airesdebatan', q: 'en=airesdebatansamborondon&hora=10', tel: true, gate: true },
+  { key: 'mo-lagunadelsol', q: 'en=lagunadelsolsamborondon&hora=16', gate: true },
+  { key: 'mo-elcortijo', q: 'en=elcortijosamborondon&hora=11', tel: true, gate: true },
+  { key: 'mo-vistaalparque', q: 'en=vistaalparquesamborondon&hora=9', gate: true },
+  { key: 'mo-lalaguna', q: 'en=lalagunasamborondon&hora=12', gate: true },
+  { key: 'mo-veredadelrio', q: 'en=veredadelriosamborondon&hora=15', gate: true },
+  { key: 'mo-riberadelbuijo', q: 'en=riberadelbuijosamborondon&hora=10', gate: true },
+  { key: 'mo-agoracitypark', q: 'en=agoracityparksamborondon&hora=13', gate: true },
+  { key: 'mo-jardinesetapafuentes', q: 'en=jardinesetapafuentessamborondon&hora=19', gate: true },
+  { key: 'mo-lagosol', q: 'en=lagosolsamborondon&hora=20', gate: true, tag: 'noche' },
   // lo que ya estaba, para ver que no se perdió
   { key: 'terminal', q: 'en=terminal&hora=12', tel: true, need: 'terminal' },
   { key: 'estadio', q: 'en=estadio&hora=16', tel: true, need: 'estadio' },
@@ -57,7 +68,8 @@ for (const size of sizes) {
         const g = window.__gye, r = g.renderer.info, p = g.player.pos;
         return { pos: [p.x, p.y, p.z].map(Math.round), calls: r.render.calls, triangles: r.render.triangles, geometries: r.memory.geometries, textures: r.memory.textures };
       });
-      const file = `${size.name}-${spot.key}.png`;
+      const name = spot.key + (spot.tag ? '-' + spot.tag : '');
+      const file = `${size.name}-${name}.png`;
       await page.screenshot({ path: `${out}/${file}` });
       // vista desde lo alto sobre el lugar (la cámara del juego se reemplaza solo para esta captura)
       const seen = await page.evaluate((key) => {
@@ -70,7 +82,35 @@ for (const size of sizes) {
       }, spot.key);
       await page.waitForTimeout(4000);
       const tri2 = await page.evaluate(() => window.__gye.renderer.info.render.triangles);
-      await page.screenshot({ path: `${out}/${size.name}-${spot.key}-alto.png` });
+      await page.screenshot({ path: `${out}/${size.name}-${name}-alto.png` });
+      // la portada de cerca, desde la calle de afuera a la altura de una persona
+      let portada = null;
+      if (spot.gate) {
+        // el jugador se pone afuera de la portada (detrás de la cámara) para que la zona se arme, y luego la cámara
+        // la mira desde la calle a la altura de una persona
+        portada = await page.evaluate((key) => {
+          const g = window.__gye, S = g.landmarks.north.places.mocoli, G = (S.gates || []).filter((q) => q.key === key && !q.via).sort((a, b) => b.main - a.main)[0];
+          if (!G) return null;
+          g.player.pos.x = G.x + G.ox * 30; g.player.pos.z = G.z + G.oz * 30;
+          g.player.heading = Math.atan2(-G.oz, -G.ox);
+          return { x: Math.round(G.x), z: Math.round(G.z), st: G.st || null };
+        }, spot.key);
+        if (portada) {
+          await page.waitForTimeout(6000);
+          // cámara propia (como en shots-celeste): desde la calle de afuera, a la altura de una persona
+          const data = await page.evaluate((key) => {
+            const g = window.__gye, S = g.landmarks.north.places.mocoli, G = (S.gates || []).filter((q) => q.key === key && !q.via).sort((a, b) => b.main - a.main)[0];
+            const tx = -G.oz, tz = G.ox, ex = G.x + G.ox * 19 - tx * 6, ez = G.z + G.oz * 19 - tz * 6;
+            const y0 = g.suelo.heightAt(G.x, G.z), y1 = g.suelo.heightAt(ex, ez);
+            const T = g.camera.constructor, cam = new T(55, innerWidth / innerHeight, 0.5, 6000);
+            cam.position.set(ex, y1 + 1.8, ez);
+            cam.lookAt(G.x, y0 + 3.5, G.z);
+            (window.__orig || g.renderer.render.bind(g.renderer))(g.scene, cam);
+            return g.renderer.domElement.toDataURL('image/png');
+          }, spot.key);
+          fs.writeFileSync(`${out}/${size.name}-${name}-portada.png`, Buffer.from(data.split(',')[1], 'base64'));
+        }
+      }
       const sites = await page.evaluate(() => {
         const g = window.__gye, n = g.landmarks.north, p = g.player.pos, list = [];
         for (const s of n.sites) {
@@ -88,7 +128,7 @@ for (const size of sizes) {
       }, spot.need || null);
       if (checks.islaSeca === false) errors.push('la Isla Mocolí está en el agua');
       if (checks.need === false) errors.push('falta el lugar ' + spot.need);
-      report.push({ file, seen, checks, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
+      report.push({ file, seen, portada, checks, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${size.name}-${spot.key}`, failed: String(e), errors });
     }
