@@ -450,16 +450,28 @@ export class Admin {
   boxOf(obj, tall = false) {
     if (this.personBox) return this.personBox.clone();
     const box = new THREE.Box3(), b = new THREE.Box3();
-    const add = (bb, m) => { b.copy(bb).applyMatrix4(m); if (!tall || b.max.y - b.min.y > 1.5) box.union(b); };
+    const parts = [];
+    const add = (bb, m) => { b.copy(bb).applyMatrix4(m); if (!tall) box.union(b); else if (b.max.y - b.min.y > 1.5) parts.push(b.clone()); };
     obj.updateMatrixWorld(true);
     obj.traverse((o) => {
       if (!o.isMesh || o.visible === false || !o.geometry) return;
       if (o.material === this.shadowMat) return;
       const g = o.geometry;
+      // con esqueleto: la caja de la pose de verdad, no la de la malla en reposo
+      if (o.isSkinnedMesh) { o.computeBoundingBox(); if (o.boundingBox && !o.boundingBox.isEmpty()) add(o.boundingBox, o.matrixWorld); return; }
       if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); if (o.boundingBox && !o.boundingBox.isEmpty()) add(o.boundingBox, o.matrixWorld); return; }
       if (!g.boundingBox) g.computeBoundingBox();
       if (g.boundingBox && !g.boundingBox.isEmpty()) add(g.boundingBox, o.matrixWorld);
     });
+    if (tall && parts.length) {
+      // lo principal: la pieza alta más grande y lo que está cerca de ella (sin postes ni aviones sueltos)
+      const vol = (q) => { const z = q.getSize(new THREE.Vector3()); return z.x * z.y * z.z; };
+      let big = parts[0];
+      for (const q of parts) if (vol(q) > vol(big)) big = q;
+      const bc = big.getCenter(new THREE.Vector3()), bz = big.getSize(new THREE.Vector3());
+      const R = Math.max(40, Math.max(bz.x, bz.z) * 1.5), qc = new THREE.Vector3();
+      for (const q of parts) { q.getCenter(qc); if (Math.hypot(qc.x - bc.x, qc.z - bc.z) < R) box.union(q); }
+    }
     return box;
   }
   fit() {
@@ -469,6 +481,8 @@ export class Admin {
     // un lugar grande con pista o patio: se encuadra lo que se levanta, si es bastante más chico que el todo
     const tall = this.boxOf(this.model, true), all = box.getSize(new THREE.Vector3());
     if (!tall.isEmpty()) { const ts = tall.getSize(new THREE.Vector3()); if (Math.max(ts.x, ts.z) < Math.max(all.x, all.z) * 0.6) box = tall; }
+    // personas: un poco de aire arriba para que la cabeza no quede al borde
+    if (this.cur && this.cur.tab === 'ped' && !this.personBox) box = box.clone().expandByVector(new THREE.Vector3(0, box.getSize(new THREE.Vector3()).y * 0.08, 0));
     const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     const rad = Math.max(0.5, size.length() / 2);
     const cam = this.camera, fov = (cam.fov * Math.PI) / 180;
