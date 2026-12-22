@@ -112,7 +112,7 @@ for (const size of sizes) {
         await page.evaluate((c) => {
           const g = window.__gye, r = g.renderer;
           window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
-          if (!!c.nosh === r.shadowMap.enabled || c.nosh) {
+          if (c.nosh || window.__sh !== undefined) {
             if (c.nosh) { window.__sh = window.__sh ?? r.shadowMap.enabled; r.shadowMap.enabled = false; }
             else if (window.__sh !== undefined) { r.shadowMap.enabled = window.__sh; delete window.__sh; }
             g.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
