@@ -1,0 +1,134 @@
+[
+  {
+    "file": "despues-pc-puntilla-dia",
+    "load_s": 39,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 135,
+    "programs": 53,
+    "calidad": "alta",
+    "vendedores": 0,
+    "errors": []
+  },
+  {
+    "file": "despues-pc-puntilla-noche",
+    "load_s": 62,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 138,
+    "programs": 61,
+    "calidad": "alta",
+    "vendedores": 0,
+    "errors": []
+  },
+  {
+    "file": "despues-pc-mocoli-dia",
+    "load_s": 36,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 114,
+    "programs": 53,
+    "calidad": "alta",
+    "vendedores": 2,
+    "errors": []
+  },
+  {
+    "file": "despues-pc-aurora-dia",
+    "load_s": 38,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 132,
+    "programs": 53,
+    "calidad": "alta",
+    "vendedores": 0,
+    "errors": []
+  },
+  {
+    "file": "despues-pc-villaclub-dia",
+    "load_s": 37,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 128,
+    "programs": 53,
+    "calidad": "alta",
+    "vendedores": 1,
+    "errors": []
+  },
+  {
+    "file": "despues-pc-sauces-dia",
+    "load_s": 38,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 154,
+    "programs": 57,
+    "calidad": "alta",
+    "vendedores": 7,
+    "errors": []
+  },
+  {
+    "file": "despues-tel-puntilla-dia",
+    "load_s": 33,
+    "calls": 113,
+    "triangles": 1290979,
+    "geometries": 113,
+    "programs": 28,
+    "calidad": "media",
+    "vendedores": 0,
+    "errors": []
+  },
+  {
+    "file": "despues-tel-puntilla-noche",
+    "load_s": 41,
+    "calls": 121,
+    "triangles": 1302147,
+    "geometries": 118,
+    "programs": 31,
+    "calidad": "media",
+    "vendedores": 0,
+    "errors": []
+  },
+  {
+    "file": "despues-tel-mocoli-dia",
+    "load_s": 34,
+    "calls": 85,
+    "triangles": 1189596,
+    "geometries": 95,
+    "programs": 29,
+    "calidad": "media",
+    "vendedores": 2,
+    "errors": []
+  },
+  {
+    "file": "despues-tel-aurora-dia",
+    "load_s": 34,
+    "calls": 89,
+    "triangles": 1263119,
+    "geometries": 100,
+    "programs": 29,
+    "calidad": "media",
+    "vendedores": 0,
+    "errors": []
+  },
+  {
+    "file": "despues-tel-villaclub-dia",
+    "load_s": 34,
+    "calls": 96,
+    "triangles": 1330615,
+    "geometries": 110,
+    "programs": 29,
+    "calidad": "media",
+    "vendedores": 1,
+    "errors": []
+  },
+  {
+    "file": "despues-tel-sauces-dia",
+    "load_s": 32,
+    "calls": 117,
+    "triangles": 1307971,
+    "geometries": 139,
+    "programs": 31,
+    "calidad": "media",
+    "vendedores": 7,
+    "errors": []
+  }
+]
