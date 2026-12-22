@@ -64,7 +64,13 @@ for (const size of sizes) {
         r.render = (sc, cam) => { if (cam === g.camera) { if (low) { cam.position.set(it.x + ox * d, h, it.z + oz * d); cam.lookAt(it.x, 4, it.z); } else { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };
       }, [spot.key, !!spot.low]);
-      await page.waitForTimeout(4000);
+      // espera a que se armen los sitios cercanos (se arman de a poco), hasta 40 s
+      for (let t = 0; t < 40; t++) {
+        const pend = await page.evaluate(() => { const g = window.__gye, n = g.landmarks.north, p = g.player.pos; return n.sites.filter((s) => !s.obj && Math.hypot(s.x - p.x, s.z - p.z) - s.r < -20).length; });
+        if (!pend) break;
+        await page.waitForTimeout(1000);
+      }
+      await page.waitForTimeout(3000);
       const tri2 = await page.evaluate(() => window.__gye.renderer.info.render.triangles);
       await page.screenshot({ path: `${out}/${size.name}-${spot.key}-alto.png` });
       const sites = await page.evaluate(() => {
