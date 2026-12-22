@@ -52,7 +52,12 @@ for (const size of sizes) {
           let best = null, bd = Infinity;
           for (const part of c.parts.values()) for (const s of part.seats) { const d = Math.hypot(s.x - p.pos.x, s.z - p.pos.z + 12); if (d < bd) { bd = d; best = s; } }
           if (!best) return false;
-          if (kind === 'baja') { p.pos.x = best.tx + (best.tz - best.z) * 1.6; p.pos.z = best.tz + (best.x - best.tx) * 1.6; p.speed = 0; p.sync(); }
+          if (kind === 'baja') {
+            // parado al lado de la mesa; la cámara mira desde la vereda, del otro lado del personaje
+            p.pos.x = best.tx + (best.tz - best.z) * 1.6; p.pos.z = best.tz + (best.x - best.tx) * 1.6; p.speed = 0; p.sync();
+            c.lookA = Math.atan2(p.pos.z - best.tz, p.pos.x - best.tx) + 0.5;
+            return true;
+          }
           const t = kind === 'arriba'
             ? { x: best.x + 4, y: 0, z: best.z + 30, cx: best.x - 40, cy: 34, cz: best.z - 55 }
             : kind === 'baja'
@@ -74,7 +79,20 @@ for (const size of sizes) {
           aviso: document.getElementById('toast') ? document.getElementById('toast').innerText.slice(0, 120) : '',
         };
       });
-      await page.screenshot({ path: `${out}/${size.name}-${spot.key}.png`, timeout: 120000 });
+      if (spot.look === 'baja') {
+        // cámara propia (la de la vista baja sigue al personaje): de lado, a la altura de los ojos
+        const url = await page.evaluate(() => {
+          const g = window.__gye, p = g.player, cam = g.camera.clone(), c = g.renderer.domElement;
+          const y = p.mesh.position.y;
+          cam.fov = 45; cam.near = 0.2; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
+          const a = (g.cangrejales.lookA || 0);
+          cam.position.set(p.pos.x + Math.cos(a) * 5.5, y + 1.7, p.pos.z + Math.sin(a) * 5.5);
+          cam.up.set(0, 1, 0); cam.lookAt(p.pos.x - Math.cos(a) * 0.8, y + 1.0, p.pos.z - Math.sin(a) * 0.8);
+          g.renderer.render(g.scene, cam);
+          return c.toDataURL('image/png');
+        });
+        fs.writeFileSync(`${out}/${size.name}-${spot.key}.png`, Buffer.from(url.split(',')[1], 'base64'));
+      } else await page.screenshot({ path: `${out}/${size.name}-${spot.key}.png`, timeout: 120000 });
       if (!spot.look) {
         for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1300); }
         await page.waitForTimeout(1500);
