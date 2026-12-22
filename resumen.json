@@ -1,0 +1,124 @@
+[
+  {
+    "file": "pc-mo-elcortijo.png",
+    "seen": {
+      "x": 2497,
+      "z": -13270,
+      "h": 150
+    },
+    "portada": {
+      "x": 2367,
+      "z": -12962,
+      "st": "Calle Principal"
+    },
+    "checks": {
+      "islaSeca": true,
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "mo-elcortijo",
+        "d": -840,
+        "built": true,
+        "meshes": 11
+      },
+      {
+        "k": "ce-buijo",
+        "d": 124,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ce-colmenor",
+        "d": 332,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "mo-veredadelrio",
+        "d": 333,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "ce-riocentro",
+        "d": 421,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 53,
+    "pos": [
+      2356,
+      null,
+      -12955
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 123,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "tel-mo-elcortijo.png",
+    "seen": {
+      "x": 2497,
+      "z": -13270,
+      "h": 150
+    },
+    "portada": {
+      "x": 2367,
+      "z": -12962,
+      "st": "Calle Principal"
+    },
+    "checks": {
+      "islaSeca": true,
+      "need": null
+    },
+    "tri_alto": 1261248,
+    "sites": [
+      {
+        "k": "mo-elcortijo",
+        "d": -840,
+        "built": true,
+        "meshes": 11
+      },
+      {
+        "k": "ce-buijo",
+        "d": 124,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ce-colmenor",
+        "d": 332,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "mo-veredadelrio",
+        "d": 333,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "ce-riocentro",
+        "d": 421,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 41,
+    "pos": [
+      2356,
+      null,
+      -12955
+    ],
+    "calls": 83,
+    "triangles": 1259419,
+    "geometries": 103,
+    "textures": 14,
+    "errors": []
+  }
+]
