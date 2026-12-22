@@ -270,6 +270,10 @@ vec3 gyeLampLight(vec3 alb) {
   float near = 1.0 - smoothstep(uLampNear - 8.0, uLampNear, distance(P, cam));
   if (near <= 0.0) return vec3(0.0);
   vec3 acc = vec3(0.0);
+  // lo que mira hacia arriba recibe toda la luz y el reflejo; las paredes y los postes, menos y sin reflejo
+  vec3 gyeN = normalize(cross(dFdx(vGyeLW), dFdy(vGyeLW)));
+  float up = smoothstep(0.55, 0.85, abs(gyeN.y));
+  float side = mix(0.4, 1.0, up);
   for (int i = 0; i < ${LAMPS_MAX}; i++) {
     if (i >= uLampN) break;
     vec4 L = uLampP[i];
@@ -281,7 +285,7 @@ vec3 gyeLampLight(vec3 alb) {
     // el mismo perfil que la textura del charco (fx.js: poolMat)
     float a = 0.62 * pow(1.0 - t, 1.6);
     vec3 c = uLampC[i] * a * (1.0 + 0.55 * uLampWet);
-    if (uLampWet > 0.01 && L.w > 3.2) {
+    if (uLampWet > 0.01 && L.w > 3.2 && up > 0.0) {
       float rad = L.w, hl = rad * 1.2;
       float hc = max(4.0, cameraPosition.y - L.y);
       vec2 ax = L.xz - cam; float al = length(ax); ax = al > 0.01 ? ax / al : vec2(0.0, 1.0);
@@ -292,9 +296,9 @@ vec3 gyeLampLight(vec3 alb) {
       float ripple = 0.55 + 0.45 * gyeLN(vec2(sb * 1.5, sa * 2.2 - uLampT * (1.5 + 3.0 * uLampRain)));
       float st = exp(-sa * sa / (SL * SL) - sb * sb / (SW * SW)) * ripple * smoothstep(1.0, 0.72, t);
       vec3 tint = uLampC[i] / max(max(uLampC[i].r, uLampC[i].g), max(uLampC[i].b, 1e-3));
-      c += tint * st * uLampWet * 1.6 * max(max(uLampC[i].r, uLampC[i].g), uLampC[i].b);
+      c += tint * st * uLampWet * 1.15 * up * max(max(uLampC[i].r, uLampC[i].g), uLampC[i].b);
     }
-    acc += c;
+    acc += c * side;
   }
   // como el charco de antes (que se sumaba encima), con un poco del color del piso para que no se vea lavado
   return acc * uLampNight * near * (0.55 + 0.9 * alb);
@@ -364,7 +368,7 @@ export class Noche {
   constructor(scene, world, { tier = 1, camera = null } = {}) {
     this.scene = scene; this.world = world; this.tier = tier; this.camera = camera;
     // luz de los postes pintada en el piso (arriba): cuántos postes a la vez según el equipo
-    this.nLamps = tier >= 2 ? 32 : tier >= 1 ? 24 : 12;
+    this.nLamps = tier >= 2 ? 28 : tier >= 1 ? 16 : 8;
     this.lampCache = new WeakMap(); this.lampList = null; this.scanT = 0; this.pickT = 0;
     if (world && world.mat) for (const m of [world.mat.road, world.mat.flat, world.mat.steps]) patchLamps(m);
     patchLamps(pavingMaterial());

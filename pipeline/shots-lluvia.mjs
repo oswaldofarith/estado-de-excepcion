@@ -57,7 +57,11 @@ for (const size of sizes) {
             }
             if (best >= 0) { p.pos.x = L[best] + 1.2; p.pos.z = L[best + 2] + 1.2; }
           }
-          if (moon) { const s = g.daynight.dir; p.heading = Math.atan2(-s.z, -s.x); }
+          if (moon) {
+            // la luna sale frente al sol; para la captura se pone el sol justo detrás de la cámara
+            const d = g.daynight, f = new g.camera.position.constructor();
+            d.update = () => { d.apply(); g.camera.getWorldDirection(f); d.dir.set(-f.x, -(f.y + 0.2), -f.z).normalize(); };
+          }
         }, { lamp: !!spot.lamp, moon: !!spot.moon });
         await page.waitForTimeout(3000);
         await page.keyboard.down('w'); await page.waitForTimeout(250); await page.keyboard.up('w');
@@ -73,7 +77,7 @@ for (const size of sizes) {
         return { calls: r.render.calls, triangles: r.render.triangles, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', clima: g.lluvia.label, lluvia: +g.lluvia.rain.toFixed(2), mojado: +g.lluvia.wet.toFixed(2), letreros: signs, reflejosAgua: streaks, postesPiso: g.noche.lampList ? g.noche.lampList.length / 7 : 0, postesCerca: g.noche.lampN || 0, distPiso: Math.round(g.noche.lampNear || 0) };
       });
       const file = `${prefix}${size.name}-${spot.key}.png`;
-      await page.screenshot({ path: `${out}/${file}` });
+      await page.screenshot({ path: `${out}/${file}`, timeout: 120000 });
       for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1300); }
       await page.waitForTimeout(1500);
       await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-cerca.png` });
