@@ -1,0 +1,1085 @@
+[
+  {
+    "file": "pc-rc-cerrogrande.png",
+    "seen": {
+      "x": 10512,
+      "z": -1824,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-cantera",
+        "d": -277,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      10569,
+      null,
+      -2000
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 93,
+    "textures": 22,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-cerrogrande-cima.png",
+    "seen": {
+      "x": 10512,
+      "z": -1824,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-cantera",
+        "d": -369,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      10512,
+      null,
+      -1824
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 89,
+    "textures": 21,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-latoma.png",
+    "seen": {
+      "x": 12013,
+      "z": -4401,
+      "h": 81
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-latoma",
+        "d": -8,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      11973,
+      null,
+      -4367
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 133,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-plazatiarecreo.png",
+    "seen": {
+      "x": 9927,
+      "z": -2515,
+      "h": 131
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-plazatiarecreo",
+        "d": -156,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-plazarioduran",
+        "d": 260,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443099944",
+        "d": 359,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-cantera",
+        "d": 411,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 36,
+    "pos": [
+      9947,
+      null,
+      -2493
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 163,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-plazarioduran.png",
+    "seen": {
+      "x": 9654,
+      "z": -2253,
+      "h": 71
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-plazarioduran",
+        "d": -91,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443099944",
+        "d": 44,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-plazatiarecreo",
+        "d": 193,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      9674,
+      null,
+      -2233
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 141,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-mercadorecreo.png",
+    "seen": {
+      "x": 9047,
+      "z": -2619,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-mercadorecreo",
+        "d": -57,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-s-recreo5",
+        "d": 41,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-s-elrecreo",
+        "d": 144,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      9014,
+      null,
+      -2617
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 155,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-sanjuanxxiii.png",
+    "seen": {
+      "x": 8760,
+      "z": -1986,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-centrosaludrecreo",
+        "d": 69,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-s-recreo2",
+        "d": 393,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 36,
+    "pos": [
+      8787,
+      null,
+      -2000
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 154,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-centrosaludrecreo.png",
+    "seen": {
+      "x": 8611,
+      "z": -1998,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-centrosaludrecreo",
+        "d": -73,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-s-recreo2",
+        "d": 241,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      8630,
+      null,
+      -1969
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 182,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-ube.png",
+    "seen": {
+      "x": 8280,
+      "z": -1073,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-ube",
+        "d": -117,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443073032",
+        "d": 38,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i431235405",
+        "d": 203,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443073034",
+        "d": 298,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i431235406",
+        "d": 338,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      8288,
+      null,
+      -991
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 137,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-roquetas.png",
+    "seen": {
+      "x": 10754,
+      "z": -3119,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-roquetas-portal",
+        "d": -86,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-vienesa",
+        "d": 134,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      10716,
+      null,
+      -3158
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 130,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-lavienesa.png",
+    "seen": {
+      "x": 10962,
+      "z": -3279,
+      "h": 77
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-vienesa",
+        "d": -62,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-roquetas-portal",
+        "d": 125,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      10907,
+      null,
+      -3335
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 133,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-parquelafamilia.png",
+    "seen": {
+      "x": 10010,
+      "z": -2663,
+      "h": 103
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-plazatiarecreo",
+        "d": -27,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-s-recreo4",
+        "d": 341,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-plazarioduran",
+        "d": 400,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      9965,
+      null,
+      -2669
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 138,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-barrio-elrecreo.png",
+    "seen": {
+      "x": 8899,
+      "z": -2455,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-s-elrecreo",
+        "d": 4,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-mercadorecreo",
+        "d": 101,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-s-recreo5",
+        "d": 123,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 37,
+    "pos": [
+      8898,
+      null,
+      -2499
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 117,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-barrio-recreo1.png",
+    "seen": {
+      "x": 7431,
+      "z": -1006,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-s-recreo1",
+        "d": 7,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1532008213",
+        "d": 146,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443073034",
+        "d": 167,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sd-umo",
+        "d": 177,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "rc-s-ciudaddoral",
+        "d": 251,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      7414,
+      null,
+      -1014
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 143,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-barrio-ciudaddoral.png",
+    "seen": {
+      "x": 7093,
+      "z": -1406,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-s-ciudaddoral",
+        "d": 6,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-s-recreo1",
+        "d": 243,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1532008213",
+        "d": 260,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443073034",
+        "d": 287,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "sd-umo",
+        "d": 407,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      7358,
+      null,
+      -1256
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 130,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-barrio-grancolonia.png",
+    "seen": {
+      "x": 12002,
+      "z": -2611,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-s-grancolonia",
+        "d": -7,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      12001,
+      null,
+      -2615
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 126,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-barrio-villahermosa.png",
+    "seen": {
+      "x": 12075,
+      "z": -2133,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-s-villahermosa",
+        "d": 21,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      11871,
+      null,
+      -2067
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 94,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-rc-plazatiarecreo-noche.png",
+    "seen": {
+      "x": 9927,
+      "z": -2515,
+      "h": 131
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "rc-plazatiarecreo",
+        "d": -156,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-plazarioduran",
+        "d": 260,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443099944",
+        "d": 359,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-cantera",
+        "d": 411,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 54,
+    "pos": [
+      9947,
+      null,
+      -2493
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 177,
+    "textures": 33,
+    "errors": []
+  },
+  {
+    "file": "pc-dn-barrio-sangabriel.png",
+    "seen": {
+      "x": 6662,
+      "z": -3892,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "dn-s-sangabriel",
+        "d": -2,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      6652,
+      null,
+      -3892
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 135,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-du-malecon.png",
+    "seen": {
+      "x": 3226,
+      "z": -2345,
+      "h": 142
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "du-malecon",
+        "d": -75,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "du-manuelas",
+        "d": 9,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "du-municipio",
+        "d": 222,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "bote220",
+        "d": 262,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      3228,
+      null,
+      -2302
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 110,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "tel-rc-cerrogrande.png",
+    "seen": {
+      "x": 10512,
+      "z": -1824,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 473308,
+    "sites": [
+      {
+        "k": "rc-cantera",
+        "d": -277,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      10569,
+      null,
+      -2000
+    ],
+    "calls": 72,
+    "triangles": 483563,
+    "geometries": 87,
+    "textures": 6,
+    "errors": []
+  },
+  {
+    "file": "tel-rc-latoma.png",
+    "seen": {
+      "x": 12013,
+      "z": -4401,
+      "h": 81
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 516074,
+    "sites": [
+      {
+        "k": "rc-latoma",
+        "d": -8,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      11973,
+      null,
+      -4367
+    ],
+    "calls": 89,
+    "triangles": 512262,
+    "geometries": 111,
+    "textures": 12,
+    "errors": []
+  },
+  {
+    "file": "tel-rc-plazatiarecreo.png",
+    "seen": {
+      "x": 9927,
+      "z": -2515,
+      "h": 131
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 715713,
+    "sites": [
+      {
+        "k": "rc-plazatiarecreo",
+        "d": -156,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-plazarioduran",
+        "d": 260,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1443099944",
+        "d": 359,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-cantera",
+        "d": 411,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      9947,
+      null,
+      -2493
+    ],
+    "calls": 175,
+    "triangles": 744477,
+    "geometries": 172,
+    "textures": 15,
+    "errors": []
+  },
+  {
+    "file": "tel-rc-mercadorecreo.png",
+    "seen": {
+      "x": 9047,
+      "z": -2619,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1415056,
+    "sites": [
+      {
+        "k": "rc-mercadorecreo",
+        "d": -57,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-s-recreo5",
+        "d": 41,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-s-elrecreo",
+        "d": 144,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      9014,
+      null,
+      -2617
+    ],
+    "calls": 157,
+    "triangles": 1471825,
+    "geometries": 155,
+    "textures": 15,
+    "errors": []
+  },
+  {
+    "file": "tel-rc-roquetas.png",
+    "seen": {
+      "x": 10754,
+      "z": -3119,
+      "h": 70
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 538808,
+    "sites": [
+      {
+        "k": "rc-roquetas-portal",
+        "d": -86,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-vienesa",
+        "d": 134,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      10716,
+      null,
+      -3158
+    ],
+    "calls": 87,
+    "triangles": 546570,
+    "geometries": 108,
+    "textures": 14,
+    "errors": []
+  },
+  {
+    "file": "tel-rc-barrio-elrecreo.png",
+    "seen": {
+      "x": 8899,
+      "z": -2455,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 1347004,
+    "sites": [
+      {
+        "k": "rc-s-elrecreo",
+        "d": 4,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "rc-mercadorecreo",
+        "d": 101,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "rc-s-recreo5",
+        "d": 123,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      8898,
+      null,
+      -2499
+    ],
+    "calls": 81,
+    "triangles": 1289995,
+    "geometries": 101,
+    "textures": 15,
+    "errors": []
+  },
+  {
+    "file": "tel-rc-barrio-grancolonia.png",
+    "seen": {
+      "x": 12002,
+      "z": -2611,
+      "h": 150
+    },
+    "checks": {
+      "need": null
+    },
+    "tri_alto": 540203,
+    "sites": [
+      {
+        "k": "rc-s-grancolonia",
+        "d": -7,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      12001,
+      null,
+      -2615
+    ],
+    "calls": 83,
+    "triangles": 540097,
+    "geometries": 114,
+    "textures": 14,
+    "errors": []
+  }
+]
