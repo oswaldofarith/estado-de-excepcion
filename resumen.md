@@ -1,0 +1,20 @@
+- ✓ [pc] se carga la máscara del bosque (data/bosque.json) 
+- ✓ [pc] bosque en cerro-blanco 5600 árboles · cerca 78 · medio 536 · lejos 2438 · 76 mil triángulos del bosque · 1229 mil en toda la vista · 46 llamadas
+- ✓ [pc] bosque en cerro-blanco-cementera 6000 árboles · cerca 78 · medio 539 · lejos 2709 · 80 mil triángulos del bosque · 1224 mil en toda la vista · 43 llamadas
+- ✓ [pc] bosque en cerro-blanco-portal-al-sol 1071 árboles · cerca 0 · medio 0 · lejos 537 · 6 mil triángulos del bosque · 1274 mil en toda la vista · 137 llamadas
+- ✓ [pc] bosque en cerro-azul 5592 árboles · cerca 81 · medio 537 · lejos 2492 · 78 mil triángulos del bosque · 1246 mil en toda la vista · 47 llamadas
+- ✓ [pc] bosque en san-eduardo 4313 árboles · cerca 75 · medio 412 · lejos 1908 · 62 mil triángulos del bosque · 1214 mil en toda la vista · 61 llamadas
+- ✓ [pc] bosque en cerro-paraiso 3319 árboles · cerca 80 · medio 390 · lejos 1424 · 58 mil triángulos del bosque · 1229 mil en toda la vista · 81 llamadas
+- ✓ [pc] bosque en cerro-colorado 5509 árboles · cerca 77 · medio 543 · lejos 2468 · 77 mil triángulos del bosque · 1182 mil en toda la vista · 36 llamadas
+- ✓ [pc] bosque en dentro-cerro-blanco 5600 árboles · cerca 78 · medio 536 · lejos 2438 · 76 mil triángulos del bosque · 1180 mil en toda la vista · 33 llamadas
+- ✓ [pc] bosque en desde-via-a-la-costa 5088 árboles · cerca 76 · medio 520 · lejos 2290 · 73 mil triángulos del bosque · 1208 mil en toda la vista · 47 llamadas
+- ✓ [pc] cuadros por segundo en San Eduardo (swiftshader) 1.3
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] se carga la máscara del bosque (data/bosque.json) 
+- ✓ [tel] bosque en cerro-blanco 5600 árboles · cerca 78 · medio 536 · lejos 2438 · 76 mil triángulos del bosque · 1207 mil en toda la vista · 39 llamadas
+- ✓ [tel] bosque en san-eduardo 4313 árboles · cerca 75 · medio 412 · lejos 1908 · 62 mil triángulos del bosque · 1194 mil en toda la vista · 43 llamadas
+- ✓ [tel] bosque en cerro-colorado 5509 árboles · cerca 77 · medio 543 · lejos 2468 · 77 mil triángulos del bosque · 1202 mil en toda la vista · 37 llamadas
+- ✓ [tel] bosque en dentro-cerro-blanco 5600 árboles · cerca 78 · medio 536 · lejos 2438 · 76 mil triángulos del bosque · 1187 mil en toda la vista · 33 llamadas
+- ✓ [tel] bosque en desde-via-a-la-costa 5088 árboles · cerca 76 · medio 520 · lejos 2290 · 73 mil triángulos del bosque · 1220 mil en toda la vista · 53 llamadas
+- ✓ [tel] cuadros por segundo en San Eduardo (swiftshader) 1.3
+- ✓ [tel] sin errores en la consola 
