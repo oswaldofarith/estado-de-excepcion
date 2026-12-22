@@ -27,7 +27,7 @@ const views = [
   // dentro del bosque, a la altura de las copas
   { name: 'dentro-cerro-blanco', at: proj(-2.160, -80.02), h: 22, d: 40, y: 8 },
   // de lejos: desde la Vía a la Costa hacia la cordillera
-  { name: 'desde-via-a-la-costa', at: proj(-2.1835, -79.995), cam: proj(-2.1840, -79.995), camY: 35, look: proj(-2.150, -80.01), lookY: 60 },
+  { name: 'desde-via-a-la-costa', at: proj(-2.1790, -80.020), cam: proj(-2.1805, -80.021), camY: 30, look: proj(-2.160, -80.020), lookY: 70 },
 ];
 const TEL = new Set(['cerro-blanco', 'san-eduardo', 'cerro-colorado', 'dentro-cerro-blanco', 'desde-via-a-la-costa']);
 
