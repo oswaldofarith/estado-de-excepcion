@@ -18,6 +18,7 @@
 // hospital, el club ni la UMO) y santay al final (places.santay).
 import { ORIGIN } from './config.mjs';
 import { duranLow } from './duran.mjs';
+import { rcIn } from './recreo.mjs';
 
 export const SANTAY_ISLAND = 33419728;
 // las ciclovías sobre el agua: el basculante (Guayaquil) y los dos tramos del de Durán
@@ -46,7 +47,8 @@ const KX = 111320 * Math.cos((ORIGIN.lat * Math.PI) / 180), KZ = 110574;
 const P = (lat, lon) => [(lon - ORIGIN.lon) * KX, (ORIGIN.lat - lat) * KZ];
 const boxFn = (Z) => { const [x0, z0] = P(Z.north, Z.west), [x1, z1] = P(Z.south, Z.east); return (x, z) => x > x0 && x < x1 && z > z0 && z < z1; };
 const sdBoxes = SD_BOXES.map(boxFn);
-export const sdIn = (x, z) => sdBoxes.some((f) => f(x, z)) && !duranLow(x, z);
+// El Recreo, al norte de la vía a Yaguachi, lo arma pipeline/recreo.mjs
+export const sdIn = (x, z) => sdBoxes.some((f) => f(x, z)) && !duranLow(x, z) && !rcIn(x, z);
 const closed = (w) => w && w.nodes && w.nodes.length > 3 && w.nodes[0] === w.nodes[w.nodes.length - 1];
 const cen = (r) => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } return [x / r.length, z / r.length]; };
 const boxOf = (r) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, z] of r) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); } return { r, a, b, c, d }; };

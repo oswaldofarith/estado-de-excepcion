@@ -49,6 +49,7 @@ import { Custodia } from './custodia.js';
 import { Suburbio } from './suburbio.js';
 import { NuevoSamb } from './nuevosamb.js';
 import { DuranNorte } from './duranorte.js';
+import { Recreo } from './recreo.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -392,6 +393,9 @@ export class North {
     // el norte de Durán: el Club El Pedregal con su piscina de olas, la cantera del Cerro Peñón del Río, los juegos de
     // Primavera 1 y Abel Gilbert 1 y los letreros de los barrios (duranorte.js). Al final, para no cambiar claves.
     this.duranorte = new DuranNorte(this, { sign, put, ccw });
+    // El Recreo y la vía a Yaguachi hasta el Redondel La Toma (recreo.js): la cantera del Cerro Grande, los parqueaderos, el
+    // mercado, Roquetas del Mar, La Vienesa y los letreros de las etapas. Al final, para no cambiar claves.
+    this.recreo = new Recreo(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

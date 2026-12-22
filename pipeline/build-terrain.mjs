@@ -50,6 +50,9 @@ const HILLS = [
   // el Cerro Peñón del Río, al norte de Durán a orillas del Babahoyo (pipeline/duranorte.mjs): unos 57 m, con la cantera
   // municipal en la cara oeste
   { key: 'penon', name: 'Cerro Peñón del Río', seed: [-2.12450, -79.83400], box: [-2.1300, -79.8390, -2.1200, -79.8270], T: 15 },
+  // el Cerro Grande, en la vía a Yaguachi pasando El Recreo (pipeline/recreo.mjs): unos 80 m en el modelo, con la cantera
+  // de la concesión minera Cerro Grande
+  { key: 'cerrogrande', name: 'Cerro Grande', seed: [-2.17520, -79.78900], box: [-2.1800, -79.7950, -2.1700, -79.7830], T: 10 },
 ];
 const BASE = 4; // nivel de la ciudad en el modelo (calles a la orilla del río)
 const FEATHER = 130; // m en los que el cerro baja a cero fuera de su contorno

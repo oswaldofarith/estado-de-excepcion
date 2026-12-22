@@ -38,6 +38,7 @@ import { costa2, costa2Rings, costa2Fill } from './costa2.mjs';
 import { noroeste, noroesteFill } from './noroeste.mjs';
 import { suburbio, suburbioFill } from './suburbio.mjs';
 import { duranorte, duranorteFill, dnLow } from './duranorte.mjs';
+import { recreo, recreoFill } from './recreo.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
@@ -1003,13 +1004,16 @@ const nwFill = noroesteFill({ ways, wayRing, pointInRing });
 const sbFill = suburbioFill({ ways, wayRing, pointInRing, nodes, roadSegs });
 // el norte de Durán: el Club El Pedregal y la cantera del Peñón del Río (pipeline/duranorte.mjs)
 const dnFill = duranorteFill();
+// el resto de Durán: El Recreo y la vía a Yaguachi hasta La Toma; nada en la cantera del Cerro Grande, las industrias, los
+// humedales, los mercados ni los parques (pipeline/recreo.mjs)
+const rcFill = recreoFill({ ways, wayRing, pointInRing });
 // el sur de Durán: casas solo en las ciudadelas; nada en la Isla Santay, el hospital, el club de Difare ni la UMO
 // (pipeline/santay.mjs; aquí también se busca el terreno libre de la UMO, antes del relleno)
 const sdFill = santayFill({ ways, wayRing, pointInRing, roadSegs, rectFree, keep });
 // el Nuevo Samborondón al este de Ciudad Celeste: arrozales, el Country Club y Santiago, sin casas de relleno salvo
 // en el caserío del camino y dentro de La Costa (pipeline/nuevosamb.mjs)
 const nsNoFill = nuevosambNoFill({ ways, wayRing });
-const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z) || sbFill.noFill(x, z) || nsNoFill(x, z) || dnFill.noFill(x, z);
+const noFill = (x, z) => (x >= NF_X0 && x <= NF_X1 && z >= NF_Z0 && z <= NF_Z1) || NF_BOXES.some((b) => x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) || periNoFill(x, z) || ljNoFill(x, z) || vcNoFill(x, z) || vdNoFill(x, z) || duNoFill(x, z) || inSauces9(x, z) || moNoFill(x, z) || c2Fill.noFill(x, z) || nwFill.noFill(x, z) || sdFill.noFill(x, z) || sbFill.noFill(x, z) || nsNoFill(x, z) || dnFill.noFill(x, z) || rcFill.noFill(x, z);
 // Las Malvinas, la Trinitaria y el sur del Suburbio: casas de uno y dos pisos, sin torres
 const [LB_X0, LB_Z1] = proj(-2.2790, -79.9450), [LB_X1, LB_Z0] = proj(-2.1995, -79.9000);
 const lowBarrio = (x, z) => x >= LB_X0 && x <= LB_X1 && z >= LB_Z0 && z <= LB_Z1;
@@ -1022,6 +1026,8 @@ const [LJ_X0, LJ_Z1] = proj(LAJOYA_BOX.south, LAJOYA_BOX.west), [LJ_X1, LJ_Z0] =
 const [VC_X0, VC_Z1] = proj(VILLACLUB_BOX.south, VILLACLUB_BOX.west), [VC_X1, VC_Z0] = proj(VILLACLUB_BOX.north, VILLACLUB_BOX.east);
 // Ciudad Santiago: también
 const [CS_X0, CS_Z1] = proj(CS_BOX.south, CS_BOX.west), [CS_X1, CS_Z0] = proj(CS_BOX.north, CS_BOX.east);
+// Plaza Tía de El Recreo: de ahí al este, la vía a Yaguachi pasa entre bodegas, industrias y la cantera
+const RC_TIA_X = proj(-2.1690, -79.7935)[0];
 function profileFor(seg, z, x = seg.a[0]) {
   // dentro del muro de una urbanización de Samborondón o de la Isla Mocolí (pipeline/mocoli.mjs)
   if (!['trunk', 'primary', 'secondary'].includes(seg.type) && moHouses(x, z)) return PROFILES.urbanizacion;
@@ -1035,6 +1041,14 @@ function profileFor(seg, z, x = seg.a[0]) {
   // el noroeste: locales en las avenidas; casitas de Socio Vivienda, de un piso en Monte Sinaí, de barrio en el resto
   const nw = nwFill.kind(seg.a[0], z);
   if (nw) return ['trunk', 'primary', 'secondary'].includes(seg.type) ? PROFILES.comercio : PROFILES[nw];
+  // El Recreo y la vía a Yaguachi: locales en las avenidas de El Recreo, nada en la vía pasando Plaza Tía (bodegas e
+  // industrias), casas de urbanización en las urbanizaciones y de barrio en el resto (pipeline/recreo.mjs)
+  const rc = rcFill.kind(seg.a[0], z);
+  if (rc) {
+    if (['trunk', 'primary', 'primary_link', 'trunk_link'].includes(seg.type)) return seg.a[0] < RC_TIA_X ? PROFILES.comercio : null;
+    if (rc === 'urb') return PROFILES.urbanizacion;
+    return ['secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : PROFILES.barrio;
+  }
   // el sur de Durán: casas de barrio en las ciudadelas, locales en las avenidas (pipeline/santay.mjs)
   if (sdFill.kind(seg.a[0], z)) return ['primary', 'secondary', 'tertiary'].includes(seg.type) ? PROFILES.comercio : seg.type === 'trunk' ? null : PROFILES.barrio;
   // Durán: casas de barrio de uno y dos pisos, locales en las avenidas (pipeline/duran.mjs)
@@ -1907,6 +1921,13 @@ places.duranorte = duranorte({ ways, nodes, wayRing, flat, centroid, pointInRing
 {
   const V = places.duranorte;
   console.log(`Norte de Durán: ${['pedregal', 'cantera'].filter((k) => V[k]).join(',')}; lugares ${Object.keys(V.lugares).join(',')}; juegos ${V.juegos.length}; barrios ${V.barrios.length}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
+}
+// el resto de Durán: El Recreo con sus etapas, el mercado, la parroquia y las plazas, y la vía a Yaguachi con el Cerro Grande
+// y su cantera, Roquetas del Mar y las urbanizaciones hasta el Redondel La Toma (pipeline/recreo.mjs)
+places.recreo = recreo({ ways, nodes, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+{
+  const V = places.recreo;
+  console.log(`El Recreo y la vía a Yaguachi: ${['cantera', 'toma'].filter((k) => V[k]).join(',')}; lugares ${Object.keys(V.lugares).join(',')}; parqueos ${Object.values(V.lugares).reduce((a, L) => a + (L.stalls ? L.stalls.length : 0), 0)}; barrios ${V.barrios.length}; spots ${Object.keys(V.spots).length}; tapados ${V.hide.length}; aprox ${V.aprox.join(',')}${V.notes.length ? ' — ' + V.notes.join('; ') : ''}`);
 }
 console.log(`La Aurora: ${auroraData.etapas.length} etapas, ${auroraData.gates.length} entradas, ${auroraData.wallLen} m de muro${auroraData.notes.length ? ' — ' + auroraData.notes.join('; ') : ''}`);
 console.log('Trinitaria:', Object.keys(places.trinitaria.spots), places.trinitaria.notes, 'ocultos:', places.trinitaria.hide.length);

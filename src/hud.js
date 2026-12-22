@@ -277,6 +277,12 @@ const ZONES = [
   ['Divino Niño (Durán)', -2.1683, -79.8345, 260], ['La Unión (Durán)', -2.1678, -79.8302, 280],
   ['Héctor Cobos (Durán)', -2.1476, -79.8333, 600], ['San Gabriel (Durán)', -2.1565, -79.8236, 380],
   ['Club El Pedregal (Durán)', -2.1494, -79.8400, 200], ['Peñón del Río (Durán)', -2.1260, -79.8360, 650],
+  // el resto de Durán (pipeline/recreo.mjs): las etapas de El Recreo y la vía a Yaguachi hasta el Redondel La Toma
+  ['El Recreo 1ra etapa (Durán)', -2.1826, -79.8167, 330], ['El Recreo 2da etapa (Durán)', -2.1752, -79.8079, 380],
+  ['El Recreo 5ta etapa (Durán)', -2.1685, -79.8021, 380], ['El Recreo 4ta etapa (Durán)', -2.1649, -79.7929, 380],
+  ['El Recreo (Durán)', -2.1695, -79.8035, 900], ['Ciudad Doral (Durán)', -2.1790, -79.8197, 300],
+  ['Cerro Grande (Durán)', -2.1752, -79.7890, 380], ['Vía a Yaguachi (Durán)', -2.1640, -79.7880, 700],
+  ['Redondel La Toma (Durán)', -2.1520, -79.7755, 160],
   // el sur de Durán (pipeline/santay.mjs): las ciudadelas tienen contorno en OSM; aquí lo que no lo tiene
   ['Hospital Ortega Moreira (Durán)', -2.1841, -79.8296, 130], ['Club Deportivo Difare (Durán)', -2.1801, -79.8267, 160],
   ['UMO Zona 8 (Durán)', -2.1837, -79.8150, 130], ['Vía Durán–Tambo (zona industrial)', -2.1960, -79.8050, 900],
@@ -315,7 +321,9 @@ let zonesXZ = null;
 // lugares grandes que para la gente son «el sector» aunque estén dentro de otro (el Parque Samanes)
 // el norte de Durán: los puntos sueltos de OSM (la Liga Cantonal, el Max Cortez) alcanzan más de 1 km y taparían los barrios
 const OVER = new Set(['Parque Samanes', 'Primavera 1 (Durán)', 'Abel Gilbert 1 (Durán)', 'Divino Niño (Durán)', 'La Unión (Durán)',
-  'Héctor Cobos (Durán)', 'San Gabriel (Durán)', 'Club El Pedregal (Durán)', 'Peñón del Río (Durán)']);
+  'Héctor Cobos (Durán)', 'San Gabriel (Durán)', 'Club El Pedregal (Durán)', 'Peñón del Río (Durán)',
+  'El Recreo 1ra etapa (Durán)', 'El Recreo 2da etapa (Durán)', 'El Recreo 5ta etapa (Durán)', 'El Recreo 4ta etapa (Durán)',
+  'Cerro Grande (Durán)', 'Redondel La Toma (Durán)']);
 // la Isla Santay: su contorno de OpenStreetMap simplificado (lat, lon), para nombrarla aunque no sea un barrio
 const SANTAY = [-2.2534, -79.8429, -2.2533, -79.8404, -2.2491, -79.8391, -2.2334, -79.8393, -2.2152, -79.8336, -2.2073, -79.8340, -2.2020, -79.8370, -2.1957, -79.8437, -2.1937, -79.8616, -2.2078, -79.8740, -2.2139, -79.8772, -2.2204, -79.8776, -2.2307, -79.8676, -2.2418, -79.8603, -2.2431, -79.8571, -2.2441, -79.8584, -2.2468, -79.8560, -2.2515, -79.8504];
 let santayXZ = null;
