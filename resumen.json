@@ -1,0 +1,313 @@
+[
+  {
+    "file": "pc-reja",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 192,
+    "pos": [
+      634,
+      null,
+      -451
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 175,
+    "piso": {
+      "entrada": "armado",
+      "vereda": "armado",
+      "adentro": "armado",
+      "alto": "armado",
+      "adentrolejos": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-perla",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 110,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 123,
+    "piso": {
+      "perla": "armado",
+      "perlasur": "armado",
+      "aerea": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-edificios",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 179,
+    "pos": [
+      446,
+      null,
+      72
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 161,
+    "piso": {
+      "previsora": "armado",
+      "previsoralejos": "armado",
+      "entrada9": "armado",
+      "uartes": "sin armar",
+      "uartesesquina": "armado",
+      "uartesalto": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-rotonda",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 126,
+    "pos": [
+      444,
+      null,
+      55
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 170,
+    "piso": {
+      "rotonda": "armado",
+      "rotondaalto": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-olmedo",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 19,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 104,
+    "pos": [
+      124,
+      null,
+      1013
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 106,
+    "piso": {
+      "olmedo": "armado",
+      "olmedoalto": "armado",
+      "cristal": "fuera"
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-noche",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 20,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 195,
+    "pos": [
+      446,
+      null,
+      72
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 164,
+    "aviso": "sitios cercanos sin armar después de 90 s",
+    "piso": {
+      "previsora": "armado",
+      "uartes": "sin armar",
+      "previsoralejos": "armado",
+      "entrada9": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-reja",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 132,
+    "pos": [
+      634,
+      null,
+      -451
+    ],
+    "calls": 121,
+    "triangles": 1393770,
+    "geometries": 120,
+    "piso": {
+      "entrada": "armado",
+      "vereda": "armado",
+      "adentro": "armado",
+      "alto": "armado",
+      "adentrolejos": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-perla",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 76,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 76,
+    "triangles": 1283387,
+    "geometries": 84,
+    "piso": {
+      "perla": "armado",
+      "perlasur": "armado",
+      "aerea": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-edificios",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 114,
+    "pos": [
+      446,
+      null,
+      72
+    ],
+    "calls": 101,
+    "triangles": 1319356,
+    "geometries": 134,
+    "piso": {
+      "previsora": "armado",
+      "previsoralejos": "armado",
+      "entrada9": "armado",
+      "uartes": "armado",
+      "uartesesquina": "armado",
+      "uartesalto": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-rotonda",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 85,
+    "pos": [
+      444,
+      null,
+      55
+    ],
+    "calls": 107,
+    "triangles": 1335606,
+    "geometries": 136,
+    "piso": {
+      "rotonda": "armado",
+      "rotondaalto": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-olmedo",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 74,
+    "pos": [
+      124,
+      null,
+      1013
+    ],
+    "calls": 86,
+    "triangles": 1320765,
+    "geometries": 91,
+    "piso": {
+      "olmedo": "armado",
+      "olmedoalto": "armado",
+      "cristal": "fuera"
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-noche",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 20,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 125,
+    "pos": [
+      446,
+      null,
+      72
+    ],
+    "calls": 107,
+    "triangles": 1313122,
+    "geometries": 135,
+    "piso": {
+      "previsora": "armado",
+      "uartes": "sin armar",
+      "previsoralejos": "armado",
+      "entrada9": "armado"
+    },
+    "errors": []
+  }
+]
