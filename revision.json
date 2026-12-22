@@ -1,0 +1,1014 @@
+{
+ "checks": [
+  {
+   "size": "pc",
+   "name": "portada: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "el Deepal está al lado al empezar",
+   "ok": true,
+   "extra": "{\"d\":3.4,\"lift\":0,\"inTraffic\":true,\"dead\":false}"
+  },
+  {
+   "size": "pc",
+   "name": "al empezar el carro cercano es el Deepal",
+   "ok": true,
+   "extra": "propio"
+  },
+  {
+   "size": "pc",
+   "name": "sube al Deepal (con tiempo de sobra)",
+   "ok": true,
+   "extra": "29.5 s"
+  },
+  {
+   "size": "pc",
+   "name": "W acelera",
+   "ok": true,
+   "extra": "2.6 m/s"
+  },
+  {
+   "size": "pc",
+   "name": "se baja del carro",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "camina con W",
+   "ok": true,
+   "extra": "1.0 m"
+  },
+  {
+   "size": "pc",
+   "name": "atrapado en el carro: lo bajan y empieza a pararse",
+   "ok": true,
+   "extra": "{\"veh\":false,\"vis\":true,\"act\":\"stand\"}"
+  },
+  {
+   "size": "pc",
+   "name": "atrapado en el carro: queda de pie",
+   "ok": false,
+   "extra": "{\"act\":\"stand\",\"aw\":0.02}"
+  },
+  {
+   "size": "pc",
+   "name": "el teléfono abre",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "el teléfono cierra",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "el mapa abre",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "el mapa cierra",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "opciones abre",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "desde opciones: controles",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "controles cierran",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "desde opciones: créditos",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "créditos cierran",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "después de los menús el juego sigue",
+   "ok": true,
+   "extra": "10.197190000000024 → 10.201803333333359"
+  },
+  {
+   "size": "pc",
+   "name": "F1 abre los controles en el juego",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "F1 los cierra",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "inicio: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "portada: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "el Deepal está al lado al empezar",
+   "ok": true,
+   "extra": "{\"d\":3.4,\"lift\":0,\"inTraffic\":true,\"dead\":false}"
+  },
+  {
+   "size": "tel",
+   "name": "al empezar el carro cercano es el Deepal",
+   "ok": true,
+   "extra": "propio"
+  },
+  {
+   "size": "tel",
+   "name": "sube al Deepal (con tiempo de sobra)",
+   "ok": true,
+   "extra": "19.6 s"
+  },
+  {
+   "size": "tel",
+   "name": "se baja del carro",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "atrapado en el carro: lo bajan y empieza a pararse",
+   "ok": true,
+   "extra": "{\"veh\":false,\"vis\":true,\"act\":\"stand\"}"
+  },
+  {
+   "size": "tel",
+   "name": "atrapado en el carro: queda de pie",
+   "ok": true,
+   "extra": "{\"act\":null,\"aw\":0}"
+  },
+  {
+   "size": "tel",
+   "name": "el teléfono abre",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "el teléfono cierra",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "el mapa abre",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "el mapa cierra",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "opciones abre",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "desde opciones: controles",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "controles cierran",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "desde opciones: créditos",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "créditos cierran",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "después de los menús el juego sigue",
+   "ok": true,
+   "extra": "10.196750000000028 → 10.203586666666697"
+  },
+  {
+   "size": "tel",
+   "name": "inicio: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "noche-lluvia: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "noche-lluvia: el personaje no queda dentro de algo",
+   "ok": true,
+   "extra": "{\"blocked\":false,\"lluvia\":\"aguacero\",\"hora\":\"21:00\",\"car\":3.4}"
+  },
+  {
+   "size": "pc",
+   "name": "noche-lluvia: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "admin: el panel abre solo con ?admin",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "admin: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-malecon: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-malecon: el personaje no queda dentro de algo",
+   "ok": true,
+   "extra": "{\"blocked\":false,\"lluvia\":\"seco\",\"hora\":\"10:00\",\"car\":4}"
+  },
+  {
+   "size": "pc",
+   "name": "en-malecon: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-sauces9: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-sauces9: el personaje no queda dentro de algo",
+   "ok": true,
+   "extra": "{\"blocked\":false,\"lluvia\":\"mojado\",\"hora\":\"17:00\",\"car\":4}"
+  },
+  {
+   "size": "pc",
+   "name": "en-sauces9: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-aeropuerto: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-aeropuerto: el personaje no queda dentro de algo",
+   "ok": true,
+   "extra": "{\"blocked\":false,\"lluvia\":\"seco\",\"hora\":\"06:00\",\"car\":4}"
+  },
+  {
+   "size": "pc",
+   "name": "en-aeropuerto: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-bolonia: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "en-bolonia: el personaje no queda dentro de algo",
+   "ok": true,
+   "extra": "{\"blocked\":false,\"lluvia\":\"seco\",\"hora\":\"12:00\",\"car\":4}"
+  },
+  {
+   "size": "pc",
+   "name": "en-bolonia: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "noche-lluvia: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "noche-lluvia: el personaje no queda dentro de algo",
+   "ok": true,
+   "extra": "{\"blocked\":false,\"lluvia\":\"aguacero\",\"hora\":\"21:00\",\"car\":3.4}"
+  },
+  {
+   "size": "tel",
+   "name": "noche-lluvia: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "admin: el panel abre solo con ?admin",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "admin: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "en-malecon: Jugar empieza",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "tel",
+   "name": "en-malecon: el personaje no queda dentro de algo",
+   "ok": true,
+   "extra": "{\"blocked\":false,\"lluvia\":\"seco\",\"hora\":\"10:00\",\"car\":4}"
+  },
+  {
+   "size": "tel",
+   "name": "en-malecon: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "size": "pc",
+   "name": "paseo: sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "errors": [],
+ "places": [
+  {
+   "k": "4500",
+   "x": 1669,
+   "z": -8314,
+   "pending": 0,
+   "ms": 2765,
+   "blocked": false,
+   "y": 0,
+   "tri": 1173495,
+   "calls": 55,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "urdesa",
+   "x": -2670,
+   "z": -2676,
+   "pending": 0,
+   "ms": 19462,
+   "blocked": true,
+   "y": 0,
+   "tri": 1210910,
+   "calls": 63,
+   "veh": 5,
+   "errors": []
+  },
+  {
+   "k": "samborondon",
+   "x": 2058,
+   "z": -5274,
+   "pending": 0,
+   "ms": 2762,
+   "blocked": false,
+   "y": 0,
+   "tri": 1123871,
+   "calls": 27,
+   "veh": 2,
+   "errors": []
+  },
+  {
+   "k": "metro-prosperina",
+   "x": -5756,
+   "z": -5345,
+   "pending": 3,
+   "ms": 28025,
+   "blocked": false,
+   "y": 1.7,
+   "tri": 1355395,
+   "calls": 96,
+   "veh": 7,
+   "errors": []
+  },
+  {
+   "k": "metro-floresta-2",
+   "x": 147,
+   "z": 6676,
+   "pending": 0,
+   "ms": 14356,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1275481,
+   "calls": 93,
+   "veh": 7,
+   "errors": []
+  },
+  {
+   "k": "metro-estadio-george-capwell",
+   "x": -1237,
+   "z": 1532,
+   "pending": 0,
+   "ms": 15113,
+   "blocked": false,
+   "y": 0,
+   "tri": 1251622,
+   "calls": 83,
+   "veh": 5,
+   "errors": []
+  },
+  {
+   "k": "metro-union-de-bananeros",
+   "x": 665,
+   "z": 8831,
+   "pending": 0,
+   "ms": 2756,
+   "blocked": false,
+   "y": 0,
+   "tri": 1136085,
+   "calls": 25,
+   "veh": 2,
+   "errors": []
+  },
+  {
+   "k": "metro-redima",
+   "x": -1902,
+   "z": 1665,
+   "pending": 0,
+   "ms": 18770,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1234945,
+   "calls": 85,
+   "veh": 9,
+   "errors": []
+  },
+  {
+   "k": "elterminal",
+   "x": 144,
+   "z": -5317,
+   "pending": 0,
+   "ms": 2762,
+   "blocked": true,
+   "y": 0,
+   "tri": 1117723,
+   "calls": 20,
+   "veh": 3,
+   "errors": []
+  },
+  {
+   "k": "club",
+   "x": -5726,
+   "z": -4731,
+   "pending": 0,
+   "ms": 26304,
+   "blocked": false,
+   "y": 23.7,
+   "tri": 1254253,
+   "calls": 57,
+   "veh": 7,
+   "errors": []
+  },
+  {
+   "k": "agora",
+   "x": -1275,
+   "z": 2111,
+   "pending": 0,
+   "ms": 2757,
+   "blocked": false,
+   "y": 0,
+   "tri": 1190535,
+   "calls": 37,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "floresta",
+   "x": -256,
+   "z": 6579,
+   "pending": 0,
+   "ms": 25703,
+   "blocked": false,
+   "y": 0,
+   "tri": 1286598,
+   "calls": 85,
+   "veh": 10,
+   "errors": []
+  },
+  {
+   "k": "causaproletaria",
+   "x": 501,
+   "z": 9432,
+   "pending": 0,
+   "ms": 2761,
+   "blocked": false,
+   "y": 0,
+   "tri": 1126271,
+   "calls": 22,
+   "veh": 4,
+   "errors": []
+  },
+  {
+   "k": "espolportada",
+   "x": -7017,
+   "z": -5183,
+   "pending": 0,
+   "ms": 16430,
+   "blocked": false,
+   "y": 34.7,
+   "tri": 1197781,
+   "calls": 80,
+   "veh": 5,
+   "errors": []
+  },
+  {
+   "k": "miami",
+   "x": -4536,
+   "z": -3821,
+   "pending": 0,
+   "ms": 2756,
+   "blocked": false,
+   "y": 0,
+   "tri": 1124581,
+   "calls": 21,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "boquetto1",
+   "x": -21993,
+   "z": 5177,
+   "pending": 0,
+   "ms": 23749,
+   "blocked": false,
+   "y": 0,
+   "tri": 1203266,
+   "calls": 72,
+   "veh": 7,
+   "errors": []
+  },
+  {
+   "k": "losespanas",
+   "x": -19072,
+   "z": 305,
+   "pending": 0,
+   "ms": 2763,
+   "blocked": false,
+   "y": 0,
+   "tri": 1110003,
+   "calls": 23,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "viadivento8",
+   "x": -20305,
+   "z": 4040,
+   "pending": 0,
+   "ms": 22993,
+   "blocked": true,
+   "y": 0,
+   "tri": 1215269,
+   "calls": 60,
+   "veh": 5,
+   "errors": []
+  },
+  {
+   "k": "ecotec",
+   "x": -14766,
+   "z": -521,
+   "pending": 0,
+   "ms": 2759,
+   "blocked": false,
+   "y": 0,
+   "tri": 1151161,
+   "calls": 31,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "lapeninsulaceleste",
+   "x": 4572,
+   "z": -13788,
+   "pending": 0,
+   "ms": 10402,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1223682,
+   "calls": 63,
+   "veh": 5,
+   "errors": []
+  },
+  {
+   "k": "uees",
+   "x": 1963,
+   "z": -6577,
+   "pending": 0,
+   "ms": 2764,
+   "blocked": false,
+   "y": 0,
+   "tri": 1117459,
+   "calls": 18,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "acesco",
+   "x": -6828,
+   "z": -14579,
+   "pending": 0,
+   "ms": 25440,
+   "blocked": false,
+   "y": 0,
+   "tri": 1189239,
+   "calls": 66,
+   "veh": 7,
+   "errors": []
+  },
+  {
+   "k": "elfortin",
+   "x": -7714,
+   "z": -8548,
+   "pending": 0,
+   "ms": 2759,
+   "blocked": false,
+   "y": 0,
+   "tri": 1124419,
+   "calls": 18,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "htmc",
+   "x": -1599,
+   "z": 4392,
+   "pending": 0,
+   "ms": 24663,
+   "blocked": false,
+   "y": 0,
+   "tri": 1192442,
+   "calls": 103,
+   "veh": 7,
+   "errors": []
+  },
+  {
+   "k": "verona",
+   "x": -5553,
+   "z": -14802,
+   "pending": 0,
+   "ms": 2762,
+   "blocked": true,
+   "y": 0,
+   "tri": 1123639,
+   "calls": 20,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "brillantelajoya",
+   "x": -3580,
+   "z": -16016,
+   "pending": 0,
+   "ms": 19310,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1336723,
+   "calls": 93,
+   "veh": 5,
+   "errors": []
+  },
+  {
+   "k": "reinabeatrizvilladelrey",
+   "x": -3422,
+   "z": -18603,
+   "pending": 0,
+   "ms": 2758,
+   "blocked": true,
+   "y": 0,
+   "tri": 1130235,
+   "calls": 19,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "pontianacasalaguna",
+   "x": -928,
+   "z": -18485,
+   "pending": 0,
+   "ms": 23889,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1198635,
+   "calls": 43,
+   "veh": 6,
+   "errors": []
+  },
+  {
+   "k": "plazacasalaguna",
+   "x": -23,
+   "z": -15573,
+   "pending": 0,
+   "ms": 2765,
+   "blocked": false,
+   "y": 0,
+   "tri": 1147499,
+   "calls": 19,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "ciudadsantiago",
+   "x": -6253,
+   "z": -18691,
+   "pending": 0,
+   "ms": 26307,
+   "blocked": false,
+   "y": 0.2,
+   "tri": 1210011,
+   "calls": 63,
+   "veh": 6,
+   "errors": []
+  },
+  {
+   "k": "maleconduran",
+   "x": 3224,
+   "z": -2360,
+   "pending": 0,
+   "ms": 2758,
+   "blocked": false,
+   "y": 0,
+   "tri": 1118019,
+   "calls": 20,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "bosquesderiojasamborondon",
+   "x": 1893,
+   "z": -7928,
+   "pending": 0,
+   "ms": 12609,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1279386,
+   "calls": 91,
+   "veh": 5,
+   "errors": []
+  },
+  {
+   "k": "estanciasdelriosalitre",
+   "x": 1172,
+   "z": -14084,
+   "pending": 0,
+   "ms": 2758,
+   "blocked": false,
+   "y": 0,
+   "tri": 1120139,
+   "calls": 18,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "lagranvittoriaetapaviolettasalitre",
+   "x": 1142,
+   "z": -18343,
+   "pending": 0,
+   "ms": 18808,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1179377,
+   "calls": 49,
+   "veh": 6,
+   "errors": []
+  },
+  {
+   "k": "oryzasalitre",
+   "x": 2048,
+   "z": -18530,
+   "pending": 0,
+   "ms": 2760,
+   "blocked": true,
+   "y": 0,
+   "tri": 1142191,
+   "calls": 22,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "sansebastiansalitre",
+   "x": 721,
+   "z": -15121,
+   "pending": 0,
+   "ms": 23285,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1256765,
+   "calls": 71,
+   "veh": 8,
+   "errors": []
+  },
+  {
+   "k": "redondelmocoli",
+   "x": 2369,
+   "z": -10242,
+   "pending": 0,
+   "ms": 2757,
+   "blocked": false,
+   "y": 0,
+   "tri": 1197811,
+   "calls": 47,
+   "veh": 2,
+   "errors": []
+  },
+  {
+   "k": "centrodesaludsociovivienda",
+   "x": -8950,
+   "z": -6775,
+   "pending": 0,
+   "ms": 15128,
+   "blocked": false,
+   "y": 0,
+   "tri": 1165909,
+   "calls": 67,
+   "veh": 6,
+   "errors": []
+  },
+  {
+   "k": "panorama",
+   "x": 6962,
+   "z": -335,
+   "pending": 0,
+   "ms": 2789,
+   "blocked": false,
+   "y": 0,
+   "tri": 1109155,
+   "calls": 41,
+   "veh": 2,
+   "errors": []
+  },
+  {
+   "k": "thomasmore",
+   "x": 2963,
+   "z": -17630,
+   "pending": 0,
+   "ms": 14641,
+   "blocked": false,
+   "y": 0,
+   "tri": 1145163,
+   "calls": 43,
+   "veh": 6,
+   "errors": []
+  },
+  {
+   "k": "mercadobatallon",
+   "x": -6019,
+   "z": 3120,
+   "pending": 0,
+   "ms": 2758,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1100425,
+   "calls": 25,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "parquedivinonino",
+   "x": 5456,
+   "z": -2584,
+   "pending": 0,
+   "ms": 24884,
+   "blocked": true,
+   "y": 0.1,
+   "tri": 1269991,
+   "calls": 93,
+   "veh": 8,
+   "errors": []
+  },
+  {
+   "k": "cerrogrande",
+   "x": 10546,
+   "z": -2031,
+   "pending": 0,
+   "ms": 2762,
+   "blocked": false,
+   "y": 8.3,
+   "tri": 1084755,
+   "calls": 15,
+   "veh": 1,
+   "errors": []
+  },
+  {
+   "k": "grancolonia",
+   "x": 11983,
+   "z": -2640,
+   "pending": 0,
+   "ms": 8518,
+   "blocked": false,
+   "y": 0.1,
+   "tri": 1163063,
+   "calls": 51,
+   "veh": 3,
+   "errors": []
+  },
+  {
+   "k": "cia2",
+   "x": 217,
+   "z": 50,
+   "pending": 0,
+   "ms": 2756,
+   "blocked": false,
+   "y": 0,
+   "tri": 1168759,
+   "calls": 41,
+   "veh": 1,
+   "errors": []
+  }
+ ],
+ "timings": {
+  "pc:inicio:carga": 7422,
+  "pc:fps-a-pie": 1,
+  "pc:subir-ms": 29452,
+  "pc:fps-manejando": 1,
+  "tel:inicio:carga": 4973,
+  "tel:fps-a-pie": 2.5,
+  "tel:subir-ms": 19646,
+  "pc:noche-lluvia:carga": 6038,
+  "pc:fps-noche-lluvia": 0.5,
+  "pc:admin:carga": 6196,
+  "pc:en-malecon:carga": 5865,
+  "pc:fps-en-malecon": 1.5,
+  "pc:en-sauces9:carga": 6068,
+  "pc:fps-en-sauces9": 1.5,
+  "pc:en-aeropuerto:carga": 4671,
+  "pc:fps-en-aeropuerto": 1,
+  "pc:en-bolonia:carga": 5301,
+  "pc:fps-en-bolonia": 0.5,
+  "tel:noche-lluvia:carga": 4970,
+  "tel:fps-noche-lluvia": 1.5,
+  "tel:admin:carga": 5110,
+  "tel:en-malecon:carga": 4789,
+  "tel:fps-en-malecon": 2,
+  "pc:paseo:carga": 5959
+ }
+}
