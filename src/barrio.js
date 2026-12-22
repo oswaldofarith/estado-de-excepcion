@@ -16,6 +16,7 @@ import { tallAllowed } from './skyline.js';
 import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js';
 import { heightAt } from './terrain.js';
 import { NIGHT } from './fx.js';
+import { footScaled, footDepth } from './gente.js';
 
 export const hash = (x, z, k = 0) => Math.abs(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453) % 1;
 export function rng(seed) { let k = Math.floor(seed * 2147483646) + 1; return () => ((k = (k * 16807) % 2147483647) / 2147483647); }
@@ -698,9 +699,14 @@ function addPoles(roads, env) {
 // Cada tipo es una sola geometría (persona + carretilla) con colores por vértice; la camisa, la piel
 // y la sombrilla se pintan por instancia (atributo aTint: 1 camisa, 2 piel, 3 sombrilla).
 const S = 1.45; // las personas se dibujan más grandes para leerse desde la cámara alta (como crowd.js)
+// En la vista baja se encogen a su tamaño real (gente.k): el de la carretilla se escala alrededor de sus manos,
+// que así quedan en el manubrio; los demás, alrededor de sus pies. La carretilla y el puesto no cambian.
+const HANDS = 0.82;
 export function tinted(b, tint, geo, m, color, t) { const s = b.count; b.addGeometry(geo, m, color); for (let i = s; i < b.count; i++) tint[i] = t; }
 export function person(b, tint, opts = {}) {
   const P = (x, y, z, sx, sy, sz) => M(x * S, y * S, z * S, sx * S, sy * S, sz * S);
+  const foot0 = b.foot;
+  if (b.feet) b.foot = [opts.push ? HANDS : 0, 0, 0];
   const pants = opts.pants || '#2b2d42';
   for (const z of [-0.12, 0.12]) {
     tinted(b, tint, PRIM.box, P(0, 0.42, z, 0.2, 0.84, 0.2), pants, 0);
@@ -731,6 +737,7 @@ export function person(b, tint, opts = {}) {
     tinted(b, tint, PRIM.box, P(0, 1.93, 0, 0.32, 0.1, 0.31), '#ffffff', 3);
     tinted(b, tint, PRIM.box, P(0.22, 1.9, 0, 0.18, 0.03, 0.26), '#ffffff', 3);
   }
+  b.foot = foot0;
 }
 function wheel(b, tint, x, y, z, r, col = '#1d1d1d') { tinted(b, tint, PRIM.cyl12, M(x, y, z, r * 2, 0.12, r * 2, 0, Math.PI / 2), col, 0); }
 function umbrella(b, tint, x, z, h, r) {
@@ -929,9 +936,9 @@ export class Barrio {
     this.t = 0;
     this.cap = this.lowSpec ? 18 : 30;
     this.R = this.lowSpec ? 200 : 260;
-    this.mat = vendorMaterial();
+    this.mat = footScaled(vendorMaterial(), 'pies-1');
     this.meshes = KINDS.map((k) => {
-      const b = new Builder(), tint = [];
+      const b = new Builder().trackFeet(), tint = [];
       k.build(b, tint);
       const g = b.build();
       g.setAttribute('aTint', new THREE.Float32BufferAttribute(Float32Array.from({ length: b.count }, (_, i) => tint[i] || 0), 1));
@@ -941,6 +948,7 @@ export class Barrio {
       m.frustumCulled = false;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.castShadow = !this.lowSpec;
+      m.customDepthMaterial = footDepth();
       m.receiveShadow = true;
       scene.add(m);
       return m;

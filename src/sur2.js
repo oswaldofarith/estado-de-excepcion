@@ -17,7 +17,7 @@ const glassMat = new THREE.MeshLambertMaterial({ color: '#7fb2cf', transparent: 
 // persona de pie (gente en la fila, sin detalle)
 function person(b, x, z, a, R) {
   const C = ['#d0342c', '#2f6db5', '#f2c230', '#3bb273', '#f4f4f0', '#6b4c8a', '#2b2f33'];
-  figure(b, x, 0, z, a, 0.92 + R() * 0.12, C[Math.floor(R() * C.length)], '#a8774f');
+  figure(b, x, 0, z, a, 0.8 + R() * 0.11, C[Math.floor(R() * C.length)], '#a8774f');
 }
 
 export class Sur2 {
@@ -270,7 +270,7 @@ export class Sur2 {
       f.box(b, pm, v, PH + 6.7, pl, 0.15, 1.4, '#eef5f8');
       for (let u = pu0 + 8; u < pu1; u += 16) { const [lx, lz] = f.F(u, v); gl.addGeometry(PRIM.box, M(lx, PH + 5.4, lz, 3, 0.1, 0.5, -f.a), '#fff3d6'); }
       // gente esperando
-      for (let k = 0; k < 10; k++) { const [x2, z2] = f.F(pu0 + 6 + R() * (pl - 12), v + (R() - 0.5) * 2.6); figure(b, x2, PH, z2, f.a + R() * TAU, 0.95, ['#d0342c', '#2f6db5', '#f2c230', '#f4f4f0', '#2b2f33'][k % 5], '#a8774f'); }
+      for (let k = 0; k < 10; k++) { const [x2, z2] = f.F(pu0 + 6 + R() * (pl - 12), v + (R() - 0.5) * 2.6); figure(b, x2, PH, z2, f.a + R() * TAU, 0.86, ['#d0342c', '#2f6db5', '#f2c230', '#f4f4f0', '#2b2f33'][k % 5], '#a8774f'); }
     }
     // carriles: líneas blancas y buses articulados detenidos junto a los andenes
     for (const v of [-D * 0.45, -D * 0.15, D * 0.15, D * 0.45]) line(f, b, pu0, v, pu1, v, 0.06, '#f4f4f0', 0.18);

@@ -15,6 +15,7 @@ import { NIGHT, poolMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { nearestEdge } from './graph.js';
 import { parkSlot } from './parked.js';
+import { gente, footScaled, footDepth } from './gente.js';
 import { hash, rng, FONTS, handText, icon, weather, person, tinted, SHIRTS, SKINS } from './barrio.js';
 
 // ---------------- dónde queda ----------------
@@ -223,7 +224,7 @@ export function cangrejalMats() {
   if (MATS) return MATS;
   const atlas = cangrejalAtlas();
   // la utilería bajo las cubiertas se ve iluminada de noche (por los foquitos y los tubos): brilla con su propio color
-  const deco = glowing(new THREE.MeshLambertMaterial({ vertexColors: true }), 'gye-cangrejal-deco-1');
+  const deco = footScaled(glowing(new THREE.MeshLambertMaterial({ vertexColors: true }), 'gye-cangrejal-deco-1'), 'pies-1');
   const ground = new THREE.MeshLambertMaterial({ vertexColors: true });
   const signLit = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas, emissive: '#ffffff', emissiveMap: atlas, emissiveIntensity: 0, alphaTest: 0.3, side: THREE.DoubleSide });
   const sign = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas, side: THREE.DoubleSide });
@@ -275,7 +276,8 @@ export function cangrejalMats() {
 // ---------------- armado de un tramo (sin escena: también lo usa la prueba en Node) ----------------
 const _c = new THREE.Color();
 const _wc = new THREE.Color('#ffffff');
-const P = 1.45; // muebles a la escala de la gente (que se dibuja más grande para leerse desde arriba)
+const P = 1.45; // muebles a la escala de la gente (que se dibuja más grande para leerse desde arriba);
+// en la vista baja la mesa y sus sillas se encogen con la gente alrededor del centro de la mesa (gente.js)
 const ACCENT = ['#1d6fb8', '#0f8b8d', '#d7263d', '#f29e4c', '#2a9d8f', '#5e548e', '#e76f51'];
 const PLASTIC = ['#f1f1ee', '#f1f1ee', '#c8102e', '#1f6fb2', '#2b9348', '#f2c230'];
 const CLOTH = ['#ffffff', '#e63946', '#457b9d', '#f4a261', '#2a9d8f', '#ffd166'];
@@ -380,6 +382,7 @@ function table(env, x, z, ry, plastic, full, food, seats4) {
   const c = Math.cos(ry), s = Math.sin(ry);
   const L = (ax, az) => [x + ax * c + az * s, z - ax * s + az * c]; // local → mundo (x hacia la calle)
   const T = 0.85 * P, h = 0.75 * P;
+  deco.foot = [x, y0, z];
   deco.addGeometry(PRIM.box, M(x, y0 + h - 0.03, z, T, 0.05, T, ry), plastic);
   for (const [a, bz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [lx, lz] = L(a * T * 0.42, bz * T * 0.42); deco.addGeometry(PRIM.box, M(lx, y0 + h / 2, lz, 0.06, h, 0.06, ry), plastic); }
   deco.addGeometry(PRIM.box, M(x, y0 + h + 0.005, z, T * 0.96, 0.02, T * 0.96, ry), CLOTH[Math.floor(hash(x, z, 821) * CLOTH.length)]);
@@ -413,8 +416,9 @@ function table(env, x, z, ry, plastic, full, food, seats4) {
     deco.addGeometry(PRIM.box, M(cx, y0 + sh, cz, 0.44 * P, 0.05, 0.44 * P, fr), plastic);
     deco.addGeometry(PRIM.box, M(cx - co * 0.3, y0 + sh + 0.33, cz + si * 0.3, 0.05, 0.62, 0.44 * P, fr, 0, -0.12), plastic);
     for (const sd of [-1, 1]) deco.addGeometry(PRIM.box, M(cx + si * sd * 0.28, y0 + sh / 2, cz + co * sd * 0.28, 0.5 * P, sh, 0.04, fr), plastic);
-    if (full) out.push({ x: cx, y: y0, z: cz, ry: fr });
+    if (full) out.push({ x: cx, y: y0, z: cz, ry: fr, tx: x, tz: z });
   }
+  deco.foot = null;
   return out;
 }
 
@@ -516,7 +520,7 @@ export function buildStrip(d, box, env0 = {}) {
   if (za >= zb || box.x1 < -1860 || box.x0 > -1806) return null;
   const q = env0.q ?? 1;
   const G = env0.hfn ? (x, z) => env0.hfn(x, z) || 0 : () => 0;
-  const env = { q, G, deco: new Builder(), ground: new Builder(), signs: new Builder(), signsLit: new Builder(), bulbs: new Builder(), pools: new Builder(), lines: [], smoke: [] };
+  const env = { q, G, deco: new Builder().trackFeet(), ground: new Builder(), signs: new Builder(), signsLit: new Builder(), bulbs: new Builder(), pools: new Builder(), lines: [], smoke: [] };
   const { deco, ground, signs, signsLit, bulbs, pools } = env;
   const seats = [], cooks = [], trips = [];
   const stats = { locales: 0, terrazas: 0, mesas: 0, asientos: 0, motos: 0, puestos: 0 };
@@ -845,11 +849,12 @@ export class Cangrejales {
       m.matrixAutoUpdate = false;
       m.receiveShadow = opts.recv ?? true;
       m.castShadow = !!opts.cast;
+      if (opts.depth) m.customDepthMaterial = opts.depth;
       if (opts.order) m.renderOrder = opts.order;
       group.add(m);
       return m;
     };
-    add(r.deco, this.mats.deco, { cast: !this.lowSpec && q >= 1 });
+    add(r.deco, this.mats.deco, { cast: !this.lowSpec && q >= 1, depth: footDepth() });
     add(r.ground, this.mats.ground);
     add(r.signs, this.mats.sign);
     add(r.signsLit, this.mats.signLit);
@@ -961,7 +966,7 @@ export class Cangrejales {
     const want = Math.round((this.lowSpec ? 3 : 6) + (this.lowSpec ? 12 : 30) * n);
     this.walkers = this.walkers.filter((w) => (w.life -= dt) > 0 && w.z > ZA && w.z < ZB && Math.abs(w.z - pz) < 170);
     if (this.walkers.length < want && Math.random() < dt * 3) this.spawnWalker(px, pz);
-    const _e = this._e, _m = this._m, _q = this._q, _p = this._p, _s = this._s, col = this._col;
+    const _e = this._e, _m = this._m, _q = this._q, _p = this._p, _s = this._s.setScalar(gente.k), col = this._col, gk = gente.k;
     const write = (mesh, i, x, y, z, ry, shirt, skin) => {
       _e.set(0, ry, 0);
       _m.compose(_p.set(x, y, z), _q.setFromEuler(_e), _s);
@@ -974,7 +979,8 @@ export class Cangrejales {
     for (const st of this.sel || []) {
       if (ns >= this.capSit) break;
       const bob = Math.sin(this.t * 2.2 + st.ph) * 0.012;
-      write(this.sit, ns++, st.x, st.y + 0.01 + bob, st.z, st.ry + Math.sin(this.t * 0.5 + st.ph) * 0.06, st.shirt, st.skin);
+      // la silla se acerca a la mesa cuando la gente se encoge (vista baja)
+      write(this.sit, ns++, st.tx + (st.x - st.tx) * gk, st.y + 0.01 + bob, st.tz + (st.z - st.tz) * gk, st.ry + Math.sin(this.t * 0.5 + st.ph) * 0.06, st.shirt, st.skin);
     }
     let nw = 0;
     for (const w of this.walkers) {

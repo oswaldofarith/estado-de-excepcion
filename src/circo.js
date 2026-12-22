@@ -539,7 +539,7 @@ export class Circo {
       [S.carousel.u + 10, S.carousel.v - 2], [S.wheel.u + 6, S.wheel.v + 9], [S.swing.u + 12, S.swing.v - 3], [S.bumper.u, S.bumper.v + 9], [T.u - T.r - 6, T.v + 2], [T.u - T.r - 7, T.v - 3], [S.ship.u + 9, S.ship.v + 5]];
     for (const [i, [u, v]] of spots.entries()) {
       const [x, z] = F(u, v);
-      person(b, x, y, z, f.a + i * 1.3, i % 5 === 0 ? 0.7 : 1, cloth[i % cloth.length], cloth[(i + 3) % cloth.length]);
+      person(b, x, y, z, f.a + i * 1.3, i % 5 === 0 ? 0.65 : 0.92, cloth[i % cloth.length], cloth[(i + 3) % cloth.length]);
     }
 
     g.add(this.mesh(b));

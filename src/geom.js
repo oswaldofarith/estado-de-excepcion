@@ -9,11 +9,16 @@ const _m3 = new THREE.Matrix3();
 export const SOLID_UV = 0.03; // zona lisa de la textura de fachadas
 
 export class Builder {
-  constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.idx = []; }
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.idx = []; this.feet = null; this.foot = null; }
   get count() { return this.pos.length / 3; }
   get empty() { return this.idx.length === 0; }
+  // Gente (y sus muebles) que cambia de tamaño con la vista (gente.js): con trackFeet() cada vértice guarda
+  // el punto alrededor del cual se escala (b.foot = [x, y, z] mientras se añade esa persona; null = fijo).
+  // Atributo aFoot: xyz el punto, w = 0 si se escala y 1 si no.
+  trackFeet() { if (!this.feet) { this.feet = []; for (let i = 0; i < this.count; i++) this.feet.push(0, 0, 0, 1); } return this; }
   vert(x, y, z, nx, ny, nz, c, u = SOLID_UV, v = SOLID_UV) {
     this.pos.push(x, y, z); this.nor.push(nx, ny, nz); this.col.push(c.r, c.g, c.b); this.uv.push(u, v);
+    if (this.feet) { const f = this.foot; if (f) this.feet.push(f[0], f[1], f[2], 0); else this.feet.push(0, 0, 0, 1); }
     return this.count - 1;
   }
   tri(a, b, c) { this.idx.push(a, b, c); }
@@ -52,6 +57,7 @@ export class Builder {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    if (this.feet) g.setAttribute('aFoot', new THREE.Float32BufferAttribute(this.feet, 4));
     g.setIndex(this.count > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
     g.computeBoundingSphere();
     if (this._onBuild) this._onBuild(g); // carros parqueados de este decorado (parked.js)

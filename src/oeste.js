@@ -604,7 +604,7 @@ export class Oeste {
     const [qx, qz] = f.F(f.L * 0.25, f.D / 2 + 2);
     obx(b, qx, y + 3, qz, 26, 0.2, 3.5, f.a, '#ece7dd');
     for (const s of [-1, 1]) obx(b, qx + f.tx * s * 12.5, y, qz + f.tz * s * 12.5, 0.15, 3, 0.15, f.a, '#5b6168');
-    for (let k = 0; k < 10; k++) { const [x, z] = f.F(f.L * 0.25 - 11 + k * 2.3, f.D / 2 + 2); figure(b, x, y, z, f.a + Math.PI / 2, 1, ['#3a5f8a', '#8a3a3a', '#5a5a5a', '#d9c39a'][k % 4], '#b88a66'); }
+    for (let k = 0; k < 10; k++) { const [x, z] = f.F(f.L * 0.25 - 11 + k * 2.3, f.D / 2 + 2); figure(b, x, y, z, f.a + Math.PI / 2, 0.87, ['#3a5f8a', '#8a3a3a', '#5a5a5a', '#d9c39a'][k % 4], '#b88a66'); }
     this.sign(g, 'CONSULADO GENERAL DE LOS ESTADOS UNIDOS', 18, 1.2, { bg: '#1c2b44', fg: '#ffffff', sub: 'GUAYAQUIL' }, f, 0, v1 + 0.1, y + 14.5, 0.2);
     // jardín con palmeras entre el muro y el edificio
     for (let k = 0; k < 8; k++) { const [x, z] = f.F(-f.L * 0.4 + k * (f.L * 0.8 / 7), f.D / 2 - 8); if (this.clear(x, z, 2)) palm(b, x, y, z, 0.9); }

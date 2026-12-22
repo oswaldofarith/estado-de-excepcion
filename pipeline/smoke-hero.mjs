@@ -271,6 +271,40 @@ g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.update
   check('cada parte sabe qué tela es', cnt.every((c) => c > 20), cnt.join(' / '));
 }
 
+// Escala de la gente fija en la vista baja (gente.js): los vendedores ambulantes de barrio.js se dibujan
+// 1,45 veces más grandes para la vista de arriba; con aFoot el shader los encoge por k (y el que empuja la
+// carretilla, alrededor de sus manos, que quedan en el manubrio). Aquí se hace la misma cuenta que el shader.
+{
+  const { Builder } = await import('../src/geom.js');
+  const { person } = await import('../src/barrio.js');
+  const { LOW, UP } = await import('../src/gente.js');
+  const k = LOW;
+  for (const push of [0, 1]) {
+    const b = new Builder().trackFeet(), tint = [];
+    person(b, tint, { push, hat: 'gorra' });
+    b.foot = null;
+    b.addGeometry((await import('../src/geom.js')).PRIM.box, new THREE.Matrix4().makeTranslation(1.5, 1, 0), '#888888'); // la carretilla
+    const gg = b.build(), P = gg.attributes.position, F = gg.attributes.aFoot;
+    let top = 0, top0 = 0, hand = 0, fixedMoved = 0, n0 = 0;
+    for (let i = 0; i < P.count; i++) {
+      const w = F.getW(i), fx = F.getX(i), fy = F.getY(i), x = P.getX(i), y = P.getY(i);
+      const sx = w ? x : fx + (x - fx) * k, sy = w ? y : fy + (y - fy) * k;
+      if (w) { if (sx !== x || sy !== y) fixedMoved++; continue; }
+      n0++;
+      top0 = Math.max(top0, y); top = Math.max(top, sy);
+      if (y > 1.4 && y < 1.75) hand = Math.max(hand, sx);
+    }
+    check(`vendedor ${push ? 'con carretilla' : 'parado'}: cada vértice sabe si se encoge`, F.count === P.count && n0 > 0 && fixedMoved === 0, `${n0} de ${P.count}`);
+    check(`vendedor ${push ? 'con carretilla' : 'parado'}: de ${top0.toFixed(2)} m arriba a ${top.toFixed(2)} m en la vista baja`, top0 > 2.6 && top > 1.6 && top < 1.9);
+    if (push) check('el de la carretilla: las manos siguen en el manubrio (x 0,70 a 0,95)', hand > 0.7 && hand < 0.95, `${hand.toFixed(2)} m`);
+  }
+  // sin trackFeet el Builder no cambia (el resto de la ciudad)
+  const b2 = new Builder();
+  person(b2, []);
+  check('sin trackFeet no hay aFoot', !b2.build().attributes.aFoot);
+  check('la gente suelta a la misma escala: UP × LOW', Math.abs(UP * LOW - 0.928) < 0.01, `${(UP * LOW).toFixed(3)}`);
+}
+
 // costo: 10.000 cuadros
 const t0 = performance.now();
 for (let k = 0; k < 10000; k++) animateHero(g, (6 + Math.sin(k * 0.01) * 2.5) / SC, 1 / 60, 0.3);

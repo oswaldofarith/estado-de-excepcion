@@ -133,6 +133,31 @@ async function pisada(page, size) {
   await page.evaluate(() => window.__gye.setView(false));
 }
 
+// Escala en la vista baja: el protagonista parado al lado de un vendedor ambulante fijo (barrio.js), que se
+// encoge con el resto de la gente (gente.k), y la misma vista desde arriba para comparar.
+async function escala(page, size) {
+  await page.evaluate(() => window.__gye.setView(true));
+  await until(page, () => window.__gye.lowView > 0.99 && window.__gye.gente.k < 0.7, 20000);
+  const k = await page.evaluate(() => window.__gye.gente.k);
+  check(size, 'vista baja: la gente baja a su tamaño real', k < 0.7, `k=${k.toFixed(2)}`);
+  // el vendedor fijo más cercano (puesto, cooler o carretilla), elegido cada medio segundo por barrio.js
+  await until(page, () => (window.__gye.barrio.sel || []).length > 0, 20000);
+  const v = await page.evaluate(() => { const v = window.__gye.barrio.sel[0]; return v ? { x: v.x, z: v.z, ry: v.ry, kind: v.kind } : null; });
+  if (!v) { check(size, 'encontró un vendedor ambulante cerca', false); return; }
+  // de lado del vendedor (su z local), mirando hacia donde mira él
+  const sx = Math.sin(v.ry), sz = Math.cos(v.ry), side = v.kind === 'cooler' ? -1.3 : 1.3;
+  await page.evaluate(([x, z, h]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; p.heading = h; p.speed = 0; p.gy = null; p.sync(); }, [v.x - sx * side, v.z - sz * side, -v.ry]);
+  await page.waitForTimeout(2500);
+  check(size, `vendedor (${v.kind}) junto al protagonista`, true);
+  await close(page, `${out}/${size}-escala-vendedor.png`, 0.15, 6.5);
+  await close(page, `${out}/${size}-escala-vendedor-lado.png`, -0.9, 6.5);
+  await shot(page, `${out}/${size}-escala-vendedor-vista-baja.png`);
+  await page.evaluate(() => window.__gye.setView(false));
+  await until(page, () => window.__gye.lowView < 0.01 && window.__gye.gente.k > 0.99, 20000);
+  await page.waitForTimeout(800);
+  await close(page, `${out}/${size}-escala-vendedor-arriba.png`, 0.15, 6.5);
+}
+
 async function play(size, viewport, phone) {
   const ctx = await browser.newContext(phone ? { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport });
   const page = await ctx.newPage();
@@ -210,6 +235,7 @@ async function play(size, viewport, phone) {
     await until(page, () => !window.__gye.player.mesh.userData.act, 45000);
   }
   if (!phone) await pisada(page, size);
+  await escala(page, size);
   // rendimiento: cuadros por segundo con el personaje en pantalla (SwiftShader, sin GPU)
   const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / 3); }; requestAnimationFrame(f); }));
   check(size, 'cuadros por segundo (informativo, sin GPU)', true, fps.toFixed(1));
