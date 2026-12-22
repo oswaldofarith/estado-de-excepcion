@@ -1,0 +1,909 @@
+[
+ {
+  "tag": "antes-",
+  "q": "alta",
+  "x": 767,
+  "z": -1366,
+  "f": "antes-alta-767_-1366.png",
+  "tapado": true,
+  "hero": [
+   767,
+   0,
+   -1366
+  ],
+  "gy": 0,
+  "h": 0,
+  "inWater": false,
+  "cam": [
+   772.3,
+   2.4,
+   -1366.5
+  ],
+  "under": [
+   {
+    "y": 3.03,
+    "chain": "Mesh{own}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 312,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     765,
+     774,
+     0,
+     4,
+     -1370,
+     -1364
+    ]
+   },
+   {
+    "y": 0.88,
+    "chain": "Mesh<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 11365,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     -23972,
+     6028,
+     -3,
+     449,
+     -17297,
+     -97
+    ]
+   },
+   {
+    "y": 0,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 7617,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": -0.2,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -97.07,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     672,
+     872,
+     -98,
+     102,
+     -1466,
+     -1266
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "alta",
+  "x": 740,
+  "z": -1358,
+  "f": "antes-alta-740_-1358.png",
+  "tapado": true,
+  "hero": [
+   740,
+   0.34,
+   -1358
+  ],
+  "gy": 0.34,
+  "h": 0.2,
+  "inWater": false,
+  "cam": [
+   745.3,
+   2.7,
+   -1358.5
+  ],
+  "under": [
+   {
+    "y": 2.01,
+    "chain": "Mesh<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 11365,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     -23972,
+     6028,
+     -3,
+     449,
+     -17297,
+     -97
+    ]
+   },
+   {
+    "y": 0.34,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 3916,
+    "key": "onBeforeCompile(){}|gye-wet-0-0.25|gye-a",
+    "bb": [
+     722,
+     785,
+     0,
+     46,
+     -1383,
+     -1199
+    ]
+   },
+   {
+    "y": 0.2,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 7617,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": -0.2,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -96.73,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     645,
+     845,
+     -97,
+     103,
+     -1458,
+     -1258
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "alta",
+  "x": 700,
+  "z": -1350,
+  "f": "antes-alta-700_-1350.png",
+  "tapado": false,
+  "hero": [
+   700,
+   0.61,
+   -1350
+  ],
+  "gy": 0.61,
+  "h": 0.61,
+  "inWater": false,
+  "cam": [
+   700.9,
+   3.1,
+   -1350.1
+  ],
+  "under": [
+   {
+    "y": 0.61,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 7617,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": -0.2,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -96.81,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     601,
+     801,
+     -97,
+     103,
+     -1450,
+     -1250
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "alta",
+  "x": 660,
+  "z": -1350,
+  "f": "antes-alta-660_-1350.png",
+  "tapado": false,
+  "hero": [
+   660,
+   2.63,
+   -1350
+  ],
+  "gy": 2.63,
+  "h": 2.63,
+  "inWater": false,
+  "cam": [
+   663.4,
+   4.8,
+   -1350.3
+  ],
+  "under": [
+   {
+    "y": 2.63,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 7617,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": 1.07,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -94.9,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     563,
+     763,
+     -95,
+     105,
+     -1450,
+     -1250
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "alta",
+  "x": 975,
+  "z": -1282,
+  "f": "antes-alta-975_-1282.png",
+  "tapado": false,
+  "hero": [
+   975,
+   0.21,
+   -1282
+  ],
+  "gy": 0.21,
+  "h": 0.21,
+  "inWater": false,
+  "cam": [
+   975.9,
+   2.7,
+   -1282.1
+  ],
+  "under": [
+   {
+    "y": 0.21,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 5395,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     792,
+     1001,
+     0,
+     67,
+     -1400,
+     -1197
+    ]
+   },
+   {
+    "y": -97.2,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     876,
+     1076,
+     -97,
+     103,
+     -1382,
+     -1182
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "alta",
+  "x": 990,
+  "z": -1262,
+  "f": "antes-alta-990_-1262.png",
+  "tapado": false,
+  "hero": [
+   990,
+   1.9,
+   -1262
+  ],
+  "gy": 1.9,
+  "h": 1.9,
+  "inWater": false,
+  "cam": [
+   992.6,
+   3.9,
+   -1262.3
+  ],
+  "under": [
+   {
+    "y": 1.9,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 5395,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     792,
+     1001,
+     0,
+     67,
+     -1400,
+     -1197
+    ]
+   },
+   {
+    "y": -95.82,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     893,
+     1093,
+     -96,
+     104,
+     -1362,
+     -1162
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "baja",
+  "x": 767,
+  "z": -1366,
+  "f": "antes-baja-767_-1366.png",
+  "tapado": true,
+  "hero": [
+   767,
+   0,
+   -1366
+  ],
+  "gy": 0,
+  "h": 0,
+  "inWater": false,
+  "cam": [
+   772.3,
+   2.4,
+   -1366.5
+  ],
+  "under": [
+   {
+    "y": 3.03,
+    "chain": "Mesh{own}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 312,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     765,
+     774,
+     0,
+     4,
+     -1370,
+     -1364
+    ]
+   },
+   {
+    "y": 0.88,
+    "chain": "Mesh<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 11365,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     -23972,
+     6028,
+     -3,
+     449,
+     -17297,
+     -97
+    ]
+   },
+   {
+    "y": 0,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 6909,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": -0.2,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -97.07,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     672,
+     872,
+     -98,
+     102,
+     -1466,
+     -1266
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "baja",
+  "x": 740,
+  "z": -1358,
+  "f": "antes-baja-740_-1358.png",
+  "tapado": true,
+  "hero": [
+   740,
+   0.34,
+   -1358
+  ],
+  "gy": 0.34,
+  "h": 0.2,
+  "inWater": false,
+  "cam": [
+   745.3,
+   2.7,
+   -1358.5
+  ],
+  "under": [
+   {
+    "y": 2.01,
+    "chain": "Mesh<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 11365,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     -23972,
+     6028,
+     -3,
+     449,
+     -17297,
+     -97
+    ]
+   },
+   {
+    "y": 0.34,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 3916,
+    "key": "onBeforeCompile(){}|gye-wet-0-0.25|gye-a",
+    "bb": [
+     722,
+     785,
+     0,
+     46,
+     -1383,
+     -1199
+    ]
+   },
+   {
+    "y": 0.2,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 6909,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": -0.2,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -96.73,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     645,
+     845,
+     -97,
+     103,
+     -1458,
+     -1258
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "baja",
+  "x": 700,
+  "z": -1350,
+  "f": "antes-baja-700_-1350.png",
+  "tapado": false,
+  "hero": [
+   700,
+   0.61,
+   -1350
+  ],
+  "gy": 0.61,
+  "h": 0.61,
+  "inWater": false,
+  "cam": [
+   700.9,
+   3.1,
+   -1350.1
+  ],
+  "under": [
+   {
+    "y": 0.61,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 6909,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": -0.2,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -96.81,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     601,
+     801,
+     -97,
+     103,
+     -1450,
+     -1250
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "baja",
+  "x": 660,
+  "z": -1350,
+  "f": "antes-baja-660_-1350.png",
+  "tapado": false,
+  "hero": [
+   660,
+   2.63,
+   -1350
+  ],
+  "gy": 2.63,
+  "h": 2.63,
+  "inWater": false,
+  "cam": [
+   663.6,
+   4.8,
+   -1350.4
+  ],
+  "under": [
+   {
+    "y": 2.63,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 6909,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     570,
+     829,
+     0,
+     58,
+     -1402,
+     -1161
+    ]
+   },
+   {
+    "y": 1.07,
+    "chain": "Mesh<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 1936,
+    "key": "onBeforeCompile(){}|gye-atmos-1",
+    "bb": [
+     0,
+     800,
+     0,
+     85,
+     -1600,
+     -800
+    ]
+   },
+   {
+    "y": -94.86,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     564,
+     764,
+     -95,
+     105,
+     -1450,
+     -1250
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "baja",
+  "x": 975,
+  "z": -1282,
+  "f": "antes-baja-975_-1282.png",
+  "tapado": false,
+  "hero": [
+   975,
+   0.21,
+   -1282
+  ],
+  "gy": 0.21,
+  "h": 0.21,
+  "inWater": false,
+  "cam": [
+   975.9,
+   2.7,
+   -1282.1
+  ],
+  "under": [
+   {
+    "y": 0.21,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 5231,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     792,
+     1001,
+     0,
+     67,
+     -1400,
+     -1197
+    ]
+   },
+   {
+    "y": -97.2,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     876,
+     1076,
+     -97,
+     103,
+     -1382,
+     -1182
+    ]
+   }
+  ]
+ },
+ {
+  "tag": "antes-",
+  "q": "baja",
+  "x": 990,
+  "z": -1262,
+  "f": "antes-baja-990_-1262.png",
+  "tapado": false,
+  "hero": [
+   990,
+   1.9,
+   -1262
+  ],
+  "gy": 1.9,
+  "h": 1.9,
+  "inWater": false,
+  "cam": [
+   993,
+   4,
+   -1262.3
+  ],
+  "under": [
+   {
+    "y": 1.9,
+    "chain": "Mesh{walk}<Group<Scene",
+    "mat": "MeshLambertMaterial",
+    "color": "#ffffff",
+    "verts": 5231,
+    "key": "onBeforeCompile(){}|gye-wet-1-0.26|gye-a",
+    "bb": [
+     792,
+     1001,
+     0,
+     67,
+     -1400,
+     -1197
+    ]
+   },
+   {
+    "y": -95.74,
+    "chain": "Mesh<Scene",
+    "mat": "ShaderMaterial",
+    "verts": 561,
+    "key": "onBeforeCompile(){}",
+    "bb": [
+     893,
+     1093,
+     -96,
+     104,
+     -1362,
+     -1162
+    ]
+   }
+  ]
+ },
+ {
+  "errors": []
+ }
+]
