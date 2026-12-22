@@ -9,7 +9,7 @@
 // Arte original y aproximado: la ubicación exacta de cada entrada y el dibujo del piso son una recreación.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
-import { heightAt, hillsNear } from './terrain.js';
+import { heightAt } from './terrain.js';
 import { LINE, GATES, FLOOR, HOLES } from './malecon2000-data.js';
 
 const NAVY = '#24305a', POST = '#8e9398', RED = '#c43c32';
@@ -127,16 +127,11 @@ function makeFloorMat() {
 
 // ---------- el piso: barrido en franjas de 1 m de norte a sur ----------
 // devuelve trapecios [za, zb, xa0, xa1, xb0, xb1] (bordes izquierdo y derecho arriba y abajo de la franja)
-// los jardines quedan con su césped; pero world.js no dibuja las áreas que tocan un cerro (las de junto al Santa Ana),
-// y esas se quedarían con tierra pelada: ahí también van adoquines
+// grass = true: al revés, solo lo que cae dentro de un jardín (ahí va césped propio, porque no todos los jardines de OSM
+// salen dibujados: el de Jardines del Malecón, por ejemplo, quedaba con tierra pelada)
 let RINGS = null;
-const drawn = (p) => {
-  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
-  return !hillsNear(x0, z0, x1, z1);
-};
-export function floorRows(z0, z1, step = 1) {
-  RINGS ||= [FLOOR, ...HOLES.map((h) => h.p).filter(drawn)];
+export function floorRows(z0, z1, step = 1, grass = false) {
+  RINGS ||= [FLOOR, ...HOLES.map((h) => h.p)];
   const out = [];
   for (let za = z0; za < z1 - 1e-6; za += step) {
     const zb = Math.min(z1, za + step), zc = (za + zb) / 2, xs = [];
@@ -155,7 +150,7 @@ export function floorRows(z0, z1, step = 1) {
     let open = null;
     for (const c of xs) {
       st[c.ri] = !st[c.ri];
-      const ins = st[0] && !st.some((v, i) => i > 0 && v);
+      const hole = st.some((v, i) => i > 0 && v), ins = st[0] && (grass ? hole : !hole);
       if (ins && !open) open = c;
       else if (!ins && open) { if (c.x - open.x > 0.05) out.push([za, zb, open.a, c.a, open.b, c.b]); open = null; }
     }
@@ -180,12 +175,12 @@ export class Malecon2000 {
     for (let i = 1; i < FLOOR.length; i += 2) { z0 = Math.min(z0, FLOOR[i]); z1 = Math.max(z1, FLOOR[i]); }
     z0 = Math.floor(z0); z1 = Math.ceil(z1);
     for (let za = z0; za < z1; za += 90) {
-      const zb = Math.min(z1, za + 90), rows = floorRows(za, zb, 1);
-      if (!rows.length) continue;
+      const zb = Math.min(z1, za + 90), rows = floorRows(za, zb, 1), lawn = floorRows(za, zb, 1, true);
+      if (!rows.length && !lawn.length) continue;
       let x0 = Infinity, x1 = -Infinity;
-      for (const r of rows) { x0 = Math.min(x0, r[2], r[4]); x1 = Math.max(x1, r[3], r[5]); }
+      for (const r of [...rows, ...lawn]) { x0 = Math.min(x0, r[2], r[4]); x1 = Math.max(x1, r[3], r[5]); }
       const cx = (x0 + x1) / 2, cz = (za + zb) / 2, rr = Math.hypot(x1 - x0, zb - za) / 2;
-      north.site('malecon-piso-' + za, cx, cz, rr, () => this.floor(rows));
+      north.site('malecon-piso-' + za, cx, cz, rr, () => this.floor(rows, lawn));
     }
     lm.info.push({
       key: 'malecon2000', name: 'Malecón 2000',
@@ -258,22 +253,35 @@ export class Malecon2000 {
     return g;
   }
 
-  floor(rows) {
-    const b = new Builder(), white = new THREE.Color('#ffffff'), Y = 0.09;
-    const v = (x, z) => b.vert(x, heightAt(x, z) + Y, z, 0, 1, 0, white, x / FT, z / FT);
-    for (const [za, zb, a0, a1, b0, b1] of rows) {
-      // las franjas largas se cortan en pedazos de ~10 m para que sigan el terreno
-      const n = Math.max(1, Math.ceil(Math.max(a1 - a0, b1 - b0) / 10));
-      for (let k = 0; k < n; k++) {
-        const t0 = k / n, t1 = (k + 1) / n, base = b.count;
-        v(a0 + (a1 - a0) * t0, za); v(a0 + (a1 - a0) * t1, za); v(b0 + (b1 - b0) * t1, zb); v(b0 + (b1 - b0) * t0, zb);
-        b.idx.push(base, base + 3, base + 2, base, base + 2, base + 1);
+  floor(rows, lawn = []) {
+    // las franjas largas se cortan en pedazos de ~10 m para que sigan el terreno
+    const strip = (b, rows, Y, col, uv) => {
+      const v = (x, z) => b.vert(x, heightAt(x, z) + Y, z, 0, 1, 0, col(x, z), uv ? x / FT : 0, uv ? z / FT : 0);
+      for (const [za, zb, a0, a1, b0, b1] of rows) {
+        const n = Math.max(1, Math.ceil(Math.max(a1 - a0, b1 - b0) / 10));
+        for (let k = 0; k < n; k++) {
+          const t0 = k / n, t1 = (k + 1) / n, base = b.count;
+          v(a0 + (a1 - a0) * t0, za); v(a0 + (a1 - a0) * t1, za); v(b0 + (b1 - b0) * t1, zb); v(b0 + (b1 - b0) * t0, zb);
+          b.idx.push(base, base + 3, base + 2, base, base + 2, base + 1);
+        }
       }
+      return b;
+    };
+    const g = new THREE.Group(), shadow = !this.north.lowSpec;
+    if (rows.length) {
+      const white = new THREE.Color('#ffffff');
+      const m = this.north.mesh(strip(new Builder(), rows, 0.09, () => white, true), makeFloorMat(), false);
+      m.receiveShadow = shadow;
+      g.add(m);
     }
-    const m = this.north.mesh(b, makeFloorMat(), false);
-    m.receiveShadow = !this.north.lowSpec;
-    const g = new THREE.Group();
-    g.add(m);
+    // el césped de los jardines: debajo de las veredas de OSM (a 0,08), que lo cruzan
+    if (lawn.length) {
+      const base = new THREE.Color('#86b56d'), c = new THREE.Color();
+      const col = (x, z) => c.copy(base).multiplyScalar(0.9 + 0.1 * Math.sin(x * 0.37 + Math.cos(z * 0.29) * 2));
+      const m = this.north.mesh(strip(new Builder(), lawn, 0.066, col, false), undefined, false);
+      m.receiveShadow = shadow;
+      g.add(m);
+    }
     return g;
   }
 }
