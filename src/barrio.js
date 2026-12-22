@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { zoneOf } from './facades.js';
+import { makeSoterrado } from './soterrado.js';
 import { tallAllowed } from './skyline.js';
 import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js';
 import { heightAt } from './terrain.js';
@@ -604,7 +605,7 @@ function closestOnPoly(p, x, z) {
   return best;
 }
 function addPoles(roads, env) {
-  const { flat, lines, hfn, level, q, free, box, gen } = env;
+  const { flat, lines, hfn, level, q, free, box, gen, under } = env;
   const G = (x, z) => (hfn ? hfn(x, z) : 0);
   let poles = 0;
   for (const r of roads) {
@@ -646,6 +647,8 @@ function addPoles(roads, env) {
         acc += step;
         if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1) { flush(); continue; }
         if (!free(x, z, 0.35) || onRoad(x, z, 0.3)) { chain.push(null); continue; }
+        // urbanizaciones de Samborondón y Daule: el cableado va bajo tierra (soterrado.js), sin postes ni cables
+        if (under && under(x, z)) { chain.push(null); continue; }
         const g = G(x, z) + 0.17;
         const ry = Math.atan2(nx, nz);
         flat.addGeometry(POLE_GEO, M(x, g + 4.6, z, 1, 9.2, 1), POLE_COL);
@@ -930,6 +933,8 @@ export class Barrio {
     this.scene = scene;
     this.world = world;
     this.lowSpec = !!opts.lowSpec;
+    // dónde el cableado va bajo tierra (urbanizaciones de Samborondón y Daule)
+    this.under = makeSoterrado(opts.places, world.sectors);
     this.spots = new Map(); // chunk -> vendedores fijos
     this.walkers = [];
     this.selT = 0;
@@ -969,6 +974,7 @@ export class Barrio {
     const { deco, signs, lines, spots, shops } = decorateChunk(d, box, {
       flat: box.flat, bulbs: box.bulbs, hfn: box.hfn, gen: box.gen, isFree: box.isFree, q, level: (x, z) => this.level(x, z),
       skip: this.world.barrioSkip ? (x, z) => this.world.barrioSkip(x, z) : null,
+      under: this.under,
     });
     if (!deco.empty) {
       const m = new THREE.Mesh(deco.build(), decalMaterial());

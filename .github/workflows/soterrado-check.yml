@@ -1,0 +1,51 @@
+name: Cableado soterrado (prueba)
+
+# Prueba del cableado soterrado en las urbanizaciones de Samborondón y Daule: conteo de postes en Node
+# (pipeline/smoke-soterrado.mjs) y capturas de día y de noche, en computadora y teléfono. Quedan en «capturas-soterrado».
+on:
+  workflow_dispatch:
+  push:
+    branches: [soterrado]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soterrado-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Postes fuera de las urbanizaciones
+        run: node pipeline/smoke-soterrado.mjs | tee smoke-soterrado.txt
+      - name: Armado del barrio en Node
+        run: node pipeline/smoke-barrio.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas después
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE=http://localhost:4173/ node pipeline/shots-soterrado.mjs capturas despues-
+      - name: Guardar capturas en la rama capturas-soterrado
+        if: always()
+        run: |
+          mkdir -p capturas
+          cp smoke-soterrado.txt capturas/ 2>/dev/null || true
+          cd capturas
+          git init -q -b capturas-soterrado
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-soterrado

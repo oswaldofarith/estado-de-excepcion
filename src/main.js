@@ -153,7 +153,7 @@ async function boot() {
   // carros parqueados de verdad en los parqueaderos y las entradas de las casas (parked.js)
   parkedCars = new Parked(scene, world, traffic, { lowSpec, Vehicle });
   // vida de barrio: rótulos pintados, grafitis, postes con cables y vendedores ambulantes (antes de la precarga)
-  barrio = new Barrio(scene, world, { lowSpec });
+  barrio = new Barrio(scene, world, { lowSpec, places });
   noche.init(pois);
   // el Bulevar de Los Sauces, la zona de los cangrejales (Av. Isidro Ayora junto a Sauces 6; ?en=cangrejales)
   cangrejales = new Cangrejales(scene, world, traffic, landmarks, { lowSpec, sound, Vehicle, carType: randomModelType, renderer });
