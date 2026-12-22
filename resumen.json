@@ -1,0 +1,857 @@
+[
+  {
+    "file": "pc-vd-peni.png",
+    "seen": {
+      "x": -6762,
+      "z": -15360,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-peni",
+        "d": -348,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "pe-i232634482",
+        "d": 30,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i232634468",
+        "d": 126,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i423216447",
+        "d": 234,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i832326726",
+        "d": 257,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "vd-regional",
+        "d": 262,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i285316998",
+        "d": 300,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i285316787",
+        "d": 318,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 35,
+    "pos": [
+      -6913,
+      null,
+      -15231
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 115,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-regional.png",
+    "seen": {
+      "x": -6859,
+      "z": -15914,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-regional",
+        "d": -175,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "vd-peni",
+        "d": -124,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "pe-i232634482",
+        "d": 103,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i232634468",
+        "d": 119,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "vd-roca",
+        "d": 306,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -7000,
+      null,
+      -15709
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 118,
+    "textures": 30,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-roca.png",
+    "seen": {
+      "x": -6582,
+      "z": -15974,
+      "h": 98
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-regional",
+        "d": -202,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "vd-roca",
+        "d": -104,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "vd-peni",
+        "d": 17,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -6637,
+      null,
+      -15910
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 79,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-cal1.png",
+    "seen": {
+      "x": -5964,
+      "z": -10032,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-cal2",
+        "d": -248,
+        "built": true,
+        "meshes": 9
+      },
+      {
+        "k": "vd-cal1",
+        "d": -71,
+        "built": true,
+        "meshes": 13
+      },
+      {
+        "k": "pe-i1134957863",
+        "d": 56,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1431069212",
+        "d": 161,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526788578",
+        "d": 201,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1431069211",
+        "d": 225,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959706",
+        "d": 300,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1431069210",
+        "d": 301,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526788581",
+        "d": 326,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "metro17",
+        "d": 350,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526788579",
+        "d": 417,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      -5878,
+      null,
+      -10195
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 124,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-cal2.png",
+    "seen": {
+      "x": -6010,
+      "z": -10304,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-cal2",
+        "d": -239,
+        "built": true,
+        "meshes": 9
+      },
+      {
+        "k": "vd-cal1",
+        "d": -124,
+        "built": true,
+        "meshes": 13
+      },
+      {
+        "k": "pe-i1134957863",
+        "d": 79,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1526788578",
+        "d": 147,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1431069212",
+        "d": 163,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1431069211",
+        "d": 181,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959706",
+        "d": 250,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526788581",
+        "d": 285,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1431069210",
+        "d": 288,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526788579",
+        "d": 368,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "metro17",
+        "d": 392,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134957864",
+        "d": 414,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -5911,
+      null,
+      -10152
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 113,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-cs.png",
+    "seen": {
+      "x": -6224,
+      "z": -18741,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-vd-cs-este",
+        "d": -148,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1293505761",
+        "d": 147,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 36,
+    "pos": [
+      -6191,
+      null,
+      -18665
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 134,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-zoo.png",
+    "seen": {
+      "x": -9018,
+      "z": -20926,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-zoo",
+        "d": -114,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252693",
+        "d": -17,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252692",
+        "d": 56,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1565053321",
+        "d": 224,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -9126,
+      null,
+      -20855
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 119,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-capeira.png",
+    "seen": {
+      "x": -9497,
+      "z": -20475,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i832252693",
+        "d": 137,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252692",
+        "d": 200,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "vd-zoo",
+        "d": 377,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1382430915",
+        "d": 388,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -9474,
+      null,
+      -20504
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 101,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-lojas.png",
+    "seen": {
+      "x": -6428,
+      "z": -19693,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [],
+    "load_s": 35,
+    "pos": [
+      -6423,
+      null,
+      -19698
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 110,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "pc-pe-i46027879.png",
+    "seen": {
+      "x": -8410,
+      "z": -20262,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i46027879",
+        "d": 46,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1382430915",
+        "d": 98,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1565053321",
+        "d": 300,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252688",
+        "d": 322,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -8654,
+      null,
+      -20254
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 101,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-vd-country.png",
+    "seen": {
+      "x": -8740,
+      "z": -19150,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i832252688",
+        "d": 17,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i46027879",
+        "d": 271,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1382430915",
+        "d": 300,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      -8487,
+      null,
+      -19799
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 113,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "tel-vd-peni.png",
+    "seen": {
+      "x": -6762,
+      "z": -15360,
+      "h": 150
+    },
+    "tri_alto": 1173645,
+    "sites": [
+      {
+        "k": "vd-peni",
+        "d": -348,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "pe-i232634482",
+        "d": 30,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i232634468",
+        "d": 126,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i423216447",
+        "d": 234,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i832326726",
+        "d": 257,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "vd-regional",
+        "d": 262,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i285316998",
+        "d": 300,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i285316787",
+        "d": 318,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -6913,
+      null,
+      -15231
+    ],
+    "calls": 95,
+    "triangles": 1207356,
+    "geometries": 110,
+    "textures": 14,
+    "errors": []
+  },
+  {
+    "file": "tel-vd-roca.png",
+    "seen": {
+      "x": -6582,
+      "z": -15974,
+      "h": 98
+    },
+    "tri_alto": 1159408,
+    "sites": [
+      {
+        "k": "vd-regional",
+        "d": -202,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "vd-roca",
+        "d": -104,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "vd-peni",
+        "d": 17,
+        "built": true,
+        "meshes": 5
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -6637,
+      null,
+      -15910
+    ],
+    "calls": 57,
+    "triangles": 1164453,
+    "geometries": 83,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-vd-cal1.png",
+    "seen": {
+      "x": -5964,
+      "z": -10032,
+      "h": 150
+    },
+    "tri_alto": 1178136,
+    "sites": [
+      {
+        "k": "vd-cal2",
+        "d": -248,
+        "built": true,
+        "meshes": 9
+      },
+      {
+        "k": "vd-cal1",
+        "d": -71,
+        "built": true,
+        "meshes": 13
+      },
+      {
+        "k": "pe-i1134957863",
+        "d": 56,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1431069212",
+        "d": 161,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1526788578",
+        "d": 201,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1431069211",
+        "d": 225,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959706",
+        "d": 300,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1431069210",
+        "d": 301,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526788581",
+        "d": 326,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "metro17",
+        "d": 350,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526788579",
+        "d": 417,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      -5878,
+      null,
+      -10195
+    ],
+    "calls": 84,
+    "triangles": 1204139,
+    "geometries": 98,
+    "textures": 5,
+    "errors": []
+  },
+  {
+    "file": "tel-vd-cs.png",
+    "seen": {
+      "x": -6224,
+      "z": -18741,
+      "h": 150
+    },
+    "tri_alto": 1246359,
+    "sites": [
+      {
+        "k": "vd-vd-cs-este",
+        "d": -148,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1293505761",
+        "d": 147,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -6191,
+      null,
+      -18665
+    ],
+    "calls": 103,
+    "triangles": 1244005,
+    "geometries": 113,
+    "textures": 10,
+    "errors": []
+  },
+  {
+    "file": "tel-vd-zoo.png",
+    "seen": {
+      "x": -9018,
+      "z": -20926,
+      "h": 150
+    },
+    "tri_alto": 489266,
+    "sites": [
+      {
+        "k": "vd-zoo",
+        "d": -114,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252693",
+        "d": -17,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252692",
+        "d": 56,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1565053321",
+        "d": 224,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 25,
+    "pos": [
+      -9126,
+      null,
+      -20855
+    ],
+    "calls": 77,
+    "triangles": 500461,
+    "geometries": 92,
+    "textures": 11,
+    "errors": []
+  }
+]
