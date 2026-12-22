@@ -35,7 +35,13 @@ jobs:
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Teléfono sobre las ilustraciones (a pie y en el carro)
+        run: |
+          npx vite preview --port 4173 --strictPort >/dev/null 2>&1 &
+          sleep 3
+          node pipeline/shots-phone-pics.mjs capturas
       - name: Misiones en el navegador
+        if: always()
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3

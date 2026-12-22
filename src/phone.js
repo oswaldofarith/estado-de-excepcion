@@ -24,16 +24,21 @@ const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLo
 const BLOCKERS = ['map', 'start', 'shop', 'metro', 'aero', 'opts', 'talk', 'admin'];
 const blocked = () => BLOCKERS.some((id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
 
-// las fotos del celular en la mano dentro del carro (public/telefono/carro-N), 2688×1512 de diseño,
-// y el rectángulo de la pantalla del celular en ellas: centro, ancho, alto y el giro de la foto
-const CAR_PICS = 6, CAR_W = 2688, CAR_H = 1512;
-const CAR_SCREEN = { x: 1078, y: 716, w: 452, h: 978, rot: -1.15, r: 44 };
+// las fotos del celular en la mano (public/telefono/), 2688×1512 de diseño, y el rectángulo de la
+// pantalla del celular en ellas: centro, ancho, alto, radio de las esquinas y el giro de la foto.
+// Manejando: una de las 6 del interior del carro (solo cambia la canción); a pie: la vereda
+// (keepLeft: en horizontal se pega a la izquierda para que el logo de abajo no se corte).
+const PIC_W = 2688, PIC_H = 1512;
+const SCENES = {
+  car: { pics: 6, file: (n) => `carro-${n}`, screen: { x: 1078, y: 716, w: 456, h: 982, rot: -1.15, r: 46 } },
+  foot: { pics: 1, file: () => 'a-pie', keepLeft: true, screen: { x: 1344, y: 693, w: 420, h: 908, rot: 0, r: 46 } },
+};
 
 export class Phone {
   constructor({ missions, hud, sound, clock, isBusy, inCar, onOpen, onClose } = {}) {
     Object.assign(this, { missions, hud, sound, clock, isBusy, inCar, onOpen, onClose });
-    this.car = false; // manejando: el teléfono se ve en la mano, dentro del carro (CAR_PICS)
-    this.carPic = Math.floor(Math.random() * CAR_PICS);
+    this.scene = null; // la foto de fondo (SCENES): en el carro o a pie
+    this.carPic = Math.floor(Math.random() * SCENES.car.pics);
     this.threads = []; // { who, msgs: [{ me, text, t, loc }], read, offer: misión pendiente de respuesta, declined }
     this.isOpen = false;
     this.view = 'list'; this.sel = 0; this.chat = null; this.rsel = 0;
@@ -45,7 +50,7 @@ export class Phone {
     if (this.btn) this.btn.addEventListener('click', () => (this.isOpen ? this.close() : this.open()));
     if (this.el) this.el.addEventListener('click', (e) => this.click(e));
     addEventListener('keydown', (e) => this.key(e), true);
-    addEventListener('resize', () => { if (this.isOpen && this.car) this.layout(); });
+    addEventListener('resize', () => { if (this.isOpen && this.scene) this.layout(); });
   }
 
   // ---------- conversaciones ----------
@@ -172,10 +177,10 @@ export class Phone {
     // si hay un chat sin leer, queda elegido
     const i = this.threads.findIndex((t) => t.msgs.length > t.read);
     this.sel = i >= 0 ? i : 0;
-    this.setCar(!!(this.inCar && this.inCar()));
+    this.setScene(this.inCar && this.inCar() ? 'car' : 'foot');
     this.paint();
     this.el.classList.remove('hidden');
-    if (this.car) this.layout();
+    this.layout();
     if (this.btn) this.btn.classList.add('on');
     if (this.onOpen) this.onOpen();
   }
@@ -183,39 +188,44 @@ export class Phone {
     if (!this.isOpen) return;
     this.isOpen = false;
     this.el.classList.add('hidden');
-    document.body.classList.remove('phone-car');
+    document.body.classList.remove('phone-pic');
     if (this.btn) this.btn.classList.remove('on');
     this.sortThreads();
     this.paintBadge();
     if (this.onClose) this.onClose();
   }
-  // en el carro: una de las fotos del interior (cambia cada vez que lo abres) y la app encima de la pantalla del celular
-  setCar(on) {
-    this.car = on;
-    this.el.classList.toggle('car', on);
-    document.body.classList.toggle('phone-car', on); // la foto tapa todo: el juego de atrás no se dibuja
-    if (!on) { this.host = this.el; return; }
-    this.carPic = (this.carPic + 1) % CAR_PICS;
-    const n = this.carPic + 1;
-    this.el.innerHTML = `<div class="ph-car"><img class="ph-car-bg" data-close alt="" draggable="false" src="./telefono/carro-${n}.webp" onerror="this.onerror=null;this.src='./telefono/carro-${n}.jpg'"><div class="ph-car-scr"></div></div>`;
-    this.host = this.el.querySelector('.ph-car-scr');
-    const next = new Image(); next.src = `./telefono/carro-${((this.carPic + 1) % CAR_PICS) + 1}.webp`; // la siguiente ya cargada
+  // el teléfono se ve en la mano, sobre una foto: dentro del carro (cambia cada vez que lo abres) o en la vereda,
+  // con la app encima de la pantalla del celular de la foto
+  setScene(name) {
+    const sc = SCENES[name];
+    this.scene = sc;
+    this.car = name === 'car';
+    this.el.classList.add('pic');
+    this.el.classList.toggle('car', this.car);
+    document.body.classList.add('phone-pic'); // la foto tapa todo: el juego de atrás no se dibuja
+    let n = 1;
+    if (this.car) { this.carPic = (this.carPic + 1) % sc.pics; n = this.carPic + 1; }
+    const f = sc.file(n);
+    this.el.innerHTML = `<div class="ph-pic"><img class="ph-pic-bg" data-close alt="" draggable="false" src="./telefono/${f}.webp" onerror="this.onerror=null;this.src='./telefono/${f}.jpg'"><div class="ph-pic-scr"></div></div>`;
+    this.host = this.el.querySelector('.ph-pic-scr');
+    if (this.car) { const next = new Image(); next.src = `./telefono/${sc.file(((this.carPic + 1) % sc.pics) + 1)}.webp`; } // la siguiente ya cargada
   }
   // encuadre: la foto llena la pantalla; en el celular vertical (o una pantalla baja) se acerca al teléfono para que se lea
   layout() {
-    const img = this.el.querySelector('.ph-car-bg'), scr = this.host, body = scr && scr.firstElementChild;
-    if (!img || !body) return;
-    const vw = innerWidth, vh = innerHeight, S = CAR_SCREEN;
+    const img = this.el.querySelector('.ph-pic-bg'), scr = this.host, body = scr && scr.firstElementChild;
+    if (!img || !body || !this.scene) return;
+    const vw = innerWidth, vh = innerHeight, S = this.scene.screen;
     const portrait = vw < vh * 1.1;
-    const cover = Math.max(vw / CAR_W, vh / CAR_H);
+    const cover = Math.max(vw / PIC_W, vh / PIC_H);
     const s = Math.max(cover, (portrait ? 0.9 : vh < 640 ? 0.92 : 0.62) * vh / S.h);
     const near = portrait || s > cover * 1.02;
-    const cx = near ? S.x : CAR_W / 2, cy = near ? S.y : CAR_H / 2;
-    const tx = Math.min(0, Math.max(vw - CAR_W * s, vw / 2 - cx * s));
-    const ty = Math.min(0, Math.max(vh - CAR_H * s, vh / 2 - cy * s));
+    const cx = near ? S.x : PIC_W / 2, cy = near ? S.y : PIC_H / 2;
+    let tx = Math.min(0, Math.max(vw - PIC_W * s, vw / 2 - cx * s));
+    if (this.scene.keepLeft && !portrait && (S.x + S.w / 2) * s <= vw - 16) tx = 0;
+    const ty = Math.min(0, Math.max(vh - PIC_H * s, vh / 2 - cy * s));
     // tamaños en píxeles de la pantalla (sin escalar una capa enorme, que algunos navegadores no alcanzan a pintar)
-    Object.assign(img.style, { left: `${tx}px`, top: `${ty}px`, width: `${CAR_W * s}px`, height: `${CAR_H * s}px` });
-    Object.assign(scr.style, { left: `${tx + (S.x - S.w / 2) * s}px`, top: `${ty + (S.y - S.h / 2) * s}px`, width: `${S.w * s}px`, height: `${S.h * s}px`, borderRadius: `${S.r * s}px`, transform: `rotate(${S.rot}deg)` });
+    Object.assign(img.style, { left: `${tx}px`, top: `${ty}px`, width: `${PIC_W * s}px`, height: `${PIC_H * s}px` });
+    Object.assign(scr.style, { left: `${tx + (S.x - S.w / 2) * s}px`, top: `${ty + (S.y - S.h / 2) * s}px`, width: `${S.w * s}px`, height: `${S.h * s}px`, borderRadius: `${S.r * s}px`, transform: S.rot ? `rotate(${S.rot}deg)` : '' });
     // la app se dibuja a tamaño legible y se escala a la pantalla de la foto
     const u = Math.min(1.15, Math.max(0.72, (s * S.w) / 340));
     body.style.width = `${(S.w * s) / u}px`; body.style.height = `${(S.h * s) / u}px`;
@@ -338,8 +348,8 @@ export class Phone {
         ${replies}
         <div class="ph-foot">${touch ? 'Toca una respuesta para mandarla · ‹ vuelve a los chats' : (rs.length ? '<kbd>1</kbd><kbd>2</kbd> o <kbd>Enter</kbd> responder · ' : '') + '<kbd>Esc</kbd> volver · <kbd>P</kbd> cerrar'}</div>`;
     }
-    const host = this.car && this.host ? this.host : this.el;
-    const style = this.car && host.firstElementChild && host.firstElementChild.getAttribute('style');
+    const host = this.scene && this.host ? this.host : this.el;
+    const style = this.scene && host.firstElementChild && host.firstElementChild.getAttribute('style');
     host.innerHTML = `<div class="ph-body" role="document"${style ? ` style="${style}"` : ''}>${bar}<div class="ph-screen">${body}</div></div>`;
     const box = this.el.querySelector('.ph-msgs');
     if (box) box.scrollTop = box.scrollHeight;

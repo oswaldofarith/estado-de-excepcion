@@ -53,11 +53,13 @@ const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots
   }
   if (tel) await page.tap('#btn-phone'); else await page.keyboard.press('KeyP');
   check(size, `${mis}: se abre el teléfono`, await waitFor(page, () => !document.getElementById('phone').classList.contains('hidden'), 3000) && (await phoneOpen(page)));
-  // manejando: el teléfono se ve en la mano dentro del carro, con la app sobre la pantalla del celular de la foto
-  if (await page.evaluate(() => !!window.__gye.player.vehicle)) {
-    check(size, `${mis}: en el carro se ve la foto del celular en la mano`, await waitFor(page, () => { const i = document.querySelector('#phone.car .ph-car-bg'); return !!i && i.complete && i.naturalWidth > 0; }, 8000) && (await page.evaluate(() => document.querySelector('#phone .ph-car-bg').decode().then(() => true, () => false))));
-    const r = await page.evaluate(() => { const b = document.querySelector('#phone .ph-car-scr').getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: innerWidth, h: innerHeight }; });
-    check(size, `${mis}: la pantalla del celular entra completa`, r.l >= -2 && r.t >= -2 && r.r <= r.w + 2 && r.b <= r.h + 2 && r.r - r.l > 200, JSON.stringify(r));
+  // el teléfono se ve en la mano sobre una foto (en la vereda, o dentro del carro si vas manejando), con la app sobre la pantalla del celular
+  {
+    const car = await page.evaluate(() => !!window.__gye.player.vehicle);
+    const where = car ? 'en el carro' : 'a pie';
+    check(size, `${mis}: ${where} se ve la foto del celular en la mano`, await waitFor(page, (c) => { const i = document.querySelector('#phone.pic .ph-pic-bg'); return !!i && i.complete && i.naturalWidth > 0 && document.getElementById('phone').classList.contains('car') === c && i.src.includes(c ? 'carro-' : 'a-pie'); }, 8000, car) && (await page.evaluate(() => document.querySelector('#phone .ph-pic-bg').decode().then(() => true, () => false))));
+    const r = await page.evaluate(() => { const b = document.querySelector('#phone .ph-pic-scr').getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: innerWidth, h: innerHeight }; });
+    check(size, `${mis}: ${where}, la pantalla del celular entra completa`, r.l >= -2 && r.t >= -2 && r.r <= r.w + 2 && r.b <= r.h + 2 && r.r - r.l > 200, JSON.stringify(r));
   }
   if (shots) {
     await page.waitForTimeout(400);
