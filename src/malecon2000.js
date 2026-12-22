@@ -278,17 +278,18 @@ export class Malecon2000 {
       const p = r.p, hw = Math.max(1, (r.w || 2) / 2);
       for (let i = 0; i + 3 < p.length; i += 2) {
         const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3];
-        const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-        if (!inPoly(FLOOR, mx, mz) || !HOLES.some((h) => inPoly(h.p, mx, mz))) continue;
         const L = Math.hypot(bx - ax, bz - az);
         if (L < 0.05) continue;
-        // se alarga medio ancho en cada punta para tapar las uniones
+        // se alarga medio ancho en cada punta para tapar las uniones; en pedazos de ~10 m y solo los que caen en un jardín
         const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * hw, nz = ux * hw;
         const sx = ax - ux * hw, sz = az - uz * hw, ex = bx + ux * hw, ez = bz + uz * hw;
         const n = Math.max(1, Math.ceil((L + 2 * hw) / 10));
         for (let k = 0; k < n; k++) {
-          const t0 = k / n, t1 = (k + 1) / n, base = b.count;
+          const t0 = k / n, t1 = (k + 1) / n;
           const x0 = sx + (ex - sx) * t0, z0 = sz + (ez - sz) * t0, x1 = sx + (ex - sx) * t1, z1 = sz + (ez - sz) * t1;
+          const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+          if (!inPoly(FLOOR, mx, mz) || !HOLES.some((h) => inPoly(h.p, mx, mz))) continue;
+          const base = b.count;
           v(x0 + nx, z0 + nz); v(x1 + nx, z1 + nz); v(x1 - nx, z1 - nz); v(x0 - nx, z0 - nz);
           b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
         }

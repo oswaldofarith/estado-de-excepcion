@@ -43,7 +43,8 @@ const spots = [
     alto: v(at(TM - 5, 25), 55, at(TM, -25), 0),
   } },
   { key: 'perla', q: 'en=perla&hora=10&lluvia=no', views: {
-    perla: v([800, -610], 2, [849, -583], 22),
+    perla: v([935, -560], 18, [849, -583], 25),
+    perlasur: v([862, -470], 3, [849, -583], 20),
     // desde lo alto, como la foto aérea: el MAAC, el cine y La Perla sobre el piso naranja
     aerea: v([760, -560], 140, [860, -650], 0),
   } },
@@ -96,6 +97,13 @@ for (const size of sizes) {
       });
       await page.screenshot({ path: `${out}/${size.name}-${spot.key}-juego.png` });
       // la cámara del juego se reemplaza solo para estas capturas
+      // espera a que estén armados los sitios cercanos (se arma uno cada 0,4 s)
+      const ready = await page.waitForFunction(() => {
+        const g = window.__gye, n = g.landmarks.north, p = g.player.pos;
+        return n.sites.filter((s) => Math.hypot(s.x - p.x, s.z - p.z) - s.r < 150).every((s) => s.obj);
+      }, null, { timeout: 90000 }).then(() => true, () => false);
+      if (!ready) errors.push('sitios cercanos sin armar después de 90 s');
+      info.piso = {};
       for (const [name, c] of Object.entries(spot.views)) {
         await page.evaluate((c) => {
           const g = window.__gye, r = g.renderer;
@@ -103,6 +111,11 @@ for (const size of sizes) {
           r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(c.from[0], c.y, c.from[1]); cam.lookAt(c.to[0], c.ty, c.to[1]); } orig(sc, cam); };
         }, c);
         await page.waitForTimeout(3500);
+        // el piso del Malecón debajo de la cámara: armado o no
+        info.piso[name] = await page.evaluate((c) => {
+          const s = window.__gye.landmarks.north.sites.find((s) => s.key.startsWith('malecon-piso-') && +s.key.slice(13) <= c.from[1] && c.from[1] < +s.key.slice(13) + 90);
+          return s ? (s.obj ? 'armado' : 'sin armar') : 'fuera';
+        }, c);
         await page.screenshot({ path: `${out}/${size.name}-${spot.key}-${name}.png` });
       }
       report.push({ file: `${size.name}-${spot.key}`, checks, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
