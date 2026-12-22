@@ -303,7 +303,7 @@ function indigena(L, rnd) {
   } else {
     L.hairStyle = kind === 'kid' || ch(0.75) ? 'braid' : 'short';
     L.shirt = L.pants = pick(BLOUSE, rnd);
-    L.hem = kind === 'kid' ? BASTA.LARGO : BASTA.CAPRI + 0.02; // el pantalón blanco hasta la pantorrilla
+    L.hem = BASTA.LARGO; // el pantalón blanco hasta el tobillo
     L.poncho = pick(PONCHO, rnd);
     L.shoe = '#efece4'; L.sole = false; // alpargatas blancas
   }

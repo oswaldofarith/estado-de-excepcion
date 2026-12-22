@@ -157,6 +157,10 @@ let geo = null;
 export const pedGeometry = () => (geo ??= buildPed());
 
 // ---------- lo que se lleva encima, en la posición de reposo del cuerpo (crowd.js lo pone con la matriz de su hueso)
+// manto que baja desde el cuello: sube cerrado, se abre sobre los hombros y cae recto hasta y0
+const capa = (y0, r0) => new THREE.LatheGeometry([
+  [0.335, y0 - 0.002], [r0, y0], [r0 - 0.012, y0 + 0.2], [0.345, 1.42], [0.338, 1.5], [0.3, 1.56], [0.2, 1.6], [0.1, 1.625], [0.095, 1.63],
+].map(([r, y]) => new THREE.Vector2(r, y)), 16);
 const pieces = (fn) => {
   const P = [], N = [], C = [], I = [];
   const v = new THREE.Vector3(), n = new THREE.Vector3(), m3 = new THREE.Matrix3(), col = new THREE.Color();
@@ -258,15 +262,15 @@ export function pedAccessories() {
       add(new THREE.CylinderGeometry(0.205, 0.315, 0.86, 12), Mx(0, 0.6, 0, 1, 1, 1));
       add(new THREE.CylinderGeometry(0.318, 0.32, 0.035, 12, 1, true), Mx(0, 0.2, 0, 1, 1, 1), '#7a4f9a'); // ribete
     }),
-    // chal o rebozo sobre los hombros y la parte de arriba de los brazos
+    // chal o rebozo sobre los hombros y la parte de arriba de los brazos (un manto que baja desde el cuello)
     shawl: pieces((add) => {
-      add(new THREE.CylinderGeometry(0.1, 0.37, 0.4, 14, 2), Mx(0.0, 1.37, 0, 0.74, 1, 1));
-      add(new THREE.CylinderGeometry(0.372, 0.385, 0.05, 14, 1, true), Mx(0.0, 1.15, 0, 0.74, 1, 1), '#8a8a8a'); // flecos
+      add(capa(1.15, 0.36), Mx(0.03, 0, 0, 0.68, 1, 1));
+      add(new THREE.CylinderGeometry(0.362, 0.37, 0.05, 16, 1, true), Mx(0.03, 1.15, 0, 0.68, 1, 1), '#8a8a8a'); // flecos
     }),
     // poncho: cae desde el cuello hasta la cadera y cubre los brazos hasta el codo
     poncho: pieces((add) => {
-      add(new THREE.CylinderGeometry(0.11, 0.42, 0.62, 14, 2), Mx(0.0, 1.25, 0, 0.7, 1, 1));
-      for (const y of [0.985, 1.03]) add(new THREE.CylinderGeometry(0.408, 0.414, 0.018, 14, 1, true), Mx(0, y, 0, 0.7, 1, 1), '#3a2a6a');
+      add(capa(0.95, 0.4), Mx(0.03, 0, 0, 0.7, 1, 1));
+      for (const y of [0.99, 1.035]) add(new THREE.CylinderGeometry(0.398, 0.4, 0.018, 16, 1, true), Mx(0.03, y, 0, 0.7, 1, 1), '#3a2a6a');
     }),
     // collares de cuentas, varias vueltas
     necklace: pieces((add) => {
