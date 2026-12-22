@@ -104,7 +104,8 @@ async function run(size, viewport, phone) {
   await shot(page, `${out}/${size}-2-opciones-apagado.png`);
   await closeOpts(page, phone);
   const h2 = await page.evaluate(() => window.__gye.daynight.hour);
-  await page.waitForTimeout(1500);
+  // con WebGL por software a veces pasa más de un segundo entre cuadros: se espera a que corra el reloj
+  await page.waitForFunction((h) => window.__gye.daynight.hour !== h, h2, { timeout: 15000 }).catch(() => {});
   const h3 = await page.evaluate(() => window.__gye.daynight.hour);
   check(size, 'el menú se cierra y el juego sigue', !(await isOpen(page)) && h3 !== h2, `${h2} → ${h3}`);
 
