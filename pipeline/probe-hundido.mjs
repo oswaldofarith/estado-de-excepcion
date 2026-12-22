@@ -21,8 +21,8 @@ for (const s of SPOTS) {
       await page.waitForTimeout(9000);
       const info = await page.evaluate(() => {
         const g = window.__gye;
-        const p = g.player.pos;
-        const res = { pos: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), groundY: +g.suelo.groundY(p.x, p.z, p.y).toFixed(2), heightAt: +g.suelo.heightAt(p.x, p.z).toFixed(2) };
+        const p = g.player.mesh.position;
+        const res = { pos: [p.x, p.y, p.z].map((v) => +v.toFixed(2)), groundY: +(+g.suelo.groundY(p.x, p.z, p.y)).toFixed(2), heightAt: +g.suelo.heightAt(p.x, p.z).toFixed(2) };
         // rayos hacia abajo en una grilla: la primera superficie y lo que es
         const hits = [];
         const meshes = [];
