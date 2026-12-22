@@ -43,7 +43,7 @@ jobs:
           git fetch -q --depth 1 origin main
           git checkout -q FETCH_HEAD -- src
           npm run build
-          npx vite preview --port 4174 --strictPort &
+          npx vite preview --port 4174 --strictPort --bypass-lock &
           sleep 3
           cp /tmp/probe.mjs pipeline/probe-hundido2.mjs
           TAG=antes- QUALS=alta,baja BASE=http://localhost:4174/ node pipeline/probe-hundido2.mjs capturas
