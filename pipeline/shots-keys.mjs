@@ -74,9 +74,7 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   await page.keyboard.press('Space');
   // subir tarda unos 0.8 s de juego; con WebGL por software (1 a 4 cuadros por segundo) son 20 s o más
   check(size, 'Espacio sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 45000));
-  await page.waitForTimeout(800);
-  s = await state(page);
-  check(size, 'ayuda de teclas cambia al manejar', /freno de mano/.test(s.keys));
+  check(size, 'ayuda de teclas cambia al manejar', await waitFor(page, () => /freno de mano/.test(document.getElementById('keys').innerText), 20000));
   // acelera
   await page.keyboard.down('KeyW');
   await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 2, 30000);
