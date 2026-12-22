@@ -111,7 +111,8 @@ async function basics(size, ctxOpts, phone) {
   if (await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000)) {
     const b0 = await page.evaluate(() => { const g = window.__gye; g.police.bust(g.player); const u = g.player.mesh.userData; return { veh: !!g.player.vehicle, vis: g.player.mesh.visible, act: u.act || null }; });
     check(size, 'atrapado en el carro: lo bajan y empieza a pararse', !b0.veh && b0.vis && b0.act !== 'sit', JSON.stringify(b0));
-    const up = await waitFor(page, () => !window.__gye.player.mesh.userData.act, 40000);
+    // de pie: terminó de pararse (con pocos cuadros por segundo el final se desvanece despacio)
+    const up = await waitFor(page, () => { const u = window.__gye.player.mesh.userData; return !u.act || (u.act === 'stand' && u.aw < 0.2); }, 40000);
     const b1 = await page.evaluate(() => { const u = window.__gye.player.mesh.userData; return { act: u.act || null, aw: +(u.aw || 0).toFixed(2) }; });
     check(size, 'atrapado en el carro: queda de pie', up, JSON.stringify(b1));
     await shot(page, `${out}/${size}-04-atrapado.jpg`);
