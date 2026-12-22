@@ -388,11 +388,11 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
   // ---------- Estribor por dentro: solares y casas, el Área Social y el parque Oasis (pipeline/estribor.mjs) ----------
   if (estribor) {
     const E = estriborPlano({ ring: estribor, babor, chunks, roadSegs, pointInRing, r1, flat, water });
-    S.estribor = { lots: E.lots, social: E.social, sfront: E.sfront, pools: E.pools, oasis: E.oasis, camino: E.camino, laguna: E.laguna, kiosko: E.kiosko, m11: E.m11, parq: E.parq };
+    S.estribor = { lots: E.lots, social: E.social, sfront: E.sfront, pools: E.pools, oasis: E.oasis, camino: E.camino, laguna: E.laguna, kiosko: E.kiosko, m11: E.m11, parq: E.parq, parque: E.parque, casa: E.casa };
     for (const n of E.notes) S.notes.push('estribor: ' + n);
     console.log(`Estribor: ${E.lots.length} solares con casa (${E.casas} volúmenes), ${E.quitados} casas de relleno quitadas`);
     // ?en= de la piscina del Área Social y del parque: en la calle más cercana
-    for (const [keys, f] of [[['areasocialestribor', 'piscinaestribor'], E.social], [['parqueoasis', 'oasisestribor'], E.oasis]]) {
+    for (const [keys, f] of [[['areasocialestribor', 'piscinaestribor'], E.social], [['areaverdeestribor'], E.oasis], [['parqueoasis', 'oasisestribor'], E.parque.p]]) {
       const [cx, cz] = cen2(f), q = nearRoad(cx, cz, null, 200);
       if (q) for (const k of keys) S.spots[k] = { x: r1(q.px), z: r1(q.pz) };
     }

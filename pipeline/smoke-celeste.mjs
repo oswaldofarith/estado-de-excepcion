@@ -42,7 +42,7 @@ console.log('edificios en la zona', buildings.length);
 // los ?en= que tienen que existir (los de lugares que OSM no trae se avisan, no fallan)
 const KEYS = { plazabatan: 'plazabatan', batantown: 'batantown', colmenor: 'colegiomenor', buijo: 'buijo', riocentro: 'riocentroplaza', santuario: 'santuario', schEntrada: 'entradaschoenstatt', bicentenario: 'bicentenario', magno: 'parquemagno',
   plazaceleste: 'plazaceleste', piazza: 'piazzaceleste', plazamia: 'plazamia', humboldt: 'humboldtsamborondon', porto: 'portoceleste', estribor: 'estribor',
-  clubbabor: 'clubbabor', isla: 'islaceleste', estsocial: 'areasocialestribor', oasis: 'parqueoasis', viasamborondon: 'viasamborondon', ciudadceleste: 'ciudadceleste', elbatan: 'elbatan', tercerredondel: 'tercerredondel' };
+  clubbabor: 'clubbabor', isla: 'islaceleste', estsocial: 'areasocialestribor', oasis: 'parqueoasis', casaoasis: 'casaoasis', areaverde: 'areaverdeestribor', viasamborondon: 'viasamborondon', ciudadceleste: 'ciudadceleste', elbatan: 'elbatan', tercerredondel: 'tercerredondel' };
 const has = (k) => S[k] || (S.gates || []).some((g) => g.key === k) || (S.egates || []).some((g) => g.key === k) || (S.spots || {})[k];
 
 // Estribor por dentro: los solares del plano con su casa, sin casas de relleno adentro
@@ -55,9 +55,18 @@ if (S.estribor && S.lots && S.lots.estribor) {
   if (houses < E.lots.length) fail('Estribor: hay menos casas que solares', houses);
   if (fill) fail('Estribor: quedan', fill, 'casas de relleno adentro');
   if (!(E.pools || []).length) fail('Estribor: el Área Social no tiene piscinas');
-  for (const L of E.lots) if (L.length !== 8 || !L.every(Number.isFinite)) { fail('Estribor: solar mal formado', JSON.stringify(L)); break; }
-  const inS = buildings.filter((b) => inside(b.cx, b.cz, E.social) || inside(b.cx, b.cz, E.oasis));
-  if (inS.length) fail('Estribor: hay', inS.length, 'edificios dentro del Área Social o del parque Oasis');
+  for (const L of E.lots) if (![9, 14].includes(L.length) || !L.every(Number.isFinite) || L[8] > 5) { fail('Estribor: solar mal formado', JSON.stringify(L)); break; }
+  const conFach = E.lots.filter((L) => L[8] >= 0).length;
+  console.log('Estribor:', conFach, 'casas con fachada de las fotos');
+  if (conFach < E.lots.length * 0.8) fail('Estribor: pocas casas con fachada', conFach);
+  const inS = buildings.filter((b) => inside(b.cx, b.cz, E.social) || inside(b.cx, b.cz, E.oasis) || (E.parque && inside(b.cx, b.cz, E.parque.p)) || (E.casa && inside(b.cx, b.cz, E.casa.p)));
+  if (inS.length) fail('Estribor: hay', inS.length, 'edificios dentro del Área Social, el área verde, el Parque Oasis o la casa de al lado');
+  if (!E.parque || !E.parque.palmas || E.parque.palmas.length < 20 || !E.parque.ficus.length || !E.parque.olivos.length || !E.parque.guay.length) fail('Estribor: el Parque Oasis no trae sus árboles');
+  if (!E.casa || !E.casa.o || !E.casa.o.every(Number.isFinite)) fail('Estribor: falta la casa junto al Oasis');
+  const F = S.fach || [];
+  console.log('Ciudad Celeste:', F.length / 7, 'casas de relleno con fachada de las fotos');
+  if (F.length % 7 || F.length / 7 < 400 || !F.every(Number.isFinite)) fail('Ciudad Celeste: las fachadas vienen mal o son muy pocas', F.length / 7);
+  for (let i = 6; i < F.length; i += 7) if (F[i] < 0 || F[i] > 5) { fail('Ciudad Celeste: modelo de fachada fuera de rango', F[i]); break; }
 } else if (S.lots && S.lots.estribor) fail('places.celeste no trae estribor (los solares del plano)');
 
 for (const low of [false, true]) {

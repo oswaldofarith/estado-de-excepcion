@@ -1804,6 +1804,46 @@ places.celeste = celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRi
   C.etapas = celesteWalls.etapas.map((e) => ({ ...e, gm: gm[e.key] }));
   C.egates = celesteWalls.gates; C.espots = celesteWalls.spots;
   C.notes.push(...celesteWalls.notes);
+  // las fachadas de Ciudad Celeste (los seis modelos de las fotos que mandó Oswaldo) en las casas de relleno de las
+  // etapas: cada casa de una o dos plantas lleva el frente hacia la calle más cercana y un modelo al azar
+  // [frente A (x, z), frente B (x, z), fondo con signo, alto, modelo], de siete en siete (Estribor va en sus solares)
+  C.fach = [];
+  for (const E of celesteRings({ ways, wayRing })) {
+    if (E.key === 'estribor') continue;
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const [x, z] of E.ring) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
+    const segs = roadSegs.filter((r) => !r.bridge && Math.max(r.a[0], r.b[0]) > x0 - 40 && Math.min(r.a[0], r.b[0]) < x1 + 40 && Math.max(r.a[1], r.b[1]) > z0 - 40 && Math.min(r.a[1], r.b[1]) < z1 + 40);
+    const roadD = (x, z) => {
+      let m = Infinity;
+      for (const r of segs) {
+        const dx = r.b[0] - r.a[0], dz = r.b[1] - r.a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - r.a[0]) * dx + (z - r.a[1]) * dz) / L2));
+        m = Math.min(m, Math.hypot(x - r.a[0] - dx * t, z - r.a[1] - dz * t) - r.w / 2);
+      }
+      return m;
+    };
+    for (let cx = Math.floor(x0 / CHUNK); cx <= Math.floor(x1 / CHUNK); cx++) for (let cz = Math.floor(z0 / CHUNK); cz <= Math.floor(z1 / CHUNK); cz++) {
+      const c = chunks.get(`${cx}_${cz}`);
+      if (!c) continue;
+      for (const b of c.buildings) {
+        if (b.g !== 1 || b.h > 7.6 || b.p.length !== 8 || b.s) continue;
+        const Q = [[b.p[0], b.p[1]], [b.p[2], b.p[3]], [b.p[4], b.p[5]], [b.p[6], b.p[7]]];
+        const mx = (Q[0][0] + Q[2][0]) / 2, mz = (Q[0][1] + Q[2][1]) / 2;
+        if (!pointInRing(mx, mz, E.ring)) continue;
+        let fi = 0, fd = Infinity;
+        for (let k = 0; k < 4; k++) { const d = roadD((Q[k][0] + Q[(k + 1) % 4][0]) / 2, (Q[k][1] + Q[(k + 1) % 4][1]) / 2); if (d < fd) { fd = d; fi = k; } }
+        if (fd > 14) continue;
+        const A = Q[fi], B = Q[(fi + 1) % 4], W = Math.hypot(B[0] - A[0], B[1] - A[1]);
+        if (W < 5.5) continue;
+        let nx = -(B[1] - A[1]) / W, nz = (B[0] - A[0]) / W, sg = 1;
+        if ((mx - A[0]) * nx + (mz - A[1]) * nz < 0) { nx = -nx; nz = -nz; sg = -1; }
+        let D = 0;
+        for (const [x, z] of Q) D = Math.max(D, (x - A[0]) * nx + (z - A[1]) * nz);
+        const hs = Math.sin(mx * 12.9898 + mz * 78.233) * 43758.5453;
+        C.fach.push(A[0], A[1], B[0], B[1], r1(D * sg), b.h, Math.floor((hs - Math.floor(hs)) * 6));
+      }
+    }
+  }
+  console.log(`Ciudad Celeste: ${C.fach.length / 7} casas con fachada de las fotos`);
   console.log(`Ciudad Celeste: ${C.etapas.length} etapas con muro (${celesteWalls.wallLen} m), ${C.egates.length} entradas: ${C.egates.map((g) => g.key + (g.via ? '>' + g.via : g.lane != null ? '~' : '')).join(', ')}`);
 }
 console.log('Celeste:', Object.keys(places.celeste).filter((k) => Array.isArray(places.celeste[k]) && !['hide', 'notes', 'aprox', 'gates'].includes(k)).join(','), 'tapados', places.celeste.hide.length, 'portadas', places.celeste.gates.map((g) => g.key), 'aprox', places.celeste.aprox, places.celeste.notes);

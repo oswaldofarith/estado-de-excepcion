@@ -19,7 +19,7 @@ const BRICK = '#9a4f3a', GREEN = '#3f7a55', TILE = '#b5583a', BLUE = '#1f5aa6', 
 const _c = new THREE.Color();
 
 // un polígono plano (convexo) con sus dos caras
-function face(b, P, col) {
+export function face(b, P, col) {
   const [a, p1, p2] = P;
   const ux = p1[0] - a[0], uy = p1[1] - a[1], uz = p1[2] - a[2], vx = p2[0] - a[0], vy = p2[1] - a[1], vz = p2[2] - a[2];
   let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;

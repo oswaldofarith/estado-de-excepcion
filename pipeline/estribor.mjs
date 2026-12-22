@@ -1,6 +1,6 @@
 // Estribor (Isla Celeste) por dentro, desde el plano de lotización de la urbanización (pipeline/estribor-plano.json):
-// los solares con sus casas, el Área Social con su edificio y las piscinas, el parque Oasis que baja hacia el río y
-// los parqueaderos junto al parque. Lo llama celeste.mjs con el contorno de Estribor que trae OpenStreetMap.
+// los solares con sus casas, el Área Social con su edificio y las piscinas, el área verde que baja hacia el río con
+// los parqueaderos, y el Parque Oasis con la casa de al lado (pipeline/estribor-oasis.json, desde la foto aérea). Lo llama celeste.mjs con el contorno de Estribor que trae OpenStreetMap.
 //
 // OSM tiene las calles y las piscinas, pero ninguna casa: el relleno de build-chunks pone casas genéricas a lo largo
 // de las calles. Aquí se quitan y en cada solar del plano va una casa de uno de cuatro tipos (diseño propio del juego,
@@ -69,18 +69,41 @@ export function estribor({ ring, babor, chunks, roadSegs, pointInRing, r1, flat,
   { const l = Math.hypot(ar, ai); out.sfront = [r1(-ai / l * 100) / 100, r1(ar / l * 100) / 100]; }
   // las piscinas de OSM que caen en el Área Social
   out.pools = water.filter((w) => { let x = 0, z = 0; const n = w.p.length / 2; for (let i = 0; i < w.p.length; i += 2) { x += w.p[i] / n; z += w.p[i + 1] / n; } return n < 200 && pointInRing(x, z, social); }).map((w) => w.p);
-  // el parque Oasis va pintado de parque en el mapa y en el suelo
-  {
-    let cx = 0, cz = 0; for (const [x, z] of oasis) { cx += x / oasis.length; cz += z / oasis.length; }
-    const fp = flat(oasis), main = `${Math.floor(cx / CHUNK)}_${Math.floor(cz / CHUNK)}`;
+  // cada zona verde va pintada de parque en el mapa y en el suelo
+  const parkArea = (poly, name) => {
+    let cx = 0, cz = 0; for (const [x, z] of poly) { cx += x / poly.length; cz += z / poly.length; }
+    const fp = flat(poly), main = `${Math.floor(cx / CHUNK)}_${Math.floor(cz / CHUNK)}`;
     let ox0 = Infinity, oz0 = Infinity, ox1 = -Infinity, oz1 = -Infinity;
-    for (const [x, z] of oasis) { ox0 = Math.min(ox0, x); ox1 = Math.max(ox1, x); oz0 = Math.min(oz0, z); oz1 = Math.max(oz1, z); }
+    for (const [x, z] of poly) { ox0 = Math.min(ox0, x); ox1 = Math.max(ox1, x); oz0 = Math.min(oz0, z); oz1 = Math.max(oz1, z); }
     for (let i = Math.floor(ox0 / CHUNK); i <= Math.floor(ox1 / CHUNK); i++) for (let j = Math.floor(oz0 / CHUNK); j <= Math.floor(oz1 / CHUNK); j++) {
       const k = `${i}_${j}`;
       if (!chunks.has(k)) chunks.set(k, { roads: [], buildings: [], areas: [], trees: [] });
-      chunks.get(k).areas.push({ k: 'park', p: fp, n: 'Parque Oasis', o: 2, m: k === main ? 1 : undefined });
+      chunks.get(k).areas.push({ k: 'park', p: fp, n: name, o: 2, m: k === main ? 1 : undefined });
     }
-  }
+  };
+  // la mancha verde del norte del plano: antes se tomó por el Oasis; queda como área verde junto al río
+  parkArea(oasis, 'Área verde de Estribor');
+
+  // ---------- el Parque Oasis, desde la foto aérea (pipeline/estribor-oasis.json) ----------
+  // entre el parterre de los ficus y el malecón, al sur de Estribor; y la casa de los dos solares de al lado
+  const OA = JSON.parse(readFileSync(new URL('./estribor-oasis.json', import.meta.url), 'utf8'));
+  const Wp = ([px, py]) => [OA.xf.x0 + OA.xf.k * px, OA.xf.z0 + OA.xf.k * py];
+  const pts = (a) => flat(a.map((q) => Wp(q).map(r1)));
+  const parque = OA.parque.map(Wp);
+  parkArea(parque, 'Parque Oasis');
+  const G = OA.glorieta;
+  out.parque = {
+    p: flat(parque.map((q) => q.map(r1))), sen: OA.senderos.map(pts), jard: pts(OA.jardineras), juegos: Wp(OA.juegos).map(r1),
+    glo: [...Wp(G.c).map(r1), G.a, G.L, G.D], palmas: pts(OA.palmas), olivos: pts(OA.olivos), ficus: pts(OA.ficus), parq: pts(OA.parqueos),
+    guay: OA.guayacanes.flatMap(([px, py, f]) => [...Wp([px, py]).map(r1), f]),
+  };
+  // la casa: o es el filo del frente del techo, u va a lo largo del frente (hacia el garaje, al este), v hacia el fondo
+  const [hox, hoz] = Wp(OA.casa.o), [hux, huz] = OA.casa.u, hvx = -huz, hvz = hux;
+  const HF = (u, v) => [hox + hux * u + hvx * v, hoz + huz * u + hvz * v];
+  const casa = [HF(-8.6, -2), HF(6.8, -2), HF(6.8, 35.2), HF(-8.6, 35.2)];
+  out.casa = { o: [r1(hox), r1(hoz)], u: [hux, huz], p: flat(casa.map((q) => q.map(r1))) };
+  const ficusP = OA.ficus.map(Wp);
+  const nearFicus = (x, z) => ficusP.some(([fx, fz]) => Math.hypot(x - fx, z - fz) < 7);
 
   // la franja entre el muro de Estribor y la orilla de la isla es el malecón: ahí tampoco van casas
   const edgeD = (x, z, r) => {
@@ -103,7 +126,7 @@ export function estribor({ ring, babor, chunks, roadSegs, pointInRing, r1, flat,
       let x = 0, z = 0; const n = b.p.length / 2;
       for (let i = 0; i < b.p.length; i += 2) { x += b.p[i]; z += b.p[i + 1]; }
       x /= n; z /= n;
-      return !(inRing(x, z) || pointInRing(x, z, oasis) || shore(x, z));
+      return !(inRing(x, z) || pointInRing(x, z, oasis) || pointInRing(x, z, parque) || pointInRing(x, z, casa) || shore(x, z));
     });
     out.quitados += c.buildings.length - keep.length;
     c.buildings = keep;
@@ -144,28 +167,33 @@ export function estribor({ ring, babor, chunks, roadSegs, pointInRing, r1, flat,
     // la entrada del carro: del lado del garaje (B), del ala (D) o al azar; dl = 1 si va del lado de u pequeño
     let dl = hash(i, 4) < 0.5 ? 1 : 0;
     let parts;
-    if (t === 0) parts = [[rect(sm, Wd - sm, sf, sf + back), two]];
+    let mv;
+    if (t === 0) parts = [[rect(...(mv = [sm, Wd - sm, sf, sf + back])), two]];
     else if (t === 1) {
       // el garaje adelante a un lado (losa plana) y la casa detrás, más alta
       const gw = Math.min(3.6, (Wd - 2 * sm) * 0.48), s = hash(i, 3) < 0.5;
       const gu0 = s ? sm : Wd - sm - gw;
       dl = s ? 1 : 0;
-      parts = [[rect(gu0, gu0 + gw, sf - 1, sf + 5), one], [rect(sm, Wd - sm, sf + 5, sf + Math.max(back, 11)), two]];
-    } else if (t === 2) parts = [[rect(sm, Wd - sm, sf, sf + Math.min(back, 13)), one + 0.4]];
+      parts = [[rect(gu0, gu0 + gw, sf - 1, sf + 5), one], [rect(...(mv = [sm, Wd - sm, sf + 5, sf + Math.max(back, 11)])), two]];
+    } else if (t === 2) parts = [[rect(...(mv = [sm, Wd - sm, sf, sf + Math.min(back, 13)])), one + 0.4]];
     else {
       const s = hash(i, 3) < 0.5, cut = Wd * 0.6;
       const main = s ? [sm + 0.5, cut] : [Wd - cut, Wd - sm - 0.5];
       const wing = s ? [cut, Wd - sm - 0.5] : [sm + 0.5, Wd - cut];
       dl = s ? 0 : 1;
-      parts = [[rect(main[0], main[1], sf + 1, sf + Math.min(back, 15)), two], [rect(wing[0], wing[1], sf + 3, sf + Math.min(back, 11)), one]];
+      parts = [[rect(...(mv = [main[0], main[1], sf + 1, sf + Math.min(back, 15)])), two], [rect(wing[0], wing[1], sf + 3, sf + Math.min(back, 11)), one]];
     }
     // cada pieza tiene que quedar dentro de Estribor y fuera de la calle
-    const ok = (r) => r.every(([x, z]) => inRing(x, z) && roadD(x, z) > 0.8);
+    const ok = (r) => r.every(([x, z]) => inRing(x, z) && roadD(x, z) > 0.8 && !pointInRing(x, z, parque) && !pointInRing(x, z, casa));
     if (!ok(parts[0][0])) return;
+    if ([...casa, HF(-1, 16)].some(([x, z]) => pointInRing(x, z, parts[0][0]))) return;
+    const n0 = parts.length;
     parts = parts.filter((p) => ok(p[0]));
+    // la fachada (uno de los seis modelos de Ciudad Celeste) va en el volumen principal: [modelo, u0, u1, v0, v1, alto]
+    const mh = t === 2 ? one + 0.4 : two, fach = parts.length === n0 ? [Math.floor(hash(i, 6) * 6), ...mv.map(r1), r1(mh)] : [-1];
     for (const [r, hh] of parts) pieces.push([r, hh, col]);
     // [frente A (x, z), frente B (x, z), fondo con signo (+: el fondo va a la izquierda de A→B), tipo, retiro, entrada]
-    out.lots.push([r1(A[0]), r1(A[1]), r1(B[0]), r1(B[1]), r1(D * sg), t, r1(sf), dl]);
+    out.lots.push([r1(A[0]), r1(A[1]), r1(B[0]), r1(B[1]), r1(D * sg), t, r1(sf), dl, ...fach]);
   });
 
   // árboles del relleno que caerían dentro de una casa
@@ -177,12 +205,14 @@ export function estribor({ ring, babor, chunks, roadSegs, pointInRing, r1, flat,
     tree.add(c);
     out.casas++;
   }
+  // (y los del Parque Oasis, la casa y el parterre, que llevan sus propios árboles)
+  for (const [x, z] of [...parque, ...casa, ...ficusP]) tree.add(getChunk(x, z));
   for (const c of tree) {
     if (!c.trees || !c.trees.length) continue;
     const keep = [];
     for (let i = 0; i < c.trees.length; i += 2) {
       const x = c.trees[i], z = c.trees[i + 1];
-      if (!pieces.some(([r]) => pointInRing(x, z, r))) keep.push(x, z);
+      if (!pieces.some(([r]) => pointInRing(x, z, r)) && !pointInRing(x, z, parque) && !pointInRing(x, z, casa) && !nearFicus(x, z)) keep.push(x, z);
     }
     c.trees = keep;
   }
