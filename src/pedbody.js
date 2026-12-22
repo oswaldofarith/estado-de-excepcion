@@ -239,7 +239,7 @@ export function pedAccessories() {
       add(box, Mx(0, 1.28, 0, 0.03, 0.08, 0.03), DK);
     }),
     // falda o la parte de abajo del vestido
-    skirt: pieces((add) => add(new THREE.CylinderGeometry(0.205, 0.285, 0.46, 10), Mx(0, 0.8, 0, 1, 1, 1))),
+    skirt: pieces((add) => add(new THREE.CylinderGeometry(0.19, 0.29, 0.37, 12), Mx(0.01, 0.735, 0, 0.86, 1, 1))), // nace por dentro de la blusa
     // ---- vestimenta indígena de la Sierra (mercados)
     // sombrero de paño: copa redondeada, ala corta y cinta
     felt: pieces((add) => {
@@ -259,8 +259,8 @@ export function pedAccessories() {
     }),
     // falda larga hasta la pantorrilla
     longskirt: pieces((add) => {
-      add(new THREE.CylinderGeometry(0.205, 0.315, 0.86, 12), Mx(0, 0.6, 0, 1, 1, 1));
-      add(new THREE.CylinderGeometry(0.318, 0.32, 0.035, 12, 1, true), Mx(0, 0.2, 0, 1, 1, 1), '#7a4f9a'); // ribete
+      add(new THREE.CylinderGeometry(0.19, 0.32, 0.75, 12), Mx(0.01, 0.545, 0, 0.88, 1, 1));
+      add(new THREE.CylinderGeometry(0.318, 0.322, 0.035, 12, 1, true), Mx(0.01, 0.2, 0, 0.88, 1, 1), '#7a4f9a'); // ribete
     }),
     // chal o rebozo sobre los hombros y la parte de arriba de los brazos (un manto que baja desde el cuello)
     shawl: pieces((add) => {
