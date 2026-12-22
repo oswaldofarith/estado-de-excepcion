@@ -1,4 +1,4 @@
-// Horizonte para la cámara baja (vista detrás del hombro): cielo con degradado, sol, nubes y estrellas;
+// Horizonte para la cámara baja (vista detrás del hombro): cielo con degradado, sol, nubes, luna y luceros;
 // las torres de toda la ciudad como siluetas lejanas (data/farcity.json, pipeline/build-farcity.mjs) y
 // los cerros más allá de lo que alcanza el fondo de world.js. Con la cámara de arriba no se ve nada de esto.
 //
@@ -78,11 +78,21 @@ void main() {
     col = mix(col, cc, c);
   }
 #endif
-  // estrellas de noche (pocas: la ciudad ilumina el cielo)
-  if (uNight > 0.3 && h > 0.05) {
-    vec2 g = floor(d.xz / (h + 0.3) * 260.0);
-    float st = step(0.9965, h21(g)) * smoothstep(0.05, 0.4, h) * (uNight - 0.3) * 1.4;
-    col += vec3(st);
+  // de noche: con la luz de la ciudad no se ven estrellas; solo la luna (frente al sol) y un par de luceros
+  if (uNight > 0.3) {
+    float nk = (uNight - 0.3) * 1.43;
+    vec3 md = normalize(-uSunDir);
+    if (md.y > -0.02) {
+      float mr = distance(d, md);
+      float disk = smoothstep(0.0125, 0.0105, mr);
+      float spots = 0.82 + 0.18 * noise((d.xz - md.xz) * 520.0);
+      col = mix(col, vec3(0.93, 0.92, 0.84) * spots, disk * nk);
+      col += vec3(0.5, 0.52, 0.55) * exp(-mr * 22.0) * 0.16 * nk; // halo en la bruma
+    }
+    // luceros: puntos fijos, uno bajo al oeste y otro más alto
+    float l1 = smoothstep(0.0026, 0.0008, distance(d, normalize(vec3(-0.78, 0.24, 0.58))));
+    float l2 = smoothstep(0.0021, 0.0006, distance(d, normalize(vec3(0.42, 0.62, -0.66))));
+    col += vec3(1.0, 0.97, 0.88) * (l1 * 0.95 + l2 * 0.7) * nk * smoothstep(0.02, 0.1, h);
   }
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>

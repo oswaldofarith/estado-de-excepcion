@@ -65,6 +65,7 @@ const POOL_WET_V = /* glsl */ `
 varying vec3 vGyeWP;
 `;
 const POOL_WET_F = /* glsl */ `
+uniform float uPoolNear;
 uniform float uWet;
 uniform float uRain;
 uniform float uWetT;
@@ -81,6 +82,15 @@ const POOL_WET_APPLY = /* glsl */ `
 {
   float ta = diffuseColor.a / max(opacity, 1e-3);
   vec3 lit = diffuseColor.rgb * ta;
+  // cerca de la cámara la luz del piso la pinta el propio piso (noche.js: luz de los postes), así el
+  // charco no tapa los pies de la gente ni lo que está parado encima; aquí solo se apaga el cuadro
+  if (uPoolNear > 0.0) {
+    vec2 gyeUx = dFdx(vMapUv), gyeUy = dFdy(vMapUv);
+    float gyeDu = max(length(gyeUx), length(gyeUy));
+    float gyeDp = max(length(dFdx(vGyeWP.xz)), length(dFdy(vGyeWP.xz)));
+    float gyeSize = gyeDp / max(gyeDu, 1e-6); // ancho del cuadro en metros
+    if (gyeSize > 4.5 && vGyeWP.y < cameraPosition.y + 2.0) lit *= smoothstep(uPoolNear - 8.0, uPoolNear, distance(vGyeWP.xz, cameraPosition.xz));
+  }
   if (uWet > 0.01) {
     vec2 P = vGyeWP.xz;
     vec2 dPx = dFdx(P), dPy = dFdy(P), dUx = dFdx(vMapUv), dUy = dFdy(vMapUv);
@@ -116,9 +126,11 @@ const POOL_WET_APPLY = /* glsl */ `
   diffuseColor = vec4(lit, opacity);
 }
 `;
+export const POOL_NEAR = { value: 0 };
 export function wetPool(m, key) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, WET);
+    sh.uniforms.uPoolNear = POOL_NEAR;
     sh.vertexShader = POOL_WET_V + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
 #ifdef USE_INSTANCING
   vGyeWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
@@ -129,7 +141,7 @@ export function wetPool(m, key) {
   };
   m.customProgramCacheKey = () => key;
 }
-wetPool(poolMat, 'gye-pool-wet-1');
+wetPool(poolMat, 'gye-pool-wet-2');
 
 // Faros: con la calle mojada el haz brilla más, y detrás de cada carro (u entre 2 y 3, ver beamGeo de
 // carmodels.js y actors.js) aparece el reflejo rojo de las luces de freno. Los haces viejos (u de 0 a 1) no cambian.

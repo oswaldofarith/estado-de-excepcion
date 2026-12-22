@@ -17,15 +17,14 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
+  // vista baja detrás del hombro: los pies junto a un poste, la luna y la calle mojada
+  { key: 'baja-noche-seco', q: 'en=seminario&hora=21&lluvia=no&vista=baja', tel: true },
+  { key: 'baja-noche-mojado', q: 'en=seminario&hora=21&lluvia=mojado&vista=baja', tel: true },
+  { key: 'baja-bares-noche', q: 'en=-287,-314&hora=21&lluvia=no&vista=baja' },
   { key: 'centro-noche-seco', q: 'en=seminario&hora=20.5&lluvia=no', tel: true },
-  { key: 'centro-noche-aguacero', q: 'en=seminario&hora=20.5&lluvia=si', tel: true },
-  { key: 'centro-tarde-aguacero', q: 'en=seminario&hora=15&lluvia=si' },
-  { key: 'bares-noche-mojado', q: 'en=-287,-314&hora=21&lluvia=mojado', tel: true },
-  { key: 'atardecer', q: 'en=seminario&hora=17.6&lluvia=no' },
-  { key: 'puente-5-de-junio', q: 'en=-1700,-640&hora=21&lluvia=no', tel: true },
-  { key: 'puente-unidad-mojado', q: 'en=650,-4088&hora=21.5&lluvia=mojado' },
-  { key: 'guacamayo-noche', q: 'en=guacamayo&hora=20.5&lluvia=no', tel: true },
-  { key: 'alborada-noche', q: 'en=-1819,-5460&hora=20&lluvia=no' },
+  { key: 'bares-noche-mojado', q: 'en=-287,-314&hora=21&lluvia=mojado' },
+  { key: 'puente-5-de-junio', q: 'en=-1700,-640&hora=21&lluvia=no' },
+  { key: 'guacamayo-noche', q: 'en=guacamayo&hora=20.5&lluvia=no' },
 ];
 
 for (const size of sizes) {
@@ -52,7 +51,7 @@ for (const size of sizes) {
           if (o.material === g.noche.neonMat && o.geometry.index) signs += o.geometry.index.count / 6;
           if (o.material === g.noche.streakMat) streaks += o.geometry.instanceCount;
         });
-        return { calls: r.render.calls, triangles: r.render.triangles, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', clima: g.lluvia.label, lluvia: +g.lluvia.rain.toFixed(2), mojado: +g.lluvia.wet.toFixed(2), letreros: signs, reflejosAgua: streaks };
+        return { calls: r.render.calls, triangles: r.render.triangles, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', clima: g.lluvia.label, lluvia: +g.lluvia.rain.toFixed(2), mojado: +g.lluvia.wet.toFixed(2), letreros: signs, reflejosAgua: streaks, postesPiso: g.noche.lampList ? g.noche.lampList.length / 7 : 0, postesCerca: g.noche.lampN || 0, distPiso: Math.round(g.noche.lampNear || 0) };
       });
       const file = `${prefix}${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}` });

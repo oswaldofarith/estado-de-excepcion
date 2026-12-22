@@ -101,7 +101,7 @@ const streetLevel = new StreetLevel(scene, world, { lowSpec }); // plantas bajas
 look.initBloom();
 // aguaceros de invierno con calles mojadas (lluvia.js) y la noche con vida: neones, ventanas, puentes (noche.js)
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
-const noche = new Noche(scene, world, { tier: look.tier });
+const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
 let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)

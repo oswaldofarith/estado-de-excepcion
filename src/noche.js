@@ -7,11 +7,12 @@
 // Los letreros salen de los puntos de OpenStreetMap (discotecas y bares con su nombre; restaurantes, hoteles,
 // farmacias con un letrero genérico) y de locales al azar en los barrios; los textos genéricos son inventados.
 import * as THREE from 'three';
-import { NIGHT, WET, poolMat, glowMat, wetPool } from './fx.js';
+import { NIGHT, WET, POOL_NEAR, poolMat, glowMat, wetPool } from './fx.js';
 import { WIN } from './facades.js';
 import { WATER } from './water.js';
 import { PRIM, M } from './geom.js';
 import { nearestEdge, distToEdge } from './graph.js';
+import { pavingMaterial } from './adoquin.js';
 
 // ---------------- atlas de letreros ----------------
 const PINK = '#ff3fa4', CYAN = '#38e6ff', GREEN = '#46ff7c', RED = '#ff3b30', YELLOW = '#ffd23a', PURPLE = '#b45cff', ORANGE = '#ff8a1e', BLUE = '#3d7bff', WHITE = '#fff4e0';
@@ -233,9 +234,140 @@ function winFrac(h) {
 }
 const hashN = (x, z, s = 0) => { const v = Math.sin(x * 12.9898 + z * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
 
+
+// ---------------- luz de los postes en el piso ----------------
+// Los charcos de luz eran cuadros sumados a 25 cm del piso: tapaban los pies de la gente y la base de todo
+// lo que estuviera parado debajo. Ahora, cerca de la cámara, la luz la pinta el piso mismo (calles, veredas,
+// gradas, adoquines y la calzada de los pasos elevados) con los postes más cercanos; los cuadros solo quedan
+// a lo lejos, donde no se nota. Cada poste: centro, radio y color (con su fuerza). Con lluvia, el mismo
+// reflejo del foco corrido hacia la cámara que hacía el charco (fx.js).
+const LAMPS_MAX = 32;
+export const LAMP = {
+  uLampP: { value: Array.from({ length: LAMPS_MAX }, () => new THREE.Vector4()) },
+  uLampC: { value: Array.from({ length: LAMPS_MAX }, () => new THREE.Vector3()) },
+  uLampN: { value: 0 },
+  uLampNear: { value: 0 },
+};
+const LAMP_GLSL = /* glsl */ `
+uniform vec4 uLampP[${LAMPS_MAX}];
+uniform vec3 uLampC[${LAMPS_MAX}];
+uniform int uLampN;
+uniform float uLampNear;
+uniform float uLampNight;
+uniform float uLampWet;
+uniform float uLampRain;
+uniform float uLampT;
+varying vec3 vGyeLW;
+float gyeLH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gyeLN(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(gyeLH(i), gyeLH(i + vec2(1.0, 0.0)), f.x), mix(gyeLH(i + vec2(0.0, 1.0)), gyeLH(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+vec3 gyeLampLight(vec3 alb) {
+  if (uLampN == 0 || uLampNight < 0.02) return vec3(0.0);
+  vec2 P = vGyeLW.xz, cam = cameraPosition.xz;
+  float near = 1.0 - smoothstep(uLampNear - 8.0, uLampNear, distance(P, cam));
+  if (near <= 0.0) return vec3(0.0);
+  vec3 acc = vec3(0.0);
+  for (int i = 0; i < ${LAMPS_MAX}; i++) {
+    if (i >= uLampN) break;
+    vec4 L = uLampP[i];
+    float dy = vGyeLW.y - L.y;
+    if (dy < -1.6 || dy > 1.2) continue;
+    vec2 dv = P - L.xz;
+    float t = length(dv) / L.w;
+    if (t >= 1.0) continue;
+    // el mismo perfil que la textura del charco (fx.js: poolMat)
+    float a = 0.62 * pow(1.0 - t, 1.6);
+    vec3 c = uLampC[i] * a * (1.0 + 0.55 * uLampWet);
+    if (uLampWet > 0.01 && L.w > 3.2) {
+      float rad = L.w, hl = rad * 1.2;
+      float hc = max(4.0, cameraPosition.y - L.y);
+      vec2 ax = L.xz - cam; float al = length(ax); ax = al > 0.01 ? ax / al : vec2(0.0, 1.0);
+      vec2 R = cam + (L.xz - cam) * hc / (hc + hl);
+      vec2 d = P - R;
+      float sa = dot(d, ax), sb = dot(d, vec2(-ax.y, ax.x));
+      float SL = rad * 0.55, SW = 0.22 + rad * 0.05;
+      float ripple = 0.55 + 0.45 * gyeLN(vec2(sb * 1.5, sa * 2.2 - uLampT * (1.5 + 3.0 * uLampRain)));
+      float st = exp(-sa * sa / (SL * SL) - sb * sb / (SW * SW)) * ripple * smoothstep(1.0, 0.72, t);
+      vec3 tint = uLampC[i] / max(max(uLampC[i].r, uLampC[i].g), max(uLampC[i].b, 1e-3));
+      c += tint * st * uLampWet * 1.6 * max(max(uLampC[i].r, uLampC[i].g), uLampC[i].b);
+    }
+    acc += c;
+  }
+  // como el charco de antes (que se sumaba encima), con un poco del color del piso para que no se vea lavado
+  return acc * uLampNight * near * (0.55 + 0.9 * alb);
+}
+`;
+const LBASE_KEY = THREE.Material.prototype.customProgramCacheKey;
+export function patchLamps(m) {
+  if (!m || m.__gyeLamps) return;
+  m.__gyeLamps = true;
+  const prev = m.onBeforeCompile;
+  const prevKey = m.customProgramCacheKey !== LBASE_KEY ? m.customProgramCacheKey.bind(m) : () => prev.toString();
+  m.onBeforeCompile = (sh, r) => {
+    prev.call(m, sh, r);
+    if (!sh.fragmentShader.includes('#include <opaque_fragment>')) return;
+    Object.assign(sh.uniforms, LAMP);
+    sh.uniforms.uLampNight = NIGHT;
+    sh.uniforms.uLampWet = WET.uWet;
+    sh.uniforms.uLampRain = WET.uRain;
+    sh.uniforms.uLampT = WET.uWetT;
+    sh.vertexShader = 'varying vec3 vGyeLW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+#ifdef USE_INSTANCING
+  vGyeLW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+#else
+  vGyeLW = (modelMatrix * vec4(transformed, 1.0)).xyz;
+#endif`);
+    sh.fragmentShader = LAMP_GLSL + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += gyeLampLight(diffuseColor.rgb);\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => prevKey() + '|gye-lamps-1';
+  m.needsUpdate = true;
+}
+const POOL_TINT = [1, 0.91, 0.77]; // color de la textura del charco
+// saca los postes de una malla de charcos: cuadros de 4 vértices seguidos (Builder) o instancias (poolGeo)
+function lampsOf(o, strength) {
+  const out = [];
+  o.updateWorldMatrix(true, false);
+  const mw = o.matrixWorld.elements;
+  const put = (x, y, z, r, cr, cg, cb) => {
+    if (r < 2.4) return; // los cuadritos junto al foco no son charcos del piso
+    const wx = mw[0] * x + mw[4] * y + mw[8] * z + mw[12], wy = mw[1] * x + mw[5] * y + mw[9] * z + mw[13], wz = mw[2] * x + mw[6] * y + mw[10] * z + mw[14];
+    out.push(wx, wy, wz, r, cr * POOL_TINT[0] * strength, cg * POOL_TINT[1] * strength, cb * POOL_TINT[2] * strength);
+  };
+  if (o.isInstancedMesh) {
+    const e = o.instanceMatrix.array, ic = o.instanceColor ? o.instanceColor.array : null;
+    for (let i = 0; i < o.count; i++) {
+      const k = i * 16, sx = Math.hypot(e[k], e[k + 1], e[k + 2]), sz = Math.hypot(e[k + 8], e[k + 9], e[k + 10]);
+      put(e[k + 12], e[k + 13], e[k + 14], Math.max(sx, sz) / 2, ic ? ic[i * 3] : 1, ic ? ic[i * 3 + 1] : 1, ic ? ic[i * 3 + 2] : 1);
+    }
+    return out;
+  }
+  const g = o.geometry, pa = g && g.attributes.position;
+  if (!pa) return out;
+  const p = pa.array, ca = g.attributes.color ? g.attributes.color.array : null;
+  for (let v = 0; v + 3 < pa.count; v += 4) {
+    let x = 0, y = 0, z = 0, minx = Infinity, maxx = -Infinity, minz = Infinity, maxz = -Infinity;
+    for (let j = 0; j < 4; j++) {
+      const q = (v + j) * 3; x += p[q]; y += p[q + 1]; z += p[q + 2];
+      minx = Math.min(minx, p[q]); maxx = Math.max(maxx, p[q]); minz = Math.min(minz, p[q + 2]); maxz = Math.max(maxz, p[q + 2]);
+    }
+    if (Math.abs(p[v * 3 + 1] - p[v * 3 + 4]) > 0.5) continue; // no está echado en el piso
+    const r = (Math.max(maxx - minx, maxz - minz) + Math.min(maxx - minx, maxz - minz)) / 4;
+    put(x / 4, y / 4, z / 4, r, ca ? ca[v * 3] : 1, ca ? ca[v * 3 + 1] : 1, ca ? ca[v * 3 + 2] : 1);
+  }
+  return out;
+}
+
 export class Noche {
-  constructor(scene, world, { tier = 1 } = {}) {
-    this.scene = scene; this.world = world; this.tier = tier;
+  constructor(scene, world, { tier = 1, camera = null } = {}) {
+    this.scene = scene; this.world = world; this.tier = tier; this.camera = camera;
+    // luz de los postes pintada en el piso (arriba): cuántos postes a la vez según el equipo
+    this.nLamps = tier >= 2 ? 32 : tier >= 1 ? 24 : 12;
+    this.lampCache = new WeakMap(); this.lampList = null; this.scanT = 0; this.pickT = 0;
+    if (world && world.mat) for (const m of [world.mat.road, world.mat.flat, world.mat.steps]) patchLamps(m);
+    patchLamps(pavingMaterial());
     this.cap = tier >= 2 ? 26 : tier >= 1 ? 16 : 8; // letreros por chunk
     this.t = 0;
     // atlas: los genéricos primero; los nombres de discotecas y bares se agregan al leer los puntos de OSM
@@ -264,7 +396,7 @@ export class Noche {
         map: poolMat.map, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
       });
-      if (wet) wetPool(m, 'gye-neonpool-1');
+      if (wet) wetPool(m, 'gye-neonpool-2');
       return m;
     };
     this.groundMat = pm(true);
@@ -529,6 +661,53 @@ export class Noche {
     };
   }
 
+  // postes de la escena: se buscan cada 1,5 s (los chunks entran y salen); los más cercanos a la cámara
+  // van al piso, y desde esa distancia hacia afuera siguen los charcos de siempre
+  updateLamps(dt, on) {
+    if (!on || !this.camera) { LAMP.uLampN.value = 0; POOL_NEAR.value = 0; return; }
+    this.scanT -= dt;
+    if (this.scanT <= 0 || !this.lampList) {
+      this.scanT = 1.5;
+      const parts = []; let n = 0;
+      this.scene.traverse((o) => {
+        if (!o.isMesh || (o.material !== poolMat && o.material !== this.groundMat)) return;
+        let a = this.lampCache.get(o);
+        if (!a) { a = new Float32Array(lampsOf(o, o.material === poolMat ? 0.6 : 0.32)); this.lampCache.set(o, a); }
+        if (a.length) { parts.push(a); n += a.length; }
+      });
+      const all = new Float32Array(n); let k = 0;
+      for (const a of parts) { all.set(a, k); k += a.length; }
+      this.lampList = all;
+      this.pickT = 0;
+    }
+    this.pickT -= dt;
+    if (this.pickT > 0) return;
+    this.pickT = 0.12;
+    const L = this.lampList, cx = this.camera.position.x, cz = this.camera.position.z, N = this.nLamps;
+    const cand = [];
+    for (let i = 0; i < L.length; i += 7) {
+      const d = Math.hypot(L[i] - cx, L[i + 2] - cz);
+      if (d < 320) cand.push(d, i);
+    }
+    const idx = []; for (let j = 0; j < cand.length; j += 2) idx.push(j);
+    idx.sort((a, b) => cand[a] - cand[b]);
+    const m = Math.min(N, idx.length);
+    let maxR = 0;
+    for (let j = 0; j < m; j++) {
+      const i = cand[idx[j] + 1];
+      LAMP.uLampP.value[j].set(L[i], L[i + 1], L[i + 2], L[i + 3]);
+      LAMP.uLampC.value[j].set(L[i + 4], L[i + 5], L[i + 6]);
+      maxR = Math.max(maxR, L[i + 3]);
+    }
+    LAMP.uLampN.value = m;
+    // todo poste cuyo charco alcanza a entrar a esta distancia está en la lista: ahí el piso se pinta solo
+    let near = idx.length > N ? cand[idx[N]] - Math.max(maxR, 8) - 1 : 1e5;
+    near = Math.max(0, near);
+    LAMP.uLampNear.value = near;
+    this.lampN = m; this.lampNear = near;
+    POOL_NEAR.value = near > 8 ? near : 0;
+  }
+
   update(dt, daynight) {
     this.t = (this.t + dt) % 1000;
     this.neonMat.uniforms.uT.value = this.t;
@@ -541,6 +720,7 @@ export class Noche {
     this.tubeMat.opacity = n * 0.95;
     this.groundMat.visible = this.wallMat.visible = this.tubeMat.visible = this.streakMat.visible = on;
     for (const m of floodMats) m.visible = on;
+    this.updateLamps(dt, on);
     this.pruneT = (this.pruneT || 0) - dt;
     if (this.pruneT <= 0) { this.pruneT = 5; pruneFlood(this.scene); }
   }
