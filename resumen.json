@@ -1,0 +1,478 @@
+[
+  {
+    "file": "pc-llegada-noche",
+    "load_s": 33,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 191,
+    "programs": 71,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "pc-llegada-dia",
+    "load_s": 31,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 201,
+    "programs": 62,
+    "calidad": "alta",
+    "gente": 36,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "pc-mesas-noche",
+    "load_s": 27,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 250,
+    "programs": 73,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "pc-mesas-dia",
+    "load_s": 27,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 238,
+    "programs": 62,
+    "calidad": "alta",
+    "gente": 34,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "pc-arriba-noche",
+    "load_s": 24,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 261,
+    "programs": 72,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "pc-norte-noche",
+    "load_s": 27,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 270,
+    "programs": 73,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 13,
+      "terrazas": 12,
+      "mesas": 66,
+      "asientos": 208,
+      "motos": 60
+    },
+    "jugador": [
+      -1848.4,
+      -7753.7
+    ],
+    "carro": [
+      -1851.7,
+      -7755.9
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "pc-sur-noche",
+    "load_s": 25,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 239,
+    "programs": 74,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 14,
+      "mesas": 85,
+      "asientos": 266,
+      "motos": 60
+    },
+    "jugador": [
+      -1854.2,
+      -7374.5
+    ],
+    "carro": [
+      -1857.3,
+      -7377.1
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "pc-mesas-vista-baja",
+    "load_s": 39,
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 315,
+    "programs": 81,
+    "calidad": "alta",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1840.4,
+      -7610.8
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nAbre el teléfono con P",
+    "errors": []
+  },
+  {
+    "file": "tel-llegada-noche",
+    "load_s": 29,
+    "calls": 205,
+    "triangles": 1418003,
+    "geometries": 182,
+    "programs": 44,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-llegada-dia",
+    "load_s": 27,
+    "calls": 187,
+    "triangles": 1385053,
+    "geometries": 181,
+    "programs": 38,
+    "calidad": "media",
+    "gente": 36,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-mesas-noche",
+    "load_s": 23,
+    "calls": 175,
+    "triangles": 1403245,
+    "geometries": 204,
+    "programs": 45,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-mesas-dia",
+    "load_s": 23,
+    "calls": 154,
+    "triangles": 1379833,
+    "geometries": 206,
+    "programs": 38,
+    "calidad": "media",
+    "gente": 36,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-arriba-noche",
+    "load_s": 23,
+    "calls": 211,
+    "triangles": 1422276,
+    "geometries": 206,
+    "programs": 45,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-norte-noche",
+    "load_s": 23,
+    "calls": 198,
+    "triangles": 1428338,
+    "geometries": 225,
+    "programs": 46,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 13,
+      "terrazas": 12,
+      "mesas": 66,
+      "asientos": 208,
+      "motos": 60
+    },
+    "jugador": [
+      -1848.4,
+      -7753.7
+    ],
+    "carro": [
+      -1851.7,
+      -7755.9
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-sur-noche",
+    "load_s": 22,
+    "calls": 168,
+    "triangles": 1381404,
+    "geometries": 227,
+    "programs": 46,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 14,
+      "mesas": 85,
+      "asientos": 266,
+      "motos": 60
+    },
+    "jugador": [
+      -1854.2,
+      -7374.5
+    ],
+    "carro": [
+      -1857.3,
+      -7377.1
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-baja-noche",
+    "load_s": 26,
+    "calls": 166,
+    "triangles": 1277580,
+    "geometries": 160,
+    "programs": 39,
+    "calidad": "baja",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1839.8,
+      -7596.9
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  },
+  {
+    "file": "tel-mesas-vista-baja",
+    "load_s": 29,
+    "calls": 243,
+    "triangles": 1463631,
+    "geometries": 258,
+    "programs": 50,
+    "calidad": "media",
+    "gente": 94,
+    "carros": 7,
+    "locales": {
+      "locales": 18,
+      "terrazas": 15,
+      "mesas": 86,
+      "asientos": 268,
+      "motos": 60
+    },
+    "jugador": [
+      -1840.4,
+      -7610.8
+    ],
+    "carro": [
+      -1842.4,
+      -7591.2
+    ],
+    "aviso": "📱 Señora Aracely · QuéFue\nVecino, buenas tardes. ¿Está por aquí por Sauces 9?\nToca 📱 para responder",
+    "errors": []
+  }
+]
