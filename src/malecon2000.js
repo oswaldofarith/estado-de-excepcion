@@ -129,7 +129,7 @@ function makeFloorMat() {
 // devuelve trapecios [za, zb, xa0, xa1, xb0, xb1] (bordes izquierdo y derecho arriba y abajo de la franja)
 // grass = true: al revés, solo lo que cae dentro de un jardín (ahí va césped propio, porque no todos los jardines de OSM
 // salen dibujados: el de Jardines del Malecón, por ejemplo, quedaba con tierra pelada)
-let RINGS = null;
+let RINGS = null, lawnMat = null;
 const inPoly = (p, x, z) => {
   let c = false;
   for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
@@ -326,7 +326,9 @@ export class Malecon2000 {
     if (lawn.length) {
       const base = new THREE.Color('#86b56d'), c = new THREE.Color();
       const col = (x, z) => c.copy(base).multiplyScalar(0.9 + 0.1 * Math.sin(x * 0.37 + Math.cos(z * 0.29) * 2));
-      const m = this.north.mesh(strip(new Builder(), lawn, 0.066, col, false), undefined, false);
+      // con su propio corrimiento de profundidad: a ras del suelo no le gana el suelo de la ciudad (a 0)
+      lawnMat ||= new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      const m = this.north.mesh(strip(new Builder(), lawn, 0.066, col, false), lawnMat, false);
       m.receiveShadow = shadow;
       g.add(m);
     }
