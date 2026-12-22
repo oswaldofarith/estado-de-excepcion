@@ -329,7 +329,7 @@ vec3 pedColor(vec3 vc) {
   } else if (zone == 13) {
     if ((pat == 5 || pat == 10 || pat == 1) && p.y < 1.565) c = pat == 5 ? vec3(0.95) : pat == 1 ? vec3(0.95) : P5.rgb;
   }
-  return c * (zone == 9 || zone == 8 ? 1.0 : vc);
+  return c * (zone == 9 || zone == 8 ? vec3(1.0) : vc);
 }
 `;
 
