@@ -487,7 +487,8 @@ export class Admin {
     const rad = Math.max(0.5, size.length() / 2);
     const cam = this.camera, fov = (cam.fov * Math.PI) / 180;
     const fit = rad / Math.sin(Math.min(fov, fov * cam.aspect) / 2);
-    const dist = fit * 1.05;
+    // una persona sola es angosta y alta: con más aire, para que en el celular no se corte la cabeza
+    const dist = fit * (this.cur && this.cur.tab === 'ped' && !this.personBox ? 1.35 : 1.05);
     const dir = new THREE.Vector3(0.78, 0.42, 0.62).normalize();
     cam.position.copy(c).addScaledVector(dir, dist);
     cam.near = Math.max(0.02, dist / 400); cam.far = dist * 12 + rad * 4;
