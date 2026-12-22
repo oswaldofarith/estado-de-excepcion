@@ -327,7 +327,7 @@ export class Malecon2000 {
       const base = new THREE.Color('#86b56d'), c = new THREE.Color();
       const col = (x, z) => c.copy(base).multiplyScalar(0.9 + 0.1 * Math.sin(x * 0.37 + Math.cos(z * 0.29) * 2));
       // con su propio corrimiento de profundidad: a ras del suelo no le gana el suelo de la ciudad (a 0)
-      lawnMat ||= new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+      lawnMat ||= new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
       const m = this.north.mesh(strip(new Builder(), lawn, 0.066, col, false), lawnMat, false);
       m.receiveShadow = shadow;
       g.add(m);
