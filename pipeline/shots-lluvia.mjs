@@ -60,7 +60,7 @@ for (const size of sizes) {
           if (moon) {
             // la luna sale frente al sol; para la captura se pone el sol justo detrás de la cámara
             const d = g.daynight, f = new g.camera.position.constructor();
-            d.update = () => { d.apply(); g.camera.getWorldDirection(f); d.dir.set(-f.x, -(f.y + 0.2), -f.z).normalize(); };
+            d.update = () => { d.apply(); g.camera.getWorldDirection(f); d.dir.set(-f.x, -(f.y + 0.45), -f.z).normalize(); };
           }
         }, { lamp: !!spot.lamp, moon: !!spot.moon });
         await page.waitForTimeout(3000);
