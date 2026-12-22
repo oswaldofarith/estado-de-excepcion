@@ -69,7 +69,7 @@ const INSIDE = `(g, x, z) => {
   if (g.world.blocked(x, z, 0)) return 'edificio o agua';
   const S = (g.landmarks.north && g.landmarks.north.places && g.landmarks.north.places.celeste) || {};
   const pin = (r) => { let c = false; for (let i = 0, j = r.length / 2 - 1; i < r.length / 2; j = i++) { const xi = r[i * 2], zi = r[i * 2 + 1], xj = r[j * 2], zj = r[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
-  for (const [k, r] of Object.entries(S)) if (!['isla', 'islaPuente'].includes(k) && Array.isArray(r) && r.length >= 6 && typeof r[0] === 'number' && pin(r)) return 'dentro de ' + k;
+  for (const [k, r] of Object.entries(S)) if (!['isla', 'islaPuente', 'fach'].includes(k) && Array.isArray(r) && r.length >= 6 && typeof r[0] === 'number' && pin(r)) return 'dentro de ' + k;
   return '';
 }`;
 async function spawnPass(ctx, size, tel) {
@@ -180,7 +180,7 @@ for (const size of ['pc', 'tel']) {
     if (oc[0]) fs.writeFileSync(`${out}/${size}-vista-oasis.png`, await view(page, null, 1.57, 0.85, 1, [oc[0][0] + 10, 0, oc[0][1], 120]));
     if (oc[0]) fs.writeFileSync(`${out}/${size}-vista-oasis-ras.png`, await view(page, null, 1.2, 0.18, 1, [oc[0][0], 3, oc[0][1], 55]));
     if (oc[1]) {
-      fs.writeFileSync(`${out}/${size}-casaoasis-frente.png`, await view(page, null, -1.45, 0.12, 1, [oc[1][0], 4, oc[1][1] - 8, 30]));
+      fs.writeFileSync(`${out}/${size}-casaoasis-frente.png`, await view(page, null, -0.9, 0.2, 1, [oc[1][0], 4, oc[1][1] - 10, 26]));
       fs.writeFileSync(`${out}/${size}-casaoasis-esquina.png`, await view(page, null, -2.3, 0.18, 1, [oc[1][0], 4, oc[1][1] - 6, 32]));
       fs.writeFileSync(`${out}/${size}-casaoasis-parque.png`, await view(page, null, 3.14, 0.12, 1, [oc[1][0], 4, oc[1][1], 30]));
     }
@@ -190,8 +190,28 @@ for (const size of ['pc', 'tel']) {
       if (!ok) continue;
       await waitFor(page, () => window.__gye.world.pending === 0 && window.__gye.landmarks.north.sites.some((s) => s.key.startsWith('ce-fach-') && s.obj), 60000);
       await page.waitForTimeout(3000);
-      const c = await page.evaluate(() => { const p = window.__gye.player.pos; return [p.x, p.z]; });
-      fs.writeFileSync(`${out}/${size}-fachadas-${k}.png`, await view(page, null, 0.8, 0.35, 1, [c[0], 3, c[1], 70]));
+      // tres casas cercanas de modelos distintos, vistas desde la calle
+      const hs = await page.evaluate(() => {
+        const g = window.__gye, F = g.landmarks.north.places.celeste.fach, p = g.player.pos, all = [];
+        for (let i = 0; i + 6 < F.length; i += 7) {
+          const mx = (F[i] + F[i + 2]) / 2, mz = (F[i + 1] + F[i + 3]) / 2, W = Math.hypot(F[i + 2] - F[i], F[i + 3] - F[i + 1]), sg = F[i + 4] < 0 ? -1 : 1;
+          all.push({ mx, mz, nx: (-(F[i + 3] - F[i + 1]) / W) * sg, nz: ((F[i + 2] - F[i]) / W) * sg, fm: F[i + 6], d: Math.hypot(mx - p.x, mz - p.z) });
+        }
+        all.sort((a, b) => a.d - b.d);
+        const out = [], seen = new Set();
+        for (const h of all) { if (h.d > 260 || seen.has(h.fm)) continue; seen.add(h.fm); out.push(h); if (out.length === 3) break; }
+        return out;
+      });
+      for (const h of hs) {
+        const data = await page.evaluate((h) => {
+          const g = window.__gye, T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 6000);
+          cam.position.set(h.mx - h.nx * 17 + h.nz * 4, 4.5, h.mz - h.nz * 17 - h.nx * 4);
+          cam.lookAt(h.mx + h.nx * 3, 4, h.mz + h.nz * 3);
+          g.renderer.render(g.scene, cam);
+          return g.renderer.domElement.toDataURL('image/png');
+        }, h);
+        fs.writeFileSync(`${out}/${size}-fachada-${k}-modelo${h.fm}.png`, Buffer.from(data.split(',')[1], 'base64'));
+      }
     }
     const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });

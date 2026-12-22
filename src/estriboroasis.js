@@ -41,8 +41,9 @@ export function royalPalm(b, x, y, z, s = 1, r = Math.random) {
 // olivo negro: tronco corto y la copa en pisos planos, verde oscuro
 export function olivoNegro(b, x, y, z, s = 1) {
   b.addGeometry(PRIM.cyl6, M(x, y + 1.3 * s, z, 0.4 * s, 2.6 * s, 0.4 * s), '#4a3d33');
-  const tiers = [[2.4, 7.4, '#2f5a2c'], [3.6, 6.2, '#335f2e'], [4.7, 4.6, '#3a6a33'], [5.6, 2.8, '#3f7036']];
-  for (const [h, w, c] of tiers) b.addGeometry(PRIM.ico, M(x, y + h * s, z, w * s, 1.0 * s, w * s, x * 0.37), c);
+  const tiers = [[2.6, 8.4, '#2f5a2c'], [3.5, 7.6, '#335f2e'], [4.4, 6.4, '#3a6a33'], [5.2, 4.6, '#3f7036']];
+  for (const [h, w, c] of tiers) b.addGeometry(PRIM.ico, M(x, y + h * s, z, w * s, 0.55 * s, w * s, x * 0.37), c);
+  b.addGeometry(PRIM.box, M(x, y + 3.3 * s, z, 0.16 * s, 1.6 * s, 3.2 * s, x), '#4a3d33');
 }
 // guayacán: tronco torcido gris y la copa redonda; florecido, toda amarilla y con la alfombra de flores abajo
 export function guayacan(b, x, y, z, s = 1, flor = true) {
