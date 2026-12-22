@@ -177,7 +177,7 @@ export function buildUArtes(lm, bd) {
     const ax = X, az = -Z + CH, bx = X - CH, bz = -Z;
     const mx = (ax + bx) / 2, mz = (az + bz) / 2, L = Math.hypot(ax - bx, az - bz);
     const ux = (bx - ax) / L, uz = (bz - az) / L, ry = Math.atan2(-uz, ux);
-    const fx = uz, fz = -ux; // hacia afuera (noreste)
+    const fx = -uz, fz = ux; // hacia afuera (noreste)
     add(archGeo(L, 1.7, 3.9, G - 0.4, 0.8), M(mx - fx * 0.4, 0, mz - fz * 0.4, 1, 1, 1, ry), WALL);
     for (const sgn of [-1, 1]) add(PRIM.box, M(mx + ux * sgn * (L / 2 - 0.6) - fx * 0.4, G / 2 - 0.2, mz + uz * sgn * (L / 2 - 0.6) - fz * 0.4, 1.25, G - 0.4, 0.95, ry), PIER);
     add(PRIM.box, M(mx + fx * 0.05, 9.3, mz + fz * 0.05, 2.2, 3.6, 0.1, ry), DARK);
