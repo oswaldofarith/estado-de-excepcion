@@ -446,24 +446,29 @@ export class Admin {
     wrap.updateMatrixWorld(true);
     if (refit) this.fit();
   }
-  boxOf(obj) {
+  // tall: solo lo que se levanta del piso (sin pistas, patios ni parqueos), para encuadrar lo que importa
+  boxOf(obj, tall = false) {
     if (this.personBox) return this.personBox.clone();
-    const box = new THREE.Box3();
+    const box = new THREE.Box3(), b = new THREE.Box3();
+    const add = (bb, m) => { b.copy(bb).applyMatrix4(m); if (!tall || b.max.y - b.min.y > 1.5) box.union(b); };
     obj.updateMatrixWorld(true);
     obj.traverse((o) => {
       if (!o.isMesh || o.visible === false || !o.geometry) return;
       if (o.material === this.shadowMat) return;
       const g = o.geometry;
-      if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); if (o.boundingBox && !o.boundingBox.isEmpty()) box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); return; }
+      if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); if (o.boundingBox && !o.boundingBox.isEmpty()) add(o.boundingBox, o.matrixWorld); return; }
       if (!g.boundingBox) g.computeBoundingBox();
-      if (g.boundingBox && !g.boundingBox.isEmpty()) box.union(g.boundingBox.clone().applyMatrix4(o.matrixWorld));
+      if (g.boundingBox && !g.boundingBox.isEmpty()) add(g.boundingBox, o.matrixWorld);
     });
     return box;
   }
   fit() {
     if (!this.model) return;
-    const box = this.boxOf(this.model);
+    let box = this.boxOf(this.model);
     if (box.isEmpty()) return;
+    // un lugar grande con pista o patio: se encuadra lo que se levanta, si es bastante más chico que el todo
+    const tall = this.boxOf(this.model, true), all = box.getSize(new THREE.Vector3());
+    if (!tall.isEmpty()) { const ts = tall.getSize(new THREE.Vector3()); if (Math.max(ts.x, ts.z) < Math.max(all.x, all.z) * 0.6) box = tall; }
     const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     const rad = Math.max(0.5, size.length() / 2);
     const cam = this.camera, fov = (cam.fov * Math.PI) / 180;
@@ -477,7 +482,7 @@ export class Admin {
     this.controls.minDistance = rad * 0.35;
     this.controls.maxDistance = dist * 4;
     this.controls.update();
-    const fr = Math.max(size.x, size.z) * 0.85 + 1.5;
+    const fr = Math.max(all.x, all.z) * 0.6 + 1.5;
     this.floor.scale.setScalar(fr);
     this.grid.scale.setScalar(fr * 1.0);
     this.floor.position.y = -0.02; this.grid.position.y = 0.005;
@@ -544,9 +549,10 @@ export class Admin {
   // ---------- personas ----------
   buildPerson(it) {
     const V = this.view;
-    const H = 1.8 * 1.45; // de pie, del tamaño que se ven desde arriba en el juego
-    this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, H * 1.02, 0.7));
     if (it.kind) {
+      // la gente de la calle va en instancias: se encuadra a la medida de una persona de pie
+      const H = 1.8 * 1.45; // del tamaño que se ven desde arriba en el juego
+      this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, H * 1.02, 0.7));
       let s = V.seed * 9301 + it.kind.length * 49297;
       const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
       const crowd = (this.crowd = new Crowd(this.holder, 1, false));
