@@ -1,0 +1,55 @@
+name: Recorrido en busca de fallos (prueba)
+
+# Recorrido general (pipeline/shots-revision.mjs) en Chromium sin pantalla, en computadora y teléfono:
+# subir y bajar del carro, manejar, menús, noche con lluvia, ?admin, saltos ?en= y un paseo por los lugares,
+# anotando los errores de la consola. Las capturas y revision.json quedan en la rama «capturas-revision».
+on:
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: 'Partes (basico-pc,basico-tel,variantes-pc,variantes-tel,paseo); vacío = todas'
+        required: false
+        default: ''
+  push:
+    branches: [revision]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: revision-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Recorrido
+        env:
+          SOLO: ${{ github.event.inputs.solo }}
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-revision.mjs capturas
+      - name: Guardar capturas en la rama capturas-revision
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-revision
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-revision
