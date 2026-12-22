@@ -34,6 +34,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
+          node pipeline/debug-pausa.mjs || true
           node pipeline/shots-admin.mjs capturas
       - name: Menú de opciones (sigue igual)
         if: always()
