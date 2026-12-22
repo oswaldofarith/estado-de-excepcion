@@ -1,6 +1,7 @@
 // Capturas del edificio de CNEL EP en La Garzota en un Chromium sin pantalla, en computadora y teléfono: empieza en
 // ?en=cnel, comprueba que el jugador quede a la vista y el nombre del lugar, espera que se arme y toma la vista del
-// juego y vistas de cerca con una cámara aparte (frente, esquina oeste, desde arriba con el patio y de noche).
+// juego y vistas de cerca con una cámara aparte (frente, esquina oeste, desde arriba con el patio, la pileta, las
+// camionetas blancas de los costados y de noche).
 // También revisa que la Terminal Terrestre y el Estadio Modelo sigan apareciendo y que no se atraviese la pared.
 // Uso (con el juego en http://localhost:4173/): node pipeline/shots-cnel.mjs capturas
 import { chromium } from 'playwright';
@@ -26,6 +27,9 @@ const VIEWS = {
   oeste: [44, -10, 2, [26, -4, 7]],
   arriba: [-30, 70, 60, [0, 0, 0]],
   patio: [0, 6, 30, [0, -4, 0]],
+  pileta: [5, 9, 9, [0, 0, 1.5]],
+  costado: [-40, 22, 4, [-31, -4, 0.8]],
+  atras: [-22, -48, 5, [-2, -31, 0.8]],
 };
 async function shot(page, [u, v, y, [lu, lv, ly]]) {
   const data = await page.evaluate(([u, v, y, lu, lv, ly]) => {

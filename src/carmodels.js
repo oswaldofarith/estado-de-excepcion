@@ -155,6 +155,10 @@ for (const [id, name, sil, L, W, H, o, livery, tag] of SPECIAL) {
 CAR_TYPES.taxi = { ...CAR_TYPES.m_kia_soluto, taxi: true };
 // el carro del personaje principal, estacionado a su lado al empezar
 CAR_TYPES.propio = { ...CAR_TYPES.m_deepal_s05, paint: MERCURY_SILVER, own: true };
+// las camionetas blancas de las empresas (las de CNEL en La Garzota): parked.js, type 'blanca'
+for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer'].entries()) {
+  if (CAR_TYPES[id]) CAR_TYPES['blanca_p' + i] = { ...CAR_TYPES[id], paint: '#f4f4f1', group: 'blanca' };
+}
 
 // sonido del motor: tono y aspereza según el carro
 function sound(m) {

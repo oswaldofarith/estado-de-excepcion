@@ -2,10 +2,10 @@
 // cuadrado de unos 52 m de lado que llena la manzana entre el 1.er y el 2.º Pasaje 2 NE, la calle René Idrovo
 // Rosales y la Luis Mendoza Moreira. Tres pisos de muro cortina de vidrio azul en cuadrícula, columnas de concreto
 // gris claro en las cuatro esquinas, una banda alta de concreto con el letrero, techo azul que cae hacia un patio
-// central cuadrado con palmeras, un quiosco blanco y una glorieta. Adelante, sobre la René Idrovo, el anexo bajo de
+// central cuadrado con palmeras, un quiosco blanco y una pileta al centro. Adelante, sobre la René Idrovo, el anexo bajo de
 // la Agencia Garzota con su caja blanca encima, el jardín con palmeras de tronco pintado de blanco y las astas con
-// las banderas; alrededor, palmeras en fila junto a las paredes, parqueo en batería con carros y los letreros
-// amarillos de CNEL en la vereda. El letrero es solo texto (sin el logo).
+// las banderas; alrededor, unas pocas palmeras junto a las paredes, parqueo en batería (a los costados, camionetas
+// blancas de la empresa) y los letreros amarillos de CNEL en la vereda. El letrero es solo texto (sin el logo).
 // Como en north.js, se arma al acercarse y se libera al alejarse. El contorno viene de OpenStreetMap
 // («Empresa Eléctrica de Guayaquil», data/places.json → north3.electrica).
 import * as THREE from 'three';
@@ -14,6 +14,7 @@ import { glowMat, NIGHT } from './fx.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { heightAt } from './terrain.js';
 import { frame, obx, parkedCar, flag } from './oeste.js';
+import { parkSlot } from './parked.js';
 
 const TAU = Math.PI * 2;
 const _c = new THREE.Color();
@@ -35,6 +36,11 @@ function rng(seed) {
 // de alto). De noche se prenden oficinas por tramos de piso.
 const TILE_W = 5.2;
 let _glass = null;
+let _water = null;
+function waterMat() {
+  if (!_water) _water = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.72, specular: '#ffffff', shininess: 90, depthWrite: false });
+  return _water;
+}
 function glassMat() {
   if (_glass) return _glass;
   const W = 256, H = 512, COLS = 4, ROWS = 9;
@@ -143,6 +149,7 @@ export class CnelGarzota {
   make(site) {
     const f = this.f, h = this.h, A = this.A, B = this.B, r = rng(4471);
     const g = new THREE.Group(), b = new Builder(), gw = new Builder(), gl = new Builder();
+    this._wb = new Builder(); this._jet = null; // el agua de la pileta (traslúcida) y su chorro
     const box = (u, v, y, l, hh, wd, col, rot = 0) => f.box(b, u, v, y, l, hh, wd, col, rot);
     const P = (u, v, y) => { const [x, z] = f.F(u, v); return [x, y, z]; };
     const { glass: GT, top: TOP, plinth: PL, court: C, pillar: PW } = CN;
@@ -213,7 +220,7 @@ export class CnelGarzota {
         // alero con canal
         box(su * (C - 0.5), sv * (C - 0.5), CN.roofIn - 0.05, su ? 1.2 : 2 * C, 0.15, su ? 2 * C : 1.2, COL.canal);
       }
-      // piso de adoquín claro, jardineras, palmeras, el quiosco blanco y la glorieta
+      // piso de adoquín claro, jardineras, palmeras, el quiosco blanco y la pileta
       box(0, 0, 0, 2 * C - 0.2, 0.08, 2 * C - 0.2, COL.adoquin);
       for (const [u, v] of [[-6.5, -6], [6.2, 5.5], [-6, 6.5], [5.5, -7]]) {
         box(u, v, 0.08, 3.4, 0.4, 3.4, COL.bordillo);
@@ -224,15 +231,8 @@ export class CnelGarzota {
       box(7, -1.5, 0.08, 4.2, 2.7, 3, COL.caja);
       box(7, -1.5, 2.78, 4.8, 0.2, 3.6, '#dcdcd6');
       box(7 - 2.12, -1.5, 0.3, 0.05, 2, 1.1, COL.puerta);
-      // glorieta redonda con techo cónico color arena
-      {
-        const [x, z] = f.F(1, -2.5);
-        b.addGeometry(PRIM.cyl16, M(x, 0.15, z, 5.4, 0.3, 5.4), COL.bordillo);
-        for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; b.addGeometry(PRIM.cyl6, M(x + Math.cos(a) * 2.3, 1.5, z + Math.sin(a) * 2.3, 0.18, 2.6, 0.18), COL.blanco); }
-        b.addGeometry(PRIM.cone8, M(x, 3.35, z, 6.2, 1.5, 6.2), '#d8c29a');
-        b.addGeometry(PRIM.cyl8, M(x, 0.75, z, 1.6, 0.08, 1.6), '#7a6a58');
-        b.addGeometry(PRIM.cyl6, M(x, 0.4, z, 0.25, 0.7, 0.25), '#7a6a58');
-      }
+      // la pileta al centro del patio: taza redonda de piedra clara, dos platos y el chorro de arriba
+      this.fountain(b, f.F(0, 0));
       for (const [u, v, a] of [[-3, 8.6, 0], [-8.6, 0, Math.PI / 2], [3.5, 8.6, 0]]) {
         const [x, z] = f.F(u, v);
         obx(b, x, 0.42, z, 1.8, 0.1, 0.5, f.a + a, '#8a6a4a'); obx(b, x, 0, z, 1.6, 0.42, 0.4, f.a + a, '#6b6f73');
@@ -278,7 +278,7 @@ export class CnelGarzota {
       box((u0 + u1) / 2, (v0 + v1) / 2, 0.02, u1 - u0 - 0.4, 0.2, v1 - v0 - 0.4, COL.cesped);
       // caminito a las puertas
       box(0, (v0 + v1) / 2 + 0.1, 0.05, 4, 0.2, v1 - v0 + 0.2, COL.vereda);
-      for (let u = -A + 2; u < u1 - 1; u += 5.6) if (Math.abs(u) > 3) { const [x, z] = f.F(u, B + 3.6 + (r() - 0.5)); palmW(b, x, 0.2, z, 11 + r() * 3, r); }
+      for (const u of [-A + 3.5, -15, 7]) { const [x, z] = f.F(u, B + 3.6 + (r() - 0.5)); palmW(b, x, 0.2, z, 11 + r() * 3, r); }
       for (let u = -A + 1.2; u < u1 - 0.5; u += 1.8) if (Math.abs(u) > 2.5 && r() < 0.7) { const [x, z] = f.F(u, B + 1.2); b.addGeometry(PRIM.ico, M(x, 0.65, z, 1.3, 1, 1.3, u), r() < 0.25 ? '#c94a5a' : '#3f7d34'); }
       // tres astas a la derecha de la puerta (que no tapen el letrero): la de Guayaquil, la del Ecuador y una sin bandera
       const kinds = ['gye', 'ec', null];
@@ -297,6 +297,16 @@ export class CnelGarzota {
       if (r() < 0.78) parkedCar(b, x, 0.02, z, f.a + a, CARS[Math.floor(r() * CARS.length)]);
       return true;
     };
+    // a los costados (atrás y sobre el 2.º Pasaje): camionetas blancas de la empresa, de verdad (parked.js)
+    const pickupAt = (u, v, a) => {
+      const [x, z] = f.F(u, v);
+      if (this.roadGap(x, z) < 2.6) return false;
+      if (r() < 0.85 && parkSlot(x, z, f.a + a, { owner: b, type: 'blanca' })) {
+        const c = Math.cos(f.a + a), sn = Math.sin(f.a + a);
+        b.addGeometry(PRIM.box, M(x - c * 2.95, 0.08, z - sn * 2.95, 0.22, 0.12, 1.5, -(f.a + a)), '#c9c5ba');
+      }
+      return true;
+    };
     // adelante: parqueo en batería entre el jardín y la calle
     {
       const v0 = B + 7, v1 = B + 12.6;
@@ -312,7 +322,7 @@ export class CnelGarzota {
       const u0 = A + 0.4, u1 = A + 2.8;
       box((u0 + u1) / 2, 0, 0, u1 - u0, 0.18, 2 * B, COL.bordillo);
       box((u0 + u1) / 2, 0, 0.02, u1 - u0 - 0.3, 0.2, 2 * B - 0.3, COL.cesped);
-      for (let v = -B + 2.5; v < B - 1; v += 4.6) { const [x, z] = f.F((u0 + u1) / 2, v); palmW(b, x, 0.2, z, 11.5 + r() * 3.5, r); }
+      for (const v of [-B + 6, 0, B - 6]) { const [x, z] = f.F((u0 + u1) / 2, v); palmW(b, x, 0.2, z, 11.5 + r() * 3.5, r); }
       for (let v = -B + 1; v < B - 0.5; v += 1.6) if (r() < 0.6) { const [x, z] = f.F(u0 + 0.6, v); b.addGeometry(PRIM.ico, M(x, 0.6, z, 1.1, 0.9, 1.1, v), r() < 0.3 ? '#d04f5d' : '#3f7d34'); }
       box(A + 4.2, 0, 0, 2.8, 0.14, 2 * B + 13, COL.vereda);
       // letreros amarillos de CNEL en la vereda y una carpa blanca junto a la esquina
@@ -323,26 +333,28 @@ export class CnelGarzota {
     {
       box(0, -B - 1.3, 0, 2 * A, 0.18, 1.8, COL.bordillo);
       box(0, -B - 1.3, 0.02, 2 * A - 0.3, 0.2, 1.5, COL.cesped);
-      for (let u = -A + 3; u < A - 1; u += 7) { const [x, z] = f.F(u, -B - 1.3); palmW(b, x, 0.2, z, 10 + r() * 3, r); }
+      for (const u of [-A + 9, A - 9]) { const [x, z] = f.F(u, -B - 1.3); palmW(b, x, 0.2, z, 10 + r() * 3, r); }
+      this.shrubs(b, r, (t) => f.F(-A + 1 + t * (2 * A - 2), -B - 1.3), 2 * A - 2);
       const v0 = -B - 8.2, v1 = -B - 2.3;
       box(0, (v0 + v1) / 2, 0, 2 * A, 0.04, v1 - v0, COL.asfalto);
       for (let u = -A + 2.5; u < A - 2; u += 3.4) {
         if (curb(u, v0) < 0.4) continue;
         box(u + 1.5, (v0 + v1) / 2, 0.04, 0.12, 0.02, 5.4, COL.linea, -0.7);
-        carAt(u, (v0 + v1) / 2, Math.PI / 2 - 0.7, 2.2);
+        pickupAt(u, (v0 + v1) / 2, Math.PI / 2 - 0.7);
       }
     }
     // este: jardinera y parqueo en diagonal sobre el 2.º Pasaje 2 NE
     {
       box(-A - 1.2, 0, 0, 1.6, 0.18, 2 * B, COL.bordillo);
       box(-A - 1.2, 0, 0.02, 1.3, 0.2, 2 * B - 0.3, COL.cesped);
-      for (let v = -B + 3; v < B - 1; v += 8) { const [x, z] = f.F(-A - 1.2, v); palmW(b, x, 0.2, z, 10 + r() * 3, r); }
+      for (const v of [-B + 9, B - 9]) { const [x, z] = f.F(-A - 1.2, v); palmW(b, x, 0.2, z, 10 + r() * 3, r); }
+      this.shrubs(b, r, (t) => f.F(-A - 1.2, -B + 1 + t * (2 * B - 2)), 2 * B - 2);
       const u0 = -A - 7.4, u1 = -A - 2.1;
       box((u0 + u1) / 2, 0, 0, u1 - u0, 0.04, 2 * B, COL.asfalto);
       for (let v = -B + 2.5; v < B - 2; v += 3.4) {
         if (curb(u0, v) < 0.4) continue;
         box((u0 + u1) / 2, v + 1.5, 0.04, 5, 0.02, 0.12, COL.linea, -0.7);
-        carAt((u0 + u1) / 2, v, 0.7, 2.2);
+        pickupAt((u0 + u1) / 2 + 0.1, v, 0.7);
       }
       this.aframe(b, g, -A - 1.4, B + 3, [0, 1]);
     }
@@ -361,13 +373,60 @@ export class CnelGarzota {
     if (b.idx.length) g.add(this.north.mesh(b));
     if (gw.idx.length) { const m = new THREE.Mesh(gw.build(), glassMat()); if (!this.north.lowSpec) { m.castShadow = true; m.receiveShadow = true; } g.add(m); }
     if (gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
+    if (this._wb.idx.length) g.add(new THREE.Mesh(this._wb.build(), waterMat()));
+    const jet = this._jet; if (jet) g.add(jet);
+    this._wb = null; this._jet = null;
     g.position.y = heightAt(f.cx, f.cz);
-    if (site) site.anim = () => { glassMat().emissiveIntensity = NIGHT.value * 0.85; };
+    if (site) site.anim = (dt, t = 0) => {
+      glassMat().emissiveIntensity = NIGHT.value * 0.85;
+      if (jet) jet.scale.set(1, 1 + 0.09 * Math.sin(t * 5.3) + 0.04 * Math.sin(t * 13.1), 1);
+    };
     return g;
   }
   sign(g, text, w, ht, opts, u, v, y) {
     const [x, z] = this.f.F(u, v);
     g.add(this.h.put(this.h.sign(text, w, ht, opts), x, y, z, this.f.nx, this.f.nz));
+  }
+  // pileta redonda: taza baja de piedra clara con agua, un pedestal con dos platos que rebalsan y el chorro arriba
+  fountain(b, [x, z]) {
+    const wb = this._wb, R = 3.7, n = 20;
+    b.addGeometry(PRIM.cyl16, M(x, 0.1, z, 2 * R - 0.3, 0.2, 2 * R - 0.3), '#2f6f9c'); // fondo de azulejo
+    for (let k = 0; k < n; k++) { // el borde, en tramos
+      const a = (k / n) * TAU, ln = 2 * R * Math.sin(Math.PI / n) + 0.08;
+      obx(b, x + Math.cos(a) * (R - 0.2), 0, z + Math.sin(a) * (R - 0.2), 0.42, 0.62, ln, a, '#e7e3da');
+      obx(b, x + Math.cos(a) * (R - 0.15), 0.62, z + Math.sin(a) * (R - 0.15), 0.6, 0.06, ln + 0.1, a, '#f1eee7');
+    }
+    b.addGeometry(PRIM.cyl8, M(x, 0.75, z, 0.95, 1.3, 0.95), '#e7e3da'); // pedestal
+    b.addGeometry(PRIM.cyl16, M(x, 1.42, z, 2.9, 0.22, 2.9), '#f1eee7'); // plato grande
+    b.addGeometry(PRIM.cyl8, M(x, 1.9, z, 0.5, 0.9, 0.5), '#e7e3da');
+    b.addGeometry(PRIM.cyl16, M(x, 2.42, z, 1.5, 0.18, 1.5), '#f1eee7'); // plato chico
+    b.addGeometry(PRIM.sphere, M(x, 2.6, z, 0.36, 0.3, 0.36), '#e7e3da');
+    // el agua: la de la taza, la de los platos y las cortinas que caen de cada plato
+    wb.addGeometry(PRIM.cyl16, M(x, 0.42, z, 2 * R - 0.55, 0.04, 2 * R - 0.55), '#5aa6d8');
+    wb.addGeometry(PRIM.cyl16, M(x, 1.55, z, 2.6, 0.03, 2.6), '#7cbde4');
+    wb.addGeometry(PRIM.cyl16, M(x, 0.98, z, 3.0, 1.06, 3.0), '#cfe9f8');
+    wb.addGeometry(PRIM.cyl16, M(x, 1.98, z, 1.58, 0.86, 1.58), '#d8eefa');
+    // chorritos alrededor que saltan hacia el pedestal
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU + 0.2, rr = R - 0.9;
+      const px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr;
+      wb.addGeometry(PRIM.cyl6, M(px - Math.cos(a) * 0.25, 0.85, pz - Math.sin(a) * 0.25, 0.09, 0.95, 0.09, -a, 0, 0.45), '#e6f4fc'); // inclinado hacia el centro
+    }
+    // el chorro de arriba, en su propia malla para que suba y baje
+    const jb = new Builder();
+    jb.addGeometry(PRIM.cyl6, M(0, 0.7, 0, 0.13, 1.4, 0.13), '#eef8ff');
+    jb.addGeometry(PRIM.cone8, M(0, 1.55, 0, 0.55, 0.4, 0.55), '#e2f2fc');
+    const jet = new THREE.Mesh(jb.build(), waterMat());
+    jet.position.set(x, 2.65, z);
+    this._jet = jet;
+  }
+  // arbustos bajos a lo largo de una jardinera (at(t) da el punto con t de 0 a 1; len, el largo)
+  shrubs(b, r, at, len) {
+    for (let k = 0, n = Math.floor(len / 1.7); k <= n; k++) {
+      if (r() > 0.75) continue;
+      const [x, z] = at(k / n);
+      b.addGeometry(PRIM.ico, M(x, 0.6, z, 1.1, 0.9, 1.1, k), r() < 0.2 ? '#d04f5d' : '#3f7d34');
+    }
   }
   // letrero de pie amarillo de CNEL (de los que ponen en la vereda), con letras por los dos lados
   aframe(b, g, u, v, dir) {

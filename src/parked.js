@@ -31,7 +31,7 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 // cuartel, las camionetas militares de las cárceles y los camiones con cajón de los mercados y las bodegas
 // (y, en los que tienen remolque o cuerpo trasero, cuánto se corre el centro hacia atrás desde el punto anotado)
 const SIZE = {
-  car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], camion: [4.8, 1.3], bus: [6.0, 1.3],
+  car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], blanca: [2.72, 1.0], camion: [4.8, 1.3], bus: [6.0, 1.3],
   // los tráileres del puerto (el punto es el cabezal; el contenedor va detrás), el articulado de la Metrovía
   rig_box: [8.0, 1.3, -4.8], rig_flat: [8.0, 1.3, -4.8], rig_van: [8.5, 1.3, -5.3], rig_box20: [4.95, 1.3, -1.75],
   metro_p: [9.75, 1.3, -3.95],
@@ -39,7 +39,8 @@ const SIZE = {
   circo_semi: [6.5, 1.3], circo_casa: [4.0, 1.25], chocon: [1.15, 0.8], moto: [1.0, 0.4], mixer: [6.2, 1.25], volqueta: [3.9, 1.6],
 };
 // un carro parqueado en (x, z) mirando hacia a (adelante = (cos a, sin a)); show: solo se ve (vitrinas, detrás de vidrio);
-// type: qué vehículo es (sin type, un carro de la calle; 'pol' un patrullero, 'mil_poer', 'camion', 'bus')
+// type: qué vehículo es (sin type, un carro de la calle; 'pol' un patrullero, 'mil_poer', 'camion', 'bus', 'blanca' una
+// camioneta blanca de empresa)
 export function parkSlot(x, z, a, opt = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(a)) return null;
   const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), [hl, hw, off = 0] = SIZE[opt.type] || SIZE.car;
@@ -108,6 +109,9 @@ function slotsNear(x, z, r, out, keepD = false) {
   }
   return out;
 }
+
+// los puestos anotados cerca de (x, z), para las pruebas
+export const slotsAround = (x, z, r) => slotsNear(x, z, r, [], true);
 
 const AVAIL = 0, REAL = 1, GONE = 2;
 const POL = ['pol_sportage', 'pol_cerato', 'pol_tasman', 'pol_z9'];

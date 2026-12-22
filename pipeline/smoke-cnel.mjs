@@ -125,5 +125,28 @@ g.traverse((o) => {
 });
 if (onRoad) fail(onRoad, 'vértices de piezas sobre la calzada');
 
+// parqueo: a los costados (atrás y al este), camionetas blancas; ningún carro con una esquina sobre la calzada
+const { slotsAround, Parked } = await import('../src/parked.js');
+const { CAR_TYPES } = await import('../src/actors.js');
+const pk = Object.create(Parked.prototype);
+pk.types = ['m_kia_picanto'];
+const slots = slotsAround(cn.f.cx, cn.f.cz, 70);
+const white = slots.filter((s) => s.type === 'blanca');
+console.log('puestos', slots.length, '· camionetas blancas', white.length);
+if (white.length < 10) fail('pocas camionetas blancas en los parqueos de los costados', white.length);
+for (const s of white) {
+  const t = CAR_TYPES[pk.typeOf(s)];
+  if (!t || t.paint !== '#f4f4f1' || t.model.sil !== 'p') { fail('el puesto', s.x.toFixed(1), s.z.toFixed(1), 'no es una camioneta blanca:', pk.typeOf(s)); break; }
+}
+let carsOnRoad = 0;
+for (const s of slots) {
+  const c = Math.cos(s.a), sn = Math.sin(s.a);
+  for (const [l, w] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const x = s.x + c * s.hl * l - sn * s.hw * w, z = s.z + sn * s.hl * l + c * s.hw * w;
+    if (roadClear(x, z) < -0.2) { carsOnRoad++; break; }
+  }
+}
+if (carsOnRoad) fail(carsOnRoad, 'carros parqueados con una esquina sobre la calzada');
+
 console.log(bad ? `${bad} fallas` : 'CNEL Garzota OK');
 process.exit(bad ? 1 : 0);
