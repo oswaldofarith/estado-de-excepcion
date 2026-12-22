@@ -6,6 +6,7 @@ import { graph, randomEdgeAround, edgesNear } from './graph.js';
 import { heightAt } from './terrain.js';
 import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk } from './crowd.js';
+import { vestir } from './ropa.js';
 import { CityLife } from './citylife.js';
 import { metroCircles } from './metrobus.js';
 import { trailerShare } from './trailer.js';
@@ -34,6 +35,9 @@ export class Traffic {
     this.scaleTimer = 0;
     const cap = opts.peds + (opts.park ?? 20) + 60; // y la gente de andenes y paradas
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
+    // la ropa de cada persona depende del sector donde aparece (ropa.js)
+    this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
+    if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
   }
@@ -480,6 +484,38 @@ export class Traffic {
       this.crowd.paint(h.i, look);
       const px = x + (k % 6) * 1.2 - 3, pz = z + Math.floor(k / 6) * 2;
       this.crowd.pose(h, px, y, pz, Math.PI / 2 + (k % 2 ? 0.4 : -0.4));
+      out.push(h);
+    });
+    this.crowd.flush(0);
+    return out;
+  }
+
+  // muestrario de ropa (para las capturas: __gye.traffic.showOutfits(x, z, y)): dos filas de ocho personas
+  // vestidas como en cada zona; devuelve sus asas
+  showOutfits(x, z, y = 0) {
+    const want = [
+      ['woman', { mkt: 1 }, (L) => L.indig && L.hat], ['man', { mkt: 1 }, (L) => L.indig && L.hairStyle === 'braid'],
+      ['old', { mkt: 1 }, (L) => L.indig && L.fem], ['kid', { mkt: 1 }, (L) => L.indig], ['woman', { mkt: 1 }, (L) => L.indig && !L.hat],
+      ['man', { cap: 1 }, (L) => L.pat === 1 && L.hat === 'cap'], ['woman', { cap: 1 }, (L) => L.pat === 1], ['man', {}, (L) => L.pat === 2],
+      ['teen', {}, (L) => L.pat === 3 && !L.fem], ['man', { centro: true }, (L) => L.pat === 5], ['man', { centro: true }, (L) => L.pat === 4],
+      ['woman', { gym: 1 }, (L) => L.pat === 6], ['man', { gym: 1 }, (L) => L.hem > 0.5 && L.hem < 0.7], ['man', { barrio: true }, (L) => L.hem > 0.5 && L.hat === 'cap'],
+      ['woman', {}, (L) => L.glasses && !L.skirt], ['old', { centro: true }, (L) => !L.fem && L.pat === 4 && L.hat === 'straw'],
+    ];
+    const out = [];
+    want.forEach(([kind, ctx, ok], k) => {
+      let look = null;
+      for (let t = 0; t < 400; t++) {
+        look = randomLook(Math.random, { kind });
+        vestir(look, Math.random, { ...ctx, day: true });
+        if (ok(look)) break;
+      }
+      look.dressed = true;
+      if (look.acc === 'umbrella') look.acc = null;
+      const h = this.crowd.add(look);
+      if (!h) return;
+      h.act = k % 3 === 0 ? 'rest' : k % 3 === 1 ? 'look' : 'talk';
+      this.crowd.paint(h.i, look);
+      this.crowd.pose(h, x + (k % 8) * 1.35 - 4.7, y, z + Math.floor(k / 8) * 2.4, Math.PI / 2 + (k % 2 ? 0.25 : -0.25));
       out.push(h);
     });
     this.crowd.flush(0);

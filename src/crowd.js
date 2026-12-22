@@ -1,39 +1,35 @@
-// Multitud de peatones dibujada con instancias. Cada pieza del cuerpo (torso, cadera, cabeza, brazos,
-// antebrazos, muslos, canillas) y cada prenda o accesorio (pelo corto o largo, gorra, sombrero de paja,
-// falda, cartera, mochila, celular, paraguas) es una sola malla con una instancia por persona: lo que
-// alguien no lleva queda con escala cero. Así cien peatones distintos cuestan una veintena de llamadas
-// de dibujo y no se crea geometría nueva cada vez que aparece alguien.
-// Cada persona tiene su ropa, su edad, su contextura y sus gestos: mueve los brazos al caminar, mira
-// el celular o habla por él, se cubre del sol con un paraguas, conversa moviendo las manos, mira la
-// hora o voltea a ver si viene el bus. Los adultos mayores caminan un poco encorvados y más despacio.
+// Multitud de peatones: todos con el cuerpo del protagonista (pedbody.js), redondeado y con su mismo
+// esqueleto, y animados con las mismas capturas de movimiento (caminar, trotar y estar parado), más los gestos
+// de la calle: mirar el celular o hablar por él, cubrirse del sol con un paraguas, conversar moviendo las manos,
+// mirar la hora, voltear a ver si viene el bus, sentarse en la banca o en el suelo, quedar tendido.
+// Se dibujan todos con una sola malla instanciada: la pose de cada uno (14 huesos) y los colores de su ropa
+// van en una textura que lee el sombreador; la camisa se pinta en el sombreador con su diseño (camisetas de
+// Emelec, Barcelona y la Selección, guayabera, traje, top deportivo…). Lo que se lleva encima (pelo largo,
+// gorra, sombrero, gafas, cartera, mochila, celular, paraguas, falda) son mallas instanciadas aparte que
+// siguen al hueso que las lleva; lo que alguien no lleva queda con escala cero.
+// La ropa depende de dónde aparece cada persona y de la hora (ropa.js): se viste la primera vez que se la pone
+// en la calle. Los adultos mayores caminan un poco encorvados y más despacio.
 import { gente } from './gente.js';
 import { adminPrefs } from './adminprefs.js';
 import * as THREE from 'three';
-import { Builder, PRIM, M } from './geom.js';
+import { pedGeometry, pedAccessories, PED_BONES, PB, HEAD_Y } from './pedbody.js';
+import { HERO_ANIMS } from './heroanim-data.js';
+import { vestir, zonaRopa } from './ropa.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52', '#9a6240', '#7a4b31', '#c79873'];
 const HAIR = ['#1b1b1b', '#2e1f14', '#3b2a1a', '#140d08', '#1b1b1b', '#4a2f1c'];
 const GRAY = ['#9a9a96', '#c9c7c0', '#e4e2dc', '#6f6f6c'];
-// camisas de hombre: guayaberas blancas y crema, polos, camisetas, y las de Barcelona (amarilla) y Emelec (azul)
-const MAN_TOP = ['#f4f1e8', '#ffffff', '#efe6cf', '#9fc3e6', '#2d7dd2', '#1d3557', '#e15554', '#3bb273', '#f2c14e', '#f5c400', '#1e4fa3', '#444b55', '#7a8b99', '#c5d6e8', '#8a3b3b'];
-const WOMAN_TOP = ['#e84a8a', '#f4a6c0', '#ffffff', '#f2c14e', '#5bc0eb', '#7768ae', '#ff9f1c', '#3bb273', '#e15554', '#f6e7d8', '#2a9d8f', '#c9184a', '#b5e48c', '#ffd6a5'];
-const DRESS = ['#e84a8a', '#5bc0eb', '#f2c14e', '#ff6b6b', '#7768ae', '#2a9d8f', '#ffffff', '#f4a261', '#9bc53d', '#e9c46a', '#c9184a'];
-const SKIRT = ['#1d3557', '#2b2d42', '#6c757d', '#e9e4d8', '#3d405b', '#8a3b3b', '#264653'];
-const PANTS = ['#2b2d42', '#3d405b', '#1f4e79', '#38506b', '#22223b', '#5c4b3a', '#6c757d', '#c8b99a', '#e9e4d8', '#1f4e79'];
-const SHORTS = ['#1f4e79', '#38506b', '#c8b99a', '#6c757d', '#2b2d42', '#5c7d4a', '#9c6b3e'];
-const TEEN_TOP = ['#f5c400', '#1e4fa3', '#e15554', '#111111', '#ffffff', '#3bb273', '#ff9f1c', '#5bc0eb', '#e84a8a', '#7768ae'];
-const OLD_TOP = ['#f4f1e8', '#efe6cf', '#ffffff', '#c5d6e8', '#d8cfc0', '#a3b18a', '#b08968'];
-const KID = ['#ff9f1c', '#e84a8a', '#5bc0eb', '#9bc53d', '#f5c400', '#e15554', '#ffffff', '#7768ae'];
 const BAG = ['#3a2a20', '#7a4b2a', '#111111', '#a0522d', '#c9a27c', '#8a1c2c', '#2b2d42', '#d4a373'];
 const PACK = ['#1d3557', '#111111', '#e15554', '#3bb273', '#7768ae', '#ff9f1c', '#2b2d42', '#5bc0eb'];
 const UMB = ['#111111', '#1d3557', '#e84a8a', '#7768ae', '#2a9d8f', '#c9184a', '#f2c14e', '#5c4b3a'];
-const CAP = ['#111111', '#1e4fa3', '#f5c400', '#ffffff', '#e15554', '#2b2d42', '#3bb273'];
 const PHONE = ['#111111', '#1c1c1e', '#2b2d42', '#e84a8a', '#5bc0eb', '#c9b79c'];
-const STRAW = ['#d9c48f', '#e2cf9e', '#cdb67c'];
+const SHADES = ['#111111', '#1c1c1e', '#3b2a1e', '#2b2d42'];
 
 const colCache = new Map();
-const col = (hex) => { let c = colCache.get(hex); if (!c) colCache.set(hex, (c = new THREE.Color(hex))); return c; };
+const col = (hex) => { if (hex && hex.isColor) return hex; let c = colCache.get(hex); if (!c) colCache.set(hex, (c = new THREE.Color(hex))); return c; };
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
+// generador repetible a partir de la semilla de cada persona (para vestirla según el lugar)
+const seeded = (seed) => { let s = Math.floor(seed * 2147483646) + 1; return () => ((s = (s * 48271) % 2147483647) / 2147483647); };
 
 // tipos de persona y qué parte de la gente es de cada uno
 export const KINDS = [['man', 0.35], ['woman', 0.35], ['teen', 0.13], ['old', 0.12], ['kid', 0.05]];
@@ -50,51 +46,37 @@ export function randomLook(rnd = Math.random, opts = {}) {
   const fem = kind === 'woman' || (kind !== 'man' && rnd() < 0.5);
   const L = {
     kind, fem, seed: rnd(), skin: pick(SKIN, rnd), hair: pick(HAIR, rnd), hairStyle: fem ? 'long' : 'short',
-    shirt: '#ffffff', pants: '#2b2d42', shin: null, skirt: null, hat: null, hatCol: '#111111',
-    acc: null, accCol: '#111111', phone: false, phoneCol: pick(PHONE, rnd), height: 1, wide: 1, stoop: 0, pace: 1,
+    beard: false, belly: 0, acc: null, accCol: '#111111', phone: false, phoneCol: pick(PHONE, rnd), shadeCol: pick(SHADES, rnd),
+    height: 1, wide: 1, stoop: 0, pace: 1,
   };
   const ch = (p) => rnd() < p;
-  // parte de abajo: pantalón, bermuda, falda o vestido
-  const lower = (pShorts, pSkirt, pDress) => {
-    const r = rnd();
-    if (r < pDress) { L.skirt = L.shirt = L.pants = pick(DRESS, rnd); L.shin = L.skin; }
-    else if (r < pDress + pSkirt) { L.skirt = L.pants = pick(SKIRT, rnd); L.shin = L.skin; }
-    else if (r < pDress + pSkirt + pShorts) { L.pants = pick(SHORTS, rnd); L.shin = L.skin; }
-    else L.pants = pick(PANTS, rnd);
-  };
   if (kind === 'man') {
-    L.shirt = pick(MAN_TOP, rnd); lower(0.3, 0, 0);
-    if (ch(0.22)) { L.hat = 'cap'; L.hatCol = pick(CAP, rnd); }
+    L.beard = ch(0.35); L.belly = Math.floor(rnd() * rnd() * 8);
     L.acc = ch(0.15) ? 'bag' : ch(0.1) ? 'backpack' : ch(0.07) ? 'umbrella' : null;
-    L.phone = ch(0.55); L.height = 0.98 + rnd() * 0.12; L.wide = 0.95 + rnd() * 0.3;
+    L.phone = ch(0.55); L.height = 0.98 + rnd() * 0.12; L.wide = 0.92 + rnd() * 0.14;
+    if (ch(0.08)) L.hairStyle = 'none';
   } else if (kind === 'woman') {
-    L.shirt = pick(WOMAN_TOP, rnd); lower(0.1, 0.2, 0.25);
     if (ch(0.2)) L.hairStyle = 'short';
     L.acc = ch(0.38) ? 'bag' : ch(0.1) ? 'backpack' : ch(0.16) ? 'umbrella' : null;
-    L.phone = ch(0.6); L.height = 0.92 + rnd() * 0.1; L.wide = 0.86 + rnd() * 0.26;
+    L.phone = ch(0.6); L.height = 0.92 + rnd() * 0.1; L.wide = 0.86 + rnd() * 0.12; L.belly = Math.floor(rnd() * 3);
   } else if (kind === 'teen') {
-    L.shirt = pick(TEEN_TOP, rnd);
-    if (fem) lower(0.3, 0.15, 0.1); else lower(0.5, 0, 0);
-    if (!fem && ch(0.4)) { L.hat = 'cap'; L.hatCol = pick(CAP, rnd); }
     L.acc = ch(0.38) ? 'backpack' : null;
-    L.phone = ch(0.75); L.height = 0.9 + rnd() * 0.1; L.wide = 0.84 + rnd() * 0.14;
+    L.phone = ch(0.75); L.height = 0.9 + rnd() * 0.1; L.wide = 0.84 + rnd() * 0.1;
   } else if (kind === 'old') {
     L.hair = pick(GRAY, rnd);
-    if (fem) { L.shirt = pick(WOMAN_TOP.concat(OLD_TOP), rnd); lower(0, 0.3, 0.4); L.hairStyle = ch(0.5) ? 'short' : 'long'; L.acc = ch(0.3) ? 'umbrella' : ch(0.3) ? 'bag' : null; }
-    else { L.shirt = pick(OLD_TOP, rnd); lower(0.15, 0, 0); if (ch(0.45)) { L.hat = 'straw'; L.hatCol = pick(STRAW, rnd); } else if (ch(0.25)) L.hairStyle = 'none'; }
-    L.phone = ch(0.15); L.height = 0.9 + rnd() * 0.08; L.wide = 0.95 + rnd() * 0.2;
+    if (fem) { L.hairStyle = ch(0.5) ? 'short' : 'long'; L.acc = ch(0.3) ? 'umbrella' : ch(0.3) ? 'bag' : null; L.belly = 1 + Math.floor(rnd() * 3); }
+    else { L.beard = ch(0.3); L.belly = 2 + Math.floor(rnd() * 6); if (ch(0.3)) L.hairStyle = 'none'; }
+    L.phone = ch(0.15); L.height = 0.9 + rnd() * 0.08; L.wide = 0.92 + rnd() * 0.12;
     L.stoop = 0.1 + rnd() * 0.12; L.pace = 0.68 + rnd() * 0.12;
   } else {
-    // niños: muchos con uniforme de escuela (camisa blanca, pantalón o falda azul marino) y mochila
-    if (ch(0.4)) { L.shirt = '#f7f7f2'; if (fem) { L.skirt = L.pants = '#1d3557'; L.shin = '#f2f2f2'; } else L.pants = '#1d3557'; }
-    else { L.shirt = pick(KID, rnd); if (fem) lower(0.3, 0.2, 0.2); else lower(0.6, 0, 0); }
     L.acc = ch(0.5) ? 'backpack' : null;
-    L.height = 0.62 + rnd() * 0.12; L.wide = 0.85 + rnd() * 0.1; L.pace = 1.15;
+    L.height = 0.62 + rnd() * 0.12; L.wide = 0.86 + rnd() * 0.08; L.pace = 1.15;
   }
   if (L.acc === 'bag') L.accCol = pick(BAG, rnd);
   else if (L.acc === 'backpack') L.accCol = pick(PACK, rnd);
   else if (L.acc === 'umbrella') L.accCol = pick(UMB, rnd);
-  if (!L.shin) L.shin = L.pants;
+  // ropa de partida (sin saber el lugar); crowd.js la cambia según dónde aparece
+  vestir(L, rnd, { day: true });
   // gestos cuando está parado (cambian cada pocos segundos)
   L.idles = ['rest', 'look'];
   if (L.phone) L.idles.push('phone', 'phone', 'call');
@@ -102,121 +84,355 @@ export function randomLook(rnd = Math.random, opts = {}) {
   L.walkText = L.phone && kind !== 'old' && ch(0.25); // camina mirando el celular
   L.holdStrap = L.acc === 'bag' && ch(0.6);
   // colores fijos pedidos por quien la crea
-  for (const k of ['shirt', 'skin', 'hair']) if (opts[k]) L[k] = opts[k];
-  if (opts.pants) { L.pants = opts.pants; L.skirt = null; L.shin = opts.pants; }
+  L.fixed = {};
+  for (const k of ['shirt', 'skin', 'hair']) if (opts[k]) { L[k] = opts[k]; L.fixed[k] = opts[k]; }
+  if (opts.pants) { L.pants = opts.pants; L.skirt = null; L.hem = 0.1; L.fixed.pants = opts.pants; }
+  if (opts.shirt) { L.pat = 0; L.sleeve = 1.31; L.crop = 0; }
   // un poco más grandes que en la vida real para que se lean desde la cámara alta (como en actors.js)
   L.scale = (opts.scale || L.height) * 1.45;
-  for (const k of ['shirt', 'pants', 'shin', 'skin', 'hair', 'hatCol', 'accCol', 'phoneCol']) L[k] = col(L[k]);
-  if (L.skirt) L.skirt = col(L.skirt);
   return L;
 }
 
-// piezas en blanco: el color de cada persona llega por instancia y se multiplica con el del vértice.
-// Cada pieza tiene su origen en su articulación (hombro, codo, cadera, rodilla, cuello o mano).
-function part(fn) { const b = new Builder(); fn(b); return b.build(); }
-const W = '#ffffff', DK = '#2a2a2a';
-const SHOULDER = 1.45, HIPJ = 0.9, NECK = 1.53;
-const GEO = {
-  torso: part((b) => {
-    b.addGeometry(PRIM.box, M(0, 1.22, 0, 0.32, 0.6, 0.46), W);
-    b.addGeometry(PRIM.box, M(0, 1.5, 0, 0.28, 0.06, 0.4), W); // hombros
-  }),
-  hip: part((b) => b.addGeometry(PRIM.box, M(0, 0.96, 0, 0.3, 0.18, 0.42), W)),
-  head: part((b) => {
-    b.addGeometry(PRIM.box, M(0, 0.04, 0, 0.12, 0.1, 0.12), W); // cuello
-    b.addGeometry(PRIM.box, M(0, 0.2, 0, 0.27, 0.3, 0.26), W);
-    b.addGeometry(PRIM.box, M(0.145, 0.165, 0, 0.03, 0.06, 0.05), W); // nariz
-    for (const s of [1, -1]) {
-      b.addGeometry(PRIM.box, M(0.136, 0.225, s * 0.06, 0.012, 0.04, 0.05), '#1c1c1c'); // ojos (miran a +x)
-      b.addGeometry(PRIM.box, M(0.0, 0.2, s * 0.135, 0.06, 0.08, 0.02), W); // orejas
-    }
-  }),
-  hairS: part((b) => {
-    b.addGeometry(PRIM.box, M(-0.015, 0.365, 0, 0.3, 0.07, 0.29), W);
-    b.addGeometry(PRIM.box, M(-0.12, 0.27, 0, 0.06, 0.2, 0.28), W);
-    for (const s of [1, -1]) b.addGeometry(PRIM.box, M(-0.05, 0.3, s * 0.135, 0.17, 0.12, 0.02), W);
-  }),
-  hairL: part((b) => {
-    b.addGeometry(PRIM.box, M(-0.015, 0.365, 0, 0.3, 0.07, 0.29), W);
-    b.addGeometry(PRIM.box, M(-0.125, 0.12, 0, 0.07, 0.5, 0.3), W);
-    for (const s of [1, -1]) b.addGeometry(PRIM.box, M(-0.06, 0.2, s * 0.14, 0.17, 0.3, 0.025), W);
-  }),
-  cap: part((b) => {
-    b.addGeometry(PRIM.box, M(-0.01, 0.37, 0, 0.31, 0.1, 0.3), W);
-    b.addGeometry(PRIM.box, M(0.19, 0.345, 0, 0.16, 0.025, 0.25), W); // visera
-  }),
-  hat: part((b) => {
-    b.addGeometry(PRIM.cyl12, M(0, 0.355, 0, 0.62, 0.025, 0.62), W); // ala del sombrero de paja toquilla
-    b.addGeometry(PRIM.cyl12, M(0, 0.43, 0, 0.32, 0.14, 0.32), W);
-    b.addGeometry(PRIM.cyl12, M(0, 0.385, 0, 0.33, 0.035, 0.33), DK); // cinta
-  }),
-  upper: part((b) => b.addGeometry(PRIM.box, M(0, -0.15, 0, 0.16, 0.32, 0.15), W)), // manga
-  fore: part((b) => {
-    b.addGeometry(PRIM.box, M(0, -0.14, 0, 0.12, 0.3, 0.12), W);
-    b.addGeometry(PRIM.box, M(0.01, -0.33, 0, 0.12, 0.12, 0.1), W); // mano
-  }),
-  thigh: part((b) => b.addGeometry(PRIM.box, M(0, -0.22, 0, 0.2, 0.46, 0.2), W)),
-  shin: part((b) => {
-    b.addGeometry(PRIM.box, M(0, -0.21, 0, 0.17, 0.42, 0.17), W);
-    b.addGeometry(PRIM.box, M(0.05, -0.425, 0, 0.29, 0.09, 0.21), '#333333'); // zapato
-  }),
-  skirt: part((b) => b.addGeometry(new THREE.CylinderGeometry(0.19, 0.27, 0.48, 8), M(0, 0.76, 0), W)),
-  bag: part((b) => {
-    b.addGeometry(PRIM.box, M(0.02, 0.98, 0.29, 0.28, 0.22, 0.08), W); // cartera al costado
-    b.addGeometry(PRIM.box, M(0.175, 1.24, 0.04, 0.02, 0.78, 0.04, 0, -0.72), W); // tira cruzada
-  }),
-  pack: part((b) => {
-    b.addGeometry(PRIM.box, M(-0.26, 1.22, 0, 0.2, 0.44, 0.36), W);
-    b.addGeometry(PRIM.box, M(-0.31, 1.12, 0, 0.08, 0.18, 0.28), W);
-    for (const s of [1, -1]) b.addGeometry(PRIM.box, M(0.165, 1.33, s * 0.12, 0.02, 0.32, 0.05), DK); // tirantes
-  }),
-  phone: part((b) => b.addGeometry(PRIM.box, M(0, 0, 0, 0.03, 0.15, 0.075), W)),
-  umb: part((b) => {
-    b.addGeometry(PRIM.box, M(0, 0.5, 0, 0.025, 1.0, 0.025), DK); // bastón
-    b.addGeometry(PRIM.cone8, M(0, 1.1, 0, 1.35, 0.3, 1.35), W); // tela
-    b.addGeometry(PRIM.box, M(0, 1.28, 0, 0.03, 0.08, 0.03), DK);
-  }),
+// ---------- esqueleto y capturas de movimiento (las del protagonista) ----------
+const NB = PED_BONES.length;
+const PARENT = PED_BONES.map((b) => b[1]);
+const REST = PED_BONES.map((b) => [b[2], b[3], b[4]]);
+const OFF = REST.map((r, j) => (PARENT[j] < 0 ? r.slice() : [r[0] - REST[PARENT[j]][0], r[1] - REST[PARENT[j]][1], r[2] - REST[PARENT[j]][2]]));
+const CLIP = {};
+for (const [k, c] of Object.entries(HERO_ANIMS)) {
+  CLIP[k] = { dur: c.dur, stride: c.stride, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
+    q: Float32Array.from(c.q, (v) => v / 1000), h: Float32Array.from(c.h, (v) => v / 1000) };
+}
+const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
+const NAT = LOCO.map((c) => c.stride / c.dur);
+const accQ = new Float32Array(NB * 4), accH = new Float32Array(3);
+let accN = 0;
+function addClip(c, x, w) {
+  if (w < 1e-4) return;
+  let i0, i1, f;
+  if (c.loop) { x = ((x % c.n) + c.n) % c.n; i0 = Math.floor(x); i1 = (i0 + 1) % c.n; f = x - i0; }
+  else { x = Math.max(0, Math.min(c.n - 1, x)); i0 = Math.min(c.n - 2, Math.floor(x)); i1 = i0 + 1; f = x - i0; }
+  const q = c.q, a = i0 * NB * 4, b = i1 * NB * 4;
+  for (let j = 0; j < NB; j++) {
+    const o = j * 4;
+    const ax = q[a + o], ay = q[a + o + 1], az = q[a + o + 2], aw = q[a + o + 3];
+    let bx = q[b + o], by = q[b + o + 1], bz = q[b + o + 2], bw = q[b + o + 3];
+    if (ax * bx + ay * by + az * bz + aw * bw < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; }
+    let x2 = ax + (bx - ax) * f, y2 = ay + (by - ay) * f, z2 = az + (bz - az) * f, w2 = aw + (bw - aw) * f;
+    if (accN && accQ[o] * x2 + accQ[o + 1] * y2 + accQ[o + 2] * z2 + accQ[o + 3] * w2 < 0) { x2 = -x2; y2 = -y2; z2 = -z2; w2 = -w2; }
+    accQ[o] += x2 * w; accQ[o + 1] += y2 * w; accQ[o + 2] += z2 * w; accQ[o + 3] += w2 * w;
+  }
+  const h = c.h, ha = i0 * 3, hb = i1 * 3;
+  for (let k = 0; k < 3; k++) accH[k] += (h[ha + k] + (h[hb + k] - h[ha + k]) * f) * w;
+  accN++;
+}
+
+// cuaterniones en arreglos [x, y, z, w]
+const Q = new Float32Array(NB * 4); // locales de la pose que se arma
+const qmul = (a, ao, b, bo, o, oo) => {
+  const ax = a[ao], ay = a[ao + 1], az = a[ao + 2], aw = a[ao + 3], bx = b[bo], by = b[bo + 1], bz = b[bo + 2], bw = b[bo + 3];
+  o[oo] = aw * bx + ax * bw + ay * bz - az * by; o[oo + 1] = aw * by - ax * bz + ay * bw + az * bx;
+  o[oo + 2] = aw * bz + ax * by - ay * bx + az * bw; o[oo + 3] = aw * bw - ax * bx - ay * by - az * bz;
 };
+const _P = new Float32Array(4), _R = new Float32Array(4), _T = new Float32Array(4), _G = new Float32Array(4);
+const axisQ = (o, ax, ay, az, ang) => { const s = Math.sin(ang / 2); o[0] = ax * s; o[1] = ay * s; o[2] = az * s; o[3] = Math.cos(ang / 2); return o; };
+// rotación del hueso j en el espacio del cuerpo
+function modelQ(j, out) {
+  out[0] = Q[j * 4]; out[1] = Q[j * 4 + 1]; out[2] = Q[j * 4 + 2]; out[3] = Q[j * 4 + 3];
+  for (let p = PARENT[j]; p >= 0; p = PARENT[p]) qmul(Q, p * 4, out, 0, out, 0);
+  return out;
+}
+// gira el hueso j alrededor de un eje del cuerpo: local' = P⁻¹ · R · P · local
+function rotModel(j, ax, ay, az, ang) {
+  if (Math.abs(ang) < 1e-5) return;
+  _P[0] = 0; _P[1] = 0; _P[2] = 0; _P[3] = 1;
+  for (let p = PARENT[j]; p >= 0; p = PARENT[p]) qmul(Q, p * 4, _P, 0, _P, 0);
+  axisQ(_R, ax, ay, az, ang);
+  qmul(_P, 0, Q, j * 4, Q, j * 4);
+  qmul(_R, 0, Q, j * 4, Q, j * 4);
+  _P[0] = -_P[0]; _P[1] = -_P[1]; _P[2] = -_P[2];
+  qmul(_P, 0, Q, j * 4, Q, j * 4);
+  normQ(j);
+}
+function normQ(j) { const o = j * 4, l = Math.hypot(Q[o], Q[o + 1], Q[o + 2], Q[o + 3]) || 1; Q[o] /= l; Q[o + 1] /= l; Q[o + 2] /= l; Q[o + 3] /= l; }
+// lleva el hueso j hacia t (cuaternión) con peso w
+function blendQ(j, t, w) {
+  if (w <= 1e-4) return;
+  const o = j * 4;
+  let tx = t[0], ty = t[1], tz = t[2], tw = t[3];
+  if (Q[o] * tx + Q[o + 1] * ty + Q[o + 2] * tz + Q[o + 3] * tw < 0) { tx = -tx; ty = -ty; tz = -tz; tw = -tw; }
+  Q[o] += (tx - Q[o]) * w; Q[o + 1] += (ty - Q[o + 1]) * w; Q[o + 2] += (tz - Q[o + 2]) * w; Q[o + 3] += (tw - Q[o + 3]) * w;
+  normQ(j);
+}
+// brazo: u = hacia adelante desde el hombro, a = hacia afuera, e = codo (side: −1 izquierdo, +1 derecho)
+function armQ(side, u, a, out) {
+  axisQ(_T, 1, 0, 0, -side * a); axisQ(_G, 0, 0, 1, u);
+  qmul(_T, 0, _G, 0, out, 0);
+  return out;
+}
 
-// las piezas que proyectan sombra (las chicas no se notan y costarían otra pasada)
-const SHADOW = new Set(['shirt', 'hip', 'head', 'thighR', 'thighL', 'shinR', 'shinL', 'skirt', 'hat', 'umb']);
-const PARTS = [
-  ['shirt', 'torso'], ['hip', 'hip'], ['head', 'head'], ['hairS', 'hairS'], ['hairL', 'hairL'], ['cap', 'cap'], ['hat', 'hat'],
-  ['upperR', 'upper'], ['upperL', 'upper'], ['foreR', 'fore'], ['foreL', 'fore'],
-  ['thighR', 'thigh'], ['thighL', 'thigh'], ['shinR', 'shin'], ['shinL', 'shin'],
-  ['skirt', 'skirt'], ['bag', 'bag'], ['pack', 'pack'], ['phone', 'phone'], ['umb', 'umb'],
+// matrices afines 3×4 por filas: [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]
+const MB = new Float32Array(NB * 12); // de cada hueso en el cuerpo
+const BASE = new Float32Array(12);
+const quatRows = (q, qo, o, oo, sx = 1, sy = 1, sz = 1) => {
+  const x = q[qo], y = q[qo + 1], z = q[qo + 2], w = q[qo + 3];
+  const x2 = x + x, y2 = y + y, z2 = z + z, xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
+  o[oo] = (1 - (yy + zz)) * sx; o[oo + 1] = (xy - wz) * sy; o[oo + 2] = (xz + wy) * sz;
+  o[oo + 4] = (xy + wz) * sx; o[oo + 5] = (1 - (xx + zz)) * sy; o[oo + 6] = (yz - wx) * sz;
+  o[oo + 8] = (xz - wy) * sx; o[oo + 9] = (yz + wx) * sy; o[oo + 10] = (1 - (xx + yy)) * sz;
+};
+// out = a · b (afines)
+const amul = (a, ao, b, bo, o, oo) => {
+  for (let r = 0; r < 3; r++) {
+    const a0 = a[ao + r * 4], a1 = a[ao + r * 4 + 1], a2 = a[ao + r * 4 + 2], a3 = a[ao + r * 4 + 3];
+    const v0 = a0 * b[bo] + a1 * b[bo + 4] + a2 * b[bo + 8], v1 = a0 * b[bo + 1] + a1 * b[bo + 5] + a2 * b[bo + 9];
+    const v2 = a0 * b[bo + 2] + a1 * b[bo + 6] + a2 * b[bo + 10], v3 = a0 * b[bo + 3] + a1 * b[bo + 7] + a2 * b[bo + 11] + a3;
+    _rowTmp[r * 4] = v0; _rowTmp[r * 4 + 1] = v1; _rowTmp[r * 4 + 2] = v2; _rowTmp[r * 4 + 3] = v3;
+  }
+  for (let k = 0; k < 12; k++) o[oo + k] = _rowTmp[k];
+};
+const _rowTmp = new Float32Array(12), _L = new Float32Array(12);
+
+// ---------- el sombreador: cada persona lee sus 14 huesos y su ropa de una textura ----------
+const TW = 48; // texeles por persona: 42 de huesos (3 por hueso) y 6 de colores
+const PAL = 42;
+const VERT_HEAD = /* glsl */ `
+uniform highp sampler2D pedTex;
+attribute float aZone;
+attribute vec2 aBone;
+attribute float aBW;
+varying vec3 vRest;
+varying float vZone;
+flat varying int vPid;
+mat4 pedBone(int pid, int b) {
+  vec4 r0 = texelFetch(pedTex, ivec2(b * 3, pid), 0), r1 = texelFetch(pedTex, ivec2(b * 3 + 1, pid), 0), r2 = texelFetch(pedTex, ivec2(b * 3 + 2, pid), 0);
+  return mat4(r0.x, r1.x, r2.x, 0.0, r0.y, r1.y, r2.y, 0.0, r0.z, r1.z, r2.z, 0.0, r0.w, r1.w, r2.w, 1.0);
+}
+float pedBump(float y, float c, float h) { float t = clamp(1.0 - abs(y - c) / h, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
+// la forma de cada persona: mujer, barriga, licra, sin pelo, sin barba
+vec3 pedShape(vec3 p, int pid, int zone) {
+  vec4 P0 = texelFetch(pedTex, ivec2(${PAL}, pid), 0), P5 = texelFetch(pedTex, ivec2(${PAL + 5}, pid), 0);
+  int fl = int(P5.w + 0.5);
+  float fem = P0.w, belly = float((fl >> 5) & 7);
+  if (zone == 1) {
+    if (p.x > 0.0) p.x += fem * 0.034 * pedBump(p.y, 1.37, 0.12) + belly * 0.011 * pedBump(p.y, 1.1, 0.2);
+    p.z *= 1.0 - fem * 0.07 * pedBump(p.y, 1.14, 0.12);
+  } else if (zone == 2) {
+    p.z *= 1.0 + fem * 0.06;
+    if (p.x > 0.0) p.x += belly * 0.006 * pedBump(p.y, 1.0, 0.1);
+  } else if (zone == 12 && (fl & 2) != 0 && p.y > 0.14) {
+    float sz = p.z > 0.0 ? 0.12 : -0.12;
+    p.x *= 0.86; p.z = sz + (p.z - sz) * 0.86;
+  } else if (zone == 3 && (fl & 8) != 0) p = vec3(0.0, 1.74, 0.0);
+  else if (zone == 4 && (fl & 1) == 0) p = vec3(0.0, 1.72, 0.0);
+  return p;
+}
+`;
+const FRAG_HEAD = /* glsl */ `
+uniform highp sampler2D pedTex;
+varying vec3 vRest;
+varying float vZone;
+flat varying int vPid;
+vec4 pedPal(int k) { return texelFetch(pedTex, ivec2(${PAL} + k, vPid), 0); }
+float pedBand(float v, float a, float b) { return step(a, v) * step(v, b); }
+// la parte de arriba con su diseño (p en el cuerpo de pie, mirando a +x; z > 0 a la derecha)
+vec3 pedShirt(vec3 p, vec3 c, vec3 t, int pat, bool arm) {
+  float az = abs(p.z), front = step(0.0, p.x);
+  vec3 W = vec3(0.95);
+  if (pat == 1) { // Emelec: azul con la franja gris del pecho, filos blancos, cuello y escudo simplificado blancos
+    if (!arm) {
+      c = mix(c, t, pedBand(p.y, 1.265, 1.35));
+      c = mix(c, W, pedBand(p.y, 1.255, 1.265) + pedBand(p.y, 1.35, 1.36));
+      c = mix(c, W, front * step(length(vec2(p.y - 1.425, p.z + 0.085)), 0.03));
+      c = mix(c, W, step(1.51, p.y));
+    } else c = mix(c, W, pedBand(p.y, 1.31, 1.345));
+  } else if (pat == 2) { // Barcelona: amarilla con costados, cuello y puños negros y un filo rojo
+    if (!arm) {
+      c = mix(c, t, step(0.185, az) * step(p.y, 1.47));
+      c = mix(c, vec3(0.8, 0.1, 0.12), pedBand(p.y, 1.325, 1.335) * front);
+      c = mix(c, t, step(1.51, p.y));
+    } else c = mix(c, t, pedBand(p.y, 1.31, 1.35));
+  } else if (pat == 3) { // Selección: amarilla con hombros azules y filo rojo
+    if (!arm) {
+      c = mix(c, t, step(1.47, p.y));
+      c = mix(c, vec3(0.82, 0.1, 0.12), pedBand(p.y, 1.455, 1.47));
+    } else { c = mix(c, t, step(1.42, p.y)); c = mix(c, vec3(0.82, 0.1, 0.12), pedBand(p.y, 1.31, 1.33)); c = mix(c, t, pedBand(p.y, 1.33, 1.36)); }
+  } else if (pat == 4) { // guayabera: alforzas, bolsillos y botones
+    if (!arm) {
+      float pl = front * (pedBand(az, 0.073, 0.08) + pedBand(az, 0.097, 0.104)) * step(1.0, p.y);
+      pl += (1.0 - front) * (pedBand(az, 0.05, 0.057) + pedBand(az, 0.1, 0.107)) * step(1.05, p.y);
+      c *= 1.0 - 0.17 * min(pl, 1.0);
+      c *= 1.0 - 0.12 * front * pedBand(az, 0.12, 0.2) * (pedBand(p.y, 1.0, 1.005) + pedBand(p.y, 1.11, 1.115) + pedBand(p.y, 1.3, 1.305) + pedBand(p.y, 1.4, 1.405));
+      c *= 1.0 - 0.3 * front * step(az, 0.006) * step(fract(p.y * 11.0), 0.25);
+    }
+  } else if (pat == 5) { // traje: saco, camisa blanca en V, corbata y solapas
+    if (!arm) {
+      float v = front * step(az, (p.y - 1.17) * 0.42) * step(1.17, p.y);
+      c = mix(c, W, v);
+      c = mix(c, t, v * step(az, 0.014 + (p.y - 1.2) * 0.04) * step(1.2, p.y));
+      c *= 1.0 - 0.22 * front * pedBand(az, (p.y - 1.17) * 0.42, (p.y - 1.17) * 0.42 + 0.018) * step(1.17, p.y);
+      c *= 1.0 - 0.3 * front * step(az, 0.008) * pedBand(p.y, 0.97, 1.17) * step(fract(p.y * 9.0), 0.2);
+    } else c = mix(c, W, step(p.y, 1.005));
+  } else if (pat == 6) { // top deportivo: hombros descubiertos salvo los tirantes
+    if (!arm) {
+      float strap = pedBand(az, 0.085, 0.125);
+      c = mix(c, vec3(-1.0), step(1.4, p.y) * (1.0 - strap) * step(p.y, 1.52) + step(1.52, p.y) * (1.0 - strap));
+      c = mix(c, t, pedBand(p.y, 1.235, 1.26) * step(-0.5, c.r));
+    }
+  } else if (pat == 7) { // rayas
+    c = mix(c, t, step(0.5, fract(p.y * 14.0)));
+  } else if (pat == 8) { // bividí: sisas y escote
+    if (!arm) {
+      float hole = step(1.4, p.y) * step(0.15, az);
+      float neck = front * step(1.44, p.y) * step(az, 0.11) + step(1.53, p.y);
+      c = mix(c, vec3(-1.0), min(hole + neck, 1.0));
+    }
+  } else if (pat == 9) { // raglán: mangas de otro color
+    if (arm) c = t; else c = mix(c, t, step(1.43, p.y) * step(0.13 + (1.52 - p.y) * 0.8, az));
+  } else if (pat == 10) { // polo: cuello y botones
+    if (!arm) {
+      c = mix(c, t, step(1.515, p.y));
+      c *= 1.0 - 0.3 * front * step(az, 0.006) * pedBand(p.y, 1.38, 1.51) * step(fract(p.y * 18.0), 0.3);
+    } else c = mix(c, t, pedBand(p.y, 1.31, 1.33));
+  } else if (pat == 11) { // cuadros
+    float g = step(0.5, fract(p.y * 9.0)) + step(0.5, fract((p.x + p.z) * 9.0));
+    c = mix(c, t, 0.35 * (g == 1.0 ? 1.0 : g * 0.5 + 0.3));
+  }
+  return c;
+}
+vec3 pedColor(vec3 vc) {
+  vec4 P0 = pedPal(0), P1 = pedPal(1), P2 = pedPal(2), P3 = pedPal(3), P4 = pedPal(4), P5 = pedPal(5);
+  int zone = int(vZone + 0.5), fl = int(P5.w + 0.5), pat = int(P1.w + 0.5);
+  vec3 skin = P0.rgb, hair = P4.rgb, p = vRest;
+  vec3 c = skin;
+  if (zone == 10) c = skin * 0.86;
+  else if (zone == 9) c = vc;
+  else if (zone == 8) c = vc;
+  else if (zone == 14) c = mix(hair, vec3(0.08), 0.35);
+  else if (zone == 3) c = hair;
+  else if (zone == 4) c = hair * 0.85;
+  else if (zone == 7) c = (fl & 8) != 0 ? skin * 0.93 : mix(hair, skin, 0.22);
+  else if (zone == 5) c = P3.rgb;
+  else if (zone == 6) c = (fl & 4) != 0 ? vec3(0.93) : P3.rgb * 0.55;
+  else if (zone == 2) { c = P2.rgb; if ((fl & 16) != 0) c = mix(c, P5.rgb, step(0.185, abs(p.z)) * step(0.0, p.x) * 0.0); }
+  else if (zone == 1 || zone == 11) {
+    bool arm = zone == 11;
+    float top = arm ? P2.w : 9.0;
+    if (arm && p.y < top) c = skin;
+    else if (!arm && p.y < P4.w) c = skin;
+    else { c = pedShirt(p, P1.rgb, P5.rgb, pat, arm); if (c.r < 0.0) c = skin; }
+  } else if (zone == 12) {
+    if (p.y > P3.w) {
+      c = P2.rgb;
+      if ((fl & 16) != 0) c = mix(c, P5.rgb, step(0.07, abs(abs(p.z) - 0.12) + 0.0) * step(abs(p.x), 0.025));
+    }
+  } else if (zone == 13) {
+    if ((pat == 5 || pat == 10 || pat == 1) && p.y < 1.565) c = pat == 5 ? vec3(0.95) : pat == 1 ? vec3(0.95) : P5.rgb;
+  }
+  return c * (zone == 9 || zone == 8 ? 1.0 : vc);
+}
+`;
+
+function pedMaterial(tex) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.pedTex = { value: tex };
+    sh.vertexShader = VERT_HEAD + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `
+        int pid = gl_InstanceID; vPid = pid; vZone = aZone;
+        vec3 pr = pedShape(position, pid, int(aZone + 0.5)); vRest = pr;
+        mat4 SK = pedBone(pid, int(aBone.x + 0.5));
+        if (aBW > 0.001) SK = SK * (1.0 - aBW) + pedBone(pid, int(aBone.y + 0.5)) * aBW;
+        vec3 objectNormal = normalize(mat3(SK) * normal);`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = (SK * vec4(pr, 1.0)).xyz;');
+    sh.fragmentShader = FRAG_HEAD + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = pedColor(vColor);');
+  };
+  mat.customProgramCacheKey = () => 'ped-skin-1';
+  return mat;
+}
+function pedDepth(tex) {
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.pedTex = { value: tex };
+    sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <begin_vertex>', `
+        int pid = gl_InstanceID; vPid = pid; vZone = aZone;
+        vec3 pr = pedShape(position, pid, int(aZone + 0.5)); vRest = pr;
+        mat4 SK = pedBone(pid, int(aBone.x + 0.5));
+        if (aBW > 0.001) SK = SK * (1.0 - aBW) + pedBone(pid, int(aBone.y + 0.5)) * aBW;
+        vec3 transformed = (SK * vec4(pr, 1.0)).xyz;`);
+  };
+  mat.customProgramCacheKey = () => 'ped-depth-1';
+  return mat;
+}
+
+// lo que se lleva encima: [malla, ¿lo lleva?, color, hueso que lo lleva, ¿sombra?]
+const HAT_HAIR = (L) => L.hat !== 'felt' && L.hat !== 'straw';
+const ACC = [
+  ['hairL', (L) => L.hairStyle === 'long', (L) => L.hair, PB.head, false],
+  ['braid', (L) => L.hairStyle === 'braid', (L) => L.hair, PB.chest, false],
+  ['cap', (L) => L.hat === 'cap', (L) => L.hatCol, PB.head, true],
+  ['hat', (L) => L.hat === 'straw', (L) => L.hatCol, PB.head, true],
+  ['felt', (L) => L.hat === 'felt', (L) => L.hatCol, PB.head, true],
+  ['glasses', (L) => L.glasses, (L) => L.shadeCol, PB.head, false],
+  ['bag', (L) => L.acc === 'bag', (L) => L.accCol, PB.spine, false],
+  ['pack', (L) => L.acc === 'backpack', (L) => L.accCol, PB.chest, false],
+  ['phone', (L, h) => h.phoneOn, (L) => L.phoneCol, PB.foreR, false],
+  ['umb', (L, h) => h.umbOn, (L) => L.accCol, -1, true],
+  ['skirt', (L) => L.skirt && !L.longSkirt, (L) => L.skirt, PB.hips, true],
+  ['longskirt', (L) => L.longSkirt, (L) => L.skirt, PB.hips, true],
+  ['shawl', (L) => !!L.shawl, (L) => L.shawl, PB.chest, true],
+  ['poncho', (L) => !!L.poncho, (L) => L.poncho, PB.chest, true],
+  ['necklace', (L) => !!L.necklace, (L) => L.necklace, PB.chest, false],
 ];
+void HAT_HAIR;
 
-const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-const _base = new THREE.Matrix4(), _low = new THREE.Matrix4(), _up = new THREE.Matrix4(), _hd = new THREE.Matrix4();
-const _a = new THREE.Matrix4(), _f = new THREE.Matrix4(), _o = new THREE.Matrix4(), _t = new THREE.Matrix4(), _r = new THREE.Matrix4(), _r2 = new THREE.Matrix4();
-const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 const FALL = -Math.PI / 2 + 0.1;
 const pos = (x) => (x > 0 ? x : 0);
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
+const HAND = [0.01, 0.86, 0.252]; // la mano derecha de pie
 
 export class Crowd {
   constructor(scene, cap = 128, shadows = false) {
     this.cap = cap;
     this.n = 0;
     this.owners = new Array(cap).fill(null);
-    this.colorsDirty = false;
-    this.day = true; // de día los paraguas se abren para el sol (traffic.js lo cambia según la hora)
+    this.day = true; // de día los paraguas se abren para el sol y hay más gorras y gafas (traffic.js lo cambia según la hora)
+    this.where = null; // (x, z) → nombre del sector, para vestir según el lugar (traffic.js lo pone)
     this.t = 0;
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    const mk = (name, geo) => {
-      const m = new THREE.InstancedMesh(geo, this.mat, cap);
+    this.data = new Float32Array(TW * cap * 4);
+    this.tex = new THREE.DataTexture(this.data, TW, cap, THREE.RGBAFormat, THREE.FloatType);
+    this.tex.magFilter = this.tex.minFilter = THREE.NearestFilter;
+    this.tex.needsUpdate = true;
+    this.mat = pedMaterial(this.tex);
+    this.body = new THREE.InstancedMesh(pedGeometry(), this.mat, cap);
+    this.body.count = 0;
+    this.body.frustumCulled = false; // se mueven todo el tiempo y siempre están cerca del jugador
+    this.body.castShadow = shadows;
+    if (shadows) this.body.customDepthMaterial = pedDepth(this.tex);
+    scene.add(this.body);
+    // las piezas: solo se dibujan las de quien las lleva (se llenan en flush)
+    this.accMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.parts = {};
+    const geos = pedAccessories();
+    for (const [name, , , , sh] of ACC) {
+      const m = new THREE.InstancedMesh(geos[name], this.accMat, cap);
       m.count = 0;
-      m.frustumCulled = false; // se mueven todo el tiempo y siempre están cerca del jugador
-      m.castShadow = shadows && SHADOW.has(name);
+      m.frustumCulled = false;
+      m.castShadow = shadows && sh;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      m.setColorAt(0, col(W));
+      m.setColorAt(0, col('#ffffff'));
       m.instanceColor.setUsage(THREE.DynamicDrawUsage);
       scene.add(m);
-      return m;
-    };
-    this.parts = {};
-    for (const [name, g] of PARTS) this.parts[name] = mk(name, GEO[g]);
-    this.list = Object.values(this.parts);
+      this.parts[name] = m;
+    }
+    this.list = [this.body, ...Object.values(this.parts)];
+    // el material de las piezas también se libera con crowd.mat.dispose() (admin.js)
+    const d = this.mat.dispose.bind(this.mat);
+    this.mat.dispose = () => { d(); this.accMat.dispose(); this.tex.dispose(); };
+    // las instancias del cuerpo no se mueven: la pose ya trae la posición
+    const I = new THREE.Matrix4();
+    for (let i = 0; i < cap; i++) this.body.setMatrixAt(i, I);
   }
 
   get full() { return this.n >= this.cap; }
@@ -231,21 +447,18 @@ export class Crowd {
     return h;
   }
 
+  // los colores y la forma de la persona i, en su fila de la textura
   paint(i, L) {
-    const P = this.parts;
-    P.shirt.setColorAt(i, L.shirt); P.upperR.setColorAt(i, L.shirt); P.upperL.setColorAt(i, L.shirt);
-    P.hip.setColorAt(i, L.skirt || L.pants);
-    // con falda o vestido se ven las piernas; con pantalón o bermuda, los muslos son del pantalón
-    const thigh = L.skirt ? L.skin : L.pants;
-    P.thighR.setColorAt(i, thigh); P.thighL.setColorAt(i, thigh);
-    P.shinR.setColorAt(i, L.shin); P.shinL.setColorAt(i, L.shin);
-    P.head.setColorAt(i, L.skin); P.foreR.setColorAt(i, L.skin); P.foreL.setColorAt(i, L.skin);
-    P.hairS.setColorAt(i, L.hair); P.hairL.setColorAt(i, L.hair);
-    P.cap.setColorAt(i, L.hatCol); P.hat.setColorAt(i, L.hatCol);
-    P.skirt.setColorAt(i, L.skirt || L.pants);
-    P.bag.setColorAt(i, L.accCol); P.pack.setColorAt(i, L.accCol); P.umb.setColorAt(i, L.accCol);
-    P.phone.setColorAt(i, L.phoneCol);
-    this.colorsDirty = true;
+    const d = this.data, o = (i * TW + PAL) * 4;
+    const put = (k, hex, w) => { const c = col(hex || '#808080'); d[o + k * 4] = c.r; d[o + k * 4 + 1] = c.g; d[o + k * 4 + 2] = c.b; d[o + k * 4 + 3] = w; };
+    put(0, L.skin, L.fem && L.kind !== 'kid' ? 1 : 0);
+    put(1, L.shirt, L.pat || 0);
+    put(2, L.pants, L.sleeve ?? 1.31);
+    put(3, L.shoe, L.hem ?? 0.1);
+    put(4, L.hair, L.crop || 0);
+    const fl = (L.beard ? 1 : 0) | (L.slim ? 2 : 0) | (L.sole ? 4 : 0) | (L.hairStyle === 'none' ? 8 : 0) | (L.stripe ? 16 : 0) | ((L.belly | 0) & 7) * 32;
+    put(5, L.trim, fl);
+    this.texDirty = true;
   }
 
   // quita a una persona: la última ocupa su lugar (así las instancias quedan seguidas)
@@ -256,8 +469,7 @@ export class Crowd {
       const o = this.owners[last];
       this.owners[h.i] = o;
       o.i = h.i;
-      this.paint(o.i, o.look);
-      for (const m of this.list) m.instanceMatrix.array.copyWithin(o.i * 16, last * 16, last * 16 + 16);
+      this.data.copyWithin(o.i * TW * 4, last * TW * 4, (last + 1) * TW * 4);
     }
     this.owners[last] = null;
     h.i = -1;
@@ -275,104 +487,144 @@ export class Crowd {
     return L.idles[(k * 7 + Math.floor(L.seed * 97)) % L.idles.length];
   }
 
+  // la viste según el lugar donde aparece y la hora (la primera vez que se la pone en la calle)
+  dress(h, x, z) {
+    const L = h.look;
+    L.dressed = true;
+    let name = null;
+    try { name = this.where ? this.where(x, z) : null; } catch { name = null; }
+    vestir(L, seeded(L.seed), { ...zonaRopa(x, z, name), day: this.day });
+    if (L.fixed) Object.assign(L, L.fixed);
+    if (L.fixed && L.fixed.pants) { L.skirt = null; L.longSkirt = false; L.hem = 0.1; }
+    if (L.fixed && L.fixed.shirt) { L.pat = 0; L.sleeve = 1.31; L.crop = 0; L.shawl = L.poncho = null; }
+    this.paint(h.i, L);
+  }
+
   // pone a la persona en (x, y, z) mirando hacia heading (adelante = cos, sin en x, z).
-  // swing: vaivén de las piernas; bob: rebote al caminar; fall: 0..1 tendido en el suelo;
-  // sit: 0..1 sentado en el suelo, o en una banca si su asa tiene seatY (la altura del asiento)
+  // swing, bob: si se mueve (el paso lo pone la captura de movimiento, al ritmo de lo que avanza);
+  // fall: 0..1 tendido en el suelo; sit: 0..1 sentado en el suelo, o en una banca si su asa tiene seatY
   pose(h, x, y, z, heading, swing = 0, bob = 0, fall = 0, sit = 0) {
     if (!h || h.i < 0) return;
-    const i = h.i, L = h.look, s = L.scale * gente.k, P = this.parts, t = this.t + L.seed * 20;
+    const L = h.look;
+    if (!L.dressed) this.dress(h, x, z);
+    const i = h.i, s = L.scale * gente.k, t = this.t + L.seed * 20;
     const lp = h.lp || (h.lp = new Float32Array(8));
     lp[0] = x; lp[1] = y; lp[2] = z; lp[3] = heading; lp[4] = swing; lp[5] = bob; lp[6] = fall; lp[7] = sit; h.posed = true;
     const bench = sit > 0.01 && h.seatY != null;
-    const moving = Math.abs(swing) > 0.01 || bob > 0.001;
-    _e.set(0, -heading, fall * FALL, 'YXZ');
-    _q.setFromEuler(_e);
-    const by = bench ? h.seatY - 0.79 * s : y + fall * 0.3;
-    _base.compose(_p.set(x, by, z), _q, _s.set(s, s, s));
-    const drop = bench ? 0 : -sit * 0.82;
-    _low.multiplyMatrices(_base, _t.makeTranslation(0, bob + drop, 0));
-    // la parte de arriba se inclina desde la cadera: los mayores encorvados, todos un poco al caminar
-    const lean = (L.stoop + (moving ? 0.05 : 0)) * (1 - fall);
-    _up.copy(_low).multiply(_t.makeTranslation(0, 0.95, 0)).multiply(_r.makeRotationZ(-lean)).multiply(_r2.makeTranslation(0, -0.95, 0));
-    const wide = L.wide, sh = 0.23 * wide + 0.075;
-    P.shirt.setMatrixAt(i, _o.copy(_up).multiply(_t.makeScale(1, 1, wide)));
-    P.hip.setMatrixAt(i, _o.copy(_low).multiply(_t.makeScale(1, 1, 0.9 + wide * 0.1)));
+    const moving = (Math.abs(swing) > 0.01 || bob > 0.001) && fall < 0.01 && sit < 0.01;
+    // ---- cuánto avanzó desde la última vez (en largos del cuerpo)
+    const an = h.an || (h.an = { ph: L.seed, w: [1, 0, 0], mv: moving ? 1 : 0, lx: x, lz: z, lt: this.t, gr: 0, gl: 0, hy: 0, hp: 0, first: true });
+    const dt = Math.min(0.1, Math.max(0, this.t - an.lt));
+    let d = Math.hypot(x - an.lx, z - an.lz);
+    if (d > 4) d = 0;
+    an.lx = x; an.lz = z; an.lt = this.t;
+    let v = dt > 0 ? d / s / dt : 0;
+    if (moving && v < 0.3) v = NAT[0] * 0.8 * (L.pace || 1); // camina sin avanzar (vista previa)
+    if (!moving) v = 0;
+    let tw = 1, tj = 0, tr = 0;
+    if (v > NAT[2]) { tw = 0; tr = 1; }
+    else if (v > NAT[1]) { tr = (v - NAT[1]) / (NAT[2] - NAT[1]); tj = 1 - tr; tw = 0; }
+    else if (v > NAT[0] * 1.15) { tj = Math.min(1, (v - NAT[0] * 1.15) / (NAT[1] - NAT[0] * 1.15)); tw = 1 - tj; }
+    const w = an.w, k5 = an.first ? 1 : Math.min(1, dt * 5);
+    w[0] += (tw - w[0]) * k5; w[1] += (tj - w[1]) * k5; w[2] += (tr - w[2]) * k5;
+    const ws = w[0] + w[1] + w[2] || 1; w[0] /= ws; w[1] /= ws; w[2] /= ws;
+    an.mv += ((moving ? 1 : 0) - an.mv) * (an.first ? 1 : Math.min(1, dt * 6));
+    const mv = an.mv;
+    const stride = w[0] * LOCO[0].stride + w[1] * LOCO[1].stride + w[2] * LOCO[2].stride;
+    an.ph = (an.ph + (Math.max(v, NAT[0] * 0.55 * mv) / stride) * dt) % 1;
 
+    // ---- la pose de la captura: andar mezclado con estar parado
+    accQ.fill(0); accH.fill(0); accN = 0;
+    for (let c = 0; c < 3; c++) addClip(LOCO[c], an.ph * LOCO[c].n, mv * w[c]);
+    const idle = CLIP.idle;
+    addClip(idle, (((t * 0.9) % idle.dur) / idle.dur) * idle.n, 1 - mv);
+    for (let j = 0; j < NB; j++) {
+      const o = j * 4, l = Math.hypot(accQ[o], accQ[o + 1], accQ[o + 2], accQ[o + 3]) || 1;
+      Q[o] = accQ[o] / l; Q[o + 1] = accQ[o + 1] / l; Q[o + 2] = accQ[o + 2] / l; Q[o + 3] = accQ[o + 3] / l;
+    }
+    let hx = accH[0], hy = accH[1], hz = accH[2];
+    // parado: la captura de reposo está algo encorvada; se endereza
+    const iw = 1 - mv;
+    if (iw > 1e-3) { rotModel(PB.spine, 0, 0, 1, 0.11 * iw); rotModel(PB.chest, 0, 0, 1, 0.07 * iw); }
+    // los mayores, encorvados
+    if (L.stoop) rotModel(PB.spine, 0, 0, 1, -L.stoop * (1 - fall));
+
+    // ---- sentado
+    if (sit > 0.01) {
+      hx *= 1 - sit; hz *= 1 - sit; hy = hy * (1 - sit) + (bench ? 0 : -0.8 * sit);
+      blendQ(PB.thighL, axisQ(_T, 0, 0, 1, Math.PI / 2 - (bench ? 0.05 : 0)), sit);
+      blendQ(PB.thighR, axisQ(_T, 0, 0, 1, Math.PI / 2), sit);
+      blendQ(PB.shinL, axisQ(_T, 0, 0, 1, bench ? -Math.PI / 2 + 0.2 : -0.05), sit);
+      blendQ(PB.shinR, axisQ(_T, 0, 0, 1, bench ? -Math.PI / 2 + 0.08 : -0.08), sit);
+      blendQ(PB.footL, axisQ(_T, 0, 0, 1, 0), sit); blendQ(PB.footR, axisQ(_T, 0, 0, 1, 0), sit);
+    }
+
+    // ---- gestos de las manos y la cabeza
     const act = this.gesture(h, moving, fall, sit);
-    // cabeza: mira al celular o a la hora, o voltea a ver la calle
     let yaw = 0, pitch = 0;
     if (act === 'phone' || act === 'text') pitch = -0.38;
     else if (act === 'watch') { pitch = -0.3; yaw = -0.3; }
     else if (act === 'look') yaw = 0.75 * Math.sin(t * 0.45);
     else if (act === 'talk') { pitch = 0.08 * Math.sin(t * 3.1); yaw = 0.15 * Math.sin(t * 0.7); }
     else if (act === 'call') yaw = 0.25 * Math.sin(t * 0.6);
-    pitch += L.stoop * 0.6; // encorvado, levanta la mirada
-    _hd.copy(_up).multiply(_t.makeTranslation(0, NECK, 0)).multiply(_r.makeRotationY(yaw)).multiply(_r2.makeRotationZ(pitch));
-    P.head.setMatrixAt(i, _hd);
-    P.hairS.setMatrixAt(i, L.hairStyle === 'short' && L.hat !== 'straw' ? _hd : ZERO);
-    P.hairL.setMatrixAt(i, L.hairStyle === 'long' ? _hd : ZERO);
-    P.cap.setMatrixAt(i, L.hat === 'cap' ? _hd : ZERO);
-    P.hat.setMatrixAt(i, L.hat === 'straw' ? _hd : ZERO);
-
-    // brazos: u = hacia adelante desde el hombro, a = hacia afuera, e = codo doblado (R: derecho, +z)
-    let rU = 0.03, rA = 0.06, rE = 0.14, lU = 0.03, lA = 0.06, lE = 0.14;
-    const sw = (1 - sit) * swing * 0.8, ew = 0.22 + Math.abs(swing) * 0.3;
-    const swingArms = () => { rU = -sw; rE = ew; lU = sw; lE = ew; };
+    pitch += L.stoop * 0.6;
+    // brazos: null = el de la captura
+    let R = null, Lf = null;
     let phoneOn = false, umbOn = false;
     switch (act) {
-      case 'swing': swingArms(); break;
-      case 'text': case 'phone': rU = 0.38; rA = -0.2; rE = 1.25; lU = 0.36; lA = -0.22; lE = 1.2; phoneOn = true; break;
-      case 'call': if (moving) swingArms(); rU = 0.2; rA = 0.38; rE = 2.45; phoneOn = true; break;
-      case 'watch': lU = 0.5; lA = -0.38; lE = 1.45; break;
+      case 'text': case 'phone': R = [0.38, -0.2, 1.25]; Lf = [0.36, -0.22, 1.2]; phoneOn = true; break;
+      case 'call': R = [0.2, 0.38, 2.45]; phoneOn = true; break;
+      case 'watch': Lf = [0.5, -0.38, 1.45]; break;
       case 'talk':
-        rU = 0.28 + 0.2 * Math.sin(t * 2.1); rA = 0.12; rE = 0.7 + 0.7 * pos(Math.sin(t * 2.7));
-        lU = 0.15 + 0.15 * Math.sin(t * 1.7 + 1); lA = 0.1; lE = 0.45 + 0.5 * pos(Math.sin(t * 1.9 + 2));
+        R = [0.28 + 0.2 * Math.sin(t * 2.1), 0.12, 0.7 + 0.7 * pos(Math.sin(t * 2.7))];
+        Lf = [0.15 + 0.15 * Math.sin(t * 1.7 + 1), 0.1, 0.45 + 0.5 * pos(Math.sin(t * 1.9 + 2))];
         break;
-      case 'umbrella': if (moving) swingArms(); rU = 0.75; rA = 0.08; rE = 1.05; umbOn = true; break;
-      case 'lap': rU = lU = 0.55; rA = lA = 0.05; rE = lE = 0.7; break;
-      case 'limp': rU = 0.3; rA = 1.1; rE = 0.2; lU = -0.2; lA = 1.0; lE = 0.3; break;
-      default: rE += 0.04 * Math.sin(t * 0.9); lE += 0.04 * Math.sin(t * 0.8 + 1);
+      case 'umbrella': R = [0.75, 0.08, 1.05]; umbOn = true; break;
+      case 'lap': R = [0.55, 0.05, 0.7]; Lf = [0.55, 0.05, 0.7]; break;
+      case 'limp': R = [0.3, 1.1, 0.2]; Lf = [-0.2, 1.0, 0.3]; break;
     }
-    // con cartera, una mano va en la tira
-    if (L.holdStrap && (act === 'swing' || act === 'rest' || act === 'look' || act === 'umbrella')) { lU = 0.12; lA = -0.05; lE = 1.05; }
-    const arm = (side, u, a, e, mesh, fmesh) => {
-      _a.copy(_up).multiply(_t.makeTranslation(0, SHOULDER, side * sh)).multiply(_r.makeRotationX(-side * a)).multiply(_r2.makeRotationZ(u));
-      mesh.setMatrixAt(i, _a);
-      _f.copy(_a).multiply(_t.makeTranslation(0, -0.3, 0)).multiply(_r.makeRotationZ(e));
-      fmesh.setMatrixAt(i, _f);
-    };
-    arm(-1, lU, lA, lE, P.upperL, P.foreL);
-    arm(1, rU, rA, rE, P.upperR, P.foreR);
-    // celular en la mano derecha (_f sigue siendo el antebrazo derecho)
-    P.phone.setMatrixAt(i, phoneOn ? _o.copy(_f).multiply(_t.makeTranslation(0.07, -0.34, 0)) : ZERO);
+    if (L.holdStrap && (act === 'swing' || act === 'rest' || act === 'look' || act === 'umbrella')) Lf = [0.12, -0.05, 1.05];
+    const kg = an.first ? 1 : Math.min(1, dt * 7);
+    an.gr += ((R ? 1 : 0) - an.gr) * kg; an.gl += ((Lf ? 1 : 0) - an.gl) * kg;
+    if (R) an.R = R; if (Lf) an.L = Lf;
+    if (an.gr > 1e-3 && an.R) { blendQ(PB.armR, armQ(1, an.R[0], an.R[1], _T), an.gr); blendQ(PB.foreR, axisQ(_T, 0, 0, 1, an.R[2]), an.gr); }
+    if (an.gl > 1e-3 && an.L) { blendQ(PB.armL, armQ(-1, an.L[0], an.L[1], _T), an.gl); blendQ(PB.foreL, axisQ(_T, 0, 0, 1, an.L[2]), an.gl); }
+    an.hy += (yaw - an.hy) * kg; an.hp += (pitch - an.hp) * kg;
+    rotModel(PB.head, 0, 1, 0, an.hy);
+    rotModel(PB.head, 0, 0, 1, an.hp);
+    h.phoneOn = phoneOn; h.umbOn = umbOn;
+    an.first = false;
+
+    // ---- matrices: base (lugar, rumbo, caída, tamaño) · hueso en el cuerpo · −reposo
+    const by = bench ? h.seatY - 0.83 * s : y + fall * 0.3;
+    axisQ(_T, 0, 1, 0, -heading); axisQ(_G, 0, 0, 1, fall * FALL);
+    qmul(_T, 0, _G, 0, _P, 0);
+    quatRows(_P, 0, BASE, 0, s, s, s * (L.wide || 1));
+    BASE[3] = x; BASE[7] = by; BASE[11] = z;
+    const d4 = this.data, row = i * TW * 4;
+    for (let j = 0; j < NB; j++) {
+      const p = PARENT[j], m = j * 12;
+      quatRows(Q, j * 4, _L, 0);
+      if (p < 0) { _L[3] = REST[j][0] + hx; _L[7] = REST[j][1] + hy; _L[11] = REST[j][2] + hz; for (let k = 0; k < 12; k++) MB[m + k] = _L[k]; }
+      else { _L[3] = OFF[j][0]; _L[7] = OFF[j][1]; _L[11] = OFF[j][2]; amul(MB, p * 12, _L, 0, MB, m); }
+    }
+    for (let j = 0; j < NB; j++) {
+      const m = j * 12;
+      // M · T(−reposo)
+      const r = REST[j];
+      for (let a = 0; a < 3; a++) _L[a * 4 + 3] = MB[m + a * 4 + 3] - (MB[m + a * 4] * r[0] + MB[m + a * 4 + 1] * r[1] + MB[m + a * 4 + 2] * r[2]);
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) _L[a * 4 + b] = MB[m + a * 4 + b];
+      amul(BASE, 0, _L, 0, d4, row + j * 12);
+    }
     // paraguas: derecho, en la mano, aunque el brazo se mueva
     if (umbOn) {
-      const fe = rU + rE;
-      const hx = Math.sin(rU) * 0.3 + Math.sin(fe) * 0.32, hy = SHOULDER - Math.cos(rU) * 0.3 - Math.cos(fe) * 0.32;
-      P.umb.setMatrixAt(i, _o.copy(_up).multiply(_t.makeTranslation(hx, hy, sh + Math.sin(rA) * 0.6)));
-    } else P.umb.setMatrixAt(i, ZERO);
-    P.bag.setMatrixAt(i, L.acc === 'bag' ? _up : ZERO);
-    P.pack.setMatrixAt(i, L.acc === 'backpack' ? _up : ZERO);
-    P.skirt.setMatrixAt(i, L.skirt ? _o.copy(_low).multiply(_t.makeScale(1, 1, 0.92 + wide * 0.08)) : ZERO);
-
-    // piernas: muslo desde la cadera y canilla desde la rodilla
-    const leg = (side, a, knee, tm, sm) => {
-      _a.copy(_low).multiply(_t.makeTranslation(0, HIPJ, side * 0.12 * wide)).multiply(_r.makeRotationZ(a));
-      tm.setMatrixAt(i, _a);
-      _f.copy(_a).multiply(_t.makeTranslation(0, -0.44, 0)).multiply(_r.makeRotationZ(knee));
-      sm.setMatrixAt(i, _f);
-    };
-    if (bench) {
-      // sentado en la banca: muslos adelante, canillas colgando
-      leg(1, Math.PI / 2, -Math.PI / 2 + 0.08, P.thighR, P.shinR);
-      leg(-1, Math.PI / 2 - 0.05, -Math.PI / 2 + 0.2, P.thighL, P.shinL);
-    } else {
-      const sa = sit * (Math.PI / 2);
-      const aR = sa + (1 - sit) * swing, aL = sa - (1 - sit) * swing;
-      const kn = (a) => -(pos(-a) * 0.9 + (moving ? 0.08 : 0.02)) * (1 - sit);
-      leg(1, aR, kn(aR), P.thighR, P.shinR);
-      leg(-1, aL, kn(aL), P.thighL, P.shinL);
+      const o = row + PB.foreR * 12, um = h.umbM || (h.umbM = new THREE.Matrix4());
+      const px = d4[o] * HAND[0] + d4[o + 1] * HAND[1] + d4[o + 2] * HAND[2] + d4[o + 3];
+      const py = d4[o + 4] * HAND[0] + d4[o + 5] * HAND[1] + d4[o + 6] * HAND[2] + d4[o + 7];
+      const pz = d4[o + 8] * HAND[0] + d4[o + 9] * HAND[1] + d4[o + 10] * HAND[2] + d4[o + 11];
+      um.makeRotationY(-heading).scale(_sv.set(s, s, s)).setPosition(px, py, pz);
     }
+    this.texDirty = true;
   }
 
   // vuelve a posar a todos con su última postura (al cambiar el tamaño de la gente)
@@ -383,19 +635,45 @@ export class Crowd {
     }
   }
 
-  // una vez por cuadro, después de mover a todos
+  // una vez por cuadro, después de mover a todos: sube las poses y arma las piezas de quien las lleva
   flush(dt = 1 / 60) {
     this.t += Math.min(dt, 0.1);
-    for (const m of this.list) {
-      m.count = this.n;
+    this.body.count = this.n;
+    if (this.texDirty) { this.tex.needsUpdate = true; this.texDirty = false; }
+    const d = this.data;
+    for (const [name, has, color, bone] of ACC) {
+      const m = this.parts[name], me = m.instanceMatrix.array, ce = m.instanceColor.array;
+      let k = 0;
+      for (let i = 0; i < this.n; i++) {
+        const h = this.owners[i], L = h.look;
+        if (!h.posed || !has(L, h)) continue;
+        if (bone < 0) { if (!h.umbM) continue; me.set(h.umbM.elements, k * 16); }
+        else {
+          const o = (i * TW + bone * 3) * 4, e = k * 16;
+          me[e] = d[o]; me[e + 1] = d[o + 4]; me[e + 2] = d[o + 8]; me[e + 3] = 0;
+          me[e + 4] = d[o + 1]; me[e + 5] = d[o + 5]; me[e + 6] = d[o + 9]; me[e + 7] = 0;
+          me[e + 8] = d[o + 2]; me[e + 9] = d[o + 6]; me[e + 10] = d[o + 10]; me[e + 11] = 0;
+          me[e + 12] = d[o + 3]; me[e + 13] = d[o + 7]; me[e + 14] = d[o + 11]; me[e + 15] = 1;
+        }
+        const c = col(color(L) || '#808080');
+        ce[k * 3] = c.r; ce[k * 3 + 1] = c.g; ce[k * 3 + 2] = c.b;
+        k++;
+      }
+      m.count = k;
       m.instanceMatrix.needsUpdate = true;
-      if (this.colorsDirty) m.instanceColor.needsUpdate = true;
+      m.instanceColor.needsUpdate = true;
     }
-    this.colorsDirty = false;
+  }
+
+  // la matriz del hueso b de la persona i (para revisar desde las pruebas)
+  boneMatrix(i, b, out = new THREE.Matrix4()) {
+    const d = this.data, o = (i * TW + b * 3) * 4;
+    return out.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1);
   }
 }
+const _sv = new THREE.Vector3();
 
-// paso de caminata (mismo ritmo que animatePerson en actors.js)
+// paso de caminata (el ritmo que usan quienes mueven a la gente; el cuerpo da el paso con la captura)
 export function stepWalk(p, speed, dt) {
   p.phase = (p.phase || 0) + dt * (2 + speed * 2.4);
   p.swing = Math.sin(p.phase) * Math.min(0.8, speed * 0.18);

@@ -189,18 +189,54 @@ if (sameRoute) fail('dos buses del mismo sentido a la vez en una avenida de 1,4 
   }
   for (const [nm, mesh] of Object.entries(cr.parts)) {
     const m = mesh.instanceMatrix.array;
-    for (let i = 0; i < cr.n * 16; i++) if (!Number.isFinite(m[i])) { fail('gesto con NaN (' + nm + ')'); break; }
+    for (let i = 0; i < mesh.count * 16; i++) if (!Number.isFinite(m[i])) { fail('gesto con NaN (' + nm + ')'); break; }
   }
-  const shown = (nm, i) => cr.parts[nm].instanceMatrix.array[i * 16 + 5] !== 0;
-  ppl.forEach((h, i) => {
-    if (h.look.acc !== 'backpack' && shown('pack', i)) fail('mochila a quien no la lleva');
-    if (!h.look.skirt && shown('skirt', i)) fail('falda a quien no la lleva');
-    if (shown('umb', i)) fail('paraguas abierto de noche');
-  });
+  for (let i = 0; i < cr.n * 48 * 4; i++) if (!Number.isFinite(cr.data[i])) { fail('pose con NaN en la textura de la multitud'); break; }
+  // cada pieza se dibuja solo para quien la lleva
+  const wear = (f) => ppl.filter((h) => f(h.look)).length;
+  if (cr.parts.pack.count !== wear((L) => L.acc === 'backpack')) fail('mochilas de más o de menos');
+  if (cr.parts.skirt.count !== wear((L) => L.skirt && !L.longSkirt)) fail('faldas de más o de menos');
+  if (cr.parts.umb.count !== 0) fail('paraguas abierto de noche');
   // la persona sentada en la banca: la cadera a la altura del asiento
   const hb = ppl.find((h, k) => k % 5 === 4);
-  const hipY = cr.parts.thighR.instanceMatrix.array[hb.i * 16 + 13];
+  const hipY = new THREE.Vector3(0, 0.93, 0.12).applyMatrix4(cr.boneMatrix(hb.i, 11)).y;
   if (Math.abs(hipY - (0.5 + 0.11 * hb.look.scale)) > 0.06) fail(`sentado a ${hipY.toFixed(2)} m, la banca está a 0.5`);
+  // de pie, quieto: los pies en el suelo y la cabeza arriba
+  const hs = ppl.find((h, k) => k % 5 === 3);
+  const footY = new THREE.Vector3(0.06, 0.02, 0.12).applyMatrix4(cr.boneMatrix(hs.i, 13)).y;
+  const headY = new THREE.Vector3(0, 1.78, 0).applyMatrix4(cr.boneMatrix(hs.i, 3)).y;
+  console.log(`de pie: pie a ${footY.toFixed(2)} m, cabeza a ${headY.toFixed(2)} m (escala ${hs.look.scale.toFixed(2)})`);
+  if (Math.abs(footY) > 0.12) fail('los pies no tocan el suelo');
+  if (!(headY > 1.3 * hs.look.scale && headY < 2.1 * hs.look.scale)) fail('la cabeza no queda a la altura de una persona');
+}
+// --- la ropa según el lugar (ropa.js): Emelec cerca del Capwell, gimnasios, barrios, centro, mercados ---
+{
+  const { vestir, zonaRopa, PAT } = await import('../src/ropa.js');
+  const zonas = {
+    capwell: [-1144, 1580, 'Centenario'], gimnasio: [-1597, -3118, 'Kennedy'], barrio: [-5300, 2400, 'Suburbio Oeste'],
+    centro: [-300, 900, 'Centro'], mercado: [-462, 364, null], ciudad: [-2500, -5000, 'Alborada'],
+  };
+  const tab = {};
+  for (const [nz, [x, z, nm]] of Object.entries(zonas)) {
+    const ctx = { ...zonaRopa(x, z, nm), day: true }, c = {}, N = 2000;
+    const inc = (k) => (c[k] = (c[k] || 0) + 1);
+    for (let k = 0; k < N; k++) {
+      const L = randomLook(); vestir(L, Math.random, ctx);
+      if (L.pat === PAT.EMELEC) inc('emelec'); if (L.pat === PAT.BARCELONA) inc('barcelona'); if (L.pat === PAT.ECUADOR) inc('seleccion');
+      if (L.pat === PAT.TRAJE) inc('traje'); if (L.pat === PAT.GUAYABERA) inc('guayabera'); if (L.slim) inc('licra');
+      if (L.pat === PAT.TOP) inc('top'); if (L.hem > 0.5 && L.hem < 0.7) inc('pantaloneta'); if (L.sole) inc('zapatillas');
+      if (L.hat === 'cap') inc('gorra'); if (L.glasses) inc('gafas'); if (L.indig) inc('indigena');
+      if (L.indig && L.hairStyle !== 'braid' && L.fem) fail('mujer indígena sin trenza');
+    }
+    tab[nz] = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.round((v / N) * 100)]));
+    console.log('ropa en ' + nz + ':', Object.entries(tab[nz]).map(([k, v]) => `${k} ${v} %`).join(', '));
+  }
+  if (!(tab.capwell.emelec > 3 * (tab.ciudad.emelec || 1))) fail('no hay más camisetas de Emelec cerca del Capwell');
+  if (!(tab.ciudad.barcelona >= 8)) fail('pocas camisetas de Barcelona en la ciudad');
+  if (!(tab.gimnasio.licra >= 15 && tab.gimnasio.pantaloneta >= 15)) fail('poca ropa de gimnasio junto al gimnasio');
+  if (!(tab.barrio.pantaloneta > (tab.centro.pantaloneta || 0) + 10)) fail('en el barrio no hay más pantalonetas que en el centro');
+  if (!((tab.centro.traje || 0) + (tab.centro.guayabera || 0) >= 10)) fail('pocos trajes y guayaberas en el centro');
+  if (!(tab.mercado.indigena >= 15) || (tab.ciudad.indigena || 0) > 0) fail('la gente indígena no está junto a los mercados');
 }
 // --- streets.js registra cada parada de bus que dibuja (para que citylife.js ponga gente esperando) ---
 {
