@@ -20,6 +20,7 @@ import { south3 } from './south3.mjs';
 import { ceibos } from './ceibos.mjs';
 import { costa } from './costa.mjs';
 import { celeste, celesteRings } from './celeste.mjs';
+import { rioja } from './bolonia.mjs';
 import { samborondon } from './samborondon.mjs';
 import { perimetral, perimetralNoFill } from './perimetral.mjs';
 import { carga } from './carga.mjs';
@@ -1879,6 +1880,14 @@ console.log('Hospitales:', Object.fromEntries(Object.entries(places.hospitals).f
 // Las Malvinas, la Isla Trinitaria y la Perimetral sur: piscinas, mercado, parques, Tres Bocas y el puente (pipeline/trinitaria.mjs)
 places.trinitaria = trinitaria({ ways, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1 });
 places.aurora = auroraData;
+// La Rioja por dentro: Bolonia con los solares de su croquis, su parque y su casa club, y las fachadas de las fotos en
+// las casas de todas las etapas de La Rioja (pipeline/bolonia.mjs → src/riojafach.js)
+{
+  const R = rioja({ rings: auroraEtapas, chunks, roadSegs, pointInRing, r1, flat, water });
+  auroraData.rioja = { fach: R.fach, bolonia: R.bolonia };
+  auroraData.notes.push(...R.notes);
+  console.log(`La Rioja: ${R.casas || 0} casas en los solares de Bolonia (${R.quitados} de relleno quitadas), ${R.relleno} casas de relleno con fachada de La Rioja`);
+}
 // La Joya y Villa del Rey: muros y portadas de sus etapas y vecinas, el Parque de la Paz, Torremar y las plazas (pipeline/lajoya.mjs)
 places.lajoya = { ...lajoyaWalls, ...lajoya({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, etapas: lajoyaWalls }) };
 places.lajoya.notes = [...lajoyaWalls.notes, ...places.lajoya.notes];

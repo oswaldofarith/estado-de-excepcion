@@ -5,6 +5,9 @@
 // cada una. Lo llama build-chunks.mjs (auroraRings antes del relleno de casas, aurora al final) y devuelve
 // places.aurora, que usa src/aurora.js.
 
+import { readFileSync } from 'node:fs';
+const BOLONIA = JSON.parse(readFileSync(new URL('./bolonia-plano.json', import.meta.url), 'utf8'));
+
 // [clave, nombre, urbanización, id del contorno en OSM, nombre en OSM]
 export const ETAPAS = [
   ['florencia', 'Florencia', 'vi', 1289471719, /^Florencia - Urb\. Villa Italia$/i],
@@ -44,6 +47,10 @@ export function auroraRings({ ways, wayRing }) {
     if (!w) continue;
     out.push({ key, name, urb, id: w.id, wall: w.tags.barrier === 'wall', ring: wayRing(w) });
   }
+  // Bolonia: el muro sigue el croquis de la etapa (pipeline/bolonia-plano.json); el de OSM deja afuera la última
+  // calle del lado este y su fila de casas. Su muro va completo aunque monte sobre el contorno de Asturias.
+  const B = out.find((E) => E.key === 'bolonia');
+  if (B) { B.ring = BOLONIA.ring.map(([x, z]) => [x, z]); B.force = true; B.plano = true; }
   return out;
 }
 
@@ -95,7 +102,7 @@ export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing
         if (dup(mx, mz)) continue;
         // dentro de otra etapa (contornos que se montan): sin muro
         const other = inEtapa(mx, mz, E);
-        if (other && !other.ring.some(([x, z]) => Math.hypot(x - mx, z - mz) < hl + 3)) continue;
+        if (other && !E.force && !other.ring.some(([x, z]) => Math.hypot(x - mx, z - mz) < hl + 3)) continue;
         built.push([mx, mz]);
         wall.push(r1(xa), r1(za), r1(xb), r1(zb));
         wallLen += hl * 2;
@@ -169,7 +176,7 @@ export function aurora({ rings, ways, wayRing, proj, flat, centroid, pointInRing
     S.spots[E.key] = [r1(spot.x), r1(spot.z)];
     let rad = 0;
     for (const [x, z] of ring) rad = Math.max(rad, Math.hypot(x - cx, z - cz));
-    S.etapas.push({ key: E.key, n: E.name, u: E.urb, osm: E.id, osmWall: E.wall ? 1 : 0, p: flat(ring), c: [r1(cx), r1(cz)], r: r1(rad), calles: Math.round(roadLen), w: wall });
+    S.etapas.push({ key: E.key, n: E.name, u: E.urb, osm: E.id, osmWall: E.wall ? 1 : 0, p: flat(ring), c: [r1(cx), r1(cz)], r: r1(rad), calles: Math.round(roadLen), w: wall, ...(E.plano ? { plano: 1 } : {}) });
     if (roadLen < 40) S.notes.push(`${E.name}: sin calles en OSM`);
   }
   // etapas encerradas entre otras etapas y el río: un paso en el muro que comparten con la vecina más cercana
