@@ -25,12 +25,16 @@ export function rng(seed) { let k = Math.floor(seed * 2147483646) + 1; return ()
 // ---------------- cuánto barrio hay en cada lugar ----------------
 const UPSCALE = /Urdesa|Kennedy|Ceibos|Puerto Azul|Ciudad del Río|Puerto Santa Ana|Santa Cecilia|Los Olivos|Belo Horizonte|Bosques|Entre Ríos|Puntilla|Castellana|Samborond|Villa Club|La Joya|Mocolí|Laguna|Lago|Torres del Salado|Colinas de los Ceibos/i;
 // 0 = nada, 1 = barrio popular. `vend`: lo mismo para los vendedores (el centro está lleno de ellos)
+// En Samborondón no hay vendedores ambulantes: de La Puntilla y la vía a Samborondón a Ciudad Celeste, Nuevo
+// Samborondón, la vía a Salitre y el norte hasta el PAN (la orilla este del Daule, al norte de Durán)
+export const sinVendedores = (x, z, sector = null) => (x > 900 && z > -19300 && (z < (x < 3600 ? -3300 : -5600))) || (!!sector && /Samborond|Puntilla|Celeste/i.test(sector));
 export function barrioLevel(sector, x, z) {
   const zone = zoneOf(sector);
   const up = sector && UPSCALE.test(sector);
   let k = zone === 'popular' ? 1 : zone === 'centro' ? 0.65 : zone === 'norte' ? (up ? 0.12 : 0.6) : (up ? 0.12 : 0.42);
   let v = zone === 'popular' || zone === 'centro' ? 1 : zone === 'norte' ? (up ? 0.15 : 0.6) : (up ? 0.15 : 0.45);
   if (tallAllowed(x, z, sector)) { k *= zone === 'centro' ? 0.6 : 0.3; v *= 0.6; }
+  if (sinVendedores(x, z, sector)) v = 0;
   return { k, v };
 }
 
@@ -899,7 +903,7 @@ function placeVendors(d, env) {
     const n = a.p.length / 2;
     for (let i = 0; i < a.p.length; i += 2) { cx += a.p[i]; cz += a.p[i + 1]; }
     cx /= n; cz /= n;
-    const V = Math.max(0.35, level(cx, cz).v);
+    const V0 = level(cx, cz).v, V = V0 > 0 ? Math.max(0.35, V0) : 0; // en Samborondón, ninguno
     for (let k = 0; k < Math.min(n, 6); k++) {
       const i = Math.floor(hash(cx + k, cz, 405) * n);
       if (hash(cx, cz + k, 406) > 0.18 * V) continue;
