@@ -296,12 +296,14 @@ vec3 gyeLampLight(vec3 alb) {
       float ripple = 0.55 + 0.45 * gyeLN(vec2(sb * 1.5, sa * 2.2 - uLampT * (1.5 + 3.0 * uLampRain)));
       float st = exp(-sa * sa / (SL * SL) - sb * sb / (SW * SW)) * ripple * smoothstep(1.0, 0.72, t);
       vec3 tint = uLampC[i] / max(max(uLampC[i].r, uLampC[i].g), max(uLampC[i].b, 1e-3));
-      c += tint * st * uLampWet * 1.15 * up * max(max(uLampC[i].r, uLampC[i].g), uLampC[i].b);
+      c += tint * st * uLampWet * 0.75 * up * max(max(uLampC[i].r, uLampC[i].g), uLampC[i].b);
     }
     acc += c * side;
   }
   // como el charco de antes (que se sumaba encima), con un poco del color del piso para que no se vea lavado
-  return acc * uLampNight * near * (0.55 + 0.9 * alb);
+  vec3 r = acc * uLampNight * near * (0.55 + 0.9 * alb);
+  // tope suave para que el reflejo mojado cerca de la cámara no se queme en blanco
+  return r / (1.0 + 0.6 * r);
 }
 `;
 const LBASE_KEY = THREE.Material.prototype.customProgramCacheKey;
@@ -326,7 +328,7 @@ export function patchLamps(m) {
 #endif`);
     sh.fragmentShader = LAMP_GLSL + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += gyeLampLight(diffuseColor.rgb);\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => prevKey() + '|gye-lamps-1';
+  m.customProgramCacheKey = () => prevKey() + '|gye-lamps-2';
   m.needsUpdate = true;
 }
 const POOL_TINT = [1, 0.91, 0.77]; // color de la textura del charco
