@@ -1,0 +1,92 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=circo existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma circo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: circo",
+  "ok": true,
+  "extra": "Gran Circo Hermanos del Salado y Feria Alegría a 106 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "?en=ruedamoscovita existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma ruedamoscovita",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "está en el mapa: ruedamoscovita",
+  "ok": true,
+  "extra": "Gran Circo Hermanos del Salado y Feria Alegría a 72 m del jugador"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "3.3"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=circo existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma circo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: circo",
+  "ok": true,
+  "extra": "Gran Circo Hermanos del Salado y Feria Alegría a 106 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "?en=ruedamoscovita existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma ruedamoscovita",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "está en el mapa: ruedamoscovita",
+  "ok": true,
+  "extra": "Gran Circo Hermanos del Salado y Feria Alegría a 72 m del jugador"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
