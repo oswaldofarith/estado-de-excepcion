@@ -43,7 +43,7 @@ console.log('edificios en la zona', buildings.length);
 const KEYS = { plazabatan: 'plazabatan', batantown: 'batantown', colmenor: 'colegiomenor', buijo: 'buijo', riocentro: 'riocentroplaza', santuario: 'santuario', schEntrada: 'entradaschoenstatt', bicentenario: 'bicentenario', magno: 'parquemagno',
   plazaceleste: 'plazaceleste', piazza: 'piazzaceleste', plazamia: 'plazamia', humboldt: 'humboldtsamborondon', porto: 'portoceleste', estribor: 'estribor',
   clubbabor: 'clubbabor', isla: 'islaceleste', estsocial: 'areasocialestribor', oasis: 'parqueoasis', viasamborondon: 'viasamborondon', ciudadceleste: 'ciudadceleste', elbatan: 'elbatan', tercerredondel: 'tercerredondel' };
-const has = (k) => S[k] || (S.gates || []).some((g) => g.key === k) || (S.spots || {})[k];
+const has = (k) => S[k] || (S.gates || []).some((g) => g.key === k) || (S.egates || []).some((g) => g.key === k) || (S.spots || {})[k];
 
 // Estribor por dentro: los solares del plano con su casa, sin casas de relleno adentro
 if (S.estribor && S.lots && S.lots.estribor) {
@@ -93,6 +93,13 @@ for (const low of [false, true]) {
     if (hit) fail(tag, k, 'el punto de partida cae dentro de un edificio', hit.n || '(sin nombre)');
     console.log(' ', tag, '?en=' + k, Math.round(sx), Math.round(sz), 'aviso:', near.join(',') || '-', 'suelo', T.heightAt(sx, sz).toFixed(1));
   }
+  // cada etapa de Ciudad Celeste con su muro, su entrada y su ?en=
+  for (const e of S.etapas || []) {
+    if (!(S.egates || []).some((g) => g.key === e.key)) fail(tag, e.n, 'sin entrada');
+    if (!e.w || e.w.length < 40) fail(tag, e.n, 'casi sin muro');
+    if (!lm.pos[e.key + 'celeste'] && !['magno', 'estribor', 'babor'].includes(e.key)) fail(tag, 'falta ?en=' + e.key + 'celeste');
+  }
+  if (S.etapas && S.etapas.length < 15) fail(tag, 'faltan etapas de Ciudad Celeste:', S.etapas.length);
   // edificios que quedan montados sobre un modelo nuevo
   const overlaps = (a, b) => { for (let i = 0; i < a.length; i += 2) if (inside(a[i], a[i + 1], b)) return true; for (let i = 0; i < b.length; i += 2) if (inside(b[i], b[i + 1], a)) return true; return false; };
   let stuck = 0;

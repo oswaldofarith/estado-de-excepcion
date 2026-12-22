@@ -10,6 +10,7 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
+import { drawWall, drawGate, gateSolids, MUROS_DESC } from './celestemuros.js';
 
 const TAU = Math.PI * 2;
 const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a'];
@@ -91,24 +92,31 @@ export class Celeste {
 
     // ---------- portadas: Jardines de Parque Magno, Estribor (y Babor, si OSM la trae) ----------
     const URB = {
-      magno: ['Jardines de Parque Magno', 'La urbanización junto al Parque Bicentenario, frente al Primer Redondel de Ciudad Celeste, con su portada y su garita.', ['parquemagno', 'jardinesdeparquemagno']],
-      estribor: ['Estribor', 'La urbanización de la mitad oeste de Isla Celeste, entre el canal y el río Babahoyo, con su portada y su garita.' + (S.estribor && S.estribor.lots ? ` Adentro, los ${S.estribor.lots.length} solares del plano de la urbanización con casas de cuatro tipos (diseño del juego: el plano no trae modelos de casa), el Área Social con sus piscinas y el parque Oasis que baja al río. La manzana 11 queda vacía porque el plano la marca como un solo solar sin lotizar.` : ''), ['estribor']],
-      babor: ['Babor', 'La urbanización de la mitad este de Isla Celeste, con el club de piscinas y canchas.', ['babor']],
+      magno: ['Jardines de Parque Magno', 'La urbanización junto al Parque Bicentenario, frente al Primer Redondel de Ciudad Celeste, con su muro perimetral, su portada y su garita.', ['parquemagno', 'jardinesdeparquemagno']],
+      estribor: ['Estribor', 'La urbanización de la mitad oeste de Isla Celeste, entre el canal y el río Babahoyo, con su muro perimetral y la portada con la garita de frontón de madera, como la de Babor.' + (S.estribor && S.estribor.lots ? ` Adentro, los ${S.estribor.lots.length} solares del plano de la urbanización con casas de cuatro tipos (diseño del juego: el plano no trae modelos de casa), el Área Social con sus piscinas y el parque Oasis que baja al río. La manzana 11 queda vacía porque el plano la marca como un solo solar sin lotizar.` : ''), ['estribor']],
+      babor: ['Babor', 'La urbanización de la mitad este de Isla Celeste, con su muro perimetral, la portada con la garita de frontón de madera y el club de piscinas y canchas.', ['babor']],
     };
-    for (const G of S.gates || []) {
-      const U = URB[G.key];
-      const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-      for (const s of [-1, 1]) this.post(`gate-${G.key}-${s}`, G.x + tx * s * half, G.z + tz * s * half, 1.8);
-      this.post(`gate-${G.key}-g`, G.x + tx * (half + 3.2) - G.ox * 4, G.z + tz * (half + 3.2) - G.oz * 4, 3.4);
-      north.site('ce-gate-' + G.key, G.x, G.z, 50, () => this.gate(G));
-      if (!U) continue;
-      const lot = S.lots && S.lots[G.key];
-      const [cx, cz] = lot ? cen(lot) : [G.x, G.z];
-      // el punto de partida: afuera de la portada (en Estribor, sin puente en los datos, adentro)
-      const out = S.islaPuente === false && G.key !== 'magno' ? -16 : 16;
-      const [px, pz] = [G.x + G.ox * out, G.z + G.oz * out];
-      info('ce-urb-' + G.key, U[0], U[1], (cx + px) / 2, (cz + pz) / 2, Math.hypot(cx - px, cz - pz) / 2 + 80, { short: U[0] });
-      pos(U[2], [px, pz]);
+    // las etapas de Ciudad Celeste: el muro perimetral y la portada con la garita (src/celestemuros.js)
+    const gatesOf = new Map();
+    for (const G of S.egates || []) { if (!gatesOf.has(G.key)) gatesOf.set(G.key, []); gatesOf.get(G.key).push(G); }
+    for (const e of S.etapas || []) {
+      // el muro es sólido desde el inicio, para que nadie lo atraviese de lejos
+      for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
+      const gs = gatesOf.get(e.key) || [];
+      gs.forEach((G, n) => { for (const [x, z, d] of gateSolids(G, e.gm)) this.post(`eg-${e.key}-${n}-${x.toFixed(1)}-${z.toFixed(1)}`, x, z, d); });
+      const U = URB[e.key];
+      info('ce-urb-' + e.key, U ? U[0] : e.n, U ? U[1] : MUROS_DESC, e.c[0], e.c[1], Math.min(e.r, 300), { short: U ? U[0] : e.n });
+      // el punto de partida: afuera de la portada principal; si la etapa solo tiene un paso desde la vecina, adentro
+      const G = gs.find((q) => q.main && !q.via) || gs.find((q) => !q.via);
+      const keys = U ? U[2] : [e.key + 'celeste', e.key];
+      if (G) pos([...keys, 'garita' + e.key], [G.x + G.ox * 16, G.z + G.oz * 16]);
+      else if (S.espots && S.espots[e.key]) pos(keys, S.espots[e.key]);
+      north.site('ce-etapa-' + e.key, e.c[0], e.c[1], e.r + 60, () => {
+        const g = new THREE.Group(), b = new Builder(), gl = new Builder();
+        drawWall(b, e, north.lowSpec);
+        for (const q of gs) drawGate(b, gl, g, this.h, q, e);
+        return this.pack(g, b, null, gl);
+      });
     }
 
     // ---------- Isla Celeste y el club de Babor ----------

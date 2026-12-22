@@ -19,7 +19,7 @@ import { coastWater } from './coast.mjs';
 import { south3 } from './south3.mjs';
 import { ceibos } from './ceibos.mjs';
 import { costa } from './costa.mjs';
-import { celeste } from './celeste.mjs';
+import { celeste, celesteRings } from './celeste.mjs';
 import { samborondon } from './samborondon.mjs';
 import { perimetral, perimetralNoFill } from './perimetral.mjs';
 import { carga } from './carga.mjs';
@@ -727,6 +727,9 @@ for (const e of auroraData.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) f
 // La Joya, Villa del Rey, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar y el Parque de la Paz: sus muros
 const lajoyaWalls = aurora({ rings: lajoyaRings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
 for (const e of lajoyaWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
+// Ciudad Celeste: el muro de cada etapa y sus entradas (pipeline/celeste.mjs → src/celeste.js), antes del relleno de casas
+const celesteWalls = aurora({ rings: celesteRings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
+for (const e of celesteWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
 const villaclubWalls = aurora({ rings: villaclubRings({ ways, wayRing }), ways, wayRing, proj, flat, centroid, pointInRing, roadSegs, r1, extras: false });
 for (const e of villaclubWalls.etapas) for (let i = 0; i + 3 < e.w.length; i += 4) fillSeg([e.w[i], e.w[i + 1]], [e.w[i + 2], e.w[i + 3]], 0.8, 3);
 // la vía a Daule del km 17 al 24: los muros de las etapas de Ciudad Santiago y el recuadro de La Roca, que OSM no tiene
@@ -1796,6 +1799,13 @@ console.log('Costa:', Object.fromEntries(Object.entries(places.costa).map(([k, v
 // Ciudad Celeste y El Batán en la vía a Samborondón: centros comerciales, colegios, el Parque Bicentenario,
 // las portadas de Parque Magno y Estribor, e Isla Celeste con el club de Babor (pipeline/celeste.mjs)
 places.celeste = celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water });
+{
+  const C = places.celeste, gm = Object.fromEntries(celesteRings({ ways, wayRing }).map((E) => [E.key, E.gm]));
+  C.etapas = celesteWalls.etapas.map((e) => ({ ...e, gm: gm[e.key] }));
+  C.egates = celesteWalls.gates; C.espots = celesteWalls.spots;
+  C.notes.push(...celesteWalls.notes);
+  console.log(`Ciudad Celeste: ${C.etapas.length} etapas con muro (${celesteWalls.wallLen} m), ${C.egates.length} entradas: ${C.egates.map((g) => g.key + (g.via ? '>' + g.via : g.lane != null ? '~' : '')).join(', ')}`);
+}
 console.log('Celeste:', Object.keys(places.celeste).filter((k) => Array.isArray(places.celeste[k]) && !['hide', 'notes', 'aprox', 'gates'].includes(k)).join(','), 'tapados', places.celeste.hide.length, 'portadas', places.celeste.gates.map((g) => g.key), 'aprox', places.celeste.aprox, places.celeste.notes);
 // los primeros kilómetros de la vía a Samborondón: Riocentro Entre Ríos, Las Terrazas, Village Plaza, La Piazza, La Torre,
 // Bocca, Arcos Plaza, el Business Center, el Teatro Sánchez Aguilar, la Clínica Kennedy, la UEES, los colegios, Alhambra,
