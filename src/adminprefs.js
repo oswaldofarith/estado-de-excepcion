@@ -1,39 +1,124 @@
-// Qué modelos están apagados desde el panel de administración (admin.js). Se guarda en este navegador
-// (localStorage 'gye-admin'), aparte de la partida y de las opciones, y se lee al cargar el juego, así el
-// tráfico, la gente y los lugares ya salen sin lo apagado. Sin dependencias, para que lo lean carmodels.js,
-// crowd.js, north.js y landmarks.js sin importarse entre ellos.
+// Los ajustes del panel de administración (admin.js): qué modelos están apagados, los colores con que sale cada
+// carro en la calle y la frecuencia de cada carro por sector (sectores.js). Sin dependencias, para que lo lean
+// carmodels.js, crowd.js, north.js y landmarks.js sin importarse entre ellos.
 //
-// Las claves: 'car:<modelo>' (m_chevrolet_aveo…), 'ped:<tipo>' (man, woman, teen, old, kid),
+// De dónde salen: el juego trae unos ajustes para todos los jugadores (public/admin.json, que se lee al cargar,
+// antes de armar la ciudad). Lo que se cambia en el panel se guarda en este navegador (localStorage 'gye-admin')
+// y manda sobre esos mientras exista; «Volver a los del juego» lo borra. «Copiar ajustes» da el JSON para
+// reemplazar public/admin.json, y así valen para todos.
+//
+// Las claves de apagado: 'car:<modelo>' (m_chevrolet_aveo…), 'ped:<tipo>' (man, woman, teen, old, kid),
 // 'site:<lugar>' (los que arma north.js al acercarse), 'lm:<lugar>' (los fijos de landmarks.js) y
 // 'hook:<edificio>' (los edificios del mapa que se reemplazan por uno hecho a mano).
+// colors: { modelo: ['#rrggbb', …] } (sin entrada: los colores de siempre); freq: { modelo: { sector: veces } }
+// (sin entrada: 1; 0 = no sale en ese sector).
 const KEY = 'gye-admin';
 
 const off = new Set();
-let paint = {}; // último color escogido en el visor, por modelo
+let paint = {}; // último color que se vio en el visor, por modelo (solo para el visor)
+let colors = {}, freq = {};
+let own = false; // hay ajustes guardados en este navegador
+let base = null;
+
+const HEX = /^#[0-9a-f]{6}$/;
+function clean(d) {
+  const r = { off: [], colors: {}, freq: {} };
+  if (!d || typeof d !== 'object') return r;
+  if (Array.isArray(d.off)) r.off = d.off.filter((k) => typeof k === 'string');
+  if (d.colors && typeof d.colors === 'object')
+    for (const [id, l] of Object.entries(d.colors)) {
+      const v = Array.isArray(l) ? [...new Set(l.map((c) => String(c).toLowerCase()).filter((c) => HEX.test(c)))] : [];
+      if (v.length) r.colors[id] = v;
+    }
+  if (d.freq && typeof d.freq === 'object')
+    for (const [id, s] of Object.entries(d.freq)) {
+      if (!s || typeof s !== 'object') continue;
+      const o = {};
+      for (const [k, n] of Object.entries(s)) if (n !== null && n !== '' && Number.isFinite(+n) && +n >= 0 && +n !== 1) o[k] = Math.min(10, +n);
+      if (Object.keys(o).length) r.freq[id] = o;
+    }
+  return r;
+}
+function apply(d) {
+  off.clear();
+  for (const k of d.off) off.add(k);
+  colors = d.colors; freq = d.freq;
+}
 try {
-  const d = JSON.parse(globalThis.localStorage.getItem(KEY) || '{}');
-  if (d && Array.isArray(d.off)) for (const k of d.off) if (typeof k === 'string') off.add(k);
-  if (d && d.paint && typeof d.paint === 'object') paint = d.paint;
-} catch { /* sin almacenamiento o dato roto: todo encendido */ }
+  const raw = globalThis.localStorage.getItem(KEY);
+  if (raw) {
+    const d = JSON.parse(raw);
+    if (d && d.paint && typeof d.paint === 'object') paint = d.paint;
+    // lo de antes de este cambio solo guardaba lo apagado y el color del visor
+    if (d && (d.own || (Array.isArray(d.off) && d.off.length))) { own = true; apply(clean(d)); }
+  }
+} catch { /* sin almacenamiento o dato roto: los ajustes del juego */ }
 
 const listeners = [];
+const emit = (k, on) => { for (const f of listeners) f(k, on); };
+const emitAll = (was) => {
+  for (const k of new Set([...was, ...off])) emit(k, !off.has(k));
+  emit('colors:*', true); emit('freq:*', true);
+};
 export const adminPrefs = {
   isOff: (k) => off.has(k),
   get count() { return off.size; },
+  get own() { return own; },
   list: () => [...off],
   paint: (id) => (typeof paint[id] === 'string' ? paint[id] : null),
-  setPaint(id, c) { paint[id] = c; return store(); },
+  setPaint(id, c) { paint[id] = c; return store(false); },
   set(k, on) {
     if (on ? !off.has(k) : off.has(k)) return true;
     if (on) off.delete(k); else off.add(k);
     const ok = store();
-    for (const f of listeners) f(k, on);
+    emit(k, on);
     return ok;
   },
+  // colores con que sale el modelo en la calle (null: los de siempre)
+  colors: (id) => colors[id] || null,
+  setColors(id, list) {
+    const v = list ? clean({ colors: { [id]: list } }).colors[id] : null;
+    if (v) colors[id] = v; else delete colors[id];
+    const ok = store();
+    emit('colors:' + id, true);
+    return ok;
+  },
+  // cuántas veces sale el modelo en ese sector comparado con lo normal (1)
+  freq: (id, s) => { const o = freq[id]; return o && o[s] != null ? o[s] : 1; },
+  setFreq(id, s, n) {
+    const o = freq[id] || (freq[id] = {});
+    if (n == null || +n === 1) delete o[s]; else o[s] = Math.max(0, Math.min(10, +n));
+    if (!Object.keys(o).length) delete freq[id];
+    const ok = store();
+    emit('freq:' + id, true);
+    return ok;
+  },
+  hasFreq: (id) => !!freq[id],
   onChange(f) { listeners.push(f); },
-  reset() { const was = [...off]; off.clear(); const ok = store(); for (const k of was) for (const f of listeners) f(k, true); return ok; },
+  // enciende todo lo apagado (los colores y frecuencias quedan)
+  reset() { const was = [...off]; off.clear(); const ok = store(); for (const k of was) emit(k, true); return ok; },
+  // los ajustes que trae el juego (public/admin.json); mandan si este navegador no tiene los suyos
+  setBase(d) {
+    base = clean(d);
+    if (own) return;
+    const was = new Set(off);
+    apply(clean(base));
+    emitAll(was);
+  },
+  // borra lo de este navegador y vuelve a los ajustes del juego
+  useBase() {
+    const was = new Set(off);
+    own = false;
+    apply(clean(base || {}));
+    store(false);
+    emitAll(was);
+  },
+  // el JSON para public/admin.json
+  export: () => JSON.stringify({ off: [...off].sort(), colors, freq }, null, 1),
 };
 
-function store() {
-  try { localStorage.setItem(KEY, JSON.stringify({ off: [...off], paint })); return true; } catch { return false; }
+function store(mine = true) {
+  if (mine) own = true;
+  const d = own ? { own: true, off: [...off], colors, freq, paint } : { paint };
+  try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; }
 }

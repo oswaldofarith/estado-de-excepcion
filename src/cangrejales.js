@@ -910,7 +910,7 @@ export class Cangrejales {
       if (hash(st.zc, 5, 901) > 0.42 + NIGHT.value * 0.45) continue; // de noche, casi todo lleno
       if (Math.hypot(st.x - px, st.z - pz) < 4) continue;
       if (tr.vehicles.some((v) => Math.hypot(v.pos.x - st.x, v.pos.z - st.z) < 4)) continue;
-      const v = new this.Vehicle(this.world, this.carType(0.12), st.x, st.z, this.heading(st.x, st.z));
+      const v = new this.Vehicle(this.world, this.carType(0.12, Math.random, st.x, st.z), st.x, st.z, this.heading(st.x, st.z));
       tr.addVehicle(v);
       this.cars.set(st.k, v);
     }

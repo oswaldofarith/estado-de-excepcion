@@ -1,10 +1,12 @@
 // Panel de administración del juego: los modelos 3D de los vehículos, las personas y los edificios, cada uno aparte
-// en un visor que se gira con el dedo o el ratón y se acerca con la rueda o pellizcando. A los vehículos se les puede
-// cambiar el color, y cada modelo de la calle, tipo de persona o edificio se puede apagar: el juego lo respeta y se
-// recuerda en este navegador (adminprefs.js).
+// en un visor que se gira con el dedo o el ratón y se acerca con la rueda o pellizcando. Cada modelo de la calle,
+// tipo de persona o edificio se puede apagar; a cada carro de la calle se le escogen los colores con que sale
+// (agregar con el selector, quitar) y la frecuencia con que sale en cada sector (sectores.js). El juego lo respeta.
+// Se guarda en este navegador y se puede copiar para que valga para todos (adminprefs.js, public/admin.json).
 //
-// Se abre desde Opciones (⚙️ → «Administración») o con ?admin en la dirección. Mientras está abierto el juego queda
-// en pausa. El visor tiene su propio dibujo (un segundo lienzo WebGL), que se libera al cerrar.
+// No está en ningún menú: se abre con ?admin (o #admin) en la dirección, con cinco toques seguidos en la portada o
+// escribiendo «admin» en la pantalla de inicio (main.js). Mientras está abierto el juego queda en pausa. El visor
+// tiene su propio dibujo (un segundo lienzo WebGL), que se libera al cerrar.
 //
 // Qué hace «apagar» en el juego:
 // - un carro de la calle: no sale más en el tráfico (ni de taxi); los parqueos lo dejan de usar al recargar la página
@@ -14,7 +16,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { adminPrefs } from './adminprefs.js';
-import { MODELS, TAXI, PAINT_LIST, MERCURY_SILVER, randomModelType } from './carmodels.js';
+import { MODELS, TAXI, PAINT_LIST, randomModelType, pickPaint } from './carmodels.js';
+import { SECTORES } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
 import { matCar } from './carpaint.js';
@@ -56,6 +59,9 @@ const PEOPLE = {
 };
 // el color de fábrica de los modelos del tráfico en el visor
 const DEFAULT_PAINT = '#b9bec3';
+// los colores con que sale un carro en la calle: los escogidos en el panel o los de siempre
+const carColors = (id) => adminPrefs.colors(id) || PAINT_LIST;
+const freqLabel = (v) => (v <= 0 ? 'Nunca' : '×' + String(v).replace('.', ','));
 
 export class Admin {
   constructor({ world, getLandmarks, isTouch = false, onOpen, onClose } = {}) {
@@ -186,6 +192,8 @@ export class Admin {
     e.stopImmediatePropagation();
     if (e.code === 'Escape') { e.preventDefault(); if (typing && this.filter) { e.target.value = ''; this.filter = ''; this.paintList(); } else this.close(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    // en los controles de colores y frecuencia, las flechas y el Espacio son de esos controles
+    if (e.target && e.target.closest && e.target.closest('.adm-edit')) return;
     const list = this.visible();
     const i = list.indexOf(this.sel[this.tab]);
     if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
@@ -252,7 +260,7 @@ export class Admin {
           <div class="adm-msg" aria-live="polite"></div>
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
-            <button class="adm-reset" data-reset>Encender todo</button>
+            <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
             <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
           </div>
         </div>
@@ -263,6 +271,17 @@ export class Admin {
     this.el.onclick = (e) => {
       if (e.target.closest('[data-close]')) return this.close();
       if (e.target.closest('[data-reset]')) { adminPrefs.reset(); this.msg = 'Todo encendido otra vez.'; this.paintList(true); this.paintHead(); this.paintInfo(); this.paintMsg(); return; }
+      if (e.target.closest('[data-copy]')) return this.copySettings();
+      if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
+      const crm = e.target.closest('[data-colrm]');
+      if (crm) return this.removeColor(crm.dataset.colrm);
+      if (e.target.closest('[data-colreset]')) return this.setColors(null);
+      if (e.target.closest('[data-freqreset]')) { const it = this.cur; for (const [k] of SECTORES) adminPrefs.setFreq(it.m.id, k, 1); this.paintList(true); return; }
+      if (e.target.closest('.adm-edit')) {
+        const sw3 = e.target.closest('[data-paint]');
+        if (sw3) return this.setPaint(sw3.dataset.paint);
+        return;
+      }
       const tab = e.target.closest('[data-tab]');
       if (tab) return this.setTab(tab.dataset.tab);
       const sw = e.target.closest('[data-sw]');
@@ -274,12 +293,20 @@ export class Admin {
       const tool = e.target.closest('[data-tool]');
       if (tool) return this.tool(tool.dataset.tool);
     };
-    this.el.oninput = (e) => { if (e.target.matches('input[type=color]')) this.setPaint(e.target.value); };
+    // la frecuencia: el número cambia mientras se arrastra y se guarda al soltar
+    this.el.oninput = (e) => { const r = e.target.closest('[data-freq]'); if (r) { const o = r.parentElement.querySelector('output'); if (o) o.textContent = freqLabel(+r.value); } };
+    this.el.onchange = (e) => {
+      const r = e.target.closest('[data-freq]');
+      if (r && this.cur && this.cur.m) { adminPrefs.setFreq(this.cur.m.id, r.dataset.freq, +r.value); this.paintFoot(); return; }
+      if (e.target.matches('input[data-coladd]')) this.addColor(e.target.value);
+    };
     this.paintHead();
     this.paintList();
     this.paintMsg();
   }
+  paintFoot() { if (this.$) this.el.querySelector('[data-base]').classList.toggle('hidden', !adminPrefs.own); }
   paintHead() {
+    this.paintFoot();
     if (!this.$) return;
     const tabs = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios']];
     this.$.tabs.innerHTML = tabs.map(([t, ico, label]) => {
@@ -299,6 +326,7 @@ export class Admin {
         <span class="txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>
         ${it.toggle ? `<button class="sw${on ? ' on' : ''}" data-sw="${esc(it.id)}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button>`
           : '<span class="lock" title="Siempre activo">siempre</span>'}</div>`;
+      if (cur && it.m && it.toggle) html += this.editHtml(it);
     }
     if (!list.length) html = '<div class="adm-empty">Nada con ese nombre.</div>';
     this.$.list.innerHTML = html;
@@ -317,10 +345,10 @@ export class Admin {
     let tools = '';
     if (it.m && !it.lock) {
       const V = this.view;
-      const cols = [...new Set([...PAINT_LIST, MERCURY_SILVER])];
-      tools += `<div class="adm-paints" role="group" aria-label="Color">${cols.map((c) => `<button data-paint="${c}" style="background:${c}" class="${V.paint === c && !V.taxi ? 'on' : ''}" aria-label="Color ${c}"></button>`).join('')}
-        ${it.m.o.tx ? `<button data-paint="taxi" class="taxi${V.taxi ? ' on' : ''}" aria-label="Taxi amarillo">TAXI</button>` : ''}
-        <label class="adm-pick" title="Otro color"><input type="color" value="${V.taxi ? TAXI : V.paint}" aria-label="Escoger otro color">🎨</label></div>`;
+      // los colores con que sale en la calle (se editan en la lista, debajo del carro); tocar uno lo pinta en el visor
+      const cols = it.toggle ? carColors(it.m.id) : [];
+      if (cols.length || it.m.o.tx) tools += `<div class="adm-paints" role="group" aria-label="Ver en un color">${cols.map((c) => `<button data-paint="${c}" style="background:${c}" class="${V.paint === c && !V.taxi ? 'on' : ''}" aria-label="Ver en ${c}"></button>`).join('')}
+        ${it.m.o.tx ? `<button data-paint="taxi" class="taxi${V.taxi ? ' on' : ''}" aria-label="Taxi amarillo">TAXI</button>` : ''}</div>`;
     }
     const btn = (k, label, on2) => `<button data-tool="${k}" class="${on2 ? 'on' : ''}">${label}</button>`;
     const B = [];
@@ -416,7 +444,11 @@ export class Admin {
     if (!this.renderer) return;
     if (it !== this.lastShown) {
       // color guardado del modelo (el último que se escogió en el visor)
-      if (it.m) { const p = adminPrefs.paint(it.m.id); this.view.taxi = p === 'taxi' && !!it.m.o.tx; this.view.paint = p && p !== 'taxi' ? p : DEFAULT_PAINT; }
+      if (it.m) {
+        const p = adminPrefs.paint(it.m.id), cols = it.toggle ? carColors(it.m.id) : [];
+        this.view.taxi = p === 'taxi' && !!it.m.o.tx;
+        this.view.paint = p && p !== 'taxi' && (!it.toggle || cols.includes(p)) ? p : cols.includes(DEFAULT_PAINT) || !cols.length ? DEFAULT_PAINT : cols[0];
+      }
       this.view.walk = false;
       this.lastShown = it;
     }
@@ -559,6 +591,70 @@ export class Admin {
     else { this.view.taxi = false; this.view.paint = c; }
     adminPrefs.setPaint(it.m.id, this.view.taxi ? 'taxi' : this.view.paint);
     this.show(it, false);
+    // la ficha del carro en la lista marca el color que se ve
+    if (this.$) for (const ch of this.$.list.querySelectorAll('.adm-edit .chip')) ch.classList.toggle('on', !this.view.taxi && ch.firstElementChild.dataset.paint === this.view.paint);
+  }
+
+  // ---------- colores y frecuencia de los carros de la calle ----------
+  editHtml(it) {
+    const id = it.m.id, own = adminPrefs.colors(id), cols = carColors(id), V = this.view;
+    const chips = cols.map((c) => `<span class="chip${V.paint === c && !V.taxi ? ' on' : ''}"><button data-paint="${c}" style="background:${c}" aria-label="Ver en ${c}"></button><button class="x" data-colrm="${c}" aria-label="Quitar ${c}">✕</button></span>`).join('');
+    const rows = SECTORES.map(([k, name]) => {
+      const v = adminPrefs.freq(id, k);
+      return `<label class="fq"><span>${esc(name)}</span><input type="range" min="0" max="4" step="0.25" value="${v}" data-freq="${k}" aria-label="Frecuencia en ${esc(name)}"><output>${freqLabel(v)}</output></label>`;
+    }).join('');
+    return `<div class="adm-edit" data-edit="${esc(id)}">
+      <div class="ttl">Colores en la calle <small>${own ? `${cols.length} escogidos; sale con uno al azar` : 'los de siempre'}</small></div>
+      <div class="cols">${chips}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
+      ${own ? '<button class="lnk" data-colreset>Volver a los colores de siempre</button>' : ''}
+      <div class="ttl">Frecuencia por sector <small>×1 es lo normal; «Nunca» no sale ahí</small></div>
+      <div class="fqs">${rows}</div>
+      ${adminPrefs.hasFreq(id) ? '<button class="lnk" data-freqreset>Todo normal</button>' : ''}
+    </div>`;
+  }
+  setColors(list) {
+    const it = this.cur;
+    if (!it || !it.m) return;
+    adminPrefs.setColors(it.m.id, list);
+    const cols = carColors(it.m.id);
+    if (!this.view.taxi && !cols.includes(this.view.paint)) this.setPaint(cols[cols.length - 1]);
+    else this.paintInfo();
+    this.paintList(true);
+    this.paintFoot();
+  }
+  addColor(c) {
+    const it = this.cur;
+    if (!it || !it.m || !/^#[0-9a-f]{6}$/i.test(c)) return;
+    c = c.toLowerCase();
+    const cols = carColors(it.m.id);
+    if (!cols.includes(c)) this.setColors([...(adminPrefs.colors(it.m.id) || cols), c]);
+    this.setPaint(c);
+    this.paintList(true);
+  }
+  removeColor(c) {
+    const it = this.cur;
+    if (!it || !it.m) return;
+    const cols = carColors(it.m.id);
+    if (cols.length <= 1) { this.msg = 'Tiene que quedar al menos un color.'; this.paintMsg(); return; }
+    this.setColors(cols.filter((q) => q !== c));
+  }
+  async copySettings() {
+    const json = adminPrefs.export();
+    let ok = false;
+    try { await navigator.clipboard.writeText(json); ok = true; } catch { /* sin portapapeles */ }
+    if (!ok) {
+      // sin permiso para el portapapeles: se muestra para copiarlo a mano
+      const t = document.createElement('textarea');
+      t.value = json; t.readOnly = true; t.className = 'adm-json';
+      this.$.msg.textContent = '';
+      this.$.msg.appendChild(t);
+      t.select();
+      try { ok = document.execCommand('copy'); } catch { /* nada */ }
+      if (ok) { this.msg = 'Ajustes copiados.'; this.paintMsg(); }
+      return;
+    }
+    this.msg = 'Ajustes copiados: pégalos en public/admin.json para que valgan para todos.';
+    this.paintMsg();
   }
 
   // ---------- personas ----------
@@ -664,11 +760,18 @@ export class Admin {
   }
 
   // para las pruebas: n sorteos del tráfico y de la gente, como los hace el juego
-  sample(n = 2000) {
-    const cars = new Set(), kinds = new Set();
-    for (let i = 0; i < n; i++) { cars.add(randomModelType(0.3)); kinds.add(randomLook(Math.random, { kid: Math.random() < 0.3 }).kind); }
-    return { cars: [...cars], kinds: [...kinds] };
+  // para las pruebas: qué modelos y personas sortea el juego (en x, z: con la frecuencia de ese sector)
+  sample(n = 2000, x = null, z = null) {
+    const cars = new Set(), kinds = new Set(), count = {};
+    for (let i = 0; i < n; i++) {
+      const id = randomModelType(0.3, Math.random, x, z).replace(/_tx$/, '');
+      cars.add(id); count[id] = (count[id] || 0) + 1;
+      kinds.add(randomLook(Math.random, { kid: Math.random() < 0.3 }).kind);
+    }
+    return { cars: [...cars], kinds: [...kinds], count };
   }
+  // para las pruebas: los colores con que sale un modelo en la calle
+  sampleColors(id, n = 400) { const s = new Set(); for (let i = 0; i < n; i++) s.add(pickPaint(Math.random, id)); return [...s]; }
 
   tool(k) {
     const V = this.view, it = this.cur;

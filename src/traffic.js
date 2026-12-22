@@ -96,7 +96,7 @@ export class Traffic {
       const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
       if (Math.random() < tr) type = Math.random() < 0.7 ? 'trailer40' : 'trailer20';
     }
-    if (!type) type = e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32);
+    if (!type) type = e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;

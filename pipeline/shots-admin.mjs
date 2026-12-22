@@ -1,10 +1,11 @@
 // Prueba en Chromium sin pantalla del panel de administración (admin.js), en computadora 1440×900 y teléfono 390×844:
-// 1) con ?admin se abre solo al cargar; también desde Opciones (⚙️ → Administración) con el juego andando;
+// 1) con ?admin se abre solo al cargar; en la portada, escribiendo «admin» o con cinco toques; Opciones ya no lo muestra;
 // 2) cada pestaña muestra su modelo aparte; el visor se gira arrastrando y se acerca con la rueda;
 // 3) un carro se ve detallado y cambia de color; una persona y edificios (un sitio del norte, un fijo, un gancho);
 // 4) apagar un carro, los niños y un edificio: se guarda, sigue apagado al recargar y el juego lo respeta
 //    (el tráfico no sortea el carro, la gente no sortea niños, el edificio no se arma);
-// 5) «Encender todo» deja todo como al principio; ningún error en la página.
+// 5) los colores de un carro (agregar con el selector, quitar) y su frecuencia por sector: se guardan y el tráfico los usa;
+// 6) «Encender todo», «Copiar ajustes» y «Volver a los del juego»; ningún error en la página.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-admin.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -123,6 +124,35 @@ async function run(size, phone) {
   const model = carId.slice(4);
   check(size, 'cambiar el color se ve y se recuerda', st1.paint && st1.paint[model] === paint && (await page.evaluate((c) => { const b = document.querySelector(`#admin [data-paint="${c}"]`); return b && b.classList.contains('on'); }, paint)), paint);
   await shot(page, P('03-carro-color'));
+
+  // colores en la calle y frecuencia por sector, debajo del carro en la lista
+  const ed = `#admin .adm-edit[data-edit="${model}"]`;
+  check(size, 'debajo del carro escogido están sus colores y la frecuencia', await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.querySelectorAll('.chip').length >= 10 && e.querySelectorAll('[data-freq]').length === 6; }, ed));
+  await page.evaluate((s) => { const i = document.querySelector(s + ' input[data-coladd]'); i.value = '#00a86b'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, ed);
+  await loaded(page);
+  await page.waitForTimeout(500);
+  let cs = (await stored(page)).colors || {};
+  check(size, 'agregar un color con el selector', (cs[model] || []).includes('#00a86b') && (cs[model] || []).length === 14, JSON.stringify(cs[model]));
+  const first = await page.evaluate((s) => document.querySelector(s + ' [data-colrm]').dataset.colrm, ed);
+  const xs = `${ed} [data-colrm="${first}"]`;
+  await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), xs);
+  if (phone) await page.tap(xs); else await page.click(xs);
+  await page.waitForTimeout(400);
+  cs = (await stored(page)).colors || {};
+  check(size, 'quitar un color', !(cs[model] || []).includes(first) && (cs[model] || []).length === 13, first);
+  const streetCols = await page.evaluate((m) => window.__gye.admin.sampleColors(m, 600), model);
+  check(size, 'los carros de la calle salen solo con sus colores', streetCols.includes('#00a86b') && !streetCols.includes(first) && streetCols.every((c) => cs[model].includes(c)), `${streetCols.length} colores`);
+  // frecuencia: nunca en el Centro, cuatro veces en el Norte
+  const setF = (k, v) => page.evaluate(([s, k2, v2]) => { const r = document.querySelector(`${s} [data-freq="${k2}"]`); r.value = v2; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); }, [ed, k, v]);
+  await setF('centro', 0);
+  await setF('norte', 4);
+  await page.waitForTimeout(300);
+  const fq = ((await stored(page)).freq || {})[model] || {};
+  check(size, 'la frecuencia por sector se guarda', fq.centro === 0 && fq.norte === 4 && (await page.evaluate((s) => document.querySelector(`${s} [data-freq="centro"]`).parentElement.querySelector('output').textContent, ed)) === 'Nunca', JSON.stringify(fq));
+  const fc = await page.evaluate((m) => { const a = window.__gye.admin; return { centro: a.sample(3000, 0, 0).count[m] || 0, norte: a.sample(3000, -1000, -6000).count[m] || 0, oeste: a.sample(3000, -7000, -3000).count[m] || 0 }; }, model);
+  check(size, 'el tráfico sigue la frecuencia del sector', fc.centro === 0 && fc.norte > fc.oeste * 1.8 && fc.oeste > 0, JSON.stringify(fc));
+  await shot(page, P('04b-colores-frecuencia'));
+
   const canTaxi = await page.evaluate(() => !!document.querySelector('#admin [data-paint="taxi"]'));
   if (canTaxi) {
     if (phone) await page.tap('#admin [data-paint="taxi"]'); else await page.click('#admin [data-paint="taxi"]');
@@ -130,11 +160,7 @@ async function run(size, phone) {
     await page.waitForTimeout(700);
     check(size, 'pintarlo de taxi', (await stored(page)).paint[model] === 'taxi');
   } else {
-    // otro color con el selector libre
-    await page.evaluate(() => { const i = document.querySelector('#admin input[type=color]'); i.value = '#00a86b'; i.dispatchEvent(new Event('input', { bubbles: true })); });
-    await loaded(page);
-    await page.waitForTimeout(700);
-    check(size, 'escoger un color libre', (await stored(page)).paint[model] === '#00a86b');
+    check(size, 'el visor quedó con el color agregado', (await stored(page)).paint[model] === '#00a86b');
   }
   await shot(page, P('04-carro-taxi'));
   // apagarlo
@@ -233,31 +259,60 @@ async function run(size, phone) {
   await pick(page, carId, phone);
   await loaded(page);
   await page.waitForTimeout(800);
-  const taxiOn = await page.evaluate((t) => { const b = document.querySelector(t ? '#admin [data-paint="taxi"]' : '#admin input[type=color]'); return !!b && (t ? b.classList.contains('on') : b.value === '#00a86b'); }, canTaxi);
+  const taxiOn = await page.evaluate((t) => { const b = document.querySelector(t ? '#admin .adm-info [data-paint="taxi"]' : '#admin .adm-info [data-paint="#00a86b"]'); return !!b && b.classList.contains('on'); }, canTaxi);
   check(size, 'al recargar recuerda el color del visor', taxiOn);
+  const st3 = await stored(page);
+  check(size, 'al recargar siguen los colores y la frecuencia', (st3.colors[carModel] || []).includes('#00a86b') && st3.freq[carModel] && st3.freq[carModel].centro === 0);
   await shot(page, P('12-recargado'));
   await page.evaluate(() => window.__gye.admin.close());
   const samp2 = await page.evaluate(() => window.__gye.admin.sample(3000));
   check(size, 'al recargar el tráfico sigue sin el carro apagado', !samp2.cars.some((c) => c === carModel || c === carModel + '_tx'));
 
-  // ---------- 7) desde Opciones, con el juego andando ----------
+  // ---------- 7) la entrada está escondida ----------
+  // en la pantalla de inicio: escribir «admin» (compu) o cinco toques seguidos en la portada (celular)
+  const startUp = await page.evaluate(() => !document.getElementById('start').classList.contains('hidden'));
+  if (phone) { for (let i = 0; i < 5; i++) { await page.tap('#start', { position: { x: 30, y: 200 } }); await page.waitForTimeout(120); } }
+  else { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.type('admin', { delay: 60 }); }
+  await page.waitForTimeout(600);
+  check(size, phone ? 'cinco toques en la portada abren el panel' : 'escribir «admin» en la portada abre el panel', startUp && (await adminOpen(page)));
+  await page.evaluate(() => window.__gye.admin.close());
   await play(page, phone);
   if (phone) await page.tap('#btn-opts'); else await page.keyboard.press('KeyO');
   await waitFor(page, () => !document.getElementById('opts').classList.contains('hidden'), null, 5000);
   await page.waitForTimeout(400);
+  check(size, 'Opciones ya no muestra Administración', await page.evaluate(() => !document.querySelector('#opts [data-admin]') && !/Administraci/.test(document.getElementById('opts').textContent)));
   await shot(page, P('13-opciones'));
-  if (phone) await page.tap('#opts [data-admin]'); else await page.click('#opts [data-admin]');
+  if (phone) await page.tap('#opts .close'); else await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  if (!phone) {
+    // jugando, escribir «admin» no abre nada
+    await page.keyboard.type('admin', { delay: 40 });
+    await page.waitForTimeout(400);
+    check(size, 'jugando, «admin» no abre el panel', !(await adminOpen(page)));
+  }
+  await page.evaluate(() => window.__gye.admin.open());
   await page.waitForTimeout(600);
-  check(size, 'Opciones → Administración abre el panel', (await adminOpen(page)) && (await page.evaluate(() => document.getElementById('opts').classList.contains('hidden'))));
   const t0 = await page.evaluate(() => window.__gye.daynight && window.__gye.daynight.hour);
   await page.waitForTimeout(1500);
   const t1 = await page.evaluate(() => window.__gye.daynight && window.__gye.daynight.hour);
   check(size, 'el juego queda en pausa', t0 === t1, `${t0} → ${t1}`);
-  await shot(page, P('14-desde-opciones'));
+  await shot(page, P('14-abierto-jugando'));
   // encender todo otra vez
   if (phone) await page.tap('#admin [data-reset]'); else await page.click('#admin [data-reset]');
   await page.waitForTimeout(300);
   check(size, '«Encender todo» deja todo encendido', ((await stored(page)).off || []).length === 0);
+  // copiar los ajustes (para public/admin.json)
+  if (phone) await page.tap('#admin [data-copy]'); else await page.click('#admin [data-copy]');
+  await page.waitForTimeout(600);
+  const copied = await page.evaluate((m) => { const t = document.querySelector('#admin .adm-json'); const msg = document.querySelector('#admin .adm-msg').textContent; return /copiados/i.test(msg) || (!!t && t.value.includes(m)); }, carModel);
+  check(size, 'copiar los ajustes', copied);
+  // volver a los ajustes del juego
+  const hasBase = await page.evaluate(() => { const b = document.querySelector('#admin [data-base]'); return !!b && !b.classList.contains('hidden'); });
+  if (phone) await page.tap('#admin [data-base]'); else await page.click('#admin [data-base]');
+  await page.waitForTimeout(400);
+  const st4 = await stored(page);
+  const back = await page.evaluate((m) => ({ cols: window.__gye.admin.sampleColors(m, 300).length, n: window.__gye.admin.sample(2000, 0, 0).count[m] || 0 }), carModel);
+  check(size, '«Volver a los del juego» borra lo de este navegador', hasBase && !st4.own && !st4.colors && back.cols > 5 && back.n > 0, JSON.stringify(back));
   if (phone) await page.tap('#admin [data-close]'); else await page.keyboard.press('Escape');
   await page.waitForTimeout(800);
   check(size, 'el juego sigue al cerrar', !(await adminOpen(page)) && (await page.evaluate(() => document.getElementById('start').classList.contains('hidden'))));

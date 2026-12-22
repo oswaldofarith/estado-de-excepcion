@@ -1,12 +1,4 @@
-/* Panel de administración de modelos (admin.js) y su botón en Opciones */
-#opts .opt-admin { display: flex; align-items: center; gap: 10px; width: 100%; margin: 10px 0 4px; padding: 10px; border: 2px solid #ffd16655; border-radius: 12px; background: #ffd16618; color: #fff; text-align: left; cursor: pointer; font: inherit; touch-action: manipulation; }
-#opts .opt-admin:hover { background: #ffd1662c; }
-#opts .opt-admin .ico { font-size: 22px; flex: none; }
-#opts .opt-admin .txt { flex: 1; min-width: 0; }
-#opts .opt-admin .txt b { display: block; font-size: 15px; color: #ffd166; }
-#opts .opt-admin .txt small { display: block; font-size: 12px; opacity: .85; margin-top: 2px; line-height: 1.3; }
-#opts .opt-admin .go { font-size: 24px; opacity: .8; flex: none; }
-#opts .opt-admin > kbd { flex: none; }
+/* Panel de administración de modelos (admin.js): no está en ningún menú; se entra con ?admin (o #admin), con cinco toques seguidos en la portada o escribiendo «admin» en la pantalla de inicio */
 
 #admin { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #0c1b27; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; }
 #admin.hidden { display: none; }
@@ -71,6 +63,28 @@
 .adm-foot { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-top: 1px solid #ffffff18; font-size: 12px; opacity: .95; }
 .adm-foot span { flex: 1; min-width: 0; opacity: .8; line-height: 1.5; }
 .adm-reset { flex: none; padding: 6px 10px; border-radius: 999px; border: 0; background: #ffffff22; font-size: 12.5px; }
+.adm-reset.hidden { display: none; }
+.adm-btns { flex: none; display: flex; flex-wrap: wrap; gap: 6px; max-width: 58%; }
+.adm-json { display: block; width: 100%; height: 90px; margin-top: 6px; font: 11px ui-monospace, monospace; color: #fff; background: #00000055; border: 1px solid #ffffff33; border-radius: 8px; }
+
+/* colores y frecuencia del carro escogido, debajo de su fila */
+.adm-edit { margin: -1px 0 8px; padding: 8px 10px 10px; border: 2px solid #ffd166aa; border-top: 0; border-radius: 0 0 10px 10px; background: #ffd1660f; }
+.adm-row.cur:has(+ .adm-edit) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
+.adm-edit .ttl { margin: 6px 0 6px; font-size: 13px; font-weight: 700; color: #ffd166; }
+.adm-edit .ttl small { display: block; font-weight: 400; color: #fff; opacity: .75; font-size: 11.5px; }
+.adm-edit .cols { display: flex; flex-wrap: wrap; gap: 8px; }
+.adm-edit .chip { position: relative; display: inline-flex; }
+.adm-edit .chip > button:first-child { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #ffffff66; padding: 0; box-shadow: inset 0 -4px 6px #0004; }
+.adm-edit .chip.on > button:first-child { border-color: #ffd166; box-shadow: 0 0 0 2px #ffd166; }
+.adm-edit .chip .x { position: absolute; right: -6px; top: -6px; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 0; background: #c8102e; color: #fff; font-size: 10px; line-height: 18px; box-shadow: 0 1px 3px #0008; }
+.adm-edit .add { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: 2px dashed #ffffffaa; font-size: 18px; cursor: pointer; overflow: hidden; }
+.adm-edit .add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.adm-edit .lnk { margin-top: 6px; padding: 3px 0; border: 0; background: none; color: #9fd3ff; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.adm-edit .fqs { display: grid; gap: 4px; }
+.adm-edit .fq { display: grid; grid-template-columns: minmax(0, 9.5em) 1fr 3.4em; align-items: center; gap: 8px; font-size: 12.5px; }
+.adm-edit .fq span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-edit .fq input { width: 100%; accent-color: #ffd166; margin: 0; height: 26px; }
+.adm-edit .fq output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* celular de pie: el visor arriba y la lista abajo */
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
@@ -85,6 +99,8 @@
   .adm-help { font-size: 11px; top: 6px; right: 6px; }
   .adm-info { left: 6px; right: 6px; bottom: 6px; gap: 5px; }
   .adm-info .nm { padding: 6px 10px; }
+  .adm-foot span { display: none; }
+  .adm-btns { max-width: none; }
   .adm-info .nm b { font-size: 15px; }
   .adm-info .nm small { display: none; }
   .adm-info .st { margin-top: 2px; }

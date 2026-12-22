@@ -8,6 +8,7 @@ import { Vehicle } from './actors.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
 import { Admin } from './admin.js';
+import { adminPrefs } from './adminprefs.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
 import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch, consumeView, consumeLook, initLook } from './input.js';
@@ -118,14 +119,17 @@ initStartSave(saveGame, playBtn);
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs, places, sectors, metroRoutes] = await Promise.all([
+  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     fetch('./data/places.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/sectors.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    // los ajustes del panel de administración que valen para todos los jugadores (adminprefs.js)
+    fetch('./admin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
+  adminPrefs.setBase(adminBase);
   // troncales de la Metrovía: recorridos, orden de las paradas y las estaciones (las de OSM y las paradas
   // nuevas de la Troncal 4 y las terminales, en una sola lista; metro-lines.mjs). El formato viejo era solo la lista de recorridos.
   const metro = Array.isArray(metroRoutes) ? { routes: metroRoutes, lines: [], stations: places && places.metro } : metroRoutes;
@@ -343,7 +347,6 @@ async function boot() {
   });
   options.onChange = (k, on) => { if (k === 'gasto') fuelSt.lastPct = null; if (k === 'carros3d') setDetailedCars(on); }; // repinta el medidor
   options.credits = carCredits;
-  options.onAdmin = () => admin.open();
   setDetailedCars(optPrefs.carros3d);
   // el teléfono (P o 📱): mensajes de la app QuéFue para aceptar misiones; el juego se pausa mientras está abierto (phone.js)
   phone = new Phone({
@@ -364,8 +367,8 @@ async function boot() {
   if (!document.getElementById('info') || document.getElementById('info').classList.contains('hidden')) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
   renderer.render(scene, camera);
-  // ?admin en la dirección: el panel de administración se abre apenas carga la ciudad
-  if (new URLSearchParams(location.search).has('admin')) admin.open();
+  // si se pidió el panel de administración (?admin, o los toques o «admin» mientras cargaba), se abre ahora
+  if (wantAdmin) admin.open();
 }
 
 // ---------- trasladarse desde el mapa ----------
@@ -1037,6 +1040,28 @@ function resumeToast() {
 
 // mapa de la ciudad: tecla M, botón «Mapa» o tocando el minimapa
 const openMap = (kbd) => { if (running && cityMap) { cityMap.kbd = kbd === true; cityMap.open(); } };
+// entrada escondida al panel de administración (no está en ningún menú, para que los jugadores no lo vean):
+// ?admin o #admin en la dirección, cinco toques o clics seguidos en la portada, o escribir «admin» en la
+// pantalla de inicio. Si la ciudad todavía está cargando, se abre al terminar.
+let wantAdmin = new URLSearchParams(location.search).has('admin') || /^#admin$/i.test(location.hash);
+function askAdmin() { if (admin && !playBtn.disabled) admin.open(); else wantAdmin = true; }
+{
+  const startEl = document.getElementById('start');
+  let typed = '', taps = [];
+  addEventListener('keydown', (e) => {
+    if (!startEl || startEl.classList.contains('hidden') || e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === 'admin') { typed = ''; askAdmin(); }
+  });
+  if (startEl) startEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, a, input, .menu, [role="dialog"], [role="alertdialog"]')) return;
+    const now = performance.now();
+    taps = taps.filter((t) => now - t < 2500);
+    taps.push(now);
+    if (taps.length >= 5) { taps = []; askAdmin(); }
+  });
+  addEventListener('hashchange', () => { if (/^#admin$/i.test(location.hash)) askAdmin(); });
+}
 addEventListener('keydown', (e) => { if (admin && admin.isOpen) return; if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openMap(true); });
 document.getElementById('btn-map').addEventListener('click', openMap);
 document.getElementById('minimap').addEventListener('click', openMap);
