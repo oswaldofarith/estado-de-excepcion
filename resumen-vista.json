@@ -1,0 +1,1036 @@
+[
+  {
+    "file": "pc-malecon-dia",
+    "load_s": 141,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1326.9,
+          2.4,
+          -6866.7
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 11738,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1335.2,
+          1.6,
+          -6873.6
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 11738,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1335.4,
+          1.7,
+          -6873.8
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 11738,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.07,
+        "cam": [
+          -1331,
+          59.2,
+          -6846
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-centro-atardecer",
+    "load_s": 135,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          73,
+          2.4,
+          361.7
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          62.4,
+          1.7,
+          363.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          62.1,
+          1.7,
+          363.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.04,
+        "cam": [
+          67.3,
+          59.8,
+          387.2
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-centro-noche",
+    "load_s": 182,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          73,
+          2.4,
+          361.7
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 0,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          62.4,
+          1.7,
+          363.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          62.1,
+          1.7,
+          363.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.1,
+        "cam": [
+          67.2,
+          58.4,
+          386.7
+        ],
+        "fov": 43,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-centro-lluvia",
+    "load_s": 129,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          73,
+          2.4,
+          361.7
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          62.4,
+          1.7,
+          363.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          62.1,
+          1.7,
+          363.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.03,
+        "cam": [
+          67.3,
+          59.9,
+          387.3
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-santaana",
+    "load_s": 118,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          885.3,
+          69.8,
+          -1188
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 8610,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          874.8,
+          69,
+          -1186.1
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 8610,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          874.3,
+          69,
+          -1186.1
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 8610,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.02,
+        "cam": [
+          879.6,
+          127.4,
+          -1162.3
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-kennedy",
+    "load_s": 135,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1842.8,
+          2.4,
+          -3630.1
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1852.2,
+          1.6,
+          -3628.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1853.6,
+          1.6,
+          -3628.3
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.03,
+        "cam": [
+          -1848.6,
+          59.8,
+          -3604.5
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-sauces",
+    "load_s": 121,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1473.7,
+          2.4,
+          -7291.6
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 8130,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1484.3,
+          1.6,
+          -7289.8
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 8130,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1484.6,
+          1.6,
+          -7289.8
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 8130,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.02,
+        "cam": [
+          -1479.4,
+          59.9,
+          -7266
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-guasmo",
+    "load_s": 127,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          802.4,
+          2.3,
+          7172.9
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 9046,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          797.3,
+          1.6,
+          7174.5
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 9046,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          796,
+          1.6,
+          7174.6
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 9046,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.03,
+        "cam": [
+          800.9,
+          59.8,
+          7198.5
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-riocentro",
+    "load_s": 108,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          2897.5,
+          2.1,
+          -12871
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3236,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          2891.9,
+          1.6,
+          -12869.4
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3236,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          2890.7,
+          1.8,
+          -12869.3
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3236,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.02,
+        "cam": [
+          2895.6,
+          60,
+          -12845.4
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "pc-carros",
+    "load_s": 127,
+    "shots": {
+      "baja": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1842.8,
+          2.4,
+          -3630.1
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "mira": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1851.9,
+          1.6,
+          -3628.6
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "camina": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 1,
+        "cam": [
+          -1853.3,
+          1.6,
+          -3628.4
+        ],
+        "fov": 60,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "alta"
+      },
+      "arriba": {
+        "calls": 1,
+        "triangles": 1,
+        "lowView": 0.02,
+        "cam": [
+          -1848.5,
+          59.9,
+          -3604.5
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "alta"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-malecon-dia",
+    "load_s": 74,
+    "shots": {
+      "baja": {
+        "calls": 136,
+        "triangles": 1356324,
+        "lowView": 1,
+        "cam": [
+          -1326.3,
+          2.5,
+          -6865.9
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 11738,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "mira": {
+        "calls": 121,
+        "triangles": 1358249,
+        "lowView": 1,
+        "cam": [
+          -1335.1,
+          1.4,
+          -6865.8
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 11738,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "arriba": {
+        "calls": 104,
+        "triangles": 1253496,
+        "lowView": 0,
+        "cam": [
+          -1330.7,
+          91.7,
+          -6832
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "baja"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-centro-atardecer",
+    "load_s": 73,
+    "shots": {
+      "baja": {
+        "calls": 191,
+        "triangles": 1334252,
+        "lowView": 1,
+        "cam": [
+          74,
+          2.6,
+          361.8
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "mira": {
+        "calls": 148,
+        "triangles": 1325252,
+        "lowView": 1,
+        "cam": [
+          68.4,
+          1.4,
+          368.5
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "arriba": {
+        "calls": 91,
+        "triangles": 1235981,
+        "lowView": 0,
+        "cam": [
+          67.7,
+          91.7,
+          400.7
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "baja"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-centro-noche",
+    "load_s": 91,
+    "shots": {
+      "baja": {
+        "calls": 199,
+        "triangles": 1335378,
+        "lowView": 1,
+        "cam": [
+          73.9,
+          2.6,
+          361.8
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "mira": {
+        "calls": 163,
+        "triangles": 1326044,
+        "lowView": 1,
+        "cam": [
+          68.4,
+          1.4,
+          368.5
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "arriba": {
+        "calls": 102,
+        "triangles": 1239095,
+        "lowView": 0,
+        "cam": [
+          67.7,
+          91.7,
+          400.6
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "baja"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-centro-lluvia",
+    "load_s": 76,
+    "shots": {
+      "baja": {
+        "calls": 176,
+        "triangles": 1331990,
+        "lowView": 1,
+        "cam": [
+          74,
+          2.6,
+          361.8
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "mira": {
+        "calls": 147,
+        "triangles": 1323522,
+        "lowView": 1,
+        "cam": [
+          68.4,
+          1.4,
+          368.5
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 10920,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "arriba": {
+        "calls": 93,
+        "triangles": 1234917,
+        "lowView": 0,
+        "cam": [
+          67.7,
+          91.7,
+          400.7
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "baja"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-santaana",
+    "load_s": 67,
+    "shots": {
+      "baja": {
+        "calls": 133,
+        "triangles": 1323192,
+        "lowView": 1,
+        "cam": [
+          886.3,
+          69.9,
+          -1187.9
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 8610,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "mira": {
+        "calls": 98,
+        "triangles": 1282020,
+        "lowView": 1,
+        "cam": [
+          880.7,
+          68.8,
+          -1181.1
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 8610,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "arriba": {
+        "calls": 75,
+        "triangles": 1211025,
+        "lowView": 0,
+        "cam": [
+          880,
+          159.1,
+          -1149
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "baja"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-sauces",
+    "load_s": 68,
+    "shots": {
+      "baja": {
+        "calls": 97,
+        "triangles": 1222074,
+        "lowView": 1,
+        "cam": [
+          -1472.7,
+          2.5,
+          -7291.5
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 8130,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "mira": {
+        "calls": 98,
+        "triangles": 1223854,
+        "lowView": 1,
+        "cam": [
+          -1478.3,
+          1.4,
+          -7284.8
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 8130,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "arriba": {
+        "calls": 84,
+        "triangles": 1168375,
+        "lowView": 0,
+        "cam": [
+          -1479,
+          91.7,
+          -7252.6
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "baja"
+      }
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-carros",
+    "load_s": 68,
+    "shots": {
+      "baja": {
+        "calls": 120,
+        "triangles": 1301502,
+        "lowView": 1,
+        "cam": [
+          -1841.8,
+          2.5,
+          -3630
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "mira": {
+        "calls": 85,
+        "triangles": 1270548,
+        "lowView": 1,
+        "cam": [
+          -1847.7,
+          2.3,
+          -3628.8
+        ],
+        "fov": 70,
+        "towers": 3229,
+        "streetTris": 3904,
+        "hillTris": 21592,
+        "calidad": "baja"
+      },
+      "arriba": {
+        "calls": 91,
+        "triangles": 1212398,
+        "lowView": 0,
+        "cam": [
+          -1848.1,
+          91.7,
+          -3591.1
+        ],
+        "fov": 42,
+        "towers": 3229,
+        "streetTris": 0,
+        "hillTris": 21592,
+        "calidad": "baja"
+      }
+    },
+    "errors": []
+  }
+]
