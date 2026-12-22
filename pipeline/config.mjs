@@ -40,9 +40,12 @@
 // la Isla Santay en medio del Guayas con sus dos puentes peatonales (al Malecón de Guayaquil y a Durán), y el sur de
 // Durán: Los Helechos, El Bosque, Brisas de Santay, Panorama, La Delia y la zona industrial de la vía Durán–Tambo,
 // y el norte de Durán: Primavera 1, Abel Gilbert, Pedro Menéndez Gilbert, Héctor Cobos, Los Arbolitos, San Gabriel,
-// el Club El Pedregal y Peñón del Río con su cerro, a orillas del Babahoyo.
+// el Club El Pedregal y Peñón del Río con su cerro, a orillas del Babahoyo,
+// y el resto de Durán: El Recreo con sus etapas, su mercado y la parroquia San Juan XXIII, y la vía a Yaguachi con
+// el Cerro Grande y su cantera, las gasolineras, las bodegas y las urbanizaciones (Gran Colonia, Villa Hermosa,
+// Villas de Santay) hasta el Redondel La Toma, donde termina el cantón (pipeline/recreo.mjs).
 // Para crecer la ciudad, amplía BBOX y vuelve a correr el pipeline.
-export const BBOX = { south: -2.2950, west: -80.0990, north: -2.0000, east: -79.7880 };
+export const BBOX = { south: -2.2950, west: -80.0990, north: -2.0000, east: -79.7700 };
 // la Perimetral norte y la vía a Daule (ver pipeline/perimetral.mjs): lo que se descarga para esa zona
 export const PERIMETRAL_FETCH = { south: -2.1360, west: -79.9600, north: -2.0420, east: -79.9340 };
 // el noroeste: de la Entrada de la 8 (Av. Casuarina) a Monte Sinaí
@@ -95,6 +98,8 @@ export const FETCH = [
   // el norte de Durán (ver pipeline/duranorte.mjs): Héctor Cobos, Los Arbolitos, San Gabriel, el Club El Pedregal y
   // Peñón del Río con su cerro, hasta la orilla del Babahoyo
   { south: -2.1550, west: -79.8420, north: -2.1150, east: -79.8150 },
+  // el resto de Durán (ver pipeline/recreo.mjs): el norte de El Recreo y la vía a Yaguachi hasta el Redondel La Toma
+  { south: -2.1900, west: -79.8150, north: -2.1450, east: -79.7700 },
 ];
 // Lo que se guarda del recuadro: la ciudad y, al otro lado de los ríos, solo donde llegan los puentes.
 // Fuera de estas zonas se conservan el agua y los puentes, pero no edificios, calles ni árboles.
@@ -236,6 +241,12 @@ export const KEEP = [
   { south: -2.1720, west: -79.8440, north: -2.1550, east: -79.8150 },
   // y más al norte Héctor Cobos, Los Arbolitos, San Gabriel, el SECAP, el Club El Pedregal y Peñón del Río con su cerro
   { south: -2.1550, west: -79.8420, north: -2.1180, east: -79.8200 },
+  // el resto de Durán (pipeline/recreo.mjs): El Recreo con sus etapas, el mercado Mariana de Jesús y la parroquia
+  // San Juan XXIII, al norte de la vía a Yaguachi
+  { south: -2.1720, west: -79.8200, north: -2.1480, east: -79.7880 },
+  // y la vía a Yaguachi desde las bodegas hasta el Redondel La Toma: el Cerro Grande con su cantera, Plaza Río Durán,
+  // las gasolineras, Roquetas del Mar, Gran Colonia, Villa Hermosa y Villas de Santay
+  { south: -2.1850, west: -79.7880, north: -2.1480, east: -79.7700 },
 ];
 // Origen del sistema de coordenadas local (metros). x = este, z = sur, y = arriba.
 export const ORIGIN = { lat: -2.1917, lon: -79.8835 };
