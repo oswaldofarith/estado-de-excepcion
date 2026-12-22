@@ -15,10 +15,10 @@ const check = (size, name, ok, extra = '') => { results.push({ size, name, ok, e
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 // [?en=, sitio que se arma, aviso del mapa]
 const KEYS = [['plazabatan', 'ce-plazabatan', 'ce-plazabatan'], ['batantown', 'ce-batantown', 'ce-batantown'], ['colegiomenor', 'ce-colmenor', 'ce-colmenor'],
-  ['buijo', 'ce-buijo', 'ce-buijo'], ['riocentroplaza', 'ce-riocentro', 'ce-riocentro'], ['santuario', 'ce-santuario', 'ce-santuario'], ['entradaschoenstatt', 'ce-sch-entrada', 'ce-sch-entrada'], ['bicentenario', 'ce-bicentenario', 'ce-bicentenario'], ['parquemagno', 'ce-gate-magno', 'ce-urb-magno'],
+  ['buijo', 'ce-buijo', 'ce-buijo'], ['riocentroplaza', 'ce-riocentro', 'ce-riocentro'], ['santuario', 'ce-santuario', 'ce-santuario'], ['entradaschoenstatt', 'ce-sch-entrada', 'ce-sch-entrada'], ['bicentenario', 'ce-bicentenario', 'ce-bicentenario'], ['parquemagno', 'ce-etapa-magno', 'ce-urb-magno'],
   ['plazaceleste', 'ce-plazaceleste', 'ce-plazaceleste'], ['piazzaceleste', 'ce-piazza', 'ce-piazza'], ['plazamia', 'ce-plazamia', 'ce-plazamia'],
-  ['humboldtsamborondon', 'ce-humboldt', 'ce-humboldt'], ['portoceleste', 'ce-porto', 'ce-porto'], ['estribor', 'ce-gate-estribor', 'ce-urb-estribor'],
-  ['clubbabor', 'ce-clubbabor', 'ce-clubbabor'], ['islaceleste', 'ce-malecon', 'ce-isla'], ['areasocialestribor', 'ce-estsocial', 'ce-estsocial'], ['parqueoasis', 'ce-oasis', 'ce-oasis']];
+  ['humboldtsamborondon', 'ce-humboldt', 'ce-humboldt'], ['portoceleste', 'ce-porto', 'ce-porto'], ['estribor', 'ce-etapa-estribor', 'ce-urb-estribor'],
+  ['clubbabor', 'ce-clubbabor', 'ce-clubbabor'], ['islaceleste', 'ce-malecon', 'ce-isla'], ['areasocialestribor', 'ce-estsocial', 'ce-estsocial'], ['parqueoasis', 'ce-oasis', 'ce-oasis'], ['casaoasis', 'ce-casaoasis', 'ce-casaoasis'], ['areaverdeestribor', 'ce-estverde', 'ce-estverde']];
 const NIGHT = ['plazaceleste', 'piazzaceleste', 'clubbabor', 'areasocialestribor'];
 
 // el objeto del lugar en la escena y su aviso
@@ -64,12 +64,12 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) { // key: la 
 // cada ?en= nuevo, cargado de verdad por la dirección: que exista, que el jugador y su carro no queden dentro de un
 // edificio (los de OSM y los de celeste.js) ni en el agua, y una captura de cómo se ve al empezar
 const EN = ['plazabatan', 'batantown', 'colegiomenor', 'buijo', 'riocentroplaza', 'hipermarket', 'santuario', 'schoenstatt', 'entradaschoenstatt', 'bicentenario', 'parquemagno', 'plazaceleste', 'piazzaceleste', 'plazamia',
-  'humboldtsamborondon', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'areasocialestribor', 'piscinaestribor', 'parqueoasis', 'oasisestribor', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
+  'humboldtsamborondon', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'areasocialestribor', 'piscinaestribor', 'parqueoasis', 'oasisestribor', 'casaoasis', 'areaverdeestribor', 'garitababor', 'garitalacostanera', 'garitalaestela', 'laestelaceleste', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
 const INSIDE = `(g, x, z) => {
   if (g.world.blocked(x, z, 0)) return 'edificio o agua';
   const S = (g.landmarks.north && g.landmarks.north.places && g.landmarks.north.places.celeste) || {};
   const pin = (r) => { let c = false; for (let i = 0, j = r.length / 2 - 1; i < r.length / 2; j = i++) { const xi = r[i * 2], zi = r[i * 2 + 1], xj = r[j * 2], zj = r[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
-  for (const [k, r] of Object.entries(S)) if (!['isla', 'islaPuente'].includes(k) && Array.isArray(r) && r.length >= 6 && typeof r[0] === 'number' && pin(r)) return 'dentro de ' + k;
+  for (const [k, r] of Object.entries(S)) if (!['isla', 'islaPuente', 'fach'].includes(k) && Array.isArray(r) && r.length >= 6 && typeof r[0] === 'number' && pin(r)) return 'dentro de ' + k;
   return '';
 }`;
 async function spawnPass(ctx, size, tel) {
@@ -144,6 +144,27 @@ for (const size of ['pc', 'tel']) {
     const c = await page.evaluate(() => { const i = window.__gye.landmarks.info, f = (k) => i.find((q) => q.key === k); return [f('ce-plazaceleste'), f('ce-isla')].map((q) => q && [q.x, q.z]); });
     if (c[0]) fs.writeFileSync(`${out}/${size}-vista-avenida.png`, await view(page, null, 1.9, 0.22, 1, [c[0][0], 20, c[0][1], 700]));
     if (c[1]) fs.writeFileSync(`${out}/${size}-vista-isla.png`, await view(page, null, 0.6, 0.6, 1, [c[1][0], 0, c[1][1], 900]));
+    // las portadas de las etapas, de frente desde la calle de afuera: los tres modelos de garita
+    for (const k of ['babor', 'lacostanera', 'laestela', 'estribor', 'labrisa', 'ladorada']) {
+      const ok = await page.evaluate((k) => { const g = window.__gye, q = g.landmarks.pos['garita' + k]; if (!q) return false; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; return true; }, k);
+      if (!ok) { check(size, `garita de ${k}`, false, 'sin ?en='); continue; }
+      await waitFor(page, (k) => window.__gye.world.pending === 0 && window.__gye.landmarks.north.sites.some((s) => s.key === 'ce-etapa-' + k && s.obj), 60000, k);
+      await page.waitForTimeout(2500);
+      for (const [nm, side, up, dist] of [['frente', 0, 5, 30], ['lado', 0.75, 9, 34]]) {
+        const data = await page.evaluate(([k, side, up, dist]) => {
+          const g = window.__gye, C = g.landmarks.north.places.celeste, G = (C.egates || []).find((q) => q.key === k && q.main && !q.via) || (C.egates || []).find((q) => q.key === k);
+          const T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 3000), y = g.player.mesh.position.y;
+          if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
+          const tx = -G.oz, tz = G.ox, ca = Math.cos(side), sa = Math.sin(side);
+          const dx = G.ox * ca + tx * sa, dz = G.oz * ca + tz * sa;
+          cam.position.set(G.x + dx * dist, y + up, G.z + dz * dist);
+          cam.lookAt(G.x, y + 4, G.z);
+          g.renderer.render(g.scene, cam);
+          return g.renderer.domElement.toDataURL('image/png');
+        }, [k, side, up, dist]);
+        fs.writeFileSync(`${out}/${size}-garita-${k}-${nm}.png`, Buffer.from(data.split(',')[1], 'base64'));
+      }
+    }
     // Estribor desde el aire y una calle entre las casas
     await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.areasocialestribor; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; });
     await waitFor(page, () => window.__gye.world.pending === 0 && window.__gye.landmarks.north.sites.filter((s) => s.key.startsWith('ce-estcasas-')).some((s) => s.obj), 60000);
@@ -151,6 +172,47 @@ for (const size of ['pc', 'tel']) {
     const e = await page.evaluate(() => { const i = window.__gye.landmarks.info, f = (k) => i.find((q) => q.key === k); return [f('ce-urb-estribor'), f('ce-estsocial')].map((q) => q && [q.x, q.z]); });
     if (e[0]) fs.writeFileSync(`${out}/${size}-vista-estribor.png`, await view(page, null, 0.9, 0.62, 1, [e[0][0], 0, e[0][1], 330]));
     if (e[1]) fs.writeFileSync(`${out}/${size}-vista-estribor-casas.png`, await view(page, null, 2.2, 0.32, 1, [e[1][0] - 60, 4, e[1][1] + 20, 110]));
+    // el Parque Oasis con la casa de al lado desde arriba, y la casa desde la calle y desde el parque
+    await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.casaoasis; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; });
+    await waitFor(page, () => window.__gye.world.pending === 0 && ['ce-oasis', 'ce-casaoasis'].every((k) => (window.__gye.landmarks.north.sites.find((s) => s.key === k) || {}).obj), 60000);
+    await page.waitForTimeout(3000);
+    const oc = await page.evaluate(() => { const i = window.__gye.landmarks.info, f = (k) => i.find((q) => q.key === k); return [f('ce-oasis'), f('ce-casaoasis')].map((q) => q && [q.x, q.z]); });
+    if (oc[0]) fs.writeFileSync(`${out}/${size}-vista-oasis.png`, await view(page, null, 1.57, 0.85, 1, [oc[0][0] + 10, 0, oc[0][1], 120]));
+    if (oc[0]) fs.writeFileSync(`${out}/${size}-vista-oasis-ras.png`, await view(page, null, 1.2, 0.18, 1, [oc[0][0], 3, oc[0][1], 55]));
+    if (oc[1]) {
+      fs.writeFileSync(`${out}/${size}-casaoasis-frente.png`, await view(page, null, -0.9, 0.2, 1, [oc[1][0], 4, oc[1][1] - 10, 26]));
+      fs.writeFileSync(`${out}/${size}-casaoasis-esquina.png`, await view(page, null, -2.3, 0.18, 1, [oc[1][0], 4, oc[1][1] - 6, 32]));
+      fs.writeFileSync(`${out}/${size}-casaoasis-parque.png`, await view(page, null, 3.14, 0.12, 1, [oc[1][0], 4, oc[1][1], 30]));
+    }
+    // las fachadas de las fotos en una calle de La Estela y en Estribor
+    for (const k of ['laestelaceleste', 'lacostanera']) {
+      const ok = await page.evaluate((k) => { const g = window.__gye, q = g.landmarks.pos[k] || g.landmarks.pos['garita' + k]; if (!q) return false; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; return true; }, k);
+      if (!ok) continue;
+      await waitFor(page, () => window.__gye.world.pending === 0 && window.__gye.landmarks.north.sites.some((s) => s.key.startsWith('ce-fach-') && s.obj), 60000);
+      await page.waitForTimeout(3000);
+      // tres casas cercanas de modelos distintos, vistas desde la calle
+      const hs = await page.evaluate(() => {
+        const g = window.__gye, F = g.landmarks.north.places.celeste.fach, p = g.player.pos, all = [];
+        for (let i = 0; i + 6 < F.length; i += 7) {
+          const mx = (F[i] + F[i + 2]) / 2, mz = (F[i + 1] + F[i + 3]) / 2, W = Math.hypot(F[i + 2] - F[i], F[i + 3] - F[i + 1]), sg = F[i + 4] < 0 ? -1 : 1;
+          all.push({ mx, mz, nx: (-(F[i + 3] - F[i + 1]) / W) * sg, nz: ((F[i + 2] - F[i]) / W) * sg, fm: F[i + 6], d: Math.hypot(mx - p.x, mz - p.z) });
+        }
+        all.sort((a, b) => a.d - b.d);
+        const out = [], seen = new Set();
+        for (const h of all) { if (h.d > 260 || seen.has(h.fm)) continue; seen.add(h.fm); out.push(h); if (out.length === 3) break; }
+        return out;
+      });
+      for (const h of hs) {
+        const data = await page.evaluate((h) => {
+          const g = window.__gye, T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 6000);
+          cam.position.set(h.mx - h.nx * 17 + h.nz * 4, 4.5, h.mz - h.nz * 17 - h.nx * 4);
+          cam.lookAt(h.mx + h.nx * 3, 4, h.mz + h.nz * 3);
+          g.renderer.render(g.scene, cam);
+          return g.renderer.domElement.toDataURL('image/png');
+        }, h);
+        fs.writeFileSync(`${out}/${size}-fachada-${k}-modelo${h.fm}.png`, Buffer.from(data.split(',')[1], 'base64'));
+      }
+    }
     const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));
     results.push({ size, name: 'cuadros por segundo (swiftshader)', ok: true, extra: fps.toFixed(1) });
   }

@@ -5,6 +5,40 @@
 // Lo que OSM no tiene (todavía) se pone en el punto que dan las páginas del lugar y queda anotado en «aprox».
 import { estribor as estriborPlano } from './estribor.mjs';
 
+// Las etapas de Ciudad Celeste con su muro perimetral y su portada con garita (los muros y entradas los calcula
+// aurora() en build-chunks.mjs, antes del relleno de casas; las portadas se dibujan en src/celeste.js con los
+// tres modelos de garita de las fotos). [clave, nombre, id del contorno en OSM, modelo de garita]
+// modelo: 'madera' (Babor y Estribor: frontón de madera oscura), 'torre' (techo verde con torrecita),
+// 'arcos' (La Costanera: arcos con teja). Los que no tienen foto se reparten entre torre y arcos.
+export const CELESTE_ETAPAS = [
+  ['laestela', 'La Estela', 47573492, 'torre'],
+  ['laserena', 'La Serena', 503776197, 'arcos'],
+  ['laria', 'La Ría', 1178382299, 'torre'],
+  ['ladelfina', 'La Delfina', 1293742193, 'arcos'],
+  ['lacoralia', 'La Coralía', 1293742195, 'torre'],
+  ['estribor', 'Estribor', 1293742242, 'madera'],
+  ['lamarina', 'La Marina', 1293742243, 'arcos'],
+  ['lacristalina', 'La Cristalina', 1293742244, 'torre'],
+  ['labrisa', 'La Brisa', 1293742245, 'arcos'],
+  ['ladorada', 'La Dorada', 1293742246, 'torre'],
+  ['lapeninsula', 'La Península', 1293742247, 'arcos'],
+  ['laarboleda', 'La Arboleda', 1293742248, 'torre'],
+  ['lacostanera', 'La Costanera', 1293742249, 'arcos'],
+  ['babor', 'Babor', 1524506025, 'madera'],
+  ['lariviera', 'La Riviera', 1524506026, 'torre'],
+  ['magno', 'Jardines de Parque Magno', 773025353, 'torre'],
+];
+const closedW = (w) => w && w.nodes && w.nodes.length > 3 && w.nodes[0] === w.nodes[w.nodes.length - 1];
+export function celesteRings({ ways, wayRing }) {
+  const out = [];
+  for (const [key, name, id, gm] of CELESTE_ETAPAS) {
+    const w = ways.get(id);
+    if (!closedW(w)) continue;
+    out.push({ key, name, urb: 'ce', gm, id, wall: w.tags && w.tags.barrier === 'wall', ring: wayRing(w) });
+  }
+  return out;
+}
+
 export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, chunks, r1, water }) {
   const S = { hide: [], front: {}, notes: [], aprox: [], gates: [], spots: {}, lots: {} };
   const R2 = (v) => Math.round(v * 100) / 100;
@@ -205,7 +239,7 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
   fit('riocentro', byId(1352811054) || named(/Riocentro Plaza|Hipermarket/i, (t) => t.landuse === 'retail' || !!t.shop), 110, 56, /Febres/i);
   put('bicentenario', byId(1524506024) || named(/Parque Bicentenario/i, (t) => t.leisure === 'park'));
   const magno = byId(773025353) || named(/Jardines de Parque Magno/i);
-  if (magno) { S.lots.magno = flat(magno); gateCross('magno', 'JARDINES DE PARQUE MAGNO', magno); } else S.notes.push('sin contorno: magno');
+  if (magno) { S.lots.magno = flat(magno); } else S.notes.push('sin contorno: magno');
   fit('plazaceleste', byId(1352818104) || named(/Plaza Celeste/i, (t) => t.landuse === 'retail'), 74, 30, /Febres/i);
   // ---------- el Segundo y el Tercer Redondel ----------
   fit('piazza', byId(853026735) || named(/La Piazza.*Celeste/i, (t) => t.landuse === 'retail'), 96, 38, /Febres/i);
@@ -289,9 +323,9 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
   const isla = named(/Isla Celeste/i) || byId(1031878591);
   if (isla) S.isla = flat(isla); else S.notes.push('sin contorno: isla');
   const estribor = byId(1293742242) || named(/^Estribor$/i);
-  if (estribor) { S.lots.estribor = flat(estribor); gateCross('estribor', 'ESTRIBOR', estribor, /Febres|Celeste|Redondel/i); } else S.notes.push('sin contorno: estribor');
+  if (estribor) { S.lots.estribor = flat(estribor); } else S.notes.push('sin contorno: estribor');
   const babor = named(/^(Urb\.? )?Babor$/i);
-  if (babor) { S.lots.babor = flat(babor); gateCross('babor', 'BABOR', babor, /Febres|Celeste|Redondel/i); }
+  if (babor) { S.lots.babor = flat(babor); }
   // el club de Babor (piscinas y canchas): en la mitad este de la isla, junto a la entrada (forma aproximada)
   {
     const r = named(/Club.*(Babor|Isla Celeste)/i);
@@ -354,11 +388,11 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
   // ---------- Estribor por dentro: solares y casas, el Área Social y el parque Oasis (pipeline/estribor.mjs) ----------
   if (estribor) {
     const E = estriborPlano({ ring: estribor, babor, chunks, roadSegs, pointInRing, r1, flat, water });
-    S.estribor = { lots: E.lots, social: E.social, sfront: E.sfront, pools: E.pools, oasis: E.oasis, camino: E.camino, laguna: E.laguna, kiosko: E.kiosko, m11: E.m11, parq: E.parq };
+    S.estribor = { lots: E.lots, social: E.social, sfront: E.sfront, pools: E.pools, oasis: E.oasis, camino: E.camino, laguna: E.laguna, kiosko: E.kiosko, m11: E.m11, parq: E.parq, parque: E.parque, casa: E.casa };
     for (const n of E.notes) S.notes.push('estribor: ' + n);
     console.log(`Estribor: ${E.lots.length} solares con casa (${E.casas} volúmenes), ${E.quitados} casas de relleno quitadas`);
     // ?en= de la piscina del Área Social y del parque: en la calle más cercana
-    for (const [keys, f] of [[['areasocialestribor', 'piscinaestribor'], E.social], [['parqueoasis', 'oasisestribor'], E.oasis]]) {
+    for (const [keys, f] of [[['areasocialestribor', 'piscinaestribor'], E.social], [['areaverdeestribor'], E.oasis], [['parqueoasis', 'oasisestribor'], E.parque.p]]) {
       const [cx, cz] = cen2(f), q = nearRoad(cx, cz, null, 200);
       if (q) for (const k of keys) S.spots[k] = { x: r1(q.px), z: r1(q.pz) };
     }

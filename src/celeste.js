@@ -10,6 +10,9 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
+import { drawWall, drawGate, gateSolids, MUROS_DESC } from './celestemuros.js';
+import { estParque, estCasa, CASA_CUERPO } from './estriboroasis.js';
+import { fachada, fachadas } from './celestefach.js';
 
 const TAU = Math.PI * 2;
 const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a'];
@@ -91,24 +94,50 @@ export class Celeste {
 
     // ---------- portadas: Jardines de Parque Magno, Estribor (y Babor, si OSM la trae) ----------
     const URB = {
-      magno: ['Jardines de Parque Magno', 'La urbanización junto al Parque Bicentenario, frente al Primer Redondel de Ciudad Celeste, con su portada y su garita.', ['parquemagno', 'jardinesdeparquemagno']],
-      estribor: ['Estribor', 'La urbanización de la mitad oeste de Isla Celeste, entre el canal y el río Babahoyo, con su portada y su garita.' + (S.estribor && S.estribor.lots ? ` Adentro, los ${S.estribor.lots.length} solares del plano de la urbanización con casas de cuatro tipos (diseño del juego: el plano no trae modelos de casa), el Área Social con sus piscinas y el parque Oasis que baja al río. La manzana 11 queda vacía porque el plano la marca como un solo solar sin lotizar.` : ''), ['estribor']],
-      babor: ['Babor', 'La urbanización de la mitad este de Isla Celeste, con el club de piscinas y canchas.', ['babor']],
+      magno: ['Jardines de Parque Magno', 'La urbanización junto al Parque Bicentenario, frente al Primer Redondel de Ciudad Celeste, con su muro perimetral, su portada y su garita.', ['parquemagno', 'jardinesdeparquemagno']],
+      estribor: ['Estribor', 'La urbanización de la mitad oeste de Isla Celeste, entre el canal y el río Babahoyo, con su muro perimetral y la portada con la garita de frontón de madera, como la de Babor.' + (S.estribor && S.estribor.lots ? ` Adentro, los ${S.estribor.lots.length} solares del plano de la urbanización con casas de cuatro tipos (diseño del juego: el plano no trae modelos de casa), el Área Social con sus piscinas y el parque Oasis que baja al río. La manzana 11 queda vacía porque el plano la marca como un solo solar sin lotizar.` : ''), ['estribor']],
+      babor: ['Babor', 'La urbanización de la mitad este de Isla Celeste, con su muro perimetral, la portada con la garita de frontón de madera y el club de piscinas y canchas.', ['babor']],
     };
-    for (const G of S.gates || []) {
-      const U = URB[G.key];
-      const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-      for (const s of [-1, 1]) this.post(`gate-${G.key}-${s}`, G.x + tx * s * half, G.z + tz * s * half, 1.8);
-      this.post(`gate-${G.key}-g`, G.x + tx * (half + 3.2) - G.ox * 4, G.z + tz * (half + 3.2) - G.oz * 4, 3.4);
-      north.site('ce-gate-' + G.key, G.x, G.z, 50, () => this.gate(G));
-      if (!U) continue;
-      const lot = S.lots && S.lots[G.key];
-      const [cx, cz] = lot ? cen(lot) : [G.x, G.z];
-      // el punto de partida: afuera de la portada (en Estribor, sin puente en los datos, adentro)
-      const out = S.islaPuente === false && G.key !== 'magno' ? -16 : 16;
-      const [px, pz] = [G.x + G.ox * out, G.z + G.oz * out];
-      info('ce-urb-' + G.key, U[0], U[1], (cx + px) / 2, (cz + pz) / 2, Math.hypot(cx - px, cz - pz) / 2 + 80, { short: U[0] });
-      pos(U[2], [px, pz]);
+    // las etapas de Ciudad Celeste: el muro perimetral y la portada con la garita (src/celestemuros.js)
+    const gatesOf = new Map();
+    for (const G of S.egates || []) { if (!gatesOf.has(G.key)) gatesOf.set(G.key, []); gatesOf.get(G.key).push(G); }
+    for (const e of S.etapas || []) {
+      // el muro es sólido desde el inicio, para que nadie lo atraviese de lejos
+      for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
+      const gs = gatesOf.get(e.key) || [];
+      gs.forEach((G, n) => { for (const [x, z, d] of gateSolids(G, e.gm)) this.post(`eg-${e.key}-${n}-${x.toFixed(1)}-${z.toFixed(1)}`, x, z, d); });
+      const U = URB[e.key];
+      info('ce-urb-' + e.key, U ? U[0] : e.n, U ? U[1] : MUROS_DESC, e.c[0], e.c[1], Math.min(e.r, 300), { short: U ? U[0] : e.n });
+      // el punto de partida: afuera de la portada principal; si la etapa solo tiene un paso desde la vecina, adentro
+      const G = gs.find((q) => q.main && !q.via) || gs.find((q) => !q.via);
+      const keys = U ? U[2] : [e.key + 'celeste', e.key];
+      if (G) pos([...keys, 'garita' + e.key], [G.x + G.ox * 16, G.z + G.oz * 16]);
+      else if (S.espots && S.espots[e.key]) pos(keys, S.espots[e.key]);
+      north.site('ce-etapa-' + e.key, e.c[0], e.c[1], e.r + 60, () => {
+        const g = new THREE.Group(), b = new Builder(), gl = new Builder();
+        drawWall(b, e, north.lowSpec);
+        for (const q of gs) drawGate(b, gl, g, this.h, q, e);
+        return this.pack(g, b, null, gl);
+      });
+    }
+
+    // las fachadas de las fotos de Ciudad Celeste en las casas de las etapas (src/celestefach.js), en grupos de 200 m
+    {
+      const F = S.fach || [], cells = new Map();
+      for (let i = 0; i + 6 < F.length; i += 7) {
+        const k = Math.floor(F[i] / 200) + '_' + Math.floor(F[i + 1] / 200);
+        if (!cells.has(k)) cells.set(k, []);
+        cells.get(k).push(...F.slice(i, i + 7));
+      }
+      for (const [k, L] of cells) {
+        const [i, j] = k.split('_').map(Number);
+        north.site('ce-fach-' + k, i * 200 + 100, j * 200 + 100, 140 + 150, () => {
+          const g = new THREE.Group(), b = new Builder();
+          fachadas(b, L, north.lowSpec);
+          if (b.idx.length) g.add(this.mesh(b));
+          return g;
+        });
+      }
     }
 
     // ---------- Isla Celeste y el club de Babor ----------
@@ -659,9 +688,28 @@ export class Celeste {
       const [cx, cz] = cen(E.oasis);
       let R = 0;
       for (let i = 0; i < E.oasis.length; i += 2) R = Math.max(R, Math.hypot(E.oasis[i] - cx, E.oasis[i + 1] - cz));
-      info('ce-oasis', 'Parque Oasis (Estribor)', 'El parque de Estribor que baja del Área Social hasta la orilla del río: el sendero con bancas y faroles, la laguna con su pileta, las palmeras, el kiosko y el mirador de madera sobre el río, con parqueaderos a los dos lados. La forma sale del plano de la urbanización; lo de adentro es diseño del juego.', cx, cz, R, { short: 'Parque Oasis', big: true });
-      north.site('ce-oasis', cx, cz, R + 140, () => this.estOasis(E));
+      info('ce-estverde', 'Área verde de Estribor', 'El área verde grande de Estribor que baja del Área Social hacia el río: el sendero con bancas y faroles, la laguna con su pileta, las palmeras, el kiosko y el mirador de madera, con parqueaderos a los dos lados. La forma sale del plano de la urbanización; lo de adentro es diseño del juego.', cx, cz, R, { short: 'Área verde', big: true });
+      north.site('ce-estverde', cx, cz, R + 140, () => this.estOasis(E));
+      pos(['areaverdeestribor'], [cx, cz]);
+    }
+    if (E.parque && E.parque.p) {
+      const Pq = E.parque, [cx, cz] = cen(Pq.p);
+      let R = 0;
+      for (let i = 0; i < Pq.p.length; i += 2) R = Math.max(R, Math.hypot(Pq.p[i] - cx, Pq.p[i + 1] - cz));
+      this.post('estglorieta', Pq.glo[0], Pq.glo[1], 9);
+      w.treeClear.push({ x: cx, z: cz, r: R });
+      info('ce-oasis', 'Parque Oasis (Estribor)', 'El parque de Estribor junto al malecón, en la orilla sur de la urbanización: el césped con senderos y jardineras redondas, la glorieta de techo oscuro con sus mesas, los juegos para niños, palmas reales, olivos negros y guayacanes, y enfrente, en el parterre al otro lado de la calle, los ficus grandes. La forma, los senderos y la ubicación de los árboles salen de la vista aérea; los modelos son simplificados.', cx, cz, R, { short: 'Parque Oasis', big: true });
+      north.site('ce-oasis', cx, cz, R + 160, () => estParque(this, Pq));
       pos(['parqueoasis', 'oasisestribor'], [cx, cz]);
+    }
+    if (E.casa && E.casa.o) {
+      const C = E.casa, [ox, oz] = C.o, [ux, uz] = C.u, vx = -uz, vz = ux, [u0, u1, v0, v1] = CASA_CUERPO;
+      const X = (u, v) => [ox + ux * u + vx * v, oz + uz * u + vz * v];
+      this.solidOnce('estcasaoasis', [...X(u0, v0 + 3), ...X(u1, v0 + 8), ...X(u1, v1), ...X(u0, v1)]);
+      const [cx, cz] = X(0, 13);
+      info('ce-casaoasis', 'La casa junto al Parque Oasis (Estribor)', 'La casa de dos pisos al lado del Parque Oasis, hecha según los renders de su diseño: losas grises con vuelos grandes, el volumen de arriba con vidrio de piso a techo y aletas de madera, el pilar de piedra, las enredaderas que cuelgan de la losa del medio, el muro de cobogó hacia el parque y la terraza de madera del fondo con el comedor y la hamaca. El garaje abierto del frente está vacío.', cx, cz, 18, { short: 'Casa del Oasis' });
+      north.site('ce-casaoasis', cx, cz, 220, () => estCasa(this, C));
+      pos(['casaoasis', 'casaestribor'], X(2.5, -12));
     }
     // los solares, en grupos de 160 m: cada grupo se arma al acercarse
     const cells = new Map();
@@ -835,7 +883,7 @@ export class Celeste {
       const [x1, z1] = P[0], [x2, z2] = P[1], l = Math.hypot(x2 - x1, z2 - z1), nx = (x1 - x2) / l, nz = (z1 - z2) / l, a = Math.atan2(nz, nx) + Math.PI / 2;
       const sx = x1 - nz * 3.4, sz = z1 + nx * 3.4, sy = heightAt(sx, sz);
       obx(b, sx, sy, sz, 4.6, 1.1, 0.5, a, '#e8e3d8');
-      g.add(this.h.put(this.h.sign('PARQUE OASIS', 4.2, 0.8, { bg: '#2f6b45', fg: '#ffffff', sub: 'ESTRIBOR' }), sx + nx * 0.27, sy + 0.6, sz + nz * 0.27, nx, nz));
+      g.add(this.h.put(this.h.sign('ÁREA VERDE', 4.2, 0.8, { bg: '#2f6b45', fg: '#ffffff', sub: 'ESTRIBOR' }), sx + nx * 0.27, sy + 0.6, sz + nz * 0.27, nx, nz));
     }
     // los parqueaderos a los lados del parque: carros en batería
     for (const s of E.parq || []) {
@@ -857,7 +905,8 @@ export class Celeste {
   // lo de cada solar: la entrada del carro, el muro bajo o el seto del frente, un árbol del jardín y a veces el carro
   estCasas(lots) {
     const g = new THREE.Group(), b = new Builder(), gl = new Builder(), low = this.north.lowSpec;
-    for (const [ax, az, bx, bz, Ds, t, sf, dl] of lots) {
+    for (const L of lots) {
+      const [ax, az, bx, bz, Ds, t, sf, dl] = L;
       const W = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / W, uz = (bz - az) / W, sg = Ds < 0 ? -1 : 1;
       const nx = -uz * sg, nz = ux * sg, au = Math.atan2(uz, ux), an = Math.atan2(nz, nx);
       const r = rng(Math.round(ax * 13 + az * 7));
@@ -881,6 +930,12 @@ export class Celeste {
       if (r() < (low ? 0.45 : 0.7)) {
         const [x, z] = F(dl ? W * 0.72 : W * 0.28, Math.min(sf * 0.55, 3));
         if (r() < 0.45) palm(b, x, y, z, 0.55 + r() * 0.15); else tree(b, x, y, z, 0.55 + r() * 0.2, r() < 0.5 ? '#4f8a3f' : '#3f7a3a');
+      }
+      // la fachada de Ciudad Celeste en el volumen principal (uno de los seis modelos de src/celestefach.js)
+      if (L[8] >= 0 && L.length >= 14) {
+        const [fm, u0, u1, v0, v1, mh] = L.slice(8);
+        const [qx, qz] = F(u0, v0), [px, pz] = F(u1, v0);
+        fachada(b, qx, qz, px, pz, nx, nz, v1 - v0, mh, fm, low);
       }
       // el carro en la entrada
       if (dlen >= 4.6 && r() < (low ? 0.35 : 0.55)) {
