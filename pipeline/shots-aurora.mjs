@@ -79,7 +79,16 @@ for (const size of sizes) {
           const d = Math.hypot(s.x - p.x, s.z - p.z) - s.r;
           if (d > n.near) continue;
           let meshes = 0; if (s.obj) s.obj.traverse((m) => { if (m.isMesh) meshes++; });
-          list.push({ k: s.key, d: Math.round(d), built: !!s.obj, meshes });
+          const dbg = [];
+          if (s.obj && s.key.includes('bolonia')) s.obj.traverse((m) => {
+            if (!m.isMesh || !m.geometry) return;
+            const pa = m.geometry.attributes.position; if (!pa) return;
+            let nan = 0; for (let i = 0; i < pa.array.length; i++) if (!Number.isFinite(pa.array[i])) nan++;
+            m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox;
+            dbg.push({ n: pa.count, nan, vis: m.visible, inScene: !!s.obj.parent, ix: m.geometry.index ? m.geometry.index.count : -1,
+              min: [bb.min.x, bb.min.y, bb.min.z].map(Math.round), max: [bb.max.x, bb.max.y, bb.max.z].map(Math.round), fc: m.frustumCulled });
+          });
+          list.push({ k: s.key, d: Math.round(d), built: !!s.obj, meshes, ...(dbg.length ? { dbg } : {}) });
         }
         return list.sort((a, b) => a.d - b.d).slice(0, 12);
       });
