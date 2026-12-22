@@ -77,14 +77,15 @@ async function run(size, phone) {
       const a = window.__gye.admin;
       // el índice de modelos detallados llega por la red
       const hasIdx = a.items && document.querySelector('#admin');
-      const it = a.items.find((q) => q.tab === 'car' && q.toggle && q.m && window.__gye.admin.constructor && q.m.o.tx && q.name === 'Kia Soluto')
-        || a.items.find((q) => q.tab === 'car' && q.toggle && q.m.o.tx);
+      // uno que tenga modelo detallado (la lista de créditos sale del índice de los detallados), mejor si también es taxi
+      const det = new Set((window.__gye.options.credits() || []).map((c) => c.id));
+      const it = det.size ? (a.items.find((q) => q.tab === 'car' && q.toggle && det.has(q.m.id) && q.m.o.tx) || a.items.find((q) => q.tab === 'car' && q.toggle && det.has(q.m.id))) : null;
       if (hasIdx && it) return it.id;
       await new Promise((r) => setTimeout(r, 200));
     }
     return null;
   });
-  check(size, 'hay un carro de la calle que también es taxi', !!carId, carId || '');
+  check(size, 'hay un carro de la calle con modelo detallado', !!carId, carId || '');
   check(size, 'escoger el carro en la lista', await pick(page, carId, phone));
   await loaded(page);
   await page.waitForTimeout(1200);
@@ -114,7 +115,7 @@ async function run(size, phone) {
   const spinOff = await page.evaluate(() => window.__gye.admin.controls.autoRotate === false);
   check(size, 'al tocar el visor deja de girar solo', spinOff);
   // color: un tono de la lista y luego taxi
-  const paint = await page.evaluate(() => { const b = document.querySelectorAll('#admin [data-paint]'); return b.length > 3 ? b[3].dataset.paint : null; });
+  const paint = await page.evaluate(() => { const b = [...document.querySelectorAll('#admin [data-paint]')].filter((x) => x.dataset.paint !== 'taxi' && !x.classList.contains('on')); return b.length > 4 ? b[4].dataset.paint : null; });
   if (phone) await page.tap(`#admin [data-paint="${paint}"]`); else await page.click(`#admin [data-paint="${paint}"]`);
   await loaded(page);
   await page.waitForTimeout(700);
@@ -122,10 +123,19 @@ async function run(size, phone) {
   const model = carId.slice(4);
   check(size, 'cambiar el color se ve y se recuerda', st1.paint && st1.paint[model] === paint && (await page.evaluate((c) => { const b = document.querySelector(`#admin [data-paint="${c}"]`); return b && b.classList.contains('on'); }, paint)), paint);
   await shot(page, P('03-carro-color'));
-  if (phone) await page.tap('#admin [data-paint="taxi"]'); else await page.click('#admin [data-paint="taxi"]');
-  await loaded(page);
-  await page.waitForTimeout(700);
-  check(size, 'pintarlo de taxi', (await stored(page)).paint[model] === 'taxi');
+  const canTaxi = await page.evaluate(() => !!document.querySelector('#admin [data-paint="taxi"]'));
+  if (canTaxi) {
+    if (phone) await page.tap('#admin [data-paint="taxi"]'); else await page.click('#admin [data-paint="taxi"]');
+    await loaded(page);
+    await page.waitForTimeout(700);
+    check(size, 'pintarlo de taxi', (await stored(page)).paint[model] === 'taxi');
+  } else {
+    // otro color con el selector libre
+    await page.evaluate(() => { const i = document.querySelector('#admin input[type=color]'); i.value = '#00a86b'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    await loaded(page);
+    await page.waitForTimeout(700);
+    check(size, 'escoger un color libre', (await stored(page)).paint[model] === '#00a86b');
+  }
   await shot(page, P('04-carro-taxi'));
   // apagarlo
   await flip(page, carId, phone);
@@ -160,6 +170,8 @@ async function run(size, phone) {
   await page.waitForTimeout(1200);
   const palMeshes = await page.evaluate(() => { let n = 0; const m = window.__gye.admin.model; if (m) m.traverse((o) => { if (o.isMesh) n++; }); return n; });
   check(size, 'el Palacio Municipal se arma aparte', palOk && palMeshes > 0, 'mallas ' + palMeshes);
+  const drawsHere = await page.evaluate(() => { const a = window.__gye.admin; return document.querySelector('#admin .adm-canvas') === a.renderer.domElement && a.renderer.info.render.triangles > 0; });
+  check(size, 'después de cambiar de pestaña el visor sigue dibujando', drawsHere);
   await shot(page, P('09-palacio'));
   const lmId = await page.evaluate(() => (window.__gye.admin.items.find((q) => q.id === 'lm:morisca') || window.__gye.admin.items.find((q) => q.placed) || {}).id);
   check(size, 'ver un monumento fijo', await pick(page, lmId, phone), lmId);
@@ -221,7 +233,7 @@ async function run(size, phone) {
   await pick(page, carId, phone);
   await loaded(page);
   await page.waitForTimeout(800);
-  const taxiOn = await page.evaluate(() => { const b = document.querySelector('#admin [data-paint="taxi"]'); return b && b.classList.contains('on'); });
+  const taxiOn = await page.evaluate((t) => { const b = document.querySelector(t ? '#admin [data-paint="taxi"]' : '#admin input[type=color]'); return !!b && (t ? b.classList.contains('on') : b.value === '#00a86b'); }, canTaxi);
   check(size, 'al recargar recuerda el color del visor', taxiOn);
   await shot(page, P('12-recargado'));
   await page.evaluate(() => window.__gye.admin.close());

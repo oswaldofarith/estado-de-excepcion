@@ -80,13 +80,17 @@
   .adm-head .adm-close { margin-left: auto; }
   .adm-tabs button { padding: 6px 10px; font-size: 13px; }
   .adm-body { flex-direction: column; }
-  .adm-view { flex: none; height: 50%; min-height: 230px; }
+  .adm-view { flex: none; height: 54%; min-height: 240px; }
   .adm-side { width: auto; flex: 1; border-left: 0; border-top: 2px solid #ffffff14; padding-bottom: env(safe-area-inset-bottom); }
   .adm-help { font-size: 11px; top: 6px; right: 6px; }
   .adm-info { left: 6px; right: 6px; bottom: 6px; gap: 5px; }
   .adm-info .nm { padding: 6px 10px; }
   .adm-info .nm b { font-size: 15px; }
-  .adm-paints { gap: 5px; padding: 5px; }
+  .adm-info .nm small { display: none; }
+  .adm-info .st { margin-top: 2px; }
+  .adm-paints { gap: 5px; padding: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .adm-paints::-webkit-scrollbar { display: none; }
+  .adm-paints > * { flex: none; }
   .adm-paints button, .adm-pick { width: 24px; height: 24px; }
   .adm-tools button { padding: 5px 9px; font-size: 12px; }
   .adm-search { margin: 8px 8px 2px; padding: 8px 10px; }

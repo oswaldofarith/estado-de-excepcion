@@ -165,6 +165,7 @@ export class Admin {
     if (tab) this.tab = tab;
     this.catalog();
     this.el.classList.remove('hidden');
+    this.$ = null; // lienzo nuevo cada vez: el del visor anterior se soltó al cerrar
     this.paint();
     this.startViewer();
     for (const t of ['car', 'ped', 'bld']) if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
@@ -229,8 +230,11 @@ export class Admin {
   }
 
   // ---------- dibujo del panel ----------
+  // el esqueleto del panel se arma una vez por apertura (el lienzo del visor no se puede cambiar con el visor andando);
+  // después solo se repintan las pestañas, la lista y la ficha
   paint() {
     if (!this.el) return;
+    if (this.$) { this.paintHead(); this.paintList(); this.paintMsg(); return; }
     const touch = this.isTouch;
     this.el.innerHTML = `<div class="adm-head">
         <h2>🛠️ Administración</h2>
@@ -388,6 +392,9 @@ export class Admin {
     const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    // en pantallas angostas la ficha tapa la parte de abajo: el modelo se dibuja un poco más arriba
+    const up = w < 760 ? Math.round(h * 0.16) : 0;
+    if (up) this.camera.setViewOffset(w, h, 0, up, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
 
