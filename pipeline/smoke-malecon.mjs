@@ -41,7 +41,7 @@ for (const low of [false, true]) {
   const sites = [], segs = [];
   const north = {
     lm: { info: [], pos: {}, anim: [], lowSpec: low }, lowSpec: low,
-    world: { waterSegs: new Map(), addSeg: (m, x1, z1, x2, z2) => segs.push([x1, z1, x2, z2]) },
+    world: { waterSegs: new Map(), chunkHooks: [], addSeg: (m, x1, z1, x2, z2) => segs.push([x1, z1, x2, z2]) },
     site: (key, x, z, r, make) => sites.push({ key, x, z, r, make }),
     mesh: (b, m = mat) => new THREE.Mesh(b.build(), m),
   };
@@ -55,7 +55,14 @@ for (const low of [false, true]) {
     tr = Math.max(tr, st.tris);
     if (s.key.includes('reja')) fenceT += st.tris; else floorT += st.tris;
   }
-  console.log(low ? 'celular' : 'compu', { lugares: sites.length, maxTris: tr, reja: fenceT, piso: floorT, tramos: segs.length });
+  // los caminos de los jardines (Jardines del Malecón, chunk 3_-3)
+  const RJ = JSON.parse(fs.readFileSync('public/data/regions/0_-1.json')), cd = RJ['3_-3'], grp = new THREE.Group();
+  if (w.chunkHooks.length !== 1) fail('falta el gancho de los caminos');
+  else w.chunkHooks[0](cd, grp, { x0: 600, z0: -600, x1: 800, z1: -400 });
+  const pst = stats(grp);
+  if (pst.nan) fail('NaN en los caminos');
+  if (!pst.tris) fail('no hay caminos de adoquín en los jardines');
+  console.log(low ? 'celular' : 'compu', { caminos: pst.tris, lugares: sites.length, maxTris: tr, reja: fenceT, piso: floorT, tramos: segs.length });
   if (tr > (low ? 40000 : 60000)) fail('un tramo con demasiados triángulos', tr);
   if (!w.walkCut) fail('falta world.walkCut');
   if (segs.length < 40) fail('la reja casi no es sólida', segs.length);

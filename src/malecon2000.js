@@ -130,6 +130,15 @@ function makeFloorMat() {
 // grass = true: al revés, solo lo que cae dentro de un jardín (ahí va césped propio, porque no todos los jardines de OSM
 // salen dibujados: el de Jardines del Malecón, por ejemplo, quedaba con tierra pelada)
 let RINGS = null;
+const inPoly = (p, x, z) => {
+  let c = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+    const xi = p[i], zi = p[i + 1], xj = p[j], zj = p[j + 1];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+};
+const PATHS = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor', 'cycleway']);
 export function floorRows(z0, z1, step = 1, grass = false) {
   RINGS ||= [FLOOR, ...HOLES.map((h) => h.p)];
   const out = [];
@@ -164,6 +173,14 @@ export class Malecon2000 {
     const w = north.world, lm = north.lm;
     for (const p of PIECES) w.addSeg(w.waterSegs, p[0], p[1], p[2], p[3]);
     w.walkCut = walkCut;
+    // los caminos de OSM que cruzan los jardines también son de adoquín (si no, quedan como tierra clara)
+    let bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
+    for (let i = 0; i < FLOOR.length; i += 2) { bx0 = Math.min(bx0, FLOOR[i]); bx1 = Math.max(bx1, FLOOR[i]); bz0 = Math.min(bz0, FLOOR[i + 1]); bz1 = Math.max(bz1, FLOOR[i + 1]); }
+    w.chunkHooks.push((d, group, box) => {
+      if (box.x1 < bx0 || box.x0 > bx1 || box.z1 < bz0 || box.z0 > bz1) return;
+      const m = this.paths(d);
+      if (m) group.add(m);
+    });
     // la reja por tramos de unos 160 m (se arma al acercarse)
     const SEC = 160, total = LINE[LINE.length - 1][2];
     for (let s0 = 0; s0 < total; s0 += SEC) {
@@ -251,6 +268,36 @@ export class Malecon2000 {
     if (b.count) { const m = this.north.mesh(b, makeFenceMat(), false); m.receiveShadow = !lowSpec; g.add(m); }
     if (bp.count) g.add(this.north.mesh(bp));
     return g;
+  }
+
+  paths(d) {
+    const b = new Builder(), white = new THREE.Color('#ffffff'), Y = 0.085;
+    const v = (x, z) => b.vert(x, heightAt(x, z) + Y, z, 0, 1, 0, white, x / FT, z / FT);
+    for (const r of d.roads) {
+      if (!PATHS.has(r.t) || r.u || r.e) continue;
+      const p = r.p, hw = Math.max(1, (r.w || 2) / 2);
+      for (let i = 0; i + 3 < p.length; i += 2) {
+        const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3];
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+        if (!inPoly(FLOOR, mx, mz) || !HOLES.some((h) => inPoly(h.p, mx, mz))) continue;
+        const L = Math.hypot(bx - ax, bz - az);
+        if (L < 0.05) continue;
+        // se alarga medio ancho en cada punta para tapar las uniones
+        const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz * hw, nz = ux * hw;
+        const sx = ax - ux * hw, sz = az - uz * hw, ex = bx + ux * hw, ez = bz + uz * hw;
+        const n = Math.max(1, Math.ceil((L + 2 * hw) / 10));
+        for (let k = 0; k < n; k++) {
+          const t0 = k / n, t1 = (k + 1) / n, base = b.count;
+          const x0 = sx + (ex - sx) * t0, z0 = sz + (ez - sz) * t0, x1 = sx + (ex - sx) * t1, z1 = sz + (ez - sz) * t1;
+          v(x0 + nx, z0 + nz); v(x1 + nx, z1 + nz); v(x1 - nx, z1 - nz); v(x0 - nx, z0 - nz);
+          b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        }
+      }
+    }
+    if (!b.count) return null;
+    const m = this.north.mesh(b, makeFloorMat(), false);
+    m.receiveShadow = !this.north.lowSpec;
+    return m;
   }
 
   floor(rows, lawn = []) {
