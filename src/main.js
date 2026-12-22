@@ -49,6 +49,7 @@ import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits } from './car3d.js';
 import { Phone } from './phone.js';
+import { setOverlayHooks, overlayOpen } from './controls.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
@@ -341,17 +342,24 @@ async function boot() {
   }
   // menú de opciones (O o el botón ⚙️): el juego se pausa mientras está abierto (options.js)
   options = new Options({
-    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen) || admin.isOpen,
+    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen) || admin.isOpen || overlayOpen(),
+    onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
+    onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
+  });
+  // pantallas de controles (F1 o ?) y de créditos: el juego se pausa mientras están abiertas (controls.js, start.js)
+  setOverlayHooks({
+    running: () => running,
+    isBusy: () => traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen) || options.isOpen || admin.isOpen,
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
   options.onChange = (k, on) => { if (k === 'gasto') fuelSt.lastPct = null; if (k === 'carros3d') setDetailedCars(on); }; // repinta el medidor
-  options.credits = carCredits;
+  options.credits = carCredits; // la lista de carros detallados (también la usa la prueba de administración)
   setDetailedCars(optPrefs.carros3d);
   // el teléfono (P o 📱): mensajes de la app QuéFue para aceptar misiones; el juego se pausa mientras está abierto (phone.js)
   phone = new Phone({
     missions, hud, sound, clock: () => daynight.label,
-    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || options.isOpen || admin.isOpen,
+    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || options.isOpen || admin.isOpen || overlayOpen(),
     inCar: () => !!(player && player.vehicle), // manejando, el teléfono se ve en la mano dentro del carro
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
@@ -364,7 +372,7 @@ async function boot() {
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
   playBtn.disabled = false;
-  if (!document.getElementById('info') || document.getElementById('info').classList.contains('hidden')) playBtn.focus({ preventScroll: true });
+  if (!overlayOpen()) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
   renderer.render(scene, camera);
   // si se pidió el panel de administración (?admin, o los toques o «admin» mientras cargaba), se abre ahora
@@ -914,7 +922,7 @@ let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen) || (phone && phone.isOpen) || (admin && admin.isOpen)) { if (running) requestAnimationFrame(frame); return; }
+  if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen) || (phone && phone.isOpen) || (admin && admin.isOpen) || overlayOpen()) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
   handleActions(player, hud, sound, radio); // E / Enter / Espacio: subir y bajar; N sonido; K ayuda de teclas; R/Q radio
   if (consumeCam()) zoomIdx = (zoomIdx + 1) % ZOOMS.length;

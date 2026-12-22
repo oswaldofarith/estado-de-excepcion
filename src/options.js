@@ -6,6 +6,8 @@
 // de fábrica) y léela con prefs.<clave> donde haga falta. options.onChange(clave, valor) avisa al cambiar.
 // En el teclado: flechas o W/S para moverse, Enter o Espacio para cambiarla (o el número), O o Esc cierran.
 
+import { controls } from './controls.js';
+
 export const OPTIONS = [
   {
     key: 'gasto', icon: '⛽', label: 'Gasto de combustible y batería', def: true,
@@ -46,7 +48,7 @@ export class Options {
   constructor({ onOpen, onClose, isBusy } = {}) {
     this.onOpen = onOpen; this.onClose = onClose; this.isBusy = isBusy; // isBusy: () => true si otra escena tapa (diálogos)
     this.onChange = null;
-    this.credits = null; // () => [{ title, author, license, url }] (car3d.js)
+    this.credits = null; // () => [{ id, title, author, license, url }] (car3d.js); los créditos se ven en la pantalla de Créditos
     this.isOpen = false; this.sel = 0;
     this.el = document.getElementById('opts');
     this.btn = document.getElementById('btn-opts');
@@ -55,6 +57,9 @@ export class Options {
     if (this.el) this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-opt]');
       if (b) { this.sel = +b.dataset.opt; return this.toggle(OPTIONS[this.sel].key); }
+      // «Controles» y «Créditos» cierran las opciones y abren su pantalla (controls.js, start.js)
+      const go = e.target.closest('[data-go]');
+      if (go) { this.close(); return go.dataset.go === 'controles' ? controls.open() : document.getElementById('btn-info').click(); }
       if (e.target.closest('[data-close]') || e.target === this.el) this.close();
     });
     addEventListener('keydown', (e) => {
@@ -100,15 +105,6 @@ export class Options {
   }
   toggle(key) { this.set(key, !prefs[key]); if (this.isOpen) this.paint(); }
 
-  // créditos que piden las licencias de los modelos 3D de los carros
-  creditsHTML() {
-    const list = this.credits ? this.credits() : [];
-    if (!list.length) return '';
-    // los modelos de otros autores llevan su enlace y su licencia; los hechos para el juego, solo el nombre
-    const items = list.map((c) => (c.url ? `<a href="${escapeHTML(c.url)}" target="_blank" rel="noopener">${escapeHTML(c.title)}</a> de ${escapeHTML(c.author)} (${escapeHTML(c.license)})` : escapeHTML(c.title))).join(' · ');
-    return `<div class="credits"><b>Modelos 3D de los carros</b> (sin logos y adaptados al juego): ${items}</div>`;
-  }
-
   paint() {
     if (!this.el) return;
     const touch = document.body.classList.contains('touch');
@@ -123,8 +119,8 @@ export class Options {
       <h2>⚙️ Opciones</h2>
       <div class="sub">El juego está en pausa. Tus opciones se guardan en este navegador.</div>
       ${rows}
-      ${this.creditsHTML()}
+      <div class="opt-links"><button data-go="controles">🎮 Controles y atajos</button><button data-go="creditos">📜 Créditos</button></div>
       ${this.saveFailed ? '<div class="warn">Este navegador no deja guardar: la opción vale hasta que cierres el juego.</div>' : ''}
-      <div class="foot">${touch ? 'Toca un interruptor para cambiarlo · toca fuera para cerrar' : '<kbd>Enter</kbd> o el número cambia la opción · <kbd>O</kbd> o <kbd>Esc</kbd> cierra'}</div></div>`;
+      <div class="foot">${touch ? 'Toca un interruptor para cambiarlo · toca fuera para cerrar' : '<kbd>Enter</kbd> o el número cambia la opción · <kbd>O</kbd> o <kbd>Esc</kbd> cierra · <kbd>F1</kbd> controles'}</div></div>`;
   }
 }

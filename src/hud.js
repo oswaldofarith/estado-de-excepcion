@@ -39,10 +39,10 @@ export class HUD {
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
-    if (this.keysHidden) { this.keysEl.innerHTML = row('<kbd>K</kbd>', 'ver teclas'); this.keysEl.classList.add('mini'); return; }
+    if (this.keysHidden) { this.keysEl.innerHTML = row('<kbd>K</kbd>', 'ver teclas') + row('<kbd>F1</kbd>', 'todos los controles'); this.keysEl.classList.add('mini'); return; }
     this.keysEl.classList.remove('mini');
     const common = row('<kbd>C</kbd>', 'zoom') + row('<kbd>T</kbd>', 'adelantar una hora') + row('<kbd>M</kbd>', 'mapa') +
-      row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>P</kbd>', 'teléfono: mensajes y misiones') + row('<kbd>O</kbd>', 'opciones') + row('<kbd>K</kbd>', 'ocultar esta ayuda');
+      row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>P</kbd>', 'teléfono: mensajes y misiones') + row('<kbd>O</kbd>', 'opciones') + row('<kbd>K</kbd>', 'ocultar esta ayuda') + row('<kbd>F1</kbd>', 'todos los controles y atajos');
     this.keysEl.innerHTML = player.vehicle
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +

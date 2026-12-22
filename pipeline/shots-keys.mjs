@@ -36,14 +36,31 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   await page.goto(base + '?hora=10', { waitUntil: 'load' });
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   await page.screenshot({ path: `${out}/pc-inicio.png` });
-  // panel de controles con Tab y Enter, y Esc lo cierra
+  // Créditos con Tab y Enter (el enlace de la portada), con la lista de carros; Esc los cierra
+  const vis = (id) => page.evaluate((i) => !document.getElementById(i).classList.contains('hidden'), id);
   await page.keyboard.press('Tab');
+  check(size, 'el enlace de la portada dice Créditos', (await page.evaluate(() => document.activeElement && document.activeElement.textContent.trim())) === 'Créditos');
   await page.keyboard.press('Enter');
-  const infoOpen = await page.evaluate(() => !document.getElementById('info').classList.contains('hidden'));
-  await page.screenshot({ path: `${out}/pc-controles.png` });
+  const credOpen = await vis('info');
+  const cars = await waitFor(page, () => document.querySelectorAll('#cred-cars a').length >= 10, 10000);
+  const credTxt = await page.evaluate(() => document.getElementById('info').innerText);
+  await page.screenshot({ path: `${out}/pc-creditos.png` });
+  await page.evaluate(() => { const s = document.querySelector('#info .sheet'); s.scrollTop = s.scrollHeight; });
+  await page.screenshot({ path: `${out}/pc-creditos-abajo.png` });
   await page.keyboard.press('Escape');
-  const infoClosed = await page.evaluate(() => document.getElementById('info').classList.contains('hidden'));
-  check(size, 'panel de controles con Tab, Enter y Esc', infoOpen && infoClosed);
+  check(size, 'Créditos: abren con Tab y Enter, Esc los cierra', credOpen && !(await vis('info')));
+  check(size, 'Créditos: oswaldofarith primero, luego Claude, Gemini, OpenStreetMap y carros', cars && /oswaldofarith/.test(credTxt) && credTxt.indexOf('oswaldofarith') < credTxt.indexOf('Claude') && /Gemini/.test(credTxt) && /OpenStreetMap/.test(credTxt) && /CC BY 4\.0/.test(credTxt));
+  // F1 abre los controles en la portada; ← → cambian de pestaña; F1 cierra
+  await page.keyboard.press('F1');
+  const ctrlOpen = await vis('ctrls');
+  const groups = await page.evaluate(() => [...document.querySelectorAll('#ctrls [data-pane="pc"] .cg h3')].map((h) => h.textContent.trim()));
+  await page.screenshot({ path: `${out}/pc-controles.png` });
+  await page.keyboard.press('ArrowRight');
+  const touchTab = await page.evaluate(() => !document.querySelector('#ctrls [data-pane="touch"]').classList.contains('hidden'));
+  await page.screenshot({ path: `${out}/pc-controles-tactil.png` });
+  await page.keyboard.press('F1');
+  check(size, 'F1 abre y cierra los controles en la portada', ctrlOpen && !(await vis('ctrls')), groups.join(' | '));
+  check(size, 'controles: seis grupos y pestaña táctil', groups.length === 6 && touchTab);
   // Enter empieza aunque ningún botón tenga el foco
   await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.keyboard.press('Enter');
@@ -118,6 +135,40 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   check(size, 'K oculta la ayuda de teclas', await waitFor(page, () => /ver teclas/.test(document.getElementById('keys').innerText), 15000));
   await page.screenshot({ path: `${out}/pc-ayuda-oculta.png` });
   await page.keyboard.press('KeyK');
+  // F1 jugando: abre los controles, pausa el juego y las teclas del juego no actúan (M no abre el mapa)
+  check(size, 'la ayuda de teclas menciona F1', /F1/.test((await state(page)).keys));
+  await page.keyboard.press('F1');
+  const inGame = await vis('ctrls');
+  const t0 = await page.evaluate(() => window.__gye.daynight.t ?? window.__gye.daynight.hour ?? window.__gye.daynight.label);
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(1500);
+  const t1 = await page.evaluate(() => window.__gye.daynight.t ?? window.__gye.daynight.hour ?? window.__gye.daynight.label);
+  await page.screenshot({ path: `${out}/pc-controles-jugando.png` });
+  const mapWhile = await page.evaluate(() => window.__gye.cityMap.isOpen);
+  await page.keyboard.press('Escape');
+  check(size, 'F1 jugando: abre, pausa, M no actúa y Esc cierra', inGame && !mapWhile && t0 === t1 && !(await vis('ctrls')), `${t0} → ${t1}`);
+  // ? (Shift + la tecla de ?) también abre, sin dejar cambiado caminar o correr
+  const run0 = (await state(page)).running;
+  await page.keyboard.down('Shift'); await page.keyboard.press('Slash'); await page.keyboard.up('Shift');
+  const qOpen = await vis('ctrls');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(600);
+  check(size, '? abre los controles sin cambiar caminar o correr', qOpen && (await state(page)).running === run0);
+  // desde Opciones: botones Controles y Créditos
+  await page.keyboard.press('KeyO');
+  await waitFor(page, () => window.__gye.options.isOpen, 5000);
+  await page.screenshot({ path: `${out}/pc-opciones.png` });
+  await page.click('#opts [data-go="controles"]');
+  const fromOpts = await vis('ctrls') && !(await page.evaluate(() => window.__gye.options.isOpen));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('KeyO');
+  await waitFor(page, () => window.__gye.options.isOpen, 5000);
+  await page.click('#opts [data-go="creditos"]');
+  const credGame = await vis('info');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/pc-creditos-jugando.png` });
+  await page.keyboard.press('Escape');
+  check(size, 'Opciones: botones Controles y Créditos', fromOpts && credGame && !(await vis('info')));
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   console.log('cuadros por segundo (software):', await fps(page));
   await ctx.close();
@@ -133,9 +184,44 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(base + '?hora=10', { waitUntil: 'load' });
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+  // en la portada: «ver todos los controles» abre la pantalla en la pestaña táctil; Créditos
+  const vis = (id) => page.evaluate((i) => !document.getElementById(i).classList.contains('hidden'), id);
+  await page.screenshot({ path: `${out}/tel-inicio.png` });
+  await page.tap('#start .tip-ctrls');
+  const tOpen = await vis('ctrls');
+  const tTab = await page.evaluate(() => !document.querySelector('#ctrls [data-pane="touch"]').classList.contains('hidden'));
+  await page.screenshot({ path: `${out}/tel-controles.png` });
+  await page.tap('#ctrls [data-close]');
+  check(size, 'portada: botón de controles abre la pestaña táctil y ✕ cierra', tOpen && tTab && !(await vis('ctrls')));
+  await page.tap('#btn-info');
+  await waitFor(page, () => document.querySelectorAll('#cred-cars a').length >= 10, 10000);
+  await page.screenshot({ path: `${out}/tel-creditos.png` });
+  await page.evaluate(() => { const s = document.querySelector('#info .sheet'); s.scrollTop = s.scrollHeight / 2; });
+  await page.screenshot({ path: `${out}/tel-creditos-medio.png` });
+  await page.tap('#info-close');
+  check(size, 'portada: Créditos abre y cierra', !(await vis('info')));
+  // acostado: el botón de controles sigue en la portada
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(400);
+  const landBtn = await page.evaluate(() => { const b = document.querySelector('#start .tip-ctrls'); return !!b && b.offsetParent !== null; });
+  await page.screenshot({ path: `${out}/tel-inicio-acostado.png` });
+  await page.tap('#start .tip-ctrls');
+  await page.screenshot({ path: `${out}/tel-controles-acostado.png` });
+  await page.tap('#ctrls [data-close]');
+  check(size, 'acostado: botón de controles visible', landBtn);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(400);
   await page.tap('#play');
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `${out}/tel-a-pie.png` });
+  // jugando: ⚙️ y luego «Controles y atajos»
+  await page.tap('#btn-opts');
+  await waitFor(page, () => window.__gye.options.isOpen, 5000);
+  await page.screenshot({ path: `${out}/tel-opciones.png` });
+  await page.tap('#opts [data-go="controles"]');
+  const gOpen = await vis('ctrls');
+  await page.tap('#ctrls [data-close]');
+  check(size, 'jugando: ⚙️ → Controles abre y cierra', gOpen && !(await vis('ctrls')));
   await page.tap('#btn-b');
   const tr = await waitFor(page, () => window.__gye.player.running && document.getElementById('btn-b').textContent === 'Caminar', 20000);
   const lbl = await page.textContent('#btn-b');

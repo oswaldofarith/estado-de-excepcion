@@ -32,6 +32,8 @@ export function initKeyboardUI({ soundBtn, playBtn, isRunning }) {
   addEventListener('keydown', (e) => {
     if (e.repeat || isRunning() || startEl.classList.contains('hidden')) return;
     if (infoEl && !infoEl.classList.contains('hidden')) return;
+    const ctrlsEl = document.getElementById('ctrls'); // controles (controls.js)
+    if (ctrlsEl && !ctrlsEl.classList.contains('hidden')) return;
     const nc = document.getElementById('new-confirm'); // confirmando «Partida nueva» (savescreen.js)
     if (nc && !nc.classList.contains('hidden')) return;
     if (e.code !== 'Enter' && e.code !== 'NumpadEnter' && e.code !== 'Space') return;
