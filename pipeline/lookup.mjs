@@ -3,26 +3,33 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { OVERPASS } from './config.mjs';
 
-// La Vía a la Costa del km 8 al peaje de Chongón: urbanizaciones, Puerto Hondo, Cerro Blanco, canteras, Holcim
-// e industrias del camino.
-const box = '-2.2700,-80.1300,-2.1300,-79.9800';
+// El Recreo y la vía Durán–Yaguachi (E49) hasta el límite cantonal: barrios, industrias, peajes, puentes y lugares.
+const box = '-2.2000,-79.8300,-2.0900,-79.6800';
 const query = `[out:json][timeout:240];
 (
+  relation["boundary"="administrative"]["name"~"Dur[aá]n|Yaguachi|Eloy Alfaro",i](${box});
   nwr["barrier"="toll_booth"](${box});
-  way["highway"~"^(motorway|trunk|primary|secondary|motorway_link|trunk_link)$"](${box});
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link)$"](${box});
+  way["bridge"]["highway"](${box});
   node["highway"="motorway_junction"](${box});
-  nwr["landuse"~"^(industrial|quarry|residential|commercial|retail|cemetery|landfill)$"](${box});
+  nwr["landuse"~"^(industrial|quarry|residential|commercial|retail|cemetery|landfill|farmland|orchard|military)$"](${box});
   nwr["man_made"~"^(works|pier|tower|silo|chimney|storage_tank)$"](${box});
   nwr["industrial"](${box});
   nwr["place"](${box});
   nwr["leisure"]["name"](${box});
-  nwr["boundary"="protected_area"](${box});
   nwr["amenity"]["name"](${box});
+  nwr["shop"]["name"](${box});
   nwr["building"]["name"](${box});
-  nwr["name"~"Holcim|Hondo|Chong|Cerro Blanco|Cantera|Calizas|Urbanizaci|Ciudadela|Club|Terra|Colinas|Valle|Costa|Salado|Pac[ií]fic|Sol|Mar",i](${box});
-  nwr["natural"~"^(peak|water|bay|coastline|wetland)$"](${box});
+  nwr["tourism"](${box});
+  nwr["historic"](${box});
+  nwr["railway"](${box});
+  nwr["name"~"Recreo|Yaguachi|Boliche|Cerro|Ciudadela|Urbanizaci|Cooperativa|Coop|Lotizaci|Hacienda|Ingenio|Puente|Peaje|Estero|R[ií]o",i](${box});
+  nwr["natural"~"^(peak|water|wetland|hill)$"](${box});
+  way["waterway"~"^(river|canal|stream)$"](${box});
 );
-out tags center bb;`;
+out tags center bb;
+relation["boundary"="administrative"]["name"~"^(Dur[aá]n|San Jacinto de Yaguachi|Yaguachi)$",i](${box});
+out geom;`;
 
 let lastErr;
 for (let round = 0; round < 3; round++) {
