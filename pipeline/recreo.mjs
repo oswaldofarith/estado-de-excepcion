@@ -252,6 +252,7 @@ export function recreo({ ways, nodes, wayRing, flat, centroid, pointInRing, road
     const [cx, cz] = centroid(r);
     const g = gateOf(r, main);
     const L = { p: flat(r), c: [r1(cx), r1(cz)], gate: g };
+    if (LOTE.includes(k)) L.lote = 1;
     let lote = null;
     if (LOTE.includes(k)) {
       lote = blds.find((o) => !o.g && Math.hypot(o.x - cx, o.z - cz) < 3) || null;
@@ -259,7 +260,11 @@ export function recreo({ ways, nodes, wayRing, flat, centroid, pointInRing, road
     }
     if (PARQUEO.includes(k)) { L.stalls = stalls(r, g, k.startsWith('plaza') ? 12 : 6, lote); if (!L.stalls.length) S.notes.push('sin puestos de parqueo frente a ' + k); }
     S.lugares[k] = L;
-    spot(k, ...(g ? [g[0] + g[2] * 3, g[1] + g[3] * 3] : [cx, cz]));
+    // el lote ya no se levanta: tampoco cuenta como edificio para los letreros ni para dónde pararse
+    if (lote) blds.splice(blds.indexOf(lote), 1);
+    // ?en=: en la entrada, del lado de la calle (en un lote, adentro, en el parqueadero)
+    const sv = L.lote ? -4 : 3;
+    spot(k, ...(g ? [g[0] + g[2] * sv, g[1] + g[3] * sv] : [cx, cz]));
   }
 
   // ---------- los barrios: un punto en la calle para ?en= y el letrero de entrada ----------
@@ -273,9 +278,18 @@ export function recreo({ ways, nodes, wayRing, flat, centroid, pointInRing, road
       const ux = dx / l, uz = dz / l;
       let ox = -uz, oz = ux;
       if (ox * (x - px) + oz * (z - pz) < 0) { ox = -ox; oz = -oz; }
-      const off = b.s.w / 2 + 2.5;
-      sg = [r1(px + ox * off), r1(pz + oz * off), R2(ux), R2(uz)];
-      if (inBld(sg[0], sg[1])) { const o2 = b.s.w / 2 + 1.2; sg = [r1(px + ox * o2), r1(pz + oz * o2), R2(ux), R2(uz)]; }
+      // el letrero va de través a la calle (src/recreo.js lo hace de 3 a 9 m de ancho): todo él fuera de la calzada
+      const half = Math.min(9, 3 + B.n.length * 0.38) / 2, off = b.s.w / 2 + 1.2 + half;
+      const at = (sd, o) => [r1(px + ox * sd * o), r1(pz + oz * sd * o), R2(ux), R2(uz)];
+      // los puntos del letrero (de punta a punta y un poco a los lados); un edificio de OSM lo impide, una casa de
+      // relleno se quita
+      const pts = (q, sd) => { const o = []; for (let t = -half - 0.6; t <= half + 0.6; t += 1) for (const e of [-0.8, 0, 0.8]) o.push([q[0] + ox * sd * t + ux * e, q[1] + oz * sd * t + uz * e]); return o; };
+      const osm = (q, sd) => pts(q, sd).some(([a, c]) => inOsm(a, c));
+      const ok = (q, sd) => !osm(q, sd) && clear(q[0] - ox * sd * half, q[1] - oz * sd * half) > 0.8;
+      sg = at(1, off);
+      let sd = 1;
+      if (!ok(sg, 1)) { const o2 = at(-1, off); if (ok(o2, -1)) { sg = o2; sd = -1; } else S.notes.push('letrero de ' + B.n + ' junto a edificios'); }
+      for (const o of blds) if (o.g && Math.abs(o.x - sg[0]) < 40 && Math.abs(o.z - sg[1]) < 40 && pts(sg, sd).some(([a, c]) => pipFlat(a, c, o.p))) S.hide.push([r1(o.x), r1(o.z)]);
     } else S.notes.push('sin calle para el letrero de ' + B.n);
     S.barrios.push({ k: B.k, n: B.n, c: [r1(x), r1(z)], r: B.r, at: [r1(px), r1(pz)], sign: sg, alias: B.alias });
   }

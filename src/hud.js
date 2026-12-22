@@ -283,6 +283,8 @@ const ZONES = [
   ['El Recreo (Durán)', -2.1695, -79.8035, 900], ['Ciudad Doral (Durán)', -2.1790, -79.8197, 300],
   ['Cerro Grande (Durán)', -2.1752, -79.7890, 380], ['Vía a Yaguachi (Durán)', -2.1640, -79.7880, 700],
   ['Redondel La Toma (Durán)', -2.1520, -79.7755, 160],
+  ['Gran Colonia (Durán)', -2.1681, -79.7756, 380], ['Villa Hermosa (Durán)', -2.1724, -79.7750, 340],
+  ['Villas de Santay (Durán)', -2.1802, -79.7739, 170], ['CasaBlanca (Durán)', -2.1464, -79.7822, 190],
   // el sur de Durán (pipeline/santay.mjs): las ciudadelas tienen contorno en OSM; aquí lo que no lo tiene
   ['Hospital Ortega Moreira (Durán)', -2.1841, -79.8296, 130], ['Club Deportivo Difare (Durán)', -2.1801, -79.8267, 160],
   ['UMO Zona 8 (Durán)', -2.1837, -79.8150, 130], ['Vía Durán–Tambo (zona industrial)', -2.1960, -79.8050, 900],
@@ -323,7 +325,8 @@ let zonesXZ = null;
 const OVER = new Set(['Parque Samanes', 'Primavera 1 (Durán)', 'Abel Gilbert 1 (Durán)', 'Divino Niño (Durán)', 'La Unión (Durán)',
   'Héctor Cobos (Durán)', 'San Gabriel (Durán)', 'Club El Pedregal (Durán)', 'Peñón del Río (Durán)',
   'El Recreo 1ra etapa (Durán)', 'El Recreo 2da etapa (Durán)', 'El Recreo 5ta etapa (Durán)', 'El Recreo 4ta etapa (Durán)',
-  'Cerro Grande (Durán)', 'Redondel La Toma (Durán)']);
+  'Cerro Grande (Durán)', 'Redondel La Toma (Durán)', 'Gran Colonia (Durán)', 'Villa Hermosa (Durán)', 'Villas de Santay (Durán)',
+  'CasaBlanca (Durán)']);
 // la Isla Santay: su contorno de OpenStreetMap simplificado (lat, lon), para nombrarla aunque no sea un barrio
 const SANTAY = [-2.2534, -79.8429, -2.2533, -79.8404, -2.2491, -79.8391, -2.2334, -79.8393, -2.2152, -79.8336, -2.2073, -79.8340, -2.2020, -79.8370, -2.1957, -79.8437, -2.1937, -79.8616, -2.2078, -79.8740, -2.2139, -79.8772, -2.2204, -79.8776, -2.2307, -79.8676, -2.2418, -79.8603, -2.2431, -79.8571, -2.2441, -79.8584, -2.2468, -79.8560, -2.2515, -79.8504];
 let santayXZ = null;

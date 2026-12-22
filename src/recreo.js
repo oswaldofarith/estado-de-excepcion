@@ -28,7 +28,7 @@ const LD = {
   ligabeisbol: ['Liga Infantil de Béisbol de El Recreo', 'La escuela y liga infantil de béisbol de Fedeguayas en El Recreo, junto al mercado: el diamante de césped donde entrenan los chicos de Durán.', ['ligabeisbol', 'beisbolrecreo', 'ligadebeisbol', 'diamanterecreo'], 'Liga de béisbol'],
   ube: ['Universidad Bolivariana del Ecuador (UBE)', 'El campus de la Universidad Bolivariana del Ecuador, al norte de la vía a Yaguachi a la entrada de El Recreo. (El campus sigue OpenStreetMap; el parqueadero es aproximado.)', ['ube', 'universidadbolivariana', 'universidadbolivarianadelecuador'], 'UBE', ['UNIVERSIDAD BOLIVARIANA', 'DEL ECUADOR · DURÁN', '#7a1f2b']],
   plazatiarecreo: ['Plaza Tía Recreo', 'El centro comercial de El Recreo, en la vía a Yaguachi frente a la 4ta etapa: el supermercado, los locales y el parqueadero, junto a la gasolinera. (El edificio sigue OpenStreetMap; el parqueadero es aproximado.)', ['plazatiarecreo', 'tiarecreo', 'plazatiaduran'], 'Plaza Tía Recreo', ['PLAZA TÍA', 'EL RECREO', '#c1272d']],
-  plazarioduran: ['Plaza Río Durán', 'La plaza comercial de la vía a Yaguachi pasando El Recreo, con dos supermercados, locales y la gasolinera al lado. (El edificio sigue OpenStreetMap; el parqueadero es aproximado.)', ['plazarioduran', 'riodurán', 'rioduran', 'plazario'], 'Plaza Río Durán', ['PLAZA RÍO DURÁN', 'VÍA A YAGUACHI', '#1d5f8a']],
+  plazarioduran: ['Plaza Río Durán', 'La plaza comercial de la vía a Yaguachi pasando El Recreo, con dos supermercados, locales y la gasolinera al lado. (El edificio sigue OpenStreetMap; el parqueadero es aproximado.)', ['plazarioduran', 'rioduran', 'plazario'], 'Plaza Río Durán', ['PLAZA RÍO DURÁN', 'VÍA A YAGUACHI', '#1d5f8a']],
   roquetas: ['Complejo Acuático Roquetas del Mar', 'El complejo deportivo y acuático Roquetas del Mar, en la vía a Yaguachi: varias piscinas, canchas y la entrada con su letrero. (Las piscinas siguen OpenStreetMap; el muro y la entrada son aproximados.)', ['roquetas', 'roquetasdelmar', 'complejoroquetas', 'piscinasroquetas'], 'Roquetas del Mar'],
   lavienesa: ['Planta de La Vienesa', 'La planta de embutidos La Vienesa, en la vía a Yaguachi: el galpón de la fábrica, el patio y los camiones de reparto. (OSM trae el lote pero no el edificio: el galpón es aproximado.)', ['lavienesa', 'plantalavienesa', 'embutidoslavienesa'], 'La Vienesa'],
   parquerecreo5: ['Parque de la 5ta etapa de El Recreo', 'El parque municipal de la 5ta etapa de El Recreo, frente al mercado.', ['parquerecreo5', 'parquequintaetapa'], 'Parque 5ta etapa'],
@@ -78,6 +78,12 @@ export class Recreo {
       north.site('rc-cantera', Q.c[0], Q.c[1], 420, () => this.cantera(Q));
       pos(['cerrogrande', 'canteracerrogrande', 'canteradelrecreo', 'canteraduran2'], sp.cerrogrande, Q.cima);
       pos(['cimacerrogrande', 'cimadelcerrogrande'], sp.cimacerrogrande, Q.cima);
+      // la cima: se llega arriba, mirando hacia el patio de la cantera y la vía
+      for (const k of ['cimacerrogrande', 'cimadelcerrogrande']) (lm.exact = lm.exact || {})[k] = { x: Q.cima[0], z: Q.cima[1], face: { x: Q.patio[0], z: Q.patio[1] } };
+      // sin árboles sobre la roca pelada de la cantera
+      for (let x = Math.floor(Math.min(...Q.p.filter((_, i) => i % 2 === 0)) / 30) * 30; x <= Math.max(...Q.p.filter((_, i) => i % 2 === 0)); x += 30)
+        for (let z = Math.floor(Math.min(...Q.p.filter((_, i) => i % 2)) / 30) * 30; z <= Math.max(...Q.p.filter((_, i) => i % 2)); z += 30)
+          if (inFlat(x, z, Q.p) && heightAt(x, z) > 6) w.treeClear.push({ x, z, r: 22 });
     }
 
     // ---------- el Redondel La Toma: el fin del cantón ----------
@@ -106,7 +112,7 @@ export class Recreo {
       const L = S.lugares.lavienesa, f = frame(L.p, L.gate ? [L.gate[2], L.gate[3]] : null);
       this.vf = f;
       // el galpón: sólido
-      this.solidOnce('vienesa', h.ccw(f.rect(-Math.min(30, f.L * 0.3), Math.min(30, f.L * 0.3), -f.D / 2 + 12, Math.min(f.D / 2 - 30, 18))));
+      this.solidOnce('vienesa', h.ccw(f.rect(...this.galpon(f))));
       this.walls(L.p, L.gate ? [[L.gate[0], L.gate[1]]] : [], 'vienesa', 2.2);
       site('rc-vienesa', f.cx, f.cz, 140, () => this.vienesa(L, f));
     }
@@ -119,6 +125,11 @@ export class Recreo {
     }
   }
 
+  // el galpón de La Vienesa en el lote (u a lo largo del frente, v hacia la calle): al fondo, dejando el patio adelante
+  galpon(f) {
+    const u = Math.min(30, f.L * 0.3), v1 = Math.min(f.D / 2 - 30, 18), v0 = Math.max(-f.D / 2 + 12, v1 - 55);
+    return [-u, u, v0, v1];
+  }
   mesh(b, glass = false) { return this.north.mesh(b, glass ? this.w.buildMat || (this.w.mat && this.w.mat.build) : undefined); }
   solidOnce(key, ring) {
     this._solid = this._solid || new Set();
@@ -186,8 +197,9 @@ export class Recreo {
     const G = L.gate;
     if (sign && G) {
       // dentro del lote, a un costado de la entrada, de cara a la calle
-      const [gx, gz, ox, oz] = G, big = k.startsWith('plaza');
-      this.pylon(g, b, gx - ox * 1.5 - oz * 8, gz - oz * 1.5 + ox * 8, ox, oz, sign[0], sign[1], sign[2], big ? 8 : 6, big ? 7 : 6);
+      // en un lote (el parqueadero adentro) va dentro del lote; frente a un edificio, en la vereda
+      const [gx, gz, ox, oz] = G, big = k.startsWith('plaza'), v = L.lote ? -1.5 : 2;
+      this.pylon(g, b, gx + ox * v - oz * 8, gz + oz * v + ox * 8, ox, oz, sign[0], sign[1], sign[2], big ? 8 : 6, big ? 7 : 6);
     }
     // el parqueadero: el piso, el tope y el carro de verdad (parked.js) en cada puesto, y faroles
     (L.stalls || []).forEach(([x, z, a], i) => {
@@ -202,7 +214,7 @@ export class Recreo {
       const R = () => { seed = (Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return seed / 4294967296; };
       for (let i = -3; i <= 3; i++) {
         if (i === 0) continue;
-        const x = gx - ox * 1.2 + tx * i * 3.4, z = gz - oz * 1.2 + tz * i * 3.4;
+        const x = gx + ox * 1.6 + tx * i * 3.4, z = gz + oz * 1.6 + tz * i * 3.4;
         obx(b, x, 0, z, 2.6, 0.9, 1.3, a, '#8a6a4a');
         for (let f = 0; f < 4; f++) b.addGeometry(PRIM.ico, M(x + tx * (f - 1.5) * 0.6, 1.0, z + tz * (f - 1.5) * 0.6, 0.5, 0.3, 0.5, f), FRUIT[Math.floor(R() * FRUIT.length)]);
         b.addGeometry(PRIM.cyl6, M(x, 1.2, z, 0.06, 2.4, 0.06), '#6b6f73');
@@ -232,12 +244,13 @@ export class Recreo {
   vienesa(L, f) {
     const g = new THREE.Group(), b = new Builder(), gl = new Builder();
     this.wallMesh(b, 'vienesa', '#d9d4c7', '#8f2d2d');
-    const u0 = -Math.min(30, f.L * 0.3), u1 = Math.min(30, f.L * 0.3), v0 = -f.D / 2 + 12, v1 = Math.min(f.D / 2 - 30, 18);
-    const [x, z] = f.F((u0 + u1) / 2, (v0 + v1) / 2), Lg = u1 - u0, Dg = v1 - v0;
+    const [u0, u1, v0, v1] = this.galpon(f);
+    const [x, z] = f.F((u0 + u1) / 2, (v0 + v1) / 2), Lg = u1 - u0, Dg = v1 - v0, half = Dg / 2;
     obx(b, x, 0, z, Lg, 8, Dg, f.a, '#e8e5de');
-    // el techo de dos aguas, de lámina
-    b.addGeometry(PRIM.box, M(x + f.nx * Dg * 0.25, 9.1, z + f.nz * Dg * 0.25, Lg + 1, 0.25, Dg * 0.55, -f.a, -0.22, 0), '#9aa3a8');
-    b.addGeometry(PRIM.box, M(x - f.nx * Dg * 0.25, 9.1, z - f.nz * Dg * 0.25, Lg + 1, 0.25, Dg * 0.55, -f.a, 0.22, 0), '#9aa3a8');
+    // el techo de dos aguas, de lámina: sube 2,2 m del alero a la cumbrera
+    const t = Math.atan2(2.2, half), dep = half / Math.cos(t) + 0.8;
+    b.addGeometry(PRIM.box, M(x + f.nx * half / 2, 9.15, z + f.nz * half / 2, Lg + 1, 0.25, dep, -f.a, -t, 0), '#9aa3a8');
+    b.addGeometry(PRIM.box, M(x - f.nx * half / 2, 9.15, z - f.nz * half / 2, Lg + 1, 0.25, dep, -f.a, t, 0), '#9aa3a8');
     // las puertas de carga hacia el patio
     for (let k = -1; k <= 1; k++) { const [dx, dz] = f.F((u0 + u1) / 2 + k * 12, v1 + 0.05); obx(b, dx, 0, dz, 5, 5, 0.15, f.a, '#5d666d'); }
     { const [sx, sz] = f.F((u0 + u1) / 2, v1 + 0.2); g.add(this.h.put(this.h.sign('LA VIENESA', 9, 1.1, { bg: '#8f2d2d', fg: '#ffffff', sub: 'PLANTA DE EMBUTIDOS' }), sx, 6.4, sz, f.nx, f.nz)); }
