@@ -1,0 +1,279 @@
+// Prueba en Chromium sin pantalla del panel de administración (admin.js), en computadora 1440×900 y teléfono 390×844:
+// 1) con ?admin se abre solo al cargar; también desde Opciones (⚙️ → Administración) con el juego andando;
+// 2) cada pestaña muestra su modelo aparte; el visor se gira arrastrando y se acerca con la rueda;
+// 3) un carro se ve detallado y cambia de color; una persona y edificios (un sitio del norte, un fijo, un gancho);
+// 4) apagar un carro, los niños y un edificio: se guarda, sigue apagado al recargar y el juego lo respeta
+//    (el tráfico no sortea el carro, la gente no sortea niños, el edificio no se arma);
+// 5) «Encender todo» deja todo como al principio; ningún error en la página.
+// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-admin.mjs capturas
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const out = process.argv[2] || 'capturas';
+fs.mkdirSync(out, { recursive: true });
+const base = process.env.BASE || 'http://localhost:4173/';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+let fails = 0;
+const check = (size, name, ok, extra = '') => {
+  if (!ok) fails++;
+  console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`);
+};
+const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
+const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
+const ready = (page) => page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+const adminOpen = (page) => page.evaluate(() => !document.getElementById('admin').classList.contains('hidden'));
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('gye-admin') || '{}'));
+const loaded = (page) => waitFor(page, () => { const l = document.querySelector('#admin .adm-loading'); return l && l.classList.contains('hidden'); }, null, 60000);
+async function play(page, phone) {
+  if (phone) await page.tap('#play'); else { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('Enter'); }
+  await waitFor(page, () => document.getElementById('start').classList.contains('hidden'), null, 8000);
+  await page.waitForTimeout(2500);
+}
+async function pick(page, id, phone) {
+  const sel = `#admin [data-id="${id}"]`;
+  await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.scrollIntoView({ block: 'center' }); }, sel);
+  if (phone) await page.tap(sel + ' .txt'); else await page.click(sel + ' .txt');
+  await page.waitForTimeout(300);
+  return page.evaluate((i) => window.__gye.admin.cur && window.__gye.admin.cur.id === i, id);
+}
+async function tab(page, t, phone) {
+  const sel = `#admin [data-tab="${t}"]`;
+  if (phone) await page.tap(sel); else await page.click(sel);
+  await page.waitForTimeout(300);
+  return page.evaluate((x) => window.__gye.admin.tab === x, t);
+}
+async function flip(page, id, phone) {
+  const sel = `#admin [data-sw="${id}"]`;
+  await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.scrollIntoView({ block: 'center' }); }, sel);
+  if (phone) await page.tap(sel); else await page.click(sel);
+  await page.waitForTimeout(250);
+}
+async function run(size, phone) {
+  const ctx = await browser.newContext(phone
+    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e).split('\n')[0]));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|404/.test(m.text())) errors.push(m.text().slice(0, 200)); });
+  const P = (n) => `${out}/${size}-${n}.png`;
+
+  // ---------- 1) ?admin abre el panel al cargar ----------
+  await page.goto(base + '?admin&hora=11', { waitUntil: 'domcontentloaded' });
+  await ready(page);
+  await waitFor(page, () => !document.getElementById('admin').classList.contains('hidden'), null, 10000);
+  check(size, '?admin abre el panel al cargar', await adminOpen(page));
+  const counts = await page.evaluate(() => {
+    const a = window.__gye.admin, c = (t) => a.items.filter((q) => q.tab === t).length, tg = (t) => a.items.filter((q) => q.tab === t && q.toggle).length;
+    return { car: c('car'), carT: tg('car'), ped: c('ped'), pedT: tg('ped'), bld: c('bld'), bldT: tg('bld'), hooks: a.items.filter((q) => q.hook).length, placed: a.items.filter((q) => q.placed).length };
+  });
+  check(size, 'catálogo: vehículos, personas y edificios', counts.carT >= 50 && counts.car > counts.carT && counts.pedT === 5 && counts.bldT > 100 && counts.hooks >= 4 && counts.placed >= 5, JSON.stringify(counts));
+  await page.waitForTimeout(1500);
+  await shot(page, P('01-abre-con-admin'));
+
+  // ---------- 2) un carro detallado, girar y acercar, cambiar el color ----------
+  const carId = await page.evaluate(async () => {
+    for (let i = 0; i < 80; i++) {
+      const a = window.__gye.admin;
+      // el índice de modelos detallados llega por la red
+      const hasIdx = a.items && document.querySelector('#admin');
+      const it = a.items.find((q) => q.tab === 'car' && q.toggle && q.m && window.__gye.admin.constructor && q.m.o.tx && q.name === 'Kia Soluto')
+        || a.items.find((q) => q.tab === 'car' && q.toggle && q.m.o.tx);
+      if (hasIdx && it) return it.id;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    return null;
+  });
+  check(size, 'hay un carro de la calle que también es taxi', !!carId, carId || '');
+  check(size, 'escoger el carro en la lista', await pick(page, carId, phone));
+  await loaded(page);
+  await page.waitForTimeout(1200);
+  const hasDetailBtn = await page.evaluate(() => !!document.querySelector('#admin [data-tool="detail"]'));
+  check(size, 'el carro tiene modelo detallado', hasDetailBtn);
+  await loaded(page);
+  await page.waitForTimeout(800);
+  await shot(page, P('02-carro'));
+  const cam0 = await page.evaluate(() => { const c = window.__gye.admin.camera; return [c.position.x, c.position.y, c.position.z]; });
+  const box = await page.evaluate(() => { const r = document.querySelector('#admin .adm-canvas').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  if (phone) {
+    // un dedo arrastrando, como toque de verdad
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x, y: box.y }] });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: box.x + i * 14, y: box.y + i * 2 }] }); await page.waitForTimeout(16); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    await page.mouse.move(box.x, box.y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + 30, { steps: 10 });
+    await page.mouse.up();
+    await page.mouse.wheel(0, -500);
+  }
+  await page.waitForTimeout(900);
+  const cam1 = await page.evaluate(() => { const c = window.__gye.admin.camera; return [c.position.x, c.position.y, c.position.z]; });
+  check(size, 'arrastrar gira la vista', Math.hypot(cam1[0] - cam0[0], cam1[2] - cam0[2]) > 0.3, JSON.stringify([cam0.map(Math.round), cam1.map(Math.round)]));
+  const spinOff = await page.evaluate(() => window.__gye.admin.controls.autoRotate === false);
+  check(size, 'al tocar el visor deja de girar solo', spinOff);
+  // color: un tono de la lista y luego taxi
+  const paint = await page.evaluate(() => { const b = document.querySelectorAll('#admin [data-paint]'); return b.length > 3 ? b[3].dataset.paint : null; });
+  if (phone) await page.tap(`#admin [data-paint="${paint}"]`); else await page.click(`#admin [data-paint="${paint}"]`);
+  await loaded(page);
+  await page.waitForTimeout(700);
+  const st1 = await stored(page);
+  const model = carId.slice(4);
+  check(size, 'cambiar el color se ve y se recuerda', st1.paint && st1.paint[model] === paint && (await page.evaluate((c) => { const b = document.querySelector(`#admin [data-paint="${c}"]`); return b && b.classList.contains('on'); }, paint)), paint);
+  await shot(page, P('03-carro-color'));
+  if (phone) await page.tap('#admin [data-paint="taxi"]'); else await page.click('#admin [data-paint="taxi"]');
+  await loaded(page);
+  await page.waitForTimeout(700);
+  check(size, 'pintarlo de taxi', (await stored(page)).paint[model] === 'taxi');
+  await shot(page, P('04-carro-taxi'));
+  // apagarlo
+  await flip(page, carId, phone);
+  const st2 = await stored(page);
+  check(size, 'apagar el carro lo guarda', (st2.off || []).includes(carId), JSON.stringify(st2.off));
+  // un vehículo de servicio
+  const svc = await page.evaluate(() => (window.__gye.admin.items.find((q) => q.id === 'veh:ambulancia') || window.__gye.admin.items.find((q) => q.tab === 'car' && q.lock && !q.m) || {}).id);
+  if (svc) {
+    check(size, 'ver un vehículo de servicio', await pick(page, svc, phone));
+    await page.waitForTimeout(900);
+    await shot(page, P('05-servicio'));
+  }
+
+  // ---------- 3) personas ----------
+  check(size, 'pestaña Personas', await tab(page, 'ped', phone));
+  await page.waitForTimeout(900);
+  await shot(page, P('06-persona'));
+  check(size, 'escoger a la mujer', await pick(page, 'ped:woman', phone));
+  if (phone) await page.tap('#admin [data-tool="walk"]'); else await page.click('#admin [data-tool="walk"]');
+  await page.waitForTimeout(900);
+  await shot(page, P('07-persona-caminando'));
+  await flip(page, 'ped:kid', phone);
+  check(size, 'apagar a los niños lo guarda', ((await stored(page)).off || []).includes('ped:kid'));
+  check(size, 'ver al protagonista', await pick(page, 'hero', phone));
+  await page.waitForTimeout(900);
+  await shot(page, P('08-protagonista'));
+
+  // ---------- 4) edificios ----------
+  check(size, 'pestaña Edificios', await tab(page, 'bld', phone));
+  check(size, 'ver el Palacio Municipal (bajado del mapa)', await pick(page, 'hook:palacio', phone));
+  const palOk = await loaded(page);
+  await page.waitForTimeout(1200);
+  const palMeshes = await page.evaluate(() => { let n = 0; const m = window.__gye.admin.model; if (m) m.traverse((o) => { if (o.isMesh) n++; }); return n; });
+  check(size, 'el Palacio Municipal se arma aparte', palOk && palMeshes > 0, 'mallas ' + palMeshes);
+  await shot(page, P('09-palacio'));
+  const lmId = await page.evaluate(() => (window.__gye.admin.items.find((q) => q.id === 'lm:morisca') || window.__gye.admin.items.find((q) => q.placed) || {}).id);
+  check(size, 'ver un monumento fijo', await pick(page, lmId, phone), lmId);
+  await page.waitForTimeout(900);
+  await shot(page, P('10-monumento'));
+  // un sitio del norte con nombre, lejos de donde se empieza
+  const site = await page.evaluate(() => {
+    const a = window.__gye.admin, p = window.__gye.player.pos;
+    const s = a.items.filter((q) => q.site && q.group === 'Edificios con nombre' && Math.hypot(q.site.x - p.x, q.site.z - p.z) > 1500);
+    const pref = s.find((q) => /estadio|terminal|aeropuerto|mall/i.test(q.name)) || s[0];
+    return pref && { id: pref.id, key: pref.site.key, name: pref.name };
+  });
+  check(size, 'hay un lugar con nombre del norte', !!site, site ? site.name : '');
+  if (site) {
+    check(size, 'ver ' + site.name, await pick(page, site.id, phone));
+    await page.waitForTimeout(1500);
+    const n = await page.evaluate(() => { let n = 0; const m = window.__gye.admin.model; if (m) m.traverse((o) => { if (o.isMesh) n++; }); return n; });
+    const built = await page.evaluate((k) => !!window.__gye.landmarks.north.sites.find((s) => s.key === k).obj, site.key);
+    check(size, 'el lugar se arma solo en el visor', n > 0 && !built, `mallas ${n}, en la ciudad ${built}`);
+    await shot(page, P('11-lugar'));
+    await flip(page, site.id, phone);
+    check(size, 'apagar el lugar lo guarda', ((await stored(page)).off || []).includes(site.id));
+  }
+  // buscar
+  if (!phone) {
+    await page.click('#admin .adm-search');
+    await page.keyboard.type('telegrafo');
+    await page.waitForTimeout(300);
+    const rows = await page.evaluate(() => [...document.querySelectorAll('#admin .adm-row b')].map((b) => b.textContent));
+    check(size, 'buscar sin tildes encuentra El Telégrafo', rows.some((r) => /Tel[eé]grafo/.test(r)), JSON.stringify(rows.slice(0, 3)));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+  }
+
+  // ---------- 5) cerrar: el juego respeta lo apagado ----------
+  if (phone) await page.tap('#admin [data-close]'); else await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  check(size, 'cerrar el panel', !(await adminOpen(page)));
+  const samp = await page.evaluate(() => window.__gye.admin.sample(3000));
+  const carModel = carId.slice(4);
+  check(size, 'el tráfico ya no sortea el carro apagado', !samp.cars.some((c) => c === carModel || c === carModel + '_tx'), `${samp.cars.length} modelos`);
+  check(size, 'la gente ya no sortea niños', !samp.kinds.includes('kid') && samp.kinds.length === 4, JSON.stringify(samp.kinds));
+  if (site) {
+    const r = await page.evaluate((k) => {
+      const lm = window.__gye.landmarks, s = lm.north.sites.find((q) => q.key === k);
+      lm.prepare(s.x, s.z, 50);
+      const others = lm.north.sites.filter((q) => q !== s && q.obj && Math.hypot(q.x - s.x, q.z - s.z) < 400).length;
+      return { built: !!s.obj, others };
+    }, site.key);
+    check(size, 'el lugar apagado no se arma en la ciudad', !r.built, JSON.stringify(r));
+  }
+
+  // ---------- 6) recargar: sigue apagado ----------
+  await page.goto(base + '?admin&hora=11', { waitUntil: 'domcontentloaded' });
+  await ready(page);
+  await waitFor(page, () => !document.getElementById('admin').classList.contains('hidden'), null, 10000);
+  const sw = await page.evaluate((id) => { const b = document.querySelector(`#admin [data-sw="${id}"]`); return b && b.getAttribute('aria-checked'); }, carId);
+  check(size, 'al recargar el carro sigue apagado', sw === 'false', String(sw));
+  await pick(page, carId, phone);
+  await loaded(page);
+  await page.waitForTimeout(800);
+  const taxiOn = await page.evaluate(() => { const b = document.querySelector('#admin [data-paint="taxi"]'); return b && b.classList.contains('on'); });
+  check(size, 'al recargar recuerda el color del visor', taxiOn);
+  await shot(page, P('12-recargado'));
+  await page.evaluate(() => window.__gye.admin.close());
+  const samp2 = await page.evaluate(() => window.__gye.admin.sample(3000));
+  check(size, 'al recargar el tráfico sigue sin el carro apagado', !samp2.cars.some((c) => c === carModel || c === carModel + '_tx'));
+
+  // ---------- 7) desde Opciones, con el juego andando ----------
+  await play(page, phone);
+  if (phone) await page.tap('#btn-opts'); else await page.keyboard.press('KeyO');
+  await waitFor(page, () => !document.getElementById('opts').classList.contains('hidden'), null, 5000);
+  await page.waitForTimeout(400);
+  await shot(page, P('13-opciones'));
+  if (phone) await page.tap('#opts [data-admin]'); else await page.click('#opts [data-admin]');
+  await page.waitForTimeout(600);
+  check(size, 'Opciones → Administración abre el panel', (await adminOpen(page)) && (await page.evaluate(() => document.getElementById('opts').classList.contains('hidden'))));
+  const t0 = await page.evaluate(() => window.__gye.daynight && window.__gye.daynight.hour);
+  await page.waitForTimeout(1500);
+  const t1 = await page.evaluate(() => window.__gye.daynight && window.__gye.daynight.hour);
+  check(size, 'el juego queda en pausa', t0 === t1, `${t0} → ${t1}`);
+  await shot(page, P('14-desde-opciones'));
+  // encender todo otra vez
+  if (phone) await page.tap('#admin [data-reset]'); else await page.click('#admin [data-reset]');
+  await page.waitForTimeout(300);
+  check(size, '«Encender todo» deja todo encendido', ((await stored(page)).off || []).length === 0);
+  if (phone) await page.tap('#admin [data-close]'); else await page.keyboard.press('Escape');
+  await page.waitForTimeout(800);
+  check(size, 'el juego sigue al cerrar', !(await adminOpen(page)) && (await page.evaluate(() => document.getElementById('start').classList.contains('hidden'))));
+  await shot(page, P('15-de-vuelta'));
+  check(size, 'sin errores en la página', errors.length === 0, errors.slice(0, 4).join(' | '));
+  await ctx.close();
+}
+
+// el Palacio Municipal apagado: en su lugar, el edificio sencillo del mapa
+async function palacioOff() {
+  const size = 'pc';
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('gye-admin', JSON.stringify({ off: ['hook:palacio'], paint: {} })); } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e).split('\n')[0]));
+  await page.goto(base + '?en=palaciomunicipal&hora=11', { waitUntil: 'domcontentloaded' });
+  await ready(page);
+  await play(page, false);
+  await page.waitForTimeout(4000);
+  await shot(page, `${out}/${size}-16-palacio-apagado.png`);
+  check(size, 'con el Palacio apagado el juego carga sin errores', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+try { await run('pc', false); } catch (e) { fails++; console.log('FALLA [pc] se cortó la prueba:', String(e).split('\n')[0]); }
+try { await run('tel', true); } catch (e) { fails++; console.log('FALLA [tel] se cortó la prueba:', String(e).split('\n')[0]); }
+try { await palacioOff(); } catch (e) { fails++; console.log('FALLA [pc] palacio apagado:', String(e).split('\n')[0]); }
+await browser.close();
+console.log(fails ? `${fails} fallas` : 'todo bien');
+process.exit(fails ? 1 : 0);

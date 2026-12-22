@@ -4,6 +4,7 @@ import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat, poolMat, poolGeo } from './fx.js';
 import { North } from './north.js';
+import { adminPrefs } from './adminprefs.js';
 import { Downtown, DOWNTOWN_INFO } from './downtown.js';
 import { perlaModel, faroModel, sagradoModel, SAGRADO_RY } from './penas.js';
 import { aeroFrames, buildAeroStation, rectCorners, AERO_BLUE, CABLE_H } from './aerovia.js';
@@ -92,6 +93,9 @@ export class Landmarks {
     obj.position.set(x, heightAt(x, z), z);
     obj.rotation.y = ry;
     this.scene.add(obj);
+    // para el panel de administración (admin.js): verlo aparte y apagarlo
+    (this.placed || (this.placed = [])).push({ key, obj });
+    obj.visible = !adminPrefs.isOff('lm:' + key);
     return obj;
   }
 

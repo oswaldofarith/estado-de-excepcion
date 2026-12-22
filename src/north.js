@@ -49,6 +49,7 @@ import { Custodia } from './custodia.js';
 import { Suburbio } from './suburbio.js';
 import { NuevoSamb } from './nuevosamb.js';
 import { DuranNorte } from './duranorte.js';
+import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const _cc = new Map();
@@ -135,7 +136,7 @@ function sign(text, w, h, { bg = '#1d3557', fg = '#ffffff', sub = '', sun = fals
 }
 // coloca un cartel mirando hacia (nx, nz)
 function put(o, x, y, z, nx, nz) { o.position.set(x, y, z); o.rotation.y = Math.atan2(nx, nz); return o; }
-function disposeTree(o) {
+export function disposeTree(o) {
   o.traverse((m) => {
     if (m.geometry) m.geometry.dispose();
     if (m.material && m.userData.own) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); }
@@ -419,8 +420,10 @@ export class North {
     let next = null, nd = Infinity;
     for (const s of this.sites) {
       const d = Math.hypot(s.x - px, s.z - pz) - s.r;
-      if (!s.obj && d < this.near && d < nd) { next = s; nd = d; }
-      else if (s.obj && d > this.near + 220) {
+      // apagado en el panel de administración (admin.js): no se arma, y si estaba armado se quita
+      const off = adminPrefs.isOff('site:' + s.key);
+      if (!s.obj && !off && d < this.near && d < nd) { next = s; nd = d; }
+      else if (s.obj && (off || d > this.near + 220)) {
         this.scene.remove(s.obj);
         disposeTree(s.obj);
         s.obj = null; s.anim = null;
@@ -439,7 +442,7 @@ export class North {
   // cuando se busca dónde dejar al personaje)
   prepare(x, z, R = 200) {
     for (const s of this.sites) {
-      if (s.obj || Math.hypot(s.x - x, s.z - z) - s.r > R) continue;
+      if (s.obj || Math.hypot(s.x - x, s.z - z) - s.r > R || adminPrefs.isOff('site:' + s.key)) continue;
       s.anim = null;
       s.obj = s.make(s);
       s.obj.traverse((m) => { if (m.isMesh) m.matrixAutoUpdate = m.userData.moves || false; m.updateMatrix(); });

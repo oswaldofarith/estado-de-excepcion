@@ -1,0 +1,667 @@
+// Panel de administración del juego: los modelos 3D de los vehículos, las personas y los edificios, cada uno aparte
+// en un visor que se gira con el dedo o el ratón y se acerca con la rueda o pellizcando. A los vehículos se les puede
+// cambiar el color, y cada modelo de la calle, tipo de persona o edificio se puede apagar: el juego lo respeta y se
+// recuerda en este navegador (adminprefs.js).
+//
+// Se abre desde Opciones (⚙️ → «Administración») o con ?admin en la dirección. Mientras está abierto el juego queda
+// en pausa. El visor tiene su propio dibujo (un segundo lienzo WebGL), que se libera al cerrar.
+//
+// Qué hace «apagar» en el juego:
+// - un carro de la calle: no sale más en el tráfico (ni de taxi); los parqueos lo dejan de usar al recargar la página
+// - un tipo de persona: no sale más entre los peatones (los que ya caminan se van yendo solos)
+// - un lugar hecho a mano: no se arma (ahí queda el terreno; sus paredes siguen siendo sólidas)
+// - un edificio del mapa reemplazado (Palacio Municipal, El Telégrafo…): vuelve el edificio sencillo del mapa
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { adminPrefs } from './adminprefs.js';
+import { MODELS, TAXI, PAINT_LIST, MERCURY_SILVER, randomModelType } from './carmodels.js';
+import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
+import { buildCarBody, buildCarLights } from './carbody.js';
+import { matCar } from './carpaint.js';
+import { headMat, tailMat } from './fx.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, hasDetail, detailedCarsOn } from './car3d.js';
+import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
+import { makeHero, animateHero } from './hero.js';
+import { makeOfficer } from './police.js';
+import { disposeTree } from './north.js';
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- edificios del mapa que el juego reemplaza por uno hecho a mano (world.nameHooks) ----------
+// name: un nombre que el gancho reconoce; chunk: el cuadro del mapa donde está (para bajar sus datos y verlo aparte)
+const HOOKS = [
+  { id: 'palacio', name: 'Palacio Municipal', osm: 'Palacio Municipal de Guayaquil', chunk: [1, 1], desc: 'En el Malecón Simón Bolívar, con sus torres de cúpulas de escamas y el pasaje de bóveda de vidrio.' },
+  { id: 'yacht', name: 'Yacht Club Naval y buque escuela Guayas', osm: 'Yacht Club Naval', chunk: [1, 1], desc: 'El club en el Malecón y, en su muelle, el BAE Guayas.', offExtra: ' El casco del barco sigue siendo sólido.' },
+  { id: 'gobernacion', name: 'Universidad de las Artes (antigua Gobernación)', osm: 'Universidad de las Artes (antigua Gobernación)', chunk: [1, 1], desc: 'Blanca, con frontón central hacia el Malecón.' },
+  { id: 'telegrafo', name: 'Edificio El Telégrafo', osm: 'Edificio El Telégrafo', chunk: [-1, 1], desc: 'El edificio del antiguo diario, con su torre del reloj.' },
+  { id: 'cristal', name: 'Palacio de Cristal', osm: 'Palacio de Cristal', chunk: [0, 5], desc: 'El antiguo mercado de hierro y vidrio del Malecón.' },
+];
+// los fijos de landmarks.js que no tienen nombre en su lista
+const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su pedestal.'] };
+
+// ---------- los vehículos que no son del tráfico de siempre (los usan la policía, los trabajos y los parqueos) ----------
+const OTHER_CARS = [
+  ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
+  ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
+  ['basura', 'Recolector de basura (Urvaseo)'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
+  ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
+];
+const SIL = { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' };
+const PEOPLE = {
+  man: ['Hombre', 'Guayaberas, polos y camisetas de Barcelona o Emelec; a veces gorra, cartera o paraguas.'],
+  woman: ['Mujer', 'Blusas, faldas y vestidos de colores; cartera, mochila o paraguas para el sol.'],
+  teen: ['Joven', 'Camisetas, gorra y mochila; casi siempre con el celular.'],
+  old: ['Adulto mayor', 'Camina más despacio y un poco encorvado; sombrero de paja o pelo canoso.'],
+  kid: ['Niño o niña', 'Muchos con uniforme de escuela y mochila.'],
+};
+// el color de fábrica de los modelos del tráfico en el visor
+const DEFAULT_PAINT = '#b9bec3';
+
+export class Admin {
+  constructor({ world, getLandmarks, isTouch = false, onOpen, onClose } = {}) {
+    this.world = world; this.getLandmarks = getLandmarks; this.isTouch = isTouch;
+    this.onOpen = onOpen; this.onClose = onClose;
+    this.isOpen = false;
+    this.tab = 'car';
+    this.items = null; // catálogo, se arma la primera vez que se abre
+    this.sel = { car: null, ped: null, bld: null };
+    this.filter = '';
+    this.msg = '';
+    this.el = document.getElementById('admin');
+    this.hooks = new Map(); // id → función original del gancho (para verlo aparte)
+    addEventListener('keydown', (e) => this.key(e), true);
+  }
+
+  // ---------- engancharse al juego (al terminar de cargar el mundo, antes de armar los cuadros del mapa) ----------
+  hookGame(landmarks) {
+    const w = this.world;
+    for (const H of HOOKS) {
+      const h = w.nameHooks.find((q) => q.re.test(H.osm));
+      if (!h || h.adminWrapped) continue;
+      const orig = h.fn;
+      this.hooks.set(H.id, { fn: orig, re: h.re });
+      h.fn = (b, g, c) => (adminPrefs.isOff('hook:' + H.id) ? { keep: true } : orig(b, g, c));
+      h.adminWrapped = true;
+    }
+    adminPrefs.onChange((k, on) => {
+      if (k.startsWith('lm:')) {
+        const p = landmarks.placed && landmarks.placed.find((q) => 'lm:' + q.key === k);
+        if (p) p.obj.visible = on;
+      } else if (k.startsWith('hook:')) {
+        // se vuelve a armar ese cuadro del mapa (con o sin el edificio hecho a mano) apenas el juego siga
+        const H = HOOKS.find((q) => 'hook:' + q.id === k), ch = H && w.chunks.get(H.chunk.join('_'));
+        if (ch && ch.state === 'built') w.unload(ch);
+      }
+    });
+  }
+
+  // ---------- catálogo ----------
+  catalog() {
+    if (this.items) return this.items;
+    loadIndex();
+    const items = [];
+    for (const m of MODELS) {
+      const kind = m.ev ? 'eléctrico' : m.hybrid ? 'híbrido' : m.v8 ? 'V8' : m.diesel ? 'diésel' : null;
+      items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, m, type: m.id,
+        sub: [SIL[m.sil], kind, m.o.tx ? 'también taxi' : null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
+    }
+    for (const [k0, label] of OTHER_CARS) {
+      const k = k0[0] === '@' ? Object.keys(CAR_TYPES).find((q) => CAR_TYPES[q].group === k0.slice(1)) : k0;
+      const t = k && CAR_TYPES[k];
+      if (!t) continue;
+      const name = label || (t.model ? `${t.model.name}${t.tag ? ' · ' + t.tag : ''}` : k);
+      items.push({ tab: 'car', id: 'veh:' + k, group: 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery ? t.model : null,
+        sub: t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos', lock: 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+    }
+    for (const [k] of KINDS) {
+      items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
+    }
+    items.push({ tab: 'ped', id: 'hero', group: 'Personajes', name: 'Protagonista', sub: 'Con esqueleto y animaciones: camina, trota y corre.', hero: true, lock: 'Siempre activo: es tu personaje' });
+    items.push({ tab: 'ped', id: 'officer', group: 'Personajes', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
+    items.push({ tab: 'ped', id: 'hail', group: 'Personajes', name: 'Persona que pide un taxi', sub: 'Los clientes de los trabajos y las misiones, con el brazo en alto.', hail: true, lock: 'Siempre activo: lo usan los trabajos y las misiones' });
+
+    const lm = this.getLandmarks();
+    if (lm) {
+      const info = lm.info || [];
+      const byKey = new Map(info.map((i) => [i.key, i]));
+      const near = (x, z) => {
+        let best = null, bd = 600;
+        for (const i of info) { const d = Math.hypot(i.x - x, i.z - z); if (d < bd && i.name) { bd = d; best = i; } }
+        return best;
+      };
+      for (const H of HOOKS) {
+        if (!this.hooks.has(H.id)) continue;
+        items.push({ tab: 'bld', id: 'hook:' + H.id, group: 'Edificios con nombre', name: H.name, sub: H.desc, hook: H, toggle: 'hook:' + H.id,
+          offNote: 'Apagado: en su lugar va el edificio sencillo del mapa.' + (H.offExtra || '') });
+      }
+      for (const p of lm.placed || []) {
+        const i = byKey.get(p.key), nm = LM_NAMES[p.key];
+        items.push({ tab: 'bld', id: 'lm:' + p.key, group: 'Edificios con nombre', name: (i && i.name) || (nm && nm[0]) || pretty(p.key), sub: (i && i.desc) || (nm && nm[1]) || '', placed: p, toggle: 'lm:' + p.key });
+      }
+      const sites = (lm.north && lm.north.sites) || [];
+      for (const s of sites) {
+        const i = byKey.get(s.key);
+        if (i) items.push({ tab: 'bld', id: 'site:' + s.key, group: 'Edificios con nombre', name: i.name, sub: i.desc || '', site: s, toggle: 'site:' + s.key,
+          offNote: 'Apagado: no se arma en la ciudad (queda el terreno; sus paredes siguen siendo sólidas).' });
+        else {
+          const n = near(s.x, s.z);
+          items.push({ tab: 'bld', id: 'site:' + s.key, group: 'Otras piezas del decorado', name: pretty(s.key), sub: n ? 'Cerca de ' + n.name : '', site: s, toggle: 'site:' + s.key,
+            offNote: 'Apagado: no se arma en la ciudad.' });
+        }
+      }
+    }
+    const order = (a, b) => a.name.localeCompare(b.name, 'es');
+    const groups = ['Tráfico de la calle', 'Otros vehículos (policía, servicios, carga)', 'Gente de la calle', 'Personajes', 'Edificios con nombre', 'Otras piezas del decorado'];
+    items.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || (a.group === 'Gente de la calle' || a.group === 'Personajes' ? 0 : order(a, b)));
+    // un mismo lugar puede salir dos veces (dos piezas con la misma clave): se deja una
+    const seen = new Set();
+    return (this.items = items.filter((it) => (seen.has(it.id) ? false : seen.add(it.id))));
+  }
+
+  // ---------- abrir y cerrar ----------
+  open(tab) {
+    if (this.isOpen || !this.el) return;
+    this.isOpen = true;
+    if (tab) this.tab = tab;
+    this.catalog();
+    this.el.classList.remove('hidden');
+    this.paint();
+    this.startViewer();
+    for (const t of ['car', 'ped', 'bld']) if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
+    this.show(this.sel[this.tab]);
+    if (this.onOpen) this.onOpen();
+  }
+  close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.el.classList.add('hidden');
+    this.stopViewer();
+    if (this.onClose) this.onClose();
+  }
+
+  key(e) {
+    if (!this.isOpen) return;
+    const typing = e.target && e.target.tagName === 'INPUT' && e.target.type === 'search';
+    e.stopImmediatePropagation();
+    if (e.code === 'Escape') { e.preventDefault(); if (typing && this.filter) { e.target.value = ''; this.filter = ''; this.paintList(); } else this.close(); return; }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const list = this.visible();
+    const i = list.indexOf(this.sel[this.tab]);
+    if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+      e.preventDefault();
+      const it = list[Math.max(0, Math.min(list.length - 1, i + (e.code === 'ArrowDown' ? 1 : -1)))];
+      if (it) { this.show(it); this.paintList(true); }
+    } else if (e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault();
+      if (this.sel[this.tab]) this.toggle(this.sel[this.tab]);
+    } else if (/^Digit[1-3]$/.test(e.code)) { e.preventDefault(); this.setTab(['car', 'ped', 'bld'][+e.code[5] - 1]); }
+    else if (e.code === 'KeyR') { e.preventDefault(); if (this.controls) this.controls.autoRotate = !this.controls.autoRotate; this.paintTools(); }
+  }
+
+  setTab(t) {
+    if (t === this.tab) return;
+    this.tab = t; this.msg = '';
+    if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
+    this.paint();
+    this.show(this.sel[t]);
+  }
+
+  visible() {
+    const f = this.filter.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return this.items.filter((it) => it.tab === this.tab && (!f || (it.name + ' ' + it.sub).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(f)));
+  }
+
+  isOn(it) { return !it.toggle || !adminPrefs.isOff(it.toggle); }
+
+  // encender o apagar; nunca deja sin ningún carro o sin ningún tipo de persona en la calle
+  toggle(it) {
+    if (!it.toggle) { this.msg = it.lock || ''; this.paintMsg(); return; }
+    const on = !this.isOn(it);
+    if (!on && (it.tab === 'car' || it.tab === 'ped') && it.toggle) {
+      const left = this.items.filter((q) => q.tab === it.tab && q.toggle && q !== it && this.isOn(q)).length;
+      if (!left) { this.msg = it.tab === 'car' ? 'Tiene que quedar al menos un carro en la calle.' : 'Tiene que quedar al menos un tipo de persona en la calle.'; this.paintMsg(); return; }
+    }
+    const ok = adminPrefs.set(it.toggle, on);
+    this.msg = ok ? '' : 'Este navegador no deja guardar: el cambio vale hasta que cierres el juego.';
+    this.paintList(true);
+    this.paintHead();
+    this.paintInfo();
+  }
+
+  // ---------- dibujo del panel ----------
+  paint() {
+    if (!this.el) return;
+    const touch = this.isTouch;
+    this.el.innerHTML = `<div class="adm-head">
+        <h2>🛠️ Administración</h2>
+        <div class="adm-tabs" role="tablist"></div>
+        <button class="adm-close" data-close aria-label="Cerrar">✕</button>
+      </div>
+      <div class="adm-body">
+        <div class="adm-view"><canvas class="adm-canvas"></canvas>
+          <div class="adm-loading hidden">Cargando el modelo…</div>
+          <div class="adm-info"></div>
+          <div class="adm-help">${touch ? 'Arrastra para girar · pellizca para acercar' : 'Arrastra para girar · rueda para acercar · clic derecho para mover'}</div>
+        </div>
+        <div class="adm-side">
+          <input class="adm-search" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(this.filter)}">
+          <div class="adm-msg" aria-live="polite"></div>
+          <div class="adm-list" role="list"></div>
+          <div class="adm-foot">
+            <button class="adm-reset" data-reset>Encender todo</button>
+            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
+          </div>
+        </div>
+      </div>`;
+    const q = (s) => this.el.querySelector(s);
+    this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search') };
+    this.$.search.addEventListener('input', () => { this.filter = this.$.search.value; this.paintList(); });
+    this.el.onclick = (e) => {
+      if (e.target.closest('[data-close]')) return this.close();
+      if (e.target.closest('[data-reset]')) { adminPrefs.reset(); this.msg = 'Todo encendido otra vez.'; this.paintList(true); this.paintHead(); this.paintInfo(); this.paintMsg(); return; }
+      const tab = e.target.closest('[data-tab]');
+      if (tab) return this.setTab(tab.dataset.tab);
+      const sw = e.target.closest('[data-sw]');
+      if (sw) { const it = this.items.find((q2) => q2.id === sw.dataset.sw); if (it) { if (this.sel[this.tab] !== it) this.show(it); this.toggle(it); } return; }
+      const row = e.target.closest('[data-id]');
+      if (row) { const it = this.items.find((q2) => q2.id === row.dataset.id); if (it) { this.show(it); this.paintList(true); } return; }
+      const sw2 = e.target.closest('[data-paint]');
+      if (sw2) return this.setPaint(sw2.dataset.paint);
+      const tool = e.target.closest('[data-tool]');
+      if (tool) return this.tool(tool.dataset.tool);
+    };
+    this.el.oninput = (e) => { if (e.target.matches('input[type=color]')) this.setPaint(e.target.value); };
+    this.paintHead();
+    this.paintList();
+    this.paintMsg();
+  }
+  paintHead() {
+    if (!this.$) return;
+    const tabs = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios']];
+    this.$.tabs.innerHTML = tabs.map(([t, ico, label]) => {
+      const all = this.items.filter((it) => it.tab === t && it.toggle), on = all.filter((it) => this.isOn(it)).length;
+      return `<button role="tab" data-tab="${t}" aria-selected="${t === this.tab}" class="${t === this.tab ? 'on' : ''}">${ico} ${label} <small>${on}/${all.length}</small></button>`;
+    }).join('');
+  }
+  paintList(keepScroll = false) {
+    if (!this.$) return;
+    const st = this.$.list.scrollTop;
+    const list = this.visible();
+    let html = '', grp = null;
+    for (const it of list) {
+      if (it.group !== grp) { grp = it.group; html += `<div class="adm-group">${esc(grp)}</div>`; }
+      const on = this.isOn(it), cur = this.sel[this.tab] === it;
+      html += `<div class="adm-row${cur ? ' cur' : ''}${on ? '' : ' off'}" data-id="${esc(it.id)}" role="listitem">
+        <span class="txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>
+        ${it.toggle ? `<button class="sw${on ? ' on' : ''}" data-sw="${esc(it.id)}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button>`
+          : '<span class="lock" title="Siempre activo">siempre</span>'}</div>`;
+    }
+    if (!list.length) html = '<div class="adm-empty">Nada con ese nombre.</div>';
+    this.$.list.innerHTML = html;
+    if (keepScroll) {
+      this.$.list.scrollTop = st;
+      const cur = this.$.list.querySelector('.cur');
+      if (cur) cur.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  paintMsg() { if (this.$) this.$.msg.textContent = this.msg || ''; }
+  paintInfo() {
+    if (!this.$) return;
+    const it = this.cur;
+    if (!it) { this.$.info.innerHTML = ''; return; }
+    const on = this.isOn(it);
+    let tools = '';
+    if (it.m && !it.lock) {
+      const V = this.view;
+      const cols = [...new Set([...PAINT_LIST, MERCURY_SILVER])];
+      tools += `<div class="adm-paints" role="group" aria-label="Color">${cols.map((c) => `<button data-paint="${c}" style="background:${c}" class="${V.paint === c && !V.taxi ? 'on' : ''}" aria-label="Color ${c}"></button>`).join('')}
+        ${it.m.o.tx ? `<button data-paint="taxi" class="taxi${V.taxi ? ' on' : ''}" aria-label="Taxi amarillo">TAXI</button>` : ''}
+        <label class="adm-pick" title="Otro color"><input type="color" value="${V.taxi ? TAXI : V.paint}" aria-label="Escoger otro color">🎨</label></div>`;
+    }
+    const btn = (k, label, on2) => `<button data-tool="${k}" class="${on2 ? 'on' : ''}">${label}</button>`;
+    const B = [];
+    if (it.m && detailedCarsOn() && hasDetail(it.m.id) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
+    if (it.kind || it.hero || it.officer || it.hail) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
+    if (it.kind) B.push(btn('again', '🎲 Otra persona'));
+    B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
+    B.push(btn('fit', '🎯 Encuadrar'));
+    tools += `<div class="adm-tools">${B.join('')}</div>`;
+    const state = it.toggle ? (on ? '<span class="st on">Encendido en el juego</span>' : `<span class="st off">Apagado en el juego</span>${it.offNote ? `<small>${esc(it.offNote)}</small>` : ''}`)
+      : `<span class="st lock">${esc(it.lock || 'Siempre activo')}</span>`;
+    this.$.info.innerHTML = `<div class="nm"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${state}</div>${tools}`;
+  }
+  paintTools() { this.paintInfo(); }
+
+  // ---------- visor ----------
+  startViewer() {
+    const cv = this.$.canvas;
+    const r = (this.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: !this.isTouch, alpha: false }));
+    r.setPixelRatio(Math.min(devicePixelRatio, this.isTouch ? 1.75 : 2));
+    const scene = (this.scene = new THREE.Scene());
+    scene.background = new THREE.Color('#2a3440');
+    scene.add(new THREE.HemisphereLight('#dfeeff', '#6b6355', 1.35));
+    const sun = new THREE.DirectionalLight('#fff3dd', 1.9);
+    sun.position.set(60, 120, 40);
+    scene.add(sun);
+    const back = new THREE.DirectionalLight('#9fc2ff', 0.55);
+    back.position.set(-70, 40, -60);
+    scene.add(back);
+    this.camera = new THREE.PerspectiveCamera(40, 1, 0.05, 4000);
+    const c = (this.controls = new OrbitControls(this.camera, cv));
+    c.enableDamping = true; c.dampingFactor = 0.1;
+    c.autoRotate = true; c.autoRotateSpeed = 1.6;
+    c.maxPolarAngle = Math.PI * 0.495;
+    c.addEventListener('start', () => { if (c.autoRotate) { c.autoRotate = false; this.paintTools(); } });
+    this.floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#59626b' }));
+    this.grid = new THREE.GridHelper(2, 20, '#7d8792', '#6a737c');
+    scene.add(this.floor, this.grid);
+    this.holder = new THREE.Group();
+    scene.add(this.holder);
+    this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, seed: 1 };
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(this.$.view);
+    this.resize();
+    this.last = performance.now();
+    const loop = (now) => {
+      if (!this.isOpen) return;
+      this.raf = requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      this.tick(dt);
+      c.update();
+      r.render(scene, this.camera);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  stopViewer() {
+    cancelAnimationFrame(this.raf);
+    this.clearModel();
+    if (this.ro) this.ro.disconnect();
+    if (this.controls) this.controls.dispose();
+    if (this.floor) { this.floor.geometry.dispose(); this.floor.material.dispose(); }
+    if (this.grid) { this.grid.geometry.dispose(); this.grid.material.dispose(); }
+    if (this.renderer) { this.renderer.dispose(); this.renderer.forceContextLoss(); }
+    this.renderer = this.scene = this.controls = this.floor = this.grid = this.ro = null;
+  }
+  resize() {
+    if (!this.renderer) return;
+    const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  // quita el modelo que se está viendo y libera lo que se armó solo para el visor
+  clearModel() {
+    if (this.model) this.holder.remove(this.model);
+    if (this.crowd) { for (const m of this.crowd.list) { this.holder.remove(m); m.dispose(); } this.crowd.mat.dispose(); this.crowd = null; }
+    if (this.siteObj) { disposeTree(this.siteObj); this.siteObj = null; }
+    for (const g of this.own || []) g.dispose();
+    this.own = [];
+    this.model = null; this.anim = null; this.waitDetail = null; this.hookJob = (this.hookJob || 0) + 1;
+    if (this.$) this.$.loading.classList.add('hidden');
+  }
+
+  show(it, refit = true) {
+    if (!it) return;
+    this.sel[it.tab] = it;
+    this.cur = it;
+    if (!this.renderer) return;
+    if (it !== this.lastShown) {
+      // color guardado del modelo (el último que se escogió en el visor)
+      if (it.m) { const p = adminPrefs.paint(it.m.id); this.view.taxi = p === 'taxi' && !!it.m.o.tx; this.view.paint = p && p !== 'taxi' ? p : DEFAULT_PAINT; }
+      this.view.walk = false;
+      this.lastShown = it;
+    }
+    this.clearModel();
+    let obj = null, err = null;
+    try { obj = this.build(it); } catch (e) { err = e; console.error(e); }
+    if (obj) this.place(obj, refit);
+    else if (!err && it.hook) { /* se arma cuando llegan los datos */ }
+    this.$.info && this.paintInfo();
+    if (err) { this.msg = 'No se pudo armar este modelo aparte.'; this.paintMsg(); }
+    else if (this.msg && !/guardar|al menos/.test(this.msg)) { this.msg = ''; this.paintMsg(); }
+  }
+
+  // pone el modelo centrado sobre el piso y la cámara a su medida
+  place(obj, refit = true) {
+    const wrap = new THREE.Group();
+    wrap.add(obj);
+    wrap.updateMatrixWorld(true);
+    const box = this.boxOf(obj);
+    if (!box.isEmpty()) {
+      const c = box.getCenter(new THREE.Vector3());
+      obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= box.min.y;
+      if (obj.matrixAutoUpdate === false) obj.updateMatrix();
+    }
+    this.model = wrap;
+    this.holder.add(wrap);
+    wrap.updateMatrixWorld(true);
+    if (refit) this.fit();
+  }
+  boxOf(obj) {
+    if (this.personBox) return this.personBox.clone();
+    const box = new THREE.Box3();
+    obj.updateMatrixWorld(true);
+    obj.traverse((o) => {
+      if (!o.isMesh || o.visible === false || !o.geometry) return;
+      if (o.material === this.shadowMat) return;
+      const g = o.geometry;
+      if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); if (o.boundingBox && !o.boundingBox.isEmpty()) box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); return; }
+      if (!g.boundingBox) g.computeBoundingBox();
+      if (g.boundingBox && !g.boundingBox.isEmpty()) box.union(g.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    });
+    return box;
+  }
+  fit() {
+    if (!this.model) return;
+    const box = this.boxOf(this.model);
+    if (box.isEmpty()) return;
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const rad = Math.max(0.5, size.length() / 2);
+    const cam = this.camera, fov = (cam.fov * Math.PI) / 180;
+    const fit = rad / Math.sin(Math.min(fov, fov * cam.aspect) / 2);
+    const dist = fit * 1.05;
+    const dir = new THREE.Vector3(0.78, 0.42, 0.62).normalize();
+    cam.position.copy(c).addScaledVector(dir, dist);
+    cam.near = Math.max(0.02, dist / 400); cam.far = dist * 12 + rad * 4;
+    cam.updateProjectionMatrix();
+    this.controls.target.copy(c);
+    this.controls.minDistance = rad * 0.35;
+    this.controls.maxDistance = dist * 4;
+    this.controls.update();
+    const fr = Math.max(size.x, size.z) * 0.85 + 1.5;
+    this.floor.scale.setScalar(fr);
+    this.grid.scale.setScalar(fr * 1.0);
+    this.floor.position.y = -0.02; this.grid.position.y = 0.005;
+  }
+
+  build(it) {
+    this.personBox = null;
+    if (it.tab === 'car') return this.buildVehicle(it);
+    if (it.tab === 'ped') return this.buildPerson(it);
+    return this.buildBuilding(it);
+  }
+
+  // ---------- vehículos ----------
+  buildVehicle(it) {
+    const t = CAR_TYPES[it.type];
+    if (!t) return null;
+    const m = it.m, V = this.view;
+    if (m && !it.lock) {
+      const taxi = V.taxi && m.o.tx, color = taxi ? TAXI : V.paint;
+      if (V.detail && detailedCarsOn() && hasDetail(m.id)) {
+        const dd = detailFor(m.id);
+        if (dd) return this.detailedCar(dd, color, taxi);
+        // todavía bajando: se muestra el sencillo y se cambia cuando llegue
+        this.waitDetail = m.id;
+        this.$.loading.classList.remove('hidden');
+      }
+      return this.simpleCar(m, color, taxi);
+    }
+    if (m && t.livery) return this.simpleCar(m, t.paint, false, t.livery);
+    // los demás: su dibujo de parqueo (entero y recto) si lo tiene, o el de la calle
+    if (t.parkGeo) {
+      const [g, mat] = t.parkGeo();
+      return new THREE.Mesh(g, mat);
+    }
+    const g = (t.make || makeCarMesh)(it.type, () => 0.3);
+    const beam = g.userData && g.userData.beam;
+    if (beam) beam.visible = false;
+    return g;
+  }
+  simpleCar(m, color, taxi, livery) {
+    const geo = buildCarBody(m, color, taxi, livery), lg = buildCarLights(m);
+    this.own.push(geo, lg.f, lg.b);
+    const body = new THREE.Mesh(geo, matCar);
+    body.add(new THREE.Mesh(lg.f, headMat), new THREE.Mesh(lg.b, tailMat));
+    return body;
+  }
+  detailedCar(dd, color, taxi) {
+    const geo = detailedBody(dd, color, taxi), s = detailedShared(dd);
+    this.own.push(geo);
+    const body = new THREE.Mesh(geo, matCar);
+    body.add(new THREE.Mesh(s.f, headMat), new THREE.Mesh(s.b, tailMat));
+    attachWheels(body, s);
+    return body;
+  }
+  setPaint(c) {
+    const it = this.cur;
+    if (!it || !it.m || it.lock) return;
+    if (c === 'taxi') { this.view.taxi = !!it.m.o.tx; }
+    else { this.view.taxi = false; this.view.paint = c; }
+    adminPrefs.setPaint(it.m.id, this.view.taxi ? 'taxi' : this.view.paint);
+    this.show(it, false);
+  }
+
+  // ---------- personas ----------
+  buildPerson(it) {
+    const V = this.view;
+    const H = 1.8 * 1.45; // de pie, del tamaño que se ven desde arriba en el juego
+    this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, H * 1.02, 0.7));
+    if (it.kind) {
+      let s = V.seed * 9301 + it.kind.length * 49297;
+      const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+      const crowd = (this.crowd = new Crowd(this.holder, 1, false));
+      const h = crowd.add(randomLook(rnd, { kind: it.kind }));
+      const p = { phase: 0, swing: 0, bob: 0 };
+      this.anim = (dt) => {
+        const sp = V.walk ? 1.4 : 0;
+        if (V.walk) stepWalk(p, sp, dt); else { p.swing = 0; p.bob = 0; }
+        crowd.pose(h, 0, 0, 0, 0, p.swing, p.bob);
+        crowd.flush(dt);
+      };
+      this.anim(0);
+      // la multitud ya está en el visor; un grupo vacío hace de modelo para el encuadre
+      const g = new THREE.Group();
+      return g;
+    }
+    let g;
+    if (it.hero) {
+      g = makeHero();
+      this.anim = (dt) => animateHero(g, V.walk ? 1.5 : 0, dt);
+    } else if (it.officer) {
+      g = makeOfficer();
+      this.anim = (dt) => animatePerson(g, V.walk ? 1.5 : 0, dt);
+    } else {
+      g = makePerson(Math.random, { hail: true, scale: 1.08 });
+      let t = 0;
+      this.anim = (dt) => { t += dt; animatePerson(g, V.walk ? 1.5 : 0, dt); if (g.userData.arm) g.userData.arm.rotation.x = Math.sin(t * 5) * 0.35; };
+    }
+    this.anim(0.016);
+    return g;
+  }
+
+  // ---------- edificios ----------
+  buildBuilding(it) {
+    if (it.placed) {
+      // los fijos ya están en la ciudad: una copia que comparte su geometría
+      const o = it.placed.obj.clone(true);
+      o.position.set(0, 0, 0);
+      o.visible = true;
+      return o;
+    }
+    if (it.site) {
+      const s = it.site, lm = this.getLandmarks();
+      const copy = { ...s, obj: null, anim: null };
+      // se arma en un cajón aparte: lo que la pieza agregaría a la ciudad (paredes sólidas, cosas sueltas en la
+      // escena, animaciones) se queda en el visor y el juego sigue igual que antes
+      const o = this.sandbox(() => s.make(copy));
+      if (!o) return null;
+      this.siteObj = o;
+      if (copy.anim) { let time = 0; this.anim = (dt) => { time += dt; try { copy.anim(dt, time); } catch { this.anim = null; } }; }
+      return o;
+    }
+    if (it.hook) {
+      const H = it.hook, job = this.hookJob, w = this.world, [i, j] = H.chunk;
+      this.$.loading.classList.remove('hidden');
+      w.region(i, j).promise.then((reg) => {
+        if (job !== this.hookJob || !this.isOpen) return;
+        const hk = this.hooks.get(H.id), d = reg[i + '_' + j];
+        const b = hk && d && d.buildings && d.buildings.find((q) => q.n && hk.re.test(q.n));
+        if (!b) throw new Error('sin datos');
+        const fn = hk.fn;
+        let cx = 0, cz = 0; const n = b.p.length / 2;
+        for (let k = 0; k < b.p.length; k += 2) { cx += b.p[k]; cz += b.p[k + 1]; }
+        const g = this.sandbox(() => { const g2 = new THREE.Group(); fn(b, g2, { cx: cx / n, cz: cz / n }); return g2; });
+        this.siteObj = g;
+        this.$.loading.classList.add('hidden');
+        this.place(g, true);
+      }).catch((e) => {
+        if (job !== this.hookJob) return;
+        console.error(e);
+        this.$.loading.classList.add('hidden');
+        this.msg = 'No se pudo bajar este edificio.'; this.paintMsg();
+      });
+      return null;
+    }
+    return null;
+  }
+
+  // arma algo de la ciudad solo para el visor: lo que agregaría al juego (paredes sólidas, cosas sueltas en la
+  // escena, animaciones) se queda en el visor, y el juego sigue igual que antes
+  sandbox(make) {
+    const lm = this.getLandmarks(), w = this.world, sc = lm.scene, extra = new THREE.Group();
+    const anims = lm.north.sites.map((q) => q.anim), nA = lm.anim ? lm.anim.length : 0;
+    w.addSeg = () => {};
+    sc.add = (...a) => extra.add(...a);
+    let o;
+    try { o = make(); } finally {
+      delete w.addSeg; delete sc.add;
+      lm.north.sites.forEach((q, k) => { q.anim = anims[k]; });
+      if (lm.anim) lm.anim.length = nA;
+    }
+    if (o && extra.children.length) o.add(...extra.children);
+    return o;
+  }
+
+  // para las pruebas: n sorteos del tráfico y de la gente, como los hace el juego
+  sample(n = 2000) {
+    const cars = new Set(), kinds = new Set();
+    for (let i = 0; i < n; i++) { cars.add(randomModelType(0.3)); kinds.add(randomLook(Math.random, { kid: Math.random() < 0.3 }).kind); }
+    return { cars: [...cars], kinds: [...kinds] };
+  }
+
+  tool(k) {
+    const V = this.view, it = this.cur;
+    if (k === 'detail') { V.detail = !V.detail; this.show(it, false); }
+    else if (k === 'walk') { V.walk = !V.walk; this.paintInfo(); }
+    else if (k === 'again') { V.seed++; this.show(it, false); }
+    else if (k === 'spin') { this.controls.autoRotate = !this.controls.autoRotate; this.paintInfo(); }
+    else if (k === 'fit') this.fit();
+  }
+
+  tick(dt) {
+    if (this.anim) this.anim(dt);
+    // llegó el carro detallado que se estaba bajando
+    if (this.waitDetail && detailFor(this.waitDetail)) { this.waitDetail = null; this.show(this.cur, false); }
+    // el índice de los detallados llegó después de abrir: se ofrece el botón
+    if (!this.idxSeen && loadIndex()) { this.idxSeen = true; if (this.cur && this.cur.m && detailedCarsOn()) this.show(this.cur, false); }
+  }
+}
+
+// 'cartel-sauces-3' → 'Cartel sauces 3'
+function pretty(k) {
+  const s = String(k).replace(/[-_]+/g, ' ').replace(/([a-z])(\d)/g, '$1 $2').trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

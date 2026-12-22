@@ -8,6 +8,7 @@ import { matCar } from './carpaint.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
 import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedCarsOn } from './car3d.js';
+import { adminPrefs } from './adminprefs.js';
 
 // silueta: h hatchback, s sedán, f sedán de techo caído, u SUV, x SUV grande y cuadrada, p camioneta doble cabina
 // L, W, H en metros; w peso (qué tan seguido se ve en la calle); e eléctrico; y híbrido; d diésel; v8
@@ -84,7 +85,8 @@ function pickPaint(rnd) {
   for (const [c, w] of PAINT) if ((r -= w) < 0) return c;
   return PAINT[0][0];
 }
-const TAXI = '#f6c90e';
+export const TAXI = '#f6c90e';
+export const PAINT_LIST = PAINT.map((p) => p[0]);
 // el carro propio del personaje: Deepal S05 en Mercury Silver, un plateado claro y frío
 export const MERCURY_SILVER = '#c5cacf';
 
@@ -99,7 +101,6 @@ const BASE = {
 };
 
 export const MODELS = [];
-let wSum = 0, wTaxi = 0;
 for (const [name, sil, L, W, H, w, o] of LIST) {
   const id = 'm_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
   const b = BASE[sil];
@@ -122,9 +123,7 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
   if (o.tx) {
     // el mismo carro pintado de taxi amarillo, con letrero en el techo
     CAR_TYPES[id + '_tx'] = { ...CAR_TYPES[id], taxi: true };
-    wTaxi += w;
   }
-  wSum += w;
   MODELS.push(m);
 }
 // ---- vehículos de la policía, los militares y la seguridad municipal (police.js) ----
@@ -177,23 +176,37 @@ const DETAILED = ['m_deepal_s05', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_ki
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
   'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro'];
 let detModels = null;
+// los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
+// si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
+const carOn = (m) => !adminPrefs.isOff('car:' + m.id);
+let onCache = null;
+adminPrefs.onChange((k) => { if (k.startsWith('car:')) onCache = null; });
+function enabledLists() {
+  if (onCache) return onCache;
+  if (!detModels) detModels = MODELS.filter((m) => DETAILED.includes(m.id));
+  const all = MODELS.filter(carOn), det = detModels.filter(carOn);
+  return (onCache = { all: all.length ? all : MODELS, det });
+}
 export function randomModelType(taxi = 0.25, rnd = Math.random) {
-  if (detailedCarsOn()) {
-    if (!detModels) detModels = MODELS.filter((m) => DETAILED.includes(m.id));
-    const tx = detModels.filter((m) => m.o.tx);
+  const E = enabledLists();
+  if (detailedCarsOn() && E.det.length) {
+    const tx = E.det.filter((m) => m.o.tx);
     if (tx.length && rnd() < taxi) return tx[Math.floor(rnd() * tx.length)].id + '_tx';
     // pesos parejos con un piso, para que también se vean los menos vendidos
-    let r = rnd() * detModels.reduce((a, m) => a + Math.max(m.w, 2), 0);
-    for (const m of detModels) if ((r -= Math.max(m.w, 2)) < 0) return m.id;
-    return detModels[0].id;
+    let r = rnd() * E.det.reduce((a, m) => a + Math.max(m.w, 2), 0);
+    for (const m of E.det) if ((r -= Math.max(m.w, 2)) < 0) return m.id;
+    return E.det[0].id;
   }
-  if (rnd() < taxi) {
-    let r = rnd() * wTaxi;
-    for (const m of MODELS) if (m.o.tx && (r -= m.w) < 0) return m.id + '_tx';
+  const list = E.all;
+  const tx = list.filter((m) => m.o.tx);
+  if (tx.length && rnd() < taxi) {
+    let r = rnd() * tx.reduce((a, m) => a + m.w, 0);
+    for (const m of tx) if ((r -= m.w) < 0) return m.id + '_tx';
+    return tx[0].id + '_tx';
   }
-  let r = rnd() * wSum;
-  for (const m of MODELS) if ((r -= m.w) < 0) return m.id;
-  return MODELS[0].id;
+  let r = rnd() * list.reduce((a, m) => a + m.w, 0);
+  for (const m of list) if ((r -= m.w) < 0) return m.id;
+  return list[0].id;
 }
 
 // ---------- geometría (carbody.js) ----------

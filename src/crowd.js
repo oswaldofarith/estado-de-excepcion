@@ -7,6 +7,7 @@
 // el celular o habla por él, se cubre del sol con un paraguas, conversa moviendo las manos, mira la
 // hora o voltea a ver si viene el bus. Los adultos mayores caminan un poco encorvados y más despacio.
 import { gente } from './gente.js';
+import { adminPrefs } from './adminprefs.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 
@@ -34,10 +35,18 @@ const colCache = new Map();
 const col = (hex) => { let c = colCache.get(hex); if (!c) colCache.set(hex, (c = new THREE.Color(hex))); return c; };
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 
+// tipos de persona y qué parte de la gente es de cada uno
+export const KINDS = [['man', 0.35], ['woman', 0.35], ['teen', 0.13], ['old', 0.12], ['kid', 0.05]];
 // kind: man, woman, teen, old (adulto mayor) o kid; opts puede fijar kind, kid, colores o scale
 export function randomLook(rnd = Math.random, opts = {}) {
-  let kind = opts.kind || (opts.kid ? 'kid' : null);
-  if (!kind) { const r = rnd(); kind = r < 0.35 ? 'man' : r < 0.7 ? 'woman' : r < 0.83 ? 'teen' : r < 0.95 ? 'old' : 'kid'; }
+  // los tipos apagados en el panel de administración (admin.js) no salen a la calle; un tipo pedido a propósito, sí
+  let kind = opts.kind || (opts.kid && !adminPrefs.isOff('ped:kid') ? 'kid' : null);
+  if (!kind) {
+    const on = KINDS.filter(([k]) => !adminPrefs.isOff('ped:' + k)), list = on.length ? on : KINDS;
+    let r = rnd() * list.reduce((a, k) => a + k[1], 0);
+    kind = list[list.length - 1][0];
+    for (const [k, w] of list) if ((r -= w) < 0) { kind = k; break; }
+  }
   const fem = kind === 'woman' || (kind !== 'man' && rnd() < 0.5);
   const L = {
     kind, fem, seed: rnd(), skin: pick(SKIN, rnd), hair: pick(HAIR, rnd), hairStyle: fem ? 'long' : 'short',

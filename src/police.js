@@ -121,7 +121,7 @@ class PatrolCar extends Vehicle {
 
 // ---------- policías a pie: uniforme verde oliva, gorra y chaleco reflectivo ----------
 let vestGeo = null;
-function makeOfficer() {
+export function makeOfficer() {
   const g = makePerson(Math.random, { shirt: '#3e5a3c', pants: '#23301f', hair: '#1b1b1b' });
   if (!vestGeo) {
     const b = new Builder();

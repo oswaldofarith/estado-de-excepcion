@@ -38,8 +38,8 @@ function store() {
   try { localStorage.setItem(KEY, JSON.stringify(prefs)); return true; } catch { return false; }
 }
 
-// otros paneles que, abiertos, no dejan abrir este (mapa, pantalla de inicio, gasolinera, Metrovía, teléfono)
-const BLOCKERS = ['map', 'start', 'shop', 'metro', 'phone'];
+// otros paneles que, abiertos, no dejan abrir este (mapa, pantalla de inicio, gasolinera, Metrovía, teléfono, administración)
+const BLOCKERS = ['map', 'start', 'shop', 'metro', 'phone', 'admin'];
 const blocked = () => BLOCKERS.some((id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
 
 export class Options {
@@ -47,6 +47,7 @@ export class Options {
     this.onOpen = onOpen; this.onClose = onClose; this.isBusy = isBusy; // isBusy: () => true si otra escena tapa (diálogos)
     this.onChange = null;
     this.credits = null; // () => [{ title, author, license, url }] (car3d.js)
+    this.onAdmin = null; // abre el panel de administración (admin.js)
     this.isOpen = false; this.sel = 0;
     this.el = document.getElementById('opts');
     this.btn = document.getElementById('btn-opts');
@@ -55,6 +56,7 @@ export class Options {
     if (this.el) this.el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-opt]');
       if (b) { this.sel = +b.dataset.opt; return this.toggle(OPTIONS[this.sel].key); }
+      if (e.target.closest('[data-admin]')) { this.close(); if (this.onAdmin) this.onAdmin(); return; }
       if (e.target.closest('[data-close]') || e.target === this.el) this.close();
     });
     addEventListener('keydown', (e) => {
@@ -67,6 +69,7 @@ export class Options {
       e.stopImmediatePropagation();
       if (e.repeat && (e.code === 'KeyO' || e.code === 'Escape')) return;
       if (e.code === 'Escape' || e.code === 'KeyO') return this.close();
+      if (e.code === 'KeyM' && this.onAdmin) { this.close(); return this.onAdmin(); }
       const n = /^(Digit|Numpad)([1-9])$/.exec(e.code);
       if (n && +n[2] <= OPTIONS.length) { this.sel = +n[2] - 1; return this.toggle(OPTIONS[this.sel].key); }
       if (e.code === 'ArrowUp' || e.code === 'KeyW') { this.sel = (this.sel + OPTIONS.length - 1) % OPTIONS.length; return this.paint(); }
@@ -123,8 +126,9 @@ export class Options {
       <h2>⚙️ Opciones</h2>
       <div class="sub">El juego está en pausa. Tus opciones se guardan en este navegador.</div>
       ${rows}
+      ${this.onAdmin ? `<button class="opt-admin" data-admin>${touch ? '' : '<kbd>M</kbd>'}<span class="ico">🛠️</span><span class="txt"><b>Administración de modelos</b><small>Ver los carros, la gente y los edificios en 3D, cambiarles el color y apagar los que no quieras ver</small></span><span class="go" aria-hidden="true">›</span></button>` : ''}
       ${this.creditsHTML()}
       ${this.saveFailed ? '<div class="warn">Este navegador no deja guardar: la opción vale hasta que cierres el juego.</div>' : ''}
-      <div class="foot">${touch ? 'Toca un interruptor para cambiarlo · toca fuera para cerrar' : '<kbd>Enter</kbd> o el número cambia la opción · <kbd>O</kbd> o <kbd>Esc</kbd> cierra'}</div></div>`;
+      <div class="foot">${touch ? 'Toca un interruptor para cambiarlo · toca fuera para cerrar' : '<kbd>Enter</kbd> o el número cambia la opción · <kbd>M</kbd> administración · <kbd>O</kbd> o <kbd>Esc</kbd> cierra'}</div></div>`;
   }
 }

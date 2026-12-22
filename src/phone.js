@@ -21,7 +21,7 @@ export const APP_ICON = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><line
 const nameOf = (id) => (CHARACTERS[id] ? CHARACTERS[id].name : id);
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 // otros paneles que, abiertos, no dejan abrir el teléfono
-const BLOCKERS = ['map', 'start', 'shop', 'metro', 'aero', 'opts', 'talk'];
+const BLOCKERS = ['map', 'start', 'shop', 'metro', 'aero', 'opts', 'talk', 'admin'];
 const blocked = () => BLOCKERS.some((id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
 
 // las fotos del celular en la mano dentro del carro (public/telefono/carro-N), 2688×1512 de diseño,
