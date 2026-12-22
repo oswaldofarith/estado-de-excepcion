@@ -22,6 +22,8 @@ const spots = [
   { key: 'norte-noche', q: 'en=-1860,-7745&hora=20', look: 'mesa' },
   { key: 'sur-noche', q: 'en=-1862,-7390&hora=23', look: 'mesa' },
   { key: 'baja-noche', q: 'en=cangrejales&hora=21', only: 'tel', extra: 'calidad=baja' },
+  // vista baja: la gente, las mesas y las sillas a tamaño real, con el protagonista parado junto a una mesa
+  { key: 'mesas-vista-baja', q: 'en=cangrejales&hora=21', look: 'baja', low: true },
 ];
 for (const size of sizes) {
   for (const spot of spots) {
@@ -39,6 +41,10 @@ for (const size of sizes) {
       await page.waitForTimeout(8000);
       await page.evaluate(() => { const d = window.__gye.daynight; d.update = () => d.apply(); });
       await page.waitForTimeout(2000);
+      if (spot.low) {
+        await page.evaluate(() => window.__gye.setView(true));
+        await page.waitForFunction(() => window.__gye.gente.k < 0.7, null, { timeout: 30000 });
+      }
       if (spot.look) {
         const ok = await page.evaluate((kind) => {
           const g = window.__gye, c = g.cangrejales, p = g.player, cam = g.camera;
@@ -46,9 +52,12 @@ for (const size of sizes) {
           let best = null, bd = Infinity;
           for (const part of c.parts.values()) for (const s of part.seats) { const d = Math.hypot(s.x - p.pos.x, s.z - p.pos.z + 12); if (d < bd) { bd = d; best = s; } }
           if (!best) return false;
+          if (kind === 'baja') { p.pos.x = best.tx + (best.tz - best.z) * 1.6; p.pos.z = best.tz + (best.x - best.tx) * 1.6; p.speed = 0; p.sync(); }
           const t = kind === 'arriba'
             ? { x: best.x + 4, y: 0, z: best.z + 30, cx: best.x - 40, cy: 34, cz: best.z - 55 }
-            : { x: best.x + 1.5, y: 1.4, z: best.z, cx: best.x - 9, cy: 3.2, cz: best.z - 7 };
+            : kind === 'baja'
+              ? { x: best.tx, y: best.y + 0.9, z: best.tz, cx: best.tx - 4.5, cy: best.y + 1.9, cz: best.tz - 3.5 }
+              : { x: best.x + 1.5, y: 1.4, z: best.z, cx: best.x - 9, cy: 3.2, cz: best.z - 7 };
           const la = cam.lookAt.bind(cam);
           cam.lookAt = () => { cam.position.set(t.cx, t.cy, t.cz); la(t.x, t.y, t.z); };
           return true;
