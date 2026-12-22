@@ -82,7 +82,7 @@
 .adm-edit .lnk { margin-top: 6px; padding: 3px 0; border: 0; background: none; color: #9fd3ff; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .adm-edit .fqs { display: grid; gap: 4px; }
 .adm-edit .fq { display: grid; grid-template-columns: minmax(0, 9.5em) 1fr 3.4em; align-items: center; gap: 8px; font-size: 12.5px; }
-.adm-edit .fq span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-edit .fq span { line-height: 1.2; }
 .adm-edit .fq input { width: 100%; accent-color: #ffd166; margin: 0; height: 26px; }
 .adm-edit .fq output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
