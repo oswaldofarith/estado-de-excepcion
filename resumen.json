@@ -1,0 +1,221 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "el enlace de la portada dice Créditos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Créditos: abren con Tab y Enter, Esc los cierra",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Créditos: oswaldofarith primero, luego Claude, Gemini, OpenStreetMap y carros",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "F1 abre y cierra los controles en la portada",
+      "ok": true,
+      "extra": "🚶A pie | 🚗Manejando | 🏙️En la ciudad | 📱Teléfono y misiones | 🗺️Con el mapa abierto | ⚙️Menús y sonido"
+    },
+    {
+      "size": "pc",
+      "name": "controles: seis grupos y pestaña táctil",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Enter empieza el juego",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ayuda de teclas a pie en pantalla",
+      "ok": true,
+      "extra": "\"W\\nA\\nS\\nD\\ncaminar\\nV\\nvista baja, detrás del hombro\\nShift\\ncamina\""
+    },
+    {
+      "size": "pc",
+      "name": "carro cerca al empezar",
+      "ok": true,
+      "extra": "E o Espacio para subir al carro"
+    },
+    {
+      "size": "pc",
+      "name": "Espacio sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "ayuda de teclas cambia al manejar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "W acelera",
+      "ok": true,
+      "extra": "vel 2.4 m/s"
+    },
+    {
+      "size": "pc",
+      "name": "Espacio en marcha no te baja",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Espacio sostenido frena hasta parar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Espacio con el carro detenido te baja",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "E sube y baja",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Shift alterna correr y caminar",
+      "ok": true,
+      "extra": "correr 7.3 caminar 4.4 m/s"
+    },
+    {
+      "size": "pc",
+      "name": "mapa con teclado: Enter marca destino y M cierra",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "cerrar el mapa no cambió caminar o correr",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "K oculta la ayuda de teclas del todo",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al ocultarla avisa que K la vuelve a mostrar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "K la vuelve a mostrar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "la ayuda de teclas menciona F1",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "F1 jugando: abre, pausa, M no actúa y Esc cierra",
+      "ok": true,
+      "extra": "10.155736666666689 → 10.155736666666689"
+    },
+    {
+      "size": "pc",
+      "name": "? abre los controles sin cambiar caminar o correr",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "Opciones: botones Controles y Créditos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "portada: botón de controles abre la pestaña táctil y ✕ cierra",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "portada: Créditos abre y cierra",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "acostado: botón de controles visible",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "jugando: ⚙️ → Controles abre y cierra",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "botón Correr alterna a correr",
+      "ok": true,
+      "extra": "Caminar"
+    },
+    {
+      "size": "tel",
+      "name": "botón otra vez vuelve a caminar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "botón Subir sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "en el carro el botón dice Freno y Bajar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "la ayuda de teclas no sale en el celular",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
