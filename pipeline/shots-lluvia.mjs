@@ -17,14 +17,15 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // vista baja detrás del hombro: los pies junto a un poste, la luna y la calle mojada
-  { key: 'baja-noche-seco', q: 'en=seminario&hora=21&lluvia=no&vista=baja', tel: true },
-  { key: 'baja-noche-mojado', q: 'en=seminario&hora=21&lluvia=mojado&vista=baja', tel: true },
-  { key: 'baja-bares-noche', q: 'en=-287,-314&hora=21&lluvia=no&vista=baja' },
-  { key: 'centro-noche-seco', q: 'en=seminario&hora=20.5&lluvia=no', tel: true },
+  // vista baja detrás del hombro: el personaje parado en el charco de luz de un poste (los pies no se tapan),
+  // la luna y los luceros (sin estrellas) y la calle mojada
+  { key: 'baja-poste-seco', q: 'en=seminario&hora=21&lluvia=no&vista=baja', lamp: true, tel: true },
+  { key: 'baja-poste-mojado', q: 'en=seminario&hora=21&lluvia=mojado&vista=baja', lamp: true, tel: true },
+  { key: 'baja-bares-poste', q: 'en=-287,-314&hora=21&lluvia=no&vista=baja', lamp: true },
+  { key: 'baja-luna', q: 'en=seminario&hora=19.3&lluvia=no&vista=baja', moon: true, tel: true },
+  { key: 'centro-noche-seco', q: 'en=seminario&hora=20.5&lluvia=no', lamp: true, tel: true },
   { key: 'bares-noche-mojado', q: 'en=-287,-314&hora=21&lluvia=mojado' },
   { key: 'puente-5-de-junio', q: 'en=-1700,-640&hora=21&lluvia=no' },
-  { key: 'guacamayo-noche', q: 'en=guacamayo&hora=20.5&lluvia=no' },
 ];
 
 for (const size of sizes) {
@@ -43,6 +44,24 @@ for (const size of sizes) {
       await page.waitForTimeout(7000);
       // la hora no avanza mientras se toman las capturas
       await page.evaluate(() => { const d = window.__gye.daynight; d.update = () => d.apply(); });
+      if (spot.lamp || spot.moon) {
+        // al lado de un poste de la calle (o mirando hacia la luna) y unos pasos para que la cámara se acomode
+        await page.evaluate(({ lamp, moon }) => {
+          const g = window.__gye, p = g.player, L = g.noche.lampList;
+          if (lamp && L) {
+            let best = -1, bd = 1e9;
+            for (let i = 0; i < L.length; i += 7) {
+              if (L[i + 3] < 6 || L[i + 3] > 8.5) continue;
+              const d = Math.hypot(L[i] - p.pos.x, L[i + 2] - p.pos.z);
+              if (d < bd) { bd = d; best = i; }
+            }
+            if (best >= 0) { p.pos.x = L[best] + 1.2; p.pos.z = L[best + 2] + 1.2; }
+          }
+          if (moon) { const s = g.daynight.dir; p.heading = Math.atan2(-s.z, -s.x); }
+        }, { lamp: !!spot.lamp, moon: !!spot.moon });
+        await page.waitForTimeout(3000);
+        await page.keyboard.down('w'); await page.waitForTimeout(250); await page.keyboard.up('w');
+      }
       await page.waitForTimeout(2500);
       const info = await page.evaluate(() => {
         const g = window.__gye, r = g.renderer.info;
