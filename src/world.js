@@ -10,6 +10,7 @@ import { addChurch, addInstitution, addCampus } from './civic.js';
 import { patchWalls, makeRoofMaterial, lookFor, zoneOf, tierOf, addFacadeBuilding } from './facades.js';
 import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
+import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
@@ -177,6 +178,8 @@ export class World {
     this.mangroveGeos = makeMangroveGeos();
     // árboles de la ciudad: 13 especies con instancias y viento (trees.js)
     this.forest = new Forest(scene, { lowSpec: opts.lowSpec });
+    // bosque tropical de los cerros protegidos (bosque.js): un árbol por celda de 10 m de la máscara
+    this.bosque = new Bosque(scene, { lowSpec: opts.lowSpec, shared: this.forest });
   }
 
   async init() {
@@ -186,6 +189,7 @@ export class World {
       fetch(DATA + 'shore.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       loadTerrain(DATA),
       this.forest.init(DATA),
+      this.bosque.init(DATA),
     ]);
     this.manifest = manifest;
     this.C = manifest.chunk;
@@ -235,6 +239,7 @@ export class World {
           const e = 2;
           const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e), nl = Math.hypot(nx, 2 * e, nz);
           c.copy(GROUND).lerp(GROUND_HILL, Math.min(1, Math.max(0, (y - 1) / 10))).lerp(GROUND_HIGH, Math.min(1, Math.max(0, (y - 25) / 60)));
+          if (this.bosque.has(x, z)) c.copy(BOSQUE_FAR).multiplyScalar(0.9 + hash2(x, z) * 0.2); // el cerro cerrado de bosque
           const dr = isIn ? drops.get((i * n + u) * 1048576 + j * n + v) || 0 : 0;
           b.vert(x, Math.max(-0.2, y - sink) - dr, z, nx / nl, (2 * e) / nl, nz / nl, c);
         }
@@ -536,6 +541,7 @@ export class World {
     }
     if (this.pruneNeeded) { this.pruneNeeded = false; this.pruneRegions(); }
     this.forest.update(px, pz);
+    this.bosque.update(px, pz);
   }
 
   get pending() { let n = 0; for (const c of this.chunks.values()) if (c.state !== 'built') n++; return n; }
@@ -624,6 +630,7 @@ export class World {
       ch.group.traverse((o) => { if (o.geometry && !this.mangroveGeos.includes(o.geometry)) o.geometry.dispose(); });
     }
     this.forest.removeChunk(ch.key);
+    this.bosque.removeChunk(ch.key);
     this.chunks.delete(ch.key);
   }
 
@@ -728,7 +735,9 @@ export class World {
         const y = heightAt(x, z);
         let kind = null;
         for (const a of drapedAreas) if (pointInFlat(x, z, a.p)) kind = a.k;
-        if (kind) gc.set(COL[kind]);
+        const wild = (!kind || kind === 'wood') && this.bosque.has(x, z);
+        if (wild) gc.copy(BOSQUE_FLOOR[Math.floor(hash2(x, z) * 4)]);
+        else if (kind) gc.set(COL[kind]);
         else gc.copy(GROUND).lerp(GROUND_HILL, Math.min(1, Math.max(0, (y - 1) / 10))).lerp(GROUND_HIGH, Math.min(1, Math.max(0, (y - 25) / 60)));
         // normal aproximada
         const e = 1.5;
@@ -889,6 +898,8 @@ export class World {
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 
     if (d.mg) mangroveGround(flat, d.mg, x0, z0, (x, z) => this.isExcluded(x, z), hfn || (() => 0));
+    // hojarasca del bosque de los cerros donde el cuadro es plano (en los cerros ya va en el color del suelo)
+    if (!hilly && !drapedAreas.length) this.bosque.ground(flat, ch.key, x0, z0, (x, z) => this.isExcluded(x, z));
     add(flat, this.mat.flat, false, true);
     add(roads, this.mat.road, false, true);
     add(paving, pavingMaterial(), false, true);
@@ -898,6 +909,7 @@ export class World {
 
     // --- árboles: cada especie en su calle, parque o barrio (trees.js) ---
     this.forest.plant(this, ch, d, { x0, z0, x1, z1 }, medPalms, medTrees);
+    this.bosque.plant(this, ch);
     // manglar de las orillas: mangle con raíces en el agua y, en la orilla natural, árboles altos detrás
     const mg = this.mangrove.get(ch.key);
     const forest = d.mg ? mangroveForest(d.mg, x0, z0, this.facadeQ ?? 2) : null;

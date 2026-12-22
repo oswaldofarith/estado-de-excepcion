@@ -1,0 +1,62 @@
+name: Bosque tropical de los cerros protegidos (prueba)
+
+# Prueba del bosque tropical de Cerro Blanco, Cerro Azul, San Eduardo, Cerro Paraíso y Cerro Colorado
+# (pipeline/build-bosque.mjs y src/bosque.js): la prueba rápida en Node (máscara, modelos y presupuesto de triángulos),
+# la de los árboles de la ciudad, luego Chromium sin pantalla (computadora y teléfono) con vistas de cada cerro, y la
+# prueba del punto de partida. Las capturas y el resumen quedan en la rama «capturas-bosque».
+on:
+  workflow_dispatch:
+  push:
+    branches: [bosque]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bosque-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: La máscara se arma igual desde los datos
+        run: node pipeline/build-bosque.mjs && git diff --quiet -- public/data/bosque.json
+      - name: Prueba rápida del bosque
+        run: node pipeline/smoke-bosque.mjs
+      - name: Los árboles de la ciudad y las laderas (Node)
+        run: node pipeline/smoke-trees.mjs && node pipeline/smoke-laderas.mjs
+      - name: Prueba rápida de los lugares
+        run: if [ -f pipeline/smoke.mjs ]; then node pipeline/smoke.mjs; fi
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: El bosque en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-bosque.mjs capturas
+      - name: El punto de partida sigue frente a la UPC
+        if: always()
+        run: |
+          (npx vite preview --port 4173 --strictPort &) ; sleep 3
+          node pipeline/shots-inicio.mjs capturas/inicio
+      - name: Guardar capturas en la rama capturas-bosque
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-bosque
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-bosque

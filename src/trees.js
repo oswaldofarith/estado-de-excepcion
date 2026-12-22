@@ -582,8 +582,11 @@ export class Forest {
       return true;
     };
     const clear = (x, z) => !world.treeClear.some((e) => Math.hypot(x - e.x, z - e.z) < e.r);
+    // dentro del bosque de los cerros protegidos (bosque.js) ya hay un árbol por celda: no van los sueltos
+    const wild = (kind) => kind === 'hill' || kind === 'osm';
     const add = (x, z, kind, maxD, rule) => {
       if (!clear(x, z)) return;
+      if (wild(kind) && world.bosque && world.bosque.has(x, z)) return;
       const st = rule || (maxD ? streetAt(x, z, maxD) : null);
       const sp = this.pick(x, z, kind, st, cache);
       const h = hash2(x, z);

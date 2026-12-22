@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { heightAt, terrainMeta, coarseDrops } from './terrain.js';
 import { NIGHT } from './fx.js';
 
+const FOREST = new THREE.Color('#355a2c');
+
 const TAIL = 1500; // metros de referencia del tramo lejano (fog.far / TAIL escala con la bruma de la hora)
 
 THREE.ShaderChunk.fog_fragment = /* glsl */ `
@@ -213,6 +215,8 @@ export class Horizon {
       nor.push(-hx / nl, (4 * S) / nl, -hz / nl);
       // cerros verdes de vegetación seca, más pelados arriba
       c.copy(G).lerp(GH, Math.min(1, Math.max(0, (y - 6) / 30))).lerp(GT, Math.min(1, Math.max(0, (y - 70) / 120)));
+      // bosque tropical de los cerros protegidos (bosque.js): verde oscuro y cerrado
+      if (this.world.bosque && this.world.bosque.has(B.minX + i * S, B.minZ + j * S)) c.copy(FOREST);
       col.push(c.r, c.g, c.b);
       return (vmap[k] = pos.length / 3 - 1);
     };
