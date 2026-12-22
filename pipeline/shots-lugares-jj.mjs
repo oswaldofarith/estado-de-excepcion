@@ -126,10 +126,16 @@ for (const size of ['pc', 'tel']) {
       if (!v) return { err: 'no está' };
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
       P.pos.x = v.pos.x + fz * (v.t.W / 2 + 1); P.pos.z = v.pos.z - fx * (v.t.W / 2 + 1);
+      window.__park = v;
       P.toggleCar();
-      window.__slot = P.vehicle && P.vehicle.parkSlot;
-      return { inCar: !!window.__slot };
+      return { started: !!(P.entering || P.vehicle) };
     }, cars[0]);
+    // subir tiene animación (unos 0.8 s de juego); con WebGL por software son 20 s o más
+    if (r.started) {
+      r.inCar = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle === window.__park, 45000);
+      await page.evaluate(() => { window.__slot = window.__gye.player.vehicle && window.__gye.player.vehicle.parkSlot; });
+      r.inCar = r.inCar && await page.evaluate(() => !!window.__slot);
+    }
     check(size, 'se sube a un carro del parqueo', r.inCar, JSON.stringify(r));
     if (r.inCar) {
       await page.waitForTimeout(600);

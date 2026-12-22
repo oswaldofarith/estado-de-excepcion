@@ -46,7 +46,8 @@ async function intoOwnCar(page, phone) {
     p.pos.x = c.pos.x - Math.sin(c.heading) * 2.2; p.pos.z = c.pos.z + Math.cos(c.heading) * 2.2;
     for (const o of g.traffic.vehicles.slice()) if (o !== c && o.driver === 'ai' && !o.metro && !o.route && !o.police && Math.hypot(o.pos.x - c.pos.x, o.pos.z - c.pos.z) < 120) g.traffic.removeVehicle(o);
   });
-  await page.waitForTimeout(600);
+  // con pocos cuadros por segundo el juego tarda en notar el carro al lado: se espera antes de tocar Subir
+  await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 20000);
   if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
   return waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000);
 }
