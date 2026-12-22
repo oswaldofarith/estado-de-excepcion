@@ -59,7 +59,24 @@ function materials() {
     g.fillStyle = '#4b5b5a'; g.beginPath(); g.moveTo(ax - r, bot); g.lineTo(ax - r, top + r); g.arc(ax, top + r, r, Math.PI, 0); g.lineTo(ax + r, bot); g.fill();
     g.fillStyle = 'rgba(255,255,255,0.15)'; g.fillRect(ax - r, top + r, r, bot - top - r);
   });
-  const glassMat = new THREE.MeshPhongMaterial({ map: glass, vertexColors: true, shininess: 90, specular: '#a9bdb8', emissive: '#ffe2a8', emissiveIntensity: 0 });
+  // de noche: algunas oficinas con luz y el resto a oscuras (16 paños × 16 pisos que se repiten)
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const lit = tex(256, 256, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    for (let fy = 0; fy < 16; fy++) {
+      let on = rnd() < 0.35;
+      for (let px = 0; px < 16; px++) {
+        if (rnd() < 0.3) on = rnd() < 0.4; // oficinas de varios paños seguidos
+        if (!on) continue;
+        const k = 0.55 + rnd() * 0.45;
+        g.fillStyle = `rgb(${Math.round(255 * k)},${Math.round(236 * k)},${Math.round(196 * k)})`;
+        g.fillRect(px * 16 + 1, fy * 16 + 2, 14, 11);
+      }
+    }
+  });
+  lit.repeat.set(1 / 8, 1 / 16);
+  const glassMat = new THREE.MeshPhongMaterial({ map: glass, vertexColors: true, shininess: 90, specular: '#a9bdb8', emissive: '#ffe2a8', emissiveMap: lit, emissiveIntensity: 0 });
   mats = {
     glass: glassMat, glassTile: [3, 3.6],
     stone: new THREE.MeshLambertMaterial({ map: stone, vertexColors: true }), stoneTile: [3.4, 3.4],
@@ -136,7 +153,7 @@ export function buildPrevisora(lm, bd) {
   g.add(own(new THREE.Mesh(cr.build(), m.crown)));
   for (const o of g.children) { o.castShadow = !lm.lowSpec; o.receiveShadow = !lm.lowSpec; }
   // de noche, la torre se enciende un poco (oficinas con luz)
-  if (!buildPrevisora.anim) { buildPrevisora.anim = true; lm.anim.push(() => { m.glass.emissiveIntensity = NIGHT.value * 0.32; }); }
+  if (!buildPrevisora.anim) { buildPrevisora.anim = true; lm.anim.push(() => { m.glass.emissiveIntensity = NIGHT.value * 0.85; }); }
   g.position.set(ob.cx, heightAt(ob.cx, ob.cz), ob.cz);
   g.rotation.y = Math.atan2(-ob.uz, ob.ux);
   return g;

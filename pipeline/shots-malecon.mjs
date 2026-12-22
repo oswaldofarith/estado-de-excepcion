@@ -34,7 +34,7 @@ const sizes = [
 const spots = [
   { key: 'reja', q: 'en=malecontomasmartinez&hora=10&lluvia=no', views: {
     // desde la vereda de la avenida, frente a la entrada de la Tomás Martínez
-    entrada: v(at(TM, 7), 1.7, at(TM, -10), 1.6),
+    entrada: v(at(TM + 22, 2), 1.7, at(TM - 4, -3), 1.6),
     // caminando por la vereda junto a la reja, mirando a lo largo de ella
     vereda: v(at(TM - 60, 2.2), 1.7, at(TM - 10, 0.6), 1.5),
     // dentro del Malecón, mirando la reja desde el lado del río
@@ -52,12 +52,13 @@ const spots = [
     previsoralejos: v([520, 140], 25, [412, 30], 55),
     entrada9: v(at(NO, 10), 1.7, at(NO, -15), 2),
     uartes: v([376, 330], 1.7, [330, 300], 10),
-    uartesesquina: v([372, 238], 2, [340, 282], 10),
+    uartesesquina: v([369, 266], 2, [347, 286], 9),
     uartesalto: v([395, 360], 70, [315, 300], 0),
   } },
   { key: 'noche', q: 'en=previsora&hora=21&lluvia=no', views: {
     previsora: v([452, 92], 1.7, [412, 30], 60),
     uartes: v([376, 330], 1.7, [330, 300], 10),
+    previsoralejos: v([520, 140], 25, [412, 30], 55),
     entrada9: v(at(NO, 10), 1.7, at(NO, -15), 2),
   } },
 ];

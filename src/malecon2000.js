@@ -9,7 +9,7 @@
 // Arte original y aproximado: la ubicación exacta de cada entrada y el dibujo del piso son una recreación.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
-import { heightAt } from './terrain.js';
+import { heightAt, hillsNear } from './terrain.js';
 import { LINE, GATES, FLOOR, HOLES } from './malecon2000-data.js';
 
 const NAVY = '#24305a', POST = '#8e9398', RED = '#c43c32';
@@ -127,8 +127,16 @@ function makeFloorMat() {
 
 // ---------- el piso: barrido en franjas de 1 m de norte a sur ----------
 // devuelve trapecios [za, zb, xa0, xa1, xb0, xb1] (bordes izquierdo y derecho arriba y abajo de la franja)
-const RINGS = [FLOOR, ...HOLES.map((h) => h.p)];
+// los jardines quedan con su césped; pero world.js no dibuja las áreas que tocan un cerro (las de junto al Santa Ana),
+// y esas se quedarían con tierra pelada: ahí también van adoquines
+let RINGS = null;
+const drawn = (p) => {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
+  return !hillsNear(x0, z0, x1, z1);
+};
 export function floorRows(z0, z1, step = 1) {
+  RINGS ||= [FLOOR, ...HOLES.map((h) => h.p).filter(drawn)];
   const out = [];
   for (let za = z0; za < z1 - 1e-6; za += step) {
     const zb = Math.min(z1, za + step), zc = (za + zb) / 2, xs = [];
