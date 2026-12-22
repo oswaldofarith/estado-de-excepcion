@@ -41,6 +41,10 @@ const spots = [
     adentro: v(at(TM - 40, -9), 1.7, at(TM - 25, 0), 1.3),
     // desde lo alto: reja, entrada y piso
     alto: v(at(TM - 5, 25), 55, at(TM, -25), 0),
+    // pruebas del piso a ras del suelo
+    adentro4: v(at(TM - 40, -9), 4, at(TM - 25, 0), 1.3),
+    adentrolejos: v(at(TM - 40, -30), 1.7, at(TM - 25, 0), 1.3),
+    adentrosinsombra: { ...v(at(TM - 40, -9), 1.7, at(TM - 25, 0), 1.3), nosh: true },
   } },
   { key: 'perla', q: 'en=perla&hora=10&lluvia=no', views: {
     perla: v([935, -560], 18, [849, -583], 25),
@@ -108,6 +112,11 @@ for (const size of sizes) {
         await page.evaluate((c) => {
           const g = window.__gye, r = g.renderer;
           window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
+          if (!!c.nosh === r.shadowMap.enabled || c.nosh) {
+            if (c.nosh) { window.__sh = window.__sh ?? r.shadowMap.enabled; r.shadowMap.enabled = false; }
+            else if (window.__sh !== undefined) { r.shadowMap.enabled = window.__sh; delete window.__sh; }
+            g.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
+          }
           r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(c.from[0], c.y, c.from[1]); cam.lookAt(c.to[0], c.ty, c.to[1]); } orig(sc, cam); };
         }, c);
         await page.waitForTimeout(3500);
