@@ -32,6 +32,13 @@ const toastState = (page) => page.evaluate(() => {
   };
 });
 
+// toca el nombre: en el teléfono, con el dedo en el borde izquierdo del nombre (la parte que queda sobre el joystick)
+async function touchName(page, size) {
+  if (!size.hasTouch) return page.click('#toast b.lugar');
+  const r = await page.evaluate(() => { const b = document.querySelector('#toast b.lugar').getBoundingClientRect(); return { x: b.left + 10, y: b.top + b.height / 2 }; });
+  await page.touchscreen.tap(r.x, r.y);
+}
+
 for (const size of sizes) {
   const ctx = await browser.newContext(size);
   const page = await ctx.newPage();
@@ -55,16 +62,14 @@ for (const size of sizes) {
     check(`${size.name}: el nombre se puede tocar en todo su ancho`, a.hit.length === 2 && a.hit.every(Boolean), JSON.stringify(a.hit));
     await shot(page, `${out}/${size.name}-1-solo-nombre.png`);
     await page.evaluate(() => { window.__gye.cityMap.hud.toastTimer = 4; }); // abrirla le da tiempo para leer
-    if (size.hasTouch) await page.tap('#toast b.lugar');
-    else await page.click('#toast b.lugar');
+    await touchName(page, size);
     await page.waitForTimeout(400);
     const b = await toastState(page);
     check(`${size.name}: al tocar el nombre se abre la descripción`, b.shown && b.open && b.descShown, `«${b.visible.slice(0, 160)}»`);
     check(`${size.name}: queda tiempo para leerla`, b.timer >= 5 + b.descLen / 15 - 1, `${b.timer.toFixed(1)} s`);
     await shot(page, `${out}/${size.name}-2-con-descripcion.png`);
     await page.evaluate(() => { window.__gye.cityMap.hud.toastTimer = 30; });
-    if (size.hasTouch) await page.tap('#toast b.lugar');
-    else await page.click('#toast b.lugar');
+    await touchName(page, size);
     await page.waitForTimeout(400);
     const c = await toastState(page);
     check(`${size.name}: al tocarlo otra vez se cierra y se va al ratito`, !c.open && !c.descShown && c.timer <= 3, `${c.timer.toFixed(1)} s`);
