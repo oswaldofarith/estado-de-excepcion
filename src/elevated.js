@@ -7,6 +7,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat, poolMat } from './fx.js';
 import { patchWet } from './lluvia.js';
+import { patchSurface } from './superficies.js';
 import { patchLamps } from './noche.js';
 
 const POOL_Q = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; })();
@@ -283,6 +284,7 @@ export class Elevated {
     add(bulbs, glowMat);
     const pm = add(pools, poolMat);
     if (pm) pm.renderOrder = 2;
+    patchSurface(road, 'road'); // mismo grano y manchas que el asfalto de abajo (superficies.js)
     patchWet(road, false, 0.3); // la calzada del paso elevado también se moja (lluvia.js)
     patchLamps(road); // y recibe la luz de sus postes en el piso (noche.js)
     add(tDeck, road, XRAY);

@@ -14,6 +14,7 @@ import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
+import { patchSurface, setSurfaceOrigin } from './superficies.js';
 
 const DATA = './data/';
 const COL = {
@@ -176,6 +177,9 @@ export class World {
       water: makeWaterMaterial(this), // oleaje y reflejos (water.js)
       tree: new THREE.MeshLambertMaterial({ vertexColors: true }),
     };
+    // textura del suelo: grano, manchas y grietas del asfalto; losas, concreto, tierra y césped (superficies.js)
+    patchSurface(this.mat.road, 'road');
+    patchSurface(this.mat.flat, 'flat');
     this.mangroveGeos = makeMangroveGeos();
     // árboles de la ciudad: 13 especies con instancias y viento (trees.js)
     this.forest = new Forest(scene, { lowSpec: opts.lowSpec });
@@ -199,7 +203,7 @@ export class World {
     this.buildBackdrop();
     // suelo infinito de fondo
     const B = this.bounds;
-    const far = new THREE.Mesh(new THREE.PlaneGeometry(B.maxX - B.minX + 6000, B.maxZ - B.minZ + 6000, 96, 96), new THREE.MeshLambertMaterial({ color: COL.ground, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 }));
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(B.maxX - B.minX + 6000, B.maxZ - B.minZ + 6000, 96, 96), patchSurface(new THREE.MeshLambertMaterial({ color: COL.ground, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 8 })));
     // el suelo de fondo va en cuadros (dos triángulos de 40 km pierden precisión con la cámara a ras del piso)
     // y empujado hacia atrás, para que no le gane a lo que está encima
     far.rotation.x = -Math.PI / 2;
@@ -220,7 +224,7 @@ export class World {
       if (!g) groups.set(k, (g = { tiles: [], i0: Math.floor(i / G) * G, j0: Math.floor(j / G) * G }));
       g.tiles.push([i, j]);
     });
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
+    const mat = patchSurface(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }));
     const c = new THREE.Color();
     // dentro del mapa, al pie de los cerros, la malla de 20 m quedaría encima del suelo de los cuadros: se baja
     // lo justo (terrain.js). Las claves son del vértice en toda la ciudad, para que los mosaicos vecinos coincidan.
@@ -513,6 +517,7 @@ export class World {
   }
 
   update(px, pz) {
+    setSurfaceOrigin(px, pz);
     const C = this.C;
     const R = this.radius;
     const want = new Set();
