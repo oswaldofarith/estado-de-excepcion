@@ -17,19 +17,16 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // cielo nublado (lo normal en Guayaquil), medio nublado y despejado, de día, de tarde y de noche
-  { key: 'arriba-nublado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=nublado', tel: true },
-  { key: 'arriba-despejado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=despejado' },
-  { key: 'baja-nublado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=nublado&vista=baja', tel: true },
-  { key: 'baja-medio-tarde', q: 'en=seminario&hora=17.3&lluvia=no&cielo=medio&vista=baja', tel: true },
-  { key: 'baja-despejado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=despejado&vista=baja' },
-  { key: 'baja-nublado-noche', q: 'en=seminario&hora=21&lluvia=no&cielo=nublado&vista=baja', tel: true },
-  // sin forzar el cielo: como empieza una partida (16:30)
-  { key: 'baja-inicio', q: 'en=seminario&hora=16.5&lluvia=no&vista=baja' },
-  // vista baja: el personaje en el charco de luz de un poste (los pies no se tapan) y la luna sin nubes
-  { key: 'baja-poste-seco', q: 'en=seminario&hora=21&lluvia=no&vista=baja', lamp: true },
-  { key: 'baja-luna', q: 'en=seminario&hora=19.3&lluvia=no&cielo=despejado&vista=baja', moon: true },
-  { key: 'bares-noche-mojado', q: 'en=-287,-314&hora=21&lluvia=mojado' },
+  // noches más claras: el personaje se ve, calles y árboles se leen de lejos; con cielo nublado y despejado
+  { key: 'baja-noche-nublado', q: 'en=seminario&hora=21&lluvia=no&cielo=nublado&vista=baja', tel: true },
+  { key: 'baja-noche-despejado', q: 'en=seminario&hora=22&lluvia=no&cielo=despejado&vista=baja', tel: true },
+  { key: 'baja-noche-calle', q: 'en=-287,-314&hora=21&lluvia=no&vista=baja', tel: true },
+  { key: 'baja-noche-poste', q: 'en=seminario&hora=21&lluvia=no&vista=baja', lamp: true },
+  { key: 'baja-noche-mojado', q: 'en=seminario&hora=21&lluvia=mojado&vista=baja' },
+  { key: 'arriba-noche', q: 'en=seminario&hora=21&lluvia=no', tel: true },
+  { key: 'arriba-madrugada', q: 'en=-287,-314&hora=3&lluvia=no' },
+  { key: 'baja-hora-azul', q: 'en=seminario&hora=19.2&lluvia=no&vista=baja' },
+  { key: 'puente-5-de-junio', q: 'en=-1700,-640&hora=21&lluvia=no' },
 ];
 
 for (const size of sizes) {

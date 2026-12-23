@@ -367,6 +367,35 @@ function lampsOf(o, strength) {
   return out;
 }
 
+// El personaje de noche: una luz suave de relleno y un contorno azul claro (como la luz que rebota en la
+// ciudad) para que nunca se pierda en lo oscuro. Solo toca su material; no agrega luces a la escena.
+const HERO_N = { value: 0 };
+export function patchHeroNight(root) {
+  if (!root) return;
+  root.traverse((o) => {
+    const m = o.isMesh && o.material;
+    if (!m || m.__gyeHeroN || Array.isArray(m) || !(m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshStandardMaterial)) return;
+    m.__gyeHeroN = true;
+    const prev = m.onBeforeCompile;
+    const prevKey = m.customProgramCacheKey.bind(m);
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r);
+      if (!sh.fragmentShader.includes('#include <opaque_fragment>')) return;
+      sh.uniforms.uHeroNight = HERO_N;
+      sh.fragmentShader = 'uniform float uHeroNight;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+if (uHeroNight > 0.01) {
+  vec3 hv = normalize(vViewPosition);
+  float hr = 1.0 - clamp(dot(normalize(normal), hv), 0.0, 1.0);
+  hr = pow(hr, 2.2);
+  outgoingLight += (diffuseColor.rgb * vec3(0.62, 0.72, 0.8) * 0.32 + vec3(0.5, 0.68, 0.82) * hr * 0.38) * uHeroNight;
+}
+#include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => prevKey() + '|gye-hero-night-1';
+    m.needsUpdate = true;
+  });
+}
+
 export class Noche {
   constructor(scene, world, { tier = 1, camera = null } = {}) {
     this.scene = scene; this.world = world; this.tier = tier; this.camera = camera;
@@ -728,6 +757,7 @@ export class Noche {
     this.tubeMat.opacity = n * 0.95;
     this.groundMat.visible = this.wallMat.visible = this.tubeMat.visible = this.streakMat.visible = on;
     for (const m of floodMats) m.visible = on;
+    HERO_N.value = n;
     this.updateLamps(dt, on);
     this.pruneT = (this.pruneT || 0) - dt;
     if (this.pruneT <= 0) { this.pruneT = 5; pruneFlood(this.scene); }

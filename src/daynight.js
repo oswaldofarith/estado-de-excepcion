@@ -8,9 +8,11 @@ export const SECONDS_PER_HOUR = 30;
 
 // [hora, horizonte (neblina), color del sol, intensidad del sol, cielo del hemisferio, suelo, intensidad hemisferio, bruma 0–1, cenit]
 // El atardecer guayaquileño: dorado desde las 4:45, naranja y rosado hacia las 6, luego la hora azul.
+// La noche no es negra: luz azul verdosa pareja (la ciudad alumbra las nubes) para que calles, árboles,
+// edificios y el personaje se lean de lejos; los faroles ponen el contraste cálido.
 const KEYS = [
-  [0, '#0b1730', '#8fa6e6', 0.3, '#34497a', '#15161f', 0.56, 0.3, '#050b1c'],
-  [5.2, '#0e1c3a', '#8fa6e6', 0.3, '#3a4e80', '#181922', 0.58, 0.35, '#07102a'],
+  [0, '#1a2b3e', '#a6c2dc', 0.5, '#6a8aa8', '#2b353f', 0.98, 0.3, '#0b1a2c'],
+  [5.2, '#1c2d42', '#a6c2dc', 0.5, '#6c8aaa', '#2c3540', 1.0, 0.35, '#0c1a2e'],
   [5.85, '#4c4f7a', '#ffb27a', 0.42, '#7f84ad', '#43392f', 0.74, 0.9, '#2a3466'],
   [6.45, '#f0a888', '#ffbe85', 0.95, '#efc4a8', '#7e6f58', 0.96, 0.85, '#7d9cc8'],
   [7.5, '#b9d2e3', '#fff0d6', 1.7, '#d6ecff', '#8c8169', 1.2, 0.4, '#6fa6d6'],
@@ -20,9 +22,9 @@ const KEYS = [
   [17.6, '#e9b18c', '#ffb871', 1.55, '#b9b6d8', '#6f6058', 1.02, 0.6, '#8a90b8'],
   [18.15, '#d88a80', '#ff8a5c', 0.95, '#9c8fb8', '#4e4450', 0.9, 0.8, '#6a6aa0'],
   [18.6, '#6d5b8c', '#ff9a6a', 0.48, '#7d78a6', '#2f2a35', 0.76, 0.72, '#33407a'],
-  [19.2, '#29315c', '#8fa6e6', 0.3, '#4b578a', '#1f1e28', 0.62, 0.45, '#121c42'],
-  [20, '#101c3a', '#8fa6e6', 0.3, '#3a4e80', '#181922', 0.58, 0.32, '#081129'],
-  [24, '#0b1730', '#8fa6e6', 0.3, '#34497a', '#15161f', 0.56, 0.3, '#050b1c'],
+  [19.2, '#2b3a5e', '#a2bce0', 0.45, '#6a80aa', '#2a2f3a', 0.95, 0.45, '#13204a'],
+  [20, '#1b2c40', '#a6c2dc', 0.5, '#6a8aa8', '#2b353f', 0.98, 0.32, '#0b1a2e'],
+  [24, '#1a2b3e', '#a6c2dc', 0.5, '#6a8aa8', '#2b353f', 0.98, 0.3, '#0b1a2c'],
 ].map(([h, sky, sun, si, hs, hg, hi, haze, zen]) => ({ h, sky: new THREE.Color(sky), sun: new THREE.Color(sun), si, hs: new THREE.Color(hs), hg: new THREE.Color(hg), hi, haze, zen: new THREE.Color(zen) }));
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

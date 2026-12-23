@@ -133,11 +133,11 @@ function makeDrops(n) {
 }
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const GRAY_DAY = new THREE.Color('#8f98a0'), GRAY_NIGHT = new THREE.Color('#161b24'), GRAY = new THREE.Color();
+const GRAY_DAY = new THREE.Color('#8f98a0'), GRAY_NIGHT = new THREE.Color('#1e2a36'), GRAY = new THREE.Color();
 const SUN_GRAY = new THREE.Color('#c8ccd0'), HEMI_GRAY = new THREE.Color('#a9b2ba'), WHITE = new THREE.Color('#dfe6ff');
 const _f = new THREE.Vector3();
 // cielo nublado sin lluvia: gris claro y parejo (más claro que el de aguacero), luz difusa
-const OVC_DAY = new THREE.Color('#bcc3c9'), OVC_NIGHT = new THREE.Color('#25232a'), OVC = new THREE.Color();
+const OVC_DAY = new THREE.Color('#bcc3c9'), OVC_NIGHT = new THREE.Color('#2a3846'), OVC = new THREE.Color();
 const OVC_SUN = new THREE.Color('#e6e4de'), OVC_HEMI = new THREE.Color('#cdd3d8');
 const SLOT_H = 3; // horas del juego que dura cada tramo de nubes
 const seeded = (seed) => {
@@ -280,7 +280,7 @@ export class Lluvia {
       look.sun.intensity *= 1 - 0.5 * cv;
       look.sun.color.lerp(OVC_SUN, 0.55 * cv);
       daynight.hemi.color.lerp(OVC_HEMI, 0.45 * cv);
-      daynight.hemi.intensity *= 1 + 0.16 * cv * (1 - n);
+      daynight.hemi.intensity *= 1 + 0.16 * cv * (1 - n) + 0.12 * cv * n; // de noche las nubes devuelven la luz de la ciudad
     }
     // cielo cargado: gris, sin sol directo, neblina más cerca
     const ov = this.over;

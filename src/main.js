@@ -33,7 +33,7 @@ import { randomEdgeAround, nearestEdge, edgesNear, distToEdge } from './graph.js
 import { Look, patchTree } from './look.js';
 import { Barrio } from './barrio.js';
 import { Lluvia } from './lluvia.js';
-import { Noche } from './noche.js';
+import { Noche, patchHeroNight } from './noche.js';
 import { Cangrejales } from './cangrejales.js';
 import { Parked } from './parked.js';
 import { Wallet, money$, round2 } from './economy.js';
@@ -263,6 +263,7 @@ async function boot() {
     }
   }
   player = new Player(scene, world, traffic, spawn.x, spawn.z);
+  patchHeroNight(player.mesh); // de noche el personaje lleva una luz suave de contorno (noche.js)
   if (face) player.heading = Math.atan2(face.z - spawn.z, face.x - spawn.x);
   if (resume) {
     player.heading = saved.player.heading;
