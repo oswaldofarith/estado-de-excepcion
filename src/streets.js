@@ -150,12 +150,21 @@ function normals(pts) {
   return out;
 }
 // banda plana entre dos desplazamientos laterales (o0, o1) a la altura y
-function band(b, pts, nrm, o0, o1, y, col, hfn) {
+// slab: la banda es una acera de losas; la uv lleva los metros desde el borde (u, desde 8) y a lo largo (v),
+// y superficies.js dibuja con eso las juntas siguiendo la calle
+function band(b, pts, nrm, o0, o1, y, col, hfn, slab = false) {
   const hi = Math.max(o0, o1), lo = Math.min(o0, o1);
   const base = b.count;
+  let dist = 0;
   for (let i = 0; i < pts.length; i++) {
     const [x, z] = pts[i], [nx, nz] = nrm[i];
     const lx = x + nx * hi, lz = z + nz * hi, rx = x + nx * lo, rz = z + nz * lo;
+    if (slab) {
+      if (i) dist += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
+      b.vert(lx, (hfn ? hfn(lx, lz) : 0) + y, lz, 0, 1, 0, col, 8 + hi - lo, dist);
+      b.vert(rx, (hfn ? hfn(rx, rz) : 0) + y, rz, 0, 1, 0, col, 8, dist);
+      continue;
+    }
     b.vert(lx, (hfn ? hfn(lx, lz) : 0) + y, lz, 0, 1, 0, col);
     b.vert(rx, (hfn ? hfn(rx, rz) : 0) + y, rz, 0, 1, 0, col);
   }
@@ -318,7 +327,7 @@ export function addStreetDetail(roads, ctx) {
               // la cuneta es la propia calzada; la cara del bordillo baja hasta ella (sin capas casi a la misma altura)
               face(flat, sp, nrm, s * (hw + 0.02), 0.06, Y_LIP, -s, C.face, hfn);
               band(flat, sp, nrm, s * (hw + 0.02), s * (hw + 0.26), Y_LIP, C.lip, hfn);
-              band(flat, sp, nrm, s * (hw + 0.26), s * (hw + WALK), Y_WALK, walkCol, hfn);
+              band(flat, sp, nrm, s * (hw + 0.26), s * (hw + WALK), Y_WALK, walkCol, hfn, true);
             }
             i = j + 1;
           }

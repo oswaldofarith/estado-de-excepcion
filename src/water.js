@@ -124,6 +124,44 @@ export function makeWaterMaterial(world) {
   return m;
 }
 
+// ---------- piscinas y fuentes: agua clara sobre fondo de baldosa, con la red de luz que el sol dibuja en el fondo ----------
+// Material aparte y barato (sin el oleaje ni las nubes del río). La uv trae los metros a lo largo y a lo ancho de la
+// piscina (world.js), para que las baldosas queden derechas con sus bordes.
+export function makePoolMaterial() {
+  const m = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, WATER);
+    sh.vertexShader = 'varying vec2 vPool;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvPool = uv;');
+    sh.fragmentShader = 'uniform float uWTime;\nuniform vec3 uWHor;\nuniform float uWNight;\nvarying vec2 vPool;\n' + NOISE + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    float t = uWTime;
+    // el agua se mueve apenas y tuerce lo que se ve del fondo
+    vec2 q = vPool + 0.045 * vec2(sin(vPool.y * 2.3 + t * 1.7) + sin(vPool.x * 1.1 - t * 1.2), sin(vPool.x * 2.6 - t * 1.5) + sin(vPool.y * 1.3 + t * 1.1));
+    // juntas de las baldosas (0,5 m); a lo lejos se apagan solas
+    vec2 gd = (0.5 - abs(fract(q * 2.0) - 0.5)) * 0.5;
+    float fw = max(fwidth(q.x) + fwidth(q.y), 0.001);
+    float line = (1.0 - smoothstep(0.012, 0.012 + fw, min(gd.x, gd.y))) * clamp(0.07 / fw, 0.0, 1.0);
+    // red de luz del sol en el fondo
+    float c1 = wNoise(q * 1.5 + vec2(t * 0.33, t * 0.21)), c2 = wNoise(q * 2.6 + vec2(5.2 - t * 0.27, t * 0.3));
+    float ca = pow(1.0 - abs(c1 + c2 - 1.0), 7.0) * (1.0 - uWNight);
+    vec3 pc = vec3(0.075, 0.47, 0.62) * (0.92 + 0.16 * wNoise(q * 0.35));
+    pc *= 1.0 - 0.3 * line;
+    pc += vec3(0.30, 0.42, 0.40) * ca * 0.42;
+    diffuseColor.rgb *= pc;
+  }`)
+      .replace('#include <opaque_fragment>', `
+  {
+    // algo de cielo en el agua cuando se mira rasante
+    float pf = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 4.0);
+    outgoingLight = mix(outgoingLight, uWHor * (1.0 - 0.8 * uWNight), 0.05 + 0.6 * pf);
+  }
+  #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'gye-pool-1';
+  return m;
+}
+
 // ---------- orilla: espuma que llega en franjas y agua baja lodosa junto al manglar ----------
 function makeShoreMaterial() {
   const m = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
