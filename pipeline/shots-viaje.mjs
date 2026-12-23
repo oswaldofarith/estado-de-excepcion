@@ -28,6 +28,11 @@ async function openMap(page, phone) {
   if (phone) await page.tap('#btn-map'); else await page.keyboard.press('KeyM');
   await waitFor(page, () => !document.getElementById('map').classList.contains('hidden'), null, 5000);
   await waitFor(page, () => !!(window.__gye.cityMap && window.__gye.cityMap.data), null, 60000);
+  // guarda los avisos que salen (un mensaje del teléfono puede tapar el de la llegada antes de leerlo)
+  await page.evaluate(() => {
+    const h = window.__gye.cityMap.hud;
+    if (!h.__toasts) { h.__toasts = []; const t = h.toast.bind(h); h.toast = (m, ...r) => { h.__toasts.push(String(m).replace(/<[^>]+>/g, ' ')); return t(m, ...r); }; }
+  });
 }
 // centra el mapa en (x, z) con un acercamiento de barrio
 async function centerOn(page, x, z) {
@@ -35,11 +40,6 @@ async function centerOn(page, x, z) {
   await page.waitForTimeout(400);
 }
 async function waitTrip(page, from, ms = 180000) {
-  // guarda los avisos que salen (un mensaje del teléfono puede tapar el de la llegada antes de leerlo)
-  await page.evaluate(() => {
-    const h = window.__gye.cityMap.hud;
-    if (!h.__toasts) { h.__toasts = []; const t = h.toast.bind(h); h.toast = (m, ...r) => { h.__toasts.push(String(m).replace(/<[^>]+>/g, ' ')); return t(m, ...r); }; }
-  });
   const t0 = Date.now();
   await page.waitForTimeout(300);
   const ok = await waitFor(page, (f) => {
