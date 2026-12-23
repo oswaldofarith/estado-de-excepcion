@@ -422,7 +422,10 @@ async function run(size, phone) {
   const want = Math.max(1, Math.min(3, n0));
   await waitFor(page, (w) => window.__gye.traffic.peds.length >= w, want, 25000);
   const nBack = await page.evaluate(() => window.__gye.traffic.peds.length), pa2 = ((await stored(page)).freq || {})['ped:*'];
-  check(size, 'con «Todo normal» la gente vuelve a caminar', !pa2 && nBack >= want, `${nBack} (antes ${n0})`);
+  const why = await page.evaluate(() => { const g = window.__gye, t = g.traffic, d = t.density(); return { h: +g.daynight.hour.toFixed(3), scale: +t.scale.toFixed(2), max: t.maxPeds, ped: d.ped, veh: !!g.player.vehicle, x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z), open: [...document.querySelectorAll('[role=dialog]:not(.hidden),[role=alertdialog]:not(.hidden)')].map((e) => e.id) }; });
+  await page.waitForTimeout(1500);
+  const h2 = await page.evaluate(() => +window.__gye.daynight.hour.toFixed(3));
+  check(size, 'con «Todo normal» la gente vuelve a caminar', !pa2 && nBack >= want, `${nBack} (antes ${n0}) ${JSON.stringify(pa2)} ${JSON.stringify(why)} hora luego ${h2}`);
   await page.evaluate(() => window.__gye.admin.open());
   await page.waitForTimeout(500);
 
