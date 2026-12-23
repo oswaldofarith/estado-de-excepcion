@@ -51,7 +51,7 @@ const state = (page) => page.evaluate(() => {
     car: c && { x: c.pos.x, z: c.pos.z, lift: c.lift || 0, blocked: g.world.blocked(c.pos.x, c.pos.z) },
     pBlocked: g.world.blocked(p.pos.x, p.pos.z),
     d: c ? Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z) : -1,
-    toast: (document.querySelector('#toast') || document.body).textContent.slice(0, 200),
+    toast: (document.querySelector('#toast') || document.body).textContent.slice(0, 200) + ' ' + ((g.cityMap && g.cityMap.hud && g.cityMap.hud.arriveNote) || ''),
     street: (document.getElementById('street') || {}).textContent || '',
     saved: raw && raw.player && { x: raw.player.x, z: raw.player.z, car: raw.car && { x: raw.car.x, z: raw.car.z } },
   };
