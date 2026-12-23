@@ -34,6 +34,7 @@ import { Penas } from './penas.js';
 import { Multicomercio } from './multicomercio.js';
 import { SanAgustin } from './sanagustin.js';
 import { Centenario } from './centenario.js';
+import { CentenarioReja } from './centenarioreja.js';
 import { Seminario } from './seminario.js';
 import { Aurora } from './aurora.js';
 import { LaJoya } from './lajoya.js';
@@ -347,6 +348,8 @@ export class North {
     // la Iglesia y la Unidad Educativa San Agustín, en Pedro Moncayo entre Urdaneta y Padre Solano (sanagustin.js)
     this.sanagustin = new SanAgustin(this, { sign, put, ccw });
     this.centenario = new Centenario(this, { sign, put, ccw });
+    // la reja del parque, como la del Malecón, con una entrada al centro de cada lado (centenarioreja.js)
+    this.centenarioReja = new CentenarioReja(this);
     // la Catedral, el Parque Seminario con el monumento a Bolívar y el Unipark Hotel (seminario.js)
     this.seminario = new Seminario(this, { sign, put, ccw });
     // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, sus muros, portadas y garitas (aurora.js)

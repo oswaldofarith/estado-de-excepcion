@@ -9,6 +9,7 @@
 // de Pedro Moncayo, Hermes con su sombrero alado en la de Víctor Manuel Rendón y las Artes Aplicadas (la ninfa de la
 // rueda de la industria y el ovillo de las hilanderas) en la de José Vélez. También la plaza redonda, el paseo de la
 // 9 de Octubre y el de la 6 de Marzo, los faroles, las bancas, los parterres de flores y la Fuente de los Leones.
+// La reja que lo cierra, con una entrada al centro de cada lado, está en centenarioreja.js.
 // El anillo de la plaza, los caminos, la fuente y el lugar de cada estatua salen de OpenStreetMap (los nodos de las
 // estatuas; en el mapa, Cronos figura como «Poséidon» con la descripción de Cronos). Como en north.js, se arma al
 // acercarse y se libera al alejarse.
@@ -88,7 +89,7 @@ export class Centenario {
     for (const [k, s] of Object.entries(SITES)) north.solid(h.ccw(rectF(s.u, s.v, PED[k][0], PED[k][1], faceRot(s.face))));
     north.solid(h.ccw(ring(FUENTE.u, FUENTE.v, FUENTE.r + 0.3, 16)));
     const info = (key, name, desc, u, v, r, extra = {}) => { const [x, z] = P(u, v); lm.info.push({ key, name, desc, r, x, z, ...extra }); };
-    info('centenario', 'Parque Centenario', 'El parque de la Av. 9 de Octubre entre Lorenzo de Garaycoa y Pedro Moncayo: la plaza redonda con la Columna de los Próceres, el paseo de la 9 de Octubre, los faroles, la Fuente de los Leones y las estatuas de bronce en los accesos.', 0, 0, 110, { short: 'Parque Centenario', big: true });
+    info('centenario', 'Parque Centenario', 'El parque de la Av. 9 de Octubre entre Lorenzo de Garaycoa y Pedro Moncayo: la plaza redonda con la Columna de los Próceres, el paseo de la 9 de Octubre, los faroles, la Fuente de los Leones y las estatuas de bronce en los accesos. Lo cierra una reja azul como la del Malecón, con una entrada al centro de cada lado: Lorenzo de Garaycoa, Pedro Moncayo, Víctor Manuel Rendón y José Vélez.', 0, 0, 110, { short: 'Parque Centenario', big: true });
     info('aurigas', 'Los Aurigas', 'Dos caballos briosos con sus aurigas, a los lados de la entrada por la 9 de Octubre y Lorenzo de Garaycoa: las pasiones que el espíritu humano debe dominar (Juan Rovira).', 78, 4, 16, { short: 'Los Aurigas' });
     info('cronos', 'Cronos', 'En la entrada de la 9 de Octubre y Pedro Moncayo: agita en sus manos la serpiente de los deseos contra la piedra bruta de su destino (Juan Rovira).', SITES.cronos.u, SITES.cronos.v, 10, { short: 'Cronos' });
     info('hermes', 'Hermes', 'En la entrada de Víctor Manuel Rendón: el dios de la inteligencia, con las dos alas sobre la cabeza que simbolizan el vuelo del pensamiento (José Homs).', SITES.hermes.u, SITES.hermes.v, 10, { short: 'Hermes' });

@@ -11,56 +11,19 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { LINE, GATES, FLOOR, HOLES } from './malecon2000-data.js';
+import { tramos, puntoEn, cortaPaso, sumaCorte } from './reja.js';
 
 const NAVY = '#24305a', POST = '#8e9398', RED = '#c43c32';
 const H = 2.45, CROWN = 0.6, LEAN = 0.42; // alto del paño, largo de la corona y cuánto se inclina hacia la calle
 
 // ---------- la línea de la reja ----------
-// pieces: [ax, az, bx, bz, s0, s1, ox, oz] — tramos con reja (fuera de las entradas); (ox, oz) apunta a la calle
-export const PIECES = [];
-{
-  const inGate = (s) => GATES.find((g) => Math.abs(s - g.s) < g.w / 2);
-  for (let i = 0; i < LINE.length - 1; i++) {
-    const [ax, az, sa] = LINE[i], [bx, bz, sb] = LINE[i + 1];
-    const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
-    // cortes del tramo en los bordes de las entradas
-    const cuts = [sa, sb];
-    for (const g of GATES) for (const e of [g.s - g.w / 2, g.s + g.w / 2]) if (e > sa && e < sb) cuts.push(e);
-    cuts.sort((a, b) => a - b);
-    for (let k = 0; k < cuts.length - 1; k++) {
-      const s0 = cuts[k], s1 = cuts[k + 1];
-      if (s1 - s0 < 0.2 || inGate((s0 + s1) / 2)) continue;
-      const t0 = ((s0 - sa) / (sb - sa)) * L, t1 = ((s1 - sa) / (sb - sa)) * L;
-      // la calle queda a la izquierda del sentido norte de la avenida
-      PIECES.push([ax + dx * t0, az + dz * t0, ax + dx * t1, az + dz * t1, s0, s1, dz, -dx]);
-    }
-  }
-}
+// pieces: [ax, az, bx, bz, s0, s1, ox, oz] — tramos con reja (fuera de las entradas); (ox, oz) apunta a la calle,
+// que queda a la izquierda del sentido norte de la avenida (reja.js)
+export const PIECES = tramos(LINE, GATES);
 // un punto de la línea por su s
-function at(s) {
-  for (let i = 0; i < LINE.length - 1; i++) {
-    const [ax, az, sa] = LINE[i], [bx, bz, sb] = LINE[i + 1];
-    if (s <= sb || i === LINE.length - 2) { const t = Math.max(0, Math.min(1, (s - sa) / (sb - sa))); return [ax + (bx - ax) * t, az + (bz - az) * t, bx - ax, bz - az]; }
-  }
-}
+const at = (s) => puntoEn(LINE, s);
 // ¿el segmento (x0, z0)–(x1, z1) atraviesa la reja? (para que los peatones no la crucen)
-function cross(ax, az, bx, bz, cx, cz, dx, dz) {
-  const r = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
-  if (!r) return false;
-  const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / r, u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / r;
-  return t >= 0 && t <= 1 && u >= 0 && u <= 1;
-}
-let BOX = null;
-export function walkCut(x0, z0, x1, z1) {
-  if (!BOX) { BOX = [Infinity, Infinity, -Infinity, -Infinity]; for (const [x, z] of LINE) { BOX[0] = Math.min(BOX[0], x); BOX[1] = Math.min(BOX[1], z); BOX[2] = Math.max(BOX[2], x); BOX[3] = Math.max(BOX[3], z); } }
-  if (Math.max(x0, x1) < BOX[0] || Math.min(x0, x1) > BOX[2] || Math.max(z0, z1) < BOX[1] || Math.min(z0, z1) > BOX[3]) return false;
-  for (const p of PIECES) {
-    if (Math.max(x0, x1) < Math.min(p[0], p[2]) || Math.min(x0, x1) > Math.max(p[0], p[2])) continue;
-    if (Math.max(z0, z1) < Math.min(p[1], p[3]) || Math.min(z0, z1) > Math.max(p[1], p[3])) continue;
-    if (cross(x0, z0, x1, z1, p[0], p[1], p[2], p[3])) return true;
-  }
-  return false;
-}
+export const walkCut = cortaPaso(PIECES);
 
 // ---------- texturas ----------
 const PER = 0.6; // metros que cubre la textura de la reja a lo ancho (cuatro platinas)
@@ -167,12 +130,72 @@ export function floorRows(z0, z1, step = 1, grass = false) {
   return out;
 }
 
+// ---------- la reja, dibujada ----------
+// el pedazo de reja entre s0 y s1 de una línea ya cortada en tramos (reja.js): paños de platinas con su corona
+// inclinada hacia la calle, postes grises con base roja y, en los bordes de cada entrada, un pilar más grueso con su
+// remate. La usan el Malecón 2000 y el Parque Centenario (centenarioreja.js), que lleva la misma reja.
+export function rejaTramo(north, pieces, gates, s0, s1) {
+  const g = new THREE.Group(), b = new Builder(), bp = new Builder();
+  const white = new THREE.Color('#ffffff');
+  const lowSpec = north.lowSpec;
+  for (const p of pieces) {
+    const a = Math.max(s0, p[4]), c = Math.min(s1, p[5]);
+    if (c - a < 0.1) continue;
+    const L = Math.hypot(p[2] - p[0], p[3] - p[1]), f0 = (a - p[4]) / (p[5] - p[4]), f1 = (c - p[4]) / (p[5] - p[4]);
+    const x0 = p[0] + (p[2] - p[0]) * f0, z0 = p[1] + (p[3] - p[1]) * f0, x1 = p[0] + (p[2] - p[0]) * f1, z1 = p[1] + (p[3] - p[1]) * f1;
+    const ox = p[6], oz = p[7];
+    // paño y corona en tramos de unos 3 m (siguen el terreno)
+    const n = Math.max(1, Math.round((c - a) / 2.6));
+    const yy = (x, z) => heightAt(x, z);
+    const TOT = H + CROWN, vTop = H / TOT;
+    for (let k = 0; k < n; k++) {
+      const t0 = k / n, t1 = (k + 1) / n;
+      const xa = x0 + (x1 - x0) * t0, za = z0 + (z1 - z0) * t0, xb = x0 + (x1 - x0) * t1, zb = z0 + (z1 - z0) * t1;
+      const ua = (a + (c - a) * t0) / PER, ub = (a + (c - a) * t1) / PER;
+      const ya = yy(xa, za), yb = yy(xb, zb);
+      const base = b.count;
+      b.vert(xa, ya + 0.05, za, ox, 0, oz, white, ua, 0.02);
+      b.vert(xb, yb + 0.05, zb, ox, 0, oz, white, ub, 0.02);
+      b.vert(xb, yb + H, zb, ox, 0, oz, white, ub, vTop);
+      b.vert(xa, ya + H, za, ox, 0, oz, white, ua, vTop);
+      b.vert(xb + ox * LEAN, yb + H + CROWN * 0.84, zb + oz * LEAN, ox, 0.5, oz, white, ub, 1);
+      b.vert(xa + ox * LEAN, ya + H + CROWN * 0.84, za + oz * LEAN, ox, 0.5, oz, white, ua, 1);
+      b.quad(base, base + 1, base + 2, base + 3);
+      b.quad(base + 3, base + 2, base + 4, base + 5);
+    }
+    // postes grises con base roja, cada ~2.6 m, y uno al final de cada tramo
+    const ry = Math.atan2(-(z1 - z0), x1 - x0);
+    for (let k = 0; k <= n; k++) {
+      if (lowSpec && k % 2 && k !== n) continue;
+      const t = k / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = yy(x, z);
+      const end = (k === 0 && Math.abs(a - p[4]) < 0.01) || (k === n && Math.abs(c - p[5]) < 0.01);
+      const s = a + (c - a) * t, gate = gates.some((q) => Math.abs(Math.abs(s - q.s) - q.w / 2) < 0.3);
+      if (gate) {
+        // pilar de la entrada: más grueso y alto, con remate
+        bp.addGeometry(PRIM.box, M(x, y + 0.35, z, 0.75, 0.7, 0.75, ry), RED);
+        bp.addGeometry(PRIM.box, M(x, y + 1.95, z, 0.5, 2.5, 0.5, ry), POST);
+        bp.addGeometry(PRIM.box, M(x, y + 3.3, z, 0.62, 0.2, 0.62, ry), '#d8d9d6');
+        bp.addGeometry(PRIM.sphere ? PRIM.sphere : PRIM.cyl8, M(x, y + 3.55, z, 0.32, 0.32, 0.32), '#e9e7e0');
+        continue;
+      }
+      if (end && k !== 0 && k !== n) continue;
+      bp.addGeometry(PRIM.cyl8, M(x, y + 0.22, z, 0.42, 0.44, 0.42), RED);
+      bp.addGeometry(PRIM.box, M(x, y + H / 2 + 0.2, z, 0.12, H + 0.1, 0.12, ry), POST);
+      // la punta del poste, inclinada con la corona
+      bp.addGeometry(PRIM.box, M(x + ox * LEAN / 2, y + H + CROWN * 0.42, z + oz * LEAN / 2, 0.08, Math.hypot(LEAN, CROWN * 0.84) + 0.05, 0.08, ry, -Math.atan2(LEAN, CROWN * 0.84)), NAVY);
+    }
+  }
+  if (b.count) { const m = north.mesh(b, makeFenceMat(), false); m.receiveShadow = !lowSpec; g.add(m); }
+  if (bp.count) g.add(north.mesh(bp));
+  return g;
+}
+
 export class Malecon2000 {
   constructor(north) {
     this.north = north;
     const w = north.world, lm = north.lm;
     for (const p of PIECES) w.addSeg(w.waterSegs, p[0], p[1], p[2], p[3]);
-    w.walkCut = walkCut;
+    sumaCorte(w, walkCut);
     // los caminos de OSM que cruzan los jardines también son de adoquín (si no, quedan como tierra clara)
     let bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
     for (let i = 0; i < FLOOR.length; i += 2) { bx0 = Math.min(bx0, FLOOR[i]); bx1 = Math.max(bx1, FLOOR[i]); bz0 = Math.min(bz0, FLOOR[i + 1]); bz1 = Math.max(bz1, FLOOR[i + 1]); }
@@ -214,61 +237,7 @@ export class Malecon2000 {
     }
   }
 
-  fence(s0, s1) {
-    const g = new THREE.Group(), b = new Builder(), bp = new Builder();
-    const white = new THREE.Color('#ffffff');
-    const lowSpec = this.north.lowSpec;
-    for (const p of PIECES) {
-      const a = Math.max(s0, p[4]), c = Math.min(s1, p[5]);
-      if (c - a < 0.1) continue;
-      const L = Math.hypot(p[2] - p[0], p[3] - p[1]), f0 = (a - p[4]) / (p[5] - p[4]), f1 = (c - p[4]) / (p[5] - p[4]);
-      const x0 = p[0] + (p[2] - p[0]) * f0, z0 = p[1] + (p[3] - p[1]) * f0, x1 = p[0] + (p[2] - p[0]) * f1, z1 = p[1] + (p[3] - p[1]) * f1;
-      const ox = p[6], oz = p[7];
-      // paño y corona en tramos de unos 3 m (siguen el terreno)
-      const n = Math.max(1, Math.round((c - a) / 2.6));
-      const yy = (x, z) => heightAt(x, z);
-      const TOT = H + CROWN, vTop = H / TOT;
-      for (let k = 0; k < n; k++) {
-        const t0 = k / n, t1 = (k + 1) / n;
-        const xa = x0 + (x1 - x0) * t0, za = z0 + (z1 - z0) * t0, xb = x0 + (x1 - x0) * t1, zb = z0 + (z1 - z0) * t1;
-        const ua = (a + (c - a) * t0) / PER, ub = (a + (c - a) * t1) / PER;
-        const ya = yy(xa, za), yb = yy(xb, zb);
-        const base = b.count;
-        b.vert(xa, ya + 0.05, za, ox, 0, oz, white, ua, 0.02);
-        b.vert(xb, yb + 0.05, zb, ox, 0, oz, white, ub, 0.02);
-        b.vert(xb, yb + H, zb, ox, 0, oz, white, ub, vTop);
-        b.vert(xa, ya + H, za, ox, 0, oz, white, ua, vTop);
-        b.vert(xb + ox * LEAN, yb + H + CROWN * 0.84, zb + oz * LEAN, ox, 0.5, oz, white, ub, 1);
-        b.vert(xa + ox * LEAN, ya + H + CROWN * 0.84, za + oz * LEAN, ox, 0.5, oz, white, ua, 1);
-        b.quad(base, base + 1, base + 2, base + 3);
-        b.quad(base + 3, base + 2, base + 4, base + 5);
-      }
-      // postes grises con base roja, cada ~2.6 m, y uno al final de cada tramo
-      const ry = Math.atan2(-(z1 - z0), x1 - x0);
-      for (let k = 0; k <= n; k++) {
-        if (lowSpec && k % 2 && k !== n) continue;
-        const t = k / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = yy(x, z);
-        const end = (k === 0 && Math.abs(a - p[4]) < 0.01) || (k === n && Math.abs(c - p[5]) < 0.01);
-        const s = a + (c - a) * t, gate = GATES.some((q) => Math.abs(Math.abs(s - q.s) - q.w / 2) < 0.3);
-        if (gate) {
-          // pilar de la entrada: más grueso y alto, con remate
-          bp.addGeometry(PRIM.box, M(x, y + 0.35, z, 0.75, 0.7, 0.75, ry), RED);
-          bp.addGeometry(PRIM.box, M(x, y + 1.95, z, 0.5, 2.5, 0.5, ry), POST);
-          bp.addGeometry(PRIM.box, M(x, y + 3.3, z, 0.62, 0.2, 0.62, ry), '#d8d9d6');
-          bp.addGeometry(PRIM.sphere ? PRIM.sphere : PRIM.cyl8, M(x, y + 3.55, z, 0.32, 0.32, 0.32), '#e9e7e0');
-          continue;
-        }
-        if (end && k !== 0 && k !== n) continue;
-        bp.addGeometry(PRIM.cyl8, M(x, y + 0.22, z, 0.42, 0.44, 0.42), RED);
-        bp.addGeometry(PRIM.box, M(x, y + H / 2 + 0.2, z, 0.12, H + 0.1, 0.12, ry), POST);
-        // la punta del poste, inclinada con la corona
-        bp.addGeometry(PRIM.box, M(x + ox * LEAN / 2, y + H + CROWN * 0.42, z + oz * LEAN / 2, 0.08, Math.hypot(LEAN, CROWN * 0.84) + 0.05, 0.08, ry, -Math.atan2(LEAN, CROWN * 0.84)), NAVY);
-      }
-    }
-    if (b.count) { const m = this.north.mesh(b, makeFenceMat(), false); m.receiveShadow = !lowSpec; g.add(m); }
-    if (bp.count) g.add(this.north.mesh(bp));
-    return g;
-  }
+  fence(s0, s1) { return rejaTramo(this.north, PIECES, GATES, s0, s1); }
 
   paths(d) {
     const b = new Builder(), white = new THREE.Color('#ffffff'), Y = 0.085;

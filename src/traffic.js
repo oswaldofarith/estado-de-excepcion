@@ -18,7 +18,7 @@ import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
-// (world.walkCut: la del Malecón 2000, malecon2000.js); se calcula una vez por calle
+// (world.walkCut: la del Malecón 2000 y la del Parque Centenario, reja.js); se calcula una vez por calle
 function walkable(world, e) {
   if (NO_WALK.has(e.t)) return false;
   if (e.drive || !world.walkCut) return true;
@@ -317,7 +317,9 @@ export class Traffic {
 
   // un peatón ya dibujado (bajó de la Metrovía, salió de un carro) sigue por la vereda más cercana
   adoptPed(w) {
-    const e = randomEdgeAround(w.pos.x, w.pos.z, 0, 30, (e) => walkable(this.world, e) && !e.steps);
+    // (no una vereda del otro lado de una reja: iría derecho a ella, atravesándola)
+    const cut = this.world.walkCut, x = w.pos.x, z = w.pos.z;
+    const e = randomEdgeAround(x, z, 0, 30, (e) => walkable(this.world, e) && !e.steps && !(cut && (cut(x, z, e.a.x, e.a.z) || cut(x, z, e.b.x, e.b.z))));
     if (!e) return false;
     const side = e.drive ? (e.w / 2 + 1.5) * (Math.random() < 0.5 ? -1 : 1) : 0;
     const fwd = Math.random() < 0.5;
@@ -353,16 +355,23 @@ export class Traffic {
       return;
     }
     const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z, l = Math.hypot(dx, dz) || 1;
-    const tx = p.to.x - (dz / l) * p.side, tz = p.to.z + (dx / l) * p.side;
+    // (p.via: primero va a la esquina misma, cuando ir derecho a su lado de la vereda atravesaría una reja)
+    const tx = p.via ? p.from.x : p.to.x - (dz / l) * p.side, tz = p.via ? p.from.z : p.to.z + (dx / l) * p.side;
     let mx = tx - p.pos.x, mz = tz - p.pos.z;
     const d = Math.hypot(mx, mz);
-    if (d < 1) {
+    if (d < 1 && p.via) p.via = false;
+    else if (d < 1) {
       const opts = p.to.edges.filter((e) => e !== p.edge && walkable(this.world, e));
       const e = opts.length ? opts[Math.floor(Math.random() * opts.length)] : p.edge;
       const nTo = e.a === p.to ? e.b : e.a;
       p.from = p.to; p.to = nTo; p.edge = e;
       if (!e.drive) p.side = (Math.random() - 0.5) * Math.min(2, e.w * 0.5);
       else if (Math.abs(p.side) < 2) p.side = (Math.random() < 0.5 ? -1 : 1) * (e.w / 2 + 1.5);
+      // de la vereda de una calle a la entrada de un parque con reja (o al revés): el camino derecho cortaría la reja
+      if (this.world.walkCut) {
+        const ex = nTo.x - p.from.x, ez = nTo.z - p.from.z, el = Math.hypot(ex, ez) || 1;
+        p.via = !!this.world.walkCut(p.pos.x, p.pos.z, nTo.x - (ez / el) * p.side, nTo.z + (ex / el) * p.side);
+      }
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, p.swing, p.bob);
       return;
     }
