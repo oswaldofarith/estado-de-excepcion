@@ -474,7 +474,7 @@ export function estCasa(ce, C) {
   const cuelga = (u0, v0, u1, v1, nu, nv, h, n) => {
     const L0 = Math.hypot(u1 - u0, v1 - v0), eu = (u1 - u0) / L0, ev = (v1 - v0) / L0;
     for (let k = 0; k < n; k++) {
-      const t = (k + 0.5 + (r() - 0.5) * 0.6) / n, cu = u0 + (u1 - u0) * t, cv = v0 + (v1 - v0) * t, w = 0.9 + r() * 0.8, L = 0.8 + Math.pow(r(), 0.8) * 2.2, off = 0.04 + r() * 0.12;
+      const t = (k + 0.5 + (r() - 0.5) * 0.6) / n, cu = u0 + (u1 - u0) * t, cv = v0 + (v1 - v0) * t, w = 0.55 + r() * 0.55, L = 0.5 + Math.pow(r(), 1.6) * 1.7, off = 0.04 + r() * 0.12;
       const a = [cu - eu * w / 2 + nu * off, cv - ev * w / 2 + nv * off], b = [cu + eu * w / 2 + nu * off, cv + ev * w / 2 + nv * off], bul = 0.18 + r() * 0.2, s0 = r();
       card(G.enred, [[a[0], a[1], h + 0.35], [b[0], b[1], h + 0.35], [b[0] + nu * bul, b[1] + nv * bul, h - L], [a[0] + nu * bul, a[1] + nv * bul, h - L]],
         [[s0, 1], [s0 + w / 1.1, 1], [s0 + w / 1.1, 1 - (L + 0.35) / 2.6], [s0, 1 - (L + 0.35) / 2.6]], '#ffffff', FOCOS(0.55, 0.07));
@@ -583,8 +583,8 @@ export function estCasa(ce, C) {
   jardinera(-7.6, 6.6, -1.5, -1.0, LMt, 'u');
   jardinera(-7.6, -7.1, -1.0, 28.6, LMt, 'v');
   jardinera(-7.1, 6.6, 28.1, 28.6, LMt, 'u');
-  cuelga(-7.6, -1.5, 6.6, -1.5, 0, -1, LM + 0.1, low ? 9 : 22);
-  cuelga(-7.6, -1.5, -7.6, 28.6, -1, 0, LM + 0.1, low ? 12 : 34);
+  cuelga(-7.6, -1.5, 6.6, -1.5, 0, -1, LM + 0.1, low ? 6 : 13);
+  cuelga(-7.6, -1.5, -7.6, 28.6, -1, 0, LM + 0.1, low ? 5 : 10);
   cuelga(-7.6, 28.6, 6.6, 28.6, 0, 1, LM + 0.1, low ? 8 : 18);
 
   // ---------- la planta alta ----------

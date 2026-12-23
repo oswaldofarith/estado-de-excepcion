@@ -229,8 +229,8 @@ for (const size of ['pc', 'tel']) {
         const C = window.__gye.landmarks.north.places.celeste.estribor.casa, [ox, oz] = C.o, [ux, uz] = C.u, vx = -uz, vz = ux;
         const P = (u, v) => [ox + ux * u + vx * v, oz + uz * u + vz * v], A = (du, dv) => Math.atan2(uz * du + vz * dv, ux * du + vx * dv);
         return { vistas: [
-          ['frente', P(2.2, 2), 3.9, A(0, -1), 0.06, 24], ['esquina', P(-3.5, 8), 3.6, A(-0.75, -0.66), 0.08, 30], ['lateral', P(-6, 14), 3.6, A(-1, 0), 0.04, 30],
-          ['ingreso', P(-2.6, 3.5), 3.2, A(-0.45, -0.9), 0.1, 13], ['atras', P(-1, 26), 5.2, A(0, 1), -0.3, 8], ['atras-cerca', P(-2.5, 27), 4.6, A(0.15, 1), -0.12, 13],
+          ['frente', P(2.2, 2), 3.9, A(0, -1), 0.06, 24], ['esquina', P(-3.5, 8), 3.6, A(-0.75, -0.66), 0.08, 30], ['lateral', P(-6, 15), 3.4, A(-1, 0.12), 0.05, 19],
+          ['ingreso', P(-2.6, 3.5), 3.2, A(-0.45, -0.9), 0.1, 13], ['atras', P(-0.5, 25.5), 3.6, A(-0.2, 1), -0.1, 9], ['atras-cerca', P(1, 26), 2.8, A(-0.65, 0.76), -0.02, 8.5], ['atras-alto', P(0, 24), 6, A(0, 1), 0.38, 19],
         ] };
       });
       // la altura del piso de la casa: lo más bajo de su modelo (el césped del solar)
