@@ -1,0 +1,252 @@
+[
+ {
+  "spot": "muestrario",
+  "people": 16,
+  "calls": 132,
+  "triangles": 1527117,
+  "errors": []
+ },
+ {
+  "spot": "capwell",
+  "size": "pc",
+  "msPose": 0.34,
+  "ropa": {
+   "personas": 30,
+   "emelec": 21,
+   "gorra": 5,
+   "gafas": 3,
+   "pantaloneta": 4,
+   "licra": 1
+  },
+  "calls": 97,
+  "triangles": 1298764,
+  "stats": {
+   "cars": 8,
+   "peds": 15,
+   "crowd": 28,
+   "scale": 0.5000000000000001,
+   "buses": 0,
+   "routed": [],
+   "headway": 240,
+   "docked": 0,
+   "waiting": 13,
+   "atStops": 0,
+   "stops": 1,
+   "park": 0,
+   "walkers": 0,
+   "areas": 0
+  },
+  "errors": []
+ },
+ {
+  "spot": "goldsgym-wtc",
+  "size": "pc",
+  "msPose": 0.32,
+  "ropa": {
+   "personas": 29,
+   "pantaloneta": 6,
+   "gorra": 8,
+   "barcelona": 3,
+   "gafas": 5,
+   "licra": 6,
+   "top": 4,
+   "seleccion": 1
+  },
+  "calls": 100,
+  "triangles": 1409045,
+  "stats": {
+   "cars": 8,
+   "peds": 15,
+   "crowd": 27,
+   "scale": 0.5000000000000001,
+   "buses": 0,
+   "routed": [],
+   "headway": 240,
+   "docked": 0,
+   "waiting": 0,
+   "atStops": 0,
+   "stops": 3,
+   "park": 12,
+   "walkers": 0,
+   "areas": 2
+  },
+  "errors": []
+ },
+ {
+  "spot": "suburbio",
+  "size": "pc",
+  "msPose": 0.36,
+  "ropa": {
+   "personas": 24,
+   "pantaloneta": 7,
+   "barcelona": 4,
+   "gorra": 4,
+   "seleccion": 1,
+   "gafas": 4,
+   "licra": 1
+  },
+  "calls": 104,
+  "triangles": 1273251,
+  "stats": {
+   "cars": 8,
+   "peds": 14,
+   "crowd": 21,
+   "scale": 0.5000000000000001,
+   "buses": 1,
+   "routed": [
+    "T4 metro2_T4 7885/9474"
+   ],
+   "headway": 240,
+   "docked": 0,
+   "waiting": 0,
+   "atStops": 0,
+   "stops": 0,
+   "park": 7,
+   "walkers": 0,
+   "areas": 3
+  },
+  "errors": []
+ },
+ {
+  "spot": "centro",
+  "size": "pc",
+  "msPose": 0.47,
+  "ropa": {
+   "personas": 22,
+   "gorra": 5,
+   "indigena": 1,
+   "gafas": 8,
+   "traje": 3,
+   "emelec": 2,
+   "guayabera": 2,
+   "seleccion": 2,
+   "barcelona": 1
+  },
+  "calls": 95,
+  "triangles": 1363295,
+  "stats": {
+   "cars": 8,
+   "peds": 14,
+   "crowd": 19,
+   "scale": 0.5000000000000001,
+   "buses": 1,
+   "routed": [
+    "T1 metro2_T1 6955/15765"
+   ],
+   "headway": 240,
+   "docked": 0,
+   "waiting": 0,
+   "atStops": 0,
+   "stops": 2,
+   "park": 2,
+   "walkers": 3,
+   "areas": 1
+  },
+  "errors": []
+ },
+ {
+  "spot": "mercado-central",
+  "size": "pc",
+  "msPose": 0.56,
+  "ropa": {
+   "personas": 24,
+   "traje": 2,
+   "guayabera": 2,
+   "barcelona": 2,
+   "gafas": 6,
+   "indigena": 5,
+   "emelec": 1,
+   "gorra": 2
+  },
+  "calls": 107,
+  "triangles": 1380791,
+  "stats": {
+   "cars": 8,
+   "peds": 15,
+   "crowd": 22,
+   "scale": 0.5000000000000001,
+   "buses": 1,
+   "routed": [
+    "T4 metro2_T4 9954/15601"
+   ],
+   "headway": 240,
+   "docked": 1,
+   "waiting": 6,
+   "atStops": 0,
+   "stops": 0,
+   "park": 1,
+   "walkers": 0,
+   "areas": 1
+  },
+  "errors": []
+ },
+ {
+  "spot": "caraguay",
+  "size": "tel",
+  "msPose": 0.41,
+  "ropa": {
+   "personas": 16,
+   "indigena": 6,
+   "guayabera": 4,
+   "pantaloneta": 1,
+   "gorra": 3,
+   "gafas": 3
+  },
+  "calls": 87,
+  "triangles": 1278115,
+  "stats": {
+   "cars": 8,
+   "peds": 14,
+   "crowd": 14,
+   "scale": 0.5000000000000001,
+   "buses": 0,
+   "routed": [],
+   "headway": 240,
+   "docked": 0,
+   "waiting": 0,
+   "atStops": 0,
+   "stops": 1,
+   "park": 0,
+   "walkers": 0,
+   "areas": 0
+  },
+  "errors": []
+ },
+ {
+  "spot": "centro-noche",
+  "size": "tel",
+  "msPose": 0.21,
+  "ropa": {
+   "personas": 18,
+   "indigena": 1,
+   "traje": 2,
+   "guayabera": 3,
+   "gorra": 1,
+   "seleccion": 2,
+   "licra": 2,
+   "emelec": 1,
+   "pantaloneta": 1
+  },
+  "calls": 103,
+  "triangles": 1354193,
+  "stats": {
+   "cars": 7,
+   "peds": 11,
+   "crowd": 16,
+   "scale": 0.5000000000000001,
+   "buses": 1,
+   "routed": [
+    "T1 metro2_T1 6967/15765"
+   ],
+   "headway": 240,
+   "docked": 0,
+   "waiting": 0,
+   "atStops": 0,
+   "stops": 2,
+   "park": 2,
+   "walkers": 3,
+   "areas": 1
+  },
+  "errors": []
+ }
+]
