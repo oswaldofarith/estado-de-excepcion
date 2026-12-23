@@ -53,9 +53,9 @@ const TORSO = [ // camisa metida en el pantalón: pecho y espalda llenos, cintur
   [1.03, 0.172, 0.156, 0.196, 'shirt'], // cintura
   [1.11, 0.184, 0.16, 0.198, 'shirt'],
   [1.19, 0.2, 0.164, 0.202, 'shirt'],
-  [1.27, 0.214, 0.168, 0.21, 'shirt'],
-  [1.35, 0.218, 0.172, 0.224, 'shirt'], // pecho
-  [1.42, 0.205, 0.17, 0.228, 'shirt'],
+  [1.27, 0.21, 0.168, 0.21, 'shirt'],
+  [1.35, 0.213, 0.172, 0.224, 'shirt'], // pecho
+  [1.42, 0.2, 0.17, 0.228, 'shirt'],
   [1.47, 0.178, 0.158, 0.222, 'shirt'],
   [1.51, 0.14, 0.13, 0.205, 'shirt'], // hombros
   [1.545, 0.1, 0.095, 0.15, 'shirt'],
@@ -65,8 +65,8 @@ const TORSO = [ // camisa metida en el pantalón: pecho y espalda llenos, cintur
 export const JACKET = [
   [0.935, 0.172, 0.166, 0.198, 'rib'], [0.99, 0.174, 0.168, 0.2, 'rib'],
   [0.994, 0.184, 0.176, 0.206, 'jacket'], [1.05, 0.186, 0.176, 0.208, 'jacket'], [1.11, 0.194, 0.176, 0.21, 'jacket'],
-  [1.19, 0.21, 0.18, 0.214, 'jacket'], [1.27, 0.226, 0.186, 0.222, 'jacket'], [1.35, 0.234, 0.19, 0.236, 'jacket'],
-  [1.42, 0.222, 0.188, 0.24, 'jacket'], [1.47, 0.196, 0.176, 0.236, 'jacket'], [1.51, 0.158, 0.148, 0.22, 'jacket'],
+  [1.19, 0.206, 0.18, 0.214, 'jacket'], [1.27, 0.218, 0.186, 0.222, 'jacket'], [1.35, 0.222, 0.19, 0.236, 'jacket'],
+  [1.42, 0.21, 0.188, 0.24, 'jacket'], [1.47, 0.186, 0.176, 0.236, 'jacket'], [1.51, 0.152, 0.148, 0.22, 'jacket'],
   [1.545, 0.115, 0.11, 0.165, 'jacket'], [1.565, 0.097, 0.094, 0.112, 'jacket'],
 ];
 const COLLAR = [[1.54, 0.104, 0.1, 0.114, 'rib'], [1.605, 0.098, 0.095, 0.106, 'rib']];
@@ -641,8 +641,11 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const gh = (ground(hx, hz, ref) - rootY) / s, gt = (ground(tx, tz, ref) - rootY) / s;
     let want = Math.max(gh, gt);
     if (c < 0.95) {
-      const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * 0.6, toe[1], toe[2] + (toe[2] - heel[2]) * 0.6]);
-      want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
+      // el pie sube de a poco (sin tirón): mira hasta un pie entero adelante para empezar a tiempo
+      for (const f of [0.5, 1.0]) {
+        const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * f, toe[1], toe[2] + (toe[2] - heel[2]) * f]);
+        want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
+      }
     }
     want = Math.max(-0.5, Math.min(0.5, want));
     ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.95 ? 28 : 22) : 14));
