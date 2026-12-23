@@ -412,7 +412,7 @@ function overlay(g, set) {
   g.traverse((o) => {
     const m = o.material;
     if (!m || !m.uniforms || !m.uniforms.uTint) return;
-    o.matrixWorldNeedsUpdate = true; // la capa copia la posición de su pared, que ahora no está en el origen
+    o.matrix.decompose(o.position, o.quaternion, o.scale); // north.js rehace la matriz al colocarla: que conserve la de su pared
     if (seen.has(m)) return;
     seen.add(m); m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -4;
     m.vertexShader = m.vertexShader.replace('projectionMatrix * viewMatrix * wp', 'projectionMatrix * modelViewMatrix * vec4(position, 1.0)');
