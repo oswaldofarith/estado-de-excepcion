@@ -227,6 +227,20 @@ for (const size of ['pc', 'tel']) {
       fs.writeFileSync(`${out}/${size}-casaoasis-frente.png`, await view(page, null, -0.9, 0.2, 1, [oc[1][0], 4, oc[1][1] - 10, 26]));
       fs.writeFileSync(`${out}/${size}-casaoasis-esquina.png`, await view(page, null, -2.3, 0.18, 1, [oc[1][0], 4, oc[1][1] - 6, 32]));
       fs.writeFileSync(`${out}/${size}-casaoasis-parque.png`, await view(page, null, 3.14, 0.12, 1, [oc[1][0], 4, oc[1][1], 30]));
+      // de noche: los bañadores en las lamas y la piedra, los aleros, la luz de adentro y los focos del jardín
+      await page.evaluate(() => window.__gye.daynight.skip(10));
+      await page.waitForTimeout(1500);
+      fs.writeFileSync(`${out}/${size}-casaoasis-frente-noche.png`, await view(page, null, -0.9, 0.2, 1, [oc[1][0], 4, oc[1][1] - 10, 26]));
+      fs.writeFileSync(`${out}/${size}-casaoasis-esquina-noche.png`, await view(page, null, -2.3, 0.18, 1, [oc[1][0], 4, oc[1][1] - 6, 32]));
+      fs.writeFileSync(`${out}/${size}-casaoasis-parque-noche.png`, await view(page, null, 3.14, 0.12, 1, [oc[1][0], 4, oc[1][1], 30]));
+      await page.evaluate(() => window.__gye.daynight.skip(-10));
+      await page.waitForTimeout(800);
+    }
+    // el parterre de los ficus frente al parque: césped de bordillo a bordillo y los ficus encima
+    const pt = await page.evaluate(() => { const P = window.__gye.landmarks.north.places.celeste.estribor.parque.parterre; if (!P) return null; let x = 0, z = 0; for (let i = 0; i < P.length; i += 2) { x += P[i] * 2 / P.length; z += P[i + 1] * 2 / P.length; } return [x, z]; });
+    if (pt) {
+      fs.writeFileSync(`${out}/${size}-parterre-ficus.png`, await view(page, null, 1.9, 0.5, 1, [pt[0], 2, pt[1], 48]));
+      fs.writeFileSync(`${out}/${size}-parterre-ficus-ras.png`, await view(page, null, 0.3, 0.12, 1, [pt[0], 2, pt[1], 30]));
     }
     // las fachadas de las fotos en una calle de La Estela y en Estribor
     for (const k of ['laestelaceleste', 'lacostanera']) {

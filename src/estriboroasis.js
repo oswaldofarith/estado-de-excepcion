@@ -7,8 +7,8 @@
 //    vuelos grandes, lamas de madera, el pilar de piedra, el vidrio de marcos negros, las enredaderas que cuelgan
 //    de la losa del medio, el muro de cobogó hacia el parque y la terraza de madera del fondo con su hamaca.
 import * as THREE from 'three';
-import { Builder, PRIM, M } from './geom.js';
-import { glowMat } from './fx.js';
+import { Builder, PRIM, M, addFlatPolygon } from './geom.js';
+import { glowMat, NIGHT, poolMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, obx, bench, lamp, parkedCar, palm } from './oeste.js';
 import { face } from './celestemuros.js';
@@ -126,7 +126,12 @@ export function estParque(ce, Pq) {
   for (const [x, z] of pairs(Pq.palmas)) royalPalm(b, x, H(x, z), z, 0.9 + r() * 0.3, r);
   for (const [x, z] of pairs(Pq.olivos)) olivoNegro(b, x, H(x, z), z, 0.85 + r() * 0.3);
   for (let i = 0; i + 2 < Pq.guay.length; i += 3) { const x = Pq.guay[i], z = Pq.guay[i + 1]; guayacan(b, x, H(x, z), z, 0.85 + r() * 0.3, !!Pq.guay[i + 2]); }
-  for (const [x, z] of pairs(Pq.ficus)) ficusGrande(b, x, H(x, z), z, 0.85 + r() * 0.25);
+  // el parterre de enfrente: césped de bordillo a bordillo (tapa la acera de la isla) y los ficus encima, con su sombra de hojas
+  if (Pq.parterre) addFlatPolygon(b, Pq.parterre, 0.19, '#5e9a43', H);
+  for (const [x, z] of pairs(Pq.ficus)) {
+    b.addGeometry(PRIM.cyl16, M(x, H(x, z) + 0.2, z, 3.4, 0.02, 3.4), '#4c8236');
+    ficusGrande(b, x, H(x, z) + 0.19, z, 0.8 + r() * 0.2);
+  }
   // los carros parqueados en la calle del lado del parque (en paralelo)
   {
     const P = pairs(Pq.parq), [ax, az] = P[0], [bx, bz] = P[P.length - 1], a = Math.atan2(bz - az, bx - ax);
@@ -144,23 +149,67 @@ export function estParque(ce, Pq) {
   return g;
 }
 
+// ---------- la luz de noche de la casa (como la toma nocturna que mandó Oswaldo) ----------
+// Luz falsa, sin luces reales: las superficies que la foto muestra iluminadas brillan de noche con su propio color
+// teñido de ámbar, más fuerte abajo (los bañadores que suben por las lamas y la piedra) y parejo en los aleros. El uv
+// de cada vértice dice cuánto: x = fuerza, y = altura dentro de la pieza (0 abajo, 1 arriba); y = 2 es la luz de
+// adentro que se ve por el vidrio y por los huecos del cobogó.
+let WASH = null;
+function washMat() {
+  if (WASH) return WASH;
+  WASH = new THREE.MeshLambertMaterial({ vertexColors: true });
+  WASH.onBeforeCompile = (sh) => {
+    sh.uniforms.uNight = NIGHT;
+    sh.vertexShader = 'varying vec2 vWash;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWash = uv;');
+    sh.fragmentShader = 'uniform float uNight;\nvarying vec2 vWash;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  vec3 washC = vWash.y > 1.5 ? vec3(0.95, 0.62, 0.3) : vColor.rgb * vec3(1.6, 1.2, 0.85) * mix(1.8, 0.3, clamp(vWash.y, 0.0, 1.0));
+  totalEmissiveRadiance += washC * vWash.x * uNight;`);
+  };
+  WASH.customProgramCacheKey = () => 'gye-casaoasis-luz-1';
+  return WASH;
+}
+// mata de plátano: el tallo y las hojas largas, anchas y caídas
+function banana(b, x, y, z, s = 1, r = Math.random) {
+  b.addGeometry(PRIM.cyl6, M(x, y + 1.1 * s, z, 0.22 * s, 2.2 * s, 0.22 * s), '#7d8a4a');
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * TAU + r() * 0.5, t = -0.25 - r() * 0.45, L = 2.4 * s;
+    b.addGeometry(PRIM.box, M(x + Math.cos(a) * L * 0.45, y + 2.3 * s + Math.sin(t) * L * 0.4, z + Math.sin(a) * L * 0.45, L, 0.05, 0.7 * s, -a, 0, t), k % 2 ? '#6fa83a' : '#5e9832');
+  }
+}
+
 // ---------- la casa junto al Parque Oasis ----------
 // marco: o = el filo del frente del techo, u a lo largo del frente hacia el garaje (este), v hacia el fondo (sur).
 // Desde la calle se ve el garaje a la izquierda y el lado del parque, con el cobogó, a la derecha.
 export const CASA_CUERPO = [-5.5, 5.5, 0.6, 27]; // u0, u1, v0, v1 del cuerpo (para el sólido)
 export function estCasa(ce, C) {
-  const g = new THREE.Group(), b = new Builder(), gl = new Builder(), low = ce.north.lowSpec, r = rng(3377);
+  const g = new THREE.Group(), b = new Builder(), gl = new Builder(), w = new Builder(), pl = new Builder(), low = ce.north.lowSpec, r = rng(3377);
   const [ox, oz] = C.o, [ux, uz] = C.u, vx = -uz, vz = ux, a = Math.atan2(uz, ux);
   const X = (u, v) => ox + ux * u + vx * v, Z = (u, v) => oz + uz * u + vz * v;
   const y = Math.min(...[[-6, -6], [6, -6], [6, 28], [-6, 28], [0, 12]].map(([u, v]) => heightAt(X(u, v), Z(u, v)))) + 0.05;
   // caja: de u0 a u1, de v0 a v1, de y0 a y1 (alturas desde el piso de la casa)
-  const box = (u0, u1, v0, v1, y0, y1, col) => obx(b, X((u0 + u1) / 2, (v0 + v1) / 2), y + y0, Z((u0 + u1) / 2, (v0 + v1) / 2), u1 - u0, y1 - y0, v1 - v0, a, col);
+  const boxIn = (B, u0, u1, v0, v1, y0, y1, col) => obx(B, X((u0 + u1) / 2, (v0 + v1) / 2), y + y0, Z((u0 + u1) / 2, (v0 + v1) / 2), u1 - u0, y1 - y0, v1 - v0, a, col);
+  const box = (u0, u1, v0, v1, y0, y1, col) => boxIn(b, u0, u1, v0, v1, y0, y1, col);
+  // lo que de noche se ve iluminado va a w: k es la fuerza; grad, que la luz sube desde abajo (de ya0 a ya1 sobre el piso)
+  const lit = (k, grad, ya0, ya1, fn) => {
+    const i0 = w.count; fn(w);
+    for (let i = i0; i < w.count; i++) { w.uv[i * 2] = k; w.uv[i * 2 + 1] = grad === 2 ? 2 : grad ? Math.max(0, (w.pos[i * 3 + 1] - y - ya0) / (ya1 - ya0)) : 0; }
+  };
+  const wbox = (k, grad, u0, u1, v0, v1, y0, y1, col) => lit(k, grad, y0, y1, (B) => boxIn(B, u0, u1, v0, v1, y0, y1, col));
+  const inside = (k, u0, u1, v0, v1, y0, y1, col) => wbox(k, 2, u0, u1, v0, v1, y0, y1, col);
+  // focos: el foco que brilla (gl) y el charco de luz que deja en el piso (pl, con poolMat)
+  const bulb = (u, v, h, s = 0.14) => gl.addGeometry(PRIM.box, M(X(u, v), y + h, Z(u, v), s, s * 0.5, s, -a), '#fff1c8');
+  const pool = (u, v, h, rr) => {
+    const px = X(u, v), pz = Z(u, v), py = y + h, i = pl.count, c = new THREE.Color('#ffd9a0');
+    pl.vert(px - rr, py, pz - rr, 0, 1, 0, c, 0, 0); pl.vert(px + rr, py, pz - rr, 0, 1, 0, c, 1, 0);
+    pl.vert(px + rr, py, pz + rr, 0, 1, 0, c, 1, 1); pl.vert(px - rr, py, pz + rr, 0, 1, 0, c, 0, 1);
+    pl.idx.push(i, i + 2, i + 1, i, i + 3, i + 2);
+  };
   const GRAY = '#8e8a84', GRAY2 = '#77736d', SLAB = '#9a968f', WOODC = '#9a5b32', WOODD = '#7a4526', STONEC = '#9b8b78', STONED = '#7f705f';
   const GL = '#4c5d66', FRAME = '#1e1f21', CEIL = '#b3aea6';
   const vines = (u0, u1, v0, v1, y0, n) => {
     for (let k = 0; k < n; k++) {
       const t = (k + r() * 0.8) / n, u = u0 + (u1 - u0) * t, v = v0 + (v1 - v0) * t, L = 0.6 + r() * 1.8;
-      box(u - 0.35, u + 0.35, v - 0.2, v + 0.2, y0 - L, y0, k % 3 ? '#4f7f2f' : '#6a9a3a');
+      wbox(0.12, 0, u - 0.35, u + 0.35, v - 0.2, v + 0.2, y0 - L, y0, k % 3 ? '#4f7f2f' : '#6a9a3a');
     }
   };
   // el piso: la losa del fondo, las gradas y el jardín de adelante
@@ -170,58 +219,58 @@ export function estCasa(ce, C) {
   for (let k = 0; k < 8; k++) box(0.4, 5.5, -7 + k, -6.94 + k, -0.3, 0.08, '#6f9a4a');
   box(0.4, 5.5, 7.6, 8.0, 0, 3.3, GRAY);
   box(2.6, 3.5, 7.5, 7.56, 0, 2.4, '#2b2b2b');
-  box(5.2, 5.5, 0.6, 7.6, 0, 3.3, STONEC);
+  wbox(0.8, 1, 5.2, 5.5, 0.6, 7.6, 0, 3.3, STONEC);
   // los pilares de piedra del frente: uno junto al garaje (el alto, del lado del parque) y el de la esquina
-  box(-0.5, 0.6, 0.0, 1.4, 0, 3.5, STONEC);
+  wbox(0.9, 1, -0.5, 0.6, 0.0, 1.4, 0, 3.5, STONEC);
   box(-0.5, 0.6, 0.0, 1.4, 3.5, 3.55, STONED);
-  box(4.9, 5.6, 0.2, 1.2, 0, 3.3, STONEC);
+  wbox(0.9, 1, 4.9, 5.6, 0.2, 1.2, 0, 3.3, STONEC);
   // la planta baja: muro gris, la puerta de lamas, el vidrio grande hacia el parque y el muro de piedra de la esquina
-  box(-5.5, 0.4, 3, 27, 0, 3.3, GRAY);
+  wbox(0.22, 1, -5.5, 0.4, 3, 27, 0, 3.3, GRAY);
   box(0.4, 5.5, 8, 27, 0, 3.3, GRAY);
-  box(-5.56, -5.5, 1.0, 5.5, 0, 3.3, STONEC); // la esquina de piedra del lado del parque
-  box(-4.6, -1.0, 2.94, 3.0, 0, 3.3, WOODC); // lamas del frente
-  for (let k = 0; k < 18; k++) box(-4.6 + k * 0.2, -4.54 + k * 0.2, 2.88, 2.94, 0, 3.3, WOODD);
+  wbox(0.9, 1, -5.56, -5.5, 1.0, 5.5, 0, 3.3, STONEC); // la esquina de piedra del lado del parque
+  inside(0.8, -4.6, -1.0, 2.98, 3.0, 0, 3.3, WOODC); // lamas del frente, con la luz de adentro entre ellas
+  for (let k = 0; k < 18; k++) wbox(1, 1, -4.6 + k * 0.2, -4.54 + k * 0.2, 2.88, 2.94, 0, 3.3, WOODD);
   // el lado del parque (u = -5.5): lamas, vidrio de piso a techo con marco negro y otra vez lamas
-  box(-5.62, -5.56, 5.5, 11, 0, 3.3, WOODC);
-  for (let k = 0; k < 27; k++) box(-5.68, -5.62, 5.5 + k * 0.2, 5.56 + k * 0.2, 0, 3.3, WOODD);
-  box(-5.6, -5.54, 11, 19, 0.1, 3.2, GL);
+  inside(0.7, -5.62, -5.56, 5.5, 11, 0, 3.3, WOODC);
+  for (let k = 0; k < 27; k++) wbox(1, 1, -5.68, -5.62, 5.5 + k * 0.2, 5.56 + k * 0.2, 0, 3.3, WOODD);
+  inside(0.85, -5.6, -5.54, 11, 19, 0.1, 3.2, GL);
   for (const v of [11, 13.7, 16.3, 19]) box(-5.64, -5.56, v - 0.05, v + 0.05, 0.1, 3.2, FRAME);
-  box(-5.62, -5.56, 19, 22, 0, 3.3, WOODC);
+  wbox(0.9, 1, -5.62, -5.56, 19, 22, 0, 3.3, WOODC);
   // el cobogó: el muro calado hacia el parque, con su jardinera de piedra adelante
   const cu = -7.0;
   for (let k = 0; k < (low ? 9 : 18); k++) {
     const v0 = 15 + k * (12 / (low ? 9 : 18)), v1 = v0 + 12 / (low ? 9 : 18) - 0.05;
-    box(cu - 0.12, cu + 0.12, v0, v1, 0.4, 2.6, '#c9c4ba');
-    if (!low) for (let j = 0; j < 4; j++) box(cu - 0.14, cu + 0.14, v0 + 0.12, v1 - 0.12, 0.6 + j * 0.5, 0.85 + j * 0.5, '#6d6a64');
+    wbox(0.35, 1, cu - 0.12, cu + 0.12, v0, v1, 0.4, 2.6, '#c9c4ba');
+    if (!low) for (let j = 0; j < 4; j++) inside(0.55, cu - 0.14, cu + 0.14, v0 + 0.12, v1 - 0.12, 0.6 + j * 0.5, 0.85 + j * 0.5, '#6d6a64');
   }
   box(cu - 0.3, cu + 0.3, 14.8, 27.2, 0, 0.4, '#b8b2a7');
   box(-8.2, -6.6, 7.5, 9.2, 0, 1.0, '#9e978c'); // la jardinera de concreto junto a la entrada
   b.addGeometry(PRIM.sphere, M(X(-7.4, 8.3), y + 1.4, Z(-7.4, 8.3), 1.6, 1.2, 1.6), '#4f8a3a');
   // la losa del medio: gris, con vuelo hacia adelante y hacia el parque, y las enredaderas que cuelgan
   box(-6.6, 6.0, -1.6, 27.6, 3.3, 3.75, SLAB);
-  box(-6.6, 6.0, -1.6, 27.6, 3.25, 3.3, CEIL);
+  wbox(0.35, 0, -6.6, 6.0, -1.6, 27.6, 3.25, 3.3, CEIL); // el alero del medio, con su luz de los focos
   vines(-6.4, 5.8, -1.55, -1.55, 3.3, low ? 8 : 20);
   vines(-6.55, -6.55, -1.4, 27.4, 3.3, low ? 10 : 26);
   gl.addGeometry(PRIM.box, M(X(3, 3.5), y + 3.2, Z(3, 3.5), 1.4, 0.06, 0.3, -a), '#fff1c8');
   // la planta alta: el volumen grande (garaje abajo) con vidrio y aletas de madera, gris del lado de atrás
   const U0 = -2.2, U1 = 5.5, V0 = 1.2, V1 = 26;
   box(U0, U1, V0 + 0.3, V1, 3.75, 6.9, GRAY2);
-  box(U0 + 0.4, U1 - 0.4, V0 + 0.24, V0 + 0.3, 4.0, 6.7, GL);
+  inside(0.7, U0 + 0.4, U1 - 0.4, V0 + 0.24, V0 + 0.3, 4.0, 6.7, GL);
   for (let k = 0; k <= 6; k++) { const u = U0 + 0.4 + ((U1 - U0 - 0.8) * k) / 6; box(u - 0.04, u + 0.04, V0 + 0.2, V0 + 0.26, 4.0, 6.7, FRAME); }
-  for (let k = 0; k < 7; k++) { const u = U0 + 0.7 + ((U1 - U0 - 1.4) * k) / 6; box(u - 0.2, u + 0.2, V0 - 0.35, V0 + 0.15, 3.75, 6.9, WOODC); }
+  for (let k = 0; k < 7; k++) { const u = U0 + 0.7 + ((U1 - U0 - 1.4) * k) / 6; wbox(0.85, 1, u - 0.2, u + 0.2, V0 - 0.35, V0 + 0.15, 3.75, 6.9, WOODC); }
   // del lado del parque, arriba: aletas de madera escalonadas, el muro gris y la ventana grande del fondo
   for (let k = 0; k < (low ? 8 : 16); k++) {
     const v = V0 + 1 + k * ((14) / (low ? 8 : 16)), h2 = 6.9 - Math.max(0, 7 - k) * 0.18;
-    box(U0 - 0.25, U0 - 0.05, v, v + 0.45, 3.75, h2, WOODC);
+    wbox(0.75, 1, U0 - 0.25, U0 - 0.05, v, v + 0.45, 3.75, h2, WOODC);
   }
-  box(U0 - 0.06, U0, 18, 24.5, 4.1, 6.6, GL);
+  inside(0.65, U0 - 0.06, U0, 18, 24.5, 4.1, 6.6, GL);
   box(U0 - 0.1, U0 - 0.04, 21.2, 21.3, 4.1, 6.6, FRAME);
   // el volumen bajo de la planta alta, del lado del parque, más atrás y con su losa más baja
   box(-5.5, U0, 4.5, 15, 3.75, 6.3, GRAY);
-  for (let k = 0; k < 5; k++) box(-5.3 + k * 0.7, -5.0 + k * 0.7, 4.2, 4.5, 3.75, 6.3, WOODC);
+  for (let k = 0; k < 5; k++) wbox(0.75, 1, -5.3 + k * 0.7, -5.0 + k * 0.7, 4.2, 4.5, 3.75, 6.3, WOODC);
   // los techos: losas grises planas con vuelos grandes
   box(U0 - 1.4, U1 + 0.9, V0 - 2.2, V1 + 1.6, 6.9, 7.4, SLAB);
-  box(U0 - 1.4, U1 + 0.9, V0 - 2.2, V1 + 1.6, 6.85, 6.9, CEIL);
+  wbox(0.3, 0, U0 - 1.4, U1 + 0.9, V0 - 2.2, V1 + 1.6, 6.85, 6.9, CEIL); // el alero del techo
   box(-6.6, U0 - 1.4, 2.4, 16.4, 6.3, 6.75, SLAB);
   // el fondo: terraza de madera con gradas, el comedor, la hamaca y el muro del jardín
   box(-5.5, 5.5, 27, 31.5, 0, 0.35, '#a8784f');
@@ -235,14 +284,34 @@ export function estCasa(ce, C) {
   b.addGeometry(PRIM.box, M(X(4, 30.67), y + 1.25, Z(4, 30.67), 2.0, 0.08, 0.7, -a, 0, 0), '#d9c9a3');
   box(-6.2, 6.2, 34.6, 34.9, 0, 2.2, '#b9b3a8');
   // el jardín del frente y de los lados: matas de plátano, plantas grandes y flores amarillas
-  for (const [u, v, s] of [[-6.2, -0.6, 0.55], [-2.2, -1.4, 0.45], [6.2, -1.2, 0.5], [-7.6, 4.2, 0.5], [-7.8, 12.5, 0.45]]) palm(b, X(u, v), y, Z(u, v), s);
+  // de noche cada mata tiene su foco de estaca abajo y la hoja se ve encendida desde abajo
+  for (const [u, v, s] of [[-6.2, -0.6, 1.1], [-2.2, -1.4, 0.95], [6.2, -1.2, 1.0], [-7.6, 4.2, 1.05], [-7.8, 12.5, 0.95], [-7.9, 20.5, 1.0]]) {
+    lit(0.32, 1, 0, 3.2 * s, (B) => banana(B, X(u, v), y, Z(u, v), s, r));
+    bulb(u + 0.5, v - 0.5, 0.12, 0.12); pool(u, v, 0.4, 2.2);
+  }
   for (let k = 0; k < (low ? 6 : 14); k++) {
     const u = -6.4 + r() * 6.2, v = -2 + r() * 2.6;
-    b.addGeometry(PRIM.sphere, M(X(u, v), y + 0.4, Z(u, v), 0.9, 0.7, 0.9), k % 4 ? '#3f7a35' : '#e2b62a');
+    lit(0.25, 1, 0, 1.1, (B) => B.addGeometry(PRIM.sphere, M(X(u, v), y + 0.4, Z(u, v), 0.9, 0.7, 0.9), k % 4 ? '#3f7a35' : '#e2b62a'));
   }
   // el número de la casa y una luz junto a la puerta
   gl.addGeometry(PRIM.box, M(X(-0.8, 2.85), y + 2.2, Z(-0.8, 2.85), 0.08, 0.3, 0.08, -a), '#fff1c8');
+  // ---------- los focos de la noche ----------
+  // los bañadores del piso: al pie de cada pilar de piedra, de las lamas y de las aletas de arriba
+  for (const [u, v] of [[0.05, -0.15], [5.25, 0.05], [-5.75, 1.6], [-5.75, 4.2]]) { bulb(u, v, 0.4, 0.16); pool(u, v - 0.6, 0.4, 1.8); }
+  for (let k = 0; k < 4; k++) { const u = -4.3 + k * 1.05; bulb(u, 2.6, 0.4); pool(u, 2.2, 0.4, 1.5); }
+  for (let k = 0; k < 5; k++) { const v = 6 + k * 1.2; bulb(-5.95, v, 0.4); pool(-6.3, v, 0.4, 1.5); }
+  for (let k = 0; k < 7; k++) { const u = U0 + 0.7 + ((U1 - U0 - 1.4) * k) / 6; bulb(u, V0 - 0.5, 3.8, 0.12); }
+  // los focos empotrados en los aleros: el del medio deja charcos en el piso y en el garaje
+  for (let k = 0; k < 7; k++) { const u = -5.8 + k * 1.9; bulb(u, -1.1, 3.22, 0.2); pool(u, -1.1, 0.4, 1.9); }
+  for (let k = 0; k < 8; k++) { const v = 1 + k * 3.4; bulb(-6.2, v, 3.22, 0.2); pool(-6.4, v, 0.4, 1.9); }
+  for (const [u, v] of [[1.6, 2.4], [4.0, 2.4], [1.6, 5.6], [4.0, 5.6]]) { bulb(u, v, 3.22, 0.22); pool(u, v, 0.1, 2.1); }
+  for (let k = 0; k < 6; k++) bulb(U0 - 0.6 + k * ((U1 - U0 + 1.6) / 5), V0 - 1.7, 6.82, 0.2);
+  // las luces redondas del piso, a lo largo del borde del césped y del cobogó
+  for (let k = 0; k < (low ? 5 : 10); k++) { const u = -8.2 + k * 0.85; gl.addGeometry(PRIM.cyl8, M(X(u, -2.6), y + 0.42, Z(u, -2.6), 0.22, 0.05, 0.22), '#fff1c8'); pool(u, -2.6, 0.43, 0.7); }
+  for (let k = 0; k < (low ? 4 : 8); k++) { const v = 15.5 + k * 1.5; bulb(cu + 0.4, v, 0.45, 0.12); pool(cu - 0.6, v, 0.4, 1.0); }
   if (b.idx.length) g.add(ce.mesh(b));
+  if (w.idx.length) { const m = new THREE.Mesh(w.build(), washMat()); if (!low) { m.castShadow = true; m.receiveShadow = true; } g.add(m); }
   if (gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
+  if (pl.idx.length) { const m = new THREE.Mesh(pl.build(), poolMat); m.renderOrder = 2; g.add(m); }
   return g;
 }
