@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, addFlatPolygon, cyl } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Aurora } from './aurora.js';
+import { Arrozal } from './arrozal.js';
 import { rng, cen, pointIn, obx, frame, line, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
 
 const A = Aurora.prototype;
@@ -28,6 +29,8 @@ export class NuevoSamb {
     const lm = north.lm, w = north.world, S = (north.places && north.places.nuevosamb) || {};
     this.S = S; this.w = w;
     if (!S.club && !S.santiago && !S.lacosta) return;
+    // los arrozales y espejos de agua del terreno sin urbanizar, de La Gloria y Guachapelí al Babahoyo (arrozal.js)
+    this.arrozal = new Arrozal(w, S, (north.places && north.places.sambonorte && north.places.sambonorte.lugares) || {});
     const info = (key, name, desc, x, z, r, extra = {}) => lm.info.push({ key, name, desc, r, x, z, ...extra });
     // ?en= suma 25 m en x y z; se resta para caer justo en el punto. Con look se llega parado en el punto y mirando
     // hacia el lugar (el carro queda en la calle más cercana, main.js). Una clave que ya existe no se cambia

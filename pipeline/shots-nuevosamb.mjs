@@ -28,6 +28,10 @@ const spots = [
   { key: 'ns-renacido', name: 'renacido', q: 'en=hombrerenacido&hora=9', tel: true, suelo: 3 },
   { key: 'ns-renacido', name: 'renacido-tarde', q: 'en=hombrerenacido&hora=17', suelo: 3 },
   { key: 'ns-santiago', name: 'santiago', q: 'en=santiagodelnuevosamborondon&hora=13' },
+  // los arrozales (arrozal.js): en un cuadro sin calles al oeste del club, al norte hacia Guachapelí y de lejos
+  { key: 'arroz', name: 'arrozal', q: 'en=7620,-12904&hora=10', tel: true, suelo: 1 },
+  { key: 'arroz', name: 'arrozal-norte', q: 'en=7064,-15668&hora=16', suelo: 1 },
+  { key: 'arroz', name: 'arrozal-lejos', q: 'en=6400,-12300&hora=11', lejos: true },
 ];
 const useXZ = false;
 const solo = (process.env.SOLO || '').split(',').filter(Boolean);
@@ -71,13 +75,14 @@ for (const size of sizes) {
         await page.screenshot({ path: `${out}/${size.name}-${name}-suelo.png` });
       }
       // vista desde lo alto sobre el lugar (la cámara del juego se reemplaza solo para esta captura)
-      const seen = await page.evaluate((key) => {
+      const seen = await page.evaluate(([key, lejos]) => {
         const g = window.__gye, it = (g.landmarks.info || []).find((i) => i.key === key) || { x: g.player.pos.x, z: g.player.pos.z, r: 120, none: true };
-        const h = Math.max(70, Math.min(150, it.r * 0.9));
+        const h = lejos ? 260 : Math.max(70, Math.min(150, it.r * 0.9));
         const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
-        r.render = (sc, cam) => { if (cam === g.camera) { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } orig(sc, cam); };
+        // lejos: desde arriba y atrás, mirando 1,5 km hacia el noreste (la malla gruesa de los arrozales)
+        r.render = (sc, cam) => { if (cam === g.camera) { if (lejos) { cam.position.set(it.x - 200, h, it.z + 300); cam.lookAt(it.x + 700, 0, it.z - 1200); } else { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h), none: !!it.none };
-      }, spot.key);
+      }, [spot.key, !!spot.lejos]);
       await page.waitForTimeout(4000);
       const tri2 = await page.evaluate(() => window.__gye.renderer.info.render.triangles);
       await page.screenshot({ path: `${out}/${size.name}-${name}-alto.png` });

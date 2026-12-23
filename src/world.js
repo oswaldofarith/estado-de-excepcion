@@ -115,6 +115,7 @@ export class World {
     this.areaHooks = []; // {re, fn(area, group)}
     this.noCampus = []; // [re]: campus de OSM cuyo cerco y portada ya los modela un módulo hecho a mano
     this.chunkHooks = []; // fn(datos, group, {x0,z0,x1,z1}): decorado que depende de las calles del chunk
+    this.extraTiles = []; // fn(i, j) → true: cuadro sin calles que se arma igual, solo con el suelo (arrozal.js)
     this.waterSegs = new Map();
     this.waterPolys = [];
     this.frameBudget = 1;
@@ -519,7 +520,7 @@ export class World {
     const j0 = Math.floor((pz - R) / C), j1 = Math.floor((pz + R) / C);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
       const k = `${i}_${j}`;
-      if (!(k in this.manifest.chunks) && !this.bareHill(i, j)) continue;
+      if (!(k in this.manifest.chunks) && !this.bareHill(i, j) && !this.extraTiles.some((f) => f(i, j))) continue;
       const cx = (i + 0.5) * C, cz = (j + 0.5) * C;
       if (Math.hypot(cx - px, cz - pz) < R + C * 0.71) want.add(k);
     }
