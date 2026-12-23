@@ -242,7 +242,13 @@ async function rainRun(size, phone) {
   s = await snd(page); c = await cnt(page);
   check(size, 'en el carro suena la lluvia en el techo y las plumas', s.roof > 0.08 && c.wiper >= 1, `techo ${s.roof} · plumas ${c.wiper}`);
   l = await level(page, 6);
-  check(size, 'en el carro con aguacero y radio: no se satura ni tapa la radio', levelOk(l) && l.rms < 0.09, lv(l));
+  check(size, 'en el carro con aguacero y radio: no se satura', levelOk(l), lv(l));
+  // con la radio en 0 queda solo la lluvia y el carro: no debe sonar más fuerte que una emisora con música
+  await page.evaluate(() => window.__gye.sound.setVolume('radio', 0));
+  await page.waitForTimeout(600);
+  l = await level(page, 5);
+  check(size, 'la lluvia dentro del carro no tapa la radio', levelOk(l) && l.rms < 0.09, lv(l));
+  await page.evaluate(() => window.__gye.sound.setVolume('radio', 80));
   await shot(page, `${out}/${size}-lluvia-carro.png`);
 
   check(size, 'con lluvia: sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
