@@ -59,9 +59,10 @@ for (const size of sizes) {
     await page.waitForFunction(() => window.__gye && window.__gye.cityMap && window.__gye.cityMap.hud, null, { timeout: 60000 });
     await page.waitForTimeout(4000);
     // anota los avisos que salen (otro aviso, p. ej. un mensaje del teléfono, reemplaza al del lugar)
-    await page.evaluate(() => { const h = window.__gye.cityMap.hud, t = h.toast.bind(h); window.__toasts = []; h.toast = (m, ...r) => { window.__toasts.push(String(m).replace(/<[^>]+>/g, ' ').slice(0, 90)); return t(m, ...r); }; });
+    await page.evaluate(() => { const h = window.__gye.cityMap.hud, t = h.toast.bind(h); window.__toasts = []; h.toast = (m, ...r) => { window.__toasts.push(String(m).replace(/<[^>]+>/g, ' ').slice(0, 90)); if (window.__soloLugar && !/class="lugar/.test(m)) return; return t(m, ...r); }; });
     // vuelve a disparar el aviso del lugar donde está parado el personaje
-    await page.evaluate(() => { const h = window.__gye.cityMap.hud; h.lastInfo = null; });
+    // mientras se prueba, los mensajes del teléfono no tapan el aviso del lugar
+    await page.evaluate(() => { const h = window.__gye.cityMap.hud; h.lastInfo = null; window.__soloLugar = true; });
     await page.waitForFunction(() => document.querySelector('#toast.show b.lugar'), null, { timeout: 20000 });
     // el aviso dura unos segundos y las capturas con WebGL por software tardan: que no se vaya durante la prueba
     await page.evaluate(() => { window.__gye.cityMap.hud.toastTimer = 90; });
@@ -84,7 +85,7 @@ for (const size of sizes) {
     const c = await toastState(page);
     check(`${size.name}: al tocarlo otra vez se cierra y se va al ratito`, !c.open && !c.descShown && c.timer <= 3, `${c.timer.toFixed(1)} s`);
     // un aviso que no es de un lugar sigue igual
-    await page.evaluate(() => window.__gye.cityMap.hud.toast('<b>Llegaste a tu destino</b>Malecón 2000', 5));
+    await page.evaluate(() => { window.__soloLugar = false; window.__gye.cityMap.hud.toast('<b>Llegaste a tu destino</b>Malecón 2000', 5); });
     const d = await page.evaluate(() => document.getElementById('toast').innerText.replace(/\s+/g, ' ').trim());
     check(`${size.name}: los demás avisos se ven completos`, /Llegaste a tu destino Malecón 2000/.test(d), `«${d}»`);
     // cuando el aviso se va, el nombre ya no recibe toques (no tapa el joystick ni la pantalla)
