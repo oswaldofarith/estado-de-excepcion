@@ -49,11 +49,11 @@ const limbW = (a, b, top, bottom) => (y) => [a, b, smoothW(y, top, bottom)];
 // anillo: [y, radio adelante (x+), radio atrás (x−), radio a los lados (z), color]
 const TORSO = [ // camisa metida en el pantalón: pecho y espalda llenos, cintura fina
   [0.955, 0.12, 0.11, 0.15, 'shirt'],
-  [0.96, 0.16, 0.152, 0.196, 'shirt'],
-  [1.03, 0.172, 0.156, 0.208, 'shirt'], // cintura
-  [1.11, 0.184, 0.16, 0.21, 'shirt'],
-  [1.19, 0.2, 0.164, 0.214, 'shirt'],
-  [1.27, 0.214, 0.168, 0.218, 'shirt'],
+  [0.96, 0.16, 0.152, 0.19, 'shirt'],
+  [1.03, 0.172, 0.156, 0.196, 'shirt'], // cintura
+  [1.11, 0.184, 0.16, 0.198, 'shirt'],
+  [1.19, 0.2, 0.164, 0.202, 'shirt'],
+  [1.27, 0.214, 0.168, 0.21, 'shirt'],
   [1.35, 0.218, 0.172, 0.224, 'shirt'], // pecho
   [1.42, 0.205, 0.17, 0.228, 'shirt'],
   [1.47, 0.178, 0.158, 0.222, 'shirt'],
@@ -63,9 +63,9 @@ const TORSO = [ // camisa metida en el pantalón: pecho y espalda llenos, cintur
 ];
 // chaqueta bomber sobre la camisa, abierta adelante; el ruedo de punto la recoge en la cintura
 export const JACKET = [
-  [0.935, 0.172, 0.166, 0.203, 'rib'], [0.99, 0.174, 0.168, 0.206, 'rib'],
-  [0.994, 0.184, 0.176, 0.216, 'jacket'], [1.05, 0.186, 0.176, 0.218, 'jacket'], [1.11, 0.194, 0.176, 0.22, 'jacket'],
-  [1.19, 0.21, 0.18, 0.222, 'jacket'], [1.27, 0.226, 0.186, 0.228, 'jacket'], [1.35, 0.234, 0.19, 0.236, 'jacket'],
+  [0.935, 0.172, 0.166, 0.198, 'rib'], [0.99, 0.174, 0.168, 0.2, 'rib'],
+  [0.994, 0.184, 0.176, 0.206, 'jacket'], [1.05, 0.186, 0.176, 0.208, 'jacket'], [1.11, 0.194, 0.176, 0.21, 'jacket'],
+  [1.19, 0.21, 0.18, 0.214, 'jacket'], [1.27, 0.226, 0.186, 0.222, 'jacket'], [1.35, 0.234, 0.19, 0.236, 'jacket'],
   [1.42, 0.222, 0.188, 0.24, 'jacket'], [1.47, 0.196, 0.176, 0.236, 'jacket'], [1.51, 0.158, 0.148, 0.22, 'jacket'],
   [1.545, 0.115, 0.11, 0.165, 'jacket'], [1.565, 0.097, 0.094, 0.112, 'jacket'],
 ];
@@ -643,7 +643,7 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const [hx, hz] = W(heel), [tx, tz] = W(toe);
     const gh = (ground(hx, hz, ref) - rootY) / s, gt = (ground(tx, tz, ref) - rootY) / s;
     let want = Math.max(gh, gt);
-    if (c < 0.95) {
+    if (c < 0.995) {
       // al caminar el pie va más bajo que al trotar: mira un pie entero adelante, y a medio camino
       for (const f of [0.5, 1.0]) {
         const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * f, toe[1], toe[2] + (toe[2] - heel[2]) * f]);
@@ -651,7 +651,7 @@ function footIK(g, u, bn, ground, dt, w, mv) {
       }
     }
     want = Math.max(-0.5, Math.min(0.5, want));
-    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.95 ? 60 : 30) : 14));
+    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.995 ? 60 : 30) : 14));
     // rampa: inclinación entre talón y punta (un escalón o un bordillo no inclinan el pie)
     const dd = gt - gh, fx = toe[0] - heel[0], fz = toe[2] - heel[2], fl = Math.hypot(fx, fz) || 1;
     const tilt = Math.abs(dd) < 0.09 ? Math.atan2(dd, fl) * c : 0;

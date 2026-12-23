@@ -40,8 +40,8 @@ const v = new THREE.Vector3(), m = new THREE.Matrix4();
 const world = (bone, p) => { m.multiplyMatrices(bones[ID[bone]].matrixWorld, inv[ID[bone]]); return v.set(...p).applyMatrix4(m).clone(); };
 // ¿la mano cae dentro del tronco? Se lleva la mano a la pose de armado de la columna (barriga) y del pecho,
 // y se compara con los anillos del tronco de hero.js (altura, radio adelante, atrás, al costado) más media mano
-const TORSO = [[0.935, 0.172, 0.166, 0.203], [0.994, 0.184, 0.176, 0.216], [1.05, 0.186, 0.176, 0.218], [1.11, 0.194, 0.176, 0.22],
-  [1.19, 0.21, 0.18, 0.222], [1.27, 0.226, 0.186, 0.228], [1.35, 0.234, 0.19, 0.236], [1.42, 0.222, 0.188, 0.24], [1.47, 0.196, 0.176, 0.236]]; // la chaqueta
+const TORSO = [[0.935, 0.172, 0.166, 0.198], [0.994, 0.184, 0.176, 0.206], [1.05, 0.186, 0.176, 0.208], [1.11, 0.194, 0.176, 0.21],
+  [1.19, 0.21, 0.18, 0.214], [1.27, 0.226, 0.186, 0.222], [1.35, 0.234, 0.19, 0.236], [1.42, 0.222, 0.188, 0.24], [1.47, 0.196, 0.176, 0.236]]; // la chaqueta
 const mi = new THREE.Matrix4();
 function inTorso(hw) {
   for (const b of ['spine', 'chest']) {
