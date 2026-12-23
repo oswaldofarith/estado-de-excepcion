@@ -1,0 +1,491 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "el audio corre al empezar a jugar",
+      "ok": true,
+      "extra": "running"
+    },
+    {
+      "size": "pc",
+      "name": "volúmenes de fábrica (80) y canales armados",
+      "ok": true,
+      "extra": "{\"general\":80,\"carro\":80,\"ambiente\":80,\"radio\":80}"
+    },
+    {
+      "size": "pc",
+      "name": "sin lluvia no suena lluvia",
+      "ok": true,
+      "extra": "siseo 0 · fondo 0 · techo 0"
+    },
+    {
+      "size": "pc",
+      "name": "el ambiente sabe en qué tipo de barrio estás",
+      "ok": true,
+      "extra": "medio"
+    },
+    {
+      "size": "pc",
+      "name": "el rumor de la ciudad suena",
+      "ok": true,
+      "extra": "rumor 0.117"
+    },
+    {
+      "size": "pc",
+      "name": "al empezar no suena puerta ni arranque",
+      "ok": true,
+      "extra": "{\"step\":0,\"door\":0,\"ignition\":0,\"wiper\":0,\"thud\":0,\"airBrake\":0,\"sample\":0}"
+    },
+    {
+      "size": "pc",
+      "name": "caminando suenan los pasos",
+      "ok": true,
+      "extra": "5 pasos en 8.1 m"
+    },
+    {
+      "size": "pc",
+      "name": "a pie: se oye y no se satura",
+      "ok": true,
+      "extra": "promedio 0.0195 · pico 0.076"
+    },
+    {
+      "size": "pc",
+      "name": "se abren las opciones",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "cuatro barras de volumen: general, carro, calle y radio",
+      "ok": true,
+      "extra": "general=80 % carro=80 % ambiente=80 % radio=80 %"
+    },
+    {
+      "size": "pc",
+      "name": "las barras caben en la hoja y son cómodas de tocar",
+      "ok": true,
+      "extra": "257×30 257×30 257×30 257×30"
+    },
+    {
+      "size": "pc",
+      "name": "con las opciones abiertas el juego calla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "bajar la radio a 40: cambia, se oye la muestra y se guarda",
+      "ok": true,
+      "extra": "{\"general\":80,\"carro\":80,\"ambiente\":80,\"radio\":40} · muestras 1"
+    },
+    {
+      "size": "pc",
+      "name": "el canal de la radio baja a la mitad y los demás no se mueven",
+      "ok": true,
+      "extra": "radio 0.5 · carro 1 · calle 1"
+    },
+    {
+      "size": "pc",
+      "name": "calle en 0 dice «Sin sonido»",
+      "ok": true,
+      "extra": "Sin sonido"
+    },
+    {
+      "size": "pc",
+      "name": "con el teclado: flechas eligen la barra y la bajan",
+      "ok": true,
+      "extra": "general 60"
+    },
+    {
+      "size": "pc",
+      "name": "flecha derecha la sube",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "tras la muestra, el juego vuelve a callar con las opciones abiertas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al cerrar vuelve el sonido",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "el volumen general quedó en 70",
+      "ok": true,
+      "extra": "salida 0.7"
+    },
+    {
+      "size": "pc",
+      "name": "tras recargar sigue el volumen elegido",
+      "ok": true,
+      "extra": "{\"general\":70,\"carro\":80,\"ambiente\":0,\"radio\":40}"
+    },
+    {
+      "size": "pc",
+      "name": "sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al subir suenan la puerta y el arranque",
+      "ok": true,
+      "extra": "{\"step\":0,\"door\":1,\"ignition\":1,\"wiper\":0,\"thud\":0,\"airBrake\":0,\"sample\":0}"
+    },
+    {
+      "size": "pc",
+      "name": "dentro del carro la calle se oye apagada",
+      "ok": true,
+      "extra": "filtro 2401 Hz"
+    },
+    {
+      "size": "pc",
+      "name": "la radio sigue prendiendo en el carro",
+      "ok": true,
+      "extra": "{\"on\":true,\"idx\":2,\"out\":0.62}"
+    },
+    {
+      "size": "pc",
+      "name": "en el carro con la radio: se oye y no se satura",
+      "ok": true,
+      "extra": "promedio 0.0164 · pico 0.093"
+    },
+    {
+      "size": "pc",
+      "name": "N apaga todo",
+      "ok": true,
+      "extra": "salida 0"
+    },
+    {
+      "size": "pc",
+      "name": "y lo devuelve al volumen que estaba",
+      "ok": true,
+      "extra": "salida 0.8"
+    },
+    {
+      "size": "pc",
+      "name": "junto al Parque Seminario el ambiente es de centro",
+      "ok": true,
+      "extra": "{\"perfil\":\"centro\",\"sector\":\"Centro\",\"espera\":3}"
+    },
+    {
+      "size": "pc",
+      "name": "en un barrio popular el ambiente es de barrio",
+      "ok": true,
+      "extra": "{\"perfil\":\"popular\",\"sector\":\"Guasmo Norte\",\"espera\":8,\"n\":\"Guasmo Norte\"}"
+    },
+    {
+      "size": "pc",
+      "name": "sonidos de ambiente que alcanzaron a sonar",
+      "info": true,
+      "extra": "{}"
+    },
+    {
+      "size": "pc",
+      "name": "los sonidos cortos no se amontonan",
+      "ok": true,
+      "extra": "0 sonando"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "con lluvia: empieza a pie",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "con aguacero suena la lluvia",
+      "ok": true,
+      "extra": "lluvia 1 · siseo 0.16 · fondo 0.13"
+    },
+    {
+      "size": "pc",
+      "name": "a pie no suena el techo del carro",
+      "ok": true,
+      "extra": "techo 0"
+    },
+    {
+      "size": "pc",
+      "name": "a pie con aguacero: se oye y no se satura",
+      "ok": true,
+      "extra": "promedio 0.0599 · pico 0.255"
+    },
+    {
+      "size": "pc",
+      "name": "sube al carro con lluvia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "en el carro suena la lluvia en el techo y las plumas",
+      "ok": true,
+      "extra": "techo 0.137 · plumas 1"
+    },
+    {
+      "size": "pc",
+      "name": "en el carro con aguacero y radio: no se satura",
+      "ok": true,
+      "extra": "promedio 0.138 · pico 0.439"
+    },
+    {
+      "size": "pc",
+      "name": "la lluvia dentro del carro no tapa la radio",
+      "ok": true,
+      "extra": "promedio 0.0284 · pico 0.159"
+    },
+    {
+      "size": "pc",
+      "name": "con lluvia: sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el audio corre al empezar a jugar",
+      "ok": true,
+      "extra": "running"
+    },
+    {
+      "size": "tel",
+      "name": "volúmenes de fábrica (80) y canales armados",
+      "ok": true,
+      "extra": "{\"general\":80,\"carro\":80,\"ambiente\":80,\"radio\":80}"
+    },
+    {
+      "size": "tel",
+      "name": "sin lluvia no suena lluvia",
+      "ok": true,
+      "extra": "siseo 0 · fondo 0 · techo 0"
+    },
+    {
+      "size": "tel",
+      "name": "el ambiente sabe en qué tipo de barrio estás",
+      "ok": true,
+      "extra": "medio"
+    },
+    {
+      "size": "tel",
+      "name": "el rumor de la ciudad suena",
+      "ok": true,
+      "extra": "rumor 0.109"
+    },
+    {
+      "size": "tel",
+      "name": "al empezar no suena puerta ni arranque",
+      "ok": true,
+      "extra": "{\"step\":0,\"door\":0,\"ignition\":0,\"wiper\":0,\"thud\":0,\"airBrake\":0,\"sample\":0}"
+    },
+    {
+      "size": "tel",
+      "name": "a pie: se oye y no se satura",
+      "ok": true,
+      "extra": "promedio 0.0189 · pico 0.136"
+    },
+    {
+      "size": "tel",
+      "name": "se abren las opciones",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "cuatro barras de volumen: general, carro, calle y radio",
+      "ok": true,
+      "extra": "general=80 % carro=80 % ambiente=80 % radio=80 %"
+    },
+    {
+      "size": "tel",
+      "name": "las barras caben en la hoja y son cómodas de tocar",
+      "ok": true,
+      "extra": "179×30 179×30 179×30 179×30"
+    },
+    {
+      "size": "tel",
+      "name": "con las opciones abiertas el juego calla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "bajar la radio a 40: cambia, se oye la muestra y se guarda",
+      "ok": true,
+      "extra": "{\"general\":80,\"carro\":80,\"ambiente\":80,\"radio\":40} · muestras 1"
+    },
+    {
+      "size": "tel",
+      "name": "el canal de la radio baja a la mitad y los demás no se mueven",
+      "ok": true,
+      "extra": "radio 0.5 · carro 1 · calle 1"
+    },
+    {
+      "size": "tel",
+      "name": "calle en 0 dice «Sin sonido»",
+      "ok": true,
+      "extra": "Sin sonido"
+    },
+    {
+      "size": "tel",
+      "name": "tras la muestra, el juego vuelve a callar con las opciones abiertas",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "al cerrar vuelve el sonido",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el volumen general quedó en 70",
+      "ok": true,
+      "extra": "salida 0.7"
+    },
+    {
+      "size": "tel",
+      "name": "tras recargar sigue el volumen elegido",
+      "ok": true,
+      "extra": "{\"general\":70,\"carro\":80,\"ambiente\":0,\"radio\":40}"
+    },
+    {
+      "size": "tel",
+      "name": "sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "al subir suenan la puerta y el arranque",
+      "ok": true,
+      "extra": "{\"step\":0,\"door\":1,\"ignition\":1,\"wiper\":0,\"thud\":0,\"airBrake\":0,\"sample\":0}"
+    },
+    {
+      "size": "tel",
+      "name": "dentro del carro la calle se oye apagada",
+      "ok": true,
+      "extra": "filtro 2401 Hz"
+    },
+    {
+      "size": "tel",
+      "name": "la radio sigue prendiendo en el carro",
+      "ok": true,
+      "extra": "{\"on\":true,\"idx\":3,\"out\":0.62}"
+    },
+    {
+      "size": "tel",
+      "name": "en el carro con la radio: se oye y no se satura",
+      "ok": true,
+      "extra": "promedio 0.0583 · pico 0.561"
+    },
+    {
+      "size": "tel",
+      "name": "el botón 🔊 apaga todo",
+      "ok": true,
+      "extra": "salida 0"
+    },
+    {
+      "size": "tel",
+      "name": "y lo devuelve al volumen que estaba",
+      "ok": true,
+      "extra": "salida 0.8"
+    },
+    {
+      "size": "tel",
+      "name": "junto al Parque Seminario el ambiente es de centro",
+      "ok": true,
+      "extra": "{\"perfil\":\"centro\",\"sector\":\"Centro\",\"espera\":4}"
+    },
+    {
+      "size": "tel",
+      "name": "en un barrio popular el ambiente es de barrio",
+      "ok": true,
+      "extra": "{\"perfil\":\"popular\",\"sector\":\"Guasmo Norte\",\"espera\":3,\"n\":\"Guasmo Norte\"}"
+    },
+    {
+      "size": "tel",
+      "name": "sonidos de ambiente que alcanzaron a sonar",
+      "info": true,
+      "extra": "{}"
+    },
+    {
+      "size": "tel",
+      "name": "los sonidos cortos no se amontonan",
+      "ok": true,
+      "extra": "0 sonando"
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "con lluvia: empieza a pie",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "con aguacero suena la lluvia",
+      "ok": true,
+      "extra": "lluvia 1 · siseo 0.16 · fondo 0.13"
+    },
+    {
+      "size": "tel",
+      "name": "a pie no suena el techo del carro",
+      "ok": true,
+      "extra": "techo 0"
+    },
+    {
+      "size": "tel",
+      "name": "a pie con aguacero: se oye y no se satura",
+      "ok": true,
+      "extra": "promedio 0.0592 · pico 0.283"
+    },
+    {
+      "size": "tel",
+      "name": "sube al carro con lluvia",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "en el carro suena la lluvia en el techo y las plumas",
+      "ok": true,
+      "extra": "techo 0.137 · plumas 1"
+    },
+    {
+      "size": "tel",
+      "name": "en el carro con aguacero y radio: no se satura",
+      "ok": true,
+      "extra": "promedio 0.0369 · pico 0.167"
+    },
+    {
+      "size": "tel",
+      "name": "la lluvia dentro del carro no tapa la radio",
+      "ok": true,
+      "extra": "promedio 0.0283 · pico 0.141"
+    },
+    {
+      "size": "tel",
+      "name": "con lluvia: sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}

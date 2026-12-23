@@ -1,0 +1,83 @@
+ok    [pc] el audio corre al empezar a jugar running
+ok    [pc] volúmenes de fábrica (80) y canales armados {"general":80,"carro":80,"ambiente":80,"radio":80}
+ok    [pc] sin lluvia no suena lluvia siseo 0 · fondo 0 · techo 0
+ok    [pc] el ambiente sabe en qué tipo de barrio estás medio
+ok    [pc] el rumor de la ciudad suena rumor 0.117
+ok    [pc] al empezar no suena puerta ni arranque {"step":0,"door":0,"ignition":0,"wiper":0,"thud":0,"airBrake":0,"sample":0}
+ok    [pc] caminando suenan los pasos 5 pasos en 8.1 m
+ok    [pc] a pie: se oye y no se satura promedio 0.0195 · pico 0.076
+ok    [pc] se abren las opciones 
+ok    [pc] cuatro barras de volumen: general, carro, calle y radio general=80 % carro=80 % ambiente=80 % radio=80 %
+ok    [pc] las barras caben en la hoja y son cómodas de tocar 257×30 257×30 257×30 257×30
+ok    [pc] con las opciones abiertas el juego calla 
+ok    [pc] bajar la radio a 40: cambia, se oye la muestra y se guarda {"general":80,"carro":80,"ambiente":80,"radio":40} · muestras 1
+ok    [pc] el canal de la radio baja a la mitad y los demás no se mueven radio 0.5 · carro 1 · calle 1
+ok    [pc] calle en 0 dice «Sin sonido» Sin sonido
+ok    [pc] con el teclado: flechas eligen la barra y la bajan general 60
+ok    [pc] flecha derecha la sube 
+ok    [pc] tras la muestra, el juego vuelve a callar con las opciones abiertas 
+ok    [pc] al cerrar vuelve el sonido 
+ok    [pc] el volumen general quedó en 70 salida 0.7
+ok    [pc] tras recargar sigue el volumen elegido {"general":70,"carro":80,"ambiente":0,"radio":40}
+ok    [pc] sube al carro 
+ok    [pc] al subir suenan la puerta y el arranque {"step":0,"door":1,"ignition":1,"wiper":0,"thud":0,"airBrake":0,"sample":0}
+ok    [pc] dentro del carro la calle se oye apagada filtro 2401 Hz
+ok    [pc] la radio sigue prendiendo en el carro {"on":true,"idx":2,"out":0.62}
+ok    [pc] en el carro con la radio: se oye y no se satura promedio 0.0164 · pico 0.093
+ok    [pc] N apaga todo salida 0
+ok    [pc] y lo devuelve al volumen que estaba salida 0.8
+ok    [pc] junto al Parque Seminario el ambiente es de centro {"perfil":"centro","sector":"Centro","espera":3}
+ok    [pc] en un barrio popular el ambiente es de barrio {"perfil":"popular","sector":"Guasmo Norte","espera":8,"n":"Guasmo Norte"}
+nota  [pc] sonidos de ambiente que alcanzaron a sonar {}
+ok    [pc] los sonidos cortos no se amontonan 0 sonando
+ok    [pc] sin errores en la consola 
+ok    [pc] con lluvia: empieza a pie 
+ok    [pc] con aguacero suena la lluvia lluvia 1 · siseo 0.16 · fondo 0.13
+ok    [pc] a pie no suena el techo del carro techo 0
+ok    [pc] a pie con aguacero: se oye y no se satura promedio 0.0599 · pico 0.255
+ok    [pc] sube al carro con lluvia 
+ok    [pc] en el carro suena la lluvia en el techo y las plumas techo 0.137 · plumas 1
+ok    [pc] en el carro con aguacero y radio: no se satura promedio 0.138 · pico 0.439
+ok    [pc] la lluvia dentro del carro no tapa la radio promedio 0.0284 · pico 0.159
+ok    [pc] con lluvia: sin errores en la consola 
+ok    [tel] el audio corre al empezar a jugar running
+ok    [tel] volúmenes de fábrica (80) y canales armados {"general":80,"carro":80,"ambiente":80,"radio":80}
+ok    [tel] sin lluvia no suena lluvia siseo 0 · fondo 0 · techo 0
+ok    [tel] el ambiente sabe en qué tipo de barrio estás medio
+ok    [tel] el rumor de la ciudad suena rumor 0.109
+ok    [tel] al empezar no suena puerta ni arranque {"step":0,"door":0,"ignition":0,"wiper":0,"thud":0,"airBrake":0,"sample":0}
+ok    [tel] a pie: se oye y no se satura promedio 0.0189 · pico 0.136
+ok    [tel] se abren las opciones 
+ok    [tel] cuatro barras de volumen: general, carro, calle y radio general=80 % carro=80 % ambiente=80 % radio=80 %
+ok    [tel] las barras caben en la hoja y son cómodas de tocar 179×30 179×30 179×30 179×30
+ok    [tel] con las opciones abiertas el juego calla 
+ok    [tel] bajar la radio a 40: cambia, se oye la muestra y se guarda {"general":80,"carro":80,"ambiente":80,"radio":40} · muestras 1
+ok    [tel] el canal de la radio baja a la mitad y los demás no se mueven radio 0.5 · carro 1 · calle 1
+ok    [tel] calle en 0 dice «Sin sonido» Sin sonido
+ok    [tel] tras la muestra, el juego vuelve a callar con las opciones abiertas 
+ok    [tel] al cerrar vuelve el sonido 
+ok    [tel] el volumen general quedó en 70 salida 0.7
+ok    [tel] tras recargar sigue el volumen elegido {"general":70,"carro":80,"ambiente":0,"radio":40}
+ok    [tel] sube al carro 
+ok    [tel] al subir suenan la puerta y el arranque {"step":0,"door":1,"ignition":1,"wiper":0,"thud":0,"airBrake":0,"sample":0}
+ok    [tel] dentro del carro la calle se oye apagada filtro 2401 Hz
+ok    [tel] la radio sigue prendiendo en el carro {"on":true,"idx":3,"out":0.62}
+ok    [tel] en el carro con la radio: se oye y no se satura promedio 0.0583 · pico 0.561
+ok    [tel] el botón 🔊 apaga todo salida 0
+ok    [tel] y lo devuelve al volumen que estaba salida 0.8
+ok    [tel] junto al Parque Seminario el ambiente es de centro {"perfil":"centro","sector":"Centro","espera":4}
+ok    [tel] en un barrio popular el ambiente es de barrio {"perfil":"popular","sector":"Guasmo Norte","espera":3,"n":"Guasmo Norte"}
+nota  [tel] sonidos de ambiente que alcanzaron a sonar {}
+ok    [tel] los sonidos cortos no se amontonan 0 sonando
+ok    [tel] sin errores en la consola 
+ok    [tel] con lluvia: empieza a pie 
+ok    [tel] con aguacero suena la lluvia lluvia 1 · siseo 0.16 · fondo 0.13
+ok    [tel] a pie no suena el techo del carro techo 0
+ok    [tel] a pie con aguacero: se oye y no se satura promedio 0.0592 · pico 0.283
+ok    [tel] sube al carro con lluvia 
+ok    [tel] en el carro suena la lluvia en el techo y las plumas techo 0.137 · plumas 1
+ok    [tel] en el carro con aguacero y radio: no se satura promedio 0.0369 · pico 0.167
+ok    [tel] la lluvia dentro del carro no tapa la radio promedio 0.0283 · pico 0.141
+ok    [tel] con lluvia: sin errores en la consola 
+
+todo bien
