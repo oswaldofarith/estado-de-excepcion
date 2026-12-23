@@ -723,6 +723,7 @@ export class Police {
     this.bustedEl.querySelector('.bz-sub').textContent = 'Te soltaron con una multa y una advertencia. El carro se queda.';
     this.bustedEl.classList.add('show');
     this.busyMsg = 3.5;
+    if (this.onBust) this.onBust(); // main.js (modo de pruebas): el Deepal al lado, reparado y cargado
   }
 
   // sirena sintetizada (sube y baja) mientras te persiguen

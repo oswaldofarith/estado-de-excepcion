@@ -220,13 +220,7 @@ async function boot() {
   });
   world.frameBudget = 1;
   // su carro propio, un Deepal S05 Mercury Silver, estacionado al lado
-  const ownAt = (x, z, a) => {
-    const car = new Vehicle(world, 'propio', x, z, a);
-    car.own = true;
-    traffic.addVehicle(car);
-    ownCar = car;
-    return car;
-  };
+  const ownAt = makeOwnCar;
   // punto de inicio sobre una calle libre
   const e = face || (resume && saved.car) ? null : at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
   if (face) {
@@ -277,6 +271,10 @@ async function boot() {
       lastVeh = player.vehicle;
     }
   }
+  // modo de pruebas: el Deepal al lado, sin daño y al 100% (también en la partida guardada y con ?en=)
+  deepalAlLado();
+  // al arrestarte, el Deepal te espera al lado, reparado y cargado (modo de pruebas)
+  police.onBust = () => deepalAlLado();
   // el conductor que se baja cuando le quitas el carro
   carjack = new Carjack(scene, world, traffic, police);
   player.carjack = carjack;
@@ -390,6 +388,69 @@ async function boot() {
   // si se pidió el panel de administración (?admin, o los toques o «admin» mientras cargaba), se abre ahora
   if (wantAdmin) admin.open();
 }
+
+// ---------- modo de pruebas: el Deepal siempre a mano ----------
+// Mientras se desarrolla el juego: cada vez que el personaje aparece (al empezar, al retomar la partida, con ?en=,
+// tras un arresto) o se traslada (Ir ahí / T en el mapa, Metrovía, Aerovía), su Deepal S05 queda al lado, sin daño
+// y con la batería al 100%. Si se quemó, aparece uno nuevo con el mismo color. Para apagarlo: DEEPAL_SIEMPRE = false.
+const DEEPAL_SIEMPRE = true;
+function makeOwnCar(x, z, a) {
+  const car = new Vehicle(world, 'propio', x, z, a);
+  car.own = true;
+  traffic.addVehicle(car);
+  ownCar = car;
+  return car;
+}
+// un lugar libre para el carro junto al personaje cuando no hay calle cerca (parque, plaza, cerro)
+function carSpotNear(x, z) {
+  for (let r = 4; r <= 40; r += 2) {
+    const n = Math.max(8, Math.ceil(r * 1.2));
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2, cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r;
+      if (world.blocked(cx, cz, 1.4) || elevated.near(cx, cz) || (world.inWater && world.inWater(cx, cz))) continue;
+      if (traffic.vehicles.some((v) => v !== ownCar && Math.hypot(v.pos.x - cx, v.pos.z - cz) < 5.5)) continue;
+      return { cx, cz, ca: a + Math.PI / 2 };
+    }
+  }
+  return null;
+}
+// devuelve 'in' si va adentro, 'near' si quedó al lado, '' si apagado o sin lugar
+function deepalAlLado() {
+  if (!DEEPAL_SIEMPRE || !player || !traffic) return '';
+  let c = ownCar, isNew = false;
+  const inside = !!c && player.vehicle === c;
+  // quemado, en llamas o fuera de la escena: queda la carcasa (ya no es el propio) y aparece uno nuevo
+  if (c && (c.burnt || c.fire || !traffic.vehicles.includes(c))) {
+    if (inside) { c.driver = null; c.vel.x = c.vel.z = 0; player.vehicle = null; player.mesh.visible = true; player.standUp(); lastVeh = null; }
+    const paint = c.paint;
+    c.own = false;
+    c = makeOwnCar(player.pos.x, player.pos.z, 0);
+    if (paint) repaintCar(c, paint);
+    isNew = true;
+  } else if (!c) {
+    c = makeOwnCar(player.pos.x, player.pos.z, 0);
+    isNew = true;
+  }
+  if (player.vehicle !== c) {
+    const far = isNew || Math.hypot(c.pos.x - player.pos.x, c.pos.z - player.pos.z) > 25;
+    if (far) {
+      const spot = travelSpot(player.pos.x, player.pos.z) || carSpotNear(player.pos.x, player.pos.z);
+      if (!spot) {
+        // sin ningún lugar: si era uno nuevo, se descarta (el viejo, si había, ya no sirve)
+        if (isNew) { traffic.removeVehicle(c); ownCar = null; }
+        return '';
+      }
+      c.pos.x = spot.cx; c.pos.z = spot.cz; c.heading = spot.ca;
+    }
+  }
+  c.vel.x = c.vel.z = 0; c.yawRate = 0; c.sliding = false; c.accel = 0; c.impact = 0; c.hit = null; c.el = null; c.lift = 0;
+  damage.repair(c);
+  c.fuel = 1;
+  if (fuelSt) { fuelSt.lastPct = null; fuelSt.lowWarned = false; }
+  c.sync();
+  return player.vehicle === c ? 'in' : 'near';
+}
+const DEEPAL_TXT = { in: 'Vas en tu Deepal, reparado y al 100%.', near: 'Tu Deepal está al lado, reparado y al 100%.' };
 
 // ---------- trasladarse desde el mapa ----------
 // «Ir ahí» (o T): el personaje aparece a pie en el punto marcado (o en el lugar libre más cercano al que se
@@ -590,12 +651,13 @@ async function doTravel(d, road) {
   hud.setDest(null);
   // la partida guarda el nuevo lugar (y el Deepal)
   lastGround = { x: round2(player.pos.x), z: round2(player.pos.z), heading: round2(player.vehicle ? player.vehicle.heading : player.heading) };
+  const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
   finishTravel(el);
   saveGame.write();
   const dCar = parked ? Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z) : 0;
   const wreck = parked && ownCar.dead ? ', todavía destrozado' : '';
   const far = dCar < 20 ? '' : dCar < 1000 ? `a ${Math.round(dCar / 10) * 10} m` : `a ${(dCar / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 })} km`;
-  const car = player.vehicle === ownCar ? 'Vas en tu Deepal.'
+  const car = fresh ? DEEPAL_TXT[fresh] : player.vehicle === ownCar ? 'Vas en tu Deepal.'
     : parked ? (far ? `Tu Deepal quedó estacionado en la calle más cercana, ${far}${wreck}.` : `Tu Deepal está estacionado al lado${wreck}.`)
     : carOk ? 'Tu Deepal se quedó donde lo dejaste, porque no hay una calle para carros cerca de aquí.'
     : ownCar && (ownCar.burnt || ownCar.fire) ? 'Tu Deepal se quemó, así que llegaste a pie.' : 'Llegaste a pie.';
@@ -664,9 +726,10 @@ async function metroTo(s, info) {
   // el reloj avanza lo que duró el viaje
   daynight.skip(info.min / 60);
   lastGround = { x: round2(player.pos.x), z: round2(player.pos.z), heading: round2(player.heading) };
+  const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
   finishTravel(el);
   saveGame.write();
-  const car = ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Deepal se quedó donde lo dejaste.' : '';
+  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Deepal se quedó donde lo dejaste.' : '';
   hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
 }
 // ---------- viajar en la Aerovía ----------
@@ -715,9 +778,10 @@ async function aeroTo(f, info) {
   hud.setDest(null);
   daynight.skip(info.min / 60);
   lastGround = { x: round2(player.pos.x), z: round2(player.pos.z), heading: round2(player.heading) };
+  const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
   finishTravel(el);
   saveGame.write();
-  const car = ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Deepal se quedó donde lo dejaste.' : '';
+  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Deepal se quedó donde lo dejaste.' : '';
   hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
 }
 const RIDE_MIN = 3200; // milisegundos que se ve, como mínimo, la escena del viaje
