@@ -21,7 +21,7 @@ const A = [-1301.3, -6907.6], E1 = [0.63857, 0.76956], E2 = [-E1[1], E1[0]];
 const W = (s, t) => [A[0] + E1[0] * s + E2[0] * t, A[1] + E1[1] * s + E2[1] * t];
 // vistas: desde (s, t, alto) hacia (s, t, alto)
 const views = [
-  { name: 'foto', from: [-6, -9.5, 2.1], to: [1.2, 3.2, 2.6] },
+  { name: 'foto', from: [-7, -7.2, 1.9], to: [1.2, 3.2, 2.6] },
   { name: 'porton', from: [-3.6, 15, 1.7], to: [0, 3.5, 2.4] },
   { name: 'peatonal', from: [8, -3.6, 1.7], to: [0, 0, 2.4] },
   { name: 'arriba', from: [-14, -12, 16], to: [2.5, 4.5, 2] },
