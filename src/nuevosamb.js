@@ -4,7 +4,7 @@
 // la casa club de techos inclinados, el salón, las piscinas, las canchas, los pabellones, el picadero, el corral, el
 // muelle sobre el Babahoyo, la portada de la entrada y el parqueadero; y Santiago del Nuevo Samborondón con el bulevar
 // de palmeras, el Hospital Santiago, la torre de consultorios unida por un puente sobre la calle, la torre de oficinas,
-// la plaza redonda del sur con su pileta y el monumento del Hombre Renacido en el redondel del bulevar. Los parqueaderos
+// la plaza redonda del sur con su pileta y el monumento del Hombre Renacido (de bronce verde, cabeza abajo) en el redondel del bulevar. Los parqueaderos
 // llevan carros que se pueden tomar y manejar. Los datos vienen de pipeline/nuevosamb.mjs (data/places.json →
 // nuevosamb). Como en north.js, cada lugar se arma al acercarse y se libera al alejarse; los edificios y el pedestal
 // del monumento son sólidos desde el inicio.
@@ -17,7 +17,8 @@ import { rng, cen, pointIn, obx, frame, line, palm, tree, bench, lamp, parkedCar
 const A = Aurora.prototype;
 const TAU = Math.PI * 2;
 const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a'];
-const BRONCE = '#7a5230', BRONCE2 = '#94653a';
+// el bronce con la pátina verde del Hombre Renacido
+const VERDE = '#6b8a80', VERDE2 = '#56736a', VERDE3 = '#83a096';
 const AP = ' (La forma del edificio es aproximada.)';
 const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _d = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 
@@ -99,9 +100,9 @@ export class NuevoSamb {
       if (T.redondel) north.site('ns-redondel', T.redondel.x, T.redondel.z, T.redondel.r + 10, () => this.plaza(T.redondel));
       if (T.renacido) {
         const R = T.renacido;
-        this.post(R.x, R.z, 3.2);
+        this.post(R.x, R.z, 2.6);
         north.site('ns-renacido', R.x, R.z, R.r + 10, () => this.renacido(R));
-        info('ns-renacido', 'Monumento del Hombre Renacido', 'La escultura de Santiago del Nuevo Samborondón, inaugurada el 26 de diciembre de 2024: un hombre en posición fetal invertida, con la cabeza hacia el suelo, los pies hacia el cielo y los hombros tensos. (La forma, el tamaño y el lugar en el redondel del bulevar son aproximados.)', R.x, R.z, 45, { short: 'Hombre Renacido' });
+        info('ns-renacido', 'Monumento del Hombre Renacido', 'La escultura monumental de Santiago del Nuevo Samborondón, inaugurada el 26 de diciembre de 2024: un hombre desnudo de bronce con pátina verde, de unos 8 m, cabeza abajo sobre una plaza redonda, con los brazos doblados hacia las caderas y las piernas rectas hacia el cielo. Un camino de ladrillo llega hasta él por el césped. (El tamaño y el lugar exacto en el redondel son aproximados.)', R.x, R.z, 45, { short: 'Hombre Renacido' });
         pos(['hombrerenacido', 'monumentohombrerenacido', 'renacido', 'elhombrerenacido'], sp.hombrerenacido, [R.x, R.z]);
       }
       if (T.hospital) {
@@ -496,45 +497,70 @@ export class NuevoSamb {
     return this.pack(g, b, gl);
   }
 
-  // ---------- el Hombre Renacido: un hombre de bronce en posición fetal invertida, sobre su pedestal ----------
+  // ---------- el Hombre Renacido: un hombre desnudo de bronce con pátina verde, cabeza abajo sobre su plaza redonda ----------
+  // Como en las fotos: la cabeza apoyada en el piso de la plaza, el torso musculoso vertical, los brazos doblados con las
+  // manos en las caderas y las piernas juntas y rectas hacia el cielo, con los pies doblados arriba. Unos 8 m de alto.
+  // Alrededor, el círculo de piso gris con su borde claro, el césped y el camino de ladrillo que llega hasta él.
   renacido(R) {
     const g = new THREE.Group(), b = new Builder(), gl = new Builder(), y = heightAt(R.x, R.z), low = this.north.lowSpec;
-    const r = Math.max(5, R.r - 3.5);
-    cyl(b, R.x, y, R.z, r, 0.24, '#6fae4f', 16);
-    // el pedestal: dos escalones de piedra clara
-    cyl(b, R.x, y, R.z, 3.1, 0.7, '#d8d2c6', 12);
-    cyl(b, R.x, y + 0.7, R.z, 2.4, 0.6, '#cfc8b8', 12);
-    const y0 = y + 1.3;
-    // la figura, unos 6 m: la cabeza en el pedestal, la espalda curva hacia arriba, las rodillas pegadas al pecho y
-    // los pies al cielo; los brazos abrazan las piernas. Ejes locales: u hacia el frente, v al costado
-    const a = 0.6, ca = Math.cos(a), sa = Math.sin(a);
+    const r = Math.max(7, R.r - 3.5), rp = Math.min(7, r - 2.2);
+    // el frente de la escultura mira al camino, que sale hacia el punto de llegada (al este)
+    const a = 0, ca = Math.cos(a), sa = Math.sin(a);
+    cyl(b, R.x, y, R.z, r, 0.24, '#6fae4f', 20);
+    cyl(b, R.x, y, R.z, rp + 0.45, 0.32, '#d9c9a3', 24);
+    cyl(b, R.x, y, R.z, rp, 0.36, '#7f8d8a', 24);
+    // el camino de ladrillo, con su borde de concreto
+    const pl = r - rp + 0.3, pu = (rp + r) / 2;
+    obx(b, R.x + pu * ca, y, R.z + pu * sa, pl, 0.3, 2.3, a, '#c9c2b2');
+    obx(b, R.x + pu * ca, y, R.z + pu * sa, pl + 0.02, 0.33, 1.8, a, '#a8583c');
+    if (!low) for (let u = rp + 0.6; u < r; u += 0.9) obx(b, R.x + u * ca, y, R.z + u * sa, 0.08, 0.34, 1.8, a + Math.PI / 2, '#8f4a32');
+    const y0 = y + 0.36;
     const P = (u, h, v = 0) => [R.x + u * ca - v * sa, y0 + h, R.z + u * sa + v * ca];
-    const head = P(0, 0.55);
-    b.addGeometry(PRIM.sphere, M(head[0], head[1], head[2], 1.25, 1.4, 1.15, a), BRONCE);
-    // el cuello y los hombros tensos, levantados junto a la cabeza
-    this.limb(b, P(-0.15, 1.0), P(-0.35, 1.5), 0.32, BRONCE);
-    for (const v of [-0.75, 0.75]) this.limb(b, P(-0.3, 1.55), P(-0.25, 1.75, v), 0.42, BRONCE2);
-    // la espalda: una curva de la nuca a la cadera
-    const sp = [P(-0.35, 1.5), P(-0.85, 2.4), P(-1.0, 3.4), P(-0.75, 4.3)];
-    for (let k = 0; k + 1 < sp.length; k++) this.limb(b, sp[k], sp[k + 1], 0.78 - k * 0.06, k % 2 ? BRONCE2 : BRONCE);
-    // los muslos bajan pegados al pecho hasta las rodillas, junto a la cabeza
-    for (const v of [-0.38, 0.38]) {
-      const hip = P(-0.65, 4.2, v), knee = P(0.75, 2.2, v * 1.1), foot = P(0.7, 5.1, v * 0.9);
-      this.limb(b, hip, knee, 0.44, BRONCE2);
-      // las piernas suben de la rodilla a los pies, que apuntan al cielo
-      this.limb(b, knee, foot, 0.32, BRONCE);
-      this.limb(b, foot, [foot[0], foot[1] + 0.75, foot[2]], 0.17, BRONCE2);
+    const S = (c, sx, sy, sz, col) => b.addGeometry(PRIM.sphere, M(c[0], c[1], c[2], sx, sy, sz, a), col);
+    // la cabeza, apoyada en la coronilla, con la cara al frente
+    S(P(0.05, 0.52), 0.9, 1.06, 0.72, VERDE);
+    S(P(0.42, 0.62), 0.22, 0.28, 0.2, VERDE2);
+    this.limb(b, P(0, 0.95), P(-0.04, 1.42), 0.3, VERDE2);
+    // los hombros, el trapecio, el pecho y la espalda
+    S(P(-0.2, 1.45), 0.8, 0.5, 1.45, VERDE2);
+    for (const v of [-0.95, 0.95]) S(P(0, 1.55, v), 0.66, 0.78, 0.62, VERDE3);
+    S(P(0.05, 2.15), 1.05, 1.6, 1.75, VERDE);
+    for (const v of [-0.42, 0.42]) S(P(0.4, 1.85, v), 0.42, 0.78, 0.8, VERDE3);
+    for (const v of [-0.55, 0.55]) S(P(-0.25, 2.35, v), 0.62, 1.4, 0.7, VERDE2);
+    // el abdomen con los cuadros marcados
+    S(P(0.1, 3.0), 0.85, 1.35, 1.35, VERDE);
+    if (!low) for (const h of [2.65, 3.0, 3.35]) for (const v of [-0.2, 0.2]) S(P(0.48, h, v), 0.2, 0.32, 0.32, VERDE3);
+    // la cadera y los glúteos
+    S(P(0, 3.75), 0.95, 0.95, 1.5, VERDE2);
+    for (const v of [-0.35, 0.35]) S(P(-0.32, 3.9, v), 0.6, 0.78, 0.65, VERDE);
+    // las piernas juntas y rectas, y los pies doblados arriba
+    for (const s of [-1, 1]) {
+      const hip = P(0, 3.95, 0.38 * s), knee = P(0.06, 5.85, 0.3 * s), ankle = P(-0.04, 7.62, 0.26 * s);
+      this.limb(b, hip, knee, 0.43, VERDE);
+      S(P(0.2, 4.7, 0.42 * s), 0.42, 1.1, 0.42, VERDE3);
+      S(P(0.28, 5.85, 0.3 * s), 0.26, 0.32, 0.28, VERDE3);
+      this.limb(b, knee, ankle, 0.3, VERDE2);
+      S(P(-0.17, 6.35, 0.3 * s), 0.48, 1.05, 0.44, VERDE);
+      this.limb(b, ankle, P(0.72, 7.98, 0.27 * s), 0.21, VERDE3);
+      S(P(-0.14, 7.8, 0.26 * s), 0.34, 0.42, 0.3, VERDE2);
     }
-    // los brazos rodean las piernas
-    for (const v of [-0.85, 0.85]) {
-      const sh = P(-0.25, 1.8, v), el = P(0.55, 2.6, v * 1.05), hand = P(1.0, 3.3, v * 0.25);
-      this.limb(b, sh, el, 0.24, BRONCE);
-      this.limb(b, el, hand, 0.2, BRONCE2);
+    // los brazos doblados hacia las caderas: el derecho abierto, con la mano al costado; el izquierdo, con la mano en el muslo
+    const arms = [[1, P(0.25, 2.7, 1.5), P(0.35, 3.75, 0.86)], [-1, P(0.38, 2.5, -1.55), P(0.58, 3.6, -0.62)]];
+    for (const [s, el, hand] of arms) {
+      const sh = P(0, 1.5, 1.0 * s);
+      this.limb(b, sh, el, 0.3, VERDE);
+      S([(sh[0] + el[0]) / 2, (sh[1] + el[1]) / 2, (sh[2] + el[2]) / 2], 0.42, 0.75, 0.42, VERDE3);
+      this.limb(b, el, hand, 0.24, VERDE2);
+      S(hand, 0.24, 0.72, 0.52, VERDE);
     }
-    // la placa y unas luces al pie
-    g.add(this.h.put(this.h.sign('HOMBRE RENACIDO', 2.4, 0.45, { bg: '#3a2a1a', fg: '#e8d3a8' }), ...P(3.2, -0.85), ca, sa));
-    if (!low) for (let k = 0; k < 4; k++) { const t = (k / 4) * TAU + 0.4, x = R.x + Math.cos(t) * 3.6, z = R.z + Math.sin(t) * 3.6; gl.addGeometry(PRIM.box, M(x, y + 0.3, z, 0.4, 0.2, 0.4), '#fff1c8'); }
-    for (let k = 0; k < 6; k++) { const t = (k / 6) * TAU, x = R.x + Math.cos(t) * (r - 1.2), z = R.z + Math.sin(t) * (r - 1.2); b.addGeometry(PRIM.sphere, M(x, heightAt(x, z) + 0.5, z, 0.9, 0.6, 0.9), '#4f8a3f'); }
+    // la placa en una piedra baja junto al camino
+    const [px, , pz] = P(rp + 1.3, 0, 1.9);
+    obx(b, px, y + 0.2, pz, 0.5, 0.55, 1.8, a, '#5d5b55');
+    g.add(this.h.put(this.h.sign('HOMBRE RENACIDO', 1.6, 0.4, { bg: '#2f3b36', fg: '#e8e2cf' }), px + ca * 0.27, y + 0.48, pz + sa * 0.27, ca, sa));
+    // luces al pie que alumbran la figura de noche
+    if (!low) for (let k = 0; k < 4; k++) { const t = (k / 4) * TAU + 0.785, x = R.x + Math.cos(t) * 3.4, z = R.z + Math.sin(t) * 3.4; gl.addGeometry(PRIM.box, M(x, y0 + 0.08, z, 0.45, 0.16, 0.45), '#fff1c8'); }
+    // unos arbustos al borde del césped
+    for (let k = 0; k < 4; k++) { const t = (k / 4) * TAU + 0.785, x = R.x + Math.cos(t) * (r - 1.2), z = R.z + Math.sin(t) * (r - 1.2); b.addGeometry(PRIM.sphere, M(x, heightAt(x, z) + 0.5, z, 1.0, 0.7, 1.0), '#4f8a3f'); }
     return this.pack(g, b, gl);
   }
 
