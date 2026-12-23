@@ -50,7 +50,7 @@ const HELPERS = () => {
   H.place = (color, back = 9.5) => {
     const c = g.ownCar, T = g.traffic, fx = Math.cos(c.heading), fz = Math.sin(c.heading);
     for (const v of [...T.vehicles]) if (v !== c && Math.hypot(v.pos.x - c.pos.x, v.pos.z - c.pos.z) < 40) T.removeVehicle(v);
-    const v = new g.Vehicle(T.world, 'm_ceibo_chongon', c.pos.x - fx * back, c.pos.z - fz * back, c.heading);
+    const v = new c.constructor(T.world, 'm_ceibo_chongon', c.pos.x - fx * back, c.pos.z - fz * back, c.heading);
     T.addVehicle(v);
     if (color) g.repaintCar(v, color);
     window.__car = v;
