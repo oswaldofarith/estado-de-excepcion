@@ -1,0 +1,452 @@
+[
+  {
+    "file": "pc-centro-dia",
+    "load_s": 84,
+    "fps": 0.7,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 95,
+    "triangles": 1424528,
+    "geometries": 240,
+    "textures": 21,
+    "programs": 40,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-centro-nublado",
+    "load_s": 88,
+    "fps": 0.9,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 90,
+    "triangles": 1422290,
+    "geometries": 238,
+    "textures": 21,
+    "programs": 40,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-centro-noche",
+    "load_s": 109,
+    "fps": 0.6,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 110,
+    "triangles": 1426858,
+    "geometries": 246,
+    "textures": 22,
+    "programs": 44,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-centro-lluvia",
+    "load_s": 79,
+    "fps": 0.8,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 98,
+    "triangles": 1431392,
+    "geometries": 244,
+    "textures": 21,
+    "programs": 41,
+    "calidad": "media",
+    "lluvia": "aguacero",
+    "errors": []
+  },
+  {
+    "file": "pc-centro-mojado-noche",
+    "load_s": 100,
+    "fps": 0.5,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 105,
+    "triangles": 1426236,
+    "geometries": 241,
+    "textures": 22,
+    "programs": 44,
+    "calidad": "media",
+    "lluvia": "mojado",
+    "errors": []
+  },
+  {
+    "file": "pc-seminario",
+    "load_s": 80,
+    "fps": 0.5,
+    "pos": [
+      68,
+      null,
+      362
+    ],
+    "calls": 118,
+    "triangles": 1463733,
+    "geometries": 160,
+    "textures": 19,
+    "programs": 36,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-kennedy-dia",
+    "load_s": 78,
+    "fps": 1,
+    "pos": [
+      -1848,
+      null,
+      -3630
+    ],
+    "calls": 88,
+    "triangles": 1361553,
+    "geometries": 137,
+    "textures": 18,
+    "programs": 34,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-kennedy-tarde",
+    "load_s": 73,
+    "fps": 0.8,
+    "pos": [
+      -1848,
+      null,
+      -3630
+    ],
+    "calls": 106,
+    "triangles": 1420731,
+    "geometries": 150,
+    "textures": 18,
+    "programs": 35,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-parterre",
+    "load_s": 90,
+    "fps": 0.6,
+    "pos": [
+      -1845,
+      null,
+      -700
+    ],
+    "calls": 115,
+    "triangles": 1559718,
+    "geometries": 144,
+    "textures": 18,
+    "programs": 35,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-sauces",
+    "load_s": 76,
+    "fps": 0.7,
+    "pos": [
+      -1223,
+      null,
+      -7765
+    ],
+    "calls": 121,
+    "triangles": 1403111,
+    "geometries": 163,
+    "textures": 19,
+    "programs": 35,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-forestal",
+    "load_s": 67,
+    "fps": 0.9,
+    "pos": [
+      -1082,
+      null,
+      1943
+    ],
+    "calls": 98,
+    "triangles": 1362011,
+    "geometries": 141,
+    "textures": 18,
+    "programs": 34,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-malecon-dia",
+    "load_s": 58,
+    "fps": 1,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 83,
+    "triangles": 1308873,
+    "geometries": 143,
+    "textures": 23,
+    "programs": 41,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-malecon-tarde",
+    "load_s": 38,
+    "fps": 1,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 96,
+    "triangles": 1331207,
+    "geometries": 156,
+    "textures": 23,
+    "programs": 41,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-malecon-noche",
+    "load_s": 43,
+    "fps": 0.8,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 84,
+    "triangles": 1304065,
+    "geometries": 149,
+    "textures": 24,
+    "programs": 45,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-malecon-lluvia",
+    "load_s": 37,
+    "fps": 0.8,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 84,
+    "triangles": 1320757,
+    "geometries": 147,
+    "textures": 23,
+    "programs": 42,
+    "calidad": "media",
+    "lluvia": "aguacero",
+    "errors": []
+  },
+  {
+    "file": "pc-estero",
+    "load_s": 48,
+    "fps": 1.1,
+    "pos": [
+      -2050,
+      null,
+      -2480
+    ],
+    "calls": 99,
+    "triangles": 1347582,
+    "geometries": 143,
+    "textures": 19,
+    "programs": 35,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-daule",
+    "load_s": 35,
+    "fps": 1.1,
+    "pos": [
+      -277,
+      null,
+      -9950
+    ],
+    "calls": 64,
+    "triangles": 1237266,
+    "geometries": 103,
+    "textures": 12,
+    "programs": 27,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-golf",
+    "load_s": 61,
+    "fps": 1,
+    "pos": [
+      8249,
+      null,
+      -14001
+    ],
+    "calls": 53,
+    "triangles": 1251521,
+    "geometries": 103,
+    "textures": 14,
+    "programs": 29,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-golf-lluvia",
+    "load_s": 37,
+    "fps": 1,
+    "pos": [
+      8249,
+      null,
+      -14001
+    ],
+    "calls": 54,
+    "triangles": 1251521,
+    "geometries": 104,
+    "textures": 14,
+    "programs": 30,
+    "calidad": "media",
+    "lluvia": "aguacero",
+    "errors": []
+  },
+  {
+    "file": "pc-arrozal",
+    "load_s": 48,
+    "fps": 1,
+    "pos": [
+      7620,
+      null,
+      -12904
+    ],
+    "calls": 34,
+    "triangles": 1188283,
+    "geometries": 91,
+    "textures": 13,
+    "programs": 25,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-laguna",
+    "load_s": 56,
+    "fps": 1.1,
+    "pos": [
+      1731,
+      null,
+      -11443
+    ],
+    "calls": 85,
+    "triangles": 1313585,
+    "geometries": 137,
+    "textures": 17,
+    "programs": 30,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-celeste",
+    "load_s": 70,
+    "fps": 1,
+    "pos": [
+      5248,
+      null,
+      -12448
+    ],
+    "calls": 79,
+    "triangles": 1322998,
+    "geometries": 126,
+    "textures": 17,
+    "programs": 34,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-celeste-noche",
+    "load_s": 52,
+    "fps": 0.5,
+    "pos": [
+      5248,
+      null,
+      -12448
+    ],
+    "calls": 93,
+    "triangles": 1336386,
+    "geometries": 135,
+    "textures": 19,
+    "programs": 38,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-lajoya",
+    "load_s": 85,
+    "fps": 1.1,
+    "pos": [
+      -3379,
+      null,
+      -15714
+    ],
+    "calls": 100,
+    "triangles": 1358258,
+    "geometries": 142,
+    "textures": 18,
+    "programs": 33,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "pc-piscina",
+    "load_s": 59,
+    "fps": 0.7,
+    "pos": [
+      -1054,
+      null,
+      -133
+    ],
+    "calls": 95,
+    "triangles": 1320972,
+    "geometries": 140,
+    "textures": 19,
+    "programs": 34,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  }
+]
