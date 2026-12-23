@@ -456,9 +456,19 @@ export class Landmarks {
     const gb = new Builder();
     gb.addGeometry(PRIM.sphere, M(0, 4.9, 0.8, 0.55, 0.55, 0.55), '#fff3c4');
     gb.addGeometry(PRIM.sphere, M(0, 4.9, -0.8, 0.55, 0.55, 0.55), '#fff3c4');
-    for (const [geo, m] of [[lb.build(), mat], [gb.build(), glowMat]]) {
-      const im = new THREE.InstancedMesh(geo, m, posts.length);
-      posts.forEach(([x, z], i) => im.setMatrixAt(i, M(x, heightAt(x, z), z)));
+    // los faroles de toda la orilla (más de 1 500) iban en una sola malla que se dibujaba entera en cada cuadro;
+    // por cuadros de 800 m, three.js descarta solos los que quedan fuera de la vista
+    const cells = new Map();
+    for (const q of posts) {
+      const k = `${Math.floor(q[0] / 800)}_${Math.floor(q[1] / 800)}`;
+      let l = cells.get(k);
+      if (!l) cells.set(k, (l = []));
+      l.push(q);
+    }
+    const postGeo = lb.build(), bulbGeo = gb.build();
+    for (const list of cells.values()) for (const [geo, m] of [[postGeo, mat], [bulbGeo, glowMat]]) {
+      const im = new THREE.InstancedMesh(geo, m, list.length);
+      list.forEach(([x, z], i) => im.setMatrixAt(i, M(x, heightAt(x, z), z)));
       im.computeBoundingSphere();
       this.scene.add(im);
     }

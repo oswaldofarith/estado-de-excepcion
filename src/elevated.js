@@ -194,7 +194,16 @@ export class Elevated {
   }
 
   buildMeshes() {
-    const deck = new Builder(), struct = new Builder(), bulbs = new Builder(), pools = new Builder();
+    // Los pasos elevados de toda la ciudad iban en una sola malla (más de 600 mil triángulos) que se dibujaba entera
+    // en cada cuadro, se mirara a donde se mirara. Ahora va una malla por cuadro de 1 km: three.js descarta sola las
+    // que quedan fuera de la vista y lo que se ve no cambia.
+    const CELL = 1000, cells = new Map();
+    const cellAt = (S) => {
+      const q = S[S.length >> 1], k = `${Math.floor(q.x / CELL)}_${Math.floor(q.z / CELL)}`;
+      let g = cells.get(k);
+      if (!g) cells.set(k, (g = { deck: new Builder(), struct: new Builder(), bulbs: new Builder(), pools: new Builder() }));
+      return g;
+    };
     const tDeck = new Builder(), tWall = new Builder(), tLamps = new Builder();
     const asphalt = new THREE.Color('#4a4d53'), line = new THREE.Color('#f2f2ee'), concrete = new THREE.Color('#bdb8ae');
     const strip = (b, S, hw, yf, color, y0 = 0) => {
@@ -219,6 +228,8 @@ export class Elevated {
     for (const p of this.paths) {
       if (p.kind === 'o') {
         const S = this.samples(p, p.sA, p.sB, 3);
+        if (!S.length) continue;
+        const { deck, struct, bulbs, pools } = cellAt(S);
         const yf = (q) => this.yAt(p, q.s, q.x, q.z);
         strip(deck, S, p.w / 2 + 0.6, yf, asphalt, 0.14);
         // línea del centro (o de carriles en una vía de un sentido)
@@ -245,6 +256,8 @@ export class Elevated {
         }
       } else {
         const S = this.samples(p, 0, p.L, 4);
+        if (!S.length) continue;
+        const { struct } = cellAt(S);
         const yf = (q) => this.yAt(p, q.s, q.x, q.z);
         // dentro: calzada, paredes y luces (capa de rayos X)
         strip(tDeck, S, p.w / 2 + 0.8, yf, new THREE.Color('#3c3f45'), 0.1);
@@ -279,11 +292,13 @@ export class Elevated {
       this.scene.add(mesh);
       return mesh;
     };
-    add(struct, mat);
-    add(deck, road);
-    add(bulbs, glowMat);
-    const pm = add(pools, poolMat);
-    if (pm) pm.renderOrder = 2;
+    for (const g of cells.values()) {
+      add(g.struct, mat);
+      add(g.deck, road);
+      add(g.bulbs, glowMat);
+      const pm = add(g.pools, poolMat);
+      if (pm) pm.renderOrder = 2;
+    }
     patchSurface(road, 'road'); // mismo grano y manchas que el asfalto de abajo (superficies.js)
     patchWet(road, false, 0.3); // la calzada del paso elevado también se moja (lluvia.js)
     patchLamps(road); // y recibe la luz de sus postes en el piso (noche.js)
