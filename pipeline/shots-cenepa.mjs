@@ -97,14 +97,14 @@ for (const size of (process.env.EQUIPO || 'pc,tel').split(',')) {
     const g = window.__gye, w = g.world, T = g.traffic;
     const dentro = (x, z) => { const dx = x - c[0], dz = z - c[1], u = dx * f[0] + dz * f[1]; return u < 2.2 && Math.hypot(dx, dz) < 21.8; };
     const peds = T && T.peds ? T.peds : null;
-    return { corta: !!(w.walkCut && w.walkCut(c[0] + 12 * f[0], c[1] + 12 * f[1], c[0] - 8 * f[0], c[1] - 8 * f[1])), libre: !(w.walkCut && w.walkCut(c[0] + 12 * f[0], c[1] + 12 * f[1], c[0] + 28 * f[0], c[1] + 28 * f[1])), peatones: peds && peds.length, enPlataforma: peds && peds.filter((p) => dentro(p.pos.x, p.pos.z)).length };
+    return { corta: !!(w.walkCut && w.walkCut(c[0] + 12 * f[0], c[1] + 12 * f[1], c[0] - 8 * f[0], c[1] - 8 * f[1])), pisos: [-6, 0.5, 1.6, 9, 60].map((u) => +w.pisoY(c[0] + u * f[0], c[1] + u * f[1]).toFixed(2)).join(), libre: !(w.walkCut && w.walkCut(c[0] + 12 * f[0], c[1] + 12 * f[1], c[0] + 28 * f[0], c[1] + 28 * f[1])), peatones: peds && peds.length, enPlataforma: peds && peds.filter((p) => dentro(p.pos.x, p.pos.z)).length };
   }, [A, [FX, FZ]]);
-  check(size, 'los peatones van por la plaza baja y no por la plataforma', gente.corta && gente.libre && !gente.enPlataforma, JSON.stringify(gente));
+  check(size, 'los peatones van por la plaza baja y no por la plataforma', gente.corta && gente.libre && gente.pisos === '0.45,0.3,0.15,0.1,0' && !gente.enPlataforma, JSON.stringify(gente));
   const day = await page.evaluate((SITES) => {
     const g = window.__gye, r = { tris: 0, meshes: 0, bad: 0, hour: g.daynight.hour, low: !!g.landmarks.north.lowSpec, q: g.world.facadeQ };
     for (const k of SITES) {
       const s = g.landmarks.north.sites.find((y) => y.key === k); if (!s || !s.obj) continue;
-      s.obj.traverse((m) => { if (!m.isMesh) return; r.meshes++; const p = m.geometry.attributes.position; r.tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.array.length; i += 31) if (!Number.isFinite(p.array[i])) r.bad++; });
+      s.obj.traverse((m) => { if (!m.isMesh) return; r.meshes++; const p = m.geometry.attributes.position; r.tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.array.length; i += 31) if (!Number.isFinite(p.array[i])) r.bad++; const e = m.matrixWorld.elements; if (m.material.uniforms && m.material.uniforms.uTint && Math.hypot(e[12] - m.parent.children[0].matrixWorld.elements[12], e[14] - m.parent.children[0].matrixWorld.elements[14]) > 0.001) r.bad++; });
     }
     r.tris = Math.round(r.tris);
     return r;

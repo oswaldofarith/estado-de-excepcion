@@ -250,6 +250,18 @@ export function cenepa(north, h, C) {
     north.solid(h.ccw([...F.P(-1.9, sg * 19.4), ...F.P(2.4, sg * 19.4), ...F.P(2.4, sg * 22.4), ...F.P(-1.9, sg * 22.4)]));
   }
   sumaCorte(w, pasoCortado(F));
+  // alto de este piso sobre el suelo del mapa, para que los visitantes lo pisen (citylife.js y traffic.js)
+  const pisoAntes = w.pisoY;
+  w.pisoY = (x, z) => {
+    const dx = x - F.A[0], dz = z - F.A[1];
+    if (Math.abs(dx) < 60 && Math.abs(dz) < 45) {
+      const u = dx * F.fx + dz * F.fz, r = Math.hypot(dx, dz), v = Math.abs(dx * F.tx + dz * F.tz);
+      if (u <= 0 && r < R_EDGE) return YP;
+      if (u > 0 && u <= 2 * STEP && v < R_EDGE) return YP - (u <= STEP ? 0.15 : 0.3);
+      if (u > 0 && r < R_Z1) return 0.1;
+    }
+    return pisoAntes ? pisoAntes(x, z) : 0;
+  };
   // el piso, en el suelo de cada chunk que toca
   if (w.chunkHooks) {
     let tris = null;
@@ -399,7 +411,9 @@ function overlay(g, set) {
   const seen = new Set();
   g.traverse((o) => {
     const m = o.material;
-    if (!m || !m.uniforms || !m.uniforms.uTint || seen.has(m)) return;
+    if (!m || !m.uniforms || !m.uniforms.uTint) return;
+    o.matrixWorldNeedsUpdate = true; // la capa copia la posición de su pared, que ahora no está en el origen
+    if (seen.has(m)) return;
     seen.add(m); m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -4;
     m.vertexShader = m.vertexShader.replace('projectionMatrix * viewMatrix * wp', 'projectionMatrix * modelViewMatrix * vec4(position, 1.0)');
     set(m.uniforms);
