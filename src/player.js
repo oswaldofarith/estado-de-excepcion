@@ -1,5 +1,7 @@
 // El jugador: caminar, correr, saltar, subir y bajar de carros.
 import { makeHero, animateHero, heroAction, heroActionLeft, heroStop } from './hero.js';
+// paso normal: un andar de verdad (antes 4,6, que el cuerpo ya hacía al trote)
+const WALK = 3.3;
 import { gente } from './gente.js';
 import { newGaze, pickGaze } from './mirada.js';
 import { heightAt } from './terrain.js';
@@ -203,13 +205,13 @@ export class Player {
       // en la vista baja la gente se dibuja a su tamaño real (gente.k < 1): el paso se acorta igual,
       // así caminar y correr se ven igual de rápidos para su cuerpo desde arriba y desde abajo
       if (this.busyT > 0) { this.busyT -= dt; if (mag > 0.1) this.busyT -= dt * 2; mag = this.busyT > 0 ? 0 : mag; }
-      const target = mag > 0.1 ? (input.run ? 8.5 : 4.6) * gente.k * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
+      const target = mag > 0.1 ? (input.run ? 8.5 : WALK) * gente.k * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
-      const rate = target > this.speed ? (this.speed < 4.6 * gente.k ? 9 : 5) : 8;
+      const rate = target > this.speed ? (this.speed < WALK * gente.k ? 9 : 5) : 8;
       this.speed += (target - this.speed) * Math.min(1, dt * rate);
       // giro suave: se voltea rápido pero sin saltar, y al dar media vuelta frena un momento
       if (mag > 0.1) {
-        const d = angDiff(this.heading, want), maxW = (this.speed > 5 * gente.k ? 7.5 : 10) * dt;
+        const d = angDiff(this.heading, want), maxW = (this.speed > 5 * gente.k ? 6 : 8) * dt;
         this.heading += Math.max(-maxW, Math.min(maxW, d * Math.min(1, dt * 10)));
         if (Math.abs(d) > 1.9 && this.speed > 2 * gente.k) this.speed -= this.speed * Math.min(1, dt * 6) * 0.6;
       }
