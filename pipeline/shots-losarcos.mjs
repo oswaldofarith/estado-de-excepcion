@@ -63,6 +63,8 @@ for (const size of ['pc', 'tel']) {
   const tel = size === 'tel';
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
+  // la máquina de pruebas tiene pocos núcleos y el juego la toma por un equipo modesto: en «pc» se pide la versión completa
+  if (!tel) await page.addInitScript(() => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -77,20 +79,22 @@ for (const size of ['pc', 'tel']) {
   const dd1 = Math.hypot(p1[0] - d1[0], p1[1] - d1[1]);
   check(size, '?en=losarcosplaza empieza en la calle, frente a Los Arcos Plaza', dd1 < 60, `en ${p1.map((v) => v.toFixed(1))} · a ${dd1.toFixed(1)} m del edificio`);
   const gone = [[1973.2, -5716.9], [1978.9, -5649.7], [2023.0, -5730.7], [2021.5, -5671.5], [2019.4, -5638.0]];
-  const keep = [[2062, -5700], [1912, -5700], [1976, -5770], [1976, -5612], [2021.3, -5805.3]];
+  const keep = [[2062, -5700], [1912, -5700], [1976, -5600], [2075, -5640], [2021.3, -5805.3]];
   const st = await page.evaluate(([gone, keep]) => {
     const g = window.__gye;
     return { gone: gone.map(([x, z]) => g.world.isExcluded(x, z)), keep: keep.map(([x, z]) => g.world.isExcluded(x, z)),
-      info: ['losarcosplaza', 'losarcosplaza2', 'delportal'].map((k) => !!g.landmarks.info.find((i) => i.key === k)) };
+      info: ['losarcosplaza', 'losarcosplaza2', 'delportal'].map((k) => !!g.landmarks.info.find((i) => i.key === k)),
+      old: !!g.landmarks.info.find((i) => i.key === 'sb-arcos') || !!g.landmarks.north.sites.find((y) => y.key === 'sb-arcos') };
   }, [gone, keep]);
   check(size, 'el bloque genérico de la manzana y las casas de relleno se quitan', st.gone.every(Boolean), st.gone.join());
   check(size, 'lo de alrededor se queda', !st.keep.some(Boolean), st.keep.join());
   check(size, 'los dos edificios (y el Del Portal) están en la lista de lugares', st.info.every(Boolean), st.info.join());
-  for (const k of [...SITES, 'edificio-del-portal']) check(size, 'se arma ' + k, await waitFor(page, (k) => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === k); return s && s.obj; }, 60000, k));
+  check(size, 'la torre de hotel inventada que había antes ya no está', !st.old);
+  for (const k of [...SITES, 'edificio-del-portal']) check(size, 'se arma ' + k, await waitFor(page, (k) => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === k); return s && s.obj; }, 180000, k));
   await waitFor(page, () => window.__gye.world.pending === 0, 60000);
   await page.waitForTimeout(2500);
   const day = await page.evaluate((SITES) => {
-    const g = window.__gye, r = { tris: 0, meshes: 0, bad: 0, hour: g.daynight.hour };
+    const g = window.__gye, r = { tris: 0, meshes: 0, bad: 0, hour: g.daynight.hour, low: !!g.landmarks.north.lowSpec, q: g.world.facadeQ };
     for (const k of SITES) {
       const s = g.landmarks.north.sites.find((y) => y.key === k); if (!s || !s.obj) continue;
       s.obj.traverse((m) => { if (!m.isMesh) return; r.meshes++; const p = m.geometry.attributes.position; r.tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.array.length; i += 31) if (!Number.isFinite(p.array[i])) r.bad++; });
@@ -101,7 +105,7 @@ for (const size of ['pc', 'tel']) {
     try { const P = g.parked; const L = (P && (P.cars || P.list || P.live)) || null; if (L && L.length !== undefined) r.cars = [...L].filter((c) => { const p = c.pos || c.position || c; return p && Math.hypot(p.x - 1976, p.z - (-5690)) < 90; }).length; } catch { /* sin lista */ }
     return r;
   }, SITES);
-  check(size, 'los modelos no tienen valores rotos', day.bad === 0 && day.tris > 5000, `${day.meshes} mallas · ${day.tris} triángulos · carros cerca: ${day.cars}`);
+  check(size, 'los modelos no tienen valores rotos', day.bad === 0 && day.tris > 5000, `${day.meshes} mallas · ${day.tris} triángulos · carros cerca: ${day.cars} · versión ${day.low ? 'modesta' : 'completa'} (calidad ${day.q})`);
   await page.screenshot({ path: `${out}/${size}-juego.png` });
   for (const V of views) { if (tel && !V.tel) continue; fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V)); }
 

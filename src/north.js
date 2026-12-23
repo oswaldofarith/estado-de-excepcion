@@ -330,7 +330,7 @@ export class North {
     // el Parque Bicentenario, Plaza Celeste, La Piazza, Plaza Mía, Porto Celeste e Isla Celeste con el club de Babor (celeste.js)
     this.celeste = new Celeste(this, { sign, put, ccw });
     // los primeros kilómetros de la vía a Samborondón: Riocentro Entre Ríos, Las Terrazas, Village Plaza, La Piazza,
-    // La Torre, Bocca, el Teatro Sánchez Aguilar, Arcos Plaza, la Clínica Kennedy, la UEES, los colegios, Plaza Navona
+    // La Torre, Bocca, el Teatro Sánchez Aguilar, la Clínica Kennedy, la UEES, los colegios, Plaza Navona
     // y Plaza Lagos (samborondon.js)
     this.samborondon = new Samborondon(this, { sign, put, ccw });
     // la Perimetral norte y la vía a Daule: el Mall El Fortín, el Hospital Universitario, la Entrada de la 8 y la zona

@@ -11,9 +11,10 @@
 //   el techo y la marquesina gris de la entrada. Al oeste, entre los dos, el cuerpo bajo con su terraza redonda.
 // - Alrededor: la explanada, el parqueo del frente con carros de verdad, palmeras, setos y postes.
 //
-// En los datos de OpenStreetMap esa manzana venía como un solo bloque genérico y otro más al sur: se quitan en el
-// juego (world.exclusions), junto con las casas de relleno que caían en el parqueo, y los edificios se arman al
-// acercarse. Las medidas salen de las fotos; los letreros son de texto propio (sin logotipos).
+// En los datos de OpenStreetMap esa manzana venía como un solo bloque genérico y otro más al sur, y el juego ponía
+// encima una torre de hotel y un edificio de locales inventados (samborondon.js, «Arcos Plaza»): eso ya no se arma.
+// Los bloques se quitan (world.exclusions), junto con las casas de relleno que caían en el parqueo, y los edificios
+// se arman al acercarse. Las medidas salen de las fotos; los letreros son de texto propio (sin logotipos).
 import * as THREE from 'three';
 import { Builder, PRIM, M, triangulateFlat } from './geom.js';
 import { glowMat } from './fx.js';
@@ -30,12 +31,12 @@ export const LOSARCOS = { O, ANG, X, Z };
 const LOT = [[-34, -57.6], [50.2, -57.6], [50.2, 50.5], [41.5, 59.4], [-41.2, 59.4], [-40.6, 41.4], [-37.5, -53]];
 
 // ---------- Los Arcos Plaza (sur) ----------
-const A1 = { s0: -37, s1: 33, t0: 16, t1: 52, G: 5.0, L2: 3.9, F: 3.6, NF: 5 };
-A1.Y2 = A1.G + A1.L2; A1.YT = A1.Y2 + A1.NF * A1.F; // 8,9 m y 26,9 m
-const CORE1 = [14, 27, 10.8, 16.6]; // el núcleo blanco del lado norte [s0, s1, t0, t1]
+const A1 = { s0: -37, s1: 33, t0: 16, t1: 52, G: 6.0, L2: 3.9, F: 3.6, NF: 5 };
+A1.Y2 = A1.G + A1.L2; A1.YT = A1.Y2 + A1.NF * A1.F; // 9,9 m y 27,9 m
+const CORE1 = [18.5, 31.5, 9.6, 18]; // el núcleo blanco del lado norte [s0, s1, t0, t1]
 // ---------- Los Arcos Plaza 2 (norte) ----------
-const A2 = { G: 5.2, F: 3.7, NF: 5 };
-A2.YT = A2.G + A2.NF * A2.F; A2.YR = A2.YT + 3.6; // la terraza a 23,7 m; el techo del último piso a 27,3 m
+const A2 = { G: 5.8, F: 3.7, NF: 5 };
+A2.YT = A2.G + A2.NF * A2.F; A2.YR = A2.YT + 3.6; // la terraza a 24,3 m; el techo del último piso a 27,9 m
 const ANNEX = [-33, -7, -24.8, 10.5, 5.2]; // el cuerpo bajo [s0, s1, t0, t1, alto]
 
 const WHITE = '#f2f2ee', WHITE2 = '#dddeda', PAVE = '#cbc6ba', ASPH = '#4f5256', STEEL = '#b9bdc2', GRASS = '#5f9d4b', HEDGE = '#4a8440';
@@ -96,7 +97,7 @@ function outline1() {
   return R;
 }
 function outline2() {
-  const R = densify(rounded([[-33, -55, 3.6], [36, -55, 5], [36, 5, 15], [4, 5, 13], [4, -25, 6], [-33, -25, 3.6]], 1.3), 3);
+  const R = densify(rounded([[-33, -55, 3.6], [36, -55, 5], [36, 5, 20], [4, 5, 10], [4, -25, 6], [-33, -25, 3.6]], 1.3), 3);
   for (const p of R) p[0] += 2.6 * Math.sin(Math.PI * Math.max(0, Math.min(1, (p[1] + 55) / 60))) * smooth(20, 31, p[0]);
   return R;
 }
@@ -134,9 +135,9 @@ export function losArcos(north, h) {
   const st1 = [X(56, 40) - 25, Z(56, 40) - 25], st2 = [X(56, -22) - 25, Z(56, -22) - 25];
   for (const k of ['losarcosplaza', 'losarcos', 'arcosplaza', 'losarcosplaza1']) lm.pos[k] = st1;
   for (const k of ['losarcosplaza2', 'losarcos2', 'arcosplaza2']) lm.pos[k] = st2;
-  lm.info.push({ key: 'losarcosplaza', name: 'Los Arcos Plaza', r: 46, x: X(-2, 36), z: Z(-2, 36),
+  lm.info.push({ key: 'losarcosplaza', name: 'Los Arcos Plaza', short: 'Los Arcos Plaza', r: 46, x: X(-2, 36), z: Z(-2, 36),
     desc: 'Edificio de oficinas, consultorios y locales de La Puntilla, en la esquina de la Av. Los Arcos y la calle Monseñor Enrique Julhes: siete plantas de vidrio celeste con líneas blancas, esquinas redondas hacia la calle y planta baja de columnas con vitrinas. (Modelado a mano con fotos; el interior y las medidas exactas son aproximados.)' });
-  lm.info.push({ key: 'losarcosplaza2', name: 'Los Arcos Plaza 2', r: 50, x: X(6, -28), z: Z(6, -28),
+  lm.info.push({ key: 'losarcosplaza2', name: 'Los Arcos Plaza 2', short: 'Los Arcos Plaza 2', r: 50, x: X(6, -28), z: Z(6, -28),
     desc: 'El segundo edificio del conjunto Los Arcos Plaza, entre el primero y el Edificio Del Portal: planta en L de punta redonda, con una faja blanca que da la vuelta en curva en cada piso y terraza en el último. (Modelado a mano con fotos; el interior y las medidas exactas son aproximados.)' });
 }
 
@@ -190,7 +191,7 @@ function kit(y0) {
       for (let j = 0; j < n; j++, k++) {
         const a = [p[0] + ((q[0] - p[0]) * j) / n, p[1] + ((q[1] - p[1]) * j) / n], c = [p[0] + ((q[0] - p[0]) * (j + 1)) / n, p[1] + ((q[1] - p[1]) * (j + 1)) / n];
         const dark = k % 2 ? 0.07 : 0, c1 = mixC(o.c1, '#000000', dark), c2 = mixC(o.c2, '#000000', dark);
-        if (sill > 0) wall(bb, a[0], a[1], c[0], c[1], ya, ya + sill, o.c0, o.c0, hn);
+        if (sill > 0) { const cs = o.lou && o.rnd() < o.lou ? '#59666b' : o.c0; wall(bb, a[0], a[1], c[0], c[1], ya, ya + sill, cs, cs, hn); }
         poly(bb, [P(a[0], a[1], ya + sill), P(c[0], c[1], ya + sill), P(c[0], c[1], yb), P(a[0], a[1], yb)], [c1, c1, c2, c2], hn);
         if (gl && o.rnd() < (o.lit ?? 0.2)) {
           const e = 0.05, Q = (pt, y) => { const v = P(pt[0], pt[1], y); return [v[0] + hn[0] * e, v[1], v[2] + hn[2] * e]; };
@@ -253,8 +254,8 @@ function build1(north, h, R) {
   // ---- los cinco pisos de oficinas: vidrio celeste con una línea blanca en cada entrepiso ----
   for (let k = 0; k < NF; k++) {
     const ya = Y2 + k * F;
-    glass(b, gl, R, ya, ya + F, { c0: '#6aaab6', c1: '#86c2cb', c2: '#d0ecee', panel: pw, rnd, lit: 0.17, skip: (s) => s < -35 });
-    if (k > 0) band(b, R, offset(R, 0.22), ya - 0.17, ya + 0.17);
+    glass(b, gl, R, ya, ya + F, { c0: '#6aaab6', c1: '#86c2cb', c2: '#d0ecee', panel: pw, rnd, lit: 0.17, lou: 0.14, skip: (s) => s < -35 });
+    if (k > 0) band(b, R, offset(R, 0.3), ya - 0.25, ya + 0.25);
   }
   // el marco blanco: la cornisa de arriba y el canto oeste, de piso a techo, con su tira de ventanas
   band(b, offset(R, -0.35), offset(R, 0.45), YT - 0.1, YT + 1.25, WHITE, WHITE, WHITE);
@@ -290,7 +291,7 @@ function build1(north, h, R) {
     for (let i = 0; i < R0.length; i++) {
       const p = R0[i], q = R0[(i + 1) % R0.length]; if ((p[0] + q[0]) / 2 < -32) continue;
       const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ns = (A * (q[1] - p[1])) / l, nt = (-A * (q[0] - p[0])) / l;
-      wall(gl, p[0] + ns * e, p[1] + nt * e, q[0] + ns * e, q[1] + nt * e, 0.5, 3.3, '#a3c9cc', '#dcebe2', H(ns, 0, nt));
+      wall(gl, p[0] + ns * e, p[1] + nt * e, q[0] + ns * e, q[1] + nt * e, 0.5, G - 1.6, '#a3c9cc', '#dcebe2', H(ns, 0, nt));
     }
   }
   for (const [s, t] of cols1(R)) cy(b, s, t, 0.05, G - 0.42, 0.4, WHITE, low ? PRIM.cyl8 : PRIM.cyl12);
@@ -317,7 +318,7 @@ function build1(north, h, R) {
       wall(b, s, d0 - 0.03, s + 1.1, d0 - 0.03, ya, ya + 2.1, '#2a4452', '#5f8496', NORTH);
       if (rnd() < 0.25) wall(gl, s + 0.08, d0 - 0.07, s + 1.02, d0 - 0.07, ya + 0.1, ya + 2.0, '#5f8496', '#9cc0cc', NORTH);
     }
-    for (const t of [d0 + 1.0, d0 + 3.4]) wall(b, c1 + 0.03, t, c1 + 0.03, t + 1.1, ya, ya + 2.1, '#2a4452', '#5f8496', EAST);
+    for (const t of [d0 + 1.0, d0 + 3.4, d0 + 5.7]) wall(b, c1 + 0.03, t, c1 + 0.03, t + 1.1, ya, ya + 2.1, '#2a4452', '#5f8496', EAST);
   }
   wall(b, c0 + 4, d0 - 0.03, c0 + 9, d0 - 0.03, 0.05, 3.2, '#22282c', '#3a4248', NORTH); // la puerta de servicio
 
@@ -397,7 +398,7 @@ function build2(north, h, R) {
     for (let i = 0; i < R0.length; i++) {
       const p = R0[i], q = R0[(i + 1) % R0.length]; if ((p[1] + q[1]) / 2 < -50 || (p[0] + q[0]) / 2 < -28) continue; // el fondo (norte y oeste) queda apagado
       const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, ns = (A * (q[1] - p[1])) / l, nt = (-A * (q[0] - p[0])) / l;
-      wall(gl, p[0] + ns * e, p[1] + nt * e, q[0] + ns * e, q[1] + nt * e, 0.5, 3.4, '#a3c9cc', '#dcebe2', H(ns, 0, nt));
+      wall(gl, p[0] + ns * e, p[1] + nt * e, q[0] + ns * e, q[1] + nt * e, 0.5, G - 1.6, '#a3c9cc', '#dcebe2', H(ns, 0, nt));
     }
   }
   for (const [s, t] of cols2(R)) cy(b, s, t, 0.05, G - 0.45, 0.38, WHITE, low ? PRIM.cyl8 : PRIM.cyl12);
