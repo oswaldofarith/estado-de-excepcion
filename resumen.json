@@ -1,0 +1,456 @@
+[
+  {
+    "file": "pc-parquebolonia.png",
+    "seen": {
+      "x": -5572,
+      "z": -15172,
+      "h": 9
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "au-bolonia",
+        "d": -193,
+        "built": true,
+        "meshes": 1,
+        "dbg": [
+          {
+            "n": 8640,
+            "nan": 0,
+            "vis": true,
+            "inScene": true,
+            "ix": 12960,
+            "min": [
+              -5699,
+              0,
+              -15579
+            ],
+            "max": [
+              -5336,
+              3,
+              -15029
+            ],
+            "fc": true
+          }
+        ]
+      },
+      {
+        "k": "au-fach--28_-76",
+        "d": -189,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--28_-77",
+        "d": -164,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-bolonia-parque",
+        "d": -141,
+        "built": true,
+        "meshes": 2,
+        "dbg": [
+          {
+            "n": 12069,
+            "nan": 0,
+            "vis": true,
+            "inScene": true,
+            "ix": 17622,
+            "min": [
+              -5586,
+              0,
+              -15269
+            ],
+            "max": [
+              -5530,
+              6,
+              -15165
+            ],
+            "fc": true
+          },
+          {
+            "n": 984,
+            "nan": 0,
+            "vis": true,
+            "inScene": true,
+            "ix": 996,
+            "min": [
+              -5585,
+              3,
+              -15266
+            ],
+            "max": [
+              -5533,
+              6,
+              -15191
+            ],
+            "fc": true
+          }
+        ]
+      },
+      {
+        "k": "au-fach--29_-76",
+        "d": -121,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--29_-77",
+        "d": -105,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-canaria",
+        "d": -79,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--27_-76",
+        "d": -22,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-fach--27_-77",
+        "d": -11,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-almeria",
+        "d": 22,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-fach--28_-78",
+        "d": 29,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-asturias",
+        "d": 44,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 77,
+    "pos": [
+      -5554,
+      null,
+      -15186
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 131,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-riojapatio.png",
+    "seen": {
+      "x": -5257,
+      "z": -15158,
+      "h": 3
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "au-almeria",
+        "d": -246,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--27_-76",
+        "d": -218,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--27_-77",
+        "d": -145,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--26_-76",
+        "d": -118,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--26_-77",
+        "d": -77,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--28_-76",
+        "d": -43,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-asturias",
+        "d": -27,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-bolonia",
+        "d": -20,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-fach--28_-77",
+        "d": -13,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-toreno",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-fach--27_-78",
+        "d": 52,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-garita-almeria-0",
+        "d": 64,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 75,
+    "pos": [
+      -5261,
+      null,
+      -15161
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 150,
+    "textures": 27,
+    "errors": []
+  },
+  {
+    "file": "pc-celestepatio.png",
+    "seen": {
+      "x": 4593,
+      "z": -13232,
+      "h": 3
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ce-etapa-labrisa",
+        "d": -265,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ce-fach-23_-67",
+        "d": -187,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-etapa-lamarina",
+        "d": -165,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ce-fach-22_-67",
+        "d": -154,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-etapa-laria",
+        "d": -141,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "ce-fach-23_-66",
+        "d": -132,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-fach-22_-66",
+        "d": -109,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-fach-23_-68",
+        "d": -14,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-fach-24_-67",
+        "d": -2,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-etapa-laserena",
+        "d": 0,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-22_-68",
+        "d": 0,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-etapa-ladorada",
+        "d": 19,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 77,
+    "pos": [
+      4620,
+      null,
+      -13236
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 150,
+    "textures": 28,
+    "errors": []
+  },
+  {
+    "file": "tel-riojapatio.png",
+    "seen": {
+      "x": -5257,
+      "z": -15158,
+      "h": 3
+    },
+    "tri_alto": 1480552,
+    "sites": [
+      {
+        "k": "au-almeria",
+        "d": -246,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--27_-76",
+        "d": -218,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--27_-77",
+        "d": -145,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--26_-76",
+        "d": -118,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--26_-77",
+        "d": -77,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-fach--28_-76",
+        "d": -43,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-asturias",
+        "d": -27,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "au-bolonia",
+        "d": -20,
+        "built": true,
+        "meshes": 1,
+        "dbg": [
+          {
+            "n": 8640,
+            "nan": 0,
+            "vis": true,
+            "inScene": true,
+            "ix": 12960,
+            "min": [
+              -5699,
+              0,
+              -15579
+            ],
+            "max": [
+              -5336,
+              3,
+              -15029
+            ],
+            "fc": true
+          }
+        ]
+      },
+      {
+        "k": "au-fach--28_-77",
+        "d": -13,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-toreno",
+        "d": 38,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-fach--27_-78",
+        "d": 52,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "au-garita-almeria-0",
+        "d": 64,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 52,
+    "pos": [
+      -5261,
+      null,
+      -15161
+    ],
+    "calls": 87,
+    "triangles": 1444077,
+    "geometries": 115,
+    "textures": 11,
+    "errors": []
+  }
+]
