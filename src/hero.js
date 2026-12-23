@@ -13,9 +13,9 @@ import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 
 export const HERO_COLORS = {
-  skin: '#c48d63', skinDark: '#a8714b', lips: '#8a4a3c', white: '#ece4d6', eyes: '#1d140f',
+  skin: '#c48d63', skinDark: '#a8714b', lips: '#7a4437', white: '#ece4d6', eyes: '#1d140f',
   shirt: '#24222a', shirtShade: '#18171c', button: '#3a383e', // camisa negra estampada
-  jacket: '#1e1c1c', rib: '#151414', zip: '#9a9890', // chaqueta de cuero tipo bomber, abierta
+  jacket: '#1e1c1c', rib: '#151414', zip: '#55534f', // chaqueta de cuero tipo bomber, abierta
   pants: '#2b3652', belt: '#5b3b22', buckle: '#a3a29c', // jean oscuro y correa café
   boots: '#3d2b1f', sole: '#1b1612', lace: '#24180f', // botas de cuero café con cordones
   gold: '#c9a03c', // cadena, reloj y pulsera
@@ -81,8 +81,8 @@ const NECK = [ // cuello ancho, de espalda trabajada
 ];
 // brazo: manga larga de cuero hasta el puño de punto; la muñeca asoma
 const ARM = [
-  [1.545, 0.04, 0.04, 0.04, 'jacket'], [1.53, 0.075, 0.077, 0.075, 'jacket'], [1.49, 0.092, 0.094, 0.09, 'jacket'],
-  [1.42, 0.092, 0.094, 0.088, 'jacket'], [1.34, 0.088, 0.09, 0.085, 'jacket'], [1.26, 0.082, 0.084, 0.08, 'jacket'],
+  [1.525, 0.035, 0.035, 0.035, 'jacket'], [1.515, 0.064, 0.066, 0.062, 'jacket'], [1.48, 0.084, 0.086, 0.08, 'jacket'],
+  [1.42, 0.088, 0.09, 0.084, 'jacket'], [1.34, 0.088, 0.09, 0.085, 'jacket'], [1.26, 0.082, 0.084, 0.08, 'jacket'],
   [1.2, 0.077, 0.079, 0.075, 'jacket'], [1.13, 0.076, 0.074, 0.072, 'jacket'], [1.06, 0.068, 0.064, 0.064, 'jacket'],
   [1.012, 0.062, 0.058, 0.058, 'jacket'], [1.008, 0.058, 0.055, 0.055, 'rib'], [0.978, 0.052, 0.05, 0.05, 'rib'],
   [0.975, 0.037, 0.034, 0.035, 'skin'], [0.93, 0.034, 0.03, 0.03, 'skin'],
@@ -254,7 +254,7 @@ function buildGeometry() {
   part(B.head, round, M(0.014, hy - 0.07, 0, 0.206, 0.145, 0.224), C.beard); // barba: quijada y mejillas, recortada
   part(B.head, sph, M(0.06, hy - 0.118, 0, 0.15, 0.12, 0.13), C.beard); // mentón
   part(B.head, sph, M(0.121, hy - 0.046, 0, 0.032, 0.022, 0.09), C.beard); // bigote
-  part(B.head, sph, M(0.125, hy - 0.072, 0, 0.016, 0.012, 0.06), C.lips); // labios cerrados
+  part(B.head, sph, M(0.124, hy - 0.072, 0, 0.014, 0.01, 0.052), C.lips); // labios cerrados
   part(B.head, sph, M(0.114, hy - 0.004, 0, 0.03, 0.062, 0.036), C.skinDark); // tabique de la nariz
   part(B.head, sph, M(0.13, hy - 0.026, 0, 0.036, 0.03, 0.05), C.skinDark); // punta de la nariz
   for (const s of [-1, 1]) {
@@ -295,7 +295,7 @@ function buildGeometry() {
   // qué tela es cada vértice (por su color): 0 piel, 1 camisa, 2 jean, 3 pelo, 4 barba, 5 cuero café (botas,
   // correa), 6 cuero de la chaqueta, 7 tejido de punto, 8 metal (oro, cierre, hebilla)
   const KIND = [['shirt', 1], ['shirtShade', 1], ['button', 1], ['pants', 2], ['hair', 3], ['fade', 3], ['beard', 4],
-    ['boots', 5], ['sole', 5], ['lace', 5], ['belt', 5], ['jacket', 6], ['rib', 7], ['gold', 8], ['zip', 8], ['buckle', 8]]
+    ['boots', 5], ['sole', 5], ['lace', 5], ['belt', 5], ['jacket', 6], ['rib', 7], ['gold', 8], ['zip', 6], ['buckle', 8]]
     .map(([k, v]) => [new THREE.Color(C[k]), v]);
   const ca = geo.attributes.color, cloth = new Float32Array(n);
   for (let i = 0; i < n; i++) {
