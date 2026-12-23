@@ -17,15 +17,19 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // vista baja detrás del hombro: el personaje parado en el charco de luz de un poste (los pies no se tapan),
-  // la luna y los luceros (sin estrellas) y la calle mojada
-  { key: 'baja-poste-seco', q: 'en=seminario&hora=21&lluvia=no&vista=baja', lamp: true, tel: true },
-  { key: 'baja-poste-mojado', q: 'en=seminario&hora=21&lluvia=mojado&vista=baja', lamp: true, tel: true },
-  { key: 'baja-bares-poste', q: 'en=-287,-314&hora=21&lluvia=no&vista=baja', lamp: true },
-  { key: 'baja-luna', q: 'en=seminario&hora=19.3&lluvia=no&vista=baja', moon: true, tel: true },
-  { key: 'centro-noche-seco', q: 'en=seminario&hora=20.5&lluvia=no', lamp: true, tel: true },
+  // cielo nublado (lo normal en Guayaquil), medio nublado y despejado, de día, de tarde y de noche
+  { key: 'arriba-nublado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=nublado', tel: true },
+  { key: 'arriba-despejado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=despejado' },
+  { key: 'baja-nublado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=nublado&vista=baja', tel: true },
+  { key: 'baja-medio-tarde', q: 'en=seminario&hora=17.3&lluvia=no&cielo=medio&vista=baja', tel: true },
+  { key: 'baja-despejado-dia', q: 'en=seminario&hora=10.5&lluvia=no&cielo=despejado&vista=baja' },
+  { key: 'baja-nublado-noche', q: 'en=seminario&hora=21&lluvia=no&cielo=nublado&vista=baja', tel: true },
+  // sin forzar el cielo: como empieza una partida (16:30)
+  { key: 'baja-inicio', q: 'en=seminario&hora=16.5&lluvia=no&vista=baja' },
+  // vista baja: el personaje en el charco de luz de un poste (los pies no se tapan) y la luna sin nubes
+  { key: 'baja-poste-seco', q: 'en=seminario&hora=21&lluvia=no&vista=baja', lamp: true },
+  { key: 'baja-luna', q: 'en=seminario&hora=19.3&lluvia=no&cielo=despejado&vista=baja', moon: true },
   { key: 'bares-noche-mojado', q: 'en=-287,-314&hora=21&lluvia=mojado' },
-  { key: 'puente-5-de-junio', q: 'en=-1700,-640&hora=21&lluvia=no' },
 ];
 
 for (const size of sizes) {
@@ -74,7 +78,7 @@ for (const size of sizes) {
           if (o.material === g.noche.neonMat && o.geometry.index) signs += o.geometry.index.count / 6;
           if (o.material === g.noche.streakMat) streaks += o.geometry.instanceCount;
         });
-        return { calls: r.render.calls, triangles: r.render.triangles, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', clima: g.lluvia.label, lluvia: +g.lluvia.rain.toFixed(2), mojado: +g.lluvia.wet.toFixed(2), letreros: signs, reflejosAgua: streaks, postesPiso: g.noche.lampList ? g.noche.lampList.length / 7 : 0, postesCerca: g.noche.lampN || 0, distPiso: Math.round(g.noche.lampNear || 0) };
+        return { calls: r.render.calls, triangles: r.render.triangles, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', clima: g.lluvia.label, lluvia: +g.lluvia.rain.toFixed(2), mojado: +g.lluvia.wet.toFixed(2), nubes: +g.lluvia.cloud.toFixed(2), letreros: signs, reflejosAgua: streaks, postesPiso: g.noche.lampList ? g.noche.lampList.length / 7 : 0, postesCerca: g.noche.lampN || 0, distPiso: Math.round(g.noche.lampNear || 0) };
       });
       const file = `${prefix}${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}`, timeout: 120000 });

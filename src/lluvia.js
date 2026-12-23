@@ -8,6 +8,11 @@
 // La opción «Lluvia de invierno» del menú (O) la apaga del todo. Para probar: ?lluvia=si (llueve ya),
 // ?lluvia=mojado (calles mojadas sin lluvia) y ?lluvia=no.
 //
+// Nubes: el cielo de Guayaquil pasa casi siempre nublado, gris claro y parejo. Cada tres horas del juego el
+// cielo cambia: unas dos de cada tres veces queda nublado, a ratos medio nublado y de vez en cuando despejado
+// (en verano, de junio a noviembre, todavía más gris). Va igual cada vez que se juega desde la misma hora.
+// Para probar: ?cielo=nublado, ?cielo=medio y ?cielo=despejado.
+//
 // Costo: las gotas son una sola malla de líneas que se mueve en el shader (sin trabajo por cuadro en la CPU);
 // lo mojado son unas líneas más en los shaders del asfalto, las aceras, el adoquín y los techos.
 import * as THREE from 'three';
@@ -131,6 +136,21 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
 const GRAY_DAY = new THREE.Color('#8f98a0'), GRAY_NIGHT = new THREE.Color('#161b24'), GRAY = new THREE.Color();
 const SUN_GRAY = new THREE.Color('#c8ccd0'), HEMI_GRAY = new THREE.Color('#a9b2ba'), WHITE = new THREE.Color('#dfe6ff');
 const _f = new THREE.Vector3();
+// cielo nublado sin lluvia: gris claro y parejo (más claro que el de aguacero), luz difusa
+const OVC_DAY = new THREE.Color('#bcc3c9'), OVC_NIGHT = new THREE.Color('#25232a'), OVC = new THREE.Color();
+const OVC_SUN = new THREE.Color('#e6e4de'), OVC_HEMI = new THREE.Color('#cdd3d8');
+const SLOT_H = 3; // horas del juego que dura cada tramo de nubes
+const seeded = (seed) => {
+  let k = ((seed * 48271) % 2147483647 + 2147483647) % 2147483647 || 1;
+  for (let i = 0; i < 3; i++) k = (k * 16807) % 2147483647;
+  return () => (k = (k * 16807) % 2147483647) / 2147483647;
+};
+// cuán nublado está un tramo (0 despejado, 1 cerrado)
+function slotCloud(slot, grey) {
+  const R = seeded(slot * 7919 + 101), r = R(), r2 = R();
+  const a = grey ? 0.8 : 0.68, b = grey ? 0.93 : 0.86;
+  return r < a ? 0.66 + 0.28 * r2 : r < b ? 0.36 + 0.2 * r2 : 0.04 + 0.14 * r2;
+}
 
 export class Lluvia {
   constructor({ scene, camera, world, sound, tier }) {
@@ -145,6 +165,10 @@ export class Lluvia {
     // invierno de diciembre a mayo (más fuerte de enero a marzo)
     const mon = new Date().getMonth();
     this.season = [0, 1, 2].includes(mon) ? 0.7 : [11, 3, 4].includes(mon) ? 0.5 : 0;
+    // nubes de cada momento (ver arriba)
+    const qc = new URLSearchParams(location.search).get('cielo');
+    this.cloudFix = qc === 'nublado' ? 0.85 : qc === 'medio' ? 0.45 : qc === 'despejado' ? 0 : null;
+    this.cloud = 0;
     // lo que se moja
     patchWet(world.mat.road, true, 0.3);
     patchWet(world.mat.flat, true, 0.26);
@@ -182,6 +206,14 @@ export class Lluvia {
       const t0 = base + 5.5 + R() * 3;
       if (t0 > from + 0.4) this.events.push({ t0, t1: t0 + 1 + R() * 1.5, peak: 0.16 + R() * 0.12 });
     }
+  }
+
+  // cuán nublado está a una hora absoluta: el tramo se mantiene y cambia en sus últimos 45 minutos
+  cloudAt(t) {
+    if (this.cloudFix !== null) return this.cloudFix;
+    const grey = this.season === 0, x = t / SLOT_H, sl = Math.floor(x);
+    const w = smooth(0.75, 1, x - sl);
+    return slotCloud(sl, grey) * (1 - w) + slotCloud(sl + 1, grey) * w;
   }
 
   // cuánto llueve (y cuán cargado está el cielo) a una hora absoluta
@@ -223,6 +255,10 @@ export class Lluvia {
     const k = Math.min(1, dt * 0.8);
     this.rain += (r - this.rain) * k;
     this.over += (o - this.over) * Math.min(1, dt * 0.5);
+    // nubes: al empezar ya están como corresponde; después cambian despacio aunque el reloj salte
+    const cl = Math.max(this.cloudAt(this.abs), Math.min(1, this.over * 1.2));
+    this.cloud = this.cloudInit ? this.cloud + (cl - this.cloud) * Math.min(1, dt * 0.35) : cl;
+    this.cloudInit = true;
     // se moja rápido; se seca en unas dos horas (más rápido de día)
     if (this.rain > 0.05) this.wet = Math.min(1, this.wet + dh * this.rain * 2.2 + dt * this.rain * 0.05);
     else if (this.mode !== 'mojado') this.wet = Math.max(0, this.wet - dh * (daynight.night > 0.5 ? 0.3 : 0.55));
@@ -231,8 +267,23 @@ export class Lluvia {
     WET.uRain.value = this.rain;
     WET.uWetT.value = (WET.uWetT.value + dt) % 600;
 
+    // cielo nublado: gris claro y parejo, sol tapado, luz más difusa
+    const n = daynight.night, cv = this.cloud;
+    daynight.cloud = cv;
+    if (cv > 0.002) {
+      OVC.copy(OVC_DAY).lerp(OVC_NIGHT, n);
+      daynight.sky.lerp(OVC, 0.62 * cv);
+      daynight.zenith.lerp(OVC, 0.74 * cv);
+      daynight.haze += (0.5 - daynight.haze) * 0.5 * cv;
+      this.scene.background.copy(daynight.sky);
+      this.scene.fog.color.copy(daynight.sky);
+      look.sun.intensity *= 1 - 0.5 * cv;
+      look.sun.color.lerp(OVC_SUN, 0.55 * cv);
+      daynight.hemi.color.lerp(OVC_HEMI, 0.45 * cv);
+      daynight.hemi.intensity *= 1 + 0.16 * cv * (1 - n);
+    }
     // cielo cargado: gris, sin sol directo, neblina más cerca
-    const ov = this.over, n = daynight.night;
+    const ov = this.over;
     if (ov > 0.002) {
       GRAY.copy(GRAY_DAY).lerp(GRAY_NIGHT, n);
       daynight.sky.lerp(GRAY, 0.7 * ov);

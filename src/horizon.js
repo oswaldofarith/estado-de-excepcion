@@ -1,4 +1,4 @@
-// Horizonte para la cámara baja (vista detrás del hombro): cielo con degradado, sol, nubes, luna y luceros;
+// Horizonte para la cámara baja (vista detrás del hombro): cielo con degradado, sol, nubes (casi siempre nublado), luna y luceros;
 // las torres de toda la ciudad como siluetas lejanas (data/farcity.json, pipeline/build-farcity.mjs) y
 // los cerros más allá de lo que alcanza el fondo de world.js. Con la cámara de arriba no se ve nada de esto.
 //
@@ -40,7 +40,7 @@ function makeSky(clouds) {
     uniforms: {
       uHorizon: { value: new THREE.Color() }, uZenith: { value: new THREE.Color() },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
-      uNight: { value: 0 }, uTime: { value: 0 }, uHaze: { value: 0 },
+      uNight: { value: 0 }, uTime: { value: 0 }, uHaze: { value: 0 }, uCover: { value: 0 },
     },
     defines: clouds ? { CLOUDS: 1 } : {},
     vertexShader: /* glsl */ `
@@ -52,7 +52,7 @@ void main() {
 }`,
     fragmentShader: /* glsl */ `
 uniform vec3 uHorizon, uZenith, uSunDir, uSunCol;
-uniform float uNight, uTime, uHaze;
+uniform float uNight, uTime, uHaze, uCover;
 varying vec3 vDir;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -68,21 +68,24 @@ void main() {
   // el sol (o la luna): disco y resplandor; de día el resplandor tiñe el cielo cercano
   float s = max(dot(d, normalize(uSunDir)), 0.0);
   float day = 1.0 - uNight;
-  col += uSunCol * (pow(s, 6.0) * 0.18 * day + pow(s, 64.0) * 0.35 * day);
-  col = mix(col, vec3(1.0, 0.98, 0.92) * (day > 0.5 ? 1.6 : 0.9), smoothstep(0.9993, 0.9997, s) * step(0.0, h));
+  // nublado (uCover): el sol queda detrás de las nubes, apenas un brillo difuso
+  float sunK = 1.0 - 0.92 * uCover;
+  col += uSunCol * (pow(s, 6.0) * 0.18 * day * (sunK + 0.5 * uCover) + pow(s, 64.0) * 0.35 * day * sunK);
+  col = mix(col, vec3(1.0, 0.98, 0.92) * (day > 0.5 ? 1.6 : 0.9), smoothstep(0.9993, 0.9997, s) * step(0.0, h) * sunK);
 #ifdef CLOUDS
   // nubes: dos capas de ruido sobre un techo plano, más ralas hacia el horizonte
   if (h > 0.0) {
     vec2 uv = d.xz / (h + 0.08) * 1.6 + vec2(uTime * 0.004, uTime * 0.0015);
     float n = noise(uv) * 0.55 + noise(uv * 2.3 + 7.1) * 0.3 + noise(uv * 5.1 + 2.7) * 0.15;
-    float c = smoothstep(0.5, 0.78, n) * smoothstep(0.0, 0.18, h) * (0.85 - 0.35 * uHaze);
-    vec3 cc = mix(mix(uHorizon, vec3(1.0), 0.65) + uSunCol * 0.12 * day, uHorizon * 0.55, uNight * 0.8);
+    float c = smoothstep(0.5 - 0.42 * uCover, 0.78 - 0.3 * uCover, n) * smoothstep(0.0, 0.18 - 0.1 * uCover, h) * (0.85 - 0.35 * uHaze + 0.12 * uCover);
+    // nubes sueltas blancas; el techo cerrado, gris con vetas más claras y más oscuras
+    vec3 cc = mix(mix(uHorizon, vec3(1.0), 0.65 - 0.45 * uCover) * (1.0 - 0.12 * uCover * (1.0 - n)) + uSunCol * 0.12 * day * (1.0 - 0.6 * uCover), uHorizon * 0.55, uNight * 0.8);
     col = mix(col, cc, c);
   }
 #endif
   // de noche: con la luz de la ciudad no se ven estrellas; solo la luna (frente al sol) y un par de luceros
   if (uNight > 0.3) {
-    float nk = (uNight - 0.3) * 1.43;
+    float nk = (uNight - 0.3) * 1.43 * (1.0 - 0.85 * uCover); // con el cielo cerrado apenas se adivina la luna
     vec3 md = normalize(-uSunDir);
     if (md.y > -0.02) {
       float mr = distance(d, md);
@@ -257,6 +260,7 @@ export class Horizon {
     if (daynight.sun) u.uSunCol.value.copy(daynight.sun.color);
     u.uNight.value = daynight.night;
     u.uHaze.value = daynight.haze;
+    u.uCover.value = daynight.cloud || 0;
     u.uTime.value = this.t;
     NIGHT_U.value = NIGHT.value;
     // las torres que ya están armadas de verdad en su cuadro se esconden (cada medio segundo)

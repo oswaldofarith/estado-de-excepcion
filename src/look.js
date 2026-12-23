@@ -142,7 +142,9 @@ export class Look {
     // nubes que pasan con la brisa del golfo (de suroeste a noreste)
     this.wind.x += dt * 0.0045; this.wind.y -= dt * 0.0016;
     ATMOS.uWind.value.copy(this.wind);
-    ATMOS.uCloud.value = this.cloudMax * (1 - daynight.night) * (0.6 + 0.4 * (1 - daynight.haze));
+    // con el cielo medio nublado pasan más sombras de nubes; cerrado del todo, casi no se distinguen (lluvia.js)
+    const cv = daynight.cloud || 0;
+    ATMOS.uCloud.value = this.cloudMax * (1 - daynight.night) * (0.6 + 0.4 * (1 - daynight.haze)) * (1 + 1.6 * cv * (1 - cv) - 0.5 * cv * cv);
     // neblina: más cerca y más densa al amanecer y al atardecer; el color es el del cielo del momento
     const fog = this.scene.fog;
     const far = this.farBase || (this.farBase = fog.far);
@@ -159,7 +161,7 @@ export class Look {
     // atardecer y amanecer: el sol bajo y la bruma dejan las sombras más suaves y el cielo alumbra un poco más
     // (antes las sombras del atardecer quedaban casi negras)
     const dusk = daynight.haze * (1 - daynight.night);
-    if ('intensity' in this.sun.shadow) this.sun.shadow.intensity = 0.82 - 0.3 * dusk;
+    if ('intensity' in this.sun.shadow) this.sun.shadow.intensity = (0.82 - 0.3 * dusk) * (1 - 0.4 * cv); // nublado: sombras suaves
     daynight.hemi.intensity *= 1 + 0.22 * dusk;
     if (this.bloom) {
       // de día solo brillan reflejos fuertes; de noche, focos, ventanas y letreros
