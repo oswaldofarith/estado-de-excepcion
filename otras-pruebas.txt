@@ -1,0 +1,17 @@
+ok smoke
+ok smoke-life
+FALLA smoke-trees
+file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/fx.js:11
+  const c = document.createElement('canvas');
+            ^
+
+ReferenceError: document is not defined
+    at radialTex (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/fx.js:11:13)
+    at file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/fx.js:56:33
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/pipeline/smoke-trees.mjs:10:37
+
+Node.js v22.24.0
+ok smoke-streets
+ok smoke-monumentos

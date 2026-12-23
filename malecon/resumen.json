@@ -1,0 +1,57 @@
+[
+  {
+    "file": "pc-reja",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 203,
+    "pos": [
+      634,
+      null,
+      -451
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 194,
+    "aviso": "sitios cercanos sin armar después de 90 s",
+    "piso": {
+      "entrada": "armado",
+      "vereda": "armado",
+      "adentro": "armado",
+      "alto": "armado",
+      "adentrolejos": "armado"
+    },
+    "errors": []
+  },
+  {
+    "file": "tel-reja",
+    "checks": {
+      "walkCut": true,
+      "choca_en_la_reja": true,
+      "choca_en_la_entrada": false,
+      "peatones": 26,
+      "peatones_cruzando_reja": 0
+    },
+    "load_s": 153,
+    "pos": [
+      634,
+      null,
+      -451
+    ],
+    "calls": 126,
+    "triangles": 1481680,
+    "geometries": 136,
+    "piso": {
+      "entrada": "armado",
+      "vereda": "armado",
+      "adentro": "armado",
+      "alto": "armado",
+      "adentrolejos": "armado"
+    },
+    "errors": []
+  }
+]
