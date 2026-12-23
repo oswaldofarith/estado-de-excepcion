@@ -386,7 +386,8 @@ export class CityMap {
     const left = this.hud.ruta ? this.hud.ruta.left : -1;
     const km = (left >= 0 ? left : pl ? Math.hypot(d.x - pl.pos.x, d.z - pl.pos.z) : 0) / 1000;
     const dist = km < 1 ? Math.round(km * 100) * 10 + ' m' : km.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km';
-    this.destText.innerHTML = `<b>Destino:</b> ${escapeHTML(d.name)} · ${dist} ${left >= 0 ? 'por la calle' : 'en línea recta'}`;
+    // en el teléfono el nombre y la distancia van en dos renglones (style.css), para que la distancia no se corte
+    this.destText.innerHTML = `<span class="md-name"><b>Destino:</b> ${escapeHTML(d.name)}</span><span class="md-sep"> · </span><span class="md-dist">${dist} ${left >= 0 ? 'por la calle' : 'en línea recta'}</span>`;
     if (this.goBtn) this.goBtn.classList.toggle('hidden', !!d.job || !this.onTravel);
   }
 

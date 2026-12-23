@@ -95,8 +95,8 @@ async function run(size, viewport, phone) {
   await page.waitForTimeout(500);
   st = await state(page);
   check(size, 'la barra del destino dice cuánto falta por la calle', /por la calle/.test(st.bar) && !/línea recta/.test(st.bar), `«${st.bar}»`);
-  const fit = await page.evaluate(() => { const e = document.getElementById('map-dest-text'), b = document.getElementById('map-dest').getBoundingClientRect(); return { cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, in: b.left >= 0 && b.right <= innerWidth + 1, h: Math.round(b.height) }; });
-  check(size, 'el texto del destino se lee entero, dentro de la pantalla', !fit.cut && fit.in, `barra de ${fit.h} px de alto`);
+  const fit = await page.evaluate(() => { const e = document.querySelector('#map-dest-text .md-dist'), r = e.getBoundingClientRect(), t = document.getElementById('map-dest-text').getBoundingClientRect(), b = document.getElementById('map-dest').getBoundingClientRect(); return { cut: e.scrollWidth > e.clientWidth + 1 || r.right > t.right + 1 || r.bottom > t.bottom + 1, in: b.left >= 0 && b.right <= innerWidth + 1, h: Math.round(b.height), w: Math.round(b.width) }; });
+  check(size, 'cuánto falta se lee entero, con la barra dentro de la pantalla', !fit.cut && fit.in, `barra de ${fit.w}×${fit.h} px`);
   // toda la ruta en la pantalla
   const span = Math.max(Math.abs(goal.x - from.x) / (W * 0.7), Math.abs(goal.z - from.z) / (H * 0.6));
   await centerOn(page, (goal.x + from.x) / 2, (goal.z + from.z) / 2, 1 / span);
