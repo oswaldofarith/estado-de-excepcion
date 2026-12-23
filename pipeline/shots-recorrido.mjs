@@ -210,7 +210,14 @@ async function vistas() {
           const bb = ge.boundingBox, mt = Array.isArray(o.material) ? o.material[0] : o.material;
           const caja = bb ? [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z, (bb.max.x + bb.min.x) / 2, (bb.max.z + bb.min.z) / 2].map(Math.round).join(',') : '';
           const col = mt && mt.color ? '#' + mt.color.getHexString() : '';
-          l.push([Math.round(n * (isFinite(inst) ? inst : 1)), nm || o.type, o.material && (o.material.name || o.material.type), o.castShadow ? 's' : '', o.frustumCulled ? '' : 'sin-descarte', d, caja, col + (mt && mt.vertexColors ? ' vc' : '') + (mt && mt.map ? ' tex' : '') + (mt && mt.transparent ? ' tr' : ''), Object.keys(ge.attributes).join('+')]);
+          l.push([Math.round(n * (isFinite(inst) ? inst : 1)), nm || o.type, o.material && (o.material.name || o.material.type), o.castShadow ? 's' : '', o.frustumCulled ? '' : 'sin-descarte', d, caja, col + (mt && mt.vertexColors ? ' vc' : '') + (mt && mt.map ? ' tex' : '') + (mt && mt.transparent ? ' tr' : ''), Object.keys(ge.attributes).join('+'), (() => {
+            // muestras: dónde están y de qué color son algunos vértices (o instancias), para saber qué malla es
+            const P = ge.attributes.position, Cc = ge.attributes.color, out = [];
+            if (o.isInstancedMesh) { out.push('inst ' + o.count); const im = o.instanceMatrix.array; for (const k of [0, o.count >> 1, o.count - 1]) out.push([im[k * 16 + 12], im[k * 16 + 13], im[k * 16 + 14]].map(Math.round).join(',')); }
+            if (P) for (const k of [0, P.count >> 2, P.count >> 1, (P.count * 3) >> 2, P.count - 1]) out.push([P.getX(k), P.getY(k), P.getZ(k)].map((q) => Math.round(q * 10) / 10).join(',') + (Cc ? ' #' + [Cc.getX(k), Cc.getY(k), Cc.getZ(k)].map((q) => Math.round(Math.max(0, Math.min(1, q)) * 255).toString(16).padStart(2, '0')).join('') : ''));
+            out.push('hijo ' + (o.parent ? o.parent.children.indexOf(o) + '/' + o.parent.children.length + ' de ' + (o.parent.type || '') : ''), 'ro ' + o.renderOrder, o.receiveShadow ? 'recibe' : '');
+            return out.join(' ; ');
+          })()]);
         });
         l.sort((a, b) => b[0] - a[0]);
         return { mallas: l.length, total: l.reduce((s, x) => s + x[0], 0), top: l.slice(0, 14) };
