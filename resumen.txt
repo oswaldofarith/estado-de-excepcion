@@ -1,0 +1,43 @@
+ok    [pc] están las cabinas de la Aerovía 133 cabinas en un circuito de 8212 m (vuelta de 26.6 min)
+ok    [pc] sin números malos en las posiciones 0
+ok    [pc] se dibujan junto a la estación del centro (antes quedaban recortadas) 52668 triángulos de cabinas de 1469131 del cuadro; 3 llamadas de 109
+ok    [pc] hay cabinas cerca del jugador en el centro 8 a menos de 160 m
+ok    [pc] las cabinas se mueven 133 de 133 avanzaron en 2 s; saltos: 0
+ok    [pc] ninguna va hacia atrás 0
+ok    [pc] pasan en los dos sentidos 54 hacia Durán y 54 hacia el centro
+ok    [pc] dia: se ven cabinas en calle Julián Coronel, bajo la línea 10 a menos de 160 m; 52668 triángulos de cabinas de 1311317
+ok    [pc] dia: en la vista baja también se dibujan 52668 triángulos
+ok    [pc] dia: se ven cabinas en Malecón, junto a Los 4 Mosqueteros 15 a menos de 160 m; 52668 triángulos de cabinas de 1338490
+ok    [pc] dia: pasan cabinas por la estación Los 4 Mosqueteros 5 dentro o entrando; 14 a menos de 160 m
+ok    [pc] dia: pasan cabinas por la estación Durán 5 dentro o entrando; 8 a menos de 160 m
+ok    [pc] ventanas de día brillo 0.00
+ok    [pc] cuadros por segundo (swiftshader, no es la velocidad real) 3.0
+ok    [pc] acomodar las cabinas en un cuadro cuesta menos de 0,5 ms 0.021 ms
+ok    [pc] de noche las ventanas de las cabinas se encienden brillo 1.00
+ok    [pc] noche: se ven cabinas en calle Julián Coronel, bajo la línea 10 a menos de 160 m; 52668 triángulos de cabinas de 1272471
+ok    [pc] noche: en la vista baja también se dibujan 52668 triángulos
+ok    [pc] noche: se ven cabinas en Malecón, junto a Los 4 Mosqueteros 15 a menos de 160 m; 27132 triángulos de cabinas de 1350073
+ok    [pc] noche: pasan cabinas por la estación Los 4 Mosqueteros 5 dentro o entrando; 14 a menos de 160 m
+ok    [pc] noche: pasan cabinas por la estación Durán 4 dentro o entrando; 8 a menos de 160 m
+ok    [pc] sin errores en la consola 
+ok    [tel] están las cabinas de la Aerovía 133 cabinas en un circuito de 8212 m (vuelta de 26.6 min)
+ok    [tel] sin números malos en las posiciones 0
+ok    [tel] se dibujan junto a la estación del centro (antes quedaban recortadas) 52668 triángulos de cabinas de 1466865 del cuadro; 3 llamadas de 107
+ok    [tel] hay cabinas cerca del jugador en el centro 9 a menos de 160 m
+ok    [tel] las cabinas se mueven 133 de 133 avanzaron en 2 s; saltos: 0
+ok    [tel] ninguna va hacia atrás 0
+ok    [tel] pasan en los dos sentidos 55 hacia Durán y 54 hacia el centro
+ok    [tel] dia: se ven cabinas en calle Julián Coronel, bajo la línea 10 a menos de 160 m; 52668 triángulos de cabinas de 1316767
+ok    [tel] dia: en la vista baja también se dibujan 52668 triángulos
+ok    [tel] dia: se ven cabinas en Malecón, junto a Los 4 Mosqueteros 15 a menos de 160 m; 52668 triángulos de cabinas de 1336378
+ok    [tel] dia: pasan cabinas por la estación Los 4 Mosqueteros 5 dentro o entrando; 14 a menos de 160 m
+ok    [tel] dia: pasan cabinas por la estación Durán 4 dentro o entrando; 8 a menos de 160 m
+ok    [tel] ventanas de día brillo 0.00
+ok    [tel] acomodar las cabinas en un cuadro cuesta menos de 0,5 ms 0.028 ms
+ok    [tel] de noche las ventanas de las cabinas se encienden brillo 1.00
+ok    [tel] noche: se ven cabinas en calle Julián Coronel, bajo la línea 10 a menos de 160 m; 52668 triángulos de cabinas de 1270323
+ok    [tel] noche: en la vista baja también se dibujan 27132 triángulos
+ok    [tel] noche: se ven cabinas en Malecón, junto a Los 4 Mosqueteros 15 a menos de 160 m; 27132 triángulos de cabinas de 1275199
+ok    [tel] noche: pasan cabinas por la estación Los 4 Mosqueteros 4 dentro o entrando; 16 a menos de 160 m
+ok    [tel] noche: pasan cabinas por la estación Durán 5 dentro o entrando; 8 a menos de 160 m
+ok    [tel] sin errores en la consola 

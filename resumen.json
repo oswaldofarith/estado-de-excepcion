@@ -1,0 +1,260 @@
+[
+ {
+  "size": "pc",
+  "name": "están las cabinas de la Aerovía",
+  "ok": true,
+  "extra": "133 cabinas en un circuito de 8212 m (vuelta de 26.6 min)"
+ },
+ {
+  "size": "pc",
+  "name": "sin números malos en las posiciones",
+  "ok": true,
+  "extra": "0"
+ },
+ {
+  "size": "pc",
+  "name": "se dibujan junto a la estación del centro (antes quedaban recortadas)",
+  "ok": true,
+  "extra": "52668 triángulos de cabinas de 1469131 del cuadro; 3 llamadas de 109"
+ },
+ {
+  "size": "pc",
+  "name": "hay cabinas cerca del jugador en el centro",
+  "ok": true,
+  "extra": "8 a menos de 160 m"
+ },
+ {
+  "size": "pc",
+  "name": "las cabinas se mueven",
+  "ok": true,
+  "extra": "133 de 133 avanzaron en 2 s; saltos: 0"
+ },
+ {
+  "size": "pc",
+  "name": "ninguna va hacia atrás",
+  "ok": true,
+  "extra": "0"
+ },
+ {
+  "size": "pc",
+  "name": "pasan en los dos sentidos",
+  "ok": true,
+  "extra": "54 hacia Durán y 54 hacia el centro"
+ },
+ {
+  "size": "pc",
+  "name": "dia: se ven cabinas en calle Julián Coronel, bajo la línea",
+  "ok": true,
+  "extra": "10 a menos de 160 m; 52668 triángulos de cabinas de 1311317"
+ },
+ {
+  "size": "pc",
+  "name": "dia: en la vista baja también se dibujan",
+  "ok": true,
+  "extra": "52668 triángulos"
+ },
+ {
+  "size": "pc",
+  "name": "dia: se ven cabinas en Malecón, junto a Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "15 a menos de 160 m; 52668 triángulos de cabinas de 1338490"
+ },
+ {
+  "size": "pc",
+  "name": "dia: pasan cabinas por la estación Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "5 dentro o entrando; 14 a menos de 160 m"
+ },
+ {
+  "size": "pc",
+  "name": "dia: pasan cabinas por la estación Durán",
+  "ok": true,
+  "extra": "5 dentro o entrando; 8 a menos de 160 m"
+ },
+ {
+  "size": "pc",
+  "name": "ventanas de día",
+  "ok": true,
+  "extra": "brillo 0.00"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader, no es la velocidad real)",
+  "ok": true,
+  "extra": "3.0"
+ },
+ {
+  "size": "pc",
+  "name": "acomodar las cabinas en un cuadro cuesta menos de 0,5 ms",
+  "ok": true,
+  "extra": "0.021 ms"
+ },
+ {
+  "size": "pc",
+  "name": "de noche las ventanas de las cabinas se encienden",
+  "ok": true,
+  "extra": "brillo 1.00"
+ },
+ {
+  "size": "pc",
+  "name": "noche: se ven cabinas en calle Julián Coronel, bajo la línea",
+  "ok": true,
+  "extra": "10 a menos de 160 m; 52668 triángulos de cabinas de 1272471"
+ },
+ {
+  "size": "pc",
+  "name": "noche: en la vista baja también se dibujan",
+  "ok": true,
+  "extra": "52668 triángulos"
+ },
+ {
+  "size": "pc",
+  "name": "noche: se ven cabinas en Malecón, junto a Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "15 a menos de 160 m; 27132 triángulos de cabinas de 1350073"
+ },
+ {
+  "size": "pc",
+  "name": "noche: pasan cabinas por la estación Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "5 dentro o entrando; 14 a menos de 160 m"
+ },
+ {
+  "size": "pc",
+  "name": "noche: pasan cabinas por la estación Durán",
+  "ok": true,
+  "extra": "4 dentro o entrando; 8 a menos de 160 m"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "están las cabinas de la Aerovía",
+  "ok": true,
+  "extra": "133 cabinas en un circuito de 8212 m (vuelta de 26.6 min)"
+ },
+ {
+  "size": "tel",
+  "name": "sin números malos en las posiciones",
+  "ok": true,
+  "extra": "0"
+ },
+ {
+  "size": "tel",
+  "name": "se dibujan junto a la estación del centro (antes quedaban recortadas)",
+  "ok": true,
+  "extra": "52668 triángulos de cabinas de 1466865 del cuadro; 3 llamadas de 107"
+ },
+ {
+  "size": "tel",
+  "name": "hay cabinas cerca del jugador en el centro",
+  "ok": true,
+  "extra": "9 a menos de 160 m"
+ },
+ {
+  "size": "tel",
+  "name": "las cabinas se mueven",
+  "ok": true,
+  "extra": "133 de 133 avanzaron en 2 s; saltos: 0"
+ },
+ {
+  "size": "tel",
+  "name": "ninguna va hacia atrás",
+  "ok": true,
+  "extra": "0"
+ },
+ {
+  "size": "tel",
+  "name": "pasan en los dos sentidos",
+  "ok": true,
+  "extra": "55 hacia Durán y 54 hacia el centro"
+ },
+ {
+  "size": "tel",
+  "name": "dia: se ven cabinas en calle Julián Coronel, bajo la línea",
+  "ok": true,
+  "extra": "10 a menos de 160 m; 52668 triángulos de cabinas de 1316767"
+ },
+ {
+  "size": "tel",
+  "name": "dia: en la vista baja también se dibujan",
+  "ok": true,
+  "extra": "52668 triángulos"
+ },
+ {
+  "size": "tel",
+  "name": "dia: se ven cabinas en Malecón, junto a Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "15 a menos de 160 m; 52668 triángulos de cabinas de 1336378"
+ },
+ {
+  "size": "tel",
+  "name": "dia: pasan cabinas por la estación Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "5 dentro o entrando; 14 a menos de 160 m"
+ },
+ {
+  "size": "tel",
+  "name": "dia: pasan cabinas por la estación Durán",
+  "ok": true,
+  "extra": "4 dentro o entrando; 8 a menos de 160 m"
+ },
+ {
+  "size": "tel",
+  "name": "ventanas de día",
+  "ok": true,
+  "extra": "brillo 0.00"
+ },
+ {
+  "size": "tel",
+  "name": "acomodar las cabinas en un cuadro cuesta menos de 0,5 ms",
+  "ok": true,
+  "extra": "0.028 ms"
+ },
+ {
+  "size": "tel",
+  "name": "de noche las ventanas de las cabinas se encienden",
+  "ok": true,
+  "extra": "brillo 1.00"
+ },
+ {
+  "size": "tel",
+  "name": "noche: se ven cabinas en calle Julián Coronel, bajo la línea",
+  "ok": true,
+  "extra": "10 a menos de 160 m; 52668 triángulos de cabinas de 1270323"
+ },
+ {
+  "size": "tel",
+  "name": "noche: en la vista baja también se dibujan",
+  "ok": true,
+  "extra": "27132 triángulos"
+ },
+ {
+  "size": "tel",
+  "name": "noche: se ven cabinas en Malecón, junto a Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "15 a menos de 160 m; 27132 triángulos de cabinas de 1275199"
+ },
+ {
+  "size": "tel",
+  "name": "noche: pasan cabinas por la estación Los 4 Mosqueteros",
+  "ok": true,
+  "extra": "4 dentro o entrando; 16 a menos de 160 m"
+ },
+ {
+  "size": "tel",
+  "name": "noche: pasan cabinas por la estación Durán",
+  "ok": true,
+  "extra": "5 dentro o entrando; 8 a menos de 160 m"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
