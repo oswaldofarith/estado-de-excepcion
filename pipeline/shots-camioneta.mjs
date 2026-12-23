@@ -251,7 +251,7 @@ for (const [size, hour, color] of [['pc', 20.5, '#b9bec3'], ['tel', 11, '#f3f3f0
     for (let i = 0; i < 100 && p.nearPanel !== 'gate'; i++) await H.sleep(200);
     const o = { near: p.nearPanel, btn: document.getElementById('btn-enter').textContent, hint: document.getElementById('hint').textContent };
     o.r = p.toggleCar();
-    for (let i = 0; i < 200 && !(H.openFrac(v).gate > 0.97); i++) await H.sleep(150);
+    for (let i = 0; i < 600 && !(H.openFrac(v).gate > 0.97); i++) await H.sleep(150); // sin tarjeta gráfica va a menos de un cuadro por segundo
     o.gate = H.openFrac(v).gate; o.inCar = !!p.vehicle || !!p.entering;
     for (let i = 0; i < 50 && !p.nearPanelOpen; i++) await H.sleep(200);
     o.btn2 = document.getElementById('btn-enter').textContent;
