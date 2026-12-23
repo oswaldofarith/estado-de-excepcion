@@ -1,0 +1,236 @@
+[
+  {
+    "file": "tel-centro-dia",
+    "load_s": 44,
+    "fps": 1.9,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 89,
+    "triangles": 1436141,
+    "geometries": 183,
+    "textures": 16,
+    "programs": 38,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-centro-noche",
+    "load_s": 53,
+    "fps": 1.5,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 94,
+    "triangles": 1435987,
+    "geometries": 184,
+    "textures": 16,
+    "programs": 41,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-centro-lluvia",
+    "load_s": 42,
+    "fps": 2.2,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 96,
+    "triangles": 1442237,
+    "geometries": 201,
+    "textures": 16,
+    "programs": 39,
+    "calidad": "media",
+    "lluvia": "aguacero",
+    "errors": []
+  },
+  {
+    "file": "tel-kennedy-dia",
+    "load_s": 36,
+    "fps": 2.1,
+    "pos": [
+      -1848,
+      null,
+      -3630
+    ],
+    "calls": 84,
+    "triangles": 1376717,
+    "geometries": 119,
+    "textures": 13,
+    "programs": 32,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-parterre",
+    "load_s": 45,
+    "fps": 1.4,
+    "pos": [
+      -1845,
+      null,
+      -700
+    ],
+    "calls": 119,
+    "triangles": 1589698,
+    "geometries": 142,
+    "textures": 13,
+    "programs": 33,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-sauces",
+    "load_s": 37,
+    "fps": 2.1,
+    "pos": [
+      -1223,
+      null,
+      -7765
+    ],
+    "calls": 111,
+    "triangles": 1414771,
+    "geometries": 139,
+    "textures": 14,
+    "programs": 33,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-malecon-dia",
+    "load_s": 40,
+    "fps": 2.3,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 79,
+    "triangles": 1307345,
+    "geometries": 102,
+    "textures": 15,
+    "programs": 32,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-estero",
+    "load_s": 28,
+    "fps": 2.7,
+    "pos": [
+      -2050,
+      null,
+      -2480
+    ],
+    "calls": 90,
+    "triangles": 1338120,
+    "geometries": 117,
+    "textures": 12,
+    "programs": 32,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-golf",
+    "load_s": 34,
+    "fps": 2.7,
+    "pos": [
+      8249,
+      null,
+      -14001
+    ],
+    "calls": 62,
+    "triangles": 1261189,
+    "geometries": 99,
+    "textures": 7,
+    "programs": 31,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-laguna",
+    "load_s": 33,
+    "fps": 2.7,
+    "pos": [
+      1731,
+      null,
+      -11443
+    ],
+    "calls": 75,
+    "triangles": 1287759,
+    "geometries": 115,
+    "textures": 12,
+    "programs": 28,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "tel-celeste",
+    "load_s": 38,
+    "fps": 2.2,
+    "pos": [
+      5248,
+      null,
+      -12448
+    ],
+    "calls": 85,
+    "triangles": 1368716,
+    "geometries": 124,
+    "textures": 12,
+    "programs": 32,
+    "calidad": "media",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "baja-centro-dia",
+    "load_s": 37,
+    "fps": 2.5,
+    "pos": [
+      -264,
+      null,
+      -302
+    ],
+    "calls": 70,
+    "triangles": 1318656,
+    "geometries": 177,
+    "textures": 14,
+    "programs": 32,
+    "calidad": "baja",
+    "lluvia": "seco",
+    "errors": []
+  },
+  {
+    "file": "baja-malecon-dia",
+    "load_s": 36,
+    "fps": 3.1,
+    "pos": [
+      843,
+      null,
+      -561
+    ],
+    "calls": 71,
+    "triangles": 1266108,
+    "geometries": 99,
+    "textures": 13,
+    "programs": 27,
+    "calidad": "baja",
+    "lluvia": "seco",
+    "errors": []
+  }
+]
