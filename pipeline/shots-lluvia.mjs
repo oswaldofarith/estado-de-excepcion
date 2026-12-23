@@ -53,7 +53,7 @@ for (const size of sizes) {
           }
           f.setChunk('__prueba', out);
         });
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(3000);
       }
       if (spot.lamp || spot.moon) {
         // al lado de un poste de la calle (o mirando hacia la luna) y unos pasos para que la cámara se acomode
@@ -90,7 +90,7 @@ for (const size of sizes) {
       const file = `${prefix}${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}`, timeout: 120000 });
       for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1300); }
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(3000);
       await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-cerca.png` });
       report.push({ file, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {

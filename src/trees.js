@@ -24,6 +24,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Sectors } from './sectors.js';
 import { NIGHT } from './fx.js';
+import { groundY } from './suelo.js';
 
 const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
 
@@ -716,6 +717,7 @@ export class Forest {
     this.uni.uTreeWind.value.z = 0.85 + 0.3 * Math.sin(t * 0.05) + 0.15 * Math.sin(t * 0.13 + 1);
     this.uni.uTreeP.value.set(px, heightAt(px, pz), pz);
     if (this.dirty || Math.abs(px - this.cx) > 18 || Math.abs(pz - this.cz) > 18) this.rebuild(px, pz);
+    else if (performance.now() - (this.aoT || 0) > 1500) this.liftAO();
   }
 
   // reparte los árboles cargados entre cercanos (con detalle) y lejanos (simples)
@@ -755,11 +757,25 @@ export class Forest {
           const o = i * 16, sc = Math.hypot(e.m[o], e.m[o + 1], e.m[o + 2]) * this.aoR[k], t = ai++ * 16;
           aoA.fill(0, t, t + 16);
           aoA[t] = sc; aoA[t + 5] = 1; aoA[t + 10] = sc; aoA[t + 15] = 1;
-          aoA[t + 12] = e.m[o + 12]; aoA[t + 13] = e.m[o + 13] + 0.05; aoA[t + 14] = e.m[o + 14];
+          aoA[t + 12] = e.m[o + 12]; aoA[t + 13] = e.m[o + 13]; aoA[t + 14] = e.m[o + 14];
         }
       }
     }
-    this.ao.count = ai; this.ao.visible = ai > 0; this.ao.instanceMatrix.needsUpdate = true;
+    this.ao.count = ai; this.ao.visible = ai > 0;
+    // altura del árbol (terreno) para volver a medir el piso dibujado encima (plaza, muelle, adoquines)
+    this.aoBase = new Float32Array(ai);
+    for (let i = 0; i < ai; i++) this.aoBase[i] = aoA[i * 16 + 13];
+    this.liftAO();
+  }
+
+  // la sombra va sobre lo que se pisa, no bajo una plaza o un muelle; se vuelve a medir cada poco porque el
+  // piso de un chunk se indexa cuando el jugador se acerca (suelo.js)
+  liftAO() {
+    const a = this.ao.instanceMatrix.array, b = this.aoBase;
+    if (!b) return;
+    for (let i = 0; i < b.length; i++) a[i * 16 + 13] = groundY(a[i * 16 + 12], a[i * 16 + 14], b[i]) + 0.03;
+    this.ao.instanceMatrix.needsUpdate = true;
+    this.aoT = performance.now();
     for (let k = 0; k < N; k++) for (const [im, n] of [[ims[k].near, ni[k]], [ims[k].far, fi[k]]]) {
       im.count = n;
       im.visible = n > 0;
