@@ -64,6 +64,8 @@ export class Arrozal {
   // S: places.nuevosamb; lug: lugares de places.sambonorte
   constructor(world, S, lug) {
     this.w = world;
+    // sin el mundo de verdad (la prueba de los lugares usa uno de mentira) no hay nada que pintar
+    if (!world.manifest || !world.chunkHooks || !world.extraTiles) return;
     const o = world.manifest.origin, KX = 111320 * Math.cos((o.lat * Math.PI) / 180), KZ = 110574;
     const P = (lat, lon) => [(lon - o.lon) * KX, (o.lat - lat) * KZ];
     const box = (b) => { const [x0, z0] = P(b.north, b.west), [x1, z1] = P(b.south, b.east); return { x0, z0, x1, z1 }; };
