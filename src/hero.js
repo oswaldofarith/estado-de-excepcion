@@ -63,9 +63,9 @@ const TORSO = [ // camisa metida en el pantalón: pecho y espalda llenos, cintur
 ];
 // chaqueta bomber sobre la camisa, abierta adelante; el ruedo de punto la recoge en la cintura
 export const JACKET = [
-  [0.935, 0.18, 0.168, 0.205, 'rib'], [0.99, 0.182, 0.17, 0.208, 'rib'],
-  [0.994, 0.194, 0.178, 0.218, 'jacket'], [1.05, 0.198, 0.178, 0.22, 'jacket'], [1.11, 0.204, 0.178, 0.22, 'jacket'],
-  [1.19, 0.216, 0.18, 0.222, 'jacket'], [1.27, 0.23, 0.186, 0.228, 'jacket'], [1.35, 0.234, 0.19, 0.236, 'jacket'],
+  [0.935, 0.172, 0.166, 0.203, 'rib'], [0.99, 0.174, 0.168, 0.206, 'rib'],
+  [0.994, 0.184, 0.176, 0.216, 'jacket'], [1.05, 0.186, 0.176, 0.218, 'jacket'], [1.11, 0.194, 0.176, 0.22, 'jacket'],
+  [1.19, 0.21, 0.18, 0.222, 'jacket'], [1.27, 0.226, 0.186, 0.228, 'jacket'], [1.35, 0.234, 0.19, 0.236, 'jacket'],
   [1.42, 0.222, 0.188, 0.24, 'jacket'], [1.47, 0.196, 0.176, 0.236, 'jacket'], [1.51, 0.158, 0.148, 0.22, 'jacket'],
   [1.545, 0.115, 0.11, 0.165, 'jacket'], [1.565, 0.097, 0.094, 0.112, 'jacket'],
 ];
@@ -644,8 +644,11 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const gh = (ground(hx, hz, ref) - rootY) / s, gt = (ground(tx, tz, ref) - rootY) / s;
     let want = Math.max(gh, gt);
     if (c < 0.95) {
-      const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * 0.6, toe[1], toe[2] + (toe[2] - heel[2]) * 0.6]);
-      want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
+      // al caminar el pie va más bajo que al trotar: mira un pie entero adelante, y a medio camino
+      for (const f of [0.5, 1.0]) {
+        const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * f, toe[1], toe[2] + (toe[2] - heel[2]) * f]);
+        want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
+      }
     }
     want = Math.max(-0.5, Math.min(0.5, want));
     ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.95 ? 60 : 30) : 14));
