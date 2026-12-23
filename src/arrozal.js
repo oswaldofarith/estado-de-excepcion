@@ -7,6 +7,7 @@
 // hojas un palmo más arriba; de lejos, una malla gruesa de cuadros verdes bajo el suelo de los cuadros armados.
 // Los cuadros del mapa donde no hay calles se arman igual en esta zona (World.extraTiles), solo con el suelo.
 // Arte propio; el trazado de las parcelas es inventado (la foto solo da el aspecto).
+import { edgesNear, distToEdge } from './graph.js';
 import * as THREE from 'three';
 import { Builder } from './geom.js';
 import { pointInFlat } from './world.js';
@@ -208,6 +209,8 @@ export class Arrozal {
         if (segDist(x, z, ax, az, bx, bz) < h) return false;
       }
       for (const a of areas) if (x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1) return false;
+      // las calles de los cuadros vecinos también (una vía ancha que pasa por el borde del cuadro)
+      for (const e of edgesNear(x, z, 22)) if (distToEdge(e, x, z).d < (e.w || 6) / 2 + 2.5) return false;
       if (watery && (this.wet(x, z) || this.wet(x + 6, z) || this.wet(x - 6, z) || this.wet(x, z + 6) || this.wet(x, z - 6))) return false;
       return true;
     };
