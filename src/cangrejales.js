@@ -742,7 +742,7 @@ class Cumbia {
     if (this.out) return true;
     this.out = ctx.createGain(); this.out.gain.value = 0;
     this.lp = ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 4000;
-    this.out.connect(this.lp).connect(this.sound.master);
+    this.out.connect(this.lp).connect(this.sound.amb || this.sound.master);
     const n = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.3), ctx.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.noise = n;

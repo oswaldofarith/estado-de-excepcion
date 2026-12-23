@@ -372,3 +372,14 @@ body.touch.job-on #hint { top: max(calc(196px + env(safe-area-inset-top)), calc(
 body.touch #radio { display: none !important; }
 html body.touch #toast { left: var(--aviso-left, calc(12px + env(safe-area-inset-left))); top: var(--aviso-top, calc(118px + env(safe-area-inset-top))); bottom: auto; transform: none; text-align: left; max-width: min(340px, calc(100vw - 150px - env(safe-area-inset-left) - env(safe-area-inset-right))); padding: 6px 10px 7px; border-radius: 10px; font-size: 13px; line-height: 1.3; }
 body.touch #toast b { font-size: 15px; margin-bottom: 1px; }
+
+/* barras de volumen del menú de opciones (options.js, audio.js) */
+#opts .opt-h { margin: 12px 0 2px; font-size: 14px; color: #ffd166; }
+#opts .opt-mute { font-size: 12px; color: #ffd9a8; margin: 2px 0 4px; }
+#opts .opt-vol { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 7px 10px; border: 2px solid transparent; border-radius: 12px; background: #ffffff1a; }
+#opts .opt-vol.sel { background: #ffffff2c; border-color: #ffd16699; }
+#opts .opt-vol .ico { font-size: 22px; flex: none; }
+#opts .opt-vol .txt { flex: 1; min-width: 0; }
+#opts .opt-vol .txt b { display: block; font-size: 14px; }
+#opts .opt-vol input[type=range] { display: block; width: 100%; height: 30px; margin: 0; accent-color: #ffd166; touch-action: pan-y; cursor: pointer; }
+#opts .opt-vol output { flex: none; width: 76px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; opacity: .9; }

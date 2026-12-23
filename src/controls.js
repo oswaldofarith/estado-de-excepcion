@@ -63,7 +63,7 @@ const PC = [
     [k('M') + o + k('Esc'), 'cerrar el mapa'],
   ]],
   ['⚙️', 'Menús y sonido', [
-    [k('O'), 'opciones del juego'],
+    [k('O'), 'opciones del juego y volumen'],
     [k('N'), 'silenciar o activar el sonido'],
     [k('K'), 'mostrar u ocultar la ayuda de teclas'],
     [k('F1') + o + k('?'), 'esta pantalla de controles'],
@@ -107,7 +107,7 @@ const TOUCH = [
     [t('✕'), 'cerrar el mapa'],
   ]],
   ['⚙️', 'Menús y sonido', [
-    [t('⚙️'), 'opciones del juego, controles y créditos'],
+    [t('⚙️'), 'opciones del juego, volumen, controles y créditos'],
     [t('🔊'), 'silenciar o activar el sonido'],
     ['👆 Toca fuera', 'de un menú para cerrarlo'],
   ]],

@@ -1,15 +1,60 @@
 // Sonido 100 % procedural con Web Audio: no usa grabaciones, así que no hay licencias de por medio.
-// Motor de carro moderno (suave, con seis cambios), ruido de llantas y viento, chirrido de llantas, golpes, pito, rumor de ciudad, olas del río,
-// pájaros de día y grillos de noche. Arranca con el toque de "Jugar" (iOS lo exige).
+// Motor de carro moderno (suave, con seis cambios), ruido de llantas y viento, chirrido de llantas, golpes con
+// latas y vidrios, puertas, arranque, pito, frenos de aire de los buses, pasos, lluvia (afuera, sobre el techo
+// del carro, plumas y llantas en la calle mojada), olas del río y el ambiente de cada zona (ambiente.js).
+// Arranca con el toque de "Jugar" (iOS lo exige).
+//
+// Canales: todo pasa por `master` (volumen general y silencio). Debajo hay tres con su propio volumen:
+//   fx    → motor, llantas, golpes, pito, sirenas, pasos
+//   amb   → calle, lluvia, río, gente, animales (dentro del carro suena más apagado: `cabin`)
+//   radioBus → la radio del carro (radio.js)
+// Los volúmenes (0 a 100) se guardan en este navegador ('gye-volumen') y se cambian en Opciones.
+import { Ambiente } from './ambiente.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const R = Math.random;
+
+export const VOLUMES = [
+  { key: 'general', icon: '🔊', label: 'Volumen general', def: 80 },
+  { key: 'carro', icon: '🚗', label: 'Motor y carro', def: 80 },
+  { key: 'ambiente', icon: '🌧️', label: 'Calle, lluvia y ambiente', def: 80 },
+  { key: 'radio', icon: '📻', label: 'Radio', def: 80 },
+];
+const VOL_KEY = 'gye-volumen';
 
 export class CityAudio {
   constructor() {
     this.ctx = null;
     try { this.muted = localStorage.getItem('gye-sound') === 'off'; } catch { this.muted = false; } // sin almacenamiento
+    this.vol = Object.fromEntries(VOLUMES.map((v) => [v.key, v.def]));
+    try {
+      const saved = JSON.parse(localStorage.getItem(VOL_KEY) || '{}');
+      for (const v of VOLUMES) if (saved && Number.isFinite(saved[v.key])) this.vol[v.key] = clamp(Math.round(saved[v.key]), 0, 100);
+    } catch { /* sin almacenamiento o dato roto: quedan los de fábrica */ }
     this.hornOn = false;
-    this.birdT = 2; this.cricketT = 1; this.farHornT = 8; this.hitCool = 0;
+    this.hitCool = 0;
+    this.live = 0; // sonidos cortos que están sonando ahora
+    this.maxLive = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 16 : 26; // el ambiente no pasa de aquí
+    this.ambiente = new Ambiente(this);
+    this.lastVeh = undefined; this.stepAcc = 0; this.stepSide = 1; this.wiperT = 0; this.wasFast = false; this.nearWasFast = false;
+  }
+
+  // ganancia de cada canal según su volumen (80 = como salió de fábrica)
+  busGain(key) { return key === 'general' ? this.vol.general / 100 : this.vol[key] / 80; }
+  // volumen de la voz de los locutores (speechSynthesis no pasa por Web Audio)
+  get voiceVol() { return this.muted ? 0 : clamp((this.vol.general / 80) * (this.vol.radio / 80), 0, 1); }
+
+  setVolume(key, v) {
+    if (!(key in this.vol)) return false;
+    this.vol[key] = clamp(Math.round(v), 0, 100);
+    let ok = true;
+    try { localStorage.setItem(VOL_KEY, JSON.stringify(this.vol)); } catch { ok = false; }
+    if (this.ctx) {
+      const t = this.ctx.currentTime;
+      if (key === 'general') { if (!this.muted) this.master.gain.setTargetAtTime(this.busGain('general'), t, 0.04); }
+      else ({ carro: this.fx, ambiente: this.ambOut, radio: this.radioBus })[key].gain.setTargetAtTime(this.busGain(key), t, 0.04);
+    }
+    return ok;
   }
 
   // llamar dentro de un toque o clic
@@ -19,15 +64,25 @@ export class CityAudio {
     if (!AC) return;
     const ctx = (this.ctx = new AC());
     this.master = ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.8;
+    this.master.gain.value = this.muted ? 0 : this.busGain('general');
     // un compresor suave evita picos cuando suenan varias cosas a la vez
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 4;
     this.master.connect(comp).connect(ctx.destination);
+    this.out = comp; // la salida final (las pruebas miden aquí el nivel)
+    // canales con volumen propio
+    this.fx = ctx.createGain(); this.fx.gain.value = this.busGain('carro'); this.fx.connect(this.master);
+    this.ambOut = ctx.createGain(); this.ambOut.gain.value = this.busGain('ambiente'); this.ambOut.connect(this.master);
+    this.radioBus = ctx.createGain(); this.radioBus.gain.value = this.busGain('radio'); this.radioBus.connect(this.master);
+    // la calle oída desde dentro del carro: más baja y sin agudos (vidrios arriba)
+    this.cabin = ctx.createBiquadFilter(); this.cabin.type = 'lowpass'; this.cabin.frequency.value = 16000; this.cabin.Q.value = 0.5;
+    this.amb = ctx.createGain(); this.amb.gain.value = 1;
+    this.amb.connect(this.cabin).connect(this.ambOut);
 
     // ruidos base (un segundo y medio en bucle)
     this.white = this.noiseBuffer('white');
     this.brown = this.noiseBuffer('brown');
+    this.patter = this.patterBuffer();
 
     // motor de un carro moderno: un ronroneo grave y redondo (pocos armónicos, que bajan rápido),
     // el pulso del cigüeñal media octava abajo y un pasabajos sin resonancia; la admisión suena
@@ -39,7 +94,7 @@ export class CityAudio {
     this.o2 = ctx.createOscillator(); this.o2.type = 'sine';
     const g2 = ctx.createGain(); g2.gain.value = 0.45;
     this.o1.connect(this.engF); this.o2.connect(g2).connect(this.engF);
-    this.engF.connect(this.eng).connect(this.master);
+    this.engF.connect(this.eng).connect(this.fx);
     this.o1.start(); this.o2.start();
     this.intake = this.loop(this.brown, 'bandpass', 420, 1.4, 0);
     // ruido de las llantas en el asfalto y del viento: lo que más se oye adentro de un carro andando
@@ -53,7 +108,7 @@ export class CityAudio {
     this.w2 = ctx.createOscillator(); this.w2.type = 'triangle';
     const wg = ctx.createGain(); wg.gain.value = 0.35;
     this.w1.connect(wf); this.w2.connect(wg).connect(wf);
-    wf.connect(this.whine).connect(this.master);
+    wf.connect(this.whine).connect(this.fx);
     this.w1.start(); this.w2.start();
     // aspereza del diésel: ruido que late al ritmo del motor
     this.rough = this.loop(this.brown, 'lowpass', 260, 1.2, 0);
@@ -61,25 +116,33 @@ export class CityAudio {
     this.pass = ctx.createGain(); this.pass.gain.value = 0;
     this.passF = ctx.createBiquadFilter(); this.passF.type = 'lowpass'; this.passF.Q.value = 2; this.passF.frequency.value = 500;
     this.p1 = ctx.createOscillator(); this.p1.setPeriodicWave(smooth);
-    this.p1.connect(this.passF).connect(this.pass).connect(this.master); this.p1.start();
-    this.passTire = this.loop(this.brown, 'bandpass', 520, 0.8, 0);
+    this.passPan = this.route(this.pass, this.fx, 0.001);
+    this.p1.connect(this.passF).connect(this.pass); this.p1.start();
+    this.passTire = this.loop(this.brown, 'bandpass', 520, 0.8, 0, this.passPan || this.fx);
     this.passWhine = ctx.createGain(); this.passWhine.gain.value = 0;
     this.pw = ctx.createOscillator(); this.pw.type = 'sine';
-    this.pw.connect(this.passWhine).connect(this.master); this.pw.start();
+    this.pw.connect(this.passWhine).connect(this.passPan || this.fx); this.pw.start();
 
     // llantas
     this.skid = this.loop(this.white, 'bandpass', 1900, 9, 0);
     // rumor de ciudad
-    this.city = this.loop(this.brown, 'lowpass', 380, 0.7, 0);
+    this.city = this.loop(this.brown, 'lowpass', 380, 0.7, 0, this.amb);
     // río: ruido que sube y baja como olas
-    this.river = this.loop(this.white, 'lowpass', 700, 0.5, 0);
+    this.river = this.loop(this.white, 'lowpass', 700, 0.5, 0, this.amb);
     this.wavePhase = 0;
+    // lluvia: el siseo de afuera, el fondo grave del aguacero, las gotas que caen cerca,
+    // el golpeteo en el techo del carro (se oye solo adentro) y el agua que levantan las llantas
+    this.rainHiss = this.loop(this.white, 'bandpass', 2300, 0.35, 0, this.amb);
+    this.rainLow = this.loop(this.brown, 'lowpass', 480, 0.6, 0, this.amb);
+    this.rainDrops = this.loop(this.patter, 'highpass', 2200, 0.6, 0, this.amb);
+    this.roof = this.loop(this.patter, 'lowpass', 1500, 0.9, 0, this.ambOut);
+    this.spray = this.loop(this.white, 'highpass', 1700, 0.5, 0, this.fx);
 
     // pito: dos cuadradas desafinadas
     this.horn = ctx.createGain(); this.horn.gain.value = 0;
     const hf = ctx.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 1800;
     for (const f of [392, 494]) { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(hf); o.start(); }
-    hf.connect(this.horn).connect(this.master);
+    hf.connect(this.horn).connect(this.fx);
 
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx) return;
@@ -107,12 +170,25 @@ export class CityAudio {
     return buf;
   }
 
-  loop(buf, type, freq, q, vol) {
+  // gotas sueltas: dos segundos de golpecitos al azar, para el techo del carro y el piso
+  patterBuffer() {
+    const ctx = this.ctx, sr = ctx.sampleRate, n = Math.floor(sr * 2);
+    const buf = ctx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    for (let k = 0; k < 150; k++) {
+      const at = Math.floor(R() * (n - sr * 0.03)), len = Math.floor(sr * (0.003 + R() * 0.008)), amp = 0.25 + R() * R() * 0.75;
+      const tone = 180 + R() * 500, body = Math.floor(sr * 0.022);
+      for (let i = 0; i < len; i++) d[at + i] += (R() * 2 - 1) * amp * (1 - i / len) ** 2;
+      for (let i = 0; i < body; i++) d[at + i] += Math.sin((i / sr) * tone * 6.283) * amp * 0.5 * (1 - i / body) ** 2;
+    }
+    return buf;
+  }
+
+  loop(buf, type, freq, q, vol, bus = this.fx) {
     const ctx = this.ctx;
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
     const g = ctx.createGain(); g.gain.value = vol;
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(bus);
     src.start(0, Math.random() * 1.4);
     return { g, f };
   }
@@ -120,23 +196,78 @@ export class CityAudio {
   setMuted(m) {
     this.muted = m;
     try { localStorage.setItem('gye-sound', m ? 'off' : 'on'); } catch { /* sin almacenamiento */ }
-    if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
+    if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : this.busGain('general'), this.ctx.currentTime, 0.05);
   }
 
+  // conecta un sonido a su canal, con paneo si hace falta (devuelve el paneo, o null)
+  // una muestra corta por el canal que se está ajustando en Opciones, para oír cuánto quedó
+  sample(key) {
+    if (!this.ctx || this.muted) return;
+    if (key === 'carro') {
+      this.blip({ type: 'sawtooth', f0: 392, f1: 392, dur: 0.22, vol: 0.09, filter: 2200, bus: this.fx });
+      this.blip({ type: 'sawtooth', f0: 494, f1: 494, dur: 0.22, vol: 0.07, filter: 2200, bus: this.fx });
+    } else if (key === 'ambiente') {
+      for (let i = 0; i < 3; i++) this.blip({ f0: 2600 + i * 320, f1: 3500 + i * 260, dur: 0.09, vol: 0.07, at: i * 0.12, bus: this.ambOut });
+    } else if (key === 'radio') {
+      [330, 415, 494].forEach((f, i) => this.blip({ type: 'triangle', f0: f, f1: f, dur: 0.24, vol: 0.09, at: i * 0.11, bus: this.radioBus }));
+    } else {
+      this.blip({ f0: 660, f1: 660, dur: 0.16, vol: 0.1, bus: this.master });
+      this.blip({ f0: 880, f1: 880, dur: 0.2, vol: 0.09, at: 0.13, bus: this.master });
+    }
+  }
+
+  route(node, bus = this.fx, pan = 0) {
+    if (pan && this.ctx.createStereoPanner) {
+      const p = this.ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1);
+      node.connect(p).connect(bus);
+      return p;
+    }
+    node.connect(bus);
+    return null;
+  }
+
+  // una salida ya paneada para varios sonidos seguidos del mismo sitio (un solo nodo de paneo para todos)
+  panOut(bus = this.fx, pan = 0) {
+    if (!pan || !this.ctx.createStereoPanner) return bus;
+    const p = this.ctx.createStereoPanner(); p.pan.value = clamp(pan, -1, 1);
+    p.connect(bus);
+    return p;
+  }
+
+  // cuenta un sonido corto mientras suena (el ambiente no dispara más si ya hay muchos)
+  track(src) { this.live++; src.onended = () => { this.live--; }; }
+
   // un sonido corto con envolvente
-  blip({ type = 'sine', f0, f1, dur, vol, at = 0, filter }) {
+  blip({ type = 'sine', f0, f1, dur, vol, at = 0, filter, bus, pan, out }) {
     const ctx = this.ctx, t = ctx.currentTime + at;
     const o = ctx.createOscillator(); o.type = type;
     o.frequency.setValueAtTime(f0, t);
     o.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur / 4));
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + Math.min(0.02, dur / 4));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     let node = o.connect(g);
     if (filter) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = filter; node = g.connect(fl); }
-    node.connect(this.master);
+    if (out) node.connect(out); else this.route(node, bus || this.fx, pan);
     o.start(t); o.stop(t + dur + 0.05);
+    this.track(o);
+  }
+
+  // un golpe de ruido filtrado que se apaga (latas, vidrios, pasos, aire)
+  burst({ buf, type = 'bandpass', f, f1, q = 1, dur, vol, at = 0, attack = 0.004, bus, pan, out }) {
+    const ctx = this.ctx, t = ctx.currentTime + at;
+    const src = ctx.createBufferSource(); src.buffer = buf || this.white;
+    const fl = ctx.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+    fl.frequency.setValueAtTime(f, t);
+    if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    if (out) src.connect(fl).connect(g).connect(out); else this.route(src.connect(fl).connect(g), bus || this.fx, pan);
+    src.start(t, R() * 1.2); src.stop(t + dur + 0.03);
+    this.track(src);
   }
 
   thud(strength) {
@@ -146,9 +277,60 @@ export class CityAudio {
     const g = ctx.createGain();
     const v = clamp(strength / 14, 0.15, 1) * 1.4;
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(this.fx);
     src.start(t, Math.random()); src.stop(t + 0.4);
     this.blip({ type: 'triangle', f0: 120, f1: 45, dur: 0.25, vol: v * 0.5 });
+    // golpe fuerte: la lata que se arruga; más fuerte todavía: vidrios que caen
+    if (strength > 8) this.burst({ f: 2400 + R() * 900, f1: 900, q: 0.9, dur: 0.16 + R() * 0.1, vol: clamp((strength - 6) / 14, 0.1, 0.6) * 0.4 });
+    if (strength > 13) {
+      const n = 4 + Math.floor(R() * 4);
+      for (let i = 0; i < n; i++) {
+        const fq = 3200 + R() * 3600;
+        this.blip({ f0: fq, f1: fq * 0.97, dur: 0.08 + R() * 0.25, vol: 0.02 + R() * 0.03, at: 0.04 + R() * 0.45, pan: R() - 0.5 });
+      }
+      this.burst({ type: 'highpass', f: 5000, q: 0.7, dur: 0.5, vol: 0.06, at: 0.03 });
+    }
+  }
+
+  // puerta del carro: el clic de la manija y el golpe al cerrar
+  door(at = 0) {
+    this.blip({ type: 'square', f0: 1900, f1: 1300, dur: 0.02, vol: 0.02, at, filter: 3000 });
+    this.burst({ buf: this.brown, type: 'lowpass', f: 420, dur: 0.14, vol: 0.5, at: at + 0.22 });
+    this.blip({ type: 'triangle', f0: 150, f1: 70, dur: 0.1, vol: 0.12, at: at + 0.22 });
+  }
+
+  // el arranque que sí prende (un eléctrico solo da su aviso de «listo»)
+  ignition(ev, at = 0) {
+    if (ev) {
+      this.blip({ f0: 660, f1: 660, dur: 0.14, vol: 0.035, at });
+      this.blip({ f0: 990, f1: 990, dur: 0.22, vol: 0.035, at: at + 0.15 });
+      return;
+    }
+    for (let i = 0; i < 3; i++) this.blip({ type: 'sawtooth', f0: 78 + i * 6, f1: 58, dur: 0.09, vol: 0.07, at: at + i * 0.1, filter: 520 });
+    this.blip({ type: 'sawtooth', f0: 60, f1: 130, dur: 0.28, vol: 0.06, at: at + 0.3, filter: 480 });
+  }
+
+  // frenos de aire de un bus o un tráiler al detenerse
+  airBrake(vol = 0.06, pan = 0, bus) {
+    this.burst({ type: 'highpass', f: 2600, q: 0.6, dur: 0.55, vol, attack: 0.02, pan, bus });
+    this.burst({ type: 'bandpass', f: 900, q: 1.5, dur: 0.12, vol: vol * 0.8, pan, bus });
+  }
+
+  // un paso: el golpe sordo del zapato, el roce, y el chapoteo si la calle está mojada
+  step(run, wet) {
+    this.stepSide = -this.stepSide;
+    const pan = this.stepSide * 0.07, v = run ? 0.3 : 0.2;
+    this.burst({ buf: this.brown, type: 'lowpass', f: 300 + R() * 140, dur: 0.08, vol: v, pan });
+    this.burst({ f: 1500 + R() * 900, q: 1.2, dur: 0.035, vol: v * 0.07, pan });
+    if (wet > 0.3) this.burst({ type: 'highpass', f: 2600, q: 0.6, dur: 0.11, vol: 0.02 * wet * (run ? 1.5 : 1), pan });
+  }
+
+  // plumas del parabrisas: ida y vuelta
+  wiper() {
+    this.burst({ type: 'bandpass', f: 500, f1: 900, q: 1.4, dur: 0.16, vol: 0.03, attack: 0.05, bus: this.ambOut, pan: -0.2 });
+    this.burst({ buf: this.brown, type: 'lowpass', f: 300, dur: 0.05, vol: 0.12, at: 0.17, bus: this.ambOut, pan: 0.25 });
+    this.burst({ type: 'bandpass', f: 900, f1: 500, q: 1.4, dur: 0.16, vol: 0.026, attack: 0.05, at: 0.42, bus: this.ambOut, pan: 0.2 });
+    this.burst({ buf: this.brown, type: 'lowpass', f: 300, dur: 0.05, vol: 0.1, at: 0.59, bus: this.ambOut, pan: -0.25 });
   }
 
   // un carro que explota: estruendo grave y ruido que se apaga (más bajo de lejos)
@@ -161,7 +343,7 @@ export class CityAudio {
     f.frequency.setValueAtTime(1800 * k + 200, t); f.frequency.exponentialRampToValueAtTime(90, t + 1.6);
     const g = ctx.createGain();
     g.gain.setValueAtTime(2.6 * k, t); g.gain.exponentialRampToValueAtTime(0.001, t + 2.2);
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(this.fx);
     src.start(t, Math.random()); src.stop(t + 2.3);
     this.blip({ type: 'sine', f0: 95, f1: 28, dur: 1.1, vol: 0.9 * k });
     this.blip({ type: 'triangle', f0: 60, f1: 22, dur: 1.6, vol: 0.5 * k, at: 0.05 });
@@ -179,10 +361,25 @@ export class CityAudio {
     this.blip({ type: 'triangle', f0: 900, f1: 700, dur: 0.05, vol: 0.03, at: 0.95 }); // tintineo de algo suelto
   }
 
-  // h: 0 a 24; nearRiver en metros
-  update(dt, { vehicle, night, nearRiver, near, burn }) {
+  // env: { vehicle, night (0 a 1), nearRiver (metros), near (el carro que pasa), burn, y lo que usa el ambiente:
+  // hour, rain y wet (0 a 1), foot (velocidad a pie), zone, tier, wild, airport, scene (traffic.soundScene), ear }
+  update(dt, env) {
     if (!this.ctx || this.ctx.state !== 'running') return;
+    const { vehicle, night, nearRiver, near, burn } = env;
+    const rain = env.rain || 0, wet = env.wet || 0;
     const t = this.ctx.currentTime, S = (p, v, k = 0.08) => p.setTargetAtTime(v, t, k);
+
+    // ---- subir y bajarse: puerta y arranque ----
+    if (vehicle !== this.lastVeh) {
+      if (this.lastVeh !== undefined) {
+        this.door();
+        if (vehicle && !vehicle.dead) { const sn = vehicle.t.snd || {}; this.ignition(!!sn.ev || !!sn.hybrid, 0.45); }
+      }
+      this.lastVeh = vehicle || null; this.wasFast = false; this.stepAcc = 1.2;
+    }
+    // dentro del carro la calle se oye apagada
+    S(this.cabin.frequency, vehicle ? 2400 : 16000, 0.25);
+    S(this.amb.gain, vehicle ? 0.62 : 1, 0.25);
 
     // ---- motor ----
     if (vehicle) {
@@ -195,7 +392,7 @@ export class CityAudio {
       const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
       const rpm = clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
       const snd = vehicle.t.snd || { p: vehicle.type === 'bus' || vehicle.type === 'pickup' ? 0.7 : 1, rough: vehicle.type === 'bus' ? 0.6 : 0 };
-      const f = (26 + rpm * 150) * snd.p;
+      const f = (26 + rpm * 150) * (snd.p || 1);
       // eléctrico: sin motor, solo el zumbido; híbrido: en silencio cuando va despacio y sin pisar fuerte
       const electric = snd.ev || (snd.hybrid && sp < 7 && load < 0.7);
       S(this.o1.frequency, f, 0.06);
@@ -229,11 +426,32 @@ export class CityAudio {
       const slip = vehicle.slip || 0;
       const screech = sp > 4 ? clamp((slip - 2.2) / 6, 0, 1) + (vehicle.braking && sp > 9 ? 0.5 : 0) : 0;
       S(this.skid.g.gain, clamp(screech, 0, 1) * 0.22, 0.05);
-      S(this.skid.f.frequency, 1600 + Math.sin(t * 13) * 180 + slip * 30, 0.05);
+      S(this.skid.f.frequency, 1600 + Math.sin(t * 13) * 180 + slip * 30 - wet * 500, 0.05);
+      // calle mojada: el agua que levantan las llantas
+      S(this.spray.g.gain, clamp(wet * 1.4, 0, 1) * clamp(sp / 16, 0, 1.2) * 0.06, 0.2);
+      // bus o tráiler que se detiene: sueltan el aire de los frenos
+      const big = vehicle.type === 'bus' || !!vehicle.metro || !!vehicle.t.trailer || !!vehicle.t.big;
+      if (sp > 4) this.wasFast = true;
+      else if (sp < 0.6 && this.wasFast) { this.wasFast = false; if (big && !dead) this.airBrake(0.07); }
+      // lluvia sobre el techo y las plumas
+      S(this.roof.g.gain, rain * 0.5, 0.4);
+      if (rain > 0.12 && !dead) {
+        this.wiperT -= dt;
+        if (this.wiperT <= 0) { this.wiperT = rain > 0.6 ? 0.95 : 1.5; this.wiper(); }
+      }
       // golpes
       this.hitCool -= dt;
       if (vehicle.impact > 4 && this.hitCool <= 0) { this.thud(vehicle.impact); this.hitCool = 0.3; }
     } else {
+      S(this.spray.g.gain, 0, 0.2);
+      S(this.roof.g.gain, 0, 0.25);
+      // a pie: los pasos, al ritmo de lo que avanza
+      const foot = env.foot || 0;
+      if (foot > 0.6) {
+        this.stepAcc += foot * dt;
+        const stride = foot > 5 ? 3.05 : 2.1;
+        if (this.stepAcc >= stride) { this.stepAcc = 0; this.step(foot > 5, wet); }
+      } else this.stepAcc = 1.2;
       S(this.eng.gain, 0, 0.15);
       S(this.intake.g.gain, 0, 0.15);
       S(this.road.g.gain, 0, 0.2);
@@ -243,6 +461,12 @@ export class CityAudio {
       S(this.skid.g.gain, 0, 0.05);
     }
     // el carro de la calle más cercano: se oye pasar (los eléctricos, apenas las llantas)
+    if (near && this.passPan && env.ear && near.x !== undefined) S(this.passPan.pan, clamp(((near.x - env.ear.x) * env.ear.rx + (near.z - env.ear.z) * env.ear.rz) / 22, -1, 1), 0.12);
+    // un bus que frena cerca también suelta el aire
+    if (near && near.big) {
+      if (near.sp > 4) this.nearWasFast = true;
+      else if (near.sp < 0.6 && this.nearWasFast) { this.nearWasFast = false; this.airBrake(0.05 * clamp(1 - near.d / 45, 0.1, 1) * (vehicle ? 0.5 : 1)); }
+    } else this.nearWasFast = false;
     if (near && near.sp > 1) {
       const k = clamp(1 - near.d / 45, 0, 1) ** 2 * clamp(near.sp / 10, 0.3, 1) * (vehicle ? 0.5 : 1);
       const ns = near.snd || { p: near.big ? 0.6 : 1 };
@@ -250,7 +474,8 @@ export class CityAudio {
       S(this.pass.gain, ev ? 0 : k * 0.032 * (ns.v8 || near.big ? 1.5 : 1), 0.15);
       S(this.p1.frequency, (38 + near.sp * 3) * (ns.p || 1), 0.1);
       S(this.passF.frequency, 220 + near.sp * 14, 0.1);
-      S(this.passTire.g.gain, k * clamp(near.sp / 14, 0, 1) * 0.06, 0.15);
+      S(this.passTire.g.gain, k * clamp(near.sp / 14, 0, 1) * (0.06 + wet * 0.05), 0.15);
+      S(this.passTire.f.frequency, 520 + wet * 900, 0.3);
       S(this.passWhine.gain, ev ? k * 0.012 : 0, 0.15);
       S(this.pw.frequency, 300 + near.sp * 36, 0.1);
     } else {
@@ -269,36 +494,20 @@ export class CityAudio {
       }
     }
 
-    // ---- ambiente ----
-    S(this.city.g.gain, 0.16 - night * 0.08, 0.5);
+    // ---- río ----
     this.wavePhase += dt;
     const w = 0.55 + 0.45 * Math.sin(this.wavePhase * 0.9) * Math.sin(this.wavePhase * 0.37 + 1);
-    const riverVol = clamp(1 - (nearRiver - 15) / 110, 0, 1);
+    const riverVol = clamp(1 - ((nearRiver ?? 999) - 15) / 110, 0, 1);
     S(this.river.g.gain, riverVol * (0.05 + w * 0.09), 0.3);
     S(this.river.f.frequency, 500 + w * 500, 0.3);
 
-    // pájaros de día, grillos de noche
-    if (night < 0.5) {
-      this.birdT -= dt;
-      if (this.birdT <= 0) {
-        this.birdT = 2 + Math.random() * 6;
-        const base = 2600 + Math.random() * 1800, n = 2 + Math.floor(Math.random() * 4);
-        for (let i = 0; i < n; i++) this.blip({ f0: base * (1 + Math.random() * 0.3), f1: base * (0.7 + Math.random() * 0.6), dur: 0.07 + Math.random() * 0.06, vol: 0.025 * (1 - night * 2), at: i * 0.11 });
-      }
-    } else {
-      this.cricketT -= dt;
-      if (this.cricketT <= 0) {
-        this.cricketT = 0.6 + Math.random() * 1.6;
-        const f = 4300 + Math.random() * 500;
-        for (let i = 0; i < 3; i++) this.blip({ type: 'triangle', f0: f, f1: f * 0.98, dur: 0.035, vol: 0.02 * night, at: i * 0.06 });
-      }
-    }
-    // pitos lejanos de vez en cuando
-    this.farHornT -= dt;
-    if (this.farHornT <= 0) {
-      this.farHornT = (night > 0.5 ? 18 : 7) + Math.random() * 14;
-      const f = 330 + Math.random() * 160, n = Math.random() < 0.4 ? 2 : 1;
-      for (let i = 0; i < n; i++) this.blip({ type: 'square', f0: f, f1: f, dur: 0.22, vol: 0.02, at: i * 0.3, filter: 900 });
-    }
+    // ---- lluvia: siseo, fondo grave del aguacero y gotas que caen cerca ----
+    S(this.rainHiss.g.gain, rain * 0.2, 0.4);
+    S(this.rainHiss.f.frequency, 2000 + rain * 900, 0.5);
+    S(this.rainLow.g.gain, clamp((rain - 0.35) / 0.65, 0, 1) * 0.16, 0.5);
+    S(this.rainDrops.g.gain, rain * (vehicle ? 0.05 : 0.22), 0.4);
+
+    // ---- la calle según la zona: rumor, pitos, gente, animales, el cielo (ambiente.js) ----
+    this.ambiente.update(dt, env);
   }
 }

@@ -80,7 +80,32 @@ export class Traffic {
       const d = Math.hypot(v.pos.x - x, v.pos.z - z);
       if (d < bd) { bd = d; best = v; }
     }
-    return best ? { d: bd, sp: best.absSpeed, snd: best.t.snd || null, big: best.type === 'bus' || best.metro || !!best.t.trailer || !!best.t.big } : null;
+    return best ? { d: bd, sp: best.absSpeed, x: best.pos.x, z: best.pos.z, snd: best.t.snd || null, big: best.type === 'bus' || best.metro || !!best.t.trailer || !!best.t.big } : null;
+  }
+
+  // lo que hay alrededor para el sonido de la calle (ambiente.js): cuántos carros andan cerca, cuánta gente,
+  // el perro más cercano, los carros trabados (trancón) y el que tienes detrás esperando a que te quites
+  soundScene(player) {
+    const x = player.pos.x, z = player.pos.z, pv = player.vehicle;
+    let cars = 0, jam = 0, honk = null, hd = 60;
+    for (const v of this.vehicles) {
+      if (v.driver !== 'ai') continue;
+      const d = Math.hypot(v.pos.x - x, v.pos.z - z);
+      if (d > 150) continue;
+      cars++;
+      const ai = v.ai;
+      if (!ai || !(ai.stuck > 1.5) || v.police) continue;
+      if (d < 90) jam++;
+      if (d < hd && ai.blk && (ai.blk === player || (pv && ai.blk === pv))) { hd = d; honk = { d, x: v.pos.x, z: v.pos.z, big: v.type === 'bus' || !!v.metro || !!v.t.trailer || !!v.t.big }; }
+    }
+    let peds = 0, dog = null, dd = 45;
+    for (const p of this.peds) {
+      if (p.down) continue;
+      const d = Math.hypot(p.pos.x - x, p.pos.z - z);
+      if (d < 32) peds += d < 14 ? 1.5 : 1;
+      if (p.dog && d < dd) { dd = d; dog = { d, x: p.pos.x, z: p.pos.z }; }
+    }
+    return { cars, jam, honk, peds, dog };
   }
 
   spawnCar(px, pz) {

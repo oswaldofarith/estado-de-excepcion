@@ -347,7 +347,7 @@ export class Ambulances {
     if (!this.sirenNode && on) {
       const ctx = s.ctx, o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
       o.type = 'square'; o2.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 2400; g.gain.value = 0;
-      o.connect(f); o2.connect(f); f.connect(g).connect(s.master); o.start(); o2.start();
+      o.connect(f); o2.connect(f); f.connect(g).connect(s.fx || s.master); o.start(); o2.start();
       this.sirenNode = { o, o2, g };
     }
     if (!this.sirenNode) return;

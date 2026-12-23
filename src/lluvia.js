@@ -345,12 +345,14 @@ export class Lluvia {
     const S = this.sound;
     if (!S || !S.ctx || !S.master || !S.white) return;
     const ctx = S.ctx;
-    if (!this.audio && this.rain > 0.01) {
+    const out = S.amb || S.master;
+    // audio.js ya hace la lluvia (afuera, en el techo del carro, en las llantas): aquí solo los truenos
+    if (!S.rainHiss && !this.audio && this.rain > 0.01) {
       const src = ctx.createBufferSource(); src.buffer = S.white; src.loop = true;
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 700;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
       const g = ctx.createGain(); g.gain.value = 0;
-      src.connect(hp).connect(lp).connect(g).connect(S.master);
+      src.connect(hp).connect(lp).connect(g).connect(out);
       src.start();
       this.audio = { g };
     }
@@ -367,7 +369,7 @@ export class Lluvia {
       g.gain.linearRampToValueAtTime(v, t + 0.08);
       g.gain.setTargetAtTime(v * 0.6, t + 0.3, 0.4);
       g.gain.setTargetAtTime(0, t + 0.9, 0.9);
-      src.connect(lp).connect(g).connect(S.master);
+      src.connect(lp).connect(g).connect(out);
       src.start(t); src.stop(t + 5);
     }
   }

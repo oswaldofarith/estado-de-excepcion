@@ -469,7 +469,7 @@ export class Radio {
 
   // ---------- cada cuadro ----------
   update(dt, { vehicle, muted }) {
-    if (!this.ctx && this.audio && this.audio.ctx) this.attach(this.audio.ctx, this.audio.master);
+    if (!this.ctx && this.audio && this.audio.ctx) this.attach(this.audio.ctx, this.audio.radioBus || this.audio.master);
     if (!this.ctx) return;
     this.muted = !!muted;
     const t = this.ctx.currentTime;
@@ -580,7 +580,7 @@ export class Radio {
     u.voice = v; u.lang = v.lang;
     u.rate = this.station && this.station.am ? 1.02 : 1.08;
     u.pitch = line.voice === 'B' && this.voices.length < 2 ? 0.8 : 1;
-    u.volume = 0.95;
+    u.volume = 0.95 * (this.audio && this.audio.voiceVol !== undefined ? this.audio.voiceVol : 1);
     const end = () => { if (this.talk === tk) { this.speaking = false; tk.lineEnd = Math.min(tk.lineEnd, this.ctx.currentTime + 0.25); } };
     u.onend = end; u.onerror = end;
     this.speaking = true;

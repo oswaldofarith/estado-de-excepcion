@@ -158,7 +158,7 @@ export class Phone {
     if (!ctx || s.muted || ctx.state !== 'running') return;
     const t = ctx.currentTime, g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.connect(ctx.destination);
+    g.connect(s.master || ctx.destination);
     [[988, 0], [1319, 0.11]].forEach(([f, d]) => {
       const o = ctx.createOscillator();
       o.type = 'sine'; o.frequency.value = f;

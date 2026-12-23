@@ -742,7 +742,7 @@ export class Police {
     if (!this.siren && d < 400) {
       const ctx = s.ctx, o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
       o.type = 'square'; f.type = 'lowpass'; f.frequency.value = 2200; g.gain.value = 0;
-      o.connect(f).connect(g).connect(s.master); o.start();
+      o.connect(f).connect(g).connect(s.fx || s.master); o.start();
       this.siren = { o, g };
     }
     if (!this.siren) return;

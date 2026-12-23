@@ -25,7 +25,8 @@ import { Skids } from './skid.js';
 import { Damage } from './damage.js';
 import { Carjack } from './carjack.js';
 import { Elevated, XRAY } from './elevated.js';
-import { CityAudio } from './audio.js';
+import { CityAudio, VOLUMES } from './audio.js';
+import { zoneOf, tierOf } from './zones.js';
 import { Radio, STATIONS } from './radio.js';
 import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
@@ -367,6 +368,23 @@ async function boot() {
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
+  // volumen por canal (general, carro, calle, radio): se oye una muestra al moverlo aunque el juego esté en pausa
+  let volT = 0;
+  options.volume = {
+    items: VOLUMES,
+    muted: () => sound.muted,
+    get: (k) => sound.vol[k],
+    set: (k, v) => {
+      const ok = sound.setVolume(k, v);
+      if (sound.ctx && !document.hidden) {
+        sound.ctx.resume();
+        sound.sample(k);
+        clearTimeout(volT);
+        volT = setTimeout(() => { if (sound.ctx && (options.isOpen || admin.isOpen || overlayOpen())) sound.ctx.suspend(); }, 900);
+      }
+      return ok;
+    },
+  };
   options.onChange = (k, on) => { if (k === 'gasto') fuelSt.lastPct = null; if (k === 'carros3d') setDetailedCars(on); }; // repinta el medidor
   options.credits = carCredits; // la lista de carros detallados (también la usa la prueba de administración)
   setDetailedCars(optPrefs.carros3d);
@@ -1092,7 +1110,7 @@ function frame(now) {
     const ml = lastVeh && modelLabel(lastVeh);
     if (ml) hud.toast(`<b>${ml.name}</b>${lastVeh.dead ? 'Destrozado: el motor no arranca' : ml.kind}`, 3);
   }
-  sound.update(dt, { vehicle: player.vehicle, night: NIGHT.value, nearRiver: riverDist(player.pos.x, player.pos.z, world), near: traffic.nearestAudible(player.pos.x, player.pos.z), burn: damage.nearFire });
+  sound.update(dt, soundEnv(dt));
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
@@ -1214,4 +1232,33 @@ document.getElementById('radio').addEventListener('click', () => radio.next(1));
 boot().catch((e) => { console.error(e); loadingEl.textContent = 'No se pudo cargar el mapa: ' + e.message; });
 
 // acceso para depurar desde la consola
+// Lo que el sonido necesita saber de la calle (audio.js y ambiente.js). Lo caro (en qué barrio estás, cuántos carros
+// y cuánta gente hay cerca, si hay calles) se mira cuatro veces por segundo; lo demás, en cada cuadro.
+const sndEnv = { t: 9, zone: 'mixto', tier: 'mixto', wild: 0, airport: 9999, scene: null, air: undefined, ear: { x: 0, z: 0, rx: 1, rz: 0 } };
+function soundEnv(dt) {
+  const x = player.pos.x, z = player.pos.z, e = sndEnv;
+  e.t += dt;
+  if (e.t > 0.25) {
+    e.t = 0;
+    const name = world.sectors ? world.sectors.at(x, z) : '';
+    e.zone = zoneOf(name || '');
+    e.tier = tierOf(name || '', x, z, e.zone);
+    let n = 0;
+    for (const ed of edgesNear(x, z, 130)) { if (ed.drive) n++; if (n > 2) break; }
+    e.wild = n < 2 ? 1 : 0;
+    if (e.air === undefined) e.air = (landmarks && landmarks.info && landmarks.info.find((i) => i.key === 'aeropuerto')) || null;
+    e.airport = e.air ? Math.hypot(e.air.x - x, e.air.z - z) : 9999;
+    e.scene = traffic.soundScene(player);
+  }
+  // el oído va con la cámara: lo que suena a tu derecha en la pantalla suena por la derecha
+  const m = camera.matrixWorld.elements, l = Math.hypot(m[0], m[2]) || 1;
+  e.ear.x = x; e.ear.z = z; e.ear.rx = m[0] / l; e.ear.rz = m[2] / l;
+  return {
+    vehicle: player.vehicle, night: NIGHT.value, hour: daynight.hour, rain: lluvia.rain, wet: lluvia.wet,
+    nearRiver: riverDist(x, z, world), near: traffic.nearestAudible(x, z), burn: damage.nearFire,
+    foot: player.vehicle ? 0 : player.speed / gente.k,
+    zone: e.zone, tier: e.tier, wild: e.wild, airport: e.airport, scene: e.scene, ear: e.ear,
+  };
+}
+
 window.__gye = { suelo: { groundY, heightAt }, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
