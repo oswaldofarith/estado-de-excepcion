@@ -814,7 +814,8 @@ export class Cangrejales {
     this.walk = instMesh(scene, (b, t) => person(b, t), this.capWalk, vm, !this.lowSpec);
     this.music = opts.sound ? new Cumbia(opts.sound) : null;
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(1, 1, 1); this._e = new THREE.Euler(); this._col = new THREE.Color();
-    world.barrioSkip = (x, z) => inBulevar(x, z);
+    const skip0 = world.barrioSkip; // (otro lugar puede haber puesto ya los suyos)
+    world.barrioSkip = (x, z) => inBulevar(x, z) || (skip0 ? skip0(x, z) : false);
     world.chunkHooks.push((d, group, box) => this.chunk(d, group, box));
     // en el mapa, en el aviso al llegar y con ?en=cangrejales
     const lm = landmarks;
