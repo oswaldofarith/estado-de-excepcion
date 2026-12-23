@@ -41,7 +41,7 @@ console.log('edificios en la zona', buildings.length);
 
 // los ?en= que tienen que existir (los de lugares que OSM no trae se avisan, no fallan)
 const KEYS = { plazabatan: 'plazabatan', batantown: 'batantown', colmenor: 'colegiomenor', buijo: 'buijo', riocentro: 'riocentroplaza', santuario: 'santuario', schEntrada: 'entradaschoenstatt', bicentenario: 'bicentenario', magno: 'parquemagno',
-  plazaceleste: 'plazaceleste', piazza: 'piazzaceleste', plazamia: 'plazamia', humboldt: 'humboldtsamborondon', porto: 'portoceleste', estribor: 'estribor',
+  plazaceleste: 'plazaceleste', piazza: 'piazzaceleste', plazamia: 'plazamia', humboldt: 'humboldtsamborondon', kinderhumboldt: 'kinderhumboldt', canchahumboldt: 'canchahumboldt', porto: 'portoceleste', estribor: 'estribor',
   clubbabor: 'clubbabor', isla: 'islaceleste', estsocial: 'areasocialestribor', oasis: 'parqueoasis', casaoasis: 'casaoasis', areaverde: 'areaverdeestribor', viasamborondon: 'viasamborondon', ciudadceleste: 'ciudadceleste', elbatan: 'elbatan', tercerredondel: 'tercerredondel' };
 const has = (k) => S[k] || (S.gates || []).some((g) => g.key === k) || (S.egates || []).some((g) => g.key === k) || (S.spots || {})[k];
 
@@ -68,6 +68,25 @@ if (S.estribor && S.lots && S.lots.estribor) {
   if (F.length % 7 || F.length / 7 < 400 || !F.every(Number.isFinite)) fail('Ciudad Celeste: las fachadas vienen mal o son muy pocas', F.length / 7);
   for (let i = 6; i < F.length; i += 7) if (F[i] < 0 || F[i] > 5) { fail('Ciudad Celeste: modelo de fachada fuera de rango', F[i]); break; }
 } else if (S.lots && S.lots.estribor) fail('places.celeste no trae estribor (los solares del plano)');
+
+// el Colegio Alemán Humboldt por dentro: edificios del croquis, reja al frente, paredes a los lados y atrás, entradas
+if (S.lots && S.lots.humboldt) {
+  const H = S.humb;
+  if (!H) fail('places.celeste no trae humb (el campus del Colegio Alemán Humboldt)');
+  else {
+    const len = (L) => { let s = 0; for (let i = 0; i + 3 < L.length; i += 4) s += Math.hypot(L[i + 2] - L[i], L[i + 3] - L[i + 1]); return s; };
+    console.log('Humboldt:', H.blds.length, 'edificios, reja', Math.round(len(H.reja)), 'm, pared', Math.round(len(H.pared)), 'm,', H.gates.length, 'entradas,', H.arb.length / 2, 'árboles');
+    if (H.blds.length < 9) fail('Humboldt: faltan edificios', H.blds.length);
+    if (len(H.reja) < 100) fail('Humboldt: casi sin reja al frente');
+    if (len(H.pared) < 300) fail('Humboldt: casi sin paredes a los lados y atrás');
+    if (!H.gates.some((g) => g.main && g.front)) fail('Humboldt: sin entrada principal en el frente');
+    for (const o of H.blds) if (!inside(o.x, o.z, S.lots.humboldt)) fail('Humboldt:', o.k, 'queda fuera del campus');
+    const inH = buildings.filter((b) => inside(b.cx, b.cz, S.lots.humboldt));
+    const hidden = new Set((S.hide || []).map(([x, z]) => x + ',' + z));
+    const left = inH.filter((b) => !hidden.has(Math.round(b.cx * 10) / 10 + ',' + Math.round(b.cz * 10) / 10));
+    if (left.length) fail('Humboldt: quedan', left.length, 'edificios genéricos sin tapar dentro del campus');
+  }
+}
 
 for (const low of [false, true]) {
   const tag = low ? 'celular' : 'computadora';

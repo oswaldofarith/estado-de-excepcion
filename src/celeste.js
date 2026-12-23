@@ -13,6 +13,7 @@ import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag
 import { drawWall, drawGate, gateSolids, MUROS_DESC } from './celestemuros.js';
 import { estParque, estCasa, CASA_CUERPO } from './estriboroasis.js';
 import { fachada, fachadas } from './celestefach.js';
+import { humboldtInit } from './humboldt.js';
 
 const TAU = Math.PI * 2;
 const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a'];
@@ -159,6 +160,9 @@ export class Celeste {
 
     // ---------- Estribor por dentro: el Área Social, el parque Oasis y los solares con sus casas ----------
     if (S.estribor) this.estriborInit(S.estribor, info, pos);
+
+    // ---------- el Colegio Alemán Humboldt por dentro, con su reja y sus paredes (src/humboldt.js) ----------
+    if (S.humb) humboldtInit(this, S.humb, info, pos);
 
     // los puntos sobre la calle que calculó el armado de datos mandan sobre los de delante de cada lugar
     for (const [k, p] of Object.entries(S.spots || {})) lm.pos[k] = [p.x - 25, p.z - 25];

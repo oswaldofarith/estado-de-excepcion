@@ -4,6 +4,7 @@
 // Humboldt, Porto Celeste e Isla Celeste con Estribor y Babor). Lo llama build-chunks.mjs y devuelve places.celeste.
 // Lo que OSM no tiene (todavía) se pone en el punto que dan las páginas del lugar y queda anotado en «aprox».
 import { estribor as estriborPlano } from './estribor.mjs';
+import { humboldt as humboldtCampus } from './humboldt.mjs';
 
 // Las etapas de Ciudad Celeste con su muro perimetral y su portada con garita (los muros y entradas los calcula
 // aurora() en build-chunks.mjs, antes del relleno de casas; las portadas se dibujan en src/celeste.js con los
@@ -309,8 +310,20 @@ export function celeste({ ways, nodes, proj, wayRing, flat, centroid, pointInRin
   // Colegio Alemán Humboldt de Samborondón y Porto Celeste: frente a la entrada de Isla Celeste (OSM aún no los tiene)
   {
     const r = named(/Humboldt/i, (t) => t.amenity === 'school');
-    if (r) fit('humboldt', r, 110, 24);
-    else approx('humboldt', -2.07397, -79.83560, 80, 40);
+    // con el contorno de OSM va el campus completo (src/humboldt.js); sin él, el colegio genérico de siempre
+    const hb = r ? humboldtCampus({ ring: r, ways, nodes, proj, wayRing, flat, centroid, pointInRing, roadSegs, r1 }) : null;
+    if (hb && hb.H) {
+      S.humb = hb.H;
+      S.lots.humboldt = flat(r);
+      hideIn(r);
+      Object.assign(S.spots, hb.H.spots);
+      delete hb.H.spots;
+      S.notes.push(...hb.notes);
+    } else {
+      if (hb) S.notes.push(...hb.notes);
+      if (r) fit('humboldt', r, 110, 24);
+      else approx('humboldt', -2.07397, -79.83560, 80, 40);
+    }
   }
   {
     const r = named(/Porto Celeste/i);
