@@ -200,7 +200,7 @@ async function play(size, viewport, phone) {
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-corre-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-corre-frente.png`, 0.6);
     await page.keyboard.press('ShiftLeft');
-    await until(page, () => window.__gye.player.speed < 5 && window.__gye.player.mesh.userData.run < 0.95);
+    await until(page, () => window.__gye.player.speed < 3.9 && window.__gye.player.mesh.userData.run < 0.5);
     st = await state(page);
     check(size, 'Shift otra vez: vuelve al paso normal', st.speed > 3.2 && st.speed < 4 && st.run < 0.5, `v=${st.speed.toFixed(2)}`);
     await page.keyboard.up('KeyW');
