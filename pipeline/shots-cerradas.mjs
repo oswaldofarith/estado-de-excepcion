@@ -70,8 +70,9 @@ for (const size of sizes) {
       });
       await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}.png`, timeout: 120000 });
       if (!spot.look) {
-        for (let k = 0; k < 2; k++) { await page.keyboard.press('c'); await page.waitForTimeout(1300); }
-        await page.waitForTimeout(1500);
+        // vista baja, detrás del hombro: ahí se arman las plantas bajas en relieve (rejas, toldos) de streetlevel.js
+        await page.keyboard.press('v');
+        await page.waitForTimeout(5000);
       }
       if (!spot.look) await page.screenshot({ path: `${out}/${prefix}${size.name}-${spot.key}-cerca.png`, timeout: 120000 });
       report.push({ file: `${prefix}${size.name}-${spot.key}`, en: dentro, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });

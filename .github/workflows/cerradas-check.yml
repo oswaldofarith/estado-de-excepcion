@@ -27,7 +27,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Sin rejas ni tiendas dentro de las urbanizaciones
-        run: node pipeline/smoke-cerradas.mjs | tee smoke-cerradas.txt
+        run: set -o pipefail; node pipeline/smoke-cerradas.mjs | tee smoke-cerradas.txt
       - name: Armado del barrio en Node
         run: node pipeline/smoke-barrio.mjs
       - name: Postes fuera de las urbanizaciones

@@ -33,7 +33,7 @@ for (const [n, [x, z]] of Object.entries(dentro)) if (!enCerrada(x, z)) { consol
 for (const [n, [x, z]] of Object.entries(fuera)) if (enCerrada(x, z)) { console.error('no debería estar dentro:', n); bad++; }
 
 const groups = {
-  lagunadelsol: ['1_-15'], batan: ['1_-16'], cortijo: ['2_-17'], celeste: ['6_-17'], puntilla: ['2_-7'], salitre: ['7_-22'],
+  lagunadelsol: ['1_-15'], batan: ['1_-16'], cortijo: ['2_-17'], celeste: ['6_-17'], puntilla: ['2_-7'], salitre: ['1_-24'],
   sauces: ['-2_-9'], guasmo: ['-3_9'], villaclub: ['-2_-22'],
 };
 const SAMB = ['lagunadelsol', 'batan', 'cortijo', 'celeste', 'puntilla', 'salitre'], OTROS = ['sauces', 'guasmo', 'villaclub'];
