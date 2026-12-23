@@ -171,7 +171,10 @@ for (const size of ['pc', 'tel']) {
         fs.writeFileSync(`${out}/${size}-humb-${k}.png`, await look(page, [ex, 7, ez], [cx, 6, cz]));
       }
       const m = B('munchen');
-      if (m && H.juegos[0]) fs.writeFileSync(`${out}/${size}-humb-kinder.png`, await look(page, [H.juegos[0][0] + 18, 9, H.juegos[0][1] - 22], [m.x, 3, m.z]));
+      if (m) {
+        const dx = H.plaza.x - m.x, dz = H.plaza.z - m.z, l = Math.hypot(dx, dz);
+        fs.writeFileSync(`${out}/${size}-humb-kinder.png`, await look(page, [m.x + (dx / l) * 60, 14, m.z + (dz / l) * 60], [m.x, 3, m.z]));
+      }
       fs.writeFileSync(`${out}/${size}-humb-canchas.png`, await look(page, [H.cubierta.x + 30, 18, H.cubierta.z - 35], [H.cubierta.x, 2, H.cubierta.z]));
       if (H.pista) { let x = 0, z = 0; const n = H.pista.length / 2; for (let i = 0; i < H.pista.length; i += 2) { x += H.pista[i] / n; z += H.pista[i + 1] / n; } fs.writeFileSync(`${out}/${size}-humb-pista.png`, await look(page, [x - 120, 45, z + 40], [x, 0, z])); }
       fs.writeFileSync(`${out}/${size}-humb-aire.png`, await look(page, [H.plaza.x + 60, 190, H.plaza.z + 170], [H.plaza.x + 60, 0, H.plaza.z]));

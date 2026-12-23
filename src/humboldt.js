@@ -13,7 +13,7 @@ import { face } from './celestemuros.js';
 
 const TAU = Math.PI * 2;
 const NAVY = '#13294b', WHITE = '#f4f3ee', CREAM = '#ece3cf', GLASS = '#5f8aa6', DARKG = '#2c3a44', CONC = '#cfcac0';
-const SLATS = ['#9ea3a6', '#c9ccce', '#e8c25a', '#e79a3c', '#d8603a', '#c9473a', '#7d8387', '#e1e3e4', '#b3b7ba'];
+const SLATS = ['#9ea3a6', '#c9ccce', '#d9d27a', '#e8c25a', '#e8a94a', '#e79a3c', '#e0703a', '#d8553a', '#c9473a', '#d8603a', '#c9ccce', '#b3b7ba', '#e1e3e4', '#e8c25a', '#e79a3c', '#d8603a', '#c9473a', '#e1e3e4', '#9ea3a6'];
 const unflat = (p) => { const o = []; for (let i = 0; i + 1 < p.length; i += 2) o.push([p[i], p[i + 1]]); return o; };
 const minH = (pts) => Math.min(...pts.map(([x, z]) => heightAt(x, z)));
 const desc = (H) =>
@@ -159,15 +159,18 @@ function edificio(ce, b, bw, gl, f, low) {
     addPrism(b, ce.h.ccw(f.flat()), y + 4, y + h, '#d9d8d2', '#b9b4aa', { windows: false });
     for (let u = -L / 2 + 3; u < L / 2 - 2; u += 6) for (const s of [-1, 1]) f.box(b, u, s * (D / 2 - 0.5), y, 0.45, 4, 0.45, '#e4e2dc');
     const end = f.k === 'koln' ? 13 : 0; // Köln remata en un bloque crema con ventanas corridas oscuras
-    const sp = low ? 1.1 : 0.55, rr = rng(f.k.length * 97 + 13);
+    // como en la foto: grupos de lamas que pasan del gris al amarillo, al naranja y al rojo, y vuelven al gris, bajo un
+    // remate que sube en una onda suave hacia un extremo
+    const sp = low ? 1.1 : 0.55, rr = rng(f.k.length * 97 + 13), LL = L - end;
+    const wave = (u) => { const t = (u + L / 2) / LL; return 1.3 * Math.sin(Math.PI * t * 0.85) - 0.3; };
     for (const s of fronts) {
       for (let u = -L / 2 + 0.4; u < L / 2 - end - 0.2; u += sp) {
-        const c = SLATS[Math.floor(rr() * SLATS.length)];
-        for (const [y0, y1] of [[4.4, 7.9], [8.5, h - 0.9]]) f.box(b, u, s * (D / 2 + 0.3), y + y0, 0.24, y1 - y0, 0.14, c);
+        const t = (u + L / 2) / LL, j = Math.floor(t * SLATS.length + (rr() - 0.5) * 1.6);
+        const c = SLATS[Math.max(0, Math.min(SLATS.length - 1, j))];
+        for (const [y0, y1] of [[4.4, 7.9], [8.5, h - 0.9 + wave(u)]]) f.box(b, u, s * (D / 2 + 0.3), y + y0, 0.24, y1 - y0, 0.14, c);
       }
       for (const yy of [4.0, 7.9]) f.box(b, -end / 2, s * (D / 2 + 0.35), y + yy, L - end + 0.2, 0.6, 0.3, '#3a3f44');
-      // el remate ondulado
-      for (let u = -L / 2 + 1, k = 0; u < L / 2 - end; u += 2, k++) f.box(b, u, s * (D / 2 + 0.3), y + h - 0.9, 2.05, k % 2 ? 1.3 : 0.9, 0.3, '#ecebe6');
+      for (let u = -L / 2 + 0.5; u < L / 2 - end; u += 1) f.box(b, u, s * (D / 2 + 0.3), y + h - 0.9 + wave(u), 1.05, 0.45, 0.4, '#3a3f44');
     }
     if (end) {
       f.box(b, L / 2 - end / 2, 0, y + 4, end, h - 4 + 0.3, D + 0.4, CREAM);
@@ -183,7 +186,7 @@ function edificio(ce, b, bw, gl, f, low) {
     // Bremen: blanco con paneles de madera, dos claraboyas en el techo y el letrero MINT
     body(WHITE, '#e8e7e2');
     ribbons(1.2, h - 1, 3.8, '#6d8ea3', 1.5);
-    for (const s of fronts) for (let u = -L / 2 + 4; u < L / 2 - 3; u += 9) f.box(b, u, s * (D / 2 + 0.25), y + 4.4, 3.2, h - 5.6, 0.3, '#8a5a35');
+    for (const s of fronts) for (let u = -L / 2 + 4; u < L / 2 - 3; u += 9) f.box(b, u, s * (D / 2 + 0.25), y + 4.4, 2.6, h - 5.6, 0.25, '#a8743f');
     for (const s of [-1, 1]) {
       const [x, z] = f.P(s * L * 0.22, 0);
       obx(b, x, y + h, z, L * 0.22, 1.2, D * 0.42, f.a, '#9fc2d6');
