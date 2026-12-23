@@ -112,7 +112,7 @@ function fcache(mesh, f) {
   return (i) => { let v = m.get(i); if (v === undefined) m.set(i, (v = f(mesh.P[i * 3], mesh.P[i * 3 + 1], mesh.P[i * 3 + 2]))); return v; };
 }
 // afina los triángulos elegidos que quedan cerca del borde f=0 hasta que sus aristas midan maxEdge o menos
-export function refine(mesh, sel, f, maxEdge, tol = 0.0035, minEdge = 0.022, maxPass = 9) {
+export function refine(mesh, sel, f, maxEdge, tol = 0.005, minEdge = 0.028, maxPass = 9) {
   // maxEdge: tamaño del detalle (cerca del borde no quedan triángulos más grandes, para no saltarse una pieza chica).
   // Por debajo de eso solo se parte donde el borde es curvo: si la cuerda se aleja del borde más de tol.
   const m2 = maxEdge * maxEdge, n2 = minEdge * minEdge;
@@ -163,16 +163,22 @@ export function cut(mesh, sel, f) {
   if (marks.size) splitEdges(mesh, marks);
 }
 // región f<0 dentro de los triángulos elegidos: afina cerca del borde, corta y devuelve los de adentro
+const STATS = process.env.STATS;
+const stat = (mesh, n0, what) => { if (STATS) console.log(String(mesh.T.length - n0).padStart(6), what, (new Error().stack.split('\n')[3] || '').replace(/^.*:(\d+):\d+\)?$/, 'línea $1')); };
 export function region(mesh, sel, f, edge = 0) {
+  const n0 = mesh.T.length;
   if (edge) refine(mesh, sel, f, edge);
   cut(mesh, sel, f);
+  stat(mesh, n0, 'region');
   return mesh.T.filter((t) => sel(t) && f(...mesh.centroid(t)) < 0);
 }
 // franja |f|<w (una junta o un filo): dos cortes
 export function band(mesh, sel, f, w, edge = 0) {
+  const n0 = mesh.T.length;
   if (edge) refine(mesh, sel, f, edge);
   cut(mesh, sel, (x, y, z) => f(x, y, z) + w);
   cut(mesh, sel, (x, y, z) => f(x, y, z) - w);
+  stat(mesh, n0, 'band');
   return mesh.T.filter((t) => sel(t) && Math.abs(f(...mesh.centroid(t))) < w);
 }
 // aristas del borde entre los triángulos de adentro (isIn) y sus vecinos de afuera: [i, j] en el orden del de adentro

@@ -17,6 +17,7 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; const line = `${ok ?
 const sizes = {
   pc: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  mini: { viewport: { width: 320, height: 200 }, deviceScaleFactor: 1 },
 };
 async function open(size, q) {
   const ctx = await browser.newContext(sizes[size]);
@@ -108,11 +109,24 @@ const VIEWS = [[5.2, 3.6, 1.7, 0.75, 30], [0, 7.2, 1.2, 0.8, 30], [-5.2, 3.6, 1.
   // las dos puertas abiertas (hoja del carro solo)
   save('ceibo-puertas.jpg', await page.evaluate(async (V) => {
     const g = window.__gye, H = window.__H, c = g.ownCar;
-    g.swingDoor(c, -1, 30); g.swingDoor(c, 1, 30);
-    await H.sleep(1500);
+    g.swingDoor(c, -1, 60); g.swingDoor(c, 1, 60);
+    for (let i = 0; i < 300 && Math.abs(H.doorAngle(c, -1)) < 1.1; i++) await H.sleep(200);
+    window.__open = [H.doorAngle(c, -1), H.doorAngle(c, 1)];
     const url = H.sheet(c, [V[0], [3.2, -4.6, 1.6, 0.8, 34], [-1.0, -3.4, 1.5, 0.9, 50], [5.0, -3.0, 2.6, 0.7, 30]], 2, 720, 450, true);
     return url;
   }, VIEWS));
+  const opened = await page.evaluate(() => window.__open);
+  check('pc: las dos puertas delanteras se abren del todo', Math.abs(opened[0]) > 1.1 && Math.abs(opened[1]) > 1.1, JSON.stringify(opened));
+  // el juego con la vista baja y la puerta abierta, de frente al carro
+  await page.evaluate(async () => {
+    const g = window.__gye, c = g.ownCar, p = g.player;
+    p.pos.x = c.pos.x + Math.sin(c.heading) * 4.6 + Math.cos(c.heading) * 1.2; p.pos.z = c.pos.z - Math.cos(c.heading) * 4.6 + Math.sin(c.heading) * 1.2;
+    p.heading = Math.atan2(c.pos.z - p.pos.z, c.pos.x - p.pos.x);
+    g.setView(true);
+  });
+  await page.waitForTimeout(12000);
+  await shot(page, 'pc-dia-puerta-abierta.png');
+  await page.evaluate(() => window.__gye.setView(false));
   // con la opción «Carros reales de cerca» apagada sigue detallado
   const off = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H;
@@ -137,8 +151,13 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
   await page.waitForTimeout(1500);
   await shot(page, `${tag}-a-pie.png`);
   // la vista baja, detrás del hombro (la prueba corre sin tarjeta gráfica: va a menos de un cuadro por segundo)
-  await page.evaluate(() => window.__gye.setView(true));
-  await page.waitForTimeout(9000);
+  await page.evaluate(() => {
+    const g = window.__gye, c = g.ownCar, p = g.player;
+    p.pos.x = c.pos.x + Math.sin(c.heading) * 4.6 - Math.cos(c.heading) * 1.0; p.pos.z = c.pos.z - Math.cos(c.heading) * 4.6 - Math.sin(c.heading) * 1.0;
+    p.heading = Math.atan2(c.pos.z - p.pos.z, c.pos.x - p.pos.x);
+    g.setView(true);
+  });
+  await page.waitForTimeout(12000);
   await shot(page, `${tag}-a-pie-vista-baja.png`);
   if (hour > 18) save(`ceibo-${tag}.jpg`, await page.evaluate((V) => window.__H.sheet(window.__gye.ownCar, V.slice(0, 3), 3, 720, 450, false), VIEWS));
   // subir: la puerta del conductor se abre y se cierra
@@ -160,15 +179,16 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
     if (!shotDone && Math.abs(s.a || 0) > 0.25) { await shot(page, `${tag}-subiendo.png`); shotDone = true; }
     await page.waitForTimeout(200);
   }
-  check(`${tag}: sube y la puerta se mueve`, inside && maxIn > 0.2, `ángulo máximo ${maxIn.toFixed(2)} (a toda velocidad llega a 1.15)`);
+  check(`${tag}: sube al carro`, inside, `ángulo máximo visto de la puerta ${maxIn.toFixed(2)} (la prueba va muy lenta; la medida buena es la de «mini»)`);
   check(`${tag}: el aviso al subir dice Ceibo Estero`, /Ceibo Estero/.test(lab), lab.replace(/\s+/g, ' ').slice(0, 120));
   // manejar un poco
   await page.evaluate(async () => { const c = window.__gye.ownCar; for (let i = 0; i < 60; i++) { c.vel.x = Math.cos(c.heading) * 7; c.vel.z = Math.sin(c.heading) * 7; await window.__H.sleep(100); } });
   await shot(page, `${tag}-manejando.png`);
   // el zoom más cercano (tecla C)
   await page.keyboard.press('c');
-  await page.waitForTimeout(4000);
+  await page.waitForTimeout(5000);
   await page.keyboard.press('c');
+  await page.waitForTimeout(8000);
   await page.evaluate(async () => { const c = window.__gye.ownCar; for (let i = 0; i < 60; i++) { c.vel.x = Math.cos(c.heading) * 7; c.vel.z = Math.sin(c.heading) * 7; await window.__H.sleep(100); } });
   await shot(page, `${tag}-manejando-zoom.png`);
   const m = await page.evaluate(async () => {
@@ -197,8 +217,33 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
     await page.waitForTimeout(200);
   }
   const outside = await page.evaluate(() => !window.__gye.player.vehicle);
-  check(`${tag}: al bajar se manda abrir la puerta y se mueve`, outR === 'ok' && outside && maxOut > 0.2, `${outR}, ángulo máximo ${maxOut.toFixed(2)}`);
+  check(`${tag}: al bajar se manda abrir la puerta`, outR === 'ok' && outside, `${outR}, ángulo máximo visto ${maxOut.toFixed(2)}`);
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+// ---------- ventana chica: va a más cuadros por segundo, para ver moverse la puerta al subir y al bajar ----------
+{
+  const { ctx, page, errors } = await open('mini', 'hora=11');
+  await page.evaluate(HELPERS);
+  const r = await page.evaluate(async () => {
+    const g = window.__gye, H = window.__H, c = g.ownCar, p = g.player;
+    await H.waitLevel(c, 0, 60000);
+    const fps = await H.fps(3000);
+    p.pos.x = c.pos.x + Math.sin(c.heading) * 1.9; p.pos.z = c.pos.z - Math.cos(c.heading) * 1.9;
+    const r1 = p.toggleCar();
+    let maxIn = 0, maxOut = 0;
+    for (let i = 0; i < 1500 && p.vehicle !== c; i++) { await H.sleep(20); maxIn = Math.max(maxIn, Math.abs(H.doorAngle(c, -1))); }
+    for (let i = 0; i < 150; i++) { await H.sleep(20); maxIn = Math.max(maxIn, Math.abs(H.doorAngle(c, -1))); }
+    const inside = p.vehicle === c, closedIn = Math.abs(H.doorAngle(c, -1));
+    c.vel.x = 0; c.vel.z = 0;
+    const r2 = p.toggleCar();
+    for (let i = 0; i < 250; i++) { await H.sleep(20); maxOut = Math.max(maxOut, Math.abs(H.doorAngle(c, -1)), Math.abs(H.doorAngle(c, 1))); }
+    const closedOut = Math.max(Math.abs(H.doorAngle(c, -1)), Math.abs(H.doorAngle(c, 1)));
+    return { fps, r1, r2, inside, out: !p.vehicle, maxIn, maxOut, closedIn, closedOut };
+  });
+  check('mini: al subir la puerta del conductor se abre y se vuelve a cerrar', r.inside && r.maxIn > 0.5 && r.closedIn < 0.05, JSON.stringify(r));
+  check('mini: al bajar la puerta se abre y se vuelve a cerrar', r.out && r.maxOut > 0.5 && r.closedOut < 0.05, `${r.fps} cuadros por segundo`);
+  check('mini: sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 // ---------- viaje con el mapa: el aviso nombra al Ceibo; panel de administración ----------

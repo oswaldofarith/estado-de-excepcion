@@ -13,8 +13,9 @@ import { pathToFileURL } from 'node:url';
 import { Mesh, loft, region, band, cut, refine, border, hexa, box, tube, lathe, quadBest, smoothNormals, encodePart, clamp, lerp, sstep, se, rInt, smin } from './ceibo-malla.mjs';
 
 const TOOLS = process.env.TOOLS || path.resolve('node_modules');
-const { MeshoptEncoder } = await import(pathToFileURL(path.join(TOOLS, 'meshoptimizer/index.js')).href);
+const { MeshoptEncoder, MeshoptSimplifier } = await import(pathToFileURL(path.join(TOOLS, 'meshoptimizer/index.js')).href);
 await MeshoptEncoder.ready;
+await MeshoptSimplifier.ready;
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const ID = 'm_ceibo_estero';
 
@@ -491,7 +492,26 @@ function pack(m, filter) {
   });
   return out;
 }
+// Aligera la malla: cada pieza de un mismo material se simplifica por dentro sin mover su borde (así no se abren
+// rendijas con la pieza de al lado ni se tuercen las líneas de las puertas, los faros o las molduras).
+function lighten(m, tol) {
+  const groups = new Map();
+  for (const t of m.T) { const k = [t.part, t.grp, t.m, t.sg || 0].join('|'); (groups.get(k) || groups.set(k, []).get(k)).push(t); }
+  const pos = new Float32Array(m.P), T = [];
+  for (const [, ts] of groups) {
+    if (ts.length < 24) { T.push(...ts); continue; }
+    const idx = new Uint32Array(ts.length * 3);
+    ts.forEach((t, i) => { idx[i * 3] = t.a; idx[i * 3 + 1] = t.b; idx[i * 3 + 2] = t.c; });
+    const [res] = MeshoptSimplifier.simplify(idx, pos, 3, 0, tol, ['LockBorder', 'ErrorAbsolute']);
+    const { a: _a, b: _b, c: _c, ...attr } = ts[0];
+    for (let i = 0; i < res.length; i += 3) T.push({ ...attr, a: res[i], b: res[i + 1], c: res[i + 2] });
+  }
+  m.T = T;
+}
+const LIGHT = +(process.env.LIGHT ?? 0.003);
+if (LIGHT > 0) lighten(mesh, LIGHT);
 const parts = pack(mesh), wparts = pack(wheel);
+if (process.env.STATS) { const c = {}; for (const t of mesh.T) { const k = (t.grp || '?') + '/' + t.m; c[k] = (c[k] || 0) + 1; } console.log(Object.entries(c).sort((x, y) => y[1] - x[1]).map(([k, n]) => n + ' ' + k).join(', ')); }
 const enc = {};
 let tris = 0;
 for (const k of ['body', 'head', 'tail', 'doorL', 'doorR']) { if (!parts[k]) throw new Error('falta la parte ' + k); enc[k] = encodePart(parts[k], MeshoptEncoder); tris += parts[k].length; }
