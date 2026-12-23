@@ -410,6 +410,8 @@ async function run(size, phone) {
   const pa = ((await stored(page)).freq || {})['ped:*'] || {};
   check(size, 'cuánta gente camina por sector se guarda', SEC.every((k) => pa[k] === 0), JSON.stringify(pa));
   await page.evaluate(() => window.__gye.admin.close());
+  // la prueba de «admin» jugando (la M) deja abierto el mapa en la computadora: se cierra para que el juego corra
+  await page.evaluate(() => { const m = window.__gye.cityMap; if (m && m.isOpen) m.close(); });
   const n0 = await page.evaluate(() => { const t = window.__gye.traffic, n = t.peds.length; for (const p of t.peds) t.crowd.remove(p.h); t.peds.length = 0; return n; });
   await page.waitForTimeout(3000);
   const nNone = await page.evaluate(() => window.__gye.traffic.peds.length);
