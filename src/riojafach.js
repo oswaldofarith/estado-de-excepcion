@@ -7,6 +7,10 @@
 //   1 · crema: el cuerpo derecho con frontón curvo y ventanas en arco, balcón entrado a la izquierda sobre el porche
 //   2 · dos frontones en punta hacia la calle, la puerta entrada en arco y la ventanita arriba
 //   3 · teja a cuatro aguas, ventanas en arco con ceja en los dos pisos, marquesina de teja y balcón al medio
+//   4 · la casa de la foto que mandó Oswaldo (una sola, frente al club de Bolonia): verde salvia, el cuerpo alto con
+//       el frontón colonial curvo y su ojo de buey en cruz, la ventana con su alero de teja festoneado, la pérgola de
+//       madera, la puerta doble negra con vitral dorado y su farol, la puerta lateral con su panel, el aire
+//       acondicionado, el murito del frente con el medidor y el caminito de grama sintética
 // También el parque de Bolonia (casa club, piscina y canchita), el jardín y el murito del frente de sus casas, y la
 // garita de La Rioja (la torre con el frontón curvo y el pórtico de teja con los carriles Visitante y Residente).
 import { obx, palm, tree, bench, lamp, twoSided } from './oeste.js';
@@ -15,6 +19,9 @@ import { face } from './celestemuros.js';
 import { heightAt, hillsNear } from './terrain.js';
 
 export const RIOJA_N = 4;
+// la casa de la foto de Oswaldo frente al club de Bolonia (modelo 4): verde salvia
+export const RIOJA_SALVIA = '#c8c49f';
+const SALVIA2 = '#aba67f', NEGRO = '#1d1d1f', DORADO = '#c8a04c', ADOQ = '#b8b1a3', GRAMA = '#55ae42';
 export const RIOJA_WALLS = ['#e8c66a', '#efe3c4', '#e6d3ad', '#e7b98f', '#eadbb8', '#f0e6cc', '#dfc79a', '#ebcf8a'];
 const TILE = '#a4513a', TILE2 = '#8e4430', TRIM = '#f7f2e6', GRAYB = '#8d8a84', GLASS = '#3f4b55', FRAMEC = '#f3efe4';
 const WOOD = '#7a5236', WOODD = '#4e3424', RAIL = '#2e2e2e', DOOR = '#5b3a26', GRASS = '#5f8f3e', HEDGE = '#3f6e2e';
@@ -162,6 +169,8 @@ export function riojaFachada(b, ax, az, bx, bz, nx, nz, D, h, fm, col, low) {
     arch(c + (W - c) * 0.22, W - (W - c) * 0.22, 0.8, 2.1, 0, true, low);
     if (two) arch(c + (W - c) * 0.28, W - (W - c) * 0.28, fr + 0.6, fr + 1.9, 0, false, low);
     awning(c + 0.2, W - 0.2, 0, 2.75, 0.6);
+  } else if (fm === 4) {
+    casaFoto(b, F, ax, az, bx, bz, nx, nz, D, H, fr, eave, low);
   } else {
     hip(-eave, W + eave, -eave, D + eave, H, Math.min(W, D) * 0.28, TILE, TILE2);
     const n = W > 8.5 ? 3 : 2;
@@ -175,12 +184,82 @@ export function riojaFachada(b, ax, az, bx, bz, nx, nz, D, h, fm, col, low) {
   }
 }
 
+// la casa de la foto, dibujada de izquierda a derecha como se ve desde la calle (p: metros desde el borde izquierdo)
+function casaFoto(b, F, ax, az, bx, bz, nx, nz, D, H, fr, eave, low) {
+  const { W, box, hip, dutch, pergola } = F;
+  const ux = (bx - ax) / W, uz = (bz - az) / W, der = ux * -nz + uz * nx > 0; // ¿u crece hacia la derecha del que mira?
+  const U = (p0, p1) => (der ? [p0, p1] : [W - p1, W - p0]);
+  const bx2 = (p0, p1, v0, v1, y0, y1, col) => { const [u0, u1] = U(p0, p1); box(u0, u1, v0, v1, y0, y1, col); };
+  const S = (p) => (p / 6.6) * W; // la foto medida sobre un frente de 6,6 m
+  // vidrio negro con la reja dorada en cuadrícula
+  const vitral = (p0, p1, y0, y1, v) => {
+    bx2(p0, p1, v - 0.06, v, y0, y1, NEGRO);
+    if (low) { bx2(p0 + 0.12, p1 - 0.12, v - 0.08, v - 0.06, y0 + 0.2, y1 - 0.2, '#6b5a35'); return; }
+    for (let p = p0 + 0.15; p <= p1 - 0.14; p += 0.22) bx2(p - 0.015, p + 0.015, v - 0.09, v - 0.06, y0 + 0.2, y1 - 0.2, DORADO);
+    for (let y = y0 + 0.2; y <= y1 - 0.19; y += 0.26) bx2(p0 + 0.15, p1 - 0.15, v - 0.09, v - 0.06, y - 0.015, y + 0.015, DORADO);
+  };
+  // el techo de teja y la casa toda en salvia (el cuerpo es el edificio del chunk)
+  hip(-eave, W + eave, -eave + 0.2, D + eave, H, Math.min(W, D) * 0.24, TILE, TILE2);
+  const g0 = S(0.15), g1 = S(3.45), gm = (g0 + g1) / 2, vg = -0.6, top = H + 0.5;
+  // el cuerpo alto de la izquierda que sale al frente, con su frontón curvo y el ojo de buey en cruz
+  bx2(g0, g1, vg, 0, 0, top, RIOJA_SALVIA);
+  bx2(g0 - 0.05, g1 + 0.05, vg - 0.05, vg, 0, 0.35, SALVIA2);
+  { const [u0, u1] = U(g0, g1); dutch(u0, u1, vg, top, 2.1, RIOJA_SALVIA); }
+  const oy = top + 1.05, r = 0.42;
+  bx2(gm - r - 0.1, gm + r + 0.1, vg - 0.12, vg - 0.06, oy - r - 0.1, oy + r + 0.1, TRIM);
+  for (const [k, hh] of [[0.55, 1], [0.85, 0.78], [1, 0.45]]) bx2(gm - r * k, gm + r * k, vg - 0.15, vg - 0.12, oy - r * hh, oy + r * hh, GLASS);
+  bx2(gm - 0.035, gm + 0.035, vg - 0.19, vg - 0.15, oy - r, oy + r, TRIM);
+  bx2(gm - r, gm + r, vg - 0.19, vg - 0.15, oy - 0.035, oy + 0.035, TRIM);
+  // la ventana de arriba (marco oscuro, cuatro vidrios), su repisa y el alero de teja festoneado
+  const w0 = gm - S(0.85), w1 = gm + S(0.85), wy0 = fr + 0.5, wy1 = fr + 1.95;
+  bx2(w0 - 0.08, w1 + 0.08, vg - 0.08, vg, wy0 - 0.08, wy1 + 0.08, '#2b2b2b');
+  bx2(w0, w1, vg - 0.1, vg - 0.08, wy0, wy1, GLASS);
+  bx2(gm - 0.03, gm + 0.03, vg - 0.13, vg - 0.1, wy0, wy1, '#2b2b2b');
+  bx2(w0, w1, vg - 0.13, vg - 0.1, (wy0 + wy1) / 2 - 0.03, (wy0 + wy1) / 2 + 0.03, '#2b2b2b');
+  bx2(w0 - 0.2, w1 + 0.2, vg - 0.22, vg, wy0 - 0.18, wy0 - 0.08, TRIM);
+  {
+    const ay = wy1 + 0.25, [u0, u1] = U(w0 - 0.3, w1 + 0.3), P = F.P;
+    face(b, [P(u0, vg - 0.75, ay), P(u1, vg - 0.75, ay), P(u1, vg, ay + 0.4), P(u0, vg, ay + 0.4)], TILE);
+    if (!low) for (let p = w0 - 0.25; p < w1 + 0.25; p += 0.3) { // el festón: las tejas redondas colgando
+      bx2(p, p + 0.26, vg - 0.79, vg - 0.71, ay - 0.1, ay, TILE2);
+      bx2(p + 0.05, p + 0.21, vg - 0.79, vg - 0.71, ay - 0.17, ay - 0.1, TILE2);
+    }
+  }
+  // abajo: el portal entrado, la puerta doble negra con vitral dorado y el farol encima
+  bx2(g0 + 0.35, g1 - 0.35, vg - 0.02, vg, 0, 2.75, '#b5b18f');
+  vitral(gm - S(0.72), gm - 0.02, 0, 2.35, vg - 0.02);
+  vitral(gm + 0.02, gm + S(0.72), 0, 2.35, vg - 0.02);
+  bx2(gm - S(0.8), gm + S(0.8), vg - 0.1, vg - 0.02, 2.35, 2.45, NEGRO);
+  bx2(gm - 0.1, gm + 0.1, vg - 0.25, vg - 0.02, 2.6, 2.95, NEGRO);
+  if (!low) bx2(gm - 0.06, gm + 0.06, vg - 0.24, vg - 0.2, 2.65, 2.88, '#f2d27a');
+  // la pérgola de madera delante del cuerpo alto
+  { const [u0, u1] = U(g0 - 0.1, g1 + 0.25); pergola(u0, u1, -3.0, vg, 2.95, low); }
+  // el cuerpo de la derecha: la puerta negra con su panel lateral, la ventana de arriba y el aire acondicionado
+  const d0 = S(3.95), d1 = S(4.9);
+  vitral(d0, d1, 0, 2.3, 0);
+  vitral(d1 + 0.1, d1 + 0.5, 0, 2.3, 0);
+  bx2(d0 - 0.08, d1 + 0.58, -0.1, 0, 2.3, 2.4, NEGRO);
+  bx2(S(4.3), S(5.95), -0.08, 0, fr + 0.55, H - 0.9, '#2b2b2b');
+  bx2(S(4.3) + 0.08, S(5.95) - 0.08, -0.1, -0.08, fr + 0.63, H - 0.98, GLASS);
+  bx2(S(4.15), S(6.1), -0.2, 0, fr + 0.4, fr + 0.5, TRIM);
+  if (!low) { bx2(S(5.95) + 0.1, S(6.5), -0.35, 0, fr + 0.7, fr + 1.25, '#e6e6e2'); bx2(S(5.95) + 0.15, S(6.45), -0.36, -0.35, fr + 0.75, fr + 1.2, '#9a9a96'); }
+  bx2(g1, W, -0.04, 0, 0, 0.3, SALVIA2);
+  // el frente: adoquín, el caminito de grama sintética a la puerta lateral y el murito salvia con el medidor
+  const sf = 3.1;
+  bx2(0.05, W - 0.05, -sf, vg, 0, 0.05, ADOQ);
+  for (let v = -sf + 0.15; v < -0.3; v += 0.7) bx2(d0 - 0.2, d1 + 0.6, v, v + 0.3, 0, 0.07, GRAMA);
+  bx2(0, S(3.75), -sf, -sf + 0.18, 0, 0.95, RIOJA_SALVIA);
+  bx2(-0.03, S(3.75) + 0.03, -sf - 0.02, -sf + 0.2, 0.95, 1.02, SALVIA2);
+  bx2(S(0.5), S(0.5) + 0.36, -sf - 0.08, -sf, 0.35, 0.7, '#7c7d7a');
+  if (!low) bx2(S(0.5) + 0.07, S(0.5) + 0.29, -sf - 0.1, -sf - 0.08, 0.42, 0.63, '#d8dcd6');
+}
+
 // las casas: [A (x, z), B (x, z), fondo con signo, alto, modelo, color] de ocho en ocho
 export function riojaFachadas(b, F, low) {
   for (let i = 0; i + 7 < F.length; i += 8) {
     const ax = F[i], az = F[i + 1], bx = F[i + 2], bz = F[i + 3], Ds = F[i + 4], h = F[i + 5], fm = F[i + 6], ci = F[i + 7];
     const W = Math.hypot(bx - ax, bz - az), sg = Ds < 0 ? -1 : 1;
-    riojaFachada(b, ax, az, bx, bz, (-(bz - az) / W) * sg, ((bx - ax) / W) * sg, Math.abs(Ds), h, fm, RIOJA_WALLS[ci] || RIOJA_WALLS[0], low);
+    riojaFachada(b, ax, az, bx, bz, (-(bz - az) / W) * sg, ((bx - ax) / W) * sg, Math.abs(Ds), h, fm, fm === 4 ? RIOJA_SALVIA : RIOJA_WALLS[ci] || RIOJA_WALLS[0], low);
   }
 }
 
@@ -188,6 +267,7 @@ export function riojaFachadas(b, F, low) {
 export function riojaJardines(b, L, low) {
   for (let i = 0; i + 5 < L.length; i += 6) {
     const ax = L[i], az = L[i + 1], bx = L[i + 2], bz = L[i + 3], Ds = L[i + 4], sf = L[i + 5];
+    if (sf < 0) continue; // la casa de la foto trae su propio frente
     const W = Math.hypot(bx - ax, bz - az), sg = Ds < 0 ? -1 : 1, nx = (-(bz - az) / W) * sg, nz = ((bx - ax) / W) * sg;
     const y = heightAt((ax + bx) / 2, (az + bz) / 2);
     const { box } = frame(b, ax, az, bx, bz, nx, nz, y);
