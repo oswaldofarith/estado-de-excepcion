@@ -428,7 +428,9 @@ export function modelLabel(v) {
   if (!m) return null;
   const kind = m.ev ? 'Eléctrico: casi no suena y acelera de inmediato' : m.hybrid ? 'Híbrido: en lo lento va en silencio'
     : m.v8 ? 'Motor V8' : m.diesel ? 'Diésel' : { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' }[m.sil];
-  return { name: m.name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
+  // el nombre que se le puso en el panel de administración, si se cambió
+  const name = adminPrefs.text('nombre:' + m.id) || m.name;
+  return { name: name + (v.t.taxi ? ' · taxi' : v.t.own ? ' · tu carro' : v.t.tag ? ' · ' + v.t.tag : ''), kind };
 }
 
 // para revisar los modelos: los pone todos estacionados en filas alrededor de (x, z)

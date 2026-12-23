@@ -79,7 +79,9 @@ for (const size of ['pc', 'tel']) {
   const dd1 = Math.hypot(p1[0] - d1[0], p1[1] - d1[1]);
   check(size, '?en=losarcosplaza empieza en la calle, frente a Los Arcos Plaza', dd1 < 60, `en ${p1.map((v) => v.toFixed(1))} · a ${dd1.toFixed(1)} m del edificio`);
   const gone = [[1973.2, -5716.9], [1978.9, -5649.7], [2023.0, -5730.7], [2021.5, -5671.5], [2019.4, -5638.0]];
-  const keep = [[2062, -5700], [1912, -5700], [1976, -5600], [2075, -5640], [2021.3, -5805.3]];
+  // (dos de estos puntos estaban en el lote del Village Plaza, que ahora se despeja en villageplaza.js: se corrieron a
+  // la calle Julhes)
+  const keep = [[2046, -5700], [1912, -5700], [1976, -5600], [2040, -5640], [2021.3, -5805.3]];
   const st = await page.evaluate(([gone, keep]) => {
     const g = window.__gye;
     return { gone: gone.map(([x, z]) => g.world.isExcluded(x, z)), keep: keep.map(([x, z]) => g.world.isExcluded(x, z)),

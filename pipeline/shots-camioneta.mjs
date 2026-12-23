@@ -4,6 +4,7 @@
 // carro, que al arrancar se cierre todo, que figure en el panel de administración y en los créditos. Deja hojas
 // del carro solo (de día y de noche, cerrado y abierto) y capturas del juego en computadora y en teléfono.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-camioneta.mjs capturas
+// Con PARTE=dia|pc-noche|tel-dia|tel-noche|mini|manejo|admin corre solo esa parte (en Actions van a la vez).
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -12,6 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const report = [];
+const PARTE = process.env.PARTE || '', want = (p) => !PARTE || PARTE === p;
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; const line = `${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`; console.log(line); report.push(line); };
 const sizes = {
@@ -150,7 +152,7 @@ const GAME = {
 const OPEN = [[6.6, 4.8, 2.3, 0.95, 32], [-6.8, 4.8, 2.4, 1.0, 32], [0.2, -10.2, 1.6, 1.0, 32], [-0.9, 3.3, 1.5, 0.95, 62, -0.9], [5.4, 0.9, 2.5, 1.0, 40, 1.6], [-5.6, 0.5, 1.9, 0.95, 44, -1.4]];
 
 // ---------- 1) computadora, de día: hojas del carro cerrado y abierto, y lo que abre E según dónde estés ----------
-{
+if (want('dia')) {
   const { ctx, page, errors } = await open('pc', 'hora=11');
   await page.evaluate(HELPERS);
   const st = await page.evaluate(async () => {
@@ -224,6 +226,7 @@ const OPEN = [[6.6, 4.8, 2.3, 0.95, 32], [-6.8, 4.8, 2.4, 1.0, 32], [0.2, -10.2,
 // ---------- 2) de día y de noche, en computadora y en teléfono: la vista del juego cerrada y abierta ----------
 for (const [size, hour, color] of [['pc', 20.5, '#b9bec3'], ['tel', 11, '#f3f3f0'], ['tel', 20.5, '#a51f24']]) {
   const tag = `${size}-${hour > 18 ? 'noche' : 'dia'}`;
+  if (!want(tag)) continue;
   const { ctx, page, errors } = await open(size, `hora=${hour}`);
   await page.evaluate(HELPERS);
   const det = await page.evaluate(async ([color, G]) => {
@@ -288,7 +291,7 @@ for (const [size, hour, color] of [['pc', 20.5, '#b9bec3'], ['tel', 11, '#f3f3f0
   await ctx.close();
 }
 // ---------- 3) ventana chica (va a más cuadros por segundo): abrir y cerrar a mano, subir, manejar y que se cierre sola ----------
-{
+if (want('mini')) {
   const { ctx, page, errors } = await open('mini', 'hora=11');
   await page.evaluate(HELPERS);
   const r = await page.evaluate(async () => {
@@ -338,6 +341,7 @@ for (const [size, hour, color] of [['pc', 20.5, '#b9bec3'], ['tel', 11, '#f3f3f0
 }
 // ---------- 4) manejando, en computadora y teléfono ----------
 for (const size of ['pc', 'tel']) {
+  if (!want('manejo')) break;
   const { ctx, page, errors } = await open(size, 'hora=11');
   await page.evaluate(HELPERS);
   const ok = await page.evaluate(async () => {
@@ -364,6 +368,7 @@ for (const size of ['pc', 'tel']) {
 }
 // ---------- 5) el panel de administración y los créditos ----------
 for (const size of ['pc', 'tel']) {
+  if (!want('admin')) break;
   const { ctx, page, errors } = await open(size, 'en=seminario&hora=11');
   await page.evaluate(HELPERS);
   const info = await page.evaluate(async () => {
@@ -397,7 +402,7 @@ for (const size of ['pc', 'tel']) {
   check(`${size} administración: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-fs.writeFileSync(`${out}/resumen.txt`, report.join('\n') + '\n');
+fs.writeFileSync(`${out}/resumen${PARTE ? '-' + PARTE : ''}.txt`, report.join('\n') + '\n');
 await browser.close();
 console.log(fails ? `${fails} pruebas fallaron` : 'todo bien');
 process.exit(fails ? 1 : 0);

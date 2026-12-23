@@ -13,18 +13,21 @@
 // 'juego:persecucion' (la policía y los militares te persiguen), 'juego:dano' (los choques dañan los carros),
 // 'juego:lluvia' (llueve) y 'juego:diaynoche' (el reloj avanza; apagado, siempre de día).
 // colors: { modelo: ['#rrggbb', …] } (sin entrada: los colores de siempre); freq: { modelo: { sector: veces } }
-// (sin entrada: 1; 0 = no sale en ese sector).
+// (sin entrada: 1; 0 = no sale en ese sector). La gente usa la misma tabla: 'ped:<tipo>' (cuánto sale cada tipo de
+// persona en cada sector) y 'ped:*' (cuánta gente camina en ese sector).
+// texts: { clave: texto } los textos cambiados: 'nombre:<modelo>' (el nombre del carro que se ve al subirse) y
+// 'desc:<lugar>' (la descripción que se abre al tocar el aviso del lugar); sin entrada, el texto del juego.
 const KEY = 'gye-admin';
 
 const off = new Set();
 let paint = {}; // último color que se vio en el visor, por modelo (solo para el visor)
-let colors = {}, freq = {};
+let colors = {}, freq = {}, texts = {};
 let own = false; // hay ajustes guardados en este navegador
 let base = null;
 
 const HEX = /^#[0-9a-f]{6}$/;
 function clean(d) {
-  const r = { off: [], colors: {}, freq: {} };
+  const r = { off: [], colors: {}, freq: {}, texts: {} };
   if (!d || typeof d !== 'object') return r;
   if (Array.isArray(d.off)) r.off = d.off.filter((k) => typeof k === 'string');
   if (d.colors && typeof d.colors === 'object')
@@ -39,12 +42,17 @@ function clean(d) {
       for (const [k, n] of Object.entries(s)) if (n !== null && n !== '' && Number.isFinite(+n) && +n >= 0 && +n !== 1) o[k] = Math.min(10, +n);
       if (Object.keys(o).length) r.freq[id] = o;
     }
+  if (d.texts && typeof d.texts === 'object')
+    for (const [k, t] of Object.entries(d.texts)) {
+      const v = typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, 600) : '';
+      if (v && /^(nombre|desc):[\w-]+$/.test(k)) r.texts[k] = v;
+    }
   return r;
 }
 function apply(d) {
   off.clear();
   for (const k of d.off) off.add(k);
-  colors = d.colors; freq = d.freq;
+  colors = d.colors; freq = d.freq; texts = d.texts;
 }
 try {
   const raw = globalThis.localStorage.getItem(KEY);
@@ -60,7 +68,7 @@ const listeners = [];
 const emit = (k, on) => { for (const f of listeners) f(k, on); };
 const emitAll = (was) => {
   for (const k of new Set([...was, ...off])) emit(k, !off.has(k));
-  emit('colors:*', true); emit('freq:*', true);
+  emit('colors:*', true); emit('freq:*', true); emit('text:*', true);
 };
 export const adminPrefs = {
   isOff: (k) => off.has(k),
@@ -96,6 +104,15 @@ export const adminPrefs = {
     return ok;
   },
   hasFreq: (id) => !!freq[id],
+  // un texto cambiado en el panel (null: el del juego); vacío lo devuelve al del juego
+  text: (k) => (typeof texts[k] === 'string' ? texts[k] : null),
+  setText(k, t) {
+    const v = clean({ texts: { [k]: t } }).texts[k];
+    if (v) texts[k] = v; else delete texts[k];
+    const ok = store();
+    emit('text:' + k, true);
+    return ok;
+  },
   onChange(f) { listeners.push(f); },
   // enciende todo lo apagado (los colores y frecuencias quedan)
   reset() { const was = [...off]; off.clear(); const ok = store(); for (const k of was) emit(k, true); return ok; },
@@ -116,11 +133,11 @@ export const adminPrefs = {
     emitAll(was);
   },
   // el JSON para public/admin.json
-  export: () => JSON.stringify({ off: [...off].sort(), colors, freq }, null, 1),
+  export: () => JSON.stringify({ off: [...off].sort(), colors, freq, texts }, null, 1),
 };
 
 function store(mine = true) {
   if (mine) own = true;
-  const d = own ? { own: true, off: [...off], colors, freq, paint } : { paint };
+  const d = own ? { own: true, off: [...off], colors, freq, texts, paint } : { paint };
   try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; }
 }

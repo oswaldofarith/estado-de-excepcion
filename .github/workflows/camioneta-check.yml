@@ -2,7 +2,8 @@ name: Ceibo Chongón, la camioneta grande de tres filas (prueba)
 
 # Prueba de la camioneta grande de diseño propio: las pruebas de carros en Node y capturas en Chromium sin pantalla
 # (el carro solo de día y de noche, cerrado y con las cuatro puertas, el capó y la compuerta abiertos, a pie y
-# manejando, en computadora y en teléfono). Las capturas y el resumen quedan en la rama «capturas-camioneta».
+# manejando, en computadora y en teléfono). Las partes del navegador corren a la vez, cada una en su máquina. Las
+# capturas y los resúmenes quedan juntos en la rama «capturas-camioneta».
 on:
   workflow_dispatch:
   push:
@@ -16,9 +17,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  node:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        prueba: [smoke-cars, smoke-drive, smoke-save, smoke-jobs]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,24 +31,50 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Modelos de carros (Node)
-        run: node pipeline/smoke-cars.mjs
-      - name: Manejo y daño (Node)
-        run: node pipeline/smoke-drive.mjs
-      - name: Partida guardada (Node)
-        run: node pipeline/smoke-save.mjs
-      - name: Trabajos y carga (Node)
-        run: node pipeline/smoke-jobs.mjs
+      - run: node pipeline/${{ matrix.prueba }}.mjs
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [dia, pc-noche, tel-dia, tel-noche, mini, manejo, admin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: La Ceibo Chongón en el navegador
+        env:
+          PARTE: ${{ matrix.parte }}
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
           node pipeline/shots-camioneta.mjs capturas
-      - name: Guardar capturas en la rama capturas-camioneta
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: capturas-${{ matrix.parte }}
+          path: capturas
+          if-no-files-found: ignore
+          retention-days: 3
+  guardar:
+    needs: navegador
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: capturas-*
+          path: capturas
+          merge-multiple: true
+      - name: Guardar capturas en la rama capturas-camioneta
         run: |
           [ -d capturas ] || exit 0
           cd capturas

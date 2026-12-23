@@ -125,3 +125,11 @@
 .adm-row.rule .ico { font-size: 20px; flex: none; }
 .adm-row.rule .txt small { white-space: normal; }
 .adm-row.rule .txt b { white-space: normal; }
+/* el nombre de un carro y la descripción de un lugar */
+.adm-edit .txtin { display: block; box-sizing: border-box; width: 100%; padding: 7px 9px; border: 1px solid #ffffff40; border-radius: 8px; background: #0f1a26; color: #fff; font: inherit; font-size: 13.5px; line-height: 1.35; }
+.adm-edit textarea.txtin { resize: vertical; min-height: 5.5em; }
+.adm-edit .txtin:focus { outline: 2px solid #ffd166; outline-offset: 0; border-color: transparent; }
+/* cuánta gente camina en cada sector (arriba de la lista de Personas) */
+.adm-crowd { padding-bottom: 4px; border-bottom: 1px solid #ffffff1a; }
+.adm-crowd .adm-group { margin-top: 4px; }
+.adm-edit.solo { margin: 3px 0 4px; border-top: 2px solid #ffd166aa; border-radius: 10px; }

@@ -1,5 +1,6 @@
 // HUD: nombre de la calle, velocidad, avisos de lugares y minimapa.
 import { edgesNear, nearestEdge } from './graph.js';
+import { adminPrefs } from './adminprefs.js';
 import { metros } from './ruta.js';
 
 // lo que se abre con E junto a un carro que lo trae (player.js panelNear)
@@ -120,7 +121,9 @@ export class HUD {
 
   // aviso de un lugar: el nombre, y la descripción escondida hasta que se toque el nombre
   placeToast(i, note = '') {
-    const desc = (i.desc || '').trim();
+    // la descripción cambiada en el panel de administración (texto simple) o la del juego
+    const own = i.key ? adminPrefs.text('desc:' + i.key) : null;
+    const desc = own ? escapeHTML(own) : (i.desc || '').trim();
     // la flechita va pegada a la última palabra del nombre, para que no quede sola en otro renglón
     const m = /^(.*\s)?([^\s<>&]+)$/.exec(i.name);
     const mas = '<span class="lugar-mas" aria-hidden="true"></span>';
