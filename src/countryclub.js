@@ -13,7 +13,7 @@ import { rng, cen, pointIn, obx, frame, line, palm, tree, lamp } from './oeste.j
 
 export { CC };
 const TAU = Math.PI * 2;
-const STONE = '#b8a991', STONE2 = '#a39580', GLASS = '#5b7a8a', ROOF = '#4b4642', ROOF2 = '#3a3633', MULL = '#2b2d2f';
+const STONE = '#b8a991', STONE2 = '#a39580', GLASS = '#7ea6bf', ROOF = '#4b4642', ROOF2 = '#3a3633', MULL = '#2b2d2f';
 const _c = new THREE.Color();
 
 // un polígono {o, h} pegado al suelo, con sus huecos
@@ -114,7 +114,11 @@ function pabellon(b, gl, ring, y, H, o = {}) {
   const ins = 0.5, R = f.rect(-f.L / 2 + ins, f.L / 2 - ins, -f.D / 2 + ins, f.D / 2 - ins);
   addPrism(b, ccw(R), y + zb, y + H, o.vidrio || GLASS, '#3a3633', { windows: false });
   // muros de piedra en los extremos
-  if (o.muros !== false) for (const s of [-1, 1]) f.box(b, s * (f.L / 2 - 1.2), 0, y + zb, 2.4, H - zb, f.D - 0.4, STONE);
+  // pilares de piedra en las esquinas (las caras largas y cortas quedan de vidrio)
+  if (o.muros !== false) for (const su of [-1, 1]) for (const sv of [-1, 1]) f.box(b, su * (f.L / 2 - 1.1), sv * (f.D / 2 - 1.1), y + zb, 2.2, H - zb, 2.2, STONE);
+  // el travesaño del vidrio a media altura
+  for (const sv of [-1, 1]) f.box(b, 0, sv * (f.D / 2 - ins + 0.05), y + zb + (H - zb) * 0.62, f.L - 2 * ins, 0.12, 0.14, MULL);
+  for (const su of [-1, 1]) f.box(b, su * (f.L / 2 - ins + 0.05), 0, y + zb + (H - zb) * 0.62, 0.14, 0.12, f.D - 2 * ins, MULL);
   // los montantes del vidrio
   const step = o.step || 2.8;
   for (const sv of [-1, 1]) for (let u = -f.L / 2 + 2.4 + step; u < f.L / 2 - 2.4; u += step) f.box(b, u, sv * (f.D / 2 - ins + 0.05), y + zb, 0.14, H - zb, 0.16, MULL);
@@ -127,7 +131,7 @@ function pabellon(b, gl, ring, y, H, o = {}) {
   b.addGeometry(PRIM.box, M(f.cx, yr + lift - 0.05, f.cz, f.L + 2 * ov + 0.3, t * 0.55, f.D + 2 * ov + 0.3, -f.a, tilt), '#77706a');
   if (f.L > 14) b.addGeometry(PRIM.box, M(f.cx, yr + lift + t / 2 + 0.02, f.cz, f.L - 4, 0.12, Math.min(3, f.D * 0.15), -f.a, tilt), '#8fb3c4');
   // la cara de abajo del alero, de madera clara, con luces
-  b.addGeometry(PRIM.box, M(f.cx, yr - t / 2 - 0.05 + Math.abs(tilt) * (f.D / 2 + ov) * 0.5, f.cz, f.L + 2 * ov - 0.4, 0.1, f.D + 2 * ov - 0.4, -f.a, tilt), '#b98f62');
+  b.addGeometry(PRIM.box, M(f.cx, yr - t / 2 - 0.05 + Math.abs(tilt) * (f.D / 2 + ov) * 0.5, f.cz, f.L + 2 * ov - 0.4, 0.1, f.D + 2 * ov - 0.4, -f.a, tilt), '#d9bd92');
   const nl = Math.max(2, Math.round(f.L / 6));
   for (const sv of [-1, 1]) for (let k = 0; k < nl; k++) {
     const u = -f.L / 2 + ((k + 0.5) * f.L) / nl, v = sv * (f.D / 2 + ov * 0.6), [x, z] = f.F(u, v);
