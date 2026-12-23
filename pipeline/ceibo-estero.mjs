@@ -369,7 +369,7 @@ mesh.add(det);
 // ---------- interior (se ve al abrir una puerta) ----------
 // pared de adentro de la cabina: z a la altura y (5 cm adentro de la piel)
 const zIn = (x, y) => Math.min(0.8, wsF(x) - 0.014 - Math.max(0, y - ysF(x)) * TUM - 0.045);
-const X_I0 = -1.02, X_I1 = 0.74, Y_FLOOR = 0.3;
+const X_I0 = -1.02, X_I1 = 0.9, Y_FLOOR = 0.3;
 {
   // casco: piso, paredes y techo mirando hacia adentro; fondo atrás de los asientos y frente bajo el parabrisas
   const shell = new Mesh(), xs = [];
@@ -388,9 +388,10 @@ const X_I0 = -1.02, X_I1 = 0.74, Y_FLOOR = 0.3;
     const pts = sec(x), c = shell.v(x, 0.9, 0);
     for (const sg of [1, -1]) for (let i = 0; i + 1 < pts.length; i++) {
       const p = shell.v(x, pts[i][1], sg * pts[i][0]), q = shell.v(x, pts[i + 1][1], sg * pts[i + 1][0]);
-      sg * dir > 0 ? shell.tri(c, p, q, { grp: 'shell', m: 'inner', part: 'body', sg: 6 }) : shell.tri(c, q, p, { grp: 'shell', m: 'inner', part: 'body', sg: 6 });
+      sg * dir < 0 ? shell.tri(c, p, q, { grp: 'shell', m: 'inner', part: 'body', sg: 6 }) : shell.tri(c, q, p, { grp: 'shell', m: 'inner', part: 'body', sg: 6 });
     }
   }
+  if (process.env.STATS) { const c = {}; for (const t of shell.T) if (t.sg === 6) { const n = shell.rawN(t), x = shell.centroid(t)[0].toFixed(2), z = Math.sign(shell.centroid(t)[2]), k = x + ' z' + z + ' nx' + Math.sign(n[0]); c[k] = (c[k] || 0) + 1; } console.log('tapas', JSON.stringify(c)); }
   // el hueco de las puertas
   const wallSel = (t) => t.tag === 'iwall' && Math.abs(shell.centroid(t)[2]) > 0.5;
   refine(shell, wallSel, fDoorF, 0.2, 0.008);
