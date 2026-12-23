@@ -1,0 +1,46 @@
+- ✓ [computadora] la pantalla de controles tiene la sección de pelea 
+- ✓ [computadora] el juego trae los golpes 
+- ✓ [computadora] hay un sitio despejado cerca (sin paredes ni carros) para la pelea de prueba a 12 m
+- ✓ [computadora] hay un peatón cerca para probar 
+- ✓ [computadora] U: sale un puñete y le pega al que está delante golpes 1, al rival le quedan 2 de 3
+- ✓ [computadora] un puñete suelto no lo tumba hit
+- ✓ [computadora] Z también da puñetes; tres golpes sueltos (sin combo) y al tercero cae golpes 3, tumbados 1, combos 0
+- ✓ [computadora] a los pocos segundos se levanta 3 de 3
+- ✓ [computadora] y se va asustado 
+- ✓ [computadora] U U U: salen los tres golpes en orden punchR, punchL, hookR
+- ✓ [computadora] U U U: los tres conectan 3 de 3
+- ✓ [computadora] U U U: cuenta como combo y lo tumba combos 1, tumbados 1, se pasaron 0
+- ✓ [computadora] avisa el combo en pantalla «Combo: derecha, izquierda y gancho»
+- ✓ [computadora] U I I: salen los tres golpes en orden punchR, kickLow, kickHigh
+- ✓ [computadora] U I I: los tres conectan 3 de 3
+- ✓ [computadora] U I I: cuenta como combo y lo tumba combos 1, tumbados 1, se pasaron 0
+- ✓ [computadora] I I I: salen los tres golpes en orden kickLow, kickFront, kickHigh
+- ✓ [computadora] I I I: los tres conectan 3 de 3
+- ✓ [computadora] I I I: cuenta como combo y lo tumba combos 1, tumbados 1, se pasaron 0
+- ✓ [computadora] sin carro al lado, Espacio salta (con un carro al lado sube al carro) 
+- ✓ [computadora] Espacio y patada en el aire: sale la patada con salto jumpKick
+- ✓ [computadora] la patada con salto tumba de una golpes 1, se pasaron 0
+- ✓ [computadora] un valiente, tras el primer golpe, se cuadra a pelear 
+- ✓ [computadora] Y: mientras la aprietas se cubre y para los golpes parados 2
+- ✓ [computadora] cubierto no le hacen daño aguante 5.0 de 5
+- ✓ [computadora] sin cubrirse, le pegan golpes recibidos 2
+- ✓ [computadora] con el aguante en cero lo tumban, y se levanta entero caídas 1, aguante 5 de 5, pasos 5 de 5
+- ✓ [computadora] alerta de la policía tras los golpes (informativo: solo sube si hay policía cerca) nivel 3
+- ✓ [computadora] vista baja: tamaños reales k=0.64 S=0.98
+- ✓ [computadora] vista baja: el combo U I I conecta y lo tumba golpes 3, tumbados 1
+- ✓ [computadora] la ayuda de teclas a pie nombra puñete, patada y cubrirse 
+- ✓ [computadora] carro más cercano (informativo) ninguno
+- ✓ [computadora] después de pelear camina normal 
+- ✓ [computadora] cuadros por segundo (informativo, sin GPU) 1.0
+- ✓ [computadora] sin errores en la consola 
+- ✓ [telefono] la pantalla de controles tiene la sección de pelea 
+- ✓ [telefono] el juego trae los golpes 
+- ✓ [telefono] hay un sitio despejado cerca (sin paredes ni carros) para la pelea de prueba a 12 m
+- ✓ [telefono] a pie se ven los botones «Puñete», «Patada» y «Cubrir», dentro de la pantalla true true true
+- ✓ [telefono] los botones no se pisan entre ellos 
+- ✓ [telefono] hay un peatón cerca para probar man
+- ✓ [telefono] con los botones: puñete, patada y patada tumban al rival golpes 3, combos 1, tumbados 1
+- ✓ [telefono] «Cubrir»: mientras lo aprietas, sube la guardia botón en 136,590
+- ✓ [telefono] al soltarlo, la baja 
+- ✓ [telefono] cuadros por segundo (informativo, sin GPU) 1.3
+- ✓ [telefono] sin errores en la consola 

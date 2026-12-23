@@ -1,0 +1,278 @@
+[
+ {
+  "size": "computadora",
+  "name": "la pantalla de controles tiene la sección de pelea",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "el juego trae los golpes",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "hay un sitio despejado cerca (sin paredes ni carros) para la pelea de prueba",
+  "ok": true,
+  "extra": "a 12 m"
+ },
+ {
+  "size": "computadora",
+  "name": "hay un peatón cerca para probar",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "U: sale un puñete y le pega al que está delante",
+  "ok": true,
+  "extra": "golpes 1, al rival le quedan 2 de 3"
+ },
+ {
+  "size": "computadora",
+  "name": "un puñete suelto no lo tumba",
+  "ok": true,
+  "extra": "hit"
+ },
+ {
+  "size": "computadora",
+  "name": "Z también da puñetes; tres golpes sueltos (sin combo) y al tercero cae",
+  "ok": true,
+  "extra": "golpes 3, tumbados 1, combos 0"
+ },
+ {
+  "size": "computadora",
+  "name": "a los pocos segundos se levanta",
+  "ok": true,
+  "extra": "3 de 3"
+ },
+ {
+  "size": "computadora",
+  "name": "y se va asustado",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "U U U: salen los tres golpes en orden",
+  "ok": true,
+  "extra": "punchR, punchL, hookR"
+ },
+ {
+  "size": "computadora",
+  "name": "U U U: los tres conectan",
+  "ok": true,
+  "extra": "3 de 3"
+ },
+ {
+  "size": "computadora",
+  "name": "U U U: cuenta como combo y lo tumba",
+  "ok": true,
+  "extra": "combos 1, tumbados 1, se pasaron 0"
+ },
+ {
+  "size": "computadora",
+  "name": "avisa el combo en pantalla",
+  "ok": true,
+  "extra": "«Combo: derecha, izquierda y gancho»"
+ },
+ {
+  "size": "computadora",
+  "name": "U I I: salen los tres golpes en orden",
+  "ok": true,
+  "extra": "punchR, kickLow, kickHigh"
+ },
+ {
+  "size": "computadora",
+  "name": "U I I: los tres conectan",
+  "ok": true,
+  "extra": "3 de 3"
+ },
+ {
+  "size": "computadora",
+  "name": "U I I: cuenta como combo y lo tumba",
+  "ok": true,
+  "extra": "combos 1, tumbados 1, se pasaron 0"
+ },
+ {
+  "size": "computadora",
+  "name": "I I I: salen los tres golpes en orden",
+  "ok": true,
+  "extra": "kickLow, kickFront, kickHigh"
+ },
+ {
+  "size": "computadora",
+  "name": "I I I: los tres conectan",
+  "ok": true,
+  "extra": "3 de 3"
+ },
+ {
+  "size": "computadora",
+  "name": "I I I: cuenta como combo y lo tumba",
+  "ok": true,
+  "extra": "combos 1, tumbados 1, se pasaron 0"
+ },
+ {
+  "size": "computadora",
+  "name": "sin carro al lado, Espacio salta (con un carro al lado sube al carro)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "Espacio y patada en el aire: sale la patada con salto",
+  "ok": true,
+  "extra": "jumpKick"
+ },
+ {
+  "size": "computadora",
+  "name": "la patada con salto tumba de una",
+  "ok": true,
+  "extra": "golpes 1, se pasaron 0"
+ },
+ {
+  "size": "computadora",
+  "name": "un valiente, tras el primer golpe, se cuadra a pelear",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "Y: mientras la aprietas se cubre y para los golpes",
+  "ok": true,
+  "extra": "parados 2"
+ },
+ {
+  "size": "computadora",
+  "name": "cubierto no le hacen daño",
+  "ok": true,
+  "extra": "aguante 5.0 de 5"
+ },
+ {
+  "size": "computadora",
+  "name": "sin cubrirse, le pegan",
+  "ok": true,
+  "extra": "golpes recibidos 2"
+ },
+ {
+  "size": "computadora",
+  "name": "con el aguante en cero lo tumban, y se levanta entero",
+  "ok": true,
+  "extra": "caídas 1, aguante 5 de 5, pasos 5 de 5"
+ },
+ {
+  "size": "computadora",
+  "name": "alerta de la policía tras los golpes (informativo: solo sube si hay policía cerca)",
+  "ok": true,
+  "extra": "nivel 3"
+ },
+ {
+  "size": "computadora",
+  "name": "vista baja: tamaños reales",
+  "ok": true,
+  "extra": "k=0.64 S=0.98"
+ },
+ {
+  "size": "computadora",
+  "name": "vista baja: el combo U I I conecta y lo tumba",
+  "ok": true,
+  "extra": "golpes 3, tumbados 1"
+ },
+ {
+  "size": "computadora",
+  "name": "la ayuda de teclas a pie nombra puñete, patada y cubrirse",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "carro más cercano (informativo)",
+  "ok": true,
+  "extra": "ninguno"
+ },
+ {
+  "size": "computadora",
+  "name": "después de pelear camina normal",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "cuadros por segundo (informativo, sin GPU)",
+  "ok": true,
+  "extra": "1.0"
+ },
+ {
+  "size": "computadora",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "la pantalla de controles tiene la sección de pelea",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "el juego trae los golpes",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "hay un sitio despejado cerca (sin paredes ni carros) para la pelea de prueba",
+  "ok": true,
+  "extra": "a 12 m"
+ },
+ {
+  "size": "telefono",
+  "name": "a pie se ven los botones «Puñete», «Patada» y «Cubrir», dentro de la pantalla",
+  "ok": true,
+  "extra": "true true true"
+ },
+ {
+  "size": "telefono",
+  "name": "los botones no se pisan entre ellos",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "hay un peatón cerca para probar",
+  "ok": true,
+  "extra": "man"
+ },
+ {
+  "size": "telefono",
+  "name": "con los botones: puñete, patada y patada tumban al rival",
+  "ok": true,
+  "extra": "golpes 3, combos 1, tumbados 1"
+ },
+ {
+  "size": "telefono",
+  "name": "«Cubrir»: mientras lo aprietas, sube la guardia",
+  "ok": true,
+  "extra": "botón en 136,590"
+ },
+ {
+  "size": "telefono",
+  "name": "al soltarlo, la baja",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "cuadros por segundo (informativo, sin GPU)",
+  "ok": true,
+  "extra": "1.3"
+ },
+ {
+  "size": "telefono",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
