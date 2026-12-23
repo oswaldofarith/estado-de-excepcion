@@ -4,6 +4,8 @@ name: Deepal siempre a mano (prueba)
 # Las capturas quedan en la rama «capturas-deepal».
 on:
   workflow_dispatch:
+  push:
+    branches: [deepal-siempre]
 
 permissions:
   contents: write
