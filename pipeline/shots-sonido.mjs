@@ -110,11 +110,14 @@ async function run(size, phone) {
 
   // ---------- 2. pasos y nivel a pie ----------
   if (!phone) {
+    // con WebGL por software el juego avanza lento: se camina hasta haber avanzado 8 metros, tarde lo que tarde
+    await page.evaluate(() => { const p = window.__gye.player; window.__p0 = { x: p.pos.x, z: p.pos.z }; });
     await page.keyboard.down('KeyW');
-    await page.waitForTimeout(5000);
+    await waitFor(page, () => { const p = window.__gye.player; return Math.hypot(p.pos.x - window.__p0.x, p.pos.z - window.__p0.z) > 8; }, 120000);
     await page.keyboard.up('KeyW');
     c = await cnt(page);
-    check(size, 'caminando suenan los pasos', c.step >= 2, `${c.step} pasos en 5 s`);
+    const far = await page.evaluate(() => { const p = window.__gye.player; return +Math.hypot(p.pos.x - window.__p0.x, p.pos.z - window.__p0.z).toFixed(1); });
+    check(size, 'caminando suenan los pasos', c.step >= 2 && c.step <= 8, `${c.step} pasos en ${far} m`);
   }
   let l = await level(page, 6);
   check(size, 'a pie: se oye y no se satura', levelOk(l), lv(l));
@@ -178,11 +181,13 @@ async function run(size, phone) {
 
   // ---------- 5. apagar y encender ----------
   if (phone) await page.tap('#btn-sound'); else await page.keyboard.press('KeyN');
-  await page.waitForTimeout(700);
+  await waitFor(page, () => window.__gye.sound.muted, 20000);
+  await page.waitForTimeout(900);
   s = await snd(page);
   check(size, `${phone ? 'el botón 🔊' : 'N'} apaga todo`, s.muted && s.master < 0.01, `salida ${s.master}`);
   if (phone) await page.tap('#btn-sound'); else await page.keyboard.press('KeyN');
-  await page.waitForTimeout(700);
+  await waitFor(page, () => !window.__gye.sound.muted, 20000);
+  await page.waitForTimeout(900);
   s = await snd(page);
   check(size, 'y lo devuelve al volumen que estaba', !s.muted && Math.abs(s.master - 0.8) < 0.03, `salida ${s.master}`);
 
@@ -203,9 +208,21 @@ async function run(size, phone) {
   note(size, 'sonidos de ambiente que alcanzaron a sonar', JSON.stringify(s.count));
   check(size, 'los sonidos cortos no se amontonan', s.live < 40, `${s.live} sonando`);
 
-  // ---------- 6. con lluvia ----------
+  check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+// ---------- 6. con lluvia (partida nueva, a pie) ----------
+async function rainRun(size, phone) {
+  const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  let s, c, l;
   await start(page, '?hora=17&lluvia=si', phone);
   await page.waitForTimeout(3000);
+  check(size, 'con lluvia: empieza a pie', await page.evaluate(() => !window.__gye.player.vehicle));
   s = await snd(page);
   const rain = await page.evaluate(() => +window.__gye.lluvia.rain.toFixed(2));
   check(size, 'con aguacero suena la lluvia', rain > 0.5 && s.hiss > 0.08 && s.low > 0.03, `lluvia ${rain} · siseo ${s.hiss} · fondo ${s.low}`);
@@ -213,19 +230,22 @@ async function run(size, phone) {
   l = await level(page, 5);
   check(size, 'a pie con aguacero: se oye y no se satura', levelOk(l), lv(l));
   check(size, 'sube al carro con lluvia', await enterCar(page, phone));
-  await page.waitForTimeout(5000);
+  await waitFor(page, () => window.__cnt.wiper >= 1, 90000);
+  await page.waitForTimeout(1500);
   s = await snd(page); c = await cnt(page);
-  check(size, 'en el carro suena la lluvia en el techo y las plumas', s.roof > 0.2 && c.wiper >= 1, `techo ${s.roof} · plumas ${c.wiper}`);
+  check(size, 'en el carro suena la lluvia en el techo y las plumas', s.roof > 0.08 && c.wiper >= 1, `techo ${s.roof} · plumas ${c.wiper}`);
   l = await level(page, 6);
-  check(size, 'en el carro con aguacero y radio: no se satura', levelOk(l), lv(l));
+  check(size, 'en el carro con aguacero y radio: no se satura ni tapa la radio', levelOk(l) && l.rms < 0.09, lv(l));
   await shot(page, `${out}/${size}-lluvia-carro.png`);
 
-  check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
+  check(size, 'con lluvia: sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
 
 await run('pc', false);
+await rainRun('pc', false);
 await run('tel', true);
+await rainRun('tel', true);
 fs.writeFileSync(`${out}/resumen.json`, JSON.stringify({ fails, results }, null, 2));
 fs.writeFileSync(`${out}/resumen.txt`, results.map((r) => `${r.info ? 'nota ' : r.ok ? 'ok   ' : 'FALLA'} [${r.size}] ${r.name} ${r.extra}`).join('\n') + `\n\n${fails ? fails + ' fallas' : 'todo bien'}\n`);
 await browser.close();

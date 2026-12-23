@@ -434,7 +434,7 @@ export class CityAudio {
       if (sp > 4) this.wasFast = true;
       else if (sp < 0.6 && this.wasFast) { this.wasFast = false; if (big && !dead) this.airBrake(0.07); }
       // lluvia sobre el techo y las plumas
-      S(this.roof.g.gain, rain * 0.5, 0.4);
+      S(this.roof.g.gain, rain * 0.14, 0.4);
       if (rain > 0.12 && !dead) {
         this.wiperT -= dt;
         if (this.wiperT <= 0) { this.wiperT = rain > 0.6 ? 0.95 : 1.5; this.wiper(); }
@@ -502,10 +502,10 @@ export class CityAudio {
     S(this.river.f.frequency, 500 + w * 500, 0.3);
 
     // ---- lluvia: siseo, fondo grave del aguacero y gotas que caen cerca ----
-    S(this.rainHiss.g.gain, rain * 0.2, 0.4);
+    S(this.rainHiss.g.gain, rain * 0.16, 0.4);
     S(this.rainHiss.f.frequency, 2000 + rain * 900, 0.5);
-    S(this.rainLow.g.gain, clamp((rain - 0.35) / 0.65, 0, 1) * 0.16, 0.5);
-    S(this.rainDrops.g.gain, rain * (vehicle ? 0.05 : 0.22), 0.4);
+    S(this.rainLow.g.gain, clamp((rain - 0.35) / 0.65, 0, 1) * 0.13, 0.5);
+    S(this.rainDrops.g.gain, rain * (vehicle ? 0.04 : 0.17), 0.4);
 
     // ---- la calle según la zona: rumor, pitos, gente, animales, el cielo (ambiente.js) ----
     this.ambiente.update(dt, env);

@@ -145,7 +145,7 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   const v = car({ absSpeed: 14, throttle: 0.5 });
   let wipers = 0; const w0 = a.wiper.bind(a); a.wiper = () => { wipers++; w0(); };
   run(a, 30, { ...base, rain: 1, wet: 1, vehicle: v });
-  if (!(a.roof.g.gain.last > 0.3)) fail('en el carro no suena la lluvia en el techo');
+  if (!(a.roof.g.gain.last > 0.08)) fail('en el carro no suena la lluvia en el techo');
   if (!(a.spray.g.gain.last > 0.02)) fail('en calle mojada no suenan las llantas en el agua');
   if (!(wipers > 20 && wipers < 40)) fail(`plumas: ${wipers} pasadas en 30 s de aguacero`);
   if (!(a.cabin.frequency.last < 3000 && a.amb.gain.last < 0.8)) fail('dentro del carro la calle debería oírse apagada');
