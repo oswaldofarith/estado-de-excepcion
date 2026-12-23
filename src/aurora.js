@@ -84,6 +84,15 @@ export class Aurora {
         return this.pack(g, b, null);
       });
     }
+    // la casa de la foto (su solar trae el retiro negativo): sin tiendita, rótulos, postes ni vendedores encima
+    for (let i = 0; i + 5 < BL.length; i += 6) if (BL[i + 5] < 0) {
+      const [ax, az, bx, bz, Ds] = BL.slice(i, i + 5), L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+      const sg = Ds < 0 ? -1 : 1, nx = -uz * sg, nz = ux * sg, D = Math.abs(Ds), skip0 = w.barrioSkip;
+      w.barrioSkip = (x, z) => {
+        const u = (x - ax) * ux + (z - az) * uz, v = (x - ax) * nx + (z - az) * nz;
+        return (u > -1 && u < L + 1 && v > -2 && v < D + 1) || (skip0 ? skip0(x, z) : false);
+      };
+    }
     // la casa de la foto frente al club (modelo 4): ?en=casabolonia cae en la calle, delante de ella
     for (let i = 0; i + 7 < (R.fach || []).length; i += 8) if (R.fach[i + 6] === 4) {
       const F = R.fach, W = Math.hypot(F[i + 2] - F[i], F[i + 3] - F[i + 1]), sg = F[i + 4] < 0 ? -1 : 1;
