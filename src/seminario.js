@@ -35,7 +35,7 @@ const ring = (F, pts) => pts.map(([u, v]) => wpt(F, u, v)).flat();
 const TRANSEPT = [[-28.3, 42.5], [27.8, 42.5], [35, 50.5], [34.9, 61.5], [27.7, 69.2], [-28.3, 69.3], [-35.9, 61.6], [-35.9, 50.5]];
 const CHOIR = [[-13.9, 69], [13.5, 69], [13.4, 82], [5, 91.7], [-5.1, 91.7], [-13.9, 82]];
 // la verja va por dentro de la vereda (el área de OSM llega hasta la calle)
-const PARK = { u0: -37.4, u1: 41.6, v0: -37.7, v1: 36.5 };
+export const PARK = { u0: -35.8, u1: 40.6, v0: -37.7, v1: 36.5 };
 const MON = [2.5, 0.5];
 const POND = [-19, -18];
 const JAB = [30.1, -21.7];
@@ -48,7 +48,10 @@ const PATHS = [
   [[1.6, -2.7], [4.75, -37.7]],
   [[3.5, 12], [3.5, 36.5]],
 ];
-const GATE = { w: 1.3, e: 2.0, s: 4.7, n: 3.5 };
+// dónde queda la puerta de cada lado (v en los lados oeste y este, u en el sur y el norte); cada una tiene 4,6 m entre
+// los ejes de sus pilares (3,8 m libres). parquesreja.js hace sólida la verja y deja pasar por estas puertas.
+export const GATE = { w: 1.3, e: 2.0, s: 4.7, n: 3.5 };
+export const GATE_HALF = 2.3;
 // puntos a lo largo de un camino, cada "step" metros: [u, v, du, dv] (du, dv = dirección del camino)
 function along(path, step, from = 0, to = Infinity) {
   const out = []; let acc = 0, next = from;
@@ -459,7 +462,7 @@ export class Seminario {
     }
 
     // --- la verja: zócalo de piedra, barrotes de hierro con puntas doradas, pilares con farol en las puertas y esquinas ---
-    const step = low ? 1.6 : 1.0, gate = 2.3;
+    const step = low ? 1.6 : 1.0, gate = GATE_HALF;
     const lamps = [];
     const sides = [
       { a: [K.u0 + 0.3, K.v0 + 0.3], c: [K.u0 + 0.3, K.v1 - 0.3], gate: GATE.w, ax: 'v' },

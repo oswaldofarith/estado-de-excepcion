@@ -35,6 +35,7 @@ import { Multicomercio } from './multicomercio.js';
 import { SanAgustin } from './sanagustin.js';
 import { Centenario } from './centenario.js';
 import { CentenarioReja } from './centenarioreja.js';
+import { ParquesReja } from './parquesreja.js';
 import { Seminario } from './seminario.js';
 import { Aurora } from './aurora.js';
 import { LaJoya } from './lajoya.js';
@@ -352,6 +353,8 @@ export class North {
     this.centenarioReja = new CentenarioReja(this);
     // la Catedral, el Parque Seminario con el monumento a Bolívar y el Unipark Hotel (seminario.js)
     this.seminario = new Seminario(this, { sign, put, ccw });
+    // las rejas de los parques Seminario, La Victoria, Chile y España, con una entrada al centro de cada lado (parquesreja.js)
+    this.parquesReja = new ParquesReja(this);
     // La Aurora (Daule): Villa Italia y La Rioja con todas sus etapas, sus muros, portadas y garitas (aurora.js)
     this.aurora = new Aurora(this, { sign, put, ccw });
     // La Joya y Villa del Rey con sus etapas, Bali, El Condado, Plaza Madeira, Vicrieel, el colegio Torremar, el

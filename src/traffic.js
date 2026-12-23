@@ -436,7 +436,8 @@ export class Traffic {
       }
       if (ig.speed > 0) {
         const nx = ig.pos.x + Math.cos(ig.heading) * ig.speed * dt, nz = ig.pos.z + Math.sin(ig.heading) * ig.speed * dt;
-        if (!this.world.blocked(nx, nz)) { ig.pos.x = nx; ig.pos.z = nz; } else ig.heading += 2;
+        // no salen del parque por la verja (parquesreja.js), solo por sus puertas
+        if (!this.world.blocked(nx, nz) && !(this.world.walkCut && this.world.walkCut(ig.pos.x, ig.pos.z, nx, nz))) { ig.pos.x = nx; ig.pos.z = nz; } else ig.heading += 2;
         if (od >= 5) ig.speed = Math.max(0, ig.speed - dt * 0.3);
       }
       ig.mesh.position.set(ig.pos.x, 0.05, ig.pos.z);

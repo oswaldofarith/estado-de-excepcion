@@ -1,0 +1,80 @@
+name: Rejas de los parques Seminario, La Victoria, Chile y España (prueba)
+
+# Prueba de parquesreja.js (las rejas de los cuatro parques, con sus entradas laterales): las pruebas rápidas en Node y
+# luego Chromium sin pantalla (computadora y teléfono, de día y de noche). Al final toma las mismas vistas con el juego
+# de la rama main (sin las rejas) para comparar. Las capturas y el resumen quedan en la rama «capturas-parquesreja».
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Dirección del juego publicado (vacío: la compilación local)'
+        required: false
+        default: ''
+  push:
+    branches: [parques-rejas]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: parquesreja-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba rápida de las rejas de los cuatro parques
+        run: node pipeline/smoke-parquesreja.mjs
+      - name: Prueba rápida del Parque Seminario (su verja se movió medio paso)
+        run: node pipeline/smoke-seminario.mjs
+      - name: Pruebas rápidas de las otras rejas (Centenario y Malecón 2000)
+        run: |
+          node pipeline/smoke-centenarioreja.mjs
+          node pipeline/smoke-malecon.mjs
+      - name: Otras pruebas rápidas que tocan lo mismo (lugares, vida de la ciudad, Metrovía, árboles, calles)
+        run: |
+          mkdir -p capturas
+          for t in smoke smoke-life smoke-metro smoke-trees smoke-streets smoke-monumentos smoke-centenario; do
+            if [ -f pipeline/$t.mjs ]; then
+              if node pipeline/$t.mjs > /tmp/$t.log 2>&1; then echo "ok $t" >> capturas/otras-pruebas.txt; else echo "FALLA $t" >> capturas/otras-pruebas.txt; tail -15 /tmp/$t.log >> capturas/otras-pruebas.txt; fi
+            fi
+          done
+          cat capturas/otras-pruebas.txt
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Las rejas de los parques en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE="${{ inputs.base }}" node pipeline/shots-parquesreja.mjs capturas
+      - name: Las mismas vistas sin las rejas (rama main), para comparar
+        if: always() && inputs.base == ''
+        run: |
+          [ -f capturas/vistas.json ] || exit 0
+          git fetch --depth 1 origin main
+          git worktree add /tmp/antes FETCH_HEAD
+          ln -s "$GITHUB_WORKSPACE/node_modules" /tmp/antes/node_modules
+          (cd /tmp/antes && npm run build && (npx vite preview --port 4174 --strictPort &) && sleep 3)
+          mkdir -p capturas/antes
+          BASE=http://localhost:4174/ ANTES=capturas/vistas.json node pipeline/shots-parquesreja.mjs capturas/antes
+      - name: Guardar capturas en la rama capturas-parquesreja
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-parquesreja
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-parquesreja

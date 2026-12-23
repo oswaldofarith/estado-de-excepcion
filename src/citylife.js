@@ -604,6 +604,22 @@ export class CityLife {
     return null;
   }
 
+  // De un lado al otro de la reja de un parque (parquesreja.js deja sus entradas en world.rejaPuertas): el camino por
+  // la entrada que menos rodeo dé, [afuera de la entrada, adentro, destino] o al revés; null si ninguna sirve.
+  porPuerta(pos, q) {
+    const cut = this.world.walkCut, G = this.world.rejaPuertas;
+    if (!G || !cut) return null;
+    let best = null, bd = 260;
+    for (const g of G) {
+      const d = Math.hypot(g.x - pos.x, g.z - pos.z) + Math.hypot(g.x - q.x, g.z - q.z);
+      if (d >= bd) continue;
+      const k = rand(-1, 1) * Math.max(0, g.w / 2 - 1.2), x = g.x - g.oz * k, z = g.z + g.ox * k;
+      const a = { x: x + g.ox * 1.6, z: z + g.oz * 1.6 }, b = { x: x - g.ox * 1.6, z: z - g.oz * 1.6 };
+      for (const [p1, p2] of [[a, b], [b, a]]) if (!cut(pos.x, pos.z, p1.x, p1.z) && !cut(p2.x, p2.z, q.x, q.z)) { best = [p1, p2, q]; bd = d; break; }
+    }
+    return best;
+  }
+
   // puebla un parque o plaza cuando entra al radio (todavía lejos de la cámara)
   populate(a, dens) {
     const b = this.info(a);
@@ -654,15 +670,20 @@ export class CityLife {
           if ((p.idle -= dt) <= 0) {
             // los niños corretean cerca de donde están; los demás pasean por todo el parque
             const q = p.mode === 'kid' ? { x: p.home.x + rand(-7, 7), z: p.home.z + rand(-7, 7) } : this.randomIn(p.a, 6);
-            if (q && inside(p.a.p, q.x, q.z) && !this.world.blocked(q.x, q.z, 0.5) && !(this.world.walkCut && this.world.walkCut(p.pos.x, p.pos.z, q.x, q.z))) p.target = q;
-            else p.idle = rand(0.5, 2);
+            if (q && inside(p.a.p, q.x, q.z) && !this.world.blocked(q.x, q.z, 0.5)) {
+              // si en medio hay una reja, los paseantes dan la vuelta por una de sus entradas (los niños se quedan de su lado)
+              const r = !(this.world.walkCut && this.world.walkCut(p.pos.x, p.pos.z, q.x, q.z)) ? [q] : p.mode === 'kid' ? null : this.porPuerta(p.pos, q);
+              if (r) { p.target = r.shift(); p.ruta = r; }
+            }
+            if (!p.target) p.idle = rand(0.5, 2);
           }
         } else {
           const dx = p.target.x - p.pos.x, dz = p.target.z - p.pos.z, d = Math.hypot(dx, dz);
-          if (d < 0.4) { p.target = null; p.idle = p.mode === 'kid' ? rand(0.2, 1.5) : rand(1.5, 6); }
+          if (d < 0.4 && p.ruta && p.ruta.length) p.target = p.ruta.shift();
+          else if (d < 0.4) { p.target = null; p.idle = p.mode === 'kid' ? rand(0.2, 1.5) : rand(1.5, 6); }
           else {
             const nx = p.pos.x + (dx / d) * p.speed * dt, nz = p.pos.z + (dz / d) * p.speed * dt;
-            if (this.world.blocked(nx, nz, 0.3)) { p.target = null; p.idle = 0.5; }
+            if (this.world.blocked(nx, nz, 0.3)) { p.target = null; p.ruta = null; p.idle = 0.5; }
             else { p.pos.x = nx; p.pos.z = nz; moving = p.speed; }
             p.heading += angDiff(p.heading, Math.atan2(dz, dx)) * Math.min(1, dt * 7);
           }
