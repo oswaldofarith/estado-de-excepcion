@@ -1,0 +1,2156 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=plazabatan existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma plazabatan",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en plazabatan",
+  "ok": true,
+  "extra": "Plaza Batán, a 97 m, altura 0.2"
+ },
+ {
+  "size": "pc",
+  "name": "?en=batantown existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma batantown",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en batantown",
+  "ok": true,
+  "extra": "Batán Town Center, a 36 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiomenor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma colegiomenor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en colegiomenor",
+  "ok": true,
+  "extra": "Colegio Menor Samborondón, a 60 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=buijo existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma buijo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en buijo",
+  "ok": true,
+  "extra": "Buijo City Center, a 33 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=riocentroplaza existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma riocentroplaza",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en riocentroplaza",
+  "ok": true,
+  "extra": "Riocentro Plaza, a 44 m, altura 0.2"
+ },
+ {
+  "size": "pc",
+  "name": "?en=santuario existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma santuario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en santuario",
+  "ok": true,
+  "extra": "Santuario de Schoenstatt (Samborondón), a 10 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=entradaschoenstatt existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma entradaschoenstatt",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en entradaschoenstatt",
+  "ok": true,
+  "extra": "Entrada al santuario de Schoenstatt, a 6 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=bicentenario existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma bicentenario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en bicentenario",
+  "ok": true,
+  "extra": "Parque Bicentenario de Samborondón, a 16 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=parquemagno existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma parquemagno",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en parquemagno",
+  "ok": true,
+  "extra": "Jardines de Parque Magno, a 160 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazaceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma plazaceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en plazaceleste",
+  "ok": true,
+  "extra": "Plaza Celeste, a 31 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=piazzaceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma piazzaceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en piazzaceleste",
+  "ok": true,
+  "extra": "La Piazza Ciudad Celeste, a 32 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazamia existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma plazamia",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en plazamia",
+  "ok": true,
+  "extra": "Plaza Mía, a 28 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma humboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en humboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma canchahumboldt",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en canchahumboldt",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 314 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=portoceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma portoceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en portoceleste",
+  "ok": true,
+  "extra": "Porto Celeste, a 25 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=estribor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma estribor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en estribor",
+  "ok": true,
+  "extra": "Estribor, a 286 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=clubbabor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma clubbabor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en clubbabor",
+  "ok": true,
+  "extra": "Club de Babor (Isla Celeste), a 20 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=islaceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma islaceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en islaceleste",
+  "ok": true,
+  "extra": "Isla Celeste, a 231 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=areasocialestribor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma areasocialestribor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en areasocialestribor",
+  "ok": true,
+  "extra": "Área Social de Estribor, a 30 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=parqueoasis existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma parqueoasis",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en parqueoasis",
+  "ok": true,
+  "extra": "Parque Oasis (Estribor), a 19 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "?en=casaoasis existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma casaoasis",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en casaoasis",
+  "ok": true,
+  "extra": "La casa junto al Parque Oasis (Estribor), a 25 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=areaverdeestribor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma areaverdeestribor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en areaverdeestribor",
+  "ok": true,
+  "extra": "Área verde de Estribor, a 29 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (swiftshader)",
+  "ok": true,
+  "extra": "2.7"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazabatan existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazabatan el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 35 m del lugar (1289, -13104)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazabatan el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=batantown existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=batantown el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 23 m del lugar (1496, -13041)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=batantown el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiomenor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiomenor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 29 m del lugar (1889, -12905)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiomenor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=buijo existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=buijo el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 48 m del lugar (2594, -12823)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=buijo el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=riocentroplaza existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=riocentroplaza el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (2896, -12871)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=riocentroplaza el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=hipermarket existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=hipermarket el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (2896, -12871)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=hipermarket el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=santuario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=santuario el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 18 m del lugar (3875, -12776)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=santuario el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=schoenstatt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=schoenstatt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 18 m del lugar (3875, -12776)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=schoenstatt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=entradaschoenstatt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=entradaschoenstatt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (3990, -12970)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=entradaschoenstatt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=bicentenario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=bicentenario el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 19 m del lugar (3013, -13095)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=bicentenario el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=parquemagno existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=parquemagno el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 28 m del lugar (3118, -12938)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=parquemagno el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 22 m del lugar (3460, -12806)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=piazzaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=piazzaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 39 m del lugar (3981, -12993)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=piazzaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazamia existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazamia el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 26 m del lugar (4793, -13300)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=plazamia el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=kinderhumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=kinderhumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 37 m del lugar (5161, -13024)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=kinderhumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 51 m del lugar (5632, -13010)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=portoceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=portoceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 24 m del lugar (5181, -12902)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=portoceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=estribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=estribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4987, -12442)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=estribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=clubbabor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=clubbabor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 44 m del lugar (5271, -12473)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=clubbabor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=islaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=islaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 44 m del lugar (5271, -12473)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=islaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=areasocialestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=areasocialestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4849, -12564)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=areasocialestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=piscinaestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=piscinaestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4849, -12564)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=piscinaestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=parqueoasis existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=parqueoasis el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 46 m del lugar (4802, -12336)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=parqueoasis el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=oasisestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=oasisestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 46 m del lugar (4802, -12336)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=oasisestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=casaoasis existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=casaoasis el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 60 m del lugar (4861, -12329)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=casaoasis el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=areaverdeestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=areaverdeestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4819, -12688)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=areaverdeestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitababor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitababor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (5116, -12403)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitababor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitalacostanera existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitalacostanera el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 27 m del lugar (5515, -13663)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitalacostanera el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitalaestela existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitalaestela el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (3624, -12945)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=garitalaestela el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=laestelaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=laestelaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (3624, -12945)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=laestelaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=viasamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=viasamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 75 m del lugar (1055, -10752)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=viasamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=elbatan existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=elbatan el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 22 m del lugar (1058, -12981)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=elbatan el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=ciudadceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=ciudadceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (2958, -12908)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=ciudadceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=tercerredondel existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=tercerredondel el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 31 m del lugar (4620, -13236)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=tercerredondel el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores al cargar cada ?en=",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazabatan existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma plazabatan",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en plazabatan",
+  "ok": true,
+  "extra": "Plaza Batán, a 97 m, altura 0.2"
+ },
+ {
+  "size": "tel",
+  "name": "?en=batantown existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma batantown",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en batantown",
+  "ok": true,
+  "extra": "Batán Town Center, a 36 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiomenor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma colegiomenor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en colegiomenor",
+  "ok": true,
+  "extra": "Colegio Menor Samborondón, a 60 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=buijo existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma buijo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en buijo",
+  "ok": true,
+  "extra": "Buijo City Center, a 33 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=riocentroplaza existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma riocentroplaza",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en riocentroplaza",
+  "ok": true,
+  "extra": "Riocentro Plaza, a 44 m, altura 0.2"
+ },
+ {
+  "size": "tel",
+  "name": "?en=santuario existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma santuario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en santuario",
+  "ok": true,
+  "extra": "Santuario de Schoenstatt (Samborondón), a 10 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=entradaschoenstatt existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma entradaschoenstatt",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en entradaschoenstatt",
+  "ok": true,
+  "extra": "Entrada al santuario de Schoenstatt, a 6 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=bicentenario existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma bicentenario",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en bicentenario",
+  "ok": true,
+  "extra": "Parque Bicentenario de Samborondón, a 16 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=parquemagno existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma parquemagno",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en parquemagno",
+  "ok": true,
+  "extra": "Jardines de Parque Magno, a 160 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazaceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma plazaceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en plazaceleste",
+  "ok": true,
+  "extra": "Plaza Celeste, a 31 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=piazzaceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma piazzaceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en piazzaceleste",
+  "ok": true,
+  "extra": "La Piazza Ciudad Celeste, a 32 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazamia existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma plazamia",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en plazamia",
+  "ok": true,
+  "extra": "Plaza Mía, a 28 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma humboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en humboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma canchahumboldt",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en canchahumboldt",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 314 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=portoceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma portoceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en portoceleste",
+  "ok": true,
+  "extra": "Porto Celeste, a 25 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=estribor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma estribor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en estribor",
+  "ok": true,
+  "extra": "Estribor, a 286 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=clubbabor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma clubbabor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en clubbabor",
+  "ok": true,
+  "extra": "Club de Babor (Isla Celeste), a 20 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=islaceleste existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma islaceleste",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en islaceleste",
+  "ok": true,
+  "extra": "Isla Celeste, a 231 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=areasocialestribor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma areasocialestribor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en areasocialestribor",
+  "ok": true,
+  "extra": "Área Social de Estribor, a 30 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=parqueoasis existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma parqueoasis",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en parqueoasis",
+  "ok": true,
+  "extra": "Parque Oasis (Estribor), a 19 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "?en=casaoasis existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma casaoasis",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en casaoasis",
+  "ok": true,
+  "extra": "La casa junto al Parque Oasis (Estribor), a 25 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=areaverdeestribor existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma areaverdeestribor",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en areaverdeestribor",
+  "ok": true,
+  "extra": "Área verde de Estribor, a 29 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazabatan existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazabatan el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 35 m del lugar (1289, -13104)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazabatan el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=batantown existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=batantown el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 23 m del lugar (1496, -13041)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=batantown el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiomenor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiomenor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 29 m del lugar (1889, -12905)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiomenor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=buijo existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=buijo el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 48 m del lugar (2594, -12823)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=buijo el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=riocentroplaza existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=riocentroplaza el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (2896, -12871)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=riocentroplaza el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=hipermarket existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=hipermarket el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (2896, -12871)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=hipermarket el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=santuario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=santuario el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 18 m del lugar (3875, -12776)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=santuario el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=schoenstatt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=schoenstatt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 18 m del lugar (3875, -12776)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=schoenstatt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=entradaschoenstatt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=entradaschoenstatt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (3990, -12970)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=entradaschoenstatt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=bicentenario existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=bicentenario el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 19 m del lugar (3013, -13095)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=bicentenario el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=parquemagno existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=parquemagno el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 28 m del lugar (3118, -12938)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=parquemagno el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 22 m del lugar (3460, -12806)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=piazzaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=piazzaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 39 m del lugar (3981, -12993)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=piazzaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazamia existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazamia el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 26 m del lugar (4793, -13300)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=plazamia el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=kinderhumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=kinderhumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 37 m del lugar (5161, -13024)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=kinderhumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 51 m del lugar (5632, -13010)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=portoceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=portoceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 24 m del lugar (5181, -12902)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=portoceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=estribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=estribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4987, -12442)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=estribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=clubbabor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=clubbabor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 44 m del lugar (5271, -12473)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=clubbabor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=islaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=islaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 44 m del lugar (5271, -12473)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=islaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=areasocialestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=areasocialestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4849, -12564)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=areasocialestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=piscinaestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=piscinaestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4849, -12564)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=piscinaestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=parqueoasis existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=parqueoasis el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 46 m del lugar (4802, -12336)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=parqueoasis el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=oasisestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=oasisestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 46 m del lugar (4802, -12336)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=oasisestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=casaoasis existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=casaoasis el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 60 m del lugar (4861, -12329)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=casaoasis el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=areaverdeestribor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=areaverdeestribor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 38 m del lugar (4819, -12688)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=areaverdeestribor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitababor existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitababor el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (5116, -12403)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitababor el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitalacostanera existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitalacostanera el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 27 m del lugar (5515, -13663)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitalacostanera el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitalaestela existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitalaestela el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (3624, -12945)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=garitalaestela el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=laestelaceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=laestelaceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 36 m del lugar (3624, -12945)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=laestelaceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=viasamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=viasamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 75 m del lugar (1055, -10752)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=viasamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=elbatan existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=elbatan el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 22 m del lugar (1058, -12981)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=elbatan el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=ciudadceleste existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=ciudadceleste el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (2958, -12908)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=ciudadceleste el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=tercerredondel existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=tercerredondel el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 31 m del lugar (4620, -13236)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=tercerredondel el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores al cargar cada ?en=",
+  "ok": true,
+  "extra": ""
+ }
+]
