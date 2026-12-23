@@ -54,6 +54,7 @@ import { DuranNorte } from './duranorte.js';
 import { Recreo } from './recreo.js';
 import { Malecon2000 } from './malecon2000.js';
 import { delPortal } from './delportal.js';
+import { losArcos } from './losarcos.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -410,6 +411,9 @@ export class North {
     // el edificio Del Portal de La Puntilla, con el restobar y discoteca Sociedad Anónima en la azotea: luces de colores,
     // música y gente de fiesta de noche (delportal.js, discoteca.js). Al final, para no cambiar claves.
     delPortal(this, { sign, put, ccw });
+    // Los Arcos Plaza y Los Arcos Plaza 2, los dos edificios de oficinas al sur del Del Portal (losarcos.js). Al final,
+    // para no cambiar claves.
+    losArcos(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
