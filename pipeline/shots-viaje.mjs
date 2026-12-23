@@ -6,7 +6,8 @@
 //    también al centro del Estadio Modelo (pc) y a un punto en el río (teléfono): llega a tierra firme;
 // 3) con la policía buscándote no se puede: el mapa sigue abierto y lo explica;
 // 4) manejando el Deepal, llegas adentro de él (en la computadora, con el ratón);
-// 5) al recargar, «Continuar» te deja en el nuevo lugar con el carro al lado.
+// 5) al recargar, «Continuar» te deja en el nuevo lugar con el carro al lado;
+// 6) cada traslado muestra una de las cuatro imágenes de carga, entera, y nunca la misma dos veces seguidas.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-viaje.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -22,6 +23,27 @@ const check = (size, name, ok, extra = '') => {
 };
 const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
 const waitFor = async (page, fn, arg, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
+// la imagen de carga que se ve durante el traslado (espera a que esté bajada, hasta 4 s)
+async function carga(page) {
+  await waitFor(page, () => { const i = document.querySelector('#travel.carga .ride-img'); return !!i && i.complete && i.naturalWidth > 0; }, null, 4000);
+  return page.evaluate(() => {
+    const el = document.getElementById('travel'), i = el.querySelector('.ride-img');
+    if (!el.classList.contains('carga') || !i) return { on: false };
+    const r = i.getBoundingClientRect(), nw = i.naturalWidth, nh = i.naturalHeight;
+    // tamaño de la imagen dibujada con object-fit: contain
+    const k = nw ? Math.min(r.width / nw, r.height / nh) : 0;
+    return { on: !el.classList.contains('hidden'), src: (i.getAttribute('src') || '').replace(/^.*\//, ''), loaded: i.complete && nw > 0,
+      shown: { w: Math.round(nw * k), h: Math.round(nh * k) }, vw: innerWidth, vh: innerHeight };
+  });
+}
+const seen = [];
+function checkCarga(size, c) {
+  const n = (c.src || '').match(/^carga-([1-4])\.(webp|jpg)$/);
+  check(size, 'la pantalla de carga muestra una de las cuatro imágenes, bajada y entera', c.on && !!n && c.loaded && c.shown.w <= c.vw + 1 && c.shown.h <= c.vh + 1 && (c.shown.w >= c.vw - 2 || c.shown.h >= c.vh - 2),
+    c.on ? `${c.src} ${c.shown.w}×${c.shown.h} en ${c.vw}×${c.vh}` : 'no se ve');
+  if (seen.length) check(size, 'no repite la imagen del traslado anterior', c.src && c.src.replace(/\..*$/, '') !== seen[seen.length - 1], `${seen[seen.length - 1]} → ${c.src}`);
+  seen.push((c.src || '').replace(/\..*$/, ''));
+}
 const mapOpen = (page) => page.evaluate(() => !document.getElementById('map').classList.contains('hidden'));
 
 async function openMap(page, phone) {
@@ -63,6 +85,7 @@ const state = (page) => page.evaluate(() => {
 });
 
 async function run(size, viewport, phone) {
+  seen.length = 0; // cada contexto empieza sin partida guardada
   const opts = phone ? { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport };
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
@@ -93,6 +116,8 @@ async function run(size, viewport, phone) {
   if (phone) await page.tap('#map-go'); else await page.keyboard.press('KeyT');
   await page.waitForTimeout(150);
   await shot(page, `${out}/${size}-2-viajando.png`);
+  checkCarga(size, await carga(page));
+  await shot(page, `${out}/${size}-2b-imagen-de-carga.png`);
   const hour0 = await page.evaluate(() => window.__gye.daynight.hour);
   const t1 = await waitTrip(page, from);
   check(size, 'el viaje terminó', t1.ok, `${t1.secs.toFixed(0)} s`);
@@ -127,6 +152,7 @@ async function run(size, viewport, phone) {
     await centerOn(page, target.x, target.z);
     if (phone) { await page.touchscreen.tap(W / 2, H / 2); await page.waitForTimeout(300); await page.tap('#map-go'); }
     else { await page.keyboard.press('Enter'); await page.waitForTimeout(300); await page.keyboard.press('KeyT'); }
+    checkCarga(size, await carga(page));
     const tb = await waitTrip(page, from2);
     await page.waitForTimeout(2500);
     const sb = await state(page);
@@ -176,6 +202,8 @@ async function run(size, viewport, phone) {
   await centerOn(page, far.x, far.z);
   if (phone) { await page.touchscreen.tap(W / 2, H / 2); await page.waitForTimeout(300); await page.tap('#map-go'); }
   else { await page.mouse.click(W / 2, H / 2); await page.waitForTimeout(300); await page.click('#map-go'); }
+  checkCarga(size, await carga(page));
+  await shot(page, `${out}/${size}-4b-imagen-de-carga.png`);
   const t2 = await waitTrip(page, st.p);
   await page.waitForTimeout(3000);
   const st2 = await state(page);

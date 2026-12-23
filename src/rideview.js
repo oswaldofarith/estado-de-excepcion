@@ -14,8 +14,8 @@ const webp = (() => { try { const c = document.createElement('canvas'); return c
 
 let next = null; // la escena del próximo viaje, ya escogida y cargándose
 const cache = new Map();
-function load(pose, v) {
-  const url = src(pose, v, webp ? 'webp' : 'jpg');
+function load(pose, v) { return loadUrl(src(pose, v, webp ? 'webp' : 'jpg')); }
+function loadUrl(url) {
   if (!cache.has(url)) {
     const img = new Image();
     img.decoding = 'async';
@@ -41,4 +41,31 @@ export function showRide(el, kind) {
   const box = el.querySelector('.ride-text');
   return { pose, ready: it.ready, setText: (html) => { box.innerHTML = html; } };
 }
-export function hideRide(el) { el.classList.remove('ride'); }
+export function hideRide(el) { el.classList.remove('ride', 'carga'); }
+
+// La pantalla de carga al trasladarse con el mapa («Ir ahí» o T): una de las cuatro imágenes del Deepal en Guayaquil,
+// al azar y nunca la misma dos veces seguidas (la última se recuerda entre partidas). La imagen se ve entera, con su
+// logo, y una copia desenfocada llena lo que sobra (en el celular parado, arriba y abajo).
+const CARGAS = 4;
+const LAST = 'gye.cargaUltima';
+let nextCarga = 0; // la imagen del próximo traslado, ya escogida y bajándose
+function pickCarga() {
+  let last = 0;
+  try { last = +localStorage.getItem(LAST) || 0; } catch { /* sin almacenamiento */ }
+  let i;
+  do i = 1 + Math.floor(Math.random() * CARGAS); while (i === last);
+  return i;
+}
+export function preloadCarga() {
+  if (!nextCarga) nextCarga = pickCarga();
+  return loadUrl(`./carga/carga-${nextCarga}.${webp ? 'webp' : 'jpg'}`);
+}
+export function showCarga(el) {
+  const it = preloadCarga();
+  try { localStorage.setItem(LAST, String(nextCarga)); } catch { /* sin almacenamiento */ }
+  nextCarga = 0; // el próximo traslado vuelve a sortear
+  el.classList.add('ride', 'carga');
+  el.innerHTML = `<img class="ride-bg" alt="" aria-hidden="true" src="${it.url}" /><img class="ride-img" alt="Tu Deepal en las calles de Guayaquil" src="${it.url}" /><div class="ride-text" role="status"></div>`;
+  const box = el.querySelector('.ride-text');
+  return { ready: it.ready, setText: (html) => { box.innerHTML = html; } };
+}

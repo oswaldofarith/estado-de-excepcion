@@ -40,7 +40,7 @@ import { Wallet, money$, round2 } from './economy.js';
 import { Fuel } from './fuel.js';
 import { MetroRide } from './metroride.js';
 import { AeroRide, AERO_FARE } from './aeroride.js';
-import { preloadRide, showRide, hideRide } from './rideview.js';
+import { preloadRide, showRide, hideRide, preloadCarga, showCarga } from './rideview.js';
 import { Jobs } from './jobs.js';
 import { SaveGame } from './save.js';
 import { initStartSave } from './savescreen.js';
@@ -383,6 +383,7 @@ async function boot() {
   hud.extra = (c, x, z, S, R) => { police.drawMinimap(c, x, z, S, R); fire.drawMinimap(c, x, z, S, R); ambulances.drawMinimap(c, x, z, S, R); missions.drawMinimap(c, x, z, S, R); };
   cityMap.overlay = (...a) => { police.drawCityMap(...a); missions.drawCityMap(...a); };
   cityMap.onTravel = travelTo; // «Ir ahí» o T en el mapa
+  { const open = cityMap.open.bind(cityMap); cityMap.open = () => { preloadCarga(); open(); }; } // al abrir el mapa ya se baja la imagen de carga
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
   playBtn.disabled = false;
@@ -636,7 +637,10 @@ function travelSpot(x, z) {
 async function doTravel(d, road) {
   const el = document.getElementById('travel');
   const name = String(d.name || 'el punto marcado').replace(/[<>&]/g, '');
-  const msg = (n) => { el.innerHTML = `Yendo a ${name}…<small>${n ? `Cargando la zona (${n})` : 'Buscando dónde dejarte'}</small>`; };
+  // una de las imágenes de carga, al azar; se ve por lo menos un par de segundos, aunque la zona ya esté cargada
+  const ride = showCarga(el);
+  const t0 = performance.now();
+  const msg = (n) => ride.setText(`Yendo a ${name}…<small>${n ? `Cargando la zona (${n})` : 'Buscando dónde dejarte'}</small>`);
   msg(1);
   el.classList.remove('hidden');
   const from = { x: player.pos.x, z: player.pos.z };
@@ -655,12 +659,16 @@ async function doTravel(d, road) {
   }
   if (!spot && !foot) {
     // no hubo dónde dejarlo: vuelve a cargar lo de antes y se queda donde estaba
-    el.innerHTML = 'Volviendo…';
+    ride.setText('Volviendo…');
     await loadAround(from.x, from.z);
     finishTravel(el);
+    setTimeout(preloadCarga, 3000);
     hud.toast(`<b>No se pudo llegar ahí</b>${ok ? 'No encontré un lugar en tierra firme cerca de ese punto.' : 'La zona tardó demasiado en cargar.'} Prueba marcando otro lugar.`, 5);
     return;
   }
+  await Promise.race([ride.ready, new Promise((r) => setTimeout(r, 1500))]);
+  const wait = CARGA_MIN - (performance.now() - t0);
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   // un carro ajeno se queda donde estaba, sin conductor; el Deepal también, si no hay calle donde dejarlo
   if (pv && !(driving && spot)) { pv.driver = null; pv.vel.x = pv.vel.z = 0; player.vehicle = null; player.mesh.visible = true; player.standUp(); }
   const parked = carOk && !!spot;
@@ -697,6 +705,7 @@ async function doTravel(d, road) {
     : carOk ? 'Tu Deepal se quedó donde lo dejaste, porque no hay una calle para carros cerca de aquí.'
     : ownCar && (ownCar.burnt || ownCar.fire) ? 'Tu Deepal se quemó, así que llegaste a pie.' : 'Llegaste a pie.';
   hud.toast(`<b>Llegaste a ${name}</b>${car}`, 5);
+  setTimeout(preloadCarga, 3000); // la imagen del próximo traslado
   hud.arriveNote = car; // si al llegar salta el aviso de un lugar, lo lleva también
   setTimeout(() => { hud.arriveNote = ''; }, 4000);
 }
@@ -820,6 +829,7 @@ async function aeroTo(f, info) {
   hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
 }
 const RIDE_MIN = 3200; // milisegundos que se ve, como mínimo, la escena del viaje
+const CARGA_MIN = 2200; // y la imagen de carga al trasladarse con el mapa
 
 function finishTravel(el) {
   el.classList.add('hidden');
