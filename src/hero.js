@@ -280,8 +280,8 @@ function buildGeometry() {
     loft(LEG, 10, 0, s * 0.12, limbW(th, sh, 0.62, 0.45));
     const z = s * 0.12;
     loft(BOOT, 10, 0, z, limbW(sh, ft, 0.17, 0.11)); // caña de la bota bajo el jean
-    part(ft, sph, M(0.062, 0.072, z, 0.33, 0.15, 0.13, 0, 0, 0.05), C.boots); // bota de punta redonda
-    part(ft, PRIM.cyl12, M(0.062, 0.017, z, 0.34, 0.034, 0.138), C.sole);
+    part(ft, sph, M(0.058, 0.072, z, 0.31, 0.15, 0.13, 0, 0, 0.05), C.boots); // bota de punta redonda (del largo de la pisada)
+    part(ft, PRIM.cyl12, M(0.058, 0.016, z, 0.315, 0.032, 0.134), C.sole);
     part(ft, box, M(0.1, 0.13, z, 0.13, 0.01, 0.046, 0, 0, -0.38), C.lace); // cordones
   }
 

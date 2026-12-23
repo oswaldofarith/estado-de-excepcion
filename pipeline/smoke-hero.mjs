@@ -57,7 +57,7 @@ function inTorso(hw) {
 }
 
 // plan de velocidades como en player.js (caminar 4,6 m/s, correr 8,5 m/s; Shift alterna)
-const plan = [[0, 1], [3.3, 3], [8.5, 3], [3.3, 2], [0, 2], [8.5, 2], [0, 2]];
+const plan = [[0, 1], [3.6, 3], [8.5, 3], [3.6, 2], [0, 2], [8.5, 2], [0, 2]];
 // el primer cuadro pasa de la pose de armado a la de parado (antes de dibujarse por primera vez)
 animateHero(g, 0, 1 / 60, 0);
 for (const dt of [1 / 60, 1 / 20]) {
@@ -66,7 +66,7 @@ for (const dt of [1 / 60, 1 / 20]) {
   const stats = { quieto: [], caminar: [], correr: [] };
   for (const [target, dur] of plan) {
     for (let k = 0; k < dur / dt; k++) {
-      const rate = target > speed ? (speed < 3.3 ? 9 : 5) : 8;
+      const rate = target > speed ? (speed < 4.6 ? 9 : 5) : 8;
       speed += (target - speed) * Math.min(1, dt * rate);
       const turn = Math.sin(t * 0.7) * 1.2; // va doblando de a poco
       animateHero(g, speed / SC, dt, turn);
@@ -150,7 +150,7 @@ function walkOn(groundFn, { plan, turn = () => 0, x0 = -2, ik = true }) {
   const prev = bones.map((b) => b.quaternion.clone());
   const dt = 1 / 60;
   for (const [target, dur] of plan) for (let k = 0; k < dur / dt; k++) {
-    const rate = target > speed ? (speed < 3.3 ? 9 : 5) : 8;
+    const rate = target > speed ? (speed < 4.6 ? 9 : 5) : 8;
     speed += (target - speed) * Math.min(1, dt * rate);
     const w = turn(t);
     heading += w * dt;
@@ -190,7 +190,7 @@ const flat0 = () => 0;
 const curb = (x) => (x > 1.5 ? 0.12 : 0) + (x > 4.5 ? -0.12 : 0); // sube a la vereda y baja del otro lado (0,17 m reales)
 const stairs = (x) => (x > 0.5 ? Math.min(14, Math.ceil((x - 0.5) / 0.3)) * 0.11 : 0); // escalones de 0,3 × 0,11 (17 cm reales)
 const ramp = (x) => Math.max(0, x) * 0.15; // rampa del 15 %
-const walkPlan = [[0, 0.5], [3.3, 3.2], [0, 1.2]];
+const walkPlan = [[0, 0.5], [3.6, 3.2], [0, 1.2]];
 for (const [name, fn, plan, maxSink] of [['piso plano', flat0, walkPlan, 0.02], ['subir y bajar un bordillo', curb, walkPlan, 0.03],
   ['subir escalones', stairs, [[0, 0.5], [3, 4], [0, 1.2]], 0.04], ['subir una rampa', ramp, walkPlan, 0.03], ['correr por la vereda', curb, [[0, 0.3], [8.5, 1.6], [0, 1.2]], 0.04]]) {
   const r = walkOn(fn, { plan }), base = walkOn(flat0, { plan, ik: false });
@@ -207,7 +207,7 @@ for (const [name, fn, plan, maxSink] of [['piso plano', flat0, walkPlan, 0.02], 
 }
 // sin patinar: caminando en curva, el pie apoyado no se corre más que con la captura sola
 {
-  const plan = [[0, 0.3], [3.3, 4], [0, 1]], turn = (t) => Math.sin(t * 1.3) * 1.6;
+  const plan = [[0, 0.3], [3.6, 4], [0, 1]], turn = (t) => Math.sin(t * 1.3) * 1.6;
   const off = walkOn(flat0, { plan, turn, ik: false }), on = walkOn(flat0, { plan, turn });
   check('pisada: el pie apoyado no patina más que la captura sola al doblar', on.slide <= off.slide + 0.005, `sin pisada ${off.slide.toFixed(3)}, con pisada ${on.slide.toFixed(3)}`);
 }
@@ -220,7 +220,7 @@ g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.update
   const bA = a.userData.bones, bB = b.userData.bones, pA = new THREE.Vector3(), pB = new THREE.Vector3();
   let worst = 0, at = '';
   for (let k = 0; k < 360; k++) {
-    const sp = k < 120 ? 0 : 3.3 / SC;
+    const sp = k < 120 ? 0 : 3.6 / SC;
     animateHero(a, sp, 1 / 60, 0); animateHero(b, sp, 1 / 60, 0, flat0);
     a.updateMatrixWorld(true); b.updateMatrixWorld(true);
     if (k < 160) continue; // parado, el pie que la captura deja en el aire se apoya a propósito

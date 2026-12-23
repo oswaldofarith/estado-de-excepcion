@@ -1,6 +1,6 @@
 // Prueba en Chromium sin pantalla del protagonista: aparece el modelo de la portada, camina con W,
 // Shift lo pone a correr, al soltar se detiene y Espacio (o «Saltar» en el teléfono) lo hace saltar.
-// Al paso normal (W) camina de verdad: el juego avanza 3,3 m/s. Guarda primeros planos (de lado y de frente, quieto,
+// Al paso normal (W) camina de verdad: el juego avanza 3,6 m/s. Guarda primeros planos (de lado y de frente, quieto,
 // caminando y corriendo) y la vista normal del juego, en computadora 1440×900 y teléfono 390×844.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-hero.mjs capturas
 import { chromium } from 'playwright';
@@ -189,7 +189,7 @@ async function play(size, viewport, phone) {
     await page.keyboard.down('KeyW');
     await until(page, () => window.__gye.player.mesh.userData.move > 0.9);
     st = await state(page);
-    check(size, 'camina con W (anda, no trota)', st.speed > 2.9 && st.speed < 3.7 && st.move > 0.8 && st.run < 0.5, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
+    check(size, 'camina con W (anda, no trota)', st.speed > 3.2 && st.speed < 4 && st.move > 0.8 && st.run < 0.5, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-camina-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-camina-frente.png`, 0.6);
     await shot(page, `${out}/${size}-juego-camina.png`);
@@ -202,7 +202,7 @@ async function play(size, viewport, phone) {
     await page.keyboard.press('ShiftLeft');
     await until(page, () => window.__gye.player.speed < 5 && window.__gye.player.mesh.userData.run < 0.95);
     st = await state(page);
-    check(size, 'Shift otra vez: vuelve al paso normal', st.speed > 2.9 && st.speed < 3.7 && st.run < 0.5, `v=${st.speed.toFixed(2)}`);
+    check(size, 'Shift otra vez: vuelve al paso normal', st.speed > 3.2 && st.speed < 4 && st.run < 0.5, `v=${st.speed.toFixed(2)}`);
     await page.keyboard.up('KeyW');
     await until(page, () => window.__gye.player.mesh.userData.move < 0.1);
     st = await state(page);
