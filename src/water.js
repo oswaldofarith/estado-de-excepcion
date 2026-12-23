@@ -147,7 +147,7 @@ export function makePoolMaterial() {
     float ca = pow(1.0 - abs(c1 + c2 - 1.0), 7.0) * (1.0 - uWNight);
     vec3 pc = vec3(0.075, 0.47, 0.62) * (0.92 + 0.16 * wNoise(q * 0.35));
     pc *= 1.0 - 0.3 * line;
-    pc += vec3(0.30, 0.42, 0.40) * ca * 0.55;
+    pc += vec3(0.30, 0.42, 0.40) * ca * 0.42;
     diffuseColor.rgb *= pc;
   }`)
       .replace('#include <opaque_fragment>', `

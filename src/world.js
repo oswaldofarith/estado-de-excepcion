@@ -328,7 +328,7 @@ export class World {
           if (l > bl) { bl = l; ux = dx / l; uz = dz / l; }
         }
         const p0 = pools.count;
-        addFlatPolygon(pools, w.p, 0.055, TINT.pond);
+        addFlatPolygon(pools, w.p, 0.07, TINT.pond); // un poco más arriba que las lagunas: hay piscinas dibujadas dentro de otra agua
         for (let k = p0; k < pools.count; k++) {
           const dx = pools.pos[k * 3] - w.p[0], dz = pools.pos[k * 3 + 2] - w.p[1];
           pools.uv[k * 2] = dx * ux + dz * uz; pools.uv[k * 2 + 1] = dz * ux - dx * uz;
@@ -398,8 +398,8 @@ export class World {
               if (!pond || natural) foam.add(x1, z1, x2, z2, nA, nB, natural ? 5 : 3.5, natural ? 1 : 0.6, 0.25);
             } else if (pool) {
               // borde de concreto alrededor de la piscina
-              const i0 = rail.vert(x1, 0.075, z1, 0, 1, 0, POOL_RIM), i1 = rail.vert(x2, 0.075, z2, 0, 1, 0, POOL_RIM);
-              const i2 = rail.vert(x2 - nB[0] * 0.45, 0.075, z2 - nB[1] * 0.45, 0, 1, 0, POOL_RIM), i3 = rail.vert(x1 - nA[0] * 0.45, 0.075, z1 - nA[1] * 0.45, 0, 1, 0, POOL_RIM);
+              const i0 = rail.vert(x1, 0.085, z1, 0, 1, 0, POOL_RIM), i1 = rail.vert(x2, 0.085, z2, 0, 1, 0, POOL_RIM);
+              const i2 = rail.vert(x2 - nB[0] * 0.45, 0.085, z2 - nB[1] * 0.45, 0, 1, 0, POOL_RIM), i3 = rail.vert(x1 - nA[0] * 0.45, 0.085, z1 - nA[1] * 0.45, 0, 1, 0, POOL_RIM);
               rail.quad(i0, i1, i2, i3); rail.quad(i3, i2, i1, i0);
             } else {
               // lagos y lagunas: agua baja y algo turbia pegada a la orilla, para que no corte en seco contra la tierra
