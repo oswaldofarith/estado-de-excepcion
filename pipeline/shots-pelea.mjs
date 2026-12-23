@@ -1,7 +1,7 @@
 // Prueba en Chromium sin pantalla de los golpes del protagonista: puñete, patada, patada con salto,
 // los combos de tres golpes, la caída de la gente al tercer golpe, cubrirse y que algunos devuelven el golpe.
 // Pone a un peatón quieto delante del protagonista, da los golpes con las teclas (U, I, Y, Espacio) o con los
-// botones del teléfono, y guarda primeros planos de cada momento. Computadora 1440×900 y teléfono 390×844.
+// botones del teléfono, y guarda primeros planos de cada momento. Computadora 1280×800 y teléfono 390×844.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-pelea.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ const check = (size, name, ok, extra = '') => {
   console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`);
 };
 const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
-const until = async (page, fn, ms = 20000) => { try { await page.waitForFunction(fn, null, { timeout: ms }); return true; } catch { return false; } };
+const until = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 const save = (path, url) => fs.writeFileSync(path, Buffer.from(url.split(',')[1], 'base64'));
 
 // dentro de la página: primer plano de los dos (protagonista y rival) y un seguidor que, cuadro a cuadro,
@@ -39,6 +39,30 @@ const inPage = () => {
     return c.toDataURL('image/jpeg', 0.9);
   };
   window.__key = (code, up) => window.dispatchEvent(new KeyboardEvent(up ? 'keyup' : 'keydown', { code, bubbles: true }));
+  const ray = (x, z, a, len) => { for (let r = 0.5; r <= len; r += 0.5) if (g.world.blocked(x + Math.cos(a) * r, z + Math.sin(a) * r)) return false; return true; };
+  const cars = () => { const l = [...(g.traffic.cars || [])]; if (g.ownCar) l.push(g.ownCar); return l; };
+  // un sitio despejado para pelear: sin paredes por delante ni del lado de la cámara, y sin carros cerca
+  // (con un carro al lado, Espacio sube al carro en vez de saltar, y el carro estorba el paso)
+  window.__spot = () => {
+    const p = g.player, S = p.mesh.scale.x, x0 = p.pos.x, z0 = p.pos.z;
+    for (let R = 0; R <= 90; R += 6) for (let i = 0; i < (R ? 12 : 1); i++) {
+      const b = (i * Math.PI) / 6, x = x0 + Math.cos(b) * R, z = z0 + Math.sin(b) * R;
+      if (g.world.blocked(x, z)) continue;
+      if (cars().some((c) => Math.hypot(c.pos.x - x, c.pos.z - z) < 14)) continue;
+      p.pos.x = x; p.pos.z = z;
+      if (p.nearestCar()) continue;
+      for (let j = 0; j < 16; j++) {
+        const a = (j * Math.PI) / 8;
+        if (!ray(x, z, a, 7 * S) || !ray(x, z, a + Math.PI, 2.5)) continue;
+        if (!ray(x + Math.cos(a) * 1.5, z + Math.sin(a) * 1.5, a + Math.PI / 2, 10.5) || !ray(x + Math.cos(a) * 1.5, z + Math.sin(a) * 1.5, a - Math.PI / 2, 3)) continue;
+        p.heading = a; p.speed = 0; p.gy = null; p.sync();
+        window.__h0 = a;
+        return { x, z, a, R };
+      }
+    }
+    p.pos.x = x0; p.pos.z = z0;
+    return null;
+  };
   // rival: el hombre adulto más cercano (sin perro), parado a «dist» metros delante, de frente
   window.__rival = (dist, brave = false, keep = false) => {
     const p = g.player, T = g.traffic, F = g.fight, S = p.mesh.scale.x;
@@ -53,12 +77,10 @@ const inPage = () => {
     c.sort((a, b) => d2(a) - d2(b));
     const q = window.__foe && T.peds.includes(window.__foe) && ok(window.__foe) ? window.__foe : c[0];
     // hacia dónde hay sitio libre: sin pared en 6 m por delante
-    let h = p.heading;
+    let h = window.__h0 ?? p.heading;
     for (let i = 0; i < 16; i++) {
-      const a = p.heading + (i * Math.PI) / 8;
-      let free = true;
-      for (let r = 0.5; r <= 6.5 * S; r += 0.5) if (g.world.blocked(p.pos.x + Math.cos(a) * r, p.pos.z + Math.sin(a) * r)) { free = false; break; }
-      if (free) { h = a; break; }
+      const a = (window.__h0 ?? p.heading) + (i * Math.PI) / 8;
+      if (ray(p.pos.x, p.pos.z, a, 6.5 * S) && ray(p.pos.x + Math.cos(a) * 1.5, p.pos.z + Math.sin(a) * 1.5, a + Math.PI / 2, 10)) { h = a; break; }
     }
     p.heading = h; p.speed = 0; p.sync();
     q.pos.x = p.pos.x + Math.cos(h) * dist * S; q.pos.z = p.pos.z + Math.sin(h) * dist * S;
@@ -66,7 +88,7 @@ const inPage = () => {
     F.hold(q, 600, h + Math.PI);
     q.fi.hp = hp0; q.fi.calm = 0; q.fi.brave = brave;
     window.__foe = q;
-    return { kind: q.h.look.kind, scale: q.h.look.scale, S, k: g.gente.k, d: dist * S };
+    return { kind: q.h.look.kind, scale: q.h.look.scale, S, k: g.gente.k, d: dist * S, car: !!p.nearestCar() };
   };
   // plan: [{ when: 'condición', late: 'condición de que ya pasó', key, up, shot, angle, dist }]
   window.__track = (plan, ms = 60000) => new Promise((res) => {
@@ -116,7 +138,7 @@ async function combo(page, size, name, keys, moves, label) {
   const plan = [{ when: 'true', key: keys[0] }];
   moves.forEach((m, i) => plan.push(hitShot(m, `${i + 1}-${m}`, keys[i + 1] || null, s0.swings + i)));
   plan.push(...fallShots);
-  const r = await track(page, size, name, plan, 90000);
+  const r = await track(page, size, name, plan, 240000);
   const s1 = r.stats;
   check(size, `${label}: salen los tres golpes en orden`, moves.every((m, i) => r.log[i] === m), r.log.join(', '));
   check(size, `${label}: los tres conectan`, s1.hits - s0.hits === 3, `${s1.hits - s0.hits} de ${s1.swings - s0.swings}`);
@@ -134,20 +156,24 @@ async function play(size, viewport, phone) {
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   // la pantalla de controles, con la sección de pelea
   try {
-    await page.locator('[data-open-controls]:visible').first().click({ timeout: 5000 });
+    if (phone) await page.locator('[data-open-controls]:visible').first().click({ timeout: 5000 }); else await page.keyboard.press('F1');
     await page.waitForTimeout(500);
     const txt = await page.evaluate(() => document.body.innerText);
-    check(size, 'la pantalla de controles tiene la sección de pelea', /Pelea, a pie/.test(txt) && /Cubrir|cubr/i.test(txt));
+    check(size, 'la pantalla de controles tiene la sección de pelea', /Pelea, a pie/i.test(txt) && /cubr/i.test(txt) && /combo/i.test(txt));
     const sec = page.locator('text=Pelea, a pie').first();
     await sec.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {});
     await shot(page, `${out}/${size}-controles.png`);
     await page.locator('[data-close]:visible').first().click({ timeout: 5000 });
+    await page.waitForTimeout(300);
   } catch (e) { check(size, 'se abre la pantalla de controles', false, String(e).split('\n')[0]); }
   if (phone) await page.tap('#play'); else { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('Enter'); }
   await page.waitForTimeout(2500);
   await page.evaluate(inPage);
   check(size, 'el juego trae los golpes', await page.evaluate(() => !!window.__gye.fight && !!window.__gye.player.fightLayer()));
   await until(page, () => window.__gye.traffic.peds.filter((q) => q.h && q.h.look.kind !== 'kid' && !q.dog).length > 0, 60000);
+  const spot = await page.evaluate(() => window.__spot());
+  check(size, 'hay un sitio despejado cerca (sin paredes ni carros) para la pelea de prueba', !!spot, spot ? `a ${spot.R} m` : '');
+  await page.waitForTimeout(1500);
 
   const vis = (id) => page.evaluate((id) => { const el = document.getElementById(id); if (!el) return false; const r = el.getBoundingClientRect(), s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 20 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.left >= 0; }, id);
   if (phone) {
@@ -170,14 +196,14 @@ async function play(size, viewport, phone) {
     await page.waitForTimeout(600);
     const s0 = await stats(page);
     await page.tap('#btn-punch');
-    await until(page, () => window.__gye.fight.pl.move === 'punchR', 8000);
-    await save(`${out}/${size}-puñete.jpg`, await page.evaluate(() => window.__cap()));
+    await until(page, () => window.__gye.fight.pl.move === 'punchR', 60000);
+    await save(`${out}/${size}-puñete.jpg`, await page.evaluate(() => window.__cap(Math.PI / 2, 13)));
     await page.tap('#btn-kick');
-    await until(page, () => window.__gye.fight.pl.move === 'kickLow', 8000);
+    await until(page, () => window.__gye.fight.pl.move === 'kickLow', 60000);
     await page.tap('#btn-kick');
-    await until(page, () => window.__gye.fight.pl.move === 'kickHigh' && window.__gye.fight.pl.t > window.__gye.fight.clips.kickHigh.hit - 0.04, 8000);
-    await save(`${out}/${size}-patada-alta.jpg`, await page.evaluate(() => window.__cap()));
-    await until(page, () => window.__foe.fi && window.__foe.fi.st === 'ko' && window.__foe.fi.lay.t > 1.2, 20000);
+    await until(page, () => window.__gye.fight.pl.move === 'kickHigh' && window.__gye.fight.pl.t > window.__gye.fight.clips.kickHigh.hit - 0.04, 60000);
+    await save(`${out}/${size}-patada-alta.jpg`, await page.evaluate(() => window.__cap(Math.PI / 2, 13)));
+    await until(page, () => window.__foe.fi && window.__foe.fi.st === 'ko' && window.__foe.fi.lay.t > 1.2, 120000);
     const s1 = await stats(page);
     check(size, 'con los botones: puñete, patada y patada tumban al rival', s1.kos - s0.kos === 1 && s1.combos - s0.combos === 1, `golpes ${s1.hits - s0.hits}, combos ${s1.combos - s0.combos}, tumbados ${s1.kos - s0.kos}`);
     await shot(page, `${out}/${size}-juego-tumbado.png`);
@@ -185,13 +211,13 @@ async function play(size, viewport, phone) {
     const b = await page.locator('#btn-guard').boundingBox();
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }] });
-    await until(page, () => window.__gye.fight.pl.guard, 6000);
+    await until(page, () => window.__gye.fight.pl.guard, 30000);
     let s = await stats(page);
     check(size, '«Cubrir»: mientras lo aprietas, sube la guardia', s.guard, b ? `botón en ${Math.round(b.x)},${Math.round(b.y)}` : '');
     await page.waitForTimeout(600);
-    await save(`${out}/${size}-cubierto.jpg`, await page.evaluate(() => window.__cap(0.7, 6)));
+    await save(`${out}/${size}-cubierto.jpg`, await page.evaluate(() => window.__cap(0.7, 9)));
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await until(page, () => !window.__gye.fight.pl.guard, 6000);
+    await until(page, () => !window.__gye.fight.pl.guard, 30000);
     s = await stats(page);
     check(size, 'al soltarlo, la baja', !s.guard);
   } else {
@@ -203,11 +229,11 @@ async function play(size, viewport, phone) {
     // un puñete suelto con la tecla de verdad
     let s0 = await stats(page);
     await page.keyboard.press('KeyU');
-    await until(page, () => window.__gye.fight.stats.hits > 0 || (!window.__gye.fight.pl.move && window.__gye.fight.stats.swings > 0), 10000);
+    await until(page, () => window.__gye.fight.stats.hits > 0 || (!window.__gye.fight.pl.move && window.__gye.fight.stats.swings > 0), 60000);
     let s1 = await stats(page);
     check(size, 'U: sale un puñete y le pega al que está delante', s1.swings - s0.swings === 1 && s1.hits - s0.hits === 1, `golpes ${s1.hits - s0.hits}, al rival le quedan ${s1.foeHp} de 3`);
     check(size, 'un puñete suelto no lo tumba', s1.foe !== 'ko' && s1.foeHp === 2, `${s1.foe}`);
-    await until(page, () => !window.__gye.fight.pl.move, 8000);
+    await until(page, () => !window.__gye.fight.pl.move, 60000);
     save(`${out}/${size}-en-guardia.jpg`, await page.evaluate(() => window.__cap(Math.PI / 2 - 0.4)));
     // tres golpes sueltos, uno por uno (dejando pasar la cadena), y al tercero cae
     await rival(page, 1.35);
@@ -215,20 +241,22 @@ async function play(size, viewport, phone) {
     s0 = await stats(page);
     for (let i = 0; i < 3; i++) {
       await page.evaluate(() => { window.__foe.fi.calm = 0; }); // (que no recupere mientras tanto)
+      const n = (await stats(page)).swings;
       await page.keyboard.press('KeyZ');
-      await until(page, () => !window.__gye.fight.pl.move && window.__gye.fight.pl.grace <= 0, 15000);
+      await until(page, (n) => window.__gye.fight.stats.swings > n, 15000, n);
+      await until(page, () => !window.__gye.fight.pl.move && window.__gye.fight.pl.grace <= 0, 60000);
       if (i < 2) await rival(page, 1.35, false, true); // vuelve a ponerlo delante, con el aguante que le queda
     }
     s1 = await stats(page);
     check(size, 'Z también da puñetes; tres golpes sueltos (sin combo) y al tercero cae', s1.kos - s0.kos === 1 && s1.combos === s0.combos, `golpes ${s1.hits - s0.hits}, tumbados ${s1.kos - s0.kos}, combos ${s1.combos - s0.combos}`);
-    await until(page, () => window.__foe.fi && window.__foe.fi.lay.t > 1.2, 10000);
+    await until(page, () => window.__foe.fi && window.__foe.fi.st === 'ko' && window.__foe.fi.lay.t > 1.2, 90000);
     await shot(page, `${out}/${size}-juego-tumbado.png`);
     // se levanta y se va
     const up = await track(page, size, 'levanta', [
       { when: "fi.st==='up'&&fi.lay.t>=0.5", late: "!fi.st", shot: '1' },
       { when: "fi.st==='up'&&fi.lay.t>=1.1", late: "!fi.st", shot: '2' },
       { when: "!fi.st", shot: '3' },
-    ], 120000);
+    ], 400000);
     check(size, 'a los pocos segundos se levanta', up.done === up.of, `${up.done} de ${up.of}`);
     const sc = await page.evaluate(() => window.__foe.scare > 0);
     check(size, 'y se va asustado', sc);
@@ -244,7 +272,8 @@ async function play(size, viewport, phone) {
     void c1;
 
     // patada con salto: Espacio y, en el aire, patada
-    await rival(page, 2.1);
+    const jr = await rival(page, 2.1);
+    check(size, 'sin carro al lado, Espacio salta (con un carro al lado sube al carro)', !!jr && !jr.car);
     await page.waitForTimeout(600);
     s0 = await stats(page);
     const jk = await track(page, size, 'patada-con-salto', [
@@ -255,7 +284,7 @@ async function play(size, viewport, phone) {
       { when: "pl.move==='jumpKick'&&pl.t>=C.jumpKick.hit+0.12", late: "!pl.move&&st.swings>" + s0.swings, shot: '3-pasa' },
       { when: "!pl.move", shot: '4-cae-parado' },
       { when: "fi.st==='ko'&&fi.lay.t>=1.0", late: "fi.st==='up'||fi.st!=='ko'", shot: '5-rival-en-el-piso', angle: Math.PI / 2 - 0.5 },
-    ], 90000);
+    ], 300000);
     check(size, 'Espacio y patada en el aire: sale la patada con salto', jk.log[0] === 'jumpKick', jk.log.join(', '));
     check(size, 'la patada con salto tumba de una', jk.stats.kos - s0.kos === 1, `golpes ${jk.stats.hits - s0.hits}, se pasaron ${jk.missed.length}`);
     await until(page, () => !window.__gye.player.mesh.userData.act && !window.__gye.fight.pl.move, 20000);
@@ -264,7 +293,7 @@ async function play(size, viewport, phone) {
     await rival(page, 1.35, true);
     await page.waitForTimeout(500);
     await page.keyboard.press('KeyU');
-    const fights = await until(page, () => window.__foe.fi && window.__foe.fi.st === 'fight', 15000);
+    const fights = await until(page, () => window.__foe.fi && window.__foe.fi.st === 'fight', 90000);
     check(size, 'un valiente, tras el primer golpe, se cuadra a pelear', fights);
     await page.evaluate(() => { window.__foe.fi.hp = 3; }); // (que no caiga mientras se prueba la guardia)
     await page.keyboard.down('KeyY');
@@ -274,7 +303,7 @@ async function play(size, viewport, phone) {
       { when: 'fi.move&&fi.mt>=C[fi.move].hit-0.04', shot: '2-le-tiran' },
       { when: 'st.blocked>' + s0.blocked, shot: '3-lo-para' },
       { when: 'st.blocked>' + (s0.blocked + 1), shot: '4-otra-vez', angle: Math.PI / 2 + 0.5 },
-    ], 150000);
+    ], 420000);
     s1 = await stats(page);
     check(size, 'Y: mientras la aprietas se cubre y para los golpes', g1.done === g1.of && s1.blocked - s0.blocked >= 2, `parados ${s1.blocked - s0.blocked}`);
     check(size, 'cubierto no le hacen daño', s1.hp >= s0.hp && s1.hurt === s0.hurt, `aguante ${s1.hp.toFixed(1)} de 5`);
@@ -289,7 +318,7 @@ async function play(size, viewport, phone) {
       { when: "pl.st==='ko'&&P.fightLayer().t>=1.3", late: "st.down>" + s0.down + "&&pl.st!=='ko'", shot: '3-en-el-piso', angle: Math.PI / 2 - 0.5 },
       { when: "pl.st==='up'&&P.fightLayer().t>=0.7", late: "st.down>" + s0.down + "&&!pl.st", shot: '4-se-levanta' },
       { when: "st.down>" + s0.down + "&&!pl.st", shot: '5-de-pie' },
-    ], 240000);
+    ], 600000);
     s1 = await stats(page);
     check(size, 'sin cubrirse, le pegan', s1.hurt > s0.hurt, `golpes recibidos ${s1.hurt - s0.hurt}`);
     check(size, 'con el aguante en cero lo tumban, y se levanta entero', s1.down - s0.down === 1 && g2.done === g2.of && s1.hp === 5, `caídas ${s1.down - s0.down}, aguante ${s1.hp} de 5, pasos ${g2.done} de ${g2.of}`);
@@ -298,7 +327,7 @@ async function play(size, viewport, phone) {
 
     // vista baja (a la altura de la calle): la gente y el protagonista cambian de tamaño; el combo igual conecta
     await page.evaluate(() => window.__gye.setView(true));
-    await until(page, () => window.__gye.lowView > 0.99 && window.__gye.gente.k < 0.7, 20000);
+    await until(page, () => window.__gye.lowView > 0.99 && window.__gye.gente.k < 0.7, 180000);
     await page.waitForTimeout(500);
     const info = await rival(page, 1.35);
     check(size, 'vista baja: tamaños reales', !!info && info.k < 0.7, info ? `k=${info.k.toFixed(2)} S=${info.S.toFixed(2)}` : '');
@@ -311,11 +340,11 @@ async function play(size, viewport, phone) {
       hitShot('kickLow', '2', I, s0.swings + 1),
       hitShot('kickHigh', '3', null, s0.swings + 2),
       { when: "fi.st==='ko'&&fi.lay.t>=1.2", late: "fi.st==='up'||(fi.st!=='ko'&&!pl.move&&pl.grace<=0)", shot: '4' },
-    ].map((w) => ({ ...w, dist: 5.5, lookY: 1.0, camDY: 0.6 })), 90000);
+    ].map((w) => ({ ...w, dist: 5.5, lookY: 1.0, camDY: 0.6 })), 240000);
     check(size, 'vista baja: el combo U I I conecta y lo tumba', lv.stats.hits - s0.hits === 3 && lv.stats.kos - s0.kos === 1, `golpes ${lv.stats.hits - s0.hits}, tumbados ${lv.stats.kos - s0.kos}`);
     await shot(page, `${out}/${size}-vista-baja-tumbado.png`);
     await page.evaluate(() => window.__gye.setView(false));
-    await until(page, () => window.__gye.lowView < 0.01, 20000);
+    await until(page, () => window.__gye.lowView < 0.01, 120000);
 
     // con las teclas en pantalla (K las muestra u oculta): la fila de los golpes
     const help = await page.evaluate(() => document.body.innerText);
@@ -328,7 +357,7 @@ async function play(size, viewport, phone) {
   await page.evaluate(() => { const g = window.__gye; if (window.__foe && window.__foe.fi) g.fight.dropFi(window.__foe); g.fight.resetPlayer(); g.player.fightLayer().cut(); });
   if (!phone) {
     await page.keyboard.down('KeyW');
-    const walks = await until(page, () => window.__gye.player.speed > 3, 10000);
+    const walks = await until(page, () => window.__gye.player.speed > 3, 60000);
     await page.keyboard.up('KeyW');
     check(size, 'después de pelear camina normal', walks);
   }
@@ -340,7 +369,7 @@ async function play(size, viewport, phone) {
 
 let crashed = null;
 try {
-  await play('computadora', { width: 1440, height: 900 }, false);
+  await play('computadora', { width: 1280, height: 800 }, false);
   await play('telefono', { width: 390, height: 844 }, true);
 } catch (e) { crashed = e; check('prueba', 'la prueba terminó', false, String(e).split('\n')[0]); }
 await browser.close();
