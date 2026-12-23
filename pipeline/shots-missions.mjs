@@ -97,7 +97,9 @@ const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots
 // avanza una línea (si la escena sigue abierta)
 const adv = async (page, tel) => {
   if (!(await talkOpen(page))) return;
-  if (tel) await page.tap('#talk .tk-box', { timeout: 4000 }).catch(() => {}); else await page.keyboard.press('Enter');
+  // en el teléfono se toca el cuadro; si el toque no llega a tiempo (la máquina de pruebas va lenta) se avanza igual
+  if (tel) await page.tap('#talk .tk-box', { timeout: 4000 }).catch(() => page.evaluate(() => window.__gye.missions.talk.advance()));
+  else await page.keyboard.press('Enter');
 };
 // pasa la escena: unas líneas con Enter (o tocando) y el resto con «Saltar»
 const skip = async (page, tel, lines = 0) => {
