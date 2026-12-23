@@ -91,10 +91,37 @@ export function estribor({ ring, babor, chunks, roadSegs, pointInRing, r1, flat,
   const pts = (a) => flat(a.map((q) => Wp(q).map(r1)));
   const parque = OA.parque.map(Wp);
   parkArea(parque, 'Parque Oasis');
+  // el parterre de los ficus: la isla entre las dos calles del frente, recortada hasta el bordillo (media calle + filo),
+  // y los ficus en dos filas alternadas sobre el césped, con el tronco siempre dentro del verde
+  const inset = (P, d) => {
+    let A = 0; for (let i = 0; i < P.length; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length]; A += ax * bz - bx * az; }
+    const s = A > 0 ? 1 : -1;
+    const L = P.map(([ax, az], i) => { const [bx, bz] = P[(i + 1) % P.length], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz); return [ax - (dz / l) * s * d, az + (dx / l) * s * d, dx, dz]; });
+    return L.map((q, i) => {
+      const [px, pz, dx, dz] = L[(i + L.length - 1) % L.length], [qx, qz, ex, ez] = q;
+      const t = ((qx - px) * -ez - (qz - pz) * -ex) / (dx * -ez - dz * -ex);
+      return [px + dx * t, pz + dz * t];
+    });
+  };
+  const PT = OA.parterre, parterre = inset(PT.ejes, PT.mediaCalle);
+  parkArea(parterre, 'Parterre de los ficus');
+  const ficusP = [];
+  {
+    // el lomo de la isla: del medio del lado oeste al medio del lado este
+    const [a, b, c, d] = parterre, w0 = [(a[0] + d[0]) / 2, (a[1] + d[1]) / 2], w1 = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2];
+    const dx = w1[0] - w0[0], dz = w1[1] - w0[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+    const inner = inset(parterre, 1.3), n = Math.max(2, Math.round((L - 5) / 4.4));
+    for (let k = 0; k <= n; k++) {
+      const t = 2.5 + ((L - 5) * k) / n, off = k % 2 ? 1.9 : -1.9;
+      let x = w0[0] + ux * t - uz * off, z = w0[1] + uz * t + ux * off;
+      if (!pointInRing(x, z, inner)) { x = w0[0] + ux * t; z = w0[1] + uz * t; }
+      if (pointInRing(x, z, inner)) ficusP.push([x, z]);
+    }
+  }
   const G = OA.glorieta;
   out.parque = {
     p: flat(parque.map((q) => q.map(r1))), sen: OA.senderos.map(pts), jard: pts(OA.jardineras), juegos: Wp(OA.juegos).map(r1),
-    glo: [...Wp(G.c).map(r1), G.a, G.L, G.D], palmas: pts(OA.palmas), olivos: pts(OA.olivos), ficus: pts(OA.ficus), parq: pts(OA.parqueos),
+    glo: [...Wp(G.c).map(r1), G.a, G.L, G.D], palmas: pts(OA.palmas), olivos: pts(OA.olivos), ficus: flat(ficusP.map((q) => q.map(r1))), parterre: flat(parterre.map((q) => q.map(r1))), parq: pts(OA.parqueos),
     guay: OA.guayacanes.flatMap(([px, py, f]) => [...Wp([px, py]).map(r1), f]),
   };
   // la casa: o es el filo del frente del techo, u va a lo largo del frente (hacia el garaje, al este), v hacia el fondo
@@ -102,7 +129,6 @@ export function estribor({ ring, babor, chunks, roadSegs, pointInRing, r1, flat,
   const HF = (u, v) => [hox + hux * u + hvx * v, hoz + huz * u + hvz * v];
   const casa = [HF(-8.6, -2), HF(6.8, -2), HF(6.8, 35.2), HF(-8.6, 35.2)];
   out.casa = { o: [r1(hox), r1(hoz)], u: [hux, huz], p: flat(casa.map((q) => q.map(r1))) };
-  const ficusP = OA.ficus.map(Wp);
   const nearFicus = (x, z) => ficusP.some(([fx, fz]) => Math.hypot(x - fx, z - fz) < 7);
 
   // la franja entre el muro de Estribor y la orilla de la isla es el malecón: ahí tampoco van casas
@@ -212,7 +238,7 @@ export function estribor({ ring, babor, chunks, roadSegs, pointInRing, r1, flat,
     const keep = [];
     for (let i = 0; i < c.trees.length; i += 2) {
       const x = c.trees[i], z = c.trees[i + 1];
-      if (!pieces.some(([r]) => pointInRing(x, z, r)) && !pointInRing(x, z, parque) && !pointInRing(x, z, casa) && !nearFicus(x, z)) keep.push(x, z);
+      if (!pieces.some(([r]) => pointInRing(x, z, r)) && !pointInRing(x, z, parque) && !pointInRing(x, z, casa) && !nearFicus(x, z) && !pointInRing(x, z, parterre)) keep.push(x, z);
     }
     c.trees = keep;
   }
