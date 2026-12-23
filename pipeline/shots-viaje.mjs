@@ -127,7 +127,7 @@ async function run(size, viewport, phone) {
   check(size, 'llegó al punto marcado, en La Rotonda', dGoal < 60, `a ${dGoal.toFixed(0)} m`);
   check(size, 'a pie, en un lugar libre', st.onFoot && !st.pBlocked);
   check(size, 'el Deepal quedó estacionado en una calle cercana, a nivel de la calle', st.d > 1 && st.d < 400 && !st.car.blocked && Math.abs(st.car.lift) < 0.5, `a ${st.d.toFixed(1)} m`);
-  check(size, 'el aviso dice dónde quedó el Deepal', /Deepal (está estacionado al lado|está al lado|quedó estacionado en la calle más cercana)/.test(st.toast), st.toast.slice(0, 160));
+  check(size, 'el aviso dice dónde quedó el Ceibo', /Ceibo (está estacionado al lado|está al lado|quedó estacionado en la calle más cercana)/.test(st.toast), st.toast.slice(0, 160));
   check(size, 'la partida guardó el nuevo lugar y el carro', !!st.saved && Math.hypot(st.saved.x - st.p.x, st.saved.z - st.p.z) < 8 && !!st.saved.car && Math.hypot(st.saved.car.x - st.car.x, st.saved.car.z - st.car.z) < 1,
     st.saved ? `guardado a ${Math.hypot(st.saved.x - st.p.x, st.saved.z - st.p.z).toFixed(1)} m` : 'nada');
   await shot(page, `${out}/${size}-3-llegada.png`);
@@ -158,7 +158,7 @@ async function run(size, viewport, phone) {
     const dT = Math.hypot(sb.p.x - target.x, sb.p.z - target.z);
     const wet = await page.evaluate(() => { const p = window.__gye.player; return window.__gye.world.inWater(p.pos.x, p.pos.z); });
     check(size, `a ${target.what}: llega a pie, en tierra firme y libre`, tb.ok && sb.onFoot && !sb.pBlocked && !wet && dT < 260, `a ${dT.toFixed(0)} m del punto, ${tb.secs.toFixed(0)} s`);
-    check(size, `a ${target.what}: el aviso dice dónde quedó el Deepal`, /Deepal/.test(sb.toast), sb.toast.slice(0, 160));
+    check(size, `a ${target.what}: el aviso dice dónde quedó el Ceibo`, /Ceibo/.test(sb.toast), sb.toast.slice(0, 160));
     await shot(page, `${out}/${size}-3b-punto-dificil.png`);
     st = sb;
   }

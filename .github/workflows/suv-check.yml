@@ -1,0 +1,55 @@
+name: Ceibo Estero, el carro del personaje (prueba)
+
+# Prueba del SUV eléctrico de diseño propio del personaje: las pruebas de carros en Node y capturas en Chromium
+# sin pantalla (el carro solo de día y de noche, con las puertas abiertas, a pie, subiendo, manejando y bajando,
+# en computadora y en teléfono). Las capturas y el resumen quedan en la rama «capturas-suv».
+on:
+  workflow_dispatch:
+  push:
+    branches: [suv-original]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: suv-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Modelos de carros (Node)
+        run: node pipeline/smoke-cars.mjs
+      - name: Manejo y daño (Node)
+        run: node pipeline/smoke-drive.mjs
+      - name: Partida guardada (Node)
+        run: node pipeline/smoke-save.mjs
+      - name: Trabajos y carga (Node)
+        run: node pipeline/smoke-jobs.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: El Ceibo Estero en el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-suv.mjs capturas
+      - name: Guardar capturas en la rama capturas-suv
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-suv
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-suv

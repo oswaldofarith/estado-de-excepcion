@@ -35,8 +35,9 @@ export function carCredits() { return index instanceof Map ? [...index.values()]
 export function hasDetail(id) { return index instanceof Map && index.has(id); }
 
 // pide el modelo si hace falta; devuelve los datos cuando ya están
-export function detailFor(id) {
-  if (!enabled || !(index instanceof Map) || !index.has(id)) return null;
+// force: aunque la opción esté apagada (el carro del personaje, que no es de los «reales»: carmodels.js)
+export function detailFor(id, force) {
+  if ((!enabled && !force) || !(index instanceof Map) || !index.has(id)) return null;
   const s = state.get(id);
   if (s && s !== 'loading' && s !== 'none') return s;
   if (!s) {

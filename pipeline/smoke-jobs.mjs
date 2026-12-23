@@ -52,7 +52,7 @@ const world = { blocked: () => false, collide: () => false, waterSegs: new Map()
 const W = new Proxy(world, { get: (t, k) => (k in t ? t[k] : () => false) });
 const own = new Vehicle(W, 'propio', 0, 0, 0); own.own = true;
 const spec = E.fuelSpec(own);
-if (!spec.ev || spec.cap !== 56) fail('el Deepal debería ser eléctrico con 56 kWh', JSON.stringify(spec));
+if (!spec.ev || spec.cap !== 56) fail('el carro propio debería ser eléctrico con 56 kWh', JSON.stringify(spec));
 own.fuel = 0.35;
 let q = E.fillQuote(own, 5);
 console.log('cargar el Deepal desde 35% con $5:', E.money$(q.cost), 'de', E.money$(q.full), q.partial ? '(parcial)' : '');

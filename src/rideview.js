@@ -65,7 +65,7 @@ export function showCarga(el) {
   try { localStorage.setItem(LAST, String(nextCarga)); } catch { /* sin almacenamiento */ }
   nextCarga = 0; // el próximo traslado vuelve a sortear
   el.classList.add('ride', 'carga');
-  el.innerHTML = `<img class="ride-bg" alt="" aria-hidden="true" src="${it.url}" /><img class="ride-img" alt="Tu Deepal en las calles de Guayaquil" src="${it.url}" /><div class="ride-text" role="status"></div>`;
+  el.innerHTML = `<img class="ride-bg" alt="" aria-hidden="true" src="${it.url}" /><img class="ride-img" alt="Un carro plateado en las calles de Guayaquil" src="${it.url}" /><div class="ride-text" role="status"></div>`;
   const box = el.querySelector('.ride-text');
   return { ready: it.ready, setText: (html) => { box.innerHTML = html; } };
 }

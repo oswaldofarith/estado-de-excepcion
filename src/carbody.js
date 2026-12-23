@@ -25,7 +25,7 @@ import { glossify, hexKey } from './carpaint.js';
 //    (vidrio oscuro adelante en el techo) · hood: capó con dos nervaduras (ribs, el de siempre), con las
 //    juntas a los lados (clam), con una V al centro (vee) o liso (flat) · cchrome: pieza plateada en el
 //    pilar de atrás · sun: 2 = techo panorámico oscuro, casi todo el techo
-// hero: los cuatro con más detalle (el Deepal S05 del personaje, el Haval H6, el Sonata y el Ioniq 5): trompa,
+// hero: los cuatro con más detalle (el Deepal S05, el Haval H6, el Sonata y el Ioniq 5): trompa,
 //    cola, luces y detalles propios en HERO, más abajo · wh también: turbine (aspas), pixel (cuadritos), twin
 //    (rayos dobles)
 const D = {
@@ -34,6 +34,8 @@ const D = {
   'BYD Tang': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', rails: 1, wing: 1, pano: 1 },
   'BYD Yuan Plus': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', rails: 2, wing: 1, clad: 1, cchrome: 1, pano: 1, hood: 'flat' },
   'BYD Yuan Pro': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1, tone: 'black', hood: 'flat', rr: 0.8 },
+  // el carro del personaje (diseño propio; de cerca se ve su modelo detallado: pipeline/ceibo-estero.mjs)
+  'Ceibo Estero': { hl: 'split', gr: 'closed', tl: 'L', wh: 'five', rails: 1, clad: 1, skid: 1, sun: 2, spoiler: 1, hood: 'clam', hm: 0.95 },
   'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'turbine', roof: 1, hood: 'flat', hm: 0.9, fr: 1.12, hero: 'deepal' },
   'Dongfeng Nammi': { hl: 'round', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Dongfeng Vigo': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1 },

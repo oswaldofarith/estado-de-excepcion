@@ -45,6 +45,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 
 // ---------- los vehículos que no son del tráfico de siempre (los usan la policía, los trabajos y los parqueos) ----------
 const OTHER_CARS = [
+  ['propio', 'Ceibo Estero · tu carro'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
   ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
   ['basura', 'Recolector de basura (Urvaseo)'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
@@ -117,8 +118,9 @@ export class Admin {
       const t = k && CAR_TYPES[k];
       if (!t) continue;
       const name = label || (t.model ? `${t.model.name}${t.tag ? ' · ' + t.tag : ''}` : k);
-      items.push({ tab: 'car', id: 'veh:' + k, group: 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery ? t.model : null,
-        sub: t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos', lock: 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+      items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.own ? t.model : null,
+        sub: t.own ? 'SUV eléctrico compacto de diseño propio: la marca y el modelo son inventados' : t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos',
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
     for (const [k] of KINDS) {
       items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
@@ -582,6 +584,13 @@ export class Admin {
       }
       return this.simpleCar(m, color, taxi);
     }
+    if (m && t.own) {
+      // el carro del personaje: su modelo detallado (se ve así aunque la opción de carros reales esté apagada)
+      const dd = detailFor(m.id, true);
+      if (dd) return this.detailedCar(dd, t.paint, false);
+      if (hasDetail(m.id)) { this.waitDetail = m.id; this.$.loading.classList.remove('hidden'); }
+      return this.simpleCar(m, t.paint, false);
+    }
     if (m && t.livery) return this.simpleCar(m, t.paint, false, t.livery);
     // los demás: su dibujo de parqueo (entero y recto) si lo tiene, o el de la calle
     if (t.parkGeo) {
@@ -811,7 +820,7 @@ export class Admin {
   tick(dt) {
     if (this.anim) this.anim(dt);
     // llegó el carro detallado que se estaba bajando
-    if (this.waitDetail && detailFor(this.waitDetail)) { this.waitDetail = null; this.show(this.cur, false); }
+    if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
     // el índice de los detallados llegó después de abrir: se ofrece el botón
     if (!this.idxSeen && loadIndex()) { this.idxSeen = true; if (this.cur && this.cur.m && detailedCarsOn()) this.show(this.cur, false); }
   }

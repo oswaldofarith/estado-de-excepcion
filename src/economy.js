@@ -17,8 +17,8 @@ export function fuelSpec(v) {
   if (v.fire) return { ev: false, diesel: true, cap: 60, perKm: 1.0 };
   if (v.amb) return { ev: false, diesel: true, cap: 20, perKm: 0.5 };
   if (t.ev) {
-    // el Deepal S05 trae una batería de 56 kWh
-    const cap = m && /deepal/i.test(m.name) ? 56 : m && m.L > 4.6 ? 70 : 45;
+    // el Ceibo Estero del personaje (y el Deepal S05 de la calle) traen una batería de 56 kWh
+    const cap = m && /deepal|ceibo/i.test(m.name) ? 56 : m && m.L > 4.6 ? 70 : 45;
     return { ev: true, diesel: false, cap, perKm: cap / 22 };
   }
   const sil = m ? m.sil : t.mass > 1.3 ? 'p' : 's';

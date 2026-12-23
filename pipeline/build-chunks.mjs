@@ -378,70 +378,11 @@ for (const c of campusRings) {
   for (const ch of chunks.values()) for (const a of ch.areas) if (a.p === c.fp) a.i = 1;
 }
 
-// ---------- calles ----------
-const roadSegs = []; // para la grilla
-const wayRoads = new Map(); // id de la vía -> sus tramos en los chunks (para marcar los pasos elevados)
-const tunnels = [];
-const duRoofed = duranRoofed({ ways, wayRing, pointInRing });
-for (const w of ways.values()) {
-  const t = w.tags;
-  if (!t) continue;
-  const type = t.highway || (t.aeroway === 'runway' || t.aeroway === 'taxiway' ? t.aeroway : null);
-  if (!type || !(type in ROAD_W)) continue;
-  if (t.area === 'yes') continue;
-  const width = t.width && !isNaN(parseFloat(t.width)) ? Math.min(type === 'runway' ? 60 : 30, parseFloat(t.width)) : ROAD_W[type];
-  const drive = DRIVABLE.has(type);
-  const pts = w.nodes.map(P);
-  // los pasillos y calles de servicio dentro de los mercados y el Municipio de Durán (sólidos): fuera
-  if (duRoofed(pts.filter(Boolean), type)) continue;
-  const tunnel = t.tunnel && t.tunnel !== 'no';
-  if (tunnel) {
-    // solo los túneles de verdad (los del cerro); van al grafo para el tráfico pero el juego los dibuja aparte
-    const p = pts.filter(Boolean);
-    let len = 0;
-    for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    if (!drive || len < 150 || !p.some(([x, z]) => inBox(x, z))) continue;
-    const lanes = parseInt(t.lanes, 10);
-    const tw = Number.isFinite(lanes) ? lanes * 3.5 + 1 : width;
-    tunnels.push({ n: t.name || 'Túnel', w: tw, p: flat(p.map((q) => [r1(q[0]), r1(q[1])])) });
-    for (let i = 0; i < p.length - 1; i++) {
-      const k = chunkKey((p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
-      getChunk(k).roads.push({ t: type, w: tw, p: [r1(p[i][0]), r1(p[i][1]), r1(p[i + 1][0]), r1(p[i + 1][1])], n: t.name || undefined, o: t.oneway === 'yes' ? 1 : undefined, u: 1 });
-    }
-    continue;
-  }
-  // un puente fuera de las zonas se guarda solo si alguno de sus extremos toca una zona
-  const wayKept = pts.some((q) => q && keep(q[0], q[1]));
-  let cur = null, curKey = null;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1];
-    if (!a || !b) { cur = null; continue; }
-    if (!inBox(a[0], a[1], 40) && !inBox(b[0], b[1], 40)) { cur = null; continue; }
-    const isBridge = !!(t.bridge && t.bridge !== 'no');
-    if (isBridge ? !wayKept : !keep(a[0], a[1]) && !keep(b[0], b[1])) { cur = null; continue; }
-    roadSegs.push({ a, b, w: width, drive, type, name: t.name || '', bridge: isBridge, wid: w.id, one: t.oneway === 'yes' && !t.junction, rec: null });
-    const k = chunkKey((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-    if (cur && k === curKey) { cur.p.push(r1(b[0]), r1(b[1])); roadSegs[roadSegs.length - 1].rec = cur; }
-    else {
-      cur = {
-        t: type, w: width, p: [r1(a[0]), r1(a[1]), r1(b[0]), r1(b[1])],
-        n: type === 'runway' ? undefined : t.name || undefined, o: t.oneway === 'yes' || t.junction === 'roundabout' ? 1 : undefined,
-        b: t.bridge && t.bridge !== 'no' ? 1 : undefined,
-        // los puentes peatonales de la Isla Santay: world.js les pone baranda y pilas como a los de carros
-        pb: SANTAY_BRIDGES.includes(w.id) ? 1 : undefined,
-      };
-      curKey = k;
-      getChunk(k).roads.push(cur);
-      roadSegs[roadSegs.length - 1].rec = cur;
-      if (!wayRoads.has(w.id)) wayRoads.set(w.id, []);
-      wayRoads.get(w.id).push(cur);
-    }
-  }
-}
-
 // ---------- pasos a desnivel ----------
 // Un puente que cruza otra calle (no el estero) se eleva; las rampas se arman sobre las vías que llegan a él.
+// (Va antes que las calles: los carriles laterales pegados a un paso se apartan de él antes de armarlas.)
 const overpasses = [];
+const ovInfo = new Map(); // paso -> { c0, c1: primera y última calle que cruza por debajo (distancia en p), lanes, wtag }
 {
   const isBridge = (t) => t && t.bridge && t.bridge !== 'no';
   const driveWay = (w) => w.tags && DRIVABLE.has(w.tags.highway) && w.nodes && !(w.tags.tunnel && w.tags.tunnel !== 'no') && w.tags.area !== 'yes';
@@ -474,6 +415,19 @@ const overpasses = [];
       gridSeg.get(k).push([a, b, w.nodes[i], w.nodes[i + 1]]);
     }
   }
+  // en qué punto del tramo a-b (0..1) pasa por encima de cada calle o riel
+  const crossingsAt = (a, b, ida, idb) => {
+    const out = [];
+    const i0 = Math.floor(Math.min(a[0], b[0]) / SGI) - 1, i1 = Math.floor(Math.max(a[0], b[0]) / SGI) + 1;
+    const j0 = Math.floor(Math.min(a[1], b[1]) / SGI) - 1, j1 = Math.floor(Math.max(a[1], b[1]) / SGI) + 1;
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const [c, d, idc, idd] of gridSeg.get(i * 100003 + j) || []) {
+      if (idc === ida || idc === idb || idd === ida || idd === idb) continue;
+      if (!cross(a, b, c, d)) continue;
+      const rx = b[0] - a[0], rz = b[1] - a[1], sx = d[0] - c[0], sz = d[1] - c[1], den = rx * sz - rz * sx;
+      if (Math.abs(den) > 1e-9) out.push(((c[0] - a[0]) * sz - (c[1] - a[1]) * sx) / den);
+    }
+    return out;
+  };
   const crossesRoad = (a, b, ida, idb) => {
     const i0 = Math.floor(Math.min(a[0], b[0]) / SGI) - 1, i1 = Math.floor(Math.max(a[0], b[0]) / SGI) + 1;
     const j0 = Math.floor(Math.min(a[1], b[1]) / SGI) - 1, j1 = Math.floor(Math.max(a[1], b[1]) / SGI) + 1;
@@ -559,13 +513,155 @@ const overpasses = [];
     const t0 = w0.tags;
     const lanes = parseInt(t0.lanes, 10);
     const width = Number.isFinite(lanes) ? lanes * 3.4 + 1.2 : ROAD_W[t0.highway] || 8;
-    overpasses.push({
+    const ov = {
       n: name || undefined, w: r1(Math.min(16, width)), H: layer * 6.5, o: t0.oneway === 'yes' ? 1 : undefined,
       s0: r1(s0), s1: r1(s0 + span), p: flat(pts.map((q) => [r1(q[0]), r1(q[1])])),
-    });
-    for (const w of chain) for (const r of wayRoads.get(w.id) || []) r.e = 1;
+    };
+    overpasses.push(ov);
+    // cruces por debajo, medidos a lo largo del paso
+    let c0 = Infinity, c1 = -Infinity, acc = s0;
+    for (let i = 0; i < mid.length - 1; i++) {
+      const l = Math.hypot(mid[i + 1][0] - mid[i][0], mid[i + 1][1] - mid[i][1]);
+      for (const t of crossingsAt(mid[i], mid[i + 1], ids[i], ids[i + 1])) { c0 = Math.min(c0, acc + t * l); c1 = Math.max(c1, acc + t * l); }
+      acc += l;
+    }
+    ovInfo.set(ov, { c0, c1, lanes: Number.isFinite(lanes) ? lanes : 0, wids: new Set(chain.map((w) => w.id)), oneway: t0.oneway === 'yes' });
   }
 }
+
+
+// ---------- carriles laterales pegados a un paso a desnivel ----------
+// En OSM el carril lateral que pasa junto a un paso elevado suele estar dibujado a 3–7 m del eje del puente
+// (casi debajo del tablero). Con el tablero y la calzada a su ancho real no caben uno junto al otro: el paso tapaba
+// los laterales y la rampa quedaba encima de ellos. Aquí se apartan esos nodos hasta dejar el lateral al costado.
+let lateralMoved = 0;
+{
+  const BAR = 1.0, LAT_W = 6, TAPER = 30;
+  const unproj = (x, z) => [ORIGIN.lat - z / KZ, ORIGIN.lon + x / KX];
+  const geo = overpasses.map((ov) => {
+    const pts = []; for (let i = 0; i < ov.p.length; i += 2) pts.push([ov.p[i], ov.p[i + 1]]);
+    const s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const info = ovInfo.get(ov);
+    const w = Math.min(ov.w, info.lanes >= 3 ? info.lanes * 3 + 0.8 : info.lanes === 1 ? 4.6 : 7);
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    return { ov, pts, s, L: s[s.length - 1], T: w / 2 + BAR + LAT_W / 2, x0: x0 - 12, z0: z0 - 12, x1: x1 + 12, z1: z1 + 12 };
+  });
+  // punto más cercano del eje de un paso: distancia, lado, tangente y posición a lo largo
+  const nearest = (g, x, z) => {
+    let best = null;
+    for (let i = 1; i < g.pts.length; i++) {
+      const a = g.pts[i - 1], b = g.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], l = g.s[i] - g.s[i - 1];
+      if (l < 0.5) continue;
+      const t = ((x - a[0]) * dx + (z - a[1]) * dz) / (l * l);
+      if (t < 0 || t > 1) continue;
+      const px = a[0] + dx * t, pz = a[1] + dz * t, d = Math.hypot(x - px, z - pz);
+      if (!best || d < best.d) best = { d, px, pz, ux: dx / l, uz: dz / l, s: g.s[i - 1] + l * t };
+    }
+    return best;
+  };
+  const bridgeNodes = new Set();
+  for (const info of ovInfo.values()) for (const id of info.wids) for (const nid of ways.get(id).nodes) bridgeNodes.add(nid);
+  const move = new Map(); // nodo -> [x, z] nuevo
+  for (const w of ways.values()) {
+    const t = w.tags;
+    if (!t || !w.nodes || !DRIVABLE.has(t.highway) || t.area === 'yes') continue;
+    if ((t.bridge && t.bridge !== 'no') || (t.tunnel && t.tunnel !== 'no')) continue;
+    const pts = w.nodes.map(P);
+    for (let i = 0; i < pts.length; i++) {
+      const q = pts[i];
+      if (!q || bridgeNodes.has(w.nodes[i]) || move.has(w.nodes[i])) continue;
+      // dirección de la vía en este nodo
+      const A = pts[Math.max(0, i - 1)], B = pts[Math.min(pts.length - 1, i + 1)];
+      if (!A || !B) continue;
+      const wl = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      if (wl < 1) continue;
+      let hit = null, close = 0;
+      for (const g of geo) {
+        if (q[0] < g.x0 || q[0] > g.x1 || q[1] < g.z0 || q[1] > g.z1) continue;
+        const n = nearest(g, q[0], q[1]);
+        if (!n || n.d >= g.T) continue;
+        close++;
+        if (n.d < 2.5) { hit = null; close = 9; break; } // es la misma vía que sube a la rampa
+        if (Math.abs(((B[0] - A[0]) * n.ux + (B[1] - A[1]) * n.uz) / wl) < 0.9) continue; // la que cruza no se toca
+        hit = { g, n };
+      }
+      if (!hit || close !== 1) continue; // entre dos tableros no hay hacia dónde apartarlo
+      const { g, n } = hit;
+      // en las puntas del paso el corrimiento entra de a poco
+      const k = Math.min(1, Math.min(n.s, g.L - n.s) / TAPER);
+      const to = n.d + (g.T - n.d) * k;
+      if (to - n.d < 0.3) continue;
+      move.set(w.nodes[i], [n.px + ((q[0] - n.px) / n.d) * to, n.pz + ((q[1] - n.pz) / n.d) * to]);
+    }
+  }
+  for (const [id, [x, z]] of move) { const n = nodes.get(id); [n.lat, n.lon] = unproj(x, z); }
+  lateralMoved = move.size;
+}
+
+// ---------- calles ----------
+const roadSegs = []; // para la grilla
+const wayRoads = new Map(); // id de la vía -> sus tramos en los chunks (para marcar los pasos elevados)
+const tunnels = [];
+const duRoofed = duranRoofed({ ways, wayRing, pointInRing });
+for (const w of ways.values()) {
+  const t = w.tags;
+  if (!t) continue;
+  const type = t.highway || (t.aeroway === 'runway' || t.aeroway === 'taxiway' ? t.aeroway : null);
+  if (!type || !(type in ROAD_W)) continue;
+  if (t.area === 'yes') continue;
+  const width = t.width && !isNaN(parseFloat(t.width)) ? Math.min(type === 'runway' ? 60 : 30, parseFloat(t.width)) : ROAD_W[type];
+  const drive = DRIVABLE.has(type);
+  const pts = w.nodes.map(P);
+  // los pasillos y calles de servicio dentro de los mercados y el Municipio de Durán (sólidos): fuera
+  if (duRoofed(pts.filter(Boolean), type)) continue;
+  const tunnel = t.tunnel && t.tunnel !== 'no';
+  if (tunnel) {
+    // solo los túneles de verdad (los del cerro); van al grafo para el tráfico pero el juego los dibuja aparte
+    const p = pts.filter(Boolean);
+    let len = 0;
+    for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+    if (!drive || len < 150 || !p.some(([x, z]) => inBox(x, z))) continue;
+    const lanes = parseInt(t.lanes, 10);
+    const tw = Number.isFinite(lanes) ? lanes * 3.5 + 1 : width;
+    tunnels.push({ n: t.name || 'Túnel', w: tw, p: flat(p.map((q) => [r1(q[0]), r1(q[1])])) });
+    for (let i = 0; i < p.length - 1; i++) {
+      const k = chunkKey((p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      getChunk(k).roads.push({ t: type, w: tw, p: [r1(p[i][0]), r1(p[i][1]), r1(p[i + 1][0]), r1(p[i + 1][1])], n: t.name || undefined, o: t.oneway === 'yes' ? 1 : undefined, u: 1 });
+    }
+    continue;
+  }
+  // un puente fuera de las zonas se guarda solo si alguno de sus extremos toca una zona
+  const wayKept = pts.some((q) => q && keep(q[0], q[1]));
+  let cur = null, curKey = null;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (!a || !b) { cur = null; continue; }
+    if (!inBox(a[0], a[1], 40) && !inBox(b[0], b[1], 40)) { cur = null; continue; }
+    const isBridge = !!(t.bridge && t.bridge !== 'no');
+    if (isBridge ? !wayKept : !keep(a[0], a[1]) && !keep(b[0], b[1])) { cur = null; continue; }
+    roadSegs.push({ a, b, w: width, drive, type, name: t.name || '', bridge: isBridge, wid: w.id, one: t.oneway === 'yes' && !t.junction, rec: null, lanes: parseInt(t.lanes, 10) || 0, wtag: !!(t.width && !isNaN(parseFloat(t.width))) });
+    const k = chunkKey((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    if (cur && k === curKey) { cur.p.push(r1(b[0]), r1(b[1])); roadSegs[roadSegs.length - 1].rec = cur; }
+    else {
+      cur = {
+        t: type, w: width, p: [r1(a[0]), r1(a[1]), r1(b[0]), r1(b[1])],
+        n: type === 'runway' ? undefined : t.name || undefined, o: t.oneway === 'yes' || t.junction === 'roundabout' ? 1 : undefined,
+        b: t.bridge && t.bridge !== 'no' ? 1 : undefined,
+        // los puentes peatonales de la Isla Santay: world.js les pone baranda y pilas como a los de carros
+        pb: SANTAY_BRIDGES.includes(w.id) ? 1 : undefined,
+      };
+      curKey = k;
+      getChunk(k).roads.push(cur);
+      roadSegs[roadSegs.length - 1].rec = cur;
+      if (!wayRoads.has(w.id)) wayRoads.set(w.id, []);
+      wayRoads.get(w.id).push(cur);
+    }
+  }
+}
+
+// los tramos de puente de cada paso a desnivel no se dibujan a nivel
+for (const info of ovInfo.values()) for (const id of info.wids) for (const r of wayRoads.get(id) || []) r.e = 1;
 
 // ---------- edificios OSM ----------
 const PALETTE = ['#e9e4d8', '#f1ede4', '#d9d4c7', '#c9c6bd', '#efe3c2', '#dfe7ec', '#e8d3c3', '#cfd8d2', '#f3efe9', '#bfc4c9', '#e6dccb', '#d4cbbb'];
@@ -772,65 +868,7 @@ let medianM = 0;
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) put(sg, i, j);
   }
   const MAXD = 55;
-  // la calzada gemela más cercana a un punto: sentido contrario, mismo nombre, otra vía
-  function twinAt(sg, x, z) {
-    let best = null;
-    const i0 = Math.floor((x - MAXD) / G), i1 = Math.floor((x + MAXD) / G), j0 = Math.floor((z - MAXD) / G), j1 = Math.floor((z + MAXD) / G);
-    const seen = new Set();
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const o of idx.get(i * 100003 + j) || []) {
-      if (o === sg || o.wid === sg.wid || o.name !== sg.name || seen.has(o)) continue;
-      seen.add(o);
-      if (sg.ux * o.ux + sg.uz * o.uz > -0.9 || o.len < 3) continue;
-      const t = ((x - o.a[0]) * o.ux + (z - o.a[1]) * o.uz);
-      if (t < -1 || t > o.len + 1) continue;
-      const px = o.a[0] + o.ux * t, pz = o.a[1] + o.uz * t, d = Math.hypot(x - px, z - pz);
-      if (d < 3 || d > MAXD) continue;
-      // del lado izquierdo o derecho de sg
-      const side = Math.sign(-sg.uz * (px - x) + sg.ux * (pz - z));
-      if (!best || d < best.d) best = { o, d, side };
-    }
-    return best;
-  }
-  // 1) muestras cada 4 m de cada calzada que tiene gemela
-  const STEP = 4;
-  const samples = new Map(); // sg -> [{t, d, side, o}]
-  const byWay = new Map(); // wid -> [d...] (para angostar)
-  for (const sg of cand) {
-    if (sg.len < 4) continue;
-    const list = [];
-    const n = Math.max(1, Math.round(sg.len / STEP));
-    for (let k = 0; k <= n; k++) {
-      const t = (sg.len * k) / n, x = sg.a[0] + sg.ux * t, z = sg.a[1] + sg.uz * t;
-      const tw = twinAt(sg, x, z);
-      if (!tw) { list.push(null); continue; }
-      list.push({ t, ...tw });
-      if (!byWay.has(sg.wid)) byWay.set(sg.wid, []);
-      byWay.get(sg.wid).push(tw.d);
-    }
-    if (list.some(Boolean)) samples.set(sg, list);
-  }
-  // 2) calzadas demasiado anchas para la separación real: se angostan (mínimo dos carriles)
-  const width = new Map();
-  for (const sg of cand) if (!width.has(sg.wid)) width.set(sg.wid, sg.w);
-  let narrowed = 0;
-  for (const [wid, ds] of byWay) {
-    if (ds.length < 3) continue;
-    ds.sort((a, b) => a - b);
-    const d20 = ds[Math.floor(ds.length * 0.2)];
-    const w = width.get(wid);
-    // se quiere un parterre de al menos 1,6 m: w ≤ d − 1,6 (las dos calzadas iguales)
-    const want = Math.max(6.5, Math.min(w, d20 - 1.6));
-    if (want < w - 0.2) { width.set(wid, r1(want)); narrowed++; }
-  }
-  for (const sg of roadSegs) if (width.has(sg.wid) && sg.one) sg.w = width.get(sg.wid);
-  for (const [wid, w] of width) for (const r of wayRoads.get(wid) || []) r.w = w;
-  // 3) cruces: cualquier calle que atraviese el parterre lo corta (con un margen para doblar)
-  const cross = (a, b, c, d) => {
-    const rx = b[0] - a[0], rz = b[1] - a[1], sx = d[0] - c[0], sz = d[1] - c[1], den = rx * sz - rz * sx;
-    if (Math.abs(den) < 1e-9) return null;
-    const t = ((c[0] - a[0]) * sz - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * rz - (c[1] - a[1]) * rx) / den;
-    return t >= 0 && t <= 1 && u >= -0.05 && u <= 1.05 ? t : null;
-  };
+  // índice de todas las calles (para los cruces, las calzadas que quedan en medio y los pasos a desnivel)
   const allIdx = new Map(), AG = 50;
   for (const sg of roadSegs) {
     if (!sg.drive && sg.type !== 'footway' && sg.type !== 'pedestrian' && sg.type !== 'cycleway') continue;
@@ -838,6 +876,255 @@ let medianM = 0;
     const j0 = Math.floor(Math.min(sg.a[1], sg.b[1]) / AG), j1 = Math.floor(Math.max(sg.a[1], sg.b[1]) / AG);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * 100003 + j; if (!allIdx.has(k)) allIdx.set(k, []); allIdx.get(k).push(sg); }
   }
+  const cross = (a, b, c, d) => {
+    const rx = b[0] - a[0], rz = b[1] - a[1], sx = d[0] - c[0], sz = d[1] - c[1], den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) return null;
+    const t = ((c[0] - a[0]) * sz - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * rz - (c[1] - a[1]) * rx) / den;
+    return t >= 0 && t <= 1 && u >= -0.05 && u <= 1.05 ? t : null;
+  };
+  // ¿corre otra calzada (de cualquier nombre) por dentro de la franja entre el punto y su vecina? Entonces ahí no va
+  // parterre: es una avenida de cuatro calzadas y el parterre taparía la del medio.
+  function roadBetween(sg, o, x, z, d, side) {
+    const nx = -sg.uz * side, nz = sg.ux * side;
+    const A = [x + nx * 1.5, z + nz * 1.5], B = [x + nx * (d - 1.5), z + nz * (d - 1.5)];
+    for (let i = Math.floor(Math.min(A[0], B[0]) / AG); i <= Math.floor(Math.max(A[0], B[0]) / AG); i++) for (let j = Math.floor(Math.min(A[1], B[1]) / AG); j <= Math.floor(Math.max(A[1], B[1]) / AG); j++) for (const c of allIdx.get(i * 100003 + j) || []) {
+      if (!c.drive || c.bridge || c.wid === sg.wid || c.wid === o.wid) continue;
+      const cx = c.b[0] - c.a[0], cz = c.b[1] - c.a[1], cl = Math.hypot(cx, cz);
+      if (cl < 1 || Math.abs((cx * sg.ux + cz * sg.uz) / cl) < 0.5) continue; // las que cruzan se cortan después
+      if (cross(A, B, c.a, c.b) !== null) return true;
+    }
+    return false;
+  }
+  // las calzadas vecinas de un punto, la más cercana por cada lado: mismo nombre, paralela, otra vía.
+  // La de sentido contrario es la gemela (parterre central); la del mismo sentido es la calzada lateral
+  // o central de al lado (separador entre los carriles centrales y los laterales).
+  const SAME_MIN = 7; // dos calzadas del mismo sentido a menos de 7 m son la misma que se abre o se junta
+  function sidesAt(sg, x, z) {
+    const best = [null, null]; // [izquierda, derecha]
+    const i0 = Math.floor((x - MAXD) / G), i1 = Math.floor((x + MAXD) / G), j0 = Math.floor((z - MAXD) / G), j1 = Math.floor((z + MAXD) / G);
+    const seen = new Set();
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const o of idx.get(i * 100003 + j) || []) {
+      if (o === sg || o.wid === sg.wid || o.name !== sg.name || seen.has(o)) continue;
+      seen.add(o);
+      const dot = sg.ux * o.ux + sg.uz * o.uz;
+      if (Math.abs(dot) < 0.9 || o.len < 3) continue;
+      const t = ((x - o.a[0]) * o.ux + (z - o.a[1]) * o.uz);
+      if (t < -1 || t > o.len + 1) continue;
+      const px = o.a[0] + o.ux * t, pz = o.a[1] + o.uz * t, d = Math.hypot(x - px, z - pz);
+      if (d < 3 || d > MAXD) continue;
+      // del lado izquierdo o derecho de sg
+      const side = Math.sign(-sg.uz * (px - x) + sg.ux * (pz - z)) || 1;
+      const k = side < 0 ? 0 : 1;
+      if (!best[k] || d < best[k].d) best[k] = { o, d, side, same: dot > 0 };
+    }
+    for (const k of [0, 1]) {
+      const b = best[k];
+      if (b && ((b.same && b.d < SAME_MIN) || roadBetween(sg, b.o, x, z, b.d, b.side))) best[k] = null;
+    }
+    return best;
+  }
+  // 1) muestras cada 4 m de cada calzada que tiene vecina
+  const STEP = 4;
+  const samples = new Map(); // sg -> [[{t, d, side, o, same} | null, ídem del otro lado]]
+  const pairs = new Map(); // "víaA_víaB" -> { a, b, same, ds } (para angostar)
+  const wayOf = new Map(); // id de la vía -> un tramo suyo (tipo, carriles)
+  for (const sg of cand) {
+    if (!wayOf.has(sg.wid)) wayOf.set(sg.wid, sg);
+    if (sg.len < 4) continue;
+    const list = [];
+    const n = Math.max(1, Math.round(sg.len / STEP));
+    let any = false;
+    for (let k = 0; k <= n; k++) {
+      const t = (sg.len * k) / n, x = sg.a[0] + sg.ux * t, z = sg.a[1] + sg.uz * t;
+      const tw = sidesAt(sg, x, z);
+      for (const q of tw) {
+        if (!q) continue;
+        q.t = t; any = true;
+        const a = Math.min(sg.wid, q.o.wid), b = Math.max(sg.wid, q.o.wid), key = a + '_' + b;
+        if (!pairs.has(key)) pairs.set(key, { a, b, same: q.same, ds: [] });
+        pairs.get(key).ds.push(q.d);
+      }
+      list.push(tw);
+    }
+    if (any) samples.set(sg, list);
+  }
+  // 2) calzadas demasiado anchas para la separación real: se angostan (mínimo dos carriles). El espacio de cada
+  // pareja se reparte según el ancho (o los carriles de OSM) de cada calzada.
+  const width = new Map();
+  for (const sg of cand) if (!width.has(sg.wid)) width.set(sg.wid, sg.w);
+  const want = new Map();
+  for (const pr of pairs.values()) {
+    if (pr.ds.length < (pr.same ? 20 : 6)) continue; // cada pareja se muestrea desde las dos calzadas
+    pr.ds.sort((a, b) => a - b);
+    const d20 = pr.ds[Math.floor(pr.ds.length * 0.2)];
+    const A = wayOf.get(pr.a), B = wayOf.get(pr.b);
+    // se quiere un parterre de al menos 1,6 m (1,2 m si es el separador de los laterales)
+    const room = 2 * (d20 - (pr.same ? 1.2 : 1.6));
+    if (A.w + B.w <= room) continue;
+    const ka = A.lanes ? A.lanes * 3.5 : A.w, kb = B.lanes ? B.lanes * 3.5 : B.w;
+    for (const [W, k] of [[A, ka], [B, kb]]) {
+      const w = Math.max(W.lanes === 1 ? 4.5 : 6.5, Math.min(W.w, (room * k) / (ka + kb)));
+      want.set(W.wid, Math.min(want.get(W.wid) ?? Infinity, w));
+    }
+  }
+  let narrowed = 0;
+  for (const [wid, w] of want) if (w < width.get(wid) - 0.2) { width.set(wid, r1(w)); narrowed++; }
+  for (const sg of roadSegs) if (width.has(sg.wid) && sg.one) sg.w = width.get(sg.wid);
+  for (const [wid, w] of width) for (const r of wayRoads.get(wid) || []) r.w = w;
+  // 2b) pasos a desnivel: el tablero y las calzadas que pasan a su lado tienen que caber una junto a la otra.
+  // Antes el tablero (hasta 16 m) y los carriles laterales (con el ancho por defecto de su tipo) se pisaban:
+  // el paso tapaba toda la avenida y los carros de abajo se subían a la rampa.
+  let ovFit = 0, latFit = 0, rampsIn = 0;
+  {
+    const BAR = 1.0; // la baranda del paso y un respiro
+    const recSegs = new Map();
+    for (const sg of roadSegs) if (sg.rec) { if (!recSegs.has(sg.rec)) recSegs.set(sg.rec, []); recSegs.get(sg.rec).push(sg); }
+    const geo = overpasses.map((ov) => {
+      const pts = []; for (let i = 0; i < ov.p.length; i += 2) pts.push([ov.p[i], ov.p[i + 1]]);
+      const s = [0]; for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      return { ov, pts, s, L: s[s.length - 1], w0: ov.w };
+    });
+    const recW = new Map();
+    for (const g of geo) {
+      const { ov, pts, s, L } = g, info = ovInfo.get(ov);
+      const lat = new Map(), twin = new Map(); // rec -> distancias ; otro paso -> distancias
+      for (let u = 0; u <= L; u += 4) {
+        let i = 1; while (i < pts.length - 1 && s[i] < u) i++;
+        const l = (s[i] - s[i - 1]) || 1, f = (u - s[i - 1]) / l;
+        const x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, z = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
+        const ux = (pts[i][0] - pts[i - 1][0]) / l, uz = (pts[i][1] - pts[i - 1][1]) / l;
+        const best = [null, null];
+        const seen = new Set();
+        for (let ci = Math.floor((x - 28) / AG); ci <= Math.floor((x + 28) / AG); ci++) for (let cj = Math.floor((z - 28) / AG); cj <= Math.floor((z + 28) / AG); cj++) for (const c of allIdx.get(ci * 100003 + cj) || []) {
+          if (seen.has(c) || !c.drive || c.bridge || !c.rec || info.wids.has(c.wid)) continue;
+          seen.add(c);
+          const cx = c.b[0] - c.a[0], cz = c.b[1] - c.a[1], cl = Math.hypot(cx, cz);
+          if (cl < 2 || Math.abs((cx * ux + cz * uz) / cl) < 0.9) continue;
+          const t = ((x - c.a[0]) * cx + (z - c.a[1]) * cz) / cl;
+          if (t < -1 || t > cl + 1) continue;
+          const px = c.a[0] + (cx / cl) * t, pz = c.a[1] + (cz / cl) * t, d = Math.hypot(x - px, z - pz);
+          if (d < 2.5 || d > 26) continue; // a menos de 2,5 m es la misma vía que sube a la rampa
+          const k = -uz * (px - x) + ux * (pz - z) < 0 ? 0 : 1;
+          if (!best[k] || d < best[k].d) best[k] = { c, d };
+        }
+        for (const b of best) if (b) { if (!lat.has(b.c.rec)) lat.set(b.c.rec, []); lat.get(b.c.rec).push(b.d); }
+        // el otro tablero (el del sentido contrario), si corre al lado
+        for (const h of geo) {
+          if (h === g) continue;
+          let bd = Infinity;
+          for (let q = 1; q < h.pts.length; q++) {
+            const cx = h.pts[q][0] - h.pts[q - 1][0], cz = h.pts[q][1] - h.pts[q - 1][1], cl = Math.hypot(cx, cz);
+            if (cl < 2 || Math.abs(h.pts[q][0] - x) + Math.abs(h.pts[q][1] - z) > 600) continue;
+            if (Math.abs((cx * ux + cz * uz) / cl) < 0.9) continue;
+            const t = ((x - h.pts[q - 1][0]) * cx + (z - h.pts[q - 1][1]) * cz) / cl;
+            if (t < 0 || t > cl) continue;
+            bd = Math.min(bd, Math.hypot(x - h.pts[q - 1][0] - (cx / cl) * t, z - h.pts[q - 1][1] - (cz / cl) * t));
+          }
+          if (bd >= 6 && bd < 26) { if (!twin.has(h.ov)) twin.set(h.ov, []); twin.get(h.ov).push(bd); }
+        }
+      }
+      g.lat = lat; g.twin = twin;
+    }
+    const d20 = (ds) => { ds.sort((a, b) => a - b); return ds[Math.floor(ds.length * 0.2)]; };
+    // primero el tablero: baja hasta el ancho de sus carriles si hace falta para dejar pasar los laterales
+    for (const g of geo) {
+      const { ov } = g, info = ovInfo.get(ov);
+      const ovMin = Math.min(ov.w, info.lanes >= 3 ? info.lanes * 3 + 0.8 : info.lanes === 1 ? 4.6 : 7);
+      let w = ov.w;
+      g.rooms = [];
+      for (const [rec, ds] of g.lat) {
+        if (ds.length < 4) continue;
+        const room = d20(ds) - BAR, sg0 = recSegs.get(rec)[0];
+        const soft = Math.min(rec.w, sg0.lanes >= 3 ? sg0.lanes * 3.2 + 0.6 : 7);
+        g.rooms.push([rec, room]);
+        if (w / 2 + soft / 2 > room) w = Math.max(ovMin, Math.min(w, 2 * (room - soft / 2)));
+      }
+      g.w = w; g.ovMin = ovMin;
+    }
+    for (const g of geo) for (const [o2, ds] of g.twin) {
+      if (ds.length < 6) continue;
+      const h = geo.find((q) => q.ov === o2), d = d20(ds);
+      if (g.w / 2 + h.w / 2 + 1.6 > d) g.w = Math.max(g.ovMin, Math.min(g.w, d - 1.6 - Math.min(h.w, d - 1.6) / 2));
+    }
+    for (const g of geo) {
+      const { ov } = g, info = ovInfo.get(ov);
+      if (g.w < ov.w - 0.2) {
+        ov.w = r1(g.w); ovFit++;
+        for (const wid of info.wids) for (const r of wayRoads.get(wid) || []) r.w = Math.min(r.w, ov.w);
+      }
+      // después los laterales: lo que queda entre la baranda y su propio eje
+      for (const [rec, room] of g.rooms) {
+        const sg0 = recSegs.get(rec)[0];
+        const min = sg0.type === 'service' ? 4 : sg0.one ? 5.5 : Math.max(6.5, sg0.w * 0.6);
+        const w = Math.max(min, 2 * (room - ov.w / 2));
+        if (w < rec.w - 0.2) recW.set(rec, Math.min(recW.get(rec) ?? Infinity, w));
+      }
+    }
+    for (const [rec, w] of recW) {
+      rec.w = r1(w); latFit++;
+      for (const sg of recSegs.get(rec)) sg.w = rec.w;
+    }
+    // rampas: si el puente de OSM es largo (ya trae sus rampas), suben y bajan dentro de él en vez de alargarse
+    // 55 m más sobre la avenida que llega. Y empiezan donde el carril lateral ya se abrió de la calzada central:
+    // si la rampa arranca antes, el que va al lateral queda atrapado entre las barandas y termina arriba.
+    const penAt = (g, u) => {
+      const { pts, s, ov } = g, info = ovInfo.get(ov);
+      let i = 1; while (i < pts.length - 1 && s[i] < u) i++;
+      const l = (s[i] - s[i - 1]) || 1, f = (u - s[i - 1]) / l;
+      const x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, z = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
+      const ux = (pts[i][0] - pts[i - 1][0]) / l, uz = (pts[i][1] - pts[i - 1][1]) / l;
+      let pen = 0;
+      for (let ci = Math.floor((x - 20) / AG); ci <= Math.floor((x + 20) / AG); ci++) for (let cj = Math.floor((z - 20) / AG); cj <= Math.floor((z + 20) / AG); cj++) for (const c of allIdx.get(ci * 100003 + cj) || []) {
+        if (!c.drive || c.bridge || info.wids.has(c.wid)) continue;
+        const cx = c.b[0] - c.a[0], cz = c.b[1] - c.a[1], cl = Math.hypot(cx, cz);
+        if (cl < 2 || Math.abs((cx * ux + cz * uz) / cl) < 0.85) continue;
+        const t = Math.max(0, Math.min(cl, ((x - c.a[0]) * cx + (z - c.a[1]) * cz) / cl));
+        const d = Math.hypot(x - c.a[0] - (cx / cl) * t, z - c.a[1] - (cz / cl) * t);
+        if (d < 2.5) continue; // la vía que sube a la rampa
+        pen = Math.max(pen, ov.w / 2 + 0.8 + c.w / 2 - d);
+      }
+      return pen;
+    };
+    for (const g of geo) {
+      const { ov } = g, info = ovInfo.get(ov);
+      if (!Number.isFinite(info.c0)) continue;
+      // los puentes altos (13 m) necesitan rampas más largas para no quedar empinados
+      const M = 14, R0 = 55, RMIN = ov.H > 8 ? 70 : 45, RMAX = ov.H > 8 ? 110 : 90, ZONE = 24;
+      const up = info.c0 - M - ov.s0, dn = ov.s1 - (info.c1 + M);
+      // dónde empezar: el primer punto desde el que los primeros 24 m de rampa no pisan ningún lateral
+      const start = (from, to, dir) => {
+        let best = from, bestN = Infinity;
+        for (let u = from; dir > 0 ? u <= to : u >= to; u += 4 * dir) {
+          let n = 0;
+          for (let q = 0; q <= ZONE; q += 4) if (penAt(g, Math.max(0, Math.min(g.L, u + q * dir))) > 0.3) n++;
+          if (n < bestN) { bestN = n; best = u; }
+          if (!n) break;
+        }
+        return best;
+      };
+      let a, b, e, f;
+      if (up >= R0) { const bMax = info.c0 - M; a = start(ov.s0, bMax - RMIN, 1); b = Math.min(bMax, a + RMAX); } else { b = Math.max(ov.s0, info.c0 - M); a = b - R0; }
+      if (dn >= R0) { const eMin = info.c1 + M; f = start(ov.s1, eMin + RMIN, -1); e = Math.max(eMin, f - RMAX); } else { e = Math.min(ov.s1, info.c1 + M); f = e + R0; }
+      a = Math.max(0, a); f = Math.min(g.L, f);
+      // ninguna rampa más corta que 45 m (si el puente empieza o termina pegado al cruce, la cima se corre hacia adentro);
+      // y si las dos rampas se encuentran, la cima queda en el medio
+      if (b - a < RMIN) b = a + RMIN;
+      if (f - e < RMIN) e = f - RMIN;
+      if (b > e) b = e = (b + e) / 2;
+      if (b - a >= 30 && f - e >= 30 && (a > ov.s0 - R0 + 1 || f < ov.s1 + R0 - 1)) { ov.r = [r1(a), r1(b), r1(e), r1(f)]; rampsIn++; }
+    }
+    // calzada a nivel bajo el paso: la avenida sigue por abajo con el ancho que traía (o un carril a cada lado del
+    // tablero si el mapa no da más), para que quede por dónde pasar junto a las rampas y entre las columnas.
+    // Se reserva en la grilla para que no le caigan edificios encima.
+    for (const g of geo) {
+      const { ov, pts, s } = g;
+      const gw = Math.max(g.w0, ov.w + 6.4);
+      ov.g = r1(gw);
+      const A = ov.r ? Math.min(ov.r[0], ov.s0) : ov.s0 - 55, B = ov.r ? Math.max(ov.r[3], ov.s1) : ov.s1 + 55;
+      for (let i = 1; i < pts.length; i++) if (s[i] >= A && s[i - 1] <= B) fillSeg(pts[i - 1], pts[i], gw / 2 + 0.6, 1);
+    }
+  }
+  // 3) cruces: cualquier calle que atraviese el parterre lo corta (con un margen para doblar)
   // tramos elevados: el parterre no pasa por debajo de un paso a desnivel que va a lo largo de la avenida
   const ovSegs = [];
   for (const ov of overpasses) for (let i = 0; i + 3 < ov.p.length; i += 2) ovSegs.push({ a: [ov.p[i], ov.p[i + 1]], b: [ov.p[i + 2], ov.p[i + 3]], w: ov.w });
@@ -848,14 +1135,18 @@ let medianM = 0;
     return Math.hypot(x - s.a[0] - dx * t, z - s.a[1] - dz * t) < s.w / 2 + 3;
   });
   // cada parterre se arma una sola vez: desde la calzada con el id de vía menor
-  for (const [sg, list] of samples) {
-    let run = [];
-    const flush = () => { if (run.length >= 2) pieces.push(run); run = []; };
+  for (const [sg, both] of samples) for (const lado of [0, 1]) {
+    const list = both.map((tw) => tw[lado]);
+    let run = [], runSame = false, runW = new Set();
     const pieces = [];
+    const flush = () => { if (run.length >= 2) { run.same = runSame; run.wids = runW; pieces.push(run); } run = []; runW = new Set(); };
     for (const s0 of list) {
       if (!s0 || s0.o.wid < sg.wid) { flush(); continue; }
       const gap = s0.d - sg.w / 2 - s0.o.w / 2;
-      if (gap < 0.9) { flush(); continue; }
+      // el separador de los laterales es angosto: si las calzadas del mismo sentido se abren más de 8 m ya no es un separador
+      if (gap < 0.9 || (s0.same && gap > 8)) { flush(); continue; }
+      if (run.length && runSame !== s0.same) flush();
+      runSame = s0.same; runW.add(s0.o.wid);
       const off = (sg.w / 2 + gap / 2) * s0.side;
       const x = sg.a[0] + sg.ux * s0.t - sg.uz * off, z = sg.a[1] + sg.uz * s0.t + sg.ux * off;
       // sin edificios ni parques en medio: entonces no es un parterre sino una manzana
@@ -873,7 +1164,8 @@ let medianM = 0;
       const z0 = Math.min(...pc.map((q) => q[1])) - 5, z1 = Math.max(...pc.map((q) => q[1])) + 5;
       const seen = new Set();
       for (let i = Math.floor(x0 / AG); i <= Math.floor(x1 / AG); i++) for (let j = Math.floor(z0 / AG); j <= Math.floor(z1 / AG); j++) for (const c of allIdx.get(i * 100003 + j) || []) {
-        if (seen.has(c) || c.wid === sg.wid || (c.name === sg.name && c.one && c.type === sg.type)) continue;
+        // el separador de los laterales lo corta cualquier calle (también el carril que pasa del centro al lateral)
+        if (seen.has(c) || c.wid === sg.wid || (pc.same ? pc.wids.has(c.wid) : c.name === sg.name && c.one && c.type === sg.type)) continue;
         seen.add(c);
         for (let k = 1; k < pc.length; k++) {
           const t = cross(pc[k - 1], pc[k], c.a, c.b);
@@ -905,7 +1197,7 @@ let medianM = 0;
         const pts = [at(u0)];
         for (let k = 0; k < L.length; k++) if (L[k] > u0 && L[k] < u1) pts.push(pc[k]);
         pts.push(at(u1));
-        medians.push({ p: pts.flatMap((q) => [r1(q[0]), r1(q[1]), r1(q[2])]), n: sg.name, t: sg.type });
+        medians.push({ p: pts.flatMap((q) => [r1(q[0]), r1(q[1]), r1(q[2])]), n: sg.name, t: sg.type, lat: pc.same });
         medianM += u1 - u0;
       }
     }
@@ -932,14 +1224,16 @@ let medianM = 0;
   }
   // las calzadas con parterre llevan los postes solo por la vereda de afuera (los del centro van en el parterre)
   const sideOf = new Map();
-  for (const [sg, list] of samples) {
-    const s = list.filter(Boolean);
+  // (manda el parterre central; el separador de los laterales solo cuenta si la calzada no tiene otro)
+  for (const [sg, both] of samples) {
+    const s = both.flat().filter(Boolean);
     if (s.length < 2) continue;
-    const v = s.reduce((acc, q) => acc + q.side, 0);
+    const v = s.reduce((acc, q) => acc + q.side * (q.same ? 1 : 1000), 0);
     sideOf.set(sg.rec, (sideOf.get(sg.rec) || 0) + v);
   }
   for (const [rec, v] of sideOf) if (rec && v) rec.m = v > 0 ? 1 : -1;
-  console.log('parterres:', medians.length, 'tramos,', Math.round(medianM / 1000), 'km; calzadas angostadas:', narrowed);
+  console.log('parterres:', medians.length, 'tramos,', Math.round(medianM / 1000), 'km (', Math.round(medians.filter((m) => m.lat).reduce((a, m) => a + m.p.length / 3 * 4, 0) / 1000), 'km de separador lateral ); calzadas angostadas:', narrowed);
+  console.log('pasos a desnivel: nodos de laterales apartados', lateralMoved, '; tableros angostados', ovFit, '; tramos laterales angostados', latFit, '; rampas dentro del puente', rampsIn, 'de', overpasses.length);
 }
 
 function rectFree(c) {

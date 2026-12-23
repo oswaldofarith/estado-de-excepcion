@@ -1,0 +1,64 @@
+name: Parterres y pasos a desnivel (capturas)
+
+# Revisa los datos de parterres y pasos a desnivel, arma el juego y toma capturas de las avenidas principales
+# en Chromium sin pantalla: «antes» desde el juego publicado y «después» desde esta rama.
+# Las capturas y el resumen quedan en la rama «capturas-pasos».
+on:
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: 'puntos separados por coma (vacío: todos)'
+        default: ''
+      capturas:
+        description: 'tomar capturas (si / no)'
+        default: 'si'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pasos-check
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prueba de parterres y pasos
+        run: node pipeline/smoke-pasos.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Prueba de paso por encima y por debajo
+        run: |
+          npx vite preview --port 4174 --strictPort &
+          sleep 3
+          BASE=http://localhost:4174/ node pipeline/smoke-pasos-juego.mjs
+      - name: Capturas de antes (juego publicado)
+        if: inputs.capturas != 'no'
+        continue-on-error: true
+        run: SOLO="${{ inputs.solo }}" PRE=antes BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" node pipeline/shots-pasos.mjs capturas
+      - name: Capturas de después (esta rama)
+        if: inputs.capturas != 'no'
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          SOLO="${{ inputs.solo }}" PRE=despues node pipeline/shots-pasos.mjs capturas
+      - name: Guardar capturas en la rama capturas-pasos
+        if: always() && inputs.capturas != 'no'
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-pasos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-pasos
