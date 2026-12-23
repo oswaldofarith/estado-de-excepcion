@@ -98,7 +98,7 @@ export const ENCARGOS = [
       ['tu', 'Pero me hubieras dicho eso y le metía más el pie.'],
     ],
     steps: [
-      { type: 'deliver', to: 'aeropuerto', limit: 420, late: 'Se acabó el tiempo y JJ perdió su vuelo a Quito.', text: 'Lleva a JJ al aeropuerto José Joaquín de Olmedo en 7 minutos' },
+      { type: 'deliver', to: 'aeropuerto', limit: 600, late: 'Se acabó el tiempo y JJ perdió su vuelo a Quito.', text: 'Lleva a JJ al aeropuerto José Joaquín de Olmedo en 10 minutos' },
     ],
     outro: [
       ['jj', '¡Llegamos a tiempo! Gracias, ahí te debo una.'],

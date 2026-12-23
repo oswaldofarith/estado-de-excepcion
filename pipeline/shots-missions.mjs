@@ -296,7 +296,7 @@ for (const size of ['pc', 'tel']) {
   await start(page, tel, '?en=-1300,-6850&mision=3');
   check(size, '?mision=3 empieza en la tercera', await page.evaluate(() => window.__gye.missions.next.id === 'camioneta'));
 
-  // ---------- encargo suelto: JJ, del Rectorado de la ESPOL al aeropuerto en 7 minutos ----------
+  // ---------- encargo suelto: JJ, del Rectorado de la ESPOL al aeropuerto en 10 minutos ----------
   await start(page, tel, '?en=rectorado&hora=10');
   await page.evaluate(() => { localStorage.clear(); window.__gye.missions.t0 -= 70000; }); // que el mensaje llegue ya
   {
@@ -338,12 +338,12 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(3000);
   const t1 = await page.evaluate(() => window.__gye.missions.active.st.t);
   await page.evaluate(() => { window.__gye.missions.active.st.t = 70; });
-  const shown = await waitFor(page, () => /⏱ 5:[45]\d/.test((document.querySelector('#mis .clock') || {}).textContent || ''), 15000);
+  const shown = await waitFor(page, () => /⏱ 8:[45]\d/.test((document.querySelector('#mis .clock') || {}).textContent || ''), 15000);
   const clock = await page.evaluate(() => { const c = document.querySelector('#mis .clock'), r = c && c.getBoundingClientRect(); return c ? { t: c.textContent, h: Math.round(r.height), vis: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight } : null; });
-  check(size, 'JJ: el reloj de 7 minutos se ve en pantalla y corre', t1 > t0 && shown && !!clock && clock.vis && clock.h >= 24, JSON.stringify({ t0, t1, ...clock }));
+  check(size, 'JJ: el reloj de 10 minutos se ve en pantalla y corre', t1 > t0 && shown && !!clock && clock.vis && clock.h >= 24, JSON.stringify({ t0, t1, ...clock }));
   await page.screenshot({ path: `${out}/${size}-jj-4-reloj.png` });
   // se acaba el tiempo: falla y JJ vuelve a esperar en el Rectorado
-  await page.evaluate(() => { const a = window.__gye.missions.active; if (a && a.st) a.st.t = 421; });
+  await page.evaluate(() => { const a = window.__gye.missions.active; if (a && a.st) a.st.t = 601; });
   check(size, 'JJ: al acabarse el tiempo la misión falla', await waitFor(page, () => !window.__gye.missions.active && /perdió su vuelo/.test(document.getElementById('toast').textContent), 20000), await page.evaluate(() => document.getElementById('toast').textContent));
   await page.screenshot({ path: `${out}/${size}-jj-5-fallo.png` });
   check(size, 'JJ: sigue aceptada para reintentar', await page.evaluate(() => window.__gye.missions.accepted.has('jj') && !window.__gye.missions.done.has('jj')));
