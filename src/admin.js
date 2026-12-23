@@ -259,6 +259,7 @@ export class Admin {
         <div class="adm-side">
           <input class="adm-search" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(this.filter)}">
           <div class="adm-msg" aria-live="polite"></div>
+          <div class="adm-rules" role="group" aria-label="Reglas del juego"></div>
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
@@ -267,13 +268,15 @@ export class Admin {
         </div>
       </div>`;
     const q = (s) => this.el.querySelector(s);
-    this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search') };
+    this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search'), rules: q('.adm-rules') };
     this.$.search.addEventListener('input', () => { this.filter = this.$.search.value; this.paintList(); });
     this.el.onclick = (e) => {
       if (e.target.closest('[data-close]')) return this.close();
       if (e.target.closest('[data-reset]')) { adminPrefs.reset(); this.msg = 'Todo encendido otra vez.'; this.paintList(true); this.paintHead(); this.paintInfo(); this.paintMsg(); return; }
       if (e.target.closest('[data-copy]')) return this.copySettings();
       if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
+      const rule = e.target.closest('[data-rule]');
+      if (rule) return this.toggleRule(rule.dataset.rule);
       const crm = e.target.closest('[data-colrm]');
       if (crm) return this.removeColor(crm.dataset.colrm);
       if (e.target.closest('[data-colreset]')) return this.setColors(null);
@@ -306,8 +309,26 @@ export class Admin {
     this.paintMsg();
   }
   paintFoot() { if (this.$) this.el.querySelector('[data-base]').classList.toggle('hidden', !adminPrefs.own); }
+  paintRules() {
+    if (!this.$) return;
+    this.$.rules.innerHTML = '<div class="adm-group">Reglas del juego</div>' + RULES.map(([k, ico, name, sub]) => {
+      const on = !adminPrefs.isOff(k);
+      return `<div class="adm-row rule${on ? '' : ' off'}"><span class="ico" aria-hidden="true">${ico}</span><span class="txt"><b>${esc(name)}</b><small>${on ? 'Encendida en el juego' : esc(sub)}</small></span>
+        <button class="sw${on ? ' on' : ''}" data-rule="${k}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(name)}"><i></i></button></div>`;
+    }).join('');
+  }
+  toggleRule(k) {
+    const r = RULES.find((x) => x[0] === k);
+    if (!r) return;
+    const on = adminPrefs.isOff(k);
+    const ok = adminPrefs.set(k, on);
+    this.msg = ok ? `${r[2]}: ${on ? 'encendida' : 'apagada'}.` : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
+    if (k === 'juego:dano') this.msg = ok ? `Daño de los vehículos: ${on ? 'encendido' : 'apagado'}.` : this.msg;
+    this.paintRules(); this.paintFoot(); this.paintMsg();
+  }
   paintHead() {
     this.paintFoot();
+    this.paintRules();
     if (!this.$) return;
     const tabs = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios']];
     this.$.tabs.innerHTML = tabs.map(([t, ico, label]) => {
@@ -793,6 +814,12 @@ export class Admin {
 }
 
 // 'cartel-sauces-3' → 'Cartel sauces 3'
+// reglas del juego que se prenden y apagan aquí (las claves van en adminPrefs junto con los modelos apagados)
+const RULES = [
+  ['juego:persecucion', '🚓', 'Persecución de policías y militares', 'Apagada: nadie te persigue ni sube la alerta, aunque choques un patrullero o te pases un retén'],
+  ['juego:dano', '💥', 'Daño de los vehículos', 'Apagado: los choques no abollan, no rompen luces ni dejan carros sin motor o quemándose'],
+];
+
 function pretty(k) {
   const s = String(k).replace(/[-_]+/g, ' ').replace(/([a-z])(\d)/g, '$1 $2').trim();
   return s.charAt(0).toUpperCase() + s.slice(1);

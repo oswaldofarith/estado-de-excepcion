@@ -7,6 +7,7 @@
 // a la vez) y todo el humo y las chispas se dibujan con dos llamadas.
 import * as THREE from 'three';
 import { headMat, tailMat } from './fx.js';
+import { adminPrefs } from './adminprefs.js';
 
 const MAX_DENTED = 12; // carros abollados con geometría propia a la vez (el del jugador siempre entra)
 const coverMat = new THREE.MeshLambertMaterial({ color: '#1d1f22' }); // faro roto: vidrio oscuro
@@ -124,11 +125,12 @@ export class Damage {
   update(dt, vehicles, player) {
     this.t += dt;
     const pv = player.vehicle, px = player.pos.x, pz = player.pos.z;
+    const noDamage = adminPrefs.isOff('juego:dano'); // apagado en Administración: los choques no dañan
     for (const v of vehicles) {
       const hit = v.hit;
       if (hit) {
         v.hit = null;
-        if (hit.imp > 3.5 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 140)) this.apply(v, hit, v === pv);
+        if (!noDamage && hit.imp > 3.5 && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 140)) this.apply(v, hit, v === pv);
       }
       if (v.damage > SMOKE && !(v.fire && typeof v.fire === 'object') && (v === pv || Math.hypot(v.pos.x - px, v.pos.z - pz) < 110)) this.smokeFrom(v, dt);
     }

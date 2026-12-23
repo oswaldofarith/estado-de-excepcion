@@ -117,3 +117,10 @@
   .adm-head { padding: 4px 8px; }
   .adm-info .nm small { display: none; }
 }
+
+/* reglas del juego (persecución, daño): arriba de la lista, en todas las pestañas */
+.adm-rules { flex: none; padding: 0 8px 2px; border-bottom: 1px solid #ffffff1a; }
+.adm-rules .adm-group { margin-top: 6px; }
+.adm-row.rule { cursor: default; }
+.adm-row.rule .ico { font-size: 20px; flex: none; }
+.adm-row.rule .txt small { white-space: normal; }

@@ -5,7 +5,8 @@
 // 4) apagar un carro, los niños y un edificio: se guarda, sigue apagado al recargar y el juego lo respeta
 //    (el tráfico no sortea el carro, la gente no sortea niños, el edificio no se arma);
 // 5) los colores de un carro (agregar con el selector, quitar) y su frecuencia por sector: se guardan y el tráfico los usa;
-// 6) «Encender todo», «Copiar ajustes» y «Volver a los del juego»; ningún error en la página.
+// 6) las reglas del juego (persecución y daño) se apagan y el juego las respeta;
+// 7) «Encender todo», «Copiar ajustes» y «Volver a los del juego»; ningún error en la página.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-admin.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -297,6 +298,37 @@ async function run(size, phone) {
   const t1 = await page.evaluate(() => window.__gye.daynight && window.__gye.daynight.hour);
   check(size, 'el juego queda en pausa', t0 === t1, `${t0} → ${t1}`);
   await shot(page, P('14-abierto-jugando'));
+  // reglas del juego: persecución de policías y militares, y daño de los vehículos
+  const ruleTap = async (k) => { const sel = `#admin [data-rule="${k}"]`; if (phone) await page.tap(sel); else await page.click(sel); await page.waitForTimeout(300); };
+  const rules = await page.evaluate(() => [...document.querySelectorAll('#admin [data-rule]')].map((b) => b.dataset.rule + '=' + b.getAttribute('aria-checked')));
+  check(size, 'las reglas de persecución y daño están, encendidas', rules.join() === 'juego:persecucion=true,juego:dano=true', rules.join());
+  const crime = () => page.evaluate(() => { const p = window.__gye.police, q = window.__gye.player.pos; p.cool = 0; p.crime(2, 'Prueba', q.x, q.z, true); return p.level; });
+  const lv0 = await crime();
+  await ruleTap('juego:persecucion');
+  const lv1 = await page.evaluate(() => window.__gye.police.level);
+  const lv2 = await crime();
+  check(size, 'apagar la persecución acaba la que había y no deja empezar otra', lv0 > 0 && lv1 === 0 && lv2 === 0 && ((await stored(page)).off || []).includes('juego:persecucion'), `${lv0} → ${lv1} → ${lv2}`);
+  const bump = () => page.evaluate(() => {
+    const g = window.__gye, c = g.ownCar, p = g.player;
+    if (!c) return null;
+    const d0 = c.damage || 0;
+    c.hit = { imp: 22, x: c.pos.x + 1, z: c.pos.z, nx: 1, nz: 0 };
+    const was = { x: p.pos.x, z: p.pos.z };
+    p.pos.x = c.pos.x + 3; p.pos.z = c.pos.z; // cerca, para que el golpe cuente
+    g.damage.update(0.016, [c], p);
+    p.pos.x = was.x; p.pos.z = was.z;
+    return { d0, d1: c.damage || 0 };
+  });
+  await ruleTap('juego:dano');
+  const nb = await bump();
+  check(size, 'con el daño apagado un choque no daña el carro', !!nb && nb.d1 === nb.d0, JSON.stringify(nb));
+  await shot(page, P('14b-reglas-apagadas'));
+  await ruleTap('juego:dano');
+  await ruleTap('juego:persecucion');
+  const yb = await bump();
+  const lv3 = await crime();
+  check(size, 'encendidas otra vez, el choque daña y la policía persigue', !!yb && yb.d1 > yb.d0 && lv3 > 0, `${JSON.stringify(yb)} alerta ${lv3}`);
+  await page.evaluate(() => { const g = window.__gye; g.police.forgive(); if (g.ownCar) g.damage.repair(g.ownCar); });
   // encender todo otra vez
   if (phone) await page.tap('#admin [data-reset]'); else await page.click('#admin [data-reset]');
   await page.waitForTimeout(300);

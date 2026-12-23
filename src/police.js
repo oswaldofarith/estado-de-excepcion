@@ -10,6 +10,7 @@ import { Vehicle, CAR_TYPES, makePerson, animatePerson, matActor } from './actor
 import { nearestEdge, randomEdgeAround } from './graph.js';
 import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
 import { dims } from './carbody.js';
+import { adminPrefs } from './adminprefs.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -197,6 +198,8 @@ export class Police {
     this.posts = [];
     this.cars = []; // patrulleros con conductor de la policía
     this.level = 0;
+    // si en Administración se apaga la persecución, se acaba la que haya
+    adminPrefs.onChange((k, on) => { if (k === 'juego:persecucion' && !on) this.forgive(); });
     this.seen = false; this.hidden = 0; this.lastSeen = { x: 0, z: 0 };
     this.time = 0; this.t = 0; this.cool = 0;
     this.prevVehicle = null; this.aiSet = new Set();
@@ -257,6 +260,7 @@ export class Police {
   // un delito cuenta solo si lo ve alguna unidad (seen = true cuando fue en el retén o contra la policía);
   // después de cada uno hay unos segundos en que otro no vuelve a subir la alerta
   crime(amount, msg, x, z, force = false) {
+    if (adminPrefs.isOff('juego:persecucion')) return; // apagada en Administración: nadie te persigue
     if (this.cool > 0) { if (this.level > 0) { this.seen = true; this.hidden = 0; this.lastSeen.x = x; this.lastSeen.z = z; } return; }
     if (!force && !this.witness(x, z, 90)) return;
     const before = this.level;
@@ -264,6 +268,11 @@ export class Police {
     this.seen = true; this.hidden = 0; this.lastSeen.x = x; this.lastSeen.z = z;
     this.cool = 2.5;
     if (this.level !== before) this.toast(`<b>${msg}</b>${before === 0 ? 'La policía te busca. Piérdete de su vista para que dejen de buscarte.' : 'Sube el nivel de alerta.'}`, 4);
+    this.paintAlert();
+  }
+  // se acaba la persecución: baja la alerta y los que te seguían vuelven a su ronda
+  forgive() {
+    this.level = 0; this.seen = false; this.hidden = 0; this.arrest = 0;
     this.paintAlert();
   }
   witness(x, z, r) {
