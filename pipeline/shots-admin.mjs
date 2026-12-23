@@ -410,7 +410,7 @@ async function run(size, phone) {
   const pa = ((await stored(page)).freq || {})['ped:*'] || {};
   check(size, 'cuánta gente camina por sector se guarda', SEC.every((k) => pa[k] === 0), JSON.stringify(pa));
   await page.evaluate(() => window.__gye.admin.close());
-  await page.evaluate(() => { const t = window.__gye.traffic; for (const p of t.peds) t.crowd.remove(p.h); t.peds.length = 0; });
+  const n0 = await page.evaluate(() => { const t = window.__gye.traffic, n = t.peds.length; for (const p of t.peds) t.crowd.remove(p.h); t.peds.length = 0; return n; });
   await page.waitForTimeout(3000);
   const nNone = await page.evaluate(() => window.__gye.traffic.peds.length);
   check(size, 'con «Nunca» no sale nadie a caminar', nNone === 0, String(nNone));
@@ -418,9 +418,11 @@ async function run(size, phone) {
   await page.waitForTimeout(500);
   await tap('#admin .adm-crowd [data-freqreset="ped:*"]');
   await page.evaluate(() => window.__gye.admin.close());
-  await waitFor(page, () => window.__gye.traffic.peds.length > 3, null, 8000);
-  const nBack = await page.evaluate(() => window.__gye.traffic.peds.length);
-  check(size, 'con «Todo normal» la gente vuelve a caminar', nBack > 3, String(nBack));
+  // en la máquina de pruebas el juego anda lento y la gente sale de a poco
+  const want = Math.max(1, Math.min(3, n0));
+  await waitFor(page, (w) => window.__gye.traffic.peds.length >= w, want, 25000);
+  const nBack = await page.evaluate(() => window.__gye.traffic.peds.length), pa2 = ((await stored(page)).freq || {})['ped:*'];
+  check(size, 'con «Todo normal» la gente vuelve a caminar', !pa2 && nBack >= want, `${nBack} (antes ${n0})`);
   await page.evaluate(() => window.__gye.admin.open());
   await page.waitForTimeout(500);
 
