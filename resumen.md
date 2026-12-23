@@ -1,0 +1,25 @@
+- ✓ [pc] ?en=delportal empieza en la calle, frente al edificio en 2031.9,-5792.5 · a 30.5 m de la puerta
+- ✓ [pc] las casas de relleno del lote se quitan true,true,true,true,true
+- ✓ [pc] el edificio vecino del norte se queda 
+- ✓ [pc] el lugar está en la lista de lugares 
+- ✓ [pc] se arma el edificio 
+- ✓ [pc] el modelo no tiene valores rotos 27 mallas · 16960 triángulos
+- ✓ [pc] de día no hay luces de discoteca, ni música, ni gente de fiesta {"tris":16960,"meshes":27,"bad":0,"lights":0,"fiesta":0,"club":false,"hour":10.066666666666675}
+- ✓ [pc] de noche hay jóvenes de fiesta en la entrada 16 personas · 16 con ropa de fiesta
+- ✓ [pc] de noche se prenden las luces del rooftop 13 luces encendidas
+- ✓ [pc] de noche suena la música de la discoteca {"lights":13,"fiesta":16,"dressed":16,"ctx":"running","club":true,"style":"electro","starts":1,"hour":21.110000000000003,"peak":0.9771,"bad":0,"gain":0.3313}
+- ✓ [pc] la música alterna entre electrónica y ritmo de reguetón electro → dembow
+- ✓ [pc] de mañana la música se corta y la gente se empieza a ir {"hour":8.21,"club":true,"off":1.7,"fiesta":12,"park":14,"clock":6.3,"ctx":"running","antes":16,"talk":false,"completo":false}
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] ?en=delportal empieza en la calle, frente al edificio en 2031.9,-5792.5 · a 30.5 m de la puerta
+- ✓ [tel] las casas de relleno del lote se quitan true,true,true,true,true
+- ✓ [tel] el edificio vecino del norte se queda 
+- ✓ [tel] el lugar está en la lista de lugares 
+- ✓ [tel] se arma el edificio 
+- ✓ [tel] el modelo no tiene valores rotos 27 mallas · 16960 triángulos
+- ✓ [tel] de día no hay luces de discoteca, ni música, ni gente de fiesta {"tris":16960,"meshes":27,"bad":0,"lights":0,"fiesta":0,"club":false,"hour":10.070440000000007}
+- ✓ [tel] de noche hay jóvenes de fiesta en la entrada 16 personas · 16 con ropa de fiesta
+- ✓ [tel] de noche se prenden las luces del rooftop 13 luces encendidas
+- ✓ [tel] de noche suena la música de la discoteca {"lights":13,"fiesta":16,"dressed":16,"ctx":"running","club":true,"style":"dembow","starts":1,"hour":21.107660000000006,"peak":1.0864,"bad":0,"gain":0.3312}
+- ✓ [tel] de mañana la música se corta y la gente se empieza a ir {"hour":8.26,"club":false,"off":null,"fiesta":9,"park":11,"clock":7.8,"ctx":"running","antes":16,"talk":false,"completo":false}
+- ✓ [tel] sin errores en la consola 

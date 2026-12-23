@@ -1,0 +1,152 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=delportal empieza en la calle, frente al edificio",
+  "ok": true,
+  "extra": "en 2031.9,-5792.5 · a 30.5 m de la puerta"
+ },
+ {
+  "size": "pc",
+  "name": "las casas de relleno del lote se quitan",
+  "ok": true,
+  "extra": "true,true,true,true,true"
+ },
+ {
+  "size": "pc",
+  "name": "el edificio vecino del norte se queda",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "el lugar está en la lista de lugares",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma el edificio",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "el modelo no tiene valores rotos",
+  "ok": true,
+  "extra": "27 mallas · 16960 triángulos"
+ },
+ {
+  "size": "pc",
+  "name": "de día no hay luces de discoteca, ni música, ni gente de fiesta",
+  "ok": true,
+  "extra": "{\"tris\":16960,\"meshes\":27,\"bad\":0,\"lights\":0,\"fiesta\":0,\"club\":false,\"hour\":10.066666666666675}"
+ },
+ {
+  "size": "pc",
+  "name": "de noche hay jóvenes de fiesta en la entrada",
+  "ok": true,
+  "extra": "16 personas · 16 con ropa de fiesta"
+ },
+ {
+  "size": "pc",
+  "name": "de noche se prenden las luces del rooftop",
+  "ok": true,
+  "extra": "13 luces encendidas"
+ },
+ {
+  "size": "pc",
+  "name": "de noche suena la música de la discoteca",
+  "ok": true,
+  "extra": "{\"lights\":13,\"fiesta\":16,\"dressed\":16,\"ctx\":\"running\",\"club\":true,\"style\":\"electro\",\"starts\":1,\"hour\":21.110000000000003,\"peak\":0.9771,\"bad\":0,\"gain\":0.3313}"
+ },
+ {
+  "size": "pc",
+  "name": "la música alterna entre electrónica y ritmo de reguetón",
+  "ok": true,
+  "extra": "electro → dembow"
+ },
+ {
+  "size": "pc",
+  "name": "de mañana la música se corta y la gente se empieza a ir",
+  "ok": true,
+  "extra": "{\"hour\":8.21,\"club\":true,\"off\":1.7,\"fiesta\":12,\"park\":14,\"clock\":6.3,\"ctx\":\"running\",\"antes\":16,\"talk\":false,\"completo\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=delportal empieza en la calle, frente al edificio",
+  "ok": true,
+  "extra": "en 2031.9,-5792.5 · a 30.5 m de la puerta"
+ },
+ {
+  "size": "tel",
+  "name": "las casas de relleno del lote se quitan",
+  "ok": true,
+  "extra": "true,true,true,true,true"
+ },
+ {
+  "size": "tel",
+  "name": "el edificio vecino del norte se queda",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "el lugar está en la lista de lugares",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma el edificio",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "el modelo no tiene valores rotos",
+  "ok": true,
+  "extra": "27 mallas · 16960 triángulos"
+ },
+ {
+  "size": "tel",
+  "name": "de día no hay luces de discoteca, ni música, ni gente de fiesta",
+  "ok": true,
+  "extra": "{\"tris\":16960,\"meshes\":27,\"bad\":0,\"lights\":0,\"fiesta\":0,\"club\":false,\"hour\":10.070440000000007}"
+ },
+ {
+  "size": "tel",
+  "name": "de noche hay jóvenes de fiesta en la entrada",
+  "ok": true,
+  "extra": "16 personas · 16 con ropa de fiesta"
+ },
+ {
+  "size": "tel",
+  "name": "de noche se prenden las luces del rooftop",
+  "ok": true,
+  "extra": "13 luces encendidas"
+ },
+ {
+  "size": "tel",
+  "name": "de noche suena la música de la discoteca",
+  "ok": true,
+  "extra": "{\"lights\":13,\"fiesta\":16,\"dressed\":16,\"ctx\":\"running\",\"club\":true,\"style\":\"dembow\",\"starts\":1,\"hour\":21.107660000000006,\"peak\":1.0864,\"bad\":0,\"gain\":0.3312}"
+ },
+ {
+  "size": "tel",
+  "name": "de mañana la música se corta y la gente se empieza a ir",
+  "ok": true,
+  "extra": "{\"hour\":8.26,\"club\":false,\"off\":null,\"fiesta\":9,\"park\":11,\"clock\":7.8,\"ctx\":\"running\",\"antes\":16,\"talk\":false,\"completo\":false}"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
