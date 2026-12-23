@@ -194,11 +194,18 @@ async function run(size, phone) {
   // ---------- 7. cada barrio suena a lo suyo ----------
   const zonas = await page.evaluate(async () => {
     const g = window.__gye, p = g.player, v = p.vehicle, res = {};
-    const go = async (x, z) => { (v || p).pos.x = x; (v || p).pos.z = z; p.pos.x = x; p.pos.z = z; await new Promise((r) => setTimeout(r, 4000)); return { perfil: g.sound.ambiente.perfil, sector: g.world.sectors.at(x, z) }; };
+    // el barrio se mira cada cuarto de segundo de juego; con WebGL por software eso puede tardar: se espera hasta 60 s
+    const go = async (x, z, want) => {
+      (v || p).pos.x = x; (v || p).pos.z = z; p.pos.x = x; p.pos.z = z;
+      const t0 = performance.now();
+      await new Promise((r) => setTimeout(r, 1500));
+      while (g.sound.ambiente.perfil !== want && performance.now() - t0 < 60000) await new Promise((r) => setTimeout(r, 500));
+      return { perfil: g.sound.ambiente.perfil, sector: g.world.sectors.at(x, z), espera: Math.round((performance.now() - t0) / 1000) };
+    };
     const cen = g.landmarks.pos.seminario;
-    res.centro = await go(cen[0] + 30, cen[1] + 30);
+    res.centro = await go(cen[0] + 30, cen[1] + 30, 'centro');
     const q = g.world.sectors.polys.find((o) => /Guasmo|Suburbio|Trinitaria/.test(o.n || ''));
-    if (q) { const xs = [], zs = []; for (let i = 0; i < q.p.length; i += 2) { xs.push(q.p[i]); zs.push(q.p[i + 1]); } res.popular = await go(xs.reduce((a, b) => a + b, 0) / xs.length, zs.reduce((a, b) => a + b, 0) / zs.length); res.popular.n = q.n; }
+    if (q) { const xs = [], zs = []; for (let i = 0; i < q.p.length; i += 2) { xs.push(q.p[i]); zs.push(q.p[i + 1]); } res.popular = await go(xs.reduce((a, b) => a + b, 0) / xs.length, zs.reduce((a, b) => a + b, 0) / zs.length, 'popular'); res.popular.n = q.n; }
     return res;
   });
   check(size, 'junto al Parque Seminario el ambiente es de centro', zonas.centro.perfil === 'centro', JSON.stringify(zonas.centro));
