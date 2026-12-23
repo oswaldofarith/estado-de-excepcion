@@ -24,49 +24,39 @@ const rnd0 = (s) => { let k = Math.floor((Math.abs(Math.sin(s * 91.7) * 43758.5)
 
 // una planta en (x, z): k elige el tipo
 export function planta(b, x, y, z, k, r, low) {
+  // pocas piezas por planta: en Ciudad Celeste hay cientos de casas por celda
   const hoja = HOJAS[Math.floor(r() * HOJAS.length)];
   switch (k) {
     case 0: { // arbusto redondo (podado)
       const s = 0.55 + r() * 0.45;
       b.addGeometry(PRIM.ico, M(x, y + s * 0.45, z, s * 1.2, s * 0.95, s * 1.2, r() * 6), hoja);
-      if (!low && r() < 0.5) b.addGeometry(PRIM.ico, M(x + 0.25 * s, y + s * 0.8, z - 0.15 * s, s * 0.7, s * 0.6, s * 0.7, r() * 6), hoja);
       break;
     }
-    case 1: { // palmita (areca): varios tallos finos con sus hojas arqueadas
-      const n = low ? 2 : 3, s = 0.7 + r() * 0.4;
-      for (let i = 0; i < n; i++) {
-        const dx = (r() - 0.5) * 0.4, dz = (r() - 0.5) * 0.4, h = (1.3 + r() * 0.8) * s;
-        b.addGeometry(PRIM.cyl6, M(x + dx, y + h / 2, z + dz, 0.07, h, 0.07), '#8a8a5a');
-        for (let j = 0; j < (low ? 3 : 5); j++) {
-          const a = (j / 5) * Math.PI * 2 + r();
-          b.addGeometry(PRIM.box, M(x + dx + Math.cos(a) * 0.45 * s, y + h - 0.08, z + dz + Math.sin(a) * 0.45 * s, 0.95 * s, 0.04, 0.22 * s, -a, 0, -0.45), '#4f9a3e');
-        }
+    case 1: { // palmita (areca): el tallo y tres hojas arqueadas
+      const s = 0.7 + r() * 0.4, h = (1.4 + r() * 0.7) * s;
+      b.addGeometry(PRIM.cyl6, M(x, y + h / 2, z, 0.07, h, 0.07), '#8a8a5a');
+      if (!low) for (let j = 0; j < 3; j++) {
+        const a = (j / 3) * Math.PI * 2 + r();
+        b.addGeometry(PRIM.box, M(x + Math.cos(a) * 0.45 * s, y + h - 0.08, z + Math.sin(a) * 0.45 * s, 0.95 * s, 0.04, 0.24 * s, -a, 0, -0.45), '#4f9a3e');
       }
       break;
     }
-    case 2: { // cica: el tronquito y la roseta de hojas duras
-      const s = 0.6 + r() * 0.3;
+    case 2: { // cica: el tronquito y la roseta de hojas duras (dos tablas cruzadas)
+      const s = 0.6 + r() * 0.3, a0 = r() * 3;
       b.addGeometry(PRIM.cyl6, M(x, y + 0.2 * s, z, 0.3 * s, 0.4 * s, 0.3 * s), '#6b5a3e');
-      for (let j = 0; j < (low ? 4 : 8); j++) {
-        const a = (j / 8) * Math.PI * 2;
-        b.addGeometry(PRIM.box, M(x + Math.cos(a) * 0.42 * s, y + 0.5 * s, z + Math.sin(a) * 0.42 * s, 0.95 * s, 0.05, 0.16 * s, -a, 0, 0.35), '#2f6b2a');
-      }
+      if (!low) for (let j = 0; j < 2; j++) b.addGeometry(PRIM.box, M(x, y + 0.5 * s, z, 1.7 * s, 0.05, 0.18 * s, a0 + j * 1.57), '#2f6b2a');
       break;
     }
-    case 3: { // veranera: el matorral con su flor fucsia o naranja
+    case 3: { // veranera: el matorral con su flor fucsia o naranja encima
       const s = 0.7 + r() * 0.4, fl = r() < 0.7 ? '#d62f86' : '#ef7a2c';
       b.addGeometry(PRIM.ico, M(x, y + s * 0.6, z, s * 1.3, s * 1.2, s * 1.3, r() * 6), hoja);
-      if (!low) for (let j = 0; j < 5; j++) { const a = j * 1.26 + r(); b.addGeometry(PRIM.ico, M(x + Math.cos(a) * 0.45 * s, y + s * (0.75 + r() * 0.4), z + Math.sin(a) * 0.45 * s, 0.42 * s, 0.34 * s, 0.42 * s, a), fl); }
-      else b.addGeometry(PRIM.ico, M(x, y + s * 1.05, z, s * 0.9, s * 0.4, s * 0.9), fl);
+      b.addGeometry(PRIM.ico, M(x + 0.1 * s, y + s * 1.05, z, s * 0.95, s * 0.45, s * 0.95, r() * 6), fl);
       break;
     }
-    default: { // flores bajas: matitas con sus colores
-      const n = low ? 2 : 5, c = FLORES[Math.floor(r() * FLORES.length)];
-      for (let i = 0; i < n; i++) {
-        const dx = (r() - 0.5) * 0.9, dz = (r() - 0.5) * 0.5;
-        b.addGeometry(PRIM.ico, M(x + dx, y + 0.18, z + dz, 0.42, 0.32, 0.42, r() * 6), '#4a8a3c');
-        if (!low) b.addGeometry(PRIM.ico, M(x + dx, y + 0.36, z + dz, 0.26, 0.14, 0.26, r() * 6), c);
-      }
+    default: { // flores bajas: la matita con sus colores
+      const c = FLORES[Math.floor(r() * FLORES.length)];
+      b.addGeometry(PRIM.ico, M(x, y + 0.2, z, 0.75, 0.36, 0.5, r() * 6), '#4a8a3c');
+      if (!low) b.addGeometry(PRIM.ico, M(x, y + 0.38, z, 0.6, 0.16, 0.38, r() * 6), c);
     }
   }
 }
@@ -95,8 +85,8 @@ export function patioFrente(b, ax, az, bx, bz, nx, nz, opts = {}, low = false) {
     const tierra = opts.tierra ?? r() < 0.45;
     obx(b, X(um, vm), y, Z(um, vm), t1 - t0, 0.06, v1 - va, ang, tierra ? TIERRA : GRAMA);
     if (tierra && !low) obx(b, X(um, va + 0.05), y, Z(um, va + 0.05), t1 - t0, 0.16, 0.1, ang, BORDE);
-    // las plantas: una cada metro y algo, a lo largo de la franja
-    const paso = low ? 2.4 : 1.25;
+    // las plantas: una cada dos metros y medio, a lo largo de la franja
+    const paso = low ? 4.2 : 2.6;
     for (let s = t0 + 0.5; s < t1 - 0.3; s += paso * (0.85 + r() * 0.3)) {
       if (!libre(s)) continue;
       const v = va + 0.3 + r() * Math.max(0.05, v1 - va - 0.6), x = X(s, v), z = Z(s, v);
