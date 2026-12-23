@@ -5,6 +5,7 @@ import { Traffic } from './traffic.js';
 import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
 import { Vehicle } from './actors.js';
+import { terminalBuses } from './terminalbuses.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
 import { Admin } from './admin.js';
@@ -160,6 +161,8 @@ async function boot() {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
+  // los buses urbanos que entran, paran y salen de los andenes del Terminal Terrestre (terminalbuses.js)
+  terminalBuses(traffic, Vehicle, { lowSpec });
   // carros parqueados de verdad en los parqueaderos y las entradas de las casas (parked.js)
   parkedCars = new Parked(scene, world, traffic, { lowSpec, Vehicle });
   // vida de barrio: rótulos pintados, grafitis, postes con cables y vendedores ambulantes (antes de la precarga)
