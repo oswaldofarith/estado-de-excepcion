@@ -761,6 +761,12 @@ export class Forest {
         }
       }
     }
+    for (let k = 0; k < N; k++) for (const [im, n] of [[ims[k].near, ni[k]], [ims[k].far, fi[k]]]) {
+      im.count = n;
+      im.visible = n > 0;
+      im.instanceMatrix.needsUpdate = true;
+      im.instanceColor.needsUpdate = true;
+    }
     this.ao.count = ai; this.ao.visible = ai > 0;
     // altura del árbol (terreno) para volver a medir el piso dibujado encima (plaza, muelle, adoquines)
     this.aoBase = new Float32Array(ai);
@@ -776,12 +782,6 @@ export class Forest {
     for (let i = 0; i < b.length; i++) a[i * 16 + 13] = groundY(a[i * 16 + 12], a[i * 16 + 14], b[i]) + 0.03;
     this.ao.instanceMatrix.needsUpdate = true;
     this.aoT = performance.now();
-    for (let k = 0; k < N; k++) for (const [im, n] of [[ims[k].near, ni[k]], [ims[k].far, fi[k]]]) {
-      im.count = n;
-      im.visible = n > 0;
-      im.instanceMatrix.needsUpdate = true;
-      im.instanceColor.needsUpdate = true;
-    }
   }
 
   // ------------------------------------------------ para probar
