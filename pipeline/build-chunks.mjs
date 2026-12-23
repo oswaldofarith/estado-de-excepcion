@@ -1088,7 +1088,8 @@ let medianM = 0;
     for (const g of geo) {
       const { ov } = g, info = ovInfo.get(ov);
       if (!Number.isFinite(info.c0)) continue;
-      const M = 14, R0 = 55, RMIN = 45, RMAX = 90, ZONE = 24;
+      // los puentes altos (13 m) necesitan rampas más largas para no quedar empinados
+      const M = 14, R0 = 55, RMIN = ov.H > 8 ? 70 : 45, RMAX = ov.H > 8 ? 110 : 90, ZONE = 24;
       const up = info.c0 - M - ov.s0, dn = ov.s1 - (info.c1 + M);
       // dónde empezar: el primer punto desde el que los primeros 24 m de rampa no pisan ningún lateral
       const start = (from, to, dir) => {
