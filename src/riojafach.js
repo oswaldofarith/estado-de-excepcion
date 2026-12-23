@@ -17,7 +17,7 @@ import { obx, palm, tree, bench, lamp, twoSided } from './oeste.js';
 import { PRIM, M } from './geom.js';
 import { face } from './celestemuros.js';
 import { heightAt, hillsNear } from './terrain.js';
-import { patioFrente, planta } from './patios.js';
+import { patioFrente, planta, lejosDeCalle } from './patios.js';
 
 export const RIOJA_N = 4;
 // la casa de la foto de Oswaldo frente al club de Bolonia (modelo 4): verde salvia
@@ -267,7 +267,7 @@ export function riojaFachadas(b, F, low, conPatio = null) {
     // las plantas del patio de adelante (la casa de la foto ya trae su grama y su muro)
     if (fm !== 4 && (!conPatio || conPatio(ax, az, bx, bz, nx, nz))) {
       const hu = (RIOJA_HUECOS[fm] || RIOJA_HUECOS[2]).map(([a, c]) => [a * W, c * W]);
-      patioFrente(b, ax, az, bx, bz, nx, nz, { huecos: hu, v0: -2.4, v1: -0.4 }, low);
+      patioFrente(b, ax, az, bx, bz, nx, nz, { huecos: hu, v0: -1.9, v1: -0.3 }, low);
     }
   }
 }
@@ -357,7 +357,7 @@ function malla(b, Q, y, h, low) {
 function olivo(b, x, y, z, s, k) {
   b.addGeometry(PRIM.cyl6, M(x, y + 1.6 * s, z, 0.32 * s, 3.2 * s, 0.32 * s), '#4a3d33');
   const cols = ['#2b4a25', '#33572b', '#2f5028'];
-  for (const [hh, r, sy] of [[3.0, 2.6, 1.0], [4.2, 2.1, 0.9], [5.2, 1.4, 0.8]]) b.addGeometry(PRIM.ico, M(x, y + hh * s, z, r * 2 * s, sy * s, r * 2 * s, x + hh), cols[(k + hh * 2) % 3 | 0]);
+  for (const [hh, r, sy] of [[2.8, 2.0, 0.9], [3.8, 1.6, 0.8], [4.7, 1.05, 0.7]]) b.addGeometry(PRIM.ico, M(x, y + hh * s, z, r * 2 * s, sy * s, r * 2 * s, x + hh), cols[(k + hh * 2) % 3 | 0]);
 }
 // suche: tronco gris grueso que se abre en ramas, hojas en las puntas y flores blancas y rosadas
 function suche(b, x, y, z, s, k, low) {
@@ -402,7 +402,7 @@ export function boloniaParque(b, gl, B, low) {
     }
     // el frontón curvo sobre la entrada y el techo de teja
     F.dutch(m - CLUB_PW - 1.2, m + CLUB_PW + 1.2, -0.4, CLUB_H, 1.8, CREMA);
-    hip(-0.7, W + 0.7, -0.7, D + 0.7, CLUB_H, Math.min(W, D) * 0.4, TILE, TILE2);
+    hip(-0.7, W + 0.7, -0.7, D + 0.7, CLUB_H, Math.min(W, D) * 0.28, TILE, TILE2);
     // las puertas de vidrio de las alas al pasillo y el farol
     box(m - CLUB_PW - 0.02, m - CLUB_PW, D * 0.3, D * 0.7, 0, 2.4, GLASS);
     box(m + CLUB_PW, m + CLUB_PW + 0.02, D * 0.3, D * 0.7, 0, 2.4, GLASS);
@@ -491,19 +491,20 @@ export function boloniaParque(b, gl, B, low) {
       const a = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], c = [(P[3][0] + P[4][0]) / 2, (P[3][1] + P[4][1]) / 2];
       const L = Math.hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, ang = Math.atan2(uz, ux);
       const yP = heightAt(...cen(P));
-      obx(b, (a[0] + c[0]) / 2, yP + 0.02, (a[1] + c[1]) / 2, L - 2, 0.05, 1.8, ang, '#cdc3ad');
+      // el caminito en tramos (sin pisar la calle si el parque la toca)
+      for (let t = 1; t < L - 1; t += 2) { const x = a[0] + ux * (t + 1), z = a[1] + uz * (t + 1); if (inP(x, z) && lejosDeCalle(x, z, 1.2)) obx(b, x, yP + 0.02, z, 2.05, 0.05, 1.8, ang, '#cdc3ad'); }
       const pathD = (x, z) => Math.abs((x - a[0]) * -uz + (z - a[1]) * ux);
       let k = 0;
       const [x0, z0, x1, z1] = P.reduce((r, [x, z]) => [Math.min(r[0], x), Math.min(r[1], z), Math.max(r[2], x), Math.max(r[3], z)], [Infinity, Infinity, -Infinity, -Infinity]);
       for (let z = z0 + 2; z < z1; z += 4.6) for (let x = x0 + 1.5 + ((Math.round(z) % 2) ? 2.3 : 0); x < x1; x += 4.6) {
-        if (!inP(x, z) || edgeD(x, z) < 1.3 || pathD(x, z) < 2.2) continue;
+        if (!inP(x, z) || edgeD(x, z) < 1.3 || pathD(x, z) < 2.2 || !lejosDeCalle(x, z, 2.6)) continue;
         const y = heightAt(x, z), h = Math.abs(Math.sin(x * 12.99 + z * 78.23)) * 43758.5 % 1;
         if (h < 0.6) olivo(b, x, y, z, 0.9 + h * 0.3, k); else suche(b, x, y, z, 0.95, k, low);
         k++;
       }
       for (let t = 6; t < L - 4; t += 9) {
-        for (const s of [-1, 1]) { const x = a[0] + ux * t + -uz * s * 1.6, z = a[1] + uz * t + ux * s * 1.6; if (inP(x, z)) bench(b, x, heightAt(x, z), z, ang); }
-        if (!low && Math.floor(t / 9) % 2 === 0) { const x = a[0] + ux * t + uz * 1.6, z = a[1] + uz * t - ux * 1.6; lamp(b, gl, x, heightAt(x, z), z, 4.5); }
+        for (const s of [-1, 1]) { const x = a[0] + ux * t + -uz * s * 1.6, z = a[1] + uz * t + ux * s * 1.6; if (inP(x, z) && lejosDeCalle(x, z, 1.2)) bench(b, x, heightAt(x, z), z, ang); }
+        if (!low && Math.floor(t / 9) % 2 === 0) { const x = a[0] + ux * t + uz * 1.6, z = a[1] + uz * t - ux * 1.6; if (lejosDeCalle(x, z, 1.2)) lamp(b, gl, x, heightAt(x, z), z, 4.5); }
       }
     }
   }
