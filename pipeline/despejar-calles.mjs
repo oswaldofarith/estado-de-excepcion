@@ -226,8 +226,8 @@ export function despejarCalles(chunks, { write = true, log = console.log, huella
   // --- vías de servicio cortadas en la pared del edificio que atraviesan ---
   for (const [ri, polys] of cuts) {
     const { r, c } = roadsAll[ri];
-    const pieces = [];
-    let cur = [];
+    const pieces = [], entre = new Set(); // entre: pedazos que quedaron entre dos paredes
+    let cur = [], curCut = false;
     const inside = (x, z) => polys.some((p) => pin(x, z, p));
     for (let i = 0; i + 3 < r.p.length; i += 2) {
       const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3], L = Math.hypot(bx - ax, bz - az);
@@ -239,16 +239,17 @@ export function despejarCalles(chunks, { write = true, log = console.log, huella
         if (now && !prevIn) { // entra: la vía termina un paso antes
           const xe = ax + ((bx - ax) * (k - 1)) / m, ze = az + ((bz - az) * (k - 1)) / m;
           if (cur.length && Math.hypot(xe - cur[cur.length - 2], ze - cur[cur.length - 1]) > 0.2) cur.push(r1(xe), r1(ze));
-          if (cur.length >= 4) pieces.push(cur);
+          if (cur.length >= 4) { pieces.push(cur); if (curCut) entre.add(cur); }
           cur = [];
-        } else if (!now && prevIn) cur = [r1(x), r1(z)]; // sale: empieza otro pedazo
+        } else if (!now && prevIn) { cur = [r1(x), r1(z)]; curCut = true; } // sale: empieza otro pedazo
         prevIn = now;
       }
       if (!prevIn && cur.length) { if (Math.hypot(bx - cur[cur.length - 2], bz - cur[cur.length - 1]) > 0.05) cur.push(bx, bz); }
     }
     if (cur.length >= 4) pieces.push(cur);
     const len = (p) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]); return l; };
-    const good = pieces.filter((p) => len(p) >= 4);
+    // un pedacito suelto entre dos edificios (un parche de asfalto de pocos metros) no es una vía: se va
+    const good = pieces.filter((p) => len(p) >= (entre.has(p) ? 20 : 4));
     st.viasCortadas++;
     if (!write) continue;
     const at = c.roads.indexOf(r);

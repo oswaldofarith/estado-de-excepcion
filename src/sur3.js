@@ -154,6 +154,14 @@ export class Sur3 {
 
     // ---------- Monasterio de Santa Clara ----------
     if (F('monasterio')) {
+      // el lote es un trapecio y la caja que lo envuelve se sale por el frente: la capilla y el muro quedaban sobre la
+      // avenida. Se retira el frente hasta que sus dos esquinas caen dentro del lote (queda un atrio verde adelante)
+      {
+        const f0 = fr.monasterio, out = (d) => [-1, 1].some((sd) => { const [x, z] = f0.F(sd * (f0.L / 2 - 0.5), f0.D / 2 - d - 0.5); return !pipFlat(x, z, S.monasterio); });
+        let d = 0;
+        while (d < f0.D * 0.5 && out(d)) d += 1;
+        if (d) fr.monasterio = frame(f0.rect(-f0.L / 2, f0.L / 2, -f0.D / 2, f0.D / 2 - d), FR.monasterio);
+      }
       const f = fr.monasterio;
       // los muros del claustro con un portón al frente; la capilla da a la avenida
       const L = f.L, D = f.D, gap = 6;

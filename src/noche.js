@@ -641,6 +641,7 @@ export class Noche {
       }
       if (r.pb) return; // pasarelas peatonales: las arma santay.js con su propia medida
       const off = r.w / 2 + 1.75;
+      const noRail = r.br || 0; // lado sin baranda: ahí va pegada la otra calzada del puente (world.addBridgeDeck)
       let s = 0, nextLamp = 16 + hashN(r.p[0], r.p[1], 4) * 8, nextLed = 3;
       for (let i = 0; i < r.p.length - 2; i += 2) {
         const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3];
@@ -650,8 +651,11 @@ export class Noche {
         const s1 = s + len;
         // faroles extra
         while (nextLamp < s1) {
-          const q = nextLamp - s, sd = Math.floor(nextLamp / 32) % 2 ? -1 : 1;
+          const q = nextLamp - s;
+          let sd = Math.floor(nextLamp / 32) % 2 ? -1 : 1;
           nextLamp += 32;
+          if (noRail === 3) continue; // calzada del medio: sin faroles
+          if (noRail & (sd < 0 ? 1 : 2)) sd = -sd;
           const px = ax + ux * q + nx * sd * (off - 0.1), pz = az + uz * q + nz * sd * (off - 0.1);
           if (!w.inWater(px, pz)) continue;
           const H = 9;
@@ -667,6 +671,7 @@ export class Noche {
           const q = nextLed - s;
           nextLed += 6;
           for (const sd of [-1, 1]) {
+            if (noRail & (sd < 0 ? 1 : 2)) continue;
             const px = ax + ux * q + nx * sd * off, pz = az + uz * q + nz * sd * off;
             if (!w.inWater(px, pz)) continue;
             bulbs.addGeometry(PRIM.box, M(px, 1.22, pz, 0.22, 0.16, 0.22), '#fff0d0');
