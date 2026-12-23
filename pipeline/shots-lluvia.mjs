@@ -85,7 +85,7 @@ for (const size of sizes) {
           if (o.material === g.noche.neonMat && o.geometry.index) signs += o.geometry.index.count / 6;
           if (o.material === g.noche.streakMat) streaks += o.geometry.instanceCount;
         });
-        return { calls: r.render.calls, triangles: r.render.triangles, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', clima: g.lluvia.label, lluvia: +g.lluvia.rain.toFixed(2), mojado: +g.lluvia.wet.toFixed(2), nubes: +g.lluvia.cloud.toFixed(2), letreros: signs, reflejosAgua: streaks, postesPiso: g.noche.lampList ? g.noche.lampList.length / 7 : 0, postesCerca: g.noche.lampN || 0, distPiso: Math.round(g.noche.lampNear || 0) };
+        return { calls: r.render.calls, triangles: r.render.triangles, programs: (r.programs || []).length, hour: g.daynight.hour.toFixed(2), calidad: g.look ? g.look.name : '-', clima: g.lluvia.label, lluvia: +g.lluvia.rain.toFixed(2), mojado: +g.lluvia.wet.toFixed(2), nubes: +g.lluvia.cloud.toFixed(2), letreros: signs, reflejosAgua: streaks, postesPiso: g.noche.lampList ? g.noche.lampList.length / 7 : 0, postesCerca: g.noche.lampN || 0, distPiso: Math.round(g.noche.lampNear || 0), ao: (() => { const f = g.world.forest, a = f.ao, m = a.instanceMatrix.array; return { n: a.count, vis: a.visible, inScene: !!a.parent, op: +f.aoMat.opacity.toFixed(2), y: +m[13].toFixed(2), base: f.aoBase ? +f.aoBase[0].toFixed(2) : null, s: +m[0].toFixed(2), x: +m[12].toFixed(1), px: +g.player.pos.x.toFixed(1), py: +g.player.pos.y.toFixed(2) }; })() };
       });
       const file = `${prefix}${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}`, timeout: 120000 });
