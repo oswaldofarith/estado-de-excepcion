@@ -182,12 +182,12 @@ const SAMPLE = /* glsl */ `
 const FRAG_ROAD = /* glsl */ `#include <color_fragment>
 {
 ${SAMPLE}
-  float tone = 1.0 + 0.34 * gMacro + 0.30 * gMed + 0.34 * (gC.r - 0.5) + 0.16 * (gC.g - 0.5);
+  float tone = 1.0 + 0.44 * gMacro + 0.36 * gMed + 0.34 * (gC.r - 0.5) + 0.16 * (gC.g - 0.5);
   float worn = clamp(0.5 + 1.7 * (gMacro + 0.6 * gMed), 0.0, 1.0);
   vec3 c = diffuseColor.rgb * tone;
-  c = mix(c * vec3(0.90, 0.92, 0.97), c * vec3(1.13, 1.09, 1.0), worn);
+  c = mix(c * vec3(0.90, 0.92, 0.97), c * vec3(1.20, 1.16, 1.07), worn);
   float crack = gA.a * smoothstep(0.02, 0.2, gMacro + 0.6 * gMed);
-  c *= 1.0 - 0.36 * crack;
+  c *= 1.0 - 0.42 * crack;
   diffuseColor.rgb = c;
 }`;
 // lo plano: solo lo que mira hacia arriba (pisos); el verde es césped, lo demás concreto o tierra;
@@ -236,7 +236,7 @@ export function patchSurface(m, kind = 'flat') {
     sh.vertexShader = VERT_PARS + sh.vertexShader.replace('#include <project_vertex>', VERT);
     sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace('#include <color_fragment>', kind === 'road' ? FRAG_ROAD : FRAG_FLAT);
   };
-  m.customProgramCacheKey = () => prevKey() + '|gye-surf-3-' + kind;
+  m.customProgramCacheKey = () => prevKey() + '|gye-surf-4-' + kind;
   m.needsUpdate = true;
   return m;
 }
