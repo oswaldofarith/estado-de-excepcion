@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { zoneOf } from './facades.js';
 import { makeSoterrado } from './soterrado.js';
+import { enCerrada } from './cerradas.js';
 import { tallAllowed } from './skyline.js';
 import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js';
 import { heightAt } from './terrain.js';
@@ -467,7 +468,8 @@ function decorateBuildings(gen, env) {
     const L = level(cx, cz).k;
     if (L < 0.05) continue;
     const r1 = hash(cx, cz, 201), r2 = hash(cx, cz, 202);
-    const wantShop = !b.s && nShop < capShop && r1 < 0.24 * L;
+    // en las urbanizaciones cerradas de Samborondón no hay tiendas de barrio
+    const wantShop = !b.s && nShop < capShop && r1 < 0.24 * L && !enCerrada(cx, cz);
     const wantGraf = nGraf < capGraf && r2 < (q >= 1 ? 0.3 : 0.12) * L;
     if (!wantShop && !wantGraf) continue;
     const e = nearestEdge(cx, cz, 40, DRIVE_T);

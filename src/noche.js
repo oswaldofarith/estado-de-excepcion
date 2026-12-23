@@ -7,6 +7,7 @@
 // Los letreros salen de los puntos de OpenStreetMap (discotecas y bares con su nombre; restaurantes, hoteles,
 // farmacias con un letrero genérico) y de locales al azar en los barrios; los textos genéricos son inventados.
 import * as THREE from 'three';
+import { enCerrada } from './cerradas.js';
 import { NIGHT, WET, POOL_NEAR, poolMat, glowMat, wetPool } from './fx.js';
 import { WIN } from './facades.js';
 import { WATER } from './water.js';
@@ -511,6 +512,7 @@ export class Noche {
       if (used.has(g)) continue;
       const r = hashN(g.cx, g.cz, 3);
       if (r > (g.b.s ? 0.32 : 0.03)) continue;
+      if (enCerrada(g.cx, g.cz)) continue; // las urbanizaciones cerradas de Samborondón no tienen locales de barrio
       const pick = hashN(g.cx, g.cz, 5);
       const grp = pick < 0.55 ? 'shop' : pick < 0.75 ? 'food' : pick < 0.88 ? 'fast' : pick < 0.95 ? 'bar' : 'cafe';
       const list = this.groups[grp];

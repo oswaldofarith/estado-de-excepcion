@@ -50,6 +50,7 @@ import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits } from './car3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
+import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
@@ -137,6 +138,8 @@ async function boot() {
   if (places && metro.stations) places.metro = metro.stations;
   // barrio de cada edificio, para los colores y estilos de fachada
   if (sectors) world.sectors = new Sectors(sectors);
+  // urbanizaciones cerradas de Samborondón: sin rejas en las casas ni tiendas de barrio adentro (cerradas.js)
+  setCerradas(places);
   // las paradas de bus no se ponen encima de las estaciones de la Metrovía (streets.js)
   if (places && places.metro) world.metroStops = places.metro;
   await elevated.init();

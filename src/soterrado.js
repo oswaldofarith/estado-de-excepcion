@@ -29,7 +29,7 @@ export const EXTRA = [[-24500, -2300, -8200, 7000], [-7400, -19000, -5950, -1815
 const inExtra = (x, z) => EXTRA.some((b) => x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3]);
 const inPuntilla = (x, z) => z > -12800 && x < 4300; // ya dentro de REGION: de La Puntilla al km 10 e Isla Mocolí
 
-function pip(p, x, z) {
+export function pip(p, x, z) {
   let inside = false;
   for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
     const xi = p[i], zi = p[i + 1], xj = p[j], zj = p[j + 1];
@@ -37,7 +37,7 @@ function pip(p, x, z) {
   }
   return inside;
 }
-function bounds(p) {
+export function bounds(p) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
   return [x0, z0, x1, z1];

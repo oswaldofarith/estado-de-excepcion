@@ -33,6 +33,7 @@ const PAL = {
   torres: ['#eef0f0', '#e3e6e8', '#d9dde0', '#f2efe8', '#cfd6db', '#e8e4dc'],
 };
 import { zoneOf, tierOf } from './zones.js';
+import { enCerrada } from './cerradas.js';
 export { zoneOf, tierOf };
 
 // techos (índice en el atlas): 0 losa, 1 zinc, 2 terraza con baldosa, 3 impermeabilizante, 4 steel panel,
@@ -115,6 +116,11 @@ export function lookFor(b, h, cx, cz, zone, isShop, tier) {
     }
   }
   if (isShop && ground === 4) ground = 0;
+  // urbanizaciones cerradas de Samborondón: casas sin rejas en puertas ni ventanas y sin locales de barrio
+  if (enCerrada(cx, cz)) {
+    if (style === 4 || style === 5 || style === 7) style = r(16) < 0.6 ? 0 : 1;
+    if (!tall) ground = 4;
+  }
   if (roof === 1) roofCol = r(6) < 0.3 ? '#a77a5c' : pick(ZINC_COL, r(7)); // zinc (algunos oxidados)
   return { style, ground, roof, wall, roofCol, pitch, house };
 }

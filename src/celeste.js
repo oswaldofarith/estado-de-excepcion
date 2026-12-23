@@ -915,15 +915,16 @@ export class Celeste {
       // la entrada del carro, del lado del garaje
       const du = dl ? 2.6 : W - 2.6, dlen = t === 1 ? sf - 1 : sf;
       { const [x, z] = F(du, dlen / 2); obx(b, x, y, z, dlen, 0.06, 3, an, '#d3cec4'); }
-      // el muro bajo con reja, o el seto, a lo largo del frente (sin tapar la entrada)
+      // el seto o la jardinera baja a lo largo del frente (sin tapar la entrada); sin rejas, como en toda
+      // urbanización cerrada de Samborondón
       const hedge = r() < 0.5;
       for (const [u0, u1] of [[0.3, du - 1.7], [du + 1.7, W - 0.3]]) {
         if (u1 - u0 < 0.8) continue;
         const [x, z] = F((u0 + u1) / 2, 0.35);
         if (hedge) obx(b, x, y, z, u1 - u0, 1.1, 0.7, au, '#3f7a3a');
         else {
-          obx(b, x, y, z, u1 - u0, 0.7, 0.22, au, '#ece7dc');
-          if (!low) obx(b, x, y + 0.7, z, u1 - u0, 0.7, 0.05, au, '#2f3a44');
+          obx(b, x, y, z, u1 - u0, 0.45, 0.5, au, '#ece7dc');
+          if (!low) obx(b, x, y + 0.45, z, u1 - u0 - 0.2, 0.25, 0.34, au, '#4f8a3f');
         }
       }
       // un árbol o una palmera en el jardín
