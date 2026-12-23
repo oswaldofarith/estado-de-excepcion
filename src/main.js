@@ -195,7 +195,7 @@ async function boot() {
     const q = home.r || home.street, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
     spawn.x = q.x + nx * s * (q.w / 2 + 1.8); spawn.z = q.z + nz * s * (q.w / 2 + 1.8);
     face = { x: home.b.x, z: home.b.z };
-    // el Deepal S05 estacionado en esta orilla, al lado del personaje, cerca de la esquina
+    // el Ceibo Estero estacionado en esta orilla, al lado del personaje, cerca de la esquina
     home.car0 = [-1.5, -6.5, -10].map((u) => ({ x: q.x + nx * s * (q.w / 2 - 1.3) + ux * u, z: q.z + nz * s * (q.w / 2 - 1.3) + uz * u, a: q.a }));
     startHome = true;
   }
@@ -225,7 +225,7 @@ async function boot() {
     tick();
   });
   world.frameBudget = 1;
-  // su carro propio, un Deepal S05 Mercury Silver, estacionado al lado
+  // su carro propio, un Ceibo Estero plateado (carmodels.js), estacionado al lado
   const ownAt = makeOwnCar;
   // punto de inicio sobre una calle libre
   const e = face || (resume && saved.car) ? null : at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
@@ -422,7 +422,7 @@ async function boot() {
 
 // ---------- modo de pruebas: el Deepal siempre a mano ----------
 // Mientras se desarrolla el juego: cada vez que el personaje aparece (al empezar, al retomar la partida, con ?en=,
-// tras un arresto) o se traslada (Ir ahí / T en el mapa, Metrovía, Aerovía), su Deepal S05 queda al lado, sin daño
+// tras un arresto) o se traslada (Ir ahí / T en el mapa, Metrovía, Aerovía), su Ceibo Estero queda al lado, sin daño
 // y con la batería al 100%. Si se quemó, aparece uno nuevo con el mismo color. Para apagarlo: DEEPAL_SIEMPRE = false.
 const DEEPAL_SIEMPRE = true;
 function makeOwnCar(x, z, a) {
@@ -512,7 +512,7 @@ function deepalAlLado() {
   c.sync();
   return player.vehicle === c ? 'in' : 'near';
 }
-const DEEPAL_TXT = { in: 'Vas en tu Deepal, reparado y al 100%.', near: 'Tu Deepal está al lado, reparado y al 100%.' };
+const DEEPAL_TXT = { in: 'Vas en tu Ceibo, reparado y al 100%.', near: 'Tu Ceibo está al lado, reparado y al 100%.' };
 
 // ---------- trasladarse desde el mapa ----------
 // «Ir ahí» (o T): el personaje aparece a pie en el punto marcado (o en el lugar libre más cercano al que se
@@ -726,10 +726,10 @@ async function doTravel(d, road) {
   const dCar = parked ? Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z) : 0;
   const wreck = parked && ownCar.dead ? ', todavía destrozado' : '';
   const far = dCar < 20 ? '' : dCar < 1000 ? `a ${Math.round(dCar / 10) * 10} m` : `a ${(dCar / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 })} km`;
-  const car = fresh ? DEEPAL_TXT[fresh] : player.vehicle === ownCar ? 'Vas en tu Deepal.'
-    : parked ? (far ? `Tu Deepal quedó estacionado en la calle más cercana, ${far}${wreck}.` : `Tu Deepal está estacionado al lado${wreck}.`)
-    : carOk ? 'Tu Deepal se quedó donde lo dejaste, porque no hay una calle para carros cerca de aquí.'
-    : ownCar && (ownCar.burnt || ownCar.fire) ? 'Tu Deepal se quemó, así que llegaste a pie.' : 'Llegaste a pie.';
+  const car = fresh ? DEEPAL_TXT[fresh] : player.vehicle === ownCar ? 'Vas en tu Ceibo.'
+    : parked ? (far ? `Tu Ceibo quedó estacionado en la calle más cercana, ${far}${wreck}.` : `Tu Ceibo está estacionado al lado${wreck}.`)
+    : carOk ? 'Tu Ceibo se quedó donde lo dejaste, porque no hay una calle para carros cerca de aquí.'
+    : ownCar && (ownCar.burnt || ownCar.fire) ? 'Tu Ceibo se quemó, así que llegaste a pie.' : 'Llegaste a pie.';
   hud.toast(`<b>Llegaste a ${name}</b>${car}`, 5);
   setTimeout(preloadCarga, 3000); // la imagen del próximo traslado
   hud.arriveNote = car; // si al llegar salta el aviso de un lugar, lo lleva también
@@ -799,7 +799,7 @@ async function metroTo(s, info) {
   const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
   finishTravel(el);
   saveGame.write();
-  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Deepal se quedó donde lo dejaste.' : '';
+  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Ceibo se quedó donde lo dejaste.' : '';
   hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
 }
 // ---------- viajar en la Aerovía ----------
@@ -851,7 +851,7 @@ async function aeroTo(f, info) {
   const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
   finishTravel(el);
   saveGame.write();
-  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Deepal se quedó donde lo dejaste.' : '';
+  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Ceibo se quedó donde lo dejaste.' : '';
   hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
 }
 const RIDE_MIN = 3200; // milisegundos que se ve, como mínimo, la escena del viaje
@@ -1186,11 +1186,11 @@ function resumeToast() {
   if (ownCar) {
     const d = Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z);
     const st = ownCar.burnt ? 'quedó calcinado' : ownCar.dead ? 'está destrozado' : `tiene ${Math.round((ownCar.fuel ?? 0) * 100)}% de batería`;
-    if (player.vehicle === ownCar) car = `Vas en tu Deepal, que ${st}.`;
-    else if (d < 25) car = `Tu Deepal está al lado y ${st}.`;
+    if (player.vehicle === ownCar) car = `Vas en tu Ceibo, que ${st}.`;
+    else if (d < 25) car = `Tu Ceibo está al lado y ${st}.`;
     else {
-      car = `Tu Deepal está a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'} y ${st}; te lo marqué en el minimapa.`;
-      if (!ownCar.burnt) hud.setDest({ x: ownCar.pos.x, z: ownCar.pos.z, name: 'Tu Deepal S05' });
+      car = `Tu Ceibo está a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'} y ${st}; te lo marqué en el minimapa.`;
+      if (!ownCar.burnt) hud.setDest({ x: ownCar.pos.x, z: ownCar.pos.z, name: 'Tu Ceibo Estero' });
     }
   }
   const jobs$ = progress.jobs ? ` · ${progress.jobs} ${progress.jobs === 1 ? 'trabajo hecho' : 'trabajos hechos'}` : '';
@@ -1270,4 +1270,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };

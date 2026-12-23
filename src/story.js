@@ -125,7 +125,7 @@ export const MISSIONS = [
       ['narra', 'Súbete a un carro y lleva la caja a la casa de Doña Charo, en la Alborada.'],
     ],
     steps: [
-      { type: 'car', text: 'Súbete a un carro: tu Deepal está al lado' },
+      { type: 'car', text: 'Súbete a un carro: tu Ceibo está al lado' },
       { type: 'goto', to: 'charo', text: 'Lleva la caja a Doña Charo, en la Alborada' },
     ],
     outro: [

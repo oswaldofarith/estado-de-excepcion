@@ -16,6 +16,14 @@
    "simpErr": 0.006
   },
   {
+   "id": "m_ceibo_estero",
+   "file": "(no se convierte: lo arma pipeline/ceibo-estero.mjs)",
+   "title": "Ceibo Estero (diseño propio del juego; la marca y el modelo son inventados)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
+  },
+  {
    "id": "m_chevrolet_aveo",
    "file": "/mnt/project-files/carros3d/originales/aveo.glb",
    "L": 4.31,

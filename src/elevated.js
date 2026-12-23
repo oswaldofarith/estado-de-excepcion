@@ -46,16 +46,21 @@ export class Elevated {
     for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const L = s[s.length - 1];
     if (L < 20) return;
-    const p = { kind, n: d.n || (kind === 't' ? 'Túnel' : ''), w: d.w, hw: d.w / 2 + (kind === 't' ? 1.2 : 0.8), pts, s, L };
+    const p = { kind, n: d.n || (kind === 't' ? 'Túnel' : ''), w: d.w, hw: d.w / 2 + (kind === 't' ? 1.2 : 0.8), pts, s, L, g: d.g || 0 };
     if (kind === 'o') {
       // rampas: sobre las vías que llegan, o dentro del mismo puente si no hay espacio
-      const a = Math.max(0, d.s0 - RAMP);
+      let a = Math.max(0, d.s0 - RAMP);
       let b = a + RAMP;
-      const f = Math.min(L, d.s1 + RAMP);
+      let f = Math.min(L, d.s1 + RAMP);
       let e = f - RAMP;
       if (b > (a + f) / 2) { b = (a + f) / 2; e = b; }
-      const H = d.H * Math.min(1, (b - a) / RAMP + 0.15);
-      p.sA = a; p.sB = f;
+      // un puente largo trae sus rampas adentro (d.r = [empieza a subir, ya está arriba, empieza a bajar, llega al suelo]):
+      // así no se alargan sobre la avenida que llega, donde se abren los carriles laterales
+      const inside = d.r && d.r[1] <= d.r[2];
+      if (inside) [a, b, e, f] = d.r;
+      const H = d.H * Math.min(1, Math.min(b - a, f - e) / RAMP + 0.15);
+      // el tramo de puente que queda antes de la rampa va a ras del suelo (su calzada solo se dibuja aquí)
+      p.sA = inside ? Math.min(a, d.s0) : a; p.sB = inside ? Math.max(f, d.s1) : f;
       p.prof = (x) => (x < b ? H * smooth((x - a) / (b - a)) : x > e ? H * smooth((f - x) / (f - e)) : H);
     } else {
       p.sA = 0; p.sB = L;
@@ -215,9 +220,10 @@ export class Elevated {
       }
       for (let k = 0; k < S.length - 1; k++) { const a = base + k * 2; b.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     };
-    const wall = (b, S, off, yf, h, th, color, every = 1) => {
+    const wall = (b, S, off, yf, h, th, color, every = 1, skip = null) => {
       for (let k = 0; k < S.length - 1; k += every) {
         const A = S[k], B = S[Math.min(S.length - 1, k + every)];
+        if (skip && skip(A, B)) continue;
         const ax = A.x - A.tz * off, az = A.z + A.tx * off, bx = B.x - B.tz * off, bz = B.z + B.tx * off;
         const ya = yf(A), yb = yf(B), len = Math.hypot(bx - ax, bz - az);
         if (len < 0.05) continue;
@@ -232,11 +238,14 @@ export class Elevated {
         const { deck, struct, bulbs, pools } = cellAt(S);
         const yf = (q) => this.yAt(p, q.s, q.x, q.z);
         strip(deck, S, p.w / 2 + 0.6, yf, asphalt, 0.14);
+        // la avenida sigue a nivel por debajo: calzada para pasar junto a las rampas y entre las columnas
+        if (p.g > p.w + 1) strip(deck, S, p.g / 2, (q) => Math.max(heightAt(q.x, q.z), heightAt(q.x - q.tz * p.g / 2, q.z + q.tx * p.g / 2), heightAt(q.x + q.tz * p.g / 2, q.z - q.tx * p.g / 2)), asphalt, 0.085);
         // línea del centro (o de carriles en una vía de un sentido)
         if (p.w >= 7) strip(deck, S, 0.12, yf, line, 0.16);
         // losa, barandas y columnas
         wall(struct, S, 0, (q) => yf(q) - 1.1, 1.2, p.w + 1.4, concrete);
-        for (const sd of [-1, 1]) wall(struct, S, sd * (p.w / 2 + 0.7), yf, 1.0, 0.45, concrete);
+        // la baranda empieza donde la rampa ya levantó: a ras del suelo se puede salir hacia el carril lateral
+        for (const sd of [-1, 1]) wall(struct, S, sd * (p.w / 2 + 0.7), yf, 1.0, 0.45, concrete, 1, (A, B) => p.prof(A.s) < 0.6 && p.prof(B.s) < 0.6);
         let lastCol = -99, lastLamp = -99;
         for (const q of S) {
           const y = yf(q), g = heightAt(q.x, q.z);

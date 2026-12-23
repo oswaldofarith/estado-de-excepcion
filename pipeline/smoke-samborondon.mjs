@@ -40,8 +40,8 @@ for (const f of fs.readdirSync('public/data/regions')) {
 console.log('edificios en la zona', buildings.length);
 
 // los ?en= que tienen que existir (los de lugares que OSM no trae se avisan, no fallan)
-const KEYS = { riocentro: 'riocentroentrerios', terrazas: 'lasterrazas', village: 'villageplaza', business: 'businesscenter', piazza: 'piazzasamborondon',
-  torre: 'latorre', bocca: 'bocca', teatro: 'sanchezaguilar', arcos: 'arcosplaza', kennedy: 'kennedysamborondon', cenu: 'cenu', ipac: 'ipac', uees: 'uees',
+const KEYS = { riocentro: 'riocentroentrerios', terrazas: 'lasterrazas', business: 'businesscenter', piazza: 'piazzasamborondon',
+  torre: 'latorre', bocca: 'bocca', teatro: 'sanchezaguilar', kennedy: 'kennedysamborondon', cenu: 'cenu', ipac: 'ipac', uees: 'uees',
   alhambra: 'alhambra', moderna: 'lamoderna', marbol: 'marbol', liceo: 'liceopanamericano', navona: 'plazanavona', lagos: 'plazalagos',
   entrerios: 'entrerios', kilometro25: 'kilometro25' };
 const has = (k) => S[k] || (S.spots || {})[k];

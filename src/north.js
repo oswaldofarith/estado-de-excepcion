@@ -54,6 +54,8 @@ import { DuranNorte } from './duranorte.js';
 import { Recreo } from './recreo.js';
 import { Malecon2000 } from './malecon2000.js';
 import { delPortal } from './delportal.js';
+import { losArcos } from './losarcos.js';
+import { villagePlaza } from './villageplaza.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -329,7 +331,7 @@ export class North {
     // el Parque Bicentenario, Plaza Celeste, La Piazza, Plaza Mía, Porto Celeste e Isla Celeste con el club de Babor (celeste.js)
     this.celeste = new Celeste(this, { sign, put, ccw });
     // los primeros kilómetros de la vía a Samborondón: Riocentro Entre Ríos, Las Terrazas, Village Plaza, La Piazza,
-    // La Torre, Bocca, el Teatro Sánchez Aguilar, Arcos Plaza, la Clínica Kennedy, la UEES, los colegios, Plaza Navona
+    // La Torre, Bocca, el Teatro Sánchez Aguilar, la Clínica Kennedy, la UEES, los colegios, Plaza Navona
     // y Plaza Lagos (samborondon.js)
     this.samborondon = new Samborondon(this, { sign, put, ccw });
     // la Perimetral norte y la vía a Daule: el Mall El Fortín, el Hospital Universitario, la Entrada de la 8 y la zona
@@ -410,6 +412,12 @@ export class North {
     // el edificio Del Portal de La Puntilla, con el restobar y discoteca Sociedad Anónima en la azotea: luces de colores,
     // música y gente de fiesta de noche (delportal.js, discoteca.js). Al final, para no cambiar claves.
     delPortal(this, { sign, put, ccw });
+    // Los Arcos Plaza y Los Arcos Plaza 2, los dos edificios de oficinas al sur del Del Portal (losarcos.js). Al final,
+    // para no cambiar claves.
+    losArcos(this, { sign, put, ccw });
+    // el centro comercial Village Plaza, en la esquina de la Av. Samborondón y la Av. Los Arcos: las dos torres, los
+    // techos de teja, la cúpula de vidrio y la antena (villageplaza.js). Al final, para no cambiar claves.
+    villagePlaza(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

@@ -1,7 +1,9 @@
 // Panel de administración del juego: los modelos 3D de los vehículos, las personas y los edificios, cada uno aparte
 // en un visor que se gira con el dedo o el ratón y se acerca con la rueda o pellizcando. Cada modelo de la calle,
-// tipo de persona o edificio se puede apagar; a cada carro de la calle se le escogen los colores con que sale
-// (agregar con el selector, quitar) y la frecuencia con que sale en cada sector (sectores.js). El juego lo respeta.
+// tipo de persona o edificio se puede apagar; a cada carro de la calle se le cambia el nombre y se le escogen los
+// colores con que sale (agregar con el selector, quitar) y la frecuencia con que sale en cada sector (sectores.js).
+// A la gente se le pone cuánta camina en cada sector y cuánto sale cada tipo de persona en cada uno; en la pestaña
+// Lugares se cambia la descripción que se abre al tocar el aviso de cada lugar. El juego lo respeta.
 // Se guarda en este navegador y se puede copiar para que valga para todos (adminprefs.js, public/admin.json).
 //
 // No está en ningún menú: se abre con ?admin (o #admin) en la dirección, con cinco toques seguidos en la portada o
@@ -17,7 +19,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { adminPrefs } from './adminprefs.js';
 import { MODELS, TAXI, PAINT_LIST, randomModelType, pickPaint } from './carmodels.js';
-import { SECTORES } from './sectores.js';
+import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
 import { matCar } from './carpaint.js';
@@ -45,6 +47,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 
 // ---------- los vehículos que no son del tráfico de siempre (los usan la policía, los trabajos y los parqueos) ----------
 const OTHER_CARS = [
+  ['propio', 'Ceibo Estero · tu carro'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
   ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
   ['basura', 'Recolector de basura (Urvaseo)'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
@@ -63,6 +66,10 @@ const DEFAULT_PAINT = '#b9bec3';
 // los colores con que sale un carro en la calle: los escogidos en el panel o los de siempre
 const carColors = (id) => adminPrefs.colors(id) || PAINT_LIST;
 const freqLabel = (v) => (v <= 0 ? 'Nunca' : '×' + String(v).replace('.', ','));
+// la descripción de un lugar como texto simple (algunas traen marcas)
+const plain = (h) => String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const PLACE_GROUP = { metro: 'Estaciones de la Metrovía', fuel: 'Gasolineras y electrolineras', ev: 'Gasolineras y electrolineras', fire: 'Estaciones de bomberos' };
+const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares']];
 
 export class Admin {
   constructor({ world, getLandmarks, isTouch = false, onOpen, onClose } = {}) {
@@ -109,7 +116,7 @@ export class Admin {
     const items = [];
     for (const m of MODELS) {
       const kind = m.ev ? 'eléctrico' : m.hybrid ? 'híbrido' : m.v8 ? 'V8' : m.diesel ? 'diésel' : null;
-      items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, m, type: m.id,
+      items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, name0: m.name, m, type: m.id,
         sub: [SIL[m.sil], kind, m.o.tx ? 'también taxi' : null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
     }
     for (const [k0, label] of OTHER_CARS) {
@@ -117,8 +124,9 @@ export class Admin {
       const t = k && CAR_TYPES[k];
       if (!t) continue;
       const name = label || (t.model ? `${t.model.name}${t.tag ? ' · ' + t.tag : ''}` : k);
-      items.push({ tab: 'car', id: 'veh:' + k, group: 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery ? t.model : null,
-        sub: t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos', lock: 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+      items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.own ? t.model : null,
+        sub: t.own ? 'SUV eléctrico compacto de diseño propio: la marca y el modelo son inventados' : t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos',
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
     for (const [k] of KINDS) {
       items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
@@ -157,12 +165,27 @@ export class Admin {
         }
       }
     }
+    // los lugares con aviso (los que se acercan muestran su nombre y, al tocarlo, la descripción)
+    for (const i of (lm && lm.info) || []) {
+      if (!i.key || !i.name) continue;
+      items.push({ tab: 'lug', id: 'lug:' + i.key, group: PLACE_GROUP[i.kind] || 'Lugares de la ciudad', name: plain(i.name), place: i, desc0: plain(i.desc), sub: '' });
+    }
     const order = (a, b) => a.name.localeCompare(b.name, 'es');
-    const groups = ['Tráfico de la calle', 'Otros vehículos (policía, servicios, carga)', 'Gente de la calle', 'Personajes', 'Edificios con nombre', 'Otras piezas del decorado'];
+    const groups = ['Tráfico de la calle', 'Otros vehículos (policía, servicios, carga)', 'Gente de la calle', 'Personajes', 'Edificios con nombre', 'Otras piezas del decorado',
+      'Lugares de la ciudad', 'Gasolineras y electrolineras', 'Estaciones de bomberos', 'Estaciones de la Metrovía'];
     items.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || (a.group === 'Gente de la calle' || a.group === 'Personajes' ? 0 : order(a, b)));
     // un mismo lugar puede salir dos veces (dos piezas con la misma clave): se deja una
     const seen = new Set();
-    return (this.items = items.filter((it) => (seen.has(it.id) ? false : seen.add(it.id))));
+    this.items = items.filter((it) => (seen.has(it.id) ? false : seen.add(it.id)));
+    this.refreshTexts();
+    return this.items;
+  }
+  // los nombres de los carros y las descripciones de los lugares, con lo cambiado en el panel
+  refreshTexts() {
+    for (const it of this.items || []) {
+      if (it.name0) it.name = adminPrefs.text('nombre:' + it.m.id) || it.name0;
+      if (it.place) { const t = adminPrefs.text('desc:' + it.place.key); it.sub = t || it.desc0; it.edited = !!t; }
+    }
   }
 
   // ---------- abrir y cerrar ----------
@@ -175,7 +198,7 @@ export class Admin {
     this.$ = null; // lienzo nuevo cada vez: el del visor anterior se soltó al cerrar
     this.paint();
     this.startViewer();
-    for (const t of ['car', 'ped', 'bld']) if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
+    for (const [t] of TABS) if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
     this.show(this.sel[this.tab]);
     if (this.onOpen) this.onOpen();
   }
@@ -190,6 +213,12 @@ export class Admin {
   key(e) {
     if (!this.isOpen) return;
     const typing = e.target && e.target.tagName === 'INPUT' && e.target.type === 'search';
+    // escribiendo un nombre o una descripción: Esc solo sale del cuadro de texto
+    if (e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text'))) {
+      e.stopImmediatePropagation();
+      if (e.code === 'Escape') { e.preventDefault(); e.target.blur(); }
+      return;
+    }
     e.stopImmediatePropagation();
     if (e.code === 'Escape') { e.preventDefault(); if (typing && this.filter) { e.target.value = ''; this.filter = ''; this.paintList(); } else this.close(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -204,7 +233,7 @@ export class Admin {
     } else if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       if (this.sel[this.tab]) this.toggle(this.sel[this.tab]);
-    } else if (/^Digit[1-3]$/.test(e.code)) { e.preventDefault(); this.setTab(['car', 'ped', 'bld'][+e.code[5] - 1]); }
+    } else if (/^Digit[1-4]$/.test(e.code)) { e.preventDefault(); this.setTab(TABS[+e.code[5] - 1][0]); }
     else if (e.code === 'KeyR') { e.preventDefault(); if (this.controls) this.controls.autoRotate = !this.controls.autoRotate; this.paintTools(); }
   }
 
@@ -262,7 +291,7 @@ export class Admin {
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
-            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
+            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>4</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
           </div>
         </div>
       </div>`;
@@ -273,13 +302,16 @@ export class Admin {
       if (e.target.closest('[data-close]')) return this.close();
       if (e.target.closest('[data-reset]')) { adminPrefs.reset(); this.msg = 'Todo encendido otra vez.'; this.paintList(true); this.paintHead(); this.paintInfo(); this.paintMsg(); return; }
       if (e.target.closest('[data-copy]')) return this.copySettings();
-      if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
+      if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.refreshTexts(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
       const rule = e.target.closest('[data-rule]');
       if (rule) return this.toggleRule(rule.dataset.rule);
       const crm = e.target.closest('[data-colrm]');
       if (crm) return this.removeColor(crm.dataset.colrm);
       if (e.target.closest('[data-colreset]')) return this.setColors(null);
-      if (e.target.closest('[data-freqreset]')) { const it = this.cur; for (const [k] of SECTORES) adminPrefs.setFreq(it.m.id, k, 1); this.paintList(true); return; }
+      const frs = e.target.closest('[data-freqreset]');
+      if (frs) { for (const [k] of SECTORES) adminPrefs.setFreq(frs.dataset.freqreset, k, 1); this.paintList(true); this.paintFoot(); return; }
+      const trs = e.target.closest('[data-textreset]');
+      if (trs) { this.setText(trs.dataset.textreset, null); this.paintList(true); return; }
       if (e.target.closest('.adm-edit')) {
         const sw3 = e.target.closest('[data-paint]');
         if (sw3) return this.setPaint(sw3.dataset.paint);
@@ -297,10 +329,15 @@ export class Admin {
       if (tool) return this.tool(tool.dataset.tool);
     };
     // la frecuencia: el número cambia mientras se arrastra y se guarda al soltar
-    this.el.oninput = (e) => { const r = e.target.closest('[data-freq]'); if (r) { const o = r.parentElement.querySelector('output'); if (o) o.textContent = freqLabel(+r.value); } };
+    // el nombre y la descripción se guardan mientras se escribe (la lista se repinta al salir del cuadro)
+    this.el.oninput = (e) => {
+      const r = e.target.closest('[data-freq]'); if (r) { const o = r.parentElement.querySelector('output'); if (o) o.textContent = freqLabel(+r.value); return; }
+      const t = e.target.closest('[data-text]'); if (t) this.setText(t.dataset.text, t.value, t);
+    };
     this.el.onchange = (e) => {
       const r = e.target.closest('[data-freq]');
-      if (r && this.cur && this.cur.m) { adminPrefs.setFreq(this.cur.m.id, r.dataset.freq, +r.value); this.paintFoot(); return; }
+      if (r) { adminPrefs.setFreq(r.dataset.fid, r.dataset.freq, +r.value); this.paintFoot(); return; }
+      if (e.target.closest('[data-text]')) { this.paintList(true); this.paintInfo(); return; }
       if (e.target.matches('input[data-coladd]')) this.addColor(e.target.value);
     };
     this.paintHead();
@@ -331,10 +368,10 @@ export class Admin {
   paintHead() {
     this.paintFoot();
     if (!this.$) return;
-    const tabs = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios']];
-    this.$.tabs.innerHTML = tabs.map(([t, ico, label]) => {
-      const all = this.items.filter((it) => it.tab === t && it.toggle), on = all.filter((it) => this.isOn(it)).length;
-      return `<button role="tab" data-tab="${t}" aria-selected="${t === this.tab}" class="${t === this.tab ? 'on' : ''}">${ico} ${label} <small>${on}/${all.length}</small></button>`;
+    this.$.tabs.innerHTML = TABS.map(([t, ico, label]) => {
+      const all = this.items.filter((it) => it.tab === t && (it.toggle || it.place)), on = all.filter((it) => this.isOn(it)).length;
+      const n = t === 'lug' ? `${all.length}` : `${on}/${all.length}`;
+      return `<button role="tab" data-tab="${t}" aria-selected="${t === this.tab}" class="${t === this.tab ? 'on' : ''}">${ico} ${label} <small>${n}</small></button>`;
     }).join('');
   }
   paintList(keepScroll = false) {
@@ -348,11 +385,13 @@ export class Admin {
       html += `<div class="adm-row${cur ? ' cur' : ''}${on ? '' : ' off'}" data-id="${esc(it.id)}" role="listitem">
         <span class="txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>
         ${it.toggle ? `<button class="sw${on ? ' on' : ''}" data-sw="${esc(it.id)}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button>`
-          : '<span class="lock" title="Siempre activo">siempre</span>'}</div>`;
+          : it.place ? (it.edited ? '<span class="lock" title="Descripción cambiada">cambiada</span>' : '') : '<span class="lock" title="Siempre activo">siempre</span>'}</div>`;
       if (cur && it.m && it.toggle) html += this.editHtml(it);
+      else if (cur && it.kind && it.toggle) html += this.pedEditHtml(it);
+      else if (cur && it.place) html += this.placeEditHtml(it);
     }
     if (!list.length) html = '<div class="adm-empty">Nada con ese nombre.</div>';
-    if (!this.filter.trim()) html = this.rulesHtml() + html;
+    if (!this.filter.trim()) html = this.rulesHtml() + (this.tab === 'ped' ? this.crowdHtml() : '') + html;
     this.$.list.innerHTML = html;
     if (keepScroll) {
       this.$.list.scrollTop = st;
@@ -365,6 +404,12 @@ export class Admin {
     if (!this.$) return;
     const it = this.cur;
     if (!it) { this.$.info.innerHTML = ''; return; }
+    if (it.place) {
+      // los lugares no tienen un modelo aparte: la ficha muestra el aviso tal como sale en el juego
+      this.$.info.innerHTML = `<div class="nm"><b>📍 ${esc(it.name)}</b><small>${esc(it.sub || 'Sin descripción: el aviso muestra solo el nombre.')}</small>
+        <span class="st ${it.edited ? 'on' : 'lock'}">${it.edited ? 'Descripción cambiada en el panel' : 'Descripción del juego'}</span></div>`;
+      return;
+    }
     const on = this.isOn(it);
     let tools = '';
     if (it.m && !it.lock) {
@@ -563,6 +608,7 @@ export class Admin {
     this.personBox = null;
     if (it.tab === 'car') return this.buildVehicle(it);
     if (it.tab === 'ped') return this.buildPerson(it);
+    if (it.tab === 'lug') return null;
     return this.buildBuilding(it);
   }
 
@@ -581,6 +627,13 @@ export class Admin {
         this.$.loading.classList.remove('hidden');
       }
       return this.simpleCar(m, color, taxi);
+    }
+    if (m && t.own) {
+      // el carro del personaje: su modelo detallado (se ve así aunque la opción de carros reales esté apagada)
+      const dd = detailFor(m.id, true);
+      if (dd) return this.detailedCar(dd, t.paint, false);
+      if (hasDetail(m.id)) { this.waitDetail = m.id; this.$.loading.classList.remove('hidden'); }
+      return this.simpleCar(m, t.paint, false);
     }
     if (m && t.livery) return this.simpleCar(m, t.paint, false, t.livery);
     // los demás: su dibujo de parqueo (entero y recto) si lo tiene, o el de la calle
@@ -625,18 +678,63 @@ export class Admin {
   editHtml(it) {
     const id = it.m.id, own = adminPrefs.colors(id), cols = carColors(id), V = this.view;
     const chips = cols.map((c) => `<span class="chip${V.paint === c && !V.taxi ? ' on' : ''}"><button data-paint="${c}" style="background:${c}" aria-label="Ver en ${c}"></button><button class="x" data-colrm="${c}" aria-label="Quitar ${c}">✕</button></span>`).join('');
-    const rows = SECTORES.map(([k, name]) => {
-      const v = adminPrefs.freq(id, k);
-      return `<label class="fq"><span>${esc(name)}</span><input type="range" min="0" max="4" step="0.25" value="${v}" data-freq="${k}" aria-label="Frecuencia en ${esc(name)}"><output>${freqLabel(v)}</output></label>`;
-    }).join('');
+    const nm = adminPrefs.text('nombre:' + id);
     return `<div class="adm-edit" data-edit="${esc(id)}">
+      <div class="ttl">Nombre <small>el que se ve al subirte${nm ? `; el del juego es ${esc(it.name0)}` : ''}</small></div>
+      <input class="txtin" type="text" maxlength="60" value="${esc(it.name)}" data-text="nombre:${esc(id)}" aria-label="Nombre del carro" autocomplete="off" spellcheck="false">
+      ${nm ? `<button class="lnk" data-textreset="nombre:${esc(id)}">Volver al nombre del juego</button>` : ''}
       <div class="ttl">Colores en la calle <small>${own ? `${cols.length} escogidos; sale con uno al azar` : 'los de siempre'}</small></div>
       <div class="cols">${chips}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
       ${own ? '<button class="lnk" data-colreset>Volver a los colores de siempre</button>' : ''}
       <div class="ttl">Frecuencia por sector <small>×1 es lo normal; «Nunca» no sale ahí</small></div>
-      <div class="fqs">${rows}</div>
-      ${adminPrefs.hasFreq(id) ? '<button class="lnk" data-freqreset>Todo normal</button>' : ''}
+      ${this.freqRows(id, 4, 'Frecuencia')}
     </div>`;
+  }
+  // los seis sectores con su deslizador; fid: de quién es la frecuencia (un carro, 'ped:<tipo>' o 'ped:*')
+  freqRows(fid, max, what) {
+    const rows = SECTORES.map(([k, name]) => {
+      const v = adminPrefs.freq(fid, k);
+      return `<label class="fq"><span>${esc(name)}</span><input type="range" min="0" max="${max}" step="0.25" value="${v}" data-fid="${esc(fid)}" data-freq="${k}" aria-label="${what} en ${esc(name)}"><output>${freqLabel(v)}</output></label>`;
+    }).join('');
+    return `<div class="fqs">${rows}</div>${adminPrefs.hasFreq(fid) ? `<button class="lnk" data-freqreset="${esc(fid)}">Todo normal</button>` : ''}`;
+  }
+  // cuánto sale este tipo de persona en cada sector
+  pedEditHtml(it) {
+    return `<div class="adm-edit" data-edit="${esc(it.id)}">
+      <div class="ttl">Dónde camina <small>×1 es lo normal; «Nunca» no sale en ese sector</small></div>
+      ${this.freqRows('ped:' + it.kind, 4, 'Frecuencia')}
+    </div>`;
+  }
+  // cuánta gente camina en cada sector (arriba de la lista de Personas)
+  crowdHtml() {
+    return `<div class="adm-crowd"><div class="adm-group">Peatones por sector</div>
+      <div class="adm-edit solo"><div class="ttl">Cuánta gente camina <small>×1 es lo normal; «Nunca»: nadie camina por la calle en ese sector</small></div>
+      ${this.freqRows('ped:*', 3, 'Cantidad de gente')}</div></div>`;
+  }
+  // la descripción que se abre al tocar el aviso del lugar
+  placeEditHtml(it) {
+    const k = 'desc:' + it.place.key;
+    return `<div class="adm-edit" data-edit="${esc(it.id)}">
+      <div class="ttl">Descripción <small>se abre al tocar el nombre del lugar en el aviso; vacía, vuelve la del juego</small></div>
+      <textarea class="txtin" rows="4" maxlength="600" data-text="${esc(k)}" aria-label="Descripción de ${esc(it.name)}">${esc(it.sub || '')}</textarea>
+      ${it.edited ? `<button class="lnk" data-textreset="${esc(k)}">Volver a la descripción del juego</button>` : ''}
+    </div>`;
+  }
+  // guarda un nombre o una descripción; el: el cuadro donde se escribe (se actualiza la fila sin repintar la lista)
+  setText(k, v, el = null) {
+    const ok = adminPrefs.setText(k, v);
+    this.refreshTexts();
+    this.msg = ok ? '' : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
+    this.paintMsg(); this.paintFoot();
+    if (el) {
+      const row = el.closest('.adm-edit') && el.closest('.adm-edit').previousElementSibling, it = this.cur;
+      if (row && it) {
+        const b = row.querySelector('.txt b'), sm = row.querySelector('.txt small');
+        if (b) b.textContent = it.name;
+        if (sm && it.place) sm.textContent = it.sub;
+      }
+      if (it && it.place) this.paintInfo();
+    } else this.paintInfo();
   }
   setColors(list) {
     const it = this.cur;
@@ -794,7 +892,10 @@ export class Admin {
       cars.add(id); count[id] = (count[id] || 0) + 1;
       kinds.add(randomLook(Math.random, { kid: Math.random() < 0.3 }).kind);
     }
-    return { cars: [...cars], kinds: [...kinds], count };
+    // la gente que sale a caminar en ese lugar, por tipo (como en traffic.js)
+    const people = {}, sector = x == null || z == null ? null : sectorOf(x, z);
+    for (let i = 0; i < n; i++) { const k = randomLook(Math.random, { sector }).kind; people[k] = (people[k] || 0) + 1; }
+    return { cars: [...cars], kinds: [...kinds], count, people };
   }
   // para las pruebas: los colores con que sale un modelo en la calle
   sampleColors(id, n = 400) { const s = new Set(); for (let i = 0; i < n; i++) s.add(pickPaint(Math.random, id)); return [...s]; }
@@ -811,7 +912,7 @@ export class Admin {
   tick(dt) {
     if (this.anim) this.anim(dt);
     // llegó el carro detallado que se estaba bajando
-    if (this.waitDetail && detailFor(this.waitDetail)) { this.waitDetail = null; this.show(this.cur, false); }
+    if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
     // el índice de los detallados llegó después de abrir: se ofrece el botón
     if (!this.idxSeen && loadIndex()) { this.idxSeen = true; if (this.cur && this.cur.m && detailedCarsOn()) this.show(this.cur, false); }
   }

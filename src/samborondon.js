@@ -1,10 +1,14 @@
 // Los primeros kilómetros de la vía a Samborondón (La Puntilla, Entre Ríos y hasta el km 6,5), en arte original:
 // formas simplificadas y letreros con el nombre, sin logotipos. Riocentro Entre Ríos, Las Terrazas, Village Plaza,
-// el Samborondón Business Center, La Piazza, La Torre, Bocca, el Teatro Sánchez Aguilar, Arcos Plaza, la Clínica
+// el Samborondón Business Center, La Piazza, La Torre, Bocca, el Teatro Sánchez Aguilar, la Clínica
 // Kennedy Samborondón, los colegios CENU, IPAC, La Moderna y Liceo Panamericano, la UEES, Alhambra, Marbol,
 // Plaza Navona y Plaza Lagos. Los lotes y las huellas vienen de OpenStreetMap (data/places.json → sambo): donde OSM
 // tiene los edificios se levantan tal cual; donde solo tiene el lote, el edificio va al fondo con el parqueadero
 // al frente. Como en celeste.js, cada lugar se arma al acercarse y se libera al alejarse.
+// (Los Arcos Plaza ya no se arma aquí: sus dos edificios están modelados a mano en losarcos.js. Sus huellas siguen en
+// places.sambo —arcos y arcosmall— solo para ocultar los bloques de OpenStreetMap.)
+// (Village Plaza ya no se arma aquí: está modelado a mano en villageplaza.js. Su huella sigue en places.sambo
+// —village— solo como dato.)
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism } from './geom.js';
 import { glowMat } from './fx.js';
@@ -18,13 +22,11 @@ const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', 
 const SPEC = [
   ['riocentro', 'Riocentro Entre Ríos', 'El centro comercial grande de Entre Ríos, en la Av. Samborondón: dos pisos de tiendas y restaurantes con el parqueadero alrededor.', ['riocentroentrerios', 'riocentrosamborondon'], 'mall', 'Riocentro Entre Ríos'],
   ['terrazas', 'Las Terrazas', 'El centro de locales de La Puntilla junto a la Av. Río Esmeraldas, frente al Teatro Sánchez Aguilar: dos pisos con terrazas.', ['lasterrazas', 'terrazas'], 'mall', 'Las Terrazas'],
-  ['village', 'Village Plaza', 'La plaza de locales y restaurantes de la Av. Samborondón, junto a la Clínica Kennedy.', ['villageplaza', 'village'], 'mall', 'Village Plaza'],
   ['business', 'Samborondón Business Center', 'Las oficinas y locales de La Puntilla, en el lote largo junto al Teatro Sánchez Aguilar.', ['businesscenter', 'samborondonbusinesscenter', 'sbc'], 'office', 'Business Center'],
   ['piazza', 'La Piazza Samborondón', 'El centro comercial de La Puntilla junto a la Av. Samborondón: portales y locales alrededor del parqueadero.', ['piazzasamborondon', 'lapiazzasamborondon', 'lapiazzapuntilla'], 'cluster', 'La Piazza'],
   ['torre', 'La Torre', 'El centro comercial de La Puntilla en la Av. Samborondón, junto a Bocca.', ['latorre', 'cclatorre'], 'cluster', 'La Torre'],
   ['bocca', 'Bocca', 'La plaza de locales y restaurantes de La Puntilla junto a La Torre, en la Av. Samborondón.', ['bocca', 'ccbocca'], 'mall', 'Bocca'],
   ['teatro', 'Teatro Sánchez Aguilar', 'El teatro de Samborondón en la Av. Río Esmeraldas, frente a Las Terrazas: la sala, la caja alta del escenario y el vestíbulo de vidrio.', ['sanchezaguilar', 'teatrosanchezaguilar'], 'theater', 'Teatro Sánchez Aguilar'],
-  ['arcos', 'Arcos Plaza', 'La torre del hotel de Arcos Plaza en la Av. Los Arcos y la Av. Samborondón. (La huella es la del hotel en OpenStreetMap; la altura es aproximada.)', ['arcosplaza', 'losarcosplaza'], 'tower', 'Arcos Plaza'],
   ['kennedy', 'Clínica Kennedy Samborondón', 'El hospital de Entre Ríos: sus tres torres de consultorios y hospitalización y la entrada de emergencia, donde espera la ambulancia.', ['kennedysamborondon', 'clinicakennedysamborondon'], 'hospital', 'Kennedy Samborondón'],
   ['cenu', 'CENU (Centro Educativo Naciones Unidas)', 'El colegio de La Puntilla junto a la Av. Samborondón, con su asta y la bandera.', ['cenu', 'colegiocenu'], 'school', 'CENU'],
   ['ipac', 'IPAC', 'El colegio de La Puntilla junto al CENU, en la Av. Samborondón, con su asta y la bandera.', ['ipac', 'colegioipac'], 'school', 'IPAC'],
@@ -40,7 +42,6 @@ const SPEC = [
 const STYLE = {
   riocentro: { H: 13, wall: '#ece8e0', trim: '#2f6f6a', glass: '#7fa9c6', sign: 'RIOCENTRO ENTRE RÍOS', sub: 'CENTRO COMERCIAL', floors: 2 },
   terrazas: { H: 8, wall: '#f1e7d6', trim: '#a0522d', glass: '#86a8bd', sign: 'LAS TERRAZAS', sub: 'LOCALES', floors: 2, terraces: true },
-  village: { H: 8, wall: '#f4efe6', trim: '#5b6d3a', glass: '#7d9fb4', sign: 'VILLAGE PLAZA', sub: 'LOCALES Y RESTAURANTES', floors: 2 },
   bocca: { H: 7, wall: '#efe9e1', trim: '#7d2e3a', glass: '#86a8bd', sign: 'BOCCA', sub: 'LOCALES' },
   alhambra: { H: 8, wall: '#f0e2c8', trim: '#9c4a2f', glass: '#86a8bd', sign: 'ALHAMBRA', sub: 'CENTRO COMERCIAL', arches: true },
   marbol: { H: 8, wall: '#f2f2ee', trim: '#3f7d4e', glass: '#7fa9c6', sign: 'MARBOL', sub: 'LOCALES', floors: 2 },
@@ -91,8 +92,6 @@ export class Samborondon {
       north.site('sb-' + key, fl.cx, fl.cz, r + 60, () => this.build(key, kind, f, fb, fl));
       pos(keys, this.startAt(key, fb, lot));
     }
-    // el edificio de locales de Arcos Plaza, junto al hotel
-    if (S.arcosmall) this.solidOnce('arcosmall', S.arcosmall);
     // el complejo deportivo de la UEES: lo sólido son sus dos edificios
     (BL.ueesdep || []).forEach((o, i) => this.solidOnce('ueesdep' + i, o.p));
     if (S.lots && S.lots.ueesdep) {
@@ -148,7 +147,6 @@ export class Samborondon {
     else if (kind === 'office') this.office(key, f, y, b, bw, gl);
     else if (kind === 'school') this.school(key, f, y, b, bw, gl);
     else if (kind === 'theater') this.theater(f, y, b, bw, gl);
-    else if (kind === 'tower') this.tower(f, y, b, bw, gl);
     else this.cluster(key, kind, fb, fl, y, b, bw, gl);
     this.parking(key, kind === 'school' ? f : fb, y, b);
     return this.pack(g, b, bw, gl);
@@ -275,31 +273,6 @@ export class Samborondon {
       bench(b, bx, heightAt(bx, bz), bz, f.a);
     }
     for (const s of [-1, 1]) { const [x, z] = f.F(s * (L / 2 - 2), v + 7); lamp(b, gl, x, heightAt(x, z), z, 5); }
-  }
-
-  // ---------- Arcos Plaza: la torre del hotel sobre su huella, con bandas de vidrio y el remate ----------
-  tower(f, y, b, bw, gl) {
-    const L = f.L, D = f.D, v = D / 2, H = this.north.lowSpec ? 34 : 40, TRIM = '#3a4c5e';
-    addPrism(bw, this.h.ccw(this.S.arcos), y - 0.3, y + 6, '#efece6', '#c2bfb8');
-    addPrism(bw, this.h.ccw(f.rect(-L / 2 + 1.5, L / 2 - 1.5, -v + 1.5, v - 1.5)), y + 6, y + H, '#e6e3dc', '#aeb3b6');
-    for (let fl = 9; fl < H - 1; fl += 3.2) for (const s of [-1, 1]) f.box(b, 0, s * (v - 1.45), y + fl, L - 3.2, 1.3, 0.08, '#5d86a3');
-    f.box(b, 0, 0, y + H, L - 2.4, 1.6, D - 2.4, TRIM);
-    f.box(b, 0, v + 0.1, y + 0.4, L - 2, 3.6, 0.12, '#7fa6bf');
-    this.canopy(f, b, gl, 0, y, Math.min(12, L * 0.4), 5, TRIM);
-    this.sign2(f, 'ARCOS PLAZA', Math.min(L * 0.55, 14), 1.8, { bg: TRIM, fg: '#ffffff' }, 0, v - 1.2, y + H - 1.6);
-    this.sign2(f, 'ARCOS PLAZA', 9, 1.2, { bg: TRIM, fg: '#ffffff', sub: 'HOTEL' }, 0, v + 4.9, y + 5.9);
-    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) { const [x, z] = f.F(s * (L / 2 - 2 - k * 8), v + 6); palm(b, x, heightAt(x, z), z, 0.9); }
-    // los locales de Arcos Plaza, pegados al hotel: dos pisos con su remate y el nombre hacia la calle
-    const A = this.S.arcosmall;
-    if (A) {
-      const fm = frame(A, this.FR.arcosmall || this.FR.arcos), ym = Math.min(y, this.base(fm)), vm = fm.D / 2;
-      addPrism(bw, this.h.ccw(A), ym - 0.3, ym + 10, '#efe9df', '#c6c2ba');
-      addPrism(b, this.h.ccw(A), ym + 10, ym + 10.7, TRIM, '#c6c2ba', { windows: false });
-      fm.box(b, 0, vm + 0.06, ym + 0.4, fm.L - 4, 3.2, 0.12, '#7fa6bf');
-      fm.box(b, 0, vm + 1.3, ym + 3.8, fm.L - 2, 0.35, 2.6, TRIM);
-      this.sign2(fm, 'ARCOS PLAZA', Math.min(fm.L * 0.4, 16), 1.6, { bg: TRIM, fg: '#ffffff', sub: 'LOCALES' }, 0, vm + 0.3, ym + 8.2);
-      this.roofUnits('arcosmall', fm, ym + 10.7, b, 5);
-    }
   }
 
   // ---------- grupos de huellas de OSM: plazas, el campus de la UEES y la Clínica Kennedy ----------

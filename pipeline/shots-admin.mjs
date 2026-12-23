@@ -6,7 +6,9 @@
 //    (el tráfico no sortea el carro, la gente no sortea niños, el edificio no se arma);
 // 5) los colores de un carro (agregar con el selector, quitar) y su frecuencia por sector: se guardan y el tráfico los usa;
 // 6) las reglas del juego (persecución, daño, lluvia, día y noche) se apagan y el juego las respeta;
-// 7) «Encender todo», «Copiar ajustes» y «Volver a los del juego»; ningún error en la página.
+// 7) el nombre de un carro (se ve al subirse), la descripción de un lugar (el aviso al tocarlo) y la gente por sector
+//    (cuánta camina y cuánto sale cada tipo de persona): se guardan y el juego los usa;
+// 8) «Encender todo», «Copiar ajustes» y «Volver a los del juego»; ningún error en la página.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-admin.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -353,6 +355,82 @@ async function run(size, phone) {
   const dOn = await page.evaluate(() => { const d = window.__gye.daynight; d.hour = 22; d.update(3); return { h: +d.hour.toFixed(2), n: +d.night.toFixed(2) }; });
   check(size, 'encendidos otra vez, llueve y anochece', r2 > 0.5 && dOn.h > 22 && dOn.n > 0.5, `lluvia ${r2} ${JSON.stringify(dOn)}`);
   await page.evaluate(() => { const g = window.__gye, L = g.lluvia; L.events = L.events.filter((e) => !e.test); L.rain = 0; g.daynight.hour = 10; g.daynight.apply(); });
+  // ---------- nombres, lugares y gente por sector ----------
+  const tap = async (sel) => { await page.evaluate((q) => { const el = document.querySelector(q); if (el) el.scrollIntoView({ block: 'center' }); }, sel); if (phone) await page.tap(sel); else await page.click(sel); await page.waitForTimeout(300); };
+  const typeIn = async (sel, txt) => { await page.fill(sel, txt); await page.evaluate((q) => { const el = document.querySelector(q); el.dispatchEvent(new Event('change', { bubbles: true })); el.blur(); }, sel); await page.waitForTimeout(300); };
+  // el nombre de un carro
+  await tab(page, 'car', phone);
+  await pick(page, carId, phone);
+  const nmSel = `#admin input[data-text="nombre:${carModel}"]`;
+  check(size, 'debajo del carro está su nombre para cambiarlo', await page.evaluate((q) => !!document.querySelector(q), nmSel));
+  await typeIn(nmSel, 'Carro de prueba');
+  const nmOk = await page.evaluate(([id, m]) => {
+    const g = window.__gye, it = g.admin.items.find((q) => q.id === id), row = document.querySelector(`#admin [data-id="${id}"] .txt b`);
+    return { st: (JSON.parse(localStorage.getItem('gye-admin')).texts || {})['nombre:' + m], row: row && row.textContent, label: g.modelLabel({ t: { model: it.m } }).name };
+  }, [carId, carModel]);
+  check(size, 'el nombre nuevo se guarda, sale en la lista y al subirse', nmOk.st === 'Carro de prueba' && nmOk.row === 'Carro de prueba' && nmOk.label === 'Carro de prueba', JSON.stringify(nmOk));
+  await shot(page, P('14d-nombre'));
+  await tap(`#admin [data-textreset="nombre:${carModel}"]`);
+  const nm0 = await page.evaluate(([id, m]) => { const g = window.__gye, it = g.admin.items.find((q) => q.id === id); return { st: (JSON.parse(localStorage.getItem('gye-admin')).texts || {})['nombre:' + m] || null, label: g.modelLabel({ t: { model: it.m } }).name, m0: it.m.name }; }, [carId, carModel]);
+  check(size, '«Volver al nombre del juego»', !nm0.st && nm0.label === nm0.m0, JSON.stringify(nm0));
+  // la descripción de un lugar
+  await tab(page, 'lug', phone);
+  const nLug = await page.evaluate(() => window.__gye.admin.items.filter((q) => q.tab === 'lug').length);
+  check(size, 'la pestaña Lugares tiene los lugares con aviso', nLug > 40, String(nLug));
+  check(size, 'escoger La Rotonda', await pick(page, 'lug:rotonda', phone));
+  const dSel = '#admin textarea[data-text="desc:rotonda"]';
+  const TXT = 'Descripción de prueba con <b>marcas</b> que no deben pasar.';
+  await typeIn(dSel, TXT);
+  const dOk = await page.evaluate((t) => {
+    const g = window.__gye, i = g.landmarks.info.find((q) => q.key === 'rotonda');
+    g.hud.placeToast(i);
+    const d = document.querySelector('#toast .lugar-desc');
+    return { st: (JSON.parse(localStorage.getItem('gye-admin')).texts || {})['desc:rotonda'], desc: d && d.textContent, tags: d ? d.querySelectorAll('b').length : -1, row: (document.querySelector('#admin [data-id="lug:rotonda"] small') || {}).textContent, ok: (d && d.textContent) === t };
+  }, TXT);
+  check(size, 'la descripción nueva se guarda y sale en el aviso del lugar (como texto)', dOk.st === TXT && dOk.ok && dOk.tags === 0 && dOk.row === TXT, JSON.stringify(dOk));
+  await shot(page, P('14e-lugar'));
+  await tap('#admin [data-textreset="desc:rotonda"]');
+  const d0 = await page.evaluate(() => { const g = window.__gye, i = g.landmarks.info.find((q) => q.key === 'rotonda'); g.hud.placeToast(i); const d = document.querySelector('#toast .lugar-desc'); return { st: (JSON.parse(localStorage.getItem('gye-admin')).texts || {})['desc:rotonda'] || null, desc: d && d.textContent, orig: i.desc }; });
+  check(size, '«Volver a la descripción del juego»', !d0.st && d0.desc === d0.orig, JSON.stringify(d0).slice(0, 160));
+  // la gente: cuánto sale cada tipo en cada sector y cuánta camina
+  await tab(page, 'ped', phone);
+  check(size, 'arriba de Personas están los peatones por sector', await page.evaluate(() => document.querySelectorAll('#admin .adm-crowd [data-fid="ped:*"]').length === 6));
+  check(size, 'escoger Mujer', await pick(page, 'ped:woman', phone));
+  const setPF = (fid, k, v) => page.evaluate(([f, k2, v2]) => { const r = document.querySelector(`#admin [data-fid="${f}"][data-freq="${k2}"]`); r.value = v2; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); }, [fid, k, v]);
+  await setPF('ped:woman', 'norte', 0);
+  await setPF('ped:woman', 'centro', 3);
+  await page.waitForTimeout(300);
+  const pf = ((await stored(page)).freq || {})['ped:woman'] || {};
+  const pp = await page.evaluate(() => { const a = window.__gye.admin; return { norte: a.sample(3000, -1000, -6000).people, centro: a.sample(3000, 0, 0).people }; });
+  check(size, 'la frecuencia de un tipo de persona por sector se guarda y se respeta', pf.norte === 0 && pf.centro === 3 && !pp.norte.woman && pp.centro.woman > (pp.centro.man || 0) * 1.5, JSON.stringify({ pf, pp }));
+  await shot(page, P('14f-gente'));
+  const SEC = ['aurora', 'daule', 'duran', 'oeste', 'norte', 'centro'];
+  for (const k of SEC) await setPF('ped:*', k, 0);
+  await page.waitForTimeout(300);
+  const pa = ((await stored(page)).freq || {})['ped:*'] || {};
+  check(size, 'cuánta gente camina por sector se guarda', SEC.every((k) => pa[k] === 0), JSON.stringify(pa));
+  await page.evaluate(() => window.__gye.admin.close());
+  // la prueba de «admin» jugando (la M) deja abierto el mapa en la computadora: se cierra para que el juego corra
+  await page.evaluate(() => { const m = window.__gye.cityMap; if (m && m.isOpen) m.close(); });
+  const n0 = await page.evaluate(() => { const t = window.__gye.traffic, n = t.peds.length; for (const p of t.peds) t.crowd.remove(p.h); t.peds.length = 0; return n; });
+  await page.waitForTimeout(3000);
+  const nNone = await page.evaluate(() => window.__gye.traffic.peds.length);
+  check(size, 'con «Nunca» no sale nadie a caminar', nNone === 0, String(nNone));
+  await page.evaluate(() => window.__gye.admin.open());
+  await page.waitForTimeout(500);
+  await tap('#admin .adm-crowd [data-freqreset="ped:*"]');
+  await page.evaluate(() => window.__gye.admin.close());
+  // en la máquina de pruebas el juego anda lento y la gente sale de a poco
+  const want = Math.max(1, Math.min(3, n0));
+  await waitFor(page, (w) => window.__gye.traffic.peds.length >= w, want, 25000);
+  const nBack = await page.evaluate(() => window.__gye.traffic.peds.length), pa2 = ((await stored(page)).freq || {})['ped:*'];
+  const why = await page.evaluate(() => { const g = window.__gye, t = g.traffic, d = t.density(); return { h: +g.daynight.hour.toFixed(3), scale: +t.scale.toFixed(2), max: t.maxPeds, ped: d.ped, veh: !!g.player.vehicle, x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z), open: [...document.querySelectorAll('[role=dialog]:not(.hidden),[role=alertdialog]:not(.hidden)')].map((e) => e.id) }; });
+  await page.waitForTimeout(1500);
+  const h2 = await page.evaluate(() => +window.__gye.daynight.hour.toFixed(3));
+  check(size, 'con «Todo normal» la gente vuelve a caminar', !pa2 && nBack >= want, `${nBack} (antes ${n0}) ${JSON.stringify(pa2)} ${JSON.stringify(why)} hora luego ${h2}`);
+  await page.evaluate(() => window.__gye.admin.open());
+  await page.waitForTimeout(500);
+
   // encender todo otra vez
   if (phone) await page.tap('#admin [data-reset]'); else await page.click('#admin [data-reset]');
   await page.waitForTimeout(300);

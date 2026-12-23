@@ -5,7 +5,9 @@ import { Vehicle, randomCarType, matActor } from './actors.js';
 import { graph, randomEdgeAround, edgesNear } from './graph.js';
 import { heightAt } from './terrain.js';
 import { Builder, PRIM, M } from './geom.js';
-import { Crowd, randomLook, stepWalk } from './crowd.js';
+import { Crowd, randomLook, stepWalk, kindWeights } from './crowd.js';
+import { adminPrefs } from './adminprefs.js';
+import { sectorOf } from './sectores.js';
 import { vestir } from './ropa.js';
 import { CityLife } from './citylife.js';
 import { Perros, nuevoPerro } from './perros.js';
@@ -309,7 +311,10 @@ export class Traffic {
     if (e.drive && this.world.elev && this.world.elev.near(x, z)) return;
     // en las urbanizaciones de La Aurora la gente sale a pasear al perro (por la vereda, sin apuro)
     const urb = enUrbAurora(x, z), dog = urb && Math.random() < 0.55;
-    const h = this.crowd.add(randomLook(Math.random, dog ? { kid: false } : undefined));
+    // panel de administración: si en este sector ningún tipo de persona sale, aquí no camina nadie
+    const sector = sectorOf(x, z);
+    if (!(kindWeights(sector).reduce((a, k) => a + k[1], 0) > 0)) return;
+    const h = this.crowd.add(randomLook(Math.random, dog ? { kid: false, sector } : { sector }));
     if (!h) return;
     const p = { from, to, edge: e, side, speed: Math.max(1.0, (1.1 + Math.random() * 0.6) * h.look.pace), h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 };
     if (dog && h.look.kind !== 'kid') { p.dog = nuevoPerro(); h.leash = true; p.speed = 0.95 + Math.random() * 0.3; }
@@ -454,7 +459,8 @@ export class Traffic {
     this.adapt(dt);
     const dens = this.density();
     const maxCars = Math.round(this.maxCars * dens.car * this.scale);
-    const maxPeds = Math.round(this.maxPeds * dens.ped * this.scale);
+    // cuánta gente camina en el sector donde estás (panel de administración: ×1 es lo normal, 0 nadie)
+    const maxPeds = Math.round(this.maxPeds * dens.ped * this.scale * adminPrefs.freq('ped:*', sectorOf(px, pz)));
     // al empezar, la ciudad ya está andando: se llenan las calles de una vez
     if (!this.started) {
       this.started = true;
