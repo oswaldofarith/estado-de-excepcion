@@ -91,7 +91,8 @@ for (const size of ['pc', 'tel']) {
     const r = { free: free.map(hit), hard: hard.map(hit), info: info.length, name: info[0] && info[0].name, sites: g.landmarks.north.sites.filter((y) => y.key === KEY).length, tris: 0, meshes: 0, bad: 0, top: 0,
       hour: g.daynight.hour, low: !!g.landmarks.north.lowSpec, heading: g.player.heading, px: g.player.pos.x, pz: g.player.pos.z };
     const s = g.landmarks.north.sites.find((y) => y.key === KEY);
-    if (s && s.obj) s.obj.traverse((m) => { if (!m.isMesh) return; r.meshes++; const p = m.geometry.attributes.position; r.tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.array.length; i++) { if (!Number.isFinite(p.array[i])) r.bad++; else if (i % 3 === 1 && !m.isInstancedMesh) r.top = Math.max(r.top, p.array[i]); } });
+    if (s && s.obj) s.obj.traverse((m) => { if (!m.isMesh) return; r.meshes++; const p = m.geometry.attributes.position; r.tris += (m.geometry.index ? m.geometry.index.count : p.count) / 3; for (let i = 0; i < p.array.length; i++) { if (!Number.isFinite(p.array[i])) r.bad++; else if (i % 3 === 1 && !m.isInstancedMesh) r.top = Math.max(r.top, p.array[i]); }
+      const nn = m.geometry.attributes.normal; if (nn) for (let i = 0; i < nn.count; i++) if (!(Math.hypot(nn.getX(i), nn.getY(i), nn.getZ(i)) > 0.5)) r.bad++; });
     r.tris = Math.round(r.tris); r.y0 = g.suelo.heightAt(s.x, s.z);
     return r;
   }, [free, hard, KEY]);
@@ -102,7 +103,20 @@ for (const size of ['pc', 'tel']) {
   // al llegar, el personaje mira hacia el memorial
   const toC = Math.atan2(O[1] - st.pz, O[0] - st.px), dh = Math.abs(Math.atan2(Math.sin(st.heading - toC), Math.cos(st.heading - toC)));
   check(size, 'al llegar, el personaje mira hacia el memorial', dh < 0.5, `giro de diferencia ${dh.toFixed(2)} rad`);
-  await page.screenshot({ path: `${out}/${size}-juego.png` });
+  // la pantalla del juego tal como la ve quien juega (con los efectos de imagen): no puede salir vacía
+  const seen = async (name) => {
+    const buf = await page.screenshot({ path: `${out}/${size}-${name}.png` });
+    return page.evaluate(async (b64) => {
+      const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+      const c = document.createElement('canvas'); c.width = 80; c.height = 80;
+      const x = c.getContext('2d'); x.drawImage(im, im.width * 0.3, im.height * 0.35, im.width * 0.4, im.height * 0.35, 0, 0, 80, 80);
+      const d = x.getImageData(0, 0, 80, 80).data; let m = 0, q = 0; const n = d.length / 4;
+      for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; m += l; q += l * l; }
+      return Math.sqrt(Math.max(0, q / n - (m / n) ** 2));
+    }, buf.toString('base64'));
+  };
+  const dev = await seen('juego');
+  check(size, 'la pantalla del juego muestra la ciudad al llegar', dev > 6, `variación ${dev.toFixed(1)}`);
   for (const V of views) { if (tel && !V.tel) continue; fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V)); }
 
   // ---- de noche ----
@@ -116,7 +130,8 @@ for (const size of ['pc', 'tel']) {
     return { hour: +g.daynight.hour.toFixed(2), glow, wash, pools };
   }, KEY);
   check(size, 'de noche se prenden los reflectores y el memorial queda bañado de luz', night.glow >= 1 && night.wash >= 1 && night.pools > 5 && (night.hour > 19 || night.hour < 5), JSON.stringify(night));
-  await page.screenshot({ path: `${out}/${size}-juego-noche.png` });
+  const devN = await seen('juego-noche');
+  check(size, 'la pantalla del juego muestra la ciudad de noche', devN > 6, `variación ${devN.toFixed(1)}`);
   for (const V of views) { if (!nightViews.includes(V.name) || (tel && !V.tel)) continue; fs.writeFileSync(`${out}/${size}-${V.name}-noche.png`, await shot(page, V)); }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
   await ctx.close();

@@ -44,10 +44,16 @@ const C = (h) => { let c = _cc.get(h); if (!c) _cc.set(h, (c = new THREE.Color(h
 
 // polígono plano convexo con su normal hacia «hint»
 function poly(b, P, cols, hint) {
-  const a = P[0], p1 = P[1], p2 = P[2];
-  const ux = p1[0] - a[0], uy = p1[1] - a[1], uz = p1[2] - a[2], vx = p2[0] - a[0], vy = p2[1] - a[1], vz = p2[2] - a[2];
-  let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-  const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+  // la normal sale de todos los lados (Newell): con dos esquinas juntas, la de los tres primeros puntos daba cero, y una
+  // normal en cero se vuelve NaN en el sombreador y deja vacía toda la pantalla donde hay efectos de imagen (computadora)
+  let nx = 0, ny = 0, nz = 0;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], c = P[(i + 1) % P.length];
+    nx += (a[1] - c[1]) * (a[2] + c[2]); ny += (a[2] - c[2]) * (a[0] + c[0]); nz += (a[0] - c[0]) * (a[1] + c[1]);
+  }
+  const l = Math.hypot(nx, ny, nz);
+  if (l < 1e-7) return; // sin área no hay nada que dibujar
+  nx /= l; ny /= l; nz /= l;
   const flip = nx * hint[0] + ny * hint[1] + nz * hint[2] < 0;
   if (flip) { nx = -nx; ny = -ny; nz = -nz; }
   const i0 = b.count, arr = Array.isArray(cols);
@@ -237,6 +243,11 @@ function build(north, h, cx, cz) {
         poly(bf, [pt(rs[j], a0), pt(rs[j + 1], a0), pt(rs[j + 1], a1), pt(rs[j], a1)], C(q), UP);
       }
     }
+  }
+  // un aro de losa apenas más abajo tapa las rendijas entre el borde de la explanada y lo de adentro
+  for (let k = 0, n = low ? 24 : 48; k < n; k++) {
+    const a0 = (k / n) * TAU, a1 = ((k + 1) / n) * TAU, q = (r, a) => [cx + Math.cos(a) * r, y0 + FY - 0.03, cz + Math.sin(a) * r];
+    poly(bf, [q(RD.grass - 0.5, a0), q(RD.grass + 0.5, a0), q(RD.grass + 0.5, a1), q(RD.grass - 0.5, a1)], C(COL.losaB), UP);
   }
   // ---------- el césped: dos medios círculos, uno a cada lado del camino (sin la plazoleta de los templetes) ----------
   {
