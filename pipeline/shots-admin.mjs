@@ -5,7 +5,7 @@
 // 4) apagar un carro, los niños y un edificio: se guarda, sigue apagado al recargar y el juego lo respeta
 //    (el tráfico no sortea el carro, la gente no sortea niños, el edificio no se arma);
 // 5) los colores de un carro (agregar con el selector, quitar) y su frecuencia por sector: se guardan y el tráfico los usa;
-// 6) las reglas del juego (persecución y daño) se apagan y el juego las respeta;
+// 6) las reglas del juego (persecución, daño, lluvia, día y noche) se apagan y el juego las respeta;
 // 7) «Encender todo», «Copiar ajustes» y «Volver a los del juego»; ningún error en la página.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-admin.mjs capturas
 import { chromium } from 'playwright';
@@ -301,7 +301,7 @@ async function run(size, phone) {
   // reglas del juego: persecución de policías y militares, y daño de los vehículos
   const ruleTap = async (k) => { const sel = `#admin [data-rule="${k}"]`; if (phone) await page.tap(sel); else await page.click(sel); await page.waitForTimeout(300); };
   const rules = await page.evaluate(() => [...document.querySelectorAll('#admin [data-rule]')].map((b) => b.dataset.rule + '=' + b.getAttribute('aria-checked')));
-  check(size, 'las reglas de persecución y daño están, encendidas', rules.join() === 'juego:persecucion=true,juego:dano=true', rules.join());
+  check(size, 'las reglas (persecución, daño, lluvia, día y noche) están, encendidas', rules.join() === 'juego:persecucion=true,juego:dano=true,juego:lluvia=true,juego:diaynoche=true', rules.join());
   const crime = () => page.evaluate(() => { const p = window.__gye.police, q = window.__gye.player.pos; p.cool = 0; p.crime(2, 'Prueba', q.x, q.z, true); return p.level; });
   const lv0 = await crime();
   await ruleTap('juego:persecucion');
@@ -329,6 +329,30 @@ async function run(size, phone) {
   const lv3 = await crime();
   check(size, 'encendidas otra vez, el choque daña y la policía persigue', !!yb && yb.d1 > yb.d0 && lv3 > 0, `${JSON.stringify(yb)} alerta ${lv3}`);
   await page.evaluate(() => { const g = window.__gye; g.police.forgive(); if (g.ownCar) g.damage.repair(g.ownCar); });
+  // lluvia: con un aguacero encima, apagarla lo quita; encenderla otra vez lo trae
+  const rainStep = () => page.evaluate(() => {
+    const g = window.__gye, L = g.lluvia;
+    if (!L || L.abs == null) return null;
+    if (!L.events.some((e) => e.test)) L.events.push({ t0: L.abs - 0.3, t1: L.abs + 3, peak: 1, test: true });
+    for (let i = 0; i < 8; i++) L.update(1, g.daynight, g.look);
+    return +L.rain.toFixed(3);
+  });
+  const r0 = await rainStep();
+  await ruleTap('juego:lluvia');
+  const r1 = await rainStep();
+  // día y noche: apagado, de noche pasa a las 11:00 y el reloj no avanza; la T no lleva a la noche
+  const dn = () => page.evaluate(() => { const d = window.__gye.daynight; d.hour = 22; d.update(0.5); const h1 = d.hour, n1 = d.night; d.update(10); const h2 = d.hour; d.skip(8); return { h1, n1: +n1.toFixed(2), h2, h3: d.hour }; });
+  await ruleTap('juego:diaynoche');
+  const dOff = await dn();
+  check(size, 'con la lluvia apagada deja de llover', r0 > 0.5 && r1 !== null && r1 < 0.02 && ((await stored(page)).off || []).includes('juego:lluvia'), `${r0} → ${r1}`);
+  check(size, 'con el día y la noche apagado siempre es de día', dOff.h1 === 11 && dOff.n1 < 0.5 && dOff.h2 === 11 && dOff.h3 >= 7 && dOff.h3 <= 17, JSON.stringify(dOff));
+  await shot(page, P('14c-lluvia-y-dia'));
+  await ruleTap('juego:lluvia');
+  await ruleTap('juego:diaynoche');
+  const r2 = await rainStep();
+  const dOn = await page.evaluate(() => { const d = window.__gye.daynight; d.hour = 22; d.update(3); return { h: +d.hour.toFixed(2), n: +d.night.toFixed(2) }; });
+  check(size, 'encendidos otra vez, llueve y anochece', r2 > 0.5 && dOn.h > 22 && dOn.n > 0.5, `lluvia ${r2} ${JSON.stringify(dOn)}`);
+  await page.evaluate(() => { const g = window.__gye, L = g.lluvia; L.events = L.events.filter((e) => !e.test); L.rain = 0; g.daynight.hour = 10; g.daynight.apply(); });
   // encender todo otra vez
   if (phone) await page.tap('#admin [data-reset]'); else await page.click('#admin [data-reset]');
   await page.waitForTimeout(300);

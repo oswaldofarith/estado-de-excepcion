@@ -311,9 +311,9 @@ export class Admin {
   paintFoot() { if (this.$) this.el.querySelector('[data-base]').classList.toggle('hidden', !adminPrefs.own); }
   paintRules() {
     if (!this.$) return;
-    this.$.rules.innerHTML = '<div class="adm-group">Reglas del juego</div>' + RULES.map(([k, ico, name, sub]) => {
+    this.$.rules.innerHTML = '<div class="adm-group">Reglas del juego</div>' + RULES.map(([k, ico, name, sub, g]) => {
       const on = !adminPrefs.isOff(k);
-      return `<div class="adm-row rule${on ? '' : ' off'}"><span class="ico" aria-hidden="true">${ico}</span><span class="txt"><b>${esc(name)}</b><small>${on ? 'Encendida en el juego' : esc(sub)}</small></span>
+      return `<div class="adm-row rule${on ? '' : ' off'}"><span class="ico" aria-hidden="true">${ico}</span><span class="txt"><b>${esc(name)}</b><small>${on ? `Encendid${g} en el juego` : esc(sub)}</small></span>
         <button class="sw${on ? ' on' : ''}" data-rule="${k}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(name)}"><i></i></button></div>`;
     }).join('');
   }
@@ -322,8 +322,7 @@ export class Admin {
     if (!r) return;
     const on = adminPrefs.isOff(k);
     const ok = adminPrefs.set(k, on);
-    this.msg = ok ? `${r[2]}: ${on ? 'encendida' : 'apagada'}.` : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
-    if (k === 'juego:dano') this.msg = ok ? `Daño de los vehículos: ${on ? 'encendido' : 'apagado'}.` : this.msg;
+    this.msg = ok ? `${r[2]}: ${on ? 'encendid' : 'apagad'}${r[4]}.` : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
     this.paintRules(); this.paintFoot(); this.paintMsg();
   }
   paintHead() {
@@ -816,8 +815,10 @@ export class Admin {
 // 'cartel-sauces-3' → 'Cartel sauces 3'
 // reglas del juego que se prenden y apagan aquí (las claves van en adminPrefs junto con los modelos apagados)
 const RULES = [
-  ['juego:persecucion', '🚓', 'Persecución de policías y militares', 'Apagada: nadie te persigue ni sube la alerta, aunque choques un patrullero o te pases un retén'],
-  ['juego:dano', '💥', 'Daño de los vehículos', 'Apagado: los choques no abollan, no rompen luces ni dejan carros sin motor o quemándose'],
+  ['juego:persecucion', '🚓', 'Persecución de policías y militares', 'Apagada: nadie te persigue ni sube la alerta, aunque choques un patrullero o te pases un retén', 'a'],
+  ['juego:dano', '💥', 'Daño de los vehículos', 'Apagado: los choques no abollan, no rompen luces ni dejan carros sin motor o quemándose', 'o'],
+  ['juego:lluvia', '🌧️', 'Lluvia', 'Apagada: no llueve nunca y las calles se secan; las nubes siguen', 'a'],
+  ['juego:diaynoche', '🌗', 'Día y noche', 'Apagado: siempre es de día; el reloj se queda quieto y, si era de noche, pasa a las 11:00', 'o'],
 ];
 
 function pretty(k) {

@@ -10,7 +10,8 @@
 // Las claves de apagado: 'car:<modelo>' (m_chevrolet_aveo…), 'ped:<tipo>' (man, woman, teen, old, kid),
 // 'site:<lugar>' (los que arma north.js al acercarse), 'lm:<lugar>' (los fijos de landmarks.js) y
 // 'hook:<edificio>' (los edificios del mapa que se reemplazan por uno hecho a mano), y las reglas del juego:
-// 'juego:persecucion' (la policía y los militares te persiguen) y 'juego:dano' (los choques dañan los carros).
+// 'juego:persecucion' (la policía y los militares te persiguen), 'juego:dano' (los choques dañan los carros),
+// 'juego:lluvia' (llueve) y 'juego:diaynoche' (el reloj avanza; apagado, siempre de día).
 // colors: { modelo: ['#rrggbb', …] } (sin entrada: los colores de siempre); freq: { modelo: { sector: veces } }
 // (sin entrada: 1; 0 = no sale en ese sector).
 const KEY = 'gye-admin';

@@ -6,7 +6,7 @@
 //     (más seguido de enero a marzo); dura de 1 a 3 horas del juego y la calle queda mojada un par de horas más.
 //   verano (junio a noviembre): a veces una garúa fina en la mañana, que apenas moja.
 // La opción «Lluvia de invierno» del menú (O) la apaga del todo. Para probar: ?lluvia=si (llueve ya),
-// ?lluvia=mojado (calles mojadas sin lluvia) y ?lluvia=no.
+// ?lluvia=mojado (calles mojadas sin lluvia) y ?lluvia=no. En Administración se puede apagar para todos.
 //
 // Nubes: el cielo de Guayaquil pasa casi siempre nublado, gris claro y parejo. Cada tres horas del juego el
 // cielo cambia: unas dos de cada tres veces queda nublado, a ratos medio nublado y de vez en cuando despejado
@@ -19,6 +19,8 @@ import * as THREE from 'three';
 import { WET } from './fx.js';
 import { prefs } from './options.js';
 import { pavingMaterial } from './adoquin.js';
+import { adminPrefs } from './adminprefs.js';
+import { SECONDS_PER_HOUR } from './daynight.js';
 
 // ---------------- piso mojado ----------------
 const WET_SKY = { value: new THREE.Color('#7f8a94') }; // lo que refleja el agua en el piso
@@ -240,9 +242,12 @@ export class Lluvia {
     let dh = h - this.lastHour;
     if (dh < -12) dh += 24;
     dh = Math.max(0, dh);
+    // con el reloj quieto (día y noche apagado en Administración) la lluvia sigue su propio paso
+    if (daynight.frozen) dh = dt / SECONDS_PER_HOUR;
     this.lastHour = h;
     this.abs += dh;
-    const on = this.mode !== 'no' && (this.mode !== 'auto' || prefs.lluvia !== false);
+    const noRain = adminPrefs.isOff('juego:lluvia'); // apagada en Administración: no llueve nunca
+    const on = this.mode !== 'no' && !noRain && (this.mode !== 'auto' || prefs.lluvia !== false);
     if (this.mode === 'auto') {
       const day = Math.floor(this.abs / 24);
       this.planDay(day, this.abs);
@@ -262,7 +267,7 @@ export class Lluvia {
     // se moja rápido; se seca en unas dos horas (más rápido de día)
     if (this.rain > 0.05) this.wet = Math.min(1, this.wet + dh * this.rain * 2.2 + dt * this.rain * 0.05);
     else if (this.mode !== 'mojado') this.wet = Math.max(0, this.wet - dh * (daynight.night > 0.5 ? 0.3 : 0.55));
-    if (!on && this.mode === 'auto') this.wet = Math.max(0, this.wet - dt * 0.2);
+    if (!on && (this.mode === 'auto' || noRain)) this.wet = Math.max(0, this.wet - dt * 0.2);
     WET.uWet.value = this.wet;
     WET.uRain.value = this.rain;
     WET.uWetT.value = (WET.uWetT.value + dt) % 600;

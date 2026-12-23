@@ -2,6 +2,7 @@
 // anochece cerca de las 18:20 y el sol pasa casi por encima de la cabeza al mediodía.
 import * as THREE from 'three';
 import { setNight } from './fx.js';
+import { adminPrefs } from './adminprefs.js';
 
 // una hora del juego dura 30 segundos: el día completo toma 12 minutos
 export const SECONDS_PER_HOUR = 30;
@@ -27,6 +28,10 @@ const KEYS = [
   [24, '#1a2b3e', '#a6c2dc', 0.5, '#6a8aa8', '#2b353f', 0.98, 0.3, '#0b1a2c'],
 ].map(([h, sky, sun, si, hs, hg, hi, haze, zen]) => ({ h, sky: new THREE.Color(sky), sun: new THREE.Color(sun), si, hs: new THREE.Color(hs), hg: new THREE.Color(hg), hi, haze, zen: new THREE.Color(zen) }));
 
+// con el día y la noche apagado en Administración ('juego:diaynoche'), el reloj se queda de día: no avanza y,
+// si era de noche, pasa a las 11:00; la tecla T solo adelanta dentro de DAY_FROM a DAY_TO
+const DAY_HOUR = 11, DAY_FROM = 7, DAY_TO = 17;
+
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export class DayNight {
@@ -42,10 +47,18 @@ export class DayNight {
   }
 
   // adelanta el reloj (botón del reloj o tecla T)
-  skip(hours = 1) { this.hour = (this.hour + hours) % 24; this.apply(); }
+  skip(hours = 1) {
+    let h = (this.hour + hours) % 24;
+    if (this.frozen && (h < DAY_FROM || h > DAY_TO)) h = DAY_FROM;
+    this.hour = h; this.apply();
+  }
+
+  // apagado en Administración: siempre de día
+  get frozen() { return adminPrefs.isOff('juego:diaynoche'); }
 
   update(dt) {
-    this.hour = (this.hour + dt / SECONDS_PER_HOUR) % 24;
+    if (this.frozen) { if (this.hour < DAY_FROM || this.hour > DAY_TO) this.hour = DAY_HOUR; }
+    else this.hour = (this.hour + dt / SECONDS_PER_HOUR) % 24;
     this.apply();
   }
 
