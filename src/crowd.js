@@ -33,15 +33,23 @@ const seeded = (seed) => { let s = Math.floor(seed * 2147483646) + 1; return () 
 
 // tipos de persona y qué parte de la gente es de cada uno
 export const KINDS = [['man', 0.35], ['woman', 0.35], ['teen', 0.13], ['old', 0.12], ['kid', 0.05]];
-// kind: man, woman, teen, old (adulto mayor) o kid; opts puede fijar kind, kid, colores o scale
+// los tipos de persona con su peso en un sector (sectores.js), según el panel de administración (admin.js):
+// los apagados no salen y cada uno sale más o menos según su frecuencia en ese sector (0: nunca ahí)
+export function kindWeights(sector = null) {
+  const on = KINDS.filter(([k]) => !adminPrefs.isOff('ped:' + k)), list = on.length ? on : KINDS;
+  return sector ? list.map(([k, w]) => [k, w * adminPrefs.freq('ped:' + k, sector)]) : list;
+}
+// kind: man, woman, teen, old (adulto mayor) o kid; opts puede fijar kind, kid, colores o scale, y sector
+// (dónde sale: la frecuencia de cada tipo ahí; si todos están en cero, se sortea como siempre)
 export function randomLook(rnd = Math.random, opts = {}) {
   // los tipos apagados en el panel de administración (admin.js) no salen a la calle; un tipo pedido a propósito, sí
   let kind = opts.kind || (opts.kid && !adminPrefs.isOff('ped:kid') ? 'kid' : null);
   if (!kind) {
-    const on = KINDS.filter(([k]) => !adminPrefs.isOff('ped:' + k)), list = on.length ? on : KINDS;
+    let list = kindWeights(opts.sector);
+    if (!(list.reduce((a, k) => a + k[1], 0) > 0)) list = kindWeights();
     let r = rnd() * list.reduce((a, k) => a + k[1], 0);
     kind = list[list.length - 1][0];
-    for (const [k, w] of list) if ((r -= w) < 0) { kind = k; break; }
+    for (const [k, w] of list) if (w > 0 && (r -= w) < 0) { kind = k; break; }
   }
   const fem = kind === 'woman' || (kind !== 'man' && rnd() < 0.5);
   const L = {
