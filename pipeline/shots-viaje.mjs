@@ -35,6 +35,11 @@ async function centerOn(page, x, z) {
   await page.waitForTimeout(400);
 }
 async function waitTrip(page, from, ms = 180000) {
+  // guarda los avisos que salen (un mensaje del teléfono puede tapar el de la llegada antes de leerlo)
+  await page.evaluate(() => {
+    const h = window.__gye.cityMap.hud;
+    if (!h.__toasts) { h.__toasts = []; const t = h.toast.bind(h); h.toast = (m, ...r) => { h.__toasts.push(String(m).replace(/<[^>]+>/g, ' ')); return t(m, ...r); }; }
+  });
   const t0 = Date.now();
   await page.waitForTimeout(300);
   const ok = await waitFor(page, (f) => {
@@ -51,7 +56,7 @@ const state = (page) => page.evaluate(() => {
     car: c && { x: c.pos.x, z: c.pos.z, lift: c.lift || 0, blocked: g.world.blocked(c.pos.x, c.pos.z) },
     pBlocked: g.world.blocked(p.pos.x, p.pos.z),
     d: c ? Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z) : -1,
-    toast: (document.querySelector('#toast') || document.body).textContent.slice(0, 200) + ' ' + ((g.cityMap && g.cityMap.hud && g.cityMap.hud.arriveNote) || ''),
+    toast: (document.querySelector('#toast') || document.body).textContent.slice(0, 200) + ' ' + ((g.cityMap && g.cityMap.hud && g.cityMap.hud.__toasts) || []).slice(-3).join(' '),
     street: (document.getElementById('street') || {}).textContent || '',
     saved: raw && raw.player && { x: raw.player.x, z: raw.player.z, car: raw.car && { x: raw.car.x, z: raw.car.z } },
   };
