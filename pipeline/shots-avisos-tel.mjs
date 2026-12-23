@@ -80,7 +80,11 @@ const tocarNombre = async (page) => {
   await page.waitForTimeout(700);
 };
 
+// el panel del trabajo y la pista se reacomodan en el cuadro siguiente al cambio del aviso: se esperan dos cuadros
+const cuadros = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))));
+
 async function revisar(page, tag, nombre, { abierto = false } = {}) {
+  await cuadros(page);
   const s = await estado(page);
   check(`${tag}: ${nombre}: el aviso se ve`, s.shown && s.opacidad > 0.9 && /Faro del Cerro/.test(s.texto) && s.open === abierto, `«${s.texto.slice(0, 60)}»`);
   check(`${tag}: ${nombre}: sale arriba a la izquierda, bajo el dinero`, s.enSitio && s.alinea === 'left', `aviso ${JSON.stringify(s.T)} · bloque de arriba termina en ${s.piso}`);
@@ -133,6 +137,7 @@ for (const size of tels) {
     });
     await waitFor(page, () => document.getElementById('hint').classList.contains('show') && /PRUEBA/.test(document.getElementById('hint').textContent), 15000);
     await page.waitForTimeout(900);
+    await cuadros(page);
     const pj = await estado(page);
     check(`${tag}: a pie: el trabajo y la pista quedan debajo del aviso, sin taparse`, !pj.tapa.includes('pista') && !pj.tapa.includes('job') && !pj.jobTapaPista && !!pj.job && pj.job[1] >= pj.T[3], `aviso ${JSON.stringify(pj.T)} · trabajo ${JSON.stringify(pj.job)}`);
     await shot(page, `${out}/${tag}-2-a-pie-descripcion-trabajo-y-pista.png`);
