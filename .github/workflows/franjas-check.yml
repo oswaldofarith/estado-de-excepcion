@@ -1,0 +1,52 @@
+name: Franjas verdes afuera de las urbanizaciones (prueba)
+
+# Entre la vereda y el muro de las urbanizaciones cerradas de Samborondón va césped con árboles (src/franjas.js,
+# pipeline/franjas.mjs): prueba de los datos y del armado en Node (pipeline/smoke-franjas.mjs) y capturas de antes y
+# después, de día y de noche, en computadora y teléfono, con la medida de rendimiento. Quedan en «capturas-franjas».
+on:
+  workflow_dispatch:
+  push:
+    branches: [franjas-verdes]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: franjas-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Franjas - datos y armado
+        run: set -o pipefail; node pipeline/smoke-franjas.mjs | tee smoke-franjas.txt
+      - name: Armado del barrio en Node
+        run: node pipeline/smoke-barrio.mjs
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas antes y después
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          BASE=http://localhost:4173/ node pipeline/shots-franjas.mjs capturas
+      - name: Guardar capturas en la rama capturas-franjas
+        if: always()
+        run: |
+          mkdir -p capturas
+          cp smoke-franjas.txt capturas/ 2>/dev/null || true
+          cd capturas
+          git init -q -b capturas-franjas
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-franjas

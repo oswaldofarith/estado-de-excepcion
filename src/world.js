@@ -11,6 +11,7 @@ import { patchWalls, makeRoofMaterial, lookFor, zoneOf, tierOf, addFacadeBuildin
 import { tallAllowed, lowRiseHeight } from './skyline.js';
 import { Forest } from './trees.js';
 import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque.js';
+import { Franjas } from './franjas.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
@@ -187,6 +188,8 @@ export class World {
     this.forest = new Forest(scene, { lowSpec: opts.lowSpec });
     // bosque tropical de los cerros protegidos (bosque.js): un árbol por celda de 10 m de la máscara
     this.bosque = new Bosque(scene, { lowSpec: opts.lowSpec, shared: this.forest });
+    // césped y árboles entre la vereda y el muro de las urbanizaciones cerradas de Samborondón (franjas.js)
+    this.franjas = new Franjas();
   }
 
   async init() {
@@ -197,6 +200,7 @@ export class World {
       loadTerrain(DATA),
       this.forest.init(DATA),
       this.bosque.init(DATA),
+      this.franjas.init(DATA),
     ]);
     this.manifest = manifest;
     this.C = manifest.chunk;
@@ -813,6 +817,8 @@ export class World {
       if (a.k === 'campus' && !a.i && !(a.n && this.noCampus.some((re) => re.test(a.n)))) addCampus(flat, group, a, hfn);
       if (a.n) for (const h of this.areaHooks) if (h.re.test(a.n)) h.fn(a, group);
     }
+    // --- franjas verdes de afuera de las urbanizaciones cerradas (franjas.js): fuera del piso de los lugares hechos a mano ---
+    this.franjas.ground(flat, ch.key, hfn, (x, z) => this.exclusions.some((e) => e.p && Math.hypot(x - e.x, z - e.z) < e.r && pointInFlat(x, z, e.p)));
 
     // --- calles ---
     const step = hilly ? 5 : 0;
