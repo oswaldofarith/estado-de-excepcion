@@ -59,7 +59,7 @@ async function enter(page, tel, key) {
   return page.evaluate(() => { const p = window.__gye.player.pos; return [p.x, p.z]; });
 }
 
-for (const size of ['pc', 'tel']) {
+for (const size of (process.env.EQUIPO || 'pc,tel').split(',')) {
   const tel = size === 'tel';
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -92,6 +92,14 @@ for (const size of ['pc', 'tel']) {
   check(size, 'las tres gradas suben a la plataforma', walk.hs[0] < walk.hs[1] && walk.hs[1] < walk.hs[2] && walk.hs[2] < walk.hs[3], walk.hs.join(' · '));
   check(size, 'la plaza y las gradas quedan libres', walk.free.every(Boolean), walk.free.join());
   check(size, 'la torre y el muro no se atraviesan', walk.tower.every(Boolean) && walk.wall.every(Boolean), JSON.stringify([walk.tower, walk.wall]));
+  // la gente de la calle pasea por la plaza baja, no hundida en la plataforma
+  const gente = await page.evaluate(([c, f]) => {
+    const g = window.__gye, w = g.world, T = g.traffic;
+    const dentro = (x, z) => { const dx = x - c[0], dz = z - c[1], u = dx * f[0] + dz * f[1]; return u < 2.2 && Math.hypot(dx, dz) < 21.8; };
+    const peds = T && T.peds ? T.peds : null;
+    return { corta: !!(w.walkCut && w.walkCut(c[0] + 12 * f[0], c[1] + 12 * f[1], c[0] - 8 * f[0], c[1] - 8 * f[1])), libre: !(w.walkCut && w.walkCut(c[0] + 12 * f[0], c[1] + 12 * f[1], c[0] + 28 * f[0], c[1] + 28 * f[1])), peatones: peds && peds.length, enPlataforma: peds && peds.filter((p) => dentro(p.pos.x, p.pos.z)).length };
+  }, [A, [FX, FZ]]);
+  check(size, 'los peatones van por la plaza baja y no por la plataforma', gente.corta && gente.libre && !gente.enPlataforma, JSON.stringify(gente));
   const day = await page.evaluate((SITES) => {
     const g = window.__gye, r = { tris: 0, meshes: 0, bad: 0, hour: g.daynight.hour, low: !!g.landmarks.north.lowSpec, q: g.world.facadeQ };
     for (const k of SITES) {

@@ -18,6 +18,7 @@ import { floodlight } from './noche.js';
 import { heightAt } from './terrain.js';
 import { palm } from './oeste.js';
 import { Sculpt } from './monumentos.js';
+import { cortaPaso, sumaCorte } from './reja.js';
 
 const D = Math.PI / 180;
 // medidas (m)
@@ -145,6 +146,16 @@ function angOnLine(A, r, Ea, Eb, lo, hi) {
   for (let i = 0; i < 28; i++) { const m = (a + b) / 2; if (f(m) * fa > 0) a = m; else b = m; }
   return (a + b) / 2;
 }
+// los peatones de la calle caminan a ras del suelo del mapa: los senderos que cruzan la plataforma quedan fuera de sus
+// caminos (world.walkCut), así pasean por la plaza baja y no quedan hundidos en las gradas
+function pasoCortado(F) {
+  const r = R_EDGE + 0.4, u1 = 2 * STEP + 0.4, ring = [F.P(u1, r)];
+  for (let i = 0; i <= 14; i++) ring.push(F.Q(r, Math.PI / 2 - (Math.PI * i) / 14));
+  ring.push(F.P(u1, -r));
+  const corta = cortaPaso(ring.map((p, i) => [...p, ...ring[(i + 1) % ring.length]]));
+  const dentro = (x, z) => { const dx = x - F.A[0], dz = z - F.A[1], u = dx * F.fx + dz * F.fz; return u < u1 && Math.hypot(u > 0 ? 0 : u, dx * F.tx + dz * F.tz) < r; };
+  return (ax, az, bx, bz) => dentro(ax, az) || corta(ax, az, bx, bz);
+}
 function floorTris(F) {
   const out = []; // [ax, az, bx, bz, cx, cz, y, color]
   const poly = (ring, y, c) => {
@@ -238,6 +249,7 @@ export function cenepa(north, h, C) {
     north.solid(h.ccw(arcRing(F, R_PL, R_EDGE, sg * TH0, sg * TH1, 8)));
     north.solid(h.ccw([...F.P(-1.9, sg * 19.4), ...F.P(2.4, sg * 19.4), ...F.P(2.4, sg * 22.4), ...F.P(-1.9, sg * 22.4)]));
   }
+  sumaCorte(w, pasoCortado(F));
   // el piso, en el suelo de cada chunk que toca
   if (w.chunkHooks) {
     let tris = null;
@@ -374,6 +386,16 @@ function makeFlag(S, pole) {
 }
 
 // ---------- el lugar ----------
+// la capa de luz de noche.js, un poco más adelantada: así no parpadea contra la pared en los teléfonos
+function overlay(g, set) {
+  const seen = new Set();
+  g.traverse((o) => {
+    const m = o.material;
+    if (!m || !m.uniforms || !m.uniforms.uTint || seen.has(m)) return;
+    seen.add(m); m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -24;
+    set(m.uniforms);
+  });
+}
 function build(north, h, F, site) {
   const low = north.lowSpec || (north.world.facadeQ ?? 1) < 1;
   const g = new THREE.Group(), mon = new THREE.Group();
@@ -430,11 +452,11 @@ function build(north, h, F, site) {
   if (site) site.anim = flag.anim;
 
   // ===== el muro curvo, la jardinera, las letras y los medallones =====
-  const yw = yb + H_WALL;
+  const yw = yb + H_WALL, wall = { 1: new Builder(), '-1': new Builder() }; // cada tramo aparte, para iluminarlo de noche
   for (const sg of [1, -1]) {
     const t0 = sg * TH0, t1 = sg * TH1;
-    prism(bd, arcRing(F, R_WALL - T_WALL / 2, R_WALL + T_WALL / 2, t0, t1, low ? 10 : 16), gy, yw, MURO, '#b9bab6', 0.88);
-    prism(bd, arcRing(F, R_WALL - T_WALL / 2 - 0.05, R_WALL + T_WALL / 2 + 0.05, t0, t1, low ? 10 : 16), yw, yw + 0.12, '#b9bab6');
+    prism(wall[sg], arcRing(F, R_WALL - T_WALL / 2, R_WALL + T_WALL / 2, t0, t1, low ? 10 : 16), gy, yw, MURO, '#b9bab6', 0.88);
+    prism(wall[sg], arcRing(F, R_WALL - T_WALL / 2 - 0.05, R_WALL + T_WALL / 2 + 0.05, t0, t1, low ? 10 : 16), yw, yw + 0.12, '#b9bab6');
     // jardinera blanca con su tierra y los arbustos
     const p0 = sg * 14.6 * D;
     prism(bd, arcRing(F, R_PL, R_WALL - T_WALL / 2, p0, t1, low ? 10 : 16), yb, yb + 0.6, '#e4e1d8', '#e4e1d8', 0.93);
@@ -460,16 +482,16 @@ function build(north, h, F, site) {
       const L = FONT[TXT[i]];
       if (!L) continue;
       const th = th0 - i * pitch, { R: Rr, N } = wallBasis(F, th), [x, z] = F.Q(Rin, th);
-      const O = [x, yb + 1.2, z];
-      for (const [x0, y0, x1, y1] of L) stroke(bd, O, Rr, N, (x0 - 2) * (wL / 4), y0 * sc, (x1 - 2) * (wL / 4), y1 * sc, 0.16, 0.07, AZUL);
+      const O = [x, yb + 1.62, z]; // por encima de los arbustos
+      for (const [x0, y0, x1, y1] of L) stroke(wall[1], O, Rr, N, (x0 - 2) * (wL / 4), y0 * sc, (x1 - 2) * (wL / 4), y1 * sc, 0.16, 0.07, AZUL);
     }
   }
   // tres medallones lisos en el tramo norte
   for (const [a, c1, c2] of [[-30, '#3d5c9a', '#c9a43c'], [-50, '#6d8fc0', '#e9e6de'], [-70, '#27406e', '#b9bcc0']]) {
-    const th = a * D, { R: Rr, N } = wallBasis(F, th), [x, z] = F.Q(R_WALL - T_WALL / 2, th), O = [x, yb + 1.8, z];
-    disc(bd, O, Rr, N, 0.82, 0.06, '#e9e6de');
-    disc(bd, O, Rr, N, 0.62, 0.09, c1);
-    disc(bd, O, Rr, N, 0.3, 0.12, c2, PRIM.cyl8);
+    const th = a * D, { R: Rr, N } = wallBasis(F, th), [x, z] = F.Q(R_WALL - T_WALL / 2, th), O = [x, yb + 2.0, z];
+    disc(wall[-1], O, Rr, N, 0.82, 0.06, '#e9e6de');
+    disc(wall[-1], O, Rr, N, 0.62, 0.09, c1);
+    disc(wall[-1], O, Rr, N, 0.3, 0.12, c2, PRIM.cyl8);
   }
 
   // ===== las contrahuellas de las gradas =====
@@ -520,6 +542,15 @@ function build(north, h, F, site) {
   mon.add(north.mesh(b), north.mesh(bz));
   g.add(mon);
   floodlight(mon); // de noche los reflectores suben por la torre y el bronce (noche.js)
+  overlay(mon, () => {});
+  // y otros, desde la jardinera, bañan el muro: el centro de la luz va detrás del tramo, para que alumbre la cara de la plaza
+  for (const sg of [1, -1]) {
+    const gw = new THREE.Group(), [cx, cz] = F.Q(R_WALL + 26, sg * 50 * D);
+    gw.add(north.mesh(wall[sg]));
+    g.add(gw);
+    floodlight(gw);
+    overlay(gw, (u) => { u.uC.value.set(cx, yb, cz); u.uH.value = 4.2; u.uR.value = 110; u.uTint.value.multiplyScalar(0.8); });
+  }
   g.add(north.mesh(bd));
   g.add(new THREE.Mesh(gl.build(), glowMat));
   return g;
