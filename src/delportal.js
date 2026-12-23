@@ -588,7 +588,7 @@ function disco({ north, h, g, low, y0, P, H, edge, club }) {
       hue(m.material.color, slow * 3 + i * 1.13);
       m.material.opacity = k * (0.62 + 0.36 * pulse);
     }
-    hue(pm.emissive, slow * 3).multiplyScalar(k * (0.035 + 0.035 * pulse));
+    hue(pm.emissive, slow * 3).multiplyScalar(k * (0.06 + 0.05 * pulse));
     // la gente solo está con la fiesta; los de la pista suben y bajan con el bombo
     const party = k > 0.5;
     for (let i = 0; i < crowd.length; i++) { const m = crowd[i]; m.visible = party; if (i < dancers.length) { m.position.y = 0.07 * pulse * (i % 2 ? 0.7 : 1); m.rotation.y = 0; } }
