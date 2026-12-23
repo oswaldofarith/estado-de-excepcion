@@ -117,7 +117,7 @@ export class Aurora {
       const [A, Bc, , Dq] = B.club, mx = (A[0] + Bc[0]) / 2, mz = (A[1] + Bc[1]) / 2, cl = Math.hypot(Bc[0] - A[0], Bc[1] - A[1]);
       let fnx = -(Bc[1] - A[1]) / cl, fnz = (Bc[0] - A[0]) / cl;
       if ((Dq[0] - A[0]) * fnx + (Dq[1] - A[1]) * fnz > 0) { fnx = -fnx; fnz = -fnz; } // hacia la calle
-      info('clubbolonia', 'Club social de Bolonia', 'El club social de la Etapa Bolonia (La Rioja), como en la foto satelital: todo cerrado con reja y la entrada por la casa club de teja; adentro la piscina de grandes con sus carriles, la de niños, las sombrillas, la cancha múltiple y la de fútbol sintética. Abajo, afuera de la reja, el parquecito de olivos negros y suches. (Posiciones aproximadas, a pocos metros.)', cx, cz, 50, { short: 'Club Bolonia', ox: fnx, oz: fnz, d: 30 });
+      info('clubbolonia', 'Club social de Bolonia', 'El club social de la Etapa Bolonia (La Rioja), como en la foto satelital: todo cerrado con reja y la entrada por la casa club de teja; adentro la piscina de grandes con sus carriles, la de niños, las sombrillas, la cancha múltiple y la de fútbol sintética. Abajo, afuera de la reja, el parquecito de olivos negros y suches. (Posiciones aproximadas, a pocos metros.)', cx, cz, 50, { short: 'Club Bolonia', ox: fnx, oz: fnz, d: 15 });
       pos(['clubbolonia', 'clubsocialbolonia'], [mx + fnx * 9, mz + fnz * 9]);
       const [qx, qz] = cen(B.pool2 || B.pool), [ox, oz] = cen(B.pool);
       pos(['piscinabolonia'], [ox + (qx - ox) * 0.5 + 6, oz + (qz - oz) * 0.5]);
