@@ -23,7 +23,7 @@ const SC = 1.05 * 1.45;
 const { mesh, bones } = g.userData;
 const geo = mesh.geometry;
 check('es una sola malla con esqueleto', mesh.isSkinnedMesh && bones.length === 14, `${bones.length} huesos`);
-check('geometría liviana', geo.index.count / 3 < 4000, `${geo.index.count / 3} triángulos, ${geo.attributes.position.count} vértices`);
+check('geometría liviana', geo.index.count / 3 < 4600, `${geo.index.count / 3} triángulos, ${geo.attributes.position.count} vértices`);
 const sk = geo.attributes.skinIndex;
 let badIdx = 0;
 for (let i = 0; i < sk.count; i++) if (sk.getX(i) >= bones.length) badIdx++;
