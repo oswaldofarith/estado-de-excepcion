@@ -9,6 +9,20 @@ export class HUD {
     this.lastZone = ''; this.lastSpot = '';
     this.speedBox = this.el('speed'); this.kmh = this.el('kmh');
     this.toastEl = this.el('toast'); this.hintEl = this.el('hint');
+    // el aviso de un lugar muestra solo el nombre; la descripción se abre al tocar o hacer clic en el nombre.
+    // El aviso va después de los controles táctiles, para que el joystick no tape el nombre en el celular.
+    const hudEl = this.el('hud');
+    if (hudEl && hudEl.parentNode) hudEl.parentNode.appendChild(this.toastEl);
+    this.toastEl.addEventListener('click', (e) => {
+      const b = e.target.closest('.lugar.con-desc');
+      if (!b || !this.toastEl.classList.contains('show')) return;
+      e.stopPropagation();
+      const open = this.toastEl.classList.toggle('abierto');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      const d = this.toastEl.querySelector('.lugar-desc');
+      // abierto: tiempo para leer la descripción; cerrado: se va al ratito
+      this.toastTimer = open ? Math.max(this.toastTimer, 5 + (d ? d.textContent.length : 0) / 15) : Math.min(Math.max(this.toastTimer, 1.5), 3);
+    });
     this.mm = this.el('minimap');
     this.ctx = this.mm.getContext('2d');
     this.t = 0; this.lastInfo = null; this.toastTimer = 0; this.mmTimer = 0;
@@ -68,9 +82,19 @@ export class HUD {
   show() { this.el('hud').classList.remove('hidden'); }
 
   toast(html, secs = 5) {
+    this.toastEl.classList.remove('abierto');
     this.toastEl.innerHTML = html;
     this.toastEl.classList.add('show');
     this.toastTimer = secs;
+  }
+
+  // aviso de un lugar: el nombre, y la descripción escondida hasta que se toque el nombre
+  placeToast(i, note = '') {
+    const desc = (i.desc || '').trim();
+    const name = desc
+      ? `<b class="lugar con-desc" role="button" aria-expanded="false" title="Ver la descripción">${i.name}<span class="lugar-mas" aria-hidden="true"></span></b><span class="lugar-desc">${desc}</span>`
+      : `<b class="lugar">${i.name}</b>`;
+    this.toast(name + (note ? `<span class="lugar-nota">${escapeHTML(note)}</span>` : ''), 6);
   }
 
   update(dt, player) {
@@ -101,7 +125,7 @@ export class HUD {
       if (st && st.step < 20) this.topToast = false;
       if (best && best !== this.lastInfo && !(best.kind === 'metro' && player.vehicle)) {
         // al llegar con «Ir ahí» (main.js), el aviso del lugar dice también dónde quedó el carro
-        this.toast(`<b>${best.name}</b>${best.desc}${this.arriveNote ? ' ' + escapeHTML(this.arriveNote) : ''}`, 6);
+        this.placeToast(best, this.arriveNote);
         this.arriveNote = '';
       }
       this.lastInfo = best;

@@ -89,4 +89,4 @@
 #phone.pic .ph-body { position: absolute; left: 0; top: 0; width: 360px; height: 760px; transform-origin: 0 0; padding: 0; border-radius: 0; box-shadow: none; background: #10151d; }
 #phone.pic .ph-status { height: 30px; padding: 2px 22px 0; }
 #phone.pic .ph-screen { border-radius: 0; }
-body.phone-pic #game, body.phone-pic #hud { visibility: hidden; }
+body.phone-pic #game, body.phone-pic #hud, body.phone-pic #toast { visibility: hidden; }
