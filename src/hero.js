@@ -197,9 +197,8 @@ function buildGeometry() {
   part(B.head, box, M(0.126, hy - 0.072, 0, 0.01, 0.034, 0.07), C.mouth); // boca abierta
   part(B.head, box, M(0.129, hy - 0.065, 0, 0.008, 0.016, 0.06), C.teeth); // dientes de arriba
   part(B.head, ico, M(0.127, hy - 0.091, 0, 0.018, 0.012, 0.054), C.lips); // labio de abajo
-  part(B.head, sph, M(0.118, hy - 0.016, 0, 0.052, 0.058, 0.052), C.skinDark); // nariz ancha
+  part(B.head, sph, M(0.118, hy - 0.018, 0, 0.054, 0.056, 0.06), C.skinDark); // nariz ancha
   for (const s of [-1, 1]) {
-    part(B.head, ico, M(0.128, hy - 0.03, s * 0.017, 0.022, 0.016, 0.02), C.skinDark); // aletas de la nariz
     part(B.head, ico, M(0.0, hy - 0.006, s * 0.108, 0.038, 0.064, 0.026), C.skin); // orejas
     part(B.head, ico, M(0.107, hy + 0.016, s * 0.043, 0.012, 0.014, 0.032), C.white); // ojos, entrecerrados al sonreír
     part(B.head, ico, M(0.112, hy + 0.016, s * 0.043, 0.01, 0.014, 0.017), C.eyes);
