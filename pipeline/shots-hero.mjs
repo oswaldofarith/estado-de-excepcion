@@ -20,19 +20,19 @@ const check = (size, name, ok, extra = '') => {
 const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
 
 // primer plano: dibuja la escena con una cámara cerca del personaje y guarda el lienzo
-async function close(page, path, angle, dist = 6.5) {
-  const url = await page.evaluate(([angle, dist]) => {
+async function close(page, path, angle, dist = 6.5, lookY = 1.45, camDY = 0.95) {
+  const url = await page.evaluate(([angle, dist, lookY, camDY]) => {
     const g = window.__gye, p = g.player, cam = g.camera.clone();
     const y = p.mesh.position.y, a = p.heading + angle;
     cam.fov = 38; cam.near = 0.3;
     const c = g.renderer.domElement;
     cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
-    cam.position.set(p.pos.x + Math.cos(a) * dist, y + 2.4, p.pos.z + Math.sin(a) * dist);
+    cam.position.set(p.pos.x + Math.cos(a) * dist, y + lookY + camDY, p.pos.z + Math.sin(a) * dist);
     cam.up.set(0, 1, 0);
-    cam.lookAt(p.pos.x, y + 1.45, p.pos.z);
+    cam.lookAt(p.pos.x, y + lookY, p.pos.z);
     g.renderer.render(g.scene, cam);
     return c.toDataURL('image/png');
-  }, [angle, dist]);
+  }, [angle, dist, lookY, camDY]);
   fs.writeFileSync(path, Buffer.from(url.split(',')[1], 'base64'));
 }
 // espera a que se cumpla (sin tarjeta de video el juego va a pocos cuadros por segundo)
@@ -174,6 +174,13 @@ async function play(size, viewport, phone) {
   await close(page, `${out}/${size}-quieto-frente.png`, 0.5);
   await close(page, `${out}/${size}-quieto-lado.png`, Math.PI / 2);
   await close(page, `${out}/${size}-tela-cerca.png`, 0.35, 2.6); // la tela, el pelo y la barba de cerca
+  { // la cara y el cuerpo entero, de frente y de tres cuartos, para compararlos con la portada
+    const hs = await page.evaluate(() => window.__gye.player.mesh.scale.y);
+    await close(page, `${out}/${size}-cara-frente.png`, 0.12, 1.25, 1.75 * hs, 0.02);
+    await close(page, `${out}/${size}-cara-tres-cuartos.png`, 0.6, 1.25, 1.75 * hs, 0.02);
+    await close(page, `${out}/${size}-cuerpo-frente.png`, 0.05, 6.2, 1.0 * hs, 0.15);
+    await close(page, `${out}/${size}-cuerpo-lado.png`, Math.PI / 2, 6.2, 1.0 * hs, 0.15);
+  }
   if (phone) {
     check(size, 'quieto', st.speed < 0.2 && st.move < 0.1, `v=${st.speed.toFixed(2)}`);
     await shot(page, `${out}/${size}-juego.png`);
