@@ -1,0 +1,350 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "name": "tel-parado: a pie: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana»"
+    },
+    {
+      "name": "tel-parado: a pie: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,75,252,128] · bloque de arriba termina en 70"
+    },
+    {
+      "name": "tel-parado: a pie: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [169,378,221,414]"
+    },
+    {
+      "name": "tel-parado: a pie: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-parado: a pie: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,75,252,128]"
+    },
+    {
+      "name": "tel-parado: a pie: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-parado: a pie, descripción abierta: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana El faro mirador de 18,75 m, con fra»"
+    },
+    {
+      "name": "tel-parado: a pie, descripción abierta: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,75,252,230] · bloque de arriba termina en 70"
+    },
+    {
+      "name": "tel-parado: a pie, descripción abierta: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [169,390,221,424]"
+    },
+    {
+      "name": "tel-parado: a pie, descripción abierta: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-parado: a pie, descripción abierta: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,75,252,230]"
+    },
+    {
+      "name": "tel-parado: a pie, descripción abierta: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-parado: a pie: al tocar el nombre se abre la descripción",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana El faro mirador de 18,75 m, con franjas celestes y blan»"
+    },
+    {
+      "name": "tel-parado: a pie: el trabajo y la pista quedan debajo del aviso, sin taparse",
+      "ok": true,
+      "extra": "aviso [12,75,252,230] · trabajo [12,238,252,301]"
+    },
+    {
+      "name": "tel-parado: cuando el aviso se va no ataja toques y lo de abajo vuelve a su sitio",
+      "ok": true,
+      "extra": "{\"fin\":\"\",\"b\":false}"
+    },
+    {
+      "name": "tel-parado: sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-parado: en carro: la radio está prendida y la emisora no sale escrita",
+      "ok": true,
+      "extra": "emisora 1 · salida 0.62"
+    },
+    {
+      "name": "tel-parado: en carro: el botón 📻 sigue en pantalla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-parado: en carro: 📻 cambia de emisora",
+      "ok": true,
+      "extra": "1 → 2 · pista «📻 Sabor Manglar · 101.5 FM»"
+    },
+    {
+      "name": "tel-parado: en carro: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana Tu Deepal te espera al lado»"
+    },
+    {
+      "name": "tel-parado: en carro: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,111,252,181] · bloque de arriba termina en 106"
+    },
+    {
+      "name": "tel-parado: en carro: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [135,403,255,462]"
+    },
+    {
+      "name": "tel-parado: en carro: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-parado: en carro: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,111,252,181]"
+    },
+    {
+      "name": "tel-parado: en carro: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-parado: en carro, descripción abierta: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana El faro mirador de 18,75 m, con fra»"
+    },
+    {
+      "name": "tel-parado: en carro, descripción abierta: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,111,252,283] · bloque de arriba termina en 106"
+    },
+    {
+      "name": "tel-parado: en carro, descripción abierta: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [135,403,255,462]"
+    },
+    {
+      "name": "tel-parado: en carro, descripción abierta: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-parado: en carro, descripción abierta: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,111,252,283]"
+    },
+    {
+      "name": "tel-parado: en carro, descripción abierta: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-parado: sin errores en la página",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-acostado: a pie: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana»"
+    },
+    {
+      "name": "tel-acostado: a pie: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,86,256,120] · bloque de arriba termina en 81"
+    },
+    {
+      "name": "tel-acostado: a pie: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [396,178,448,208]"
+    },
+    {
+      "name": "tel-acostado: a pie: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-acostado: a pie: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,86,256,120]"
+    },
+    {
+      "name": "tel-acostado: a pie: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-acostado: a pie, descripción abierta: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana El faro mirador de 18,75 m, con fra»"
+    },
+    {
+      "name": "tel-acostado: a pie, descripción abierta: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,86,352,187] · bloque de arriba termina en 81"
+    },
+    {
+      "name": "tel-acostado: a pie, descripción abierta: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [396,177,448,207]"
+    },
+    {
+      "name": "tel-acostado: a pie, descripción abierta: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-acostado: a pie, descripción abierta: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,86,352,187]"
+    },
+    {
+      "name": "tel-acostado: a pie, descripción abierta: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-acostado: a pie: al tocar el nombre se abre la descripción",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana El faro mirador de 18,75 m, con franjas celestes y blan»"
+    },
+    {
+      "name": "tel-acostado: a pie: el trabajo y la pista quedan debajo del aviso, sin taparse",
+      "ok": true,
+      "extra": "aviso [12,86,352,187] · trabajo [12,195,305,241]"
+    },
+    {
+      "name": "tel-acostado: cuando el aviso se va no ataja toques y lo de abajo vuelve a su sitio",
+      "ok": true,
+      "extra": "{\"fin\":\"\",\"b\":false}"
+    },
+    {
+      "name": "tel-acostado: sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-acostado: en carro: la radio está prendida y la emisora no sale escrita",
+      "ok": true,
+      "extra": "emisora 0 · salida 0.62"
+    },
+    {
+      "name": "tel-acostado: en carro: el botón 📻 sigue en pantalla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-acostado: en carro: 📻 cambia de emisora",
+      "ok": true,
+      "extra": "0 → 1 · pista «📻 Perreo del Puerto · 104.1 FM»"
+    },
+    {
+      "name": "tel-acostado: en carro: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana Tu Deepal te espera al lado»"
+    },
+    {
+      "name": "tel-acostado: en carro: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,97,256,148] · bloque de arriba termina en 92"
+    },
+    {
+      "name": "tel-acostado: en carro: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [362,178,482,235]"
+    },
+    {
+      "name": "tel-acostado: en carro: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "tel-acostado: en carro: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,97,256,148]"
+    },
+    {
+      "name": "tel-acostado: en carro: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-acostado: en carro, descripción abierta: el aviso se ve",
+      "ok": true,
+      "extra": "«Faro del Cerro Santa Ana El faro mirador de 18,75 m, con fra»"
+    },
+    {
+      "name": "tel-acostado: en carro, descripción abierta: sale arriba a la izquierda, bajo el dinero",
+      "ok": true,
+      "extra": "aviso [12,97,352,215] · bloque de arriba termina en 92"
+    },
+    {
+      "name": "tel-acostado: en carro, descripción abierta: no tapa al personaje",
+      "ok": true,
+      "extra": "personaje [362,178,482,235]"
+    },
+    {
+      "name": "tel-acostado: en carro, descripción abierta: no tapa botones, minimapa ni textos",
+      "ok": true,
+      "extra": "(roza el aro del joystick)"
+    },
+    {
+      "name": "tel-acostado: en carro, descripción abierta: cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,97,352,215]"
+    },
+    {
+      "name": "tel-acostado: en carro, descripción abierta: la flechita va en el renglón de la última palabra",
+      "ok": true,
+      "extra": "0"
+    },
+    {
+      "name": "tel-acostado: sin errores en la página",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "pc: sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "pc: la emisora sigue escrita en pantalla",
+      "ok": true,
+      "extra": "emisora 4"
+    },
+    {
+      "name": "pc: el aviso sigue arriba al centro",
+      "ok": true,
+      "extra": "aviso [587,14,853,58] · centro 0"
+    },
+    {
+      "name": "pc: no se usan las medidas del celular",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "name": "pc: sin errores en la página",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
