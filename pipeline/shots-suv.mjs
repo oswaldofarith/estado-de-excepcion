@@ -136,53 +136,68 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
   check(`${tag}: modelo detallado`, det);
   await page.waitForTimeout(1500);
   await shot(page, `${tag}-a-pie.png`);
+  // la vista baja, detrás del hombro (la prueba corre sin tarjeta gráfica: va a menos de un cuadro por segundo)
+  await page.evaluate(() => window.__gye.setView(true));
+  await page.waitForTimeout(9000);
+  await shot(page, `${tag}-a-pie-vista-baja.png`);
   if (hour > 18) save(`ceibo-${tag}.jpg`, await page.evaluate((V) => window.__H.sheet(window.__gye.ownCar, V.slice(0, 3), 3, 720, 450, false), VIEWS));
   // subir: la puerta del conductor se abre y se cierra
-  await page.evaluate(() => {
+  const go = await page.evaluate(() => {
     const g = window.__gye, c = g.ownCar, p = g.player;
     // al lado de la puerta del conductor
     p.pos.x = c.pos.x + Math.sin(c.heading) * 1.9; p.pos.z = c.pos.z - Math.cos(c.heading) * 1.9;
-    window.__r = p.toggleCar();
+    const r = p.toggleCar();
+    const sw = c.doorSwing && c.doorSwing[-1];
+    return { r, mine: !!p.entering && p.entering.v === c, swing: !!sw && sw.until > performance.now() };
   });
-  let maxIn = 0, shotDone = false, lab = '';
-  for (let i = 0; i < 50; i++) {
+  check(`${tag}: al subir se manda abrir la puerta del conductor`, go.r === 'ok' && go.mine && go.swing, JSON.stringify(go));
+  let maxIn = 0, shotDone = false, lab = '', inside = false;
+  for (let i = 0; i < 600 && !(inside && lab); i++) {
     const s = await page.evaluate(() => ({ a: window.__H.doorAngle(window.__gye.ownCar), in: window.__gye.player.vehicle === window.__gye.ownCar, t: document.querySelector('#toast').textContent }));
     if (/Ceibo Estero/.test(s.t)) lab = s.t;
+    inside = s.in;
     maxIn = Math.max(maxIn, Math.abs(s.a || 0));
-    if (!shotDone && Math.abs(s.a || 0) > 0.6) { await shot(page, `${tag}-subiendo.png`); shotDone = true; }
-    if (s.in && lab && Math.abs(s.a || 0) < 0.02 && i > 5) break;
-    await page.waitForTimeout(150);
+    if (!shotDone && Math.abs(s.a || 0) > 0.25) { await shot(page, `${tag}-subiendo.png`); shotDone = true; }
+    await page.waitForTimeout(200);
   }
-  const inside = await page.evaluate(() => window.__gye.player.vehicle === window.__gye.ownCar);
-  check(`${tag}: sube y la puerta se abre`, inside && maxIn > 0.5, `ángulo máximo ${maxIn.toFixed(2)}`);
-  if (!lab) for (let i = 0; i < 20 && !lab; i++) { const t = await page.evaluate(() => document.querySelector('#toast').textContent); if (/Ceibo Estero/.test(t)) lab = t; else await page.waitForTimeout(150); }
+  check(`${tag}: sube y la puerta se mueve`, inside && maxIn > 0.2, `ángulo máximo ${maxIn.toFixed(2)} (a toda velocidad llega a 1.15)`);
   check(`${tag}: el aviso al subir dice Ceibo Estero`, /Ceibo Estero/.test(lab), lab.replace(/\s+/g, ' ').slice(0, 120));
   // manejar un poco
-  if (size === 'pc') {
-    await page.keyboard.down('KeyW'); await page.waitForTimeout(3500); await page.keyboard.up('KeyW');
-  } else {
-    await page.evaluate(async () => { const c = window.__gye.ownCar; const fx = Math.cos(c.heading), fz = Math.sin(c.heading); for (let i = 0; i < 30; i++) { c.vel.x = fx * 8; c.vel.z = fz * 8; await window.__H.sleep(100); } });
-  }
+  await page.evaluate(async () => { const c = window.__gye.ownCar; for (let i = 0; i < 60; i++) { c.vel.x = Math.cos(c.heading) * 7; c.vel.z = Math.sin(c.heading) * 7; await window.__H.sleep(100); } });
   await shot(page, `${tag}-manejando.png`);
+  // el zoom más cercano (tecla C)
+  await page.keyboard.press('c');
+  await page.waitForTimeout(4000);
+  await page.keyboard.press('c');
+  await page.evaluate(async () => { const c = window.__gye.ownCar; for (let i = 0; i < 60; i++) { c.vel.x = Math.cos(c.heading) * 7; c.vel.z = Math.sin(c.heading) * 7; await window.__H.sleep(100); } });
+  await shot(page, `${tag}-manejando-zoom.png`);
   const m = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, r = g.renderer.info;
     const fps = await H.fps(4000);
-    return { triangles: r.render.triangles, calls: r.render.calls, carTris: H.tris(g.ownCar), level: H.level(g.ownCar), fps };
+    const withCar = { triangles: r.render.triangles, calls: r.render.calls };
+    g.ownCar.mesh.visible = false;
+    await H.fps(3000);
+    const without = { triangles: r.render.triangles, calls: r.render.calls };
+    g.ownCar.mesh.visible = true;
+    return { withCar, without, carTris: H.tris(g.ownCar), level: H.level(g.ownCar), fps };
   });
   check(`${tag}: manejando sigue detallado`, m.level === 0, JSON.stringify(m));
   // frenar y bajar: la puerta se abre otra vez
-  await page.evaluate(() => { const c = window.__gye.ownCar; c.vel.x = 0; c.vel.z = 0; });
-  await page.waitForTimeout(1200);
-  await page.evaluate(() => { const c = window.__gye.ownCar; c.vel.x = 0; c.vel.z = 0; window.__gye.player.toggleCar(); });
+  let outR = '';
+  for (let i = 0; i < 100 && outR !== 'ok'; i++) {
+    outR = await page.evaluate(() => { const g = window.__gye, c = g.ownCar; c.vel.x = 0; c.vel.z = 0; if (c.absSpeed > 1) return 'fast'; const r = g.player.toggleCar(); const sw = c.doorSwing; return r === 'ok' && sw && (sw[-1].until > performance.now() || sw[1].until > performance.now()) ? 'ok' : r + ' sin puerta'; });
+    if (outR !== 'ok' && outR !== 'fast') break;
+    if (outR !== 'ok') await page.waitForTimeout(300);
+  }
   let maxOut = 0;
-  for (let i = 0; i < 30; i++) {
-    const a = await page.evaluate(() => window.__H.doorAngle(window.__gye.ownCar));
-    maxOut = Math.max(maxOut, Math.abs(a || 0));
-    if (i === 6) await shot(page, `${tag}-bajando.png`);
-    await page.waitForTimeout(150);
+  for (let i = 0; i < 40; i++) {
+    const a = await page.evaluate(() => Math.max(Math.abs(window.__H.doorAngle(window.__gye.ownCar, -1) || 0), Math.abs(window.__H.doorAngle(window.__gye.ownCar, 1) || 0)));
+    maxOut = Math.max(maxOut, a);
+    if (i === 8) await shot(page, `${tag}-bajando.png`);
+    await page.waitForTimeout(200);
   }
   const outside = await page.evaluate(() => !window.__gye.player.vehicle);
-  check(`${tag}: baja y la puerta se abre`, outside && maxOut > 0.5, `ángulo máximo ${maxOut.toFixed(2)}`);
+  check(`${tag}: al bajar se manda abrir la puerta y se mueve`, outR === 'ok' && outside && maxOut > 0.2, `${outR}, ángulo máximo ${maxOut.toFixed(2)}`);
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
