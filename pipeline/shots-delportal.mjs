@@ -124,8 +124,11 @@ for (const size of ['pc', 'tel']) {
   }
   // al amanecer se apaga todo
   await page.evaluate(() => window.__gye.daynight.skip(11)); // las 8 de la mañana
+  await page.waitForTimeout(1500);
+  const talk = await closeTalk(page);
   const off = await waitFor(page, () => { const g = window.__gye; return !g.sound.ambiente.club.s && g.traffic.life.park.filter((p) => p.fiesta).length === 0; }, 40000);
-  check(size, 'de mañana se apaga la música y la gente se va', off);
+  const morning = await page.evaluate(() => { const g = window.__gye, c = g.sound.ambiente.club; return { hour: +g.daynight.hour.toFixed(2), club: !!c.s, off: c.s ? +c.s.off.toFixed(1) : null, fiesta: g.traffic.life.park.filter((p) => p.fiesta).length, park: g.traffic.life.park.length, clock: +g.traffic.life.clock.toFixed(1), ctx: g.sound.ctx.state }; });
+  check(size, 'de mañana se apaga la música y la gente se va', off, JSON.stringify({ ...morning, talk }));
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
   await ctx.close();
 }

@@ -146,10 +146,10 @@ function build(north, h, site, club) {
   const panelOf = (t) => Math.floor((t - T0) / 1.47);
   for (let k = 0; k < NF; k++) {
     const yb = G + k * F, lit = new Set();
-    for (let p = 0; p < 16; p++) if (rnd() < 0.3) lit.add(p);
+    for (let p = 0; p < 16; p++) if (rnd() < 0.2) lit.add(p);
     for (let i = 0; i < NS; i++) {
       const tm = (ts(i) + ts(i + 1)) / 2, p = panelOf(tm), tint = p % 2 ? 0.92 : 1;
-      const c0 = '#2d6b76', c1 = mixC('#3b8792', '#000000', 1 - tint), c2 = mixC('#86cdd0', '#000000', 1 - tint);
+      const c0 = '#2f7480', c1 = mixC('#4596a1', '#000000', 1 - tint), c2 = mixC('#93d6d8', '#000000', 1 - tint);
       const s0 = fr[k][i], s1 = fr[k][i + 1];
       wall(b, s0, ts(i), s1, ts(i + 1), yb, yb + 0.85, c0, c0, EAST); // antepecho
       poly(b, [P(s0, ts(i), yb + 0.85), P(s1, ts(i + 1), yb + 0.85), P(s1, ts(i + 1), yb + F), P(s0, ts(i), yb + F)], [c1, c1, c2, c2], EAST);
@@ -578,17 +578,17 @@ function disco({ north, h, g, low, y0, P, H, edge, club }) {
       m.rotation.y = time * (0.22 + i * 0.05) * (i % 2 ? -1 : 1) + i * 1.9;
       m.rotation.x = 0.5 + 0.3 * Math.sin(time * 0.31 + i * 2.2);
       hue(m.material.color, slow + i * 1.37);
-      m.material.opacity = k * (0.13 + 0.09 * pulse);
+      m.material.opacity = k * (0.24 + 0.14 * pulse);
     }
-    for (let i = 0; i < glows.length; i++) { hue(glows[i].material.color, slow * 1.6 + i * 1.7); glows[i].material.opacity = k * (0.22 + 0.2 * pulse); }
-    hue(wash.material.color, slow * 1.6 + 0.8); wash.material.opacity = k * (0.34 + 0.22 * pulse);
+    for (let i = 0; i < glows.length; i++) { hue(glows[i].material.color, slow * 1.6 + i * 1.7); glows[i].material.opacity = k * (0.3 + 0.24 * pulse); }
+    hue(wash.material.color, slow * 1.6 + 0.8); wash.material.opacity = k * (0.42 + 0.26 * pulse);
     for (let i = 0; i < spots.length; i++) {
       const m = spots[i], a = time * (0.5 + i * 0.11) + i * 2.4, rr = 2.2 + 1.6 * Math.sin(time * 0.37 + i);
       m.position.set(c0[0] + Math.cos(a) * rr * 1.7, c0[1] + i * 0.004, c0[2] + Math.sin(a * 1.3) * rr);
       hue(m.material.color, slow * 3 + i * 1.13);
-      m.material.opacity = k * (0.5 + 0.35 * pulse);
+      m.material.opacity = k * (0.62 + 0.36 * pulse);
     }
-    hue(pm.emissive, slow * 3).multiplyScalar(k * (0.16 + 0.1 * pulse));
+    hue(pm.emissive, slow * 3).multiplyScalar(k * (0.035 + 0.035 * pulse));
     // la gente solo está con la fiesta; los de la pista suben y bajan con el bombo
     const party = k > 0.5;
     for (let i = 0; i < crowd.length; i++) { const m = crowd[i]; m.visible = party; if (i < dancers.length) { m.position.y = 0.07 * pulse * (i % 2 ? 0.7 : 1); m.rotation.y = 0; } }
