@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { poolGeo } from './fx.js';
 import { registerStop } from './stops.js';
+import { enRioja } from './cerradas.js';
 
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -369,7 +370,7 @@ export function addStreetDetail(roads, ctx) {
             if (free(bx, bz) && !onRoad(bx, bz, ri)) addBin(flat, bx, (hfn ? hfn(bx, bz) : 0) + Y_WALK, bz);
           } else {
             const off = hw - 0.9, bx = x + nx * s * off, bz = z + nz * s * off;
-            if (free(bx, bz) && !onRoad(bx, bz, ri, 0.8)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + 0.11, bz, Math.atan2(-uz, ux), hash2(bx, bz));
+            if (free(bx, bz) && !onRoad(bx, bz, ri, 0.8) && !enRioja(bx, bz)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + 0.11, bz, Math.atan2(-uz, ux), hash2(bx, bz));
           }
         }
       }

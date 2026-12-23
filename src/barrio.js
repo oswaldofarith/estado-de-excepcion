@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { zoneOf } from './facades.js';
 import { makeSoterrado } from './soterrado.js';
-import { enCerrada } from './cerradas.js';
+import { enCerrada, enUrbAurora } from './cerradas.js';
 import { tallAllowed } from './skyline.js';
 import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js';
 import { heightAt } from './terrain.js';
@@ -35,7 +35,8 @@ export function barrioLevel(sector, x, z) {
   let k = zone === 'popular' ? 1 : zone === 'centro' ? 0.65 : zone === 'norte' ? (up ? 0.12 : 0.6) : (up ? 0.12 : 0.42);
   let v = zone === 'popular' || zone === 'centro' ? 1 : zone === 'norte' ? (up ? 0.15 : 0.6) : (up ? 0.15 : 0.45);
   if (tallAllowed(x, z, sector)) { k *= zone === 'centro' ? 0.6 : 0.3; v *= 0.6; }
-  if (sinVendedores(x, z, sector)) v = 0;
+  // ni en las urbanizaciones de La Aurora (La Rioja, Villa Italia, La Joya, Villa Club)
+  if (sinVendedores(x, z, sector) || enUrbAurora(x, z)) v = 0;
   return { k, v };
 }
 

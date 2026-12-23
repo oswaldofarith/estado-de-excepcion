@@ -17,6 +17,7 @@ import { obx, palm, tree, bench, lamp, twoSided } from './oeste.js';
 import { PRIM, M } from './geom.js';
 import { face } from './celestemuros.js';
 import { heightAt, hillsNear } from './terrain.js';
+import { patioFrente, planta } from './patios.js';
 
 export const RIOJA_N = 4;
 // la casa de la foto de Oswaldo frente al club de Bolonia (modelo 4): verde salvia
@@ -255,11 +256,19 @@ function casaFoto(b, F, ax, az, bx, bz, nx, nz, D, H, fr, eave, low) {
 }
 
 // las casas: [A (x, z), B (x, z), fondo con signo, alto, modelo, color] de ocho en ocho
-export function riojaFachadas(b, F, low) {
+// los huecos del patio de cada modelo (la cochera con su pérgola y la puerta), en fracciones del ancho
+const RIOJA_HUECOS = [[[0, 0.47], [0.5, 0.62]], [[0.16, 0.34], [0.5, 1]], [[0.16, 0.34], [0.55, 0.97]], [[0.16, 0.34], [0.55, 0.97]]];
+// conPatio(ax, az, bx, bz, nx, nz): si esa casa lleva las plantas del patio (en Bolonia ya las trae su solar)
+export function riojaFachadas(b, F, low, conPatio = null) {
   for (let i = 0; i + 7 < F.length; i += 8) {
     const ax = F[i], az = F[i + 1], bx = F[i + 2], bz = F[i + 3], Ds = F[i + 4], h = F[i + 5], fm = F[i + 6], ci = F[i + 7];
-    const W = Math.hypot(bx - ax, bz - az), sg = Ds < 0 ? -1 : 1;
-    riojaFachada(b, ax, az, bx, bz, (-(bz - az) / W) * sg, ((bx - ax) / W) * sg, Math.abs(Ds), h, fm, fm === 4 ? RIOJA_SALVIA : RIOJA_WALLS[ci] || RIOJA_WALLS[0], low);
+    const W = Math.hypot(bx - ax, bz - az), sg = Ds < 0 ? -1 : 1, nx = (-(bz - az) / W) * sg, nz = ((bx - ax) / W) * sg;
+    riojaFachada(b, ax, az, bx, bz, nx, nz, Math.abs(Ds), h, fm, fm === 4 ? RIOJA_SALVIA : RIOJA_WALLS[ci] || RIOJA_WALLS[0], low);
+    // las plantas del patio de adelante (la casa de la foto ya trae su grama y su muro)
+    if (fm !== 4 && (!conPatio || conPatio(ax, az, bx, bz, nx, nz))) {
+      const hu = (RIOJA_HUECOS[fm] || RIOJA_HUECOS[2]).map(([a, c]) => [a * W, c * W]);
+      patioFrente(b, ax, az, bx, bz, nx, nz, { huecos: hu, v0: -2.4, v1: -0.4 }, low);
+    }
   }
 }
 
@@ -277,70 +286,228 @@ export function riojaJardines(b, L, low) {
     if (d1 < W - 0.6) box(d1, W - 0.15, 0.3, sf, 0, 0.07, GRASS);
     box(0.1, d0 - 1.1, 0.05, 0.3, 0, 0.8, '#e9e2d2');
     if (!low) box(0.15, d0 - 1.15, 0.35, 0.85, 0.07, 0.75, HEDGE);
-    // el portoncito de reja junto a la entrada
-    box(d0 - 1.1, d0 - 0.15, 0.12, 0.2, 0, 1.0, RAIL);
+    // las plantas del jardín: arbustos, palmitas, cicas, veraneras y flores en el césped (no en la entrada del carro)
+    if (sf > 2.2) {
+      let k = Math.floor(Math.abs(Math.sin(ax * 3.1 + az * 1.7)) * 1000);
+      const r = () => ((k = (k * 16807 + 11) % 2147483647) / 2147483647);
+      for (const [u0, u1] of [[0.6, d0 - 0.5], [d1 + 0.5, W - 0.5]]) {
+        for (let u = u0; u < u1; u += low ? 2.6 : 1.4) {
+          const v = 1.3 + r() * Math.max(0.1, sf - 2.1), x = ax + ((bx - ax) / W) * u + nx * v, z = az + ((bz - az) / W) * u + nz * v;
+          planta(b, x, heightAt(x, z) + 0.07, z, Math.floor(r() * 5), r, low);
+        }
+      }
+    }
   }
 }
 
-// el parque de Bolonia: la casa club, la piscina con su borde, la canchita, árboles y bancas
+// ---------- el club social de Bolonia (de la foto satelital que mandó Oswaldo) ----------
+// La reja alrededor (la única entrada es el pasillo de la casa club, desde la calle de arriba), la casa club de teja,
+// la piscina de grandes en L con sus carriles, la de niños, las sombrillas, la cancha múltiple y la de fútbol
+// sintética con sus mallas; abajo, afuera de la reja, el parquecito de olivos negros y suches con su caminito.
+const cenOf = (p) => p.reduce((a, [x, z]) => [a[0] + x / p.length, a[1] + z / p.length], [0, 0]);
+// un cuadrilátero [A, B, C, D] como marco: u de A a B, v hacia D (perpendicular), fondo D
+function quadFrame(b, Q, y) {
+  const [A, Bq, , Dq] = Q, W = Math.hypot(Bq[0] - A[0], Bq[1] - A[1]), ux = (Bq[0] - A[0]) / W, uz = (Bq[1] - A[1]) / W;
+  let nx = -uz, nz = ux;
+  if ((Dq[0] - A[0]) * nx + (Dq[1] - A[1]) * nz < 0) { nx = -nx; nz = -nz; }
+  const D = (Dq[0] - A[0]) * nx + (Dq[1] - A[1]) * nz;
+  return { ...frame(b, A[0], A[1], Bq[0], Bq[1], nx, nz, y), W, D, ux, uz, nx, nz };
+}
+// la casa club: dos alas con el pasillo de entrada al medio (de la calle al club)
+const CLUB_H = 4.2, CLUB_PW = 1.5;
+function clubWings(F) { const m = F.W / 2; return [[0, m - CLUB_PW], [m + CLUB_PW, F.W]]; }
+// la reja: cada lado del contorno metido 0,4 m; arriba se corta en la casa club (sus esquinas del frente)
+function rejaTramos(B) {
+  const R = B.reja, n = R.length, [cx, cz] = cenOf(R), ins = (p) => { const dx = cx - p[0], dz = cz - p[1], l = Math.hypot(dx, dz); return [p[0] + (dx / l) * 0.55, p[1] + (dz / l) * 0.55]; };
+  const Q = R.map(ins), out = [];
+  const A = B.club[0], Bc = B.club[1];
+  // el lado de arriba es el más cercano a la casa club
+  let top = 0, best = Infinity;
+  for (let i = 0; i < n; i++) { const a = Q[i], c = Q[(i + 1) % n], m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], cc = cenOf(B.club), d = Math.hypot(m[0] - cc[0], m[1] - cc[1]); if (d < best) { best = d; top = i; } }
+  for (let i = 0; i < n; i++) {
+    const a = Q[i], c = Q[(i + 1) % n];
+    if (i !== top) { out.push([a, c]); continue; }
+    // de la esquina a la casa club y de la casa club a la otra esquina (A queda del lado de a si está más cerca)
+    const [p, q] = Math.hypot(A[0] - a[0], A[1] - a[1]) < Math.hypot(Bc[0] - a[0], Bc[1] - a[1]) ? [A, Bc] : [Bc, A];
+    out.push([a, p], [q, c]);
+  }
+  return out;
+}
+// los tramos que no se atraviesan: la reja y las paredes de las dos alas de la casa club
+export function boloniaSolidos(B) {
+  const segs = rejaTramos(B).map(([a, c]) => [a[0], a[1], c[0], c[1]]);
+  const F = quadFrame(null, B.club, 0), X = F.X, Z = F.Z;
+  for (const [u0, u1] of clubWings(F)) {
+    const C = [[u0, 0], [u1, 0], [u1, F.D], [u0, F.D]];
+    for (let k = 0; k < 4; k++) { const [ua, va] = C[k], [ub, vb] = C[(k + 1) % 4]; segs.push([X(ua, va), Z(ua, va), X(ub, vb), Z(ub, vb)]); }
+  }
+  return segs;
+}
+// la malla alrededor de una cancha: postes, tres tubos y los alambres
+function malla(b, Q, y, h, low) {
+  for (let i = 0; i < Q.length; i++) {
+    const a = Q[i], c = Q[(i + 1) % Q.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]), ang = Math.atan2(c[1] - a[1], c[0] - a[0]);
+    const at = (t) => [a[0] + ((c[0] - a[0]) * t) / L, a[1] + ((c[1] - a[1]) * t) / L];
+    for (let t = 0; t < L; t += 3) { const [x, z] = at(t); b.addGeometry(PRIM.box, M(x, y + h / 2, z, 0.1, h, 0.1), '#5d6660'); }
+    for (const yy of [0.1, h * 0.5, h - 0.05]) { const [x, z] = at(L / 2); obx(b, x, y + yy - 0.04, z, L, 0.08, 0.08, ang, '#5d6660'); }
+    if (!low) for (let t = 0.5; t < L; t += 0.5) { const [x, z] = at(t); b.addGeometry(PRIM.box, M(x, y + h / 2, z, 0.02, h, 0.02), '#7c857f'); }
+  }
+}
+// olivo negro: tronco oscuro y la copa en pisos, tupida y verde oscuro
+function olivo(b, x, y, z, s, k) {
+  b.addGeometry(PRIM.cyl6, M(x, y + 1.6 * s, z, 0.32 * s, 3.2 * s, 0.32 * s), '#4a3d33');
+  const cols = ['#2b4a25', '#33572b', '#2f5028'];
+  for (const [hh, r, sy] of [[3.0, 2.6, 1.0], [4.2, 2.1, 0.9], [5.2, 1.4, 0.8]]) b.addGeometry(PRIM.ico, M(x, y + hh * s, z, r * 2 * s, sy * s, r * 2 * s, x + hh), cols[(k + hh * 2) % 3 | 0]);
+}
+// suche: tronco gris grueso que se abre en ramas, hojas en las puntas y flores blancas y rosadas
+function suche(b, x, y, z, s, k, low) {
+  b.addGeometry(PRIM.cyl6, M(x, y + 0.8 * s, z, 0.36 * s, 1.6 * s, 0.36 * s), '#8e8a82');
+  const n = 4, flor = k % 2 ? '#f7f1e3' : '#ef93b6';
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + k, bx = x + Math.cos(a) * 0.7 * s, bz = z + Math.sin(a) * 0.7 * s;
+    b.addGeometry(PRIM.cyl6, M((x + bx) / 2, y + 2.0 * s, (z + bz) / 2, 0.18 * s, 1.5 * s, 0.18 * s, -a, 0, 0.45), '#8e8a82');
+    b.addGeometry(PRIM.ico, M(bx, y + 2.9 * s, bz, 1.5 * s, 0.8 * s, 1.5 * s, bx), '#3f7a35');
+    if (!low) for (const [dx, dz] of [[0.35, 0], [-0.3, 0.25], [0, -0.35]]) b.addGeometry(PRIM.sphere, M(bx + dx * s, y + 3.3 * s, bz + dz * s, 0.32 * s, 0.22 * s, 0.32 * s), flor);
+  }
+}
+// sombrilla con su mesa y dos sillas
+function sombrilla(b, x, y, z, k) {
+  b.addGeometry(PRIM.cyl6, M(x, y + 1.25, z, 0.06, 2.5, 0.06), '#d8d8d4');
+  b.addGeometry(PRIM.cone8, M(x, y + 2.55, z, 2.6, 0.6, 2.6, k), k % 2 ? '#f4f2ec' : '#2f6f9e');
+  b.addGeometry(PRIM.cyl12, M(x, y + 0.72, z, 0.9, 0.05, 0.9), '#f1f1ee');
+  b.addGeometry(PRIM.cyl6, M(x, y + 0.36, z, 0.08, 0.72, 0.08), '#bdbdb8');
+  for (const s of [-1, 1]) obx(b, x + s * 0.85, y, z, 0.45, 0.45, 0.45, k, '#f1f1ee');
+}
+
 export function boloniaParque(b, gl, B, low) {
-  const cen = (p) => p.reduce((a, [x, z]) => [a[0] + x / p.length, a[1] + z / p.length], [0, 0]);
-  // casa club: un piso con su pórtico de arcos y techo de teja
+  const cen = cenOf;
+  const R = B.reja, yC = heightAt(...cen(R));
+  // el piso del club (baldosa rojiza, como en la foto)
+  face(b, R.map(([x, z]) => [x, yC + 0.05, z]), '#b4876d');
+  // ---- la casa club ----
   {
-    const [A, Bc, , Dc] = B.club, W = Math.hypot(Bc[0] - A[0], Bc[1] - A[1]);
-    let nx = (Dc[0] - A[0]), nz = (Dc[1] - A[1]); const D = Math.hypot(nx, nz); nx /= D; nz /= D;
-    const y = heightAt(...cen(B.club));
-    const { box, hip, arch } = frame(b, A[0], A[1], Bc[0], Bc[1], nx, nz, y);
-    box(0, W, 0, D, 0, 3.4, '#efe3c4');
-    box(0, W, -0.05, D + 0.05, 0, 0.45, GRAYB);
-    hip(-0.6, W + 0.6, -0.6, D + 0.6, 3.4, Math.min(W, D) * 0.35, TILE, TILE2);
-    if (!low) for (let u = 1; u + 1.6 < W; u += 2.4) { arch(u, u + 1.4, 0.6, 2.2, 0, true); arch(u, u + 1.4, 0.6, 2.2, D + 0.13); }
-  }
-  // piscinas: el borde claro y el agua
-  for (const p of [B.pool, B.pool2]) {
-    const [cx, cz] = cen(p), y = heightAt(cx, cz) + 0.08;
-    const big = p.map(([x, z]) => { const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz) || 1; return [x + (dx / l) * 1.2, y, z + (dz / l) * 1.2]; });
-    face(b, big, '#e8e2d4');
-    face(b, p.map(([x, z]) => [x, y + 0.04, z]), '#3fa3c9');
-  }
-  // canchita: el piso verde, las líneas y los arcos
-  {
-    const [A, Bc, Cc] = B.court, y = heightAt(...cen(B.court)) + 0.06;
-    face(b, B.court.map(([x, z]) => [x, y, z]), '#3e7f5a');
-    const W = Math.hypot(Bc[0] - A[0], Bc[1] - A[1]), D = Math.hypot(Cc[0] - Bc[0], Cc[1] - Bc[1]);
-    const nx = (Cc[0] - Bc[0]) / D, nz = (Cc[1] - Bc[1]) / D;
-    const { box } = frame(b, A[0], A[1], Bc[0], Bc[1], nx, nz, y);
-    for (const [u0, u1, v0, v1] of [[0.4, W - 0.4, 0.4, 0.55], [0.4, W - 0.4, D - 0.55, D - 0.4], [0.4, 0.55, 0.4, D - 0.4], [W - 0.55, W - 0.4, 0.4, D - 0.4], [W / 2 - 0.07, W / 2 + 0.07, 0.4, D - 0.4]]) box(u0, u1, v0, v1, 0, 0.03, '#ffffff');
-    // los arcos en los dos extremos (el lado largo va a lo largo de v si D > W)
-    const long = D > W;
-    for (const e of [0.5, 1]) {
-      if (long) { const v = e === 1 ? D - 0.5 : 0.5; box(W / 2 - 1.5, W / 2 + 1.5, v - 0.05, v + 0.05, 2.0, 2.1, '#f4f4f4'); for (const s of [-1.5, 1.5]) box(W / 2 + s - 0.05, W / 2 + s + 0.05, v - 0.05, v + 0.05, 0, 2.1, '#f4f4f4'); }
-      else { const u = e === 1 ? W - 0.5 : 0.5; box(u - 0.05, u + 0.05, D / 2 - 1.5, D / 2 + 1.5, 2.0, 2.1, '#f4f4f4'); for (const s of [-1.5, 1.5]) box(u - 0.05, u + 0.05, D / 2 + s - 0.05, D / 2 + s + 0.05, 0, 2.1, '#f4f4f4'); }
+    const F = quadFrame(b, B.club, yC), { W, D, box, hip, arch, win } = F, m = W / 2, CREMA = '#efe3c4';
+    for (const [u0, u1] of clubWings(F)) {
+      box(u0, u1, 0, D, 0, CLUB_H, CREMA);
+      box(u0 - 0.03, u1 + 0.03, -0.05, D + 0.05, 0, 0.5, GRAYB);
+      if (!low) for (let u = u0 + 1.2; u + 1.4 < u1 - 0.6; u += 2.6) { arch(u, u + 1.3, 0.9, 2.4, 0, true); arch(u, u + 1.3, 0.9, 2.4, D + 0.13, true); }
     }
-    // la malla alrededor
-    if (!low) for (const [p, q] of [[0, 1], [1, 2], [2, 3], [3, 0]]) {
-      const a = B.court[p], c = B.court[q], L = Math.hypot(c[0] - a[0], c[1] - a[1]), ang = Math.atan2(c[1] - a[1], c[0] - a[0]);
-      obx(b, (a[0] + c[0]) / 2, y, (a[1] + c[1]) / 2, L, 3, 0.04, ang, '#55625a');
+    // el pasillo de entrada: piso, cielo raso y el pórtico con su arco al frente y atrás
+    box(m - CLUB_PW, m + CLUB_PW, -2.2, D + 1.2, 0, 0.06, '#d9cfbd');
+    box(m - CLUB_PW, m + CLUB_PW, 0, D, CLUB_H - 0.7, CLUB_H, CREMA);
+    for (const v of [-0.35, D]) {
+      box(m - CLUB_PW - 0.4, m - CLUB_PW + 0.05, v, v + 0.35, 0, CLUB_H, TRIM);
+      box(m + CLUB_PW - 0.05, m + CLUB_PW + 0.4, v, v + 0.35, 0, CLUB_H, TRIM);
+      if (!low) for (const [k, hh] of [[0.95, 0.35], [0.7, 0.6]]) { const r = CLUB_PW * k; box(m - CLUB_PW, m - r, v, v + 0.35, CLUB_H - 0.7 - hh, CLUB_H - 0.7, TRIM); box(m + r, m + CLUB_PW, v, v + 0.35, CLUB_H - 0.7 - hh, CLUB_H - 0.7, TRIM); }
+    }
+    // el frontón curvo sobre la entrada y el techo de teja
+    F.dutch(m - CLUB_PW - 1.2, m + CLUB_PW + 1.2, -0.4, CLUB_H, 1.8, CREMA);
+    hip(-0.7, W + 0.7, -0.7, D + 0.7, CLUB_H, Math.min(W, D) * 0.4, TILE, TILE2);
+    // las puertas de vidrio de las alas al pasillo y el farol
+    box(m - CLUB_PW - 0.02, m - CLUB_PW, D * 0.3, D * 0.7, 0, 2.4, GLASS);
+    box(m + CLUB_PW, m + CLUB_PW + 0.02, D * 0.3, D * 0.7, 0, 2.4, GLASS);
+    gl.addGeometry(PRIM.box, M(F.X(m, D / 2), yC + CLUB_H - 0.78, F.Z(m, D / 2), 0.6, 0.08, 0.6), '#fff1c8');
+    if (!low) { win(0.8, 2.2, 1.0, 2.4, D + 0.13); win(W - 2.2, W - 0.8, 1.0, 2.4, D + 0.13); }
+  }
+  // ---- la reja: murito, postes y barrotes negros ----
+  for (const [a, c] of rejaTramos(B)) {
+    const L = Math.hypot(c[0] - a[0], c[1] - a[1]), ang = Math.atan2(c[1] - a[1], c[0] - a[0]);
+    const at = (t) => [a[0] + ((c[0] - a[0]) * t) / L, a[1] + ((c[1] - a[1]) * t) / L], [mx, mz] = at(L / 2);
+    obx(b, mx, yC, mz, L, 0.45, 0.25, ang, '#e9e2d2');
+    obx(b, mx, yC + 2.15, mz, L, 0.06, 0.06, ang, '#1f1f1f');
+    obx(b, mx, yC + 0.6, mz, L, 0.06, 0.06, ang, '#1f1f1f');
+    for (let t = 0; t <= L; t += 2.5) { const [x, z] = at(t); b.addGeometry(PRIM.box, M(x, yC + 1.2, z, 0.12, 2.4, 0.12), '#1f1f1f'); }
+    if (!low) for (let t = 0.18; t < L; t += 0.18) { const [x, z] = at(t); b.addGeometry(PRIM.box, M(x, yC + 1.3, z, 0.025, 1.7, 0.025), '#1f1f1f'); }
+  }
+  // el seto por dentro del lado oeste (junto a la calle de la izquierda)
+  {
+    const r = R, n = r.length; let w = 0;
+    for (let i = 0; i < n; i++) if ((r[i][0] + r[(i + 1) % n][0]) < (r[w][0] + r[(w + 1) % n][0])) w = i;
+    const a = r[w], c = r[(w + 1) % n], [cx, cz] = cen(R), L = Math.hypot(c[0] - a[0], c[1] - a[1]), ang = Math.atan2(c[1] - a[1], c[0] - a[0]);
+    const mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, l = Math.hypot(cx - mx, cz - mz);
+    obx(b, mx + ((cx - mx) / l) * 1.3, yC, mz + ((cz - mz) / l) * 1.3, L - 8, 1.3, 0.9, ang, HEDGE);
+  }
+  // ---- las piscinas: el borde claro y el agua; los carriles en la grande ----
+  const deck = (p, d) => { const [cx, cz] = cen(p); return p.map(([x, z]) => { const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz) || 1; return [x + (dx / l) * d, z + (dz / l) * d]; }); };
+  for (const [p, col] of [[B.pool, '#3aa6d8'], [B.pool3 || [], '#3aa6d8'], [B.pool2, '#8fd3ec']]) {
+    if (p.length < 3) continue;
+    face(b, deck(p, 2.0).map(([x, z]) => [x, yC + 0.08, z]), '#ece6d8');
+    face(b, deck(p, 0.45).map(([x, z]) => [x, yC + 0.1, z]), '#f7f4ec');
+    face(b, p.map(([x, z]) => [x, yC + 0.12, z]), col);
+  }
+  {
+    const F = quadFrame(b, B.pool, yC + 0.12), { W, D, box } = F;
+    for (let k = 1; k < 4; k++) { const u = (W * k) / 4; box(u - 0.1, u + 0.1, 1.2, D - 1.2, 0, 0.015, '#1f5f9a'); }
+    if (!low) for (const v of [0.4, D - 0.4]) for (let k = 0; k <= 4; k++) { const u = (W * k) / 4; box(u - 0.04, u + 0.04, v - 0.05, v + 0.05, 0.03, 0.06, '#e23b3b'); }
+  }
+  for (const [i, [x, z]] of (B.sombrillas || []).entries()) sombrilla(b, x, yC + 0.05, z, i);
+  for (const [i, [x, z]] of (B.arboles || []).entries()) tree(b, x, yC, z, 0.95, i % 2 ? '#3f7a35' : '#4a8a3c');
+  // ---- la cancha múltiple: el borde rojizo, el piso azul, las líneas, los aros y los arcos ----
+  {
+    const Q = B.court, F = quadFrame(b, Q, yC + 0.07), { W, D, box } = F;
+    face(b, Q.map(([x, z]) => [x, yC + 0.07, z]), '#9a4d45');
+    const i0 = 2.4;
+    box(i0, W - i0, i0, D - i0, 0, 0.02, '#2d5e8e');
+    const L = (u0, u1, v0, v1) => box(u0, u1, v0, v1, 0.02, 0.035, '#f4f4f4');
+    L(i0, W - i0, i0, i0 + 0.1); L(i0, W - i0, D - i0 - 0.1, D - i0); L(i0, i0 + 0.1, i0, D - i0); L(W - i0 - 0.1, W - i0, i0, D - i0); L(i0, W - i0, D / 2 - 0.05, D / 2 + 0.05);
+    for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2, u = W / 2 + Math.cos(a) * 1.8, v = D / 2 + Math.sin(a) * 1.8; L(u - 0.12, u + 0.12, v - 0.12, v + 0.12); }
+    for (const [v, s] of [[i0 + 0.2, 1], [D - i0 - 0.2, -1]]) {
+      // el arco de fútbol sala
+      box(W / 2 - 1.5, W / 2 + 1.5, v - 0.05, v + 0.05, 1.95, 2.05, '#f4f4f4');
+      for (const u of [W / 2 - 1.5, W / 2 + 1.5]) box(u - 0.05, u + 0.05, v - 0.05, v + 0.05, 0, 2.05, '#f4f4f4');
+      // el aro de básquet: poste afuera de la línea, tablero y aro
+      const vp = v - s * 1.1;
+      box(W / 2 - 0.1, W / 2 + 0.1, vp - 0.1, vp + 0.1, 0, 3.4, '#3a3f44');
+      box(W / 2 - 0.9, W / 2 + 0.9, vp + s * 0.2 - 0.04, vp + s * 0.2 + 0.04, 2.9, 3.95, '#f2f2f2');
+      box(W / 2 - 0.25, W / 2 + 0.25, vp + s * 0.45 - 0.2, vp + s * 0.45 + 0.2, 3.04, 3.07, '#e2631f');
+    }
+    malla(b, Q, yC + 0.07, 4, low);
+  }
+  // ---- la cancha de fútbol sintética: el césped a franjas, las líneas, las áreas y los arcos ----
+  {
+    const Q = B.futbol, F = quadFrame(b, Q, yC + 0.07), { W, D, box } = F;
+    face(b, Q.map(([x, z]) => [x, yC + 0.07, z]), '#2f7a3e');
+    if (!low) for (let v = 1.2, k = 0; v + 2 < D - 1.2; v += 2, k++) if (k % 2) box(0.6, W - 0.6, v, v + 2, 0, 0.012, '#37894a');
+    const L = (u0, u1, v0, v1) => box(u0, u1, v0, v1, 0.012, 0.03, '#f4f4f4'), e = 0.8;
+    L(e, W - e, e, e + 0.1); L(e, W - e, D - e - 0.1, D - e); L(e, e + 0.1, e, D - e); L(W - e - 0.1, W - e, e, D - e); L(e, W - e, D / 2 - 0.05, D / 2 + 0.05);
+    for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, u = W / 2 + Math.cos(a) * 2.2, v = D / 2 + Math.sin(a) * 2.2; L(u - 0.12, u + 0.12, v - 0.12, v + 0.12); }
+    for (const [v0, s] of [[e, 1], [D - e, -1]]) {
+      const v1 = v0 + s * 3.2, va = Math.min(v0, v1), vb = Math.max(v0, v1);
+      L(W / 2 - 3.5, W / 2 - 3.4, va, vb); L(W / 2 + 3.4, W / 2 + 3.5, va, vb); L(W / 2 - 3.5, W / 2 + 3.5, v1 - 0.05, v1 + 0.05);
+      box(W / 2 - 1.6, W / 2 + 1.6, v0 - 0.05, v0 + 0.05, 1.95, 2.05, '#f4f4f4');
+      for (const u of [W / 2 - 1.6, W / 2 + 1.6]) box(u - 0.05, u + 0.05, v0 - 0.05, v0 + 0.05, 0, 2.05, '#f4f4f4');
+      if (!low) box(W / 2 - 1.6, W / 2 + 1.6, v0 - s * 0.9 - 0.02, v0 - s * 0.9 + 0.02, 0, 2.0, '#dcdcdc');
+    }
+    malla(b, Q, yC + 0.07, 5, low);
+  }
+  // los faroles del club
+  for (const p of R) { const [cx, cz] = cen(R), l = Math.hypot(cx - p[0], cz - p[1]); lamp(b, gl, p[0] + ((cx - p[0]) / l) * 3, yC, p[1] + ((cz - p[1]) / l) * 3, 6); }
+  // ---- el parquecito de abajo, afuera de la reja: olivos negros, suches, el caminito y las bancas ----
+  {
+    const P = B.parquecito || [], inP = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+    const edgeD = (x, z) => { let d = Infinity; for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length], dx = c[0] - a[0], dz = c[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); d = Math.min(d, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return d; };
+    if (P.length > 2) {
+      // el caminito: del medio de la reja de abajo a la punta
+      const a = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], c = [(P[3][0] + P[4][0]) / 2, (P[3][1] + P[4][1]) / 2];
+      const L = Math.hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, ang = Math.atan2(uz, ux);
+      const yP = heightAt(...cen(P));
+      obx(b, (a[0] + c[0]) / 2, yP + 0.02, (a[1] + c[1]) / 2, L - 2, 0.05, 1.8, ang, '#cdc3ad');
+      const pathD = (x, z) => Math.abs((x - a[0]) * -uz + (z - a[1]) * ux);
+      let k = 0;
+      const [x0, z0, x1, z1] = P.reduce((r, [x, z]) => [Math.min(r[0], x), Math.min(r[1], z), Math.max(r[2], x), Math.max(r[3], z)], [Infinity, Infinity, -Infinity, -Infinity]);
+      for (let z = z0 + 2; z < z1; z += 4.6) for (let x = x0 + 1.5 + ((Math.round(z) % 2) ? 2.3 : 0); x < x1; x += 4.6) {
+        if (!inP(x, z) || edgeD(x, z) < 1.3 || pathD(x, z) < 2.2) continue;
+        const y = heightAt(x, z), h = Math.abs(Math.sin(x * 12.99 + z * 78.23)) * 43758.5 % 1;
+        if (h < 0.6) olivo(b, x, y, z, 0.9 + h * 0.3, k); else suche(b, x, y, z, 0.95, k, low);
+        k++;
+      }
+      for (let t = 6; t < L - 4; t += 9) {
+        for (const s of [-1, 1]) { const x = a[0] + ux * t + -uz * s * 1.6, z = a[1] + uz * t + ux * s * 1.6; if (inP(x, z)) bench(b, x, heightAt(x, z), z, ang); }
+        if (!low && Math.floor(t / 9) % 2 === 0) { const x = a[0] + ux * t + uz * 1.6, z = a[1] + uz * t - ux * 1.6; lamp(b, gl, x, heightAt(x, z), z, 4.5); }
+      }
     }
   }
   if (low) return;
-  // árboles, palmeras, bancas y faroles a lo largo del parque (lejos de la casa club, la piscina y la cancha)
-  const P = B.park, [px, pz] = cen(P);
-  const inP = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
-  const busy = (x, z) => [B.club, B.court, B.pool, B.pool2].some((q) => { const [cx, cz] = cen(q); return Math.hypot(x - cx, z - cz) < 9 || inP(x, z, q); });
-  let k = 0;
-  for (let i = 0; i < P.length; i++) {
-    const a = P[i], c = P[(i + 1) % P.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]);
-    for (let t = 4; t < L - 2; t += 9) {
-      const x0 = a[0] + ((c[0] - a[0]) * t) / L, z0 = a[1] + ((c[1] - a[1]) * t) / L;
-      const x = x0 + (px - x0) * (2.5 / Math.max(3, Math.hypot(px - x0, pz - z0))), z = z0 + (pz - z0) * (2.5 / Math.max(3, Math.hypot(px - x0, pz - z0)));
-      if (!inP(x, z, P) || busy(x, z)) continue;
-      const y = heightAt(x, z);
-      if (k % 3 === 2) palm(b, x, y, z, 0.8); else tree(b, x, y, z, 0.9, k % 2 ? '#4f8a3a' : '#3d7330');
-      if (k % 4 === 1) lamp(b, gl, x + 1.2, y, z + 1.2, 4);
-      k++;
-    }
-  }
   // la franja verde: árboles en fila y bancas
   {
     const S = B.strip, [a, c] = [[(S[0][0] + S[3][0]) / 2, (S[0][1] + S[3][1]) / 2], [(S[1][0] + S[2][0]) / 2, (S[1][1] + S[2][1]) / 2]];
