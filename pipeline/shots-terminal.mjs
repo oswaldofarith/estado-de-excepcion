@@ -37,7 +37,7 @@ const views = [
   { name: 'aerea', from: [...W(20, -20), 330], to: [...W(20, -21), 0] },
 ];
 const nightViews = ['dron', 'andenes', 'anden', 'foto', 'frente', 'bahias'];
-const SITES = ['terminal'];
+const SITES = ['terminal'], ATRAS = ['atras', 'bahias', 'patio'];
 
 async function closeTalk(page) {
   return page.evaluate(() => { const t = window.__gye.missions && window.__gye.missions.talk; if (t && t.isOpen) { t.close(); return true; } return false; });
@@ -73,9 +73,9 @@ for (const size of process.argv[3] ? [process.argv[3]] : ['pc', 'tel']) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
-  const p1 = await enter(page, tel, 'terminalterrestre'), d1 = W(22, -70);
+  const p1 = await enter(page, tel, 'terminalterrestre'), d1 = W(107, -52);
   const dd1 = Math.hypot(p1[0] - d1[0], p1[1] - d1[1]);
-  check(size, '?en=terminalterrestre empieza en la plaza, entre el edificio y los andenes', dd1 < 60, `en ${p1.map((v) => v.toFixed(1))} · a ${dd1.toFixed(1)} m`);
+  check(size, '?en=terminalterrestre empieza en la plaza, entre los taxis y los andenes', dd1 < 6, `en ${p1.map((v) => v.toFixed(1))} · a ${dd1.toFixed(1)} m`);
   const st = await page.evaluate(() => { const g = window.__gye, i = g.landmarks.info.filter((o) => o.key === 'terminal'); return { n: i.length, name: i[0] && i[0].name, sites: g.landmarks.north.sites.filter((y) => /terminal/.test(y.key)).map((y) => y.key) }; });
   check(size, 'el terminal sale una sola vez en la lista de lugares', st.n === 1 && /Rold/.test(st.name), JSON.stringify(st));
   for (const k of SITES) check(size, 'se arma ' + k, await waitFor(page, (k) => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === k); return s && s.obj; }, 180000, k));
@@ -107,20 +107,23 @@ for (const size of process.argv[3] ? [process.argv[3]] : ['pc', 'tel']) {
   check(size, 'de día los buses urbanos entran, paran y salen de los andenes', bus.entran >= 4 && bus.paran >= 5 && bus.salen >= 4 && bus.media >= 2.5, JSON.stringify(bus));
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${out}/${size}-juego.png` });
-  for (const V of views) { if (tel && !V.tel) continue; fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V)); }
+  // los vehículos parqueados se dibujan enteros cerca del jugador: para las vistas de atrás se lo lleva allá
+  const go = async (V) => { const to = ATRAS.includes(V.name) ? W(20, 62) : W(107, -52); if (go.at === to[0]) return; go.at = to[0]; await page.evaluate(([x, z]) => { const p = window.__gye.player.pos; p.x = x; p.z = z; }, to); await page.waitForTimeout(6000); };
+  for (const V of views) { if (tel && !V.tel) continue; await go(V); fs.writeFileSync(`${out}/${size}-${V.name}.png`, await shot(page, V)); }
 
   // ---- de noche ----
+  await go(views[0]);
   await page.evaluate(() => window.__gye.daynight.skip(11)); // las 9 de la noche
   await page.waitForTimeout(4000);
   await closeTalk(page);
   const night = await page.evaluate((SITES) => {
     const g = window.__gye; let glow = 0, em = 0, wash = 0;
-    for (const k of SITES) { const s = g.landmarks.north.sites.find((y) => y.key === k); if (s && s.obj) s.obj.traverse((m) => { if (!m.isMesh || !m.material.emissive || m.material.transparent) return; if (m.material.emissiveIntensity > 0.5) { glow++; em = m.material.emissiveIntensity; } else if (m.userData.own && m.material.emissiveIntensity > 0.1) wash = m.material.emissiveIntensity; }); }
+    for (const k of SITES) { const s = g.landmarks.north.sites.find((y) => y.key === k); if (s && s.obj) s.obj.traverse((m) => { if (!m.isMesh || !m.material.emissive || m.material.transparent) return; if (m.userData.own) wash = Math.max(wash, m.material.emissiveIntensity); else if (m.material.emissiveIntensity > 0.5) { glow++; em = m.material.emissiveIntensity; } }); }
     return { hour: +g.daynight.hour.toFixed(2), glow, em: +em.toFixed(2), wash: +wash.toFixed(2) };
   }, SITES);
-  check(size, 'de noche se prenden las luces y las cubiertas de los andenes quedan iluminadas', night.glow >= 1 && night.wash > 0.1 && (night.hour > 19 || night.hour < 5), JSON.stringify(night));
+  check(size, 'de noche se prenden las luces y las cubiertas de los andenes quedan iluminadas', night.glow >= 1 && night.wash > 0.4 && (night.hour > 19 || night.hour < 5), JSON.stringify(night));
   await page.screenshot({ path: `${out}/${size}-juego-noche.png` });
-  for (const V of views) { if (!nightViews.includes(V.name) || (tel && !V.tel)) continue; fs.writeFileSync(`${out}/${size}-${V.name}-noche.png`, await shot(page, V)); }
+  for (const V of views) { if (!nightViews.includes(V.name) || (tel && !V.tel)) continue; await go(V); fs.writeFileSync(`${out}/${size}-${V.name}-noche.png`, await shot(page, V)); }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));
   await ctx.close();
 }

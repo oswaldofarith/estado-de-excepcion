@@ -93,9 +93,11 @@ export function terminalTerrestre(north, h) {
   site.x = X(15, -30); site.z = Z(15, -30); site.r = 170;
   site.make = (st) => build(north, h, st);
 
-  // ?en=terminal: main.js suma 25 m al este y al sur. Se parte en la plaza de adelante, entre los andenes y la entrada
-  const at = [X(22, -70) - 25, Z(22, -70) - 25];
-  for (const k of ['terminal', 'terminalterrestre', 'jaimeroldos', 'terminalterrestreguayaquil']) lm.pos[k] = at;
+  // ?en=terminal: se parte a pie en la plaza, entre los taxis y los andenes, con el carro arrimado al lado (fuera de la
+  // calzada, para no taparles el paso a los buses). main.js le suma 25 m a pos
+  const at = { x: X(107, -52), z: Z(107, -52), face: { x: X(40, -60), z: Z(40, -60) }, car: { x: X(110.4, -47), z: Z(110.4, -47), h: ANG - Math.PI / 2 } };
+  lm.exact ||= {};
+  for (const k of ['terminal', 'terminalterrestre', 'jaimeroldos', 'terminalterrestreguayaquil']) { lm.exact[k] = at; lm.pos[k] = [at.x - 25, at.z - 25]; }
   const i = lm.info.find((q) => q.key === 'terminal');
   if (i) {
     i.name = 'Terminal Terrestre Jaime Roldós Aguilera'; i.x = X(0, 0); i.z = Z(0, 0); i.r = 150;
@@ -128,6 +130,9 @@ function strut(b, a, c, r, col) {
   }
 }
 
+// la franja, las cubiertas y los murales llevan un poco de luz propia, cada uno de su color: de día por el lado de sombra
+// (como en las fotos, se ven celestes también desde abajo) y de noche iluminados
+const DIA = 0.22;
 function build(north, h, site) {
   const g = new THREE.Group(), b = new Builder(), bt = new Builder(), gl = new Builder();
   const low = isLow(north), rnd = rng(20261224), signs = [];
@@ -337,7 +342,7 @@ function build(north, h, site) {
       const a = K.a0 + i * da + 0.0016, c = K.a0 + (i + 1) * da - 0.0016, st = i % 2 ? 0.14 : 0, m = (a + c) / 2, ya = 4.75 + st, yb = 5.75 + st;
       const top = [AR(K.r0, a, ya), AR(K.r1, a, yb), AR(K.r1, c, yb), AR(K.r0, c, ya)];
       poly(bt, top, C(i % 2 ? CELESTE2 : CELESTE), UP);
-      poly(b, top.map(([x, y, z]) => [x, y - 0.24, z]), C('#cfe6f3'), DOWN);
+      poly(bt, top.map(([x, y, z]) => [x, y - 0.24, z]), C('#d5ecfa'), DOWN);
       const side = (p, q, n3, col) => poly(bt, [[p[0], p[1] - 0.3, p[2]], [q[0], q[1] - 0.3, q[2]], [q[0], q[1] + 0.06, q[2]], [p[0], p[1] + 0.06, p[2]]], C(col), n3);
       side(top[0], top[3], [-Math.cos(m), 0, -Math.sin(m)], AZUL); side(top[1], top[2], [Math.cos(m), 0, Math.sin(m)], AZUL);
       side(top[0], top[1], [Math.sin(a), 0, -Math.cos(a)], AZUL); side(top[3], top[2], [-Math.sin(c), 0, Math.cos(c)], AZUL);
@@ -459,13 +464,14 @@ function build(north, h, site) {
 
   // ---------- las mallas ----------
   g.add(north.mesh(b));
-  const wash = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color('#7fb4e6'), emissiveIntensity: 0 });
+  const wash = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color('#ffffff'), emissiveIntensity: DIA });
+  wash.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor.rgb;'); };
   const tm = north.mesh(bt, wash); tm.userData.own = true; g.add(tm);
   if (!gl.empty) g.add(new THREE.Mesh(gl.build(), glowMat));
   for (const s of signs) g.add(s);
   site.anim = (dt) => {
     const k = Math.max(0, Math.min(1, (NIGHT.value - 0.25) / 0.5));
-    wash.emissiveIntensity = 0.3 * k * k * (3 - 2 * k);
+    wash.emissiveIntensity = DIA + 0.3 * k * k * (3 - 2 * k);
     tickTerminalBuses(dt); // los buses urbanos de los andenes solo existen con el terminal armado
   };
   return g;
