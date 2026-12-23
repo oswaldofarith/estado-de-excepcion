@@ -163,7 +163,7 @@ export class Look {
     const dusk = daynight.haze * (1 - daynight.night);
     // de noche la luna (y el cielo que alumbra la ciudad) deja sombras tenues: bajo los árboles no queda un pozo negro
     if ('intensity' in this.sun.shadow) this.sun.shadow.intensity = (0.82 - 0.3 * dusk) * (1 - 0.4 * cv) * (1 - 0.5 * daynight.night); // nublado: sombras suaves
-    daynight.hemi.intensity *= 1 + 0.22 * dusk;
+    daynight.hemi.intensity *= 1 + 0.3 * dusk;
     if (this.bloom) {
       // de día solo brillan reflejos fuertes; de noche, focos, ventanas y letreros
       const n = daynight.night;

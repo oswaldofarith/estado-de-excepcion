@@ -17,19 +17,13 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // revisión general de la luz: día, atardecer, noche y lluvia en el centro, una avenida del norte y una calle
-  { key: 'centro-dia', q: 'en=seminario&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true },
-  { key: 'centro-nublado', q: 'en=seminario&hora=11&lluvia=no&cielo=nublado&vista=baja' },
-  { key: 'centro-tarde', q: 'en=seminario&hora=17.7&lluvia=no&cielo=medio&vista=baja', tel: true },
-  { key: 'centro-noche', q: 'en=seminario&hora=21&lluvia=no&vista=baja', tel: true },
-  { key: 'centro-noche-arriba', q: 'en=seminario&hora=21&lluvia=no' },
-  { key: 'rotonda-noche', q: 'en=rotonda&hora=21.5&lluvia=no&vista=baja' },
-  { key: 'norte-dia-arriba', q: 'en=-1854,-697&hora=10&lluvia=no&cielo=despejado' },
-  { key: 'norte-tarde', q: 'en=-1854,-697&hora=18.1&lluvia=no&cielo=medio&vista=baja' },
-  { key: 'calle-lluvia-dia', q: 'en=-287,-314&hora=15&lluvia=si&vista=baja', tel: true },
-  { key: 'calle-lluvia-noche', q: 'en=-287,-314&hora=21&lluvia=si&vista=baja' },
-  { key: 'calle-noche', q: 'en=-287,-314&hora=22&lluvia=no&vista=baja' },
+  // segunda vuelta: atardecer y amanecer con el piso más claro
+  { key: 'norte-tarde', q: 'en=-1854,-697&hora=18.1&lluvia=no&cielo=medio&vista=baja', tel: true },
+  { key: 'centro-tarde', q: 'en=seminario&hora=17.7&lluvia=no&cielo=medio&vista=baja' },
+  { key: 'centro-oscurece', q: 'en=seminario&hora=18.5&lluvia=no&vista=baja' },
   { key: 'amanecer', q: 'en=sucre&hora=6.2&lluvia=no&cielo=medio&vista=baja' },
+  { key: 'centro-dia', q: 'en=seminario&hora=11&lluvia=no&cielo=despejado&vista=baja' },
+  { key: 'centro-noche', q: 'en=seminario&hora=21&lluvia=no&vista=baja' },
 ];
 
 for (const size of sizes) {
