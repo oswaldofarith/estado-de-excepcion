@@ -61,7 +61,7 @@ const plan = [[0, 1], [3.6, 3], [8.5, 3], [3.6, 2], [0, 2], [8.5, 2], [0, 2]];
 // el primer cuadro pasa de la pose de armado a la de parado (antes de dibujarse por primera vez)
 animateHero(g, 0, 1 / 60, 0);
 for (const dt of [1 / 60, 1 / 20]) {
-  let speed = 0, t = 0, nan = 0, maxJump = 0, hipJump = 0, lastHip = null, jumpAt = '', minFoot = 9, maxLow = -9, handIn = 0;
+  let speed = 0, t = 0, nan = 0, maxJump = 0, hipJump = 0, lastHip = null, jumpAt = '', minFoot = 9, maxLow = -9, handIn = 0, handAt = [];
   const prev = bones.map((b) => b.rotation.toArray().slice(0, 3));
   const stats = { quieto: [], caminar: [], correr: [] };
   for (const [target, dur] of plan) {
@@ -88,7 +88,7 @@ for (const dt of [1 / 60, 1 / 20]) {
       const low = Math.min(...feet);
       if (t > 0.5) { minFoot = Math.min(minFoot, low); maxLow = Math.max(maxLow, low); }
       for (const [bn, s] of [['foreL', -1], ['foreR', 1]]) {
-        if (inTorso(world(bn, pts[bn][0]))) handIn++; // mano dentro de la barriga
+        if (inTorso(world(bn, pts[bn][0]))) { handIn++; if (handAt.length < 6) handAt.push(`${bn} t=${t.toFixed(2)} v=${speed.toFixed(1)}`); } // mano dentro de la barriga
       }
       const r = g.userData.run, kind = speed < 0.3 ? 'quieto' : r < 0.1 ? 'caminar' : r > 0.9 ? 'correr' : null;
       if (kind) stats[kind].push(low);
@@ -101,7 +101,7 @@ for (const dt of [1 / 60, 1 / 20]) {
   if (dt < 0.02) check('la cadera no da saltos entre cuadros', hipJump < 0.03, `${hipJump.toFixed(4)} por cuadro`);
   check(`los pies no se hunden ${tag}`, minFoot > -0.02, `punto más bajo ${minFoot.toFixed(3)}`);
   check(`siempre hay un pie cerca del suelo al caminar ${tag}`, Math.max(...stats.caminar) < 0.05, `máx ${Math.max(...stats.caminar).toFixed(3)}`);
-  check(`las manos no atraviesan la barriga ${tag}`, handIn === 0, `${handIn} cuadros`);
+  check(`las manos no atraviesan la barriga ${tag}`, handIn === 0, `${handIn} cuadros ${handAt.join(', ')}`);
   console.log(`  pie más bajo: quieto ${Math.min(...stats.quieto).toFixed(3)}, caminar ${Math.min(...stats.caminar).toFixed(3)}..${Math.max(...stats.caminar).toFixed(3)}, correr ${Math.min(...stats.correr).toFixed(3)}..${Math.max(...stats.correr).toFixed(3)}`);
 }
 
