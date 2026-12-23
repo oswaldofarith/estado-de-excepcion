@@ -193,6 +193,22 @@ async function vistas() {
       await goTo(page, pos[0], pos[1], 0, true);
       await page.waitForTimeout(v.espera || 3500);
       const st = await page.evaluate(() => { const g = window.__gye, p = g.player, i = g.renderer.info.render; return { x: Math.round(p.pos.x), z: Math.round(p.pos.z), tri: i.triangles, calls: i.calls, veh: g.traffic.vehicles.length, geo: g.renderer.info.memory.geometries, tex: g.renderer.info.memory.textures, blocked: g.world.blocked(p.pos.x, p.pos.z) }; });
+      // ¿en qué se van los triángulos? Las mallas más pesadas de la escena en ese lugar (para la nota de rendimiento)
+      if (v.peso) st.peso = await page.evaluate(() => {
+        const g = window.__gye, l = [];
+        let scene = g.scene; if (!scene) { scene = g.world.scene || g.player.mesh; while (scene && scene.parent) scene = scene.parent; }
+        if (!scene) return null;
+        scene.traverseVisible((o) => {
+          if (!(o.isMesh || o.isPoints || o.isLine) || !o.geometry) return;
+          const ge = o.geometry, n = (ge.index ? ge.index.count : ge.attributes.position ? ge.attributes.position.count : 0) / 3;
+          const inst = o.isInstancedMesh ? o.count : ge.isInstancedBufferGeometry ? ge.instanceCount : 1;
+          let nm = o.name, q = o.parent; for (let d = 0; !nm && q && d < 4; d++, q = q.parent) nm = q.name;
+          const d = Math.round(Math.hypot((o.matrixWorld.elements[12] || 0) - g.player.pos.x, (o.matrixWorld.elements[14] || 0) - g.player.pos.z));
+          l.push([Math.round(n * (isFinite(inst) ? inst : 1)), nm || o.type, o.material && (o.material.name || o.material.type), o.castShadow ? 's' : '', o.frustumCulled ? '' : 'sin-descarte', d]);
+        });
+        l.sort((a, b) => b[0] - a[0]);
+        return { mallas: l.length, total: l.reduce((s, x) => s + x[0], 0), top: l.slice(0, 14) };
+      });
       const name = (v.n || v.k).replace(/[^a-z0-9-]/gi, '');
       try { await page.screenshot({ path: `${out}/${size}-${name}-juego.jpg`, type: 'jpeg', quality: 68, timeout: 90000 }); } catch (e) { console.log('sin captura', name); }
       if (size === 'pc' || v.telArriba) fs.writeFileSync(`${out}/${size}-${name}-arriba.jpg`, await aerial(page, pos[0], pos[1], v.h || 60, v.d || 70, v.a ?? 0.8));

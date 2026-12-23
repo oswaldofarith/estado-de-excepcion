@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 // edificios que el juego arma con un modelo propio a partir de su contorno (world.nameHooks): no se recortan
+const INTERNAS = new Set(['residential', 'unclassified', 'living_street', 'road']);
 const HOOKED = /^Palacio Municipal de Guayaquil$|^Yacht Club Naval$|antigua Gobernaci[oó]n|^La Previsora$|^Edificio El Tel[eé]grafo$|Santuario.*Alborada|Catedral Cat[oó]lica Metropolitana|El Sagrario|Palacio de Cristal|^Unipark$|Estadio Modelo|Coliseo Cerrado Voltaire|Aeropuerto Internacional Jos[eé] Joaqu[ií]n de Olmedo|^Policentro$|Abel Jim[eé]nez/i;
 const MARGIN = 0.5; // la pared queda a este tanto del borde de la calzada
 const MIN_PEN = 0.3; // se corrige lo que se mete más que esto
@@ -114,11 +115,21 @@ export function despejarCalles(chunks, { write = true, log = console.log, huella
           if (!t || inside > t.inside) thSeg.set(s.ri, { s, inside });
         }
       }
+      // calle de barrio que vive y termina dentro de un recinto con nombre (un cuartel dibujado como un solo edificio):
+      // es una vía interna, se trata como las de servicio (se corta en la pared) en vez de partir el edificio
+      const interna = (ri, len) => {
+        const r = roadsAll[ri].r;
+        if (!b.n || b.g || !INTERNAS.has(r.t)) return false;
+        let L = 0;
+        for (let i = 0; i + 3 < r.p.length; i += 2) L += Math.hypot(r.p[i + 2] - r.p[i], r.p[i + 3] - r.p[i + 1]);
+        // y termina adentro: una calle que entra y sale sigue siendo calle (ahí se parte el edificio)
+        return len >= 0.4 * L && (pin(r.p[0], r.p[1], b.p) || pin(r.p[r.p.length - 2], r.p[r.p.length - 1], b.p));
+      };
       // una calle (no de servicio) que lo parte en dos: se queda el pedazo más grande, del lado de la calle que le toca
       let P = b.p;
       const A0 = Math.abs(area(b.p));
       for (const [ri, len] of through) {
-        if (len < 3 || roadsAll[ri].r.t === 'service' || (b.g && b.k)) continue;
+        if (len < 3 || roadsAll[ri].r.t === 'service' || (b.g && b.k) || interna(ri, len)) continue;
         const { s } = thSeg.get(ri), H = s.hw + MARGIN;
         let best = null;
         for (const sd of [-1, 1]) {
@@ -154,7 +165,7 @@ export function despejarCalles(chunks, { write = true, log = console.log, huella
         const R = roadsAll[ri];
         if (len < 3) continue;
         if (b.g && (b.k || R.r.t !== 'service')) { drop = true; st.pabellones++; break; }
-        if (R.r.t !== 'service') continue;
+        if (R.r.t !== 'service' && !interna(ri, len)) continue;
         if (R.r.f || R.r.b) { skip.add(ri); continue; }
         if (!cuts.has(ri)) cuts.set(ri, []);
         cuts.get(ri).push(b.p);
