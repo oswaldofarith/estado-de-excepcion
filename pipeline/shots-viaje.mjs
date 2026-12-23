@@ -29,7 +29,7 @@ async function carga(page) {
   return page.evaluate(() => {
     const el = document.getElementById('travel'), i = el.querySelector('.ride-img');
     if (!el.classList.contains('carga') || !i) return { on: false };
-    const r = i.getBoundingClientRect(), nw = i.naturalWidth, nh = i.naturalHeight;
+    const r = { width: i.offsetWidth, height: i.offsetHeight }, nw = i.naturalWidth, nh = i.naturalHeight; // sin el acercamiento animado
     // tamaño de la imagen dibujada con object-fit: contain
     const k = nw ? Math.min(r.width / nw, r.height / nh) : 0;
     return { on: !el.classList.contains('hidden'), src: (i.getAttribute('src') || '').replace(/^.*\//, ''), loaded: i.complete && nw > 0,
@@ -115,9 +115,8 @@ async function run(size, viewport, phone) {
   await shot(page, `${out}/${size}-1-destino-marcado.png`);
   if (phone) await page.tap('#map-go'); else await page.keyboard.press('KeyT');
   await page.waitForTimeout(150);
+  checkCarga(size, await carga(page)); // antes de la captura: con WebGL por software la captura tarda más que el viaje
   await shot(page, `${out}/${size}-2-viajando.png`);
-  checkCarga(size, await carga(page));
-  await shot(page, `${out}/${size}-2b-imagen-de-carga.png`);
   const hour0 = await page.evaluate(() => window.__gye.daynight.hour);
   const t1 = await waitTrip(page, from);
   check(size, 'el viaje terminó', t1.ok, `${t1.secs.toFixed(0)} s`);
