@@ -386,14 +386,21 @@ function makeFlag(S, pole) {
 }
 
 // ---------- el lugar ----------
-// la capa de luz de noche.js, calculada con la misma cuenta que la pared (modelViewMatrix): así cae justo encima y no
-// parpadea en los teléfonos, sin adelantarla tanto que se vea a través de lo que tiene delante
+// lo que se ilumina de noche va en coordenadas locales: a 6 km del origen la tarjeta de video redondea al milímetro y la
+// capa de luz (noche.js) se pelea con la pared
+function local(mesh, F) {
+  mesh.geometry.translate(-F.A[0], 0, -F.A[1]);
+  mesh.position.set(F.A[0], 0, F.A[1]);
+  return mesh;
+}
+// esa capa, con la misma cuenta que la pared (modelViewMatrix): cae justo encima, sin adelantarla tanto que se vea a
+// través de lo que tiene delante
 function overlay(g, set) {
   const seen = new Set();
   g.traverse((o) => {
     const m = o.material;
     if (!m || !m.uniforms || !m.uniforms.uTint || seen.has(m)) return;
-    seen.add(m); m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -2;
+    seen.add(m); m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -4;
     m.vertexShader = m.vertexShader.replace('projectionMatrix * viewMatrix * wp', 'projectionMatrix * modelViewMatrix * vec4(position, 1.0)');
     set(m.uniforms);
   });
@@ -541,14 +548,14 @@ function build(north, h, F, site) {
     for (const [ox, oy, oz, s] of [[0, 7.2, 0, 9.5], [2.6, 6.2, 1.4, 6.5], [-2.4, 6.4, -1.6, 6.8], [0.6, 6, -2.8, 6], [-1, 8.6, 1.2, 6]]) bd.addGeometry(PRIM.ico, M(x + ox, gy + oy, z + oz, s, s * 0.72, s, ox), R() < 0.5 ? '#3f7a35' : '#4a8a3e');
   }
 
-  mon.add(north.mesh(b), north.mesh(bz));
+  mon.add(local(north.mesh(b), F), local(north.mesh(bz), F));
   g.add(mon);
   floodlight(mon); // de noche los reflectores suben por la torre y el bronce (noche.js)
   overlay(mon, () => {});
   // y otros, desde la jardinera, bañan el muro: el centro de la luz va detrás del tramo, para que alumbre la cara de la plaza
   for (const sg of [1, -1]) {
     const gw = new THREE.Group(), [cx, cz] = F.Q(R_WALL + 26, sg * 50 * D);
-    gw.add(north.mesh(wall[sg]));
+    gw.add(local(north.mesh(wall[sg]), F));
     g.add(gw);
     floodlight(gw);
     overlay(gw, (u) => { u.uC.value.set(cx, yb, cz); u.uH.value = 4.2; u.uR.value = 110; u.uTint.value.multiplyScalar(0.8); });
