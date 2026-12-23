@@ -1,0 +1,22 @@
+- ✓ [pc] ?en=roldos empieza en la explanada, frente a las dos figuras en -632.2,-5515.8 · a 0.0 m del punto de llegada
+- ✓ [pc] se arma el memorial 
+- ✓ [pc] se puede caminar por el camino, la explanada y el césped false,false,false,false,false,false,false
+- ✓ [pc] las velas, los pilares, las columnas, los templetes y las figuras son sólidos true,true,true,true,true,true,true,true,true,true,true
+- ✓ [pc] el memorial está una sola vez en la lista de lugares, con su nombre nuevo Memorial a Jaime Roldós y Martha Bucaram
+- ✓ [pc] el modelo no tiene valores rotos y las velas llegan a su altura 6 mallas · 6353 triángulos · punto más alto 13.00 m · versión completa
+- ✓ [pc] al llegar, el personaje mira hacia el memorial giro de diferencia 0.00 rad
+- ✓ [pc] la pantalla del juego muestra la ciudad al llegar variación 56.6
+- ✓ [pc] de noche se prenden los reflectores y el memorial queda bañado de luz {"hour":21.05,"glow":3,"wash":1,"pools":13}
+- ✓ [pc] la pantalla del juego muestra la ciudad de noche variación 28.7
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] ?en=roldos empieza en la explanada, frente a las dos figuras en -632.2,-5515.8 · a 0.0 m del punto de llegada
+- ✓ [tel] se arma el memorial 
+- ✓ [tel] se puede caminar por el camino, la explanada y el césped false,false,false,false,false,false,false
+- ✓ [tel] las velas, los pilares, las columnas, los templetes y las figuras son sólidos true,true,true,true,true,true,true,true,true,true,true
+- ✓ [tel] el memorial está una sola vez en la lista de lugares, con su nombre nuevo Memorial a Jaime Roldós y Martha Bucaram
+- ✓ [tel] el modelo no tiene valores rotos y las velas llegan a su altura 6 mallas · 5325 triángulos · punto más alto 13.00 m · versión modesta
+- ✓ [tel] al llegar, el personaje mira hacia el memorial giro de diferencia 0.00 rad
+- ✓ [tel] la pantalla del juego muestra la ciudad al llegar variación 48.4
+- ✓ [tel] de noche se prenden los reflectores y el memorial queda bañado de luz {"hour":21.05,"glow":3,"wash":1,"pools":13}
+- ✓ [tel] la pantalla del juego muestra la ciudad de noche variación 28.5
+- ✓ [tel] sin errores en la consola 

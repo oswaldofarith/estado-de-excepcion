@@ -1,0 +1,134 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=roldos empieza en la explanada, frente a las dos figuras",
+  "ok": true,
+  "extra": "en -632.2,-5515.8 · a 0.0 m del punto de llegada"
+ },
+ {
+  "size": "pc",
+  "name": "se arma el memorial",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se puede caminar por el camino, la explanada y el césped",
+  "ok": true,
+  "extra": "false,false,false,false,false,false,false"
+ },
+ {
+  "size": "pc",
+  "name": "las velas, los pilares, las columnas, los templetes y las figuras son sólidos",
+  "ok": true,
+  "extra": "true,true,true,true,true,true,true,true,true,true,true"
+ },
+ {
+  "size": "pc",
+  "name": "el memorial está una sola vez en la lista de lugares, con su nombre nuevo",
+  "ok": true,
+  "extra": "Memorial a Jaime Roldós y Martha Bucaram"
+ },
+ {
+  "size": "pc",
+  "name": "el modelo no tiene valores rotos y las velas llegan a su altura",
+  "ok": true,
+  "extra": "6 mallas · 6353 triángulos · punto más alto 13.00 m · versión completa"
+ },
+ {
+  "size": "pc",
+  "name": "al llegar, el personaje mira hacia el memorial",
+  "ok": true,
+  "extra": "giro de diferencia 0.00 rad"
+ },
+ {
+  "size": "pc",
+  "name": "la pantalla del juego muestra la ciudad al llegar",
+  "ok": true,
+  "extra": "variación 56.6"
+ },
+ {
+  "size": "pc",
+  "name": "de noche se prenden los reflectores y el memorial queda bañado de luz",
+  "ok": true,
+  "extra": "{\"hour\":21.05,\"glow\":3,\"wash\":1,\"pools\":13}"
+ },
+ {
+  "size": "pc",
+  "name": "la pantalla del juego muestra la ciudad de noche",
+  "ok": true,
+  "extra": "variación 28.7"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=roldos empieza en la explanada, frente a las dos figuras",
+  "ok": true,
+  "extra": "en -632.2,-5515.8 · a 0.0 m del punto de llegada"
+ },
+ {
+  "size": "tel",
+  "name": "se arma el memorial",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se puede caminar por el camino, la explanada y el césped",
+  "ok": true,
+  "extra": "false,false,false,false,false,false,false"
+ },
+ {
+  "size": "tel",
+  "name": "las velas, los pilares, las columnas, los templetes y las figuras son sólidos",
+  "ok": true,
+  "extra": "true,true,true,true,true,true,true,true,true,true,true"
+ },
+ {
+  "size": "tel",
+  "name": "el memorial está una sola vez en la lista de lugares, con su nombre nuevo",
+  "ok": true,
+  "extra": "Memorial a Jaime Roldós y Martha Bucaram"
+ },
+ {
+  "size": "tel",
+  "name": "el modelo no tiene valores rotos y las velas llegan a su altura",
+  "ok": true,
+  "extra": "6 mallas · 5325 triángulos · punto más alto 13.00 m · versión modesta"
+ },
+ {
+  "size": "tel",
+  "name": "al llegar, el personaje mira hacia el memorial",
+  "ok": true,
+  "extra": "giro de diferencia 0.00 rad"
+ },
+ {
+  "size": "tel",
+  "name": "la pantalla del juego muestra la ciudad al llegar",
+  "ok": true,
+  "extra": "variación 48.4"
+ },
+ {
+  "size": "tel",
+  "name": "de noche se prenden los reflectores y el memorial queda bañado de luz",
+  "ok": true,
+  "extra": "{\"hour\":21.05,\"glow\":3,\"wash\":1,\"pools\":13}"
+ },
+ {
+  "size": "tel",
+  "name": "la pantalla del juego muestra la ciudad de noche",
+  "ok": true,
+  "extra": "variación 28.5"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
