@@ -42,6 +42,7 @@ import { duranorte, duranorteFill, dnLow } from './duranorte.mjs';
 import { recreo, recreoFill } from './recreo.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
 import { inMalecon, inMaleconFloor, maleconLowH, maleconTall } from './malecon-zona.mjs';
+import { despejarCalles, secarAguas, huellasDeLugares } from './despejar-calles.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -2031,6 +2032,13 @@ const REGION = 4;
 rmSync(new URL('./chunks/', OUT), { recursive: true, force: true });
 rmSync(new URL('./regions/', OUT), { recursive: true, force: true });
 mkdirSync(new URL('./regions/', OUT), { recursive: true });
+// ninguna casa metida en la calzada, ni árbol, ni vía de servicio por dentro de un edificio; y las lagunas que ya son
+// lotizaciones dejan de ser agua (despejar-calles.mjs)
+{
+  const pf = new URL('./places.json', OUT);
+  despejarCalles(chunks, { huellas: existsSync(pf) ? huellasDeLugares(JSON.parse(readFileSync(pf, 'utf8'))) : [] });
+  secarAguas(water, chunks);
+}
 const index = {};
 const regions = new Map();
 let bytes = 0;

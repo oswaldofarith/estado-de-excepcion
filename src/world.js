@@ -301,6 +301,8 @@ export class World {
       shoreOf.set(sp.i, { nat, seam });
     }
     water.forEach((w, wi) => {
+      // laguna vieja del mapa que hoy es una lotización con sus calles encima (pipeline/despejar-calles.mjs): es tierra
+      if (w.x) return;
       // lagunas y piscinas pequeñas van por encima de los parques y canchas que las rodean
       let ar = 0;
       for (let i = 0; i < w.p.length; i += 2) { const j = (i + 2) % w.p.length; ar += w.p[i] * w.p[j + 1] - w.p[j] * w.p[i + 1]; }
@@ -681,6 +683,7 @@ export class World {
   addBridgeDeck(r, ch, flat, bulbs, pools) {
     const off = r.pb ? r.w / 2 + 0.45 : r.w / 2 + 1.75; // por fuera de la vereda
     let acc = hash2(r.p[0], r.p[1]) * 20, lamp = 0;
+    const noRail = r.br || 0;
     for (let i = 0; i < r.p.length - 2; i += 2) {
       const ax = r.p[i], az = r.p[i + 1], bx = r.p[i + 2], bz = r.p[i + 3];
       const len = Math.hypot(bx - ax, bz - az);
@@ -695,10 +698,13 @@ export class World {
           const px1 = ax + ux * s1 + nx * sd * off, pz1 = az + uz * s1 + nz * sd * off;
           if (!this.inWater(px0, pz0) && !this.inWater(px1, pz1)) continue;
           const mx = (px0 + px1) / 2, mz = (pz0 + pz1) / 2;
-          flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, -0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
-          flat.addGeometry(PRIM.box, M(mx, 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
-          flat.addGeometry(PRIM.box, M(mx, 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
-          this.addSeg(ch.segs, px0 - nx * sd * 0.2, pz0 - nz * sd * 0.2, px1 - nx * sd * 0.2, pz1 - nz * sd * 0.2);
+          // de ese lado va pegada la otra calzada del puente (r.br, pipeline/despejar-calles.mjs): ahí no hay baranda
+          if (!(noRail & (sd < 0 ? 1 : 2))) {
+            flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, -0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
+            flat.addGeometry(PRIM.box, M(mx, 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
+            flat.addGeometry(PRIM.box, M(mx, 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
+            this.addSeg(ch.segs, px0 - nx * sd * 0.2, pz0 - nz * sd * 0.2, px1 - nx * sd * 0.2, pz1 - nz * sd * 0.2);
+          }
           if (sd === 1) {
             // pila bajo el tablero (se ve el fuste saliendo del agua)
             const before = acc;
@@ -714,7 +720,9 @@ export class World {
         lamp += pl;
         if (lamp >= 32) {
           lamp = 0;
-          const sd = Math.floor(acc / 32) % 2 ? 1 : -1;
+          let sd = Math.floor(acc / 32) % 2 ? 1 : -1;
+          if (noRail === 3) continue; // calzada del medio: los faroles van en las de afuera
+          if (noRail & (sd < 0 ? 1 : 2)) sd = -sd;
           const px = ax + ux * sm + nx * sd * (off - 0.1), pz = az + uz * sm + nz * sd * (off - 0.1);
           if (!this.inWater(px, pz)) continue;
           const H = r.pb ? 5 : 9, arm = r.pb ? 1 : 1.8;

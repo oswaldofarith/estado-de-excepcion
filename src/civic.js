@@ -1,6 +1,7 @@
 // Arquitectura de iglesias, colegios y universidades, y la cerca con letrero de cada campus.
 import * as THREE from 'three';
 import { PRIM, M, orientedBox } from './geom.js';
+import { edgesNear, distToEdge } from './graph.js';
 
 const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
 const CHURCH_WALL = ['#f3eee2', '#efe3c4', '#f6f1e6', '#e9dcc0', '#f2e8d0'];
@@ -21,6 +22,17 @@ const GABLE = (() => {
   return g;
 })();
 
+function inFlat(x, z, p) {
+  let c = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c;
+  return c;
+}
+// ¿el punto cae en la calzada de una calle manejable?
+function onRoad(x, z) {
+  for (const e of edgesNear(x, z, 14)) if (e.drive && distToEdge(e, x, z).d < (e.w || 6) / 2 + 0.6) return true;
+  return false;
+}
+
 // Iglesia: nave con techo a dos aguas y campanario con cruz en el frente.
 // La huella del mapa sigue siendo la que choca; el modelo cabe dentro de ella.
 export function addChurch(b, bd, base, cx, cz) {
@@ -31,7 +43,18 @@ export function addChurch(b, bd, base, cx, cz) {
   const roof = CHURCH_ROOF[Math.floor(hash2(cz, cx) * CHURCH_ROOF.length)];
   const ang = -ob.angle;
   const big = ob.L * ob.Wd > 900;
-  const L = ob.L * 0.92, W = ob.Wd * 0.86;
+  // en una huella que no es un rectángulo (un trapecio, una manzana entera) la caja se sale de ella y la nave o la
+  // torre quedan sobre la calle: se achica hasta que las cuatro esquinas caen dentro de la huella
+  let fit = 1;
+  for (; fit > 0.6; fit -= 0.08) {
+    let ok = true;
+    for (const su of [-1, 1]) for (const sv of [-1, 1]) {
+      const x = ob.cx + ob.ux * su * ob.L * 0.46 * fit - ob.uz * sv * ob.Wd * 0.43 * fit, z = ob.cz + ob.uz * su * ob.L * 0.46 * fit + ob.ux * sv * ob.Wd * 0.43 * fit;
+      if (!inFlat(x, z, bd.p)) ok = false;
+    }
+    if (ok) break;
+  }
+  const L = ob.L * 0.92 * fit, W = ob.Wd * 0.86 * fit;
   const wallH = Math.min(14, Math.max(7, bd.h * 0.55));
   // la torre va en el extremo que da a la calle (no lo sabemos: lo decide la posición)
   const dir = r > 0.5 ? 1 : -1;
@@ -150,6 +173,8 @@ export function addCampus(flat, group, a, hfn) {
       const s0 = (len * k) / pieces, s1 = (len * (k + 1)) / pieces, sm = (s0 + s1) / 2;
       const x = x1 + ux * sm, z = z1 + uz * sm;
       if (gt && Math.hypot(x - gt[0], z - gt[1]) < 5.5) continue;
+      // el cerco no cruza la calle que entra al colegio
+      if (onRoad(x, z) || onRoad(x1 + ux * s0, z1 + uz * s0) || onRoad(x1 + ux * s1, z1 + uz * s1)) continue;
       const y = H(x, z);
       flat.addGeometry(PRIM.box, M(x, y + 0.45, z, s1 - s0 + 0.05, 0.9, 0.3, ry), wallC);
       flat.addGeometry(PRIM.box, M(x, y + 1.4, z, s1 - s0 + 0.05, 0.08, 0.08, ry), '#3d4247');
