@@ -17,12 +17,11 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // árboles del Malecón: sombra bajo la copa y flores caídas sueltas
-  { key: 'malecon-tarde', q: 'en=rotonda&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true },
-  { key: 'malecon-dia', q: 'en=rotonda&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true },
-  { key: 'malecon-medio', q: 'en=rotonda&hora=15&lluvia=no&cielo=medio&vista=baja' },
-  { key: 'malecon-noche', q: 'en=rotonda&hora=21&lluvia=no&vista=baja' },
-  { key: 'centro-tarde', q: 'en=seminario&hora=17.7&lluvia=no&cielo=nublado&vista=baja', tel: true },
+  // árboles frente a la cámara en el Malecón: sombra bajo la copa y flores caídas sueltas
+  { key: 'arboles-tarde', q: 'en=morisca&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true, trees: true },
+  { key: 'arboles-dia', q: 'en=morisca&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true, trees: true },
+  { key: 'arboles-medio', q: 'en=morisca&hora=15.5&lluvia=no&cielo=medio&vista=baja', trees: true },
+  { key: 'arboles-noche', q: 'en=morisca&hora=21&lluvia=no&vista=baja', trees: true },
 ];
 
 for (const size of sizes) {
@@ -41,6 +40,20 @@ for (const size of sizes) {
       await page.waitForTimeout(7000);
       // la hora no avanza mientras se toman las capturas
       await page.evaluate(() => { const d = window.__gye.daynight; d.update = () => d.apply(); });
+      if (spot.trees) {
+        // guayacán, flamboyán y samán frente a la cámara, para ver la sombra bajo la copa y las flores caídas
+        await page.evaluate(() => {
+          const g = window.__gye, p = g.player, f = g.world.forest, keys = f.stats().tris.map((t) => t.key);
+          const d = new g.camera.position.constructor(); g.camera.getWorldDirection(d); d.y = 0; d.normalize();
+          const sx = -d.z, sz = d.x, out = [];
+          for (const [key, a, b] of [['guayacan', 13, 0], ['flamboyan', 20, -12], ['saman', 22, 13]]) {
+            const x = p.pos.x + d.x * a + sx * b, z = p.pos.z + d.z * a + sz * b;
+            out.push(keys.indexOf(key), x, g.suelo.heightAt(x, z), z, 1);
+          }
+          f.setChunk('__prueba', out);
+        });
+        await page.waitForTimeout(1500);
+      }
       if (spot.lamp || spot.moon) {
         // al lado de un poste de la calle (o mirando hacia la luna) y unos pasos para que la cámara se acomode
         await page.evaluate(({ lamp, moon }) => {
