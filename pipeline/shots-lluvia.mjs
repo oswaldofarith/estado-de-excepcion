@@ -54,6 +54,14 @@ for (const size of sizes) {
           f.setChunk('__prueba', out);
         });
         await page.waitForTimeout(3000);
+        const hits = await page.evaluate(() => {
+          const g = window.__gye, f = g.world.forest, m = f.ao.instanceMatrix.array, R = new g.camera.constructor().constructor;
+          const T = g.scene.constructor; // three: tomar Raycaster desde el espacio de nombres no es posible; usar el de la cámara
+          const out = [];
+          const rc = new (Object.getPrototypeOf(g.scene).constructor === T ? window.__gyeRay || Object : Object)();
+          return { py: g.player.pos.y, gyP: g.suelo.groundY(g.player.pos.x, g.player.pos.z), hP: g.suelo.heightAt(g.player.pos.x, g.player.pos.z), ao0: [m[12], m[13], m[14]], gyT: g.suelo.groundY(m[12], m[14], g.suelo.heightAt(m[12], m[14])), hT: g.suelo.heightAt(m[12], m[14]) };
+        });
+        console.log(JSON.stringify({ spot: spot.key, hits }));
       }
       if (spot.lamp || spot.moon) {
         // al lado de un poste de la calle (o mirando hacia la luna) y unos pasos para que la cámara se acomode
