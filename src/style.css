@@ -104,6 +104,12 @@ body.touch #map-help .tip-touch { display: inline; }
 #btn-b { right: calc(120px + env(safe-area-inset-right)); bottom: calc(40px + env(safe-area-inset-bottom)); }
 .tbtn.small { width: 54px; height: 54px; font-size: 12px; right: calc(30px + env(safe-area-inset-right)); bottom: calc(30px + env(safe-area-inset-bottom)); }
 .tbtn.on { background: #f39c12dd; }
+/* pelea a pie: «Puñete» y «Patada» junto al botón grande, «Cubrir» un poco más allá */
+.tbtn.pelea { width: 64px; height: 64px; font-size: 13px; background: #7a1f1fc4; }
+.tbtn.pelea:active { background: #f39c12dd; }
+#btn-punch { right: calc(122px + env(safe-area-inset-right)); bottom: calc(122px + env(safe-area-inset-bottom)); }
+#btn-kick { right: calc(114px + env(safe-area-inset-right)); bottom: calc(196px + env(safe-area-inset-bottom)); }
+#btn-guard { right: calc(190px + env(safe-area-inset-right)); bottom: calc(190px + env(safe-area-inset-bottom)); background: #1f4f7ac4; }
 .tbtn.dim { opacity: .45; }
 
 /* pantalla de inicio: portada de fondo (horizontal en pantallas anchas, vertical en celulares) */

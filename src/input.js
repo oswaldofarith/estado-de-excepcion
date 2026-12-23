@@ -12,6 +12,8 @@ export const input = {
   radioDir: 0, // R: emisora siguiente (+1), Q: la anterior (-1)
   viewPressed: false, // V (o el botón «Vista»): cámara de arriba o baja detrás del hombro
   lookDX: 0, lookDY: 0, // arrastre en la pantalla (pixeles) para girar la cámara baja
+  punchPressed: false, kickPressed: false, // U o Z: puñete; I o X: patada (fight.js los encadena en combos)
+  guard: false, // Y apretada (o el botón «Cubrir»): cubrirse de los golpes
 };
 const keys = new Set();
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -35,6 +37,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyK') input.keysPressed = true;
   if (e.code === 'KeyR') input.radioDir = 1;
   if (e.code === 'KeyQ') input.radioDir = -1;
+  if (e.code === 'KeyU' || e.code === 'KeyZ') input.punchPressed = true;
+  if (e.code === 'KeyI' || e.code === 'KeyX') input.kickPressed = true;
   // que Espacio o Enter no vuelvan a apretar un botón que quedó enfocado ni muevan la página
   if (['Space', 'Enter', 'NumpadEnter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   input.touchMode = false;
@@ -43,7 +47,7 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 
 let stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
-let bHeld = false, hornHeld = false;
+let bHeld = false, hornHeld = false, guardHeld = false;
 export function initTouch() {
   const zone = document.getElementById('stick-zone');
   const base = document.getElementById('stick-base');
@@ -91,6 +95,10 @@ export function initTouch() {
   btn('btn-cam', () => (input.camPressed = true));
   btn('btn-view', () => (input.viewPressed = true));
   btn('btn-horn', () => (hornHeld = true), () => (hornHeld = false));
+  // pelea a pie: cada toque es un golpe; «Cubrir» vale mientras se aprieta
+  btn('btn-punch', () => (input.punchPressed = true));
+  btn('btn-kick', () => (input.kickPressed = true));
+  btn('btn-guard', () => (guardHeld = true), () => (guardHeld = false));
   document.getElementById('touch').classList.remove('hidden');
 }
 
@@ -109,9 +117,12 @@ export function pollInput() {
   // a pie: Shift o el botón dejan corriendo; en el celular, llevar el joystick al borde también corre
   input.run = input.runToggle || (stick.id !== null && Math.hypot(stick.x, stick.y) > 0.92);
   input.brake = k('Space') || (bHeld && input.inVehicle);
+  input.guard = !input.inVehicle && (k('KeyY') || guardHeld);
 }
 export function consumeEnter() { const v = input.enterPressed; input.enterPressed = false; return v; }
 export function consumeSpace() { const v = input.spacePressed; input.spacePressed = false; return v; }
+export function consumePunch() { const v = input.punchPressed; input.punchPressed = false; return v; }
+export function consumeKick() { const v = input.kickPressed; input.kickPressed = false; return v; }
 export function consumeSound() { const v = input.soundPressed; input.soundPressed = false; return v; }
 export function consumeRadio() { const v = input.radioDir; input.radioDir = 0; return v; }
 export function consumeKeys() { const v = input.keysPressed; input.keysPressed = false; return v; }
@@ -147,5 +158,6 @@ export function consumeTime() { const v = input.timePressed; input.timePressed =
 // al volver del mapa: se olvidan las teclas de una sola vez que se apretaron con el juego en pausa
 export function clearPresses() {
   input.enterPressed = input.camPressed = input.timePressed = input.spacePressed = input.soundPressed = input.keysPressed = input.viewPressed = false;
+  input.punchPressed = input.kickPressed = false;
   input.radioDir = 0; input.lookDX = input.lookDY = 0;
 }

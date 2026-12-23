@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { pedGeometry, pedAccessories, PED_BONES, PB, HEAD_Y } from './pedbody.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { vestir, zonaRopa } from './ropa.js';
+import { LOWER } from './fightanim.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52', '#9a6240', '#7a4b31', '#c79873'];
 const HAIR = ['#1b1b1b', '#2e1f14', '#3b2a1a', '#140d08', '#1b1b1b', '#4a2f1c'];
@@ -605,6 +606,22 @@ export class Crowd {
     an.hy += (yaw - an.hy) * kg; an.hp += (pitch - an.hp) * kg;
     rotModel(PB.head, 0, 1, 0, an.hy);
     rotModel(PB.head, 0, 0, 1, an.hp);
+    // ---- pelea (fight.js): la capa de golpes de esta persona manda sobre lo anterior; en guardia y
+    // caminando, las piernas siguen su paso
+    const fx = h.fx;
+    if (fx && fx.c && fx.w > 1e-3) {
+      const fw = fx.w, fl = fw * (fx.c.legsFree ? 1 - mv : 1), fq = fx.q;
+      for (let j = 0; j < NB; j++) {
+        const wj = LOWER[j] ? fl : fw;
+        if (wj <= 1e-4) continue;
+        const o = j * 4;
+        const d = Q[o] * fq[o] + Q[o + 1] * fq[o + 1] + Q[o + 2] * fq[o + 2] + Q[o + 3] * fq[o + 3] < 0 ? -1 : 1;
+        Q[o] += (fq[o] * d - Q[o]) * wj; Q[o + 1] += (fq[o + 1] * d - Q[o + 1]) * wj; Q[o + 2] += (fq[o + 2] * d - Q[o + 2]) * wj; Q[o + 3] += (fq[o + 3] * d - Q[o + 3]) * wj;
+        normQ(j);
+      }
+      hx += (fx.h[0] - hx) * fl; hy += (fx.h[1] - hy) * fl; hz += (fx.h[2] - hz) * fl;
+      if (fw > 0.3) { phoneOn = false; umbOn = false; }
+    }
     h.phoneOn = phoneOn; h.umbOn = umbOn;
     an.first = false;
 

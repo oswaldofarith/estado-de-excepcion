@@ -1,5 +1,5 @@
 // La Garzota, la avenida de las Américas, Kennedy y Urdesa (arte original, formas simplificadas):
-// el templo budista, el edificio De Plata, el de CNEL EP (en cnel.js), el monumento a Roldós,
+// el templo budista, el edificio De Plata, el de CNEL EP (en cnel.js), el memorial a Roldós (en roldos.js),
 // las manos de la Fraternidad Guayaquileña, el centro comercial El Terminal, el Sky Building, el
 // Centro de Convenciones, el Cuartel Modelo, los hospitales Omni, Clínica Kennedy Alborada y
 // Clínica Kennedy, el Parque Japonés, el Hilton Colón, el World Trade Center, el Gobierno Zonal,
@@ -12,6 +12,7 @@ import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { CnelGarzota } from './cnel.js';
+import { roldosMemorial } from './roldos.js';
 import { parkStall, parkSlot } from './parked.js';
 
 const TAU = Math.PI * 2;
@@ -160,13 +161,8 @@ export class Kennedy {
       this.cnel = new CnelGarzota(north, this.h, N.electrica);
     }
     if (N.roldos) {
-      const R = N.roldos, rIn = Math.max(6, R.r - 9);
-      w.exclusions.push({ x: R.x, z: R.z, r: rIn });
-      w.treeClear.push({ x: R.x, z: R.z, r: rIn });
-      this.post('roldos', R.x, R.z, 9);
-      info('roldos', 'Monumento a Jaime Roldós Aguilera', 'En el redondel de La Garzota: homenaje al presidente Jaime Roldós y a Martha Bucaram de Roldós.', R.x, R.z, 50, { short: 'Roldós' });
-      north.site('roldos', R.x, R.z, rIn, () => this.roldos(R.x, R.z, rIn));
-      lm.pos.roldos = [R.x - R.r - 22, R.z - 18];
+      // el memorial a Jaime Roldós y Martha Bucaram llena el redondel (src/roldos.js)
+      roldosMemorial(north, this.h, N.roldos);
     }
 
     // ---------- avenida de las Américas ----------
@@ -430,35 +426,6 @@ export class Kennedy {
     const [sx, sz] = f.F(0, D / 2 - 1.85);
     g.add(h.put(h.sign('EDIFICIO DE PLATA', 16, 2, { bg: '#7d868e', sub: 'LA GARZOTA' }), sx, 12.5, sz, f.nx, f.nz));
     return this.pack(g, b, bw, gl);
-  }
-
-  // ---------- Monumento a Jaime Roldós (diseño propio) ----------
-  roldos(x, z, rIn) {
-    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), h = this.h;
-    b.addGeometry(PRIM.cyl16, M(x, 0.2, z, rIn * 2 + 0.6, 0.4, rIn * 2 + 0.6), '#c9c4b8');
-    b.addGeometry(PRIM.cyl16, M(x, 0.43, z, rIn * 2 - 0.4, 0.06, rIn * 2 - 0.4), '#5d8f45');
-    // caminos en cruz y anillo de flores
-    for (const a of [0, Math.PI / 2]) obx(b, x, 0.44, z, rIn * 2 - 1, 0.06, 2.4, a, '#d6cfbf');
-    for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU; b.addGeometry(PRIM.ico, M(x + Math.cos(a) * rIn * 0.55, 0.6, z + Math.sin(a) * rIn * 0.55, 1.4, 0.9, 1.4, a), k % 2 ? '#e0457b' : '#f2c81e'); }
-    for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU + 0.39; palm(b, x + Math.cos(a) * rIn * 0.82, z + Math.sin(a) * rIn * 0.82, 1.1); }
-    // pedestal escalonado
-    b.addGeometry(PRIM.box, M(x, 0.6, z, 9, 1.2, 9), '#bdb6a8');
-    b.addGeometry(PRIM.box, M(x, 1.6, z, 6.4, 0.8, 6.4), '#d8d2c4');
-    b.addGeometry(PRIM.box, M(x, 2.5, z, 4.6, 1, 3), '#cfc8ba');
-    // dos alas blancas que se levantan (el vuelo)
-    for (const s of [-1, 1]) {
-      b.addGeometry(PRIM.box, M(x + s * 1.6, 9, z - 0.8, 0.7, 13, 2.6, 0, 0, s * 0.26), '#f4f2ec');
-      b.addGeometry(PRIM.box, M(x + s * 3.3, 14.4, z - 0.8, 0.5, 4, 2, 0, 0, s * 0.6), '#f4f2ec');
-    }
-    b.addGeometry(PRIM.sphere, M(x, 15.6, z - 0.8, 1.2, 1.2, 1.2), '#e2b84a');
-    // las figuras de bronce, una al lado de la otra, mirando al sur
-    figure(b, x - 0.75, 3, z + 0.4, Math.PI / 2, 1.5, '#7a5a35');
-    figure(b, x + 0.75, 3, z + 0.4, Math.PI / 2, 1.42, '#7a5a35');
-    b.addGeometry(PRIM.box, M(x, 4.85, z + 0.45, 0.9, 0.18, 0.18), '#7a5a35');
-    for (const [sx, sz] of [[3.4, 3.4], [-3.4, 3.4], [3.4, -3.4], [-3.4, -3.4]]) gl.addGeometry(PRIM.sphere, M(x + sx, 2.1, z + sz, 0.5, 0.5, 0.5), '#fff2c8');
-    g.add(h.put(h.sign('JAIME ROLDÓS AGUILERA', 4.2, 0.9, { bg: '#5e4a36', fg: '#f3d9a4', sub: 'MARTHA BUCARAM DE ROLDÓS' }), x, 2.5, z + 1.52, 0, 1));
-    g.add(h.put(h.sign('JAIME ROLDÓS AGUILERA', 4.2, 0.9, { bg: '#5e4a36', fg: '#f3d9a4', sub: 'MARTHA BUCARAM DE ROLDÓS' }), x, 2.5, z - 1.52, 0, -1));
-    return this.pack(g, b, null, gl);
   }
 
   // ---------- Las manos: Fraternidad Guayaquileña (diseño propio) ----------
