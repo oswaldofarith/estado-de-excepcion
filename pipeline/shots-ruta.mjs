@@ -55,13 +55,6 @@ const state = (page) => page.evaluate(() => {
     bar: document.getElementById('map-dest').classList.contains('hidden') ? '' : document.getElementById('map-dest-text').textContent,
   };
 });
-// un punto de la ruta a m metros de donde vas
-const pointAhead = (page, m) => page.evaluate((m) => {
-  const u = window.__gye.cityMap.hud.ruta, r = u.r, s = Math.min(r.len - 1, u.s + m);
-  let i = 1; while (i < r.cum.length - 1 && r.cum[i] < s) i++;
-  const k = (s - r.cum[i - 1]) / Math.max(0.01, r.cum[i] - r.cum[i - 1]);
-  return { x: r.pts[i * 2 - 2] + (r.pts[i * 2] - r.pts[i * 2 - 2]) * k, z: r.pts[i * 2 - 1] + (r.pts[i * 2 + 1] - r.pts[i * 2 - 1]) * k };
-}, m);
 // mueve al personaje (y su carro, si va en uno) a un punto, sin pasar por el viaje con pantalla de carga
 const moveTo = (page, q) => page.evaluate((q) => {
   const p = window.__gye.player;
@@ -102,6 +95,8 @@ async function run(size, viewport, phone) {
   await page.waitForTimeout(500);
   st = await state(page);
   check(size, 'la barra del destino dice cuánto falta por la calle', /por la calle/.test(st.bar) && !/línea recta/.test(st.bar), `«${st.bar}»`);
+  const fit = await page.evaluate(() => { const e = document.getElementById('map-dest-text'), b = document.getElementById('map-dest').getBoundingClientRect(); return { cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1, in: b.left >= 0 && b.right <= innerWidth + 1, h: Math.round(b.height) }; });
+  check(size, 'el texto del destino se lee entero, dentro de la pantalla', !fit.cut && fit.in, `barra de ${fit.h} px de alto`);
   // toda la ruta en la pantalla
   const span = Math.max(Math.abs(goal.x - from.x) / (W * 0.7), Math.abs(goal.z - from.z) / (H * 0.6));
   await centerOn(page, (goal.x + from.x) / 2, (goal.z + from.z) / 2, 1 / span);
@@ -136,8 +131,17 @@ async function run(size, viewport, phone) {
   // ---------- 3) avanzar y desviarse ----------
   st = await state(page);
   const left0 = st.left, calcs0 = st.calcs;
-  for (const m of [60, 60, 60, 60, 60]) { await moveTo(page, await pointAhead(page, m)); await page.waitForTimeout(700); }
-  await waitFor(page, (l) => window.__gye.cityMap.hud.ruta.left < l - 200, left0, 60000);
+  // de 60 en 60 m, esperando a que la ruta te alcance (con WebGL por software el juego va a pocos cuadros)
+  const s0 = await page.evaluate(() => window.__gye.cityMap.hud.ruta.s);
+  for (let k = 1; k <= 5; k++) {
+    await moveTo(page, await page.evaluate((s) => {
+      const r = window.__gye.cityMap.hud.ruta.r;
+      let i = 1; while (i < r.cum.length - 1 && r.cum[i] < s) i++;
+      const t = (s - r.cum[i - 1]) / Math.max(0.01, r.cum[i] - r.cum[i - 1]);
+      return { x: r.pts[i * 2 - 2] + (r.pts[i * 2] - r.pts[i * 2 - 2]) * t, z: r.pts[i * 2 - 1] + (r.pts[i * 2 + 1] - r.pts[i * 2 - 1]) * t };
+    }, s0 + 60 * k));
+    await waitFor(page, (s) => window.__gye.cityMap.hud.ruta.s > s, s0 + 60 * k - 15, 60000);
+  }
   st = await state(page);
   check(size, 'al avanzar 300 m por la ruta baja lo que falta, sin calcularla otra vez', st.calcs === calcs0 && Math.abs(left0 - st.left - 300) < 60, `${km(left0)} → ${km(st.left)} · ${st.calcs - calcs0} cálculos`);
   // 140 m fuera de la ruta
@@ -197,7 +201,8 @@ async function run(size, viewport, phone) {
     h.setDest(d);
     return d;
   });
-  await page.waitForTimeout(1500);
+  // espera a que el minimapa se vuelva a pintar (se pinta con el juego andando)
+  await waitFor(page, () => { const mm = document.getElementById('minimap'), d = mm.getContext('2d').getImageData(0, 0, mm.width, mm.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 31) < 28 && Math.abs(d[i + 1] - 157) < 28 && Math.abs(d[i + 2] - 85) < 28) n++; return n > 60; }, null, 60000);
   st = await state(page);
   check(size, 'un destino de trabajo tiene su ruta, pintada de verde', st.has && st.green > 60 && st.purple < base0 + 40, `${st.green} pixeles verdes · ${km(st.len)}`);
   await shot(page, `${out}/${size}-7-minimapa-trabajo.png`, { clip: await page.evaluate(() => { const r = document.getElementById('minimap').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }) });
