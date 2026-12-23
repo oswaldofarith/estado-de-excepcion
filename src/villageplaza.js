@@ -119,7 +119,7 @@ function build(north, h, site) {
     const ca = o.c0 || CREAM2, cb = o.c1 || CREAM, bb = o.b || b, yb = o.y0 ?? -0.6;
     wall(bb, s0, t0, s1, t0, yb, top, ca, cb, NORTH); wall(bb, s0, t1, s1, t1, yb, top, ca, cb, SOUTH);
     wall(bb, s0, t0, s0, t1, yb, top, ca, cb, WEST); wall(bb, s1, t0, s1, t1, yb, top, ca, cb, EAST);
-    flat(bb, s0, s1, t0, t1, top, o.roof || ROOF);
+    flat(o.rb || bb, s0, s1, t0, t1, top, o.roof || ROOF);
     if (o.par) { const p = o.par, th = 0.35, c = o.pc || cb; bx(bb, s0, s1, t0, t0 + th, top, top + p, c); bx(bb, s0, s1, t1 - th, t1, top, top + p, c); bx(bb, s0, s0 + th, t0, t1, top, top + p, c); bx(bb, s1 - th, s1, t0, t1, top, top + p, c); }
   };
   // cornisa que da la vuelta a un rectángulo (o solo por los lados pedidos)
@@ -181,13 +181,14 @@ function build(north, h, site) {
     return f;
   };
   // ventana: marco claro y vidrio oscuro; algunas quedan con la luz prendida de noche
+  let FR = b; // adónde van los marcos: a la malla que se ilumina de noche en las fachadas a la calle
   const win = (f, uc, ya, ww, hh, o = {}) => {
     const fr = o.fr ?? 0.2, lit = rnd() < (o.lit ?? 0.4), bb = lit ? gl : b;
     if (o.arch) {
-      f.archBand(b, uc, ya, ww, ya + hh, fr, 0.07, TRIM); f.rect(b, uc - ww / 2 - fr, uc + ww / 2 + fr, ya - fr, ya, 0.07, TRIM);
+      f.archBand(FR, uc, ya, ww, ya + hh, fr, 0.07, TRIM); f.rect(FR, uc - ww / 2 - fr, uc + ww / 2 + fr, ya - fr, ya, 0.07, TRIM);
       f.arch(bb, uc, ya, ww, ya + hh, 0.13, GLASS, GLASS2, low ? 5 : 8);
     } else {
-      f.rect(b, uc - ww / 2 - fr, uc + ww / 2 + fr, ya - fr, ya + hh + fr, 0.07, TRIM);
+      f.rect(FR, uc - ww / 2 - fr, uc + ww / 2 + fr, ya - fr, ya + hh + fr, 0.07, TRIM);
       f.rect(bb, uc - ww / 2, uc + ww / 2, ya, ya + hh, 0.13, GLASS, GLASS2);
     }
     if (!low && !o.plain) { f.rect(b, uc - 0.04, uc + 0.04, ya, ya + hh, 0.17, MULL); f.rect(b, uc - ww / 2, uc + ww / 2, ya + hh * 0.62, ya + hh * 0.62 + 0.07, 0.17, MULL); }
@@ -203,10 +204,10 @@ function build(north, h, site) {
   block(0, 22, -45, -9, HS, { par: 0.8 });
   block(22, 32.9, -37, -9, F2, { par: 0.6 });
   block(0, 33, -9, 19, 21.5, { par: 0.8 }); block(33, 52, -2, 19, 21.5, { par: 0.8 }); // las salas de cine
-  block(52, 56, -2, 19, F3, { par: PAR });
-  block(-36, 56, 19, 68, F3, { par: PAR, roof: '#b4b3ab' }); // el cuerpo del centro comercial
-  block(11, 56, 68, 72, F3, { par: PAR, roof: '#b4b3ab' });
-  block(-2, 11, 58, 70.5, 22.5, { par: 0.7 }); // el bloque alto del cine
+  block(52, 56, -2, 19, F3, { par: PAR, b: bt, rb: b });
+  block(-36, 56, 19, 68, F3, { par: PAR, roof: '#b4b3ab', b: bt, rb: b }); // el cuerpo del centro comercial
+  block(11, 56, 68, 72, F3, { par: PAR, roof: '#b4b3ab', b: bt, rb: b });
+  block(-2, 11, 58, 70.5, 22.5, { par: 0.7, b: bt, rb: b }); // el bloque alto del cine
   block(-51.5, -36, 19, 66, HS, { par: 0.8 }); // el ala del parqueo
   // techos grises de lámina con sus cumbreras y equipos
   if (!low) {
@@ -220,8 +221,8 @@ function build(north, h, site) {
   // cornisas de remate
   band(b, -51.5, 0, -79.3, 19, HS - 0.9, HS - 0.4, 0.3, TRIM, 'nw');
   band(b, -51.5, -36, 19, 66, HS - 0.9, HS - 0.4, 0.3, TRIM, 'ws');
-  band(b, -36, 56, 19, 68, F3 + 0.15, F3 + 0.6, 0.35, TRIM, 'w');
-  band(b, -2, 11, 58, 70.5, 21.6, 22.2, 0.35, TRIM, 'nsew');
+  band(bt, -36, 56, 19, 68, F3 + 0.15, F3 + 0.6, 0.35, TRIM, 'w');
+  band(bt, -2, 11, 58, 70.5, 21.6, 22.2, 0.35, TRIM, 'nsew');
   band(b, 0, 52, -9, 19, 20.5, 21.0, 0.3, TRIM, 'e');
 
   // ---------- el pabellón de teja de la esquina suroeste y la torrecita del cine ----------
@@ -236,15 +237,16 @@ function build(north, h, site) {
   // =====================================================================================================
   // fachada sur
   // =====================================================================================================
+  FR = bt;
   // ---- el tramo de tres pisos, entre el bloque del cine y la torre ----
   const fs = face(11, 72, 42.5, 72);
-  fs.box(b, 0, 31.5, F1 - 0.25, F1 + 0.25, 0, 0.32, TRIM);
-  fs.box(b, 0, 19.3, F2 - 0.2, F2 + 0.2, 0, 0.25, TRIM);
-  fs.box(b, 0, 31.5, F3 + 0.15, F3 + 0.6, 0, 0.38, TRIM);
+  fs.box(bt, 0, 31.5, F1 - 0.25, F1 + 0.25, 0, 0.32, TRIM);
+  fs.box(bt, 0, 19.3, F2 - 0.2, F2 + 0.2, 0, 0.25, TRIM);
+  fs.box(bt, 0, 31.5, F3 + 0.15, F3 + 0.6, 0, 0.38, TRIM);
   for (let i = 0; i < 9; i++) win(fs, 1.75 + i * 3.5, 8.0, 1.5, 3.3);
   // el cuerpo de las tres ventanas de arco, con su techo de teja sobre canes y la linterna
   for (const u of [5.5, 10.5, 15.5]) win(fs, u, 14.5, 1.7, 2.9, { arch: true, lit: 0.7 });
-  block(13, 30, 63, 72, 20.6, { y0: F3 - 0.2 });
+  block(13, 30, 63, 72, 20.6, { y0: F3 - 0.2, b: bt, rb: b });
   hip(b, 13, 30, 63, 72, 20.6, 23.3, 1.5);
   for (const u of low ? [2.4, 10.5, 18.6] : [2.4, 6.4, 10.5, 14.6, 18.6]) bar(b, [11 + u, 72.05, 18.7], [11 + u, 73.35, 20.4], 0.11, WOOD);
   bx(b, 20.4, 22.6, 66.4, 68.6, 22.3, 23.9, CREAM); hip(b, 20.4, 22.6, 66.4, 68.6, 23.9, 24.8, 0.45);
@@ -254,7 +256,7 @@ function build(north, h, site) {
 
   // ---- el bloque alto del cine ----
   const fb = face(-2, 70.5, 11, 70.5);
-  fb.box(b, 0, 13, F1 - 0.25, F1 + 0.25, 0, 0.32, TRIM);
+  fb.box(bt, 0, 13, F1 - 0.25, F1 + 0.25, 0, 0.32, TRIM);
   fb.shed(b, 0, 13, F2 + 0.95, F2 + 0.1, 1.5, TILE_B, TILE_A);
   for (const u of [3.4, 9.6]) win(fb, u, 8.0, 1.5, 3.3);
   sg(fb, 'CINES', 6.4, 1.9, 6.5, 16.2, { bg: '', fg: '#2769b0' });
@@ -262,10 +264,10 @@ function build(north, h, site) {
 
   // ---- el paño ciego del supermercado, con el arco del parqueo ----
   const fw = face(-36, 68, -2, 68);
-  fw.box(b, 11.5, 34, F1 - 0.25, F1 + 0.25, 0, 0.3, TRIM);
-  fw.box(b, 0, 34, 0, 0.9, 0, 0.12, CREAM2);
-  fw.archBand(b, 6.5, 0, 7, 3.6, 0.55, 0.09, TRIM, 10); fw.arch(b, 6.5, 0, 7, 3.6, 0.13, '#1f2226', '#2c3035', 10);
-  for (const u of [0.6, 33.4]) fw.box(b, u - 0.6, u + 0.6, 0, F3 + 0.15, 0, 0.22, CREAM2);
+  fw.box(bt, 11.5, 34, F1 - 0.25, F1 + 0.25, 0, 0.3, TRIM);
+  fw.box(bt, 0, 34, 0, 0.9, 0, 0.12, CREAM2);
+  fw.archBand(bt, 6.5, 0, 7, 3.6, 0.55, 0.09, TRIM, 10); fw.arch(b, 6.5, 0, 7, 3.6, 0.13, '#1f2226', '#2c3035', 10);
+  for (const u of [0.6, 33.4]) fw.box(bt, u - 0.6, u + 0.6, 0, F3 + 0.15, 0, 0.22, CREAM2);
   sg(fw, 'SUPERMERCADO', 18, 2.9, 21, 12.2, { bg: '', fg: '#c8332a' });
   // el ala del parqueo: el otro arco
   const fp = face(-51.5, 66, -36, 66);
@@ -303,14 +305,14 @@ function build(north, h, site) {
   // =====================================================================================================
   // ---- entre las dos torres ----
   const fe1 = face(56, 59, 56, 44.5);
-  fe1.box(b, 0, 14.5, F2 - 0.2, F2 + 0.2, 0, 0.25, TRIM); fe1.box(b, 0, 14.5, F3 + 0.15, F3 + 0.6, 0, 0.38, TRIM);
+  fe1.box(bt, 0, 14.5, F2 - 0.2, F2 + 0.2, 0, 0.25, TRIM); fe1.box(bt, 0, 14.5, F3 + 0.15, F3 + 0.6, 0, 0.38, TRIM);
   fe1.shed(b, 0, 14.5, F1 + 0.6, F1 - 0.3, 1.5, TILE_B, TILE_A);
   for (const u of [2.4, 5.6, 8.9, 12.1]) win(fe1, u, 8.0, 1.4, 3.2);
   for (const u of [3.7, 10.8]) fe1.rect(rnd() < 0.7 ? gl : b, u - 2.6, u + 2.6, 0.4, 4.2, 0.1, '#2b3138', '#46525c');
   sg(fe1, 'ALMACÉN', 8, 1.9, 7.25, 16.4, { bg: '#17181a', fg: '#f4f1ea' });
   // ---- el ala norte: locales con toldos naranja, ventanas rectas y ventanitas cuadradas arriba ----
   const fe2 = face(56, 31.5, 56, -2);
-  fe2.box(b, 0, 33.5, F1 - 0.25, F1 + 0.25, 0, 0.3, TRIM); fe2.box(b, 0, 33.5, F2 - 0.2, F2 + 0.2, 0, 0.25, TRIM); fe2.box(b, 0, 33.5, F3 + 0.15, F3 + 0.6, 0, 0.38, TRIM);
+  fe2.box(bt, 0, 33.5, F1 - 0.25, F1 + 0.25, 0, 0.3, TRIM); fe2.box(bt, 0, 33.5, F2 - 0.2, F2 + 0.2, 0, 0.25, TRIM); fe2.box(bt, 0, 33.5, F3 + 0.15, F3 + 0.6, 0, 0.38, TRIM);
   const SHOPS = [['BANCO', '#1f4f7a'], ['FARMACIA', '#2f7a4a'], ['ÓPTICA', '#5a3d7a'], ['LIBRERÍA', '#7a4a1f'], ['VIAJES', '#1f6f7a'], ['CAFETERÍA', '#6a2f2a']];
   for (let i = 0; i < 6; i++) {
     const u = 3.2 + i * 5.4;
@@ -341,13 +343,13 @@ function build(north, h, site) {
     for (const f of [fE, fS, fN, fW]) for (const k of [-1, 0, 1]) win(f, f.L / 2 + k * 3.1, 20.9, 1.5, 2.3, { arch: true, lit: 0.85, plain: true });
     // el portal: cuerpo claro que sale, con el arco de la puerta, el óculo y su alero de teja
     fE.box(bt, 2, 11, -0.6, 13.6, 0, 0.9, PANEL);
-    fE.box(b, 1.7, 11.3, 13.6, 14.0, 0, 1.15, TRIM);
+    fE.box(bt, 1.7, 11.3, 13.6, 14.0, 0, 1.15, TRIM);
     fE.shed(b, 1.5, 11.5, 15.1, 14.0, 1.9, TILE_B, TILE_A);
-    fE.archBand(b, 6.5, 0, 4.2, 4.6, 0.5, 0.97, TRIM, 10); fE.arch(gl, 6.5, 0.15, 4.2, 4.6, 1.02, '#2d3740', '#566874', 10);
+    fE.archBand(bt, 6.5, 0, 4.2, 4.6, 0.5, 0.97, TRIM, 10); fE.arch(gl, 6.5, 0.15, 4.2, 4.6, 1.02, '#2d3740', '#566874', 10);
     if (!low) { fE.rect(b, 6.45, 6.55, 0.15, 6.6, 1.06, MULL); fE.rect(b, 4.4, 8.6, 4.55, 4.65, 1.06, MULL); }
-    fE.disc(b, 6.5, 10.3, 1.75, 0.97, TRIM); fE.disc(gl, 6.5, 10.3, 1.3, 1.03, '#2d3740');
+    fE.disc(bt, 6.5, 10.3, 1.75, 0.97, TRIM); fE.disc(gl, 6.5, 10.3, 1.3, 1.03, '#2d3740');
     if (!low) { fE.rect(b, 6.46, 6.54, 9.0, 11.6, 1.07, MULL); fE.rect(b, 5.2, 7.8, 10.26, 10.34, 1.07, MULL); }
-    for (const u of [2.5, 10.5]) fE.box(b, u - 0.45, u + 0.45, 0, 13.6, 0.9, 1.1, TRIM);
+    for (const u of [2.5, 10.5]) fE.box(bt, u - 0.45, u + 0.45, 0, 13.6, 0.9, 1.1, TRIM);
     sg(fE, 'VILLAGE PLAZA', 6.2, 0.9, 6.5, 7.6, { bg: '', fg: '#7b4a2a' }, 1.0);
   }
 
@@ -362,19 +364,19 @@ function build(north, h, site) {
     for (const f of [fS, fE]) {
       // el zócalo de la planta baja, su cornisa y el balcón de balaustres
       f.box(bt, -0.8, 15.8, -0.6, F1, 0, 0.8, TAUPE2);
-      f.box(b, -1.0, 16.0, F1, F1 + 0.4, 0, 1.05, TRIM);
-      f.arch(gl, 7.5, 0.1, 3.6, 3.3, 0.86, '#2d3740', '#566874', 8); f.archBand(b, 7.5, 0, 3.6, 3.3, 0.4, 0.83, TRIM, 8);
-      for (const u of [2.8, 12.2]) { f.rect(b, u - 1.35, u + 1.35, 0.7, 4.5, 0.83, TRIM); f.rect(rnd() < 0.6 ? gl : b, u - 1.15, u + 1.15, 0.9, 4.3, 0.87, GLASS, GLASS2); }
-      f.box(b, -0.9, 15.9, F1 + 1.3, F1 + 1.5, 0.85, 1.02, TRIM);
-      if (!low) for (let u = -0.6; u < 15.7; u += 0.62) f.box(b, u - 0.09, u + 0.09, F1 + 0.4, F1 + 1.3, 0.87, 1.0, TRIM);
+      f.box(bt, -1.0, 16.0, F1, F1 + 0.4, 0, 1.05, TRIM);
+      f.arch(gl, 7.5, 0.1, 3.6, 3.3, 0.86, '#2d3740', '#566874', 8); f.archBand(bt, 7.5, 0, 3.6, 3.3, 0.4, 0.83, TRIM, 8);
+      for (const u of [2.8, 12.2]) { f.rect(bt, u - 1.35, u + 1.35, 0.7, 4.5, 0.83, TRIM); f.rect(rnd() < 0.6 ? gl : b, u - 1.15, u + 1.15, 0.9, 4.3, 0.87, GLASS, GLASS2); }
+      f.box(bt, -0.9, 15.9, F1 + 1.3, F1 + 1.5, 0.85, 1.02, TRIM);
+      if (!low) for (let u = -0.6; u < 15.7; u += 0.62) f.box(bt, u - 0.09, u + 0.09, F1 + 0.4, F1 + 1.3, 0.87, 1.0, TRIM);
       else f.rect(b, -0.9, 15.9, F1 + 0.4, F1 + 1.3, 0.94, '#e4dccb');
       // pilastras de las esquinas con su capitel
-      for (const u of [1.1, 13.9]) { f.box(bt, u - 1.1, u + 1.1, F1, 25.6, 0, 0.22, TAUPE2); f.box(b, u - 1.25, u + 1.25, 23.9, 24.5, 0, 0.42, TRIM); }
+      for (const u of [1.1, 13.9]) { f.box(bt, u - 1.1, u + 1.1, F1, 25.6, 0, 0.22, TAUPE2); f.box(bt, u - 1.25, u + 1.25, 23.9, 24.5, 0, 0.42, TRIM); }
       // el nicho claro y el arco alto de vidrio
       f.arch(bt, 7.5, F1 + 0.4, 8.8, 20.3, 0.06, PANEL, '#f2e9d6', 12);
-      f.archBand(b, 7.5, F1 + 0.4, 6.0, 19.8, 0.5, 0.13, TRIM, 12);
+      f.archBand(bt, 7.5, F1 + 0.4, 6.0, 19.8, 0.5, 0.13, TRIM, 12);
       f.arch(gl, 7.5, F1 + 0.6, 6.0, 19.8, 0.2, '#1f2a34', '#3b4d5b', 12);
-      f.box(b, 7.5 - 0.35, 7.5 + 0.35, 23.25, 24.1, 0.1, 0.4, TRIM); // la clave del arco
+      f.box(bt, 7.5 - 0.35, 7.5 + 0.35, 23.25, 24.1, 0.1, 0.4, TRIM); // la clave del arco
       if (!low) {
         for (const u of [6.5, 8.5]) f.rect(b, u - 0.05, u + 0.05, F1 + 0.6, 22.6, 0.25, MULL);
         for (let y = 9.4; y < 20; y += 2.6) f.rect(b, 4.5, 10.5, y - 0.05, y + 0.05, 0.25, MULL);
@@ -389,7 +391,7 @@ function build(north, h, site) {
     const grow = (R, d) => R.map(([s, t]) => { const ds = s - cs, dt = t - ct, k = Math.max(Math.abs(ds), Math.abs(dt)), f = (k + d) / k; return [cs + ds * f, ct + dt * f]; });
     const ringWall = (bb, R, ya, yb, ca, cb = ca) => { for (let i = 0; i < R.length; i++) { const p = R[i], q = R[(i + 1) % R.length]; wall(bb, p[0], p[1], q[0], q[1], ya, yb, ca, cb, H((p[0] + q[0]) / 2 - cs, 0, (p[1] + q[1]) / 2 - ct)); } };
     const cap = (bb, R, y, col, up = true) => poly(bb, R.map(([s, t]) => P(s, t, y)), C(col), up ? UP : DOWN);
-    const octBand = (R, ya, yb, out, col) => { const Ro = grow(R, out); ringWall(b, Ro, ya, yb, col); cap(b, Ro, yb, col); cap(b, Ro, ya, col, false); };
+    const octBand = (R, ya, yb, out, col) => { const Ro = grow(R, out); ringWall(bt, Ro, ya, yb, col); cap(bt, Ro, yb, col); cap(bt, Ro, ya, col, false); };
     // del cuadrado al octógono: los cuatro chaflanes
     cap(bt, [[s0, t0], [s1, t0], [s1, t1], [s0, t1]], TWH, TAUPE);
     ringWall(bt, OCT, TWH, BEL1, TAUPE, '#d6bea2');
@@ -397,7 +399,7 @@ function build(north, h, site) {
     const main = [face(a0 + c, c1, a1 - c, c1), face(a1, c1 - c, a1, c0 + c), face(a1 - c, c0, a0 + c, c0), face(a0, c0 + c, a0, c1 - c)];
     for (const f of main) for (const k of [-1, 0, 1]) {
       const u = f.L / 2 + k * 2.15;
-      f.archBand(b, u, 29.15, 1.3, 30.75, 0.16, 0.05, TRIM, 6); f.arch(gl, u, 29.15, 1.3, 30.75, 0.08, '#2e2a26', '#4a4038', 6);
+      f.archBand(bt, u, 29.15, 1.3, 30.75, 0.16, 0.05, TRIM, 6); f.arch(gl, u, 29.15, 1.3, 30.75, 0.08, '#2e2a26', '#4a4038', 6);
     }
     // el techo de teja, con el alero ancho, y el remate
     const EAVE = grow(OCT, 2.0), ye = BEL1 + 0.05, apex = P(cs, ct, APEX), E = C(TILE_A), A = C(TILE_B);
@@ -407,6 +409,7 @@ function build(north, h, site) {
     b.addGeometry(PRIM.sphere, M(X(cs, ct), y0 + APEX + 0.25, Z(cs, ct), 0.55, 0.55, 0.55), '#7a5a3a');
   }
 
+  FR = b;
   // =====================================================================================================
   // lados oeste y norte: paños ciegos, pilastras, puertas de servicio y andenes
   // =====================================================================================================
@@ -536,7 +539,7 @@ function build(north, h, site) {
   const tm = north.mesh(bt, wash); tm.userData.own = true; g.add(tm);
   if (!gl.empty) g.add(new THREE.Mesh(gl.build(), glowMat));
   for (const s of signs) g.add(s);
-  // de noche las torres quedan bañadas de luz cálida
-  site.anim = () => { const k = Math.max(0, Math.min(1, (NIGHT.value - 0.25) / 0.5)); wash.emissiveIntensity = 0.3 * k * k * (3 - 2 * k); };
+  // de noche las torres y las fachadas a la calle quedan bañadas de luz cálida
+  site.anim = () => { const k = Math.max(0, Math.min(1, (NIGHT.value - 0.25) / 0.5)); wash.emissiveIntensity = 0.28 * k * k * (3 - 2 * k); };
   return g;
 }
