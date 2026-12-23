@@ -391,6 +391,7 @@ const pos = (x) => (x > 0 ? x : 0);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 const HAND = [0.01, 0.86, 0.252]; // la mano derecha de pie
+export const PUSH = [0.8, 0.05, 0.6]; // los dos brazos al frente, en el manubrio de la carretilla
 
 export class Crowd {
   constructor(scene, cap = 128, shadows = false) {
@@ -480,6 +481,7 @@ export class Crowd {
     const L = h.look;
     if (fall > 0.01) return 'limp';
     if (sit > 0.01) return h.act === 'talk' ? 'talk' : L.phone && L.seed > 0.5 ? 'phone' : 'lap';
+    if (h.act === 'push') return 'push'; // empuja su carretilla, ande o esté parado
     if (h.leash) return 'leash'; // paseando al perro: la mano derecha con la correa
     if (L.acc === 'umbrella' && this.day) return 'umbrella';
     if (moving) return L.walkText ? 'text' : 'swing';
@@ -581,6 +583,7 @@ export class Crowd {
         Lf = [0.15 + 0.15 * Math.sin(t * 1.7 + 1), 0.1, 0.45 + 0.5 * pos(Math.sin(t * 1.9 + 2))];
         break;
       case 'umbrella': R = [0.75, 0.08, 1.05]; umbOn = true; break;
+      case 'push': R = PUSH; Lf = PUSH; break;
       case 'leash': R = [0.3, 0.1, 0.55 + 0.06 * Math.sin(t * 2.3)]; break;
       case 'lap': R = [0.55, 0.05, 0.7]; Lf = [0.55, 0.05, 0.7]; break;
       case 'limp': R = [0.3, 1.1, 0.2]; Lf = [-0.2, 1.0, 0.3]; break;

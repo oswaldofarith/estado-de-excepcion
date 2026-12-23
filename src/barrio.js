@@ -18,7 +18,8 @@ import { tallAllowed } from './skyline.js';
 import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js';
 import { heightAt } from './terrain.js';
 import { NIGHT } from './fx.js';
-import { footScaled, footDepth } from './gente.js';
+import { footScaled, footDepth, gente } from './gente.js';
+import { Crowd, randomLook, stepWalk } from './crowd.js';
 
 export const hash = (x, z, k = 0) => Math.abs(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453) % 1;
 export function rng(seed) { let k = Math.floor(seed * 2147483646) + 1; return () => ((k = (k * 16807) % 2147483647) / 2147483647); }
@@ -755,8 +756,7 @@ function umbrella(b, tint, x, z, h, r) {
   tinted(b, tint, PRIM.cone8, M(x, h + 0.2, z, r * 2, 0.45, r * 2), '#ffffff', 3);
 }
 const KINDS = [
-  { key: 'frutas', walk: 1, day: 1, build(b, t) {
-    person(b, t, { push: 1, hat: 'paja' });
+  { key: 'frutas', walk: 1, day: 1, push: 1, hat: 'straw', build(b, t) {
     tinted(b, t, PRIM.box, M(1.9, 1.05, 0, 1.9, 0.3, 1.05), '#8b5a2b', 0);
     tinted(b, t, PRIM.box, M(1.9, 1.25, 0.53, 1.9, 0.18, 0.05), '#7a4b22', 0);
     tinted(b, t, PRIM.box, M(1.9, 1.25, -0.53, 1.9, 0.18, 0.05), '#7a4b22', 0);
@@ -767,8 +767,7 @@ const KINDS = [
     let k = 0;
     for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) tinted(b, t, PRIM.ico, M(1.15 + i * 0.3, 1.32 + ((i + j) % 2) * 0.06, -0.33 + j * 0.33, 0.3, 0.28, 0.3), FR[(k++ * 5) % FR.length], 0);
   } },
-  { key: 'helados', walk: 1, day: 1, build(b, t) {
-    person(b, t, { push: 1, hat: 'gorra' });
+  { key: 'helados', walk: 1, day: 1, push: 1, hat: 'cap', build(b, t) {
     tinted(b, t, PRIM.box, M(1.45, 1.05, 0, 1.15, 0.9, 0.85), '#f2f4f5', 0);
     tinted(b, t, PRIM.box, M(1.45, 1.52, 0, 1.17, 0.06, 0.87), '#5bc0eb', 0);
     tinted(b, t, PRIM.box, M(1.45, 0.82, 0, 1.17, 0.12, 0.87), '#5bc0eb', 0);
@@ -776,8 +775,7 @@ const KINDS = [
     for (const z of [-0.48, 0.48]) wheel(b, t, 1.45, 0.33, z, 0.33);
     umbrella(b, t, 1.45, 0, 2.95, 1.05);
   } },
-  { key: 'comida', walk: 1, day: 0, build(b, t) {
-    person(b, t, { push: 1, apron: 1 });
+  { key: 'comida', walk: 1, day: 0, push: 1, apron: 1, build(b, t) {
     tinted(b, t, PRIM.box, M(1.55, 0.92, 0, 1.4, 0.72, 0.9), '#b8bec4', 0);
     tinted(b, t, PRIM.box, M(1.55, 1.6, 0, 1.3, 0.62, 0.82), '#cde8ee', 0);
     tinted(b, t, PRIM.box, M(1.55, 1.93, 0, 1.36, 0.05, 0.86), '#8d949a', 0);
@@ -787,8 +785,7 @@ const KINDS = [
     for (const z of [-0.48, 0.48]) wheel(b, t, 1.95, 0.3, z, 0.3);
     tinted(b, t, PRIM.box, M(0.85, 1.12, 0, 0.12, 0.06, 0.7), '#9aa0a6', 0);
   } },
-  { key: 'raspados', walk: 1, day: 1, build(b, t) {
-    person(b, t, { push: 1, hat: 'gorra' });
+  { key: 'raspados', walk: 1, day: 1, push: 1, hat: 'cap', build(b, t) {
     tinted(b, t, PRIM.box, M(1.45, 0.98, 0, 1.2, 0.72, 0.8), '#2e86de', 0);
     tinted(b, t, PRIM.box, M(1.45, 1.36, 0, 1.24, 0.05, 0.84), '#f4f4f0', 0);
     tinted(b, t, PRIM.box, M(1.7, 1.6, 0, 0.5, 0.42, 0.42), '#e9f5fb', 0);
@@ -798,14 +795,12 @@ const KINDS = [
     tinted(b, t, PRIM.box, M(0.8, 1.1, 0, 0.12, 0.06, 0.66), '#9aa0a6', 0);
     umbrella(b, t, 1.95, 0, 2.9, 0.95);
   } },
-  { key: 'cooler', walk: 0, day: 1, build(b, t) {
-    person(b, t, { hat: 'gorra' });
+  { key: 'cooler', walk: 0, day: 1, hat: 'cap', build(b, t) {
     tinted(b, t, PRIM.box, M(0.25, 0.28, 0.75, 0.75, 0.56, 0.5), '#f5f5f0', 0);
     tinted(b, t, PRIM.box, M(0.25, 0.59, 0.75, 0.77, 0.07, 0.52), '#2d7dd2', 0);
     for (let i = 0; i < 3; i++) tinted(b, t, PRIM.cyl8, M(0.05 + i * 0.2, 0.75, 0.75, 0.1, 0.28, 0.1), i === 1 ? '#e63946' : '#bfe3ea', 0);
   } },
   { key: 'puesto', walk: 0, day: 0, build(b, t) {
-    person(b, t, {});
     tinted(b, t, PRIM.box, M(1.15, 0.86, 0, 1.05, 0.06, 2.0), '#ffffff', 3);
     tinted(b, t, PRIM.box, M(1.15, 0.6, 0, 1.0, 0.5, 1.96), '#ffffff', 3);
     for (const z of [-0.9, 0.9]) for (const x of [0.7, 1.6]) tinted(b, t, PRIM.box, M(x, 0.42, z, 0.06, 0.84, 0.06), '#7d8389', 0);
@@ -966,6 +961,11 @@ export class Barrio {
       return m;
     });
     this.kindIdx = Object.fromEntries(KINDS.map((k, i) => [k.key, i]));
+    // la gente que atiende: el mismo cuerpo animado de los peatones (crowd.js); la carretilla solo sale con su dueño
+    this.crowd = new Crowd(scene, this.lowSpec ? 18 : 36, !this.lowSpec);
+    this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
+    this.staff = new Set(); // vendedores que tienen cuerpo ahora
+    this.extra = []; // muestrario para las capturas de prueba (muestrario())
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(); this._e = new THREE.Euler();
     world.chunkHooks.push((d, group, box) => this.chunk(d, group, box));
   }
@@ -1069,30 +1069,77 @@ export class Barrio {
       near.sort((a, b) => a[0] - b[0]);
       this.sel = near.map((n) => n[1]);
     }
-    // escribe las instancias: un leve vaivén para que no parezcan estatuas
+    // quién tiene cuerpo: los que caminan y luego los fijos más cercanos, hasta llenar la multitud
+    const cr = this.crowd;
+    cr.day = NIGHT.value < 0.5;
+    const want = [...this.extra];
+    for (const w of this.walkers) if (want.length < cr.cap) want.push(w);
+    for (const v of this.sel || []) { if (want.length >= cr.cap) break; want.push(v); }
+    const keep = new Set(want);
+    for (const v of this.staff) if (!keep.has(v)) { cr.remove(v.h); v.h = null; this.staff.delete(v); }
+    for (const v of want) if (!v.h) { v.h = this.hire(v); if (v.h) this.staff.add(v); }
+    // escribe las instancias: la carretilla con un leve vaivén y su dueño animado detrás
     const counts = new Array(KINDS.length).fill(0);
+    const k = gente.k;
     const put = (v, walking) => {
-      const i = this.kindIdx[v.kind], m = this.meshes[i];
-      const n = counts[i];
+      if (!v.h) return;
+      const ki = this.kindIdx[v.kind], K = KINDS[ki], m = this.meshes[ki];
+      const n = counts[ki];
       if (n >= this.cap) return;
-      counts[i]++;
-      const bob = walking ? Math.abs(Math.sin(this.t * 5.5 + v.ph)) * 0.05 : Math.sin(this.t * 1.7 + v.ph) * 0.012;
-      this._e.set(0, v.ry + (walking ? 0 : Math.sin(this.t * 0.6 + v.ph) * 0.05), 0);
+      counts[ki]++;
+      const bob = walking ? Math.abs(Math.sin(this.t * 5.5 + v.ph)) * 0.012 : 0;
+      const ry = v.ry + (walking ? 0 : Math.sin(this.t * 0.6 + v.ph) * 0.05);
+      this._e.set(0, ry, 0);
       this._m.compose(this._p.set(v.x, v.y + bob, v.z), this._q.setFromEuler(this._e), this._s.set(1, 1, 1));
       m.setMatrixAt(n, this._m);
       const g = m.geometry;
       _col.set(v.shirt); g.attributes.aShirt.setXYZ(n, _col.r, _col.g, _col.b);
       _col.set(v.skin); g.attributes.aSkin.setXYZ(n, _col.r, _col.g, _col.b);
       _col.set(v.umb); g.attributes.aUmb.setXYZ(n, _col.r, _col.g, _col.b);
+      // quien empuja se para de modo que sus manos queden en el manubrio, sea cual sea el tamaño de la gente
+      const back = K.push ? HANDS * (1 - k) : 0, c = Math.cos(ry), sn = Math.sin(ry);
+      if (walking) stepWalk(v, v.speed, this.dt);
+      else v.swing = v.bob = 0;
+      cr.pose(v.h, v.x + c * back, v.y, v.z - sn * back, -ry, v.swing, v.bob);
     };
+    this.dt = dt;
+    for (const v of this.extra) put(v, false);
     for (const w of this.walkers) put(w, true);
     for (const v of this.sel || []) put(v, false);
+    cr.flush(dt);
     this.meshes.forEach((m, i) => {
       m.count = counts[i];
       if (!counts[i]) return;
       m.instanceMatrix.needsUpdate = true;
       for (const a of ['aShirt', 'aSkin', 'aUmb']) m.geometry.attributes[a].needsUpdate = true;
     });
+  }
+
+  // le da cuerpo a un vendedor: ropa según el barrio, y lo que su oficio pide (sombrero, gorra, mandil)
+  hire(v) {
+    const K = KINDS[this.kindIdx[v.kind]];
+    const seed = v.seed ?? (v.seed = Math.random());
+    const r = rng(seed);
+    const L = randomLook(r, { kind: r() < (K.push ? 0.78 : 0.55) ? 'man' : 'woman', skin: v.skin });
+    const h = this.crowd.add(L);
+    if (!h) return null;
+    this.crowd.dress(h, v.x, v.z);
+    // las manos ocupadas con el negocio: sin paraguas, cartera ni mochila
+    L.acc = null; L.phone = L.phone && !K.push; L.walkText = false; L.holdStrap = false;
+    L.idles = L.phone ? ['rest', 'look', 'phone'] : ['rest', 'look'];
+    if (L.shawl || L.poncho || L.longSkirt) { /* vestimenta indígena: se queda como está */ }
+    else if (K.hat) { L.hat = K.hat; L.hatCol = K.hat === 'straw' ? '#e3cc84' : v.umb; }
+    if (K.apron) { L.shirt = '#f4f4f0'; L.pat = 0; L.team = null; }
+    this.crowd.paint(h.i, L);
+    if (K.push) h.act = 'push';
+    return h;
+  }
+
+  // un vendedor de cada tipo en fila, quietos, para las capturas de prueba; muestrario() sin nada los quita
+  muestrario(x, z, y) {
+    this.extra = x == null ? [] : KINDS.map((K, i) => ({ kind: K.key, x: x + i * 4.6, z, y, ry: -0.35, ph: i, seed: (i + 1) / 9,
+      shirt: SHIRTS[i * 3 % SHIRTS.length], skin: SKINS[i % SKINS.length], umb: UMB[i % UMB.length] }));
+    return this.extra;
   }
 
   // tienda con rótulo más cercana (para las capturas de prueba y para depurar)
@@ -1106,4 +1153,5 @@ export class Barrio {
   }
 
   get visible() { return this.meshes.reduce((n, m) => n + m.count, 0); }
+  get people() { return this.crowd.n; }
 }
