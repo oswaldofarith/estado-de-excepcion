@@ -49,7 +49,7 @@ async function play(size, viewport, phone) {
   check(size, 'empieza frente a la UPC de Sauces 9', st.upc && st.dUpc > 4 && st.dUpc < 20, `a ${st.dUpc.toFixed(1)} m de la garita, en ${st.pos.map((v) => v.toFixed(1))}`);
   check(size, 'mira hacia la UPC', st.dh < 0.35, `desvío ${st.dh.toFixed(2)} rad`);
   check(size, 'la garita y su retén están armados', st.built);
-  check(size, 'el Deepal S05 está estacionado al lado', !!st.car && st.car.name === 'Deepal S05' && st.car.alive && st.car.d < 9, st.car ? `a ${st.car.d.toFixed(1)} m` : 'no hay carro propio');
+  check(size, 'el Ceibo Estero está estacionado al lado', !!st.car && st.car.name === 'Ceibo Estero' && st.car.alive && st.car.d < 9, st.car ? `a ${st.car.d.toFixed(1)} m` : 'no hay carro propio');
   check(size, 'el letrero dice Sauces 9', /Sauces 9/.test(st.zone), `«${st.street}» / «${st.zone}»`);
   check(size, 'el aviso de bienvenida habla de Sauces 9', /Sauces 9/.test(st.toast));
   await shot(page, `${out}/${size}-inicio.png`);

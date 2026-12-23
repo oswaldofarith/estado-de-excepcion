@@ -64,7 +64,7 @@ async function play(size, viewport, phone) {
     if (!c) return null;
     return { name: c.t.model.name, paint: c.t.paint, ev: !!c.t.ev, d: Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z), alive: g.traffic.vehicles.includes(c) };
   });
-  check(size, 'el Deepal S05 Mercury Silver está al lado del personaje', !!own && own.name === 'Deepal S05' && own.ev && own.alive && own.d < 9,
+  check(size, 'el Ceibo Estero plateado está al lado del personaje', !!own && own.name === 'Ceibo Estero' && own.ev && own.alive && own.d < 9,
     own ? `${own.paint} · a ${own.d.toFixed(1)} m` : 'no hay carro propio');
   if (own) {
     // sin cambiar el zoom: la prueba de la cámara mide después desde la altura normal

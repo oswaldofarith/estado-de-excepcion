@@ -92,7 +92,7 @@ function pickPaint(rnd, id) {
 export const TAXI = '#f6c90e';
 export const PAINT_LIST = PAINT.map((p) => p[0]);
 export { pickPaint };
-// el carro propio del personaje: Deepal S05 en Mercury Silver, un plateado claro y frío
+// el carro propio del personaje: un Ceibo Estero (más abajo) en un plateado claro y frío
 export const MERCURY_SILVER = '#c5cacf';
 
 // manejo de base por silueta
@@ -158,8 +158,20 @@ for (const [id, name, sil, L, W, H, o, livery, tag] of SPECIAL) {
 
 // el taxi del inicio del juego y otros que se piden por nombre de tipo
 CAR_TYPES.taxi = { ...CAR_TYPES.m_kia_soluto, taxi: true };
-// el carro del personaje principal, estacionado a su lado al empezar
-CAR_TYPES.propio = { ...CAR_TYPES.m_deepal_s05, paint: MERCURY_SILVER, own: true };
+// El carro del personaje principal, estacionado a su lado al empezar: un Ceibo Estero, un SUV eléctrico compacto
+// de diseño propio. La marca y el modelo son inventados (no copia a ningún carro real) y no sale en el tráfico.
+// Su modelo detallado lo arma pipeline/ceibo-estero.mjs; se ve siempre de cerca, aunque la opción «Carros reales
+// de cerca» esté apagada. Corre y pesa como el carro que tenía antes el personaje, para que el manejo no cambie.
+{
+  const o = { e: 1, max: 42, acc: 12 }, b = BASE.u;
+  const m = { id: 'm_ceibo_estero', name: 'Ceibo Estero', sil: 'u', L: 4.40, W: 1.86, H: 1.66, w: 0, o, ev: true, hybrid: false, diesel: false, v8: false };
+  CAR_TYPES.m_ceibo_estero = {
+    L: m.L, W: m.W, H: m.H, max: o.max, acc: o.acc, grip: b.grip, turn: b.turn, mass: b.mass * 1.1,
+    ev: true, model: m, snd: sound(m), make: makeModelMesh,
+  };
+}
+export const OWN_MODEL = CAR_TYPES.m_ceibo_estero.model;
+CAR_TYPES.propio = { ...CAR_TYPES.m_ceibo_estero, paint: MERCURY_SILVER, own: true };
 // las camionetas blancas de las empresas (las de CNEL en La Garzota): parked.js, type 'blanca'
 for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer'].entries()) {
   if (CAR_TYPES[id]) CAR_TYPES['blanca_p' + i] = { ...CAR_TYPES[id], paint: '#f4f4f1', group: 'blanca' };
@@ -312,7 +324,7 @@ let nearMax = 12; // carros detallados a la vez (el del jugador siempre entra)
 export function setDetailBudget(n) { nearMax = n; }
 const _near = [];
 export function updateCarLods(vehicles, px, pz) {
-  const idx = detailedCarsOn() ? loadIndex() : null;
+  const idx = loadIndex(), on = detailedCarsOn(); // con la opción apagada, solo el carro del personaje
   _near.length = 0;
   for (const v of vehicles) {
     const t = v.t, body = v.mesh && v.mesh.userData.body;
@@ -322,7 +334,7 @@ export function updateCarLods(vehicles, px, pz) {
     const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
     const lv = body.userData.level || 1;
     let want = v.driver !== 'player' && (lv === 2 ? d > FAR_OUT : d > FAR_IN) ? 2 : 1;
-    if (want === 1 && idx && idx.has(t.model.id) && (v.driver === 'player' || d < (lv === 0 ? NEAR_OUT : NEAR_IN))) {
+    if (want === 1 && idx && (on || t.own) && idx.has(t.model.id) && (v.driver === 'player' || d < (lv === 0 ? NEAR_OUT : NEAR_IN))) {
       _near.push(v); v._lodD = v.driver === 'player' ? -1 : d; v._lodE = e;
       continue;
     }
@@ -339,7 +351,7 @@ export function updateCarLods(vehicles, px, pz) {
 function setLevel(v, body, e, lv) {
   const t = v.t;
   if (lv === 0) {
-    const dd = detailFor(t.model.id);
+    const dd = detailFor(t.model.id, t.own);
     if (!dd) return false;
     if (body.userData.level === 0 && body.geometry === e.gd) return true;
     if (!e.gd) e.gd = detailedBody(dd, colorOfKey(body.userData.key, t), t.taxi);

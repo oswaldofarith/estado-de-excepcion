@@ -20,7 +20,7 @@ export function initStartSave(save, playBtn) {
   playBtn.textContent = 'Continuar';
   const bits = [money$(d.money)];
   if (d.progress.jobs) bits.push(`${d.progress.jobs} ${d.progress.jobs === 1 ? 'trabajo' : 'trabajos'}`);
-  if (d.car) bits.push(d.car.burnt ? 'Deepal calcinado' : d.car.dead ? 'Deepal destrozado' : `Deepal al ${Math.round(d.car.fuel * 100)}%`);
+  if (d.car) bits.push(d.car.burnt ? 'Ceibo calcinado' : d.car.dead ? 'Ceibo destrozado' : `Ceibo al ${Math.round(d.car.fuel * 100)}%`);
   info.innerHTML = `<b>Partida guardada ${ago(d.savedAt)}</b><span>${bits.join(' · ')}</span>`;
   info.classList.remove('hidden');
   newBtn.classList.remove('hidden');
