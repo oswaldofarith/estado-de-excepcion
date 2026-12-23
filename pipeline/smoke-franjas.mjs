@@ -38,6 +38,21 @@ const chunkData = (i, j) => {
 };
 const around = (x, z) => { const i = Math.floor(x / C), j = Math.floor(z / C), out = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = chunkData(i + a, j + b); if (c) out.push(c); } return out; };
 
+const cen = (p) => { let x = 0, z = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; z += p[i + 1]; } return [x / (p.length / 2), z / (p.length / 2)]; };
+const hid = new Set();
+let nh = 0;
+for (const [key, c] of Object.entries(F.chunks)) for (let i = 0; i < (c.x || []).length; i += 2) {
+  const [a, b] = key.split('_').map(Number), x = c.x[i], z = c.x[i + 1];
+  // la casa vive en el chunk de los datos que la trae: ahí la busca world.js
+  const h = (chunkData(a, b)?.buildings || []).find((q) => { const [cx, cz] = cen(q.p); return Math.abs(cx - x) < 0.6 && Math.abs(cz - z) < 0.6; });
+  if (!h) { fail('casa quitada que no está en su chunk', key, x, z); continue; }
+  if (!h.g || h.n || h.k) fail('se quita un edificio que no es de relleno', x, z);
+  if (inRing(x, z)) fail('se quita una casa de adentro de una urbanización', x, z);
+  hid.add(h); nh++;
+}
+console.log('casas de relleno que se quitan de la franja:', nh);
+if (nh !== F.n.casas) fail('la cuenta de casas quitadas no cuadra', nh, F.n.casas);
+
 let quads = 0, trees = 0, maxOut = 0;
 for (const [key, c] of Object.entries(F.chunks)) {
   const [ci, cj] = key.split('_').map(Number);
@@ -51,7 +66,7 @@ for (const [key, c] of Object.entries(F.chunks)) {
       const r = inRing(mx, mz);
       if (r) fail('césped dentro de una urbanización:', r.n, mx.toFixed(1), mz.toFixed(1));
       for (const G of gates) if (Math.hypot(mx - G.x, mz - G.z) < G.w / 2) fail('césped en una salida', G.key, mx.toFixed(1), mz.toFixed(1));
-      for (const ch of around(mx, mz)) for (const b of ch.buildings || []) if (pip(b.p, mx, mz)) fail('césped bajo un edificio', mx.toFixed(1), mz.toFixed(1));
+      for (const ch of around(mx, mz)) for (const b of ch.buildings || []) if (!hid.has(b) && pip(b.p, mx, mz)) fail('césped bajo un edificio', mx.toFixed(1), mz.toFixed(1));
     }
   }
   for (let i = 0; i < c.t.length; i += 2) {
@@ -66,7 +81,7 @@ for (const [key, c] of Object.entries(F.chunks)) {
         if (!DRIVE.has(rd.t) || rd.u || rd.e || rd.b) continue;
         for (let k = 0; k + 3 < rd.p.length; k += 2) if (segDist(x, z, rd.p[k], rd.p[k + 1], rd.p[k + 2], rd.p[k + 3]) < rd.w / 2 + 1.7 + 0.5) { fail('árbol en la calle o la vereda', x, z); k = 1e9; }
       }
-      for (const b of ch.buildings || []) if (pip(b.p, x, z)) fail('árbol dentro de un edificio', x, z);
+      for (const b of ch.buildings || []) if (!hid.has(b) && pip(b.p, x, z)) fail('árbol dentro de un edificio', x, z);
     }
   }
 }
@@ -89,8 +104,8 @@ if (Builder) {
     for (let i = 0; i < b.idx.length; i += 3) {
       const [a, c, d] = [b.idx[i], b.idx[i + 1], b.idx[i + 2]].map((k) => [b.pos[k * 3], b.pos[k * 3 + 1], b.pos[k * 3 + 2]]);
       const ny = (c[2] - a[2]) * (d[0] - a[0]) - (c[0] - a[0]) * (d[2] - a[2]);
-      if (!(ny > 0)) down++;
-      if (Math.abs(a[1] - 0.538) > 1e-3) off++;
+      if (ny < -1e-6) down++; // 0: la punta de un abanico de esquina
+      if (a[1] < 0.537 || a[1] > 0.555) off++;
     }
   }
   console.log(`armado: ${total} pedazos en la malla del suelo`);

@@ -866,7 +866,7 @@ export class World {
         bx0 = Math.min(bx0, b.p[i]); bx1 = Math.max(bx1, b.p[i]); bz0 = Math.min(bz0, b.p[i + 1]); bz1 = Math.max(bz1, b.p[i + 1]);
       }
       cx /= n; cz /= n;
-      if (this.isExcluded(cx, cz)) continue;
+      if (this.isExcluded(cx, cz) || this.franjas.hides(ch.key, cx, cz)) continue;
       // las casas que OSM pone donde quedó un andén de la Metrovía (el andén se corrió fuera de la calzada) no se
       // levantan, para que la estación se vea entera; los techos sueltos y las iglesias se quedan
       if (!b.r && b.k !== 'ch' && this.onMetro(b.p, bx0, bz0, bx1, bz1)) continue;

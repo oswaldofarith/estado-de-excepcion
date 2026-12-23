@@ -23,6 +23,7 @@ for (const c of Object.values(F.chunks)) for (const g of c.g) for (let i = 0; i 
 }
 const nearest = ([x, z]) => pieces.reduce((b, p) => (Math.hypot(p.ix - x, p.iz - z) < Math.hypot(b.ix - x, b.iz - z) ? p : b));
 const view = (s) => {
+  if (s.cam) return s;
   if (s.gate) {
     const G = gates.filter((g) => g.key === s.gate).sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0))[0];
     if (!G) throw new Error('no hay portada ' + s.gate);
@@ -47,7 +48,8 @@ const spots = [
   { key: 'airesdebatan-noche', near: [1706, -12302], hora: 21 },
   { key: 'laserena-dia', near: [4132, -13002], hora: 10, tel: true },
   { key: 'bluebay-dia', near: [2490, -10574], hora: 11 },
-  { key: 'rinconada-portada-dia', gate: 'mo-rinconadadelrio', hora: 10, tel: true },
+  { key: 'rinconada-portada-dia', en: [2304, -6712], cam: [2286, 17, -6700], look: [2318, 1, -6742], hora: 10, tel: true },
+  { key: 'rinconada-portada-noche', en: [2304, -6712], cam: [2286, 17, -6700], look: [2318, 1, -6742], hora: 21 },
 ];
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -74,6 +76,8 @@ for (const size of sizes) {
         await page.evaluate((t) => {
           const g = window.__gye, d = g.daynight, cam = g.camera;
           d.update = () => d.apply();
+          // los muros y portadas cercanos, de una vez (en el juego se arman uno cada 0,4 s)
+          if (g.landmarks) g.landmarks.prepare(g.player.pos.x, g.player.pos.z, 400);
           const la = cam.lookAt.bind(cam);
           cam.lookAt = () => { cam.position.set(t.cam[0], t.cam[1], t.cam[2]); la(t.look[0], t.look[1], t.look[2]); };
         }, v);
@@ -81,7 +85,14 @@ for (const size of sizes) {
         const info = await page.evaluate(async () => {
           const g = window.__gye, r = g.renderer.info, fr = g.world.franjas;
           const fps = await new Promise((res) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t < 4000) requestAnimationFrame(f); else res(Math.round((n * 10000) / (performance.now() - t)) / 10); }; requestAnimationFrame(f); });
-          return { calls: r.render.calls, triangles: r.render.triangles, geometries: r.memory.geometries, fps, franjas: fr ? Object.keys(fr.chunks).length : -1, calidad: g.look ? g.look.name : '-' };
+          // un cuadro completo: en calidad alta son varias pasadas (sombra, escena, brillo) y se suman todas
+          r.autoReset = false;
+          const una = () => new Promise((res) => requestAnimationFrame(() => { r.reset(); requestAnimationFrame(() => res([r.render.calls, r.render.triangles])); }));
+          const m = [];
+          for (let i = 0; i < 5; i++) m.push(await una());
+          r.autoReset = true;
+          m.sort((a, b) => a[0] - b[0]);
+          return { calls: m[2][0], triangles: m[2][1], geometries: r.memory.geometries, fps, franjas: fr ? Object.keys(fr.chunks).length : -1, calidad: g.look ? g.look.name : '-' };
         });
         await page.screenshot({ path: `${out}/${file}.png`, timeout: 120000 });
         report.push({ file, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
