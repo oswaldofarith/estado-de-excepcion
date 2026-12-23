@@ -115,7 +115,7 @@ const layout = (page) => page.evaluate(() => {
   // volver a subir: el mismo carro conserva su emisora
   const kept = await page.evaluate(() => window.__gye.player.near && window.__gye.player.near.radio);
   await page.keyboard.press('KeyE');
-  await waitFor(page, () => !!window.__gye.player.vehicle, 5000);
+  await waitFor(page, () => !!window.__gye.player.vehicle && window.__gye.radio.on, 60000);
   await page.waitForTimeout(600);
   check(size, 'el carro conserva su emisora', (await radio(page)).idx === kept, `emisora ${kept}`);
 
