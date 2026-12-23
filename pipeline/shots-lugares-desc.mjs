@@ -46,24 +46,28 @@ for (const size of sizes) {
     // vuelve a disparar el aviso del lugar donde está parado el personaje
     await page.evaluate(() => { const h = window.__gye.cityMap.hud; h.lastInfo = null; });
     await page.waitForFunction(() => document.querySelector('#toast.show b.lugar'), null, { timeout: 20000 });
+    // el aviso dura unos segundos y las capturas con WebGL por software tardan: que no se vaya durante la prueba
+    await page.evaluate(() => { window.__gye.cityMap.hud.toastTimer = 90; });
     await page.waitForTimeout(500);
     const a = await toastState(page);
     check(`${size.name}: el aviso muestra el nombre del lugar`, a.shown && a.name.length > 0, `«${a.name}»`);
     check(`${size.name}: la descripción está escondida`, a.hasDesc && !a.descShown && !a.open, `visible: «${a.visible.slice(0, 120)}»`);
     check(`${size.name}: el nombre se puede tocar en todo su ancho`, a.hit.length === 2 && a.hit.every(Boolean), JSON.stringify(a.hit));
     await shot(page, `${out}/${size.name}-1-solo-nombre.png`);
+    await page.evaluate(() => { window.__gye.cityMap.hud.toastTimer = 4; }); // abrirla le da tiempo para leer
     if (size.hasTouch) await page.tap('#toast b.lugar');
     else await page.click('#toast b.lugar');
     await page.waitForTimeout(400);
     const b = await toastState(page);
     check(`${size.name}: al tocar el nombre se abre la descripción`, b.shown && b.open && b.descShown, `«${b.visible.slice(0, 160)}»`);
-    check(`${size.name}: queda tiempo para leerla`, b.timer > 5, `${b.timer.toFixed(1)} s`);
+    check(`${size.name}: queda tiempo para leerla`, b.timer >= 5 + b.descLen / 15 - 1, `${b.timer.toFixed(1)} s`);
     await shot(page, `${out}/${size.name}-2-con-descripcion.png`);
+    await page.evaluate(() => { window.__gye.cityMap.hud.toastTimer = 30; });
     if (size.hasTouch) await page.tap('#toast b.lugar');
     else await page.click('#toast b.lugar');
     await page.waitForTimeout(400);
     const c = await toastState(page);
-    check(`${size.name}: al tocarlo otra vez se cierra`, !c.open && !c.descShown, `${c.timer.toFixed(1)} s`);
+    check(`${size.name}: al tocarlo otra vez se cierra y se va al ratito`, !c.open && !c.descShown && c.timer <= 3, `${c.timer.toFixed(1)} s`);
     // un aviso que no es de un lugar sigue igual
     await page.evaluate(() => window.__gye.cityMap.hud.toast('<b>Llegaste a tu destino</b>Malecón 2000', 5));
     const d = await page.evaluate(() => document.getElementById('toast').innerText.replace(/\s+/g, ' ').trim());
