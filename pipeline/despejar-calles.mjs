@@ -115,11 +115,14 @@ export function despejarCalles(chunks, { write = true, log = console.log, huella
           if (!t || inside > t.inside) thSeg.set(s.ri, { s, inside });
         }
       }
+      const A0 = Math.abs(area(b.p));
       // calle de barrio que vive y termina dentro de un recinto con nombre (un cuartel dibujado como un solo edificio):
       // es una vía interna, se trata como las de servicio (se corta en la pared) en vez de partir el edificio
       const interna = (ri, len) => {
         const r = roadsAll[ri].r;
-        if (!b.n || b.g || !INTERNAS.has(r.t)) return false;
+        // solo en recintos enormes (más de 10 hectáreas, como el cuartel de la Policía Judicial): una etapa de casas dibujada como un edificio sí se parte, para
+        // que sus calles sigan abiertas; y una vía con datos de carga o de puente no se corta
+        if (!b.n || b.g || !INTERNAS.has(r.t) || r.f || r.b || A0 < 100000) return false;
         let L = 0;
         for (let i = 0; i + 3 < r.p.length; i += 2) L += Math.hypot(r.p[i + 2] - r.p[i], r.p[i + 3] - r.p[i + 1]);
         // y termina adentro: una calle que entra y sale sigue siendo calle (ahí se parte el edificio)
@@ -127,7 +130,6 @@ export function despejarCalles(chunks, { write = true, log = console.log, huella
       };
       // una calle (no de servicio) que lo parte en dos: se queda el pedazo más grande, del lado de la calle que le toca
       let P = b.p;
-      const A0 = Math.abs(area(b.p));
       for (const [ri, len] of through) {
         if (len < 3 || roadsAll[ri].r.t === 'service' || (b.g && b.k) || interna(ri, len)) continue;
         const { s } = thSeg.get(ri), H = s.hw + MARGIN;
