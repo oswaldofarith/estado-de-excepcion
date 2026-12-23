@@ -5,6 +5,10 @@ name: Memorial a Roldós (prueba)
 # quedan en la rama «capturas-roldos».
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: Dirección del juego ya publicado (vacío = la versión recién armada)
+        default: ''
   push:
     branches: [monumento-roldos]
     paths-ignore: ['pipeline/raw/**']
@@ -33,6 +37,8 @@ jobs:
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: El memorial en el navegador
+        env:
+          BASE: ${{ inputs.base }}
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
