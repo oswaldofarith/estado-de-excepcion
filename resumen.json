@@ -1,0 +1,50 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=casasauces9 empieza cerca de la casa (en la calle de la UPC, junto a su carro)",
+  "ok": true,
+  "extra": "en -1324.9,-6887.2 · a 37.9 m"
+ },
+ {
+  "size": "pc",
+  "name": "la casa genérica del solar se quita",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma la casa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=casasauces9 empieza cerca de la casa (en la calle de la UPC, junto a su carro)",
+  "ok": true,
+  "extra": "en -1324.9,-6887.2 · a 37.9 m"
+ },
+ {
+  "size": "tel",
+  "name": "la casa genérica del solar se quita",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma la casa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]

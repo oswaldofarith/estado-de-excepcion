@@ -1,0 +1,8 @@
+- ✓ [pc] ?en=casasauces9 empieza cerca de la casa (en la calle de la UPC, junto a su carro) en -1324.9,-6887.2 · a 37.9 m
+- ✓ [pc] la casa genérica del solar se quita 
+- ✓ [pc] se arma la casa 
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] ?en=casasauces9 empieza cerca de la casa (en la calle de la UPC, junto a su carro) en -1324.9,-6887.2 · a 37.9 m
+- ✓ [tel] la casa genérica del solar se quita 
+- ✓ [tel] se arma la casa 
+- ✓ [tel] sin errores en la consola 
