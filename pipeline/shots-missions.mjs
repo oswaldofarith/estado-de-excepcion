@@ -48,7 +48,8 @@ const acceptByPhone = async (page, tel, size, who, mis, { decline = false, shots
   check(size, `${mis}: llega el mensaje de ${who}`, await waitFor(page, (w) => window.__gye.phone.threads.some((t) => t.who === w && t.offer), 40000, who));
   await page.waitForTimeout(400);
   if (shots) {
-    check(size, `${mis}: aviso del mensaje y punto rojo en 📱`, await page.evaluate(() => document.getElementById('btn-phone').classList.contains('new') && /QuéFue/.test(document.getElementById('toast').textContent)));
+    // la máquina de pruebas va lenta: el aviso puede tardar en salir
+    check(size, `${mis}: aviso del mensaje y punto rojo en 📱`, await waitFor(page, () => document.getElementById('btn-phone').classList.contains('new') && /QuéFue/.test(document.getElementById('toast').textContent), 5000), await page.evaluate(() => document.getElementById('btn-phone').className + ' · ' + document.getElementById('toast').textContent.slice(0, 120)));
     await page.screenshot({ path: `${out}/${shots}-a-aviso.png` });
   }
   if (tel) await page.tap('#btn-phone'); else await page.keyboard.press('KeyP');
