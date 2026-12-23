@@ -17,16 +17,14 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // noches más claras: el personaje se ve, calles y árboles se leen de lejos; con cielo nublado y despejado
-  { key: 'baja-noche-nublado', q: 'en=seminario&hora=21&lluvia=no&cielo=nublado&vista=baja', tel: true },
-  { key: 'baja-noche-despejado', q: 'en=seminario&hora=22&lluvia=no&cielo=despejado&vista=baja', tel: true },
-  { key: 'baja-noche-calle', q: 'en=-287,-314&hora=21&lluvia=no&vista=baja', tel: true },
-  { key: 'baja-noche-poste', q: 'en=seminario&hora=21&lluvia=no&vista=baja', lamp: true },
-  { key: 'baja-noche-mojado', q: 'en=seminario&hora=21&lluvia=mojado&vista=baja' },
-  { key: 'arriba-noche', q: 'en=seminario&hora=21&lluvia=no', tel: true },
-  { key: 'arriba-madrugada', q: 'en=-287,-314&hora=3&lluvia=no' },
-  { key: 'baja-hora-azul', q: 'en=seminario&hora=19.2&lluvia=no&vista=baja' },
-  { key: 'puente-5-de-junio', q: 'en=-1700,-640&hora=21&lluvia=no' },
+  // postes de los parterres (antes una losa cuadrada enorme en las avenidas en diagonal): de día y de noche
+  { key: 'parterre-diag-noche', q: 'en=286,-1611&hora=21&lluvia=no&vista=baja', tel: true },
+  { key: 'parterre-diag-dia', q: 'en=286,-1611&hora=10&lluvia=no&vista=baja', tel: true },
+  { key: 'parterre-diag-arriba', q: 'en=286,-1611&hora=21&lluvia=no' },
+  { key: 'parterre-ancho-noche', q: 'en=-1854,-697&hora=21&lluvia=no&vista=baja', tel: true },
+  { key: 'parterre-ancho-dia', q: 'en=-1854,-697&hora=10&lluvia=no&vista=baja' },
+  { key: 'parterre-2-noche', q: 'en=-2110,-1172&hora=21&lluvia=no&vista=baja' },
+  { key: 'baja-noche-calle', q: 'en=-287,-314&hora=21&lluvia=no&vista=baja' },
 ];
 
 for (const size of sizes) {

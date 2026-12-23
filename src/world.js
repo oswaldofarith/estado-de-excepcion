@@ -1169,22 +1169,28 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees) {
       }
     }
   }
-  // postes de doble brazo al centro del parterre
+  // postes de doble brazo al centro del parterre: poste delgado de ~8 m y dos brazos cortos con una leve subida,
+  // cada uno con su lámpara pequeña sobre su calzada (antes una barra cruzada que en las calles en diagonal se
+  // volvía una losa cuadrada enorme)
   if (wMin < 1.2) return;
   for (let u = lamp0; u < total - 3; u += MED_STEP) {
     const [px, pz, w, [nx, nz]] = at(u);
     if (!inside(px, pz)) continue;
-    const gy = Y(px, pz) + MED_H, H = 8.5, arm = w / 2 + 2.6;
-    flat.addGeometry(PRIM.cyl6, M(px, gy + H / 2, pz, 0.26, H, 0.26), '#3b3f44');
-    flat.addGeometry(PRIM.box, M(px, gy + H, pz, Math.abs(nx) * arm * 2 + 0.14, 0.12, Math.abs(nz) * arm * 2 + 0.14), '#3b3f44');
+    const gy = Y(px, pz) + MED_H, H = 8.2, A = Math.min(2.8, Math.max(1.6, w / 2 + 1.3));
+    flat.addGeometry(PRIM.box, M(px, gy + 0.3, pz, 0.34, 0.6, 0.34), '#4a4f55');
+    flat.addGeometry(MED_POLE, M(px, gy + H / 2, pz, 1, H, 1), '#6f757b');
     for (const sd of [1, -1]) {
-      const lx = px + nx * arm * sd, lz = pz + nz * arm * sd;
-      bulbs.addGeometry(PRIM.box, M(lx, gy + H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
+      const dx = nx * sd, dz = nz * sd, ry = Math.atan2(dx, dz);
+      flat.addGeometry(PRIM.box, M(px + dx * A / 2, gy + H + 0.12, pz + dz * A / 2, 0.08, 0.08, A, ry, -0.12), '#6f757b');
+      const lx = px + dx * (A + 0.2), lz = pz + dz * (A + 0.2);
+      flat.addGeometry(PRIM.box, M(lx, gy + H + 0.26, lz, 0.38, 0.12, 0.72, ry), '#5f656b');
+      bulbs.addGeometry(PRIM.box, M(lx, gy + H + 0.19, lz, 0.3, 0.03, 0.56, ry), '#fff2c8');
       pools.addGeometry(_poolQuad, M(lx, gy - MED_H + 0.24, lz, 13, 1, 13), '#ffffff', true);
-      pools.addGeometry(_poolQuad, M(lx, gy + H + 0.1, lz, 1.4, 1, 1.4), '#ffffff', true);
+      pools.addGeometry(_poolQuad, M(lx, gy + H + 0.34, lz, 1.3, 1, 1.3), '#ffffff', true);
     }
   }
 }
+const MED_POLE = new THREE.CylinderGeometry(0.08, 0.13, 1, 6);
 const _poolQuad = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; })();
 
 // línea paralela a una polilínea, a una distancia d (positiva hacia la izquierda)
