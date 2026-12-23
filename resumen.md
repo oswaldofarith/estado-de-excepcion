@@ -1,0 +1,23 @@
+- ✓ [pc] ?en=losarcosplaza2 empieza en la calle, frente a Los Arcos Plaza 2 en 2026.7,-5691.4 · a 17.3 m de la entrada
+- ✓ [pc] ?en=losarcosplaza empieza en la calle, frente a Los Arcos Plaza en 2026.7,-5691.4 · a 46.1 m del edificio
+- ✓ [pc] el bloque genérico de la manzana y las casas de relleno se quitan true,true,true,true,true
+- ✓ [pc] lo de alrededor se queda false,false,false,false,false
+- ✓ [pc] los dos edificios (y el Del Portal) están en la lista de lugares true,true,true
+- ✓ [pc] la torre de hotel inventada que había antes ya no está 
+- ✓ [pc] se arma los-arcos-plaza 
+- ✓ [pc] se arma los-arcos-plaza-2 
+- ✓ [pc] se arma edificio-del-portal 
+- ✓ [pc] los modelos no tienen valores rotos 14 mallas · 30915 triángulos · carros cerca: -1 · versión completa (calidad 2)
+- ✓ [pc] de noche se prenden las oficinas y las vitrinas {"hour":21.17,"glow":4,"em":1}
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] ?en=losarcosplaza empieza en la calle, frente a Los Arcos Plaza en 2026.7,-5691.4 · a 46.1 m del edificio
+- ✓ [tel] el bloque genérico de la manzana y las casas de relleno se quitan true,true,true,true,true
+- ✓ [tel] lo de alrededor se queda false,false,false,false,false
+- ✓ [tel] los dos edificios (y el Del Portal) están en la lista de lugares true,true,true
+- ✓ [tel] la torre de hotel inventada que había antes ya no está 
+- ✓ [tel] se arma los-arcos-plaza 
+- ✓ [tel] se arma los-arcos-plaza-2 
+- ✓ [tel] se arma edificio-del-portal 
+- ✓ [tel] los modelos no tienen valores rotos 12 mallas · 22461 triángulos · carros cerca: -1 · versión modesta (calidad 1)
+- ✓ [tel] de noche se prenden las oficinas y las vitrinas {"hour":21.16,"glow":4,"em":1}
+- ✓ [tel] sin errores en la consola 

@@ -1,0 +1,140 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=losarcosplaza2 empieza en la calle, frente a Los Arcos Plaza 2",
+  "ok": true,
+  "extra": "en 2026.7,-5691.4 · a 17.3 m de la entrada"
+ },
+ {
+  "size": "pc",
+  "name": "?en=losarcosplaza empieza en la calle, frente a Los Arcos Plaza",
+  "ok": true,
+  "extra": "en 2026.7,-5691.4 · a 46.1 m del edificio"
+ },
+ {
+  "size": "pc",
+  "name": "el bloque genérico de la manzana y las casas de relleno se quitan",
+  "ok": true,
+  "extra": "true,true,true,true,true"
+ },
+ {
+  "size": "pc",
+  "name": "lo de alrededor se queda",
+  "ok": true,
+  "extra": "false,false,false,false,false"
+ },
+ {
+  "size": "pc",
+  "name": "los dos edificios (y el Del Portal) están en la lista de lugares",
+  "ok": true,
+  "extra": "true,true,true"
+ },
+ {
+  "size": "pc",
+  "name": "la torre de hotel inventada que había antes ya no está",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma los-arcos-plaza",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma los-arcos-plaza-2",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma edificio-del-portal",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "los modelos no tienen valores rotos",
+  "ok": true,
+  "extra": "14 mallas · 30915 triángulos · carros cerca: -1 · versión completa (calidad 2)"
+ },
+ {
+  "size": "pc",
+  "name": "de noche se prenden las oficinas y las vitrinas",
+  "ok": true,
+  "extra": "{\"hour\":21.17,\"glow\":4,\"em\":1}"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=losarcosplaza empieza en la calle, frente a Los Arcos Plaza",
+  "ok": true,
+  "extra": "en 2026.7,-5691.4 · a 46.1 m del edificio"
+ },
+ {
+  "size": "tel",
+  "name": "el bloque genérico de la manzana y las casas de relleno se quitan",
+  "ok": true,
+  "extra": "true,true,true,true,true"
+ },
+ {
+  "size": "tel",
+  "name": "lo de alrededor se queda",
+  "ok": true,
+  "extra": "false,false,false,false,false"
+ },
+ {
+  "size": "tel",
+  "name": "los dos edificios (y el Del Portal) están en la lista de lugares",
+  "ok": true,
+  "extra": "true,true,true"
+ },
+ {
+  "size": "tel",
+  "name": "la torre de hotel inventada que había antes ya no está",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma los-arcos-plaza",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma los-arcos-plaza-2",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma edificio-del-portal",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "los modelos no tienen valores rotos",
+  "ok": true,
+  "extra": "12 mallas · 22461 triángulos · carros cerca: -1 · versión modesta (calidad 1)"
+ },
+ {
+  "size": "tel",
+  "name": "de noche se prenden las oficinas y las vitrinas",
+  "ok": true,
+  "extra": "{\"hour\":21.16,\"glow\":4,\"em\":1}"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
