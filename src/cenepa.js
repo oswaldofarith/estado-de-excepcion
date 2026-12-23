@@ -386,13 +386,15 @@ function makeFlag(S, pole) {
 }
 
 // ---------- el lugar ----------
-// la capa de luz de noche.js, un poco más adelantada: así no parpadea contra la pared en los teléfonos
+// la capa de luz de noche.js, calculada con la misma cuenta que la pared (modelViewMatrix): así cae justo encima y no
+// parpadea en los teléfonos, sin adelantarla tanto que se vea a través de lo que tiene delante
 function overlay(g, set) {
   const seen = new Set();
   g.traverse((o) => {
     const m = o.material;
     if (!m || !m.uniforms || !m.uniforms.uTint || seen.has(m)) return;
-    seen.add(m); m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -24;
+    seen.add(m); m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -2;
+    m.vertexShader = m.vertexShader.replace('projectionMatrix * viewMatrix * wp', 'projectionMatrix * modelViewMatrix * vec4(position, 1.0)');
     set(m.uniforms);
   });
 }
@@ -483,7 +485,7 @@ function build(north, h, F, site) {
       if (!L) continue;
       const th = th0 - i * pitch, { R: Rr, N } = wallBasis(F, th), [x, z] = F.Q(Rin, th);
       const O = [x, yb + 1.62, z]; // por encima de los arbustos
-      for (const [x0, y0, x1, y1] of L) stroke(wall[1], O, Rr, N, (x0 - 2) * (wL / 4), y0 * sc, (x1 - 2) * (wL / 4), y1 * sc, 0.16, 0.07, AZUL);
+      for (const [x0, y0, x1, y1] of L) stroke(bd, O, Rr, N, (x0 - 2) * (wL / 4), y0 * sc, (x1 - 2) * (wL / 4), y1 * sc, 0.16, 0.07, AZUL);
     }
   }
   // tres medallones lisos en el tramo norte
