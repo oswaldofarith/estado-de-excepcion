@@ -73,11 +73,13 @@ export class HUD {
         row('<kbd>B</kbd>', this.metroAt ? (this.metroAt === 'aero' ? 'Aerovía: escoger dónde bajarte' : 'Metrovía: escoger a dónde ir') : 'marcar la estación de Metrovía más cercana', !!this.metroAt) + common;
   }
   setDest(d) { this.dest = d; this.mmTimer = 0; }
-  setClock(label, isDay) {
-    if (label === this.lastLabel) return;
-    this.lastLabel = label;
+  // sky: '☁' nublado o '☂' lloviendo (lluvia.js); si no, sol o luna
+  setClock(label, isDay, sky = null) {
+    const key = label + (sky || '');
+    if (key === this.lastLabel) return;
+    this.lastLabel = key;
     this.timeEl.textContent = label;
-    this.sunEl.textContent = isDay ? '☀' : '☾';
+    this.sunEl.textContent = sky || (isDay ? '☀' : '☾');
   }
   show() { this.el('hud').classList.remove('hidden'); }
 

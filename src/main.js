@@ -1048,7 +1048,7 @@ function frame(now) {
   noche.update(dt, daynight);
   look.update(dt, daynight);
   world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
-  hud.setClock(daynight.label, daynight.isDay);
+  hud.setClock(daynight.label, daynight.isDay, lluvia.raining ? '☂' : lluvia.cloud > 0.6 ? '☁' : null);
   player.update(dt);
   traffic.update(dt, player);
   parkedCars.update(dt, player); // los carros de los parqueos: de verdad cerca, dibujados lejos

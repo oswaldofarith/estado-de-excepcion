@@ -272,8 +272,8 @@ export class Lluvia {
     daynight.cloud = cv;
     if (cv > 0.002) {
       OVC.copy(OVC_DAY).lerp(OVC_NIGHT, n);
-      daynight.sky.lerp(OVC, 0.62 * cv);
-      daynight.zenith.lerp(OVC, 0.74 * cv);
+      daynight.sky.lerp(OVC, 0.72 * cv);
+      daynight.zenith.lerp(OVC, 0.88 * cv);
       daynight.haze += (0.5 - daynight.haze) * 0.5 * cv;
       this.scene.background.copy(daynight.sky);
       this.scene.fog.color.copy(daynight.sky);
