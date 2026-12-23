@@ -17,11 +17,12 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // árboles frente a la cámara en el Malecón: sombra bajo la copa y flores caídas sueltas
-  { key: 'arboles-tarde', q: 'en=morisca&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true, trees: true },
-  { key: 'arboles-dia', q: 'en=morisca&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true, trees: true },
-  { key: 'arboles-medio', q: 'en=morisca&hora=15.5&lluvia=no&cielo=medio&vista=baja', trees: true },
-  { key: 'arboles-noche', q: 'en=morisca&hora=21&lluvia=no&vista=baja', trees: true },
+  // árboles de prueba en la plaza de La Perla: sombra bajo la copa y flores caídas sueltas
+  { key: 'arboles-tarde', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true, trees: true },
+  { key: 'arboles-tarde-arriba', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado', tel: true, trees: true },
+  { key: 'arboles-dia', q: 'en=perla&hora=11&lluvia=no&cielo=despejado&vista=baja', trees: true },
+  { key: 'arboles-dia-arriba', q: 'en=perla&hora=11&lluvia=no&cielo=despejado', tel: true, trees: true },
+  { key: 'arboles-noche', q: 'en=perla&hora=21&lluvia=no&vista=baja', trees: true },
 ];
 
 for (const size of sizes) {
@@ -46,7 +47,7 @@ for (const size of sizes) {
           const g = window.__gye, p = g.player, f = g.world.forest, keys = f.stats().tris.map((t) => t.key);
           const d = new g.camera.position.constructor(); g.camera.getWorldDirection(d); d.y = 0; d.normalize();
           const sx = -d.z, sz = d.x, out = [];
-          for (const [key, a, b] of [['guayacan', 13, 0], ['flamboyan', 20, -12], ['saman', 22, 13]]) {
+          for (const [key, a, b] of [['guayacan', 9, 0], ['flamboyan', 16, -11], ['saman', 18, 11]]) {
             const x = p.pos.x + d.x * a + sx * b, z = p.pos.z + d.z * a + sz * b;
             out.push(keys.indexOf(key), x, g.suelo.heightAt(x, z), z, 1);
           }
