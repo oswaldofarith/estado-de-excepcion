@@ -266,7 +266,7 @@ export class Malecon2000 {
     }
     if (!b.count) return null;
     const m = this.north.mesh(b, makeFloorMat(), false);
-    m.receiveShadow = !this.north.lowSpec;
+    m.receiveShadow = true; // también en el celular: los árboles y la gente dejan su sombra en el piso
     return m;
   }
 
@@ -284,7 +284,7 @@ export class Malecon2000 {
       }
       return b;
     };
-    const g = new THREE.Group(), shadow = !this.north.lowSpec;
+    const g = new THREE.Group(), shadow = true; // piso y césped reciben sombra también en el celular
     if (rows.length) {
       const white = new THREE.Color('#ffffff');
       const m = this.north.mesh(strip(new Builder(), rows, 0.09, () => white, true), makeFloorMat(), false);

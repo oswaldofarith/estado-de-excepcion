@@ -766,7 +766,7 @@ export class Norte4 {
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       geo.setIndex(idx);
       const m = new THREE.Mesh(geo, getLawnMat());
-      m.receiveShadow = !this.low;
+      m.receiveShadow = true;
       g.add(m);
     }
     const tr = t.trees;

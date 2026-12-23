@@ -642,7 +642,7 @@ export class Penas {
     const g = this.group(), b = new Builder();
     addRibbon(b, NUMA, 8.4, 0.2, '#ffffff', { hfn: heightAt, vScale: 8, step: 3, caps: true });
     const m = new THREE.Mesh(b.build(), cobbleMat());
-    m.receiveShadow = !this.north.lowSpec;
+    m.receiveShadow = true;
     m.renderOrder = 1;
     g.add(m);
     // placa con el nombre de la calle al empezar

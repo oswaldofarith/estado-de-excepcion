@@ -779,7 +779,7 @@ export class Forest {
   liftAO() {
     const a = this.ao.instanceMatrix.array, b = this.aoBase;
     if (!b) return;
-    for (let i = 0; i < b.length; i++) a[i * 16 + 13] = groundY(a[i * 16 + 12], a[i * 16 + 14], b[i]) + 0.03;
+    for (let i = 0; i < b.length; i++) a[i * 16 + 13] = Math.max(groundY(a[i * 16 + 12], a[i * 16 + 14], b[i]) + 0.03, b[i] + 0.12); // sobre plazas y césped de los lugares (a 0,07-0,09), que el índice del piso no conoce
     this.ao.instanceMatrix.needsUpdate = true;
     this.aoT = performance.now();
   }
