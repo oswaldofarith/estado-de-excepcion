@@ -55,11 +55,27 @@ for (const size of sizes) {
         });
         await page.waitForTimeout(3000);
         const hits = await page.evaluate(() => {
-          const g = window.__gye, f = g.world.forest, m = f.ao.instanceMatrix.array, R = new g.camera.constructor().constructor;
-          const T = g.scene.constructor; // three: tomar Raycaster desde el espacio de nombres no es posible; usar el de la cámara
-          const out = [];
-          const rc = new (Object.getPrototypeOf(g.scene).constructor === T ? window.__gyeRay || Object : Object)();
-          return { py: g.player.pos.y, gyP: g.suelo.groundY(g.player.pos.x, g.player.pos.z), hP: g.suelo.heightAt(g.player.pos.x, g.player.pos.z), ao0: [m[12], m[13], m[14]], gyT: g.suelo.groundY(m[12], m[14], g.suelo.heightAt(m[12], m[14])), hT: g.suelo.heightAt(m[12], m[14]) };
+          const g = window.__gye, f = g.world.forest, c = f.chunks.get('__prueba'), x = c.xz[0] + 2, z = c.xz[1] + 1;
+          const res = [];
+          g.scene.updateMatrixWorld();
+          g.scene.traverse((o) => {
+            if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position || !o.visible) return;
+            const P = o.geometry.attributes.position, I = o.geometry.index, e = o.matrixWorld.elements;
+            const W = (k) => [e[0] * P.getX(k) + e[4] * P.getY(k) + e[8] * P.getZ(k) + e[12], e[1] * P.getX(k) + e[5] * P.getY(k) + e[9] * P.getZ(k) + e[13], e[2] * P.getX(k) + e[6] * P.getY(k) + e[10] * P.getZ(k) + e[14]];
+            const n = I ? I.count : P.count;
+            if (n > 600000) return;
+            for (let t = 0; t < n; t += 3) {
+              const a = W(I ? I.getX(t) : t), b = W(I ? I.getX(t + 1) : t + 1), d = W(I ? I.getX(t + 2) : t + 2);
+              if (Math.max(a[1], b[1], d[1]) > 1.5 || Math.min(a[1], b[1], d[1]) < -1.5) continue;
+              const den = (b[2] - d[2]) * (a[0] - d[0]) + (d[0] - b[0]) * (a[2] - d[2]);
+              if (Math.abs(den) < 1e-9) continue;
+              const l1 = ((b[2] - d[2]) * (x - d[0]) + (d[0] - b[0]) * (z - d[2])) / den, l2 = ((d[2] - a[2]) * (x - d[0]) + (a[0] - d[0]) * (z - d[2])) / den, l3 = 1 - l1 - l2;
+              if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+              res.push({ y: +(l1 * a[1] + l2 * b[1] + l3 * d[1]).toFixed(3), m: o.material.type, ro: o.renderOrder, tr: !!o.material.transparent, po: o.material.polygonOffset ? o.material.polygonOffsetFactor + '/' + o.material.polygonOffsetUnits : '', walk: !!o.userData.walk, rs: o.receiveShadow });
+            }
+          });
+          res.sort((p, q) => q.y - p.y);
+          return { x, z, h: g.suelo.heightAt(x, z), gy: g.suelo.groundY(x, z), res: res.slice(0, 8) };
         });
         console.log(JSON.stringify({ spot: spot.key, hits }));
       }
