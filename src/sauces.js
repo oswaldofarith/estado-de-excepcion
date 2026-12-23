@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
 import { parkStall } from './parked.js';
+import { cenepa } from './cenepa.js';
 
 const TAU = Math.PI * 2;
 // techo a dos aguas: prisma triangular a lo largo de z (base y=0, cumbrera y=1)
@@ -73,16 +74,6 @@ function laurel(b, x, z, s) {
   b.addGeometry(PRIM.ico, M(x + 0.5 * s, 7.4 * s, z, 2.2 * s, 2.6 * s, 2.2 * s), '#5d9a49');
 }
 function arbusto(b, x, z, s) { b.addGeometry(PRIM.ico, M(x, 0.6 * s, z, 1.8 * s, 1.3 * s, 1.8 * s, x), '#4e7f3a'); }
-// persona sencilla (estatua o soldado): pies en y
-function figure(b, x, y, z, a, s, cloth, skin = '#7a5a43', helmet = null) {
-  const ca = Math.cos(a), sa = Math.sin(a);
-  const P = (u, v) => [x + u * ca - v * sa, z + u * sa + v * ca];
-  for (const v of [-0.17, 0.17]) { const [px, pz] = P(0, v * s); b.addGeometry(PRIM.box, M(px, y + 0.45 * s, pz, 0.22 * s, 0.9 * s, 0.22 * s, -a), cloth); }
-  b.addGeometry(PRIM.box, M(x, y + 1.25 * s, z, 0.34 * s, 0.75 * s, 0.6 * s, -a), cloth);
-  for (const v of [-0.38, 0.38]) { const [px, pz] = P(0.05 * s, v * s); b.addGeometry(PRIM.box, M(px, y + 1.25 * s, pz, 0.16 * s, 0.7 * s, 0.16 * s, -a), cloth); }
-  b.addGeometry(PRIM.sphere, M(x, y + 1.82 * s, z, 0.34 * s, 0.4 * s, 0.34 * s), skin);
-  if (helmet) b.addGeometry(PRIM.hemi, M(x, y + 1.88 * s, z, 0.46 * s, 0.4 * s, 0.46 * s), helmet);
-}
 function bench(b, x, z, a) {
   obx(b, x, 0.42, z, 1.8, 0.1, 0.5, a, '#8a6a4a');
   obx(b, x, 0, z, 1.6, 0.42, 0.4, a, '#6b6f73');
@@ -151,14 +142,7 @@ export class Sauces {
       north.site('mercado', x, z, 60, () => this.market(N.mercado));
       lm.pos.mercado = [x - 35, z - 35];
     }
-    if (N.cenepa) {
-      const C = N.cenepa, rIn = Math.max(5, C.r - 8.5);
-      w.exclusions.push({ x: C.x, z: C.z, r: rIn });
-      w.treeClear.push({ x: C.x, z: C.z, r: rIn });
-      info('cenepa', 'Monumento a los Héroes del Cenepa', 'En el redondel de Sauces: homenaje a los soldados de la guerra del Cenepa de 1995.', C.x, C.z, 45, { short: 'Cenepa' });
-      north.site('cenepa', C.x, C.z, rIn, () => this.cenepa(C.x, C.z, rIn));
-      lm.pos.cenepa = [C.x - 25 - C.r, C.z - 25];
-    }
+    if (N.cenepa) cenepa(this.north, this.h, N.cenepa); // Monumento a los Héroes del Cenepa (cenepa.js)
     if (N.bosque) {
       const B = N.bosque, rIn = Math.max(6, B.r - 8.5);
       w.exclusions.push({ x: B.x, z: B.z, r: rIn });
@@ -734,51 +718,6 @@ export class Sauces {
     gl.addGeometry(PRIM.box, M(cx, 4.0 + W * 0.3 + 0.3, cz, L * 0.9, 0.1, 1.4, -ob.angle), '#fff3d6');
     g.add(this.mesh(b));
     g.add(new THREE.Mesh(gl.build(), glowMat));
-    return g;
-  }
-
-  // ---------- Monumento a los Héroes del Cenepa ----------
-  cenepa(x, z, rIn) {
-    const g = new THREE.Group(), b = new Builder(), gl = new Builder();
-    // isla de césped con borde y un anillo de gradas
-    b.addGeometry(PRIM.cyl16, M(x, 0.12, z, rIn * 2, 0.24, rIn * 2), '#d8d2c4');
-    b.addGeometry(PRIM.cyl16, M(x, 0.2, z, rIn * 2 - 1.2, 0.22, rIn * 2 - 1.2), '#6fa957');
-    const base = Math.min(rIn * 1.1, 10);
-    this.post('cenepa', x, z, base * 0.8);
-    b.addGeometry(PRIM.cyl16, M(x, 0.45, z, base, 0.5, base), '#cfc8b8');
-    b.addGeometry(PRIM.cyl16, M(x, 0.9, z, base * 0.75, 0.5, base * 0.75), '#d8d2c4');
-    // estela alta: tres hojas de hormigón que se juntan arriba, con una franja tricolor
-    for (let k = 0; k < 3; k++) {
-      const a = (k / 3) * TAU;
-      b.addGeometry(PRIM.box, M(x + Math.cos(a) * 0.9, 9, z + Math.sin(a) * 0.9, 0.7, 16, 2.2, -a, 0, 0.06 * (k % 2 ? 1 : -1)), '#ece8de');
-    }
-    const COLS = [['#f2c81e', 1.4], ['#1f4fa0', 0.7], ['#d0342c', 0.7]];
-    let y = 12.5;
-    for (const [c, hh] of COLS) { b.addGeometry(PRIM.cyl12, M(x, y + hh / 2, z, 2.6, hh, 2.6), c); y += hh; }
-    b.addGeometry(PRIM.cone8, M(x, 18.2, z, 1.6, 2.4, 1.6), '#ece8de');
-    // soldados de bronce alrededor (figuras simples, originales)
-    for (let k = 0; k < 3; k++) {
-      const a = (k / 3) * TAU + Math.PI / 3, r = base * 0.32;
-      const sx = x + Math.cos(a) * r, sz = z + Math.sin(a) * r;
-      figure(b, sx, 1.15, sz, a, 1.25, '#5f6b3a', '#6b4c2a', '#4b5530');
-      // fusil al hombro
-      b.addGeometry(PRIM.box, M(sx - Math.sin(a) * 0.35, 3.1, sz + Math.cos(a) * 0.35, 0.1, 1.5, 0.1, -a, 0, 0.4), '#3a3226');
-    }
-    // asta con la bandera
-    const fx = x + rIn * 0.6, fz = z;
-    b.addGeometry(PRIM.cyl6, M(fx, 6, fz, 0.16, 12, 0.16), '#d8d8d2');
-    const flag = new Builder();
-    for (const [c, yy, hh] of [['#f2c81e', 11.1, 0.9], ['#1f4fa0', 10.42, 0.45], ['#d0342c', 9.97, 0.45]]) flag.addGeometry(PRIM.box, M(fx + 1.3, yy, fz, 2.6, hh, 0.05), c);
-    g.add(this.north.mesh(flag));
-    // placa
-    b.addGeometry(PRIM.box, M(x, 1.5, z + base * 0.4, 2.4, 1.2, 0.3), '#6b4c2a');
-    g.add(this.h.put(this.h.sign('HÉROES DEL CENEPA', 2.3, 0.6, { bg: '#6b4c2a', fg: '#f2d27a', sub: '1995' }), x, 1.6, z + base * 0.4 + 0.17, 0, 1));
-    // reflectores para la noche
-    for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU; gl.addGeometry(PRIM.box, M(x + Math.cos(a) * base * 0.45, 1.25, z + Math.sin(a) * base * 0.45, 0.6, 0.3, 0.6), '#fff2c8'); }
-    gl.addGeometry(PRIM.cyl12, M(x, 13.5, z, 2.7, 2.6, 2.7), '#ffe9b0');
-    g.add(this.mesh(b));
-    const glm = new THREE.Mesh(gl.build(), glowMat);
-    g.add(glm);
     return g;
   }
 
