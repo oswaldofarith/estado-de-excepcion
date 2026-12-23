@@ -2039,7 +2039,22 @@ function freeRect(ring) {
     name = name.replace(/^Abd[oó]n Calder[oó]n$/i, 'Abdón Calderón');
     out.push({ n: name, x: r1(x), z: r1(z), a: Math.round(Math.atan2(uz, ux) * 1000) / 1000, l: r1(L), w: r1(W), d: doors, ...(solid ? { s: 1 } : {}) });
   }
+  // Estaciones fijadas (pipeline/metro-fijas.json): quedan donde ya estaban aunque cambien los anchos de las calles o los
+  // parterres, porque las rutas, las paradas y los buses (metroroutes.json) se arman a partir de estos puntos. Al angostar
+  // calzadas, el corrimiento de arriba llegó a mover 24 estaciones (Gallegos Lara, 100 m). Para recolocar una, se quita de esa lista.
+  let pinned = 0;
+  {
+    const F = new URL('./metro-fijas.json', import.meta.url);
+    const fijas = existsSync(F) ? JSON.parse(readFileSync(F, 'utf8')) : [];
+    const libre = new Set(fijas);
+    for (let i = 0; i < out.length; i++) {
+      let best = null, bd = 150;
+      for (const f of libre) { if (f.n !== out[i].n) continue; const d = Math.hypot(f.x - out[i].x, f.z - out[i].z); if (d < bd) { bd = d; best = f; } }
+      if (best) { libre.delete(best); out[i] = { ...best }; pinned++; }
+    }
+  }
   places.metro = out;
+  console.log('Metrovía: estaciones fijadas', pinned, 'de', out.length);
   console.log('Metrovía:', trunk.length, 'rutas troncales,', areas.length, 'áreas;', out.length, 'estaciones (corridas', moved, ', sin sólido', loose + ')');
 }
 
