@@ -259,7 +259,6 @@ export class Admin {
         <div class="adm-side">
           <input class="adm-search" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(this.filter)}">
           <div class="adm-msg" aria-live="polite"></div>
-          <div class="adm-rules" role="group" aria-label="Reglas del juego"></div>
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
@@ -268,7 +267,7 @@ export class Admin {
         </div>
       </div>`;
     const q = (s) => this.el.querySelector(s);
-    this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search'), rules: q('.adm-rules') };
+    this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search') };
     this.$.search.addEventListener('input', () => { this.filter = this.$.search.value; this.paintList(); });
     this.el.onclick = (e) => {
       if (e.target.closest('[data-close]')) return this.close();
@@ -309,13 +308,17 @@ export class Admin {
     this.paintMsg();
   }
   paintFoot() { if (this.$) this.el.querySelector('[data-base]').classList.toggle('hidden', !adminPrefs.own); }
-  paintRules() {
-    if (!this.$) return;
-    this.$.rules.innerHTML = '<div class="adm-group">Reglas del juego</div>' + RULES.map(([k, ico, name, sub, g]) => {
+  // las reglas del juego van arriba de la lista (se desplazan con ella), en todas las pestañas y sin búsqueda
+  rulesHtml() {
+    return '<div class="adm-rules" role="group" aria-label="Reglas del juego"><div class="adm-group">Reglas del juego</div>' + RULES.map(([k, ico, name, sub, g]) => {
       const on = !adminPrefs.isOff(k);
       return `<div class="adm-row rule${on ? '' : ' off'}"><span class="ico" aria-hidden="true">${ico}</span><span class="txt"><b>${esc(name)}</b><small>${on ? `Encendid${g} en el juego` : esc(sub)}</small></span>
         <button class="sw${on ? ' on' : ''}" data-rule="${k}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(name)}"><i></i></button></div>`;
-    }).join('');
+    }).join('') + '</div>';
+  }
+  paintRules() {
+    const el = this.$ && this.$.list.querySelector('.adm-rules');
+    if (el) el.outerHTML = this.rulesHtml(); else this.paintList(true);
   }
   toggleRule(k) {
     const r = RULES.find((x) => x[0] === k);
@@ -327,7 +330,6 @@ export class Admin {
   }
   paintHead() {
     this.paintFoot();
-    this.paintRules();
     if (!this.$) return;
     const tabs = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios']];
     this.$.tabs.innerHTML = tabs.map(([t, ico, label]) => {
@@ -350,6 +352,7 @@ export class Admin {
       if (cur && it.m && it.toggle) html += this.editHtml(it);
     }
     if (!list.length) html = '<div class="adm-empty">Nada con ese nombre.</div>';
+    if (!this.filter.trim()) html = this.rulesHtml() + html;
     this.$.list.innerHTML = html;
     if (keepScroll) {
       this.$.list.scrollTop = st;

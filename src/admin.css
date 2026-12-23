@@ -43,7 +43,7 @@
 .adm-search { margin: 10px 10px 4px; padding: 9px 12px; border-radius: 10px; border: 0; background: #ffffff1c; color: #fff; font: inherit; outline: none; }
 .adm-search:focus { box-shadow: 0 0 0 2px #ffd16699; }
 .adm-search::placeholder { color: #ffffff99; }
-.adm-msg { margin: 0 12px; font-size: 12.5px; color: #ffd166; min-height: 0; }
+.adm-msg { flex: none; margin: 0 12px; font-size: 12.5px; color: #ffd166; min-height: 0; }
 .adm-msg:empty { display: none; }
 .adm-list { flex: 1; overflow-y: auto; padding: 4px 8px 10px; overscroll-behavior: contain; }
 .adm-group { margin: 12px 4px 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
@@ -119,8 +119,8 @@
 }
 
 /* reglas del juego (persecución, daño): arriba de la lista, en todas las pestañas */
-.adm-rules { flex: none; padding: 0 8px 2px; border-bottom: 1px solid #ffffff1a; }
-.adm-rules .adm-group { margin-top: 6px; }
+.adm-rules { padding-bottom: 4px; border-bottom: 1px solid #ffffff1a; }
+.adm-rules .adm-group { margin-top: 4px; }
 .adm-row.rule { cursor: default; }
 .adm-row.rule .ico { font-size: 20px; flex: none; }
 .adm-row.rule .txt small { white-space: normal; }
