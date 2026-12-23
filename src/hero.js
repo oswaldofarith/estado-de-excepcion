@@ -186,9 +186,9 @@ function buildGeometry() {
   // hasta las patillas, sonrisa abierta con los dientes de arriba, pelo oscuro arriba y los lados rebajados
   part(B.head, round, M(0.0, hy, 0, 0.236, 0.27, 0.218), C.skin);
   part(B.head, round, M(-0.032, hy + 0.004, 0, 0.226, 0.2, 0.224), C.fade); // lados y nuca rebajados
-  part(B.head, round, M(-0.02, hy + 0.036, 0, 0.244, 0.21, 0.214, 0, 0, 0.32), C.hair); // arriba, corto y tupido
+  part(B.head, round, M(-0.026, hy + 0.04, 0, 0.246, 0.204, 0.216, 0, 0, 0.3), C.hair); // arriba, corto y tupido
   for (const s of [-1, 1]) {
-    part(B.head, sph, M(0.074, hy - 0.036, s * 0.052, 0.07, 0.052, 0.075), C.skin); // pómulos de la sonrisa
+    part(B.head, sph, M(0.066, hy - 0.038, s * 0.054, 0.07, 0.05, 0.078), C.skin); // pómulos de la sonrisa
     part(B.head, ico, M(-0.006, hy - 0.012, s * 0.1, 0.05, 0.085, 0.03), C.beard); // patillas
   }
   part(B.head, round, M(0.014, hy - 0.07, 0, 0.214, 0.15, 0.226), C.beard); // barba: quijada y mejillas
@@ -204,7 +204,7 @@ function buildGeometry() {
     part(B.head, ico, M(0.107, hy + 0.016, s * 0.043, 0.012, 0.014, 0.032), C.white); // ojos, entrecerrados al sonreír
     part(B.head, ico, M(0.112, hy + 0.016, s * 0.043, 0.01, 0.014, 0.017), C.eyes);
     part(B.head, box, M(0.106, hy + 0.024, s * 0.043, 0.016, 0.005, 0.036), C.skinDark); // párpado de arriba
-    part(B.head, box, M(0.104, hy + 0.044, s * 0.045, 0.012, 0.007, 0.044, 0, -s * 0.1, 0), C.hair); // cejas
+    part(B.head, box, M(0.104, hy + 0.043, s * 0.045, 0.01, 0.006, 0.046, 0, -s * 0.08, 0), C.beard); // cejas
   }
 
   // ---- brazos y manos
