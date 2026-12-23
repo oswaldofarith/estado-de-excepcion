@@ -15,7 +15,7 @@ const { addRoads } = await import('../src/graph.js');
 const { Sectors } = await import('../src/sectors.js');
 const { decorateChunk, barrioLevel } = await import('../src/barrio.js');
 const { lookFor, zoneOf, tierOf } = await import('../src/facades.js');
-const { setCerradas, enCerrada } = await import('../src/cerradas.js');
+const { setCerradas, enCerrada, enRioja, enUrbAurora } = await import('../src/cerradas.js');
 
 const read = (f) => { const raw = fs.readFileSync(f); return JSON.parse(raw[0] === 0x1f ? zlib.gunzipSync(raw) : raw); };
 const sectors = new Sectors(read('public/data/sectors.json'));
@@ -23,14 +23,24 @@ const places = read('public/data/places.json');
 let bad = 0;
 
 const C = setCerradas(places);
-const nEt = (places.mocoli?.etapas?.length || 0) + (places.celeste?.etapas?.length || 0);
+const nEt = (places.mocoli?.etapas?.length || 0) + (places.celeste?.etapas?.length || 0) + (places.aurora?.etapas || []).filter((e) => e.u === 'lr').length;
 console.log('urbanizaciones cerradas de Samborondón:', C.count);
 if (C.count !== nEt || C.count < 180) { console.error('faltan etapas', C.count, nEt); bad++; }
 // puntos de control
 const dentro = { 'Laguna del Sol': [1183, -11952], 'Aires de Batán': [1172, -12607], 'El Cortijo': [2198, -13349] };
-const fuera = { Sauces: [-1200, -6800], Guasmo: [-468, 7104], 'Durán': [6000, -5000], 'La Aurora (Daule)': [-5500, -15200], 'Villa Club (Daule)': [-1000, -17000] };
+const fuera = { Sauces: [-1200, -6800], Guasmo: [-468, 7104], 'Durán': [6000, -5000], 'Villa Italia (Daule)': [-5545.6, -14772.8], 'Villa Club (Daule)': [-1000, -17000] };
 for (const [n, [x, z]] of Object.entries(dentro)) if (!enCerrada(x, z)) { console.error('debería estar dentro:', n); bad++; }
 for (const [n, [x, z]] of Object.entries(fuera)) if (enCerrada(x, z)) { console.error('no debería estar dentro:', n); bad++; }
+// La Rioja: cerrada (sin rejas, tiendas ni contenedores); toda La Aurora (La Rioja, Villa Italia, Villa Club, La Joya): sin vendedores
+const rioja = { Bolonia: [-5525.8, -15317.3], Asturias: [-5311.9, -15426.4] };
+for (const [n, [x, z]] of Object.entries(rioja)) if (!enCerrada(x, z) || !enRioja(x, z)) { console.error('La Rioja debería contar como cerrada:', n); bad++; }
+const aurora = { ...rioja, Verona: [-5545.6, -14772.8], 'Villa Club': (places.villaclub?.etapas || [])[0]?.c };
+for (const [n, p] of Object.entries(aurora)) {
+  if (!p) continue;
+  if (!enUrbAurora(p[0], p[1])) { console.error('debería estar en La Aurora:', n); bad++; }
+  else if (barrioLevel(sectors.at(p[0], p[1]), p[0], p[1]).v !== 0) { console.error('quedan vendedores en', n); bad++; }
+}
+for (const [n, [x, z]] of Object.entries({ Sauces: [-1200, -6800], Guasmo: [-468, 7104] })) if (enUrbAurora(x, z)) { console.error('no es La Aurora:', n); bad++; }
 
 const groups = {
   lagunadelsol: ['1_-15'], batan: ['1_-16'], cortijo: ['2_-17'], celeste: ['6_-17'], puntilla: ['2_-7'], salitre: ['1_-24'],

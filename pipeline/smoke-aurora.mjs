@@ -33,7 +33,7 @@ if (S.notes && S.notes.length) console.log('notas:', S.notes.join(' | '));
 const ET = ['florencia', 'bari', 'genova', 'toscana', 'verona', 'napoles', 'padova', 'palermo', 'perugia', 'baypark',
   'asturias', 'bolonia', 'almeria', 'toreno', 'canaria', 'lamancha', 'lapalma', 'marbella', 'portil', 'salamanca'];
 if ((S.etapas || []).length !== ET.length) { console.error('etapas:', (S.etapas || []).length, 'de', ET.length); bad++; }
-for (const k of [...ET, 'villaitalia', 'larioja', 'aurora', 'redondellarioja', 'garitabolonia', 'clubbolonia', 'canchabolonia', 'casabolonia']) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
+for (const k of [...ET, 'villaitalia', 'larioja', 'aurora', 'redondellarioja', 'garitabolonia', 'clubbolonia', 'canchabolonia', 'casabolonia', 'piscinabolonia', 'futbolbolonia', 'parquebolonia']) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
 for (const e of S.etapas || []) {
   if (e.w.length < 40) { console.error('muro muy corto en', e.n); bad++; }
   if (!(S.gates || []).some((g) => g.key === e.key)) { console.error('sin entrada:', e.n); bad++; }
@@ -65,4 +65,23 @@ for (const s of sites) {
 for (const p of [...solids.flat(), ...segs.flat()]) if (!Number.isFinite(p)) { console.error('sólido con NaN'); bad++; break; }
 console.log('sitios', sites.length, 'triángulos si se arman todos', Math.round(tris), 'tramos de muro', segs.length, 'sólidos', solids.length);
 console.log('claves ?en=', Object.keys(lm.pos).join(' '));
+// los perros de paseo: cada raza sigue a su dueño con la correa (no más de 1,9 m de la mano) y sin NaN
+{
+  const { Perros, RAZAS, nuevoPerro } = await import('../src/perros.js');
+  const dogs = new Perros({ add() {} }, 4);
+  for (let k = 0; k < RAZAS.length; k++) {
+    const d = nuevoPerro(); d.r = k;
+    let x = -5520, z = -15300, far = 0;
+    for (let f = 0; f < 120; f++) {
+      x += 1.2 / 30;
+      dogs.begin(); dogs.put(d, x, z, 0, [x, 0.9, z + 0.3], true, 1 / 30); dogs.end();
+      far = Math.max(far, Math.hypot(d.x - x, d.z - z - 0.3));
+    }
+    const m = dogs.bodies[k], e = new THREE.Matrix4();
+    m.getMatrixAt(0, e);
+    const bb = new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position), sz = bb.getSize(new THREE.Vector3());
+    if (!e.elements.every(Number.isFinite) || !Number.isFinite(d.x) || far > 1.95 || m.count !== 1 || dogs.legs.count !== 4) { console.error('perro mal:', RAZAS[k].k, far, m.count); bad++; }
+    console.log(`perro ${RAZAS[k].k.padEnd(14)} ${sz.x.toFixed(2)}×${sz.y.toFixed(2)}×${sz.z.toFixed(2)} m, lejos de la mano ${far.toFixed(2)} m`);
+  }
+}
 if (bad) process.exit(1);
