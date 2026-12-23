@@ -6,6 +6,8 @@
 // De noche, con el toque de queda, la ciudad se calla y pasa algún helicóptero o una sirena lejana.
 // audio.js lo arma y lo llama cada cuadro; todo sale por el canal de ambiente (volumen propio).
 
+import { ClubSound } from './discoteca.js';
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = Math.random;
 const pick = (a) => a[Math.floor(R() * a.length)];
@@ -48,6 +50,7 @@ export class Ambiente {
     this.perfil = 'mixto';
     this.t = {}; // relojes de cada sonido
     this.count = {}; // cuántas veces sonó cada uno (para las pruebas)
+    this.club = new ClubSound(this); // la música de la discoteca, cuando hay una cerca y es de noche
     this.lastHour = null;
     this.babble = null; this.music = null; this.honkT = 0;
   }
@@ -157,6 +160,8 @@ export class Ambiente {
     const fiesta = hour >= 15 && hour < 23 ? 1 : hour >= 10 ? 0.3 : 0;
     if (!this.music) this.cada('parlante', dt, w.parlante * fiesta * (rain > 0.5 ? 0.3 : 1), 25, 70, () => this.startMusic(env));
     if (this.music) this.updateMusic(dt, env, w.parlante * (fiesta > 0 ? 1 : 0));
+
+    this.club.update(dt, env);
 
     // ---- el río: de vez en cuando la bocina de un barco ----
     this.cada('barco', dt, water > 0.5 && (env.nearRiver ?? 999) < 400 ? (curfew ? 0.3 : 1) : 0, 50, 140, () => this.barco());

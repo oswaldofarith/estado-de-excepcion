@@ -53,6 +53,7 @@ import { NuevoSamb } from './nuevosamb.js';
 import { DuranNorte } from './duranorte.js';
 import { Recreo } from './recreo.js';
 import { Malecon2000 } from './malecon2000.js';
+import { delPortal } from './delportal.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -406,6 +407,9 @@ export class North {
     // el Malecón 2000: la reja azul hacia la avenida con sus entradas, y el piso de adoquines naranja (malecon2000.js).
     // Al final, para no cambiar claves.
     this.malecon2000 = new Malecon2000(this);
+    // el edificio Del Portal de La Puntilla, con el restobar y discoteca Sociedad Anónima en la azotea: luces de colores,
+    // música y gente de fiesta de noche (delportal.js, discoteca.js). Al final, para no cambiar claves.
+    delPortal(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse

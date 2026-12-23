@@ -11,6 +11,7 @@ import { heightAt } from './terrain.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { randomLook, stepWalk } from './crowd.js';
 import { BUS_STOPS } from './stops.js';
+import { fiestaUpdate } from './discoteca.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -727,6 +728,7 @@ export class CityLife {
     this.updateStops(dt, px, pz, dens);
     this.maxParkNow = Math.round(this.maxPark * scale);
     this.updatePark(dt, px, pz, dens);
+    fiestaUpdate(this, dt, px, pz, dens, randomLook); // los jóvenes de fiesta en la puerta de la discoteca
   }
 
   // la parada de bus de calle más cercana (para revisarla desde la consola o en las capturas)
