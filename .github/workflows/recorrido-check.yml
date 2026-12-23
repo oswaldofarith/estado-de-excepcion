@@ -1,0 +1,95 @@
+name: Recorrido del mapa (prueba)
+
+# Recorre el mapa entero con el juego de verdad (pipeline/shots-recorrido.mjs) en Chromium sin pantalla: prueba el
+# centro y los carriles de cada calle manejable contra los sólidos del juego (casas, muros, agua) y toma capturas
+# de los peores sitios y de una lista de lugares. Los resultados quedan en las ramas «capturas-recorrido-*».
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'todo, choques o vistas'
+        required: false
+        default: 'todo'
+  push:
+    branches: [recorrido, recorrido-antes]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recorrido-check-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  choques:
+    if: github.event.inputs.modo != 'vistas' && !contains(github.event.head_commit.message, '[vistas]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Chromium
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Recorrido de choques
+        env:
+          MODO: choques
+          PARTE: ${{ matrix.parte }}/8
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-recorrido.mjs capturas
+      - name: Guardar resultados
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          B=capturas-${{ github.ref_name }}-${{ matrix.parte }}
+          git init -q -b $B
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "recorrido desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" $B
+  vistas:
+    if: github.event.inputs.modo != 'choques' && !contains(github.event.head_commit.message, '[choques]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Chromium
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Vistas
+        env:
+          MODO: vistas
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-recorrido.mjs capturas
+      - name: Guardar capturas
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          B=capturas-${{ github.ref_name }}-vistas
+          git init -q -b $B
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "vistas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" $B
