@@ -6,7 +6,8 @@
 // - los parqueaderos ("P" y "R" del croquis) con sus puestos pintados y carros estacionados;
 // - la explanada entre el parque y el mercado, con piso de cemento, bancas y postes;
 // - el parque del mercado, con juegos para niños y bancas;
-// - la antena de telecomunicaciones que marca el croquis.
+// - la antena de telecomunicaciones que marca el croquis;
+// - la casa esquinera de la manzana R7, villa 1, como en la foto (src/casar7.js).
 // Los parqueaderos y las peatonales se decoran por chunk (world.chunkHooks); la antena, el parque y la explanada se
 // arman al acercarse, como los demás lugares de north.js.
 import * as THREE from 'three';
@@ -14,6 +15,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { parkStall } from './parked.js';
+import { casaR7 } from './casar7.js';
 
 const FOOT = new Set(['footway', 'pedestrian', 'path']);
 const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', '#3d4a3f', '#c9b28a', '#e8c547', '#b8b8b2'];
@@ -59,6 +61,8 @@ export class Sauces9 {
     w.chunkHooks.push((d, group, box) => this.chunk(d, group, box));
 
     const info = (key, name, desc, x, z, r, extra = {}) => lm.info.push({ key, name, desc, r, x, z, ...extra });
+    // la casa esquinera de la manzana R7, villa 1 (la de la foto de Oswaldo), cerca de la UPC: src/casar7.js
+    casaR7(north, h);
     // la antena del croquis
     if (S.ant) {
       const [ax, az] = S.ant;
