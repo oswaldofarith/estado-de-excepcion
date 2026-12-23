@@ -46,7 +46,11 @@ async function shot(page, V) {
     const y0 = g.suelo.heightAt(o[0], o[1]);
     cam.position.set(f[0], y0 + f[2], f[1]);
     cam.lookAt(t[0], y0 + t[2], t[1]);
+    // el personaje no sale en las vistas (llega justo al punto desde donde se toma la del frente)
+    const pm = g.player.mesh, pv = pm ? pm.visible : false;
+    if (pm) pm.visible = false;
     g.renderer.render(g.scene, cam);
+    if (pm) pm.visible = pv;
     return g.renderer.domElement.toDataURL('image/png');
   }, [[...W(V.from[0], V.from[1]), V.from[2]], [...W(V.to[0], V.to[1]), V.to[2]], V.fov || 55, O]);
   return Buffer.from(data.split(',')[1], 'base64');
@@ -78,10 +82,11 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(2500);
   // por dónde se camina y qué es sólido
   const free = [[0, 0], [-15, 0], [8, 0], [-21.9, 2.2], [-27, 0], [0, 12], [19.2, 0]].map(([u, v]) => W(u, v));
-  const hard = [[11.5, 1.4], [11.5, -4.2], [4.2, 9], [-3.3, -2], [-11.1, 2.3], [-19.2, -1.9], [-19.2, 5.7], [19.2, 5], [19.2, -5], [-21.9, -0.62], [-21.82, 0.62]].map(([u, v]) => W(u, v));
+  // un círculo en el centro de cada pieza, algo más grande que ella: tiene que chocar con sus bordes
+  const hard = [[11.5, 1.4, 0.6], [11.5, -4.2, 0.6], [4.2, 9, 0.6], [-3.3, -2, 0.6], [-11.1, 2.3, 0.6], [-19.2, -1.9, 1.05], [-19.2, 5.7, 1.05], [19.2, 5, 0.6], [19.2, -5, 0.6], [-21.9, -0.62, 0.5], [-21.82, 0.62, 0.5]].map(([u, v, r]) => [...W(u, v), r]);
   const st = await page.evaluate(([free, hard, KEY]) => {
     const g = window.__gye;
-    const hit = ([x, z]) => { const o = g.world.collide({ x, z }, 0.25, { x: 0, z: 0, hit: false }); return !!(o && (o.hit || Math.hypot(o.x, o.z) > 1e-4)); };
+    const hit = ([x, z, r = 0.3]) => { const o = g.world.collide({ x, z }, r, { x: 0, z: 0, hit: false }); return !!(o && (o.hit || Math.hypot(o.x, o.z) > 1e-4)); };
     const info = g.landmarks.info.filter((i) => i.key === KEY);
     const r = { free: free.map(hit), hard: hard.map(hit), info: info.length, name: info[0] && info[0].name, sites: g.landmarks.north.sites.filter((y) => y.key === KEY).length, tris: 0, meshes: 0, bad: 0, top: 0,
       hour: g.daynight.hour, low: !!g.landmarks.north.lowSpec, heading: g.player.heading, px: g.player.pos.x, pz: g.player.pos.z };
@@ -107,10 +112,10 @@ for (const size of ['pc', 'tel']) {
   const night = await page.evaluate((KEY) => {
     const g = window.__gye; let glow = 0, wash = 0, pools = 0;
     const s = g.landmarks.north.sites.find((y) => y.key === KEY);
-    if (s && s.obj) s.obj.traverse((m) => { if (!m.isMesh) return; if (m.isInstancedMesh) { pools += m.count; return; } if (!m.material.emissive || m.material.transparent) return; if (m.userData.own) wash = Math.max(wash, m.material.emissiveIntensity); else if (m.material.emissiveIntensity > 0.5) glow++; });
-    return { hour: +g.daynight.hour.toFixed(2), glow, wash: +wash.toFixed(2), pools };
+    if (s && s.obj) s.obj.traverse((m) => { if (!m.isMesh) return; if (m.isInstancedMesh) { pools += m.count; return; } if (!m.material.emissive || m.material.transparent) return; if (m.material.customProgramCacheKey && /roldos-luz/.test(m.material.customProgramCacheKey())) wash++; else if (m.material.emissiveIntensity > 0.5) glow++; });
+    return { hour: +g.daynight.hour.toFixed(2), glow, wash, pools };
   }, KEY);
-  check(size, 'de noche se prenden los reflectores y el memorial queda bañado de luz', night.glow >= 1 && night.wash > 0.1 && night.pools > 5 && (night.hour > 19 || night.hour < 5), JSON.stringify(night));
+  check(size, 'de noche se prenden los reflectores y el memorial queda bañado de luz', night.glow >= 1 && night.wash >= 1 && night.pools > 5 && (night.hour > 19 || night.hour < 5), JSON.stringify(night));
   await page.screenshot({ path: `${out}/${size}-juego-noche.png` });
   for (const V of views) { if (!nightViews.includes(V.name) || (tel && !V.tel)) continue; fs.writeFileSync(`${out}/${size}-${V.name}-noche.png`, await shot(page, V)); }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 5).join(' | '));

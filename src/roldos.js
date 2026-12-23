@@ -76,7 +76,9 @@ function loft(b, F, rings, col, seg = 8) {
       const pos = F.pt(r[0] + ca * r[3], r[1], r[2] + sa * r[4]);
       let ns = ca * r[4], nf = sa * r[3]; const hl = Math.hypot(ns, nf) || 1; ns /= hl; nf /= hl;
       const nrm = F.dir(ns * dy, -dr, nf * dy);
-      b.vert(pos[0], pos[1], pos[2], nrm[0], nrm[1], nrm[2], c);
+      // el bronce lleva algo de luz y sombra pintada (más claro arriba y de frente), para que el volumen se lea a toda hora
+      const ll = Math.hypot(ns * dy, dr, nf * dy) || 1, lit = 0.76 + 0.17 * (-dr / ll) + 0.2 * Math.max(0, (-0.45 * ns * dy - 0.45 * dr + 0.77 * nf * dy) / ll);
+      b.vert(pos[0], pos[1], pos[2], nrm[0], nrm[1], nrm[2], { r: c.r * lit, g: c.g * lit, b: c.b * lit });
     }
   }
   for (let i = 0; i + 1 < n; i++) for (let k = 0; k < seg; k++) {
@@ -85,7 +87,8 @@ function loft(b, F, rings, col, seg = 8) {
   }
   // tapas
   for (const [i, up] of [[0, -1], [n - 1, 1]]) {
-    const r = rings[i], c = Array.isArray(col) ? col[Math.min(i, col.length - 1)] : col, nrm = F.dir(0, up, 0);
+    const r = rings[i], c0 = Array.isArray(col) ? col[Math.min(i, col.length - 1)] : col, nrm = F.dir(0, up, 0), lit = up > 0 ? 1.0 : 0.62;
+    const c = { r: c0.r * lit, g: c0.g * lit, b: c0.b * lit };
     const pc = F.pt(r[0], r[1], r[2]), ic = b.vert(pc[0], pc[1], pc[2], nrm[0], nrm[1], nrm[2], c), first = b.count;
     for (let k = 0; k < seg; k++) {
       const a = (k / seg) * TAU, pos = F.pt(r[0] + Math.cos(a) * r[3], r[1], r[2] + Math.sin(a) * r[4]);
@@ -149,6 +152,31 @@ function womanFigure(b, F, seg) {
   loft(b, F, [[0, 1.485, -0.03, 0.09, 0.094], [0, 1.56, -0.024, 0.099, 0.108], [0, 1.63, -0.016, 0.08, 0.09], [0, 1.668, -0.008, 0.036, 0.042]], D, seg);
 }
 
+// ---------- la luz de noche ----------
+// Luz falsa, sin luces reales (como en estriboroasis.js): de noche el hormigón y el bronce brillan con su propio color
+// teñido de luz cálida, más fuerte cerca del piso, donde están los reflectores, y casi nada en las caras que miran
+// al cielo. La altura sale de la posición del vértice (la malla no se mueve de su sitio).
+let WASH = null;
+const WASH_Y = { value: 0 };
+function washMat() {
+  if (WASH) return WASH;
+  WASH = new THREE.MeshLambertMaterial({ vertexColors: true });
+  WASH.onBeforeCompile = (sh) => {
+    sh.uniforms.uNight = NIGHT;
+    sh.uniforms.uRoldosY = WASH_Y;
+    sh.vertexShader = 'varying vec2 vRoldos;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRoldos = vec2(position.y, normal.y);');
+    sh.fragmentShader = 'uniform float uNight;\nuniform float uRoldosY;\nvarying vec2 vRoldos;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  {
+    float gyH = max(0.0, vRoldos.x - uRoldosY);
+    float gyFall = mix(1.0, 0.36, smoothstep(0.6, 12.5, gyH));
+    float gySide = mix(1.0, 0.2, smoothstep(0.35, 0.95, vRoldos.y));
+    totalEmissiveRadiance += vColor.rgb * vec3(1.16, 0.99, 0.76) * 0.66 * gyFall * gySide * smoothstep(0.25, 0.75, uNight);
+  }`);
+  };
+  WASH.customProgramCacheKey = () => 'gye-roldos-luz-1';
+  return WASH;
+}
+
 // el memorial en el redondel R = { x, z, r } (el centro del círculo de césped queda apenas corrido del de la calzada)
 export function roldosMemorial(north, h, R) {
   const w = north.world, lm = north.lm;
@@ -165,7 +193,7 @@ export function roldosMemorial(north, h, R) {
   }
   sq(RD.statueU, -0.62, 0.7); sq(RD.statueU, 0.62, 0.62);
 
-  north.site('roldos', cx, cz, rIn, (site) => build(north, h, site, cx, cz));
+  north.site('roldos', cx, cz, rIn, () => build(north, h, cx, cz));
   // ?en=roldos: en la explanada, frente a las dos figuras (main.js: lm.exact dice dónde aparecer y hacia dónde mirar)
   lm.exact = lm.exact || {};
   const at = { x: X(-29.5, 0.4), z: Z(-29.5, 0.4), face: { x: X(0, 0), z: Z(0, 0) } };
@@ -186,7 +214,7 @@ function PIECES() {
   return o;
 }
 
-function build(north, h, site, cx, cz) {
+function build(north, h, cx, cz) {
   const g = new THREE.Group(), bf = new Builder(), bt = new Builder(), b = new Builder(), gl = new Builder();
   const low = !!north.lowSpec, seg = low ? 6 : 8;
   const X = (u, v) => cx + u * TX + v * NX, Z = (u, v) => cz + u * TZ + v * NZ;
@@ -316,8 +344,8 @@ function build(north, h, site, cx, cz) {
   womanFigure(bt, figFrame(X(RD.statueU + 0.08, 0.62), y0 + FY, Z(RD.statueU + 0.08, 0.62), -TX, -TZ, 2.05 / 1.668), seg);
   reflector(RD.statueU - 1.7, -1.3, RD.statueU, -0.62); reflector(RD.statueU - 1.7, 1.3, RD.statueU, 0.62);
   // la placa de bronce, en el frente del pedestal que queda a la izquierda de él
-  bx(bt, RD.templeU - 0.725, -1.9, 0.38, 0.98, 0.04, 1.0, COL.placa);
-  const plate = h.put(h.sign('JAIME ROLDÓS AGUILERA', 0.94, 0.54, { bg: COL.placa, fg: '#f0d6a2', sub: 'MARTHA BUCARAM DE ROLDÓS' }), X(RD.templeU - 0.752, -1.9), y0 + 0.68, Z(RD.templeU - 0.752, -1.9), -TX, -TZ);
+  bx(bt, RD.templeU - 0.725, -1.9, 0.42, 0.94, 0.04, 1.2, COL.placa);
+  const plate = h.put(h.sign('JAIME ROLDÓS AGUILERA', 1.14, 0.46, { bg: COL.placa, fg: '#f0d6a2', sub: 'MARTHA BUCARAM DE ROLDÓS' }), X(RD.templeU - 0.752, -1.9), y0 + 0.68, Z(RD.templeU - 0.752, -1.9), -TX, -TZ);
   g.add(plate);
 
   // ---------- los reflectores: caja negra inclinada con su lente encendido de noche ----------
@@ -325,20 +353,18 @@ function build(north, h, site, cx, cz) {
     let dx = X(tu, tv) - X(u, v), dz = Z(tu, tv) - Z(u, v); const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
     const ry = Math.atan2(dx, dz), tilt = 0.7, st = Math.sin(tilt), ct = Math.cos(tilt);
     const px = X(u, v), pz = Z(u, v);
-    b.addGeometry(PRIM.box, M(px, y0 + FY + 0.15, pz, 0.34, 0.13, 0.26, ry, tilt), C(COL.negro));
+    b.addGeometry(PRIM.box, M(px, y0 + FY + 0.14, pz, 0.3, 0.11, 0.22, ry, tilt), C(COL.negro));
     b.addGeometry(PRIM.box, M(px, y0 + FY + 0.035, pz, 0.26, 0.07, 0.1, ry), C(COL.negro));
-    gl.addGeometry(PRIM.box, M(px + dx * st * 0.07, y0 + FY + 0.15 + ct * 0.07, pz + dz * st * 0.07, 0.28, 0.015, 0.2, ry, tilt), C(COL.lente));
+    gl.addGeometry(PRIM.box, M(px + dx * st * 0.06, y0 + FY + 0.14 + ct * 0.06, pz + dz * st * 0.06, 0.25, 0.015, 0.17, ry, tilt), C(COL.lente));
   }
 
   g.add(north.mesh(bf));
   if (b.idx.length) g.add(north.mesh(b));
   // el hormigón y el bronce reciben de noche la luz cálida de los reflectores
-  const wash = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color('#ff9a52'), emissiveIntensity: 0 });
-  const tm = north.mesh(bt, wash); tm.userData.own = true; g.add(tm);
+  WASH_Y.value = y0;
+  g.add(north.mesh(bt, washMat()));
   if (gl.idx.length) g.add(new THREE.Mesh(gl.build(), glowMat));
   const pl = lmPools(north, pools); if (pl) g.add(pl);
-  site.anim = () => { const k = Math.max(0, Math.min(1, (NIGHT.value - 0.25) / 0.5)); wash.emissiveIntensity = 0.32 * k * k * (3 - 2 * k); };
-  site.anim();
   return g;
 }
 // charcos de luz en el piso (landmarks.js)
