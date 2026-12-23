@@ -11,10 +11,10 @@ import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 
 export const HERO_COLORS = {
-  skin: '#bf8458', skinDark: '#a26c46', lips: '#8a4a3c', mouth: '#3a1712', white: '#ece4d6',
+  skin: '#c48d63', skinDark: '#a8714b', lips: '#8a4a3c', mouth: '#3a1712', white: '#ece4d6',
   shirt: '#f1e5c1', shirtShade: '#dccb9b', button: '#bfae84',
   pants: '#2a3246', shoes: '#33251c', sole: '#191512',
-  hair: '#1c1511', fade: '#5e4a3c', beard: '#271b14', teeth: '#f3eee4', eyes: '#1d140f',
+  hair: '#1c1511', fade: '#6a5546', beard: '#2e2018', teeth: '#f3eee4', eyes: '#1d140f',
 };
 
 // huesos: nombre, padre, posición de la articulación (en el modelo, de pie)
@@ -68,16 +68,16 @@ const NECK = [ // cuello ancho, de espalda trabajada
 ];
 // brazo: manga corta suelta, antebrazo que se afina hacia la muñeca
 const ARM = [ // hombro redondo, bíceps bajo la manga, antebrazo marcado que se afina en la muñeca
-  [1.54, 0.035, 0.035, 0.035, 'shirt'], [1.525, 0.07, 0.072, 0.07, 'shirt'], [1.49, 0.088, 0.09, 0.086, 'shirt'],
-  [1.42, 0.086, 0.088, 0.082, 'shirt'], [1.34, 0.082, 0.083, 0.079, 'shirt'], [1.315, 0.083, 0.084, 0.08, 'shirtShade'],
+  [1.54, 0.035, 0.035, 0.035, 'shirt'], [1.525, 0.064, 0.066, 0.064, 'shirt'], [1.49, 0.08, 0.082, 0.078, 'shirt'],
+  [1.42, 0.081, 0.083, 0.077, 'shirt'], [1.34, 0.081, 0.082, 0.078, 'shirt'], [1.315, 0.083, 0.084, 0.08, 'shirtShade'],
   [1.305, 0.083, 0.084, 0.08, 'shirtShade'], [1.3, 0.066, 0.064, 0.062, 'skin'], [1.25, 0.062, 0.06, 0.058, 'skin'],
   [1.2, 0.056, 0.058, 0.054, 'skin'], [1.14, 0.062, 0.056, 0.056, 'skin'], [1.06, 0.052, 0.046, 0.047, 'skin'],
   [0.97, 0.04, 0.035, 0.036, 'skin'], [0.94, 0.036, 0.031, 0.031, 'skin'],
 ];
 // pierna: pantalón de tela, algo suelto, con el ruedo sobre el zapato
 const LEG = [ // muslo grueso, rodilla, pantorrilla llena atrás; el pantalón cae algo suelto
-  [1.0, 0.125, 0.13, 0.112, 'pants'], [0.9, 0.128, 0.132, 0.114, 'pants'], [0.8, 0.12, 0.122, 0.108, 'pants'],
-  [0.7, 0.108, 0.106, 0.098, 'pants'], [0.6, 0.094, 0.09, 0.088, 'pants'], [0.53, 0.088, 0.084, 0.084, 'pants'],
+  [1.0, 0.125, 0.13, 0.118, 'pants'], [0.9, 0.128, 0.132, 0.12, 'pants'], [0.8, 0.12, 0.122, 0.114, 'pants'],
+  [0.7, 0.108, 0.106, 0.104, 'pants'], [0.6, 0.094, 0.09, 0.093, 'pants'], [0.53, 0.088, 0.084, 0.084, 'pants'],
   [0.45, 0.084, 0.092, 0.084, 'pants'], [0.36, 0.08, 0.094, 0.082, 'pants'], [0.25, 0.073, 0.078, 0.074, 'pants'],
   [0.16, 0.07, 0.07, 0.07, 'pants'], [0.11, 0.072, 0.072, 0.072, 'pants'], [0.104, 0.05, 0.05, 0.05, 'pants'],
 ];
@@ -186,24 +186,25 @@ function buildGeometry() {
   // hasta las patillas, sonrisa abierta con los dientes de arriba, pelo oscuro arriba y los lados rebajados
   part(B.head, round, M(0.0, hy, 0, 0.236, 0.27, 0.218), C.skin);
   part(B.head, round, M(-0.032, hy + 0.004, 0, 0.226, 0.2, 0.224), C.fade); // lados y nuca rebajados
-  part(B.head, PRIM.hemi, M(-0.014, hy + 0.024, 0, 0.246, 0.25, 0.214, 0, 0, 0.42), C.hair); // arriba, corto y tupido
+  part(B.head, round, M(-0.02, hy + 0.036, 0, 0.244, 0.21, 0.214, 0, 0, 0.32), C.hair); // arriba, corto y tupido
   for (const s of [-1, 1]) {
-    part(B.head, sph, M(0.062, hy - 0.022, s * 0.056, 0.1, 0.075, 0.085), C.skin); // pómulos de la sonrisa
+    part(B.head, sph, M(0.074, hy - 0.036, s * 0.052, 0.07, 0.052, 0.075), C.skin); // pómulos de la sonrisa
     part(B.head, ico, M(-0.006, hy - 0.012, s * 0.1, 0.05, 0.085, 0.03), C.beard); // patillas
   }
   part(B.head, round, M(0.014, hy - 0.07, 0, 0.214, 0.15, 0.226), C.beard); // barba: quijada y mejillas
   part(B.head, sph, M(0.05, hy - 0.112, 0, 0.17, 0.12, 0.17), C.beard); // mentón lleno
   part(B.head, sph, M(0.121, hy - 0.044, 0, 0.034, 0.024, 0.096), C.beard); // bigote
-  part(B.head, box, M(0.126, hy - 0.072, 0, 0.01, 0.034, 0.07), C.mouth); // boca abierta
-  part(B.head, box, M(0.129, hy - 0.065, 0, 0.008, 0.016, 0.06), C.teeth); // dientes de arriba
-  part(B.head, ico, M(0.127, hy - 0.091, 0, 0.018, 0.012, 0.054), C.lips); // labio de abajo
-  part(B.head, sph, M(0.118, hy - 0.018, 0, 0.054, 0.056, 0.06), C.skinDark); // nariz ancha
+  part(B.head, sph, M(0.122, hy - 0.07, 0, 0.02, 0.034, 0.078), C.mouth); // sonrisa abierta
+  part(B.head, sph, M(0.13, hy - 0.063, 0, 0.012, 0.015, 0.064), C.teeth); // dientes de arriba
+  part(B.head, sph, M(0.128, hy - 0.089, 0, 0.016, 0.012, 0.058), C.lips); // labio de abajo
+  part(B.head, sph, M(0.114, hy - 0.004, 0, 0.03, 0.062, 0.036), C.skinDark); // tabique de la nariz
+  part(B.head, sph, M(0.13, hy - 0.026, 0, 0.036, 0.03, 0.052), C.skinDark); // punta ancha de la nariz
   for (const s of [-1, 1]) {
     part(B.head, ico, M(0.0, hy - 0.006, s * 0.108, 0.038, 0.064, 0.026), C.skin); // orejas
     part(B.head, ico, M(0.107, hy + 0.016, s * 0.043, 0.012, 0.014, 0.032), C.white); // ojos, entrecerrados al sonreír
     part(B.head, ico, M(0.112, hy + 0.016, s * 0.043, 0.01, 0.014, 0.017), C.eyes);
     part(B.head, box, M(0.106, hy + 0.024, s * 0.043, 0.016, 0.005, 0.036), C.skinDark); // párpado de arriba
-    part(B.head, box, M(0.104, hy + 0.044, s * 0.045, 0.012, 0.009, 0.046, 0, s * 0.18, 0), C.hair); // cejas
+    part(B.head, box, M(0.104, hy + 0.044, s * 0.045, 0.012, 0.007, 0.044, 0, -s * 0.1, 0), C.hair); // cejas
   }
 
   // ---- brazos y manos
