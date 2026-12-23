@@ -1,0 +1,18 @@
+- ✓ [pc] ?en=villageplaza empieza en la calle, frente al Village Plaza en 2154.9,-5614.9 · a 5.2 m de la entrada sur
+- ✓ [pc] las casas de relleno del lote se quitan true,true,true,true,true,true
+- ✓ [pc] lo de alrededor se queda false,false,false,false,false,false,false,false,false
+- ✓ [pc] el Village Plaza está en la lista de lugares true
+- ✓ [pc] la caja genérica que había antes ya no está 
+- ✓ [pc] se arma village-plaza 
+- ✓ [pc] el modelo no tiene valores rotos 24 mallas · 11458 triángulos · carros cerca: -1 · versión completa (calidad 2)
+- ✓ [pc] de noche se prenden las ventanas, los arcos y la cúpula, y las torres quedan iluminadas {"hour":21.11,"glow":2,"em":1,"wash":0.28}
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] ?en=villageplaza empieza en la calle, frente al Village Plaza en 2154.9,-5614.9 · a 5.2 m de la entrada sur
+- ✓ [tel] las casas de relleno del lote se quitan true,true,true,true,true,true
+- ✓ [tel] lo de alrededor se queda false,false,false,false,false,false,false,false,false
+- ✓ [tel] el Village Plaza está en la lista de lugares true
+- ✓ [tel] la caja genérica que había antes ya no está 
+- ✓ [tel] se arma village-plaza 
+- ✓ [tel] el modelo no tiene valores rotos 16 mallas · 8565 triángulos · carros cerca: -1 · versión modesta (calidad 1)
+- ✓ [tel] de noche se prenden las ventanas, los arcos y la cúpula, y las torres quedan iluminadas {"hour":21.1,"glow":2,"em":1,"wash":0.28}
+- ✓ [tel] sin errores en la consola 
