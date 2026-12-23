@@ -162,7 +162,7 @@ function washMat() {
     sh.uniforms.uNight = NIGHT;
     sh.vertexShader = 'varying vec2 vWash;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWash = uv;');
     sh.fragmentShader = 'uniform float uNight;\nvarying vec2 vWash;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  vec3 washC = vWash.y > 1.5 ? vec3(1.0, 0.72, 0.4) : vColor.rgb * vec3(1.6, 1.2, 0.85) * mix(2.2, 0.3, clamp(vWash.y, 0.0, 1.0));
+  vec3 washC = vWash.y > 1.5 ? vec3(0.95, 0.62, 0.3) : vColor.rgb * vec3(1.6, 1.2, 0.85) * mix(1.8, 0.3, clamp(vWash.y, 0.0, 1.0));
   totalEmissiveRadiance += washC * vWash.x * uNight;`);
   };
   WASH.customProgramCacheKey = () => 'gye-casaoasis-luz-1';
@@ -209,7 +209,7 @@ export function estCasa(ce, C) {
   const vines = (u0, u1, v0, v1, y0, n) => {
     for (let k = 0; k < n; k++) {
       const t = (k + r() * 0.8) / n, u = u0 + (u1 - u0) * t, v = v0 + (v1 - v0) * t, L = 0.6 + r() * 1.8;
-      wbox(0.45, 0, u - 0.35, u + 0.35, v - 0.2, v + 0.2, y0 - L, y0, k % 3 ? '#4f7f2f' : '#6a9a3a');
+      wbox(0.12, 0, u - 0.35, u + 0.35, v - 0.2, v + 0.2, y0 - L, y0, k % 3 ? '#4f7f2f' : '#6a9a3a');
     }
   };
   // el piso: la losa del fondo, las gradas y el jardín de adelante
@@ -286,12 +286,12 @@ export function estCasa(ce, C) {
   // el jardín del frente y de los lados: matas de plátano, plantas grandes y flores amarillas
   // de noche cada mata tiene su foco de estaca abajo y la hoja se ve encendida desde abajo
   for (const [u, v, s] of [[-6.2, -0.6, 1.1], [-2.2, -1.4, 0.95], [6.2, -1.2, 1.0], [-7.6, 4.2, 1.05], [-7.8, 12.5, 0.95], [-7.9, 20.5, 1.0]]) {
-    lit(0.8, 1, 0, 3.2 * s, (B) => banana(B, X(u, v), y, Z(u, v), s, r));
+    lit(0.32, 1, 0, 3.2 * s, (B) => banana(B, X(u, v), y, Z(u, v), s, r));
     bulb(u + 0.5, v - 0.5, 0.12, 0.12); pool(u, v, 0.4, 2.2);
   }
   for (let k = 0; k < (low ? 6 : 14); k++) {
     const u = -6.4 + r() * 6.2, v = -2 + r() * 2.6;
-    lit(0.5, 1, 0, 1.1, (B) => B.addGeometry(PRIM.sphere, M(X(u, v), y + 0.4, Z(u, v), 0.9, 0.7, 0.9), k % 4 ? '#3f7a35' : '#e2b62a'));
+    lit(0.25, 1, 0, 1.1, (B) => B.addGeometry(PRIM.sphere, M(X(u, v), y + 0.4, Z(u, v), 0.9, 0.7, 0.9), k % 4 ? '#3f7a35' : '#e2b62a'));
   }
   // el número de la casa y una luz junto a la puerta
   gl.addGeometry(PRIM.box, M(X(-0.8, 2.85), y + 2.2, Z(-0.8, 2.85), 0.08, 0.3, 0.08, -a), '#fff1c8');
