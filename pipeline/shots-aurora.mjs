@@ -32,12 +32,12 @@ const spots = [
   { key: 'parquebolonia', q: 'en=parquebolonia&hora=10', low: true, at: { x: -5572.5, z: -15172, ox: -0.75, oz: 0.66, r: 20, d: 16 } },
   { key: 'futbolbolonia', q: 'en=futbolbolonia&hora=16', low: true },
   // el patio de adelante con sus plantas, en Almería y en La Mancha (sin rejas)
-  { key: 'riojapatio', q: 'en=almeria&hora=10', tel: true, low: true, at: { x: -5257.2, z: -15157.9, ox: -0.473, oz: 0.881, r: 12, d: 17 } },
-  { key: 'manchapatio', q: 'en=lamancha&hora=15', low: true, at: { x: -5953.7, z: -15423.7, ox: -0.23, oz: -0.973, r: 12, d: 17 } },
+  { key: 'riojapatio', q: 'en=almeria&hora=10', tel: true, low: true, at: { x: -5257.2, z: -15157.9, ox: -0.473, oz: 0.881, r: 12, d: 8, cy: 2.6 } },
+  { key: 'manchapatio', q: 'en=lamancha&hora=15', low: true, at: { x: -5953.7, z: -15423.7, ox: -0.23, oz: -0.973, r: 12, d: 8, cy: 2.6 } },
   // los vecinos paseando sus perros (a todos los peatones cercanos se les da un perro para la foto)
   { key: 'perros', q: 'en=bolonia&hora=10', tel: true, perros: true },
   // y en Ciudad Celeste
-  { key: 'celestepatio', q: 'en=tercerredondel&hora=10', low: true, at: { x: 4592.9, z: -13232.5, ox: -0.223, oz: -0.975, r: 12, d: 17 } },
+  { key: 'celestepatio', q: 'en=tercerredondel&hora=10', low: true, at: { x: 4592.9, z: -13232.5, ox: -0.223, oz: -0.975, r: 12, d: 9, cy: 2.6 } },
   { key: 'asturias', q: 'en=asturias&hora=9', low: true },
   // la casa de la foto frente al club de Bolonia (sin letrero: el punto va aquí)
   { key: 'casabolonia', q: 'en=casabolonia&hora=10', tel: true, low: true, at: { x: -5547.1, z: -15187.5, ox: -0.876, oz: -0.483, r: 20, d: 15 } },
@@ -77,19 +77,19 @@ for (const size of sizes) {
       const seen = await page.evaluate(([key, low, at]) => {
         const g = window.__gye, it = at || (g.landmarks.info || []).find((i) => i.key === key) || (key === 'perros' ? { x: 0, z: 0, r: 0 } : null);
         if (!it) return null;
-        const h = low ? 9 : Math.max(70, Math.min(150, it.r * 0.9));
+        const h = low ? (it.cy != null ? g.suelo.heightAt(it.x, it.z) + it.cy : 9) : Math.max(70, Math.min(150, it.r * 0.9));
         const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
         // low: a la altura de la calle, desde afuera (ox, oz) o en diagonal, mirando el lugar
         const ox = it.ox != null ? it.ox : 0.6, oz = it.oz != null ? it.oz : 0.8, d = low ? (it.d || 26) : 0;
         if (key === 'perros') {
           r.render = (sc, cam) => {
-            const l = (window.__dogPeds || []).filter((p) => p.dog && g.traffic.peds.includes(p)), p = l[0];
-            if (cam === g.camera && p) { const fx = Math.cos(p.heading), fz = Math.sin(p.heading), y = g.suelo.heightAt(p.pos.x, p.pos.z); cam.position.set(p.pos.x - fz * 4.5 + fx * 3, y + 2.4, p.pos.z + fx * 4.5 + fz * 3); cam.lookAt(p.pos.x + fx * 0.8, y + 0.6, p.pos.z + fz * 0.8); }
+            const l = (window.__dogPeds || []).filter((p) => p.dog && p.dog.x != null && g.traffic.peds.includes(p)), p = l[0];
+            if (cam === g.camera && p) { const d = p.dog, mx = (p.pos.x + d.x) / 2, mz = (p.pos.z + d.z) / 2, fx = Math.cos(p.heading), fz = Math.sin(p.heading), y = g.suelo.heightAt(mx, mz); cam.position.set(mx - fz * 4 + fx * 2.5, y + 1.9, mz + fx * 4 + fz * 2.5); cam.lookAt(mx, y + 0.5, mz); }
             orig(sc, cam);
           };
           return { x: 0, z: 0, h: 0 };
         }
-        r.render = (sc, cam) => { if (cam === g.camera) { if (low) { cam.position.set(it.x + ox * d, h, it.z + oz * d); cam.lookAt(it.x, 4, it.z); } else { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } } orig(sc, cam); };
+        r.render = (sc, cam) => { if (cam === g.camera) { if (low) { cam.position.set(it.x + ox * d, h, it.z + oz * d); cam.lookAt(it.x, it.cy != null ? h - it.cy + 1.2 : 4, it.z); } else { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };
       }, [spot.key, !!spot.low, spot.at || null]);
       // espera a que se armen los sitios cercanos (se arman de a poco), hasta 40 s
@@ -120,7 +120,8 @@ for (const size of sizes) {
         }
         return list.sort((a, b) => a.d - b.d).slice(0, 12);
       });
-      report.push({ file, seen, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
+      const perros = spot.perros ? await page.evaluate(() => { const g = window.__gye, P = g.traffic.perros, l = (window.__dogPeds || []).filter((p) => p.dog && g.traffic.peds.includes(p)); return { n: l.length, cnt: P.cnt, leash: P.nleash, uno: l[0] ? { ped: [l[0].pos.x, l[0].pos.z], dog: [l[0].dog.x, l[0].dog.z], y: g.suelo.heightAt(l[0].pos.x, l[0].pos.z), vis: P.bodies[l[0].dog.r].visible, enEscena: !!P.bodies[l[0].dog.r].parent } : null }; }) : undefined;
+      report.push({ file, seen, perros, tri_alto: tri2, sites, load_s: Math.round((Date.now() - t0) / 1000), ...info, errors });
     } catch (e) {
       report.push({ file: `${size.name}-${spot.key}`, failed: String(e), errors });
     }
