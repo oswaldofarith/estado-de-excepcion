@@ -53,7 +53,7 @@ const additive = (map, color) => new THREE.MeshBasicMaterial({
 });
 // charco de luz bajo cada poste: blanco cálido (LED), suave y sin borde marcado, para que la calle
 // se vea iluminada sin encandilar ni tapar lo que hay debajo
-export const poolMat = additive(radialTex(128, [[0, 'rgba(255,232,196,0.62)'], [0.22, 'rgba(255,226,186,0.46)'], [0.5, 'rgba(255,214,168,0.2)'], [0.78, 'rgba(255,204,150,0.06)'], [1, 'rgba(255,200,140,0)']]), '#ffffff');
+export const poolMat = additive(radialTex(128, [[0, 'rgba(255,232,196,0.62)'], [0.22, 'rgba(255,226,186,0.46)'], [0.5, 'rgba(255,214,168,0.2)'], [0.78, 'rgba(255,204,150,0.06)'], [1, 'rgba(255,200,140,0)']]), '#ffd6a6'); // sodio: cálido sobre la noche azul
 // halo alrededor del foco (se ve desde arriba como un punto brillante)
 export const haloMat = additive(radialTex(64, [[0, 'rgba(255,242,214,0.9)'], [0.2, 'rgba(255,226,180,0.45)'], [0.6, 'rgba(255,210,150,0.1)'], [1, 'rgba(255,200,120,0)']]), '#ffffff');
 export const beamMat = additive(beamTex(), '#ffffff');

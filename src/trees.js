@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Sectors } from './sectors.js';
+import { NIGHT } from './fx.js';
 
 const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
 
@@ -344,11 +345,14 @@ function makeMaterials(uni) {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n#define GYE_TREE_SEE\n' + WIND_PARS + 'varying vec3 vTreeW;')
       .replace('#include <project_vertex>', WIND_VERT);
+    sh.uniforms.uTreeNight = NIGHT;
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + SEE_FRAG_PARS)
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + SEE_FRAG);
+      .replace('#include <common>', '#include <common>\n' + SEE_FRAG_PARS + 'uniform float uTreeNight;\n')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + SEE_FRAG)
+      // de noche la luz de la ciudad rebota en copas y troncos: un relleno parejo para que no queden negros
+      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3( 0.24, 0.29, 0.33 ) * uTreeNight;\n#include <opaque_fragment>');
   };
-  mat.customProgramCacheKey = () => 'gye-trees-1';
+  mat.customProgramCacheKey = () => 'gye-trees-2';
   // sombras: el mismo viento, sin las copas transparentes (la sombra del árbol sigue entera)
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = (sh) => {

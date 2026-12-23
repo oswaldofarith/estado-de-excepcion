@@ -161,7 +161,8 @@ export class Look {
     // atardecer y amanecer: el sol bajo y la bruma dejan las sombras más suaves y el cielo alumbra un poco más
     // (antes las sombras del atardecer quedaban casi negras)
     const dusk = daynight.haze * (1 - daynight.night);
-    if ('intensity' in this.sun.shadow) this.sun.shadow.intensity = (0.82 - 0.3 * dusk) * (1 - 0.4 * cv); // nublado: sombras suaves
+    // de noche la luna (y el cielo que alumbra la ciudad) deja sombras tenues: bajo los árboles no queda un pozo negro
+    if ('intensity' in this.sun.shadow) this.sun.shadow.intensity = (0.82 - 0.3 * dusk) * (1 - 0.4 * cv) * (1 - 0.5 * daynight.night); // nublado: sombras suaves
     daynight.hemi.intensity *= 1 + 0.22 * dusk;
     if (this.bloom) {
       // de día solo brillan reflejos fuertes; de noche, focos, ventanas y letreros
