@@ -206,15 +206,22 @@ export function detailedDoors(d, color) {
       C2[i * 3 + a] = C[i * 3 + a]; C2[(n + i) * 3 + a] = INNER[a];
     }
     G2.set(G, 0); G2.fill(0.15, n);
-    const ia = part.idx, I = new Uint32Array(ia.length * 2);
-    I.set(ia, 0);
-    for (let t = 0; t < ia.length; t += 3) { I[ia.length + t] = n + ia[t]; I[ia.length + t + 1] = n + ia[t + 2]; I[ia.length + t + 2] = n + ia[t + 1]; }
+    // la copia oscura al revés solo de las caras que miran hacia afuera (la piel): las que ya miran hacia adentro (el
+    // forro de la puerta) quedan como vienen; su copia se vería desde afuera por las rendijas
+    const ia = part.idx, I = [...ia];
+    for (let t = 0; t < ia.length; t += 3) {
+      const a = ia[t] * 3, b = ia[t + 1] * 3, c = ia[t + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const nz = ux * vy - uy * vx, nl = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, nz);
+      if (nl > 0 && (nz / nl) * h.side < -0.15) continue;
+      I.push(n + ia[t], n + ia[t + 2], n + ia[t + 1]);
+    }
     const o = new THREE.BufferGeometry();
     o.setAttribute('position', new THREE.BufferAttribute(P2, 3));
     o.setAttribute('normal', new THREE.BufferAttribute(N2, 3));
     o.setAttribute('color', new THREE.BufferAttribute(C2, 3));
     o.setAttribute('gloss', new THREE.BufferAttribute(G2, 1));
-    o.setIndex(new THREE.BufferAttribute(I, 1));
+    o.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
     o.computeBoundingSphere();
     g.dispose();
     out[h.side] = { g: o, hinge: h.hinge };

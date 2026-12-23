@@ -152,8 +152,9 @@ const HELPERS = () => {
     for (let r = 0; r < ids.length; r++) {
       const v = new V(T.world, ids[r], P.x + 3, P.z + 3, 0);
       T.addVehicle(v);
+      g.options.set('carros3d', true);
       g.repaintCar(v, paints[r % paints.length]);
-      const ok = await H.waitLevel(v, 0);
+      const ok = await H.waitLevel(v, 0, 60000);
       await new Promise((res) => setTimeout(res, 100));
       const back = H.alone(v);
       H.shoot(cx, v, views[0], 0, r, tw, th);
@@ -173,18 +174,26 @@ const HELPERS = () => {
   // el jugador sube a un carro detallado: la puerta de su lado se abre y después se cierra
   const enter = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, pl = g.player, T = g.traffic, V = g.ownCar.constructor;
+    H.clear();
     const v = new V(T.world, 'm_kia_sonet', pl.pos.x + 2, pl.pos.z + 2, 0);
     T.addVehicle(v);
-    await H.waitLevel(v, 0);
-    pl.pos.x = v.pos.x + Math.sin(v.heading) * 2; pl.pos.z = v.pos.z - Math.cos(v.heading) * 2; // al lado del conductor
+    const det = await H.waitLevel(v, 0, 60000);
+    // al lado del conductor, y el carro propio lejos para que no sea el más cercano
+    const own = g.ownCar, ox = own.pos.x, oz = own.pos.z;
+    own.pos.x += 40; own.pos.z += 40;
+    pl.pos.x = v.pos.x + Math.sin(v.heading) * 2; pl.pos.z = v.pos.z - Math.cos(v.heading) * 2;
     const r = pl.toggleCar();
+    const chosen = pl.entering ? pl.entering.v === v : null;
+    const ang = () => { const dm = v.mesh.userData.body.userData.doors; return dm ? +dm[-1].rotation.y.toFixed(2) : null; };
     const angs = [];
-    for (let i = 0; i < 40; i++) { await new Promise((res) => setTimeout(res, 100)); const dm = v.mesh.userData.body.userData.doors; angs.push(dm ? +dm[-1].rotation.y.toFixed(2) : null); }
+    for (let i = 0; i < 30 && pl.vehicle !== v; i++) { await new Promise((res) => setTimeout(res, 200)); angs.push(ang()); }
     const inside = pl.vehicle === v;
-    if (inside) pl.toggleCar();
+    for (let i = 0; i < 10; i++) { await new Promise((res) => setTimeout(res, 200)); angs.push(ang()); }
+    if (inside) { v.vel.x = 0; v.vel.z = 0; pl.toggleCar(); }
     const out = [];
-    for (let i = 0; i < 20; i++) { await new Promise((res) => setTimeout(res, 100)); const dm = v.mesh.userData.body.userData.doors; out.push(dm ? +dm[-1].rotation.y.toFixed(2) : null); }
-    return { toggle: r, inside, enterAngles: angs, exitAngles: out };
+    for (let i = 0; i < 15; i++) { await new Promise((res) => setTimeout(res, 200)); out.push(ang()); }
+    own.pos.x = ox; own.pos.z = oz;
+    return { detailed: det, toggle: r, chosen, inside, enterAngles: angs, exitAngles: out };
   });
   report.push({ file: 'puertas.jpg', models: res.info, enter, errors: [...errors] });
   console.log('puertas', JSON.stringify(res.info), JSON.stringify(enter));

@@ -693,11 +693,12 @@ function cutDoors(parts, wheel, entry) {
         let r1 = rnd(), r2 = rnd();
         if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
         const x = P[A] + u[0] * r1 + v[0] * r2, y = P[A + 1] + u[1] * r1 + v[1] * r2, z = P[A + 2] + u[2] * r1 + v[2] * r2;
+        if (x < xr - 0.06 || x > xf + 0.06) continue;
+        const sd = z >= 0 ? 1 : -1;
+        if (nz * sd > 0.2) side.push(x, y, Math.abs(z), sd);
         if (x < xr + 0.1 || x > xf - 0.1) continue;
         if (Math.abs(z) < 0.3 && ny > 0.5) roofs.push(y);
-        const sd = z >= 0 ? 1 : -1;
         if (nz * sd > 0.35) zs[sd][Math.min(NB - 1, Math.max(0, Math.floor(y / BIN)))].push(Math.abs(z));
-        if (nz * sd > 0.2) side.push(x, y, Math.abs(z), sd);
       }
     }
   }
@@ -740,7 +741,7 @@ function cutDoors(parts, wheel, entry) {
     }
     return [inn, out];
   };
-  const door = { 1: [], [-1]: [] };
+  const door = { 1: [], [-1]: [] }, seam = { 1: [], [-1]: [] }; // seam: puntos del corte en las dos puntas (x, y, |z|)
   let cut = 0, moved = 0;
   for (const g of parts.body) {
     const P = g.P, N = g.N, keep = [], add = [];
@@ -760,7 +761,10 @@ function cutDoors(parts, wheel, entry) {
         cur = inn;
         if (cur.length < 3) break;
       }
-      if (cur.length >= 3) { mine[sd].push(cur); cut++; }
+      if (cur.length >= 3) {
+        mine[sd].push(cur); cut++;
+        for (const q of cur) if (Math.abs(q.p[0] - xf) < 1e-4 || Math.abs(q.p[0] - xr) < 1e-4) seam[sd].push(q.p[0], q.p[1], Math.abs(q.p[2]));
+      }
     }
     // lo que queda en la carrocería: los triángulos de siempre y los pedazos de afuera de los partidos
     const P2 = [...P], N2 = [...N], I2 = keep;
@@ -790,7 +794,25 @@ function cutDoors(parts, wheel, entry) {
     // la cabina oscura detrás del hueco: una caja abierta hacia afuera, del borde de la piel hacia adentro
     let zin = Infinity;
     for (let y = y0; y <= y1; y += BIN) { const z = zAt(sd, y); if (z > 0) zin = Math.min(zin, z); }
-    const zq = sd * Math.max(0.25, zin - 0.4), zo = (y) => sd * (zAt(sd, y) + 0.02);
+    // la piel en la punta de adelante y en la de atrás puede ser más angosta que en el medio (el guardafango se cierra)
+    const skin = (x0, y0) => {
+      let m = 0;
+      for (let i = 0; i < side.length; i += 4) if (side[i + 3] === sd && Math.abs(side[i] - x0) < 0.05 && Math.abs(side[i + 1] - y0) < 0.06) m = Math.max(m, side[i + 2]);
+      return m || zAt(sd, y0) - 0.05;
+    };
+    // en las paredes de adelante y de atrás, hasta la piel que quedó en el corte (si no hay, la piel medida)
+    const cutZ = (x0, y0) => {
+      let m = 0;
+      const S = seam[sd];
+      for (let i = 0; i < S.length; i += 3) if (Math.abs(S[i] - x0) < 1e-3 && Math.abs(S[i + 1] - y0) < 0.05) m = Math.max(m, S[i + 2]);
+      return m;
+    };
+    const zq = sd * Math.max(0.25, zin - 0.4);
+    const zo = (y, x) => {
+      if (x === undefined) return sd * (zAt(sd, y) + 0.02);
+      const c = cutZ(x, y);
+      return sd * (c > 0 ? c - 0.004 : Math.min(zAt(sd, y) + 0.02, skin(x, y) - 0.005));
+    };
     const P = [], Nn = [], I = [];
     const quad = (q, n) => {
       const base = P.length / 3;
@@ -806,10 +828,11 @@ function cutDoors(parts, wheel, entry) {
     quad([[xr, yR, zq], [xf, yF, zq], [xf, yF, zo(yF)], [xr, yR, zo(yR)]], [sl / tn, -1 / tn, 0]);
     for (const [x, nx] of [[xr, 1], [xf, -1]]) for (let y = y0, top = yTop(x); y < top - 1e-6; y += 0.1) {
       const ya = y, yb = Math.min(top, y + 0.1);
-      quad([[x, ya, zq], [x, yb, zq], [x, yb, zo(yb)], [x, ya, zo(ya)]], [nx, 0, 0]);
+      quad([[x, ya, zq], [x, yb, zq], [x, yb, zo(yb, x)], [x, ya, zo(ya, x)]], [nx, 0, 0]);
     }
     parts.body.push({ P, N: Nn, I: Uint32Array.from(I), rgb: [0.07, 0.075, 0.08], code: CODE.dark, g: { role: 'dark' } });
-    out.push({ side: sd, hinge: [+xf.toFixed(3), +((y0 + y1) / 2).toFixed(3), +(sd * zAt(sd, (y0 + y1) / 2)).toFixed(3)] });
+    const ym = (y0 + Math.max(yR, yF)) / 2;
+    out.push({ side: sd, hinge: [+xf.toFixed(3), +ym.toFixed(3), +(sd * Math.min(zAt(sd, ym), skin(xf - 0.03, ym))).toFixed(3)] });
   }
   console.log(`  puertas: x ${xr.toFixed(2)}…${xf.toFixed(2)}, y ${y0.toFixed(2)}…${yR.toFixed(2)}/${yF.toFixed(2)}; ${moved} triángulos enteros y ${cut} partidos`);
   return out;

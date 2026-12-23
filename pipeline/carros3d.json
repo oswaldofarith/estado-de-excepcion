@@ -308,6 +308,10 @@
     "AIRCROSS": "dark",
     "Interior \\| Mesh\\d+_\\S*_EX_PARTS": "dark"
    },
+   "colorRoles": [
+    { "role": "glass", "where": "rear", "x": 0.4, "ymin": 1.05, "ymax": 1.36, "zmax": 0.5, "from": ["paint", "none", "other", "dark"] },
+    { "role": "dark", "where": "rear", "x": 0.3, "ymin": 0.9, "zmax": 0.62, "from": ["head"], "set": "#1d2226" }
+   ],
    "noAutoPaint": true
   },
   {
@@ -353,8 +357,12 @@
    "license": "CC-BY-4.0",
    "roles": {
     "^winf \\|": "glass",
-    "^lens \\|": "lamp"
-   }
+    "^lens \\|": "lamp",
+    "^08_-_Default\\.002 \\|": "rim"
+   },
+   "colorRoles": [
+    { "role": "rim", "from": ["rim"], "set": "#9a9ea3" }
+   ]
   },
   {
    "id": "m_hyundai_creta",
