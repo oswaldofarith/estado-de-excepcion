@@ -16,6 +16,7 @@ import { Horizon, setLowFog } from './horizon.js';
 import { StreetLevel } from './streetlevel.js';
 import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
+import { Ruta } from './ruta.js';
 import { Police } from './police.js';
 import { Fire } from './fire.js';
 import { Ambulances } from './ambulance.js';
@@ -328,6 +329,9 @@ async function boot() {
     onOpen: () => { if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
+  // ruta por las calles hasta el destino (ruta.js): la dibujan el minimapa y el mapa grande
+  hud.ruta = new Ruta({ getPlayer: () => player });
+  hud.ruta.onChange = () => { if (cityMap.isOpen) { cityMap.paintDest(); cityMap.redraw(); } };
   police.setHUD(hud, sound, elevated);
   radio.setHUD(hud);
   fire.setHUD(hud, sound);

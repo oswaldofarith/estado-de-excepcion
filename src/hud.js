@@ -1,5 +1,6 @@
 // HUD: nombre de la calle, velocidad, avisos de lugares y minimapa.
 import { edgesNear, nearestEdge } from './graph.js';
+import { metros } from './ruta.js';
 
 export class HUD {
   constructor(world, landmarks, sectors) {
@@ -75,7 +76,7 @@ export class HUD {
         (this.jobState === 'on' ? row('<kbd>J</kbd>', 'dejar el trabajo', true) : '') + row('<kbd>G</kbd>', 'marcar la gasolinera más cercana') +
         row('<kbd>B</kbd>', this.metroAt ? (this.metroAt === 'aero' ? 'Aerovía: escoger dónde bajarte' : 'Metrovía: escoger a dónde ir') : 'marcar la estación de Metrovía más cercana', !!this.metroAt) + common;
   }
-  setDest(d) { this.dest = d; this.mmTimer = 0; }
+  setDest(d) { this.dest = d; this.mmTimer = 0; if (this.ruta) this.ruta.setDest(d); }
   // sky: '☁' nublado o '☂' lloviendo (lluvia.js); si no, sol o luna
   setClock(label, isDay, sky = null) {
     const key = label + (sky || '');
@@ -187,6 +188,8 @@ export class HUD {
       this.toast(`<b>Llegaste a tu destino</b>${escapeHTML(this.dest.name)}`, 5);
       this.dest = null;
     }
+    // la ruta por las calles hasta el destino (ruta.js): avanza contigo y se calcula otra vez si te desvías
+    if (this.ruta) this.ruta.update(dt, player, this.dest);
     this.mmTimer -= dt;
     if (this.mmTimer <= 0) { this.mmTimer = 0.1; this.drawMinimap(player); }
   }
@@ -220,6 +223,24 @@ export class HUD {
       c.moveTo((e.a.x - x) * S, (e.a.z - z) * S);
       c.lineTo((e.b.x - x) * S, (e.b.z - z) * S);
       c.stroke();
+    }
+    // la ruta al destino, calle por calle, del color del destino (ruta.js); del último punto de calle al
+    // destino, una línea punteada
+    const ruta = this.dest && this.ruta && this.ruta.r ? this.ruta : null;
+    if (ruta) {
+      const look = this.dest.look, col = look === 'pick' ? '#e09b00' : look === 'drop' ? '#1f9d55' : '#7b2cbf';
+      c.save();
+      c.lineJoin = 'round';
+      c.beginPath();
+      ruta.trace((rx, rz) => c.moveTo((rx - x) * S, (rz - z) * S), (rx, rz) => c.lineTo((rx - x) * S, (rz - z) * S), x, z, R * 1.1);
+      c.strokeStyle = '#ffffff'; c.lineWidth = 6.5; c.stroke();
+      c.strokeStyle = col; c.lineWidth = 3.6; c.stroke();
+      const e = ruta.end;
+      if (Math.hypot(this.dest.x - e[0], this.dest.z - e[1]) > 12) {
+        c.setLineDash([3, 5]); c.lineWidth = 2;
+        c.beginPath(); c.moveTo((e[0] - x) * S, (e[1] - z) * S); c.lineTo((this.dest.x - x) * S, (this.dest.z - z) * S); c.stroke();
+      }
+      c.restore();
     }
     // lugares: punto rojo si está a la vista; si está lejos, una flechita en el borde para los grandes
     c.font = 'bold 9px system-ui'; c.textAlign = 'center';
@@ -292,8 +313,10 @@ export class HUD {
     c.fillStyle = '#1d3557'; c.font = 'bold 12px system-ui'; c.textAlign = 'center';
     c.fillText('N', W / 2, 13);
     if (this.dest) {
-      const m = Math.hypot(this.dest.x - x, this.dest.z - z);
-      const t = m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+      // lo que falta por la calle; sin ruta todavía (o sin camino), en línea recta
+      const left = this.ruta ? this.ruta.left : -1;
+      const m = left >= 0 ? left : Math.hypot(this.dest.x - x, this.dest.z - z);
+      const t = left >= 0 ? metros(m) : m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
       c.font = 'bold 11px system-ui'; c.lineWidth = 3; c.strokeStyle = '#ffffffdd'; c.fillStyle = '#5a189a';
       c.strokeText(t, W / 2, H - 12); c.fillText(t, W / 2, H - 12);
     }

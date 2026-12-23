@@ -157,6 +157,7 @@ export class CityMap {
     this.whereEl.textContent = where ? 'Estás en ' + where : '';
     this.paintDest();
     this.load();
+    if (this.hud && this.hud.ruta) this.hud.ruta.load(); // la red de calles para la ruta al destino (ruta.js)
     this.redraw();
     this.onOpen && this.onOpen();
     this.lastT = performance.now();
@@ -381,9 +382,11 @@ export class CityMap {
     this.destBox.classList.toggle('hidden', !d);
     if (!d) return;
     const pl = this.getPlayer();
-    const km = pl ? Math.hypot(d.x - pl.pos.x, d.z - pl.pos.z) / 1000 : 0;
+    // con la ruta ya calculada (ruta.js), lo que hay que recorrer por la calle; si no, en línea recta
+    const left = this.hud.ruta ? this.hud.ruta.left : -1;
+    const km = (left >= 0 ? left : pl ? Math.hypot(d.x - pl.pos.x, d.z - pl.pos.z) : 0) / 1000;
     const dist = km < 1 ? Math.round(km * 100) * 10 + ' m' : km.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km';
-    this.destText.innerHTML = `<b>Destino:</b> ${escapeHTML(d.name)} · ${dist} en línea recta`;
+    this.destText.innerHTML = `<b>Destino:</b> ${escapeHTML(d.name)} · ${dist} ${left >= 0 ? 'por la calle' : 'en línea recta'}`;
     if (this.goBtn) this.goBtn.classList.toggle('hidden', !!d.job || !this.onTravel);
   }
 
@@ -471,6 +474,26 @@ export class CityMap {
     let dpx = -1e4, dpy = -1e4;
     if (dest) { [dpx, dpy] = this.toScreen(dest.x, dest.z); take(dpx - 12, dpy - 30, dpx + 12, dpy + 2); }
 
+    // la ruta al destino, calle por calle (ruta.js), debajo de los rótulos: borde blanco y el color del destino
+    const ruta = dest && this.hud.ruta && this.hud.ruta.r ? this.hud.ruta : null;
+    if (ruta) {
+      const col = dest.look === 'pick' ? '#e09b00' : dest.look === 'drop' ? '#1f9d55' : '#7b2cbf';
+      const ox = innerWidth / 2 - this.cx * s, oy = innerHeight / 2 - this.cz * s;
+      c.save();
+      c.lineJoin = 'round'; c.lineCap = 'round';
+      c.beginPath();
+      ruta.trace((x, z) => c.moveTo(x * s + ox, z * s + oy), (x, z) => c.lineTo(x * s + ox, z * s + oy));
+      c.strokeStyle = '#ffffff'; c.lineWidth = 8; c.stroke();
+      c.strokeStyle = col; c.lineWidth = 4.5; c.stroke();
+      // de donde estás a la ruta y del último punto de calle al destino, punteado
+      c.lineWidth = 2.5; c.setLineDash([7, 6]);
+      const e = ruta.end, [ex, ey] = this.toScreen(e[0], e[1]), [ax, ay] = this.toScreen(ruta.ax, ruta.az);
+      c.beginPath();
+      if (Math.hypot(ax - ppx, ay - ppy) > 14) { c.moveTo(ppx, ppy); c.lineTo(ax, ay); }
+      if (Math.hypot(dest.x - e[0], dest.z - e[1]) > 12) { c.moveTo(ex, ey); c.lineTo(dpx, dpy); }
+      c.stroke();
+      c.restore();
+    }
     if (this.overlay) this.overlay(c, (x, z) => this.toScreen(x, z), s, W, H, free, take); // puestos policiales (police.js)
 
     // lugares
@@ -592,13 +615,16 @@ export class CityMap {
       c.restore();
     }
 
-    // destino: línea punteada desde el jugador y alfiler
+    // destino: el alfiler (y la línea punteada desde el jugador si no hay ruta)
     if (dest) {
       // los trabajos: amarillo donde espera la persona, verde donde se la deja (jobs.js)
       const col = dest.look === 'pick' ? '#e09b00' : dest.look === 'drop' ? '#1f9d55' : '#7b2cbf';
-      c.strokeStyle = col; c.lineWidth = 2.5; c.setLineDash([7, 6]);
-      c.beginPath(); c.moveTo(ppx, ppy); c.lineTo(dpx, dpy); c.stroke();
-      c.setLineDash([]);
+      // sin ruta todavía (se está cargando, o no hay camino): la línea recta punteada de siempre
+      if (!ruta) {
+        c.strokeStyle = col; c.lineWidth = 2.5; c.setLineDash([7, 6]);
+        c.beginPath(); c.moveTo(ppx, ppy); c.lineTo(dpx, dpy); c.stroke();
+        c.setLineDash([]);
+      }
       if (dpx > -30 && dpy > -40 && dpx < W + 30 && dpy < H + 10) drawPin(c, dpx, dpy, col);
       else edgeArrow(c, W, H, dpx, dpy, col);
     }
