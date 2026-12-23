@@ -1,0 +1,1352 @@
+[
+ {
+  "size": "pc",
+  "name": "las rejas de los parques existen y ?en=victoriaoeste también",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: la reja se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "con ?en=victoriaoeste aparece en la vereda, frente a la entrada",
+  "ok": true,
+  "extra": "a 0.0 m del punto, a 4.5 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "132 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "132 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: ?en=victorianorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.5 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada noreste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada noreste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: ?en=victorianoreste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.6 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada sureste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada sureste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: ?en=victoriasureste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.6 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: ?en=victoriasur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.5 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: ?en=victoriaoeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.5 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "caminando con el teclado entra a La Victoria por la entrada de la Av. Quito",
+  "ok": true,
+  "extra": "caminó 5.7 m"
+ },
+ {
+  "size": "pc",
+  "name": "y sale caminando por la misma entrada",
+  "ok": true,
+  "extra": "caminó 3.9 m"
+ },
+ {
+  "size": "pc",
+  "name": "caminando contra la reja se queda afuera",
+  "ok": true,
+  "extra": "quedó a 0.45 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "472 recorridos por 34 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: ninguno; salen: ninguno"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada noreste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada sureste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada sur: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "1422 pasos"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "4 personas; 8 pasos por una entrada; al final 4 adentro y 0 afuera"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "28 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "136 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "136 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: ?en=seminariooeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: ?en=seminarionorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada este: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada este: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: ?en=seminarioeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: ?en=seminariosur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "612 recorridos por 53 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: los peatones de la calle entran y salen por la puerta oeste",
+  "ok": true,
+  "extra": "entraron 4, salieron 8"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: los peatones de la calle entran y salen por la puerta este",
+  "ok": true,
+  "extra": "entraron 4, salieron 8"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: los peatones de la calle entran y salen por la puerta sur",
+  "ok": true,
+  "extra": "entraron 4, salieron 4"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: este 4, oeste 4, sur 4; salen: este 8, oeste 8, sur 4"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada este: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, entrada sur: paseante de prueba",
+  "ok": true,
+  "extra": "el contorno del parque en el mapa no deja un punto de prueba afuera"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "916 pasos"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "1 personas; 4 pasos por una entrada; al final 1 adentro y 0 afuera"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "16 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: la reja se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Chile: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "60 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "60 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: ?en=chilenorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada este: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada este: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: ?en=chileeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: ?en=chilesur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: ?en=chileoeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "368 recorridos por 19 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: ninguno; salen: ninguno"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada este: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada sur: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Chile, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "Chile: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "1310 pasos"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "1 personas; 4 pasos por una entrada; al final 1 adentro y 0 afuera"
+ },
+ {
+  "size": "pc",
+  "name": "Chile: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "11 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "pc",
+  "name": "España: la reja se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "España: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "92 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "España: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "92 puntos probados"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "España: ?en=espanaoeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "España: ?en=espananorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada este: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada este: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "España: ?en=espanaeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "pc",
+  "name": "España: ?en=espanasur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "pc",
+  "name": "España: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "160 recorridos por 6 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "pc",
+  "name": "España: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: ninguno; salen: ninguno"
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada este: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "España, entrada sur: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "España: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "1176 pasos"
+ },
+ {
+  "size": "pc",
+  "name": "España: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "1 personas; 2 pasos por una entrada; al final 1 adentro y 0 afuera"
+ },
+ {
+  "size": "pc",
+  "name": "España: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "12 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "pc",
+  "name": "triángulos de las rejas armadas",
+  "ok": true,
+  "extra": "3520 en 1 parques"
+ },
+ {
+  "size": "pc",
+  "name": "cuadros por segundo (por software, no es un teléfono de verdad)",
+  "ok": true,
+  "extra": "2.3"
+ },
+ {
+  "size": "pc",
+  "name": "La Victoria, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "9 tramos probados, 5 de 5 entradas"
+ },
+ {
+  "size": "pc",
+  "name": "Seminario, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "8 tramos probados, 4 de 4 entradas"
+ },
+ {
+  "size": "pc",
+  "name": "Chile, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "8 tramos probados, 4 de 4 entradas"
+ },
+ {
+  "size": "pc",
+  "name": "España, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "8 tramos probados, 4 de 4 entradas"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "las rejas de los parques existen y ?en=victoriaoeste también",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: la reja se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "con ?en=victoriaoeste aparece en la vereda, frente a la entrada",
+  "ok": true,
+  "extra": "a 0.0 m del punto, a 4.5 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "132 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "132 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: ?en=victorianorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.5 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada noreste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada noreste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: ?en=victorianoreste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.6 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada sureste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada sureste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: ?en=victoriasureste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.6 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: ?en=victoriasur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.5 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: ?en=victoriaoeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.5 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "472 recorridos por 34 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: ninguno; salen: ninguno"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada noreste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada sureste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada sur: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "2195 pasos"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "4 personas; 2 pasos por una entrada; al final 3 adentro y 1 afuera"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "30 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "136 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "136 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: ?en=seminariooeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: ?en=seminarionorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada este: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada este: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: ?en=seminarioeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: ?en=seminariosur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 2.8 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "612 recorridos por 53 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: los peatones de la calle entran y salen por la puerta oeste",
+  "ok": true,
+  "extra": "entraron 4, salieron 8"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: los peatones de la calle entran y salen por la puerta este",
+  "ok": true,
+  "extra": "entraron 4, salieron 8"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: los peatones de la calle entran y salen por la puerta sur",
+  "ok": true,
+  "extra": "entraron 4, salieron 4"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: sur 4, este 4, oeste 4; salen: sur 4, este 8, oeste 8"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada este: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, entrada sur: paseante de prueba",
+  "ok": true,
+  "extra": "el contorno del parque en el mapa no deja un punto de prueba afuera"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "1115 pasos"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "1 personas; 1 pasos por una entrada; al final 0 adentro y 1 afuera"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "18 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: la reja se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Chile: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "60 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "60 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: ?en=chilenorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada este: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada este: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: ?en=chileeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: ?en=chilesur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: ?en=chileoeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 3.2 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "368 recorridos por 19 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: ninguno; salen: ninguno"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada este: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada sur: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Chile, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "Chile: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "1588 pasos"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "1 personas; 3 pasos por una entrada; al final 0 adentro y 1 afuera"
+ },
+ {
+  "size": "tel",
+  "name": "Chile: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "12 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "tel",
+  "name": "España: la reja se arma",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "España: el personaje no atraviesa la reja en ningún punto del contorno",
+  "ok": true,
+  "extra": "92 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "España: un carro tampoco la atraviesa",
+  "ok": true,
+  "extra": "92 puntos probados"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada oeste: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada oeste: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "España: ?en=espanaoeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada norte: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada norte: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "España: ?en=espananorte queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada este: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada este: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "España: ?en=espanaeste queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada sur: el personaje entra y sale",
+  "ok": true,
+  "extra": "entra por 5 de 5 carriles y sale por 5 de 5"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada sur: un carro por el centro",
+  "ok": true,
+  "extra": "pasa"
+ },
+ {
+  "size": "tel",
+  "name": "España: ?en=espanasur queda libre en la vereda",
+  "ok": true,
+  "extra": "a 4.0 m de la reja"
+ },
+ {
+  "size": "tel",
+  "name": "España: ningún peatón de la calle corta la reja",
+  "ok": true,
+  "extra": "160 recorridos por 6 esquinas, 0 pasaron primero por la esquina"
+ },
+ {
+  "size": "tel",
+  "name": "España: peatones de la calle que pasan por las entradas",
+  "ok": true,
+  "extra": "entran: ninguno; salen: ninguno"
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada oeste: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada norte: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada este: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "España, entrada sur: un paseante del parque sale y vuelve a entrar por ella",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "España: el paseante de prueba nunca atraviesa la reja",
+  "ok": true,
+  "extra": "1280 pasos"
+ },
+ {
+  "size": "tel",
+  "name": "España: en cinco minutos de paseo nadie del parque atraviesa la reja",
+  "ok": true,
+  "extra": "1 personas; 4 pasos por una entrada; al final 1 adentro y 0 afuera"
+ },
+ {
+  "size": "tel",
+  "name": "España: nadie de los que andan sueltos atraviesa la reja",
+  "ok": true,
+  "extra": "13 personas seguidas 12 s; 0 pasaron por una entrada"
+ },
+ {
+  "size": "tel",
+  "name": "triángulos de las rejas armadas",
+  "ok": true,
+  "extra": "3520 en 1 parques"
+ },
+ {
+  "size": "tel",
+  "name": "cuadros por segundo (por software, no es un teléfono de verdad)",
+  "ok": true,
+  "extra": "3.3"
+ },
+ {
+  "size": "tel",
+  "name": "La Victoria, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "9 tramos probados, 5 de 5 entradas"
+ },
+ {
+  "size": "tel",
+  "name": "Seminario, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "8 tramos probados, 4 de 4 entradas"
+ },
+ {
+  "size": "tel",
+  "name": "Chile, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "8 tramos probados, 4 de 4 entradas"
+ },
+ {
+  "size": "tel",
+  "name": "España, de noche: la reja cierra y las entradas dejan pasar",
+  "ok": true,
+  "extra": "8 tramos probados, 4 de 4 entradas"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
