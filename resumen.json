@@ -1,0 +1,60 @@
+[
+ {
+  "spot": "muestrario-alta",
+  "people": 12,
+  "calls": 178,
+  "triangles": 1554538,
+  "errors": []
+ },
+ {
+  "spot": "muestrario-baja",
+  "people": 13,
+  "calls": 178,
+  "triangles": 1556776,
+  "errors": []
+ },
+ {
+  "spot": "malvinas",
+  "size": "pc",
+  "msVendedores": 0.17,
+  "conCuerpo": 12,
+  "carretillas": 12,
+  "caminando": 3,
+  "calls": 98,
+  "triangles": 1394415,
+  "errors": []
+ },
+ {
+  "spot": "suburbio",
+  "size": "pc",
+  "msVendedores": 0.09,
+  "conCuerpo": 7,
+  "carretillas": 7,
+  "caminando": 3,
+  "calls": 106,
+  "triangles": 1329848,
+  "errors": []
+ },
+ {
+  "spot": "caraguay",
+  "size": "tel",
+  "msVendedores": 0.17,
+  "conCuerpo": 6,
+  "carretillas": 6,
+  "caminando": 3,
+  "calls": 101,
+  "triangles": 1345789,
+  "errors": []
+ },
+ {
+  "spot": "malvinas-noche",
+  "size": "tel",
+  "msVendedores": 0.06,
+  "conCuerpo": 10,
+  "carretillas": 10,
+  "caminando": 3,
+  "calls": 112,
+  "triangles": 1403509,
+  "errors": []
+ }
+]
