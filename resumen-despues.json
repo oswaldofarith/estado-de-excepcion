@@ -1,0 +1,194 @@
+[
+  {
+    "name": "paso-orellana",
+    "load_s": 33,
+    "pos": [
+      -2552,
+      null,
+      -5913
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-americas",
+    "load_s": 33,
+    "pos": [
+      -177,
+      null,
+      -5075
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-narcisa",
+    "load_s": 31,
+    "pos": [
+      139,
+      null,
+      -5690
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-perimetral",
+    "load_s": 31,
+    "pos": [
+      -7178,
+      null,
+      -3891
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-viadaule",
+    "load_s": 32,
+    "pos": [
+      -4846,
+      null,
+      -3221
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-25dejulio",
+    "load_s": 31,
+    "pos": [
+      -1535,
+      null,
+      4352
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-samborondon",
+    "load_s": 30,
+    "pos": [
+      2033,
+      null,
+      -4265
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-bombero",
+    "load_s": 35,
+    "pos": [
+      -5326,
+      null,
+      -3142
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-baquerizo",
+    "load_s": 33,
+    "pos": [
+      -1281,
+      null,
+      -5212
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "paso-tanca",
+    "load_s": 35,
+    "pos": [
+      -941,
+      null,
+      -3055
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "parterre-narcisa",
+    "load_s": 29,
+    "pos": [
+      -3762,
+      null,
+      -13208
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "parterre-orellana",
+    "load_s": 29,
+    "pos": [
+      -2541,
+      null,
+      -6837
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "parterre-25dejulio",
+    "load_s": 32,
+    "pos": [
+      -1701,
+      null,
+      8135
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "parterre-viadaule",
+    "load_s": 33,
+    "pos": [
+      -5011,
+      null,
+      -3556
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "parterre-samborondon",
+    "load_s": 30,
+    "pos": [
+      1507,
+      null,
+      -8591
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  },
+  {
+    "name": "parterre-ponce",
+    "load_s": 36,
+    "pos": [
+      -5352,
+      null,
+      -7206
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "errors": []
+  }
+]
