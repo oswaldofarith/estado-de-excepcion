@@ -12,6 +12,8 @@ const CHUNK = 200;
 // los colores de las casas de las fotos: amarillo, crema, beige, durazno y arena; el techo de teja
 export const RIOJA_WALLS = ['#e8c66a', '#efe3c4', '#e6d3ad', '#e7b98f', '#eadbb8', '#f0e6cc', '#dfc79a', '#ebcf8a'];
 const ROOF = '#a4513a';
+// la casa de la foto de Oswaldo (frente al club): verde salvia, con su propia fachada (modelo 4 de src/riojafach.js)
+export const CASA_FOTO = [-5549.8, -15190.1], SALVIA = '#c8c49f';
 const hash = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export function rioja({ rings, chunks, roadSegs, pointInRing, r1, flat, water = [] }) {
@@ -62,6 +64,9 @@ export function rioja({ rings, chunks, roadSegs, pointInRing, r1, flat, water = 
     }
     // los solares: [A, B, C, D] con A→B el frente
     const lots = [], houses = [];
+    const segD = ([x, z], a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+    let foto = -1, fotoD = 4;
+    P.lots.forEach((q, i) => { const d = segD(CASA_FOTO, [q[0], q[1]], [q[2], q[3]]); if (d < fotoD) { fotoD = d; foto = i; } });
     P.lots.forEach((q, i) => {
       const Q = [[q[0], q[1]], [q[2], q[3]], [q[4], q[5]], [q[6], q[7]]];
       const cx = (Q[0][0] + Q[2][0]) / 2, cz = (Q[0][1] + Q[2][1]) / 2;
@@ -78,12 +83,13 @@ export function rioja({ rings, chunks, roadSegs, pointInRing, r1, flat, water = 
       const u0 = 0.35, u1 = W - 0.35;
       const rect = [F(u0, sf), F(u1, sf), F(u1, sf + dd), F(u0, sf + dd)];
       if (!rect.every(([x, z]) => inB(x, z) && roadD(x, z) > 0.4 && !inWater(x, z))) return;
-      const h = 6.6, fm = Math.floor(hash(i, 1) * 4), ci = Math.floor(hash(i, 2) * RIOJA_WALLS.length), col = RIOJA_WALLS[ci];
+      const h = 6.6, isF = i === foto, fm = isF ? 4 : Math.floor(hash(i, 1) * 4), ci = Math.floor(hash(i, 2) * RIOJA_WALLS.length), col = isF ? SALVIA : RIOJA_WALLS[ci];
       houses.push([rect, h, col]);
       const fa = F(u0, sf), fb = F(u1, sf);
       out.fach.push(r1(fa[0]), r1(fa[1]), r1(fb[0]), r1(fb[1]), r1(dd * sg), h, fm, ci);
       // [frente A, frente B, fondo con signo, retiro]: el jardín y el murito del frente
-      lots.push(r1(A[0]), r1(A[1]), r1(Bq[0]), r1(Bq[1]), r1(D * sg), r1(sf));
+      // (la casa de la foto trae su propio frente: el retiro va negativo y riojaJardines lo salta)
+      lots.push(r1(A[0]), r1(A[1]), r1(Bq[0]), r1(Bq[1]), r1(D * sg), r1(isF ? -sf : sf));
     });
     const trees = new Set();
     for (const [r, h, col] of houses) {
@@ -111,6 +117,7 @@ export function rioja({ rings, chunks, roadSegs, pointInRing, r1, flat, water = 
     out.bolonia = { lots, park: R(park), strip: R(strip), club: R(club), pool: R(P.pool), pool2: R(P.pool2), court: R(court), garita: P.garita };
     if (houses.length < P.lots.length * 0.85) out.notes.push(`Bolonia: solo ${houses.length} de ${P.lots.length} solares con casa`);
     out.casas = houses.length;
+    if (foto < 0) out.notes.push('Bolonia: no encontré el solar de la casa de la foto');
   } else out.notes.push('sin contorno: Bolonia');
 
   // ---------- las demás etapas de La Rioja: colores y fachadas en las casas de relleno ----------

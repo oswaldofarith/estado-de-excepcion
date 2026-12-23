@@ -33,7 +33,7 @@ if (S.notes && S.notes.length) console.log('notas:', S.notes.join(' | '));
 const ET = ['florencia', 'bari', 'genova', 'toscana', 'verona', 'napoles', 'padova', 'palermo', 'perugia', 'baypark',
   'asturias', 'bolonia', 'almeria', 'toreno', 'canaria', 'lamancha', 'lapalma', 'marbella', 'portil', 'salamanca'];
 if ((S.etapas || []).length !== ET.length) { console.error('etapas:', (S.etapas || []).length, 'de', ET.length); bad++; }
-for (const k of [...ET, 'villaitalia', 'larioja', 'aurora', 'redondellarioja', 'garitabolonia', 'clubbolonia', 'canchabolonia']) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
+for (const k of [...ET, 'villaitalia', 'larioja', 'aurora', 'redondellarioja', 'garitabolonia', 'clubbolonia', 'canchabolonia', 'casabolonia']) if (!lm.pos[k]) { console.error('falta la clave ?en=', k); bad++; }
 for (const e of S.etapas || []) {
   if (e.w.length < 40) { console.error('muro muy corto en', e.n); bad++; }
   if (!(S.gates || []).some((g) => g.key === e.key)) { console.error('sin entrada:', e.n); bad++; }

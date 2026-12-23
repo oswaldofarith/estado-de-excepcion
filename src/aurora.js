@@ -84,6 +84,12 @@ export class Aurora {
         return this.pack(g, b, null);
       });
     }
+    // la casa de la foto frente al club (modelo 4): ?en=casabolonia cae en la calle, delante de ella
+    for (let i = 0; i + 7 < (R.fach || []).length; i += 8) if (R.fach[i + 6] === 4) {
+      const F = R.fach, W = Math.hypot(F[i + 2] - F[i], F[i + 3] - F[i + 1]), sg = F[i + 4] < 0 ? -1 : 1;
+      const nx = (-(F[i + 3] - F[i + 1]) / W) * sg, nz = ((F[i + 2] - F[i]) / W) * sg;
+      pos(['casabolonia'], [(F[i] + F[i + 2]) / 2 - nx * 11, (F[i + 1] + F[i + 3]) / 2 - nz * 11]);
+    }
     // Bolonia: el parque con la casa club, la piscina y la canchita, y la franja verde
     if (R.bolonia) {
       const B = R.bolonia, cen = (p) => p.reduce((a, [x, z]) => [a[0] + x / p.length, a[1] + z / p.length], [0, 0]);

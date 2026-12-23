@@ -28,6 +28,8 @@ const spots = [
   { key: 'garitabolonia', q: 'en=garitabolonia&hora=11', tel: true, low: true },
   { key: 'clubbolonia', q: 'en=clubbolonia&hora=15', low: true },
   { key: 'asturias', q: 'en=asturias&hora=9', low: true },
+  // la casa de la foto frente al club de Bolonia (sin letrero: el punto va aquí)
+  { key: 'casabolonia', q: 'en=casabolonia&hora=10', tel: true, low: true, at: { x: -5547.1, z: -15187.5, ox: -0.876, oz: -0.483, r: 20, d: 15 } },
 ];
 const solo = (process.env.SOLO || '').split(',').filter(Boolean);
 for (const size of sizes) {
@@ -54,16 +56,16 @@ for (const size of sizes) {
       const file = `${size.name}-${spot.key}.png`;
       await page.screenshot({ path: `${out}/${file}` });
       // vista desde lo alto sobre el lugar (la cámara del juego se reemplaza solo para esta captura)
-      const seen = await page.evaluate(([key, low]) => {
-        const g = window.__gye, it = (g.landmarks.info || []).find((i) => i.key === key);
+      const seen = await page.evaluate(([key, low, at]) => {
+        const g = window.__gye, it = at || (g.landmarks.info || []).find((i) => i.key === key);
         if (!it) return null;
         const h = low ? 9 : Math.max(70, Math.min(150, it.r * 0.9));
         const r = g.renderer; window.__orig = window.__orig || r.render.bind(r); const orig = window.__orig;
         // low: a la altura de la calle, desde afuera (ox, oz) o en diagonal, mirando el lugar
-        const ox = it.ox != null ? it.ox : 0.6, oz = it.oz != null ? it.oz : 0.8, d = low ? 26 : 0;
+        const ox = it.ox != null ? it.ox : 0.6, oz = it.oz != null ? it.oz : 0.8, d = low ? (it.d || 26) : 0;
         r.render = (sc, cam) => { if (cam === g.camera) { if (low) { cam.position.set(it.x + ox * d, h, it.z + oz * d); cam.lookAt(it.x, 4, it.z); } else { cam.position.set(it.x, h, it.z + h * 0.75); cam.lookAt(it.x, 0, it.z); } } orig(sc, cam); };
         return { x: Math.round(it.x), z: Math.round(it.z), h: Math.round(h) };
-      }, [spot.key, !!spot.low]);
+      }, [spot.key, !!spot.low, spot.at || null]);
       // espera a que se armen los sitios cercanos (se arman de a poco), hasta 40 s
       for (let t = 0; t < 40; t++) {
         const pend = await page.evaluate(() => { const g = window.__gye, n = g.landmarks.north, p = g.player.pos; return n.sites.filter((s) => !s.obj && Math.hypot(s.x - p.x, s.z - p.z) - s.r < -20).length; });
