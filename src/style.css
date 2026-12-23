@@ -29,6 +29,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 #toast { pointer-events: none; }
 #toast b.con-desc { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 #toast.show b.con-desc { pointer-events: auto; }
+#toast .lugar-fin { white-space: nowrap; }
 #toast .lugar-mas::after { content: '▾'; display: inline-block; margin-left: 6px; font-size: 13px; opacity: .85; transition: transform .2s; }
 #toast.abierto .lugar-mas::after { transform: rotate(180deg); }
 #toast .lugar-desc { display: none; }

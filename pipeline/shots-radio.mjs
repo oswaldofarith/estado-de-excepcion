@@ -51,7 +51,7 @@ const layout = (page) => page.evaluate(() => {
   await page.keyboard.press('KeyR');
   check(size, 'R a pie avisa que la radio es del carro', await waitFor(page, () => /radio suena dentro/.test(document.getElementById('hint').textContent), 8000));
   await page.keyboard.press('Space');
-  const inCar = await waitFor(page, () => !!window.__gye.player.vehicle, 5000);
+  const inCar = await waitFor(page, () => !!window.__gye.player.vehicle, 60000);
   check(size, 'sube al carro', inCar);
   await waitFor(page, () => window.__gye.radio.on && !document.getElementById('radio').classList.contains('hidden'), 8000);
   await page.waitForTimeout(1500);
@@ -174,7 +174,7 @@ const layout = (page) => page.evaluate(() => {
   await page.waitForTimeout(3000);
   check(size, 'a pie no sale el botón 📻', !(await radio(page)).btn);
   await page.tap('#btn-enter');
-  check(size, 'botón Subir sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 5000));
+  check(size, 'botón Subir sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 60000));
   await waitFor(page, () => window.__gye.radio.on, 5000);
   await page.waitForTimeout(1500);
   let r = await radio(page);

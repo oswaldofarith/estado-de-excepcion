@@ -65,7 +65,9 @@ const estado = (page) => page.evaluate(() => {
 // saca el aviso de un lugar y lo deja quieto mientras duran las capturas (WebGL por software va a pocos cuadros)
 const aviso = async (page, note = '') => {
   await page.evaluate(([l, note]) => { const h = window.__gye.cityMap.hud; h.placeToast(l, note); h.toastTimer = 600; }, [LUGAR, note]);
-  await page.waitForTimeout(900);
+  // a pocos cuadros por segundo el aviso tarda en terminar de aparecer
+  await waitFor(page, () => +getComputedStyle(document.getElementById('toast')).opacity > 0.95, 30000);
+  await page.waitForTimeout(600);
 };
 const quieto = (page) => page.evaluate(() => {
   const h = window.__gye.cityMap.hud;
@@ -87,6 +89,8 @@ async function revisar(page, tag, nombre, { abierto = false } = {}) {
   const otros = s.tapa.filter((n) => n !== 'personaje' && !(abierto && n === 'stick-base'));
   check(`${tag}: ${nombre}: no tapa botones, minimapa ni textos`, otros.length === 0, otros.join(', ') || (s.tapa.includes('stick-base') ? '(roza el aro del joystick)' : ''));
   check(`${tag}: ${nombre}: cabe en la pantalla`, s.dentro, JSON.stringify(s.T));
+  const fl = await page.evaluate(() => { const f = document.querySelector('#toast .lugar-fin'), m = document.querySelector('#toast .lugar-mas'); if (!f || !m) return null; const a = f.getBoundingClientRect(), b = m.getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2); });
+  check(`${tag}: ${nombre}: la flechita va en el renglón de la última palabra`, fl !== null && fl < 8, String(fl));
   return s;
 }
 
@@ -146,7 +150,7 @@ for (const size of tels) {
 
     // ---------- en carro ----------
     await page.tap('#btn-enter');
-    check(`${tag}: sube al carro`, await waitFor(page, () => !!window.__gye.player.vehicle, 20000));
+    check(`${tag}: sube al carro`, await waitFor(page, () => !!window.__gye.player.vehicle, 90000));
     await waitFor(page, () => window.__gye.radio.on, 15000);
     await page.waitForTimeout(2500);
     let s = await estado(page);
@@ -191,7 +195,7 @@ for (const size of tels) {
     await page.waitForTimeout(4000);
     await quieto(page);
     await page.keyboard.press('Space');
-    check(`${tag}: sube al carro`, await waitFor(page, () => !!window.__gye.player.vehicle, 20000));
+    check(`${tag}: sube al carro`, await waitFor(page, () => !!window.__gye.player.vehicle, 90000));
     await waitFor(page, () => window.__gye.radio.on && !document.getElementById('radio').classList.contains('hidden'), 15000);
     await page.waitForTimeout(1500);
     await aviso(page);

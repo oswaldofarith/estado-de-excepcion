@@ -114,8 +114,12 @@ export class HUD {
   // aviso de un lugar: el nombre, y la descripción escondida hasta que se toque el nombre
   placeToast(i, note = '') {
     const desc = (i.desc || '').trim();
+    // la flechita va pegada a la última palabra del nombre, para que no quede sola en otro renglón
+    const m = /^(.*\s)?([^\s<>&]+)$/.exec(i.name);
+    const mas = '<span class="lugar-mas" aria-hidden="true"></span>';
+    const nm = m ? `${m[1] || ''}<span class="lugar-fin">${m[2]}${mas}</span>` : i.name + mas;
     const name = desc
-      ? `<b class="lugar con-desc" role="button" aria-expanded="false" title="Ver la descripción">${i.name}<span class="lugar-mas" aria-hidden="true"></span></b><span class="lugar-desc">${desc}</span>`
+      ? `<b class="lugar con-desc" role="button" aria-expanded="false" title="Ver la descripción">${nm}</b><span class="lugar-desc">${desc}</span>`
       : `<b class="lugar">${i.name}</b>`;
     this.toast(name + (note ? `<span class="lugar-nota">${escapeHTML(note)}</span>` : ''), 6);
   }
