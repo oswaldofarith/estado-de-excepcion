@@ -75,7 +75,7 @@ for (const size of ['pc', 'tel']) {
   const dd1 = Math.hypot(p1[0] - d1[0], p1[1] - d1[1]);
   check(size, '?en=villageplaza empieza en la calle, frente al Village Plaza', dd1 < 70, `en ${p1.map((v) => v.toFixed(1))} · a ${dd1.toFixed(1)} m de la entrada sur`);
   const gone = [[-45, 71], [22, 93], [75, 86], [52, 40], [-50, 0], [0, 0]].map(([s, t]) => W(s, t));
-  const keep = [[48, -25], [45, -42], [68, -65], [-20, -100], [-80, 0], [115, 40], [0, 118]].map(([s, t]) => W(s, t));
+  const keep = [[48, -25], [45, -42], [68, -65], [-20, -100], [-80, 0], [-66.9, 19.5], [-68.9, 79.7], [115, 40], [0, 118]].map(([s, t]) => W(s, t));
   const st = await page.evaluate(([gone, keep]) => {
     const g = window.__gye;
     return { gone: gone.map(([x, z]) => g.world.isExcluded(x, z)), keep: keep.map(([x, z]) => g.world.isExcluded(x, z)),
