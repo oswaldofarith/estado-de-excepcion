@@ -1,0 +1,547 @@
+[
+  {
+    "file": "detalle-dia.jpg",
+    "models": [
+      {
+        "id": "m_deepal_s05",
+        "detailed": true,
+        "tris": 14897
+      },
+      {
+        "id": "m_chevrolet_aveo",
+        "detailed": true,
+        "tris": 9835
+      },
+      {
+        "id": "m_chevrolet_spark",
+        "detailed": true,
+        "tris": 9160
+      },
+      {
+        "id": "m_kia_picanto",
+        "detailed": true,
+        "tris": 5174
+      },
+      {
+        "id": "m_hyundai_tucson",
+        "detailed": true,
+        "tris": 6924
+      },
+      {
+        "id": "m_kia_sonet",
+        "detailed": true,
+        "tris": 9321
+      },
+      {
+        "id": "m_toyota_hilux",
+        "detailed": true,
+        "tris": 4177
+      },
+      {
+        "id": "m_chery_tiggo_2_pro",
+        "detailed": true,
+        "tris": 11242
+      },
+      {
+        "id": "m_chevrolet_tracker",
+        "detailed": true,
+        "tris": 9830
+      },
+      {
+        "id": "m_renault_logan",
+        "detailed": true,
+        "tris": 6330
+      },
+      {
+        "id": "m_renault_duster",
+        "detailed": true,
+        "tris": 7273
+      },
+      {
+        "id": "m_suzuki_swift",
+        "detailed": true,
+        "tris": 7191
+      },
+      {
+        "id": "m_nissan_versa",
+        "detailed": true,
+        "tris": 9314
+      },
+      {
+        "id": "m_chevrolet_sail",
+        "detailed": true,
+        "tris": 5503
+      },
+      {
+        "id": "m_hyundai_grand_i10",
+        "detailed": true,
+        "tris": 7687
+      },
+      {
+        "id": "m_hyundai_creta",
+        "detailed": true,
+        "tris": 8471
+      },
+      {
+        "id": "m_chery_tiggo_7_pro",
+        "detailed": true,
+        "tris": 9863
+      }
+    ]
+  },
+  {
+    "file": "detalle-noche.jpg",
+    "models": [
+      {
+        "id": "m_deepal_s05",
+        "detailed": true,
+        "tris": 14897
+      },
+      {
+        "id": "m_chevrolet_aveo",
+        "detailed": true,
+        "tris": 9835
+      },
+      {
+        "id": "m_chevrolet_spark",
+        "detailed": true,
+        "tris": 9160
+      },
+      {
+        "id": "m_kia_picanto",
+        "detailed": true,
+        "tris": 5174
+      },
+      {
+        "id": "m_hyundai_tucson",
+        "detailed": true,
+        "tris": 6924
+      },
+      {
+        "id": "m_kia_sonet",
+        "detailed": true,
+        "tris": 9321
+      },
+      {
+        "id": "m_toyota_hilux",
+        "detailed": true,
+        "tris": 4177
+      },
+      {
+        "id": "m_chery_tiggo_2_pro",
+        "detailed": true,
+        "tris": 11242
+      },
+      {
+        "id": "m_chevrolet_tracker",
+        "detailed": true,
+        "tris": 9830
+      },
+      {
+        "id": "m_renault_logan",
+        "detailed": true,
+        "tris": 6330
+      },
+      {
+        "id": "m_renault_duster",
+        "detailed": true,
+        "tris": 7273
+      },
+      {
+        "id": "m_suzuki_swift",
+        "detailed": true,
+        "tris": 7191
+      },
+      {
+        "id": "m_nissan_versa",
+        "detailed": true,
+        "tris": 9314
+      },
+      {
+        "id": "m_chevrolet_sail",
+        "detailed": true,
+        "tris": 5503
+      },
+      {
+        "id": "m_hyundai_grand_i10",
+        "detailed": true,
+        "tris": 7687
+      },
+      {
+        "id": "m_hyundai_creta",
+        "detailed": true,
+        "tris": 8471
+      },
+      {
+        "id": "m_chery_tiggo_7_pro",
+        "detailed": true,
+        "tris": 9863
+      }
+    ]
+  },
+  {
+    "file": "detalle-*.jpg",
+    "errors": []
+  },
+  {
+    "file": "puertas.jpg",
+    "models": [
+      {
+        "id": "m_deepal_s05",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_chevrolet_aveo",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_chevrolet_spark",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_kia_picanto",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_hyundai_tucson",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_kia_sonet",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_toyota_hilux",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_chery_tiggo_2_pro",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_chevrolet_tracker",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_renault_logan",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_renault_duster",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_suzuki_swift",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_nissan_versa",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_chevrolet_sail",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_hyundai_grand_i10",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_hyundai_creta",
+        "doors": true,
+        "open": -1.15
+      },
+      {
+        "id": "m_chery_tiggo_7_pro",
+        "doors": true,
+        "open": -1.15
+      }
+    ],
+    "enter": {
+      "detailed": true,
+      "toggle": "ok",
+      "chosen": true,
+      "inside": false,
+      "enterAngles": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "exitAngles": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "errors": []
+  },
+  {
+    "file": "propio-noche.jpg / choque-noche.jpg",
+    "ownType": "propio",
+    "ownDetailed": false,
+    "aveoDetailed": true,
+    "wheels": 4,
+    "spins": [
+      0,
+      -1.32,
+      -2.71,
+      -4.1,
+      -5.5,
+      -0.62,
+      -2.01,
+      -3.4,
+      -4.8,
+      -6.19
+    ],
+    "wheelTurned": true,
+    "trackerDetailed": false,
+    "dented": true,
+    "errors": []
+  },
+  {
+    "file": "juego-pc-dia",
+    "size": "pc",
+    "conDetalle": {
+      "triangles": 845445,
+      "calls": 443,
+      "detailed": 6,
+      "fps": 1
+    },
+    "sinDetalle": {
+      "triangles": 689136,
+      "calls": 393,
+      "detailed": 0,
+      "fps": 1
+    },
+    "errors": []
+  },
+  {
+    "file": "juego-tel-dia",
+    "size": "tel",
+    "conDetalle": {
+      "triangles": 790722,
+      "calls": 344,
+      "detailed": 6,
+      "fps": 1.3
+    },
+    "sinDetalle": {
+      "triangles": 637635,
+      "calls": 289,
+      "detailed": 0,
+      "fps": 1.3
+    },
+    "errors": []
+  },
+  {
+    "file": "juego-pc-noche",
+    "size": "pc",
+    "conDetalle": {
+      "triangles": 887881,
+      "calls": 455,
+      "detailed": 6,
+      "fps": 0.8
+    },
+    "sinDetalle": {
+      "triangles": 732550,
+      "calls": 405,
+      "detailed": 0,
+      "fps": 0.5
+    },
+    "errors": []
+  },
+  {
+    "file": "juego-tel-noche",
+    "size": "tel",
+    "conDetalle": {
+      "triangles": 881897,
+      "calls": 441,
+      "detailed": 6,
+      "fps": 0.3
+    },
+    "sinDetalle": {
+      "triangles": 733020,
+      "calls": 399,
+      "detailed": 0,
+      "fps": 1
+    },
+    "errors": []
+  },
+  {
+    "file": "trafico-pc-dia",
+    "size": "pc",
+    "cars": 22,
+    "detailedNow": 1,
+    "models": {
+      "m_deepal_s05": 2,
+      "m_hyundai_creta": 1,
+      "m_toyota_hilux": 3,
+      "m_chevrolet_sail": 1,
+      "m_chery_tiggo_2_pro": 2,
+      "m_chevrolet_spark": 3,
+      "m_chevrolet_aveo_tx": 1,
+      "m_kia_sonet": 1,
+      "m_renault_duster": 1,
+      "m_kia_picanto": 1,
+      "m_nissan_versa_tx": 1,
+      "m_pol_tasman": 1,
+      "m_pol_cerato": 1,
+      "m_mil_poer": 1,
+      "m_pol_z9": 1,
+      "m_muni_dmax": 1
+    },
+    "paints": 0,
+    "triangles": 549286,
+    "calls": 121,
+    "fps": 1,
+    "errors": []
+  },
+  {
+    "file": "trafico-tel-dia",
+    "size": "tel",
+    "cars": 22,
+    "detailedNow": 1,
+    "models": {
+      "m_deepal_s05": 1,
+      "m_chevrolet_spark": 1,
+      "m_hyundai_grand_i10": 2,
+      "m_chevrolet_aveo": 3,
+      "m_kia_sonet": 2,
+      "m_chery_tiggo_7_pro": 2,
+      "m_chevrolet_sail_tx": 1,
+      "m_nissan_versa": 1,
+      "m_nissan_versa_tx": 2,
+      "m_chevrolet_tracker": 1,
+      "m_toyota_hilux": 1,
+      "m_renault_logan": 1,
+      "m_pol_cerato": 2,
+      "m_pol_sportage": 1,
+      "m_muni_dmax": 1
+    },
+    "paints": 0,
+    "triangles": 528179,
+    "calls": 112,
+    "fps": 1.8,
+    "errors": []
+  },
+  {
+    "file": "trafico-tel-noche",
+    "size": "tel",
+    "cars": 20,
+    "detailedNow": 1,
+    "models": {
+      "m_deepal_s05": 2,
+      "m_kia_picanto": 2,
+      "m_suzuki_swift": 3,
+      "m_nissan_versa_tx": 2,
+      "m_toyota_hilux": 2,
+      "m_chevrolet_sail": 1,
+      "m_chevrolet_spark": 1,
+      "m_chevrolet_sail_tx": 1,
+      "m_hyundai_grand_i10_tx": 1,
+      "m_pol_sportage": 1,
+      "m_pol_z9": 1,
+      "m_pol_cerato": 1,
+      "m_muni_dmax": 1,
+      "m_mil_poer": 1
+    },
+    "paints": 0,
+    "triangles": 584698,
+    "calls": 136,
+    "fps": 1,
+    "errors": []
+  }
+]
