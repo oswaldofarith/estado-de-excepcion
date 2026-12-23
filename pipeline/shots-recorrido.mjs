@@ -184,6 +184,7 @@ async function vistas() {
     const { page, errs } = await open(opts, '?hora=11&lluvia=no&en=malecon9deoctubre');
     let hora = 11;
     for (const v of list) {
+      if (process.env.SOLO === 'peso' && !v.peso) continue;
       if (size === 'tel' && !v.tel) continue;
       const e0 = errs.length;
       const pos = await page.evaluate((v) => { const g = window.__gye; if (v.k) { const p = g.landmarks.pos[v.k]; return p ? [p[0], p[1]] : null; } return [v.x, v.z]; }, v);
@@ -204,7 +205,12 @@ async function vistas() {
           const inst = o.isInstancedMesh ? o.count : ge.isInstancedBufferGeometry ? ge.instanceCount : 1;
           let nm = o.name, q = o.parent; for (let d = 0; !nm && q && d < 4; d++, q = q.parent) nm = q.name;
           const d = Math.round(Math.hypot((o.matrixWorld.elements[12] || 0) - g.player.pos.x, (o.matrixWorld.elements[14] || 0) - g.player.pos.z));
-          l.push([Math.round(n * (isFinite(inst) ? inst : 1)), nm || o.type, o.material && (o.material.name || o.material.type), o.castShadow ? 's' : '', o.frustumCulled ? '' : 'sin-descarte', d]);
+          // de qué tamaño es y de qué color: una malla de toda la ciudad se dibuja entera en cada cuadro
+          if (!ge.boundingBox) ge.computeBoundingBox();
+          const bb = ge.boundingBox, mt = Array.isArray(o.material) ? o.material[0] : o.material;
+          const caja = bb ? [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z, (bb.max.x + bb.min.x) / 2, (bb.max.z + bb.min.z) / 2].map(Math.round).join(',') : '';
+          const col = mt && mt.color ? '#' + mt.color.getHexString() : '';
+          l.push([Math.round(n * (isFinite(inst) ? inst : 1)), nm || o.type, o.material && (o.material.name || o.material.type), o.castShadow ? 's' : '', o.frustumCulled ? '' : 'sin-descarte', d, caja, col + (mt && mt.vertexColors ? ' vc' : '') + (mt && mt.map ? ' tex' : '') + (mt && mt.transparent ? ' tr' : ''), Object.keys(ge.attributes).join('+')]);
         });
         l.sort((a, b) => b[0] - a[0]);
         return { mallas: l.length, total: l.reduce((s, x) => s + x[0], 0), top: l.slice(0, 14) };
