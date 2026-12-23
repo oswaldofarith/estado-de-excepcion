@@ -162,7 +162,8 @@ async function run(size, viewport, phone) {
     const fx = Math.cos(c.heading), fz = Math.sin(c.heading);
     p.pos.x = c.pos.x + fz * 2.2; p.pos.z = c.pos.z - fx * 2.2;
     const r = p.toggleCar();
-    await new Promise((res) => setTimeout(res, 600));
+    // subir tiene animación; con WebGL por software (1-4 FPS) tarda hasta ~30 s reales
+    for (let i = 0; i < 120 && p.vehicle !== c; i++) await new Promise((res) => setTimeout(res, 500));
     return { r, inOwn: p.vehicle === c };
   });
   st = await state(page);

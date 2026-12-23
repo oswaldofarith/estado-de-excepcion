@@ -55,7 +55,7 @@ async function goTo(page, key) {
   const from = (await state(page)).p;
   const why = await page.evaluate((k) => {
     const g = window.__gye, r = g.landmarks.pos[k];
-    g.hud.setDest({ x: r[0], z: r[1], name: k });
+    g.cityMap.hud.setDest({ x: r[0], z: r[1], name: k });
     g.cityMap.travel();
     return document.getElementById('map-msg').classList.contains('hidden') ? '' : document.getElementById('map-msg').textContent;
   }, key);

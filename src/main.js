@@ -401,6 +401,37 @@ function makeOwnCar(x, z, a) {
   ownCar = car;
   return car;
 }
+// el borde de la calle para carros más cercano al personaje, en el sentido de la vía (lo más pegado posible)
+function curbNear(x, z) {
+  const free = (px, pz) => !world.blocked(px, pz, 1.2) && !elevated.near(px, pz) && !traffic.vehicles.some((v) => v !== ownCar && Math.hypot(v.pos.x - px, v.pos.z - pz) < 6);
+  const list = [];
+  for (const e of edgesNear(x, z, 80)) {
+    if (!e.drive || e.steps || !(e.w > 4) || /^(motorway|trunk)/.test(e.t || '')) continue; // en autopista no: travelSpot
+    const ex = e.b.x - e.a.x, ez = e.b.z - e.a.z, L2 = ex * ex + ez * ez;
+    if (L2 < 25) continue;
+    const t = Math.max(0, Math.min(1, ((x - e.a.x) * ex + (z - e.a.z) * ez) / L2));
+    list.push({ e, t, d: Math.hypot(e.a.x + ex * t - x, e.a.z + ez * t - z) });
+  }
+  list.sort((a, b) => a.d - b.d);
+  let best = null;
+  for (const { e, t, d } of list.slice(0, 12)) {
+    if (best && d > best.d + 4) break;
+    const L = Math.sqrt((e.b.x - e.a.x) ** 2 + (e.b.z - e.a.z) ** 2), a = Math.atan2(e.b.z - e.a.z, e.b.x - e.a.x);
+    const ux = Math.cos(a), uz = Math.sin(a), nx = -uz, nz = ux;
+    for (const du of [0, 4, -4, 8, -8, 13, -13]) {
+      const tt = t + du / L;
+      if (tt < 0.05 || tt > 0.95) continue;
+      const mx = e.a.x + (e.b.x - e.a.x) * tt, mz = e.a.z + (e.b.z - e.a.z) * tt;
+      for (const sd of e.oneway ? [1] : [1, -1]) {
+        const cx = mx + nx * sd * (e.w / 2 - 1.3), cz = mz + nz * sd * (e.w / 2 - 1.3);
+        const dd = Math.hypot(cx - x, cz - z);
+        if (best && dd >= best.d) continue;
+        if (free(cx, cz)) best = { cx, cz, ca: sd > 0 ? a : a + Math.PI, d: dd };
+      }
+    }
+  }
+  return best && best.d < 60 ? best : null;
+}
 // un lugar libre para el carro junto al personaje cuando no hay calle cerca (parque, plaza, cerro)
 function carSpotNear(x, z) {
   for (let r = 4; r <= 40; r += 2) {
@@ -432,9 +463,9 @@ function deepalAlLado() {
     isNew = true;
   }
   if (player.vehicle !== c) {
-    const far = isNew || Math.hypot(c.pos.x - player.pos.x, c.pos.z - player.pos.z) > 25;
+    const far = isNew || Math.hypot(c.pos.x - player.pos.x, c.pos.z - player.pos.z) > 15;
     if (far) {
-      const spot = travelSpot(player.pos.x, player.pos.z) || carSpotNear(player.pos.x, player.pos.z);
+      const spot = curbNear(player.pos.x, player.pos.z) || travelSpot(player.pos.x, player.pos.z) || carSpotNear(player.pos.x, player.pos.z);
       if (!spot) {
         // sin ningún lugar: si era uno nuevo, se descarta (el viejo, si había, ya no sirve)
         if (isNew) { traffic.removeVehicle(c); ownCar = null; }
