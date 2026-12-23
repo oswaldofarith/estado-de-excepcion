@@ -1,0 +1,1249 @@
+[
+  {
+    "file": "pc-lacosta-club.png",
+    "seen": {
+      "x": 5849,
+      "z": -12892,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "mo-lacosta",
+        "d": -225,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "ns-lacosta",
+        "d": -39,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ce-humb-cerco",
+        "d": 75,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ce-humb-dep",
+        "d": 85,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-humboldt",
+        "d": 186,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-27_-63",
+        "d": 250,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-27_-67",
+        "d": 260,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-etapa-babor",
+        "d": 282,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-26_-64",
+        "d": 312,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-26_-66",
+        "d": 317,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-28_-62",
+        "d": 327,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-28_-68",
+        "d": 340,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 35,
+    "pos": [
+      5870,
+      null,
+      -12893
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 117,
+    "textures": 31,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-lacosta-garita.png",
+    "seen": {
+      "x": 5789,
+      "z": -12943,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "mo-lacosta",
+        "d": -141,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "ce-humb-cerco",
+        "d": -23,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ce-fach-27_-67",
+        "d": 25,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-humb-dep",
+        "d": 40,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-humboldt",
+        "d": 87,
+        "built": true,
+        "meshes": 11
+      },
+      {
+        "k": "ce-fach-28_-68",
+        "d": 94,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-etapa-laarboleda",
+        "d": 155,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-etapa-lacostanera",
+        "d": 164,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-27_-68",
+        "d": 169,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-26_-66",
+        "d": 170,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ns-lacosta",
+        "d": 186,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-etapa-lacristalina",
+        "d": 189,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 40,
+    "pos": [
+      5760,
+      null,
+      -13121
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 117,
+    "textures": 28,
+    "hud": "Avenida León Febres Cordero Ribadeneyra",
+    "errors": []
+  },
+  {
+    "file": "pc-country.png",
+    "seen": {
+      "x": 8301,
+      "z": -14001,
+      "h": 144,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-ccclub",
+        "d": -214,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ns-golf",
+        "d": -207,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-pk-countryclub",
+        "d": -97,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote407",
+        "d": 186,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote405",
+        "d": 274,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote418",
+        "d": 427,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      8249,
+      null,
+      -14001
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 82,
+    "textures": 24,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-golf.png",
+    "seen": {
+      "x": 7801,
+      "z": -13616,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-ccclub",
+        "d": -214,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ns-golf",
+        "d": -207,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-pk-countryclub",
+        "d": -97,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote407",
+        "d": 186,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote405",
+        "d": 274,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote418",
+        "d": 427,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      8249,
+      null,
+      -14001
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 82,
+    "textures": 24,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-country-canchas.png",
+    "seen": {
+      "x": 8130,
+      "z": -13790,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-golf",
+        "d": -425,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-ccclub",
+        "d": -404,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ns-pk-countryclub",
+        "d": 83,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote407",
+        "d": 316,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote410",
+        "d": 412,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      8130,
+      null,
+      -13790
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 96,
+    "textures": 21,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-country-sur.png",
+    "seen": {
+      "x": 7889,
+      "z": -13628,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-golf",
+        "d": -709,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-ccclub",
+        "d": -238,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ns-pk-countryclub",
+        "d": 349,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      7889,
+      null,
+      -13628
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 99,
+    "textures": 21,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-country-portada.png",
+    "seen": {
+      "x": 8301,
+      "z": -14001,
+      "h": 144,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-golf",
+        "d": -219,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-ccportada",
+        "d": -15,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "ns-ccclub",
+        "d": 390,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      7235,
+      null,
+      -13503
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 94,
+    "textures": 25,
+    "hud": "Ingreso a Guayaquil Country Club",
+    "errors": []
+  },
+  {
+    "file": "pc-hospital.png",
+    "seen": {
+      "x": 7787,
+      "z": -11180,
+      "h": 126,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-bulevar",
+        "d": -123,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-santiago",
+        "d": -68,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ns-pk-hospital",
+        "d": -35,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-renacido",
+        "d": 90,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-redondel",
+        "d": 106,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "bote394",
+        "d": 399,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote397",
+        "d": 399,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      7822,
+      null,
+      -11185
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 82,
+    "textures": 25,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-hospital-noche.png",
+    "seen": {
+      "x": 7787,
+      "z": -11180,
+      "h": 126,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-bulevar",
+        "d": -123,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-santiago",
+        "d": -68,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ns-pk-hospital",
+        "d": -35,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-renacido",
+        "d": 90,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-redondel",
+        "d": 106,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "bote394",
+        "d": 399,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote397",
+        "d": 399,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 32,
+    "pos": [
+      7822,
+      null,
+      -11185
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 75,
+    "textures": 25,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-renacido.png",
+    "seen": {
+      "x": 7745,
+      "z": -11269,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-bulevar",
+        "d": -59,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-pk-hospital",
+        "d": -18,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-renacido",
+        "d": -10,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-santiago",
+        "d": 28,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ns-redondel",
+        "d": 205,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      7758,
+      null,
+      -11269
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 82,
+    "textures": 24,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-renacido-tarde.png",
+    "seen": {
+      "x": 7745,
+      "z": -11269,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-bulevar",
+        "d": -59,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-pk-hospital",
+        "d": -18,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-renacido",
+        "d": -10,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-santiago",
+        "d": 28,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ns-redondel",
+        "d": 205,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 33,
+    "pos": [
+      7758,
+      null,
+      -11269
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 86,
+    "textures": 24,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-santiago.png",
+    "seen": {
+      "x": 7814,
+      "z": -11154,
+      "h": 150,
+      "none": false
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-bulevar",
+        "d": -123,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-santiago",
+        "d": -68,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ns-pk-hospital",
+        "d": -35,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-renacido",
+        "d": 90,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-redondel",
+        "d": 106,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote394",
+        "d": 399,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "bote397",
+        "d": 399,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      7822,
+      null,
+      -11185
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 80,
+    "textures": 25,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-arrozal.png",
+    "seen": {
+      "x": 7620,
+      "z": -12904,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ns-golf",
+        "d": -62,
+        "built": true,
+        "meshes": 19
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      7620,
+      null,
+      -12904
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 73,
+    "textures": 23,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-arrozal-norte.png",
+    "seen": {
+      "x": 7064,
+      "z": -15668,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [],
+    "load_s": 35,
+    "pos": [
+      7064,
+      null,
+      -15668
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 65,
+    "textures": 22,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "pc-arrozal-lejos.png",
+    "seen": {
+      "x": 6392,
+      "z": -12288,
+      "h": 260,
+      "none": true
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "ce-fach-28_-62",
+        "d": 402,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-fach-28_-61",
+        "d": 427,
+        "built": true,
+        "meshes": 1
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      6392,
+      null,
+      -12288
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 102,
+    "textures": 23,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "tel-lacosta-club.png",
+    "seen": {
+      "x": 5849,
+      "z": -12892,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1289540,
+    "sites": [
+      {
+        "k": "mo-lacosta",
+        "d": -225,
+        "built": true,
+        "meshes": 8
+      },
+      {
+        "k": "ns-lacosta",
+        "d": -39,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ce-humb-cerco",
+        "d": 75,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ce-humb-dep",
+        "d": 85,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-humboldt",
+        "d": 186,
+        "built": true,
+        "meshes": 11
+      },
+      {
+        "k": "ce-fach-27_-63",
+        "d": 250,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-fach-27_-67",
+        "d": 260,
+        "built": true,
+        "meshes": 1
+      },
+      {
+        "k": "ce-etapa-babor",
+        "d": 282,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-26_-64",
+        "d": 312,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-26_-66",
+        "d": 317,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-28_-62",
+        "d": 327,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "ce-fach-28_-68",
+        "d": 340,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      5870,
+      null,
+      -12893
+    ],
+    "calls": 79,
+    "triangles": 1296589,
+    "geometries": 99,
+    "textures": 13,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "tel-country.png",
+    "seen": {
+      "x": 8301,
+      "z": -14001,
+      "h": 144,
+      "none": false
+    },
+    "tri_alto": 1258008,
+    "sites": [
+      {
+        "k": "ns-ccclub",
+        "d": -214,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ns-golf",
+        "d": -207,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-pk-countryclub",
+        "d": -97,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote407",
+        "d": 186,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote405",
+        "d": 274,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote418",
+        "d": 427,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      8249,
+      null,
+      -14001
+    ],
+    "calls": 57,
+    "triangles": 1233097,
+    "geometries": 81,
+    "textures": 6,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "tel-country-canchas.png",
+    "seen": {
+      "x": 8130,
+      "z": -13790,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1253573,
+    "sites": [
+      {
+        "k": "ns-golf",
+        "d": -425,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-ccclub",
+        "d": -404,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "ns-pk-countryclub",
+        "d": 83,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote407",
+        "d": 316,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote410",
+        "d": 412,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 29,
+    "pos": [
+      8130,
+      null,
+      -13790
+    ],
+    "calls": 49,
+    "triangles": 1251611,
+    "geometries": 70,
+    "textures": 5,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "tel-country-portada.png",
+    "seen": {
+      "x": 8301,
+      "z": -14001,
+      "h": 144,
+      "none": false
+    },
+    "tri_alto": 1268285,
+    "sites": [
+      {
+        "k": "ns-golf",
+        "d": -219,
+        "built": true,
+        "meshes": 19
+      },
+      {
+        "k": "ns-ccportada",
+        "d": -15,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "ns-ccclub",
+        "d": 390,
+        "built": true,
+        "meshes": 3
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      7235,
+      null,
+      -13503
+    ],
+    "calls": 54,
+    "triangles": 1254588,
+    "geometries": 79,
+    "textures": 5,
+    "hud": "Ingreso a Guayaquil Country Club",
+    "errors": []
+  },
+  {
+    "file": "tel-hospital.png",
+    "seen": {
+      "x": 7787,
+      "z": -11180,
+      "h": 126,
+      "none": false
+    },
+    "tri_alto": 1175919,
+    "sites": [
+      {
+        "k": "ns-bulevar",
+        "d": -123,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-santiago",
+        "d": -68,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ns-pk-hospital",
+        "d": -35,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-renacido",
+        "d": 90,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-redondel",
+        "d": 106,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "bote394",
+        "d": 399,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "bote397",
+        "d": 399,
+        "built": true,
+        "meshes": 2
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      7822,
+      null,
+      -11185
+    ],
+    "calls": 47,
+    "triangles": 1182532,
+    "geometries": 77,
+    "textures": 8,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "tel-renacido.png",
+    "seen": {
+      "x": 7745,
+      "z": -11269,
+      "h": 70,
+      "none": false
+    },
+    "tri_alto": 1190226,
+    "sites": [
+      {
+        "k": "ns-bulevar",
+        "d": -59,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-pk-hospital",
+        "d": -18,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-renacido",
+        "d": -10,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "ns-santiago",
+        "d": 28,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "ns-redondel",
+        "d": 205,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      7758,
+      null,
+      -11269
+    ],
+    "calls": 50,
+    "triangles": 1186878,
+    "geometries": 80,
+    "textures": 9,
+    "hud": "—",
+    "errors": []
+  },
+  {
+    "file": "tel-arrozal.png",
+    "seen": {
+      "x": 7620,
+      "z": -12904,
+      "h": 108,
+      "none": true
+    },
+    "tri_alto": 1161763,
+    "sites": [
+      {
+        "k": "ns-golf",
+        "d": -62,
+        "built": true,
+        "meshes": 19
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      7620,
+      null,
+      -12904
+    ],
+    "calls": 32,
+    "triangles": 1161557,
+    "geometries": 64,
+    "textures": 7,
+    "hud": "—",
+    "errors": []
+  }
+]
