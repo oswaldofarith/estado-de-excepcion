@@ -144,8 +144,9 @@ for (const size of ['pc', 'tel']) {
     // contra la reja, 35 m al norte de la entrada: camina hacia el parque y la reja lo para
     await page.evaluate(() => { const g = window.__gye, J = window.__rj, q = J.at(J.R.gates.find((x) => x.key === 'este').s - 35); g.player.pos.x = q.x + q.ox * 3; g.player.pos.z = q.z + q.oz * 3; g.player.speed = 0; });
     const b0 = await pos();
-    await hold('ArrowLeft', () => window.__rj.dFence(window.__gye.player.pos.x, window.__gye.player.pos.z) < 0.6, 30000);
-    await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(4000); await page.keyboard.up('ArrowLeft');
+    // (el dibujo por software va a 1 o 2 cuadros por segundo y cada cuadro avanza 0,05 s de juego como mucho: hay que darle tiempo a llegar)
+    await hold('ArrowLeft', () => window.__rj.dFence(window.__gye.player.pos.x, window.__gye.player.pos.z) < 0.6, 150000);
+    await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(12000); await page.keyboard.up('ArrowLeft');
     const b1 = await pos();
     check(size, 'caminando contra la reja se queda afuera', !b0.inside && !b1.inside && b1.dF < 0.7 && b1.dF > 0.35, `quedó a ${b1.dF.toFixed(2)} m de la reja`);
     await page.screenshot({ path: `${out}/${size}-juego-contra-la-reja.png` });
