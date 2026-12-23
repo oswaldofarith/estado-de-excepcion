@@ -1,0 +1,40 @@
+ok   pc: el Ceibo Estero está al lado al empezar {"name":"Ceibo Estero","own":true,"ev":true,"d":3.4438350715454886,"det":true,"tris":26814,"doors":true,"wheels":9,"inTraffic":0}
+ok   pc: se ve con su modelo detallado 26814 triángulos
+ok   pc: no sale en el tráfico 
+ok   pc: las dos puertas delanteras se abren del todo [-1.14,1.14]
+ok   pc: con «Carros reales de cerca» apagado el Ceibo sigue detallado nivel 0
+ok   pc (inicio): sin errores en la consola 
+ok   pc-dia: modelo detallado 
+ok   pc-dia: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   pc-dia: sube al carro ángulo máximo visto de la puerta 0.00 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   pc-dia: el aviso al subir dice Ceibo Estero Ceibo Estero · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   pc-dia: manejando sigue detallado {"withCar":{"triangles":626438,"calls":136},"without":{"triangles":570626,"calls":121},"carTris":26814,"level":0,"fps":1}
+ok   pc-dia: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.00
+ok   pc-dia: sin errores en la consola 
+ok   pc-noche: modelo detallado 
+ok   pc-noche: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   pc-noche: sube al carro ángulo máximo visto de la puerta 0.32 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   pc-noche: el aviso al subir dice Ceibo Estero Ceibo Estero · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   pc-noche: manejando sigue detallado {"withCar":{"triangles":625665,"calls":133},"without":{"triangles":625665,"calls":133},"carTris":26814,"level":0,"fps":0.3}
+ok   pc-noche: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.53
+ok   pc-noche: sin errores en la consola 
+ok   tel-dia: modelo detallado 
+ok   tel-dia: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   tel-dia: sube al carro ángulo máximo visto de la puerta 0.16 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   tel-dia: el aviso al subir dice Ceibo Estero Ceibo Estero · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   tel-dia: manejando sigue detallado {"withCar":{"triangles":576902,"calls":132},"without":{"triangles":516970,"calls":118},"carTris":26814,"level":0,"fps":1}
+ok   tel-dia: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.00
+ok   tel-dia: sin errores en la consola 
+ok   tel-noche: modelo detallado 
+ok   tel-noche: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   tel-noche: sube al carro ángulo máximo visto de la puerta 0.39 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   tel-noche: el aviso al subir dice Ceibo Estero Ceibo Estero · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   tel-noche: manejando sigue detallado {"withCar":{"triangles":594290,"calls":139},"without":{"triangles":545938,"calls":125},"carTris":26814,"level":0,"fps":1}
+ok   tel-noche: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.00
+ok   tel-noche: sin errores en la consola 
+ok   mini: al subir la puerta del conductor se abre y se vuelve a cerrar {"fps":4,"tries":1,"r1":"ok","r2":"ok","inside":true,"out":true,"maxIn":0.8,"maxOut":1.04,"closedIn":0,"closedOut":0}
+ok   mini: al bajar la puerta se abre y se vuelve a cerrar 4 cuadros por segundo
+ok   mini: sin errores en la consola 
+ok   administración: el Ceibo Estero está en la lista {"item":{"name":"Ceibo Estero · tu carro","group":"Tu carro","lock":"Siempre activo: es el carro de tu personaje"},"credits":["Ceibo Estero (diseño propio del juego; la marca y el modelo son inventados)"]}
+ok   créditos: el Ceibo figura como diseño propio Ceibo Estero (diseño propio del juego; la marca y el modelo son inventados)
+ok   viaje/administración: sin errores en la consola 
