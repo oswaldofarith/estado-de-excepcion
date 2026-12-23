@@ -22,7 +22,7 @@ import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, hasDetail, detailedCarsOn } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, hasDetail, detailedCarsOn } from './car3d.js';
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
@@ -606,6 +606,8 @@ export class Admin {
     const body = new THREE.Mesh(geo, matCar);
     body.add(new THREE.Mesh(s.f, headMat), new THREE.Mesh(s.b, tailMat));
     attachWheels(body, s);
+    const dr = detailedDoors(dd, color);
+    if (dr) { this.own.push(dr[1].g, dr[-1].g); attachDoors(body, dr); }
     return body;
   }
   setPaint(c) {

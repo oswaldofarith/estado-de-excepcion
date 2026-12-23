@@ -1,7 +1,7 @@
 // Personajes y vehículos: modelos sencillos y física arcade.
 import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
-import { spinWheels } from './car3d.js';
+import { spinWheels, animDoors } from './car3d.js';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { headMat, tailMat, beamMat } from './fx.js';
@@ -424,6 +424,7 @@ export class Vehicle {
     const sp = this.speed;
     body.rotation.x = this.driver === 'player' ? -this.rollVis : -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06;
     if (body.userData.wheels) spinWheels(this, body); // ruedas sueltas del modelo detallado (car3d.js)
+    if (body.userData.doors || this.doorSwing) animDoors(this, body); // puertas que se abren al subir y bajar
     if (this.t.onSync) this.t.onSync(this); // p. ej. el cuerpo trasero del bus articulado
   }
 }

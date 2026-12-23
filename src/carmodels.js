@@ -7,7 +7,7 @@ import { CAR_TYPES } from './actors.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedCarsOn } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, detailedCarsOn } from './car3d.js';
 import { adminPrefs } from './adminprefs.js';
 import { sectorOf } from './sectores.js';
 
@@ -283,6 +283,7 @@ export function releaseCarMesh(v) {
     e.g.dispose();
     if (e.gf) e.gf.dispose();
     if (e.gd) e.gd.dispose();
+    if (e.gdd) { e.gdd[1].g.dispose(); e.gdd[-1].g.dispose(); }
   }
 }
 // pintar un carro de otro color (gasolinera): cambia su carrocería por la compartida de ese color.
@@ -343,9 +344,11 @@ function setLevel(v, body, e, lv) {
     if (body.userData.level === 0 && body.geometry === e.gd) return true;
     if (!e.gd) e.gd = detailedBody(dd, colorOfKey(body.userData.key, t), t.taxi);
     body.geometry = e.gd;
+    if (e.gdd === undefined) e.gdd = detailedDoors(dd, colorOfKey(body.userData.key, t));
     const s = detailedShared(dd);
     lamps(body, s.f, s.b);
     attachWheels(body, s);
+    attachDoors(body, e.gdd);
     body.userData.level = 0;
     return true;
   }
@@ -355,6 +358,7 @@ function setLevel(v, body, e, lv) {
     const lg = body.userData.lampGeo;
     if (lg) lamps(body, lg.f, lg.b);
     detachWheels(body);
+    detachDoors(body);
   }
   body.userData.level = lv;
   return true;

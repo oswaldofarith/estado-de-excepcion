@@ -7,6 +7,7 @@ import { newGaze, pickGaze } from './mirada.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { input } from './input.js';
+import { swingDoor } from './car3d.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const _push = { x: 0, z: 0, hit: false };
@@ -53,12 +54,17 @@ export class Player {
         this.sync();
         return 'ok';
       }
-      // sale por el lado izquierdo; si está bloqueado, por el derecho
+      // sale por el lado izquierdo (el del conductor); si está bloqueado, por el derecho; si los dos, por detrás
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-      for (const s of [-1, 1, 0]) {
+      for (const s of [1, -1, 0]) {
         const x = v.pos.x + fz * s * (v.t.W / 2 + 1.1) - (s === 0 ? fx * (v.t.L / 2 + 1) : 0);
         const z = v.pos.z - fx * s * (v.t.W / 2 + 1.1) - (s === 0 ? fz * (v.t.L / 2 + 1) : 0);
-        if (!this.world.blocked(x, z)) { this.pos.x = x; this.pos.z = z; break; }
+        if (!this.world.blocked(x, z)) {
+          this.pos.x = x; this.pos.z = z;
+          // la puerta de ese lado se abre y se cierra sola cuando ya salió (en el carro detallado, car3d.js)
+          if (s) swingDoor(v, -s, 0.9);
+          break;
+        }
       }
       v.driver = null;
       this.vehicle = null;
@@ -92,6 +98,8 @@ export class Player {
         x1: v.pos.x - fz * side * d + fx * v.t.L * 0.05, z1: v.pos.z + fx * side * d + fz * v.t.L * 0.05,
         h1: Math.atan2(fx * side, -fz * side),
         dur: heroAction(this.mesh, 'sit', { rate: 2.1, hold: true }) };
+      // abre la puerta de su lado mientras se sienta; se cierra sola al final
+      swingDoor(v, side, this.entering.dur * 0.8);
       this.speed = 0;
       this.stoppedT = 0;
       return 'ok';

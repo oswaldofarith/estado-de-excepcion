@@ -33,7 +33,7 @@ const OUT = path.join(ROOT, 'public/carros3d');
 // drop: no se dibuja; paint: la pintura (cambia de color); glass; chrome; dark (plástico negro); tire; rim;
 // head / tail: luces; plate: placa; other: lo demás con su color.
 const RULES = [
-  ['drop', /logo|badge|emblem|brand|decal|sticker|interior|seat|steer|dash|pedal|engine|motor|driver|shadow|ground|floor_plane|^plane|caliper|brake_?dis|disc|chassis_under|undercarriage|exhaust_inner|mirror_glass_in|speaker|gear|belt|airbag|carpet|headliner|door_in|cockpit|license_?text/i],
+  ['drop', /logo|badge|emblem|brand|decal|sticker|interior|seat|steer|driving_?wheel|dash|pedal|engine|motor|driver|shadow|ground|floor_plane|^plane|caliper|brake_?dis|disc|chassis_under|undercarriage|exhaust_inner|mirror_glass_in|speaker|gear|belt|airbag|carpet|headliner|door_in|cockpit|license_?text/i],
   ['tire', /tire|tyre|rubber|neum|llanta/i],
   ['rim', /rim|wheel|rueda|hub|spoke|aro|alloy|nut|bolt/i],
   ['head', /head_?l|headlamp|head_?lamp|front_?light|frontlight|front_?lamp|faro|drl|fog|turn_?signal_?f|blinker_?f/i],
@@ -430,6 +430,14 @@ async function convert(entry, opts = {}) {
       if (rule.ymin !== undefined && y < rule.ymin) continue;
       if (rule.ymax !== undefined && y > rule.ymax) continue;
       if (rule.zmax !== undefined && Math.abs((T[t * 9 + 2] + T[t * 9 + 5] + T[t * 9 + 8]) / 3) > rule.zmax) continue;
+      if (rule.xmin !== undefined && x < rule.xmin) continue;
+      if (rule.xmax !== undefined && x > rule.xmax) continue;
+      if (rule.nzmin !== undefined) {
+        const o = t * 9, ax = T[o + 3] - T[o], ay = T[o + 4] - T[o + 1], az = T[o + 5] - T[o + 2], bx = T[o + 6] - T[o], by = T[o + 7] - T[o + 1], bz = T[o + 8] - T[o + 2];
+        const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+        if (Math.abs(nz) < rule.nzmin * Math.hypot(nx, ny, nz)) continue;
+      }
+      if (rule.zmin !== undefined && Math.abs((T[t * 9 + 2] + T[t * 9 + 5] + T[t * 9 + 8]) / 3) < rule.zmin) continue;
       R[t] = rule.role; if (rule.set) C[t] = hex2(rule.set); k++;
     }
     console.log(`  color ${rule.hex || 'luz ' + rule.lmin + '-' + rule.lmax} → ${rule.role}: ${k} triángulos`);
@@ -538,7 +546,13 @@ async function convert(entry, opts = {}) {
     for (let t = 0; t < nt; t++) if (!R[t] && C[t].join() === best) R[t] = 'paint';
     console.log('  pintura (por área):', best);
   }
-  for (let t = 0; t < nt; t++) { if (!R[t]) R[t] = 'other'; if (R[t] === 'glass') C[t] = GLASS_SRGB.map((c) => c / 255); }
+  // las llantas siempre negras (una textura clara del costado, o la paleta, las dejaba grises)
+  const TIRE = [0.1, 0.1, 0.105];
+  for (let t = 0; t < nt; t++) {
+    if (!R[t]) R[t] = 'other';
+    if (R[t] === 'glass') C[t] = GLASS_SRGB.map((c) => c / 255);
+    if (entry.tireBlack && R[t] === 'tire' && 0.3 * C[t][0] + 0.59 * C[t][1] + 0.11 * C[t][2] > 0.16) C[t] = TIRE;
+  }
   // sin luces en el modelo: se ponen unas en la superficie de la trompa o de la cola (para que brillen de noche)
   for (const [role, sgn] of [['head', 1], ['tail', -1]]) {
     if (R.some((r) => r === role)) continue;
@@ -580,16 +594,25 @@ async function convert(entry, opts = {}) {
     W.tri[q].push(t);
     for (let k = 0; k < 9; k += 3) for (let a = 0; a < 3; a++) { W.box[q].min[a] = Math.min(W.box[q].min[a], T[t * 9 + k + a]); W.box[q].max[a] = Math.max(W.box[q].max[a], T[t * 9 + k + a]); }
   }
-  let wheel = null;
+  let wheel = null, tq = 0;
   const okW = W.tri.every((l) => l.length > 20) && !entry.fixedWheels;
   const drop = new Uint8Array(nt);
   if (okW) {
     // el centro: en X y Z el de la caja; en Y el radio (la rueda toca el suelo)
     const ctr = W.box.map((b) => b.min.map((v, a) => (v + b.max[a]) / 2));
     const rad = W.box.map((b) => (b.max[1] - b.min[1]) / 2);
+    // parejas iguales de los dos lados (una rueda girada o un modelo torcido no las descuadra)
+    for (const [a, b] of [[0, 1], [2, 3]]) {
+      const x = (ctr[a][0] + ctr[b][0]) / 2, z = (ctr[a][2] - ctr[b][2]) / 2, r = (rad[a] + rad[b]) / 2;
+      ctr[a][0] = ctr[b][0] = x; ctr[a][2] = z; ctr[b][2] = -z; rad[a] = rad[b] = r;
+    }
     wheel = { r: +(rad.reduce((a, b) => a + b) / 4).toFixed(3), pos: ctr.map((c, q) => [+c[0].toFixed(3), +rad[q].toFixed(3), +c[2].toFixed(3)]) };
-    for (let q = 1; q < 4; q++) for (const t of W.tri[q]) drop[t] = 1;
-    for (const t of W.tri[0]) drop[t] = 2;
+    // la de modelo: la de adelante a la izquierda, salvo que venga girada (más ancha que la de atrás): entonces la de atrás
+    const wz = (q) => W.box[q].max[2] - W.box[q].min[2];
+    tq = entry.wheelTemplate ?? (wz(0) > wz(2) * 1.25 ? 2 : 0);
+    if (tq) console.log(`  rueda de modelo: la de atrás (la de adelante viene girada, ${wz(0).toFixed(2)} contra ${wz(2).toFixed(2)} m de ancho)`);
+    for (let q = 0; q < 4; q++) if (q !== tq) for (const t of W.tri[q]) drop[t] = 1;
+    for (const t of W.tri[tq]) drop[t] = 2;
   } else console.log('  ruedas fijas (no se encontraron las cuatro)', W.tri.map((l) => l.length), W.box.map((b) => b.min.map((v) => v.toFixed(2)) + ' / ' + b.max.map((v) => v.toFixed(2))));
   // ---- grupos por papel y color: cada uno se adelgaza aparte para no mezclar colores ----
   const groups = new Map();
@@ -604,20 +627,23 @@ async function convert(entry, opts = {}) {
   }
   const total = [...groups.values()].reduce((a, g) => a + g.tris.length, 0);
   const ratio = Math.min(1, (entry.tris || 12000) / total);
-  const parts = { body: [], head: [], tail: [], wheel: [] };
+  const parts = { body: [], head: [], tail: [], wheel: [], doorL: [], doorR: [] };
   for (const name of Object.keys(parts)) {
     const gs = [...groups.values()].filter((g) => g.part === name);
     if (!gs.length) continue;
     // las ruedas y las luces se adelgazan menos (son chicas y se ven de cerca)
     const r = name === 'body' ? ratio : Math.min(1, ratio * (name === 'wheel' ? 1.3 : 1.6));
-    for (const m of simplifyPart(T, gs, r, name === 'wheel' ? wheel.pos[0] : null, entry.simpErr ?? 0.015, !entry.simpErr)) {
+    for (const m of simplifyPart(T, gs, r, name === 'wheel' ? wheel.pos[tq] : null, entry.simpErr ?? 0.015, !entry.simpErr)) {
       const g = m.g;
       parts[name].push({ ...m, rgb: g.role === 'paint' ? [1, 1, 1] : g.color, code: CODE[g.role] ?? 0 });
     }
   }
+  // las puertas de adelante, aparte (se abren al subir y bajar); la carrocería queda con un fondo oscuro detrás
+  const doors = entry.doors === false ? null : cutDoors(parts, wheel, entry);
   const res = { v: 1, id: entry.id, title: entry.title, author: entry.author, license: entry.license, url: entry.url,
     L: +(bb.max[0] - bb.min[0]).toFixed(3), W: +(bb.max[2] - bb.min[2]).toFixed(3), H: +(bb.max[1] - bb.min[1]).toFixed(3), parts: {} };
   if (wheel) res.wheel = { r: wheel.r, pos: wheel.pos };
+  if (doors) res.doors = doors;
   let tris = 0;
   for (const [name, list] of Object.entries(parts)) {
     if (!list.length) continue;
@@ -631,6 +657,162 @@ async function convert(entry, opts = {}) {
   fs.writeFileSync(file, JSON.stringify(res));
   console.log(`  ${entry.id}: ${Math.round(total)} → ${tris} triángulos, ${(fs.statSync(file).size / 1024).toFixed(0)} KB, ${res.L}×${res.W}×${res.H} m, ruedas ${wheel ? 'sueltas r=' + wheel.r : 'fijas'}`);
   return res;
+}
+
+// ---------- puertas ----------
+// Corta de la carrocería ya adelgazada las dos puertas de adelante: lo que está en la piel del costado dentro de una caja
+// (desde detrás del paso de la rueda de adelante, del largo de una puerta, del zócalo al techo). Los triángulos que
+// cruzan el borde se parten en el borde, así la puerta sale recta. Detrás de cada una queda un fondo oscuro (la cabina
+// se ve oscura al abrir). Devuelve las bisagras; deja las piezas en parts.doorL (−Z, la del conductor, a la izquierda)
+// y parts.doorR (+Z, la del pasajero).
+// Medidas a mano en la tabla con door: { xf, len, y0, y1, depth } (metros), o doors: false para no cortarlas.
+function cutDoors(parts, wheel, entry) {
+  if (!wheel || !parts.body.length) return null;
+  const cfg = entry.door || {};
+  const r = wheel.r, wf = wheel.pos[0][0], wb = wheel.pos[0][0] - wheel.pos[2][0];
+  const xf = cfg.xf ?? wf - r - 0.1;
+  const len = cfg.len ?? Math.min(1.12, Math.max(0.95, 0.4 * wb + 0.03));
+  const xr = xf - len, y0 = cfg.y0 ?? r * 0.95, depth = cfg.depth ?? 0.16;
+  // el techo sobre la puerta y la piel del costado a cada altura: puntos repartidos por área en la franja del medio
+  // de la puerta (los espejos, la antena y las piezas chicas quedan fuera por los percentiles)
+  const BIN = 0.025, NB = 120, zs = { 1: [], [-1]: [] }, roofs = [], side = [];
+  for (let b = 0; b < NB; b++) { zs[1].push([]); zs[-1].push([]); }
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (const g of parts.body) {
+    const P = g.P, I = g.I;
+    for (let t = 0; t < I.length; t += 3) {
+      const A = I[t] * 3, B = I[t + 1] * 3, C = I[t + 2] * 3;
+      const lo = Math.min(P[A], P[B], P[C]), hi = Math.max(P[A], P[B], P[C]);
+      if (hi < xr || lo > xf) continue;
+      const u = [P[B] - P[A], P[B + 1] - P[A + 1], P[B + 2] - P[A + 2]], v = [P[C] - P[A], P[C + 1] - P[A + 1], P[C + 2] - P[A + 2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], ar = Math.hypot(...n) / 2;
+      if (!(ar > 0)) continue;
+      const nz = n[2] / (2 * ar), ny = n[1] / (2 * ar), k = Math.min(300, Math.ceil(ar / 0.0004));
+      for (let j = 0; j < k; j++) {
+        let r1 = rnd(), r2 = rnd();
+        if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+        const x = P[A] + u[0] * r1 + v[0] * r2, y = P[A + 1] + u[1] * r1 + v[1] * r2, z = P[A + 2] + u[2] * r1 + v[2] * r2;
+        if (x < xr + 0.1 || x > xf - 0.1) continue;
+        if (Math.abs(z) < 0.3 && ny > 0.5) roofs.push(y);
+        const sd = z >= 0 ? 1 : -1;
+        if (nz * sd > 0.35) zs[sd][Math.min(NB - 1, Math.max(0, Math.floor(y / BIN)))].push(Math.abs(z));
+        if (nz * sd > 0.2) side.push(x, y, Math.abs(z), sd);
+      }
+    }
+  }
+  const pct = (a, q) => { if (!a.length) return 0; a.sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))]; };
+  roofs.sort((x, y) => x - y);
+  const roof = pct(roofs, 0.97);
+  const zm = { 1: new Float32Array(NB), [-1]: new Float32Array(NB) };
+  for (const sd of [1, -1]) for (let b = 0; b < NB; b++) zm[sd][b] = zs[sd][b].length >= 4 ? pct(zs[sd][b], 0.85) : 0;
+  if (process.env.DBGD) { for (let b = 0; b < 80; b += 2) console.log((b * BIN).toFixed(2), zm[1][b].toFixed(3), zm[-1][b].toFixed(3)); console.log('techo', roof); }
+  const y1 = cfg.y1 ?? roof - 0.05;
+  if (!(y1 > y0 + 0.5)) { console.log('  puertas: no se pudo medir el costado'); return null; }
+  const zAt = (sd, y) => {
+    const b = Math.min(NB - 1, Math.max(0, Math.floor(Math.min(y1, Math.max(y0, y)) / BIN)));
+    const w = [];
+    for (let k = -2; k <= 2; k++) w.push(zm[sd][Math.min(NB - 1, Math.max(0, b + k))]);
+    return w.sort((p, q) => p - q)[2];
+  };
+  // el borde de arriba sigue la línea de la ventana (baja hacia el parante del parabrisas): lo más alto de la piel del
+  // costado cerca de cada punta de la puerta
+  const topAt = (x0) => {
+    const ys = [];
+    for (let i = 0; i < side.length; i += 4) if (Math.abs(side[i] - x0) < 0.06 && side[i + 2] >= zAt(side[i + 3], side[i + 1]) - 0.12) ys.push(side[i + 1]);
+    return ys.length > 10 ? pct(ys, 0.98) : y1 + 0.05;
+  };
+  const yR = cfg.y1 ?? Math.min(y1, topAt(xr + 0.06) - 0.04), yF = cfg.y1f ?? Math.min(yR, topAt(xf - 0.06) - 0.04);
+  const sl = (yF - yR) / (xf - xr), yTop = (x) => yR + (x - xr) * sl;
+  // planos [normal, valor]: queda lo que tiene normal·p >= valor
+  const planes = [[[1, 0, 0], xr], [[-1, 0, 0], -xf], [[0, 1, 0], y0], [[sl, -1, 0], sl * xr - yR]];
+  // parte un polígono (vértices {p, n}) por un plano: [adentro, afuera]
+  const split = (poly, [nv, v]) => {
+    const inn = [], out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const A = poly[i], B = poly[(i + 1) % poly.length], da = A.p[0] * nv[0] + A.p[1] * nv[1] + A.p[2] * nv[2] - v, db = B.p[0] * nv[0] + B.p[1] * nv[1] + B.p[2] * nv[2] - v;
+      (da >= 0 ? inn : out).push(A);
+      if ((da >= 0) !== (db >= 0)) {
+        const t = da / (da - db), lerp = (u, w) => u.map((c, j) => c + (w[j] - c) * t);
+        const n = lerp(A.n, B.n), l = Math.hypot(...n) || 1, X = { p: lerp(A.p, B.p), n: n.map((c) => c / l) };
+        inn.push(X); out.push(X);
+      }
+    }
+    return [inn, out];
+  };
+  const door = { 1: [], [-1]: [] };
+  let cut = 0, moved = 0;
+  for (const g of parts.body) {
+    const P = g.P, N = g.N, keep = [], add = [];
+    const V = (i) => ({ p: [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], n: [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]] });
+    const mine = { 1: [], [-1]: [] };
+    for (let t = 0; t < g.I.length; t += 3) {
+      const tri = [V(g.I[t]), V(g.I[t + 1]), V(g.I[t + 2])];
+      const c = [0, 1, 2].map((a) => (tri[0].p[a] + tri[1].p[a] + tri[2].p[a]) / 3), sd = c[2] >= 0 ? 1 : -1;
+      const lo = [0, 1].map((a) => Math.min(...tri.map((v) => v.p[a]))), hi = [0, 1].map((a) => Math.max(...tri.map((v) => v.p[a])));
+      const near = Math.abs(c[2]) >= zAt(sd, c[1]) - depth && hi[0] > xr && lo[0] < xf && hi[1] > y0 && lo[1] < Math.max(yR, yF);
+      if (!near) { keep.push(g.I[t], g.I[t + 1], g.I[t + 2]); continue; }
+      if (lo[0] >= xr && hi[0] <= xf && lo[1] >= y0 && tri.every((q) => q.p[1] <= yTop(q.p[0]))) { mine[sd].push(tri); moved++; continue; }
+      let cur = tri;
+      for (const pl of planes) {
+        const [inn, out] = split(cur, pl);
+        if (out.length >= 3) add.push(out);
+        cur = inn;
+        if (cur.length < 3) break;
+      }
+      if (cur.length >= 3) { mine[sd].push(cur); cut++; }
+    }
+    // lo que queda en la carrocería: los triángulos de siempre y los pedazos de afuera de los partidos
+    const P2 = [...P], N2 = [...N], I2 = keep;
+    for (const poly of add) {
+      const base = P2.length / 3;
+      for (const v of poly) { P2.push(...v.p); N2.push(...v.n); }
+      for (let k = 1; k + 1 < poly.length; k++) I2.push(base, base + k, base + k + 1);
+    }
+    g.P = P2; g.N = N2; g.I = Uint32Array.from(I2);
+    for (const sd of [1, -1]) {
+      if (!mine[sd].length) continue;
+      const map = new Map(), DP = [], DN = [], DI = [];
+      const idx = (v) => {
+        const key = v.p.map((c) => Math.round(c * 4000)).join(',') + '|' + v.n.map((c) => Math.round(c * 50)).join(',');
+        let j = map.get(key);
+        if (j === undefined) { j = DP.length / 3; map.set(key, j); DP.push(...v.p); DN.push(...v.n); }
+        return j;
+      };
+      for (const poly of mine[sd]) for (let k = 1; k + 1 < poly.length; k++) DI.push(idx(poly[0]), idx(poly[k]), idx(poly[k + 1]));
+      door[sd].push({ P: DP, N: DN, I: Uint32Array.from(DI), rgb: g.rgb, code: g.code, g: g.g });
+    }
+  }
+  const out = [];
+  for (const sd of [1, -1]) {
+    if (!door[sd].length) return null;
+    parts[sd > 0 ? 'doorR' : 'doorL'] = door[sd];
+    // la cabina oscura detrás del hueco: una caja abierta hacia afuera, del borde de la piel hacia adentro
+    let zin = Infinity;
+    for (let y = y0; y <= y1; y += BIN) { const z = zAt(sd, y); if (z > 0) zin = Math.min(zin, z); }
+    const zq = sd * Math.max(0.25, zin - 0.4), zo = (y) => sd * (zAt(sd, y) + 0.02);
+    const P = [], Nn = [], I = [];
+    const quad = (q, n) => {
+      const base = P.length / 3;
+      for (const v of q) { P.push(...v); Nn.push(...n); }
+      const u = q[1].map((c, j) => c - q[0][j]), v = q[2].map((c, j) => c - q[0][j]);
+      const cr = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const ok = cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] >= 0;
+      I.push(...(ok ? [base, base + 1, base + 2, base, base + 2, base + 3] : [base, base + 2, base + 1, base, base + 3, base + 2]));
+    };
+    quad([[xr, y0, zq], [xf, y0, zq], [xf, yF, zq], [xr, yR, zq]], [0, 0, sd]);
+    quad([[xr, y0, zq], [xf, y0, zq], [xf, y0, zo(y0)], [xr, y0, zo(y0)]], [0, 1, 0]);
+    const tn = Math.hypot(sl, 1);
+    quad([[xr, yR, zq], [xf, yF, zq], [xf, yF, zo(yF)], [xr, yR, zo(yR)]], [sl / tn, -1 / tn, 0]);
+    for (const [x, nx] of [[xr, 1], [xf, -1]]) for (let y = y0, top = yTop(x); y < top - 1e-6; y += 0.1) {
+      const ya = y, yb = Math.min(top, y + 0.1);
+      quad([[x, ya, zq], [x, yb, zq], [x, yb, zo(yb)], [x, ya, zo(ya)]], [nx, 0, 0]);
+    }
+    parts.body.push({ P, N: Nn, I: Uint32Array.from(I), rgb: [0.07, 0.075, 0.08], code: CODE.dark, g: { role: 'dark' } });
+    out.push({ side: sd, hinge: [+xf.toFixed(3), +((y0 + y1) / 2).toFixed(3), +(sd * zAt(sd, (y0 + y1) / 2)).toFixed(3)] });
+  }
+  console.log(`  puertas: x ${xr.toFixed(2)}…${xf.toFixed(2)}, y ${y0.toFixed(2)}…${yR.toFixed(2)}/${yF.toFixed(2)}; ${moved} triángulos enteros y ${cut} partidos`);
+  return out;
 }
 
 // los pasos de rueda en la carrocería (donde el borde de abajo, a los costados, sube) y una rueda en cada uno
@@ -924,6 +1106,11 @@ async function preview(src, out, mode) {
       for (const [w, mir] of places) for (let t = 0; t < p.ni; t += 3) {
         const vs = [0, 1, 2].map((k) => P(ix[t + k]));
         if (mir) vs.reverse();
+        if (name.startsWith('door') && d.doors && process.env.DOOR) {
+          // DOOR=ángulo (radianes): las puertas abiertas en las vistas
+          const h = d.doors.find((o) => (o.side > 0) === (name === 'doorR')), th = +process.env.DOOR * h.side, cs = Math.cos(th), sn = Math.sin(th);
+          for (const v of vs) { const dx = v[0] - h.hinge[0], dz = v[2] - h.hinge[2]; v[0] = h.hinge[0] + dx * cs + dz * sn; v[2] = h.hinge[2] - dx * sn + dz * cs; }
+        }
         for (const v of vs) T.push(v[0] + w[0], v[1] + w[1], (mir ? -v[2] : v[2]) + w[2]);
         const i = ix[t], code = c[i * 4 + 3];
         const role = Object.keys(CODE).find((k) => CODE[k] === code);

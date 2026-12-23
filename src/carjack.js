@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { matActor } from './actors.js';
 import { heightAt } from './terrain.js';
+import { swingDoor } from './car3d.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52'];
 const SHIRT = ['#f4f1e8', '#2d7dd2', '#f2c14e', '#e15554', '#3bb273', '#1d3557', '#ffffff', '#f5c400', '#1e4fa3', '#444b55', '#7768ae'];
@@ -98,6 +99,7 @@ export class Carjack {
     const out = v.t.W / 2 + 0.9;
     if (this.world.blocked(v.pos.x + fz * out, v.pos.z - fx * out)) side = -1;
     const lx = fz * side, lz = -fx * side; // hacia afuera de la puerta
+    swingDoor(v, -side, 1.1); // la puerta del conductor se abre mientras sale (carro detallado, car3d.js)
     const door = Math.min(0.5, v.t.L * 0.08); // la puerta va un poco adelante del centro
     const mesh = makeVictim();
     this.scene.add(mesh);

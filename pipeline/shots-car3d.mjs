@@ -5,6 +5,7 @@
 // - la vista del juego con todos estacionados (computadora y teléfono, de día y de noche), con y sin los detallados,
 //   con triángulos dibujados y cuadros por segundo de cada caso
 // - las ruedas: que giren cuando el carro avanza
+// - las puertas: cada modelo de cerca, cerrado y con las puertas abiertas, y que la del lado se abra cuando el jugador sube
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-car3d.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -130,6 +131,63 @@ const HELPERS = () => {
     console.log('hoja', night ? 'noche' : 'día', JSON.stringify(res.info));
   }
   report.push({ file: 'detalle-*.jpg', errors: [...errors] });
+  await ctx.close();
+}
+
+// ---------- de cerca y con las puertas abiertas ----------
+{
+  const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
+  await page.evaluate(HELPERS);
+  const res = await page.evaluate(async ({ ids }) => {
+    const g = window.__gye, H = window.__H, P = g.player.pos, T = g.traffic, V = g.ownCar.constructor;
+    H.clear();
+    const paints = ['#9a1c1c', '#c5cacf', '#1f3550', '#ecece8', '#2f5d3a'];
+    const views = [[4.2, -2.6, 1.25, 0.7, 40], [4.6, -3.4, 1.7, 0.75, 40], [-0.4, -5.2, 1.2, 0.8, 36]];
+    const tw = 480, th = 300;
+    const sheet = document.createElement('canvas');
+    sheet.width = tw * views.length; sheet.height = th * ids.length;
+    const cx = sheet.getContext('2d');
+    cx.fillStyle = '#222'; cx.fillRect(0, 0, sheet.width, sheet.height);
+    const info = [];
+    for (let r = 0; r < ids.length; r++) {
+      const v = new V(T.world, ids[r], P.x + 3, P.z + 3, 0);
+      T.addVehicle(v);
+      g.repaintCar(v, paints[r % paints.length]);
+      const ok = await H.waitLevel(v, 0);
+      await new Promise((res) => setTimeout(res, 100));
+      const back = H.alone(v);
+      H.shoot(cx, v, views[0], 0, r, tw, th);
+      g.swingDoor(v, 1, 60); g.swingDoor(v, -1, 60);
+      for (let i = 0; i < 14; i++) { v.sync(); await new Promise((res) => setTimeout(res, 50)); }
+      const dm = v.mesh.userData.body.userData.doors;
+      H.shoot(cx, v, views[1], 1, r, tw, th);
+      H.shoot(cx, v, views[2], 2, r, tw, th);
+      back();
+      H.label(cx, `${v.t.model.name}${ok ? '' : ' (SIN DETALLE)'}${dm ? '' : ' (SIN PUERTAS)'}`, r, th);
+      info.push({ id: ids[r], doors: !!dm, open: dm ? +dm[-1].rotation.y.toFixed(2) : null });
+      T.removeVehicle(v);
+    }
+    return { url: sheet.toDataURL('image/jpeg', 0.86), info };
+  }, { ids });
+  save('puertas.jpg', res.url);
+  // el jugador sube a un carro detallado: la puerta de su lado se abre y después se cierra
+  const enter = await page.evaluate(async () => {
+    const g = window.__gye, H = window.__H, pl = g.player, T = g.traffic, V = g.ownCar.constructor;
+    const v = new V(T.world, 'm_kia_sonet', pl.pos.x + 2, pl.pos.z + 2, 0);
+    T.addVehicle(v);
+    await H.waitLevel(v, 0);
+    pl.pos.x = v.pos.x + Math.sin(v.heading) * 2; pl.pos.z = v.pos.z - Math.cos(v.heading) * 2; // al lado del conductor
+    const r = pl.toggleCar();
+    const angs = [];
+    for (let i = 0; i < 40; i++) { await new Promise((res) => setTimeout(res, 100)); const dm = v.mesh.userData.body.userData.doors; angs.push(dm ? +dm[-1].rotation.y.toFixed(2) : null); }
+    const inside = pl.vehicle === v;
+    if (inside) pl.toggleCar();
+    const out = [];
+    for (let i = 0; i < 20; i++) { await new Promise((res) => setTimeout(res, 100)); const dm = v.mesh.userData.body.userData.doors; out.push(dm ? +dm[-1].rotation.y.toFixed(2) : null); }
+    return { toggle: r, inside, enterAngles: angs, exitAngles: out };
+  });
+  report.push({ file: 'puertas.jpg', models: res.info, enter, errors: [...errors] });
+  console.log('puertas', JSON.stringify(res.info), JSON.stringify(enter));
   await ctx.close();
 }
 

@@ -157,6 +157,20 @@
      "sat": 0.1,
      "ymin": 0.25,
      "role": "paint"
+    },
+    {
+     "role": "glass",
+     "ymin": 0.98,
+     "ymax": 1.52,
+     "nzmin": 0.4,
+     "xmin": -0.38,
+     "xmax": 0.2,
+     "from": [
+      "paint",
+      "none",
+      "other",
+      "dark"
+     ]
     }
    ],
    "subdiv": 3
@@ -207,8 +221,21 @@
    "url": "https://sketchfab.com/3d-models/chery-tiggo-2x-2020-96b2778d188b457d839137ebe02871a5",
    "keepHidden": true,
    "roles": {
-    "mflanc_brake": "lamp"
-   }
+    "mflanc_brake": "lamp",
+    "^(midsize|bruckell)_mechanical \\|": "drop",
+    "^mirror \\|": "chrome"
+   },
+   "colorRoles": [
+    {
+     "role": "chrome",
+     "hex": "#ffffff",
+     "tol": 0.08,
+     "from": [
+      "chrome"
+     ],
+     "set": "#7f8388"
+    }
+   ]
   },
   {
    "id": "m_chevrolet_tracker",
@@ -225,6 +252,15 @@
      "hex": "#160d0d",
      "tol": 0.06,
      "ymin": 0.85
+    },
+    {
+     "role": "rim",
+     "hex": "#0022ab",
+     "tol": 0.25,
+     "from": [
+      "rim"
+     ],
+     "set": "#3b3c3e"
     }
    ]
   },
@@ -341,6 +377,49 @@
       "other",
       "chrome"
      ]
+    },
+    {
+     "role": "paint",
+     "ymin": 1.5,
+     "zmax": 0.5,
+     "from": [
+      "none",
+      "other",
+      "chrome",
+      "dark"
+     ],
+     "where": "rear",
+     "x": -0.06
+    },
+    {
+     "role": "tail",
+     "where": "rear",
+     "x": 0.44,
+     "ymin": 0.82,
+     "ymax": 1.15,
+     "zmin": 0.5,
+     "from": [
+      "none",
+      "other",
+      "dark",
+      "chrome"
+     ],
+     "set": "#6a0b0b"
+    },
+    {
+     "role": "head",
+     "where": "front",
+     "x": 0.42,
+     "ymin": 0.5,
+     "ymax": 0.8,
+     "zmin": 0.55,
+     "from": [
+      "glass",
+      "none",
+      "other",
+      "dark"
+     ],
+     "set": "#c9ccd0"
     }
    ]
   },
@@ -358,7 +437,8 @@
     "^(auto_10|Baigao) \\|": "glass",
     "^(auto_7|auto_15|Material__98) \\|": "lamp"
    },
-   "noAutoPaint": true
+   "noAutoPaint": true,
+   "tireBlack": true
   }
  ]
 }

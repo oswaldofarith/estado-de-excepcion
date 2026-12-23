@@ -6,6 +6,7 @@
 // las luces de adelante y de atrás aparte (para que brillen de noche y se rompan al chocar, igual que antes) y una
 // rueda que se copia en las cuatro posiciones y gira con el carro. Con la misma convención que carbody.js: largo en
 // X con la trompa hacia +X, alto en Y desde el suelo, ancho en Z. Sin texturas: los logos no pasan.
+// Las dos puertas de adelante vienen aparte (car3d.mjs las corta de la carrocería): se abren cuando alguien sube o baja.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { matCar } from './carpaint.js';
@@ -68,7 +69,7 @@ function decodePart(p) {
   return { n, pos, nrm, col, idx };
 }
 function decode(j) {
-  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, parts: {} };
+  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, parts: {} };
   for (const [k, p] of Object.entries(j.parts)) d.parts[k] = decodePart(p);
   // altura del techo en el medio (para el letrero del taxi)
   const b = d.parts.body;
@@ -185,4 +186,93 @@ export function spinWheels(v, body) {
   body.userData.spin = (body.userData.spin - (sp * dt) / (body.userData.wheelR || 0.33)) % (Math.PI * 2);
   const steer = -(v.steerVis || 0) * 0.45;
   for (const w of ws) { w.rotation.z = body.userData.spin; w.rotation.y = w.userData.front ? steer : 0; }
+}
+
+// ---------- puertas de adelante ----------
+// La geometría de cada puerta para un modelo y un color, con el eje en la bisagra (la punta de adelante, por fuera)
+// y el lado de adentro oscuro (las mismas caras al revés). La guarda carmodels.js junto a la carrocería.
+const INNER = [0.035, 0.036, 0.04];
+export function detailedDoors(d, color) {
+  if (!d.doors || !d.parts.doorL || !d.parts.doorR) return null;
+  const out = {};
+  for (const h of d.doors) {
+    const part = d.parts[h.side > 0 ? 'doorR' : 'doorL'];
+    const g = geo(part, color);
+    const n = part.n, P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, G = g.attributes.gloss.array;
+    const P2 = new Float32Array(n * 6), N2 = new Float32Array(n * 6), C2 = new Float32Array(n * 6), G2 = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) {
+      P2[i * 3 + a] = P2[(n + i) * 3 + a] = P[i * 3 + a] - h.hinge[a];
+      N2[i * 3 + a] = N[i * 3 + a]; N2[(n + i) * 3 + a] = -N[i * 3 + a];
+      C2[i * 3 + a] = C[i * 3 + a]; C2[(n + i) * 3 + a] = INNER[a];
+    }
+    G2.set(G, 0); G2.fill(0.15, n);
+    const ia = part.idx, I = new Uint32Array(ia.length * 2);
+    I.set(ia, 0);
+    for (let t = 0; t < ia.length; t += 3) { I[ia.length + t] = n + ia[t]; I[ia.length + t + 1] = n + ia[t + 2]; I[ia.length + t + 2] = n + ia[t + 1]; }
+    const o = new THREE.BufferGeometry();
+    o.setAttribute('position', new THREE.BufferAttribute(P2, 3));
+    o.setAttribute('normal', new THREE.BufferAttribute(N2, 3));
+    o.setAttribute('color', new THREE.BufferAttribute(C2, 3));
+    o.setAttribute('gloss', new THREE.BufferAttribute(G2, 1));
+    o.setIndex(new THREE.BufferAttribute(I, 1));
+    o.computeBoundingSphere();
+    g.dispose();
+    out[h.side] = { g: o, hinge: h.hinge };
+  }
+  return out;
+}
+// se ponen con la versión de cerca (sin ellas la carrocería tiene el hueco) y se quitan al alejarse
+export function attachDoors(body, doors) {
+  const old = body.userData.doors;
+  if (old && old.src === doors) return;
+  detachDoors(body);
+  if (!doors) return;
+  const m = { src: doors };
+  for (const sd of [1, -1]) {
+    const dr = doors[sd];
+    const mesh = new THREE.Mesh(dr.g, body.material);
+    mesh.position.set(dr.hinge[0], dr.hinge[1], dr.hinge[2]);
+    mesh.castShadow = body.castShadow;
+    mesh.userData.door = sd;
+    body.add(mesh);
+    m[sd] = mesh;
+  }
+  body.userData.doors = m;
+}
+export function detachDoors(body) {
+  const m = body.userData.doors;
+  if (!m) return;
+  body.remove(m[1], m[-1]);
+  body.userData.doors = null;
+}
+// abre la puerta de un lado (1 = +Z, la del pasajero; -1 = la del conductor) y la cierra sola después de unos
+// segundos. Se guarda en el carro, así sirve aunque todavía no esté de cerca.
+export function swingDoor(v, side, secs) {
+  if (!v) return;
+  const s = v.doorSwing || (v.doorSwing = { 1: { a: 0, until: 0 }, [-1]: { a: 0, until: 0 } });
+  s[side].until = performance.now() + secs * 1000;
+}
+const OPEN = 1.15; // radianes
+export function animDoors(v, body) {
+  const s = v.doorSwing, m = body.userData.doors;
+  if (m && m[1].material !== body.material) m[1].material = m[-1].material = body.material; // quemado (damage.js) o normal
+  if (!s) return;
+  const now = performance.now();
+  const dt = Math.min(0.1, (now - (s.t || now)) / 1000);
+  s.t = now;
+  let busy = false;
+  for (const sd of [1, -1]) {
+    const d = s[sd], want = now < d.until ? 1 : 0;
+    if (d.a !== want) d.a = want > d.a ? Math.min(1, d.a + dt * 3.2) : Math.max(0, d.a - dt * 2.6);
+    busy = busy || d.a > 0 || want > 0;
+    if (m && m[sd]) {
+      // al abrir sale rápido y frena al final; al cerrar golpea
+      const k = d.a, e = want ? 1 - (1 - k) * (1 - k) : k * (2 - k) * 0.5 + k * k * 0.5;
+      m[sd].rotation.y = sd * OPEN * e;
+    }
+  }
+  if (!busy) {
+    if (m) { m[1].rotation.y = 0; m[-1].rotation.y = 0; }
+    v.doorSwing = null;
+  }
 }
