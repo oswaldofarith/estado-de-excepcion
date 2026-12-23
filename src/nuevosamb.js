@@ -79,7 +79,7 @@ export class NuevoSamb {
       info('ns-golf', 'Campo de golf del Country Club', 'El campo de golf de 18 hoyos del Guayaquil Country Club de Samborondón, entre lagos artificiales con islas, trampas de arena y palmeras, a orillas del Babahoyo. (Los lagos y las trampas están calcados de la imagen satelital; los greens, las salidas y los fairways son aproximados.)', GZ.cx, GZ.cz, GZ.r * 0.6, { short: 'Campo de golf' });
       const ccKeys = ['countryclubsamborondon', 'guayaquilcountryclubsamborondon', 'countryclubnuevosamborondon', 'gccsamborondon', 'golfsamborondon', 'clubdegolfsamborondon'];
       // se llega por el parqueadero, frente a la casa club
-      { const c = CC.club.casa; let x0 = Infinity; for (let i = 0; i < c.length; i += 2) x0 = Math.min(x0, c[i]); pos(ccKeys, [x0 - 8, cz], [cx, cz]); }
+      { const c = CC.club.casa; let x0 = Infinity; for (let i = 0; i < c.length; i += 2) x0 = Math.min(x0, c[i]); pos(ccKeys, [x0 - 20, cz], [cx, cz]); }
       if (G.portada) pos(['portadacountry', 'portadacountryclub', 'entradacountryclub'], sp.portadacountry, [G.portada.x, G.portada.z]);
     }
 

@@ -13,7 +13,7 @@ import { rng, cen, pointIn, obx, frame, line, palm, tree, lamp } from './oeste.j
 
 export { CC };
 const TAU = Math.PI * 2;
-const STONE = '#b8a991', STONE2 = '#a39580', GLASS = '#5b7a8a', ROOF = '#34302c', ROOF2 = '#2a2724', MULL = '#2b2d2f';
+const STONE = '#b8a991', STONE2 = '#a39580', GLASS = '#5b7a8a', ROOF = '#4b4642', ROOF2 = '#3a3633', MULL = '#2b2d2f';
 const _c = new THREE.Color();
 
 // un polígono {o, h} pegado al suelo, con sus huecos
@@ -121,7 +121,11 @@ function pabellon(b, gl, ring, y, H, o = {}) {
   for (const su of [-1, 1]) for (let v = -f.D / 2 + step; v < f.D / 2; v += step) f.box(b, su * (f.L / 2 - ins + 0.05), v, y + zb, 0.16, H - zb, 0.14, MULL);
   // el techo en voladizo, un poco inclinado
   const ov = o.ov ?? 4, t = 0.7, tilt = o.tilt || 0, yr = y + H + t / 2;
-  b.addGeometry(PRIM.box, M(f.cx, yr + Math.abs(tilt) * (f.D / 2 + ov) * 0.5, f.cz, f.L + 2 * ov, t, f.D + 2 * ov, -f.a, tilt), o.techo || ROOF);
+  const lift = Math.abs(tilt) * (f.D / 2 + ov) * 0.5;
+  b.addGeometry(PRIM.box, M(f.cx, yr + lift, f.cz, f.L + 2 * ov, t, f.D + 2 * ov, -f.a, tilt), o.techo || ROOF);
+  // el canto del techo, más claro, y una banda de claraboyas a lo largo
+  b.addGeometry(PRIM.box, M(f.cx, yr + lift - 0.05, f.cz, f.L + 2 * ov + 0.3, t * 0.55, f.D + 2 * ov + 0.3, -f.a, tilt), '#77706a');
+  if (f.L > 14) b.addGeometry(PRIM.box, M(f.cx, yr + lift + t / 2 + 0.02, f.cz, f.L - 4, 0.12, Math.min(3, f.D * 0.15), -f.a, tilt), '#8fb3c4');
   // la cara de abajo del alero, de madera clara, con luces
   b.addGeometry(PRIM.box, M(f.cx, yr - t / 2 - 0.05 + Math.abs(tilt) * (f.D / 2 + ov) * 0.5, f.cz, f.L + 2 * ov - 0.4, 0.1, f.D + 2 * ov - 0.4, -f.a, tilt), '#b98f62');
   const nl = Math.max(2, Math.round(f.L / 6));
@@ -178,10 +182,13 @@ function canchas(b, p, col, lineCol, kind, ccw) {
       for (const s of [-1, 1]) { const [gu0, gv0] = U(ca + s * hl, cc - hw), [gu1, gv1] = U(ca + s * hl, cc + hw); const [x0, z0] = f.F(gu0, gv0), [x1, z1] = f.F(gu1, gv1); obx(b, (x0 + x1) / 2, y + 0.1, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0), 3, 0.1, Math.atan2(z1 - z0, x1 - x0), '#a9c3cf'); }
     }
   }
-  // la malla alrededor
+  // la malla alrededor: postes, el pasamanos de arriba y el zócalo (se ve a través)
   for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
-    const x1 = p[j], z1 = p[j + 1], x2 = p[i], z2 = p[i + 1], l = Math.hypot(x2 - x1, z2 - z1);
-    if (l > 1) obx(b, (x1 + x2) / 2, y + 0.1, (z1 + z2) / 2, l, 3.4, 0.06, Math.atan2(z2 - z1, x2 - x1), '#3d5a45');
+    const x1 = p[j], z1 = p[j + 1], x2 = p[i], z2 = p[i + 1], l = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1);
+    if (l < 1) continue;
+    for (let s = 0; s < l; s += 3.5) b.addGeometry(PRIM.cyl6, M(x1 + ((x2 - x1) * s) / l, y + 1.8, z1 + ((z2 - z1) * s) / l, 0.09, 3.6, 0.09), '#2f4a3a');
+    obx(b, (x1 + x2) / 2, y + 3.5, (z1 + z2) / 2, l, 0.08, 0.08, a, '#2f4a3a');
+    obx(b, (x1 + x2) / 2, y + 0.1, (z1 + z2) / 2, l, 0.35, 0.06, a, '#2f4a3a');
   }
   return f;
 }
