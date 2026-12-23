@@ -34,6 +34,14 @@ const toastState = (page) => page.evaluate(() => {
 
 // toca el nombre: en el teléfono, con el dedo en el borde izquierdo del nombre (la parte que queda sobre el joystick)
 async function touchName(page, size) {
+  // si otro aviso tapó el del lugar, lo vuelve a sacar (y lo deja abierto o cerrado como estaba)
+  const again = await page.evaluate(() => {
+    if (document.querySelector('#toast.show b.lugar')) return '';
+    const h = window.__gye.cityMap.hud, i = h.lastInfo, was = (window.__toasts || []).slice(-3).join(' | ');
+    if (i) { h.placeToast(i); h.toastTimer = 4; }
+    return was || 'sin aviso';
+  });
+  if (again) console.log(`  (${size.name}: el aviso del lugar se había reemplazado: ${again})`);
   if (!size.hasTouch) return page.click('#toast b.lugar');
   const r = await page.evaluate(() => { const b = document.querySelector('#toast b.lugar').getBoundingClientRect(); return { x: b.left + 10, y: b.top + b.height / 2 }; });
   await page.touchscreen.tap(r.x, r.y);
@@ -50,6 +58,8 @@ for (const size of sizes) {
     await page.click('#play');
     await page.waitForFunction(() => window.__gye && window.__gye.cityMap && window.__gye.cityMap.hud, null, { timeout: 60000 });
     await page.waitForTimeout(4000);
+    // anota los avisos que salen (otro aviso, p. ej. un mensaje del teléfono, reemplaza al del lugar)
+    await page.evaluate(() => { const h = window.__gye.cityMap.hud, t = h.toast.bind(h); window.__toasts = []; h.toast = (m, ...r) => { window.__toasts.push(String(m).replace(/<[^>]+>/g, ' ').slice(0, 90)); return t(m, ...r); }; });
     // vuelve a disparar el aviso del lugar donde está parado el personaje
     await page.evaluate(() => { const h = window.__gye.cityMap.hud; h.lastInfo = null; });
     await page.waitForFunction(() => document.querySelector('#toast.show b.lugar'), null, { timeout: 20000 });
