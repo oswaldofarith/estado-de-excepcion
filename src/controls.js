@@ -36,7 +36,7 @@ const PC = [
     [k('U', 'U', 'U'), 'combo: derecha, izquierda y gancho'],
     [k('U', 'I', 'I'), 'combo: puñete, patada baja y patada alta'],
     [k('I', 'I', 'I'), 'combo: patada baja, patada de frente y patada alta'],
-    ['Tumbar', 'tres golpes seguidos a la misma persona; el gancho, la patada alta y la de salto valen más'],
+    ['Tumbar', 'tres golpes seguidos a la misma persona; la patada con salto la tumba de una'],
   ]],
   ['🚗', 'Manejando', [
     [k('W') + ' ' + k('S'), 'acelerar · frenar y reversa'],
@@ -94,7 +94,7 @@ const TOUCH = [
     [t('Puñete') + ' ×3', 'combo: derecha, izquierda y gancho'],
     [t('Puñete') + ' ' + t('Patada') + ' ×2', 'combo: puñete, patada baja y patada alta'],
     [t('Patada') + ' ×3', 'combo: patada baja, patada de frente y patada alta'],
-    ['Tumbar', 'tres golpes seguidos a la misma persona; el gancho, la patada alta y la de salto valen más'],
+    ['Tumbar', 'tres golpes seguidos a la misma persona; la patada con salto la tumba de una'],
   ]],
   ['🚗', 'Manejando', [
     ['🕹️ Joystick', 'el carro va hacia donde apuntes'],

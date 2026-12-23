@@ -313,7 +313,7 @@ const K = {};
   const through = pose(hit, { fL: [0.8, 1.0, -0.1] });
   const ret = pose(cham, { fL: [0.3, 0.6, -0.13], hip: [-0.05, -0.06, 0.05] });
   K.kickFront = clip('kickFront', 0.62, [[0, READY], [0.13, cham, 's'], [0.235, hit, 'in'], [0.29, through, 'out'], [0.42, ret, 's'], [0.62, READY, 's']],
-    { hit: 0.23, reach: 1.18, height: 1.02, dmg: 2, push: 0.75, cancel: 0.34, skip: 0.05, who: 'mid' });
+    { hit: 0.23, reach: 1.18, height: 1.02, dmg: 1, push: 0.75, cancel: 0.34, skip: 0.05, who: 'mid' });
 }
 // ---- patada alta de derecha (circular, a la cabeza): el tronco se echa al otro lado para que la pierna suba
 {

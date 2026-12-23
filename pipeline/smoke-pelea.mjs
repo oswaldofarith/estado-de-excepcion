@@ -122,11 +122,23 @@ const press = (w, keys, gap = 0.12) => { for (const k of keys) { if (k === 'P') 
   one(); one(); one();
   ok(p.fi.st === 'ko', 'al tercer golpe seguido, cae');
 }
-{ // gancho y patada alta valen doble: patada de frente + cualquier otro
+{ // dos patadas no lo tumban todavía; la tercera cierra el combo de patadas
   const w = world(4), p = w.addPed(1.6, 0);
   w.fight.hold(p, 60, Math.PI); p.fi.brave = false;
-  press(w, 'KK'); w.secs(1.5);
-  ok(p.fi.st === 'ko', 'patada baja y patada de frente (1 + 2) ya lo tumban');
+  press(w, 'KK'); w.secs(0.5);
+  ok(p.fi.st !== 'ko' && p.fi.hp === 1, 'patada baja y patada de frente: le queda 1 de 3');
+}
+{
+  const w = world(5), p = w.addPed(1.6, 0);
+  w.fight.hold(p, 60, Math.PI); p.fi.brave = false;
+  press(w, 'KKK'); w.secs(1.5);
+  ok(w.fight.stats.combos === 1 && p.fi.st === 'ko', `K K K: patada baja, de frente y alta, y lo tumba (${w.flashes.join(' | ')})`);
+}
+{ // apretando rapidísimo (tres veces en dos décimas) no se pierde ningún golpe
+  const w = world(6), p = w.addPed(1.6, 0);
+  w.fight.hold(p, 60, Math.PI); p.fi.brave = false;
+  press(w, 'PKK', 0.06); w.secs(1.6);
+  ok(w.fight.stats.swings === 3 && w.fight.stats.combos === 1 && p.fi.st === 'ko', `P K K apretado de corrido: salen los tres (${w.fight.stats.swings}) y arma el combo`);
 }
 { // patada con salto
   const w = world(5), p = w.addPed(3.2, 0);

@@ -31,7 +31,7 @@ const _push = { x: 0, z: 0, hit: false };
 export class Fight {
   constructor({ player, traffic, police = null, carjack = null, sound = null, hud = null, world = null, input, gente, heightAt = () => 0, rnd = Math.random }) {
     Object.assign(this, { player, traffic, police, carjack, sound, hud, world, input, gente, heightAt, rnd });
-    this.pl = { chain: '', seq: [], grace: 0, move: null, t: 0, hit: false, fin: false, buf: null, ready: 0, hp: PLAYER_HP, calm: 0, st: null, stT: 0, kx: 0, kz: 0, tgt: null, guard: false, blockT: 0, face: null };
+    this.pl = { chain: '', seq: [], grace: 0, move: null, t: 0, hit: false, fin: false, buf: '', ready: 0, hp: PLAYER_HP, calm: 0, st: null, stT: 0, kx: 0, kz: 0, tgt: null, guard: false, blockT: 0, face: null };
     this.threat = null; // quien está peleando con el jugador y más cerca
     this.stats = { swings: 0, hits: 0, kos: 0, combos: 0, blocked: 0, hurt: 0, down: 0 };
     this.clips = FIGHT; // (las capturas de prueba leen de aquí los tiempos de cada golpe)
@@ -68,7 +68,8 @@ export class Fight {
       }
       return;
     }
-    if (key) pl.buf = key;
+    // hasta dos golpes en espera: quien aprieta tres veces de corrido arma el combo completo
+    if (key && pl.buf.length < 2) pl.buf += key;
     if (pl.move) {
       const c = FIGHT[pl.move];
       pl.t += dt;
@@ -91,12 +92,12 @@ export class Fight {
         P.fVx += fx * v; P.fVz += fz * v;
       }
       if (!pl.hit && pl.t >= c.hit) { pl.hit = true; this.strike(c); }
-      if (pl.buf && pl.t >= c.cancel) this.startMove(pl.buf);
+      if (pl.buf && pl.t >= c.cancel) this.startMove(pl.buf[0]);
       else if (pl.t >= c.dur) { pl.move = null; pl.tgt = null; pl.grace = 0.45; lay.play('ready', { fade: 0.18 }); pl.ready = 1.3; }
       return;
     }
     if (pl.grace > 0) { pl.grace -= dt; if (pl.grace <= 0) { pl.chain = ''; pl.seq.length = 0; } }
-    if (pl.buf) { this.startMove(pl.buf); P.fLock = 0; P.fBusy = true; return; }
+    if (pl.buf) { this.startMove(pl.buf[0]); P.fLock = 0; P.fBusy = true; return; }
     const th = this.threat;
     if (inp.guard) {
       // cubrirse: camina despacio, de frente a quien le está pegando
@@ -121,7 +122,7 @@ export class Fight {
   }
   resetPlayer() {
     const pl = this.pl;
-    pl.chain = ''; pl.seq.length = 0; pl.grace = 0; pl.move = null; pl.buf = null; pl.ready = 0; pl.st = null; pl.stT = 0;
+    pl.chain = ''; pl.seq.length = 0; pl.grace = 0; pl.move = null; pl.buf = ''; pl.ready = 0; pl.st = null; pl.stT = 0;
     pl.kx = pl.kz = 0; pl.tgt = null; pl.guard = false; pl.blockT = 0; pl.face = null;
   }
   // ¿está en medio de un golpe, tumbado o cubriéndose? (main.js: no abre el teléfono a medio golpe, etc.)
@@ -129,7 +130,7 @@ export class Fight {
 
   startMove(key) {
     const P = this.player, pl = this.pl, lay = P.fightLayer(), S = P.mesh.scale.x;
-    pl.buf = null;
+    pl.buf = pl.buf.slice(1);
     const jumping = P.jumping();
     const chained = pl.move != null;
     let name;
@@ -225,7 +226,8 @@ export class Fight {
     fi.vx = ux * v; fi.vz = uz * v;
     if (ko) { fi.st = 'ko'; fi.hp = 0; fi.t = 3.6 + this.rnd() * 1.6; fi.lay.play('fall', { fade: 0.06 }); }
     else { const r = c.who === 'hi' ? 'hitHigh' : 'hitMid'; fi.st = 'hit'; fi.t = FIGHT[r].dur * 0.9; fi.lay.play(r, { fade: 0.05 }); }
-    if (this.police) this.police.crime(1, 'Golpeaste a alguien frente a la policía', p.pos.x, p.pos.z);
+    // (la alerta sube por cada persona que tumbas a la vista de la policía, no por cada golpe)
+    if (ko && this.police) this.police.crime(1, 'Tumbaste a alguien frente a la policía', p.pos.x, p.pos.z);
     return ko;
   }
   // se aleja del jugador por su misma vereda (traffic.js le apura el paso mientras dure)
@@ -324,7 +326,7 @@ export class Fight {
     if (v.mood !== 'report') v.mood = 'flee';
     if (ko) { v.down = 3.2; v.st = 'down'; v.t = 0; v.heading = Math.atan2(-uz, -ux); v.fhp = HP; }
     else if (v.st === 'protest') { v.st = 'run'; v.t = 0; }
-    if (this.police) this.police.crime(1, 'Golpeaste a alguien frente a la policía', v.pos.x, v.pos.z);
+    if (ko && this.police) this.police.crime(1, 'Tumbaste a alguien frente a la policía', v.pos.x, v.pos.z);
     return ko;
   }
   hitCop(o, c, fin, ux, uz) {
@@ -357,7 +359,7 @@ export class Fight {
     }
     pl.hp -= c.dmg;
     this.stats.hurt++;
-    pl.move = null; pl.chain = ''; pl.seq.length = 0; pl.buf = null; pl.tgt = null; pl.grace = 0; pl.guard = false; pl.blockT = 0;
+    pl.move = null; pl.chain = ''; pl.seq.length = 0; pl.buf = ''; pl.tgt = null; pl.grace = 0; pl.guard = false; pl.blockT = 0;
     pl.face = Math.atan2(-uz, -ux);
     this.sfx('hit', c);
     if (pl.hp <= 0) {
