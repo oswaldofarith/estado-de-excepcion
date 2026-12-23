@@ -154,6 +154,6 @@ export function fachadas(b, F, low) {
     const nx = (-(bz - az) / W) * sg, nz = ((bx - ax) / W) * sg;
     fachada(b, ax, az, bx, bz, nx, nz, Math.abs(Ds), h, fm, low);
     // las plantas del patio de adelante (Oswaldo: en Ciudad Celeste las casas suelen tenerlas)
-    patioFrente(b, ax, az, bx, bz, nx, nz, { huecos: [[W * 0.3, W * 0.5]], v0: -2.4, v1: -0.4 }, low);
+    patioFrente(b, ax, az, bx, bz, nx, nz, { huecos: [[W * 0.3, W * 0.5]], v0: -1.9, v1: -0.3 }, low);
   }
 }
