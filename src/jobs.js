@@ -23,6 +23,9 @@ const escapeHTML = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 
+// dónde termina el aviso del celular (hud.js lo deja en --aviso-fin del body); '' si no hay aviso a la vista
+const avisoFin = () => { const st = document.body && document.body.style; return st && st.getPropertyValue ? st.getPropertyValue('--aviso-fin') : ''; };
+
 export class Jobs {
   constructor(scene, world, traffic, landmarks, wallet, damage) {
     this.scene = scene; this.world = world; this.traffic = traffic; this.lm = landmarks; this.wallet = wallet; this.damage = damage;
@@ -361,7 +364,7 @@ export class Jobs {
     this.panel.classList.toggle('hidden', !on);
     document.body.classList.toggle('job-on', on);
     // el aviso del celular (hud.js) avisa dónde termina con --aviso-fin: si cambió, se reacomoda en este cuadro
-    const fin = document.body.style.getPropertyValue('--aviso-fin');
+    const fin = avisoFin();
     if (this.pt % 8 && fin === this.lastFin) return;
     this.lastFin = fin;
     this.placeTouch(this.touch(), on);
@@ -391,7 +394,7 @@ export class Jobs {
       return;
     }
     let y = place.getBoundingClientRect().bottom + 8;
-    const fin = parseFloat(document.body.style.getPropertyValue('--aviso-fin'));
+    const fin = parseFloat(avisoFin());
     if (fin > y) y = fin;
     if (on) { this.panel.style.top = Math.round(y) + 'px'; y = this.panel.getBoundingClientRect().bottom + 8; }
     // el panel de la misión (missions.js) va en el mismo lugar

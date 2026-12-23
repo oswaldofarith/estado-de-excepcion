@@ -99,6 +99,7 @@ export class HUD {
   placeAviso() {
     if (!this.slotEl || !document.body.classList.contains('touch')) return;
     const st = document.body.style;
+    if (!st || !st.setProperty || !this.slotEl.getBoundingClientRect) return;
     if (!this.toastEl.classList.contains('show')) {
       if (this.avisoOn) { this.avisoOn = false; st.removeProperty('--aviso-fin'); }
       return;
