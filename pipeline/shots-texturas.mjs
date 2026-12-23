@@ -104,6 +104,33 @@ for (const size of sizes) {
     await ctx.close();
   }
 }
+// AB=1: mide los cuadros por segundo con la textura nueva y sin ella (?superficies=no) en la misma máquina,
+// alternando, para saber cuánto cuesta (por software cuesta mucho más que en una tarjeta de video de verdad)
+if (process.env.AB) {
+  const ab = [];
+  for (const size of sizes) {
+    for (const key of ['centro-dia', 'golf', 'kennedy-dia']) {
+      const spot = spots.find((s) => s.key === key);
+      const row = { size: size.name, key, con: [], sin: [] };
+      for (const variant of ['sin', 'con', 'sin', 'con']) {
+        const ctx = await browser.newContext(size);
+        const page = await ctx.newPage();
+        try {
+          await page.goto(`${base}?${spot.q}&${size.q}${variant === 'sin' ? '&superficies=no' : ''}`, { waitUntil: 'load' });
+          await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+          await page.click('#play');
+          await page.waitForTimeout(9000);
+          await page.evaluate(() => { const d = window.__gye.daynight; d.update = () => d.apply(); });
+          row[variant].push(await page.evaluate(() => new Promise((res) => { let n = 0; const t = performance.now(); const f = () => { n++; if (performance.now() - t > 8000) res(Math.round((n * 100000) / (performance.now() - t)) / 100); else requestAnimationFrame(f); }; requestAnimationFrame(f); })));
+        } catch (e) { row.error = String(e); }
+        await ctx.close();
+      }
+      console.log(JSON.stringify(row));
+      ab.push(row);
+    }
+  }
+  fs.writeFileSync(`${out}/ab-${which || 'todo'}.json`, JSON.stringify(ab, null, 2));
+}
 await browser.close();
 fs.writeFileSync(`${out}/resumen-${which || 'todo'}.json`, JSON.stringify(report, null, 2));
 if (!process.env.ANTES && report.some((r) => r.failed || r.errors.length)) { console.error('hubo errores'); process.exit(1); }

@@ -13,7 +13,7 @@ import { Forest } from './trees.js';
 import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
-import { makeWaterMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
+import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
 import { patchSurface, setSurfaceOrigin } from './superficies.js';
 
 const DATA = './data/';
@@ -32,6 +32,8 @@ const RIVER_RE = /^R[ií]o (Guayas|Daule)\b/i;
 // ríos de llanura, turbios y con lechuguines que bajan con la corriente (el Babahoyo no tiene malecón aquí: va como estero)
 const MUDDY_RE = /^R[ií]o (Guayas|Daule|Babahoyo)\b/i;
 const LAKE_RE = /Lago|Laguna|Piscina/i; // lagos con nombre: agua quieta, sin manglar
+const POOL_RE = /piscina|pool|nataci[oó]n|fuente/i; // piscinas y fuentes: agua clara sobre baldosa (water.js makePoolMaterial)
+const POOL_RIM = new THREE.Color('#d8d2c2');
 // color del agua: los ríos turbios (café con leche), los esteros verde oliva turbio; en lagunas y piscinas es tinte sobre el azul
 const TINT = { river: new THREE.Color('#957d55'), estero: new THREE.Color('#6b7149'), pond: new THREE.Color('#e6eeee') };
 // el bosque de manglar de un chunk: 16×16 celdas de 12,5 m (máscara en base64); en cada celda marcada un mangle
@@ -284,6 +286,7 @@ export class World {
     const railC = new THREE.Color('#ece9e2');
     const foam = new ShoreBuilder();
     const rough = [], turb = [], driftPolys = [];
+    const pools = new Builder();
     this.riverEdge = [];
     this.riverSegs = new Map();
     this.waterBoxes = [];
@@ -315,7 +318,22 @@ export class World {
       const v0 = b.count;
       const muddy = !!w.n && MUDDY_RE.test(w.n);
       if (muddy) driftPolys.push({ p: w.p });
-      addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, muddy ? TINT.river : estero ? TINT.estero : TINT.pond);
+      // piscinas (con nombre de piscina, o agua chica sin nombre): van aparte, con fondo de baldosa y borde de concreto
+      const pool = pond && !muddy && !estero && (w.n ? POOL_RE.test(w.n) : Math.abs(ar / 2) < 700);
+      if (pool) {
+        // las baldosas siguen el lado más largo de la piscina
+        let bl = 0, ux = 1, uz = 0;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n, dx = w.p[j * 2] - w.p[i * 2], dz = w.p[j * 2 + 1] - w.p[i * 2 + 1], l = Math.hypot(dx, dz);
+          if (l > bl) { bl = l; ux = dx / l; uz = dz / l; }
+        }
+        const p0 = pools.count;
+        addFlatPolygon(pools, w.p, 0.055, TINT.pond);
+        for (let k = p0; k < pools.count; k++) {
+          const dx = pools.pos[k * 3] - w.p[0], dz = pools.pos[k * 3 + 2] - w.p[1];
+          pools.uv[k * 2] = dx * ux + dz * uz; pools.uv[k * 2 + 1] = dz * ux - dx * uz;
+        }
+      } else addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, muddy ? TINT.river : estero ? TINT.estero : TINT.pond);
       // oleaje: el río picado, el estero manso, las lagunas casi quietas
       const r = big ? 1 : muddy ? 0.8 : estero ? (pond ? 0.45 : 0.6) : 0.3;
       // turbio: ríos y esteros; lagos con nombre y piscinas quedan azules
@@ -378,6 +396,14 @@ export class World {
             } else if (estero) {
               mangroveAlong(this.mangroveList(), x1, z1, x2, z2, inx, inz, natural);
               if (!pond || natural) foam.add(x1, z1, x2, z2, nA, nB, natural ? 5 : 3.5, natural ? 1 : 0.6, 0.25);
+            } else if (pool) {
+              // borde de concreto alrededor de la piscina
+              const i0 = rail.vert(x1, 0.075, z1, 0, 1, 0, POOL_RIM), i1 = rail.vert(x2, 0.075, z2, 0, 1, 0, POOL_RIM);
+              const i2 = rail.vert(x2 - nB[0] * 0.45, 0.075, z2 - nB[1] * 0.45, 0, 1, 0, POOL_RIM), i3 = rail.vert(x1 - nA[0] * 0.45, 0.075, z1 - nA[1] * 0.45, 0, 1, 0, POOL_RIM);
+              rail.quad(i0, i1, i2, i3); rail.quad(i3, i2, i1, i0);
+            } else {
+              // lagos y lagunas: agua baja y algo turbia pegada a la orilla, para que no corte en seco contra la tierra
+              foam.add(x1, z1, x2, z2, nA, nB, 2.6, 0.5, 0.12);
             }
           }
         }
@@ -389,6 +415,13 @@ export class World {
     const mesh = new THREE.Mesh(geo, this.mat.water);
     mesh.receiveShadow = true;
     this.scene.add(mesh);
+    if (!pools.empty) {
+      const pm = new THREE.Mesh(pools.build(), (this.mat.pool = makePoolMaterial()));
+      pm.receiveShadow = true;
+      pm.matrixAutoUpdate = false;
+      this.scene.add(pm);
+      this.poolMesh = pm;
+    }
     if (!rail.empty) this.scene.add(new THREE.Mesh(rail.build(), this.mat.flat));
     this.waterMesh = mesh;
     const foamMesh = foam.build();
@@ -517,7 +550,7 @@ export class World {
   }
 
   update(px, pz) {
-    setSurfaceOrigin(px, pz);
+    setSurfaceOrigin(px, pz, this.facadeQ | 0);
     const C = this.C;
     const R = this.radius;
     const want = new Set();

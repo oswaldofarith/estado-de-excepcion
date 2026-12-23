@@ -46,6 +46,7 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           sleep 3
           export SOLO=$(printf '%s' "$MSG" | sed -n 's/.*\[solo:\([^]]*\)\].*/\1/p' | head -1)
+          case "$MSG" in *"[ab]"*) export AB=1;; esac
           cp prueba/pipeline/shots-texturas.mjs pipeline/shots-texturas.mjs
           BASE=http://localhost:4173/ node pipeline/shots-texturas.mjs capturas "${{ matrix.size }}"
       - name: Guardar las capturas

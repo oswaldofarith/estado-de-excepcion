@@ -104,9 +104,9 @@ function cracks() {
       if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
     }
     const e = f2 - f1; // 0 en el borde entre dos celdas
-    const line = 1 - Math.min(1, Math.max(0, (e - 0.003) / 0.011));
+    const line = 1 - Math.min(1, Math.max(0, (e - 0.0015) / 0.006));
     // las grietas se cortan a trechos
-    const on = Math.min(1, Math.max(0, (gap[i] - gm + 0.12) / 0.2));
+    const on = Math.min(1, Math.max(0, (gap[i] - gm - 0.02) / 0.2));
     out[i] = line * on;
   }
   return out;
@@ -126,7 +126,7 @@ function noiseTexture() {
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  t.anisotropy = 4;
+  t.anisotropy = _q >= 2 ? 4 : _q === 0 ? 1 : 2;
   t.colorSpace = THREE.NoColorSpace;
   t.needsUpdate = true;
   _tex = t;
@@ -135,10 +135,20 @@ function noiseTexture() {
 
 // uniformes compartidos: la textura y el origen cercano a la cámara (múltiplo de 64 m), para que las coordenadas
 // que se interpolan sean pequeñas y no pierdan precisión lejos del centro del mapa
-export const SURF = { uGyeSurf: { value: null }, uGyeSO: { value: new THREE.Vector2() } };
-export function setSurfaceOrigin(x, z) {
+export const SURF = { uGyeSurf: { value: null }, uGyeSO: { value: new THREE.Vector2() }, uGyeSQ: { value: 1 } };
+let _q = -1;
+// cada cuadro (world.update): el origen sigue al jugador; q es la calidad (0 baja, 1 media, 2 alta): en baja se
+// ahorra la lectura del tono grande y el filtro anisotrópico
+export function setSurfaceOrigin(x, z, q = 1) {
   SURF.uGyeSO.value.set(Math.floor(x / PERIOD) * PERIOD, Math.floor(z / PERIOD) * PERIOD);
+  if (q !== _q) {
+    _q = q;
+    SURF.uGyeSQ.value = q > 0 ? 1 : 0;
+    if (_tex) { _tex.anisotropy = q >= 2 ? 4 : q === 1 ? 2 : 1; _tex.needsUpdate = true; }
+  }
 }
+// solo para medir en las pruebas: ?superficies=no deja los colores lisos de antes
+const OFF = typeof location !== 'undefined' && /[?&]superficies=no\b/.test(location.search);
 
 const VERT_PARS = /* glsl */ `
 uniform vec2 uGyeSO;
@@ -157,15 +167,16 @@ const VERT = /* glsl */ `#include <project_vertex>
 }`;
 const FRAG_PARS = /* glsl */ `
 uniform sampler2D uGyeSurf;
+uniform float uGyeSQ;
 varying vec2 vGyeS;
 varying vec3 vGyeTU;
 `;
 // tres lecturas: manchas medianas (16 m), tono grande (64 m, girada para que no coincida) y grano fino (2 m)
 const SAMPLE = /* glsl */ `
   vec4 gA = texture2D(uGyeSurf, vGyeS * 0.0625);
-  vec4 gB = texture2D(uGyeSurf, vGyeS.yx * 0.015625 + vec2(0.37, 0.11));
   vec4 gC = texture2D(uGyeSurf, vGyeS * 0.5);
-  float gMacro = gB.g - 0.5, gMed = gA.g - 0.5;
+  float gMacro = 0.0, gMed = gA.g - 0.5;
+  if (uGyeSQ > 0.5) gMacro = texture2D(uGyeSurf, vGyeS.yx * 0.015625 + vec2(0.37, 0.11)).g - 0.5;
 `;
 // asfalto: grano, manchas, zonas gastadas (más claras y pardas) y nuevas (más oscuras), grietas en lo gastado
 const FRAG_ROAD = /* glsl */ `#include <color_fragment>
@@ -175,8 +186,8 @@ ${SAMPLE}
   float worn = clamp(0.5 + 1.7 * (gMacro + 0.6 * gMed), 0.0, 1.0);
   vec3 c = diffuseColor.rgb * tone;
   c = mix(c * vec3(0.90, 0.92, 0.97), c * vec3(1.13, 1.09, 1.0), worn);
-  float crack = gA.a * smoothstep(0.0, 0.16, gMacro + 0.5 * gMed);
-  c *= 1.0 - 0.5 * crack;
+  float crack = gA.a * smoothstep(0.02, 0.2, gMacro + 0.6 * gMed);
+  c *= 1.0 - 0.36 * crack;
   diffuseColor.rgb = c;
 }`;
 // lo plano: solo lo que mira hacia arriba (pisos); el verde es césped, lo demás concreto o tierra;
@@ -188,7 +199,7 @@ ${SAMPLE}
   vec3 c0 = diffuseColor.rgb;
   float green = smoothstep(0.10, 0.32, (c0.g - max(c0.r, c0.b)) / max(c0.g, 0.001));
   // concreto, baldosa, tierra
-  vec3 cm = c0 * (1.0 + 0.17 * gMacro + 0.17 * gMed + 0.15 * (gC.r - 0.5) + 0.10 * (gC.g - 0.5));
+  vec3 cm = c0 * (1.0 + 0.19 * gMacro + 0.13 * gMed + 0.15 * (gC.r - 0.5) + 0.10 * (gC.g - 0.5));
   // humedad y mugre en lo que quedó oscuro
   cm = mix(cm, cm * vec3(0.93, 0.95, 0.94), smoothstep(0.02, 0.2, -gMed - 0.5 * gMacro));
   float slab = step(7.5, vGyeTU.x);
@@ -209,7 +220,7 @@ ${SAMPLE}
 const BASE_KEY = THREE.Material.prototype.customProgramCacheKey;
 // kind: 'road' (asfalto) o 'flat' (pisos, aceras, tierra y césped)
 export function patchSurface(m, kind = 'flat') {
-  if (!m || m.__gyeSurf) return m;
+  if (!m || m.__gyeSurf || OFF) return m;
   m.__gyeSurf = true;
   const prev = m.onBeforeCompile;
   const prevKey = m.customProgramCacheKey !== BASE_KEY ? m.customProgramCacheKey.bind(m) : () => prev.toString();
@@ -219,10 +230,11 @@ export function patchSurface(m, kind = 'flat') {
     SURF.uGyeSurf.value = noiseTexture();
     sh.uniforms.uGyeSurf = SURF.uGyeSurf;
     sh.uniforms.uGyeSO = SURF.uGyeSO;
+    sh.uniforms.uGyeSQ = SURF.uGyeSQ;
     sh.vertexShader = VERT_PARS + sh.vertexShader.replace('#include <project_vertex>', VERT);
     sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace('#include <color_fragment>', kind === 'road' ? FRAG_ROAD : FRAG_FLAT);
   };
-  m.customProgramCacheKey = () => prevKey() + '|gye-surf-1-' + kind;
+  m.customProgramCacheKey = () => prevKey() + '|gye-surf-2-' + kind;
   m.needsUpdate = true;
   return m;
 }
