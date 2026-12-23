@@ -34,10 +34,9 @@ const save = (name, urls) => urls.forEach((u, i) => fs.writeFileSync(`${out}/${n
 {
   const { ctx, page, errors } = await open('pc', 'en=seminario&hora=10.5');
   for (const [name, low] of [['muestrario-alta', false], ['muestrario-baja', true]]) {
-    await page.evaluate((low) => window.__gye.setView(low), low);
-    await page.waitForTimeout(2500);
-    const shots = await page.evaluate(() => {
+    const shots = await page.evaluate((low) => {
       const g = window.__gye, P = g.player.pos, y = (P.y ?? 0);
+      g.gente.k = low ? 0.64 : 1; // el tamaño de la gente de cada vista (el jugador empieza en el carro: no hay vista baja)
       for (const v of [...g.traffic.vehicles]) g.traffic.removeVehicle(v);
       const x0 = P.x + 6, z0 = P.z + 3;
       const vs = g.barrio.muestrario(x0, z0, y);
@@ -47,20 +46,20 @@ const save = (name, urls) => urls.forEach((u, i) => fs.writeFileSync(`${out}/${n
         cam.position.set(cx, y + cy, cz); cam.lookAt(lx, y + ly, lz); cam.fov = fov; cam.updateProjectionMatrix();
         g.renderer.render(g.scene, cam); o.push(g.renderer.domElement.toDataURL('image/jpeg', 0.9));
       };
-      const xm = x0 + 2.5 * 4.6;
-      view(xm, 4.5, z0 + 17, xm, 1.0, z0, 50); // la fila entera
-      view(x0 + 1.2, 1.8, z0 + 6, x0 + 1.2, 1.2, z0, 45); // frutas, de lado
-      view(x0 + 4.6 + 1, 1.8, z0 + 6, x0 + 4.6 + 1, 1.2, z0, 45); // helados
-      view(x0 + 13.8 - 2.5, 1.9, z0 + 2.2, x0 + 13.8 + 0.3, 1.25, z0, 45); // raspados, desde atrás: las manos en el manubrio
-      view(x0 + 23 + 4, 1.9, z0 + 1, x0 + 23 + 0.2, 1.2, z0, 45); // puesto, de frente
+      const xm = x0 + 2.5 * 6, sc = g.gente.k / 0.64;
+      view(xm, 5 * sc, z0 + 20, xm, 1.0, z0, 50); // la fila entera
+      view(x0 + 1.2 * sc, 1.8 * sc, z0 + 6 * sc, x0 + 1.2 * sc, 1.2 * sc, z0, 45); // frutas, de lado
+      view(x0 + 6 + sc, 1.8 * sc, z0 + 6 * sc, x0 + 6 + sc, 1.2 * sc, z0, 45); // helados
+      view(x0 + 18 - 2.5 * sc, 1.9 * sc, z0 + 2.2 * sc, x0 + 18 + 0.3 * sc, 1.25 * sc, z0, 45); // raspados, desde atrás: las manos en el manubrio
+      view(x0 + 30 + 4 * sc, 1.9 * sc, z0 + sc, x0 + 30 + 0.2 * sc, 1.2 * sc, z0, 45); // puesto, de frente
       const r = g.renderer.info.render;
       return { o, n: g.barrio.people, calls: r.calls, tri: r.triangles };
-    });
+    }, low);
     save(name, shots.o);
     report.push({ spot: name, people: shots.n, calls: shots.calls, triangles: shots.tri, errors: [...errors] });
     console.log(JSON.stringify(report.at(-1)));
   }
-  await page.evaluate(() => { window.__gye.barrio.muestrario(); window.__gye.setView(false); });
+  await page.evaluate(() => window.__gye.barrio.muestrario());
   await ctx.close();
 }
 

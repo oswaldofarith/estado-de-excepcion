@@ -18,7 +18,7 @@ import { tallAllowed } from './skyline.js';
 import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js';
 import { heightAt } from './terrain.js';
 import { NIGHT } from './fx.js';
-import { footScaled, footDepth, gente } from './gente.js';
+import { footScaled, footDepth, gente, LOW } from './gente.js';
 import { Crowd, randomLook, stepWalk } from './crowd.js';
 
 export const hash = (x, z, k = 0) => Math.abs(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453) % 1;
@@ -713,6 +713,7 @@ const S = 1.45; // las personas se dibujan más grandes para leerse desde la cá
 // En la vista baja se encogen a su tamaño real (gente.k): el de la carretilla se escala alrededor de sus manos,
 // que así quedan en el manubrio; los demás, alrededor de sus pies. La carretilla y el puesto no cambian.
 const HANDS = 0.82;
+const PUSH_BACK = 0.3; // dónde se para quien empuja (crowd.js, gesto 'push'): sus manos llegan al manubrio, x ≈ 0.82
 export function tinted(b, tint, geo, m, color, t) { const s = b.count; b.addGeometry(geo, m, color); for (let i = s; i < b.count; i++) tint[i] = t; }
 export function person(b, tint, opts = {}) {
   const P = (x, y, z, sx, sy, sz) => M(x * S, y * S, z * S, sx * S, sy * S, sz * S);
@@ -1080,7 +1081,8 @@ export class Barrio {
     for (const v of want) if (!v.h) { v.h = this.hire(v); if (v.h) this.staff.add(v); }
     // escribe las instancias: la carretilla con un leve vaivén y su dueño animado detrás
     const counts = new Array(KINDS.length).fill(0);
-    const k = gente.k;
+    // la carretilla crece con su dueño (desde arriba la gente se dibuja más grande; en la vista baja, tamaño real)
+    const k = gente.k, sc = Math.max(1, k / LOW);
     const put = (v, walking) => {
       if (!v.h) return;
       const ki = this.kindIdx[v.kind], K = KINDS[ki], m = this.meshes[ki];
@@ -1090,14 +1092,14 @@ export class Barrio {
       const bob = walking ? Math.abs(Math.sin(this.t * 5.5 + v.ph)) * 0.012 : 0;
       const ry = v.ry + (walking ? 0 : Math.sin(this.t * 0.6 + v.ph) * 0.05);
       this._e.set(0, ry, 0);
-      this._m.compose(this._p.set(v.x, v.y + bob, v.z), this._q.setFromEuler(this._e), this._s.set(1, 1, 1));
+      this._m.compose(this._p.set(v.x, v.y + bob, v.z), this._q.setFromEuler(this._e), this._s.set(sc, sc, sc));
       m.setMatrixAt(n, this._m);
       const g = m.geometry;
       _col.set(v.shirt); g.attributes.aShirt.setXYZ(n, _col.r, _col.g, _col.b);
       _col.set(v.skin); g.attributes.aSkin.setXYZ(n, _col.r, _col.g, _col.b);
       _col.set(v.umb); g.attributes.aUmb.setXYZ(n, _col.r, _col.g, _col.b);
-      // quien empuja se para de modo que sus manos queden en el manubrio, sea cual sea el tamaño de la gente
-      const back = K.push ? HANDS * (1 - k) : 0, c = Math.cos(ry), sn = Math.sin(ry);
+      // quien empuja se para un poco atrás, con las manos en el manubrio
+      const back = K.push ? PUSH_BACK * sc : 0, c = Math.cos(ry), sn = Math.sin(ry);
       if (walking) stepWalk(v, v.speed, this.dt);
       else v.swing = v.bob = 0;
       cr.pose(v.h, v.x + c * back, v.y, v.z - sn * back, -ry, v.swing, v.bob);
@@ -1137,7 +1139,7 @@ export class Barrio {
 
   // un vendedor de cada tipo en fila, quietos, para las capturas de prueba; muestrario() sin nada los quita
   muestrario(x, z, y) {
-    this.extra = x == null ? [] : KINDS.map((K, i) => ({ kind: K.key, x: x + i * 4.6, z, y, ry: -0.35, ph: i, seed: (i + 1) / 9,
+    this.extra = x == null ? [] : KINDS.map((K, i) => ({ kind: K.key, x: x + i * 6, z, y, ry: -0.35, ph: i, seed: (i + 1) / 9,
       shirt: SHIRTS[i * 3 % SHIRTS.length], skin: SKINS[i % SKINS.length], umb: UMB[i % UMB.length] }));
     return this.extra;
   }
