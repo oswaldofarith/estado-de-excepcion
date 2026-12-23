@@ -50,9 +50,15 @@ function limb(b, a, c, r0, r1, col, seg = 6) {
 function blob(b, x, y, z, sx, sy, sz, col, hi, ry = 0) {
   b.addGeometry(hi ? PRIM.sphere : PRIM.ico, M(x, y, z, sx, sy, sz, ry), col);
 }
-// alfombra de flores caídas bajo el árbol (guayacán, flamboyán)
+// flores caídas bajo el árbol (guayacán, flamboyán): sueltas y dispersas, con el piso a la vista entre ellas
+// (antes era un disco liso del color de la copa, que de lejos parecía una sombra de color)
 function petals(b, r, col) {
-  b.addGeometry(PRIM.cyl12, M(0, 0.1, 0, r * 2, 0.02, r * 2), col);
+  const c = new THREE.Color(col), shade = '#' + c.clone().multiplyScalar(0.82).getHexString();
+  for (let k = 0; k < 34; k++) {
+    const u = hash2(k * 3.1 + r, k * 1.7), v = hash2(k * 0.7, k * 5.3 + r), w = hash2(k * 9.1, r - k);
+    const d = Math.sqrt(u) * r * 0.95, a = v * Math.PI * 2;
+    b.addGeometry(PRIM.box, M(Math.cos(a) * d, 0.07, Math.sin(a) * d, 0.3 + w * 0.3, 0.02, 0.22 + u * 0.16, w * 6.28), k % 3 ? shade : col);
+  }
 }
 // hoja de palma: tramo que sube y tramo que cuelga, hacia el ángulo a
 function frond(b, y, a, r1, l1, r2, l2, col, hi) {
@@ -470,6 +476,17 @@ function pip(p, x, z) {
   return inside;
 }
 
+// sombra suave redonda: más oscura cerca del tronco, se desvanece hacia el borde de la copa
+function aoTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.78)');
+  gr.addColorStop(0.8, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // ---------------------------------------------------------------- el bosque de la ciudad
 const MED_H = 0.24;
 const _mat4 = new THREE.Matrix4(), _pos = new THREE.Vector3(), _quat = new THREE.Quaternion(), _scl = new THREE.Vector3(), _eul = new THREE.Euler();
@@ -489,6 +506,16 @@ export class Forest {
     this.mat = mat; this.depth = depth;
     this.geo = MODELS.map((m) => ({ hi: buildGeo(m, true), lo: buildGeo(m, false) }));
     this.sets = this.geo.map((g) => ({ near: this.makeIM(g.hi, 64, true), far: this.makeIM(g.lo, 128, false) }));
+    // sombra suave bajo cada copa cercana: lo que la copa le quita de cielo al piso. Se ve aunque el sol
+    // esté bajo, el cielo nublado o las sombras apagadas en el celular (look.js ajusta su fuerza)
+    this.aoR = MODELS.map((m, k) => {
+      const p = this.geo[k].hi.attributes.position; let r = 0;
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > m.h0) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)));
+      return r * (/palma|adonidia/.test(m.key) ? 0.5 : 0.85);
+    });
+    this.aoMat = new THREE.MeshBasicMaterial({ color: 0x0b140d, map: aoTexture(), transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    this.aoGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+    this.ao = this.makeAO(256);
     this.chunks = new Map(); // chunk -> { sp: Uint8Array, m: Float32Array(n*16), c: Float32Array(n*3) }
     this.dirty = false;
     this.cx = 1e9; this.cz = 1e9;
@@ -513,6 +540,15 @@ export class Forest {
     im.castShadow = near;
     im.customDepthMaterial = this.depth;
     im.matrixAutoUpdate = false;
+    im.userData.cap = cap;
+    this.scene.add(im);
+    return im;
+  }
+
+  makeAO(cap) {
+    const im = new THREE.InstancedMesh(this.aoGeo, this.aoMat, cap);
+    im.count = 0; im.frustumCulled = false; im.matrixAutoUpdate = false; im.renderOrder = 1;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     im.userData.cap = cap;
     this.scene.add(im);
     return im;
@@ -699,6 +735,13 @@ export class Forest {
     }
     const ims = this.sets.map((set, k) => ({ near: this.grow(set, 'near', nearC[k]), far: this.grow(set, 'far', farC[k]) }));
     const ni = new Array(N).fill(0), fi = new Array(N).fill(0);
+    const nAll = nearC.reduce((a, b) => a + b, 0);
+    if (nAll > this.ao.userData.cap) {
+      let cap = this.ao.userData.cap; while (cap < nAll) cap *= 2;
+      this.scene.remove(this.ao); this.ao.dispose(); this.ao = this.makeAO(cap);
+    }
+    const aoA = this.ao.instanceMatrix.array;
+    let ai = 0;
     let q = 0;
     for (const e of this.chunks.values()) {
       const flags = isNear[q++];
@@ -708,8 +751,15 @@ export class Forest {
         const j = flags[i] ? ni[k]++ : fi[k]++;
         im.instanceMatrix.array.set(e.m.subarray(i * 16, i * 16 + 16), j * 16);
         im.instanceColor.array.set(e.c.subarray(i * 3, i * 3 + 3), j * 3);
+        if (flags[i]) {
+          const o = i * 16, sc = Math.hypot(e.m[o], e.m[o + 1], e.m[o + 2]) * this.aoR[k], t = ai++ * 16;
+          aoA.fill(0, t, t + 16);
+          aoA[t] = sc; aoA[t + 5] = 1; aoA[t + 10] = sc; aoA[t + 15] = 1;
+          aoA[t + 12] = e.m[o + 12]; aoA[t + 13] = e.m[o + 13] + 0.05; aoA[t + 14] = e.m[o + 14];
+        }
       }
     }
+    this.ao.count = ai; this.ao.visible = ai > 0; this.ao.instanceMatrix.needsUpdate = true;
     for (let k = 0; k < N; k++) for (const [im, n] of [[ims[k].near, ni[k]], [ims[k].far, fi[k]]]) {
       im.count = n;
       im.visible = n > 0;

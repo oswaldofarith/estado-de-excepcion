@@ -17,13 +17,12 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // segunda vuelta: atardecer y amanecer con el piso más claro
-  { key: 'norte-tarde', q: 'en=-1854,-697&hora=18.1&lluvia=no&cielo=medio&vista=baja', tel: true },
-  { key: 'centro-tarde', q: 'en=seminario&hora=17.7&lluvia=no&cielo=medio&vista=baja' },
-  { key: 'centro-oscurece', q: 'en=seminario&hora=18.5&lluvia=no&vista=baja' },
-  { key: 'amanecer', q: 'en=sucre&hora=6.2&lluvia=no&cielo=medio&vista=baja' },
-  { key: 'centro-dia', q: 'en=seminario&hora=11&lluvia=no&cielo=despejado&vista=baja' },
-  { key: 'centro-noche', q: 'en=seminario&hora=21&lluvia=no&vista=baja' },
+  // árboles del Malecón: sombra bajo la copa y flores caídas sueltas
+  { key: 'malecon-tarde', q: 'en=rotonda&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true },
+  { key: 'malecon-dia', q: 'en=rotonda&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true },
+  { key: 'malecon-medio', q: 'en=rotonda&hora=15&lluvia=no&cielo=medio&vista=baja' },
+  { key: 'malecon-noche', q: 'en=rotonda&hora=21&lluvia=no&vista=baja' },
+  { key: 'centro-tarde', q: 'en=seminario&hora=17.7&lluvia=no&cielo=nublado&vista=baja', tel: true },
 ];
 
 for (const size of sizes) {
