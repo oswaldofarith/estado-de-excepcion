@@ -72,8 +72,9 @@ export const PLACES = {
   karina: { near: 'lalo', min: 22, max: 60, who: 'karina', label: 'Karina' },
   upc: { post: true, from: [130, 760], min: 650, who: 'vera', label: 'UPC' },
   // spot: un punto exacto [x, z, h] (h: hacia dónde queda la vereda), sacado de las calles de OSM
-  // · frente al Rectorado, en la vereda de la vía de servicio de una sola mano que pasa delante del pórtico
-  rectorado: { spot: [-8974.4, -4901.5, -2.814], who: 'jj', label: 'Rectorado de la ESPOL', street: 'Campus Gustavo Galindo' },
+  // · el paradero del Rectorado (-2.14858, -79.96443, que dio Oswaldo): la vereda de la bahía de buses que corre junto a la
+  //   Av. Principal de la ESPOL, del lado de afuera, mirando hacia la bahía
+  rectorado: { spot: [-9002.3, -4769.1, -0.942], who: 'jj', label: 'Paradero del Rectorado de la ESPOL', street: 'Av. Principal de la ESPOL' },
   // · la vía de llegada frente a la terminal de pasajeros (Callejón 2A en OSM)
   aeropuerto: { spot: [-146.5, -4797.5, 2.09], label: 'Aeropuerto José Joaquín de Olmedo', street: 'Terminal de pasajeros' },
 };

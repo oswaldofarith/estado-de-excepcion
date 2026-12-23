@@ -44,6 +44,7 @@ for (const m of ENCARGOS) {
 }
 const jj = ENCARGOS.find((m) => m.id === 'jj');
 check('JJ: acepta con «Voy» y espera en el Rectorado', jj && jj.chat.yes === 'Voy' && jj.start === 'rectorado' && PLACES.rectorado.who === 'jj');
+check('JJ: espera en el paradero del Rectorado (-2.14858, -79.96443)', PLACES.rectorado.spot && Math.hypot(PLACES.rectorado.spot[0] + 9002.8, PLACES.rectorado.spot[1] + 4768.4) < 3);
 check('JJ: 7 minutos para llegar al aeropuerto', jj && jj.steps[0].to === 'aeropuerto' && jj.steps[0].limit === 420);
 check('la misión automática no es la primera', !MISSIONS[0].auto);
 for (const s of speakers) check(`quien habla existe: ${s}`, s === 'narra' || !!CHARACTERS[s]);

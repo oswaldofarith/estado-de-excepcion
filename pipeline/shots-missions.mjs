@@ -296,16 +296,26 @@ for (const size of ['pc', 'tel']) {
   // ---------- encargo suelto: JJ, del Rectorado de la ESPOL al aeropuerto en 7 minutos ----------
   await start(page, tel, '?en=rectorado&hora=10');
   await page.evaluate(() => { localStorage.clear(); window.__gye.missions.t0 -= 70000; }); // que el mensaje llegue ya
+  {
+    const d = await page.evaluate(() => { const g = window.__gye, p = g.missions.places.rectorado; return p ? Math.hypot(g.player.pos.x - p.x, g.player.pos.z - p.z) : -1; });
+    check(size, 'JJ: ?en=rectorado empieza a una cuadra del paradero, no encima', d > 40 && d < 300, `a ${d.toFixed(0)} m`);
+  }
   const jp = await page.evaluate(() => { const M = window.__gye.missions; return ['rectorado', 'aeropuerto'].map((k) => M.places[k] && M.places[k].label + ' (' + Math.round(M.places[k].x) + ', ' + Math.round(M.places[k].z) + ')'); });
   check(size, 'JJ: el Rectorado y el aeropuerto están en el mapa', jp.every(Boolean), jp.join(' · '));
   await acceptByPhone(page, tel, size, 'jj', 'jj', { shots: `${size}-jj-0`, only: 'Voy', pick: true });
-  // al Deepal y hasta la vía frente al Rectorado
+  // al Deepal y hasta el paradero del Rectorado
   await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
   check(size, 'JJ: sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000));
   await goNear(page, 'rectorado', 16);
-  check(size, 'JJ espera frente al Rectorado', await waitFor(page, () => window.__gye.missions.people.has('rectorado'), 8000));
+  check(size, 'JJ espera en el paradero del Rectorado', await waitFor(page, () => window.__gye.missions.people.has('rectorado'), 8000));
+  {
+    // el paradero que dio Oswaldo: -2.1485756, -79.9644322 (proyección del juego: x = -9002.8, z = -4768.4)
+    const pj = await page.evaluate(() => { const p = window.__gye.missions.people.get('rectorado'); return p && { x: p.g.position.x, z: p.g.position.z }; });
+    const dj = pj ? Math.hypot(pj.x + 9002.8, pj.z + 4768.4) : Infinity;
+    check(size, 'JJ está a menos de 3 m del punto del paradero', dj < 3, pj ? `(${pj.x.toFixed(1)}, ${pj.z.toFixed(1)}), a ${dj.toFixed(1)} m` : 'no está');
+  }
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/${size}-jj-1-espera.png` });
   await goNear(page, 'rectorado', 5);
