@@ -15,6 +15,7 @@ import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
+import { animDoors } from './car3d.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
@@ -496,6 +497,8 @@ export class Traffic {
         if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
       }
+      // las puertas que se abren al subir o bajar, también en un carro quieto (que no pasa por sync)
+      if (v.doorSwing && v.mesh) animDoors(v, v.mesh.userData.body);
     }
     this.resolveCarCollisions();
     for (let i = this.peds.length - 1; i >= 0; i--) {

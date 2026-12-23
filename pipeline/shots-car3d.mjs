@@ -186,7 +186,7 @@ const HELPERS = () => {
     const chosen = pl.entering ? pl.entering.v === v : null;
     const ang = () => { const dm = v.mesh.userData.body.userData.doors; return dm ? +dm[-1].rotation.y.toFixed(2) : null; };
     const angs = [];
-    for (let i = 0; i < 30 && pl.vehicle !== v; i++) { await new Promise((res) => setTimeout(res, 200)); angs.push(ang()); }
+    for (let i = 0; i < 60 && pl.vehicle !== v; i++) { await new Promise((res) => setTimeout(res, 200)); angs.push(ang()); }
     const inside = pl.vehicle === v;
     for (let i = 0; i < 10; i++) { await new Promise((res) => setTimeout(res, 200)); angs.push(ang()); }
     if (inside) { v.vel.x = 0; v.vel.z = 0; pl.toggleCar(); }
