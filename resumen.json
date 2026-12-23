@@ -1,0 +1,185 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "a pie no hay radio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "R a pie avisa que la radio es del carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "en el carro aparece la radio y el botón 📻",
+      "ok": true,
+      "extra": "📻 La Voz del Estero · 1220 AM · 🎙 Boletín del estado de excepción."
+    },
+    {
+      "size": "pc",
+      "name": "el audio está corriendo",
+      "ok": true,
+      "extra": "running"
+    },
+    {
+      "size": "pc",
+      "name": "la emisora va programando música por delante",
+      "ok": true,
+      "extra": "adelanto 2.38 s · cuadro más lento 0.00 s"
+    },
+    {
+      "size": "pc",
+      "name": "ayuda de teclas muestra R Q",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "la radio no tapa el minimapa y cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,97,276,137]"
+    },
+    {
+      "size": "pc",
+      "name": "después de la última emisora viene radio apagada",
+      "ok": true,
+      "extra": "Radio apagada · R o 📻 para encender"
+    },
+    {
+      "size": "pc",
+      "name": "R pasa por las 5 emisoras y apagada",
+      "ok": true,
+      "extra": "4,-1,0,1,2,3"
+    },
+    {
+      "size": "pc",
+      "name": "Q vuelve a la anterior",
+      "ok": true,
+      "extra": "4 → 3"
+    },
+    {
+      "size": "pc",
+      "name": "clic en el nombre cambia de emisora",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "con el mapa abierto la radio se calla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al cerrar el mapa vuelve a sonar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "N silencia también la radio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al bajarte la radio se apaga y se oculta",
+      "ok": true,
+      "extra": "salida 0"
+    },
+    {
+      "size": "pc",
+      "name": "el carro conserva su emisora",
+      "ok": true,
+      "extra": "emisora 4"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Salsa Brava suena sin errores",
+      "ok": true,
+      "extra": "rms -16.2 dB · pico 0.48 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Perreo del Puerto suena sin errores",
+      "ok": true,
+      "extra": "rms -14.6 dB · pico 0.83 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Sabor Manglar suena sin errores",
+      "ok": true,
+      "extra": "rms -15.2 dB · pico 0.59 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Radio Lagrimón suena sin errores",
+      "ok": true,
+      "extra": "rms -21.0 dB · pico 0.74 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora La Voz del Estero suena sin errores",
+      "ok": true,
+      "extra": "rms -31.4 dB · pico 0.15 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "a pie no sale el botón 📻",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "botón Subir sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "en el carro suena la radio y sale el botón 📻",
+      "ok": true,
+      "extra": "📻 Sabor Manglar · 101.5 FM · ♪ «Pescador de amores» · Los Hermanos Ceibo"
+    },
+    {
+      "size": "tel",
+      "name": "la emisora no sale escrita en pantalla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el botón 📻 cambia de emisora",
+      "ok": true,
+      "extra": "2 → 3 (📻 Radio Lagrimón · 90.9 FM)"
+    },
+    {
+      "size": "tel",
+      "name": "acostado: la emisora tampoco sale escrita",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
