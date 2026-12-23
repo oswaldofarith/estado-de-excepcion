@@ -214,6 +214,8 @@ ${SAMPLE}
   vec3 cg = c0 * (1.0 + 0.55 * (gC.b - 0.5) + 0.25 * (gA.b - 0.5));
   cg = mix(cg, cg * vec3(1.22, 1.04, 0.70), clamp(gv, 0.0, 1.0) * 0.75);
   cg = mix(cg, cg * vec3(0.66, 0.84, 0.66), clamp(-gv, 0.0, 1.0) * 0.8);
+  // un poco menos chillón que el verde liso de antes
+  cg = mix(vec3(dot(cg, vec3(0.3, 0.6, 0.1))), cg, 0.88);
   diffuseColor.rgb = mix(c0, mix(cm, cg, green), up);
 }`;
 
@@ -234,7 +236,7 @@ export function patchSurface(m, kind = 'flat') {
     sh.vertexShader = VERT_PARS + sh.vertexShader.replace('#include <project_vertex>', VERT);
     sh.fragmentShader = FRAG_PARS + sh.fragmentShader.replace('#include <color_fragment>', kind === 'road' ? FRAG_ROAD : FRAG_FLAT);
   };
-  m.customProgramCacheKey = () => prevKey() + '|gye-surf-2-' + kind;
+  m.customProgramCacheKey = () => prevKey() + '|gye-surf-3-' + kind;
   m.needsUpdate = true;
   return m;
 }
