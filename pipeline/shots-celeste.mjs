@@ -17,8 +17,11 @@ const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.w
 const KEYS = [['plazabatan', 'ce-plazabatan', 'ce-plazabatan'], ['batantown', 'ce-batantown', 'ce-batantown'], ['colegiomenor', 'ce-colmenor', 'ce-colmenor'],
   ['buijo', 'ce-buijo', 'ce-buijo'], ['riocentroplaza', 'ce-riocentro', 'ce-riocentro'], ['santuario', 'ce-santuario', 'ce-santuario'], ['entradaschoenstatt', 'ce-sch-entrada', 'ce-sch-entrada'], ['bicentenario', 'ce-bicentenario', 'ce-bicentenario'], ['parquemagno', 'ce-etapa-magno', 'ce-urb-magno'],
   ['plazaceleste', 'ce-plazaceleste', 'ce-plazaceleste'], ['piazzaceleste', 'ce-piazza', 'ce-piazza'], ['plazamia', 'ce-plazamia', 'ce-plazamia'],
-  ['humboldtsamborondon', 'ce-humboldt', 'ce-humboldt'], ['portoceleste', 'ce-porto', 'ce-porto'], ['estribor', 'ce-etapa-estribor', 'ce-urb-estribor'],
+  ['humboldtsamborondon', 'ce-humboldt', 'ce-humboldt'], ['colegiohumboldtsamborondon', 'ce-humb-cerco', 'ce-humboldt'], ['canchahumboldt', 'ce-humb-dep', 'ce-humboldt'], ['portoceleste', 'ce-porto', 'ce-porto'], ['estribor', 'ce-etapa-estribor', 'ce-urb-estribor'],
   ['clubbabor', 'ce-clubbabor', 'ce-clubbabor'], ['islaceleste', 'ce-malecon', 'ce-isla'], ['areasocialestribor', 'ce-estsocial', 'ce-estsocial'], ['parqueoasis', 'ce-oasis', 'ce-oasis'], ['casaoasis', 'ce-casaoasis', 'ce-casaoasis'], ['areaverdeestribor', 'ce-estverde', 'ce-estverde']];
+// SOLO=humboldt (por ejemplo) prueba solo los lugares cuyo ?en= lo contiene, sin las vistas generales
+const SOLO = process.env.SOLO || '';
+if (SOLO) KEYS.splice(0, KEYS.length, ...KEYS.filter((r) => r[0].includes(SOLO)));
 const NIGHT = ['plazaceleste', 'piazzaceleste', 'clubbabor', 'areasocialestribor'];
 
 // el objeto del lugar en la escena y su aviso
@@ -64,7 +67,7 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) { // key: la 
 // cada ?en= nuevo, cargado de verdad por la dirección: que exista, que el jugador y su carro no queden dentro de un
 // edificio (los de OSM y los de celeste.js) ni en el agua, y una captura de cómo se ve al empezar
 const EN = ['plazabatan', 'batantown', 'colegiomenor', 'buijo', 'riocentroplaza', 'hipermarket', 'santuario', 'schoenstatt', 'entradaschoenstatt', 'bicentenario', 'parquemagno', 'plazaceleste', 'piazzaceleste', 'plazamia',
-  'humboldtsamborondon', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'areasocialestribor', 'piscinaestribor', 'parqueoasis', 'oasisestribor', 'casaoasis', 'areaverdeestribor', 'garitababor', 'garitalacostanera', 'garitalaestela', 'laestelaceleste', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
+  'humboldtsamborondon', 'colegiohumboldtsamborondon', 'kinderhumboldt', 'canchahumboldt', 'portoceleste', 'estribor', 'clubbabor', 'islaceleste', 'areasocialestribor', 'piscinaestribor', 'parqueoasis', 'oasisestribor', 'casaoasis', 'areaverdeestribor', 'garitababor', 'garitalacostanera', 'garitalaestela', 'laestelaceleste', 'viasamborondon', 'elbatan', 'ciudadceleste', 'tercerredondel'];
 const INSIDE = `(g, x, z) => {
   if (g.world.blocked(x, z, 0)) return 'edificio o agua';
   const S = (g.landmarks.north && g.landmarks.north.places && g.landmarks.north.places.celeste) || {};
@@ -72,11 +75,22 @@ const INSIDE = `(g, x, z) => {
   for (const [k, r] of Object.entries(S)) if (!['isla', 'islaPuente', 'fach'].includes(k) && Array.isArray(r) && r.length >= 6 && typeof r[0] === 'number' && pin(r)) return 'dentro de ' + k;
   return '';
 }`;
+// una vista desde un punto hacia otro (x, y sobre el suelo, z)
+async function look(page, from, to) {
+  const data = await page.evaluate(([a, b]) => {
+    const g = window.__gye, T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 4000), y = g.player.mesh.position.y;
+    if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
+    cam.position.set(a[0], y + a[1], a[2]); cam.lookAt(b[0], y + b[1], b[2]);
+    g.renderer.render(g.scene, cam);
+    return g.renderer.domElement.toDataURL('image/png');
+  }, [from, to]);
+  return Buffer.from(data.split(',')[1], 'base64');
+}
 async function spawnPass(ctx, size, tel) {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  for (const key of EN) {
+  for (const key of EN.filter((k) => k.includes(SOLO))) {
     await page.goto(base + '?en=' + key + '&hora=10', { waitUntil: 'load', timeout: 90000 });
     const ready = await waitFor(page, () => !document.getElementById('play').disabled, 240000);
     if (!ready) { check(size, `?en=${key} carga`, false); continue; }
@@ -136,7 +150,37 @@ for (const size of ['pc', 'tel']) {
       await page.waitForTimeout(800);
     }
   }
-  if (!tel) {
+  if (!tel && (!SOLO || 'humboldt'.includes(SOLO) || SOLO.includes('humboldt'))) {
+    // el Colegio Alemán Humboldt de cerca: la reja del frente desde la avenida, las lamas de Köln y Hamburg, el kínder, las canchas y la pista
+    const ok = await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.humboldtsamborondon; if (!q) return false; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; return true; });
+    if (ok) {
+      await waitFor(page, () => window.__gye.world.pending === 0 && ['ce-humboldt', 'ce-humb-cerco', 'ce-humb-dep'].every((k) => (window.__gye.landmarks.north.sites.find((s) => s.key === k) || {}).obj), 90000);
+      await page.waitForTimeout(3000);
+      const H = await page.evaluate(() => window.__gye.landmarks.north.places.celeste.humb);
+      const B = (k) => H.blds.find((o) => o.k === k);
+      const P = (o, u, v) => [o.x + o.ux * u - o.uz * v, o.z + o.uz * u + o.ux * v];
+      const G = H.gates.find((g) => g.main);
+      if (G) {
+        const tx = -G.oz, tz = G.ox;
+        fs.writeFileSync(`${out}/${size}-humb-entrada.png`, await look(page, [G.x + G.ox * 28 + tx * 10, 5, G.z + G.oz * 28 + tz * 10], [G.x, 2.5, G.z]));
+        fs.writeFileSync(`${out}/${size}-humb-reja.png`, await look(page, [G.x + G.ox * 9 + tx * 40, 2.2, G.z + G.oz * 9 + tz * 40], [G.x + tx * 70, 1.5, G.z + tz * 70]));
+      }
+      for (const k of ['koln', 'hamburg', 'bremen', 'leipzig']) {
+        const o = B(k); if (!o) continue;
+        const fv = o.fv || -1, [cx, cz] = P(o, 0, fv * (o.D / 2)), [ex, ez] = P(o, o.L * 0.35, fv * (o.D / 2 + 32));
+        fs.writeFileSync(`${out}/${size}-humb-${k}.png`, await look(page, [ex, 7, ez], [cx, 6, cz]));
+      }
+      const m = B('munchen');
+      if (m) {
+        const dx = H.plaza.x - m.x, dz = H.plaza.z - m.z, l = Math.hypot(dx, dz);
+        fs.writeFileSync(`${out}/${size}-humb-kinder.png`, await look(page, [m.x + (dx / l) * 60, 14, m.z + (dz / l) * 60], [m.x, 3, m.z]));
+      }
+      fs.writeFileSync(`${out}/${size}-humb-canchas.png`, await look(page, [H.cubierta.x + 30, 18, H.cubierta.z - 35], [H.cubierta.x, 2, H.cubierta.z]));
+      if (H.pista) { let x = 0, z = 0; const n = H.pista.length / 2; for (let i = 0; i < H.pista.length; i += 2) { x += H.pista[i] / n; z += H.pista[i + 1] / n; } fs.writeFileSync(`${out}/${size}-humb-pista.png`, await look(page, [x - 120, 45, z + 40], [x, 0, z])); }
+      fs.writeFileSync(`${out}/${size}-humb-aire.png`, await look(page, [H.plaza.x + 60, 190, H.plaza.z + 170], [H.plaza.x + 60, 0, H.plaza.z]));
+    } else check(size, 'Humboldt de cerca', false, 'sin ?en=humboldtsamborondon');
+  }
+  if (!tel && !SOLO) {
     // vistas generales: la Av. León Febres Cordero desde el Primer Redondel y la isla desde el aire
     await page.evaluate(() => { const g = window.__gye, q = g.landmarks.pos.plazaceleste; g.player.pos.x = q[0] + 25; g.player.pos.z = q[1] + 25; });
     await waitFor(page, () => window.__gye.world.pending === 0, 60000);

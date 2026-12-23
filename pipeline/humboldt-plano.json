@@ -1,0 +1,45 @@
+{
+  "fuente": "Imagen satelital del campus que mandó Oswaldo (1145 x 790 px, unos 0,47 m por píxel, norte arriba) y el croquis 2026 del colegio con los nombres de los edificios. Coordenadas en píxeles de la imagen. Las anclas son vías de OpenStreetMap: el Cuarto Redondel, el redondel de la pileta y la pista atlética.",
+  "anclas": [[155717356, 210, 50], [1436681608, 65, 460], [1524506020, 953, 441]],
+  "nota_edificios": "c = centro, l = largo (a lo largo del ángulo a, en grados, como se ve en la imagen), w = fondo, h = alto en metros, fv = -1 si la fachada principal mira al norte (hacia la avenida) y 1 si mira al sur",
+  "edificios": [
+    { "k": "koln", "n": "Köln", "c": [236, 223], "l": 140, "w": 36, "a": 18.5, "h": 12.6, "fv": -1, "tipo": "lamas" },
+    { "k": "berlin", "n": "Berlin", "c": [327, 264], "l": 30, "w": 40, "a": 17.5, "h": 14.2, "fv": -1, "tipo": "crema" },
+    { "k": "hamburg", "n": "Hamburg", "c": [402, 286], "l": 112, "w": 30, "a": 17.5, "h": 12.0, "fv": -1, "tipo": "lamas" },
+    { "k": "bremen", "n": "Bremen", "c": [633, 356], "l": 108, "w": 50, "a": 1, "h": 12.0, "fv": -1, "tipo": "madera" },
+    { "k": "leipzig", "n": "Leipzig", "c": [545, 427], "l": 34, "w": 66, "a": 8, "h": 10.2, "fv": -1, "tipo": "oscuro" },
+    { "k": "leipzig2", "n": "Leipzig", "c": [587, 432], "l": 44, "w": 60, "a": 8, "h": 10.2, "fv": -1, "tipo": "oscuro" },
+    { "k": "dortmund", "n": "Dortmund", "c": [801, 518], "l": 70, "w": 24, "a": 3, "h": 7.6, "fv": 1, "tipo": "blanco" },
+    { "k": "frankfurt", "n": "Frankfurt", "c": [161, 327], "l": 48, "w": 30, "a": -6, "h": 7.4, "fv": 1, "tipo": "kinder" },
+    { "k": "munchen", "n": "München", "c": [251, 345], "l": 54, "w": 32, "a": 9, "h": 7.4, "fv": 1, "tipo": "kinder" }
+  ],
+  "nota_kinder": "La franja curva del kínder (München y Frankfurt), de dos pisos con balcones corridos: la línea del medio y su ancho en píxeles",
+  "kinder_arco": { "p": [[116, 380], [150, 387], [190, 386], [228, 392], [262, 400], [294, 405]], "w": 30, "h": 7.4 },
+  "terrazas": [
+    { "c": [163, 352], "l": 52, "w": 22, "a": -4 },
+    { "c": [266, 372], "l": 52, "w": 22, "a": 8 }
+  ],
+  "parqueadero": [[205, 163], [290, 140], [480, 152], [655, 168], [655, 238], [470, 238], [330, 242], [306, 230], [182, 187]],
+  "tierra": [[[662, 172], [1092, 187], [1088, 262], [990, 258], [870, 262], [845, 300], [830, 332], [700, 322], [662, 300]]],
+  "plaza": { "c": [527, 337], "r": 42 },
+  "cancha_cubierta": { "c": [421, 425], "l": 64, "w": 38, "a": -44 },
+  "cancha_abierta": { "c": [392, 397], "l": 52, "w": 34, "a": -44 },
+  "padel": { "c": [805, 471], "l": 54, "w": 52, "a": 2 },
+  "piscina": { "id": 1524506017, "c": [810, 568], "l": 42, "w": 56, "a": 2, "deck": [776, 534, 842, 606] },
+  "pista": { "id": 1524506020, "cancha": 1107128788 },
+  "graderias": [
+    { "c": [1060, 407], "l": 92, "w": 22, "a": 95 },
+    { "c": [1049, 503], "l": 92, "w": 20, "a": 95 },
+    { "c": [833, 398], "l": 56, "w": 12, "a": 93 }
+  ],
+  "juegos": [[200, 352], [300, 332], [318, 372]],
+  "vela": [[203, 366]],
+  "sendero": [[178, 300], [216, 314], [258, 310], [296, 326], [312, 352], [334, 372]],
+  "arboles": [
+    [195, 282], [212, 302], [250, 292], [282, 300], [318, 322], [346, 312], [372, 334], [405, 336], [432, 330], [456, 348],
+    [443, 372], [468, 398], [470, 432], [478, 465], [300, 138], [350, 143], [400, 149], [440, 151], [530, 158], [570, 161],
+    [610, 163], [645, 166], [332, 168], [395, 196], [470, 192], [560, 202], [200, 194], [262, 213], [500, 498], [540, 506],
+    [580, 520], [620, 540], [660, 552], [700, 562], [722, 600], [760, 620], [800, 642], [850, 650], [880, 668], [856, 600],
+    [1040, 250], [1062, 268], [128, 300], [722, 470], [742, 498], [690, 430], [640, 412]
+  ]
+}
