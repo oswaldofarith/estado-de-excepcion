@@ -8,6 +8,8 @@ import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk } from './crowd.js';
 import { vestir } from './ropa.js';
 import { CityLife } from './citylife.js';
+import { Perros, nuevoPerro } from './perros.js';
+import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
 import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
@@ -48,6 +50,9 @@ export class Traffic {
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
+    // los perros que sacan a pasear en las urbanizaciones de La Aurora
+    this.perros = new Perros(scene, opts.lowSpec ? 8 : 14, !opts.lowSpec);
+    this._hand = [0, 0, 0];
   }
 
   // gente según la hora: de madrugada casi nadie, de noche menos, de día la ciudad llena
@@ -276,9 +281,13 @@ export class Traffic {
     if (this.world.blocked(x, z)) return;
     // ni en la vereda de un paso elevado (quedaría en el suelo, debajo)
     if (e.drive && this.world.elev && this.world.elev.near(x, z)) return;
-    const h = this.crowd.add(randomLook());
+    // en las urbanizaciones de La Aurora la gente sale a pasear al perro (por la vereda, sin apuro)
+    const urb = enUrbAurora(x, z), dog = urb && Math.random() < 0.55;
+    const h = this.crowd.add(randomLook(Math.random, dog ? { kid: false } : undefined));
     if (!h) return;
-    this.peds.push({ from, to, edge: e, side, speed: Math.max(1.0, (1.1 + Math.random() * 0.6) * h.look.pace), h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 });
+    const p = { from, to, edge: e, side, speed: Math.max(1.0, (1.1 + Math.random() * 0.6) * h.look.pace), h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 };
+    if (dog && h.look.kind !== 'kid') { p.dog = nuevoPerro(); h.leash = true; p.speed = 0.95 + Math.random() * 0.3; }
+    this.peds.push(p);
   }
 
   // un peatón ya dibujado (bajó de la Metrovía, salió de un carro) sigue por la vereda más cercana
@@ -462,6 +471,14 @@ export class Traffic {
       }
       this.updatePed(p, dt, player);
     }
+    // los perros, detrás de cada dueño que ya se posó (la correa sale de su mano)
+    this.perros.begin();
+    for (const p of this.peds) if (p.dog) {
+      if (p.down > 0) { p.h.leash = false; continue; }
+      p.h.leash = true;
+      this.perros.put(p.dog, p.pos.x, p.pos.z, p.heading, this.crowd.handR(p.h, this._hand), Math.abs(p.swing) > 0.01, dt);
+    }
+    this.perros.end();
     this.life.update(dt, player, dens.ped, this.scale);
     if (this.daynight) { const hr = this.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.crowd.flush(dt);

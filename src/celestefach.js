@@ -11,6 +11,7 @@
 import { obx } from './oeste.js';
 import { face } from './celestemuros.js';
 import { heightAt, hillsNear } from './terrain.js';
+import { patioFrente } from './patios.js';
 
 export const FACH_N = 6;
 const TILE = '#9a4a32', TILE2 = '#84402c', DARK = '#4a423c', WOOD = '#6b4630', WOODD = '#4a2c1e', STONE = '#6e5d4e', STONE2 = '#5a4b3f';
@@ -150,6 +151,9 @@ export function fachadas(b, F, low) {
   for (let i = 0; i + 6 < F.length; i += 7) {
     const ax = F[i], az = F[i + 1], bx = F[i + 2], bz = F[i + 3], Ds = F[i + 4], h = F[i + 5], fm = F[i + 6];
     const W = Math.hypot(bx - ax, bz - az), sg = Ds < 0 ? -1 : 1;
-    fachada(b, ax, az, bx, bz, (-(bz - az) / W) * sg, ((bx - ax) / W) * sg, Math.abs(Ds), h, fm, low);
+    const nx = (-(bz - az) / W) * sg, nz = ((bx - ax) / W) * sg;
+    fachada(b, ax, az, bx, bz, nx, nz, Math.abs(Ds), h, fm, low);
+    // las plantas del patio de adelante (Oswaldo: en Ciudad Celeste las casas suelen tenerlas)
+    patioFrente(b, ax, az, bx, bz, nx, nz, { huecos: [[W * 0.3, W * 0.5]], v0: -2.4, v1: -0.4 }, low);
   }
 }

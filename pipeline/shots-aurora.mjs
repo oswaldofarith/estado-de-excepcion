@@ -27,6 +27,15 @@ const spots = [
   { key: 'bolonia', q: 'en=bolonia&hora=10', tel: true },
   { key: 'garitabolonia', q: 'en=garitabolonia&hora=11', tel: true, low: true },
   { key: 'clubbolonia', q: 'en=clubbolonia&hora=15', low: true },
+  // el club desde lo alto: la reja, las piscinas, las canchas y el parquecito de abajo
+  { key: 'clubboloniaarriba', q: 'en=clubbolonia&hora=11', tel: true, at: { x: -5566, z: -15222, r: 70 } },
+  { key: 'parquebolonia', q: 'en=parquebolonia&hora=10', low: true, at: { x: -5572.5, z: -15172, ox: -0.75, oz: 0.66, r: 20, d: 16 } },
+  { key: 'futbolbolonia', q: 'en=futbolbolonia&hora=16', low: true },
+  // el patio de adelante con sus plantas, en Almería y en La Mancha (sin rejas)
+  { key: 'riojapatio', q: 'en=almeria&hora=10', tel: true, low: true, at: { x: -5256.5, z: -15159.2, ox: -0.473, oz: 0.881, r: 12, d: 11 } },
+  { key: 'manchapatio', q: 'en=lamancha&hora=15', low: true, at: { x: -5953.4, z: -15422.2, ox: -0.23, oz: -0.973, r: 12, d: 11 } },
+  // y en Ciudad Celeste
+  { key: 'celestepatio', q: 'en=tercerredondel&hora=10', low: true, at: { x: 4593.2, z: -13231, ox: -0.223, oz: -0.975, r: 12, d: 11 } },
   { key: 'asturias', q: 'en=asturias&hora=9', low: true },
   // la casa de la foto frente al club de Bolonia (sin letrero: el punto va aquí)
   { key: 'casabolonia', q: 'en=casabolonia&hora=10', tel: true, low: true, at: { x: -5547.1, z: -15187.5, ox: -0.876, oz: -0.483, r: 20, d: 15 } },

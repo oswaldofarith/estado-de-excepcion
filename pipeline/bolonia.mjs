@@ -109,12 +109,14 @@ export function rioja({ rings, chunks, roadSegs, pointInRing, r1, flat, water = 
       const keep = [];
       for (let i = 0; i < c.trees.length; i += 2) {
         const x = c.trees[i], z = c.trees[i + 1];
-        if (!houses.some(([r]) => pointInRing(x, z, r)) && !pointInRing(x, z, club) && !pointInRing(x, z, court) && !pointInRing(x, z, P.pool)) keep.push(x, z);
+        if (!houses.some(([r]) => pointInRing(x, z, r)) && !pointInRing(x, z, P.reja) && !pointInRing(x, z, P.parquecito)) keep.push(x, z);
       }
       c.trees = keep;
     }
     const R = (p) => p.map(([x, z]) => [r1(x), r1(z)]);
+    // el club social (de la foto satelital): la reja, la casa club, las piscinas, las canchas, y el parquecito de abajo
     out.bolonia = { lots, park: R(park), strip: R(strip), club: R(club), pool: R(P.pool), pool2: R(P.pool2), court: R(court), garita: P.garita };
+    for (const k of ['reja', 'pool3', 'futbol', 'arboles', 'sombrillas', 'parquecito']) out.bolonia[k] = R(P[k]);
     if (houses.length < P.lots.length * 0.85) out.notes.push(`Bolonia: solo ${houses.length} de ${P.lots.length} solares con casa`);
     out.casas = houses.length;
     if (foto < 0) out.notes.push('Bolonia: no encontré el solar de la casa de la foto');

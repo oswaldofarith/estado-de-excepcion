@@ -9,7 +9,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { obx, palm, lamp, twoSided } from './oeste.js';
-import { riojaFachadas, riojaJardines, boloniaParque, riojaGarita } from './riojafach.js';
+import { riojaFachadas, riojaJardines, boloniaParque, boloniaSolidos, riojaGarita } from './riojafach.js';
 
 // muro, remate, letrero y piedra de la portada de cada urbanización
 const STYLE = {
@@ -79,7 +79,9 @@ export class Aurora {
       const [i, j] = k.split('_').map(Number);
       north.site('au-fach-' + k, i * 200 + 100, j * 200 + 100, 140 + 150, () => {
         const g = new THREE.Group(), b = new Builder();
-        riojaFachadas(b, C.f, north.lowSpec);
+        // las casas dentro de un solar de Bolonia ya traen su jardín con plantas
+        const J = C.j, enSolar = (x, z) => { for (let q = 0; q + 5 < J.length; q += 6) { const L = Math.hypot(J[q + 2] - J[q], J[q + 3] - J[q + 1]), ux = (J[q + 2] - J[q]) / L, uz = (J[q + 3] - J[q + 1]) / L, sg = J[q + 4] < 0 ? -1 : 1, u = (x - J[q]) * ux + (z - J[q + 1]) * uz, v = ((x - J[q]) * -uz + (z - J[q + 1]) * ux) * sg; if (u > -0.5 && u < L + 0.5 && v > -0.5 && v < Math.abs(J[q + 4]) + 0.5) return true; } return false; };
+        riojaFachadas(b, C.f, north.lowSpec, J.length ? (ax, az, bx, bz, nx, nz) => !enSolar((ax + bx) / 2 - nx * 1.2, (az + bz) / 2 - nz * 1.2) : null);
         riojaJardines(b, C.j, north.lowSpec);
         return this.pack(g, b, null);
       });
@@ -103,15 +105,26 @@ export class Aurora {
     if (R.bolonia) {
       const B = R.bolonia, cen = (p) => p.reduce((a, [x, z]) => [a[0] + x / p.length, a[1] + z / p.length], [0, 0]);
       const [px, pz] = cen(B.park), [cx, cz] = cen(B.club), [kx, kz] = cen(B.court);
-      this.north.solid(this.h.ccw(B.club.flat()));
+      // la reja del club y las dos alas de la casa club no se atraviesan (se entra por el pasillo del medio)
+      if (B.reja) for (const [x0, z0, x1, z1] of boloniaSolidos(B)) w.addSeg(w.waterSegs, x0, z0, x1, z1);
+      else this.north.solid(this.h.ccw(B.club.flat()));
       north.site('au-bolonia-parque', px, pz, 160, () => {
         const g = new THREE.Group(), b = new Builder(), gl = new Builder();
         boloniaParque(b, gl, B, north.lowSpec);
         return this.pack(g, b, gl);
       });
-      info('clubbolonia', 'Casa club de Bolonia', 'El parque de la Etapa Bolonia (La Rioja), como en su croquis: la casa club de teja, la piscina, la canchita y los árboles. (Posiciones aproximadas, a pocos metros.)', cx, cz, 50, { short: 'Club Bolonia' });
-      pos(['clubbolonia', 'parquebolonia', 'piscinabolonia'], [cx + (px - cx) * 0.2 - 8, cz + (pz - cz) * 0.2 - 8]);
-      pos(['canchabolonia'], [kx + 6, kz + 6]);
+      // la entrada al club: la calle delante del pasillo de la casa club
+      const [A, Bc, , Dq] = B.club, mx = (A[0] + Bc[0]) / 2, mz = (A[1] + Bc[1]) / 2, cl = Math.hypot(Bc[0] - A[0], Bc[1] - A[1]);
+      let fnx = -(Bc[1] - A[1]) / cl, fnz = (Bc[0] - A[0]) / cl;
+      if ((Dq[0] - A[0]) * fnx + (Dq[1] - A[1]) * fnz > 0) { fnx = -fnx; fnz = -fnz; } // hacia la calle
+      info('clubbolonia', 'Club social de Bolonia', 'El club social de la Etapa Bolonia (La Rioja), como en la foto satelital: todo cerrado con reja y la entrada por la casa club de teja; adentro la piscina de grandes con sus carriles, la de niños, las sombrillas, la cancha múltiple y la de fútbol sintética. Abajo, afuera de la reja, el parquecito de olivos negros y suches. (Posiciones aproximadas, a pocos metros.)', cx, cz, 50, { short: 'Club Bolonia', ox: fnx, oz: fnz, d: 22 });
+      pos(['clubbolonia', 'clubsocialbolonia'], [mx + fnx * 9, mz + fnz * 9]);
+      const [qx, qz] = cen(B.pool2 || B.pool), [ox, oz] = cen(B.pool);
+      pos(['piscinabolonia'], [ox + (qx - ox) * 0.5 + 6, oz + (qz - oz) * 0.5]);
+      pos(['canchabolonia'], [kx, kz + 10]);
+      if (B.futbol) { const [fx, fz] = cen(B.futbol); pos(['futbolbolonia', 'canchafutbolbolonia'], [fx + 9, fz]); }
+      if (B.parquecito) { const [qx2, qz2] = cen(B.parquecito); pos(['parquebolonia', 'parquecitobolonia'], [qx2, qz2]); }
+      else pos(['parquebolonia'], [px, pz]);
       const G = (S.gates || []).filter((q) => q.key === 'bolonia' && !q.via).sort((a, b) => b.w - a.w)[0];
       if (G) {
         pos(['garitabolonia', 'entradabolonia'], [G.x + G.ox * 16, G.z + G.oz * 16]);

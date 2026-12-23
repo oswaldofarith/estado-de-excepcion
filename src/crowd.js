@@ -480,6 +480,7 @@ export class Crowd {
     const L = h.look;
     if (fall > 0.01) return 'limp';
     if (sit > 0.01) return h.act === 'talk' ? 'talk' : L.phone && L.seed > 0.5 ? 'phone' : 'lap';
+    if (h.leash) return 'leash'; // paseando al perro: la mano derecha con la correa
     if (L.acc === 'umbrella' && this.day) return 'umbrella';
     if (moving) return L.walkText ? 'text' : 'swing';
     if (h.act) return h.act;
@@ -580,6 +581,7 @@ export class Crowd {
         Lf = [0.15 + 0.15 * Math.sin(t * 1.7 + 1), 0.1, 0.45 + 0.5 * pos(Math.sin(t * 1.9 + 2))];
         break;
       case 'umbrella': R = [0.75, 0.08, 1.05]; umbOn = true; break;
+      case 'leash': R = [0.3, 0.1, 0.55 + 0.06 * Math.sin(t * 2.3)]; break;
       case 'lap': R = [0.55, 0.05, 0.7]; Lf = [0.55, 0.05, 0.7]; break;
       case 'limp': R = [0.3, 1.1, 0.2]; Lf = [-0.2, 1.0, 0.3]; break;
     }
@@ -663,6 +665,14 @@ export class Crowd {
       m.instanceMatrix.needsUpdate = true;
       m.instanceColor.needsUpdate = true;
     }
+  }
+
+  // dónde está su mano derecha ahora (la correa del perro sale de ahí); out = [x, y, z]
+  handR(h, out = [0, 0, 0]) {
+    if (!h || h.i < 0 || !h.posed) return null;
+    const d = this.data, o = (h.i * TW + PB.foreR * 3) * 4;
+    for (let a = 0; a < 3; a++) out[a] = d[o + a * 4] * HAND[0] + d[o + a * 4 + 1] * HAND[1] + d[o + a * 4 + 2] * HAND[2] + d[o + a * 4 + 3];
+    return out;
   }
 
   // la matriz del hueso b de la persona i (para revisar desde las pruebas)
