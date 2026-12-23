@@ -20,8 +20,7 @@ const spots = [
   // árboles de prueba en la plaza de La Perla: sombra bajo la copa y flores caídas sueltas
   { key: 'arboles-tarde', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true, trees: true },
   { key: 'arboles-tarde-arriba', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado', tel: true, trees: true },
-  { key: 'arboles-rojo', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado&vista=baja&rojo=1', tel: true, trees: true },
-  { key: 'arboles-dia', q: 'en=perla&hora=11&lluvia=no&cielo=despejado&vista=baja', trees: true },
+  { key: 'arboles-dia', q: 'en=perla&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true, trees: true },
   { key: 'arboles-dia-arriba', q: 'en=perla&hora=11&lluvia=no&cielo=despejado', tel: true, trees: true },
   { key: 'arboles-noche', q: 'en=perla&hora=21&lluvia=no&vista=baja', trees: true },
 ];

@@ -481,8 +481,8 @@ function pip(p, x, z) {
 function aoTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.78)');
-  gr.addColorStop(0.8, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.88)');
+  gr.addColorStop(0.8, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -512,7 +512,7 @@ export class Forest {
     this.aoR = MODELS.map((m, k) => {
       const p = this.geo[k].hi.attributes.position; let r = 0;
       for (let i = 0; i < p.count; i++) if (p.getY(i) > m.h0) r = Math.max(r, Math.hypot(p.getX(i), p.getZ(i)));
-      return r * (/palma|adonidia/.test(m.key) ? 0.5 : 0.85);
+      return r * (/palma|adonidia/.test(m.key) ? 0.55 : 1);
     });
     this.aoMat = new THREE.MeshBasicMaterial({ color: 0x0b140d, map: aoTexture(), transparent: true, opacity: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     this.aoGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);

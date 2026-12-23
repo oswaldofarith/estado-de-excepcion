@@ -167,7 +167,7 @@ export class Look {
     const fo = this.world.forest;
     if (fo && fo.aoMat) {
       const sh = this.sun.castShadow && 'intensity' in this.sun.shadow ? this.sun.shadow.intensity : 0;
-      fo.aoMat.opacity = (0.5 - 0.35 * sh) * (1 - 0.45 * daynight.night);
+      fo.aoMat.opacity = (0.64 - 0.42 * sh) * (1 - 0.4 * daynight.night);
     }
     daynight.hemi.intensity *= 1 + 0.3 * dusk;
     if (this.bloom) {
