@@ -89,5 +89,68 @@ for (const f of ['viaje-horizontal.webp', 'viaje-horizontal.jpg', 'viaje-vertica
   const p = 'public/aerovia/' + f;
   if (!fs.existsSync(p)) fail('falta la imagen', p); else if (fs.statSync(p).size > 400000) fail('imagen muy pesada', p);
 }
+
+// las cabinas que pasan por los cables (aeroloop.js): el circuito con los marcos reales y cables a altura fija
+{
+  const { buildCabin, CABIN_FLOOR, DECK, CABLE_H } = await import('../src/aerovia.js');
+  const L = await import('../src/aeroloop.js');
+  const cb = new Builder(), cw = new Builder();
+  buildCabin(cb, cw);
+  for (const [name, g] of [['cuerpo', cb.build()], ['ventanas', cw.build()]]) {
+    const a = g.attributes.position.array;
+    let nan = 0, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < a.length; i += 3) { if (![a[i], a[i + 1], a[i + 2]].every(Number.isFinite)) nan++; y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); }
+    if (nan || !a.length) fail('geometría mala en la cabina:', name);
+    if (y0 < CABIN_FLOOR - 0.01) fail('la cabina baja más que su piso', name, y0);
+    console.log(`  cabina (${name}): ${g.index.count / 3} triángulos, de ${y0.toFixed(2)} a ${y1.toFixed(2)} m respecto al cable`);
+  }
+  // dentro de la sala el piso de la cabina pasa por encima de la losa
+  if (CABLE_H - 0.5 + CABIN_FLOOR < DECK + 0.1) fail('la cabina roza el piso de la sala', CABLE_H - 0.5 + CABIN_FLOOR, DECK);
+  const line = data.lines[0].p, pts = [];
+  for (let i = 0; i < line.length; i += 2) pts.push([line[i], line[i + 1]]);
+  const inHall = (p) => L.hallDistance(p[0], p[1], frames) < 4;
+  const cable = (off) => pts.map((p, i) => {
+    const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = next[0] - prev[0], dz = next[1] - prev[1], l = Math.hypot(dx, dz) || 1;
+    return [p[0] - (dz / l) * off, inHall(p) ? 13.5 : 30, p[1] + (dx / l) * off];
+  });
+  const cables = [cable(L.CABIN_GAUGE), cable(-L.CABIN_GAUGE)];
+  const r = L.cabinRoute(cables, frames);
+  if (!r) fail('no se armó el circuito de las cabinas');
+  else {
+    let lineLen = 0;
+    for (let i = 1; i < pts.length; i++) lineLen += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (!(r.length > lineLen * 2 && r.length < lineLen * 2 + 400)) fail('largo raro del circuito', r.length, lineLen);
+    let step = 0, nan = 0;
+    for (let i = 0; i < r.S; i++) { const p = i * 4, q = ((i + 1) % r.S) * 4; const d = Math.hypot(r.tab[q] - r.tab[p], r.tab[q + 1] - r.tab[p + 1], r.tab[q + 2] - r.tab[p + 2]); if (!Number.isFinite(d)) nan++; step = Math.max(step, d); }
+    if (nan) fail('NaN en la tabla de las cabinas', nan);
+    if (step > L.CABIN_LINE_SPEED * r.h * 1.2 + 0.1) fail('la tabla de las cabinas da saltos', step);
+    for (const N of [Math.round(r.T / 9), Math.round(r.T / 12)]) {
+      const a = new Float32Array(N * 16), b = new Float32Array(N * 16);
+      L.placeCabins(r, 500, N, a); L.placeCabins(r, 501, N, b);
+      let go = 0, come = 0, backwards = 0, still = 0, wild = 0, inHalls = 0, close = 0;
+      for (let i = 0; i < N; i++) {
+        const o = i * 16, dx = b[o + 12] - a[o + 12], dz = b[o + 14] - a[o + 14], d = Math.hypot(dx, dz);
+        if (a[o] > 0.3) go++; else if (a[o] < -0.3) come++;
+        if (dx * a[o] + dz * a[o + 2] < -0.05) backwards++; // el frente de la cabina es (m[0], m[2])
+        if (d < 0.3) still++;
+        if (d > L.CABIN_LINE_SPEED * 1.05) wild++;
+        if (L.hallDistance(a[o + 12], a[o + 14], frames) === 0) inHalls++;
+        const j = ((i + 1) % N) * 16;
+        if (Math.hypot(a[j + 12] - a[o + 12], a[j + 14] - a[o + 14]) < 4) close++;
+      }
+      if (Math.abs(go - come) > 3 || go < N * 0.3) fail('los dos sentidos no llevan las mismas cabinas', go, come);
+      if (backwards) fail('cabinas que van hacia atrás', backwards);
+      if (still) fail('cabinas quietas', still);
+      if (wild) fail('cabinas que saltan', wild);
+      if (close) fail('cabinas encimadas', close);
+      if (!inHalls) fail('ninguna cabina dentro de las estaciones');
+      console.log(`  ${N} cabinas: ${go} hacia Durán, ${come} hacia el centro, ${inHalls} dentro de las estaciones; una cada ${(r.T / N).toFixed(1)} s (${(L.CABIN_LINE_SPEED * r.T / N).toFixed(0)} m entre una y otra en la línea)`);
+    }
+    console.log(`  circuito de ${r.length.toFixed(0)} m; la vuelta completa dura ${(r.T / 60).toFixed(1)} min`);
+  }
+  // landmarks.js las dibuja con la esfera de todo el circuito (si no, three deja de dibujarlas al mover la cámara)
+  if (!/im\.boundingSphere = sphere/.test(src)) fail('landmarks.js no fija la esfera de recorte de las cabinas');
+}
 console.log(bad ? `${bad} problemas` : 'todo bien');
 process.exit(bad ? 1 : 0);

@@ -209,15 +209,7 @@ export function buildAeroStation(b, gl, f, opts = {}) {
     // en las terminales, el riel da la vuelta alrededor de la rueda: tramo recto a cada lado
     for (const v of [-1, 1]) at(0, v * 3.5, CABLE_H - 0.8, L - 10, 0.3, 0.3, steel);
   }
-  // cabinas azules esperando en el andén
-  const cab = (u, v) => {
-    at(u, v, DECK + 1.25, 2.5, 2.3, 2.3, AERO_BLUE);
-    at(u, v, DECK + 1.55, 2.55, 0.95, 2.35, '#21384f');
-    at(u, v, DECK + 2.5, 2.2, 0.25, 2, '#e9eef2');
-    at(u, v, DECK + 3.4, 0.14, 1.8, 0.14, '#5a6168');
-    at(u, v, CABLE_H - 0.9, 0.9, 0.3, 0.5, '#5a6168');
-  };
-  cab(-L / 6, 3.5); cab(L / 6, -3.5); if (L > 36) cab(L / 3.2, 3.5);
+  // (las cabinas ya no esperan quietas en el andén: pasan despacio por la sala, una tras otra; ver aeroloop.js)
   // la torre de la escalera y el ascensor, con su puerta abajo
   const T = f.tower, tw = 7, td = 8.4, th = DECK + 4;
   const tsx = T.du ? td : tw, tsz = T.du ? tw : td;
@@ -260,6 +252,31 @@ export function buildAeroStation(b, gl, f, opts = {}) {
     signs.push(m);
   }
   return { signs, tower: { x: T.x, z: T.z, sx: tsx, sz: tsz } };
+}
+
+// La cabina que cuelga del cable (el origen queda en el cable, el frente hacia +x): b = lo opaco, w = las ventanas,
+// que van aparte porque de noche se encienden (glowMat). Azul abajo, la franja de ventanas alrededor, techo claro
+// con las puntas azules (lo que más se ve desde la cámara alta), y el brazo con la mordaza que la agarra al cable.
+export const CABIN_FLOOR = -4.26; // de qué altura bajo el cable queda el piso de la cabina
+export function buildCabin(b, w) {
+  const at = (g, x, y, z, sx, sy, sz, col) => g.addGeometry(PRIM.box, M(x, y, z, sx, sy, sz), col);
+  const white = '#f3f5f6', grip = '#5a6168';
+  // mordaza y brazo
+  at(b, 0, 0.05, 0, 0.9, 0.26, 0.3, grip);
+  at(b, 0, -0.86, 0, 0.16, 1.56, 0.16, grip);
+  at(b, 0, -1.66, 0, 1.1, 0.12, 0.5, grip);
+  // techo
+  at(b, 0, -1.75, 0, 1.7, 0.16, 1.5, '#e9eef2');
+  at(b, 0, -1.93, 0, 2.4, 0.26, 2.2, white);
+  for (const s of [-1, 1]) at(b, s * 1.07, -1.93, 0, 0.3, 0.28, 2.22, AERO_BLUE);
+  // ventanas todo alrededor, con los parantes de las esquinas y el de la puerta a cada lado
+  at(w, 0, -2.61, 0, 2.5, 1.1, 2.3, '#21384f');
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) at(b, sx * 1.19, -2.61, sz * 1.09, 0.16, 1.1, 0.16, AERO_BLUE);
+  for (const sz of [-1, 1]) at(b, 0, -2.61, sz * 1.12, 0.1, 1.1, 0.1, '#c9d3da');
+  // cuerpo
+  at(b, 0, -3.2, 0, 2.54, 0.14, 2.34, white);
+  at(b, 0, -3.68, 0, 2.5, 0.96, 2.3, AERO_BLUE);
+  at(b, 0, -4.2, 0, 2.2, 0.12, 1.9, '#2b3a46');
 }
 
 // esquinas de un rectángulo del marco (para los sólidos)

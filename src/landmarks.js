@@ -7,7 +7,8 @@ import { North } from './north.js';
 import { adminPrefs } from './adminprefs.js';
 import { Downtown, DOWNTOWN_INFO } from './downtown.js';
 import { perlaModel, faroModel, sagradoModel, SAGRADO_RY, PERLA_RY } from './penas.js';
-import { aeroFrames, buildAeroStation, rectCorners, AERO_BLUE, CABLE_H } from './aerovia.js';
+import { aeroFrames, buildAeroStation, buildCabin, rectCorners, CABLE_H } from './aerovia.js';
+import { cabinRoute, placeCabins, CABIN_GAUGE } from './aeroloop.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const glassMat = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.78, shininess: 90, specular: '#ffffff' });
@@ -345,9 +346,17 @@ export class Landmarks {
     const nearSt = (p) => Math.min(Infinity, ...this.aeroFrames.map((f) => Math.hypot(p[0] - f.node.x, p[1] - f.node.z)));
     const b = new Builder();
     const hs = pts.map((p) => (isStation(p) ? CABLE_H : isPylon(p) ? CABLE_H + Math.max(2, Math.min(22, (nearSt(p) - 20) * 0.35)) : null));
-    // interpola alturas faltantes
-    for (let i = 0; i < hs.length; i++) if (hs[i] == null) hs[i] = 30;
     const ground = pts.map((p) => heightAt(p[0], p[1]));
+    // puntos sin torre en OSM: a 30 m; pero pegado a una estación el cable sube parejo entre sus dos vecinos (si no,
+    // daba un salto casi vertical al salir de la sala, y las cabinas con él)
+    for (let i = 0; i < hs.length; i++) if (hs[i] == null) {
+      hs[i] = 30;
+      if (i > 0 && i < hs.length - 1 && hs[i + 1] != null && nearSt(pts[i]) < 90) {
+        const d0 = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]), d1 = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+        const y0 = ground[i - 1] + hs[i - 1], y1 = ground[i + 1] + hs[i + 1];
+        hs[i] = Math.max(12, y0 + ((y1 - y0) * d0) / (d0 + d1 || 1) - ground[i]);
+      }
+    }
     for (let i = 0; i < pts.length; i++) {
       const [x, z] = pts[i];
       const y0 = ground[i];
@@ -385,7 +394,7 @@ export class Landmarks {
       }
       return out;
     };
-    const cables = [cable(3.5), cable(-3.5)];
+    const cables = [cable(CABIN_GAUGE), cable(-CABIN_GAUGE)];
     for (const c of cables) for (let i = 0; i < c.length - 1; i++) {
       const [x1, y1, z1] = c[i], [x2, y2, z2] = c[i + 1];
       const len = Math.hypot(x2 - x1, y2 - y1, z2 - z1);
@@ -393,36 +402,33 @@ export class Landmarks {
       b.addGeometry(PRIM.box, new THREE.Matrix4().compose(new THREE.Vector3((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2), q, new THREE.Vector3(len, 0.12, 0.12)), '#333333');
     }
     this.scene.add(this.mesh(b));
-    // cabinas
-    const cb = new Builder();
-    // cabinas azules, con la franja de ventanas oscura y el techo claro (como las de la Aerovía)
-    cb.addGeometry(PRIM.box, M(0, -3.2, 0, 2.5, 2.3, 2.3), AERO_BLUE);
-    cb.addGeometry(PRIM.box, M(0, -2.9, 0, 2.55, 0.95, 2.35), '#21384f');
-    cb.addGeometry(PRIM.box, M(0, -1.95, 0, 2.2, 0.25, 2), '#e9eef2');
-    cb.addGeometry(PRIM.box, M(0, -1.1, 0, 0.14, 1.6, 0.14), '#5a6168');
-    const lens = cables.map((c) => { let t = 0; const acc = [0]; for (let i = 1; i < c.length; i++) { t += Math.hypot(c[i][0] - c[i - 1][0], c[i][2] - c[i - 1][2]); acc.push(t); } return acc; });
-    const N = this.lowSpec ? 16 : 30;
-    const im = new THREE.InstancedMesh(cb.build(), mat, N * 2);
-    this.scene.add(im);
-    let t = 0;
-    const tmp = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-    this.anim.push((dt) => {
-      t += dt * 5; // m/s
-      for (let k = 0; k < 2; k++) {
-        const c = cables[k], acc = lens[k], total = acc[acc.length - 1];
-        for (let i = 0; i < N; i++) {
-          let d = (t + (i / N) * total) % total;
-          if (k === 1) d = total - d;
-          let j = 1;
-          while (j < acc.length - 1 && acc[j] < d) j++;
-          const f = (d - acc[j - 1]) / (acc[j] - acc[j - 1] || 1);
-          const a = c[j - 1], bb = c[j];
-          p.set(a[0] + (bb[0] - a[0]) * f, a[1] + (bb[1] - a[1]) * f, a[2] + (bb[2] - a[2]) * f);
-          q.setFromAxisAngle(up, Math.atan2(-(bb[2] - a[2]), bb[0] - a[0]));
-          tmp.compose(p, q, s);
-          im.setMatrixAt(k * N + i, tmp);
-        }
-      }
+    // cabinas: un circuito cerrado (aeroloop.js). Van por un cable, dan la vuelta en la rueda de la terminal y
+    // regresan por el otro: una tras otra y cada lado en su sentido, despacio dentro de las estaciones.
+    const route = cabinRoute(cables, this.aeroFrames);
+    if (!route) return;
+    const cb = new Builder(), cw = new Builder();
+    buildCabin(cb, cw);
+    // una cabina cada 9 s en cada punto de la línea (unos 54 m entre una y otra); en el celular, cada 12 s
+    const N = Math.max(8, Math.round(route.T / (this.lowSpec ? 12 : 9)));
+    const im = new THREE.InstancedMesh(cb.build(), mat, N);
+    const win = new THREE.InstancedMesh(cw.build(), glowMat, N); // las ventanas se encienden de noche
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    win.instanceMatrix = im.instanceMatrix; // las dos mallas comparten las posiciones
+    im.castShadow = true;
+    // Sin esto no se veían: three calcula la esfera de recorte una sola vez, con las matrices del primer dibujo,
+    // y dejaba de dibujarlas al mover la cámara. Se le da de entrada la esfera de todo el circuito.
+    const sphere = new THREE.Sphere(new THREE.Vector3(...route.center), route.radius);
+    im.boundingSphere = sphere; win.boundingSphere = sphere;
+    let t = Math.random() * route.T;
+    placeCabins(route, t, N, im.instanceMatrix.array);
+    this.scene.add(im, win);
+    this.aeroCabins = { mesh: im, windows: win, route, count: N, get time() { return t; }, set time(v) { t = v; placeCabins(route, t, N, im.instanceMatrix.array); im.instanceMatrix.needsUpdate = true; } };
+    this.anim.push((dt, px, pz) => {
+      t += dt;
+      if (t > route.T) t -= route.T;
+      // muy lejos de la línea no se ven ni con la vista baja: no hace falta moverlas
+      if (px != null && Math.hypot(px - route.center[0], pz - route.center[2]) > route.radius + 6000) return;
+      placeCabins(route, t, N, im.instanceMatrix.array);
       im.instanceMatrix.needsUpdate = true;
     });
   }
@@ -489,7 +495,7 @@ export class Landmarks {
     });
   }
 
-  update(dt, px, pz) { for (const f of this.anim) f(dt); this.north.update(dt, px, pz); }
+  update(dt, px, pz) { for (const f of this.anim) f(dt, px, pz); this.north.update(dt, px, pz); }
   prepare(x, z, R) { this.north.prepare(x, z, R); }
 }
 
