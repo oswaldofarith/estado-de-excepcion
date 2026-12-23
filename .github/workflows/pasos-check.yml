@@ -4,13 +4,14 @@ name: Parterres y pasos a desnivel (capturas)
 # en Chromium sin pantalla: «antes» desde el juego publicado y «después» desde esta rama.
 # Las capturas y el resumen quedan en la rama «capturas-pasos».
 on:
-  push:
-    branches: [avenidas-parterres-pasos]
   workflow_dispatch:
     inputs:
       solo:
         description: 'puntos separados por coma (vacío: todos)'
         default: ''
+      capturas:
+        description: 'tomar capturas (si / no)'
+        default: 'si'
 
 permissions:
   contents: write
@@ -35,16 +36,23 @@ jobs:
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Prueba de paso por encima y por debajo
+        run: |
+          npx vite preview --port 4174 --strictPort &
+          sleep 3
+          BASE=http://localhost:4174/ node pipeline/smoke-pasos-juego.mjs
       - name: Capturas de antes (juego publicado)
+        if: inputs.capturas != 'no'
         continue-on-error: true
         run: SOLO="${{ inputs.solo }}" PRE=antes BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" node pipeline/shots-pasos.mjs capturas
       - name: Capturas de después (esta rama)
+        if: inputs.capturas != 'no'
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
           SOLO="${{ inputs.solo }}" PRE=despues node pipeline/shots-pasos.mjs capturas
       - name: Guardar capturas en la rama capturas-pasos
-        if: always()
+        if: always() && inputs.capturas != 'no'
         run: |
           [ -d capturas ] || exit 0
           cd capturas
