@@ -7,6 +7,8 @@
 // al frente. Como en celeste.js, cada lugar se arma al acercarse y se libera al alejarse.
 // (Los Arcos Plaza ya no se arma aquí: sus dos edificios están modelados a mano en losarcos.js. Sus huellas siguen en
 // places.sambo —arcos y arcosmall— solo para ocultar los bloques de OpenStreetMap.)
+// (Village Plaza ya no se arma aquí: está modelado a mano en villageplaza.js. Su huella sigue en places.sambo
+// —village— solo como dato.)
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism } from './geom.js';
 import { glowMat } from './fx.js';
@@ -20,7 +22,6 @@ const CARS = ['#f2f2ee', '#1f2a36', '#9aa3ab', '#7a1f24', '#2b4c7e', '#d9d6cf', 
 const SPEC = [
   ['riocentro', 'Riocentro Entre Ríos', 'El centro comercial grande de Entre Ríos, en la Av. Samborondón: dos pisos de tiendas y restaurantes con el parqueadero alrededor.', ['riocentroentrerios', 'riocentrosamborondon'], 'mall', 'Riocentro Entre Ríos'],
   ['terrazas', 'Las Terrazas', 'El centro de locales de La Puntilla junto a la Av. Río Esmeraldas, frente al Teatro Sánchez Aguilar: dos pisos con terrazas.', ['lasterrazas', 'terrazas'], 'mall', 'Las Terrazas'],
-  ['village', 'Village Plaza', 'La plaza de locales y restaurantes de la Av. Samborondón, junto a la Clínica Kennedy.', ['villageplaza', 'village'], 'mall', 'Village Plaza'],
   ['business', 'Samborondón Business Center', 'Las oficinas y locales de La Puntilla, en el lote largo junto al Teatro Sánchez Aguilar.', ['businesscenter', 'samborondonbusinesscenter', 'sbc'], 'office', 'Business Center'],
   ['piazza', 'La Piazza Samborondón', 'El centro comercial de La Puntilla junto a la Av. Samborondón: portales y locales alrededor del parqueadero.', ['piazzasamborondon', 'lapiazzasamborondon', 'lapiazzapuntilla'], 'cluster', 'La Piazza'],
   ['torre', 'La Torre', 'El centro comercial de La Puntilla en la Av. Samborondón, junto a Bocca.', ['latorre', 'cclatorre'], 'cluster', 'La Torre'],
@@ -41,7 +42,6 @@ const SPEC = [
 const STYLE = {
   riocentro: { H: 13, wall: '#ece8e0', trim: '#2f6f6a', glass: '#7fa9c6', sign: 'RIOCENTRO ENTRE RÍOS', sub: 'CENTRO COMERCIAL', floors: 2 },
   terrazas: { H: 8, wall: '#f1e7d6', trim: '#a0522d', glass: '#86a8bd', sign: 'LAS TERRAZAS', sub: 'LOCALES', floors: 2, terraces: true },
-  village: { H: 8, wall: '#f4efe6', trim: '#5b6d3a', glass: '#7d9fb4', sign: 'VILLAGE PLAZA', sub: 'LOCALES Y RESTAURANTES', floors: 2 },
   bocca: { H: 7, wall: '#efe9e1', trim: '#7d2e3a', glass: '#86a8bd', sign: 'BOCCA', sub: 'LOCALES' },
   alhambra: { H: 8, wall: '#f0e2c8', trim: '#9c4a2f', glass: '#86a8bd', sign: 'ALHAMBRA', sub: 'CENTRO COMERCIAL', arches: true },
   marbol: { H: 8, wall: '#f2f2ee', trim: '#3f7d4e', glass: '#7fa9c6', sign: 'MARBOL', sub: 'LOCALES', floors: 2 },

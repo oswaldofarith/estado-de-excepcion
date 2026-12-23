@@ -55,6 +55,7 @@ import { Recreo } from './recreo.js';
 import { Malecon2000 } from './malecon2000.js';
 import { delPortal } from './delportal.js';
 import { losArcos } from './losarcos.js';
+import { villagePlaza } from './villageplaza.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -414,6 +415,9 @@ export class North {
     // Los Arcos Plaza y Los Arcos Plaza 2, los dos edificios de oficinas al sur del Del Portal (losarcos.js). Al final,
     // para no cambiar claves.
     losArcos(this, { sign, put, ccw });
+    // el centro comercial Village Plaza, en la esquina de la Av. Samborondón y la Av. Los Arcos: las dos torres, los
+    // techos de teja, la cúpula de vidrio y la antena (villageplaza.js). Al final, para no cambiar claves.
+    villagePlaza(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
