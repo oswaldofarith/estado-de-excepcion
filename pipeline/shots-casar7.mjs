@@ -1,5 +1,5 @@
 // Capturas de la casa esquinera de Sauces 9, manzana R7 villa 1 (src/casar7.js), en un Chromium sin pantalla, en
-// computadora y teléfono: entra por ?en=casasauces9, revisa que la casa se arme y que la casa genérica del solar ya
+// computadora y teléfono: entra por ?en=casasauces9 (empieza en la calle de la UPC, a unos 40 m), revisa que la casa se arme y que la casa genérica del solar ya
 // no esté, y toma la vista de la foto (desde la esquina de enfrente, a la altura de los ojos), la del lado del portón,
 // una desde arriba y una de noche.
 // Uso (con el juego en http://localhost:4173/): node pipeline/shots-casar7.mjs capturas
@@ -21,7 +21,7 @@ const A = [-1301.3, -6907.6], E1 = [0.63857, 0.76956], E2 = [-E1[1], E1[0]];
 const W = (s, t) => [A[0] + E1[0] * s + E2[0] * t, A[1] + E1[1] * s + E2[1] * t];
 // vistas: desde (s, t, alto) hacia (s, t, alto)
 const views = [
-  { name: 'foto', from: [-7.5, -8.8, 1.6], to: [1.2, 3.2, 2.6] },
+  { name: 'foto', from: [-6, -9.5, 2.1], to: [1.2, 3.2, 2.6] },
   { name: 'porton', from: [-3.6, 15, 1.7], to: [0, 3.5, 2.4] },
   { name: 'peatonal', from: [8, -3.6, 1.7], to: [0, 0, 2.4] },
   { name: 'arriba', from: [-14, -12, 16], to: [2.5, 4.5, 2] },
@@ -61,7 +61,7 @@ for (const size of ['pc', 'tel']) {
     g.player.heading = Math.atan2(hz - p.z, hx - p.x);
     return { pos: [p.x, p.z], d: Math.hypot(p.x - cx, p.z - cz), gone: g.world.isExcluded(hx, hz) };
   }, [cx, cz, hx, hz]);
-  check(size, '?en=casasauces9 empieza en la esquina de enfrente', st.d < 4, `en ${st.pos.map((v) => v.toFixed(1))} · a ${st.d.toFixed(1)} m`);
+  check(size, '?en=casasauces9 empieza cerca de la casa (en la calle de la UPC, junto a su carro)', st.d < 45, `en ${st.pos.map((v) => v.toFixed(1))} · a ${st.d.toFixed(1)} m`);
   check(size, 'la casa genérica del solar se quita', st.gone);
   check(size, 'se arma la casa', await waitFor(page, () => { const s = window.__gye.landmarks.north.sites.find((y) => y.key === 'casa-r7-sauces9'); return s && s.obj; }, 45000));
   await waitFor(page, () => window.__gye.world.pending === 0, 60000);

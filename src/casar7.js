@@ -26,7 +26,7 @@ const ANG = Math.atan2(E1[1], E1[0]);
 
 const CREMA = '#e8dccd', CREMA2 = '#efe6d9', BASE = '#d3c6b5', PILA = '#a38b79', BLANCO = '#f6f4ef';
 const TEJA = '#c9786a', TEJA2 = '#b3665a', TEJA3 = '#d88f80', VIDRIO = '#3a3632', REJAW = '#f2f0ea';
-const PORTON = '#5d6166', PORTON2 = '#4a4d52', CASA = '#e6d9c8', ZINC = '#c4c6c5', ZINC2 = '#b4b6b5', MADERA = '#9b5a2a';
+const PORTON = '#64686d', PORTON2 = '#80848a', CASA = '#e6d9c8', ZINC = '#c4c6c5', ZINC2 = '#b4b6b5', MADERA = '#9b5a2a';
 const CERRAMIENTO_S = -1.0, CERRAMIENTO_T = -1.6, H_MURO = 2.6;
 
 export function casaR7(north, h) {
@@ -116,8 +116,22 @@ function build(north) {
     }
     // las hiladas (cada 0,4 m de la caída) y el borde del alero
     for (let k = 0.15; k < 1; k += 0.22) face(b, [up(lerp(p0, p3, k)), up(lerp(p1, p2, k)), lerp(p1, p2, k + 0.03), lerp(p0, p3, k + 0.03)], TEJA2);
-    face(b, [p0, p1, [p1[0], p1[1] - 0.09, p1[2]], [p0[0], p0[1] - 0.09, p0[2]]], TEJA2);
   };
+  // el borde del alero: la fila de tejas que se ve desde la calle (una franja gruesa con las bocas de las tejas)
+  const alero = (p0, p1, p2, p3) => {
+    const dn = (p, d) => [p[0], p[1] - d, p[2]];
+    face(b, [p0, p1, dn(p1, 0.2), dn(p0, 0.2)], TEJA2);
+    if (low) return;
+    let ox = (p0[0] + p1[0] - p2[0] - p3[0]) / 2, oz = (p0[2] + p1[2] - p2[2] - p3[2]) / 2;
+    const ol = Math.hypot(ox, oz) || 1; ox = (ox / ol) * 0.025; oz = (oz / ol) * 0.025;
+    const L = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]), n = Math.floor(L / 0.24);
+    for (let k = 0; k < n; k += 2) {
+      const a = p0.map((c, i) => c + (p1[i] - c) * (k / n)), c2 = p0.map((c, i) => c + (p1[i] - c) * ((k + 1) / n));
+      const A = [a[0] + ox, a[1] + 0.04, a[2] + oz], B = [c2[0] + ox, c2[1] + 0.04, c2[2] + oz];
+      face(b, [A, B, dn(B, 0.22), dn(A, 0.22)], TEJA3);
+    }
+  };
+  const tejaA = (q) => { teja(q); alero(...q); };
 
   // ---------- el cerramiento ----------
   const D = walls.der, I = walls.izq;
@@ -158,24 +172,31 @@ function build(north) {
   {
     // alero del portón: cae hacia la peatonal, con sus tapas crema en punta a los lados
     const s0 = CERRAMIENTO_S - 0.55, s1 = CERRAMIENTO_S + 0.35, y0 = 3.38, y1 = 3.82, t0 = 2.55, t1 = 6.95;
-    teja([P(s0, t0, y0), P(s0, t1, y0), P(s1, t1, y1), P(s1, t0, y1)]);
+    tejaA([P(s0, t0, y0), P(s0, t1, y0), P(s1, t1, y1), P(s1, t0, y1)]);
     for (const t of [t0 + 0.04, t1 - 0.04]) face(b, [P(s0 + 0.1, t, y0 - 0.12), P(s1, t, y0 - 0.12), P(s1, t, y1 - 0.02)], CREMA2);
   }
   // el techito de teja que cubre el portal: el lado izquierdo y el tramo de la esquina se juntan en la esquina
   // (la limatesa va de la esquina del alero a la esquina de la casa); el tramo de la derecha, aparte
   {
-    const ea = 0.42, ye = H_MURO + 0.22, yi = H_MURO + 0.78; // alero afuera, arriba junto a la casa
+    const ea = 0.32, ye = H_MURO + 0.2, yi = H_MURO + 0.85; // alero afuera (sobre el muro), arriba junto a la casa
     const se = CERRAMIENTO_S - ea, te = CERRAMIENTO_T - ea;
     // izquierdo: del alero (t = te) a la casa (t = 0,6)
-    teja([P(se, te, ye), P(6.1, te, ye), P(6.1, 0.6, yi), P(1.0, 0.6, yi)]);
+    tejaA([P(se, te, ye), P(6.1, te, ye), P(6.1, 0.6, yi), P(1.0, 0.6, yi)]);
     // tramo de la esquina: del alero (s = se) a la casa (s = 1)
-    teja([P(se, 2.7, ye), P(se, te, ye), P(1.0, 0.6, yi), P(1.0, 2.7, yi)]);
+    tejaA([P(se, 2.7, ye), P(se, te, ye), P(1.0, 0.6, yi), P(1.0, 2.7, yi)]);
     // tramo de la derecha
-    teja([P(se, 11.65, ye), P(se, 6.8, ye), P(1.6, 6.8, yi + 0.06), P(1.6, 11.65, yi + 0.06)]);
-    // la viga crema bajo el alero, por fuera del muro
-    wbox(I, CERRAMIENTO_S - ea, 6.1, -0.05, ea, ye - 0.3, ye - 0.02, CREMA2);
-    wbox(D, te, 2.7, -0.05, ea, ye - 0.3, ye - 0.02, CREMA2);
-    wbox(D, 6.8, 11.65, -0.05, ea, ye - 0.3, ye - 0.02, CREMA2);
+    tejaA([P(se, 11.65, ye), P(se, 6.8, ye), P(1.6, 6.8, yi + 0.06), P(1.6, 11.65, yi + 0.06)]);
+    // la cornisa crema bajo el alero, apenas por fuera del muro
+    wbox(I, CERRAMIENTO_S - 0.14, 6.1, -0.05, 0.14, ye - 0.36, ye - 0.18, CREMA2);
+    wbox(D, CERRAMIENTO_T - 0.14, 2.7, -0.05, 0.14, ye - 0.36, ye - 0.18, CREMA2);
+    wbox(D, 6.8, 11.65, -0.05, 0.14, ye - 0.36, ye - 0.18, CREMA2);
+    // la cumbrera de la limatesa, de la esquina del alero a la esquina de la casa
+    if (!low) {
+      const a = P(se, te, ye + 0.03), c = P(1.0, 0.6, yi + 0.03), dx = c[0] - a[0], dy = c[1] - a[1], dz = c[2] - a[2], l = Math.hypot(dx, dy, dz);
+      const m = new THREE.Matrix4().lookAt(new THREE.Vector3(...a), new THREE.Vector3(...c), new THREE.Vector3(0, 1, 0));
+      m.setPosition((a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 0.05, (a[2] + c[2]) / 2);
+      b.addGeometry(PRIM.box, m.multiply(new THREE.Matrix4().makeScale(0.16, 0.12, l)), TEJA2);
+    }
   }
   // el piso del portal y del garaje
   box(CERRAMIENTO_S, 6.1, CERRAMIENTO_T, 11.6, -0.4, 0.08, '#bdb7ab');
