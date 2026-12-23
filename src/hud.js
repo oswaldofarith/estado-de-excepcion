@@ -35,6 +35,7 @@ export class HUD {
     this.bBtn = this.el('btn-b');
     this.hornBtn = this.el('btn-horn');
     this.viewBtn = this.el('btn-view');
+    this.fightBtns = ['btn-punch', 'btn-kick', 'btn-guard'].map((id) => this.el(id)).filter(Boolean);
     this.radioBtn = this.el('btn-radio');
     this.timeEl = this.el('time'); this.sunEl = this.el('sunmoon');
     this.lastLabel = '';
@@ -73,6 +74,7 @@ export class HUD {
         row('<kbd>V</kbd>', player.camYaw != null ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista baja, detrás del hombro') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
         (player.near ? row('<kbd>E</kbd><kbd>Espacio</kbd>', 'subir al carro', true) : row('<kbd>Espacio</kbd>', 'saltar')) +
+        row('<kbd>U</kbd><kbd>I</kbd>', 'puñete · patada (tres seguidos: combo)') + row('<kbd>Y</kbd>', 'cubrirte, mientras la aprietas') +
         (this.jobState === 'on' ? row('<kbd>J</kbd>', 'dejar el trabajo', true) : '') + row('<kbd>G</kbd>', 'marcar la gasolinera más cercana') +
         row('<kbd>B</kbd>', this.metroAt ? (this.metroAt === 'aero' ? 'Aerovía: escoger dónde bajarte' : 'Metrovía: escoger a dónde ir') : 'marcar la estación de Metrovía más cercana', !!this.metroAt) + common;
   }
@@ -180,6 +182,7 @@ export class HUD {
       this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
       if (this.viewBtn) this.viewBtn.classList.toggle('hidden', !!player.vehicle);
+      for (const b of this.fightBtns) b.classList.toggle('hidden', !!player.vehicle || !!player.entering);
     }
     if (this.radioBtn) this.radioBtn.classList.toggle('hidden', !player.vehicle);
     // destino del mapa grande: al llegar, se avisa y se quita
