@@ -360,7 +360,10 @@ export class Jobs {
     const on = !!this.shift;
     this.panel.classList.toggle('hidden', !on);
     document.body.classList.toggle('job-on', on);
-    if (this.pt % 8) return;
+    // el aviso del celular (hud.js) avisa dónde termina con --aviso-fin: si cambió, se reacomoda en este cuadro
+    const fin = document.body.style.getPropertyValue('--aviso-fin');
+    if (this.pt % 8 && fin === this.lastFin) return;
+    this.lastFin = fin;
     this.placeTouch(this.touch(), on);
     if (!on) return;
     const K = KIND[this.shift], j = this.job;
@@ -379,7 +382,8 @@ export class Jobs {
     if (html !== this.lastHTML) { this.lastHTML = html; this.panel.innerHTML = html; }
     this.panel.classList.toggle('late', !!(j && j.left < 20 && !(j.kind === 'taxi' && j.stage === 'ride')));
   }
-  // en el celular el panel va debajo del bloque de arriba (dinero, alerta, radio), que cambia de alto, y el aviso debajo de los dos
+  // en el celular el panel va debajo del bloque de arriba (dinero, alerta), que cambia de alto, y la pista debajo de los dos.
+  // Mientras se ve un aviso (nombre de un lugar, etc.; sale bajo el dinero, hud.js), todo esto va debajo del aviso.
   placeTouch(touch, on) {
     const hint = document.getElementById('hint'), place = document.getElementById('place');
     if (!touch || !place || !place.getBoundingClientRect) {
@@ -387,6 +391,8 @@ export class Jobs {
       return;
     }
     let y = place.getBoundingClientRect().bottom + 8;
+    const fin = parseFloat(document.body.style.getPropertyValue('--aviso-fin'));
+    if (fin > y) y = fin;
     if (on) { this.panel.style.top = Math.round(y) + 'px'; y = this.panel.getBoundingClientRect().bottom + 8; }
     // el panel de la misión (missions.js) va en el mismo lugar
     const mis = document.getElementById('mis');

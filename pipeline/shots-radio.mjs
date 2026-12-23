@@ -178,9 +178,10 @@ const layout = (page) => page.evaluate(() => {
   await waitFor(page, () => window.__gye.radio.on, 5000);
   await page.waitForTimeout(1500);
   let r = await radio(page);
-  check(size, 'en el carro salen la radio y el botón 📻', r.shown && r.btn, `${r.st} · ${r.now}`);
-  const lay = await layout(page);
-  check(size, 'la radio no tapa el minimapa y cabe en la pantalla', !lay.overlap && lay.inside, JSON.stringify(lay.box));
+  // en el celular la emisora no sale escrita en pantalla: la radio suena y se cambia con el botón 📻
+  const escrita = () => page.evaluate(() => { const b = document.getElementById('radio').getBoundingClientRect(); return b.width > 0 && b.height > 0; });
+  check(size, 'en el carro suena la radio y sale el botón 📻', r.on && r.btn, `${r.st} · ${r.now}`);
+  check(size, 'la emisora no sale escrita en pantalla', !(await escrita()));
   await page.screenshot({ path: `${out}/tel-radio.png` });
   const i0 = r.idx;
   await page.tap('#btn-radio');
@@ -191,8 +192,7 @@ const layout = (page) => page.evaluate(() => {
   // teléfono acostado
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(1200);
-  const lay2 = await layout(page);
-  check(size, 'acostado: la radio no tapa el minimapa', !lay2.overlap && lay2.inside, JSON.stringify(lay2.box));
+  check(size, 'acostado: la emisora tampoco sale escrita', !(await escrita()));
   await page.screenshot({ path: `${out}/tel-acostado-radio.png` });
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();

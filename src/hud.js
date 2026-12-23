@@ -22,7 +22,10 @@ export class HUD {
       const d = this.toastEl.querySelector('.lugar-desc');
       // abierto: tiempo para leer la descripción; cerrado: se va al ratito
       this.toastTimer = open ? Math.max(this.toastTimer, 5 + (d ? d.textContent.length : 0) / 15) : Math.min(Math.max(this.toastTimer, 1.5), 3);
+      this.placeAviso();
     });
+    // en el celular el aviso sale arriba a la izquierda, bajo el dinero (donde iba la emisora de la radio)
+    this.slotEl = this.el('aviso-slot'); this.avisoOn = false;
     this.mm = this.el('minimap');
     this.ctx = this.mm.getContext('2d');
     this.t = 0; this.lastInfo = null; this.toastTimer = 0; this.mmTimer = 0;
@@ -88,6 +91,24 @@ export class HUD {
     this.toastEl.innerHTML = html;
     this.toastEl.classList.add('show');
     this.toastTimer = secs;
+    this.placeAviso();
+  }
+
+  // celular: pone el aviso en su sitio (el hueco bajo el dinero, que sube o baja con el nombre de la calle, el
+  // combustible y la alerta) y les dice al panel del trabajo o la misión y a la pista dónde termina, para que bajen
+  placeAviso() {
+    if (!this.slotEl || !document.body.classList.contains('touch')) return;
+    const st = document.body.style;
+    if (!this.toastEl.classList.contains('show')) {
+      if (this.avisoOn) { this.avisoOn = false; st.removeProperty('--aviso-fin'); }
+      return;
+    }
+    const r = this.slotEl.getBoundingClientRect();
+    if (!r.width && !r.top) return; // HUD escondido: se queda donde estaba
+    st.setProperty('--aviso-top', `${Math.round(r.top)}px`);
+    st.setProperty('--aviso-left', `${Math.round(r.left)}px`);
+    st.setProperty('--aviso-fin', `${Math.round(r.top + this.toastEl.offsetHeight + 8)}px`);
+    this.avisoOn = true;
   }
 
   // aviso de un lugar: el nombre, y la descripción escondida hasta que se toque el nombre
@@ -102,10 +123,11 @@ export class HUD {
   update(dt, player) {
     this.t += dt;
     const x = player.pos.x, z = player.pos.z;
-    if (this.toastTimer > 0) { this.toastTimer -= dt; if (this.toastTimer <= 0) this.toastEl.classList.remove('show'); }
+    if (this.toastTimer > 0) { this.toastTimer -= dt; if (this.toastTimer <= 0) { this.toastEl.classList.remove('show'); this.placeAviso(); } }
     // calle actual (cada 0.3 s)
     if (this.t > 0.3) {
       this.t = 0;
+      if (this.avisoOn || this.toastEl.classList.contains('show')) this.placeAviso();
       const e = nearestEdge(x, z, 25, (e) => !!e.name && e.drive) || nearestEdge(x, z, 12, (e) => !!e.name);
       const name = e ? e.name : '';
       if (name !== this.lastStreet) { this.lastStreet = name; this.street.textContent = name || 'Guayaquil'; }

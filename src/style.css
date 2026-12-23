@@ -226,8 +226,6 @@ body.touch .tip-touch { display: block; }
 }
 
 @media (pointer: coarse) { #hint { bottom: auto; top: calc(96px + env(safe-area-inset-top)); left: 16px; transform: none; } }
-/* con la radio en pantalla, el aviso baja para no taparla */
-@media (pointer: coarse) { body.radio-on #hint { top: calc(158px + env(safe-area-inset-top)); } }
 
 /* dinero, velocidad y combustible en una fila (economy.js, fuel.js) */
 #dash { display: flex; width: fit-content; max-width: 100%; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
@@ -314,12 +312,10 @@ body.job-on #toast { top: calc(78px + env(safe-area-inset-top)); }
   #wallet { font-size: 17px; }
   #job { max-width: calc(100vw - 150px); top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); left: 50%; }
 }
-@media (pointer: coarse) { #hint { top: calc(132px + env(safe-area-inset-top)); } body.radio-on #hint { top: calc(190px + env(safe-area-inset-top)); } }
+@media (pointer: coarse) { #hint { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-fin, 0px)); } }
 /* en el celular, el panel del trabajo va debajo del nombre de la calle y el aviso baja */
-body.touch #job { top: calc(132px + env(safe-area-inset-top)); bottom: auto; left: calc(12px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 150px); text-align: left; padding: 5px 10px; }
-body.touch.radio-on #job { top: calc(190px + env(safe-area-inset-top)); }
-body.touch.job-on #hint { top: calc(196px + env(safe-area-inset-top)); }
-body.touch.job-on.radio-on #hint { top: calc(254px + env(safe-area-inset-top)); }
+body.touch #job { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-fin, 0px)); bottom: auto; left: calc(12px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 150px); text-align: left; padding: 5px 10px; }
+body.touch.job-on #hint { top: max(calc(196px + env(safe-area-inset-top)), calc(var(--aviso-fin, 0px) + 64px)); }
 @media (max-width: 700px) { body.job-on #toast { top: auto; } }
 
 /* la alerta policial dentro del bloque de arriba a la izquierda, debajo del dinero (main.js la mueve) */
@@ -366,3 +362,12 @@ body.touch.job-on.radio-on #hint { top: calc(254px + env(safe-area-inset-top)); 
 #travel.carga .ride-img { object-fit: contain; object-position: 50% 50%; transform-origin: 50% 50%; animation: carga 6s ease-out both; }
 @keyframes carga { from { transform: scale(1.03); opacity: .2; } 12% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #travel.carga .ride-img { animation: none; } }
+
+/* celular: la emisora de la radio no sale en pantalla (suena igual y se cambia con 📻), y los avisos (nombres de
+   lugares y demás) salen en ese sitio, arriba a la izquierda bajo el dinero, para no tapar al personaje.
+   hud.js mide el sitio (#aviso-slot) y pone --aviso-top, --aviso-left y --aviso-fin (donde termina el aviso:
+   el panel del trabajo o la misión y la pista bajan mientras se ve). */
+#aviso-slot { height: 0; margin-top: 5px; }
+body.touch #radio { display: none !important; }
+html body.touch #toast { left: var(--aviso-left, calc(12px + env(safe-area-inset-left))); top: var(--aviso-top, calc(118px + env(safe-area-inset-top))); bottom: auto; transform: none; text-align: left; max-width: min(340px, calc(100vw - 150px - env(safe-area-inset-left) - env(safe-area-inset-right))); padding: 6px 10px 7px; border-radius: 10px; font-size: 13px; line-height: 1.3; }
+body.touch #toast b { font-size: 15px; margin-bottom: 1px; }

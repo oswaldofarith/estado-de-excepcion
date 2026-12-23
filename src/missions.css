@@ -14,8 +14,7 @@ body.mis-on #toast { top: calc(84px + env(safe-area-inset-top)); }
   #mis { max-width: calc(100vw - 150px); top: auto; bottom: calc(14px + env(safe-area-inset-bottom)); }
   body.mis-on #toast { top: auto; }
 }
-body.touch #mis { top: calc(132px + env(safe-area-inset-top)); bottom: auto; left: calc(12px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 150px); min-width: 0; text-align: left; padding: 5px 10px; }
-body.touch.radio-on #mis { top: calc(190px + env(safe-area-inset-top)); }
+body.touch #mis { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-fin, 0px)); bottom: auto; left: calc(12px + env(safe-area-inset-left)); transform: none; max-width: calc(100vw - 150px); min-width: 0; text-align: left; padding: 5px 10px; }
 
 /* ---------- flecha en el borde hacia la misión (jobmarks.js) ---------- */
 #mis-arrow { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 4; }

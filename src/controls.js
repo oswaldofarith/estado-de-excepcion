@@ -84,7 +84,7 @@ const TOUCH = [
     [t('Bajar'), 'bajarte del carro'],
     [t('Pito'), 'tocar el pito'],
     [t('Sirena'), 'sirena y luces (bomberos y ambulancia)'],
-    [t('📻'), 'cambiar de emisora; también tocando su nombre'],
+    [t('📻'), 'cambiar de emisora; su nombre sale un momento'],
   ]],
   ['🏙️', 'En la ciudad', [
     [t('🗺️ Mapa'), 'mapa de Guayaquil; también tocando el minimapa'],
