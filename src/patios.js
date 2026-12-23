@@ -12,7 +12,7 @@ const HOJAS = ['#3f7a35', '#4a8a3c', '#356b2e', '#5a9a44'];
 const FLORES = ['#e8457a', '#f2c230', '#f4f1ea', '#c04bd1', '#e8582a', '#ff8fb1'];
 
 // ¿el punto queda lejos de la calzada y su vereda? (sin grafo todavía, sí)
-export function lejosDeCalle(x, z, extra = 1.7) {
+export function lejosDeCalle(x, z, extra = 0.8) {
   if (!graph || !graph.cells || !graph.cells.size) return true;
   for (const e of edgesNear(x, z, 14)) {
     if (!e.drive) continue;
@@ -77,7 +77,7 @@ export function patioFrente(b, ax, az, bx, bz, nx, nz, opts = {}, low = false) {
   const W = Math.hypot(bx - ax, bz - az);
   if (W < 4) return;
   const ux = (bx - ax) / W, uz = (bz - az) / W, ang = Math.atan2(uz, ux);
-  const v0 = opts.v0 ?? -2.1, v1 = opts.v1 ?? -0.35, r = rnd0(ax * 0.37 + az * 0.61);
+  const v0 = opts.v0 ?? -1.8, v1 = opts.v1 ?? -0.3, r = rnd0(ax * 0.37 + az * 0.61);
   const X = (u, v) => ax + ux * u + nx * v, Z = (u, v) => az + uz * u + nz * v;
   const huecos = opts.huecos || [[W * 0.42, W * 0.62]];
   const libre = (u) => !huecos.some(([h0, h1]) => u > h0 - 0.4 && u < h1 + 0.4);
@@ -89,8 +89,8 @@ export function patioFrente(b, ax, az, bx, bz, nx, nz, opts = {}, low = false) {
   for (const [t0, t1] of tramos) {
     // se acorta la franja si la vereda está cerca
     let va = v0;
-    while (va < v1 - 0.6 && !(lejosDeCalle(X(t0, va), Z(t0, va)) && lejosDeCalle(X(t1, va), Z(t1, va)))) va += 0.35;
-    if (va > v1 - 0.6) continue;
+    while (va < v1 - 0.5 && !(lejosDeCalle(X(t0, va), Z(t0, va)) && lejosDeCalle(X(t1, va), Z(t1, va)))) va += 0.25;
+    if (va > v1 - 0.5) continue;
     const um = (t0 + t1) / 2, vm = (va + v1) / 2, y = heightAt(X(um, vm), Z(um, vm));
     const tierra = opts.tierra ?? r() < 0.45;
     obx(b, X(um, vm), y, Z(um, vm), t1 - t0, 0.06, v1 - va, ang, tierra ? TIERRA : GRAMA);
@@ -99,7 +99,7 @@ export function patioFrente(b, ax, az, bx, bz, nx, nz, opts = {}, low = false) {
     const paso = low ? 2.4 : 1.25;
     for (let s = t0 + 0.5; s < t1 - 0.3; s += paso * (0.85 + r() * 0.3)) {
       if (!libre(s)) continue;
-      const v = va + 0.4 + r() * Math.max(0.05, v1 - va - 0.8), x = X(s, v), z = Z(s, v);
+      const v = va + 0.3 + r() * Math.max(0.05, v1 - va - 0.6), x = X(s, v), z = Z(s, v);
       const k = Math.floor(r() * 5);
       planta(b, x, heightAt(x, z) + 0.05, z, k, r, low);
     }
