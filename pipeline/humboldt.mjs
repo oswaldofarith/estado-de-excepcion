@@ -119,7 +119,6 @@ export function humboldt({ ring, ways, nodes, proj, wayRing, flat, centroid, poi
 
   // ---------- el cerramiento ----------
   // el frente: los lados cuya normal de afuera mira al norte (la avenida) y los que dan al Cuarto Redondel
-  const redondel = ways.get(155717356) ? centroid(wayRing(ways.get(155717356))) : null;
   let area = 0;
   for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length]; area += p[0] * q[1] - q[0] * p[1]; }
   const sgn = area > 0 ? 1 : -1; // con z hacia el sur, área positiva = sentido horario visto desde arriba
@@ -171,7 +170,9 @@ export function humboldt({ ring, ways, nodes, proj, wayRing, flat, centroid, poi
   for (const g of gates) { const sp = Math.hypot(g.x1 - g.x0, g.z1 - g.z0); g.w = Math.min(18, Math.max(g.w, sp + (g.car ? 7 : 3))); if (g.car) g.w = Math.max(g.w, 7); }
   // los tramos del cerramiento: [x1, z1, x2, z2] en reja (frente) o pared (lo demás), sin las entradas
   H.reja = []; H.pared = []; H.gates = [];
-  const isFront = (mx, mz, nx, nz) => nz < -0.45 || (redondel && Math.hypot(mx - redondel[0], mz - redondel[1]) < 95);
+  // (solo la franja norte: el contorno hace un quiebre en el costado oeste que también mira al noroeste)
+  const zTop = Math.min(...ring.map((p) => p[1]));
+  const isFront = (mx, mz, nx, nz) => nz < -0.3 && mz < zTop + 50;
   let lenR = 0, lenP = 0;
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -203,11 +204,16 @@ export function humboldt({ ring, ways, nodes, proj, wayRing, flat, centroid, poi
   // las entradas, mirando hacia afuera
   for (const g of gates) {
     const q = onRing(g.x, g.z);
-    let best = null;
-    for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], [d] = segD(g.x, g.z, a, b); if (!best || d < best.d) best = { d, a, b }; }
-    const L = Math.hypot(best.b[0] - best.a[0], best.b[1] - best.a[1]) || 1;
-    let ox = -(best.b[1] - best.a[1]) / L, oz = (best.b[0] - best.a[0]) / L;
-    if (inCampus(q.x + ox, q.z + oz)) { ox = -ox; oz = -oz; }
+    // la normal de afuera: el promedio de los lados a menos de 6 m, cada uno por su largo y orientado hacia afuera
+    let ox = 0, oz = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length], [d, px, pz] = segD(q.x, q.z, a, b), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d > 6 || L < 0.1) continue;
+      let nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+      if (inCampus(px + nx * 0.8, pz + nz * 0.8)) { nx = -nx; nz = -nz; }
+      ox += nx * Math.min(L, 12); oz += nz * Math.min(L, 12);
+    }
+    { const l = Math.hypot(ox, oz) || 1; ox /= l; oz /= l; }
     H.gates.push({ x: r1(q.x), z: r1(q.z), ox: R2(ox), oz: R2(oz), w: r1(g.w), car: g.car, front: isFront(q.x, q.z, ox, oz) });
   }
   // la entrada principal: la más ancha del frente

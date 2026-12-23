@@ -167,7 +167,7 @@ function edificio(ce, b, bw, gl, f, low) {
       }
       for (const yy of [4.0, 7.9]) f.box(b, -end / 2, s * (D / 2 + 0.35), y + yy, L - end + 0.2, 0.6, 0.3, '#3a3f44');
       // el remate ondulado
-      for (let u = -L / 2 + 1; u < L / 2 - end; u += 4) f.box(b, u, s * (D / 2 + 0.3), y + h - 0.9, 2, ((u / 4) % 2 ? 1.3 : 0.9) * 1, 0.3, '#ecebe6');
+      for (let u = -L / 2 + 1, k = 0; u < L / 2 - end; u += 2, k++) f.box(b, u, s * (D / 2 + 0.3), y + h - 0.9, 2.05, k % 2 ? 1.3 : 0.9, 0.3, '#ecebe6');
     }
     if (end) {
       f.box(b, L / 2 - end / 2, 0, y + 4, end, h - 4 + 0.3, D + 0.4, CREAM);
@@ -263,10 +263,10 @@ function deportes(ce, H) {
   // la pista atlética roja con sus carriles, y la cancha de fútbol con sus líneas
   if (H.pista) {
     const T = unflat(H.pista);
-    ground(ce, b, H.pista, 0.08, '#b4513e');
-    const inner = offsetRing(T, 7.4);
-    ground(ce, b, inner.flat(), 0.1, '#4f9a48');
-    for (let k = 0; k <= 6; k++) { const Lr = offsetRing(T, 0.4 + k * 1.17); addRibbon(b, [...Lr.flat(), ...Lr[0]], 0.08, 0.095, new THREE.Color('#f2efe8'), { hfn: heightAt, caps: false }); }
+    // (la vía de OSM va por la mitad de la pista: seis carriles de 1,22 m a cada lado de ella)
+    ground(ce, b, offsetRing(T, -4.4).flat(), 0.08, '#b4513e');
+    ground(ce, b, offsetRing(T, 3.9).flat(), 0.1, '#4f9a48');
+    for (let k = 0; k <= 6; k++) { const Lr = offsetRing(T, -3.7 + k * 1.22); addRibbon(b, [...Lr.flat(), ...Lr[0]], 0.08, 0.095, new THREE.Color('#f2efe8'), { hfn: heightAt, caps: false }); }
   }
   if (H.cancha) {
     const ob = orientedBox(H.cancha), tx = -ob.uz, tz = ob.ux, Lh = ob.L / 2, Wh = ob.Wd / 2;

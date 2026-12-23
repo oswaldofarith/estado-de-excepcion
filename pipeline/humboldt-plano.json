@@ -10,7 +10,7 @@
     { "k": "leipzig", "n": "Leipzig", "c": [545, 427], "l": 34, "w": 66, "a": 8, "h": 10.2, "fv": -1, "tipo": "oscuro" },
     { "k": "leipzig2", "n": "Leipzig", "c": [587, 432], "l": 44, "w": 60, "a": 8, "h": 10.2, "fv": -1, "tipo": "oscuro" },
     { "k": "dortmund", "n": "Dortmund", "c": [801, 518], "l": 70, "w": 24, "a": 3, "h": 7.6, "fv": 1, "tipo": "blanco" },
-    { "k": "frankfurt", "n": "Frankfurt", "c": [151, 325], "l": 54, "w": 30, "a": -6, "h": 7.4, "fv": 1, "tipo": "kinder" },
+    { "k": "frankfurt", "n": "Frankfurt", "c": [161, 327], "l": 48, "w": 30, "a": -6, "h": 7.4, "fv": 1, "tipo": "kinder" },
     { "k": "munchen", "n": "München", "c": [251, 345], "l": 54, "w": 32, "a": 9, "h": 7.4, "fv": 1, "tipo": "kinder" }
   ],
   "nota_kinder": "La franja curva del kínder (München y Frankfurt), de dos pisos con balcones corridos: la línea del medio y su ancho en píxeles",
