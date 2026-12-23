@@ -22,6 +22,9 @@ const spots = [
   { key: 'ns-lacostaurb', name: 'lacosta-garita', q: 'en=entradalacosta&hora=17', suelo: 3, mira: 'frente' },
   { key: 'ns-countryclub', name: 'country', q: 'en=countryclubsamborondon&hora=11', tel: true, suelo: 5 },
   { key: 'ns-golf', name: 'golf', q: 'en=golfsamborondon&hora=16' },
+  // el club calcado de la imagen satelital (countryclub.js): las canchas de tenis y de fútbol, y el salón al sur de la vía
+  { name: 'country-canchas', q: 'en=8130,-13790&hora=10', tel: true, suelo: 3 },
+  { name: 'country-sur', q: 'en=7880,-13700&hora=15', suelo: 3 },
   { key: 'ns-countryclub', name: 'country-portada', q: 'en=portadacountry&hora=9', tel: true, suelo: 4, mira: 'frente' },
   { key: 'ns-hospital', name: 'hospital', q: 'en=hospitalsantiago&hora=10', tel: true, suelo: 14 },
   { key: 'ns-hospital', name: 'hospital-noche', q: 'en=hospitalsantiago&hora=20', suelo: 14 },

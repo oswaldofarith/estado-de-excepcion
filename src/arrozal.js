@@ -61,8 +61,8 @@ function riceTextures() {
 }
 
 export class Arrozal {
-  // S: places.nuevosamb; lug: lugares de places.sambonorte
-  constructor(world, S, lug) {
+  // S: places.nuevosamb; lug: lugares de places.sambonorte; zona: polígonos de más que no son arrozal (el Country Club)
+  constructor(world, S, lug, zona = []) {
     this.w = world;
     // sin el mundo de verdad (la prueba de los lugares usa uno de mentira) no hay nada que pintar
     if (!world.manifest || !world.chunkHooks || !world.extraTiles) return;
@@ -75,6 +75,7 @@ export class Arrozal {
     this.polys = []; this.circles = []; this.boxes = [];
     const G = S.club;
     if (G && G.p) this.polys.push({ p: G.p, m: 14, ...bb(G.p, 14) });
+    for (const p of zona) if (p && p.length >= 6) this.polys.push({ p, m: 8, ...bb(p, 8) });
     if (G && G.portada) this.circles.push([G.portada.x, G.portada.z, 45]);
     const SA = S.santiago;
     if (SA) {

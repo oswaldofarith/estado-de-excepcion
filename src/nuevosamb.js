@@ -13,6 +13,7 @@ import { Builder, PRIM, M, addPrism, addFlatPolygon, cyl } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Aurora } from './aurora.js';
 import { Arrozal } from './arrozal.js';
+import { CC, CC_EDIFICIOS, ccSitios, ccGolf, ccClub } from './countryclub.js';
 import { rng, cen, pointIn, obx, frame, line, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
 
 const A = Aurora.prototype;
@@ -30,7 +31,7 @@ export class NuevoSamb {
     this.S = S; this.w = w;
     if (!S.club && !S.santiago && !S.lacosta) return;
     // los arrozales y espejos de agua del terreno sin urbanizar, de La Gloria y Guachapelí al Babahoyo (arrozal.js)
-    this.arrozal = new Arrozal(w, S, (north.places && north.places.sambonorte && north.places.sambonorte.lugares) || {});
+    this.arrozal = new Arrozal(w, S, (north.places && north.places.sambonorte && north.places.sambonorte.lugares) || {}, S.club ? CC.zona : []);
     const info = (key, name, desc, x, z, r, extra = {}) => lm.info.push({ key, name, desc, r, x, z, ...extra });
     // ?en= suma 25 m en x y z; se resta para caer justo en el punto. Con look se llega parado en el punto y mirando
     // hacia el lugar (el carro queda en la calle más cercana, main.js). Una clave que ya existe no se cambia
@@ -61,28 +62,24 @@ export class NuevoSamb {
     // ---------- el Guayaquil Country Club de Samborondón ----------
     const G = S.club;
     if (G && G.p) {
-      for (const k of ['casa', 'salon']) if (G[k]) this.solidOnce('cc-' + k, G[k]);
-      (G.pabellones || []).forEach((P, i) => this.solidOnce('cc-pab' + i, P.p));
-      const [gx, gz] = G.c || cen(G.p);
-      let gr = 60; for (let i = 0; i < G.p.length; i += 2) gr = Math.max(gr, Math.hypot(G.p[i] - gx, G.p[i + 1] - gz));
-      north.site('ns-golf', gx, gz, gr, () => this.golf(G));
-      // los edificios: alrededor de la casa club
-      const bs = [G.casa, G.salon, ...(G.piscinas || []), G.tenis, G.cemento, ...(G.pabellones || []).map((P) => P.p)].filter(Boolean);
-      let bx = 0, bz = 0, n = 0;
-      for (const p of bs) for (let i = 0; i < p.length; i += 2) { bx += p[i]; bz += p[i + 1]; n++; }
-      bx /= n || 1; bz /= n || 1;
-      let br = 40; for (const p of bs) for (let i = 0; i < p.length; i += 2) br = Math.max(br, Math.hypot(p[i] - bx, p[i + 1] - bz));
-      north.site('ns-ccclub', bx, bz, br + 20, () => this.ccClub(G));
+      // el club calcado de la imagen satelital (countryclub.js): el campo, los lagos, la casa club y las canchas
+      for (const k of CC_EDIFICIOS) if (CC.club[k]) this.solidOnce('cc-' + k, CC.club[k]);
+      const Z = ccSitios(), GZ = Z.golf, CZ = Z.club;
+      north.site('ns-golf', GZ.cx, GZ.cz, GZ.r + 20, () => ccGolf(this));
+      let br = CZ.r + 30;
+      if (G.muelle) br = Math.max(br, Math.hypot(G.muelle[2] - CZ.cx, G.muelle[3] - CZ.cz) + 20);
+      north.site('ns-ccclub', CZ.cx, CZ.cz, br, () => ccClub(this, G.muelle));
       if (G.portada) {
         const P = G.portada, tx = -P.oz, tz = P.ox;
         for (const s of [-1, 1]) this.post(P.x + tx * s * (P.w / 2 + 1), P.z + tz * s * (P.w / 2 + 1), 1.4);
         north.site('ns-ccportada', P.x, P.z, 40, () => this.portada(P));
       }
-      const [cx, cz] = G.casa ? cen(G.casa) : [gx, gz];
-      info('ns-countryclub', 'Guayaquil Country Club (Samborondón)', 'La nueva sede del Guayaquil Country Club en Nuevo Samborondón, junto al río Babahoyo: el campo de golf de 18 hoyos entre lagos, la casa club con sus techos inclinados que se montan uno sobre otro, el salón, las piscinas, las canchas de tenis, los pabellones, el picadero y el corral de los caballos y el muelle sobre el río. (El campo, los lagos, los greens y los edificios son una recreación aproximada a partir de la foto aérea.)', cx, cz, 160, { short: 'Country Club', big: true });
-      info('ns-golf', 'Campo de golf del Country Club', 'El campo de golf del Guayaquil Country Club de Samborondón, entre lagos y palmeras, a orillas del Babahoyo. (Los greens y los lagos son aproximados.)', gx, gz, gr * 0.7, { short: 'Campo de golf' });
+      const [cx, cz] = Z.casa;
+      info('ns-countryclub', 'Guayaquil Country Club (Samborondón)', 'La nueva sede del Guayaquil Country Club en Nuevo Samborondón, junto al río Babahoyo: la casa club de pabellones bajos con paredes de vidrio, techos planos oscuros en voladizo y zócalo de piedra; las piscinas, las canchas de tenis de arcilla y de cemento, las de pádel, la cancha de fútbol, el parqueadero y el muelle sobre el río; al sur de la vía, el salón, el coliseo, los galpones con paneles solares y el picadero de los caballos. (Los lagos, las canchas y los edificios están calcados de la imagen satelital; los detalles son una recreación.)', cx, cz, 160, { short: 'Country Club', big: true });
+      info('ns-golf', 'Campo de golf del Country Club', 'El campo de golf de 18 hoyos del Guayaquil Country Club de Samborondón, entre lagos artificiales con islas, trampas de arena y palmeras, a orillas del Babahoyo. (Los lagos y las trampas están calcados de la imagen satelital; los greens, las salidas y los fairways son aproximados.)', GZ.cx, GZ.cz, GZ.r * 0.6, { short: 'Campo de golf' });
       const ccKeys = ['countryclubsamborondon', 'guayaquilcountryclubsamborondon', 'countryclubnuevosamborondon', 'gccsamborondon', 'golfsamborondon', 'clubdegolfsamborondon'];
-      pos(ccKeys, sp.countryclub, [cx, cz]);
+      // se llega por el parqueadero, frente a la casa club
+      { const c = CC.club.casa; let x0 = Infinity; for (let i = 0; i < c.length; i += 2) x0 = Math.min(x0, c[i]); pos(ccKeys, [x0 - 8, cz], [cx, cz]); }
       if (G.portada) pos(['portadacountry', 'portadacountryclub', 'entradacountryclub'], sp.portadacountry, [G.portada.x, G.portada.z]);
     }
 
