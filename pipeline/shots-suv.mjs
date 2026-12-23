@@ -98,7 +98,7 @@ const VIEWS = [[5.2, 3.6, 1.7, 0.75, 30], [0, 7.2, 1.2, 0.8, 30], [-5.2, 3.6, 1.
     const g = window.__gye, H = window.__H, c = g.ownCar, p = g.player;
     const det = await H.waitLevel(c, 0, 60000);
     return { name: c.t.model.name, own: !!c.t.own, ev: c.t.ev, d: Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z), det, tris: H.tris(c), doors: !!c.mesh.userData.body.userData.doors, wheels: c.mesh.userData.body.children.length,
-      inTraffic: g.traffic.vehicles.filter((v) => v !== c && v.t && v.t.model && /Ceibo/.test(v.t.model.name)).length };
+      inTraffic: g.traffic.vehicles.filter((v) => v !== c && v.t && v.t.model && /Ceibo Estero/.test(v.t.model.name)).length };
   });
   check('pc: el Ceibo Estero está al lado al empezar', st.name === 'Ceibo Estero' && st.own && st.ev && st.d < 9, JSON.stringify(st));
   check('pc: se ve con su modelo detallado', st.det && st.doors, `${st.tris} triángulos`);
@@ -267,7 +267,7 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
       const it = items.find((q) => q.type === 'propio');
       out.item = it ? { name: it.name, group: it.group, lock: it.lock } : null;
     } catch (e) { out.err = String(e); }
-    out.credits = (g.options.credits ? g.options.credits() : []).filter((c) => /ceibo/i.test(c.id)).map((c) => c.title);
+    out.credits = (g.options.credits ? g.options.credits() : []).filter((c) => /ceibo_estero/i.test(c.id)).map((c) => c.title);
     return out;
   });
   check('administración: el Ceibo Estero está en la lista', !!info.item && /Ceibo Estero/.test(info.item.name), JSON.stringify(info));

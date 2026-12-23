@@ -7,7 +7,7 @@ import { newGaze, pickGaze } from './mirada.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { input } from './input.js';
-import { swingDoor } from './car3d.js';
+import { swingDoor, carPanels, panelOpen, setPanel } from './car3d.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const _push = { x: 0, z: 0, hit: false };
@@ -38,7 +38,22 @@ export class Player {
     return best;
   }
 
-  toggleCar() {
+  // Junto a un carro quieto y sin conductor que trae puertas de atrás, capó y compuerta (car3d.js): cuál queda a
+  // mano. Detrás, la compuerta; delante, el capó; al lado de la mitad de atrás, la puerta de atrás de ese lado.
+  panelNear(v) {
+    if (!v || v.driver || Math.abs(v.speed || 0) > 0.5) return null;
+    const ids = carPanels(v);
+    if (!ids.length) return null;
+    const fx = Math.cos(v.heading), fz = Math.sin(v.heading), dx = this.pos.x - v.pos.x, dz = this.pos.z - v.pos.z;
+    const lx = dx * fx + dz * fz, lz = dx * -fz + dz * fx, L = v.t.L, W = v.t.W;
+    let id = null;
+    if (Math.abs(lz) < W / 2 + 0.15) id = lx < -L / 2 + 0.2 ? 'gate' : lx > L / 2 - 0.2 ? 'hood' : null;
+    else if (lx < -0.3 && lx > -L / 2 + 0.2) id = lz > 0 ? 'rr' : 'rl';
+    return id && ids.includes(id) ? id : null;
+  }
+
+  // enterOnly: con Espacio siempre se sube al carro; con E (o el botón grande) se abre lo que quede a mano
+  toggleCar(enterOnly) {
     if (this.vehicle) {
       const v = this.vehicle;
       if (v.absSpeed > 6) return 'fast'; // demasiado rápido para bajarse
@@ -79,6 +94,13 @@ export class Player {
       if (this.entering) return 'busy';
       const v = this.nearestCar();
       if (!v) return 'none';
+      const pid = enterOnly ? null : this.panelNear(v);
+      if (pid) {
+        // abre o cierra la puerta de atrás, el capó o la compuerta; se queda así hasta cerrarla o arrancar
+        const open = !panelOpen(v, pid);
+        setPanel(v, pid, open);
+        return open ? 'open' : 'close';
+      }
       if (v.driver === 'ai') {
         // el conductor se baja: protesta, sale corriendo o corre a avisar a la policía (carjack.js)
         if (this.carjack) this.carjack.eject(v, this);
@@ -138,7 +160,7 @@ export class Player {
   // Espacio: a pie sube al carro cercano (o salta si no hay ninguno); manejando frena (freno de mano) y,
   // con el carro ya detenido un momento, te baja. Así frenar hasta parar no te saca del carro sin querer.
   spaceAction() {
-    if (!this.vehicle) return this.near ? this.toggleCar() : this.jump();
+    if (!this.vehicle) return this.near ? this.toggleCar(true) : this.jump();
     if ((this.stoppedT || 0) > 0.35 && !input.throttle) return this.toggleCar();
     return 'brake';
   }
@@ -251,6 +273,8 @@ export class Player {
       animateHero(this.mesh, this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
+    this.nearPanel = this.near ? this.panelNear(this.near) : null;
+    this.nearPanelOpen = !!this.nearPanel && panelOpen(this.near, this.nearPanel);
     input.inVehicle = !!this.vehicle;
     input.nearCar = !!this.near;
     this.running = input.runToggle;

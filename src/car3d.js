@@ -7,6 +7,7 @@
 // rueda que se copia en las cuatro posiciones y gira con el carro. Con la misma convención que carbody.js: largo en
 // X con la trompa hacia +X, alto en Y desde el suelo, ancho en Z. Sin texturas: los logos no pasan.
 // Las dos puertas de adelante vienen aparte (car3d.mjs las corta de la carrocería): se abren cuando alguien sube o baja.
+// Los modelos propios pueden traer además las puertas de atrás, el capó y la compuerta (más abajo, «panels»).
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { matCar } from './carpaint.js';
@@ -70,7 +71,7 @@ function decodePart(p) {
   return { n, pos, nrm, col, idx };
 }
 function decode(j) {
-  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, parts: {} };
+  const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, panels: j.panels || null, parts: {} };
   for (const [k, p] of Object.entries(j.parts)) d.parts[k] = decodePart(p);
   // altura del techo en el medio (para el letrero del taxi)
   const b = d.parts.body;
@@ -189,46 +190,60 @@ export function spinWheels(v, body) {
   for (const w of ws) { w.rotation.z = body.userData.spin; w.rotation.y = w.userData.front ? steer : 0; }
 }
 
-// ---------- puertas de adelante ----------
+// ---------- puertas de adelante y, en los modelos que las traen, las de atrás, el capó y la compuerta ----------
 // La geometría de cada puerta para un modelo y un color, con el eje en la bisagra (la punta de adelante, por fuera)
 // y el lado de adentro oscuro (las mismas caras al revés). La guarda carmodels.js junto a la carrocería.
+// Un modelo propio (pipeline/ceibo-chongon.mjs) puede traer además «panels»: las puertas de atrás ('rr' la derecha,
+// 'rl' la izquierda), el capó ('hood') y la compuerta ('gate'), cada uno con su pieza, su bisagra, el eje de giro
+// ('y' o 'z'), el ángulo abierto (con signo) y hacia dónde mira su piel por fuera (para oscurecerla por dentro).
 const INNER = [0.035, 0.036, 0.04];
+export const PANEL_IDS = ['rr', 'rl', 'hood', 'gate'];
+const LEAVES = [1, -1, ...PANEL_IDS];
+const OPEN = 1.15; // radianes, las puertas de adelante
+function leafGeo(part, color, hinge, outward) {
+  const g = geo(part, color);
+  const n = part.n, P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, G = g.attributes.gloss.array;
+  const P2 = new Float32Array(n * 6), N2 = new Float32Array(n * 6), C2 = new Float32Array(n * 6), G2 = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) {
+    P2[i * 3 + a] = P2[(n + i) * 3 + a] = P[i * 3 + a] - hinge[a];
+    N2[i * 3 + a] = N[i * 3 + a]; N2[(n + i) * 3 + a] = -N[i * 3 + a];
+    C2[i * 3 + a] = C[i * 3 + a]; C2[(n + i) * 3 + a] = INNER[a];
+  }
+  G2.set(G, 0); G2.fill(0.15, n);
+  // la copia oscura al revés solo de las caras que miran hacia afuera (la piel): las que ya miran hacia adentro (el
+  // forro de la puerta) quedan como vienen; su copia se vería desde afuera por las rendijas
+  const ia = part.idx, I = [...ia];
+  for (let t = 0; t < ia.length; t += 3) {
+    const a = ia[t] * 3, b = ia[t + 1] * 3, c = ia[t + 2] * 3;
+    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz);
+    if (nl > 0 && (nx * outward[0] + ny * outward[1] + nz * outward[2]) / nl < -0.15) continue;
+    I.push(n + ia[t], n + ia[t + 2], n + ia[t + 1]);
+  }
+  const o = new THREE.BufferGeometry();
+  o.setAttribute('position', new THREE.BufferAttribute(P2, 3));
+  o.setAttribute('normal', new THREE.BufferAttribute(N2, 3));
+  o.setAttribute('color', new THREE.BufferAttribute(C2, 3));
+  o.setAttribute('gloss', new THREE.BufferAttribute(G2, 1));
+  o.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
+  o.computeBoundingSphere();
+  g.dispose();
+  return o;
+}
 export function detailedDoors(d, color) {
   if (!d.doors || !d.parts.doorL || !d.parts.doorR) return null;
   const out = {};
   for (const h of d.doors) {
-    const part = d.parts[h.side > 0 ? 'doorR' : 'doorL'];
-    const g = geo(part, color);
-    const n = part.n, P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, G = g.attributes.gloss.array;
-    const P2 = new Float32Array(n * 6), N2 = new Float32Array(n * 6), C2 = new Float32Array(n * 6), G2 = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) {
-      P2[i * 3 + a] = P2[(n + i) * 3 + a] = P[i * 3 + a] - h.hinge[a];
-      N2[i * 3 + a] = N[i * 3 + a]; N2[(n + i) * 3 + a] = -N[i * 3 + a];
-      C2[i * 3 + a] = C[i * 3 + a]; C2[(n + i) * 3 + a] = INNER[a];
-    }
-    G2.set(G, 0); G2.fill(0.15, n);
-    // la copia oscura al revés solo de las caras que miran hacia afuera (la piel): las que ya miran hacia adentro (el
-    // forro de la puerta) quedan como vienen; su copia se vería desde afuera por las rendijas
-    const ia = part.idx, I = [...ia];
-    for (let t = 0; t < ia.length; t += 3) {
-      const a = ia[t] * 3, b = ia[t + 1] * 3, c = ia[t + 2] * 3;
-      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
-      const nz = ux * vy - uy * vx, nl = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, nz);
-      if (nl > 0 && (nz / nl) * h.side < -0.15) continue;
-      I.push(n + ia[t], n + ia[t + 2], n + ia[t + 1]);
-    }
-    const o = new THREE.BufferGeometry();
-    o.setAttribute('position', new THREE.BufferAttribute(P2, 3));
-    o.setAttribute('normal', new THREE.BufferAttribute(N2, 3));
-    o.setAttribute('color', new THREE.BufferAttribute(C2, 3));
-    o.setAttribute('gloss', new THREE.BufferAttribute(G2, 1));
-    o.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
-    o.computeBoundingSphere();
-    g.dispose();
-    out[h.side] = { g: o, hinge: h.hinge };
+    out[h.side] = { g: leafGeo(d.parts[h.side > 0 ? 'doorR' : 'doorL'], color, h.hinge, [0, 0, h.side]), hinge: h.hinge, axis: 'y', open: h.side * OPEN };
+  }
+  for (const p of d.panels || []) {
+    if (!PANEL_IDS.includes(p.id) || !d.parts[p.part]) continue;
+    out[p.id] = { g: leafGeo(d.parts[p.part], color, p.hinge, p.out || [0, 0, 0]), hinge: p.hinge, axis: p.axis === 'z' ? 'z' : 'y', open: +p.open || 0 };
   }
   return out;
 }
+// para soltar las geometrías de un juego de puertas (carmodels.js, admin.js)
+export function doorGeos(doors) { return doors ? LEAVES.filter((k) => doors[k]).map((k) => doors[k].g) : []; }
 // se ponen con la versión de cerca (sin ellas la carrocería tiene el hueco) y se quitan al alejarse
 export function attachDoors(body, doors) {
   const old = body.userData.doors;
@@ -236,12 +251,14 @@ export function attachDoors(body, doors) {
   detachDoors(body);
   if (!doors) return;
   const m = { src: doors };
-  for (const sd of [1, -1]) {
+  for (const sd of LEAVES) {
     const dr = doors[sd];
+    if (!dr) continue;
     const mesh = new THREE.Mesh(dr.g, body.material);
     mesh.position.set(dr.hinge[0], dr.hinge[1], dr.hinge[2]);
     mesh.castShadow = body.castShadow;
     mesh.userData.door = sd;
+    mesh.userData.axis = dr.axis; mesh.userData.open = dr.open;
     body.add(mesh);
     m[sd] = mesh;
   }
@@ -250,37 +267,53 @@ export function attachDoors(body, doors) {
 export function detachDoors(body) {
   const m = body.userData.doors;
   if (!m) return;
-  body.remove(m[1], m[-1]);
+  for (const sd of LEAVES) if (m[sd]) body.remove(m[sd]);
   body.userData.doors = null;
 }
 // abre la puerta de un lado (1 = +Z, la del pasajero; -1 = la del conductor) y la cierra sola después de unos
-// segundos. Se guarda en el carro, así sirve aunque todavía no esté de cerca.
+// segundos. Se guarda en el carro, así sirve aunque todavía no esté de cerca. También vale para 'rr', 'rl',
+// 'hood' y 'gate' en los modelos que los traen.
 export function swingDoor(v, side, secs) {
   if (!v) return;
   const s = v.doorSwing || (v.doorSwing = { 1: { a: 0, until: 0 }, [-1]: { a: 0, until: 0 } });
-  s[side].until = performance.now() + secs * 1000;
+  (s[side] || (s[side] = { a: 0, until: 0 })).until = performance.now() + secs * 1000;
 }
-const OPEN = 1.15; // radianes
+// las puertas de atrás, el capó y la compuerta se quedan abiertos hasta que se cierran a mano o el carro arranca
+export function carPanels(v) {
+  const m = v && v.mesh && v.mesh.userData.body && v.mesh.userData.body.userData.doors;
+  return m ? PANEL_IDS.filter((k) => m[k]) : [];
+}
+export function panelOpen(v, id) { const s = v && v.doorSwing && v.doorSwing[id]; return !!s && s.until > performance.now(); }
+export function setPanel(v, id, open) {
+  if (!v) return;
+  const s = v.doorSwing || (v.doorSwing = { 1: { a: 0, until: 0 }, [-1]: { a: 0, until: 0 } });
+  (s[id] || (s[id] = { a: 0, until: 0 })).until = open ? Infinity : 0;
+}
 export function animDoors(v, body) {
   const s = v.doorSwing, m = body.userData.doors;
-  if (m && m[1].material !== body.material) m[1].material = m[-1].material = body.material; // quemado (damage.js) o normal
+  if (m && m[1].material !== body.material) for (const sd of LEAVES) if (m[sd]) m[sd].material = body.material; // quemado (damage.js) o normal
   if (!s) return;
   const now = performance.now();
   const dt = Math.min(0.1, (now - (s.t || now)) / 1000);
   s.t = now;
+  const moving = Math.abs(v.speed || 0) > 1.5;
   let busy = false;
-  for (const sd of [1, -1]) {
-    const d = s[sd], want = now < d.until ? 1 : 0;
-    if (d.a !== want) d.a = want > d.a ? Math.min(1, d.a + dt * 3.2) : Math.max(0, d.a - dt * 2.6);
+  for (const sd of LEAVES) {
+    const d = s[sd];
+    if (!d) continue;
+    // con el carro andando, lo que quedó abierto se cierra solo
+    if (moving && d.until === Infinity) d.until = 0;
+    const want = now < d.until ? 1 : 0, slow = sd === 'hood' || sd === 'gate' ? 0.55 : 1;
+    if (d.a !== want) d.a = want > d.a ? Math.min(1, d.a + dt * 3.2 * slow) : Math.max(0, d.a - dt * 2.6 * slow);
     busy = busy || d.a > 0 || want > 0;
     if (m && m[sd]) {
       // al abrir sale rápido y frena al final; al cerrar golpea
       const k = d.a, e = want ? 1 - (1 - k) * (1 - k) : k * (2 - k) * 0.5 + k * k * 0.5;
-      m[sd].rotation.y = sd * OPEN * e;
+      m[sd].rotation[m[sd].userData.axis] = m[sd].userData.open * e;
     }
   }
   if (!busy) {
-    if (m) { m[1].rotation.y = 0; m[-1].rotation.y = 0; }
+    if (m) for (const sd of LEAVES) if (m[sd]) m[sd].rotation[m[sd].userData.axis] = 0;
     v.doorSwing = null;
   }
 }
