@@ -70,9 +70,13 @@ const HELPERS = () => {
   };
   H.shoot = (cx, v, view, col, row, tw, th) => {
     const [a, b, h, ly, fov] = view;
+    // el lienzo del juego puede ser vertical (teléfono): se dibuja con su proporción y se recorta la franja del
+    // centro, abriendo el campo para que a lo ancho entre lo mismo que en una pantalla de 16:10
+    const cv = g.renderer.domElement, asp = cv.width / cv.height, cwv = Math.min(cv.width, cv.height * tw / th);
     const cam = g.camera.clone();
-    cam.aspect = tw / th;
-    cam.fov = fov; cam.updateProjectionMatrix();
+    cam.aspect = asp;
+    const tanH = Math.tan(fov * Math.PI / 360) * (tw / th) * (cv.width / cwv);
+    cam.fov = Math.atan(tanH / asp) * 360 / Math.PI; cam.updateProjectionMatrix();
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading), sx = -fz, sz = fx;
     cam.position.set(v.pos.x + fx * a + sx * b, v.y + h, v.pos.z + fz * a + sz * b);
     cam.lookAt(v.pos.x + fx * (view[5] || 0), v.y + ly, v.pos.z + fz * (view[5] || 0));
@@ -98,6 +102,21 @@ const HELPERS = () => {
     run = false;
     return Math.round((n * 1000) / ms * 10) / 10;
   };
+  // la cámara del juego puesta en un punto fijo junto al carro mientras dura la captura (los avisos y los
+  // botones siguen siendo los del juego); H.free() la suelta
+  H.lock = (v, view) => {
+    const cam = g.camera, [a, b, h, ly, fov] = view;
+    const fx = Math.cos(v.heading), fz = Math.sin(v.heading), sx = -fz, sz = fx;
+    const proto = Object.getPrototypeOf(cam).updateMatrixWorld;
+    cam.updateMatrixWorld = function (force) {
+      this.position.set(v.pos.x + fx * a + sx * b, v.y + h, v.pos.z + fz * a + sz * b);
+      this.lookAt(v.pos.x, v.y + ly, v.pos.z);
+      if (Math.abs(this.fov - fov) > 0.01) { this.fov = fov; this.updateProjectionMatrix(); }
+      return proto.call(this, force);
+    };
+  };
+  H.free = () => { delete g.camera.updateMatrixWorld; };
+  H.low = async () => { g.setView(true); for (let i = 0; i < 300 && !(g.lowView > 0.99); i++) await H.sleep(100); };
   H.leaves = (v) => v.mesh.userData.body.userData.doors || null;
   // cuánto está abierta cada hoja, de 0 a 1
   H.openFrac = (v) => {
@@ -120,6 +139,14 @@ const HELPERS = () => {
 };
 // vistas: [adelante, al costado (+ = a la derecha del carro), altura de la cámara, altura a la que mira, campo, mira más adelante]
 const CLOSED = [[6.4, 4.4, 1.9, 0.9, 30], [0, 9.4, 1.3, 0.95, 30], [-6.6, 4.4, 2.0, 0.95, 30], [9.6, 0, 1.3, 0.9, 26], [-9.6, 0, 1.4, 0.95, 26], [-1.5, -6.6, 7.2, 0.6, 30]];
+// en la calle (con casas a la derecha y el carro propio adelante): de tres cuartos por los dos lados
+const STREET = [[6.4, 4.4, 1.9, 0.9, 30], [-6.6, 4.4, 2.0, 0.95, 30], [6.4, -4.4, 1.9, 0.9, 30], [-6.6, -4.4, 2.0, 0.95, 30]];
+const STREET_OPEN = [[6.6, 4.8, 2.3, 0.95, 32], [-6.8, 4.8, 2.4, 1.0, 32], [6.6, -4.8, 2.3, 0.95, 32], [-6.8, -4.8, 2.4, 1.0, 32]];
+// la cámara del juego fija para las capturas con botones: [adelante, al costado, altura, altura a la que mira, campo]
+const GAME = {
+  pc: { front: [7.0, 4.8, 2.0, 0.9, 40], rear: [-7.2, 5.0, 2.4, 0.95, 40], rearL: [-7.2, -5.0, 2.4, 0.95, 40] },
+  tel: { front: [8.6, -7.4, 2.6, 0.9, 70], rear: [-9.0, -7.6, 3.0, 0.95, 70], rearL: [-9.0, -7.6, 3.0, 0.95, 70] },
+};
 const OPEN = [[6.6, 4.8, 2.3, 0.95, 32], [-6.8, 4.8, 2.4, 1.0, 32], [0.2, -10.2, 1.6, 1.0, 32], [-0.9, 3.3, 1.5, 0.95, 62, -0.9], [5.4, 0.9, 2.5, 1.0, 40, 1.6], [-5.6, 0.5, 1.9, 0.95, 44, -1.4]];
 
 // ---------- 1) computadora, de día: hojas del carro cerrado y abierto, y lo que abre E según dónde estés ----------
@@ -159,14 +186,15 @@ const OPEN = [[6.6, 4.8, 2.3, 0.95, 32], [-6.8, 4.8, 2.4, 1.0, 32], [0.2, -10.2,
     return c.toDataURL('image/jpeg', 0.9);
   }, OPEN));
   // la vista del juego, con todo abierto, desde atrás a la derecha
-  await page.evaluate(() => { const H = window.__H; H.stand(window.__car, -6.4, 3.6); window.__gye.setView(true); });
-  await page.waitForTimeout(12000);
+  await page.evaluate(async (V) => { const H = window.__H, v = window.__car; H.stand(v, -1.0, v.t.W / 2 + 0.7); await H.low(); H.lock(v, V); }, GAME.pc.rear);
+  await page.waitForTimeout(6000);
   await shot(page, 'pc-dia-abierta.png');
   const cl = await page.evaluate(() => window.__H.closeAll(window.__car));
   check('pc: todo se vuelve a cerrar', Object.values(cl).every((f) => !(f > 0.01)), JSON.stringify(cl));
-  await page.waitForTimeout(4000);
+  await page.evaluate((V) => { const H = window.__H, v = window.__car; H.stand(v, 0.6, v.t.W / 2 + 0.7); H.lock(v, V); }, GAME.pc.front);
+  await page.waitForTimeout(6000);
   await shot(page, 'pc-dia-cerrada.png');
-  await page.evaluate(() => window.__gye.setView(false));
+  await page.evaluate(() => { window.__H.free(); window.__gye.setView(false); });
   // qué abre E según dónde está parado el jugador
   const zones = await page.evaluate(() => {
     const g = window.__gye, H = window.__H, v = window.__car, p = g.player, o = {};
@@ -186,6 +214,8 @@ const OPEN = [[6.6, 4.8, 2.3, 0.95, 32], [-6.8, 4.8, 2.4, 1.0, 32], [0.2, -10.2,
   await page.waitForTimeout(6000);
   const hint = await page.evaluate(() => document.getElementById('hint').textContent);
   check('pc: detrás de la camioneta el aviso dice que E abre la compuerta', /E para abrir la compuerta/.test(hint) && /Espacio para subir/.test(hint), hint);
+  await page.evaluate(async (V) => { const H = window.__H; await H.low(); H.lock(window.__car, V); }, GAME.pc.rearL);
+  await page.waitForTimeout(6000);
   await shot(page, 'pc-dia-aviso-compuerta.png');
   // en el tráfico: la calle la sortea entre los detallados
   check('pc: sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
@@ -196,23 +226,25 @@ for (const [size, hour, color] of [['pc', 20.5, '#b9bec3'], ['tel', 11, '#f3f3f0
   const tag = `${size}-${hour > 18 ? 'noche' : 'dia'}`;
   const { ctx, page, errors } = await open(size, `hora=${hour}`);
   await page.evaluate(HELPERS);
-  const det = await page.evaluate(async (color) => {
+  const det = await page.evaluate(async ([color, G]) => {
     const g = window.__gye, H = window.__H;
     await H.waitLevel(g.ownCar, 0, 60000);
     const v = H.place(color);
     const ok = await H.waitLevel(v, 0, 60000);
-    H.stand(v, 6.6, 4.0);
-    g.setView(true);
+    H.stand(v, 0.6, -v.t.W / 2 - 0.7); // junto a la puerta del conductor
+    await H.low();
+    H.lock(v, G.front);
     return ok;
-  }, color);
+  }, [color, GAME[size]]);
   check(`${tag}: modelo detallado`, det);
-  await page.waitForTimeout(12000);
+  await page.waitForTimeout(8000);
   await shot(page, `${tag}-cerrada.png`);
-  if (hour > 18) save(`chongon-${tag}.jpg`, await page.evaluate((V) => window.__H.sheet(window.__car, [V[0], V[2], V[3], V[4]], 2, 720, 450, false), CLOSED));
+  save(`chongon-${tag}.jpg`, await page.evaluate((V) => window.__H.sheet(window.__car, V, 2, 720, 450, false), STREET));
   // el jugador detrás: el botón grande (o E) abre la compuerta
-  const tap = await page.evaluate(async () => {
+  const tap = await page.evaluate(async (V) => {
     const g = window.__gye, H = window.__H, v = window.__car, p = g.player;
     H.stand(v, -v.t.L / 2 - 0.7, 0);
+    H.lock(v, V);
     for (let i = 0; i < 100 && p.nearPanel !== 'gate'; i++) await H.sleep(200);
     const o = { near: p.nearPanel, btn: document.getElementById('btn-enter').textContent, hint: document.getElementById('hint').textContent };
     o.r = p.toggleCar();
@@ -220,18 +252,38 @@ for (const [size, hour, color] of [['pc', 20.5, '#b9bec3'], ['tel', 11, '#f3f3f0
     o.gate = H.openFrac(v).gate; o.inCar = !!p.vehicle || !!p.entering;
     for (let i = 0; i < 50 && !p.nearPanelOpen; i++) await H.sleep(200);
     o.btn2 = document.getElementById('btn-enter').textContent;
+    // el aviso del teléfono tiene que caber sin tapar los botones redondos de la derecha
+    const hr = document.getElementById('hint').getBoundingClientRect();
+    o.hint2 = document.getElementById('hint').textContent; o.hintRight = Math.round(hr.right); o.wide = innerWidth;
     return o;
-  });
+  }, GAME[size].rearL);
   check(`${tag}: detrás de la camioneta, el botón abre la compuerta y no sube al carro`, tap.near === 'gate' && tap.r === 'open' && tap.gate > 0.97 && !tap.inCar, JSON.stringify(tap));
   if (size === 'tel') check(`${tag}: el botón grande dice Abrir y después Cerrar`, tap.btn === 'Abrir' && tap.btn2 === 'Cerrar', `${tap.btn} → ${tap.btn2} · ${tap.hint}`);
-  await page.waitForTimeout(8000);
+  await page.waitForTimeout(6000);
   await shot(page, `${tag}-compuerta.png`);
+  if (size === 'tel') {
+    // el aviso más largo (la puerta de atrás, abierta) cabe a la izquierda de los botones redondos
+    const hint = await page.evaluate(async () => {
+      const g = window.__gye, H = window.__H, v = window.__car, p = g.player;
+      H.stand(v, -1.0, -v.t.W / 2 - 0.7);
+      for (let i = 0; i < 100 && p.nearPanel !== 'rl'; i++) await H.sleep(200);
+      p.toggleCar();
+      for (let i = 0; i < 100 && !p.nearPanelOpen; i++) await H.sleep(200);
+      await H.sleep(1500);
+      const el = document.getElementById('hint'), r = el.getBoundingClientRect();
+      const btns = [...document.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 0 && b.left > innerWidth / 2 && b.bottom > r.top && b.top < r.bottom);
+      return { text: el.textContent, right: Math.round(r.right), wide: innerWidth, firstBtn: btns.length ? Math.round(Math.min(...btns.map((b) => b.left))) : null };
+    });
+    check(`${tag}: el aviso de la puerta de atrás cabe en la pantalla sin tapar botones`, /Toca «Cerrar»: puerta de atrás/.test(hint.text) && hint.right <= hint.wide - 8 && (hint.firstBtn == null || hint.right <= hint.firstBtn), JSON.stringify(hint));
+    await page.waitForTimeout(4000);
+    await shot(page, `${tag}-puerta-atras.png`);
+  }
   // todo abierto, desde adelante a la derecha y desde atrás a la izquierda
-  const op = await page.evaluate(async () => { const H = window.__H, v = window.__car; const f = await H.openAll(v); H.stand(v, -6.6, 4.2); return f; });
+  const op = await page.evaluate(async (V) => { const H = window.__H, v = window.__car; const f = await H.openAll(v); H.stand(v, -v.t.L / 2 - 0.7, 0); H.lock(v, V); return f; }, GAME[size].rear);
   check(`${tag}: todo abierto`, Object.values(op).every((f) => f > 0.97), JSON.stringify(op));
-  await page.waitForTimeout(12000);
+  await page.waitForTimeout(6000);
   await shot(page, `${tag}-abierta.png`);
-  save(`chongon-${tag}-abierta.jpg`, await page.evaluate((V) => window.__H.sheet(window.__car, [V[0], V[1], V[3], V[5]], 2, 720, 450, false), OPEN));
+  save(`chongon-${tag}-abierta.jpg`, await page.evaluate((V) => window.__H.sheet(window.__car, V, 2, 720, 450, false), STREET_OPEN));
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

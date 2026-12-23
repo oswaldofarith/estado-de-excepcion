@@ -4,6 +4,8 @@ import { metros } from './ruta.js';
 
 // lo que se abre con E junto a un carro que lo trae (player.js panelNear)
 const PANEL_NAME = { rr: 'la puerta de atrás', rl: 'la puerta de atrás', hood: 'el capó', gate: 'la compuerta' };
+// en el teléfono el aviso va arriba, junto a los botones redondos: tiene que ser corto para no taparlos
+const PANEL_SHORT = { rr: 'puerta de atrás', rl: 'puerta de atrás', hood: 'capó', gate: 'compuerta' };
 export class HUD {
   constructor(world, landmarks, sectors) {
     this.world = world; this.landmarks = landmarks; this.sectors = sectors;
@@ -173,7 +175,7 @@ export class HUD {
     // junto a una puerta de atrás, el capó o la compuerta de un carro que los trae (car3d.js), E los abre y los cierra
     const pn = !player.vehicle && player.nearPanel ? PANEL_NAME[player.nearPanel] : '', pv = player.nearPanelOpen ? 'cerrar' : 'abrir';
     const hint = player.vehicle ? (stopped ? 'E o Espacio para bajarte' : '') : pn ? `E para ${pv} ${pn} · Espacio para subir al carro` : player.near ? 'E o Espacio para subir al carro' : '';
-    const touchHint = player.vehicle ? '' : pn ? `Toca «${pv === 'abrir' ? 'Abrir' : 'Cerrar'}»: ${pn}. Para manejar, ve a una puerta de adelante` : player.near ? 'Toca «Subir» para manejar' : '';
+    const touchHint = player.vehicle ? '' : pn ? `Toca «${pv === 'abrir' ? 'Abrir' : 'Cerrar'}»: ${PANEL_SHORT[player.nearPanel]}` : player.near ? 'Toca «Subir» para manejar' : '';
     if (this.flashT > 0) this.flashT -= dt;
     const h = this.flashT > 0 ? this.flashText : document.body.classList.contains('touch') ? touchHint : hint;
     this.hintEl.textContent = h;
