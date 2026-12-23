@@ -1,0 +1,278 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma humboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en humboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "se arma canchahumboldt",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "jugador bien parado en canchahumboldt",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 314 m, altura 0.0"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=humboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=colegiohumboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=kinderhumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=kinderhumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 37 m del lugar (5161, -13024)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=kinderhumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 51 m del lugar (5632, -13010)"
+ },
+ {
+  "size": "pc",
+  "name": "?en=canchahumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores al cargar cada ?en=",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma humboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en humboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en colegiohumboldtsamborondon",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 108 m, altura 0.1"
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt existe y está en el mapa",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "se arma canchahumboldt",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "jugador bien parado en canchahumboldt",
+  "ok": true,
+  "extra": "Colegio Alemán Humboldt (Samborondón), a 314 m, altura 0.0"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=humboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 41 m del lugar (5342, -13088)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=colegiohumboldtsamborondon el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=kinderhumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=kinderhumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 37 m del lugar (5161, -13024)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=kinderhumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt existe",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt el jugador empieza afuera",
+  "ok": true,
+  "extra": "afuera, a 51 m del lugar (5632, -13010)"
+ },
+ {
+  "size": "tel",
+  "name": "?en=canchahumboldt el carro queda afuera",
+  "ok": true,
+  "extra": "afuera"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores al cargar cada ?en=",
+  "ok": true,
+  "extra": ""
+ }
+]
