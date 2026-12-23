@@ -427,7 +427,6 @@ for (const [k, c] of Object.entries(HERO_ANIMS)) {
 const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
 // velocidad natural de cada una (en largos del modelo por segundo): ~1,7 caminar, ~3,2 trotar, ~4,3 correr
 const NAT = LOCO.map((c) => c.stride / c.dur);
-const WALK_MAX = NAT[0] * 1.4;
 
 const accQ = new Float32Array(NB * 4), accH = new Float32Array(3);
 let accN = 0;
@@ -484,12 +483,10 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // velocidad respecto al cuerpo: el mismo paso se ve igual de cerca (vista baja) o de lejos
   const v = speed / (g.scale.x || 1);
   // cuánto de cada andar: caminar → trotar → correr
-  // caminar cubre también el paso rápido (hasta ~1,4 veces su velocidad natural, alargando el ritmo),
-  // así el paso normal del juego es un andar de verdad y no un trote
   let tw = 1, tj = 0, tr = 0;
   if (v > NAT[2]) { tw = 0; tr = 1; }
   else if (v > NAT[1]) { tr = (v - NAT[1]) / (NAT[2] - NAT[1]); tj = 1 - tr; tw = 0; }
-  else if (v > WALK_MAX) { tj = smooth((v - WALK_MAX) / (NAT[1] - WALK_MAX)); tw = 1 - tj; }
+  else if (v > NAT[0]) { tj = (v - NAT[0]) / (NAT[1] - NAT[0]); tw = 1 - tj; }
   const k = Math.min(1, dt * 5), w = u.w;
   w[0] += (tw - w[0]) * k; w[1] += (tj - w[1]) * k; w[2] += (tr - w[2]) * k;
   const ws = w[0] + w[1] + w[2]; w[0] /= ws; w[1] /= ws; w[2] /= ws;
@@ -643,15 +640,12 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const [hx, hz] = W(heel), [tx, tz] = W(toe);
     const gh = (ground(hx, hz, ref) - rootY) / s, gt = (ground(tx, tz, ref) - rootY) / s;
     let want = Math.max(gh, gt);
-    if (c < 0.995) {
-      // al caminar el pie va más bajo que al trotar: mira un pie entero adelante, y a medio camino
-      for (const f of [0.5, 1.0]) {
-        const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * f, toe[1], toe[2] + (toe[2] - heel[2]) * f]);
-        want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
-      }
+    if (c < 0.95) {
+      const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * 0.6, toe[1], toe[2] + (toe[2] - heel[2]) * 0.6]);
+      want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
     }
     want = Math.max(-0.5, Math.min(0.5, want));
-    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.995 ? 60 : 30) : 14));
+    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (c < 0.95 ? 60 : 30) : 14));
     // rampa: inclinación entre talón y punta (un escalón o un bordillo no inclinan el pie)
     const dd = gt - gh, fx = toe[0] - heel[0], fz = toe[2] - heel[2], fl = Math.hypot(fx, fz) || 1;
     const tilt = Math.abs(dd) < 0.09 ? Math.atan2(dd, fl) * c : 0;
