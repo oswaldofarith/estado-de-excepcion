@@ -27,7 +27,7 @@ const inPage = () => {
   window.__st = () => { const M = g.missions, a = M.active, st = a && a.m.steps[a.i]; return { mis: a ? a.m.id : null, i: a ? a.i : -1, step: st ? st.type : null, vin: M.vin.isOpen ? M.vin.actual : 0, done: [...M.done], money: g.wallet.money, hour: +g.daynight.hour.toFixed(2), hp: g.fight.pl.hp, rival: g.fight.duel ? g.fight.duel.hp : null, veh: !!g.player.vehicle }; };
   // pelea sola, como alguien que juega normal: se cubre un momento después de ver venir el golpe (a veces no lo ve) y
   // pega cuando el rival baja los puños. En celular usa los botones de la pantalla. Termina cuando cambia el paso
-  const boton = (id, tipo) => { const b = document.getElementById(id), r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent(tipo, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); };
+  const boton = (id, tipo) => { const b = document.getElementById(id); b.setPointerCapture = () => {}; /* (un dedo de mentira no se puede capturar) */ const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent(tipo, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); };
   let cub = false;
   const cubre = (on) => { if (on === cub) return; cub = on; if (g.missions.touch()) boton('btn-guard', on ? 'pointerdown' : 'pointerup'); else key('KeyY', on); };
   const golpea = (pat) => { if (g.missions.touch()) { const id = pat ? 'btn-kick' : 'btn-punch'; boton(id, 'pointerdown'); boton(id, 'pointerup'); } else tap(pat ? 'KeyI' : 'KeyU'); };
