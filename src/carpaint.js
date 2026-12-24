@@ -12,6 +12,9 @@
 // - De noche: el reflejo no baja de un resplandor de ciudad, y un filo azulado marca el contorno.
 import * as THREE from 'three';
 
+// negros que de noche tienen que verse negros y no azulados por el reflejo del cielo (la Tahoe de «Las Cafivas»)
+export const MATE = new Set(['#0a0a0a']);
+
 export const CAR_REFL = {
   zenith: { value: new THREE.Color('#5a9bd4') },
   horizon: { value: new THREE.Color('#a3cbe6') },

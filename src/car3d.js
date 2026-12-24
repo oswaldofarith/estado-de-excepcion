@@ -10,7 +10,7 @@
 // Los modelos propios pueden traer además las puertas de atrás, el capó y la compuerta (más abajo, «panels»).
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { matCar } from './carpaint.js';
+import { matCar, MATE } from './carpaint.js';
 
 const BASE = './carros3d/';
 const GLOSS = [0.35, 1, 1, 0.7, 0.15, 0.03, 0.55, 0.2, 0.5, 0.5]; // por código de papel (car3d.mjs CODE)
@@ -92,7 +92,7 @@ function geo(part, paint) {
   const dark = pc ? pc.r * 0.3 + pc.g * 0.59 + pc.b * 0.11 < 0.01 : false;
   for (let i = 0; i < n; i++) {
     const code = part.col[i * 4 + 3];
-    if (code === PAINT && pc) { C[i * 3] = pc.r; C[i * 3 + 1] = pc.g; C[i * 3 + 2] = pc.b; G[i] = dark ? 1.15 : 1; }
+    if (code === PAINT && pc) { C[i * 3] = pc.r; C[i * 3 + 1] = pc.g; C[i * 3 + 2] = pc.b; G[i] = MATE.has(paint) ? 0.5 : dark ? 1.15 : 1; }
     else {
       for (let a = 0; a < 3; a++) C[i * 3 + a] = s2l(part.col[i * 4 + a] / 255);
       G[i] = GLOSS[code] ?? 0.35;

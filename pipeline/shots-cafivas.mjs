@@ -195,6 +195,8 @@ for (const size of ['pc', 'tel']) {
   await vinetas(page, tel, size, [6]);
   s = await page.evaluate(() => { const g = window.__gye, C = g.missions.caf, T = C.tahoe, v = g.player.vehicle; return { st: window.__st(), T: T && { d: Math.round(Math.hypot(T.pos.x - v.pos.x, T.pos.z - v.pos.z)), tag: T.t.tag, paint: T.paint || T.t.paint }, tema: JSON.stringify(g.missions.musica.tema || null) }; });
   check(size, 'aparece la camioneta negra atrás', s.st.step === 'huida' && !!s.T && s.T.d > 15 && s.T.d < 60, JSON.stringify(s));
+  s = await page.evaluate(() => { const P = window.__gye.missions.police, p = window.__gye.player.pos; P.cool = 0; P.crime(1, 'prueba', p.x, p.z, true); return { mute: P.mute, level: P.level }; });
+  check(size, 'la Policía no se mete en la persecución', s.mute === true && s.level === 0, JSON.stringify(s));
   await page.evaluate(() => window.__casa());
   m = await page.evaluate(() => window.__maneja('M.active.st.t>9', 60000, 13));
   await captura(page, `${size}-10-persecucion`, 2500);

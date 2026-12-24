@@ -88,7 +88,7 @@ export const PLACES = {
   //   troupe: quienes esperan ahí los dibuja cafivas.js
   sa: { spot: [2031.2, -5768.6, 3.14], who: 'baby', troupe: true, label: 'SA, edificio Del Portal', street: 'Vía a Samborondón' },
   // · a dónde llevas a las Cafivas. Para cambiar el destino basta esta línea: afuera de la garita de la etapa Bolonia
-  cafivas_casa: { spot: [-5451, -15592, 1.57], label: 'La Rioja, etapa Bolonia', street: 'Afuera de la garita' },
+  cafivas_casa: { spot: [-5451, -15592, 1.57], label: 'La Rioja, etapa Bolonia', street: 'afuera de la garita de Bolonia' },
 };
 
 // Encargos sueltos: no son parte del capítulo. Te escriben al teléfono un rato después de empezar a jugar

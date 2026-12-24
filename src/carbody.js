@@ -4,7 +4,7 @@
 // Diseños propios inspirados en las proporciones de cada carro: sin logos, emblemas ni letreros.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
-import { glossify, hexKey } from './carpaint.js';
+import { glossify, hexKey, MATE } from './carpaint.js';
 
 // ---------- rasgos de cada modelo ----------
 // hl faros: slim (delgados), split (luz diurna arriba y faro abajo), bar (franja de lado a lado),
@@ -455,7 +455,7 @@ function glossFor(paint, rocker) {
     [hexKey(DARK), 0.55], ['1a1a1c', 0.15], ['2a2c2f', 0.5], [hexKey(PLASTIC), 0.12], [hexKey(TIRE), 0], ['2a2c30', 0.25],
     [hexKey(PLATE), 0.2], ['ffffff', 0.3],
   ]);
-  const pg = lum(paint) < 0.05 ? 1.15 : 1;
+  const pg = MATE.has(paint) ? 0.5 : lum(paint) < 0.05 ? 1.15 : 1;
   return (k) => (k === P ? pg : k === R ? 0.7 : G.has(k) ? G.get(k) : 0.35);
 }
 // balde: piso, paredes del color del carro, compuerta y bordes negros

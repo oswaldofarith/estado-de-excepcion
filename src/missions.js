@@ -32,7 +32,7 @@ import { Cafivas } from './cafivas.js';
 // la camioneta gris de la historia: una Hilux doble cabina gris oscuro
 CAR_TYPES.mis_gris = { ...CAR_TYPES.m_toyota_hilux, paint: '#5d6166', tag: 'camioneta gris' };
 // la Tahoe negra de «Las Cafivas»: el Ceibo Chongón (diseño propio del juego, tres filas) pintado de negro
-CAR_TYPES.mis_tahoe = { ...CAR_TYPES.m_ceibo_chongon, paint: '#0b0b0d', tag: 'camioneta negra' };
+CAR_TYPES.mis_tahoe = { ...CAR_TYPES.m_ceibo_chongon, paint: '#0a0a0a', tag: 'camioneta negra' };
 
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };

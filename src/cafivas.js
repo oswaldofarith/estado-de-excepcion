@@ -531,7 +531,13 @@ export class Cafivas {
     }
     const pelea = !!st && st.type === 'pelea';
     const alto = typeof innerHeight !== 'undefined' && innerHeight > innerWidth;
-    mis.camK = pelea ? (alto ? 0.5 : 0.56) : 1;
+    mis.camK = pelea ? (alto ? 0.42 : 0.4) : 1;
+    // mientras huyes de la Tahoe la Policía no se mete: la persecución es una sola
+    if (mis.police) {
+      const calla = !!st && (pelea || st.type === 'maneja' || st.type === 'huida' || st.type === 'espera');
+      if (calla && !mis.police.mute && mis.police.level > 0) mis.police.forgive();
+      mis.police.mute = calla;
+    }
     if (!pelea && player.noCar) player.noCar = false;
     this.barras(pelea ? st : null);
     // el reloj, a un quinto de su paso y sin pasar de las 04:30
@@ -554,6 +560,7 @@ export class Cafivas {
     if (this.mis.musica) this.mis.musica.pon(null);
     this.barras(null);
     this.mis.camK = 1; this.rastro = null;
+    if (this.mis.police) this.mis.police.mute = false;
     if (this.cerca === 'pelea') this.limpia();
   }
 

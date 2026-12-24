@@ -261,6 +261,7 @@ export class Police {
   // después de cada uno hay unos segundos en que otro no vuelve a subir la alerta
   crime(amount, msg, x, z, force = false) {
     if (adminPrefs.isOff('juego:persecucion')) return; // apagada en Administración: nadie te persigue
+    if (this.mute) return; // un tramo de misión en que la Policía no se mete (cafivas.js)
     if (this.cool > 0) { if (this.level > 0) { this.seen = true; this.hidden = 0; this.lastSeen.x = x; this.lastSeen.z = z; } return; }
     if (!force && !this.witness(x, z, 90)) return;
     const before = this.level;
