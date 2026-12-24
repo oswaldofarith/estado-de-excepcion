@@ -1,0 +1,50 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=terminalterrestre empieza en la plaza, entre los taxis y los andenes",
+  "ok": true,
+  "extra": "en 522.8,-5454.6 · a 0.0 m"
+ },
+ {
+  "size": "pc",
+  "name": "el terminal sale una sola vez en la lista de lugares",
+  "ok": true,
+  "extra": "{\"n\":1,\"name\":\"Terminal Terrestre Jaime Roldós Aguilera\",\"sites\":[\"terminal\",\"elterminal\",\"terminal25\",\"co-terminal\"]}"
+ },
+ {
+  "size": "pc",
+  "name": "se arma terminal",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "el modelo no tiene valores rotos",
+  "ok": true,
+  "extra": "47 mallas · 29407 triángulos · versión completa (calidad 2)"
+ },
+ {
+  "size": "pc",
+  "name": "hay taxis parqueados adelante y buses atrás",
+  "ok": true,
+  "extra": "[true,true]"
+ },
+ {
+  "size": "pc",
+  "name": "de día los buses urbanos entran, paran y salen de los andenes",
+  "ok": true,
+  "extra": "{\"entran\":19,\"paran\":16,\"salen\":14,\"max\":7,\"media\":6.7}"
+ },
+ {
+  "size": "pc",
+  "name": "de noche se prenden las luces y las cubiertas de los andenes quedan iluminadas",
+  "ok": true,
+  "extra": "{\"hour\":21.09,\"glow\":2,\"em\":1,\"wash\":0.52}"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
