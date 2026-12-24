@@ -704,7 +704,7 @@ export class Admin {
       ${this.freqRows(id, 4, 'Frecuencia')}
     </div>`;
   }
-  // los seis sectores con su deslizador; fid: de quién es la frecuencia (un carro, 'ped:<tipo>' o 'ped:*')
+  // los ocho sectores con su deslizador; fid: de quién es la frecuencia (un carro, 'ped:<tipo>' o 'ped:*')
   freqRows(fid, max, what) {
     const rows = SECTORES.map(([k, name]) => {
       const v = adminPrefs.freq(fid, k);
