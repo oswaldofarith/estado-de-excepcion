@@ -1,0 +1,8 @@
+- ✓ [tel] ?en=terminalterrestre empieza en la plaza, entre los taxis y los andenes en 522.8,-5454.6 · a 0.0 m
+- ✓ [tel] el terminal sale una sola vez en la lista de lugares {"n":1,"name":"Terminal Terrestre Jaime Roldós Aguilera","sites":["terminal","elterminal","terminal25","co-terminal"]}
+- ✓ [tel] se arma terminal 
+- ✓ [tel] el modelo no tiene valores rotos 26 mallas · 12837 triángulos · versión modesta (calidad 1)
+- ✓ [tel] hay taxis parqueados adelante y buses atrás [true,true]
+- ✓ [tel] de día los buses urbanos entran, paran y salen de los andenes {"entran":12,"paran":8,"salen":7,"max":4,"media":3.5}
+- ✓ [tel] de noche se prenden las luces y las cubiertas de los andenes quedan iluminadas {"hour":21.14,"glow":2,"em":1,"wash":0.52}
+- ✓ [tel] sin errores en la consola 
