@@ -5,7 +5,9 @@
 //   node pipeline/smoke-historial.mjs
 import fs from 'node:fs';
 const el = () => ({ classList: { add() {}, remove() {}, toggle() {}, contains: () => true }, style: {}, dataset: {}, querySelector: () => null, addEventListener() {}, appendChild() {} });
-globalThis.document = { getElementById: () => null, body: { ...el(), classList: { ...el().classList, contains: () => false } }, createElement: el };
+// un lienzo de mentira para las texturas
+const ctx2d = new Proxy(() => ctx2d, { get: (_, k) => (k === 'data' ? new Uint8ClampedArray(4 << 18) : k === Symbol.toPrimitive ? () => 0 : ctx2d), set: () => true, apply: () => ctx2d });
+globalThis.document = { getElementById: () => null, body: { ...el(), classList: { ...el().classList, contains: () => false } }, createElement: () => ({ ...el(), getContext: () => ctx2d }) };
 globalThis.addEventListener = () => {};
 globalThis.location = { search: '' };
 globalThis.innerWidth = 1440; globalThis.innerHeight = 900;
