@@ -6,7 +6,6 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, box, cyl, addPrism, orientedBox } from './geom.js';
 import { heightAt } from './terrain.js';
-import { parkSlot } from './parked.js';
 import { olmedo, terminalFrame, OFFICE, underCover } from './aeropuerto.js';
 import { glowMat } from './fx.js';
 import { Sauces } from './sauces.js';
@@ -56,6 +55,7 @@ import { Malecon2000 } from './malecon2000.js';
 import { delPortal } from './delportal.js';
 import { losArcos } from './losarcos.js';
 import { villagePlaza } from './villageplaza.js';
+import { terminalTerrestre } from './terminalterrestre.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -207,9 +207,6 @@ function airliner(b, x, y, z, a, lv, s = 1) {
   part(PRIM.box, 0.5, 3.9, 0, 22, 0.35, 3.96, 0, 0, 0, '#2b3640');
 }
 
-// bus en su andén: un bus de verdad (parked.js), que se puede tomar y manejar
-function bus(b, x, z, a) { parkSlot(x, z, a, { owner: b, type: 'bus' }); }
-
 export class North {
   constructor(landmarks, places) {
     this.lm = landmarks; this.world = landmarks.world; this.scene = landmarks.scene; this.lowSpec = landmarks.lowSpec;
@@ -280,7 +277,7 @@ export class North {
       this.solid(ring);
       const [x, z] = centroid(ring);
       info('terminal', 'Terminal Terrestre de Guayaquil', 'De aquí salen los buses a todo el país. Andenes llenos día y noche.', x, z, 120, { short: 'Terminal', big: true });
-      this.site('terminal', x, z, 90, () => this.busTerminal(P.terminalFp));
+      this.site('terminal', x, z, 90, () => new THREE.Group()); // lo arma terminalterrestre.js (abajo)
       landmarks.pos.terminal = this.front(ring, 30);
     }
     // barrios del norte para ?en=
@@ -418,6 +415,9 @@ export class North {
     // el centro comercial Village Plaza, en la esquina de la Av. Samborondón y la Av. Los Arcos: las dos torres, los
     // techos de teja, la cúpula de vidrio y la antena (villageplaza.js). Al final, para no cambiar claves.
     villagePlaza(this, { sign, put, ccw });
+    // el Terminal Terrestre Jaime Roldós Aguilera: el edificio de los tres techos, los andenes celestes en semicírculo, los
+    // taxis y el patio de los interprovinciales (terminalterrestre.js). Usa el sitio 'terminal' de siempre.
+    terminalTerrestre(this, { sign, put, ccw });
   }
 
   // un lugar que se arma al acercarse
@@ -764,38 +764,6 @@ export class North {
     for (const e of longEdges(ring, 2)) {
       const w = Math.min(36, e.L * 0.6);
       g.add(put(sign(S.txt, w, w / 6.5, { bg: S.bg, fg: S.fg || '#ffffff', sub: S.sub, sun: S.sun }), e.x + e.nx * 0.6, y + S.h - 5.5, e.z + e.nz * 0.6, e.nx, e.nz));
-    }
-    return g;
-  }
-
-  // ---------- Terminal Terrestre ----------
-  busTerminal(fp) {
-    const g = new THREE.Group(), b = new Builder(), gl = new Builder();
-    const ring = ccw(rectRing(fp)), y = heightAt(fp.x, fp.z), ux = Math.cos(fp.a), uz = Math.sin(fp.a);
-    const cl = (u, v) => [fp.x + u * ux - v * uz, fp.z + u * uz + v * ux];
-    addPrism(b, ring, y, y + 16, '#c7ccd1', '#b4babf', { windows: false });
-    addPrism(b, ring, y + 5, y + 10, '#3b6a8f', '#b4babf', { windows: false });
-    // gran techo curvo a lo largo
-    b.addGeometry(PRIM.cyl16, M(fp.x, y + 16, fp.z, 14, fp.L + 10, fp.W + 6, -fp.a, 0, Math.PI / 2), '#e3e6e9');
-    // franja luminosa
-    for (const s of [-1, 1]) { const [x, z] = cl(0, s * (fp.W / 2 + 0.2)); gl.addGeometry(PRIM.box, M(x, y + 7.5, z, fp.L * 0.9, 1.2, 0.3, -fp.a), '#ffe9c2'); }
-    // andenes con techo y buses en un lado largo
-    const COLS = ['#2f8f5b', '#c8423b', '#1f5fa8', '#f2b632', '#ffffff', '#6b3fa0', '#e86a1f'];
-    const v0 = fp.W / 2 + 10;
-    const [rx, rz] = cl(0, v0);
-    obox(b, rx, y + 5, rz, fp.L, 0.5, 16, fp.a, '#d5d8db');
-    for (let k = 0; k <= 8; k++) { const [x, z] = cl(-fp.L / 2 + (k / 8) * fp.L, v0 - 7); b.addGeometry(PRIM.box, M(x, y + 2.5, z, 0.5, 5, 0.5), '#8d949a'); }
-    const nb = Math.floor(fp.L / 4.4);
-    for (let k = 0; k < nb; k++) {
-      if (k % 3 === 2) continue;
-      const [x, z] = cl(-fp.L / 2 + (k + 0.5) * (fp.L / nb), v0 + 1);
-      bus(b, x, z, fp.a + Math.PI / 2, COLS[k % COLS.length], y);
-    }
-    g.add(this.mesh(b));
-    g.add(new THREE.Mesh(gl.build(), glowMat));
-    for (const s of [-1, 1]) {
-      const [x, z] = cl(0, s * (fp.W / 2 + 0.6));
-      g.add(put(sign('TERMINAL TERRESTRE', 40, 5, { bg: '#16324f', sub: 'GUAYAQUIL' }), x, y + 12.8, z, -uz * s, ux * s));
     }
     return g;
   }

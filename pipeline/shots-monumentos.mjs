@@ -1,5 +1,5 @@
-// Capturas de los monumentos (Guacamayo, Mono Machín, Iguana, Orquídea, Guayas y Quil, Eloy Alfaro, las Manos
-// Entrelazadas y el Terminal Terrestre) en un Chromium sin pantalla, en computadora y teléfono: empieza en el
+// Capturas de los monumentos (Guacamayo, Mono Machín, Iguana, Orquídea, Guayas y Quil, Eloy Alfaro y las Manos
+// Entrelazadas) en un Chromium sin pantalla, en computadora y teléfono: empieza en el
 // ?en= del primero (MON=guayasquil,alfaro… elige cuáles), comprueba el punto de partida, y va a cada uno: espera
 // que se arme, toma la vista del juego y tres vistas de cerca con una cámara aparte (y una de noche).
 // Uso (con el juego en http://localhost:4173/): node pipeline/shots-monumentos.mjs capturas
@@ -18,16 +18,16 @@ const check = (size, name, ok, extra = '') => {
   console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`);
 };
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
-const ALL = ['guacamayo', 'mono', 'iguana', 'orquidea', 'guayasquil', 'alfaro', 'manos', 'terminal'];
+const ALL = ['guacamayo', 'mono', 'iguana', 'orquidea', 'guayasquil', 'alfaro', 'manos'];
 const KEYS = process.env.MON ? process.env.MON.split(',').filter((k) => ALL.includes(k)) : ALL;
 const K0 = KEYS[0];
 // vistas: distancia (en altos del monumento), ángulo desde el frente y altura de la cámara (fracción del alto)
 const VIEWS = { frente: [1.25, 0, 0.45], lado: [1.25, 1.2, 0.5], atras: [1.3, 2.6, 0.55] };
-const HT = { guacamayo: 17, mono: 11.5, iguana: 9, orquidea: 8, guayasquil: 31, alfaro: 15.2, manos: 21, terminal: 28 };
-// el terminal es más largo que alto: la cámara se aleja más
-const FAR = { terminal: 3.4, guayasquil: 1.3 };
-// qué tan lejos puede quedar el jugador al empezar (el terminal es enorme y su ?en= está en la calle de enfrente)
-const NEAR = { terminal: 130, guayasquil: 60 };
+const HT = { guacamayo: 17, mono: 11.5, iguana: 9, orquidea: 8, guayasquil: 31, alfaro: 15.2, manos: 21 };
+// de qué monumentos la cámara se aleja más
+const FAR = { guayasquil: 1.3 };
+// qué tan lejos puede quedar el jugador al empezar
+const NEAR = { guayasquil: 60 };
 
 async function shot(page, key, ang, dist, hy) {
   const data = await page.evaluate(([k, ang, dist, hy, H, F]) => {
@@ -81,14 +81,14 @@ for (const size of ['pc', 'tel']) {
       if (tel && name !== 'frente') continue;
       fs.writeFileSync(`${out}/${size}-${key}-${name}.png`, await shot(page, key, ang, dist, hy));
     }
-    if (!tel && (key === 'guacamayo' || key === 'guayasquil' || key === 'alfaro' || key === 'terminal')) {
+    if (!tel && (key === 'guacamayo' || key === 'guayasquil' || key === 'alfaro')) {
       await page.evaluate(() => window.__gye.daynight.skip(10));
       await page.waitForTimeout(1500);
       fs.writeFileSync(`${out}/${size}-${key}-noche.png`, await shot(page, key, 0.5, 1.3, 0.4));
       await page.evaluate(() => window.__gye.daynight.skip(-10));
     }
     // caminar hacia el monumento: se pone al jugador al este, camina al oeste (A) y choca con la base
-    if (!tel && key !== 'terminal') {
+    if (!tel) {
       const p0 = await page.evaluate((k) => {
         const g = window.__gye, m = g.landmarks.north.monumentos.at[k];
         g.player.pos.x = m.x + 14; g.player.pos.z = m.z; g.player.speed = 0;

@@ -5,14 +5,13 @@
 // Monjas (Urdesa) y la estructura de orquídeas junto a la Av. Francisco de Orellana, camino al
 // Jardín Botánico en Las Orquídeas. Cada uno va en el punto que le da OpenStreetMap (ver LUGARES).
 // También Guayas y Quil y Eloy Alfaro (la ola de los montoneros) a la entrada por el Puente de la Unidad Nacional, y los modelos nuevos
-// de las Manos Entrelazadas (Av. de las Américas) y del Terminal Terrestre como pirámide cuadrangular truncada.
+// de las Manos Entrelazadas (Av. de las Américas). El Terminal Terrestre está en terminalterrestre.js.
 // Como en north.js, cada uno se arma al acercarse y se libera al alejarse.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
 import { floodlight } from './noche.js';
 import { heightAt } from './terrain.js';
-import { parkSlot } from './parked.js';
 import { rng, palm } from './kennedy.js';
 
 const TAU = Math.PI * 2;
@@ -117,30 +116,6 @@ export class Sculpt {
   }
 }
 
-// tronco de pirámide de base rectangular en el marco cl(u, v): caras planas, normales hacia afuera
-const _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3(), _D = new THREE.Vector3(), _N = new THREE.Vector3(), _O = new THREE.Vector3();
-function quadOut(b, A, B, C, D, out, col) {
-  _N.subVectors(B, A).cross(_O.subVectors(D, A)).normalize();
-  if (_N.dot(out) < 0) { [B, D] = [D, B]; _N.negate(); }
-  const c = _c.set(col), i = b.vert(A.x, A.y, A.z, _N.x, _N.y, _N.z, c);
-  b.vert(B.x, B.y, B.z, _N.x, _N.y, _N.z, c); b.vert(C.x, C.y, C.z, _N.x, _N.y, _N.z, c); b.vert(D.x, D.y, D.z, _N.x, _N.y, _N.z, c);
-  b.quad(i, i + 1, i + 2, i + 3);
-}
-function frustum(b, cl, y0, y1, l0, w0, l1, w1, col, top = false) {
-  const P = (u, v, y, V) => { const [x, z] = cl(u, v); return V.set(x, y, z); };
-  const [cx, cz] = cl(0, 0), out = new THREE.Vector3();
-  for (const [su, sv, eu, ev] of [[1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1], [-1, -1, 1, -1]]) {
-    const A = P(su * l0, sv * w0, y0, _A.clone()), B = P(eu * l0, ev * w0, y0, _B.clone());
-    const C = P(eu * l1, ev * w1, y1, _C.clone()), D = P(su * l1, sv * w1, y1, _D.clone());
-    out.set((A.x + B.x) / 2 - cx, 0.001, (A.z + B.z) / 2 - cz);
-    quadOut(b, A, B, C, D, out, col);
-  }
-  if (top) quadOut(b, P(l1, -w1, y1, _A.clone()), P(l1, w1, y1, _B.clone()), P(-l1, w1, y1, _C.clone()), P(-l1, -w1, y1, _D.clone()), out.set(0, 1, 0), col);
-}
-// bus de los andenes (como el de north.js)
-// bus en su andén: un bus de verdad (parked.js), que se puede tomar y manejar
-function bus(b, x, z, a) { parkSlot(x, z, a, { owner: b, type: 'bus' }); }
-
 export class Monumentos {
   constructor(north, h) {
     this.north = north; this.h = h;
@@ -217,16 +192,6 @@ export class Monumentos {
       // de frente a los pulgares, en el lado del parterre que tiene espacio (el de kennedy.js caía en la calle)
       lm.pos.manos = [m.x + face[0] * 11 - 25, m.z + face[1] * 11 - 25];
       lm.pos.manosentrelazadas = lm.pos.hospitalidad = lm.pos.fraternidad = lm.pos.manos;
-    }
-
-    // ---------- Terminal Terrestre Jaime Roldós Aguilera: pirámide cuadrangular truncada ----------
-    const fp = north.places && north.places.terminalFp;
-    if (fp) {
-      this.at.terminal = { x: fp.x, z: fp.z, fp, face: [-Math.sin(fp.a), Math.cos(fp.a)] };
-      const i = lm.info.find((q) => q.key === 'terminal');
-      if (i) i.desc = 'El Terminal Terrestre Jaime Roldós Aguilera: una pirámide cuadrangular truncada de vidrio y franjas blancas. De aquí salen los buses a todo el país, día y noche.';
-      this.redo('terminal', () => this.terminal(fp));
-      lm.pos.terminalterrestre = lm.pos.jaimeroldos = lm.pos.terminal;
     }
   }
 
@@ -822,50 +787,5 @@ export class Monumentos {
     S.b = gl; this.spots(S, gl, 3.2, 4, 1.25);
     this.plaque(g, S, 'HOSPITALIDAD GUAYAQUILEÑA', '', 3.12, 1.6, 4.6);
     return this.pack(g, b, null, gl);
-  }
-
-  // ---------- Terminal Terrestre Jaime Roldós Aguilera: pirámide cuadrangular truncada ----------
-  terminal(fp) {
-    const g = this.group(fp.x, fp.z), b = new Builder(), gl = new Builder();
-    const y = 0, ux = Math.cos(fp.a), uz = Math.sin(fp.a);
-    const cl = (u, v) => [fp.x + u * ux - v * uz, fp.z + u * uz + v * ux];
-    const L = fp.L, W = fp.W, H = 25, run = 13, FL = 5;
-    // tronco de pirámide por pisos: franja blanca de losa y paño de vidrio
-    const slice = (bb, y0, y1, r0, r1, col) => frustum(bb, cl, y + y0, y + y1, L / 2 - r0, W / 2 - r0, L / 2 - r1, W / 2 - r1, col);
-    for (let k = 0; k < FL; k++) {
-      const a = (k / FL) * H, c = ((k + 1) / FL) * H, r = (h) => (h / H) * run;
-      slice(b, a, a + 0.9, r(a), r(a + 0.9), '#eef0f0');
-      slice(b, a + 0.9, c, r(a + 0.9), r(c), k % 2 ? '#3d6f8f' : '#467a99');
-      // luz de los pisos por la noche, un poco afuera del vidrio
-      slice(gl, a + 2.6, a + 2.9, r(a + 2.6) - 0.08, r(a + 2.9) - 0.08, '#ffe3b0');
-    }
-    // remate: losa plana con el tragaluz continuo a lo largo
-    const tl = L / 2 - run, tw = W / 2 - run;
-    frustum(b, cl, y + H, y + H + 0.8, tl + 0.4, tw + 0.4, tl + 0.4, tw + 0.4, '#e3e6e8', true);
-    frustum(b, cl, y + H + 0.8, y + H + 3.2, tl - 3, 4.5, tl - 3, 1.2, '#9fc3d6', true);
-    // entradas con marquesina en los dos lados largos
-    for (const s of [-1, 1]) {
-      const [x, z] = cl(0, s * (W / 2 + 2.5));
-      b.addGeometry(PRIM.box, M(x, y + 5.2, z, 30, 0.5, 6, -fp.a), '#e9ecee');
-      for (const u of [-13, -4.5, 4.5, 13]) { const [px, pz] = cl(u, s * (W / 2 + 5)); b.addGeometry(PRIM.cyl8, M(px, y + 2.6, pz, 0.5, 5.2, 0.5), '#9aa2a8'); }
-      const [gx, gz] = cl(0, s * (W / 2 + 0.3));
-      gl.addGeometry(PRIM.box, M(gx, y + 2.4, gz, 26, 4.2, 0.3, -fp.a), '#fff0d2');
-      const [lx, lz] = cl(0, s * (W / 2 + 5.3));
-      g.add(this.h.put(this.h.sign('TERMINAL TERRESTRE', 22, 3, { bg: '#16324f', sub: 'JAIME ROLDÓS AGUILERA' }), lx, y + 7.2, lz, -uz * s, ux * s));
-    }
-    // andenes techados y buses en un lado largo, como antes
-    const COLS = ['#2f8f5b', '#c8423b', '#1f5fa8', '#f2b632', '#ffffff', '#6b3fa0', '#e86a1f'];
-    const v0 = W / 2 + 10, a0 = fp.a;
-    { const [rx, rz] = cl(0, v0); b.addGeometry(PRIM.box, M(rx, y + 5.25, rz, L, 0.5, 16, -a0), '#d5d8db'); }
-    for (let k = 0; k <= 8; k++) { const [x, z] = cl(-L / 2 + (k / 8) * L, v0 - 7); b.addGeometry(PRIM.box, M(x, y + 2.5, z, 0.5, 5, 0.5), '#8d949a'); }
-    const nb = Math.floor(L / 4.4);
-    for (let k = 0; k < nb; k++) {
-      if (k % 3 === 2) continue;
-      const [x, z] = cl(-L / 2 + (k + 0.5) * (L / nb), v0 + 1);
-      bus(b, x, z, a0 + Math.PI / 2, COLS[k % COLS.length], y);
-    }
-    g.add(this.north.mesh(b));
-    g.add(new THREE.Mesh(gl.build(), glowMat));
-    return g;
   }
 }

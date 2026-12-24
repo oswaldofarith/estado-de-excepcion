@@ -175,6 +175,11 @@ export class Parked {
     b.addGeometry(PRIM.box, M(0, 0.25 + 0.375, 0, 4.3, 0.75, 1.8), '#ffffff');
     b.addGeometry(PRIM.box, M(-0.3, 1.0 + 0.275, 0, 2.3, 0.55, 1.6), '#3a4048');
     this.boxes = new Pool(scene, b.build(), boxMat, false);
+    // la de los buses: un solo cuerpo alto con su franja de ventanas (con la de carro parecían autos gigantes)
+    const bb = new Builder();
+    bb.addGeometry(PRIM.box, M(0, 0.12 + 0.65, 0, 4.3, 1.3, 1.8), '#ffffff');
+    bb.addGeometry(PRIM.box, M(0.05, 0.92, 0, 4.02, 0.42, 1.83), '#2a333d');
+    this.busBoxes = new Pool(scene, bb.build(), boxMat, false);
     const sg = new THREE.PlaneGeometry(1, 1);
     sg.rotateX(-Math.PI / 2);
     this.shadows = new Pool(scene, sg, shadowMat, false);
@@ -302,7 +307,7 @@ export class Parked {
     }
     // dibujo: carrocería del modelo a media distancia, caja más lejos
     for (const p of this.models.values()) if (p) p.begin();
-    this.boxes.begin(); this.shadows.begin();
+    this.boxes.begin(); this.busBoxes.begin(); this.shadows.begin();
     let mid = 0, built = 0;
     const st = this.stats;
     st.real = 0; st.mid = 0; st.box = 0;
@@ -336,12 +341,12 @@ export class Parked {
         mid++; st.mid++;
       } else {
         _m.compose(_p.set(sx, y, sz), _q, _s.set(PL / 4.3, Math.min(t.big ? 2.4 : 1.15, t.H / 1.45), t.W / 1.8));
-        this.boxes.push(_m, _c.set(t.paint));
+        (BUS.includes(tp) ? this.busBoxes : this.boxes).push(_m, _c.set(t.paint));
         st.box++;
       }
     }
     for (const p of this.models.values()) if (p) p.end();
-    this.boxes.end(); this.shadows.end();
+    this.boxes.end(); this.busBoxes.end(); this.shadows.end();
     st.slots = nSlots;
   }
 }
