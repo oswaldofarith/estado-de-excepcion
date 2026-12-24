@@ -207,6 +207,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'a los pocos segundos sale la imagen 6', m.ok, JSON.stringify(m));
   await vinetas(page, tel, size, [6]);
   s = await page.evaluate(() => { const g = window.__gye, C = g.missions.caf, T = C.tahoe, v = g.player.vehicle; return { st: window.__st(), T: T && { d: Math.round(Math.hypot(T.pos.x - v.pos.x, T.pos.z - v.pos.z)), tag: T.t.tag, paint: T.paint || T.t.paint }, tema: JSON.stringify(g.missions.musica.tema || null) }; });
+  { const q = await page.evaluate(() => { const v = window.__gye.player.vehicle; v.drive(0, 1, 0, false); return [v.accel, v.pitchVis, v.pos.x, v.vel.x].every(Number.isFinite); }); check(size, 'un cuadro sin tiempo no daña el carro ni la cámara', q); }
   check(size, 'aparece la camioneta negra atrás', s.st.step === 'huida' && !!s.T && s.T.d > 15 && s.T.d < 60, JSON.stringify(s));
   s = await page.evaluate(() => { const P = window.__gye.missions.police, p = window.__gye.player.pos; P.cool = 0; P.crime(1, 'prueba', p.x, p.z, true); return { mute: P.mute, level: P.level }; });
   check(size, 'la Policía no se mete en la persecución', s.mute === true && s.level === 0, JSON.stringify(s));
