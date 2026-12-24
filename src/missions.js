@@ -22,7 +22,7 @@
 // a fin. Mientras tanto this.replay es esa misión y no te espera nadie más. No toca el avance: la misión sigue completada,
 // no se vuelve a pagar y la repetición no se guarda (al recargar la página, simplemente se acabó).
 import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
-import './carmodels.js';
+import { ownName } from './carmodels.js';
 import { heightAt } from './terrain.js';
 import { edgesNear } from './graph.js';
 import { JobMarks } from './jobmarks.js';
@@ -41,6 +41,8 @@ CAR_TYPES.mis_tahoe = { ...CAR_TYPES.m_ceibo_chongon, paint: '#0a0a0a', tag: 'ca
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const nameOf = (id) => (CHARACTERS[id] ? CHARACTERS[id].name : '');
+// los pasos que nombran el carro del personaje («tu Ceibo está al lado») usan el nombre que se le puso en el panel
+const tuCarro = (t) => String(t).replace(/\btu Ceibo\b/g, 'tu ' + ownName(true));
 const MIS_COLOR = '#ff4f9a';
 // todas: las del capítulo (en cadena) y los encargos sueltos (story.js)
 const ALL = [...MISSIONS, ...ENCARGOS];
@@ -379,7 +381,7 @@ export class Missions {
       if (this.hud) this.hud.setDest({ x: pl.x, z: pl.z, name: pl.label, job: true, mis: true, look: 'drop' });
     }
     if (st.type === 'car') this.marks.hide();
-    if (st.text && this.hud) this.hud.toast(`<b>💬 ${escapeHTML(a.m.title)}</b>${escapeHTML(st.text)}${st.to ? ' · ' + escapeHTML(this.where(this.places[st.to]) || this.places[st.to].label) : ''}`, 5);
+    if (st.text && this.hud) this.hud.toast(`<b>💬 ${escapeHTML(a.m.title)}</b>${escapeHTML(tuCarro(st.text))}${st.to ? ' · ' + escapeHTML(this.where(this.places[st.to]) || this.places[st.to].label) : ''}`, 5);
   }
 
   alive(v) { return !!v && this.traffic.vehicles.includes(v); }
@@ -701,7 +703,7 @@ export class Missions {
     this.pt = (this.pt || 0) + 1;
     if (this.pt % 6) return;
     const s = a.st || {};
-    let task = st.text || '', meta = '', bar = -1;
+    let task = st.text ? tuCarro(st.text) : '', meta = '', bar = -1;
     if (st.to && this.places[st.to]) meta = fmtD(s.d ?? 0);
     // con tiempo límite que hace fallar la misión: un reloj grande que cuenta hacia atrás
     let clock = '';

@@ -6,7 +6,7 @@ import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
 import { Vehicle } from './actors.js';
 import { terminalBuses } from './terminalbuses.js';
-import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget } from './carmodels.js';
+import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, ownName, ownPaint, OWN_ID } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
 import { Admin } from './admin.js';
 import { adminPrefs } from './adminprefs.js';
@@ -461,10 +461,26 @@ const DEEPAL_SIEMPRE = true;
 function makeOwnCar(x, z, a) {
   const car = new Vehicle(world, 'propio', x, z, a);
   car.own = true;
+  // con el color escogido en el panel de administración (sin escoger, el plateado de siempre)
+  if (ownPaint() !== car.t.paint) repaintCar(car, ownPaint());
   traffic.addVehicle(car);
   ownCar = car;
   return car;
 }
+// el color escogido en el panel de administración se le pone de una vez; si está abollado, al arreglarlo
+adminPrefs.onChange((k) => {
+  if (k !== 'pick:' + OWN_ID && k !== 'pick:*') return;
+  const c = ownCar, want = ownPaint();
+  if (!c || c.burnt || c.fire || (c.paint || c.t.paint) === want) return;
+  c.wantPaint = repaintCar(c, want) ? null : want;
+  saveGame.soon(1);
+});
+damage.onRepair = (v) => {
+  if (v !== ownCar || !v.wantPaint) return;
+  const p = v.wantPaint;
+  v.wantPaint = null;
+  repaintCar(v, p);
+};
 // el borde de la calle para carros más cercano al personaje, en el sentido de la vía (lo más pegado posible)
 function curbNear(x, z) {
   const free = (px, pz) => !world.blocked(px, pz, 1.2) && !elevated.near(px, pz) && !traffic.vehicles.some((v) => v !== ownCar && Math.hypot(v.pos.x - px, v.pos.z - pz) < 6);
@@ -545,7 +561,10 @@ function deepalAlLado() {
   c.sync();
   return player.vehicle === c ? 'in' : 'near';
 }
-const DEEPAL_TXT = { in: 'Vas en tu Ceibo, reparado y al 100%.', near: 'Tu Ceibo está al lado, reparado y al 100%.' };
+// cómo nombran los avisos al carro del personaje: «tu Ceibo», o el nombre que se le puso en el panel
+const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tuC = () => escH(ownName(true));
+const DEEPAL_TXT = { in: () => `Vas en tu ${tuC()}, reparado y al 100%.`, near: () => `Tu ${tuC()} está al lado, reparado y al 100%.` };
 
 // ---------- trasladarse desde el mapa ----------
 // «Ir ahí» (o T): el personaje aparece a pie en el punto marcado (o en el lugar libre más cercano al que se
@@ -765,10 +784,10 @@ async function doTravel(d, road, op = null) {
   const dCar = parked ? Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z) : 0;
   const wreck = parked && ownCar.dead ? ', todavía destrozado' : '';
   const far = dCar < 20 ? '' : dCar < 1000 ? `a ${Math.round(dCar / 10) * 10} m` : `a ${(dCar / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 })} km`;
-  const car = fresh ? DEEPAL_TXT[fresh] : player.vehicle === ownCar ? 'Vas en tu Ceibo.'
-    : parked ? (far ? `Tu Ceibo quedó estacionado en la calle más cercana, ${far}${wreck}.` : `Tu Ceibo está estacionado al lado${wreck}.`)
-    : carOk ? 'Tu Ceibo se quedó donde lo dejaste, porque no hay una calle para carros cerca de aquí.'
-    : ownCar && (ownCar.burnt || ownCar.fire) ? 'Tu Ceibo se quemó, así que llegaste a pie.' : 'Llegaste a pie.';
+  const car = fresh ? DEEPAL_TXT[fresh]() : player.vehicle === ownCar ? `Vas en tu ${tuC()}.`
+    : parked ? (far ? `Tu ${tuC()} quedó estacionado en la calle más cercana, ${far}${wreck}.` : `Tu ${tuC()} está estacionado al lado${wreck}.`)
+    : carOk ? `Tu ${tuC()} se quedó donde lo dejaste, porque no hay una calle para carros cerca de aquí.`
+    : ownCar && (ownCar.burnt || ownCar.fire) ? `Tu ${tuC()} se quemó, así que llegaste a pie.` : 'Llegaste a pie.';
   hud.toast(`<b>Llegaste a ${name}</b>${car}`, 5);
   setTimeout(preloadCarga, 3000); // la imagen del próximo traslado
   hud.arriveNote = car; // si al llegar salta el aviso de un lugar, lo lleva también
@@ -838,7 +857,7 @@ async function metroTo(s, info) {
   const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
   finishTravel(el);
   saveGame.write();
-  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Ceibo se quedó donde lo dejaste.' : '';
+  const car = fresh ? ' ' + DEEPAL_TXT[fresh]() : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ` Tu ${tuC()} se quedó donde lo dejaste.` : '';
   hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
 }
 // ---------- viajar en la Aerovía ----------
@@ -890,7 +909,7 @@ async function aeroTo(f, info) {
   const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
   finishTravel(el);
   saveGame.write();
-  const car = fresh ? ' ' + DEEPAL_TXT[fresh] : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ' Tu Ceibo se quedó donde lo dejaste.' : '';
+  const car = fresh ? ' ' + DEEPAL_TXT[fresh]() : ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt ? ` Tu ${tuC()} se quedó donde lo dejaste.` : '';
   hud.toast(`<b>Llegaste a ${name}</b>${info.text}${car}`, 6);
 }
 const RIDE_MIN = 3200; // milisegundos que se ve, como mínimo, la escena del viaje
@@ -1157,7 +1176,7 @@ function frame(now) {
   if (player.vehicle !== lastVeh) {
     lastVeh = player.vehicle;
     const ml = lastVeh && modelLabel(lastVeh);
-    if (ml) hud.toast(`<b>${ml.name}</b>${lastVeh.dead ? 'Destrozado: el motor no arranca' : ml.kind}`, 3);
+    if (ml) hud.toast(`<b>${escH(ml.name)}</b>${lastVeh.dead ? 'Destrozado: el motor no arranca' : ml.kind}`, 3);
   }
   sound.update(dt, soundEnv(dt));
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
@@ -1227,11 +1246,11 @@ function resumeToast() {
   if (ownCar) {
     const d = Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z);
     const st = ownCar.burnt ? 'quedó calcinado' : ownCar.dead ? 'está destrozado' : `tiene ${Math.round((ownCar.fuel ?? 0) * 100)}% de batería`;
-    if (player.vehicle === ownCar) car = `Vas en tu Ceibo, que ${st}.`;
-    else if (d < 25) car = `Tu Ceibo está al lado y ${st}.`;
+    if (player.vehicle === ownCar) car = `Vas en tu ${tuC()}, que ${st}.`;
+    else if (d < 25) car = `Tu ${tuC()} está al lado y ${st}.`;
     else {
-      car = `Tu Ceibo está a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'} y ${st}; te lo marqué en el minimapa.`;
-      if (!ownCar.burnt) hud.setDest({ x: ownCar.pos.x, z: ownCar.pos.z, name: 'Tu Ceibo Estero' });
+      car = `Tu ${tuC()} está a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'} y ${st}; te lo marqué en el minimapa.`;
+      if (!ownCar.burnt) hud.setDest({ x: ownCar.pos.x, z: ownCar.pos.z, name: 'Tu ' + ownName() });
     }
   }
   const jobs$ = progress.jobs ? ` · ${progress.jobs} ${progress.jobs === 1 ? 'trabajo hecho' : 'trabajos hechos'}` : '';
