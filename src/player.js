@@ -1,5 +1,5 @@
 // El jugador: caminar, correr, saltar, subir y bajar de carros.
-import { makeHero, animateHero, heroAction, heroActionLeft, heroStop } from './hero.js';
+import { makeHero, animateHero, heroAction, heroActionLeft, heroStop, heroFight, heroJumping } from './hero.js';
 // paso normal: un andar de verdad (antes 4,6, que el cuerpo ya hacía al trote)
 const WALK = 3.6;
 import { gente } from './gente.js';
@@ -151,8 +151,12 @@ export class Player {
   }
 
   // a pie: un salto en el sitio (sigue avanzando si venía caminando o corriendo)
+  // pelea (fight.js): la capa de golpes del cuerpo, si va saltando, y cortar el salto para la patada en el aire
+  fightLayer() { return heroFight(this.mesh); }
+  jumping() { return heroJumping(this.mesh); }
+  stopAction() { heroStop(this.mesh); }
   jump() {
-    if (this.vehicle || this.entering || heroActionLeft(this.mesh) > 0.15) return 'busy';
+    if (this.vehicle || this.entering || this.fBusy || heroActionLeft(this.mesh) > 0.15) return 'busy';
     heroAction(this.mesh, 'jump', { rate: 1.35 });
     return 'jump';
   }
@@ -235,9 +239,12 @@ export class Player {
       // en la vista baja la gente se dibuja a su tamaño real (gente.k < 1): el paso se acorta igual,
       // así caminar y correr se ven igual de rápidos para su cuerpo desde arriba y desde abajo
       if (this.busyT > 0) { this.busyT -= dt; if (mag > 0.1) this.busyT -= dt * 2; mag = this.busyT > 0 ? 0 : mag; }
-      const target = mag > 0.1 ? (input.run ? 8.5 : WALK) * gente.k * (input.touchMode ? Math.min(1, mag * 1.3) : 1) : 0;
+      // pelea (fight.js lo pone cada cuadro): fLock 0 lo planta mientras dura el golpe; cubriéndose camina despacio
+      const fl = this.fLock ?? 1;
+      if (fl <= 0) mag = 0;
+      const target = mag > 0.1 ? (input.run && fl >= 1 ? 8.5 : WALK) * gente.k * (input.touchMode ? Math.min(1, mag * 1.3) : 1) * fl : 0;
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
-      const rate = target > this.speed ? (this.speed < 4.6 * gente.k ? 9 : 5) : 8;
+      const rate = target > this.speed ? (this.speed < 4.6 * gente.k ? 9 : 5) : fl <= 0 ? 16 : 8;
       this.speed += (target - this.speed) * Math.min(1, dt * rate);
       // giro suave: se voltea rápido pero sin saltar, y al dar media vuelta frena un momento
       if (mag > 0.1) {
@@ -245,13 +252,16 @@ export class Player {
         this.heading += Math.max(-maxW, Math.min(maxW, d * Math.min(1, dt * 10)));
         if (Math.abs(d) > 1.9 && this.speed > 2 * gente.k) this.speed -= this.speed * Math.min(1, dt * 6) * 0.6;
       }
-      const turn = angDiff(h0, this.heading) / Math.max(dt, 1e-3);
+      // pelea: se cuadra de frente a quien le pega (o a quien le va a pegar)
+      if (this.fFace != null) { const d = angDiff(this.heading, this.fFace), mw = 13 * dt; this.heading += Math.max(-mw, Math.min(mw, d)); }
+      const turn = this.fFace != null ? 0 : angDiff(h0, this.heading) / Math.max(dt, 1e-3);
       // pendiente: subir los cerros cuesta un poco más
       const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
       const slope = (heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x, this.pos.z));
       const sp = this.speed * (slope > 0 ? Math.max(0.55, 1 - slope * 0.6) : 1);
-      this.pos.x += fx * sp * dt;
-      this.pos.z += fz * sp * dt;
+      // (fVx, fVz): el paso hacia el golpe, el vuelo de la patada con salto o el empujón de un golpe recibido
+      this.pos.x += (fx * sp + (this.fVx || 0)) * dt;
+      this.pos.z += (fz * sp + (this.fVz || 0)) * dt;
       this.world.collide(this.pos, 0.45, _push);
       // empuje de los carros
       for (const v of this.traffic.vehicles) {

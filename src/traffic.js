@@ -360,6 +360,8 @@ export class Traffic {
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1);
       return;
     }
+    // pelea (fight.js): recibiendo un golpe, en el piso, levantándose o devolviéndolos, lo mueve y lo posa ella
+    if (p.fi && this.fight && this.fight.ped(p, dt)) return;
     const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z, l = Math.hypot(dx, dz) || 1;
     // (p.via: primero va a la esquina misma, cuando ir derecho a su lado de la vereda atravesaría una reja)
     const tx = p.via ? p.from.x : p.to.x - (dz / l) * p.side, tz = p.via ? p.from.z : p.to.z + (dx / l) * p.side;
@@ -384,6 +386,8 @@ export class Traffic {
     let speed = p.speed;
     // en la calzada apuran el paso (aunque sean mayores o vayan con el celular)
     if (p.edge.drive && Math.abs(((p.pos.x - p.from.x) * dz - (p.pos.z - p.from.z) * dx) / l) < p.edge.w / 2 + 0.3) speed = Math.max(speed, 1.6);
+    // asustado por una pelea: se va rápido por su vereda (fight.js ya lo puso de espaldas al jugador)
+    if (p.scare > 0) { p.scare -= dt; speed = Math.max(speed, 4.4); }
     // se apartan de carros rápidos
     p.flee = Math.max(0, p.flee - dt);
     for (const v of this.vehicles) {
@@ -508,6 +512,7 @@ export class Traffic {
       if (v.doorSwing && v.mesh) animDoors(v, v.mesh.userData.body);
     }
     this.resolveCarCollisions();
+    if (this.fight) this.fight.beginPeds();
     for (let i = this.peds.length - 1; i >= 0; i--) {
       const p = this.peds[i];
       if (Math.hypot(p.pos.x - px, p.pos.z - pz) > 190) {
@@ -518,7 +523,7 @@ export class Traffic {
     // los perros, detrás de cada dueño que ya se posó (la correa sale de su mano)
     this.perros.begin();
     for (const p of this.peds) if (p.dog) {
-      if (p.down > 0) { p.h.leash = false; continue; }
+      if (p.down > 0 || (p.fi && p.fi.st && p.fi.st !== 'stand')) { p.h.leash = false; continue; }
       p.h.leash = true;
       this.perros.put(p.dog, p.pos.x, p.pos.z, p.heading, this.crowd.handR(p.h, this._hand), Math.abs(p.swing) > 0.01, dt);
     }

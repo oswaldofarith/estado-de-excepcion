@@ -29,6 +29,15 @@ const PC = [
     [k('E') + o + k('F') + o + k('Enter'), 'subir al carro; en la Ceibo Chongón, parado detrás abre la compuerta, delante el capó y junto a una puerta de atrás, esa puerta (<b>Espacio</b> siempre sube)'],
     [k('V'), 'vista baja detrás del hombro: <b>W</b> avanza, <b>A D</b> giran, <b>S</b> te da la vuelta; arrastra el ratón para mirar'],
   ]],
+  ['🥊', 'Pelea, a pie', [
+    [k('U') + o + k('Z'), 'puñete'],
+    [k('I') + o + k('X'), 'patada; en el aire tras saltar, o corriendo, sale la patada con salto'],
+    [k('Y'), 'cubrirte de los golpes, mientras la aprietas'],
+    [k('U', 'U', 'U'), 'combo: derecha, izquierda y gancho'],
+    [k('U', 'I', 'I'), 'combo: puñete, patada baja y patada alta'],
+    [k('I', 'I', 'I'), 'combo: patada baja, patada de frente y patada alta'],
+    ['Tumbar', 'tres golpes seguidos a la misma persona; la patada con salto la tumba de una'],
+  ]],
   ['🚗', 'Manejando', [
     [k('W') + ' ' + k('S'), 'acelerar · frenar y reversa'],
     [k('A') + ' ' + k('D'), 'girar'],
@@ -77,6 +86,15 @@ const TOUCH = [
     [t('Correr'), 'cambiar entre caminar y correr'],
     [t('Saltar'), 'el botón grande; junto a un carro dice <b>Subir</b>, y en la Ceibo Chongón dice <b>Abrir</b> si estás detrás (la compuerta), delante (el capó) o junto a una puerta de atrás'],
     [t('Vista'), 'cámara baja detrás del hombro: arrastra un dedo sobre la ciudad para mirar'],
+  ]],
+  ['🥊', 'Pelea, a pie', [
+    [t('Puñete'), 'lanzar un puñete'],
+    [t('Patada'), 'lanzar una patada; en el aire tras saltar, o corriendo, sale la patada con salto'],
+    [t('Cubrir'), 'cubrirte de los golpes, mientras lo aprietas'],
+    [t('Puñete') + ' ×3', 'combo: derecha, izquierda y gancho'],
+    [t('Puñete') + ' ' + t('Patada') + ' ×2', 'combo: puñete, patada baja y patada alta'],
+    [t('Patada') + ' ×3', 'combo: patada baja, patada de frente y patada alta'],
+    ['Tumbar', 'tres golpes seguidos a la misma persona; la patada con salto la tumba de una'],
   ]],
   ['🚗', 'Manejando', [
     ['🕹️ Joystick', 'el carro va hacia donde apuntes'],

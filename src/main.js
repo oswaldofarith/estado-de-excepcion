@@ -25,6 +25,7 @@ import { NIGHT } from './fx.js';
 import { Skids } from './skid.js';
 import { Damage } from './damage.js';
 import { Carjack } from './carjack.js';
+import { Fight } from './fight.js';
 import { Elevated, XRAY } from './elevated.js';
 import { CityAudio, VOLUMES } from './audio.js';
 import { zoneOf, tierOf } from './zones.js';
@@ -108,7 +109,7 @@ look.initBloom();
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
 const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
@@ -322,6 +323,9 @@ async function boot() {
   }
   traffic.spawnIguanas(...landmarks.pos.seminario);
   hud = new HUD(world, landmarks, new Sectors(sectors));
+  // puñetes, patadas, combos y cubrirse; la gente que recibe los golpes (fight.js)
+  fight = new Fight({ player, traffic, police, carjack, sound, hud, world, input, gente, heightAt });
+  traffic.fight = fight;
   lluvia.onStart = (k) => hud.toast(k === 'aguacero' ? '<b>🌧️ Se largó el aguacero</b>Las calles se ponen resbalosas y los faroles se reflejan en los charcos.' : '<b>🌦️ Empezó a llover</b>Garúa sobre la ciudad.', 4);
   // mapa de la ciudad (M): el juego se pausa mientras está abierto
   cityMap = new CityMap({
@@ -1082,6 +1086,7 @@ function frame(now) {
   look.update(dt, daynight);
   world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay, lluvia.raining ? '☂' : lluvia.cloud > 0.6 ? '☁' : null);
+  fight.update(dt); // antes que el jugador: le dice si un golpe lo planta, hacia dónde se cuadra y cuánto lo empuja
   player.update(dt);
   traffic.update(dt, player);
   parkedCars.update(dt, player); // los carros de los parqueos: de verdad cerca, dibujados lejos
@@ -1265,4 +1270,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };

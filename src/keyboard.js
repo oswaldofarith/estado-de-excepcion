@@ -2,6 +2,7 @@
 // E, F o Enter: subir o bajar del carro. Espacio: a pie sube al carro cercano; manejando es el freno de mano
 // y, con el carro ya detenido, te baja. Shift cambia entre caminar y correr (lo lleva input.js).
 // N silencia, K muestra u oculta la ayuda de teclas, R y Q cambian la emisora de la radio del carro. En la pantalla de inicio, Enter o Espacio empiezan el juego.
+// U o Z: puñete; I o X: patada; Y apretada: cubrirse (input.js los anota y fight.js los usa).
 import { input, consumeEnter, consumeSpace, consumeSound, consumeKeys, consumeRadio } from './input.js';
 
 let soundBtnRef = null;
