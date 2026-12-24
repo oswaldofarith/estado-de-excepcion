@@ -68,7 +68,7 @@ jobs:
         env:
           CAP: capturas-historial-${{ matrix.parte }}
         run: |
-          [ -d capturas ] || exit 0
+          ls capturas/*.png > /dev/null 2>&1 || exit 0
           cd capturas
           git init -q -b "$CAP"
           git config user.name "github-actions[bot]"
