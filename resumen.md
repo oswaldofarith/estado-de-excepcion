@@ -1,0 +1,10 @@
+- ✓ [tel] ?en=cenepa empieza en la plaza, frente a la torre en -629.7,-6572.8 · a 33.8 m de la torre
+- ✓ [tel] un solo monumento en la lista de lugares {"info":1,"sites":1,"roldos":1}
+- ✓ [tel] se arma cenepa 
+- ✓ [tel] las tres gradas suben a la plataforma 0.1 · 0.15 · 0.3 · 0.45
+- ✓ [tel] la plaza y las gradas quedan libres true,true,true,true
+- ✓ [tel] la torre y el muro no se atraviesan [[true,true,true],[true,true]]
+- ✓ [tel] los peatones van por la plaza baja y no por la plataforma {"corta":true,"pisos":"0.45,0.3,0.15,0.1,0","libre":true,"peatones":26,"enPlataforma":0}
+- ✓ [tel] el modelo no tiene valores rotos 12 mallas · 20932 triángulos · versión modesta (calidad 1)
+- ✓ [tel] de noche se prenden los faroles y los reflectores de la torre {"hour":21.06,"glow":7,"flood":4}
+- ✓ [tel] sin errores en la consola 
