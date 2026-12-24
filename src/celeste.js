@@ -711,7 +711,7 @@ export class Celeste {
       const X = (u, v) => [ox + ux * u + vx * v, oz + uz * u + vz * v];
       this.solidOnce('estcasaoasis', [...X(u0, v0 + 3), ...X(u1, v0 + 8), ...X(u1, v1), ...X(u0, v1)]);
       const [cx, cz] = X(0, 13);
-      info('ce-casaoasis', 'La casa junto al Parque Oasis (Estribor)', 'La casa de dos pisos al lado del Parque Oasis, hecha según los renders de su diseño: losas grises con vuelos grandes, el volumen de arriba con vidrio de piso a techo y aletas de madera, el pilar de piedra, las enredaderas que cuelgan de la losa del medio, el muro de cobogó hacia el parque y la terraza de madera del fondo con el comedor y la hamaca. El garaje abierto del frente está vacío.', cx, cz, 18, { short: 'Casa del Oasis' });
+      info('ce-casaoasis', 'La casa junto al Parque Oasis (Estribor)', 'La casa de dos pisos al lado del Parque Oasis, hecha según los renders de su diseño: dos losas gruesas en L con vuelos grandes, el volumen de arriba con vidrio de piso a techo detrás de aletas de madera, los paneles de lamas hacia el parque, la piedra laja del garaje y del ingreso, las jardineras con enredaderas que cuelgan de la losa del medio, el cobogó de greca sobre el zócalo, la terraza de madera del fondo con el comedor y la hamaca, y la cerca de listones. De noche se encienden los bañadores de las lamas, los apliques de la piedra, los focos de los aleros y los del jardín. El garaje abierto del frente está vacío.', cx, cz, 18, { short: 'Casa del Oasis' });
       north.site('ce-casaoasis', cx, cz, 220, () => estCasa(this, C));
       pos(['casaoasis', 'casaestribor'], X(2.5, -12));
     }

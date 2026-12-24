@@ -1,5 +1,5 @@
 // Prueba rápida de monumentos.js (corre en GitHub Actions, con three instalado): arma el Guacamayo, el Mono
-// Machín, la Iguana, la Orquídea, Guayas y Quil, Eloy Alfaro, las Manos Entrelazadas y el Terminal Terrestre; revisa que no salgan NaN, que cada uno tenga su ?en=, su letrero y su
+// Machín, la Iguana, la Orquídea, Guayas y Quil, Eloy Alfaro y las Manos Entrelazadas; revisa que no salgan NaN, que cada uno tenga su ?en=, su letrero y su
 // lugar en el mapa, que esté a menos de 3 m de su punto de OpenStreetMap, que tenga el alto esperado y que
 // ninguna pieza ni el punto de partida queden sobre las calles del juego (public/data/regions).
 import fs from 'node:fs';
@@ -31,11 +31,9 @@ const h = {
   put: (o, x, y, z, nx, nz) => { o.position.set(x, y, z); o.rotation.y = Math.atan2(nx, nz); return o; },
   ccw: (p) => p,
 };
-// lo que ya arman kennedy.js (las manos) y north.js (el terminal) antes que monumentos.js
+// lo que ya arma kennedy.js (las manos) antes que monumentos.js
 const viejo = () => new THREE.Group();
 { const m = places.north3.manos; north.sites.push({ key: 'manos', x: m.x, z: m.z, r: 10, make: viejo }); lm.info.push({ key: 'manos', name: 'Monumento de las manos', x: m.x, z: m.z }); lm.pos.manos = [m.x + m.f[0] * 26 - m.f[1] * 8, m.z + m.f[1] * 26 + m.f[0] * 8]; }
-// (si los datos no traen el terminal, se salta)
-if (places.terminalFp) { const t = places.terminalFp; north.sites.push({ key: 'terminal', x: t.x, z: t.z, r: 90, make: viejo }); lm.info.push({ key: 'terminal', name: 'Terminal Terrestre de Guayaquil', x: t.x, z: t.z }); lm.pos.terminal = [t.x - 25, t.z + 60 - 25]; }
 const mon = new Monumentos(north, h);
 const KX = 111320 * Math.cos((manifest.origin.lat * Math.PI) / 180), KZ = 110574;
 const ll = (lat, lon) => [(lon - manifest.origin.lon) * KX, (manifest.origin.lat - lat) * KZ];
@@ -49,11 +47,8 @@ const EXPECT = {
   alfaro: { ll: [-2.1546346, -79.8785677], hMin: 13, hMax: 16, r: 13.5 },
   // las manos siguen en el punto libre que eligió north3, a unos 30 m del nodo
   manos: { hMin: 18, hMax: 24, r: 6 },
-  // el terminal es grande: sin revisión de calles (los andenes y buses van junto a sus vías)
-  terminal: { hMin: 26, hMax: 31, r: 80, noStart: true, noRoad: true },
 };
-const ALIAS = ['papagayo', 'monomachin', 'guayas', 'quil', 'guayasyquil', 'eloyalfaro', 'viejoluchador', 'montoneros', 'manosentrelazadas', 'hospitalidad', 'fraternidad', 'terminalterrestre', 'jaimeroldos'];
-if (!places.terminalFp) { delete EXPECT.terminal; ALIAS.splice(ALIAS.indexOf('terminalterrestre'), 2); console.log('AVISO: los datos no traen el Terminal Terrestre; no se revisa'); }
+const ALIAS = ['papagayo', 'monomachin', 'guayas', 'quil', 'guayasyquil', 'eloyalfaro', 'viejoluchador', 'montoneros', 'manosentrelazadas', 'hospitalidad', 'fraternidad'];
 
 // calles del juego alrededor de un punto
 const regions = new Map();

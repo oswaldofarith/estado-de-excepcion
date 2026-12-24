@@ -55,7 +55,7 @@ async function view(page, key, ang, tilt, k = 1.15, center = null) { // key: la 
     }
     const T = g.camera.constructor, cam = new T(50, innerWidth / innerHeight, 0.5, 6000);
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
-    const d = Math.max(28, S * k) * (innerWidth < innerHeight ? 1.25 : 1);
+    const d = Math.max(center && center[4] ? 4 : 28, S * k) * (innerWidth < innerHeight ? 1.25 : 1);
     cam.position.set(cx + Math.cos(ang) * d * Math.cos(tilt), cy + d * Math.sin(tilt), cz + Math.sin(ang) * d * Math.cos(tilt));
     cam.lookAt(cx, cy, cz);
     g.renderer.render(g.scene, cam);
@@ -224,15 +224,27 @@ for (const size of ['pc', 'tel']) {
     if (oc[0]) fs.writeFileSync(`${out}/${size}-vista-oasis.png`, await view(page, null, 1.57, 0.85, 1, [oc[0][0] + 10, 0, oc[0][1], 120]));
     if (oc[0]) fs.writeFileSync(`${out}/${size}-vista-oasis-ras.png`, await view(page, null, 1.2, 0.18, 1, [oc[0][0], 3, oc[0][1], 55]));
     if (oc[1]) {
-      fs.writeFileSync(`${out}/${size}-casaoasis-frente.png`, await view(page, null, -0.9, 0.2, 1, [oc[1][0], 4, oc[1][1] - 10, 26]));
-      fs.writeFileSync(`${out}/${size}-casaoasis-esquina.png`, await view(page, null, -2.3, 0.18, 1, [oc[1][0], 4, oc[1][1] - 6, 32]));
-      fs.writeFileSync(`${out}/${size}-casaoasis-parque.png`, await view(page, null, 3.14, 0.12, 1, [oc[1][0], 4, oc[1][1], 30]));
-      // de noche: los bañadores en las lamas y la piedra, los aleros, la luz de adentro y los focos del jardín
+      // la casa desde los mismos lados que las imágenes de Oswaldo: frente, esquina del parque, lateral, ingreso y las dos de atrás
+      const cv = await page.evaluate(() => {
+        const C = window.__gye.landmarks.north.places.celeste.estribor.casa, [ox, oz] = C.o, [ux, uz] = C.u, vx = -uz, vz = ux;
+        const P = (u, v) => [ox + ux * u + vx * v, oz + uz * u + vz * v], A = (du, dv) => Math.atan2(uz * du + vz * dv, ux * du + vx * dv);
+        return { vistas: [
+          ['frente', P(2.2, 2), 3.9, A(0, -1), 0.06, 24], ['esquina', P(-3.5, 8), 3.6, A(-0.75, -0.66), 0.08, 30], ['lateral', P(-6, 15), 3.4, A(-1, 0.12), 0.05, 19],
+          ['ingreso', P(-2.6, 3.5), 3.2, A(-0.45, -0.9), 0.1, 13], ['atras', P(-0.5, 25.5), 3.6, A(-0.2, 1), -0.1, 9], ['atras-cerca', P(1, 26), 2.8, A(-0.65, 0.76), -0.02, 8.5], ['atras-alto', P(0, 24), 6, A(0, 1), 0.38, 19],
+        ] };
+      });
+      // la altura del piso de la casa: lo más bajo de su modelo (el césped del solar)
+      const hy = await page.evaluate(() => {
+        const s = window.__gye.landmarks.north.sites.find((q) => q.key === 'ce-casaoasis');
+        let m = Infinity;
+        if (s && s.obj) { s.obj.updateMatrixWorld(true); s.obj.traverse((o) => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (Number.isFinite(b.min.y)) m = Math.min(m, b.min.y); }); }
+        return Number.isFinite(m) ? m + 0.3 : 0;
+      });
+      for (const [nm, [x, z], h, ang, tilt, d] of cv.vistas) fs.writeFileSync(`${out}/${size}-casaoasis-${nm}.png`, await view(page, null, ang, tilt, 1, [x, h + hy, z, d, true]));
+      // de noche, como la toma nocturna: los bañadores en las lamas y la piedra, los aleros, la luz de adentro y los focos del jardín
       await page.evaluate(() => window.__gye.daynight.skip(10));
       await page.waitForTimeout(1500);
-      fs.writeFileSync(`${out}/${size}-casaoasis-frente-noche.png`, await view(page, null, -0.9, 0.2, 1, [oc[1][0], 4, oc[1][1] - 10, 26]));
-      fs.writeFileSync(`${out}/${size}-casaoasis-esquina-noche.png`, await view(page, null, -2.3, 0.18, 1, [oc[1][0], 4, oc[1][1] - 6, 32]));
-      fs.writeFileSync(`${out}/${size}-casaoasis-parque-noche.png`, await view(page, null, 3.14, 0.12, 1, [oc[1][0], 4, oc[1][1], 30]));
+      for (const [nm, [x, z], h, ang, tilt, d] of cv.vistas) if (nm !== 'atras-cerca') fs.writeFileSync(`${out}/${size}-casaoasis-${nm}-noche.png`, await view(page, null, ang, tilt, 1, [x, h + hy, z, d, true]));
       await page.evaluate(() => window.__gye.daynight.skip(-10));
       await page.waitForTimeout(800);
     }

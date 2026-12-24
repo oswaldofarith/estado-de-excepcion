@@ -150,7 +150,7 @@ function buildCarBody(type, color) {
   const { L, W, H } = t;
   if (type === 'bus') {
     b.addGeometry(PRIM.box, M(0, 0.45 + (H - 0.45) / 2, 0, L, H - 0.45, W), color);
-    b.addGeometry(PRIM.box, M(0, H - 0.05, 0, L - 0.4, 0.1, W - 0.3), '#ecf0f1');
+    b.addGeometry(PRIM.box, M(0, H, 0, L - 0.4, 0.1, W - 0.3), '#ecf0f1');
     b.addGeometry(PRIM.box, M(0.3, 1.9, 0, L - 1.2, 0.9, W + 0.02), glass);
     b.addGeometry(PRIM.box, M(L / 2 - 0.05, 1.8, 0, 0.12, 1.2, W - 0.3), glass);
     b.addGeometry(PRIM.box, M(0, 1.1, 0, L + 0.02, 0.18, W + 0.02), '#ffffff');
