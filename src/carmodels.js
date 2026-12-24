@@ -177,6 +177,13 @@ CAR_TYPES.taxi = { ...CAR_TYPES.m_kia_soluto, taxi: true };
 }
 export const OWN_MODEL = CAR_TYPES.m_ceibo_estero.model;
 CAR_TYPES.propio = { ...CAR_TYPES.m_ceibo_estero, paint: MERCURY_SILVER, own: true };
+// el nombre y el color del carro del personaje, con lo cambiado en el panel de administración (adminprefs.js)
+export const OWN_ID = OWN_MODEL.id;
+// short: «Ceibo», como lo nombran los avisos («Tu Ceibo está al lado»); con un nombre puesto en el panel, ese nombre
+export const ownName = (short = false) => adminPrefs.text('nombre:' + OWN_ID) || (short ? 'Ceibo' : OWN_MODEL.name);
+export const ownPaint = () => adminPrefs.pick(OWN_ID) || MERCURY_SILVER;
+// la paleta de donde se escoge su color en el panel (sin cambiar: el plateado y los colores de la calle)
+export const ownColors = () => adminPrefs.colors(OWN_ID) || [MERCURY_SILVER, ...PAINT_LIST.filter((c) => c !== MERCURY_SILVER)];
 // las camionetas blancas de las empresas (las de CNEL en La Garzota): parked.js, type 'blanca'
 for (const [i, id] of ['m_toyota_hilux', 'm_chevrolet_d_max', 'm_great_wall_poer'].entries()) {
   if (CAR_TYPES[id]) CAR_TYPES['blanca_p' + i] = { ...CAR_TYPES[id], paint: '#f4f4f1', group: 'blanca' };

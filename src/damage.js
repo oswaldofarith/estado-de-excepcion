@@ -526,6 +526,7 @@ export class Damage {
     v.damage = 0; v.dead = false; v.willBurn = undefined; v.pull = 0; v.lightsOut = false; v.mis = false; v.misT = 0;
     const beam = v.mesh && v.mesh.userData.beam;
     if (beam) { beam.scale.set(1, 1, 1); beam.position.set(0, 0, 0); }
+    if (this.onRepair) this.onRepair(v); // main.js: el color que esperaba el carro del personaje mientras estaba abollado
     return true;
   }
 
