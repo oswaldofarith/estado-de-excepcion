@@ -1,6 +1,6 @@
 // Los ajustes del panel de administración (admin.js): qué modelos están apagados, los colores con que sale cada
-// carro en la calle y la frecuencia de cada carro por sector (sectores.js). Sin dependencias, para que lo lean
-// carmodels.js, crowd.js, north.js y landmarks.js sin importarse entre ellos.
+// carro en la calle y la frecuencia de cada carro por sector (sectores.js). Solo depende de sectores.js (que no
+// importa nada), para que lo lean carmodels.js, crowd.js, north.js y landmarks.js sin importarse entre ellos.
 //
 // De dónde salen: el juego trae unos ajustes para todos los jugadores (public/admin.json, que se lee al cargar,
 // antes de armar la ciudad). Lo que se cambia en el panel se guarda en este navegador (localStorage 'gye-admin')
@@ -17,6 +17,11 @@
 // persona en cada sector) y 'ped:*' (cuánta gente camina en ese sector).
 // texts: { clave: texto } los textos cambiados: 'nombre:<modelo>' (el nombre del carro que se ve al subirse) y
 // 'desc:<lugar>' (la descripción que se abre al tocar el aviso del lugar); sin entrada, el texto del juego.
+// sec: 2 marca que las frecuencias son de los ocho sectores de ahora; sin esa marca son de los seis de antes y se
+// pasan a los de ahora (OLD_SECTORS en sectores.js): el Norte de antes vale para el Norte y Samborondón, el Oeste
+// para el Oeste y la vía a la Costa, el Centro para el Centro y el Sur, y la Aurora para el Daule.
+import { OLD_SECTORS } from './sectores.js';
+
 const KEY = 'gye-admin';
 
 const off = new Set();
@@ -26,8 +31,14 @@ let own = false; // hay ajustes guardados en este navegador
 let base = null;
 
 const HEX = /^#[0-9a-f]{6}$/;
-function clean(d) {
-  const r = { off: [], colors: {}, freq: {}, texts: {} };
+const SEC = 2;
+function oldToNew(s) {
+  const o = {};
+  for (const [k, v] of Object.entries(s)) for (const n of OLD_SECTORS[k] || []) if (o[n] == null || k === 'aurora') o[n] = v;
+  return o;
+}
+export function clean(d) {
+  const r = { sec: SEC, off: [], colors: {}, freq: {}, texts: {} };
   if (!d || typeof d !== 'object') return r;
   if (Array.isArray(d.off)) r.off = d.off.filter((k) => typeof k === 'string');
   if (d.colors && typeof d.colors === 'object')
@@ -36,8 +47,9 @@ function clean(d) {
       if (v.length) r.colors[id] = v;
     }
   if (d.freq && typeof d.freq === 'object')
-    for (const [id, s] of Object.entries(d.freq)) {
-      if (!s || typeof s !== 'object') continue;
+    for (const [id, s0] of Object.entries(d.freq)) {
+      if (!s0 || typeof s0 !== 'object') continue;
+      const s = d.sec === SEC ? s0 : oldToNew(s0);
       const o = {};
       for (const [k, n] of Object.entries(s)) if (n !== null && n !== '' && Number.isFinite(+n) && +n >= 0 && +n !== 1) o[k] = Math.min(10, +n);
       if (Object.keys(o).length) r.freq[id] = o;
@@ -133,11 +145,11 @@ export const adminPrefs = {
     emitAll(was);
   },
   // el JSON para public/admin.json
-  export: () => JSON.stringify({ off: [...off].sort(), colors, freq, texts }, null, 1),
+  export: () => JSON.stringify({ sec: SEC, off: [...off].sort(), colors, freq, texts }, null, 1),
 };
 
 function store(mine = true) {
   if (mine) own = true;
-  const d = own ? { own: true, off: [...off], colors, freq, texts, paint } : { paint };
+  const d = own ? { own: true, sec: SEC, off: [...off], colors, freq, texts, paint } : { paint };
   try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch { return false; }
 }

@@ -26,6 +26,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Sectores (sin navegador)
+        run: node pipeline/smoke-sectores.mjs
       - run: npm ci
       - run: npm run build
       - name: Chromium para las capturas

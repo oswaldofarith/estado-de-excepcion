@@ -394,7 +394,7 @@ async function run(size, phone) {
   check(size, '«Volver a la descripción del juego»', !d0.st && d0.desc === d0.orig, JSON.stringify(d0).slice(0, 160));
   // la gente: cuánto sale cada tipo en cada sector y cuánta camina
   await tab(page, 'ped', phone);
-  check(size, 'arriba de Personas están los peatones por sector', await page.evaluate(() => document.querySelectorAll('#admin .adm-crowd [data-fid="ped:*"]').length === 6));
+  check(size, 'arriba de Personas están los peatones por sector', await page.evaluate(() => document.querySelectorAll('#admin .adm-crowd [data-fid="ped:*"]').length === 8));
   check(size, 'escoger Mujer', await pick(page, 'ped:woman', phone));
   const setPF = (fid, k, v) => page.evaluate(([f, k2, v2]) => { const r = document.querySelector(`#admin [data-fid="${f}"][data-freq="${k2}"]`); r.value = v2; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); }, [fid, k, v]);
   await setPF('ped:woman', 'norte', 0);
@@ -404,7 +404,7 @@ async function run(size, phone) {
   const pp = await page.evaluate(() => { const a = window.__gye.admin; return { norte: a.sample(3000, -1000, -6000).people, centro: a.sample(3000, 0, 0).people }; });
   check(size, 'la frecuencia de un tipo de persona por sector se guarda y se respeta', pf.norte === 0 && pf.centro === 3 && !pp.norte.woman && pp.centro.woman > (pp.centro.man || 0) * 1.5, JSON.stringify({ pf, pp }));
   await shot(page, P('14f-gente'));
-  const SEC = ['aurora', 'daule', 'duran', 'oeste', 'norte', 'centro'];
+  const SEC = ['norte', 'samborondon', 'daule', 'duran', 'oeste', 'costa', 'centro', 'sur'];
   for (const k of SEC) await setPF('ped:*', k, 0);
   await page.waitForTimeout(300);
   const pa = ((await stored(page)).freq || {})['ped:*'] || {};
