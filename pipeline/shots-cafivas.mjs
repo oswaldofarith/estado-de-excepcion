@@ -25,18 +25,30 @@ const inPage = () => {
   const tap = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })); dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true })); };
   const ang = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   window.__st = () => { const M = g.missions, a = M.active, st = a && a.m.steps[a.i]; return { mis: a ? a.m.id : null, i: a ? a.i : -1, step: st ? st.type : null, vin: M.vin.isOpen ? M.vin.actual : 0, done: [...M.done], money: g.wallet.money, hour: +g.daynight.hour.toFixed(2), hp: g.fight.pl.hp, rival: g.fight.duel ? g.fight.duel.hp : null, veh: !!g.player.vehicle }; };
-  // pelea sola: se acerca y golpea, cubriéndose a ratos. Termina cuando cambia el paso
+  // pelea sola, como alguien que juega normal: se cubre un momento después de ver venir el golpe (a veces no lo ve) y
+  // pega cuando el rival baja los puños. En celular usa los botones de la pantalla. Termina cuando cambia el paso
+  const boton = (id, tipo) => { const b = document.getElementById(id); b.setPointerCapture = () => {}; /* (un dedo de mentira no se puede capturar) */ const r = b.getBoundingClientRect(); b.dispatchEvent(new PointerEvent(tipo, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); };
+  let cub = false;
+  const cubre = (on) => { if (on === cub) return; cub = on; if (g.missions.touch()) boton('btn-guard', on ? 'pointerdown' : 'pointerup'); else key('KeyY', on); };
+  const golpea = (pat) => { if (g.missions.touch()) { const id = pat ? 'btn-kick' : 'btn-punch'; boton(id, 'pointerdown'); boton(id, 'pointerup'); } else tap(pat ? 'KeyI' : 'KeyU'); };
   window.__pelea = (ms) => new Promise((res) => {
-    const i0 = g.missions.active.i, t0 = performance.now(), hp0 = g.fight.duel && g.fight.duel.max; let n = 0; const vistos = new Set();
-    const f = () => {
-      const M = g.missions, D = g.fight.duel, a = M.active;
-      if (!a || a.i !== i0 || performance.now() - t0 > ms) { window.__suelta(); res({ ok: !!a && a.i !== i0, seg: (performance.now() - t0) / 1000, golpes: [...vistos].join(), hp0, hp: g.fight.pl.hp }); return; }
+    const i0 = g.missions.active.i, t0 = performance.now(), hp0 = g.fight.duel && g.fight.duel.max; let n = 0, antes = null, ver = -1, guarda = 0, last = t0, perdidas = 0, abajo = false, espera = 0; const lanza0 = g.fight.stats.rival, par0 = g.fight.stats.blocked, vistos = new Set();
+    const f = (now) => {
+      const M = g.missions, D = g.fight.duel, a = M.active, dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+      if (!a || a.i !== i0 || performance.now() - t0 > ms) { window.__suelta(); cubre(false); res({ ok: !!a && a.i !== i0, seg: +((performance.now() - t0) / 1000).toFixed(1), golpes: [...vistos].join(), hp0, hp: g.fight.pl.hp, perdidas, lanza: g.fight.stats.rival - lanza0, parados: g.fight.stats.blocked - par0 }); return; }
       if (D) {
         vistos.add(D.hp);
         const dx = D.p.pos.x - g.player.pos.x, dz = D.p.pos.z - g.player.pos.z, d = Math.hypot(dx, dz);
-        const ir = !D.over && d > 2.1;
+        const fi = D.p.fi || {};
+        if (D.over && g.fight.pl.hp <= 0) { if (!abajo) perdidas++; abajo = true; } else abajo = false;
+        if (fi.move && !antes && Math.random() < 0.85) ver = 0.18 + Math.random() * 0.2;
+        antes = fi.move;
+        if (ver >= 0 && (ver -= dt) < 0) guarda = 0.3;
+        if (guarda > 0) guarda = fi.move ? 0.3 : guarda - dt;
+        cubre(!D.over && guarda > 0);
+        const ir = !D.over && d > 2.1 && !cub;
         key('KeyD', ir && dx > 0.5); key('KeyA', ir && dx < -0.5); key('KeyS', ir && dz > 0.5); key('KeyW', ir && dz < -0.5);
-        if (!D.over && d < 2.6 && n++ % 14 === 0) tap(n % 28 < 14 ? 'KeyU' : 'KeyI');
+        if ((espera -= dt) <= 0 && !cub && !D.over && d < 2.6 && !(fi.cubre > 0 && Math.random() < 0.6)) { espera = 0.32; golpea(n++ % 3 === 2); }
       }
       requestAnimationFrame(f);
     };
@@ -167,21 +179,22 @@ for (const size of ['pc', 'tel']) {
   check(size, 'empieza la pelea con Pelado Sambo', await waitFor(page, () => window.__gye.fight.duel && window.__st().step === 'pelea', 15000), JSON.stringify(await st(page)));
   await captura(page, `${size}-06-pelea-pelado`, 7000);
   await foto(page, `${size}-06b-pelea-cerca`, [2035.2, -5756.5], 7, 5, 9);
+  const HP = await page.evaluate(() => window.__gye.fight.duel.max);
   const barras = await page.evaluate(() => { const e = document.getElementById('duelo'); if (!e) return null; const r = e.getBoundingClientRect(); return { t: e.innerText.replace(/\n/g, ' '), yo: e.querySelectorAll('.yo .du-b i').length, el: e.querySelectorAll('.el .du-b i').length, l: r.left, t0: r.top, r: r.right, b: r.bottom, vis: r.width > 100 && r.left >= 0 && r.right <= innerWidth }; });
-  check(size, 'barras de energía: 5 tuyas y 3 del rival', !!barras && barras.vis && barras.yo === 5 && barras.el === 3, JSON.stringify(barras));
+  check(size, 'barras de energía: 5 tuyas y 6 de Pelado', !!barras && barras.vis && barras.yo === 5 && barras.el === 6 && HP === 6, JSON.stringify(barras));
   const amb = await page.evaluate(() => { const g = window.__gye, C = g.missions.caf; return { publico: C.ring.length, tema: g.missions.musica.tema || (g.missions.musica.s && g.missions.musica.s.tema) || null, sinCarro: g.player.noCar }; });
   check(size, 'gente en círculo alrededor', amb.publico >= 8, JSON.stringify(amb));
   check(size, 'suena la música de combate', /combate/.test(JSON.stringify(amb)), JSON.stringify(amb));
   check(size, 'sin defenderte, te noquean al quinto golpe', await page.evaluate(() => window.__espera('g.fight.pl.hp<=0||(M.active.st.perdio>0)', 90000)), JSON.stringify(await st(page)));
   await captura(page, `${size}-07-te-noquearon`, 2500);
-  check(size, 'la misma pelea vuelve a empezar, los dos enteros', await page.evaluate(() => window.__espera('g.fight.duel&&!(M.active.st.perdio>0)&&g.fight.pl.hp===5&&g.fight.duel.hp===3&&!M.vin.isOpen', 30000)), JSON.stringify(await st(page)));
-  let p = await page.evaluate(() => window.__pelea(120000));
-  check(size, 'le ganas a Pelado Sambo con 3 golpes', p.ok, JSON.stringify(p));
+  check(size, 'la misma pelea vuelve a empezar, los dos enteros', await page.evaluate(() => window.__espera('g.fight.duel&&!(M.active.st.perdio>0)&&g.fight.pl.hp===5&&g.fight.duel.hp===6&&!M.vin.isOpen', 30000)), JSON.stringify(await st(page)));
+  let p = await page.evaluate(() => window.__pelea(240000));
+  check(size, 'le ganas a Pelado Sambo con 6 golpes, cubriéndote', p.ok && p.hp0 === 6, JSON.stringify(p)); console.log('     pelado', JSON.stringify(p));
   await vinetas(page, tel, size, [4]);
   check(size, 'empieza la pelea con el amigo', await waitFor(page, () => window.__gye.fight.duel && window.__st().step === 'pelea' && window.__gye.fight.pl.hp === 5, 15000), JSON.stringify(await st(page)));
   await captura(page, `${size}-08-pelea-amigo`, 6000);
-  p = await page.evaluate(() => window.__pelea(120000));
-  check(size, 'le ganas al amigo', p.ok, JSON.stringify(p));
+  p = await page.evaluate(() => window.__pelea(240000));
+  check(size, 'le ganas al amigo con 8', p.ok && p.hp0 === 8, JSON.stringify(p)); console.log('     amigo', JSON.stringify(p));
   await vinetas(page, tel, size, [5]);
 
   // ---------- la salida y la persecución ----------
@@ -194,6 +207,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'a los pocos segundos sale la imagen 6', m.ok, JSON.stringify(m));
   await vinetas(page, tel, size, [6]);
   s = await page.evaluate(() => { const g = window.__gye, C = g.missions.caf, T = C.tahoe, v = g.player.vehicle; return { st: window.__st(), T: T && { d: Math.round(Math.hypot(T.pos.x - v.pos.x, T.pos.z - v.pos.z)), tag: T.t.tag, paint: T.paint || T.t.paint }, tema: JSON.stringify(g.missions.musica.tema || null) }; });
+  { const q = await page.evaluate(() => { const v = window.__gye.player.vehicle; v.drive(0, 1, 0, false); return [v.accel, v.pitchVis, v.pos.x, v.vel.x].every(Number.isFinite); }); check(size, 'un cuadro sin tiempo no daña el carro ni la cámara', q); }
   check(size, 'aparece la camioneta negra atrás', s.st.step === 'huida' && !!s.T && s.T.d > 15 && s.T.d < 60, JSON.stringify(s));
   s = await page.evaluate(() => { const P = window.__gye.missions.police, p = window.__gye.player.pos; P.cool = 0; P.crime(1, 'prueba', p.x, p.z, true); return { mute: P.mute, level: P.level }; });
   check(size, 'la Policía no se mete en la persecución', s.mute === true && s.level === 0, JSON.stringify(s));
@@ -213,8 +227,10 @@ for (const size of ['pc', 'tel']) {
     await captura(page, `${size}-11-te-alcanzaron`, 1500);
   }
   await page.evaluate(() => window.__casa());
-  m = await page.evaluate(() => window.__maneja('M.vin.isOpen', 300000, 24));
-  check(size, 'los pierdes manejando', m.ok, JSON.stringify(m));
+  // en celular se maneja más despacio
+  m = await page.evaluate((v) => window.__maneja('M.vin.isOpen', 600000, v), tel ? 19 : 24);
+  check(size, 'los pierdes manejando', m.ok, JSON.stringify(m)); console.log('     persecución', JSON.stringify(m));
+  check(size, 'y no en un ratito', m.seg > 90, m.seg + ' s');
   if (!m.ok) { await page.evaluate(() => { const M = window.__gye.missions; if (M.caf.tahoe) M.caf.tahoe.rs = -1e4; }); await page.evaluate(() => window.__maneja('M.vin.isOpen', 60000, 20)); }
   await vinetas(page, tel, size, [7]);
 

@@ -1,6 +1,7 @@
 // «Las Cafivas» (guion e ilustraciones de Oswaldo): lo que pasa en la calle entre una viñeta y otra. Lo llama
 // missions.js; los pasos están en story.js.
 //  · Afuera de SA: las cuatro Cafivas y los tres manes, con la multitud del juego (crowd.js).
+//  · Qué tan difícil es todo (golpes que aguanta cada uno, cuánto pegan, cuánto corre la Tahoe): cafidif.js.
 //  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. Si te
 //    noquean, esa misma pelea vuelve a empezar en un momento, sin repetir las imágenes.
 //  · La salida: el carro arranca y a los pocos segundos aparece la Tahoe negra.
@@ -15,6 +16,7 @@ import { vestirFiesta, fiestaOn } from './discoteca.js';
 import { MANGA, BASTA, PAT } from './ropa.js';
 import { PLAYER_HP } from './fight.js';
 import { ENCARGOS } from './story.js';
+import { RIVAL, TAHOE, velTahoe } from './cafidif.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
 const R = Math.random, PI = Math.PI;
@@ -26,7 +28,6 @@ const angD = (a, b) => { let d = b - a; while (d > PI) d -= 2 * PI; while (d < -
 // la pelea (z crece hacia el sur; el oeste, hacia el edificio, es -x)
 const CARRO = { x: 2036.0, z: -5768.6, h: PI / 2 + 0.07 };
 const RUEDO = { x: 2035.2, z: -5756.5, r: 5.4 }; // centro y radio del círculo de gente
-export const HP_RIVAL = 3;
 const NOMBRE = { pelado: 'Pelado Sambo', amigo: 'Amigo de Pelado' };
 const COLOR = { pelado: '#ff5a4d', amigo: '#ff9a3d' };
 
@@ -301,7 +302,7 @@ export class Cafivas {
     if (!p) return; // sin lugar para nadie: se intenta otra vez en el próximo cuadro
     p.pos.x = C.x; p.pos.z = C.z + 1.9; p.heading = -PI / 2; p.down = 0;
     F.startDuel(p, {
-      hp: HP_RIVAL,
+      ...RIVAL[rival],
       onKO: () => { s.fin = 1.7; },
       onLose: () => {
         s.perdio = 3.4;
@@ -401,7 +402,7 @@ export class Cafivas {
   sacaTahoe() {
     this.guardaTahoe();
     if (!this.rastro) this.marca(this.player);
-    const s = Math.max(this.rastro[0].s, this.punta() - 46), q = this.en(s), q2 = this.en(s + 3);
+    const s = Math.max(this.rastro[0].s, this.punta() - TAHOE.atras), q = this.en(s), q2 = this.en(s + 3);
     for (const o of [...this.traffic.vehicles]) if (o.driver === 'ai' && !o.keep && !o.story && !o.metro && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 12) this.traffic.removeVehicle(o);
     const v = new Vehicle(this.world, 'mis_tahoe', q.x, q.z, Math.atan2(q2.z - q.z, q2.x - q.x) || CARRO.h);
     v.y = q.y; v.el = q.el || null;
@@ -409,7 +410,7 @@ export class Cafivas {
     let e = null, bd = Infinity;
     for (const c of edgesNear(q.x, q.z, 60)) { const d = Math.hypot((c.a.x + c.b.x) / 2 - q.x, (c.a.z + c.b.z) / 2 - q.z); if (c.drive && d < bd) { bd = d; e = c; } }
     v.ai = { from: e ? e.a : null, to: e ? e.b : null, edge: e, lane: 0, speed: 0, stuck: 0 };
-    v.rs = s; v.lado = 0; v.vs = 8; v.tz = R() * 6; v.tropieza = 9; v.tt = 0; v.dx = v.dz = 0;
+    v.rs = s; v.lado = 0; v.vs = 11; v.tz = R() * 6; v.tropieza = 14; v.tt = 0; v.dx = v.dz = 0;
     v.pilot = (c, dt) => this.pilota(c, dt);
     this.traffic.addVehicle(v);
     this.tahoe = v;
@@ -432,15 +433,7 @@ export class Cafivas {
       const T = this.rastro;
       for (let i = T.length - 1; i >= 0 && T[i].s > v.rs + 35; i--) if (Math.hypot(T[i].x - v.pos.x, T[i].z - v.pos.z) < 11 && Math.abs(T[i].y - v.y) < 2) { v.dx += v.pos.x - v.dx - T[i].x; v.dz += v.pos.z - v.dz - T[i].z; v.rs = T[i].s; break; }
     }
-    // se cansan: con el tiempo van aflojando
-    const afloja = clamp((v.tt - 60) / 15, 0, 7);
-    let want = gap < 32 ? Math.min(ps + 1.8, 20) : gap < 150 ? 17.5 : 13.5;
-    want -= afloja;
-    // a cada rato se les va el carro
-    if ((v.tropieza -= dt) <= 0) { if (v.tropieza < -1.5) v.tropieza = 10 + R() * 8; want *= 0.5; }
-    if (gap < 12) want = Math.min(want, Math.max(0, ps * 0.9 + (gap - 8) * 1.2));
-    want = Math.max(gap < 12 ? 0 : 4, want);
-    v.vs += clamp(want - v.vs, -14 * dt, 7 * dt);
+    v.vs = velTahoe(v, gap, ps, dt, R);
     v.rs = Math.min(fin - 6.6, v.rs + v.vs * dt);
     if (v.rs < this.rastro[0].s) v.rs = this.rastro[0].s;
     const q = this.en(v.rs), q2 = this.en(v.rs + 5), q0 = this.en(v.rs - 2);

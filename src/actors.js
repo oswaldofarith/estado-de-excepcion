@@ -305,7 +305,7 @@ export class Vehicle {
       if (brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 13 * h);
       vf -= vf * Math.abs(vf) * 0.0011 * h; // aire
       if (real && vf > max) vf -= (vf - max) * Math.min(1, h * 2); // motor dañado: no pasa de su nueva máxima
-      accel += (vf - vf0) / dt;
+      if (dt > 0) accel += (vf - vf0) / dt; // (dos cuadros con la misma hora: sin esto da 0/0 y la cámara se pierde)
       this.vel.x = fx * vf - fz * vl;
       this.vel.z = fz * vf + fx * vl;
       // giro: menos sensible a alta velocidad para que no culebree

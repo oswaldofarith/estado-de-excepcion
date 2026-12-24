@@ -15,8 +15,8 @@
 //     5 s sin recibir golpes, se recupera.
 //   · Cubrirse (mantener): los golpes que vienen de frente no hacen daño. El jugador aguanta 5 puntos.
 //   · Duelo (duel, lo usa la misión «Las Cafivas»): uno contra uno con barras de energía. Cada golpe quita 1 a quien
-//     lo recibe, nadie se recupera solo, el rival se cubre un momento después de cada golpe que recibe y se queda en
-//     el piso al caer. Nadie más se mete, no es delito y nadie sale corriendo.
+//     lo recibe, nadie se recupera solo, el rival se cubre un momento después de cada golpe que recibe, responde, a veces
+//     encadena dos o tres golpes, y se queda en el piso al caer. Nadie más se mete, no es delito y nadie sale corriendo.
 //   · A quién se le pega: la gente que camina por la calle (no a los niños), los conductores que se bajaron
 //     de su carro y los policías de los retenes. Con la policía cerca es delito; a un policía, siempre.
 import { FIGHT, comboMove, FightLayer } from './fightanim.js';
@@ -29,7 +29,8 @@ const NAMES = { punchR: 'derecha', punchL: 'izquierda', hookR: 'gancho', kickLow
 const BRAVE = { man: 0.45, woman: 0.25, teen: 0.2, old: 0, kid: 0 };
 const PED_MOVES = ['punchR', 'punchR', 'punchL', 'punchL', 'kickLow'];
 const PED_RATE = 0.82; // sus golpes salen un poco más lentos: se ven venir y da tiempo de cubrirse
-const DUEL_RATE = 0.74, DUEL_CUBRE = 0.62; // el rival de un duelo pega más lento y se cubre este rato (s) tras cada golpe
+// el rival de un duelo, si quien lo arma no dice otra cosa (qué es cada número: cafidif.js)
+const DUELO = { hp: HP, pausa: [1.2, 1.1], contra: [0.75, 0.6], seguido: [], firme: 0, amaga: 1, abre: 0, ritmo: 0.74, cubre: 0.62 };
 const _push = { x: 0, z: 0, hit: false };
 
 export class Fight {
@@ -37,7 +38,7 @@ export class Fight {
     Object.assign(this, { player, traffic, police, carjack, sound, hud, world, input, gente, heightAt, rnd });
     this.pl = { chain: '', seq: [], grace: 0, move: null, t: 0, hit: false, fin: false, buf: '', ready: 0, hp: PLAYER_HP, calm: 0, st: null, stT: 0, kx: 0, kz: 0, tgt: null, guard: false, blockT: 0, face: null };
     this.threat = null; // quien está peleando con el jugador y más cerca
-    this.stats = { swings: 0, hits: 0, kos: 0, combos: 0, blocked: 0, hurt: 0, down: 0 };
+    this.stats = { swings: 0, hits: 0, kos: 0, combos: 0, blocked: 0, hurt: 0, down: 0, rival: 0 };
     this.duel = null; // { p, hp, max, over, onKO, onLose }
     this.clips = FIGHT; // (las capturas de prueba leen de aquí los tiempos de cada golpe)
   }
@@ -219,14 +220,15 @@ export class Fight {
   }
 
   // ------------------------------------------------------------------ duelo
-  // empieza un uno contra uno con p (un peatón de traffic.peds), que aguanta hp golpes
-  startDuel(p, { hp = HP, onKO = null, onLose = null } = {}) {
+  // empieza un uno contra uno con p (un peatón de traffic.peds). «o»: qué tan duro es (DUELO) y a quién avisar
+  startDuel(p, { onKO = null, onLose = null, ...o } = {}) {
     const fi = this.fiOf(p), pl = this.pl;
     this.player.fightLayer().stop();
     this.resetPlayer();
     pl.hp = PLAYER_HP; pl.calm = 0;
-    this.duel = { p, hp, max: hp, over: false, onKO, onLose };
-    Object.assign(fi, { st: 'fight', hp: HP, brave: true, age: 0, atkT: 1.5, move: null, vx: 0, vz: 0, cubre: 0, face: null });
+    const k = { ...DUELO, ...o };
+    this.duel = { ...k, p, max: k.hp, over: false, onKO, onLose };
+    Object.assign(fi, { st: 'fight', hp: HP, brave: true, age: 0, atkT: 1.5, move: null, vx: 0, vz: 0, cubre: 0, face: null, van: 0, paro: false });
     fi.lay.play('ready', { fade: 0.2 });
     this.threat = p;
     return this.duel;
@@ -239,14 +241,17 @@ export class Fight {
       this.stats.blocked++;
       this.sfx('block', c);
       fi.vx += ux * 1.4 * Sp; fi.vz += uz * 1.4 * Sp;
-      if (fi.st === 'fight') { fi.move = null; fi.lay.play('blockHit', { fade: 0.04 }); fi.atkT = Math.max(fi.atkT, 0.5); }
+      if (fi.st === 'fight' && !(fi.move && this.rnd() < D.firme)) { fi.move = null; fi.van = 0; fi.lay.play('blockHit', { fade: 0.04 }); fi.atkT = Math.max(fi.atkT, 0.18); }
       return false;
     }
     this.stats.hits++;
     this.sfx('hit', c);
     D.hp = Math.max(0, D.hp - 1);
-    fi.move = null;
-    const ko = D.hp <= 0, v = (ko ? 5 : 4.6) * Sp;
+    const ko = D.hp <= 0;
+    // ya tiene el puño en camino: le duele, pero lo termina
+    if (!ko && fi.move && !fi.mhit && this.rnd() < D.firme) { fi.vx += ux * 0.8 * Sp; fi.vz += uz * 0.8 * Sp; return false; }
+    fi.move = null; fi.van = 0;
+    const v = (ko ? 5 : 4.6) * Sp;
     fi.vx = ux * v; fi.vz = uz * v;
     if (ko) {
       D.over = true; this.stats.kos++;
@@ -255,7 +260,8 @@ export class Fight {
       return true;
     }
     const r = c.who === 'hi' ? 'hitHigh' : 'hitMid';
-    fi.st = 'hit'; fi.t = FIGHT[r].dur * 0.9; fi.cubre = fi.t + DUEL_CUBRE; fi.lay.play(r, { fade: 0.05 });
+    fi.st = 'hit'; fi.t = FIGHT[r].dur * 0.9; fi.cubre = fi.paro ? 0 : fi.t + D.cubre; fi.paro = false; // (recién parado, se come dos seguidos)
+    fi.lay.play(r, { fade: 0.05 });
     return false;
   }
 
@@ -303,7 +309,7 @@ export class Fight {
       return false;
     }
     const P = this.player, pl = this.pl, S = P.mesh.scale.x, Sp = p.h.look.scale * this.gente.k;
-    const D = this.duel && this.duel.p === p ? this.duel : null, rate = D ? DUEL_RATE : PED_RATE;
+    const D = this.duel && this.duel.p === p ? this.duel : null, rate = D ? D.ritmo : PED_RATE;
     if (fi.cubre > 0) fi.cubre -= dt;
     let speed = 0;
     if (fi.vx || fi.vz) {
@@ -317,7 +323,7 @@ export class Fight {
     } else if (fi.st === 'hit') {
       fi.t -= dt;
       if (fi.t <= 0) {
-        if (D) { fi.st = 'fight'; fi.age = 0; fi.atkT = 0.75 + this.rnd() * 0.6; fi.lay.play('guard', { fade: 0.12 }); }
+        if (D) { fi.st = 'fight'; fi.age = 0; fi.atkT = D.contra[0] + this.rnd() * D.contra[1]; fi.lay.play('guard', { fade: 0.12 }); }
         else if (fi.brave && !P.vehicle && !P.entering && pl.st !== 'ko') { fi.st = 'fight'; fi.age = 0; fi.atkT = 0.35 + this.rnd() * 0.5; fi.lay.play('ready', { fade: 0.2 }); }
         else { fi.st = null; fi.lay.stop(); this.scare(p, 7); }
       }
@@ -340,9 +346,12 @@ export class Fight {
         if (pl.st !== 'ko') this.scare(p, 3);
       } else if (fi.move) {
         const c = FIGHT[fi.move];
-        fi.mt += dt * rate;
-        if (!fi.mhit && fi.mt >= c.hit) { fi.mhit = true; if (d < c.reach * Sp + 0.35 * S) this.hurtPlayer(p, c, dx / d, dz / d); }
-        if (fi.mt >= c.dur) { fi.move = null; fi.lay.play('ready', { fade: 0.18 }); fi.atkT = D ? 1.2 + this.rnd() * 1.1 : 0.8 + this.rnd() * 1.1; }
+        const va = D && !fi.mhit && !fi.van ? rate * D.amaga : rate; // el primer golpe se ve venir
+        fi.mt += dt * va; fi.lay.rate = va;
+        if (!fi.mhit && fi.mt >= c.hit) { fi.mhit = true; if (d < c.reach * Sp + 0.35 * S) fi.paro = this.hurtPlayer(p, c, dx / d, dz / d) === 'paro'; }
+        // en un duelo puede encadenar otro golpe, y otro más, antes de bajar los puños
+        if (D && fi.mhit && fi.mt >= c.cancel && fi.van < D.seguido.length && !fi.dado) { fi.dado = true; if (this.rnd() < D.seguido[fi.van]) { fi.van++; this.pega(p, rate, c.skip); } }
+        if (fi.move && fi.mt >= FIGHT[fi.move].dur) { fi.move = null; fi.van = 0; fi.lay.play('ready', { fade: 0.18 }); if (D) fi.cubre = 0; fi.atkT = D ? D.pausa[0] + this.rnd() * D.pausa[1] + (fi.paro ? D.abre : 0) : 0.8 + this.rnd() * 1.1; }
       } else {
         if (D && fi.cubre <= 0 && (fi.lay.name === 'guard' || (fi.lay.name === 'blockHit' && fi.lay.t >= FIGHT.blockHit.dur))) fi.lay.play('ready', { fade: 0.2 });
         const want = 0.92 * Sp + 0.3 * S;
@@ -351,10 +360,9 @@ export class Fight {
         if (d < want + 0.4) {
           fi.atkT -= dt;
           if (fi.atkT <= 0) {
-            fi.move = PED_MOVES[Math.floor(this.rnd() * PED_MOVES.length) % PED_MOVES.length];
-            fi.mt = 0; fi.mhit = false;
-            fi.lay.play(fi.move, { rate, fade: 0.1 });
-            this.sfx('swing', FIGHT[fi.move], 0.6);
+            fi.van = 0;
+            this.pega(p, rate);
+            if (D && D.amaga < 1) fi.cubre = Math.max(fi.cubre, FIGHT[fi.move].hit / (rate * D.amaga)); // mientras arma el golpe tiene la guardia arriba
           }
         }
       }
@@ -370,6 +378,14 @@ export class Fight {
     this.traffic.crowd.pose(p.h, p.pos.x, this.heightAt(p.pos.x, p.pos.z), p.pos.z, p.heading, p.swing, p.bob);
     if (this.threat === p && fi.st !== 'fight') this.threat = null;
     return true;
+  }
+  // le lanza un golpe al jugador
+  pega(p, rate, from = 0) {
+    const fi = p.fi;
+    fi.move = PED_MOVES[Math.floor(this.rnd() * PED_MOVES.length) % PED_MOVES.length];
+    this.stats.rival++; fi.mt = from; fi.mhit = false; fi.dado = false; fi.paro = false;
+    fi.lay.play(fi.move, { rate, from, fade: 0.1 });
+    this.sfx('swing', FIGHT[fi.move], 0.6);
   }
   // lo deja quieto, de cara a «face», unos segundos (capturas de prueba)
   hold(p, secs, face = null) { const fi = this.fiOf(p); fi.st = 'stand'; fi.t = secs; fi.face = face; fi.vx = fi.vz = 0; }
@@ -416,7 +432,7 @@ export class Fight {
       pl.kx = ux * 1.1 * S; pl.kz = uz * 1.1 * S;
       this.stats.blocked++;
       this.sfx('block', c);
-      return;
+      return 'paro';
     }
     pl.hp -= D ? 1 : c.dmg;
     this.stats.hurt++;
