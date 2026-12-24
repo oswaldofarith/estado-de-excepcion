@@ -1,0 +1,7 @@
+ok   pc: la Ceibo Chongón se arma con su modelo detallado {"name":"Ceibo Chongón","id":"m_ceibo_chongon","L":5.3,"det":true,"tris":38957,"leaves":[1,-1,"rr","rl","hood","gate"],"closed":{"1":0,"-1":0,"rr":0,"rl":0,"hood":0,"gate":0}}
+ok   pc: trae las cuatro puertas, el capó y la compuerta 1 -1 rr rl hood gate
+ok   pc: las cuatro puertas, el capó y la compuerta se abren del todo {"1":1,"-1":1,"rr":1,"rl":1,"hood":0.98,"gate":0.98}
+ok   pc: todo se vuelve a cerrar {"1":0,"-1":0,"rr":0,"rl":0,"hood":0,"gate":0}
+ok   pc: detrás la compuerta, delante el capó, a los lados de atrás su puerta; junto a las de adelante, subir {"atras":"gate","adelante":"hood","atrasDer":"rr","atrasIzq":"rl","adelanteIzq":"-","adelanteDer":"-","otroCarro":"-"}
+ok   pc: detrás de la camioneta el aviso dice que E abre la compuerta E para abrir la compuerta · Espacio para subir al carro
+ok   pc: sin errores en la consola 

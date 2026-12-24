@@ -1,0 +1,10 @@
+ok   pc administración: la Ceibo Chongón está entre los carros de la calle, y se puede apagar {"item":{"name":"Ceibo Chongón","group":"Tráfico de la calle","sub":"SUV grande · V8 · diseño propio de tres filas: abre puertas, capó y compuerta","toggle":"car:m_ceibo_chongon"},"doors":"todo","btn":"✨ Detallado | 🚪 Abrir todo | 🔄 Girar solo | 🎯 Encuadrar","credits":["Ceibo Chongón (diseño propio del juego; la marca y el modelo son inventados)"]}
+ok   pc administración: el visor ofrece «Abrir todo» ✨ Detallado | 🚪 Abrir todo | 🔄 Girar solo | 🎯 Encuadrar
+ok   pc administración: el botón abre puertas, capó y compuerta 
+ok   pc créditos: figura como diseño propio Ceibo Chongón (diseño propio del juego; la marca y el modelo son inventados)
+ok   pc administración: sin errores en la consola 
+ok   tel administración: la Ceibo Chongón está entre los carros de la calle, y se puede apagar {"item":{"name":"Ceibo Chongón","group":"Tráfico de la calle","sub":"SUV grande · V8 · diseño propio de tres filas: abre puertas, capó y compuerta","toggle":"car:m_ceibo_chongon"},"doors":"todo","btn":"✨ Detallado | 🚪 Abrir todo | 🔄 Girar solo | 🎯 Encuadrar","credits":["Ceibo Chongón (diseño propio del juego; la marca y el modelo son inventados)"]}
+ok   tel administración: el visor ofrece «Abrir todo» ✨ Detallado | 🚪 Abrir todo | 🔄 Girar solo | 🎯 Encuadrar
+ok   tel administración: el botón abre puertas, capó y compuerta 
+ok   tel créditos: figura como diseño propio Ceibo Chongón (diseño propio del juego; la marca y el modelo son inventados)
+ok   tel administración: sin errores en la consola 

@@ -1,0 +1,4 @@
+ok   pc: se sube por la puerta del conductor y se maneja {"r":"ok","inside":true,"level":0}
+ok   pc (manejando): sin errores en la consola 
+ok   tel: se sube por la puerta del conductor y se maneja {"r":"ok","inside":true,"level":0}
+ok   tel (manejando): sin errores en la consola 

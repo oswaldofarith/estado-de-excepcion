@@ -1,0 +1,6 @@
+ok   mini: E abre y cierra la compuerta, el capó y cada puerta de atrás, y se quedan abiertos mientras tanto {"gate":{"r1":"open","a":0.99,"stay":1,"r2":"close","b":0,"on":false},"hood":{"r1":"open","a":0.99,"stay":1,"r2":"close","b":0,"on":false},"rr":{"r1":"open","a":0.99,"stay":1,"r2":"close","b":0,"on":false},"rl":{"r1":"open","a":1,"stay":1,"r2":"close","b":0,"on":false}}
+ok   mini: Espacio sube al carro aunque estés junto a la puerta de atrás ok · Ceibo ChongónMotor V8
+ok   mini: el aviso al subir dice Ceibo Chongón Ceibo ChongónMotor V8
+ok   mini: al arrancar, lo que quedó abierto se cierra solo antes {"1":0,"-1":0,"rr":0,"rl":1,"hood":0,"gate":1} · manejando a 6 m/s {"1":0,"-1":0,"rr":0,"rl":0,"hood":0,"gate":0} · 2.7 cuadros por segundo
+ok   mini: manejándola sigue detallada nivel 0
+ok   mini: sin errores en la consola 

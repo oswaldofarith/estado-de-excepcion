@@ -1,0 +1,4 @@
+ok   pc-noche: modelo detallado 
+ok   pc-noche: detrás de la camioneta, el botón abre la compuerta y no sube al carro {"near":"gate","btn":"Abrir","hint":"E para abrir la compuerta · Espacio para subir al carro","r":"open","gate":0.99,"inCar":false,"btn2":"Cerrar","hint2":"E para cerrar la compuerta · Espacio para subir al carro","hintRight":926,"wide":1440}
+ok   pc-noche: todo abierto {"1":1,"-1":1,"rr":1,"rl":1,"hood":0.99,"gate":1}
+ok   pc-noche: sin errores en la consola 

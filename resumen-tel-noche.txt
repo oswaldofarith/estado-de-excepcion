@@ -1,0 +1,6 @@
+ok   tel-noche: modelo detallado 
+ok   tel-noche: detrás de la camioneta, el botón abre la compuerta y no sube al carro {"near":"gate","btn":"Abrir","hint":"Toca «Abrir»: compuerta","r":"open","gate":0.99,"inCar":false,"btn2":"Cerrar","hint2":"Toca «Cerrar»: compuerta","hintRight":222,"wide":390}
+ok   tel-noche: el botón grande dice Abrir y después Cerrar Abrir → Cerrar · Toca «Abrir»: compuerta
+ok   tel-noche: el aviso de la puerta de atrás cabe en la pantalla sin tapar botones {"text":"Toca «Cerrar»: puerta de atrás","right":254,"wide":390,"firstBtn":269}
+ok   tel-noche: todo abierto {"1":1,"-1":1,"rr":1,"rl":1,"hood":0.99,"gate":1}
+ok   tel-noche: sin errores en la consola 
