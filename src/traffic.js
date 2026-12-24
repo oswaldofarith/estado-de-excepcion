@@ -354,7 +354,7 @@ export class Traffic {
   }
 
   updatePed(p, dt, player) {
-    const y = () => heightAt(p.pos.x, p.pos.z);
+    const y = () => heightAt(p.pos.x, p.pos.z) + (this.world.pisoY ? this.world.pisoY(p.pos.x, p.pos.z) : 0);
     if (p.down > 0) {
       p.down -= dt;
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1);

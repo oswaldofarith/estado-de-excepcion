@@ -644,6 +644,9 @@ export class Forest {
     for (let i = 0; i < pal.length; i += 2) add(pal[i], pal[i + 1], 'palm', 10);
     const tr = d.trees || [];
     for (let i = 0; i < tr.length; i += 2) add(tr[i], tr[i + 1], d.bare ? 'hill' : 'osm', 9);
+    // la fila de árboles de las franjas verdes de afuera de las urbanizaciones cerradas (franjas.js)
+    const fr = (world.franjas && world.franjas.trees(ch.key)) || [];
+    for (let i = 0; i < fr.length; i += 2) if (free(fr[i], fr[i + 1]) && !world.isExcluded(fr[i], fr[i + 1])) add(fr[i], fr[i + 1], 'row', 9);
 
     // veredas de las calles del listado que no tenían árboles
     const rowSegs = segs.filter((s) => s.rule && s.rule.rows && ROWS_TYPES.has(s.r.t) && !s.r.b);
