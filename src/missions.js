@@ -334,8 +334,8 @@ export class Missions {
     const d = Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z);
     if (d > 16) this.armed = true;
     if (!this.armed) return;
-    const k = this.replay ? 2.2 : 1; // al repetir te deja el traslado: a veces la vereda libre o la calle quedan a unos metros más
-    const reach = v ? d < 11 * k && v.absSpeed < 2.5 : d < 4.5 * k;
+    // al repetir te deja el traslado: en la Bahía, la calle para carros más cercana queda a unos 80 m de la persona
+    const rep = !!this.replay, reach = v ? d < (rep ? 110 : 11) && v.absSpeed < 2.5 : d < (rep ? 10 : 4.5);
     if (!reach) return;
     if (this.jobs && this.jobs.shift) return this.say(`Deja el turno de trabajo (${this.touch() ? 'toca «Dejar»' : 'J'}) para hablar con ${nameOf(pl.who)}`);
     if (m.car && (!v || v.dead)) return this.say(`${nameOf(pl.who)} necesita que vengas en un carro`);
@@ -659,7 +659,7 @@ export class Missions {
     const llega = (ok) => {
       if (!ok) { if (this.replay === m) this.replay = null; return; }
       if (m.auto) this.pending = { m, t: 1 };
-      else if (this.hud) this.hud.toast(`<b>🔁 Repites «${escapeHTML(m.title)}»</b>${escapeHTML(nameOf(pl.who))} te espera aquí mismo${m.car && !(this.player && this.player.vehicle) ? ': acércate en un carro' : ''}.`, 5);
+      else if (this.hud) this.hud.toast(`<b>🔁 Repites «${escapeHTML(m.title)}»</b>${escapeHTML(nameOf(pl.who))} te espera aquí${m.car && !(this.player && this.player.vehicle) ? ': súbete a un carro' : ''}.`, 5);
     };
     const why = this.onIr ? this.onIr(pl, m, llega) : 'Espera un momento e inténtalo otra vez.';
     if (why) this.replay = null;

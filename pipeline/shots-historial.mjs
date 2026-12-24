@@ -55,8 +55,12 @@ for (const size of ['pc', 'bajo', 'tel', 'inicios']) {
       await waitFor(page, () => { const M = window.__gye.missions; return M.talk.isOpen || (document.getElementById('travel').classList.contains('hidden') && M.replay && /Repites/.test(document.getElementById('toast').textContent)); }, 90000);
       const abre2 = await waitFor(page, () => window.__gye.missions.talk.isOpen, conCarro && !enCarro ? 1500 : 15000);
       const d = await page.evaluate((i) => { const g = window.__gye, M = g.missions, m = g.historial.lista().find((f) => f.m.id === i).m, p = M.places[m.start], P = g.player.pos, c = g.ownCar.pos; return { persona: p ? +Math.hypot(P.x - p.x, P.z - p.z).toFixed(1) : null, carro: +Math.hypot(P.x - c.x, P.z - c.z).toFixed(1), va: g.player.vehicle === g.ownCar }; }, id);
-      if (conCarro && !enCarro) check(size, `${id} ${como}: pide carro y el tuyo quedó cerca`, !r && !abre2 && d.persona < 12 && d.carro < 60, `${r} ${JSON.stringify(d)}`);
+      if (conCarro && !enCarro) check(size, `${id} ${como}: pide carro y el tuyo quedó cerca`, !r && !abre2 && d.persona < 12 && d.carro < 100, `${r} ${JSON.stringify(d)}`);
       else check(size, `${id} ${como}: empieza donde te deja`, !r && abre2, `${r} ${JSON.stringify(d)}`);
+      if (conCarro && !enCarro) { // y con solo subirse ahí, empieza
+        await page.evaluate(() => { const g = window.__gye, P = g.player; P.vehicle = g.ownCar; g.ownCar.driver = 'player'; P.mesh.visible = false; P.pos.x = g.ownCar.pos.x; P.pos.z = g.ownCar.pos.z; });
+        check(size, `${id}: al subirte a tu carro, empieza`, await waitFor(page, () => window.__gye.missions.talk.isOpen, 15000));
+      }
       await page.evaluate(() => { const M = window.__gye.missions; if (M.talk.isOpen) M.talk.finish ? M.talk.finish() : M.talk.close(); M.dejarRepeticion(false); });
       await waitFor(page, () => { const M = window.__gye.missions; if (M.replay && !M.talk.isOpen) M.dejarRepeticion(false); return !M.replay && !M.active && !M.talk.isOpen; }, 8000);
     }
