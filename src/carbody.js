@@ -36,6 +36,8 @@ const D = {
   'BYD Yuan Pro': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1, tone: 'black', hood: 'flat', rr: 0.8 },
   // el carro del personaje (diseño propio; de cerca se ve su modelo detallado: pipeline/ceibo-estero.mjs)
   'Ceibo Estero': { hl: 'split', gr: 'closed', tl: 'L', wh: 'five', rails: 1, clad: 1, skid: 1, sun: 2, spoiler: 1, hood: 'clam', hm: 0.95 },
+  // la camioneta grande de tres filas (diseño propio; de cerca, su modelo detallado: pipeline/ceibo-chongon.mjs)
+  'Ceibo Chongón': { hl: 'split', gr: 'bars', tl: 'L', wh: 'twin', rails: 1, clad: 1, skid: 1, step: 1, sun: 1, spoiler: 1, hood: 'clam', hm: 1.12 },
   'Deepal S05': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'turbine', roof: 1, hood: 'flat', hm: 0.9, fr: 1.12, hero: 'deepal' },
   'Dongfeng Nammi': { hl: 'round', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Dongfeng Vigo': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', clad: 1 },

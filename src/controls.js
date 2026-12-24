@@ -26,7 +26,7 @@ const PC = [
     [k('W', 'A', 'S', 'D') + o + k('↑', '←', '↓', '→'), 'caminar'],
     [k('Shift'), 'cambiar entre caminar y correr'],
     [k('Espacio'), 'saltar, o subir al carro que tengas al lado'],
-    [k('E') + o + k('F') + o + k('Enter'), 'subir al carro'],
+    [k('E') + o + k('F') + o + k('Enter'), 'subir al carro; en la Ceibo Chongón, parado detrás abre la compuerta, delante el capó y junto a una puerta de atrás, esa puerta (<b>Espacio</b> siempre sube)'],
     [k('V'), 'vista baja detrás del hombro: <b>W</b> avanza, <b>A D</b> giran, <b>S</b> te da la vuelta; arrastra el ratón para mirar'],
   ]],
   ['🥊', 'Pelea, a pie', [
@@ -84,7 +84,7 @@ const TOUCH = [
   ['🚶', 'A pie', [
     ['🕹️ Joystick', 'arrastra a la izquierda de la pantalla para moverte; al borde, corres'],
     [t('Correr'), 'cambiar entre caminar y correr'],
-    [t('Saltar'), 'el botón grande; junto a un carro dice <b>Subir</b>'],
+    [t('Saltar'), 'el botón grande; junto a un carro dice <b>Subir</b>, y en la Ceibo Chongón dice <b>Abrir</b> si estás detrás (la compuerta), delante (el capó) o junto a una puerta de atrás'],
     [t('Vista'), 'cámara baja detrás del hombro: arrastra un dedo sobre la ciudad para mirar'],
   ]],
   ['🥊', 'Pelea, a pie', [

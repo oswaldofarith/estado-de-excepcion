@@ -5,6 +5,7 @@
 //   TOOLS=/tmp/tools/node_modules node pipeline/ceibo-vista.mjs <carro.json> <salida.png> [opciones]
 //   PAINT=#c5cacf  color de la pintura · DOOR=0..1 puertas abiertas · NIGHT=1 de noche (luces encendidas)
 //   VIEWS=f34,r34,side,front,rear,top,game,door  · W=640 H=400 tamaño de cada vista · COLS=3
+//   OPEN=todo (o rr,rl,hood,gate): las demás piezas que se abren, si el carro las tiene (panels), también con DOOR
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -74,6 +75,18 @@ function scene(j, { paint, door, night }) {
       const x = dir ? v[0] : v[0] - h.hinge[0], z = dir ? v[2] : v[2] - h.hinge[2];
       const X = x * ca + z * sa, Z = -x * sa + z * ca;
       return dir ? [X, v[1], Z] : [X + h.hinge[0], v[1], Z + h.hinge[2]];
+    }, { two: true });
+  }
+  // las demás piezas que se abren (puertas de atrás, capó, compuerta): OPEN=todo o una lista (rr,rl,hood,gate)
+  const want = (process.env.OPEN || '').split(',');
+  for (const h of j.panels || []) {
+    const part = P[h.part];
+    if (!part) continue;
+    const a = want.includes('todo') || want.includes(h.id) ? h.open * door : 0, ca = Math.cos(a), sa = Math.sin(a);
+    add(part, (v, dir) => {
+      const d = dir ? v : [v[0] - h.hinge[0], v[1] - h.hinge[1], v[2] - h.hinge[2]];
+      const r = h.axis === 'z' ? [d[0] * ca - d[1] * sa, d[0] * sa + d[1] * ca, d[2]] : [d[0] * ca + d[2] * sa, d[1], -d[0] * sa + d[2] * ca];
+      return dir ? r : [r[0] + h.hinge[0], r[1] + h.hinge[1], r[2] + h.hinge[2]];
     }, { two: true });
   }
   return tris;
@@ -185,6 +198,17 @@ const VIEWS = {
   tailc: { eye: [-3.6, 1.1, 1.5], at: [-1.8, 0.8, 0.2], fov: 30 },
   wheel: { eye: [2.2, 0.6, 2.6], at: [1.37, 0.4, 0.8], fov: 30 },
   low: { eye: [4.5, 0.5, 2.2], at: [0, 0.6, 0], fov: 32 },
+  pilar: { eye: [-0.6, 1.4, 5], at: [-0.6, 1.3, 0], fov: 26 },
+  cola: { eye: [-6.5, 1.5, 2.2], at: [-2.2, 1.0, 0.3], fov: 24 },
+  f34b: { eye: [6.2, 2.0, 4.3], at: [0, 0.9, 0], fov: 32 },
+  r34b: { eye: [-6.2, 2.1, 4.3], at: [0, 0.9, 0], fov: 32 },
+  sideb: { eye: [0, 1.1, 10.5], at: [0, 0.95, 0], fov: 24 },
+  frontb: { eye: [9, 1.1, 0], at: [0, 0.95, 0], fov: 18 },
+  rearb: { eye: [-9, 1.1, 0], at: [0, 0.95, 0], fov: 18 },
+  topb: { eye: [0.01, 11, 0], at: [0, 0, 0], fov: 30 },
+  motor: { eye: [4.6, 2.6, 1.6], at: [1.7, 1.0, 0], fov: 34 },
+  baul: { eye: [-5.4, 2.0, 1.4], at: [-2.0, 1.0, 0], fov: 34 },
+  filas: { eye: [-0.6, 1.9, 4.4], at: [-0.6, 0.9, 0], fov: 40 },
 };
 
 const [, , src, out] = process.argv;

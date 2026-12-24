@@ -24,7 +24,7 @@ import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, hasDetail, detailedCarsOn } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn } from './car3d.js';
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
@@ -117,7 +117,7 @@ export class Admin {
     for (const m of MODELS) {
       const kind = m.ev ? 'eléctrico' : m.hybrid ? 'híbrido' : m.v8 ? 'V8' : m.diesel ? 'diésel' : null;
       items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, name0: m.name, m, type: m.id,
-        sub: [SIL[m.sil], kind, m.o.tx ? 'también taxi' : null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
+        sub: [SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
     }
     for (const [k0, label] of OTHER_CARS) {
       const k = k0[0] === '@' ? Object.keys(CAR_TYPES).find((q) => CAR_TYPES[q].group === k0.slice(1)) : k0;
@@ -422,6 +422,7 @@ export class Admin {
     const btn = (k, label, on2) => `<button data-tool="${k}" class="${on2 ? 'on' : ''}">${label}</button>`;
     const B = [];
     if (it.m && detailedCarsOn() && hasDetail(it.m.id) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
+    if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
     if (it.kind || it.hero || it.officer || it.hail) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
@@ -458,7 +459,7 @@ export class Admin {
     scene.add(this.floor, this.grid);
     this.holder = new THREE.Group();
     scene.add(this.holder);
-    this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, seed: 1 };
+    this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, open: false, seed: 1 };
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.$.view);
     this.resize();
@@ -502,7 +503,7 @@ export class Admin {
     if (this.siteObj) { disposeTree(this.siteObj); this.siteObj = null; }
     for (const g of this.own || []) g.dispose();
     this.own = [];
-    this.model = null; this.anim = null; this.waitDetail = null; this.hookJob = (this.hookJob || 0) + 1;
+    this.model = null; this.anim = null; this.hasDoors = null; this.waitDetail = null; this.hookJob = (this.hookJob || 0) + 1;
     if (this.$) this.$.loading.classList.add('hidden');
   }
 
@@ -518,7 +519,7 @@ export class Admin {
         this.view.taxi = p === 'taxi' && !!it.m.o.tx;
         this.view.paint = p && p !== 'taxi' && (!it.toggle || cols.includes(p)) ? p : cols.includes(DEFAULT_PAINT) || !cols.length ? DEFAULT_PAINT : cols[0];
       }
-      this.view.walk = false;
+      this.view.walk = false; this.view.open = false;
       this.lastShown = it;
     }
     this.clearModel();
@@ -660,7 +661,20 @@ export class Admin {
     body.add(new THREE.Mesh(s.f, headMat), new THREE.Mesh(s.b, tailMat));
     attachWheels(body, s);
     const dr = detailedDoors(dd, color);
-    if (dr) { this.own.push(dr[1].g, dr[-1].g); attachDoors(body, dr); }
+    if (dr) {
+      this.own.push(...doorGeos(dr)); attachDoors(body, dr);
+      // el botón «Abrir todo»: las puertas y, en los que los traen, el capó y la compuerta, se abren despacio
+      const V = this.view, m = body.userData.doors, leaves = [1, -1, ...PANEL_IDS].filter((k) => m[k]);
+      let a = 0;
+      this.hasDoors = leaves.length > 2 ? 'todo' : 'puertas';
+      this.anim = (dt) => {
+        const want = V.open ? 1 : 0;
+        if (a === want) return;
+        a = want > a ? Math.min(1, a + dt * 1.6) : Math.max(0, a - dt * 1.6);
+        const e = a * a * (3 - 2 * a);
+        for (const k of leaves) m[k].rotation[m[k].userData.axis] = m[k].userData.open * e;
+      };
+    }
     return body;
   }
   setPaint(c) {
@@ -904,6 +918,7 @@ export class Admin {
     const V = this.view, it = this.cur;
     if (k === 'detail') { V.detail = !V.detail; this.show(it, false); }
     else if (k === 'walk') { V.walk = !V.walk; this.paintInfo(); }
+    else if (k === 'open') { V.open = !V.open; this.paintInfo(); }
     else if (k === 'again') { V.seed++; this.show(it, false); }
     else if (k === 'spin') { this.controls.autoRotate = !this.controls.autoRotate; this.paintInfo(); }
     else if (k === 'fit') this.fit();

@@ -658,7 +658,7 @@ export class CityLife {
       const b = this.info(p.a);
       const cx = Math.max(b.x0, Math.min(px, b.x1)), cz = Math.max(b.z0, Math.min(pz, b.z1));
       if (Math.hypot(cx - px, cz - pz) > 240) { this.crowd.remove(p.h); this.park.splice(i, 1); continue; }
-      const y = heightAt(p.pos.x, p.pos.z) + PARK_Y[p.a.k];
+      const y = heightAt(p.pos.x, p.pos.z) + Math.max(PARK_Y[p.a.k], this.world.pisoY ? this.world.pisoY(p.pos.x, p.pos.z) : 0); // (pisoY: plazas con gradas, cenepa.js)
       if (p.down > 0) {
         p.down -= dt;
         this.crowd.pose(p.h, p.pos.x, y, p.pos.z, p.heading, 0, 0, 1);

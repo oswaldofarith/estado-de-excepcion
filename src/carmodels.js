@@ -7,7 +7,7 @@ import { CAR_TYPES } from './actors.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, detailedCarsOn } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn } from './car3d.js';
 import { adminPrefs } from './adminprefs.js';
 import { sectorOf } from './sectores.js';
 
@@ -72,6 +72,11 @@ const LIST = [
   ['Toyota Hilux', 'p', 5.33, 1.86, 1.82, 3.0, { d: 1 }],
   ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, {}],
   ['Toyota Yaris', 's', 4.42, 1.73, 1.49, 1.8, {}],
+  // ---- diseño propio del juego ----
+  // Ceibo Chongón: una camioneta grande de tres filas, de la misma marca inventada que el Ceibo Estero del personaje.
+  // No copia a ningún carro real. Su modelo detallado (pipeline/ceibo-chongon.mjs) abre las cuatro puertas, el capó
+  // y la compuerta.
+  ['Ceibo Chongón', 'x', 5.30, 2.02, 1.94, 0.8, { v8: 1, max: 37, acc: 13.5, mass: 1.7, note: 'diseño propio de tres filas: abre puertas, capó y compuerta' }],
 ];
 
 // colores de Guayaquil: blanco, negro, gris y plateado casi dos tercios; el resto, rojo, azules y algo más
@@ -107,7 +112,7 @@ const BASE = {
 
 export const MODELS = [];
 for (const [name, sil, L, W, H, w, o] of LIST) {
-  const id = 'm_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  const id = 'm_' + name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
   const b = BASE[sil];
   const m = {
     id, name, sil, L, W, H, w, o,
@@ -195,7 +200,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 const DETAILED = ['m_deepal_s05', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro'];
+  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
@@ -295,7 +300,7 @@ export function releaseCarMesh(v) {
     e.g.dispose();
     if (e.gf) e.gf.dispose();
     if (e.gd) e.gd.dispose();
-    if (e.gdd) { e.gdd[1].g.dispose(); e.gdd[-1].g.dispose(); }
+    for (const g of doorGeos(e.gdd)) g.dispose();
   }
 }
 // pintar un carro de otro color (gasolinera): cambia su carrocería por la compartida de ese color.

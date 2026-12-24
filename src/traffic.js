@@ -354,7 +354,7 @@ export class Traffic {
   }
 
   updatePed(p, dt, player) {
-    const y = () => heightAt(p.pos.x, p.pos.z);
+    const y = () => heightAt(p.pos.x, p.pos.z) + (this.world.pisoY ? this.world.pisoY(p.pos.x, p.pos.z) : 0);
     if (p.down > 0) {
       p.down -= dt;
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1);
@@ -456,6 +456,7 @@ export class Traffic {
 
   update(dt, player) {
     const px = player.pos.x, pz = player.pos.z;
+    this.lastPlayer = player.pos;
     this.adapt(dt);
     const dens = this.density();
     const maxCars = Math.round(this.maxCars * dens.car * this.scale);
@@ -500,7 +501,8 @@ export class Traffic {
         this.spawnDriverOut(v.pos.x + fz * (v.t.W / 2 + 1.2), v.pos.z - fx * (v.t.W / 2 + 1.2));
       }
       if (v.driver === 'ai') {
-        const alive = v.route ? this.life.driveRoute(v, dt, player) : this.updateAI(v, dt, player);
+        const alive = v.pilot ? v.pilot(v, dt, player, this) // los buses de los andenes del Terminal Terrestre (terminalbuses.js)
+          : v.route ? this.life.driveRoute(v, dt, player) : this.updateAI(v, dt, player);
         // los carros de una misión (v.keep) no desaparecen por estar lejos o trabados; los tráileres trabados (en la
         // fila del puerto o detrás de uno parado al final del mapa) solo cuando ya no se ven
         if (!alive || (!v.keep && (d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > (v.t.cargo ? 160 : 60))))) this.removeVehicle(v);

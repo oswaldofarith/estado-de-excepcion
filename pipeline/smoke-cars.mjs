@@ -14,9 +14,9 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 55) fail('faltan modelos del listado (deberían ser 55, con el Hyundai Ioniq 5 y el Chery Tiggo 7 Pro)');
+if (MODELS.length !== 56) fail('faltan modelos del listado (deberían ser 56, con el Hyundai Ioniq 5, el Chery Tiggo 7 Pro y el Ceibo Chongón)');
 if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
-for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
+for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata', 'Ceibo Chongón']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
 // todos se arman, tamaño razonable
 const HEROES = ['Deepal S05', 'Haval H6', 'Hyundai Sonata', 'Hyundai Ioniq 5'];
@@ -85,11 +85,12 @@ if (maxTri > 1900) fail('un carro tiene demasiados triángulos para el celular')
 
 // colores
 const N = 3000, neutral = new Set(['#f3f3f0', '#16181b', '#6d7378', '#b9bec3']);
-let nn = 0, taxis = 0, evs = 0;
+let nn = 0, taxis = 0, evs = 0, chongon = 0;
 for (let i = 0; i < N; i++) {
   const t = randomModelType(0.25);
   const v = new Vehicle(world, t, 0, 0, 0);
   const key = v.mesh.userData.body.userData.key;
+  if (t === 'm_ceibo_chongon') chongon++;
   if (CAR_TYPES[t].taxi) taxis++;
   else { if ([...neutral].some((c) => key.endsWith(c))) nn++; if (CAR_TYPES[t].ev) evs++; }
   releaseCarMesh(v);
@@ -97,6 +98,10 @@ for (let i = 0; i < N; i++) {
 const share = nn / (N - taxis);
 console.log(`colores neutros ${(share * 100).toFixed(0)} % · taxis ${(taxis / N * 100).toFixed(0)} % · eléctricos ${(evs / (N - taxis) * 100).toFixed(0)} % de los particulares`);
 if (share < 0.6) fail('blanco, negro, gris y plateado no llegan al 60 %');
+// la Ceibo Chongón (diseño propio, pipeline/ceibo-chongon.mjs) sale en la calle, pero poco
+console.log(`Ceibo Chongón: ${chongon} de ${N} carros`);
+if (!chongon || chongon > N * 0.08) fail('la Ceibo Chongón debería salir en el tráfico, y poco');
+if (!CAR_TYPES.m_ceibo_chongon || CAR_TYPES.m_ceibo_chongon.model.name !== 'Ceibo Chongón') fail('falta el tipo m_ceibo_chongon');
 const st = carModelStats();
 console.log('geometrías guardadas después de 3000 carros:', st.geos);
 if (st.geos > 120) fail('las geometrías no se liberan');
@@ -119,7 +124,7 @@ if (Math.max(...ev) >= Math.min(...ice)) fail('algún eléctrico no acelera más
 {
   const { MERCURY_SILVER } = await import('../src/carmodels.js');
   const t = CAR_TYPES.propio;
-  if (MODELS.some((m) => /ceibo/i.test(m.name))) fail('el Ceibo Estero no debería salir en el tráfico');
+  if (MODELS.some((m) => /ceibo estero/i.test(m.name))) fail('el Ceibo Estero no debería salir en el tráfico');
   if (!t || t.model.name !== 'Ceibo Estero') fail('el carro propio no es el Ceibo Estero');
   else {
     if (!t.ev || !t.snd.ev) fail('el Ceibo Estero propio no es eléctrico');
