@@ -1,0 +1,38 @@
+/* historial de misiones (historial.js) */
+#hist { position: fixed; inset: 0; z-index: 16; display: flex; align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left)); background: #0a0614a6; pointer-events: auto; }
+#hist.hidden { display: none; }
+#hist .sheet { position: relative; box-sizing: border-box; width: min(600px, 100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; background: #102a3cf5; color: #fff; border: 2px solid #ffd166; border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 40px #000a; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+#hist h2 { margin: 0 40px 6px 0; font-size: 19px; color: #ffd166; }
+#hist h3 { margin: 14px 0 6px; font-size: 14px; color: #ffd166; }
+#hist h3 small { margin-left: 2px; padding: 1px 8px; border-radius: 9px; background: #ffffff22; color: #fff; font-size: 12px; }
+#hist .close { position: absolute; right: 8px; top: 8px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: #ffffff22; color: #fff; font-size: 16px; cursor: pointer; touch-action: manipulation; }
+#hist .h-avance { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+#hist .h-barra { flex: 1; height: 8px; border-radius: 4px; background: #ffffff2e; overflow: hidden; }
+#hist .h-barra i { display: block; height: 100%; background: #3fbf6a; }
+#hist ul { list-style: none; margin: 0; padding: 0; }
+#hist .h-fila { display: flex; align-items: center; gap: 11px; margin: 6px 0; padding: 8px 10px; border: 2px solid transparent; border-radius: 12px; background: #ffffff1a; }
+#hist .h-fila.sel { background: #ffffff2c; border-color: #ffd16699; }
+#hist .h-fila.oculta { background: #ffffff0d; }
+#hist .h-pic { position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; background: #0b1c29; display: flex; align-items: center; justify-content: center; font: 800 20px system-ui, sans-serif; color: #ffffff80; }
+#hist .h-pic img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 12%; }
+#hist .h-pic i { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: #2fa65a; color: #fff; font: 800 11px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #16303f; }
+#hist .h-txt { flex: 1; min-width: 0; }
+#hist .h-txt small { display: block; font-size: 11px; opacity: .8; }
+#hist .h-txt b { display: block; margin: 1px 0; font-size: 15px; line-height: 1.2; }
+#hist .h-txt > span { display: block; font-size: 12.5px; line-height: 1.3; opacity: .88; }
+#hist .oculta b { font-weight: 600; opacity: .8; }
+#hist em { flex: none; max-width: 84px; padding: 3px 8px; border-radius: 9px; background: #ff4f9a; color: #2a0216; font: 800 11px/1.2 system-ui, sans-serif; text-align: center; }
+#hist .hecha em { background: #ffd166; color: #1a0f1f; }
+#hist .h-fila button, #hist .h-rep button { flex: none; min-height: 40px; padding: 0 13px; border: 0; border-radius: 11px; background: #ffd166; color: #1a0f1f; font: 800 13px system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+#hist .h-fila button:hover, #hist .h-rep button:hover { background: #ffe09a; }
+#hist .h-rep { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #ffd16626; border: 1px solid #ffd16680; font-size: 13.5px; }
+#hist .h-aviso { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: #8c2f2f; font-size: 13.5px; }
+#hist .h-nota { margin: 4px 2px 0; font-size: 12.5px; line-height: 1.35; opacity: .88; }
+#hist .foot { margin-top: 12px; text-align: center; font-size: 12px; opacity: .85; }
+#hist kbd { display: inline-block; padding: 0 5px; border-radius: 4px; background: #ffffff2b; font: inherit; }
+#corner #btn-hist.on { background: #f39c12ee; color: #1a0f1f; }
+@media (max-width: 480px) {
+  #hist .sheet { padding: 12px 11px; }
+  #hist .h-fila { gap: 9px; padding: 8px; }
+  #hist .h-fila button { padding: 0 10px; }
+}

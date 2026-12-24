@@ -55,6 +55,7 @@ import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor } from './car3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
+import { Historial } from './historial.js';
 import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
@@ -369,6 +370,8 @@ async function boot() {
   // «Las Cafivas» (cafivas.js): peleas, música, la hora, el salto al comienzo y el carro cuando queda destrozado
   Object.assign(missions, { fight, daynight, musica: new Musica(sound, radio), camK: 1 });
   missions.onSalto = (m, done) => travelTo({ x: m.salto.x, z: m.salto.z, name: m.salto.name }, { x: m.salto.road[0], z: m.salto.road[1] }, { hora: m.salto.hora, aPie: true, done });
+  // repetir una misión completada (historial.js): te deja frente a quien la da, en tu carro si la misión lo pide y vas en él
+  missions.onIr = (p, m, done) => travelTo({ x: p.x + Math.cos(p.h + Math.PI) * 3, z: p.z + Math.sin(p.h + Math.PI) * 3, name: p.label }, { x: p.x, z: p.z }, { aPie: !m.car, done });
   missions.fixCar = (v) => {
     let c = v;
     if (!c || c.burnt || c.fire || !traffic.vehicles.includes(c)) {
@@ -395,6 +398,14 @@ async function boot() {
     running: () => running,
     flipRun: () => { input.runToggle = !input.runToggle; },
     isBusy: () => traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen) || options.isOpen || admin.isOpen,
+    onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
+    onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
+  });
+  // historial de misiones (Tab o el botón 📋): las completadas, las que faltan y repetir una; el juego se pausa (historial.js).
+  // Mientras está abierto cuenta como una pantalla de encima: overlayOpen(), en controls.js
+  historial = new Historial({
+    missions,
+    isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen) || options.isOpen || admin.isOpen || overlayOpen(),
     onOpen: () => { fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling) sound.ctx.resume(); last = performance.now(); },
   });
@@ -541,7 +552,7 @@ const DEEPAL_TXT = { in: 'Vas en tu Ceibo, reparado y al 100%.', near: 'Tu Ceibo
 // puede llegar caminando), y su Deepal queda estacionado en la calle para carros más cercana. Si iba manejando
 // el Deepal, llega adentro, en esa calle. No se puede con la policía detrás (sería escaparse sin más) ni en un
 // turno de trabajo (el vehículo de trabajo se quedaría atrás).
-let traveling = false, options = null, phone = null, admin = null;
+let traveling = false, options = null, phone = null, admin = null, historial = null;
 function travelTo(d, road, op = null) {
   if (!running || !player || traveling) return 'Espera un momento.';
   if (police.level > 0) return 'Con la policía buscándote no puedes trasladarte. Piérdete de su vista primero.';
@@ -1191,6 +1202,7 @@ playBtn.addEventListener('click', () => {
   running = true;
   if (options) options.enabled = true;
   if (phone) phone.enabled = true;
+  if (historial) historial.enabled = true;
   last = performance.now();
   if (resumed()) hud.toast(resumeToast(), 7);
   else if (startHome) hud.toast('<b>Bienvenido a Sauces 9</b>Estás frente a la UPC de Sauces 9, y tu carro está estacionado al lado. Explora libremente.', 6);
@@ -1299,4 +1311,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
