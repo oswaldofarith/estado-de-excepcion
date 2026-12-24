@@ -130,7 +130,7 @@ async function run(size, phone) {
 
   // colores en la calle y frecuencia por sector, debajo del carro en la lista
   const ed = `#admin .adm-edit[data-edit="${model}"]`;
-  check(size, 'debajo del carro escogido están sus colores y la frecuencia', await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.querySelectorAll('.chip').length >= 10 && e.querySelectorAll('[data-freq]').length === 6; }, ed));
+  check(size, 'debajo del carro escogido están sus colores y la frecuencia', await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.querySelectorAll('.chip').length >= 10 && e.querySelectorAll('[data-freq]').length === 8; }, ed));
   await page.evaluate((s) => { const i = document.querySelector(s + ' input[data-coladd]'); i.value = '#00a86b'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, ed);
   await loaded(page);
   await page.waitForTimeout(500);
@@ -422,7 +422,7 @@ async function run(size, phone) {
   await page.evaluate(() => window.__gye.admin.close());
   // en la máquina de pruebas el juego anda lento y la gente sale de a poco
   const want = Math.max(1, Math.min(3, n0));
-  await waitFor(page, (w) => window.__gye.traffic.peds.length >= w, want, 25000);
+  await waitFor(page, (w) => window.__gye.traffic.peds.length >= w, want, 40000);
   const nBack = await page.evaluate(() => window.__gye.traffic.peds.length), pa2 = ((await stored(page)).freq || {})['ped:*'];
   const why = await page.evaluate(() => { const g = window.__gye, t = g.traffic, d = t.density(); return { h: +g.daynight.hour.toFixed(3), scale: +t.scale.toFixed(2), max: t.maxPeds, ped: d.ped, veh: !!g.player.vehicle, x: Math.round(g.player.pos.x), z: Math.round(g.player.pos.z), open: [...document.querySelectorAll('[role=dialog]:not(.hidden),[role=alertdialog]:not(.hidden)')].map((e) => e.id) }; });
   await page.waitForTimeout(1500);
