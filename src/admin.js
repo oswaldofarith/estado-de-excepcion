@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { adminPrefs } from './adminprefs.js';
-import { MODELS, TAXI, PAINT_LIST, randomModelType, pickPaint } from './carmodels.js';
+import { MODELS, TAXI, PAINT_LIST, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
@@ -47,7 +47,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 
 // ---------- los vehículos que no son del tráfico de siempre (los usan la policía, los trabajos y los parqueos) ----------
 const OTHER_CARS = [
-  ['propio', 'Ceibo Estero · tu carro'],
+  ['propio', null],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
   ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
   ['basura', 'Recolector de basura (Urvaseo)'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
@@ -65,6 +65,8 @@ const PEOPLE = {
 const DEFAULT_PAINT = '#b9bec3';
 // los colores con que sale un carro en la calle: los escogidos en el panel o los de siempre
 const carColors = (id) => adminPrefs.colors(id) || PAINT_LIST;
+// la paleta de la ficha: la del carro del personaje es de donde se escoge su color
+const colsOf = (it) => (it.own ? ownColors() : carColors(it.m.id));
 const freqLabel = (v) => (v <= 0 ? 'Nunca' : '×' + String(v).replace('.', ','));
 // la descripción de un lugar como texto simple (algunas traen marcas)
 const plain = (h) => String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
@@ -124,7 +126,9 @@ export class Admin {
       const t = k && CAR_TYPES[k];
       if (!t) continue;
       const name = label || (t.model ? `${t.model.name}${t.tag ? ' · ' + t.tag : ''}` : k);
+      // el del personaje se edita como los de la calle (nombre y color), aunque no se pueda apagar
       items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.own ? t.model : null,
+        ...(t.own ? { own: true, name0: t.model.name } : {}),
         sub: t.own ? 'SUV eléctrico compacto de diseño propio: la marca y el modelo son inventados' : t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos',
         lock: t.own ? 'Siempre activo: es el carro de tu personaje' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
@@ -387,6 +391,7 @@ export class Admin {
         ${it.toggle ? `<button class="sw${on ? ' on' : ''}" data-sw="${esc(it.id)}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button>`
           : it.place ? (it.edited ? '<span class="lock" title="Descripción cambiada">cambiada</span>' : '') : '<span class="lock" title="Siempre activo">siempre</span>'}</div>`;
       if (cur && it.m && it.toggle) html += this.editHtml(it);
+      else if (cur && it.m && it.own) html += this.ownEditHtml(it);
       else if (cur && it.kind && it.toggle) html += this.pedEditHtml(it);
       else if (cur && it.place) html += this.placeEditHtml(it);
     }
@@ -412,10 +417,11 @@ export class Admin {
     }
     const on = this.isOn(it);
     let tools = '';
-    if (it.m && !it.lock) {
+    if (it.m && (!it.lock || it.own)) {
       const V = this.view;
       // los colores con que sale en la calle (se editan en la lista, debajo del carro); tocar uno lo pinta en el visor
-      const cols = it.toggle ? carColors(it.m.id) : [];
+      // (en el carro del personaje, tocar uno se lo pone en el juego)
+      const cols = it.own ? ownColors() : it.toggle ? carColors(it.m.id) : [];
       if (cols.length || it.m.o.tx) tools += `<div class="adm-paints" role="group" aria-label="Ver en un color">${cols.map((c) => `<button data-paint="${c}" style="background:${c}" class="${V.paint === c && !V.taxi ? 'on' : ''}" aria-label="Ver en ${c}"></button>`).join('')}
         ${it.m.o.tx ? `<button data-paint="taxi" class="taxi${V.taxi ? ' on' : ''}" aria-label="Taxi amarillo">TAXI</button>` : ''}</div>`;
     }
@@ -514,7 +520,8 @@ export class Admin {
     if (!this.renderer) return;
     if (it !== this.lastShown) {
       // color guardado del modelo (el último que se escogió en el visor)
-      if (it.m) {
+      if (it.m && it.own) { this.view.taxi = false; this.view.paint = ownPaint(); }
+      else if (it.m) {
         const p = adminPrefs.paint(it.m.id), cols = it.toggle ? carColors(it.m.id) : [];
         this.view.taxi = p === 'taxi' && !!it.m.o.tx;
         this.view.paint = p && p !== 'taxi' && (!it.toggle || cols.includes(p)) ? p : cols.includes(DEFAULT_PAINT) || !cols.length ? DEFAULT_PAINT : cols[0];
@@ -632,9 +639,9 @@ export class Admin {
     if (m && t.own) {
       // el carro del personaje: su modelo detallado (se ve así aunque la opción de carros reales esté apagada)
       const dd = detailFor(m.id, true);
-      if (dd) return this.detailedCar(dd, t.paint, false);
+      if (dd) return this.detailedCar(dd, V.paint || ownPaint(), false);
       if (hasDetail(m.id)) { this.waitDetail = m.id; this.$.loading.classList.remove('hidden'); }
-      return this.simpleCar(m, t.paint, false);
+      return this.simpleCar(m, V.paint || ownPaint(), false);
     }
     if (m && t.livery) return this.simpleCar(m, t.paint, false, t.livery);
     // los demás: su dibujo de parqueo (entero y recto) si lo tiene, o el de la calle
@@ -679,6 +686,7 @@ export class Admin {
   }
   setPaint(c) {
     const it = this.cur;
+    if (it && it.m && it.own) return this.setOwnPaint(c);
     if (!it || !it.m || it.lock) return;
     if (c === 'taxi') { this.view.taxi = !!it.m.o.tx; }
     else { this.view.taxi = false; this.view.paint = c; }
@@ -703,6 +711,29 @@ export class Admin {
       <div class="ttl">Frecuencia por sector <small>×1 es lo normal; «Nunca» no sale ahí</small></div>
       ${this.freqRows(id, 4, 'Frecuencia')}
     </div>`;
+  }
+  // el carro del personaje: su nombre y su color (no sale en la calle, así que no tiene frecuencia)
+  ownEditHtml(it) {
+    const id = it.m.id, cur = ownPaint(), cols = ownColors(), mine = adminPrefs.colors(id) || adminPrefs.pick(id);
+    const chips = cols.map((c) => `<span class="chip${cur === c ? ' on' : ''}"><button data-paint="${c}" style="background:${c}" aria-label="Ponerle ${c}"></button><button class="x" data-colrm="${c}" aria-label="Quitar ${c}">✕</button></span>`).join('');
+    const nm = adminPrefs.text('nombre:' + id);
+    return `<div class="adm-edit" data-edit="${esc(id)}">
+      <div class="ttl">Nombre <small>el que se ve al subirte y en los avisos de tu carro${nm ? `; el del juego es ${esc(it.name0)}` : ''}</small></div>
+      <input class="txtin" type="text" maxlength="60" value="${esc(it.name)}" data-text="nombre:${esc(id)}" aria-label="Nombre de tu carro" autocomplete="off" spellcheck="false">
+      ${nm ? `<button class="lnk" data-textreset="nombre:${esc(id)}">Volver al nombre del juego</button>` : ''}
+      <div class="ttl">Colores <small>toca uno y tu carro queda de ese color en el juego; también puedes pintarlo en la gasolinera</small></div>
+      <div class="cols">${chips}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
+      ${mine ? '<button class="lnk" data-colreset>Volver al plateado y los colores de siempre</button>' : ''}
+    </div>`;
+  }
+  setOwnPaint(c) {
+    const it = this.cur;
+    if (!it || !/^#[0-9a-f]{6}$/i.test(c)) return;
+    const ok = adminPrefs.setPick(it.m.id, c);
+    this.msg = ok ? '' : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
+    this.view.taxi = false; this.view.paint = c.toLowerCase();
+    this.show(it, false);
+    this.paintList(true); this.paintFoot(); this.paintMsg();
   }
   // los ocho sectores con su deslizador; fid: de quién es la frecuencia (un carro, 'ped:<tipo>' o 'ped:*')
   freqRows(fid, max, what) {
@@ -754,6 +785,14 @@ export class Admin {
     const it = this.cur;
     if (!it || !it.m) return;
     adminPrefs.setColors(it.m.id, list);
+    if (it.own) {
+      // sin lista: vuelve también al plateado; si se quitó el color que tenía, se le pone otro de la paleta
+      if (!list) adminPrefs.setPick(it.m.id, null);
+      const cols = ownColors();
+      if (list && !cols.includes(ownPaint())) return this.setOwnPaint(cols[cols.length - 1]);
+      this.view.paint = ownPaint(); this.show(it, false); this.paintList(true); this.paintFoot();
+      return;
+    }
     const cols = carColors(it.m.id);
     if (!this.view.taxi && !cols.includes(this.view.paint)) this.setPaint(cols[cols.length - 1]);
     else this.paintInfo();
@@ -764,7 +803,7 @@ export class Admin {
     const it = this.cur;
     if (!it || !it.m || !/^#[0-9a-f]{6}$/i.test(c)) return;
     c = c.toLowerCase();
-    const cols = carColors(it.m.id);
+    const cols = colsOf(it);
     if (!cols.includes(c)) this.setColors([...(adminPrefs.colors(it.m.id) || cols), c]);
     this.setPaint(c);
     this.paintList(true);
@@ -772,7 +811,7 @@ export class Admin {
   removeColor(c) {
     const it = this.cur;
     if (!it || !it.m) return;
-    const cols = carColors(it.m.id);
+    const cols = colsOf(it);
     if (cols.length <= 1) { this.msg = 'Tiene que quedar al menos un color.'; this.paintMsg(); return; }
     this.setColors(cols.filter((q) => q !== c));
   }
