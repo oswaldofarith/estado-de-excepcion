@@ -49,6 +49,7 @@ import { Jobs } from './jobs.js';
 import { SaveGame } from './save.js';
 import { initStartSave } from './savescreen.js';
 import { Missions } from './missions.js';
+import { Musica } from './musica.js';
 import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor } from './car3d.js';
@@ -365,6 +366,24 @@ async function boot() {
     saveGame.register('misiones', { save: () => missions.save(), load: (d) => missions.load(d) });
     missions.onProgress = () => saveGame.write();
   }
+  // «Las Cafivas» (cafivas.js): peleas, música, la hora, el salto al comienzo y el carro cuando queda destrozado
+  Object.assign(missions, { fight, daynight, musica: new Musica(sound, radio), camK: 1 });
+  missions.onSalto = (m, done) => travelTo({ x: m.salto.x, z: m.salto.z, name: m.salto.name }, { x: m.salto.road[0], z: m.salto.road[1] }, { hora: m.salto.hora, aPie: true, done });
+  missions.fixCar = (v) => {
+    let c = v;
+    if (!c || c.burnt || c.fire || !traffic.vehicles.includes(c)) {
+      // quemado o perdido: sigues en tu carro, reparado, en la calle más cercana
+      if (player.vehicle) { player.vehicle.driver = null; player.vehicle = null; player.mesh.visible = true; player.standUp(); lastVeh = null; }
+      deepalAlLado();
+      c = ownCar;
+      if (!c) return null;
+    }
+    c.vel.x = c.vel.z = 0; c.yawRate = 0; c.sliding = false; c.accel = 0; c.impact = 0; c.hit = null;
+    damage.repair(c);
+    if (c.fuel !== undefined) c.fuel = Math.max(c.fuel, 0.8);
+    c.sync();
+    return c;
+  };
   // menú de opciones (O o el botón ⚙️): el juego se pausa mientras está abierto (options.js)
   options = new Options({
     isBusy: () => !running || traveling || missions.talk.isOpen || cityMap.isOpen || metroRide.isOpen || aeroRide.isOpen || (phone && phone.isOpen) || admin.isOpen || overlayOpen(),
@@ -523,15 +542,16 @@ const DEEPAL_TXT = { in: 'Vas en tu Ceibo, reparado y al 100%.', near: 'Tu Ceibo
 // el Deepal, llega adentro, en esa calle. No se puede con la policía detrás (sería escaparse sin más) ni en un
 // turno de trabajo (el vehículo de trabajo se quedaría atrás).
 let traveling = false, options = null, phone = null, admin = null;
-function travelTo(d, road) {
+function travelTo(d, road, op = null) {
   if (!running || !player || traveling) return 'Espera un momento.';
   if (police.level > 0) return 'Con la policía buscándote no puedes trasladarte. Piérdete de su vista primero.';
   if (jobs.shift) return `Estás de turno de trabajo. Déjalo con ${isTouch ? 'el botón 💼 Trabajo' : 'la tecla J'} antes de trasladarte.`;
+  if (!op && missions && missions.noTravel) return missions.noTravel; // a media pelea o persecución de una misión
   const B = world.bounds;
   if (d.x < B.minX || d.x > B.maxX || d.z < B.minZ || d.z > B.maxZ) return 'Ese punto queda fuera de la ciudad del juego. Marca otro lugar.';
   traveling = true;
   if (fuelSt && fuelSt.open) fuelSt.close(); // la gasolinera no queda abierta durante el viaje
-  doTravel(d, road);
+  doTravel(d, road, op);
   return null;
 }
 
@@ -663,7 +683,9 @@ function travelSpot(x, z) {
   return null;
 }
 
-async function doTravel(d, road) {
+// op (el comienzo de una misión, missions.js): { hora, aPie, done(ok) } — a qué hora llegas, si llegas fuera del carro y
+// a quién avisarle
+async function doTravel(d, road, op = null) {
   const el = document.getElementById('travel');
   const name = String(d.name || 'el punto marcado').replace(/[<>&]/g, '');
   // una de las imágenes de carga, al azar; se ve por lo menos un par de segundos, aunque la zona ya esté cargada
@@ -679,7 +701,7 @@ async function doTravel(d, road) {
   let spot = null, foot = null;
   const pv = player.vehicle;
   const carOk = !!ownCar && traffic.vehicles.includes(ownCar) && !ownCar.burnt && !ownCar.fire;
-  const driving = pv === ownCar && carOk;
+  const driving = pv === ownCar && carOk && !(op && op.aPie);
   if (ok) {
     landmarks.prepare(d.x, d.z, 220); // las paredes de los lugares modelados, antes de buscar dónde dejarlo
     spot = road ? travelSpot(road.x, road.z) : null;
@@ -693,6 +715,7 @@ async function doTravel(d, road) {
     finishTravel(el);
     setTimeout(preloadCarga, 3000);
     hud.toast(`<b>No se pudo llegar ahí</b>${ok ? 'No encontré un lugar en tierra firme cerca de ese punto.' : 'La zona tardó demasiado en cargar.'} Prueba marcando otro lugar.`, 5);
+    if (op && op.done) op.done(false);
     return;
   }
   await Promise.race([ride.ready, new Promise((r) => setTimeout(r, 1500))]);
@@ -724,8 +747,10 @@ async function doTravel(d, road) {
   // la partida guarda el nuevo lugar (y el Deepal)
   lastGround = { x: round2(player.pos.x), z: round2(player.pos.z), heading: round2(player.vehicle ? player.vehicle.heading : player.heading) };
   const fresh = deepalAlLado(); // modo de pruebas: el Deepal al lado, reparado y al 100%
+  if (op && op.hora != null) { daynight.hour = op.hora; daynight.apply(); }
   finishTravel(el);
   saveGame.write();
+  if (op) { setTimeout(preloadCarga, 3000); if (op.done) op.done(true); return; }
   const dCar = parked ? Math.hypot(ownCar.pos.x - player.pos.x, ownCar.pos.z - player.pos.z) : 0;
   const wreck = parked && ownCar.dead ? ', todavía destrozado' : '';
   const far = dCar < 20 ? '' : dCar < 1000 ? `a ${Math.round(dCar / 10) * 10} m` : `a ${(dCar / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 })} km`;
@@ -915,7 +940,8 @@ function updateCamera(dt) {
   const base = v ? 76 + sp * 1.35 + Math.max(0, sp - 18) * 0.9 : 60;
   // en vertical (celular) se sube la cámara para ver más a los lados
   const portrait = camera.aspect < 1 ? Math.min(1.6, Math.pow(1 / camera.aspect, 0.55)) : 1;
-  const hWant = base * ZOOMS[zoomIdx] * portrait;
+  // en la pelea de una misión se acerca (cafivas.js)
+  const hWant = base * ZOOMS[zoomIdx] * portrait * ((missions && missions.camK) || 1);
   camH += (hWant - camH) * Math.min(1, dt * 1.6);
   const h = camH;
   // adelanto: mira hacia donde vas, más lejos cuanto más rápido (en vertical, más hacia arriba/abajo)

@@ -12,7 +12,8 @@
 // El avance (qué misiones terminaste) se guarda con save() / load(), que main.js conecta con la partida.
 // ?mision=3 empieza directo en la tercera misión (para probar), sin leer ni guardar el avance y con las
 // misiones ya aceptadas (sin esperar el mensaje). ?mision=jj deja aceptado ese encargo suelto (JJ ya te
-// espera en el Rectorado de la ESPOL), también sin leer ni guardar el avance.
+// espera en el Rectorado de la ESPOL), también sin leer ni guardar el avance. ?mision=cafivas: a los pocos segundos
+// te llega el mensaje de Cafiva Baby y la misión sigue sola desde ahí.
 //
 // Los encargos sueltos (ENCARGOS en story.js) van aparte del capítulo: te escriben solos un rato después de
 // empezar a jugar, y su persona te espera al mismo tiempo que la de la siguiente misión del capítulo.
@@ -25,9 +26,13 @@ import { money$ } from './economy.js';
 import { CHARACTERS, PLACES, MISSIONS, ENCARGOS } from './story.js';
 import { Talk, escapeHTML } from './talk.js';
 import { postalFor } from './postales.js';
+import { Vinetas } from './vinetas.js';
+import { Cafivas } from './cafivas.js';
 
 // la camioneta gris de la historia: una Hilux doble cabina gris oscuro
 CAR_TYPES.mis_gris = { ...CAR_TYPES.m_toyota_hilux, paint: '#5d6166', tag: 'camioneta gris' };
+// la Tahoe negra de «Las Cafivas»: el Ceibo Chongón (diseño propio del juego, tres filas) pintado de negro
+CAR_TYPES.mis_tahoe = { ...CAR_TYPES.m_ceibo_chongon, paint: '#0b0b0d', tag: 'camioneta negra' };
 
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -63,7 +68,11 @@ export class Missions {
     this.test = false;
     const q = new URLSearchParams(location.search).get('mision');
     const side = q && ENCARGOS.find((m) => m.id === q);
-    if (side) { this.accepted.add(side.id); this.test = true; }
+    if (side) {
+      // las que empiezan con un salto (story.js) sí mandan su mensaje: al aceptarlo te llevan al lugar
+      if (side.salto) this.sideNow = side.id; else this.accepted.add(side.id);
+      this.test = true;
+    }
     else if (q) {
       const n = Math.max(1, Math.min(MISSIONS.length, parseInt(q, 10) || 1));
       for (let i = 0; i < n - 1; i++) this.done.add(MISSIONS[i].id);
@@ -71,6 +80,11 @@ export class Missions {
       this.test = true;
     }
     this.resolve();
+    this.vin = new Vinetas(this.talk); // las misiones contadas con imágenes (vinetas.js)
+    this.caf = new Cafivas(this); // las peleas, la persecución y la gente de «Las Cafivas»
+    this.salto = null; // { m, t }: misión aceptada que te lleva a otro lugar para empezar
+    this.saltando = false;
+    this.onSalto = null; this.fixCar = null; this.daynight = null; this.musica = null; this.fight = null; // los pone main.js
     // los trabajos no empiezan durante una misión
     if (jobs) jobs.blocked = () => (this.active ? 'Termina primero la misión que estás haciendo.' : this.talk.isOpen ? 'busy' : '');
   }
@@ -90,6 +104,7 @@ export class Missions {
     this.accepted.add(m.id);
     this.armed = true;
     if (this.onProgress && !this.test) this.onProgress();
+    if (m.salto) { this.salto = { m, t: 0.6 }; return; }
     const pl = this.places[m.start];
     if (this.hud && pl) this.hud.toast(`<b>💬 Misión aceptada · ${escapeHTML(m.title)}</b>${escapeHTML(nameOf(pl.who))} te espera: busca el 💬 rosado en el minimapa.`, 6);
   }
@@ -97,6 +112,7 @@ export class Missions {
   offers(dt) {
     if (this.active || this.pending || !this.phone) return;
     this.offerSide();
+    if (this.sideNow) return;
     const m = this.next;
     if (!m || m.auto || this.isAccepted(m) || this.offered === m.id || !m.chat) return;
     // en tiempo real (no el del juego, que se frena en equipos lentos)
@@ -111,7 +127,8 @@ export class Missions {
     const now = performance.now();
     for (const m of ENCARGOS) {
       if (!m.chat || this.isAccepted(m) || this.sideOffered.has(m.id)) continue;
-      if (now - this.t0 < (m.offerAfter || 60) * 1000) continue;
+      if (this.sideNow && this.sideNow !== m.id) continue; // ?mision=<encargo>: solo ese
+      if (now - this.t0 < (this.sideNow ? 3 : m.offerAfter || 60) * 1000) continue;
       this.sideOffered.add(m.id);
       this.phone.offer(m);
     }
@@ -183,7 +200,7 @@ export class Missions {
           sp = { x, z, h: Math.atan2(best.b.z - z, best.b.x - x), street: q.st || '', name: best.n ? 'UPC ' + best.n : 'UPC' };
         }
       }
-      if (sp) P[id] = { ...sp, id, who: d.who, label: sp.name || d.label };
+      if (sp) P[id] = { ...sp, id, who: d.who, troupe: !!d.troupe, label: sp.name || d.label };
     }
   }
   where(p) {
@@ -196,11 +213,12 @@ export class Missions {
     // quién tiene que estar parado en cada lugar ahora
     const w = new Map();
     const a = this.active;
+    // (a los de un lugar con «troupe» los dibuja cafivas.js)
     if (!a) {
-      if (!this.pending) for (const g of this.givers()) w.set(g.m.start, 'giver');
+      if (!this.pending) for (const g of this.givers()) if (!g.p.troupe) w.set(g.m.start, 'giver');
     } else {
       const st = a.m.steps[a.i];
-      if (st && st.to && this.places[st.to] && this.places[st.to].who) w.set(st.to, 'wait');
+      if (st && st.to && this.places[st.to] && this.places[st.to].who && !this.places[st.to].troupe) w.set(st.to, 'wait');
       // en la escena final, quien habla sigue ahí
     }
     return w;
@@ -258,9 +276,40 @@ export class Missions {
     this.offers(dt);
     if (this.pending) { this.pending.t -= dt; if (this.pending.t <= 0) { const m = this.pending.m; this.pending = null; this.begin(m); } }
     if (this.active) this.step(dt, player);
+    else if (this.salto) this.saltar(dt, player);
     else this.idle(dt, player);
+    this.caf.update(dt, player);
+    if (this.talk.isOpen) return;
     this.paintPanel();
     if (this.marks.kind) this.marks.update(dt, this.camera, player.pos);
+  }
+
+  // la misión aceptada te lleva a donde empieza: espera a que no estés en un turno, escapando ni a medio golpe
+  saltar(dt, player) {
+    const S = this.salto;
+    this.marks.hide();
+    if (this.saltando || (S.t -= dt) > 0) return;
+    if (this.jobs && this.jobs.shift) return this.say(`Deja el turno de trabajo (${this.touch() ? 'toca «Dejar»' : 'J'}) para ir por ${S.m.whoName}`);
+    if (this.police && this.police.level > 0) return this.say(`Piérdete de la Policía para ir por ${S.m.whoName}`);
+    if (this.pending || player.entering || (this.fight && this.fight.busy)) return;
+    const llega = (ok) => {
+      this.saltando = false; this.salto = null;
+      if (ok) this.begin(S.m);
+      else { this.armed = true; if (this.hud) this.hud.toast(`<b>💬 ${escapeHTML(S.m.title)}</b>${escapeHTML(nameOf(this.places[S.m.start].who))} te espera: busca el 💬 rosado en el minimapa.`, 6); }
+    };
+    if (!this.onSalto) return llega(false);
+    this.saltando = true;
+    if (this.onSalto(S.m, llega)) this.saltando = false; // devolvió por qué no: se vuelve a intentar
+  }
+  // por qué no puedes trasladarte ahora con el mapa ('' = sí puedes)
+  get noTravel() {
+    const a = this.active, st = a && a.m.steps[a.i];
+    if (this.salto) return 'Ya vas en camino a tu misión.';
+    if (!st || !a.m.ctl) return '';
+    if (st.type === 'pelea') return 'En plena pelea no te puedes ir.';
+    if (st.type === 'maneja' || st.type === 'huida') return 'Con esos manes detrás no puedes trasladarte: déjalos atrás manejando.';
+    if (st.type === 'espera') return 'Espera un momento.';
+    return '';
   }
 
   idle(dt, player) {
@@ -284,12 +333,14 @@ export class Missions {
   // empieza una misión: la escena de entrada y después el primer paso
   begin(m) {
     const v = this.player.vehicle;
-    this.active = { m, i: -1, veh: m.car ? v : null, t: 0, late: false };
+    this.active = { m, i: -1, veh: m.car ? v : null, t: 0, late: false, abordo: !m.ctl };
     // la misión automática avisa por el teléfono (una sola vez)
     if (m.auto && m.chat && this.phone && !this.informed.has(m.id)) { this.informed.add(m.id); this.phone.info(m); }
     if (v && m.car) v.vel.x = v.vel.z = 0;
     this.armed = false;
     this.marks.hide();
+    if (m.ctl) this.caf.empieza();
+    if (!m.intro) return this.nextStep(); // sin escena de entrada
     this.talk.open(m.intro, { title: m.title, postal: this.postalOf(m), done: () => this.nextStep() });
   }
   nextStep() {
@@ -300,6 +351,15 @@ export class Missions {
     const st = a.m.steps[a.i];
     if (!st) return this.complete();
     if (st.type === 'talk') return this.talk.open(st.lines, { title: a.m.title, postal: this.postalOf(a.m), done: () => this.nextStep() });
+    if (st.type === 'vinetas') {
+      this.marks.hide(); this.clearDest();
+      this.caf.antes(st);
+      const ns = a.m.steps.slice(a.i + 1).filter((s) => s.type === 'vinetas').flatMap((s) => s.n);
+      this.vin.open(a.m.ctl, st.n, { done: () => { this.caf.despues(st); if (st.pago) this.paga(a); this.nextStep(); } });
+      this.vin.precarga(a.m.ctl, ns.slice(0, 3)); // las que siguen, para que no se hagan esperar
+      return;
+    }
+    if (st.type === 'pelea' || st.type === 'maneja' || st.type === 'huida' || st.type === 'espera') { this.marks.hide(); this.caf.paso(st); }
     if (st.type === 'follow' || st.type === 'chase') this.ensureTarget(st);
     if (st.to) {
       const pl = this.places[st.to];
@@ -375,14 +435,15 @@ export class Missions {
     s.t += dt;
     const v = player.vehicle;
     const px = player.pos.x, pz = player.pos.z;
+    if (a.m.ctl && this.caf.step(st, s, dt, player)) return;
     // con alguien a bordo: si el carro queda destrozado, se acaba la misión
-    if (a.m.who && a.veh && a.veh.dead) return this.fail(`El carro quedó destrozado y ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'se bajaron' : 'se bajó'}.`);
-    if (a.m.who && a.veh && !this.alive(a.veh)) return this.fail('Dejaste el carro muy lejos.');
-    if (a.m.who && a.veh && v !== a.veh) {
+    if (a.m.who && a.veh && a.veh.dead && !a.m.ctl) return this.fail(`El carro quedó destrozado y ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'se bajaron' : 'se bajó'}.`);
+    if (a.m.who && a.veh && !a.m.ctl && !this.alive(a.veh)) return this.fail('Dejaste el carro muy lejos.');
+    if (a.m.who && a.abordo && a.veh && v !== a.veh) {
       if (!s.warn) { s.warn = true; this.say(`${this.whoText(a.m)} te ${a.m.who.length > 1 ? 'esperan' : 'espera'} en el carro`, 3); }
     } else s.warn = false;
     // si te alejas del carro, una flecha te lleva de vuelta
-    const away = a.m.who && a.veh && v !== a.veh;
+    const away = a.m.who && a.abordo && a.veh && v !== a.veh;
     if (away) { if (this.marks.kind !== 'pick' || s.backMark !== a.veh) { this.marks.show('pick', a.veh.pos.x, a.veh.pos.z, 2, '🚗'); this.marks.track(a.veh); s.backMark = a.veh; } }
     else if (s.backMark) { s.backMark = null; this.marks.untrack(); this.nextMarks(); }
 
@@ -403,9 +464,12 @@ export class Missions {
         }
       }
       const inCar = v && (st.type !== 'deliver' || v === a.veh);
-      const arrived = inCar ? d < 13 && v.absSpeed < 2 : st.type === 'goto' && !v && d < 5;
+      if (st.enCarro && !v && d < 9) this.say(`${a.m.whoName} necesitan que vengas en un carro`);
+      if (st.enCarro && v && d < 13 && this.police && this.police.level > 0) { this.say(`Piérdete de la Policía antes de recoger a ${a.m.whoName}`); return; }
+      const arrived = inCar ? d < 13 && v.absSpeed < 2 : st.type === 'goto' && !st.enCarro && !v && d < 5;
       if (arrived) {
         if (v) v.vel.x = v.vel.z = 0;
+        if (st.enCarro) a.veh = v;
         this.clearDest();
         return this.nextStep();
       }
@@ -463,7 +527,7 @@ export class Missions {
     const a = this.active, st = a && a.m.steps[a.i];
     if (!st) return;
     if (st.to) { const pl = this.places[st.to]; this.marks.show('drop', pl.x, pl.z, 9, '🏁'); }
-    else if (a.target) { this.marks.show('target', a.target.pos.x, a.target.pos.z, 2, '🚙'); this.marks.track(a.target); }
+    else if (a.target && !a.m.ctl) { this.marks.show('target', a.target.pos.x, a.target.pos.z, 2, '🚙'); this.marks.track(a.target); }
     else this.marks.hide();
   }
   // la postal de fondo de las escenas de una misión (postales.js)
@@ -474,10 +538,29 @@ export class Missions {
   }
   clearDest() { if (this.hud && this.hud.dest && this.hud.dest.mis) this.hud.setDest(null); }
 
+  // el pago que llega a media misión (st.pago): complete() ya no vuelve a pagar
+  paga(a) {
+    if (a.paid || !a.m.pay) return;
+    a.paid = true;
+    this.wallet.add(a.m.pay);
+    if (this.hud) this.hud.toast(`<b>📲 +${money$(a.m.pay)}</b>${escapeHTML(nameOf(a.m.chat.from))} te hizo una transferencia.`, 5);
+  }
+
   complete() {
     const a = this.active, m = a.m;
     this.marks.hide();
     this.clearDest();
+    // sin escena de salida (las viñetas ya la contaron)
+    if (m.ctl) {
+      this.releaseTarget();
+      this.active = null; this.done.add(m.id); this.armed = false;
+      if (this.sideNow === m.id) this.sideNow = null;
+      this.paga(a);
+      this.caf.termina();
+      if (this.onProgress && !this.test) this.onProgress();
+      if (this.hud) this.hud.toast(`<b>💬 Misión cumplida</b>${escapeHTML(m.title)}`, 7);
+      return;
+    }
     const lines = [...(a.late ? m.outroLate || [] : m.outroOnTime || []), ...(m.outro || [])];
     this.talk.open(lines, {
       title: m.title,
@@ -509,6 +592,7 @@ export class Missions {
     const a = this.active;
     if (!a) return;
     const m = a.m;
+    if (m.ctl) this.caf.termina();
     if (a.target) {
       const T = a.target;
       T.rush = 0; T.flee = null; T.keep = false;
@@ -529,7 +613,7 @@ export class Missions {
     const el = this.panel;
     if (!el) return;
     const a = this.active, st = a && a.m.steps[a.i];
-    const on = !!(a && st && st.type !== 'talk');
+    const on = !!(a && st && !['talk', 'vinetas', 'pelea', 'espera'].includes(st.type));
     el.classList.toggle('hidden', !on);
     document.body.classList.toggle('mis-on', on);
     if (!on) return;
@@ -548,7 +632,8 @@ export class Missions {
       if (st.type === 'chase') meta += ` · ⏱ ${fmtT(st.limit - s.t)}`;
       else meta += s.d < st.near ? ' · ¡muy cerca!' : s.d > st.far ? ' · ¡muy lejos!' : ' · bien';
     }
-    if (a.m.who && a.veh && this.player.vehicle !== a.veh) task = `Vuelve al carro: ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'esperan' : 'espera'} adentro`;
+    if (st.type === 'huida' && s.gap !== undefined) { meta = s.vuelve > 0 ? 'Arranca: ya vienen otra vez' : `Te siguen a ${fmtD(Math.max(0, s.gap))} · los pierdes a ${st.gana} m`; bar = s.p || 0; }
+    if (a.m.who && a.abordo && a.veh && this.player.vehicle !== a.veh) task = `Vuelve al carro: ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'esperan' : 'espera'} adentro`;
     const html = `${clock}<b>💬 ${escapeHTML(a.m.title)}</b><span class="task">${escapeHTML(task)}</span>${meta ? `<span class="meta">${escapeHTML(meta)}</span>` : ''}${bar >= 0 ? `<span class="bar"><i style="width:${Math.round(bar * 100)}%"></i></span>` : ''}`;
     if (html !== this.lastHTML) { this.lastHTML = html; el.innerHTML = html; }
     el.classList.toggle('timed', !!clock);

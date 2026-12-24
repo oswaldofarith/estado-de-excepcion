@@ -118,3 +118,32 @@ body.touch #mis { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-f
 #mis.timed.late .clock { color: #ffd166; animation: mis-tick 1s steps(2) infinite; }
 @keyframes mis-tick { 50% { opacity: .55; } }
 body.touch #mis .clock { font-size: 26px; }
+
+/* ---------- viñetas a pantalla completa (vinetas.js) ---------- */
+#vin { position: fixed; inset: 0; z-index: 18; background: #000; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; cursor: pointer; animation: tk-in .25s ease-out; }
+#vin.hidden { display: none; }
+#vin .vin-vista { position: absolute; inset: 0; overflow: hidden; }
+#vin img { position: absolute; display: block; max-width: none; pointer-events: none; transition: opacity .15s; }
+#vin.carga img, #vin.falla img { opacity: 0; }
+#vin .vin-texto { display: none; }
+#vin.falla .vin-texto { display: block; position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); width: min(560px, 84vw); margin: 0; font-size: 18px; line-height: 1.5; text-align: center; }
+#vin .vin-pie { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 calc(14px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(14px + env(safe-area-inset-left)); font-size: 14px; background: #000; }
+#vin .vin-n { color: #ffffffb3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#vin .vin-sig { flex: 1; text-align: center; font-weight: 700; color: #ffd166; }
+#vin .vin-salta { flex: none; border: 2px solid #ffffff99; background: #ffffff14; color: #fff; font: 700 13px system-ui, sans-serif; padding: 6px 12px; border-radius: 20px; cursor: pointer; }
+
+/* ---------- barras de energía de las peleas (cafivas.js) ---------- */
+#duelo { position: absolute; z-index: 5; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; width: min(520px, 50vw); padding: 8px 14px 6px; background: #120a14e6; border: 2px solid #ffffff40; border-radius: 12px; pointer-events: none; }
+#duelo.hidden { display: none; }
+#duelo .du { min-width: 0; }
+#duelo .du span { display: block; font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#duelo .du.el span { text-align: right; }
+#duelo .du-b { display: flex; gap: 3px; height: 14px; margin-top: 3px; }
+#duelo .du.el .du-b { flex-direction: row-reverse; }
+#duelo .du-b i { flex: 1; border-radius: 3px; background: #ffffff26; transition: background .25s; }
+#duelo .yo .du-b i.on { background: #3ddc84; }
+#duelo .el .du-b i.on { background: var(--c, #ff5a4d); }
+#duelo .du-p { grid-column: 1 / -1; text-align: center; font-size: 12px; opacity: .9; }
+body.duelo-on #toast { top: calc(104px + env(safe-area-inset-top)); }
+body.touch #duelo { top: max(calc(132px + env(safe-area-inset-top)), var(--aviso-fin, 0px)); left: calc(12px + env(safe-area-inset-left)); transform: none; width: min(420px, calc(100vw - 150px)); padding: 6px 10px 5px; }
+body.touch #duelo .du span { font-size: 12px; }

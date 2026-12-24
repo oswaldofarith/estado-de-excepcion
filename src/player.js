@@ -54,6 +54,7 @@ export class Player {
 
   // enterOnly: con Espacio siempre se sube al carro; con E (o el botón grande) se abre lo que quede a mano
   toggleCar(enterOnly) {
+    if (this.noCar) return 'busy'; // en plena pelea de una misión no se sube a ningún carro (cafivas.js)
     if (this.vehicle) {
       const v = this.vehicle;
       if (v.absSpeed > 6) return 'fast'; // demasiado rápido para bajarse
@@ -164,7 +165,7 @@ export class Player {
   // Espacio: a pie sube al carro cercano (o salta si no hay ninguno); manejando frena (freno de mano) y,
   // con el carro ya detenido un momento, te baja. Así frenar hasta parar no te saca del carro sin querer.
   spaceAction() {
-    if (!this.vehicle) return this.near ? this.toggleCar(true) : this.jump();
+    if (!this.vehicle) return this.near && !this.noCar ? this.toggleCar(true) : this.jump();
     if ((this.stoppedT || 0) > 0.35 && !input.throttle) return this.toggleCar();
     return 'brake';
   }

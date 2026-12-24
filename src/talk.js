@@ -29,7 +29,7 @@ export class Talk {
     this.onOpen = null; this.onClose = null; // main.js: pausa y retoma el juego
     // en la fase de captura, para que ninguna otra tecla del juego (J, M, G…) actúe con la escena abierta
     addEventListener('keydown', (e) => {
-      if (!this.isOpen) return;
+      if (!this.lines) return;
       e.stopImmediatePropagation();
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (['Enter', 'NumpadEnter', 'Space', 'KeyE', 'ArrowRight', 'ArrowDown'].includes(e.code)) { e.preventDefault(); if (!e.repeat) this.advance(); }
@@ -38,7 +38,8 @@ export class Talk {
     }, true);
   }
 
-  get isOpen() { return !!this.lines; }
+  // también cuentan las viñetas de «Las Cafivas» (vinetas.js), que pausan el juego igual que una escena
+  get isOpen() { return !!this.lines || !!(this.vin && this.vin.isOpen); }
 
   build() {
     if (this.el) return;

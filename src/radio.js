@@ -467,6 +467,13 @@ export class Radio {
     if (announce && this.hud) this.hud.flash(st ? `📻 ${st.name} · ${st.freq}` : '📻 Radio apagada', 2.2);
   }
 
+  // baja la radio mientras suena la música de una misión (musica.js) y la devuelve después
+  callar(on) {
+    if (this.callada === on) return;
+    this.callada = on;
+    if (this.ctx && this.veh) this.out.gain.setTargetAtTime(on ? 0 : 0.62, this.ctx.currentTime, 0.4);
+  }
+
   // ---------- cada cuadro ----------
   update(dt, { vehicle, muted }) {
     if (!this.ctx && this.audio && this.audio.ctx) this.attach(this.audio.ctx, this.audio.radioBus || this.audio.master);
@@ -480,7 +487,7 @@ export class Radio {
         if (vehicle.radio === undefined) vehicle.radio = this.wantOff ? -1 : Math.floor(this.rng() * STATIONS.length);
         this.on = true;
         this.out.gain.cancelScheduledValues(t);
-        this.out.gain.setTargetAtTime(0.62, t, 0.15);
+        this.out.gain.setTargetAtTime(this.callada ? 0 : 0.62, t, 0.15);
         this.tune(vehicle.radio, false);
       } else {
         this.on = false;

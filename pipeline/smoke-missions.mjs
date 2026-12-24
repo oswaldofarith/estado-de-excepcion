@@ -3,35 +3,44 @@
 // tenga retrato, que los lugares de la historia caigan cerca de una vereda real (jobspots.json) y que
 // los retratos SVG se armen sin valores rotos.
 import fs from 'node:fs';
-import { CHARACTERS, PLACES, MISSIONS, ENCARGOS } from '../src/story.js';
+import { CHARACTERS, PLACES, MISSIONS, ENCARGOS, VINETAS } from '../src/story.js';
 import { portraitSVG, portraitURL } from '../src/portraits.js';
 import { POSTALES, postalFor, postalURL } from '../src/postales.js';
 
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
 
-const TYPES = new Set(['car', 'goto', 'deliver', 'follow', 'chase', 'talk']);
+const TYPES = new Set(['car', 'goto', 'deliver', 'follow', 'chase', 'talk', 'vinetas', 'pelea', 'maneja', 'huida', 'espera']);
+const SIN_TEXTO = new Set(['talk', 'vinetas', 'espera']);
 const speakers = new Set();
 const ids = new Set();
 for (const m of [...MISSIONS, ...ENCARGOS]) {
   check(`misión ${m.id}: id único`, !ids.has(m.id)); ids.add(m.id);
   check(`misión ${m.id}: título`, typeof m.title === 'string' && m.title.length > 3, m.title);
-  check(`misión ${m.id}: escena de entrada`, Array.isArray(m.intro) && m.intro.length > 0);
-  check(`misión ${m.id}: escena de salida`, Array.isArray(m.outro) && m.outro.length > 0);
+  if (!m.ctl) { // las que llevan sus diálogos en imágenes (ctl) no tienen escenas de texto
+    check(`misión ${m.id}: escena de entrada`, Array.isArray(m.intro) && m.intro.length > 0);
+    check(`misión ${m.id}: escena de salida`, Array.isArray(m.outro) && m.outro.length > 0);
+  }
   check(`misión ${m.id}: pago`, Number.isFinite(m.pay) && m.pay > 0, '$' + m.pay);
   if (!m.auto) check(`misión ${m.id}: empieza en un lugar conocido`, !!PLACES[m.start], m.start);
   for (const w of m.who || []) check(`misión ${m.id}: pasajero ${w} existe`, !!CHARACTERS[w]);
   check(`misión ${m.id}: tiene pasos`, m.steps.length > 0);
   for (const st of m.steps) {
     check(`misión ${m.id}: paso ${st.type} conocido`, TYPES.has(st.type));
-    if (st.type !== 'talk') check(`misión ${m.id}: paso ${st.type} con texto`, typeof st.text === 'string' && st.text.length > 5);
+    if (!SIN_TEXTO.has(st.type)) check(`misión ${m.id}: paso ${st.type} con texto`, typeof st.text === 'string' && st.text.length > 5);
     if (st.to) check(`misión ${m.id}: destino ${st.to} existe`, !!PLACES[st.to]);
     if (st.type === 'deliver') check(`misión ${m.id}: deliver con pasajeros`, (m.who || []).length > 0);
     if (st.type === 'follow') check(`misión ${m.id}: follow con near < far`, st.near < st.far && st.time > 0);
     if (st.type === 'chase') check(`misión ${m.id}: chase con números`, st.need > 0 && st.near > 0 && st.lost > st.near && st.limit > st.need);
+    if (st.type === 'vinetas') for (const n of st.n) {
+      const V = VINETAS[m.id], e = V && V[n];
+      check(`misión ${m.id}: imagen ${n} con cuadros y descripción`, !!e && e.t.length > 20 && e.p.every(([a, b, c, d]) => a >= 0 && b >= 0 && c <= 1 && d <= 1 && c - a > 0.2 && d - b > 0.5));
+      const f = `public/${(V ? V.dir : '').replace('./', '')}${n}.webp`;
+      check(`misión ${m.id}: archivo ${f}`, fs.existsSync(f) && fs.statSync(f).size < 700e3, fs.existsSync(f) ? Math.round(fs.statSync(f).size / 1024) + ' kB' : 'no está');
+    }
     for (const l of st.lines || []) speakers.add(l[0]);
   }
-  for (const l of [...m.intro, ...m.outro, ...(m.outroOnTime || []), ...(m.outroLate || [])]) {
+  for (const l of [...(m.intro || []), ...(m.outro || []), ...(m.outroOnTime || []), ...(m.outroLate || [])]) {
     speakers.add(l[0]);
     check(`misión ${m.id}: línea con texto`, Array.isArray(l) && typeof l[1] === 'string' && l[1].length > 2, String(l[1]).slice(0, 30));
   }
@@ -46,6 +55,11 @@ const jj = ENCARGOS.find((m) => m.id === 'jj');
 check('JJ: acepta con «Voy» y espera en el Rectorado', jj && jj.chat.yes === 'Voy' && jj.start === 'rectorado' && PLACES.rectorado.who === 'jj');
 check('JJ: espera en el paradero del Rectorado (-2.14858, -79.96443)', PLACES.rectorado.spot && Math.hypot(PLACES.rectorado.spot[0] + 9002.8, PLACES.rectorado.spot[1] + 4768.4) < 3);
 check('JJ: 10 minutos para llegar al aeropuerto', jj && jj.steps[0].to === 'aeropuerto' && jj.steps[0].limit === 600);
+const caf = ENCARGOS.find((m) => m.id === 'cafivas');
+check('Cafivas: el mensaje y la respuesta del guion', caf && caf.chat.msgs[0] === 'Holiii, nos puedes recoger en SA que ya estamos por salir?' && caf.chat.yes === 'Voy. En 8 minutos estoy ahí.');
+check('Cafivas: sale junto a Village Plaza a la 01:30', caf && caf.salto.hora === 1.5 && caf.salto.name === 'Village Plaza');
+check('Cafivas: las 10 imágenes, en orden y una sola vez', caf && caf.steps.flatMap((s) => s.n || []).join() === '1,2,3,4,5,6,7,8,9,10');
+check('Cafivas: dos peleas, primero Pelado', caf && caf.steps.filter((s) => s.type === 'pelea').map((s) => s.rival).join() === 'pelado,amigo');
 check('la misión automática no es la primera', !MISSIONS[0].auto);
 for (const s of speakers) check(`quien habla existe: ${s}`, s === 'narra' || !!CHARACTERS[s]);
 // nadie del juego se llama como alguien real conocido: los nombres son simples y sin apellido

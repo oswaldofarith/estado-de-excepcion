@@ -125,6 +125,8 @@ const ESTILOS = {
   // reguetón: el dembow (bombo en cada tiempo, caja en 3-3-2), bajo largo y un motivo corto
   dembow: { bpm: 96, bars: 12, prog: [0, 0, -4, -5], mot: [[0, 12], [3, 15], [6, 14], [10, 12], [12, 10]] },
 };
+// cuánto suena la discoteca (0 a 1): la música de una misión la baja un rato (musica.js)
+export const clubVol = { k: 1 };
 export class ClubSound {
   constructor(amb) { this.amb = amb; this.s = null; this.count = 0; }
 
@@ -169,7 +171,7 @@ export class ClubSound {
     // la pista está arriba: desde la calle nunca se está «pegado» al parlante
     const d = Math.hypot(bd, (club.h || 0) * 0.6), near = clamp(1 - d / club.r, 0, 1);
     s.near = near;
-    s.g.gain.setTargetAtTime(on ? (0.02 + near ** 1.7) * 0.42 : 0, t, 0.6);
+    s.g.gain.setTargetAtTime(on ? (0.02 + near ** 1.7) * 0.42 * clubVol.k : 0, t, 0.6);
     s.lp.frequency.setTargetAtTime(130 + near ** 2.2 * 6200, t, 0.5); // lejos, solo el bombo y el bajo
     if (s.pan) s.pan.pan.setTargetAtTime(this.amb.pan(env, club.x, club.z) * 0.7, t, 0.3);
     if (!on) { s.off += dt; if (s.off > 3) this.stop(); return; }

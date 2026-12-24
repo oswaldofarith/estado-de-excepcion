@@ -60,6 +60,12 @@ export const CHARACTERS = {
     name: 'JJ', role: 'Te escribe desde la ESPOL', img: 'personajes/jj.webp', framed: true,
     npc: { shirt: '#a8742f', pants: '#2b2d42', hair: '#1b1410', skin: '#b07a52' },
   },
+  // las Cafivas (misión «Las Cafivas»): sus retratos son recortes de las ilustraciones de Oswaldo. En la calle se
+  // dibujan con la multitud (cafivas.js), no con el muñeco de npc
+  baby: { name: 'Cafiva Baby', role: 'Te escribe desde SA', img: 'personajes/cafiva-baby.webp', framed: true, npc: { shirt: '#141416', pants: '#141416', hair: '#1c1310', skin: '#d9a27c' } },
+  queen: { name: 'Cafiva Queen', role: 'De farra en SA', img: 'personajes/cafiva-queen.webp', framed: true, npc: { shirt: '#1f5fbf', pants: '#17181c', hair: '#1c1310', skin: '#d9a27c' } },
+  diva: { name: 'Cafiva Diva', role: 'De farra en SA', img: 'personajes/cafiva-diva.webp', framed: true, npc: { shirt: '#2350c0', pants: '#2350c0', hair: '#1c1310', skin: '#d9a27c' } },
+  sweet: { name: 'Cafiva Sweet', role: 'De farra en SA', img: 'personajes/cafiva-sweet.webp', framed: true, npc: { shirt: '#c4152b', pants: '#c4152b', hair: '#1c1310', skin: '#d9a27c' } },
 };
 
 // Lugares de la historia: un punto ancla; el juego busca la vereda más cercana (jobspots.json).
@@ -78,6 +84,11 @@ export const PLACES = {
   rectorado: { spot: [-9000.4, -4768.4, -0.953], who: 'jj', label: 'Paradero del Rectorado de la ESPOL', street: 'Av. Principal de la ESPOL' },
   // · la vía de llegada frente a la terminal de pasajeros (Callejón 2A en OSM)
   aeropuerto: { spot: [-146.5, -4797.5, 2.09], label: 'Aeropuerto José Joaquín de Olmedo', street: 'Terminal de pasajeros' },
+  // · SA, en la vereda del edificio Del Portal (samborondón), junto al carril que baja hacia el sur.
+  //   troupe: quienes esperan ahí los dibuja cafivas.js
+  sa: { spot: [2031.2, -5768.6, 3.14], who: 'baby', troupe: true, label: 'SA, edificio Del Portal', street: 'Vía a Samborondón' },
+  // · a dónde llevas a las Cafivas. Para cambiar el destino basta esta línea: afuera de la garita de la etapa Bolonia
+  cafivas_casa: { spot: [-5451, -15592, 1.57], label: 'La Rioja, etapa Bolonia', street: 'Afuera de la garita' },
 };
 
 // Encargos sueltos: no son parte del capítulo. Te escriben al teléfono un rato después de empezar a jugar
@@ -104,7 +115,57 @@ export const ENCARGOS = [
       ['jj', '¡Llegamos a tiempo! Gracias, ahí te debo una.'],
     ],
   },
+  // «Las Cafivas» (idea, guion e ilustraciones de Oswaldo). Los diálogos van dentro de las 10 imágenes (vinetas.js); las
+  // peleas, la persecución y la gente de afuera de SA las lleva cafivas.js.
+  //  salto: al aceptar por el teléfono, apareces en ese punto y a esa hora. pagoEn: el paso (viñeta) que trae el pago
+  {
+    id: 'cafivas', side: true, offerAfter: 150, title: 'Las Cafivas', start: 'sa', car: true, who: ['baby', 'queen', 'diva', 'sweet'], whoName: 'Las Cafivas', pay: 30,
+    ctl: 'cafivas',
+    salto: { x: 2085, z: -5623, road: [2085, -5614.4], hora: 1.5, name: 'Village Plaza' },
+    chat: {
+      from: 'baby',
+      msgs: ['Holiii, nos puedes recoger en SA que ya estamos por salir?'],
+      yes: 'Voy. En 8 minutos estoy ahí.',
+      noLoc: true,
+    },
+    steps: [
+      { type: 'goto', to: 'sa', enCarro: true, text: 'Recoge a las Cafivas afuera de SA: detente en el punto, frente al edificio Del Portal' },
+      { type: 'vinetas', n: [1, 2, 3] },
+      { type: 'pelea', rival: 'pelado', text: 'Noquea a Pelado Sambo' },
+      { type: 'vinetas', n: [4] },
+      { type: 'pelea', rival: 'amigo', text: 'Noquea al amigo de Pelado Sambo' },
+      { type: 'vinetas', n: [5] },
+      { type: 'maneja', text: 'Sácalas de ahí: maneja' },
+      { type: 'vinetas', n: [6] },
+      { type: 'huida', text: 'Deja atrás a la Tahoe negra', gana: 500 },
+      { type: 'vinetas', n: [7] },
+      { type: 'deliver', to: 'cafivas_casa', text: 'Lleva a las Cafivas a su casa' },
+      { type: 'vinetas', n: [8, 9], pago: true },
+      { type: 'espera', secs: 5 },
+      { type: 'vinetas', n: [10] },
+    ],
+  },
 ];
+
+// Las imágenes de la misión «Las Cafivas»: public/misiones/cafivas/<n>.webp (1920×1080). p: los cuadros de cada una
+// [x0, y0, x1, y1] en fracciones de la imagen (en el celular vertical se ven de uno en uno); t: qué pasa, para quien
+// usa lector de pantalla.
+const q = (w, h, ...r) => r.map(([a, b, c, d]) => [a / w, b / h, c / w, d / h]);
+export const VINETAS = {
+  cafivas: {
+    dir: './misiones/cafivas/', w: 1920, h: 1080,
+    1: { p: q(2000, 1125, [37, 38, 662, 1088], [688, 38, 1312, 1088], [1337, 38, 1963, 1088]), t: 'Cafiva Baby se acerca al carro y llama a las chicas. Queen y Diva se suben atrás. Pelado Sambo toma del brazo a Cafiva Sweet: «Tú no te vas».' },
+    2: { p: q(1500, 844, [27, 27, 497, 816], [515, 27, 985, 816], [1003, 27, 1473, 816]), t: 'El protagonista se baja del carro y le pide a Pelado Sambo que se calme. Pelado Sambo le dice que no se meta y le quita la cartera a Cafiva Sweet.' },
+    3: { p: q(1500, 844, [27, 26, 951, 833], [965, 26, 1474, 833]), t: '«¡Suéltala!». Pelado Sambo le lanza un puñete en la cara al protagonista, que se toma la cara y lo mira.' },
+    4: { p: q(2000, 1125, [38, 38, 988, 1088], [1013, 38, 1963, 1088]), t: 'Pelado Sambo queda noqueado y sale su amigo a pelear.' },
+    5: { p: q(1500, 844, [28, 28, 942, 830], [962, 28, 1472, 830]), t: '«Súbete», le dice el protagonista a Cafiva Sweet. Otro amigo grita desde atrás: «¿No sabes quiénes somos?».' },
+    6: { p: q(1500, 844, [16, 16, 496, 826], [510, 16, 990, 826], [1003, 16, 1485, 826]), t: 'Cafiva Queen: «¡Esos manes nos están siguiendo! ¡Ese es el carro del amigo!». Cafiva Baby: «¡Dale más rápido, porfa!». Protagonista: «Pónganse el cinturón».' },
+    7: { p: q(1500, 844, [27, 27, 742, 833], [759, 27, 1473, 833]), t: 'Cafiva Baby, aliviada: «Creo que ya no los veo…». Protagonista: «Sí, igual hay que estar pendientes».' },
+    8: { p: q(2000, 1125, [38, 38, 988, 1088], [1013, 38, 1963, 1088]), t: 'Cafiva Baby le transfiere por el celular. El protagonista bromea con que la próxima son $20 extra por cada pelado belicoso.' },
+    9: { p: q(1500, 844, [14, 14, 1486, 828]), t: 'Se ríen y todas las Cafivas dicen: «¡Graciaaaas!».' },
+    10: { p: q(2000, 1125, [53, 53, 987, 1072], [1014, 53, 1946, 1072]), t: 'Le vibra el teléfono: un contacto le manda un video de la pelea y le pregunta si es él. Responde: «vym».' },
+  },
+};
 
 export const MISSIONS = [
   {

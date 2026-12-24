@@ -21,7 +21,7 @@ export const APP_ICON = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><line
 const nameOf = (id) => (CHARACTERS[id] ? CHARACTERS[id].name : id);
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 // otros paneles que, abiertos, no dejan abrir el teléfono
-const BLOCKERS = ['map', 'start', 'shop', 'metro', 'aero', 'opts', 'talk', 'admin'];
+const BLOCKERS = ['map', 'start', 'shop', 'metro', 'aero', 'opts', 'talk', 'vin', 'admin'];
 const blocked = () => BLOCKERS.some((id) => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
 
 // las fotos del celular en la mano (public/telefono/), 2688×1512 de diseño, y el rectángulo de la
@@ -73,7 +73,7 @@ export class Phone {
       if (c.yes) {
         th.msgs.push({ me: true, text: c.yes, t: '' });
         for (const t of c.ok || []) th.msgs.push({ text: t, t: '' });
-        th.msgs.push({ loc: m.start, t: '' });
+        if (!c.noLoc) th.msgs.push({ loc: m.start, t: '' });
       }
       th.read = th.msgs.length;
     }
@@ -143,8 +143,10 @@ export class Phone {
     const m = th.offer, c = m.chat;
     if (r.yes) {
       th.offer = null; th.declined = false;
-      this.send(th, r.text, [...(c.ok || []).map((text) => ({ text })), { loc: m.start }]);
+      this.send(th, r.text, [...(c.ok || []).map((text) => ({ text })), ...(c.noLoc ? [] : [{ loc: m.start }])]);
       if (this.missions) this.missions.accept(m);
+      // con salto (story.js) la misión sigue sola: se alcanza a leer tu respuesta y el teléfono se guarda
+      if (m.salto) { clearTimeout(this.cierra); this.cierra = setTimeout(() => this.close(), 1600); }
     } else {
       th.declined = true;
       this.send(th, r.text, [{ text: c.wait }]);

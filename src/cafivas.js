@@ -1,0 +1,581 @@
+// «Las Cafivas» (guion e ilustraciones de Oswaldo): lo que pasa en la calle entre una viñeta y otra. Lo llama
+// missions.js; los pasos están en story.js.
+//  · Afuera de SA: las cuatro Cafivas y los tres manes, con la multitud del juego (crowd.js).
+//  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. Si te
+//    noquean, esa misma pelea vuelve a empezar en un momento, sin repetir las imágenes.
+//  · La salida: el carro arranca y a los pocos segundos aparece la Tahoe negra.
+//  · La persecución: la Tahoe sigue el rastro que dejas (la misma calle, los mismos puentes), zigzagueando. La pierdes
+//    a st.gana metros. Si te quedas parado y te alcanza, la persecución vuelve a empezar desde ahí mismo.
+//  · Mientras dura la misión el reloj va más lento, para que no amanezca a media farra.
+import { Vehicle } from './actors.js';
+import { heightAt } from './terrain.js';
+import { edgesNear } from './graph.js';
+import { randomLook } from './crowd.js';
+import { vestirFiesta, fiestaOn } from './discoteca.js';
+import { MANGA, BASTA, PAT } from './ropa.js';
+import { PLAYER_HP } from './fight.js';
+import { ENCARGOS } from './story.js';
+
+export const M = ENCARGOS.find((m) => m.id === 'cafivas');
+const R = Math.random, PI = Math.PI;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const angD = (a, b) => { let d = b - a; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; return d; };
+
+// ---------- el lugar ----------
+// El carril que baja hacia el sur frente al edificio Del Portal: ahí queda el carro y unos metros más adelante se arma
+// la pelea (z crece hacia el sur; el oeste, hacia el edificio, es -x)
+const CARRO = { x: 2036.0, z: -5768.6, h: PI / 2 + 0.07 };
+const RUEDO = { x: 2035.2, z: -5756.5, r: 5.4 }; // centro y radio del círculo de gente
+export const HP_RIVAL = 3;
+const NOMBRE = { pelado: 'Pelado Sambo', amigo: 'Amigo de Pelado' };
+const COLOR = { pelado: '#ff5a4d', amigo: '#ff9a3d' };
+
+// ---------- quiénes son (según las ilustraciones) ----------
+const mujer = (o) => ({ kind: 'woman', skin: '#d9a27c', hair: '#1c1310', ...o });
+const hombre = (o) => ({ kind: 'man', skin: '#c98f68', hair: '#15100d', ...o });
+const vestido = (c) => ({ shirt: c, skirt: c, pants: c, hem: BASTA.NADA, sleeve: MANGA.SIN, pat: PAT.LISA, crop: 0, hairStyle: 'long' });
+const GENTE = {
+  baby: [mujer(), { ...vestido('#141416'), pat: PAT.TOP, crop: 1.235, shoe: '#111111', acc: null }],
+  queen: [mujer(), { shirt: '#1f5fbf', pat: PAT.TOP, crop: 1.235, sleeve: MANGA.SIN, skirt: null, pants: '#17181c', hem: BASTA.LARGO, glasses: true, hairStyle: 'long', shoe: '#111111', acc: null }],
+  diva: [mujer(), { ...vestido('#2350c0'), shoe: '#c9c9d2', acc: null }],
+  sweet: [mujer(), { ...vestido('#c4152b'), shoe: '#c4152b', acc: 'bag', accCol: '#c4152b' }],
+  pelado: [hombre(), { shirt: '#17171b', pants: '#1b1b20', sleeve: MANGA.TRES4, pat: PAT.LISA, hairStyle: 'short', beard: false, shoe: '#111111', sole: false, belly: 1 }],
+  amigo: [hombre({ skin: '#b9805a' }), { shirt: '#1f2127', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#2b1c14', sole: false }],
+  amigo2: [hombre({ skin: '#c08a63' }), { shirt: '#f1efe9', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#111111', sole: false }],
+};
+export function vestirDe(id) {
+  const [o, ropa] = GENTE[id], L = randomLook(R, o);
+  vestirFiesta(L, R);
+  Object.assign(L, ropa, { phone: true, dressed: true, fixed: {}, stoop: 0 });
+  return L;
+}
+// dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda; los manes, más allá
+const ESPERA = { baby: [0.6, 0, 'phone'], queen: [-0.6, 1.3, 'talk'], diva: [-1.6, 0.2, 'talk'], sweet: [-0.9, -1.2, 'look'] };
+const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
+const CHICAS = Object.keys(ESPERA);
+
+export class Cafivas {
+  constructor(mis) {
+    this.mis = mis;
+    this.g = new Map(); // las personas con nombre: id → { h, x, z, heading, act }
+    this.ring = []; // la gente que mira: { h, a, x, z, heading, ph, act }
+    this.men = {}; // los rivales, peatones de traffic.peds: { pelado, amigo }
+    this.ruedo = false; // ¿está armado el círculo?
+    this.rastro = null; // por dónde vas desde que sales: [{ x, z, y, el, s }]
+    this.tahoe = null;
+    this.t = 0;
+    this.cerca = null; // 'espera' | 'pelea' | 'despues' | 'casa'
+    this.crowd = null;
+  }
+  get traffic() { return this.mis.traffic; }
+  get world() { return this.mis.world; }
+  get player() { return this.mis.player; }
+  get a() { const a = this.mis.active; return a && a.m === M ? a : null; }
+  get paso_() { const a = this.a; return a ? M.steps[a.i] : null; }
+  libre(x, z, m = 0.35) { return !(this.world.blocked && this.world.blocked(x, z, m)); }
+  y(x, z) { return heightAt(x, z) + (this.world.pisoY ? this.world.pisoY(x, z) : 0); }
+
+  // ------------------------------------------------------------------ gente
+  // si no cabe nadie más, se va el peatón más lejano
+  cabe() {
+    const T = this.traffic;
+    if (!T.crowd.full) return true;
+    const P = this.player.pos;
+    let far = -1, fd = 25;
+    T.peds.forEach((p, i) => { if (p.story || p.dog) return; const d = Math.hypot(p.pos.x - P.x, p.pos.z - P.z); if (d > fd) { fd = d; far = i; } });
+    if (far < 0) return false;
+    T.crowd.remove(T.peds[far].h); T.peds.splice(far, 1);
+    return true;
+  }
+  pon(id, x, z, heading, act) {
+    let o = this.g.get(id);
+    if (!o) {
+      const h = this.cabe() ? this.traffic.crowd.add(vestirDe(id)) : null;
+      if (!h) return null;
+      o = { h, id };
+      this.g.set(id, o);
+    }
+    Object.assign(o, { x, z, heading, act }); o.h.act = act;
+    return o;
+  }
+  quita(id) { const o = this.g.get(id); if (!o) return; this.traffic.crowd.remove(o.h); this.g.delete(id); }
+  // el lugar libre más cercano a (x, z), hasta 4 m
+  hueco(x, z, m = 0.35) {
+    if (this.libre(x, z, m)) return { x, z };
+    for (let r = 0.6; r <= 4; r += 0.6) for (let k = 0; k < 10; k++) { const a = (k / 10) * 2 * PI, X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (this.libre(X, Z, m)) return { x: X, z: Z }; }
+    return null;
+  }
+  // las chicas (y los manes, ya en la misión) afuera de SA
+  esperando(conManes) {
+    const pl = this.mis.places.sa;
+    if (!pl) return;
+    for (const [L, si] of [[ESPERA, true], [MANES, conManes]]) for (const [id, [dx, dz, act]] of Object.entries(L)) {
+      if (!si) { this.quita(id); continue; }
+      if (this.g.has(id)) continue;
+      const q = this.hueco(pl.x + dx, pl.z + dz);
+      if (!q) continue;
+      const cx = L === ESPERA ? pl.x - 0.7 : pl.x - 1.6, cz = L === ESPERA ? pl.z + 0.1 : pl.z - 6.2;
+      this.pon(id, q.x, q.z, id === 'baby' ? 0 : Math.atan2(cz - q.z, cx - q.x), act);
+    }
+    this.cerca = 'espera';
+  }
+  limpia() {
+    for (const id of [...this.g.keys()]) this.quita(id);
+    for (const p of this.ring) this.traffic.crowd.remove(p.h);
+    this.ring.length = 0;
+    for (const k of Object.keys(this.men)) this.quitaMan(k);
+    this.ruedo = false; this.cerca = null;
+  }
+  quitaMan(k) {
+    const p = this.men[k], T = this.traffic;
+    delete this.men[k];
+    const i = p ? T.peds.indexOf(p) : -1;
+    if (i < 0) return;
+    T.crowd.remove(p.h); T.peds.splice(i, 1);
+  }
+
+  // un rival: un peatón de la calle que manda la pelea (fight.js)
+  man(k, x, z, heading) {
+    this.quita(k); this.quitaMan(k);
+    let e = null, bd = Infinity;
+    for (const c of edgesNear(x, z, 60)) { const d = Math.hypot((c.a.x + c.b.x) / 2 - x, (c.a.z + c.b.z) / 2 - z); if (d < bd) { bd = d; e = c; } }
+    const h = e && this.cabe() ? this.traffic.crowd.add(vestirDe(k)) : null;
+    if (!h) return null;
+    const p = { from: e.a, to: e.b, edge: e, side: e.w / 2 + 1.5, speed: 1.4, h, pos: { x, z }, heading, down: 0, flee: 0, swing: 0, bob: 0, story: true };
+    this.traffic.peds.push(p);
+    return (this.men[k] = p);
+  }
+
+  // ------------------------------------------------------------------ el círculo
+  armaRuedo() {
+    const T = this.traffic, C = RUEDO, touch = this.mis.touch();
+    if (!this.ruedo) {
+      this.ruedo = true;
+      // la calle queda para la pelea: se van los que pasaban por ahí
+      for (let i = T.peds.length - 1; i >= 0; i--) { const p = T.peds[i]; if (!p.story && Math.hypot(p.pos.x - C.x, p.pos.z - C.z) < 9) { T.crowd.remove(p.h); T.peds.splice(i, 1); } }
+      for (const v of [...T.vehicles]) if (v.driver === 'ai' && !v.keep && !v.story && !v.own && !v.metro && Math.hypot(v.pos.x - C.x, v.pos.z - C.z) < 45) T.removeVehicle(v);
+      const n = touch ? 13 : 18;
+      for (let i = 0; i < n; i++) {
+        if (!this.cabe()) break;
+        const L = vestirFiesta(randomLook(R, { kind: R() < 0.5 ? 'woman' : 'man' })), h = T.crowd.add(L);
+        if (!h) break;
+        const graba = R() < 0.35;
+        h.act = graba ? 'text' : R() < 0.5 ? 'talk' : 'look';
+        this.ring.push({ h, a: (i / n) * 2 * PI + (R() - 0.5) * 0.16, dr: R() * 0.9, ph: R() * 6, salta: !graba && R() < 0.6 });
+      }
+    }
+    for (const p of this.ring) {
+      // si ahí hay una pared, un poco más adentro
+      let r = C.r + p.dr;
+      while (r > 3.9 && !this.libre(C.x + Math.cos(p.a) * r, C.z + Math.sin(p.a) * r, 0.3)) r -= 0.35;
+      p.x = C.x + Math.cos(p.a) * r; p.z = C.z + Math.sin(p.a) * r; p.heading = p.a + PI;
+    }
+    // Sweet y el otro amigo miran desde el borde (hacia la vereda)
+    this.pon('sweet', C.x - 4.1, C.z - 2.6, 0.5, 'look');
+    this.cerca = 'pelea';
+  }
+  // la calle libre para el carro: la gente a las veredas y los noqueados sentados al borde
+  abreCalle() {
+    const C = RUEDO;
+    for (let i = this.ring.length - 1; i >= 0; i--) {
+      const p = this.ring[i], lado = Math.cos(p.a) < 0 ? -1 : 1;
+      const q = this.hueco(C.x + lado * (5.6 + R() * 1.6), C.z + (R() - 0.5) * 15);
+      if (!q || Math.abs(q.x - C.x) < 4.7) { this.traffic.crowd.remove(p.h); this.ring.splice(i, 1); continue; }
+      p.x = q.x; p.z = q.z; p.salta = false; p.heading = Math.atan2(CARRO.z - q.z, CARRO.x - q.x);
+    }
+    let k = 0;
+    for (const id of ['pelado', 'amigo']) {
+      const p = this.men[id];
+      if (!p) continue;
+      const q = this.hueco(C.x - 5.2, C.z - 1 + k++ * 3);
+      if (q) { p.pos.x = q.x; p.pos.z = q.z; p.heading = -PI / 2; }
+      if (p.fi) { p.fi.face = null; p.fi.vx = p.fi.vz = 0; }
+    }
+    const q = this.hueco(C.x - 5, C.z + 1);
+    if (q) this.pon('amigo2', q.x, q.z, Math.atan2(CARRO.z - q.z, CARRO.x - q.x), 'talk');
+    for (const id of CHICAS) this.quita(id);
+    this.cerca = 'despues';
+  }
+  posa(dt) {
+    const cr = this.traffic.crowd;
+    this.t += dt;
+    const P = this.player.pos;
+    for (const o of this.g.values()) {
+      // te miran al acercarte
+      if (this.cerca === 'espera' && o.id === 'baby' && Math.hypot(P.x - o.x, P.z - o.z) < 40) o.heading += angD(o.heading, Math.atan2(P.z - o.z, P.x - o.x)) * Math.min(1, dt * 4);
+      cr.pose(o.h, o.x, this.y(o.x, o.z), o.z, o.heading);
+    }
+    for (const p of this.ring) {
+      const up = p.salta && this.cerca === 'pelea' ? Math.max(0, Math.sin(this.t * 7 + p.ph)) * 0.16 : 0;
+      cr.pose(p.h, p.x, this.y(p.x, p.z) + up, p.z, p.heading);
+    }
+  }
+
+  // ------------------------------------------------------------------ el jugador y su carro
+  // un carro quieto en (x, z)
+  para(v, x, z, h) {
+    v.pos.x = x; v.pos.z = z; v.heading = h;
+    v.vel.x = v.vel.z = 0; v.yawRate = 0; v.sliding = false; v.accel = 0; v.impact = 0; v.hit = null; v.el = null; v.lift = 0;
+    v.sync();
+  }
+  baja(x, z, heading) {
+    const P = this.player, v = P.vehicle;
+    if (v) { v.driver = null; P.vehicle = null; }
+    P.entering = null; P.mesh.visible = true;
+    P.standUp();
+    P.pos.x = x; P.pos.z = z; P.heading = heading; P.speed = 0;
+    if (P.sync) P.sync();
+  }
+  sube(v) {
+    const P = this.player;
+    if (P.vehicle && P.vehicle !== v) P.vehicle.driver = null;
+    P.fightLayer().cut();
+    P.noCar = false; P.entering = null;
+    v.driver = 'player'; P.vehicle = v; P.mesh.visible = false;
+    P.pos.x = v.pos.x; P.pos.z = v.pos.z; P.heading = v.heading; P.speed = 0;
+  }
+  // el carro quedó destrozado, se quemó o ya no está: uno en buen estado, contigo adentro
+  arregla() {
+    const a = this.a, c = this.mis.fixCar ? this.mis.fixCar(a.veh) : a.veh;
+    if (!c) return false;
+    a.veh = c;
+    this.sube(c);
+    return true;
+  }
+
+  // ------------------------------------------------------------------ entre paso y paso
+  empieza() {
+    this.vuelta = 0;
+    const dn = this.mis.daynight;
+    // al reintentar desde SA de día: otra vez es la 01:30
+    if (dn && !fiestaOn(dn.hour)) { dn.hour = M.salto.hora; dn.apply(); }
+  }
+  // justo antes de abrir una viñeta: lo que se va a ver al cerrarla se acomoda debajo de la imagen
+  antes(st) {
+    const a = this.a, n = st.n[0], C = RUEDO, P = this.player;
+    if (this.mis.musica) this.mis.musica.pon(null);
+    if (P.vehicle) P.vehicle.vel.x = P.vehicle.vel.z = 0;
+    if (n === 1) { // te bajas y empieza la bronca
+      if (a.veh) { this.para(a.veh, CARRO.x, CARRO.z, CARRO.h); a.veh.driver = null; }
+      this.armaRuedo();
+      this.pon('amigo2', C.x - 3.9, C.z + 2.6, -0.5, 'talk');
+      this.pon('amigo', C.x - 4.6, C.z + 0.6, 0, 'look');
+      this.baja(C.x, C.z - 1.9, PI / 2);
+      this.man('pelado', C.x, C.z + 1.9, -PI / 2);
+    } else if (n === 4) { // Pelado queda tirado al borde y entra el amigo
+      this.armaRuedo();
+      const p = this.men.pelado;
+      if (p) { p.pos.x = C.x + 3.6; p.pos.z = C.z + 1.8; if (p.fi) { p.fi.vx = p.fi.vz = 0; p.fi.face = null; } }
+      this.baja(C.x, C.z - 1.9, PI / 2);
+      this.man('amigo', C.x, C.z + 1.9, -PI / 2);
+    } else if (n === 5) { // Sweet se sube y arrancas
+      if (this.mis.fight) this.mis.fight.endDuel();
+      P.noCar = false;
+      this.abreCalle();
+      const v = a.veh && !a.veh.dead && this.mis.alive(a.veh) ? a.veh : null;
+      if (v) { this.para(v, CARRO.x, CARRO.z, CARRO.h); this.sube(v); if (v.fuel !== undefined) v.fuel = Math.max(v.fuel, 0.8); }
+      else if (this.arregla()) this.para(a.veh, CARRO.x, CARRO.z, CARRO.h);
+      a.abordo = true;
+      this.rastro = null;
+    } else if (n === 6) this.sacaTahoe();
+    else if (n === 7) this.guardaTahoe();
+    else if (n === 8) { a.abordo = false; this.casa(); }
+    this.barras(null);
+  }
+  despues() { if (this.player) this.player.speed = 0; }
+  // empieza un paso de los que se juegan
+  paso(st) {
+    if (st.type === 'pelea') this.pelea(st.rival);
+    if (st.type === 'huida') this.mis.active.target = this.tahoe;
+  }
+
+  // ------------------------------------------------------------------ las peleas
+  pelea(rival) {
+    const F = this.mis.fight, C = RUEDO, P = this.player, s = this.mis.active.st;
+    this.armaRuedo();
+    let p = this.men[rival];
+    if (!p || !this.traffic.peds.includes(p)) p = this.man(rival, C.x, C.z + 1.9, -PI / 2);
+    this.baja(C.x, C.z - 1.9, PI / 2);
+    P.noCar = true;
+    s.fin = 0; s.perdio = 0;
+    if (!p) return; // sin lugar para nadie: se intenta otra vez en el próximo cuadro
+    p.pos.x = C.x; p.pos.z = C.z + 1.9; p.heading = -PI / 2; p.down = 0;
+    F.startDuel(p, {
+      hp: HP_RIVAL,
+      onKO: () => { s.fin = 1.7; },
+      onLose: () => {
+        s.perdio = 3.4;
+        if (this.mis.hud) this.mis.hud.toast(`<b>💬 Te noqueó ${NOMBRE[rival]}</b>La pelea vuelve a empezar en un momento. Cúbrete y pega cuando baje los puños.`, 5);
+      },
+    });
+  }
+  // nadie sale del círculo
+  dentro(pos, r) {
+    const C = RUEDO, dx = pos.x - C.x, dz = pos.z - C.z, d = Math.hypot(dx, dz);
+    if (d > r) { pos.x = C.x + (dx / d) * r; pos.z = C.z + (dz / d) * r; }
+  }
+  // los carros que llegan se quedan esperando
+  detiene() {
+    for (const v of this.traffic.vehicles) {
+      if (v.driver !== 'ai' || v.metro || v.story) continue;
+      const d = Math.hypot(v.pos.x - RUEDO.x, v.pos.z - RUEDO.z);
+      if (d < 38 && d > 6) { v.vel.x = v.vel.z = 0; if (v.ai) { v.ai.speed = 0; v.ai.stuck = 0; } }
+    }
+    for (const p of this.traffic.peds) if (!p.story && !(p.scare > 0) && Math.hypot(p.pos.x - RUEDO.x, p.pos.z - RUEDO.z) < 9 && this.mis.fight) this.mis.fight.scare(p, 3);
+  }
+
+  // ------------------------------------------------------------------ cada cuadro de un paso
+  // true: el paso lo lleva esto; false: que siga missions.js
+  step(st, s, dt, player) {
+    const a = this.a;
+    if (st.type === 'pelea') {
+      const F = this.mis.fight, D = F.duel, p = this.men[st.rival];
+      this.dentro(player.pos, 4.1);
+      this.detiene();
+      if (!D || !p || !this.traffic.peds.includes(p)) { this.pelea(st.rival); return true; }
+      if (player.vehicle) this.baja(RUEDO.x, RUEDO.z - 1.9, PI / 2);
+      this.dentro(p.pos, D.over ? 4.4 : 3.7);
+      // si algo lo tumbó o lo sacó de la pelea, vuelve a ponerse en guardia
+      if (!D.over && p.down <= 0 && !(p.fi && p.fi.st)) { const fi = F.fiOf(p); Object.assign(fi, { st: 'fight', move: null, atkT: 1 }); fi.lay.play('ready', { fade: 0.2 }); }
+      if (s.fin > 0 && (s.fin -= dt) <= 0) { this.barras(null); this.mis.nextStep(); return true; }
+      if (s.perdio > 0 && (s.perdio -= dt) <= 0) this.pelea(st.rival);
+      return true;
+    }
+    if (st.type === 'espera') {
+      // a punto de llegar el mensaje: suena y vibra el teléfono
+      if (!s.vibro && s.t > st.secs - 1) {
+        s.vibro = true;
+        if (this.mis.phone) this.mis.phone.ping();
+        try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch { /* sin vibración */ }
+      }
+      if (s.t >= st.secs) this.mis.nextStep();
+      return true;
+    }
+    if (st.type !== 'maneja' && st.type !== 'huida' && st.type !== 'deliver') return false;
+
+    // ---- con las Cafivas a bordo
+    if (a.veh && (a.veh.dead || a.veh.burnt || !this.mis.alive(a.veh))) {
+      s.roto = (s.roto || 0) + dt;
+      if (s.roto < 1.6) return true;
+      s.roto = 0;
+      if (this.arregla()) {
+        if (this.mis.hud) this.mis.hud.toast(st.type === 'huida' ? '<b>💬 Misión fallida</b>El carro quedó destrozado. Va de nuevo: arranca y déjalos atrás.' : '<b>💬 El carro quedó destrozado</b>Ya está arreglado: sigue manejando.', 5);
+        if (st.type === 'huida') this.otraVez(s); else this.rastro = null;
+      }
+      return true;
+    }
+    if (st.type === 'deliver') return false;
+    this.marca(player);
+    if (st.type === 'maneja') {
+      const f = this.rastro[this.rastro.length - 1];
+      if (player.vehicle === a.veh && s.t > 5 && f.s > 40) this.mis.nextStep();
+      return player.vehicle === a.veh; // fuera del carro, missions.js pone la flecha de vuelta
+    }
+    this.huida(st, s, dt, player);
+    return player.vehicle === a.veh || this.paso_ !== st;
+  }
+
+  // ------------------------------------------------------------------ la persecución
+  // el rastro: un punto cada 4 m, con la altura y la vía elevada por la que ibas
+  marca(player) {
+    const v = this.a.veh;
+    if (!v) return;
+    const T = this.rastro || (this.rastro = [{ x: v.pos.x, z: v.pos.z, y: v.y, el: v.el, s: 0 }]);
+    const u = T[T.length - 1], d = Math.hypot(v.pos.x - u.x, v.pos.z - u.z);
+    if (d < 4) return;
+    T.push({ x: v.pos.x, z: v.pos.z, y: v.y, el: v.el, s: u.s + d });
+    if (T.length > 900) T.splice(0, 200);
+  }
+  // cuánto rastro hay hasta donde vas ahora
+  punta() { const v = this.a.veh, u = this.rastro[this.rastro.length - 1]; return u.s + Math.hypot(v.pos.x - u.x, v.pos.z - u.z); }
+  // el punto del rastro a s metros
+  en(s) {
+    const T = this.rastro, v = this.a.veh;
+    let i = 0, j = T.length - 1;
+    if (s >= T[j].s) { const u = T[j], e = this.punta() - u.s, f = e > 0.01 ? clamp((s - u.s) / e, 0, 1) : 0; return { x: u.x + (v.pos.x - u.x) * f, z: u.z + (v.pos.z - u.z) * f, y: u.y + (v.y - u.y) * f, el: v.el }; }
+    if (s <= T[0].s) return T[0];
+    while (j - i > 1) { const k = (i + j) >> 1; if (T[k].s <= s) i = k; else j = k; }
+    const a = T[i], b = T[j], f = (s - a.s) / (b.s - a.s || 1);
+    return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, y: a.y + (b.y - a.y) * f, el: f < 0.5 ? a.el : b.el };
+  }
+  sacaTahoe() {
+    this.guardaTahoe();
+    if (!this.rastro) this.marca(this.player);
+    const s = Math.max(this.rastro[0].s, this.punta() - 46), q = this.en(s), q2 = this.en(s + 3);
+    for (const o of [...this.traffic.vehicles]) if (o.driver === 'ai' && !o.keep && !o.story && !o.metro && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 12) this.traffic.removeVehicle(o);
+    const v = new Vehicle(this.world, 'mis_tahoe', q.x, q.z, Math.atan2(q2.z - q.z, q2.x - q.x) || CARRO.h);
+    v.y = q.y; v.el = q.el || null;
+    v.driver = 'ai'; v.keep = v.story = true;
+    let e = null, bd = Infinity;
+    for (const c of edgesNear(q.x, q.z, 60)) { const d = Math.hypot((c.a.x + c.b.x) / 2 - q.x, (c.a.z + c.b.z) / 2 - q.z); if (c.drive && d < bd) { bd = d; e = c; } }
+    v.ai = { from: e ? e.a : null, to: e ? e.b : null, edge: e, lane: 0, speed: 0, stuck: 0 };
+    v.rs = s; v.lado = 0; v.vs = 8; v.tz = R() * 6; v.tropieza = 9; v.tt = 0; v.dx = v.dz = 0;
+    v.pilot = (c, dt) => this.pilota(c, dt);
+    this.traffic.addVehicle(v);
+    this.tahoe = v;
+  }
+  guardaTahoe() {
+    const v = this.tahoe;
+    this.tahoe = null;
+    if (this.mis.active) this.mis.active.target = null;
+    if (v && this.traffic.vehicles.includes(v)) this.traffic.removeVehicle(v);
+  }
+  // la Tahoe va por tu mismo rastro, con el pulso de quien se pasó de tragos
+  pilota(v, dt) {
+    const a = this.a;
+    if (!a || !this.rastro || !a.veh) return true;
+    v.ai.stuck = 0; v.tz += dt; v.tt += dt;
+    const fin = this.punta(), gap = fin - v.rs, ps = a.veh.absSpeed;
+    // si diste la vuelta y pasas cerca, corta camino hacia la parte más nueva del rastro
+    if ((v.corta = (v.corta || 0) - dt) <= 0) {
+      v.corta = 0.5;
+      const T = this.rastro;
+      for (let i = T.length - 1; i >= 0 && T[i].s > v.rs + 35; i--) if (Math.hypot(T[i].x - v.pos.x, T[i].z - v.pos.z) < 11 && Math.abs(T[i].y - v.y) < 2) { v.dx += v.pos.x - v.dx - T[i].x; v.dz += v.pos.z - v.dz - T[i].z; v.rs = T[i].s; break; }
+    }
+    // se cansan: con el tiempo van aflojando
+    const afloja = clamp((v.tt - 60) / 15, 0, 7);
+    let want = gap < 32 ? Math.min(ps + 1.8, 20) : gap < 150 ? 17.5 : 13.5;
+    want -= afloja;
+    // a cada rato se les va el carro
+    if ((v.tropieza -= dt) <= 0) { if (v.tropieza < -1.5) v.tropieza = 10 + R() * 8; want *= 0.5; }
+    if (gap < 12) want = Math.min(want, Math.max(0, ps * 0.9 + (gap - 8) * 1.2));
+    want = Math.max(gap < 12 ? 0 : 4, want);
+    v.vs += clamp(want - v.vs, -14 * dt, 7 * dt);
+    v.rs = Math.min(fin - 6.6, v.rs + v.vs * dt);
+    if (v.rs < this.rastro[0].s) v.rs = this.rastro[0].s;
+    const q = this.en(v.rs), q2 = this.en(v.rs + 5), q0 = this.en(v.rs - 2);
+    const h = Math.hypot(q2.x - q0.x, q2.z - q0.z) > 0.6 ? Math.atan2(q2.z - q0.z, q2.x - q0.x) : v.heading;
+    const nx = -Math.sin(h), nz = Math.cos(h);
+    // zigzag, y se abre para no llevarse a los carros que tiene delante
+    let lado = Math.sin(v.tz * 1.7) * 1.25 + Math.sin(v.tz * 0.63 + 1) * 0.75;
+    if (v.tropieza < 0) lado *= 1.7;
+    for (const o of this.traffic.vehicles) {
+      if (o === v || o === a.veh) continue;
+      const ox = o.pos.x - q.x, oz = o.pos.z - q.z, al = ox * Math.cos(h) + oz * Math.sin(h), la = ox * nx + oz * nz;
+      if (al > -5 && al < 16 && Math.abs(la) < 3.4) { lado = la > 0 ? la - 3.1 : la + 3.1; break; }
+    }
+    lado = clamp(lado, -3.2, 3.2);
+    if (q.el || !this.libre(q.x + nx * lado, q.z + nz * lado, 1.1)) lado *= q.el ? 0.4 : 0;
+    v.lado += (lado - v.lado) * Math.min(1, dt * 2.4);
+    const k = Math.exp(-dt * 2.2); v.dx *= k; v.dz *= k; // lo que le falta para volver al rastro tras cortar camino
+    const x = q.x + nx * v.lado + v.dx, z = q.z + nz * v.lado + v.dz;
+    const mx = x - v.pos.x, mz = z - v.pos.z, mv = Math.hypot(mx, mz);
+    if (mv > 0.02) v.heading += angD(v.heading, Math.atan2(mz, mx)) * Math.min(1, dt * 7);
+    v.pos.x = x; v.pos.z = z;
+    v.vel.x = dt > 0 ? clamp(mx / dt, -30, 30) : 0; v.vel.z = dt > 0 ? clamp(mz / dt, -30, 30) : 0;
+    if (Math.abs(q.y - v.y) > 0.6) { v.y = q.y; v.el = q.el || null; }
+    v.sync();
+    return true;
+  }
+  huida(st, s, dt, player) {
+    const a = this.a, v = this.tahoe;
+    if (!v || !this.mis.alive(v)) { this.sacaTahoe(); a.target = this.tahoe; return; }
+    a.target = v;
+    const gap = this.punta() - v.rs, recto = Math.hypot(v.pos.x - a.veh.pos.x, v.pos.z - a.veh.pos.z);
+    s.gap = gap; s.p = clamp(gap / st.gana, 0, 1);
+    if (s.vuelve > 0) s.vuelve -= dt;
+    // cuenta como alcanzado si te quedas parado con ellos encima
+    if (a.veh.absSpeed > 5) s.movio = true;
+    const encima = recto < 10 && a.veh.absSpeed < 1.5 && s.movio;
+    s.quieto = encima ? (s.quieto || 0) + dt : 0;
+    if (encima && s.quieto > 1) this.mis.say('¡Arranca, que te alcanzan!', 1.5);
+    if (s.quieto > 4.5) {
+      if (this.mis.hud) this.mis.hud.toast('<b>💬 Misión fallida · Te alcanzaron</b>Va de nuevo: arranca y déjalos atrás.', 5);
+      if (player.vehicle !== a.veh) this.sube(a.veh);
+      return this.otraVez(s);
+    }
+    // muy adelante, pero dando vueltas a la manzana, todavía no
+    if (gap >= st.gana && recto > 150 && s.t > 20) this.mis.nextStep();
+  }
+  // la persecución otra vez desde donde estás, con ellos un poco más atrás
+  otraVez(s) {
+    this.rastro = this.rastro && this.rastro.length > 3 ? this.rastro : null;
+    this.marca(this.player);
+    // el carro pudo aparecer en otra calle: rastro nuevo
+    const u = this.rastro[this.rastro.length - 1], v = this.a.veh;
+    if (Math.hypot(u.x - v.pos.x, u.z - v.pos.z) > 40) { this.rastro = null; this.marca(this.player); }
+    this.sacaTahoe();
+    this.tahoe.rs = Math.max(this.rastro[0].s, this.punta() - 70); this.tahoe.vs = 2;
+    this.mis.active.target = this.tahoe;
+    Object.assign(s, { t: 0, quieto: 0, movio: false, vuelve: 4, roto: 0 });
+  }
+
+  // ------------------------------------------------------------------ la llegada
+  // las cuatro se bajan y se quedan junto al carro
+  casa() {
+    const v = this.a.veh;
+    if (!v) return;
+    this.limpia();
+    const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+    CHICAS.forEach((id, i) => {
+      for (const lado of [1, -1]) {
+        const x = v.pos.x + fx * (1.8 - i * 1.3) - fz * lado * (2.7 + (i % 2) * 0.7), z = v.pos.z + fz * (1.8 - i * 1.3) + fx * lado * (2.7 + (i % 2) * 0.7);
+        if (this.libre(x, z)) { this.pon(id, x, z, Math.atan2(v.pos.z - z, v.pos.x - x), i === 0 ? 'phone' : 'talk'); return; }
+      }
+    });
+    this.cerca = 'casa';
+  }
+
+  // ------------------------------------------------------------------ siempre
+  update(dt, player) {
+    const a = this.a, st = this.paso_, mis = this.mis, sa = mis.places.sa;
+    if (this.crowd !== this.traffic.crowd) { // la multitud se rehízo (panel de administración): las asas ya no sirven
+      if (this.crowd) { this.g.clear(); this.ring.length = 0; this.men = {}; this.ruedo = false; }
+      this.crowd = this.traffic.crowd;
+    }
+    if (!mis.talk.isOpen) this.posa(dt);
+    // la música de cada momento
+    if (mis.musica) {
+      mis.musica.pon(!st || mis.talk.isOpen ? null : st.type === 'pelea' ? 'combate' : st.type === 'huida' ? 'persecucion' : null);
+      mis.musica.update(dt);
+    }
+    const pelea = !!st && st.type === 'pelea';
+    const alto = typeof innerHeight !== 'undefined' && innerHeight > innerWidth;
+    mis.camK = pelea ? (alto ? 0.5 : 0.56) : 1;
+    if (!pelea && player.noCar) player.noCar = false;
+    this.barras(pelea ? st : null);
+    // el reloj, a un quinto de su paso y sin pasar de las 04:30
+    const dn = mis.daynight;
+    if (a && dn && !mis.talk.isOpen && dn.hour > 1 && dn.hour < 6) { dn.hour = Math.min(4.5, dn.hour - (dt / 30) * 0.8); }
+    if (mis.talk.isOpen || !sa) return;
+    // quién está afuera de SA
+    const d = Math.hypot(player.pos.x - sa.x, player.pos.z - sa.z);
+    const espera = a ? st && st.type === 'goto' : mis.accepted.has(M.id) && !mis.done.has(M.id) && !mis.active;
+    if (espera) { if (d < 230) this.esperando(!!a); else if (d > 280 && this.g.size) this.limpia(); }
+    else if (this.cerca === 'espera') this.limpia();
+    else if (this.cerca === 'despues' && d > 190) this.limpia();
+    else if (this.cerca === 'casa') { const o = this.g.values().next().value; if (!o || Math.hypot(player.pos.x - o.x, player.pos.z - o.z) > 130) this.limpia(); }
+  }
+  // al terminar o abandonar la misión
+  termina() {
+    this.guardaTahoe();
+    if (this.mis.fight && this.mis.fight.duel) this.mis.fight.endDuel();
+    if (this.player) this.player.noCar = false;
+    if (this.mis.musica) this.mis.musica.pon(null);
+    this.barras(null);
+    this.mis.camK = 1; this.rastro = null;
+    if (this.cerca === 'pelea') this.limpia();
+  }
+
+  // ------------------------------------------------------------------ barras de energía
+  barras(st) {
+    const F = this.mis.fight, D = st && F ? F.duel : null;
+    if (typeof document === 'undefined' || !document.body) return;
+    if (!D) { if (this.el && !this.el.classList.contains('hidden')) { this.el.classList.add('hidden'); document.body.classList.remove('duelo-on'); this.bk = ''; } return; }
+    if (!this.el) {
+      this.el = document.createElement('div');
+      this.el.id = 'duelo'; this.el.className = 'hidden';
+      (document.getElementById('hud') || document.body).appendChild(this.el);
+    }
+    const yo = Math.max(0, Math.round(F.pl.hp)), el = Math.max(0, D.hp), key = `${st.rival}|${yo}|${el}`;
+    if (key === this.bk) return;
+    this.bk = key;
+    const seg = (n, max) => Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    const pista = this.mis.touch() ? 'Puñete, Patada y Cubrir' : '<b>U</b> puñete · <b>I</b> patada · <b>Y</b> cubrirse';
+    this.el.innerHTML = `<div class="du yo" role="meter" aria-label="Tu energía" aria-valuemin="0" aria-valuemax="${PLAYER_HP}" aria-valuenow="${yo}"><span>Tú</span><div class="du-b">${seg(yo, PLAYER_HP)}</div></div>
+      <div class="du el" style="--c:${COLOR[st.rival]}" role="meter" aria-label="Energía de ${NOMBRE[st.rival]}" aria-valuemin="0" aria-valuemax="${D.max}" aria-valuenow="${el}"><span>${NOMBRE[st.rival]}</span><div class="du-b">${seg(el, D.max)}</div></div>
+      <div class="du-p">${pista}</div>`;
+    this.el.classList.remove('hidden');
+    document.body.classList.add('duelo-on');
+  }
+}

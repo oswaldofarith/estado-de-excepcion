@@ -130,10 +130,10 @@ for (const size of ['pc', 'tel']) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
   await start(page, tel, '?hora=16');
-  // el encargo suelto de JJ tiene su propia parte al final: aquí no se ofrece, para no cruzarse con el capítulo
-  await page.evaluate(() => window.__gye.missions.sideOffered.add('jj'));
+  // los encargos sueltos (JJ, al final; Las Cafivas, en shots-cafivas.mjs) aquí no se ofrecen, para no cruzarse con el capítulo
+  await page.evaluate(() => { const s = window.__gye.missions.sideOffered; s.add('jj'); s.add('cafivas'); });
   const pl = await page.evaluate(() => { const M = window.__gye.missions; return Object.fromEntries(Object.entries(M.places).map(([k, p]) => [k, { x: Math.round(p.x), z: Math.round(p.z), label: p.label, where: M.where(p) }])); });
-  check(size, 'los ocho lugares de la historia', Object.keys(pl).length === 8, JSON.stringify(pl));
+  check(size, 'los diez lugares de la historia', Object.keys(pl).length === 10, JSON.stringify(pl));
   check(size, 'nadie espera en la vereda antes del mensaje', await page.evaluate(() => !window.__gye.missions.people.has('aracely') && !window.__gye.missions.markPoint()));
   await acceptByPhone(page, tel, size, 'aracely', 'viveres', { decline: true, shots: `${size}-0` });
   check(size, 'Señora Aracely espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('aracely'), 8000));
@@ -298,7 +298,7 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- encargo suelto: JJ, del Rectorado de la ESPOL al aeropuerto en 10 minutos ----------
   await start(page, tel, '?en=rectorado&hora=10');
-  await page.evaluate(() => { localStorage.clear(); window.__gye.missions.t0 -= 70000; }); // que el mensaje llegue ya
+  await page.evaluate(() => { localStorage.clear(); window.__gye.missions.sideOffered.add('cafivas'); window.__gye.missions.t0 -= 70000; }); // que el mensaje llegue ya
   {
     const d = await page.evaluate(() => { const g = window.__gye, p = g.missions.places.rectorado; return p ? Math.hypot(g.player.pos.x - p.x, g.player.pos.z - p.z) : -1; });
     check(size, 'JJ: ?en=rectorado empieza a una cuadra del paradero, no encima', d > 40 && d < 300, `a ${d.toFixed(0)} m`);
