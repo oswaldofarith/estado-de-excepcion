@@ -1,0 +1,5 @@
+franjas: 166 de 189 urbanizaciones, 27804 m, 2292 árboles, 243 chunks, 149 KB
+casas de relleno que se quitan de la franja: 132
+2526 pedazos de césped (5052 triángulos en todo el mapa), 2292 árboles; un pedazo se sale como mucho 19.9 m de su chunk
+armado: 7245 pedazos en la malla del suelo
+franjas: todo bien

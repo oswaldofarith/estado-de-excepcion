@@ -1,0 +1,14 @@
+vista | llamadas antes → después | triángulos antes → después | cuadros/s antes → después
+pc-elrio-dia | 202 → 207 | 474546 → 499494 | 1.7 → 1.5
+pc-elrio-noche | 203 → 216 | 488226 → 472274 | 1 → 1.2
+pc-elrio-aire-dia | 176 → 201 | 485534 → 514042 | 1.2 → 1.3
+pc-castelago-dia | 232 → 226 | 468513 → 484359 | 1.4 → 1.7
+pc-airesdebatan-noche | 128 → 158 | 326368 → 356280 | 1.1 → 1
+pc-laserena-dia | 217 → 218 | 610424 → 620670 | 1.2 → 1.1
+pc-bluebay-dia | 186 → 188 | 440184 → 418354 | 1.2 → 1.1
+pc-rinconada-portada-dia | 178 → 179 | 505411 → 526029 | 1.8 → 2
+pc-rinconada-portada-noche | 175 → 178 | 505437 → 534034 | 0.8 → 0.5
+tel-elrio-dia | 118 → 140 | 369380 → 398070 | 2.4 → 1.9
+tel-elrio-noche | 133 → 156 | 401492 → 434502 | 2.2 → 1.4
+tel-laserena-dia | 135 → 140 | 510722 → 524624 | 2.1 → 2.2
+tel-rinconada-portada-dia | 120 → 120 | 411764 → 418597 | 2.4 → 2.1
