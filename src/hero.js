@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
+import { FightLayer, LOWER } from './fightanim.js';
 
 export const HERO_COLORS = {
   skin: '#c48d63', skinDark: '#a8714b', lips: '#7a4437', white: '#ece4d6', eyes: '#1d140f',
@@ -464,6 +465,11 @@ export function heroAction(g, name, { rate = 1, hold = false, now = false } = {}
 }
 // corta la animación de una sola vez (por ejemplo, si el juego mueve al jugador a otro lado)
 export function heroStop(g) { const u = g.userData; if (u) { u.act = null; u.aw = 0; } }
+// La capa de pelea (fightanim.js): puñetes, patadas, guardia, golpes recibidos y caídas van encima de todo lo
+// demás. heroFight(g) la devuelve (se crea al pedirla): .play('punchR'), .stop(), .cut()
+export function heroFight(g) { const u = g.userData; return u.fl || (u.fl = new FightLayer()); }
+// ¿está saltando (la animación de una sola vez es el salto)?
+export function heroJumping(g) { const u = g.userData; return u.act === 'jump' && u.at < CLIP.jump.dur * 0.8; }
 // tiempo que le queda a la animación de una sola vez (0 si no hay)
 export function heroActionLeft(g) {
   const u = g.userData;
@@ -493,7 +499,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   u.move += (smooth((v - 0.05) / 0.9) - u.move) * Math.min(1, dt * 7);
   u.run = w[1] + w[2]; // trotar o correr: hay un instante con los dos pies en el aire
   // girar parado: da pasitos en el sitio en vez de rotar sobre los pies quietos
-  const tsw = smooth((Math.abs(turn) - 1.2) / 2.5) * (1 - smooth(v / 1.2)) * (u.act ? 0 : 1);
+  const tsw = smooth((Math.abs(turn) - 1.2) / 2.5) * (1 - smooth(v / 1.2)) * (u.act || (u.fl && u.fl.c) ? 0 : 1);
   u.ts = (u.ts || 0) + (tsw - (u.ts || 0)) * Math.min(1, dt * 6);
   const mv = Math.max(u.move, 0.55 * u.ts);
   // la fase avanza con lo recorrido; muy despacio, el paso no se vuelve cámara lenta
@@ -515,9 +521,9 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
 
   accQ.fill(0); accH.fill(0); accN = 0;
   if (ac) addClip(ac, (u.at / ac.dur) * (ac.n - 1), aw);
-  const lw = 1 - aw;
-  for (let i = 0; i < 3; i++) addClip(LOCO[i], u.phase * LOCO[i].n, lw * mv * w[i]);
-  addClip(CLIP.idle, (u.it / CLIP.idle.dur) * CLIP.idle.n, lw * (1 - mv));
+  const lw0 = 1 - aw;
+  for (let i = 0; i < 3; i++) addClip(LOCO[i], u.phase * LOCO[i].n, lw0 * mv * w[i]);
+  addClip(CLIP.idle, (u.it / CLIP.idle.dur) * CLIP.idle.n, lw0 * (1 - mv));
   for (let j = 0; j < NB; j++) {
     const o = j * 4;
     const l = Math.hypot(accQ[o], accQ[o + 1], accQ[o + 2], accQ[o + 3]) || 1;
@@ -525,6 +531,30 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   }
   const hips = bn[B.hips], r0 = u.rest[B.hips];
   hips.position.set(r0.x + accH[0], r0.y + accH[1], r0.z + accH[2]);
+
+  // pelea: el golpe (o la guardia, o la caída) manda sobre lo anterior; en guardia y caminando, las piernas
+  // siguen el paso y solo el tronco y los brazos pelean
+  const fl = u.fl;
+  let fw = 0, fwLow = 0, fAir = false;
+  if (fl && fl.c) {
+    fw = fl.update(dt);
+    if (fw > 0) {
+      const c = fl.c, fq = fl.q;
+      fAir = !!c.air;
+      fwLow = fw * (c.legsFree ? 1 - smooth(mv * 1.6) : 1);
+      for (let j = 0; j < NB; j++) {
+        const wj = LOWER[j] ? fwLow : fw;
+        if (wj < 1e-4) continue;
+        const o = j * 4, q = bn[j].quaternion;
+        const d = q.x * fq[o] + q.y * fq[o + 1] + q.z * fq[o + 2] + q.w * fq[o + 3] < 0 ? -1 : 1;
+        q.set(q.x + (fq[o] * d - q.x) * wj, q.y + (fq[o + 1] * d - q.y) * wj, q.z + (fq[o + 2] * d - q.z) * wj, q.w + (fq[o + 3] * d - q.w) * wj).normalize();
+      }
+      hips.position.x += (r0.x + fl.h[0] - hips.position.x) * fwLow;
+      hips.position.y += (r0.y + fl.h[1] - hips.position.y) * fwLow;
+      hips.position.z += (r0.z + fl.h[2] - hips.position.z) * fwLow;
+    }
+  }
+  const lw = lw0 * (1 - fw); // cuánto queda de andar o estar parado (para mirar, respirar, inclinarse)
 
   // inclinarse hacia adentro en las curvas, más corriendo; la cabeza se queda más derecha
   const leanWant = Math.max(-0.15, Math.min(0.15, turn * speed * 0.016)) * lw;
@@ -581,12 +611,12 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // pies en el suelo: parado y caminando el pie de apoyo pisa justo; trotando, corriendo y saltando
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
   const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
-  let corr = -low * lw * (1 - u.run * mv);
-  if (low + corr < 0) corr = -low;
+  let corr = -low * lw0 * (1 - fwLow) * (1 - u.run * mv);
+  if (low + corr < 0 && !fAir) corr = -low;
   hips.position.y += corr;
 
-  // cada pie sobre su piso (vereda, calle, escalón, rampa)
-  if (ground) footIK(g, u, bn, ground, dt, u.act === 'jump' ? 1 : lw, mv);
+  // cada pie sobre su piso (vereda, calle, escalón, rampa); en el aire o en el suelo tendido, no
+  if (ground) footIK(g, u, bn, ground, dt, fAir ? 1 - fw : u.act === 'jump' ? 1 : Math.max(lw0, fw), mv);
 }
 
 
