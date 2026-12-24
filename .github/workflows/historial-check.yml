@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc, tel, misiones, cafivas-pc]
+        parte: [pc, tel, inicios, misiones, cafivas-pc]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

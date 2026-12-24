@@ -60,6 +60,7 @@ export class Historial {
     });
     addEventListener('keydown', (e) => this.key(e), true);
   }
+  lista() { return listaMisiones(this.mis, { touch: this.touch }); }
   get touch() { return document.body.classList.contains('touch'); }
 
   key(e) {
@@ -134,7 +135,7 @@ export class Historial {
   }
   paint() {
     if (!this.el) return;
-    const todas = listaMisiones(this.mis, { touch: this.touch });
+    const todas = this.lista();
     const si = todas.filter((f) => f.estado === 'hecha'), no = todas.filter((f) => f.estado !== 'hecha');
     this.filas = [...si, ...no];
     this.sel = Math.max(0, Math.min(this.filas.length - 1, this.sel));

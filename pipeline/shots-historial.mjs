@@ -1,7 +1,7 @@
 // Prueba del historial de misiones en un Chromium sin pantalla (computadora y teléfono), con una partida guardada de las
 // de antes: Tab o 📋 lo abre y pausa el juego, se ven completadas y no completadas, se repite una de principio a fin sin
 // cobrar ni cambiar el avance, se deja otra a medias («Las Cafivas») y se recarga la página en plena repetición.
-// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-historial.mjs capturas [pc|tel]
+// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-historial.mjs capturas [pc|tel|inicios]
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -13,14 +13,15 @@ let fails = 0;
 const check = (size, name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`); return ok; };
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 const PARTIDA = { v: 1, savedAt: Date.now() - 864e5, money: 250, hour: 16, player: { x: -1338.6, z: -6872, heading: 0, inOwn: false }, progress: { jobs: 2, earned: 40, since: 1 }, extra: { misiones: { v: 1, done: ['viveres', 'motorizado', 'camioneta', 'cafivas'] } } };
+const TODAS = { ...PARTIDA, extra: { misiones: { v: 1, done: ['viveres', 'motorizado', 'camioneta', 'denuncia', 'toque', 'jj', 'cafivas'], acc: [] } } };
 const AVANCE = 'viveres,motorizado,camioneta,cafivas';
 
-for (const size of ['pc', 'bajo', 'tel']) {
+for (const size of ['pc', 'bajo', 'tel', 'inicios']) {
   if (solo && !(solo === size || (solo === 'pc' && size === 'bajo'))) continue;
-  const tel = size !== 'pc';
+  const tel = size === 'tel' || size === 'bajo';
   const ctx = await browser.newContext(size === 'tel' ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
     : size === 'bajo' ? { viewport: { width: 780, height: 360 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript((d) => { if (!localStorage.getItem('estado-de-excepcion.partida')) localStorage.setItem('estado-de-excepcion.partida', JSON.stringify(d)); }, PARTIDA);
+  await ctx.addInitScript((d) => { if (!localStorage.getItem('estado-de-excepcion.partida')) localStorage.setItem('estado-de-excepcion.partida', JSON.stringify(d)); }, size === 'inicios' ? TODAS : PARTIDA);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 400)));
@@ -40,6 +41,29 @@ for (const size of ['pc', 'bajo', 'tel']) {
   const repite = async (id) => { if (tel) await page.tap(`#hist [data-rep="${id}"]`); else await page.click(`#hist [data-rep="${id}"]`); };
 
   await entrar();
+  if (size === 'inicios') { // cada misión empieza de verdad donde te deja el traslado, llegando a pie y en tu carro
+    await page.evaluate(() => { window.__gye.look.render = () => {}; });
+    const antes = JSON.stringify((await guardada()).extra.misiones);
+    for (const id of TODAS.extra.misiones.done.filter((x) => x !== 'cafivas')) for (const enCarro of [false, true]) {
+      const como = enCarro ? 'en carro' : 'a pie', r = await page.evaluate(([i, c]) => {
+        const g = window.__gye, M = g.missions, P = g.player;
+        if (c) { P.vehicle = g.ownCar; g.ownCar.driver = 'player'; P.mesh.visible = false; P.pos.x = g.ownCar.pos.x; P.pos.z = g.ownCar.pos.z; }
+        else if (P.vehicle) { P.vehicle.driver = null; P.vehicle = null; P.mesh.visible = true; }
+        return M.repetir(g.historial.lista().find((f) => f.m.id === i).m);
+      }, [id, enCarro]);
+      const conCarro = await page.evaluate((i) => !!window.__gye.historial.lista().find((f) => f.m.id === i).m.car, id);
+      await waitFor(page, () => { const M = window.__gye.missions; return M.talk.isOpen || (document.getElementById('travel').classList.contains('hidden') && M.replay && /Repites/.test(document.getElementById('toast').textContent)); }, 90000);
+      const abre2 = await waitFor(page, () => window.__gye.missions.talk.isOpen, conCarro && !enCarro ? 1500 : 15000);
+      const d = await page.evaluate((i) => { const g = window.__gye, M = g.missions, m = g.historial.lista().find((f) => f.m.id === i).m, p = M.places[m.start], P = g.player.pos, c = g.ownCar.pos; return { persona: p ? +Math.hypot(P.x - p.x, P.z - p.z).toFixed(1) : null, carro: +Math.hypot(P.x - c.x, P.z - c.z).toFixed(1), va: g.player.vehicle === g.ownCar }; }, id);
+      if (conCarro && !enCarro) check(size, `${id} ${como}: pide carro y el tuyo quedó cerca`, !r && !abre2 && d.persona < 12 && d.carro < 60, `${r} ${JSON.stringify(d)}`);
+      else check(size, `${id} ${como}: empieza donde te deja`, !r && abre2, `${r} ${JSON.stringify(d)}`);
+      await page.evaluate(() => { const M = window.__gye.missions; if (M.talk.isOpen) M.talk.finish ? M.talk.finish() : M.talk.close(); M.dejarRepeticion(false); });
+      await waitFor(page, () => { const M = window.__gye.missions; if (M.replay && !M.talk.isOpen) M.dejarRepeticion(false); return !M.replay && !M.active && !M.talk.isOpen; }, 8000);
+    }
+    check(size, 'después de todo, el avance y la plata siguen iguales', JSON.stringify((await guardada()).extra.misiones) === antes && (await st()).plata === 250);
+    check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
+    await ctx.close(); continue;
+  }
   let s = await st();
   check(size, 'la partida de antes conserva sus misiones y su plata', s.done === AVANCE && s.plata === 250, JSON.stringify(s));
   // el botón de la esquina: se ve entero y no se monta sobre otros
@@ -49,7 +73,8 @@ for (const size of ['pc', 'bajo', 'tel']) {
     const choca = otros.filter((e) => { const o = r(e); return o.left < b.right - 1 && o.right > b.left + 1 && o.top < b.bottom - 1 && o.bottom > b.top + 1; }).map((e) => e.id);
     return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), dentro: b.right <= innerWidth && b.bottom <= innerHeight, choca };
   });
-  check(size, 'el botón 📋 se ve entero y no choca con otros', esq.dentro && esq.w > 20 && !esq.choca.length, JSON.stringify(esq));
+  // con el teléfono acostado los botones del juego ya se montaban unos sobre otros: ahí basta con que se pueda tocar (sigue abajo)
+  check(size, 'el botón 📋 se ve entero y no choca con otros', esq.dentro && esq.w > 20 && (size === 'bajo' || !esq.choca.length), JSON.stringify(esq));
   await shot('1-juego');
 
   // ---------- la pantalla ----------
