@@ -1,0 +1,106 @@
+name: Rapier en un carro (prueba)
+
+# La prueba de manejo con Rapier (rapiercar.js): la física en Node, el juego igual con la prueba apagada, cuánto suma a
+# la descarga y los mismos recorridos con los dos manejos en Chromium sin pantalla, en tamaño de celular. No publica nada:
+# las capturas quedan en ramas «capturas-rapier-…» y la página recortada en «capturas-rapier-pagina».
+on:
+  workflow_dispatch:
+  push:
+    branches: [prueba-rapier]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rapier-check
+  cancel-in-progress: true
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Física del carro (Node)
+        run: node pipeline/prueba-rapier.mjs
+      - name: Las pruebas rápidas del juego, comparadas con main
+        run: |
+          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || echo "ya fallaba en main: $f"
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Tamaños comparados con main
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          (cd /tmp/main && npm run build > /dev/null)
+          t() { for f in $1/assets/*.js; do echo "$(basename $f) $(stat -c %s $f) gzip $(gzip -9c $f | wc -c) brotli $(brotli -c $f | wc -c)"; done; }
+          { echo "== main"; t /tmp/main/dist; echo "== prueba-rapier"; t dist; } | tee /tmp/tamanos.txt
+      - name: Página recortada
+        run: |
+          cp -r dist /tmp/pagina
+          node pipeline/pagina-rapier.mjs /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina
+          du -sh /tmp/pagina; cp /tmp/tamanos.txt /tmp/pagina/tamanos.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: pagina, path: /tmp/pagina, retention-days: 3 }
+      - name: Guardar la página en su rama (sin publicarla)
+        run: |
+          cd /tmp/pagina
+          git init -q -b capturas-rapier-pagina
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "página de prueba desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-rapier-pagina
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [hoy, rapier, dedos, apagada]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ matrix.parte == 'apagada' && 'dist' || 'pagina' }}", path: servir }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: En el navegador (${{ matrix.parte }})
+        env: { Q: '' }
+        run: |
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          sleep 2
+          node pipeline/shots-rapier.mjs capturas ${{ matrix.parte }}
+      - name: Guardar capturas en su rama
+        if: always()
+        env: { CAP: "capturas-rapier-${{ matrix.parte }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          if [ -d video ]; then
+            for d in video/*/; do ffmpeg -loglevel error -y -framerate 15 -i "$d%04d.jpg" -c:v libx264 -pix_fmt yuv420p -crf 23 "$(basename $d).mp4" || true; done
+            rm -rf video
+          fi
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"

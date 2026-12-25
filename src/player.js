@@ -174,7 +174,12 @@ export class Player {
     if (this.vehicle) {
       const v = this.vehicle;
       let throttle = input.throttle, steer = input.steer;
-      if (input.touchMode && input.stickActive) {
+      if (input.touchMode && this.volante) {
+        // solo en la prueba de manejo, con la cámara detrás del carro: joystick como volante y pedales (rapiercar.js)
+        const mx = input.stickActive ? input.moveX : 0, my = input.stickActive ? input.moveY : 0;
+        throttle = Math.abs(my) > 0.18 ? Math.max(-1, Math.min(1, my * 1.35)) : Math.abs(mx) > 0.5 && v.speed > 2 ? 0.35 : 0;
+        steer = Math.sign(mx) * Math.max(0, Math.min(1, (Math.abs(mx) - 0.08) * 1.25));
+      } else if (input.touchMode && input.stickActive) {
         // en el celular: el carro gira hacia donde apunta el joystick
         const mag = Math.min(1, Math.hypot(input.moveX, input.moveY));
         if (mag > 0.15) {

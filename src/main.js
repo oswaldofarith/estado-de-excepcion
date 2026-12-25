@@ -113,7 +113,11 @@ const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
 let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
-const at = new URLSearchParams(location.search).get('en');
+// PRUEBA de manejo con Rapier en el carro del personaje (rapiercar.js): solo con ?fisica=rapier, #rapier o
+// data-fisica="rapier" en el <html>. No lee ni escribe la partida, como ?en=.
+const prueba = new URLSearchParams(location.search).get('fisica') === 'rapier' || location.hash === '#rapier' || document.documentElement.dataset.fisica === 'rapier';
+let lab = null;
+const at = new URLSearchParams(location.search).get('en') || (prueba ? '53,-565' : null);
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
 // Con ?en= (lugares de prueba) no se lee ni se escribe, para no pisar la partida de verdad.
 const saveGame = new SaveGame({ off: !!at });
@@ -434,6 +438,14 @@ async function boot() {
   { const open = cityMap.open.bind(cityMap); cityMap.open = () => { preloadCarga(); open(); }; } // al abrir el mapa ya se baja la imagen de carga
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
+  if (prueba) {
+    const { iniciarPrueba } = await import('./rapiercar.js');
+    lab = await iniciarPrueba({ world, elevated, traffic, player, damage, hud, isTouch, mover: async (x, z) => { traveling = true; try { await loadAround(x, z); } finally { traveling = false; last = performance.now(); } } });
+    if (!Number.isFinite(hq)) { daynight.hour = 10; daynight.apply(); }
+    if (!ownCar) makeOwnCar(player.pos.x, player.pos.z, 0);
+    lab.subir(ownCar);
+    window.__gye.lab = lab;
+  }
   playBtn.disabled = false;
   if (!overlayOpen()) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
@@ -1030,13 +1042,14 @@ const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new T
 const topPos = new THREE.Vector3(), topQ = new THREE.Quaternion(), poseCam = new THREE.PerspectiveCamera();
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 function toggleView() {
+  if (player.vehicle && lab) { lab.baja = !lab.baja; return; }
   if (player.vehicle) { hud.toast('<b>Vista baja</b>Es solo para caminar: bájate del carro y aprieta V.', 3); return; }
   lowView = !lowView;
   try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
   hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
 }
 function updateLowView(dt, v, gy) {
-  const want = lowView && !v;
+  const want = v ? !!(lab && lab.baja && v === lab.v) : lowView;
   lowT += ((want ? 1 : 0) - lowT) * Math.min(1, dt * 2.6);
   if (!want && lowT < 0.002) lowT = 0;
   consumeLook(lookD);
@@ -1093,8 +1106,9 @@ function updateLowView(dt, v, gy) {
   const ahead = 8;
   lowLook.set(pivot.x + fx * ahead, pivot.y - Math.tan(camPitch) * ahead * 0.85 - lift * 0.6, pivot.z + fz * ahead);
   lowAim.set(pivot.x + fx * 42, py, pivot.z + fz * 42);
+  if (lab && v) lab.pose(dt, lowPos, lowLook, lowAim);
   // con la cámara pegada a la cabeza (contra una pared) se esconde al personaje para no tapar la vista
-  const hide = want && lowT > 0.8 && camDist < 1.15;
+  const hide = want && !v && lowT > 0.8 && camDist < 1.15;
   if (player.mesh && hide !== hidHero) { hidHero = hide; player.mesh.visible = !hide; }
   poseCam.position.copy(lowPos);
   poseCam.lookAt(lowLook);
@@ -1118,7 +1132,7 @@ function updateLowView(dt, v, gy) {
 // ---------- bucle ----------
 let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1, lastVeh = null;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const crudo = (now - last) / 1000, dt = Math.min(0.05, crudo);
   last = now;
   if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen) || (phone && phone.isOpen) || (admin && admin.isOpen) || overlayOpen()) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
@@ -1170,6 +1184,7 @@ function frame(now) {
   sound.update(dt, soundEnv(dt));
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
+  if (lab) lab.cuadro(dt, crudo);
   updateCamera(dt);
   look.render(elevated.xray);
   if (elevated.xray) {
@@ -1211,12 +1226,13 @@ playBtn.addEventListener('click', () => {
   if (options) options.enabled = true;
   if (phone) phone.enabled = true;
   last = performance.now();
-  if (resumed()) hud.toast(resumeToast(), 7);
+  if (lab) lab.ir(0);
+  else if (resumed()) hud.toast(resumeToast(), 7);
   else if (startHome) hud.toast('<b>Bienvenido a Sauces 9</b>Estás frente a la UPC de Sauces 9, y tu carro está estacionado al lado. Explora libremente.', 6);
   else if (!at) hud.toast('<b>Bienvenido al Malecón</b>Estás junto a La Rotonda, donde empieza la avenida 9 de Octubre. Explora libremente.', 6);
   requestAnimationFrame(frame);
   // la primera vez: quién te busca para la primera misión
-  setTimeout(() => {
+  if (!lab) setTimeout(() => {
     const m = missions && missions.next, p = m && !m.auto && !missions.active && missions.isAccepted(m) && missions.places[m.start];
     if (!p || missions.talk.isOpen) return; // si aún no la aceptas, el aviso llega como mensaje al teléfono
     const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
