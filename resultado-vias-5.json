@@ -1,0 +1,22 @@
+{
+ "parte": "vias-5",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 45",
+   "ok": false,
+   "extra": "{\"i\":45,\"n\":\"Viaducto Flavio Alfaro\",\"id\":\"moto_c1121f\",\"dir\":-1,\"L\":156.8,\"s\":12.6,\"seg\":34.4,\"d\":6.8,\"en\":1,\"dy\":0.28,\"v\":63.18,\"choques\":4,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[28.9,17.6,0.85,\"pol_sportage:police:2\",-6984,-5675]],\"x\":-7004.11,\"z\":-5663.23,\"dano\":0.01}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
