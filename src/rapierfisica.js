@@ -200,7 +200,7 @@ export class FisicaCarro {
         e.b.setRotation({ x: 0, y: Math.sin(-o.h / 2), z: 0, w: Math.cos(o.h / 2) }, true);
         e.b.setLinvel({ x: o.vx, y: 0, z: o.vz }, true); e.b.setAngvel({ x: 0, y: 0, z: 0 }, true);
       }
-      e.dv = 0; e.toque = false;
+      e.dv = 0; e.toque = false; e.mio = false; e.rel = 0;
     }
     for (const [k, e] of this.otros) if (!vivos.has(k)) { this.w.removeRigidBody(e.b); this.otros.delete(k); }
   }
@@ -368,22 +368,35 @@ export class FisicaCarro {
         e.b.setLinvel({ x: v.x * q, y: 0, z: v.z * q }, true);
         const a = e.b.angvel().y; e.b.setAngvel({ x: 0, y: Math.sign(a) * Math.max(0, Math.abs(a) - 3.2 * h), z: 0 }, true);
       }
-      const v = e.b.linvel(); e.vx = v.x; e.vz = v.z;
+      const v = e.b.linvel(); e.vx = v.x; e.vz = v.z; e.rel = Math.max(e.rel, Math.hypot(v.x - lv.x, v.z - lv.z)); // qué tan rápido se acercan
     }
     const v0 = b.linvel();
     w.step();
-    this.leer();
-    // lo que cambió la velocidad sin que fueran llantas ni gravedad: un golpe
-    const v1 = this.vel3, dx = v1.x - v0.x, dz = v1.z - v0.z, dv = Math.hypot(dx, dz);
-    if (dv > 0.6) this.golpes.push({ dv, nx: dx / dv, nz: dz / dv });
+    // Un golpe no puede cambiar la velocidad más de lo que permite la rapidez con que se encontraron: si dos carros
+    // quedaron metidos uno en otro (o contra una pared), Rapier los separa a la fuerza y eso no es un choque.
+    let rel = Math.hypot(v0.x, v0.z);
     for (const e of this.otros.values()) {
-      if (e.o.fijo) continue;
-      const v = e.b.linvel(), d = Math.hypot(v.x - e.vx, v.z - e.vz);
-      if (d > 0.12) { e.toque = true; if (d > 1.3 || (!e.o.vivo && d > 0.5)) { if (!e.suelto) e.t = 0; e.suelto = true; } if (d > e.dv) { e.dv = d; e.nx = (v.x - e.vx) / d; e.nz = (v.z - e.vz) / d; } }
+      if (e.o.fijo) { if (this.tocado(e.c)) { e.mio = true; rel = Math.max(rel, e.rel); } continue; }
+      const v = e.b.linvel(), d = Math.hypot(v.x - e.vx, v.z - e.vz), m = 1.35 * e.rel + 0.6;
+      if (d <= 0.12) continue;
+      if (this.tocado(e.c)) { e.mio = true; rel = Math.max(rel, e.rel); }
+      const k = Math.min(1, m / d), q = d * k;
+      if (k < 1) e.b.setLinvel({ x: e.vx + (v.x - e.vx) * k, y: 0, z: e.vz + (v.z - e.vz) * k }, true);
+      e.toque = true; if (q > 1.3 || (!e.o.vivo && q > 0.5)) { if (!e.suelto) e.t = 0; e.suelto = true; }
+      if (q > e.dv) { e.dv = q; e.nx = (v.x - e.vx) / d; e.nz = (v.z - e.vz) / d; }
     }
+    let v1 = b.linvel();
+    const m = 1.35 * rel + 0.6, D0 = Math.hypot(v1.x - v0.x, v1.z - v0.z);
+    if (D0 > m) b.setLinvel({ x: v0.x + ((v1.x - v0.x) * m) / D0, y: v1.y, z: v0.z + ((v1.z - v0.z) * m) / D0 }, true);
+    this.leer(); v1 = this.vel3;
+    // lo que cambió la velocidad sin que fueran llantas ni gravedad: un golpe
+    const dx = v1.x - v0.x, dz = v1.z - v0.z, dv = Math.hypot(dx, dz);
+    if (dv > 0.6) this.golpes.push({ dv, nx: dx / dv, nz: dz / dv });
     const vS = v1.x * -Math.sin(this.heading) + v1.z * Math.cos(this.heading);
     this.slip = Math.abs(vS); this.derrapa = desl > 2.2;
   }
+
+  tocado(c) { let t = false; for (const q of this.cols) { this.w.contactPair(c, q, (m) => { if (m.numContacts() > 0) t = true; }); if (t) break; } return t; }
 
   leer() {
     const b = this.b, p = b.translation(), q = b.rotation();
