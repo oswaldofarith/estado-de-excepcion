@@ -30,6 +30,7 @@ VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde 
 
 # la oreja de la malla está unos 2,6 cm más adelante y es un poco más chica que la de la hoja: en las vistas de
 # lado, alrededor de la oreja se toma la oreja de la hoja (centro y tamaño, en píxeles de la hoja)
+TEMPLE_SHIFT = 0.03   # metros: cuánto más adelante llega el pelo de la sien (vistas de lado)
 EAR_WARP = False   # la oreja ya se movió en assemble
 EAR_MESH = (1591.0, 696.0, 62.0, 128.0)
 EAR_HOJA = (1545.0, 690.0, 75.0, 135.0)
@@ -38,6 +39,11 @@ EAR_HOJA = (1545.0, 690.0, 75.0, 135.0)
 def uvmap(P, vw, warp=True):
     u = vw['U0'] + vw['su'] * (P[:, vw['axis']] - vw['ref']) * K
     v = EYE_V + (EYE_Y - P[:, 1]) * K
+    if warp and vw['axis'] == 0 and TEMPLE_SHIFT:
+        # la entrada de pelo de la hoja cae sobre la esquina de la frente de la malla, que es más ancha: de lado
+        # se toma la hoja un poco más atrás ahí, para que el pelo de la sien llegue más adelante (entrada más chica)
+        t = np.clip((P[:, 1] - 1.815) / 0.03, 0, 1); t = t * t * (3 - 2 * t)
+        u = u - TEMPLE_SHIFT * K * t * np.exp(-((P[:, 0] - 0.095) / 0.035) ** 2)
     if warp and EAR_WARP and vw['axis'] == 0:
         cu, cv, wu, hv = EAR_MESH; hu, hvv, hw, hh = EAR_HOJA
         r = np.hypot((u - cu) / (wu * 0.5), (v - cv) / (hv * 0.5))
@@ -220,7 +226,17 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     cheek = (P[:, 1] > 1.74) & (P[:, 1] < 1.78) & (np.abs(P[:, 2]) > 0.03) & (np.abs(P[:, 2]) < 0.05) & (dbg['front'] > 0.05)
     neck_rgb = np.median(S['front'][cheek], 0) * 0.92 if cheek.sum() > 50 else col.mean(0)
     sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
-    tn = sm((NECK_Y - P[:, 1]) / 0.022)
+    # barba también por debajo de la barbilla (ninguna vista de la hoja ve esa cara, que quedaba como piel): la cara
+    # de abajo del mentón, de la punta hasta el ángulo con el cuello, toma el tono de la barba con su grano
+    bm = (P[:, 1] > 1.675) & (P[:, 1] < 1.70) & (np.abs(P[:, 2]) < 0.03) & (dbg['front'] > 0.05)
+    beard = np.median(S['front'][bm], 0) if bm.sum() > 30 else col.mean(0)
+    under = (sm((-N[:, 1] - 0.15) / 0.35) * sm((P[:, 0] - 0.105) / 0.02) * (1 - sm((np.abs(P[:, 2]) - 0.048) / 0.014))
+             * sm((P[:, 1] - 1.632) / 0.012) * (1 - sm((P[:, 1] - 1.678) / 0.01)))
+    rng = np.random.default_rng(3); gn = np.zeros((H, W)); gn[has] = rng.standard_normal(has.sum())
+    gn = nd.gaussian_filter(gn, (2.2, 0.6))[has]; gn = gn / (gn.std() + 1e-9)
+    bcol = beard[None] * 0.85 * (1 + 0.22 * gn[:, None])
+    col = col * (1 - under[:, None]) + bcol * under[:, None]
+    tn = sm((NECK_Y - P[:, 1]) / 0.022) * (1 - under)
     col = col * (1 - tn[:, None]) + neck_rgb * tn[:, None]
     pintar.neck_rgb = neck_rgb
     a = np.clip(wsum0 / 0.02, 0, 1)

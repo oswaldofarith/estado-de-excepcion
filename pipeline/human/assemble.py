@@ -154,6 +154,10 @@ def hull_push(P, cen):
     return cen + u * np.maximum(L_, best)[:, None]
 
 FH_Y0, FH_Y1, FH_BACK = 1.835, 1.915, 0.024   # frente: desde dónde, hasta dónde y cuánto se echa atrás
+CHEEK_Y, CHEEK_OUT = 1.742, 0.010   # mejillas: altura y cuánto salen
+CHIN_FWD, CHIN_NARROW = 0.005, 0.16   # barbilla: cuánto avanza y cuánto se angosta
+HONEY = (0.82, 0.56, 0.20)   # color miel de los ojos
+IRIS_R = 0.44                 # radio del iris, en radios del ojo
 
 def shell_jacket(d, Pk, WAIST, n):
     """chaqueta como cáscara de la malla del cuerpo: tronco y mangas son una sola superficie, sin escalón en el
@@ -567,6 +571,18 @@ def assemble(cache='/tmp/mh'):
     # se adelantaba unos 2,5 cm al nacimiento del pelo (de lado se veía una frente que sobresale)
     wfh = smoothstep(FH_Y0, FH_Y1, V2[:, 1]) * smoothstep(0.03, 0.15, V2[:, 0]) * (np.abs(V2[:, 2]) < 0.16) * ~is_arm
     V2[:, 0] -= FH_BACK * wfh
+    # mejillas más llenas (Oswaldo: la cara se veía muy delgada): el costado de la cara, entre el pómulo y la
+    # mandíbula, sale unos milímetros hacia afuera y algo hacia adelante
+    hd = (np.abs(V2[:, 2]) < 0.16) & ~is_arm
+    az = np.abs(V2[:, 2])
+    wch = (np.exp(-((V2[:, 1] - CHEEK_Y) / 0.026) ** 2) * np.exp(-((az - 0.056) / 0.022) ** 2)
+           * smoothstep(0.06, 0.12, V2[:, 0]) * hd)
+    V2[:, 2] += np.sign(V2[:, 2]) * CHEEK_OUT * wch
+    V2[:, 0] += 0.4 * CHEEK_OUT * wch
+    # barbilla más afilada y algo más adelante: el mentón avanza en el centro y se angosta hacia los lados
+    wcn = (np.exp(-((V2[:, 1] - 1.672) / 0.018) ** 2) * smoothstep(0.12, 0.16, V2[:, 0]) * hd)
+    V2[:, 0] += CHIN_FWD * wcn * np.exp(-(V2[:, 2] / 0.022) ** 2)
+    V2[:, 2] *= 1 - CHIN_NARROW * wcn
     # dedos más juntos y algo doblados hacia la palma, como en la hoja (MakeHuman los trae abiertos en abanico)
     for s_, inward in (('L', 1.0), ('R', -1.0)):
         Fk = Pk[IDX['fing' + s_]]
@@ -675,6 +691,31 @@ def assemble(cache='/tmp/mh'):
     offs = np.cumsum([0] + [len(x) for x in Vr]); Tr = [t + o_ for t, o_ in zip(Tr, offs)]
     tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex)
     tex_parts = [1] + [e[0] for e in eye_parts]
+    # ojos color miel (lo pidió Oswaldo; la hoja los trae oscuros y con la sombra del párpado encima): el cuadrito
+    # de cada ojo se pinta como un ojo, con el iris en el centro mirando al frente: blanco, iris miel con su aro
+    # más oscuro y rayitos, pupila y un brillo
+    H_, W_ = tex.shape[:2]
+    rng_ = np.random.default_rng(7)
+    for s_ in ('l', 'r'):
+        u0 = 0.01 if s_ == 'l' else 0.13
+        x0, x1 = int(u0 * W_), int(np.ceil((u0 + 0.1) * W_)); y0, y1 = int(0.01 * H_), int(np.ceil(0.08 * H_))
+        xs = (np.arange(x0, x1) + 0.5) / W_; vs = 1 - (np.arange(y0, y1) + 0.5) / H_
+        dz = (0.5 - (xs - u0) / 0.1) * 2; dy = ((vs - 0.92) / 0.07 - 0.5) * 2   # en radios del ojo
+        DZ, DY = np.meshgrid(dz, dy)
+        rho = np.hypot(DZ, DY); ang = np.arctan2(DY, DZ)
+        sclera = np.array([0.86, 0.82, 0.76]) * (0.78 + 0.22 * np.clip(1 - rho, 0, 1))[..., None]
+        t = np.clip(rho / IRIS_R, 0, 1)
+        streak = 1 + 0.18 * np.sin(ang * 23 + 3 * rng_.random()) * np.sin(ang * 7 + 1.0)
+        honey = np.array(HONEY)
+        iris = honey * (0.65 + 0.55 * np.clip((t - 0.35) / 0.5, 0, 1) * (1 - np.clip((t - 0.85) / 0.15, 0, 1)))[..., None] * streak[..., None]
+        iris = iris * (1 - 0.55 * np.clip((t - 0.88) / 0.12, 0, 1))[..., None]   # aro oscuro del borde
+        col_ = np.where((rho < IRIS_R)[..., None], iris, sclera)
+        col_ = np.where((rho < 0.36 * IRIS_R)[..., None], np.array([0.03, 0.025, 0.02]), col_)
+        hl = np.hypot(DZ - 0.12, DY - 0.14) < 0.07
+        col_[hl] = 0.95
+        # borde suave entre blanco e iris
+        e = np.clip((rho - IRIS_R) / 0.04, 0, 1)[..., None] * (rho >= IRIS_R)[..., None]
+        tex[y0:y1, x0:x1] = np.clip(col_, 0, 1)
     # unir y quitar vértices sin usar
     VV = []; TT = []; CC = []; KK = []; II = []; WW = []; o = 0
     UU = []; PP = []
