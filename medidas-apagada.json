@@ -1,0 +1,21 @@
+{
+ "parte": "apagada",
+ "pruebas": [
+  {
+   "n": "apagada: no hay panel ni cambia el carro",
+   "ok": true,
+   "extra": "{\"lab\":false,\"panel\":false,\"d\":false,\"c\":2}"
+  },
+  {
+   "n": "apagada: no se baja Rapier",
+   "ok": true,
+   "extra": "29 pedidos"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "errores": []
+}
