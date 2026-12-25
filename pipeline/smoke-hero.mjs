@@ -22,7 +22,7 @@ g.scale.setScalar(1); // en unidades del modelo (mide 1,95)
 const SC = 1.05 * 1.45;
 const { mesh, bones } = g.userData;
 const geo = mesh.geometry;
-check('es una sola malla con esqueleto', mesh.isSkinnedMesh && bones.length === 25, `${bones.length} huesos`);
+check('es una sola malla con esqueleto', mesh.isSkinnedMesh && bones.length === 27, `${bones.length} huesos`);
 // cuerpo humano modelado (cara, manos con dedos, ropa con cuello, puños y bolsillos): una llamada de dibujo
 check('geometría razonable para el celular', geo.index.count / 3 < 32000, `${geo.index.count / 3} triángulos, ${geo.attributes.position.count} vértices`);
 const sk = geo.attributes.skinIndex;

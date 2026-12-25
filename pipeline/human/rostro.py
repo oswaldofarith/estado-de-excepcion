@@ -123,6 +123,8 @@ DEBUG = False
 
 
 GAIN_SIGMA = 30.0  # texeles
+BEARD_WINS = 10.0   # a los lados del mentón: cuánto gana la vista más oscura (barba) sobre la clara (piel)
+FOREHEAD_Z = 0.065  # hasta dónde (a cada lado del centro) la frente se pinta con la vista de frente
 
 def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     """Vh, Th, UVh: la parte de la cabeza (posición final, triángulos, UV en 0..1 de la caja de la cabeza)"""
@@ -148,11 +150,11 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
         f = np.clip(N @ np.asarray(vw['dirn']), 0, 1)
         w = (f + 0.02) ** sharp * vis * ins * (f > 0.05)
         if vw['axis'] == 0:
-            # arriba de las cejas y por delante de la oreja manda la vista de frente: la malla tiene las esquinas
-            # de la frente más cuadradas que la cabeza dibujada, y ahí la vista de lado pinta la piel de la frente
-            # donde de frente ya empieza el pelo (quedaba una placa clara con borde en V)
+            # en la frente manda la vista de frente: la malla tiene las esquinas de la frente más cuadradas que la
+            # cabeza dibujada, y ahí la vista de lado pintaba la piel donde de frente ya empieza el pelo (una placa
+            # clara con borde en V). En la sien (más al costado) sigue mandando la de lado.
             sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
-            w = w * (1 - 0.9 * sm((P[:, 1] - 1.83) / 0.03) * sm((P[:, 0] - 0.07) / 0.04))
+            w = w * (1 - 0.9 * sm((P[:, 1] - 1.82) / 0.04) * sm((P[:, 0] - 0.07) / 0.04) * (1 - sm((np.abs(P[:, 2]) - FOREHEAD_Z) / 0.02)))
         S[name] = bilinear(img, u, v); dbg[name] = w
     # cada vista de la hoja tiene su propia luz (el frente más claro): las de los lados y la de atrás se llevan
     # al tono de la vecina donde las dos ven lo mismo, con un factor suave; así el paso de una a otra no
@@ -173,10 +175,17 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     wl = dbg['side'] + dbg['sideL']
     lado = (S['side'] * dbg['side'][:, None] + S['sideL'] * dbg['sideL'][:, None]) / np.maximum(wl, 1e-12)[:, None]
     S['back'] = armonizar(S['back'], lado, dbg['back'], wl)
+    wsum0 = sum(dbg[name] for name in VIEWS)   # cuánto se ve el punto
+    # en la barba, donde la vista de frente y la de lado se mezclan (a los lados del mentón), gana la más oscura:
+    # la mandíbula de la malla no calza al milímetro con la dibujada y la piel de una vista aclaraba la barba
+    sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+    low = sm((1.722 - P[:, 1]) / 0.012) * sm((np.abs(P[:, 2]) - 0.025) / 0.015)   # bajo las comisuras, no la boca
+    for name in VIEWS:
+        dbg[name] = dbg[name] * np.exp(-BEARD_WINS * low * (S[name] @ np.array([0.3, 0.55, 0.15])))
     for name in VIEWS:
         acc += S[name] * dbg[name][:, None]; wsum += dbg[name]
     col = acc / np.maximum(wsum, 1e-12)[:, None]
-    a = np.clip(wsum / 0.02, 0, 1)
+    a = np.clip(wsum0 / 0.02, 0, 1)
     # lo que ninguna vista ve (detrás de la oreja, bajo la mandíbula, arriba de la coronilla) toma el color del
     # texel visto más cercano, suavizado: así no aparece la textura dibujada de antes con otro tono
     full = np.zeros((H, W, 3)); full[has] = col

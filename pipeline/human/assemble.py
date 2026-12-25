@@ -295,7 +295,7 @@ def fit_hoja(VJ, used, is_arm, Pk, ybot, gap, Vb, idx, w, ANG=0.36):
     for s_, sg in (('L', 1), ('R', -1)):
         S = Pk[IDX['arm' + s_]]; a = sg * ANG
         R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
-        wa[s_] = sum((idx == IDX[k + s_]) * w for k in ('arm', 'fore', 'hand', 'fing', 'thumb')).sum(1)
+        wa[s_] = sum((idx == IDX[k + s_]) * w for k in ('arm', 'fore', 'hand', 'fing', 'fing2', 'thumb')).sum(1)
         M += wa[s_][:, None, None] * (R - np.eye(3)); tv += wa[s_][:, None] * (S - R @ S)
     PA = np.einsum('nij,nj->ni', M, VJ) + tv
     warm = wa['L'] + wa['R']
@@ -564,15 +564,22 @@ def assemble(cache='/tmp/mh'):
     # dedos más juntos y algo doblados hacia la palma, como en la hoja (MakeHuman los trae abiertos en abanico)
     for s_, inward in (('L', 1.0), ('R', -1.0)):
         Fk = Pk[IDX['fing' + s_]]
-        wf = (np.isin(idx, [IDX['fing' + s_]]) * w).sum(1)
-        L = 0.09; dd = np.clip(Fk[1] - V2[:, 1], 0, L); fm = (wf > 0.01) & (dd > 0)
-        xc = Fk[0] + 0.006
-        V2[fm, 0] = xc + (V2[fm, 0] - xc) * (1 - 0.42 * wf[fm] * dd[fm] / L)
-        th = 0.5 * wf[fm]; R = L / np.maximum(th, 1e-6)
-        e = (V2[fm, 2] - Fk[2]) * inward
-        phi = dd[fm] / R
-        d2 = (R - e) * np.sin(phi); e2 = R - (R - e) * np.cos(phi)
-        V2[fm, 1] = Fk[1] - d2; V2[fm, 2] = Fk[2] + e2 * inward
+        wf = (np.isin(idx, [IDX['fing' + s_], IDX['fing2' + s_]]) * w).sum(1)
+        L = 0.09
+        def curl(Q, wq):
+            Q = Q.copy(); dd = np.clip(Fk[1] - Q[:, 1], 0, L); fm = (wq > 0.01) & (dd > 0)
+            xc = Fk[0] + 0.006
+            Q[fm, 0] = xc + (Q[fm, 0] - xc) * (1 - 0.42 * wq[fm] * dd[fm] / L)
+            th = 0.5 * wq[fm]; R = L / np.maximum(th, 1e-6)
+            e = (Q[fm, 2] - Fk[2]) * inward
+            phi = dd[fm] / R
+            d2 = (R - e) * np.sin(phi); e2 = R - (R - e) * np.cos(phi)
+            Q[fm, 1] = Fk[1] - d2; Q[fm, 2] = Fk[2] + e2 * inward
+            return Q
+        V2 = curl(V2, wf)
+        # la segunda articulación de los dedos va donde quedó después de doblarlos
+        j2 = IDX['fing2' + s_]
+        Pk[j2] = curl(np.asarray(Pk[j2], float)[None], np.ones(1))[0]
     # ---------- todo junto ----------
     jparts, ybot = shell_jacket(d, Pk, WAIST, n)
     ju = np.zeros(n, bool); ju[shell_jacket.used] = True; ju &= (V[:, 1] > WAIST - 0.04)
@@ -614,7 +621,7 @@ def assemble(cache='/tmp/mh'):
     parts.append(shirt_collar(V2, idx, w, inb, d['w_neck'] + d['w_head'], Pk, PAL, hexrgb, occ=np.concatenate([jp[0] for jp in jparts])))
     parts.extend(belt_ring(V2, idx, w, inb, is_arm, WAIST, PAL, hexrgb))
     for s_ in 'LR': parts.append(jean_cuff(V2, idx, w, inb, Pk, s_, ANK + 0.045, PAL, hexrgb))
-    armb = [IDX[k] for k in ('armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'fingL', 'fingR', 'thumbL', 'thumbR')]
+    armb = [IDX[k] for k in ('armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'fingL', 'fingR', 'fing2L', 'fing2R', 'thumbL', 'thumbR')]
     arm_only = (np.isin(idx, armb) * w).sum(1) > 0.5
     parts.extend(jparts)
     def rigid(bone):

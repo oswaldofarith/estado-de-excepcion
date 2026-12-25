@@ -286,6 +286,12 @@ async function play(size, viewport, phone) {
     check(size, 'al soltar se detiene', st.speed < 0.3 && st.move < 0.15, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}`);
     await close(page, `${out}/${size}-se-detiene.png`, 0.5);
     // golpes (jab, recto, gancho) y guardia, a cámara lenta para que entren varios cuadros por golpe
+    // cada golpe congelado en el instante en que pega (brazo estirado, puño cerrado)
+    for (const name of ['punchL', 'punchR', 'hookR']) {
+      await page.evaluate((n) => { const lay = window.__gye.player.fightLayer(); lay.play(n, { from: lay.clip(n).hit, rate: 0, fade: 0.01 }); }, name);
+      await page.waitForTimeout(500);
+      await close(page, `${out}/${size}-pelea-${name}-pega.png`, Math.PI / 2 + 0.5, 4.2, 1.35, 0.3);
+    }
     for (const name of ['punchL', 'punchR', 'hookR', 'ready']) {
       await page.evaluate((n) => window.__gye.player.fightLayer().play(n, { rate: n === 'ready' ? 1 : 0.18, fade: 0.05 }), name);
       for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-pelea-${name}-${i}.png`, Math.PI / 2 + 0.5, 5.5, 1.3, 0.4); await page.waitForTimeout(200); }

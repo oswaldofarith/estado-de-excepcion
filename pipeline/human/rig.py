@@ -1,7 +1,7 @@
 """El esqueleto del protagonista a partir del de MakeHuman.
 
-Los 14 huesos de siempre (los que mueven las animaciones, la pelea y la pisada) más 11 de ayuda que
-el juego mueve por su cuenta: cuello, clavículas, manos, dedos, pulgares y puntas de los pies.
+Los 14 huesos de siempre (los que mueven las animaciones, la pelea y la pisada) más 13 de ayuda que
+el juego mueve por su cuenta: cuello, clavículas, manos, dedos (dos articulaciones), pulgares y puntas de los pies.
 Cada hueso nuevo junta los pesos de varios huesos de MakeHuman (163 en total)."""
 import numpy as np
 
@@ -21,9 +21,13 @@ OURS = [
     ('clavL', 2, ['clavicle.L']), ('clavR', 2, ['clavicle.R']),
     ('handL', 5, ['wrist.L', 'metacarpal1.L', 'metacarpal2.L', 'metacarpal3.L', 'metacarpal4.L']),
     ('handR', 7, ['wrist.R', 'metacarpal1.R', 'metacarpal2.R', 'metacarpal3.R', 'metacarpal4.R']),
-    ('fingL', 17, ['finger2', 'finger3', 'finger4', 'finger5'], '.L'), ('fingR', 18, ['finger2', 'finger3', 'finger4', 'finger5'], '.R'),
+    ('fingL', 17, ['finger2-1', 'finger3-1', 'finger4-1', 'finger5-1'], '.L'),
+    ('fingR', 18, ['finger2-1', 'finger3-1', 'finger4-1', 'finger5-1'], '.R'),
     ('thumbL', 17, ['finger1'], '.L'), ('thumbR', 18, ['finger1'], '.R'),
     ('toeL', 10, ['toe'], '.L'), ('toeR', 13, ['toe'], '.R'),
+    # segunda falange en adelante: con dos articulaciones los dedos cierran el puño (con una sola quedaba una garra)
+    ('fing2L', 19, ['finger2-', 'finger3-', 'finger4-', 'finger5-'], '.L'),
+    ('fing2R', 20, ['finger2-', 'finger3-', 'finger4-', 'finger5-'], '.R'),
 ]
 NAMES = [o[0] for o in OURS]
 PARENT = [o[1] for o in OURS]
@@ -58,6 +62,7 @@ def joints(bones, xf):
         J['clav' + s] = H('clavicle.' + s)
         J['arm' + s] = H('upperarm01.' + s); J['fore' + s] = H('lowerarm01.' + s); J['hand' + s] = H('wrist.' + s)
         J['fing' + s] = (H('finger3-1.' + s) + H('finger4-1.' + s)) / 2; J['thumb' + s] = H('finger1-1.' + s)
+        J['fing2' + s] = (H('finger3-2.' + s) + H('finger4-2.' + s)) / 2
         J['shin' + s] = H('lowerleg01.' + s); J['foot' + s] = H('foot.' + s); J['toe' + s] = H('toe3-1.' + s)
         J['_tip' + s] = (T('finger3-3.' + s) + T('finger4-3.' + s)) / 2  # punta de los dedos, para orientar la mano
     return J

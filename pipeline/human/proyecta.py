@@ -40,7 +40,7 @@ def apose(V, I, Wt, Pk, ANG=0.36, LEG=0.085):
     """la pose de la hoja: brazos abiertos ANG y piernas LEG (radianes) desde la pose de reposo"""
     Vn = np.zeros_like(V)
     for s_, sg in (('L', 1), ('R', -1)):
-        for root, ang, chain in (('arm', ANG, ('arm', 'fore', 'hand', 'fing', 'thumb')),
+        for root, ang, chain in (('arm', ANG, ('arm', 'fore', 'hand', 'fing', 'fing2', 'thumb')),
                                  ('thigh', LEG, ('thigh', 'shin', 'foot', 'toe'))):
             Sx = np.asarray(Pk[IDX[root + s_]]); a = sg * ang
             R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
@@ -124,12 +124,16 @@ def proyectar(o, sharp=3.0):
     # el cuello de la camisa y el oro (cadena, reloj, pulsera) se quedan con su color: en la hoja no calzan al
     # centímetro y salían rayas de piel y de cuello
     shirt_collar = (K == 1) & (V0[:, 1] > 1.57)
-    arms = sum((o['I'] == IDX[k + s_]) * o['W'] for k in ('arm', 'fore', 'hand', 'fing', 'thumb') for s_ in 'LR').sum(1)
+    arms = sum((o['I'] == IDX[k + s_]) * o['W'] for k in ('arm', 'fore', 'hand', 'fing', 'fing2', 'thumb') for s_ in 'LR').sum(1)
     legs = sum((o['I'] == IDX[k + s_]) * o['W'] for k in ('thigh', 'shin', 'foot', 'toe') for s_ in 'LR').sum(1)
     # piel sin proyectar: manos (y cualquier piel de brazos o piernas), garganta y cuello de la camisa; el pecho
     # que deja ver la camisa abierta sí toma la hoja (vello y cadena dibujados)
     gold_band = (K == 8) & (arms > 0.3)           # reloj y pulsera
     hand = ((K == 0) & ~head & ((arms > 0.3) | (legs > 0.3))) | neck | shirt_collar | gold_band
+    # el canto de la chaqueta en lo alto de la abertura (junto a la garganta) se ve de lado: la hoja lo pintaba
+    # estirado, como astillas con rayas claras; queda del cuero liso
+    hand |= (K == 9) & (V0[:, 1] > 1.45)
+    hand |= (K == 6) & (V0[:, 0] > 0) & (np.abs(V0[:, 2]) < 0.075) & (V0[:, 1] > 1.52)
     # la suela: caucho oscuro parejo (la de la hoja no calza al milímetro con la de la malla y salía a manchas)
     hand |= (K == 5) & (legs > 0.3) & (V0[:, 1] < V0[:, 1].min() + 0.034)
     collar = (K == 1) & (V0[:, 1] > 1.52)
@@ -149,6 +153,9 @@ def proyectar(o, sharp=3.0):
         ins = dist[vc, uc] < 30
         sk = skin_px(ref[iy, ix][vc, uc])
         okc = np.where(head | collar, True, ~sk | (K >= 8))   # piel de la hoja solo sobre piel
+        # y al revés junto al cuello: la piel de la malla que asoma entre la chaqueta y la garganta solo toma piel
+        # de la hoja (la hoja pinta ahí el cuello de la camisa y la chaqueta, y salían astillas oscuras)
+        okc &= ~((K == 0) & ~head & (V0[:, 1] > 1.47)) | sk
         ok = vis * ins * okc * ~hand
         W[vn] = (np.abs(N @ dirn) + 0.03) ** np.where(head, 2 * sharp, sharp) * ok
         A_[vn] = (np.abs(N @ dirn) + 0.03) ** sharp * ok   # para cuánto manda la hoja (sin el afilado de la cabeza)

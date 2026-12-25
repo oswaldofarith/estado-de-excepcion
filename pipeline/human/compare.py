@@ -22,7 +22,7 @@ V = V.copy(); Vn = np.zeros_like(V)
 for s_, sg in (('L', 1), ('R', -1)):
     S = Pk[IDX['arm' + s_]]; a = sg * ANG
     R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
-    bones = [IDX[k + s_] for k in ('arm', 'fore', 'hand', 'fing', 'thumb')]
+    bones = [IDX[k + s_] for k in ('arm', 'fore', 'hand', 'fing', 'fing2', 'thumb')]
     wa = sum((I == b) * Wt for b in bones).sum(1)
     Vn += wa[:, None] * ((V - S) @ R.T + S - V)
 V = V + Vn

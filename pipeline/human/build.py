@@ -92,7 +92,7 @@ def build(cache, preview=None):
     A = acc / np.maximum(acc.sum(1, keepdims=True), 1e-9)  # peso de cada hueso nuestro
     col = lambda *names: sum(A[:, IDX[k]] for k in names)
     w_head = col('head'); w_neck = col('neck')
-    w_hand = col('handL', 'handR', 'fingL', 'fingR', 'thumbL', 'thumbR')
+    w_hand = col('handL', 'handR', 'fingL', 'fingR', 'fing2L', 'fing2R', 'thumbL', 'thumbR')
     w_arm = col('armL', 'armR', 'foreL', 'foreR', 'clavL', 'clavR') + w_hand
     w_leg = col('thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'toeL', 'toeR')
     y = V[:, 1]

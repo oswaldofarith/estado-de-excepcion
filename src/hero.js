@@ -3,7 +3,7 @@
 // en la muñeca izquierda y pulsera en la derecha, jean oscuro recto con correa café, botas de cuero con suela
 // gruesa; pelo oscuro peinado hacia atrás con degradado a los lados, barba tupida unida a las patillas.
 // La malla es un cuerpo humano modelado de verdad (base de MakeHuman, CC0) ajustado a la hoja y vestido en
-// pipeline/human (ver su README); la cara lleva su propia textura. Es una sola malla con esqueleto de 25 huesos
+// pipeline/human (ver su README); la cara lleva su propia textura. Es una sola malla con esqueleto de 27 huesos
 // (SkinnedMesh, una llamada de dibujo): los 14 de siempre (los que mueven las animaciones y la pelea) más
 // cuello, clavículas, manos, dedos, pulgares y puntas de los pies, que siguen a los de siempre.
 // Se mueve con animaciones de captura de movimiento de personas reales (heroanim-data.js): parado, caminar,
@@ -21,6 +21,8 @@ import { FightLayer, LOWER, FIGHT } from './fightanim.js';
 const BONES = HERO_BODY.bones;
 const B = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
 const ANB = 14; // huesos con animación
+const FIST = [1.3, 1.45, 0.4, 0.8, 0.8]; // puño cerrado (radianes): nudillo, segunda falange, pulgar hacia la palma, hacia abajo, cruzado
+const _tq = new THREE.Quaternion(), _tq2 = new THREE.Quaternion();
 
 const b64 = (s) => {
   if (typeof atob === 'function') { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; }
@@ -508,9 +510,14 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   u.fist = (u.fist || 0) + ((fl && fl.c ? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
   // corriendo, las manos se cierran a medias (no van con los dedos abiertos)
   const rc = 0.45 * u.run * mv * (1 - u.fist);
-  const fa = 0.06 + 0.95 * u.fist + rc, ta = 0.08 + 0.5 * u.fist + 0.5 * rc; // (la malla ya trae los dedos algo doblados)
+  // dos articulaciones por dedo: nudillo y segunda falange (la malla ya trae los dedos algo doblados)
+  const fa = 0.06 + FIST[0] * u.fist + rc, fb = 0.04 + FIST[1] * u.fist + 0.8 * rc, ta = 0.08 + FIST[2] * u.fist + 0.5 * rc;
   bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);
-  bn[B.thumbL].quaternion.setFromAxisAngle(_ax, -ta); bn[B.thumbR].quaternion.setFromAxisAngle(_ax, ta);
+  bn[B.fing2L].quaternion.setFromAxisAngle(_ax, -fb); bn[B.fing2R].quaternion.setFromAxisAngle(_ax, fb);
+  // el pulgar se dobla hacia abajo y se cruza delante de los dedos (si solo gira hacia la palma queda tieso afuera)
+  const tk = 0.3 + 0.7 * u.fist, tz = FIST[3] * tk, ty = FIST[4] * tk; // (algo plegado también en reposo: abierto se veía tieso)
+  bn[B.thumbL].quaternion.setFromAxisAngle(_ay, -ty).multiply(_tq.setFromAxisAngle(_az, -tz)).multiply(_tq2.setFromAxisAngle(_ax, -ta));
+  bn[B.thumbR].quaternion.setFromAxisAngle(_ay, ty).multiply(_tq.setFromAxisAngle(_az, -tz)).multiply(_tq2.setFromAxisAngle(_ax, ta));
 
   // pies en el suelo: parado y caminando el pie de apoyo pisa justo; trotando, corriendo y saltando
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
