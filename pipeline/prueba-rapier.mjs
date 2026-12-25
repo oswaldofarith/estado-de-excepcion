@@ -52,6 +52,12 @@ for (const v of [8, 14, 22, 32]) { const f = nuevo(plano(), 0, 0, 0, 0, v); let 
   const A = via(1, (x) => Math.max(0, 6 - x * 0.06), 0), B = via(2, (x) => Math.max(0, (x - 40) * 0.05), 0.08);
   for (const mia of [1, null]) { const f = nuevo(plano({ vias: () => [A, B], enVia: () => mia && f.pos.x < 119 ? mia : null, capa: () => 'paso' }), 5, 5.7, 0, 0, 14); let g = 0; corre(f, 12, c(0.3), () => { for (const q of f.golpes) g = Math.max(g, q.dv); return f.pos.x < 118; });
     if (mia) ok('rampas que se juntan', f.pos.x > 117 && g < 1.5, `llega a ${f.pos.x.toFixed(0)} de 118, golpe ${g.toFixed(1)}`); else console.log(`info  sin saber cuál es la suya: llega a ${f.pos.x.toFixed(0)}, golpe ${g.toFixed(1)}`); } }
+{ // una calle que sale por debajo de una rampa todavía baja y dobla hacia donde llega al suelo
+  const S = []; for (let x = 0; x <= 90; x += 3) { const y = Math.max(0, 5 - x / 14); S.push({ x, y, z: 0, tx: 1, tz: 0, alto: y, col: false }); }
+  let el = null; const alto = (x) => Math.max(0, 5 - x / 14), env = plano({ vias: () => [{ id: 1, tunel: false, w: 7, hw: 4.3, S }], enVia: () => el,
+    capa: (f) => { const h = alto(f.pos.x), en = Math.abs(f.pos.z) < 4.3 && f.pos.x > 0 && f.pos.x < 90 && (el || h < 0.9); el = en ? 1 : null; f.yVia = en ? h : null; return en ? 'paso' : 'suelo'; } });
+  const f = nuevo(env, 30, 0, -20, Math.PI / 2, 5); let g = 0; corre(f, 25, () => { const h = f.pos.z < -4 ? Math.PI / 2 : 0; return c(kmh(f) < 20 ? 0.5 : 0, Math.max(-1, Math.min(1, (h - f.heading) * 2))); }, () => { for (const q of f.golpes) g = Math.max(g, q.dv); return f.pos.x < 100; });
+  ok('por debajo de una rampa baja', f.pos.x >= 100 && g < 2 && f.pos.y < 0.2, `llega a ${f.pos.x.toFixed(0)}, golpe ${g.toFixed(1)}, y ${f.pos.y.toFixed(2)}`); }
 { // un carro parado y uno que viene
   const o = { id: 7, x: 30, y: 0, z: 0.4, h: 0.3, vx: 0, vz: 0, L: 4.4, W: 1.8, H: 1.5, masa: 1 }; const f = nuevo(plano(), 0, 0, 0, 0, 17); let g = 0;
   corre(f, 5, () => { f.ponerOtros([o]); return c(f.pos.x < 24 ? 0.5 : 0); }, () => { const e = f.otros.get(7); if (e.suelto) { const p = e.b.translation(); o.x = p.x; o.z = p.z; } for (const q of f.golpes) g = Math.max(g, q.dv); });

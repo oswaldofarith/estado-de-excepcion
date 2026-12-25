@@ -160,6 +160,7 @@ export class Manejo {
         v.pos.x = f.pos.x; v.pos.z = f.pos.z; v.y = f.pos.y;
         const y = elegirVia(elevated, v);
         if (v.el && Math.abs(y - f.pos.y) > 1.6) { v.el = null; v.elQ = null; v.lift = 0; } // voló fuera de la vía
+        f.yVia = v.el && v.el.kind === 'o' ? y : null;
         if (!v.el) return 'suelo';
         if (v.el.kind === 't') return v.lift < -1.2 ? 'hondo' : v.lift < -0.08 ? 'tunel' : 'suelo';
         return v.lift > 1.2 ? 'alto' : 'paso';

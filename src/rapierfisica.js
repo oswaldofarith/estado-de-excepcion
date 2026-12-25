@@ -9,7 +9,9 @@
 //   env.vias(x, z, r)             pasos a desnivel y túneles cerca: { id, tunel, hw, w, S: [{ x, y, z, tx, tz, alto, g }] }
 //   env.limites                   (opcional) { minX, maxX, minZ, maxZ }: el borde del mapa
 //   env.version()                 (opcional) número que cambia cuando se cargan más calles cerca
-//   env.capa(carro)               'suelo' | 'paso' | 'alto' | 'tunel' | 'hondo': en qué va el carro
+//   env.capa(carro)               'suelo' | 'paso' | 'alto' | 'tunel' | 'hondo': en qué va el carro; deja en carro.yVia la
+//                                 altura de su vía, o null
+//   env.enVia()                   (opcional) la id de su vía, o null si va por el suelo
 //
 // Ejes: x y z como en el juego, y hacia arriba; el carro mira hacia su +x y su lado derecho es +z.
 
@@ -121,22 +123,30 @@ export class FisicaCarro {
     this.tc = null; this.ec = null;
   }
 
-  // Donde dos puentes o rampas se juntan a la misma altura, sus calzadas y barandas quedan una encima de otra. El carro va
-  // por la suya (la que dice elevated.js) y la otra no cuenta mientras esté a su nivel o tan poco más
-  // arriba que un bus la tocaría; si pasa bien por arriba o por abajo, sí.
+  // Qué puentes y rampas cuentan. El carro va por el suyo (el que dice elevated.js). Donde dos se juntan a la misma altura,
+  // el otro no cuenta mientras esté a su nivel o tan poco más arriba que un bus lo tocaría; si pasa bien por arriba o por
+  // abajo, sí. Y para el que va por el suelo solo cuentan las columnas, como en el manejo de hoy: hay calles que salen por
+  // debajo de una rampa todavía baja (la boca del túnel del Carmen y la rampa de Loja).
   cruces() {
-    const id = this.env.enVia ? this.env.enVia() : null, { x, y, z } = this.pos;
+    const id = this.env.enVia ? this.env.enVia() : undefined, { x, y, z } = this.pos;
     for (const [k, e] of this.vias) {
-      let off = false;
-      if (id !== null && k !== id) {
+      let off = id === null && !e.v.tunel ? 2 : 0;
+      if (id !== null && id !== undefined && k !== id) {
         const S = e.v.S;
-        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; off = dx * dx + dz * dz < 400 && q.y - y > -2.6 && q.y - y < 5.2; }
+        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; if (dx * dx + dz * dz < 400 && q.y - y > -2.6 && q.y - y < 5.2) off = 1; }
       }
-      if (off === !!e.off) continue;
+      if (off === e.off) continue;
       e.off = off;
       e.c.setEnabled(!off);
-      for (const l of e.b.values()) for (const c of l) c.setEnabled(!off);
+      for (const l of e.b.values()) for (const c of l) c.setEnabled(!off || (off === 2 && c.columna));
     }
+    // recién sube a una vía que en ese punto ya va un poco más alta que él: queda encima y no debajo de la calzada
+    const v = this.yVia;
+    if (id !== null && id !== undefined && v !== null && v !== undefined && v - y > (id === this.idAnt ? 0.5 : 0.12) && v - y < 1.6) {
+      this.b.setTranslation({ x, y: v + 0.03, z }, true);
+      this.leer();
+    }
+    this.idAnt = id;
   }
 
   destruir() { this.w.free(); this.w = null; }
@@ -186,7 +196,7 @@ export class FisicaCarro {
         const n = v.S.length, p = new Float32Array(n * 6), t = new Uint32Array((n - 1) * 6);
         v.S.forEach((q, i) => p.set([q.x - q.tz * v.hw, q.y, q.z + q.tx * v.hw, q.x + q.tz * v.hw, q.y, q.z - q.tx * v.hw], i * 6));
         for (let i = 0; i < n - 1; i++) { const a = i * 2; t.set([a, a + 2, a + 1, a + 1, a + 2, a + 3], i * 6); }
-        e = { c: w.createCollider(R.ColliderDesc.trimesh(p, t).setFriction(0.5).setCollisionGroups(gr(g, CARRO)), this.fijos), v, b: new Map() };
+        e = { c: w.createCollider(R.ColliderDesc.trimesh(p, t).setFriction(0.5).setCollisionGroups(gr(g, CARRO)), this.fijos), v, b: new Map(), off: 0 };
         this.vias.set(v.id, e);
       }
       for (let i = 0; i < v.S.length - 1; i++) {
@@ -202,8 +212,8 @@ export class FisicaCarro {
           const up = v.tunel ? 5.5 : 1.0, dn = v.tunel ? 0.5 : Math.min(A.alto, B.alto) < 2 ? Math.max(A.alto, B.alto) + 0.3 : 1.1;
           l.push(this.caja(L / 2 + 0.06, (up + dn) / 2, 0.22, (ax + bx) / 2, (A.y + B.y) / 2 + (up - dn) / 2, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax), Math.atan2(B.y - A.y, L), g));
         }
-        if (A.col && !(this.env.estorba && this.env.estorba(A, v.id))) l.push(this.caja(0.8, A.alto / 2, v.w * 0.275, A.x, A.y - A.alto / 2 - 1, A.z, Math.atan2(-A.tz, A.tx), 0, MURO));
-        if (e.off) for (const c of l) c.setEnabled(false);
+        if (A.col && !(this.env.estorba && this.env.estorba(A, v.id))) { const c = this.caja(0.8, A.alto / 2, v.w * 0.275, A.x, A.y - A.alto / 2 - 1, A.z, Math.atan2(-A.tz, A.tx), 0, MURO); c.columna = true; l.push(c); }
+        if (e.off) for (const c of l) c.setEnabled(e.off === 2 && !!c.columna);
         e.b.set(i, l);
       }
     }
