@@ -28,7 +28,7 @@ await page.addInitScript(() => {
   window.__virt = false; window.__t = 0;
   window.requestAnimationFrame = (f) => (window.__virt ? cola.push(f) : raf((t) => (window.__virt ? cola.push(f) : f(t))));
   window.__tick = (ms = 1000 / 60) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
-  window.__quieto = async () => { window.__virt = true; await new Promise((r) => setTimeout(r, 300)); window.__t = performance.now(); };
+  window.__quieto = async () => { window.__virt = true; for (let i = 0; i < 100 && (i < 3 || !cola.length); i++) await new Promise((r) => setTimeout(r, 100)); window.__t = performance.now(); };
 });
 await page.goto(base + '?en=53,-565&hora=10' + (hoy ? '&fisica=hoy' : ''), { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
@@ -149,7 +149,7 @@ if (parte === 'hoy') {
       window.__r = r;
       v.fuel = 1; g.police.level = 0; g.police.heat = 0;
       const s = await window.__corre(200, () => window.__r.d < 12 || !g.player.vehicle);
-      return { s, len: r.len, d: window.__r.d, avance: window.__r.i / P.length, dentro: !!g.player.vehicle, dano: +(window.__s.golpe + v.damage).toFixed(2), muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s, duros: window.__s.duros.splice(0).sort((a, b) => b[0] - a[0]).slice(0, 6) };
+      return { s, len: r.len, d: window.__r.d, avance: window.__r.i / window.__r.P.length, dentro: !!g.player.vehicle, dano: +(window.__s.golpe + v.damage).toFixed(2), muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s, duros: window.__s.duros.splice(0).sort((a, b) => b[0] - a[0]).slice(0, 6) };
     }, [m, i]);
     if (i % 2 === 0) await foto(`${parte}${hoy ? '-hoy' : ''}-${i + 1}.jpg`);
     total += r.s || 0; metros += r.len || 0; res.medidas[i + 1] = r;
@@ -171,18 +171,41 @@ if (parte === 'hoy') {
         const h = Math.atan2(S[1].z - S[0].z, S[1].x - S[0].x), id = tipo === 'propio' ? tipo : window.__tipo(tipo);
         const v = tipo === 'propio' ? g.ownCar : window.__nuevo(id, S[0].x, S[0].z, h); window.__sube(v); window.__solo(); g.damage.repair(v); v.fuel = 1; window.__r = null; window.__piloto(); window.__pon(v, S[0].x, S[0].z, h);
         await window.__corre(0.7);
-        window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 };
+        window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
         let hz = 0, dy = 0, en = 0, m = 0; const seg = 12 + (p.sB - p.sA) / (tipo === 'bus_p0' || tipo === 'rig_p0' ? 5 : 7);
-        const s = await window.__corre(seg, (v) => { if (window.__r.d < 7) return true; m++; if (v.el === p) { en++; const q = v.elQ; if (q) dy = Math.max(dy, Math.abs(v.y - el.yAt(p, q.s, v.pos.x, v.pos.z))); } hz = Math.max(hz, v.absSpeed); return false; });
-        const S0 = window.__s, o = { i, n: p.n, id, dir, L: p.sB - p.sA, s, seg, d: window.__r.d, en: en / Math.max(1, m), dy, v: hz * 3.6, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, x: v.pos.x, z: v.pos.z, dano: v.damage };
+        let fuera = null; const s = await window.__corre(seg, (v) => { if (!v) { fuera = [g.police.level, g.fight && !!g.fight.active]; return true; } if (window.__r.d < 7) return true; m++; if (v.el === p) { en++; const q = v.elQ; if (q) dy = Math.max(dy, Math.abs(v.y - el.yAt(p, q.s, v.pos.x, v.pos.z))); } hz = Math.max(hz, v.absSpeed); return false; });
+        const S0 = window.__s, o = { i, n: p.n, id, dir, L: p.sB - p.sA, s, seg, d: window.__r.d, en: en / Math.max(1, m), dy, v: hz * 3.6, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, fuera, duros: S0.duros.slice(0, 4), x: v.pos.x, z: v.pos.z, dano: v.damage };
         if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
         return o;
       }, [i, dir, tipo]);
-      const ok = r.d < 7 && !r.vuelco && !r.fuerte && r.dy < 0.8; cuenta[ok] = (cuenta[ok] || 0) + 1;
+      const ok = r.d < 7 && !r.fuera && !r.vuelco && !r.fuerte && r.dy < 0.8; cuenta[ok] = (cuenta[ok] || 0) + 1;
       if (!ok || i < 5) check(`vía ${i}`, ok, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
     }
   }
   console.log('=== vías', JSON.stringify(cuenta));
+} else if (parte === 'golpes') {
+  // el mismo choque con los dos manejos (con «hoy» al final, el de antes): cuánto daña y cuánto mueve
+  await E(() => window.__quieto()); await E(() => { window.__gye.police.crime = () => {}; });
+  const T = [];
+  for (const tipo of ['propio', 'bus_p0', 'moto_']) for (const contra of ['parado', 'de frente', 'por atrás', 'costado', 'pared']) for (const kmh of [15, 30, 50, 80]) T.push([tipo, contra, kmh]);
+  for (const [tipo, contra, kmh] of T) {
+    const r = await E(async ([tipo, contra, kmh, h]) => {
+      const g = window.__gye, V = kmh / 3.6; if (contra === 'pared') h += Math.PI / 2;
+      const fx = Math.cos(h), fz = Math.sin(h), v = tipo === 'propio' ? g.ownCar : window.__nuevo(window.__tipo(tipo), 53, -565, h);
+      window.__sube(v); window.__solo(); g.damage.repair(v); window.__pon(v, 53, -565, h); window.__p.piloto = null; window.__p.t = 0; await window.__corre(0.6);
+      let o = null, vo = 0, ho = h; const L = v.t.L / 2 + 2.6;
+      if (contra !== 'pared') { ho = contra === 'de frente' ? h + Math.PI : contra === 'costado' ? h + Math.PI / 2 : h; vo = contra === 'de frente' ? 8 : contra === 'por atrás' ? V * 0.5 : 0; const D = contra === 'por atrás' ? L + 2 : contra === 'de frente' ? L + 7 : L + 3; o = window.__nuevo('sedan', v.pos.x + fx * D, v.pos.z + fz * D, ho); }
+      v.vel.x = fx * V; v.vel.z = fz * V; let imp = 0, n = 0, sum = 0, ant = V, a = 0, v1 = 0, t1 = 0;
+      const x0 = o && o.pos.x, z0 = o && o.pos.z;
+      window.__p.piloto = (v) => { if (v.impact > 1) { n++; sum += v.impact; if (v.impact > imp) imp = v.impact; } else if (!n) ant = v.absSpeed; if (o && !n) { o.vel.x = Math.cos(ho) * vo; o.vel.z = Math.sin(ho) * vo; } return { t: !n ? Math.max(0, Math.min(1, V - v.absSpeed + 0.2)) : 0, s: 0, b: false }; };
+      await window.__corre(contra === 'pared' ? 14 : 4, () => { if (n && !t1) t1 = 1; if (t1 && t1++ === 12) v1 = v.speed; return t1 > 100; });
+      window.__p.piloto = null;
+      const z = { a: ant * 3.6, imp, n, dano: v.damage, otro: o ? o.damage : null, v1: v1 * 3.6, movio: o ? Math.hypot(o.pos.x - x0, o.pos.z - z0) : null };
+      if (o) g.traffic.removeVehicle(o); if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); } return z;
+    }, [tipo, contra, kmh, H0]);
+    res.medidas[`${tipo} ${contra} ${kmh}`] = r;
+    check(`${tipo} ${contra} ${kmh}`, r.n > 0 && r.dano < 1, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(3) : x)));
+  }
 } else if (parte === 'trabajos') {
   // taxi, ambulancia y bomberos completos: el piloto maneja por las calles, para donde toca y cobra
   await E(() => window.__quieto());
@@ -194,14 +217,14 @@ if (parte === 'hoy') {
       const v = window.__nuevo(id, 53, -565, h); if (k === 'amb') v.amb = true; if (k === 'fire') v.fire = true; window.__sube(v); window.__pon(v, 53, -565, h); window.__r = null; window.__piloto(); await window.__corre(1);
       const m0 = g.wallet.money, pasos = []; if (!J.data) await window.__corre(20, () => !!J.data);
       J.toggle(); if (!J.shift) return { id, turno: false };
-      let clave = '', s = 0;
+      let clave = '', s = 0, tarde = 0; // el piloto va lento: se le da más tiempo y se cuenta
       while (J.done < 1 && s < 420 && J.shift && J.job) {
         const j = J.job, c = j.stage + Math.round(j.tx) + ',' + Math.round(j.tz);
         if (c !== clave) { clave = c; if (j.stage !== 'spray') { window.__r = window.__trazo(v, j.tx, j.tz); if (!window.__r) return { id, sinRuta: true }; window.__r.meta = [j.tx, j.tz, k === 'fire' ? 24 : j.stage === 'pickup' ? 7 : (j.reach || 25) - 4]; } pasos.push(`${j.stage}@${s.toFixed(0)}s`); }
-        v.fuel = 1; g.police.level = 0; g.police.heat = 0;
+        if (j.left < 20) { j.left += 60; tarde++; } v.fuel = 1; g.police.level = 0; g.police.heat = 0;
         s += await window.__corre(1);
       }
-      const S = window.__s, o = { id, pasos: pasos.join(' '), s, hechos: J.done, gano: g.wallet.money - m0, choques: S.choques, fuerte: S.fuerte, arreglos: S.arreglos, atasco: S.atasco, d: J.job && Math.hypot(J.job.tx - v.pos.x, J.job.tz - v.pos.z), queda: J.job && J.job.left };
+      const S = window.__s, o = { id, pasos: pasos.join(' '), tarde, s, hechos: J.done, gano: g.wallet.money - m0, choques: S.choques, fuerte: S.fuerte, arreglos: S.arreglos, atasco: S.atasco, duros: S.duros.sort((a, b) => b[0] - a[0]).slice(0, 5), d: J.job && Math.hypot(J.job.tx - v.pos.x, J.job.tz - v.pos.z), queda: J.job && J.job.left };
       return o;
     }, [tipo, k, H0]);
     await foto(`trabajo-${k}${hoy ? '-hoy' : ''}.jpg`);

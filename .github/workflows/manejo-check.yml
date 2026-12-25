@@ -98,6 +98,8 @@ jobs:
           - { n: ruta-bus-hoy, c: "manejo ruta-bus_p0 hoy" }
           - { n: ruta-metro, c: "manejo ruta-metro_p0" }
           - { n: ruta-metro-hoy, c: "manejo ruta-metro_p0 hoy" }
+          - { n: golpes, c: "manejo golpes" }
+          - { n: golpes-hoy, c: "manejo golpes hoy" }
           - { n: vias-0, c: "manejo vias-0" }
           - { n: vias-1, c: "manejo vias-1" }
           - { n: vias-2, c: "manejo vias-2" }
