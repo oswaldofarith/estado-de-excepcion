@@ -108,11 +108,24 @@ def proyectar(o, sharp=3.0):
     dist, (iy, ix) = nd.distance_transform_edt(~nd.binary_erosion(mask, iterations=3), return_indices=True)
     img = albedo(ref[iy, ix], mask)
     img = np.nan_to_num(img)          # fuera de la figura, el color del borde más cercano
+    # lejos de la figura, el relleno se difumina (las rayas del relleno pesan mucho en JPEG y nadie las ve)
+    far = dist > 6
+    blur = np.stack([nd.gaussian_filter(img[:, :, c], 12) for c in range(3)], 2)
+    img = np.where(far[:, :, None], blur, img)
     top, bot = V[:, 1].max(), V[:, 1].min()
     N = vnormals(V, T)
     V = V.copy(); V[:, 1] = warp_y(V[:, 1])
     head = (V0[:, 1] > 1.62) & (np.abs(V0[:, 2]) < 0.16)
-    hand = (K == 0) & ~head
+    neck = (K == 0) & head & (V0[:, 1] < 1.66) & (V0[:, 0] > -0.02)   # garganta: la hoja pinta ahí el cuello de la camisa
+    # el cuello de la camisa y el oro (cadena, reloj, pulsera) se quedan con su color: en la hoja no calzan al
+    # centímetro y salían rayas de piel y de cuello
+    shirt_collar = (K == 1) & (V0[:, 1] > 1.57)
+    arms = sum((o['I'] == IDX[k + s_]) * o['W'] for k in ('arm', 'fore', 'hand', 'fing', 'thumb') for s_ in 'LR').sum(1)
+    legs = sum((o['I'] == IDX[k + s_]) * o['W'] for k in ('thigh', 'shin', 'foot', 'toe') for s_ in 'LR').sum(1)
+    # piel sin proyectar: manos (y cualquier piel de brazos o piernas), garganta y cuello de la camisa; el pecho
+    # que deja ver la camisa abierta sí toma la hoja (vello y cadena dibujados)
+    gold_band = (K == 8) & (arms > 0.3)           # reloj y pulsera
+    hand = ((K == 0) & ~head & ((arms > 0.3) | (legs > 0.3))) | neck | shirt_collar | gold_band
     collar = (K == 1) & (V0[:, 1] > 1.52)
     dirs = {'front': np.array([1., 0, 0]), 'back': np.array([-1., 0, 0]), 'side': np.array([0, 0, 1.]), 'sideL': np.array([0, 0, -1.])}
     UV = {}; W = {}; A_ = {}; Hh, Ww = mask.shape
@@ -157,6 +170,9 @@ def proyectar(o, sharp=3.0):
     tot = w3.sum(1)
     wn = w3 / np.maximum(tot, 1e-9)[:, None]
     a = np.clip(sum(A_.values()) / 0.002, 0, 1)
+    # en la cabeza, lo que mira arriba o abajo (coronilla, bajo la mandíbula) no lo ve ninguna vista: queda la
+    # textura propia de la cabeza
+    a *= np.where(head, 1 - np.clip((np.abs(N[:, 1]) - 0.6) / 0.3, 0, 1), 1)
     # color de piel de la hoja (para las manos, que no se proyectan): la piel del frente
     fu = UV['front']; vc = np.clip(fu[:, 1].astype(int), 0, Hh - 1); uc = np.clip(fu[:, 0].astype(int), 0, Ww - 1)
     px = ref[vc, uc]; hs = head & skin_px(px) & (W['front'] > 0.3)

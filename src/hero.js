@@ -120,6 +120,7 @@ varying vec4 vPw;
 uniform sampler2D heroTex;
 uniform sampler2D sheetTex;
 uniform float sheetOn;
+float gSa = 0.0;
 float hN(vec3 p) {
   vec3 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -178,6 +179,7 @@ const CLOTH_APPLY = /* glsl */ `
   }
   // el arte de la hoja manda donde se proyecta: trae su propio cuero, costuras, estampado y gastado
   float sa = vPw.w * sheetOn;
+  gSa = sa;
   if (sa > 0.001) {
     vec3 w = vPw.xyz / max(vPw.x + vPw.y + vPw.z, 1e-4);
     vec3 sc = texture2D(sheetTex, vPuvA.xy).rgb * w.x + texture2D(sheetTex, vPuvA.zw).rgb * w.y + texture2D(sheetTex, vPuvB).rgb * w.z;
@@ -190,6 +192,9 @@ const CLOTH_APPLY = /* glsl */ `
 // brillo de borde: el cuero y el oro reflejan algo de luz al mirarlos de canto
 const SHEEN_APPLY = /* glsl */ `
 {
+  // el arte de la hoja ya trae sus sombras dibujadas: con la luz del juego encima quedaba la mitad de claro que
+  // la hoja; se aclara en proporción a la luz que recibe (de noche sigue oscuro)
+  outgoingLight *= 1.0 + 0.9 * gSa;
   float fr = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.5);
   if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += vec3(0.1, 0.1, 0.11) * fr + vec3(0.012);
   else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr;
@@ -203,7 +208,7 @@ const SHEEN_APPLY = /* glsl */ `
   }
   #endif
   // luz de relleno en la piel y la cara (como la luz de personaje de los juegos): la cara no queda negra a contraluz
-  if (vCloth < 0.5 || vHUv.x >= 0.0) outgoingLight += diffuseColor.rgb * 0.22;
+  if (vCloth < 0.5 || vHUv.x >= 0.0) outgoingLight += diffuseColor.rgb * 0.22 * (1.0 - gSa);
 }
 `;
 const matHero = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -217,7 +222,7 @@ matHero.onBeforeCompile = (sh) => {
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-4';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-5';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
