@@ -77,7 +77,7 @@ def build(cache, preview=None):
     off, loc, _ = bind(J)
     idx, w, acc = map_weights(W, len(V))
     # pose de armado: brazos colgando (cuaterniones duales, para que el hombro no se aplaste)
-    Rk, Pk = bake_pose(J, off, loc, 0.18, 0.93)
+    Rk, Pk = bake_pose(J, off, loc, 0.07, 1.1)  # hombros rectos y anchos, como la hoja
     V = skin_dq(V, idx, w, fk(off, loc), (Rk, Pk))
     # esqueleto en esa pose: posiciones y giros locales
     nb = len(NAMES)

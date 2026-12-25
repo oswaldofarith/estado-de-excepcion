@@ -67,12 +67,19 @@ def main():
     Pk = o['d']['Pk']
     n0 = len(o['T'])
     o = decimate_closed(o)
+    # el arte de la hoja proyectado (antes de escalar: la proyección trabaja en el marco de assemble)
+    from proyecta import proyectar
+    pj = proyectar(o)
+    pw = np.round(np.concatenate([pj['w'], pj['a'][:, None]], 1) * 255).astype(np.uint8)
     V = o['V'].copy(); T = o['T']
     bot = V[:, 1].min(); top = V[:, 1].max()
     s = HEIGHT / (top - bot)
     V[:, 1] -= bot; V *= s
     J = np.array(Pk, float); J[:, 1] -= bot; J *= s
     N = vnormals(V, T)
+    from proyecta import fit_uv
+    Va = pj['Va'].copy(); Va[:, 1] -= bot; Va *= s
+    pfit = fit_uv(Va, pj['uv'])
     # la cabeza con textura: UV en la textura de la cabeza; el resto -1 (sin textura)
     UV = o['UV']; head = (o['P'] == 1)
     uvq = np.full((len(V), 2), 65535, np.uint16)
@@ -91,6 +98,10 @@ def main():
     # mezcla dos clases salen dientes de sierra (ruedo, puños, pulsera, cuello). Cada triángulo toma una sola
     # clase (la más común de la malla entre las suyas) y se duplican los vértices del borde.
     Cf = o['C'].copy()
+    # manos (sin proyección): el tono de piel de la hoja
+    if pj['skin'] is not None:
+        hand = (o['K'] == 0) & (pj['a'] < 0.5) & ~head
+        Cf[hand] = pj['skin']
     cnt = np.bincount(K, minlength=16)
     tk = K[T]; mixed = ~((tk[:, 0] == tk[:, 1]) & (tk[:, 1] == tk[:, 2]))
     pick = np.take_along_axis(tk, np.argmax(cnt[tk], 1)[:, None], 1)[:, 0]
@@ -108,6 +119,7 @@ def main():
     if extra:
         ev = np.array([e[0] for e in extra]); ek = np.array([e[1] for e in extra]); es = np.array([e[2] for e in extra])
         V = np.concatenate([V, V[ev]]); N = np.concatenate([N, N[ev]]); uvq = np.concatenate([uvq, uvq[ev]])
+        pw = np.concatenate([pw, pw[ev]])
         I = np.concatenate([I, I[ev]]); Wq = np.concatenate([Wq, Wq[ev]]); K = np.concatenate([K, ek])
         Cf = np.concatenate([Cf, Cf[es]])
     print('bordes de tela:', int(mixed.sum()), 'triángulos,', len(extra), 'vértices duplicados')
@@ -116,6 +128,9 @@ def main():
     tex = Image.fromarray((np.clip(o['tex'], 0, 1) * 255).astype(np.uint8))
     buf = io.BytesIO(); tex.save(buf, 'JPEG', quality=85, optimize=True)
     texuri = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+    at = Image.fromarray((np.clip(pj['atlas'], 0, 1) * 255).astype(np.uint8))
+    buf2 = io.BytesIO(); at.save(buf2, 'JPEG', quality=84, optimize=True)
+    ptexuri = 'data:image/jpeg;base64,' + base64.b64encode(buf2.getvalue()).decode()
     PQ = 16000
     assert np.abs(V).max() * PQ < 32767
     bones = [[nm, int(pa), *[round(float(x), 4) for x in J[i]]] for i, (nm, pa) in enumerate(zip(NAMES, PARENT))]
@@ -126,14 +141,16 @@ def main():
     toe = [round(float(V[bm, 0].max() - fz[0]) + 0.006, 3), round(float(-fz[1]), 3), 0]
     data = dict(n=int(len(V)), pq=PQ, pos=b64(np.round(V * PQ).astype(np.int16)), nrm=b64(np.round(N * 127).astype(np.int8)),
                 col=b64(C), uv=b64(uvq), si=b64(I), sw=b64(Wq.astype(np.uint8)), cloth=b64(K.astype(np.uint8)),
-                idx=b64(T.astype(np.uint16)), bones=bones, sole=[heel, toe], tex=texuri)
+                idx=b64(T.astype(np.uint16)), bones=bones, sole=[heel, toe], tex=texuri,
+                pw=b64(pw), ptex=ptexuri, pfit=pfit, pclamp=pj['clamp'],
+                pose=dict(arm=0.36, leg=0.085, warp=[[round((a - bot) * s, 4), round((b_ - bot) * s, 4)] for a, b_ in pj['warp']]))
     assert len(V) < 65536
     js = ('// Malla del protagonista, generada por pipeline/human/export.py desde la base humana de MakeHuman (CC0).\n'
           '// No editar a mano: se regenera con `python3 export.py` en pipeline/human (ver su README).\n'
           'export const HERO_BODY = ' + json.dumps(data, separators=(',', ':')) + ';\n')
     open(OUT, 'w').write(js)
     print('triángulos', n0, '->', len(T), 'vértices', len(V), 'escala', round(s, 4), 'suela', heel, toe,
-          'archivo', len(js) // 1024, 'KB', 'textura', len(buf.getvalue()) // 1024, 'KB')
+          'archivo', len(js) // 1024, 'KB', 'textura', len(buf.getvalue()) // 1024, 'KB', 'hoja', len(buf2.getvalue()) // 1024, 'KB', at.size)
 
 
 if __name__ == '__main__':

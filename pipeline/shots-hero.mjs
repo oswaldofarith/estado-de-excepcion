@@ -163,6 +163,64 @@ async function escala(page, size) {
   await close(page, `${out}/${size}-escala-vendedor-arriba.png`, 0.15, 6.5);
 }
 
+// Las vistas de la hoja con las luces del juego: fondo liso (se esconde todo menos el protagonista y las luces),
+// cuerpo entero a la escala de la hoja, en la pose de la hoja (brazos y piernas un poco abiertos), de frente,
+// tres cuartos, lado y espalda. Y una toma baja por encima del hombro, en la calle.
+async function hojaVistas(page, size) {
+  for (const [name, angle] of [['frente', 0], ['tres-cuartos', -Math.PI / 4], ['lado', -Math.PI / 2], ['espalda', Math.PI]]) {
+    const url = await page.evaluate(([angle]) => {
+      const THREE = window.__gye.THREE;
+      const g = window.__gye, p = g.player, u = p.mesh.userData, sk = u.mesh;
+      const mine = new Set(); p.mesh.traverse((o) => mine.add(o));
+      const hidden = [];
+      g.scene.traverse((o) => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && !mine.has(o) && o.visible) { o.visible = false; hidden.push(o); } });
+      const bg = g.scene.background, fog = g.scene.fog;
+      g.scene.background = new THREE.Color(0xd0d2d6); g.scene.fog = null;
+      // pose de la hoja: girar brazos y muslos en el eje adelante del cuerpo
+      const saved = [];
+      const fwd = new THREE.Vector3(1, 0, 0).transformDirection(sk.matrixWorld);
+      const rot = (bn, a) => {
+        const b = u.bones.find((q) => q.name === bn); if (!b) return;
+        saved.push([b, b.quaternion.clone()]);
+        const inv = new THREE.Quaternion(); b.parent.getWorldQuaternion(inv); inv.invert();
+        const ax = fwd.clone().applyQuaternion(inv).normalize();
+        b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, a));
+      };
+      rot('armL', 0.36); rot('armR', -0.36); rot('thighL', 0.085); rot('thighR', -0.085);
+      p.mesh.updateMatrixWorld(true);
+      const c = g.renderer.domElement;
+      const cam = g.camera.clone();
+      const hs = p.mesh.scale.y, H = 1.95 * hs;
+      // la figura ocupa el 78 % del alto, como en la hoja; cámara lejana y estrecha (casi sin perspectiva)
+      cam.fov = 8; cam.near = 1; cam.far = 200;
+      cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
+      const dist = (H / 0.78) / 2 / Math.tan((cam.fov / 2) * Math.PI / 180);
+      const a = p.heading + angle, y = p.mesh.position.y + H / 2;
+      cam.position.set(p.pos.x + Math.cos(a) * dist, y, p.pos.z + Math.sin(a) * dist);
+      cam.up.set(0, 1, 0); cam.lookAt(p.pos.x, y, p.pos.z);
+      g.renderer.render(g.scene, cam);
+      const data = c.toDataURL('image/png');
+      for (const [b, q] of saved) b.quaternion.copy(q);
+      for (const o of hidden) o.visible = true;
+      g.scene.background = bg; g.scene.fog = fog;
+      return data;
+    }, [angle]);
+    fs.writeFileSync(`${out}/${size}-hoja-${name}.png`, Buffer.from(url.split(',')[1], 'base64'));
+  }
+  // toma baja por encima del hombro derecho, mirando hacia adelante
+  const url = await page.evaluate(() => {
+    const g = window.__gye, p = g.player, cam = g.camera.clone(), c = g.renderer.domElement;
+    const hs = p.mesh.scale.y, h = p.heading, y = p.mesh.position.y;
+    cam.fov = 50; cam.near = 0.2; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
+    const fx = Math.cos(h), fz = Math.sin(h), rx = -fz, rz = fx;
+    cam.position.set(p.pos.x - fx * 1.5 + rx * 0.55, y + 1.55 * hs, p.pos.z - fz * 1.5 + rz * 0.55);
+    cam.up.set(0, 1, 0); cam.lookAt(p.pos.x + fx * 6 + rx * 0.2, y + 1.3 * hs, p.pos.z + fz * 6 + rz * 0.2);
+    g.renderer.render(g.scene, cam);
+    return c.toDataURL('image/png');
+  });
+  fs.writeFileSync(`${out}/${size}-tras-hombro.png`, Buffer.from(url.split(',')[1], 'base64'));
+}
+
 async function play(size, viewport, phone) {
   const ctx = await browser.newContext(phone ? { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport });
   const page = await ctx.newPage();
@@ -176,6 +234,7 @@ async function play(size, viewport, phone) {
   let st = await state(page);
   check(size, 'el personaje es el modelo nuevo (malla con esqueleto)', st.hero && st.skinned && st.vis && !st.inCar);
   await shot(page, `${out}/${size}-juego-quieto.png`);
+  try { await hojaVistas(page, size); } catch (e) { console.log('sin vistas de la hoja', String(e).split('\n')[0]); }
   await close(page, `${out}/${size}-quieto-frente.png`, 0.5);
   await close(page, `${out}/${size}-quieto-lado.png`, Math.PI / 2);
   await close(page, `${out}/${size}-tela-cerca.png`, 0.35, 2.6); // la tela, el pelo y la barba de cerca

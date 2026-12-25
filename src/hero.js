@@ -42,6 +42,47 @@ function buildGeometry() {
   // qué tela es cada vértice: 0 piel, 1 camisa, 2 jean, 3 pelo, 4 barba, 5 cuero café (botas, correa),
   // 6 cuero de la chaqueta, 7 tejido de punto, 8-9 metal (oro, cierre, hebilla), 10 ojos
   geo.setAttribute('cloth', new THREE.Float32BufferAttribute(Float32Array.from(new Uint8Array(b64(D.cloth))), 1));
+  // el arte de la hoja proyectado: coordenada en el atlas para la vista de frente, la de espalda y la de lado,
+  // y cuánto pesa cada una (el cuarto canal: cuánto manda la hoja sobre el color liso)
+  if (D.pw) {
+    // la pose de la hoja (brazos y piernas un poco abiertos) con los mismos huesos y pesos de la piel; en esa pose
+    // la coordenada del atlas es lineal en la posición
+    const si = new Uint8Array(b64(D.si)), sw = new Uint8Array(b64(D.sw));
+    const chains = [];
+    for (const [s, sg] of [['L', 1], ['R', -1]]) {
+      chains.push([B['arm' + s], sg * D.pose.arm, ['arm', 'fore', 'hand', 'fing', 'thumb'].map((k) => B[k + s])]);
+      chains.push([B['thigh' + s], sg * D.pose.leg, ['thigh', 'shin', 'foot', 'toe'].map((k) => B[k + s])]);
+    }
+    const PU = new Float32Array(n * 6);
+    for (let i = 0; i < n; i++) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+      let ay = y, az = z;
+      for (const [root, a, bs] of chains) {
+        let w = 0;
+        for (let k = 0; k < 4; k++) if (bs.includes(si[i * 4 + k])) w += sw[i * 4 + k] / 255;
+        if (w === 0) continue;
+        const J = BONES[root], dy = y - J[3], dz = z - J[4], c = Math.cos(a), s = Math.sin(a);
+        ay += w * (c * dy - s * dz + J[3] - y); az += w * (s * dy + c * dz + J[4] - z);
+      }
+      // la cara de la hoja va un poco más arriba que la de la malla: la altura de la cabeza se corre por tramos
+      const wp = D.pose.warp;
+      if (wp && ay > wp[0][0]) {
+        let k = 1;
+        while (k < wp.length - 1 && ay > wp[k][0]) k++;
+        const t = Math.min(1, (ay - wp[k - 1][0]) / (wp[k][0] - wp[k - 1][0]));
+        ay = wp[k - 1][1] + t * (wp[k][1] - wp[k - 1][1]);
+      }
+      for (let j = 0; j < 3; j++) {
+        const [fu, fv] = D.pfit[j], [lo, hi] = D.pclamp[j];
+        const u = fu[0] + fu[1] * x + fu[2] * ay + fu[3] * az, v = fv[0] + fv[1] * x + fv[2] * ay + fv[3] * az;
+        PU[i * 6 + j * 2] = Math.min(hi, Math.max(lo, u)); PU[i * 6 + j * 2 + 1] = Math.min(0.999, Math.max(0.001, v));
+      }
+    }
+    const ib = new THREE.InterleavedBuffer(PU, 6);
+    geo.setAttribute('puvA', new THREE.InterleavedBufferAttribute(ib, 4, 0));
+    geo.setAttribute('puvB', new THREE.InterleavedBufferAttribute(ib, 2, 4));
+    geo.setAttribute('pw', new THREE.Uint8BufferAttribute(new Uint8Array(b64(D.pw)), 4, true));
+  }
   geo.setIndex(new THREE.Uint16BufferAttribute(new Uint16Array(b64(D.idx)), 1));
   geo.computeBoundingSphere();
   return geo;
@@ -55,6 +96,15 @@ if (typeof Image !== 'undefined') {
   im.onload = () => { heroTex.image = im; heroTex.needsUpdate = true; };
   im.src = HERO_BODY.tex;
 }
+// el atlas de la hoja (frente, espalda y lado del arte del protagonista)
+const sheetTex = new THREE.Texture();
+sheetTex.colorSpace = THREE.SRGBColorSpace;
+sheetTex.anisotropy = 4;
+if (typeof Image !== 'undefined' && HERO_BODY.ptex) {
+  const im = new Image();
+  im.onload = () => { sheetTex.image = im; sheetTex.needsUpdate = true; };
+  im.src = HERO_BODY.ptex;
+}
 
 // Textura de la ropa y el pelo, hecha en el sombreador sobre la posición de reposo de cada vértice (así se
 // queda pegada a la tela al moverse): lino con hebras y las alforzas de la guayabera, sarga del pantalón,
@@ -63,7 +113,12 @@ const CLOTH_GLSL = /* glsl */ `
 varying vec3 vRest;
 flat varying float vCloth;
 varying vec2 vHUv;
+varying vec4 vPuvA;
+varying vec2 vPuvB;
+varying vec4 vPw;
 uniform sampler2D heroTex;
+uniform sampler2D sheetTex;
+uniform float sheetOn;
 float hN(vec3 p) {
   vec3 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -120,6 +175,14 @@ const CLOTH_APPLY = /* glsl */ `
     // piel: apenas más rosada en mejillas y nudillos, sin manchas
     m += (hN(p * 6.0) - 0.5) * 0.05;
   }
+  // el arte de la hoja manda donde se proyecta: trae su propio cuero, costuras, estampado y gastado
+  float sa = vPw.w * sheetOn;
+  if (sa > 0.001) {
+    vec3 w = vPw.xyz / max(vPw.x + vPw.y + vPw.z, 1e-4);
+    vec3 sc = texture2D(sheetTex, vPuvA.xy).rgb * w.x + texture2D(sheetTex, vPuvA.zw).rgb * w.y + texture2D(sheetTex, vPuvB).rgb * w.z;
+    m = mix(m, 1.0, sa);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * sc, sa);
+  }
   diffuseColor.rgb *= m;
 }
 `;
@@ -145,12 +208,15 @@ const SHEEN_APPLY = /* glsl */ `
 const matHero = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 matHero.onBeforeCompile = (sh) => {
   sh.uniforms.heroTex = { value: heroTex };
-  sh.vertexShader = 'attribute float cloth;\nattribute vec2 huv;\nvarying vec3 vRest;\nflat varying float vCloth;\nvarying vec2 vHUv;\n' +
-    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;\nvCloth = cloth;\nvHUv = huv;');
+  sh.uniforms.sheetTex = { value: sheetTex };
+  sh.uniforms.sheetOn = { value: HERO_BODY.pw ? 1 : 0 };
+  sh.vertexShader = 'attribute float cloth;\nattribute vec2 huv;\nattribute vec4 puvA;\nattribute vec2 puvB;\nattribute vec4 pw;\n' +
+    'varying vec3 vRest;\nflat varying float vCloth;\nvarying vec2 vHUv;\nvarying vec4 vPuvA;\nvarying vec2 vPuvB;\nvarying vec4 vPw;\n' +
+    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;\nvCloth = cloth;\nvHUv = huv;\nvPuvA = puvA;\nvPuvB = puvB;\nvPw = pw;');
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-3';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-4';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {

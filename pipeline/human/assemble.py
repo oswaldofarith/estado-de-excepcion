@@ -156,7 +156,7 @@ def shell_jacket(d, Pk, WAIST, n):
     from build import smooth_pos
     V = d['V']; Tb = d['Tb']; is_arm = d['is_arm']; torso = d['torso']
     Jn = Pk[IDX['neck']]; Jc = Pk[IDX['chest']]
-    ybot = WAIST - 0.055
+    ybot = WAIST - 0.08
     gap = lambda y: 0.055 + 0.035 * smoothstep(1.35, WAIST, y)
     neck_y = lambda P: Jn[1] + 0.012 - 0.03 * smoothstep(0.0, 0.08, P[:, 0] - Jn[0])
     def along(P, s_):
@@ -226,6 +226,7 @@ def shell_jacket(d, Pk, WAIST, n):
     VJ[lo, 1] = ybot
     VJ[hi, 1] = neck_y(VJ[hi])
     VJ[oo, 2] = np.sign(VJ[oo, 2] + 1e-9) * gap(VJ[oo, 1])
+    VJ = fit_hoja(VJ, used, is_arm, Pk, ybot, gap, V, d['idx'], d['w'])
     # ruedo y puños de punto, un poco ceñidos
     rib_h = used[~is_arm[used] & (VJ[used, 1] < ybot + 0.05)]
     cxz = np.array([VJ[used, 0].mean(), VJ[used, 2].mean()])
@@ -272,6 +273,107 @@ def shell_jacket(d, Pk, WAIST, n):
     parts.append((Vn, np.array(Tn), Cn, Kn, In, Wn))
     shell_jacket.used = used
     return parts, ybot
+
+def perfil_hoja():
+    import json, os
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hoja_perfil.json')
+    return json.load(open(p))
+
+def fit_hoja(VJ, used, is_arm, Pk, ybot, gap, Vb, idx, w, ANG=0.36):
+    """la chaqueta con el contorno de la hoja. Se pone en la pose de la hoja (brazos abiertos), ahí cada corte
+    del tronco toma el ancho (de frente) y el fondo (de lado) de la hoja, y las mangas el grosor de la hoja;
+    después vuelve a la pose de armado. La hoja es una cazadora maciza: tronco recto, casi tan ancho abajo como
+    en el pecho, mangas holgadas. La abertura del frente queda donde estaba."""
+    pr = perfil_hoja(); st = pr['paso']
+    Htop = Vb[:, 1].max(); kk = Htop / pr['altura']
+    VJ = VJ.copy(); n = len(VJ)
+    # pose de la hoja: cada vértice gira con el peso de su brazo alrededor del hombro
+    M = np.tile(np.eye(3), (n, 1, 1)); tv = np.zeros((n, 3)); wa = {}
+    for s_, sg in (('L', 1), ('R', -1)):
+        S = Pk[IDX['arm' + s_]]; a = sg * ANG
+        R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+        wa[s_] = sum((idx == IDX[k + s_]) * w for k in ('arm', 'fore', 'hand', 'fing', 'thumb')).sum(1)
+        M += wa[s_][:, None, None] * (R - np.eye(3)); tv += wa[s_][:, None] * (S - R @ S)
+    PA = np.einsum('nij,nj->ni', M, VJ) + tv
+    warm = wa['L'] + wa['R']
+    # centro de la cadera de lado (la hoja también se centra ahí)
+    hb = (np.abs(Vb[:, 1] - 0.97 * kk) < 0.01) & ~is_arm
+    xc0 = (Vb[hb, 0].min() + Vb[hb, 0].max()) / 2
+    def row(view, y):
+        i = int(round(y / kk / st)); return pr[view][min(max(i, 0), len(pr[view]) - 1)]
+    def front_torso(y):
+        for a, b in row('front', y):
+            if a <= 0 <= b: return np.array([a, b]) * kk
+        return None
+    def side_run(y):
+        rs = row('side', y)
+        return np.array([rs[0][0], rs[-1][1]]) * kk + xc0 if rs else None
+    # ---- tronco ----
+    t = used[warm[used] < 0.5]
+    Jsh = Pk[IDX['armL']][1]
+    ys = np.arange(ybot - 0.02, Jsh + 0.12, 0.01)
+    sz = np.ones(len(ys)); ok = np.zeros(len(ys), bool); A = np.ones(len(ys)); B = np.zeros(len(ys)); hzs = np.full(len(ys), 0.2)
+    for i, y0 in enumerate(ys):
+        m = t[np.abs(PA[t, 1] - y0) < 0.012]
+        if len(m) < 8: continue
+        hz = np.abs(PA[m, 2]).max(); hzs[i] = hz; x0, x1 = PA[m, 0].min(), PA[m, 0].max()
+        f = front_torso(y0); s = side_run(y0)
+        if f is not None and (f[1] - f[0]) / 2 < 0.27 * kk:
+            sz[i] = ((f[1] - f[0]) / 2) / hz; ok[i] = True
+        if s is not None:
+            a = (s[1] - s[0]) / max(x1 - x0, 1e-3); b = s[0] - a * x0
+            wt = 1 - smoothstep(Jsh, Jsh + 0.1, y0)
+            A[i] = 1 + (a - 1) * wt; B[i] = b * wt
+    # arriba de la axila la vista de frente junta tronco y brazos: el tronco sigue tan ancho como abajo y se
+    # junta con el hombro
+    ok &= ys < Jsh - 0.12
+    last = np.where(ok)[0].max(); tl = sz[last] * hzs[last]
+    for i in range(last + 1, len(ys)):
+        g_ = smoothstep(Jsh - 0.04, Jsh + 0.06, ys[i])
+        sz[i] = max(1.0, tl / hzs[i]) * (1 - g_) + g_
+    sm = lambda f: np.convolve(np.pad(f, 3, mode='edge'), np.ones(7) / 7, 'valid')
+    sz, A, B = sm(sz), sm(A), sm(B)
+    def torso_map(P):
+        y = P[:, 1]; s_ = np.interp(y, ys, sz); a_ = np.interp(y, ys, A); b_ = np.interp(y, ys, B); hz = np.interp(y, ys, hzs)
+        Q = P.copy(); az = np.abs(P[:, 2]); g = gap(y)
+        back = az * s_
+        front = g + (az - g) * (hz * s_ - g) / np.maximum(hz - g, 1e-3)
+        wf = smoothstep(-0.02, 0.04, P[:, 0] - xc0) * (az >= g - 1e-4)
+        Q[:, 2] = np.sign(P[:, 2]) * (back + (front - back) * wf)
+        Q[:, 0] = a_ * P[:, 0] + b_
+        return Q
+    DA = np.zeros_like(VJ)
+    DA[used] = torso_map(PA[used]) - PA[used]
+    # ---- mangas: grosor de la hoja (vista de frente, perpendicular al brazo) ----
+    for s_, sg in (('L', -1), ('R', 1)):
+        a = used[(wa[s_][used] > 0.5)]
+        Sp = PA[a]
+        sh = Pk[IDX['arm' + s_]]; el = Pk[IDX['fore' + s_]]; wr = Pk[IDX['hand' + s_]]
+        Rm = np.array([[1, 0, 0], [0, np.cos(-sg * ANG), -np.sin(-sg * ANG)], [0, np.sin(-sg * ANG), np.cos(-sg * ANG)]])
+        elA = sh + Rm @ (el - sh); wrA = sh + Rm @ (wr - sh)
+        ax = wrA - sh; Lg = np.linalg.norm(ax); ax /= Lg
+        rel = Sp - sh; tt = rel @ ax; rad = rel - np.outer(tt, ax); r = np.linalg.norm(rad, axis=1) + 1e-9
+        bins = np.arange(0.0, Lg + 0.02, 0.02); fac = np.ones(len(bins)); okb = np.zeros(len(bins), bool)
+        for i, b0 in enumerate(bins):
+            m = np.abs(tt - b0) < 0.015
+            if m.sum() < 5 or b0 < 0.1 or b0 > Lg - 0.07: continue
+            yb = (sh + ax * b0)[1]; rs = row('front', yb)
+            if len(rs) < 3: continue
+            run = np.array(rs[0] if sg < 0 else rs[-1]) * kk
+            rt = (run[1] - run[0]) / 2 * np.cos(ANG)
+            fac[i] = np.clip(rt / np.median(r[m]), 0.9, 1.6); okb[i] = True
+        if okb.any():
+            fi = np.interp(bins, bins[okb], fac[okb])
+            fi = np.where(bins < bins[okb][0], 1 + (fi - 1) * smoothstep(0.0, bins[okb][0], bins), fi)
+            fi = sm(fi)
+            f_ = np.interp(tt, bins, fi)
+            Q = sh + np.outer(tt, ax) + rad * f_[:, None]
+            bl = smoothstep(0.5, 0.85, wa[s_][a])[:, None]
+            DA[a] = (1 - bl) * DA[a] + bl * (Q - Sp)
+    # de vuelta a la pose de armado
+    D = np.linalg.solve(M[used], DA[used][:, :, None])[:, :, 0]
+    VJ[used] += D
+    return VJ
 
 def drape_jacket(VJ, jv, is_arm, Pk, ybot):
     """la chaqueta con volumen propio: cuelga recta del pecho y de la espalda (sin marcar pectorales ni
