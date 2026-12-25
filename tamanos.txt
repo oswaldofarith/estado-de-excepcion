@@ -1,0 +1,18 @@
+== main
+CopyShader-CHGAmNbz.js 441 gzip 300 brotli 233
+EffectComposer-KAOtZ4h1.js 4661 gzip 1431 brotli 1272
+OutputPass-CZzeS2CE.js 3059 gzip 1026 brotli 895
+Pass-bqkodksC.js 683 gzip 402 brotli 322
+RenderPass-BgL9Nox1.js 1091 gzip 438 brotli 377
+UnrealBloomPass-CDXHFYUA.js 9494 gzip 2475 brotli 2200
+index-TX-r-b2u.js 2968680 gzip 1033601 brotli 807673
+== prueba-rapier
+CopyShader-CHGAmNbz.js 441 gzip 300 brotli 233
+EffectComposer-BApM2ZH6.js 4661 gzip 1438 brotli 1273
+OutputPass-CiVlMY29.js 3059 gzip 1027 brotli 899
+Pass-XgJuvCw7.js 683 gzip 404 brotli 326
+RenderPass-Bae4yQRi.js 1091 gzip 443 brotli 378
+UnrealBloomPass-CNy_ZZfx.js 9499 gzip 2490 brotli 2209
+index-DhIcNIqw.js 2969732 gzip 1033971 brotli 808284
+rapier-B_alzszM.js 4335242 gzip 1652216 brotli 1195796
+rapiercar-6OhUI6u-.js 23259 gzip 10103 brotli 9151
