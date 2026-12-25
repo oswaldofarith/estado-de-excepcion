@@ -1,0 +1,38 @@
+- ✓ [computadora] sin partida: el botón dice Jugar y no hay «Partida nueva» «Jugar»
+- ✓ [computadora] empieza con $5 y el Deepal al lado $5, carro a 3.4 m
+- ✓ [computadora] se guardó en el navegador $42.5, 453 bytes
+- ✓ [computadora] al volver el botón dice Continuar y muestra lo guardado «Continuar» · «Partida guardada hace un momento$42,50 · 2 trabajos · Ceibo al 62%»
+- ✓ [computadora] vuelve con $42,50 y 2 trabajos $42.5
+- ✗ [computadora] el Deepal rojo, al 62%, abollado #b3261e 1 daño 0
+- ✓ [computadora] el Deepal y el personaje donde quedaron carro a 0.00 m, personaje a 0.00 m
+- ✓ [computadora] la hora guardada (las 2 de la tarde) 14.02
+- ✗ [computadora] la sección de misiones se conservó {"v":1,"done":[],"acc":[]}
+- ✓ [computadora] el aviso dice que sigue donde lo dejó Seguimos donde lo dejasteTienes $42,50 · 2 trabajos hechos. Tu Ceibo está al lado y tiene 100% de batería.
+- ✗ [computadora] guardado manejando: vuelve adentro de su carro ok, adentro: false
+- ✓ [computadora] «Partida nueva» pide confirmar 
+- ✓ [computadora] Cancelar no borra nada 
+- ✓ [computadora] tras confirmar: sin partida y el botón dice Jugar «Jugar»
+- ✓ [computadora] partida nueva: $5 en Sauces 9 con el Deepal sano y plateado $5, carro a 3.4 m, UPC a 12.4 m
+- ✓ [computadora] sin errores en la consola 
+- ✓ [computadora] sin almacenamiento: la pantalla de inicio lo avisa «Este navegador no deja guardar la partida aquí: puedes jugar, pero lo avanzado se pierde al cerrar el juego.»
+- ✓ [computadora] sin almacenamiento: el juego corre igual {"money":8,"saved":false,"running":true}
+- ✓ [computadora] sin almacenamiento: sin errores en la consola 
+- ✓ [telefono] sin partida: el botón dice Jugar y no hay «Partida nueva» «Jugar»
+- ✓ [telefono] empieza con $5 y el Deepal al lado $5, carro a 3.4 m
+- ✓ [telefono] se guardó en el navegador $42.5, 453 bytes
+- ✓ [telefono] al volver el botón dice Continuar y muestra lo guardado «Continuar» · «Partida guardada hace un momento$42,50 · 2 trabajos · Ceibo al 62%»
+- ✓ [telefono] vuelve con $42,50 y 2 trabajos $42.5
+- ✗ [telefono] el Deepal rojo, al 62%, abollado #b3261e 1 daño 0
+- ✓ [telefono] el Deepal y el personaje donde quedaron carro a 0.00 m, personaje a 0.00 m
+- ✓ [telefono] la hora guardada (las 2 de la tarde) 14.02
+- ✗ [telefono] la sección de misiones se conservó {"v":1,"done":[],"acc":[]}
+- ✓ [telefono] el aviso dice que sigue donde lo dejó Seguimos donde lo dejasteTienes $42,50 · 2 trabajos hechos. Tu Ceibo está al lado y tiene 100% de batería.
+- ✗ [telefono] guardado manejando: vuelve adentro de su carro ok, adentro: false
+- ✓ [telefono] «Partida nueva» pide confirmar 
+- ✓ [telefono] Cancelar no borra nada 
+- ✓ [telefono] tras confirmar: sin partida y el botón dice Jugar «Jugar»
+- ✓ [telefono] partida nueva: $5 en Sauces 9 con el Deepal sano y plateado $5, carro a 3.4 m, UPC a 12.4 m
+- ✓ [telefono] sin errores en la consola 
+- ✓ [telefono] sin almacenamiento: la pantalla de inicio lo avisa «Este navegador no deja guardar la partida aquí: puedes jugar, pero lo avanzado se pierde al cerrar el juego.»
+- ✓ [telefono] sin almacenamiento: el juego corre igual {"money":8,"saved":false,"running":true}
+- ✓ [telefono] sin almacenamiento: sin errores en la consola 
