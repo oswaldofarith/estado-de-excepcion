@@ -1,0 +1,262 @@
+{
+ "parte": "ruta-propio",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":61.38,\"len\":1007.64,\"d\":11.93,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.19,\"z\":-772.06,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1473.2,\"n\":3684,\"pico\":118.6}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":83.18,\"len\":3190.65,\"d\":831.04,\"avance\":0.34,\"dentro\":false,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":-213.01,\"z\":-894.19,\"sano\":true,\"level\":0,\"choques\":41,\"fuerte\":22,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[18.5,15.5,0.11,\"m_renault_logan_tx:ai:0\",569,-889],[17.6,18,0.41,\"m_suzuki_swift:ai:0\",-190,-890],[15,12.4,0.54,\"m_suzuki_swift:ai:0,m_ceibo_chongon:ai:0\",-206,-893],[13.6,12.9,0.45,\"pol_sportage:police:17,m_suzuki_swift:ai:0\",-194,-891],[12.9,18,0.23,\"pol_sportage:police:22\",359,-803],[12.3,10.3,0.14,\"m_renault_logan_tx:ai:0\",561,-887]],\"golpe\":0,\"ms\":3230.1,\"n\":8678,\"pico\":118.6}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":56.77,\"len\":418.91,\"d\":11.73,\"avance\":0.96,\"dentro\":true,\"dano\":0.22,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.39,\"z\":-886.12,\"sano\":true,\"level\":3,\"choques\":211,\"fuerte\":28,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[22.4,2.6,0.21,\"pol_sportage:police:5,m_ceibo_chongon:ai:0\",-328,-913],[10.4,9,0.04,\"m_ceibo_chongon:ai:0\",-280,-906],[9.9,8.7,0.08,\"m_ceibo_chongon:ai:0\",-325,-913]],\"golpe\":0,\"ms\":4288.8,\"n\":12085,\"pico\":118.6}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":104.35,\"len\":1125.01,\"d\":11.79,\"avance\":0.99,\"dentro\":true,\"dano\":0.42,\"muerto\":false,\"el\":null,\"x\":-306.74,\"z\":-275.44,\"sano\":true,\"level\":4,\"choques\":304,\"fuerte\":35,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[18.2,18,0.34,\"m_hyundai_tucson:ai:0\",-524,-322],[9.2,9,0.36,\"metro:ai:0,m_hyundai_tucson:ai:0\",-524,-322],[8.7,17.9,0.4,\"pol_sportage:police:22\",-435,-303],[8.5,9.2,0.38,\"metro:ai:3,m_hyundai_tucson:ai:0\",-519,-321],[8.3,16.4,0.25,\"\",-693,-938],[8.3,17.9,0.42,\"pol_sportage:police:20\",-319,-278]],\"golpe\":0,\"ms\":6121.4,\"n\":18349,\"pico\":118.6}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 61.38333333333333,
+   "len": 1007.6444702148438,
+   "d": 11.926844778722275,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.1888427734375,
+   "z": -772.0581665039062,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1473.199999999706,
+   "n": 3684,
+   "pico": 118.60000000000582
+  },
+  "2": {
+   "s": 83.18333333333334,
+   "len": 3190.654541015625,
+   "d": 831.0351520286953,
+   "avance": 0.3352112676056338,
+   "dentro": false,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": -213.0148162841797,
+   "z": -894.1942749023438,
+   "sano": true,
+   "level": 0,
+   "choques": 41,
+   "fuerte": 22,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     18.5,
+     15.5,
+     0.11,
+     "m_renault_logan_tx:ai:0",
+     569,
+     -889
+    ],
+    [
+     17.6,
+     18,
+     0.41,
+     "m_suzuki_swift:ai:0",
+     -190,
+     -890
+    ],
+    [
+     15,
+     12.4,
+     0.54,
+     "m_suzuki_swift:ai:0,m_ceibo_chongon:ai:0",
+     -206,
+     -893
+    ],
+    [
+     13.6,
+     12.9,
+     0.45,
+     "pol_sportage:police:17,m_suzuki_swift:ai:0",
+     -194,
+     -891
+    ],
+    [
+     12.9,
+     18,
+     0.23,
+     "pol_sportage:police:22",
+     359,
+     -803
+    ],
+    [
+     12.3,
+     10.3,
+     0.14,
+     "m_renault_logan_tx:ai:0",
+     561,
+     -887
+    ]
+   ],
+   "golpe": 0,
+   "ms": 3230.0999999992055,
+   "n": 8678,
+   "pico": 118.60000000000582
+  },
+  "3": {
+   "s": 56.766666666666666,
+   "len": 418.9137878417969,
+   "d": 11.733158448837155,
+   "avance": 0.9642857142857143,
+   "dentro": true,
+   "dano": 0.22,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.3936767578125,
+   "z": -886.1220092773438,
+   "sano": true,
+   "level": 3,
+   "choques": 211,
+   "fuerte": 28,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     22.4,
+     2.6,
+     0.21,
+     "pol_sportage:police:5,m_ceibo_chongon:ai:0",
+     -328,
+     -913
+    ],
+    [
+     10.4,
+     9,
+     0.04,
+     "m_ceibo_chongon:ai:0",
+     -280,
+     -906
+    ],
+    [
+     9.9,
+     8.7,
+     0.08,
+     "m_ceibo_chongon:ai:0",
+     -325,
+     -913
+    ]
+   ],
+   "golpe": 0,
+   "ms": 4288.799999999508,
+   "n": 12085,
+   "pico": 118.60000000000582
+  },
+  "4": {
+   "s": 104.35,
+   "len": 1125.0118408203125,
+   "d": 11.791368244518143,
+   "avance": 0.9866310160427807,
+   "dentro": true,
+   "dano": 0.42,
+   "muerto": false,
+   "el": null,
+   "x": -306.7361145019531,
+   "z": -275.4361877441406,
+   "sano": true,
+   "level": 4,
+   "choques": 304,
+   "fuerte": 35,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     18.2,
+     18,
+     0.34,
+     "m_hyundai_tucson:ai:0",
+     -524,
+     -322
+    ],
+    [
+     9.2,
+     9,
+     0.36,
+     "metro:ai:0,m_hyundai_tucson:ai:0",
+     -524,
+     -322
+    ],
+    [
+     8.7,
+     17.9,
+     0.4,
+     "pol_sportage:police:22",
+     -435,
+     -303
+    ],
+    [
+     8.5,
+     9.2,
+     0.38,
+     "metro:ai:3,m_hyundai_tucson:ai:0",
+     -519,
+     -321
+    ],
+    [
+     8.3,
+     16.4,
+     0.25,
+     "",
+     -693,
+     -938
+    ],
+    [
+     8.3,
+     17.9,
+     0.42,
+     "pol_sportage:police:20",
+     -319,
+     -278
+    ]
+   ],
+   "golpe": 0,
+   "ms": 6121.400000000067,
+   "n": 18349,
+   "pico": 118.60000000000582
+  },
+  "total": {
+   "s": 305.6833333333333,
+   "m": 5742.224639892578,
+   "kmh": 67.62556688385568
+  }
+ }
+}
