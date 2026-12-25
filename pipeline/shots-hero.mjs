@@ -179,14 +179,21 @@ async function hojaVistas(page, size) {
       // pose de la hoja: girar brazos y muslos en el eje adelante del cuerpo
       const saved = [];
       const fwd = new THREE.Vector3(1, 0, 0).transformDirection(sk.matrixWorld);
-      const rot = (bn, a) => {
-        const b = u.bones.find((q) => q.name === bn); if (!b) return;
+      // el ángulo es el final (medido entre el hueso y la vertical, en el plano de frente), no se suma a la pose
+      // que ya trae la animación de quieto
+      const down = new THREE.Vector3(0, -1, 0);
+      const rot = (bn, cn, a) => {
+        const b = u.bones.find((q) => q.name === bn), ch = u.bones.find((q) => q.name === cn); if (!b || !ch) return;
         saved.push([b, b.quaternion.clone()]);
+        p.mesh.updateMatrixWorld(true);
+        const d = ch.getWorldPosition(new THREE.Vector3()).sub(b.getWorldPosition(new THREE.Vector3()));
+        d.addScaledVector(fwd, -d.dot(fwd)).normalize();
+        const now = Math.atan2(new THREE.Vector3().crossVectors(down, d).dot(fwd), down.dot(d));
         const inv = new THREE.Quaternion(); b.parent.getWorldQuaternion(inv); inv.invert();
         const ax = fwd.clone().applyQuaternion(inv).normalize();
-        b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, a));
+        b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, a - now));
       };
-      rot('armL', 0.36); rot('armR', -0.36); rot('thighL', 0.085); rot('thighR', -0.085);
+      rot('armL', 'foreL', 0.36); rot('armR', 'foreR', -0.36); rot('thighL', 'shinL', 0.085); rot('thighR', 'shinR', -0.085);
       p.mesh.updateMatrixWorld(true);
       const c = g.renderer.domElement;
       const cam = g.camera.clone();

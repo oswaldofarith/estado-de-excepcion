@@ -123,6 +123,13 @@ uniform float sheetOn;
 float gSa = 0.0;
 vec3 gSc = vec3(0.0);
 float hLum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+// el mapeo de tonos Neutral del juego resta hasta 0,04 en los oscuros (oscurece y satura el jean, la piel en sombra y
+// el pelo); para lo que viene de la hoja se deshace antes, así sale con el color dibujado
+vec3 hInvNeutral(vec3 c) {
+  float t = min(c.r, min(c.g, c.b));
+  float x = t < 0.04 ? 0.4 * sqrt(max(t, 0.0)) : t + 0.04;
+  return c + (x < 0.08 ? x - 6.25 * x * x : 0.04);
+}
 float hN(vec3 p) {
   vec3 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -204,7 +211,7 @@ const SHEEN_APPLY = /* glsl */ `
     float Lsurf = hLum(outgoingLight) / max(hLum(diffuseColor.rgb), 1e-4);
     float shade = pow(clamp(Lsurf / max(Ls * 0.3183, 1e-4), 0.15, 2.0), 0.45);
     vec3 lit = gSc * shade * pow(clamp(Ls / 1.55, 0.0, 1.3), 0.6);
-    outgoingLight = mix(outgoingLight, lit, gSa);
+    outgoingLight = mix(outgoingLight, hInvNeutral(lit), gSa);
   }
   #else
   outgoingLight *= 1.0 + 0.9 * gSa;
@@ -236,7 +243,7 @@ matHero.onBeforeCompile = (sh) => {
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-6';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-7';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
