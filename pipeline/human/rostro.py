@@ -106,9 +106,16 @@ def hoja():
     dist, (iy, ix) = nd.distance_transform_edt(~nd.binary_erosion(mask, iterations=2), return_indices=True)
     img = ref[iy, ix]   # fuera de la figura, el color del borde más cercano (sin halo del fondo claro)
     # un poco menos de la luz de estudio (el juego pone la suya)
-    lum = img.mean(2); m = mask.astype(float)
+    # la luz se mide solo sobre la piel: si entran el pelo y la barba (oscuros), la piel junto a ellos se aclara
+    # de más y en la frente queda una placa clara con el borde del nacimiento del pelo
+    lum = img.mean(2)
+    skin = mask & (lum > 0.42) & (img[:, :, 0] > img[:, :, 2] + 0.06)
+    m = skin.astype(float)
     bl = nd.gaussian_filter(lum * m, 60) / np.maximum(nd.gaussian_filter(m, 60), 1e-3)
-    g = np.nan_to_num((bl / np.median(bl[mask])) ** 0.25, nan=1.0, posinf=1.0); g = np.where(g > 0.05, g, 1.0)
+    far = nd.gaussian_filter(m, 60) < 0.05
+    _, (fy, fx) = nd.distance_transform_edt(far, return_indices=True)
+    bl = nd.gaussian_filter(bl[fy, fx], 20)
+    g = np.nan_to_num((bl / np.median(bl[skin])) ** 0.25, nan=1.0, posinf=1.0); g = np.where(g > 0.05, g, 1.0)
     return np.clip(img / g[:, :, None], 0, 1), dist
 
 
@@ -140,6 +147,12 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
         ins = dist[np.clip(v.astype(int), 0, img.shape[0] - 1), np.clip(u.astype(int), 0, img.shape[1] - 1)] < 25
         f = np.clip(N @ np.asarray(vw['dirn']), 0, 1)
         w = (f + 0.02) ** sharp * vis * ins * (f > 0.05)
+        if vw['axis'] == 0:
+            # arriba de las cejas y por delante de la oreja manda la vista de frente: la malla tiene las esquinas
+            # de la frente más cuadradas que la cabeza dibujada, y ahí la vista de lado pinta la piel de la frente
+            # donde de frente ya empieza el pelo (quedaba una placa clara con borde en V)
+            sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+            w = w * (1 - 0.9 * sm((P[:, 1] - 1.83) / 0.03) * sm((P[:, 0] - 0.07) / 0.04))
         S[name] = bilinear(img, u, v); dbg[name] = w
     # cada vista de la hoja tiene su propia luz (el frente más claro): las de los lados y la de atrás se llevan
     # al tono de la vecina donde las dos ven lo mismo, con un factor suave; así el paso de una a otra no
