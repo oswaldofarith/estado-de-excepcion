@@ -549,6 +549,10 @@ def assemble(cache='/tmp/mh'):
         if extra is not None: wgt = wgt * extra
         return P + (P - piv) * (0.1 * wgt)[:, None]
     V2 = headxf(V2, ~is_arm)
+    # coronilla más baja: la frente de la hoja del rostro mide como 0,43 de cejas a mentón (estaba en 0,6)
+    from proyecta import CROWN_Y, CROWN_K
+    hm = (V2[:, 1] > CROWN_Y) & (np.abs(V2[:, 2]) < 0.16) & (V2[:, 0] > -0.16) & ~is_arm
+    V2[hm, 1] = CROWN_Y + (V2[hm, 1] - CROWN_Y) * CROWN_K
     # ---------- todo junto ----------
     jparts, ybot = shell_jacket(d, Pk, WAIST, n)
     ju = np.zeros(n, bool); ju[shell_jacket.used] = True; ju &= (V[:, 1] > WAIST - 0.04)

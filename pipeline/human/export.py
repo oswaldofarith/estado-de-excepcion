@@ -73,7 +73,8 @@ def main():
     pw = np.round(np.concatenate([pj['w'], pj['a'][:, None]], 1) * 255).astype(np.uint8)
     V = o['V'].copy(); T = o['T']
     bot = V[:, 1].min(); top = V[:, 1].max()
-    s = HEIGHT / (top - bot)
+    from proyecta import warp_y
+    s = HEIGHT / (float(warp_y(top)) - bot)   # la escala de antes de bajar la coronilla: el cuerpo no cambia
     V[:, 1] -= bot; V *= s
     J = np.array(Pk, float); J[:, 1] -= bot; J *= s
     N = vnormals(V, T)

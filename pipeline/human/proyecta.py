@@ -24,7 +24,11 @@ ATLAS_H = 1024
 # la cara de la hoja está ~1,9 cm más arriba que la de la malla (frente más corta): para que los ojos, la nariz
 # y la boca pintados caigan en los de la malla, la altura de la cabeza se corre por tramos al proyectar
 # (pares altura de la malla → altura en la hoja, en el marco de assemble; debajo de la primera, igual)
-WARP = [(1.60, 1.60), (1.647, 1.659), (1.712, 1.7305), (1.797, 1.8155), (1.973, 1.973)]
+# la coronilla de la malla se baja (assemble: CROWN_Y, CROWN_K) para que la frente tenga la altura de la hoja del
+# rostro; el arte sigue pegado al mismo punto de la cabeza
+CROWN_Y, CROWN_K = 1.83, 0.82
+WARP = [(1.60, 1.60), (1.647, 1.659), (1.712, 1.7305), (1.797, 1.8155), (CROWN_Y, 1.8452),
+        (round(CROWN_Y + (1.973 - CROWN_Y) * CROWN_K, 4), 1.973)]
 
 
 def warp_y(y):
@@ -112,7 +116,7 @@ def proyectar(o, sharp=3.0):
     far = dist > 6
     blur = np.stack([nd.gaussian_filter(img[:, :, c], 12) for c in range(3)], 2)
     img = np.where(far[:, :, None], blur, img)
-    top, bot = V[:, 1].max(), V[:, 1].min()
+    top, bot = float(warp_y(V[:, 1].max())), V[:, 1].min()   # el marco de la hoja: la coronilla de antes
     N = vnormals(V, T)
     V = V.copy(); V[:, 1] = warp_y(V[:, 1])
     head = (V0[:, 1] > 1.62) & (np.abs(V0[:, 2]) < 0.16)
