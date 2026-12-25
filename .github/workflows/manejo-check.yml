@@ -115,16 +115,27 @@ jobs:
           - { n: guardar, c: save, m: 1 }
           - { n: viaje, c: viaje, m: 1 }
     steps:
+      # con «[solo: a b]» en el mensaje del commit corren solo esas partes
+      - id: va
+        env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
+        run: |
+          s=$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)
+          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.va.outputs.si
       - uses: actions/setup-node@v4
+        if: steps.va.outputs.si
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
+        if: steps.va.outputs.si
         with: { name: dist, path: servir }
       - uses: actions/download-artifact@v4
-        if: matrix.m
+        if: matrix.m && steps.va.outputs.si
         with: { name: dist-main, path: servir-main }
-      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - if: steps.va.outputs.si
+        run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
       - name: En el navegador (${{ matrix.n }})
+        if: steps.va.outputs.si
         run: |
           python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
           sleep 2
@@ -137,7 +148,7 @@ jobs:
           BASE=http://localhost:4174/ node pipeline/shots-$1.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
           exit 1
       - name: Guardar capturas en su rama
-        if: always()
+        if: always() && steps.va.outputs.si
         env: { CAP: "capturas-manejo-${{ matrix.n }}" }
         run: |
           [ -d capturas ] || exit 0

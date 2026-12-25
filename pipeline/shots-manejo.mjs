@@ -84,6 +84,7 @@ await E(() => {
       if (Math.abs(diff) > 1.9 && sp > 9) return { t: -0.6, s: Math.sign(diff), b: false };
       const vmax = Math.min(v.t.max * 0.7, curva > 0.7 || Math.abs(diff) > 0.7 ? 6 : curva > 0.35 ? 9 : 16);
       let s = Math.max(-1, Math.min(1, diff * 2.4 - yaw * 0.22)); if (sp < 0) s = -s;
+      r.t = (r.t || 0) + dt; if (r.t > 2) { r.t = 0; (r.traza = r.traza || []).push([i, v.pos.x, v.pos.z, sp, vmax, diff, s, v.pull || 0, v.fis ? v.fis.up : 1].map((x) => +x.toFixed(2)).join(' ')); }
       return { t: sp > vmax + 2 ? -0.5 : sp > vmax ? 0.1 : 0.9, s, b: false };
     };
   };
@@ -152,6 +153,7 @@ if (parte === 'hoy') {
       return { s, len: r.len, d: window.__r.d, avance: window.__r.i / window.__r.P.length, dentro: !!g.player.vehicle, dano: +(window.__s.golpe + v.damage).toFixed(2), muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s, duros: window.__s.duros.splice(0).sort((a, b) => b[0] - a[0]).slice(0, 6) };
     }, [m, i]);
     if (i % 2 === 0) await foto(`${parte}${hoy ? '-hoy' : ''}-${i + 1}.jpg`);
+    if (r.d >= 12 || r.s > 150) console.log('traza', i + 1, (await E(() => (window.__r && window.__r.traza) || [])).join(' | '));
     total += r.s || 0; metros += r.len || 0; res.medidas[i + 1] = r;
     check(`destino ${i + 1}`, r.d < 12 && r.sano, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
     await E(async () => { const g = window.__gye, v = g.player.vehicle; if (v && (v.dead || v.damage > 0.5)) g.damage.repair(v); window.__r = null; await window.__corre(1); });
