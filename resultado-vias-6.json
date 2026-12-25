@@ -1,0 +1,17 @@
+{
+ "parte": "vias-6",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
