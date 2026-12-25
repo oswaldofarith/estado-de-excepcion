@@ -177,6 +177,7 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- pelea con Pelado: primero se pierde ----------
   check(size, 'empieza la pelea con Pelado Sambo', await waitFor(page, () => window.__gye.fight.duel && window.__st().step === 'pelea', 15000), JSON.stringify(await st(page)));
+  await page.evaluate(() => { window.__mision = window.__gye.missions.active.m; });
   await captura(page, `${size}-06-pelea-pelado`, 7000);
   await foto(page, `${size}-06b-pelea-cerca`, [2035.2, -5756.5], 7, 5, 9);
   const HP = await page.evaluate(() => window.__gye.fight.duel.max);
@@ -273,6 +274,30 @@ for (const size of ['pc', 'tel']) {
   await captura(page, `${size}-15-fin`, 1500);
   s = await page.evaluate(() => { const g = window.__gye; return { noCar: !!g.player.noCar, camK: g.missions.camK, duelo: !!g.fight.duel, tema: g.missions.musica.tema || null, veh: !!g.player.vehicle, money: g.wallet.money }; });
   check(size, 'todo queda como antes de la misión', !s.noCar && s.camK === 1 && !s.duelo && !s.tema && s.veh && Math.abs(s.money - plata - 30) < 0.01, JSON.stringify(s));
+
+  // ---------- repetirla desde el historial (solo donde ya está): las peleas valen lo mismo que la primera vez ----------
+  if (await page.evaluate(() => typeof window.__gye.missions.repetir === 'function')) {
+    const no = await page.evaluate(() => { const M = window.__gye.missions; return M.repetir(window.__mision); });
+    check(size, 'historial: se puede repetir', no === '', no);
+    check(size, 'historial: empieza de nuevo', await waitFor(page, () => window.__st().step === 'goto', 120000), JSON.stringify(await st(page)));
+    await rapido(page, true);
+    // directo a la bronca, sin manejar otra vez
+    await page.evaluate(() => { const M = window.__gye.missions, a = M.active; M.caf.antes({ n: [1] }); a.i = 1; M.nextStep(); });
+    s = await page.evaluate(() => { const g = window.__gye; return { hp: g.fight.pl.hp, el: g.fight.duel && g.fight.duel.max, i: g.missions.active.i }; });
+    check(size, 'historial: contra Pelado empiezas con 13', s.hp === 13 && s.el === 6 && s.i === 2, JSON.stringify(s));
+    await page.evaluate(() => { const F = window.__gye.fight; F.pl.hp = 7; F.duel.hp = 1; });
+    p = await page.evaluate(() => window.__pelea(120000));
+    const v7 = await page.evaluate(() => window.__gye.missions.active.vida);
+    await vinetas(page, tel, size, [4], { saltar: true });
+    await waitFor(page, () => window.__gye.fight.duel && !window.__gye.fight.duel.over && window.__st().i === 4, 15000);
+    s = await page.evaluate(() => { const g = window.__gye; return { hp: g.fight.pl.hp, vida: g.missions.active.vida, el: g.fight.duel.max }; });
+    check(size, 'historial: al amigo llegas con lo que te quedó', p.ok && v7 <= 7 && s.vida === v7 && s.hp <= v7 && s.el === 8, JSON.stringify({ v7, ...s }));
+    await page.evaluate(() => { window.__gye.fight.pl.hp = 1; });
+    check(size, 'historial: si te noquea el amigo, otra vez desde Pelado con 13', await page.evaluate(() => window.__espera('g.fight.duel&&!g.fight.duel.over&&M.active.i===2&&g.fight.pl.hp===13', 120000)), JSON.stringify(await st(page)));
+    for (const i of [2, 4]) { await page.evaluate(() => { window.__gye.fight.duel.hp = 1; }); p = await page.evaluate(() => window.__pelea(120000)); check(size, `historial: ganas la pelea ${i / 2}`, p.ok, JSON.stringify(p)); }
+    check(size, 'historial: sigue la imagen 5', await waitFor(page, () => window.__gye.missions.vin.actual === 5, 15000), JSON.stringify(await st(page)));
+    check(size, 'historial: no se cobra otra vez', await page.evaluate((m) => Math.abs(window.__gye.wallet.money - m) < 0.01, plata + 30));
+  }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
