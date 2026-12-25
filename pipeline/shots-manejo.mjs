@@ -223,7 +223,7 @@ if (parte === 'hoy') {
       let clave = '', s = 0, tarde = 0; // el piloto va lento: se le da más tiempo y se cuenta
       while (J.done < 1 && s < 420 && J.shift && J.job) {
         const j = J.job, c = j.stage + Math.round(j.tx) + ',' + Math.round(j.tz);
-        if (c !== clave) { clave = c; if (j.stage !== 'spray') { window.__r = window.__trazo(v, j.tx, j.tz); if (!window.__r) return { id, sinRuta: true }; window.__r.meta = [j.tx, j.tz, k === 'fire' ? 24 : j.stage === 'pickup' ? 7 : (j.reach || 25) - 4]; } pasos.push(`${j.stage}@${s.toFixed(0)}s`); }
+        if (c !== clave) { clave = c; if (j.stage !== 'spray') { window.__r = window.__trazo(v, j.tx, j.tz); if (!window.__r) return { id, sinRuta: true }; window.__r.P.push([j.tx, j.tz]); window.__r.meta = [j.tx, j.tz, k === 'fire' ? 24 : j.stage === 'pickup' ? 7 : (j.reach || 25) - 4]; } pasos.push(`${j.stage}@${s.toFixed(0)}s`); }
         if (j.left < 20) { j.left += 60; tarde++; } v.fuel = 1; g.police.level = 0; g.police.heat = 0;
         s += await window.__corre(1);
       }
