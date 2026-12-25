@@ -1,0 +1,27 @@
+{
+ "parte": "vias-7",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 111",
+   "ok": false,
+   "extra": "{\"i\":111,\"n\":\"Loja\",\"id\":\"propio\",\"dir\":-1,\"L\":179.3,\"s\":12.58,\"seg\":37.61,\"d\":41.76,\"en\":0.76,\"dy\":1.61,\"v\":64.87,\"choques\":4,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":[0,false],\"duros\":[[28.9,17.9,0.67,\"mil_poer:police:7\",232,-857]],\"x\":241.96,\"z\":-852.54,\"dano\":0}"
+  },
+  {
+   "n": "vía 119",
+   "ok": false,
+   "extra": "{\"i\":119,\"n\":\"\",\"id\":\"bus_p0\",\"dir\":1,\"L\":86.1,\"s\":29.22,\"seg\":29.22,\"d\":11.14,\"en\":1,\"dy\":0.28,\"v\":46.09,\"choques\":89,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[12.8,12.8,0.03,\"\",-4562,-2963]],\"x\":-4561.42,\"z\":-2963.03,\"dano\":0.03}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
