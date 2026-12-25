@@ -11,7 +11,8 @@ import { groundY, tickSuelo } from './suelo.js';
 import { spinWheels, animDoors } from './car3d.js';
 import { handling } from './actors.js';
 import { prefs } from './options.js';
-import { FisicaCarro, specDe, rot } from './rapierfisica.js';
+import { distToEdge, edgesNear } from './graph.js';
+import { FisicaCarro, elegirVia, estorbaVia, specDe, rot } from './rapierfisica.js';
 
 const nada = () => {};
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -149,16 +150,15 @@ export class Manejo {
       },
       vias: (x, z, r) => this.vias.filter((e) => x > e.x0 - r && x < e.x1 + r && z > e.z0 - r && z < e.z1 + r).map((e) => e.d || (e.d = arma(e))),
       enVia: () => (this.v.el ? this.v.el.id : null),
+      // una columna dibujada en medio de una calle que cruza, o de otra rampa, no es sólida: por ahí pasa el tráfico
+      estorba: (q, id) => {
+        for (const e of edgesNear(q.x, q.z, 14)) if (e.drive && Math.abs((e.b.x - e.a.x) * q.tz - (e.b.z - e.a.z) * q.tx) > 0.35 * e.len && distToEdge(e, q.x, q.z).d < e.w / 2 + 2) return true;
+        return estorbaVia(elevated, q, id);
+      },
       capa: (f) => {
         const v = this.v;
         v.pos.x = f.pos.x; v.pos.z = f.pos.z; v.y = f.pos.y;
-        // pasó la punta de su vía: la suelta ahí mismo, para tomar la que empieza donde esta termina (Loja y José Julián
-        // Coronel) y no quedar debajo de su rampa
-        if (v.el) {
-          const p = v.el, q = elevated.project(p, v.pos.x, v.pos.z);
-          if (q && (q.s <= 0.01 || q.s >= p.L - 0.01) && q.d * q.d - q.lat * q.lat > 0.25) v.el = null;
-        }
-        const y = elevated.surface(v);
+        const y = elegirVia(elevated, v);
         if (v.el && Math.abs(y - f.pos.y) > 1.6) { v.el = null; v.elQ = null; v.lift = 0; } // voló fuera de la vía
         if (!v.el) return 'suelo';
         if (v.el.kind === 't') return v.lift < -1.2 ? 'hondo' : v.lift < -0.08 ? 'tunel' : 'suelo';

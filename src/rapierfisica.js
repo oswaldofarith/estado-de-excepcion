@@ -63,6 +63,32 @@ export function specDe(t, h, ruedas = null) {
 // el Ceibo Estero (carmodels.js y public/carros3d/m_ceibo_estero.json), para las pruebas en Node
 export const CEIBO = specDe({ L: 4.4, W: 1.86, H: 1.66, mass: 1.265, acc: 12, max: 42, grip: 9, ev: true }, { lat: 16.7, brakeK: 0.65 }, [[1.37, 0.795], [1.37, -0.795], [-1.33, 0.795], [-1.33, -0.795]]);
 
+// En qué vía va el carro (elevated.js) y a qué altura queda. Pasada la punta de su vía toma la que empieza ahí mismo (la
+// rampa de Loja y la de José Julián Coronel): si siguiera con la que ya terminó, quedaría debajo de la siguiente.
+const pasada = (p, q) => (q.s <= 0.01 || q.s >= p.L - 0.01) && q.d * q.d - q.lat * q.lat > 0.09;
+export function elegirVia(elevated, v) {
+  const { x, z } = v.pos, y0 = v.y, y = elevated.surface(v);
+  if (!v.el || !pasada(v.el, v.elQ)) return y;
+  const g = y - v.lift;
+  for (const [p, idx] of elevated.near(x, z) || []) {
+    const q = p !== v.el && elevated.project(p, x, z, idx);
+    if (!q || Math.abs(q.lat) > p.hw || q.s < p.sA || q.s > p.sB || pasada(p, q)) continue;
+    const h = elevated.yAt(p, q.s, x, z);
+    if (Math.abs(h - y0) < 0.9) { v.el = p; v.elQ = q; v.lift = h - g; return h; }
+  }
+  v.el = null; v.elQ = null; v.lift = 0;
+  return g;
+}
+
+// ¿la columna q de la vía id cae sobre la calzada de otra que ahí va baja?
+export function estorbaVia(elevated, q, id) {
+  for (const [p, idx] of elevated.near(q.x, q.z) || []) {
+    const k = p.id !== id && p.kind === 'o' && elevated.project(p, q.x, q.z, idx);
+    if (k && k.d < p.hw + 2 && k.s > p.sA - 60 && k.s < p.sB + 60 && p.prof(k.s) < q.alto - 1) return true;
+  }
+  return false;
+}
+
 export class FisicaCarro {
   constructor(R, env, spec = CEIBO) {
     this.R = R; this.env = env; this.s = spec;
@@ -96,14 +122,15 @@ export class FisicaCarro {
   }
 
   // Donde dos puentes o rampas se juntan a la misma altura, sus calzadas y barandas quedan una encima de otra. El carro va
-  // por la suya (la que dice elevated.js) y la otra no cuenta mientras esté a su nivel; si pasa por arriba o por abajo, sí.
+  // por la suya (la que dice elevated.js) y la otra no cuenta mientras esté a su nivel o tan poco más
+  // arriba que un bus la tocaría; si pasa bien por arriba o por abajo, sí.
   cruces() {
     const id = this.env.enVia ? this.env.enVia() : null, { x, y, z } = this.pos;
     for (const [k, e] of this.vias) {
       let off = false;
       if (id !== null && k !== id) {
         const S = e.v.S;
-        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; off = dx * dx + dz * dz < 400 && Math.abs(q.y - y) < 2.6; }
+        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; off = dx * dx + dz * dz < 400 && q.y - y > -2.6 && q.y - y < 5.2; }
       }
       if (off === !!e.off) continue;
       e.off = off;
@@ -175,7 +202,7 @@ export class FisicaCarro {
           const up = v.tunel ? 5.5 : 1.0, dn = v.tunel ? 0.5 : Math.min(A.alto, B.alto) < 2 ? Math.max(A.alto, B.alto) + 0.3 : 1.1;
           l.push(this.caja(L / 2 + 0.06, (up + dn) / 2, 0.22, (ax + bx) / 2, (A.y + B.y) / 2 + (up - dn) / 2, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax), Math.atan2(B.y - A.y, L), g));
         }
-        if (A.col) l.push(this.caja(0.8, A.alto / 2, v.w * 0.275, A.x, A.y - A.alto / 2 - 1, A.z, Math.atan2(-A.tz, A.tx), 0, MURO));
+        if (A.col && !(this.env.estorba && this.env.estorba(A, v.id))) l.push(this.caja(0.8, A.alto / 2, v.w * 0.275, A.x, A.y - A.alto / 2 - 1, A.z, Math.atan2(-A.tz, A.tx), 0, MURO));
         if (e.off) for (const c of l) c.setEnabled(false);
         e.b.set(i, l);
       }
