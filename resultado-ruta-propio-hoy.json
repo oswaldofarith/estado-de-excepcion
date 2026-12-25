@@ -1,0 +1,221 @@
+{
+ "parte": "ruta-propio",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":64.32,\"len\":1007.64,\"d\":11.93,\"avance\":0.99,\"dentro\":true,\"dano\":0.15,\"muerto\":false,\"el\":null,\"x\":582.82,\"z\":-772.22,\"sano\":true,\"level\":0,\"choques\":17,\"fuerte\":6,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.8,18,0.04,\"m_chevrolet_sail:ai:14\",409,-631],[11.2,12.2,0.07,\"m_chevrolet_sail:ai:9\",409,-631],[10.8,13.5,0.13,\"m_chevrolet_tracker:ai:9\",554,-704],[9.8,17.9,0.11,\"m_chevrolet_tracker:ai:15\",554,-704]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 2",
+   "ok": true,
+   "extra": "{\"s\":194.23,\"len\":3196.8,\"d\":11.99,\"avance\":1,\"dentro\":true,\"dano\":0.73,\"muerto\":false,\"el\":null,\"x\":343.27,\"z\":-1521.13,\"sano\":true,\"level\":0,\"choques\":73,\"fuerte\":27,\"atasco\":0,\"vuelco\":0,\"arreglos\":1,\"duros\":[[19.9,17.9,0.45,\"m_hyundai_tucson:ai:10\",-193,-891],[17,16.7,0.23,\"pol_sportage:police:13\",516,-857],[17,17.4,0.59,\"m_toyota_hilux:ai:10\",-603,-977],[12,15.2,0.31,\"m_hyundai_grand_i10:ai:12\",93,-885],[12,15,0.7,\"m_renault_logan:ai:12\",-240,-1392],[11.5,15,0.5,\"m_chevrolet_tracker:ai:11\",-576,-945]],\"golpe\":0.7,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2613,\"d\":753.54,\"avance\":0.69,\"dentro\":true,\"dano\":0.73,\"muerto\":false,\"el\":\"Túnel Cerro del Carmen\",\"x\":129.4,\"z\":-872.64,\"sano\":true,\"level\":0,\"choques\":73,\"fuerte\":27,\"atasco\":0,\"vuelco\":0,\"arreglos\":1,\"duros\":[],\"golpe\":0.7,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":119.63,\"len\":1082.62,\"d\":11.91,\"avance\":0.99,\"dentro\":true,\"dano\":0.73,\"muerto\":false,\"el\":null,\"x\":-307.04,\"z\":-275.32,\"sano\":true,\"level\":0,\"choques\":73,\"fuerte\":27,\"atasco\":0,\"vuelco\":0,\"arreglos\":1,\"duros\":[],\"golpe\":0.7,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 64.31666666666666,
+   "len": 1007.6444702148438,
+   "d": 11.92920834611019,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.15,
+   "muerto": false,
+   "el": null,
+   "x": 582.8221960722373,
+   "z": -772.2212965578058,
+   "sano": true,
+   "level": 0,
+   "choques": 17,
+   "fuerte": 6,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.8,
+     18,
+     0.04,
+     "m_chevrolet_sail:ai:14",
+     409,
+     -631
+    ],
+    [
+     11.2,
+     12.2,
+     0.07,
+     "m_chevrolet_sail:ai:9",
+     409,
+     -631
+    ],
+    [
+     10.8,
+     13.5,
+     0.13,
+     "m_chevrolet_tracker:ai:9",
+     554,
+     -704
+    ],
+    [
+     9.8,
+     17.9,
+     0.11,
+     "m_chevrolet_tracker:ai:15",
+     554,
+     -704
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "2": {
+   "s": 194.23333333333332,
+   "len": 3196.796875,
+   "d": 11.991902892783925,
+   "avance": 0.9953139643861293,
+   "dentro": true,
+   "dano": 0.73,
+   "muerto": false,
+   "el": null,
+   "x": 343.26995737175383,
+   "z": -1521.1333990620835,
+   "sano": true,
+   "level": 0,
+   "choques": 73,
+   "fuerte": 27,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [
+    [
+     19.9,
+     17.9,
+     0.45,
+     "m_hyundai_tucson:ai:10",
+     -193,
+     -891
+    ],
+    [
+     17,
+     16.7,
+     0.23,
+     "pol_sportage:police:13",
+     516,
+     -857
+    ],
+    [
+     17,
+     17.4,
+     0.59,
+     "m_toyota_hilux:ai:10",
+     -603,
+     -977
+    ],
+    [
+     12,
+     15.2,
+     0.31,
+     "m_hyundai_grand_i10:ai:12",
+     93,
+     -885
+    ],
+    [
+     12,
+     15,
+     0.7,
+     "m_renault_logan:ai:12",
+     -240,
+     -1392
+    ],
+    [
+     11.5,
+     15,
+     0.5,
+     "m_chevrolet_tracker:ai:11",
+     -576,
+     -945
+    ]
+   ],
+   "golpe": 0.7031538018614302,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "3": {
+   "s": 200,
+   "len": 2613.004150390625,
+   "d": 753.5350590914483,
+   "avance": 0.6861397479954181,
+   "dentro": true,
+   "dano": 0.73,
+   "muerto": false,
+   "el": "Túnel Cerro del Carmen",
+   "x": 129.4038571933409,
+   "z": -872.6387898878959,
+   "sano": true,
+   "level": 0,
+   "choques": 73,
+   "fuerte": 27,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 0.7031538018614302,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "4": {
+   "s": 119.63333333333334,
+   "len": 1082.62060546875,
+   "d": 11.914977869513445,
+   "avance": 0.9861878453038674,
+   "dentro": true,
+   "dano": 0.73,
+   "muerto": false,
+   "el": null,
+   "x": -307.0413720395449,
+   "z": -275.3211027775583,
+   "sano": true,
+   "level": 0,
+   "choques": 73,
+   "fuerte": 27,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 0.7031538018614302,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "total": {
+   "s": 578.1833333333333,
+   "m": 7900.066101074219,
+   "kmh": 49.18896191611748
+  }
+ }
+}
