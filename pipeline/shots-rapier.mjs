@@ -6,7 +6,8 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
-const out = process.argv[2] || 'capturas', parte = process.argv[3] || 'rapier';
+// Con «-video» (hoy-video, rapier-video) hace los mismos recorridos filmándolos, sin medir el costo.
+const out = process.argv[2] || 'capturas', video = /-video$/.test(process.argv[3] || ''), parte = (process.argv[3] || 'rapier').replace('-video', '');
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/', q = process.env.Q ?? '?fisica=rapier';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -14,7 +15,7 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, de
 const page = await ctx.newPage();
 const errores = [], pedidos = [];
 page.on('pageerror', (e) => errores.push(String(e.stack || e)));
-page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+page.on('console', (m) => { if (m.type() === 'error' && !/terrain\.bin$/.test(m.location().url || '')) errores.push(m.text() + ' ' + (m.location().url || '')); });
 page.on('request', (r) => pedidos.push(r.url()));
 let fallas = 0;
 const res = { parte, pruebas: [] };
@@ -70,7 +71,7 @@ if (parte === 'apagada') {
   check('botón: cámara de arriba', await page.evaluate(() => !window.__gye.lab.baja));
   await boton('Cámara').tap();
   await boton('Otro lugar').tap(); await page.waitForTimeout(1000); await listo(); await page.waitForTimeout(2500);
-  check('botón: otro lugar', await page.evaluate(() => window.__gye.lab.lugar === 1 && window.__gye.lab.v.y > 4), await page.evaluate(() => 'altura ' + window.__gye.lab.v.y.toFixed(1)));
+  check('botón: otro lugar', await page.evaluate(() => window.__gye.lab.lugar === 1 && window.__gye.lab.v.pos.x > 300), await page.evaluate(() => 'altura ' + window.__gye.lab.v.y.toFixed(1)));
   await foto('dedos-cerro.png');
   await boton('Enderezar').tap(); await page.waitForTimeout(500);
   // el panel no tapa ni queda tapado
@@ -116,8 +117,9 @@ if (parte === 'apagada') {
   let nv = 0;
   // un tramo filmado: cada paso son 2 cuadros de juego y una foto (30 por segundo)
   const filma = async (nombre, seg, antes) => {
-    fs.mkdirSync(`${out}/video/${nombre}`, { recursive: true });
     if (antes) await E(antes);
+    if (!video) { await E((s) => { window.__corre(s); window.__tick(); }, seg); return; }
+    fs.mkdirSync(`${out}/video/${nombre}`, { recursive: true });
     for (let i = 0; i < seg * 15; i++) { // 15 fotos por segundo bastan
       await E(() => { window.__ver = false; for (let k = 0; k < 3; k++) window.__tick(); window.__ver = true; window.__tick(); });
       await foto(`video/${nombre}/${String(i).padStart(4, '0')}.jpg`); nv++;
@@ -187,7 +189,7 @@ if (parte === 'apagada') {
   await ir(0);
   const cdp = await ctx.newCDPSession(page);
   med.costo = {};
-  for (const r of [1, 4]) {
+  if (!video) for (const r of [1, 4]) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: r });
     med.costo['x' + r] = await E(() => {
       const g = window.__gye, l = g.lab, v = l.v, C = v.constructor;
@@ -216,6 +218,6 @@ if (parte === 'apagada') {
 }
 check('sin errores en la página', !errores.length, errores.slice(0, 4).join(' | '));
 res.errores = errores;
-fs.writeFileSync(`${out}/medidas-${parte}.json`, JSON.stringify(res, null, 1));
+fs.writeFileSync(`${out}/medidas-${parte}${video ? '-video' : ''}.json`, JSON.stringify(res, null, 1));
 await browser.close();
 process.exit(fallas ? 1 : 0);

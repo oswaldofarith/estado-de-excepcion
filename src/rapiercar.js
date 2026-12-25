@@ -30,7 +30,7 @@ export async function iniciarPrueba(g) {
 }
 
 class Prueba {
-  // g: { world, elevated, traffic, player, damage, hud, isTouch, mover }
+  // g: { world, elevated, traffic, player, damage, hud, missions, isTouch, mover }
   constructor(g, R) {
     this.g = g; this.R = R;
     this.baja = true; // cámara detrás del carro
@@ -48,6 +48,7 @@ class Prueba {
   subir(car) {
     if (this.car && this.car !== car) this.quitar();
     this.car = car;
+    this.g.missions.offers = nada; // sin mensajes de misiones durante la prueba
     if (this.modo !== 'hoy') this.poner();
     else this.medirHoy();
     this.pinta();
@@ -263,7 +264,7 @@ class Prueba {
     if (crudo < 0.5) { m.t += crudo; m.n++; m.ms += this.ms || 0; m.pico = Math.max(m.pico, this.ms || 0); }
     if (w.t > 0.8) {
       const s = (k, r) => (this.med[k].n > 30 ? `${r}: ${Math.round(this.med[k].n / this.med[k].t)} cuadros/s, ${(this.med[k].ms / this.med[k].n).toFixed(2).replace('.', ',')} ms` : '');
-      this.info.textContent = [`Ahora ${Math.round(w.n / w.t)} cuadros/s, física ${(w.ms / w.n).toFixed(2).replace('.', ',')} ms`, s('hoy', 'Hoy'), s('rapier', 'Rapier')].filter(Boolean).join(' · ');
+      this.info.textContent = [`Ahora ${Math.round(w.n / w.t)} cuadros/s, física ${(w.ms / w.n).toFixed(2).replace('.', ',')} ms`, s('hoy', 'Hoy'), s('rapier', 'Rapier')].filter(Boolean).join('\n');
       this.ventana = { t: 0, n: 0, ms: 0, pico: 0 };
     }
   }
@@ -332,14 +333,16 @@ class Prueba {
   // ---------- botones ----------
   panel() {
     const st = document.createElement('style');
-    st.textContent = `#rapier{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));width:max-content;max-width:min(430px,calc(100vw - 400px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:600 13px/1.2 system-ui,sans-serif;pointer-events:none}
-#rapier button{pointer-events:auto;touch-action:manipulation;min-height:40px;padding:6px 12px;border-radius:20px;border:2px solid #ffffff99;background:#0b2233d9;color:#fff;font:inherit;cursor:pointer}
+    // en la prueba sobran los botones del reloj, la radio, el mapa, el teléfono…: ahí van los de la prueba
+    st.textContent = `body.prueba-r #corner{display:none}
+#rapier{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));width:min(360px,calc(100vw - 480px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:600 13px/1.2 system-ui,sans-serif;pointer-events:none}
+#rapier button{flex:1 1 auto;pointer-events:auto;touch-action:manipulation;min-height:40px;padding:4px 8px;border-radius:20px;border:2px solid #ffffff99;background:#0b2233d9;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
 #rapier button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
-#rapier .modo{flex:1 0 100%;font-size:15px;min-height:46px}#rapier .modo.r{background:#b5471bee}#rapier .modo small{display:block;font-weight:500;font-size:12px;opacity:.9}
+#rapier .modo{flex:1 0 100%;font-size:15px;min-height:44px}#rapier .modo.r{background:#b5471bee}#rapier .modo small{display:block;font-weight:500;font-size:12px;opacity:.9}
 #rapier .aviso{background:#c0392b;animation:rap 1s infinite alternate}@keyframes rap{to{border-color:#ffd166}}
-#rapier .info{flex:1 0 100%;text-align:center;color:#fff;font-weight:500;font-size:12px;text-shadow:0 1px 3px #000,0 0 6px #000}
-@media (max-aspect-ratio:1/1){#rapier{top:calc(182px + env(safe-area-inset-top));max-width:calc(100vw - 90px)}}
-@media (min-aspect-ratio:1/1) and (max-width:900px){#rapier{max-width:calc(100vw - 440px)}#rapier button{padding:5px 9px;min-height:36px}}
+#rapier .info{white-space:pre-line;flex:1 0 100%;text-align:center;color:#fff;font-weight:500;font-size:12px;text-shadow:0 1px 3px #000,0 0 6px #000}
+html body.prueba-r #toast{left:50%;transform:translateX(-50%);top:calc(148px + env(safe-area-inset-top));bottom:auto;text-align:center;max-width:min(340px,calc(100vw - 32px))}
+@media (max-aspect-ratio:1/1){#rapier{top:calc(130px + env(safe-area-inset-top));width:min(420px,calc(100vw - 24px))}html body.prueba-r #toast{top:calc(268px + env(safe-area-inset-top))}}
 @media (prefers-reduced-motion:reduce){#rapier .aviso{animation:none}}`;
     document.head.append(st);
     const el = document.createElement('div'); el.id = 'rapier'; el.hidden = true;
@@ -351,6 +354,7 @@ class Prueba {
     this.info = document.createElement('div'); this.info.className = 'info'; el.append(this.info);
     document.body.append(el);
     this.el = el;
+    document.body.classList.add('prueba-r');
   }
 
   pinta() {

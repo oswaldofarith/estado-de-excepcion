@@ -16,19 +16,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  node:
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Física del carro (Node)
+        if: matrix.k == 0
         run: node pipeline/prueba-rapier.mjs
       - name: Las pruebas rápidas del juego, comparadas con main
         run: |
-          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
           cd /tmp/main
@@ -48,7 +52,7 @@ jobs:
       - name: Tamaños comparados con main
         run: |
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
-          (cd /tmp/main && npm run build > /dev/null)
+          npm --prefix /tmp/main run build > /dev/null
           t() { for f in $1/assets/*.js; do echo "$(basename $f) $(stat -c %s $f) gzip $(gzip -9c $f | wc -c) brotli $(brotli -c $f | wc -c)"; done; }
           { echo "== main"; t /tmp/main/dist; echo "== prueba-rapier"; t dist; } | tee /tmp/tamanos.txt
       - name: Página recortada
@@ -75,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [hoy, rapier, dedos, apagada]
+        parte: [hoy, rapier, hoy-video, rapier-video, dedos, apagada]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

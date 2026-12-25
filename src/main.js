@@ -440,7 +440,7 @@ async function boot() {
   patchTree(scene);
   if (prueba) {
     const { iniciarPrueba } = await import('./rapiercar.js');
-    lab = await iniciarPrueba({ world, elevated, traffic, player, damage, hud, isTouch, mover: async (x, z) => { traveling = true; try { await loadAround(x, z); } finally { traveling = false; last = performance.now(); } } });
+    lab = await iniciarPrueba({ world, elevated, traffic, player, damage, hud, missions, isTouch, mover: async (x, z) => { traveling = true; try { await loadAround(x, z); } finally { traveling = false; last = performance.now(); } } });
     if (!Number.isFinite(hq)) { daynight.hour = 10; daynight.apply(); }
     if (!ownCar) makeOwnCar(player.pos.x, player.pos.z, 0);
     lab.subir(ownCar);
@@ -1036,7 +1036,7 @@ function updateCamera(dt) {
 // detrás del personaje. Manejando siempre se usa la vista de arriba. Se recuerda entre partidas.
 const vistaQ = new URLSearchParams(location.search).get('vista');
 let lowView = vistaQ ? vistaQ === 'baja' : (() => { try { return localStorage.getItem('gye-vista') === 'baja'; } catch { return false; } })();
-let lowT = lowView ? 1 : 0, camShoulder = 0.55, hidHero = false, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 5.5, lowFov = 0, lastFov = 42;
+let lowT = lowView || prueba ? 1 : 0, camShoulder = 0.55, hidHero = false, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 5.5, lowFov = 0, lastFov = 42;
 const lookD = { x: 0, y: 0 };
 const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new THREE.Vector3(), lowAim = new THREE.Vector3(), sunAim = new THREE.Vector3();
 const topPos = new THREE.Vector3(), topQ = new THREE.Quaternion(), poseCam = new THREE.PerspectiveCamera();
