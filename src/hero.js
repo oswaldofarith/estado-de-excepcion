@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { HERO_BODY } from './herobody-data.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
-import { FightLayer, LOWER } from './fightanim.js';
+import { FightLayer, LOWER, FIGHT } from './fightanim.js';
 
 // huesos: nombre, padre, posición de la articulación (en el modelo, de pie). Los 14 primeros son los de
 // las animaciones (mismo orden que heroanim-data.js y fightanim.js).
@@ -289,9 +289,8 @@ const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 // Las vueltas de caminar, trotar y correr empiezan con el pie izquierdo adelante, así se mezclan
 // en la misma fase del paso.
 const NB = ANB;
-// las capturas son de un cuerpo con piernas de 0,85 (cadera a tobillo): el paso y el subir y bajar de la cadera
-// se estiran al largo de estas piernas, así el pie apoyado no patina
-const LEGK = (BONES[B.hips][3] - BONES[B.footL][3]) / 0.85;
+// (retarget.py ya pasa las capturas al largo de estas piernas: paso y cadera vienen a escala)
+const LEGK = 1;
 const CLIP = {};
 for (const [k, c] of Object.entries(HERO_ANIMS)) {
   CLIP[k] = { dur: c.dur, stride: c.stride * LEGK, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
@@ -339,7 +338,22 @@ export function heroAction(g, name, { rate = 1, hold = false, now = false } = {}
 export function heroStop(g) { const u = g.userData; if (u) { u.act = null; u.aw = 0; } }
 // La capa de pelea (fightanim.js): puñetes, patadas, guardia, golpes recibidos y caídas van encima de todo lo
 // demás. heroFight(g) la devuelve (se crea al pedirla): .play('punchR'), .stop(), .cut()
-export function heroFight(g) { const u = g.userData; return u.fl || (u.fl = new FightLayer()); }
+export function heroFight(g) { const u = g.userData; return u.fl || (u.fl = new FightLayer(HERO_FIGHT)); }
+// golpes de boxeadores reales (retarget.py, fight_*): reemplazan los de poses clave solo en el protagonista.
+// Van un poco más rápidos que la captura (el juego pide golpes vivos); el momento del golpe, desde cuándo se
+// encadena y por dónde entra encadenado se escalan con la duración
+const FSPD = 1.25;
+const HERO_FIGHT = {};
+for (const [k, c] of Object.entries(HERO_ANIMS)) {
+  if (!k.startsWith('fight_')) continue;
+  const name = k.slice(6), base = FIGHT[name];
+  if (!base) continue;
+  // la guardia es una vuelta: sampleFight espera el primer cuadro repetido al final
+  const cq = base.loop ? [...c.q, ...c.q.slice(0, 56)] : c.q, ch = base.loop ? [...c.h, ...c.h.slice(0, 3)] : c.h;
+  const dur = base.loop ? c.dur : c.dur / FSPD, r = dur / base.dur;
+  HERO_FIGHT[name] = { ...base, name, dur, n: cq.length / 56, q: Float32Array.from(cq, (v) => v / 1000), h: Float32Array.from(ch, (v) => v / 1000),
+    ...(c.hit != null ? { hit: c.hit / FSPD, cancel: base.cancel * r, skip: (base.skip || 0) * r } : {}) };
+}
 // ¿está saltando (la animación de una sola vez es el salto)?
 export function heroJumping(g) { const u = g.userData; return u.act === 'jump' && u.at < CLIP.jump.dur * 0.8; }
 // tiempo que le queda a la animación de una sola vez (0 si no hay)
@@ -487,7 +501,9 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // algo cerrados y en la pelea hacen puño
   for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
   u.fist = (u.fist || 0) + ((fl && fl.c ? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
-  const fa = 0.06 + 0.95 * u.fist, ta = 0.08 + 0.5 * u.fist; // (la malla ya trae los dedos algo doblados)
+  // corriendo, las manos se cierran a medias (no van con los dedos abiertos)
+  const rc = 0.45 * u.run * mv * (1 - u.fist);
+  const fa = 0.06 + 0.95 * u.fist + rc, ta = 0.08 + 0.5 * u.fist + 0.5 * rc; // (la malla ya trae los dedos algo doblados)
   bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);
   bn[B.thumbL].quaternion.setFromAxisAngle(_ax, -ta); bn[B.thumbR].quaternion.setFromAxisAngle(_ax, ta);
 
@@ -500,6 +516,32 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
 
   // cada pie sobre su piso (vereda, calle, escalón, rampa); en el aire o en el suelo tendido, no
   if (ground) footIK(g, u, bn, ground, dt, fAir ? 1 - fw : u.act === 'jump' ? 1 : Math.max(lw0, fw), mv);
+
+  // las muñecas van un poco detrás del antebrazo al bracear (sueltas, no tiesas)
+  const wr = u.wr || (u.wr = [null, null]);
+  [[B.foreL, B.handL, 0], [B.foreR, B.handR, 1]].forEach(([fo, ha, i]) => {
+    modelQ(bn, fo, _P2); _v1.set(0, -1, 0).applyQuaternion(_P2);
+    const a = Math.atan2(_v1.x, -_v1.y);
+    if (wr[i] === null || dt > 0.2) wr[i] = a;
+    wr[i] += (a - wr[i]) * Math.min(1, dt * 9);
+    const lag = Math.max(-0.3, Math.min(0.3, (wr[i] - a) * 0.45)) * (1 - u.fist);
+    bn[ha].quaternion.identity();
+    rotModel(bn, ha, _az, lag);
+  });
+  // la punta del pie se dobla al despegar: el talón sube y los dedos siguen en el piso
+  const toe = u.toe || (u.toe = [0, 0]);
+  [[B.thighL, B.shinL, B.footL, B.toeL, 0], [B.thighR, B.shinR, B.footR, B.toeR, 1]].forEach(([th, sh, ft, to, i]) => {
+    modelQ(bn, ft, _P2); _v1.set(1, 0, 0).applyQuaternion(_P2);
+    const pitch = Math.asin(Math.max(-1, Math.min(1, _v1.y)));
+    hips.updateMatrix(); bn[th].updateMatrix(); bn[sh].updateMatrix(); bn[ft].updateMatrix();
+    _m.multiplyMatrices(hips.matrix, bn[th].matrix).multiply(bn[sh].matrix).multiply(bn[ft].matrix);
+    const ty = _p.copy(bn[to].position).applyMatrix4(_m).y;
+    const gy = u.ik && u.ik.seen ? u.ik.dy[i] : 0;
+    const c = 1 - smooth((ty - gy - 0.06) / 0.06);
+    const want = pitch < 0 ? Math.min(0.75, -pitch) * c : 0;
+    toe[i] += (want - toe[i]) * Math.min(1, dt * 20);
+    bn[to].quaternion.setFromAxisAngle(_az, toe[i]);
+  });
 }
 
 

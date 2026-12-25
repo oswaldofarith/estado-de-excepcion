@@ -285,6 +285,13 @@ async function play(size, viewport, phone) {
     st = await state(page);
     check(size, 'al soltar se detiene', st.speed < 0.3 && st.move < 0.15, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}`);
     await close(page, `${out}/${size}-se-detiene.png`, 0.5);
+    // golpes (jab, recto, gancho) y guardia, a cámara lenta para que entren varios cuadros por golpe
+    for (const name of ['punchL', 'punchR', 'hookR', 'ready']) {
+      await page.evaluate((n) => window.__gye.player.fightLayer().play(n, { rate: n === 'ready' ? 1 : 0.18, fade: 0.05 }), name);
+      for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-pelea-${name}-${i}.png`, Math.PI / 2 + 0.5, 5.5, 1.3, 0.4); await page.waitForTimeout(200); }
+    }
+    await page.evaluate(() => window.__gye.player.fightLayer().stop && window.__gye.player.fightLayer().stop());
+    await page.waitForTimeout(600);
   }
   // saltar: Espacio en la computadora; en el teléfono, el botón grande dice «Saltar» si no hay carro cerca
   await page.waitForTimeout(800);

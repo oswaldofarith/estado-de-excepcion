@@ -77,7 +77,7 @@ export class Fight {
     // hasta dos golpes en espera: quien aprieta tres veces de corrido arma el combo completo
     if (key && pl.buf.length < 2) pl.buf += key;
     if (pl.move) {
-      const c = FIGHT[pl.move];
+      const c = lay.clip(pl.move);
       pl.t += dt;
       P.fLock = 0; P.fBusy = true;
       const h = P.heading, fx = Math.cos(h), fz = Math.sin(h);
@@ -148,7 +148,7 @@ export class Fight {
       pl.fin = pl.chain.length >= 3;
       if (pl.fin) pl.chain = '';
     }
-    const c = FIGHT[name];
+    const c = lay.clip(name);
     if (jumping) P.stopAction();
     lay.play(name, { from: chained ? c.skip || 0 : jumping && c.arc ? c.arc[0] + 0.03 : 0, fade: chained ? 0.09 : 0.07 });
     pl.move = name; pl.t = lay.t; pl.hit = false; pl.ready = 0; pl.grace = 0; pl.guard = false; pl.blockT = 0;

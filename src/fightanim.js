@@ -534,15 +534,19 @@ export const FIGHT_BONES = BONES;
 // estaba para que un golpe salga del anterior sin saltos.
 const sm = (f) => (f <= 0 ? 0 : f >= 1 ? 1 : f * f * (3 - 2 * f));
 export class FightLayer {
-  constructor() {
+  // over: animaciones propias de quien pelea (el protagonista trae golpes de captura de movimiento), con los
+  // mismos nombres y datos de juego que FIGHT; lo que no traiga sale de FIGHT
+  constructor(over = null) {
+    this.over = over;
     this.c = null; this.t = 0; this.rate = 1; this.w = 0; this.on = false;
     this.b = 0; this.bd = 0.08;
     this.q = new Float32Array(NB * 4); this.h = new Float32Array(3);
     this.sq = new Float32Array(NB * 4); this.sh = new Float32Array(3);
   }
   // from: por dónde entra (s); fade: cuánto tarda en fundir desde la pose anterior
+  clip(name) { return (this.over && this.over[name]) || FIGHT[name]; }
   play(name, { from = 0, fade = 0.08, rate = 1 } = {}) {
-    const c = typeof name === 'string' ? FIGHT[name] : name;
+    const c = typeof name === 'string' ? this.clip(name) : name;
     if (!c) return 0;
     if (this.c && this.w > 0.05) { this.sq.set(this.q); this.sh.set(this.h); this.b = 1; this.bd = Math.max(0.01, fade); } else this.b = 0;
     this.c = c; this.t = from; this.rate = rate; this.on = true;

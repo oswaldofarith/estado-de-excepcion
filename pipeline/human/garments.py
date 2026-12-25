@@ -101,6 +101,8 @@ def jean_cuff(V2, idx, w, body, Pk, s_, hem_y, PAL, hexrgb):
     return (V, T, Cc, Kc) + skin_from(V, V2[leg], idx[leg], w[leg])
 
 
+COLLAR_POINTS = False  # puntas de tela sobre la chaqueta: en el juego se veían como banderitas negras; la hoja ya las pinta
+
 def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb, occ=None):
     """cuello de la camisa: una tira parada alrededor del cuello, abierta adelante, que tapa el borde
     entre la piel y la camisa (que en la malla sigue los triángulos)"""
@@ -134,7 +136,13 @@ def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb, occ=None):
     idxs = np.where(keep)[0]
     order = np.argsort(np.where(phis[idxs] < 0, phis[idxs] + 2 * np.pi, phis[idxs]))  # de la izquierda por atrás a la derecha
     idxs = idxs[order]
-    Vc = np.concatenate([r[idxs] for r in rows]); m_ = len(idxs)
+    # las puntas de la tira bajan redondeadas hacia el frente (un corte recto parado se veía como un pico)
+    m_ = len(idxs)
+    for e in range(6):
+        k = (1 - e / 6) ** 2
+        for jj in (e, m_ - 1 - e):
+            rows[2][idxs[jj], 1] -= 0.017 * k; rows[1][idxs[jj], 1] -= 0.007 * k
+    Vc = np.concatenate([r[idxs] for r in rows])
     T = []
     for r in range(len(rows) - 1):
         for a in range(m_ - 1):
@@ -145,7 +153,7 @@ def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb, occ=None):
     # chaqueta (tapan el borde de la camisa y el final de la tira, que se veían como picos)
     occ = V2[body] if occ is None else np.concatenate([V2[body], occ])
     nT = len(Vc); VL = []; TL = []
-    for jend in (0, m_ - 1):
+    for jend in ((0, m_ - 1) if COLLAR_POINTS else ()):
         A = rows[2][idxs[jend]]; sg = np.sign(A[2])
         O = A + np.array([0, -0.004, sg * 0.042]); Cp = A + np.array([0, -0.088, sg * 0.03])
         nS = 7; pts = []; ij = {}

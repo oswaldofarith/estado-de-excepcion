@@ -10,7 +10,7 @@ const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(
   { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 const THREE = await import('three');
-const { makeHero, animateHero, heroAction, heroActionLeft } = await import('../src/hero.js');
+const { makeHero, animateHero, heroAction, heroActionLeft, heroFight } = await import('../src/hero.js');
 
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
@@ -321,6 +321,18 @@ const t1 = performance.now();
 for (let k = 0; k < 10000; k++) { g.position.x += 0.05; animateHero(g, (6 + Math.sin(k * 0.01) * 2.5) / SC, 1 / 60, 0.3, curb); }
 const perIK = (performance.now() - t1) / 10000;
 check('animar con la pisada cuesta poco', perIK < 0.08, `${(perIK * 1000).toFixed(1)} µs por cuadro`);
+
+// pelea: los golpes de captura de movimiento reemplazan los de poses clave solo en el protagonista
+{
+  const g = makeHero(), fl = heroFight(g);
+  const mine = ['punchL', 'punchR', 'hookR', 'ready'].filter((k) => fl.over && fl.over[k]);
+  check('el protagonista trae jab, recto, gancho y guardia de boxeadores reales', mine.length === 4, mine.join(' '));
+  const okT = ['punchL', 'punchR', 'hookR'].every((k) => { const c = fl.clip(k); return c.hit > 0 && c.hit < c.cancel && c.cancel <= c.dur && c.q.length === c.n * 56; });
+  check('cada golpe pega antes de poder encadenar el siguiente', okT);
+  fl.play('punchR'); let bad = 0;
+  for (let i = 0; i < 80; i++) { animateHero(g, 0, 1 / 60, 0); g.traverse((o) => { if (o.isBone && !Number.isFinite(o.quaternion.w)) bad++; }); }
+  check('pegar con la animación nueva no rompe el esqueleto', bad === 0);
+}
 
 if (fails) { console.error(fails, 'fallas'); process.exit(1); }
 console.log('todo bien');

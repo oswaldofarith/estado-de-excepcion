@@ -115,7 +115,9 @@ def hoja():
 DEBUG = False
 
 
-def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=4.0):
+GAIN_SIGMA = 30.0  # texeles
+
+def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     """Vh, Th, UVh: la parte de la cabeza (posición final, triángulos, UV en 0..1 de la caja de la cabeza)"""
     H, W = tex.shape[:2]
     img, dist = hoja()
@@ -127,7 +129,7 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=4.0):
     Nv = vnormals(Vh, Th)
     N = np.einsum('nk,nkd->nd', b, Nv[Th[ti]]); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
     if Vocc is None: Vocc, Tocc = Vh, Th
-    acc = np.zeros((len(P), 3)); wsum = np.zeros(len(P)); dbg = {}
+    acc = np.zeros((len(P), 3)); wsum = np.zeros(len(P)); dbg = {}; S = {}
     for name, vw in VIEWS.items():
         zb = zbuf(Vocc, Tocc, vw, img.shape)
         u, v = uvmap(P, vw)
@@ -138,7 +140,28 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=4.0):
         ins = dist[np.clip(v.astype(int), 0, img.shape[0] - 1), np.clip(u.astype(int), 0, img.shape[1] - 1)] < 25
         f = np.clip(N @ np.asarray(vw['dirn']), 0, 1)
         w = (f + 0.02) ** sharp * vis * ins * (f > 0.05)
-        acc += bilinear(img, u, v) * w[:, None]; wsum += w; dbg[name] = w
+        S[name] = bilinear(img, u, v); dbg[name] = w
+    # cada vista de la hoja tiene su propia luz (el frente más claro): las de los lados y la de atrás se llevan
+    # al tono de la vecina donde las dos ven lo mismo, con un factor suave; así el paso de una a otra no
+    # deja un borde (en la frente y las sienes se veía como una placa)
+    def armonizar(dst, ref, wd, wr):
+        m = (np.minimum(wd, wr) > 1e-3).astype(float)
+        L = lambda c: c @ np.array([0.3, 0.55, 0.15])
+        def tx(x):
+            o = np.zeros((H, W)); o[has] = x; return o
+        def blur(x): return nd.gaussian_filter(x, GAIN_SIGMA)
+        num, den, cnt = blur(tx(L(ref) * m)), blur(tx(L(dst) * m)), blur(tx(m))
+        g = np.where(cnt > 1e-4, num / np.maximum(den, 1e-6), 1.0)
+        # lejos de lo compartido, el factor se acerca a 1
+        k = np.clip(cnt / 0.05, 0, 1)
+        g = 1 + (np.clip(g, 0.7, 1.4) - 1) * k
+        return dst * g[has][:, None]
+    for sd in ('side', 'sideL'): S[sd] = armonizar(S[sd], S['front'], dbg[sd], dbg['front'])
+    wl = dbg['side'] + dbg['sideL']
+    lado = (S['side'] * dbg['side'][:, None] + S['sideL'] * dbg['sideL'][:, None]) / np.maximum(wl, 1e-12)[:, None]
+    S['back'] = armonizar(S['back'], lado, dbg['back'], wl)
+    for name in VIEWS:
+        acc += S[name] * dbg[name][:, None]; wsum += dbg[name]
     col = acc / np.maximum(wsum, 1e-12)[:, None]
     a = np.clip(wsum / 0.02, 0, 1)
     # lo que ninguna vista ve (detrás de la oreja, bajo la mandíbula, arriba de la coronilla) toma el color del

@@ -29,7 +29,11 @@ MAP = {'hips': 'Hips', 'spine': 'Spine', 'chest': 'Spine1', 'head': 'Head',
        'thighL': 'LeftUpLeg', 'shinL': 'LeftLeg', 'footL': 'LeftFoot',
        'thighR': 'RightUpLeg', 'shinR': 'RightLeg', 'footR': 'RightFoot'}
 CHILD = {'armL': 'LeftForeArm', 'foreL': 'LeftHand', 'armR': 'RightForeArm', 'foreR': 'RightHand'}
-OUR_HIP_Y = 0.93  # altura de la articulación de la cadera del protagonista (en el modelo)
+# el esqueleto del protagonista sale de src/herobody-data.js (huesos y suela, en metros del modelo)
+_HB = open(os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'herobody-data.js')).read()
+_HB = json.loads(_HB[_HB.index('{'):_HB.rindex('}') + 1])
+_BN = {b[0]: b for b in _HB['bones']}
+OUR_HIP_Y = (_BN['thighL'][3] + _BN['thighR'][3]) / 2  # altura de la articulación de la cadera (el suelo es y = 0)
 
 def Ry(deg):
     a = np.radians(deg); c, s = np.cos(a), np.sin(a)
@@ -136,12 +140,12 @@ def segment_clip(b, lo, hi, n, yaw, anchor):
     return dict(dur=(hi - lo) * b.dt, stride=0.0, q=rq, h=rh, f0=lo, f1=hi, yaw=yaw)
 
 # ---- el esqueleto del protagonista, para ajustar pies y manos ----
-BONES = [(0, .95, 0), (0, 1.05, 0), (0, 1.27, 0), (0, 1.6, 0), (0, 1.47, -.245), (0, 1.2, -.25), (0, 1.47, .245), (0, 1.2, .25),
-         (0, .93, -.12), (0, .52, -.12), (0, .1, -.12), (0, .93, .12), (0, .52, .12), (0, .1, .12)]
+BONES = [tuple(_BN[o][2:5]) for o in OURS]
 OFF = [np.array(BONES[i]) - (np.array(BONES[PARENT[i]]) if PARENT[i] >= 0 else 0) for i in range(14)]
-SOLE = [np.array([-0.095, -0.103, 0]), np.array([0.215, -0.103, 0])]
-HAND = {5: np.array([0.01, -0.34, 0]), 7: np.array([0.01, -0.34, 0])}
-REST_HIPS = np.array([0, 0.95, 0])
+SOLE = [np.array(v) for v in _HB['sole']]
+FIST = (_BN['handL'][3] + _BN['fingL'][3]) / 2 - _BN['foreL'][3]  # centro del puño respecto al codo
+HAND = {5: np.array([0.0, FIST, 0]), 7: np.array([0.0, FIST, 0])}
+REST_HIPS = np.array(BONES[0])
 
 def fk_ours(q, h):
     """q (14, 4), h (3,) desplazamiento de la cadera → rotaciones y posiciones de cada hueso en el modelo"""
@@ -212,9 +216,10 @@ def qmul(a, b):
     return np.array([aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
                      aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz])
 
-# anillos del tronco en src/hero.js (altura, radio adelante, atrás, al costado)
-TORSO = [(0.9, .188, .166, .232), (0.96, .195, .16, .226), (1.03, .214, .155, .216), (1.11, .232, .15, .212),
-         (1.19, .233, .15, .211), (1.27, .212, .152, .214), (1.35, .19, .157, .221), (1.42, .17, .152, .222), (1.47, .145, .135, .21)]
+# anillos del tronco (altura, radio adelante, atrás, al costado)
+TORSO = [(0.95, 0.116, 0.09, 0.2), (1.01, 0.129, 0.095, 0.181), (1.07, 0.16, 0.12, 0.191), (1.13, 0.154, 0.118, 0.182),
+         (1.19, 0.157, 0.116, 0.169), (1.25, 0.164, 0.112, 0.165), (1.31, 0.167, 0.097, 0.165), (1.37, 0.182, 0.091, 0.165),
+         (1.43, 0.185, 0.093, 0.16)]  # medidos en la malla (los mismos de pipeline/smoke-hero.mjs)
 HAND_R = 0.035  # media mano
 
 def inside_torso(p):
@@ -270,14 +275,41 @@ def pack(c):
 
 CLIPS = [
     # nombre, captura, cuadros, muestras, vuelta
-    ('walk', '08_02', (140, 264), 32, True),   # caminar
-    ('jog', '35_17', (28, 117), 24, True),     # trotar
-    ('run', '16_55', (104, 175), 22, True),     # correr
+    ('walk', '08_01', (57, 178), 32, True),    # caminar (erguido, braceo suelto)
+    ('jog', '16_36', (56, 151), 24, True),     # trotar
+    ('run', '16_45', (29, 112), 22, True),     # correr (erguido, brazos que empujan)
     ('idle', '40_11', (240, 660), 56, True),   # parado esperando el bus
     ('jump', '16_01', (70, 235), 36, False),   # salto en el sitio
     ('sit', '13_01', (390, 590), 28, False),   # sentarse (para entrar al carro)
     ('stand', '13_01', (860, 990), 22, False), # pararse (al bajar del carro)
 ]
+
+# ---- pelea (solo el protagonista): golpes de boxeadores diestros de la base de CMU (sujetos 13 y 14)
+# nombre del golpe en src/fightanim.js, captura, cuadro del golpe (brazo estirado o gancho en el blanco), segundos
+# antes y después. La guardia que respira entre golpes es un tramo quieto del mismo boxeador.
+FIGHT_CLIPS = [
+    ('punchL', '13_18', 400, 0.20, 0.25),  # jab de izquierda
+    ('punchR', '13_18', 438, 0.25, 0.30),  # recto de derecha
+    ('hookR', '14_01', 2321, 0.30, 0.35),  # gancho de derecha
+]
+FIGHT_READY = ('ready', '13_18', (2208, 2352))  # en guardia, respirando (vuelta)
+
+def target_yaw(b, f):
+    """hacia dónde está el rival en el cuadro f: la línea del pie de atrás (derecho) al de adelante (izquierdo)"""
+    _, Pos = b.fk(); I = b.idx
+    d = P @ (Pos[f, I['LeftFoot']] - Pos[f, I['RightFoot']])
+    return float(np.degrees(np.arctan2(-d[2], d[0])))
+
+def fight_clip(b, pk, pre, post, fps=60):
+    lo, hi = pk - round(pre / b.dt), pk + round(post / b.dt)
+    Q, H, scale, yaw = retarget(b, list(range(lo, hi + 1)), target_yaw(b, lo))
+    # sin deriva: la cadera vuelve a donde empezó (el juego mueve al jugador hacia el rival por su cuenta)
+    F = len(H); H0, H1 = H[0].copy(), H[-1].copy()
+    for k in range(F):
+        t = k / (F - 1); H[k, [0, 2]] -= (H0 + (H1 - H0) * t)[[0, 2]]
+    dur = (hi - lo) * b.dt; n = round(dur * fps) + 1
+    rq, rh = resample(Q, H, n, False)
+    return dict(dur=dur, stride=0.0, q=rq, h=rh, f0=lo, f1=hi, yaw=yaw, hit=pre)
 
 if __name__ == '__main__':
     folder, out = sys.argv[1], sys.argv[2]
@@ -296,7 +328,20 @@ if __name__ == '__main__':
         clips[name] = c
         print(name, src, a, z, 'dur', round(c['dur'], 3), 'stride', round(c['stride'], 3), 'speed', round(c['stride'] / c['dur'], 2),
               'yaw', round(c['yaw'], 1), 'abd', [round(x, 2) for x in c['abd']], 'head', round(c['head'], 1), 'hipY', round(c['h'][:, 1].min(), 3), round(c['h'][:, 1].max(), 3))
+    for name, src, pk, pre, post in FIGHT_CLIPS:
+        b = load(src, folder)
+        c = settle(fight_clip(b, pk, pre, post), b, False)
+        c = level_head(c, 6.0)
+        clips['fight_' + name] = c
+        print('fight', name, src, pk, 'dur', round(c['dur'], 3), 'hit', c['hit'], 'yaw', round(c['yaw'], 1), 'head', round(c['head'], 1))
+    name, src, (a, z) = FIGHT_READY
+    b = load(src, folder)
+    c = loop_clip(b, a, z, 36, target_yaw(b, a)); c = settle(c, b, True); c = level_head(c, 6.0)
+    clips['fight_' + name] = c
+    print('fight', name, src, a, z, 'dur', round(c['dur'], 3))
     data = {k: pack(c) for k, c in clips.items()}
+    for k, c in clips.items():
+        if 'hit' in c: data[k]['hit'] = round(c['hit'], 4)
     with open(out, 'w') as f:
         f.write('// Generado por pipeline/mocap/retarget.py a partir de capturas de movimiento de la base de datos de\n'
                 '// Carnegie Mellon (mocap.cs.cmu.edu; creada con fondos de la NSF, EIA-0196217). No editar a mano.\n'
