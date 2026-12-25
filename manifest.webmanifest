@@ -1,0 +1,16 @@
+{
+  "name": "Estado de excepción · Guayaquil",
+  "short_name": "Estado de excepción",
+  "description": "Juego de mundo abierto en Guayaquil",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c1228",
+  "theme_color": "#1c1228",
+  "icons": [
+    { "src": "iconos/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
