@@ -120,7 +120,7 @@ def proyectar(o, sharp=3.0):
     N = vnormals(V, T)
     V = V.copy(); V[:, 1] = warp_y(V[:, 1])
     head = (V0[:, 1] > 1.62) & (np.abs(V0[:, 2]) < 0.16)
-    neck = (K == 0) & head & (V0[:, 1] < 1.66) & (V0[:, 0] > -0.02)   # garganta: la hoja pinta ahí el cuello de la camisa
+    neck = (K == 0) & (V0[:, 1] > 1.55) & (V0[:, 1] < 1.66) & (np.abs(V0[:, 2]) < 0.16) & (V0[:, 0] > -0.02)   # garganta: la hoja pinta ahí el cuello de la camisa
     # el cuello de la camisa y el oro (cadena, reloj, pulsera) se quedan con su color: en la hoja no calzan al
     # centímetro y salían rayas de piel y de cuello
     shirt_collar = (K == 1) & (V0[:, 1] > 1.57)

@@ -217,15 +217,17 @@ const SHEEN_APPLY = /* glsl */ `
   outgoingLight *= 1.0 + 0.9 * gSa;
   #endif
   float fr = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.5);
-  if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += vec3(0.1, 0.1, 0.11) * fr + vec3(0.012);
-  else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr;
+  // (lo que viene de la hoja ya trae sus brillos dibujados: los de aquí van suaves encima, si no el cuero se agrisa)
+  float gl = 1.0 - 0.75 * gSa;
+  if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += (vec3(0.1, 0.1, 0.11) * fr + vec3(0.012)) * gl;
+  else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr * gl;
   else if (vCloth > 7.5 && vCloth < 9.5) outgoingLight += diffuseColor.rgb * (0.3 + 0.8 * fr);
   // brillo del cuero (chaqueta y botas): un reflejo del sol, como en la hoja; la luz del juego no tiene brillo propio
   #if NUM_DIR_LIGHTS > 0
   if (vCloth > 4.5 && vCloth < 6.5) {
     vec3 hv = normalize(directionalLights[0].direction + normalize(vViewPosition));
     float sp = pow(max(dot(normal, hv), 0.0), 18.0);
-    outgoingLight += directionalLights[0].color * sp * (vCloth > 5.5 ? 0.16 : 0.08);
+    outgoingLight += directionalLights[0].color * sp * (vCloth > 5.5 ? 0.16 : 0.08) * gl;
   }
   #endif
   // luz de relleno en la piel y la cara (como la luz de personaje de los juegos): la cara no queda negra a contraluz
@@ -243,7 +245,7 @@ matHero.onBeforeCompile = (sh) => {
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-7';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-8';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
