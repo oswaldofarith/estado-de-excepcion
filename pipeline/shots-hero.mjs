@@ -290,7 +290,8 @@ async function play(size, viewport, phone) {
     for (const name of ['punchL', 'punchR', 'hookR']) {
       await page.evaluate((n) => { const lay = window.__gye.player.fightLayer(); lay.play(n, { from: lay.clip(n).hit, rate: 0, fade: 0.01 }); }, name);
       await page.waitForTimeout(500);
-      await close(page, `${out}/${size}-pelea-${name}-pega.png`, Math.PI / 2 + 0.5, 4.2, 1.35, 0.3);
+      // el jab sale con la izquierda: se mira desde ese lado (desde la derecha lo tapa el cuerpo)
+      await close(page, `${out}/${size}-pelea-${name}-pega.png`, (name === 'punchL' ? -1 : 1) * (Math.PI / 2 + 0.5), 5.2, 1.2, 0.3);
     }
     for (const name of ['punchL', 'punchR', 'hookR', 'ready']) {
       await page.evaluate((n) => window.__gye.player.fightLayer().play(n, { rate: n === 'ready' ? 1 : 0.18, fade: 0.05 }), name);
