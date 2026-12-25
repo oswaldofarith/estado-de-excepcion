@@ -130,6 +130,8 @@ const SHEEN_APPLY = /* glsl */ `
   if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += vec3(0.1, 0.1, 0.11) * fr + vec3(0.012);
   else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr;
   else if (vCloth > 7.5 && vCloth < 9.5) outgoingLight += diffuseColor.rgb * (0.3 + 0.8 * fr);
+  // luz de relleno en la piel y la cara (como la luz de personaje de los juegos): la cara no queda negra a contraluz
+  if (vCloth < 0.5 || vHUv.x >= 0.0) outgoingLight += diffuseColor.rgb * 0.22;
 }
 `;
 const matHero = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });

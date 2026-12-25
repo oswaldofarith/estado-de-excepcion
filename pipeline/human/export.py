@@ -87,7 +87,31 @@ def main():
     W = W / np.maximum(W.sum(1, keepdims=True), 1e-9)
     Wq = np.floor(W * 255).astype(int)
     r = 255 - Wq.sum(1); Wq[np.arange(len(Wq)), np.argmax(W, 1)] += r
-    C = np.round(srgb2lin(o['C']) * 255).astype(np.uint8)
+    # la clase de tela es "flat" en el shader (la toma un solo vértice del triángulo): donde un triángulo
+    # mezcla dos clases salen dientes de sierra (ruedo, puños, pulsera, cuello). Cada triángulo toma una sola
+    # clase (la más común de la malla entre las suyas) y se duplican los vértices del borde.
+    Cf = o['C'].copy()
+    cnt = np.bincount(K, minlength=16)
+    tk = K[T]; mixed = ~((tk[:, 0] == tk[:, 1]) & (tk[:, 1] == tk[:, 2]))
+    pick = np.take_along_axis(tk, np.argmax(cnt[tk], 1)[:, None], 1)[:, 0]
+    dup = {}; extra = []
+    T = T.copy()
+    for t in np.nonzero(mixed)[0]:
+        kk = pick[t]; src = T[t][K[T[t]] == kk][0]
+        for c in range(3):
+            v = T[t, c]
+            if K[v] == kk: continue
+            key = (v, kk)
+            if key not in dup:
+                dup[key] = len(V) + len(extra); extra.append((v, kk, src))
+            T[t, c] = dup[key]
+    if extra:
+        ev = np.array([e[0] for e in extra]); ek = np.array([e[1] for e in extra]); es = np.array([e[2] for e in extra])
+        V = np.concatenate([V, V[ev]]); N = np.concatenate([N, N[ev]]); uvq = np.concatenate([uvq, uvq[ev]])
+        I = np.concatenate([I, I[ev]]); Wq = np.concatenate([Wq, Wq[ev]]); K = np.concatenate([K, ek])
+        Cf = np.concatenate([Cf, Cf[es]])
+    print('bordes de tela:', int(mixed.sum()), 'triángulos,', len(extra), 'vértices duplicados')
+    C = np.round(srgb2lin(Cf) * 255).astype(np.uint8)
     # textura: JPEG a tamaño completo (1024 × 1536)
     tex = Image.fromarray((np.clip(o['tex'], 0, 1) * 255).astype(np.uint8))
     buf = io.BytesIO(); tex.save(buf, 'JPEG', quality=85, optimize=True)
@@ -97,7 +121,7 @@ def main():
     bones = [[nm, int(pa), *[round(float(x), 4) for x in J[i]]] for i, (nm, pa) in enumerate(zip(NAMES, PARENT))]
     # talón y punta de la bota respecto al tobillo (para apoyar los pies)
     fz = J[IDX['footL']]
-    bm = (o['K'] == 5) & (V[:, 2] < 0) & (V[:, 1] < 0.05)
+    bm = (K == 5) & (V[:, 2] < 0) & (V[:, 1] < 0.05)
     heel = [round(float(V[bm, 0].min() - fz[0]), 3), round(float(-fz[1]), 3), 0]
     toe = [round(float(V[bm, 0].max() - fz[0]) + 0.006, 3), round(float(-fz[1]), 3), 0]
     data = dict(n=int(len(V)), pq=PQ, pos=b64(np.round(V * PQ).astype(np.int16)), nrm=b64(np.round(N * 127).astype(np.int8)),
