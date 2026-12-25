@@ -48,10 +48,11 @@ def beard_mask(hx, hy, side, lips):
     top = top_c * (1 - t) + top_l * t
     m = smoothstep(top + 0.003, top - 0.004, hy)
     # por detrás: delante de la oreja, y bajo la quijada se va hacia atrás
-    back = 0.014 - 1.2 * np.clip(-0.03 - hy, 0, None)
+    back = 0.014 - 0.75 * np.clip(-0.03 - hy, 0, None)
     m *= smoothstep(back - 0.003, back + 0.003, hx)
     m *= 1 - smoothstep(0.098, 0.102, hx) * smoothstep(-0.011, -0.006, hy)  # la nariz
     m *= 1 - smoothstep(0.7, 0.88, lips)
+    m *= smoothstep(-0.118, -0.102, hy)  # bajo la quijada no baja por el cuello
     return m
 
 
