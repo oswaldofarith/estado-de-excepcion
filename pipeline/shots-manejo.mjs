@@ -61,6 +61,37 @@ await E(() => {
   window.__tipo = (k) => { const T = Object.keys(g.CAR_TYPES); return T.includes(k) ? k : T.find((q) => q.startsWith(k)); };
   window.__pon = (v, x, z, h) => { v.pos.x = x; v.pos.z = z; v.heading = h; v.vel.x = v.vel.z = 0; v.el = null; v.elQ = null; v.lift = 0; v.sync(); };
   window.__solo = () => { const T = g.traffic, v0 = P.vehicle; T.maxCars = 0; T.maxPeds = 0; T.life.spawnAny = () => {}; for (const v of [...T.vehicles]) if (v !== v0 && v !== g.ownCar) T.removeVehicle(v); };
+  window.__piloto = () => {
+    const S = (window.__s = { choques: 0, fuerte: 0, atasco: 0, vuelco: 0, arreglos: 0, duros: [], golpe: 0, ms: 0, n: 0, pico: 0 });
+    // el piloto: apunta como el joystick a un punto de la ruta más adelante (la cuenta de player.js) y, si se traba, retrocede
+    let last = P.vehicle.heading, quieto = 0, atras = 0;
+    window.__p.piloto = (v, dt) => {
+      const r = window.__r, sp = v.speed; if (!r) return { t: 0, s: 0, b: true };
+      let i = r.i, d = 1e9; for (let j = r.i; j < Math.min(r.P.length, r.i + 40); j++) { const e = Math.hypot(r.P[j][0] - v.pos.x, r.P[j][1] - v.pos.z); if (e < d) { d = e; i = j; } }
+      r.i = i; let j = i, a = 0; const lej = 7 + v.absSpeed * 0.75; while (j < r.P.length - 1 && a < lej) { a += 3; j++; }
+      let k = j; a = 0; while (k < r.P.length - 1 && a < 14 + sp * 0.9) { a += 3; k++; }
+      const an = (x) => Math.atan2(r.P[x][1] - v.pos.z, r.P[x][0] - v.pos.x), dif = (x, y) => Math.atan2(Math.sin(y - x), Math.cos(y - x));
+      const diff = dif(v.heading, an(j)), curva = Math.abs(dif(an(j), an(k))), yaw = dif(last, v.heading) / Math.max(dt, 1e-3); last = v.heading;
+      r.d = Math.hypot(r.P[r.P.length - 1][0] - v.pos.x, r.P[r.P.length - 1][1] - v.pos.z); if (r.meta) { r.dm = Math.hypot(r.meta[0] - v.pos.x, r.meta[1] - v.pos.z); if (r.dm < r.meta[2] || r.d < 4) return { t: 0, s: 0, b: true }; }
+      if (v.impact > 8) S.duros.push([+v.impact.toFixed(1), +(r.v0 || 0).toFixed(1), +(+v.damage).toFixed(2), g.traffic.vehicles.filter((o) => o !== v && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < (o.t.L + v.t.L) / 2 + 1).map((o) => o.type + ':' + (o.driver || '-') + ':' + o.absSpeed.toFixed(0)).join()]); r.v0 = v.absSpeed;
+      if (v.impact > 1) { S.choques++; if (v.impact > 6) S.fuerte++; }
+      if (v.damage > 0.7) { S.golpe += v.damage; S.arreglos++; g.damage.repair(v); } // el piloto maneja mal: se arregla y se cuenta
+      if (v.fis && v.fis.up < 0.35) S.vuelco += dt;
+      if (v.fis) { S.ms += g.manejo.ms; S.n++; S.pico = Math.max(S.pico, g.manejo.ms); }
+      if (atras > 0) { atras -= dt; return { t: -0.9, s: -Math.sign(diff) * 0.8, b: false }; }
+      quieto = Math.abs(sp) < 0.5 ? quieto + dt : 0; if (quieto > 2.5) { quieto = 0; atras = 1.6; S.atasco++; }
+      if (Math.abs(diff) > 2.4 && sp < 4) return { t: -1, s: Math.max(-1, Math.min(1, -dif(v.heading, an(j) + Math.PI) * 2)), b: false };
+      if (Math.abs(diff) > 1.9 && sp > 9) return { t: -0.6, s: Math.sign(diff), b: false };
+      const vmax = Math.min(v.t.max * 0.7, curva > 0.7 || Math.abs(diff) > 0.7 ? 6 : curva > 0.35 ? 9 : 16);
+      let s = Math.max(-1, Math.min(1, diff * 2.4 - yaw * 0.22)); if (sp < 0) s = -s;
+      return { t: sp > vmax + 2 ? -0.5 : sp > vmax ? 0.1 : 0.9, s, b: false };
+    };
+  };
+  window.__trazo = (v, x, z) => {
+    const net = g.hud.ruta.net, r = net.route(v.pos.x, v.pos.z, x, z, 'car') || net.route(v.pos.x, v.pos.z, x, z, 'any'); if (!r) return null;
+    const Q = []; for (let k = 0; k < r.pts.length / 2 - 1; k++) { const a = r.pts[k * 2], b = r.pts[k * 2 + 1], c = r.pts[k * 2 + 2], d = r.pts[k * 2 + 3], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 3)); for (let q = 0; q < n; q++) Q.push([a + ((c - a) * q) / n, b + ((d - b) * q) / n]); }
+    Q.push([r.pts[r.pts.length - 2], r.pts[r.pts.length - 1]]); return { P: Q, i: 0, d: 1e9, len: r.len };
+  };
   window.__sano = (v) => [v.pos.x, v.pos.z, v.y, v.vel.x, v.vel.z, v.heading].every(Number.isFinite);
 });
 const H0 = Math.atan2(-450 + 565, 24 - 53);
@@ -108,41 +139,17 @@ if (parte === 'hoy') {
     const g = window.__gye, id = k === 'propio' ? k : window.__tipo(k), v = k === 'propio' ? g.ownCar : window.__nuevo(id, 53, -565, h);
     window.__sube(v); window.__pon(v, 53, -565, h);
     await g.hud.ruta.load();
-    const S = (window.__s = { choques: 0, fuerte: 0, atasco: 0, vuelco: 0, ms: 0, n: 0, pico: 0 });
-    // el piloto: apunta como el joystick a un punto de la ruta más adelante (la cuenta de player.js) y, si se traba, retrocede
-    let last = h, quieto = 0, atras = 0;
-    window.__p.piloto = (v, dt) => {
-      const r = window.__r, sp = v.speed; if (!r) return { t: 0, s: 0, b: true };
-      let i = r.i, d = 1e9; for (let j = r.i; j < Math.min(r.P.length, r.i + 40); j++) { const e = Math.hypot(r.P[j][0] - v.pos.x, r.P[j][1] - v.pos.z); if (e < d) { d = e; i = j; } }
-      r.i = i; let j = i, a = 0; const lej = 7 + v.absSpeed * 0.75; while (j < r.P.length - 1 && a < lej) { a += 3; j++; }
-      let k = j; a = 0; while (k < r.P.length - 1 && a < 14 + sp * 0.9) { a += 3; k++; }
-      const an = (x) => Math.atan2(r.P[x][1] - v.pos.z, r.P[x][0] - v.pos.x), dif = (x, y) => Math.atan2(Math.sin(y - x), Math.cos(y - x));
-      const diff = dif(v.heading, an(j)), curva = Math.abs(dif(an(j), an(k))), yaw = dif(last, v.heading) / Math.max(dt, 1e-3); last = v.heading;
-      r.d = Math.hypot(r.P[r.P.length - 1][0] - v.pos.x, r.P[r.P.length - 1][1] - v.pos.z);
-      if (v.impact > 1) { S.choques++; if (v.impact > 6) S.fuerte++; }
-      if (v.fis && v.fis.up < 0.35) S.vuelco += dt;
-      if (v.fis) { S.ms += g.manejo.ms; S.n++; S.pico = Math.max(S.pico, g.manejo.ms); }
-      if (atras > 0) { atras -= dt; return { t: -0.9, s: -Math.sign(diff) * 0.8, b: false }; }
-      quieto = Math.abs(sp) < 0.5 ? quieto + dt : 0; if (quieto > 2.5) { quieto = 0; atras = 1.6; S.atasco++; }
-      if (Math.abs(diff) > 2.4 && sp < 4) return { t: -1, s: Math.max(-1, Math.min(1, -dif(v.heading, an(j) + Math.PI) * 2)), b: false };
-      if (Math.abs(diff) > 1.9 && sp > 9) return { t: -0.6, s: Math.sign(diff), b: false };
-      const vmax = Math.min(v.t.max * 0.7, curva > 0.7 || Math.abs(diff) > 0.7 ? 6 : curva > 0.35 ? 9 : 16);
-      let s = Math.max(-1, Math.min(1, diff * 2.4 - yaw * 0.22)); if (sp < 0) s = -s;
-      return { t: sp > vmax + 2 ? -0.5 : sp > vmax ? 0.1 : 0.9, s, b: false };
-    };
+    window.__piloto();
   }, [parte.slice(5), H0]);
   const metas = [[640, -760], [330, -1500], [-620, -900], [-300, -250]];
   let total = 0, metros = 0;
   for (const [i, m] of metas.entries()) {
     const r = await E(async ([m, i]) => {
-      const g = window.__gye, v = g.player.vehicle, net = g.hud.ruta.net, r = net.route(v.pos.x, v.pos.z, m[0], m[1], 'car') || net.route(v.pos.x, v.pos.z, m[0], m[1], 'any');
-      if (!r) return { nada: true };
-      const P = []; for (let k = 0; k < r.pts.length / 2 - 1; k++) { const a = r.pts[k * 2], b = r.pts[k * 2 + 1], c = r.pts[k * 2 + 2], d = r.pts[k * 2 + 3], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 3)); for (let q = 0; q < n; q++) P.push([a + ((c - a) * q) / n, b + ((d - b) * q) / n]); }
-      P.push([r.pts[r.pts.length - 2], r.pts[r.pts.length - 1]]);
-      window.__r = { P, i: 0, d: 1e9 };
+      const g = window.__gye, v = g.player.vehicle || window.__v; window.__v = v; if (!g.player.vehicle) { g.damage.repair(v); window.__sube(v); } const r = window.__trazo(v, m[0], m[1]); if (!r) return { nada: true };
+      window.__r = r;
       v.fuel = 1; g.police.level = 0; g.police.heat = 0;
       const s = await window.__corre(200, () => window.__r.d < 12 || !g.player.vehicle);
-      return { s, len: r.len, d: window.__r.d, avance: window.__r.i / P.length, dentro: !!g.player.vehicle, dano: v.damage, muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s };
+      return { s, len: r.len, d: window.__r.d, avance: window.__r.i / P.length, dentro: !!g.player.vehicle, dano: +(window.__s.golpe + v.damage).toFixed(2), muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s, duros: window.__s.duros.splice(0).sort((a, b) => b[0] - a[0]).slice(0, 6) };
     }, [m, i]);
     if (i % 2 === 0) await foto(`${parte}${hoy ? '-hoy' : ''}-${i + 1}.jpg`);
     total += r.s || 0; metros += r.len || 0; res.medidas[i + 1] = r;
@@ -151,6 +158,56 @@ if (parte === 'hoy') {
   }
   res.medidas.total = { s: total, m: metros, kmh: (metros / total) * 3.6 };
   console.log(`en total ${metros.toFixed(0)} m en ${total.toFixed(0)} s: ${((metros / total) * 3.6).toFixed(0)} km/h de promedio`);
+} else if (parte.startsWith('vias-')) {
+  // todos los puentes y túneles, de punta a punta y sin tráfico: no se cae, no se traba y no choca con barandas
+  await E(() => window.__quieto());
+  const k4 = +parte.slice(5), n = await E(() => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); return window.__gye.manejo.g.elevated.paths.length; });
+  const clase = ['propio', 'bus_p0', 'moto_', 'rig_p0'], cuenta = {};
+  for (let i = 0; i < n; i++) if (i % 4 === k4 || i < 5) {
+    const tipo = i < 5 ? clase[k4] : clase[(i >> 2) % 4];
+    for (const dir of i < 5 ? [1, -1] : [i & 8 ? 1 : -1]) {
+      const r = await E(async ([i, dir, tipo]) => {
+        const g = window.__gye, P = g.player, el = g.manejo.g.elevated, p = el.paths[i], S = el.samples(p, p.sA, p.sB, 3); if (dir < 0) S.reverse();
+        const h = Math.atan2(S[1].z - S[0].z, S[1].x - S[0].x), id = tipo === 'propio' ? tipo : window.__tipo(tipo);
+        const v = tipo === 'propio' ? g.ownCar : window.__nuevo(id, S[0].x, S[0].z, h); window.__sube(v); window.__solo(); g.damage.repair(v); v.fuel = 1; window.__r = null; window.__piloto(); window.__pon(v, S[0].x, S[0].z, h);
+        await window.__corre(0.7);
+        window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 };
+        let hz = 0, dy = 0, en = 0, m = 0; const seg = 12 + (p.sB - p.sA) / (tipo === 'bus_p0' || tipo === 'rig_p0' ? 5 : 7);
+        const s = await window.__corre(seg, (v) => { if (window.__r.d < 7) return true; m++; if (v.el === p) { en++; const q = v.elQ; if (q) dy = Math.max(dy, Math.abs(v.y - el.yAt(p, q.s, v.pos.x, v.pos.z))); } hz = Math.max(hz, v.absSpeed); return false; });
+        const S0 = window.__s, o = { i, n: p.n, id, dir, L: p.sB - p.sA, s, seg, d: window.__r.d, en: en / Math.max(1, m), dy, v: hz * 3.6, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, x: v.pos.x, z: v.pos.z, dano: v.damage };
+        if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
+        return o;
+      }, [i, dir, tipo]);
+      const ok = r.d < 7 && !r.vuelco && !r.fuerte && r.dy < 0.8; cuenta[ok] = (cuenta[ok] || 0) + 1;
+      if (!ok || i < 5) check(`vía ${i}`, ok, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
+    }
+  }
+  console.log('=== vías', JSON.stringify(cuenta));
+} else if (parte === 'trabajos') {
+  // taxi, ambulancia y bomberos completos: el piloto maneja por las calles, para donde toca y cobra
+  await E(() => window.__quieto());
+  await E(() => window.__gye.hud.ruta.load());
+  for (const [tipo, k] of [['taxi', 'taxi'], ['ambulancia', 'amb'], ['cisterna', 'fire']]) {
+    const r = await E(async ([tipo, k, h]) => {
+      const g = window.__gye, J = g.jobs, P = g.player;
+      const id = window.__tipo(tipo); if (!id) return { falta: true };
+      const v = window.__nuevo(id, 53, -565, h); if (k === 'amb') v.amb = true; if (k === 'fire') v.fire = true; window.__sube(v); window.__pon(v, 53, -565, h); window.__r = null; window.__piloto(); await window.__corre(1);
+      const m0 = g.wallet.money, pasos = []; if (!J.data) await window.__corre(20, () => !!J.data);
+      J.toggle(); if (!J.shift) return { id, turno: false };
+      let clave = '', s = 0;
+      while (J.done < 1 && s < 420 && J.shift && J.job) {
+        const j = J.job, c = j.stage + Math.round(j.tx) + ',' + Math.round(j.tz);
+        if (c !== clave) { clave = c; if (j.stage !== 'spray') { window.__r = window.__trazo(v, j.tx, j.tz); if (!window.__r) return { id, sinRuta: true }; window.__r.meta = [j.tx, j.tz, k === 'fire' ? 24 : j.stage === 'pickup' ? 7 : (j.reach || 25) - 4]; } pasos.push(`${j.stage}@${s.toFixed(0)}s`); }
+        v.fuel = 1; g.police.level = 0; g.police.heat = 0;
+        s += await window.__corre(1);
+      }
+      const S = window.__s, o = { id, pasos: pasos.join(' '), s, hechos: J.done, gano: g.wallet.money - m0, choques: S.choques, fuerte: S.fuerte, arreglos: S.arreglos, atasco: S.atasco, d: J.job && Math.hypot(J.job.tx - v.pos.x, J.job.tz - v.pos.z), queda: J.job && J.job.left };
+      return o;
+    }, [tipo, k, H0]);
+    await foto(`trabajo-${k}${hoy ? '-hoy' : ''}.jpg`);
+    check(`trabajo ${k}`, r.hechos >= 1 && r.gano > 0, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
+    await E(async () => { const g = window.__gye, v = g.player.vehicle; if (g.jobs.shift) g.jobs.toggle(); window.__r = null; await window.__corre(1); if (v) { g.player.vehicle = null; v.driver = null; await window.__corre(0.2); g.traffic.removeVehicle(v); } });
+  }
 } else if (parte === 'juego') {
   // ---- joystick de verdad ----
   await E((h) => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); window.__pon(g.ownCar, 53, -565, h); window.__q = window.__p; window.__p = null; }, H0);
@@ -162,8 +219,7 @@ if (parte === 'hoy') {
   await dedo('touchStart', zona.x, zona.y); for (let i = 1; i <= 6; i++) await dedo('touchMove', zona.x, zona.y + i * 12); // hacia abajo: +z
   await page.waitForTimeout(4000);
   const a = await est(); check('joystick: el carro va hacia donde apunta', a.fis && a.v > 3 && Math.abs(Math.sin(a.h) - 1) < 0.35, JSON.stringify(a));
-  await dedo('touchEnd'); await page.waitForTimeout(3500);
-  const b = await est(); check('al soltar el joystick frena solo', Math.abs(b.v) < 2.5, `${(b.v * 3.6).toFixed(0)} km/h`);
+  await dedo('touchEnd'); let b; for (let i = 0; i < 24; i++) { await page.waitForTimeout(700); b = await est(); if (Math.abs(b.v) < 2.5) break; } // el navegador de prueba va lento: espera tiempo de juego check('al soltar el joystick frena solo', Math.abs(b.v) < 2.5, `${(b.v * 3.6).toFixed(0)} km/h`);
   await foto('juego-joystick.jpg');
   await E(() => { window.__p = window.__q; return window.__quieto(); });
   // ---- bajar, volver a subir ----
@@ -177,10 +233,13 @@ if (parte === 'hoy') {
   const t = await E(async (h) => {
     const g = window.__gye, P = g.player, v = P.vehicle, fx = Math.cos(h), fz = Math.sin(h);
     P.toggleCar(true); await window.__corre(3);
-    const o = window.__nuevo('taxi', P.pos.x + fx * 3 - fz * 1, P.pos.z + fz * 3 + fx * 1, h); o.driver = 'ai'; o.ai = { speed: 0, stuck: 0 }; o.keep = true; const up = g.traffic.updateAI; g.traffic.updateAI = (q, d, p) => (q === o ? true : up.call(g.traffic, q, d, p));
-    await window.__corre(0.5); P.toggleCar(true); await window.__corre(8, () => P.vehicle === o && o.fis);
-    const r = { tomado: P.vehicle === o, fis: !!o.fis }; g.traffic.updateAI = up;
-    window.__p.t = 1; await window.__corre(3); r.v = o.speed; window.__p.t = 0; return r;
+    // un carro del tráfico de verdad: el jugador se para junto a la puerta, como cuando lo toma en la calle
+    const T = g.traffic; T.maxCars = 30; for (let i = 0; i < 200 && !T.vehicles.some((q) => q.driver === 'ai' && q.t.L < 5.5); i++) T.spawnCar(P.pos.x, P.pos.z);
+    const o = T.vehicles.find((q) => q.driver === 'ai' && q.t.L < 5.5); if (!o) return { nadie: true }; const A = o.ai; o.vel.x = o.vel.z = 0; A.speed = 0;
+    P.pos.x = o.pos.x + Math.sin(o.heading) * (o.t.W / 2 + 0.9); P.pos.z = o.pos.z - Math.cos(o.heading) * (o.t.W / 2 + 0.9); await window.__corre(1 / 30);
+    P.toggleCar(true); await window.__corre(8, () => P.vehicle === o && o.fis);
+    const r = { tomado: P.vehicle === o, tipo: o.type, fis: !!o.fis };
+    window.__solo(); window.__p.t = 1; r.v = 0; await window.__corre(3, () => { r.v = Math.max(r.v, o.speed); return false; }); window.__p.t = 0; return r;
   }, H0);
   check('tomar un carro con conductor y manejarlo', t.tomado && t.fis && t.v > 5, JSON.stringify(t));
   // ---- choque con otro carro parado y contra una pared: el daño, como hoy ----

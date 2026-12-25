@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: manejo-check
+  group: manejo-check-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -98,11 +98,17 @@ jobs:
           - { n: ruta-bus-hoy, c: "manejo ruta-bus_p0 hoy" }
           - { n: ruta-metro, c: "manejo ruta-metro_p0" }
           - { n: ruta-metro-hoy, c: "manejo ruta-metro_p0 hoy" }
+          - { n: vias-0, c: "manejo vias-0" }
+          - { n: vias-1, c: "manejo vias-1" }
+          - { n: vias-2, c: "manejo vias-2" }
+          - { n: vias-3, c: "manejo vias-3" }
           - { n: misiones, c: missions, m: 1 }
           - { n: quito, c: lugares-jj, m: 1 }
           - { n: cafivas-pc, c: cafivas, a: pc, m: 1 }
           - { n: cafivas-tel, c: cafivas, a: tel, m: 1 }
-          - { n: trabajos, c: jobs, m: 1 }
+          - { n: trabajos, c: "manejo trabajos" }
+          - { n: trabajos-hoy, c: "manejo trabajos hoy" }
+          - { n: gasolina, c: jobs, m: 1 }
           - { n: manejo-dano, c: drive, m: 1 }
           - { n: guardar, c: save, m: 1 }
           - { n: viaje, c: viaje, m: 1 }
