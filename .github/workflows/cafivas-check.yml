@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc, tel, misiones]
+        parte: [pc, tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,7 +66,7 @@ jobs:
       - name: Guardar capturas en la rama capturas-cafivas-<parte>
         if: always()
         env:
-          CAP: capturas-cafivas-${{ matrix.parte }}
+          CAP: capturas-cafivas-historial-${{ matrix.parte }}
         run: |
           [ -d capturas ] || exit 0
           cd capturas
