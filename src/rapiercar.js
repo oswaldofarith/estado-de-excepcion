@@ -30,7 +30,7 @@ export async function iniciarPrueba(g) {
 }
 
 class Prueba {
-  // g: { world, elevated, traffic, player, damage, hud, missions, isTouch, mover }
+  // g: { world, elevated, traffic, player, damage, hud, missions, police, isTouch, mover }
   constructor(g, R) {
     this.g = g; this.R = R;
     this.baja = true; // cámara detrás del carro
@@ -48,7 +48,7 @@ class Prueba {
   subir(car) {
     if (this.car && this.car !== car) this.quitar();
     this.car = car;
-    this.g.missions.offers = nada; // sin mensajes de misiones durante la prueba
+    this.g.missions.offers = this.g.police.crime = nada; // ni mensajes de misiones ni policía persiguiendo durante la prueba
     if (this.modo !== 'hoy') this.poner();
     else this.medirHoy();
     this.pinta();
@@ -233,14 +233,14 @@ class Prueba {
         if (e.dv > 0.5) {
           carro = Math.max(carro, e.dv);
           const c = borde(o.pos, o.heading, o.t.L, o.t.W, e.nx, e.nz);
-          o.bump(e.dv * 2, c.x, c.z, e.nx, e.nz);
+          o.bump(e.dv * 2.2, c.x, c.z, e.nx, e.nz);
         }
         e.antes = true;
       } else if (e.antes) { e.antes = false; this.suelta(e); }
     }
     for (const q of f.golpes) {
       const c = borde(v.pos, v.heading, v.t.L, v.t.W, q.nx, q.nz);
-      v.bump(q.dv * (carro ? 1.8 : 0.9), c.x, c.z, q.nx, q.nz); // en la misma escala que usa damage.js
+      v.bump(q.dv * (carro ? 2.2 : 0.9), c.x, c.z, q.nx, q.nz); // en la misma escala que usa damage.js
     }
   }
 
@@ -335,7 +335,7 @@ class Prueba {
     const st = document.createElement('style');
     // en la prueba sobran los botones del reloj, la radio, el mapa, el teléfono…: ahí van los de la prueba
     st.textContent = `body.prueba-r #corner{display:none}
-#rapier{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));width:min(360px,calc(100vw - 480px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:600 13px/1.2 system-ui,sans-serif;pointer-events:none}
+#rapier{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));width:min(360px,calc(100vw - 560px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:600 13px/1.2 system-ui,sans-serif;pointer-events:none}
 #rapier button{flex:1 1 auto;pointer-events:auto;touch-action:manipulation;min-height:40px;padding:4px 8px;border-radius:20px;border:2px solid #ffffff99;background:#0b2233d9;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
 #rapier button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
 #rapier .modo{flex:1 0 100%;font-size:15px;min-height:44px}#rapier .modo.r{background:#b5471bee}#rapier .modo small{display:block;font-weight:500;font-size:12px;opacity:.9}

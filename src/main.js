@@ -440,7 +440,7 @@ async function boot() {
   patchTree(scene);
   if (prueba) {
     const { iniciarPrueba } = await import('./rapiercar.js');
-    lab = await iniciarPrueba({ world, elevated, traffic, player, damage, hud, missions, isTouch, mover: async (x, z) => { traveling = true; try { await loadAround(x, z); } finally { traveling = false; last = performance.now(); } } });
+    lab = await iniciarPrueba({ world, elevated, traffic, player, damage, hud, missions, police, isTouch, mover: async (x, z) => { traveling = true; try { await loadAround(x, z); } finally { traveling = false; last = performance.now(); } } });
     if (!Number.isFinite(hq)) { daynight.hour = 10; daynight.apply(); }
     if (!ownCar) makeOwnCar(player.pos.x, player.pos.z, 0);
     lab.subir(ownCar);

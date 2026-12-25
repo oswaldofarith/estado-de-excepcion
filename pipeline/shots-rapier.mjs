@@ -34,7 +34,7 @@ const t0 = Date.now();
 await page.goto(base + (parte === 'apagada' ? '' : q), { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
 console.log('cargó en', ((Date.now() - t0) / 1000).toFixed(1), 's');
-const foto = async (n) => { try { await page.screenshot({ path: `${out}/${n}`, timeout: 90000, ...(n.endsWith('jpg') ? { type: 'jpeg', quality: 82 } : {}) }); } catch (e) { console.log('sin captura', n, String(e).split('\n')[0]); } };
+const foto = async (n, ya) => { try { if (!ya && await page.evaluate(() => window.__virt)) { await page.evaluate(() => { window.__tick(); window.__tick(); }); await page.waitForTimeout(150); } await page.screenshot({ path: `${out}/${n}`, timeout: 90000, ...(n.endsWith('jpg') ? { type: 'jpeg', quality: 82 } : {}) }); } catch (e) { console.log('sin captura', n, String(e).split('\n')[0]); } };
 await page.tap('#play');
 
 if (parte === 'apagada') {
@@ -122,7 +122,7 @@ if (parte === 'apagada') {
     fs.mkdirSync(`${out}/video/${nombre}`, { recursive: true });
     for (let i = 0; i < seg * 15; i++) { // 15 fotos por segundo bastan
       await E(() => { window.__ver = false; for (let k = 0; k < 3; k++) window.__tick(); window.__ver = true; window.__tick(); });
-      await foto(`video/${nombre}/${String(i).padStart(4, '0')}.jpg`); nv++;
+      await foto(`video/${nombre}/${String(i).padStart(4, '0')}.jpg`, true); nv++;
     }
   };
   const ir = (i) => E(async (i) => { Object.assign(window.__p, { t: 0, s: 0, b: false, ruta: null, vmax: 99 }); await window.__ir(i); window.__solo(); window.__engancha(); window.__corre(1.2); }, i);
@@ -185,24 +185,6 @@ if (parte === 'apagada') {
   await filma('choque', 2.4); await foto(`${parte}-choque.png`);
   Object.assign(med.choque, await E(() => { const v = window.__gye.lab.v, o = window.__o; window.__corre(3); return { empuja: Math.hypot(o.pos.x - window.__o0[0], o.pos.z - window.__o0[1]), giro: 0, dano: v.damage, dano_otro: o.damage }; }));
 
-  // ---- cuánto cuesta: con tráfico alrededor y sin dibujar ----
-  await ir(0);
-  const cdp = await ctx.newCDPSession(page);
-  med.costo = {};
-  if (!video) for (const r of [1, 4]) {
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: r });
-    med.costo['x' + r] = await E(() => {
-      const g = window.__gye, l = g.lab, v = l.v, C = v.constructor;
-      window.__solo(); Object.assign(window.__p, { t: 0.7, s: 0.25, ruta: null, vmax: 14 });
-      for (let k = 0; k < 10; k++) { const a = k * 0.63; g.traffic.addVehicle(new C(g.world, 'sedan', v.pos.x + Math.cos(a) * 26, v.pos.z + Math.sin(a) * 26, a)); }
-      const T = [], F = []; window.__ver = false;
-      for (let i = 0; i < 400; i++) { const a = performance.now(); window.__tick(); T.push(performance.now() - a); F.push(l.ms); }
-      window.__ver = true;
-      const s = (a) => { a = a.slice(20).sort((x, y) => x - y); return { prom: a.reduce((p, q) => p + q, 0) / a.length, p95: a[Math.floor(a.length * 0.95)], max: a[a.length - 1] }; };
-      return { cuadro_sin_dibujar: s(T), manejo: s(F) };
-    });
-  }
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   med.carga_ms = await E(() => window.__gye.lab.carga);
   med.piezas = await E(() => window.__gye.lab.f && window.__gye.lab.f.nCol);
   console.log(JSON.stringify(med, null, 1));
@@ -215,9 +197,29 @@ if (parte === 'apagada') {
   check('túnel: entra', m.tunel.baja < -3, m.tunel.baja.toFixed(2) + ' m');
   check('túnel: sale', m.tunel.fin.fin && Math.abs(m.tunel.fin.lift) < 1.2, JSON.stringify(m.tunel.fin));
   check('choque: mueve al otro carro y deja daño', m.choque.empuja > 0.5 && m.choque.dano + m.choque.dano_otro > 0, JSON.stringify(m.choque));
+  // ---- cuánto cuesta: con tráfico alrededor y sin dibujar ----
+  await ir(0);
+  const cdp = await ctx.newCDPSession(page);
+  med.costo = {};
+  // (con el procesador frenado a la cuarta parte, como un celular modesto; si Chromium se traba así, se anota y sigue)
+  if (!video) for (const r of [1, 4]) {
+    console.log('costo x' + r);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: r });
+    med.costo['x' + r] = await Promise.race([new Promise((s) => setTimeout(() => s(null), 60000)), E(() => {
+      const g = window.__gye, l = g.lab, v = l.v, C = v.constructor;
+      window.__solo(); Object.assign(window.__p, { t: 0.7, s: 0.25, ruta: null, vmax: 14 });
+      for (let k = 0; k < 10; k++) { const a = k * 0.63; g.traffic.addVehicle(new C(g.world, 'sedan', v.pos.x + Math.cos(a) * 26, v.pos.z + Math.sin(a) * 26, a)); }
+      const T = [], F = []; window.__ver = false;
+      for (let i = 0; i < 400; i++) { const a = performance.now(); window.__tick(); T.push(performance.now() - a); F.push(l.ms); }
+      window.__ver = true;
+      const s = (a) => { a = a.slice(20).sort((x, y) => x - y); return { prom: a.reduce((p, q) => p + q, 0) / a.length, p95: a[Math.floor(a.length * 0.95)], max: a[a.length - 1] }; };
+      return { cuadro_sin_dibujar: s(T), manejo: s(F) };
+    })]);
+  }
+  console.log(JSON.stringify(med.costo, null, 1));
 }
 check('sin errores en la página', !errores.length, errores.slice(0, 4).join(' | '));
 res.errores = errores;
 fs.writeFileSync(`${out}/medidas-${parte}${video ? '-video' : ''}.json`, JSON.stringify(res, null, 1));
-await browser.close();
+await Promise.race([browser.close(), new Promise((s) => setTimeout(s, 8000))]);
 process.exit(fallas ? 1 : 0);
