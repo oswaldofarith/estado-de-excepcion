@@ -126,13 +126,17 @@ jobs:
           - { n: hist-pc, c: historial, a: pc, m: 1 }
           - { n: hist-tel, c: historial, a: tel, m: 1 }
           - { n: hist-inicios, c: historial, a: inicios, m: 1 }
+          # contra el juego ya publicado en GitHub Pages: solo si se piden con «[solo: …]»
+          - { n: pub-tipos, c: "manejo tipos", p: 1 }
+          - { n: pub-juego, c: "manejo juego", p: 1 }
+          - { n: pub-taxi, c: "manejo trabajos-taxi", p: 1 }
     steps:
       # con «[solo: a b]» en el mensaje del commit corren solo esas partes
       - id: va
         env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
         run: |
           s=$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)
-          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+          if [[ -z "$s" && "$N" != pub-* ]] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.va.outputs.si
       - uses: actions/setup-node@v4
@@ -152,6 +156,7 @@ jobs:
           python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
           sleep 2
           set -- ${{ matrix.c }}
+          [ -z "${{ matrix.p }}" ] || export BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
           if [ -z "${{ matrix.m }}" ]; then node pipeline/shots-$1.mjs capturas $2 $3; exit; fi
           node pipeline/shots-$1.mjs capturas ${{ matrix.a }} && exit 0
           echo "=========== lo mismo con main"
