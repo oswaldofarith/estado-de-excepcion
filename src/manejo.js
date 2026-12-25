@@ -266,7 +266,9 @@ export class Manejo {
         o.sync();
         if (e.dv > 0.3 && !this.calma) {
           // qué tan rápido se encontraron, en la misma escala que usan los choques del juego (traffic.js)
-          const imp = Math.min((1.2 * e.dv * (ma + e.m)) / ma / 1.15, 1.2 * e.rel + 0.3), c = borde(o.pos, o.heading, o.t.L, o.t.W, e.nx, e.nz);
+          // de costado entra en las puertas, que ceden más: pesa un poco menos, como hoy
+          const lado = Math.abs(e.nx * -Math.sin(o.heading) + e.nz * Math.cos(o.heading));
+          const imp = Math.min((1.2 * e.dv * (ma + e.m)) / ma / 1.15, 1.2 * e.rel + 0.3) * (1 - 0.16 * lado * lado), c = borde(o.pos, o.heading, o.t.L, o.t.W, e.nx, e.nz);
           o.bump(imp, c.x, c.z, e.nx, e.nz);
           if (e.mio && imp > carro) { carro = imp; this.lado = { x: c.x, z: c.z, nx: -e.nx, nz: -e.nz }; }
         }

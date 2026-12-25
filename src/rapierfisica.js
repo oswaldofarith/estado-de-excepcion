@@ -364,7 +364,7 @@ export class FisicaCarro {
     }
     for (const e of this.otros.values()) {
       if (e.suelto) { // las llantas del otro lo van frenando
-        const v = e.b.linvel(), l = Math.hypot(v.x, v.z), q = l > 0 ? Math.max(0, l - 7.5 * h) / l : 0;
+        const v = e.b.linvel(), l = Math.hypot(v.x, v.z), q = l > 0 ? Math.max(0, l - 11.5 * h) / l : 0;
         e.b.setLinvel({ x: v.x * q, y: 0, z: v.z * q }, true);
         const a = e.b.angvel().y; e.b.setAngvel({ x: 0, y: Math.sign(a) * Math.max(0, Math.abs(a) - 3.2 * h), z: 0 }, true);
       }
