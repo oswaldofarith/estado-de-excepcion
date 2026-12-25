@@ -373,7 +373,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // algo cerrados y en la pelea hacen puño
   for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
   u.fist = (u.fist || 0) + ((fl && fl.c ? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
-  const fa = 0.3 + 1.0 * u.fist, ta = 0.15 + 0.45 * u.fist;
+  const fa = 0.14 + 1.15 * u.fist, ta = 0.08 + 0.5 * u.fist;
   bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);
   bn[B.thumbL].quaternion.setFromAxisAngle(_ax, -ta); bn[B.thumbR].quaternion.setFromAxisAngle(_ax, ta);
 

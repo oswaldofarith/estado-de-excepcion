@@ -21,7 +21,9 @@ DETAILS = {
     'mouth/mouth-scale-horiz-decr': 0.12, 'chin/chin-height-incr': 0.15,
     'eyebrows/eyebrows-trans-down': 0.45, 'eyebrows/eyebrows-angle-down': 0.2, 'eyebrows/eyebrows-trans-forward': 0.4,
     # ojos algo entrecerrados, con bolsas suaves (hoja del rostro)
-    'eyes/X-eye-height2-decr': 0.15, 'eyes/X-eye-bag-incr': 0.25, 'eyes/X-eye-scale-incr': 0.3,
+    'eyes/X-eye-height2-decr': 0.1, 'eyes/X-eye-bag-incr': 0.25, 'eyes/X-eye-scale-incr': 0.55,
+    # orejas algo despegadas, como en la hoja
+    'ears/X-ear-wing-incr': 0.45, 'ears/X-ear-scale-incr': 0.12,
 }
 
 def build_shape(b):

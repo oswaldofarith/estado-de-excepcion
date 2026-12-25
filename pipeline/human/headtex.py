@@ -36,7 +36,7 @@ def hairline(hx, hz):
     """altura (respecto a la articulación de la cabeza) donde empieza el pelo de arriba, según el ángulo
     alrededor de la cabeza: alta adelante con entradas, baja suave por los lados hasta media nuca"""
     th = np.abs(np.arctan2(hz, hx - 0.01))
-    return np.interp(th, [0.0, 0.3, 0.55, 0.85, 1.15, 1.6, 2.3, np.pi], [0.114, 0.117, 0.12, 0.104, 0.093, 0.088, 0.075, 0.066])
+    return np.interp(th, [0.0, 0.3, 0.55, 0.85, 1.15, 1.6, 2.3, np.pi], [0.114, 0.117, 0.12, 0.11, 0.104, 0.1, 0.09, 0.084])
 
 
 def beard_mask(hx, hy, side, lips):
@@ -51,7 +51,7 @@ def beard_mask(hx, hy, side, lips):
     back = 0.014 - 1.2 * np.clip(-0.03 - hy, 0, None)
     m *= smoothstep(back - 0.003, back + 0.003, hx)
     m *= 1 - smoothstep(0.098, 0.102, hx) * smoothstep(-0.011, -0.006, hy)  # la nariz
-    m *= 1 - smoothstep(0.62, 0.85, lips)
+    m *= 1 - smoothstep(0.7, 0.88, lips)
     return m
 
 
@@ -119,7 +119,7 @@ def head_color(hl, wh, lips, PAL, base=None):
     brow *= 0.55 + 0.6 * nb
     C = lay(brow, hexrgb(PAL['brow'][0]))
     # labios: tono un poco más oscuro y rosado
-    C = lay(smoothstep(0.5, 0.8, lips) * (1 - beard) * 0.75, hexrgb(PAL['lips'][0]) * 0.8)
+    C = lay(smoothstep(0.66, 0.86, lips) * (1 - beard) * 0.85, hexrgb(PAL['lips'][0]) * 0.85)
     return np.clip(C, 0, 1)
 
 

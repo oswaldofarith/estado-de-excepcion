@@ -7,7 +7,7 @@ from headtex import bake, in_box, remap
 WHITE_UV = np.array([0.997, 0.002])  # rincón blanco de la textura: color de vértice tal cual
 from rig import IDX
 from jacket import make_jacket
-from garments import shirt_panel, belt_ring, jean_cuff
+from garments import shirt_panel, belt_ring, jean_cuff, shirt_collar
 
 
 def boundary_edges(T):
@@ -454,6 +454,7 @@ def assemble(cache='/tmp/mh'):
     parts.append((V2, Tbody[~hm], C, K, idx, w))
     parts.append(head_part)
     parts.append(panel)
+    parts.append(shirt_collar(V2, idx, w, inb, d['w_neck'] + d['w_head'], Pk, PAL, hexrgb))
     parts.extend(belt_ring(V2, idx, w, inb, is_arm, WAIST, PAL, hexrgb))
     for s_ in 'LR': parts.append(jean_cuff(V2, idx, w, inb, Pk, s_, ANK + 0.045, PAL, hexrgb))
     armb = [IDX[k] for k in ('armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'fingL', 'fingR', 'thumbL', 'thumbR')]

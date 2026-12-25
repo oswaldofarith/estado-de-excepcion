@@ -18,7 +18,7 @@ HEIGHT = 1.9  # coronilla (sin pelo) en unidades del modelo, como el personaje a
 
 # colores (sRGB) y tipo de tela (para la textura del sombreador en hero.js)
 PAL = {
-    'skin': ('#b48468', 0), 'skinDark': ('#9c6e54', 0), 'lips': ('#8a5242', 0), 'white': ('#e9e3d8', 9), 'iris': ('#2a1a10', 9),
+    'skin': ('#c08f72', 0), 'skinDark': ('#a7785d', 0), 'lips': ('#8a5242', 0), 'white': ('#e9e3d8', 9), 'iris': ('#2a1a10', 9),
     'shirt': ('#242228', 1), 'pants': ('#252b38', 2), 'hair': ('#0e0a08', 3), 'fade': ('#3a2d25', 3), 'beard': ('#140e0a', 4),
     'boots': ('#30231a', 5), 'sole': ('#1b1612', 5), 'belt': ('#5b3b22', 5), 'jacket': ('#1e1c1c', 6), 'rib': ('#121111', 7),
     'zip': ('#3a3836', 6), 'gold': ('#c9a03c', 8), 'buckle': ('#8f8a7c', 8), 'brow': ('#1d140e', 4),
@@ -167,14 +167,14 @@ def build(cache, preview=None):
     fade_amt = np.where(fade_zone, 0.3 + 0.5 * smoothstep(-0.05, 0.1, hy), 0)
     paint(None, 'fade', fade_amt, 1)
     paint(None, 'hair', np.clip(smooth_field(L, top_amt, 1) * 1.5 - 0.25, 0, 1), 0)
-    hair_off = vol * (0.015 + 0.042 * smoothstep(-0.02, 0.11, hx) * smoothstep(0.05, 0.14, hy) + 0.006 * smoothstep(0.0, 0.05, hz)) + fade_amt * 0.0015
+    hair_off = vol * (0.017 + 0.058 * smoothstep(-0.03, 0.11, hx) * smoothstep(0.06, 0.15, hy) + 0.006 * smoothstep(0.0, 0.05, hz)) + fade_amt * 0.0015
     hair_off = smooth_field(L, hair_off, 4)
     V2 += N * hair_off[:, None]
     # barba recortada: bigote, mentón, quijada y patillas; las mejillas altas quedan libres
     from headtex import beard_mask
     beard = head & ~ear & (beard_mask(hx, hy, side, lips) > 0.5)
     paint(beard, 'beard', smooth_field(L, beard.astype(float), 1) * 1.6)
-    V2 += N * (smooth_field(L, beard.astype(float), 3) * (0.004 + 0.005 * smoothstep(0.0, -0.06, hy)))[:, None]
+    V2 += N * (smooth_field(L, beard.astype(float), 3) * (0.003 + 0.002 * smoothstep(0.0, -0.06, hy)))[:, None]
     # cejas tupidas, rectas, un poco caídas hacia afuera
     bl = 0.055 + 0.004 * np.sin(np.clip((side - 0.012) / 0.05, 0, 1) * np.pi) - 0.005 * smoothstep(0.042, 0.06, side)
     brows = head & (hx > 0.07) & (side > 0.011) & (side < 0.06) & (hy > bl) & (hy < bl + 0.012 - 0.004 * smoothstep(0.04, 0.06, side))
@@ -204,7 +204,7 @@ def build(cache, preview=None):
     m = np.zeros(n); m[jv] = 1
     VJ = smooth_pos(L, VJ, m, 12, 0.5)  # cuero liso: sin abdominales ni pectorales
     return dict(V=V, V2=V2, C=C, K=K, Tb=Tb, Tj=Tj, VJ=VJ, idx=idx, w=w, boff=boff, bloc=bloc, Pk=Pk, Rk=Rk, jk=jk, torso=torso,
-                is_arm=is_arm, groups=groups, b=b, w_head=w_head, lips=lips, Fb=Fb)
+                is_arm=is_arm, groups=groups, b=b, w_head=w_head, w_neck=w_neck, lips=lips, Fb=Fb)
 
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else '/tmp/mh')

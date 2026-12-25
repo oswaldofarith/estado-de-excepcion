@@ -99,3 +99,48 @@ def jean_cuff(V2, idx, w, body, Pk, s_, hem_y, PAL, hexrgb):
     Cc = np.tile(hexrgb(PAL['pants'][0]), (len(V), 1)); Kc = np.full(len(V), PAL['pants'][1], float)
     Cc[: 2 * NS] *= 0.78  # bastilla
     return (V, T, Cc, Kc) + skin_from(V, V2[leg], idx[leg], w[leg])
+
+
+def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb):
+    """cuello de la camisa: una tira parada alrededor del cuello, abierta adelante, que tapa el borde
+    entre la piel y la camisa (que en la malla sigue los triángulos)"""
+    Jn = Pk[IDX['neck']]
+    near = body & (np.abs(V2[:, 1] - Jn[1]) < 0.09) & (np.abs(V2[:, 2]) < 0.12) & (np.abs(V2[:, 0] - Jn[0]) < 0.12)
+    cen = np.array([Jn[0] - 0.005, 0.0])
+    phis = np.linspace(-np.pi, np.pi, 72, endpoint=False)
+    P = V2[near]; ang = np.arctan2(P[:, 2], P[:, 0] - cen[0])
+    bi = ((ang + np.pi) / (2 * np.pi) * len(phis)).astype(int) % len(phis)
+    # altura del borde piel/camisa en cada ángulo (donde el peso del cuello cruza 0,5)
+    edge = np.full(len(phis), np.nan); wn = wneck[near]
+    for k in range(len(phis)):
+        m = (bi == k) & (wn > 0.3) & (wn < 0.7)
+        if m.sum() >= 2: edge[k] = np.median(P[m, 1])
+    ok = ~np.isnan(edge)
+    edge = np.interp(np.arange(len(phis)), np.where(ok)[0], edge[ok], period=len(phis))
+    edge = uniform_filter1d(edge, 7, mode='wrap')
+    front = np.clip(np.cos(phis), 0, 1)
+    keep = np.abs(phis) > 0.55  # abierto adelante
+    rows = []
+    for k, (dy, out) in enumerate(((-0.014, 0.004), (0.006, 0.006), (0.026 - 0.008 * 0, 0.009))):
+        y = edge + dy - 0.006 * front * (k == 2)
+        R = np.zeros(len(phis))
+        for j in range(len(phis)):
+            m = (bi == j) & (np.abs(P[:, 1] - y[j]) < 0.008)
+            R[j] = np.hypot(P[m, 0] - cen[0], P[m, 2]).max() if m.any() else np.nan
+        okr = ~np.isnan(R); R = np.interp(np.arange(len(phis)), np.where(okr)[0], R[okr], period=len(phis))
+        R = uniform_filter1d(R, 5, mode='wrap') + out
+        rows.append(np.stack([cen[0] + np.cos(phis) * R, y, np.sin(phis) * R], 1))
+    # la tira sigue redonda hasta donde se abre
+    idxs = np.where(keep)[0]
+    order = np.argsort(np.where(phis[idxs] < 0, phis[idxs] + 2 * np.pi, phis[idxs]))  # de la izquierda por atrás a la derecha
+    idxs = idxs[order]
+    Vc = np.concatenate([r[idxs] for r in rows]); m_ = len(idxs)
+    T = []
+    for r in range(len(rows) - 1):
+        for a in range(m_ - 1):
+            i, j = a + r * m_, a + 1 + r * m_
+            T += [[i, j, j + m_], [i, j + m_, i + m_]]
+    T = np.array(T)
+    Cc = np.tile(hexrgb(PAL['shirt'][0]), (len(Vc), 1)); Kc = np.full(len(Vc), PAL['shirt'][1], float)
+    I, W = skin_from(Vc, V2[body], idx[body], w[body])
+    return (Vc, T, Cc, Kc, I, W)
