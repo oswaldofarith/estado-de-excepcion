@@ -343,6 +343,11 @@ export function heroFight(g) { const u = g.userData; return u.fl || (u.fl = new 
 // Van un poco más rápidos que la captura (el juego pide golpes vivos); el momento del golpe, desde cuándo se
 // encadena y por dónde entra encadenado se escalan con la duración
 const FSPD = 1.25;
+// el golpe de captura pega cuando pega el boxeador; lo que se puede encadenar va igual de lejos detrás del golpe que en
+// la animación de poses clave, y la entrada encadenada se adelanta en la misma proporción
+function fightTimes(base, hit, r) {
+  return { hit, cancel: Math.min(base.dur * r, hit + (base.cancel - base.hit) * r), skip: Math.min(hit * 0.5, (base.skip || 0) * (hit / base.hit)) };
+}
 const HERO_FIGHT = {};
 for (const [k, c] of Object.entries(HERO_ANIMS)) {
   if (!k.startsWith('fight_')) continue;
@@ -352,7 +357,7 @@ for (const [k, c] of Object.entries(HERO_ANIMS)) {
   const cq = base.loop ? [...c.q, ...c.q.slice(0, 56)] : c.q, ch = base.loop ? [...c.h, ...c.h.slice(0, 3)] : c.h;
   const dur = base.loop ? c.dur : c.dur / FSPD, r = dur / base.dur;
   HERO_FIGHT[name] = { ...base, name, dur, n: cq.length / 56, q: Float32Array.from(cq, (v) => v / 1000), h: Float32Array.from(ch, (v) => v / 1000),
-    ...(c.hit != null ? { hit: c.hit / FSPD, cancel: base.cancel * r, skip: (base.skip || 0) * r } : {}) };
+    ...(c.hit != null ? fightTimes(base, c.hit / FSPD, r) : {}) };
 }
 // ¿está saltando (la animación de una sola vez es el salto)?
 export function heroJumping(g) { const u = g.userData; return u.act === 'jump' && u.at < CLIP.jump.dur * 0.8; }
