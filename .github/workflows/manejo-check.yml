@@ -114,6 +114,11 @@ jobs:
           - { n: cafivas-tel, c: cafivas, a: tel, m: 1 }
           - { n: trabajos, c: "manejo trabajos" }
           - { n: trabajos-hoy, c: "manejo trabajos hoy" }
+          - { n: amb-1, c: "manejo trabajos-amb" }
+          - { n: amb-2, c: "manejo trabajos-amb" }
+          - { n: amb-3, c: "manejo trabajos-amb" }
+          - { n: amb-1-hoy, c: "manejo trabajos-amb hoy" }
+          - { n: amb-2-hoy, c: "manejo trabajos-amb hoy" }
           - { n: gasolina, c: jobs, m: 1 }
           - { n: manejo-dano, c: drive, m: 1 }
           - { n: guardar, c: save, m: 1 }

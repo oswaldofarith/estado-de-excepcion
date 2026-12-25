@@ -208,11 +208,12 @@ if (parte === 'hoy') {
     res.medidas[`${tipo} ${contra} ${kmh}`] = r;
     check(`${tipo} ${contra} ${kmh}`, r.n > 0 && r.dano < 1, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(3) : x)));
   }
-} else if (parte === 'trabajos') {
+} else if (parte.startsWith('trabajos')) {
   // taxi, ambulancia y bomberos completos: el piloto maneja por las calles, para donde toca y cobra
   await E(() => window.__quieto());
   await E(() => window.__gye.hud.ruta.load());
   for (const [tipo, k] of [['taxi', 'taxi'], ['ambulancia', 'amb'], ['cisterna', 'fire']]) {
+    if (parte !== 'trabajos' && !parte.startsWith('trabajos-' + k)) continue;
     const r = await E(async ([tipo, k, h]) => {
       const g = window.__gye, J = g.jobs, P = g.player;
       const id = window.__tipo(tipo); if (!id) return { falta: true };
@@ -229,6 +230,7 @@ if (parte === 'hoy') {
       const S = window.__s, o = { id, pasos: pasos.join(' '), tarde, s, hechos: J.done, gano: g.wallet.money - m0, choques: S.choques, fuerte: S.fuerte, arreglos: S.arreglos, atasco: S.atasco, duros: S.duros.sort((a, b) => b[0] - a[0]).slice(0, 5), d: J.job && Math.hypot(J.job.tx - v.pos.x, J.job.tz - v.pos.z), queda: J.job && J.job.left };
       return o;
     }, [tipo, k, H0]);
+    if (!(r.hechos >= 1)) console.log('traza', k, (await E(() => (window.__r && window.__r.traza) || [])).slice(-90).join(' | '), JSON.stringify(await E(() => window.__r && window.__r.meta)));
     await foto(`trabajo-${k}${hoy ? '-hoy' : ''}.jpg`);
     check(`trabajo ${k}`, r.hechos >= 1 && r.gano > 0, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
     await E(async () => { const g = window.__gye, v = g.player.vehicle; if (g.jobs.shift) g.jobs.toggle(); window.__r = null; await window.__corre(1); if (v) { g.player.vehicle = null; v.driver = null; await window.__corre(0.2); g.traffic.removeVehicle(v); } });
