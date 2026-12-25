@@ -104,6 +104,10 @@ jobs:
           - { n: vias-1, c: "manejo vias-1" }
           - { n: vias-2, c: "manejo vias-2" }
           - { n: vias-3, c: "manejo vias-3" }
+          - { n: vias-4, c: "manejo vias-4" }
+          - { n: vias-5, c: "manejo vias-5" }
+          - { n: vias-6, c: "manejo vias-6" }
+          - { n: vias-7, c: "manejo vias-7" }
           - { n: misiones, c: missions, m: 1 }
           - { n: quito, c: lugares-jj, m: 1 }
           - { n: cafivas-pc, c: cafivas, a: pc, m: 1 }

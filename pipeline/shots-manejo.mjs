@@ -165,9 +165,9 @@ if (parte === 'hoy') {
   await E(() => window.__quieto());
   const k4 = +parte.slice(5), n = await E(() => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); return window.__gye.manejo.g.elevated.paths.length; });
   const clase = ['propio', 'bus_p0', 'moto_', 'rig_p0'], cuenta = {};
-  for (let i = 0; i < n; i++) if (i % 4 === k4 || i < 5) {
-    const tipo = i < 5 ? clase[k4] : clase[(i >> 2) % 4];
-    for (const dir of i < 5 ? [1, -1] : [i & 8 ? 1 : -1]) {
+  for (let i = 0; i < n; i++) if (i < 5 ? k4 < 4 : i % 8 === k4) {
+    const tipo = i < 5 ? clase[k4] : clase[((i >> 3) + k4) % 4];
+    for (const dir of i < 5 ? [1, -1] : [i & 16 ? 1 : -1]) {
       const r = await E(async ([i, dir, tipo]) => {
         const g = window.__gye, P = g.player, el = g.manejo.g.elevated, p = el.paths[i], S = el.samples(p, p.sA, p.sB, 3); if (dir < 0) S.reverse();
         const h = Math.atan2(S[1].z - S[0].z, S[1].x - S[0].x), id = tipo === 'propio' ? tipo : window.__tipo(tipo);

@@ -152,6 +152,12 @@ export class Manejo {
       capa: (f) => {
         const v = this.v;
         v.pos.x = f.pos.x; v.pos.z = f.pos.z; v.y = f.pos.y;
+        // pasó la punta de su vía: la suelta ahí mismo, para tomar la que empieza donde esta termina (Loja y José Julián
+        // Coronel) y no quedar debajo de su rampa
+        if (v.el) {
+          const p = v.el, q = elevated.project(p, v.pos.x, v.pos.z);
+          if (q && (q.s <= 0.01 || q.s >= p.L - 0.01) && q.d * q.d - q.lat * q.lat > 0.25) v.el = null;
+        }
         const y = elevated.surface(v);
         if (v.el && Math.abs(y - f.pos.y) > 1.6) { v.el = null; v.elQ = null; v.lift = 0; } // voló fuera de la vía
         if (!v.el) return 'suelo';
