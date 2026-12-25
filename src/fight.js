@@ -39,7 +39,7 @@ export class Fight {
     this.pl = { chain: '', seq: [], grace: 0, move: null, t: 0, hit: false, fin: false, buf: '', ready: 0, hp: PLAYER_HP, calm: 0, st: null, stT: 0, kx: 0, kz: 0, tgt: null, guard: false, blockT: 0, face: null };
     this.threat = null; // quien está peleando con el jugador y más cerca
     this.stats = { swings: 0, hits: 0, kos: 0, combos: 0, blocked: 0, hurt: 0, down: 0, rival: 0 };
-    this.duel = null; // { p, hp, max, over, onKO, onLose }
+    this.duel = null; // { p, hp, max, over, vidaMax, onKO, onLose }
     this.clips = FIGHT; // (las capturas de prueba leen de aquí los tiempos de cada golpe)
   }
 
@@ -220,14 +220,15 @@ export class Fight {
   }
 
   // ------------------------------------------------------------------ duelo
-  // empieza un uno contra uno con p (un peatón de traffic.peds). «o»: qué tan duro es (DUELO) y a quién avisar
-  startDuel(p, { onKO = null, onLose = null, ...o } = {}) {
+  // empieza un uno contra uno con p (un peatón de traffic.peds). «o»: qué tan duro es (DUELO) y a quién avisar.
+  // vida: con cuántos golpes de aguante empieza el jugador; vidaMax: los que tiene entero
+  startDuel(p, { onKO = null, onLose = null, vidaMax = PLAYER_HP, vida = vidaMax, ...o } = {}) {
     const fi = this.fiOf(p), pl = this.pl;
     this.player.fightLayer().stop();
     this.resetPlayer();
-    pl.hp = PLAYER_HP; pl.calm = 0;
+    pl.hp = vida; pl.calm = 0;
     const k = { ...DUELO, ...o };
-    this.duel = { ...k, p, max: k.hp, over: false, onKO, onLose };
+    this.duel = { ...k, p, max: k.hp, over: false, vidaMax, onKO, onLose };
     Object.assign(fi, { st: 'fight', hp: HP, brave: true, age: 0, atkT: 1.5, move: null, vx: 0, vz: 0, cubre: 0, face: null, van: 0, paro: false });
     fi.lay.play('ready', { fade: 0.2 });
     this.threat = p;

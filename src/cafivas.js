@@ -2,8 +2,10 @@
 // missions.js; los pasos están en story.js.
 //  · Afuera de SA: las cuatro Cafivas y los tres manes, con la multitud del juego (crowd.js).
 //  · Qué tan difícil es todo (golpes que aguanta cada uno, cuánto pegan, cuánto corre la Tahoe): cafidif.js.
-//  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. Si te
-//    noquean, esa misma pelea vuelve a empezar en un momento, sin repetir las imágenes.
+//  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. El
+//    daño no se recupera: al amigo lo enfrentas con lo que te quedó de Pelado. Si te noquean, cualquiera de los dos, se
+//    empieza otra vez desde Pelado, entero, en un momento y sin repetir las imágenes (así nadie se queda atascado con un
+//    solo golpe de aguante).
 //  · La salida: el carro arranca y a los pocos segundos aparece la Tahoe negra.
 //  · La persecución: la Tahoe sigue el rastro que dejas (la misma calle, los mismos puentes), zigzagueando. La pierdes
 //    a st.gana metros. Si te quedas parado y te alcanza, la persecución vuelve a empezar desde ahí mismo.
@@ -14,9 +16,8 @@ import { edgesNear } from './graph.js';
 import { randomLook } from './crowd.js';
 import { vestirFiesta, fiestaOn } from './discoteca.js';
 import { MANGA, BASTA, PAT } from './ropa.js';
-import { PLAYER_HP } from './fight.js';
 import { ENCARGOS } from './story.js';
-import { RIVAL, TAHOE, velTahoe } from './cafidif.js';
+import { RIVAL, VIDA, TAHOE, velTahoe } from './cafidif.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
 const R = Math.random, PI = Math.PI;
@@ -292,7 +293,9 @@ export class Cafivas {
 
   // ------------------------------------------------------------------ las peleas
   pelea(rival) {
-    const F = this.mis.fight, C = RUEDO, P = this.player, s = this.mis.active.st;
+    const F = this.mis.fight, C = RUEDO, P = this.player, a = this.mis.active, s = a.st;
+    // a.vida: con cuánto empiezas esta pelea. Contra Pelado, entero; contra el amigo, con lo que te dejó Pelado
+    if (rival === 'pelado' || !(a.vida > 0)) a.vida = VIDA;
     this.armaRuedo();
     let p = this.men[rival];
     if (!p || !this.traffic.peds.includes(p)) p = this.man(rival, C.x, C.z + 1.9, -PI / 2);
@@ -303,12 +306,29 @@ export class Cafivas {
     p.pos.x = C.x; p.pos.z = C.z + 1.9; p.heading = -PI / 2; p.down = 0;
     F.startDuel(p, {
       ...RIVAL[rival],
-      onKO: () => { s.fin = 1.7; },
+      vida: a.vida, vidaMax: VIDA,
+      onKO: () => { s.fin = 1.7; a.vida = F.pl.hp; },
       onLose: () => {
         s.perdio = 3.4;
-        if (this.mis.hud) this.mis.hud.toast(`<b>💬 Te noqueó ${NOMBRE[rival]}</b>La pelea vuelve a empezar en un momento. Cúbrete y pega cuando baje los puños.`, 5);
+        if (this.mis.hud) this.mis.hud.toast(`<b>💬 Te noqueó ${NOMBRE[rival]}</b>${rival === 'pelado' ? 'La pelea vuelve a empezar en un momento.' : 'Vuelves a empezar desde Pelado Sambo, con toda tu resistencia.'} Cúbrete y pega cuando baje los puños.`, 5);
       },
     });
+  }
+  // te noqueó el amigo: otra vez desde Pelado, los tres como al comienzo
+  desdePelado() {
+    const a = this.a, C = RUEDO;
+    this.quitaMan('amigo');
+    this.pon('amigo', C.x - 4.6, C.z + 0.6, 0, 'look');
+    this.man('pelado', C.x, C.z + 1.9, -PI / 2);
+    a.otra = true;
+    a.i = M.steps.findIndex((q) => q.type === 'pelea') - 1;
+    this.mis.nextStep();
+  }
+  // noqueaste al rival: lo que sigue. Si ya viste salir al amigo (imagen 4), no se repite
+  sigue() {
+    const a = this.a, q = M.steps[a.i + 1];
+    if (a.otra && q.type === 'vinetas' && q.n[0] === 4) { this.antes(q); a.i++; }
+    this.mis.nextStep();
   }
   // nadie sale del círculo
   dentro(pos, r) {
@@ -338,8 +358,8 @@ export class Cafivas {
       this.dentro(p.pos, D.over ? 4.4 : 3.7);
       // si algo lo tumbó o lo sacó de la pelea, vuelve a ponerse en guardia
       if (!D.over && p.down <= 0 && !(p.fi && p.fi.st)) { const fi = F.fiOf(p); Object.assign(fi, { st: 'fight', move: null, atkT: 1 }); fi.lay.play('ready', { fade: 0.2 }); }
-      if (s.fin > 0 && (s.fin -= dt) <= 0) { this.barras(null); this.mis.nextStep(); return true; }
-      if (s.perdio > 0 && (s.perdio -= dt) <= 0) this.pelea(st.rival);
+      if (s.fin > 0 && (s.fin -= dt) <= 0) { this.barras(null); this.sigue(); return true; }
+      if (s.perdio > 0 && (s.perdio -= dt) <= 0) { if (st.rival === 'pelado') this.pelea(st.rival); else this.desdePelado(); }
       return true;
     }
     if (st.type === 'espera') {
@@ -572,7 +592,7 @@ export class Cafivas {
     this.bk = key;
     const seg = (n, max) => Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
     const pista = this.mis.touch() ? 'Puñete, Patada y Cubrir' : '<b>U</b> puñete · <b>I</b> patada · <b>Y</b> cubrirse';
-    this.el.innerHTML = `<div class="du yo" role="meter" aria-label="Tu energía" aria-valuemin="0" aria-valuemax="${PLAYER_HP}" aria-valuenow="${yo}"><span>Tú</span><div class="du-b">${seg(yo, PLAYER_HP)}</div></div>
+    this.el.innerHTML = `<div class="du yo" role="meter" aria-label="Tu energía" aria-valuemin="0" aria-valuemax="${D.vidaMax}" aria-valuenow="${yo}"><span>Tú <small>${yo}/${D.vidaMax}</small></span><div class="du-b">${seg(yo, D.vidaMax)}</div></div>
       <div class="du el" style="--c:${COLOR[st.rival]}" role="meter" aria-label="Energía de ${NOMBRE[st.rival]}" aria-valuemin="0" aria-valuemax="${D.max}" aria-valuenow="${el}"><span>${NOMBRE[st.rival]}</span><div class="du-b">${seg(el, D.max)}</div></div>
       <div class="du-p">${pista}</div>`;
     this.el.classList.remove('hidden');

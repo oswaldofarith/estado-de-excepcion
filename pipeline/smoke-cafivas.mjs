@@ -3,7 +3,7 @@
 //   node pipeline/smoke-cafivas.mjs
 import { FightLayer } from '../src/fightanim.js';
 import { Fight, PLAYER_HP } from '../src/fight.js';
-import { RIVAL, TAHOE, velTahoe } from '../src/cafidif.js';
+import { RIVAL, VIDA, TAHOE, velTahoe } from '../src/cafidif.js';
 
 let fails = 0;
 const ok = (cond, msg) => { if (!cond) { fails++; console.error('  ✗ ' + msg); } else console.log('  ✓ ' + msg); };
@@ -18,7 +18,7 @@ function world(seed = 1, cual = 'pelado') {
   const p = { pos: { x: 3.8, z: 0 }, heading: Math.PI, down: 0, speed: 1.4, story: true, from: { x: -10, z: 0 }, to: { x: 10, z: 0 }, side: 1, h: { look: { kind: 'man', scale: 1.45 } } };
   traffic.peds.push(p);
   const got = { ko: 0, lose: 0 };
-  const start = () => fight.startDuel(p, { ...RIVAL[cual], onKO: () => got.ko++, onLose: () => got.lose++ });
+  const start = (vida = VIDA) => fight.startDuel(p, { ...RIVAL[cual], vida, vidaMax: VIDA, onKO: () => got.ko++, onLose: () => got.lose++ });
   const step = () => {
     fight.update(DT);
     if (player.fFace != null) player.heading = player.fFace;
@@ -40,8 +40,8 @@ const JUGADOR = {
   atento: { cada: 0.3, reac: [0.15, 0.15], ve: 0.92, baja: 0.25, sabe: 0.85 },
 };
 // una pelea completa; devuelve quién ganó y cuánto duró
-function pelea(tipo, cual, seed, max = 180) {
-  const w = world(seed, cual), J = JUGADOR[tipo], D = w.start(); let r = seed * 7919 + 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+function pelea(tipo, cual, seed, vida = VIDA, max = 180) {
+  const w = world(seed, cual), J = JUGADOR[tipo], D = w.start(vida); let r = seed * 7919 + 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
   let t = 0, golpe = 0.5, guard = 0, ver = -1, antes = null;
   for (; t < max && !w.got.ko && !w.got.lose; t += DT) {
     const fi = w.p.fi, dx = w.p.pos.x - w.player.pos.x, dz = w.p.pos.z - w.player.pos.z, d = Math.hypot(dx, dz);
@@ -71,7 +71,7 @@ for (const [cual, K] of Object.entries(RIVAL)) for (const seed of [1, 2]) {
   const w = world(seed, cual); w.start();
   let t = 0, prev = K.hp; const caidas = [];
   for (; t < 90 && !w.got.ko; t += DT) {
-    w.fight.pl.hp = PLAYER_HP; // aquí solo se cuentan los golpes que aguanta él
+    w.fight.pl.hp = VIDA; // aquí solo se cuentan los golpes que aguanta él
     const dx = w.p.pos.x - w.player.pos.x, dz = w.p.pos.z - w.player.pos.z, d = Math.hypot(dx, dz);
     w.player.heading = Math.atan2(dz, dx); w.player.speed = d > 2 ? 3 : 0;
     if (d < 2.4 && Math.round(t / DT) % 25 === 0) w.input.punchPressed = true;
@@ -85,18 +85,20 @@ for (const [cual, K] of Object.entries(RIVAL)) for (const seed of [1, 2]) {
 }
 for (const cual of Object.keys(RIVAL)) for (const seed of [5, 6]) {
   const w = world(seed, cual); w.start();
-  let t = 0, prev = PLAYER_HP; const caidas = [];
+  let t = 0, prev = VIDA; const caidas = [];
   for (; t < 120 && !w.got.lose; t += DT) { w.step(); const hp = w.fight.pl.hp; if (hp < prev) caidas.push(prev - hp); prev = hp; }
-  ok(w.got.lose === 1 && caidas.join() === '1,1,1,1,1', `${cual}, semilla ${seed}: sin defenderte te noquea al quinto golpe (${t.toFixed(1)} s)`);
+  ok(w.got.lose === 1 && caidas.length === VIDA && caidas.every((n) => n === 1), `${cual}, semilla ${seed}: sin defenderte te noquea al golpe número ${VIDA} (${t.toFixed(1)} s)`);
   ok(t > 4, 'y no de golpe');
   w.player.pos.x = 0; w.player.pos.z = 0; w.p.pos.x = 3.8; w.p.pos.z = 0; w.start();
-  ok(w.fight.pl.hp === PLAYER_HP && w.fight.duel.hp === RIVAL[cual].hp && !w.fight.duel.over, 'al reintentar, los dos empiezan enteros');
-  w.fight.endDuel(); ok(!w.fight.duel, 'al terminar, la pelea normal queda como antes');
+  ok(w.fight.pl.hp === VIDA && w.fight.duel.hp === RIVAL[cual].hp && !w.fight.duel.over, 'al reintentar, los dos empiezan enteros');
+  w.start(7); for (let i = 0; i < 60 * 3; i++) { w.input.guard = true; w.step(); }
+  ok(w.fight.pl.hp <= 7 && w.fight.duel.vidaMax === VIDA, `al amigo se lo enfrenta con lo que quedó, sin recuperarse (${w.fight.pl.hp} de 7)`);
+  w.fight.endDuel(); ok(!w.fight.duel && w.fight.pl.hp === PLAYER_HP, 'al terminar, la pelea normal queda como antes');
 }
 {
   const w = world(8, 'amigo'); w.start(); w.input.guard = true;
   for (let i = 0; i < 60 * 30; i++) w.step();
-  ok(w.got.lose === 0 && w.fight.pl.hp >= 4, `30 s cubriéndote: sigues en pie (${w.fight.pl.hp} de ${PLAYER_HP}, ${w.fight.stats.blocked} parados)`);
+  ok(w.got.lose === 0 && w.fight.pl.hp >= VIDA - 1, `30 s cubriéndote: sigues en pie (${w.fight.pl.hp} de ${VIDA}, ${w.fight.stats.blocked} parados)`);
 }
 // cuántos golpes lanza en 30 s contra alguien que solo se cubre
 for (const cual of Object.keys(RIVAL)) {
@@ -107,15 +109,30 @@ console.log('Cuánto cuesta ganar (200 peleas de cada una)');
 const RES = {};
 for (const cual of Object.keys(RIVAL)) for (const tipo of Object.keys(JUGADOR)) {
   const m = RES[cual + tipo] = muchas(tipo, cual);
-  console.log(`    ${cual} · ${tipo}: gana ${m.gana}% · ${m.t.toFixed(1)} s (la más corta, ${m.min.toFixed(1)}) · le quedan ${m.hp.toFixed(1)} de ${PLAYER_HP} · él lanza ${m.lanza.toFixed(1)}`);
+  console.log(`    ${cual} · ${tipo}: gana ${m.gana}% · ${m.t.toFixed(1)} s (la más corta, ${m.min.toFixed(1)}) · le quedan ${m.hp.toFixed(1)} de ${VIDA} · él lanza ${m.lanza.toFixed(1)}`);
+}
+
+// las dos seguidas, como en la misión: al amigo se llega con lo que quedó de Pelado
+console.log('Las dos peleas seguidas (200 veces cada jugador)');
+for (const tipo of Object.keys(JUGADOR)) {
+  const N = 200; let g = 0, cae1 = 0, llega = 0, queda = 0;
+  for (let i = 1; i <= N; i++) {
+    const a = pelea(tipo, 'pelado', i * 31 + 5);
+    if (!a.gana) { cae1++; continue; }
+    llega += a.hp;
+    const b = pelea(tipo, 'amigo', i * 37 + 11, a.hp);
+    if (b.gana) { g++; queda += b.hp; }
+  }
+  RES['dos' + tipo] = { gana: pct(g, N) };
+  console.log(`    ${tipo}: gana las dos ${pct(g, N)}% · cae con Pelado ${pct(cae1, N)}%, con el amigo ${pct(N - g - cae1, N)}% · llega al amigo con ${(llega / Math.max(1, N - cae1)).toFixed(1)} de ${VIDA} · termina con ${(queda / Math.max(1, g)).toFixed(1)}`);
 }
 
 const entre = (k, a, b, msg) => ok(RES[k].gana >= a && RES[k].gana <= b, `${msg} (${RES[k].gana}%)`);
-entre('peladoaporrea', 0, 40, 'a Pelado no le ganas solo aporreando');
-entre('amigoaporrea', 0, 20, 'al amigo tampoco');
-entre('peladonormal', 70, 97, 'quien se cubre y pega le gana a Pelado casi siempre');
-entre('amigonormal', 50, 90, 'el amigo cuesta más, pero se le gana');
-entre('peladoatento', 95, 100, 'quien juega bien gana la primera'); entre('amigoatento', 95, 100, 'y la segunda');
+// (con 13 golpes de aguante contra 6, a Pelado se le gana casi siempre: lo difícil es llegar entero al amigo)
+entre('peladonormal', 95, 100, 'quien se cubre y pega le gana a Pelado'); entre('peladoatento', 98, 100, 'quien juega bien, también');
+entre('dosaporrea', 0, 20, 'solo aporreando no llegas a ganar las dos');
+entre('dosnormal', 70, 98, 'quien se cubre y pega gana las dos casi siempre');
+entre('dosatento', 95, 100, 'quien juega bien las gana a la primera');
 
 // ---------- la persecución ----------
 // quien maneja: velocidad media, qué tanto varía, y cada cuánto se choca o se frena del todo

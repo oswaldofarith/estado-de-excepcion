@@ -3,7 +3,10 @@
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- las peleas (fight.js, duelo) ----------
-// Tú aguantas 5 golpes (PLAYER_HP). Cada rival:
+// Los golpes que aguantas tú en toda la misión. Entre una pelea y la otra no te recuperas: al amigo de Pelado lo enfrentas
+// con lo que te quedó. (En las peleas de la calle sigues en PLAYER_HP, fight.js)
+export const VIDA = 13;
+// Cada rival:
 //  hp      golpes que aguanta
 //  pausa   [de, más] segundos entre un ataque y otro
 //  contra  [de, más] segundos que tarda en responder después de recibir un golpe
