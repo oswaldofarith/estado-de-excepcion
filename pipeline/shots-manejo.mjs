@@ -249,6 +249,15 @@ if (parte === 'hoy') {
   await dedo('touchEnd'); let b; for (let i = 0; i < 24; i++) { await page.waitForTimeout(700); b = await est(); if (Math.abs(b.v) < 2.5) break; } // el navegador de prueba va lento: espera tiempo de juego check('al soltar el joystick frena solo', Math.abs(b.v) < 2.5, `${(b.v * 3.6).toFixed(0)} km/h`);
   await foto('juego-joystick.jpg');
   await E(() => { window.__p = window.__q; return window.__quieto(); });
+  // ---- por debajo de un paso elevado, por el centro de la avenida: las columnas no traban ----
+  const co = await E(async () => {
+    const g = window.__gye, v = g.player.vehicle, el = g.manejo.g.elevated, p = el.paths.find((q) => q.n === 'José Julián Coronel' && q.kind === 'o' && q.L > 500), S = el.samples(p, 200, 340, 3), guarda = [v.pos.x, v.pos.z, v.heading], p0 = window.__p.piloto;
+    window.__piloto(); window.__pon(v, S[0].x, S[0].z, Math.atan2(S[1].z - S[0].z, S[1].x - S[0].x)); await window.__corre(0.7);
+    window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 };
+    const s = await window.__corre(40, () => window.__r.d < 8), r = { s, d: window.__r.d, el: v.el ? v.el.id : null, choques: window.__s.choques, fuerte: window.__s.fuerte };
+    window.__r = null; window.__p.piloto = p0; window.__p.t = window.__p.s = 0; window.__pon(v, ...guarda); g.damage.repair(v); await window.__corre(1); return r;
+  });
+  check('por debajo de un paso elevado: pasa entre las columnas', co.d < 8 && co.el === null && co.fuerte === 0, JSON.stringify(co));
   // ---- bajar, volver a subir ----
   const c = await E(async () => {
     const g = window.__gye, P = g.player, v = P.vehicle, r = {}; window.__p.b = true; await window.__corre(2.5); window.__p.b = false;

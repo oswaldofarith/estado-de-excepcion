@@ -150,9 +150,10 @@ export class Manejo {
       },
       vias: (x, z, r) => this.vias.filter((e) => x > e.x0 - r && x < e.x1 + r && z > e.z0 - r && z < e.z1 + r).map((e) => e.d || (e.d = arma(e))),
       enVia: () => (this.v.el ? this.v.el.id : null),
-      // una columna dibujada en medio de una calle que cruza, o de otra rampa, no es sólida: por ahí pasa el tráfico
+      // una columna dibujada sobre la calzada de una calle, o de otra rampa, no es sólida: por ahí pasan el tráfico y la línea del
+      // GPS, y desde arriba la losa la tapa (con el manejo de hoy tampoco choca)
       estorba: (q, id) => {
-        for (const e of edgesNear(q.x, q.z, 14)) if (e.drive && Math.abs((e.b.x - e.a.x) * q.tz - (e.b.z - e.a.z) * q.tx) > 0.35 * e.len && distToEdge(e, q.x, q.z).d < e.w / 2 + 2) return true;
+        for (const e of edgesNear(q.x, q.z, 14)) if (e.drive && distToEdge(e, q.x, q.z).d < e.w / 2 + 2) return true;
         return estorbaVia(elevated, q, id);
       },
       capa: (f) => {
