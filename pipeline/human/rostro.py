@@ -124,6 +124,7 @@ DEBUG = False
 
 GAIN_SIGMA = 30.0  # texeles
 BEARD_WINS = 10.0   # a los lados del mentón: cuánto gana la vista más oscura (barba) sobre la clara (piel)
+NECK_Y = 1.674      # desde aquí hacia abajo el cuello se funde con el tono de piel parejo
 FOREHEAD_Z = 0.065  # hasta dónde (a cada lado del centro) la frente se pinta con la vista de frente
 
 def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
@@ -185,6 +186,14 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     for name in VIEWS:
         acc += S[name] * dbg[name][:, None]; wsum += dbg[name]
     col = acc / np.maximum(wsum, 1e-12)[:, None]
+    # abajo del todo (el cuello bajo la barba) la textura se funde con un tono de piel parejo: el cuello del cuerpo
+    # es de ese tono y la hoja dibuja ahí sombra y el cuello de la chaqueta (quedaba una franja oscura con borde)
+    cheek = (P[:, 1] > 1.74) & (P[:, 1] < 1.78) & (np.abs(P[:, 2]) > 0.03) & (np.abs(P[:, 2]) < 0.05) & (dbg['front'] > 0.05)
+    neck_rgb = np.median(S['front'][cheek], 0) * 0.92 if cheek.sum() > 50 else col.mean(0)
+    sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+    tn = sm((NECK_Y - P[:, 1]) / 0.022)
+    col = col * (1 - tn[:, None]) + neck_rgb * tn[:, None]
+    pintar.neck_rgb = neck_rgb
     a = np.clip(wsum0 / 0.02, 0, 1)
     # lo que ninguna vista ve (detrás de la oreja, bajo la mandíbula, arriba de la coronilla) toma el color del
     # texel visto más cercano, suavizado: así no aparece la textura dibujada de antes con otro tono

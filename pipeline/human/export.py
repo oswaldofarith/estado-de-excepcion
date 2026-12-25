@@ -103,6 +103,9 @@ def main():
     if pj['skin'] is not None:
         hand = (o['K'] == 0) & (pj['a'] < 0.5) & ~head
         Cf[hand] = pj['skin']
+        # el cuello (sin proyección) con el mismo tono en que se funde la textura de la cabeza: sin franja en la unión
+        if o.get('neck_rgb') is not None:
+            Cf[hand & (o['V'][:, 1] > 1.5)] = o['neck_rgb']
     cnt = np.bincount(K, minlength=16)
     tk = K[T]; mixed = ~((tk[:, 0] == tk[:, 1]) & (tk[:, 1] == tk[:, 2]))
     pick = np.take_along_axis(tk, np.argmax(cnt[tk], 1)[:, None], 1)[:, 0]

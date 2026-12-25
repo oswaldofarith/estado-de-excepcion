@@ -679,5 +679,6 @@ def assemble(cache='/tmp/mh'):
         VV.append(Vp[used]); TT.append(rm[Tp]); CC.append(Cp[used]); KK.append(Kp[used]); II.append(Ip[used]); WW.append(Wp[used]); UU.append(UVp[used]); PP.append(np.full(len(used), pi_))
         o += len(used)
     out = dict(V=np.concatenate(VV), T=np.concatenate(TT), C=np.concatenate(CC), K=np.concatenate(KK),
-               I=np.concatenate(II), W=np.concatenate(WW), UV=np.concatenate(UU), P=np.concatenate(PP), tex=tex, d=d, tex_parts=tex_parts)
+               I=np.concatenate(II), W=np.concatenate(WW), UV=np.concatenate(UU), P=np.concatenate(PP), tex=tex, d=d, tex_parts=tex_parts,
+               neck_rgb=getattr(rostro.pintar, 'neck_rgb', None))
     return out
