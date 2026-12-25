@@ -95,6 +95,23 @@ export class FisicaCarro {
     this.tc = null; this.ec = null;
   }
 
+  // Donde dos puentes o rampas se juntan a la misma altura, sus calzadas y barandas quedan una encima de otra. El carro va
+  // por la suya (la que dice elevated.js) y la otra no cuenta mientras esté a su nivel; si pasa por arriba o por abajo, sí.
+  cruces() {
+    const id = this.env.enVia ? this.env.enVia() : null, { x, y, z } = this.pos;
+    for (const [k, e] of this.vias) {
+      let off = false;
+      if (id !== null && k !== id) {
+        const S = e.v.S;
+        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; off = dx * dx + dz * dz < 400 && Math.abs(q.y - y) < 2.6; }
+      }
+      if (off === !!e.off) continue;
+      e.off = off;
+      e.c.setEnabled(!off);
+      for (const l of e.b.values()) for (const c of l) c.setEnabled(!off);
+    }
+  }
+
   destruir() { this.w.free(); this.w = null; }
 
   poner(x, y, z, h, vx = 0, vz = 0) {
@@ -159,6 +176,7 @@ export class FisicaCarro {
           l.push(this.caja(L / 2 + 0.06, (up + dn) / 2, 0.22, (ax + bx) / 2, (A.y + B.y) / 2 + (up - dn) / 2, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax), Math.atan2(B.y - A.y, L), g));
         }
         if (A.col) l.push(this.caja(0.8, A.alto / 2, v.w * 0.275, A.x, A.y - A.alto / 2 - 1, A.z, Math.atan2(-A.tz, A.tx), 0, MURO));
+        if (e.off) for (const c of l) c.setEnabled(false);
         e.b.set(i, l);
       }
     }
@@ -231,6 +249,7 @@ export class FisicaCarro {
     this.entorno();
     const capa = (this.capa = this.env.capa ? this.env.capa(this) : 'suelo'), f = FILTRO[capa];
     if (f !== this.filtro) { this.filtro = f; for (const q of this.cols) q.setCollisionGroups(gr(CARRO, f)); }
+    this.cruces();
     // la acera y lo demás que está dibujado encima del terreno (una vez por cuadro, por rueda)
     if (this.env.piso && (capa === 'suelo')) for (const r of this.ruedas) {
       const p = this.punto(r.x, 0, r.z);

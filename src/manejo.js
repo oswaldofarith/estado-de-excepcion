@@ -148,6 +148,7 @@ export class Manejo {
         }
       },
       vias: (x, z, r) => this.vias.filter((e) => x > e.x0 - r && x < e.x1 + r && z > e.z0 - r && z < e.z1 + r).map((e) => e.d || (e.d = arma(e))),
+      enVia: () => (this.v.el ? this.v.el.id : null),
       capa: (f) => {
         const v = this.v;
         v.pos.x = f.pos.x; v.pos.z = f.pos.z; v.y = f.pos.y;
