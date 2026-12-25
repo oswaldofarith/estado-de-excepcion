@@ -130,6 +130,14 @@ const SHEEN_APPLY = /* glsl */ `
   if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += vec3(0.1, 0.1, 0.11) * fr + vec3(0.012);
   else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr;
   else if (vCloth > 7.5 && vCloth < 9.5) outgoingLight += diffuseColor.rgb * (0.3 + 0.8 * fr);
+  // brillo del cuero (chaqueta y botas): un reflejo del sol, como en la hoja; la luz del juego no tiene brillo propio
+  #if NUM_DIR_LIGHTS > 0
+  if (vCloth > 4.5 && vCloth < 6.5) {
+    vec3 hv = normalize(directionalLights[0].direction + normalize(vViewPosition));
+    float sp = pow(max(dot(normal, hv), 0.0), 18.0);
+    outgoingLight += directionalLights[0].color * sp * (vCloth > 5.5 ? 0.16 : 0.08);
+  }
+  #endif
   // luz de relleno en la piel y la cara (como la luz de personaje de los juegos): la cara no queda negra a contraluz
   if (vCloth < 0.5 || vHUv.x >= 0.0) outgoingLight += diffuseColor.rgb * 0.22;
 }
