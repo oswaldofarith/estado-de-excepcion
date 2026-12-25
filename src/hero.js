@@ -121,6 +121,8 @@ uniform sampler2D heroTex;
 uniform sampler2D sheetTex;
 uniform float sheetOn;
 float gSa = 0.0;
+vec3 gSc = vec3(0.0);
+float hLum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 float hN(vec3 p) {
   vec3 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -183,6 +185,7 @@ const CLOTH_APPLY = /* glsl */ `
   if (sa > 0.001) {
     vec3 w = vPw.xyz / max(vPw.x + vPw.y + vPw.z, 1e-4);
     vec3 sc = texture2D(sheetTex, vPuvA.xy).rgb * w.x + texture2D(sheetTex, vPuvA.zw).rgb * w.y + texture2D(sheetTex, vPuvB).rgb * w.z;
+    gSc = diffuse * sc;
     m = mix(m, 1.0, sa);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * sc, sa);
   }
@@ -192,9 +195,20 @@ const CLOTH_APPLY = /* glsl */ `
 // brillo de borde: el cuero y el oro reflejan algo de luz al mirarlos de canto
 const SHEEN_APPLY = /* glsl */ `
 {
-  // el arte de la hoja ya trae sus sombras dibujadas: con la luz del juego encima quedaba la mitad de claro que
-  // la hoja; se aclara en proporción a la luz que recibe (de noche sigue oscuro)
+  // el arte de la hoja ya trae su luz y sus sombras dibujadas: con la luz del juego encima quedaba la mitad de claro
+  // (o menos) que la hoja. Donde se proyecta, el color sale de la hoja tal cual a pleno día, con un poco del
+  // sombreado del juego (sol, sombras) y bajando con la luz de la escena (atardecer, noche, lluvia)
+  #if NUM_HEMI_LIGHTS > 0 && NUM_DIR_LIGHTS > 0
+  if (gSa > 0.001) {
+    float Ls = 0.5 * (hLum(hemisphereLights[0].skyColor) + hLum(hemisphereLights[0].groundColor)) + 0.5 * hLum(directionalLights[0].color);
+    float Lsurf = hLum(outgoingLight) / max(hLum(diffuseColor.rgb), 1e-4);
+    float shade = pow(clamp(Lsurf / max(Ls * 0.3183, 1e-4), 0.15, 2.0), 0.45);
+    vec3 lit = gSc * shade * pow(clamp(Ls / 1.55, 0.0, 1.3), 0.6);
+    outgoingLight = mix(outgoingLight, lit, gSa);
+  }
+  #else
   outgoingLight *= 1.0 + 0.9 * gSa;
+  #endif
   float fr = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.5);
   if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += vec3(0.1, 0.1, 0.11) * fr + vec3(0.012);
   else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr;
@@ -222,7 +236,7 @@ matHero.onBeforeCompile = (sh) => {
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-5';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-6';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {

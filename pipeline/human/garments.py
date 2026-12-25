@@ -119,7 +119,7 @@ def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb):
     edge = np.interp(np.arange(len(phis)), np.where(ok)[0], edge[ok], period=len(phis))
     edge = uniform_filter1d(edge, 7, mode='wrap')
     front = np.clip(np.cos(phis), 0, 1)
-    keep = np.abs(phis) > 0.16  # apenas abierto adelante: tapa el borde de la camisa bajo la barba
+    keep = np.abs(phis) > 0.85  # abierto adelante como la camisa de la hoja: la garganta queda a la vista
     rows = []
     for k, (dy, out) in enumerate(((-0.014, 0.004), (0.006, 0.006), (0.026 - 0.008 * 0, 0.009))):
         y = edge + dy - 0.006 * front * (k == 2)
