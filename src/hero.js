@@ -441,16 +441,16 @@ function footIK(g, u, bn, ground, dt, w, mv) {
     const [hx, hz] = W(heel), [tx, tz] = W(toe);
     const gh = (ground(hx, hz, ref) - rootY) / s, gt = (ground(tx, tz, ref) - rootY) / s;
     let want = Math.max(gh, gt);
-    const air = Math.min(heel[1], toe[1]) > 0.012; // ya despegó (caminando, la punta apenas se levanta)
+    const air = mv > 0.15 && Math.min(heel[1], toe[1]) > 0.012; // ya despegó (caminando, la punta apenas se levanta)
     if (air) {
       // el pie sube de a poco (sin tirón): mira hasta pie y medio adelante para empezar a tiempo
-      for (const f of [0.5, 1.0, 1.4]) {
+      for (const f of [0.5, 1.0, 1.3]) {
         const [ax, az] = W([toe[0] + (toe[0] - heel[0]) * f, toe[1], toe[2] + (toe[2] - heel[2]) * f]);
         want = Math.max(want, (ground(ax, az, ref) - rootY) / s);
       }
     }
     want = Math.max(-0.5, Math.min(0.5, want));
-    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (air ? 40 : 45) : 14));
+    ik.dy[i] = first ? want : ik.dy[i] + (want - ik.dy[i]) * Math.min(1, dt * (want > ik.dy[i] ? (air ? 32 : 45) : 14));
     // rampa: inclinación entre talón y punta (un escalón o un bordillo no inclinan el pie)
     const dd = gt - gh, fx = toe[0] - heel[0], fz = toe[2] - heel[2], fl = Math.hypot(fx, fz) || 1;
     const tilt = Math.abs(dd) < 0.09 ? Math.atan2(dd, fl) * c : 0;

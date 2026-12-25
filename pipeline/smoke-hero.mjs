@@ -33,7 +33,7 @@ check('cada vértice va a un hueso válido', badIdx === 0);
 // puntos de los pies (talón y punta) y de las manos, en la pose de armado
 const ID = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const pts = {
-  footL: [[-0.09, 0.0, -0.12], [0.21, 0.0, -0.12]], footR: [[-0.09, 0.0, 0.12], [0.21, 0.0, 0.12]],
+  footL: [[-0.1, 0.0, -0.115], [0.21, 0.0, -0.115]], footR: [[-0.1, 0.0, 0.115], [0.21, 0.0, 0.115]], // talón y punta de la bota
   foreL: [[0.02, 0.88, -0.19]], foreR: [[0.02, 0.88, 0.19]],
 };
 const inv = mesh.skeleton.boneInverses;

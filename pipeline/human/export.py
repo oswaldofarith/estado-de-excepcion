@@ -98,8 +98,8 @@ def main():
     # talón y punta de la bota respecto al tobillo (para apoyar los pies)
     fz = J[IDX['footL']]
     bm = (o['K'] == 5) & (V[:, 2] < 0) & (V[:, 1] < 0.05)
-    heel = [round(float(V[bm, 0].min() - fz[0]) + 0.01, 3), round(float(-fz[1]), 3), 0]
-    toe = [round(float(V[bm, 0].max() - fz[0]) - 0.01, 3), round(float(-fz[1]), 3), 0]
+    heel = [round(float(V[bm, 0].min() - fz[0]), 3), round(float(-fz[1]), 3), 0]
+    toe = [round(float(V[bm, 0].max() - fz[0]) + 0.006, 3), round(float(-fz[1]), 3), 0]
     data = dict(n=int(len(V)), pq=PQ, pos=b64(np.round(V * PQ).astype(np.int16)), nrm=b64(np.round(N * 127).astype(np.int8)),
                 col=b64(C), uv=b64(uvq), si=b64(I), sw=b64(Wq.astype(np.uint8)), cloth=b64(K.astype(np.uint8)),
                 idx=b64(T.astype(np.uint16)), bones=bones, sole=[heel, toe], tex=texuri)
