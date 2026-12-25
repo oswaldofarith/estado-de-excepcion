@@ -315,6 +315,8 @@ def drape_jacket(VJ, jv, is_arm, Pk, ybot):
             # pliegues: en la flexura del codo (adelante) y sobre el puño (alrededor)
             front = np.clip(dr @ np.array([1.0, 0, 0]), 0, 1)
             if seg == 0:
+                # hombrera: la copa del hombro más alta y redonda, para que el hombro no caiga en pendiente
+                rn += 0.014 * (1 - smoothstep(0.0, 0.1, tt)) * np.clip(dr[:, 1], 0, 1)
                 wz = smoothstep(Lg - 0.13, Lg - 0.02, tt)
                 rn += 0.0045 * np.sin(tt / 0.028 * 2 * np.pi) * wz * (0.3 + 0.7 * front)
             else:
@@ -323,6 +325,24 @@ def drape_jacket(VJ, jv, is_arm, Pk, ybot):
                 wc = smoothstep(Lg - 0.17, Lg - 0.11, tt) * (1 - smoothstep(Lg - 0.08, Lg - 0.06, tt))
                 rn += 0.004 * np.sin(tt / 0.022 * 2 * np.pi + 1.3 * dr[:, 1]) * wc
             VJ[v] = p0 + np.outer(tt, ax) + dr * rn[:, None]
+    # bomber: cuerpo más holgado a los lados y hombros más rectos (la hoja no cae en pendiente)
+    ch = Pk[IDX['chest']]
+    for s_ in 'LR':
+        sh = Pk[IDX['arm' + s_]]
+        zs = abs(sh[2])
+        tz = t[np.sign(VJ[t, 2]) == np.sign(sh[2])]
+        ta = jv[np.sign(VJ[jv, 2]) == np.sign(sh[2])]
+        az = np.abs(VJ[tz, 2])
+        # lados: de la cadera al pecho, hacia afuera hasta 1,4 cm
+        side_w = smoothstep(0.55 * zs, 0.85 * zs, az) * smoothstep(ybot, ybot + 0.12, VJ[tz, 1]) * smoothstep(sh[1] + 0.02, sh[1] - 0.12, VJ[tz, 1])
+        VJ[tz, 2] += np.sign(sh[2]) * 0.02 * side_w
+        # hombro: entre el cuello y la articulación, la parte de arriba no baja más que 2 cm por debajo
+        # de la recta que va del cuello a la punta del hombro
+        aa = np.abs(VJ[ta, 2]); ya = VJ[ta, 1]
+        f = np.clip((aa - 0.07) / max(zs - 0.07, 1e-3), 0, 1.3)
+        line = (sh[1] + 0.14) - 0.035 * f
+        lift = np.clip(line - ya, 0, 0.045) * smoothstep(0.06, 0.1, aa) * (1 - smoothstep(zs + 0.03, zs + 0.075, aa))
+        VJ[ta, 1] += lift * smoothstep(sh[1] - 0.03, sh[1] + 0.03, ya)
     return VJ
 
 
