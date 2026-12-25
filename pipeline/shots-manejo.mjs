@@ -75,7 +75,7 @@ await E(() => {
       r.d = Math.hypot(r.P[r.P.length - 1][0] - v.pos.x, r.P[r.P.length - 1][1] - v.pos.z); if (r.meta) { r.dm = Math.hypot(r.meta[0] - v.pos.x, r.meta[1] - v.pos.z); if (r.dm < r.meta[2] || r.d < 4) return { t: 0, s: 0, b: true }; }
       if (v.impact > 8) S.duros.push([+v.impact.toFixed(1), +(r.v0 || 0).toFixed(1), +(+v.damage).toFixed(2), g.traffic.vehicles.filter((o) => o !== v && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < (o.t.L + v.t.L) / 2 + 1).map((o) => o.type + ':' + (o.driver || '-') + ':' + o.absSpeed.toFixed(0)).join(), Math.round(v.pos.x), Math.round(v.pos.z)]); r.v0 = v.absSpeed;
       if (v.impact > 1) { S.choques++; if (v.impact > 6) S.fuerte++; }
-      if (v.damage > 0.7) { S.golpe += v.damage; S.arreglos++; g.damage.repair(v); v.fire = null; v.burnt = false; v.willBurn = false; } // el piloto maneja mal: se arregla y se cuenta
+      if (v.damage > 0.7) { S.golpe += v.damage; S.arreglos++; if (v.fire && typeof v.fire === 'object') { g.damage.burning.delete(v); v.fire = null; } v.burnt = false; g.damage.repair(v); v.willBurn = false; } // el piloto maneja mal: se arregla y se cuenta
       if (v.fis && v.fis.up < 0.35) S.vuelco += dt;
       if (v.fis) { S.ms += g.manejo.ms; S.n++; S.pico = Math.max(S.pico, g.manejo.ms); }
       if (atras > 0) { atras -= dt; return { t: -0.9, s: -Math.sign(diff) * 0.8, b: false }; }
