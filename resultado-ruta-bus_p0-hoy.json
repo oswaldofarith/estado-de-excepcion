@@ -1,0 +1,221 @@
+{
+ "parte": "ruta-bus_p0",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":70.18,\"len\":1007.64,\"d\":11.73,\"avance\":0.99,\"dentro\":true,\"dano\":0.01,\"muerto\":false,\"el\":null,\"x\":583.24,\"z\":-772.21,\"sano\":true,\"level\":0,\"choques\":1,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":123.85,\"len\":3197.89,\"d\":1072.12,\"avance\":0.45,\"dentro\":false,\"dano\":1.05,\"muerto\":false,\"el\":null,\"x\":-560.71,\"z\":-927.58,\"sano\":true,\"level\":0,\"choques\":126,\"fuerte\":34,\"atasco\":0,\"vuelco\":0,\"arreglos\":1,\"duros\":[[27.4,13.1,0.39,\"pol_z9:police:11\",461,-761],[18,20.2,0.69,\"pol_cerato:police:17\",-72,-894],[17.8,5.2,0.63,\"m_renault_duster:ai:11,pol_cerato:police:8\",-22,-865],[17.6,16,0.13,\"pol_cerato:police:17\",-480,-905],[16.8,1.4,0.57,\"m_renault_duster:ai:1,pol_cerato:police:22\",-21,-864],[14.6,13.3,0.26,\"pol_cerato:police:14,m_chery_tiggo_7_pro:ai:13\",-559,-926]],\"golpe\":0.72,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":150.92,\"len\":2167.26,\"d\":11.79,\"avance\":0.99,\"dentro\":true,\"dano\":0.83,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.97,\"z\":-884.87,\"sano\":true,\"level\":0,\"choques\":178,\"fuerte\":39,\"atasco\":0,\"vuelco\":0,\"arreglos\":1,\"duros\":[[12.6,12.9,0.05,\"m_chevrolet_aveo_tx:ai:12\",-642,-1032],[11.9,15.2,0.03,\"m_renault_duster:ai:0,m_chevrolet_aveo_tx:ai:15\",-642,-1032],[11.1,10.5,0.07,\"m_chevrolet_aveo_tx:ai:10\",-643,-1032],[9.1,8.4,0.08,\"m_chevrolet_aveo_tx:ai:8\",-643,-1032]],\"golpe\":0.72,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1130.31,\"d\":726.43,\"avance\":0.04,\"dentro\":true,\"dano\":0.98,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-665.47,\"z\":-898.18,\"sano\":true,\"level\":0,\"choques\":214,\"fuerte\":59,\"atasco\":31,\"vuelco\":0,\"arreglos\":1,\"duros\":[],\"golpe\":0.72,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 70.18333333333334,
+   "len": 1007.6444702148438,
+   "d": 11.734320686049674,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.01,
+   "muerto": false,
+   "el": null,
+   "x": 583.2366588946772,
+   "z": -772.2116473528795,
+   "sano": true,
+   "level": 0,
+   "choques": 1,
+   "fuerte": 1,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "2": {
+   "s": 123.85,
+   "len": 3197.89111328125,
+   "d": 1072.119461621892,
+   "avance": 0.4498594189315839,
+   "dentro": false,
+   "dano": 1.05,
+   "muerto": false,
+   "el": null,
+   "x": -560.7065431855636,
+   "z": -927.575763984577,
+   "sano": true,
+   "level": 0,
+   "choques": 126,
+   "fuerte": 34,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [
+    [
+     27.4,
+     13.1,
+     0.39,
+     "pol_z9:police:11",
+     461,
+     -761
+    ],
+    [
+     18,
+     20.2,
+     0.69,
+     "pol_cerato:police:17",
+     -72,
+     -894
+    ],
+    [
+     17.8,
+     5.2,
+     0.63,
+     "m_renault_duster:ai:11,pol_cerato:police:8",
+     -22,
+     -865
+    ],
+    [
+     17.6,
+     16,
+     0.13,
+     "pol_cerato:police:17",
+     -480,
+     -905
+    ],
+    [
+     16.8,
+     1.4,
+     0.57,
+     "m_renault_duster:ai:1,pol_cerato:police:22",
+     -21,
+     -864
+    ],
+    [
+     14.6,
+     13.3,
+     0.26,
+     "pol_cerato:police:14,m_chery_tiggo_7_pro:ai:13",
+     -559,
+     -926
+    ]
+   ],
+   "golpe": 0.719779630224959,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "3": {
+   "s": 150.91666666666666,
+   "len": 2167.255859375,
+   "d": 11.789402477963677,
+   "avance": 0.9930747922437673,
+   "dentro": true,
+   "dano": 0.83,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.9674303893441,
+   "z": -884.8702382711205,
+   "sano": true,
+   "level": 0,
+   "choques": 178,
+   "fuerte": 39,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [
+    [
+     12.6,
+     12.9,
+     0.05,
+     "m_chevrolet_aveo_tx:ai:12",
+     -642,
+     -1032
+    ],
+    [
+     11.9,
+     15.2,
+     0.03,
+     "m_renault_duster:ai:0,m_chevrolet_aveo_tx:ai:15",
+     -642,
+     -1032
+    ],
+    [
+     11.1,
+     10.5,
+     0.07,
+     "m_chevrolet_aveo_tx:ai:10",
+     -643,
+     -1032
+    ],
+    [
+     9.1,
+     8.4,
+     0.08,
+     "m_chevrolet_aveo_tx:ai:8",
+     -643,
+     -1032
+    ]
+   ],
+   "golpe": 0.719779630224959,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "4": {
+   "s": 200,
+   "len": 1130.3118896484375,
+   "d": 726.4302221665062,
+   "avance": 0.03723404255319149,
+   "dentro": true,
+   "dano": 0.98,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -665.4713275592572,
+   "z": -898.1836618351387,
+   "sano": true,
+   "level": 0,
+   "choques": 214,
+   "fuerte": 59,
+   "atasco": 31,
+   "vuelco": 0,
+   "arreglos": 1,
+   "duros": [],
+   "golpe": 0.719779630224959,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "total": {
+   "s": 544.95,
+   "m": 7503.103332519531,
+   "kmh": 49.56633085066577
+  }
+ }
+}
