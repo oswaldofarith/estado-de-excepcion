@@ -175,10 +175,13 @@ const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 // Las vueltas de caminar, trotar y correr empiezan con el pie izquierdo adelante, así se mezclan
 // en la misma fase del paso.
 const NB = ANB;
+// las capturas son de un cuerpo con piernas de 0,85 (cadera a tobillo): el paso y el subir y bajar de la cadera
+// se estiran al largo de estas piernas, así el pie apoyado no patina
+const LEGK = (BONES[B.hips][3] - BONES[B.footL][3]) / 0.85;
 const CLIP = {};
 for (const [k, c] of Object.entries(HERO_ANIMS)) {
-  CLIP[k] = { dur: c.dur, stride: c.stride, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
-    q: Float32Array.from(c.q, (v) => v / 1000), h: Float32Array.from(c.h, (v) => v / 1000) };
+  CLIP[k] = { dur: c.dur, stride: c.stride * LEGK, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
+    q: Float32Array.from(c.q, (v) => v / 1000), h: Float32Array.from(c.h, (v) => (v / 1000) * LEGK) };
 }
 const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
 // velocidad natural de cada una (en largos del modelo por segundo): ~1,7 caminar, ~3,2 trotar, ~4,3 correr

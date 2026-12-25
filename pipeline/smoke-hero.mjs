@@ -134,7 +134,7 @@ for (const [name, speed, opts] of [['jump', 0, { rate: 1.35 }], ['jump', 8.5, { 
   check(`${tag}: la cadera se mueve suave`, hipD < 0.06, `${hipD.toFixed(4)} por cuadro`);
   check(`${tag}: los pies no se hunden`, minFoot > -0.02, `punto más bajo ${minFoot.toFixed(3)}, más alto ${maxFoot.toFixed(3)}`);
   if (name === 'jump') check(`${tag}: despega del suelo y vuelve`, maxFoot > 0.12 && heroActionLeft(g) === 0, `pies hasta ${maxFoot.toFixed(2)}`);
-  if (name === 'sit') check('sentarse: la cadera baja', bones[0].position.y < 0.88, `cadera a ${bones[0].position.y.toFixed(2)}`);
+  if (name === 'sit') check('sentarse: la cadera baja', bones[0].position.y < -inv[0].elements[13] - 0.09, `cadera a ${bones[0].position.y.toFixed(2)}`);
   if (name === 'sit') { g.userData.act = null; g.userData.aw = 0; }
 }
 
@@ -267,9 +267,14 @@ g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.update
   for (let k = 0; k < 360; k++) { animateHero(g, 0, 1 / 60, 0); g.updateMatrixWorld(true); ys.push(world('chest', [0.15, 1.45, 0]).x); }
   const amp = Math.max(...ys) - Math.min(...ys);
   check('respira: el pecho se mueve, poco', amp > 0.002 && amp < 0.15 && ys.every(Number.isFinite), `${amp.toFixed(4)}`);
-  const cl = geo.attributes.cloth, cnt = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const cl = geo.attributes.cloth, cnt = new Array(11).fill(0);
   for (let i = 0; i < cl.count; i++) cnt[cl.getX(i)]++;
-  check('cada parte sabe qué tela es', cnt.every((c) => c > 20), cnt.join(' / '));
+  // piel, camisa, jean, cuero, chaqueta, tejido, metales y ojos; el pelo y la barba van en la textura de la cabeza
+  check('cada parte sabe qué tela es', [0, 1, 2, 5, 6, 7, 8, 9, 10].every((k) => cnt[k] > 20) && cnt.every(Number.isFinite), cnt.join(' / '));
+  const uv = geo.attributes.huv;
+  let nuv = 0;
+  for (let i = 0; i < uv.count; i++) if (uv.getX(i) >= 0) nuv++;
+  check('la cabeza lleva su textura (cara, pelo y barba)', nuv > 2000 && nuv < uv.count / 2, `${nuv} vértices`);
 }
 
 // Escala de la gente fija en la vista baja (gente.js): los vendedores ambulantes de barrio.js se dibujan
