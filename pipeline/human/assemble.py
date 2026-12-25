@@ -54,8 +54,8 @@ def shoe(Pk, s_, SOLE_Y):
     u_toe = (to - base) @ fw
     sole_t = 0.03
     # perfil a lo largo del pie: semiancho a(u) y alto h(u) sobre la suela
-    # botas de trabajo robustas, como la hoja: 20 % más anchas y 10 % más largas que un pie, puntera alta
-    BL, BW, BH = 1.1, 1.2, 1.06
+    # botas de trabajo robustas, como la hoja: 20 % más anchas que un pie y con la puntera alta
+    BL, BW, BH = 1.0, 1.2, 1.06   # (más largas no caben paradas en un escalón de 30 cm)
     us0 = np.concatenate([np.linspace(-0.088, 0.2, 30), 0.2 + 0.024 * np.sin(np.linspace(0, 1, 7)[1:] * np.pi / 2)])
     cap = np.clip((us0 - 0.2) / 0.024, 0, 1)
     a = BW * np.interp(us0, [-0.088, -0.06, 0.04, 0.13, 0.2], [0.04, 0.046, 0.052, 0.056, 0.05]) * np.sqrt(1 - cap ** 2 * 0.96)
