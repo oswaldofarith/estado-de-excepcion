@@ -261,7 +261,7 @@ export class Manejo {
           if (!Object.hasOwn(o, 'drive')) o.drive = nada;
           if (o.ai) { o.ai.speed = 0; o.ai.stuck = 0; }
           e.antes = true;
-        } else if (o.ai) o.ai.speed *= 0.6;
+        } else if (o.ai && e.dv > 0.3) o.ai.speed *= 0.6; // solo si lo golpeas: si lo vas empujando, sigue su camino
         o.sync();
         if (e.dv > 0.3 && !this.calma) {
           // qué tan rápido se encontraron, en la misma escala que usan los choques del juego (traffic.js)
