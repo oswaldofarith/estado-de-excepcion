@@ -123,6 +123,9 @@ jobs:
           - { n: manejo-dano, c: drive, m: 1 }
           - { n: guardar, c: save, m: 1 }
           - { n: viaje, c: viaje, m: 1 }
+          - { n: hist-pc, c: historial, a: pc, m: 1 }
+          - { n: hist-tel, c: historial, a: tel, m: 1 }
+          - { n: hist-inicios, c: historial, a: inicios, m: 1 }
     steps:
       # con «[solo: a b]» en el mensaje del commit corren solo esas partes
       - id: va

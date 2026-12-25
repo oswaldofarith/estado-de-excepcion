@@ -17,6 +17,10 @@
 //
 // Los encargos sueltos (ENCARGOS en story.js) van aparte del capítulo: te escriben solos un rato después de
 // empezar a jugar, y su persona te espera al mismo tiempo que la de la siguiente misión del capítulo.
+//
+// REPETIR una misión completada (historial.js): repetir(m) te lleva a donde empieza y la misión se juega igual, de principio
+// a fin. Mientras tanto this.replay es esa misión y no te espera nadie más. No toca el avance: la misión sigue completada,
+// no se vuelve a pagar y la repetición no se guarda (al recargar la página, simplemente se acabó).
 import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
 import { ownName } from './carmodels.js';
 import { heightAt } from './terrain.js';
@@ -86,6 +90,8 @@ export class Missions {
     this.caf = new Cafivas(this); // las peleas, la persecución y la gente de «Las Cafivas»
     this.salto = null; // { m, t }: misión aceptada que te lleva a otro lugar para empezar
     this.saltando = false;
+    this.replay = null; this.replayCerca = false; // la misión que estás repitiendo, y si ya llegaste a donde empieza
+    this.onIr = null; // main.js: te lleva a donde empieza la misión que quieres repetir
     this.onSalto = null; this.fixCar = null; this.daynight = null; this.musica = null; this.fight = null; // los pone main.js
     // los trabajos no empiezan durante una misión
     if (jobs) jobs.blocked = () => (this.active ? 'Termina primero la misión que estás haciendo.' : this.talk.isOpen ? 'busy' : '');
@@ -104,6 +110,7 @@ export class Missions {
   accept(m) {
     if (!m || this.accepted.has(m.id)) return;
     this.accepted.add(m.id);
+    if (this.replay && !this.active) this.dejarRepeticion(false); // aceptaste una nueva: la repetición que no empezaste se deja
     this.armed = true;
     if (this.onProgress && !this.test) this.onProgress();
     if (m.salto) { this.salto = { m, t: 0.6 }; return; }
@@ -112,7 +119,7 @@ export class Missions {
   }
   // el mensaje con la siguiente misión llega solo, un rato después de terminar la anterior
   offers(dt) {
-    if (this.active || this.pending || !this.phone) return;
+    if (this.active || this.pending || this.replay || !this.phone) return;
     this.offerSide();
     if (this.sideNow) return;
     const m = this.next;
@@ -138,6 +145,8 @@ export class Missions {
   get next() { return MISSIONS.find((m) => !this.done.has(m.id)) || null; }
   // quiénes te esperan ahora en la vereda: la siguiente del capítulo y los encargos aceptados
   givers() {
+    // al repetir una misión, solo te espera la persona de esa misión
+    if (this.replay) { const p = !this.replay.auto && this.places[this.replay.start]; return p ? [{ m: this.replay, p }] : []; }
     const out = [];
     const m = this.next;
     if (m && !m.auto && this.isAccepted(m) && this.places[m.start]) out.push({ m, p: this.places[m.start] });
@@ -297,6 +306,7 @@ export class Missions {
     const llega = (ok) => {
       this.saltando = false; this.salto = null;
       if (ok) this.begin(S.m);
+      else if (this.replay) this.replay = null; // no se pudo llegar (ya lo avisó el traslado): sigue completada
       else { this.armed = true; if (this.hud) this.hud.toast(`<b>💬 ${escapeHTML(S.m.title)}</b>${escapeHTML(nameOf(this.places[S.m.start].who))} te espera: busca el 💬 rosado en el minimapa.`, 6); }
     };
     if (!this.onSalto) return llega(false);
@@ -315,6 +325,7 @@ export class Missions {
   }
 
   idle(dt, player) {
+    if (this.replay) this.siTeVas(player);
     const g = this.pending ? null : this.nearestGiver(player.pos.x, player.pos.z);
     if (!g) { this.marks.hide(); return; }
     const m = g.m, pl = g.p;
@@ -323,7 +334,8 @@ export class Missions {
     const d = Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z);
     if (d > 16) this.armed = true;
     if (!this.armed) return;
-    const reach = v ? d < 11 && v.absSpeed < 2.5 : d < 4.5;
+    // al repetir te deja el traslado: en la Bahía, la calle para carros más cercana queda a unos 80 m de la persona
+    const rep = !!this.replay, reach = v ? d < (rep ? 110 : 11) && v.absSpeed < 2.5 : d < (rep ? 10 : 4.5);
     if (!reach) return;
     if (this.jobs && this.jobs.shift) return this.say(`Deja el turno de trabajo (${this.touch() ? 'toca «Dejar»' : 'J'}) para hablar con ${nameOf(pl.who)}`);
     if (m.car && (!v || v.dead)) return this.say(`${nameOf(pl.who)} necesita que vengas en un carro`);
@@ -337,7 +349,7 @@ export class Missions {
     const v = this.player.vehicle;
     this.active = { m, i: -1, veh: m.car ? v : null, t: 0, late: false, abordo: !m.ctl };
     // la misión automática avisa por el teléfono (una sola vez)
-    if (m.auto && m.chat && this.phone && !this.informed.has(m.id)) { this.informed.add(m.id); this.phone.info(m); }
+    if (m.auto && m.chat && this.phone && !this.replay && !this.informed.has(m.id)) { this.informed.add(m.id); this.phone.info(m); }
     if (v && m.car) v.vel.x = v.vel.z = 0;
     this.armed = false;
     this.marks.hide();
@@ -544,12 +556,13 @@ export class Missions {
   paga(a) {
     if (a.paid || !a.m.pay) return;
     a.paid = true;
+    if (this.replay === a.m) return; // al repetirla no se vuelve a cobrar
     this.wallet.add(a.m.pay);
     if (this.hud) this.hud.toast(`<b>📲 +${money$(a.m.pay)}</b>${escapeHTML(nameOf(a.m.chat.from))} te hizo una transferencia.`, 5);
   }
 
   complete() {
-    const a = this.active, m = a.m;
+    const a = this.active, m = a.m, rep = this.replay === m;
     this.marks.hide();
     this.clearDest();
     // sin escena de salida (las viñetas ya la contaron)
@@ -559,6 +572,7 @@ export class Missions {
       if (this.sideNow === m.id) this.sideNow = null;
       this.paga(a);
       this.caf.termina();
+      if (rep) return this.repetida(m);
       if (this.onProgress && !this.test) this.onProgress();
       if (this.hud) this.hud.toast(`<b>💬 Misión cumplida</b>${escapeHTML(m.title)}`, 7);
       return;
@@ -570,6 +584,7 @@ export class Missions {
       done: () => {
         this.releaseTarget();
         this.active = null;
+        if (rep) return this.repetida(m);
         this.done.add(m.id);
         const amount = m.pay + (m.bonus && !a.late ? m.bonus : 0);
         if (amount) this.wallet.add(amount);
@@ -590,10 +605,9 @@ export class Missions {
     });
   }
 
-  fail(why) {
-    const a = this.active;
-    if (!a) return;
-    const m = a.m;
+  // corta la misión en curso y deja la calle como estaba
+  corta() {
+    const a = this.active, m = a.m;
     if (m.ctl) this.caf.termina();
     if (a.target) {
       const T = a.target;
@@ -604,10 +618,78 @@ export class Missions {
     this.clearDest();
     this.active = null;
     this.armed = false;
+  }
+  fail(why) {
+    if (!this.active) return;
+    const m = this.active.m;
+    this.corta();
+    if (this.replay) {
+      this.replay = null;
+      if (this.hud) this.hud.toast(`<b>💬 Repetición fallida</b>${escapeHTML(why)} «${escapeHTML(m.title)}» sigue completada: para intentarla otra vez, abre el historial (${this.touch() ? '📋' : 'Tab'}).`, 7);
+      return;
+    }
     const giver = !m.auto && this.places[m.start] ? nameOf(this.places[m.start].who) : '';
     const again = m.auto ? 'Vuelve a intentarlo: empieza de nuevo en un momento.' : `${giver} te espera donde mismo para intentarlo otra vez.`;
     if (this.hud) this.hud.toast(`<b>💬 Misión fallida</b>${escapeHTML(why)} ${again}`, 7);
     if (m.auto) this.pending = { m, t: 6 };
+  }
+
+  // ---------- repetir una misión completada (historial.js) ----------
+  // por qué no se puede repetir una misión ahora ('' = sí se puede)
+  get noRepetir() {
+    const p = this.player;
+    if (this.active) return this.replay ? 'Ya estás repitiendo una misión. Déjala primero para empezar otra.' : 'Termina primero la misión que estás haciendo.';
+    if (this.salto || this.pending) return 'Tu próxima misión está por empezar.';
+    if (this.jobs && this.jobs.shift) return `Estás de turno de trabajo. Déjalo primero (${this.touch() ? 'botón 💼' : 'tecla J'}).`;
+    if (this.police && this.police.level > 0) return 'Con la Policía buscándote no puedes. Piérdete de su vista primero.';
+    if (!p || p.entering || (this.fight && this.fight.busy)) return 'Espera un momento e inténtalo otra vez.';
+    return '';
+  }
+  // te lleva a donde empieza y queda lista para jugarla otra vez. Devuelve por qué no se pudo, o ''
+  repetir(m) {
+    if (!m || !this.done.has(m.id)) return 'Primero tienes que completarla.';
+    const no = this.noRepetir;
+    if (no) return no;
+    this.replay = m; this.replayCerca = false; this.armed = true;
+    if (m.salto) { this.salto = { m, t: 0 }; return ''; } // «Las Cafivas» ya sabe llevarte
+    // la automática empieza donde termina la anterior del capítulo
+    const ant = m.auto && MISSIONS[MISSIONS.indexOf(m) - 1];
+    const pl = this.places[m.auto ? ant && ant.steps[ant.steps.length - 1].to : m.start];
+    if (!pl) { this.replay = null; return 'No encontré en el mapa el lugar donde empieza.'; }
+    const llega = (ok) => {
+      if (!ok) { if (this.replay === m) this.replay = null; return; }
+      if (m.auto) this.pending = { m, t: 1 };
+      else if (this.hud) this.hud.toast(`<b>🔁 Repites «${escapeHTML(m.title)}»</b>${escapeHTML(nameOf(pl.who))} te espera aquí${m.car && !(this.player && this.player.vehicle) ? ': súbete a un carro' : ''}.`, 5);
+    };
+    const why = this.onIr ? this.onIr(pl, m, llega) : 'Espera un momento e inténtalo otra vez.';
+    if (why) this.replay = null;
+    return why || '';
+  }
+  // dejar la repetición a medias: la misión sigue completada
+  dejarRepeticion(toast = true) {
+    const m = this.replay;
+    if (!m || this.saltando) return;
+    if (this.active) this.corta();
+    if (this.salto && this.salto.m === m) this.salto = null;
+    if (this.pending && this.pending.m === m) this.pending = null;
+    this.replay = null; this.armed = false;
+    this.marks.hide();
+    if (toast && this.hud) this.hud.toast(`<b>💬 Dejaste la repetición</b>«${escapeHTML(m.title)}» sigue completada.`, 5);
+  }
+  repetida(m) {
+    this.replay = null; this.armed = false;
+    if (this.hud) this.hud.toast(`<b>💬 Misión repetida</b>${escapeHTML(m.title)}. Esta vez no hay pago: ya la habías cobrado.`, 7);
+    // si justo después sigue la automática y aún no la haces, empieza como la primera vez
+    const nx = this.next;
+    if (nx && nx.auto && MISSIONS[MISSIONS.indexOf(nx) - 1] === m) this.pending = { m: nx, t: 2.5 };
+  }
+  // si llegaste a donde empieza y te alejas sin empezarla, la repetición se deja sola
+  siTeVas(player) {
+    const pl = this.places[this.replay.start];
+    if (!pl || this.pending) return;
+    const d = Math.hypot(pl.x - player.pos.x, pl.z - player.pos.z);
+    if (d < 120) this.replayCerca = true;
+    else if (this.replayCerca && d > 420) this.dejarRepeticion();
   }
 
   // ---------- panel de arriba ----------
@@ -636,7 +718,7 @@ export class Missions {
     }
     if (st.type === 'huida' && s.gap !== undefined) { meta = s.vuelve > 0 ? 'Arranca: ya vienen otra vez' : `Te siguen a ${fmtD(Math.max(0, s.gap))} · los pierdes a ${st.gana} m`; bar = s.p || 0; }
     if (a.m.who && a.abordo && a.veh && this.player.vehicle !== a.veh) task = `Vuelve al carro: ${this.whoText(a.m)} ${a.m.who.length > 1 ? 'esperan' : 'espera'} adentro`;
-    const html = `${clock}<b>💬 ${escapeHTML(a.m.title)}</b><span class="task">${escapeHTML(task)}</span>${meta ? `<span class="meta">${escapeHTML(meta)}</span>` : ''}${bar >= 0 ? `<span class="bar"><i style="width:${Math.round(bar * 100)}%"></i></span>` : ''}`;
+    const html = `${clock}<b>${this.replay ? '🔁' : '💬'} ${escapeHTML(a.m.title)}</b><span class="task">${escapeHTML(task)}</span>${meta ? `<span class="meta">${escapeHTML(meta)}</span>` : ''}${bar >= 0 ? `<span class="bar"><i style="width:${Math.round(bar * 100)}%"></i></span>` : ''}`;
     if (html !== this.lastHTML) { this.lastHTML = html; el.innerHTML = html; }
     el.classList.toggle('timed', !!clock);
     el.classList.toggle('late', !!(st.limit && s.left !== undefined && s.left < 60) || (st.type === 'follow' && (s.d < st.near || s.d > st.far)));

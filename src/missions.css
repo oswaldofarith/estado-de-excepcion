@@ -138,6 +138,8 @@ body.touch #mis .clock { font-size: 26px; }
 #duelo .du { min-width: 0; }
 #duelo .du span { display: block; font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #duelo .du.el span { text-align: right; }
+#duelo .du small { font-weight: 600; opacity: .85; }
+#duelo .yo .du-b { gap: 2px; }
 #duelo .du-b { display: flex; gap: 3px; height: 14px; margin-top: 3px; }
 #duelo .du.el .du-b { flex-direction: row-reverse; }
 #duelo .du-b i { flex: 1; border-radius: 3px; background: #ffffff26; transition: background .25s; }

@@ -10,7 +10,7 @@ const hooks = { onOpen: null, onClose: null, isBusy: null, running: null, flipRu
 // main.js: onOpen/onClose pausan y retoman el juego; isBusy() dice si otra escena manda (diálogo, viaje…)
 export function setOverlayHooks(h) { Object.assign(hooks, h); }
 const shown = (id) => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); };
-export function overlayOpen() { return shown('ctrls') || shown('info'); }
+export function overlayOpen() { return shown('ctrls') || shown('info') || shown('hist'); } // hist: el historial de misiones (historial.js)
 // start.js avisa al abrir y cerrar los créditos, para pausar el juego si se abren desde las opciones
 let pausedBy = 0;
 export function overlayOpened() { if (pausedBy++ === 0 && hooks.onOpen && hooks.running && hooks.running()) hooks.onOpen(); }
@@ -61,6 +61,7 @@ const PC = [
     [k('Enter') + o + k('1') + ' ' + k('2'), 'abrir el chat o responder'],
     [k('Esc'), 'volver'],
     [k('Enter') + o + k('Espacio'), 'seguir el diálogo de una misión'],
+    [k('Tab'), 'historial de misiones: ver las completadas y las que faltan, y repetir una'],
   ]],
   ['🗺️', 'Con el mapa abierto', [
     [k('W', 'A', 'S', 'D') + o + k('↑', '←', '↓', '→'), 'mover el mapa (con <b>Shift</b>, más rápido)'],
@@ -114,6 +115,7 @@ const TOUCH = [
   ]],
   ['📱', 'Teléfono y misiones', [
     [t('📱'), 'abrir el teléfono; el punto rojo avisa que te escribieron'],
+    [t('📋'), 'historial de misiones: ver las completadas y las que faltan, y repetir una'],
     ['👆 Toca', 'el chat para abrirlo y una respuesta para contestar'],
     ['👆 Toca', 'la escena de una misión para seguir el diálogo'],
   ]],
@@ -173,8 +175,8 @@ class Controls {
 
   canOpen() {
     if (!this.el) return false;
-    // con otro panel abierto (mapa, gasolinera, Metrovía, teléfono, opciones, administración) no se abre encima
-    if (['map', 'shop', 'metro', 'aero', 'phone', 'opts', 'admin', 'travel', 'new-confirm'].some(shown)) return false;
+    // con otro panel abierto (mapa, gasolinera, Metrovía, teléfono, opciones, administración, historial) no se abre encima
+    if (['map', 'shop', 'metro', 'aero', 'phone', 'opts', 'admin', 'hist', 'travel', 'new-confirm'].some(shown)) return false;
     if (hooks.isBusy && hooks.isBusy()) return false;
     return true;
   }
