@@ -1,0 +1,213 @@
+{
+ "parte": "ruta-moto_",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":81.93,\"len\":1007.64,\"d\":11.74,\"avance\":0.99,\"dentro\":true,\"dano\":0.22,\"muerto\":false,\"el\":null,\"x\":582.89,\"z\":-772.39,\"sano\":true,\"level\":0,\"choques\":14,\"fuerte\":4,\"atasco\":2,\"vuelco\":0,\"arreglos\":0,\"duros\":[[20.7,17.4,0.14,\"m_chery_tiggo_7_pro:ai:7\",288,-679],[9.9,9.6,0.18,\"m_kia_picanto:ai:0,basura:ai:1\",298,-677],[9.5,7.8,0.2,\"m_kia_picanto:ai:0,basura:ai:1\",298,-677]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":3197.23,\"d\":122.52,\"avance\":0.96,\"dentro\":true,\"dano\":0.66,\"muerto\":false,\"el\":null,\"x\":452.83,\"z\":-1539.08,\"sano\":true,\"level\":0,\"choques\":44,\"fuerte\":17,\"atasco\":2,\"vuelco\":0,\"arreglos\":0,\"duros\":[[18.7,17.2,0.56,\"m_chevrolet_aveo_tx:ai:9\",-410,-1312],[13.1,12.1,0.62,\"m_chevrolet_tracker:ai:5\",-395,-1318],[10.6,14.2,0.44,\"m_nissan_versa:ai:10\",-627,-1182],[10.5,13.3,0.25,\"pol_cerato:police:17\",488,-787],[9.6,16.4,0.27,\"m_toyota_hilux:ai:2\",442,-768],[9.6,14.1,0.31,\"m_nissan_versa:ai:9\",135,-891]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":2487.75,\"d\":692.34,\"avance\":0.71,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":65.47,\"z\":-828.29,\"sano\":true,\"level\":0,\"choques\":44,\"fuerte\":17,\"atasco\":2,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 4",
+   "ok": true,
+   "extra": "{\"s\":112.65,\"len\":1012.32,\"d\":11.94,\"avance\":0.99,\"dentro\":true,\"dano\":0.01,\"muerto\":false,\"el\":null,\"x\":-307.08,\"z\":-275.27,\"sano\":true,\"level\":0,\"choques\":45,\"fuerte\":17,\"atasco\":2,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 81.93333333333334,
+   "len": 1007.6444702148438,
+   "d": 11.735917762676463,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.22,
+   "muerto": false,
+   "el": null,
+   "x": 582.8859495586223,
+   "z": -772.3884874595178,
+   "sano": true,
+   "level": 0,
+   "choques": 14,
+   "fuerte": 4,
+   "atasco": 2,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     20.7,
+     17.4,
+     0.14,
+     "m_chery_tiggo_7_pro:ai:7",
+     288,
+     -679
+    ],
+    [
+     9.9,
+     9.6,
+     0.18,
+     "m_kia_picanto:ai:0,basura:ai:1",
+     298,
+     -677
+    ],
+    [
+     9.5,
+     7.8,
+     0.2,
+     "m_kia_picanto:ai:0,basura:ai:1",
+     298,
+     -677
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "2": {
+   "s": 200,
+   "len": 3197.23291015625,
+   "d": 122.52370717343035,
+   "avance": 0.9568884723523898,
+   "dentro": true,
+   "dano": 0.66,
+   "muerto": false,
+   "el": null,
+   "x": 452.8262283417871,
+   "z": -1539.0792048959022,
+   "sano": true,
+   "level": 0,
+   "choques": 44,
+   "fuerte": 17,
+   "atasco": 2,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     18.7,
+     17.2,
+     0.56,
+     "m_chevrolet_aveo_tx:ai:9",
+     -410,
+     -1312
+    ],
+    [
+     13.1,
+     12.1,
+     0.62,
+     "m_chevrolet_tracker:ai:5",
+     -395,
+     -1318
+    ],
+    [
+     10.6,
+     14.2,
+     0.44,
+     "m_nissan_versa:ai:10",
+     -627,
+     -1182
+    ],
+    [
+     10.5,
+     13.3,
+     0.25,
+     "pol_cerato:police:17",
+     488,
+     -787
+    ],
+    [
+     9.6,
+     16.4,
+     0.27,
+     "m_toyota_hilux:ai:2",
+     442,
+     -768
+    ],
+    [
+     9.6,
+     14.1,
+     0.31,
+     "m_nissan_versa:ai:9",
+     135,
+     -891
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "3": {
+   "s": 200,
+   "len": 2487.7451171875,
+   "d": 692.3356740442402,
+   "avance": 0.7148014440433214,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 65.4695780778557,
+   "z": -828.2858942044343,
+   "sano": true,
+   "level": 0,
+   "choques": 44,
+   "fuerte": 17,
+   "atasco": 2,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "4": {
+   "s": 112.65,
+   "len": 1012.32275390625,
+   "d": 11.936740571478815,
+   "avance": 0.9852507374631269,
+   "dentro": true,
+   "dano": 0.01,
+   "muerto": false,
+   "el": null,
+   "x": -307.07518104089144,
+   "z": -275.26599272497396,
+   "sano": true,
+   "level": 0,
+   "choques": 45,
+   "fuerte": 17,
+   "atasco": 2,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "total": {
+   "s": 594.5833333333334,
+   "m": 7704.945251464844,
+   "kmh": 46.650824788126315
+  }
+ }
+}
