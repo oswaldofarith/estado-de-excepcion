@@ -1,0 +1,22 @@
+{
+ "parte": "trabajos-amb",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "trabajo amb",
+   "ok": true,
+   "extra": "{\"id\":\"ambulancia\",\"pasos\":\"pickup@0s deliver@159s\",\"tarde\":1,\"s\":215,\"hechos\":1,\"gano\":64,\"choques\":35,\"fuerte\":10,\"arreglos\":0,\"atasco\":0,\"duros\":[[11.8,14.9,0.1,\"m_hyundai_creta:ai:12\",-499,-1271],[11.7,15.9,0.03,\"m_hyundai_grand_i10:ai:13\",-583,-1233],[11.3,14.8,0.17,\"m_deepal_s05:ai:12\",84,-1717],[10.1,10.6,0.12,\"m_hyundai_creta:ai:8\",-498,-1271],[10,12.5,0.05,\"m_hyundai_grand_i10:ai:8\",-583,-1233]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
