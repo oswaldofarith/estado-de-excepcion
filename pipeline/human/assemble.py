@@ -254,6 +254,9 @@ def shell_jacket(d, Pk, WAIST, n):
     parts = [(VJ, Tj, Cj, Kj, d['idx'], d['w'])]
     # cuello de punto: dos anillos que suben desde el borde de arriba, un poco hacia adentro
     top = bnd[(VJ[bnd[:, 0], 1] > neck_y(VJ[bnd[:, 0]]) - 0.02) & (VJ[bnd[:, 1], 1] > neck_y(VJ[bnd[:, 1]]) - 0.02)]
+    # sin los tramos del borde de la abertura (de canto, salían como dientes hacia arriba)
+    dy_ = np.abs(VJ[top[:, 0], 1] - VJ[top[:, 1], 1]); dh_ = np.hypot(*(VJ[top[:, 0]][:, [0, 2]] - VJ[top[:, 1]][:, [0, 2]]).T)
+    top = top[dy_ < 0.8 * dh_ + 1e-4]
     tv = np.unique(top); mp = {v: i for i, v in enumerate(tv)}
     axis = np.array([Jn[0] - 0.01, 0, 0])
     q = VJ[tv] - axis; q[:, 1] = 0
@@ -454,6 +457,11 @@ def assemble(cache='/tmp/mh'):
         ((P[:, 1] > y_top(zr) - 0.02) | (P[:, 1] < WAIST + 0.002))
     keep = (~cover | front) & ~foot_cut[Tb].all(1)
     Tbody = Tb[keep]
+    # en la abertura de la camisa, arriba del panel, el cuerpo es piel (si no, asoman dientes de tela bajo la barba)
+    fv = np.unique(Tb[front & keep])
+    zv = np.clip(V2[fv, 2] / (gapf(V2[fv, 1]) + 0.015), -1, 1)
+    sk = fv[(V2[fv, 1] > y_top(zv) - 0.03) & (K[fv] == PAL['shirt'][1])]
+    C = C.copy(); K = K.copy(); C[sk] = hexrgb(PAL['skin'][0]); K[sk] = PAL['skin'][1]
     # cabeza con textura: pelo, barba y cejas con bordes limpios (UV de MakeHuman)
     b = d['b']
     TUV = tris_of([ft for ft, g in zip(b.FT, b.G) if g == 'body'])[keep]

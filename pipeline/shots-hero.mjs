@@ -98,7 +98,7 @@ async function pisada(page, size) {
     }, [s.x, s.z, nx, nz, s.hw]);
     // el cuerpo apenas hacia la calle: el pie de afuera queda fuera del filo blanco del bordillo y el de adentro
     // sobre la vereda (justo en el filo los dos pies quedaban arriba y la prueba dependía del vaivén)
-    await put(s.x + nx * (edge - 0.04), s.z + nz * (edge - 0.04), h);
+    await put(s.x + nx * (edge - 0.07), s.z + nz * (edge - 0.07), h);
     await page.waitForTimeout(2500);
     const b = await feet();
     check(size, 'en el borde del bordillo: un pie arriba y otro abajo', Math.abs(b.footL - b.footR) > 0.06, `pies a ${b.footL.toFixed(2)} y ${b.footR.toFixed(2)} m`);
