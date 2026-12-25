@@ -16,14 +16,15 @@ let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
 
 const g = makeHero();
-g.scale.setScalar(1); // en unidades del modelo (mide ~1,95)
+g.scale.setScalar(1); // en unidades del modelo (mide 1,95)
 // en el juego (vista de arriba) el protagonista se dibuja 1,05 × 1,45 veces más grande, y la animación
 // mide la velocidad respecto a su cuerpo: aquí se le pasa la velocidad del juego dividida por eso
 const SC = 1.05 * 1.45;
 const { mesh, bones } = g.userData;
 const geo = mesh.geometry;
-check('es una sola malla con esqueleto', mesh.isSkinnedMesh && bones.length === 14, `${bones.length} huesos`);
-check('geometría liviana', geo.index.count / 3 < 7000, `${geo.index.count / 3} triángulos, ${geo.attributes.position.count} vértices`);
+check('es una sola malla con esqueleto', mesh.isSkinnedMesh && bones.length === 25, `${bones.length} huesos`);
+// cuerpo humano modelado (cara, manos con dedos, ropa con cuello, puños y bolsillos): una llamada de dibujo
+check('geometría razonable para el celular', geo.index.count / 3 < 32000, `${geo.index.count / 3} triángulos, ${geo.attributes.position.count} vértices`);
 const sk = geo.attributes.skinIndex;
 let badIdx = 0;
 for (let i = 0; i < sk.count; i++) if (sk.getX(i) >= bones.length) badIdx++;
@@ -33,15 +34,15 @@ check('cada vértice va a un hueso válido', badIdx === 0);
 const ID = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const pts = {
   footL: [[-0.09, 0.0, -0.12], [0.21, 0.0, -0.12]], footR: [[-0.09, 0.0, 0.12], [0.21, 0.0, 0.12]],
-  foreL: [[0.01, 0.86, -0.25]], foreR: [[0.01, 0.86, 0.25]],
+  foreL: [[0.02, 0.88, -0.19]], foreR: [[0.02, 0.88, 0.19]],
 };
 const inv = mesh.skeleton.boneInverses;
 const v = new THREE.Vector3(), m = new THREE.Matrix4();
 const world = (bone, p) => { m.multiplyMatrices(bones[ID[bone]].matrixWorld, inv[ID[bone]]); return v.set(...p).applyMatrix4(m).clone(); };
 // ¿la mano cae dentro del tronco? Se lleva la mano a la pose de armado de la columna (barriga) y del pecho,
-// y se compara con los anillos del tronco de hero.js (altura, radio adelante, atrás, al costado) más media mano
-const TORSO = [[0.935, 0.172, 0.166, 0.198], [0.994, 0.184, 0.176, 0.206], [1.05, 0.186, 0.176, 0.208], [1.11, 0.194, 0.176, 0.21],
-  [1.19, 0.206, 0.18, 0.214], [1.27, 0.218, 0.186, 0.222], [1.35, 0.222, 0.19, 0.236], [1.42, 0.21, 0.188, 0.24], [1.47, 0.186, 0.176, 0.236]]; // la chaqueta
+// y se compara con anillos del tronco (altura, radio adelante, atrás, al costado) más media mano
+const TORSO = [[0.95, 0.115, 0.09, 0.2], [1.01, 0.12, 0.093, 0.18], [1.07, 0.161, 0.116, 0.186], [1.13, 0.158, 0.115, 0.182],
+  [1.19, 0.152, 0.113, 0.172], [1.25, 0.157, 0.109, 0.165], [1.31, 0.161, 0.091, 0.165], [1.37, 0.176, 0.084, 0.165], [1.43, 0.181, 0.085, 0.16]]; // cadera y chaqueta (medidas en la malla)
 const mi = new THREE.Matrix4();
 function inTorso(hw) {
   for (const b of ['spine', 'chest']) {

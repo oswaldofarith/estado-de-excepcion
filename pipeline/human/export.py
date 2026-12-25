@@ -1,0 +1,116 @@
+"""Escribe src/herobody-data.js: la malla del protagonista (cuerpo vestido de assemble.py) lista para el juego.
+
+- Los pies apoyan en y = 0 y la figura mide 1,95 (como el modelo anterior, mismo tamaño que la gente).
+- Ojos (esferas cerradas) con menos triángulos; el resto queda como sale de assemble.py.
+- Normales compartidas entre vértices en la misma posición (sin costuras de sombra en la cabeza).
+- Datos en base64: posición y normal en Int16/Int8, color en Uint8 (ya en lineal), UV de la cabeza en Uint16
+  (-1 donde no hay textura), 4 huesos por vértice con pesos en Uint8 que suman 255, tipo de tela.
+- La textura de la cabeza va como JPEG en data URI.
+Uso: python3 export.py [salida]   (por defecto ../../src/herobody-data.js)
+"""
+import sys, io, base64, json
+import numpy as np
+from PIL import Image
+sys.path.insert(0, '.')
+from assemble import assemble, boundary_edges
+from render import vnormals
+from rig import NAMES, PARENT, IDX
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else '../../src/herobody-data.js'
+HEIGHT = 1.95
+
+
+def srgb2lin(c):
+    c = np.clip(c, 0, 1)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def decimate_closed(o, red=0.7, min_tris=300):
+    """partes cerradas (sin borde) y grandes, como los ojos, con menos triángulos; los atributos se copian
+    del vértice original más cercano de la misma parte"""
+    import fast_simplification as fs
+    from scipy.spatial import cKDTree
+    V, T, P = o['V'], o['T'], o['P']
+    pt = P[T[:, 0]]
+    keepT = np.ones(len(T), bool); newV = []; newT = []; src = []
+    nV = len(V)
+    for pid in np.unique(pt):
+        Tp = T[pt == pid]
+        if len(Tp) < min_tris or len(boundary_edges(Tp)): continue
+        used = np.unique(Tp); rm = -np.ones(nV, int); rm[used] = np.arange(len(used))
+        V2, T2 = fs.simplify(V[used], rm[Tp], target_reduction=red)
+        _, nn = cKDTree(V[used]).query(V2)
+        keepT[pt == pid] = False
+        base = nV + sum(len(x) for x in newV)
+        newV.append(V2); newT.append(T2 + base); src.append(used[nn])
+    if not newV: return o
+    src = np.concatenate(src)
+    out = dict(o)
+    out['V'] = np.concatenate([V] + newV)
+    out['T'] = np.concatenate([T[keepT]] + newT)
+    for k in ('C', 'K', 'I', 'W', 'UV', 'P'):
+        out[k] = np.concatenate([o[k], o[k][src]])
+    # quitar vértices sin usar
+    used = np.unique(out['T']); rm = -np.ones(len(out['V']), int); rm[used] = np.arange(len(used))
+    out['T'] = rm[out['T']]
+    for k in ('V', 'C', 'K', 'I', 'W', 'UV', 'P'):
+        out[k] = out[k][used]
+    return out
+
+
+def b64(a):
+    return base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+
+
+def main():
+    o = assemble('/tmp/mh')
+    Pk = o['d']['Pk']
+    n0 = len(o['T'])
+    o = decimate_closed(o)
+    V = o['V'].copy(); T = o['T']
+    bot = V[:, 1].min(); top = V[:, 1].max()
+    s = HEIGHT / (top - bot)
+    V[:, 1] -= bot; V *= s
+    J = np.array(Pk, float); J[:, 1] -= bot; J *= s
+    N = vnormals(V, T)
+    # la cabeza con textura: UV en la textura de la cabeza; el resto -1 (sin textura)
+    UV = o['UV']; head = (o['P'] == 1)
+    uvq = np.full((len(V), 2), 65535, np.uint16)
+    uvq[head] = np.round(np.clip(UV[head], 0, 1) * 65534).astype(np.uint16)
+    # tela: la cabeza la pinta su textura (sin el ruido de pelo y barba encima, que haría bandas en el borde)
+    K = o['K'].astype(int).copy()
+    K[head] = 0
+    eyes = np.isin(o['P'], [p for p in np.unique(o['P']) if (o['K'][o['P'] == p] == 9).all()])
+    K[eyes] = 10  # ojos: sin brillo de metal
+    # pesos: 4 por vértice, en Uint8 que suman 255
+    I = o['I'].astype(np.uint8); W = np.clip(o['W'], 0, None)
+    W = W / np.maximum(W.sum(1, keepdims=True), 1e-9)
+    Wq = np.floor(W * 255).astype(int)
+    r = 255 - Wq.sum(1); Wq[np.arange(len(Wq)), np.argmax(W, 1)] += r
+    C = np.round(srgb2lin(o['C']) * 255).astype(np.uint8)
+    # textura: JPEG a tamaño completo (1024 × 1536)
+    tex = Image.fromarray((np.clip(o['tex'], 0, 1) * 255).astype(np.uint8))
+    buf = io.BytesIO(); tex.save(buf, 'JPEG', quality=85, optimize=True)
+    texuri = 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+    PQ = 16000
+    assert np.abs(V).max() * PQ < 32767
+    bones = [[nm, int(pa), *[round(float(x), 4) for x in J[i]]] for i, (nm, pa) in enumerate(zip(NAMES, PARENT))]
+    # talón y punta de la bota respecto al tobillo (para apoyar los pies)
+    fz = J[IDX['footL']]
+    bm = (o['K'] == 5) & (V[:, 2] < 0) & (V[:, 1] < 0.05)
+    heel = [round(float(V[bm, 0].min() - fz[0]) + 0.01, 3), round(float(-fz[1]), 3), 0]
+    toe = [round(float(V[bm, 0].max() - fz[0]) - 0.01, 3), round(float(-fz[1]), 3), 0]
+    data = dict(n=int(len(V)), pq=PQ, pos=b64(np.round(V * PQ).astype(np.int16)), nrm=b64(np.round(N * 127).astype(np.int8)),
+                col=b64(C), uv=b64(uvq), si=b64(I), sw=b64(Wq.astype(np.uint8)), cloth=b64(K.astype(np.uint8)),
+                idx=b64(T.astype(np.uint16)), bones=bones, sole=[heel, toe], tex=texuri)
+    assert len(V) < 65536
+    js = ('// Malla del protagonista, generada por pipeline/human/export.py desde la base humana de MakeHuman (CC0).\n'
+          '// No editar a mano: se regenera con `python3 export.py` en pipeline/human (ver su README).\n'
+          'export const HERO_BODY = ' + json.dumps(data, separators=(',', ':')) + ';\n')
+    open(OUT, 'w').write(js)
+    print('triángulos', n0, '->', len(T), 'vértices', len(V), 'escala', round(s, 4), 'suela', heel, toe,
+          'archivo', len(js) // 1024, 'KB', 'textura', len(buf.getvalue()) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,310 +1,59 @@
-// El protagonista, como en su hoja de personaje: complexión atlética, chaqueta de cuero negra abierta
-// (cuello, puños y ruedo de punto), camisa negra estampada, cadena de oro, reloj de oro en la muñeca
-// izquierda y pulsera en la derecha, jean oscuro con correa café, botas de cuero; pelo corto rebajado a
-// los lados y barba tupida recortada, piel trigueña.
-// Es una sola malla con esqueleto (SkinnedMesh, una llamada de dibujo). Se mueve con animaciones de
-// captura de movimiento de personas reales (heroanim-data.js): parado, caminar, trotar, correr, saltar,
-// sentarse y pararse, mezcladas según la velocidad, sin sumar costo en el celular.
+// El protagonista, como en su hoja de personaje: hombre maduro y fornido, chaqueta de cuero negra abierta
+// (cuello, puños y ruedo de punto, cierre, bolsillos), camisa negra estampada, dos cadenas de oro, reloj de oro
+// en la muñeca izquierda y pulsera en la derecha, jean oscuro recto con correa café, botas de cuero con suela
+// gruesa; pelo oscuro peinado hacia atrás con degradado a los lados, barba tupida unida a las patillas.
+// La malla es un cuerpo humano modelado de verdad (base de MakeHuman, CC0) ajustado a la hoja y vestido en
+// pipeline/human (ver su README); la cara lleva su propia textura. Es una sola malla con esqueleto de 25 huesos
+// (SkinnedMesh, una llamada de dibujo): los 14 de siempre (los que mueven las animaciones y la pelea) más
+// cuello, clavículas, manos, dedos, pulgares y puntas de los pies, que siguen a los de siempre.
+// Se mueve con animaciones de captura de movimiento de personas reales (heroanim-data.js): parado, caminar,
+// trotar, correr, saltar, sentarse y pararse, mezcladas según la velocidad.
 // Mira hacia +x (como el resto de personas del juego); los pies apoyan en y = 0.
 import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
-import { Builder, PRIM, M } from './geom.js';
+import { HERO_BODY } from './herobody-data.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 import { FightLayer, LOWER } from './fightanim.js';
 
-export const HERO_COLORS = {
-  skin: '#c48d63', skinDark: '#a8714b', lips: '#7a4437', white: '#ece4d6', eyes: '#1d140f',
-  shirt: '#24222a', shirtShade: '#18171c', button: '#3a383e', // camisa negra estampada
-  jacket: '#1e1c1c', rib: '#151414', zip: '#55534f', // chaqueta de cuero tipo bomber, abierta
-  pants: '#2b3652', belt: '#5b3b22', buckle: '#a3a29c', // jean oscuro y correa café
-  boots: '#3d2b1f', sole: '#1b1612', lace: '#24180f', // botas de cuero café con cordones
-  gold: '#c9a03c', // cadena, reloj y pulsera
-  hair: '#1c1511', fade: '#7a5f4d', beard: '#2a1d16',
-};
-
-// huesos: nombre, padre, posición de la articulación (en el modelo, de pie)
-const BONES = [
-  ['hips', -1, 0, 0.95, 0],
-  ['spine', 0, 0, 1.05, 0],
-  ['chest', 1, 0, 1.27, 0],
-  ['head', 2, 0, 1.6, 0],
-  ['armL', 2, 0, 1.47, -0.245], ['foreL', 4, 0, 1.2, -0.25],
-  ['armR', 2, 0, 1.47, 0.245], ['foreR', 6, 0, 1.2, 0.25],
-  ['thighL', 0, 0, 0.93, -0.12], ['shinL', 8, 0, 0.52, -0.12], ['footL', 9, 0, 0.1, -0.12],
-  ['thighR', 0, 0, 0.93, 0.12], ['shinR', 11, 0, 0.52, 0.12], ['footR', 12, 0, 0.1, 0.12],
-];
+// huesos: nombre, padre, posición de la articulación (en el modelo, de pie). Los 14 primeros son los de
+// las animaciones (mismo orden que heroanim-data.js y fightanim.js).
+const BONES = HERO_BODY.bones;
 const B = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
+const ANB = 14; // huesos con animación
 
-// El cuerpo, los brazos, las piernas y el cuello son superficies continuas (anillos que se van
-// uniendo), y cada vértice se reparte entre dos huesos cerca de las articulaciones: así hombro, codo,
-// cadera y rodilla se doblan como piel y tela, sin las juntas de bloques de antes.
-const smoothW = (y, top, bottom) => { // 0 arriba de top, 1 abajo de bottom
-  let t = (top - y) / (top - bottom); t = t < 0 ? 0 : t > 1 ? 1 : t;
-  return t * t * (3 - 2 * t);
+const b64 = (s) => {
+  if (typeof atob === 'function') { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; }
+  const b = Buffer.from(s, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 };
-// tronco: cadera abajo, columna en la barriga, pecho arriba
-const torsoW = (y) => (y > 1.26 ? [B.spine, B.chest, 1 - smoothW(y, 1.34, 1.2)] : [B.hips, B.spine, 1 - smoothW(y, 1.11, 0.99)]);
-const limbW = (a, b, top, bottom) => (y) => [a, b, smoothW(y, top, bottom)];
-
-// anillo: [y, radio adelante (x+), radio atrás (x−), radio a los lados (z), color]
-const TORSO = [ // camisa metida en el pantalón: pecho y espalda llenos, cintura fina
-  [0.955, 0.12, 0.11, 0.15, 'shirt'],
-  [0.96, 0.16, 0.152, 0.19, 'shirt'],
-  [1.03, 0.172, 0.156, 0.196, 'shirt'], // cintura
-  [1.11, 0.184, 0.16, 0.198, 'shirt'],
-  [1.19, 0.2, 0.164, 0.202, 'shirt'],
-  [1.27, 0.21, 0.168, 0.21, 'shirt'],
-  [1.35, 0.213, 0.172, 0.224, 'shirt'], // pecho
-  [1.42, 0.2, 0.17, 0.228, 'shirt'],
-  [1.47, 0.178, 0.158, 0.222, 'shirt'],
-  [1.51, 0.14, 0.13, 0.205, 'shirt'], // hombros
-  [1.545, 0.1, 0.095, 0.15, 'shirt'],
-  [1.565, 0.08, 0.078, 0.09, 'shirt'],
-];
-// chaqueta bomber sobre la camisa, abierta adelante; el ruedo de punto la recoge en la cintura
-export const JACKET = [
-  [0.935, 0.172, 0.166, 0.198, 'rib'], [0.99, 0.174, 0.168, 0.2, 'rib'],
-  [0.994, 0.184, 0.176, 0.206, 'jacket'], [1.05, 0.186, 0.176, 0.208, 'jacket'], [1.11, 0.194, 0.176, 0.21, 'jacket'],
-  [1.19, 0.206, 0.18, 0.214, 'jacket'], [1.27, 0.218, 0.186, 0.222, 'jacket'], [1.35, 0.222, 0.19, 0.236, 'jacket'],
-  [1.42, 0.21, 0.188, 0.24, 'jacket'], [1.47, 0.186, 0.176, 0.236, 'jacket'], [1.51, 0.152, 0.148, 0.22, 'jacket'],
-  [1.545, 0.115, 0.11, 0.165, 'jacket'], [1.565, 0.097, 0.094, 0.112, 'jacket'],
-];
-const COLLAR = [[1.54, 0.104, 0.1, 0.114, 'rib'], [1.605, 0.098, 0.095, 0.106, 'rib']];
-const PELVIS = [ // jean, con la pretina por encima del ruedo de la camisa
-  [0.79, 0.07, 0.07, 0.07, 'pants'], [0.83, 0.13, 0.13, 0.17, 'pants'], [0.9, 0.145, 0.15, 0.212, 'pants'],
-  [0.96, 0.158, 0.158, 0.206, 'pants'], [1.0, 0.162, 0.16, 0.204, 'pants'], [1.004, 0.11, 0.1, 0.13, 'pants'],
-];
-const BELT = [[0.95, 0.166, 0.165, 0.21, 'belt'], [0.99, 0.168, 0.166, 0.21, 'belt']];
-const NECK = [ // cuello ancho, de espalda trabajada
-  [1.53, 0.088, 0.088, 0.092, 'shirt'], [1.575, 0.084, 0.084, 0.088, 'shirt'], // cuello de la camisa por detrás
-  [1.578, 0.066, 0.068, 0.07, 'skin'], [1.63, 0.064, 0.068, 0.068, 'skin'], [1.69, 0.056, 0.062, 0.062, 'skin'],
-];
-// brazo: manga larga de cuero hasta el puño de punto; la muñeca asoma
-const ARM = [
-  [1.525, 0.035, 0.035, 0.035, 'jacket'], [1.515, 0.064, 0.066, 0.062, 'jacket'], [1.48, 0.084, 0.086, 0.08, 'jacket'],
-  [1.42, 0.088, 0.09, 0.084, 'jacket'], [1.34, 0.088, 0.09, 0.085, 'jacket'], [1.26, 0.082, 0.084, 0.08, 'jacket'],
-  [1.2, 0.077, 0.079, 0.075, 'jacket'], [1.13, 0.076, 0.074, 0.072, 'jacket'], [1.06, 0.068, 0.064, 0.064, 'jacket'],
-  [1.012, 0.062, 0.058, 0.058, 'jacket'], [1.008, 0.058, 0.055, 0.055, 'rib'], [0.978, 0.052, 0.05, 0.05, 'rib'],
-  [0.975, 0.037, 0.034, 0.035, 'skin'], [0.93, 0.034, 0.03, 0.03, 'skin'],
-];
-// pierna: jean recto que cae sobre la caña de la bota
-const LEG = [
-  [1.0, 0.125, 0.13, 0.118, 'pants'], [0.9, 0.128, 0.132, 0.12, 'pants'], [0.8, 0.12, 0.122, 0.114, 'pants'],
-  [0.7, 0.108, 0.106, 0.104, 'pants'], [0.6, 0.094, 0.09, 0.093, 'pants'], [0.53, 0.088, 0.084, 0.084, 'pants'],
-  [0.45, 0.084, 0.09, 0.084, 'pants'], [0.36, 0.08, 0.09, 0.082, 'pants'], [0.25, 0.076, 0.08, 0.077, 'pants'],
-  [0.19, 0.075, 0.076, 0.075, 'pants'], [0.172, 0.078, 0.078, 0.078, 'pants'], [0.166, 0.055, 0.055, 0.055, 'pants'],
-];
-const BOOT = [[0.2, 0.066, 0.068, 0.066, 'boots'], [0.14, 0.069, 0.071, 0.068, 'boots'], [0.1, 0.067, 0.069, 0.065, 'boots'], [0.08, 0.05, 0.05, 0.05, 'boots']];
-
-// frente (side 1) o espalda (side −1) del tronco en (y, z): para coser alforzas, bolsillo y botones encima
-function torsoX(y, z, side) {
-  let i = 1;
-  while (i < TORSO.length - 1 && TORSO[i + 1][0] < y) i++;
-  const a = TORSO[i], c = TORSO[Math.min(i + 1, TORSO.length - 1)];
-  const t = c[0] === a[0] ? 0 : Math.max(0, Math.min(1, (y - a[0]) / (c[0] - a[0])));
-  const r = (side > 0 ? a[1] + (c[1] - a[1]) * t : a[2] + (c[2] - a[2]) * t), rz = a[3] + (c[3] - a[3]) * t;
-  const k = Math.max(0, 1 - (z / rz) ** 2);
-  return { x: side * r * Math.sqrt(k), r, rz };
-}
-
 function buildGeometry() {
-  const C = HERO_COLORS;
-  const b = new Builder();
-  const wA = [], wB = [], wT = []; // dos huesos por vértice y el peso del segundo
-  const setW = (n0, fn) => { for (let i = n0; i < b.count; i++) { const [p, q, t] = fn(b.pos[i * 3 + 1]); wA[i] = p; wB[i] = q; wT[i] = t; } };
-  const part = (bone, geo, m, color) => { const n0 = b.count; b.addGeometry(geo, m, color); setW(n0, () => [bone, bone, 0]); };
-  const sph = PRIM.sphere, box = PRIM.box, ico = PRIM.ico; // sph: esfera mediana, ico: la más simple
-  const round = new THREE.IcosahedronGeometry(0.5, 2);
-  const col = new THREE.Color(), I4 = new THREE.Matrix4();
-
-  // superficie de anillos alrededor de (x0, z0); tapa abajo y arriba
-  const loft = (rings, seg, x0, z0, wfn) => {
-    const P = [], Cc = [], idx = [];
-    const ring0 = 2; // 0 y 1 son los centros de las tapas
-    const f = rings[0], l = rings[rings.length - 1];
-    const dn = f[0] > l[0]; // los anillos van de arriba hacia abajo (brazos, piernas)
-    P.push(x0, f[0] + (dn ? 0.006 : -0.006), z0, x0, l[0] + (dn ? -0.006 : 0.006), z0);
-    col.set(C[f[4]]); Cc.push(col.r, col.g, col.b); col.set(C[l[4]]); Cc.push(col.r, col.g, col.b);
-    for (const [y, rf, rb, rz, c] of rings) {
-      col.set(C[c]);
-      for (let j = 0; j < seg; j++) {
-        const a = (j / seg) * Math.PI * 2, ca = Math.cos(a);
-        P.push(x0 + (ca >= 0 ? rf : rb) * ca, y, z0 + rz * Math.sin(a));
-        Cc.push(col.r, col.g, col.b);
-      }
-    }
-    for (let r = 0; r < rings.length - 1; r++) for (let j = 0; j < seg; j++) {
-      const a = ring0 + r * seg + j, b2 = ring0 + r * seg + ((j + 1) % seg), c = a + seg, d = b2 + seg;
-      if (rings[r][0] <= rings[r + 1][0]) idx.push(a, c, b2, b2, c, d); // sube: caras hacia afuera
-      else idx.push(a, b2, c, b2, d, c); // baja
-    }
-    const lastR = ring0 + (rings.length - 1) * seg;
-    for (let j = 0; j < seg; j++) {
-      const jn = (j + 1) % seg;
-      // tapas: la del extremo de arriba mira hacia arriba, la de abajo hacia abajo
-      if (dn) { idx.push(0, ring0 + jn, ring0 + j); idx.push(1, lastR + j, lastR + jn); }
-      else { idx.push(0, ring0 + j, ring0 + jn); idx.push(1, lastR + jn, lastR + j); }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
-    g.setIndex(idx);
-    g.computeVertexNormals();
-    const n0 = b.count;
-    b.addColored(g, I4);
-    g.dispose();
-    setW(n0, wfn);
-  };
-  // superficie de anillos abierta adelante (la chaqueta): de gap a 2π−gap, sin tapas; los bordes llevan
-  // una tira del cierre, un poco afuera
-  const shell = (rings, seg, gap, wfn) => {
-    const P = [], Cc = [], idx = [], cols = seg + 1;
-    const ang = (j) => gap + ((Math.PI * 2 - 2 * gap) * j) / seg;
-    const at = (rg, a, off = 0) => { const ca = Math.cos(a); return [((ca >= 0 ? rg[1] : rg[2]) + off) * ca, rg[0], (rg[3] + off) * Math.sin(a)]; };
-    for (const rg of rings) { col.set(C[rg[4]]); for (let j = 0; j < cols; j++) { P.push(...at(rg, ang(j))); Cc.push(col.r, col.g, col.b); } }
-    for (let r = 0; r < rings.length - 1; r++) for (let j = 0; j < seg; j++) {
-      const a = r * cols + j, b2 = a + 1, c = a + cols, d = b2 + cols;
-      idx.push(a, c, b2, b2, c, d);
-    }
-    // cierre: tira angosta en cada borde
-    col.set(C.zip);
-    const z0 = P.length / 3;
-    for (const [side, a0, a1] of [[0, gap - 0.004, gap + 0.035], [1, Math.PI * 2 - gap - 0.035, Math.PI * 2 - gap + 0.004]]) {
-      const base = P.length / 3;
-      for (const rg of rings) { if (rg[4] !== 'jacket') continue; P.push(...at(rg, a0, 0.003), ...at(rg, a1, 0.003)); Cc.push(col.r, col.g, col.b, col.r, col.g, col.b); }
-      const n = (P.length / 3 - base) / 2;
-      for (let r = 0; r < n - 1; r++) { const a = base + r * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-    }
-    void z0;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
-    g.setIndex(idx);
-    g.computeVertexNormals();
-    const n0 = b.count;
-    b.addColored(g, I4);
-    g.dispose();
-    setW(n0, wfn);
-  };
-  // tira delgada pegada al frente o a la espalda de la camisa (alforzas, tapeta, bolsillo)
-  const strip = (z, y0, y1, hw, side, color, off = 0.004) => {
-    col.set(color);
-    const steps = Math.max(2, Math.round((y1 - y0) / 0.035));
-    const n0 = b.count;
-    for (let s = 0; s <= steps; s++) {
-      const y = y0 + ((y1 - y0) * s) / steps;
-      for (const dz of [-hw, hw]) {
-        const zz = z + dz, { x, r, rz } = torsoX(y, zz, side);
-        const nx = x / (r * r), nz = zz / (rz * rz), nl = Math.hypot(nx, nz) || 1;
-        b.vert(x + (nx / nl) * off, y, zz + (nz / nl) * off, nx / nl, 0, nz / nl, col);
-      }
-    }
-    for (let s = 0; s < steps; s++) {
-      const a = n0 + s * 2;
-      if (side > 0) b.quad(a, a + 2, a + 3, a + 1); else b.quad(a, a + 1, a + 3, a + 2);
-    }
-    setW(n0, torsoW);
-  };
-
-  // ---- tronco: camisa negra metida en el jean, correa, chaqueta de cuero abierta encima
-  loft(PELVIS, 10, 0, 0, () => [B.hips, B.hips, 0]);
-  loft(BELT, 16, 0, 0, () => [B.hips, B.hips, 0]);
-  part(B.hips, box, M(0.168, 0.97, 0, 0.012, 0.042, 0.055), C.buckle); // hebilla
-  loft(TORSO, 16, 0.0, 0, torsoW);
-  loft(NECK, 10, 0.012, 0, limbW(B.chest, B.head, 1.62, 1.58));
-  strip(0.004, 0.97, 1.5, 0.011, 1, C.shirtShade); // tapeta de los botones
-  for (const y of [1.42, 1.31, 1.2, 1.09]) {
-    const { x } = torsoX(y, 0.004, 1);
-    part(y > 1.26 ? B.chest : y > 1.05 ? B.spine : B.hips, ico, M(x + 0.008, y, 0.004, 0.01, 0.014, 0.014), C.button);
-  }
-  part(B.chest, sph, M(torsoX(1.505, 0, 1).x + 0.001, 1.505, 0, 0.012, 0.085, 0.07), C.skin); // escote abierto
-  for (const s of [-1, 1]) part(B.chest, ico, M(0.1, 1.548, s * 0.058, 0.095, 0.022, 0.07, -s * 0.55, 0, -0.55), C.shirtShade); // cuello de la camisa
-  // cadena de oro: da la vuelta al cuello y cae sobre el pecho, por encima de la camisa
-  {
-    const pts = [];
-    for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * Math.PI * 2, c = Math.cos(a), fr = Math.max(c, 0);
-      const y = 1.572 - 0.088 * fr ** 1.6, z = 0.096 * Math.sin(a);
-      let x = 0.012 + 0.094 * c;
-      if (c > 0) x = Math.max(x, torsoX(y, z, 1).x + 0.008);
-      pts.push(new THREE.Vector3(x, y, z));
-    }
-    const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 24, 0.0045, 3, true);
-    tube.deleteAttribute('uv');
-    col.set(C.gold);
-    const cc = new Float32Array(tube.attributes.position.count * 3);
-    for (let i = 0; i < cc.length; i += 3) { cc[i] = col.r; cc[i + 1] = col.g; cc[i + 2] = col.b; }
-    tube.setAttribute('color', new THREE.BufferAttribute(cc, 3));
-    const n0 = b.count;
-    b.addColored(tube, I4);
-    tube.dispose();
-    setW(n0, () => [B.chest, B.chest, 0]);
-  }
-  // chaqueta: cuerpo abierto, cuello de punto, bolsillos de ojal a los lados
-  shell(JACKET, 18, 0.36, torsoW);
-  shell(COLLAR, 12, 0.55, () => [B.chest, B.chest, 0]);
-  for (const s of [-1, 1]) part(B.spine, box, M(0.163, 1.1, s * 0.15, 0.008, 0.085, 0.012, 0, s * 0.3, 0), C.rib);
-
-  // ---- cabeza: proporción de adulto, barba tupida recortada, pelo corto con los lados bien rebajados
-  const hy = 1.785;
-  part(B.head, round, M(0.0, hy, 0, 0.236, 0.27, 0.218), C.skin);
-  part(B.head, round, M(-0.032, hy + 0.004, 0, 0.226, 0.2, 0.224), C.fade); // lados y nuca rebajados
-  part(B.head, round, M(-0.022, hy + 0.05, 0, 0.244, 0.19, 0.206, 0, 0, 0.26), C.hair); // arriba, peinado hacia atrás
-  for (const s of [-1, 1]) part(B.head, ico, M(-0.006, hy - 0.012, s * 0.1, 0.05, 0.085, 0.03), C.beard); // patillas
-  part(B.head, round, M(0.014, hy - 0.07, 0, 0.206, 0.145, 0.224), C.beard); // barba: quijada y mejillas, recortada
-  part(B.head, sph, M(0.06, hy - 0.118, 0, 0.15, 0.12, 0.13), C.beard); // mentón
-  part(B.head, sph, M(0.121, hy - 0.046, 0, 0.032, 0.022, 0.09), C.beard); // bigote
-  part(B.head, sph, M(0.124, hy - 0.072, 0, 0.014, 0.01, 0.052), C.lips); // labios cerrados
-  part(B.head, sph, M(0.114, hy - 0.004, 0, 0.03, 0.062, 0.036), C.skinDark); // tabique de la nariz
-  part(B.head, sph, M(0.13, hy - 0.026, 0, 0.036, 0.03, 0.05), C.skinDark); // punta de la nariz
-  for (const s of [-1, 1]) {
-    part(B.head, ico, M(0.0, hy - 0.006, s * 0.108, 0.038, 0.064, 0.026), C.skin); // orejas
-    part(B.head, ico, M(0.107, hy + 0.016, s * 0.043, 0.012, 0.016, 0.032), C.white); // ojos
-    part(B.head, ico, M(0.112, hy + 0.016, s * 0.043, 0.01, 0.015, 0.017), C.eyes);
-    part(B.head, box, M(0.106, hy + 0.026, s * 0.043, 0.016, 0.005, 0.036), C.skinDark); // párpado de arriba
-    part(B.head, box, M(0.104, hy + 0.043, s * 0.045, 0.011, 0.008, 0.048, 0, -s * 0.06, 0), C.beard); // cejas tupidas
-  }
-
-  // ---- brazos, manos, reloj y pulsera
-  for (const [arm, fore, s] of [[B.armL, B.foreL, -1], [B.armR, B.foreR, 1]]) {
-    loft(ARM, 10, 0, s * 0.247, limbW(arm, fore, 1.27, 1.15));
-    const z = s * 0.252;
-    part(fore, sph, M(0.008, 0.872, z, 0.1, 0.17, 0.056, 0, 0, 0.12), C.skin); // mano con el pulgar, la palma hacia el cuerpo
-    if (s < 0) { // reloj de oro en la muñeca izquierda
-      part(fore, PRIM.cyl12, M(0.0, 0.96, s * 0.247, 0.086, 0.024, 0.082), C.gold);
-      part(fore, box, M(0.0, 0.96, s * 0.292, 0.036, 0.034, 0.008), C.gold);
-    } else part(fore, PRIM.cyl12, M(0.0, 0.958, s * 0.247, 0.08, 0.012, 0.076), C.gold); // pulsera
-  }
-  // ---- piernas y botas
-  for (const [th, sh, ft, s] of [[B.thighL, B.shinL, B.footL, -1], [B.thighR, B.shinR, B.footR, 1]]) {
-    loft(LEG, 10, 0, s * 0.12, limbW(th, sh, 0.62, 0.45));
-    const z = s * 0.12;
-    loft(BOOT, 10, 0, z, limbW(sh, ft, 0.17, 0.11)); // caña de la bota bajo el jean
-    part(ft, sph, M(0.058, 0.072, z, 0.31, 0.15, 0.13, 0, 0, 0.05), C.boots); // bota de punta redonda (del largo de la pisada)
-    part(ft, PRIM.cyl12, M(0.058, 0.016, z, 0.315, 0.032, 0.134), C.sole);
-    part(ft, box, M(0.1, 0.13, z, 0.13, 0.01, 0.046, 0, 0, -0.38), C.lace); // cordones
-  }
-
-  round.dispose();
-  const geo = b.build();
-  const n = b.count;
-  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) { si[i * 4] = wA[i]; si[i * 4 + 1] = wB[i]; sw[i * 4] = 1 - wT[i]; sw[i * 4 + 1] = wT[i]; }
-  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
-  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
-  // qué tela es cada vértice (por su color): 0 piel, 1 camisa, 2 jean, 3 pelo, 4 barba, 5 cuero café (botas,
-  // correa), 6 cuero de la chaqueta, 7 tejido de punto, 8 metal (oro, cierre, hebilla)
-  const KIND = [['shirt', 1], ['shirtShade', 1], ['button', 1], ['pants', 2], ['hair', 3], ['fade', 3], ['beard', 4],
-    ['boots', 5], ['sole', 5], ['lace', 5], ['belt', 5], ['jacket', 6], ['rib', 7], ['gold', 8], ['zip', 6], ['buckle', 8]]
-    .map(([k, v]) => [new THREE.Color(C[k]), v]);
-  const ca = geo.attributes.color, cloth = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const r = ca.getX(i), gg = ca.getY(i), bb = ca.getZ(i);
-    for (const [c, v] of KIND) if (Math.abs(c.r - r) + Math.abs(c.g - gg) + Math.abs(c.b - bb) < 0.004) { cloth[i] = v; break; }
-  }
-  geo.setAttribute('cloth', new THREE.Float32BufferAttribute(cloth, 1));
+  const D = HERO_BODY, n = D.n;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Int16Array(b64(D.pos)), nrm = new Int8Array(b64(D.nrm)), uv = new Uint16Array(b64(D.uv));
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2);
+  for (let i = 0; i < n * 3; i++) { P[i] = pos[i] / D.pq; N[i] = nrm[i] / 127; }
+  for (let i = 0; i < n * 2; i++) U[i] = uv[i] === 65535 ? -1 : uv[i] / 65534;
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('color', new THREE.Uint8BufferAttribute(new Uint8Array(b64(D.col)), 3, true));
+  geo.setAttribute('huv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(new Uint8Array(b64(D.si))), 4));
+  geo.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(new Uint8Array(b64(D.sw)), 4, true));
+  // qué tela es cada vértice: 0 piel, 1 camisa, 2 jean, 3 pelo, 4 barba, 5 cuero café (botas, correa),
+  // 6 cuero de la chaqueta, 7 tejido de punto, 8-9 metal (oro, cierre, hebilla), 10 ojos
+  geo.setAttribute('cloth', new THREE.Float32BufferAttribute(Float32Array.from(new Uint8Array(b64(D.cloth))), 1));
+  geo.setIndex(new THREE.Uint16BufferAttribute(new Uint16Array(b64(D.idx)), 1));
+  geo.computeBoundingSphere();
   return geo;
+}
+// textura de la cara y el pelo (solo la usan los vértices de la cabeza)
+const heroTex = new THREE.Texture();
+heroTex.colorSpace = THREE.SRGBColorSpace;
+heroTex.anisotropy = 4;
+if (typeof Image !== 'undefined') {
+  const im = new Image();
+  im.onload = () => { heroTex.image = im; heroTex.needsUpdate = true; };
+  im.src = HERO_BODY.tex;
 }
 
 // Textura de la ropa y el pelo, hecha en el sombreador sobre la posición de reposo de cada vértice (así se
@@ -312,7 +61,9 @@ function buildGeometry() {
 // mechones del pelo, barba tupida, cuero de los zapatos. De lejos se apaga sola para no titilar.
 const CLOTH_GLSL = /* glsl */ `
 varying vec3 vRest;
-varying float vCloth;
+flat varying float vCloth;
+varying vec2 vHUv;
+uniform sampler2D heroTex;
 float hN(vec3 p) {
   vec3 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -329,7 +80,10 @@ const CLOTH_APPLY = /* glsl */ `
 {
   vec3 p = vRest;
   float k = vCloth, m = 1.0;
-  if (k > 0.5 && k < 1.5) {
+  if (vHUv.x >= 0.0) diffuseColor.rgb *= texture2D(heroTex, vHUv).rgb; // cara, pelo y barba
+  if (k > 9.5) {
+    // ojos: lisos
+  } else if (k > 0.5 && k < 1.5) {
     // camisa negra con estampado de arabescos, en tono sobre tono
     float sw = sin(dot(p.zy, vec2(70.0, 46.0)) + hN(p * 14.0) * 6.0) * sin(dot(p.zy, vec2(-38.0, 64.0)) + hN(p * 9.0) * 5.0);
     m += smoothstep(0.2, 0.7, sw) * 0.55 * hAA(70.0);
@@ -338,12 +92,12 @@ const CLOTH_APPLY = /* glsl */ `
     // jean: sarga en diagonal, más gastado al frente de los muslos y con arrugas detrás de la rodilla
     m += sin((p.y + 0.6 * (p.x + p.z)) * 300.0) * 0.06 * hAA(50.0);
     m += (hN(p * vec3(30.0, 6.0, 30.0)) - 0.5) * 0.14;
-    m += smoothstep(0.03, 0.09, p.x) * smoothstep(0.45, 0.62, p.y) * (1.0 - smoothstep(0.85, 0.95, p.y)) * 0.28;
+    m += smoothstep(0.03, 0.09, p.x) * smoothstep(0.6, 0.76, p.y) * (1.0 - smoothstep(0.92, 1.02, p.y)) * 0.28;
   } else if (k > 2.5 && k < 3.5) {
     // pelo: mechones peinados hacia atrás, más claros arriba
     m += (hN(p * vec3(30.0, 90.0, 150.0)) - 0.5) * 0.34 * hAA(150.0);
     m += (hN(p * 160.0) - 0.5) * 0.2 * hAA(160.0);
-    m += smoothstep(1.86, 1.95, p.y) * 0.12;
+    m += smoothstep(1.85, 1.94, p.y) * 0.12;
   } else if (k > 3.5 && k < 4.5) {
     // barba tupida: puntos de pelo
     m += (hN(p * 210.0) - 0.5) * 0.42 * hAA(210.0);
@@ -375,17 +129,18 @@ const SHEEN_APPLY = /* glsl */ `
   float fr = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.5);
   if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += vec3(0.1, 0.1, 0.11) * fr + vec3(0.012);
   else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr;
-  else if (vCloth > 7.5) outgoingLight += diffuseColor.rgb * (0.3 + 0.8 * fr);
+  else if (vCloth > 7.5 && vCloth < 9.5) outgoingLight += diffuseColor.rgb * (0.3 + 0.8 * fr);
 }
 `;
-const matHero = new THREE.MeshLambertMaterial({ vertexColors: true });
+const matHero = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 matHero.onBeforeCompile = (sh) => {
-  sh.vertexShader = 'attribute float cloth;\nvarying vec3 vRest;\nvarying float vCloth;\n' +
-    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;\nvCloth = cloth;');
+  sh.uniforms.heroTex = { value: heroTex };
+  sh.vertexShader = 'attribute float cloth;\nattribute vec2 huv;\nvarying vec3 vRest;\nflat varying float vCloth;\nvarying vec2 vHUv;\n' +
+    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;\nvCloth = cloth;\nvHUv = huv;');
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-2';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-3';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
@@ -416,10 +171,10 @@ export function makeHero(opts = {}) {
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 
-// Animaciones: cuaterniones locales de los 14 huesos y desplazamiento de la cadera, cuadro por cuadro.
+// Animaciones: cuaterniones locales de los 14 huesos de siempre y desplazamiento de la cadera, cuadro por cuadro.
 // Las vueltas de caminar, trotar y correr empiezan con el pie izquierdo adelante, así se mezclan
 // en la misma fase del paso.
-const NB = BONES.length;
+const NB = ANB;
 const CLIP = {};
 for (const [k, c] of Object.entries(HERO_ANIMS)) {
   CLIP[k] = { dur: c.dur, stride: c.stride, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
@@ -574,7 +329,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
     const a = Math.atan2(-lz, lx);
     const k = 1 - smooth((Math.abs(a) - 1.25) / 0.5);
     gyw = Math.max(-1.15, Math.min(1.15, a)) * k;
-    gpw = Math.max(-0.35, Math.min(0.3, Math.atan2(gaze.y - (m[13] + 1.62 * Math.sqrt(s2)), Math.hypot(dx, dz)))) * k;
+    gpw = Math.max(-0.35, Math.min(0.3, Math.atan2(gaze.y - (m[13] + 1.75 * Math.sqrt(s2)), Math.hypot(dx, dz)))) * k;
   }
   const gw = lw * (1 - 0.75 * u.run * mv);
   u.gy += (gyw * gw - u.gy) * Math.min(1, dt * 3.5);
@@ -607,6 +362,17 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   rotModel(bn, B.head, _az, -0.023 * br);
   rotModel(bn, B.armL, _ax, 0.018 * br);
   rotModel(bn, B.armR, _ax, -0.018 * br);
+  // los brazos, un poco abiertos: con estas proporciones (cadera ancha, brazos pegados) la mano no roza el muslo
+  rotModel(bn, B.armL, _ax, 0.11 * lw);
+  rotModel(bn, B.armR, _ax, -0.11 * lw);
+
+  // huesos de ayuda: el cuello acompaña a la cabeza, las clavículas un poco a los brazos; los dedos van
+  // algo cerrados y en la pelea hacen puño
+  for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
+  u.fist = (u.fist || 0) + ((fl && fl.c ? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
+  const fa = 0.3 + 1.0 * u.fist, ta = 0.15 + 0.45 * u.fist;
+  bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);
+  bn[B.thumbL].quaternion.setFromAxisAngle(_ax, -ta); bn[B.thumbR].quaternion.setFromAxisAngle(_ax, ta);
 
   // pies en el suelo: parado y caminando el pie de apoyo pisa justo; trotando, corriendo y saltando
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
@@ -619,6 +385,8 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   if (ground) footIK(g, u, bn, ground, dt, fAir ? 1 - fw : u.act === 'jump' ? 1 : Math.max(lw0, fw), mv);
 }
 
+
+const HELP = [[B.neck, B.head, 0.4], [B.clavL, B.armL, 0.12], [B.clavR, B.armR, 0.12]];
 
 // gira un hueso alrededor de un eje del cuerpo (no del hueso): local' = P⁻¹ · R · P · local
 const PARENT = BONES.map((b) => b[1]);
@@ -705,7 +473,7 @@ function footIK(g, u, bn, ground, dt, w, mv) {
 }
 // altura (en el modelo) del punto más bajo del zapato: talón o punta
 const _m = new THREE.Matrix4(), _p = new THREE.Vector3();
-const SOLE = [[-0.095, -0.103, 0], [0.215, -0.103, 0]];
+const SOLE = HERO_BODY.sole;
 function soleY(bn, th, sh, ft) {
   const hips = bn[B.hips];
   hips.updateMatrix(); bn[th].updateMatrix(); bn[sh].updateMatrix(); bn[ft].updateMatrix();
