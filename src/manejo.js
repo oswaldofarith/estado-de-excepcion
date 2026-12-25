@@ -11,8 +11,7 @@ import { groundY, tickSuelo } from './suelo.js';
 import { spinWheels, animDoors } from './car3d.js';
 import { handling } from './actors.js';
 import { prefs } from './options.js';
-import { distToEdge, edgesNear } from './graph.js';
-import { FisicaCarro, elegirVia, estorbaVia, specDe, rot } from './rapierfisica.js';
+import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
 
 const nada = () => {};
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -112,13 +111,10 @@ export class Manejo {
     });
     const arma = (e) => {
       const p = e.p, tunel = p.kind === 't', S = [];
-      let col = -99;
       for (const q of elevated.samples(p, p.sA, p.sB, 3)) {
         const alto = p.prof(q.s), y = elevated.yAt(p, q.s, q.x, q.z);
-        const c = !tunel && alto > 3 && q.s - col > 16;
-        if (c) col = q.s;
         // la calzada se dibuja un poco encima de su altura: las llantas van sobre lo dibujado
-        S.push({ x: q.x, z: q.z, tx: q.tx, tz: q.tz, y: y + Math.min(tunel ? 0.1 : 0.14, Math.abs(alto) * 0.3), alto, col: c });
+        S.push({ x: q.x, z: q.z, tx: q.tx, tz: q.tz, y: y + Math.min(tunel ? 0.1 : 0.14, Math.abs(alto) * 0.3), alto });
       }
       if (tunel) for (const [q, d] of [[S[0], -4], [S[S.length - 1], 4]]) { // un poco más allá de cada boca
         const x = q.x + q.tx * d, z = q.z + q.tz * d, n = { ...q, x, z, y: heightAt(x, z) };
@@ -150,12 +146,6 @@ export class Manejo {
       },
       vias: (x, z, r) => this.vias.filter((e) => x > e.x0 - r && x < e.x1 + r && z > e.z0 - r && z < e.z1 + r).map((e) => e.d || (e.d = arma(e))),
       enVia: () => (this.v.el ? this.v.el.id : null),
-      // una columna dibujada sobre la calzada de una calle, o de otra rampa, no es sólida: por ahí pasan el tráfico y la línea del
-      // GPS, y desde arriba la losa la tapa (con el manejo de hoy tampoco choca)
-      estorba: (q, id) => {
-        for (const e of edgesNear(q.x, q.z, 14)) if (e.drive && distToEdge(e, q.x, q.z).d < e.w / 2 + 2) return true;
-        return estorbaVia(elevated, q, id);
-      },
       capa: (f) => {
         const v = this.v;
         v.pos.x = f.pos.x; v.pos.z = f.pos.z; v.y = f.pos.y;

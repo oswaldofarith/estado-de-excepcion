@@ -82,15 +82,6 @@ export function elegirVia(elevated, v) {
   return g;
 }
 
-// ¿la columna q de la vía id cae sobre la calzada de otra que ahí va baja?
-export function estorbaVia(elevated, q, id) {
-  for (const [p, idx] of elevated.near(q.x, q.z) || []) {
-    const k = p.id !== id && p.kind === 'o' && elevated.project(p, q.x, q.z, idx);
-    if (k && k.d < p.hw + 2 && k.s > p.sA - 60 && k.s < p.sB + 60 && p.prof(k.s) < q.alto - 1) return true;
-  }
-  return false;
-}
-
 export class FisicaCarro {
   constructor(R, env, spec = CEIBO) {
     this.R = R; this.env = env; this.s = spec;
@@ -125,20 +116,21 @@ export class FisicaCarro {
 
   // Qué puentes y rampas cuentan. El carro va por el suyo (el que dice elevated.js). Donde dos se juntan a la misma altura,
   // el otro no cuenta mientras esté a su nivel o tan poco más arriba que un bus lo tocaría; si pasa bien por arriba o por
-  // abajo, sí. Y para el que va por el suelo solo cuentan las columnas, como en el manejo de hoy: hay calles que salen por
-  // debajo de una rampa todavía baja (la boca del túnel del Carmen y la rampa de Loja).
+  // abajo, sí. Y para el que va por el suelo no cuenta ninguno, como en el manejo de hoy: hay calles que salen por
+  // debajo de una rampa todavía baja (la boca del túnel del Carmen y la rampa de Loja). Las columnas son
+  // solo dibujo: por donde están pasan el tráfico y la línea del GPS, y desde arriba la losa las tapa.
   cruces() {
     const id = this.env.enVia ? this.env.enVia() : undefined, { x, y, z } = this.pos;
     for (const [k, e] of this.vias) {
-      let off = id === null && !e.v.tunel ? 2 : 0;
+      let off = id === null && !e.v.tunel;
       if (id !== null && id !== undefined && k !== id) {
         const S = e.v.S;
-        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; if (dx * dx + dz * dz < 400 && q.y - y > -2.6 && q.y - y < 5.2) off = 1; }
+        for (let i = 0; i < S.length && !off; i++) { const q = S[i], dx = q.x - x, dz = q.z - z; if (dx * dx + dz * dz < 400 && q.y - y > -2.6 && q.y - y < 5.2) off = true; }
       }
       if (off === e.off) continue;
       e.off = off;
       e.c.setEnabled(!off);
-      for (const l of e.b.values()) for (const c of l) c.setEnabled(!off || (off === 2 && c.columna));
+      for (const l of e.b.values()) for (const c of l) c.setEnabled(!off);
     }
     // recién sube a una vía que en ese punto ya va un poco más alta que él: queda encima y no debajo de la calzada
     const v = this.yVia;
@@ -186,7 +178,7 @@ export class FisicaCarro {
       this.muros.set(k, { x: mx, z: mz, l, c: this.caja(l / 2, (y1 - y0) / 2, 0.12, mx, (y0 + y1) / 2, mz, Math.atan2(-dz, dx), 0, MURO) });
     });
     for (const [k, m] of this.muros) if (Math.hypot(m.x - x, m.z - z) > LEJOS + m.l / 2) { w.removeCollider(m.c, false); this.muros.delete(k); }
-    // pasos a desnivel y túneles: la calzada entera, y las barandas y columnas cercanas
+    // pasos a desnivel y túneles: la calzada entera, y las barandas cercanas
     const cerca = new Set();
     for (const v of this.env.vias(x, z, LEJOS)) {
       cerca.add(v.id);
@@ -196,7 +188,7 @@ export class FisicaCarro {
         const n = v.S.length, p = new Float32Array(n * 6), t = new Uint32Array((n - 1) * 6);
         v.S.forEach((q, i) => p.set([q.x - q.tz * v.hw, q.y, q.z + q.tx * v.hw, q.x + q.tz * v.hw, q.y, q.z - q.tx * v.hw], i * 6));
         for (let i = 0; i < n - 1; i++) { const a = i * 2; t.set([a, a + 2, a + 1, a + 1, a + 2, a + 3], i * 6); }
-        e = { c: w.createCollider(R.ColliderDesc.trimesh(p, t).setFriction(0.5).setCollisionGroups(gr(g, CARRO)), this.fijos), v, b: new Map(), off: 0 };
+        e = { c: w.createCollider(R.ColliderDesc.trimesh(p, t).setFriction(0.5).setCollisionGroups(gr(g, CARRO)), this.fijos), v, b: new Map(), off: false };
         this.vias.set(v.id, e);
       }
       for (let i = 0; i < v.S.length - 1; i++) {
@@ -212,8 +204,7 @@ export class FisicaCarro {
           const up = v.tunel ? 5.5 : 1.0, dn = v.tunel ? 0.5 : Math.min(A.alto, B.alto) < 2 ? Math.max(A.alto, B.alto) + 0.3 : 1.1;
           l.push(this.caja(L / 2 + 0.06, (up + dn) / 2, 0.22, (ax + bx) / 2, (A.y + B.y) / 2 + (up - dn) / 2, (az + bz) / 2, Math.atan2(-(bz - az), bx - ax), Math.atan2(B.y - A.y, L), g));
         }
-        if (A.col && !(this.env.estorba && this.env.estorba(A, v.id))) { const c = this.caja(0.8, A.alto / 2, v.w * 0.275, A.x, A.y - A.alto / 2 - 1, A.z, Math.atan2(-A.tz, A.tx), 0, MURO); c.columna = true; l.push(c); }
-        if (e.off) for (const c of l) c.setEnabled(e.off === 2 && !!c.columna);
+        if (e.off) for (const c of l) c.setEnabled(false);
         e.b.set(i, l);
       }
     }
