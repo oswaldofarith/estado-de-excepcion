@@ -1,0 +1,32 @@
+{
+ "parte": "trabajos",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "trabajo taxi",
+   "ok": false,
+   "extra": "{\"id\":\"taxi\",\"pasos\":\"pickup@0s ride@41s\",\"tarde\":2,\"s\":420,\"hechos\":0,\"gano\":0,\"choques\":135,\"fuerte\":71,\"arreglos\":2,\"atasco\":43,\"duros\":[[12.5,11,0.44,\"m_renault_duster:ai:0,trailer20:ai:2\",-696,-2262],[11.6,14.7,0.26,\"m_chevrolet_aveo_tx:ai:11\",-955,-1370],[11.6,14.7,0.37,\"m_chevrolet_aveo_tx:ai:11\",-715,-2206],[11.3,14.4,0.15,\"m_chery_tiggo_7_pro:ai:10\",-464,-899],[11.3,9.4,0.52,\"m_renault_duster:ai:0,trailer20:ai:2\",-699,-2262]],\"d\":656.45,\"queda\":48.75}"
+  },
+  {
+   "n": "trabajo amb",
+   "ok": true,
+   "extra": "{\"id\":\"ambulancia\",\"pasos\":\"pickup@0s deliver@74s\",\"tarde\":0,\"s\":163,\"hechos\":1,\"gano\":54,\"choques\":29,\"fuerte\":9,\"arreglos\":0,\"atasco\":0,\"duros\":[[13.1,16,0.12,\"m_nissan_versa_tx:ai:14\",492,-122],[12.5,15.5,0.04,\"m_hyundai_creta:ai:13\",420,100],[12,12.1,0.15,\"m_nissan_versa_tx:ai:11\",492,-122],[10.5,10.8,0.06,\"m_hyundai_creta:ai:9\",420,100],[9.2,8.6,0.17,\"m_nissan_versa_tx:ai:7\",492,-122]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "trabajo fire",
+   "ok": true,
+   "extra": "{\"id\":\"cisterna\",\"pasos\":\"go@0s spray@117s\",\"tarde\":0,\"s\":124,\"hechos\":1,\"gano\":72,\"choques\":65,\"fuerte\":15,\"arreglos\":0,\"atasco\":1,\"duros\":[[18.9,16,0.09,\"m_hyundai_grand_i10_tx:ai:14\",-101,67],[17.2,15.3,0.31,\"m_kia_sonet:ai:3\",-123,155],[15.6,16,0.21,\"m_hyundai_grand_i10_tx:ai:14\",-115,121],[13.8,11.7,0.13,\"m_hyundai_grand_i10_tx:ai:10\",-101,68],[12.9,12.9,0.37,\"m_kia_picanto:ai:13\",-319,582]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
