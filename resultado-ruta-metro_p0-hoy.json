@@ -1,0 +1,222 @@
+{
+ "parte": "ruta-metro_p0",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":75.43,\"len\":1007.64,\"d\":11.95,\"avance\":0.99,\"dentro\":true,\"dano\":0.01,\"muerto\":false,\"el\":null,\"x\":583.13,\"z\":-771.98,\"sano\":true,\"level\":0,\"choques\":2,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":42.3,\"len\":3199.56,\"d\":753.71,\"avance\":0.13,\"dentro\":false,\"dano\":0.47,\"muerto\":false,\"el\":null,\"x\":409.4,\"z\":-772.22,\"sano\":true,\"level\":0,\"choques\":46,\"fuerte\":8,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[27.4,12.8,0.38,\"pol_sportage:police:17\",453,-764],[18.7,18.8,0.46,\"pol_sportage:police:14\",410,-773],[9.7,15.6,0.4,\"pol_sportage:police:19\",448,-765]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 3",
+   "ok": true,
+   "extra": "{\"s\":75.45,\"len\":1073.67,\"d\":11.99,\"avance\":0.99,\"dentro\":true,\"dano\":0.22,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-613.67,\"z\":-884.93,\"sano\":true,\"level\":0,\"choques\":86,\"fuerte\":21,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[12.9,13.4,0.05,\"m_chevrolet_spark:ai:13\",206,-866],[12.3,13.6,0.17,\"m_nissan_versa_tx:ai:13\",-577,-878],[12,11.7,0.07,\"m_chevrolet_spark:ai:11\",206,-866],[11.4,14.9,0.02,\"m_chevrolet_spark:ai:15\",206,-866],[11.3,12,0.18,\"m_nissan_versa_tx:ai:11\",-578,-878],[11,15,0.14,\"m_nissan_versa_tx:ai:14\",-577,-878]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":200,\"len\":1131.8,\"d\":737.07,\"avance\":0.04,\"dentro\":true,\"dano\":0.38,\"muerto\":false,\"el\":\"José Julián Coronel\",\"x\":-673.94,\"z\":-905.51,\"sano\":true,\"level\":0,\"choques\":316,\"fuerte\":23,\"atasco\":33,\"vuelco\":0,\"arreglos\":0,\"duros\":[[8.2,0.4,0.23,\"m_nissan_versa_tx:ai:4\",-652,-897]],\"golpe\":0,\"ms\":0,\"n\":0,\"pico\":0}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 75.43333333333334,
+   "len": 1007.6444702148438,
+   "d": 11.951045739410834,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0.01,
+   "muerto": false,
+   "el": null,
+   "x": 583.1331109786394,
+   "z": -771.9780939850604,
+   "sano": true,
+   "level": 0,
+   "choques": 2,
+   "fuerte": 1,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "2": {
+   "s": 42.3,
+   "len": 3199.563232421875,
+   "d": 753.7144766664132,
+   "avance": 0.13295880149812733,
+   "dentro": false,
+   "dano": 0.47,
+   "muerto": false,
+   "el": null,
+   "x": 409.39860253620583,
+   "z": -772.2186436551722,
+   "sano": true,
+   "level": 0,
+   "choques": 46,
+   "fuerte": 8,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     27.4,
+     12.8,
+     0.38,
+     "pol_sportage:police:17",
+     453,
+     -764
+    ],
+    [
+     18.7,
+     18.8,
+     0.46,
+     "pol_sportage:police:14",
+     410,
+     -773
+    ],
+    [
+     9.7,
+     15.6,
+     0.4,
+     "pol_sportage:police:19",
+     448,
+     -765
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "3": {
+   "s": 75.45,
+   "len": 1073.6673583984375,
+   "d": 11.98721361232598,
+   "avance": 0.9860335195530726,
+   "dentro": true,
+   "dano": 0.22,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -613.6742082633303,
+   "z": -884.9292193087484,
+   "sano": true,
+   "level": 0,
+   "choques": 86,
+   "fuerte": 21,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     12.9,
+     13.4,
+     0.05,
+     "m_chevrolet_spark:ai:13",
+     206,
+     -866
+    ],
+    [
+     12.3,
+     13.6,
+     0.17,
+     "m_nissan_versa_tx:ai:13",
+     -577,
+     -878
+    ],
+    [
+     12,
+     11.7,
+     0.07,
+     "m_chevrolet_spark:ai:11",
+     206,
+     -866
+    ],
+    [
+     11.4,
+     14.9,
+     0.02,
+     "m_chevrolet_spark:ai:15",
+     206,
+     -866
+    ],
+    [
+     11.3,
+     12,
+     0.18,
+     "m_nissan_versa_tx:ai:11",
+     -578,
+     -878
+    ],
+    [
+     11,
+     15,
+     0.14,
+     "m_nissan_versa_tx:ai:14",
+     -577,
+     -878
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "4": {
+   "s": 200,
+   "len": 1131.8031005859375,
+   "d": 737.0738865451776,
+   "avance": 0.03723404255319149,
+   "dentro": true,
+   "dano": 0.38,
+   "muerto": false,
+   "el": "José Julián Coronel",
+   "x": -673.9370672305107,
+   "z": -905.5111754974254,
+   "sano": true,
+   "level": 0,
+   "choques": 316,
+   "fuerte": 23,
+   "atasco": 33,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     8.2,
+     0.4,
+     0.23,
+     "m_nissan_versa_tx:ai:4",
+     -652,
+     -897
+    ]
+   ],
+   "golpe": 0,
+   "ms": 0,
+   "n": 0,
+   "pico": 0
+  },
+  "total": {
+   "s": 393.18333333333334,
+   "m": 6412.678161621094,
+   "kmh": 58.71469979696309
+  }
+ }
+}
