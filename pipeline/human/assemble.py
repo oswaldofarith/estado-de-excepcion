@@ -52,12 +52,15 @@ def shoe(Pk, s_, SOLE_Y):
     sd = np.cross([0.0, 1.0, 0.0], fw)  # hacia un costado
     base = np.array([an[0], SOLE_Y, an[2]]) - 0.006 * fw
     u_toe = (to - base) @ fw
-    sole_t = 0.026
+    sole_t = 0.03
     # perfil a lo largo del pie: semiancho a(u) y alto h(u) sobre la suela
-    us = np.concatenate([np.linspace(-0.088, 0.2, 30), 0.2 + 0.024 * np.sin(np.linspace(0, 1, 7)[1:] * np.pi / 2)])
-    cap = np.clip((us - 0.2) / 0.024, 0, 1)
-    a = np.interp(us, [-0.088, -0.06, 0.04, 0.13, 0.2], [0.04, 0.046, 0.052, 0.056, 0.05]) * np.sqrt(1 - cap ** 2 * 0.96)
-    h = np.interp(us, [-0.088, -0.05, 0.0, 0.06, 0.12, 0.2], [0.105, 0.115, 0.118, 0.1, 0.075, 0.066]) * np.sqrt(1 - cap ** 2 * 0.9)
+    # botas de trabajo robustas, como la hoja: 20 % más anchas y 10 % más largas que un pie, puntera alta
+    BL, BW, BH = 1.1, 1.2, 1.06
+    us0 = np.concatenate([np.linspace(-0.088, 0.2, 30), 0.2 + 0.024 * np.sin(np.linspace(0, 1, 7)[1:] * np.pi / 2)])
+    cap = np.clip((us0 - 0.2) / 0.024, 0, 1)
+    a = BW * np.interp(us0, [-0.088, -0.06, 0.04, 0.13, 0.2], [0.04, 0.046, 0.052, 0.056, 0.05]) * np.sqrt(1 - cap ** 2 * 0.96)
+    h = BH * np.interp(us0, [-0.088, -0.05, 0.0, 0.06, 0.12, 0.2], [0.105, 0.115, 0.118, 0.1, 0.075, 0.07]) * np.sqrt(1 - cap ** 2 * 0.85)
+    us = us0 * BL
     ns = 26; th = np.linspace(0, 2 * np.pi, ns, endpoint=False)
     cz, sy = np.cos(th), np.sin(th)
     def section(u, aa, hh, y0, bottom):

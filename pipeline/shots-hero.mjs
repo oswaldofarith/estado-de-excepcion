@@ -213,7 +213,7 @@ async function hojaVistas(page, size) {
     const hs = p.mesh.scale.y, h = p.heading, y = p.mesh.position.y;
     cam.fov = 50; cam.near = 0.2; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
     const fx = Math.cos(h), fz = Math.sin(h), rx = -fz, rz = fx;
-    cam.position.set(p.pos.x - fx * 1.5 + rx * 0.55, y + 1.55 * hs, p.pos.z - fz * 1.5 + rz * 0.55);
+    cam.position.set(p.pos.x - fx * 2.8 + rx * 0.75, y + 1.7 * hs, p.pos.z - fz * 2.8 + rz * 0.75);
     cam.up.set(0, 1, 0); cam.lookAt(p.pos.x + fx * 6 + rx * 0.2, y + 1.3 * hs, p.pos.z + fz * 6 + rz * 0.2);
     g.renderer.render(g.scene, cam);
     return c.toDataURL('image/png');

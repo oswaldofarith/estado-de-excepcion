@@ -100,6 +100,7 @@ if (typeof Image !== 'undefined') {
 const sheetTex = new THREE.Texture();
 sheetTex.colorSpace = THREE.SRGBColorSpace;
 sheetTex.anisotropy = 4;
+sheetTex.flipY = false; // las coordenadas del atlas cuentan desde arriba, como las filas de la hoja
 if (typeof Image !== 'undefined' && HERO_BODY.ptex) {
   const im = new Image();
   im.onload = () => { sheetTex.image = im; sheetTex.needsUpdate = true; };
