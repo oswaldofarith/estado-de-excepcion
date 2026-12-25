@@ -120,12 +120,17 @@ def hoja():
 
 
 DEBUG = False
+ONLY = None   # depuración: pintar solo con estas vistas
 
 
 GAIN_SIGMA = 30.0  # texeles
-BEARD_WINS = 10.0   # a los lados del mentón: cuánto gana la vista más oscura (barba) sobre la clara (piel)
 NECK_Y = 1.674      # desde aquí hacia abajo el cuello se funde con el tono de piel parejo
-FOREHEAD_Z = 0.065  # hasta dónde (a cada lado del centro) la frente se pinta con la vista de frente
+ZONE_FRONT = 62.0   # grados alrededor de la cabeza hasta donde pinta la vista de frente (después, la de lado)
+ZONE_FRONT_UP = 38.0  # lo mismo arriba de las cejas
+ZONE_BACK = 128.0   # desde aquí pinta la de atrás
+LOW_W = 14.0       # medio ancho extra del paso para el tono de fondo
+LOW_SIGMA = 10.0   # texeles: qué tan borroso es el tono de fondo
+ZONE_W = 4.0        # medio ancho del paso entre vistas, en grados
 
 def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     """Vh, Th, UVh: la parte de la cabeza (posición final, triángulos, UV en 0..1 de la caja de la cabeza)"""
@@ -150,12 +155,6 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
         ins = dist[np.clip(v.astype(int), 0, img.shape[0] - 1), np.clip(u.astype(int), 0, img.shape[1] - 1)] < 25
         f = np.clip(N @ np.asarray(vw['dirn']), 0, 1)
         w = (f + 0.02) ** sharp * vis * ins * (f > 0.05)
-        if vw['axis'] == 0:
-            # en la frente manda la vista de frente: la malla tiene las esquinas de la frente más cuadradas que la
-            # cabeza dibujada, y ahí la vista de lado pintaba la piel donde de frente ya empieza el pelo (una placa
-            # clara con borde en V). En la sien (más al costado) sigue mandando la de lado.
-            sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
-            w = w * (1 - 0.9 * sm((P[:, 1] - 1.82) / 0.04) * sm((P[:, 0] - 0.07) / 0.04) * (1 - sm((np.abs(P[:, 2]) - FOREHEAD_Z) / 0.02)))
         S[name] = bilinear(img, u, v); dbg[name] = w
     # cada vista de la hoja tiene su propia luz (el frente más claro): las de los lados y la de atrás se llevan
     # al tono de la vecina donde las dos ven lo mismo, con un factor suave; así el paso de una a otra no
@@ -177,15 +176,45 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     lado = (S['side'] * dbg['side'][:, None] + S['sideL'] * dbg['sideL'][:, None]) / np.maximum(wl, 1e-12)[:, None]
     S['back'] = armonizar(S['back'], lado, dbg['back'], wl)
     wsum0 = sum(dbg[name] for name in VIEWS)   # cuánto se ve el punto
-    # en la barba, donde la vista de frente y la de lado se mezclan (a los lados del mentón), gana la más oscura:
-    # la mandíbula de la malla no calza al milímetro con la dibujada y la piel de una vista aclaraba la barba
+    # cada zona de la cabeza la pinta una sola vista, con un paso angosto entre ellas: si dos vistas se mezclan en
+    # una franja ancha, los rasgos (surcos de la boca, puntas de cejas y ojos, sien) salen dobles, porque la malla
+    # no calza al milímetro con las dos a la vez. La cara entera es de la vista de frente; desde el pómulo hacia
+    # atrás, de la de lado; la nuca, de la de atrás. El ángulo se mide alrededor del eje vertical de la cabeza.
+    band = (P[:, 1] > 1.77) & (P[:, 1] < 1.82)
+    xc = (P[band, 0].max() + P[band, 0].min()) / 2
+    phi = np.degrees(np.arctan2(np.abs(P[:, 2]), P[:, 0] - xc))
     sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
-    low = sm((1.722 - P[:, 1]) / 0.012) * sm((np.abs(P[:, 2]) - 0.025) / 0.015)   # bajo las comisuras, no la boca
+    # arriba de las cejas no hay rasgos: ahí el paso es ancho, para que el borde del pelo de una vista y el de la
+    # otra (que no calzan) se fundan en vez de quedar como un corte recto en la sien
+    up = sm((P[:, 1] - 1.835) / 0.02)
+    zw = ZONE_W + 8.0 * up
+    # y en la frente la de lado manda desde más adelante: la esquina de la frente la pinta con su entrada de pelo,
+    # que de otro modo quedaba como una placa clara entre el pelo de la esquina (de frente) y el de la sien
+    zfa = ZONE_FRONT + (ZONE_FRONT_UP - ZONE_FRONT) * up
+    def zonas(zw):
+        zf = sm((zfa + zw - phi) / (2 * zw))
+        zb = sm((phi - ZONE_BACK + zw) / (2 * zw))
+        return {'front': zf, 'back': zb, 'side': (1 - zf) * (1 - zb), 'sideL': (1 - zf) * (1 - zb)}
+    # mezcla en dos bandas: el tono de fondo (borroso) pasa de una vista a otra en una franja ancha, para que no
+    # quede un corte de color; el detalle (rasgos, líneas, pelo) en la franja angosta, para que no salga doble
+    def tx(x):
+        o = np.zeros((H, W) + x.shape[1:]); o[has] = x; return o
+    def suave(x, m):
+        num = nd.gaussian_filter(tx(x * m[:, None]), (LOW_SIGMA, LOW_SIGMA, 0))
+        den = nd.gaussian_filter(tx(m), LOW_SIGMA)
+        return (num / np.maximum(den, 1e-6)[..., None])[has]
+    zn, zancha = zonas(zw), zonas(zw + LOW_W)
+    lo_acc = 0; lo_w = 0
     for name in VIEWS:
-        dbg[name] = dbg[name] * np.exp(-BEARD_WINS * low * (S[name] @ np.array([0.3, 0.55, 0.15])))
-    for name in VIEWS:
-        acc += S[name] * dbg[name][:, None]; wsum += dbg[name]
-    col = acc / np.maximum(wsum, 1e-12)[:, None]
+        w0 = dbg[name]
+        if ONLY is not None and name not in ONLY: w0 = w0 * 0   # (depuración: una sola vista)
+        lo = suave(S[name], (w0 > 1e-4).astype(float))
+        wn = w0 * (zn[name] + 1e-4)   # la otra vista solo entra si la dueña no ve el punto
+        wa = w0 * (zancha[name] + 1e-4)
+        acc += (S[name] - lo) * wn[:, None]; wsum += wn
+        lo_acc = lo_acc + lo * wa[:, None]; lo_w = lo_w + wa
+        dbg[name] = wn
+    col = acc / np.maximum(wsum, 1e-12)[:, None] + lo_acc / np.maximum(lo_w, 1e-12)[:, None]
     # abajo del todo (el cuello bajo la barba) la textura se funde con un tono de piel parejo: el cuello del cuerpo
     # es de ese tono y la hoja dibuja ahí sombra y el cuello de la chaqueta (quedaba una franja oscura con borde)
     cheek = (P[:, 1] > 1.74) & (P[:, 1] < 1.78) & (np.abs(P[:, 2]) > 0.03) & (np.abs(P[:, 2]) < 0.05) & (dbg['front'] > 0.05)

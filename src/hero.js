@@ -21,7 +21,7 @@ import { FightLayer, LOWER, FIGHT } from './fightanim.js';
 const BONES = HERO_BODY.bones;
 const B = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
 const ANB = 14; // huesos con animación
-const FIST = [1.3, 1.45, 0.4, 0.8, 0.8]; // puño cerrado (radianes): nudillo, segunda falange, pulgar hacia la palma, hacia abajo, cruzado
+const FIST = [1.3, 1.45, 0.4, 1.3, 1.3]; // puño cerrado (radianes): nudillo, segunda falange, pulgar hacia la palma, hacia abajo, cruzado
 const _tq = new THREE.Quaternion(), _tq2 = new THREE.Quaternion();
 
 const b64 = (s) => {
@@ -515,7 +515,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);
   bn[B.fing2L].quaternion.setFromAxisAngle(_ax, -fb); bn[B.fing2R].quaternion.setFromAxisAngle(_ax, fb);
   // el pulgar se dobla hacia abajo y se cruza delante de los dedos (si solo gira hacia la palma queda tieso afuera)
-  const tk = 0.3 + 0.7 * u.fist, tz = FIST[3] * tk, ty = FIST[4] * tk; // (algo plegado también en reposo: abierto se veía tieso)
+  const tz = 0.24 + (FIST[3] - 0.24) * u.fist, ty = 0.24 + (FIST[4] - 0.24) * u.fist; // (algo plegado también en reposo: abierto se veía tieso)
   bn[B.thumbL].quaternion.setFromAxisAngle(_ay, -ty).multiply(_tq.setFromAxisAngle(_az, -tz)).multiply(_tq2.setFromAxisAngle(_ax, -ta));
   bn[B.thumbR].quaternion.setFromAxisAngle(_ay, ty).multiply(_tq.setFromAxisAngle(_az, -tz)).multiply(_tq2.setFromAxisAngle(_ax, ta));
 

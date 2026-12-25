@@ -18,7 +18,7 @@ def vnormals(V, T):
 def render(V, T, C, path, view='front', size=(420, 760), center=None, height=None, K=None, ss=2, UV=None, tex=None):
     """V (n,3) en metros, y arriba, mirando hacia +x; T (m,3) triángulos; C (n,3) color 0..1; K tipo de tela"""
     V = np.asarray(V, float); T = np.asarray(T)
-    ang = {'front': 0, 'side': -np.pi / 2, 'back': np.pi, 'q': -np.pi / 4, 'qb': -3 * np.pi / 4}[view]
+    ang = view if not isinstance(view, str) else {'front': 0, 'side': -np.pi / 2, 'back': np.pi, 'q': -np.pi / 4, 'qb': -3 * np.pi / 4}[view]
     c, s = np.cos(ang), np.sin(ang)
     rot = lambda P: np.stack([P[:, 0] * c - P[:, 2] * s, P[:, 1], P[:, 0] * s + P[:, 2] * c], 1)
     Vc = rot(V); Nc = rot(vnormals(V, T))

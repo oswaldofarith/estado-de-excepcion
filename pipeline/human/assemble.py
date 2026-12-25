@@ -153,6 +153,8 @@ def hull_push(P, cen):
     best = np.where(np.isfinite(best), best, L_)
     return cen + u * np.maximum(L_, best)[:, None]
 
+FH_Y0, FH_Y1, FH_BACK = 1.835, 1.915, 0.024   # frente: desde dónde, hasta dónde y cuánto se echa atrás
+
 def shell_jacket(d, Pk, WAIST, n):
     """chaqueta como cáscara de la malla del cuerpo: tronco y mangas son una sola superficie, sin escalón en el
     hombro. Los bordes (ruedo, abertura, cuello, puños) se recortan sobre curvas limpias."""
@@ -561,6 +563,10 @@ def assemble(cache='/tmp/mh'):
     sc = np.array([1.2, 1.06])
     tgt = EC + np.array([-0.026, -0.003]) + (V2[:, :2] - EC) * sc
     V2[:, :2] += we[:, None] * (tgt - V2[:, :2])
+    # la frente se inclina hacia atrás como en el perfil de la hoja: la de MakeHuman subía recta desde las cejas y
+    # se adelantaba unos 2,5 cm al nacimiento del pelo (de lado se veía una frente que sobresale)
+    wfh = smoothstep(FH_Y0, FH_Y1, V2[:, 1]) * smoothstep(0.03, 0.15, V2[:, 0]) * (np.abs(V2[:, 2]) < 0.16) * ~is_arm
+    V2[:, 0] -= FH_BACK * wfh
     # dedos más juntos y algo doblados hacia la palma, como en la hoja (MakeHuman los trae abiertos en abanico)
     for s_, inward in (('L', 1.0), ('R', -1.0)):
         Fk = Pk[IDX['fing' + s_]]
