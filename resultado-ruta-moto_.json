@@ -1,0 +1,214 @@
+{
+ "parte": "ruta-moto_",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "destino 1",
+   "ok": true,
+   "extra": "{\"s\":64.98,\"len\":1007.64,\"d\":11.79,\"avance\":0.99,\"dentro\":true,\"dano\":0,\"muerto\":false,\"el\":null,\"x\":583.24,\"z\":-772.17,\"sano\":true,\"level\":0,\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[],\"golpe\":0,\"ms\":1191.5,\"n\":3900,\"pico\":149}"
+  },
+  {
+   "n": "destino 2",
+   "ok": false,
+   "extra": "{\"s\":25.18,\"len\":3191.23,\"d\":699.7,\"avance\":0.08,\"dentro\":false,\"dano\":0.07,\"muerto\":false,\"el\":null,\"x\":504.73,\"z\":-843.96,\"sano\":true,\"level\":0,\"choques\":10,\"fuerte\":3,\"atasco\":0,\"vuelco\":0,\"arreglos\":0,\"duros\":[[11.3,16.1,0.04,\"metro2_T4:ai:5\",518,-860],[8.4,8,0.06,\"pol_tasman:police:6\",506,-846]],\"golpe\":0,\"ms\":1630.7,\"n\":5414,\"pico\":149}"
+  },
+  {
+   "n": "destino 3",
+   "ok": false,
+   "extra": "{\"s\":6.3,\"len\":1230.16,\"d\":1131,\"avance\":0,\"dentro\":false,\"dano\":0.02,\"muerto\":false,\"el\":null,\"x\":505.95,\"z\":-839.75,\"sano\":true,\"level\":0,\"choques\":11,\"fuerte\":4,\"atasco\":1,\"vuelco\":0,\"arreglos\":0,\"duros\":[[9.5,9.7,0.02,\"pol_tasman:police:3\",506,-841]],\"golpe\":0,\"ms\":1767.5,\"n\":5793,\"pico\":149}"
+  },
+  {
+   "n": "destino 4",
+   "ok": false,
+   "extra": "{\"s\":115.22,\"len\":1498.35,\"d\":283.65,\"avance\":0.66,\"dentro\":false,\"dano\":0.39,\"muerto\":false,\"el\":null,\"x\":-15.91,\"z\":-320.88,\"sano\":true,\"level\":0,\"choques\":51,\"fuerte\":17,\"atasco\":7,\"vuelco\":0,\"arreglos\":0,\"duros\":[[16.9,17.3,0.18,\"metro2_T4:ai:1\",396,-582],[10.7,9.8,0.03,\"propio:-:3\",506,-837],[10.4,5.1,0.34,\"m_ceibo_chongon:ai:3,pol_cerato:police:8\",6,-366],[9.7,16.6,0.28,\"m_ceibo_chongon:ai:0,pol_cerato:police:9\",11,-380],[8.6,7.8,0.21,\"m_chevrolet_sail_tx:ai:0\",281,-477],[8.1,16.3,0.19,\"m_chevrolet_sail_tx:ai:0\",290,-474]],\"golpe\":0,\"ms\":3475.2,\"n\":12707,\"pico\":149}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "1": {
+   "s": 64.98333333333333,
+   "len": 1007.6444702148438,
+   "d": 11.788597039127671,
+   "avance": 0.985207100591716,
+   "dentro": true,
+   "dano": 0,
+   "muerto": false,
+   "el": null,
+   "x": 583.23828125,
+   "z": -772.1697387695312,
+   "sano": true,
+   "level": 0,
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [],
+   "golpe": 0,
+   "ms": 1191.500000005355,
+   "n": 3900,
+   "pico": 149
+  },
+  "2": {
+   "s": 25.183333333333334,
+   "len": 3191.23193359375,
+   "d": 699.7017784783701,
+   "avance": 0.08169014084507042,
+   "dentro": false,
+   "dano": 0.07,
+   "muerto": false,
+   "el": null,
+   "x": 504.725830078125,
+   "z": -843.9597778320312,
+   "sano": true,
+   "level": 0,
+   "choques": 10,
+   "fuerte": 3,
+   "atasco": 0,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     11.3,
+     16.1,
+     0.04,
+     "metro2_T4:ai:5",
+     518,
+     -860
+    ],
+    [
+     8.4,
+     8,
+     0.06,
+     "pol_tasman:police:6",
+     506,
+     -846
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1630.7000000047265,
+   "n": 5414,
+   "pico": 149
+  },
+  "3": {
+   "s": 6.3,
+   "len": 1230.1566162109375,
+   "d": 1130.9999133484432,
+   "avance": 0.0024390243902439024,
+   "dentro": false,
+   "dano": 0.02,
+   "muerto": false,
+   "el": null,
+   "x": 505.9522399902344,
+   "z": -839.746337890625,
+   "sano": true,
+   "level": 0,
+   "choques": 11,
+   "fuerte": 4,
+   "atasco": 1,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     9.5,
+     9.7,
+     0.02,
+     "pol_tasman:police:3",
+     506,
+     -841
+    ]
+   ],
+   "golpe": 0,
+   "ms": 1767.5000000048894,
+   "n": 5793,
+   "pico": 149
+  },
+  "4": {
+   "s": 115.21666666666667,
+   "len": 1498.3536376953125,
+   "d": 283.6460516160638,
+   "avance": 0.6586826347305389,
+   "dentro": false,
+   "dano": 0.39,
+   "muerto": false,
+   "el": null,
+   "x": -15.90927791595459,
+   "z": -320.8750305175781,
+   "sano": true,
+   "level": 0,
+   "choques": 51,
+   "fuerte": 17,
+   "atasco": 7,
+   "vuelco": 0,
+   "arreglos": 0,
+   "duros": [
+    [
+     16.9,
+     17.3,
+     0.18,
+     "metro2_T4:ai:1",
+     396,
+     -582
+    ],
+    [
+     10.7,
+     9.8,
+     0.03,
+     "propio:-:3",
+     506,
+     -837
+    ],
+    [
+     10.4,
+     5.1,
+     0.34,
+     "m_ceibo_chongon:ai:3,pol_cerato:police:8",
+     6,
+     -366
+    ],
+    [
+     9.7,
+     16.6,
+     0.28,
+     "m_ceibo_chongon:ai:0,pol_cerato:police:9",
+     11,
+     -380
+    ],
+    [
+     8.6,
+     7.8,
+     0.21,
+     "m_chevrolet_sail_tx:ai:0",
+     281,
+     -477
+    ],
+    [
+     8.1,
+     16.3,
+     0.19,
+     "m_chevrolet_sail_tx:ai:0",
+     290,
+     -474
+    ]
+   ],
+   "golpe": 0,
+   "ms": 3475.200000004377,
+   "n": 12707,
+   "pico": 149
+  },
+  "total": {
+   "s": 211.68333333333334,
+   "m": 6927.386657714844,
+   "kmh": 117.81084308845021
+  }
+ }
+}
