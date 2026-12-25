@@ -144,6 +144,7 @@ for (const [name, speed, opts] of [['jump', 0, { rate: 1.35 }], ['jump', 8.5, { 
 function walkOn(groundFn, { plan, turn = () => 0, x0 = -2, ik = true }) {
   const u = g.userData;
   u.act = null; u.aw = 0; u.ik = null;
+  u.phase = 0; // cada recorrido empieza en la misma fase del paso: así con y sin pisada se comparan iguales
   g.position.set(x0, groundFn(x0, 0), 0); g.rotation.set(0, 0, 0);
   let heading = 0, speed = 0, t = 0, gy = g.position.y;
   let nan = 0, maxJump = 0, jumpAt = '', sink = 9, sinkAt = '', hipJump = 0, lastHip = null;
