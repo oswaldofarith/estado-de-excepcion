@@ -1,72 +1,29 @@
-name: Historial de misiones (prueba)
-
-# El historial de misiones y repetir una completada: todas las pruebas rápidas en Node y luego Chromium sin pantalla
-# (computadora y teléfono), más las misiones de siempre. Las capturas quedan en las ramas «capturas-historial-<parte>».
+name: Historial en la página publicada (prueba)
 on:
-  workflow_dispatch:
   push:
-    branches: [historial-misiones]
-    paths-ignore: ['pipeline/raw/**']
-
+    branches: [historial-publicado]
 permissions:
   contents: write
-
-concurrency:
-  group: historial-check-${{ github.ref_name }}
-  cancel-in-progress: true
-
 jobs:
-  node: # todas las pruebas rápidas del juego, de cuatro en cuatro
+  publicado:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: |
-          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
-          # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
-          [ ! -e /tmp/mal ] && exit 0
-          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
-          cd /tmp/main
-          while read f; do
-            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
-          done < /tmp/mal
-          [ ! -e /tmp/rota ]
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc, tel, inicios, misiones, cafivas-pc]
+        parte: [pc, tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Pruebas rápidas (Node)
-        run: |
-          for f in historial missions phone; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { cat /tmp/$f.txt; exit 1; }; tail -1 /tmp/$f.txt; done
-      - run: npm run build
-      - name: Chromium para las capturas
-        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - name: En el navegador (${{ matrix.parte }})
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node pipeline/shots-historial.mjs capturas ${{ matrix.parte }}
         env:
-          PARTE: ${{ matrix.parte }}
-        run: |
-          npx vite preview --port 4173 --strictPort &
-          sleep 3
-          if [ "$PARTE" = misiones ]; then node pipeline/shots-missions.mjs capturas; elif [ "$PARTE" = cafivas-pc ]; then node pipeline/shots-cafivas.mjs capturas pc; else node pipeline/shots-historial.mjs capturas "$PARTE"; fi
-      - name: Guardar capturas en la rama capturas-historial-<parte>
-        if: always()
+          BASE: https://oswaldofarith.github.io/estado-de-excepcion/
+      - if: always()
         env:
-          CAP: capturas-historial-${{ matrix.parte }}
+          CAP: capturas-historial-publicado-${{ matrix.parte }}
         run: |
           ls capturas/*.png > /dev/null 2>&1 || exit 0
           cd capturas
@@ -74,5 +31,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git commit -qm "capturas de la página publicada"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
