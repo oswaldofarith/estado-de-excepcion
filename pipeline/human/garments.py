@@ -101,7 +101,7 @@ def jean_cuff(V2, idx, w, body, Pk, s_, hem_y, PAL, hexrgb):
     return (V, T, Cc, Kc) + skin_from(V, V2[leg], idx[leg], w[leg])
 
 
-def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb):
+def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb, occ=None):
     """cuello de la camisa: una tira parada alrededor del cuello, abierta adelante, que tapa el borde
     entre la piel y la camisa (que en la malla sigue los triángulos)"""
     Jn = Pk[IDX['neck']]
@@ -141,6 +141,34 @@ def shirt_collar(V2, idx, w, body, wneck, Pk, PAL, hexrgb):
             i, j = a + r * m_, a + 1 + r * m_
             T += [[i, j, j + m_], [i, j + m_, i + m_]]
     T = np.array(T)
+    # las puntas del cuello, como en la hoja: desde cada extremo de la tira bajan hacia afuera, echadas sobre la
+    # chaqueta (tapan el borde de la camisa y el final de la tira, que se veían como picos)
+    occ = V2[body] if occ is None else np.concatenate([V2[body], occ])
+    nT = len(Vc); VL = []; TL = []
+    for jend in (0, m_ - 1):
+        A = rows[2][idxs[jend]]; sg = np.sign(A[2])
+        O = A + np.array([0, -0.004, sg * 0.042]); Cp = A + np.array([0, -0.088, sg * 0.03])
+        nS = 7; pts = []; ij = {}
+        for a in range(nS + 1):
+            for b in range(nS + 1 - a):
+                ij[a, b] = len(pts); pts.append(A + (O - A) * a / nS + (Cp - A) * b / nS)
+        pts = np.array(pts)
+        # se apoya sobre lo que tenga delante (cuerpo o chaqueta)
+        for i, p in enumerate(pts):
+            dd = np.hypot(occ[:, 1] - p[1], occ[:, 2] - p[2]); m = dd < 0.014
+            pts[i, 0] = (occ[m, 0].max() if m.any() else p[0]) + 0.008
+        for _ in range(6):  # sin abolladuras
+            sm = pts[:, 0].copy()
+            for (a, b), i in ij.items():
+                nb = [ij[q] for q in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1), (a + 1, b - 1), (a - 1, b + 1)) if q in ij]
+                sm[i] = max(pts[i, 0], np.mean(pts[nb, 0]))
+            pts[:, 0] = sm
+        tl = []
+        for (a, b), i in ij.items():
+            if (a + 1, b) in ij and (a, b + 1) in ij: tl.append([i, ij[a + 1, b], ij[a, b + 1]])
+            if (a + 1, b) in ij and (a + 1, b - 1) in ij and b > 0: tl.append([i, ij[a + 1, b - 1], ij[a + 1, b]])
+        TL.append(np.array(tl) + nT + sum(len(x) for x in VL)); VL.append(pts)
+    Vc = np.concatenate([Vc] + VL); T = np.concatenate([T] + TL)
     Cc = np.tile(hexrgb(PAL['shirt'][0]), (len(Vc), 1)); Kc = np.full(len(Vc), PAL['shirt'][1], float)
     I, W = skin_from(Vc, V2[body], idx[body], w[body])
     return (Vc, T, Cc, Kc, I, W)

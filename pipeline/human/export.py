@@ -36,7 +36,7 @@ def decimate_closed(o, red=0.7, min_tris=300):
     nV = len(V)
     for pid in np.unique(pt):
         Tp = T[pt == pid]
-        if len(Tp) < min_tris or len(boundary_edges(Tp)): continue
+        if len(Tp) < min_tris or len(boundary_edges(Tp)) or pid in o.get('tex_parts', ()): continue
         used = np.unique(Tp); rm = -np.ones(nV, int); rm[used] = np.arange(len(used))
         V2, T2 = fs.simplify(V[used], rm[Tp], target_reduction=red)
         _, nn = cKDTree(V[used]).query(V2)
@@ -82,7 +82,7 @@ def main():
     Va = pj['Va'].copy(); Va[:, 1] -= bot; Va *= s
     pfit = fit_uv(Va, pj['uv'])
     # la cabeza con textura: UV en la textura de la cabeza; el resto -1 (sin textura)
-    UV = o['UV']; head = (o['P'] == 1)
+    UV = o['UV']; head = np.isin(o['P'], o['tex_parts'])   # la cabeza y los ojos: textura de la hoja del rostro
     uvq = np.full((len(V), 2), 65535, np.uint16)
     uvq[head] = np.round(np.clip(UV[head], 0, 1) * 65534).astype(np.uint16)
     # tela: la cabeza la pinta su textura (sin el ruido de pelo y barba encima, que haría bandas en el borde)

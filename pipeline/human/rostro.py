@@ -1,0 +1,167 @@
+"""La cabeza pintada con la hoja del rostro: cada texel de la textura de la cabeza (UV de MakeHuman) toma el color
+de la vista de frente, de lado o de espalda de la hoja del rostro, según cuánto la mira de frente y si la ve sin
+nada delante. La hoja del rostro dibuja la cabeza unas seis veces más grande que la hoja del cuerpo, así que la
+cara sale nítida; y como toda la cabeza sale de una sola textura, no queda borde entre la piel y el pelo.
+
+La malla y la hoja se calzan con una escala y un desplazamiento medidos sobre la malla final (ojos, nariz,
+coronilla): K píxeles por metro, la altura de los ojos y el centro de cada vista.
+
+Uso desde assemble.py: pintar(Vh, Th, UVh, tex) → la textura (H, W, 3) con la cabeza pintada; donde ninguna
+vista ve el punto (bajo la mandíbula, la coronilla de arriba) queda la textura de antes.
+"""
+import os, numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+from perfil import mascara
+from render import vnormals
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REF = os.path.join(HERE, 'ref', 'hoja-rostro.jpg')
+# medido sobre la malla final (assemble) y la hoja del rostro a tamaño real (2576 de ancho)
+K = 1747.0                 # píxeles de la hoja por metro
+EYE_Y, EYE_V = 1.797, 652  # altura de los ojos en la malla y fila de los ojos en la hoja
+VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde mira
+    'front': dict(U0=400.0, axis=2, su=-1.0, ref=0.0, dirn=(1.0, 0, 0)),
+    'side': dict(U0=1785.0, axis=0, su=1.0, ref=0.161, dirn=(0, 0, 1.0)),
+    'sideL': dict(U0=1785.0, axis=0, su=1.0, ref=0.161, dirn=(0, 0, -1.0)),
+    'back': dict(U0=2185.0, axis=2, su=1.0, ref=0.0, dirn=(-1.0, 0, 0)),
+}
+
+
+# la oreja de la malla está unos 2,6 cm más adelante y es un poco más chica que la de la hoja: en las vistas de
+# lado, alrededor de la oreja se toma la oreja de la hoja (centro y tamaño, en píxeles de la hoja)
+EAR_WARP = False   # la oreja ya se movió en assemble
+EAR_MESH = (1591.0, 696.0, 62.0, 128.0)
+EAR_HOJA = (1545.0, 690.0, 75.0, 135.0)
+
+
+def uvmap(P, vw, warp=True):
+    u = vw['U0'] + vw['su'] * (P[:, vw['axis']] - vw['ref']) * K
+    v = EYE_V + (EYE_Y - P[:, 1]) * K
+    if warp and EAR_WARP and vw['axis'] == 0:
+        cu, cv, wu, hv = EAR_MESH; hu, hvv, hw, hh = EAR_HOJA
+        r = np.hypot((u - cu) / (wu * 0.5), (v - cv) / (hv * 0.5))
+        t = 1 - np.clip((r - 1.1) / 0.9, 0, 1); t = t * t * (3 - 2 * t)
+        u = u + t * (hu + (u - cu) * hw / wu - u)
+        v = v + t * (hvv + (v - cv) * hh / hv - v)
+    return u, v
+
+
+def raster(T, UVp, W, H):
+    """por texel: el triángulo que lo cubre y sus coordenadas baricéntricas (-1 donde no hay)"""
+    tri = np.full((H, W), -1); bc = np.zeros((H, W, 3))
+    for i, t in enumerate(T):
+        p = UVp[t]
+        x0, y0 = np.floor(p.min(0) - 1).astype(int); x1, y1 = np.ceil(p.max(0) + 1).astype(int)
+        x0 = max(x0, 0); y0 = max(y0, 0); x1 = min(x1, W - 1); y1 = min(y1, H - 1)
+        if x1 < x0 or y1 < y0: continue
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        den = (p[1, 1] - p[2, 1]) * (p[0, 0] - p[2, 0]) + (p[2, 0] - p[1, 0]) * (p[0, 1] - p[2, 1])
+        if abs(den) < 1e-12: continue
+        w0 = ((p[1, 1] - p[2, 1]) * (xs - p[2, 0]) + (p[2, 0] - p[1, 0]) * (ys - p[2, 1])) / den
+        w1 = ((p[2, 1] - p[0, 1]) * (xs - p[2, 0]) + (p[0, 0] - p[2, 0]) * (ys - p[2, 1])) / den
+        w2 = 1 - w0 - w1
+        e = -0.02
+        m = (w0 >= e) & (w1 >= e) & (w2 >= e)
+        sub = tri[y0:y1 + 1, x0:x1 + 1]; sb = bc[y0:y1 + 1, x0:x1 + 1]
+        m &= sub < 0
+        sub[m] = i; sb[m] = np.stack([w0[m], w1[m], w2[m]], 1)
+    return tri, bc
+
+
+def zbuf(Vv, T, vw, shape, sc=0.5):
+    """profundidad más cercana a la vista, en la rejilla de la hoja a media resolución"""
+    u, v = uvmap(Vv, vw, warp=False)
+    d = Vv @ np.asarray(vw['dirn'])
+    H, W = int(shape[0] * sc), int(shape[1] * sc)
+    zb = np.full((H, W), -1e9); us, vs = u * sc, v * sc
+    for t in T:
+        p = np.stack([us[t], vs[t]], 1)
+        x0, y0 = np.floor(p.min(0)).astype(int); x1, y1 = np.ceil(p.max(0)).astype(int)
+        x0 = max(x0, 0); y0 = max(y0, 0); x1 = min(x1, W - 1); y1 = min(y1, H - 1)
+        if x1 < x0 or y1 < y0: continue
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        den = (p[1, 1] - p[2, 1]) * (p[0, 0] - p[2, 0]) + (p[2, 0] - p[1, 0]) * (p[0, 1] - p[2, 1])
+        if abs(den) < 1e-12: continue
+        w0 = ((p[1, 1] - p[2, 1]) * (xs - p[2, 0]) + (p[2, 0] - p[1, 0]) * (ys - p[2, 1])) / den
+        w1 = ((p[2, 1] - p[0, 1]) * (xs - p[2, 0]) + (p[0, 0] - p[2, 0]) * (ys - p[2, 1])) / den
+        w2 = 1 - w0 - w1
+        m = (w0 >= -0.01) & (w1 >= -0.01) & (w2 >= -0.01)
+        dz = w0 * d[t[0]] + w1 * d[t[1]] + w2 * d[t[2]]
+        sub = zb[y0:y1 + 1, x0:x1 + 1]; sub[m] = np.maximum(sub[m], dz[m])
+    return zb
+
+
+def bilinear(img, u, v):
+    H, W = img.shape[:2]
+    u = np.clip(u - 0.5, 0, W - 1.001); v = np.clip(v - 0.5, 0, H - 1.001)
+    x0 = u.astype(int); y0 = v.astype(int); fx = (u - x0)[:, None]; fy = (v - y0)[:, None]
+    return (img[y0, x0] * (1 - fx) * (1 - fy) + img[y0, x0 + 1] * fx * (1 - fy) +
+            img[y0 + 1, x0] * (1 - fx) * fy + img[y0 + 1, x0 + 1] * fx * fy)
+
+
+def hoja():
+    ref = np.asarray(Image.open(REF).convert('RGB')).astype(float) / 255
+    mask = mascara(REF)
+    dist, (iy, ix) = nd.distance_transform_edt(~nd.binary_erosion(mask, iterations=2), return_indices=True)
+    img = ref[iy, ix]   # fuera de la figura, el color del borde más cercano (sin halo del fondo claro)
+    # un poco menos de la luz de estudio (el juego pone la suya)
+    lum = img.mean(2); m = mask.astype(float)
+    bl = nd.gaussian_filter(lum * m, 60) / np.maximum(nd.gaussian_filter(m, 60), 1e-3)
+    g = np.nan_to_num((bl / np.median(bl[mask])) ** 0.25, nan=1.0, posinf=1.0); g = np.where(g > 0.05, g, 1.0)
+    return np.clip(img / g[:, :, None], 0, 1), dist
+
+
+DEBUG = False
+
+
+def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=4.0):
+    """Vh, Th, UVh: la parte de la cabeza (posición final, triángulos, UV en 0..1 de la caja de la cabeza)"""
+    H, W = tex.shape[:2]
+    img, dist = hoja()
+    UVp = np.stack([UVh[:, 0] * W, (1 - UVh[:, 1]) * H], 1)
+    tri, bc = raster(Th, UVp, W, H)
+    has = tri >= 0
+    ti = tri[has]; b = bc[has]
+    P = np.einsum('nk,nkd->nd', b, Vh[Th[ti]])
+    Nv = vnormals(Vh, Th)
+    N = np.einsum('nk,nkd->nd', b, Nv[Th[ti]]); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    if Vocc is None: Vocc, Tocc = Vh, Th
+    acc = np.zeros((len(P), 3)); wsum = np.zeros(len(P)); dbg = {}
+    for name, vw in VIEWS.items():
+        zb = zbuf(Vocc, Tocc, vw, img.shape)
+        u, v = uvmap(P, vw)
+        u0, v0 = uvmap(P, vw, warp=False)   # visibilidad con la geometría tal cual (la oreja tapa lo de detrás)
+        d = P @ np.asarray(vw['dirn'])
+        ui = np.clip((u0 * 0.5).astype(int), 0, zb.shape[1] - 1); vi = np.clip((v0 * 0.5).astype(int), 0, zb.shape[0] - 1)
+        vis = d >= zb[vi, ui] - 0.004
+        ins = dist[np.clip(v.astype(int), 0, img.shape[0] - 1), np.clip(u.astype(int), 0, img.shape[1] - 1)] < 25
+        f = np.clip(N @ np.asarray(vw['dirn']), 0, 1)
+        w = (f + 0.02) ** sharp * vis * ins * (f > 0.05)
+        acc += bilinear(img, u, v) * w[:, None]; wsum += w; dbg[name] = w
+    col = acc / np.maximum(wsum, 1e-12)[:, None]
+    a = np.clip(wsum / 0.02, 0, 1)
+    # lo que ninguna vista ve (detrás de la oreja, bajo la mandíbula, arriba de la coronilla) toma el color del
+    # texel visto más cercano, suavizado: así no aparece la textura dibujada de antes con otro tono
+    full = np.zeros((H, W, 3)); full[has] = col
+    seen = np.zeros((H, W), bool); seen[has] = a > 0.5
+    _, (iy, ix) = nd.distance_transform_edt(~seen, return_indices=True)
+    near = full[iy, ix]
+    near = np.stack([nd.gaussian_filter(near[:, :, c], 3) for c in range(3)], 2)[has]
+    out = tex.copy()
+    out[has] = near * (1 - a[:, None]) + col * a[:, None]
+    # extender el color unos texeles fuera de cada isla (filtrado y mipmaps), como bake()
+    fill = has.copy()
+    for _ in range(6):
+        acc2 = np.zeros_like(out); cnt = np.zeros((H, W))
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh = np.roll(np.roll(fill, dy, 0), dx, 1); si = np.roll(np.roll(out, dy, 0), dx, 1)
+            acc2 += si * sh[..., None]; cnt += sh
+        new = ~fill & (cnt > 0)
+        out[new] = acc2[new] / cnt[new][:, None]; fill |= new
+    out[-8:, -8:] = 1.0
+    if DEBUG:
+        D = np.zeros((H, W, 3)); tot = np.maximum(wsum, 1e-12)
+        D[has] = np.stack([(dbg['side'] + dbg['sideL']) / tot, a, dbg['back'] / tot], 1)
+        return D
+    return out

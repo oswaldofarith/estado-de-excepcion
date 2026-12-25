@@ -185,6 +185,12 @@ const CLOTH_APPLY = /* glsl */ `
   } else {
     // piel: apenas más rosada en mejillas y nudillos, sin manchas
     m += (hN(p * 6.0) - 0.5) * 0.05;
+    // cuello: sombra bajo la barba y a los costados, como el cuello dibujado en la hoja del rostro
+    if (vHUv.x < 0.0 && p.y > 1.46 && abs(p.z) < 0.11) {
+      float nk = smoothstep(1.46, 1.52, p.y);
+      m *= 1.0 - nk * (0.3 * smoothstep(1.57, 1.635, p.y) + 0.16 * smoothstep(0.03, 0.075, abs(p.z)));
+      m *= 1.0 - nk * 0.08 * smoothstep(0.0015, 0.0, abs(abs(p.z) - 0.028 + 0.12 * (p.y - 1.55))) * smoothstep(1.5, 1.56, p.y);
+    }
   }
   // el arte de la hoja manda donde se proyecta: trae su propio cuero, costuras, estampado y gastado
   float sa = vPw.w * sheetOn;
@@ -197,9 +203,9 @@ const CLOTH_APPLY = /* glsl */ `
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * sc, sa);
   }
   diffuseColor.rgb *= m;
-  // manos y demás piel sin proyectar: van por el mismo camino que la hoja (su color de piel de la hoja, con la luz
+  // la cabeza y los ojos (textura de la hoja del rostro), las manos y demás piel sin proyectar: van por el mismo camino que la hoja (su color de piel de la hoja, con la luz
   // suave y sin el oscurecido del mapeo de tonos); si no, quedaban naranjas junto a la cara
-  if (sheetOn > 0.5 && vCloth < 0.5 && vHUv.x < 0.0) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
+  if (sheetOn > 0.5 && (vCloth < 0.5 || vHUv.x >= 0.0)) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
 }
 `;
 // brillo de borde: el cuero y el oro reflejan algo de luz al mirarlos de canto
@@ -248,7 +254,7 @@ matHero.onBeforeCompile = (sh) => {
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-9';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-10';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
@@ -481,7 +487,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // algo cerrados y en la pelea hacen puño
   for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
   u.fist = (u.fist || 0) + ((fl && fl.c ? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
-  const fa = 0.14 + 1.15 * u.fist, ta = 0.08 + 0.5 * u.fist;
+  const fa = 0.06 + 0.95 * u.fist, ta = 0.08 + 0.5 * u.fist; // (la malla ya trae los dedos algo doblados)
   bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);
   bn[B.thumbL].quaternion.setFromAxisAngle(_ax, -ta); bn[B.thumbR].quaternion.setFromAxisAngle(_ax, ta);
 

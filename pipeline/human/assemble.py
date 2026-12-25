@@ -553,6 +553,26 @@ def assemble(cache='/tmp/mh'):
     from proyecta import CROWN_Y, CROWN_K
     hm = (V2[:, 1] > CROWN_Y) & (np.abs(V2[:, 2]) < 0.16) & (V2[:, 0] > -0.16) & ~is_arm
     V2[hm, 1] = CROWN_Y + (V2[hm, 1] - CROWN_Y) * CROWN_K
+    # orejas como en la hoja del rostro: unos 2,6 cm más atrás y un poco más grandes (el costado de la cabeza es
+    # casi plano ahí, así que la piel de alrededor solo se desliza)
+    EC = np.array([0.050, 1.772]); EH = np.array([0.0177, 0.0366])
+    r = np.hypot((V2[:, 0] - EC[0]) / EH[0], (V2[:, 1] - EC[1]) / EH[1])
+    we = (1 - smoothstep(1.1, 2.4, r)) * (np.abs(V2[:, 2]) > 0.05) * ~is_arm
+    sc = np.array([1.2, 1.06])
+    tgt = EC + np.array([-0.026, -0.003]) + (V2[:, :2] - EC) * sc
+    V2[:, :2] += we[:, None] * (tgt - V2[:, :2])
+    # dedos más juntos y algo doblados hacia la palma, como en la hoja (MakeHuman los trae abiertos en abanico)
+    for s_, inward in (('L', 1.0), ('R', -1.0)):
+        Fk = Pk[IDX['fing' + s_]]
+        wf = (np.isin(idx, [IDX['fing' + s_]]) * w).sum(1)
+        L = 0.09; dd = np.clip(Fk[1] - V2[:, 1], 0, L); fm = (wf > 0.01) & (dd > 0)
+        xc = Fk[0] + 0.006
+        V2[fm, 0] = xc + (V2[fm, 0] - xc) * (1 - 0.42 * wf[fm] * dd[fm] / L)
+        th = 0.5 * wf[fm]; R = L / np.maximum(th, 1e-6)
+        e = (V2[fm, 2] - Fk[2]) * inward
+        phi = dd[fm] / R
+        d2 = (R - e) * np.sin(phi); e2 = R - (R - e) * np.cos(phi)
+        V2[fm, 1] = Fk[1] - d2; V2[fm, 2] = Fk[2] + e2 * inward
     # ---------- todo junto ----------
     jparts, ybot = shell_jacket(d, Pk, WAIST, n)
     ju = np.zeros(n, bool); ju[shell_jacket.used] = True; ju &= (V[:, 1] > WAIST - 0.04)
@@ -591,7 +611,7 @@ def assemble(cache='/tmp/mh'):
     parts.append((V2, Tbody[~hm], C, K, idx, w))
     parts.append(head_part)
     parts.append(panel)
-    parts.append(shirt_collar(V2, idx, w, inb, d['w_neck'] + d['w_head'], Pk, PAL, hexrgb))
+    parts.append(shirt_collar(V2, idx, w, inb, d['w_neck'] + d['w_head'], Pk, PAL, hexrgb, occ=np.concatenate([jp[0] for jp in jparts])))
     parts.extend(belt_ring(V2, idx, w, inb, is_arm, WAIST, PAL, hexrgb))
     for s_ in 'LR': parts.append(jean_cuff(V2, idx, w, inb, Pk, s_, ANK + 0.045, PAL, hexrgb))
     armb = [IDX[k] for k in ('armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'fingL', 'fingR', 'thumbL', 'thumbR')]
@@ -600,6 +620,7 @@ def assemble(cache='/tmp/mh'):
     def rigid(bone):
         return lambda m: (np.tile([IDX[bone], 0, 0, 0], (m, 1)), np.tile([1.0, 0, 0, 0], (m, 1)))
     # ojos: esferas en lugar de las de MakeHuman, con iris y pupila
+    eye_parts = []
     for s_ in 'lr':
         fv = np.unique([i for f, g in zip(b.F, b.G) if g == 'helper-%s-eye' % s_ for i in f])
         c = V[fv].mean(0); r = np.linalg.norm(V[fv] - c, axis=1).mean() * 0.98 * 1.1
@@ -610,7 +631,11 @@ def assemble(cache='/tmp/mh'):
         Ce = np.tile(hexrgb(PAL['white'][0]), (len(Ve), 1))
         Ce[dd > 0.80] = hexrgb(PAL['iris'][0]); Ce[dd > 0.95] = hexrgb('#050505')
         ii, ww = rigid('head')(len(Ve))
-        parts.append((Ve, Te, Ce, np.full(len(Ve), PAL['white'][1]), ii, ww))
+        # el ojo toma la hoja del rostro: un cuadrito propio en un rincón libre de la textura de la cabeza
+        u0 = 0.01 if s_ == 'l' else 0.13
+        uve = np.stack([u0 + 0.1 * (0.5 - (Ve[:, 2] - c[2]) / (2 * r)), 0.92 + 0.07 * (0.5 + (Ve[:, 1] - c[1]) / (2 * r))], 1)
+        eye_parts.append((len(parts), Ve, Te, uve))
+        parts.append((Ve, Te, Ce, np.full(len(Ve), PAL['white'][1]), ii, ww, uve))
     for s_ in 'LR':
         parts.extend(shoe(Pk, s_, SOLE_Y))
     # cadena de oro: del cuello hacia el esternón, sobre la camisa
@@ -630,6 +655,13 @@ def assemble(cache='/tmp/mh'):
         Vc, Tc = tube(q, rr_, 5)
         ii, ww = rigid('chest')(len(Vc))
         parts.append((Vc, Tc, np.tile(hexrgb(PAL['gold'][0]), (len(Vc), 1)), np.full(len(Vc), PAL['gold'][1]), ii, ww))
+    # la cabeza y los ojos pintados con la hoja del rostro (encima de la textura dibujada)
+    import rostro
+    Vr = [head_part[0]] + [e[1] for e in eye_parts]; Tr = [head_part[1]] + [e[2] for e in eye_parts]
+    Ur = [head_part[6]] + [e[3] for e in eye_parts]
+    offs = np.cumsum([0] + [len(x) for x in Vr]); Tr = [t + o_ for t, o_ in zip(Tr, offs)]
+    tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex)
+    tex_parts = [1] + [e[0] for e in eye_parts]
     # unir y quitar vértices sin usar
     VV = []; TT = []; CC = []; KK = []; II = []; WW = []; o = 0
     UU = []; PP = []
@@ -640,5 +672,5 @@ def assemble(cache='/tmp/mh'):
         VV.append(Vp[used]); TT.append(rm[Tp]); CC.append(Cp[used]); KK.append(Kp[used]); II.append(Ip[used]); WW.append(Wp[used]); UU.append(UVp[used]); PP.append(np.full(len(used), pi_))
         o += len(used)
     out = dict(V=np.concatenate(VV), T=np.concatenate(TT), C=np.concatenate(CC), K=np.concatenate(KK),
-               I=np.concatenate(II), W=np.concatenate(WW), UV=np.concatenate(UU), P=np.concatenate(PP), tex=tex, d=d)
+               I=np.concatenate(II), W=np.concatenate(WW), UV=np.concatenate(UU), P=np.concatenate(PP), tex=tex, d=d, tex_parts=tex_parts)
     return out

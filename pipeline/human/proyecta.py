@@ -130,6 +130,8 @@ def proyectar(o, sharp=3.0):
     # que deja ver la camisa abierta sí toma la hoja (vello y cadena dibujados)
     gold_band = (K == 8) & (arms > 0.3)           # reloj y pulsera
     hand = ((K == 0) & ~head & ((arms > 0.3) | (legs > 0.3))) | neck | shirt_collar | gold_band
+    # la suela: caucho oscuro parejo (la de la hoja no calza al milímetro con la de la malla y salía a manchas)
+    hand |= (K == 5) & (legs > 0.3) & (V0[:, 1] < V0[:, 1].min() + 0.034)
     collar = (K == 1) & (V0[:, 1] > 1.52)
     dirs = {'front': np.array([1., 0, 0]), 'back': np.array([-1., 0, 0]), 'side': np.array([0, 0, 1.]), 'sideL': np.array([0, 0, -1.])}
     UV = {}; W = {}; A_ = {}; Hh, Ww = mask.shape
@@ -177,6 +179,8 @@ def proyectar(o, sharp=3.0):
     # en la cabeza, lo que mira arriba o abajo (coronilla, bajo la mandíbula) no lo ve ninguna vista: queda la
     # textura propia de la cabeza
     a *= np.where(head, 1 - np.clip((-N[:, 1] - 0.6) / 0.3, 0, 1), 1)
+    # la cabeza y los ojos ya traen la hoja del rostro en su propia textura (rostro.py), más nítida
+    if 'tex_parts' in o: a *= ~np.isin(o['P'], o['tex_parts'])
     # color de piel de la hoja (para las manos, que no se proyectan): la piel del frente
     fu = UV['front']; vc = np.clip(fu[:, 1].astype(int), 0, Hh - 1); uc = np.clip(fu[:, 0].astype(int), 0, Ww - 1)
     px = ref[vc, uc]; hs = head & skin_px(px) & (W['front'] > 0.3)
