@@ -172,7 +172,7 @@ def proyectar(o, sharp=3.0):
     a = np.clip(sum(A_.values()) / 0.002, 0, 1)
     # en la cabeza, lo que mira arriba o abajo (coronilla, bajo la mandíbula) no lo ve ninguna vista: queda la
     # textura propia de la cabeza
-    a *= np.where(head, 1 - np.clip((np.abs(N[:, 1]) - 0.6) / 0.3, 0, 1), 1)
+    a *= np.where(head, 1 - np.clip((-N[:, 1] - 0.6) / 0.3, 0, 1), 1)
     # color de piel de la hoja (para las manos, que no se proyectan): la piel del frente
     fu = UV['front']; vc = np.clip(fu[:, 1].astype(int), 0, Hh - 1); uc = np.clip(fu[:, 0].astype(int), 0, Ww - 1)
     px = ref[vc, uc]; hs = head & skin_px(px) & (W['front'] > 0.3)

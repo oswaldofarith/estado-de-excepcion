@@ -193,7 +193,8 @@ async function hojaVistas(page, size) {
         const ax = fwd.clone().applyQuaternion(inv).normalize();
         b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ax, a - now));
       };
-      rot('armL', 'foreL', 0.36); rot('armR', 'foreR', -0.36); rot('thighL', 'shinL', 0.085); rot('thighR', 'shinR', -0.085);
+      rot('armL', 'foreL', 0.36); rot('armR', 'foreR', -0.36); rot('foreL', 'handL', 0.33); rot('foreR', 'handR', -0.33);
+      rot('thighL', 'shinL', 0.085); rot('thighR', 'shinR', -0.085);
       p.mesh.updateMatrixWorld(true);
       const c = g.renderer.domElement;
       const cam = g.camera.clone();
