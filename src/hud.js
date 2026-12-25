@@ -68,7 +68,7 @@ export class HUD {
     if (this.keysHidden) { this.keysEl.innerHTML = ''; return; }
     this.keysEl.classList.remove('mini');
     const common = row('<kbd>C</kbd>', 'zoom') + row('<kbd>T</kbd>', 'adelantar una hora') + row('<kbd>M</kbd>', 'mapa') +
-      row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>P</kbd>', 'teléfono: mensajes y misiones') + row('<kbd>O</kbd>', 'opciones') + row('<kbd>K</kbd>', 'ocultar esta ayuda') + row('<kbd>F1</kbd>', 'todos los controles y atajos');
+      row('<kbd>N</kbd>', muted ? 'activar el sonido' : 'silenciar') + row('<kbd>P</kbd>', 'teléfono: mensajes y misiones') + row('<kbd>Tab</kbd>', 'historial de misiones') + row('<kbd>O</kbd>', 'opciones') + row('<kbd>K</kbd>', 'ocultar esta ayuda') + row('<kbd>F1</kbd>', 'todos los controles y atajos');
     this.keysEl.innerHTML = player.vehicle
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +

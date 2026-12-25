@@ -45,7 +45,7 @@ export class MetroRide {
       // otro panel abierto encima (opciones, teléfono, escena de diálogo, controles, créditos, administración,
       // pantalla de viaje, gasolinera): la B no abre la Metrovía ni la Aerovía por debajo
       const shown = (id) => { const el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); };
-      if (['opts', 'phone', 'talk', 'ctrls', 'info', 'admin', 'travel', 'shop'].some(shown)) return;
+      if (['opts', 'phone', 'talk', 'ctrls', 'info', 'admin', 'hist', 'travel', 'shop'].some(shown)) return;
       if (!this.isOpen) { if (e.code === 'KeyB' && !e.repeat) { e.preventDefault(); this.action(); } return; }
       e.preventDefault();
       e.stopImmediatePropagation();

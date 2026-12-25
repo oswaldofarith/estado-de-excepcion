@@ -48,6 +48,8 @@ jobs:
         run: if [ -f pipeline/smoke-missions.mjs ]; then node pipeline/smoke-missions.mjs; fi
       - name: Prueba rápida del teléfono
         run: if [ -f pipeline/smoke-phone.mjs ]; then node pipeline/smoke-phone.mjs; fi
+      - name: Prueba rápida del historial de misiones
+        run: if [ -f pipeline/smoke-historial.mjs ]; then node pipeline/smoke-historial.mjs; fi
       - name: Prueba rápida de la ruta al destino
         run: if [ -f pipeline/smoke-ruta.mjs ]; then node pipeline/build-routes.mjs && node pipeline/smoke-ruta.mjs; fi
       - run: npm run build
