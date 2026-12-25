@@ -1,0 +1,66 @@
+{
+ "parte": "dedos",
+ "pruebas": [
+  {
+   "n": "joystick arriba: acelera",
+   "ok": true,
+   "extra": "31 km/h"
+  },
+  {
+   "n": "joystick a la derecha: dobla a la derecha",
+   "ok": true,
+   "extra": "19°"
+  },
+  {
+   "n": "botón: vuelve al manejo de hoy",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "botón: otra vez Rapier",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "botón: cámara de arriba",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "botón: otro lugar",
+   "ok": true,
+   "extra": "altura 1.4"
+  },
+  {
+   "n": "los botones se ven y se pueden tocar",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "panel en 844×390 no pisa otros botones",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "panel en 360×640 no pisa otros botones",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "panel en 1280×800 no pisa otros botones",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "no se escribió la partida",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "errores": []
+}
