@@ -1,0 +1,141 @@
+name: Manejo con Rapier (prueba)
+
+# El manejo con Rapier de lo que conduce el jugador (manejo.js): la física en Node, las pruebas rápidas de siempre, cada
+# clase de vehículo y recorridos con tráfico en Chromium, y las pruebas de misiones, trabajos, partida guardada y viajes que
+# ya tenía el juego. Lo que falla se repite con main para saber si ya fallaba. No publica nada: las capturas quedan en
+# ramas «capturas-manejo-…» y la versión de prueba en «capturas-manejo-pagina».
+on:
+  workflow_dispatch:
+  push:
+    branches: [manejo-rapier]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manejo-check
+  cancel-in-progress: true
+
+jobs:
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Física de los vehículos (Node)
+        if: matrix.k == 0
+        run: node pipeline/prueba-rapier.mjs
+      - name: Las pruebas rápidas del juego, comparadas con main
+        run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            # hay pruebas con azar: seis veces en cada lado, a la vez
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 300 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+          t() { for f in $1/assets/*.js; do echo "$(basename $f) $(stat -c %s $f) gzip $(gzip -9c $f | wc -c)"; done; }
+          echo "== main"; t /tmp/main/dist; echo "== rama"; t dist
+      - name: Versión de prueba
+        run: |
+          cp -r dist /tmp/pagina
+          node pipeline/pagina-prueba.mjs /tmp/pagina manejo "Estado de Excepción: prueba de manejo" "Versión privada de prueba del juego Estado de Excepción, con un manejo nuevo de carros, buses y motos. Guarda su propia partida, aparte de la del juego."
+          node pipeline/pack-claude.mjs /tmp/pagina
+          du -sh /tmp/pagina; find /tmp/pagina -type f | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
+      - name: Guardar la versión de prueba en su rama (sin publicarla)
+        run: |
+          cd /tmp/pagina
+          git init -q -b capturas-manejo-pagina
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "versión de prueba desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-manejo-pagina
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: tipos, c: "manejo tipos" }
+          - { n: juego, c: "manejo juego" }
+          - { n: hoy, c: "manejo hoy" }
+          - { n: ruta-propio, c: "manejo ruta-propio" }
+          - { n: ruta-propio-hoy, c: "manejo ruta-propio hoy" }
+          - { n: ruta-moto, c: "manejo ruta-moto_" }
+          - { n: ruta-moto-hoy, c: "manejo ruta-moto_ hoy" }
+          - { n: ruta-bus, c: "manejo ruta-bus_p0" }
+          - { n: ruta-bus-hoy, c: "manejo ruta-bus_p0 hoy" }
+          - { n: ruta-metro, c: "manejo ruta-metro_p0" }
+          - { n: ruta-metro-hoy, c: "manejo ruta-metro_p0 hoy" }
+          - { n: misiones, c: missions, m: 1 }
+          - { n: quito, c: lugares-jj, m: 1 }
+          - { n: cafivas-pc, c: cafivas, a: pc, m: 1 }
+          - { n: cafivas-tel, c: cafivas, a: tel, m: 1 }
+          - { n: trabajos, c: jobs, m: 1 }
+          - { n: manejo-dano, c: drive, m: 1 }
+          - { n: guardar, c: save, m: 1 }
+          - { n: viaje, c: viaje, m: 1 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: servir }
+      - uses: actions/download-artifact@v4
+        if: matrix.m
+        with: { name: dist-main, path: servir-main }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        run: |
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          sleep 2
+          set -- ${{ matrix.c }}
+          if [ -z "${{ matrix.m }}" ]; then node pipeline/shots-$1.mjs capturas $2 $3; exit; fi
+          node pipeline/shots-$1.mjs capturas ${{ matrix.a }} && exit 0
+          echo "=========== lo mismo con main"
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          sleep 2
+          BASE=http://localhost:4174/ node pipeline/shots-$1.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
+          exit 1
+      - name: Guardar capturas en su rama
+        if: always()
+        env: { CAP: "capturas-manejo-${{ matrix.n }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"

@@ -1,0 +1,220 @@
+// El manejo con Rapier en el juego de verdad, en Chromium sin pantalla y en tamaño de celular (390×844, táctil).
+// Uso (con el juego en BASE): node pipeline/shots-manejo.mjs <carpeta> <tipos|ruta-<vehículo>|juego|hoy> [hoy]
+//  tipos: sube a cada clase de vehículo, acelera, dobla, frena, choca y se baja; deja una foto de cada uno.
+//  ruta-…: un piloto que usa la misma cuenta del joystick recorre calles con tráfico hasta varios destinos.
+//          Con «hoy» al final, el mismo recorrido con el manejo de antes, para comparar.
+//  juego: joystick de verdad, bajar y volver a subir, tomar un carro, arresto, sin gasolina, volcado y respaldo.
+//  hoy: con ?fisica=hoy no se baja Rapier ni cambia nada.
+// El reloj es propio (1/60 s por cuadro): sale igual aunque aquí se dibuje lento.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+
+const out = process.argv[2] || 'capturas', parte = process.argv[3] || 'tipos', hoy = process.argv[4] === 'hoy' || parte === 'hoy';
+fs.mkdirSync(out, { recursive: true });
+const base = process.env.BASE || 'http://localhost:4173/';
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+const errores = [], avisos = [], pedidos = [];
+page.on('pageerror', (e) => errores.push(String(e.stack || e)));
+page.on('console', (m) => { const t = m.text(); if (/Rapier/.test(t)) avisos.push(t); if (m.type() === 'error' && !/terrain\.bin$/.test(m.location().url || '')) errores.push(t + ' ' + (m.location().url || '')); });
+page.on('request', (r) => pedidos.push(r.url()));
+let fallas = 0;
+const res = { parte, hoy, pruebas: [], medidas: {} };
+const check = (n, ok, extra = '') => { res.pruebas.push({ n, ok, extra }); if (!ok) fallas++; console.log(`${ok ? 'ok   ' : 'FALLA'} ${n} ${extra}`); return ok; };
+await page.addInitScript(() => {
+  const raf = window.requestAnimationFrame.bind(window);
+  let cola = [];
+  window.__virt = false; window.__t = 0;
+  window.requestAnimationFrame = (f) => (window.__virt ? cola.push(f) : raf((t) => (window.__virt ? cola.push(f) : f(t))));
+  window.__tick = (ms = 1000 / 60) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
+  window.__quieto = async () => { window.__virt = true; await new Promise((r) => setTimeout(r, 300)); window.__t = performance.now(); };
+});
+await page.goto(base + '?en=53,-565&hora=10' + (hoy ? '&fisica=hoy' : ''), { waitUntil: 'load' });
+await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+await page.tap('#play');
+if (!hoy) await page.waitForFunction(() => window.__gye.manejo && window.__gye.manejo.R, null, { timeout: 60000 });
+await page.waitForTimeout(2500);
+const E = (f, a) => page.evaluate(f, a);
+const foto = async (n) => { try { await E(() => { if (window.__virt) { window.__ver = true; window.__tick(); window.__tick(); } }); await page.waitForTimeout(150); await page.screenshot({ path: `${out}/${n}`, timeout: 90000, type: 'jpeg', quality: 82 }); } catch (e) { console.log('sin captura', n, String(e).split('\n')[0]); } };
+// órdenes y reloj
+await E(() => {
+  const g = window.__gye, P = g.player;
+  window.__p = { t: 0, s: 0, b: false };
+  const R = g.look.render.bind(g.look);
+  window.__ver = true; g.look.render = (x) => { if (window.__ver) R(x); };
+  // el que maneja en la prueba va dentro de player.update: así pasa por el mismo camino que el joystick
+  const up = P.update.bind(P);
+  P.update = (dt) => {
+    const v = P.vehicle;
+    if (!v || !window.__p) return up(dt);
+    const tenia = Object.hasOwn(v, 'drive'), d = v.drive, p = window.__p;
+    v.drive = (h) => { const q = p.piloto ? p.piloto(v, h) : p; d.call(v, h, q.t, q.s, q.b); };
+    const mio = v.drive;
+    try { up(dt); } finally { if (v.drive === mio) { if (tenia) v.drive = d; else delete v.drive; } }
+  };
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  // seg segundos de juego sin dibujar; f(v, t) devuelve true para parar. Suelta el hilo a ratos para que carguen las calles
+  window.__corre = async (seg, f) => { const n = Math.round(seg * 60); let i = 0; window.__ver = false; for (; i < n; i++) { window.__tick(); if (i % 40 === 39) await espera(4); if (f && f(P.vehicle, i / 60)) break; } window.__ver = true; return i / 60; };
+  window.__sube = (v) => { if (P.vehicle) { P.vehicle.driver = null; P.vehicle.vel.x = P.vehicle.vel.z = 0; } v.driver = 'player'; P.vehicle = v; P.mesh.visible = false; };
+  window.__nuevo = (tipo, x, z, h) => { const V = g.ownCar.constructor, v = new V(g.world, tipo, x, z, h); g.traffic.addVehicle(v); return v; };
+  window.__tipo = (k) => { const T = Object.keys(g.CAR_TYPES); return T.includes(k) ? k : T.find((q) => q.startsWith(k)); };
+  window.__pon = (v, x, z, h) => { v.pos.x = x; v.pos.z = z; v.heading = h; v.vel.x = v.vel.z = 0; v.el = null; v.elQ = null; v.lift = 0; v.sync(); };
+  window.__solo = () => { const T = g.traffic, v0 = P.vehicle; T.maxCars = 0; T.maxPeds = 0; T.life.spawnAny = () => {}; for (const v of [...T.vehicles]) if (v !== v0 && v !== g.ownCar) T.removeVehicle(v); };
+  window.__sano = (v) => [v.pos.x, v.pos.z, v.y, v.vel.x, v.vel.z, v.heading].every(Number.isFinite);
+});
+const H0 = Math.atan2(-450 + 565, 24 - 53);
+
+if (parte === 'hoy') {
+  const s = await E(() => { const g = window.__gye; window.__sube(g.ownCar); return new Promise((r) => setTimeout(() => r({ R: !!g.manejo.R, v: !!g.manejo.v, propio: Object.hasOwn(g.ownCar, 'drive') }), 2500)); });
+  check('con el manejo de hoy: no cambia nada', !s.R && !s.v && !s.propio, JSON.stringify(s));
+  check('con el manejo de hoy: no se baja Rapier', !pedidos.some((u) => /rapier/i.test(u)), `${pedidos.length} pedidos`);
+} else if (parte === 'tipos') {
+  await E(() => { window.__gye.damage.off = true; return window.__quieto(); });
+  const tipos = ['propio', 'sedan', 'taxi', 'moto_', 'bus', 'bus_p0', 'metro_p0', 'rig_p0', 'camion_p0', 'cisterna', 'ambulancia', 'basura', 'mixer_0', 'pol_'];
+  for (const k of tipos) {
+    const r = await E(async ([k, h]) => {
+      const g = window.__gye, P = g.player;
+      const id = k === 'propio' ? k : window.__tipo(k);
+      if (!id) return { falta: true };
+      const v = k === 'propio' ? g.ownCar : window.__nuevo(id, 53, -565, h);
+      const c0 = v.circles.length, ry = v.mesh.position.y;
+      window.__sube(v); window.__solo(); window.__pon(v, 53, -565, h);
+      Object.assign(window.__p, { t: 0, s: 0, b: false });
+      await window.__corre(1.5);
+      const o = { id, y: v.y - g.suelo.heightAt(v.pos.x, v.pos.z), quieto: v.absSpeed, d0: v.damage, con: !!v.fis };
+      window.__p.t = 1; let vm = 0; o.a = await window.__corre(5, (v) => { vm = Math.max(vm, v.speed); return v.speed > 11; }); o.vm = vm * 3.6;
+      window.__p.s = 1; const h0 = v.heading; await window.__corre(0.7); o.giro = Math.atan2(Math.sin(v.heading - h0), Math.cos(v.heading - h0)); o.y1 = v.y - g.suelo.heightAt(v.pos.x, v.pos.z);
+      return o;
+    }, [k, H0]);
+    if (r.falta) { check(`${k}: existe`, false); continue; }
+    await foto(`tipo-${k.replace(/_$/, '')}.jpg`);
+    const f = await E(async () => {
+      const g = window.__gye, P = g.player, v = P.vehicle;
+      Object.assign(window.__p, { t: -1, s: 0 }); const s = await window.__corre(6, (v) => v.speed < 0.6);
+      window.__p.t = 0; window.__p.b = true; await window.__corre(0.6); window.__p.b = false;
+      const o = { s, resto: v.absSpeed, sano: window.__sano(v), rear: v.rear ? Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z) : null, dano: v.damage };
+      P.toggleCar(true); await window.__corre(2.5);
+      o.baja = !P.vehicle; o.suelta = !v.fis && !Object.hasOwn(v, 'drive') && !Object.hasOwn(v, 'sync'); o.rot = v.mesh.userData.body.rotation.y; o.motor = !g.manejo.v;
+      if (v !== g.ownCar) g.traffic.removeVehicle(v);
+      return o;
+    });
+    res.medidas[k] = { ...r, ...f };
+    check(`${k} (${r.id})`, r.con && r.quieto < 0.15 && Math.abs(r.y) < 0.5 && r.vm > 25 && r.giro > 0.15 && Math.abs(r.y1) < 0.6 && f.s < 5 && f.resto < 0.2 && f.sano && f.baja && f.suelta && f.motor && Math.abs(f.rot) < 0.01 && f.dano - r.d0 < 0.2, JSON.stringify({ ...r, ...f }, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
+  }
+} else if (parte.startsWith('ruta-')) {
+  await E(() => window.__quieto());
+  await E(async ([k, h]) => {
+    const g = window.__gye, id = k === 'propio' ? k : window.__tipo(k), v = k === 'propio' ? g.ownCar : window.__nuevo(id, 53, -565, h);
+    window.__sube(v); window.__pon(v, 53, -565, h);
+    await g.hud.ruta.load();
+    const S = (window.__s = { choques: 0, fuerte: 0, atasco: 0, vuelco: 0, ms: 0, n: 0, pico: 0 });
+    // el piloto: apunta como el joystick a un punto de la ruta más adelante (la cuenta de player.js) y, si se traba, retrocede
+    let last = h, quieto = 0, atras = 0;
+    window.__p.piloto = (v, dt) => {
+      const r = window.__r, sp = v.speed; if (!r) return { t: 0, s: 0, b: true };
+      let i = r.i, d = 1e9; for (let j = r.i; j < Math.min(r.P.length, r.i + 40); j++) { const e = Math.hypot(r.P[j][0] - v.pos.x, r.P[j][1] - v.pos.z); if (e < d) { d = e; i = j; } }
+      r.i = i; let j = i, a = 0; const lej = 7 + v.absSpeed * 0.75; while (j < r.P.length - 1 && a < lej) { a += 3; j++; }
+      let k = j; a = 0; while (k < r.P.length - 1 && a < 14 + sp * 0.9) { a += 3; k++; }
+      const an = (x) => Math.atan2(r.P[x][1] - v.pos.z, r.P[x][0] - v.pos.x), dif = (x, y) => Math.atan2(Math.sin(y - x), Math.cos(y - x));
+      const diff = dif(v.heading, an(j)), curva = Math.abs(dif(an(j), an(k))), yaw = dif(last, v.heading) / Math.max(dt, 1e-3); last = v.heading;
+      r.d = Math.hypot(r.P[r.P.length - 1][0] - v.pos.x, r.P[r.P.length - 1][1] - v.pos.z);
+      if (v.impact > 1) { S.choques++; if (v.impact > 6) S.fuerte++; }
+      if (v.fis && v.fis.up < 0.35) S.vuelco += dt;
+      if (v.fis) { S.ms += g.manejo.ms; S.n++; S.pico = Math.max(S.pico, g.manejo.ms); }
+      if (atras > 0) { atras -= dt; return { t: -0.9, s: -Math.sign(diff) * 0.8, b: false }; }
+      quieto = Math.abs(sp) < 0.5 ? quieto + dt : 0; if (quieto > 2.5) { quieto = 0; atras = 1.6; S.atasco++; }
+      if (Math.abs(diff) > 2.4 && sp < 4) return { t: -1, s: Math.max(-1, Math.min(1, -dif(v.heading, an(j) + Math.PI) * 2)), b: false };
+      if (Math.abs(diff) > 1.9 && sp > 9) return { t: -0.6, s: Math.sign(diff), b: false };
+      const vmax = Math.min(v.t.max * 0.7, curva > 0.7 || Math.abs(diff) > 0.7 ? 6 : curva > 0.35 ? 9 : 16);
+      let s = Math.max(-1, Math.min(1, diff * 2.4 - yaw * 0.22)); if (sp < 0) s = -s;
+      return { t: sp > vmax + 2 ? -0.5 : sp > vmax ? 0.1 : 0.9, s, b: false };
+    };
+  }, [parte.slice(5), H0]);
+  const metas = [[640, -760], [330, -1500], [-620, -900], [-300, -250]];
+  let total = 0, metros = 0;
+  for (const [i, m] of metas.entries()) {
+    const r = await E(async ([m, i]) => {
+      const g = window.__gye, v = g.player.vehicle, net = g.hud.ruta.net, r = net.route(v.pos.x, v.pos.z, m[0], m[1], 'car') || net.route(v.pos.x, v.pos.z, m[0], m[1], 'any');
+      if (!r) return { nada: true };
+      const P = []; for (let k = 0; k < r.pts.length / 2 - 1; k++) { const a = r.pts[k * 2], b = r.pts[k * 2 + 1], c = r.pts[k * 2 + 2], d = r.pts[k * 2 + 3], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 3)); for (let q = 0; q < n; q++) P.push([a + ((c - a) * q) / n, b + ((d - b) * q) / n]); }
+      P.push([r.pts[r.pts.length - 2], r.pts[r.pts.length - 1]]);
+      window.__r = { P, i: 0, d: 1e9 };
+      v.fuel = 1; g.police.level = 0; g.police.heat = 0;
+      const s = await window.__corre(200, () => window.__r.d < 12 || !g.player.vehicle);
+      return { s, len: r.len, d: window.__r.d, avance: window.__r.i / P.length, dentro: !!g.player.vehicle, dano: v.damage, muerto: v.dead, el: v.el ? v.el.n : null, x: v.pos.x, z: v.pos.z, sano: window.__sano(v), level: g.police.level, ...window.__s };
+    }, [m, i]);
+    if (i % 2 === 0) await foto(`${parte}${hoy ? '-hoy' : ''}-${i + 1}.jpg`);
+    total += r.s || 0; metros += r.len || 0; res.medidas[i + 1] = r;
+    check(`destino ${i + 1}`, r.d < 12 && r.sano, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
+    await E(async () => { const g = window.__gye, v = g.player.vehicle; if (v && (v.dead || v.damage > 0.5)) g.damage.repair(v); window.__r = null; await window.__corre(1); });
+  }
+  res.medidas.total = { s: total, m: metros, kmh: (metros / total) * 3.6 };
+  console.log(`en total ${metros.toFixed(0)} m en ${total.toFixed(0)} s: ${((metros / total) * 3.6).toFixed(0)} km/h de promedio`);
+} else if (parte === 'juego') {
+  // ---- joystick de verdad ----
+  await E((h) => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); window.__pon(g.ownCar, 53, -565, h); window.__q = window.__p; window.__p = null; }, H0);
+  await page.waitForTimeout(1500);
+  const zona = await E(() => { const r = document.getElementById('stick-zone').getBoundingClientRect(); return { x: r.x + r.width * 0.4, y: r.y + r.height * 0.6 }; });
+  const cdp = await ctx.newCDPSession(page);
+  const dedo = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const est = () => E(() => { const v = window.__gye.player.vehicle; return { v: v.speed, h: v.heading, x: v.pos.x, z: v.pos.z, fis: !!v.fis }; });
+  await dedo('touchStart', zona.x, zona.y); for (let i = 1; i <= 6; i++) await dedo('touchMove', zona.x, zona.y + i * 12); // hacia abajo: +z
+  await page.waitForTimeout(4000);
+  const a = await est(); check('joystick: el carro va hacia donde apunta', a.fis && a.v > 3 && Math.abs(Math.sin(a.h) - 1) < 0.35, JSON.stringify(a));
+  await dedo('touchEnd'); await page.waitForTimeout(3500);
+  const b = await est(); check('al soltar el joystick frena solo', Math.abs(b.v) < 2.5, `${(b.v * 3.6).toFixed(0)} km/h`);
+  await foto('juego-joystick.jpg');
+  await E(() => { window.__p = window.__q; return window.__quieto(); });
+  // ---- bajar, volver a subir ----
+  const c = await E(async () => {
+    const g = window.__gye, P = g.player, v = P.vehicle, r = {}; window.__p.b = true; await window.__corre(2.5); window.__p.b = false;
+    P.toggleCar(true); await window.__corre(3); r.fuera = !P.vehicle && !v.fis; r.d = Math.hypot(P.pos.x - v.pos.x, P.pos.z - v.pos.z);
+    P.toggleCar(true); await window.__corre(4); r.dentro = P.vehicle === v && !!v.fis; return r;
+  });
+  check('bajar y volver a subir', c.fuera && c.dentro && c.d < 5, JSON.stringify(c));
+  // ---- tomar un carro con conductor ----
+  const t = await E(async (h) => {
+    const g = window.__gye, P = g.player, v = P.vehicle, fx = Math.cos(h), fz = Math.sin(h);
+    P.toggleCar(true); await window.__corre(3);
+    const o = window.__nuevo('taxi', P.pos.x + fx * 3 - fz * 1, P.pos.z + fz * 3 + fx * 1, h); o.driver = 'ai'; o.ai = { speed: 0, stuck: 0 }; o.keep = true; const up = g.traffic.updateAI; g.traffic.updateAI = (q, d, p) => (q === o ? true : up.call(g.traffic, q, d, p));
+    await window.__corre(0.5); P.toggleCar(true); await window.__corre(8, () => P.vehicle === o && o.fis);
+    const r = { tomado: P.vehicle === o, fis: !!o.fis }; g.traffic.updateAI = up;
+    window.__p.t = 1; await window.__corre(3); r.v = o.speed; window.__p.t = 0; return r;
+  }, H0);
+  check('tomar un carro con conductor y manejarlo', t.tomado && t.fis && t.v > 5, JSON.stringify(t));
+  // ---- choque con otro carro parado y contra una pared: el daño, como hoy ----
+  const d = await E(async (h) => {
+    const g = window.__gye, P = g.player, v = g.ownCar, fx = Math.cos(h), fz = Math.sin(h); g.police.crime = () => {};
+    window.__sube(v); window.__solo(); g.damage.repair(v); window.__pon(v, 53, -565, h); await window.__corre(1);
+    const o = window.__nuevo('sedan', 53 + fx * 40, -565 + fz * 40, h + 1.2); window.__p.t = 1; let imp = 0, a = 0; await window.__corre(5, (v) => { if (v.impact > imp) imp = v.impact; else if (!imp) a = v.speed; return imp > 0 && o.absSpeed < 0.3; });
+    window.__p.t = 0; await window.__corre(2); return { a: a * 3.6, imp, dano: v.damage, otro: o.damage, movio: Math.hypot(o.pos.x - 53 - fx * 40, o.pos.z + 565 - fz * 40), libre: !Object.hasOwn(o, 'drive') };
+  }, H0);
+  check('choque con un carro parado: daña a los dos y lo empuja', d.imp > 8 && d.dano > 0.1 && d.otro > 0.1 && d.movio > 3 && d.libre, JSON.stringify(d)); await foto('juego-choque.jpg');
+  // ---- volcado: se para solo ----
+  const w = await E(async (h) => {
+    const g = window.__gye, v = g.ownCar; g.damage.repair(v); window.__pon(v, 53, -565, h); await window.__corre(0.6);
+    v.fis.b.setRotation({ x: Math.sin(1.5), y: 0, z: 0, w: Math.cos(1.5) }, true); v.fis.b.setTranslation({ x: v.pos.x, y: v.y + 2, z: v.pos.z }, true); await window.__corre(0.8); const caido = v.fis.up; await window.__corre(5); return { caido, up: v.fis.up, x: v.pos.x, z: v.pos.z };
+  }, H0);
+  check('volcado: se para solo', w.caido < 0.35 && w.up > 0.95, JSON.stringify(w));
+  // ---- sin gasolina, una misión que lo frena, y mover el carro desde afuera ----
+  const f = await E(async (h) => {
+    const g = window.__gye, v = g.ownCar, r = {}; window.__pon(v, 53, -565, h); window.__p.t = 1; await window.__corre(2); r.v = v.speed;
+    v.vel.x = v.vel.z = 0; await window.__corre(1 / 60); r.frenado = v.speed;
+    v.fuel = 0; await window.__corre(4); r.seco = v.absSpeed; v.fuel = 1; await window.__corre(1.5); r.lleno = v.speed;
+    v.pos.x = 393; v.pos.z = -902; v.sync(); window.__p.t = 0; await window.__corre(1.5); r.lejos = Math.hypot(v.pos.x - 393, v.pos.z + 902); r.y = v.y - g.suelo.heightAt(v.pos.x, v.pos.z); return r;
+  }, H0);
+  check('frenado desde afuera, sin gasolina y trasladado', f.v > 8 && f.frenado < 1 && f.seco < 1 && f.lleno > 3 && f.lejos < 25 && Math.abs(f.y) < 0.4, JSON.stringify(f));
+  // ---- arresto ----
+  const ar = await E(async (h) => { const g = window.__gye, P = g.player, v = g.ownCar; window.__pon(v, 53, -565, h); await window.__corre(0.5); g.police.level = 1; g.police.bust(P); await window.__corre(4); return { fuera: !P.vehicle, suelto: !v.fis && !g.manejo.v, sano: window.__sano(v) }; }, H0);
+  check('arresto manejando', ar.fuera && ar.suelto && ar.sano, JSON.stringify(ar));
+  // ---- si Rapier falla, el carro sigue con el manejo de siempre ----
+  const z = await E(async (h) => { const g = window.__gye, v = g.ownCar; v.dead = false; window.__sube(v); window.__pon(v, 53, -565, h); await window.__corre(0.5); const r = { antes: !!v.fis }; if (v.fis) v.fis.paso = () => { throw new Error('a propósito'); }; window.__p.t = 1; await window.__corre(2); r.v = v.speed; r.fis = !!v.fis; window.__p.t = 0; return r; }, H0);
+  check('si Rapier falla, se sigue manejando', z.antes && !z.fis && z.v > 5, JSON.stringify(z)); avisos.length = 0;
+}
+check('sin errores en la página', errores.length === 0, errores.slice(0, 3).join(' | '));
+check('Rapier no se cayó', avisos.length === 0, avisos.slice(0, 3).join(' | '));
+fs.writeFileSync(`${out}/resultado-${parte}${hoy ? '-hoy' : ''}.json`, JSON.stringify(res, null, 1));
+await browser.close();
+console.log(fallas ? `${fallas} fallas` : 'todo bien');
+process.exit(fallas ? 1 : 0);

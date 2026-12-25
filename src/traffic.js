@@ -611,6 +611,7 @@ export class Traffic {
     // puntos de choque de cada vehículo en el mundo (el bus articulado incluye su cuerpo trasero)
     for (const v of vs) {
       const c = v._cp || (v._cp = []);
+      if (v.fis) { c.length = 0; continue; } // el que maneja el jugador: sus choques los resuelve Rapier (manejo.js)
       if (v.metro || String(v.type).startsWith('metro') || v.t.art) metroCircles(v, c);
       else {
         const fx = Math.cos(v.heading), fz = Math.sin(v.heading);

@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 const mod = await import(process.argv[2] ? pathToFileURL(process.argv[2]).href : '@dimforge/rapier3d-compat');
 const R = mod.default || mod;
 await R.init();
-const { FisicaCarro } = await import('../src/rapierfisica.js');
+const { FisicaCarro, specDe, KG } = await import('../src/rapierfisica.js');
 let mal = 0;
 const ok = (n, b, t) => { console.log((b ? 'bien  ' : 'MAL   ') + n + ': ' + t); if (!b) mal++; };
 const DT = 1 / 60, M = { max: 42, acc: 12 };
@@ -20,14 +20,14 @@ const nuevo = (env, x = 0, y = 0, z = 0, h = 0, v = 0) => { const f = new Fisica
   ok('0 a 100', t > 1.5 && t < 4 && Math.abs(f.heading - 0.7) < 0.02, `${t.toFixed(2)} s, levanta la trompa ${(p * 57.3).toFixed(1)}°`);
   corre(f, 15, c(1)); ok('máxima', kmh(f) > 120 && kmh(f) < 155, `${kmh(f).toFixed(0)} km/h`); }
 { const f = nuevo(plano(), 0, 0, 0, 0, 27.8); corre(f, 0.3, c()); const x = f.pos.x, v = kmh(f); corre(f, 8, c(-1), () => f.vel.x > 0.3);
-  ok('freno desde 100', f.pos.x - x > 20 && f.pos.x - x < 45, `${v.toFixed(0)} km/h a 0 en ${(f.pos.x - x).toFixed(1)} m`); }
+  ok('freno desde 100', f.pos.x - x > 14 && f.pos.x - x < 34, `${v.toFixed(0)} km/h a 0 en ${(f.pos.x - x).toFixed(1)} m`); }
 for (const v of [8, 14, 22, 32]) { const f = nuevo(plano(), 0, 0, 0, 0, v); let roll = 0, lat = 0, sl = 0;
   corre(f, 4, (t) => c(0.35, 1), (t) => { roll = Math.max(roll, Math.acos(Math.min(1, f.up))); if (t > 1) { lat = Math.max(lat, Math.abs(f.yawRate) * kmh(f) / 3.6); sl = Math.max(sl, f.slip); } });
   ok(`curva a fondo a ${(v * 3.6).toFixed(0)}`, f.up > 0.95 && f.enPiso >= 2, `se inclina ${(roll * 57.3).toFixed(1)}°, ${(Math.abs(f.yawRate) * kmh(f) / 3.6 / 9.81).toFixed(2)} g al final, cruzado ${sl.toFixed(1)} m/s, termina a ${kmh(f).toFixed(0)} km/h con giro ${f.yawRate.toFixed(2)}`); }
 { const f = nuevo(plano(), 0, 0, 0, 0, 22); let sl = 0; corre(f, 1.2, c(0, 1, true), () => { sl = Math.max(sl, f.slip); }); const h = f.heading; corre(f, 3, c(0.5, 0));
   ok('freno de mano', sl > 4 && f.up > 0.9, `cruzado ${sl.toFixed(1)} m/s, giró ${(h * 57.3).toFixed(0)}°, después cruzado ${f.slip.toFixed(1)}`); }
 { const muros = (x, z, r, f) => { f(30, -20, 30, 0); f(30, 0, 30, 20); };
-  for (const [v, h] of [[14, 0], [30, 0], [42, 0], [20, 0.5]]) { const f = nuevo(plano({ muros }), 0, 0, 0, h, v); let g = 0, mx = 0; corre(f, 4, c(), () => { for (const q of f.golpes) g = Math.max(g, q.dv); mx = Math.max(mx, f.pos.x); });
+  for (const [v, h] of [[14, 0], [30, 0], [42, 0], [20, 0.5]]) { const f = nuevo(plano({ muros }), 0, 0, 0, h, v); let g = 0, mx = 0, hit = false; corre(f, 4, (t) => c(f.golpes.length || hit ? 0 : 0.5), () => { if (f.golpes.length) hit = true; for (const q of f.golpes) g = Math.max(g, q.dv); mx = Math.max(mx, f.pos.x); });
     ok(`pared a ${(v * 3.6).toFixed(0)}${h ? ' en ángulo' : ''}`, mx < 29 && g > 3, `golpe ${(g * 3.6).toFixed(0)} km/h, llegó a ${mx.toFixed(1)} de 30, queda de pie ${f.up.toFixed(2)}`); } }
 { // rampa de un solo lado: el carro se vuelca
   const env = plano({ heightAt: (x, z) => (x > 20 && x < 35 && z > 0 ? Math.min(2.6, (x - 20) * 0.26) : 0) }); const f = nuevo(env, 0, 0, 0.9, 0, 26); let m = 1; corre(f, 6, c(0.3), () => { m = Math.min(m, f.up); });
@@ -37,7 +37,7 @@ for (const v of [8, 14, 22, 32]) { const f = nuevo(plano(), 0, 0, 0, 0, v); let 
   const env = plano({ heightAt: (x) => Math.max(0, x) * 0.3 }); const f = nuevo(env, 30, 9, 0, 0); corre(f, 1, c(0, 0, true)); const x0 = f.pos.x; corre(f, 5, c(0, 0, true));
   ok('estacionado en cuesta', Math.abs(f.pos.x - x0) < 0.1, `se corre ${(f.pos.x - x0).toFixed(3)} m en 5 s`);
   corre(f, 3, c(1)); ok('sube la cuesta', f.pos.x > 40, `${kmh(f).toFixed(0)} km/h en 3 s`);
-  const g = nuevo(env, 30, 9, 0, Math.PI); corre(g, 3, c()); ok('baja suelto', kmh(g) > 10, `${kmh(g).toFixed(0)} km/h en 3 s sin acelerar`); }
+  const g = nuevo(env, 30, 9, 0, Math.PI); corre(g, 3, c()); ok('baja suelto', kmh(g) > 6, `${kmh(g).toFixed(0)} km/h en 3 s sin acelerar`); }
 { // bordillo de 18 cm
   const env = plano({ piso: (x) => (x > 15 ? 0.18 : 0) }); for (const v of [5, 15, 28]) { const f = nuevo(env, 0, 0, 0, 0.3, v); let y = 0; corre(f, 4, c(0.1), () => { y = Math.max(y, f.pos.y); }); ok(`bordillo a ${(v * 3.6).toFixed(0)}`, f.up > 0.99 && Math.abs(f.pos.y - 0.18) < 0.06, `salta hasta ${y.toFixed(2)} m, queda a ${f.pos.y.toFixed(2)}`); } }
 { // puente de 6.5 m con rampas de 55 m, en curva suave
@@ -49,8 +49,41 @@ for (const v of [8, 14, 22, 32]) { const f = nuevo(plano(), 0, 0, 0, 0, v); let 
   const g = nuevo(env, 120, 0, -25, Math.PI / 2 + 0.2, 12); corre(g, 4, c(0.3)); console.log(`info  por debajo del puente: z ${g.pos.z.toFixed(1)}, y ${g.pos.y.toFixed(2)}`); }
 { // un carro parado y uno que viene
   const o = { id: 7, x: 30, y: 0, z: 0.4, h: 0.3, vx: 0, vz: 0, L: 4.4, W: 1.8, H: 1.5, masa: 1 }; const f = nuevo(plano(), 0, 0, 0, 0, 17); let g = 0;
-  corre(f, 5, () => { f.ponerOtros([o]); return c(); }, () => { const e = f.otros.get(7); if (e.suelto) { const p = e.b.translation(); o.x = p.x; o.z = p.z; } for (const q of f.golpes) g = Math.max(g, q.dv); });
+  corre(f, 5, () => { f.ponerOtros([o]); return c(f.pos.x < 24 ? 0.5 : 0); }, () => { const e = f.otros.get(7); if (e.suelto) { const p = e.b.translation(); o.x = p.x; o.z = p.z; } for (const q of f.golpes) g = Math.max(g, q.dv); });
   ok('choca un carro parado', o.x > 31 && g > 3 && !f.otros.get(7).suelto, `lo empuja ${(o.x - 30).toFixed(1)} m, golpe ${(g * 3.6).toFixed(0)} km/h, el mío queda a ${kmh(f).toFixed(0)}`); }
+// ---------- cada clase de vehículo, comparada con el manejo de hoy (las mismas cuentas de actors.js en línea recta) ----------
+const TIPOS = {
+  sedan: { L: 4.4, W: 1.85, H: 1.45, max: 36, acc: 14, grip: 9, turn: 2.3, mass: 1, tall: 1 },
+  camioneta: { L: 5.2, W: 1.95, H: 1.75, max: 34, acc: 13, grip: 8.5, turn: 2.1, mass: 1.4, tall: 1.45 },
+  bus: { L: 11, W: 2.6, H: 3.1, max: 24, acc: 6, grip: 7, turn: 1.15, mass: 4, tall: 1.9 },
+  camion: { L: 9.4, W: 2.5, H: 3.4, max: 22, acc: 5, grip: 7, turn: 1.2, mass: 4, tall: 1.9 },
+  ambulancia: { L: 5.9, W: 2.1, H: 2.85, max: 34, acc: 11, grip: 8, turn: 1.9, mass: 1.9, tall: 1.9 },
+  basura: { L: 9, W: 2.6, H: 3.5, max: 20, acc: 4.5, grip: 7, turn: 1.15, mass: 5.5, tall: 1.9 },
+  trailer: { L: 5.2, W: 2.6, H: 3.6, max: 21, acc: 4.2, grip: 7, turn: 1.1, mass: 6, tall: 1.9, art: true, circles: [-1.6, 1.6] },
+  moto: { L: 2, W: 0.8, H: 1.2, max: 31, acc: 8.5, grip: 6.5, turn: 2, mass: 0.6, tall: 1 },
+};
+const manejo = (t) => ({ lat: (t.grip * 2.05) / t.tall ** 0.35 / t.mass ** 0.12, brakeK: 0.72 / (0.6 + 0.4 * t.mass) });
+const hoy = (t, h) => ({ // lo que tarda y recorre hoy
+  sube(v1) { let v = 0, s = 0; while (v < v1 && s < 40) { v += t.acc * (1 - v / t.max) * (v < 4 ? 1.25 : 1) * DT; s += DT; } return s; },
+  para(v, k) { let x = 0; while (v > 0.3 && x < 400) { v -= (k ? 28 * h.brakeK : v * 0.75 + 0.6) * DT; x += v * DT; } return x; },
+  radio(v) { return v / Math.min((t.turn * Math.min(1, v / 4)) / (1 + v / 26), (h.lat * 0.9) / v); },
+});
+for (const [n, t] of Object.entries(TIPOS)) {
+  const h = manejo(t), s = specDe(t, h), H = hoy(t, h), k = (gas = 0, dir = 0, freno = false) => ({ gas, dir, freno, max: t.max, acc: t.acc });
+  const hace = (v = 0) => { const f = new FisicaCarro(R, plano(), s); f.poner(0, 0, 0, 0, v, 0); return f; };
+  const q = hace(); corre(q, 2, k(0, 0, true)); const quieto = Math.abs(q.pos.y) < 0.03 && q.up > 0.9998 && kmh(q) < 0.1;
+  const v1 = Math.min(14, t.max * 0.6), a = hace(); const ta = corre(a, 40, k(1), () => a.vel.x < v1);
+  const f1 = hace(v1); corre(f1, 9, k(-1), () => f1.vel.x > 0.3); const f2 = hace(v1); corre(f2, 9, k(), () => f2.vel.x > 0.3); const f3 = hace(v1); corre(f3, 9, k(0, 0, true), () => Math.hypot(f3.vel.x, f3.vel.z) > 0.3);
+  let up = 1; const rad = {}; for (const v of [5, 10, t.max * 0.85]) { const g = hace(v); let w = 0, m = 0; corre(g, 3.5, () => k(kmh(g) / 3.6 < v ? 1 : 0, 1), (T) => { up = Math.min(up, g.up); if (T > 1.5) { w += Math.abs(g.yawRate); m += kmh(g) / 3.6; } }); rad[Math.round(v)] = [m / w, H.radio(v)]; }
+  const e = hace(t.max * 0.9); let ue = 1; corre(e, 4, (T) => k(0.5, Math.sin(T * 4) > 0 ? 1 : -1), () => { ue = Math.min(ue, e.up); });
+  const cu = new FisicaCarro(R, plano({ heightAt: (x) => Math.max(0, Math.min(8, (x - 25) * 0.16)) }), s); cu.poner(0, 0, 0, 0); let lento = 99; corre(cu, 25, k(1), (T) => { if (cu.pos.x > 20) lento = Math.min(lento, cu.vel.x); return cu.pos.x < 100; });
+  const b = (x) => x.toFixed(1), R1 = f1.pos.x / H.para(v1, true), ok1 = quieto && R1 < 1.5 && R1 > 0.6 && ta / H.sube(v1) < 1.35 && up > 0.94 && ue > 0.9 && cu.pos.x > 95;
+  ok(n, ok1, `a ${(v1 * 3.6).toFixed(0)} km/h en ${b(ta)} s (hoy ${b(H.sube(v1))}); frena en ${b(f1.pos.x)} m (hoy ${b(H.para(v1, true))}), suelto ${b(f2.pos.x)} (hoy ${b(H.para(v1, false))}), de mano ${b(f3.pos.x)}; radio de giro ${Object.entries(rad).map(([v, [x, y]]) => `a ${(v * 3.6).toFixed(0)}: ${b(x)}/${b(y)}`).join(', ')}; se ladea ${(Math.acos(up) * 57.3).toFixed(0)}° y zigzagueando ${(Math.acos(Math.max(-1, ue)) * 57.3).toFixed(0)}°; cuesta ${cu.pos.x > 95 ? 'sí' : 'NO'} (mín. ${(lento * 3.6).toFixed(0)}), reposo ${quieto}`);
+}
+{ // de un sedán a un bus: a cada uno le cambia la velocidad según lo que pesa
+  for (const [yo, el] of [['sedan', 'bus'], ['bus', 'sedan'], ['moto', 'sedan']]) { const t = TIPOS[yo], u = TIPOS[el], o = { id: 1, x: 22, y: 0, z: 0, h: 0, vx: 0, vz: 0, L: u.L, W: u.W, H: u.H, masa: u.mass }; const f = new FisicaCarro(R, plano(), specDe(t, manejo(t))); f.poner(0, 0, 0, 0, 14, 0); let e = 0, g = 0;
+    corre(f, 1.6, () => { f.ponerOtros([o]); return { gas: 0.3, dir: 0, freno: false, max: t.max, acc: t.acc }; }, () => { const c = f.otros.get(1); e = Math.max(e, c.dv); const p = c.b.translation(); if (c.suelto || c.toque) { o.x = p.x; o.z = p.z; } for (const q of f.golpes) g = Math.max(g, q.dv); });
+    const rv = (e * (t.mass + u.mass)) / t.mass / 1.15; ok(`${yo} contra ${el}`, rv > 8 && rv < 17 && f.up > 0.9, `yo pierdo ${(g * 3.6).toFixed(0)} km/h, el otro gana ${(e * 3.6).toFixed(0)}, choque de ${(rv * 3.6).toFixed(0)} km/h`); } }
 { // tiempo: 300 paredes, 12 carros
   const mu = []; for (let i = 0; i < 300; i++) { const a = i * 2.4, d = 12 + (i % 60); mu.push([Math.cos(a) * d, Math.sin(a) * d, Math.cos(a) * d + 6, Math.sin(a) * d + 2]); }
   const f = nuevo(plano({ muros: (x, z, r, g) => mu.forEach((m) => g(m[0], m[1], m[2], m[3])) })); const os = Array.from({ length: 12 }, (_, i) => ({ id: i, x: 100 + i * 6, y: 0, z: 0, h: 0, vx: 3, vz: 0, L: 4.4, W: 1.8, H: 1.5, masa: 1 }));

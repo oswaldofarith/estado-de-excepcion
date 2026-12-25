@@ -4,7 +4,8 @@ import { initSuelo, groundY } from './suelo.js';
 import { Traffic } from './traffic.js';
 import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
-import { Vehicle } from './actors.js';
+import { Vehicle, CAR_TYPES } from './actors.js';
+import { Manejo } from './manejo.js';
 import { terminalBuses } from './terminalbuses.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, ownName, ownPaint, OWN_ID } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
@@ -111,13 +112,9 @@ look.initBloom();
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
 const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
-// PRUEBA de manejo con Rapier en el carro del personaje (rapiercar.js): solo con ?fisica=rapier, #rapier o
-// data-fisica="rapier" en el <html>. No lee ni escribe la partida, como ?en=.
-const prueba = new URLSearchParams(location.search).get('fisica') === 'rapier' || location.hash === '#rapier' || document.documentElement.dataset.fisica === 'rapier';
-let lab = null;
-const at = new URLSearchParams(location.search).get('en') || (prueba ? '53,-565' : null);
+const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
 // Con ?en= (lugares de prueba) no se lee ni se escribe, para no pisar la partida de verdad.
 const saveGame = new SaveGame({ off: !!at });
@@ -438,14 +435,9 @@ async function boot() {
   { const open = cityMap.open.bind(cityMap); cityMap.open = () => { preloadCarga(); open(); }; } // al abrir el mapa ya se baja la imagen de carga
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
-  if (prueba) {
-    const { iniciarPrueba } = await import('./rapiercar.js');
-    lab = await iniciarPrueba({ world, elevated, traffic, player, damage, hud, missions, police, isTouch, mover: async (x, z) => { traveling = true; try { await loadAround(x, z); } finally { traveling = false; last = performance.now(); } } });
-    if (!Number.isFinite(hq)) { daynight.hour = 10; daynight.apply(); }
-    if (!ownCar) makeOwnCar(player.pos.x, player.pos.z, 0);
-    lab.subir(ownCar);
-    window.__gye.lab = lab;
-  }
+  manejo = new Manejo({ world, elevated, traffic, player }); // la física de lo que manejas (se baja aparte)
+  window.__gye.manejo = manejo;
+  manejo.cargar();
   playBtn.disabled = false;
   if (!overlayOpen()) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
@@ -1036,20 +1028,19 @@ function updateCamera(dt) {
 // detrás del personaje. Manejando siempre se usa la vista de arriba. Se recuerda entre partidas.
 const vistaQ = new URLSearchParams(location.search).get('vista');
 let lowView = vistaQ ? vistaQ === 'baja' : (() => { try { return localStorage.getItem('gye-vista') === 'baja'; } catch { return false; } })();
-let lowT = lowView || prueba ? 1 : 0, camShoulder = 0.55, hidHero = false, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 5.5, lowFov = 0, lastFov = 42;
+let lowT = lowView ? 1 : 0, camShoulder = 0.55, hidHero = false, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 5.5, lowFov = 0, lastFov = 42;
 const lookD = { x: 0, y: 0 };
 const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new THREE.Vector3(), lowAim = new THREE.Vector3(), sunAim = new THREE.Vector3();
 const topPos = new THREE.Vector3(), topQ = new THREE.Quaternion(), poseCam = new THREE.PerspectiveCamera();
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 function toggleView() {
-  if (player.vehicle && lab) { lab.baja = !lab.baja; return; }
   if (player.vehicle) { hud.toast('<b>Vista baja</b>Es solo para caminar: bájate del carro y aprieta V.', 3); return; }
   lowView = !lowView;
   try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
   hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
 }
 function updateLowView(dt, v, gy) {
-  const want = v ? !!(lab && lab.baja && v === lab.v) : lowView;
+  const want = lowView && !v;
   lowT += ((want ? 1 : 0) - lowT) * Math.min(1, dt * 2.6);
   if (!want && lowT < 0.002) lowT = 0;
   consumeLook(lookD);
@@ -1106,9 +1097,8 @@ function updateLowView(dt, v, gy) {
   const ahead = 8;
   lowLook.set(pivot.x + fx * ahead, pivot.y - Math.tan(camPitch) * ahead * 0.85 - lift * 0.6, pivot.z + fz * ahead);
   lowAim.set(pivot.x + fx * 42, py, pivot.z + fz * 42);
-  if (lab && v) lab.pose(dt, lowPos, lowLook, lowAim);
   // con la cámara pegada a la cabeza (contra una pared) se esconde al personaje para no tapar la vista
-  const hide = want && !v && lowT > 0.8 && camDist < 1.15;
+  const hide = want && lowT > 0.8 && camDist < 1.15;
   if (player.mesh && hide !== hidHero) { hidHero = hide; player.mesh.visible = !hide; }
   poseCam.position.copy(lowPos);
   poseCam.lookAt(lowLook);
@@ -1132,7 +1122,7 @@ function updateLowView(dt, v, gy) {
 // ---------- bucle ----------
 let last = performance.now(), running = false, fpsAcc = 0, fpsN = 0, fpsCool = 1, lastVeh = null;
 function frame(now) {
-  const crudo = (now - last) / 1000, dt = Math.min(0.05, crudo);
+  const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if ((cityMap && cityMap.isOpen) || traveling || (missions && missions.talk.isOpen) || (metroRide && metroRide.isOpen) || (aeroRide && aeroRide.isOpen) || (options && options.isOpen) || (phone && phone.isOpen) || (admin && admin.isOpen) || overlayOpen()) { if (running) requestAnimationFrame(frame); return; }
   pollInput();
@@ -1149,6 +1139,7 @@ function frame(now) {
   world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay, lluvia.raining ? '☂' : lluvia.cloud > 0.6 ? '☁' : null);
   fight.update(dt); // antes que el jugador: le dice si un golpe lo planta, hacia dónde se cuadra y cuánto lo empuja
+  manejo.antes(); // si subiste o bajaste de un vehículo, Rapier cambia con él
   player.update(dt);
   traffic.update(dt, player);
   parkedCars.update(dt, player); // los carros de los parqueos: de verdad cerca, dibujados lejos
@@ -1184,7 +1175,6 @@ function frame(now) {
   sound.update(dt, soundEnv(dt));
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
-  if (lab) lab.cuadro(dt, crudo);
   updateCamera(dt);
   look.render(elevated.xray);
   if (elevated.xray) {
@@ -1226,13 +1216,12 @@ playBtn.addEventListener('click', () => {
   if (options) options.enabled = true;
   if (phone) phone.enabled = true;
   last = performance.now();
-  if (lab) lab.ir(0);
-  else if (resumed()) hud.toast(resumeToast(), 7);
+  if (resumed()) hud.toast(resumeToast(), 7);
   else if (startHome) hud.toast('<b>Bienvenido a Sauces 9</b>Estás frente a la UPC de Sauces 9, y tu carro está estacionado al lado. Explora libremente.', 6);
   else if (!at) hud.toast('<b>Bienvenido al Malecón</b>Estás junto a La Rotonda, donde empieza la avenida 9 de Octubre. Explora libremente.', 6);
   requestAnimationFrame(frame);
   // la primera vez: quién te busca para la primera misión
-  if (!lab) setTimeout(() => {
+  setTimeout(() => {
     const m = missions && missions.next, p = m && !m.auto && !missions.active && missions.isAccepted(m) && missions.places[m.start];
     if (!p || missions.talk.isOpen) return; // si aún no la aceptas, el aviso llega como mensaje al teléfono
     const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
@@ -1334,4 +1323,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
+window.__gye = { CAR_TYPES, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer };
