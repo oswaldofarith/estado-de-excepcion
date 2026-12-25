@@ -1,0 +1,27 @@
+{
+ "parte": "hoy",
+ "hoy": true,
+ "pruebas": [
+  {
+   "n": "con el manejo de hoy: no cambia nada",
+   "ok": true,
+   "extra": "{\"R\":false,\"v\":false,\"propio\":false}"
+  },
+  {
+   "n": "con el manejo de hoy: no se baja Rapier",
+   "ok": true,
+   "extra": "30 pedidos"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
