@@ -1,0 +1,32 @@
+{
+ "parte": "trabajos",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "trabajo taxi",
+   "ok": true,
+   "extra": "{\"id\":\"taxi\",\"pasos\":\"pickup@0s ride@44s\",\"tarde\":0,\"s\":134,\"hechos\":1,\"gano\":5.87,\"choques\":23,\"fuerte\":3,\"arreglos\":0,\"atasco\":0,\"duros\":[[12.7,10.6,0.12,\"m_chevrolet_sail:ai:0\",-163,-489],[12.5,18,0.08,\"m_chevrolet_sail:ai:0\",-162,-499],[10.3,18,0.02,\"bus:ai:0\",-11,-762]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "trabajo amb",
+   "ok": true,
+   "extra": "{\"id\":\"ambulancia\",\"pasos\":\"pickup@0s deliver@127s\",\"tarde\":1,\"s\":312,\"hechos\":1,\"gano\":24,\"choques\":91,\"fuerte\":12,\"arreglos\":1,\"atasco\":0,\"duros\":[[17.7,15,0.46,\"m_chery_tiggo_2_pro:ai:0\",-574,-1236],[16.6,13.9,0.16,\"m_chery_tiggo_7_pro:ai:0\",-740,-768],[15.7,13.3,0.06,\"m_hyundai_tucson:ai:0\",-921,-711],[11.8,9.9,0.48,\"m_chery_tiggo_2_pro:ai:0\",-566,-1240],[10.6,8.9,0.18,\"m_chery_tiggo_7_pro:ai:0\",-732,-766]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "trabajo fire",
+   "ok": true,
+   "extra": "{\"id\":\"cisterna\",\"pasos\":\"go@0s spray@123s\",\"tarde\":0,\"s\":130,\"hechos\":1,\"gano\":59,\"choques\":55,\"fuerte\":50,\"arreglos\":0,\"atasco\":0,\"duros\":[[17,16,0.52,\"trailer40:ai:6\",-710,-286],[16.1,13.6,0.08,\"m_kia_picanto:ai:0\",-70,-310],[13.2,16,0.03,\"m_kia_picanto:ai:0\",-58,-307],[13.1,11.1,0.11,\"m_kia_picanto:ai:0\",-80,-313],[11.2,9.4,0.13,\"pol_cerato:police:0,m_kia_picanto:ai:0\",-88,-315]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
