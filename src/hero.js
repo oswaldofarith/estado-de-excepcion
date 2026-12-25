@@ -197,6 +197,9 @@ const CLOTH_APPLY = /* glsl */ `
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * sc, sa);
   }
   diffuseColor.rgb *= m;
+  // manos y demás piel sin proyectar: van por el mismo camino que la hoja (su color de piel de la hoja, con la luz
+  // suave y sin el oscurecido del mapeo de tonos); si no, quedaban naranjas junto a la cara
+  if (sheetOn > 0.5 && vCloth < 0.5 && vHUv.x < 0.0) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
 }
 `;
 // brillo de borde: el cuero y el oro reflejan algo de luz al mirarlos de canto
@@ -245,7 +248,7 @@ matHero.onBeforeCompile = (sh) => {
   sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
     .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
 };
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-8';
+matHero.customProgramCacheKey = () => 'gye-hero-cloth-9';
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
