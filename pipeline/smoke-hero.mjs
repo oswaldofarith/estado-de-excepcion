@@ -34,15 +34,15 @@ check('cada vértice va a un hueso válido', badIdx === 0);
 const ID = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const pts = {
   footL: [[-0.1, 0.0, -0.115], [0.21, 0.0, -0.115]], footR: [[-0.1, 0.0, 0.115], [0.21, 0.0, 0.115]], // talón y punta de la bota
-  foreL: [[0.02, 0.88, -0.19]], foreR: [[0.02, 0.88, 0.19]],
+  foreL: [[0.02, 0.88, -0.21]], foreR: [[0.02, 0.88, 0.21]],
 };
 const inv = mesh.skeleton.boneInverses;
 const v = new THREE.Vector3(), m = new THREE.Matrix4();
 const world = (bone, p) => { m.multiplyMatrices(bones[ID[bone]].matrixWorld, inv[ID[bone]]); return v.set(...p).applyMatrix4(m).clone(); };
 // ¿la mano cae dentro del tronco? Se lleva la mano a la pose de armado de la columna (barriga) y del pecho,
 // y se compara con anillos del tronco (altura, radio adelante, atrás, al costado) más media mano
-const TORSO = [[0.95, 0.115, 0.09, 0.2], [1.01, 0.12, 0.093, 0.18], [1.07, 0.161, 0.116, 0.186], [1.13, 0.158, 0.115, 0.182],
-  [1.19, 0.152, 0.113, 0.172], [1.25, 0.157, 0.109, 0.165], [1.31, 0.161, 0.091, 0.165], [1.37, 0.176, 0.084, 0.165], [1.43, 0.181, 0.085, 0.16]]; // cadera y chaqueta (medidas en la malla)
+const TORSO = [[0.95, 0.116, 0.09, 0.2], [1.01, 0.129, 0.095, 0.181], [1.07, 0.16, 0.12, 0.191], [1.13, 0.154, 0.118, 0.182],
+  [1.19, 0.157, 0.116, 0.169], [1.25, 0.164, 0.112, 0.165], [1.31, 0.167, 0.097, 0.165], [1.37, 0.182, 0.091, 0.165], [1.43, 0.185, 0.093, 0.16]]; // cadera y chaqueta (medidas en la malla)
 const mi = new THREE.Matrix4();
 function inTorso(hw) {
   for (const b of ['spine', 'chest']) {

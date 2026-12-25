@@ -80,7 +80,7 @@ const CLOTH_APPLY = /* glsl */ `
 {
   vec3 p = vRest;
   float k = vCloth, m = 1.0;
-  if (vHUv.x >= 0.0) diffuseColor.rgb *= texture2D(heroTex, vHUv).rgb; // cara, pelo y barba
+  if (vHUv.x >= 0.0) diffuseColor.rgb = diffuse * texture2D(heroTex, vHUv).rgb; // cara, pelo y barba: la textura trae su color
   if (k > 9.5) {
     // ojos: lisos
   } else if (k > 0.5 && k < 1.5) {

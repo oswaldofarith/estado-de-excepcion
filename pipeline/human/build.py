@@ -18,8 +18,8 @@ HEIGHT = 1.9  # coronilla (sin pelo) en unidades del modelo, como el personaje a
 
 # colores (sRGB) y tipo de tela (para la textura del sombreador en hero.js)
 PAL = {
-    'skin': ('#b07a50', 0), 'skinDark': ('#9a6544', 0), 'lips': ('#8a5242', 0), 'white': ('#e9e3d8', 9), 'iris': ('#2a1a10', 9),
-    'shirt': ('#242228', 1), 'pants': ('#1a2234', 2), 'hair': ('#0e0a08', 3), 'fade': ('#3a2d25', 3), 'beard': ('#140e0a', 4),
+    'skin': ('#b48468', 0), 'skinDark': ('#9c6e54', 0), 'lips': ('#8a5242', 0), 'white': ('#e9e3d8', 9), 'iris': ('#2a1a10', 9),
+    'shirt': ('#242228', 1), 'pants': ('#252b38', 2), 'hair': ('#0e0a08', 3), 'fade': ('#3a2d25', 3), 'beard': ('#140e0a', 4),
     'boots': ('#30231a', 5), 'sole': ('#1b1612', 5), 'belt': ('#5b3b22', 5), 'jacket': ('#1e1c1c', 6), 'rib': ('#121111', 7),
     'zip': ('#3a3836', 6), 'gold': ('#c9a03c', 8), 'buckle': ('#8f8a7c', 8), 'brow': ('#1d140e', 4),
 }

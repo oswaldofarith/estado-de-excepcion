@@ -299,7 +299,7 @@ def drape_jacket(VJ, jv, is_arm, Pk, ybot):
     for s_ in 'LR':
         sh = Pk[IDX['arm' + s_]]; el = Pk[IDX['fore' + s_]]; wr = Pk[IDX['hand' + s_]]
         a = jv[is_arm[jv] & ((VJ[jv, 2] < 0) == (s_ == 'L'))]
-        for (p0, p1, r0, r1, seg) in ((sh, el, 0.064, 0.058, 0), (el, wr, 0.056, 0.05, 1)):
+        for (p0, p1, r0, r1, seg) in ((sh, el, 0.074, 0.066, 0), (el, wr, 0.064, 0.056, 1)):
             ax = p1 - p0; Lg = np.linalg.norm(ax); ax = ax / Lg
             rel = VJ[a] - p0; tt = rel @ ax
             on = (tt > -0.04) & (tt <= Lg + 0.02) if seg == 0 else (tt > 0.0)

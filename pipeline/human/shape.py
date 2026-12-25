@@ -3,8 +3,10 @@ from mh import macro
 
 DETAILS = {
     # tronco en V: espalda ancha, pecho trabajado, cintura fina
-    'torso/torso-vshape-incr': 0.3, 'measure/measure-shoulder-dist-decr': 0.9, 'measure/measure-upperarm-circ-decr': 0.25, 'torso/torso-muscle-dorsi-incr': 0.3, 'torso/torso-muscle-pectoral-incr': 0.35,
-    'torso/torso-scale-horiz-incr': 0.04, 'stomach/stomach-tone-incr': 0.5, 'hip/hip-scale-horiz-decr': 0.1,
+    'torso/torso-vshape-incr': 0.3, 'measure/measure-shoulder-dist-incr': 0.55, 'measure/measure-upperarm-circ-incr': 0.2, 'torso/torso-muscle-dorsi-incr': 0.3, 'torso/torso-muscle-pectoral-incr': 0.35,
+    'torso/torso-scale-horiz-incr': 0.2, 'torso/torso-scale-depth-incr': 0.1, 'stomach/stomach-tone-incr': 0.5, 'hip/hip-scale-horiz-decr': 0.1,
+    # manos más chicas, dedos juntos
+    'armslegs/X-hand-scale-decr': 0.3, 'armslegs/X-hand-fingers-distance-decr': 0.8, 'armslegs/X-hand-fingers-length-decr': 0.15,
     # cuello ancho
     'neck/neck-scale-horiz-incr': 0.7, 'neck/neck-scale-depth-incr': 0.6,
     # brazos y piernas fuertes
@@ -23,7 +25,7 @@ DETAILS = {
 }
 
 def build_shape(b):
-    macro(b, gender=1.0, age=0.56, muscle=0.8, weight=0.52, height=0.62, proportions=0.95,
+    macro(b, gender=1.0, age=0.6, muscle=0.8, weight=0.6, height=0.62, proportions=0.7,
           race={'african': 0.28, 'asian': 0.12, 'caucasian': 0.6})
     for k, w in DETAILS.items():
         for n in ([k.replace('X-', 'l-'), k.replace('X-', 'r-')] if 'X-' in k else [k]):
