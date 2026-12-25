@@ -1,0 +1,22 @@
+{
+ "parte": "trabajos-taxi",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "trabajo taxi",
+   "ok": true,
+   "extra": "{\"id\":\"taxi\",\"pasos\":\"pickup@0s ride@40s\",\"tarde\":0,\"s\":222,\"hechos\":1,\"gano\":10.15,\"choques\":22,\"fuerte\":5,\"arreglos\":0,\"atasco\":1,\"duros\":[[16.1,13.6,0.09,\"m_hyundai_grand_i10:ai:0\",-373,879]],\"d\":null,\"queda\":null}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
