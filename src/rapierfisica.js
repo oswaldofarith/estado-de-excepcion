@@ -391,7 +391,8 @@ export class FisicaCarro {
     this.leer(); v1 = this.vel3;
     // lo que cambió la velocidad sin que fueran llantas ni gravedad: un golpe
     const dx = v1.x - v0.x, dz = v1.z - v0.z, dv = Math.hypot(dx, dz);
-    if (dv > 0.6) this.golpes.push({ dv, nx: dx / dv, nz: dz / dv });
+    // no vale más que la rapidez con que iba hacia la pared: el resto es rebote
+    if (dv > 0.6) this.golpes.push({ dv: Math.min(dv, Math.max(0, -(v0.x * dx + v0.z * dz) / dv) * 1.15 + 0.5), nx: dx / dv, nz: dz / dv });
     const vS = v1.x * -Math.sin(this.heading) + v1.z * Math.cos(this.heading);
     this.slip = Math.abs(vS); this.derrapa = desl > 2.2;
   }
