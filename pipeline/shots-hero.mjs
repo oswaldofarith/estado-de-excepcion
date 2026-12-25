@@ -180,6 +180,11 @@ async function play(size, viewport, phone) {
     await close(page, `${out}/${size}-cara-tres-cuartos.png`, 0.6, 1.25, 1.75 * hs, 0.02);
     await close(page, `${out}/${size}-cuerpo-frente.png`, 0.05, 6.2, 1.0 * hs, 0.15);
     await close(page, `${out}/${size}-cuerpo-lado.png`, Math.PI / 2, 6.2, 1.0 * hs, 0.15);
+    // las cuatro vistas de las hojas (frente, tres cuartos, lado, espalda), de cuerpo entero y de la cabeza
+    await close(page, `${out}/${size}-cuerpo-tres-cuartos.png`, 0.6, 6.2, 1.0 * hs, 0.15);
+    await close(page, `${out}/${size}-cuerpo-espalda.png`, Math.PI, 6.2, 1.0 * hs, 0.15);
+    await close(page, `${out}/${size}-cara-lado.png`, Math.PI / 2, 1.25, 1.75 * hs, 0.02);
+    await close(page, `${out}/${size}-cara-espalda.png`, Math.PI, 1.25, 1.75 * hs, 0.02);
   }
   if (phone) {
     check(size, 'quieto', st.speed < 0.2 && st.move < 0.1, `v=${st.speed.toFixed(2)}`);
