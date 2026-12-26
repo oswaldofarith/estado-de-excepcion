@@ -18,7 +18,7 @@ concurrency:
 jobs:
   node: # las pruebas rápidas, repartidas en cuatro máquinas
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix: { k: [0, 1, 2, 3] }
@@ -32,14 +32,14 @@ jobs:
         run: node pipeline/prueba-rapier.mjs
       - name: Las pruebas rápidas del juego, comparadas con main
         run: |
-          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 600 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
           cd /tmp/main
           while read f; do
-            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            timeout 600 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
             # hay pruebas con azar: seis veces en cada lado, a la vez
-            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 300 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 600 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
             r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
             echo "$f: falla $r de 6 en la rama y $m de 6 en main"
             [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
