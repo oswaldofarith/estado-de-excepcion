@@ -430,7 +430,7 @@ function level(all) {
     const gi = idx(Math.max(0, Math.min(NX - 1, Math.round((x - gx0) / STEP))), Math.max(0, Math.min(NZ - 1, Math.round((z - gz0) / STEP))));
     if (o.y0 < 0.05) o.fix = 0;
     for (const l of LAKES) {
-      if (l.d[gi] === 0) o.fix = l.y; // el puente sobre el lago va a ras del agua, como los del río
+      if (l.d[gi] <= 12) o.fix = l.y; // el puente sobre el lago va a ras del agua, como los del río
       else if (l.d[gi] < 25) { o.min = l.y; o.y0 = Math.max(o.y0, l.y); } // y la vía de la orilla, nunca más abajo que el agua
     }
     P.push(o);
@@ -558,7 +558,7 @@ function level(all) {
   }
   // el lecho de los lagos, otra vez a su nivel
   for (const l of LAKES) for (let k = 0; k < hgt.length; k++) {
-    if (l.d[k] === 0) hgt[k] = l.y;
+    if (l.d[k] <= 14) hgt[k] = l.y; // con la orilla: si no, el terreno tapaba el agua del borde
     else if (l.d[k] < 25) hgt[k] = Math.max(hgt[k], l.y);
   }
   console.log(`vías del Cerro Azul niveladas: ${count} ${all ? 'calles de barrio' : 'vías mayores'} de ${lines.length}`);

@@ -210,7 +210,7 @@ if (parte === 'hoy') {
   const hacia = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
   const F = [
     ['espol-hacia-el-lago', [-7090, -5122], [-7134, -5084]], ['espol-sobre-el-lago', [-7150, -5072], [-7185, -5045]], ['espol-regreso', [-7252, -5010], [-7185, -5045]],
-    ['espol-subida', [-7031, -5189], [-7078, -5132]], ['antenas-antes-del-hueco', [-7550, -1153], [-7541, -1115]], ['antenas-hueco', [-7541, -1115], [-7522, -1070]], ['antenas-bajando', [-7592, -1030], [-7548, -1039]],
+    ['espol-subida', [-7031, -5189], [-7078, -5132]], ['antenas-antes-del-hueco', [-7550, -1153], [-7541, -1115]], ['antenas-hueco', [-7541, -1115], [-7522, -1070]], ['antenas-borde', [-7529, -1094], [-7522, -1065]], ['antenas-curva', [-7525, -1057], [-7548, -1039]], ['antenas-bajando', [-7592, -1030], [-7548, -1039]],
     ['espol-lago-del-campus', [-8790, -5130], [-8880, -5080]], ['espol-rectorado', [-9010, -4750], [-9040, -4870]],
   ];
   for (const [n, a, b] of F) {
