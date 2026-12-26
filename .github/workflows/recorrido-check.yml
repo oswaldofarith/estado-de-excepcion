@@ -77,7 +77,7 @@ jobs:
       - name: Vistas
         env:
           MODO: vistas
-          SOLO: ${{ contains(github.event.head_commit.message, '[peso]') && 'peso' || '' }}
+          SOLO: ${{ contains(github.event.head_commit.message, '[peso]') && 'peso' || contains(github.event.head_commit.message, '[r2]') && 'r2' || '' }}
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
