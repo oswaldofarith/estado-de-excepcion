@@ -1,0 +1,885 @@
+[
+  {
+    "file": "pc-pe-mall.png",
+    "seen": {
+      "x": -7281,
+      "z": -9094,
+      "h": 101
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-mall",
+        "d": -90,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1134954701",
+        "d": 68,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1465199647",
+        "d": 88,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "nw-s-paraisodelaflor",
+        "d": 97,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134954698",
+        "d": 194,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954700",
+        "d": 205,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954699",
+        "d": 222,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959688",
+        "d": 262,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "cg-998786360",
+        "d": 276,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954697",
+        "d": 340,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959687",
+        "d": 367,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954691",
+        "d": 384,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 30,
+    "pos": [
+      -7200,
+      null,
+      -9088
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 164,
+    "textures": 33,
+    "errors": []
+  },
+  {
+    "file": "pc-pe-hosp.png",
+    "seen": {
+      "x": -7021,
+      "z": -10567,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-hosp",
+        "d": -287,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "pe-i1134957859",
+        "d": 143,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1134957861",
+        "d": 243,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "cg-904268324",
+        "d": 243,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134957862",
+        "d": 260,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134957860",
+        "d": 264,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1465422732",
+        "d": 269,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1465424536",
+        "d": 300,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "cg-904274532",
+        "d": 302,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -7046,
+      null,
+      -10502
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 147,
+    "textures": 29,
+    "errors": []
+  },
+  {
+    "file": "pc-pe-ocho.png",
+    "seen": {
+      "x": -7288,
+      "z": -7938,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i1526762227",
+        "d": -92,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-ocho",
+        "d": -71,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1370760988",
+        "d": 160,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134959692",
+        "d": 192,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i166273899",
+        "d": 216,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959693",
+        "d": 256,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526773424",
+        "d": 330,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526757635",
+        "d": 348,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959691",
+        "d": 382,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 31,
+    "pos": [
+      -7219,
+      null,
+      -7942
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 186,
+    "textures": 34,
+    "errors": []
+  },
+  {
+    "file": "pc-pe-zona.png",
+    "seen": {
+      "x": -6691,
+      "z": -14130,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i832252709",
+        "d": -31,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i832252704",
+        "d": 69,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i45984132",
+        "d": 150,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1550618773",
+        "d": 233,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252702",
+        "d": 267,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i832252703",
+        "d": 371,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i46027859",
+        "d": 426,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 27,
+    "pos": [
+      -6701,
+      null,
+      -14128
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 140,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "pc-pronaca.png",
+    "seen": {
+      "x": -6691,
+      "z": -14130,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i832252704",
+        "d": -45,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i45984132",
+        "d": 30,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252702",
+        "d": 33,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1550618773",
+        "d": 77,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252709",
+        "d": 114,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i832252703",
+        "d": 186,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 28,
+    "pos": [
+      -6711,
+      null,
+      -14367
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 140,
+    "textures": 32,
+    "errors": []
+  },
+  {
+    "file": "pc-central.png",
+    "seen": {
+      "x": -6691,
+      "z": -14130,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "vd-peni",
+        "d": -276,
+        "built": true,
+        "meshes": 5
+      },
+      {
+        "k": "pe-i232634482",
+        "d": -58,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i232634468",
+        "d": -56,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "vd-regional",
+        "d": 79,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i285316998",
+        "d": 376,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i285316787",
+        "d": 397,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i832326726",
+        "d": 423,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 34,
+    "pos": [
+      -7021,
+      null,
+      -15439
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 130,
+    "textures": 32,
+    "errors": []
+  },
+  {
+    "file": "pc-pe-puente.png",
+    "seen": {
+      "x": -4674,
+      "z": -14270,
+      "h": 144
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i750213642",
+        "d": -14,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-florencia",
+        "d": 141,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-genova",
+        "d": 271,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-bari",
+        "d": 414,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -4601,
+      null,
+      -14180
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 137,
+    "textures": 25,
+    "errors": []
+  },
+  {
+    "file": "pc-pascuales.png",
+    "seen": {
+      "x": -6691,
+      "z": -14130,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [
+      {
+        "k": "pe-i190831212",
+        "d": 266,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -5655,
+      null,
+      -13421
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 141,
+    "textures": 32,
+    "errors": []
+  },
+  {
+    "file": "pc-prosperina.png",
+    "seen": {
+      "x": -6691,
+      "z": -14130,
+      "h": 150
+    },
+    "tri_alto": 1,
+    "sites": [],
+    "load_s": 26,
+    "pos": [
+      -6134,
+      null,
+      -5875
+    ],
+    "calls": 1,
+    "triangles": 1,
+    "geometries": 160,
+    "textures": 31,
+    "errors": []
+  },
+  {
+    "file": "tel-pe-mall.png",
+    "seen": {
+      "x": -7281,
+      "z": -9094,
+      "h": 101
+    },
+    "tri_alto": 443567,
+    "sites": [
+      {
+        "k": "pe-mall",
+        "d": -90,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1134954701",
+        "d": 68,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1465199647",
+        "d": 88,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "nw-s-paraisodelaflor",
+        "d": 97,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134954698",
+        "d": 194,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1134954700",
+        "d": 205,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1134954699",
+        "d": 222,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959688",
+        "d": 262,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "cg-998786360",
+        "d": 276,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954697",
+        "d": 340,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959687",
+        "d": 367,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134954691",
+        "d": 384,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -7200,
+      null,
+      -9088
+    ],
+    "calls": 153,
+    "triangles": 499593,
+    "geometries": 169,
+    "textures": 17,
+    "errors": []
+  },
+  {
+    "file": "tel-pe-hosp.png",
+    "seen": {
+      "x": -7021,
+      "z": -10567,
+      "h": 150
+    },
+    "tri_alto": 420620,
+    "sites": [
+      {
+        "k": "pe-hosp",
+        "d": -287,
+        "built": true,
+        "meshes": 6
+      },
+      {
+        "k": "pe-i1134957859",
+        "d": 143,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1134957861",
+        "d": 243,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "cg-904268324",
+        "d": 243,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134957862",
+        "d": 260,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1134957860",
+        "d": 264,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i1465422732",
+        "d": 269,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1465424536",
+        "d": 300,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "cg-904274532",
+        "d": 302,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 23,
+    "pos": [
+      -7046,
+      null,
+      -10502
+    ],
+    "calls": 137,
+    "triangles": 429589,
+    "geometries": 139,
+    "textures": 13,
+    "errors": []
+  },
+  {
+    "file": "tel-pe-ocho.png",
+    "seen": {
+      "x": -7288,
+      "z": -7938,
+      "h": 150
+    },
+    "tri_alto": 388714,
+    "sites": [
+      {
+        "k": "pe-i1526762227",
+        "d": -92,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-ocho",
+        "d": -71,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1370760988",
+        "d": 160,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134959692",
+        "d": 192,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i166273899",
+        "d": 216,
+        "built": true,
+        "meshes": 3
+      },
+      {
+        "k": "pe-i1134959693",
+        "d": 256,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526773424",
+        "d": 330,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1526757635",
+        "d": 348,
+        "built": false,
+        "meshes": 0
+      },
+      {
+        "k": "pe-i1134959691",
+        "d": 382,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 26,
+    "pos": [
+      -7219,
+      null,
+      -7942
+    ],
+    "calls": 124,
+    "triangles": 356407,
+    "geometries": 157,
+    "textures": 16,
+    "errors": []
+  },
+  {
+    "file": "tel-pe-zona.png",
+    "seen": {
+      "x": -6691,
+      "z": -14130,
+      "h": 150
+    },
+    "tri_alto": 361088,
+    "sites": [
+      {
+        "k": "pe-i832252709",
+        "d": -31,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i832252704",
+        "d": 69,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i45984132",
+        "d": 150,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i1550618773",
+        "d": 233,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "pe-i832252702",
+        "d": 267,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i832252703",
+        "d": 371,
+        "built": true,
+        "meshes": 2
+      },
+      {
+        "k": "pe-i46027859",
+        "d": 426,
+        "built": false,
+        "meshes": 0
+      }
+    ],
+    "load_s": 24,
+    "pos": [
+      -6701,
+      null,
+      -14128
+    ],
+    "calls": 84,
+    "triangles": 337216,
+    "geometries": 117,
+    "textures": 15,
+    "errors": []
+  },
+  {
+    "file": "tel-pe-puente.png",
+    "seen": {
+      "x": -4674,
+      "z": -14270,
+      "h": 144
+    },
+    "tri_alto": 270112,
+    "sites": [
+      {
+        "k": "pe-i750213642",
+        "d": -14,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-florencia",
+        "d": 141,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-genova",
+        "d": 271,
+        "built": true,
+        "meshes": 4
+      },
+      {
+        "k": "au-bari",
+        "d": 414,
+        "built": true,
+        "meshes": 4
+      }
+    ],
+    "load_s": 21,
+    "pos": [
+      -4601,
+      null,
+      -14180
+    ],
+    "calls": 70,
+    "triangles": 245494,
+    "geometries": 110,
+    "textures": 14,
+    "errors": []
+  }
+]
