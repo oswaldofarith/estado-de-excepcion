@@ -130,12 +130,28 @@ const POOL_WET_APPLY = /* glsl */ `
   diffuseColor = vec4(lit, opacity);
 }
 `;
+// El charco es un cuadro plano a la altura del poste; donde el piso de al lado queda un poco más alto (el
+// parterre, el bordillo, la calzada de un paso a desnivel) lo tapaba y la luz se cortaba en línea recta. Cada
+// vértice se acerca a la cámara por su propia visual: en la pantalla queda en el mismo sitio, pero se pinta
+// encima de lo que esté hasta ~0,3 m más alto (más cuando la cámara mira casi de lado). Las paredes de verdad lo
+// siguen tapando.
+const POOL_LIFT = /* glsl */ `
+#include <project_vertex>
+{
+  vec3 gyeUp = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+  float gyeD = length(mvPosition.xyz);
+  float gyeS = dot(-mvPosition.xyz / max(gyeD, 1e-3), gyeUp);
+  float gyeB = clamp(0.32 / max(gyeS, 0.12), 0.45, 2.6);
+  mvPosition.xyz *= max(0.05, 1.0 - gyeB / max(gyeD, 1e-3));
+  gl_Position = projectionMatrix * mvPosition;
+}
+`;
 export const POOL_NEAR = { value: 0 };
 export function wetPool(m, key) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, WET);
     sh.uniforms.uPoolNear = POOL_NEAR;
-    sh.vertexShader = POOL_WET_V + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+    sh.vertexShader = POOL_WET_V + sh.vertexShader.replace('#include <project_vertex>', POOL_LIFT).replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
 #ifdef USE_INSTANCING
   vGyeWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
 #else
@@ -145,7 +161,7 @@ export function wetPool(m, key) {
   };
   m.customProgramCacheKey = () => key;
 }
-wetPool(poolMat, 'gye-pool-wet-3');
+wetPool(poolMat, 'gye-pool-wet-4');
 
 // Faros: con la calle mojada el haz brilla más, y detrás de cada carro (u entre 2 y 3, ver beamGeo de
 // carmodels.js y actors.js) aparece el reflejo rojo de las luces de freno. Los haces viejos (u de 0 a 1) no cambian.
