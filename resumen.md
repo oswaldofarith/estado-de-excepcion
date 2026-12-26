@@ -1,0 +1,12 @@
+- ✓ [pc] se arma santaana (3_-6) con sus casas de ladera 82 de ladera · 168 edificios · 168 sólidos
+- ✓ [pc] se arma carmen (1_-6) con sus casas de ladera 42 de ladera · 68 edificios · 60 sólidos
+- ✓ [pc] se arma mapasingue (-26_-25) con sus casas de ladera 201 de ladera · 237 edificios · 237 sólidos
+- ✓ [pc] se arma miradornorte (-19_-32) con sus casas de ladera 103 de ladera · 158 edificios · 158 sólidos
+- ✓ [pc] se arma saneduardo (-17_-4) con sus casas de ladera 163 de ladera · 174 edificios · 174 sólidos
+- ✓ [pc] se arma sanfelipe (-26_-38) con sus casas de ladera 63 de ladera · 97 edificios · 97 sólidos
+- ✓ [pc] se arma cerroazul (-37_-22) con sus casas de ladera 74 de ladera · 100 edificios · 100 sólidos
+- ✓ [pc] cuadros por segundo en Mapasingue (swiftshader) 1.7
+- ✓ [pc] sin errores en la consola 
+- ✓ [tel] se arma santaana (3_-6) con sus casas de ladera 82 de ladera · 168 edificios · 168 sólidos
+- ✓ [tel] se arma mapasingue (-26_-25) con sus casas de ladera 201 de ladera · 237 edificios · 237 sólidos
+- ✓ [tel] sin errores en la consola 
