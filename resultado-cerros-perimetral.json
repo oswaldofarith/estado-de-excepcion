@@ -1,0 +1,82 @@
+{
+ "parte": "cerros-perimetral",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "perimetral ida",
+   "ok": true,
+   "extra": "{\"n\":\"perimetral\",\"dir\":1,\"m\":2039.65,\"s\":123.45,\"d\":11.98,\"avance\":0.99,\"aire\":0.2,\"hunde\":-0.04,\"donde\":[-7129,-4119],\"ay\":0.17,\"up\":0.98,\"quieto\":0.08,\"traba\":[-6928,-5399],\"toca\":\"\",\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"sano\":true}"
+  },
+  {
+   "n": "perimetral vuelta",
+   "ok": true,
+   "extra": "{\"n\":\"perimetral\",\"dir\":-1,\"m\":2037.09,\"s\":121.33,\"d\":11.76,\"avance\":0.99,\"aire\":0.19,\"hunde\":-0.07,\"donde\":[-6918,-5009],\"ay\":0.17,\"up\":0.98,\"quieto\":0.08,\"traba\":[-7262,-3416],\"toca\":\"\",\"choques\":0,\"fuerte\":0,\"atasco\":0,\"vuelco\":0,\"sano\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "perimetral 1": {
+   "n": "perimetral",
+   "dir": 1,
+   "m": 2039.6505126953125,
+   "s": 123.45,
+   "d": 11.980708191689425,
+   "avance": 0.9926793557833089,
+   "aire": 0.19526429308825044,
+   "hunde": -0.04255045545177438,
+   "donde": [
+    -7129,
+    -4119
+   ],
+   "ay": 0.1714324951171875,
+   "up": 0.9816846033973947,
+   "quieto": 0.08333333333333333,
+   "traba": [
+    -6928,
+    -5399
+   ],
+   "toca": "",
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "sano": true
+  },
+  "perimetral -1": {
+   "n": "perimetral",
+   "dir": -1,
+   "m": 2037.086669921875,
+   "s": 121.33333333333333,
+   "d": 11.755718158736318,
+   "avance": 0.9926362297496318,
+   "aire": 0.19110136302187897,
+   "hunde": -0.07086777022609425,
+   "donde": [
+    -6918,
+    -5009
+   ],
+   "ay": 0.16559600830078125,
+   "up": 0.9835934940270245,
+   "quieto": 0.08333333333333333,
+   "traba": [
+    -7262,
+    -3416
+   ],
+   "toca": "",
+   "choques": 0,
+   "fuerte": 0,
+   "atasco": 0,
+   "vuelco": 0,
+   "sano": true
+  }
+ }
+}
