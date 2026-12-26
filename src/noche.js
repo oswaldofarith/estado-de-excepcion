@@ -293,11 +293,14 @@ vec3 gyeLampLight(vec3 alb) {
       vec2 R = cam + (L.xz - cam) * hc / (hc + hl);
       vec2 d = P - R;
       float sa = dot(d, ax), sb = dot(d, vec2(-ax.y, ax.x));
-      float SL = rad * 0.55, SW = 0.22 + rad * 0.05;
-      float ripple = 0.55 + 0.45 * gyeLN(vec2(sb * 1.5, sa * 2.2 - uLampT * (1.5 + 3.0 * uLampRain)));
-      float st = exp(-sa * sa / (SL * SL) - sb * sb / (SW * SW)) * ripple * smoothstep(1.0, 0.72, t);
+      // igual que en fx.js: ancho y difuso, se alarga solo cuando la cámara mira de lado
+      float gr = al / (al + hc);
+      float SW = 0.7 + rad * 0.16, SL = max(SW * 1.15, rad * (0.2 + 0.45 * gr));
+      float ripple = 0.8 + 0.2 * gyeLN(vec2(sb * 0.8, sa * 1.2 - uLampT * (1.5 + 3.0 * uLampRain)));
+      float sq = sa * sa / (SL * SL) + sb * sb / (SW * SW);
+      float st = (0.65 * exp(-sq) + 0.35 * exp(-sq * 0.3)) * ripple * smoothstep(1.0, 0.6, t);
       vec3 tint = uLampC[i] / max(max(uLampC[i].r, uLampC[i].g), max(uLampC[i].b, 1e-3));
-      c += tint * st * uLampWet * 0.75 * up * max(max(uLampC[i].r, uLampC[i].g), uLampC[i].b);
+      c += tint * st * uLampWet * 0.4 * up * max(max(uLampC[i].r, uLampC[i].g), uLampC[i].b);
     }
     acc += c * side;
   }
