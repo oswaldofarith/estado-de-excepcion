@@ -156,7 +156,7 @@ def hull_push(P, cen):
 FH_Y0, FH_Y1, FH_BACK = 1.835, 1.915, 0.024   # frente: desde dónde, hasta dónde y cuánto se echa atrás
 CHEEK_Y, CHEEK_OUT = 1.742, 0.010   # mejillas: altura y cuánto salen
 CHIN_FWD, CHIN_NARROW = 0.005, 0.16   # barbilla: cuánto avanza y cuánto se angosta
-HONEY = (0.82, 0.56, 0.20)   # color miel de los ojos
+HONEY = (0.56, 0.36, 0.12)   # color miel de los ojos
 IRIS_R = 0.44                 # radio del iris, en radios del ojo
 
 def shell_jacket(d, Pk, WAIST, n):
