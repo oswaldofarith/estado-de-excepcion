@@ -154,10 +154,11 @@ beamMat.onBeforeCompile = (sh) => {
   sh.fragmentShader = 'uniform float uWet;\nuniform float uWetT;\n' + sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
   if (vMapUv.x > 1.5) {
     float t = vMapUv.x - 2.0, y = (vMapUv.y - 0.5) * 2.0;
-    // un resplandor rojo suave y corto, sin franjas: las dos luces se funden y se apagan hacia los bordes
-    float lane = exp(-pow((abs(y) - 0.3) / 0.42, 2.0)) * smoothstep(1.0, 0.6, abs(y));
-    float wob = 0.9 + 0.1 * sin(t * 14.0 - uWetT * 6.0 + y * 2.0);
-    float k = lane * exp(-t * 5.0) * smoothstep(0.0, 0.12, t) * wob * uWet * 0.9;
+    // un resplandor rojo suave y corto, sin franjas: una mancha redonda que se apaga en unos 2 m detrás
+    // del carro (el cuadro mide 8 m de largo y 3 m de ancho)
+    float al = t * 8.0, ac = y * 1.5;
+    float wob = 0.92 + 0.08 * sin(al * 2.0 - uWetT * 6.0);
+    float k = exp(-pow(al / 1.9, 2.0) - pow(ac / 1.05, 2.0)) * smoothstep(0.0, 0.35, al) * wob * uWet * 0.75;
     diffuseColor = vec4(vec3(1.0, 0.09, 0.05) * k, opacity);
   } else {
     #include <map_fragment>
