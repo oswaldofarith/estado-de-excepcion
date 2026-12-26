@@ -84,6 +84,7 @@ jobs:
           - { n: juego, c: "manejo juego" }
           - { n: vias-0, c: "manejo vias-0" }
           - { n: vias-4, c: "manejo vias-4" }
+          - { n: vias-4-antes, c: "manejo vias-4", antes: 1 }
           - { n: misiones, c: missions, m: 1 }
           - { n: quito, c: lugares-jj, m: 1 }
           - { n: laderas, c: laderas, m: 1 }

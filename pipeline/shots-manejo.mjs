@@ -171,7 +171,7 @@ if (parte === 'hoy') {
     perimetral: { a: [-6932, -5400], b: [-7279, -3414], v: 'bus_p0' }, aeropuerto: { a: null, b: null, v: 'propio' },
   };
   await E(async () => {
-    const g = window.__gye; await g.hud.ruta.load(); window.__piloto(); window.__sube(g.ownCar); window.__solo();
+    const g = window.__gye; await g.hud.ruta.load(); window.__sube(g.ownCar); window.__solo(); window.__piloto();
     window.__lleva = async (x, z) => { const P = g.player, v = P.vehicle || g.ownCar; for (let i = 0; i < 400; i++) { v.pos.x = P.pos.x = x; v.pos.z = P.pos.z = z; v.vel.x = v.vel.z = 0; g.world.update(x, z); window.__ver = false; window.__tick(); await new Promise((r) => setTimeout(r, 60)); if (i > 15 && g.world.pending === 0) break; } window.__ver = true; };
   });
   for (const [n, V] of Object.entries(VIAS)) {
@@ -206,7 +206,7 @@ if (parte === 'hoy') {
 } else if (parte === 'cerrosfotos') {
   // los dos sitios reportados y el lago, con la cámara del juego detrás del carro y desde arriba
   await E(() => window.__quieto());
-  await E(async () => { const g = window.__gye; window.__piloto(); window.__sube(g.ownCar); window.__solo(); });
+  await E(async () => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); window.__piloto(); });
   const hacia = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
   const F = [
     ['espol-hacia-el-lago', [-7090, -5122], [-7134, -5084]], ['espol-sobre-el-lago', [-7150, -5072], [-7185, -5045]], ['espol-regreso', [-7252, -5010], [-7185, -5045]],
