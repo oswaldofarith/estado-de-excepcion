@@ -125,6 +125,36 @@ export function addFlatPolygon(b, flat, y, color, hfn) {
   for (const t of tris) b.tri(base + t[0], base + t[1], base + t[2]);
 }
 
+// La parte de un polígono plano que cae dentro del rectángulo [x0, x1] × [z0, z1]. Es para las áreas más anchas que
+// lo que se carga alrededor del jugador (el Parque Samanes, la Isla Santay): cada cuadro del mapa dibuja su pedazo.
+// Se triangula el polígono entero y se recorta triángulo a triángulo, que al ser convexos se recortan sin sorpresas.
+function clipHalf(poly, axis, v, sign) {
+  const out = [], n = poly.length / 2;
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const ax = poly[i * 2], az = poly[i * 2 + 1], bx = poly[j * 2], bz = poly[j * 2 + 1];
+    const da = sign * ((axis ? az : ax) - v), db = sign * ((axis ? bz : bx) - v);
+    if (da >= 0) out.push(ax, az);
+    if (da >= 0 !== db >= 0) { const t = da / (da - db); out.push(ax + (bx - ax) * t, az + (bz - az) * t); }
+  }
+  return out;
+}
+export function addFlatPolygonIn(b, flat, y, color, hfn, x0, z0, x1, z1) {
+  const { pts, tris } = triangulateFlat(flat);
+  const c = color.isColor ? color : new THREE.Color(color);
+  for (const t of tris) {
+    const A = pts[t[0]], B = pts[t[1]], D = pts[t[2]];
+    if (Math.max(A.x, B.x, D.x) <= x0 || Math.min(A.x, B.x, D.x) >= x1 || Math.max(A.y, B.y, D.y) <= z0 || Math.min(A.y, B.y, D.y) >= z1) continue;
+    let q = [A.x, A.y, B.x, B.y, D.x, D.y];
+    q = clipHalf(q, 0, x0, 1); if (q.length >= 6) q = clipHalf(q, 0, x1, -1);
+    if (q.length >= 6) q = clipHalf(q, 1, z0, 1); if (q.length >= 6) q = clipHalf(q, 1, z1, -1);
+    if (q.length < 6) continue;
+    const base = b.count, n = q.length / 2;
+    for (let i = 0; i < n; i++) b.vert(q[i * 2], (hfn ? hfn(q[i * 2], q[i * 2 + 1]) : 0) + y, q[i * 2 + 1], 0, 1, 0, c);
+    for (let i = 1; i < n - 1; i++) b.tri(base, base + i, base + i + 1);
+  }
+}
+
 // Cinta (calle) a lo largo de una polilínea plana [x,z,...]
 export function addRibbon(b, flat, width, y, color, opts = {}) {
   const { hfn, vScale = 0, caps = true, step = 0 } = opts;

@@ -4,6 +4,9 @@
 // por ocupadas. Aquí, con los cuadros ya armados:
 //  - al área verde con menos de la mitad de los árboles que le tocan se le completan (lejos de casas, calles y agua);
 //  - y lleva además matas (arbustos con flor), para que el parque chico donde no cabe un árbol tampoco quede pelado.
+//  - los parques y bosques enormes (Parque Samanes, los parques lineales) traían el tope de 400 árboles del armado, uno
+//    cada media hectárea: se completan hasta uno cada 600 m² (300 m² en bosque), sin contar lo que ya cubre el manglar
+//    (c.mg) o el bosque de los cerros (data/bosque.json), y sin plantar en canchas, parqueos ni plazas.
 // Los puntos nuevos van aparte de los árboles del mapa: c.verdes (árboles) y c.matas (arbustos), [x, z, ...], y los
 // planta src/trees.js (fuera de los lugares hechos a mano). Se recalculan enteros cada vez.
 // Lo llama pipeline/build-chunks.mjs antes de escribir las regiones. Suelto, corrige los datos ya escritos:
@@ -14,6 +17,11 @@ import { fileURLToPath } from 'node:url';
 
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const VERDES = { park: 160, wood: 70 }; // m² por árbol (los mismos de build-chunks.mjs)
+const TOPE = 400; // árboles por área que pone el armado, como mucho
+const GRANDE = { park: 600, wood: 300 }; // m² por árbol en las áreas tan grandes que el tope las dejaba ralas
+const SIN_ARBOL = new Set(['pitch', 'parking', 'plaza', 'apron', 'airfield', 'pier']); // dentro de un parque: ahí no se planta
+const MG_CELL = 12.5, MG_N = 16; // la máscara de manglar de cada cuadro (c.mg), como en src/world.js
+const bits = (b64, n) => { const bin = Buffer.from(b64, 'base64'), on = new Uint8Array(n); for (let k = 0; k < n; k++) on[k] = (bin[k >> 3] >> (k & 7)) & 1; return on; };
 const C = 200, S = 25, key = (a, b) => a * 100003 + b;
 const r1 = (v) => Math.round(v * 10) / 10;
 const area = (p) => { let a = 0; for (let i = 0, n = p.length / 2; i < n; i++) { const j = (i + 1) % n; a += p[i * 2] * p[j * 2 + 1] - p[j * 2] * p[i * 2 + 1]; } return Math.abs(a / 2); };
@@ -31,10 +39,28 @@ function Grid() {
   };
 }
 
-export function reverdecer(chunks, water = [], { write = true, log = console.log } = {}) {
+export function reverdecer(chunks, water = [], { write = true, log = console.log, bosque = null } = {}) {
   const entries = chunks instanceof Map ? [...chunks.entries()] : Object.entries(chunks);
   const byKey = new Map(entries);
-  const gRoad = Grid(), gBld = Grid(), gWat = Grid(), gTree = Grid();
+  const gRoad = Grid(), gBld = Grid(), gWat = Grid(), gTree = Grid(), gNo = Grid();
+  // lo que ya está cubierto de árboles por otra vía: el manglar del cuadro y el bosque de los cerros protegidos
+  const mgCache = new Map(), bqCache = new Map();
+  const cubierto = (x, z) => {
+    const i = Math.floor(x / C), j = Math.floor(z / C), k = i + '_' + j;
+    const c = byKey.get(k);
+    if (c && c.mg) {
+      let on = mgCache.get(k); if (!on) mgCache.set(k, (on = bits(c.mg, MG_N * MG_N)));
+      if (on[Math.min(MG_N - 1, Math.floor((z - j * C) / MG_CELL)) * MG_N + Math.min(MG_N - 1, Math.floor((x - i * C) / MG_CELL))]) return true;
+    }
+    if (bosque && bosque.chunks) {
+      const n = bosque.n, B = bosque.cell * n, bi = Math.floor(x / B), bj = Math.floor(z / B), bk = bi + '_' + bj, e = bosque.chunks[bk];
+      if (e) {
+        let on = bqCache.get(bk); if (!on) bqCache.set(bk, (on = bits(e[1], n * n)));
+        if (on[Math.min(n - 1, Math.floor((z - bj * B) / bosque.cell)) * n + Math.min(n - 1, Math.floor((x - bi * B) / bosque.cell))]) return true;
+      }
+    }
+    return false;
+  };
   const putTree = (x, z) => gTree.put([x, z], { x0: x, z0: z, x1: x, z1: z });
   const areas = [];
   for (const [, c] of entries) {
@@ -47,30 +73,44 @@ export function reverdecer(chunks, water = [], { write = true, log = console.log
     }
     for (const b of c.buildings || []) if (b.p && b.p.length >= 6) gBld.put(b.p, box(b.p), 3);
     for (const k of ['trees', 'palms']) { const t = c[k] || []; for (let i = 0; i < t.length; i += 2) putTree(t[i], t[i + 1]); }
-    for (const a of c.areas || []) if (a.m && VERDES[a.k] && a.p && a.p.length >= 6) areas.push(a);
+    for (const a of c.areas || []) {
+      if (!a.m || !a.p || a.p.length < 6) continue;
+      if (VERDES[a.k]) areas.push(a);
+      else if (SIN_ARBOL.has(a.k)) gNo.put({ p: a.p, A: area(a.p) }, box(a.p));
+    }
   }
   for (const w of water) if (!w.x && w.p && w.p.length >= 6) gWat.put(w.p, box(w.p));
   // calz: basta con no pisar la calzada (el redondelito que queda entero dentro de la franja de la vereda)
+  let enArea = 0; // tamaño del área verde que se está plantando
   const libre = (x, z, sep, calz) => {
     for (const s of gRoad.at(x, z)) if (segDist(x, z, s.ax, s.az, s.bx, s.bz) < (calz ? s.calz : s.hw) + sep) return false;
     for (const p of gBld.at(x, z)) if (pin(x, z, p) || edgeDist(x, z, p) < sep + 0.6) return false;
     for (const p of gWat.at(x, z)) if (pin(x, z, p)) return false;
-    return true;
+    // la cancha, el parqueo o la plaza que está dentro del parque (no la plaza que tiene un jardín dentro)
+    for (const o of gNo.at(x, z)) if (o.A < enArea && (pin(x, z, o.p) || edgeDist(x, z, o.p) < sep)) return false;
+    return !cubierto(x, z);
   };
   const lejos = (x, z, d) => { for (const t of gTree.around(x, z)) if (Math.hypot(t[0] - x, t[1] - z) < d) return false; return true; };
-  const st = { areas: areas.length, peladas: 0, ralas: 0, arregladas: 0, sinSitio: 0, arboles: 0, matas: 0 };
+  const st = { areas: areas.length, peladas: 0, ralas: 0, grandes: 0, arregladas: 0, sinSitio: 0, arboles: 0, matas: 0 };
   const lista = [];
   // las áreas de mayor a menor no; en el orden del mapa, que es estable
   for (const a of areas) {
-    const A = area(a.p), b = box(a.p);
-    const meta = A < VERDES[a.k] ? (A >= 25 ? 1 : 0) : Math.min(400, Math.floor(A / VERDES[a.k]));
-    let hay = 0;
-    for (let u = Math.floor(b.x0 / S); u <= Math.floor(b.x1 / S); u++) for (let v = Math.floor(b.z0 / S); v <= Math.floor(b.z1 / S); v++) for (const t of gTree.at(u * S + 1, v * S + 1)) if (pin(t[0], t[1], a.p)) hay++;
-    if (hay > 0 && hay >= meta * 0.5) continue;
-    if (hay === 0) st.peladas++; else st.ralas++;
+    const A0 = area(a.p), b = box(a.p);
+    enArea = A0;
     // azar con semilla del área: siempre los mismos puntos
     let seed = (Math.abs(Math.round(a.p[0] * 10) * 7919 + Math.round(a.p[1] * 10) * 104729 + a.p.length) % 2147483646) + 1;
     const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    // la parte del área que no cubren ya el manglar ni el bosque de los cerros (por muestreo)
+    let dentro = 0, tapados = 0;
+    for (let n = 0; n < 400 && dentro < 150; n++) { const x = b.x0 + R() * (b.x1 - b.x0), z = b.z0 + R() * (b.z1 - b.z0); if (pin(x, z, a.p)) { dentro++; if (cubierto(x, z)) tapados++; } }
+    const A = A0 * (dentro ? 1 - tapados / dentro : 1);
+    if (dentro && tapados / dentro > 0.9) continue;
+    const grande = A > TOPE * VERDES[a.k];
+    const meta = A < VERDES[a.k] ? (A >= 25 ? 1 : 0) : grande ? Math.max(TOPE, Math.floor(A / GRANDE[a.k])) : Math.floor(A / VERDES[a.k]);
+    let hay = 0;
+    for (let u = Math.floor(b.x0 / S); u <= Math.floor(b.x1 / S); u++) for (let v = Math.floor(b.z0 / S); v <= Math.floor(b.z1 / S); v++) for (const t of gTree.at(u * S + 1, v * S + 1)) if (pin(t[0], t[1], a.p)) hay++;
+    if (hay > 0 && hay >= meta * (grande ? 0.8 : 0.5)) continue;
+    if (hay === 0) st.peladas++; else if (grande) st.grandes++; else st.ralas++;
     const pone = (n, borde, sep, entre, lista, calz) => {
       let puestos = 0;
       for (let tries = 0; puestos < n && tries < n * 60 + 60; tries++) {
@@ -87,13 +127,13 @@ export function reverdecer(chunks, water = [], { write = true, log = console.log
     // árboles: a 2 m del borde (1 m en un parque chico), a 1,5 m de calles y casas y a 5 m de otro árbol
     const nA = pone(Math.max(0, meta - hay), A < 400 ? 1 : 2, 1.5, 5, 'verdes');
     // matas solo en parques: una cada 60 m² (de 2 a 40), a medio metro del borde y a 2 m de otra planta
-    let nM = a.k === 'park' ? pone(Math.max(2, Math.min(40, Math.round(A / 60))), 0.5, 0.4, 2, 'matas') : 0;
+    let nM = a.k === 'park' && !grande ? pone(Math.max(2, Math.min(40, Math.round(A / 60))), 0.5, 0.4, 2, 'matas') : 0;
     if (a.k === 'park' && !nA && !nM && !hay) nM = pone(2, 0.4, 0.5, 2, 'matas', true);
     st.arboles += nA; st.matas += nM;
     if (nA + nM + hay > 0) st.arregladas++; else st.sinSitio++;
-    lista.push([a.k, Math.round(A), a.n || '', Math.round((b.x0 + b.x1) / 2), Math.round((b.z0 + b.z1) / 2), hay, nA, nM]);
+    lista.push([a.k, Math.round(A0), a.n || '', Math.round((b.x0 + b.x1) / 2), Math.round((b.z0 + b.z1) / 2), hay, nA, nM]);
   }
-  log(`reverdecer: ${st.areas} parques y bosques · ${st.peladas} sin un solo árbol y ${st.ralas} con menos de la mitad de los que les tocan · ${st.arboles} árboles y ${st.matas} matas nuevos · ${st.sinSitio} sin sitio donde plantar (todo calle, casa o agua)`);
+  log(`reverdecer: ${st.areas} parques y bosques · ${st.peladas} sin un solo árbol y ${st.ralas} con menos de la mitad de los que les tocan y ${st.grandes} enormes con un árbol cada media hectárea · ${st.arboles} árboles y ${st.matas} matas nuevos · ${st.sinSitio} sin sitio donde plantar (todo calle, casa o agua)`);
   st.lista = lista;
   return st;
 }
@@ -110,7 +150,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     regs.set(f, reg); before.set(f, txt);
     Object.assign(all, reg);
   }
-  const st = reverdecer(all, JSON.parse(readFileSync(new URL('./water.json', dir), 'utf8')), { write: !ver });
+  let bosque = null;
+  try { bosque = JSON.parse(readFileSync(new URL('./bosque.json', dir), 'utf8')); } catch { /* sin máscara de bosque */ }
+  const st = reverdecer(all, JSON.parse(readFileSync(new URL('./water.json', dir), 'utf8')), { write: !ver, bosque });
   if (process.env.LISTA) writeFileSync(process.env.LISTA, JSON.stringify(st.lista));
   if (!ver) {
     let changed = 0;

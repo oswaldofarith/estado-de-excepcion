@@ -1,6 +1,6 @@
 // Mundo: carga por chunks, mallas fusionadas, colisiones y agua.
 import * as THREE from 'three';
-import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
+import { Builder, addRibbon, addFlatPolygon, addFlatPolygonIn, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
 import { heightAt, hillsNear, loadTerrain, eachTile, cellMax, coarseDrops } from './terrain.js';
 import { addStairs } from './escalones.js';
@@ -810,9 +810,14 @@ export class World {
     }
     // --- áreas planas (parques, plazas) ---
     for (const a of d.areas) {
-      if (!a.m) continue;
-      if (a.k !== 'pier' && areaTouchesHill(a.p)) continue;
-      addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
+      const hill = a.k !== 'pier' && areaTouchesHill(a.p);
+      // El área entera la dibuja un solo cuadro (el que lleva a.m). Si es más ancha que lo que se carga alrededor del
+      // jugador (el Parque Samanes mide más de 2 km), lejos de ese cuadro se quedaba sin césped: de esas, cada cuadro
+      // dibuja el pedazo que le cae dentro.
+      const big = !hill && a.k !== 'pier' && areaIsWide(a.p);
+      if (big) addFlatPolygonIn(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, hfn, x0, z0, x1, z1);
+      if (!a.m || hill) continue;
+      if (!big) addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
       if (a.k === 'pier') addPierSides(flat, a.p);
       if (a.k === 'campus' && !a.i && !(a.n && this.noCampus.some((re) => re.test(a.n)))) addCampus(flat, group, a, hfn);
       if (a.n) for (const h of this.areaHooks) if (h.re.test(a.n)) h.fn(a, group);
@@ -1056,6 +1061,12 @@ export function pointInFlat(x, z, p) {
     if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
+}
+// ¿más ancha que 300 m? (con el radio de carga, de ahí en adelante el cuadro principal puede no estar cargado)
+function areaIsWide(p) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); }
+  return x1 - x0 > 300 || z1 - z0 > 300;
 }
 function areaTouchesHill(p) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
