@@ -158,7 +158,7 @@ beamMat.onBeforeCompile = (sh) => {
     // del carro (el cuadro mide 8 m de largo y 3 m de ancho)
     float al = t * 8.0, ac = y * 1.5;
     float wob = 0.92 + 0.08 * sin(al * 2.0 - uWetT * 6.0);
-    float k = exp(-pow(al / 1.9, 2.0) - pow(ac / 1.05, 2.0)) * smoothstep(0.0, 0.35, al) * wob * uWet * 0.75;
+    float k = exp(-pow(al / 1.9, 2.0) - pow(ac / 0.85, 2.0)) * smoothstep(1.0, 0.5, abs(y)) * smoothstep(0.0, 0.35, al) * wob * uWet * 0.75;
     diffuseColor = vec4(vec3(1.0, 0.09, 0.05) * k, opacity);
   } else {
     #include <map_fragment>
