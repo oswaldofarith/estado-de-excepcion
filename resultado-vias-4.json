@@ -1,0 +1,27 @@
+{
+ "parte": "vias-4",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 76",
+   "ok": false,
+   "extra": "{\"i\":76,\"n\":\"Avenida José Rodríguez Bonín\",\"id\":\"bus_p0\",\"dir\":-1,\"L\":144.8,\"s\":12.1,\"seg\":40.96,\"d\":6.89,\"en\":1,\"dy\":0.26,\"v\":64.95,\"choques\":4,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[35,18,0.96,\"pol_cerato:police:16\",-7093,-667]],\"x\":-7107.1,\"z\":-680.2,\"dano\":0}"
+  },
+  {
+   "n": "vía 92",
+   "ok": false,
+   "extra": "{\"i\":92,\"n\":\"BUS\",\"id\":\"rig_p0\",\"dir\":1,\"L\":156.5,\"s\":17.62,\"seg\":43.3,\"d\":6.96,\"en\":1,\"dy\":0.2,\"v\":60.88,\"choques\":2,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[],\"x\":411.61,\"z\":-5237.14,\"dano\":0.01}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
