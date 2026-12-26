@@ -421,6 +421,9 @@ console.log(`bocas de túnel talladas: ${cuts.length}`);
 // y moverlas dejaría casas al borde de un corte.
 const gradeOf = (t) => (/^(motorway|trunk|primary|secondary)/.test(t) ? 0.1 : /^tertiary/.test(t) ? 0.14 : 0.3); // pendiente máxima
 const FLAT = 14; // metros planos desde el borde de la calzada
+// el paso de la Perimetral sobre la Carrera Calvo: ahí el suelo ya era parejo y las vías van unas encima de otras, así que
+// no se nivela (cada una por su lado dejaba escalones debajo del puente)
+const NUDO = [-7180, -3950, 110, 190]; // x, z, metros intactos, metros donde termina de juntarse con lo nivelado
 function level(all) {
   const old = all ? before : null; // en la segunda vuelta, el terreno de antes de nivelar
   const P = [], byKey = new Map(); // puntos: { x, z, y0, y, fix, nb: [[punto, metros, pendiente]], big }
@@ -429,6 +432,7 @@ function level(all) {
     const o = { k: P.length, x, z, y0: at(x, z), fix: NaN, nb: [], big: 0 };
     const gi = idx(Math.max(0, Math.min(NX - 1, Math.round((x - gx0) / STEP))), Math.max(0, Math.min(NZ - 1, Math.round((z - gz0) / STEP))));
     if (o.y0 < 0.05) o.fix = 0;
+    if (Math.hypot(x - NUDO[0], z - NUDO[1]) < NUDO[2]) o.fix = o.y0;
     for (const l of LAKES) {
       if (l.d[gi] <= 12) o.fix = l.y; // el puente sobre el lago va a ras del agua, como los del río
       else if (l.d[gi] < 25) { o.min = l.y; o.y0 = Math.max(o.y0, l.y); } // y la vía de la orilla, nunca más abajo que el agua
@@ -584,6 +588,10 @@ viaducto();
 const before = hgt.slice();
 level(false);
 level(true);
+for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+  const d = Math.hypot(gx0 + i * STEP - NUDO[0], gz0 + j * STEP - NUDO[1]);
+  if (d < NUDO[3]) { const k = idx(i, j); hgt[k] += (before[k] - hgt[k]) * (1 - smooth(NUDO[2], NUDO[3], d)); }
+}
 viaducto();
 if (LAKES.length) console.log('lagos altos:', LAKES.map((l) => `${l.n || l.i} a ${l.y} m`).join(', '));
 
