@@ -563,9 +563,28 @@ function level(all) {
   }
   console.log(`vías del Cerro Azul niveladas: ${count} ${all ? 'calles de barrio' : 'vías mayores'} de ${lines.length}`);
 }
+// el Viaducto Flavio Alfaro cruza la Perimetral al pie de la loma de la ESPOL. Un paso elevado se levanta sobre el suelo
+// que tiene debajo: si sube y baja con la ladera, el puente queda como un salto. Su suelo se queda a nivel y la loma
+// empieza donde termina el puente
+const VIADUCTO = [[-7015, -5652], [-7001, -5673], [-6964, -5682], [-6897, -5695], [-6852, -5710], [-6912, -5703], [-6974, -5690], [-7033, -5681]];
+function viaducto() {
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const x = gx0 + i * STEP, z = gz0 + j * STEP, k = idx(i, j);
+    if (!hgt[k] || x < -7300 || x > -6700 || z < -5950 || z > -5450) continue;
+    let d = Infinity;
+    for (let q = 1; q < VIADUCTO.length; q++) {
+      const [ax, az] = VIADUCTO[q - 1], dx = VIADUCTO[q][0] - ax, dz = VIADUCTO[q][1] - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+      d = Math.min(d, Math.hypot(x - ax - dx * t, z - az - dz * t));
+    }
+    hgt[k] = Math.min(hgt[k], Math.max(0, d - 14) * 0.45);
+  }
+}
+viaducto();
 const before = hgt.slice();
 level(false);
 level(true);
+viaducto();
 if (LAKES.length) console.log('lagos altos:', LAKES.map((l) => `${l.n || l.i} a ${l.y} m`).join(', '));
 
 // 8) mosaicos de 200 m (21×21 alturas, bordes compartidos) donde hay relieve.
