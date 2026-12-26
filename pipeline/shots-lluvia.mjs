@@ -60,8 +60,11 @@ for (const size of sizes) {
         // sube a su carro y avanza un poco, para ver detrás el reflejo rojo de las luces traseras
         await page.evaluate(() => { const g = window.__gye, c = g.ownCar, p = g.player; if (c) { p.pos.x = c.pos.x + 1.5; p.pos.z = c.pos.z + 1.5; } });
         await page.waitForTimeout(500);
-        await page.evaluate(() => { const p = window.__gye.player; if (!p.vehicle) p.toggleCar(); });
-        await page.waitForTimeout(3000);
+        const r0 = await page.evaluate(() => { const p = window.__gye.player; return p.vehicle ? 'ya' : String(p.toggleCar()); });
+        await page.waitForTimeout(6000);
+        const r1 = await page.evaluate(() => { const g = window.__gye, p = g.player, c = g.ownCar;
+          if (!p.vehicle && c) { p.entering = null; p.vehicle = c; c.driver = p; p.mesh.visible = false; return 'forzado'; } return p.vehicle ? 'dentro' : 'sin carro'; });
+        console.log('carro', spot.key, r0, r1);
         await page.keyboard.down('w'); await page.waitForTimeout(1800); await page.keyboard.up('w');
         await page.waitForTimeout(2500);
       }
