@@ -39,13 +39,22 @@ function Grid() {
   };
 }
 
-export function reverdecer(chunks, water = [], { write = true, log = console.log, bosque = null } = {}) {
+// Los parques hechos a mano (places.json) traen su propia jardinería, su pileta y sus canchas: ahí no se planta.
+export function jardinesHechos(places) {
+  const flat = (p) => (p && Array.isArray(p[0]) ? p.flat() : p);
+  const E = (places.celeste && places.celeste.estribor) || {}, B = (places.aurora && places.aurora.rioja && places.aurora.rioja.bolonia) || {};
+  return [E.oasis, E.parque && E.parque.p, E.parque && E.parque.parterre, B.park].map(flat).filter((p) => p && p.length >= 6);
+}
+
+export function reverdecer(chunks, water = [], { write = true, log = console.log, bosque = null, hechos = [] } = {}) {
+  const hechosB = hechos.map((p) => ({ p, b: box(p) }));
   const entries = chunks instanceof Map ? [...chunks.entries()] : Object.entries(chunks);
   const byKey = new Map(entries);
   const gRoad = Grid(), gBld = Grid(), gWat = Grid(), gTree = Grid(), gNo = Grid();
   // lo que ya está cubierto de árboles por otra vía: el manglar del cuadro y el bosque de los cerros protegidos
   const mgCache = new Map(), bqCache = new Map();
   const cubierto = (x, z) => {
+    for (const h of hechosB) if (x >= h.b.x0 - 1 && x <= h.b.x1 + 1 && z >= h.b.z0 - 1 && z <= h.b.z1 + 1 && (pin(x, z, h.p) || edgeDist(x, z, h.p) < 1)) return true;
     const i = Math.floor(x / C), j = Math.floor(z / C), k = i + '_' + j;
     const c = byKey.get(k);
     if (c && c.mg) {
@@ -152,7 +161,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   let bosque = null;
   try { bosque = JSON.parse(readFileSync(new URL('./bosque.json', dir), 'utf8')); } catch { /* sin máscara de bosque */ }
-  const st = reverdecer(all, JSON.parse(readFileSync(new URL('./water.json', dir), 'utf8')), { write: !ver, bosque });
+  let hechos = [];
+  try { hechos = jardinesHechos(JSON.parse(readFileSync(new URL('./places.json', dir), 'utf8'))); } catch { /* sin lugares */ }
+  const st = reverdecer(all, JSON.parse(readFileSync(new URL('./water.json', dir), 'utf8')), { write: !ver, bosque, hechos });
   if (process.env.LISTA) writeFileSync(process.env.LISTA, JSON.stringify(st.lista));
   if (!ver) {
     let changed = 0;

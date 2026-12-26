@@ -31,7 +31,7 @@
 {"k":"cangrejales","tel":0},
 {"k":"aeropuerto","tel":0},
 {"k":"bolonia","tel":0},
-{"k":"clubbolonia","tel":1,"peso":1},
+{"k":"clubbolonia","tel":1,"peso":1,"r2":1},
 {"k":"casabolonia","tel":0},
 {"k":"larioja","tel":0},
 {"k":"villaitalia","tel":0},

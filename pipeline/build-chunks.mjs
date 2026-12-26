@@ -43,7 +43,7 @@ import { recreo, recreoFill } from './recreo.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
 import { inMalecon, inMaleconFloor, maleconLowH, maleconTall } from './malecon-zona.mjs';
 import { despejarTodo, secarAguas, huellasDeLugares } from './despejar-calles.mjs';
-import { reverdecer } from './reverdecer.mjs';
+import { reverdecer, jardinesHechos } from './reverdecer.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -2349,7 +2349,11 @@ mkdirSync(new URL('./regions/', OUT), { recursive: true });
   despejarTodo(chunks, { huellas: existsSync(pf) ? huellasDeLugares(JSON.parse(readFileSync(pf, 'utf8'))) : [] });
   secarAguas(water, chunks);
   // árboles y matas en los parques y bosques que quedaron pelados (reverdecer.mjs)
-  reverdecer(chunks, water);
+  const bq = new URL('../public/data/bosque.json', import.meta.url);
+  reverdecer(chunks, water, {
+    bosque: existsSync(bq) ? JSON.parse(readFileSync(bq, 'utf8')) : null,
+    hechos: existsSync(pf) ? jardinesHechos(JSON.parse(readFileSync(pf, 'utf8'))) : [],
+  });
 }
 const index = {};
 const regions = new Map();
