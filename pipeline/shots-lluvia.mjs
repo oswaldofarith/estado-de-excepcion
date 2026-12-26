@@ -17,12 +17,12 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // árboles de prueba en la plaza de La Perla: sombra bajo la copa y flores caídas sueltas
-  { key: 'arboles-tarde', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true, trees: true },
-  { key: 'arboles-tarde-arriba', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado', tel: true, trees: true },
-  { key: 'arboles-dia', q: 'en=perla&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true, trees: true },
-  { key: 'arboles-dia-arriba', q: 'en=perla&hora=11&lluvia=no&cielo=despejado', tel: true, trees: true },
-  { key: 'arboles-noche', q: 'en=perla&hora=21&lluvia=no&vista=baja', trees: true },
+  // luz de los postes y luz roja trasera de los carros de noche, con la calle mojada y seca
+  { key: 'poste-mojado-arriba', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado', tel: true, lamp: true },
+  { key: 'poste-mojado-baja', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado&vista=baja', tel: true, lamp: true },
+  { key: 'poste-seco-arriba', q: 'en=seminario&hora=21&lluvia=no&cielo=nublado', lamp: true },
+  { key: 'carro-mojado-arriba', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado', tel: true, car: true },
+  { key: 'carro-mojado-baja', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado&vista=baja', car: true },
 ];
 
 for (const size of sizes) {
@@ -55,6 +55,14 @@ for (const size of sizes) {
           if (location.search.includes('rojo=1')) f.aoMat.color.set('#ff0000');
         });
         await page.waitForTimeout(3000);
+      }
+      if (spot.car) {
+        // sube a su carro y avanza un poco, para ver detrás el reflejo rojo de las luces traseras
+        await page.evaluate(() => { const g = window.__gye, c = g.ownCar, p = g.player; if (c) { p.pos.x = c.pos.x + 1.5; p.pos.z = c.pos.z + 1.5; } });
+        await page.waitForTimeout(500);
+        await page.keyboard.press('e'); await page.waitForTimeout(2500);
+        await page.keyboard.down('w'); await page.waitForTimeout(1800); await page.keyboard.up('w');
+        await page.waitForTimeout(2500);
       }
       if (spot.lamp || spot.moon) {
         // al lado de un poste de la calle (o mirando hacia la luna) y unos pasos para que la cámara se acomode
