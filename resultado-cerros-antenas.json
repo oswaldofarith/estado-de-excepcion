@@ -1,0 +1,72 @@
+{
+ "parte": "cerros-antenas",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "antenas ida",
+   "ok": false,
+   "extra": "{\"n\":\"antenas\",\"dir\":1,\"m\":3791.63,\"s\":1007.92,\"d\":2079.89,\"avance\":0.23,\"aire\":42.31,\"hunde\":-0.52,\"donde\":[-7499,-1071],\"ay\":17.46,\"up\":-1,\"quieto\":726.1,\"choques\":74,\"fuerte\":9,\"atasco\":208,\"vuelco\":12.23,\"sano\":true}"
+  },
+  {
+   "n": "antenas vuelta",
+   "ok": false,
+   "extra": "{\"n\":\"antenas\",\"dir\":-1,\"m\":3791.63,\"s\":1007.9,\"d\":2282.2,\"avance\":0.06,\"aire\":8.18,\"hunde\":-0.22,\"donde\":[-8372,-2966],\"ay\":5.31,\"up\":-0.97,\"quieto\":522.87,\"choques\":30,\"fuerte\":1,\"atasco\":223,\"vuelco\":15.92,\"sano\":true}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "antenas 1": {
+   "n": "antenas",
+   "dir": 1,
+   "m": 3791.6337890625,
+   "s": 1007.9166666666666,
+   "d": 2079.8892671831936,
+   "avance": 0.22748815165876776,
+   "aire": 42.30670426082169,
+   "hunde": -0.5206753785915907,
+   "donde": [
+    -7499,
+    -1071
+   ],
+   "ay": 17.464370727539062,
+   "up": -0.9999851653340563,
+   "quieto": 726.0999999996683,
+   "choques": 74,
+   "fuerte": 9,
+   "atasco": 208,
+   "vuelco": 12.233333333336315,
+   "sano": true
+  },
+  "antenas -1": {
+   "n": "antenas",
+   "dir": -1,
+   "m": 3791.626708984375,
+   "s": 1007.9,
+   "d": 2282.1996058501463,
+   "avance": 0.05687203791469194,
+   "aire": 8.17614965920609,
+   "hunde": -0.2194379725611384,
+   "donde": [
+    -8372,
+    -2966
+   ],
+   "ay": 5.3082275390625,
+   "up": -0.9661555525217591,
+   "quieto": 522.8666666665198,
+   "choques": 30,
+   "fuerte": 1,
+   "atasco": 223,
+   "vuelco": 15.916666666728636,
+   "sano": true
+  }
+ }
+}
