@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#1c1228" />
+    <title>Estado de excepción · Guayaquil</title>
+    <link rel="icon" href="./favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./iconos/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./iconos/favicon-16.png" />
+    <link rel="apple-touch-icon" href="./iconos/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Estado de excepción" />
+    <meta name="claude:search" content="Juego de mundo abierto en 3D sencillo para el navegador, ambientado en Guayaquil, del centro al norte, con el mapa de OpenStreetMap. Caminas, subes a carros y manejas por calles reales, con tráfico, peatones y lugares como el Malecón 2000, Las Peñas, el Estadio Modelo, el aeropuerto y los centros comerciales del norte. Vista desde arriba, controles de teclado y táctiles para celular." />
+    <script type="module" crossorigin src="./assets/index-DLKgBv0X.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D4oTr3xN.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <div id="hud" class="hidden">
+      <div id="place"><div id="street">—</div><div id="zone"></div><div id="spot"></div>
+        <div id="dash"><div id="wallet" title="Tu dinero"><span id="money">$5,00</span><span id="money-delta"></span></div>
+        <div id="speed" class="hidden"><span id="kmh">0</span><small>km/h</small></div>
+        <div id="fuel" class="hidden"><span id="fuel-txt">⛽</span><span class="bar"><i id="fuel-bar"></i></span></div></div>
+        <div id="radio" class="hidden" role="button" title="Cambiar emisora (R)"><div id="radio-st"></div><div id="radio-now"></div></div><div id="aviso-slot" aria-hidden="true"></div></div>
+      <canvas id="minimap" width="160" height="160"></canvas>
+      <div id="corner">
+        <button id="clock" title="Adelantar una hora (T)"><span id="sunmoon">☀</span><span id="time">16:30</span></button>
+        <button id="btn-sound" title="Sonido">🔊</button>
+        <button id="btn-radio" class="hidden" title="Cambiar emisora (R)" aria-label="Cambiar emisora de la radio">📻</button>
+        <button id="btn-map" title="Mapa de la ciudad (M)" aria-label="Mapa de la ciudad">🗺️<span class="lbl">Mapa</span></button>
+        <button id="btn-fuel" title="Gasolinera (G): cargar, arreglar o pintar; lejos, marca la más cercana" aria-label="Gasolinera">⛽</button>
+        <button id="btn-metro" title="Metrovía (B): junto a un andén, escoger a dónde ir; lejos, marca la estación más cercana" aria-label="Metrovía">🚇</button>
+        <button id="btn-job" class="hidden" title="Trabajo (J)" aria-label="Trabajo">💼<span class="lbl">Trabajo</span></button>
+        <button id="btn-phone" title="Teléfono (P)" aria-label="Teléfono: mensajes">📱</button>
+        <button id="btn-hist" title="Historial de misiones (Tab)" aria-label="Historial de misiones">📋</button>
+        <button id="btn-opts" title="Opciones (O)" aria-label="Opciones">⚙️</button>
+      </div>
+      <div id="job" class="hidden" aria-live="polite"></div>
+      <div id="job-arrow" class="hidden" aria-hidden="true"><span class="ja-point"><i></i></span><span class="ja-icon"></span><span class="ja-dist"></span></div>
+      <div id="mis" class="hidden" aria-live="polite"></div>
+      <div id="mis-arrow" class="hidden" aria-hidden="true"><span class="ja-point"><i></i></span><span class="ja-icon"></span><span class="ja-dist"></span></div>
+      <div id="toast"></div>
+      <div id="hint"></div>
+      <div id="keys" aria-label="Teclas"></div>
+      <div id="attrib">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a> · Relieve: Copernicus DEM (ESA)</div>
+    </div>
+
+    <div id="touch" class="hidden">
+      <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
+      <button id="btn-enter" class="tbtn big">Subir</button>
+      <button id="btn-b" class="tbtn">Correr</button>
+      <button id="btn-cam" class="tbtn small">Zoom</button>
+      <button id="btn-horn" class="tbtn small hidden">Pito</button>
+      <button id="btn-view" class="tbtn small">Vista</button>
+      <button id="btn-punch" class="tbtn pelea">Puñete</button>
+      <button id="btn-kick" class="tbtn pelea">Patada</button>
+      <button id="btn-guard" class="tbtn pelea">Cubrir</button>
+    </div>
+
+    <div id="shop" class="hidden" role="dialog" aria-label="Gasolinera"></div>
+
+    <div id="opts" class="hidden" role="dialog" aria-label="Opciones"></div>
+    <div id="hist" class="hidden" role="dialog" aria-label="Historial de misiones"></div>
+    <div id="admin" class="hidden" role="dialog" aria-modal="true" aria-label="Administración de modelos"></div>
+
+    <div id="phone" class="hidden" role="dialog" aria-label="Teléfono"></div>
+
+    <div id="metro" class="hidden" role="dialog" aria-label="Metrovía"></div>
+    <div id="aero" class="hidden" role="dialog" aria-label="Aerovía"></div>
+    <div id="travel" class="hidden" role="status"></div>
+    <div id="map" class="hidden" role="dialog" aria-label="Mapa de Guayaquil">
+      <canvas id="map-canvas"></canvas>
+      <div id="map-top">
+        <div id="map-title">Mapa de Guayaquil <span class="pause">· juego en pausa</span></div>
+        <div id="map-where"></div>
+        <div id="map-help">
+          <span class="tip-pc"><kbd>WASD</kbd> o flechas mueven · <kbd>+</kbd> <kbd>−</kbd> acercan · <kbd>Enter</kbd> marca el centro como destino · <kbd>T</kbd> te lleva allí · <kbd>Supr</kbd> lo quita · <kbd>C</kbd> vuelve a ti · <kbd>M</kbd> cierra · también con el ratón</span>
+          <span class="tip-touch">Arrastra con un dedo · pellizca para acercar · toca para marcar un destino e «Ir ahí» para llegar al instante</span>
+        </div>
+      </div>
+      <button id="map-close" aria-label="Cerrar el mapa" title="Cerrar (M o Esc)">✕</button>
+      <div id="map-tools">
+        <button id="map-zin" aria-label="Acercar" title="Acercar (+)">+</button>
+        <button id="map-zout" aria-label="Alejar" title="Alejar (−)">−</button>
+        <button id="map-center" aria-label="Ir a mi posición" title="Ir a mi posición (C)">◎</button>
+      </div>
+      <div id="map-dest" class="hidden"><span id="map-dest-text"></span><button id="map-go" title="Ir ahí al instante (T)">🚗 Ir ahí</button><button id="map-dest-clear">Quitar</button></div>
+      <div id="map-msg" class="hidden" role="status"></div>
+    </div>
+
+    <div id="start">
+      <picture id="cover" aria-hidden="true">
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" sizes="(max-aspect-ratio: 9/16) 56.25vh, 100vw" srcset="./portada/portada-vertical-720.webp 720w, ./portada/portada-vertical-1080.webp 1080w" />
+        <source media="(max-aspect-ratio: 1/1)" srcset="./portada/portada-vertical-1080.jpg" />
+        <source type="image/webp" sizes="(min-aspect-ratio: 16/9) 100vw, 177.78vh" srcset="./portada/portada-horizontal-1280.webp 1280w, ./portada/portada-horizontal-1920.webp 1920w" />
+        <img src="./portada/portada-horizontal-1280.jpg" alt="" fetchpriority="high" />
+      </picture>
+      <h1 class="sr-only">Estado de Excepción · Guayaquil</h1>
+      <div class="menu">
+        <button id="play">Jugar</button>
+        <div id="loading">Cargando el mapa…</div>
+        <div id="save-info" class="hidden"></div>
+        <button id="btn-new" class="link hidden">Partida nueva</button>
+        <div id="new-confirm" class="hidden" role="alertdialog" aria-label="Empezar una partida nueva">
+          <p>¿Empezar de cero? Se borra la partida guardada y vuelves a Sauces 9 con $5 y tu Ceibo como nuevo.</p>
+          <div><button id="new-yes">Sí, empezar de cero</button><button id="new-no">Cancelar</button></div>
+        </div>
+        <p class="tip tip-pc"><kbd>Enter</kbd> jugar · <kbd>WASD</kbd> moverte · <kbd>E</kbd> subir al carro · <kbd>M</kbd> mapa · <kbd>P</kbd> teléfono · <span class="tip-f1"><kbd>F1</kbd> todos los controles</span></p>
+        <p class="tip tip-touch"><span class="tip-txt">Arrastra a la izquierda para moverte · botones a la derecha · </span><button class="tip-ctrls" data-open-controls>🎮 ver todos los controles</button></p>
+        <button id="btn-info" class="link">Créditos</button>
+      </div>
+      <div id="start-attrib">Mapa © colaboradores de OpenStreetMap · Relieve: Copernicus DEM</div>
+    </div>
+    <div id="info" class="hidden" role="dialog" aria-modal="true" aria-label="Créditos">
+      <div class="sheet">
+        <button id="info-close" class="close" aria-label="Cerrar">✕</button>
+        <h2 class="cred-title">Créditos</h2>
+        <div class="cred-game">Estado de Excepción · Guayaquil</div>
+        <section class="cred-people">
+          <div class="cred-label">Creado por</div>
+          <div class="cred-name">oswaldofarith</div>
+        </section>
+        <section class="cred-help">
+          <div class="cred-label">Con la ayuda de</div>
+          <div class="cred-cards">
+            <div class="cred-card"><b>Claude</b><span>de Anthropic</span><small>Programación, el mundo en 3D, los modelos hechos en código, las misiones y los textos</small></div>
+            <div class="cred-card"><b>Gemini</b><span>de Google</span><small>Generación de las imágenes fijas: portada, retratos, postales y escenas</small></div>
+          </div>
+        </section>
+        <section class="cred-src">
+          <h3>🗺️ Mapa y relieve</h3>
+          <p>Calles, edificios, barrios y lugares: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>, con licencia <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>; descargados con la Overpass API. Muchas manzanas se completan con edificios generados.</p>
+          <p>Relieve de los cerros: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA.</p>
+        </section>
+        <section class="cred-src">
+          <h3>🚘 Modelos 3D de los carros</h3>
+          <p>De <a href="https://sketchfab.com" target="_blank" rel="noopener">Sketchfab</a>, adaptados al juego y sin logos. Licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>:</p>
+          <ul id="cred-cars" class="cred-list"><li>Cargando la lista…</li></ul>
+        </section>
+        <section class="cred-src">
+          <h3>🏃 Movimientos del protagonista</h3>
+          <p>Capturas de movimiento de personas reales de la base de datos de Carnegie Mellon University (<a href="http://mocap.cs.cmu.edu" target="_blank" rel="noopener">mocap.cs.cmu.edu</a>), creada con fondos de la NSF (EIA-0196217), en la conversión a BVH de Bruce Hahne (cgspeed).</p>
+        </section>
+        <section class="cred-src">
+          <h3>🧰 Programas</h3>
+          <p><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT) para el 3D, <a href="https://rapier.rs" target="_blank" rel="noopener">Rapier</a> (Apache 2.0) para la física de los vehículos que manejas, <a href="https://github.com/zeux/meshoptimizer" target="_blank" rel="noopener">meshoptimizer</a> (MIT) para comprimir los modelos y <a href="https://vite.dev" target="_blank" rel="noopener">Vite</a> (MIT) para armar el juego. Las letras son las de tu dispositivo.</p>
+        </section>
+        <section class="cred-src">
+          <h3>📻 Sonido y radio</h3>
+          <p>Todo el sonido se sintetiza en el navegador, también la música de la radio: emisoras, canciones, artistas, locutores y anuncios son inventados para el juego. Los locutores hablan con una voz en español del propio dispositivo, si la tiene; si no, sus frases aparecen escritas.</p>
+        </section>
+        <p class="cred-end">Los lugares, marcas y comercios se recrean sin sus logotipos. Los personajes, diálogos y misiones son ficción.</p>
+      </div>
+    </div>
+    <div id="ctrls" class="hidden" role="dialog" aria-modal="true" aria-label="Controles y atajos"></div>
+  </body>
+</html>
