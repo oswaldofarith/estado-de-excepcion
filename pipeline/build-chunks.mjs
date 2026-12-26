@@ -42,7 +42,8 @@ import { duranorte, duranorteFill, dnLow } from './duranorte.mjs';
 import { recreo, recreoFill } from './recreo.mjs';
 import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs';
 import { inMalecon, inMaleconFloor, maleconLowH, maleconTall } from './malecon-zona.mjs';
-import { despejarCalles, secarAguas, huellasDeLugares } from './despejar-calles.mjs';
+import { despejarTodo, secarAguas, huellasDeLugares } from './despejar-calles.mjs';
+import { reverdecer } from './reverdecer.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -2345,8 +2346,10 @@ mkdirSync(new URL('./regions/', OUT), { recursive: true });
 // lotizaciones dejan de ser agua (despejar-calles.mjs)
 {
   const pf = new URL('./places.json', OUT);
-  despejarCalles(chunks, { huellas: existsSync(pf) ? huellasDeLugares(JSON.parse(readFileSync(pf, 'utf8'))) : [] });
+  despejarTodo(chunks, { huellas: existsSync(pf) ? huellasDeLugares(JSON.parse(readFileSync(pf, 'utf8'))) : [] });
   secarAguas(water, chunks);
+  // árboles y matas en los parques y bosques que quedaron pelados (reverdecer.mjs)
+  reverdecer(chunks, water);
 }
 const index = {};
 const regions = new Map();

@@ -8,6 +8,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { poolGeo } from './fx.js';
 import { registerStop } from './stops.js';
 import { enRioja } from './cerradas.js';
+import { zebraSkips, zebraKey } from './cebras.js';
 
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
@@ -401,6 +402,8 @@ export function addStreetDetail(roads, ctx) {
   });
 
   // --- semáforos, pasos cebra y líneas de pare en los cruces con avenida ---
+  // las cebras que caerían encima de otra no se pintan (cebras.js)
+  const sinCebra = zebraSkips(crossings, roads, (t) => DRIVE.has(t));
   for (const e of crossings.values()) {
     if (!e.sig || !free(e.x, e.z)) continue;
     const gy = hfn ? hfn(e.x, e.z) : 0;
@@ -420,7 +423,7 @@ export function addStreetDetail(roads, ctx) {
         const lx = -dz, lz = dx; // izquierda de la dirección que sale del cruce
         // paso cebra (3 m) y línea de pare
         const zc = wo + 2.6;
-        if (zc + 3 < len) {
+        if (zc + 3 < len && !sinCebra.has(zebraKey(e, a, dir))) {
           const cx = e.x + dx * zc, cz = e.z + dz * zc;
           const yl = (MARKED.has(r.t) && !r.o && r.w >= 9 ? 0.12 : 0.1) + 0.013;
           paint(marks, [[cx + lx * (hw - 0.35), cz + lz * (hw - 0.35)], [cx - lx * (hw - 0.35), cz - lz * (hw - 0.35)]], 3, yl, PAINT.zebra, 1.1, hfn);
