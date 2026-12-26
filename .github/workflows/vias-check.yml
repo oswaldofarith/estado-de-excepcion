@@ -1,0 +1,137 @@
+name: Vías de los cerros (prueba)
+
+# Las vías del Cerro Azul después de nivelarlas (pipeline/build-terrain.mjs, 7c): la avenida de la ESPOL sobre el lago, la
+# subida a las antenas y la Perimetral, manejadas de punta a punta con la física del juego; capturas de antes (main) y
+# después; las pruebas rápidas, las misiones y lo que ya se probaba del manejo. No publica nada: todo queda en «capturas-vias-…».
+on:
+  workflow_dispatch:
+  push:
+    branches: [vias-elevacion]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vias-check-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Física de los vehículos (Node)
+        if: matrix.k == 0
+        run: node pipeline/prueba-rapier.mjs
+      - name: Las pruebas rápidas del juego, comparadas con main
+        run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            # hay pruebas con azar: seis veces en cada lado, a la vez
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 300 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+          t() { for f in $1/assets/*.js; do echo "$(basename $f) $(stat -c %s $f) gzip $(gzip -9c $f | wc -c)"; done; }
+          echo "== main"; t /tmp/main/dist; echo "== rama"; t dist
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: fotos, c: "manejo cerrosfotos" }
+          - { n: fotos-antes, c: "manejo cerrosfotos", antes: 1 }
+          - { n: fotos-noche, c: "manejo cerrosfotos", hora: 21 }
+          - { n: espol, c: "manejo cerros-espol" }
+          - { n: antenas, c: "manejo cerros-antenas" }
+          - { n: perimetral, c: "manejo cerros-perimetral" }
+          - { n: aeropuerto, c: "manejo cerros-aeropuerto" }
+          - { n: espol-antes, c: "manejo cerros-espol", antes: 1 }
+          - { n: antenas-antes, c: "manejo cerros-antenas", antes: 1 }
+          - { n: juego, c: "manejo juego" }
+          - { n: vias-0, c: "manejo vias-0" }
+          - { n: vias-4, c: "manejo vias-4" }
+          - { n: misiones, c: missions, m: 1 }
+          - { n: quito, c: lugares-jj, m: 1 }
+          - { n: laderas, c: laderas, m: 1 }
+          - { n: agua, c: water, m: 1 }
+          - { n: bosque, c: bosque, m: 1 }
+          - { n: perimetral-fotos, c: perimetral, m: 1 }
+    steps:
+      # con «[solo: a b]» en el mensaje del commit corren solo esas partes
+      - id: va
+        env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
+        run: |
+          s=$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)
+          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.va.outputs.si
+      - uses: actions/setup-node@v4
+        if: steps.va.outputs.si
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        if: steps.va.outputs.si
+        with: { name: "${{ matrix.antes && 'dist-main' || 'dist' }}", path: servir }
+      - uses: actions/download-artifact@v4
+        if: matrix.m && steps.va.outputs.si
+        with: { name: dist-main, path: servir-main }
+      - if: steps.va.outputs.si
+        run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        if: steps.va.outputs.si
+        env: { HORA: "${{ matrix.hora || 10 }}" }
+        run: |
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          sleep 2
+          set -- ${{ matrix.c }}
+          if [ -z "${{ matrix.m }}" ]; then node pipeline/shots-$1.mjs capturas $2 $3; exit; fi
+          node pipeline/shots-$1.mjs capturas ${{ matrix.a }} && exit 0
+          echo "=========== lo mismo con main"
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          sleep 2
+          BASE=http://localhost:4174/ node pipeline/shots-$1.mjs capturas-main ${{ matrix.a }} && echo "ROTA EN LA RAMA" || echo "también falla en main"
+          exit 1
+      - name: Guardar capturas en su rama
+        if: always() && steps.va.outputs.si
+        env: { CAP: "capturas-vias-${{ matrix.n }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"

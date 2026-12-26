@@ -196,9 +196,9 @@ function makeShoreMaterial() {
 // arma la franja de orilla de un tramo [x1,z1]-[x2,z2] hacia adentro del agua (normales por vértice nA, nB)
 export class ShoreBuilder {
   constructor() { this.pos = []; this.attr = []; this.idx = []; }
-  add(x1, z1, x2, z2, nA, nB, width, mud, foam) {
+  add(x1, z1, x2, z2, nA, nB, width, mud, foam, base = 0) {
     const b = this.pos.length / 3;
-    const y = 0.03;
+    const y = base + 0.03;
     this.pos.push(x1, y, z1, x2, y, z2, x1 + nA[0] * width, y, z1 + nA[1] * width, x2 + nB[0] * width, y, z2 + nB[1] * width);
     this.attr.push(0, mud, foam, 0, mud, foam, 1, mud, foam, 1, mud, foam);
     this.idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);

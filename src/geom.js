@@ -127,7 +127,7 @@ export function addFlatPolygon(b, flat, y, color, hfn) {
 
 // Cinta (calle) a lo largo de una polilínea plana [x,z,...]
 export function addRibbon(b, flat, width, y, color, opts = {}) {
-  const { hfn, vScale = 0, caps = true, step = 0 } = opts;
+  const { hfn, vScale = 0, caps = true, step = 0, cols = 0 } = opts;
   let pts = [];
   for (let i = 0; i < flat.length; i += 2) pts.push([flat[i], flat[i + 1]]);
   if (step > 0) {
@@ -143,6 +143,7 @@ export function addRibbon(b, flat, width, y, color, opts = {}) {
   const c = color.isColor ? color : new THREE.Color(color);
   const hw = width / 2;
   const base = b.count;
+  const nc = hfn && cols ? Math.max(1, Math.ceil(width / cols)) : 1; // franjas a lo ancho (cada cols metros, en los cerros)
   let dist = 0;
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i];
@@ -161,16 +162,17 @@ export function addRibbon(b, flat, width, y, color, opts = {}) {
     const miter = Math.min(2.2, 1 / Math.max(0.3, dot));
     nx *= hw * miter; nz *= hw * miter;
     if (i > 0) dist += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
-    const yl = (hfn ? hfn(p[0] + nx, p[1] + nz) : 0) + y;
-    const yr = (hfn ? hfn(p[0] - nx, p[1] - nz) : 0) + y;
     const v = vScale ? dist / vScale : SOLID_UV;
-    b.vert(p[0] + nx, yl, p[1] + nz, 0, 1, 0, c, vScale ? 0 : SOLID_UV, v);
-    b.vert(p[0] - nx, yr, p[1] - nz, 0, 1, 0, c, vScale ? 1 : SOLID_UV, v);
+    for (let q = 0; q <= nc; q++) {
+      const o = 1 - (2 * q) / nc, x = p[0] + nx * o, z = p[1] + nz * o; // de la izquierda (1) a la derecha (-1)
+      b.vert(x, (hfn ? hfn(x, z) : 0) + y, z, 0, 1, 0, c, vScale ? q / nc : SOLID_UV, v);
+    }
   }
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = base + i * 2;
+  const w1 = nc + 1;
+  for (let i = 0; i < pts.length - 1; i++) for (let q = 0; q < nc; q++) {
+    const a = base + i * w1 + q;
     // a: izq, a+1: der; orden para normal +y
-    b.idx.push(a, a + 3, a + 1, a, a + 2, a + 3);
+    b.idx.push(a, a + w1 + 1, a + 1, a, a + w1, a + w1 + 1);
   }
   if (caps) {
     for (const p of [pts[0], pts[pts.length - 1]]) addDisc(b, p[0], p[1], hw, y, c, hfn);

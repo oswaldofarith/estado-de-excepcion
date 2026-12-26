@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Builder, addRibbon, addFlatPolygon, addPrism, PRIM, M, SOLID_UV, orientedBox } from './geom.js';
 export { offsetLine };
-import { heightAt, hillsNear, loadTerrain, eachTile, cellMax, coarseDrops } from './terrain.js';
+import { heightAt, hillsNear, loadTerrain, eachTile, cellMax, coarseDrops, terrainMeta } from './terrain.js';
 import { addStairs } from './escalones.js';
 import { addRoads, removeRoads, nearestEdge, distToEdge, edgesNear } from './graph.js';
 import { glowMat, poolMat } from './fx.js';
@@ -304,6 +304,8 @@ export class World {
       for (let k = 0; k < (sp.w || []).length; k += 3) { let l = seam.get(sp.w[k]); if (!l) seam.set(sp.w[k], (l = [])); l.push([sp.w[k + 1], sp.w[k + 2]]); }
       shoreOf.set(sp.i, { nat, seam });
     }
+    // lagos metidos en un cerro (el Parcon y el de la ESPOL): el agua va a su altura, no a la del río (build-terrain.mjs)
+    const altos = new Map((terrainMeta() || {}).lagos || []);
     water.forEach((w, wi) => {
       // laguna vieja del mapa que hoy es una lotización con sus calles encima (pipeline/despejar-calles.mjs): es tierra
       if (w.x) return;
@@ -317,7 +319,7 @@ export class World {
         for (let i = 0; i < w.p.length && !up; i += 2) up = heightAt(w.p[i], w.p[i + 1]) > 0.8;
         if (up) return;
       }
-      const n = w.p.length / 2;
+      const n = w.p.length / 2, Y = altos.get(wi) || 0;
       const big = !!w.n && RIVER_RE.test(w.n);
       const lake = !!w.n && LAKE_RE.test(w.n);
       const estero = !big && n > 40 && !lake;
@@ -339,7 +341,7 @@ export class World {
           const dx = pools.pos[k * 3] - w.p[0], dz = pools.pos[k * 3 + 2] - w.p[1];
           pools.uv[k * 2] = dx * ux + dz * uz; pools.uv[k * 2 + 1] = dz * ux - dx * uz;
         }
-      } else addFlatPolygon(b, w.p, pond ? 0.055 : 0.02, muddy ? TINT.river : estero ? TINT.estero : TINT.pond);
+      } else addFlatPolygon(b, w.p, Y + (pond ? 0.055 : 0.02), muddy ? TINT.river : estero ? TINT.estero : TINT.pond);
       // oleaje: el río picado, el estero manso, las lagunas casi quietas
       const r = big ? 1 : muddy ? 0.8 : estero ? (pond ? 0.45 : 0.6) : 0.3;
       // turbio: ríos y esteros; lagos con nombre y piscinas quedan azules
@@ -348,7 +350,7 @@ export class World {
       this.waterPolys.push(w.p);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (let i = 0; i < w.p.length; i += 2) { x0 = Math.min(x0, w.p[i]); x1 = Math.max(x1, w.p[i]); z0 = Math.min(z0, w.p[i + 1]); z1 = Math.max(z1, w.p[i + 1]); }
-      this.waterBoxes.push({ p: w.p, x0, x1, z0, z1 });
+      this.waterBoxes.push({ p: w.p, x0, x1, z0, z1, y: Y });
       // hacia adentro del agua: a la izquierda del borde si el polígono va en sentido antihorario
       const sg = ar >= 0 ? 1 : -1;
       const en = [];
@@ -409,7 +411,7 @@ export class World {
               rail.quad(i0, i1, i2, i3); rail.quad(i3, i2, i1, i0);
             } else {
               // lagos y lagunas: agua baja y algo turbia pegada a la orilla, para que no corte en seco contra la tierra
-              foam.add(x1, z1, x2, z2, nA, nB, 2.6, 0.5, 0.12);
+              foam.add(x1, z1, x2, z2, nA, nB, 2.6, 0.5, 0.12, Y);
             }
           }
         }
@@ -448,6 +450,12 @@ export class World {
   inWater(x, z) {
     for (const w of this.waterBoxes) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && pointInFlat(x, z, w.p)) return true;
     return false;
+  }
+
+  // altura del agua en un punto: 0 en el río, el estero y lo seco; la suya en los lagos de los cerros
+  waterY(x, z) {
+    for (const w of this.waterBoxes) if (w.y && x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && pointInFlat(x, z, w.p)) return w.y;
+    return 0;
   }
 
   // manglar por chunk: en el agua (raíces mojadas) y en tierra detrás (water.js mangroveAlong)
@@ -701,12 +709,12 @@ export class World {
           const px0 = ax + ux * s0 + nx * sd * off, pz0 = az + uz * s0 + nz * sd * off;
           const px1 = ax + ux * s1 + nx * sd * off, pz1 = az + uz * s1 + nz * sd * off;
           if (!this.inWater(px0, pz0) && !this.inWater(px1, pz1)) continue;
-          const mx = (px0 + px1) / 2, mz = (pz0 + pz1) / 2;
+          const mx = (px0 + px1) / 2, mz = (pz0 + pz1) / 2, Y = this.waterY(px0, pz0) || this.waterY(px1, pz1);
           // de ese lado va pegada la otra calzada del puente (r.br, pipeline/despejar-calles.mjs): ahí no hay baranda
           if (!(noRail & (sd < 0 ? 1 : 2))) {
-            flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, -0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
-            flat.addGeometry(PRIM.box, M(mx, 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
-            flat.addGeometry(PRIM.box, M(mx, 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
+            flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, Y - 0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
+            flat.addGeometry(PRIM.box, M(mx, Y + 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
+            flat.addGeometry(PRIM.box, M(mx, Y + 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
             this.addSeg(ch.segs, px0 - nx * sd * 0.2, pz0 - nz * sd * 0.2, px1 - nx * sd * 0.2, pz1 - nz * sd * 0.2);
           }
           if (sd === 1) {
@@ -715,8 +723,8 @@ export class World {
             acc += pl;
             if (Math.floor(before / 36) !== Math.floor(acc / 36)) {
               const cx = ax + ux * sm, cz = az + uz * sm;
-              flat.addGeometry(PRIM.box, M(cx, -0.9, cz, 2.2, 1.6, r.w + 3.6, ry), '#9a968e');
-              for (const e of [-1, 1]) flat.addGeometry(PRIM.cyl8, M(cx + nx * e * (r.w / 2), -1.5, cz + nz * e * (r.w / 2), 1.8, 2.2, 1.8), '#8a867e');
+              flat.addGeometry(PRIM.box, M(cx, Y - 0.9, cz, 2.2, 1.6, r.w + 3.6, ry), '#9a968e');
+              for (const e of [-1, 1]) flat.addGeometry(PRIM.cyl8, M(cx + nx * e * (r.w / 2), Y - 1.5, cz + nz * e * (r.w / 2), 1.8, 2.2, 1.8), '#8a867e');
             }
           }
         }
@@ -729,12 +737,12 @@ export class World {
           if (noRail & (sd < 0 ? 1 : 2)) sd = -sd;
           const px = ax + ux * sm + nx * sd * (off - 0.1), pz = az + uz * sm + nz * sd * (off - 0.1);
           if (!this.inWater(px, pz)) continue;
-          const H = r.pb ? 5 : 9, arm = r.pb ? 1 : 1.8;
-          flat.addGeometry(PRIM.cyl6, M(px, H / 2, pz, 0.26, H, 0.26), '#5e6670');
+          const H = r.pb ? 5 : 9, arm = r.pb ? 1 : 1.8, Y = this.waterY(px, pz);
+          flat.addGeometry(PRIM.cyl6, M(px, Y + H / 2, pz, 0.26, H, 0.26), '#5e6670');
           const lx = px - nx * sd * arm, lz = pz - nz * sd * arm;
-          flat.addGeometry(PRIM.box, M((px + lx) / 2, H, (pz + lz) / 2, 0.12, 0.12, arm + 0.1, ry + Math.PI / 2), '#5e6670');
-          bulbs.addGeometry(PRIM.box, M(lx, H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
-          pools.addGeometry(_poolQuad, M(lx, 0.3, lz, r.pb ? 9 : 15, 1, r.pb ? 9 : 15), '#ffffff', true);
+          flat.addGeometry(PRIM.box, M((px + lx) / 2, Y + H, (pz + lz) / 2, 0.12, 0.12, arm + 0.1, ry + Math.PI / 2), '#5e6670');
+          bulbs.addGeometry(PRIM.box, M(lx, Y + H - 0.15, lz, 0.7, 0.22, 0.7), '#fff2c8');
+          pools.addGeometry(_poolQuad, M(lx, Y + 0.3, lz, r.pb ? 9 : 15, 1, r.pb ? 9 : 15), '#ffffff', true);
         }
       }
     }
@@ -821,18 +829,20 @@ export class World {
     this.franjas.ground(flat, ch.key, hfn, (x, z) => this.exclusions.some((e) => e.p && Math.hypot(x - e.x, z - e.z) < e.r && pointInFlat(x, z, e.p)));
 
     // --- calles ---
-    const step = hilly ? 5 : 0;
+    // en los cerros la cinta lleva también puntos a lo ancho (cada 3 m): con solo los dos bordes, el terreno asomaba
+    // por el medio de la calzada
+    const step = hilly ? 5 : 0, cols = hilly ? 3 : 0;
     // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
     const ground = d.roads.filter((r) => !r.u && !r.e);
     const paving = new Builder();
     for (const r of ground) {
-      if (DRIVE.has(r.t)) addRibbon(flat, r.p, r.w + 3.4, 0.06, COL.sidewalk, { hfn, step });
+      if (DRIVE.has(r.t)) addRibbon(flat, r.p, r.w + 3.4, 0.06, COL.sidewalk, { hfn, step, cols });
     }
     for (const r of ground) {
       if (DRIVE.has(r.t)) {
         const marked = MARKED.has(r.t) && !r.o && r.w >= 9;
         // las líneas pintadas (carriles, centro, bordes, cebras) las pone streets.js
-        addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step });
+        addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step, cols });
         // regeneración urbana: adoquines encima del asfalto (adoquin.js)
         const pv = pavedTest(r);
         if (pv) addPaving(paving, r, (marked ? 0.12 : 0.1) + 0.006, hfn, pv);

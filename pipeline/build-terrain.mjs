@@ -4,7 +4,7 @@
 // Las alturas son las reales (no se escalan).
 // Salida: public/data/terrain.json (índice y cerros) y public/data/terrain.bin (alturas en decímetros).
 // Uso: node pipeline/build-terrain.mjs  (después de build-chunks, que deja water.json y pois.json)
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { ORIGIN, CHUNK } from './config.mjs';
 
@@ -39,7 +39,11 @@ const HILLS = [
   { key: 'saneduardo', name: 'Cerro San Eduardo', seed: [-2.17231, -79.92701], box: [-2.2000, -79.9570, -2.1640, -79.8950], T: 18 },
   { key: 'miradornorte', name: 'Loma de Mirador del Norte', seed: [-2.13500, -79.91900], box: [-2.1430, -79.9250, -2.1180, -79.9080], T: 22 },
   { key: 'sanfelipe', name: 'Loma de San Felipe', seed: [-2.13000, -79.93000], box: [-2.1430, -79.9500, -2.1050, -79.9250], T: 22 },
-  { key: 'cerroazul', name: 'Cerro Azul', seed: [-2.16560, -79.95760], box: [-2.1900, -79.9900, -2.1450, -79.9450], T: 22 },
+  // mas: pedazos que se suman a la caja, con su propia bajada de f metros. Sin ellos la caja cortaba el cerro en
+  // -2.1450, justo por el campus de la ESPOL y a la mitad del lago Parcon: 50 m de ladera caían a cero en 130 m
+  // encima del anillo del campus y de la avenida.
+  { key: 'cerroazul', name: 'Cerro Azul', seed: [-2.16560, -79.95760], box: [-2.1900, -79.9900, -2.1450, -79.9450], T: 22,
+    mas: [[-2.1460, -79.9900, -2.1418, -79.9540], [-2.1460, -79.9550, -2.1399, -79.9480]], f: 250 },
   // la loma larga entre La Rioja (La Aurora) y La Joya, al oeste del Vial 8 (pipeline/lajoya.mjs)
   { key: 'cerrolajoya', name: 'Cerro entre La Rioja y La Joya', seed: [-2.05100, -79.92400], box: [-2.0600, -79.9290, -2.0340, -79.9180], T: 25 },
   // la cordillera al norte de la Vía a la Costa, del km 10 al peaje (pipeline/costa2.mjs): Cerro Blanco y el Bototillo
@@ -54,6 +58,7 @@ const HILLS = [
   // de la concesión minera Cerro Grande
   { key: 'cerrogrande', name: 'Cerro Grande', seed: [-2.17520, -79.78900], box: [-2.1800, -79.7950, -2.1700, -79.7830], T: 10 },
 ];
+const knee = (v) => (v <= 2 ? 0 : v < 8 ? ((v - 2) ** 2) / 12 : v - 5); // quita el ruido de techos a ras del suelo
 const BASE = 4; // nivel de la ciudad en el modelo (calles a la orilla del río)
 const FEATHER = 130; // m en los que el cerro baja a cero fuera de su contorno
 const STEP = 10; // resolución de la grilla (m)
@@ -65,6 +70,7 @@ for (const h of HILLS) {
   const [ax, az] = proj(n, w), [bx, bz] = proj(s, e);
   gx0 = Math.min(gx0, ax - FEATHER); gz0 = Math.min(gz0, az - FEATHER);
   gx1 = Math.max(gx1, bx + FEATHER); gz1 = Math.max(gz1, bz + FEATHER);
+  for (const m of h.mas || []) { const [cx, cz] = proj(m[2], m[1]); gx0 = Math.min(gx0, cx - h.f); gz0 = Math.min(gz0, cz - h.f); }
 }
 gx0 = Math.floor(gx0 / CHUNK) * CHUNK; gz0 = Math.floor(gz0 / CHUNK) * CHUNK;
 gx1 = Math.ceil(gx1 / CHUNK) * CHUNK; gz1 = Math.ceil(gz1 / CHUNK) * CHUNK;
@@ -115,10 +121,13 @@ surf = blur(surf, 10);
 // 4) contorno de cada cerro: lo que está sobre T y conectado con su punto, dentro de su caja
 const core = new Uint8Array(NX * NZ);
 const hillOf = new Int8Array(NX * NZ).fill(-1);
+const wide = []; // pedazos sumados a una caja, que se apagan en más metros: { f, seed }
 HILLS.forEach((h, hi) => {
   const [s, w, n, e] = h.box;
   const [bx0, bz0] = proj(n, w), [bx1, bz1] = proj(s, e);
-  const inBox = (i, j) => { const x = gx0 + i * STEP, z = gz0 + j * STEP; return x >= bx0 && x <= bx1 && z >= bz0 && z <= bz1; };
+  const inMain = (x, z) => x >= bx0 && x <= bx1 && z >= bz0 && z <= bz1;
+  const more = (h.mas || []).map(([s2, w2, n2, e2]) => [...proj(n2, w2), ...proj(s2, e2)]);
+  const inBox = (i, j) => { const x = gx0 + i * STEP, z = gz0 + j * STEP; return inMain(x, z) || more.some((m) => x >= m[0] && x <= m[2] && z >= m[1] && z <= m[3]); };
   const [sx, sz] = proj(...h.seed);
   // el nodo más alto cerca del punto
   let si = -1, sv = -Infinity;
@@ -144,6 +153,11 @@ HILLS.forEach((h, hi) => {
     }
   }
   h.area = count * STEP * STEP;
+  if (more.length) {
+    const seed = new Uint8Array(NX * NZ);
+    for (let k = 0; k < core.length; k++) if (hillOf[k] === hi && !inMain(gx0 + (k % NX) * STEP, gz0 + Math.floor(k / NX) * STEP)) seed[k] = 1;
+    wide.push({ f: h.f, seed });
+  }
 });
 
 // 5) distancia a los contornos (chamfer 3-4) y al agua
@@ -168,17 +182,20 @@ function distance(seed) {
   return d;
 }
 const dCore = distance(core);
+const dAzul = distance(hillOf.map((h) => (h >= 0 && HILLS[h].key === 'cerroazul' ? 1 : 0)));
+for (const w of wide) w.d = distance(w.seed);
 // agua: polígonos de water.json rellenados por filas
 const water = JSON.parse(readFileSync(new URL('./water.json', OUT), 'utf8'));
 const wet = new Uint8Array(NX * NZ);
+const LAKES = []; // lagos altos: { i: índice en water.json, y: altura del agua en el juego, seed: sus nodos }
 const area = (p) => { let a = 0; for (let k = 0, n = p.length / 2; k < n; k++) { const m = (k + 1) % n; a += p[k * 2] * p[m * 2 + 1] - p[m * 2] * p[k * 2 + 1]; } return Math.abs(a / 2); };
-for (const w of water) {
+water.forEach((w, wi) => {
   // solo el río y el estero: las piscinas y lagunitas de los cerros quedan a la altura del cerro
-  if (area(w.p) < 30000) continue;
-  const p = w.p, n = p.length / 2;
+  if (area(w.p) < 30000) return;
+  const p = w.p, n = p.length / 2, nodes = [];
   let z0 = Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity;
   for (let k = 0; k < n; k++) { z0 = Math.min(z0, p[k * 2 + 1]); z1 = Math.max(z1, p[k * 2 + 1]); x0 = Math.min(x0, p[k * 2]); x1 = Math.max(x1, p[k * 2]); }
-  if (x1 < gx0 || x0 > gx1 || z1 < gz0 || z0 > gz1) continue;
+  if (x1 < gx0 || x0 > gx1 || z1 < gz0 || z0 > gz1) return;
   for (let j = Math.max(0, Math.ceil((z0 - gz0) / STEP)); j <= Math.min(NZ - 1, Math.floor((z1 - gz0) / STEP)); j++) {
     const z = gz0 + j * STEP, xs = [];
     for (let a = 0, b = n - 1; a < n; b = a++) {
@@ -187,10 +204,23 @@ for (const w of water) {
     }
     xs.sort((u, v) => u - v);
     for (let k = 0; k + 1 < xs.length; k += 2) {
-      for (let i = Math.max(0, Math.ceil((xs[k] - gx0) / STEP)); i <= Math.min(NX - 1, Math.floor((xs[k + 1] - gx0) / STEP)); i++) wet[idx(i, j)] = 1;
+      for (let i = Math.max(0, Math.ceil((xs[k] - gx0) / STEP)); i <= Math.min(NX - 1, Math.floor((xs[k + 1] - gx0) / STEP)); i++) nodes.push(idx(i, j));
     }
   }
-}
+  if (!nodes.length) return;
+  // un lago metido en un cerro (el Parcon y el de la ESPOL) no está a nivel del río: guarda su altura. El modelo ve la
+  // superficie del agua, así que vale la mediana.
+  const inCore = nodes.filter((k) => core[k]).length / nodes.length;
+  const mid = nodes.map((k) => surf[k]).sort((u, v) => u - v)[nodes.length >> 1] - BASE;
+  if (inCore > 0.9 && mid > 12) {
+    const seed = new Uint8Array(NX * NZ);
+    for (const k of nodes) seed[k] = 1;
+    LAKES.push({ i: wi, n: w.n, y: Math.round(knee(mid) * 10) / 10, seed });
+    return;
+  }
+  for (const k of nodes) wet[k] = 1;
+});
+for (const l of LAKES) l.d = distance(l.seed);
 const dWater = distance(wet);
 
 // 6) explanadas: la cima del Santa Ana (faro y capilla) y la del Carmen (Sagrado Corazón) quedan planas
@@ -203,13 +233,19 @@ const PADS = [
 
 // 7) altura del juego
 const smooth = (a, b, t) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
-const knee = (v) => (v <= 2 ? 0 : v < 8 ? ((v - 2) ** 2) / 12 : v - 5); // quita el ruido de techos a ras del suelo
-const hgt = new Float32Array(NX * NZ);
+const hgt = new Float32Array(NX * NZ), height = hgt;
 for (let k = 0; k < hgt.length; k++) {
-  const w = (1 - smooth(0, FEATHER, dCore[k])) * smooth(12, 60, dWater[k]);
+  let on = 1 - smooth(0, FEATHER, dCore[k]);
+  for (const m of wide) on = Math.max(on, 1 - smooth(0, m.f, m.d[k]));
+  const w = on * smooth(12, 60, dWater[k]);
   hgt[k] = w > 0 ? knee(surf[k] - BASE) * w : 0;
 }
-const at = (x, z) => {
+// la orilla de los lagos altos: el lecho a su nivel y la ladera que baja hasta él
+function levelLakes() {
+  for (const l of LAKES) for (let k = 0; k < hgt.length; k++) if (l.d[k] < 60) hgt[k] = l.y + (hgt[k] - l.y) * smooth(12, 60, l.d[k]);
+}
+levelLakes();
+const at = (x, z, hgt = height) => {
   const fi = (x - gx0) / STEP, fj = (z - gz0) / STEP;
   const i = Math.max(0, Math.min(NX - 2, Math.floor(fi))), j = Math.max(0, Math.min(NZ - 2, Math.floor(fj)));
   const u = fi - i, v = fj - j;
@@ -228,6 +264,27 @@ for (const p of PADS) {
 
 // 7a) explanadas rectangulares que pide el mapa (places.json → <zona>.pads: estadios y canchas en ladera),
 // a la altura media de su rectángulo (o la de su centro, con low)
+// Las calles del mapa (de los trozos ya armados), sin túneles ni pasos elevados. Sirven para que las explanadas no
+// muerdan una vía que pasa por afuera y para nivelar las vías de los cerros (7c).
+const CARS = new Set([...['motorway', 'trunk', 'primary', 'secondary', 'tertiary'].flatMap((t) => [t, `${t}_link`]), 'residential', 'unclassified', 'living_street', 'service', 'track']);
+const MAJOR = /^(motorway|trunk|primary|secondary|tertiary)/;
+const streets = [];
+{
+  const seen = new Set(), dir = new URL('./regions/', OUT);
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('.json')) continue;
+    for (const c of Object.values(JSON.parse(readFileSync(new URL(f, dir), 'utf8')))) for (const r of c.roads || []) {
+      if (!CARS.has(r.t) || r.u || r.e || r.p.length < 4) continue;
+      const id = r.p.join();
+      if (seen.has(id)) continue;
+      seen.add(id);
+      let near = false;
+      for (let i = 0; i < r.p.length && !near; i += 2) near = r.p[i] > gx0 && r.p[i] < gx1 && r.p[i + 1] > gz0 && r.p[i + 1] < gz1;
+      if (near) streets.push(r);
+    }
+  }
+  streets.sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || a.p.length - b.p.length); // siempre en el mismo orden
+}
 let placesJson = {};
 try { placesJson = JSON.parse(readFileSync(new URL('./places.json', OUT), 'utf8')); } catch { /* sin lugares */ }
 const RECTS = Object.values(placesJson).flatMap((s) => (s && Array.isArray(s.pads) ? s.pads : []));
@@ -238,6 +295,17 @@ for (const r of RECTS) {
   // at: a la altura de ese punto (la entrada de una planta al pie del cerro); low: a la del centro; si no, la media
   const top = r.at ? at(r.at[0], r.at[1]) : r.low ? at(r.cx, r.cz) : cnt ? sum / cnt : 0;
   r.y = top;
+  const out = (x, z) => { const dx = x - r.cx, dz = z - r.cz, u = dx * r.ux + dz * r.uz, v = -dx * r.uz + dz * r.ux; return Math.hypot(Math.max(0, Math.abs(u) - r.hl), Math.max(0, Math.abs(v) - r.hw)); };
+  // puntos de vías que pasan por afuera, muy por encima o por debajo de la explanada (la subida al Cerro Azul junto a
+  // la cantera): el corte empieza después de la vía y no se la come
+  const keep = [], cerca = dAzul[idx(Math.max(0, Math.min(NX - 1, Math.round((r.cx - gx0) / STEP))), Math.max(0, Math.min(NZ - 1, Math.round((r.cz - gz0) / STEP))))] < 1000;
+  if (cerca) for (const w of streets) for (let q = 0; q + 3 < w.p.length; q += 2) {
+    const [ax, az, bx, bz] = w.p.slice(q, q + 4), n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 5));
+    for (let k = 0; k <= n; k++) {
+      const x = ax + ((bx - ax) * k) / n, z = az + ((bz - az) * k) / n, d = out(x, z);
+      if (d > 0 && d < F + 40 && Math.abs(at(x, z) - top) > 25) keep.push([x, z, w.w / 2]);
+    }
+  }
   const i0 = Math.max(0, Math.floor((r.cx - ext - gx0) / STEP)), i1 = Math.min(NX - 1, Math.ceil((r.cx + ext - gx0) / STEP));
   const j0 = Math.max(0, Math.floor((r.cz - ext - gz0) / STEP)), j1 = Math.min(NZ - 1, Math.ceil((r.cz + ext - gz0) / STEP));
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
@@ -245,7 +313,8 @@ for (const r of RECTS) {
     const u = dx * r.ux + dz * r.uz, v = -dx * r.uz + dz * r.ux;
     const d = Math.hypot(Math.max(0, Math.abs(u) - r.hl), Math.max(0, Math.abs(v) - r.hw));
     if (d > F) continue;
-    const t = 1 - smooth(0, F, d);
+    let t = 1 - smooth(0, F, d);
+    for (const [x, z, hw] of keep) { const e = Math.hypot(gx0 + i * STEP - x, gz0 + j * STEP - z) - hw; if (e < 42) t = Math.min(t, smooth(12, 42, e)); }
     hgt[idx(i, j)] = hgt[idx(i, j)] * (1 - t) + top * t;
   }
 }
@@ -344,6 +413,161 @@ for (const { S, g } of cuts) {
 }
 console.log(`bocas de túnel talladas: ${cuts.length}`);
 
+// 7c) las vías de los cerros: el modelo de 30 m no ve la plataforma de una vía cortada en la ladera, así que la calzada
+// heredaba los huecos y lomos del terreno y se ladeaba con él. Se calcula la rasante de cada vía (unidas en sus cruces)
+// con pendiente máxima y curvas verticales suaves, y el terreno de debajo se lleva a esa altura, plano a lo ancho; a los
+// lados vuelve a la ladera. Primero las vías mayores; después las calles de barrio, con las mayores ya fijas. Solo en el
+// Cerro Azul (la ESPOL, la Perimetral y la subida a las antenas): en los demás cerros las vías siguen su ladera sin huecos
+// y moverlas dejaría casas al borde de un corte.
+const gradeOf = (t) => (/^(motorway|trunk|primary|secondary)/.test(t) ? 0.1 : /^tertiary/.test(t) ? 0.14 : 0.3); // pendiente máxima
+const FLAT = 14; // metros planos desde el borde de la calzada
+function level(all) {
+  const old = all ? before : null; // en la segunda vuelta, el terreno de antes de nivelar
+  const P = [], byKey = new Map(); // puntos: { x, z, y0, y, fix, nb: [[punto, metros, pendiente]], big }
+  const point = (x, z, key) => {
+    if (key) { const o = byKey.get(key); if (o) return o; }
+    const o = { k: P.length, x, z, y0: at(x, z), fix: NaN, nb: [], big: 0 };
+    const gi = idx(Math.max(0, Math.min(NX - 1, Math.round((x - gx0) / STEP))), Math.max(0, Math.min(NZ - 1, Math.round((z - gz0) / STEP))));
+    if (o.y0 < 0.05) o.fix = 0;
+    for (const l of LAKES) {
+      if (l.d[gi] === 0) o.fix = l.y; // el puente sobre el lago va a ras del agua, como los del río
+      else if (l.d[gi] < 25) { o.min = l.y; o.y0 = Math.max(o.y0, l.y); } // y la vía de la orilla, nunca más abajo que el agua
+    }
+    P.push(o);
+    if (key) byKey.set(key, o);
+    return o;
+  };
+  const lines = [];
+  for (const r of streets) {
+    let up = false;
+    for (let i = 0; i < r.p.length && !up; i += 2) up = at(r.p[i], r.p[i + 1]) > 0.05;
+    for (let i = 0; i + 3 < r.p.length && !up; i += 2) up = at((r.p[i] + r.p[i + 2]) / 2, (r.p[i + 1] + r.p[i + 3]) / 2) > 0.05;
+    if (!up) continue;
+    const major = MAJOR.test(r.t) ? 1 : 0, L = [];
+    if (!major && !all) continue;
+    const gi = idx(Math.max(0, Math.min(NX - 1, Math.round((r.p[0] - gx0) / STEP))), Math.max(0, Math.min(NZ - 1, Math.round((r.p[1] - gz0) / STEP))));
+    if (dAzul[gi] > 300) continue;
+    for (let i = 0; i < r.p.length; i += 2) {
+      const x = r.p[i], z = r.p[i + 1], b = point(x, z, `${Math.round(x * 5)}_${Math.round(z * 5)}`);
+      if (L.length) {
+        const a = L[L.length - 1], len = Math.hypot(b.x - a.x, b.z - a.z);
+        if (a === b) continue;
+        const n = Math.max(1, Math.ceil(len / 6));
+        for (let q = 1, prev = a; q <= n; q++) {
+          const c = q === n ? b : point(a.x + ((b.x - a.x) * q) / n, a.z + ((b.z - a.z) * q) / n);
+          const d = Math.max(0.05, len / n), g = gradeOf(r.t);
+          prev.nb.push([c, d, g]); c.nb.push([prev, d, g]);
+          if (major) { prev.big = c.big = 1; if (all) { prev.fix = prev.y0; c.fix = c.y0; } }
+          L.push(c); prev = c;
+        }
+      } else L.push(b);
+    }
+    if (L.length > 1) lines.push({ L, hw: r.w / 2, major });
+  }
+  // calzadas vecinas (los dos sentidos de una avenida, una rampa junto a su vía): se amarran a lo ancho para que no
+  // queden a distinta altura una al lado de la otra
+  {
+    const G = 25, cell = new Map(), side = new Map();
+    for (const l of lines) l.L.forEach((p, i) => {
+      side.set(p, Math.max(side.get(p) || 0, l.hw));
+      const a = l.L[Math.max(0, i - 1)], b = l.L[Math.min(l.L.length - 1, i + 1)], m = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      p.tx = (b.x - a.x) / m; p.tz = (b.z - a.z) / m;
+    });
+    for (const p of P) { const k = `${Math.floor(p.x / G)}_${Math.floor(p.z / G)}`; let c = cell.get(k); if (!c) cell.set(k, (c = [])); c.push(p); }
+    for (const p of P) {
+      if (!side.has(p)) continue;
+      const ci = Math.floor(p.x / G), cj = Math.floor(p.z / G);
+      for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) for (const q of cell.get(`${i}_${j}`) || []) {
+        if (q.k <= p.k || !side.has(q)) continue;
+        const d = Math.hypot(p.x - q.x, p.z - q.z), gap = d - side.get(p) - side.get(q);
+        if (d < 1 || gap > 12 || Math.abs(p.tx * q.tx + p.tz * q.tz) < 0.8) continue;
+        if (Math.abs((q.x - p.x) * p.tx + (q.z - p.z) * p.tz) > d * 0.5) continue; // la misma vía, más adelante
+        const g = p.big && q.big ? 0.05 : 0.14;
+        p.nb.push([q, d, g, 1]); q.nb.push([p, d, g, 1]);
+      }
+    }
+  }
+  // envolvente a lo largo de las vías con pendiente máxima: la inferior (sg = 1) o la superior (sg = -1) de v
+  const envelope = (v, sg, rate = 0) => {
+    const out = v.map((t) => t * sg), heap = [];
+    const push = (d, k) => { let i = heap.length; heap.push([d, k]); while (i > 0) { const q = (i - 1) >> 1; if (heap[q][0] <= d) break; heap[i] = heap[q]; i = q; } heap[i] = [d, k]; };
+    const pop = () => {
+      const top = heap[0], e = heap.pop();
+      if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= e[0]) break; heap[i] = heap[c]; i = c; } heap[i] = e; }
+      return top;
+    };
+    out.forEach((d, k) => { if (Number.isFinite(d)) push(d, k); });
+    while (heap.length) {
+      const [d, k] = pop();
+      if (d > out[k]) continue;
+      for (const [q, len, g] of P[k].nb) { const e = d + len * (rate || g); if (e < out[q.k] - 1e-6) { out[q.k] = e; push(e, q.k); } }
+    }
+    return out.map((t) => t * sg);
+  };
+  let y;
+  if (all) {
+    // las calles de barrio siguen su ladera de antes: solo se acomodan a la vía mayor donde salen a ella, y lo que esa
+    // vía subió o bajó se apaga a lo largo de la calle
+    const was = P.map((p) => at(p.x, p.z, old)), dif = P.map((p, k) => (p.big ? p.y0 - was[k] : 0));
+    const a = envelope(dif.map((v) => (v > 0 ? v : -Infinity)), -1, 0.12), b = envelope(dif.map((v) => (v < 0 ? v : Infinity)), 1, 0.12);
+    P.forEach((p, k) => { p.d = p.big ? dif[k] : Math.max(0, a[k]) + Math.min(0, b[k]); });
+    y = P.map((p, k) => (p.big || Number.isNaN(p.fix) ? was[k] + p.d : p.fix));
+  } else y = grade();
+  function grade() {
+  const hiF = envelope(P.map((p) => (Number.isNaN(p.fix) ? Infinity : p.fix)), 1);
+  const loF = envelope(P.map((p) => (Number.isNaN(p.fix) ? -Infinity : p.fix)), -1);
+  const base = P.map((p, k) => Math.min(Math.max(p.y0, loF[k]), hiF[k]));
+  const lo = envelope(base, 1), hi = envelope(base, -1);
+  let y = lo.map((v, k) => (v + hi[k]) / 2);
+  for (let it = 0; it < 24; it++) {
+    y = y.map((v, k) => {
+      const p = P[k];
+      if (!Number.isNaN(p.fix) || p.nb.length < 2) return v;
+      let s = 0, w = 0;
+      for (const [q, len, , side] of p.nb) { const u = (side ? 0.3 : 1) / len; s += y[q.k] * u; w += u; }
+      return v + 0.5 * (s / w - v);
+    });
+  }
+  return y;
+  }
+  { const floor = envelope(P.map((p) => p.min ?? -Infinity), -1); y = y.map((v, k) => Math.max(v, floor[k])); }
+  // qué vías se nivelan
+  let count = 0;
+  const sum = new Float64Array(NX * NZ), wsum = new Float64Array(NX * NZ), near = new Float32Array(NX * NZ).fill(1e9);
+  const REACH2 = FLAT + 60;
+  for (const l of lines) {
+    if (!l.major && !l.L.some((p) => Math.abs(y[p.k] - p.y0) > 0.3)) continue;
+    const own = all ? !l.major : 1;
+    if (own) count++;
+    for (const p of l.L) {
+      const R = l.hw + REACH2, yy = y[p.k];
+      const i0 = Math.max(0, Math.ceil((p.x - R - gx0) / STEP)), i1 = Math.min(NX - 1, Math.floor((p.x + R - gx0) / STEP));
+      const j0 = Math.max(0, Math.ceil((p.z - R - gz0) / STEP)), j1 = Math.min(NZ - 1, Math.floor((p.z + R - gz0) / STEP));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const d = Math.hypot(gx0 + i * STEP - p.x, gz0 + j * STEP - p.z);
+        if (d > R) continue;
+        const k = idx(i, j), w = 1 / (d * d + 6) ** 3;
+        sum[k] += yy * w; wsum[k] += w; if (own) near[k] = Math.min(near[k], Math.max(0, d - l.hw));
+      }
+    }
+  }
+  for (let k = 0; k < hgt.length; k++) {
+    if (!wsum[k]) continue;
+    const v = sum[k] / wsum[k], B = Math.min(60, 14 + 1.3 * Math.abs(v - hgt[k])), t = 1 - smooth(FLAT, FLAT + B, near[k]);
+    if (t > 0) hgt[k] += (v - hgt[k]) * t;
+  }
+  // el lecho de los lagos, otra vez a su nivel
+  for (const l of LAKES) for (let k = 0; k < hgt.length; k++) {
+    if (l.d[k] === 0) hgt[k] = l.y;
+    else if (l.d[k] < 25) hgt[k] = Math.max(hgt[k], l.y);
+  }
+  console.log(`vías del Cerro Azul niveladas: ${count} ${all ? 'calles de barrio' : 'vías mayores'} de ${lines.length}`);
+}
+const before = hgt.slice();
+level(false);
+level(true);
+if (LAKES.length) console.log('lagos altos:', LAKES.map((l) => `${l.n || l.i} a ${l.y} m`).join(', '));
+
 // 8) mosaicos de 200 m (21×21 alturas, bordes compartidos) donde hay relieve.
 // Cada altura es un byte: lo + byte × q, con lo y q propios del mosaico (precisión de unos 10-40 cm).
 const N = CHUNK / STEP + 1;
@@ -356,7 +580,11 @@ for (let cj = gz0 / CHUNK; cj < gz1 / CHUNK; cj++) for (let ci = gx0 / CHUNK; ci
     mx = Math.max(mx, v); mn = Math.min(mn, v);
   }
   if (mx < 0.3) continue;
-  const lo = Math.floor(mn * 100) / 100, q = Math.max(0.01, Math.ceil(((mx - lo) / 255) * 1000) / 1000);
+  let lo = Math.floor(mn * 100) / 100, q = Math.max(0.01, Math.ceil(((mx - lo) / 255) * 1000) / 1000);
+  // en los mosaicos con lago alto, el nivel del agua cae justo en un paso del byte: el lecho no asoma por encima
+  const lk = LAKES.find((l) => { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (l.d[idx(i0 + i, j0 + j)] <= 12) return true; return false; });
+  if (lk && lk.y > lo) q = Math.max(0.01, Math.ceil(((mx - lo) / 254) * 1000) / 1000);
+  if (lk && lk.y > lo) lo = Math.round((lk.y - Math.ceil((lk.y - lo) / q - 1e-6) * q) * 1000) / 1000;
   const t = new Uint8Array(N * N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const v = Math.max(0, hgt[idx(i0 + i, j0 + j)]);
@@ -381,6 +609,7 @@ const hills = HILLS.map((h, hi) => {
   return { key: h.key, name: h.name, x, z, h: Math.round(bv), sea: Math.round(surf[best]), km2: Math.round(h.area / 1e4) / 100 };
 }).filter(Boolean);
 const meta = {
+  lagos: LAKES.map((l) => [l.i, l.y]), // [índice en water.json, altura del agua]
   cell: CHUNK, step: STEP, n: N, cells, max: maxes, lo: los, q: qs, hills,
   attribution: 'Relieve: Copernicus DEM GLO-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA',
 };

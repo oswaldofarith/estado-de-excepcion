@@ -1,9 +1,10 @@
 // El manejo con Rapier en el juego de verdad, en Chromium sin pantalla y en tamaño de celular (390×844, táctil).
-// Uso (con el juego en BASE): node pipeline/shots-manejo.mjs <carpeta> <tipos|ruta-<vehículo>|juego|hoy> [hoy]
+// Uso (con el juego en BASE): node pipeline/shots-manejo.mjs <carpeta> <tipos|ruta-<vehículo>|cerros-<vía>|cerrosfotos|juego|hoy> [hoy]
 //  tipos: sube a cada clase de vehículo, acelera, dobla, frena, choca y se baja; deja una foto de cada uno.
 //  ruta-…: un piloto que usa la misma cuenta del joystick recorre calles con tráfico hasta varios destinos.
 //          Con «hoy» al final, el mismo recorrido con el manejo de antes, para comparar.
 //  juego: joystick de verdad, bajar y volver a subir, tomar un carro, arresto, sin gasolina, volcado y respaldo.
+//  cerros-…: espol, antenas, perimetral o aeropuerto, de ida y de vuelta sin tráfico; cerrosfotos: capturas de esas vías.
 //  hoy: con ?fisica=hoy no se baja Rapier ni cambia nada.
 // El reloj es propio (1/60 s por cuadro): sale igual aunque aquí se dibuje lento.
 import { chromium } from 'playwright';
@@ -30,7 +31,7 @@ await page.addInitScript(() => {
   window.__tick = (ms = 1000 / 60) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
   window.__quieto = async () => { window.__virt = true; for (let i = 0; i < 100 && (i < 3 || !cola.length); i++) await new Promise((r) => setTimeout(r, 100)); window.__t = performance.now(); };
 });
-await page.goto(base + '?en=53,-565&hora=10' + (hoy ? '&fisica=hoy' : ''), { waitUntil: 'load' });
+await page.goto(base + '?en=53,-565&hora=' + (process.env.HORA || 10) + (hoy ? '&fisica=hoy' : ''), { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
 await page.tap('#play');
 if (!hoy) await page.waitForFunction(() => window.__gye.manejo && window.__gye.manejo.R, null, { timeout: 60000 });
@@ -160,6 +161,72 @@ if (parte === 'hoy') {
   }
   res.medidas.total = { s: total, m: metros, kmh: (metros / total) * 3.6 };
   console.log(`en total ${metros.toFixed(0)} m en ${total.toFixed(0)} s: ${((metros / total) * 3.6).toFixed(0)} km/h de promedio`);
+} else if (parte.startsWith('cerros')) {
+  // las vías del Cerro Azul sin tráfico, de ida y de vuelta: la avenida de la ESPOL sobre el lago, la subida a las antenas,
+  // la Perimetral por el cerro y del Rectorado al aeropuerto. No se cae, no se traba y no salta
+  const [, cual] = parte.split('-');
+  await E(() => window.__quieto());
+  const VIAS = {
+    espol: { a: [-6990, -5480], b: [-9400, -5200], v: 'propio' }, antenas: { a: [-7779, -656], b: [-8376, -2957], v: 'propio' },
+    perimetral: { a: [-6932, -5400], b: [-7279, -3414], v: 'bus_p0' }, aeropuerto: { a: null, b: null, v: 'propio' },
+  };
+  await E(async () => {
+    const g = window.__gye; await g.hud.ruta.load(); window.__piloto(); window.__sube(g.ownCar); window.__solo();
+    window.__lleva = async (x, z) => { const P = g.player, v = P.vehicle || g.ownCar; for (let i = 0; i < 400; i++) { v.pos.x = P.pos.x = x; v.pos.z = P.pos.z = z; v.vel.x = v.vel.z = 0; g.world.update(x, z); window.__ver = false; window.__tick(); await new Promise((r) => setTimeout(r, 60)); if (i > 15 && g.world.pending === 0) break; } window.__ver = true; };
+  });
+  for (const [n, V] of Object.entries(VIAS)) {
+    if (cual && cual !== n) continue;
+    for (const dir of n === 'aeropuerto' ? [1] : [1, -1]) {
+      const r = await E(async ([n, V, dir]) => {
+        const g = window.__gye, P = g.player, lm = g.landmarks && g.landmarks.pos ? g.landmarks.pos : {};
+        let A = V.a || lm.espol || [-8790, -5130], B = V.b || lm.aeropuerto || [-300, -4600]; if (dir < 0) [A, B] = [B, A];
+        const v = V.v === 'propio' ? g.ownCar : window.__nuevo(window.__tipo(V.v), A[0], A[1], 0);
+        window.__sube(v); window.__solo(); window.__r = null; await window.__lleva(A[0], A[1]);
+        const q = window.__trazo(v, B[0], B[1]); if (!q) return { sinRuta: true };
+        g.damage.repair(v); v.fuel = 1; window.__pon(v, q.P[0][0], q.P[0][1], Math.atan2(q.P[1][1] - q.P[0][1], q.P[1][0] - q.P[0][0])); window.__s = null; window.__piloto(); await window.__corre(1);
+        window.__r = q; g.police.crime = () => {}; g.police.level = 0; g.police.heat = 0;
+        const H = [], alto = g.suelo.heightAt; let aire = 0, hunde = 0, vy = 0, ay = 0, ya = v.y, up = 1, donde = null, quieto = 0, peor = 0;
+        const s = await window.__corre(q.len / 4 + 60, (v) => {
+          if (!v) return true; v.fuel = 1;
+          const d = v.y - alto(v.pos.x, v.pos.z), w = (v.y - ya) * 60; ya = v.y;
+          if (!v.el && d > aire) { aire = d; donde = [v.pos.x | 0, v.pos.z | 0]; } if (!v.el && d < hunde) hunde = d;
+          if (Math.abs(w - vy) < 30) ay = Math.max(ay, Math.abs(w - vy)); vy = w; if (v.fis) up = Math.min(up, v.fis.up);
+          quieto = v.absSpeed < 0.6 ? quieto + 1 / 60 : 0; peor = Math.max(peor, quieto);
+          const i = Math.floor(window.__r.i * 3 / 50); if (H[i] === undefined) H[i] = +v.y.toFixed(1);
+          return window.__r.d < 12;
+        });
+        const S0 = window.__s, o = { n, dir, m: q.len, s, d: window.__r.d, avance: window.__r.i / q.P.length, aire, hunde, donde, ay, up, quieto: peor, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, sano: window.__sano(v), H: H.join(' '), P: q.P.filter((_, i) => i % 60 === 0).map((p) => p.map(Math.round).join()).join(' ') };
+        window.__r = null; if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); } return o;
+      }, [n, V, dir]);
+      res.medidas[`${n} ${dir}`] = r;
+      console.log('alturas', n, dir, r.H); console.log('puntos', r.P); delete r.H; delete r.P;
+      check(`${n} ${dir > 0 ? 'ida' : 'vuelta'}`, r.d < 12 && r.sano && r.aire < 1.2 && r.hunde > -0.6 && r.vuelco < 0.5, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
+    }
+  }
+} else if (parte === 'cerrosfotos') {
+  // los dos sitios reportados y el lago, con la cámara del juego detrás del carro y desde arriba
+  await E(() => window.__quieto());
+  await E(async () => { const g = window.__gye; window.__piloto(); window.__sube(g.ownCar); window.__solo(); });
+  const hacia = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const F = [
+    ['espol-hacia-el-lago', [-7090, -5122], [-7134, -5084]], ['espol-sobre-el-lago', [-7150, -5072], [-7185, -5045]], ['espol-regreso', [-7252, -5010], [-7185, -5045]],
+    ['espol-subida', [-7031, -5189], [-7078, -5132]], ['antenas-antes-del-hueco', [-7550, -1153], [-7541, -1115]], ['antenas-hueco', [-7541, -1115], [-7522, -1070]], ['antenas-bajando', [-7592, -1030], [-7548, -1039]],
+    ['espol-lago-del-campus', [-8790, -5130], [-8880, -5080]], ['espol-rectorado', [-9010, -4750], [-9040, -4870]],
+  ];
+  for (const [n, a, b] of F) {
+    await E(async ([a, h]) => {
+      const g = window.__gye, P = g.player, v = g.ownCar; window.__p.piloto = null; Object.assign(window.__p, { t: 0, s: 0, b: true });
+      for (let i = 0; i < 400; i++) { P.pos.x = v.pos.x = a[0]; P.pos.z = v.pos.z = a[1]; g.world.update(a[0], a[1]); window.__ver = false; window.__tick(); await new Promise((r) => setTimeout(r, 60)); if (i > 20 && g.world.pending === 0) break; }
+      window.__pon(v, a[0], a[1], h); await window.__corre(2.5); window.__ver = true;
+    }, [a, hacia(a, b)]);
+    await foto(`${n}.jpg`);
+    const url = await E(([a, b]) => {
+      const g = window.__gye, cam = new g.camera.constructor(55, innerWidth / innerHeight, 0.5, 4000), h = Math.atan2(b[1] - a[1], b[0] - a[0]), al = g.suelo.heightAt;
+      const x = a[0] - Math.cos(h) * 70, z = a[1] - Math.sin(h) * 70, tx = a[0] + Math.cos(h) * 40, tz = a[1] + Math.sin(h) * 40;
+      cam.position.set(x, Math.max(al(x, z), al(a[0], a[1])) + 38, z); cam.lookAt(tx, al(tx, tz), tz); g.renderer.render(g.scene, cam); return g.renderer.domElement.toDataURL('image/jpeg', 0.82);
+    }, [a, b]);
+    fs.writeFileSync(`${out}/${n}-arriba.jpg`, Buffer.from(url.split(',')[1], 'base64'));
+  }
 } else if (parte.startsWith('vias-')) {
   // todos los puentes y túneles, de punta a punta y sin tráfico: no se cae, no se traba y no choca con barandas
   await E(() => window.__quieto());
