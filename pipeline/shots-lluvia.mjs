@@ -17,12 +17,12 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // luz de los postes y luz roja trasera de los carros de noche, con la calle mojada y seca
-  { key: 'poste-mojado-arriba', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado', tel: true, lamp: true },
-  { key: 'poste-mojado-baja', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado&vista=baja', tel: true, lamp: true },
-  { key: 'poste-seco-arriba', q: 'en=seminario&hora=21&lluvia=no&cielo=nublado', lamp: true },
-  { key: 'carro-mojado-arriba', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado', tel: true, car: true },
-  { key: 'carro-mojado-baja', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado&vista=baja', car: true },
+  // charcos de luz en el intercambiador de la Vía a la Costa: que no se corten en línea recta contra el
+  // parterre ni contra la calzada más alta del paso a desnivel
+  { key: 'inter-seco-arriba', q: 'en=intercambiador&hora=21.08&lluvia=no&cielo=nublado', tel: true },
+  { key: 'inter-mojado-arriba', q: 'en=intercambiador&hora=21.08&lluvia=mojado&cielo=nublado', tel: true },
+  { key: 'inter-seco-baja', q: 'en=intercambiador&hora=21.08&lluvia=no&cielo=nublado&vista=baja' },
+  { key: 'poste-mojado-arriba', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado', lamp: true },
 ];
 
 for (const size of sizes) {
