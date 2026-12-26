@@ -81,6 +81,7 @@ jobs:
           - { n: aeropuerto, c: "manejo cerros-aeropuerto" }
           - { n: espol-antes, c: "manejo cerros-espol", antes: 1 }
           - { n: antenas-antes, c: "manejo cerros-antenas", antes: 1 }
+          - { n: aeropuerto-antes, c: "manejo cerros-aeropuerto", antes: 1 }
           - { n: juego, c: "manejo juego" }
           - { n: vias-0, c: "manejo vias-0" }
           - { n: vias-4, c: "manejo vias-4" }
