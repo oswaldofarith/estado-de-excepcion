@@ -32,7 +32,7 @@ VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde 
 # lado, alrededor de la oreja se toma la oreja de la hoja (centro y tamaño, en píxeles de la hoja)
 SOFT_CHEEK, SOFT_FOLD = 0.85, 0.8   # cuánto se suaviza el dibujo en mejillas y surco nasogeniano
 SOFT_DBG = False
-TEMPLE_SHIFT = 0.04   # metros: cuánto más adelante llega el pelo de la sien (vistas de lado)
+TEMPLE_SHIFT = 0.05   # metros: cuánto más adelante llega el pelo de la sien (vistas de lado)
 EAR_WARP = False   # la oreja ya se movió en assemble
 EAR_MESH = (1591.0, 696.0, 62.0, 128.0)
 EAR_HOJA = (1545.0, 690.0, 75.0, 135.0)
@@ -226,7 +226,7 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     # mejillas más suaves y surco entre nariz y boca menos marcado (Oswaldo): ahí se baja el detalle dibujado (líneas,
     # sombras duras y pelos sueltos de la hoja) y queda el tono de fondo
     az_ = np.abs(P[:, 2]); g = lambda t: np.exp(-t * t)
-    s_ck = g((P[:, 1] - 1.752) / 0.019) * g((az_ - 0.05) / 0.021) * np.clip((P[:, 0] - 0.06) / 0.04, 0, 1)
+    s_ck = g((P[:, 1] - 1.752) / 0.019) * g((az_ - 0.055) / 0.026) * np.clip((P[:, 0] - 0.03) / 0.04, 0, 1)
     # el surco: de la aleta de la nariz a la comisura
     tt = np.clip((1.758 - P[:, 1]) / 0.036, 0, 1); zl = 0.026 + 0.019 * tt
     s_nl = (g((az_ - zl) / 0.008) * g((P[:, 1] - 1.741) / 0.016) * np.clip((P[:, 0] - 0.10) / 0.02, 0, 1))

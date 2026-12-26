@@ -157,7 +157,7 @@ FH_Y0, FH_Y1, FH_BACK = 1.835, 1.915, 0.024   # frente: desde dónde, hasta dón
 CHEEK_Y, CHEEK_OUT = 1.742, 0.010   # mejillas: altura y cuánto salen
 TEMPLE_IN, TEMPLE_PHI = 0.007, 58.0   # sien: cuánto entra y a qué ángulo de la cabeza (0 = de frente)
 CHIN_FWD, CHIN_NARROW = 0.006, 0.22   # barbilla: cuánto avanza y cuánto se angosta
-HONEY = (0.56, 0.36, 0.12)   # color miel de los ojos
+HONEY = (0.40, 0.25, 0.09)   # color miel de los ojos
 IRIS_R = 0.44                 # radio del iris, en radios del ojo
 
 def shell_jacket(d, Pk, WAIST, n):
