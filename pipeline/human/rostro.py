@@ -30,7 +30,9 @@ VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde 
 
 # la oreja de la malla está unos 2,6 cm más adelante y es un poco más chica que la de la hoja: en las vistas de
 # lado, alrededor de la oreja se toma la oreja de la hoja (centro y tamaño, en píxeles de la hoja)
-TEMPLE_SHIFT = 0.03   # metros: cuánto más adelante llega el pelo de la sien (vistas de lado)
+SOFT_CHEEK, SOFT_FOLD = 0.85, 0.8   # cuánto se suaviza el dibujo en mejillas y surco nasogeniano
+SOFT_DBG = False
+TEMPLE_SHIFT = 0.04   # metros: cuánto más adelante llega el pelo de la sien (vistas de lado)
 EAR_WARP = False   # la oreja ya se movió en assemble
 EAR_MESH = (1591.0, 696.0, 62.0, 128.0)
 EAR_HOJA = (1545.0, 690.0, 75.0, 135.0)
@@ -43,7 +45,7 @@ def uvmap(P, vw, warp=True):
         # la entrada de pelo de la hoja cae sobre la esquina de la frente de la malla, que es más ancha: de lado
         # se toma la hoja un poco más atrás ahí, para que el pelo de la sien llegue más adelante (entrada más chica)
         t = np.clip((P[:, 1] - 1.815) / 0.03, 0, 1); t = t * t * (3 - 2 * t)
-        u = u - TEMPLE_SHIFT * K * t * np.exp(-((P[:, 0] - 0.095) / 0.035) ** 2)
+        u = u - TEMPLE_SHIFT * K * t * np.exp(-((P[:, 0] - 0.115) / 0.045) ** 2)
     if warp and EAR_WARP and vw['axis'] == 0:
         cu, cv, wu, hv = EAR_MESH; hu, hvv, hw, hh = EAR_HOJA
         r = np.hypot((u - cu) / (wu * 0.5), (v - cv) / (hv * 0.5))
@@ -220,7 +222,25 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
         acc += (S[name] - lo) * wn[:, None]; wsum += wn
         lo_acc = lo_acc + lo * wa[:, None]; lo_w = lo_w + wa
         dbg[name] = wn
-    col = acc / np.maximum(wsum, 1e-12)[:, None] + lo_acc / np.maximum(lo_w, 1e-12)[:, None]
+    det = acc / np.maximum(wsum, 1e-12)[:, None]
+    # mejillas más suaves y surco entre nariz y boca menos marcado (Oswaldo): ahí se baja el detalle dibujado (líneas,
+    # sombras duras y pelos sueltos de la hoja) y queda el tono de fondo
+    az_ = np.abs(P[:, 2]); g = lambda t: np.exp(-t * t)
+    s_ck = g((P[:, 1] - 1.752) / 0.019) * g((az_ - 0.05) / 0.021) * np.clip((P[:, 0] - 0.06) / 0.04, 0, 1)
+    # el surco: de la aleta de la nariz a la comisura
+    tt = np.clip((1.758 - P[:, 1]) / 0.036, 0, 1); zl = 0.026 + 0.019 * tt
+    s_nl = (g((az_ - zl) / 0.008) * g((P[:, 1] - 1.741) / 0.016) * np.clip((P[:, 0] - 0.10) / 0.02, 0, 1))
+    soft = np.clip(SOFT_CHEEK * s_ck + SOFT_FOLD * s_nl, 0, 0.85)
+    # la barba no: donde el tono de fondo es oscuro (barba, bigote) el dibujo queda tal cual
+    lum_lo = (lo_acc / np.maximum(lo_w, 1e-12)[:, None]) @ np.array([0.3, 0.55, 0.15])
+    soft = soft * np.clip((lum_lo - 0.32) / 0.18, 0, 1)
+    if SOFT_DBG: det = det * 0; lo_acc = lo_acc * 0 + np.array([1.0, 0, 0]) * soft[:, None] * lo_w[:, None]
+    col = det * (1 - soft[:, None]) + lo_acc / np.maximum(lo_w, 1e-12)[:, None]
+    # y la sombra del surco se aclara hacia el tono de la mejilla de al lado
+    ref_m = (P[:, 1] > 1.755) & (P[:, 1] < 1.775) & (az_ > 0.03) & (az_ < 0.045) & (P[:, 0] > 0.1)
+    if ref_m.sum() > 30 and not SOFT_DBG:
+        k_nl = (0.45 * s_nl)[:, None]
+        col = col * (1 - k_nl) + np.median(col[ref_m], 0)[None] * k_nl
     # abajo del todo (el cuello bajo la barba) la textura se funde con un tono de piel parejo: el cuello del cuerpo
     # es de ese tono y la hoja dibuja ahí sombra y el cuello de la chaqueta (quedaba una franja oscura con borde)
     cheek = (P[:, 1] > 1.74) & (P[:, 1] < 1.78) & (np.abs(P[:, 2]) > 0.03) & (np.abs(P[:, 2]) < 0.05) & (dbg['front'] > 0.05)
@@ -234,7 +254,7 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
              * sm((P[:, 1] - 1.632) / 0.012) * (1 - sm((P[:, 1] - 1.678) / 0.01)))
     rng = np.random.default_rng(3); gn = np.zeros((H, W)); gn[has] = rng.standard_normal(has.sum())
     gn = nd.gaussian_filter(gn, (2.2, 0.6))[has]; gn = gn / (gn.std() + 1e-9)
-    bcol = beard[None] * 0.85 * (1 + 0.22 * gn[:, None])
+    bcol = beard[None] * 0.72 * (1 + 0.15 * gn[:, None])
     col = col * (1 - under[:, None]) + bcol * under[:, None]
     tn = sm((NECK_Y - P[:, 1]) / 0.022) * (1 - under)
     col = col * (1 - tn[:, None]) + neck_rgb * tn[:, None]

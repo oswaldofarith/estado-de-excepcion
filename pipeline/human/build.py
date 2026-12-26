@@ -157,6 +157,7 @@ def build(cache, preview=None):
     # pelo de arriba como en la hoja: línea del pelo alta adelante con entradas, a los lados empieza arriba
     # de la sien (abajo queda el degradado) y atrás baja hasta media nuca
     from headtex import hairline
+    HAIR_SIDE_CUT = 0.75   # cuánto se adelgaza el pelo en la sien
     Lh = hairline(hx, hz)
     top_amt = smoothstep(Lh - 0.004, Lh + 0.004, hy) * head * ~ear
     vol = smoothstep(Lh - 0.004, Lh + 0.022, hy) * head * ~ear  # el volumen crece desde el borde, sin escalón
@@ -167,7 +168,11 @@ def build(cache, preview=None):
     fade_amt = np.where(fade_zone, 0.3 + 0.5 * smoothstep(-0.05, 0.1, hy), 0)
     paint(None, 'fade', fade_amt, 1)
     paint(None, 'hair', np.clip(smooth_field(L, top_amt, 1) * 1.5 - 0.25, 0, 1), 0)
-    hair_off = vol * (0.017 + 0.058 * smoothstep(-0.03, 0.11, hx) * smoothstep(0.06, 0.15, hy) + 0.006 * smoothstep(0.0, 0.05, hz)) + fade_amt * 0.0015
+    # a los lados, cerca del borde del pelo, el pelo es corto (como en la hoja): sin esto la esquina de la frente
+    # y la sien quedaban abultadas, con un escalón donde empieza el pelo de arriba
+    th_ = np.abs(np.arctan2(hz, hx - 0.01))
+    taper = 1 - HAIR_SIDE_CUT * smoothstep(0.6, 1.2, th_) * (1 - smoothstep(Lh, Lh + 0.055, hy))
+    hair_off = vol * taper * (0.017 + 0.058 * smoothstep(-0.03, 0.11, hx) * smoothstep(0.06, 0.15, hy) + 0.006 * smoothstep(0.0, 0.05, hz)) + fade_amt * 0.0015
     hair_off = smooth_field(L, hair_off, 4)
     V2 += N * hair_off[:, None]
     # barba recortada: bigote, mentón, quijada y patillas; las mejillas altas quedan libres

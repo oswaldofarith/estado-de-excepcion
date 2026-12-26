@@ -155,7 +155,8 @@ def hull_push(P, cen):
 
 FH_Y0, FH_Y1, FH_BACK = 1.835, 1.915, 0.024   # frente: desde dónde, hasta dónde y cuánto se echa atrás
 CHEEK_Y, CHEEK_OUT = 1.742, 0.010   # mejillas: altura y cuánto salen
-CHIN_FWD, CHIN_NARROW = 0.005, 0.16   # barbilla: cuánto avanza y cuánto se angosta
+TEMPLE_IN, TEMPLE_PHI = 0.007, 58.0   # sien: cuánto entra y a qué ángulo de la cabeza (0 = de frente)
+CHIN_FWD, CHIN_NARROW = 0.006, 0.22   # barbilla: cuánto avanza y cuánto se angosta
 HONEY = (0.56, 0.36, 0.12)   # color miel de los ojos
 IRIS_R = 0.44                 # radio del iris, en radios del ojo
 
@@ -571,11 +572,21 @@ def assemble(cache='/tmp/mh'):
     # se adelantaba unos 2,5 cm al nacimiento del pelo (de lado se veía una frente que sobresale)
     wfh = smoothstep(FH_Y0, FH_Y1, V2[:, 1]) * smoothstep(0.03, 0.15, V2[:, 0]) * (np.abs(V2[:, 2]) < 0.16) * ~is_arm
     V2[:, 0] -= FH_BACK * wfh
+    # sien redondeada (Oswaldo: la sien se veía abultada): la esquina entre la frente y el costado de la cabeza
+    # entra unos milímetros hacia el centro, para que no quede un canto de la frente al pelo
+    hd0 = (np.abs(V2[:, 2]) < 0.16) & ~is_arm
+    bnd = hd0 & (V2[:, 1] > 1.77) & (V2[:, 1] < 1.82) & (V2[:, 0] > -0.16)
+    xc_h = (V2[bnd, 0].max() + V2[bnd, 0].min()) / 2
+    rx, rz = V2[:, 0] - xc_h, V2[:, 2]; rr = np.maximum(np.hypot(rx, rz), 1e-6)
+    phi_h = np.degrees(np.arctan2(np.abs(rz), rx))
+    wt = (np.exp(-((phi_h - TEMPLE_PHI) / 16.0) ** 2) * smoothstep(1.785, 1.83, V2[:, 1])
+          * (1 - smoothstep(1.90, 1.96, V2[:, 1])) * hd0)
+    V2[:, 0] -= TEMPLE_IN * wt * rx / rr; V2[:, 2] -= TEMPLE_IN * wt * rz / rr
     # mejillas más llenas (Oswaldo: la cara se veía muy delgada): el costado de la cara, entre el pómulo y la
     # mandíbula, sale unos milímetros hacia afuera y algo hacia adelante
     hd = (np.abs(V2[:, 2]) < 0.16) & ~is_arm
     az = np.abs(V2[:, 2])
-    wch = (np.exp(-((V2[:, 1] - CHEEK_Y) / 0.026) ** 2) * np.exp(-((az - 0.056) / 0.022) ** 2)
+    wch = (np.exp(-((V2[:, 1] - CHEEK_Y) / 0.032) ** 2) * np.exp(-((az - 0.056) / 0.027) ** 2)
            * smoothstep(0.06, 0.12, V2[:, 0]) * hd)
     V2[:, 2] += np.sign(V2[:, 2]) * CHEEK_OUT * wch
     V2[:, 0] += 0.4 * CHEEK_OUT * wch
