@@ -764,7 +764,10 @@ def assemble(cache='/tmp/mh'):
     if len(bord):
         dd_, _ = cKDTree(V2_paint[bord]).query(V2_paint[vs])
         ew[:len(vs)] = 1 - smoothstep(0.002, EDGE_FADE, dd_)
-    tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex, edge_w=ew)
+    # el marco del juego (como en export.py): el sombreado del cuello del juego se calcula ahí
+    from proyecta import warp_y
+    gbot = float(V2[:, 1].min()); gs = 1.95 / (float(warp_y(V2[:, 1].max())) - gbot)
+    tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex, edge_w=ew, game=(gbot, gs))
     tex_parts = [1] + [e[0] for e in eye_parts]
     # ojos color miel (lo pidió Oswaldo; la hoja los trae oscuros y con la sombra del párpado encima): el cuadrito
     # de cada ojo se pinta como un ojo, con el iris en el centro mirando al frente: blanco, iris miel con su aro

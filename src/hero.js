@@ -208,6 +208,9 @@ const CLOTH_APPLY = /* glsl */ `
   // la cabeza y los ojos (textura de la hoja del rostro), las manos y demás piel sin proyectar: van por el mismo camino que la hoja (su color de piel de la hoja, con la luz
   // suave y sin el oscurecido del mapeo de tonos); si no, quedaban naranjas junto a la cara
   if (sheetOn > 0.5 && (vCloth < 0.5 || vHUv.x >= 0.0)) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
+  // el cuero de la chaqueta donde no llega la hoja (lo alto del cuello, el canto junto a la garganta): con su color
+  // de cuero de la hoja y la misma luz que el resto de la chaqueta (con la del juego quedaba casi negro)
+  else if (sheetOn > 0.5 && vCloth > 5.5 && vCloth < 7.5) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
 }
 `;
 // brillo de borde: el cuero y el oro reflejan algo de luz al mirarlos de canto

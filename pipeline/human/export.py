@@ -75,6 +75,16 @@ def main():
     head0 = np.isin(o['P'], o['tex_parts'])
     nk = (o['K'] == 0) & ~head0 & (o['V'][:, 1] > 1.60) & (o['V'][:, 0] < 0.13)
     pj['a'] = np.where(nk, 0.0, pj['a'])
+    # el cuero que no toma la hoja (lo alto del cuello de la chaqueta, el canto junto a la garganta): el color del
+    # cuero de la hoja, así se ve igual que el resto de la chaqueta y no negro
+    jk = np.isin(o['K'], (6, 7))
+    lj = (o['K'] == 6) & (pj['a'] > 0.9) & (o['V'][:, 1] > 1.40) & (o['V'][:, 1] < 1.60)
+    leather = None
+    if lj.sum() > 30:
+        AH, AW_ = pj['atlas'].shape[:2]; uvj = pj['uv'][lj]
+        smp = sum(pj['atlas'][np.clip((uvj[:, j, 1] * AH).astype(int), 0, AH - 1), np.clip((uvj[:, j, 0] * AW_).astype(int), 0, AW_ - 1)]
+                  * pj['w'][lj, j:j + 1] for j in range(3))
+        leather = np.median(smp, 0)
     pw = np.round(np.concatenate([pj['w'], pj['a'][:, None]], 1) * 255).astype(np.uint8)
     V = o['V'].copy(); T = o['T']
     bot = V[:, 1].min(); top = V[:, 1].max()
@@ -111,6 +121,10 @@ def main():
         # el cuello (sin proyección) con el mismo tono en que se funde la textura de la cabeza: sin franja en la unión
         if o.get('neck_rgb') is not None:
             Cf[hand & (o['V'][:, 1] > 1.5)] = o['neck_rgb']
+    if leather is not None:
+        lm = jk & (pj['a'] < 0.5)
+        Cf[lm] = leather * np.where(o['K'][lm] == 7, 0.85, 1.0)[:, None]
+        print('cuero sin hoja:', int(lm.sum()), 'vértices, color', np.round(leather, 3))
     cnt = np.bincount(K, minlength=16)
     tk = K[T]; mixed = ~((tk[:, 0] == tk[:, 1]) & (tk[:, 1] == tk[:, 2]))
     pick = np.take_along_axis(tk, np.argmax(cnt[tk], 1)[:, None], 1)[:, 0]
