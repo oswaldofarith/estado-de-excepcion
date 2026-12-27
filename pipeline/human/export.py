@@ -70,6 +70,11 @@ def main():
     # el arte de la hoja proyectado (antes de escalar: la proyección trabaja en el marco de assemble)
     from proyecta import proyectar
     pj = proyectar(o)
+    # el cuello (piel fuera de la cabeza, bajo la oreja): sin el arte de la hoja del cuerpo, que le ponía la sombra
+    # del cuello de frente estirada de lado y salía en parches; queda con el tono de piel liso del cuello
+    head0 = np.isin(o['P'], o['tex_parts'])
+    nk = (o['K'] == 0) & ~head0 & (o['V'][:, 1] > 1.60) & (o['V'][:, 0] < 0.13)
+    pj['a'] = np.where(nk, 0.0, pj['a'])
     pw = np.round(np.concatenate([pj['w'], pj['a'][:, None]], 1) * 255).astype(np.uint8)
     V = o['V'].copy(); T = o['T']
     bot = V[:, 1].min(); top = V[:, 1].max()
