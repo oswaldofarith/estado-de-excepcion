@@ -32,6 +32,8 @@ VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde 
 # lado, alrededor de la oreja se toma la oreja de la hoja (centro y tamaño, en píxeles de la hoja)
 SOFT_CHEEK, SOFT_FOLD = 0.85, 0.8   # cuánto se suaviza el dibujo en mejillas y surco nasogeniano
 SOFT_DBG = False
+SOFT_SIDEBURN, SB_X, SB_Y, SB_DENSE = 0.5, 0.07, 1.762, 0.8   # patilla y maxilar de lado: cuánto se suaviza, dónde
+EAR_DARK = 0.035   # cuánto puede oscurecer el detalle en la oreja (sin contornos dibujados)
 LOW_WSIG = 2.5   # texeles: suavizado del peso de cada vista en el tono de fondo
 SOFT_BROWTAIL, BT_Z, BT_Y = 0.95, 0.063, 1.806   # punta de la ceja y sien: cuánto se suaviza, dónde
 TEMPLE_SHIFT = 0.05   # metros: cuánto más adelante llega el pelo de la sien (vistas de lado)
@@ -142,7 +144,7 @@ LOW_W = 14.0       # medio ancho extra del paso para el tono de fondo
 LOW_SIGMA = 10.0   # texeles: qué tan borroso es el tono de fondo
 ZONE_W = 4.0        # medio ancho del paso entre vistas, en grados
 
-def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
+def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None):
     """Vh, Th, UVh: la parte de la cabeza (posición final, triángulos, UV en 0..1 de la caja de la cabeza)"""
     H, W = tex.shape[:2]
     img, dist = hoja()
@@ -245,7 +247,18 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     # y más arriba, en el borde del pelo de la sien, los pedacitos de piel sueltos dentro del pelo
     s_bt = np.maximum(s_bt, g((az_ - BT_Z - 0.006) / 0.012) * g((P[:, 1] - BT_Y - 0.042) / 0.017) * np.clip((P[:, 0] - 0.03) / 0.03, 0, 1))
     soft = np.maximum(soft, SOFT_BROWTAIL * s_bt)
+    # la patilla y la parte alta del maxilar vistas de lado: la hoja ahí trae la barba punteada y rayada (se veía
+    # como una trama extraña): queda el tono parejo de la barba con poco detalle
+    s_sb = g((P[:, 0] - SB_X) / 0.022) * g((P[:, 1] - SB_Y) / 0.034) * np.clip((az_ - 0.052) / 0.012, 0, 1)
+    soft = np.maximum(soft, SOFT_SIDEBURN * s_sb)
     if SOFT_DBG: det = det * 0; lo_acc = lo_acc * 0 + np.array([1.0, 0, 0]) * soft[:, None] * lo_w[:, None]
+    # la oreja: la hoja la dibuja con un contorno oscuro, y como su oreja es más alta que la de la malla, la línea
+    # de arriba caía sobre el pelo, encima de la oreja. Ahí el detalle no puede oscurecer más que un poco: se van
+    # las líneas de contorno y queda el relieve (la sombra de los pliegues la pone la luz)
+    w_ear = g((P[:, 0] - 0.025) / 0.035) * g((P[:, 1] - 1.778) / 0.042) * np.clip((az_ - 0.065) / 0.012, 0, 1)
+    Ld = det @ np.array([0.3, 0.55, 0.15])
+    k_d = np.where(Ld < -EAR_DARK, -EAR_DARK / np.minimum(Ld, -1e-6), 1.0)
+    det = det * (1 - w_ear[:, None]) + det * k_d[:, None] * w_ear[:, None]
     col = det * (1 - soft[:, None]) + lo_acc / np.maximum(lo_w, 1e-12)[:, None]
     # y la sombra del surco se aclara hacia el tono de la mejilla de al lado
     ref_m = (P[:, 1] > 1.755) & (P[:, 1] < 1.775) & (az_ > 0.03) & (az_ < 0.045) & (P[:, 0] > 0.1)
@@ -261,6 +274,14 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     # de abajo del mentón, de la punta hasta el ángulo con el cuello, toma el tono de la barba con su grano
     bm = (P[:, 1] > 1.675) & (P[:, 1] < 1.70) & (np.abs(P[:, 2]) < 0.03) & (dbg['front'] > 0.05)
     beard = np.median(S['front'][bm], 0) if bm.sum() > 30 else col.mean(0)
+    # y en la patilla y la parte alta del maxilar la barba rala (rayitas sueltas sobre piel) se vuelve barba tupida
+    # del mismo tono que la del mentón, como en la hoja, sin mover su borde
+    wl_ = np.array([0.3, 0.55, 0.15]); Lbd = beard @ wl_
+    Lc_ = col @ wl_; zsb = s_sb > 0.3
+    Lsk = np.percentile(Lc_[zsb], 92) if zsb.sum() > 50 else (neck_rgb / 0.92) @ wl_   # la piel de ahí mismo
+    bm_ = np.clip((Lsk - Lc_) / max(Lsk - Lbd, 1e-3), 0, 1)
+    f_sb = sm((bm_ - 0.22) / 0.4) * s_sb * SB_DENSE
+    col = col * (1 - f_sb[:, None]) + beard[None] * f_sb[:, None]
     under = (sm((-N[:, 1] - 0.15) / 0.35) * sm((P[:, 0] - 0.105) / 0.02) * (1 - sm((np.abs(P[:, 2]) - 0.048) / 0.014))
              * sm((P[:, 1] - 1.632) / 0.012) * (1 - sm((P[:, 1] - 1.678) / 0.01)))
     rng = np.random.default_rng(3); gn = np.zeros((H, W)); gn[has] = rng.standard_normal(has.sum())
@@ -269,6 +290,12 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     col = col * (1 - under[:, None]) + bcol * under[:, None]
     tn = sm((NECK_Y - P[:, 1]) / 0.022) * (1 - under)
     col = col * (1 - tn[:, None]) + neck_rgb * tn[:, None]
+    # junto al borde de la cabeza con el cuello del cuerpo (que es de un solo tono) la textura llega a ese mismo
+    # tono: detrás y bajo la oreja el borde sube, y la hoja ahí trae sombras; quedaban parches de piel de otro
+    # tono con bordes de triángulo en el cuello
+    if edge_w is not None:
+        bw = np.einsum('nk,nk->n', b, edge_w[Th[ti]]) * (1 - 0.6 * under)
+        col = col * (1 - bw[:, None]) + neck_rgb * bw[:, None]
     pintar.neck_rgb = neck_rgb
     a = np.clip(wsum0 / 0.02, 0, 1)
     # lo que ninguna vista ve (detrás de la oreja, bajo la mandíbula, arriba de la coronilla) toma el color del

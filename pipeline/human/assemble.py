@@ -160,6 +160,7 @@ CHIN_FWD, CHIN_NARROW = 0.006, 0.22   # barbilla: cuánto avanza y cuánto se an
 OVAL_Y, OVAL_FH_K, OVAL_NARROW, OVAL_JAW, OVAL_ROUND = 1.83, 0.86, 0.07, 0.05, 0.7   # cara ovalada: desde dónde se acorta la frente, cuánto, angostar sien y mandíbula, redondear las esquinas de la frente
 CHIN_DOWN, CHIN_POINT = 0.014, 0.28   # barbilla: cuánto más baja la punta y cuánto se afila
 HONEY = (0.40, 0.25, 0.09)   # color miel de los ojos
+EDGE_FADE = 0.022              # metros: franja de la cabeza que se funde con el tono del cuello del cuerpo
 KNIT_TOL = 0.006               # metros: qué tan cerca del borde de arriba de la chaqueta nace el cuello de punto
 IRIS_R = 0.44                 # radio del iris, en radios del ojo
 IRIS_OUT = {'l': 0.08, 'r': 0.17}   # cuánto se corre el iris hacia la oreja, en radios del ojo: los párpados de
@@ -755,7 +756,15 @@ def assemble(cache='/tmp/mh'):
     Vr = [V2_paint[vs]] + [e[1] for e in eye_parts]; Tr = [head_part[1]] + [e[2] for e in eye_parts]
     Ur = [head_part[6]] + [e[3] for e in eye_parts]
     offs = np.cumsum([0] + [len(x) for x in Vr]); Tr = [t + o_ for t, o_ in zip(Tr, offs)]
-    tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex)
+    # borde de la cabeza con el cuello del cuerpo: ahí la textura se funde con el tono del cuello
+    from scipy.spatial import cKDTree
+    bord = np.intersect1d(np.unique(Tbody[hm]), np.unique(Tbody[~hm]))
+    bord = bord[V2_paint[bord, 1] < 1.72]
+    ew = np.zeros(offs[-1])
+    if len(bord):
+        dd_, _ = cKDTree(V2_paint[bord]).query(V2_paint[vs])
+        ew[:len(vs)] = 1 - smoothstep(0.002, EDGE_FADE, dd_)
+    tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex, edge_w=ew)
     tex_parts = [1] + [e[0] for e in eye_parts]
     # ojos color miel (lo pidió Oswaldo; la hoja los trae oscuros y con la sombra del párpado encima): el cuadrito
     # de cada ojo se pinta como un ojo, con el iris en el centro mirando al frente: blanco, iris miel con su aro
