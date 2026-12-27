@@ -73,7 +73,7 @@ export function cargaBaby() {
   ]).then(([j, tex]) => {
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const d = decodeBaby(j);
-    d.mat = new THREE.MeshLambertMaterial({ map: tex });
+    d.mat = new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.16 }); // un poco de luz propia: de noche se le ve la cara
     datos = d;
   }).catch(() => { datos = 'no'; setTimeout(() => { datos = null; }, 20000); }); // sin señal: se intenta más tarde
   return null;

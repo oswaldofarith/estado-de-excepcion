@@ -81,7 +81,7 @@ for (const size of ['pc', 'tel']) {
   anda.forEach((u, i) => guarda(`${size}-anda-${String(i).padStart(2, '0')}`, { u }));
 
   // ---------- al llegar ----------
-  await page.evaluate(() => { const g = window.__gye, o = window.__baby(), P = g.player; P.pos.x = o.x + 6; P.pos.z = o.z - 12; });
+  await page.evaluate(() => { const g = window.__gye, o = window.__baby(), P = g.player; P.pos.x = o.x + 11; P.pos.z = o.z - 4; });
   await page.evaluate(() => window.__espera("M.caf.g.get('baby').m.userData.S.gr>0.95&&M.caf.g.get('baby').m.userData.S.mv<0.1", 8000));
   await retrato('saluda', 0.25, 4.6, 1.35, 0.95, 26, 720, 960);
   const mira = await page.evaluate(() => { const g = window.__gye, o = window.__baby(), P = g.player.pos, d = Math.atan2(P.z - o.z, P.x - o.x) - o.heading; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
@@ -96,7 +96,9 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { const d = window.__gye.daynight; window.__h = d.hour; d.hour = 16.2; d.apply(); });
   await page.waitForTimeout(1200);
   await retrato('dia-frente', 0.35, 4.6, 1.2, 0.9, 25, 720, 960);
+  await page.evaluate(() => { window.__gye.traffic.crowd.body.visible = false; });
   await retrato('dia-perfil', -Math.PI / 2, 4.6, 1.2, 0.9, 25, 720, 960);
+  await page.evaluate(() => { window.__gye.traffic.crowd.body.visible = true; });
   await retrato('dia-cara', 0.25, 1.7, 1.55, 1.5, 24, 900, 900);
   await page.evaluate(() => { const d = window.__gye.daynight; d.hour = window.__h; d.apply(); });
   // cuánto cuesta dibujarla: el mismo cuadro con y sin ella
@@ -105,7 +107,7 @@ for (const size of ['pc', 'tel']) {
   const alt = await page.evaluate(() => { const o = window.__baby(), q = o.m.userData, b = q.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * o.m.scale.y).toFixed(2), piso: +(o.m.position.y - window.__gye.missions.caf.y(o.x, o.z)).toFixed(3) }; });
   check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como la ve quien juega
-  await page.evaluate(() => { const g = window.__gye, p = g.missions.places.sa; g.missions.marks.show('drop', p.x, p.z, 9, '🏁'); window.__rapido(false); });
+  await page.evaluate(() => { const g = window.__gye, o = window.__baby(), P = g.player; P.pos.x = o.x + 6.6; P.pos.z = o.z - 1.5; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); if (o.va) o.va.saludo = 60; window.__rapido(false); });
   await page.waitForTimeout(3500);
   await shot(page, `${size}-jugando`);
 

@@ -54,8 +54,8 @@ export function vestirDe(id) {
   Object.assign(L, ropa, { phone: true, dressed: true, fixed: {}, stoop: 0 });
   return L;
 }
-// dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda; los manes, más allá
-const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-0.6, 1.3, 'talk'], diva: [-1.6, 0.2, 'talk'], sweet: [-0.9, -1.2, 'look'] };
+// dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda (baby delante, con espacio para caminar); los manes, más allá
+const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.2, 1.4, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'look'] };
 const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
 const CHICAS = Object.keys(ESPERA);
 
@@ -157,7 +157,7 @@ export class Cafivas {
       if (this.g.has(id)) continue;
       const q = this.hueco(pl.x + dx, pl.z + dz);
       if (!q) continue;
-      const cx = L === ESPERA ? pl.x - 0.7 : pl.x - 1.6, cz = L === ESPERA ? pl.z + 0.1 : pl.z - 6.2;
+      const cx = L === ESPERA ? pl.x - 1.3 : pl.x - 1.6, cz = L === ESPERA ? pl.z + 0.1 : pl.z - 6.2;
       this.pon(id, q.x, q.z, id === 'baby' ? 0 : Math.atan2(cz - q.z, cx - q.x), act);
     }
     this.cerca = 'espera';
