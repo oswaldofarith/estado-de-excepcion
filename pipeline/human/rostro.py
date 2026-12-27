@@ -32,6 +32,8 @@ VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde 
 # lado, alrededor de la oreja se toma la oreja de la hoja (centro y tamaño, en píxeles de la hoja)
 SOFT_CHEEK, SOFT_FOLD = 0.85, 0.8   # cuánto se suaviza el dibujo en mejillas y surco nasogeniano
 SOFT_DBG = False
+LOW_WSIG = 2.5   # texeles: suavizado del peso de cada vista en el tono de fondo
+SOFT_BROWTAIL, BT_Z, BT_Y = 0.95, 0.063, 1.806   # punta de la ceja y sien: cuánto se suaviza, dónde
 TEMPLE_SHIFT = 0.05   # metros: cuánto más adelante llega el pelo de la sien (vistas de lado)
 EAR_WARP = False   # la oreja ya se movió en assemble
 EAR_MESH = (1591.0, 696.0, 62.0, 128.0)
@@ -218,7 +220,10 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
         if ONLY is not None and name not in ONLY: w0 = w0 * 0   # (depuración: una sola vista)
         lo = suave(S[name], (w0 > 1e-4).astype(float))
         wn = w0 * (zn[name] + 1e-4)   # la otra vista solo entra si la dueña no ve el punto
-        wa = w0 * (zancha[name] + 1e-4)
+        # el peso del tono de fondo, suavizado sobre la textura: lo que ve cada vista (visible, dentro del dibujo)
+        # cambia de un texel a otro en la sien, y el tono saltaba entre piel y pelo en pedacitos
+        w0s = nd.gaussian_filter(tx(w0), LOW_WSIG)[has]
+        wa = w0s * (zancha[name] + 1e-4)
         acc += (S[name] - lo) * wn[:, None]; wsum += wn
         lo_acc = lo_acc + lo * wa[:, None]; lo_w = lo_w + wa
         dbg[name] = wn
@@ -234,6 +239,12 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0):
     # la barba no: donde el tono de fondo es oscuro (barba, bigote) el dibujo queda tal cual
     lum_lo = (lo_acc / np.maximum(lo_w, 1e-12)[:, None]) @ np.array([0.3, 0.55, 0.15])
     soft = soft * np.clip((lum_lo - 0.32) / 0.18, 0, 1)
+    # la punta de la ceja y la sien vistas de lado: ahí se juntan la vista de frente (que llega de canto y estira la
+    # ceja en rayas) y la de perfil (con puntitos sueltos de pelo y piel): se deja solo el tono de fondo
+    s_bt = g((az_ - BT_Z) / 0.014) * g((P[:, 1] - BT_Y) / 0.02) * np.clip((P[:, 0] - 0.03) / 0.03, 0, 1)
+    # y más arriba, en el borde del pelo de la sien, los pedacitos de piel sueltos dentro del pelo
+    s_bt = np.maximum(s_bt, g((az_ - BT_Z - 0.006) / 0.012) * g((P[:, 1] - BT_Y - 0.042) / 0.017) * np.clip((P[:, 0] - 0.03) / 0.03, 0, 1))
+    soft = np.maximum(soft, SOFT_BROWTAIL * s_bt)
     if SOFT_DBG: det = det * 0; lo_acc = lo_acc * 0 + np.array([1.0, 0, 0]) * soft[:, None] * lo_w[:, None]
     col = det * (1 - soft[:, None]) + lo_acc / np.maximum(lo_w, 1e-12)[:, None]
     # y la sombra del surco se aclara hacia el tono de la mejilla de al lado

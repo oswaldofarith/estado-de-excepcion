@@ -155,10 +155,15 @@ def hull_push(P, cen):
 
 FH_Y0, FH_Y1, FH_BACK = 1.835, 1.915, 0.024   # frente: desde dónde, hasta dónde y cuánto se echa atrás
 CHEEK_Y, CHEEK_OUT = 1.742, 0.010   # mejillas: altura y cuánto salen
-TEMPLE_IN, TEMPLE_PHI = 0.007, 58.0   # sien: cuánto entra y a qué ángulo de la cabeza (0 = de frente)
+TEMPLE_IN, TEMPLE_PHI = 0.010, 58.0   # sien: cuánto entra y a qué ángulo de la cabeza (0 = de frente)
 CHIN_FWD, CHIN_NARROW = 0.006, 0.22   # barbilla: cuánto avanza y cuánto se angosta
+OVAL_Y, OVAL_FH_K, OVAL_NARROW, OVAL_JAW, OVAL_ROUND = 1.83, 0.86, 0.07, 0.05, 0.7   # cara ovalada: desde dónde se acorta la frente, cuánto, angostar sien y mandíbula, redondear las esquinas de la frente
+CHIN_DOWN, CHIN_POINT = 0.014, 0.28   # barbilla: cuánto más baja la punta y cuánto se afila
 HONEY = (0.40, 0.25, 0.09)   # color miel de los ojos
+KNIT_TOL = 0.006               # metros: qué tan cerca del borde de arriba de la chaqueta nace el cuello de punto
 IRIS_R = 0.44                 # radio del iris, en radios del ojo
+IRIS_OUT = {'l': 0.08, 'r': 0.17}   # cuánto se corre el iris hacia la oreja, en radios del ojo: los párpados de
+                              # MakeHuman no son simétricos, medido en una vista de frente exacta
 
 def shell_jacket(d, Pk, WAIST, n):
     """chaqueta como cáscara de la malla del cuerpo: tronco y mangas son una sola superficie, sin escalón en el
@@ -184,6 +189,14 @@ def shell_jacket(d, Pk, WAIST, n):
     so = outside[Tc].sum(1)
     keep &= (so <= 1) | ((so == 2) & ~op[Tc].any(1))
     Tj = Tc[keep]
+    # triángulos sueltos en el borde (dos lados al aire): al llevar el borde a su curva quedaban como dientes que
+    # cruzaban la abertura junto al cuello; se quitan hasta que el borde queda parejo
+    for _ in range(4):
+        e_ = np.sort(np.concatenate([Tj[:, [0, 1]], Tj[:, [1, 2]], Tj[:, [2, 0]]]), 1)
+        _, inv_, cnt_ = np.unique(e_, axis=0, return_inverse=True, return_counts=True)
+        nb_ = (cnt_[inv_.ravel()] == 1).reshape(3, -1).sum(0)
+        if not (nb_ >= 2).any(): break
+        Tj = Tj[nb_ < 2]
     used = np.unique(Tj)
     # todos los vértices del borde, sobre su curva (así el borde queda liso, sin dientes)
     bnd = boundary_edges(Tj); bv = np.zeros(n, bool); bv[bnd.ravel()] = True
@@ -264,7 +277,9 @@ def shell_jacket(d, Pk, WAIST, n):
     Cj[pk] *= 0.5
     parts = [(VJ, Tj, Cj, Kj, d['idx'], d['w'])]
     # cuello de punto: dos anillos que suben desde el borde de arriba, un poco hacia adentro
-    top = bnd[(VJ[bnd[:, 0], 1] > neck_y(VJ[bnd[:, 0]]) - 0.02) & (VJ[bnd[:, 1], 1] > neck_y(VJ[bnd[:, 1]]) - 0.02)]
+    # (solo el borde de arriba de verdad: con margen ancho entraban tramos de la abertura junto al cuello, y el
+    # cuello de punto bajaba de ellos como picos finos a los lados del cuello)
+    top = bnd[(VJ[bnd[:, 0], 1] > neck_y(VJ[bnd[:, 0]]) - KNIT_TOL) & (VJ[bnd[:, 1], 1] > neck_y(VJ[bnd[:, 1]]) - KNIT_TOL)]
     # sin los tramos del borde de la abertura (de canto, salían como dientes hacia arriba)
     dy_ = np.abs(VJ[top[:, 0], 1] - VJ[top[:, 1], 1]); dh_ = np.hypot(*(VJ[top[:, 0]][:, [0, 2]] - VJ[top[:, 1]][:, [0, 2]]).T)
     top = top[dy_ < 0.8 * dh_ + 1e-4]
@@ -594,6 +609,46 @@ def assemble(cache='/tmp/mh'):
     wcn = (np.exp(-((V2[:, 1] - 1.672) / 0.018) ** 2) * smoothstep(0.12, 0.16, V2[:, 0]) * hd)
     V2[:, 0] += CHIN_FWD * wcn * np.exp(-(V2[:, 2] / 0.022) ** 2)
     V2[:, 2] *= 1 - CHIN_NARROW * wcn
+    # cara más ovalada (Oswaldo: el rostro se veía alargado, con la frente muy amplia y la sien marcada, y pidió
+    # la barbilla más larga y afilada). Esto va después de tomar la posición con que se pinta la textura, así los
+    # rasgos dibujados se mueven con la malla: el nacimiento del pelo baja con la frente, la barba baja con la barbilla
+    V2_paint = V2.copy()
+    y0_ = V2[:, 1].copy(); x0_ = V2[:, 0].copy()
+    hd1 = (np.abs(V2[:, 2]) < 0.16) & ~is_arm & (V2[:, 0] > -0.17) & (y0_ > 1.60)
+    # de arriba, la frente y las sienes formaban una caja (frente plana con esquinas en la sien): cada corte de la
+    # cabeza se lleva hacia una elipse con el mismo largo adelante y el mismo ancho a los lados
+    bnd_ = hd1 & (y0_ > 1.77) & (y0_ < 1.82)
+    xc_o = (V2[bnd_, 0].max() + V2[bnd_, 0].min()) / 2
+    rx_, rz_ = V2[:, 0] - xc_o, V2[:, 2]
+    r_ = np.hypot(rx_, rz_); ph_ = np.arctan2(np.abs(rz_), rx_)
+    band_ = hd1 & (y0_ > 1.78) & (y0_ < 1.95) & (V2[:, 0] > -0.17)
+    ys_, as_, bs_ = [], [], []
+    for yb in np.arange(1.78, 1.955, 0.006):
+        sl = band_ & (np.abs(y0_ - yb) < 0.006)
+        fr = sl & (ph_ < 0.3); sd = sl & (np.abs(ph_ - np.pi / 2) < 0.25)
+        if fr.sum() < 3 or sd.sum() < 3: continue
+        ys_.append(yb); as_.append(np.percentile(rx_[fr], 90)); bs_.append(np.percentile(np.abs(rz_[sd]), 90))
+    ys_ = np.array(ys_); k3 = np.ones(3) / 3
+    as_ = np.convolve(np.pad(as_, 1, mode='edge'), k3, 'valid'); bs_ = np.convolve(np.pad(bs_, 1, mode='edge'), k3, 'valid')
+    a_ = np.interp(y0_, ys_, as_) * band_; b_ = np.interp(y0_, ys_, bs_) * band_
+    ok_ = (a_ > 0) & (b_ > 0) & (ph_ < np.pi / 2 + 0.3)
+    r_ell = a_ * b_ / np.maximum(np.hypot(b_ * np.cos(ph_), a_ * np.sin(ph_)), 1e-6)
+    w_o = OVAL_ROUND * smoothstep(1.785, 1.815, y0_) * (1 - smoothstep(1.90, 1.945, y0_)) * ok_
+    r_new = r_ - w_o * np.clip(r_ - r_ell, 0, None)
+    sc_ = r_new / np.maximum(r_, 1e-6)
+    V2[:, 0] = xc_o + rx_ * sc_; V2[:, 2] = rz_ * sc_
+    # frente más corta: de las cejas hacia arriba la cabeza se acorta
+    up_ = np.clip(y0_ - OVAL_Y, 0, None); up_ = np.where(up_ < 0.02, up_ ** 2 / 0.04, up_ - 0.01)
+    V2[:, 1] -= (1 - OVAL_FH_K) * up_ * hd1
+    # y menos ancha: de la sien hacia arriba se angosta (más en la sien y la esquina de la frente)
+    V2[:, 2] *= 1 - OVAL_NARROW * smoothstep(1.775, 1.855, y0_) * hd1
+    # mandíbula algo más angosta hacia el mentón
+    V2[:, 2] *= 1 - OVAL_JAW * smoothstep(1.75, 1.68, y0_) * smoothstep(1.625, 1.66, y0_) * smoothstep(0.0, 0.08, x0_) * hd1
+    # barbilla más larga y afilada: la punta baja y se angosta
+    wcl = smoothstep(1.725, 1.672, y0_) * smoothstep(1.625, 1.655, y0_) * smoothstep(0.09, 0.14, x0_) * hd1
+    V2[:, 1] -= CHIN_DOWN * wcl
+    V2[:, 2] *= 1 - CHIN_POINT * wcl * smoothstep(1.70, 1.655, y0_)
+    V2[:, 0] += 0.3 * CHIN_DOWN * wcl * np.exp(-(V2[:, 2] / 0.025) ** 2)
     # dedos más juntos y algo doblados hacia la palma, como en la hoja (MakeHuman los trae abiertos en abanico)
     for s_, inward in (('L', 1.0), ('R', -1.0)):
         Fk = Pk[IDX['fing' + s_]]
@@ -660,7 +715,7 @@ def assemble(cache='/tmp/mh'):
     def rigid(bone):
         return lambda m: (np.tile([IDX[bone], 0, 0, 0], (m, 1)), np.tile([1.0, 0, 0, 0], (m, 1)))
     # ojos: esferas en lugar de las de MakeHuman, con iris y pupila
-    eye_parts = []
+    eye_parts = []; eye_cz = {}
     for s_ in 'lr':
         fv = np.unique([i for f, g in zip(b.F, b.G) if g == 'helper-%s-eye' % s_ for i in f])
         c = V[fv].mean(0); r = np.linalg.norm(V[fv] - c, axis=1).mean() * 0.98 * 1.1
@@ -674,7 +729,7 @@ def assemble(cache='/tmp/mh'):
         # el ojo toma la hoja del rostro: un cuadrito propio en un rincón libre de la textura de la cabeza
         u0 = 0.01 if s_ == 'l' else 0.13
         uve = np.stack([u0 + 0.1 * (0.5 - (Ve[:, 2] - c[2]) / (2 * r)), 0.92 + 0.07 * (0.5 + (Ve[:, 1] - c[1]) / (2 * r))], 1)
-        eye_parts.append((len(parts), Ve, Te, uve))
+        eye_parts.append((len(parts), Ve, Te, uve)); eye_cz[s_] = c[2]
         parts.append((Ve, Te, Ce, np.full(len(Ve), PAL['white'][1]), ii, ww, uve))
     for s_ in 'LR':
         parts.extend(shoe(Pk, s_, SOLE_Y))
@@ -697,7 +752,7 @@ def assemble(cache='/tmp/mh'):
         parts.append((Vc, Tc, np.tile(hexrgb(PAL['gold'][0]), (len(Vc), 1)), np.full(len(Vc), PAL['gold'][1]), ii, ww))
     # la cabeza y los ojos pintados con la hoja del rostro (encima de la textura dibujada)
     import rostro
-    Vr = [head_part[0]] + [e[1] for e in eye_parts]; Tr = [head_part[1]] + [e[2] for e in eye_parts]
+    Vr = [V2_paint[vs]] + [e[1] for e in eye_parts]; Tr = [head_part[1]] + [e[2] for e in eye_parts]
     Ur = [head_part[6]] + [e[3] for e in eye_parts]
     offs = np.cumsum([0] + [len(x) for x in Vr]); Tr = [t + o_ for t, o_ in zip(Tr, offs)]
     tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex)
@@ -713,6 +768,9 @@ def assemble(cache='/tmp/mh'):
         xs = (np.arange(x0, x1) + 0.5) / W_; vs = 1 - (np.arange(y0, y1) + 0.5) / H_
         dz = (0.5 - (xs - u0) / 0.1) * 2; dy = ((vs - 0.92) / 0.07 - 0.5) * 2   # en radios del ojo
         DZ, DY = np.meshgrid(dz, dy)
+        # el párpado abre un poco más hacia afuera que el centro de la esfera: con el iris en el centro se veía
+        # virolo (tirado hacia la nariz), así que el iris se corre hacia la oreja
+        DZ = DZ - IRIS_OUT[s_] * np.sign(eye_cz[s_])
         rho = np.hypot(DZ, DY); ang = np.arctan2(DY, DZ)
         sclera = np.array([0.86, 0.82, 0.76]) * (0.78 + 0.22 * np.clip(1 - rho, 0, 1))[..., None]
         t = np.clip(rho / IRIS_R, 0, 1)
