@@ -2,6 +2,7 @@
 // missions.js; los pasos están en story.js.
 //  · Afuera de SA: las cuatro Cafivas y los tres manes, con la multitud del juego (crowd.js).
 //  · Qué tan difícil es todo (golpes que aguanta cada uno, cuánto pegan, cuánto corre la Tahoe): cafidif.js.
+//  · Cafiva Baby es un modelo 3D propio (cafivababy.js): camina de un lado a otro con el celular y, al llegar, te saluda.
 //  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. El
 //    daño no se recupera: al amigo lo enfrentas con lo que te quedó de Pelado. Si te noquean, cualquiera de los dos, se
 //    empieza otra vez desde Pelado, entero, en un momento y sin repetir las imágenes (así nadie se queda atascado con un
@@ -18,6 +19,7 @@ import { vestirFiesta, fiestaOn } from './discoteca.js';
 import { MANGA, BASTA, PAT } from './ropa.js';
 import { ENCARGOS } from './story.js';
 import { RIVAL, VIDA, TAHOE, velTahoe } from './cafidif.js';
+import { cargaBaby, makeBaby } from './cafivababy.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
 const R = Math.random, PI = Math.PI;
@@ -59,7 +61,7 @@ const CHICAS = Object.keys(ESPERA);
 export class Cafivas {
   constructor(mis) {
     this.mis = mis;
-    this.g = new Map(); // las personas con nombre: id → { h, x, z, heading, act }
+    this.g = new Map(); // las personas con nombre: id → { h (la figura de la multitud) o m (el modelo 3D), x, z, heading, act }
     this.ring = []; // la gente que mira: { h, a, x, z, heading, ph, act }
     this.men = {}; // los rivales, peatones de traffic.peds: { pelado, amigo }
     this.ruedo = false; // ¿está armado el círculo?
@@ -92,15 +94,51 @@ export class Cafivas {
   pon(id, x, z, heading, act) {
     let o = this.g.get(id);
     if (!o) {
-      const h = this.cabe() ? this.traffic.crowd.add(vestirDe(id)) : null;
-      if (!h) return null;
+      const d = id === 'baby' ? cargaBaby() : null, h = !d && this.cabe() ? this.traffic.crowd.add(vestirDe(id)) : null;
+      if (!h && !d) return null;
       o = { h, id };
+      if (d) this.en3d(o, d);
       this.g.set(id, o);
     }
-    Object.assign(o, { x, z, heading, act }); o.h.act = act;
+    Object.assign(o, { x, z, heading, act, va: null }); if (o.h) o.h.act = act;
     return o;
   }
-  quita(id) { const o = this.g.get(id); if (!o) return; this.traffic.crowd.remove(o.h); this.g.delete(id); }
+  quita(id) { const o = this.g.get(id); if (!o) return; if (o.h) this.traffic.crowd.remove(o.h); if (o.m) o.m.userData.quita(); this.g.delete(id); }
+  // de la figura de la multitud a su modelo 3D
+  en3d(o, d) {
+    if (o.h) this.traffic.crowd.remove(o.h);
+    o.h = null; o.m = makeBaby(d, { sombra: this.traffic.crowd.body.castShadow });
+    this.traffic.scene.add(o.m);
+  }
+  // Cafiva Baby: mientras llegas camina de un lado a otro viendo el celular; cuando te ve, se para, voltea y te saluda
+  posaBaby(o, dt) {
+    const P = this.player.pos, d = Math.hypot(P.x - o.x, P.z - o.z), u = o.m.userData;
+    let act = o.act, mira = d < 14 ? P : null, quiere = o.heading;
+    if (this.cerca === 'espera') {
+      const V = o.va || (o.va = this.paseo(o));
+      if (d > 34) V.saludo = 4;
+      if (d < 20) {
+        quiere = Math.atan2(P.z - o.z, P.x - o.x);
+        if (V.saludo > 0) { V.saludo -= dt; act = 'saluda'; }
+      } else if ((V.pausa -= dt) > 0) quiere = 0;
+      else {
+        const fin = V.lado > 0 ? V.b : V.a, dz = fin - o.z;
+        quiere = V.lado * PI / 2;
+        if (V.b - V.a < 0.8 || dz * V.lado <= 0.02) { V.lado *= -1; V.pausa = 3 + R() * 4; }
+        else if (Math.abs(angD(o.heading, quiere)) < 0.5) o.z += V.lado * Math.min(Math.abs(dz), dt * 0.95);
+        act = 'text';
+      }
+    }
+    o.heading += angD(o.heading, quiere) * Math.min(1, dt * 4.5);
+    o.m.position.set(o.x, this.y(o.x, o.z), o.z);
+    o.m.rotation.y = -o.heading;
+    u.posa(dt, { act, mira });
+  }
+  // hasta dónde puede caminar por la vereda, hacia el norte y hacia el sur
+  paseo(o) {
+    const hasta = (s) => { let z = 0; while (z < 1.9 && this.libre(o.x, o.z + s * (z + 0.5), 0.35)) z += 0.2; return o.z + s * z; };
+    return { a: hasta(-1), b: hasta(1), lado: 1, pausa: 1.5, saludo: 4 };
+  }
   // el lugar libre más cercano a (x, z), hasta 4 m
   hueco(x, z, m = 0.35) {
     if (this.libre(x, z, m)) return { x, z };
@@ -203,6 +241,7 @@ export class Cafivas {
     this.t += dt;
     const P = this.player.pos;
     for (const o of this.g.values()) {
+      if (o.id === 'baby') { if (!o.m) { const d = cargaBaby(); if (d) this.en3d(o, d); } if (o.m) { this.posaBaby(o, dt); continue; } }
       // te miran al acercarte
       if (this.cerca === 'espera' && o.id === 'baby' && Math.hypot(P.x - o.x, P.z - o.z) < 40) o.heading += angD(o.heading, Math.atan2(P.z - o.z, P.x - o.x)) * Math.min(1, dt * 4);
       cr.pose(o.h, o.x, this.y(o.x, o.z), o.z, o.heading);
@@ -533,7 +572,7 @@ export class Cafivas {
   update(dt, player) {
     const a = this.a, st = this.paso_, mis = this.mis, sa = mis.places.sa;
     if (this.crowd !== this.traffic.crowd) { // la multitud se rehízo (panel de administración): las asas ya no sirven
-      if (this.crowd) { this.g.clear(); this.ring.length = 0; this.men = {}; this.ruedo = false; }
+      if (this.crowd) { for (const o of this.g.values()) if (o.m) o.m.userData.quita(); this.g.clear(); this.ring.length = 0; this.men = {}; this.ruedo = false; }
       this.crowd = this.traffic.crowd;
     }
     if (!mis.talk.isOpen) this.posa(dt);
