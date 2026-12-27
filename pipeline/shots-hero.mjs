@@ -257,6 +257,7 @@ async function play(size, viewport, phone) {
     await close(page, `${out}/${size}-cuerpo-tres-cuartos.png`, 0.6, 6.2, 1.0 * hs, 0.15, 'hips');
     await close(page, `${out}/${size}-cuerpo-espalda.png`, Math.PI, 6.2, 1.0 * hs, 0.15, 'hips');
     await close(page, `${out}/${size}-cara-lado.png`, Math.PI / 2, 1.25, 1.75 * hs, 0.02, 'head');
+    await close(page, `${out}/${size}-cara-lado-izq.png`, -Math.PI / 2, 1.25, 1.75 * hs, 0.02, 'head'); // el otro perfil
     await close(page, `${out}/${size}-cara-espalda.png`, Math.PI, 1.25, 1.75 * hs, 0.02, 'head');
   }
   if (phone) {
