@@ -102,6 +102,9 @@ def skin_px(px):
     return (px[:, 0] > px[:, 2] * 1.25) & (px[:, 0] > 0.38) & (sat > 0.22) & (px[:, 1] < px[:, 0] * 0.9) & (px[:, 0] - px[:, 1] > 0.06)
 
 
+COLLAR_TOP = 1.625   # desde aquí arriba el cuello de la chaqueta no toma la hoja
+
+
 def proyectar(o, sharp=3.0):
     V0, T, K = o['V'], o['T'], o['K']
     Pk = o['d']['Pk']
@@ -134,6 +137,9 @@ def proyectar(o, sharp=3.0):
     # estirado, como astillas con rayas claras; queda del cuero liso
     hand |= (K == 9) & (V0[:, 1] > 1.45)
     hand |= (K == 6) & (V0[:, 0] > 0) & (np.abs(V0[:, 2]) < 0.075) & (V0[:, 1] > 1.52)
+    # lo alto del cuello de la chaqueta (cuero y tejido de punto) sube más que en la hoja: ahí la hoja pinta la piel
+    # del cuello y la barba, con una raya recta donde acaba su cuello. Queda del cuero y del punto lisos
+    hand |= np.isin(K, (6, 7)) & (V0[:, 1] > COLLAR_TOP)
     # la suela: caucho oscuro parejo (la de la hoja no calza al milímetro con la de la malla y salía a manchas)
     hand |= (K == 5) & (legs > 0.3) & (V0[:, 1] < V0[:, 1].min() + 0.034)
     collar = (K == 1) & (V0[:, 1] > 1.52)
