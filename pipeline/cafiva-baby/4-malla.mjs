@@ -43,6 +43,8 @@ for(let i=0;i<nw;i++){const [x,y,z]=px[i],c=cc[i],az=Math.abs(z),R=z>0;
 }
 // suaviza por la malla (sin mezclar pelo con piel)
 for(let it=0;it<14;it++){const W2=Wt.slice();for(let i=0;i<nw;i++){if(px[i][1]<-.42||px[i][1]>.375&&!kind[i])continue;let c=0;const s=new Float32Array(14);for(const j of adj[i])if(kind[j]===kind[i]){c++;for(let k=0;k<14;k++)s[k]+=Wt[j*14+k];}if(c)for(let k=0;k<14;k++)W2[i*14+k]=Wt[i*14+k]*.5+s[k]/c*.5;}Wt=W2;}
+// donde un mechón está pegado al hombro, sus puntos siguen un poco al hombro: así no se estira al mover el brazo
+for(let it=0;it<8;it++){const W2=Wt.slice();for(let i=0;i<nw;i++){if(!kind[i]||px[i][1]>.345||Math.abs(px[i][2])<.055)continue;let c=0;const s=new Float32Array(14);for(const j of adj[i]){c++;for(let k=0;k<14;k++)s[k]+=Wt[j*14+k];}if(c)for(let k=0;k<14;k++)W2[i*14+k]=Wt[i*14+k]*.4+s[k]/c*.6;}Wt=W2;}
 // --- aligera por zonas: la cara y el cuello casi enteros
 const pf=new Float32Array(P.flat()),at=new Float32Array(n*5);for(let i=0;i<n;i++){at.set(N[i],i*5);at[i*5+3]=U[i][0]*8;at[i*5+4]=U[i][1]*8*1.5;}
 const zona=(t)=>{if(G[t]===1)return 0;const y=(P[I[t*3]][1]+P[I[t*3+1]][1]+P[I[t*3+2]][1])/3,z=Math.abs(P[I[t*3]][2]);if(G[t]===2)return 1;if(z>.13&&y<.06||y<-.40||y>.33&&y<.40&&kind[w[I[t*3]]]===0)return 2;return 3;};

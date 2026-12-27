@@ -23,6 +23,7 @@ check('las capturas traen al menos esos 14 huesos', ['walk', 'idle'].every((k) =
 
 const g = makeBaby(d), u = g.userData;
 g.scale.setScalar(1);
+u.S.t = 3; // siempre las mismas posturas
 const a = new THREE.Vector3(), P0 = A.position.array;
 const arista = (p, i, k) => Math.hypot(p[i * 3] - p[k * 3], p[i * 3 + 1] - p[k * 3 + 1], p[i * 3 + 2] - p[k * 3 + 2]);
 const mide = () => {

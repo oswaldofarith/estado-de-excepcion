@@ -20,6 +20,7 @@ import { MANGA, BASTA, PAT } from './ropa.js';
 import { ENCARGOS } from './story.js';
 import { RIVAL, VIDA, TAHOE, velTahoe } from './cafidif.js';
 import { cargaBaby, makeBaby } from './cafivababy.js';
+import { groundY, tickSuelo } from './suelo.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
 const R = Math.random, PI = Math.PI;
@@ -54,7 +55,7 @@ export function vestirDe(id) {
   return L;
 }
 // dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda; los manes, más allá
-const ESPERA = { baby: [0.6, 0, 'phone'], queen: [-0.6, 1.3, 'talk'], diva: [-1.6, 0.2, 'talk'], sweet: [-0.9, -1.2, 'look'] };
+const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-0.6, 1.3, 'talk'], diva: [-1.6, 0.2, 'talk'], sweet: [-0.9, -1.2, 'look'] };
 const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
 const CHICAS = Object.keys(ESPERA);
 
@@ -130,7 +131,9 @@ export class Cafivas {
       }
     }
     o.heading += angD(o.heading, quiere) * Math.min(1, dt * 4.5);
-    o.m.position.set(o.x, this.y(o.x, o.z), o.z);
+    // sobre la vereda dibujada (con su bordillo) cuando estás cerca; de lejos, sobre el terreno
+    if (d < 60) tickSuelo(o.x, o.z);
+    o.m.position.set(o.x, Math.max(this.y(o.x, o.z), groundY(o.x, o.z)), o.z);
     o.m.rotation.y = -o.heading;
     u.posa(dt, { act, mira });
   }

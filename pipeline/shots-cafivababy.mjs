@@ -17,14 +17,14 @@ const inPage = () => {
   const g = window.__gye, look = g.look, real = look.render.bind(look);
   window.__rapido = (on) => { look.render = on ? () => {} : real; };
   window.__baby = () => g.missions.caf.g.get('baby');
-  // cámara a un lado de ella, medida desde hacia dónde mira: ang 0 = de frente; mide lo que se dibujó
+  // cámara a un lado de ella, medida desde hacia dónde mira (ang 0 = de frente) y a su tamaño; mide lo que se dibujó
   window.__retrato = (ang, dist, alto, mira, fov, w, h, px = 0) => {
-    const o = window.__baby(), P = o.m.position, cam = g.camera.clone(), R = g.renderer, c = R.domElement, a = o.heading + ang;
-    cam.clearViewOffset(); cam.fov = fov; cam.near = 0.1; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
-    cam.position.set(P.x + Math.cos(a) * dist, P.y + alto, P.z + Math.sin(a) * dist); cam.up.set(0, 1, 0); cam.lookAt(P.x + px, P.y + mira, P.z); cam.updateMatrixWorld(true);
+    const o = window.__baby(), P = o.m.position, K = o.m.scale.x, cam = g.camera.clone(), R = g.renderer, c = R.domElement, a = o.heading + ang;
+    cam.clearViewOffset(); cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / (c.width / c.height))) * 180) / Math.PI; cam.near = 0.1; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
+    cam.position.set(P.x + Math.cos(a) * dist * K, P.y + alto * K, P.z + Math.sin(a) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(P.x + px, P.y + mira * K, P.z); cam.updateMatrixWorld(true);
     R.render(g.scene, cam);
-    const q = document.createElement('canvas'), H = c.height, W = Math.min(c.width, (H * w) / h); q.width = w; q.height = h;
-    q.getContext('2d').drawImage(c, (c.width - W) / 2, 0, W, H, 0, 0, w, h);
+    const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
+    q.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h);
     return { u: q.toDataURL('image/jpeg', 0.92), calls: R.info.render.calls, tris: R.info.render.triangles };
   };
   window.__espera = (hasta, ms) => new Promise((res) => { const cond = new Function('g', 'M', `return (${hasta});`), t0 = performance.now(); const f = () => { const ok = cond(g, g.missions); if (ok || performance.now() - t0 > ms) res(!!ok); else requestAnimationFrame(f); }; f(); });
@@ -62,6 +62,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'aparece con su modelo 3D', await waitFor(page, () => { const o = window.__baby(); return !!(o && o.m && !o.h); }, 60000), JSON.stringify(await page.evaluate(() => { const o = window.__baby(); return o && { h: !!o.h, m: !!o.m }; })));
   await waitFor(page, () => window.__gye.world.pending === 0, 60000);
   await page.evaluate(() => window.__rapido(true));
+  await page.evaluate(() => window.__gye.missions.marks.hide()); // sin el aro verde del punto, que tiñe las fotos
   const paseo = await page.evaluate(() => new Promise((res) => {
     const z = [], t0 = performance.now(), o = window.__baby();
     const f = () => { z.push(o.z); if (performance.now() - t0 > 14000) res({ va: { a: +(o.va.a - o.z).toFixed(1), b: +(o.va.b - o.z).toFixed(1) }, largo: +(Math.max(...z) - Math.min(...z)).toFixed(2), cuadros: z.length, libre: window.__gye.missions.caf.libre(o.x, o.z) }); else requestAnimationFrame(f); };
@@ -80,7 +81,7 @@ for (const size of ['pc', 'tel']) {
   anda.forEach((u, i) => guarda(`${size}-anda-${String(i).padStart(2, '0')}`, { u }));
 
   // ---------- al llegar ----------
-  await page.evaluate(() => { const g = window.__gye, o = window.__baby(), P = g.player; P.pos.x = o.x + 9; P.pos.z = o.z - 13; });
+  await page.evaluate(() => { const g = window.__gye, o = window.__baby(), P = g.player; P.pos.x = o.x + 6; P.pos.z = o.z - 12; });
   await page.evaluate(() => window.__espera("M.caf.g.get('baby').m.userData.S.gr>0.95&&M.caf.g.get('baby').m.userData.S.mv<0.1", 8000));
   await retrato('saluda', 0.25, 4.6, 1.35, 0.95, 26, 720, 960);
   const mira = await page.evaluate(() => { const g = window.__gye, o = window.__baby(), P = g.player.pos, d = Math.atan2(P.z - o.z, P.x - o.x) - o.heading; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
@@ -102,9 +103,9 @@ for (const size of ['pc', 'tel']) {
   const costo = await page.evaluate(() => { const a = window.__retrato(0, 4.6, 1.2, 0.9, 25, 72, 96), o = window.__baby(); o.m.visible = false; const b = window.__retrato(0, 4.6, 1.2, 0.9, 25, 72, 96); o.m.visible = true; return { tris: a.tris - b.tris, calls: a.calls - b.calls }; });
   check(size, 'cuesta como una persona cercana', costo.tris > 5000 && costo.tris < 25000 && costo.calls <= 4, JSON.stringify(costo));
   const alt = await page.evaluate(() => { const o = window.__baby(), q = o.m.userData, b = q.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * o.m.scale.y).toFixed(2), piso: +(o.m.position.y - window.__gye.missions.caf.y(o.x, o.z)).toFixed(3) }; });
-  check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && Math.abs(alt.piso) < 0.01, JSON.stringify(alt));
+  check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como la ve quien juega
-  await page.evaluate(() => window.__rapido(false));
+  await page.evaluate(() => { const g = window.__gye, p = g.missions.places.sa; g.missions.marks.show('drop', p.x, p.z, 9, '🏁'); window.__rapido(false); });
   await page.waitForTimeout(3500);
   await shot(page, `${size}-jugando`);
 
