@@ -86,6 +86,16 @@ def main():
                   * pj['w'][lj, j:j + 1] for j in range(3))
         leather = np.median(smp, 0)
     pw = np.round(np.concatenate([pj['w'], pj['a'][:, None]], 1) * 255).astype(np.uint8)
+    # en la cabeza (que no toma la hoja: su pw no se usa) pw.x dice cuánto es cuello: el juego le pone ahí la misma
+    # sombra que al cuello del cuerpo (hero.js), así no quedan parches de otro tono donde la cabeza baja al cuello
+    from scipy.spatial import cKDTree
+    head0 = np.isin(o['P'], o['tex_parts']); Vy = o['V'][:, 1]
+    bn = (o['K'] == 0) & ~head0 & (Vy > 1.50) & (Vy < 1.74) & (o['V'][:, 0] < 0.13)
+    pw[head0, :3] = 0
+    if bn.sum():
+        dn, _ = cKDTree(o['V'][bn]).query(o['V'][head0])
+        nw = np.clip(1 - (dn - 0.002) / 0.03, 0, 1) * (Vy[head0] < 1.74)
+        pw[head0, 0] = np.round(nw * 255).astype(np.uint8)
     V = o['V'].copy(); T = o['T']
     bot = V[:, 1].min(); top = V[:, 1].max()
     from proyecta import warp_y

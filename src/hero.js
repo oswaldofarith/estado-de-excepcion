@@ -188,8 +188,10 @@ const CLOTH_APPLY = /* glsl */ `
     // piel: apenas más rosada en mejillas y nudillos, sin manchas
     m += (hN(p * 6.0) - 0.5) * 0.05;
     // cuello: sombra bajo la barba y a los costados, como el cuello dibujado en la hoja del rostro
-    if (vHUv.x < 0.0 && p.y > 1.46 && abs(p.z) < 0.11) {
-      float nk = smoothstep(1.46, 1.52, p.y);
+    // (en la cabeza, pw.x dice cuánto es cuello: donde la cabeza baja al cuello lleva la misma sombra)
+    float nkW = vHUv.x < 0.0 ? 1.0 : vPw.x;
+    if (nkW > 0.001 && p.y > 1.46 && abs(p.z) < 0.11) {
+      float nk = smoothstep(1.46, 1.52, p.y) * nkW;
       m *= 1.0 - nk * (0.3 * smoothstep(1.57, 1.635, p.y) + 0.16 * smoothstep(0.03, 0.075, abs(p.z)));
       m *= 1.0 - nk * 0.08 * smoothstep(0.0015, 0.0, abs(abs(p.z) - 0.028 + 0.12 * (p.y - 1.55))) * smoothstep(1.5, 1.56, p.y);
     }

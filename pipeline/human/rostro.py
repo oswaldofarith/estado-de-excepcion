@@ -144,7 +144,7 @@ LOW_W = 14.0       # medio ancho extra del paso para el tono de fondo
 LOW_SIGMA = 10.0   # texeles: qué tan borroso es el tono de fondo
 ZONE_W = 4.0        # medio ancho del paso entre vistas, en grados
 
-def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None, game=None):
+def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None):
     """Vh, Th, UVh: la parte de la cabeza (posición final, triángulos, UV en 0..1 de la caja de la cabeza)"""
     H, W = tex.shape[:2]
     img, dist = hoja()
@@ -288,23 +288,14 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None, game=
     gn = nd.gaussian_filter(gn, (2.2, 0.6))[has]; gn = gn / (gn.std() + 1e-9)
     bcol = beard[None] * 0.72 * (1 + 0.15 * gn[:, None])
     col = col * (1 - under[:, None]) + bcol * under[:, None]
-    # el cuello del cuerpo lleva en el juego una sombra bajo la barba y a los costados (hero.js, piel del cuello);
-    # donde la textura de la cabeza baja al cuello toma ese mismo tono sombreado, si no quedaban parches más claros
-    nk_rgb = np.tile(neck_rgb, (len(P), 1))
-    if game is not None:
-        gy = (P[:, 1] - game[0]) * game[1]; gz = np.abs(P[:, 2]) * game[1]
-        ss_ = lambda a, b_, x: np.clip((x - a) / (b_ - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b_ - a), 0, 1))
-        mk = 1 - ss_(1.46, 1.52, gy) * (0.3 * ss_(1.57, 1.635, gy) + 0.16 * ss_(0.03, 0.075, gz))
-        mk = np.where((gy > 1.46) & (gz < 0.11), mk, 1.0)
-        nk_rgb = nk_rgb * mk[:, None]
     tn = sm((NECK_Y - P[:, 1]) / 0.022) * (1 - under)
-    col = col * (1 - tn[:, None]) + nk_rgb * tn[:, None]
+    col = col * (1 - tn[:, None]) + neck_rgb * tn[:, None]
     # junto al borde de la cabeza con el cuello del cuerpo (que es de un solo tono) la textura llega a ese mismo
     # tono: detrás y bajo la oreja el borde sube, y la hoja ahí trae sombras; quedaban parches de piel de otro
     # tono con bordes de triángulo en el cuello
     if edge_w is not None:
         bw = np.einsum('nk,nk->n', b, edge_w[Th[ti]]) * (1 - 0.6 * under)
-        col = col * (1 - bw[:, None]) + nk_rgb * bw[:, None]
+        col = col * (1 - bw[:, None]) + neck_rgb * bw[:, None]
     pintar.neck_rgb = neck_rgb
     a = np.clip(wsum0 / 0.02, 0, 1)
     # lo que ninguna vista ve (detrás de la oreja, bajo la mandíbula, arriba de la coronilla) toma el color del
