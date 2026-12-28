@@ -1,7 +1,7 @@
 // Prueba en Node de la mototaxi (src/mototaxi.js): el modelo se abre, mide lo que dice y pesa poco, con tres ruedas; siempre
 // es amarilla (ni sorteo ni pintura que cambiar); el chofer va sentado, con las palmas en el manubrio, las suelas en el
 // piso y la cabeza bajo el techo; el jugador igual, también con el manubrio girado, y al subir y bajar no atraviesa el
-// techo; y el tráfico la saca solo en las calles de sus doce sectores, sin pasarse del máximo. Uso: node pipeline/smoke-mototaxi.mjs
+// techo; y el tráfico la saca solo en las calles de sus sectores, sin pasarse del máximo. Uso: node pipeline/smoke-mototaxi.mjs
 import fs from 'node:fs';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
 const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
@@ -116,18 +116,22 @@ for (const id of ['hombre-afroecuatoriano', 'hombre-mayor-guayabera', 'hincha-ba
   }
 }
 
-// ---------- en las calles: en los doce sectores sí, y en los demás barrios y en las avenidas no ----------
+// ---------- en las calles: en sus sectores sí, y en los demás barrios y en las avenidas no ----------
 {
   const { addRoads } = await import('../src/graph.js');
   const { Sectors } = await import('../src/sectors.js');
   const sectors = new Sectors(JSON.parse(fs.readFileSync(pub('data/sectors.json'), 'utf8')));
   const { SECTORES_MOTOTAXI, sectorDeMototaxi } = await import('../src/mototaxi.js');
-  // los doce sectores de Oswaldo (con su clave en mototaxi.js) y barrios donde no debe salir ninguna
+  // los sectores de Oswaldo (con su clave en mototaxi.js) y barrios donde no debe salir ninguna
   const sitios = [['El Guasmo', -1357, 6807, 'guasmo'], ['Pascuales', -5588, -12671, 'pascuales'], ['Durán', 4973, -1207, 'duran'], ['Flor de Bastión', -9090, -9386, 'bastion'],
     ['Socio Vivienda', -9700, -6860, 'socio'], ['Jaime Toral', -10185, -9036, 'toral'], ['Monte Sinaí', -14650, -7209, 'sinai'], ['Prosperina', -6626, -6095, 'prosperina'],
     ['La Florida', -6001, -7476, 'florida'], ['Pancho Jácome', -6674, -6950, 'jacome'], ['Mapasingue', -4182, -3750, 'mapasingue'], ['Suburbio', -2813, -72, 'suburbio'], ['Suburbio (Batallón)', -5700, 3700, 'suburbio'],
-    ['Isla Trinitaria', -4440, 5164, null], ['Bastión Popular', -4730, -10600, null], ['El Fortín', -7718, -8569, null], ['Urdesa Central', -1865, -2130, null], ['Samborondón', 2600, -5200, null]];
-  check('los doce sectores tienen su sitio de prueba', SECTORES_MOTOTAXI.length === 12 && SECTORES_MOTOTAXI.every((q) => sitios.some((t) => t[3] === q.id)), SECTORES_MOTOTAXI.map((q) => q.nombre).join(', '));
+    ['Isla Trinitaria', -4440, 5164, 'trinitaria'], ['Bastión Popular', -4730, -10600, 'popular'], ['El Fortín', -7718, -8569, 'fortin'], ['San Francisco', -7750, -15800, 'sanfrancisco'],
+    ['Juan Montalvo', -4941, -7411, 'montalvo'], ['Mucho Lote', -4321, -11392, 'mucholote'], ['Los Ranchos', -5509, -10700, 'ranchos'], ['Paraíso de la Flor', -7695, -9638, 'paraiso'],
+    ['San Nicolás', -4400, -13620, 'nicolas'], ['Quinto Guayas Oeste', -5250, -8790, 'quinto'], ['Monte Bello', -6438, -8127, 'aledanas'], ['Valerio Estacio', -9011, -8299, 'aledanas'],
+    ['Nueva Prosperina', -9163, -7646, 'aledanas'], ['Sergio Toral', -11362, -9137, 'aledanas'], ['31 de Octubre', -10547, -8239, 'aledanas'], ['Reynaldo Quiñónez', -10650, -7126, 'aledanas'],
+    ['Los Vergeles', -2300, -11300, null], ['Villa España', -4075, -12228, null], ['La Alborada', -2600, -6200, null], ['Urdesa Central', -1865, -2130, null], ['Samborondón', 2600, -5200, null]];
+  check('cada sector tiene su sitio de prueba', SECTORES_MOTOTAXI.every((q) => sitios.some((t) => t[3] === q.id)), SECTORES_MOTOTAXI.map((q) => q.nombre).join(', '));
   const R = 600, CH = 200, keys = new Set();
   for (const [, cx, cz] of sitios) for (let x = Math.floor((cx - R) / CH); x <= (cx + R) / CH; x++) for (let z = Math.floor((cz - R) / CH); z <= (cz + R) / CH; z++) keys.add(x + '_' + z);
   for (const f of fs.readdirSync(pub('data/regions/'))) for (const [k, ch] of Object.entries(JSON.parse(fs.readFileSync(pub('data/regions/' + f), 'utf8')))) if (keys.has(k)) addRoads(k, ch.roads || []);

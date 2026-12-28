@@ -342,11 +342,14 @@ for (const size of ['pc', 'tel']) {
   await ctx.close();
 }
 
-// ---------- sector por sector: en los doce de Oswaldo el tráfico la saca, y en los demás barrios no ----------
-const SITIOS = [['guasmo', 'El Guasmo', -1357, 6807], ['pascuales', 'Pascuales', -5588, -12671], ['duran', 'Durán', 4973, -1207], ['bastion', 'Flor de Bastión', -9090, -9386], [null, 'Isla Trinitaria', -4440, 5164],
-  ['socio', 'Socio Vivienda', -9700, -6860], ['toral', 'Jaime Toral', -10185, -9036], ['sinai', 'Monte Sinaí', -14650, -7209], ['prosperina', 'Prosperina', -6626, -6095], [null, 'Bastión Popular', -4730, -10600],
-  ['florida', 'La Florida', -6001, -7476], ['jacome', 'Pancho Jácome', -6674, -6950], ['mapasingue', 'Mapasingue', -4182, -3750], ['suburbio', 'Suburbio', -5700, 3700], [null, 'El Fortín', -7718, -8569]];
-for (const size of ['pc', 'tel']) for (const parte of [1, 2, 3]) {
+// ---------- sector por sector: en los de Oswaldo el tráfico la saca, y en los demás barrios no ----------
+const SITIOS = [['guasmo', 'El Guasmo', -1357, 6807], ['pascuales', 'Pascuales', -5588, -12671], ['duran', 'Durán', 4973, -1207], ['bastion', 'Flor de Bastión', -9090, -9386], ['trinitaria', 'Isla Trinitaria', -4440, 5164],
+  ['socio', 'Socio Vivienda', -9700, -6860], ['toral', 'Jaime Toral', -10185, -9036], ['sinai', 'Monte Sinaí', -14650, -7209], ['prosperina', 'Prosperina', -6626, -6095], ['popular', 'Bastión Popular', -4730, -10600],
+  ['florida', 'La Florida', -6001, -7476], ['jacome', 'Pancho Jácome', -6674, -6950], ['mapasingue', 'Mapasingue', -4182, -3750], ['suburbio', 'Suburbio', -5700, 3700], ['fortin', 'El Fortín', -7718, -8569],
+  ['sanfrancisco', 'San Francisco', -7750, -15800], ['montalvo', 'Juan Montalvo', -4941, -7411], ['mucholote', 'Mucho Lote', -4321, -11392], ['ranchos', 'Los Ranchos', -5509, -10700], ['paraiso', 'Paraíso de la Flor', -7695, -9638],
+  ['nicolas', 'San Nicolás', -4400, -13620], ['quinto', 'Quinto Guayas Oeste', -5250, -8790], ['montebello', 'Monte Bello', -6438, -8127], ['valerio', 'Valerio Estacio', -9011, -8299], ['nuevaprosperina', 'Nueva Prosperina', -9163, -7646],
+  ['sergiotoral', 'Sergio Toral', -11362, -9137], ['31octubre', '31 de Octubre', -10547, -8239], ['reynaldo', 'Reynaldo Quiñónez', -10650, -7126], [null, 'Los Vergeles', -2300, -11300], [null, 'Urdesa Central', -1865, -2130]];
+for (const size of ['pc', 'tel']) for (const parte of [1, 2, 3, 4, 5, 6]) {
   if (!want(`sectores-${size}-${parte}`)) continue;
   for (const [id, nombre, x, z] of SITIOS.slice((parte - 1) * 5, parte * 5)) {
     const { ctx, page, errors } = await open(size === 'pc' ? 'medio' : size, `hora=11&en=${x},${z}`);

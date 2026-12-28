@@ -154,7 +154,7 @@ export class Traffic {
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
-    // y en sus doce sectores, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
+    // y en sus sectores, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
     if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.conSalida(e) && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
