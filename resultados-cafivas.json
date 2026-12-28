@@ -1,0 +1,182 @@
+[
+ {
+  "size": "cafpc",
+  "name": "empieza la misión",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "cafpc",
+  "name": "empieza la pelea con pelado",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: lado-derecha (teclado): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "2.7 m, desvío 4°, entre 1.9 y 2.1 m, pasoR pasoBR"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: lado-izquierda (teclado): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-2.7 m, desvío 5°, entre 1.8 y 2.1 m, pasoL pasoBL"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: evasion-derecha (teclado)",
+  "ok": true,
+  "extra": "lado 1.7 m, de 1.8 a 2.0 m, desvío 0°, dodgeR ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: evasion-izquierda (teclado)",
+  "ok": true,
+  "extra": "lado -1.6 m, de 1.8 a 2.0 m, desvío 0°, dodgeL ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: evasion-atras (teclado)",
+  "ok": true,
+  "extra": "lado -0.0 m, de 1.8 a 3.5 m, desvío 0°, dodgeB ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: acercarse (teclado)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 4.1 a 1.4 m, desvío 0°, dashF ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: gancho-derecha (teclado): sale y pega",
+  "ok": true,
+  "extra": "hookSideR, golpes 1, él queda hit"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: gancho-izquierda (teclado): sale y pega",
+  "ok": true,
+  "extra": "hookSideL, golpes 1, él queda hit"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: punete-volador (teclado): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-pelado: patada-voladora (teclado): sale y pega",
+  "ok": true,
+  "extra": "jumpKick, golpes 1, él queda fight"
+ },
+ {
+  "size": "cafpc",
+  "name": "pelado: la misión sigue en su paso",
+  "ok": true,
+  "extra": "{\"D\":true,\"mis\":2}"
+ },
+ {
+  "size": "cafpc",
+  "name": "empieza la pelea con amigo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: lado-derecha (teclado): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "2.6 m, desvío 4°, entre 1.9 y 2.1 m, pasoR pasoBR"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: lado-izquierda (teclado): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-2.6 m, desvío 5°, entre 1.8 y 2.1 m, pasoL pasoBL"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: evasion-derecha (teclado)",
+  "ok": true,
+  "extra": "lado 1.6 m, de 1.8 a 2.0 m, desvío 0°, dodgeR ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: evasion-izquierda (teclado)",
+  "ok": true,
+  "extra": "lado -1.6 m, de 1.8 a 2.0 m, desvío 0°, dodgeL ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: evasion-atras (teclado)",
+  "ok": true,
+  "extra": "lado -0.0 m, de 1.8 a 3.5 m, desvío 0°, dodgeB ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: acercarse (teclado)",
+  "ok": true,
+  "extra": "lado 0.6 m, de 4.1 a 2.0 m, desvío 1°, dashF ready"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: gancho-derecha (teclado): sale y pega",
+  "ok": true,
+  "extra": "hookSideR, golpes 1, él queda hit"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: gancho-izquierda (teclado): sale y pega",
+  "ok": true,
+  "extra": "hookSideL, golpes 1, él queda hit"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: punete-volador (teclado): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "cafpc",
+  "name": "cafpc-amigo: patada-voladora (teclado): sale y pega",
+  "ok": true,
+  "extra": "jumpKick, golpes 1, él queda fight"
+ },
+ {
+  "size": "cafpc",
+  "name": "amigo: la misión sigue en su paso",
+  "ok": true,
+  "extra": "{\"D\":true,\"mis\":4}"
+ },
+ {
+  "size": "cafpc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
