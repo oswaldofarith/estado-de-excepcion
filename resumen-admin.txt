@@ -1,0 +1,10 @@
+ok   pc administración: veh:propio se ve con su modelo {"name":"Deepal S05","group":"Tu carro","sub":"SUV eléctrico: el carro con que empiezas, estacionado a tu lado","lock":"Siempre activo: es el carro de tu personaje","doors":"puertas"}
+ok   pc administración: veh:mis_tahoe se ve con su modelo {"name":"Chevrolet Tahoe · camioneta negra","group":"Otros vehículos (policía, servicios, carga)","sub":"La que te persigue en la misión «Las Cafivas»","lock":"Siempre activa: sale en la misión «Las Cafivas»","doors":"puertas"}
+ok   pc administración: car:m_deepal_s05 se ve con su modelo {"name":"Deepal S05","group":"Tráfico de la calle","sub":"SUV · eléctrico","doors":"puertas"}
+ok   pc administración: ya no hay Ceibo Estero {"ceibo":0,"cr":["Deepal S05 (hecho para el juego a partir de un modelo generado con IA)","Chevrolet Tahoe (hecho para el juego a partir de un modelo generado con IA)"]}
+ok   pc administración: sin errores en la consola 
+ok   tel administración: veh:propio se ve con su modelo {"name":"Deepal S05","group":"Tu carro","sub":"SUV eléctrico: el carro con que empiezas, estacionado a tu lado","lock":"Siempre activo: es el carro de tu personaje","doors":"puertas"}
+ok   tel administración: veh:mis_tahoe se ve con su modelo {"name":"Chevrolet Tahoe · camioneta negra","group":"Otros vehículos (policía, servicios, carga)","sub":"La que te persigue en la misión «Las Cafivas»","lock":"Siempre activa: sale en la misión «Las Cafivas»","doors":"puertas"}
+ok   tel administración: car:m_deepal_s05 se ve con su modelo {"name":"Deepal S05","group":"Tráfico de la calle","sub":"SUV · eléctrico","doors":"puertas"}
+ok   tel administración: ya no hay Ceibo Estero {"ceibo":0,"cr":["Deepal S05 (hecho para el juego a partir de un modelo generado con IA)","Chevrolet Tahoe (hecho para el juego a partir de un modelo generado con IA)"]}
+ok   tel administración: sin errores en la consola 
