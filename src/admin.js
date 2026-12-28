@@ -24,7 +24,7 @@ import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn, detId } from './car3d.js';
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
@@ -53,7 +53,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 
 // ---------- los vehículos que no son del tráfico de siempre (los usan la policía, los trabajos y los parqueos) ----------
 const OTHER_CARS = [
-  ['propio', null],
+  ['propio', null], ['mis_tahoe', null],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
   ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
   ['basura', 'Recolector de basura (Urvaseo)'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
@@ -133,10 +133,10 @@ export class Admin {
       if (!t) continue;
       const name = label || (t.model ? `${t.model.name}${t.tag ? ' · ' + t.tag : ''}` : k);
       // el del personaje se edita como los de la calle (nombre y color), aunque no se pueda apagar
-      items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.own ? t.model : null,
+      items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.fijo ? t.model : null,
         ...(t.own ? { own: true, name0: t.model.name } : {}),
-        sub: t.own ? 'SUV eléctrico compacto de diseño propio: la marca y el modelo son inventados' : t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos',
-        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos',
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
     for (const [k] of KINDS) {
       items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
@@ -437,7 +437,7 @@ export class Admin {
     }
     const btn = (k, label, on2) => `<button data-tool="${k}" class="${on2 ? 'on' : ''}">${label}</button>`;
     const B = [];
-    if (it.m && detailedCarsOn() && hasDetail(it.m.id) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
+    if (it.m && detailedCarsOn() && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
     if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
     if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj || it.pelado) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
@@ -637,21 +637,21 @@ export class Admin {
     const m = it.m, V = this.view;
     if (m && !it.lock) {
       const taxi = V.taxi && m.o.tx, color = taxi ? TAXI : V.paint;
-      if (V.detail && detailedCarsOn() && hasDetail(m.id)) {
-        const dd = detailFor(m.id);
+      if (V.detail && detailedCarsOn() && hasDetail(detId(m))) {
+        const dd = detailFor(detId(m));
         if (dd) return this.detailedCar(dd, color, taxi);
         // todavía bajando: se muestra el sencillo y se cambia cuando llegue
-        this.waitDetail = m.id;
+        this.waitDetail = detId(m);
         this.$.loading.classList.remove('hidden');
       }
       return this.simpleCar(m, color, taxi);
     }
-    if (m && t.own) {
-      // el carro del personaje: su modelo detallado (se ve así aunque la opción de carros reales esté apagada)
-      const dd = detailFor(m.id, true);
-      if (dd) return this.detailedCar(dd, V.paint || ownPaint(), false);
-      if (hasDetail(m.id)) { this.waitDetail = m.id; this.$.loading.classList.remove('hidden'); }
-      return this.simpleCar(m, V.paint || ownPaint(), false);
+    if (m && t.fijo) {
+      // el carro del personaje y la Tahoe: su modelo detallado (se ve así aunque la opción de carros reales esté apagada)
+      const dd = detailFor(detId(m), true), color = t.own ? V.paint || ownPaint() : t.paint;
+      if (dd) return this.detailedCar(dd, color, false);
+      if (hasDetail(detId(m))) { this.waitDetail = detId(m); this.$.loading.classList.remove('hidden'); }
+      return this.simpleCar(m, color, false);
     }
     if (m && t.livery) return this.simpleCar(m, t.paint, false, t.livery);
     // los demás: su dibujo de parqueo (entero y recto) si lo tiene, o el de la calle
@@ -674,7 +674,7 @@ export class Admin {
   detailedCar(dd, color, taxi) {
     const geo = detailedBody(dd, color, taxi), s = detailedShared(dd);
     this.own.push(geo);
-    const body = new THREE.Mesh(geo, matCar);
+    const body = new THREE.Mesh(geo, s.mat);
     body.add(new THREE.Mesh(s.f, headMat), new THREE.Mesh(s.b, tailMat));
     attachWheels(body, s);
     const dr = detailedDoors(dd, color);

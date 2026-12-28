@@ -17,9 +17,10 @@
 // persona en cada sector) y 'ped:*' (cuánta gente camina en ese sector).
 // texts: { clave: texto } los textos cambiados: 'nombre:<modelo>' (el nombre del carro que se ve al subirse) y
 // 'desc:<lugar>' (la descripción que se abre al tocar el aviso del lugar); sin entrada, el texto del juego.
-// pick: { modelo: '#rrggbb' } el color escogido para el carro del personaje (m_ceibo_estero): con él sale y, si se
+// pick: { modelo: '#rrggbb' } el color escogido para el carro del personaje (m_deepal_propio): con él sale y, si se
 // cambia con el juego andando, se pinta de una vez; sin entrada, el plateado de siempre. Su lista de colores
-// (colors.m_ceibo_estero) es solo la paleta de donde se escoge en el panel.
+// (colors.m_deepal_propio) es solo la paleta de donde se escoge en el panel. Lo que se le había cambiado al Ceibo Estero, el
+// carro que tenía antes (m_ceibo_estero), pasa al de ahora: su color, su paleta y el nombre que se le puso.
 // sec: 2 marca que las frecuencias son de los ocho sectores de ahora; sin esa marca son de los seis de antes y se
 // pasan a los de ahora (OLD_SECTORS en sectores.js): el Norte de antes vale para el Norte y Samborondón, el Oeste
 // para el Oeste y la vía a la Costa, el Centro para el Centro y el Sur, y la Aurora para el Daule.
@@ -40,9 +41,16 @@ function oldToNew(s) {
   for (const [k, v] of Object.entries(s)) for (const n of OLD_SECTORS[k] || []) if (o[n] == null || k === 'aurora') o[n] = v;
   return o;
 }
+const OLD_OWN = 'm_ceibo_estero', OWN = 'm_deepal_propio';
+function ownNew(o, pre = '') {
+  if (!o || typeof o !== 'object' || !(pre + OLD_OWN in o)) return o;
+  const { [pre + OLD_OWN]: v, ...r } = o;
+  return { [pre + OWN]: v, ...r };
+}
 export function clean(d) {
   const r = { sec: SEC, off: [], colors: {}, freq: {}, texts: {}, pick: {} };
   if (!d || typeof d !== 'object') return r;
+  d = { ...d, colors: ownNew(d.colors), pick: ownNew(d.pick), texts: ownNew(d.texts, 'nombre:') };
   if (Array.isArray(d.off)) r.off = d.off.filter((k) => typeof k === 'string');
   if (d.colors && typeof d.colors === 'object')
     for (const [id, l] of Object.entries(d.colors)) {

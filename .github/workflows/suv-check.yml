@@ -1,6 +1,6 @@
-name: Ceibo Estero, el carro del personaje (prueba)
+name: Deepal S05, el carro del personaje (prueba)
 
-# Prueba del SUV eléctrico de diseño propio del personaje: las pruebas de carros en Node y capturas en Chromium
+# Prueba del SUV eléctrico del personaje: las pruebas de carros en Node y capturas en Chromium
 # sin pantalla (el carro solo de día y de noche, con las puertas abiertas, a pie, subiendo, manejando y bajando,
 # en computadora y en teléfono). Las capturas y el resumen quedan en la rama «capturas-suv».
 on:
@@ -37,7 +37,7 @@ jobs:
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - name: El Ceibo Estero en el navegador
+      - name: El Deepal S05 en el navegador
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3

@@ -6,11 +6,13 @@
 // las luces de adelante y de atrás aparte (para que brillen de noche y se rompan al chocar, igual que antes) y una
 // rueda que se copia en las cuatro posiciones y gira con el carro. Con la misma convención que carbody.js: largo en
 // X con la trompa hacia +X, alto en Y desde el suelo, ancho en Z. Sin texturas: los logos no pasan.
+// Los que arma pipeline/carros-tripo (el Deepal S05 y la Tahoe) sí traen textura: <id>.webp y <id>-m.webp (la máscara
+// de pintura y brillo), que se dibujan con texturedCarMat (carpaint.js) en lugar de matCar.
 // Las dos puertas de adelante vienen aparte (car3d.mjs las corta de la carrocería): se abren cuando alguien sube o baja.
 // Los modelos propios pueden traer además las puertas de atrás, el capó y la compuerta (más abajo, «panels»).
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { matCar, MATE } from './carpaint.js';
+import { matCar, texturedCarMat, MATE } from './carpaint.js';
 
 const BASE = './carros3d/';
 const GLOSS = [0.35, 1, 1, 0.7, 0.15, 0.03, 0.55, 0.2, 0.5, 0.5]; // por código de papel (car3d.mjs CODE)
@@ -32,6 +34,8 @@ export function loadIndex() {
   });
   return null;
 }
+// el modelo detallado que usa un carro: el suyo o, si lo dice, el de otro (el del personaje usa el del Deepal S05)
+export const detId = (m) => m.detail || m.id;
 export function carCredits() { return index instanceof Map ? [...index.values()] : []; }
 export function hasDetail(id) { return index instanceof Map && index.has(id); }
 
@@ -44,10 +48,35 @@ export function detailFor(id, force) {
   if (!s) {
     state.set(id, 'loading');
     Promise.all([fetch(BASE + id + '.json').then((r) => (r.ok ? r.json() : null)), MeshoptDecoder.ready])
-      .then(([j]) => state.set(id, j ? decode(j) : 'none'))
+      .then(async ([j]) => {
+        if (!j) return state.set(id, 'none');
+        const d = decode(j);
+        if (j.tex) d.mat = texturedCarMat(...await Promise.all([carTex(id, true), carTex(id + '-m', false)]));
+        state.set(id, d);
+      })
       .catch(() => state.set(id, 'none'));
   }
   return null;
+}
+
+// las texturas de un modelo; en el celular se achican a la mitad de memoria (setDetailTex)
+let texMax = 2048;
+export function setDetailTex(n) { texMax = n; }
+async function carTex(file, color) {
+  let t = await new THREE.TextureLoader().loadAsync(BASE + file + '.webp');
+  const im = t.image, max = color ? texMax : texMax / 2;
+  if (im.width > max) {
+    const c = document.createElement('canvas');
+    c.width = max; c.height = Math.round((im.height * max) / im.width);
+    const cx = c.getContext('2d');
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(im, 0, 0, c.width, c.height);
+    t = new THREE.CanvasTexture(c);
+  }
+  t.flipY = false;
+  t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 4;
+  return t;
 }
 
 function b64(s) {
@@ -58,17 +87,18 @@ function b64(s) {
 const s2l = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 function decodePart(p) {
   const n = p.nv;
-  const q = new Uint16Array(n * 4), nr = new Int8Array(n * 4), col = new Uint8Array(n * 4), idx = new Uint16Array(p.ni);
+  const q = new Uint16Array(n * 4), nr = new Int8Array(n * 4), col = p.uv ? null : new Uint8Array(n * 4), uq = p.uv ? new Uint16Array(n * 2) : null, idx = new Uint16Array(p.ni);
   MeshoptDecoder.decodeVertexBuffer(new Uint8Array(q.buffer), n, 8, b64(p.pos));
   MeshoptDecoder.decodeVertexBuffer(new Uint8Array(nr.buffer), n, 4, b64(p.nrm));
-  MeshoptDecoder.decodeVertexBuffer(col, n, 4, b64(p.col));
+  if (p.uv) MeshoptDecoder.decodeVertexBuffer(new Uint8Array(uq.buffer), n, 4, b64(p.uv));
+  else MeshoptDecoder.decodeVertexBuffer(col, n, 4, b64(p.col));
   MeshoptDecoder.decodeIndexBuffer(new Uint8Array(idx.buffer), p.ni, 2, b64(p.idx));
   const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) {
     pos[i * 3 + a] = p.min[a] + (q[i * 4 + a] / 65535) * (p.max[a] - p.min[a]);
     nrm[i * 3 + a] = nr[i * 4 + a] / 127;
   }
-  return { n, pos, nrm, col, idx };
+  return { n, pos, nrm, col, uv: uq && Float32Array.from(uq, (v) => v / 65535), idx };
 }
 function decode(j) {
   const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, panels: j.panels || null, parts: {} };
@@ -90,7 +120,12 @@ function geo(part, paint) {
   const n = part.n, C = new Float32Array(n * 3), G = new Float32Array(n);
   const pc = paint ? _c.set(paint).clone() : null; // THREE.Color.set con hex queda lineal
   const dark = pc ? pc.r * 0.3 + pc.g * 0.59 + pc.b * 0.11 < 0.01 : false;
-  for (let i = 0; i < n; i++) {
+  if (part.uv) {
+    // con textura: el color de la pintura en todos los vértices; qué es pintura lo dice la máscara
+    g.setAttribute('uv', new THREE.BufferAttribute(part.uv, 2));
+    for (let i = 0; i < n; i++) { C[i * 3] = pc ? pc.r : 1; C[i * 3 + 1] = pc ? pc.g : 1; C[i * 3 + 2] = pc ? pc.b : 1; }
+    G.fill(pc && MATE.has(paint) ? 0.5 : dark ? 1.15 : 1);
+  } else for (let i = 0; i < n; i++) {
     const code = part.col[i * 4 + 3];
     if (code === PAINT && pc) { C[i * 3] = pc.r; C[i * 3 + 1] = pc.g; C[i * 3 + 2] = pc.b; G[i] = MATE.has(paint) ? 0.5 : dark ? 1.15 : 1; }
     else {
@@ -149,7 +184,7 @@ export function detailedShared(d) {
     g.computeBoundingSphere();
     return g;
   };
-  s = { f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33 };
+  s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33 };
   shared.set(d.id, s);
   return s;
 }
@@ -159,7 +194,7 @@ export function attachWheels(body, s) {
   if (body.userData.wheels || !s.wheel) return;
   const ws = [];
   s.wpos.forEach((p, q) => {
-    const w = new THREE.Mesh(s.wheel, matCar);
+    const w = new THREE.Mesh(s.wheel, s.mat);
     w.position.set(p[0], p[1], p[2]);
     // las del lado derecho (z negativo) son la misma rueda en espejo
     if (q === 1 || q === 3) w.scale.z = -1;
@@ -225,6 +260,11 @@ function leafGeo(part, color, hinge, outward) {
   o.setAttribute('normal', new THREE.BufferAttribute(N2, 3));
   o.setAttribute('color', new THREE.BufferAttribute(C2, 3));
   o.setAttribute('gloss', new THREE.BufferAttribute(G2, 1));
+  if (part.uv) {
+    const U = new Float32Array(n * 4);
+    U.set(part.uv, 0); U.set(part.uv, n * 2);
+    o.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  }
   o.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
   o.computeBoundingSphere();
   g.dispose();

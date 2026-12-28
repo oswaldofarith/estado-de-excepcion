@@ -53,7 +53,7 @@ import { Missions } from './missions.js';
 import { Musica } from './musica.js';
 import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
-import { setDetailedCars, carCredits, swingDoor } from './car3d.js';
+import { setDetailedCars, carCredits, swingDoor, setDetailTex } from './car3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
 import { Historial } from './historial.js';
@@ -61,6 +61,7 @@ import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
+if (lowSpec) setDetailTex(1024); // y sus texturas, a menos tamaño
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------
@@ -201,7 +202,7 @@ async function boot() {
     const q = home.r || home.street, ux = Math.cos(q.a), uz = Math.sin(q.a), nx = -uz, nz = ux, s = -(q.s || 1);
     spawn.x = q.x + nx * s * (q.w / 2 + 1.8); spawn.z = q.z + nz * s * (q.w / 2 + 1.8);
     face = { x: home.b.x, z: home.b.z };
-    // el Ceibo Estero estacionado en esta orilla, al lado del personaje, cerca de la esquina
+    // el Deepal estacionado en esta orilla, al lado del personaje, cerca de la esquina
     home.car0 = [-1.5, -6.5, -10].map((u) => ({ x: q.x + nx * s * (q.w / 2 - 1.3) + ux * u, z: q.z + nz * s * (q.w / 2 - 1.3) + uz * u, a: q.a }));
     startHome = true;
   }
@@ -231,7 +232,7 @@ async function boot() {
     tick();
   });
   world.frameBudget = 1;
-  // su carro propio, un Ceibo Estero plateado (carmodels.js), estacionado al lado
+  // su carro propio, un Deepal S05 plateado (carmodels.js), estacionado al lado
   const ownAt = makeOwnCar;
   // punto de inicio sobre una calle libre
   const e = face || (resume && saved.car) ? null : at ? nearestEdge(spawn.x, spawn.z, 25, (e) => e.drive) : nearestEdge(spawn.x, spawn.z, 60, (e) => e.drive);
@@ -459,7 +460,7 @@ async function boot() {
 
 // ---------- modo de pruebas: el Deepal siempre a mano ----------
 // Mientras se desarrolla el juego: cada vez que el personaje aparece (al empezar, al retomar la partida, con ?en=,
-// tras un arresto) o se traslada (Ir ahí / T en el mapa, Metrovía, Aerovía), su Ceibo Estero queda al lado, sin daño
+// tras un arresto) o se traslada (Ir ahí / T en el mapa, Metrovía, Aerovía), su Deepal S05 queda al lado, sin daño
 // y con la batería al 100%. Si se quemó, aparece uno nuevo con el mismo color. Para apagarlo: DEEPAL_SIEMPRE = false.
 const DEEPAL_SIEMPRE = true;
 function makeOwnCar(x, z, a) {
@@ -565,7 +566,7 @@ function deepalAlLado() {
   c.sync();
   return player.vehicle === c ? 'in' : 'near';
 }
-// cómo nombran los avisos al carro del personaje: «tu Ceibo», o el nombre que se le puso en el panel
+// cómo nombran los avisos al carro del personaje: «tu Deepal», o el nombre que se le puso en el panel
 const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tuC = () => escH(ownName(true));
 const DEEPAL_TXT = { in: () => `Vas en tu ${tuC()}, reparado y al 100%.`, near: () => `Tu ${tuC()} está al lado, reparado y al 100%.` };

@@ -1,0 +1,367 @@
+# 1) Lee un modelo de Tripo (una sola malla con su textura) y lo separa en las piezas del juego: carrocería, dos
+# puertas de adelante, una rueda y las luces. También arma las dos texturas: la de color y la de «papeles»
+# (rojo = pintura que cambia de color, verde = brillo). Solo usa numpy y Pillow.
+# Uso: python3 -I 1-partes.py modelo.glb <s05|tahoe> carpeta-de-salida [tamaño de la textura]
+import sys, json, struct, io, os
+import numpy as np
+from PIL import Image
+
+SRC, WHO, OUT = sys.argv[1:4]
+TEX = int(sys.argv[4]) if len(sys.argv) > 4 else 1024
+os.makedirs(OUT, exist_ok=True)
+
+# Medidas del juego y, en unidades del modelo (largo 1, trompa hacia +X), dónde está cada cosa.
+# Las puertas van en píxeles de la vista de costado de 1500 × 650 (px → x = (px − 750) / 1444,4).
+CFG = {
+  's05': dict(L=4.62, sy=0.962, sz=0.970, axis=[(0.3090, -0.1017), (-0.3135, -0.1017)], R=0.0815, rw=0.0850, zw=0.1530, zs=0.1385, rs=0.0790,
+    door=[[(648, 90), (760, 94), (830, 111), (880, 140), (977, 215), (668, 215)],
+          [(668, 215), (977, 215), (1003, 235), (1021, 270), (1028, 310), (1028, 380), (1022, 474), (1019, 492), (684, 492)]],
+    belt=215, mirror=(0.10, 0.165, 0.040, 0.186), zmin=0.10, tapa=0.0990, bajo=0.034),
+  'tahoe': dict(L=5.30, sy=0.965, sz=0.990, axis=[(0.31486, -0.1112), (-0.2575, -0.1112)], R=0.0781, rw=0.0835, zw=0.1300, zs=0.1240, rs=0.0600,
+    door=[[(741, 84), (850, 85), (905, 95), (952, 128), (1046, 215), (1063, 243), (742, 243)],
+          [(742, 243), (1063, 243), (1067, 300), (1067, 400), (1063, 484), (741, 488)]],
+    belt=243, mirror=(0.145, 0.20, 0.045, 0.172), zmin=0.10, tapa=0.0950, bajo=0.022),
+}[WHO]
+
+# ---------- leer ----------
+b = open(SRC, 'rb').read()
+jl = struct.unpack_from('<I', b, 12)[0]
+J = json.loads(b[20:20 + jl]); B = b[28 + jl:]
+def acc(i):
+    a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]
+    T = {5126: '<f4', 5125: '<u4', 5123: '<u2'}[a['componentType']]; n = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
+    o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', 0) or n * np.dtype(T).itemsize
+    r = np.ndarray((a['count'], n), T, B, o, (st, np.dtype(T).itemsize)).copy()
+    return r[:, 0] if n == 1 else r
+pr = J['meshes'][0]['primitives'][0]; at = pr['attributes']
+P = acc(at['POSITION']).astype(float); N = acc(at['NORMAL']).astype(float); U = acc(at['TEXCOORD_0']).astype(float)
+I = acc(pr['indices']).astype(int).reshape(-1, 3)
+mat = J['materials'][pr['material']]
+def img(ref):
+    im = J['images'][J['textures'][ref['index']]['source']]; v = J['bufferViews'][im['bufferView']]
+    return np.array(Image.open(io.BytesIO(B[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])).convert('RGB')).astype(np.float32)
+col = img(mat['pbrMetallicRoughness']['baseColorTexture']); orm = img(mat['pbrMetallicRoughness']['metallicRoughnessTexture'])
+S = col.shape[0]
+print(WHO, len(P), 'vértices', len(I), 'triángulos, textura', S)
+
+# ---------- cada punto de la textura: qué triángulo lo usa y en qué lugar del carro queda ----------
+own = np.full((S, S), -1, np.int32); pos = np.zeros((S, S, 3), np.float32); nor = np.zeros((S, S, 3), np.float32)
+X = U[:, 0] * S; Y = U[:, 1] * S
+for t, (a, c, d) in enumerate(I):
+    ar = (X[c] - X[a]) * (Y[d] - Y[a]) - (Y[c] - Y[a]) * (X[d] - X[a])
+    if abs(ar) < 1e-9: continue
+    x0 = max(0, int(min(X[a], X[c], X[d]) - .5)); x1 = min(S - 1, int(max(X[a], X[c], X[d]) + .5))
+    y0 = max(0, int(min(Y[a], Y[c], Y[d]) - .5)); y1 = min(S - 1, int(max(Y[a], Y[c], Y[d]) + .5))
+    gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+    w0 = ((X[c] - gx) * (Y[d] - gy) - (Y[c] - gy) * (X[d] - gx)) / ar; w1 = ((X[d] - gx) * (Y[a] - gy) - (Y[d] - gy) * (X[a] - gx)) / ar; w2 = 1 - w0 - w1
+    m = (w0 >= -.02) & (w1 >= -.02) & (w2 >= -.02)
+    if not m.any(): continue
+    yy, xx = np.nonzero(m); yy += y0; xx += x0; w = np.stack([w0[m], w1[m], w2[m]], 1)
+    own[yy, xx] = t; pos[yy, xx] = w @ P[[a, c, d]]; nor[yy, xx] = w @ N[[a, c, d]]
+used = own >= 0
+nor /= np.linalg.norm(nor, axis=2, keepdims=True) + 1e-9
+print('textura usada %.0f %%' % (used.mean() * 100))
+
+# ---------- ruedas ----------
+C3 = P[I].mean(1)
+FN = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); AR = np.linalg.norm(FN, axis=1); FN /= AR[:, None] + 1e-20
+kind = np.zeros(len(I), np.int8)  # 0 carrocería, 1 rueda modelo, 9 se quita (las otras ruedas y lo que las unía)
+for q, (cx, cy) in enumerate(CFG['axis']):
+    r = np.hypot(P[:, 0] - cx, P[:, 1] - cy); az = np.abs(P[:, 2])
+    iw = (r < CFG['rw']) & (az > CFG['zw']); stub = (r < CFG['rs']) & (az > CFG['zs'])
+    allw = iw[I].all(1); anyw = (iw | stub)[I].any(1)
+    side = C3[:, 2] > 0
+    kind[anyw] = 9
+    if q == 0: kind[allw & side] = 1
+if WHO == 'tahoe':  # las de adelante vienen sueltas: la pieza entera
+    comp = np.arange(len(P)); key = {}
+    for i, p in enumerate(np.round(P, 6)): comp[i] = key.setdefault(tuple(p), i)
+    E = comp[I]
+    while True:
+        m = E.copy(); lab = np.minimum.reduce([comp[m[:, 0]], comp[m[:, 1]], comp[m[:, 2]]]); n = comp.copy()
+        for k in range(3): np.minimum.at(n, m[:, k], lab)
+        n = n[n]
+        if (n == comp).all(): break
+        comp = n
+    lab = comp[E[:, 0]]
+    for l in np.unique(lab):
+        m = lab == l
+        if 2000 < m.sum() < 5000: kind[m] = 1 if C3[m, 2].mean() > 0 else 9
+print('rueda', (kind == 1).sum(), 'quitados', (kind == 9).sum())
+
+# ---------- papeles de cada punto de la textura ----------
+lum = col @ np.array([.3, .59, .11], np.float32); sat = col.max(2) - col.min(2)
+red = (col[..., 0] > 1.5 * np.maximum(col[..., 1], col[..., 2])) & (col[..., 0] > 60)
+metal = orm[..., 2]; rough = orm[..., 1]
+x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]; az = np.abs(z); ny = nor[..., 1]
+ss = lambda v, a, c: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (c - a), 0, 1))
+px = lambda q: (q - 750) / 1444.4
+py = lambda q: (325 - q) / 1444.4
+def inpoly(pts, X, Y):
+    r = np.zeros(X.shape, bool); n = len(pts)
+    for i in range(n):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
+        r ^= ((y0 > Y) != (y1 > Y)) & (X < (x1 - x0) * (Y - y0) / (y1 - y0 + 1e-12) + x0)
+    return r
+poly = lambda L: inpoly([(px(a), py(c)) for a, c in L], x, y)
+wheelT = np.isin(kind, (1,))[own] & used
+rad = np.minimum(*[np.hypot(x - c[0], y - c[1]) for c in CFG['axis']])
+wh = (rad < CFG['rw']) & (az > CFG['zs'])
+if WHO == 's05':
+    sideg = poly([(305, 165), (330, 135), (400, 105), (520, 92), (650, 88), (765, 93), (835, 110), (890, 140), (940, 178), (1010, 238), (960, 236), (700, 222), (450, 206), (330, 188)]) & (az > .10)
+    roof = (y > .125) & (az < .128) & (x > -.318) & (x < .13) & ((az < .098) & (x > -.29) | (lum < 130))
+    wind = (x > .08) & (x < .266) & (az < .168 - .47 * np.maximum(0, y - .075)) & (ny > .3) & ((y > .088) | ((y > .062) & (lum < 150)))
+    back = (x < -.375) & (y > .090) & (y < .1515) & (az < .150) & (nor[..., 0] < -.2)
+    glass = sideg & (lum > 40) | wind | back
+    # los faros y el logo se quedan como vienen
+    q = lambda L: inpoly([((a - 350) / 1300, (325 - c) / 1300) for a, c in L], az, y)
+    lampz = (x > .36) & (q([(488, 310), (540, 283), (600, 260), (614, 275), (610, 300), (560, 303)]))
+    paint = used & ~wh & ~sideg & ~roof & ~wind & ~back & ~red & ~lampz & (y > -.135)
+    mask = paint * ss(lum, 70, 125)
+    ref = 205.
+    shade = np.clip(lum / ref, 0, 1.12); shade = np.where(shade > .55, .55 + (shade - .55) * .72 + .09, shade)
+    # vidrios polarizados: en la textura venían con el cielo de fondo pintado
+    gl = np.minimum(lum, 170) * .30 + 8; g3 = np.stack([gl * .92, gl, gl * 1.06], -1)
+    out = np.where((sideg & (lum > 70) | (wind | back))[..., None], g3, col)
+    out = np.where((roof & (lum < 170))[..., None], out * .55, out)  # el techo de vidrio, oscuro
+    # donde la pintura se junta con el plástico no debe quedar un filo del plateado original
+    out = np.where((paint & (lum > 60))[..., None], out * (60 / np.maximum(lum, 60))[..., None], out)
+else:
+    sideg = (poly([(150, 212), (185, 100), (412, 100), (330, 208)]) | poly([(497, 222), (540, 94), (710, 94), (710, 222)]) | poly([(775, 224), (775, 100), (850, 100), (915, 125), (960, 170), (985, 225)])) & (az > .09)
+    wind = (x > .13) & (x < .275) & (az < .165) & (y > .078) & (ny > .3)
+    back = (x < -.41) & (y > .078) & (y < .15) & (az < .135) & (nor[..., 0] < -.3)
+    glass = sideg | wind | back
+    paint = used & ~wh & ~glass & ~red & (y > -.13)
+    # techo y capó: el brillo del cielo venía pintado, y sigue siendo pintura
+    flat = (ny > .75) & (((y > .14) & (az < .118)) | ((x > .26) & (y > .03) & (y < .1))) & (sat < 45)
+    mask = paint * np.where(flat, 1 - ss(lum, 150, 190), (1 - ss(lum, 62, 95)) * (1 - ss(sat, 22, 40)))
+    ref = 52.
+    shade = np.clip(lum / ref, .25, 1.15); shade = np.where(flat, np.clip(shade, .8, 1.08), shade)
+    gl = np.minimum(lum, 150) * .22 + 7; g3 = np.stack([gl * .94, gl, gl * 1.05], -1)
+    out = np.where(glass[..., None], g3, col)
+    # plásticos y llantas al mismo negro que la pintura negra
+    dk = ~glass & (lum < 80) & (sat < 25) & ~red
+    out = np.where(dk[..., None], out * .62, out)
+chrome = used & ~glass & (lum > 120) & (sat < 45) & (mask < .4)
+gloss = np.where(glass, 1., np.where(chrome, .6, np.where(red, .5, .14)))
+gloss = np.where(wh, np.where(lum > 90, .42, .05), gloss)
+gloss = mask * 1. + (1 - mask) * gloss
+# la pintura queda en blanco con su sombra propia: el juego la multiplica por el color de cada carro
+pt = np.repeat((shade * 222)[..., None], 3, 2)
+out = pt * mask[..., None] + out * (1 - mask[..., None])
+
+# ---------- achicar y rellenar los bordes ----------
+def small(a, w, n):
+    k = S // n if S % n == 0 else 0
+    if k: f = lambda q: q.reshape(n, k, n, k, -1).mean((1, 3))
+    else:
+        f = lambda q: np.stack([np.array(Image.fromarray(q[..., c]).resize((n, n), Image.BOX)) for c in range(q.shape[2])], -1)
+    W = f(w[..., None].astype(np.float32)); A = f((a * w[..., None]).astype(np.float32))
+    ok = W[..., 0] > 1e-3; A[ok] /= W[ok]
+    for _ in range(24):
+        if ok.all(): break
+        s = np.zeros_like(A); c = np.zeros(ok.shape, np.float32)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                o = np.roll(ok, (dy, dx), (0, 1)); s += np.roll(A, (dy, dx), (0, 1)) * o[..., None]; c += o
+        nw = ~ok & (c > 0); A[nw] = s[nw] / c[nw][..., None]; ok |= nw
+    A[~ok] = A[ok].mean(0)
+    return A
+lin = lambda a: np.power(np.clip(a, 0, 255) / 255, 2.2)
+c1 = np.power(small(lin(out).astype(np.float32), used, TEX), 1 / 2.2) * 255
+n2 = TEX // 2
+m1 = small(np.stack([mask, gloss, np.zeros_like(mask)], -1).astype(np.float32), used, n2) * 255
+Image.fromarray(np.clip(c1 + .5, 0, 255).astype(np.uint8)).save(f'{OUT}/{WHO}.png')
+# la máscara (rojo: pintura, verde: brillo) va sin pérdida y con 16 niveles: con pérdida se le corren los bordes
+m1 = np.round(np.clip(m1, 0, 255) / 17) * 17
+Image.fromarray(m1.astype(np.uint8)).save(f'{OUT}/{WHO}-m.png')
+Image.fromarray(np.clip(c1 + .5, 0, 255).astype(np.uint8)).save(f'{OUT}/{WHO}.webp', quality=82, method=6)
+Image.fromarray(m1.astype(np.uint8)).save(f'{OUT}/{WHO}-m.webp', lossless=True, quality=100, method=6)
+print('texturas', os.path.getsize(f'{OUT}/{WHO}.webp'), os.path.getsize(f'{OUT}/{WHO}-m.webp'))
+
+# ---------- luces: los triángulos más encendidos, un pelo por fuera de la carrocería ----------
+fl = own[used]; cnt = np.bincount(fl, minlength=len(I)) + 1e-6
+tavg = lambda a: np.bincount(fl, a[used].astype(float), minlength=len(I)) / cnt
+if WHO == 's05':
+    tl = red & (col[..., 0] > 120) & (x < -.40) & (y > -.03) & (y < .09)
+    hd = (lum > 175) & (x > .36) & (az > .085) & (y > .005) & (y < .045) & (metal < 95)
+else:
+    tl = red & (col[..., 0] > 95) & (x < -.40) & (y > -.02) & (y < .09) & (az > .11)
+    hd = (lum > 140) & (x > .38) & (az > .115) & (y > -.045) & (y < .030) & (rough > 45)
+
+# ---------- puertas: se cortan por la línea de la puerta que trae pintada el modelo ----------
+V = [np.concatenate([P[i], N[i], U[i]]) for i in range(len(P))]
+cross2 = lambda a, c, q: (c[0] - a[0]) * (q[1] - a[1]) - (c[1] - a[1]) * (q[0] - a[0])
+def clip(tri, a, c):  # parte un polígono por una recta: (adentro, afuera)
+    ins, outs = [], []
+    n = len(tri); d = [cross2(a, c, v) for v in tri]
+    for i in range(n):
+        p, q, dp, dq = tri[i], tri[(i + 1) % n], d[i], d[(i + 1) % n]
+        if dp >= -1e-9: ins.append(p)
+        if dp <= 1e-9: outs.append(p)
+        if (dp > 1e-9 and dq < -1e-9) or (dp < -1e-9 and dq > 1e-9):
+            m = p + (q - p) * (dp / (dp - dq)); ins.append(m); outs.append(m)
+    return ins, outs
+polys = [[(px(a), py(c)) for a, c in L][::-1] for L in CFG['door']]
+for L in polys:  # sentido antihorario
+    ar = sum(L[i][0] * L[(i + 1) % len(L)][1] - L[(i + 1) % len(L)][0] * L[i][1] for i in range(len(L)))
+    if ar < 0: L.reverse()
+allx = [p[0] for L in polys for p in L]; ally = [p[1] for L in polys for p in L]
+bx = (min(allx), max(allx), min(ally), max(ally))
+part = {k: [] for k in ('body', 'doorL', 'doorR', 'wheel', 'head', 'tail')}
+mx0, mx1, my0, mz0 = CFG['mirror']
+fan = lambda L: [(L[0], L[i], L[i + 1]) for i in range(1, len(L) - 1)] if len(L) > 2 else []
+good = lambda t: np.linalg.norm(np.cross(t[1][:3] - t[0][:3], t[2][:3] - t[0][:3])) > 1e-9
+cutn = 0
+for t in np.nonzero(kind == 0)[0]:
+    tri = [V[i] for i in I[t]]; T3 = P[I[t]]; c = C3[t]; sd = 'doorR' if c[2] > 0 else 'doorL'; a3 = np.abs(T3[:, 2])
+    if a3.min() > mz0 and T3[:, 1].min() > my0 and mx0 < c[0] < mx1: part[sd].append(tri); continue  # el espejo va con la puerta
+    if a3.min() < CFG['zmin'] or T3[:, 0].max() < bx[0] or T3[:, 0].min() > bx[1] or T3[:, 1].max() < bx[2] or T3[:, 1].min() > bx[3] or FN[t, 2] * np.sign(c[2]) < .02:
+        part['body'].append(tri); continue
+    rest = [tri]; moved = []
+    for L in polys:
+        nr = []
+        for pg in rest:
+            cur = pg
+            for i in range(len(L)):
+                if len(cur) < 3: break
+                cur, o = clip(cur, L[i], L[(i + 1) % len(L)])
+                if len(o) > 2: nr.append(o)
+            if len(cur) > 2: moved += [q for q in fan(cur) if good(q)]
+        rest = nr
+    left = [q for pg in rest for q in fan(pg) if good(q)]
+    if not moved: part['body'].append(tri)  # entero afuera o entero adentro: sin partir
+    elif not left: part[sd].append(tri)
+    else: part[sd] += moved; part['body'] += left; cutn += 1
+for t in np.nonzero(kind == 1)[0]: part['wheel'].append([V[i] for i in I[t]])
+# el espejo y los pedacitos que quedaron sueltos en la carrocería al sacar la puerta se van con ella
+def sueltos(tris):
+    A = np.array(tris); key = {}; E = np.array([[key.setdefault(tuple(q), len(key)) for q in t] for t in np.round(A[:, :, :3], 5)])
+    lab = np.arange(len(key))
+    while True:
+        m = lab[E].min(1); n = lab.copy()
+        for k in range(3): np.minimum.at(n, E[:, k], m)
+        n = n[n]
+        if (n == lab).all(): return A, lab[E[:, 0]]
+        lab = n
+A, lab = sueltos(part['body']); keep = np.ones(len(A), bool)
+cc = A[:, :, :3].mean(1); mv = {'doorL': 0, 'doorR': 0}
+for l, n in zip(*np.unique(lab, return_counts=True)):
+    m = lab == l; lo, hi = A[m][:, :, :3].min((0, 1)), A[m][:, :, :3].max((0, 1))
+    if n < 900 and lo[0] > bx[0] - .004 and hi[0] < max(bx[1], mx1) + .01 and lo[1] > bx[2] - .004 and hi[1] < bx[3] + .004 and min(abs(lo[2]), abs(hi[2])) > CFG['zmin'] and lo[2] * hi[2] > 0:
+        k = 'doorR' if lo[2] > 0 else 'doorL'; part[k] += [list(t) for t in A[m]]; keep[m] = False; mv[k] += n
+part['body'] = [list(t) for t in A[keep]]
+print('pedacitos que pasan a la puerta', mv)
+
+# contorno de cada lámpara: se suaviza lo encendido de la textura y se corta la malla justo por ahí
+off = .0016; CELL = .0012
+def lampara(sel, cand):
+    lo = np.array([pos[sel][:, 0].min(), pos[sel][:, 1].min(), az[sel].min()]) - .01
+    hi = np.array([pos[sel][:, 0].max(), pos[sel][:, 1].max(), az[sel].max()]) + .01
+    n = np.ceil((hi - lo) / CELL).astype(int) + 2
+    Q = np.stack([x, y, az], -1); near = used & ((Q > lo) & (Q < hi)).all(-1)
+    g = np.floor((Q[near] - lo) / CELL).astype(int); w = np.zeros(n, np.float32); s_ = np.zeros(n, np.float32)
+    np.add.at(w, tuple(g.T), 1); np.add.at(s_, tuple(g.T), sel[near].astype(np.float32))
+    ker = np.exp(-np.arange(-3, 4) ** 2 / (2 * 1.3 ** 2)); ker /= ker.sum()
+    for ax_ in range(3):
+        w = np.apply_along_axis(np.convolve, ax_, w, ker, 'same'); s_ = np.apply_along_axis(np.convolve, ax_, s_, ker, 'same')
+    F = s_ / (w + 1e-4)
+    def f(v):
+        q = (np.array([v[0], v[1], abs(v[2])]) - lo) / CELL - .5; i = np.floor(q).astype(int); t = q - i
+        if (i < 0).any() or (i + 2 > n).any(): return 0.
+        c = F[i[0]:i[0] + 2, i[1]:i[1] + 2, i[2]:i[2] + 2]; c = c[0] * (1 - t[0]) + c[1] * t[0]; c = c[0] * (1 - t[1]) + c[1] * t[1]
+        return float(c[0] * (1 - t[2]) + c[1] * t[2])
+    res = []; lo2, hi2 = lo, hi
+    for t in cand:
+        T3 = P[I[t]]; q = np.stack([T3[:, 0], T3[:, 1], np.abs(T3[:, 2])], 1)
+        if (q.max(0) < lo2).any() or (q.min(0) > hi2).any(): continue
+        st = [[V[i] for i in I[t]]]
+        while st:
+            a, b, c = st.pop(); e = [np.linalg.norm(a[:3] - b[:3]), np.linalg.norm(b[:3] - c[:3]), np.linalg.norm(c[:3] - a[:3])]; k = int(np.argmax(e))
+            if e[k] > .0045:
+                if k == 1: a, b, c = b, c, a
+                elif k == 2: a, b, c = c, a, b
+                m = (a + b) / 2; st += [[a, m, c], [m, b, c]]; continue
+            d = [f(v) - .5 for v in (a, b, c)]; tr = (a, b, c); out_ = []
+            for i in range(3):
+                p, q_, dp, dq = tr[i], tr[(i + 1) % 3], d[i], d[(i + 1) % 3]
+                if dp >= 0: out_.append(p)
+                if dp * dq < 0: out_.append(p + (q_ - p) * (dp / (dp - dq)))
+            for z_ in fan(out_):
+                if good(z_):
+                    o = [v.copy() for v in z_]
+                    for v in o: v[:3] += v[3:6] / (np.linalg.norm(v[3:6]) + 1e-9) * off
+                    res.append(o)
+    return res
+cand = np.nonzero(kind == 0)[0]
+part['head'] = lampara(hd & used, cand); part['tail'] = lampara(tl & used, cand)
+print('partidos en el borde de las puertas', cutn, {k: len(v) for k, v in part.items()})
+
+# ---------- medidas del juego: suelo en 0, largo en X ----------
+L, sy, sz = CFG['L'], CFG['L'] * CFG['sy'], CFG['L'] * CFG['sz']
+sw = CFG['L'] * (1 + CFG['sy']) / 2; r = CFG['R'] * sw
+cy = CFG['axis'][0][1]
+ox = (P[:, 0].max() + P[:, 0].min()) / 2
+y0 = cy * sy - r  # el suelo, justo debajo de la llanta
+def game(v, wheel=False):
+    v = np.asarray(v, float).copy()
+    if wheel:
+        v[..., 0] = (v[..., 0] - CFG['axis'][0][0]) * sw; v[..., 1] = (v[..., 1] - cy) * sw; v[..., 2] = (v[..., 2] - zc) * sz
+    else:
+        v[..., 0] = (v[..., 0] - ox) * L; v[..., 1] = v[..., 1] * sy - y0; v[..., 2] *= sz
+        n = v[..., 3:6] / np.array([L, sy, sz]); v[..., 3:6] = n / (np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12)
+    return v
+wz = np.array([v[2] for t in part['wheel'] for v in t]); zc = (wz.min() + wz.max()) / 2
+darkuv = None
+ti = np.nonzero((kind == 0) & (cnt > 30) & (np.abs(FN[:, 1]) > .9) & (C3[:, 1] < -.12))[0]
+best = ti[np.argmin(tavg(lum)[ti])]; darkuv = U[I[best]].mean(0)
+meta = dict(who=WHO, L=L, W=float(np.ptp(P[np.abs(P[:, 1]) < .03][:, 2]) * sz), H=float((P[:, 1].max()) * sy - y0), dark=[float(q) for q in darkuv],
+            wheel=dict(r=float(r), pos=[[float((a[0] - ox) * L), float(r), float(s * zc * sz)] for a in CFG['axis'] for s in (1, -1)]), parts={})
+# bisagra: la punta de adelante de cada puerta, por fuera
+doors = []
+for k, s in (('doorR', 1), ('doorL', -1)):
+    q = game(np.array(part[k]).reshape(-1, 8)); f = q[(q[:, 0] > q[:, 0].max() - .03)]
+    doors.append(dict(side=s, hinge=[float(q[:, 0].max()), float(q[:, 1].min()), float(s * np.abs(f[:, 2]).max())], box=[q[:, :3].min(0).tolist(), q[:, :3].max(0).tolist()]))
+meta['doors'] = doors
+# cabina oscura detrás del hueco de cada puerta, y fondo de los pasos de rueda
+def put(quads):
+    for q in quads:
+        q = np.array(q, float); n = np.cross(q[1] - q[0], q[2] - q[0]); n /= np.linalg.norm(n) + 1e-12
+        v = [np.concatenate([p, n, darkuv]) for p in q]
+        for t in fan(v): GB.append(t)
+GB = []
+for s in (1, -1):
+    ring = []  # el contorno de la puerta sobre la piel: x, y y a qué z está la carrocería ahí
+    Q = game(np.array(part['doorR' if s > 0 else 'doorL']).reshape(-1, 8))[:, :3]
+    up, lo = CFG['door']; pts = up[:-2] + [lo[1]] + lo[2:] + [lo[0]]
+    pts = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+    dens = []
+    for i in range(len(pts)):
+        a, c = np.array(pts[i], float), np.array(pts[(i + 1) % len(pts)], float); n = max(1, int(np.linalg.norm(c - a) / 60))
+        dens += [a + (c - a) * j / n for j in range(n)]
+    for a in dens:
+        gx, gy = (px(a[0]) - ox) * L, py(a[1]) * sy - y0
+        d = np.hypot(Q[:, 0] - gx, Q[:, 1] - gy); near = d < d.min() + .02; sk = np.abs(Q[near, 2]); ring.append((gx, gy, sk.min()))
+    ins = .30
+    for i in range(len(ring)):
+        a, c = ring[i], ring[(i + 1) % len(ring)]
+        za, zb = max(.2, a[2] - ins), max(.2, c[2] - ins)
+        q = [(a[0], a[1], s * (a[2] - .004)), (c[0], c[1], s * (c[2] - .004)), (c[0], c[1], s * zb), (a[0], a[1], s * za)]
+        put([q[::-1] if s > 0 else q])
+    m = np.mean([(r_[0], r_[1], max(.2, r_[2] - ins)) for r_ in ring], 0)
+    for i in range(len(ring)):
+        a, c = ring[i], ring[(i + 1) % len(ring)]
+        q = [(m[0], m[1], s * m[2]), (c[0], c[1], s * max(.2, c[2] - ins)), (a[0], a[1], s * max(.2, a[2] - ins))]
+        q = q if s > 0 else q[::-1]
+        put([q])
+    for ax in CFG['axis']:  # tapa detrás de la rueda, donde estaba unida
+        gx, gy = (ax[0] - ox) * L, ax[1] * sy - y0; zt = (CFG['zs'] - .0015) * sz; R2 = CFG['tapa'] * L; lo_ = gy - CFG['bajo'] * L
+        c = [(gx + np.cos(k / 12 * 2 * np.pi) * R2, max(lo_, gy + np.sin(k / 12 * 2 * np.pi) * R2), s * zt) for k in range(12)]
+        put([[(gx, gy, s * zt), c[k], c[(k + 1) % 12]] if s > 0 else [(gx, gy, s * zt), c[(k + 1) % 12], c[k]] for k in range(12)])
+print('fondos oscuros', len(GB))
+arr = {k: game(np.array(v).reshape(-1, 8), k == 'wheel').astype(np.float32) for k, v in part.items()}
+arr['fondo'] = np.array(GB).reshape(-1, 8).astype(np.float32)
+for k, v in arr.items():
+    v.tofile(f'{OUT}/{WHO}-{k}.bin'); meta['parts'][k] = len(v) // 3
+json.dump(meta, open(f'{OUT}/{WHO}.json', 'w'), indent=1)
+print({k: meta[k] for k in ('L', 'W', 'H', 'wheel', 'doors')})

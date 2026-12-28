@@ -62,8 +62,8 @@ export function specDe(t, h, ruedas = null) {
     vira: Math.min(0.85, Math.atan(bat / (4.2 + Math.max(0, L - 4.4) * 0.35))), // lo que doblan las ruedas de adelante
   };
 }
-// el Ceibo Estero (carmodels.js y public/carros3d/m_ceibo_estero.json), para las pruebas en Node
-export const CEIBO = specDe({ L: 4.4, W: 1.86, H: 1.66, mass: 1.265, acc: 12, max: 42, grip: 9, ev: true }, { lat: 16.7, brakeK: 0.65 }, [[1.37, 0.795], [1.37, -0.795], [-1.33, 0.795], [-1.33, -0.795]]);
+// el Deepal S05 del personaje (carmodels.js y public/carros3d/m_deepal_s05.json), para las pruebas en Node
+export const PROPIO = specDe({ L: 4.62, W: 1.9, H: 1.6, mass: 1.265, acc: 12, max: 42, grip: 9, ev: true }, { lat: 16.7, brakeK: 0.65 }, [[1.4276, 0.8165], [1.4276, -0.8165], [-1.4484, 0.8165], [-1.4484, -0.8165]]);
 
 // En qué vía va el carro (elevated.js) y a qué altura queda. Pasada la punta de su vía toma la que empieza ahí mismo (la
 // rampa de Loja y la de José Julián Coronel): si siguiera con la que ya terminó, quedaría debajo de la siguiente.
@@ -83,7 +83,7 @@ export function elegirVia(elevated, v) {
 }
 
 export class FisicaCarro {
-  constructor(R, env, spec = CEIBO) {
+  constructor(R, env, spec = PROPIO) {
     this.R = R; this.env = env; this.s = spec;
     const w = (this.w = new R.World({ x: 0, y: -G, z: 0 }));
     w.integrationParameters.maxCcdSubsteps = 1;

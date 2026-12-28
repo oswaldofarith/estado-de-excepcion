@@ -3,30 +3,24 @@
  "cars": [
   {
    "id": "m_deepal_s05",
-   "file": "/mnt/project-files/carros3d/originales/deepal_s05.glb",
-   "L": 4.62,
-   "tris": 14000,
-   "title": "Deepal S05 (hecho para el juego a partir de fotos)",
-   "author": "Estado de Excepción",
-   "license": "propio",
-   "url": "",
-   "noAutoLights": true,
-   "keepLogos": true,
-   "noAutoPaint": true,
-   "simpErr": 0.006
-  },
-  {
-   "id": "m_ceibo_chongon",
-   "file": "(no se convierte: lo arma pipeline/ceibo-chongon.mjs)",
-   "title": "Ceibo Chongón (diseño propio del juego; la marca y el modelo son inventados)",
+   "file": "(no se convierte: lo arma pipeline/carros-tripo)",
+   "title": "Deepal S05 (hecho para el juego a partir de un modelo generado con IA)",
    "author": "Estado de Excepción",
    "license": "propio",
    "url": ""
   },
   {
-   "id": "m_ceibo_estero",
-   "file": "(no se convierte: lo arma pipeline/ceibo-estero.mjs)",
-   "title": "Ceibo Estero (diseño propio del juego; la marca y el modelo son inventados)",
+   "id": "m_chevrolet_tahoe",
+   "file": "(no se convierte: lo arma pipeline/carros-tripo)",
+   "title": "Chevrolet Tahoe (hecho para el juego a partir de un modelo generado con IA)",
+   "author": "Estado de Excepción",
+   "license": "propio",
+   "url": ""
+  },
+  {
+   "id": "m_ceibo_chongon",
+   "file": "(no se convierte: lo arma pipeline/ceibo-chongon.mjs)",
+   "title": "Ceibo Chongón (diseño propio del juego; la marca y el modelo son inventados)",
    "author": "Estado de Excepción",
    "license": "propio",
    "url": ""

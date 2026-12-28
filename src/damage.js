@@ -98,6 +98,31 @@ export function beamOneSide(beam, W, side) {
   beam.position.z = side * Math.max(0, W / 2 - 0.35);
 }
 
+// Los modelos con textura (car3d.js) tienen los vértices repetidos en las costuras de la imagen: recalcular las normales
+// de una deja una raya en cada costura. Donde no hay golpe vuelve la normal de siempre, y en la abolladura los vértices
+// que están en el mismo punto y miraban al mismo lado comparten la suya.
+function seamNormals(ud) {
+  const g = ud.dentGeo, P = g.attributes.position.array, N = g.attributes.normal.array, O = ud.orig, N0 = ud.origGeo.attributes.normal.array;
+  const same = new Map();
+  for (let i = 0; i < P.length; i += 3) {
+    if (P[i] === O[i] && P[i + 1] === O[i + 1] && P[i + 2] === O[i + 2]) { N[i] = N0[i]; N[i + 1] = N0[i + 1]; N[i + 2] = N0[i + 2]; continue; }
+    const k = `${O[i].toFixed(4)},${O[i + 1].toFixed(4)},${O[i + 2].toFixed(4)}`;
+    const l = same.get(k);
+    if (l) l.push(i); else same.set(k, [i]);
+  }
+  for (const l of same.values()) {
+    if (l.length < 2) continue;
+    const S = l.map((a) => {
+      let x = 0, y = 0, z = 0;
+      for (const b of l) if (N0[a] * N0[b] + N0[a + 1] * N0[b + 1] + N0[a + 2] * N0[b + 2] > 0.75) { x += N[b]; y += N[b + 1]; z += N[b + 2]; }
+      const d = Math.hypot(x, y, z) || 1;
+      return [x / d, y / d, z / d];
+    });
+    l.forEach((a, q) => { N[a] = S[q][0]; N[a + 1] = S[q][1]; N[a + 2] = S[q][2]; });
+  }
+  g.attributes.normal.needsUpdate = true;
+}
+
 export class Damage {
   constructor(scene, lowSpec = false) {
     this.lowSpec = lowSpec;
@@ -231,6 +256,7 @@ export class Damage {
     g.attributes.position.needsUpdate = true;
     if (C) g.attributes.color.needsUpdate = true;
     g.computeVertexNormals();
+    if (g.attributes.uv) seamNormals(ud);
     g.computeBoundingSphere();
     // los faros, las luces de atrás y sus tapas rotas se hunden junto con la carrocería
     this.followDent(v, body);

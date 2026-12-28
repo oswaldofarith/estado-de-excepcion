@@ -3,6 +3,8 @@
 // juntas y guardafangos cortados exactos, ruedas, espejos, barras, interior sencillo y puertas de adelante aparte
 // (se abren al subir y bajar). Escribe public/carros3d/m_ceibo_estero.json en el formato de src/car3d.js.
 //
+// Ya no sale en el juego: el carro del personaje es el Deepal S05 (pipeline/carros-tripo). Queda por si vuelve.
+//
 //   TOOLS=/tmp/tools/node_modules node pipeline/ceibo-estero.mjs      (meshoptimizer no es dependencia del juego)
 //   TOOLS=… node pipeline/ceibo-vista.mjs public/carros3d/m_ceibo_estero.json /tmp/ceibo.png   vistas de control
 //
