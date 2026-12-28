@@ -1,7 +1,7 @@
 // Prueba en Chromium sin pantalla del Hyundai Sonata con textura (pipeline/carros-tripo): las mismas vistas de sus hojas de
 // referencia, de día y de noche, en otros colores, con las puertas abiertas, chocado, quemado y arreglado, de lejos, y
 // subirse, manejarlo, chocarlo y bajarse; en computadora y teléfono, con lo que pesa en pantalla.
-// Uso (con el juego servido en http://localhost:4173/): PARTE=<pc-dia|pc-noche|tel-dia|tel-noche|manejar-pc|manejar-tel|panel> node pipeline/shots-sonata.mjs capturas
+// Uso (con el juego servido en http://localhost:4173/): PARTE=<pc-dia|pc-noche|tel-dia|tel-noche|manejar-pc|manejar-tel|llantas-pc|llantas-tel|panel> node pipeline/shots-sonata.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -142,6 +142,33 @@ const HELPERS = () => {
     return H.openFrac(v);
   };
   H.tris = (v) => { let n = 0; v.mesh.traverse((o) => { if (o.isMesh && o.geometry) { const g2 = o.geometry; n += (g2.index ? g2.index.count : g2.attributes.position.count) / 3; } }); return Math.round(n); };
+  // cuánto se hunde (+) o flota (−) en la calle dibujada, en metros: el punto más bajo de cada esquina del carro (la llanta)
+  // contra la altura de la calle justo ahí
+  H.hunde = (v) => {
+    v.mesh.updateMatrixWorld(true);
+    const p = new g.THREE.Vector3(), c = [null, null, null, null], fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+    v.mesh.userData.body.traverse((o) => {
+      if (!o.isMesh || !o.visible || o === v.mesh.userData.beam || !o.geometry.attributes.position) return;
+      if (o.material && o.material.transparent && o.material.opacity < 0.9) return;
+      const a = o.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) {
+        p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
+        const dx = p.x - v.pos.x, dz = p.z - v.pos.z, k = (dx * fx + dz * fz > 0 ? 0 : 2) + (-dx * fz + dz * fx > 0 ? 0 : 1);
+        if (!c[k] || p.y < c[k][1]) c[k] = [p.x, p.y, p.z];
+      }
+    });
+    const e = c.map((q) => (q ? +(g.suelo.groundY(q[0], q[2], q[1]) - q[1]).toFixed(3) : null));
+    const s = (v.mesh.userData.sombras || [])[0];
+    return { nivel: H.level(v), esquinas: e, peor: Math.max(...e.map((n) => Math.abs(n))), antes: +(g.suelo.groundY(v.pos.x, v.pos.z, v.y) - v.y).toFixed(3), sombra: s ? +(v.mesh.position.y + s.position.y - g.suelo.groundY(v.pos.x, v.pos.z, v.mesh.position.y)).toFixed(3) : null };
+  };
+  // como estaba antes, sobre el terreno: para comparar en la misma captura
+  H.comoAntes = (v, f) => {
+    const y = v.mesh.position.y, l = v.mesh.userData.sombras || [], ys = l.map((o) => o.position.y);
+    v.mesh.position.y = v.y; for (const o of l) o.position.y = 0.16;
+    const r = f();
+    v.mesh.position.y = y; l.forEach((o, i) => { o.position.y = ys[i]; });
+    return r;
+  };
   window.__H = H;
 };
 // tres vistas en perspectiva para mirar el conjunto: [adelante, al costado, altura, a dónde mira, campo]
@@ -204,6 +231,52 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   await ctx.close();
 }
 
+// ---------- las llantas sobre la calle: el Sonata, el Haval H6 y el ORA 5 en el mismo sitio ----------
+// adelante, al costado, altura, a dónde mira, campo, hacia adelante: la llanta de adelante, la de atrás y el costado, a ras de calle
+const LLANTAS = [[1.9, 3.4, 0.55, 0.3, 26, 1.45], [-1.8, 3.4, 0.55, 0.3, 26, -1.4], [0, 8.2, 0.7, 0.6, 36, 0]];
+for (const size of ['pc', 'tel']) {
+  if (!want('llantas-' + size)) continue;
+  const { ctx, page, errors } = await open(size, 'hora=11');
+  await page.evaluate(HELPERS);
+  for (const id of [ID, 'm_haval_h6', 'm_great_wall_ora_5']) {
+    const n = id.slice(2), r = await page.evaluate(async ([id, V]) => {
+      const g = window.__gye, H = window.__H, v = H.place(id, null), p = g.player, x = p.pos.x, z = p.pos.z, o = {};
+      o.det = await H.waitLevel(v, 0, 90000);
+      for (let i = 0; i < 150 && !v.apoyo.en; i++) await H.sleep(200);
+      o.quieto = H.hunde(v);
+      o.foto = H.sheet(v, V, 3, 900, 560, false);
+      o.fotoAntes = H.comoAntes(v, () => H.sheet(v, V, 3, 900, 560, false));
+      // andando como los del tráfico, 12 m por la misma calle
+      const c = Math.cos(v.heading), s = Math.sin(v.heading);
+      v.driver = 'ai'; o.peorAndando = 0;
+      for (let i = 0; i < 120; i++) { v.pos.x -= c * 0.1; v.pos.z -= s * 0.1; v.sync(); if (i % 10 === 9) o.peorAndando = Math.max(o.peorAndando, H.hunde(v).peor); }
+      for (let i = 0; i < 120; i++) { v.pos.x += c * 0.1; v.pos.z += s * 0.1; v.sync(); }
+      v.driver = null; v.sync();
+      // los livianos de lejos
+      for (const [k, d, nv] of [['media', 50, 1], ['lejos', 100, 2]]) { p.pos.x = v.pos.x + d; p.pos.z = v.pos.z; await H.waitLevel(v, nv, 30000); o[k] = H.hunde(v); if (k === 'lejos') o.fotoLejos = H.sheet(v, V, 3, 900, 560, false); }
+      p.pos.x = x; p.pos.z = z;
+      return o;
+    }, [id, LLANTAS]);
+    save(`llantas-${size}-${n}.jpg`, r.foto); save(`llantas-${size}-${n}-antes.jpg`, r.fotoAntes); save(`llantas-${size}-${n}-lejos.jpg`, r.fotoLejos);
+    delete r.foto; delete r.fotoAntes; delete r.fotoLejos;
+    check(`${size}: ${n} estacionado pisa la calle`, r.det && r.quieto.nivel === 0 && r.quieto.peor < 0.025, JSON.stringify(r.quieto));
+    check(`${size}: ${n} andando en el tráfico pisa la calle`, r.peorAndando < 0.045, String(r.peorAndando));
+    check(`${size}: ${n} de lejos pisa la calle`, r.media.peor < 0.05 && r.lejos.peor < 0.05, JSON.stringify([r.media, r.lejos]));
+    check(`${size}: ${n}, la sombra a ras de la calle`, r.quieto.sombra > 0.02 && r.quieto.sombra < 0.08, String(r.quieto.sombra));
+  }
+  // los que ya andan y están parqueados por ahí, de cualquier tipo
+  const todos = await page.evaluate(async () => {
+    const g = window.__gye, H = window.__H, p = g.player.pos, l = [];
+    await H.sleep(4000);
+    for (const v of g.traffic.vehicles) if (!v.el && v.driver !== 'player' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 90) { const h = H.hunde(v); l.push([v.type, v.driver || 'quieto', h.nivel, h.peor, h.antes]); }
+    return l.sort((a, b) => b[3] - a[3]);
+  });
+  const carros = todos.filter((q) => q[0].startsWith('m_')), mal = carros.filter((q) => q[3] > 0.07);
+  check(`${size}: los demás carros de la calle también (${carros.length})`, mal.length <= carros.length * 0.1, JSON.stringify(todos.slice(0, 30)));
+  check(`${size} llantas: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
 // ---------- subirse, manejarlo, chocarlo y bajarse ----------
 for (const size of ['pc', 'tel']) {
   if (!want('manejar-' + size)) continue;
@@ -245,6 +318,8 @@ for (const size of ['pc', 'tel']) {
   const va = await page.evaluate(() => { const v = window.__car, w = v.mesh.userData.body.userData.wheels; return { x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), w: w.map((q) => q.quaternion.toArray()), lv: window.__H.level(v), pos: w.map((q) => q.position.toArray().map((n) => +n.toFixed(2))) }; });
   await shot(page, `${size}-manejando.png`);
   await page.keyboard.up('d'); await page.keyboard.up('w');
+  const hm = await page.evaluate(() => window.__H.hunde(window.__car));
+  check(`${size}: manejándolo, las llantas pisan la calle`, hm.peor < 0.06, JSON.stringify(hm));
   save(`sonata-${size}-andando.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[6.4, -4.4, 1.9, 0.8, 34], [-6.6, -3.6, 2.2, 0.85, 34]], 2, 900, 560, false)));
   const giro = antes.w.map((q0, i) => Math.max(...[...pasos, va.w].map((w) => +(1 - Math.abs(w[i].reduce((s, n, k) => s + n * q0[k], 0))).toFixed(3))));
   check(`${size}: anda, dobla y le giran las ruedas`, Math.hypot(va.x - antes.x, va.z - antes.z) > 2 && va.lv === 0 && giro.filter((n) => n > 0.0005).length >= 3, JSON.stringify({ d: +Math.hypot(va.x - antes.x, va.z - antes.z).toFixed(1), dh: +(va.h - antes.h).toFixed(2), vel: va.vel, giro, pos: va.pos }));

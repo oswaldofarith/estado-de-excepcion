@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-dia, pc-noche, tel-dia, tel-noche, manejar-pc, manejar-tel, panel, admin, manejo, manejo-main]
+        parte: [pc-dia, pc-noche, tel-dia, tel-noche, manejar-pc, manejar-tel, llantas-pc, llantas-tel, panel, admin, manejo, manejo-main]
     steps:
       - uses: actions/checkout@v4
         with:

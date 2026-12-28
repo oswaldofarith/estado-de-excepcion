@@ -12,6 +12,7 @@
 // Si te llevas un carro, su puesto queda vacío hasta que te alejas bastante; entonces vuelve a llenarse.
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
+import { groundY, pisoListo } from './suelo.js';
 import { CAR_TYPES } from './actors.js';
 import { parkedTypes, parkedBodyGeo } from './carmodels.js';
 import { matCar } from './carpaint.js';
@@ -206,7 +207,12 @@ export class Parked {
     for (const s of slotsNear(x, z, r, [], true)) if (s.type && s.type.startsWith(pre)) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; best = s; } }
     return best && { x: best.x, z: best.z, a: best.a, st: best.st, live: best.live, owned: best.owned, blk: best.blk, type: this.typeOf(best) };
   }
-  ground(s) { if (s.y === null) s.y = heightAt(s.x, s.z); return s.y; }
+  // sobre la calle dibujada, apenas se sabe dónde está (suelo.js); mientras tanto, el terreno
+  ground(s) {
+    if (s.y === null) s.y = heightAt(s.x, s.z);
+    if (!s.piso && pisoListo(s.x, s.z)) { const h = s.y; s.y = Math.max(h, groundY(s.x, s.z)); s.piso = true; s.sube = s.y - h; }
+    return s.y;
+  }
   // ¿el puesto quedó dentro de un edificio o en el agua? (se revisa una vez, cuando ya está cargado ese pedazo)
   solid(s) {
     if (s.blk === undefined) {
@@ -336,7 +342,7 @@ export class Parked {
       if (pool) {
         _m.compose(_p.set(s.x, y, s.z), _q, _s.set(1, 1, 1));
         pool.push(_m);
-        _m.compose(_p.set(sx, y + 0.16, sz), _q, _s.set(PL * 1.04, 1, t.W * 1.08));
+        _m.compose(_p.set(sx, y + Math.max(0.05, 0.16 - (s.sube || 0)), sz), _q, _s.set(PL * 1.04, 1, t.W * 1.08));
         this.shadows.push(_m);
         mid++; st.mid++;
       } else {

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Vehicle, randomCarType, matActor } from './actors.js';
 import { graph, randomEdgeAround, edgesNear } from './graph.js';
 import { heightAt } from './terrain.js';
-import { groundY, pisoGente, tickSueloGente } from './suelo.js';
+import { groundY, pisoGente, pisoListo, tickSueloGente } from './suelo.js';
 import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk, kindWeights } from './crowd.js';
 import { adminPrefs } from './adminprefs.js';
@@ -537,6 +537,7 @@ export class Traffic {
       } else if (v.driver === null) {
         if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
+        else if (v.apoyo && !v.apoyo.en && !v.el && pisoListo(v.pos.x, v.pos.z)) v.sync(); // ya se sabe qué calle hay debajo: se apoya en ella
       }
       // las puertas que se abren al subir o bajar, también en un carro quieto (que no pasa por sync)
       if (v.doorSwing && v.mesh) animDoors(v, v.mesh.userData.body);

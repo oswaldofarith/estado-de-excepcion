@@ -9,7 +9,7 @@
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { spinWheels, animDoors } from './car3d.js';
-import { handling } from './actors.js';
+import { handling, bajaSombra } from './actors.js';
 import { prefs } from './options.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
 
@@ -213,6 +213,7 @@ export class Manejo {
     // el grupo solo gira hacia donde va (de él cuelgan la sombra y el cuerpo de atrás); la carrocería, además, se ladea
     m.position.set(f.pos.x, f.pos.y, f.pos.z);
     m.rotation.set(0, -v.heading, 0);
+    bajaSombra(m, 1); // las llantas van sobre la calle dibujada: la sombra, a ras de ella
     let q = por({ x: 0, y: Math.sin(v.heading / 2), z: 0, w: Math.cos(v.heading / 2) }, f.q);
     if (f.s.moto) { // la moto se acuesta hacia adentro de la curva
       this.lean += (Math.max(-0.6, Math.min(0.6, Math.atan((v.yawRate * v.speed) / 9.81) * 0.8)) - this.lean) * 0.2;
