@@ -39,13 +39,24 @@ jobs:
           exit $r
   capturas:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [baja1, baja2, arriba, pantalla, antes]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - name: La versión publicada (antes)
+        if: matrix.parte == 'antes'
+        run: |
+          cp pipeline/shots-subir.mjs /tmp/shots-subir.mjs
+          git fetch -q --depth 1 origin 050cf705bc1af1d1b6a30a2e522d0686a9617223
+          git checkout -q -f FETCH_HEAD
+          cp /tmp/shots-subir.mjs pipeline/shots-subir.mjs
       - run: npm ci
       - run: npm run build
       - name: Chromium para las capturas
@@ -54,23 +65,28 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          node pipeline/shots-subir.mjs capturas/despues
-      - name: La versión publicada (antes)
+          case ${{ matrix.parte }} in
+            baja1) export SOLO=propio-derecha,propio-puerta,kia-simple ;;
+            baja2) export SOLO=hilux,bus,camion,moto,robado,tapado ;;
+            arriba) export SOLO=arriba-propio,arriba-taxi,arriba-bus,arriba-moto ;;
+            pantalla) export SOLO=pantalla ;;
+          esac
+          node pipeline/shots-subir.mjs capturas ${{ matrix.parte == 'antes' && 'antes' || '' }} || ${{ matrix.parte == 'antes' && 'true' || 'false' }}
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          [ -d dist ] || exit 0
-          git fetch -q --depth 1 origin main
-          cp pipeline/shots-subir.mjs /tmp/shots-subir.mjs
-          git checkout -q -f FETCH_HEAD
-          npm run build
-          cp /tmp/shots-subir.mjs pipeline/shots-antes.mjs
-          npx vite preview --port 4174 --strictPort &
-          sleep 3
-          BASE=http://localhost:4174/ node pipeline/shots-antes.mjs capturas/antes antes || true
+        with:
+          name: ${{ matrix.parte }}
+          path: capturas
+  guardar:
+    needs: capturas
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: capturas
       - name: Guardar capturas en la rama capturas-subir
-        if: always()
         run: |
-          [ -d capturas ] || exit 0
           cd capturas
           git init -q -b capturas-subir
           git config user.name "github-actions[bot]"

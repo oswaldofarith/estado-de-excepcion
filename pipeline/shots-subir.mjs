@@ -127,6 +127,7 @@ const HELPERS = () => {
 // ---------- hojas por vehículo ----------
 const solo = process.env.SOLO ? process.env.SOLO.split(',') : null;
 for (const low of [true, false]) {
+  if (solo && !solo.some((k) => k !== 'pantalla' && k.startsWith('arriba') === !low)) continue;
   const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
   await page.evaluate((b) => window.__gye.setView(b), low);
   await page.waitForTimeout(9000);
@@ -164,7 +165,7 @@ for (const low of [true, false]) {
   await ctx.close();
 }
 // ---------- la pantalla del juego ----------
-if (!antes && !solo) for (const size of ['pc', 'tel']) for (const low of [false, true]) {
+if (!antes && (!solo || solo.includes('pantalla'))) for (const size of ['pc', 'tel']) for (const low of [false, true]) {
   const tag = `${size}-${low ? 'baja' : 'arriba'}`;
   const { ctx, page, errors } = await open(size, 'en=seminario&hora=11');
   await page.evaluate((b) => window.__gye.setView(b), low);
