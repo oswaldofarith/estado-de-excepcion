@@ -126,12 +126,12 @@ const vaciaM = () => ({ on: false, w: 0, P: V(), q: Qn(), a: 0, b: 0, m: 0, l: 0
 export const nuevoGesto = () => ({ id: null, w: 0, t: 0, lado: 1, libre: [true, true], semilla: Math.random() * 10, manos: [vaciaM(), vaciaM()], dx: 0, dy: 0, pie: 0 });
 const ENTRA = { pasadores: 1.0, zapatos: 0.6, brazos: 0.6, cubre: 0.38, beso: 0.45 };
 // lo que manda la escena: qué gesto (o null) hace ahora. Entra y sale suave; si cambia de uno a otro, primero baja el que tenía
-export function avanza(g, id, dt, sube = 1) {
+export function avanza(g, id, dt, sube = 1, baja = 1) {
   const quiere = id && esPose(id) ? id : null;
   if (g.id !== quiere && g.w <= 0) { g.id = quiere; g.t = 0; }
   const dur = ENTRA[g.id] || 0.5;
   if (g.id && g.id === quiere) { g.w = Math.min(1, g.w + (dt * sube) / dur); g.t += dt; }
-  else if (g.id) { g.w = Math.max(0, g.w - dt / (dur * 0.85)); if (g.w <= 0) { g.id = quiere; g.t = 0; } }
+  else if (g.id) { g.w = Math.max(0, g.w - (dt * baja) / (dur * 0.85)); if (g.w <= 0) { g.id = quiere; g.t = 0; } }
   return g.w > 0;
 }
 const suave = (g) => ss(0, 1, g.w);

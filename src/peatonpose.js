@@ -155,7 +155,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
     mul(R, p * 4, q, j * 4, R, j * 4); rot(R, p * 4, O[j * 3], O[j * 3 + 1], O[j * 3 + 2], _v, 0);
     T[j * 3] = T[p * 3] + _v[0]; T[j * 3 + 1] = T[p * 3 + 1] + _v[1]; T[j * 3 + 2] = T[p * 3 + 2] + _v[2];
   }
-  if (ge) brazos(R, T, ge, d.gesto);
+  if (ge) brazos(R, T, ge, d.gesto); else if (E.g) E.g.manos[0].on = E.g.manos[1].on = false;
   let bajo = Infinity;
   for (const lado of LADOS) for (const v of d.suela) { rot(R, lado.pie * 4, v[0], v[1], v[2] * lado.s, _v, 0); bajo = Math.min(bajo, T[lado.pie * 3 + 1] + _v[1]); }
   if (echado > 0 || pelea > 0 || (!ge && T[B.head * 3 + 1] < 0.5)) {
