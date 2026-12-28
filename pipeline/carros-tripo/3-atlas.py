@@ -1,14 +1,16 @@
-# 3) (solo el H6) Dibujo nuevo para la malla ya aligerada: parte cada pieza en retazos según hacia dónde mira, los acomoda en
-# una sola imagen y copia el color, la máscara y el brillo desde el modelo original (h6-tex.npz de 1-partes.py). Necesita scipy.
+# 3) (el H6 y el Sonata) Dibujo nuevo para la malla ya aligerada: parte cada pieza en retazos según hacia dónde mira, los acomoda en
+# una sola imagen y copia el color, la máscara y el brillo desde el modelo original (<quién>-tex.npz de 1-partes.py). Necesita scipy.
 # Uso: python3 -I 3-atlas.py carpeta-de-1-partes carpeta-liviana carpeta-de-salida [tamaño]
-import sys, os, json, shutil
+import sys, os, json, shutil, glob
 import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 SRC, LIV, OUT = sys.argv[1:4]; TEX = int(sys.argv[4]) if len(sys.argv) > 4 else 1536; SS = 2; PAD = 3
 os.makedirs(OUT, exist_ok=True)
-lee = lambda d, k: np.fromfile(f'{d}/h6-{k}.bin', np.float32).reshape(-1, 3, 8).astype(float)
-PZ = {k: lee(LIV, k) for k in ('body', 'doorL', 'doorR', 'wheel')}; PZ['parrilla'] = lee(SRC, 'parrilla')
+WHO = os.path.basename(glob.glob(f'{SRC}/*-tex.npz')[0])[:-8]; PARR = os.path.exists(f'{SRC}/{WHO}-parrilla.bin')
+lee = lambda d, k: np.fromfile(f'{d}/{WHO}-{k}.bin', np.float32).reshape(-1, 3, 8).astype(float)
+PZ = {k: lee(LIV, k) for k in ('body', 'doorL', 'doorR', 'wheel')}
+if PARR: PZ['parrilla'] = lee(SRC, 'parrilla')
 AX = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float)
 PR = [(2, 1), (2, 1), (0, 2), (0, 2), (0, 1), (0, 1)]  # ejes de la imagen de cada dirección
 
@@ -58,7 +60,7 @@ def bari(u, v, t, x, y, ar):
     w0 = ((u[t, 1] - x) * (v[t, 2] - y) - (v[t, 1] - y) * (u[t, 2] - x)) / ar[t]; w1 = ((u[t, 2] - x) * (v[t, 0] - y) - (v[t, 2] - y) * (u[t, 0] - x)) / ar[t]
     return np.stack([w0, w1, 1 - w0 - w1], 1)
 
-meta = json.load(open(f'{SRC}/h6.json')); RU = meta['wheel']['pos']; RR = meta['wheel']['r']
+meta = json.load(open(f'{SRC}/{WHO}.json')); RU = meta['wheel']['pos']; RR = meta['wheel']['r']
 CH = []  # (pieza, triángulos, dirección, tamaño relativo)
 for pz, T in PZ.items():
     if pz == 'parrilla': CH.append((pz, np.arange(len(T)), 0, 1.5)); continue
@@ -96,14 +98,13 @@ for _ in range(13):
     else: hi = k
 K = lo; print('puntos por metro', round(K))
 
-D = np.load(f'{SRC}/h6-tex.npz'); N = TEX * SS; BUF = np.zeros((N, N, 5), np.float32); LL = np.zeros((N, N), bool)
+D = np.load(f'{SRC}/{WHO}-tex.npz'); N = TEX * SS; BUF = np.zeros((N, N, 5), np.float32); LL = np.zeros((N, N), bool)
 W6 = np.r_[np.ones(3), np.full(3, .02)]; PEND = {'body': [], 'wheel': []}
-LOGO = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'h6-logos.png'))).astype(float)
+LOGO = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'{WHO}-logos.png'))).astype(float)
 def pega(a, u, v):  # lee el logo con suavizado; u hacia la derecha, v hacia abajo, de 0 a 1
     h, w = a.shape; x = np.clip(u * w - .5, 0, w - 1.001); y = np.clip(v * h - .5, 0, h - 1.001); i, j = y.astype(int), x.astype(int); f, g = y - i, x - j
     return (a[i, j] * (1 - g) + a[i, j + 1] * g) * (1 - f) + (a[i + 1, j] * (1 - g) + a[i + 1, j + 1] * g) * f
 aLin = lambda a: np.power(np.clip(a, 0, 255) / 255, 2.2)
-q = PZ['parrilla'][..., :3].reshape(-1, 3); cq = np.array([q[:, 1], q[:, 2]]).T
 G = D['body']; m = (G[:, 0] > 2.05) & (G[:, 1] > .68) & (G[:, 1] < 1.02) & (np.abs(G[:, 2]) < .58); CE = .0028
 gi = ((G[m, 1] - .67) / CE).astype(int); gj = ((G[m, 2] + .6) / CE).astype(int); o = np.argsort(G[m, 0]); FR = np.zeros((140, 440, 5), np.float32); FR[..., :3] = .004; FR[gi[o], gj[o]] = D['bodyc'][m][o]
 for i, (pz, mm, l, s) in enumerate(CH):
@@ -115,7 +116,7 @@ for i, (pz, mm, l, s) in enumerate(CH):
     if pz == 'parrilla':
         c = FR[((p[:, 1] - .67) / CE).astype(int).clip(0, 139), ((p[:, 2] + .6) / CE).astype(int).clip(0, 439)]; c[:, 3] = 0
         u, v = (.172 - p[:, 2]) / .344, (.962 - p[:, 1]) / .098; k = (u > 0) & (u < 1) & (v > 0) & (v < 1); L = aLin(pega(LOGO[:24, :106], u[k], v[k])); c[k, :3] = L[:, None]; c[k, 4] = .5; BUF[yy, xx] = c
-    else: PEND['wheel' if pz == 'wheel' else 'body'].append((yy, xx, p, np.full(len(p), pz == 'body' and l == 1)))
+    else: PEND['wheel' if pz == 'wheel' else 'body'].append((yy, xx, p, np.full(len(p), l if pz != 'wheel' else 9)))
     LL[yy, xx] = True
 for w, Q in PEND.items():
     yy, xx, p, atras = (np.concatenate([q[i] for q in Q]) for i in range(4)); arb = cKDTree(D[w] * W6, balanced_tree=False)
@@ -125,7 +126,7 @@ for w, Q in PEND.items():
                 dx, dy = p[:, 0] - xr, p[:, 1] - RR; ra = np.hypot(dx, dy) + 1e-6; ha = (p[:, 3] * dx + p[:, 4] * dy) / ra
                 k = (c[:, 3] > .12) & (np.abs(p[:, 2]) < .97) & ((ra < RR * 1.17) | (ra < RR * 1.32) & (np.abs(p[:, 2]) < .90) | (ra < RR * 1.6) & (np.abs(p[:, 2]) < .87) & (ha < 0)); c[k] = [.008, .008, .009, 0, .05]
             for (z0, z1, y1, y0), R_ in (((-.370, .362, 1.103, 1.043), (24, 44, 238)), ((-.606, -.522, .862, .826), (44, 57, 27))):
-                u, v = (p[:, 2] - z0) / (z1 - z0), (y1 - p[:, 1]) / (y1 - y0); o = .03 / (z1 - z0); k = atras & (u > -o) & (u < 1 + o) & (v > -.25) & (v < 1.25) & (p[:, 0] < -2.0)
+                u, v = (p[:, 2] - z0) / (z1 - z0), (y1 - p[:, 1]) / (y1 - y0); o = .03 / (z1 - z0); k = (atras == 1) & (u > -o) & (u < 1 + o) & (v > -.25) & (v < 1.25) & (p[:, 0] < -2.0)
                 if not k.any(): continue
                 li = c[k & (c[:, 3] > .95)]; c[k] = np.median(li, 0) if len(li) else c[k]; al = pega(LOGO[R_[0]:R_[1], :R_[2]], u[k], v[k]) * ((u[k] > 0) & (u[k] < 1) & (v[k] > 0) & (v[k] < 1)) / 255
                 al = al[:, None]; c[k] = c[k] * (1 - al) + np.array([.60, .61, .62, 0, .6]) * al
@@ -143,9 +144,10 @@ def achica(a, w, k):
     A[~ok] = 0; return A
 c1 = np.clip(np.power(np.clip(achica(BUF[..., :3], LL, SS), 0, 1), 1 / 2.2) * 255 + .5, 0, 255).astype(np.uint8)
 m1 = achica(np.concatenate([BUF[..., 3:], np.zeros_like(BUF[..., :1])], -1), LL, SS * 2) * 255; m1 = (np.round(np.clip(m1, 0, 255) / 17) * 17).astype(np.uint8)
-Image.fromarray(c1).save(f'{OUT}/h6.png'); Image.fromarray(m1).save(f'{OUT}/h6-m.png')
-Image.fromarray(c1).save(f'{OUT}/h6.webp', quality=84, method=6); Image.fromarray(m1).save(f'{OUT}/h6-m.webp', lossless=True, quality=100, method=6)
-PZ['body'] = np.concatenate([PZ['body'], PZ.pop('parrilla')]); f = lee(SRC, 'fondo'); f[..., 6:8] = 7 / TEX
-for k, v in list(PZ.items()) + [('fondo', f)]: v.reshape(-1, 8).astype(np.float32).tofile(f'{OUT}/h6-{k}.bin')
-for k in ('head', 'tail'): shutil.copy(f'{LIV}/h6-{k}.bin', OUT)
-shutil.copy(f'{SRC}/h6.json', OUT); print({k: os.path.getsize(f'{OUT}/{k}') // 1024 for k in ('h6.webp', 'h6-m.webp')}, 'KB')
+Image.fromarray(c1).save(f'{OUT}/{WHO}.png'); Image.fromarray(m1).save(f'{OUT}/{WHO}-m.png')
+Image.fromarray(c1).save(f'{OUT}/{WHO}.webp', quality=84, method=6); Image.fromarray(m1).save(f'{OUT}/{WHO}-m.webp', lossless=True, quality=100, method=6)
+if PARR: PZ['body'] = np.concatenate([PZ['body'], PZ.pop('parrilla')])
+f = lee(SRC, 'fondo'); f[..., 6:8] = 7 / TEX
+for k, v in list(PZ.items()) + [('fondo', f)]: v.reshape(-1, 8).astype(np.float32).tofile(f'{OUT}/{WHO}-{k}.bin')
+for k in ('head', 'tail'): shutil.copy(f'{LIV}/{WHO}-{k}.bin', OUT)
+shutil.copy(f'{SRC}/{WHO}.json', OUT); print({k: os.path.getsize(f'{OUT}/{k}') // 1024 for k in (f'{WHO}.webp', f'{WHO}-m.webp')}, 'KB')
