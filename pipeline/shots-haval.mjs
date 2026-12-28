@@ -16,6 +16,7 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; const line = `${ok ?
 const sizes = {
   pc: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+  medio: { viewport: { width: 800, height: 500 }, deviceScaleFactor: 1 }, // manejar en computadora: más chica, que sin tarjeta gráfica va a menos de un cuadro por segundo
   mini: { viewport: { width: 320, height: 200 }, deviceScaleFactor: 1 },
 };
 async function open(size, q) {
@@ -148,7 +149,7 @@ const VIEWS = [[6.2, 4.2, 1.8, 0.8, 30], [0, 9.0, 1.3, 0.85, 30], [-6.4, 4.2, 1.
 const DOORS = [[6.4, 4.6, 2.2, 0.85, 32], [3.4, -5.2, 1.7, 0.85, 36], [-1.2, -3.6, 1.5, 0.9, 52], [0.2, -10, 1.6, 0.9, 32]];
 const CRASH = [[6.2, 4.2, 1.8, 0.8, 30], [-6.4, 4.2, 1.9, 0.85, 30], [-6.4, -4.2, 1.9, 0.85, 30]];
 // las vistas de sus hojas: las ortogonales se toman de muy lejos con campo cerrado, para que casi no haya perspectiva
-const HOJAS = { frente: [60, 0, 0.88, 0.88, 2.35], atras: [-60, 0, 0.88, 0.88, 2.35], izquierda: [0, -60, 0.88, 0.88, 3.15], derecha: [0, 60, 0.88, 0.88, 3.15], arriba: [-0.01, 0, 60, 0.8, 3.15], frente34: [8.2, -5.6, 2.3, 0.82, 27], atras34: [-8.2, -5.6, 2.3, 0.82, 27] };
+const HOJAS = { frente: [60, 0, 0.88, 0.88, 2.0], atras: [-60, 0, 0.88, 0.88, 2.0], izquierda: [0, -60, 0.88, 0.88, 3.15], derecha: [0, 60, 0.88, 0.88, 3.15], arriba: [0, 0.02, 61, 0.8, 3.15], frente34: [8.2, -5.6, 2.3, 0.82, 21], atras34: [-8.2, -5.6, 2.3, 0.82, 21] };
 const GRIS = '#74777f', ID = 'm_haval_h6';
 
 for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noche', 20.5]]) {
@@ -206,15 +207,15 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
 // ---------- subirse, manejarlo, chocarlo y bajarse ----------
 for (const size of ['pc', 'tel']) {
   if (!want('manejar-' + size)) continue;
-  const { ctx, page, errors } = await open(size, 'hora=11');
+  const { ctx, page, errors } = await open(size === 'pc' ? 'medio' : size, 'hora=11');
   await page.evaluate(HELPERS);
   const angulo = () => page.evaluate(() => { const f = window.__H.openFrac(window.__car); return Math.max(f[1] || 0, f[-1] || 0); });
   const ok = await page.evaluate(async ([id, col]) => {
     const g = window.__gye, H = window.__H;
     // se cambia por el del personaje, que está bien estacionado y con la calle libre adelante
-    const v = H.place(id, col, 0.01), c = g.ownCar; c.pos.x += 400;
+    const v = H.place(id, col, 0.01), c = g.ownCar; c.pos.x += 400; c.mesh.position.x += 400; c.mesh.visible = false;
     v.locked = false; const d = await H.waitLevel(v, 0, 60000); g.setView(true);
-    H.stand(v, 0.2, -1.9);
+    H.stand(v, 3.2, -4.6);
     return d;
   }, [ID, GRIS]);
   check(`${size}: aparece con su modelo`, ok);
@@ -222,7 +223,7 @@ for (const size of ['pc', 'tel']) {
   await shot(page, `${size}-a-pie.png`);
   const go = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car, p = g.player; H.stand(v, 0.2, -1.9); await H.sleep(300); const r = p.toggleCar(); return { r, mio: !!p.entering && p.entering.v === v || p.vehicle === v }; });
   let inside = false, foto = false, maxIn = 0;
-  for (let i = 0; i < 500 && !inside; i++) {
+  for (let i = 0; i < 1500 && !inside; i++) {
     const a = await angulo(); maxIn = Math.max(maxIn, a);
     if (!foto && a > 0.3) { foto = true; await shot(page, `${size}-subiendo.png`); }
     inside = await page.evaluate(() => window.__gye.player.vehicle === window.__car);
@@ -232,13 +233,16 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(3000);
   // manejar con las teclas: adelante y doblando; las ruedas giran y las de adelante doblan
   const antes = await page.evaluate(() => { const v = window.__car, w = v.mesh.userData.body.userData.wheels; return { x: v.pos.x, z: v.pos.z, h: v.heading, w: w.map((q) => q.quaternion.toArray()) }; });
+  await page.keyboard.press('c'); await page.waitForTimeout(3000); await page.keyboard.press('c'); // el zoom más cercano
   await page.keyboard.down('w');
-  await page.waitForTimeout(9000);
+  const lejos = async (d, ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (await page.evaluate(([x, z, d]) => Math.hypot(window.__car.pos.x - x, window.__car.pos.z - z) > d, [antes.x, antes.z, d])) return; await page.waitForTimeout(200); } };
+  await lejos(5, 90000);
   await page.keyboard.down('d');
-  await page.waitForTimeout(2500);
+  await lejos(8, 30000);
   const va = await page.evaluate(() => { const v = window.__car, w = v.mesh.userData.body.userData.wheels; return { x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), w: w.map((q) => q.quaternion.toArray()), lv: window.__H.level(v), pos: w.map((q) => q.position.toArray().map((n) => +n.toFixed(2))) }; });
   await shot(page, `${size}-manejando.png`);
   await page.keyboard.up('d'); await page.keyboard.up('w');
+  save(`haval-${size}-andando.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[6.4, -4.4, 1.9, 0.8, 34], [-6.6, -3.6, 2.2, 0.85, 34]], 2, 900, 560, false)));
   const giro = va.w.map((q, i) => +(1 - Math.abs(q.reduce((s, n, k) => s + n * antes.w[i][k], 0))).toFixed(3));
   check(`${size}: anda, dobla y le giran las ruedas`, Math.hypot(va.x - antes.x, va.z - antes.z) > 2 && va.lv === 0 && giro.filter((n) => n > 0.0005).length >= 3, JSON.stringify({ d: +Math.hypot(va.x - antes.x, va.z - antes.z).toFixed(1), dh: +(va.h - antes.h).toFixed(2), vel: va.vel, giro, pos: va.pos }));
   const fps = await page.evaluate(async () => { const H = window.__H, r = window.__gye.renderer.info; return { fps: await H.fps(5000), triangles: r.render.triangles, calls: r.render.calls }; });
@@ -248,7 +252,7 @@ for (const size of ['pc', 'tel']) {
     const g = window.__gye, H = window.__H, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const o = new v.constructor(T.world, 'm_chevrolet_aveo', v.pos.x + fx * 9, v.pos.z + fz * 9, v.heading + Math.PI / 2); T.addVehicle(o);
     const b = v.mesh.userData.body, d0 = v.damage ?? null;
-    for (let i = 0; i < 80 && !b.userData.dentGeo; i++) { v.vel.x = fx * 17; v.vel.z = fz * 17; await H.sleep(100); }
+    for (let i = 0; i < 600 && !b.userData.dentGeo; i++) { v.vel.x = fx * 17; v.vel.z = fz * 17; await H.sleep(100); }
     await H.sleep(1200);
     return { dent: !!b.userData.dentGeo, d0, d1: v.damage ?? null, dentro: g.player.vehicle === v, lv: H.level(v) };
   });
@@ -258,7 +262,7 @@ for (const size of ['pc', 'tel']) {
   let outR = '', maxOut = 0;
   for (let i = 0; i < 100 && outR !== 'ok'; i++) { outR = await page.evaluate(() => { const g = window.__gye, v = window.__car; v.vel.x = v.vel.z = 0; return v.absSpeed > 1 ? 'fast' : g.player.toggleCar(); }); if (outR !== 'ok') await page.waitForTimeout(300); }
   let fuera = false;
-  for (let i = 0; i < 200 && !fuera; i++) { const a = await angulo(); maxOut = Math.max(maxOut, a); if (i === 6) await shot(page, `${size}-bajando.png`); fuera = await page.evaluate(() => !window.__gye.player.vehicle && !(window.__gye.player.busyT > 0)); await page.waitForTimeout(150); }
+  for (let i = 0; i < 800 && !fuera; i++) { const a = await angulo(); maxOut = Math.max(maxOut, a); if (i === 6) await shot(page, `${size}-bajando.png`); fuera = await page.evaluate(() => !window.__gye.player.vehicle && !(window.__gye.player.busyT > 0)); await page.waitForTimeout(150); }
   check(`${size}: se baja`, outR === 'ok' && fuera, `${outR}, puerta ${maxOut.toFixed(2)}`);
   check(`${size}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
