@@ -1,0 +1,11 @@
+ok   tel-dia: modelo, ruedas y puertas en su lugar y con su tamaño {"ok":true,"tris":24460,"wheels":4,"doors":["1","-1"],"tex":1024,"L":4.85,"W":1.88,"H":1.48,"t":[4.86,1.87,1.48],"tag":{"name":"Hyundai Sonata","kind":"Híbrido: en lo lento va en silencio"}}
+ok   tel-dia: a 50 m usa el liviano y de cerca vuelve el suyo {"lejos":[1,false],"cerca":true,"map":true}
+ok   tel-dia: abre las dos puertas de adelante [true,{"1":1,"-1":1}]
+ok   tel-dia: y las cierra [true,{"1":0,"-1":0}]
+ok   tel-dia: se abolla, se quema y al arreglarlo queda como nuevo {"dent":true,"m0":true,"m1":false,"m2":true,"dent2":false,"lv":0}
+ok   tel-dia: de color #a51f24 
+ok   tel-dia: de color #1f3a68 
+ok   tel-dia: de color #16181b 
+ok   tel-dia: de color #f3f3f0 
+ok   tel-dia: peso en pantalla {"con":{"fps":3,"triangles":613922,"calls":141},"sin":{"fps":2.3,"triangles":570452,"calls":128},"con2":{"fps":2,"triangles":613486,"calls":140},"texturas":29}
+ok   tel-dia: sin errores en la consola 
