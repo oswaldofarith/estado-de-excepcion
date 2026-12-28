@@ -103,6 +103,10 @@ const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
 // (sin LEGK: el cambio de caminar a trotar queda a la misma velocidad del juego que antes; con las piernas del
 // modelo nuevo, 6 % más cortas, al volver de correr quedaba trotando a paso normal)
 const NAT = LOCO.map((c) => c.stride / LEGK / c.dur);
+// salto de carrera: despega de un pie siguiendo la zancada, en el aire va con las piernas abiertas (la fase de la
+// carrera donde más se separan: izquierda adelante en 0,22, derecha en 0,72), cae sobre el pie de adelante y sigue
+// corriendo; air y land en segundos, h: altura de la cadera (largos del modelo)
+const RJ = { split: [0.22, 0.72], air: 0.6, land: 0.16, h: 0.3 };
 
 const accQ = new Float32Array(NB * 4), accH = new Float32Array(3);
 let accN = 0;
@@ -134,9 +138,17 @@ function addClip(c, x, w) {
 export function heroAction(g, name, { rate = 1, hold = false, now = false } = {}) {
   const u = g.userData, c = CLIP[name];
   if (!u || !c) return 0;
-  u.act = name; u.at = 0; u.arate = rate; u.ahold = hold;
+  u.act = name; u.at = 0; u.arate = rate; u.ahold = hold; u.jr = 0;
   if (now) u.aw = 1;
-  return c.dur / rate;
+  // saltar corriendo: no hace el salto de parado (se agacha y junta los pies) sino un salto de carrera, con la
+  // misma zancada (ver RJ más abajo)
+  if (name === 'jump' && u.run * u.move > 0.5) {
+    u.jr = 1; u.jp0 = u.phase; u.jrate = 0;
+    const a = RJ.split.map((f) => ((f - u.phase) % 1 + 1) % 1).map((d) => (d < 0.04 ? d + 0.5 : d));
+    u.jd = Math.min(...a); u.jf = (u.phase + u.jd) % 1 < 0.5 ? 0 : 1; // pierna de adelante: 0 izq., 1 der.
+    u.arate = c.dur / (RJ.air + RJ.land);
+  }
+  return c.dur / u.arate;
 }
 // corta la animación de una sola vez (por ejemplo, si el juego mueve al jugador a otro lado)
 export function heroStop(g) { const u = g.userData; if (u) { u.act = null; u.aw = 0; } }
@@ -199,7 +211,8 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   const mv = Math.max(u.move, 0.55 * u.ts);
   // la fase avanza con lo recorrido; muy despacio, el paso no se vuelve cámara lenta
   const stride = w[0] * LOCO[0].stride + w[1] * LOCO[1].stride + w[2] * LOCO[2].stride;
-  u.phase = (u.phase + (Math.max(v, NAT[0] * 0.55 * mv) / stride) * dt) % 1;
+  u.prate = Math.max(v, NAT[0] * 0.55 * mv) / stride; // vueltas de paso por segundo
+  u.phase = (u.phase + u.prate * dt) % 1;
   u.it = (u.it + dt) % CLIP.idle.dur;
 
   // animación de una sola vez encima (saltar, sentarse, pararse)
@@ -214,6 +227,25 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
     aw = u.aw;
   }
 
+  // salto de carrera: la carrera sigue (sin la animación de salto encima) y lo que cambia es la fase: llega rápido
+  // a las piernas abiertas, se queda ahí en el aire y al final avanza hasta apoyar el pie de adelante
+  let jAir = 0, jHold = 0, jy = 0;
+  if (u.act === 'jump' && u.jr) {
+    u.aw = 0; aw = 0; ac = null;
+    const t = u.at / u.arate, sa = t / RJ.air;
+    if (sa < 1) {
+      // sigue el paso al ritmo que traía y frena de a poco justo al llegar a las piernas abiertas (sin tirones)
+      const r0 = Math.max(1.2, u.jrate || (u.jrate = u.prate)), tr = Math.min(0.75 * RJ.air, (2 * u.jd) / r0);
+      const tl = 0.8 * RJ.air, x = Math.min(1, t / tr);
+      let d = u.jd * (1 - (1 - x) * (1 - x));
+      if (t > tr) d += 0.03 * Math.min(1, (t - tr) / Math.max(0.01, tl - tr));
+      if (t > tl) d += 0.1 * (t - tl) / (RJ.air - tl);
+      u.phase = (u.jp0 + d) % 1;
+      jAir = 1; jy = RJ.h * 4 * sa * (1 - sa);
+      jHold = smooth(x) * (1 - smooth((sa - 0.72) / 0.18));
+    }
+    u.jlp = u.phase;
+  } else if (u.jr) u.jr = 0;
   accQ.fill(0); accH.fill(0); accN = 0;
   if (ac) addClip(ac, (u.at / ac.dur) * (ac.n - 1), aw);
   const lw0 = 1 - aw;
@@ -226,6 +258,12 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   }
   const hips = bn[B.hips], r0 = u.rest[B.hips];
   hips.position.set(r0.x + accH[0], r0.y + accH[1], r0.z + accH[2]);
+  if (jHold > 1e-3) {
+    // en el aire las piernas se abren más que corriendo: la de adelante con la rodilla arriba, la de atrás estirada
+    const [tf, sf, tb] = u.jf ? [B.thighR, B.shinR, B.thighL] : [B.thighL, B.shinL, B.thighR];
+    rotModel(bn, tf, _az, 0.32 * jHold); rotModel(bn, sf, _az, -0.3 * jHold);
+    rotModel(bn, tb, _az, -0.18 * jHold);
+  }
 
   // pelea: el golpe (o la guardia, o la caída) manda sobre lo anterior; en guardia y caminando, las piernas
   // siguen el paso y solo el tronco y los brazos pelean
@@ -302,9 +340,13 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   rotModel(bn, B.head, _az, -0.023 * br);
   rotModel(bn, B.armL, _ax, 0.018 * br);
   rotModel(bn, B.armR, _ax, -0.018 * br);
-  // los brazos ya vienen un poco abiertos en la malla (la chaqueta es ancha); parado y andando, apenas un poco más
-  rotModel(bn, B.armL, _ax, 0.03 * lw);
-  rotModel(bn, B.armR, _ax, -0.03 * lw);
+  // los brazos vienen abiertos 10° en la malla (para que la manga no se meta en la chaqueta ancha) y las capturas
+  // los abren algo más: parado y andando bajan junto al cuerpo, el brazo apenas y el antebrazo más (el codo queda
+  // fuera de la chaqueta y la mano junto al jean); más parado, donde la captura los lleva más abiertos
+  const ain = lw * (1 - (u.fist || 0)), rn = u.run * mv;
+  const aIn = (0.035 + 0.015 * (1 - mv)) * ain, fIn = (0.21 + 0.03 * (1 - mv) - 0.07 * rn) * ain; // corriendo bracea cruzado: menos
+  rotModel(bn, B.armL, _ax, -aIn); rotModel(bn, B.armR, _ax, aIn);
+  rotModel(bn, B.foreL, _ax, -fIn); rotModel(bn, B.foreR, _ax, fIn);
 
   // huesos de ayuda: el cuello acompaña a la cabeza, las clavículas un poco a los brazos; los dedos van
   // algo cerrados y en la pelea hacen puño
@@ -323,8 +365,9 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
 
   // pies en el suelo: parado y caminando el pie de apoyo pisa justo; trotando, corriendo y saltando
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
+  hips.position.y += jy;
   const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
-  let corr = -low * lw0 * (1 - fwLow) * (1 - u.run * mv);
+  let corr = -low * lw0 * (1 - fwLow) * (1 - u.run * mv) * (1 - jAir);
   if (low + corr < 0 && !fAir) corr = -low;
   hips.position.y += corr;
 
