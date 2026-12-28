@@ -225,16 +225,22 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
     return { ...n, max };
   });
   check(`${tag}: el tráfico la saca solo`, tr.mototaxi > 0 && tr.max <= (size === 'tel' ? 2 : 3), JSON.stringify(tr));
+  if (size === 'pc') await page.setViewportSize(sizes.medio.viewport); // sin tarjeta gráfica, en grande casi no avanza
   const va = await page.evaluate(async (vs) => {
-    const g = window.__gye, H = window.__H, v = window.__sola, p = g.player, a = [v.pos.x, v.pos.z];
-    let o = null, ll = [];
+    const g = window.__gye, H = window.__H, T = g.traffic, p = g.player;
+    let v = window.__sola, a = [v.pos.x, v.pos.z], o = null, ll = [], otras = 0;
     for (let i = 0; i < 720; i++) { // en Actions de noche va a medio cuadro por segundo
+      if (!T.vehicles.includes(v)) { // el tráfico quita los que quedaron lejos: se sigue a otra
+        const b = T.vehicles.find((q) => q.type === 'mototaxi' && q.ai);
+        if (!b) { for (let k = 0; k < 20; k++) T.spawnCar(p.pos.x, p.pos.z); await H.sleep(250); continue; }
+        v = b; a = [v.pos.x, v.pos.z]; otras++;
+      }
       await H.sleep(250); p.pos.x = v.pos.x - Math.cos(v.heading) * 7 - Math.sin(v.heading) * 5; p.pos.z = v.pos.z - Math.sin(v.heading) * 7 + Math.cos(v.heading) * 5;
       const ud = v.mesh.userData.body.userData;
       if (H.level(v) === 0) ll.push(...H.llantas(v));
       if (ll.length >= 3 && H.level(v) === 0 && ud.chofer && ud.chofer.visible && v.absSpeed > 2 && Math.hypot(v.pos.x - a[0], v.pos.z - a[1]) > 12) { o = H.sheet(v, vs, 2, 900, 560, false); break; }
     }
-    return { o, llantas: [Math.min(...ll), Math.max(...ll), ll.length], d: +Math.hypot(v.pos.x - a[0], v.pos.z - a[1]).toFixed(1), vel: +v.absSpeed.toFixed(1), calle: v.ai && v.ai.edge ? [v.ai.edge.t, v.ai.edge.name] : null };
+    return { o, llantas: [Math.min(...ll), Math.max(...ll), ll.length], otras, nivel: H.level(v), sigue: T.vehicles.includes(v), d: +Math.hypot(v.pos.x - a[0], v.pos.z - a[1]).toFixed(1), vel: +v.absSpeed.toFixed(1), calle: v.ai && v.ai.edge ? [v.ai.edge.t, v.ai.edge.name] : null };
   }, [[7, -4.5, 2.2, 0.9, 44], [-7, 4.5, 2.4, 0.9, 44]]);
   if (va.o) save(`${tag}-andando-sola.jpg`, va.o);
   check(`${tag}: andando sola, las tres llantas pisan la calle`, va.llantas[2] >= 3 && va.llantas[0] > -0.04 && va.llantas[1] < 0.04, JSON.stringify(va.llantas));
