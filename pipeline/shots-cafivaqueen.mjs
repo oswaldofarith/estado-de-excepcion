@@ -107,6 +107,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como la ve quien juega
   await page.evaluate(() => { const g = window.__gye, o = window.__queen(), P = g.player; P.pos.x = o.x + 6.2; P.pos.z = o.z + 0.6; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); if (o.va) { o.va.espera = 0; o.va.saludo = 60; } window.__rapido(false); });
+  await waitFor(page, () => window.__gye.lowView > 0.98, 60000); // la cámara ya bajó detrás del hombro
   await page.waitForTimeout(3500);
   await shot(page, `${size}-jugando`);
 

@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, gaussian_filter
 R=1024; PAD=.03; C=[(-.058,.058,.350,.466),(-.052,.052,.236,.350)]
-LENTE,ORO,PERLA=(128,74,73),(214,166,84),(240,232,220)
+LENTE,ORO,PERLA=(119,79,76),(214,166,84),(240,232,220)
 def carga(i): return np.array(Image.open(f'carta{i}.ppm')).astype(np.float32),np.array(Image.open(f'mask{i}.pgm'))>0
 def rellena(a,ok): i=distance_transform_edt(~ok,return_distances=False,return_indices=True); return a[i[0],i[1]]
 def difumina(a,ok,s): w=gaussian_filter(ok.astype(np.float32),s); return np.stack([gaussian_filter(a[...,k]*ok,s) for k in range(3)],-1)/np.maximum(w,1e-4)[...,None]
@@ -76,7 +76,12 @@ for x,y in cad: x*=S;y*=S; dn.ellipse([x-17,y-17,x+17,y+17],fill=(150,100,40))
 for x,y in cad: x*=S;y*=S; dn.ellipse([x-13,y-15,x+13,y+11],fill=(222,172,86)); dn.ellipse([x-6,y-11,x+4,y-1],fill=(255,232,168))
 cuello=n.resize((R,R),Image.LANCZOS); cuello.save('cuello.png')
 # ---- todo junto
-A=Image.new('RGB',(1024,1536)); A.paste(Image.open('col2.ppm').resize((1024,1024),Image.LANCZOS),(0,0))
+# el juego sube la saturación: pelo y pantalón van más apagados para que se vean como en la hoja, y la blusa un poco más viva
+T=np.array(Image.open('col2.ppm').resize((1024,1024),Image.LANCZOS)).astype(np.float32); lu=T.mean(2,keepdims=True)
+sat=(T.max(2)-T.min(2)); blusa=np.clip((T[...,2]-T[...,0]-38)/14,0,1); osc=np.clip((112-lu[...,0])/18,0,1)*(1-blusa)
+rosa=np.clip((T[...,0]-T[...,1]-38)/12,0,1); osc=gaussian_filter(osc*(1-rosa),.8)
+T=mix(T,lu+(T-lu)*.5,osc*.95); T=mix(T,T*np.array([1.05,1.14,1.12]),gaussian_filter(blusa,.8))
+A=Image.new('RGB',(1024,1536)); A.paste(Image.fromarray(np.clip(T,0,255).astype('uint8')),(0,0))
 A.paste(cara.resize((512,512),Image.LANCZOS),(0,1024)); A.paste(cuello.resize((512,512),Image.LANCZOS),(512,1024))
 d=ImageDraw.Draw(A)
 for k,col in enumerate((LENTE,ORO,PERLA)): d.rectangle([512+k*32,1504,512+k*32+31,1535],fill=col) # muestras: lentes, oro, perla

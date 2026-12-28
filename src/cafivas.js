@@ -57,7 +57,7 @@ export function vestirDe(id) {
   return L;
 }
 // dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda (baby delante, con espacio para caminar); los manes, más allá
-const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.2, 1.4, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'look'] };
+const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'look'] };
 const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
 const CHICAS = Object.keys(ESPERA);
 // las que ya tienen su modelo 3D: [cómo se pide, cómo se arma]
