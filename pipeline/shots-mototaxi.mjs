@@ -219,7 +219,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   const va = await page.evaluate(async (vs) => {
     const g = window.__gye, H = window.__H, v = window.__sola, p = g.player, a = [v.pos.x, v.pos.z];
     let o = null;
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < 720; i++) { // en Actions de noche va a medio cuadro por segundo
       await H.sleep(250); p.pos.x = v.pos.x - Math.cos(v.heading) * 7 - Math.sin(v.heading) * 5; p.pos.z = v.pos.z - Math.sin(v.heading) * 7 + Math.cos(v.heading) * 5;
       const ud = v.mesh.userData.body.userData;
       if (H.level(v) === 0 && ud.chofer && ud.chofer.visible && v.absSpeed > 2 && Math.hypot(v.pos.x - a[0], v.pos.z - a[1]) > 12) { o = H.sheet(v, vs, 2, 900, 560, false); break; }
