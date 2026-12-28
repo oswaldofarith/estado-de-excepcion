@@ -57,5 +57,15 @@ for (let i = 0; i < 40; i++) u.posa(1 / 30, {});
 fase = u.S.ph; u.posa(1 / 30, {});
 check('se queda de pie cuando para', u.S.mv < 0.1);
 u.posa(0, {}); check('un cuadro sin tiempo no la daña', mide().nan === 0);
+// cuando te mira, la cara apunta hacia ti (la captura «idle» la dejaba viendo hasta 30° a un lado)
+{
+  const cab = u.mesh.skeleton.bones.find((b) => b.name === 'head'), q = new THREE.Quaternion(); let peorMira = 0;
+  g.position.set(0, 0, 0); g.rotation.y = 0;
+  for (const rumbo of [0, 0.6, -0.6]) for (let t = 0; t < 30; t += 1.5) {
+    u.S.t = t; u.posa(0, { mira: { x: 20 * Math.cos(rumbo), z: 20 * Math.sin(rumbo) } }); g.updateMatrixWorld(true);
+    a.set(1, 0, 0).applyQuaternion(cab.getWorldQuaternion(q)); peorMira = Math.max(peorMira, Math.abs(Math.atan2(a.z, a.x) - rumbo));
+  }
+  check('te mira a la cara', peorMira < 0.12, `${((peorMira * 180) / Math.PI).toFixed(1)}° lo más`);
+}
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien');
 process.exit(fails ? 1 : 0);

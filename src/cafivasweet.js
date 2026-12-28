@@ -49,9 +49,25 @@ export function cargaSweet() {
   return null;
 }
 
+const P = new THREE.Quaternion(), R = new THREE.Quaternion(), V = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 // una Cafiva Sweet lista para la escena; se mueve con userData.posa(dt, { act, mira }) igual que Cafiva Baby
 export function makeSweet(d, o) {
   const g = makeBaby(d, o);
   g.userData.baby = false; g.userData.sweet = true;
+  // al mirarte, la cara apunta de verdad hacia ti: la captura «idle» trae la cabeza volteada hasta 30° a un lado y al otro,
+  // y sumada a la mirada la dejaba viendo a otra parte. Aquí se corrige solo ese giro, sin quitarle el resto del gesto
+  const u = g.userData, S = u.S, posa = u.posa, cabeza = u.mesh.skeleton.bones.find((b) => b.name === 'head');
+  let k = 0;
+  u.posa = (dt, o = {}) => {
+    posa(dt, o);
+    k = dt === 0 ? (o.mira ? 1 : 0) : k + ((o.mira ? 1 : 0) - k) * Math.min(1, dt * 5);
+    if (k < 1e-3) return;
+    P.identity(); for (let b = cabeza.parent; b && b.isBone; b = b.parent) P.premultiply(b.quaternion);
+    V.set(1, 0, 0).applyQuaternion(cabeza.quaternion).applyQuaternion(P);
+    const giro = -(S.my + S.yaw * 0.3) * 0.98 - Math.atan2(-V.z, V.x);
+    // el giro va en el eje vertical del cuerpo: P⁻¹ · R · P · cabeza
+    R.setFromAxisAngle(Y, Math.atan2(Math.sin(giro), Math.cos(giro)) * k);
+    cabeza.quaternion.premultiply(P).premultiply(R).premultiply(P.invert());
+  };
   return g;
 }
