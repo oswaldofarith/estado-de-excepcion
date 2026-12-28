@@ -30,13 +30,14 @@ export const PUESTOS = [
 ];
 
 // ---------- los militares: camuflaje, chaleco, casco, pasamontañas y fusil ----------
-const CAMO = ['#8b9569', '#6d7850', '#b3a87e', '#4b5237'].map((c) => new THREE.Color(c));
-const CHALECO = '#5f6848', CASCO = '#737e58', NEGRO = '#2b2c2a', BOTA = '#211d17', GUANTE = '#33362a', FIERRO = '#191a1b';
+const CAMO = ['#83886a', '#5c6148', '#b8aa8a', '#3f4031'].map((c) => new THREE.Color(c));
+const CHALECO = '#62664f', CASCO = '#777b60', NEGRO = '#2b2c2a', BOTA = '#211d17', GUANTE = '#33362a', FIERRO = '#191a1b';
 const BAJA = 0.05; // con el casco y el chaleco el cuello se ve más corto
 const ry = (a) => new THREE.Matrix4().makeRotationY(-a); // hacia la derecha, como el rumbo de los carros
 const rad = (g) => (g * Math.PI) / 180;
 const sobre = (m, x, y) => new THREE.Matrix4().makeTranslation(x, y, 0).multiply(m).multiply(new THREE.Matrix4().makeTranslation(-x, -y, 0));
-// manchas del camuflaje: un color por cada pedacito de unos centímetros
+// manchas del camuflaje: un color por cada pedacito de unos centímetros; cada triángulo de la tela lleva uno solo, para que
+// la mancha tenga borde y no se funda en un verde parejo
 function camo(x, y, z, sem) {
   const h = (a, b, c) => { const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7 + sem * 19.3) * 43758.5453; return s - Math.floor(s); };
   const r = h(Math.floor(x / 0.09), Math.floor(y / 0.075), Math.floor(z / 0.09));
@@ -81,7 +82,7 @@ function militar(b, q, sem) {
   for (let i = 0; i < A.position.count; i++) {
     const z = zn.getX(i);
     p.fromBufferAttribute(A.position, i); n.fromBufferAttribute(A.normal, i);
-    if (TELA.has(z)) col.copy(camo(p.x, p.y, p.z, sem)).multiply(t.setRGB(A.color.getX(i), A.color.getY(i), A.color.getZ(i)));
+    if (TELA.has(z)) col.copy(CAMO[0]);
     else if (z === Z.SHOE || z === Z.SOLE) col.set(BOTA);
     else if (z === Z.SKIN && p.y < 1.1) col.set(GUANTE);
     else if (z === Z.DARK) col.set('#0c0a08');
@@ -89,9 +90,19 @@ function militar(b, q, sem) {
     pone(A.aBone.getX(i), A.aBone.getY(i), A.aBW.getX(i), col);
   }
   const fuera = new Set([Z.BEARD, Z.TEETH, Z.HAIR, Z.BROW]);
+  const P = A.position, T3 = [0, 0, 0];
   for (let i = 0; i < g.index.count; i += 3) {
-    const a = g.index.getX(i);
-    if (!fuera.has(zn.getX(a))) b.tri(base + a, base + g.index.getX(i + 1), base + g.index.getX(i + 2));
+    for (let k = 0; k < 3; k++) T3[k] = g.index.getX(i + k);
+    if (fuera.has(zn.getX(T3[0]))) continue;
+    if (!T3.every((v) => TELA.has(zn.getX(v)))) { b.tri(base + T3[0], base + T3[1], base + T3[2]); continue; }
+    const m = (at) => (at.getX(T3[0]) + at.getX(T3[1]) + at.getX(T3[2])) / 3;
+    const my = (P.getY(T3[0]) + P.getY(T3[1]) + P.getY(T3[2])) / 3, mz = (P.getZ(T3[0]) + P.getZ(T3[1]) + P.getZ(T3[2])) / 3;
+    const c = camo(m(P), my, mz, sem), k0 = b.count;
+    for (const v of T3) {
+      p.fromBufferAttribute(P, v); n.fromBufferAttribute(A.normal, v);
+      pone(A.aBone.getX(v), A.aBone.getY(v), A.aBW.getX(v), col.copy(c).multiply(t.setRGB(A.color.getX(v), A.color.getY(v), A.color.getZ(v))));
+    }
+    b.tri(k0, k0 + 1, k0 + 2);
   }
   // lo que lleva puesto: cada pieza, con el hueso al que va
   const suma = (geo, m, hueso, color) => {
@@ -112,7 +123,7 @@ function militar(b, q, sem) {
   suma(faja, M(0.036, 1.2, 0, 0.45, 0.3, 0.45), PB.chest, CHALECO);
   suma(PRIM.box, M(0.196, 1.32, 0, 0.09, 0.32, 0.29), PB.chest, CHALECO);
   suma(PRIM.box, M(-0.15, 1.3, 0, 0.08, 0.38, 0.32), PB.chest, CHALECO);
-  for (const w of [-1, 0, 1]) suma(PRIM.box, M(0.258, 1.13, w * 0.095, 0.05, 0.13, 0.08), PB.chest, '#525a3c');
+  for (const w of [-1, 0, 1]) suma(PRIM.box, M(0.258, 1.13, w * 0.095, 0.05, 0.13, 0.08), PB.chest, '#555943');
   for (const w of [-1, 1]) suma(PRIM.box, M(0.03, 1.475, w * 0.115, 0.3, 0.05, 0.065), PB.chest, CHALECO);
   // el fusil
   const d = F.clone().sub(G).normalize(), arr = V(0, 1, 0).addScaledVector(d, -d.y).normalize(), lado = V(0, 0, 0).crossVectors(d, arr);
@@ -129,8 +140,8 @@ const piezas = () => (_pz ??= { copa: new THREE.SphereGeometry(0.5, 12, 5, 0, Ma
 function muneco(b, q, i) {
   const alla = alCarro(q), sentado = q.pose === 'sentado', y0 = sentado ? (BANCA - PISO) / q.k + 0.115 - 0.93 : 0;
   const caja = (x, y, z, l, h, w, c, g = 0) => b.addGeometry(PRIM.box, alla.clone().multiply(ry(rad(g))).multiply(M(x, y, z, l, h, w)), c);
-  const tela = '#7c865c', a = q.torso, h = q.torso + q.cabeza;
-  if (sentado) { caja(0.22, y0 + 0.93, 0, 0.56, 0.19, 0.42, tela); caja(0.41, 0.26, 0, 0.14, 0.5, 0.38, i % 2 ? '#666f4b' : tela); caja(0.45, 0.06, 0, 0.28, 0.12, 0.38, BOTA); }
+  const tela = '#7e8266', a = q.torso, h = q.torso + q.cabeza;
+  if (sentado) { caja(0.22, y0 + 0.93, 0, 0.56, 0.19, 0.42, tela); caja(0.41, 0.26, 0, 0.14, 0.5, 0.38, i % 2 ? '#686c53' : tela); caja(0.45, 0.06, 0, 0.28, 0.12, 0.38, BOTA); }
   else { caja(0, 0.5, 0, 0.2, 0.86, 0.4, tela); caja(0.04, 0.06, 0, 0.28, 0.12, 0.4, BOTA); }
   caja(0.02, y0 + 1.2, 0, 0.36, 0.62, 0.42, CHALECO, a); caja(0.03, y0 + 1.25, 0, 0.26, 0.5, 0.62, tela, a);
   caja(0.01, y0 + 1.67, 0, 0.23, 0.3, 0.21, NEGRO, h); caja(0.115, y0 + 1.745, 0, 0.03, 0.04, 0.12, q.piel, h); caja(-0.012, y0 + 1.84, 0, 0.31, 0.13, 0.28, CASCO, h);
