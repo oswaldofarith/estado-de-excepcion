@@ -55,7 +55,7 @@ async function abrir(q) {
     H.nuevo = (tipo, x, z, h) => { const V = g.ownCar.constructor, v = new V(g.world, tipo, x, z, h); g.traffic.addVehicle(v); return v; };
     H.solo = () => { const T = g.traffic; T.maxCars = 0; T.maxPeds = 0; T.life.spawnAny = () => {}; for (const v of [...T.vehicles]) if (v !== P.vehicle && v !== g.ownCar) T.removeVehicle(v); };
     // en Boyacá, derecho y despejado
-    H.enCalle = () => { const h = Math.atan2(115, -29), v = H.nuevo('metro', 53 + Math.cos(h) * 14, -565 + Math.sin(h) * 14, h); return v; };
+    H.enCalle = () => { P.pos.x = 50; P.pos.z = -570; const h = Math.atan2(115, -29), v = H.nuevo('metro', 53 + Math.cos(h) * 14, -565 + Math.sin(h) * 14, h); return v; };
     H.lejosMio = () => { if (g.ownCar) { g.ownCar.pos.x += 60; g.ownCar.pos.z += 60; g.ownCar.sync(); } };
     H.lv = (v) => v.mesh.userData.body.userData.busLv;
     H.listo = async (v, lv = 1, ms = 40000) => { const t = performance.now(); while (H.lv(v) !== lv && performance.now() - t < ms) { await H.corre(0.4); await espera(60); } return H.lv(v) === lv; };

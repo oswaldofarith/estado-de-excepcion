@@ -30,7 +30,7 @@ function acomoda(v, s, dir) {
   const A = andenDoors(s.l).map((u) => u * dir), da = (u) => A.some((q) => Math.abs(q - u) < 0.95);
   let best = null, bs = -1;
   for (let a = Math.max(-s.l / 2 + 6, -7); a <= Math.min(s.l / 2 - 2.5, 7); a += 0.05) {
-    const u = P.map((x) => a + x).filter(da), q = u.length * 10 - Math.abs(a - 2.5) - u.reduce((m, x) => m + Math.min(...A.map((y) => Math.abs(y - x))), 0) * 2;
+    const u = P.map((x) => a + x).filter(da), q = u.length * 10 - Math.abs(a - 2.5) * 0.2 - u.reduce((m, x) => m + Math.min(...A.map((y) => (y - x) ** 2)), 0) * 4;
     if (q > bs) { bs = q; best = { stop: a, u }; }
   }
   return (s[k] = best || { stop: 3.3, u: [3.3] });
