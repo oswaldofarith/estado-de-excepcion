@@ -14,7 +14,7 @@ jobs:
   jugar:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { t: [bus-pc-dia, bus-pc-noche, bus-tel-dia, bus-anden, bus-manejar-pc, bus-manejar-tel, ora5-pc-dia, haval-tel-dia, gente-pc, pelea-pc-arriba] } }
+    strategy: { fail-fast: false, matrix: { t: [bus-pc-dia, bus-tel-dia, bus-anden, bus-manejar-pc, bus-manejar-tel, bus-terminales-pc, bus-terminales-tel, bus-calles, militar-pc-malecon, haval-tel-dia, gente-pc] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +27,7 @@ jobs:
             bus-*) PARTE="${T#bus-}" node pipeline/shots-busurbano.mjs capturas;;
             ora5-*) PARTE="${T#ora5-}" node pipeline/shots-ora5.mjs capturas;;
             pelea-*) PARTE="${T#pelea-}" node pipeline/shots-peleafoco.mjs capturas;;
+            militar-*) Q="${T#militar-}"; node pipeline/shots-militar.mjs capturas ${Q/-/ };;
             haval-*) PARTE="${T#haval-}" node pipeline/shots-haval.mjs capturas;;
             gente-*) node pipeline/shots-variantes.mjs capturas "${T#gente-}" calle_centro;;
           esac
