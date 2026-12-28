@@ -16,7 +16,7 @@ const NINO = new Set(['saluda', 'cabeza', 'zapatos', 'pasadores', 'corre']), LEJ
 const adulto = (h) => h.look.kind !== 'kid' && h.look.kind !== 'teen';
 
 export class PosesCalle {
-  constructor(T) { this.T = T; this.n = 0; this.max = 3; this.ult = []; this.paz = true; this.px = this.pz = 0; this.aPie = null; this.reloj = 0; this.cuenta = {}; this.sal = 6; this.ritmo = 1; }
+  constructor(T) { this.T = T; this.n = 0; this.max = 3; this.ult = []; this.paz = true; this.px = this.pz = 0; this.aPie = null; this.reloj = 0; this.cuenta = {}; this.sal = 6; this.sinBeso = 0; this.ritmo = 1; }
 
   // una vez por cuadro, antes de mover a nadie
   cuadro(dt, player) {
@@ -38,8 +38,9 @@ export class PosesCalle {
     const P = this.T.peds, i0 = Math.floor(Math.random() * P.length), tu = Math.random() < 0.12; // a ti, de vez en cuando: primero se busca a dos de la calle
     for (let k = 0; k < P.length; k++) {
       const p = P[(i0 + k) % P.length]; if (p.nino || !this.libre(p)) continue;
-      const q = this.alguien(p, P, 1.1, 11, tu); if (!q) continue;
-      const beso = !q.tu && adulto(p.h) && adulto(q.h) && !q.nino && Math.random() < 0.35;
+      const q = this.alguien(p, P, 1.1, 14, tu); if (!q) continue;
+      const beso = !q.tu && adulto(p.h) && adulto(q.h) && !q.nino && (Math.random() < 0.35 || this.sinBeso > 2);
+      this.sinBeso = beso ? 0 : this.sinBeso + 1;
       this.saluda(p, beso ? 'beso' : 'saluda', q, P); this.sal = rand(9, 20); return;
     }
   }

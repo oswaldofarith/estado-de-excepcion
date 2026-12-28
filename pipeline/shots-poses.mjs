@@ -108,7 +108,7 @@ if (que === 'calle') {
   // dos que se saludan, vistos de lado
   const par = await p.evaluate(() => {
     window.__quieto(true); const g = window.__gye, T = g.traffic, hace = (p, ids) => p.ge && ids.includes(p.ge.id) && p.h.po && p.h.po.id === p.ge.id && p.h.po.w > 0.95; let o = null;
-    for (let k = 0; k < 9000 && !o; k++) { window.__anda(1); for (const a of T.peds) if (hace(a, ['saluda', 'beso']) && T.poses.lejos(a) < 45) for (const b of T.peds) { const d = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z); if (a !== b && hace(b, ['saluda']) && d < 9) { o = { a, b, d }; break; } } }
+    for (let k = 0; k < 9000 && !o; k++) { window.__anda(1); for (const a of T.peds) if (hace(a, ['saluda', 'beso']) && T.poses.lejos(a) < 45) for (const b of T.peds) { const d = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z); if (a !== b && hace(b, ['saluda']) && d < 14.5) { o = { a, b, d }; break; } } }
     if (!o) { window.__quieto(false); return { err: JSON.stringify(T.poses.cuenta) }; }
     const q = { h: o.a.h, heading: Math.atan2(o.b.pos.z - o.a.pos.z, o.b.pos.x - o.a.pos.x), pos: { x: (o.a.pos.x + o.b.pos.x) / 2, z: (o.a.pos.z + o.b.pos.z) / 2 } }, dist = 4 + o.d * 0.8;
     const r = { a: o.a.ge.id + ' ' + JSON.stringify(T.poses.cuenta), d: o.d, u: window.__foto(q, Math.PI / 2 - 0.25, dist), u2: window.__foto(q, -Math.PI / 2 + 0.25, dist) }; window.__quieto(false); return r;
