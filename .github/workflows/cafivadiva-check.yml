@@ -1,11 +1,11 @@
 name: Cafiva Diva en 3D (prueba)
 
 # El modelo 3D de Cafiva Diva dentro del juego, y la misión «Las Cafivas» de punta a punta con ella. Las capturas quedan
-# en las ramas «capturas-cafivadiva-<parte>».
+# en las ramas «capturas-cafivasmirada-<parte>».
 on:
   workflow_dispatch:
   push:
-    branches: [cafiva-diva]
+    branches: [cafivas-mirada-prueba]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [diva-pc, diva-tel, pc, tel]
+        parte: [diva-pc, diva-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,10 +63,10 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           sleep 3
           case "$PARTE" in diva-*) node pipeline/shots-cafivadiva.mjs capturas "${PARTE#diva-}";; *) node pipeline/shots-cafivas.mjs capturas "$PARTE";; esac
-      - name: Guardar capturas en la rama capturas-cafivadiva-<parte>
+      - name: Guardar capturas en la rama capturas-cafivasmirada-<parte>
         if: always()
         env:
-          CAP: capturas-cafivadiva-${{ matrix.parte }}
+          CAP: capturas-cafivasmirada-${{ matrix.parte }}
         run: |
           [ -d capturas ] || exit 0
           cd capturas
