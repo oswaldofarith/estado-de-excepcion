@@ -202,7 +202,7 @@ vec3 pVestir(vec3 o, vec3 z, vec3 z2) {
 `;
 function material(m, tex, id) {
   const T = TELA[id], c = m.casco || { x: 0, y: 1.76, rx: 0.12, rz: 0.11 };
-  const mat = new THREE.MeshLambertMaterial({ map: m.tex || null, emissive: '#ffffff', emissiveIntensity: 0.16 }); // algo de luz propia: de noche se les ve la cara
+  const mat = new THREE.MeshLambertMaterial({ map: m.tex || null, emissive: '#ffffff', emissiveIntensity: 0.16, side: T.dos ? THREE.DoubleSide : THREE.FrontSide }); // algo de luz propia: de noche se les ve la cara
   const U = {
     pTex: { value: tex }, pZona: { value: m.zona || null }, pPiel: { value: new THREE.Vector3(...T.S) }, pCasco: { value: new THREE.Vector4(c.x, c.y, c.rx, c.rz) },
     pLuz: { value: new THREE.Vector4(...T.L.slice(0, 4)) }, pLuz2: { value: new THREE.Vector4(T.L[4], 0, T.pelo, T.bra) },
@@ -410,6 +410,7 @@ export class Peatones3D {
       if (!this.libres.length) { // no hay cuerpos: se lo cede el más lejano, si está bastante más lejos
         while (ult > n && !lista[ult][3]) ult--;
         if (ult <= n || lista[ult][0] < d + 12) break;
+        const o = lista[ult], u = o[2].lp; if (o[0] < 30 * k && seVe(u[0], u[1], u[2])) break; // a la vista y cerca nadie cambia de cuerpo
         this.suelta(lista[ult][1], lista[ult][2]); ult--;
       }
       this.varia(cr, h, puestos);

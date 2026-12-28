@@ -13,7 +13,7 @@ const CAL = 'calvo-guayabera', TRE = 'mujer-trenzas', IND = 'indigena-anaco', VE
 // L: cuánta luz tiene de por sí cada zona [arriba, abajo, pelo, detalles, zapatos] · S: su color de piel · pelo: desde qué altura lo que
 // no es piel ni ropa es pelo · ojos: altura de los ojos · bra: desde qué distancia al centro es brazo
 const Y = (v) => (v + 0.5) * 1.86;
-export const TELA = {
+export const TELA = { // dos: se pinta también por dentro (bajo el brazo quedan aberturas pequeñas)
   [BSC]: { L: [0.51, 0.057, 0.015, 0.022, 0.076], S: [0.445, 0.202, 0.112], pelo: Y(0.345), ojos: Y(0.421), bra: 0.2 },
   [EME]: { L: [0.071, 0.022, 0.016, 0.357, 0.02], S: [0.392, 0.191, 0.12], pelo: Y(0.345), ojos: Y(0.421), bra: 0.2 },
   [SEN]: { L: [0.435, 0.251, 0.032, 0.086, 0.038], S: [0.451, 0.212, 0.117], pelo: Y(0.345), ojos: Y(0.417), bra: 0.215, vestido: true, gafas: 0.94 },
@@ -24,10 +24,10 @@ export const TELA = {
   // quedan encima (el resto ya lo tienen puesto) · talla: su tamaño frente a los demás
   [CAL]: { L: [0.652, 0.31, 1, 1, 0.038], S: [0.434, 0.216, 0.144], pelo: Y(0.345), ojos: Y(0.426), bra: 0.205, nuevo: true, lleva: ['glasses', 'phone'] },
   [TRE]: { L: [0.119, 0.062, 0.014, 1, 0.736], S: [0.212, 0.08, 0.045], pelo: Y(0.345), ojos: Y(0.416), bra: 0.195, nuevo: true, lleva: ['glasses', 'phone', 'bolso'], gafas: 0.9 },
-  [IND]: { L: [0.072, 0.009, 1, 0.013, 1], S: [0.332, 0.15, 0.095], pelo: Y(0.345), ojos: Y(0.407), bra: 0.22, nuevo: true, lleva: [], talla: 0.93 },
+  [IND]: { dos: true, L: [0.072, 0.009, 1, 0.013, 1], S: [0.332, 0.15, 0.095], pelo: Y(0.345), ojos: Y(0.407), bra: 0.22, nuevo: true, lleva: [], talla: 0.93 },
   [VEN]: { L: [0.434, 0.242, 0.01, 0.025, 1], S: [0.485, 0.254, 0.178], pelo: Y(0.345), ojos: Y(0.416), bra: 0.2, nuevo: true, lleva: ['phone'], talla: 0.97 },
   [ATL]: { L: [0.039, 0.056, 0.016, 1, 0.018], S: [0.539, 0.287, 0.202], pelo: Y(0.345), ojos: Y(0.428), bra: 0.18, nuevo: true, lleva: ['glasses', 'phone'], gafas: 0.9 },
-  [CAR]: { L: [0.222, 0.014, 0.029, 0.056, 0.025], S: [0.474, 0.212, 0.141], pelo: Y(0.345), ojos: Y(0.411), bra: 0.2, nuevo: true, lleva: ['glasses'], gafas: 0.9, talla: 0.94 },
+  [CAR]: { dos: true, L: [0.222, 0.014, 0.029, 0.056, 0.025], S: [0.474, 0.212, 0.141], pelo: Y(0.345), ojos: Y(0.411), bra: 0.2, nuevo: true, lleva: ['glasses'], gafas: 0.9, talla: 0.94 },
   [CNE]: { L: [1, 1, 0.016, 1, 1], S: [0.347, 0.175, 0.133], pelo: Y(0.345), ojos: Y(0.393), bra: 0.21, nuevo: true, lleva: [] },
   [TER]: { L: [0.106, 0.095, 0.033, 0.021, 1], S: [0.479, 0.258, 0.209], pelo: Y(0.345), ojos: Y(0.42), bra: 0.2, nuevo: true, lleva: ['glasses', 'phone'] },
   [NEN]: { L: [0.451, 0.077, 0.1, 1, 1], S: [0.332, 0.159, 0.109], pelo: Y(0.345), ojos: Y(0.414), bra: 0.21, nuevo: true, lleva: ['glasses', 'phone'] },

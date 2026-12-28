@@ -1,20 +1,36 @@
-name: Personajes nuevos, tendidos (prueba corta)
+name: Personajes nuevos, cambio de cuerpo (prueba corta)
 on:
   push:
     branches: [personajes-2-piso]
 permissions:
   contents: read
 jobs:
-  piso:
+  cuerpo:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        que: [main, rama, arreglo]
+        n: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: |
-          for a in 0.06 0.09 0.13; do (CODO=$a timeout 700 node pipeline/smoke-piso.mjs > /tmp/p$a.txt 2>&1) & done; (CODO=0.09 timeout 700 node pipeline/smoke-peatones.mjs > /tmp/q.txt 2>&1) & wait
-          for a in 0.06 0.09 0.13; do echo "== CODO $a"; grep -a "FALLA\|Error" /tmp/p$a.txt || echo "todo ok"; done; echo "== peatones"; grep -a "FALLA\|Error\|golpeado" /tmp/q.txt
+          case ${{ matrix.que }} in
+            main) git checkout -q origin/main -- src pipeline public ;;
+            rama) git checkout -q origin/personajes-2 -- src pipeline public ;;
+          esac
+          for r in 1 2 3; do
+            for i in 1 2 3; do (timeout 200 node pipeline/smoke-variantes.mjs > /tmp/v$r$i.txt 2>&1) & done
+            (timeout 200 node pipeline/smoke-life.mjs > /tmp/l$r.txt 2>&1; echo "salida $?" >> /tmp/l$r.txt) &
+            wait
+          done
+          grep -ah "FALLA" /tmp/v*.txt | sort | uniq -c; echo "corridas completas: $(grep -al 'cambia de cuerpo' /tmp/v*.txt | wc -l)"; grep -ah "tienen su cuerpo 3D\|cambia de cuerpo" /tmp/v*.txt
+          grep -ah "^salida\|FALLA\|MAL" /tmp/l*.txt
