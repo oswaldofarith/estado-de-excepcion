@@ -6,7 +6,7 @@ import { ESTILO_QUEEN } from './cafivaqueen.js';
 
 export const CAFIVAS3D = {
   baby: { name: 'Cafiva Baby', carga: () => cargaCafiva('cafiva-baby'), mirada: true },
-  diva: { name: 'Cafiva Diva', carga: () => cargaCafiva('cafiva-diva', matLentejuelas) },
+  diva: { name: 'Cafiva Diva', carga: () => cargaCafiva('cafiva-diva', matLentejuelas), mirada: true },
   sweet: { name: 'Cafiva Sweet', carga: () => cargaCafiva('cafiva-sweet', matSweet), mirada: true },
   queen: { name: 'Cafiva Queen', carga: () => cargaCafiva('cafiva-queen', matQueen, ESTILO_QUEEN), mirada: true },
 };
