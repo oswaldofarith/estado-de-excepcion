@@ -41,6 +41,10 @@ jobs:
             timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { (cd "$GITHUB_WORKSPACE" && timeout 700 node pipeline/$f > /tmp/$f.2.txt 2>&1) && echo "A VECES FALLA (a la segunda pasó) $f" || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
+      - if: always() && matrix.tanda == 0 # la de la calle tiene azar: que pase siempre, no una vez
+        run: |
+          for t in 1 2 3; do seq 4 | xargs -P4 -I{} sh -c 'node pipeline/smoke-poses-calle.mjs > /tmp/calle-'$t'-{}.txt 2>&1 || { echo "MAL calle '$t'-{}"; grep -a "^FALLA" /tmp/calle-'$t'-{}.txt; touch /tmp/mal-calle; }'; done
+          grep -ha "salen todas\|pocos" /tmp/calle-*.txt; [ ! -e /tmp/mal-calle ]
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 45

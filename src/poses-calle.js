@@ -8,7 +8,7 @@ import { stepWalk } from './crowd.js';
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return d; };
 const rand = (a, b) => a + Math.random() * (b - a);
 const DURA = { taxi: [3.5, 6], saluda: [2.6, 3.4], cintura: [4, 8], brazos: [5, 10], cubre: [1.1, 1.6], peina: [2.6, 3.6], zapatos: [2.4, 3.6], pasadores: [5, 7], beso: [2, 2.4], cabeza: [2.4, 3.8] };
-const CAMINA = { taxi: 3, saluda: 3, pasadores: 1.7, cabeza: 1.4, peina: 1.4, zapatos: 1.2, cintura: 1, brazos: 0.8, beso: 0.7, corre: 2 };
+const CAMINA = { taxi: 3, saluda: 3, pasadores: 1.7, cabeza: 1.4, peina: 1.4, zapatos: 1.2, cintura: 1.3, brazos: 1.3, beso: 0.9, corre: 2 };
 const PARADA = { taxi: 2.2, brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.9, pasadores: 0.5 };
 const ANDEN = { brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.6 };
 const PARQUE = { brazos: 1.5, cintura: 1.8, cabeza: 1, peina: 1, zapatos: 1, saluda: 1.2, pasadores: 1.2, beso: 0.5 };
@@ -28,18 +28,18 @@ export class PosesCalle {
     for (const p of this.T.peds) { mira(p); if ((p.scare > 0 || (p.fi && p.fi.st)) && this.lejos(p) < 30) susto++; }
     const L = this.T.life; for (const p of L.park) mira(p); for (const s of L.stopsOn) for (const p of s.people) mira(p); for (const s of L.stations) for (const p of s.waiting) mira(p);
     this.n = n; this.paz = !susto; this.max = Math.max(2, Math.round(cerca * 0.24));
-    this.ritmo = Math.min(1, Math.max(0.4, cerca / 14)); // con poca gente cerca (en el celular), a cada quien le toca más seguido
+    this.ritmo = Math.min(1, Math.max(0.28, cerca / 14)); // con poca gente cerca (en el celular), a cada quien le toca más seguido
     if ((this.sal -= 0.5) <= 0 && this.paz && n < this.max + 1) this.seCruzan();
   }
   lejos(p) { return Math.hypot(p.pos.x - this.px, p.pos.z - this.pz); }
 
   // dos que se ven venir: uno saluda (o, entre adultos, lanza un beso) y casi siempre le responden. Se busca cada medio segundo hasta que alguien se cruza
   seCruzan() {
-    const P = this.T.peds, i0 = Math.floor(Math.random() * P.length);
+    const P = this.T.peds, i0 = Math.floor(Math.random() * P.length), tu = Math.random() < 0.12; // a ti, de vez en cuando: primero se busca a dos de la calle
     for (let k = 0; k < P.length; k++) {
       const p = P[(i0 + k) % P.length]; if (p.nino || !this.libre(p)) continue;
-      const q = this.alguien(p, P, 1.1); if (!q) continue;
-      const beso = !q.tu && adulto(p.h) && adulto(q.h) && !q.nino && Math.random() < 0.3;
+      const q = this.alguien(p, P, 1.1, 11, tu); if (!q) continue;
+      const beso = !q.tu && adulto(p.h) && adulto(q.h) && !q.nino && Math.random() < 0.35;
       this.saluda(p, beso ? 'beso' : 'saluda', q, P); this.sal = rand(9, 20); return;
     }
   }
@@ -56,28 +56,28 @@ export class PosesCalle {
   }
   escoge(lista, vale) {
     let t = 0; const L = [];
-    for (const id in lista) { const w = vale(id) * lista[id] * (this.ult.includes(id) ? 0.25 : 1); if (w > 0) { L.push([id, w]); t += w; } }
+    for (const id in lista) { const w = vale(id) * lista[id] * (this.ult.includes(id) ? 0.15 : 1); if (w > 0) { L.push([id, w]); t += w; } }
     let r = Math.random() * t; for (const [id, w] of L) if ((r -= w) <= 0) return id;
     return null;
   }
   empieza(p, id, { cara = p.heading, a = null, espera = 0, dura = 0 } = {}) {
     const d = DURA[id]; p.ge = { id, cara, a, espera, t: dura || rand(d[0], d[1]), va: 0 }; this.n++;
-    this.cuenta[id] = (this.cuenta[id] || 0) + 1; this.ult.push(id); if (this.ult.length > 3) this.ult.shift();
+    this.cuenta[id] = (this.cuenta[id] || 0) + 1; this.ult.push(id); if (this.ult.length > 5) this.ult.shift();
     return true;
   }
   corta(p) { if (p.ge) { p.ge = null; this.n--; } p.prisa = 0; if (p.h.gesto) { p.h.gesto = null; p.h.gestoLado = 0; } }
 
   // a quién saludar: alguien de pie cerca y más o menos al frente, o el jugador a pie
-  alguien(p, lista, ang = 1.5) {
-    let q = null, m = 9;
+  alguien(p, lista, ang = 1.5, hasta = 9, tu = true) {
+    let q = null, m = hasta;
     const ve = (x, z) => { const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz); return d > 2 && d < m && Math.abs(angDiff(p.heading, Math.atan2(dz, dx))) < ang ? d : 0; };
     for (const o of lista) if (o !== p && !(o.down > 0) && !(o.scare > 0) && !(o.fi && o.fi.st) && !o.ge && !o.story) { const d = ve(o.pos.x, o.pos.z); if (d) { m = d; q = o; } }
-    if (this.aPie) { const d = ve(this.aPie.x, this.aPie.z); if (d && (!q || Math.random() < 0.3)) q = { pos: this.aPie, tu: true }; }
+    if (this.aPie && tu) { const d = ve(this.aPie.x, this.aPie.z); if (d && (!q || Math.random() < 0.3)) q = { pos: this.aPie, tu: true }; }
     return q;
   }
   saluda(p, id, q, lista) {
     const cara = Math.atan2(q.pos.z - p.pos.z, q.pos.x - p.pos.x);
-    if (!q.tu && lista === this.T.peds && Math.random() < 0.75 && !q.nino && !q.dog && !(q.prisa > 0) && this.enVereda(q) && q.h.look.acc !== 'umbrella') this.empieza(q, 'saluda', { cara: cara + Math.PI, espera: rand(0.5, 1) }), (this.cuenta.responde = (this.cuenta.responde || 0) + 1); // le responden
+    if (!q.tu && lista === this.T.peds && Math.random() < 0.85 && !q.nino && !q.dog && !(q.prisa > 0) && this.enVereda(q) && q.h.look.acc !== 'umbrella') this.empieza(q, 'saluda', { cara: cara + Math.PI, espera: rand(0.5, 1) }), (this.cuenta.responde = (this.cuenta.responde || 0) + 1); // le responden
     return this.empieza(p, id, { cara });
   }
 

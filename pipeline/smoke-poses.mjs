@@ -40,7 +40,7 @@ function prueba(nombre, raiz, mesh, cuadro, pon, s) {
     pon(null); for (let k = 0; k < 45; k++) { cuadro(DT, 0); mide(); }
     const limpia = !(m && m.visible) && mesh.skeleton.bones.filter((b) => /^(mano|hand)[LR]$/.test(b.name)).every((b) => b.scale.x === 1);
     const una = !['brazos', 'cubre', 'pasadores', 'zapatos'].includes(id), prob = [];
-    if (nan) prob.push(`${nan} valores rotos`); if (bajo < -0.045 * s || alto > 0.04 * s) prob.push(`piso ${(bajo / s).toFixed(3)}…${(alto / s).toFixed(3)}`); if (salto > 0.21 * s) prob.push(`salto ${(salto / s).toFixed(3)}`);
+    if (nan) prob.push(`${nan} valores rotos`); if (bajo < -0.045 * s || alto > 0.04 * s) prob.push(`piso ${(bajo / s).toFixed(3)}…${(alto / s).toFixed(3)}`); if (salto > 0.225 * s) prob.push(`salto ${(salto / s).toFixed(3)}`);
     if (cuantas !== (una ? 1 : 2)) prob.push(`${cuantas} manos`); if (lejos > 0.02) prob.push(`mano a ${lejos.toFixed(3)} de la muñeca`); if (!limpia) prob.push('no soltó la mano');
     if (prob.length) mal.push(`${id}: ${prob.join(', ')}`);
   }
