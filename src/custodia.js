@@ -2,7 +2,7 @@
 // Tomás Martínez), los militares ocupan el carril de la acera con sus camionetas, una fila de barreras de concreto, la
 // valla de la vereda y los conos al inicio del cierre. Las camionetas son Great Wall Poer militares de verdad (parked.js):
 // se pueden tomar y manejar, y salen por el lado norte del cierre, que solo tiene conos. Los soldados están de guardia,
-// quietos, con casco, pasamontañas y fusil (los de las cárceles de la vía a Daule, viadaule.js). El carril cerrado se
+// con casco, pasamontañas y fusil (militares3d.js). El carril cerrado se
 // anota en world.closures para que los carros de la IA (traffic.js) se corran al carril libre y frenen antes de la barrera.
 // Arte original y aproximado: la posición de cada pieza es una recreación, no un plano. No lleva letreros.
 import * as THREE from 'three';
@@ -11,7 +11,8 @@ import { heightAt } from './terrain.js';
 import { parkSlot } from './parked.js';
 import { glowMat } from './fx.js';
 import { obx, lamp } from './oeste.js';
-import { soldier, sandbags } from './viadaule.js';
+import { sandbags } from './viadaule.js';
+import { Soldado3D } from './militares3d.js';
 
 // el tramo del Malecón frente al edificio (la vía de OSM 529403300, un solo sentido hacia el norte, 14 m de ancho):
 // A es el cruce con Imbabura y B el puente peatonal antes de Tomás Martínez
@@ -98,24 +99,24 @@ export class Custodia {
     // ---------- los soldados de guardia ----------
     const guard = [
       // en la barrera del inicio, mirando hacia el tráfico que llega
-      [3.5, -5.9, head + Math.PI - 0.2, 0], [4.5, -4.2, head + Math.PI + 0.25, 1],
+      [3.5, -5.9, head + Math.PI - 0.2], [4.5, -4.2, head + Math.PI + 0.25],
       // a lo largo del carril, entre las camionetas, mirando a la avenida
-      [19, vIn - 0.8, side + 0.3, 2], [28, vIn - 0.8, side - 0.3, 0],
+      [19, vIn - 0.8, side + 0.3], [28, vIn - 0.8, side - 0.3],
       // en la vereda, a los lados de la entrada del edificio, mirando a la calle
-      [24.5, -10.2, side, 1], [31.5, -10.2, side, 2],
+      [24.5, -10.2, side], [31.5, -10.2, side],
       // en la salida del cierre y en la esquina de Imbabura
-      [44, -5.4, head, 0], [-1, -7.6, side + 0.6, 1],
+      [44, -5.4, head], [-1, -7.6, side + 0.6],
     ];
     const n = low ? 5 : guard.length;
     for (let i = 0; i < n; i++) {
-      const [s, v, a, k] = guard[i], [x, z] = this.P(s, v);
-      soldier(b, x, Y(x, z), z, a, k);
+      const [s, v, a] = guard[i], [x, z] = this.P(s, v);
+      g.add(new Soldado3D(x, Y(x, z), z, a));
     }
     // ---------- el puesto de sacos de arena en la vereda, con un soldado adentro ----------
     {
       const [x, z] = this.P(38.5, -9.6);
       sandbags(b, x, z, 1.5, side - 1.5, side + 1.5);
-      soldier(b, x - this.nx * 0.4, Y(x, z), z - this.nz * 0.4, side, 1);
+      g.add(new Soldado3D(x - this.nx * 0.4, Y(x, z), z - this.nz * 0.4, side));
     }
     // ---------- la torre de luz portátil del puesto (encendida de noche, como los faroles) ----------
     {

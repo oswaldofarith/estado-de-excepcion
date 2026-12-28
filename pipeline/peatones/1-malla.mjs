@@ -46,6 +46,7 @@ for(let i=0;i<nw;i++){const [x,y,z]=px[i],c=cc[i],az=Math.abs(z),R=z>0,o=i*14,ad
   let a;if(M.derecho&&R){a=derecho(x,y,z,c,add,nh);}else if(y<M.axila)a=brazo[i];else{const t=Math.min(1,(y-M.axila)/(J.arm[1]+.03-M.axila)),g=mez(GX,GT,t),d=mez(M.suave||.004,Math.max(M.suave||0,.030),Math.min(1,t*1.6));a=pelo||cola?0:ss(az,g-d,g+d)*(1-ss(y,J.arm[1]+.028,J.arm[1]+.058));}
   if(!(M.derecho&&R))a*=nh;if(a>0&&!(M.derecho&&R)){const e=sub(J.fore,J.arm),L=len(e),t=dot(sub([x,y,az],J.arm),e)/L,f=ss(t,L-.024,L+.026);add(R?'armR':'armL',a*(1-f));add(R?'foreR':'foreL',a*f);}
   const r=nh-a;if(r<=0)continue;
+  if(M.pega&&!brazo[i]){const k=M.pega(x,y,z,...c);if(k){for(let q=0;q<14;q++)Wt[o+q]=0;add(k,1);duro[i]=1;continue;}}
   const ch=ss(y,J.chest[1]-.060,J.chest[1]+.020),sp=ss(y,J.hips[1]+.005,J.hips[1]+.075);
   add('chest',r*ch);add('spine',r*(1-ch)*sp);const low=r*(1-ch)*(1-sp);if(low<=0)continue;
   if(M.rigido&&M.rigido(x,y,z,...c)){add('hips',low);duro[i]=1;continue;}
@@ -107,12 +108,14 @@ const real=(p,n)=>{let bj=-1,bd=1e9;for(let a=-1;a<2;a++)for(let d=-1;d<2;d++)fo
 const dens=[];for(let t=0;t<I.length;t+=300){const a=I[t],c=I[t+1];const l=len(sub(P[a],P[c]));if(l>1e-4)dens.push(Math.hypot(U[a][0]-U[c][0],U[a][1]-U[c][1])/l);}const DEN=dens.sort((a,c)=>a-c)[dens.length>>1];
 const PT=[[1/3,1/3,1/3],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.7,.15,.15],[.15,.7,.15],[.15,.15,.7]],arregla=F=>{let n=0;const o=F.map(t=>{
   for(const [en,col,tol] of M.parejo||[])if(t.every(v=>en(...P[v]))&&PT.some(b=>!tol(samp(...[0,1].map(k=>b[0]*U[t[0]][k]+b[1]*U[t[1]][k]+b[2]*U[t[2]][k]))))){let v=-1,d=1e9;for(let i=0;i<nv;i++)if(en(...P[i])){const e=len(sub(COL[i],col));if(e<d){d=e;v=i;}}n++;return t.map(i=>{P.push(P[i]);N.push(N[i]);U.push(U[v]);COL.push(COL[v]);w.push(w[i]);return P.length-1;});}
+  // un letrero partido entre dos pedazos: el triángulo del medio sigue con la textura de uno de ellos (placa: [cuáles, punto → u, v])
+  if(M.placa&&t.every(v=>M.placa[0](...P[v]))){n++;return t.map(i=>{const u=M.placa[1](...P[i]);P.push(P[i]);N.push(N[i]);U.push(u);COL.push(samp(...u));w.push(w[i]);return P.length-1;});}
   const nn=uni(cr(sub(P[t[1]],P[t[0]]),sub(P[t[2]],P[t[0]]))),R=PT.map(b=>real([0,1,2].map(k=>b[0]*P[t[0]][k]+b[1]*P[t[1]][k]+b[2]*P[t[2]][k]),nn));if(R.some(r=>r===null))return t;
   // ¿la textura está estirada, o ninguna esquina es de donde debe?
   const cj=R[0];let es=0;for(let k=0;k<3;k++){const a=t[k],c=t[(k+1)%3];es=Math.max(es,Math.hypot(U[a][0]-U[c][0],U[a][1]-U[c][1])/Math.max(2e-3,len(sub(P[a],P[c]))));}for(let i=0;i<7;i++)R[i]=COL[R[i]];const du=Math.min(...t.map(v=>Math.hypot(U[v][0]-U[cj][0],U[v][1]-U[cj][1])));if(es<DEN*2&&du<.12)return t;
   const e0=PT.reduce((s,b,i)=>s+len(sub(R[i],samp(...[0,1].map(k=>b[0]*U[t[0]][k]+b[1]*U[t[1]][k]+b[2]*U[t[2]][k])))),0)/7;if(e0<(M.umbral||38))return t;
   const [e1,v]=[...t,cj].map(v=>[R.reduce((s,r)=>s+len(sub(r,COL[v])),0)/7,v]).sort((a,c)=>a[0]-c[0])[0];if(e1>e0*.55)return t;n++;return t.map(i=>{P.push(P[i]);N.push(N[i]);U.push(U[v]);COL.push(COL[v]);w.push(w[i]);return P.length-1;});});console.log('  triángulos a caballo:',n);return o;};
-const F1=franjas(arregla(baja(CERCA))),F2=franjas(arregla((M.flecos?(floja=true,otra()):0,baja(floja?1650:LEJOS))));
+const F1=franjas(arregla(baja(M.cerca||CERCA))),F2=franjas(arregla((M.flecos?(floja=true,otra()):0,baja(floja?1650:LEJOS))));
 // los vértices de la versión de lejos van primero, así esa versión lee solo el comienzo
 const re=new Map(),or=[];const num=v=>{if(!re.has(v)){re.set(v,or.length);or.push(v);}return re.get(v);},idx2=F2.flat().map(num),nv2=or.length,idx=F1.flat().map(num),cnt=or.length;
 const peso14=i=>Wt.subarray(w[i]*14,w[i]*14+14);
