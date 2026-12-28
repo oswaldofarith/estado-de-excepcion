@@ -1,0 +1,5 @@
+ok   maneja-pc: abre la puerta y se sube {"abre":true,"sube":true}
+ok   maneja-pc: acelera, las ruedas giran y las de adelante doblan {"max":12.4,"giro":27,"dobla":0.11,"atras":0,"anduvo":8.2,"nivel":0,"fps":1}
+ok   maneja-pc: al chocar manejando se abolla 
+ok   maneja-pc: se baja por la puerta del conductor lado -1.97
+ok   maneja-pc: sin errores en la consola 
