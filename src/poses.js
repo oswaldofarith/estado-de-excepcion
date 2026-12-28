@@ -124,7 +124,7 @@ const costado = (M, y) => { const a = lim((y - M.y0) / 0.04, 0, TY - 1.001), p =
 const vaciaM = () => ({ on: false, w: 0, P: V(), q: Qn(), a: 0, b: 0, m: 0, l: 0.18 });
 // lado: con qué mano lo hace (1 derecha, −1 izquierda) · libre: qué manos tiene libres [izquierda, derecha]
 export const nuevoGesto = () => ({ id: null, w: 0, t: 0, lado: 1, libre: [true, true], semilla: Math.random() * 10, manos: [vaciaM(), vaciaM()], dx: 0, dy: 0, pie: 0 });
-const ENTRA = { pasadores: 1.3, zapatos: 0.7, brazos: 0.75, cintura: 0.65, cubre: 0.48, beso: 0.55, taxi: 0.8, saluda: 0.6, peina: 0.75, cabeza: 0.7 };
+const ENTRA = { pasadores: 1.45, zapatos: 0.7, brazos: 0.75, cintura: 0.65, cubre: 0.54, beso: 0.55, taxi: 0.8, saluda: 0.6, peina: 0.75, cabeza: 0.7 };
 // lo que manda la escena: qué gesto (o null) hace ahora. Entra y sale suave; si cambia de uno a otro, primero baja el que tenía
 export function avanza(g, id, dt, sube = 1, baja = 1) {
   const quiere = id && esPose(id) ? id : null;
