@@ -1,0 +1,43 @@
+name: La camioneta de CNEL EP publicada (prueba)
+
+# Abre la página publicada (GitHub Pages) y repite las pruebas de la camioneta y de que el mapa entero cargue.
+on:
+  push:
+    branches: [comprueba-cnelpoer]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [cnel-pc, cnel-tel, manejar-pc, manejar-tel, panel, regiones]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: En la página publicada (${{ matrix.parte }})
+        env:
+          PARTE: ${{ matrix.parte }}
+          BASE: https://oswaldofarith.github.io/estado-de-excepcion/
+        run: if [ "$PARTE" = regiones ]; then node pipeline/publicado-regiones.mjs capturas; else node pipeline/shots-cnelpoer.mjs capturas; fi
+      - name: Guardar capturas
+        if: always()
+        env:
+          CAP: capturas-cnelpoer-pub-${{ matrix.parte }}
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
