@@ -1,0 +1,6 @@
+ok   tel: aparece con su modelo 
+ok   tel: se sube por la puerta del conductor ok
+ok   tel: anda y le giran las ruedas {"d":9.4,"vel":8.7,"giro":[0.872,0.872,0.863,0.863],"pos":[[3.55,0.49,1.19],[3.55,0.53,-1.19],[-3.08,0.51,1.19],[-3.08,0.55,-1.19]]}
+ok   tel: al chocar contra otro carro se abolla {"dent":true,"dentro":true,"d":7.5}
+ok   tel: se baja ok
+ok   tel: sin errores en la consola 
