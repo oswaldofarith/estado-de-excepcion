@@ -131,7 +131,7 @@ const pone = (page, ia) => page.evaluate(async (ia) => { // en la calle, donde n
 const conChofer = (page) => page.evaluate(async () => {
   const g = window.__gye, H = window.__H, v = window.__car;
   v.driver = 'ai'; v.ai = null;
-  const u = g.traffic.updateAI; g.traffic.updateAI = function (q, ...r) { if (q === v) return; return u.call(this, q, ...r); };
+  const u = g.traffic.updateAI; g.traffic.updateAI = function (q, ...r) { if (q === v) return true; return u.call(this, q, ...r); };
   for (let i = 0; i < 300 && !v.mesh.userData.body.userData.chofer; i++) await H.sleep(200);
   v.sync(); await H.sleep(800); v.sync();
   const c = v.mesh.userData.body.userData.chofer;
@@ -313,7 +313,7 @@ for (const size of ['pc', 'tel']) {
   await shot(page, `${size}-choque.png`);
   let outR = '', fuera = false;
   for (let i = 0; i < 100 && outR !== 'ok'; i++) { outR = await page.evaluate(() => { const g = window.__gye, v = window.__car; v.vel.x = v.vel.z = 0; return v.absSpeed > 1 ? 'fast' : g.player.toggleCar(); }); if (outR !== 'ok') await page.waitForTimeout(300); }
-  for (let i = 0; i < 800 && !fuera; i++) { fuera = await page.evaluate(() => !window.__gye.player.vehicle && !(window.__gye.player.busyT > 0)); await page.waitForTimeout(150); }
+  for (let i = 0; i < 800 && !fuera; i++) { fuera = await page.evaluate(() => !window.__gye.player.vehicle && !window.__gye.player.leaving && !(window.__gye.player.busyT > 0)); await page.waitForTimeout(150); }
   await page.waitForTimeout(1500);
   const fin = await page.evaluate(() => { const m = window.__gye.player.mesh; return { ve: m.visible, rx: m.rotation.x, rz: m.rotation.z, e: +(m.scale.x / (m.userData.baseScale * window.__gye.gente.k)).toFixed(2), pose: !!m.userData.board }; });
   check(`${size}: se baja y queda de pie`, outR === 'ok' && fuera && fin.ve && !fin.pose && Math.abs(fin.e - 1) < 0.05 && Math.abs(fin.rx) + Math.abs(fin.rz) < 0.01, JSON.stringify(fin));
