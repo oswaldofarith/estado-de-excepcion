@@ -1,0 +1,2 @@
+ok   las 991 regiones llegan enteras  pedidas de nuevo: 3
+ok   sin errores en la consola 
