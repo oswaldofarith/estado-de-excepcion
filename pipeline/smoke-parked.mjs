@@ -131,14 +131,14 @@ ok(sc.v && sc.v.type.startsWith('camion_p') && sc.v.t.cargo, `el camión es de v
   bB.build();
   player.pos.x = 7103; player.pos.z = 7004;
   for (let i = 0; i < 3; i++) p0.update(0.35, player);
-  ok(sb && sb.v && sb.v.type.startsWith('bus_p') && sb.v.t.L > 10, `el bus del andén es de verdad (${sb && sb.v && sb.v.type})`);
+  ok(sb && sb.v && sb.v.type === 'bus_urbano' && sb.v.t.L > 12, `el bus del andén es el urbano (${sb && sb.v && sb.v.type})`);
   player.pos.x = 7003; player.pos.z = 7006;
   for (let i = 0; i < 3; i++) p0.update(0.35, player);
 }
 ok([sp, sm, sc].every((s) => s.v && s.v.driver === null && traffic.vehicles.includes(s.v)), 'los tres están sin chofer en el tráfico');
 // los que eran adorno: tráileres del puerto, articulados de la Metrovía, circo, chocones, motos, mixers y volquetas
 {
-  const KIND = [['rig_box', 'rig_p'], ['rig_box20', 'rig_p'], ['rig_van', 'rig_p'], ['rig_flat', 'rig_p'], ['metro_p', 'metro_p'],
+  const KIND = [['rig_box', 'rig_p'], ['rig_box20', 'rig_p'], ['rig_van', 'rig_p'], ['rig_flat', 'rig_p'], ['metro', 'metro'],
     ['circo_semi', 'circo_semi_'], ['circo_casa', 'circo_casa_'], ['chocon', 'chocon_'], ['moto', 'moto_'], ['mixer', 'mixer_'], ['volqueta', 'volqueta_']];
   const bX = new Builder(), got = [];
   KIND.forEach(([type], i) => got.push(parkSlot(9000 + i * 40, 9000, 0, { owner: bX, type })));
@@ -148,6 +148,7 @@ ok([sp, sm, sc].every((s) => s.v && s.v.driver === null && traffic.vehicles.incl
   ok(parkSlot(9000 - 5, 9000, 0) === null, 'un carro sobre el remolque del tráiler no cabe');
   bX.build();
   for (const [type, pre] of KIND) {
+    if (type === 'metro') continue; // el articulado de siempre: su modelo se baja (bus3d.js)
     const groupTypes = Object.keys(CAR_TYPES).filter((k) => CAR_TYPES[k].group === type);
     ok(groupTypes.length > 0 && groupTypes.every((k) => k.startsWith(pre)), `${type}: ${groupTypes.length} variantes`);
     for (const k of groupTypes) {
@@ -185,5 +186,6 @@ for (const t of parkedTypes(18)) { const g = parkedBodyGeo(t); const tri = (g.in
 console.log(`carrocerías de media distancia: hasta ${maxT} triángulos, ${Math.round(sum / 18)} en promedio`);
 console.log(`en el teléfono, ${p1.R.midCap} carros a media distancia serían hasta ${Math.round((p1.R.midCap * sum) / 18 / 1000)} mil triángulos`);
 if (maxT > 2500) fail('una carrocería de lejos pasa de 2500 triángulos');
+ok(!Object.keys(CAR_TYPES).some((k) => k === 'bus' || /^(bus_p|bus_urb\d|metro_p)/.test(k)), 'ya no quedan buses de modelo simple');
 console.log(bad ? `${bad} fallas` : 'todo bien');
 process.exit(bad ? 1 : 0);
