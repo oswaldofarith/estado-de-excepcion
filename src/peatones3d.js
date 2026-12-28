@@ -37,7 +37,7 @@ export const PEATONES3D = {
   'mujer-atletica': { name: 'Mujer atlética', sub: 'Con licras: junto a los gimnasios y caminando por la ciudad.', kind: 'woman', max: [2, 1], paso: 1.45, est: { brazos: 0.14 } },
   'senora-cartera': { name: 'Señora de la cartera', sub: 'Con la mano en la correa, por toda la ciudad.', kind: 'old', max: [2, 1], paso: 1.0 },
   'trabajador-cnel': { name: 'Trabajador de CNEL', sub: 'Junto al edificio de CNEL en La Garzota y a la Planta Sur.', kind: 'man', max: [3, 2], paso: 1.25 },
-  'joven-terno': { name: 'Joven de terno', sub: 'En el centro, donde la gente va de traje.', kind: 'man', max: [2, 1], paso: 1.35 },
+  'joven-terno': { name: 'Joven de terno', sub: 'En el centro, donde la gente va de traje.', kind: 'man', max: [2, 1], paso: 1.35, est: { mano: 0.045 } },
   'nengoso': { name: 'Ñengoso', sub: 'Con gorra y riñonera, sobre todo en los barrios.', kind: 'man', max: [3, 2], paso: 1.2 },
 };
 export const interruptor = (id) => 'p3d:' + id;
@@ -230,6 +230,7 @@ function materialSombra(tex) {
 const _tela = new Float32Array(16), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
 const _v = new THREE.Matrix4(), _i = new THREE.Matrix4(), _p = new THREE.Vector3();
 const CUERPOS = ['hincha-barcelona', 'mujer-curvilinea', 'hombre-afroecuatoriano', 'senora-vestido', 'hincha-emelec', 'hombre-mayor-guayabera', 'nino-7-anos'];
+for (const id in PEATONES3D) if (TELA[id].nuevo) PEATONES3D[id].est = { recto: 0.8, ...PEATONES3D[id].est }; // parados, con las piernas rectas
 const TODOS = [...CUERPOS, ...Object.keys(PEATONES3D).filter((id) => TELA[id].nuevo)]; // en la computadora se bajan todos; en el teléfono, estos últimos solo si hacen falta
 const ocupada = (h) => h.lp[6] > 0.01 || !!(h.fx && h.fx.w > 1e-3); // en el suelo o peleando: no se la toca
 const repite = (cr, h) => { const p = h.lp; cr.pose(h, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]); }; // la misma pose, ya con su nuevo cuerpo
@@ -288,7 +289,7 @@ export class Peatones3D {
           const y0 = y - alza, g = yo.suelo(x, z, y0) - y0, d = g > -0.06 && g < 0.32 ? g : 0;
           c.sube += c.listo ? (d - c.sube) * 0.3 : d; y += c.sube;
         }
-        posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s * talla, alza, gx || 0, gz || 0); c.listo = true;
+        c.E.quieta = c.h && c.h.an ? 1 - c.h.an.mv : 0; posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s * talla, alza, gx || 0, gz || 0); c.listo = true;
       },
       tobillo: (M, f, i, hx, hz) => tobillo(m.d, M, f, hx, hz),
       mano: (out) => palma(c.E, m.d, 1, out),

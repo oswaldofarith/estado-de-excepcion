@@ -42,7 +42,7 @@ const inPage = () => {
     const h = window.__crea(id, false); if (!h) return null; const w = 330, H = 680, c = document.createElement('canvas'); c.width = w * 10; c.height = H; const ctx = c.getContext('2d'), { k } = q, p = { h, k, x: q.ox, z: q.oz, a: Math.atan2(q.uz, q.ux) }; let n = 0;
     const ve = (a0, d = 6, al = 1.15, mi = 0.86, fov = 20) => { const a = p.a + a0; recorta(ctx, camara(p.x + Math.cos(a) * d * k, y(p.x, p.z) + al * k, p.z + Math.sin(a) * d * k, p.x, y(p.x, p.z) + mi * k, p.z, fov), w * n++, w, H); };
     paso(p, 0, 40); ve(0); ve(1.57); ve(Math.PI); ve(-1.57); ve(0.7, 2.2, 0.55, 0.14, 24);
-    paso(p, 1.25, 40); ve(1.57); paso(p, 1.25, 8); ve(0.5); paso(p, 1.25, 7); ve(2.4); paso(p, 4.4, 40); ve(1.57); paso(p, 4.4, 6); ve(0.5);
+    paso(p, 1.25, 40); p.x = q.ox; p.z = q.oz; ve(1.57); paso(p, 1.25, 8); ve(0.5); paso(p, 1.25, 7); ve(2.4); p.x = q.ox; p.z = q.oz; paso(p, 4.4, 34); p.x -= Math.cos(p.a) * 4 * k; p.z -= Math.sin(p.a) * 4 * k; paso(p, 4.4, 1); ve(1.57); paso(p, 4.4, 6); ve(0.5);
     C.remove(h); return c.toDataURL('image/jpeg', 0.9);
   };
   window.__variantes = (id, q, n = 6) => {
@@ -62,7 +62,7 @@ const inPage = () => {
     for (const v of [...T.vehicles]) if (v !== g.player.vehicle && !v.own && Math.hypot(v.pos.x - ox, v.pos.z - oz) < 14) T.removeVehicle(v);
     for (const p of [...T.peds]) if (!M.includes(p) && Math.hypot(p.pos.x - ox, p.pos.z - oz) < 26) { C.remove(p.h); T.peds.splice(T.peds.indexOf(p), 1); }
     // caminando por la vereda, unos vienen y otros van
-    M.forEach((p, i) => { const a = (3.6 + i * 1.15) * k, b = ((i * 3) % 4 - 1.5) * 0.72 * k; p.q = { h: p.h, k, x: ox + ux * a - uz * b, z: oz + uz * a + ux * b, a: Math.atan2(uz, ux) + (i % 3 === 2 ? 0 : Math.PI) + (i % 2 ? 0.2 : -0.15), ph: i }; p.pos.x = p.q.x; p.pos.z = p.q.z; });
+    M.forEach((p, i) => { const a = (3.6 + i * 1.15) * k, b = ((i * 3) % 4 - 2.1) * 0.68 * k; p.q = { h: p.h, k, x: ox + ux * a - uz * b, z: oz + uz * a + ux * b, a: Math.atan2(uz, ux) + (i % 3 === 2 ? 0 : Math.PI) + (i % 2 ? 0.2 : -0.15), ph: i }; p.pos.x = p.q.x; p.pos.z = p.q.z; });
     for (let i = 0; i < 12; i++) M.forEach((p) => { const q = p.q; q.x -= Math.cos(q.a) * 0; C.pose(p.h, (q.x += Math.cos(q.a) * 0.03), y(q.x, q.z), (q.z += Math.sin(q.a) * 0.03), q.a, 0.2, 0.01); if (p === M[M.length - 1]) C.flush(DT); });
     const t = innerWidth < innerHeight, f = window.__foto(camara(ox - ux * 1.2 * k, y(ox, oz) + 1.7 * k, oz - uz * 1.2 * k, ox + ux * 7 * k, y(ox, oz) + 0.85 * k, oz + uz * 7 * k, t ? 60 : 42));
     return { con, foto: f, ids: M.map((p) => p.h.m3.cuerpo.id) };
@@ -90,7 +90,7 @@ if (parte === 'retratos' || parte === 'variantes') {
     if (r) guarda(`${parte}-${id}`, r.foto || r);
   }
   check('sin errores en la consola', !errors.length, errors.slice(0, 2).join(' | ')); await ctx.close();
-} else for (const [lugar, en] of [['centro', '-300,900'], ['mercado', '-462,300'], ['cnel', '-1079,-5130'], ['gimnasio', '-1242,-1578'], ['barrio', '-1214,4098']]) {
+} else for (const [lugar, en] of [['centro', '-300,900'], ['mercado', '-462,350'], ['cnel', '-1079,-5130'], ['gimnasio', '-1242,-1578'], ['barrio', '-1214,4098']]) {
   if (parte === 'noche' && ['gimnasio', 'mercado'].includes(lugar)) continue;
   const { ctx, page, errors } = await abre(`en=${en}&hora=${parte === 'noche' ? 20.5 : 12}`, { width: 1280, height: 760 });
   const r = await saca(page, (ids) => { window.__semilla(9); const r = window.__calle(ids); window.__quieto(false); return r; }, IDS);
