@@ -55,7 +55,7 @@ export function decodeBaby(j) {
   }
   const inv = joint.map((p, i) => new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion(...bind[i]), new THREE.Vector3(1, 1, 1)).invert());
   // la suela: talón y punta de cada pie, desde el tobillo
-  const f = J.foot, suela = [[-0.028 * j.alto - f[0], -f[1], 0], [0.052 * j.alto - f[0], -f[1], 0]];
+  const f = J.foot, [talon, punta] = j.suela || [-0.028 * j.alto, 0.052 * j.alto], suela = [[talon - f[0], -f[1], 0], [punta - f[0], -f[1], 0]];
   // largo de la pierna frente a la del protagonista: su paso se acorta en la misma medida
   return { geo, off, inv, suela, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
 }
@@ -144,7 +144,7 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   S.lx = x; S.lz = z;
   const v = v0 != null ? v0 / k : dt > 0 ? paso / dt : 0;
   if (dt > 0) { S.v += (v - S.v) * Math.min(1, dt * 10); S.mv += ((v > 0.08 ? 1 : 0) - S.mv) * Math.min(1, dt * 6); }
-  const mv = S.mv, W = CL.walk, I = CL.idle, corto = 0.74; // con falda y tacos, pasos más cortos
+  const mv = S.mv, W = CL.walk, I = CL.idle, E = d.estilo || {}, corto = E.paso ?? 0.74; // con falda y tacos, pasos más cortos
   S.ph = (S.ph + ((v0 != null ? v * dt : paso) / (W.stride * d.pierna * corto)) + (mv > 0.05 && v < 0.08 ? dt * 0.5 * mv : 0)) % 1;
   const fw = S.ph * W.n, fi = ((S.t * 0.85) % I.dur) / I.dur * I.n;
   const Q = [];
@@ -169,11 +169,12 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   gira(B.hips, qaxis(X, lado)); gira(B.spine, qaxis(X, -lado * 1.5)); gira(B.head, qaxis(X, lado * 0.45));
   for (const [t, s] of [['thighL', 1], ['thighR', -1]]) gira(B[t], qaxis(X, -lado - s * (0.035 * mv + 0.045 * parada)));
   // parada, una rodilla suelta y ese pie un poco adelante
-  gira(B.thighR, qaxis(Z, 0.17 * parada)); gira(B.shinR, qaxis(Z, -0.27 * parada));
+  const suelta = E.izquierda ? 'L' : 'R';
+  gira(B['thigh' + suelta], qaxis(Z, 0.17 * parada)); gira(B['shin' + suelta], qaxis(Z, -0.27 * parada));
 
   // brazos: un poco abiertos para no cruzar la falda; los gestos mandan
-  for (const [a, f, s] of [['armL', 'foreL', -1], ['armR', 'foreR', 1]]) { gira(B[a], qaxis(X, -s * (0.17 - 0.03 * mv))); gira(B[f], qaxis(Z, 0.12 * parada)); }
-  const G = gesto(act, S.t), kg = primera || dt === 0 ? 1 : Math.min(1, dt * 6);
+  for (const [a, f, s] of [['armL', 'foreL', -1], ['armR', 'foreR', 1]]) { gira(B[a], qaxis(X, -s * ((E.abre ?? 0.17) - 0.03 * mv))); gira(B[f], qaxis(Z, 0.12 * parada)); }
+  const G = E.gesto?.(act, S.t) || gesto(act, S.t), kg = primera || dt === 0 ? 1 : Math.min(1, dt * 6);
   S.gr += ((G.R ? 1 : 0) - S.gr) * kg; S.gl += ((G.L && mv < 0.5 ? 1 : 0) - S.gl) * kg;
   const va = (A, N) => (!A || kg === 1 ? N.slice() : A.map((q, i) => q + (N[i] - q) * kg));
   if (G.R) S.R = va(S.R, G.R); if (G.L) S.L = va(S.L, G.L);
