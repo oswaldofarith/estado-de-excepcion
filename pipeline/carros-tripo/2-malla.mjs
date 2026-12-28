@@ -1,16 +1,19 @@
 // 2) aligera cada pieza que sacó 1-partes.py y arma public/carros3d/<id>.json con su textura al lado.
-// Uso: node 2-malla.mjs <s05|tahoe> carpeta-de-1-partes destino/<id>.json [factor de triángulos]
+// Uso: node 2-malla.mjs <s05|tahoe|h6> carpeta-de-1-partes destino/<id>.json [factor de triángulos]
 // Colapso de aristas con error cuádrico en 8 dimensiones (posición, normal y uv), el mismo método de pipeline/jj/4-malla.mjs.
 import fs from 'fs';import path from 'path';import {encV,decV,encI,decI} from '../jj/codec.mjs';
 const [,,who,dir,out,fac]=process.argv,meta=JSON.parse(fs.readFileSync(`${dir}/${who}.json`)),K=+fac||1;
-const META={body:who==='s05'?13000:12000,doorL:1000,doorR:1000,wheel:1000,head:180,tail:260};
+const META={body:who==='tahoe'?12000:who==='h6'?15000:13000,doorL:1000,doorR:1000,wheel:who==='h6'?1250:1000,head:180,tail:260};
+// el H6 va en dos pasadas (ver README): SOLO=carpeta deja la malla liviana sin mirar la textura; LISTO=1 comprime la que ya trae su dibujo nuevo
+const SOLO=process.env.SOLO,LISTO=process.env.LISTO;
 const sub=(a,c)=>[a[0]-c[0],a[1]-c[1],a[2]-c[2]],dot=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2],len=a=>Math.hypot(a[0],a[1],a[2]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],uni=a=>{const l=len(a)||1;return a.map(v=>v/l)};
 const lee=k=>{const b=fs.readFileSync(`${dir}/${who}-${k}.bin`);return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));};
 
 function aligera(name,R,META){
   const P=[],N=[],U=[];let I=[];const key=new Map(),E5=5e4;
-  for(let i=0;i<R.length;i+=8){const s=[Math.round(R[i]*E5),Math.round(R[i+1]*E5),Math.round(R[i+2]*E5),Math.round(R[i+3]*30),Math.round(R[i+4]*30),Math.round(R[i+5]*30),Math.round(R[i+6]*8192),Math.round(R[i+7]*8192)].join();
-    if(!key.has(s)){key.set(s,P.length);P.push([R[i],R[i+1],R[i+2]]);N.push([R[i+3],R[i+4],R[i+5]]);U.push([R[i+6],R[i+7]]);}I.push(key.get(s));}
+  for(let i=0;i<R.length;i+=8){const s=[Math.round(R[i]*E5),Math.round(R[i+1]*E5),Math.round(R[i+2]*E5),Math.round(R[i+3]*30),Math.round(R[i+4]*30),Math.round(R[i+5]*30),...(SOLO?[]:[Math.round(R[i+6]*8192),Math.round(R[i+7]*8192)])].join();
+    if(!key.has(s)){key.set(s,P.length);P.push([R[i],R[i+1],R[i+2]]);N.push([R[i+3],R[i+4],R[i+5]]);U.push(SOLO?[0,0]:[R[i+6],R[i+7]]);}I.push(key.get(s));}
+  if(LISTO){const F=[];for(let t=0;t<I.length;t+=3)F.push(I.slice(t,t+3));return{P,N,U,F};}
   const wk=new Map(),w=P.map(p=>{const s=p.map(a=>Math.round(a*E5)).join();if(!wk.has(s))wk.set(s,wk.size);return wk.get(s);});
   {const I2=[];for(let t=0;t<I.length;t+=3){const a=w[I[t]],b=w[I[t+1]],c=w[I[t+2]];if(a!==b&&b!==c&&a!==c)I2.push(I[t],I[t+1],I[t+2]);}I=I2;}
   const nw=wk.size,nv=P.length,nt=I.length/3;
@@ -64,8 +67,10 @@ function comprime({P,N,U,F}){F=orden(F);const re=new Map(),or=[];const idx=F.fla
   const ei=encI(idx),di=decI(ei,idx.length);for(let t=0;t<idx.length;t+=3)if(![0,1,2].some(r=>[0,1,2].every(q=>idx[t+q]===di[t+(q+r)%3])))throw Error('índices');r.idx=b64(ei);return r;}
 const parts={},crudo={};
 for(const k of Object.keys(META)){const m=aligera(k,lee(k),META[k]*(k==='head'||k==='tail'?1:K));
+  if(SOLO){const a=[];for(const t of m.F)for(const i of t)a.push(...m.P[i],...uni(m.N[i]),0,0);fs.writeFileSync(`${SOLO}/${who}-${k}.bin`,Buffer.from(new Float32Array(a).buffer));continue;}
   if(k==='body'){const R=lee('fondo');for(let i=0;i<R.length;i+=24){const t=[];for(let j=i;j<i+24;j+=8){m.P.push([R[j],R[j+1],R[j+2]]);m.N.push([R[j+3],R[j+4],R[j+5]]);m.U.push([R[j+6],R[j+7]]);t.push(m.P.length-1);}m.F.push(t);}}
   crudo[k]=m;parts[k]=comprime(m);}
+if(SOLO)process.exit();
 const f4=v=>+v.toFixed(4),id=path.basename(out,'.json');
 const js={id,L:f4(meta.L),W:f4(meta.W),H:f4(meta.H),tex:1,wheel:{r:f4(meta.wheel.r),pos:meta.wheel.pos.map(p=>p.map(f4))},doors:meta.doors.map(d=>({side:d.side,hinge:d.hinge.map(f4)})),parts};
 fs.writeFileSync(out,JSON.stringify(js));for(const s of ['','-m'])fs.copyFileSync(`${dir}/${who}${s}.webp`,out.replace(/\.json$/,s+'.webp'));
