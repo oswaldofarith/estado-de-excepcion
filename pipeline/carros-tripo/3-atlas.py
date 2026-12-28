@@ -121,6 +121,9 @@ for w, Q in PEND.items():
     yy, xx, p, atras = (np.concatenate([q[i] for q in Q]) for i in range(4)); arb = cKDTree(D[w] * W6, balanced_tree=False)
     c = D[w + 'c'][arb.query(p * W6, k=5, workers=-1, eps=.1)[1]]; c = np.median(c, 1)
     if w == 'body':
+            for xr in (RU[0][0], RU[2][0]):  # por dentro de los pasos de rueda no hay pintura, solo plástico oscuro
+                dx, dy = p[:, 0] - xr, p[:, 1] - RR; ra = np.hypot(dx, dy) + 1e-6; ha = (p[:, 3] * dx + p[:, 4] * dy) / ra
+                k = (c[:, 3] > .12) & (np.abs(p[:, 2]) < .97) & ((ra < RR * 1.17) | (ra < RR * 1.32) & (np.abs(p[:, 2]) < .90) | (ra < RR * 1.6) & (np.abs(p[:, 2]) < .87) & (ha < 0)); c[k] = [.008, .008, .009, 0, .05]
             for (z0, z1, y1, y0), R_ in (((-.370, .362, 1.103, 1.043), (24, 44, 238)), ((-.606, -.522, .862, .826), (44, 57, 27))):
                 u, v = (p[:, 2] - z0) / (z1 - z0), (y1 - p[:, 1]) / (y1 - y0); o = .03 / (z1 - z0); k = atras & (u > -o) & (u < 1 + o) & (v > -.25) & (v < 1.25) & (p[:, 0] < -2.0)
                 if not k.any(): continue
