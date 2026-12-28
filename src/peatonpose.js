@@ -103,11 +103,7 @@ function enderezar(r, O) {
   }
 }
 const PIERNAS = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]];
-<<<<<<< HEAD
-const MANO = +(globalThis.process?.env.CODO || 0.09); // m sobre el plano en que descansa: con manga gruesa y un brazo encima de la vereda, menos se hunde
-=======
 const MANO = 0.09; // m sobre el plano en que descansa: con manga gruesa y un brazo encima de la vereda, menos se hunde
->>>>>>> personajes-2
 const MIRA = 0.3; // rad: lo más que voltea la cabeza sin pelear
 // E: cuerpoVacio() · d: esqueleto() · Q, hx, hy, hz, pelea, q0, x, y, z, s: lo que entrega crowd.js a h.m3
 // alza: lo que y ya trae de más por estar tendida (q0 la acuesta): aquí se cambia por lo que necesita este cuerpo
