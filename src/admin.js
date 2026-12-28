@@ -543,7 +543,7 @@ export class Admin {
     if (this.siteObj) { disposeTree(this.siteObj); this.siteObj = null; }
     for (const g of this.own || []) g.dispose();
     this.own = [];
-    this.model = null; this.anim = null; this.hasDoors = null; this.waitDetail = null; this.waitFull = null; this.hookJob = (this.hookJob || 0) + 1;
+    this.model = null; this.anim = null; this.hasDoors = null; this.waitDetail = null; this.waitFull = null; this.waitVitrina = null; this.hookJob = (this.hookJob || 0) + 1;
     if (this.$) this.$.loading.classList.add('hidden');
   }
 
@@ -687,6 +687,7 @@ export class Admin {
     if (t.completo && !g) { this.waitFull = () => { const q = t.completo(); if (q && t.suelta) t.suelta({ mesh: q }); return !!q; }; this.$.loading.classList.remove('hidden'); }
     g ||= (t.make || makeCarMesh)(it.type, () => 0.3);
     if (t.suelta) this.alQuitar = () => t.suelta({ mesh: g }); // el fuelle del articulado vuelve a los que usa la calle
+    if (t.vitrina && !t.vitrina(g)) this.waitVitrina = () => t.vitrina(g); // la mototaxi: su modelo completo, en cuanto baje
     const beam = g.userData && g.userData.beam;
     if (beam) beam.visible = false;
     return g;
@@ -1070,6 +1071,7 @@ export class Admin {
   tick(dt) {
     if (this.anim) this.anim(dt);
     // llegó el carro detallado que se estaba bajando
+    if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
     if (this.waitFull && this.waitFull()) { this.waitFull = null; this.show(this.cur, false); }
     if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
     // el índice de los detallados llegó después de abrir: se ofrece el botón
