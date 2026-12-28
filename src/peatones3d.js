@@ -38,7 +38,7 @@ export const PEATONES3D = {
   'senora-cartera': { name: 'Señora de la cartera', sub: 'Con la mano en la correa, por toda la ciudad.', kind: 'old', max: [2, 1], paso: 1.0 },
   'trabajador-cnel': { name: 'Trabajador de CNEL', sub: 'Junto al edificio de CNEL en La Garzota y a la Planta Sur.', kind: 'man', max: [3, 2], paso: 1.25 },
   'joven-terno': { name: 'Joven de terno', sub: 'En el centro, donde la gente va de traje.', kind: 'man', max: [2, 1], paso: 1.35 },
-  'nengoso': { name: 'Ñengoso', sub: 'Con gorra y riñonera, sobre todo en los barrios.', kind: 'man', max: [3, 2], paso: 1.2 },
+  'nengoso': { name: 'Ñengoso', sub: 'Con gorra y riñonera, sobre todo en los barrios.', kind: 'man', max: [1, 1], paso: 1.2 },
 };
 export const interruptor = (id) => 'p3d:' + id;
 const MUJER = 'mujer-curvilinea', NINO = 'nino-7-anos', SENORA = 'senora-vestido';
@@ -510,7 +510,7 @@ function lookDe(L, id, m) {
 export function elige(L, rnd = Math.random) {
   if (L.kind === 'kid' || L.oficio === 'jugos') return null;
   const largo = !(L.hem > 0.2 && L.hem < 1.2), gorra = L.hat === 'cap', equipo = L.pat === PAT.BARCELONA || L.pat === PAT.EMELEC || L.pat === PAT.ECUADOR;
-  if (L.kind === 'teen') return !L.fem && gorra && largo && !equipo && rnd() < 0.25 ? 'nengoso' : null;
+  if (L.kind === 'teen') return !L.fem && gorra && largo && !equipo && rnd() < 0.08 ? 'nengoso' : null;
   if (L.indig) return L.fem && L.longSkirt && rnd() < 0.5 ? 'indigena-anaco' : null;
   if (L.kind === 'man') {
     if (L.oficio === 'cnel') return rnd() < 0.5 ? 'trabajador-cnel' : null;
@@ -518,7 +518,7 @@ export function elige(L, rnd = Math.random) {
     if (L.pat === PAT.EMELEC) return 'hincha-emelec';
     if (L.pat === PAT.TRAJE) return rnd() < 0.5 ? 'joven-terno' : null;
     if (L.pat === PAT.GUAYABERA || (L.hairStyle === 'none' && !L.hat)) return rnd() < 0.4 ? 'calvo-guayabera' : null;
-    if (gorra && largo && !equipo && rnd() < 0.35) return 'nengoso';
+    if (gorra && largo && !equipo && rnd() < 0.1) return 'nengoso';
     return L.pat !== PAT.ECUADOR && rnd() < 0.3 ? 'hombre-afroecuatoriano' : null;
   }
   if (!L.fem) return L.pat === PAT.GUAYABERA || rnd() < 0.3 ? (L.pat === PAT.GUAYABERA && L.hairStyle === 'none' && !L.hat && rnd() < 0.5 ? 'calvo-guayabera' : 'hombre-mayor-guayabera') : null;
