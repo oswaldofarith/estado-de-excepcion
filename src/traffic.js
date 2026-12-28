@@ -54,8 +54,9 @@ export class Traffic {
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
     this.crowd.piso = pisoGente; this.crowd.terreno = heightAt; // de pie o tendidos, sobre la vereda y la calle dibujadas (suelo.js)
     // los peatones con modelo 3D propio, entre la gente de siempre (peatones3d.js)
-    this.p3d = new Peatones3D(scene, { cap: opts.lowSpec ? 12 : 24, sombras: !opts.lowSpec, lowSpec: opts.lowSpec });
+    this.p3d = new Peatones3D(scene, { cap: opts.lowSpec ? 26 : 56, sombras: !opts.lowSpec, lowSpec: opts.lowSpec });
     if (!this.crowd.piso) this.p3d.suelo = groundY;
+    this.multitudes = [this.crowd]; // a quiénes les toca un cuerpo 3D; main.js agrega a los vendedores (barrio.js)
     this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
@@ -346,6 +347,7 @@ export class Traffic {
 
   // ¿lo atropelló un carro? se cae y se levanta a los pocos segundos
   hitBy(p) {
+    if (p.nino || (p.h && p.h.look.kind === 'kid')) return false; // a los niños, no: se apartan (p3d.esquiva)
     for (const v of this.vehicles) {
       const vs = v.absSpeed;
       if (vs <= 4 || Math.abs(v.lift || 0) >= 1.5) continue;
@@ -413,8 +415,8 @@ export class Traffic {
         if (app > 0.6) { mx = ox / od + (-v.vel.z / vs) * 0.6; mz = oz / od + (v.vel.x / vs) * 0.6; speed = 4.5; p.flee = 0.6; }
       }
     }
-    // a la mujer con el niño no los toca ningún carro: se quitan los dos a tiempo
-    const quite = p.nino ? this.p3d.esquiva(p, this.vehicles, this.world) : null;
+    // a la mujer con el niño no los toca ningún carro, ni a los niños que andan solos: se quitan a tiempo
+    const quite = p.nino || p.h.look.kind === 'kid' ? this.p3d.esquiva(p, this.vehicles, this.world) : null;
     if (quite) { mx = quite.x; mz = quite.z; speed = quite.v; p.flee = 0.6; }
     if (!p.nino && this.hitBy(p)) { this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1); return; }
     const ml = Math.hypot(mx, mz) || 1;
@@ -497,6 +499,7 @@ export class Traffic {
       updateCarLods(this.vehicles, px, pz);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
+      this.p3d.reparte(this.multitudes, px, pz, this.camara);
       const ai = this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length;
       if (ai < maxCars) this.spawnCar(px, pz);
       if (this.peds.length < maxPeds) { this.spawnPed(px, pz); this.spawnPed(px, pz); }
@@ -553,8 +556,8 @@ export class Traffic {
     this.perros.end();
     this.life.update(dt, player, dens.ped, this.scale);
     if (this.daynight) { const hr = this.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
-    this.crowd.flush(dt);
     this.p3d.emite(this.camara);
+    this.crowd.flush(dt); // después: las gorras y carteras de quienes tienen cuerpo 3D salen de los huesos que acaba de armar emite
     this.updateIguanas(dt, player);
   }
 
