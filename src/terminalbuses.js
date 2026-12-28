@@ -3,8 +3,7 @@
 // tráfico como los demás (frenan por los peatones y los otros carros, se pueden chocar y tomar): lo único propio es que,
 // mientras están en el terminal, los guía un piloto (v.pilot, traffic.js) por el recorrido de abajo y no el mapa de calles.
 // Al terminar el recorrido siguen por la calle como un bus cualquiera. De noche casi no hay.
-import { Builder, PRIM, M } from './geom.js';
-import { CAR_TYPES, makeCarMesh } from './actors.js';
+import { hayBus } from './busurbano.js';
 import { nearestEdge, distToEdge } from './graph.js';
 
 const CC = [447.5, -5536.5], D = Math.PI / 180;
@@ -60,37 +59,6 @@ for (const L of LANES) {
 }
 export const URBANOS = { LANES, ROUTES, at, along };
 
-// ---------- los buses urbanos: blancos, con la franja de su línea y las puertas a la derecha ----------
-const LINEAS = [['#2f8fd8', '#1b57b4'], ['#3fb1ea', '#dfe7ec'], ['#2f9e6e', '#1d6b4a'], ['#d8453a', '#8f231c']];
-const geos = [];
-function busGeo(i) {
-  if (geos[i]) return geos[i];
-  const { L, W, H } = CAR_TYPES.bus, [c1, c2] = LINEAS[i], b = new Builder(), glass = '#22313f', white = '#f1f4f5';
-  const bx = (x0, x1, y0, y1, z0, z1, c) => b.addGeometry(PRIM.box, M((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0), c);
-  bx(-L / 2, L / 2, 0.42, H - 0.12, -W / 2, W / 2, white);
-  bx(-L / 2 + 0.15, L / 2 - 0.2, H - 0.12, H, -W / 2 + 0.12, W / 2 - 0.12, '#dfe5e8');
-  bx(-2.6, 0.2, H, H + 0.22, -0.75, 0.75, '#c9d0d4'); // el aire acondicionado
-  bx(-L / 2 - 0.01, L / 2 + 0.01, 0.42, 0.78, -W / 2 - 0.01, W / 2 + 0.01, c2);
-  bx(-L / 2 - 0.01, L / 2 + 0.01, 1.12, 1.4, -W / 2 - 0.01, W / 2 + 0.01, c1);
-  for (const s of [-1, 1]) {
-    for (let k = 0; k < 6; k++) { const x = -L / 2 + 0.55 + k * 1.72; bx(x, x + 1.56, 1.55, 2.5, s * (W / 2) - 0.02, s * (W / 2) + 0.02, glass); }
-    bx(L / 2 - 0.35, L / 2 - 0.1, 1.9, 2.4, s * (W / 2 + 0.06) - 0.09, s * (W / 2 + 0.06) + 0.09, '#1c2226'); // retrovisor
-  }
-  for (const x of [L / 2 - 1.25, -0.7]) { bx(x, x + 1.05, 0.5, 2.55, W / 2 - 0.02, W / 2 + 0.035, '#30414e'); bx(x + 0.49, x + 0.56, 0.5, 2.55, W / 2, W / 2 + 0.05, white); }
-  bx(L / 2 - 0.06, L / 2 + 0.03, 1.35, 2.5, -W / 2 + 0.14, W / 2 - 0.14, glass);
-  bx(L / 2 - 0.06, L / 2 + 0.04, 2.58, 2.9, -W / 2 + 0.3, W / 2 - 0.3, '#1a1d20');
-  bx(L / 2 + 0.03, L / 2 + 0.05, 2.65, 2.83, -0.75, 0.75, '#f0a838'); // el rótulo de la línea
-  bx(-L / 2 - 0.03, -L / 2 + 0.06, 1.6, 2.5, -W / 2 + 0.3, W / 2 - 0.3, glass);
-  for (const x of [L / 2 - 1.9, -L / 2 + 2.3]) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.44, s * (W / 2 - 0.08), 0.88, 0.3, 0.88, 0, Math.PI / 2), '#1a1a1a');
-  return (geos[i] = b.build());
-}
-for (let i = 0; i < LINEAS.length; i++) {
-  CAR_TYPES['bus_urb' + i] = {
-    ...CAR_TYPES.bus, circles: [-3.8, -1.3, 1.3, 3.8], big: true, snd: { p: 0.7, rough: 0.6 },
-    make: () => { const g = makeCarMesh('bus', () => 0.5); g.userData.body.geometry = busGeo(i); return g; },
-  };
-}
-
 // ---------- el despacho ----------
 let T = null; // { traffic, Vehicle, low }
 let list = [], wait = 0, filled = false, gate = null;
@@ -109,8 +77,8 @@ function libre(l) { const S = LANES[l].stops; for (let k = S.length - 1; k >= 0;
 function crea(l, k, e, q, st) {
   const R = ROUTES[l][e], a = at(R, q), off = st === 'para' ? LANES[l].off : 0;
   const x = a.x - a.dz * off, z = a.z + a.dx * off;
-  for (const v of T.traffic.vehicles) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 13) return null;
-  const v = new T.Vehicle(T.traffic.world, 'bus_urb' + Math.floor(Math.random() * LINEAS.length), x, z, Math.atan2(a.dz, a.dx));
+  for (const v of T.traffic.vehicles) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 15) return null;
+  const v = new T.Vehicle(T.traffic.world, 'bus_urbano', x, z, Math.atan2(a.dz, a.dx));
   v.driver = 'ai';
   v.ai = { speed: st === 'para' ? 0 : 7, stuck: 0, lane: 0, major: false };
   v.anden = { l, k, e, q, st, t: st === 'para' ? 3 + Math.random() * 14 : 0, held: 0, paradas: 0 };
@@ -127,6 +95,7 @@ export function tickTerminalBuses(dt) {
   if (list.length) list = list.filter((v) => v.pilot && v.driver === 'ai' && tr.vehicles.includes(v));
   if (gate && !list.includes(gate)) gate = null;
   if (!me || Math.hypot(me.x - CC[0], me.z - CC[1]) > 280) { if (!list.length) filled = false; return; }
+  if (!hayBus('calle')) return; // su modelo todavía se está bajando
   const max = cuantos(T.low), far = (R, q, r) => { const a = at(R, q); return Math.hypot(a.x - me.x, a.z - me.z) > r; };
   // al llegar, el terminal ya está trabajando: algunos buses están parados en sus andenes
   if (!filled) {
@@ -165,7 +134,7 @@ function pilot(v, dt, player, tr) {
   for (const o of list) {
     if (o === v || o.anden.l !== A.l || o.anden.st === 'para') continue;
     const d = o.anden.q - A.q;
-    if ((d > 0 || (d === 0 && list.indexOf(o) < list.indexOf(v))) && d < lead && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < 17) lead = d;
+    if ((d > 0 || (d === 0 && list.indexOf(o) < list.indexOf(v))) && d < lead && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < 19) lead = d;
   }
   if (A.st === 'entra') {
     const rem = ps - A.q;
@@ -176,9 +145,9 @@ function pilot(v, dt, player, tr) {
     // en el cruce de las salidas pasa uno a la vez
     const d = Math.hypot(v.pos.x - GATE.x, v.pos.z - GATE.z), next = at(R, A.q + 14), into = Math.hypot(next.x - GATE.x, next.z - GATE.z) < GATE.r;
     if (gate === v && d > GATE.r + 6 && !into) gate = null;
-    if (into || d < GATE.r) { if (!gate && lead > 17) gate = v; else if (gate !== v && d > GATE.r - 2 && (A.held += dt) < 40) target = 0; }
+    if (into || d < GATE.r) { if (!gate && lead > 19) gate = v; else if (gate !== v && d > GATE.r - 2 && (A.held += dt) < 40) target = 0; }
   }
-  if (lead < 15) target = Math.min(target, Math.max(0, lead - 13) * 1.5);
+  if (lead < 17) target = Math.min(target, Math.max(0, lead - 15) * 1.5);
   const before = v.ai.stuck;
   tr.moveAI(v, dt, player, g.x - g.dz * o, g.z + g.dx * o, target);
   // esperar turno detrás de otro bus no es quedarse trabado; trabado de verdad es mucho rato

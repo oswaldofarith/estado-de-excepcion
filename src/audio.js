@@ -391,7 +391,7 @@ export class CityAudio {
       const inGear = r - gear;
       const load = clamp(Math.abs(vehicle.throttle || 0), 0, 1);
       const rpm = clamp(0.14 + (gear === 0 ? inGear * 0.3 : 0.1 + inGear * (0.3 + load * 0.45)) + load * 0.05, 0.14, 1);
-      const snd = vehicle.t.snd || { p: vehicle.type === 'bus' || vehicle.type === 'pickup' ? 0.7 : 1, rough: vehicle.type === 'bus' ? 0.6 : 0 };
+      const snd = vehicle.t.snd || { p: vehicle.type === 'pickup' ? 0.7 : 1, rough: 0 };
       const f = (26 + rpm * 150) * (snd.p || 1);
       // eléctrico: sin motor, solo el zumbido; híbrido: en silencio cuando va despacio y sin pisar fuerte
       const electric = snd.ev || (snd.hybrid && sp < 7 && load < 0.7);
@@ -430,7 +430,7 @@ export class CityAudio {
       // calle mojada: el agua que levantan las llantas
       S(this.spray.g.gain, clamp(wet * 1.4, 0, 1) * clamp(sp / 16, 0, 1.2) * 0.06, 0.2);
       // bus o tráiler que se detiene: sueltan el aire de los frenos
-      const big = vehicle.type === 'bus' || !!vehicle.metro || !!vehicle.t.trailer || !!vehicle.t.big;
+      const big = !!vehicle.metro || !!vehicle.t.trailer || !!vehicle.t.big;
       if (sp > 4) this.wasFast = true;
       else if (sp < 0.6 && this.wasFast) { this.wasFast = false; if (big && !dead) this.airBrake(0.07); }
       // lluvia sobre el techo y las plumas

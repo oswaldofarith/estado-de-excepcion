@@ -94,10 +94,10 @@ jobs:
           - { n: ruta-propio-hoy, c: "manejo ruta-propio hoy" }
           - { n: ruta-moto, c: "manejo ruta-moto_" }
           - { n: ruta-moto-hoy, c: "manejo ruta-moto_ hoy" }
-          - { n: ruta-bus, c: "manejo ruta-bus_p0" }
-          - { n: ruta-bus-hoy, c: "manejo ruta-bus_p0 hoy" }
-          - { n: ruta-metro, c: "manejo ruta-metro_p0" }
-          - { n: ruta-metro-hoy, c: "manejo ruta-metro_p0 hoy" }
+          - { n: ruta-bus, c: "manejo ruta-bus_urbano" }
+          - { n: ruta-bus-hoy, c: "manejo ruta-bus_urbano hoy" }
+          - { n: ruta-metro, c: "manejo ruta-metro" }
+          - { n: ruta-metro-hoy, c: "manejo ruta-metro hoy" }
           - { n: golpes, c: "manejo golpes" }
           - { n: golpes-hoy, c: "manejo golpes hoy" }
           - { n: vias-0, c: "manejo vias-0" }

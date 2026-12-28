@@ -147,7 +147,7 @@ for (const lejos of [0, 100]) for (const rel of [0, 0.25, -0.25, 0.5, -0.5, 0.68
   }
   ok(peor > 0.3 && peor < 0.69 && !choca, 'en la curva la cola sigue a la cabina y los dos cuerpos no se tocan', `dobla hasta ${(peor * 57.3).toFixed(0)}°, toques ${choca}`);
 }
-{ const p = CAR_TYPES.metro_p0; ok(p.L === 11.6 && !p.lod && !p.izq && p.circles.length === 4 && p.pl > 19, 'los detenidos en la Terminal 25 de Julio siguen con sus medidas'); }
+{ const p = CAR_TYPES.metro; ok(!Object.keys(CAR_TYPES).some((k) => k.startsWith('metro_p')) && Math.abs(p.pl - 14.57) < 0.05 && Math.abs(p.po + 3.1) < 0.05 && typeof p.parkGeo === 'function', 'los detenidos en la Terminal 25 de Julio son el mismo articulado, con su largo entero'); }
 
 // ---------- 5) las paradas ----------
 const { addRoads } = await import('../src/graph.js');

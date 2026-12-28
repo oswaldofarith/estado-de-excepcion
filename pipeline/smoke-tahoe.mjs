@@ -75,7 +75,7 @@ function persecucion(seed, que, seg = 60, vel = 17) {
   res.gap = a.st.gap; res.gano = gano;
   return res;
 }
-const PATRULLA = ['sedan', 'police'], PARQ = ['pickup', null], BUS = ['bus', null], AMB = ['pickup', 'amb'];
+const PATRULLA = ['sedan', 'police'], PARQ = ['pickup', null], BUS = ['bus_urbano', null], AMB = ['pickup', 'amb'];
 const prueba = (nombre, que, seg) => {
   const L = []; for (let i = 1; i <= N; i++) L.push(persecucion(i, que, seg));
   const mal = L.filter((q) => q.fallo !== null), z = L.map((q) => q.lado[1] - q.lado[0]);

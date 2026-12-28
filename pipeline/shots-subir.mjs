@@ -138,7 +138,7 @@ for (const low of [true, false]) {
     ['kia-simple', 'm_kia_picanto', { a: -2.6, b: 0.4, detailed: false, name: 'Carro chico, sin el modelo detallado' }],
     ['tahoe', 'mis_tahoe', { a: 0, b: 2.6, name: 'La Tahoe de «Las Cafivas»' }],
     ['hilux', 'm_toyota_hilux', { a: 0, b: 2.4, name: 'Camioneta' }],
-    ['bus', 'bus', { a: 3, b: -3, view: 'frente', name: 'Bus' }],
+    ['bus', 'bus_urbano', { a: 3, b: -3, view: 'frente', name: 'Bus' }],
     ['camion', 'camion', { a: 2, b: -3, name: 'Camión' }],
     ['moto', 'moto_', { a: 0, b: 1.8, name: 'Moto' }],
     ['robado', 'm_chevrolet_aveo', { a: 0, b: -2.8, ai: true, off: false, name: 'Con otro manejando' }],
@@ -146,7 +146,7 @@ for (const low of [true, false]) {
   ] : [
     ['arriba-propio', 'propio', { a: 0.2, b: 2.6, view: 'alto', film: 2, name: 'Vista de arriba' }],
     ['arriba-taxi', 'taxi', { a: -2.8, b: 0.3, view: 'alto', name: 'Vista de arriba, taxi' }],
-    ['arriba-bus', 'bus', { a: 3, b: 3, view: 'alto', name: 'Vista de arriba, bus' }],
+    ['arriba-bus', 'bus_urbano', { a: 3, b: 3, view: 'alto', name: 'Vista de arriba, bus' }],
     ['arriba-moto', 'moto_', { a: 0, b: -1.8, view: 'alto', name: 'Vista de arriba, moto' }],
   ];
   for (const [file, id, o] of list) {
