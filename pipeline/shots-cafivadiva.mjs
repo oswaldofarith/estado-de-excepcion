@@ -88,7 +88,10 @@ for (const size of ['pc', 'tel']) {
   await retrato('saluda', 0.25, 4.6, 1.35, 0.95, 26, 720, 960);
   const mira = await page.evaluate(() => { const g = window.__gye, o = window.__diva(), P = g.player.pos, d = Math.atan2(P.z - o.z, P.x - o.x) - o.heading; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
   check(size, 'voltea a verte', mira < 0.25, mira.toFixed(2) + ' rad');
-  await page.waitForTimeout(6500);
+  // la cara de Diva, medida durante 8 segundos (la captura «idle» la dejaba viendo hasta 30° a un lado)
+  await page.waitForTimeout(1500);
+  const cara = await page.evaluate(async () => { const g = window.__gye, o = window.__diva(), P = g.player.pos, h = o.m.userData.mesh.skeleton.bones.find((b) => b.name === 'head').matrixWorld.elements, t0 = performance.now(); let r = 0; while (performance.now() - t0 < 8000) { const a = Math.atan2(h[2], h[0]) - Math.atan2(P.z - o.z, P.x - o.x); r = Math.max(r, Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI); await new Promise((f) => requestAnimationFrame(f)); } return r; });
+  check(size, 'te mira a la cara', cara < 14, cara.toFixed(1) + ' grados lo más');
   await retrato('frente', 0, 4.6, 1.2, 0.9, 25, 720, 960);
   await retrato('perfil', Math.PI / 2, 4.6, 1.2, 0.9, 25, 720, 960);
   await retrato('espalda', Math.PI, 4.6, 1.2, 0.9, 25, 720, 960);
