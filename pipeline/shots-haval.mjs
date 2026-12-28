@@ -236,14 +236,17 @@ for (const size of ['pc', 'tel']) {
   await page.keyboard.press('c'); await page.waitForTimeout(3000); await page.keyboard.press('c'); // el zoom más cercano
   await page.keyboard.down('w');
   const lejos = async (d, ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (await page.evaluate(([x, z, d]) => Math.hypot(window.__car.pos.x - x, window.__car.pos.z - z) > d, [antes.x, antes.z, d])) return; await page.waitForTimeout(200); } };
-  await lejos(5, 90000);
+  // a varias distancias: en una sola, si dieron vueltas justas, parecería que no giraron
+  const ruedas = () => page.evaluate(() => window.__car.mesh.userData.body.userData.wheels.map((q) => q.quaternion.toArray())), pasos = [];
+  await lejos(3, 60000); pasos.push(await ruedas());
+  await lejos(5, 60000); pasos.push(await ruedas());
   await page.keyboard.down('d');
   await lejos(8, 30000);
   const va = await page.evaluate(() => { const v = window.__car, w = v.mesh.userData.body.userData.wheels; return { x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), w: w.map((q) => q.quaternion.toArray()), lv: window.__H.level(v), pos: w.map((q) => q.position.toArray().map((n) => +n.toFixed(2))) }; });
   await shot(page, `${size}-manejando.png`);
   await page.keyboard.up('d'); await page.keyboard.up('w');
   save(`haval-${size}-andando.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[6.4, -4.4, 1.9, 0.8, 34], [-6.6, -3.6, 2.2, 0.85, 34]], 2, 900, 560, false)));
-  const giro = va.w.map((q, i) => +(1 - Math.abs(q.reduce((s, n, k) => s + n * antes.w[i][k], 0))).toFixed(3));
+  const giro = antes.w.map((q0, i) => Math.max(...[...pasos, va.w].map((w) => +(1 - Math.abs(w[i].reduce((s, n, k) => s + n * q0[k], 0))).toFixed(3))));
   check(`${size}: anda, dobla y le giran las ruedas`, Math.hypot(va.x - antes.x, va.z - antes.z) > 2 && va.lv === 0 && giro.filter((n) => n > 0.0005).length >= 3, JSON.stringify({ d: +Math.hypot(va.x - antes.x, va.z - antes.z).toFixed(1), dh: +(va.h - antes.h).toFixed(2), vel: va.vel, giro, pos: va.pos }));
   const fps = await page.evaluate(async () => { const H = window.__H, r = window.__gye.renderer.info; return { fps: await H.fps(5000), triangles: r.render.triangles, calls: r.render.calls }; });
   check(`${size}: manejando`, true, JSON.stringify(fps));
