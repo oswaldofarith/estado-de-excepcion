@@ -20,6 +20,7 @@ import { Builder, PRIM, M } from './geom.js';
 import './propcars.js'; // registra los tipos de circo, chocones, motos, mixers y volquetas
 import './trailer.js'; // registra los tráileres parqueados (rig_p*)
 import './busurbano.js'; // registra el bus urbano y el articulado de la Metrovía
+import './cnelpoer.js'; // registra la camioneta de CNEL EP
 
 // ---------- los puestos, anotados por el decorado ----------
 const CELL = 48;
@@ -32,7 +33,7 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 // cuartel, las camionetas militares de las cárceles y los camiones con cajón de los mercados y las bodegas
 // (y, en los que tienen remolque o cuerpo trasero, cuánto se corre el centro hacia atrás desde el punto anotado)
 const SIZE = {
-  car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], blanca: [2.72, 1.0], camion: [4.8, 1.3], bus: [6.55, 1.3],
+  car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], blanca: [2.72, 1.0], cnel: [2.75, 1.0], camion: [4.8, 1.3], bus: [6.55, 1.3],
   // los tráileres del puerto (el punto es el cabezal; el contenedor va detrás), el articulado de la Metrovía
   rig_box: [8.0, 1.3, -4.8], rig_flat: [8.0, 1.3, -4.8], rig_van: [8.5, 1.3, -5.3], rig_box20: [4.95, 1.3, -1.75],
   metro: [7.3, 1.33, -3.11],
@@ -41,7 +42,7 @@ const SIZE = {
 };
 // un carro parqueado en (x, z) mirando hacia a (adelante = (cos a, sin a)); show: solo se ve (vitrinas, detrás de vidrio);
 // type: qué vehículo es (sin type, un carro de la calle; 'pol' un patrullero, 'mil_poer', 'camion', 'bus', 'blanca' una
-// camioneta blanca de empresa)
+// camioneta blanca de empresa, 'cnel' la de las unidades operativas de CNEL EP)
 export function parkSlot(x, z, a, opt = {}) {
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(a)) return null;
   const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), [hl, hw, off = 0] = SIZE[opt.type] || SIZE.car;
@@ -332,9 +333,12 @@ export class Parked {
         // los camiones traen su propia malla liviana (parkGeo); un tipo sin carrocería se queda en caja
         if (pool === undefined && built < 2) {
           const gm = t.parkGeo ? t.parkGeo() : t.model ? [parkedBodyGeo(tp), matCar] : null;
-          if (gm || !t.lejos) built++;
-          pool = gm ? new Pool(this.scene, gm[0], gm[1], !this.lowSpec) : null;
-          if (pool || !t.lejos) this.models.set(tp, pool); // los buses bajan su modelo: mientras tanto, la caja
+          const espera = !gm && (t.lejos || gm === undefined); // los buses y la de CNEL bajan su modelo: mientras tanto, la caja
+          if (!espera) {
+            built++;
+            pool = gm ? new Pool(this.scene, gm[0], gm[1], !this.lowSpec) : null;
+            this.models.set(tp, pool);
+          }
         }
       }
       // los de remolque o cuerpo trasero: la sombra y la caja cubren todo el largo (pl), corridas hacia atrás (po)

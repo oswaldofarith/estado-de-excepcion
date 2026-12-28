@@ -28,6 +28,7 @@ import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detai
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
+import { POSES } from './poses.js';
 import { disposeTree } from './north.js';
 import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
@@ -62,6 +63,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 // tipo, nombre (null: el de su modelo) y, si hace falta, dónde se lo ve
 const OTHER_CARS = [
   ['propio', null], ['mis_tahoe', null],
+  ['cnel_poer', 'Camioneta de CNEL EP (Great Wall Poer)', 'La de las unidades operativas: junto al edificio de CNEL en La Garzota y, a veces, en la calle'],
   ['metro', 'Bus articulado de la Metrovía', 'El que recorre las troncales, con su fuelle'], ['metro2_T4', 'Bus de la Troncal 4 (Metrovía)', 'Recorre la Troncal 4'],
   ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula por los barrios populares'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
@@ -102,6 +104,11 @@ const ordenSeccion = (it) => { const k = SECCIONES.flatMap((s) => s[4]).indexOf(
 const CON_MODELO = new Set(['tu', 'jj', ...Object.keys(CAFIVAS3D)]);
 const DE_HISTORIA = Object.entries(CHARACTERS).filter(([id, c]) => c.npc && !CON_MODELO.has(id));
 const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares']];
+
+// las poses de los personajes (poses.js) en el visor
+const conPoses = (it) => !!(it.kind || it.hero || it.cafiva || it.jj || it.pelado || it.p3d);
+const anda = (V, camina, corre = 4.4) => (V.pose === 'corre' ? corre : V.walk ? camina : 0); // a qué velocidad mueve los pies, sin avanzar
+const ponPose = (h, V) => { h.gesto = V.pose; h.trote = V.pose === 'corre' ? 4.4 : 0; };
 
 export class Admin {
   constructor({ world, getLandmarks, isTouch = false, onOpen, onClose } = {}) {
@@ -159,8 +166,8 @@ export class Admin {
       // el del personaje se edita como los de la calle (nombre y color), aunque no se pueda apagar
       items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.fijo ? t.model : null,
         ...(t.own ? { own: true, name0: t.model.name } : {}),
-        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : donde || (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
-        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : donde ? 'Siempre activo' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : donde ? donde : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : donde ? 'Siempre activo' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
     // los de la calle, solo si ya tienen su modelo
     for (const it of items) if (DE_TRIPO.has(it.id) && (it.lock || DETAILED.includes(it.m.id))) { it.tripo = true; if (!it.own) it.group = GRUPO_TRIPO; }
@@ -382,6 +389,8 @@ export class Admin {
       if (row) { const it = this.items.find((q2) => q2.id === row.dataset.id); if (it) { this.show(it); this.paintList(true); } return; }
       const sw2 = e.target.closest('[data-paint]');
       if (sw2) return this.setPaint(sw2.dataset.paint);
+      const pose = e.target.closest('[data-pose]');
+      if (pose) return this.setPose(pose.dataset.pose);
       const tool = e.target.closest('[data-tool]');
       if (tool) return this.tool(tool.dataset.tool);
     };
@@ -519,13 +528,19 @@ export class Admin {
     if (it.mil) for (const [k, l] of [['guardia', '💂 De guardia'], ['balde', '🛻 En la camioneta'], ['sentado', '🪑 Sentado']]) B.push(btn('mil:' + k, l, (this.view.mil || 'guardia') === k));
     if (it.umo) for (const [k, l] of [['guardia', '🛡️ Con escudo'], ['descanso', '💂 Descanso'], ['firme', '🧍 Sin escudo'], ['alerta', '🚨 En alerta'], ['anda', '🚶 Caminando']]) B.push(btn('umo:' + k, l, (this.view.umo || 'guardia') === k));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
+    // las poses, por su nombre (los policías y quien pide carrera son figuras de una pieza: no mueven los brazos)
+    if (conPoses(it)) tools += `<div class="adm-poses" role="group" aria-label="Poses"><b>Poses</b>${POSES.map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
     tools += `<div class="adm-tools">${B.join('')}</div>`;
     const state = it.toggle ? (on ? '<span class="st on">Encendido en el juego</span>' : `<span class="st off">Apagado en el juego</span>${it.offNote ? `<small>${esc(it.offNote)}</small>` : ''}`)
       : `<span class="st lock">${esc(it.lock || 'Siempre activo')}</span>`;
     this.$.info.innerHTML = `<div class="nm"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${state}</div>${tools}`;
+    const fila = this.$.info.querySelector('.adm-poses'), cur = fila && fila.querySelector('.on'); // en el celular la fila se desliza: que se vea la escogida
+    if (fila) { fila.scrollLeft = this.posesX || 0; if (cur) { const a = cur.offsetLeft - 60, b = cur.offsetLeft + cur.offsetWidth + 60 - fila.clientWidth; if (fila.scrollLeft > a) fila.scrollLeft = a; else if (fila.scrollLeft < b) fila.scrollLeft = b; } fila.onscroll = () => { this.posesX = fila.scrollLeft; }; }
   }
+  // escoger una pose; tocar la misma otra vez la quita
+  setPose(id) { const V = this.view; V.pose = V.pose === id ? null : id; V.walk = false; this.paintInfo(); }
   paintTools() { this.paintInfo(); }
 
   // ---------- visor ----------
@@ -555,7 +570,7 @@ export class Admin {
     scene.add(this.holder);
     this.militares = new Militares3D(this.holder, { cap: 24, siempre: true }); // los soldados que tenga lo que se esté viendo
     this.umos = new Umos3D(this.holder, { cap: 24, siempre: true }); // y los de la UMO
-    this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, open: false, seed: 1 };
+    this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, pose: null, open: false, seed: 1 };
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.$.view);
     this.resize();
@@ -583,20 +598,29 @@ export class Admin {
     if (this.renderer) { this.renderer.dispose(); this.renderer.forceContextLoss(); }
     this.renderer = this.scene = this.controls = this.floor = this.grid = this.ro = null;
   }
+  // la franja del visor que dejan libre la ayuda de arriba y la ficha y las poses de abajo: [arriba, abajo] en píxeles
+  libre() {
+    const V = this.$.view.getBoundingClientRect(), q = (s) => { const e = this.el.querySelector(s); return e && e.getBoundingClientRect(); };
+    const ay = q('.adm-help'), po = q('.adm-info .adm-poses'), nm = q('.adm-info .nm');
+    if (!po || !V.height) return null;
+    const a = (ay && ay.height && V.width < 760 ? ay.bottom - V.top : 0) + 8, b = (nm && nm.right > V.left + V.width * 0.42 ? nm.top : po.top) - V.top - 8;
+    return b - a > V.height * 0.3 ? [a, b] : null;
+  }
   resize() {
     if (!this.renderer) return;
     const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // en pantallas angostas la ficha tapa la parte de abajo: el modelo se dibuja un poco más arriba
-    const up = w < 760 ? Math.round(h * 0.16) : 0;
+    const gente = this.cur && conPoses(this.cur) && this.libre(), up = gente ? Math.round(h / 2 - (gente[0] + gente[1]) / 2) : w < 760 ? Math.round(h * 0.16) : 0;
     if (up) this.camera.setViewOffset(w, h, 0, up, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
 
   // quita el modelo que se está viendo y libera lo que se armó solo para el visor
   clearModel() {
-    if (this.model) this.holder.remove(this.model);
+    if (this.model) { this.holder.remove(this.model); this.model.traverse((o) => { if (o.name === 'manos') { o.geometry.dispose(); o.material.dispose(); } }); }
+    if (this.crowd && this.crowd.manos) { this.crowd.manos.dispose(); this.crowd.manos = null; }
     if (this.alQuitar) { this.alQuitar(); this.alQuitar = null; }
     if (this.crowd) { for (const m of this.crowd.list) { this.holder.remove(m); m.dispose(); } this.crowd.mat.dispose(); this.crowd = null; }
     if (this.p3d) { this.p3d.dispose(); this.p3d = null; }
@@ -620,7 +644,7 @@ export class Admin {
         this.view.taxi = p === 'taxi' && !!it.m.o.tx;
         this.view.paint = p && p !== 'taxi' && (!it.toggle || cols.includes(p)) ? p : cols.includes(DEFAULT_PAINT) || !cols.length ? DEFAULT_PAINT : cols[0];
       }
-      this.view.walk = false; this.view.open = false;
+      this.view.walk = false; this.view.open = false; // (la pose escogida se queda, para verla en otro personaje)
       this.lastShown = it;
     }
     this.clearModel();
@@ -629,6 +653,7 @@ export class Admin {
     if (obj) this.place(obj, refit);
     else if (!err && it.hook) { /* se arma cuando llegan los datos */ }
     this.$.info && this.paintInfo();
+    if (obj && conPoses(it)) { this.resize(); if (refit) this.fit(); } // ya con la ficha puesta: la persona va entera en lo que queda libre
     if (err) { this.msg = 'No se pudo armar este modelo aparte.'; this.paintMsg(); }
     else if (this.msg && !/guardar|al menos/.test(this.msg)) { this.msg = ''; this.paintMsg(); }
   }
@@ -691,8 +716,14 @@ export class Admin {
     const cam = this.camera, fov = (cam.fov * Math.PI) / 180;
     const fit = rad / Math.sin(Math.min(fov, fov * cam.aspect) / 2);
     // una persona sola es angosta y alta: con más aire, para que en el celular no se corte la cabeza
-    const dist = fit * (this.cur && this.cur.tab === 'ped' && !this.personBox ? 1.35 : 1.05);
-    const dir = new THREE.Vector3(0.78, 0.42, 0.62).normalize();
+    const dist0 = fit * (this.cur && this.cur.tab === 'ped' && !this.personBox ? 1.35 : 1.05);
+    const dir = new THREE.Vector3(0.78, 0.42, 0.62).normalize(), fr0 = this.cur && conPoses(this.cur) && this.libre();
+    let dist = dist0;
+    if (fr0) { // una persona: de los pies a la mano levantada, en la franja libre
+      const V = this.$.view, alto = box.max.y * 1.2, seno = 0.32, vis = alto * Math.sqrt(1 - seno * seno) + box.max.y * 0.32 * seno * 2;
+      dir.set(0.78, seno / Math.sqrt(1 - seno * seno) * Math.hypot(0.78, 0.62), 0.62).normalize(); c.y = alto * 0.49;
+      dist = V.clientHeight / 2 / Math.tan(fov / 2) * Math.max((vis * 0.86) / (fr0[1] - fr0[0]), (box.max.y * 0.85) / V.clientWidth) + box.max.y * 0.2;
+    }
     cam.position.copy(c).addScaledVector(dir, dist);
     cam.near = Math.max(0.02, dist / 400); cam.far = dist * 12 + rad * 4;
     cam.updateProjectionMatrix();
@@ -945,8 +976,9 @@ export class Admin {
       const h = crowd.add(randomLook(rnd, { kind: it.kind }));
       const p = { phase: 0, swing: 0, bob: 0 };
       this.anim = (dt) => {
-        const sp = V.walk ? 1.4 : 0;
-        if (V.walk) stepWalk(p, sp, dt); else { p.swing = 0; p.bob = 0; }
+        const sp = anda(V, 1.4);
+        if (sp) stepWalk(p, sp, dt); else { p.swing = 0; p.bob = 0; }
+        ponPose(h, V);
         crowd.pose(h, 0, 0, 0, 0, p.swing, p.bob);
         crowd.flush(dt);
       };
@@ -964,7 +996,8 @@ export class Admin {
       this.anim = (dt) => {
         if (!b) { const d = it.cafiva.carga(); if (!d) return; b = makeBaby(d); b.scale.setScalar(0.98 * 1.45); caja.add(b); }
         t = (t + dt) % 21;
-        b.userData.posa(dt, V.walk ? { v: 1.9 } : { act: t < 5 ? 'saluda' : t < 11 ? null : t < 16 ? 'talk' : 'phone', v: 0 });
+        b.userData.gesto = V.pose; const v = anda(V, 1.9, 3.6);
+        b.userData.posa(dt, v || V.pose ? { v } : { act: t < 5 ? 'saluda' : t < 11 ? null : t < 16 ? 'talk' : 'phone', v: 0 });
       };
       this.anim(0);
       return caja;
@@ -981,7 +1014,9 @@ export class Admin {
           if (c.par) { const par = p3d.formaPareja(crowd); if (!par) return; h = par.h; p.nino = par.nino; }
           else { const q = crowd.add(Object.assign(randomLook(Math.random, { kind: c.kind }), { dressed: true })); if (!p3d.viste(q, it.p3d)) { crowd.remove(q); return; } h = q; }
         }
-        if (V.walk) stepWalk(p, 1.2, dt); else { p.swing = 0; p.bob = 0; }
+        const sp = anda(V, 1.2);
+        if (sp) stepWalk(p, sp, dt); else { p.swing = 0; p.bob = 0; }
+        ponPose(h, V); if (p.nino) ponPose(p.nino.h || p.nino, V);
         crowd.pose(h, p.pos.x, 0, p.pos.z, 0, p.swing, p.bob);
         if (p.nino) p3d.ponNino(p, crowd, plano);
         crowd.flush(dt); p3d.emite();
@@ -1016,12 +1051,14 @@ export class Admin {
       this.anim = (dt) => {
         if (!h.m3) { const d = it.pelado(); if (d) h.m3 = cuerpoPelado(d, caja); }
         t = (t + dt) % 22;
-        if (V.walk) stepWalk(p, 1.4, dt); else { p.swing = 0; p.bob = 0; }
-        const n = V.walk || t < 8 ? -1 : Math.min(GOLPES.length, Math.floor((t - 8) / 1.8)); // 0: se pone en guardia
+        const sp = anda(V, 1.4);
+        if (sp) stepWalk(p, sp, dt); else { p.swing = 0; p.bob = 0; }
+        ponPose(h, V);
+        const n = sp || V.pose || t < 8 ? -1 : Math.min(GOLPES.length, Math.floor((t - 8) / 1.8)); // 0: se pone en guardia
         if (n !== k) { k = n; if (n < 0) lay.stop(); else lay.play(n ? GOLPES[n - 1] : 'ready', { fade: 0.15 }); }
         else if (n >= 0 && lay.done && lay.name !== 'fall') lay.play('ready', { fade: 0.2 });
         lay.update(dt);
-        h.act = 'talk';
+        h.act = V.pose ? 'rest' : 'talk';
         crowd.pose(h, 0, 0, 0, 0, p.swing, p.bob);
         crowd.flush(dt);
       };
@@ -1035,14 +1072,16 @@ export class Admin {
       this.anim = (dt) => {
         if (!j) { const d = cargaJJ(); if (!d) return; j = makeJJ(d); j.scale.setScalar(1.02 * 1.45); caja.add(j); }
         t = (t + dt) % 20;
-        j.userData.posa(dt, V.walk ? { v: 2.2 } : { act: t < 5 ? 'brazo' : t < 9 ? null : t < 15 ? 'habla' : 'reloj', v: 0 });
+        j.userData.gesto = V.pose; const v = anda(V, 2.2, 4);
+        j.userData.posa(dt, v || V.pose ? { v } : { act: t < 5 ? 'brazo' : t < 9 ? null : t < 15 ? 'habla' : 'reloj', v: 0 });
       };
       this.anim(0);
       return caja;
     }
     if (it.hero) {
       g = makeHero();
-      this.anim = (dt) => animateHero(g, V.walk ? 1.5 : 0, dt);
+      this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, 1.84 * g.scale.x, 0.7)); // de pie, aunque se lo abra agachado
+      this.anim = (dt) => { g.userData.gesto = V.pose; animateHero(g, anda(V, 1.5, 6), dt); };
     } else if (it.officer) {
       g = makeOfficer();
       this.anim = (dt) => animatePerson(g, V.walk ? 1.5 : 0, dt);
@@ -1138,7 +1177,7 @@ export class Admin {
   tool(k) {
     const V = this.view, it = this.cur;
     if (k === 'detail') { V.detail = !V.detail; this.show(it, false); }
-    else if (k === 'walk') { V.walk = !V.walk; this.paintInfo(); }
+    else if (k === 'walk') { V.walk = !V.walk; V.pose = null; this.paintInfo(); }
     else if (k === 'open') { V.open = !V.open; this.paintInfo(); }
     else if (k === 'again') { V.seed++; this.show(it, false); }
     else if (k === 'spin') { this.controls.autoRotate = !this.controls.autoRotate; this.paintInfo(); }

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { cargaCafiva, matCafiva } from './cafivababy.js';
 import { posePelado, contorno, puno, HU, PARENT, ABRE, MANO } from './peladopose.js';
 import { qconj, qrot } from './pisada.js';
+import { huesosMano, GestoDe } from './gestos3d.js';
 
 const PI = [HU.indexOf('footL'), HU.indexOf('footR')], FR = HU.indexOf('foreR');
 
@@ -48,7 +49,8 @@ export function cuerpoPelado(d, donde, { sombra = true } = {}) {
   const mesh = new THREE.SkinnedMesh(d.geo, d.mat);
   bones.forEach((b, i) => { if (PARENT[i] >= 0) bones[PARENT[i]].add(b); });
   mesh.add(bones[0]);
-  mesh.bind(new THREE.Skeleton(bones, d.inv), new THREE.Matrix4());
+  const { hm, inv } = huesosMano(d, bones), ge = new GestoDe(g, d, hm, sombra);
+  mesh.bind(new THREE.Skeleton([...bones, ...hm], [...d.inv, ...inv]), new THREE.Matrix4());
   mesh.boundingSphere = d.geo.boundingSphere.clone(); mesh.boundingSphere.radius *= 1.7; // también tendido en el piso
   mesh.castShadow = sombra;
   g.add(mesh); g.visible = false;
@@ -57,11 +59,13 @@ export function cuerpoPelado(d, donde, { sombra = true } = {}) {
   return {
     g, mesh, bones, d,
     // Q, h: la pose de la multitud; pelea: cuánto manda la capa de golpes; q0 y (x, y, z): cómo y dónde está parada; s: su tamaño
-    posa(Q, hx, hy, hz, pelea, q0, x, y, z, s) {
-      const { q, p } = posePelado(d, Q, [hx, hy, hz], pelea);
+    // po: el gesto que está haciendo (h.po de crowd.js), o null
+    posa(Q, hx, hy, hz, pelea, q0, x, y, z, s, alza, gx, gz, po = null) {
+      ge.po = po; const hace = po && po.w > 0 && pelea < 0.01; if (po && !hace) po.manos[0].on = po.manos[1].on = false;
+      const { q, p } = posePelado(d, Q, [hx, hy, hz], pelea, hace ? po : null, d.manos.gesto);
       for (let j = 0; j < bones.length; j++) bones[j].quaternion.set(q[j][0], q[j][1], q[j][2], q[j][3]);
       bones[0].position.set(p[0], p[1], p[2]);
-      mesh.morphTargetInfluences[0] = pelea;
+      mesh.morphTargetInfluences[0] = pelea; ge.manos(p);
       g.position.set(x, y, z); g.quaternion.set(q0[0], q0[1], q0[2], q0[3]); g.scale.setScalar(s);
       g.visible = true;
     },
@@ -71,6 +75,6 @@ export function cuerpoPelado(d, donde, { sombra = true } = {}) {
       for (const [m, j] of [[0, f - 2], [f - 2, f - 1], [f - 1, f]]) for (let a = 0; a < 3; a++) o[a] += M[m * 12 + a * 4] * d.off[j][0] + M[m * 12 + a * 4 + 1] * d.off[j][1] + M[m * 12 + a * 4 + 2] * d.off[j][2];
       return o;
     },
-    quita() { g.removeFromParent(); mesh.skeleton.dispose(); },
+    quita() { g.removeFromParent(); mesh.skeleton.dispose(); ge.quita(); },
   };
 }

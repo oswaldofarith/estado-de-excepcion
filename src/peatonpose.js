@@ -5,6 +5,7 @@
 // También une de la mano a dos personas: tomados().
 import { contorno } from './peladopose.js';
 import { qfromTo } from './pisada.js';
+import { medir, tronco, brazos } from './poses.js';
 
 export const NB = 14;
 const HU = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'];
@@ -69,11 +70,13 @@ export function esqueleto(j, pos, ji, jw, est = {}) {
   const borde = contorno(pos, due, (j, p) => p).map(([j, x, y, z]) => { let i = 0; while (due[i] !== j || pos[i * 3] !== x || pos[i * 3 + 1] !== y || pos[i * 3 + 2] !== z) i++; return { pierna: j >= B.thighL, c: piel(i) }; });
   const conj = [bc[B.footR * 4], bc[B.footR * 4 + 1], bc[B.footR * 4 + 2], bc[B.footR * 4 + 3]];
   const suela = j.suela.map((s) => { rot(conj, 0, s[0], s[1], s[2], _v, 0); return [_v[0], _v[1], _v[2]]; });
-  return { off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija, recto: est.recto || 0 };
+  const muneca = J.manoR ? [...J.mano] : J.mano, largo = J.manoR ? { ...joint, 6: J.arm, 7: J.fore } : joint; // la mano que va en la correa está doblada: se mide la otra
+  const gesto = medir(pos, due, Object.assign([...joint], largo), muneca, est.gesto);
+  return { gesto, off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija, recto: est.recto || 0 };
 }
 
 // lo que se guarda de cada persona en cada cuadro: giros y lugar de sus huesos (en su cuerpo) y dónde está parada
-export const cuerpoVacio = () => ({ R: new Float64Array(NB * 4), T: new Float64Array(NB * 3), q0: new Float64Array(4), p: new Float64Array(3), s: 1, quieta: 0 }); // quieta: cuánto está parada (0 andando, 1 quieta)
+export const cuerpoVacio = () => ({ R: new Float64Array(NB * 4), T: new Float64Array(NB * 3), q0: new Float64Array(4), p: new Float64Array(3), s: 1, quieta: 0, g: null }); // quieta: cuánto está parada (0 andando, 1 quieta) · g: su gesto (poses.js)
 
 // parada, la captura dobla las rodillas: aquí la cadera sube lo que den las piernas, y cada pie se queda donde estaba, apoyado igual
 // (así, con un pie en la vereda y otro en la calle, la rodilla del que está más arriba sigue doblada)
@@ -130,8 +133,9 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   rot(_c, 0, 0, 1, 0, _v, 0);
   const echado = 1 - ss(0.1, 0.55, _v[1]);
   if (echado > 0) { eje(_a, 0, 0, 1, 0.34 * echado); mul(q, 12, _a, 0, q, 12); }
-  const quieto = suelto * (1 - echado);
+  let quieto = suelto * (1 - echado);
   if (d.recto * E.quieta * quieto > 0.01) enderezar(d.recto * E.quieta * quieto, O);
+  const ge = E.g && E.g.w > 0 && quieto > 0.5 ? E.g : null; if (ge) { tronco(q, ge, d.gesto, E.quieta); quieto *= 1 - ge.cab; mul(q, 0, q, 4, _c, 0); mul(_c, 0, q, 8, _c, 0); }
   if (quieto > 0.01) {
     mul(_c, 0, q, 12, _b, 0); rot(_b, 0, 1, 0, 0, _v, 0);
     if (Math.hypot(_v[0], _v[2]) > 0.2) {
@@ -151,9 +155,10 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
     mul(R, p * 4, q, j * 4, R, j * 4); rot(R, p * 4, O[j * 3], O[j * 3 + 1], O[j * 3 + 2], _v, 0);
     T[j * 3] = T[p * 3] + _v[0]; T[j * 3 + 1] = T[p * 3 + 1] + _v[1]; T[j * 3 + 2] = T[p * 3 + 2] + _v[2];
   }
+  if (ge) brazos(R, T, ge, d.gesto); else if (E.g) E.g.manos[0].on = E.g.manos[1].on = false;
   let bajo = Infinity;
   for (const lado of LADOS) for (const v of d.suela) { rot(R, lado.pie * 4, v[0], v[1], v[2] * lado.s, _v, 0); bajo = Math.min(bajo, T[lado.pie * 3 + 1] + _v[1]); }
-  if (echado > 0 || pelea > 0 || T[B.head * 3 + 1] < 0.5) {
+  if (echado > 0 || pelea > 0 || (!ge && T[B.head * 3 + 1] < 0.5)) {
     for (const p of d.cuerpo) { enPiel(E, p.c); bajo = Math.min(bajo, _p[1]); }
     for (const lado of LADOS) { // un puño que quedaría bajo el piso: el brazo se abre desde el hombro
       const a = lado.a, f = lado.f; rot(R, f * 4, d.palma[0], d.palma[1], d.palma[2] * lado.s, _v, 0);
@@ -163,8 +168,9 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
       gira(E, a, f, _a, O);
     }
   }
-  const cx = hx * d.pierna + O[0], cz = hz * d.pierna;
+  const cx = hx * d.pierna + O[0] + (ge ? ge.dx : 0), cz = hz * d.pierna;
   for (let j = 0; j < NB; j++) { T[j * 3] += cx; T[j * 3 + 1] -= bajo; T[j * 3 + 2] += cz; }
+  if (ge) for (const m of ge.manos) if (m.on) { m.P[0] += cx; m.P[1] -= bajo; m.P[2] += cz; }
   for (let k = 0; k < 4; k++) E.q0[k] = q0[k];
   E.p[0] = x; E.p[1] = y; E.p[2] = z; E.s = s;
   if (alza !== 0) { // tendida: lo más bajo de su cuerpo toca el piso
