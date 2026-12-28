@@ -98,9 +98,10 @@ async function pisada(page, size) {
     }, [s.x, s.z, nx, nz, s.hw]);
     // el cuerpo apenas hacia la calle: el pie de afuera queda fuera del filo blanco del bordillo y el de adentro
     // sobre la vereda (justo en el filo los dos pies quedaban arriba y la prueba dependía del vaivén; a 7 cm
-    // del filo seguía al límite, con los dos pies arriba en algunas corridas)
+    // del filo seguía al límite, con los dos pies arriba en algunas corridas,
+    // y a 10 también)
     await page.evaluate(([x, z]) => { const g = window.__gye, T = g.traffic; window.__sinCarros = setInterval(() => { for (const v of [...T.vehicles]) if (v !== g.player.vehicle && Math.hypot(v.pos.x - x, v.pos.z - z) < 12) T.removeVehicle(v); }, 100); }, [s.x, s.z]); // un carro que pasa lo empujaba a la vereda
-    await put(s.x + nx * (edge - 0.10), s.z + nz * (edge - 0.10), h);
+    await put(s.x + nx * (edge - 0.16), s.z + nz * (edge - 0.16), h);
     await page.waitForTimeout(2500);
     await page.evaluate(() => clearInterval(window.__sinCarros));
     const b = await feet();

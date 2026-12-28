@@ -167,6 +167,28 @@ gente.k = 1;
   check('mientras la cuadra no está lista, como antes', Math.abs(c3 - cadera(s4)) < 0.02, `${cm(c3 - cadera(s4))} cm`);
 }
 
+// ------------------------------------------------------------------ caminar pegado al bordillo, con medio pie en cada lado
+{
+  gente.k = 0.64; const piso = (x) => (x < 0 ? 0 : VER), cr = new Crowd(new THREE.Scene(), 4, false); cr.piso = piso;
+  let peor = 0, malos = 0, n = 0;
+  for (let q = 0; q < 60; q++) {
+    const l = randomLook(R); l.dressed = true; if (l.scale < 1.3) l.scale = 1.45;
+    const h = cr.add(l), st = { phase: 0, swing: 0, bob: 0 }; let x = (R() - 0.5) * 0.3, z = 0; const hd = Math.PI / 2 + (R() - 0.5) * 0.1;
+    for (let f = 0; f < 60; f++) {
+      cr.flush(1 / 60); stepWalk(st, 1.1, 1 / 60); x += (Math.cos(hd) * 1.1) / 60; z += 1.1 / 60; cr.pose(h, x, 0, z, hd, st.swing, st.bob, 0, 0);
+      if (f < 6) continue;
+      // el costado del zapato puede rozar la cara del bordillo: cuenta lo que entra más de 3 cm
+      const M = []; for (let j = 0; j < 14; j++) M.push(cr.boneMatrix(h.i, j));
+      let hu = 0;
+      for (let i = 0; i < P.count; i++) { const j = W.getX(i) > 0.5 ? B.getY(i) : B.getX(i); if (mano(j)) continue; a.fromBufferAttribute(P, i); b.copy(a).applyMatrix4(M[B.getY(i)]); a.applyMatrix4(M[B.getX(i)]).lerp(b, W.getX(i)); hu = Math.max(hu, Math.min(piso(a.x), Math.min(piso(a.x - 0.03), piso(a.x + 0.03)) + 0.05) - a.y); }
+      n++; peor = Math.max(peor, hu); if (hu > 0.07) malos++;
+    }
+    cr.remove(h);
+  }
+  gente.k = 1;
+  check('caminando pegado al bordillo, ningún pie se mete en la vereda', malos === 0, `${n} posturas, lo más hundido ${cm(peor)} cm`);
+}
+
 // ------------------------------------------------------------------ el plano sobre el que descansa quien está tendido
 {
   let peor = 0, alto = 0;

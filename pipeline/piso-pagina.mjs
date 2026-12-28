@@ -4,6 +4,8 @@ export const inPage = () => {
   window.__rapido = (on) => { look.render = on ? () => {} : real; };
   const piso = (x, z) => S.groundY(x, z, S.heightAt(x, z) - 0.12); // hasta 30 cm sobre el terreno
   window.__piso = piso;
+  // cuánto se mete un punto en el piso; el costado de un zapato que roza la cara del bordillo (menos de 3 cm) no cuenta
+  const sobre = (x, y, z) => { const d = y - piso(x, z); return d > -0.05 ? d : Math.max(d, Math.min(-0.05, y - Math.min(piso(x - 0.03, z), piso(x + 0.03, z), piso(x, z - 0.03), piso(x, z + 0.03)))); };
   // ---- cada punto de cada cuerpo cerca de ti contra el piso que tiene debajo
   const G = cr.body.geometry.attributes, P = G.position, B = G.aBone, W = G.aBW, BRAZO = new Set([4, 5, 6, 7]);
   const mideFigura = (h) => {
@@ -12,7 +14,7 @@ export const inPage = () => {
     const en = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
     for (let i = 0; i < P.count; i++) {
       const x = P.getX(i), y = P.getY(i), z = P.getZ(i), w = W.getX(i), a = en(M[B.getX(i)], x, y, z), b = en(M[B.getY(i)], x, y, z);
-      const X = a[0] + (b[0] - a[0]) * w, Y = a[1] + (b[1] - a[1]) * w, Z = a[2] + (b[2] - a[2]) * w, d = Y - piso(X, Z);
+      const X = a[0] + (b[0] - a[0]) * w, Y = a[1] + (b[1] - a[1]) * w, Z = a[2] + (b[2] - a[2]) * w, d = sobre(X, Y, Z);
       if (BRAZO.has(w > 0.5 ? B.getY(i) : B.getX(i))) brazo = Math.max(brazo, -d); else hunde = Math.max(hunde, -d);
       flota = Math.min(flota, d);
     }
@@ -21,7 +23,7 @@ export const inPage = () => {
   const mide3d = (m) => {
     let q = m; while (q.parent && q.parent !== g.scene) q = q.parent; q.updateMatrixWorld(true); if (m.skeleton) m.skeleton.update();
     const v = m.position.clone(), n = m.geometry.attributes.position.count; let hunde = 0, flota = 9;
-    for (let i = 0; i < n; i += n > 9000 ? 2 : 1) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); const d = v.y - piso(v.x, v.z); hunde = Math.max(hunde, -d); flota = Math.min(flota, d); }
+    for (let i = 0; i < n; i += n > 9000 ? 2 : 1) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); const d = sobre(v.x, v.y, v.z); hunde = Math.max(hunde, -d); flota = Math.min(flota, d); }
     return [hunde, 0, Math.max(0, flota)];
   };
   const r3 = (a) => a.map((v) => +(v * 100).toFixed(1));

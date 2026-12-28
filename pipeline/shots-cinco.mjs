@@ -101,8 +101,13 @@ const shot = (page, name) => page.screenshot({ path: `${out}/${size}-${name}.png
   check('corre', await espera(page, () => window.__gye.player.speed > 5 && window.__gye.player.mesh.userData.run > 0.85 /* en la vista baja va a escala: 5,5 m/s */, 40000), await page.evaluate(() => `${window.__gye.player.speed.toFixed(1)} m/s`));
   // el botón de verdad salta; el juego se detiene apenas arranca el salto y se avanza a mano
   await page.evaluate(() => { const g = window.__gye, P = g.player, j = P.jump.bind(P); P.jump = () => { const r = j(), u = P.mesh.userData; if (u.act === 'jump') { window.__salto = { act: u.act, carrera: !!u.jr, v: P.speed }; g.options.isOpen = true; } return r; }; });
-  if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('Space');
-  await espera(page, () => window.__salto, 20000);
+  // (con un carro de la calle al lado, ese mismo botón lo sube: se quitan los que hayan llegado y se prueba otra vez)
+  for (let k = 0; k < 3 && !(await page.evaluate(() => window.__salto)); k++) {
+    const al = await page.evaluate(() => { const g = window.__gye, P = g.player, n = P.near; for (const v of [...g.traffic.vehicles]) if (v !== g.ownCar && Math.hypot(v.pos.x - P.pos.x, v.pos.z - P.pos.z) < 60) g.traffic.removeVehicle(v); return `${n ? 'carro al lado' : 'sin carro al lado'}, a ${Math.hypot(P.pos.x - g.ownCar.pos.x, P.pos.z - g.ownCar.pos.z).toFixed(0)} m del Deepal, ${P.speed.toFixed(1)} m/s, ${P.entering ? 'subiendo' : P.vehicle ? 'manejando' : 'a pie'}`; });
+    if (k) { console.log(`     [${size}] otra vez el salto: ${al}`); await espera(page, () => window.__gye.player.speed > 5, 15000); }
+    if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('Space');
+    await espera(page, () => window.__salto, 12000);
+  }
   const sj = await page.evaluate(() => window.__salto || null);
   check('salta corriendo con el botón', !!sj && sj.carrera, JSON.stringify(sj));
   if (sj) {
