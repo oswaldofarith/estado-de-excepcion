@@ -110,7 +110,7 @@ export class Carjack {
       out: { x: v.pos.x + fx * door + lx * out, z: v.pos.z + fz * door + lz * out },
       // y se hace a un lado, hacia adelante, para no quedarse en la puerta por la que entra el jugador
       aside: { x: v.pos.x + fx * (S.hx + 0.75) + lx * (v.t.W / 2 + 2), z: v.pos.z + fz * (S.hx + 0.75) + lz * (v.t.W / 2 + 2) }, side,
-      pos: { x: 0, z: 0 }, heading: Math.atan2(lz, lx), phase: Math.random() * 6, car: v,
+      carro: { x: v.pos.x, z: v.pos.z }, pos: { x: 0, z: 0 }, heading: Math.atan2(lz, lx), phase: Math.random() * 6, car: v,
       bubble: null, bubbleT: 0, down: 0, target: null,
     };
     p.pos.x = p.from.x; p.pos.z = p.from.z;
@@ -182,6 +182,9 @@ export class Carjack {
     if (p.st === 'exit') {
       // se baja: se agacha para salir y se endereza afuera de la puerta
       const k = Math.min(1, p.t / 0.6);
+      // si el carro venía andando y todavía frena, sale con él: por su puerta y no a través de la de atrás
+      const dx = p.car.pos.x - p.carro.x, dz = p.car.pos.z - p.carro.z;
+      if (dx || dz) { for (const q of [p.from, p.out, p.aside]) { q.x += dx; q.z += dz; } p.carro.x += dx; p.carro.z += dz; }
       p.pos.x = p.from.x + (p.out.x - p.from.x) * k;
       p.pos.z = p.from.z + (p.out.z - p.from.z) * k;
       if (k >= 1) {

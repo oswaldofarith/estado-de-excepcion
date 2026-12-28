@@ -1048,6 +1048,32 @@ const lookD = { x: 0, y: 0 };
 const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new THREE.Vector3(), lowAim = new THREE.Vector3(), sunAim = new THREE.Vector3();
 const topPos = new THREE.Vector3(), topQ = new THREE.Quaternion(), poseCam = new THREE.PerspectiveCamera();
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+// Al bajarse, la cámara baja se pone a lo largo del vehículo, un poco hacia afuera: se ve al personaje, la puerta y la
+// calle. Detrás de él (que sale de espaldas al carro) quedaba el carro en medio, y con un bus se tapaba la pantalla entera.
+let lowVeh = null, camGira = null;
+// ¿hay un vehículo alto (bus, camión) en ese punto y a esa altura?
+function altoEn(x, y, z) {
+  for (const o of traffic.vehicles) {
+    if (o.t.H < 2.1) continue;
+    const dx = x - o.pos.x, dz = z - o.pos.z;
+    if (dx * dx + dz * dz > (o.t.L / 2 + 2) ** 2 || y > o.y + o.t.H + 0.2) continue;
+    const c = Math.cos(o.heading), q = Math.sin(o.heading);
+    if (Math.abs(dx * c + dz * q) < o.t.L / 2 + 0.25 && Math.abs(dz * c - dx * q) < o.t.W / 2 + 0.25) return true;
+  }
+  return false;
+}
+function yawAlBajar(v) {
+  const c = Math.cos(v.heading), q = Math.sin(v.heading), px = player.pos.x, pz = player.pos.z;
+  const lado = Math.sign((pz - v.pos.z) * c - (px - v.pos.x) * q) || -1; // de qué lado del vehículo quedó
+  let best = player.heading, bd = -1;
+  for (const [a, d] of [[0, 0.35], [Math.PI, 0.35], [0, 0.8], [Math.PI, 0.8]]) {
+    const yaw = v.heading + a - lado * d * (a ? -1 : 1), fx = Math.cos(yaw), fz = Math.sin(yaw);
+    let t = 0.6;
+    for (; t < 6; t += 0.4) { const x = px - fx * t, z = pz - fz * t; if (world.blocked(x, z, 0.3) || player.carAt(x, z, null, 0.2)) break; }
+    if (t > bd + 0.5) { bd = t; best = yaw; }
+  }
+  return best;
+}
 function toggleView() {
   if (player.vehicle) { hud.toast('<b>Vista baja</b>Es solo para caminar: bájate del carro y aprieta V.', 3); return; }
   lowView = !lowView;
@@ -1063,6 +1089,9 @@ function updateLowView(dt, v, gy) {
   // la gente baja a su tamaño real al acercarse la cámara (desde arriba se dibuja más grande)
   if (setGenteK(1 - s * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
   player.camYaw = want && lowT > 0.5 ? camYaw : null;
+  if (lowVeh && !v && want) camGira = { yaw: yawAlBajar(lowVeh), t: 0 };
+  else if (v || !want) camGira = null;
+  lowVeh = v;
   if (hidHero && (s <= 0.001 || !want) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
   if (s <= 0.001) {
     camYaw = null; camDist = 5.5;
@@ -1072,7 +1101,12 @@ function updateLowView(dt, v, gy) {
     streetLevel.update(player.pos.x, player.pos.z, 0);
     return 0;
   }
-  if (camYaw === null) { camYaw = player.heading; camPitch = 0.14; lookHold = 0; }
+  if (camYaw === null) { camYaw = camGira ? camGira.yaw : player.heading; camPitch = 0.14; lookHold = 0; }
+  if (camGira) { // recién bajado: si la vista de arriba no llegó a ponerse, gira rápido en vez de quedarse mirando a donde iba antes
+    camGira.t += dt;
+    camYaw += angD(camYaw, camGira.yaw) * (s < 0.15 ? 1 : Math.min(1, dt * 7));
+    if (lookD.x || lookD.y || camGira.t > 1.1 || player.speed > 1) camGira = null;
+  }
   if (want) {
     if (lookD.x || lookD.y) {
       camYaw += lookD.x * (isTouch ? 0.007 : 0.0055);
@@ -1106,7 +1140,7 @@ function updateLowView(dt, v, gy) {
   let free = distWant;
   for (let t = 0.6; t <= distWant + 0.01; t += 0.35) {
     const x = pivot.x - fx * cp * t, z = pivot.z - fz * cp * t;
-    if (world.blocked(x, z, 0.3)) { free = Math.max(0.9, t - 0.45); break; }
+    if (world.blocked(x, z, 0.3) || altoEn(x, pivot.y + spch * t, z)) { free = Math.max(0.9, t - 0.45); break; }
   }
   camDist = free < camDist ? free : camDist + (free - camDist) * Math.min(1, dt * 2.5);
   const lift = Math.max(0, 1.8 - camDist) * 0.8; // muy pegado a una pared: sube un poco para no tapar al personaje
