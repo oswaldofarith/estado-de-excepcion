@@ -12,6 +12,6 @@ function comprime({P,N,U,F}){F=orden(F);const re=new Map(),or=[];const idx=F.fla
   const ei=encI(idx),di=decI(ei,idx.length);for(let t=0;t<idx.length;t+=3)if(![0,1,2].some(r=>[0,1,2].every(q=>idx[t+q]===di[t+(q+r)%3])))throw Error('índices');r.idx=b64(ei);return r;}
 const P=JSON.parse(fs.readFileSync(dir+'/partes.json')),meta=JSON.parse(fs.readFileSync(dir+'/meta.json')),parts={};
 for(const [k,p] of Object.entries(P))parts[k]=comprime(p);
-fs.writeFileSync(`${out}/m_segura_ep.json`,JSON.stringify({id:'m_segura_ep',...meta,parts}));
+fs.writeFileSync(`${out}/m_segura_ep.json`,JSON.stringify({id:'m_segura_ep',negra:true,...meta,parts}));
 for(const f of ['m_segura_ep','m_segura_ep-m'])fs.copyFileSync(`${dir}/${f}.webp`,`${out}/${f}.webp`);
 console.log(Object.entries(parts).map(([k,p])=>`${k} ${p.ni/3}/${p.nv}`).join(' · '),'·',(fs.statSync(`${out}/m_segura_ep.json`).size/1024|0)+' KB');
