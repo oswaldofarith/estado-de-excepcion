@@ -115,6 +115,12 @@ const HELPERS = () => {
     back();
     return c.toDataURL('image/jpeg', 0.9);
   };
+  // cuánto queda cada llanta sobre (+) o bajo (−) la calle dibujada
+  H.llantas = (v) => {
+    v.mesh.updateMatrixWorld(true);
+    const b = new g.THREE.Box3(), p = new g.THREE.Vector3();
+    return (v.mesh.userData.body.userData.wheels || []).map((w) => { b.setFromObject(w); w.getWorldPosition(p); return +(b.min.y - g.suelo.groundY(p.x, p.z, v.y)).toFixed(3); });
+  };
   H.fps = async (ms = 4000) => {
     let n = 0, run = true;
     const tick = () => { n++; if (run) requestAnimationFrame(tick); };
@@ -154,6 +160,8 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
     Object.assign(o, { tris: H.tris(v), tex: b.material.map ? b.material.map.image.width : 0, ruedas: (b.userData.wheels || []).length, largo: +(c.max.x - c.min.x).toFixed(2), alto: +c.max.y.toFixed(2), pies: +w.min.y.toFixed(3), letreros: b.children.filter((q) => q.userData.letrero).length });
     return o;
   });
+  const ll = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__R; let l = [], h = 0; for (let i = 0; i < 60; i++) { h = +(g.suelo.groundY(v.pos.x, v.pos.z, v.y) - g.suelo.heightAt(v.pos.x, v.pos.z)).toFixed(3); if (h > 0.02) break; await H.sleep(500); } l = H.llantas(v); return { calle: h, l }; });
+  check(`${tag}: las llantas pisan la calle, ni hundidas ni en el aire`, ll.calle > 0.02 && ll.l.length === 6 && ll.l.every((n) => Math.abs(n) < 0.05), JSON.stringify(ll));
   check(`${tag}: el camión con su modelo, seis ruedas y sus recolectores en el estribo`, r.ok && r.tex > 0 && r.ruedas === 6 && Math.abs(r.pies - 0.622) < 0.01 && !r.letreros, JSON.stringify(r));
   if (mom === 'noche') await page.evaluate(() => { window.__R.driver = 'prueba'; window.__R.sync(); });
   await page.waitForTimeout(2500);
@@ -252,7 +260,7 @@ for (const size of ['pc', 'tel']) {
   }
   check(`${size}: se sube por la puerta del conductor`, go === 'ok' && inside && foto, String(go));
   await page.waitForTimeout(3000);
-  const mide = () => page.evaluate(() => { const v = window.__car, w = v.mesh.userData.body.userData.wheels || []; return { x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), lv: window.__H.level(v), w: w.map((q) => q.quaternion.toArray()), pos: w.map((q) => q.position.toArray().map((n) => +n.toFixed(2))) }; });
+  const mide = () => page.evaluate(() => { const v = window.__car, w = v.mesh.userData.body.userData.wheels || []; return { x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), lv: window.__H.level(v), piso: window.__H.llantas(v), w: w.map((q) => q.quaternion.toArray()), pos: w.map((q) => q.position.toArray().map((n) => +n.toFixed(2))) }; });
   const antes = await mide();
   await page.keyboard.down('w');
   const lejos = async (d, ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (await page.evaluate(([x, z, d]) => Math.hypot(window.__car.pos.x - x, window.__car.pos.z - z) > d, [antes.x, antes.z, d])) return; await page.waitForTimeout(200); } };
@@ -264,6 +272,7 @@ for (const size of ['pc', 'tel']) {
   save(`${size}-andando.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[12, -7.5, 2.6, 1.4, 34], [-12, -7, 3, 1.4, 34]], 2, 900, 560, false)));
   const giro = va.w.map((q, i) => +(1 - Math.abs(q.reduce((s, n, k) => s + n * antes.w[i][k], 0))).toFixed(3));
   check(`${size}: anda y le giran las ruedas`, va.w.length === 6 && Math.hypot(va.x - antes.x, va.z - antes.z) > 2 && va.lv === 0 && giro.filter((n) => n > 0.0005).length >= 5 && va.pos.every((p) => p[1] > 0.3 && p[1] < 0.75), JSON.stringify({ d: +Math.hypot(va.x - antes.x, va.z - antes.z).toFixed(1), vel: va.vel, giro, pos: va.pos }));
+  check(`${size}: manejándolo, las llantas pisan la calle`, antes.piso.length === 6 && antes.piso.every((n) => Math.abs(n) < 0.06), JSON.stringify({ quieto: antes.piso, andando: va.piso }));
   const ch = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const o = new v.constructor(T.world, 'm_chevrolet_aveo', v.pos.x + fx * 11, v.pos.z + fz * 11, v.heading + Math.PI / 2); T.addVehicle(o);
