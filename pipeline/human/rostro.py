@@ -32,9 +32,9 @@ VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde 
 # lado, alrededor de la oreja se toma la oreja de la hoja (centro y tamaño, en píxeles de la hoja)
 SOFT_CHEEK, SOFT_FOLD = 0.85, 0.8   # cuánto se suaviza el dibujo en mejillas y surco nasogeniano
 SOFT_DBG = False
-SOFT_SIDEBURN, SB_X, SB_Y, SB_DENSE = 0.5, 0.07, 1.762, 0.8   # patilla y maxilar de lado: cuánto se suaviza, dónde
+SOFT_SIDEBURN, SB_X, SB_Y, SB_DENSE = 0.75, 0.07, 1.762, 0.8   # patilla y maxilar de lado: cuánto se suaviza, dónde
 EAR_DBG = False   # (depuración: pinta la zona que se borra y de dónde se copia)
-EAR_ZONE = 0.010   # metros alrededor de la oreja de la malla donde se borra la oreja de la hoja
+EAR_ZONE = 0.013   # metros alrededor de la oreja de la malla donde se borra la oreja de la hoja
 EAR_DARK = 0.035   # cuánto puede oscurecer el detalle en la oreja (sin contornos dibujados)
 LOW_WSIG = 2.5   # texeles: suavizado del peso de cada vista en el tono de fondo
 SOFT_BROWTAIL, BT_Z, BT_Y = 0.95, 0.063, 1.806   # punta de la ceja y sien: cuánto se suaviza, dónde
@@ -175,7 +175,7 @@ def borrar_oreja_hoja(P, col, et, Ve):
         di = np.nonzero(don)[0]
         # se copia el pelo corrido en bloque (sin estirar): hacia arriba en la parte de arriba, hacia atrás detrás
         up = sm((rel[zi, 1] + 0.008) / 0.012); bk = sm((-rel[zi, 0]) / 0.008)
-        sh = EAR_ZONE + 0.014
+        sh = EAR_ZONE + 0.009
         Q = P[zi].copy(); Q[:, 1] += sh * up * (1 - 0.5 * bk); Q[:, 0] -= sh * bk * (1 - 0.5 * up)
         dq, nn = cKDTree(P[di]).query(Q)
         # el pelo cambia de tono (más claro abajo, el degradado): el color copiado se lleva al tono del pelo que

@@ -169,6 +169,8 @@ def proyectar(o, sharp=3.0):
         # y al revés junto al cuello: la piel de la malla que asoma entre la chaqueta y la garganta solo toma piel
         # de la hoja (la hoja pinta ahí el cuello de la camisa y la chaqueta, y salían astillas oscuras)
         okc &= ~((K == 0) & ~head & (V0[:, 1] > 1.47)) | sk
+        # el cuello doblado solo lee cuero (oscuro): atrás la hoja aún pinta la nuca un poco más abajo
+        okc &= ~fold | ((ref[iy, ix][vc, uc] @ np.array([0.3, 0.55, 0.15]) < 0.42) & ~sk)
         ok = vis * ins * okc * ~hand
         W[vn] = (np.abs(N @ dirn) + 0.03) ** np.where(head, 2 * sharp, sharp) * ok
         A_[vn] = (np.abs(N @ dirn) + 0.03) ** sharp * ok   # para cuánto manda la hoja (sin el afilado de la cabeza)
