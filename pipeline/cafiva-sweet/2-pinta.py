@@ -59,8 +59,8 @@ inf = [(664, 727), (625, 775), (570, 812), (511, 823), (452, 812), (397, 775), (
 P = lambda *q: [(x*S, y*S) for s in q for x, y in spline(s, 120)]
 bor = capa(lambda d: d.polygon(P([(330, 716), (420, 698), (511, 694), (602, 698), (692, 716)], [(692, 716), (640, 790), (511, 840), (382, 790), (330, 716)]), fill=255), 6)
 pi = np.median(A[int(850*S):int(868*S), int(460*S):int(560*S)].reshape(-1, 3), 0); A = mix(A, pi, bor)
-A = mix(A, [196, 112, 100.], capa(lambda d: d.polygon(P(sup, din[::-1]), fill=255), 1.8))
-lab = np.ones_like(A)*np.array([206, 124, 111.]); lab = mix(lab, [228, 158, 142.], .7*np.exp(-((X-511)/55)**2-((Y-801)/8)**2))
+A = mix(A, [200, 124, 112.], capa(lambda d: d.polygon(P(sup, din[::-1]), fill=255), 1.8))
+lab = np.ones_like(A)*np.array([211, 137, 124.]); lab = mix(lab, [228, 158, 142.], .7*np.exp(-((X-511)/55)**2-((Y-801)/8)**2))
 A = mix(A, lab, capa(lambda d: d.polygon(P(dab, inf[::-1]), fill=255), 1.8))
 dm = capa(lambda d: d.polygon(P(din, dab), fill=255), .8); A = mix(A, [92, 40, 38.], dm)
 te = np.ones_like(A)*np.array([244, 238, 231.]); te = te*(1-.30*np.clip(np.abs(X-511)/128, 0, 1)**2.4)[..., None]
@@ -84,10 +84,10 @@ b = inpaint(c1, piel).astype(np.float32); b = np.stack([gaussian_filter(b[..., k
 roja = gaussian_filter(((c1[..., 0].astype(int)-c1[..., 1] > 90)).astype(np.float32), 1)[..., None]
 c = c1*(1-w)+b*w; c = c*(1-roja)+c1*roja; K = 3; n = Image.fromarray(np.clip(c, 0, 255).astype('uint8')).resize((1024*K, 1024*K), Image.LANCZOS)
 sh = Image.new('L', n.size, 0); ds = ImageDraw.Draw(sh); top = Image.new('RGBA', n.size, (0, 0, 0, 0)); dt = ImageDraw.Draw(top)
-for s, num, r in ((sup, 100, 17), (inf, 124, 19)):
+for s, num, r in ((sup, 100, 19), (inf, 124, 21)):
     for i, (x, y) in enumerate(spline(s, num)):  # eslabones: alterna uno ancho y uno angosto
         x *= K; y *= K; k = r*(1 if i % 2 else .74)
-        ds.ellipse([x-k-4, y-k+8, x+k+6, y+k+16], fill=175); dt.ellipse([x-k, y-k, x+k, y+k], fill=(112, 114, 122, 255)); dt.ellipse([x-k+4, y-k+3, x+k-4, y+k-6], fill=(206, 208, 214, 255)); h = k*.42; dt.ellipse([x-h-k*.2, y-h-k*.3, x+h-k*.2, y+h-k*.3], fill=(255, 255, 255, 255))
+        ds.ellipse([x-k-4, y-k+8, x+k+6, y+k+16], fill=175); dt.ellipse([x-k, y-k, x+k, y+k], fill=(140, 142, 150, 255)); dt.ellipse([x-k+4, y-k+3, x+k-4, y+k-6], fill=(236, 238, 243, 255)); h = k*.42; dt.ellipse([x-h-k*.2, y-h-k*.3, x+h-k*.2, y+h-k*.3], fill=(255, 255, 255, 255))
 sk = Image.fromarray((np.asarray(n)*np.array([.60, .48, .43])).astype('uint8')); n = Image.composite(sk, n, sh.filter(ImageFilter.GaussianBlur(7))); n.paste(top, (0, 0), top)
 n = n.resize((1024, 1024), Image.LANCZOS); n.save('cuello.png'); v = Image.new('RGB', (2048, 1024)); v.paste(face, (0, 0)); v.paste(n, (1024, 0)); v.save('cartas.png')
 

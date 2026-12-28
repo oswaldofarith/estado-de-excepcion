@@ -114,8 +114,8 @@ for (const size of ['pc', 'tel']) {
   const alt = await page.evaluate(() => { const o = window.__ella(), q = o.m.userData, b = q.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * o.m.scale.y).toFixed(2), piso: +(o.m.position.y - window.__gye.missions.caf.y(o.x, o.z)).toFixed(3) }; });
   check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como la ve quien juega
-  await page.evaluate(() => { const g = window.__gye, o = window.__ella(), P = g.player; P.pos.x = o.x + 6.6; P.pos.z = o.z - 1.5; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); o.saludo = 3; window.__sola(false); window.__rapido(false); });
-  await page.waitForTimeout(3500);
+  await page.evaluate(() => { const g = window.__gye, o = window.__ella(), P = g.player; P.pos.x = o.x + 6.6; P.pos.z = o.z - 1.5; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); o.saludo = 25; window.__sola(false); window.__rapido(false); });
+  await page.waitForTimeout(15000);
   await shot(page, `${size}-jugando`);
 
   // ---------- al irse y al volver ----------

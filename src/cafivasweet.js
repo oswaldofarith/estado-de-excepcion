@@ -15,7 +15,7 @@ export function brilla(mat) {
     s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       #ifdef USE_MAP
       {
-        float roja = smoothstep(0.16, 0.3, sampledDiffuseColor.r - 1.6 * max(sampledDiffuseColor.g, sampledDiffuseColor.b));
+        float roja = smoothstep(0.16, 0.3, sampledDiffuseColor.r - 1.6 * max(sampledDiffuseColor.g, sampledDiffuseColor.b)) * step(vMapUv.y, 0.6667); // abajo van la cara y el cuello: los labios no brillan
         vec2 px = vMapUv * vec2(256.0, 384.0);
         float lejos = smoothstep(1.1, 0.35, max(length(dFdx(px)), length(dFdy(px))));
         vec2 c = floor(px), f = fract(px) - 0.5;
@@ -43,7 +43,7 @@ export function cargaSweet() {
   ]).then(([j, tex]) => {
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const d = decodeBaby(j);
-    d.mat = brilla(new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.16 }));
+    d.mat = brilla(new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.22 }));
     datos = d;
   }).catch(() => { datos = 'no'; setTimeout(() => { datos = null; }, 20000); }); // sin señal: se intenta más tarde
   return null;
