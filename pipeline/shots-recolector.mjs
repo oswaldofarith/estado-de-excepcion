@@ -61,7 +61,7 @@ const HELPERS = () => {
       const e = cola.shift(); if (!e || visto.has(e)) continue; visto.add(e);
       const l = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z), d = Math.hypot((e.a.x + e.b.x) / 2 - p.x, (e.a.z + e.b.z) / 2 - p.z);
       if (d > 500) continue;
-      if (!e.major && e.drive && !e.steps && e.t === 'residential' && l > 45 && Math.min(l, 90) - d * 0.3 > mm) { mm = Math.min(l, 90) - d * 0.3; m = e; }
+      if (!e.major && e.drive && !e.steps && e.t === 'residential' && !/^(Av|Ví?a )/i.test(e.name || '') && l > 45 && Math.min(l, 90) - d * 0.3 > mm) { mm = Math.min(l, 90) - d * 0.3; m = e; }
       for (const n of [e.a, e.b]) for (const o of n.edges) if (!visto.has(o)) cola.push(o);
     }
     return m;
@@ -134,7 +134,7 @@ const CRASH = [VIEWS[0], VIEWS[2], VIEWS[3]];
 const ESTRIBO = [[-9.2, 4.6, 2.1, 1.45, 30, -4], [-9.2, -4.6, 2.1, 1.45, 30, -4], [-4.2, 7, 1.7, 1.4, 28, -4.2], [-11.5, 0.3, 1.9, 1.4, 26, -4]];
 // como las láminas: de lejos y con campo cerrado, casi sin perspectiva
 const LAMINAS = { frente: [60, 0, 1.7, 1.7, 4.0], atras: [-60, 0, 1.7, 1.7, 4.0], izquierda: [0, -60, 1.7, 1.7, 6.4], derecha: [0, 60, 1.7, 1.7, 6.4], delante34: [40, -30, 13, 1.6, 6.4], detras34: [-40, -30, 13, 1.6, 6.4] };
-const EN = process.env.EN || '-999,-7163';
+const EN = process.env.EN || '-468,7104';
 
 for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noche', 20.5]]) {
   const tag = `${size}-${mom}`;
@@ -157,8 +157,8 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   check(`${tag}: el camión con su modelo, seis ruedas y sus recolectores en el estribo`, r.ok && r.tex > 0 && r.ruedas === 6 && Math.abs(r.pies - 0.622) < 0.01 && !r.letreros, JSON.stringify(r));
   if (mom === 'noche') await page.evaluate(() => { window.__R.driver = 'prueba'; window.__R.sync(); });
   await page.waitForTimeout(2500);
-  save(`${tag}-calle.jpg`, await sheet([[-15, -6.5, 3.2, 1.5, 44, 1]], 1, false, 1600, 1000));
-  save(`${tag}-calle-frente.jpg`, await sheet([[14, 6, 2.6, 1.6, 44, 0]], 1, false, 1600, 1000));
+  save(`${tag}-calle.jpg`, await sheet([[-14, -3.2, 2.7, 1.5, 44, 1]], 1, false, 1600, 1000));
+  save(`${tag}-calle-frente.jpg`, await sheet([[14, -3.4, 2.4, 1.6, 44, 0]], 1, false, 1600, 1000));
   save(`${tag}-vistas.jpg`, await sheet(VIEWS, 2, false, 900, 560));
   save(`${tag}-estribo.jpg`, await sheet(ESTRIBO, 2, false, 900, 560));
   await shot(page, `${tag}-juego.png`);
@@ -204,7 +204,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
       return { pick, d: +d.toFixed(1), quieto: +v.absSpeed.toFixed(2), nivel: H.level(v) };
     });
     check(`${tag}: en el tráfico avanza y se detiene a recoger`, s.pick && s.d > 3 && s.quieto < 1, JSON.stringify(s));
-    save(`${tag}-recogiendo.jpg`, await sheet([[-14, 6.5, 3.4, 1.5, 44, 1]], 1, false, 1600, 1000));
+    save(`${tag}-recogiendo.jpg`, await sheet([[-14, -3.4, 2.7, 1.5, 44, 1]], 1, false, 1600, 1000));
   }
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();

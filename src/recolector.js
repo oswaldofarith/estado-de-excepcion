@@ -82,7 +82,9 @@ function persona(b, q) {
     col.set(h ? GUANTE : ROPA[z] || q.piel).multiply(t.setRGB(C.getX(i), C.getY(i), C.getZ(i)));
     if (ROPA[z] && (z === Z.DARK || z === Z.TEETH)) col.set(ROPA[z]);
     if (z === Z.SKIND) col.multiplyScalar(0.88);
-    pone(p.fromBufferAttribute(P, i), n.fromBufferAttribute(N, i), B.getX(i), B.getY(i), W.getX(i), col);
+    p.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i);
+    if (z === Z.TORSO && p.y < 1.15) p.addScaledVector(n, 0.014); // el chaleco va suelto por encima del pantalón
+    pone(p, n, B.getX(i), B.getY(i), W.getX(i), col);
   }
   for (let i = 0; i < g.index.count; i += 3) {
     const a = g.index.getX(i);

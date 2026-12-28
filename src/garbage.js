@@ -6,7 +6,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES, matActor } from './actors.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 
-const L = 10.0, W = 2.6, H = 3.6, X = L / 2;
+const L = 9.4, W = 2.6, H = 3.6, X = L / 2;
 const WHITE = '#f2f3ef', GREEN = '#1f8a4c', CELESTE = '#46aee3', DARK = '#26292c', GLASS = '#1d2a35', STEEL = '#8d9398';
 
 const wheel = (b, x, z) => {
@@ -163,10 +163,10 @@ export function makeGarbageMesh() {
 }
 
 CAR_TYPES.basura = {
-  L, W, H: 3.4, max: 20, acc: 4.2, grip: 7, turn: 1.15, mass: 5.5,
+  L: 10, W, H: 3.4, max: 20, acc: 4.2, grip: 7, turn: 1.15, mass: 5.5,
   make: makeGarbageMesh, circles: [-3.7, -1.25, 1.25, 3.7], snd: { p: 0.62, rough: 0.8 }, // recolector.js le pone el modelo
   big: true, garbage: true, tag: 'Urvaseo',
-  model: { id: 'm_recolector', name: 'Recolector de basura', sil: 'x', L, W, H: 3.4, w: 0, o: { d: 1 }, ev: false, hybrid: false, diesel: true, v8: false },
+  model: { id: 'm_recolector', name: 'Recolector de basura', sil: 'x', L: 10, W, H: 3.4, w: 0, o: { d: 1 }, ev: false, hybrid: false, diesel: true, v8: false },
 };
 
 // En las calles de barrio, despacio, y cada 35 a 90 m se para unos segundos a recoger (lejos de los cruces).

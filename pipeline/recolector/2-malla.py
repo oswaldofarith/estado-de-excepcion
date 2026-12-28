@@ -88,8 +88,12 @@ def atlas(pal):
     for i,(x0,y0) in enumerate(RQ): at[y0-4:y0+RT+4,x0-4:x0+RT+4]=(24,25,27);at[y0:y0+RT,x0:x0+RT]=res['rueda%d'%i]
     for k,c in dict(osc=(24,25,27),gris=(128,131,134),amar=(226,164,30)).items(): x,y=SW[k];at[y-32:y+32,x-40:x+40]=c
     for i,c in enumerate(pal): x,y=PAL[0]+i%NP*20,PAL[1]+i//NP*20;at[y:y+20,x:x+20]=c
-    g=np.full((A,A,1),1.1);x0,y0=REG['arriba'][2:4];g[y0:y0+TAM['arriba'][1],x0:]=1.0
-    return (at*g).clip(0,255)
+    # en el juego los costados quedan a la sombra y salen mucho más oscuros que en las láminas: se aclaran los tonos medios
+    # (el verde y el azul sobre todo) sin quemar el blanco ni aclarar el negro de las llantas; atrás les da más la luz
+    g=np.full((A,A,1),1.6);g[REG['atras'][3]:,REG['atras'][2]:REG['atras'][2]+TAM['atras'][0]]=1.35;x0,y0=REG['arriba'][2:4];g[y0:,x0:]=1.0;g[PAL[1]:PAL[1]+NP*20,PAL[0]:PAL[0]+NP*20]=1.45
+    for x0,y0 in RQ: g[max(0,y0-4):y0+RT+4,x0-4:x0+RT+4]=1.15
+    for r,(_,x0,y0) in ESPR.items(): im=res[r];g[y0:y0+im.shape[0],x0:x0+im.shape[1]]=1.3
+    return 255*(1-(1-(at/255).clip(0,1))**g)
 # ---- malla
 _,u,inv=np.unique(np.round(P*2e4).astype(np.int64),axis=0,return_index=True,return_inverse=True);V=P[u];G=inv[F].reshape(-1,3)
 buena=(G[:,0]!=G[:,1])&(G[:,1]!=G[:,2])&(G[:,0]!=G[:,2])
@@ -134,6 +138,7 @@ def uves(v,g,n):
         m=(eje==VISTA[r][0])&(sg==VISTA[r][1]);vis=seve(r,pts[m]).mean(1)>=.5;reg[m]=np.where(vis,r,'tapado')
     ce=(np.abs(c[:,2])>1.2)&(c[:,0]>2.5)&(c[:,0]<3.5)&(c[:,1]>1.35)&(c[:,1]<2.7)&(eje==2);reg[ce&(sg>0)]='espD';reg[ce&(sg<0)]='espI'
     ab=(eje==1)&(sg<0);reg[ab]='tapado'
+    reg[(c[:,0]<-3.3)&(c[:,1]>2.78)&(n[:,0]<-.3)&(n[:,1]>0)&(np.abs(n[:,2])<.4)]='atras'  # la tapa inclinada con el «NEW WAY», entera de la lámina de atrás
     reg[(np.abs(c[:,2])>1.175)&(c[:,0]<-4.5)&(c[:,1]>1.16)&(c[:,1]<2.12)]='amar'  # las manijas de atrás
     # detrás de las ruedas, oscuro
     for x in XR: reg[(np.hypot(c[:,0]-x,c[:,1]-CY)<RR+.02)&(np.abs(c[:,2])<1.2)&(eje==2)&(c[:,1]<1.0)]='osc'
@@ -145,7 +150,7 @@ def uves(v,g,n):
     # lo tapado: el color de Tripo de ese pedazo, uno por triángulo, de una paleta
     m=np.nonzero(reg=='tapado')[0];q=np.concatenate([pts[m]-n[m][:,None]*0]).reshape(-1,3);_,k=KD.query(np.c_[q,np.repeat(n[m],7,0)*.12]);c7=KC[k].reshape(-1,7,3);col=np.median(c7,1)
     vd=(col[:,1]>col[:,0]*1.25)&(np.median(p[m][...,0],1)>-1.2);col[vd]=col[vd].mean(1,keepdims=True)*.75  # adelante no hay nada verde: es un reflejo de Tripo
-    gr=(c[m][:,0]<-4.2)&(c[m][:,1]>.7)&(c[m][:,1]<1.6)&(np.abs(c[m][:,2])>1.0)&(col.min(1)>120);col[gr]=[52,112,62]  # reflejos blancos en las esquinas verdes de la tolva
+    gr=(c[m][:,0]<-4.2)&(c[m][:,1]>.7)&(c[m][:,1]<1.6)&(np.abs(c[m][:,2])>1.0)&(col.min(1)>120)|(c[m][:,0]<-4.6)&(c[m][:,1]>.7)&(c[m][:,1]<1.7)&(np.abs(c[m][:,2])>.93)&(np.abs(n[m][:,2])>.7)&(np.ptp(col,axis=1)<35)&(col.min(1)>90);col[gr]=[52,112,62]  # reflejos blancos en las esquinas verdes de la tolva
     if PALETA is None: globals()['PALETA']=paleta(col)
     k=((col[:,None]-PALETA[None])**2).sum(-1).argmin(1);U[m]=np.stack([PAL[0]+k%NP*20+10,PAL[1]+k//NP*20+10],-1)[:,None]
     return U/A,reg
