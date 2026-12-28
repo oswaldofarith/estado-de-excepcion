@@ -1,0 +1,8 @@
+ok   tel: aparece con su modelo 
+ok   tel: se sube por la puerta del conductor {"r":"ok","mio":true} puerta 1.00
+ok   tel: manejándolo, las llantas pisan la calle {"nivel":0,"esquinas":[0.009,0.011,0.01,0.011],"peor":0.011,"antes":-0.003,"sombra":0.033}
+ok   tel: anda, dobla y le giran las ruedas {"d":8.9,"dh":0.14,"vel":14.2,"giro":[0.076,0.076,0.076,0.076],"pos":[[1.46,0.27,0.79],[1.46,0.34,-0.79],[-1.35,0.33,0.79],[-1.35,0.4,-0.79]]}
+ok   tel: manejando {"fps":2,"triangles":602050,"calls":150}
+ok   tel: al chocar contra otro carro se abolla {"dent":true,"d0":0,"d1":0.0693042497949911,"dentro":true,"lv":0}
+ok   tel: se baja ok, puerta 0.01
+ok   tel: sin errores en la consola 
