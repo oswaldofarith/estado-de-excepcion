@@ -1,0 +1,164 @@
+[
+ {
+  "size": "raton",
+  "name": "hay un sitio despejado",
+  "ok": true,
+  "extra": "a 15 m"
+ },
+ {
+  "size": "raton",
+  "name": "sin pelea, dos toques no hacen nada nuevo",
+  "ok": true,
+  "extra": "[[0,-1330.7167580060284],[0,-1330.7167580060284,false]]"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: lado-derecha (raton): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "2.5 m, desvío 4°, entre 1.9 y 2.0 m, - ready pasoR pasoBR"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: lado-izquierda (raton): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-2.4 m, desvío 4°, entre 1.9 y 2.0 m, - ready pasoL pasoBL"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: evasion-derecha (raton)",
+  "ok": false,
+  "extra": "lado 0.0 m, de 1.8 a 1.8 m, desvío 0°, - ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: evasion-izquierda (raton)",
+  "ok": false,
+  "extra": "lado 0.0 m, de 1.8 a 1.8 m, desvío 0°, - ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: evasion-atras (raton)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 1.8 a 3.5 m, desvío 0°, dodgeB ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: acercarse (raton)",
+  "ok": false,
+  "extra": "lado 0.0 m, de 4.1 a 2.0 m, desvío 0°, - ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: gancho-derecha (raton): sale y pega",
+  "ok": false,
+  "extra": "punchR, golpes 1, él queda hit"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: gancho-izquierda (raton): sale y pega",
+  "ok": false,
+  "extra": "punchR, golpes 1, él queda hit"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: punete-volador (raton): sale y pega",
+  "ok": false,
+  "extra": "punchR, golpes 0, él queda fight"
+ },
+ {
+  "size": "raton",
+  "name": "raton-arriba: patada-voladora (raton): sale y pega",
+  "ok": false,
+  "extra": "kickLow, golpes 0, él queda fight"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: lado-derecha (raton): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "1.4 m, desvío 4°, entre 1.2 y 1.4 m, - ready pasoR"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: lado-izquierda (raton): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-1.3 m, desvío 4°, entre 1.2 y 1.4 m, - ready pasoBR pasoL"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: evasion-derecha (raton)",
+  "ok": false,
+  "extra": "lado 0.0 m, de 1.2 a 1.2 m, desvío 0°, - ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: evasion-izquierda (raton)",
+  "ok": false,
+  "extra": "lado 0.0 m, de 1.2 a 1.2 m, desvío 0°, - ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: evasion-atras (raton)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 1.2 a 2.2 m, desvío 0°, dodgeB ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: acercarse (raton)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 2.5 a 0.9 m, desvío 0°, dashF ready"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: gancho-derecha (raton): sale y pega",
+  "ok": false,
+  "extra": "punchR, golpes 1, él queda hit"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: gancho-izquierda (raton): sale y pega",
+  "ok": false,
+  "extra": "punchR, golpes 1, él queda hit"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: punete-volador (raton): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "raton",
+  "name": "raton-baja: patada-voladora (raton): sale y pega",
+  "ok": false,
+  "extra": "kickLow, golpes 0, él queda fight"
+ },
+ {
+  "size": "raton",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
