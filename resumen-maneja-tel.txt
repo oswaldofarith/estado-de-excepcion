@@ -1,0 +1,5 @@
+ok   maneja-tel: abre la puerta y se sube {"abre":true,"sube":true}
+ok   maneja-tel: acelera, las ruedas giran y las de adelante doblan {"max":14.2,"giro":43,"dobla":0.3,"atras":0,"anduvo":15.7,"nivel":0,"fps":2.5}
+ok   maneja-tel: al chocar manejando se abolla 
+ok   maneja-tel: se baja por la puerta del conductor lado -1.96
+ok   maneja-tel: sin errores en la consola 
