@@ -1,0 +1,6 @@
+ok   partida vieja con nombre y color puestos: abre con su plata y con el Deepal {"det":true,"money":137.5,"paint":"#2f6fb0","label":"{\"name\":\"Mi Nave · tu carro\",\"kind\":\"Eléctrico: casi no suena y acelera de inmediato\"}","toast":"📱 Señora Aracely · QuéFueVecino, buenas tardes. ¿Está por aquí por Sauces 9? Abre el teléfono con P"}
+ok   partida vieja con nombre y color puestos: nada dice Ceibo 📱 Señora Aracely · QuéFueVecino, buenas tardes. ¿Está por aquí por Sauces 9? Abre el teléfono con P
+ok   partida vieja con nombre y color puestos: sin errores en la consola 
+ok   partida vieja sin tocar el panel: abre con su plata y con el Deepal {"det":true,"money":137.5,"paint":"#2f6fb0","label":"{\"name\":\"Deepal S05 · tu carro\",\"kind\":\"Eléctrico: casi no suena y acelera de inmediato\"}","toast":"📱 Señora Aracely · QuéFueVecino, buenas tardes. ¿Está por aquí por Sauces 9? Abre el teléfono con P"}
+ok   partida vieja sin tocar el panel: nada dice Ceibo 📱 Señora Aracely · QuéFueVecino, buenas tardes. ¿Está por aquí por Sauces 9? Abre el teléfono con P
+ok   partida vieja sin tocar el panel: sin errores en la consola 
