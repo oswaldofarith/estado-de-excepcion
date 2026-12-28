@@ -12,7 +12,7 @@
 // El historial no se guarda aparte: se arma con el avance de las misiones (rebuild), y lo nuevo llega
 // con offer() e info(). Missions se encarga de cuándo ofrecer cada misión.
 import { CHARACTERS } from './story.js';
-import { portraitOf, escapeHTML } from './talk.js';
+import { fotoOf, escapeHTML } from './talk.js';
 
 export const APP = 'QuéFue';
 // el ícono de la app: un globo de diálogo blanco con «¿?» sobre un cuadrado celeste y azul
@@ -295,7 +295,7 @@ export class Phone {
     this.btn.title = n ? `Teléfono (P): ${n} ${n === 1 ? 'mensaje nuevo' : 'mensajes nuevos'}` : wait ? 'Teléfono (P): tienes un mensaje por responder' : 'Teléfono (P)';
   }
   avatar(who) {
-    const src = portraitOf(who);
+    const src = fotoOf(who);
     return src ? `<img class="ph-av" src="${escapeHTML(src)}" alt="" draggable="false">` : `<span class="ph-av">${escapeHTML(nameOf(who)[0] || '?')}</span>`;
   }
   locText(id) {

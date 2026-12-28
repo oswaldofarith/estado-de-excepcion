@@ -23,10 +23,11 @@
 //  wait: lo que te contestan si dices que ahorita no; later: tu respuesta para aceptar después de decir que no.
 //  En una misión automática (auto) el chat es solo un aviso: no se responde.
 
+// img: el retrato de los diálogos; foto: el recorte cuadrado de la cara para los círculos pequeños (pipeline/fotos-perfil.py)
 export const CHARACTERS = {
   tu: { name: 'Tú', role: 'Vecino de Sauces 9', img: 'personajes/tu.webp', framed: true },
   aracely: {
-    name: 'Señora Aracely', role: 'Dueña de Víveres Aracely, en Sauces 9', img: 'personajes/aracely.webp', framed: true,
+    name: 'Señora Aracely', role: 'Dueña de Víveres Aracely, en Sauces 9', img: 'personajes/aracely.webp', framed: true, foto: 'personajes/foto-aracely.webp',
     look: { skin: '#b9825c', hair: 'curly', hairC: '#2a1c16', shirt: '#efe0cf', wear: 'floral', mood: 'worried', earrings: true, wrinkles: true },
     npc: { shirt: '#efe0cf', pants: '#3d405b', hair: '#2a1c16', skin: '#b9825c' },
   },
@@ -57,12 +58,12 @@ export const CHARACTERS = {
   },
   // JJ: su retrato es la ilustración que mandó Oswaldo (con marco de metal, como el tuyo)
   jj: {
-    name: 'JJ', role: 'Te escribe desde la ESPOL', img: 'personajes/jj.webp', framed: true,
+    name: 'JJ', role: 'Te escribe desde la ESPOL', img: 'personajes/jj.webp', framed: true, foto: 'personajes/foto-jj.webp',
     npc: { shirt: '#a8742f', pants: '#2b2d42', hair: '#1b1410', skin: '#b07a52' },
   },
   // las Cafivas (misión «Las Cafivas»): sus retratos son recortes de las ilustraciones de Oswaldo. En la calle se
   // dibujan con la multitud (cafivas.js), no con el muñeco de npc
-  baby: { name: 'Cafiva Baby', role: 'Te escribe desde SA', img: 'personajes/cafiva-baby.webp', framed: true, npc: { shirt: '#141416', pants: '#141416', hair: '#1c1310', skin: '#d9a27c' } },
+  baby: { name: 'Cafiva Baby', role: 'Te escribe desde SA', img: 'personajes/cafiva-baby.webp', framed: true, foto: 'personajes/foto-baby.webp', npc: { shirt: '#141416', pants: '#141416', hair: '#1c1310', skin: '#d9a27c' } },
   queen: { name: 'Cafiva Queen', role: 'De farra en SA', img: 'personajes/cafiva-queen.webp', framed: true, npc: { shirt: '#1f5fbf', pants: '#17181c', hair: '#1c1310', skin: '#d9a27c' } },
   diva: { name: 'Cafiva Diva', role: 'De farra en SA', img: 'personajes/cafiva-diva.webp', framed: true, npc: { shirt: '#2350c0', pants: '#2350c0', hair: '#1c1310', skin: '#d9a27c' } },
   sweet: { name: 'Cafiva Sweet', role: 'De farra en SA', img: 'personajes/cafiva-sweet.webp', framed: true, npc: { shirt: '#c4152b', pants: '#c4152b', hair: '#1c1310', skin: '#d9a27c' } },
