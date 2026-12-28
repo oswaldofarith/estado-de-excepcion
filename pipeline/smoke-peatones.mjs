@@ -8,7 +8,7 @@ const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 const THREE = await import('three');
 const { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js');
-const { Peatones3D, PEATONES3D, decodePeaton, ponPeaton, elige } = await import('../src/peatones3d.js');
+const { Peatones3D, PEATONES3D, ANCHO, decodePeaton, ponPeaton, elige } = await import('../src/peatones3d.js');
 const { palma } = await import('../src/peatonpose.js');
 const { Crowd, randomLook, stepWalk } = await import('../src/crowd.js');
 const { FightLayer } = await import('../src/fightanim.js');
@@ -24,7 +24,7 @@ await MeshoptDecoder.ready;
 const M = {}, ids = Object.keys(PEATONES3D); let kb = 0;
 for (const id of ids) {
   const f = 'public/personajes3d/' + id, j = JSON.parse(fs.readFileSync(f + '.json', 'utf8')), k = (fs.statSync(f + '.json').size + fs.statSync(f + '.webp').size) / 1024; kb += k;
-  M[id] = decodePeaton(j, PEATONES3D[id].est); ponPeaton(id, M[id]);
+  M[id] = decodePeaton(j, PEATONES3D[id].est, id); ponPeaton(id, M[id]);
   const w = M[id].attrs.aPe.array, h = M[id].attrs.aHu.array; let mal = 0;
   for (let i = 0; i < w.length; i += 4) if (w[i] + w[i + 1] + w[i + 2] + w[i + 3] !== 255 || Math.max(h[i], h[i + 1], h[i + 2], h[i + 3]) > 13) mal++;
   check(`${id}: liviano y completo`, k < 300 && j.ni / 3 <= 6000 && j.ni2 / 3 <= 1700 && !mal && Math.max(...M[id].lejos.array) < j.nv, `${Math.round(k)} KB, ${j.ni / 3} triángulos de cerca y ${j.ni2 / 3} de lejos`);
@@ -34,7 +34,7 @@ check('los siete juntos pesan menos de 1,6 MB', kb < 1600, Math.round(kb) + ' KB
 // ---------- las posturas, punto por punto ----------
 const esc = new THREE.Scene();
 let cr = new Crowd(esc, 8), P3 = new Peatones3D(esc, { cap: 8 });
-const DT = 1 / 30, NBF = 14 * 12;
+const DT = 1 / 30, NBF = ANCHO * 4; // por persona: sus huesos y su ropa
 const mide = (c, D = P3.data, piso = c.E.p[1]) => { // la piel de una persona, con los huesos que se le suben a la tarjeta
   const A = c.m.attrs, p0 = A.position.array, n = p0.length / 3, hu = A.aHu.array, pe = A.aPe.array, o = c.fila * NBF, p = new Float32Array(n * 3), s = c.E.s, idx = c.m.cerca.array;
   let lo = Infinity, hi = -Infinity, nan = 0, largo = 0;
@@ -133,7 +133,7 @@ check('si se va la mujer se va también el niño', cr.n === 0 && P3.gente.length
         if (p.nino) { par++; if (p.down > 0 || p.fi) caido++; if (p.nino.h.i < 0 || p.nino.h.look.kind !== 'kid') solo++; const c = p.h.m3.cuerpo; if (c.unido === false && c.listo) { const d = Math.hypot(p.nino.x - p.pos.x, p.nino.z - p.pos.z) / (gente.k / LOW); if (d > 0.75) lejos++; } if (!Number.isFinite(p.nino.x + p.pos.x)) mal++; }
         else if (id === 'mujer-curvilinea') solo++;
       }
-      for (const c of T.p3d.gente) if (c.id === 'nino-7-anos' && !c.de) solo++;
+      for (const c of T.p3d.gente) if (c.id === 'nino-7-anos' && !c.variante && !c.de) solo++; // (los demás niños llevan el mismo cuerpo, con otra ropa)
       if (par) conPar++;
       for (const id in n) { visto.set(id, Math.max(visto.get(id) || 0, n[id])); if (n[id] > PEATONES3D[id].max[low ? 1 : 0]) exceso++; }
       if (T.p3d.gente.length > T.p3d.cap) exceso++;

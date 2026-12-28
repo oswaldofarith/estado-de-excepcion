@@ -10,6 +10,7 @@ export const NB = 14;
 const HU = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'];
 const PARENT = [-1, 0, 1, 2, 2, 4, 2, 6, 0, 8, 9, 0, 11, 12];
 const B = Object.fromEntries(HU.map((k, i) => [k, i]));
+export const esBrazo = (j) => j >= B.armL && j <= B.foreR; // brazo o antebrazo, de cualquier lado
 const ss = (a, b, v) => { const t = v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a); return t * t * (3 - 2 * t); };
 const lim = (v, a, b) => (v < a ? a : v > b ? b : v);
 

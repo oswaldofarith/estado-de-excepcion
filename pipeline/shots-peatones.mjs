@@ -25,6 +25,8 @@ const inPage = () => {
   const anda = (n, dt = 1 / 30) => { for (let k = 0; k < n; k++) T.__upd(dt, g.player); };
   window.__anda = anda;
   // convierte al peatón más cercano que va por la vereda en uno de los modelos
+  // el juego le quita el cuerpo 3D a quien queda lejos del jugador (reparte); a quien se está retratando, no
+  let modelo = null; const suelta = S.suelta.bind(S); S.suelta = (cr, h) => { if (h !== modelo) suelta(cr, h); };
   window.__pon = (id, ult = []) => {
     const P = g.player.pos, l = T.peds.filter((p) => !p.dog && !p.nino && !p.via && p.edge.drive && !p.edge.steps && Math.abs(p.side) > 2 && !ult.includes(p)).sort((a, b) => Math.hypot(a.pos.x - P.x, a.pos.z - P.z) - Math.hypot(b.pos.x - P.x, b.pos.z - P.z));
     // a media cuadra, para que alcance a caminar derecho
@@ -37,7 +39,7 @@ const inPage = () => {
     }
     if (id === 'mujer-curvilinea') { const par = S.formaPareja(T.crowd, p.side > 0 ? 1 : -1); if (!par) return null; T.crowd.remove(p.h); p.h = par.h; p.nino = par.nino; p.speed = 1.1; S.carril(p, true); S.ponNino(p, T.crowd, T.world); }
     else { const h = p.h; if (h.m3) { h.m3.quita(); h.m3 = null; } h.id3 = id; if (!S.viste(h, id)) return null; p.speed = 1.3; }
-    p.scare = 0; return p;
+    modelo = p.h; p.scare = 0; return p;
   };
   // una foto con cámara propia: a0 = desde dónde (0 de frente, a la derecha de quien camina +), medida a su tamaño
   // ¿hay una pared, un poste o un pilar entre la cámara y la persona?

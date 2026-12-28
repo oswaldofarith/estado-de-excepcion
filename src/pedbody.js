@@ -225,6 +225,9 @@ export function pedAccessories() {
       add(box, Mx(0.205, 1.25, 0.04, 0.02, 0.62, 0.035, 0, -0.78));
       add(box, Mx(-0.17, 1.25, 0.04, 0.02, 0.62, 0.035, 0, -0.78));
     }),
+    // en los cuerpos 3D (peatones3d.js) la correa y los tirantes van pintados sobre la ropa, y aquí queda solo lo que cuelga
+    bolso: pieces((add) => add(box, Mx(0.0, 0.97, 0.255, 0.24, 0.19, 0.07))),
+    mochila: pieces((add) => { add(box, Mx(-0.245, 1.22, 0, 0.16, 0.42, 0.32)); add(box, Mx(-0.315, 1.11, 0, 0.06, 0.17, 0.26)); }),
     // mochila en la espalda con sus tirantes
     pack: pieces((add) => {
       add(box, Mx(-0.245, 1.22, 0, 0.16, 0.42, 0.32));
