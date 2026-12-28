@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { spinWheels, animDoors } from './car3d.js';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
+import { groundY } from './suelo.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { prefs } from './options.js';
 
@@ -406,6 +407,17 @@ export class Vehicle {
       }
     }
   }
+  // La calle se dibuja unos centímetros encima del terreno, y la vereda más: Rapier lleva las llantas sobre lo dibujado y
+  // el manejo simple, sobre el terreno. Sin esto el carro se hundía de golpe 10 cm al bajarte, y saltaba al subirte.
+  // apoyo: { k (0..1, cuánto vale), y (altura sobre el terreno), p (cabeceo), r (ladeo) }
+  apoya() {
+    const a = this.apoyo, fx = Math.cos(this.heading), fz = Math.sin(this.heading), L = Math.max(0.5, this.t.L * 0.31), W = Math.max(0.2, this.t.W * 0.43);
+    const h = (l, w) => groundY(this.pos.x + fx * l - fz * w, this.pos.z + fz * l + fx * w, this.y + (a.y || 0));
+    const fr = h(L, W), fl = h(L, -W), br = h(-L, W), bl = h(-L, -W);
+    a.y = Math.max(0, Math.min(0.4, (fr + fl + br + bl) / 4 - this.y));
+    a.p = Math.atan2(fr + fl - br - bl, 4 * L); a.r = this.t.W < 1 ? 0 : Math.atan2(fr + br - fl - bl, 4 * W);
+    return a;
+  }
   sync() {
     this.y = this.world.elev ? this.world.elev.surface(this) : heightAt(this.pos.x, this.pos.z);
     const m = this.mesh;
@@ -417,12 +429,15 @@ export class Vehicle {
     const rs = this.world.elev ? this.world.elev.slope(this) : null;
     const pitch = rs != null ? Math.atan(rs) : Math.atan2(heightAt(this.pos.x + fx * L, this.pos.z + fz * L) - heightAt(this.pos.x - fx * L, this.pos.z - fz * L), L * 2);
     const body = m.userData.body;
-    body.rotation.z = pitch + this.pitchVis;
+    // el que dejaste, o al que te estás subiendo: apoyado en la calle dibujada, como cuando lo manejas
+    const ap = this.apoyo && rs == null && !this.lift && (this.driver === null || this.boarding) ? this.apoya() : null;
+    if (ap) m.position.y += ap.y * ap.k;
+    body.rotation.z = (ap ? pitch + (ap.p - pitch) * ap.k : pitch) + this.pitchVis;
     // los faros proyectan luz solo si alguien maneja
     m.userData.beam.visible = this.driver !== null && !this.lightsOut;
     // balanceo al girar
     const sp = this.speed;
-    body.rotation.x = this.driver === 'player' ? -this.rollVis : -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06;
+    body.rotation.x = (this.driver === 'player' ? -this.rollVis : -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06) - (ap ? ap.r * ap.k : 0);
     if (body.userData.wheels) spinWheels(this, body); // ruedas sueltas del modelo detallado (car3d.js)
     if (body.userData.doors || this.doorSwing) animDoors(this, body); // puertas que se abren al subir y bajar
     if (this.t.onSync) this.t.onSync(this); // p. ej. el cuerpo trasero del bus articulado
