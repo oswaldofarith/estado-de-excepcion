@@ -74,7 +74,7 @@ for (const low of [false, true]) {
     if (k % 30 || k < 300) continue;
     const l = T.peds.filter((p) => Math.hypot(p.pos.x - jug.pos.x, p.pos.z - jug.pos.z) < 40);
     cerca += l.length; con += l.filter((p) => p.h.m3).length;
-    for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) { const a = l[i].h, b = l[j].h; if (!a.m3 || !b.m3 || Math.hypot(l[i].pos.x - l[j].pos.x, l[i].pos.z - l[j].pos.z) > 6) continue; pares++; if (a.m3.cuerpo.id === b.m3.cuerpo.id && parecidos(a.look.shirt, b.look.shirt) && !(a.look.team || b.look.team)) iguales++; }
+    for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) { const a = l[i].h, b = l[j].h; if (!a.m3 || !b.m3 || Math.hypot(l[i].pos.x - l[j].pos.x, l[i].pos.z - l[j].pos.z) > 6) continue; pares++; if (a.m3.cuerpo.id === b.m3.cuerpo.id && parecidos(a.look.shirt, b.look.shirt) && !(a.look.team || b.look.team)) { iguales++; const f = (h) => [h.m3.cuerpo.id, h.m3.cuerpo.variante ? 'variante' : 'original', h.look.kind, h.look.shirt, h.look.pants, h.look.pat, h.look.oficio].join(' '); console.log('PAR', low ? 'tel' : 'pc', f(a), '|', f(b)); } }
   }
   check(`${q}: casi todos los que están cerca tienen su cuerpo 3D`, con / cerca > 0.8, `${con} de ${cerca}`);
   check(`${q}: no hay dos iguales lado a lado`, iguales / Math.max(1, pares) < 0.04, `${iguales} de ${pares} parejas de vecinos`);

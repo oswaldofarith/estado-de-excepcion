@@ -410,7 +410,6 @@ export class Peatones3D {
       if (!this.libres.length) { // no hay cuerpos: se lo cede el más lejano, si está bastante más lejos
         while (ult > n && !lista[ult][3]) ult--;
         if (ult <= n || lista[ult][0] < d + 12) break;
-        const o = lista[ult], u = o[2].lp; if (o[0] < 30 * k && seVe(u[0], u[1], u[2])) break; // a la vista y cerca nadie cambia de cuerpo
         this.suelta(lista[ult][1], lista[ult][2]); ult--;
       }
       this.varia(cr, h, puestos);
