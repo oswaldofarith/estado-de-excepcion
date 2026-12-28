@@ -26,8 +26,8 @@ export const RIVAL = {
 // sacas aguantando sin chocarte ni frenar de más, y recién cuando se cansa se la puede perder.
 //  media, lejos: lo mínimo a lo que va cuando ya le sacaste ventaja; tope: lo más que corre
 //  cansa: segundos hasta que empieza a cansarse; afloja: cuánto tarda en cansarse del todo; queda: con qué parte de su
-//  velocidad termina; atras: a cuántos metros sale
-export const TAHOE = { media: 24, lejos: 22, tope: 38, cansa: 110, afloja: 130, queda: 0.38, atras: 36 };
+//  velocidad termina; atras: a cuántos metros sale; sigue: cuánto le queda del cansancio cuando te alcanza y va de nuevo
+export const TAHOE = { media: 24, lejos: 22, tope: 38, cansa: 110, afloja: 130, queda: 0.38, atras: 36, sigue: 0.75 };
 export function velTahoe(v, gap, ps, dt) {
   const T = TAHOE;
   let want = gap < 60 ? ps + 4 : gap < 200 ? Math.max(T.media, ps) : Math.max(T.lejos, ps * 0.96);

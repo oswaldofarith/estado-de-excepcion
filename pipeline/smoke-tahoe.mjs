@@ -48,7 +48,12 @@ function persecucion(seed, que, seg = 60, vel = 17) {
   let px, pz, T0 = null;
   if (caf.tahoe) { T0 = caf.tahoe; px = T0.pos.x; pz = T0.pos.z; revisa(T0); }
   for (let t = 0; t < seg; t += DT) {
-    anda(vel * (1 + 0.3 * Math.sin(t * 0.45)));
+    // encerrado: se detiene del todo a los 20 s, espera y a los 22 le da reversa un segundo y medio
+    if (que.reversa && t > 20) {
+      const w = t < 22 ? 0 : t < 23.5 ? -3 : 0;
+      veh.vel.x = Math.cos(h) * w; veh.vel.z = Math.sin(h) * w; veh.pos.x += veh.vel.x * DT; veh.pos.z += veh.vel.z * DT; caf.marca(player);
+      if (caf.tahoe && t > 21) res.aire = Math.min(res.aire ?? 99, Math.hypot(caf.tahoe.pos.x - veh.pos.x, caf.tahoe.pos.z - veh.pos.z));
+    } else anda(vel * (1 + 0.3 * Math.sin(t * 0.45)));
     a.st.t += DT;
     if (que.medio && s > tras) { tras = s + que.cada; const [tipo, driver] = que.medio[Math.floor(rnd() * que.medio.length)], q = caf.en(caf.punta() - 12), l = (rnd() - 0.5) * 7; pon(tipo, q.x - Math.sin(h) * l, q.z + Math.cos(h) * l, h + (rnd() < 0.3 ? 1.57 : 0), driver); }
     caf.huida(HUIDA, a.st, DT, player);
@@ -85,6 +90,16 @@ const casos = [
   prueba('sale donde hay un bus y una ambulancia', { sale: [BUS, AMB] }, 20),
   prueba('la calle llena de carros parados', { medio: [PATRULLA, PARQ, AMB, BUS], cada: 45 }, 90),
 ];
+const re = prueba('te detienes y das reversa', { reversa: true }, 24), aire = Math.min(...re.L.map((q) => q.aire));
+ok(re.mal === 0 && aire > 5.2, `si le das reversa retrocede y te deja salir (nunca a menos de ${aire.toFixed(1)} m)`);
+// si te alcanzan, no empieza todo de cero
+{
+  const s = { t: 0 }; let q = null;
+  const caf = { rastro: [{ s: 0 }], marca() {}, a: { veh: { pos: { x: 0, z: 0 } } }, mis: { active: {} }, sacaTahoe(m, tt) { q = tt; this.tahoe = {}; } };
+  caf.rastro = [0, 1, 2, 3].map((x) => ({ x: 0, z: 0, s: x * 40 })); s.tt = 100;
+  Cafivas.prototype.otraVez.call(caf, s);
+  ok(q > 60 && q < 100, `cuando te alcanzan sigue casi igual de cansada (${q} de 100 s)`);
+}
 ok(libre.mal === 0 && casos.every((c) => c.mal === 0), 'nunca queda destrozada por chocar con otros carros');
 ok(casos.every((c) => c.L.every((q) => q.sinPiloto === 0)), 'nunca deja de perseguirte');
 ok(casos.every((c) => c.L.every((q) => q.espera < 4)), 'y siempre sale en los primeros 4 segundos');
