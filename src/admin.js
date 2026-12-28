@@ -33,6 +33,9 @@ import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
+import { PEATONES3D, Peatones3D, interruptor } from './peatones3d.js';
+import { gente, LOW } from './gente.js';
+import { heightAt } from './terrain.js';
 import { cargaAmigo } from './amigo.js';
 import { FightLayer } from './fightanim.js';
 
@@ -141,6 +144,7 @@ export class Admin {
     for (const [k] of KINDS) {
       items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
     }
+    for (const [id, c] of Object.entries(PEATONES3D)) if (!c.con) items.push({ tab: 'ped', id: 'p3d:' + id, group: 'Peatones en 3D', name: c.name, sub: c.sub, p3d: id, toggle: interruptor(id) });
     items.push({ tab: 'ped', id: 'hero', group: 'Personajes', name: 'Protagonista', sub: 'Con esqueleto y animaciones: camina, trota y corre.', hero: true, lock: 'Siempre activo: es tu personaje' });
     for (const [id, c] of Object.entries(CAFIVAS3D)) items.push({ tab: 'ped', id, group: 'Personajes', name: c.name, sub: 'Modelo 3D según su hoja de personaje: espera, camina y saluda.', cafiva: c, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'pelado', group: 'Personajes', name: 'Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaPelado, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
@@ -270,8 +274,8 @@ export class Admin {
   toggle(it) {
     if (!it.toggle) { this.msg = it.lock || ''; this.paintMsg(); return; }
     const on = !this.isOn(it);
-    if (!on && (it.tab === 'car' || it.tab === 'ped') && it.toggle) {
-      const left = this.items.filter((q) => q.tab === it.tab && q.toggle && q !== it && this.isOn(q)).length;
+    if (!on && !it.p3d && (it.tab === 'car' || it.tab === 'ped') && it.toggle) {
+      const left = this.items.filter((q) => q.tab === it.tab && q.toggle && !q.p3d && q !== it && this.isOn(q)).length;
       if (!left) { this.msg = it.tab === 'car' ? 'Tiene que quedar al menos un carro en la calle.' : 'Tiene que quedar al menos un tipo de persona en la calle.'; this.paintMsg(); return; }
     }
     const ok = adminPrefs.set(it.toggle, on);
@@ -439,7 +443,7 @@ export class Admin {
     const B = [];
     if (it.m && detailedCarsOn() && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
     if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
-    if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj || it.pelado) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
+    if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj || it.pelado || it.p3d) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
@@ -516,6 +520,7 @@ export class Admin {
   clearModel() {
     if (this.model) this.holder.remove(this.model);
     if (this.crowd) { for (const m of this.crowd.list) { this.holder.remove(m); m.dispose(); } this.crowd.mat.dispose(); this.crowd = null; }
+    if (this.p3d) { this.p3d.dispose(); this.p3d = null; }
     if (this.siteObj) { disposeTree(this.siteObj); this.siteObj = null; }
     for (const g of this.own || []) g.dispose();
     this.own = [];
@@ -877,6 +882,26 @@ export class Admin {
         if (!b) { const d = it.cafiva.carga(); if (!d) return; b = makeBaby(d); b.scale.setScalar(0.98 * 1.45); caja.add(b); }
         t = (t + dt) % 21;
         b.userData.posa(dt, V.walk ? { v: 1.9 } : { act: t < 5 ? 'saluda' : t < 11 ? null : t < 16 ? 'talk' : 'phone', v: 0 });
+      };
+      this.anim(0);
+      return caja;
+    }
+    if (it.p3d) {
+      // el mismo cuerpo de la calle, sobre una figura de la multitud; la mujer, con su hijo de la mano
+      const c = PEATONES3D[it.p3d], K = gente.k / LOW, H = 1.8 * K, w = c.par ? 0.75 * K : 0.5 * K, caja = new THREE.Group();
+      this.personBox = new THREE.Box3(new THREE.Vector3(-0.5 * K, 0, -w), new THREE.Vector3(0.5 * K, H, w));
+      const crowd = (this.crowd = new Crowd(this.holder, 2, false)), p3d = (this.p3d = new Peatones3D(this.holder, { cap: 2 })), p = { pos: { x: 0, z: c.par ? -0.33 * K : 0 }, heading: 0, phase: 0, swing: 0, bob: 0 };
+      let h = null;
+      const plano = { pisoY: (x, z) => -heightAt(x, z) };
+      this.anim = (dt) => {
+        if (!h) {
+          if (c.par) { const par = p3d.formaPareja(crowd); if (!par) return; h = par.h; p.nino = par.nino; }
+          else { const q = crowd.add(Object.assign(randomLook(Math.random, { kind: c.kind }), { dressed: true })); if (!p3d.viste(q, it.p3d)) { crowd.remove(q); return; } h = q; }
+        }
+        if (V.walk) stepWalk(p, 1.2, dt); else { p.swing = 0; p.bob = 0; }
+        crowd.pose(h, p.pos.x, 0, p.pos.z, 0, p.swing, p.bob);
+        if (p.nino) p3d.ponNino(p, crowd, plano);
+        crowd.flush(dt); p3d.emite();
       };
       this.anim(0);
       return caja;
