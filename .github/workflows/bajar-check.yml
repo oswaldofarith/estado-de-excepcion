@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [antes-pc, antes-tel, ahora-pc, ahora-tel, manejo, suv, subir-baja1, subir-baja2, subir-arriba, subir-pantalla, hero, cafivas-pc, cafivas-tel]
+        parte: [antes-pc, antes-tel, ahora-pc, ahora-tel, manejo, manejo-2, manejo-3, suv, subir-baja1, subir-baja2, subir-arriba, subir-pantalla, hero, cafivas-pc, cafivas-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -70,7 +70,7 @@ jobs:
           case "$Q" in
             antes-*) node pipeline/shots-bajar.mjs capturas "${Q#antes-}" medir;;
             ahora-*) node pipeline/shots-bajar.mjs capturas "${Q#ahora-}";;
-            manejo) node pipeline/shots-drive.mjs capturas;;
+            manejo*) node pipeline/shots-drive.mjs capturas;;
             suv) node pipeline/shots-suv.mjs capturas;;
             subir-baja1) SOLO=propio-derecha,propio-puerta,kia-simple node pipeline/shots-subir.mjs capturas;;
             subir-baja2) SOLO=tahoe,hilux,bus,camion,moto,robado,tapado node pipeline/shots-subir.mjs capturas;;

@@ -95,6 +95,18 @@ async function play(size, viewport, phone) {
   }
 
   // ---- manejo: acelerar (cámara se aleja y abre el ángulo) ----
+  // El carro que toca y la calle en que está cambian en cada corrida (a veces de frente a una pared, o con la policía encima):
+  // se acelera siempre en la misma avenida recta y después se vuelve a la calle de barrio.
+  const aqui = phone ? null : await page.evaluate(() => {
+    const g = window.__gye, p = g.player, v = p.vehicle;
+    if (!v) return null;
+    const a = { x: v.pos.x, z: v.pos.z, h: v.heading };
+    window.__lleva = (x, z, h) => { g.police.forgive(); v.vel.x = v.vel.z = 0; v.pos.x = x; v.pos.z = z; v.heading = h; p.pos.x = x; p.pos.z = z; v.sync(); };
+    window.__lista = () => { const C = g.world.C, c = g.world.chunks.get(`${Math.floor(v.pos.x / C)}_${Math.floor(v.pos.z / C)}`); return !!(c && c.state === 'built' && c.group); };
+    window.__lleva(53, -565, Math.atan2(115, -29));
+    return a;
+  });
+  if (aqui) await waitFor(page, () => window.__lista(), 60000);
   if (!phone) await juego(page, 2.5); // que la cámara termine de subir desde la altura de ir a pie
   const rest = await snapState(page);
   if (!phone) {
@@ -118,6 +130,7 @@ async function play(size, viewport, phone) {
     await page.keyboard.up('Space'); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW');
     await page.evaluate(() => { window.__slidStop = true; });
     check(size, 'freno de mano en curva hace derrapar', slid);
+    if (aqui) { await page.evaluate((a) => window.__lleva(a.x, a.z, a.h), aqui); await waitFor(page, () => window.__lista(), 60000); await juego(page, 1.5); }
   }
 
   // ---- daño: tres golpes fuertes en la trompa ----
