@@ -35,12 +35,12 @@ check('los siete juntos pesan menos de 1,6 MB', kb < 1600, Math.round(kb) + ' KB
 const esc = new THREE.Scene();
 let cr = new Crowd(esc, 8), P3 = new Peatones3D(esc, { cap: 8 });
 const DT = 1 / 30, NBF = 14 * 12;
-const mide = (c, D = P3.data) => { // la piel de una persona, con los huesos que se le suben a la tarjeta
+const mide = (c, D = P3.data, piso = c.E.p[1]) => { // la piel de una persona, con los huesos que se le suben a la tarjeta
   const A = c.m.attrs, p0 = A.position.array, n = p0.length / 3, hu = A.aHu.array, pe = A.aPe.array, o = c.fila * NBF, p = new Float32Array(n * 3), s = c.E.s, idx = c.m.cerca.array;
   let lo = Infinity, hi = -Infinity, nan = 0, largo = 0;
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < 4; k++) { const w = pe[i * 4 + k] / 255, e = o + hu[i * 4 + k] * 12; if (w) for (let a = 0; a < 3; a++) p[i * 3 + a] += w * (D[e + a * 4] * p0[i * 3] + D[e + a * 4 + 1] * p0[i * 3 + 1] + D[e + a * 4 + 2] * p0[i * 3 + 2] + D[e + a * 4 + 3]); }
-    const y = p[i * 3 + 1] - c.E.p[1]; if (!Number.isFinite(p[i * 3] + y + p[i * 3 + 2])) nan++; lo = Math.min(lo, y); hi = Math.max(hi, y);
+    const y = p[i * 3 + 1] - piso; if (!Number.isFinite(p[i * 3] + y + p[i * 3 + 2])) nan++; lo = Math.min(lo, y); hi = Math.max(hi, y);
   }
   const l = (q, i, k, e) => Math.hypot(q[i * 3] - q[k * 3], q[i * 3 + 1] - q[k * 3 + 1], q[i * 3 + 2] - q[k * 3 + 2]) / e;
   for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) largo = Math.max(largo, l(p, idx[t + e], idx[t + (e + 1) % 3], s) - l(p0, idx[t + e], idx[t + (e + 1) % 3], 1));
@@ -53,7 +53,7 @@ setGenteK(LOW);
 for (const id of ids) {
   const h = cr.add(Object.assign(randomLook(Math.random, { kind: PEATONES3D[id].kind }), { dressed: true, seed: 0.5 })); P3.viste(h, id);
   const c = h.m3.cuerpo, st = { phase: 0 }, r = nuevo(), q = nuevo(), lay = (h.fx = new FightLayer()); let x = 0;
-  const cuadro = (v, R, fall = 0) => { cr.flush(DT); x += v * DT; if (v) stepWalk(st, v, DT); else st.swing = st.bob = 0; lay.update(DT); cr.pose(h, x, 0, 0, 0, st.swing, st.bob, fall); P3.emite(); if (R) anota(R, mide(c)); };
+  const cuadro = (v, R, fall = 0) => { cr.flush(DT); x += v * DT; if (v) stepWalk(st, v, DT); else st.swing = st.bob = 0; lay.update(DT); cr.pose(h, x, 0, 0, 0, st.swing, st.bob, fall); P3.emite(); if (R) anota(R, mide(c, P3.data, 0)); };
   for (let i = 0; i < 40; i++) cuadro(0, i % 8 ? null : r);
   for (let i = 0; i < 60; i++) cuadro(PEATONES3D[id].paso || 1.1, i % 4 ? null : r);
   for (let i = 0; i < 60; i++) cuadro(4.4, i % 4 ? null : r);
@@ -85,7 +85,7 @@ for (const k of [LOW, 1]) for (const lado of [1, -1]) {
     if (i % 12 === 0) { anota(r, mide(p.h.m3.cuerpo)); anota(rn, mide(p.nino.h.m3.cuerpo)); }
   }
   void y0;
-  check(`de la mano, ${k === 1 ? 'vista de arriba' : 'vista baja'}, niño a la ${lado > 0 ? 'derecha' : 'izquierda'}`, peor < 0.06 && !r.nan && !rn.nan && r.largo < (id === 'senora-vestido' ? 0.24 : 0.2) && rn.largo < 0.2, `separación máxima de las palmas ${(peor * 100).toFixed(1)} cm; ella ${ver(r)}; él ${ver(rn)}`);
+  check(`de la mano, ${k === 1 ? 'vista de arriba' : 'vista baja'}, niño a la ${lado > 0 ? 'derecha' : 'izquierda'}`, peor < 0.06 && !r.nan && !rn.nan && r.largo < 0.2 && rn.largo < 0.2, `separación máxima de las palmas ${(peor * 100).toFixed(1)} cm; ella ${ver(r)}; él ${ver(rn)}`);
   cr.remove(p.h);
 }
 check('si se va la mujer se va también el niño', cr.n === 0 && P3.gente.length === 0 && P3.libres.length === 8);

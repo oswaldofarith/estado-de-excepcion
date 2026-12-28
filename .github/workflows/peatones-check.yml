@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc, tel]
+        parte: [pc-dia, pc-noche, pc-panel, tel-dia, tel-noche, tel-panel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -70,7 +70,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          node pipeline/shots-peatones.mjs capturas "$PARTE"
+          node pipeline/shots-peatones.mjs capturas ${PARTE/-/ }
       - name: Guardar capturas en la rama capturas-peatones-<parte>
         if: always()
         env:

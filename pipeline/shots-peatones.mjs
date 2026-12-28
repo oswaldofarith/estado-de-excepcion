@@ -1,11 +1,11 @@
 // Los siete peatones con modelo 3D dentro del juego, en un Chromium sin pantalla (computadora y teléfono, de día y de noche):
 // cada uno caminando de cerca, la mujer con el niño de frente, de lado, de espaldas, cruzando y quitándose de un carro; la calle como la ve
 // quien juega; y cuánto cuesta dibujarlos frente a la gente de siempre (las mismas personas en el mismo lugar).
-// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-peatones.mjs capturas [pc|tel]
+// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-peatones.mjs capturas [pc|tel] [dia|noche|panel]
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
-const out = process.argv[2] || 'capturas', solo = process.argv[3];
+const out = process.argv[2] || 'capturas', solo = process.argv[3], parte = process.argv[4];
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -15,7 +15,8 @@ const IDS = ['hincha-barcelona', 'hincha-emelec', 'senora-vestido', 'hombre-afro
 
 const inPage = () => {
   const g = window.__gye, T = g.traffic, S = T.p3d, real = g.look.render.bind(g.look);
-  window.__quieto = (on) => { g.look.render = on ? () => {} : real; T.__upd ??= T.update.bind(T); T.update = on ? () => {} : T.__upd; };
+  T.__upd = T.update.bind(T);
+  window.__quieto = (on) => { g.look.render = on ? () => {} : real; T.update = on ? () => {} : T.__upd; };
   const anda = (n, dt = 1 / 30) => { for (let k = 0; k < n; k++) T.__upd(dt, g.player); };
   window.__anda = anda;
   // convierte al peatón más cercano que va por la vereda en uno de los modelos
@@ -49,6 +50,7 @@ for (const size of ['pc', 'tel']) {
   if (solo && solo !== size) continue;
   const tel = size === 'tel';
   for (const [hora, momento] of [[10, 'dia'], [20.5, 'noche']]) {
+    if (parte && parte !== momento) continue;
     const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage(); page.setDefaultTimeout(200000);
     const errors = [], et = `${size}-${momento}`;
@@ -153,6 +155,7 @@ for (const size of ['pc', 'tel']) {
     check(et, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
+  if (parte && parte !== 'panel') continue;
   // ---------- en el visor del panel ----------
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
   const p2 = await ctx.newPage(), er2 = []; p2.setDefaultTimeout(120000);
