@@ -6,6 +6,7 @@ import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
 import { Vehicle, CAR_TYPES } from './actors.js';
 import { Manejo } from './manejo.js';
+import { sientaJugador } from './mototaxi.js';
 import { terminalBuses } from './terminalbuses.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, ownName, ownPaint, OWN_ID } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
@@ -1229,6 +1230,7 @@ function frame(now) {
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
+  sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   look.render(elevated.xray);
   if (elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
