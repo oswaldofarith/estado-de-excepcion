@@ -19,7 +19,7 @@ const check = (size, name, ok, extra = '') => {
 // con WebGL por software una captura puede tardar mucho mientras el juego corre: se espera más y, si
 // aun así no sale, se anota y la prueba sigue
 const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
-const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
+const waitFor = async (page, fn, ms = 120000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
 // Aquí el juego se dibuja a 1-3 cuadros por segundo y cada cuadro avanza como mucho 0,05 s: un segundo del juego puede ser
 // diez del reloj. Lo que en el juego dura un tiempo (subirse, protestar, que la cámara se aleje) se espera en segundos del juego.
@@ -125,7 +125,7 @@ async function play(size, viewport, phone) {
     // curva con freno de mano: derrapa
     await page.evaluate(() => { window.__slid = false; const f = () => { const v = window.__gye.player.vehicle; if (v && v.sliding) window.__slid = true; if (!window.__slidStop) requestAnimationFrame(f); }; f(); });
     await page.keyboard.down('KeyD'); await page.keyboard.down('Space');
-    const slid = await waitFor(page, () => window.__slid, 20000);
+    const slid = await waitFor(page, () => window.__slid, 120000);
     await shot(page, `${out}/${size}-derrape.png`);
     await page.keyboard.up('Space'); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW');
     await page.evaluate(() => { window.__slidStop = true; });
@@ -143,9 +143,9 @@ async function play(size, viewport, phone) {
         v.vel.x = v.vel.z = 0; // andando, hasta el cuadro siguiente avanza casi un metro y el golpe ya no caía en la trompa
         v.bump(imp, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
       }, [imp, side]);
-      await waitFor(page, () => !window.__gye.player.vehicle || !window.__gye.player.vehicle.hit, 15000);
+      await waitFor(page, () => !window.__gye.player.vehicle || !window.__gye.player.vehicle.hit, 120000);
     }
-    const dmg = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.damage > 0.6, 20000);
+    const dmg = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.damage > 0.6, 120000);
     await page.waitForTimeout(2500);
     // acercar la cámara para que se vean las abolladuras y el humo
     if (!phone) { await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC'); await page.waitForTimeout(2500); }
@@ -203,7 +203,7 @@ async function play(size, viewport, phone) {
     let picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 25000);
     if (!picking) {
       await page.evaluate(() => { const T = window.__truck; if (T.ai) { T.ai.pick = 5; T.ai.gNext = 99; } });
-      picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 30000);
+      picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 120000);
     }
     if (picking) await page.waitForTimeout(1500);
     await shot(page, `${out}/${size}-recolector.png`);
@@ -240,10 +240,10 @@ async function play(size, viewport, phone) {
   });
   check(size, 'un carro hecho pedazos queda sin motor y se incendia', !!burnOk && burnOk.dead);
   if (burnOk) {
-    await waitFor(page, () => window.__burn.fire.t > 15.5, 30000);
+    await waitFor(page, () => window.__burn.fire.t > 15.5, 120000);
     await shot(page, `${out}/${size}-incendio.png`);
     await page.evaluate(() => { const f = window.__burn.fire; f.boomAt = Math.min(f.boomAt, f.t + 1.5); });
-    const boomed = await waitFor(page, () => window.__burn.fire.boomed, 40000);
+    const boomed = await waitFor(page, () => window.__burn.fire.boomed, 120000);
     await page.waitForTimeout(700);
     await shot(page, `${out}/${size}-explosion.png`);
     const st = await page.evaluate(() => ({ booms: window.__booms, burnt: !!window.__burn.burnt }));
@@ -262,7 +262,7 @@ async function play(size, viewport, phone) {
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading), side = v.t.W * 0.38;
       v.bump(12, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
     });
-    const one = await waitFor(page, () => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b && (b.f[0] !== b.f[1]); }, 10000);
+    const one = await waitFor(page, () => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b && (b.f[0] !== b.f[1]); }, 120000);
     await page.waitForTimeout(1500);
     const lb = await page.evaluate(() => {
       const v = window.__gye.player.vehicle, bm = v.mesh.userData.beam, body = v.mesh.userData.body;
@@ -280,7 +280,7 @@ async function play(size, viewport, phone) {
     });
     await shot(page, `${out}/${size}-noche-un-faro.png`);
     check(size, 'de noche, con un faro roto la luz sigue pegada al frente del carro', one && lb.vis && !lb.out && Math.abs(lb.z) <= lb.W / 2 && lb.x <= 0 && lb.x > -0.7 && lb.stick < 0.12,
-      `luz ${lb.vis ? 'prendida' : 'apagada'} · corrida ${lb.z.toFixed(2)} m · ancho ${lb.W.toFixed(2)} m · faro sale ${lb.stick.toFixed(2)} m de la carrocería`);
+      `luz ${lb.vis ? 'prendida' : 'apagada'} · corrida ${lb.z.toFixed(2)} m · atrás ${(-lb.x).toFixed(2)} m · un solo faro roto: ${one} · ancho ${lb.W.toFixed(2)} m · faro sale ${lb.stick.toFixed(2)} m de la carrocería`);
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
