@@ -1,0 +1,30 @@
+name: Persecución con y sin Diva (prueba temporal)
+on:
+  push:
+    branches: [cafiva-diva-persecucion]
+permissions:
+  contents: read
+jobs:
+  persecucion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, cafiva-diva]
+        n: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: prueba }
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", path: juego }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - working-directory: juego
+        run: |
+          npm ci && npm run build
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          cp ../prueba/pipeline/tmp-persecucion.mjs pipeline/
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          N=9 node pipeline/tmp-persecucion.mjs /tmp/capturas pc
