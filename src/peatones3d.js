@@ -136,7 +136,7 @@ vec4 pTela(vec3 p, vec3 c, vec3 t, int pat, bool br) {
   else if (pat == 9) c = mix(c, t, br ? 1.0 : pSube(p.y, 1.36) * pSube(az, 0.12 + (1.47 - p.y) * 0.7));
   else if (pat == 10) c = mix(c, t, br ? pBanda(p.y, 1.24, 1.26) : pSube(p.y, 1.47));
   else if (pat == 11) c = mix(c, t, 0.4 * (pRaya(p.y * 9.0) * 0.5 + pRaya((p.x + p.z) * 9.0) * 0.5));
-  else if (pat == 12) { if (!br) { float r = length(vec2(p.y - 1.27, p.z)); c = mix(c, t, fr * ((1.0 - pSube(r, 0.062)) - (1.0 - pSube(r, 0.04)) * pSube(abs(p.y - 1.27), 0.012))); } }
+  else if (pat == 12) { if (!br) { float r = length(vec2(p.y - 1.27, p.z)); c = mix(c, t, fr * ((1.0 - pSube(r, 0.036)) + pBanda(r, 0.05, 0.062))); } }
   else if (pat == 13) c = mix(c, t, pBanda(p.y, 1.17, 1.27) * (br ? 0.0 : 1.0));
   return vec4(c, a);
 }
@@ -159,14 +159,14 @@ vec3 pVestir(vec3 o, vec3 z) {
 #else
   if (vA.y >= 0.0) {
     vec4 te = pTela(p, cA, cT, pat, br); if (vC.y > 2.5 && br) te.a = 0.0; // sin mangas
-    arriba = mix(sk, te.rgb, te.a) * pLuzDe(l, pLuz.x);
+    arriba = min(mix(sk, te.rgb, te.a) * pLuzDe(l, pLuz.x), 0.8);
   }
-  if (vA.z >= 0.0) abajo = mix(sk, cB, vC.x > 0.0 ? pSube(p.y, vC.x) : 1.0) * pLuzDe(l, pLuz.y);
+  if (vA.z >= 0.0) { float t = vC.x > 0.0 ? pSube(p.y, vC.x) : 1.0, lb = pLuzDe(l, pLuz.y); abajo = min(mix(sk * mix(1.0, lb, 0.3), cB * lb, t), 0.8); } // la pierna descubierta no lleva los pliegues de la tela
   if (vC.w > 0.5 && az < 0.26) piel = mix(piel, cB * lp, pBanda(p.y, vC.w > 1.5 ? 0.34 : 0.15, 0.86)); // un pantalón más largo que el del modelo
 #endif
   if (vC.y > 0.5 && vC.y < 2.5 && br) piel = mix(piel, (vA.y < 0.0 ? piel : pTela(p, cA, cT, pat, true).rgb) * lp, pBanda(p.y, vC.y > 1.5 ? 1.08 : 0.965, 1.5)); // mangas largas, sobre el brazo
   // lo que no es piel ni ropa: arriba el pelo, abajo los zapatos, en medio la correa, la cartera o los filos
-  vec3 resto = p.y > pLuz2.z ? (vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z)) : p.y < 0.38 ? (vB.y < 0.0 ? o : pCol(vB.y) * pLuzDe(l, pLuz2.x)) : vB.x < 0.0 ? o : pCol(vB.x) * pLuzDe(l, pLuz.w);
+  vec3 resto = p.y > pLuz2.z ? (vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z)) : p.y < 0.38 ? (vB.y < 0.0 ? o : min(pCol(vB.y) * pLuzDe(l, pLuz2.x), 0.6)) : vB.x < 0.0 ? o : pCol(vB.x) * pLuzDe(l, pLuz.w);
   float q = max(z.r + z.g + z.b, 1.0); z /= q;
 #ifndef P_VESTIDO
   if (vC.z != 0.0 && !br) { // la correa de la cartera (cruzada) o los tirantes de la mochila (negativo)
