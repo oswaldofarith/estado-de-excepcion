@@ -42,7 +42,7 @@ const inPage = () => {
     const h = window.__crea(id, false); if (!h) return null; const w = 330, H = 680, c = document.createElement('canvas'); c.width = w * 10; c.height = H; const ctx = c.getContext('2d'), { k } = q, p = { h, k, x: q.ox, z: q.oz, a: Math.atan2(q.uz, q.ux) }; let n = 0;
     const ve = (a0, d = 6, al = 1.15, mi = 0.86, fov = 20) => { const a = p.a + a0; recorta(ctx, camara(p.x + Math.cos(a) * d * k, y(p.x, p.z) + al * k, p.z + Math.sin(a) * d * k, p.x, y(p.x, p.z) + mi * k, p.z, fov), w * n++, w, H); };
     paso(p, 0, 40); ve(0); ve(1.57); ve(Math.PI); ve(-1.57); ve(0.7, 2.2, 0.55, 0.14, 24);
-    paso(p, 1.25, 40); p.x = q.ox; p.z = q.oz; ve(1.57); paso(p, 1.25, 8); ve(0.5); paso(p, 1.25, 7); ve(2.4); p.x = q.ox; p.z = q.oz; paso(p, 4.4, 34); p.x -= Math.cos(p.a) * 4 * k; p.z -= Math.sin(p.a) * 4 * k; paso(p, 4.4, 1); ve(1.57); paso(p, 4.4, 6); ve(0.5);
+    paso(p, 1.25, 40); p.x = q.ox; p.z = q.oz; paso(p, 1.25, 1); ve(1.57); paso(p, 1.25, 8); ve(0.5); paso(p, 1.25, 7); ve(2.4); p.x = q.ox; p.z = q.oz; paso(p, 4.4, 34); p.x -= Math.cos(p.a) * 4 * k; p.z -= Math.sin(p.a) * 4 * k; paso(p, 4.4, 1); ve(1.57); paso(p, 4.4, 6); ve(0.5);
     C.remove(h); return c.toDataURL('image/jpeg', 0.9);
   };
   window.__variantes = (id, q, n = 6) => {
@@ -83,7 +83,7 @@ async function abre(q, vp) {
 }
 const saca = (page, fn, a) => page.evaluate(fn, a).catch((e) => { check('en la página', false, String(e).split('\n').slice(0, 3).join(' ')); return null; });
 if (parte === 'retratos' || parte === 'variantes') {
-  const { ctx, page, errors } = await abre('en=-300,900&hora=12', parte === 'retratos' ? { width: 700, height: 1000 } : { width: 1500, height: 720 });
+  const { ctx, page, errors } = await abre('en=-1214,4098&hora=13', parte === 'retratos' ? { width: 700, height: 1000 } : { width: 1500, height: 720 });
   await saca(page, () => { window.__quieto(true); window.__semilla(4); window.__q = window.__sitio(); });
   for (const id of IDS) {
     const r = await saca(page, ([id, v]) => (v ? window.__variantes(id, window.__q) : window.__retrato(id, window.__q)), [id, parte === 'variantes']); check(`${id}`, !!r, r && r.dat ? JSON.stringify(r.dat) : '');
