@@ -6,7 +6,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
-const out = process.argv[2] || 'capturas';
+const out = process.argv[2] || 'capturas', solo = process.argv[3] || ''; // pc o tel: solo esa parte
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -329,6 +329,7 @@ async function play(size, viewport, phone) {
     await page.evaluate(() => window.__gye.setView(true));
     await until(page, () => window.__gye.lowView > 0.99 && window.__gye.gente.k < 0.7, 180000);
     await page.waitForTimeout(500);
+    await page.evaluate(() => window.__spot()); // sin un bus parado encima: el tráfico pudo llegar mientras tanto
     const info = await rival(page, 1.35);
     check(size, 'vista baja: tamaños reales', !!info && info.k < 0.7, info ? `k=${info.k.toFixed(2)} S=${info.S.toFixed(2)}` : '');
     await page.waitForTimeout(700);
@@ -369,8 +370,8 @@ async function play(size, viewport, phone) {
 
 let crashed = null;
 try {
-  await play('computadora', { width: 1280, height: 800 }, false);
-  await play('telefono', { width: 390, height: 844 }, true);
+  if (solo !== 'tel') await play('computadora', { width: 1280, height: 800 }, false);
+  if (solo !== 'pc') await play('telefono', { width: 390, height: 844 }, true);
 } catch (e) { crashed = e; check('prueba', 'la prueba terminó', false, String(e).split('\n')[0]); }
 await browser.close();
 fs.writeFileSync(`${out}/resumen.json`, JSON.stringify(results, null, 1));

@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [juntos-pc, juntos-tel, cafivas-pc, cafivas-tel, tripo-pc-dia, tripo-pc-noche, tripo-tel-dia, tripo-tel-noche, tripo-admin, tripo-partida, suv, panel, inicio, viaje, manejo, manejo-main, subir-baja1, subir-baja2, subir-arriba, subir-pantalla, hero, pelea, peatones-pc-dia, peatones-pc-noche, peatones-pc-panel, peatones-tel-dia, peatones-tel-noche, peatones-tel-panel, piso-pc, piso-tel]
+        parte: [juntos-pc, juntos-tel, cafivas-pc, cafivas-tel, tripo-pc-dia, tripo-pc-noche, tripo-tel-dia, tripo-tel-noche, tripo-admin, tripo-partida, suv, panel, inicio, viaje, manejo, manejo-main, subir-baja1, subir-baja2, subir-arriba, subir-pantalla, hero, pelea-pc, pelea-tel, peatones-pc-dia, peatones-pc-noche, peatones-pc-panel, peatones-tel-dia, peatones-tel-noche, peatones-tel-panel, piso-pc, piso-tel]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,7 +88,7 @@ jobs:
             subir-arriba) SOLO=arriba-propio,arriba-taxi,arriba-bus,arriba-moto node pipeline/shots-subir.mjs capturas;;
             subir-pantalla) SOLO=pantalla node pipeline/shots-subir.mjs capturas;;
             hero) node pipeline/shots-hero.mjs capturas;;
-            pelea) node pipeline/shots-pelea.mjs capturas;;
+            pelea-*) node pipeline/shots-pelea.mjs capturas "${Q#pelea-}";;
             peatones-*) P="${Q#peatones-}"; node pipeline/shots-peatones.mjs capturas ${P/-/ };;
           esac
       - name: Guardar capturas en la rama capturas-cinco-<parte>
