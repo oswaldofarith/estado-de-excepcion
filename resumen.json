@@ -1,0 +1,95 @@
+{
+  "fails": 0,
+  "results": [
+    {
+      "size": "pc",
+      "name": "el edificio está en los datos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "?en=cnel empieza a la vista",
+      "ok": true,
+      "extra": "a 39 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "se arma el edificio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "lugar cercano: CNEL",
+      "ok": true,
+      "extra": "Edificio de CNEL EP en La Garzota a 39 m · «René Idrovo Rosales Garzota 2 Edificio de CNEL EP en La Garz»"
+    },
+    {
+      "size": "pc",
+      "name": "el De Bronce ya no está en la manzana",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "no se atraviesa la pared",
+      "ok": true,
+      "extra": "queda a 29.1 m del centro"
+    },
+    {
+      "size": "pc",
+      "name": "terminal sigue en el juego",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "estadio sigue en el juego",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el edificio está en los datos",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "?en=cnel empieza a la vista",
+      "ok": true,
+      "extra": "a 39 m del centro"
+    },
+    {
+      "size": "tel",
+      "name": "se arma el edificio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "lugar cercano: CNEL",
+      "ok": true,
+      "extra": "Edificio de CNEL EP en La Garzota a 39 m · «René Idrovo Rosales Garzota 2 Edificio de CNEL EP en La Garz»"
+    },
+    {
+      "size": "tel",
+      "name": "el De Bronce ya no está en la manzana",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}
