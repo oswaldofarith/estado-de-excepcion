@@ -56,7 +56,7 @@ export function cuerpos(L) {
 export const ESTAMPA = 12, ESTAMPA2 = 13;
 
 // la ropa de esta persona sobre el cuerpo id: 16 números para la fila de la textura (4 texeles)
-//  0-3 piel, arriba, abajo, pelo · 4-7 detalles, zapatos, adorno, corte · 8-11 dónde termina el pantalón, manga, cintura, pierna larga
+//  0-3 piel, arriba, abajo, pelo · 4-7 detalles, zapatos, adorno, corte · 8-11 dónde termina el pantalón, manga, cintura o correa, pierna larga
 //  12-15 ancho, curvas de menos, barriga, qué lleva en la cabeza (0 nada, 1 gorra, 2 sombrero)
 export function viste(L, id, out = new Float32Array(16)) {
   const s = (k) => suerte(L.seed, k), joven = L.kind === 'teen';
@@ -70,7 +70,7 @@ export function viste(L, id, out = new Float32Array(16)) {
   if (L.skirt || L.longSkirt) {
     abajo = L.skirt;
     if (id === SEN) { hem = 0; if (L.skirt !== L.shirt) cintura = 1; }
-    else if (id === MUJ) hem = L.longSkirt ? 0.3 : 0.66 + s(4) * 0.06;
+    else if (id === MUJ) hem = L.longSkirt ? 0.3 : 0.78;
     else hem = 0.72;
   } else if (L.hem > 0.2) hem = Math.min(0.72, L.hem + 0.02);
   if (hem < 0.2) { hem = 0; if (id === EME || id === NIN) largo = 1; }
@@ -97,6 +97,8 @@ export function viste(L, id, out = new Float32Array(16)) {
     }
   }
   if (L.fem && L.kind !== 'kid' && L.fiesta && id === MUJ && L.skirt === L.shirt) manga = 3;
+  // en los demás la cintura no hace falta: ahí va el color de la correa de la cartera (o, en negativo, de los tirantes de la mochila)
+  if (id !== SEN) cintura = L.acc === 'bag' ? empaca(L.accCol) + 1 : L.acc === 'backpack' ? -empaca(L.accCol) - 1 : 0;
   // ---- la forma
   let ancho = id === MUJ ? 0.84 + s(2) * 0.16 : id === SEN ? (L.kind === 'old' ? 0.9 + s(2) * 0.12 : 0.8 + s(2) * 0.12) : 0.93 + s(2) * 0.12;
   if (joven) ancho *= 0.9;

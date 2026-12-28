@@ -387,6 +387,8 @@ const ACC = [
   ['glasses', (L) => L.glasses, (L) => L.shadeCol, PB.head, false],
   ['bag', (L) => L.acc === 'bag', (L) => L.accCol, PB.spine, false],
   ['pack', (L) => L.acc === 'backpack', (L) => L.accCol, PB.chest, false],
+  ['bolso', (L, h) => h && h.m3 && L.acc === 'bag', (L) => L.accCol, PB.spine, false], // estos dos, solo en los cuerpos 3D
+  ['mochila', (L, h) => h && h.m3 && L.acc === 'backpack', (L) => L.accCol, PB.chest, false],
   ['phone', (L, h) => h.phoneOn, (L) => L.phoneCol, PB.foreR, false],
   ['umb', (L, h) => h.umbOn, (L) => L.accCol, -1, true],
   ['skirt', (L) => L.skirt && !L.longSkirt, (L) => L.skirt, PB.hips, true],

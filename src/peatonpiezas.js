@@ -20,7 +20,7 @@ export function medidas(j, pos, ji, jw, T) {
 }
 
 // de la multitud a este modelo, pieza por pieza · d: esqueleto() del modelo
-export function piezas(M, d) {
+export function piezas(M, d, T) {
   const A = {}, k = M.casco, top = 1.872 - k.y, pon = (id, sx, sy, sz, desde, hasta) => { A[id] = Float32Array.from([sx, 0, 0, hasta[0] - sx * desde[0], 0, sy, 0, hasta[1] - sy * desde[1], 0, 0, sz, (hasta[2] || 0) - sz * (desde[2] || 0)]); };
   // un tramo [a, b] de la multitud pasa al tramo [p, q] del modelo
   const tramo = (id, a, b, p, q, sy, y0, y1, sz) => { const s = (q - p) / (b - a); pon(id, s, sy, sz, [a, y0], [p, y1]); };
@@ -30,10 +30,10 @@ export function piezas(M, d) {
   const g = Math.min(1.14, M.sien / 0.098) * (M.chico ? 1.12 : 1);
   pon('glasses', 1, 1.12 * (M.chico ? 1.25 : 1), g, [0.118, HEAD_Y + 0.006], [M.cara + 0.004, M.ojos]);
   if (M.chico) pon('hairL', k.rx / 0.118, 1.25, k.rz / 0.106, [0, HEAD_Y], [k.x, M.ojos + 0.03]); // la niña: pelo largo
-  tramo('bag', -0.17, 0.205, M.torso[0] - 0.014, M.torso[1] + 0.012, 1, 1.0, 1.0 + M.dy, (M.cad[2] + 0.04) / 0.255);
-  tramo('pack', -0.165, 0.13, M.alto[0] + 0.012, M.alto[1] + 0.012, M.chico ? 0.9 : 1, 1.35, 1.35 + M.dy, 1);
-  tramo('skirt', -0.163, 0.163, M.cad[0] - 0.012, M.cad[1] + 0.012, 1.1, 0.92, 0.94 + M.dc, (M.cad[2] + 0.014) / 0.19);
-  tramo('longskirt', -0.167, 0.167, M.cad[0] - 0.012, M.cad[1] + 0.012, 1.02, 0.92, 0.94 + M.dc, (M.cad[2] + 0.014) / 0.19);
+  tramo('bolso', -0.17, 0.205, M.torso[0] - 0.014, M.torso[1] + 0.012, 1, 1.0, 1.0 + M.dy, (M.cad[2] + 0.04) / 0.255);
+  { const s = M.chico ? 0.86 : 1; pon('mochila', s, s, s, [-0.165, 1.22], [M.alto[0] + 0.014, 1.22 + M.dy]); }
+  if (!T.vestido) tramo('skirt', -0.163, 0.163, M.cad[0] - 0.012, M.cad[1] + 0.012, 1.1, 0.92, 0.94 + M.dc, (M.cad[2] + 0.014) / 0.19);
+  if (!T.vestido) tramo('longskirt', -0.167, 0.167, M.cad[0] - 0.012, M.cad[1] + 0.012, 1.02, 0.92, 0.94 + M.dc, (M.cad[2] + 0.014) / 0.19);
   for (const id of ['shawl', 'poncho', 'necklace', 'braid']) tramo(id, -0.21, 0.27, Math.min(-0.21, M.alto[0] - 0.045), Math.max(0.25, M.torso[1] + 0.055), 1, 1.5, 1.5 + M.dh, Math.max(1, (M.hombro + 0.04) / 0.33));
   // en la mano derecha: gira con el antebrazo, que en el modelo está más abierto. Al revés de d.bc está el giro de reposo
   const f = PB.foreR, [x, y, z, w] = [-d.bc[f * 4], -d.bc[f * 4 + 1], -d.bc[f * 4 + 2], d.bc[f * 4 + 3]];

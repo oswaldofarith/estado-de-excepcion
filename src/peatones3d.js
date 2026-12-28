@@ -51,7 +51,7 @@ export function decodePeaton(j, est, id = null) {
     aHu: new THREE.BufferAttribute(ji, 4), aPe: new THREE.BufferAttribute(jw, 4, true),
   };
   const d = esqueleto(j, pos, ji, jw, est), M = id ? medidas(j, pos, ji, jw, TELA[id]) : null;
-  return { attrs, cerca: new THREE.BufferAttribute(cerca, 1), lejos: new THREE.BufferAttribute(lejos, 1), d, mide: j.mide, alto: j.alto, ...(M ? { A: piezas(M, d), casco: M.casco } : {}) };
+  return { attrs, cerca: new THREE.BufferAttribute(cerca, 1), lejos: new THREE.BufferAttribute(lejos, 1), d, mide: j.mide, alto: j.alto, ...(M ? { A: piezas(M, d, TELA[id]), casco: M.casco } : {}) };
 }
 // lo baja la primera vez que hace falta; mientras tanto (y si falla) devuelve null
 export function cargaPeaton(id) {
@@ -168,6 +168,11 @@ vec3 pVestir(vec3 o, vec3 z) {
   // lo que no es piel ni ropa: arriba el pelo, abajo los zapatos, en medio la correa, la cartera o los filos
   vec3 resto = p.y > pLuz2.z ? (vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z)) : p.y < 0.38 ? (vB.y < 0.0 ? o : pCol(vB.y) * pLuzDe(l, pLuz2.x)) : vB.x < 0.0 ? o : pCol(vB.x) * pLuzDe(l, pLuz.w);
   float q = max(z.r + z.g + z.b, 1.0); z /= q;
+#ifndef P_VESTIDO
+  if (vC.z != 0.0 && !br) { // la correa de la cartera (cruzada) o los tirantes de la mochila (negativo)
+    float co = vC.z > 0.0 ? pBanda((p.z - 0.04 + p.y - 1.25) * 0.707, -0.017, 0.017) * step(0.98, p.y) : p.x > 0.0 ? pBanda(az, 0.095, 0.135) * step(1.16, p.y) : pBanda(az, 0.095, 0.135) * step(1.36, p.y);
+    arriba = mix(arriba, pCol(abs(vC.z) - 1.0) * 0.8 * pLuzDe(l, pLuz.x), co); }
+#endif
   return max(piel * z.r + arriba * z.g + abajo * z.b + resto * (1.0 - z.r - z.g - z.b), 0.0);
 }
 `;
@@ -266,7 +271,7 @@ export class Peatones3D {
       // la pieza que lleva encima (crowd.js), en el lugar que le toca a este cuerpo
       pieza(nombre, hueso, out, o) {
         const A = m.A && m.A[nombre];
-        if (!A || !c.visto || !c.variante || (nombre === 'bag' && id === SENORA)) return false;
+        if (!A || !c.visto || !c.variante || (nombre === 'bolso' && id === SENORA)) return false;
         const D = yo.data, r = (c.fila * ANCHO + hueso * 3) * 4;
         for (let k = 0; k < 4; k++) for (let f = 0; f < 3; f++) out[o + k * 4 + f] = D[r + f * 4] * A[k] + D[r + f * 4 + 1] * A[4 + k] + D[r + f * 4 + 2] * A[8 + k] + (k === 3 ? D[r + f * 4 + 3] : 0);
         out[o + 3] = out[o + 7] = out[o + 11] = 0; out[o + 15] = 1;

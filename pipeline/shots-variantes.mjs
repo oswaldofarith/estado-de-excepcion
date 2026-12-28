@@ -16,10 +16,10 @@ const guarda = (name, u) => u && fs.writeFileSync(`${out}/${name}.jpg`, Buffer.f
 const inPage = () => {
   const g = window.__gye, T = g.traffic, S = T.p3d, real = g.look.render.bind(g.look), upd = T.update.bind(T), bar = g.barrio.update.bind(g.barrio);
   window.__quieto = (on) => { g.look.render = on ? () => {} : real; T.update = on ? () => {} : upd; g.barrio.update = on ? () => {} : bar; };
-  window.__semilla = (a) => { Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  window.__semilla = (a) => { window.__suerte = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   window.__pinta = (cam) => { const C = g.look.composer; if (!C) return g.renderer.render(g.scene, cam); const ps = C.passes.filter((q) => q.camera === g.camera); ps.forEach((q) => { q.camera = cam; }); C.render(); ps.forEach((q) => { q.camera = g.camera; }); };
   // el cuerpo 3D de cada quien (en main no existe reparte: queda como estaba)
-  window.__reparte = () => { if (!S.reparte) return; for (let i = 0; i < 3; i++) { S.t0 = 0; S.reparte(T.multitudes, g.player.pos.x, g.player.pos.z, null); } };
+  window.__reparte = (x = g.player.pos.x, z = g.player.pos.z) => { if (!S.reparte) return; for (let i = 0; i < 3; i++) { S.t0 = 0; S.reparte(T.multitudes, x, z, null); } };
   window.__foto = (cam) => { S.emite(cam); T.crowd.flush(0); if (g.barrio.crowd) g.barrio.crowd.flush(0); g.player.mesh.visible = false; window.__pinta(cam); g.player.mesh.visible = true; return g.renderer.domElement.toDataURL('image/jpeg', 0.92); };
   window.__cam = (x, y, z, lx, ly, lz, fov) => { const c = g.camera.clone(); c.clearViewOffset(); c.fov = fov; c.near = 0.1; c.far = 1500; c.updateProjectionMatrix(); c.up.set(0, 1, 0); c.position.set(x, y, z); c.lookAt(lx, ly, lz); c.updateMatrixWorld(true); return c; };
   // las mismas personas en las dos versiones: la suerte empieza igual, salen de cero y caminan lo mismo
@@ -35,7 +35,7 @@ const inPage = () => {
     const e = window.__e, l = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z), ux = (e.b.x - e.a.x) / l, uz = (e.b.z - e.a.z) / l, at = Math.min(l * 0.25, 20), ox = e.a.x + ux * at, oz = e.a.z + uz * at, y0 = g.suelo.heightAt(ox, oz);
     for (const v of [...T.vehicles]) if (v !== g.player.vehicle && !v.own && Math.hypot(v.pos.x - ox, v.pos.z - oz) < 40) T.removeVehicle(v);
     const pon = () => M.forEach((p, i) => { const f = Math.floor(i / 5), a = (4.4 + f * 1.9) * k, b = ((i % 5) - 2 + (f % 2) * 0.5) * 1.02 * k; p.pos.x = ox + ux * a - uz * b; p.pos.z = oz + uz * a + ux * b; p.heading = Math.atan2(-uz, -ux) + ((i * 7) % 5 - 2) * 0.22; T.crowd.pose(p.h, p.pos.x, g.suelo.heightAt(p.pos.x, p.pos.z), p.pos.z, p.heading, camina ? Math.sin(i * 1.3) * camina : 0, 0.02); if (p.nino) S.ponNino(p, T.crowd, T.world); });
-    for (let i = 0; i < 10; i++) { pon(); if (i === 2) window.__reparte(); T.crowd.flush(1 / 30); }
+    for (let i = 0; i < 10; i++) { pon(); if (i === 2) window.__reparte(ox, oz); T.crowd.flush(1 / 30); }
     return { ox, oz, ux, uz, y0, k, M };
   };
 };
@@ -43,6 +43,7 @@ const inPage = () => {
 async function abre(base, q) {
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 760 } });
   if (!tel) await ctx.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 })); // una computadora de verdad: calidad alta, con sombras
+  await ctx.addInitScript(() => { const real = Math.random; Math.random = () => (window.__suerte ? window.__suerte() : real()); }); // los módulos la guardan al cargar
   const page = await ctx.newPage(), errors = []; page.setDefaultTimeout(200000);
   page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 400)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 600)); });
@@ -98,10 +99,10 @@ for (const [cual, base] of bases) {
     const r = await saca(page, () => {
       const g = window.__gye, C = g.missions.caf, T = g.traffic, o = {}; window.__quieto(true); window.__semilla(3);
       C.armaRuedo(); const k = g.gente.k / 0.64;
-      for (let i = 0; i < 12; i++) { for (const p of C.ring) T.crowd.pose(p.h, p.x, g.suelo.heightAt(p.x, p.z), p.z, p.heading); if (i === 2) window.__reparte(); T.crowd.flush(1 / 30); }
+      for (let i = 0; i < 12; i++) { for (const p of C.ring) T.crowd.pose(p.h, p.x, g.suelo.heightAt(p.x, p.z), p.z, p.heading); if (i === 2) window.__reparte(2035.2, -5756.5); T.crowd.flush(1 / 30); }
       const x = 2035.2, z = -5756.5, y = g.suelo.heightAt(x, z);
-      for (const [n, a] of [['a', 0.4], ['b', 2.2], ['c', 4.2]]) o[n] = window.__foto(window.__cam(x + Math.cos(a) * 2, y + 1.7 * k, z + Math.sin(a) * 2, x - Math.cos(a) * 6, y + 0.9 * k, z - Math.sin(a) * 6, innerWidth < innerHeight ? 62 : 48));
-      o.dato = { ruedo: C.ring.length, con: C.ring.filter((p) => p.h.m3).length }; return o;
+      for (const [n, a] of [['a', 0.4], ['b', 2.2], ['c', 4.2]]) o[n] = window.__foto(window.__cam(x + Math.cos(a) * 4, y + 1.75 * k, z + Math.sin(a) * 4, x - Math.cos(a) * 6, y + 0.9 * k, z - Math.sin(a) * 6, innerWidth < innerHeight ? 72 : 60));
+      o.dato = { lejos: Math.round(Math.hypot(g.player.pos.x - x, g.player.pos.z - z)), ruedo: C.ring.length, con: C.ring.filter((p) => p.h.m3).length }; return o;
     });
     if (r) { console.log(cual, JSON.stringify(r.dato)); for (const n in r) if (n !== 'dato') guarda(`${et}-${n}-${cual}`, r[n]); }
     check(`${cual}: sin errores en la consola`, errors.length === 0, errors.slice(0, 2).join(' | ')); await ctx.close();
