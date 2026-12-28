@@ -68,7 +68,7 @@ for (let k = 0; k < 30 * 400; k++) {
   }
 }
 const l = [...m.values()].filter((q) => q.n > 60), suma = (k) => l.reduce((s, q) => s + q[k], 0);
-{ const v = traffic.vehicles.find((q) => q.t.garbage) || traffic.spawn?.('basura');
+{ const v = [...m.keys()].pop(); // el último que salió
   if (v) { const mide = () => +(v.mesh.position.y - v.y).toFixed(3), y = []; v.sync(); y.push(mide()); v.t.onSync(v); y.push(mide());
     v.fis = {}; v.mesh.position.y = v.y + 0.18; v.t.onSync(v); y.push(mide()); v.fis = null; v.lift = 3; v.mesh.position.y = v.y; v.t.onSync(v); y.push(mide()); v.lift = 0; v.sync();
     check('las llantas asientan en la calle dibujada, una sola vez', y.join() === '0.1,0.1,0.18,0', y.join()); } else check('hay un recolector para medir su altura', false); }

@@ -119,7 +119,7 @@ const HELPERS = () => {
   H.llantas = (v) => {
     v.mesh.updateMatrixWorld(true);
     const b = new g.THREE.Box3(), p = new g.THREE.Vector3();
-    return (v.mesh.userData.body.userData.wheels || []).map((w) => { b.setFromObject(w); w.getWorldPosition(p); return +(b.min.y - g.suelo.groundY(p.x, p.z, v.y)).toFixed(3); });
+    return (v.mesh.userData.body.userData.wheels || []).map((w) => { b.setFromObject(w, true); w.getWorldPosition(p); return +(b.min.y - g.suelo.groundY(p.x, p.z, v.y)).toFixed(3); });
   };
   H.fps = async (ms = 4000) => {
     let n = 0, run = true;
@@ -272,7 +272,7 @@ for (const size of ['pc', 'tel']) {
   save(`${size}-andando.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[12, -7.5, 2.6, 1.4, 34], [-12, -7, 3, 1.4, 34]], 2, 900, 560, false)));
   const giro = va.w.map((q, i) => +(1 - Math.abs(q.reduce((s, n, k) => s + n * antes.w[i][k], 0))).toFixed(3));
   check(`${size}: anda y le giran las ruedas`, va.w.length === 6 && Math.hypot(va.x - antes.x, va.z - antes.z) > 2 && va.lv === 0 && giro.filter((n) => n > 0.0005).length >= 5 && va.pos.every((p) => p[1] > 0.3 && p[1] < 0.75), JSON.stringify({ d: +Math.hypot(va.x - antes.x, va.z - antes.z).toFixed(1), vel: va.vel, giro, pos: va.pos }));
-  check(`${size}: manejándolo, las llantas pisan la calle`, antes.piso.length === 6 && antes.piso.every((n) => Math.abs(n) < 0.06), JSON.stringify({ quieto: antes.piso, andando: va.piso }));
+  check(`${size}: manejándolo, las llantas pisan la calle`, [antes, va].every((m) => m.piso.length === 6 && m.piso.every((n) => Math.abs(n) < 0.06)), JSON.stringify({ quieto: antes.piso, andando: va.piso }));
   const ch = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const o = new v.constructor(T.world, 'm_chevrolet_aveo', v.pos.x + fx * 11, v.pos.z + fz * 11, v.heading + Math.PI / 2); T.addVehicle(o);
