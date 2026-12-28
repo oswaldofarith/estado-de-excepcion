@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { adminPrefs } from './adminprefs.js';
-import { MODELS, TAXI, PAINT_LIST, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors } from './carmodels.js';
+import { MODELS, DETAILED, TAXI, PAINT_LIST, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
@@ -38,6 +38,7 @@ import { gente, LOW } from './gente.js';
 import { heightAt } from './terrain.js';
 import { cargaAmigo } from './amigo.js';
 import { FightLayer } from './fightanim.js';
+import { TRIPO } from './tripo.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -55,13 +56,19 @@ const HOOKS = [
 const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su pedestal.'] };
 
 // ---------- los vehículos que no son del tráfico de siempre (los usan la policía, los trabajos y los parqueos) ----------
+// tipo, nombre (null: el de su modelo) y, si hace falta, dónde se lo ve
 const OTHER_CARS = [
   ['propio', null], ['mis_tahoe', null],
+  ['metro', 'Bus articulado de la Metrovía', 'El que recorre las troncales, con su fuelle'], ['metro2_T4', 'Bus de la Troncal 4 (Metrovía)', 'Recorre la Troncal 4'],
+  ['bus_urbano', 'Bus urbano de calle', 'Circula por las avenidas con el resto del tráfico'], ['mototaxi', 'Mototaxi', 'Circula por los barrios populares'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
-  ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
-  ['basura', 'Recolector de basura (Urvaseo)'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
+  ['bus_p0', 'Bus urbano (modelo anterior)', 'Los que están parqueados'], ['metro_p0', 'Bus articulado (modelo anterior)', 'Los que están parqueados en la Terminal 25 de Julio'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
+  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
+// los hechos con Tripo van juntos, arriba de los demás, y salen buscando «tripo» o con el botón de la lista
+const GRUPO_TRIPO = 'Hechos con Tripo';
+const DE_TRIPO = new Set(Object.values(TRIPO).flat());
 const SIL = { h: 'Hatchback', s: 'Sedán', f: 'Sedán', u: 'SUV', x: 'SUV grande', p: 'Camioneta' };
 const PEOPLE = {
   man: ['Hombre', 'Guayaberas, polos y camisetas de Barcelona o Emelec; a veces gorra, cartera o paraguas.'],
@@ -130,7 +137,7 @@ export class Admin {
       items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, name0: m.name, m, type: m.id,
         sub: [SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
     }
-    for (const [k0, label] of OTHER_CARS) {
+    for (const [k0, label, donde] of OTHER_CARS) {
       const k = k0[0] === '@' ? Object.keys(CAR_TYPES).find((q) => CAR_TYPES[q].group === k0.slice(1)) : k0;
       const t = k && CAR_TYPES[k];
       if (!t) continue;
@@ -138,9 +145,11 @@ export class Admin {
       // el del personaje se edita como los de la calle (nombre y color), aunque no se pueda apagar
       items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.fijo ? t.model : null,
         ...(t.own ? { own: true, name0: t.model.name } : {}),
-        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos',
-        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : donde || (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : donde ? 'Siempre activo' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
+    // los de la calle, solo si ya tienen su modelo
+    for (const it of items) if (DE_TRIPO.has(it.id) && (it.lock || DETAILED.includes(it.m.id))) { it.tripo = true; if (!it.own) it.group = GRUPO_TRIPO; }
     for (const [k] of KINDS) {
       items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
     }
@@ -189,7 +198,7 @@ export class Admin {
       items.push({ tab: 'lug', id: 'lug:' + i.key, group: PLACE_GROUP[i.kind] || 'Lugares de la ciudad', name: plain(i.name), place: i, desc0: plain(i.desc), sub: '' });
     }
     const order = (a, b) => a.name.localeCompare(b.name, 'es');
-    const groups = ['Tráfico de la calle', 'Otros vehículos (policía, servicios, carga)', 'Gente de la calle', 'Personajes', 'Edificios con nombre', 'Otras piezas del decorado',
+    const groups = ['Tu carro', GRUPO_TRIPO, 'Tráfico de la calle', 'Otros vehículos (policía, servicios, carga)', 'Gente de la calle', 'Personajes', 'Edificios con nombre', 'Otras piezas del decorado',
       'Lugares de la ciudad', 'Gasolineras y electrolineras', 'Estaciones de bomberos', 'Estaciones de la Metrovía'];
     items.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || (a.group === 'Gente de la calle' || a.group === 'Personajes' ? 0 : order(a, b)));
     // un mismo lugar puede salir dos veces (dos piezas con la misma clave): se deja una
@@ -265,9 +274,12 @@ export class Admin {
 
   visible() {
     const f = this.filter.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    return this.items.filter((it) => it.tab === this.tab && (!f || (it.name + ' ' + it.sub).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(f)));
+    return this.items.filter((it) => it.tab === this.tab && (!f || (it.name + ' ' + it.sub + (it.tripo ? ' tripo' : '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(f)));
   }
 
+  soloTripo() { return this.filter.trim().toLowerCase() === 'tripo'; }
+  // si un vehículo se ve con su modelo de cerca: los de Tripo, siempre; los demás, con «Carros reales de cerca» prendida
+  deCerca(it) { return !!it.m && (detailedCarsOn() || !!it.tripo); }
   isOn(it) { return !it.toggle || !adminPrefs.isOff(it.toggle); }
 
   // encender o apagar; nunca deja sin ningún carro o sin ningún tipo de persona en la calle
@@ -305,6 +317,7 @@ export class Admin {
         </div>
         <div class="adm-side">
           <input class="adm-search" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(this.filter)}">
+          <button class="adm-tripo hidden" data-tripo></button>
           <div class="adm-msg" aria-live="polite"></div>
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
@@ -314,11 +327,12 @@ export class Admin {
         </div>
       </div>`;
     const q = (s) => this.el.querySelector(s);
-    this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search') };
+    this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search'), tripo: q('.adm-tripo') };
     this.$.search.addEventListener('input', () => { this.filter = this.$.search.value; this.paintList(); });
     this.el.onclick = (e) => {
       if (e.target.closest('[data-close]')) return this.close();
       if (e.target.closest('[data-reset]')) { adminPrefs.reset(); this.msg = 'Todo encendido otra vez.'; this.paintList(true); this.paintHead(); this.paintInfo(); this.paintMsg(); return; }
+      if (e.target.closest('[data-tripo]')) { this.filter = this.$.search.value = this.soloTripo() ? '' : 'Tripo'; this.paintList(); return; }
       if (e.target.closest('[data-copy]')) return this.copySettings();
       if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.refreshTexts(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
       const rule = e.target.closest('[data-rule]');
@@ -412,6 +426,10 @@ export class Admin {
     if (!list.length) html = '<div class="adm-empty">Nada con ese nombre.</div>';
     if (!this.filter.trim()) html = this.rulesHtml() + (this.tab === 'ped' ? this.crowdHtml() : '') + html;
     this.$.list.innerHTML = html;
+    const n = this.items.filter((it) => it.tab === this.tab && it.tripo).length, solo = this.soloTripo();
+    this.$.tripo.classList.toggle('hidden', !n);
+    this.$.tripo.classList.toggle('on', solo);
+    this.$.tripo.textContent = solo ? 'Ver todos los vehículos' : `✨ Ver solo los hechos con Tripo (${n})`;
     if (keepScroll) {
       this.$.list.scrollTop = st;
       const cur = this.$.list.querySelector('.cur');
@@ -441,7 +459,7 @@ export class Admin {
     }
     const btn = (k, label, on2) => `<button data-tool="${k}" class="${on2 ? 'on' : ''}">${label}</button>`;
     const B = [];
-    if (it.m && detailedCarsOn() && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
+    if (this.deCerca(it) && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
     if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
     if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj || it.pelado || it.p3d) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
@@ -519,6 +537,7 @@ export class Admin {
   // quita el modelo que se está viendo y libera lo que se armó solo para el visor
   clearModel() {
     if (this.model) this.holder.remove(this.model);
+    if (this.alQuitar) { this.alQuitar(); this.alQuitar = null; }
     if (this.crowd) { for (const m of this.crowd.list) { this.holder.remove(m); m.dispose(); } this.crowd.mat.dispose(); this.crowd = null; }
     if (this.p3d) { this.p3d.dispose(); this.p3d = null; }
     if (this.siteObj) { disposeTree(this.siteObj); this.siteObj = null; }
@@ -642,8 +661,8 @@ export class Admin {
     const m = it.m, V = this.view;
     if (m && !it.lock) {
       const taxi = V.taxi && m.o.tx, color = taxi ? TAXI : V.paint;
-      if (V.detail && detailedCarsOn() && hasDetail(detId(m))) {
-        const dd = detailFor(detId(m));
+      if (V.detail && this.deCerca(it) && hasDetail(detId(m))) {
+        const dd = detailFor(detId(m), it.tripo);
         if (dd) return this.detailedCar(dd, color, taxi);
         // todavía bajando: se muestra el sencillo y se cambia cuando llegue
         this.waitDetail = detId(m);
@@ -664,9 +683,10 @@ export class Admin {
       const [g, mat] = t.parkGeo();
       return new THREE.Mesh(g, mat);
     }
-    let g = t.completo ? t.completo() : null; // los que bajan su modelo aparte (el recolector): entero, o el sencillo mientras llega
-    if (t.completo && !g) { this.waitFull = t.completo; this.$.loading.classList.remove('hidden'); }
+    let g = t.completo ? t.completo() : null; // los que bajan su modelo aparte (los buses, el recolector): entero, o el sencillo mientras llega
+    if (t.completo && !g) { this.waitFull = () => { const q = t.completo(); if (q && t.suelta) t.suelta({ mesh: q }); return !!q; }; this.$.loading.classList.remove('hidden'); }
     g ||= (t.make || makeCarMesh)(it.type, () => 0.3);
+    if (t.suelta) this.alQuitar = () => t.suelta({ mesh: g }); // el fuelle del articulado vuelve a los que usa la calle
     const beam = g.userData && g.userData.beam;
     if (beam) beam.visible = false;
     return g;
@@ -1053,7 +1073,7 @@ export class Admin {
     if (this.waitFull && this.waitFull()) { this.waitFull = null; this.show(this.cur, false); }
     if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
     // el índice de los detallados llegó después de abrir: se ofrece el botón
-    if (!this.idxSeen && loadIndex()) { this.idxSeen = true; if (this.cur && this.cur.m && detailedCarsOn()) this.show(this.cur, false); }
+    if (!this.idxSeen && loadIndex()) { this.idxSeen = true; if (this.cur && this.deCerca(this.cur)) this.show(this.cur, false); }
   }
 }
 
