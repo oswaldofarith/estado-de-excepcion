@@ -16,7 +16,7 @@ import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
 import { updateBuses } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
-import { tierOf } from './zones.js';
+import { tierOf, RE_ALTO } from './zones.js';
 import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
@@ -177,7 +177,9 @@ export class Traffic {
     if (e.moto === undefined) {
       if (!this.world.sectors) return false;
       const x = (e.a.x + e.b.x) / 2, z = (e.a.z + e.b.z) / 2, s = this.world.sectors.at(x, z);
-      e.moto = calleDeMototaxi(e, tierOf(typeof s === 'string' ? s : s && s.name, x, z));
+      const n = (typeof s === 'string' ? s : s && s.name) || '';
+      // la zona manda sobre el nombre: Isla Sol o Isla Mocolí, en Samborondón, no son la Isla Trinitaria
+      e.moto = calleDeMototaxi(e, RE_ALTO.test(n) || tierOf('', x, z) !== 'mixto' ? 'alto' : tierOf(n, x, z));
     }
     return e.moto;
   }

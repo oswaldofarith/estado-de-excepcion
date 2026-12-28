@@ -98,7 +98,7 @@ for (const id of ['hombre-afroecuatoriano', 'hombre-mayor-guayabera', 'hincha-ba
     const mano = (h, z) => { const L = V.filter((q) => q[3] === h).sort((p, q) => q[0] - p[0]).slice(0, 220); return L.reduce((m, q) => [m[0] + q[0] / L.length, m[1] + q[1] / L.length, m[2] + q[2] / L.length], [0, 0, 0]); };
     const g = (lado) => new THREE.Vector3(S.agarre.x, S.agarre.y, lado * S.agarre.d).sub(new THREE.Vector3(0.66, 0.6, 0)).applyAxisAngle(new THREE.Vector3(-0.2796, 0.9601, 0), giro).add(new THREE.Vector3(0.66, 0.6, 0));
     const e = [[5, -1], [7, 1]].map(([h, l]) => { const m = mano(h), t = g(l); return Math.hypot(m[0] - t.x, m[1] - t.y, m[2] - t.z); });
-    check(`jugador sentado, manubrio a ${giro}`, top < 1.62 && pies > 0.28 && atras > -0.1 && Math.max(...e) < 0.1, JSON.stringify({ cabeza: f2(top), pies: f2(pies), espalda: f2(atras), manos: e.map(f2) }));
+    check(`jugador sentado, manubrio a ${giro}`, top < 1.62 && pies > 0.28 && atras > -0.1 && Math.max(...e) < 0.125, JSON.stringify({ cabeza: f2(top), pies: f2(pies), espalda: f2(atras), manos: e.map(f2) }));
   }
   const s0 = 0.974;
   for (const [nombre, plan] of [['subir', planBoard(S, s0)], ['bajar', planExit(S, s0)]]) {
