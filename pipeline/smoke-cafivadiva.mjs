@@ -41,6 +41,11 @@ const mide = () => {
 let peor = { hunde: 0, flota: 0, largo: 0, nan: 0, alto: 0 };
 const anota = (m) => { peor = { hunde: Math.min(peor.hunde, m.lo), flota: Math.max(peor.flota, m.lo), largo: Math.max(peor.largo, m.largo), nan: peor.nan + m.nan, alto: Math.max(peor.alto, m.hi) }; };
 for (const act of [null, 'phone', 'text', 'talk', 'look', 'saluda']) for (let i = 0; i < 60; i++) { u.posa(1 / 20, { act, mira: i > 30 ? { x: 3, z: 2 } : null, v: 0 }); if (i % 6 === 0) anota(mide()); }
+{ // al mirarte de frente, la cara va hacia ti y no a un lado
+  const h = u.mesh.skeleton.bones.find((b) => b.name === 'head'), v = new THREE.Vector3(); let ladeo = 0;
+  for (const act of [null, 'talk', 'saluda']) for (let i = 0; i < 400; i++) { u.posa(1 / 20, { act, mira: { x: 3, z: 0 }, v: 0 }); if (i < 60) continue; g.updateMatrixWorld(true); v.set(1, 0, 0).transformDirection(h.matrixWorld); ladeo = Math.max(ladeo, Math.abs(Math.atan2(-v.z, v.x))); }
+  check('al mirarte, la cara apunta hacia ti', ladeo < 0.12, Math.round(ladeo * 57.3) + '° de desvío');
+}
 const quieta = { ...peor };
 for (let i = 0; i < 90; i++) { u.posa(1 / 30, { v: 1.35, act: i > 45 ? 'text' : null }); if (i > 15 && i % 3 === 0) anota(mide()); }
 check('ningún valor roto', peor.nan === 0);

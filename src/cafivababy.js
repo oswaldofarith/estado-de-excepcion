@@ -127,7 +127,7 @@ export function makeBaby(d, { sombra = true } = {}) {
   cel.position.set(0.012, m[1] - 0.1, -0.03); cel.rotation.set(0.12, 0, 0);
   bones[B.foreR].add(cel);
   cel.visible = false;
-  const S = { t: Math.random() * 9, ph: 0, mv: 0, v: 0, lx: null, lz: null, gr: 0, gl: 0, R: null, L: null, yaw: 0, pit: 0, my: 0 };
+  const S = { t: Math.random() * 9, ph: 0, mv: 0, v: 0, lx: null, lz: null, gr: 0, gl: 0, R: null, L: null, yaw: 0, pit: 0, my: 0, km: 0 };
   Object.assign(g.userData, { baby: true, bones, mesh, S });
   g.userData.posa = (dt, { act = null, mira = null, v = null } = {}) => posa(g, d, bones, cel, S, dt, act, mira, v);
   g.userData.quita = () => { g.removeFromParent(); mesh.skeleton.dispose(); };
@@ -195,6 +195,10 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   S.my += (my - S.my) * kg; S.yaw += (G.cab[0] - S.yaw) * kg; S.pit += (G.cab[1] - S.pit) * kg;
   const cy = -(S.my + S.yaw * (mira ? 0.3 : 1));
   gira(B.chest, qaxis(Y, cy * 0.18)); gira(B.head, qaxis(Y, cy * 0.8)); gira(B.head, qrotEje(cy, S.pit));
+  // al mirarte, la cara apunta de verdad hacia ti: la captura «idle» trae la cabeza volteada hasta 30° y, sumada a la
+  // mirada, la dejaba viendo a un lado. Se corrige solo ese giro, sin quitarle el resto del gesto
+  S.km += ((mira ? 1 : 0) - S.km) * (primera || dt === 0 ? 1 : Math.min(1, dt * 5));
+  if (S.km > 1e-3) { const c = qrot(global(B.head), X), e = cy * 0.98 - Math.atan2(-c[2], c[0]); gira(B.head, qaxis(Y, Math.atan2(Math.sin(e), Math.cos(e)) * S.km)); }
   // pies: parada, planos en el piso; caminando, el talón levanta menos que en zapatos bajos
   for (const f of [B.footL, B.footR]) { const s = f === B.footL ? 1 : -1, P = padre(f); Q[f] = mezcla(Q[f], qmul(qconj(P), qaxis(Y, s * 0.1)), 0.2 + 0.8 * parada); }
 
