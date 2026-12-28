@@ -9,7 +9,7 @@ export const PARENT = [-1, 0, 1, 2, 2, 4, 2, 6, 0, 8, 9, 0, 11, 12];
 export const NB = 14;
 const B = Object.fromEntries(HU.map((k, i) => [k, i]));
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
-export const ABRE = 0.15; // los pies del modelo miran 16° hacia afuera; se cierran a la mitad
+export const ABRE = 0.15; // los pies de Pelado miran 16° hacia afuera; se cierran a la mitad
 
 const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const norma = (q) => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; };
@@ -74,28 +74,31 @@ export function contorno(pos, due, aHueso) {
 // El puño: cuánto se mueve cada vértice de las manos al cerrarlas (el modelo las trae abiertas y no tiene huesos en los
 // dedos). Los cuatro dedos giran en los nudillos y otra vez en la falange, y el pulgar cruza por delante.
 // Devuelve { dp, dn }: lo que se suma a la posición y a la normal con el puño cerrado del todo
-const NUD = [0.838, 0.311], FAL = [0.797, 0.303]; // nudillos y falange: [altura, lado] en el modelo (mano derecha)
-export function puno(pos, nor) {
+// mano: cómo es la mano derecha de cada modelo, en sus medidas. nud y fal: nudillos y falange [altura, lado]; giros: cuánto
+// se dobla cada uno; pulgar: { x, lado, alto: dónde empieza, giro, eje: [frente, altura] }; desde: lo que queda más adentro no es mano
+export const MANO = { nud: [0.838, 0.311], fal: [0.797, 0.303], giros: [1.32, 1.72], desde: 0.225, pulgar: { x: 0.045, lado: 0.274, alto: 0.7995, giro: -1.05, eje: [0.078, 0.872], pega: 0.004 }, centro: [0.045, 0.85, 0.3] };
+export function puno(pos, nor, mano = MANO) {
+  const { nud: NUD, fal: FAL, giros: [G1, G2], pulgar: T } = mano;
   const n = pos.length / 3, dp = new Float32Array(n * 3), dn = new Float32Array(n * 3);
   const gx = (v, a, c) => { const s = Math.sin(a), k = Math.cos(a), y = v[1] - c[0], z = v[2] - c[1]; return [v[0], c[0] + y * k - z * s, c[1] + y * s + z * k]; };
   const gz = (v, a, c) => { const s = Math.sin(a), k = Math.cos(a), x = v[0] - c[0], y = v[1] - c[1]; return [c[0] + x * k - y * s, c[1] + x * s + y * k, v[2]]; };
   for (let i = 0; i < n; i++) {
     const lado = pos[i * 3 + 2] < 0 ? -1 : 1, v = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2] * lado];
-    if (v[2] < 0.225 || v[1] > 0.9 || v[1] < 0.6) continue;
+    if (v[2] < mano.desde || v[1] > 0.9 || v[1] < 0.6) continue;
     let p = v, m = [nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2] * lado];
-    if (v[0] > 0.045 && v[2] < 0.274 && v[1] > 0.7995 && !(v[2] > 0.268 && v[1] < 0.8)) {
+    if (v[0] > T.x && v[2] < T.lado && v[1] > T.alto && !(v[2] > T.lado - 0.006 && v[1] < T.alto + 0.0005)) {
       // pulgar: gira hacia los dedos y se pega por fuera
-      const w = 1 - ss(0.858, 0.888, v[1]);
+      const w = 1 - ss(T.eje[1] - 0.014, T.eje[1] + 0.016, v[1]);
       if (w <= 0) continue;
-      p = gz(v, -1.05 * w, [0.078, 0.872]); p[2] -= 0.004 * w; p[1] -= 0.004 * w;
-      m = gz(m, -1.05 * w, [0, 0]);
+      p = gz(v, T.giro * w, T.eje); p[2] -= T.pega * w; p[1] -= 0.004 * w;
+      m = gz(m, T.giro * w, [0, 0]);
     } else {
       // dedos: a lo largo de cada uno, primero la falange y luego el nudillo
-      const w1 = 1 - ss(0.826, 0.85, v[1] + (v[2] - 0.311) * 0.2), e = [FAL[0] - NUD[0], FAL[1] - NUD[1]], l = Math.hypot(...e), t = ((v[1] - FAL[0]) * e[0] + (v[2] - FAL[1]) * e[1]) / l;
+      const w1 = 1 - ss(NUD[0] - 0.012, NUD[0] + 0.012, v[1] + (v[2] - NUD[1]) * 0.2), e = [FAL[0] - NUD[0], FAL[1] - NUD[1]], l = Math.hypot(...e), t = ((v[1] - FAL[0]) * e[0] + (v[2] - FAL[1]) * e[1]) / l;
       const w2 = ss(-0.012, 0.012, t);
       if (w1 <= 0) continue;
-      p = gx(gx(v, 1.72 * w2, FAL), 1.32 * w1, NUD);
-      m = gx(gx(m, 1.72 * w2, [0, 0]), 1.32 * w1, [0, 0]);
+      p = gx(gx(v, G2 * w2, FAL), G1 * w1, NUD);
+      m = gx(gx(m, G2 * w2, [0, 0]), G1 * w1, [0, 0]);
     }
     for (let k = 0; k < 3; k++) { const s = k === 2 ? lado : 1; dp[i * 3 + k] = p[k] * s - pos[i * 3 + k]; dn[i * 3 + k] = m[k] * s - nor[i * 3 + k]; }
   }

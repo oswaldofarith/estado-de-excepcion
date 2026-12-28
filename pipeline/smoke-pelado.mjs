@@ -91,6 +91,6 @@ check('queda donde se lo pone', C.g.position.distanceTo(new THREE.Vector3(3, 0.2
 check('conversando mira al frente, con el vaivén de siempre', gira < 18, gira.toFixed(1) + '°');
 cr.remove(h);
 check('al irse no deja nada', !C.g.parent && !h.m3);
-check('en la misión, solo Pelado tiene este cuerpo', /if \(k === 'pelado'\) this\.viste\(h\)/.test(fs.readFileSync('src/cafivas.js', 'utf8')));
+check('en la misión, solo Pelado y su amigo tienen este cuerpo', /const CUERPO = \{ pelado: cargaPelado, amigo: cargaAmigo \}/.test(fs.readFileSync('src/cafivas.js', 'utf8')));
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien');
 process.exit(fails ? 1 : 0);

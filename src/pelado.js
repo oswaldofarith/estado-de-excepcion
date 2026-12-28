@@ -5,7 +5,7 @@
 // Mientras el modelo se baja se ve la figura de la multitud. Es una malla con una textura: una llamada de dibujo.
 import * as THREE from 'three';
 import { cargaCafiva, matCafiva } from './cafivababy.js';
-import { posePelado, contorno, puno, HU, PARENT, ABRE } from './peladopose.js';
+import { posePelado, contorno, puno, HU, PARENT, ABRE, MANO } from './peladopose.js';
 import { qconj, qrot } from './pisada.js';
 
 const PI = [HU.indexOf('footL'), HU.indexOf('footR')], FR = HU.indexOf('foreR');
@@ -18,23 +18,25 @@ export function cargaPelado() {
 }
 
 // lo que le falta al modelo recién bajado: los pies menos abiertos, el puño y qué partes pueden tocar el piso
-export function prepara(d) {
+// (con los de Pelado; amigo.js trae los de su amigo)
+export function prepara(d, { quien = 'pelado', abre = ABRE, mano = MANO } = {}) {
   const g = d.geo, pos = g.attributes.position.array, nr = g.attributes.normal, n = pos.length / 3;
   PI.forEach((j, i) => { // el pie en reposo se gira hacia adentro alrededor del tobillo
     const m = d.inv[j].clone().invert(), p = new THREE.Vector3().setFromMatrixPosition(m);
-    d.inv[j] = new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i ? -ABRE : ABRE), new THREE.Vector3(1, 1, 1)).invert();
+    d.inv[j] = new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i ? -abre : abre), new THREE.Vector3(1, 1, 1)).invert();
   });
   const v = new THREE.Vector3(), aHueso = (j, p) => v.set(...p).applyMatrix4(d.inv[j]).toArray();
-  const giro = [0, Math.sin(-ABRE / 2), 0, Math.cos(ABRE / 2)];
+  const giro = [0, Math.sin(-abre / 2), 0, Math.cos(abre / 2)];
   d.suela = d.suela.map((s) => qrot(qconj(giro), s));
-  d.puno = aHueso(FR, [0.045, 0.85, 0.3]);
+  d.puno = aHueso(FR, mano.centro);
+  d.quien = quien;
   // el hueso que más manda en cada vértice
   const si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, due = new Uint8Array(n);
   for (let i = 0; i < n; i++) { let k = 0; for (let q = 1; q < 4; q++) if (sw[i * 4 + q] > sw[i * 4 + k]) k = q; due[i] = si[i * 4 + k]; }
   d.cuerpo = contorno(pos, due, aHueso);
   const nor = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { nor[i * 3] = nr.getX(i); nor[i * 3 + 1] = nr.getY(i); nor[i * 3 + 2] = nr.getZ(i); }
-  const { dp, dn } = puno(pos, nor);
+  const { dp, dn } = puno(pos, nor, mano);
   g.morphAttributes.position = [new THREE.BufferAttribute(dp, 3)];
   g.morphAttributes.normal = [new THREE.BufferAttribute(dn, 3)];
   g.morphTargetsRelative = true;
@@ -50,7 +52,7 @@ export function cuerpoPelado(d, donde, { sombra = true } = {}) {
   mesh.boundingSphere = d.geo.boundingSphere.clone(); mesh.boundingSphere.radius *= 1.7; // también tendido en el piso
   mesh.castShadow = sombra;
   g.add(mesh); g.visible = false;
-  g.userData.pelado = true;
+  g.userData[d.quien || 'pelado'] = true;
   donde.add(g);
   return {
     g, mesh, bones, d,

@@ -5,7 +5,7 @@
 //  · Las que ya tienen su modelo 3D propio están en cafivas3d.js. Baby camina de un lado a otro con el celular y, al
 //    llegar, te saluda; las demás conversan y, cuando te acercas, voltean y te saludan. Sweet no se pierde la pelea.
 //  · Pelado Sambo también tiene su modelo 3D (pelado.js): es el cuerpo de su figura de la multitud, así que hace lo mismo
-//    que ella en todas partes (conversa, pelea, cae, se queda al borde).
+//    que ella en todas partes (conversa, pelea, cae, se queda al borde). Su amigo, el segundo rival, igual (amigo.js).
 //  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. El
 //    daño no se recupera: al amigo lo enfrentas con lo que te quedó de Pelado. Si te noquean, cualquiera de los dos, se
 //    empieza otra vez desde Pelado, entero, en un momento y sin repetir las imágenes (así nadie se queda atascado con un
@@ -25,6 +25,7 @@ import { RIVAL, VIDA, TAHOE, velTahoe } from './cafidif.js';
 import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
+import { cargaAmigo } from './amigo.js';
 import { groundY, tickSuelo } from './suelo.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
@@ -39,6 +40,7 @@ const CARRO = { x: 2036.0, z: -5768.6, h: PI / 2 + 0.07 };
 const RUEDO = { x: 2035.2, z: -5756.5, r: 5.4 }; // centro y radio del círculo de gente
 const NOMBRE = { pelado: 'Pelado Sambo', amigo: 'Amigo de Pelado' };
 const COLOR = { pelado: '#ff5a4d', amigo: '#ff9a3d' };
+const CUERPO = { pelado: cargaPelado, amigo: cargaAmigo }; // los que tienen su modelo 3D
 
 // ---------- quiénes son (según las ilustraciones) ----------
 const mujer = (o) => ({ kind: 'woman', skin: '#d9a27c', hair: '#1c1310', ...o });
@@ -50,7 +52,7 @@ const GENTE = {
   diva: [mujer(), { ...vestido('#2350c0'), shoe: '#c9c9d2', acc: null }],
   sweet: [mujer(), { ...vestido('#a81e2c'), shoe: '#b89a80', acc: null }],
   pelado: [hombre(), { shirt: '#17171b', pants: '#1b1b20', sleeve: MANGA.TRES4, pat: PAT.LISA, hairStyle: 'short', beard: false, shoe: '#111111', sole: false, belly: 1, scale: 1.03 * 1.45, wide: 1 }],
-  amigo: [hombre({ skin: '#b9805a' }), { shirt: '#1f2127', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#2b1c14', sole: false }],
+  amigo: [hombre({ skin: '#d3a07c' }), { shirt: '#d3a07c', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#2b1c14', sole: false, belly: 1, scale: 1.03 * 1.45, wide: 1 }],
   amigo2: [hombre({ skin: '#c08a63' }), { shirt: '#f1efe9', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#111111', sole: false }],
 };
 export function vestirDe(id) {
@@ -104,16 +106,16 @@ export class Cafivas {
       if (!h && !d) return null;
       o = { h, id };
       if (d) this.en3d(o, d);
-      if (id === 'pelado') this.viste(h);
+      this.viste(h, id);
       this.g.set(id, o);
     }
     Object.assign(o, { x, z, heading, act, va: null }); if (o.h) o.h.act = act;
     return o;
   }
-  // el modelo 3D de Pelado, apenas esté bajado, en lugar de su figura
-  viste(h) {
-    if (!h || h.m3 || h.i < 0) return;
-    const d = cargaPelado(), T = this.traffic;
+  // el modelo 3D de Pelado o de su amigo, apenas esté bajado, en lugar de su figura
+  viste(h, id) {
+    if (!CUERPO[id] || !h || h.m3 || h.i < 0) return;
+    const d = CUERPO[id](), T = this.traffic;
     if (d) h.m3 = cuerpoPelado(d, T.scene, { sombra: T.crowd.body.castShadow });
   }
   quita(id) { const o = this.g.get(id); if (!o) return; if (o.h) this.traffic.crowd.remove(o.h); if (o.m) o.m.userData.quita(); this.g.delete(id); }
@@ -205,7 +207,7 @@ export class Cafivas {
     for (const c of edgesNear(x, z, 60)) { const d = Math.hypot((c.a.x + c.b.x) / 2 - x, (c.a.z + c.b.z) / 2 - z); if (d < bd) { bd = d; e = c; } }
     const h = e && this.cabe() ? this.traffic.crowd.add(vestirDe(k)) : null;
     if (!h) return null;
-    if (k === 'pelado') this.viste(h);
+    this.viste(h, k);
     const p = { from: e.a, to: e.b, edge: e, side: e.w / 2 + 1.5, speed: 1.4, h, pos: { x, z }, heading, down: 0, flee: 0, swing: 0, bob: 0, story: true };
     this.traffic.peds.push(p);
     return (this.men[k] = p);
@@ -265,11 +267,11 @@ export class Cafivas {
     const cr = this.traffic.crowd;
     this.t += dt;
     const P = this.player.pos;
-    if (this.men.pelado) this.viste(this.men.pelado.h);
+    for (const k in this.men) this.viste(this.men[k].h, k);
     for (const o of this.g.values()) {
       const c3 = CAFIVAS3D[o.id];
       if (c3) { if (!o.m) { const d = c3.carga(); if (d) this.en3d(o, d); } if (o.m) { this.posa3d(o, dt); continue; } }
-      if (o.id === 'pelado') this.viste(o.h);
+      this.viste(o.h, o.id);
       // te miran al acercarte
       if (this.cerca === 'espera' && o.id === 'baby' && Math.hypot(P.x - o.x, P.z - o.z) < 40) o.heading += angD(o.heading, Math.atan2(P.z - o.z, P.x - o.x)) * Math.min(1, dt * 4);
       cr.pose(o.h, o.x, this.y(o.x, o.z), o.z, o.heading);
@@ -315,7 +317,7 @@ export class Cafivas {
   // ------------------------------------------------------------------ entre paso y paso
   empieza() {
     this.vuelta = 0;
-    cargaPelado(); // se va bajando para cuando llegues
+    for (const k in CUERPO) CUERPO[k](); // se van bajando para cuando llegues
     const dn = this.mis.daynight;
     // al reintentar desde SA de día: otra vez es la 01:30
     if (dn && !fiestaOn(dn.hour)) { dn.hour = M.salto.hora; dn.apply(); }
