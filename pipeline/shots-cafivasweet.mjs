@@ -86,6 +86,7 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { const g = window.__gye, o = window.__ella(), P = g.player; P.pos.x = o.x + 11; P.pos.z = o.z - 4; (o.va || (o.va = {})).saludo = 9; o.va.tarda = 0; });
   await page.evaluate(() => window.__espera("M.caf.g.get('sweet').m.userData.S.gr>0.95&&M.caf.g.get('sweet').m.userData.S.mv<0.1", 8000));
   await retrato('saluda', 0.25, 4.6, 1.35, 0.95, 26, 720, 960);
+  await page.evaluate(() => window.__espera("(()=>{const o=M.caf.g.get('sweet'),P=g.player.pos,d=Math.atan2(P.z-o.z,P.x-o.x)-o.heading;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<0.1})()", 4000)); // termina de voltear
   const mira = await page.evaluate(() => { const g = window.__gye, o = window.__ella(), P = g.player.pos, d = Math.atan2(P.z - o.z, P.x - o.x) - o.heading; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
   check(size, 'voltea a verte', mira < 0.25, mira.toFixed(2) + ' rad');
   // la cara de las dos, medida durante 8 segundos (la captura «idle» la dejaba viendo hasta 30° a un lado)
