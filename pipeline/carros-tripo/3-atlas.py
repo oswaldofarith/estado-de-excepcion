@@ -33,6 +33,8 @@ def retazos(T):
         k = lab[A] == lab[B]; g = unir(len(T), A[k], B[k]); chico = np.bincount(g, ar / 2, len(T))[g] < tope; v = np.zeros((len(T), 6))
         x = ~k & chico[A] & (~chico[B] | (g[B] < g[A])); np.add.at(v, (g[A[x]], lab[B[x]]), 1); x = ~k & chico[B] & (~chico[A] | (g[A] < g[B])); np.add.at(v, (g[B[x]], lab[A[x]]), 1)
         peor = np.full((len(T), 6), 9.); np.minimum.at(peor, g, d); v[peor < .10] = 0; n = v[g].argmax(1); lab = np.where(v[g].max(1) > 0, n, lab)
+    # la luneta, inclinada, va entera mirando hacia atrás: desde arriba la tapa el alerón y tomaría su pintura
+    C = P.mean(1); lab[(C[:, 0] < -1.80) & (np.abs(C[:, 2]) < .62) & (C[:, 1] > 1.29) & (C[:, 1] < 1.60) & (d[:, 1] > .10)] = 1
     capa = np.zeros(len(T), int)
     for _ in range(5):  # si un retazo se tapa a sí mismo, lo de más atrás se va aparte
         k = (lab[A] == lab[B]) & (capa[A] == capa[B]); g = unir(len(T), A[k], B[k]); R = 250.; mov = 0
@@ -119,7 +121,6 @@ for w, Q in PEND.items():
     yy, xx, p, atras = (np.concatenate([q[i] for q in Q]) for i in range(4)); arb = cKDTree(D[w] * W6, balanced_tree=False)
     c = D[w + 'c'][arb.query(p * W6, k=5, workers=-1, eps=.1)[1]]; c = np.median(c, 1)
     if w == 'body':
-            k = (p[:, 0] < -1.85) & (p[:, 3] < -.05) & (np.abs(p[:, 2]) < .52) & (p[:, 1] > 1.325) & (p[:, 1] < 1.55) & (c[:, 3] > .2); c[k] = [.008, .008, .009, 0, .3]  # nada de pintura dentro de la luneta ni en su limpiaparabrisas
             for (z0, z1, y1, y0), R_ in (((-.370, .362, 1.103, 1.043), (24, 44, 238)), ((-.606, -.522, .862, .826), (44, 57, 27))):
                 u, v = (p[:, 2] - z0) / (z1 - z0), (y1 - p[:, 1]) / (y1 - y0); o = .03 / (z1 - z0); k = atras & (u > -o) & (u < 1 + o) & (v > -.25) & (v < 1.25) & (p[:, 0] < -2.0)
                 if not k.any(): continue
