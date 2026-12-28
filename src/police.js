@@ -12,6 +12,7 @@ import { nearestEdge, randomEdgeAround } from './graph.js';
 import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
 import { dims } from './carbody.js';
 import { adminPrefs } from './adminprefs.js';
+import { Soldado3D } from './militares3d.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -50,37 +51,11 @@ function policeType(rnd = Math.random) {
 const KIND_TYPE = { mil: 'mil_poer', muni: 'muni_dmax' };
 const KIND_NAME = { pol: 'un patrullero', mil: 'una camioneta militar', muni: 'una camioneta de la seguridad municipal' };
 
-// soldados de pie en el balde, mirando hacia afuera: casco, pasamontañas negro, camuflaje y fusil
-const squadCache = new Map();
-function squadGeo(m) {
-  let g = squadCache.get(m.id);
-  if (!g) squadCache.set(m.id, (g = buildSquad(m)));
+// la escuadra de pie en el balde, mirando hacia afuera (militares3d.js)
+export function escuadra(m) {
+  const d = dims(m), g = new THREE.Group(), bc = (-d.X + d.xr) / 2, y = d.bedFloor + 0.02, z = Math.max(0.35, d.tw / 2 - 0.48);
+  for (const [x, s] of [[-0.45, 1], [0.4, 1], [-0.05, -1], [0.75, -1]]) g.add(new Soldado3D(bc + x, y, s * z, (s * Math.PI) / 2, { pose: 'balde' }));
   return g;
-}
-// la escuadra en el balde, como geometría nueva (vía a Daule la usa en las camionetas parqueadas, que se liberan con su sitio)
-export function buildSquad(m) {
-  const d = dims(m), b = new Builder();
-  const camo = ['#4f5a3a', '#5d6644', '#3f4930'], skin = '#8a5a3c';
-  const x0 = -d.X + 0.25, x1 = d.xr - 0.25, bc = (x0 + x1) / 2, y0 = d.bedFloor + 0.02;
-  const soldier = (x, z, s, k) => {
-    const shirt = camo[k % 3], pants = camo[(k + 1) % 3];
-    for (const o of [-0.1, 0.1]) {
-      b.addGeometry(PRIM.box, M(x + o, y0 + 0.43, z, 0.14, 0.78, 0.16), pants);
-      b.addGeometry(PRIM.box, M(x + o, y0 + 0.06, z + s * 0.03, 0.15, 0.12, 0.24), '#141414'); // botas
-    }
-    b.addGeometry(PRIM.box, M(x, y0 + 1.12, z, 0.42, 0.6, 0.26), shirt);
-    b.addGeometry(PRIM.box, M(x, y0 + 1.16, z, 0.44, 0.38, 0.3), '#2c3122'); // chaleco
-    b.addGeometry(PRIM.box, M(x - 0.27, y0 + 1.1, z, 0.1, 0.55, 0.12), shirt); // brazo
-    b.addGeometry(PRIM.box, M(x + 0.25, y0 + 1.2, z + s * 0.12, 0.1, 0.4, 0.12, 0, s * 0.6, 0), shirt); // brazo al fusil
-    b.addGeometry(PRIM.box, M(x, y0 + 1.57, z, 0.24, 0.28, 0.25), '#111111'); // pasamontañas
-    b.addGeometry(PRIM.box, M(x, y0 + 1.6, z + s * 0.126, 0.16, 0.04, 0.01), skin); // ojos
-    b.addGeometry(PRIM.box, M(x, y0 + 1.74, z, 0.3, 0.12, 0.32), '#3c4529'); // casco
-    b.addGeometry(PRIM.box, M(x + 0.05, y0 + 1.12, z + s * 0.22, 0.75, 0.07, 0.05, 0, 0, 0.55), '#1b1b1b'); // fusil
-  };
-  const zs = Math.max(0.35, d.tw / 2 - 0.48);
-  soldier(bc - 0.45, zs, 1, 0); soldier(bc + 0.4, zs, 1, 1);
-  soldier(bc - 0.05, -zs, -1, 2); soldier(bc + 0.75, -zs, -1, 0);
-  return b.build();
 }
 
 class PatrolCar extends Vehicle {
@@ -89,8 +64,7 @@ class PatrolCar extends Vehicle {
     this.kind = kind;
     const body = this.mesh.userData.body, d = dims(this.t.model);
     if (kind === 'mil') {
-      this.squad = new THREE.Mesh(squadGeo(this.t.model), matActor);
-      this.squad.castShadow = true;
+      this.squad = escuadra(this.t.model);
       body.add(this.squad);
     } else {
       // barra de luces sobre la base que trae la pintura: roja y azul la policía, ámbar la municipal
