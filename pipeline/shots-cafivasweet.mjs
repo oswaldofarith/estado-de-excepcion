@@ -97,17 +97,20 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { window.__sola(false); window.__gye.missions.caf.posaSweet = window.__posa; });
   await page.waitForTimeout(2500);
   await retrato('con-sus-amigas', 0.15, 6.5, 1.7, 0.95, 40, 1200, 800, -0.6);
-  // lo mismo de día, para verla con el sol
-  await page.evaluate(() => { const d = window.__gye.daynight; window.__h = d.hour; d.hour = 16.2; d.apply(); });
-  await page.waitForTimeout(1200);
-  await page.evaluate(() => { window.__sola(true); window.__gye.missions.caf.posaSweet = (o, dt) => o.m.userData.posa(dt, { act: null }); });
-  await page.waitForTimeout(1800);
-  await retrato('dia-frente', 0.35, 4.6, 1.2, 0.9, 25, 720, 960);
-  await retrato('dia-perfil', -Math.PI / 2, 4.6, 1.2, 0.9, 25, 720, 960);
-  await retrato('dia-espalda', Math.PI, 4.6, 1.2, 0.9, 25, 720, 960);
-  await retrato('dia-cara', 0.25, 1.7, 1.55, 1.5, 24, 900, 900);
-  await retrato('dia-lentejuelas', 0.3, 2.2, 1.2, 0.95, 26, 900, 900);
+  // lo mismo con el sol de la mañana dándole de frente, en la vereda y con la postura de la hoja
+  await page.evaluate(() => {
+    const g = window.__gye, d = g.daynight, C = g.missions.caf, o = window.__ella(); window.__h = d.hour; d.hour = 9; d.apply(); window.__sola(true);
+    C.posaSweet = (o) => { const x = o.x + 2.1, S = o.m.userData.S; S.t = 0; o.heading = 0; o.m.rotation.y = 0; o.m.position.set(x, Math.max(C.y(x, o.z), g.suelo.groundY(x, o.z)), o.z); o.m.userData.posa(0, { act: null }); };
+  });
+  await page.waitForTimeout(2500);
+  await retrato('dia-frente', 0, 4.6, 1.1, 0.92, 25, 720, 960);
+  await retrato('dia-34', 0.7, 4.6, 1.1, 0.92, 25, 720, 960);
+  await retrato('dia-perfil', Math.PI / 2, 4.6, 1.1, 0.92, 25, 720, 960);
+  await retrato('dia-espalda', Math.PI, 4.6, 1.1, 0.92, 25, 720, 960);
+  await retrato('dia-cara', 0, 1.7, 1.62, 1.6, 20, 900, 900);
+  await retrato('dia-cara-34', 0.6, 1.7, 1.62, 1.6, 20, 900, 900);
   await page.evaluate(() => { const d = window.__gye.daynight; d.hour = window.__h; d.apply(); window.__gye.missions.caf.posaSweet = window.__posa; });
+  await page.waitForTimeout(1500);
   // cuánto cuesta dibujarla: el mismo cuadro con y sin ella
   const costo = await page.evaluate(() => { const a = window.__retrato(0, 4.6, 1.2, 0.9, 25, 72, 96), o = window.__ella(); o.m.visible = false; const b = window.__retrato(0, 4.6, 1.2, 0.9, 25, 72, 96); o.m.visible = true; return { tris: a.tris - b.tris, calls: a.calls - b.calls }; });
   check(size, 'cuesta como una persona cercana', costo.tris > 5000 && costo.tris < 25000 && costo.calls <= 4, JSON.stringify(costo));
