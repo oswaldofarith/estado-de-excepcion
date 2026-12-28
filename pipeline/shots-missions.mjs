@@ -122,6 +122,7 @@ const shotLine = async (page, tel, file) => {
 };
 
 for (const size of ['pc', 'tel']) {
+  if (process.argv[3] && process.argv[3] !== size) continue;
   const tel = size === 'tel';
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
