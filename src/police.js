@@ -13,6 +13,7 @@ import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
 import { dims } from './carbody.js';
 import { adminPrefs } from './adminprefs.js';
 import { Soldado3D } from './militares3d.js';
+import { CordonUmo } from './cordonumo.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -180,8 +181,11 @@ export class Police {
     this.prevVehicle = null; this.aiSet = new Set();
     this.arrest = 0; this.busyMsg = 0;
     this.hud = null; this.sound = null; this.siren = null;
+    this.cordon = new CordonUmo(this); // la fila de la UMO que cierra la calle desde la alerta 4 (cordonumo.js)
     this.makeDom();
   }
+  // los policías a pie, por grupos: los de cada puesto y los del cordón de la UMO
+  get grupos() { return this.cordon.sitio ? [...this.posts, this.cordon] : this.posts; }
 
   async load() {
     try {
@@ -571,12 +575,14 @@ export class Police {
     // retenes: conos y vallas que se derriban, policías, pasarse el retén
     for (const p of this.posts) if (p.obj) this.updatePost(p, dt, player);
     beaconMat.color.setHSL(0.6, 1, 0.45 + 0.25 * Math.max(0, Math.sin(this.time * 5)));
+    this.cordon.update(dt, player);
     // ¿te ven?
     if (this.level > 0) {
       const R = this.sightRange();
       let seen = false;
       for (const c of this.cars) if (c.driver === 'police' && c.mode !== 'parked' && Math.hypot(c.pos.x - px, c.pos.z - pz) < R) { seen = true; break; }
       if (!seen) for (const p of this.posts) if (p.obj && Math.hypot(p.b.x - px, p.b.z - pz) < R * 0.6) { seen = true; break; }
+      if (!seen && this.cordon.sitio && Math.hypot(this.cordon.sitio.x - px, this.cordon.sitio.z - pz) < R * 0.6) seen = true;
       // en un túnel no te ven desde arriba
       if (this.elev && this.elev.inTunnel) seen = false;
       if (seen) { this.lastSeen.x = px; this.lastSeen.z = pz; this.hidden = 0; }
@@ -592,7 +598,7 @@ export class Police {
       // detención: quieto junto a un patrullero o a un policía
       let close = false;
       for (const c of this.cars) if (c.driver === 'police' && Math.hypot(c.pos.x - px, c.pos.z - pz) < (pv ? 10 : 8) && c.absSpeed < 6) { close = true; break; }
-      if (!close) for (const p of this.posts) if (p.officers) for (const o of p.officers) if (!o.down && Math.hypot(o.x - px, o.z - pz) < (pv ? 6 : 3.5)) { close = true; break; }
+      if (!close) for (const p of this.grupos) if (p.officers) for (const o of p.officers) if (!o.down && Math.hypot(o.x - px, o.z - pz) < (pv ? 6 : 3.5)) { close = true; break; }
       const still = pv ? pv.absSpeed < 1.2 : player.speed < 1.5;
       this.arrest = close && still ? this.arrest + dt : Math.max(0, this.arrest - dt * 2);
       if (this.arrest > (pv ? 2.5 : 1.5)) this.bust(player);

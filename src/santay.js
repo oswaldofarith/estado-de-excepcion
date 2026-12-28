@@ -10,6 +10,7 @@
 // casas de los barrios el relleno de build-chunks.mjs y las fábricas de la vía Durán–Tambo perimetral.js.
 // Los contornos y puntos vienen de pipeline/santay.mjs (data/places.json → santay). Como en north.js, cada lugar se
 // arma al acercarse y se libera al alejarse.
+import { Umo3D } from './umo3d.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
@@ -474,7 +475,7 @@ export class Santay {
   // ---------- la UMO de la Zona 8 ----------
   umo(f) {
     const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), h = this.h;
-    const OLIVE = '#2f3f2a', SAND = '#e3dcc8', BLUE = '#14315c';
+    const SAND = '#e3dcc8', BLUE = '#14315c';
     this.wallMesh(b, 'umo', SAND, '#7d7a6e');
     // concertina (alambre) sobre el muro
     const W = this._walls.umo;
@@ -502,8 +503,11 @@ export class Santay {
       obx(b, x, 0, z, 46, 0.05, 30, a, '#9a9a94');
       for (let u = -18; u <= 18; u += 6) { const [lx, lz] = f.F(u, 2); obx(b, lx, 0.06, lz, 0.15, 0.02, 24, a, '#f4f4f0'); }
       { const [qx, qz] = f.F(0, -12); flag(b, qx, 0, qz, 11, f.nx, f.nz); }
-      // pelotones en formación
-      for (let r = 0; r < 2; r++) for (let k = -3; k <= 3; k++) { const [px, pz] = f.F(k * 2.4, 6 + r * 2.4); figure(b, px, 0, pz, Math.atan2(f.nz, f.nx) + Math.PI, 1, OLIVE, '#7a5238'); }
+      // pelotones en formación, de cara a la bandera: la primera fila con el escudo en el piso (umo3d.js)
+      const mira = Math.atan2(-f.nz, -f.nx);
+      for (let r = 0; r < 2; r++) for (let k = -3; k <= 3; k++) { const [px, pz] = f.F(k * 2.4, 6 + r * 2.4); g.add(new Umo3D(px, 0.05, pz, mira, { pose: r ? 'firme' : 'descanso' })); }
+      // los que cuidan el portón, uno a cada lado y otro junto a la garita
+      for (const [u, v, pose] of [[-6.7, 1.3, 'guardia'], [6.7, 1.3, 'guardia'], [5.6, -3.2, 'firme']]) { const [px, pz] = f.F(u, f.D / 2 + v); g.add(new Umo3D(px, 0, pz, Math.atan2(f.nz, f.nx), { pose })); }
     }
     // los patrulleros parqueados: camionetas blancas y verdes con la barra de luces
     for (let k = 0; k < 6; k++) {

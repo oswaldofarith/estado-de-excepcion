@@ -25,6 +25,7 @@ import { CityMap } from './citymap.js';
 import { Ruta } from './ruta.js';
 import { Police } from './police.js';
 import { Militares3D } from './militares3d.js';
+import { Umos3D } from './umo3d.js';
 import { Fire } from './fire.js';
 import { Ambulances } from './ambulance.js';
 import { DayNight } from './daynight.js';
@@ -120,7 +121,7 @@ look.initBloom();
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
 const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo, militares;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo, militares, umos;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
@@ -175,6 +176,8 @@ async function boot() {
   traffic.camara = camera; traffic.p3d.alCrear = patchMaterial;
   // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
   militares = new Militares3D(scene, { lowSpec, sombras: !lowSpec }); militares.alCrear = patchMaterial;
+  // y los policías de la UMO: su cuartel de Durán y los cordones (umo3d.js, cordonumo.js)
+  umos = new Umos3D(scene, { lowSpec, sombras: !lowSpec }); umos.alCrear = patchMaterial;
   // los buses urbanos que entran, paran y salen de los andenes del Terminal Terrestre (terminalbuses.js)
   terminalBuses(traffic, Vehicle, { lowSpec });
   // carros parqueados de verdad en los parqueaderos y las entradas de las casas (parked.js)
@@ -1237,7 +1240,7 @@ function frame(now) {
   hud.update(dt, player);
   updateCamera(dt);
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
-  militares.emite(dt, camera); // con los carros y la cámara ya en su sitio
+  militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
   look.render(elevated.xray);
   if (elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
@@ -1386,4 +1389,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { CAR_TYPES, get militares() { return militares; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

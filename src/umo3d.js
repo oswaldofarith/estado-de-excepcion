@@ -110,7 +110,7 @@ function materialSombra(tex) {
 const _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
 export class Umos3D {
   // escena: donde se dibujan (los agentes pueden estar en cualquier grupo adentro)
-  constructor(escena, { lowSpec = false, sombras = false, cap = lowSpec ? 14 : 32, siempre = false } = {}) {
+  constructor(escena, { lowSpec = false, sombras = false, cap = lowSpec ? 20 : 32, siempre = false } = {}) {
     this.escena = escena; this.cap = cap; this.sombras = sombras; this.siempre = siempre; escena.userData.umos = this;
     this.cerca = lowSpec ? 9 : 16; this.maxCerca = lowSpec ? 4 : 10; this.alcance = lowSpec ? 130 : 220; // m
     this.puestos = new Map(); // agente → cuadro en que se lo vio por última vez
