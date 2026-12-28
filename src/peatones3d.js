@@ -238,7 +238,7 @@ export class Peatones3D {
     if (!par) return null;
     T.crowd.remove(h0);
     p.h = par.h; p.nino = par.nino; p.speed = 1.05 + Math.random() * 0.12; p.scare = 0;
-    this.ponNino(p, T.crowd, T.world);
+    this.carril(p, true); this.ponNino(p, T.crowd, T.world);
     return p;
   }
   formaPareja(crowd, lado = 1, rnd = Math.random) {
@@ -250,12 +250,19 @@ export class Peatones3D {
     A.nino = B; B.de = A; A.lado = lado; B.alQuitar = () => crowd.remove(n);
     return { h, nino: { h: n, lado, x: 0, z: 0, f: 1 } };
   }
+  // los dos ocupan más vereda: ella va más cerca del filo, y el niño por donde camina la demás gente
+  carril(p, mueve) {
+    if (!p.edge.drive) return;
+    const antes = p.side; p.side = (antes < 0 ? -1 : 1) * (p.edge.w / 2 + 0.85);
+    if (mueve) { const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z, l = Math.hypot(dx, dz) || 1, d = p.side - antes; p.pos.x -= (dz / l) * d; p.pos.z += (dx / l) * d; }
+  }
   // el niño, al lado de ella (T: traffic.js). Si a ese lado hay un muro o un poste, se arrima y va medio paso atrás
   ponNino(p, crowd, world) {
     const n = p.nino, k = gente.k / LOW, fx = Math.cos(p.heading), fz = Math.sin(p.heading), y = (x, z) => heightAt(x, z) + (world.pisoY ? world.pisoY(x, z) : 0);
     const en = (f) => { const s = SEP * k * f, at = SEP * k * (1 - f) * 0.9; n.x = p.pos.x - fz * n.lado * s - fx * at; n.z = p.pos.z + fx * n.lado * s - fz * at; };
     en(1);
-    const quiere = world.blocked && world.blocked(n.x, n.z) ? 0.62 : 1;
+    const cerca = 0.5 * k; // las columnas de los soportales salen medio metro de la pared
+    const quiere = world.blocked && (world.blocked(n.x, n.z) || world.blocked(n.x - fz * n.lado * cerca, n.z + fx * n.lado * cerca)) ? 0.62 : 1;
     n.f += Math.max(-0.06, Math.min(0.03, quiere - n.f)); if (n.f < 1) en(n.f);
     crowd.pose(n.h, n.x, y(n.x, n.z), n.z, p.heading, p.swing, p.bob);
   }

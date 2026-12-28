@@ -30,7 +30,7 @@ const inPage = () => {
     // a media cuadra, para que alcance a caminar derecho
     const p = l.find((q) => Math.hypot(q.to.x - q.pos.x, q.to.z - q.pos.z) > 14 && Math.hypot(q.from.x - q.pos.x, q.from.z - q.pos.z) > 8) || l[0];
     if (!p) return null;
-    if (id === 'mujer-curvilinea') { const par = S.formaPareja(T.crowd, p.side > 0 ? 1 : -1); if (!par) return null; T.crowd.remove(p.h); p.h = par.h; p.nino = par.nino; p.speed = 1.1; S.ponNino(p, T.crowd, T.world); }
+    if (id === 'mujer-curvilinea') { const par = S.formaPareja(T.crowd, p.side > 0 ? 1 : -1); if (!par) return null; T.crowd.remove(p.h); p.h = par.h; p.nino = par.nino; p.speed = 1.1; S.carril(p, true); S.ponNino(p, T.crowd, T.world); }
     else { const h = p.h; if (h.m3) { h.m3.quita(); h.m3 = null; } h.id3 = id; if (!S.viste(h, id)) return null; p.speed = 1.3; }
     p.scare = 0; return p;
   };

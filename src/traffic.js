@@ -326,7 +326,7 @@ export class Traffic {
     if (!h) return;
     const p = { from, to, edge: e, side, speed: Math.max(1.0, (1.1 + Math.random() * 0.6) * h.look.pace), h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 };
     if (dog && h.look.kind !== 'kid') { p.dog = nuevoPerro(); h.leash = true; p.speed = 0.95 + Math.random() * 0.3; }
-    else if (par) { p.nino = par.nino; p.speed = 1.05 + Math.random() * 0.12; this.p3d.ponNino(p, this.crowd, this.world); }
+    else if (par) { p.nino = par.nino; p.speed = 1.05 + Math.random() * 0.12; this.p3d.carril(p, true); this.p3d.ponNino(p, this.crowd, this.world); }
     else { this.crowd.dress(h, x, z); this.p3d.toca(p, this.peds); }
     this.peds.push(p);
   }
@@ -385,6 +385,7 @@ export class Traffic {
       p.from = p.to; p.to = nTo; p.edge = e;
       if (!e.drive) p.side = (Math.random() - 0.5) * Math.min(2, e.w * 0.5);
       else if (Math.abs(p.side) < 2) p.side = (Math.random() < 0.5 ? -1 : 1) * (e.w / 2 + 1.5);
+      if (p.nino) this.p3d.carril(p);
       // de la vereda de una calle a la entrada de un parque con reja (o al revés): el camino derecho cortaría la reja
       if (this.world.walkCut) {
         const ex = nTo.x - p.from.x, ez = nTo.z - p.from.z, el = Math.hypot(ex, ez) || 1;
