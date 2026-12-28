@@ -64,7 +64,9 @@ const D = {
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },
   'Haval H6': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', rails: 2, chrome: 1, hm: 1.05, rr: 1.3, sun: 2, hero: 'h6' },
-  'Hyundai Sonata': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', chrome: 1, rr: 1.7, fr: 1.2, hood: 'vee', sun: 1, hero: 'sonata' },
+  'Hyundai Sonata': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', chrome: 1, rr: 1.7, fr: 1.2, hood: 'vee', sun: 1, hero: 'sonata',
+    // medido en su modelo detallado, para que de lejos tenga la misma silueta: cabina larga y ruedas en su lugar
+    forma: { belt: 1.0, hoodFront: 0.86, noseTop: 0.78, deckY: 1.09, xf: 1.2, roofF: 0.42, roofR: -1.05, xr: -1.93, fxw: 1.464, rxw: -1.347, r: 0.334 } },
   'Hyundai Creta': { hl: 'bar', gr: 'cascade', tl: 'bar', wh: 'multi', clad: 1, rails: 2, rr: 0.6, hood: 'flat' },
   'Hyundai Grand i10': { hl: 'classic', gr: 'cascade', tl: 'L', wh: 'steel', hood: 'vee', hm: 1.08 },
   'Hyundai Tucson': { hl: 'split', gr: 'cascade', tl: 'split', wh: 'multi', clad: 1, rr: 0.8, rails: 2, sun: 2, hood: 'clam' },
@@ -132,7 +134,8 @@ export function dims(m) {
   const wb = pk ? L * 0.6 : L * (o.tiny ? 0.67 : 0.63);
   const fxw = X - (L - wb) * (pk ? 0.38 : 0.45), rxw = fxw - wb;
   const bedFloor = belt - 0.42;
-  return { X, W, H, L, r, cl, belt, hoodFront, noseTop, tw, xf, xr, deckY, ch, slopeF, slopeR, roofF, roofR, cw, tumble, fxw, rxw, bedFloor, pk, big, faceLo: cl + 0.16 };
+  const d = { X, W, H, L, r, cl, belt, hoodFront, noseTop, tw, xf, xr, deckY, ch, slopeF, slopeR, roofF, roofR, cw, tumble, fxw, rxw, bedFloor, pk, big, faceLo: cl + 0.16 };
+  return g.forma ? { ...d, ...g.forma } : d; // «forma»: medidas propias de un modelo
 }
 
 // ---------- ayudantes de malla con caras planas ----------
@@ -305,7 +308,7 @@ export function shapeOf(m) {
   };
   // ventanas laterales y pilares
   const dp = big || sil === 'u' || sil === 'h' ? 0.13 : 0.07;
-  const winR = xr + dp + (sil === 's' || sil === 'f' ? 0.08 : 0), winF = xf - 0.06;
+  const winR = xr + dp + (g.forma ? 0.32 : sil === 's' || sil === 'f' ? 0.08 : 0), winF = xf - 0.06;
   const bpx = pk ? (winR + winF) / 2 + 0.05 : winF - (winF - winR) * (sil === 'h' || o.tiny ? 0.5 : 0.46);
   const cpx = (sil === 'u' || sil === 'x') && m.L > 4.4 ? winR + 0.3 : null;
   const hwCab = (x, y) => cwAt(x) - ((y - belt) / (H - belt)) * tumble;
@@ -738,7 +741,7 @@ const HERO = {
       bx(b, rx + 0.004, top - 0.08, 0, 0.03, 0.014, tw * 0.48, shade(paint, 0.7)); // sombra bajo el borde de la tapa
       bx(b, -X + 0.07, cl + 0.1, 0, 0.17, 0.15, tw - 0.24, '#1f2023'); // parachoques negro abajo
       both((s) => bx(b, rx - 0.012, cl + 0.15, s * tw * 0.33, 0.02, 0.028, 0.2, '#8c1f1c')); // reflectores
-      endFlat(b, rx - 0.008, faceLo + 0.21, 0, 0.38, 0.12, PLATE, -1);
+      endFlat(b, rx - 0.008, deckY - 0.29, 0, 0.38, 0.12, PLATE, -1); // la placa va en la tapa
     },
     body(b, m, d, S, paint, pillar) {
       const { X, tw, deckY, cl, fxw, rxw, r } = d;

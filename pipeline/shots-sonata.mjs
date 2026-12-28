@@ -149,7 +149,7 @@ const VIEWS = [[6.2, 4.2, 1.8, 0.8, 30], [0, 9.0, 1.3, 0.85, 30], [-6.4, 4.2, 1.
 const DOORS = [[6.4, 4.6, 2.2, 0.85, 32], [3.4, -5.2, 1.7, 0.85, 36], [-1.2, -3.6, 1.5, 0.9, 52], [0.2, -10, 1.6, 0.9, 32]];
 const CRASH = [[6.2, 4.2, 1.8, 0.8, 30], [-6.4, 4.2, 1.9, 0.85, 30], [-6.4, -4.2, 1.9, 0.85, 30]];
 // las vistas de sus hojas: las ortogonales se toman de muy lejos con campo cerrado, para que casi no haya perspectiva
-const HOJAS = { frente: [60, 0, 0.88, 0.88, 2.0], atras: [-60, 0, 0.88, 0.88, 2.0], izquierda: [0, -60, 0.88, 0.88, 3.15], derecha: [0, 60, 0.88, 0.88, 3.15], arriba: [0, 0.02, 61, 0.8, 3.15], frente34: [8.2, -5.6, 2.3, 0.82, 21], atras34: [-8.2, -5.6, 2.3, 0.82, 21] };
+const HOJAS = { frente: [60, 0, 0.88, 0.88, 2.0], atras: [-60, 0, 0.88, 0.88, 2.0], izquierda: [0, -60, 0.88, 0.88, 3.15], derecha: [0, 60, 0.88, 0.88, 3.15], arriba: [0, -0.02, 61, 0.8, 3.15], frente34: [7.6, -6.2, 1.9, 0.72, 17], atras34: [-7.9, 5.8, 1.9, 0.72, 17] };
 const GRIS = '#b9bec3', ID = 'm_hyundai_sonata';
 
 for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noche', 20.5]]) {

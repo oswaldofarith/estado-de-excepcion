@@ -244,7 +244,8 @@ elif WHO == 'sonata':
     paint = used & ~wh & ~glass & ~red & ~faro & ~niebla & ~atraslampa & ~marco & ~emblema & ~lente & ~(lado & ~espejo)
     mask = np.where(letras, 1., paint * np.maximum(ss(metal, 110, 175), ss(lum, 105, 135)) * ss(lum, 60, 95) * (1 - ss(lum, 222, 238)))
     ref = oscuro
-    shade = np.clip(lum / ref, .3, 1.3); shade = np.where(shade > 1, 1 + (shade - 1) * .5, shade)
+    # las sombras de la imagen, a la mitad: el juego pone las suyas, y con las dos la plata salía oscura abajo
+    shade = np.clip(lum / ref, .3, 1.3); shade = np.where(shade > 1, 1.06 + (shade - 1) * .3, 1.06 * np.where(shade > .6, shade ** .55, shade * .755 / .6))
     # vidrios polarizados: se quedan con el interior dibujado de sus imágenes, más oscuro
     gl = np.minimum(lum, 170) * .44 + 5; g3 = np.stack([gl * .94, gl, gl * 1.02], -1)
     out = np.where(glass[..., None], g3, col)
