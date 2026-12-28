@@ -1,0 +1,12 @@
+ok   pc-dia: modelo, textura, ruedas y puertas en su lugar y con su tamaño {"ok":true,"tris":21367,"ruedas":4,"puertas":["1","-1"],"tex":1024,"L":4.47,"W":1.88,"H":1.73,"t":[4.47,1.83,1.65],"ev":true,"nombre":"Great Wall Ora 5"}
+ok   pc-dia: a 50 m usa el liviano y de cerca vuelve el suyo {"lejos":[1,false,0,1750],"cerca":true,"map":true}
+ok   pc-dia: abre las dos puertas de adelante {"1":1,"-1":1}
+ok   pc-dia: y las cierra {"1":0,"-1":0}
+ok   pc-dia: se abolla, se le rompe un faro, se quema y al arreglarlo queda como nuevo {"dent":true,"faros":1,"m0":true,"m1":false,"m2":true,"dent2":false,"lv":0}
+ok   pc-dia: de color #a51f24 
+ok   pc-dia: de color #1f3a68 
+ok   pc-dia: de color #16181b 
+ok   pc-dia: de color #f3f3f0 
+ok   pc-dia: está entre los carros del juego {"tipos":14,"ora":1,"existe":true}
+ok   pc-dia: peso en pantalla {"con":{"fps":0.8,"triangulos":630883,"dibujos":151},"sin":{"fps":1.5,"triangulos":592599,"dibujos":138}}
+ok   pc-dia: sin errores en la consola 
