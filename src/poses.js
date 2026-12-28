@@ -220,8 +220,8 @@ function agacha(q, g, M, w) {
   pie(q, M, i, _P0, _R0); pie(q, M, o, _P1, _R1);
   const y0 = Math.min(_P0[1], _P1[1]);
   if (M.dobla) {
-    const baja = ss(0, 1, w), dy = 0.20 * K * baja, dx = -0.23 * K * baja;
-    eje(_a, 0, 0, 1, -0.62 * baja); mul(q, 0, _a, 0, q, 0); tuerce(q, B.spine, [0.52, 0, 0], s, baja); tuerce(q, B.chest, [0.40, 0, 0], s, baja);
+    const baja = ss(0, 1, w), dy = 0.27 * K * baja, dx = -0.25 * K * baja;
+    eje(_a, 0, 0, 1, -0.62 * baja); mul(q, 0, _a, 0, q, 0); tuerce(q, B.spine, [0.56, 0, 0], s, baja); tuerce(q, B.chest, [0.46, 0, 0], s, baja);
     _P0[0] += 0.10 * baja; _P0[1] += 0.05 * Math.sin(PI * baja);
     for (const [P, R, k] of [[_P0, _R0, i], [_P1, _R1, o]]) { P[0] -= dx; P[1] += dy; eje(_a, 0, 0, 1, 0); pierna(q, M, k, P, R, 0.06, 1); }
     g.dx = dx; g.dy = -dy; return;
@@ -251,8 +251,8 @@ const MANO = {
     const S = M.J[B.armR], y = S[1] - 0.86 * M.la, res = 0.004 * Math.sin(t * 1.6), Cx = M.J[B.chest], r = M.grueso;
     const X = Math.max(frente(M, y, 0), frente(M, y, 0.08), frente(M, y, -0.08), frente(M, y + 0.03, 0));
     o.marco = B.chest; o.muneca = true;
-    if (principal && !una) { pon(o.P, X + r * 2.7 + 0.008 + res - Cx[0], y + 0.03 - Cx[1], -s * 0.075); pon(o.f, -0.55, 0.20, -s * 0.82); pon(o.n, -0.9, -0.1, s * 0.42); pon(o.codo, 0.25, -1, s * 0.75); o.a = o.b = F.curva; }
-    else { pon(o.P, X + r * 1.05 + 0.008 + res - Cx[0], y - 0.012 - Cx[1], -s * 0.055); pon(o.f, una ? -0.15 : -0.36, 0.08, -s * 0.93); pon(o.n, -0.93, 0, s * 0.36); pon(o.codo, 0.12, -1, s * 0.8); o.a = o.b = una ? F.curva : F.plana; }
+    if (principal && !una) { pon(o.P, X + r * 2.0 + 0.008 + res - Cx[0], y + 0.035 - Cx[1], -s * 0.105); pon(o.f, -0.72, 0.22, -s * 0.66); pon(o.n, -0.9, -0.1, s * 0.42); pon(o.codo, 0.25, -1, s * 0.75); o.a = o.b = F.curva; }
+    else { pon(o.P, X + r * 0.8 + 0.004 + res - Cx[0], y - 0.016 - Cx[1], -s * 0.075); pon(o.f, una ? -0.15 : -0.36, 0.08, -s * 0.93); pon(o.n, -0.93, 0, s * 0.36); pon(o.codo, 0.12, -1, s * 0.8); o.a = o.b = una ? F.curva : F.plana; }
     pon(o.via, 0.14, 0, s * 0.05);
   },
   taxi(o, t, s, M, g) {
@@ -293,7 +293,7 @@ const MANO = {
   },
   beso(o, t, s, M) {
     const f = beso(t), S = M.J[B.armR], Cx = M.J[B.chest], C = M.J[B.head], u = f.ida; o.marco = B.chest;
-    const bx = C[0] + M.nariz[0] - 0.018 - Cx[0], by = C[1] + M.nariz[1] - 0.030 - Cx[1], fx = S[0] - Cx[0] + 0.50, fy = S[1] - Cx[1] - 0.02, arco = 0.05 * Math.sin(PI * u);
+    const bx = C[0] + M.nariz[0] - 0.018 - Cx[0], by = C[1] + M.nariz[1] - 0.040 - Cx[1], fx = S[0] - Cx[0] + 0.50, fy = S[1] - Cx[1] - 0.02, arco = 0.05 * Math.sin(PI * u);
     pon(o.P, mez(bx, fx, u), mez(by, fy, u) + arco, s * mez(0.010, S[2] - 0.03, u)); pon(o.f, mez(-0.42, 0.86, u), mez(0.80, 0.34, u) + 0.3 * Math.sin(PI * u), s * mez(-0.42, 0.10, u)); pon(o.n, mez(-0.80, -0.10, u), mez(-0.45, 0.95, u), s * mez(-0.1, -0.12, u));
     o.c = mez(0.86, 0.5, u); pon(o.codo, 0.1, -1, s * 0.6); o.a = F.curva; o.b = F.plana; o.m = ss(0.1, 0.8, u); pon(o.via, 0.15, 0, s * 0.03);
   },
