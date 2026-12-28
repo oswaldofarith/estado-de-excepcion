@@ -1,0 +1,18 @@
+name: Vida urbana, rama contra main (prueba)
+# La prueba de la vida urbana tiene azar: varias vueltas en la rama y en main para saber si algo cambió de verdad
+on: { push: { branches: [mototaxi-vida] } }
+permissions: { contents: read }
+jobs:
+  vida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { de: [mototaxi, main], v: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.de }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          seq 4 | xargs -P4 -I{} sh -c 'timeout 900 node pipeline/smoke-life.mjs > /tmp/v{}.txt 2>&1; echo $? > /tmp/v{}.sale'
+          for i in 1 2 3 4; do echo "VIDA ${{ matrix.de }} sale $(cat /tmp/v$i.sale)"; grep -a "^MAL" /tmp/v$i.txt | cut -c1-300; done
