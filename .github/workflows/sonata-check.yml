@@ -5,7 +5,7 @@ name: Hyundai Sonata (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [sonata-3d]
+    branches: [sonata-3d, sonata-union]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:

@@ -264,6 +264,22 @@ for (const size of ['pc', 'tel']) {
     check(`${size}: ${n} de lejos pisa la calle`, r.media.peor < 0.05 && r.lejos.peor < 0.05, JSON.stringify([r.media, r.lejos]));
     check(`${size}: ${n}, la sombra a ras de la calle`, r.quieto.sombra > 0.01 && r.quieto.sombra < 0.045, String(r.quieto.sombra));
   }
+  // el recolector y la mototaxi, que tenían su propio arreglo de altura: que no se sume a este
+  for (const id of ['basura', 'mototaxi']) {
+    const r = await page.evaluate(async ([id, V]) => {
+      const g = window.__gye, H = window.__H, v = H.place(id, null, 13), o = {}, near = (n) => !!v.mesh.userData.body.userData.wheels && n;
+      for (let i = 0; i < 600 && !(near(1) && v.apoyo.en); i++) await H.sleep(150);
+      v.sync(); o.ruedas = (v.mesh.userData.body.userData.wheels || []).length; o.quieto = H.hunde(v);
+      o.foto = H.sheet(v, V, 3, 900, 560, false);
+      const c = Math.cos(v.heading), s = Math.sin(v.heading);
+      v.driver = 'ai'; o.peor = 0; o.medio = 0;
+      for (let i = 0; i < 120; i++) { v.pos.x -= c * 0.1; v.pos.z -= s * 0.1; v.sync(); if (i % 10 === 9) { const h = H.hunde(v); o.medio += h.peor / 12; if (h.peor > o.peor) { o.peor = h.peor; o.donde = [i, ...h.esquinas, +v.apoyo.y.toFixed(3)]; } } }
+      g.traffic.removeVehicle(v);
+      return o;
+    }, [id, LLANTAS]);
+    save(`llantas-${size}-${id}.jpg`, r.foto); delete r.foto;
+    check(`${size}: ${id} pisa la calle, quieto y andando, con un solo arreglo`, r.ruedas > 0 && r.quieto.peor < 0.05 && r.medio < 0.05 && r.peor < 0.09, JSON.stringify(r));
+  }
   // los que ya andan y están parqueados por ahí, de cualquier tipo
   const todos = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, p = g.player.pos, l = [];
