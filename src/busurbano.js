@@ -44,14 +44,15 @@ function piel(q) {
   g.userData.uv = (x, y) => [q.u[0] + q.u[1] * x, q.v[0] + q.v[1] * y]; // y de qué parte del dibujo sale cada punto
   return g;
 }
-// la pintura de los carros con textura, más las letras del letrero, que alumbran solas (el azul de la máscara)
+// la pintura de los carros con textura, más las letras del letrero, que alumbran solas (el azul de la máscara,
+// que junta las de los dos dibujos: solo se enciende lo que en este dibujo es naranja)
 function pintura(tex, brillo) {
   const m = texturedCarMat(tex, brillo), antes = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
     antes(sh);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += texture2D(map, vMapUv).rgb * texture2D(uMask, vMapUv).b;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nvec3 letra = texture2D(map, vMapUv).rgb;\ntotalEmissiveRadiance += letra * texture2D(uMask, vMapUv).b * smoothstep(0.08, 0.3, letra.r - letra.g);');
   };
-  m.customProgramCacheKey = () => 'gye-bus-urbano-1';
+  m.customProgramCacheKey = () => 'gye-bus-urbano-2';
   return m;
 }
 // lo que hace falta para vestir un bus con ese dibujo; null mientras se baja (o si no se pudo bajar)

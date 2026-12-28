@@ -172,7 +172,8 @@ if __name__=='__main__':
     ims={v:atlas(v) for v in ('t4','calle')};led=np.zeros((A,A))
     for v,im in ims.items():
         Image.fromarray(im.round().astype(np.uint8)).save(f'{OUT}/{v}.png');Image.fromarray(im.round().astype(np.uint8)).save(f'{OUT}/bus_urbano-{v}.webp',quality=86,method=6)
-        x0,y0,a,b=REG['frente'];y1,y2,x1,x2=int(y0+(H0-3.12)*b),int(y0+(H0-2.45)*b),int(x0+.55*a),int(x0+2.48*a);c=im[y1:y2,x1:x2];led[y1:y2,x1:x2]=np.maximum(led[y1:y2,x1:x2],((c[...,0]-c[...,2]-40)/80).clip(0,1))
+        x0,y0,a,b=REG['frente'];y1,y2,x1,x2=int(y0+(H0-3.12)*b),int(y0+(H0-2.45)*b),int(x0+.55*a),int(x0+2.48*a);c=im[y1:y2,x1:x2];led[y1:y2,x1:x2]=np.maximum(led[y1:y2,x1:x2],((c[...,0]-c[...,1]-20)/40).clip(0,1))
     im=ims['calle'];l=im.mean(-1);sat=np.ptp(im,axis=-1);b=np.where(l<53,.35,np.where((l<148)&(sat<33),.95,.7));b[REG['arriba'][1]:]=.45;b[EY+200:,EX:]=.12
+    b[np.asarray(Image.fromarray((led*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)))>20]=.95  # la máscara es una para los dos dibujos: que no se marquen las letras de uno en el otro
     red=lambda q,s:np.asarray(Image.fromarray((q*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s)).resize((1024,1024)));m=np.zeros((1024,1024,3),np.uint8);m[...,1]=red(b,3);m[...,2]=red(led,1)
     print('letrero',led.mean());Image.fromarray(m).save(f'{OUT}/bus_urbano-m.webp',quality=88,method=6)
