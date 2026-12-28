@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cafivadiva-check-${{ github.ref_name }}
+  group: cafivadiva-check-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:

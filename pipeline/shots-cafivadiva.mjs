@@ -23,7 +23,7 @@ const inPage = () => {
     cam.clearViewOffset(); cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / (c.width / c.height))) * 180) / Math.PI; cam.near = 0.1; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
     cam.position.set(P.x + Math.cos(a) * dist * K, P.y + alto * K, P.z + Math.sin(a) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(P.x + px, P.y + mira * K, P.z); cam.updateMatrixWorld(true);
     // sola: sin la gente ni Baby por delante
-    const b = g.missions.caf.g.get('baby'), quita = sola ? [g.traffic.crowd.body, b && b.m].filter((q) => q && q.visible) : [];
+    const b = g.missions.caf.g.get('baby'), quita = sola ? [...g.scene.children.filter((q) => q.isInstancedMesh && (q === g.traffic.crowd.body || q.material === g.traffic.crowd.accMat)), b && b.m].filter((q) => q && q.visible) : [];
     quita.forEach((q) => { q.visible = false; });
     R.render(g.scene, cam);
     quita.forEach((q) => { q.visible = true; });
@@ -110,8 +110,8 @@ for (const size of ['pc', 'tel']) {
   const alt = await page.evaluate(() => { const o = window.__diva(), q = o.m.userData, b = q.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * o.m.scale.y).toFixed(2), piso: +(o.m.position.y - window.__gye.missions.caf.y(o.x, o.z)).toFixed(3) }; });
   check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como la ve quien juega
-  const mano = (dx, dz) => page.evaluate(([dx, dz]) => { const g = window.__gye, o = window.__diva(), P = g.player; P.pos.x = o.x + dx; P.pos.z = o.z + dz; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); if (o.va) { o.va.saludo = 60; o.va.tarda = 0; } }, [dx, dz]);
-  await mano(4.2, 3.4);
+  const mano = (dx, dz, giro) => page.evaluate(([dx, dz, giro]) => { const g = window.__gye, o = window.__diva(), P = g.player; P.pos.x = o.x + dx; P.pos.z = o.z + dz; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x) + giro; g.setView(true); if (o.va) { o.va.saludo = 60; o.va.tarda = 0; } }, [dx, dz, giro]);
+  await mano(4.6, 1.2, 0.32);
   check(size, 'baja la cámara detrás del hombro', await waitFor(page, () => window.__gye.lowView > 0.99, 90000));
   await page.evaluate(() => window.__rapido(false));
   await page.waitForTimeout(4000);
@@ -137,6 +137,22 @@ for (const size of ['pc', 'tel']) {
   check(size, 'panel: aparece Cafiva Diva', await waitFor(p2, () => { const A = window.__gye.admin; let k = 0; A.holder.traverse((o) => { if (o.isSkinnedMesh) k++; }); return A.cur && A.cur.id === 'diva' && k === 1; }, 20000));
   await p2.waitForTimeout(2500);
   await shot(p2, `${size}-panel`);
+  // de pie, en las mismas vistas de la hoja (con la luz del visor), y la cara
+  const hoja = await p2.evaluate(() => {
+    const A = window.__gye.admin, R = A.renderer, c = R.domElement; let m = null; A.holder.traverse((o) => { if (o.isSkinnedMesh) m = o; });
+    let g = m; while (!g.userData.posa) g = g.parent;
+    A.anim = () => {}; A.holder.rotation.y = 0; for (let i = 0; i < 60; i++) g.userData.posa(1 / 30, { act: null, v: 0 });
+    const K = g.scale.x, out = {};
+    for (const [n, a, d, y, at, f, w, h] of [['frente', 0, 9, 1.0, 0.94, 13.2, 700, 1250], ['tres', -0.6, 9, 1.0, 0.94, 13.2, 700, 1250], ['lado', Math.PI / 2, 9, 1.0, 0.94, 13.2, 700, 1250], ['atras', Math.PI, 9, 1.0, 0.94, 13.2, 700, 1250], ['cara', 0, 4, 1.62, 1.6, 7.6, 1000, 1000], ['cara-tres', -0.6, 4, 1.62, 1.6, 7.6, 1000, 1000]]) {
+      const cam = A.camera.clone(); cam.clearViewOffset(); cam.aspect = c.width / c.height; cam.fov = (2 * Math.atan(Math.tan((f * Math.PI) / 360) * Math.max(1, w / h / cam.aspect)) * 180) / Math.PI; cam.updateProjectionMatrix();
+      cam.position.set(Math.cos(a) * d * K, y * K, Math.sin(a) * d * K); cam.lookAt(0, at * K, 0); cam.updateMatrixWorld(true);
+      R.render(A.scene, cam);
+      const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
+      q.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h); out[n] = { u: q.toDataURL('image/jpeg', 0.94) };
+    }
+    return out;
+  }).catch((e) => { check(size, 'panel: vistas de la hoja', false, String(e).split('\n')[0]); return {}; });
+  for (const n in hoja) guarda(`${size}-hoja-${n}`, hoja[n]);
   check(size, 'panel: sin errores', er2.length === 0, er2.slice(0, 2).join(' | '));
   await ctx.close();
 }
