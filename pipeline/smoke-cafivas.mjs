@@ -23,7 +23,7 @@ function world(seed = 1, cual = 'pelado') {
     fight.update(DT);
     if (player.fFace != null) player.heading = player.fFace;
     if ((player.fLock ?? 1) <= 0) player.speed = 0;
-    player.pos.x += (Math.cos(player.heading) * player.speed + (player.fVx || 0)) * DT; player.pos.z += (Math.sin(player.heading) * player.speed + (player.fVz || 0)) * DT;
+    player.pos.x += ((player.fMove && player.fMove.x) + (player.fMove && !player.speed ? 0 : Math.cos(player.heading) * player.speed) + (player.fVx || 0)) * DT; player.pos.z += ((player.fMove && player.fMove.z) + (player.fMove && !player.speed ? 0 : Math.sin(player.heading) * player.speed) + (player.fVz || 0)) * DT;
     for (const q of [player.pos, p.pos]) { const d = Math.hypot(q.x - 1.9, q.z); if (d > 4) { q.x = 1.9 + ((q.x - 1.9) / d) * 4; q.z = (q.z / d) * 4; } }
     lay.update(DT); fight.beginPeds(); if (p.fi) fight.ped(p, DT);
   };
@@ -37,6 +37,9 @@ function world(seed = 1, cual = 'pelado') {
 const JUGADOR = {
   aporrea: { cada: 0.23 },
   normal: { cada: 0.34, reac: [0.2, 0.25], ve: 0.75, baja: 0.35, sabe: 0.4 },
+  // esquiva: no se cubre; cuando ve venir el golpe se hace a un lado y responde con el gancho. salta: solo esquiva y vuela, sin mirar
+  esquiva: { cada: 0.34, reac: [0.2, 0.25], ve: 0.75, sabe: 0.4, lado: true },
+  salta: { cada: 0.34, siempre: true },
   atento: { cada: 0.3, reac: [0.15, 0.15], ve: 0.92, baja: 0.25, sabe: 0.85 },
 };
 // una pelea completa; devuelve quién ganó y cuánto duró
@@ -50,9 +53,10 @@ function pelea(tipo, cual, seed, vida = VIDA, max = 180) {
       if (fi.move && !antes && rnd() < J.ve) ver = J.reac[0] + rnd() * J.reac[1]; // empezó un ataque
       antes = fi.move;
       if (ver >= 0 && (ver -= DT) < 0) guard = 0.3;
-      if (guard > 0) { guard = fi.move ? J.baja : guard - DT; }
+      if (J.lado) { if (guard > 0) { guard = 0; w.input.dash = { x: 0, y: rnd() < 0.5 ? 1 : -1 }; golpe = 0.05 + rnd() * 0.15; } } else if (guard > 0) { guard = fi.move ? J.baja : guard - DT; }
       w.input.guard = guard > 0;
     }
+    if (J.siempre && rnd() < DT / 0.8) { const q = rnd(); w.input.dash = q < 0.3 ? { x: 0, y: 1 } : q < 0.6 ? { x: 0, y: -1 } : q < 0.75 ? { x: -1, y: 0 } : { x: 1, y: 0 }; golpe = 0.1; }
     golpe -= DT;
     if (golpe <= 0 && !w.input.guard && d < 2.5) { golpe = J.cada * (0.85 + rnd() * 0.3); if (!(J.sabe && fi.cubre > 0 && rnd() < J.sabe)) w.input[rnd() < 0.7 ? 'punchPressed' : 'kickPressed'] = true; }
     w.step();

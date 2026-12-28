@@ -13,9 +13,20 @@ export const input = {
   viewPressed: false, // V (o el botón «Vista»): cámara de arriba o baja detrás del hombro
   lookDX: 0, lookDY: 0, // arrastre en la pantalla (pixeles) para girar la cámara baja
   punchPressed: false, kickPressed: false, // U o Z: puñete; I o X: patada (fight.js los encadena en combos)
+  // dos toques seguidos hacia el mismo lado (flechas, WASD o joystick) o un tirón con el botón derecho del ratón:
+  // { x derecha, y arriba } en la pantalla. fight.js lo vuelve evasión; sin un oponente delante no hace nada
+  dash: null,
+  foco: false, // lo pone fight.js: hay un oponente enfocado (el botón derecho del ratón solo mueve en ese caso)
   guard: false, // Y apretada (o el botón «Cubrir»): cubrirse de los golpes
 };
 const keys = new Set();
+const LADO = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+const DOBLE = 280, DOBLE_STICK = 420; // ms entre un toque y el otro
+let toque = { x: 0, y: 0, t: -1e9 };
+// anota un toque hacia (x, y); si es el segundo seguido hacia el mismo lado, es una evasión
+function toca(x, y, ms, t) {
+  if (t - toque.t < ms && x * toque.x + y * toque.y > 0.75) { input.dash = { x, y }; toque.t = -1e9; } else toque = { x, y, t };
+}
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 input.touchMode = isTouch;
 
@@ -27,6 +38,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); return; }
   keys.add(e.code);
   if (!gameKeys() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (LADO[e.code]) toca(LADO[e.code][0], LADO[e.code][1], DOBLE, e.timeStamp);
   if (e.code === 'KeyE' || e.code === 'KeyF' || e.code === 'Enter' || e.code === 'NumpadEnter') input.enterPressed = true;
   if (e.code === 'Space') input.spacePressed = true;
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.runToggle = !input.runToggle;
@@ -44,9 +56,12 @@ addEventListener('keydown', (e) => {
   input.touchMode = false;
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
+addEventListener('blur', () => { keys.clear(); raton.on = false; });
 
 let stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+// el botón derecho del ratón, apretado y arrastrando, es un joystick (solo peleando)
+const raton = { on: false, ox: 0, oy: 0, x: 0, y: 0, t: 0 };
+let empujado = false; // el joystick ya pasó del medio (para contar un toque, tiene que volver y salir otra vez)
 let bHeld = false, hornHeld = false, guardHeld = false;
 export function initTouch() {
   const zone = document.getElementById('stick-zone');
@@ -59,6 +74,7 @@ export function initTouch() {
     if (stick.id !== null) return;
     zone.setPointerCapture(e.pointerId);
     const r = rect();
+    empujado = false;
     stick = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 };
     place(e.clientX - r.left, e.clientY - r.top);
     input.touchMode = true;
@@ -70,6 +86,8 @@ export function initTouch() {
     const d = Math.hypot(dx, dy);
     if (d > R) { dx = (dx / d) * R; dy = (dy / d) * R; }
     stick.x = dx / R; stick.y = -dy / R;
+    const m = Math.hypot(stick.x, stick.y);
+    if (!empujado && m > 0.6) { empujado = true; toca(stick.x / m, stick.y / m, DOBLE_STICK, e.timeStamp); } else if (empujado && m < 0.35) empujado = false;
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
   });
   const end = (e) => {
@@ -107,7 +125,7 @@ export function pollInput() {
   const up = k('KeyW') || k('ArrowUp'), down = k('KeyS') || k('ArrowDown');
   const left = k('KeyA') || k('ArrowLeft'), right = k('KeyD') || k('ArrowRight');
   let mx = (right ? 1 : 0) - (left ? 1 : 0), my = (up ? 1 : 0) - (down ? 1 : 0);
-  if (stick.id !== null) { mx = stick.x; my = stick.y; }
+  if (stick.id !== null) { mx = stick.x; my = stick.y; } else if (raton.on && input.foco && !mx && !my) { mx = raton.x; my = raton.y; }
   const m = Math.hypot(mx, my);
   if (m > 1) { mx /= m; my /= m; }
   input.moveX = mx; input.moveY = my;
@@ -150,6 +168,21 @@ export function initLook(canvas) {
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
   canvas.style.touchAction = 'none';
+  // peleando, el botón derecho: apretado y arrastrando mueve al personaje; un tirón corto es la evasión hacia ese lado
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('mousedown', (e) => { if (e.button === 2) Object.assign(raton, { on: true, ox: e.clientX, oy: e.clientY, x: 0, y: 0, t: e.timeStamp }); });
+  addEventListener('mousemove', (e) => {
+    if (!raton.on) return;
+    if (!(e.buttons & 2)) { raton.on = false; return; }
+    const dx = e.clientX - raton.ox, dy = e.clientY - raton.oy, m = Math.max(70, Math.hypot(dx, dy));
+    raton.x = dx / m; raton.y = -dy / m;
+  });
+  addEventListener('mouseup', (e) => {
+    if (e.button !== 2 || !raton.on) return;
+    raton.on = false;
+    const dx = e.clientX - raton.ox, dy = e.clientY - raton.oy, m = Math.hypot(dx, dy);
+    if (m > 24 && e.timeStamp - raton.t < 260) input.dash = { x: dx / m, y: -dy / m };
+  });
 }
 export { isTouch };
 
@@ -158,6 +191,6 @@ export function consumeTime() { const v = input.timePressed; input.timePressed =
 // al volver del mapa: se olvidan las teclas de una sola vez que se apretaron con el juego en pausa
 export function clearPresses() {
   input.enterPressed = input.camPressed = input.timePressed = input.spacePressed = input.soundPressed = input.keysPressed = input.viewPressed = false;
-  input.punchPressed = input.kickPressed = false;
+  input.punchPressed = input.kickPressed = false; input.dash = null;
   input.radioDir = 0; input.lookDX = input.lookDY = 0;
 }

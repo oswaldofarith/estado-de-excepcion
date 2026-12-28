@@ -17,28 +17,46 @@
 //   · Duelo (duel, lo usa la misión «Las Cafivas»): uno contra uno con barras de energía. Cada golpe quita 1 a quien
 //     lo recibe, nadie se recupera solo, el rival se cubre un momento después de cada golpe que recibe, responde, a veces
 //     encadena dos o tres golpes, y se queda en el piso al caer. Nadie más se mete, no es delito y nadie sale corriendo.
+//   · El foco: con un oponente delante, el jugador siempre lo mira. Caminar pasa a ser moverse a los lados, atrás o hacia
+//     él sin dejar de mirarlo. Oponente es el rival del duelo, quien le devuelve los golpes en la calle o a quien le acaba
+//     de pegar. Se suelta cuando cae, huye o el jugador se va de verdad (corre o camina un rato en sentido contrario).
+//   · Dos toques seguidos con el foco puesto (input.dash):
+//       a un lado   evasión: el golpe que venía pasa de largo          + puñete  gancho lateral con la mano de ese lado
+//       atrás       salto que lo saca del alcance de los puños
+//       adelante    se le acerca de golpe                              + puñete o patada  puñete o patada voladora
 //   · A quién se le pega: la gente que camina por la calle (no a los niños), los conductores que se bajaron
 //     de su carro y los policías de los retenes. Con la policía cerca es delito; a un policía, siempre.
-import { FIGHT, comboMove, FightLayer } from './fightanim.js';
+import { FIGHT, PASO, comboMove, FightLayer } from './fightanim.js';
 
 const TAU = Math.PI * 2;
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; };
 export const HP = 3, PLAYER_HP = 5;
-const NAMES = { punchR: 'derecha', punchL: 'izquierda', hookR: 'gancho', kickLow: 'patada baja', kickFront: 'patada de frente', kickHigh: 'patada alta', jumpKick: 'patada con salto' };
+const NAMES = { punchR: 'derecha', punchL: 'izquierda', hookR: 'gancho', kickLow: 'patada baja', kickFront: 'patada de frente', kickHigh: 'patada alta', jumpKick: 'patada con salto', hookSideR: 'gancho lateral', hookSideL: 'gancho lateral', jumpPunch: 'puñete volador' };
 // cuántos devuelven el golpe, según quién es
 const BRAVE = { man: 0.45, woman: 0.25, teen: 0.2, old: 0, kid: 0 };
 const PED_MOVES = ['punchR', 'punchR', 'punchL', 'punchL', 'kickLow'];
 const PED_RATE = 0.82; // sus golpes salen un poco más lentos: se ven venir y da tiempo de cubrirse
 // el rival de un duelo, si quien lo arma no dice otra cosa (qué es cada número: cafidif.js)
 const DUELO = { hp: HP, pausa: [1.2, 1.1], contra: [0.75, 0.6], seguido: [], firme: 0, amaga: 1, abre: 0, ritmo: 0.74, cubre: 0.62 };
+// las evasiones: animación, cuánto tarda en moverse (s) y qué golpe sale si se aprieta puñete (P) o patada (K)
+const EVADE = {
+  R: { clip: 'dodgeR', T: 0.32, P: 'hookSideR', sale: 0.15 },
+  L: { clip: 'dodgeL', T: 0.32, P: 'hookSideL', sale: 0.15 },
+  B: { clip: 'dodgeB', T: 0.3, sale: 0.24 },
+  F: { clip: 'dashF', T: 0.36, P: 'jumpPunch', K: 'jumpKick', sale: 0.05 },
+};
+const REPOSO = 0.24; // después de una evasión, lo que hay que esperar para la siguiente
+const RUMBOS = ['', 'FR', 'R', 'BR', 'B', 'BL', 'L', 'FL']; // cada 45°, desde «hacia el oponente» y hacia su derecha
 const _push = { x: 0, z: 0, hit: false };
 
 export class Fight {
   constructor({ player, traffic, police = null, carjack = null, sound = null, hud = null, world = null, input, gente, heightAt = () => 0, piso = heightAt, rnd = Math.random }) {
     Object.assign(this, { player, traffic, police, carjack, sound, hud, world, input, gente, heightAt, piso, rnd });
-    this.pl = { chain: '', seq: [], grace: 0, move: null, t: 0, hit: false, fin: false, buf: '', ready: 0, hp: PLAYER_HP, calm: 0, st: null, stT: 0, kx: 0, kz: 0, tgt: null, guard: false, blockT: 0, face: null };
+    this.pl = { chain: '', seq: [], grace: 0, move: null, t: 0, hit: false, fin: false, buf: '', ready: 0, hp: PLAYER_HP, calm: 0, st: null, stT: 0, kx: 0, kz: 0, tgt: null, guard: false, blockT: 0, face: null,
+      mx: 0, mz: 0, rumbo: null, tecla: 0, lejos: 0, suelto: 0, toque: 0, golpeado: null, dash: null, atras: false, pide: null, pideT: 0, ventana: 0, vent: null, reposo: 0 };
+    this.foe = null; // el oponente que tiene enfoque: { kind, ref, r }, como en pick()
     this.threat = null; // quien está peleando con el jugador y más cerca
-    this.stats = { swings: 0, hits: 0, kos: 0, combos: 0, blocked: 0, hurt: 0, down: 0, rival: 0 };
+    this.stats = { swings: 0, hits: 0, kos: 0, combos: 0, blocked: 0, hurt: 0, down: 0, rival: 0, evadidos: 0, evasiones: 0 };
     this.duel = null; // { p, hp, max, over, vidaMax, onKO, onLose }
     this.clips = FIGHT; // (las capturas de prueba leen de aquí los tiempos de cada golpe)
   }
@@ -48,10 +66,12 @@ export class Fight {
     const P = this.player, pl = this.pl, inp = this.input;
     const key = inp.punchPressed ? 'P' : inp.kickPressed ? 'K' : null;
     inp.punchPressed = inp.kickPressed = false;
+    if (inp.dash) { pl.pide = inp.dash; pl.pideT = 0.22; inp.dash = null; }
+    else if (pl.pide && (pl.pideT -= dt) <= 0) pl.pide = null;
     const lay = P.fightLayer();
-    P.fLock = null; P.fFace = null; P.fVx = 0; P.fVz = 0; P.fBusy = false;
+    P.fLock = null; P.fFace = null; P.fVx = 0; P.fVz = 0; P.fBusy = false; P.fMove = null;
     if (P.vehicle || P.entering) {
-      if (pl.move || pl.st || lay.c) { lay.cut(); this.resetPlayer(); }
+      if (pl.move || pl.st || lay.c || this.foe) { lay.cut(); this.resetPlayer(); }
       return;
     }
     const S = P.mesh.scale.x, k = this.gente.k;
@@ -63,8 +83,13 @@ export class Fight {
       const d = Math.exp(-dt * 7); pl.kx *= d; pl.kz *= d;
       if (Math.hypot(pl.kx, pl.kz) < 0.05) pl.kx = pl.kz = 0;
     }
+    const foe = this.enfoca(dt);
+    if (foe) { const q = this.posOf(foe); P.fFace = Math.atan2(q.z - P.pos.z, q.x - P.pos.x); }
     if (pl.face != null) P.fFace = pl.face;
+    if (pl.reposo > 0) pl.reposo -= dt;
+    if (pl.ventana > 0) pl.ventana -= dt;
     if (pl.st) {
+      pl.mx = pl.mz = 0; pl.rumbo = null;
       P.fLock = 0; P.fBusy = true;
       pl.stT -= dt;
       if (pl.stT <= 0) {
@@ -76,6 +101,26 @@ export class Fight {
     }
     // hasta dos golpes en espera: quien aprieta tres veces de corrido arma el combo completo
     if (key && pl.buf.length < 2) pl.buf += key;
+    if (pl.pide && !foe) pl.pide = null; // sin oponente, dos toques no hacen nada
+    if (pl.pide && pl.reposo <= 0 && !P.jumping()) {
+      // la evasión espera a que el golpe en curso lo permita; si el puñete se apretó casi junto con el segundo toque, van juntos
+      const c = pl.move && lay.clip(pl.move);
+      const junto = c && !pl.hit && pl.t < 0.11 && pl.seq.length === 1 && !pl.dash;
+      if (!c || junto || pl.t >= c.cancel) {
+        if (junto) { pl.buf = (pl.chain || 'P') + pl.buf.slice(0, 1); pl.chain = ''; pl.seq.length = 0; }
+        this.evade(foe);
+      }
+    }
+    if (pl.dash) {
+      P.fLock = 0; P.fBusy = true;
+      const D = pl.dash, E = EVADE[D.q];
+      D.t += dt;
+      this.avanzaEvasion(D, foe, dt);
+      if (pl.buf && D.t >= E.sale) { const e = E[pl.buf[0]]; this.startMove(pl.buf[0], e && foe ? e : null); return; }
+      if (D.t < D.dur) return;
+      pl.dash = null; pl.ready = 1.2;
+      lay.play(inp.guard ? 'guard' : 'ready', { fade: 0.12 });
+    }
     if (pl.move) {
       const c = lay.clip(pl.move);
       pl.t += dt;
@@ -89,7 +134,7 @@ export class Fight {
         if (pl.t >= a && pl.t < b) {
           let v = (dist * S) / (b - a);
           if (tp) { const gap = Math.hypot(tp.x - P.pos.x, tp.z - P.pos.z) - (c.reach * 0.75 * S + tp.r); v = Math.max(0, Math.min(v * 2, gap / Math.max(0.04, c.hit - pl.t))); if (pl.t > c.hit) v = 0; }
-          P.fVx += fx * v; P.fVz += fz * v;
+          if (pl.vuela) { const q = this.sinTocar(fx * v, fz * v, dt, pl.tgt); P.fVx += q.x; P.fVz += q.z; } else { P.fVx += fx * v; P.fVz += fz * v; }
         }
       } else if (pl.t < c.hit) {
         // paso corto hacia el golpe; con alguien delante, lo justo para alcanzarlo
@@ -103,17 +148,29 @@ export class Fight {
       return;
     }
     if (pl.grace > 0) { pl.grace -= dt; if (pl.grace <= 0) { pl.chain = ''; pl.seq.length = 0; } }
-    if (pl.buf) { this.startMove(pl.buf[0]); P.fLock = 0; P.fBusy = true; return; }
+    if (pl.buf) { const e = pl.ventana > 0 && foe && pl.vent ? EVADE[pl.vent][pl.buf[0]] : null; this.startMove(pl.buf[0], e || null); P.fLock = 0; P.fBusy = true; return; }
     const th = this.threat;
     if (inp.guard) {
       // cubrirse: camina despacio, de frente a quien le está pegando
       P.fLock = 0.4; P.fBusy = true;
-      if (pl.blockT > 0) { pl.blockT -= dt; if (pl.blockT <= 0) lay.play('guard', { fade: 0.12 }); }
+      const paso = foe && pl.blockT <= 0 ? this.mueve(dt, foe, true) : null;
+      if (paso) this.pisa(paso);
+      else if (pl.blockT > 0) { pl.blockT -= dt; if (pl.blockT <= 0) lay.play('guard', { fade: 0.12 }); }
       else if (lay.name !== 'guard' || !lay.on) lay.play('guard', { fade: 0.12 });
-      if (th && Math.hypot(th.pos.x - P.pos.x, th.pos.z - P.pos.z) < 4.5 * S) P.fFace = Math.atan2(th.pos.z - P.pos.z, th.pos.x - P.pos.x);
+      if (!foe && th && Math.hypot(th.pos.x - P.pos.x, th.pos.z - P.pos.z) < 4.5 * S) P.fFace = Math.atan2(th.pos.z - P.pos.z, th.pos.x - P.pos.x);
       pl.guard = true; pl.ready = 0;
     } else {
       if (pl.guard) { pl.guard = false; pl.blockT = 0; lay.play('ready', { fade: 0.18 }); pl.ready = 0.6; }
+      if (foe) {
+        // con el oponente delante: puños arriba y pasos cortos sin dejar de mirarlo
+        const paso = this.mueve(dt, foe, false);
+        if (P.jumping()) { if (lay.on) lay.stop(); pl.ready = 0; } // en el salto mandan las piernas del salto
+        else if (paso) this.pisa(paso);
+        else if (lay.name !== 'ready' || !lay.on) lay.play('ready', { fade: 0.2 });
+        if (!P.jumping()) pl.ready = 0.5;
+        return;
+      }
+      if (lay.on && /^(paso|cubre)/.test(lay.name)) { lay.play('ready', { fade: 0.15 }); pl.ready = 0.5; }
       // con alguien buscándole pelea al lado, sube los puños él solo
       if (th && P.speed < 2 * k && Math.hypot(th.pos.x - P.pos.x, th.pos.z - P.pos.z) < 3.5 * S) {
         if (lay.name !== 'ready' || !lay.on) lay.play('ready', { fade: 0.25 });
@@ -130,17 +187,167 @@ export class Fight {
     const pl = this.pl;
     pl.chain = ''; pl.seq.length = 0; pl.grace = 0; pl.move = null; pl.buf = ''; pl.ready = 0; pl.st = null; pl.stT = 0;
     pl.kx = pl.kz = 0; pl.tgt = null; pl.guard = false; pl.blockT = 0; pl.face = null;
+    pl.mx = pl.mz = 0; pl.rumbo = null; pl.lejos = pl.suelto = pl.toque = 0; pl.golpeado = null; pl.dash = null; pl.pide = null; pl.ventana = pl.reposo = 0;
+    this.foe = null; this.input.foco = false;
+  }
+
+  // ------------------------------------------------------------------ el foco en el oponente
+  // decide a quién tiene enfocado este cuadro (o a nadie)
+  enfoca(dt) {
+    const P = this.player, pl = this.pl, S = P.mesh.scale.x, D = this.duel;
+    const antes = this.foe;
+    let f = null;
+    if (pl.toque > 0) pl.toque -= dt;
+    if (D) { if (!D.over) f = antes && antes.ref === D.p ? antes : { kind: 'ped', ref: D.p, r: 0 }; }
+    else {
+      const lejos = (t) => { const q = this.posOf(t); return Math.hypot(q.x - P.pos.x, q.z - P.pos.z); };
+      if (antes && this.sigue(antes) && lejos(antes) < 7 * S) f = antes;
+      const th = this.threat;
+      if (th && (!f || f.ref !== th)) { const t = { kind: 'ped', ref: th, r: 0 }, d = lejos(t); if (d < (f ? lejos(f) - 0.8 : 4.8 * S)) f = t; }
+      if (!f && pl.golpeado && this.sigue(pl.golpeado) && lejos(pl.golpeado) < 3.5 * S) f = pl.golpeado;
+      // se fue de verdad: no lo vuelve a enfocar mientras se siga alejando
+      if (pl.suelto > 0 && f) {
+        const q = this.posOf(f), away = P.speed > 0.5 && Math.cos(P.heading) * (q.x - P.pos.x) + Math.sin(P.heading) * (q.z - P.pos.z) < 0;
+        if (!away) pl.suelto -= dt;
+        if (pl.suelto > 0) f = null;
+      } else if (!f) pl.suelto = 0;
+    }
+    if (f && f.kind === 'ped') f.r = 0.3 * f.ref.h.look.scale * this.gente.k;
+    if (f && !antes) { pl.mx = Math.cos(P.heading) * P.speed; pl.mz = Math.sin(P.heading) * P.speed; pl.rumbo = null; pl.lejos = 0; }
+    if (!f && antes) { pl.mx = pl.mz = 0; pl.rumbo = null; pl.lejos = 0; }
+    this.foe = f;
+    this.input.foco = !!f;
+    return f;
+  }
+  foeAngle() { const q = this.posOf(this.foe), P = this.player.pos; return Math.atan2(q.z - P.z, q.x - P.x); }
+  // ¿sigue siendo un oponente? (de pie, y peleando o recién golpeado)
+  sigue(t) {
+    const r = t.ref, pl = this.pl;
+    if (t.kind === 'ped') return !(r.down > 0) && !!r.fi && (r.fi.st === 'fight' || r.fi.st === 'hit' || (r.fi.st === 'stand' && pl.toque > 0)) && this.traffic.peds.includes(r);
+    if (r.down > 0 || pl.toque <= 0) return false;
+    return t.kind === 'cop' || (r.st !== 'down' && r.st !== 'exit' && this.carjack.list.includes(r));
+  }
+  // lo que se aprieta en la pantalla (x derecha, y arriba) → ángulo respecto al oponente: 0 hacia él, + a la derecha
+  rel(mx, my, a) {
+    const cy = this.player.camYaw;
+    let wx = mx, wz = -my; // vista de arriba: arriba de la pantalla es el norte
+    if (cy != null) {
+      if (Math.abs(angDiff(cy, a)) < 1.1) return Math.atan2(mx, my); // cámara detrás del jugador: arriba es hacia el oponente
+      const fx = Math.cos(cy), fz = Math.sin(cy); wx = fx * my - fz * mx; wz = fz * my + fx * mx;
+    }
+    return angDiff(a, Math.atan2(wz, wx));
+  }
+  // camina sin dejar de mirarlo. Deja la velocidad en P.fMove; devuelve cómo pisar, o null si está quieto
+  mueve(dt, foe, guard) {
+    const P = this.player, pl = this.pl, inp = this.input, S = P.mesh.scale.x, k = this.gente.k;
+    const q = this.posOf(foe), dx = q.x - P.pos.x, dz = q.z - P.pos.z, d = Math.hypot(dx, dz) || 1, a = Math.atan2(dz, dx);
+    const mx = inp.moveX || 0, my = inp.moveY || 0, mag = Math.min(1, Math.hypot(mx, my));
+    let v = 0;
+    if (mag > 0.1) {
+      // el rumbo se fija al apretar: quien va «a la derecha» rodea al oponente en vez de pasarse de largo
+      const tecla = Math.atan2(my, mx), rel = this.rel(mx, my, a);
+      const nueva = pl.rumbo === null || Math.abs(angDiff(pl.tecla, tecla)) > 0.44, r45 = Math.round(rel / (Math.PI / 4)) * (Math.PI / 4);
+      if (nueva) { pl.tecla = tecla; pl.rumbo = r45; pl.atras = Math.cos(r45) < -0.5; } // atrás a propósito, no por haber dado la vuelta
+      else if (Math.abs(angDiff(pl.rumbo, rel)) > 1.2) pl.rumbo = pl.atras ? r45 : Math.max(-2.3562, Math.min(2.3562, r45));
+      const c = Math.cos(pl.rumbo), corre = c > 0.9 ? inp.run : inp.runToggle;
+      v = (c > 0.9 ? 3.6 : c < -0.5 ? 2.7 : 3) * k * (corre ? (c > 0.9 ? 2.36 : 1.4) : 1) * (inp.touchMode ? Math.min(1, mag * 1.3) : 1) * (guard ? 0.45 : 1);
+      // se va de verdad: corre hacia atrás, o camina un buen rato alejándose
+      if (pl.atras && !this.duel) {
+        pl.lejos += dt;
+        if (pl.lejos > (inp.runToggle ? 0.6 : d > 4 * S ? 0.6 : 1.4)) { pl.suelto = 1.2; pl.lejos = 0; this.foe = null; inp.foco = false; pl.mx = pl.mz = 0; pl.rumbo = null; P.fFace = null; P.speed = 0; pl.ready = 0.3; return null; }
+      } else pl.lejos = 0;
+    } else { pl.lejos = 0; if (Math.hypot(pl.mx, pl.mz) < 0.3 * S) pl.rumbo = null; }
+    const b = a + (pl.rumbo || 0);
+    let wx = Math.cos(b) * v, wz = Math.sin(b) * v;
+    // no se le mete encima
+    const ux = dx / d, uz = dz / d, cerca = this.cerca(foe), ha = wx * ux + wz * uz, tope = Math.max(0, (d - cerca) * 6);
+    if (ha > tope) { wx -= ux * (ha - tope); wz -= uz * (ha - tope); }
+    const e = Math.min(1, dt * (v ? 11 : 14));
+    pl.mx += (wx - pl.mx) * e; pl.mz += (wz - pl.mz) * e;
+    const w = this.sinTocar(pl.mx, pl.mz, dt, null);
+    pl.mx = w.x; pl.mz = w.z;
+    const vel = Math.hypot(pl.mx, pl.mz), n = ((Math.round((pl.rumbo || 0) / (Math.PI / 4)) % 8) + 8) % 8;
+    // paso: lo que camina de frente (las piernas de siempre); los demás pasos traen sus propias piernas
+    const recto = n === 0;
+    P.fMove = { x: pl.mx, z: pl.mz, paso: recto ? vel : 0 };
+    pl.avance = recto ? vel : 0;
+    if (vel < 0.22 * S || recto) return null;
+    return { name: (guard ? 'cubre' : 'paso') + RUMBOS[n], rate: vel / S / PASO };
+  }
+  // la distancia más corta a la que se le para enfrente
+  cerca(foe) { const S = this.player.mesh.scale.x; return 0.3 * S + (foe.kind === 'ped' ? 0.6 * foe.ref.h.look.scale * this.gente.k : 0.87 * this.gente.k); }
+  pisa({ name, rate }) {
+    const lay = this.player.fightLayer();
+    if (lay.name !== name || !lay.on) lay.play(name, { fade: 0.14, from: /^(paso|cubre)/.test(lay.name || '') ? lay.t % 1 : 0 });
+    lay.rate = Math.max(0.5, rate);
+  }
+  // nadie atraviesa a nadie: le quita a la velocidad lo que lo metería en una persona
+  sinTocar(vx, vz, dt, salvo) {
+    const P = this.player.pos, S = this.player.mesh.scale.x, k = this.gente.k, no = salvo && salvo.ref;
+    const quita = (x, z, r) => {
+      const ox = x - P.x - vx * dt, oz = z - P.z - vz * dt, d = Math.hypot(ox, oz);
+      if (d > r + 0.3 * S || d < 1e-3) return;
+      const a = (vx * ox + vz * oz) / d;
+      if (a > 0) { vx -= (a * ox) / d; vz -= (a * oz) / d; }
+    };
+    for (const p of this.traffic.peds) {
+      if (p === no || p.down > 0 || Math.abs(p.pos.x - P.x) > 3 || Math.abs(p.pos.z - P.z) > 3 || (p.fi && p.fi.st === 'ko')) continue;
+      quita(p.pos.x, p.pos.z, 0.3 * (p.h && p.h.look ? p.h.look.scale : 1.4) * k);
+    }
+    if (this.carjack) for (const v of this.carjack.list) if (v !== no && !(v.down > 0)) quita(v.pos.x, v.pos.z, 0.42 * k);
+    if (this.police && this.police.posts) for (const post of this.police.posts) if (post.officers) for (const o of post.officers) if (o !== no && !(o.down > 0)) quita(o.x, o.z, 0.42 * k);
+    return { x: vx, z: vz };
+  }
+
+  // ------------------------------------------------------------------ las evasiones (dos toques)
+  evade(foe) {
+    const P = this.player, pl = this.pl, lay = P.fightLayer(), S = P.mesh.scale.x;
+    const p = this.posOf(foe), d = Math.hypot(p.x - P.pos.x, p.z - P.pos.z), a = Math.atan2(p.z - P.pos.z, p.x - P.pos.x);
+    const rel = this.rel(pl.pide.x, pl.pide.y, a), q = Math.abs(rel) < 0.79 ? 'F' : Math.abs(rel) > 2.35 ? 'B' : rel > 0 ? 'R' : 'L';
+    pl.pide = null;
+    const E = EVADE[q], c = lay.clip(E.clip);
+    let dist = 1.2 * S;
+    if (q === 'F') dist = Math.min(2.2 * S, Math.max(0, d - this.cerca(foe) - 0.1));
+    // atrás: por lo menos hasta donde sus golpes ya no llegan
+    if (q === 'B') dist = Math.max(1.05 * S, 1.1 * (foe.kind === 'ped' ? foe.ref.h.look.scale : 1.45) * this.gente.k + 0.35 * S + 0.6 - d);
+    if (q === 'B' && foe.kind === 'ped' && foe.ref.fi) foe.ref.fi.duda = 0.6; // y él se demora un instante en seguirlo
+    pl.move = null; pl.tgt = null; pl.guard = false; pl.blockT = 0; pl.grace = 0; pl.chain = ''; pl.seq.length = 0; pl.mx = pl.mz = 0; pl.rumbo = null; pl.lejos = 0;
+    pl.dash = { q, t: 0, dur: c.dur, T: E.T, dist };
+    pl.vent = q; pl.ventana = c.dur + 0.16; pl.reposo = c.dur + REPOSO;
+    lay.play(E.clip, { fade: 0.06 });
+    this.stats.evasiones++;
+    this.sfx('swing', FIGHT.punchL, 0.5);
+  }
+  avanzaEvasion(D, foe, dt) {
+    if (D.t >= D.T || !foe) return;
+    const P = this.player, p = this.posOf(foe), d = Math.hypot(p.x - P.pos.x, p.z - P.pos.z) || 1;
+    const ux = (p.x - P.pos.x) / d, uz = (p.z - P.pos.z) / d, x = D.t / D.T;
+    let v = (D.dist / D.T) * 1.5 * (1 - (2 * x - 1) * (2 * x - 1));
+    let vx, vz;
+    if (D.q === 'F') { v = Math.min(v, Math.max(0, d - this.cerca(foe)) / dt); vx = ux * v; vz = uz * v; }
+    else if (D.q === 'B') { vx = -ux * v; vz = -uz * v; }
+    else { const s = D.q === 'R' ? 1 : -1; vx = -uz * s * v; vz = ux * s * v; }
+    const w = this.sinTocar(vx, vz, dt, null);
+    P.fVx += w.x; P.fVz += w.z;
   }
   // ¿está en medio de un golpe, tumbado o cubriéndose? (main.js: no abre el teléfono a medio golpe, etc.)
-  get busy() { return !!(this.pl.move || this.pl.st); }
+  get busy() { return !!(this.pl.move || this.pl.st || this.pl.dash); }
 
-  startMove(key) {
+  // esp: el golpe que sale de una evasión (gancho lateral, puñete o patada voladora)
+  startMove(key, esp = null) {
     const P = this.player, pl = this.pl, lay = P.fightLayer(), S = P.mesh.scale.x;
     pl.buf = pl.buf.slice(1);
     const jumping = P.jumping();
-    const chained = pl.move != null;
+    const chained = pl.move != null || pl.dash != null, foe = this.foe;
     let name;
-    if (key === 'K' && (jumping || (!chained && pl.chain === '' && P.speed > 5.5 * this.gente.k))) {
+    pl.vuela = false; pl.dash = null; pl.ventana = 0; pl.vent = null; pl.mx = pl.mz = 0; pl.rumbo = null;
+    if (esp) {
+      name = esp;
+      // el gancho lateral abre combo, como un primer puñete; los voladores van solos
+      const abre = esp !== 'jumpKick' && esp !== 'jumpPunch';
+      pl.vuela = !abre; pl.chain = abre ? 'P' : ''; pl.seq.length = 0; if (abre) pl.seq.push(name);
+      pl.fin = esp === 'jumpKick';
+    } else if (key === 'K' && (jumping || (!chained && pl.chain === '' && Math.max(P.speed, foe ? pl.avance || 0 : 0) > 5.5 * this.gente.k))) {
       name = 'jumpKick'; pl.chain = ''; pl.seq.length = 0; pl.fin = true;
     } else {
       name = comboMove(pl.chain, key);
@@ -152,7 +359,9 @@ export class Fight {
     if (jumping) P.stopAction();
     lay.play(name, { from: chained ? c.skip || 0 : jumping && c.arc ? c.arc[0] + 0.03 : 0, fade: chained ? 0.09 : 0.07 });
     pl.move = name; pl.t = lay.t; pl.hit = false; pl.ready = 0; pl.grace = 0; pl.guard = false; pl.blockT = 0;
-    pl.tgt = this.pick(P.pos.x, P.pos.z, P.heading, (c.travel ? c.reach + c.travel[2] : 2.3) * S, 0.2);
+    // con el foco puesto le pega a él si lo alcanza
+    const fp = foe && this.posOf(foe);
+    pl.tgt = fp && Math.hypot(fp.x - P.pos.x, fp.z - P.pos.z) - fp.r < (c.travel ? c.reach + c.travel[2] * (pl.vuela ? 1.9 : 1) : 2.3) * S ? foe : this.pick(P.pos.x, P.pos.z, P.heading, (c.travel ? c.reach + c.travel[2] : 2.3) * S, 0.2);
     this.stats.swings++;
     this.sfx('swing', c);
   }
@@ -198,6 +407,7 @@ export class Fight {
     const tp = this.posOf(t);
     let ux = tp.x - P.pos.x, uz = tp.z - P.pos.z;
     const d = Math.hypot(ux, uz) || 1; ux /= d; uz /= d;
+    pl.golpeado = t; pl.toque = t.kind === 'cop' ? 3.5 : 1.6; pl.suelto = 0;
     if (this.duel) { this.hitDuel(t.ref, c, ux, uz); if (pl.fin) pl.seq.length = 0; return; }
     const fin = pl.fin;
     this.stats.hits++;
@@ -356,7 +566,8 @@ export class Fight {
       } else {
         if (D && fi.cubre <= 0 && (fi.lay.name === 'guard' || (fi.lay.name === 'blockHit' && fi.lay.t >= FIGHT.blockHit.dur))) fi.lay.play('ready', { fade: 0.2 });
         const want = 0.92 * Sp + 0.3 * S;
-        if (d > want + 0.2) { speed = Math.min(3.2, (d - want) * 4 + 0.6); p.pos.x += (dx / d) * speed * dt; p.pos.z += (dz / d) * speed * dt; }
+        if (fi.duda > 0) fi.duda -= dt;
+        else if (d > want + 0.2) { speed = Math.min(3.2, (d - want) * 4 + 0.6); p.pos.x += (dx / d) * speed * dt; p.pos.z += (dz / d) * speed * dt; }
         else if (d < want - 0.45) { speed = 1; p.pos.x -= (dx / d) * speed * dt; p.pos.z -= (dz / d) * speed * dt; }
         if (d < want + 0.4) {
           fi.atkT -= dt;
@@ -427,6 +638,8 @@ export class Fight {
     if (pl.st === 'ko' || pl.st === 'up' || P.vehicle || P.entering) return;
     const D = this.duel;
     if (D && (D.over || D.p !== p)) return;
+    // la evasión a un costado: el golpe pasa de largo
+    if (pl.dash && (pl.dash.q === 'R' || pl.dash.q === 'L') && pl.dash.t < pl.dash.T + 0.04) { this.stats.evadidos++; return 'evadido'; }
     pl.calm = 0;
     const front = -(Math.cos(P.heading) * ux + Math.sin(P.heading) * uz);
     if (pl.guard && !pl.move && front > 0.2) {
@@ -439,6 +652,7 @@ export class Fight {
     pl.hp -= D ? 1 : c.dmg;
     this.stats.hurt++;
     pl.move = null; pl.chain = ''; pl.seq.length = 0; pl.buf = ''; pl.tgt = null; pl.grace = 0; pl.guard = false; pl.blockT = 0;
+    pl.dash = null; pl.pide = null; pl.ventana = 0; pl.mx = pl.mz = 0; pl.rumbo = null;
     pl.face = Math.atan2(-uz, -ux);
     this.sfx('hit', c);
     if (pl.hp <= 0) {

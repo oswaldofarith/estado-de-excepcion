@@ -381,6 +381,146 @@ const K = {};
   K.jumpKick = clip('jumpKick', 1.0, [[0, READY], [0.12, crouch, 's'], [0.2, takeoff, 'in'], [0.32, tuck, 's'], [0.42, hit, 'in'], [0.48, through, 'out'], [0.6, fold, 's'], [0.7, land, 'in'], [1.0, READY, 's']],
     { hit: 0.41, reach: 1.25, height: 1.45, dmg: 3, push: 1.1, cancel: 0.8, skip: 0.04, who: 'hi', arc: [0.19, 0.66, 0.52], travel: [0.16, 0.68, 1.5], air: true });
 }
+// ---- ganchos laterales (tras la evasión a un costado): el codo sube a la altura del hombro y el puño entra de lado,
+// en arco. Al ir a su derecha sale el de derecha; a su izquierda, el de izquierda
+{
+  const load = pose(READY, {
+    hip: [0.0, -0.17, 0.1], hr: [-0.72, 0.08, 0.08], sp: [-0.14, 0.08, 0.05], ch: [-0.16, 0.08, 0.03], hd: [1.0, 0.0, -0.08],
+    hR: [0.08, 1.38, 0.46], eR: [-0.7, -0.1, 1], pL: [0.2, -0.18, -0.15, 0.12], pR: [-0.2, 0.3, -0.7, 0.05], kR: [0.8, 0, 0.6],
+  });
+  const swing = pose(READY, {
+    hip: [0.06, -0.13, 0.05], hr: [-0.05, 0.08, 0], sp: [0.04, 0.06, 0], ch: [0.08, 0.05, 0], hd: [-0.05, 0.05, 0],
+    hR: [0.5, 1.5, 0.5], eR: [-0.4, 0.15, 1], pL: [0.2, -0.17, 0.0, 0], pR: [-0.2, 0.28, -0.35, 0.45], kR: [0.95, 0, 0.35],
+  });
+  const hit = pose(READY, {
+    hip: [0.1, -0.12, 0.0], hr: [0.5, 0.08, -0.04], sp: [0.16, 0.05, -0.02], ch: [0.2, 0.04, -0.02], hd: [-0.8, 0.08, 0.04],
+    hR: [0.72, 1.57, 0.06], eR: [0.15, 0.25, 1], pL: [0.2, -0.16, 0.15, 0], pR: [-0.18, 0.26, 0.0, 0.8], kR: [1, 0, 0.1],
+  });
+  const through = pose(hit, { hr: [0.72, 0.08, -0.04], ch: [0.26, 0.04, -0.02], hd: [-1.05, 0.08, 0.04], hR: [0.56, 1.55, -0.24], pR: [-0.18, 0.26, 0.15, 0.9] });
+  const back = pose(READY, { hip: [0.04, -0.1, 0], hr: [0.05, 0.06, 0], hd: [0.05, 0.07, 0], hR: [0.34, 1.46, 0.08] });
+  for (const q of [load, swing, hit, through, back]) q.hL = stick(q, 'L'); // la izquierda no suelta el mentón
+  K.hookSideR = clip('hookSideR', 0.6, [[0, READY], [0.12, load, 's'], [0.19, swing, 'in'], [0.245, hit, 'lin'], [0.32, through, 'out'], [0.45, back, 's'], [0.6, READY, 's']],
+    { hit: 0.24, reach: 0.98, height: 1.57, dmg: 2, push: 0.45, cancel: 0.36, skip: 0.05, who: 'hi' });
+}
+{
+  const load = pose(READY, {
+    hip: [0.0, -0.17, -0.08], hr: [0.08, 0.08, -0.08], sp: [0.06, 0.08, -0.05], ch: [0.1, 0.08, -0.03], hd: [-0.22, 0.0, 0.08],
+    hL: [0.2, 1.38, -0.44], eL: [-0.6, -0.1, -1], pL: [0.18, -0.26, 0.1, 0.05], kL: [1, 0, -0.35], pR: [-0.24, 0.17, -0.5, 0.3],
+  });
+  const swing = pose(READY, {
+    hip: [0.05, -0.13, -0.04], hr: [-0.45, 0.08, 0], sp: [-0.06, 0.06, 0], ch: [-0.08, 0.05, 0], hd: [0.6, 0.05, 0],
+    hL: [0.52, 1.5, -0.42], eL: [-0.4, 0.15, -1], pL: [0.2, -0.24, -0.2, 0.25], pR: [-0.25, 0.17, -0.7, 0.25],
+  });
+  const hit = pose(READY, {
+    hip: [0.09, -0.12, 0.0], hr: [-0.95, 0.08, 0.04], sp: [-0.18, 0.05, 0.02], ch: [-0.22, 0.04, 0.02], hd: [1.3, 0.08, -0.04],
+    hL: [0.74, 1.57, -0.02], eL: [0.15, 0.25, -1], pL: [0.21, -0.22, -0.6, 0.55], kL: [1, 0, 0.35], pR: [-0.25, 0.17, -0.95, 0.15],
+  });
+  const through = pose(hit, { hr: [-1.12, 0.08, 0.04], ch: [-0.28, 0.04, 0.02], hd: [1.5, 0.08, -0.04], hL: [0.56, 1.55, 0.26] });
+  const back = pose(READY, { hip: [0.04, -0.1, 0], hr: [-0.65, 0.06, 0], hd: [0.75, 0.07, 0], hL: [0.42, 1.47, -0.06] });
+  for (const q of [load, swing, hit, through, back]) q.hR = stick(q, 'R');
+  K.hookSideL = clip('hookSideL', 0.58, [[0, READY], [0.11, load, 's'], [0.18, swing, 'in'], [0.235, hit, 'lin'], [0.31, through, 'out'], [0.44, back, 's'], [0.58, READY, 's']],
+    { hit: 0.23, reach: 0.98, height: 1.57, dmg: 2, push: 0.45, cancel: 0.35, skip: 0.05, who: 'hi' });
+}
+// ---- puñete volador: se impulsa, salta hacia adelante y cae con la derecha estirada y el cuerpo detrás
+{
+  const crouch = pose(READY, {
+    hip: [0.04, -0.24, 0], hr: [-0.45, 0.28, 0], sp: [-0.08, 0.14, 0], ch: [-0.08, 0.1, 0], hd: [0.55, -0.28, 0],
+    hR: [0.02, 1.2, 0.34], eR: [-1, -0.2, 0.6], hL: [0.36, 1.32, -0.16], pL: [0.22, -0.15, -0.05, 0.1], pR: [-0.22, 0.17, -0.5, 0.4], kR: [1, 0, 0.4],
+  });
+  const takeoff = pose(READY, {
+    hip: [0.12, 0.02, 0], hr: [-0.55, 0.14, 0], sp: [-0.12, 0.02, 0], ch: [-0.14, -0.02, 0], hd: [0.8, 0.0, 0],
+    fL: [0.3, 0.42, -0.14], kL: [1, 0.3, -0.1], tL: [1, 0, 0, 0.3], fR: [-0.14, 0.2, 0.16], kR: [1, 0, 0.3], tR: [0, -0.3, 0.8, 0],
+    hR: [-0.02, 1.52, 0.42], eR: [-0.9, 0.1, 0.8], hL: [0.46, 1.5, -0.16], eL: [-0.1, -1, -0.5],
+  });
+  const hit = pose(READY, {
+    hip: [0.18, 0.0, -0.02], hr: [0.35, 0.3, 0], sp: [0.14, 0.12, 0], ch: [0.2, 0.08, 0], hd: [-0.62, -0.22, 0],
+    fL: [0.26, 0.5, -0.16], kL: [1, 0.2, -0.2], tL: [1, 0, 0, 0.35], fR: [-0.5, 0.52, 0.16], kR: [0.8, -0.4, 0.3], tR: [1, 0, 0, 0.75],
+    hR: [1.0, 1.62, 0.02], eR: [0, -0.3, 1], hL: [0.3, 1.46, -0.28], eL: [-0.5, -0.8, -0.7],
+  });
+  const through = pose(hit, { hR: [0.96, 1.5, 0.0], hip: [0.2, -0.01, -0.02] });
+  const land = pose(READY, {
+    hip: [0.14, -0.24, 0], hr: [-0.05, 0.3, 0], sp: [0.0, 0.14, 0], ch: [0.0, 0.1, 0], hd: [0.05, -0.28, 0],
+    pL: [0.34, -0.16, -0.05, 0], pR: [-0.16, 0.18, -0.4, 0.45], kR: [1, 0, 0.3], hR: [0.5, 1.12, 0.14], eR: [-0.4, -1, 0.7], hL: [0.36, 1.3, -0.2],
+  });
+  K.jumpPunch = clip('jumpPunch', 0.86, [[0, READY], [0.1, crouch, 's'], [0.18, takeoff, 'in'], [0.33, hit, 'in'], [0.4, through, 'out'], [0.55, land, 'in'], [0.86, READY, 's']],
+    { hit: 0.32, reach: 1.2, height: 1.45, dmg: 2, push: 0.95, cancel: 0.68, skip: 0.04, who: 'hi', arc: [0.17, 0.53, 0.34], travel: [0.14, 0.55, 1.4], air: true });
+}
+// ---- evasiones: paso largo a un costado (el cuerpo se agacha y se quita de la línea del golpe), salto atrás y
+// entrada rápida. El cuerpo lo mueve fight.js; aquí, las piernas y el tronco
+{
+  const lado = (s) => { // s: +1 a su derecha, −1 a su izquierda. Primero abre la pierna de ese lado, después cierra la otra
+    const abre = pose(READY, {
+      hip: [0.0, -0.2, 0.06 * s], hr: [-0.42, 0.1, 0.26 * s], sp: [-0.08, 0.1, 0.12 * s], ch: [-0.08, 0.1, 0.1 * s], hd: [0.5, 0.04, -0.22 * s],
+      ...(s > 0 ? { fR: [-0.18, 0.2, 0.52], kR: [0.8, 0.1, 0.7], tR: [0.4, -0.6, 0.1, 0.1], pL: [0.16, -0.3, -0.15, 0.55] }
+        : { fL: [0.2, 0.2, -0.5], kL: [0.9, 0.1, -0.5], tL: [0.4, 0.2, 0.1, 0.1], pR: [-0.22, 0.34, -0.6, 0.55] }),
+      hL: [0.3, 1.38, -0.12], hR: [0.18, 1.36, 0.16],
+    });
+    const hunde = pose(READY, {
+      hip: [0.0, -0.3, 0.02 * s], hr: [-0.42, 0.16, 0.2 * s], sp: [-0.08, 0.14, 0.16 * s], ch: [-0.08, 0.12, 0.12 * s], hd: [0.5, 0.02, -0.3 * s],
+      ...(s > 0 ? { pR: [-0.2, 0.4, -0.75, 0], kR: [0.8, 0, 0.7], fL: [0.14, 0.17, -0.34], tL: [0, -0.1, 0.35, 0] }
+        : { pL: [0.2, -0.38, 0.1, 0], kL: [0.9, 0, -0.6], fR: [-0.24, 0.17, 0.4], tR: [0, -0.7, 0.35, 0] }),
+    });
+    const cierra = pose(READY, { hip: [0, -0.16, 0], hr: [-0.42, 0.08, 0.05 * s], ...(s > 0 ? { pL: [0.18, -0.12, -0.08, 0.15] } : { pR: [-0.25, 0.13, -0.72, 0.3] }) });
+    for (const q of [hunde, cierra]) { q.hL = stick(q, 'L'); q.hR = stick(q, 'R'); }
+    return [abre, hunde, cierra];
+  };
+  for (const [name, s] of [['dodgeR', 1], ['dodgeL', -1]]) {
+    const [abre, hunde, cierra] = lado(s);
+    K[name] = clip(name, 0.46, [[0, READY], [0.08, abre, 'out'], [0.2, hunde, 's'], [0.33, cierra, 's'], [0.46, READY, 's']], { skip: 0 });
+  }
+  const echa = pose(READY, {
+    hip: [-0.12, -0.14, 0.0], hr: [-0.42, -0.2, 0], sp: [-0.08, -0.08, 0], ch: [-0.08, -0.06, 0], hd: [0.5, 0.26, 0],
+    fL: [0.24, 0.22, -0.16], kL: [1, 0.2, -0.2], tL: [0.6, 0, 0, -0.1], pR: [-0.3, 0.18, -0.72, 0.5],
+    hL: [0.24, 1.5, -0.12], hR: [0.1, 1.48, 0.14],
+  });
+  const aire = pose(echa, { hip: [-0.1, -0.07, 0.0], hr: [-0.42, -0.12, 0], fL: [0.12, 0.24, -0.15], fR: [-0.24, 0.26, 0.17], kR: [0.8, 0.1, 0.6], tR: [0.5, -0.5, 0.2, 0.2] });
+  const cae = pose(READY, { hip: [-0.06, -0.19, 0], hr: [-0.42, 0.1, 0], pL: [0.16, -0.15, -0.08, 0.05], pR: [-0.3, 0.17, -0.72, 0.12] });
+  for (const q of [cae]) { q.hL = stick(q, 'L'); q.hR = stick(q, 'R'); }
+  K.dodgeB = clip('dodgeB', 0.48, [[0, READY], [0.08, echa, 'out'], [0.19, aire, 's'], [0.32, cae, 's'], [0.48, READY, 's']], {});
+  const lanza = pose(READY, {
+    hip: [0.14, -0.18, 0], hr: [-0.34, 0.3, 0], sp: [-0.06, 0.14, 0], ch: [-0.06, 0.1, 0], hd: [0.42, -0.26, 0],
+    fL: [0.46, 0.2, -0.15], kL: [1, 0.2, -0.1], tL: [0.5, 0, 0, -0.1], pR: [-0.36, 0.17, -0.5, 0.75], kR: [1, 0, 0.4],
+  });
+  const pisa = pose(READY, {
+    hip: [0.12, -0.17, 0], hr: [-0.38, 0.18, 0], sp: [-0.08, 0.1, 0], ch: [-0.08, 0.1, 0], hd: [0.46, -0.12, 0],
+    pL: [0.36, -0.15, -0.05, 0], fR: [0.0, 0.2, 0.17], kR: [1, 0, 0.4], tR: [0.3, -0.5, 0.3, 0.2],
+  });
+  for (const q of [lanza, pisa]) { q.hL = stick(q, 'L'); q.hR = stick(q, 'R'); }
+  K.dashF = clip('dashF', 0.44, [[0, READY], [0.1, lanza, 'out'], [0.24, pisa, 's'], [0.44, READY, 's']], {});
+}
+// ---- pasos en guardia, sin dejar de mirar al rival: a los lados, atrás y en diagonal (adelante camina normal).
+// Una vuelta avanza PASO largos del modelo; cada pie apoyado retrocede justo lo que avanza el cuerpo, así no patina.
+// Nombres: paso + dirección (R derecha, L izquierda, B atrás, FR, FL, BR, BL); con la guardia cerrada, «cubre» + dirección
+export const PASO = 0.56;
+{
+  const apoyo = 0.62, N = 12, q = Math.SQRT1_2;
+  const DIR = { R: [0, 1], L: [0, -1], B: [-1, 0], FR: [q, q], FL: [q, -q], BR: [-q, q], BL: [-q, -q] };
+  // dónde va un pie en la fase f: apoyado va contra el avance; en el aire vuelve adelante, levantado
+  const pie = (f, dx, dz) => {
+    f = ((f % 1) + 1) % 1;
+    const a = PASO * apoyo;
+    if (f < apoyo) return [a * (0.5 - f / apoyo), 0];
+    const s = (f - apoyo) / (1 - apoyo), e = s * s * (3 - 2 * s);
+    return [a * (e - 0.5), Math.sin(Math.PI * s)];
+  };
+  for (const [pre, base] of [['paso', READY], ['cubre', GUARD]]) for (const [d, [dx, dz]] of Object.entries(DIR)) {
+    const keys = [];
+    // primero sale el pie del lado hacia donde va
+    const fL = dz > 0.1 || (dx < 0 && dz === 0) ? 0.5 : 0, fR = 0.5 - fL;
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, [sL, yL] = pie(f + fL + apoyo, dx, dz), [sR, yR] = pie(f + fR + apoyo, dx, dz);
+      const L = plant(0.2 + sL * dx, -0.15 + sL * dz, -0.08, yL * 0.25), R = plant(-0.25 + sR * dx, 0.17 + sR * dz, -0.72, 0.22 + yR * 0.2);
+      L.f[1] += yL * 0.05; R.f[1] += yR * 0.05;
+      const b = Math.cos(f * Math.PI * 4) * 0.012;
+      keys.push([f, pose(base, {
+        hip: [base.hip[0] + dx * 0.02, base.hip[1] - 0.03 + b, base.hip[2] + dz * 0.03], hr: [base.hr[0], base.hr[1] + dx * 0.05, base.hr[2] + dz * 0.05],
+        fL: L.f, tL: L.t, fR: R.f, tR: R.t,
+        hL: [base.hL[0], base.hL[1] - 0.02 + b, base.hL[2] + dz * 0.02], hR: [base.hR[0], base.hR[1] - 0.02 + b, base.hR[2] + dz * 0.02],
+      }), 'lin']);
+    }
+    K[pre + d] = clip(pre + d, 1, keys, { loop: true });
+  }
+}
 // ---- en guardia (lista para pelear) y cubrirse: poses que respiran
 {
   const a = READY, b = pose(READY, { hip: [0.0, -0.1, 0.0], hL: [0.355, 1.445, -0.1], hR: [0.2, 1.425, 0.15], ch: [-0.08, 0.095, 0] });
@@ -472,7 +612,7 @@ export function solveAt(c, t) {
   return solve(p);
 }
 function bake(c) {
-  const n = Math.round(c.dur * FPS) + 1;
+  const n = Math.round(c.dur * (/^(paso|cubre)/.test(c.name) ? 24 : FPS)) + 1; // (los pasos: una vuelta en 24 cuadros)
   const q = new Float32Array(n * NB * 4), h = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
     const r = solveAt(c, (i / (n - 1)) * c.dur);

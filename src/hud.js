@@ -58,9 +58,9 @@ export class HUD {
     this.keysState = '';
     this.flash(this.keysHidden ? 'Teclas ocultas · K las vuelve a mostrar' : 'K oculta las teclas', 2.5);
   }
-  paintKeys(player, run, muted) {
+  paintKeys(player, run, muted, foco) {
     if (!this.keysEl) return;
-    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanel + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null ? 'L' : '') + (muted ? 'M' : '') + (this.jobState || '');
+    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanel + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null ? 'L' : '') + (foco ? 'F' : '') + (muted ? 'M' : '') + (this.jobState || '');
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
@@ -75,6 +75,12 @@ export class HUD {
         row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') +
         (this.jobState ? row('<kbd>J</kbd>', this.jobState === 'on' ? 'dejar el trabajo' : 'trabajar (pagan por cada uno)', this.jobState === 'on') : '') +
         row('<kbd>G</kbd>', 'gasolinera: cargar, arreglar, pintar') + common
+      : foco
+        // con un oponente delante, solo lo de la pelea
+        ? row('<kbd>A</kbd><kbd>D</kbd>', 'moverte de lado, mirándolo') + row('<kbd>W</kbd><kbd>S</kbd>', 'acercarte · alejarte') +
+          row('<kbd>U</kbd><kbd>I</kbd>', 'puñete · patada (tres seguidos: combo)') + row('<kbd>Y</kbd>', 'cubrirte, mientras la aprietas') +
+          row('<kbd>A</kbd> o <kbd>D</kbd> ×2', 'esquivar · con <kbd>U</kbd> gancho lateral') + row('<kbd>S</kbd> ×2', 'salir de su alcance') +
+          row('<kbd>W</kbd> ×2', 'acercarte rápido · con <kbd>U</kbd> o <kbd>I</kbd> golpe volador') + row('<kbd>K</kbd>', 'ocultar esta ayuda') + row('<kbd>F1</kbd>', 'todos los controles y atajos')
       : (player.camYaw != null ? row('<kbd>W</kbd>', 'avanzar') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar · <kbd>S</kbd> darte la vuelta') : row('<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', 'caminar')) +
         row('<kbd>V</kbd>', player.camYaw != null ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista baja, detrás del hombro') +
         row('<kbd>Shift</kbd>', run ? 'corriendo · cambiar a caminar' : 'caminando · cambiar a correr', run) +
