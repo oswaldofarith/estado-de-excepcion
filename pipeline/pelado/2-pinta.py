@@ -38,7 +38,7 @@ def barba(x,y,z):
 BAR=np.array([62,42,32.])
 def conbarba(T,x,y,z,k=1.):
     zo,pe=barba(x,y,z); T=mix(T,T*np.array([.93,.905,.89]),zo*k)
-    return mix(T,BAR[None,None],np.clip(zo*1.25,0,1)*pe*.46*k)
+    return mix(T,BAR[None,None],np.clip(zo*1.25,0,1)*pe*.31*k)
 # ---- la cara de la hoja, a 8x, con los ojos repintados
 X0,Y0,S=1955,285,8
 hoja=Image.open(sys.argv[1]).convert('RGB').crop((X0,Y0,2190,625)); hw,hh=hoja.size
@@ -116,7 +116,7 @@ hem=-.022+.030*np.clip(az/.1,0,1.1)**2; tela=hay&(l<95)&(rojo<14)&(az<.128)
 j=blur((tela&(y<hem)&(y>-.443)).astype(np.float32),1.2)*suave(-y,-.0,.02)*0+blur((tela&(y<hem)&(y>-.443)).astype(np.float32),1.2)
 ru=.5*azar(np.floor(z/.0011),np.floor(y/.012))+.5*azar(np.floor(z/.0017),np.floor(y/.02+.5)); ru=blur(ru.astype(np.float32),1.6)
 gas=suave(x,-.012,.03)*(suave(-y,.045,.10)*(1-suave(-y,.17,.235))+.45*suave(-y,.265,.29)*(1-suave(-y,.33,.39)))*(1-suave(np.abs(az-.066-.10*np.clip(-y-.05,0,.4)),.012,.040))
-JE=np.array([.89,.985,1.06]); Tj=T*JE*(.86+.44*gas*(.66+.68*ru))[...,None]; T=mix(T,Tj,j)
+JE=np.array([.955,.985,1.01]); Tj=T*JE*(.86+.44*gas*(.66+.68*ru))[...,None]; T=mix(T,Tj,j)
 # pelo un poco más oscuro, como en la hoja
 pe=hay&(y>.36)&(l<82); T=mix(T,T*np.array([.86,.84,.83]),blur(pe.astype(np.float32),2))
 # relieve: hebras del pelo, costuras, botones y pliegues, del mapa de normales
