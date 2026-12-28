@@ -14,6 +14,9 @@ for(const [y0,z0,r,xm=-9,xM=9] of M){const med=[[],[],[]],L=[];
  for(let i=0;i<S*S;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];if(x>8||x<xm||x>xM)continue;const D=Math.hypot(y-y0,z-z0);if(D>r*1.7)continue;const c=[T.d[i*3],T.d[i*3+1],T.d[i*3+2]];if(D<r)L.push([i,D]);if(D>r*.8&&piel(...c))for(let q=0;q<3;q++)med[q].push(c[q]);}
  if(!med[0].length){console.log('sin piel alrededor',y0,z0);continue;}
  const C=med.map(a=>a.sort((p,q)=>p-q)[a.length*.6|0]);for(const [i,D] of L){const k=Math.min(1,(r-D)/(r*.25));for(let q=0;q<3;q++)d[i*3+q]=T.d[i*3+q]*(1-k)+C[q]*k;}console.log('mancha',y0,z0,L.length,C.join());}
+// unas manchas grises en el cabello, junto al cuello: vuelven al café
+let gris=0;for(let i=0;i<S*S;i++){const x=pos[i*3],y=pos[i*3+1],z=Math.abs(pos[i*3+2]);if(x>8||x>.012||y<.26||y>.40||z<.03)continue;const c=[d[i*3],d[i*3+1],d[i*3+2]],l=(c[0]+c[1]+c[2])/3;if(l<78||l>215||c[0]-c[2]>24)continue;const k=Math.min(1,(l-78)/10);[70,54,49].forEach((v,q)=>{d[i*3+q]=c[q]*(1-k)+v*k;});gris++;}
+console.log('gris en el cabello:',gris);
 // la piel, un punto más cálida, como en la hoja
 for(let i=0;i<S*S;i++)if(piel(d[i*3],d[i*3+1],d[i*3+2])){d[i*3]=Math.min(255,d[i*3]*1.045);d[i*3+2]*=.95;}
 // lentejuelas: tela azul por encima de las sandalias
