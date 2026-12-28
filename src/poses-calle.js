@@ -35,10 +35,11 @@ export class PosesCalle {
 
   // dos que se ven venir: uno saluda (o, entre adultos, lanza un beso) y casi siempre le responden. Se busca cada medio segundo hasta que alguien se cruza
   seCruzan() {
-    const P = this.T.peds, i0 = Math.floor(Math.random() * P.length), tu = Math.random() < 0.12; // a ti, de vez en cuando: primero se busca a dos de la calle
+    const P = this.T.peds, i0 = Math.floor(Math.random() * P.length), tu = Math.random() < 0.12, // a ti, de vez en cuando: primero se busca a dos de la calle
+      hasta = 14 + Math.min(10, -this.sal * 0.6); // si hace rato no se cruza nadie (en el celular hay poca gente), también de una vereda a la otra
     for (let k = 0; k < P.length; k++) {
       const p = P[(i0 + k) % P.length]; if (p.nino || !this.libre(p)) continue;
-      const q = this.alguien(p, P, 1.1, 14, tu); if (!q) continue;
+      const q = this.alguien(p, P, hasta > 20 ? 1.5 : 1.1, hasta, tu); if (!q) continue;
       const beso = !q.tu && adulto(p.h) && adulto(q.h) && !q.nino && (Math.random() < 0.35 || this.sinBeso > 2);
       this.sinBeso = beso ? 0 : this.sinBeso + 1;
       this.saluda(p, beso ? 'beso' : 'saluda', q, P); this.sal = rand(9, 20); return;
