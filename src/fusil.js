@@ -64,6 +64,6 @@ export function fusil() {
   }
   return { pos: new Float32Array(pos), nor: new Float32Array(nor), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
 }
-// dónde agarra cada mano (en la malla) y hacia dónde va su pulgar: la derecha en la empuñadura, la izquierda en la empuñadura delantera
+// dónde agarra cada mano (en la malla) y hacia dónde va su pulgar: la derecha en la empuñadura, la izquierda envuelve el guardamano por debajo
 const P = (x, y, z = 0) => [(x - OX) * PX, (OY - y) * PX, z * PX];
-export const AGARRE = { der: P(655, 690), izq: P(1272, 600), boca: P(1877, 475), culata: P(130, 560) };
+export const AGARRE = { der: P(655, 690), izq: P(1230, 530, 30), boca: P(1877, 475), culata: P(130, 560) };

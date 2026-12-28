@@ -33,7 +33,10 @@ export const MODELOS = {
   'joven-terno': { glb: '14-joven-terno.glb', alto: 1.78, axila: .163, cuello: .350, tiro: -.082, J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.012, .190, 0], head: [-.012, .350, 0], arm: [-.038, .288, .116], codo: .118, muneca: -.012, thigh: [-.004, -.010, .056], rodilla: -.245, tobillo: -.448 } },
   'nengoso': { glb: '15-nengoso.glb', alto: 1.74, flecos: true, axila: .112, cuello: .345, tiro: -.150, suave: .014, rigido: (x, y, z) => x > .066 && z < -.045 && z > -.082 && y < -.02 && y > -.135, J: { hips: [0, .035, 0], spine: [-.004, .100, 0], chest: [-.010, .185, 0], head: [-.012, .345, 0], arm: [-.036, .282, .116], codo: .108, muneca: -.004, thigh: [-.004, -.020, .058], rodilla: -.250, tobillo: -.432 } },
   // el militar (militares3d.js): sin fusil, que va aparte
-  'militar': { glb: '16-militar.glb', alto: 1.75, cerca: 7600, flecos: true, axila: .128, cuello: .345, tiro: -.092, suave: .010,
+  'militar': { glb: '16-militar.glb',
+    // la É de EJÉRCITO cae justo donde se parte la textura del pecho
+    placa: [(x, y, z) => x > .08 && y > .236 && y < .275 && z > -.002 && z < .025, (x, y, z) => { const a = (y + .5) * 1.86 - 1.372, b = z * 1.86 - .003; return [(343 - 505 * a + 21 * b) / 1024, (915 - 112 * a + 445 * b) / 1024]; }],
+    alto: 1.75, cerca: 7600, flecos: true, axila: .128, cuello: .345, tiro: -.092, suave: .010,
     pega: (x, y, z) => { const az = Math.abs(z); if (z > .112 && y < -.022 && y > -.165) return 'thighR'; if (z < -.098 && y < .068 && y > -.02) return 'hips';
       if (x < -.072 && y > .05 && y < .33 && az < .115) return 'chest'; if (y > .074 && y < .128) return 'chest'; if (x > .055 && y > .074 && y < .30 && az < .10) return 'chest'; if (z < -.045 && z > -.10 && x > .02 && y > .27 && y < .375) return 'chest'; return null; },
     J: { hips: [0, .030, 0], spine: [-.004, .080, 0], chest: [-.010, .130, 0], head: [-.012, .345, 0], arm: [-.030, .272, .122], fore: [-.028, .140, .180], muneca: .022, thigh: [-.004, -.012, .058], rodilla: -.240, tobillo: -.420 } },

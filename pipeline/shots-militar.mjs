@@ -64,10 +64,10 @@ if (parte === 'panel') {
   report.costo = await page.evaluate(() => {
     const g = window.__gye, S = g.militares, R = g.renderer, gl = R.getContext(), px = new Uint8Array(4), e = window.__sol[0].matrixWorld.elements, cam = g.camera.clone();
     cam.clearViewOffset(); cam.position.set(e[12] + 9, e[13] + 3, e[14] + 9); cam.lookAt(e[12], e[13] + 1, e[14]); cam.updateMatrixWorld(true);
-    const mide = (on) => { const real = S.puestos; if (!on) S.puestos = new Map(); S.emite(0, cam); let t = 0, info; const n = 5; for (let k = 0; k < n + 1; k++) { const a = performance.now(); R.info.autoReset = false; R.info.reset(); R.render(g.scene, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k) t += performance.now() - a; info = { llamadas: R.info.render.calls, tri: R.info.render.triangles }; } R.info.autoReset = true; S.puestos = real; return { ms: Math.round(t / n), ...info }; };
-    const con = mide(true), vistos = S.vistos, sin = mide(false); return { con, sin, vistos };
+    const mide = (on) => { const real = S.puestos; g.scene.updateMatrixWorld(); if (!on) S.puestos = new Map(); S.emite(0, cam); let t = 0, info; const n = 5; for (let k = 0; k < n + 1; k++) { const a = performance.now(); R.info.autoReset = false; R.info.reset(); R.render(g.scene, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k) t += performance.now() - a; info = { llamadas: R.info.render.calls, tri: R.info.render.triangles }; } R.info.autoReset = true; S.puestos = real; return { ms: Math.round(t / n), ...info }; };
+    const con = mide(true), vistos = S.vistos + S.enCajas, sin = mide(false); return { con, sin, vistos };
   });
-  const c = report.costo; check('no pesan', c.con.llamadas - c.sin.llamadas <= 8 && c.con.ms < c.sin.ms * 1.3 + 25, JSON.stringify(c));
+  const c = report.costo; check('no pesan', c.vistos > 0 && c.con.llamadas - c.sin.llamadas <= 8 && c.con.ms < c.sin.ms * 1.3 + 25, JSON.stringify(c));
 }
 check('sin errores', errors.length === 0, errors.slice(0, 4).join(' | '));
 fs.writeFileSync(`${out}/resumen-${size}-${parte}.json`, JSON.stringify(report, null, 1)); await browser.close();

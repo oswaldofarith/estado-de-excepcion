@@ -10,7 +10,7 @@ const THREE = await import('three');
 const { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js'); await MeshoptDecoder.ready;
 const { ponMilitar, Militares3D, Soldado3D, MILITAR } = await import('../src/militares3d.js');
 const { posarMilitar, lugar, matrizFusil, POSTURAS } = await import('../src/militarpose.js');
-const { NB, cuerpoVacio, matrices } = await import('../src/peatonpose.js');
+const { NB, cuerpoVacio, matrices, palma } = await import('../src/peatonpose.js');
 const { fusil, AGARRE } = await import('../src/fusil.js');
 const { adminPrefs } = await import('../src/adminprefs.js');
 const { escuadra } = await import('../src/police.js');
@@ -37,9 +37,8 @@ for (const pose of Object.keys(POSTURAS)) {
     piso = [Math.min(piso[0], y0), Math.max(piso[1], y0)]; alto = Math.max(alto, y1);
     for (let i = 0; i < f.pos.length; i += 3) baja = Math.min(baja, R[NB * 12 + 4] * f.pos[i] + R[NB * 12 + 5] * f.pos[i + 1] + R[NB * 12 + 6] * f.pos[i + 2] + R[NB * 12 + 7]);
     // la palma de cada mano, en su sitio del fusil
-    for (const [h, g, s] of [[5, AGARRE.izq, -1], [7, AGARRE.der, 1]]) {
-      const bi = [0, 1, 2].map((a) => m.d.J[h * 3 + a] + m.d.palma[a] * (a === 2 ? s : 1)), en = (r, v) => [0, 1, 2].map((a) => R[r * 12 + a * 4] * v[0] + R[r * 12 + a * 4 + 1] * v[1] + R[r * 12 + a * 4 + 2] * v[2] + R[r * 12 + a * 4 + 3]);
-      const a = en(h, bi), b = en(NB, g); agarre = Math.max(agarre, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
+    for (const [l, g] of [[-1, AGARRE.izq], [1, AGARRE.der]]) {
+      const a = palma(E, m.d, l), b = [0, 1, 2].map((q) => { const r = NB * 12 + q * 4; return R[r] * g[0] + R[r + 1] * g[1] + R[r + 2] * g[2] + R[r + 3]; }); agarre = Math.max(agarre, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
     }
     for (const e of ar) { const a = Math.floor(e / 65536), b = e % 65536, l0 = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]), l = Math.hypot(out[a * 3] - out[b * 3], out[a * 3 + 1] - out[b * 3 + 1], out[a * 3 + 2] - out[b * 3 + 2]); largo = Math.max(largo, l - l0); }
   }
