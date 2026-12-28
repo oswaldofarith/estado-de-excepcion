@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [antes-pc, antes-tel, ahora-pc, ahora-tel, manejo, manejo-2, manejo-3, suv, subir-baja1, subir-baja2, subir-arriba, subir-pantalla, hero, cafivas-pc, cafivas-tel]
+        parte: [ahora-pc, ahora-tel, manejo, manejo-2, manejo-3, suv, subir-baja1, subir-baja2, subir-arriba, subir-pantalla, hero, cafivas-pc, cafivas-tel, pelea-pc-arriba, pelea-pc-baja, pelea-tel-baja, bus-pc-dia, bus-manejar-pc, bus-manejar-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,6 +78,8 @@ jobs:
             subir-pantalla) SOLO=pantalla node pipeline/shots-subir.mjs capturas;;
             hero) node pipeline/shots-hero.mjs capturas;;
             cafivas-*) node pipeline/shots-cafivas.mjs capturas "${Q#cafivas-}";;
+            pelea-*) PARTE="${Q#pelea-}" node pipeline/shots-peleafoco.mjs capturas "${Q#pelea-}";;
+            bus-*) PARTE="${Q#bus-}" node pipeline/shots-busurbano.mjs capturas;;
           esac
       - name: Guardar capturas en la rama capturas-bajar-<parte>
         if: always()
