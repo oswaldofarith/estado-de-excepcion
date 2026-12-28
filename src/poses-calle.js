@@ -69,7 +69,7 @@ export class PosesCalle {
   corta(p) { if (p.ge) { p.ge = null; this.n--; } p.prisa = 0; if (p.h.gesto) { p.h.gesto = null; p.h.gestoLado = 0; } }
 
   // a quién saludar: alguien de pie cerca y más o menos al frente, o el jugador a pie
-  alguien(p, lista, ang = 1.5, hasta = 9, tu = true) {
+  alguien(p, lista, ang = 1.5, hasta = 12, tu = true) {
     let q = null, m = hasta;
     const ve = (x, z) => { const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz); return d > 2 && d < m && Math.abs(angDiff(p.heading, Math.atan2(dz, dx))) < ang ? d : 0; };
     for (const o of lista) if (o !== p && !(o.down > 0) && !(o.scare > 0) && !(o.fi && o.fi.st) && !o.ge && !o.story) { const d = ve(o.pos.x, o.pos.z); if (d) { m = d; q = o; } }

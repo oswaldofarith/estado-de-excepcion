@@ -35,11 +35,11 @@ const corre = (low, con, min) => {
       const w = p.h.po && p.h.po.w > 0.5 ? p.h.po.id : null;
       if (p.ge) {
         n++; if (!desde.has(p)) desde.set(p, k); else if (k - desde.get(p) > 30 * 18) R.pegado++;
-        if (p.dog || (p.scare > 0 && !p.ge.susto) || p.flee > 0) R.prohibido++;
+        if (p.dog || (p.scare > 0 && !p.ge.susto) || p.flee > 0) { p.mal = (p.mal || 0) + 1; if (p.mal > 2) R.prohibido++; } else p.mal = 0; // el cuadro en que se asusta todavía la trae: en el siguiente ya la soltó
         if (p.nino && !['cabeza', 'peina', 'saluda'].includes(p.ge.id)) R.prohibido++;
         const S = T.poses.lateral(p); if (p.edge.drive && Math.abs(S.la) < p.edge.w / 2 + 0.3) R.calzada++;
         if (w === 'taxi' && p.ge.id === 'taxi' && p.ge.t > 0 && p.h.po.w > 0.99) { const lado = S.la < 0 ? -1 : 1; R.taxi.push([dif(p.heading, Math.atan2(-S.ux * lado, S.uz * lado)), Math.abs(S.la) - p.edge.w / 2]); }
-      } else { desde.delete(p); if (w && p.h.gesto) R.prohibido++; }
+      } else { p.mal = 0; desde.delete(p); if (w && p.h.gesto) R.prohibido++; }
       if (w) R.visto[w] = (R.visto[w] || 0) + 1;
     }
     R.max = Math.max(R.max, n); R.suma += n; R.n++;
