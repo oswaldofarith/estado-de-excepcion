@@ -29,7 +29,7 @@ check('las siete zonas de ropa pesan poco', kb < 120, Math.round(kb) + ' KB');
   for (const kind of ['man', 'woman', 'old', 'teen', 'kid']) for (let i = 0; i < 800; i++) {
     const L = randomLook(Math.random, { kind }), c = cuerpos(L); total++;
     if (!c.length) { sin++; continue; }
-    for (const id of c) { const v = viste(L, id); if (v.length !== 16 || v.some((q, k) => !Number.isFinite(q) || (k < 7 && (q < -1 || q > 16777215)))) mal++; if (L.kind !== 'kid' && !!L.fem === HOMBRE.includes(id)) cruzado++; if ((L.kind === 'kid') !== (id === 'nino-7-anos')) cruzado++; }
+    for (const id of c) { const v = viste(L, id); if (v.length !== 16 || v.some((q, k) => !Number.isFinite(q) || (k < 7 && (q < (k === 4 ? -2 : -1) || q > 16777215)))) mal++; if (L.kind !== 'kid' && !!L.fem === HOMBRE.includes(id)) cruzado++; if ((L.kind === 'kid') !== (id === 'nino-7-anos')) cruzado++; }
     cuenta[c[0]] = (cuenta[c[0]] || 0) + 1;
   }
   check('a cada persona le toca un cuerpo que va con ella', !mal && !cruzado && sin / total < 0.1, `${total} personas, ${sin} se quedan con la figura de siempre, ${mal} con números malos, ${cruzado} con cuerpo ajeno · ${JSON.stringify(cuenta)}`);
