@@ -317,7 +317,7 @@ export const SECTORES_MOTOTAXI = [
   { id: 'nicolas', nombre: 'San Nicolás', c: ['Cooperativa San Nicolás'] }, // al lado de Pascuales
   { id: 'quinto', nombre: 'Quinto Guayas Oeste', c: ['Quinto Guayas Oeste'] }, // entre Juan Montalvo y Bastión Popular
   { id: 'aledanas', nombre: 'Cooperativas del noroeste', no: /Ecocity|Cumbres del Sol/, // Monte Bello, Valerio Estacio, Nueva Prosperina, Sergio Toral, 31 de Octubre, Reynaldo Quiñónez…
-    p: [-12750, -9800, -12250, -11150, -7350, -11400, -7350, -12103, -5530, -12103, -5530, -6650, -11300, -6650, -11300, -8950, -12750, -8950] },
+    p: [-12750, -9800, -12250, -11150, -7350, -11400, -7350, -12103, -5530, -12103, -5530, -6650, -11300, -6650, -11300, -8300, -12750, -8300] },
 ];
 const dentro = (p, x, z) => {
   let c = false;
