@@ -111,6 +111,8 @@ export function decode(j) {
   return d;
 }
 
+export { decodePart, tapas }; // los usa también el bus de la Metrovía (bus3d.js)
+
 const _c = new THREE.Color();
 // geometría con colores lineales y brillo (como la que arma carbody.js); paint = color de la pintura o null
 function geo(part, paint) {
