@@ -1,9 +1,9 @@
 // 2) aligera cada pieza que sacó 1-partes.py y arma public/carros3d/<id>.json con su textura al lado.
-// Uso: node 2-malla.mjs <s05|tahoe|ora5> carpeta-de-1-partes destino/<id>.json [factor de triángulos]
+// Uso: node 2-malla.mjs <s05|tahoe> carpeta-de-1-partes destino/<id>.json [factor de triángulos]
 // Colapso de aristas con error cuádrico en 8 dimensiones (posición, normal y uv), el mismo método de pipeline/jj/4-malla.mjs.
 import fs from 'fs';import path from 'path';import {encV,decV,encI,decI} from '../jj/codec.mjs';
 const [,,who,dir,out,fac]=process.argv,meta=JSON.parse(fs.readFileSync(`${dir}/${who}.json`)),K=+fac||1;
-const META={body:who==='tahoe'?12000:13000,doorL:1000,doorR:1000,wheel:1000,head:180,tail:260};
+const META={body:who==='s05'?13000:12000,doorL:1000,doorR:1000,wheel:1000,head:180,tail:260};
 const sub=(a,c)=>[a[0]-c[0],a[1]-c[1],a[2]-c[2]],dot=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2],len=a=>Math.hypot(a[0],a[1],a[2]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],uni=a=>{const l=len(a)||1;return a.map(v=>v/l)};
 const lee=k=>{const b=fs.readFileSync(`${dir}/${who}-${k}.bin`);return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));};
 
@@ -62,6 +62,7 @@ function comprime({P,N,U,F}){F=orden(F);const re=new Map(),or=[];const idx=F.fla
   const r={nv:cnt,ni:idx.length,min:mn.map(v=>+v.toFixed(5)),max:mx.map(v=>+v.toFixed(5))};
   for(const [k,a,s] of [['pos',u8(pos),8],['nrm',u8(nor),4],['uv',u8(uv),4]]){const e=encV(a,cnt,s);if(!decV(e,cnt,s).every((v,i)=>v===a[i]))throw Error('no vuelve igual: '+k);r[k]=b64(e);}
   const ei=encI(idx),di=decI(ei,idx.length);for(let t=0;t<idx.length;t+=3)if(![0,1,2].some(r=>[0,1,2].every(q=>idx[t+q]===di[t+(q+r)%3])))throw Error('índices');r.idx=b64(ei);return r;}
+if(who==='ora5')META.body=13000;
 const parts={},crudo={};
 for(const k of Object.keys(META)){const m=aligera(k,lee(k),META[k]*(k==='head'||k==='tail'?1:K));
   if(k==='body'){const R=lee('fondo');for(let i=0;i<R.length;i+=24){const t=[];for(let j=i;j<i+24;j+=8){m.P.push([R[j],R[j+1],R[j+2]]);m.N.push([R[j+3],R[j+4],R[j+5]]);m.U.push([R[j+6],R[j+7]]);t.push(m.P.length-1);}m.F.push(t);}}

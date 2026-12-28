@@ -1,7 +1,7 @@
 # 1) Lee un modelo de Tripo (una sola malla con su textura) y lo separa en las piezas del juego: carrocería, dos
 # puertas de adelante, una rueda y las luces. También arma las dos texturas: la de color y la de «papeles»
 # (rojo = pintura que cambia de color, verde = brillo). Solo usa numpy y Pillow.
-# Uso: python3 -I 1-partes.py modelo.glb <s05|tahoe|ora5> carpeta-de-salida [tamaño de la textura]
+# Uso: python3 -I 1-partes.py modelo.glb <s05|tahoe> carpeta-de-salida [tamaño de la textura]
 import sys, json, struct, io, os
 import numpy as np
 from PIL import Image
@@ -13,14 +13,6 @@ os.makedirs(OUT, exist_ok=True)
 # Medidas del juego y, en unidades del modelo (largo 1, trompa hacia +X), dónde está cada cosa.
 # Las puertas van en píxeles de la vista de costado de 1500 × 650 (px → x = (px − 750) / 1444,4).
 CFG = {
-  's05': dict(L=4.62, sy=0.962, sz=0.970, axis=[(0.3090, -0.1017), (-0.3135, -0.1017)], R=0.0815, rw=0.0850, zw=0.1530, zs=0.1385, rs=0.0790,
-    door=[[(648, 90), (760, 94), (830, 111), (880, 140), (977, 215), (668, 215)],
-          [(668, 215), (977, 215), (1003, 235), (1021, 270), (1028, 310), (1028, 380), (1022, 474), (1019, 492), (684, 492)]],
-    belt=215, mirror=(0.10, 0.165, 0.040, 0.186), zmin=0.10, tapa=0.0990, bajo=0.034),
-  'tahoe': dict(L=5.30, sy=0.965, sz=0.990, axis=[(0.31486, -0.1112), (-0.2575, -0.1112)], R=0.0781, rw=0.0835, zw=0.1300, zs=0.1240, rs=0.0600,
-    door=[[(741, 84), (850, 85), (905, 95), (952, 128), (1046, 215), (1063, 243), (742, 243)],
-          [(742, 243), (1063, 243), (1067, 300), (1067, 400), (1063, 484), (741, 488)]],
-    belt=243, mirror=(0.145, 0.20, 0.045, 0.172), zmin=0.10, tapa=0.0950, bajo=0.022),
   # el ORA 5 (Tripo H3.1): ruedas sueltas y pasos de rueda completos, así que no lleva tapa detrás de la rueda.
   # «corte» es la línea fina de la puerta en pedazos convexos; «alto», el techo sin la antena de aleta.
   'ora5': dict(L=4.47, sy=0.945, sz=0.915, axis=[(0.2945, -0.1185), (-0.3195, -0.1185)], R=0.0845, rw=0.0860, zw=0.1650, zs=0.1660, rs=0.0,
@@ -30,6 +22,14 @@ CFG = {
            [(642, 225), (997, 235), (1012, 275), (1020, 325), (1020, 330), (658, 330), (650, 270)],
            [(658, 330), (1020, 330), (1020, 400), (1015, 460), (1011, 505), (660, 498), (662, 430)]],
     belt=230, mirror=(0.085, 0.165, 0.040, 0.205), zmin=0.10, tapa=0, bajo=0, alto=0.1905),
+  's05': dict(L=4.62, sy=0.962, sz=0.970, axis=[(0.3090, -0.1017), (-0.3135, -0.1017)], R=0.0815, rw=0.0850, zw=0.1530, zs=0.1385, rs=0.0790,
+    door=[[(648, 90), (760, 94), (830, 111), (880, 140), (977, 215), (668, 215)],
+          [(668, 215), (977, 215), (1003, 235), (1021, 270), (1028, 310), (1028, 380), (1022, 474), (1019, 492), (684, 492)]],
+    belt=215, mirror=(0.10, 0.165, 0.040, 0.186), zmin=0.10, tapa=0.0990, bajo=0.034),
+  'tahoe': dict(L=5.30, sy=0.965, sz=0.990, axis=[(0.31486, -0.1112), (-0.2575, -0.1112)], R=0.0781, rw=0.0835, zw=0.1300, zs=0.1240, rs=0.0600,
+    door=[[(741, 84), (850, 85), (905, 95), (952, 128), (1046, 215), (1063, 243), (742, 243)],
+          [(742, 243), (1063, 243), (1067, 300), (1067, 400), (1063, 484), (741, 488)]],
+    belt=243, mirror=(0.145, 0.20, 0.045, 0.172), zmin=0.10, tapa=0.0950, bajo=0.022),
 }[WHO]
 
 # ---------- leer ----------
@@ -82,8 +82,7 @@ for q, (cx, cy) in enumerate(CFG['axis']):
     side = C3[:, 2] > 0
     kind[anyw] = 9
     if q == 0: kind[allw & side] = 1
-if WHO != 's05':  # las que vienen sueltas: la pieza entera (en la Tahoe, las de adelante; en el ORA 5, las cuatro)
-    if WHO == 'ora5': kind[:] = 0
+if WHO == 'tahoe':  # las de adelante vienen sueltas: la pieza entera
     comp = np.arange(len(P)); key = {}
     for i, p in enumerate(np.round(P, 6)): comp[i] = key.setdefault(tuple(p), i)
     E = comp[I]
@@ -96,7 +95,18 @@ if WHO != 's05':  # las que vienen sueltas: la pieza entera (en la Tahoe, las de
     lab = comp[E[:, 0]]
     for l in np.unique(lab):
         m = lab == l
-        if 2000 < m.sum() < (9000 if WHO == 'ora5' else 5000): kind[m] = 1 if C3[m, 2].mean() > 0 and C3[m, 0].mean() > 0 else 9
+        if 2000 < m.sum() < 5000: kind[m] = 1 if C3[m, 2].mean() > 0 else 9
+if WHO == 'ora5':  # las cuatro vienen sueltas: se queda la de adelante a la derecha
+    kind[:] = 0; key = {}; comp = np.array([key.setdefault(tuple(p), i) for i, p in enumerate(np.round(P, 6))]); E = comp[I]
+    while True:  # cada punto toma el número más bajo de los que toca, hasta que no cambia ninguno
+        n = comp.copy()
+        for k in range(3): np.minimum.at(n, E[:, k], comp[E].min(1))
+        n = n[n]
+        if (n == comp).all(): break
+        comp = n
+    for l in np.unique(comp[E[:, 0]]):
+        m = comp[E[:, 0]] == l
+        if 2000 < m.sum() < 9000: kind[m] = 1 if C3[m, 2].mean() > 0 and C3[m, 0].mean() > 0 else 9
 print('rueda', (kind == 1).sum(), 'quitados', (kind == 9).sum())
 
 # ---------- papeles de cada punto de la textura ----------
@@ -117,26 +127,7 @@ poly = lambda L: inpoly([(px(a), py(c)) for a, c in L], x, y)
 wheelT = np.isin(kind, (1,))[own] & used
 rad = np.minimum(*[np.hypot(x - c[0], y - c[1]) for c in CFG['axis']])
 wh = (rad < CFG['rw']) & (az > CFG['zs'])
-if WHO == 's05':
-    sideg = poly([(305, 165), (330, 135), (400, 105), (520, 92), (650, 88), (765, 93), (835, 110), (890, 140), (940, 178), (1010, 238), (960, 236), (700, 222), (450, 206), (330, 188)]) & (az > .10)
-    roof = (y > .125) & (az < .128) & (x > -.318) & (x < .13) & ((az < .098) & (x > -.29) | (lum < 130))
-    wind = (x > .08) & (x < .266) & (az < .168 - .47 * np.maximum(0, y - .075)) & (ny > .3) & ((y > .088) | ((y > .062) & (lum < 150)))
-    back = (x < -.375) & (y > .090) & (y < .1515) & (az < .150) & (nor[..., 0] < -.2)
-    glass = sideg & (lum > 40) | wind | back
-    # los faros y el logo se quedan como vienen
-    q = lambda L: inpoly([((a - 350) / 1300, (325 - c) / 1300) for a, c in L], az, y)
-    lampz = (x > .36) & (q([(488, 310), (540, 283), (600, 260), (614, 275), (610, 300), (560, 303)]))
-    paint = used & ~wh & ~sideg & ~roof & ~wind & ~back & ~red & ~lampz & (y > -.135)
-    mask = paint * ss(lum, 70, 125)
-    ref = 205.
-    shade = np.clip(lum / ref, 0, 1.12); shade = np.where(shade > .55, .55 + (shade - .55) * .72 + .09, shade)
-    # vidrios polarizados: en la textura venían con el cielo de fondo pintado
-    gl = np.minimum(lum, 170) * .30 + 8; g3 = np.stack([gl * .92, gl, gl * 1.06], -1)
-    out = np.where((sideg & (lum > 70) | (wind | back))[..., None], g3, col)
-    out = np.where((roof & (lum < 170))[..., None], out * .55, out)  # el techo de vidrio, oscuro
-    # donde la pintura se junta con el plástico no debe quedar un filo del plateado original
-    out = np.where((paint & (lum > 60))[..., None], out * (60 / np.maximum(lum, 60))[..., None], out)
-elif WHO == 'ora5':
+if WHO == 'ora5':
     sideg = poly([(316, 188), (352, 146), (400, 101), (445, 83), (530, 75), (628, 73), (700, 73), (780, 83), (830, 106), (880, 134), (930, 169), (980, 206), (1026, 237), (880, 232), (800, 229), (700, 225), (640, 221), (560, 216), (480, 210), (400, 201)]) & (az > .10) & (az < .2005)
     roof = (y > .155) & (x > -.2305) & (x < .0205) & (az < .113) & (ny > .5) & (lum < 92)
     wind = (x > .078) & (x < .2755 - .061 * (az / .180) ** 2) & (az < .1535 + (x - .082) * .198) & (y > .062) & (ny > .3)
@@ -162,6 +153,25 @@ elif WHO == 'ora5':
     out = np.where(roof[..., None], out * .42, out)
     out = np.where(placa[..., None], out * .80, out)
     out = np.where((paint & (lum > 55) & (lum < 160))[..., None], out * (55 / np.maximum(lum, 55))[..., None], out)
+elif WHO == 's05':
+    sideg = poly([(305, 165), (330, 135), (400, 105), (520, 92), (650, 88), (765, 93), (835, 110), (890, 140), (940, 178), (1010, 238), (960, 236), (700, 222), (450, 206), (330, 188)]) & (az > .10)
+    roof = (y > .125) & (az < .128) & (x > -.318) & (x < .13) & ((az < .098) & (x > -.29) | (lum < 130))
+    wind = (x > .08) & (x < .266) & (az < .168 - .47 * np.maximum(0, y - .075)) & (ny > .3) & ((y > .088) | ((y > .062) & (lum < 150)))
+    back = (x < -.375) & (y > .090) & (y < .1515) & (az < .150) & (nor[..., 0] < -.2)
+    glass = sideg & (lum > 40) | wind | back
+    # los faros y el logo se quedan como vienen
+    q = lambda L: inpoly([((a - 350) / 1300, (325 - c) / 1300) for a, c in L], az, y)
+    lampz = (x > .36) & (q([(488, 310), (540, 283), (600, 260), (614, 275), (610, 300), (560, 303)]))
+    paint = used & ~wh & ~sideg & ~roof & ~wind & ~back & ~red & ~lampz & (y > -.135)
+    mask = paint * ss(lum, 70, 125)
+    ref = 205.
+    shade = np.clip(lum / ref, 0, 1.12); shade = np.where(shade > .55, .55 + (shade - .55) * .72 + .09, shade)
+    # vidrios polarizados: en la textura venían con el cielo de fondo pintado
+    gl = np.minimum(lum, 170) * .30 + 8; g3 = np.stack([gl * .92, gl, gl * 1.06], -1)
+    out = np.where((sideg & (lum > 70) | (wind | back))[..., None], g3, col)
+    out = np.where((roof & (lum < 170))[..., None], out * .55, out)  # el techo de vidrio, oscuro
+    # donde la pintura se junta con el plástico no debe quedar un filo del plateado original
+    out = np.where((paint & (lum > 60))[..., None], out * (60 / np.maximum(lum, 60))[..., None], out)
 else:
     sideg = (poly([(150, 212), (185, 100), (412, 100), (330, 208)]) | poly([(497, 222), (540, 94), (710, 94), (710, 222)]) | poly([(775, 224), (775, 100), (850, 100), (915, 125), (960, 170), (985, 225)])) & (az > .09)
     wind = (x > .13) & (x < .275) & (az < .165) & (y > .078) & (ny > .3)
@@ -218,12 +228,12 @@ print('texturas', os.path.getsize(f'{OUT}/{WHO}.webp'), os.path.getsize(f'{OUT}/
 # ---------- luces: los triángulos más encendidos, un pelo por fuera de la carrocería ----------
 fl = own[used]; cnt = np.bincount(fl, minlength=len(I)) + 1e-6
 tavg = lambda a: np.bincount(fl, a[used].astype(float), minlength=len(I)) / cnt
-if WHO == 's05':
-    tl = red & (col[..., 0] > 120) & (x < -.40) & (y > -.03) & (y < .09)
-    hd = (lum > 175) & (x > .36) & (az > .085) & (y > .005) & (y < .045) & (metal < 95)
-elif WHO == 'ora5':  # la franja roja de lado a lado, y el aro de luz con el lente del centro
+if WHO == 'ora5':  # la franja roja de lado a lado, y el aro de luz con el lente del centro
     tl = red & (col[..., 0] > 110) & (x < -.40) & (y > .016) & (y < .060)
     hd = lampz & (lum > 168)
+elif WHO == 's05':
+    tl = red & (col[..., 0] > 120) & (x < -.40) & (y > -.03) & (y < .09)
+    hd = (lum > 175) & (x > .36) & (az > .085) & (y > .005) & (y < .045) & (metal < 95)
 else:
     tl = red & (col[..., 0] > 95) & (x < -.40) & (y > -.02) & (y < .09) & (az > .11)
     hd = (lum > 140) & (x > .38) & (az > .115) & (y > -.045) & (y < .030) & (rough > 45)
@@ -354,7 +364,7 @@ wz = np.array([v[2] for t in part['wheel'] for v in t]); zc = (wz.min() + wz.max
 darkuv = None
 ti = np.nonzero((kind == 0) & (cnt > 30) & (np.abs(FN[:, 1]) > .9) & (C3[:, 1] < -.12))[0]
 best = ti[np.argmin(tavg(lum)[ti])]; darkuv = U[I[best]].mean(0)
-meta = dict(who=WHO, L=L, W=float(np.ptp(P[np.abs(P[:, 1]) < .03][:, 2]) * sz), H=float(CFG.get('alto', P[:, 1].max()) * sy - y0), dark=[float(q) for q in darkuv],
+meta = dict(who=WHO, L=L, W=float(np.ptp(P[np.abs(P[:, 1]) < .03][:, 2]) * sz), H=float((P[:, 1].max()) * sy - y0), dark=[float(q) for q in darkuv],
             wheel=dict(r=float(r), pos=[[float((a[0] - ox) * L), float(r), float(s * zc * sz)] for a in CFG['axis'] for s in (1, -1)]), parts={})
 # bisagra: la punta de adelante de cada puerta, por fuera
 doors = []
@@ -362,6 +372,7 @@ for k, s in (('doorR', 1), ('doorL', -1)):
     q = game(np.array(part[k]).reshape(-1, 8)); f = q[(q[:, 0] > q[:, 0].max() - .03)]
     doors.append(dict(side=s, hinge=[float(q[:, 0].max()), float(q[:, 1].min()), float(s * np.abs(f[:, 2]).max())], box=[q[:, :3].min(0).tolist(), q[:, :3].max(0).tolist()]))
 meta['doors'] = doors
+if 'alto' in CFG: meta['H'] = float(CFG['alto'] * sy - y0)
 # cabina oscura detrás del hueco de cada puerta, y fondo de los pasos de rueda
 def put(quads):
     for q in quads:
