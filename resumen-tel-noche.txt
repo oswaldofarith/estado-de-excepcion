@@ -1,0 +1,3 @@
+ok   tel-noche: modelo, textura, ruedas y puertas en su lugar y con su tamaño {"ok":true,"tris":21367,"ruedas":4,"puertas":["1","-1"],"tex":1024,"L":4.47,"W":1.88,"H":1.73,"t":[4.47,1.83,1.65],"ev":true,"nombre":"Great Wall Ora 5"}
+ok   tel-noche: peso en pantalla {"con":{"fps":2.3,"triangulos":626068,"dibujos":144},"sin":{"fps":1,"triangulos":587360,"dibujos":130}}
+ok   tel-noche: sin errores en la consola 
