@@ -587,13 +587,21 @@ export class Admin {
     if (this.renderer) { this.renderer.dispose(); this.renderer.forceContextLoss(); }
     this.renderer = this.scene = this.controls = this.floor = this.grid = this.ro = null;
   }
+  // la franja del visor que dejan libre la ayuda de arriba y la ficha y las poses de abajo: [arriba, abajo] en píxeles
+  libre() {
+    const V = this.$.view.getBoundingClientRect(), q = (s) => { const e = this.el.querySelector(s); return e && e.getBoundingClientRect(); };
+    const ay = q('.adm-help'), po = q('.adm-info .adm-poses'), nm = q('.adm-info .nm');
+    if (!po || !V.height) return null;
+    const a = (ay && ay.height && V.width < 760 ? ay.bottom - V.top : 0) + 8, b = (nm && nm.right > V.left + V.width * 0.42 ? nm.top : po.top) - V.top - 8;
+    return b - a > V.height * 0.3 ? [a, b] : null;
+  }
   resize() {
     if (!this.renderer) return;
     const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // en pantallas angostas la ficha tapa la parte de abajo: el modelo se dibuja un poco más arriba
-    const up = w < 760 ? Math.round(h * 0.16) : 0;
+    const gente = this.cur && conPoses(this.cur) && this.libre(), up = gente ? Math.round(h / 2 - (gente[0] + gente[1]) / 2) : w < 760 ? Math.round(h * 0.16) : 0;
     if (up) this.camera.setViewOffset(w, h, 0, up, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
@@ -634,6 +642,7 @@ export class Admin {
     if (obj) this.place(obj, refit);
     else if (!err && it.hook) { /* se arma cuando llegan los datos */ }
     this.$.info && this.paintInfo();
+    if (obj && conPoses(it)) { this.resize(); if (refit) this.fit(); } // ya con la ficha puesta: la persona va entera en lo que queda libre
     if (err) { this.msg = 'No se pudo armar este modelo aparte.'; this.paintMsg(); }
     else if (this.msg && !/guardar|al menos/.test(this.msg)) { this.msg = ''; this.paintMsg(); }
   }
@@ -696,8 +705,14 @@ export class Admin {
     const cam = this.camera, fov = (cam.fov * Math.PI) / 180;
     const fit = rad / Math.sin(Math.min(fov, fov * cam.aspect) / 2);
     // una persona sola es angosta y alta: con más aire, para que en el celular no se corte la cabeza
-    const dist = fit * (this.cur && this.cur.tab === 'ped' && !this.personBox ? 1.35 : 1.05);
-    const dir = new THREE.Vector3(0.78, 0.42, 0.62).normalize();
+    const dist0 = fit * (this.cur && this.cur.tab === 'ped' && !this.personBox ? 1.35 : 1.05);
+    const dir = new THREE.Vector3(0.78, 0.42, 0.62).normalize(), fr0 = this.cur && conPoses(this.cur) && this.libre();
+    let dist = dist0;
+    if (fr0) { // una persona: de los pies a la mano levantada, en la franja libre
+      const V = this.$.view, alto = box.max.y * 1.2, seno = 0.32, vis = alto * Math.sqrt(1 - seno * seno) + box.max.y * 0.32 * seno * 2;
+      dir.set(0.78, seno / Math.sqrt(1 - seno * seno) * Math.hypot(0.78, 0.62), 0.62).normalize(); c.y = alto * 0.49;
+      dist = V.clientHeight / 2 / Math.tan(fov / 2) * Math.max(vis / (fr0[1] - fr0[0]), (box.max.y * 0.85) / V.clientWidth) + box.max.y * 0.2;
+    }
     cam.position.copy(c).addScaledVector(dir, dist);
     cam.near = Math.max(0.02, dist / 400); cam.far = dist * 12 + rad * 4;
     cam.updateProjectionMatrix();
