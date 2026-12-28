@@ -6,7 +6,7 @@
 // las luces de adelante y de atrás aparte (para que brillen de noche y se rompan al chocar, igual que antes) y una
 // rueda que se copia en las cuatro posiciones y gira con el carro. Con la misma convención que carbody.js: largo en
 // X con la trompa hacia +X, alto en Y desde el suelo, ancho en Z. Sin texturas: los logos no pasan.
-// Los que arma pipeline/carros-tripo (el Deepal S05 y la Tahoe) sí traen textura: <id>.webp y <id>-m.webp (la máscara
+// Los que arma pipeline/carros-tripo (el Deepal S05, la Tahoe y el Haval H6) sí traen textura: <id>.webp y <id>-m.webp (la máscara
 // de pintura y brillo), que se dibujan con texturedCarMat (carpaint.js) en lugar de matCar.
 // Las dos puertas de adelante vienen aparte (car3d.mjs las corta de la carrocería): se abren cuando alguien sube o baja.
 // Los modelos propios pueden traer además las puertas de atrás, el capó y la compuerta (más abajo, «panels»).
