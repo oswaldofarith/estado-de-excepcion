@@ -33,15 +33,16 @@ check('cada vértice va a un hueso válido', badIdx === 0);
 // puntos de los pies (talón y punta) y de las manos, en la pose de armado
 const ID = Object.fromEntries(bones.map((b, i) => [b.name, i]));
 const pts = {
-  footL: [[-0.1, 0.0, -0.115], [0.21, 0.0, -0.115]], footR: [[-0.1, 0.0, 0.115], [0.21, 0.0, 0.115]], // talón y punta de la bota
-  foreL: [[0.02, 0.88, -0.21]], foreR: [[0.02, 0.88, 0.21]],
+  footL: [[-0.1, 0.0, -0.131], [0.19, 0.0, -0.131]], footR: [[-0.1, 0.0, 0.131], [0.19, 0.0, 0.131]], // talón y punta de la bota
+  foreL: [[-0.01, 0.88, -0.31]], foreR: [[-0.01, 0.88, 0.31]],
 };
 const inv = mesh.skeleton.boneInverses;
 const v = new THREE.Vector3(), m = new THREE.Matrix4();
 const world = (bone, p) => { m.multiplyMatrices(bones[ID[bone]].matrixWorld, inv[ID[bone]]); return v.set(...p).applyMatrix4(m).clone(); };
 // ¿la mano cae dentro del tronco? Se lleva la mano a la pose de armado de la columna (barriga) y del pecho,
 // y se compara con anillos del tronco (altura, radio adelante, atrás, al costado) más media mano
-const TORSO = [[0.95, 0.116, 0.09, 0.2], [1.01, 0.129, 0.095, 0.181], [1.07, 0.16, 0.12, 0.191], [1.13, 0.154, 0.118, 0.182],
+const TORSO = [[0.95, 0.185, 0.153, 0.209], [1.01, 0.179, 0.175, 0.231], [1.07, 0.178, 0.178, 0.235], [1.13, 0.181, 0.171, 0.23],
+  [1.19, 0.176, 0.175, 0.223], [1.25, 0.175, 0.179, 0.228], [1.31, 0.172, 0.188, 0.215], [1.37, 0.166, 0.191, 0.207], [1.43, 0.151, 0.189, 0.202]]; // cadera y chaqueta (medidas en la malla)
   [1.19, 0.157, 0.116, 0.169], [1.25, 0.164, 0.112, 0.165], [1.31, 0.167, 0.097, 0.165], [1.37, 0.182, 0.091, 0.165], [1.43, 0.185, 0.093, 0.16]]; // cadera y chaqueta (medidas en la malla)
 const mi = new THREE.Matrix4();
 function inTorso(hw) {
@@ -268,14 +269,12 @@ g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.userData.ik = null; g.update
   for (let k = 0; k < 360; k++) { animateHero(g, 0, 1 / 60, 0); g.updateMatrixWorld(true); ys.push(world('chest', [0.15, 1.45, 0]).x); }
   const amp = Math.max(...ys) - Math.min(...ys);
   check('respira: el pecho se mueve, poco', amp > 0.002 && amp < 0.15 && ys.every(Number.isFinite), `${amp.toFixed(4)}`);
-  const cl = geo.attributes.cloth, cnt = new Array(11).fill(0);
-  for (let i = 0; i < cl.count; i++) cnt[cl.getX(i)]++;
-  // piel, camisa, jean, cuero, chaqueta, tejido, metales y ojos; el pelo y la barba van en la textura de la cabeza
-  check('cada parte sabe qué tela es', [0, 1, 2, 5, 6, 7, 8, 9, 10].every((k) => cnt[k] > 20) && cnt.every(Number.isFinite), cnt.join(' / '));
-  const uv = geo.attributes.huv;
-  let nuv = 0;
-  for (let i = 0; i < uv.count; i++) if (uv.getX(i) >= 0) nuv++;
-  check('la cabeza lleva su textura (cara, pelo y barba)', nuv > 2000 && nuv < uv.count / 2, `${nuv} vértices`);
+  // una sola textura: el cuerpo arriba del atlas y la cara (de frente, con más detalle) abajo a la izquierda
+  const uv = geo.attributes.uv;
+  let nuv = 0, fuera = 0;
+  for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); if (u < 0 || u > 1 || v < 0 || v > 1) fuera++; else if (v > 1024 / 1536 && u < 0.5) nuv++; }
+  check('toda la malla tiene su lugar en la textura', fuera === 0, `${fuera} fuera`);
+  check('la cara lleva su parte de la textura', nuv > 300 && nuv < uv.count / 4, `${nuv} vértices`);
 }
 
 // Escala de la gente fija en la vista baja (gente.js): los vendedores ambulantes de barrio.js se dibujan

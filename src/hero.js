@@ -1,11 +1,12 @@
-// El protagonista, como en su hoja de personaje: hombre maduro y fornido, chaqueta de cuero negra abierta
-// (cuello, puños y ruedo de punto, cierre, bolsillos), camisa negra estampada, dos cadenas de oro, reloj de oro
-// en la muñeca izquierda y pulsera en la derecha, jean oscuro recto con correa café, botas de cuero con suela
-// gruesa; pelo oscuro peinado hacia atrás con degradado a los lados, barba tupida unida a las patillas.
-// La malla es un cuerpo humano modelado de verdad (base de MakeHuman, CC0) ajustado a la hoja y vestido en
-// pipeline/human (ver su README); la cara lleva su propia textura. Es una sola malla con esqueleto de 27 huesos
-// (SkinnedMesh, una llamada de dibujo): los 14 de siempre (los que mueven las animaciones y la pelea) más
-// cuello, clavículas, manos, dedos, pulgares y puntas de los pies, que siguen a los de siempre.
+// El protagonista, como en su hoja de personaje: hombre maduro y fornido, chaqueta de cuero negra abierta,
+// camisa oscura estampada, cadena y pulsera de oro, jean oscuro recto con correa café y botas de cuero; pelo
+// oscuro peinado hacia atrás con degradado a los lados y barba tupida.
+// La malla es el modelo de Tripo H3.1 (Higgsfield) hecho desde la hoja, aligerado y con una sola textura
+// (pipeline/protagonista, ver su README): ojos color miel, la trama del jean suavizada y las orejas un poco
+// más chicas. Es una sola malla con esqueleto de 27 huesos (SkinnedMesh, una llamada de dibujo): los 14 de
+// siempre (los que mueven las animaciones y la pelea) más cuello, clavículas, manos, dedos, pulgares y puntas
+// de los pies, que siguen a los de siempre. En reposo tiene los brazos rectos y un poco abiertos (la chaqueta
+// es ancha) y las piernas rectas.
 // Se mueve con animaciones de captura de movimiento de personas reales (heroanim-data.js): parado, caminar,
 // trotar, correr, saltar, sentarse y pararse, mezcladas según la velocidad.
 // Mira hacia +x (como el resto de personas del juego); los pies apoyan en y = 0.
@@ -34,238 +35,28 @@ function buildGeometry() {
   const pos = new Int16Array(b64(D.pos)), nrm = new Int8Array(b64(D.nrm)), uv = new Uint16Array(b64(D.uv));
   const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2);
   for (let i = 0; i < n * 3; i++) { P[i] = pos[i] / D.pq; N[i] = nrm[i] / 127; }
-  for (let i = 0; i < n * 2; i++) U[i] = uv[i] === 65535 ? -1 : uv[i] / 65534;
+  for (let i = 0; i < n * 2; i++) U[i] = uv[i] / 65535;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  geo.setAttribute('color', new THREE.Uint8BufferAttribute(new Uint8Array(b64(D.col)), 3, true));
-  geo.setAttribute('huv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(Uint16Array.from(new Uint8Array(b64(D.si))), 4));
   geo.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(new Uint8Array(b64(D.sw)), 4, true));
-  // qué tela es cada vértice: 0 piel, 1 camisa, 2 jean, 3 pelo, 4 barba, 5 cuero café (botas, correa),
-  // 6 cuero de la chaqueta, 7 tejido de punto, 8-9 metal (oro, cierre, hebilla), 10 ojos
-  geo.setAttribute('cloth', new THREE.Float32BufferAttribute(Float32Array.from(new Uint8Array(b64(D.cloth))), 1));
-  // el arte de la hoja proyectado: coordenada en el atlas para la vista de frente, la de espalda y la de lado,
-  // y cuánto pesa cada una (el cuarto canal: cuánto manda la hoja sobre el color liso)
-  if (D.pw) {
-    // la pose de la hoja (brazos y piernas un poco abiertos) con los mismos huesos y pesos de la piel; en esa pose
-    // la coordenada del atlas es lineal en la posición
-    const si = new Uint8Array(b64(D.si)), sw = new Uint8Array(b64(D.sw));
-    const chains = [];
-    for (const [s, sg] of [['L', 1], ['R', -1]]) {
-      chains.push([B['arm' + s], sg * D.pose.arm, ['arm', 'fore', 'hand', 'fing', 'thumb'].map((k) => B[k + s])]);
-      chains.push([B['thigh' + s], sg * D.pose.leg, ['thigh', 'shin', 'foot', 'toe'].map((k) => B[k + s])]);
-    }
-    const PU = new Float32Array(n * 6), cloth8 = new Uint8Array(b64(D.cloth));
-    for (let i = 0; i < n; i++) {
-      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
-      let ay = y, az = z;
-      for (const [root, a, bs] of chains) {
-        let w = 0;
-        for (let k = 0; k < 4; k++) if (bs.includes(si[i * 4 + k])) w += sw[i * 4 + k] / 255;
-        if (w === 0) continue;
-        const J = BONES[root], dy = y - J[3], dz = z - J[4], c = Math.cos(a), s = Math.sin(a);
-        ay += w * (c * dy - s * dz + J[3] - y); az += w * (s * dy + c * dz + J[4] - z);
-      }
-      // lo alto del cuello de la chaqueta lee el cuero de la hoja de justo debajo, doblado hacia abajo (la hoja pinta
-      // ahí la piel del cuello y la barba)
-      const cl = D.pose.collar;
-      if (cl && (cloth8[i] === 6 || cloth8[i] === 7) && y > cl[0]) ay -= 2 * (y - cl[0]) + cl[1];
-      // la cara de la hoja va un poco más arriba que la de la malla: la altura de la cabeza se corre por tramos
-      const wp = D.pose.warp;
-      if (wp && ay > wp[0][0]) {
-        let k = 1;
-        while (k < wp.length - 1 && ay > wp[k][0]) k++;
-        const t = Math.min(1, (ay - wp[k - 1][0]) / (wp[k][0] - wp[k - 1][0]));
-        ay = wp[k - 1][1] + t * (wp[k][1] - wp[k - 1][1]);
-      }
-      for (let j = 0; j < 3; j++) {
-        const [fu, fv] = D.pfit[j], [lo, hi] = D.pclamp[j];
-        const u = fu[0] + fu[1] * x + fu[2] * ay + fu[3] * az, v = fv[0] + fv[1] * x + fv[2] * ay + fv[3] * az;
-        PU[i * 6 + j * 2] = Math.min(hi, Math.max(lo, u)); PU[i * 6 + j * 2 + 1] = Math.min(0.999, Math.max(0.001, v));
-      }
-    }
-    const ib = new THREE.InterleavedBuffer(PU, 6);
-    geo.setAttribute('puvA', new THREE.InterleavedBufferAttribute(ib, 4, 0));
-    geo.setAttribute('puvB', new THREE.InterleavedBufferAttribute(ib, 2, 4));
-    geo.setAttribute('pw', new THREE.Uint8BufferAttribute(new Uint8Array(b64(D.pw)), 4, true));
-  }
   geo.setIndex(new THREE.Uint16BufferAttribute(new Uint16Array(b64(D.idx)), 1));
   geo.computeBoundingSphere();
   return geo;
 }
-// textura de la cara y el pelo (solo la usan los vértices de la cabeza)
+// la textura: el cuerpo arriba y la cara (con más detalle) abajo a la izquierda; las coordenadas cuentan desde arriba
 const heroTex = new THREE.Texture();
 heroTex.colorSpace = THREE.SRGBColorSpace;
 heroTex.anisotropy = 4;
+heroTex.flipY = false;
 if (typeof Image !== 'undefined') {
   const im = new Image();
   im.onload = () => { heroTex.image = im; heroTex.needsUpdate = true; };
   im.src = HERO_BODY.tex;
 }
-// el atlas de la hoja (frente, espalda y lado del arte del protagonista)
-const sheetTex = new THREE.Texture();
-sheetTex.colorSpace = THREE.SRGBColorSpace;
-sheetTex.anisotropy = 4;
-sheetTex.flipY = false; // las coordenadas del atlas cuentan desde arriba, como las filas de la hoja
-if (typeof Image !== 'undefined' && HERO_BODY.ptex) {
-  const im = new Image();
-  im.onload = () => { sheetTex.image = im; sheetTex.needsUpdate = true; };
-  im.src = HERO_BODY.ptex;
-}
-
-// Textura de la ropa y el pelo, hecha en el sombreador sobre la posición de reposo de cada vértice (así se
-// queda pegada a la tela al moverse): lino con hebras y las alforzas de la guayabera, sarga del pantalón,
-// mechones del pelo, barba tupida, cuero de los zapatos. De lejos se apaga sola para no titilar.
-const CLOTH_GLSL = /* glsl */ `
-varying vec3 vRest;
-flat varying float vCloth;
-varying vec2 vHUv;
-varying vec4 vPuvA;
-varying vec2 vPuvB;
-varying vec4 vPw;
-uniform sampler2D heroTex;
-uniform sampler2D sheetTex;
-uniform float sheetOn;
-float gSa = 0.0;
-vec3 gSc = vec3(0.0);
-float hLum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
-// el mapeo de tonos Neutral del juego resta hasta 0,04 en los oscuros (oscurece y satura el jean, la piel en sombra y
-// el pelo); para lo que viene de la hoja se deshace antes, así sale con el color dibujado
-vec3 hInvNeutral(vec3 c) {
-  float t = min(c.r, min(c.g, c.b));
-  float x = t < 0.04 ? 0.4 * sqrt(max(t, 0.0)) : t + 0.04;
-  return c + (x < 0.08 ? x - 6.25 * x * x : 0.04);
-}
-float hN(vec3 p) {
-  vec3 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  vec2 o = vec2(0.0, 1.0);
-  #define H(c) fract(sin(dot(i + c, vec3(127.1, 311.7, 74.7))) * 43758.5453)
-  return mix(mix(mix(H(o.xxx), H(o.yxx), f.x), mix(H(o.xyx), H(o.yyx), f.x), f.y),
-             mix(mix(H(o.xxy), H(o.yxy), f.x), mix(H(o.xyy), H(o.yyy), f.x), f.y), f.z);
-  #undef H
-}
-// cuánto se ve un detalle de esa frecuencia a este tamaño en pantalla
-float hAA(float f) { return 1.0 - smoothstep(0.25, 0.6, f * length(fwidth(vRest))); }
-`;
-const CLOTH_APPLY = /* glsl */ `
-{
-  vec3 p = vRest;
-  float k = vCloth, m = 1.0;
-  if (vHUv.x >= 0.0) diffuseColor.rgb = diffuse * texture2D(heroTex, vHUv).rgb; // cara, pelo y barba: la textura trae su color
-  if (k > 9.5) {
-    // ojos: lisos
-  } else if (k > 0.5 && k < 1.5) {
-    // camisa negra con estampado de arabescos, en tono sobre tono
-    float sw = sin(dot(p.zy, vec2(70.0, 46.0)) + hN(p * 14.0) * 6.0) * sin(dot(p.zy, vec2(-38.0, 64.0)) + hN(p * 9.0) * 5.0);
-    m += smoothstep(0.2, 0.7, sw) * 0.55 * hAA(70.0);
-    m += (hN(p * 6.0) - 0.5) * 0.1;
-  } else if (k > 1.5 && k < 2.5) {
-    // jean: sarga en diagonal, más gastado al frente de los muslos y con arrugas detrás de la rodilla
-    m += sin((p.y + 0.6 * (p.x + p.z)) * 300.0) * 0.06 * hAA(50.0);
-    m += (hN(p * vec3(30.0, 6.0, 30.0)) - 0.5) * 0.14;
-    m += smoothstep(0.03, 0.09, p.x) * smoothstep(0.6, 0.76, p.y) * (1.0 - smoothstep(0.92, 1.02, p.y)) * 0.28;
-  } else if (k > 2.5 && k < 3.5) {
-    // pelo: mechones peinados hacia atrás, más claros arriba
-    m += (hN(p * vec3(30.0, 90.0, 150.0)) - 0.5) * 0.34 * hAA(150.0);
-    m += (hN(p * 160.0) - 0.5) * 0.2 * hAA(160.0);
-    m += smoothstep(1.85, 1.94, p.y) * 0.12;
-  } else if (k > 3.5 && k < 4.5) {
-    // barba tupida: puntos de pelo
-    m += (hN(p * 210.0) - 0.5) * 0.42 * hAA(210.0);
-    m += (hN(p * 40.0) - 0.5) * 0.12;
-  } else if (k > 4.5 && k < 5.5) {
-    // cuero café: poro y raspones
-    m += (hN(p * 70.0) - 0.5) * 0.14 * hAA(70.0) + (hN(p * 9.0) - 0.5) * 0.14;
-  } else if (k > 5.5 && k < 6.5) {
-    // cuero de la chaqueta: arrugas largas que se aclaran en los dobleces, poro fino
-    float cr = hN(p * vec3(16.0, 34.0, 16.0));
-    m += smoothstep(0.55, 0.8, cr) * 0.5 - 0.06;
-    m += (hN(p * 90.0) - 0.5) * 0.12 * hAA(90.0);
-  } else if (k > 6.5 && k < 7.5) {
-    // tejido de punto: canales finos
-    m += sin((p.x * 0.7 + p.z) * 420.0) * 0.18 * hAA(420.0);
-  } else if (k > 7.5) {
-    // metal: un poco de brillo irregular
-    m += (hN(p * 120.0) - 0.5) * 0.25;
-  } else {
-    // piel: apenas más rosada en mejillas y nudillos, sin manchas
-    m += (hN(p * 6.0) - 0.5) * 0.05;
-    // cuello: sombra bajo la barba y a los costados, como el cuello dibujado en la hoja del rostro
-    // (en la cabeza, pw.x dice cuánto es cuello: donde la cabeza baja al cuello lleva la misma sombra)
-    float nkW = vHUv.x < 0.0 ? 1.0 : vPw.x;
-    if (nkW > 0.001 && p.y > 1.46 && abs(p.z) < 0.11) {
-      float nk = smoothstep(1.46, 1.52, p.y) * nkW;
-      m *= 1.0 - nk * (0.3 * smoothstep(1.57, 1.635, p.y) + 0.16 * smoothstep(0.03, 0.075, abs(p.z)));
-      m *= 1.0 - nk * 0.08 * smoothstep(0.0015, 0.0, abs(abs(p.z) - 0.028 + 0.12 * (p.y - 1.55))) * smoothstep(1.5, 1.56, p.y);
-    }
-  }
-  // el arte de la hoja manda donde se proyecta: trae su propio cuero, costuras, estampado y gastado
-  float sa = vPw.w * sheetOn;
-  gSa = sa;
-  if (sa > 0.001) {
-    vec3 w = vPw.xyz / max(vPw.x + vPw.y + vPw.z, 1e-4);
-    vec3 sc = texture2D(sheetTex, vPuvA.xy).rgb * w.x + texture2D(sheetTex, vPuvA.zw).rgb * w.y + texture2D(sheetTex, vPuvB).rgb * w.z;
-    gSc = diffuse * sc;
-    m = mix(m, 1.0, sa);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * sc, sa);
-  }
-  diffuseColor.rgb *= m;
-  // la cabeza y los ojos (textura de la hoja del rostro), las manos y demás piel sin proyectar: van por el mismo camino que la hoja (su color de piel de la hoja, con la luz
-  // suave y sin el oscurecido del mapeo de tonos); si no, quedaban naranjas junto a la cara
-  if (sheetOn > 0.5 && (vCloth < 0.5 || vHUv.x >= 0.0)) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
-  // el cuero de la chaqueta donde no llega la hoja (lo alto del cuello, el canto junto a la garganta): con su color
-  // de cuero de la hoja y la misma luz que el resto de la chaqueta (con la del juego quedaba casi negro)
-  else if (sheetOn > 0.5 && vCloth > 5.5 && vCloth < 7.5 && p.y > 1.5) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
-}
-`;
-// brillo de borde: el cuero y el oro reflejan algo de luz al mirarlos de canto
-const SHEEN_APPLY = /* glsl */ `
-{
-  // el arte de la hoja ya trae su luz y sus sombras dibujadas: con la luz del juego encima quedaba la mitad de claro
-  // (o menos) que la hoja. Donde se proyecta, el color sale de la hoja tal cual a pleno día, con un poco del
-  // sombreado del juego (sol, sombras) y bajando con la luz de la escena (atardecer, noche, lluvia)
-  #if NUM_HEMI_LIGHTS > 0 && NUM_DIR_LIGHTS > 0
-  if (gSa > 0.001) {
-    float Ls = 0.5 * (hLum(hemisphereLights[0].skyColor) + hLum(hemisphereLights[0].groundColor)) + 0.5 * hLum(directionalLights[0].color);
-    float Lsurf = hLum(outgoingLight) / max(hLum(diffuseColor.rgb), 1e-4);
-    float shade = pow(clamp(Lsurf / max(Ls * 0.3183, 1e-4), 0.15, 2.0), 0.45);
-    vec3 lit = gSc * shade * pow(clamp(Ls / 1.55, 0.0, 1.3), 0.6);
-    outgoingLight = mix(outgoingLight, hInvNeutral(lit), gSa);
-  }
-  #else
-  outgoingLight *= 1.0 + 0.9 * gSa;
-  #endif
-  float fr = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.5);
-  // (lo que viene de la hoja ya trae sus brillos dibujados: los de aquí van suaves encima, si no el cuero se agrisa)
-  float gl = 1.0 - 0.75 * gSa;
-  if (vCloth > 5.5 && vCloth < 6.5) outgoingLight += (vec3(0.1, 0.1, 0.11) * fr + vec3(0.012)) * gl;
-  else if (vCloth > 4.5 && vCloth < 5.5) outgoingLight += vec3(0.05, 0.04, 0.03) * fr * gl;
-  else if (vCloth > 7.5 && vCloth < 9.5) outgoingLight += diffuseColor.rgb * (0.3 + 0.8 * fr);
-  // brillo del cuero (chaqueta y botas): un reflejo del sol, como en la hoja; la luz del juego no tiene brillo propio
-  #if NUM_DIR_LIGHTS > 0
-  if (vCloth > 4.5 && vCloth < 6.5) {
-    vec3 hv = normalize(directionalLights[0].direction + normalize(vViewPosition));
-    float sp = pow(max(dot(normal, hv), 0.0), 18.0);
-    outgoingLight += directionalLights[0].color * sp * (vCloth > 5.5 ? 0.16 : 0.08) * gl;
-  }
-  #endif
-  // luz de relleno en la piel y la cara (como la luz de personaje de los juegos): la cara no queda negra a contraluz
-  if (vCloth < 0.5 || vHUv.x >= 0.0) outgoingLight += diffuseColor.rgb * 0.22 * (1.0 - gSa);
-}
-`;
-const matHero = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-matHero.onBeforeCompile = (sh) => {
-  sh.uniforms.heroTex = { value: heroTex };
-  sh.uniforms.sheetTex = { value: sheetTex };
-  sh.uniforms.sheetOn = { value: HERO_BODY.pw ? 1 : 0 };
-  sh.vertexShader = 'attribute float cloth;\nattribute vec2 huv;\nattribute vec4 puvA;\nattribute vec2 puvB;\nattribute vec4 pw;\n' +
-    'varying vec3 vRest;\nflat varying float vCloth;\nvarying vec2 vHUv;\nvarying vec4 vPuvA;\nvarying vec2 vPuvB;\nvarying vec4 vPw;\n' +
-    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;\nvCloth = cloth;\nvHUv = huv;\nvPuvA = puvA;\nvPuvB = puvB;\nvPw = pw;');
-  sh.fragmentShader = CLOTH_GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + CLOTH_APPLY)
-    .replace('#include <opaque_fragment>', SHEEN_APPLY + '#include <opaque_fragment>');
-};
-matHero.customProgramCacheKey = () => 'gye-hero-cloth-10';
+// un poco de luz propia (como la luz de personaje de los juegos): de noche y a contraluz se le ve la cara
+const matHero = new THREE.MeshLambertMaterial({ map: heroTex, emissive: '#ffffff', emissiveMap: heroTex, emissiveIntensity: 0.16 });
 
 let heroGeo = null;
 export function makeHero(opts = {}) {
@@ -300,8 +91,8 @@ const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 // Las vueltas de caminar, trotar y correr empiezan con el pie izquierdo adelante, así se mezclan
 // en la misma fase del paso.
 const NB = ANB;
-// (retarget.py ya pasa las capturas al largo de estas piernas: paso y cadera vienen a escala)
-const LEGK = 1;
+// (retarget.py pasó las capturas al largo de las piernas del modelo anterior; legk las lleva a las de este)
+const LEGK = HERO_BODY.legk || 1;
 const CLIP = {};
 for (const [k, c] of Object.entries(HERO_ANIMS)) {
   CLIP[k] = { dur: c.dur, stride: c.stride * LEGK, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
@@ -509,9 +300,9 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   rotModel(bn, B.head, _az, -0.023 * br);
   rotModel(bn, B.armL, _ax, 0.018 * br);
   rotModel(bn, B.armR, _ax, -0.018 * br);
-  // los brazos, un poco abiertos: con estas proporciones (cadera ancha, brazos pegados) la mano no roza el muslo
-  rotModel(bn, B.armL, _ax, 0.11 * lw);
-  rotModel(bn, B.armR, _ax, -0.11 * lw);
+  // los brazos ya vienen un poco abiertos en la malla (la chaqueta es ancha); parado y andando, apenas un poco más
+  rotModel(bn, B.armL, _ax, 0.03 * lw);
+  rotModel(bn, B.armR, _ax, -0.03 * lw);
 
   // huesos de ayuda: el cuello acompaña a la cabeza, las clavículas un poco a los brazos; los dedos van
   // algo cerrados y en la pelea hacen puño
