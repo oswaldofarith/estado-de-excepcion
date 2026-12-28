@@ -113,7 +113,7 @@ if (que === 'calle') {
     const q = { h: o.a.h, heading: Math.atan2(o.b.pos.z - o.a.pos.z, o.b.pos.x - o.a.pos.x), pos: { x: (o.a.pos.x + o.b.pos.x) / 2, z: (o.a.pos.z + o.b.pos.z) / 2 } }, dist = 4 + o.d;
     const r = { a: o.a.ge.id + ' ' + JSON.stringify(T.poses.cuenta), d: o.d, u: window.__foto(q, Math.PI / 2 - 0.25, dist), u2: window.__foto(q, -Math.PI / 2 + 0.25, dist) }; window.__quieto(false); return r;
   }).catch((e) => ({ err: String(e).slice(0, 300) }));
-  check('calle: uno saluda y el otro responde', !!par.u || (cual === 'tel' && par.hubo) /* en el celular hay poca gente: basta con que haya pasado; la foto es de la computadora */, par.err || `${par.a}, a ${(par.d || 0).toFixed(1)} m`); guarda(`${cual}-calle-par-a`, par.u); guarda(`${cual}-calle-par-b`, par.u2);
+  check('calle: uno saluda y el otro responde', !!par.u || par.hubo /* basta con que haya pasado: coincidir los dos en la foto depende de la suerte; cuántas veces pasa lo mide smoke-poses-calle */, par.err || `${par.a}, a ${(par.d || 0).toFixed(1)} m`); if (!par.u && par.hubo) console.log('     [i] pasó, pero sin foto de los dos a la vez'); guarda(`${cual}-calle-par-a`, par.u); guarda(`${cual}-calle-par-b`, par.u2);
   check('calle: salieron todas', !faltan.size, [...faltan].join(', '));
   // lo que cuesta: el mismo cuadro con ocho personas haciendo gestos y sin ellos
   const m = await p.evaluate(() => {
