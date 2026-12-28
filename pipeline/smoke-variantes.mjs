@@ -70,7 +70,7 @@ for (const low of [false, true]) {
     let c3 = 0; for (const g of T.p3d.grupos.values()) c3 += g.mallas[0].n; if (c3 > (low ? 11 : 24)) cerca3++;
     for (const p of T.peds) if (p.down > 0 && p.h.look.kind === 'kid') ninoCaido++;
     // a la vista y cerca, nadie cambia de cuerpo
-    for (const p of T.peds) { const id = p.h.m3 ? p.h.m3.cuerpo.id : null, a = antes.get(p); const d = Math.hypot(p.pos.x - jug.pos.x, p.pos.z - jug.pos.z); if (a && a.id !== id && a.k === k - 1 && d < 25 && k > 400) { const s = Math.cos(Math.atan2(p.pos.z - jug.pos.z, p.pos.x - jug.pos.x) - yaw); if (s > 0.8) cambio++; } antes.set(p, { id, k }); }
+    for (const p of T.peds) { const id = p.h.m3 ? p.h.m3.cuerpo.id : null, a = antes.get(p); const d = Math.hypot(p.pos.x - jug.pos.x, p.pos.z - jug.pos.z); if (a && a.id !== id && a.k === k - 1 && d < 25 && k > 400) { const s = Math.cos(Math.atan2(p.pos.z - jug.pos.z, p.pos.x - jug.pos.x) - yaw); if (s > 0.8) { cambio++; console.log('CAMBIO', low ? 'tel' : 'pc', a.id, '->', id, 'd', d.toFixed(1), 'antes a', a.d.toFixed(1), 'h igual', a.h === p.h, 'edad', (p.h.t0h = T.crowd.t - p.h.nace).toFixed(2), 'libres', T.p3d.libres.length, 'original', p.h.id3 || '-', 'down', p.down || 0, 'via', !!p.via, 'fi', !!p.fi, 'cos', s.toFixed(2)); } } antes.set(p, { id, k, d, h: p.h }); }
     if (k % 30 || k < 300) continue;
     const l = T.peds.filter((p) => Math.hypot(p.pos.x - jug.pos.x, p.pos.z - jug.pos.z) < 40);
     cerca += l.length; con += l.filter((p) => p.h.m3).length;
