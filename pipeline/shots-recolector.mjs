@@ -210,6 +210,22 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   await ctx.close();
 }
 
+// ---------- en el panel de administración: el modelo entero ----------
+if (want('admin')) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(base + '?admin', { waitUntil: 'load', timeout: 120000 });
+  await page.waitForFunction(() => document.querySelector('#admin [data-id="veh:basura"]'), null, { timeout: 240000 });
+  await page.evaluate(() => document.querySelector('#admin [data-id="veh:basura"]').scrollIntoView({ block: 'center' }));
+  await page.click('#admin [data-id="veh:basura"] .txt');
+  await page.waitForTimeout(3000);
+  const ok = await page.waitForFunction(() => { const l = document.querySelector('#admin .adm-loading'); return l && l.classList.contains('hidden'); }, null, { timeout: 60000 }).then(() => true, () => false);
+  await page.waitForTimeout(3000);
+  await shot(page, 'admin.png');
+  check('admin: se ve el modelo entero y sin errores', ok && !errors.length, errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 // ---------- subirse, manejarlo, chocarlo y bajarse ----------
 for (const size of ['pc', 'tel']) {
   if (!want('manejar-' + size)) continue;

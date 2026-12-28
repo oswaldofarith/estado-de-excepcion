@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-dia, pc-noche, tel-dia, tel-noche, manejar-pc, manejar-tel]
+        parte: [pc-dia, pc-noche, tel-dia, tel-noche, admin, manejar-pc, manejar-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

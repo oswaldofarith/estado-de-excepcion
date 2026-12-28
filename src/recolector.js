@@ -166,6 +166,15 @@ function arma() {
   return m;
 }
 
+// el completo, para verlo de cerca en el panel de administración; null mientras se baja
+function completo() {
+  const s = listo();
+  if (!s) return null;
+  const m = makeGarbageMesh();
+  viste(m, s, CERCA);
+  return m;
+}
+
 // unas veces por segundo (traffic.js), como los buses urbanos
 export function updateRecolectores(vehicles, px, pz, cerca) {
   for (const v of vehicles) {
@@ -184,4 +193,4 @@ function sincroniza(v) {
   if (u.gente) u.gente.visible = !(v.burnt || v.fire);
 }
 
-Object.assign(T, { make: arma, onSync: sincroniza });
+Object.assign(T, { make: arma, completo, onSync: sincroniza });
