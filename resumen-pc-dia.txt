@@ -1,0 +1,11 @@
+ok   pc-dia: modelo, ruedas y puertas en su lugar y con su tamaño {"ok":true,"tris":24605,"wheels":4,"doors":["1","-1"],"tex":1024,"L":4.65,"W":1.9,"H":1.77,"t":[4.65,1.89,1.73],"tag":{"name":"Haval H6","kind":"Híbrido: en lo lento va en silencio"}}
+ok   pc-dia: a 50 m usa el liviano y de cerca vuelve el suyo {"lejos":[1,false],"cerca":true,"map":true}
+ok   pc-dia: abre las dos puertas de adelante [true,{"1":1,"-1":1}]
+ok   pc-dia: y las cierra [true,{"1":0,"-1":0}]
+ok   pc-dia: se abolla, se quema y al arreglarlo queda como nuevo {"dent":true,"m0":true,"m1":false,"m2":true,"dent2":false,"lv":0}
+ok   pc-dia: de color #a51f24 
+ok   pc-dia: de color #1f3a68 
+ok   pc-dia: de color #16181b 
+ok   pc-dia: de color #f3f3f0 
+ok   pc-dia: peso en pantalla {"con":{"fps":1.8,"triangles":647107,"calls":146},"sin":{"fps":0.3,"triangles":605923,"calls":134},"con2":{"fps":0.8,"triangles":649685,"calls":147},"texturas":30}
+ok   pc-dia: sin errores en la consola 
