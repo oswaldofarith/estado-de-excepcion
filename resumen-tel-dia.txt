@@ -1,0 +1,7 @@
+ok   tel-dia: las llantas pisan la calle, ni hundidas ni en el aire {"calle":0.1,"l":[0.01,0.01,0.001,0.001,0.001,0.001]}
+ok   tel-dia: el camión con su modelo, seis ruedas y sus recolectores en el estribo {"calle":"1 Callejón 52A SE","L":85,"donde":[-428,7119],"ok":true,"tris":17774,"tex":1024,"ruedas":6,"largo":9.99,"alto":3.4,"pies":0.622,"letreros":0}
+ok   tel-dia: la baliza parpadea al recoger {"vio":[20,20]}
+ok   tel-dia: de lejos usa la malla liviana y de cerca vuelve la completa {"lejos":true,"tris":2028,"cerca":true}
+ok   tel-dia: peso en pantalla {"con":{"fps":1.8,"triangles":378539,"calls":102},"sin":{"fps":1.8,"triangles":348907,"calls":89},"con2":{"fps":2,"triangles":376895,"calls":102},"texturas":32}
+ok   tel-dia: se abolla, se quema (sin nadie en el estribo) y al arreglarlo queda como nuevo {"dent":true,"m0":true,"m1":false,"g1":false,"m2":true,"g2":true,"dent2":false,"lv":0}
+ok   tel-dia: sin errores en la consola 
