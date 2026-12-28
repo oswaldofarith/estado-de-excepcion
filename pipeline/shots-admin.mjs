@@ -376,25 +376,25 @@ async function run(size, phone) {
   check(size, '«Volver al nombre del juego»', !nm0.st && nm0.label === nm0.m0, JSON.stringify(nm0));
   // el carro del personaje: su nombre y su color, que se le pone en el juego
   check(size, 'escoger tu carro', await pick(page, 'veh:propio', phone));
-  const own = '#admin .adm-edit[data-edit="m_ceibo_estero"]';
-  check(size, 'debajo de tu carro están su nombre y sus colores', await page.evaluate((s2) => { const e = document.querySelector(s2); return !!e && !!e.querySelector('input[data-text="nombre:m_ceibo_estero"]') && e.querySelectorAll('.chip').length >= 10 && !e.querySelector('[data-freq]'); }, own));
-  await typeIn(`${own} input[data-text="nombre:m_ceibo_estero"]`, 'Mi Nave');
+  const own = '#admin .adm-edit[data-edit="m_deepal_propio"]';
+  check(size, 'debajo de tu carro están su nombre y sus colores', await page.evaluate((s2) => { const e = document.querySelector(s2); return !!e && !!e.querySelector('input[data-text="nombre:m_deepal_propio"]') && e.querySelectorAll('.chip').length >= 10 && !e.querySelector('[data-freq]'); }, own));
+  await typeIn(`${own} input[data-text="nombre:m_deepal_propio"]`, 'Mi Nave');
   const col = await page.evaluate((s2) => document.querySelectorAll(s2 + ' [data-paint]')[3].dataset.paint, own);
   await tap(`${own} [data-paint="${col}"]`);
-  const oc1 = await page.evaluate(() => { const g = window.__gye, c = g.ownCar, st = JSON.parse(localStorage.getItem('gye-admin')); return { pick: (st.pick || {}).m_ceibo_estero, paint: c && c.paint, want: c && c.wantPaint, name: (st.texts || {})['nombre:m_ceibo_estero'], label: c && g.modelLabel(c).name }; });
+  const oc1 = await page.evaluate(() => { const g = window.__gye, c = g.ownCar, st = JSON.parse(localStorage.getItem('gye-admin')); return { pick: (st.pick || {}).m_deepal_propio, paint: c && c.paint, want: c && c.wantPaint, name: (st.texts || {})['nombre:m_deepal_propio'], label: c && g.modelLabel(c).name }; });
   check(size, 'tu carro toma el nombre y el color escogidos', oc1.pick === col && (oc1.paint === col || oc1.want === col) && oc1.name === 'Mi Nave' && oc1.label === 'Mi Nave · tu carro', JSON.stringify(oc1));
   // abollado (por la prueba del daño) se pinta al arreglarlo, como en la gasolinera
   const oc2 = await page.evaluate(() => { const g = window.__gye, c = g.ownCar; g.damage.repair(c); return c.paint; });
   check(size, 'arreglado, tu carro queda del color escogido', oc2 === col, oc2);
   await page.evaluate((s2) => { const i = document.querySelector(s2 + ' input[data-coladd]'); i.value = '#ff00aa'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, own);
   await page.waitForTimeout(500);
-  const oc3 = await page.evaluate(() => ({ paint: window.__gye.ownCar.paint, cols: (JSON.parse(localStorage.getItem('gye-admin')).colors || {}).m_ceibo_estero }));
+  const oc3 = await page.evaluate(() => ({ paint: window.__gye.ownCar.paint, cols: (JSON.parse(localStorage.getItem('gye-admin')).colors || {}).m_deepal_propio }));
   check(size, 'agregar un color a tu carro se lo pone', oc3.paint === '#ff00aa' && (oc3.cols || []).includes('#ff00aa'), JSON.stringify(oc3));
   await shot(page, P('14g-tu-carro'));
   await tap(`${own} [data-colreset]`);
-  await tap(`#admin [data-textreset="nombre:m_ceibo_estero"]`);
-  const oc4 = await page.evaluate(() => { const g = window.__gye, st = JSON.parse(localStorage.getItem('gye-admin')); return { pick: (st.pick || {}).m_ceibo_estero || null, paint: g.ownCar.paint, label: g.modelLabel(g.ownCar).name }; });
-  check(size, 'tu carro vuelve al plateado y a su nombre', !oc4.pick && oc4.paint === '#c5cacf' && oc4.label === 'Ceibo Estero · tu carro', JSON.stringify(oc4));
+  await tap(`#admin [data-textreset="nombre:m_deepal_propio"]`);
+  const oc4 = await page.evaluate(() => { const g = window.__gye, st = JSON.parse(localStorage.getItem('gye-admin')); return { pick: (st.pick || {}).m_deepal_propio || null, paint: g.ownCar.paint, label: g.modelLabel(g.ownCar).name }; });
+  check(size, 'tu carro vuelve al plateado y a su nombre', !oc4.pick && oc4.paint === '#c5cacf' && oc4.label === 'Deepal S05 · tu carro', JSON.stringify(oc4));
   // la descripción de un lugar
   await tab(page, 'lug', phone);
   const nLug = await page.evaluate(() => window.__gye.admin.items.filter((q) => q.tab === 'lug').length);

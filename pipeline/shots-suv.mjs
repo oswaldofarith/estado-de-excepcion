@@ -1,5 +1,5 @@
-// Prueba en Chromium sin pantalla del carro del personaje, el Ceibo Estero (SUV eléctrico de diseño propio:
-// pipeline/ceibo-estero.mjs). Revisa que al empezar esté al lado con su modelo detallado, que se vea detallado
+// Prueba en Chromium sin pantalla del carro del personaje, el Deepal S05 (su modelo:
+// pipeline/carros-tripo). Revisa que al empezar esté al lado con su modelo detallado, que se vea detallado
 // aunque la opción «Carros reales de cerca» esté apagada, que la puerta se abra al subir y al bajar, que los
 // avisos digan su nombre y cuánto pesa en pantalla. Deja hojas del carro solo (de día y de noche, con las
 // puertas abiertas) y capturas del juego a pie y manejando, en computadora y en teléfono.
@@ -98,16 +98,16 @@ const VIEWS = [[5.2, 3.6, 1.7, 0.75, 30], [0, 7.2, 1.2, 0.8, 30], [-5.2, 3.6, 1.
     const g = window.__gye, H = window.__H, c = g.ownCar, p = g.player;
     const det = await H.waitLevel(c, 0, 60000);
     return { name: c.t.model.name, own: !!c.t.own, ev: c.t.ev, d: Math.hypot(c.pos.x - p.pos.x, c.pos.z - p.pos.z), det, tris: H.tris(c), doors: !!c.mesh.userData.body.userData.doors, wheels: c.mesh.userData.body.children.length,
-      inTraffic: g.traffic.vehicles.filter((v) => v !== c && v.t && v.t.model && /Ceibo Estero/.test(v.t.model.name)).length };
+      inTraffic: g.traffic.vehicles.filter((v) => v !== c && v.t && v.t.own).length };
   });
-  check('pc: el Ceibo Estero está al lado al empezar', st.name === 'Ceibo Estero' && st.own && st.ev && st.d < 9, JSON.stringify(st));
+  check('pc: el Deepal S05 está al lado al empezar', st.name === 'Deepal S05' && st.own && st.ev && st.d < 9, JSON.stringify(st));
   check('pc: se ve con su modelo detallado', st.det && st.doors, `${st.tris} triángulos`);
   check('pc: no sale en el tráfico', st.inTraffic === 0);
   await page.waitForTimeout(1500);
   await shot(page, 'pc-dia-a-pie.png');
-  save('ceibo-dia.jpg', await page.evaluate((V) => window.__H.sheet(window.__gye.ownCar, V, 3, 720, 450, true), VIEWS));
+  save('deepal-dia.jpg', await page.evaluate((V) => window.__H.sheet(window.__gye.ownCar, V, 3, 720, 450, true), VIEWS));
   // las dos puertas abiertas (hoja del carro solo)
-  save('ceibo-puertas.jpg', await page.evaluate(async (V) => {
+  save('deepal-puertas.jpg', await page.evaluate(async (V) => {
     const g = window.__gye, H = window.__H, c = g.ownCar;
     g.swingDoor(c, -1, 60); g.swingDoor(c, 1, 60);
     for (let i = 0; i < 300 && Math.abs(H.doorAngle(c, -1)) < 1.1; i++) await H.sleep(200);
@@ -137,7 +137,7 @@ const VIEWS = [[5.2, 3.6, 1.7, 0.75, 30], [0, 7.2, 1.2, 0.8, 30], [-5.2, 3.6, 1.
     await H.sleep(1500);
     return lv;
   });
-  check('pc: con «Carros reales de cerca» apagado el Ceibo sigue detallado', off === 0, `nivel ${off}`);
+  check('pc: con «Carros reales de cerca» apagado el Deepal sigue detallado', off === 0, `nivel ${off}`);
   // recargar para dejar las puertas como al empezar
   await ctx.close();
   check('pc (inicio): sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
@@ -159,7 +159,7 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
   });
   await page.waitForTimeout(12000);
   await shot(page, `${tag}-a-pie-vista-baja.png`);
-  if (hour > 18) save(`ceibo-${tag}.jpg`, await page.evaluate((V) => window.__H.sheet(window.__gye.ownCar, V.slice(0, 3), 3, 720, 450, false), VIEWS));
+  if (hour > 18) save(`deepal-${tag}.jpg`, await page.evaluate((V) => window.__H.sheet(window.__gye.ownCar, V.slice(0, 3), 3, 720, 450, false), VIEWS));
   // subir: la puerta del conductor se abre y se cierra
   const go = await page.evaluate(() => {
     const g = window.__gye, c = g.ownCar, p = g.player;
@@ -173,14 +173,14 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
   let maxIn = 0, shotDone = false, lab = '', inside = false;
   for (let i = 0; i < 600 && !(inside && lab); i++) {
     const s = await page.evaluate(() => ({ a: window.__H.doorAngle(window.__gye.ownCar), in: window.__gye.player.vehicle === window.__gye.ownCar, t: document.querySelector('#toast').textContent }));
-    if (/Ceibo Estero/.test(s.t)) lab = s.t;
+    if (/Deepal S05/.test(s.t)) lab = s.t;
     inside = s.in;
     maxIn = Math.max(maxIn, Math.abs(s.a || 0));
     if (!shotDone && Math.abs(s.a || 0) > 0.25) { await shot(page, `${tag}-subiendo.png`); shotDone = true; }
     await page.waitForTimeout(200);
   }
   check(`${tag}: sube al carro`, inside, `ángulo máximo visto de la puerta ${maxIn.toFixed(2)} (la prueba va muy lenta; la medida buena es la de «mini»)`);
-  check(`${tag}: el aviso al subir dice Ceibo Estero`, /Ceibo Estero/.test(lab), lab.replace(/\s+/g, ' ').slice(0, 120));
+  check(`${tag}: el aviso al subir dice Deepal S05`, /Deepal S05/.test(lab), lab.replace(/\s+/g, ' ').slice(0, 120));
   // manejar un poco
   await page.evaluate(async () => { const c = window.__gye.ownCar; for (let i = 0; i < 60; i++) { c.vel.x = Math.cos(c.heading) * 7; c.vel.z = Math.sin(c.heading) * 7; await window.__H.sleep(100); } });
   await shot(page, `${tag}-manejando.png`);
@@ -255,7 +255,7 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
   check('mini: sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
-// ---------- viaje con el mapa: el aviso nombra al Ceibo; panel de administración ----------
+// ---------- viaje con el mapa: el aviso nombra al Deepal; panel de administración ----------
 {
   const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
   await page.evaluate(HELPERS);
@@ -267,11 +267,11 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
       const it = items.find((q) => q.type === 'propio');
       out.item = it ? { name: it.name, group: it.group, lock: it.lock } : null;
     } catch (e) { out.err = String(e); }
-    out.credits = (g.options.credits ? g.options.credits() : []).filter((c) => /ceibo_estero/i.test(c.id)).map((c) => c.title);
+    out.credits = (g.options.credits ? g.options.credits() : []).filter((c) => /deepal_s05/i.test(c.id)).map((c) => c.title);
     return out;
   });
-  check('administración: el Ceibo Estero está en la lista', !!info.item && /Ceibo Estero/.test(info.item.name), JSON.stringify(info));
-  check('créditos: el Ceibo figura como diseño propio', info.credits.length === 1, info.credits.join(' '));
+  check('administración: el Deepal S05 está en la lista', !!info.item && /Deepal S05/.test(info.item.name), JSON.stringify(info));
+  check('créditos: el Deepal figura como hecho para el juego', info.credits.length === 1, info.credits.join(' '));
   check('viaje/administración: sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

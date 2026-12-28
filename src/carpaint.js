@@ -24,7 +24,8 @@ export const CAR_REFL = {
 };
 
 export const matCar = new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffffff', shininess: 24 });
-matCar.onBeforeCompile = (sh) => {
+matCar.onBeforeCompile = laca;
+function laca(sh) {
   sh.uniforms.uCarZen = CAR_REFL.zenith;
   sh.uniforms.uCarHor = CAR_REFL.horizon;
   sh.uniforms.uCarGnd = CAR_REFL.ground;
@@ -47,8 +48,35 @@ matCar.onBeforeCompile = (sh) => {
   float dark = 1.0 - clamp(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * 2.2, 0.0, 1.0);
   outgoingLight += vGloss * (env * fr * uCarAmt * (0.4 + 0.6 * dark) + uCarRim * edge * edge * (0.35 + 0.65 * dark));
 }`);
-};
+}
 matCar.customProgramCacheKey = () => 'gye-carpaint-1';
+
+// Los modelos con textura (el Deepal S05 y la Tahoe, pipeline/carros-tripo): la misma laca, con el color sacado de
+// una imagen y una máscara que dice qué es pintura (rojo) y cuánto brilla cada punto (verde). En la imagen la pintura
+// va en gris claro (222): aquí se multiplica por el color del vértice, que es el del carro (y lo oscurecen los golpes).
+// El «gloss» del vértice sube o baja el brillo de la pintura; con menos de 0.4 (la cara de adentro de las puertas)
+// no se usa la imagen, solo el color del vértice.
+const PINTURA = '0.7305'; // el gris 222 en luz lineal
+export function texturedCarMat(map, mask) {
+  const m = new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffffff', shininess: 24, map });
+  m.onBeforeCompile = (sh) => {
+    laca(sh);
+    sh.uniforms.uMask = { value: mask };
+    const i = sh.fragmentShader.indexOf('void main()');
+    sh.fragmentShader = 'uniform sampler2D uMask;\n' + sh.fragmentShader.slice(0, i) + sh.fragmentShader.slice(i)
+      .replaceAll('vGloss', 'carGloss')
+      .replace('#include <map_fragment>', '')
+      .replace('#include <color_fragment>', /* glsl */ `float carGloss = 0.15;
+if (vGloss > 0.4) {
+  vec3 tx = texture2D(map, vMapUv).rgb;
+  vec2 mk = texture2D(uMask, vMapUv).rg;
+  diffuseColor.rgb = mix(tx, vColor.rgb * tx / ${PINTURA}, mk.r);
+  carGloss = mk.g * mix(1.0, vGloss, mk.r);
+} else diffuseColor.rgb = vColor.rgb;`);
+  };
+  m.customProgramCacheKey = () => 'gye-carpaint-tex-1';
+  return m;
+}
 
 // colores de la carrocería (carbody.js) y su brillo; lo demás (luces, placas, aros pintados) queda medio
 const _c = new THREE.Color();

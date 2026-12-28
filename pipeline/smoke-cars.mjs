@@ -120,16 +120,16 @@ for (const [n, t] of rows) console.log(`  0-100 km/h ${n}: ${t.toFixed(1)} s`);
 const ev = rows.filter(([n]) => /BYD|Dongfeng Nammi/.test(n)).map((r) => r[1]);
 const ice = rows.filter(([n]) => !/BYD|Dongfeng Nammi/.test(n)).map((r) => r[1]);
 if (Math.max(...ev) >= Math.min(...ice)) fail('algún eléctrico no acelera más que todos los de combustión');
-// el carro propio del personaje: el Ceibo Estero (diseño propio), eléctrico y plateado; no sale en el tráfico
+// el carro propio del personaje: el Deepal S05 (con su propio tipo, aparte del de la calle), eléctrico y plateado; no sale en el tráfico
 {
   const { MERCURY_SILVER } = await import('../src/carmodels.js');
   const t = CAR_TYPES.propio;
-  if (MODELS.some((m) => /ceibo estero/i.test(m.name))) fail('el Ceibo Estero no debería salir en el tráfico');
-  if (!t || t.model.name !== 'Ceibo Estero') fail('el carro propio no es el Ceibo Estero');
+  if (MODELS.some((m) => m.id === 'm_deepal_propio')) fail('el Deepal propio no debería salir en el tráfico');
+  if (!t || t.model.name !== 'Deepal S05') fail('el carro propio no es el Deepal S05');
   else {
-    if (!t.ev || !t.snd.ev) fail('el Ceibo Estero propio no es eléctrico');
+    if (!t.ev || !t.snd.ev) fail('el Deepal S05 propio no es eléctrico');
     const v = new Vehicle(world, 'propio', 0, 0, 0);
-    if (!v.mesh.userData.body.userData.key.includes(MERCURY_SILVER)) fail('el Ceibo Estero propio no sale plateado');
+    if (!v.mesh.userData.body.userData.key.includes(MERCURY_SILVER)) fail('el Deepal S05 propio no sale plateado');
     const lab = modelLabel(v);
     console.log(`carro propio: ${lab.name} · ${MERCURY_SILVER}`);
     releaseCarMesh(v);

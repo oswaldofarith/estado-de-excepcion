@@ -7,7 +7,7 @@ import { CAR_TYPES } from './actors.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId } from './car3d.js';
 import { adminPrefs } from './adminprefs.js';
 import { sectorOf } from './sectores.js';
 
@@ -73,7 +73,7 @@ const LIST = [
   ['Toyota Raize', 'u', 4.03, 1.71, 1.62, 1.8, {}],
   ['Toyota Yaris', 's', 4.42, 1.73, 1.49, 1.8, {}],
   // ---- diseño propio del juego ----
-  // Ceibo Chongón: una camioneta grande de tres filas, de la misma marca inventada que el Ceibo Estero del personaje.
+  // Ceibo Chongón: una camioneta grande de tres filas, de marca inventada.
   // No copia a ningún carro real. Su modelo detallado (pipeline/ceibo-chongon.mjs) abre las cuatro puertas, el capó
   // y la compuerta.
   ['Ceibo Chongón', 'x', 5.30, 2.02, 1.94, 0.8, { v8: 1, max: 37, acc: 13.5, mass: 1.7, note: 'diseño propio de tres filas: abre puertas, capó y compuerta' }],
@@ -97,7 +97,7 @@ function pickPaint(rnd, id) {
 export const TAXI = '#f6c90e';
 export const PAINT_LIST = PAINT.map((p) => p[0]);
 export { pickPaint };
-// el carro propio del personaje: un Ceibo Estero (más abajo) en un plateado claro y frío
+// el carro propio del personaje: un Deepal S05 (más abajo) en un plateado claro y frío
 export const MERCURY_SILVER = '#c5cacf';
 
 // manejo de base por silueta
@@ -163,24 +163,24 @@ for (const [id, name, sil, L, W, H, o, livery, tag] of SPECIAL) {
 
 // el taxi del inicio del juego y otros que se piden por nombre de tipo
 CAR_TYPES.taxi = { ...CAR_TYPES.m_kia_soluto, taxi: true };
-// El carro del personaje principal, estacionado a su lado al empezar: un Ceibo Estero, un SUV eléctrico compacto
-// de diseño propio. La marca y el modelo son inventados (no copia a ningún carro real) y no sale en el tráfico.
-// Su modelo detallado lo arma pipeline/ceibo-estero.mjs; se ve siempre de cerca, aunque la opción «Carros reales
-// de cerca» esté apagada. Corre y pesa como el carro que tenía antes el personaje, para que el manejo no cambie.
+// El carro del personaje principal, estacionado a su lado al empezar: un Deepal S05. Tiene su propio tipo, aparte
+// del Deepal de la calle, para que su nombre y su color se escojan solos en el panel; los dos usan el mismo modelo
+// detallado (detail; lo arma pipeline/carros-tripo). El suyo se ve siempre de cerca (fijo), aunque la opción «Carros
+// reales de cerca» esté apagada. Reemplazó al Ceibo Estero (adminprefs.js pasa lo que se le había cambiado). Corre y pesa como el carro que tenía antes el personaje, para que el manejo no cambie.
 {
   const o = { e: 1, max: 42, acc: 12 }, b = BASE.u;
-  const m = { id: 'm_ceibo_estero', name: 'Ceibo Estero', sil: 'u', L: 4.40, W: 1.86, H: 1.66, w: 0, o, ev: true, hybrid: false, diesel: false, v8: false };
-  CAR_TYPES.m_ceibo_estero = {
+  const m = { id: 'm_deepal_propio', detail: 'm_deepal_s05', name: 'Deepal S05', sil: 'u', L: 4.62, W: 1.90, H: 1.60, w: 0, o, ev: true, hybrid: false, diesel: false, v8: false };
+  CAR_TYPES.m_deepal_propio = {
     L: m.L, W: m.W, H: m.H, max: o.max, acc: o.acc, grip: b.grip, turn: b.turn, mass: b.mass * 1.1,
     ev: true, model: m, snd: sound(m), make: makeModelMesh,
   };
 }
-export const OWN_MODEL = CAR_TYPES.m_ceibo_estero.model;
-CAR_TYPES.propio = { ...CAR_TYPES.m_ceibo_estero, paint: MERCURY_SILVER, own: true };
+export const OWN_MODEL = CAR_TYPES.m_deepal_propio.model;
+CAR_TYPES.propio = { ...CAR_TYPES.m_deepal_propio, paint: MERCURY_SILVER, own: true, fijo: true };
 // el nombre y el color del carro del personaje, con lo cambiado en el panel de administración (adminprefs.js)
 export const OWN_ID = OWN_MODEL.id;
-// short: «Ceibo», como lo nombran los avisos («Tu Ceibo está al lado»); con un nombre puesto en el panel, ese nombre
-export const ownName = (short = false) => adminPrefs.text('nombre:' + OWN_ID) || (short ? 'Ceibo' : OWN_MODEL.name);
+// short: «Deepal», como lo nombran los avisos («Tu Deepal está al lado»); con un nombre puesto en el panel, ese nombre
+export const ownName = (short = false) => adminPrefs.text('nombre:' + OWN_ID) || (short ? 'Deepal' : OWN_MODEL.name);
 export const ownPaint = () => adminPrefs.pick(OWN_ID) || MERCURY_SILVER;
 // la paleta de donde se escoge su color en el panel (sin cambiar: el plateado y los colores de la calle)
 export const ownColors = () => adminPrefs.colors(OWN_ID) || [MERCURY_SILVER, ...PAINT_LIST.filter((c) => c !== MERCURY_SILVER)];
@@ -336,7 +336,7 @@ let nearMax = 12; // carros detallados a la vez (el del jugador siempre entra)
 export function setDetailBudget(n) { nearMax = n; }
 const _near = [];
 export function updateCarLods(vehicles, px, pz) {
-  const idx = loadIndex(), on = detailedCarsOn(); // con la opción apagada, solo el carro del personaje
+  const idx = loadIndex(), on = detailedCarsOn(); // con la opción apagada, solo el del personaje y la Tahoe
   _near.length = 0;
   for (const v of vehicles) {
     const t = v.t, body = v.mesh && v.mesh.userData.body;
@@ -346,7 +346,7 @@ export function updateCarLods(vehicles, px, pz) {
     const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
     const lv = body.userData.level || 1;
     let want = v.driver !== 'player' && (lv === 2 ? d > FAR_OUT : d > FAR_IN) ? 2 : 1;
-    if (want === 1 && idx && (on || t.own) && idx.has(t.model.id) && (v.driver === 'player' || d < (lv === 0 ? NEAR_OUT : NEAR_IN))) {
+    if (want === 1 && idx && (on || t.fijo) && idx.has(detId(t.model)) && (v.driver === 'player' || d < (lv === 0 ? NEAR_OUT : NEAR_IN))) {
       _near.push(v); v._lodD = v.driver === 'player' ? -1 : d; v._lodE = e;
       continue;
     }
@@ -363,13 +363,14 @@ export function updateCarLods(vehicles, px, pz) {
 function setLevel(v, body, e, lv) {
   const t = v.t;
   if (lv === 0) {
-    const dd = detailFor(t.model.id, t.own);
+    const dd = detailFor(detId(t.model), t.fijo);
     if (!dd) return false;
     if (body.userData.level === 0 && body.geometry === e.gd) return true;
     if (!e.gd) e.gd = detailedBody(dd, colorOfKey(body.userData.key, t), t.taxi);
     body.geometry = e.gd;
     if (e.gdd === undefined) e.gdd = detailedDoors(dd, colorOfKey(body.userData.key, t));
     const s = detailedShared(dd);
+    bodyMat(body, s.mat);
     lamps(body, s.f, s.b);
     attachWheels(body, s);
     attachDoors(body, e.gdd);
@@ -381,12 +382,16 @@ function setLevel(v, body, e, lv) {
   if (body.userData.level === 0) {
     const lg = body.userData.lampGeo;
     if (lg) lamps(body, lg.f, lg.b);
+    bodyMat(body, matCar);
     detachWheels(body);
     detachDoors(body);
   }
   body.userData.level = lv;
   return true;
 }
+// el material de la carrocería: el de siempre o el de los modelos con textura (a un carro quemado se le deja para cuando
+// lo arreglen: damage.js)
+function bodyMat(body, mat) { if (body.userData.liveMat) body.userData.liveMat = mat; else body.material = mat; }
 // cambia la geometría de las luces (y la que damage.js toma como la compartida)
 function lamps(body, f, b) {
   for (const c of body.children) {

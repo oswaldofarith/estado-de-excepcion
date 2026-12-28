@@ -37,14 +37,16 @@ import { Cafivas } from './cafivas.js';
 
 // la camioneta gris de la historia: una Hilux doble cabina gris oscuro
 CAR_TYPES.mis_gris = { ...CAR_TYPES.m_toyota_hilux, paint: '#5d6166', tag: 'camioneta gris' };
-// la Tahoe negra de «Las Cafivas»: el Ceibo Chongón (diseño propio del juego, tres filas) pintado de negro
-CAR_TYPES.mis_tahoe = { ...CAR_TYPES.m_ceibo_chongon, paint: '#0a0a0a', tag: 'camioneta negra' };
+// la Tahoe negra de «Las Cafivas»: solo sale en esa persecución. Corre, pesa y mide como el Ceibo Chongón, con el que se
+// afinó; de cerca siempre se ve su modelo (pipeline/carros-tripo), aunque la opción «Carros reales de cerca» esté apagada
+CAR_TYPES.mis_tahoe = { ...CAR_TYPES.m_ceibo_chongon, paint: '#0a0a0a', tag: 'camioneta negra', fijo: true,
+  model: { ...CAR_TYPES.m_ceibo_chongon.model, id: 'm_chevrolet_tahoe', name: 'Chevrolet Tahoe' } };
 
 const fmtD = (d) => (d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' km');
 const fmtT = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const nameOf = (id) => (CHARACTERS[id] ? CHARACTERS[id].name : '');
-// los pasos que nombran el carro del personaje («tu Ceibo está al lado») usan el nombre que se le puso en el panel
-const tuCarro = (t) => String(t).replace(/\btu Ceibo\b/g, 'tu ' + ownName(true));
+// los pasos que nombran el carro del personaje («tu Deepal está al lado») usan el nombre que se le puso en el panel
+const tuCarro = (t) => String(t).replace(/\btu Deepal\b/g, 'tu ' + ownName(true));
 const MIS_COLOR = '#ff4f9a';
 // todas: las del capítulo (en cadena) y los encargos sueltos (story.js)
 const ALL = [...MISSIONS, ...ENCARGOS];

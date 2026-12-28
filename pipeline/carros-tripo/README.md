@@ -1,0 +1,14 @@
+# Carros con textura: Deepal S05 y Chevrolet Tahoe
+
+De los dos GLB generados con Tripo (una sola malla de unos 48 mil triángulos y casi 6 MB cada uno) a lo que usa el juego
+en `public/carros3d/`: `<id>.json` (malla), `<id>.webp` (color) y `<id>-m.webp` (máscara: rojo = pintura, verde = brillo).
+
+    python3 -I 1-partes.py <modelo.glb> <s05|tahoe> <carpeta> 1536
+    node 2-malla.mjs s05 <carpeta> ../../public/carros3d/m_deepal_s05.json
+    node 2-malla.mjs tahoe <carpeta> ../../public/carros3d/m_chevrolet_tahoe.json
+
+- **1-partes.py** (Python con numpy y PIL) lo pone a escala, separa la rueda, las dos puertas de adelante con su bisagra, los
+  faros y las luces de atrás, limpia la textura y deja la pintura en gris claro (222) para teñirla en el juego.
+- **2-malla.mjs** (Node solo, sin instalar nada) aligera cada parte y escribe la malla comprimida.
+- En el juego: `texturedCarMat` en `src/carpaint.js` y `src/car3d.js`. La puerta del conductor es `doorL` (lado -1).
+- Prueba: `pipeline/shots-tripo.mjs` y `.github/workflows/tripo-check.yml`.

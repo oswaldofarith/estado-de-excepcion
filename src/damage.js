@@ -98,6 +98,55 @@ export function beamOneSide(beam, W, side) {
   beam.position.z = side * Math.max(0, W / 2 - 0.35);
 }
 
+// Los modelos con textura (car3d.js) tienen los vértices repetidos en las costuras de la imagen: recalcular las normales
+// de una deja una raya en cada costura. Donde no hay golpe vuelve la normal de siempre, y en la abolladura los vértices
+// que están en el mismo punto y miraban al mismo lado comparten la suya.
+function seamNormals(g, O, N0) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array;
+  const same = new Map();
+  for (let i = 0; i < P.length; i += 3) {
+    if (P[i] === O[i] && P[i + 1] === O[i + 1] && P[i + 2] === O[i + 2]) { N[i] = N0[i]; N[i + 1] = N0[i + 1]; N[i + 2] = N0[i + 2]; continue; }
+    const k = `${O[i].toFixed(4)},${O[i + 1].toFixed(4)},${O[i + 2].toFixed(4)}`;
+    const l = same.get(k);
+    if (l) l.push(i); else same.set(k, [i]);
+  }
+  for (const l of same.values()) {
+    if (l.length < 2) continue;
+    const S = l.map((a) => {
+      let x = 0, y = 0, z = 0;
+      for (const b of l) if (N0[a] * N0[b] + N0[a + 1] * N0[b + 1] + N0[a + 2] * N0[b + 2] > 0.75) { x += N[b]; y += N[b + 1]; z += N[b + 2]; }
+      const d = Math.hypot(x, y, z) || 1;
+      return [x / d, y / d, z / d];
+    });
+    l.forEach((a, q) => { N[a] = S[q][0]; N[a + 1] = S[q][1]; N[a + 2] = S[q][2]; });
+  }
+  g.attributes.normal.needsUpdate = true;
+}
+
+// hunde los puntos P alrededor de un golpe (y raspa la pintura C). O son los puntos sin golpes; h, de dónde cuelga la pieza
+// (la bisagra, en las puertas).
+function hundir(P, C, O, { cx, cy, cz, nx, nz, R, depth, cap, H, sev }, [hx, hy, hz] = [0, 0, 0]) {
+  for (let i = 0, j = 0; i < P.length; i += 3, j++) {
+    const dx = P[i] + hx - cx, dz = P[i + 2] + hz - cz;
+    const d = Math.hypot(dx, dz);
+    if (d >= R) continue;
+    let f = 1 - d / R; f *= f;
+    const fy = clamp(1.25 - Math.abs(P[i + 1] + hy - cy) / (H * 0.9), 0.25, 1);
+    const k = depth * f * fy;
+    let px = P[i] + nx * k, pz = P[i + 2] + nz * k, py = P[i + 1] - k * 0.22;
+    // ningún punto se hunde más que el límite (para que la carrocería no se dé vuelta)
+    const ex = px - O[i], ey = py - O[i + 1], ez = pz - O[i + 2], el = Math.hypot(ex, ey, ez);
+    if (el > cap) { const s = cap / el; px = O[i] + ex * s; py = O[i + 1] + ey * s; pz = O[i + 2] + ez * s; }
+    P[i] = px; P[i + 1] = py; P[i + 2] = pz;
+    // pintura raspada y ennegrecida
+    if (C) {
+      const sc = 1 - 0.3 * f * (0.4 + sev);
+      const c = j * 3;
+      C[c] = C[c] * sc + 0.03 * f; C[c + 1] = C[c + 1] * sc + 0.03 * f; C[c + 2] = C[c + 2] * sc + 0.03 * f;
+    }
+  }
+}
+
 export class Damage {
   constructor(scene, lowSpec = false) {
     this.lowSpec = lowSpec;
@@ -209,28 +258,12 @@ export class Damage {
     if (v.own) { const L2 = ud.dents || (ud.dents = []); L2.push([+cx.toFixed(3), +cz.toFixed(3), +nx.toFixed(3), +nz.toFixed(3), +sev.toFixed(3)]); if (L2.length > 24) L2.shift(); }
     const R = 0.75 + sev * 1.1, depth = 0.06 + sev * 0.34, cap = Math.min(0.55, W * 0.5);
     const cy = 0.65;
-    for (let i = 0, j = 0; i < P.length; i += 3, j++) {
-      const dx = P[i] - cx, dz = P[i + 2] - cz;
-      const d = Math.hypot(dx, dz);
-      if (d >= R) continue;
-      let f = 1 - d / R; f *= f;
-      const fy = clamp(1.25 - Math.abs(P[i + 1] - cy) / (H * 0.9), 0.25, 1);
-      const k = depth * f * fy;
-      let px = P[i] + nx * k, pz = P[i + 2] + nz * k, py = P[i + 1] - k * 0.22;
-      // ningún punto se hunde más que el límite (para que la carrocería no se dé vuelta)
-      const ex = px - O[i], ey = py - O[i + 1], ez = pz - O[i + 2], el = Math.hypot(ex, ey, ez);
-      if (el > cap) { const s = cap / el; px = O[i] + ex * s; py = O[i + 1] + ey * s; pz = O[i + 2] + ez * s; }
-      P[i] = px; P[i + 1] = py; P[i + 2] = pz;
-      // pintura raspada y ennegrecida
-      if (C) {
-        const sc = 1 - 0.3 * f * (0.4 + sev);
-        const c = j * 3;
-        C[c] = C[c] * sc + 0.03 * f; C[c + 1] = C[c + 1] * sc + 0.03 * f; C[c + 2] = C[c + 2] * sc + 0.03 * f;
-      }
-    }
+    const golpe = { cx, cy, cz, nx, nz, R, depth, cap, H, sev };
+    hundir(P, C, O, golpe);
     g.attributes.position.needsUpdate = true;
     if (C) g.attributes.color.needsUpdate = true;
     g.computeVertexNormals();
+    if (g.attributes.uv) { seamNormals(g, O, ud.origGeo.attributes.normal.array); this.dentDoors(body, golpe); }
     g.computeBoundingSphere();
     // los faros, las luces de atrás y sus tapas rotas se hunden junto con la carrocería
     this.followDent(v, body);
@@ -242,6 +275,25 @@ export class Damage {
     // la rueda de ese lado queda torcida: el volante tira un poco
     if (Math.abs(cx) > L * 0.35 && sev > 0.25) v.pull = clamp((v.pull || 0) + Math.sign(cz || 1) * (cx > 0 ? 1 : -1) * -0.03 * sev, -0.08, 0.08);
     return true;
+  }
+
+  // En los modelos con textura las puertas de adelante se hunden con la carrocería: sin esto el golpe de costado dejaba
+  // una franja oscura entre la puerta y el parante.
+  dentDoors(body, golpe) {
+    const m = body.userData.doors;
+    if (!m) return;
+    for (const sd of [1, -1]) {
+      const d = m[sd];
+      if (!d) continue;
+      const h = d.position.toArray();
+      if (!d.userData.sano) { d.userData.sano = d.geometry; d.geometry = d.geometry.clone(); }
+      const g = d.geometry, O = d.userData.sano.attributes;
+      hundir(g.attributes.position.array, g.attributes.color.array, O.position.array, golpe, h);
+      g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true;
+      g.computeVertexNormals();
+      seamNormals(g, O.position.array, O.normal.array);
+      g.computeBoundingSphere();
+    }
   }
 
   // Lo que cuelga de la carrocería (faros, luces de atrás, tapas de vidrio roto y el cono de luz) se
@@ -308,21 +360,24 @@ export class Damage {
       // tapa oscura encima del faro de ese lado, como vidrio roto
       const zc = s ? Math.max(0, bb.min.z) : Math.min(0, bb.max.z);
       const zEdge = s ? bb.max.z : bb.min.z;
-      const cover = new THREE.Mesh(_box, coverMat);
+      const forma = sg.userData.tapas ? sg.userData.tapas(s) : null; // modelos con textura: la tapa con la forma del faro
+      const cover = new THREE.Mesh(forma || _box, coverMat);
       const out = which === 'f' ? bb.max.x + 0.02 : bb.min.x - 0.02;
-      cover.userData = { which, side: s, base: [out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2] };
+      cover.userData = { which, side: s, base: forma ? [0, 0, 0] : [out, (bb.min.y + bb.max.y) / 2, (zc + zEdge) / 2] };
       const d = ud.lampShift ? ud.lampShift[which][s] : [0, 0, 0];
-      cover.position.set(out + d[0], (bb.min.y + bb.max.y) / 2 + d[1], (zc + zEdge) / 2 + d[2]);
-      cover.scale.set(0.06, bb.max.y - bb.min.y + 0.05, Math.abs(zEdge - zc) + 0.04);
+      const vy = (bb.min.y + bb.max.y) / 2 + d[1], vz = (zc + zEdge) / 2 + d[2]; // el centro del faro
+      const B = cover.userData.base;
+      cover.position.set(B[0] + d[0], B[1] + d[1], B[2] + d[2]);
+      if (!forma) cover.scale.set(0.06, bb.max.y - bb.min.y + 0.05, Math.abs(zEdge - zc) + 0.04);
       body.add(cover);
       (ud.covers || (ud.covers = [])).push(cover);
       // vidrios que saltan
       const ch = Math.cos(v.heading), sh = Math.sin(v.heading);
-      const wx = v.pos.x + out * ch - cover.position.z * sh, wz = v.pos.z + out * sh + cover.position.z * ch;
+      const wx = v.pos.x + out * ch - vz * sh, wz = v.pos.z + out * sh + vz * ch;
       for (let i = 0; i < (this.quiet ? 0 : this.lowSpec ? 4 : 7); i++) {
         const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3;
         const glass = which === 'f' ? [0.85, 0.92, 1] : [1, 0.25, 0.2];
-        this.sparks.emit(wx, v.y + cover.position.y, wz, Math.cos(a) * sp, 2 + Math.random() * 2, Math.sin(a) * sp, 0.22, 0, 0.5 + Math.random() * 0.4, glass[0], glass[1], glass[2], 0.9, 1.5, 12);
+        this.sparks.emit(wx, v.y + vy, wz, Math.cos(a) * sp, 2 + Math.random() * 2, Math.sin(a) * sp, 0.22, 0, 0.5 + Math.random() * 0.4, glass[0], glass[1], glass[2], 0.9, 1.5, 12);
       }
     }
     if (which === 'f') {
@@ -503,6 +558,10 @@ export class Damage {
       body.geometry = ud.origGeo;
       ud.dentGeo.dispose();
       ud.dentGeo = null; ud.origGeo = null; ud.orig = null;
+    }
+    for (const sd of [1, -1]) {
+      const d = ud.doors && ud.doors[sd];
+      if (d && d.userData.sano) { d.geometry.dispose(); d.geometry = d.userData.sano; d.userData.sano = null; }
     }
     // las luces vuelven a su geometría compartida
     for (const c of body.children) {
