@@ -1,0 +1,80 @@
+name: Subir y bajar de los vehículos (prueba)
+
+# Prueba que el protagonista suba por la puerta del conductor con un movimiento natural (subir.js, puerta.js):
+# primero en Node, después Chromium sin pantalla con la secuencia cuadro por cuadro en carros, buses y motos, en
+# computadora y teléfono, y la misma secuencia con la versión publicada (antes). Las capturas quedan en la rama
+# «capturas-subir».
+on:
+  workflow_dispatch:
+  push:
+    branches: [subir-vehiculos]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: subir-check
+  cancel-in-progress: true
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Subir y bajar
+        run: node pipeline/smoke-subir.mjs
+      - name: Lo demás que toca
+        if: always()
+        run: |
+          r=0
+          for t in smoke-hero smoke-pelea smoke-cars smoke-drive smoke-missions smoke-jobs smoke-cafivas smoke-police smoke-save smoke; do
+            echo "::group::$t"; node pipeline/$t.mjs || { r=1; echo "::error::$t"; }; echo "::endgroup::"
+          done
+          exit $r
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Secuencias
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-subir.mjs capturas/despues
+      - name: La versión publicada (antes)
+        if: always()
+        run: |
+          [ -d dist ] || exit 0
+          git fetch -q --depth 1 origin main
+          cp pipeline/shots-subir.mjs /tmp/shots-subir.mjs
+          git checkout -q -f FETCH_HEAD
+          npm run build
+          cp /tmp/shots-subir.mjs pipeline/shots-antes.mjs
+          npx vite preview --port 4174 --strictPort &
+          sleep 3
+          BASE=http://localhost:4174/ node pipeline/shots-antes.mjs capturas/antes antes || true
+      - name: Guardar capturas en la rama capturas-subir
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas-subir
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-subir

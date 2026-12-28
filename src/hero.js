@@ -229,7 +229,8 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
 
   // pelea: el golpe (o la guardia, o la caída) manda sobre lo anterior; en guardia y caminando, las piernas
   // siguen el paso y solo el tronco y los brazos pelean
-  const fl = u.fl;
+  // (u.board: la pose de subir o bajar de un vehículo, que pone player.js, va por el mismo camino)
+  const fl = u.board || u.fl;
   let fw = 0, fwLow = 0, fAir = false;
   if (fl && fl.c) {
     fw = fl.update(dt);
@@ -309,7 +310,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // huesos de ayuda: el cuello acompaña a la cabeza, las clavículas un poco a los brazos; los dedos van
   // algo cerrados y en la pelea hacen puño
   for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
-  u.fist = (u.fist || 0) + ((fl && fl.c ? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
+  u.fist = (u.fist || 0) + ((fl && fl.c ? fl.fist ?? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
   // corriendo, las manos se cierran a medias (no van con los dedos abiertos)
   const rc = 0.45 * u.run * mv * (1 - u.fist);
   // dos articulaciones por dedo: nudillo y segunda falange (la malla ya trae los dedos algo doblados)

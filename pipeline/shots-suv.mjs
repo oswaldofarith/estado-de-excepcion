@@ -161,13 +161,15 @@ for (const [size, hour] of [['pc', 11], ['pc', 20.5], ['tel', 11], ['tel', 20.5]
   await shot(page, `${tag}-a-pie-vista-baja.png`);
   if (hour > 18) save(`ceibo-${tag}.jpg`, await page.evaluate((V) => window.__H.sheet(window.__gye.ownCar, V.slice(0, 3), 3, 720, 450, false), VIEWS));
   // subir: la puerta del conductor se abre y se cierra
-  const go = await page.evaluate(() => {
+  const go = await page.evaluate(async () => {
     const g = window.__gye, c = g.ownCar, p = g.player;
     // al lado de la puerta del conductor
     p.pos.x = c.pos.x + Math.sin(c.heading) * 1.9; p.pos.z = c.pos.z - Math.cos(c.heading) * 1.9;
-    const r = p.toggleCar();
-    const sw = c.doorSwing && c.doorSwing[-1];
-    return { r, mine: !!p.entering && p.entering.v === c, swing: !!sw && sw.until > performance.now() };
+    const r = p.toggleCar(), mine = !!p.entering && p.entering.v === c;
+    // primero se para junto a la puerta y después la abre
+    let sw = null;
+    for (let i = 0; i < 900 && !(sw && sw.until > performance.now()); i++) { await window.__H.sleep(50); sw = c.doorSwing && c.doorSwing[-1]; }
+    return { r, mine, swing: !!sw && sw.until > performance.now() };
   });
   check(`${tag}: al subir se manda abrir la puerta del conductor`, go.r === 'ok' && go.mine && go.swing, JSON.stringify(go));
   let maxIn = 0, shotDone = false, lab = '', inside = false;

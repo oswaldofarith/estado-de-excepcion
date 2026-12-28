@@ -18,6 +18,11 @@ export function regPerson(g, base) {
 function prune() {
   for (let i = reg.length - 1; i >= 0; i--) if (!reg[i].deref()) reg.splice(i, 1);
 }
+// tamaño propio de una persona encima del de todos (al subir al carro se achica para caber por la puerta, player.js)
+export function setPersonK(g, sk) {
+  g.userData.sk = sk;
+  g.scale.setScalar((g.userData.baseScale || 1) * gente.k * sk);
+}
 // cambia k; devuelve true si cambió (para que la multitud se vuelva a posar)
 export function setGenteK(k) {
   if (Math.abs(k - gente.k) < 0.002) return false;
@@ -26,7 +31,7 @@ export function setGenteK(k) {
   for (let i = reg.length - 1; i >= 0; i--) {
     const g = reg[i].deref();
     if (!g) { reg.splice(i, 1); continue; }
-    g.scale.setScalar(g.userData.baseScale * k);
+    g.scale.setScalar(g.userData.baseScale * k * (g.userData.sk ?? 1));
   }
   return true;
 }

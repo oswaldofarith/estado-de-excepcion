@@ -306,11 +306,10 @@ export function animDoors(v, body) {
     const want = now < d.until ? 1 : 0, slow = sd === 'hood' || sd === 'gate' ? 0.55 : 1;
     if (d.a !== want) d.a = want > d.a ? Math.min(1, d.a + dt * 3.2 * slow) : Math.max(0, d.a - dt * 2.6 * slow);
     busy = busy || d.a > 0 || want > 0;
-    if (m && m[sd]) {
-      // al abrir sale rápido y frena al final; al cerrar golpea
-      const k = d.a, e = want ? 1 - (1 - k) * (1 - k) : k * (2 - k) * 0.5 + k * k * 0.5;
-      m[sd].rotation[m[sd].userData.axis] = m[sd].userData.open * e;
-    }
+    // al abrir sale rápido y frena al final; al cerrar golpea. d.k: hasta dónde abre (con poco lugar al lado, puerta.js)
+    const k = d.a;
+    d.e = (want ? 1 - (1 - k) * (1 - k) : k * (2 - k) * 0.5 + k * k * 0.5) * (d.k ?? 1);
+    if (m && m[sd]) m[sd].rotation[m[sd].userData.axis] = m[sd].userData.open * d.e;
   }
   if (!busy) {
     if (m) for (const sd of LEAVES) if (m[sd]) m[sd].rotation[m[sd].userData.axis] = 0;

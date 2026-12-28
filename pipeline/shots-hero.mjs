@@ -318,10 +318,10 @@ async function play(size, viewport, phone) {
     st = await state(page);
     check(size, 'vuelve a quedar parado después del salto', !st.act && st.vis, `${st.act}`);
   } else {
-    // con un carro al lado: subir (se sienta y entra) y bajar (se para de espaldas al carro)
+    // con un carro al lado: subir (abre la puerta, entra y se sienta) y bajar (se para de espaldas al carro)
     check(size, 'con un carro al lado el botón grande dice «Subir»', phone ? st.btn === 'Subir' : true, `«${st.btn}»`);
     if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-    await until(page, () => window.__gye.player.mesh.userData.act === 'sit', 5000);
+    await until(page, () => !!window.__gye.player.mesh.userData.board, 20000);
     for (let i = 0; i < 3; i++) { await close(page, `${out}/${size}-entra-${i}.png`, Math.PI / 2 + 0.6); await page.waitForTimeout(150); }
     await until(page, () => !!window.__gye.player.vehicle, 15000);
     st = await state(page);
