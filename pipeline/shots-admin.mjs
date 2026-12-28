@@ -72,7 +72,7 @@ async function run(size, phone) {
     const a = window.__gye.admin, c = (t) => a.items.filter((q) => q.tab === t).length, tg = (t) => a.items.filter((q) => q.tab === t && q.toggle).length;
     return { car: c('car'), carT: tg('car'), ped: c('ped'), pedT: tg('ped'), bld: c('bld'), bldT: tg('bld'), hooks: a.items.filter((q) => q.hook).length, placed: a.items.filter((q) => q.placed).length };
   });
-  check(size, 'catálogo: vehículos, personas y edificios', counts.carT >= 50 && counts.car > counts.carT && counts.pedT === 20 && counts.bldT > 100 && counts.hooks >= 4 && counts.placed >= 5, JSON.stringify(counts));
+  check(size, 'catálogo: vehículos, personas y edificios', counts.carT >= 50 && counts.car > counts.carT && counts.pedT === 22 && counts.bldT > 100 && counts.hooks >= 4 && counts.placed >= 5, JSON.stringify(counts));
   await page.waitForTimeout(1500);
   await shot(page, P('01-abre-con-admin'));
 

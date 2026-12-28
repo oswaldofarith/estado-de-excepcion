@@ -35,9 +35,13 @@
 .adm-paints button.taxi { width: auto; padding: 0 8px; border-radius: 14px; background: #f6c90e; color: #222; font-size: 11px; font-weight: 800; }
 .adm-pick { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 2px dashed #ffffff88; font-size: 14px; cursor: pointer; overflow: hidden; }
 .adm-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.adm-poses { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%; padding: 7px 9px; border-radius: 12px; background: #0c1b27e6; }
+.adm-poses b { font-size: 13px; margin-right: 2px; }
+.adm-poses button { padding: 5px 10px; border-radius: 999px; border: 0; background: #ffffff1f; font-size: 13px; }
+.adm-poses button.on { background: #ffd166; color: #102a3c !important; font-weight: 600; }
 .adm-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .adm-tools button { padding: 6px 10px; border-radius: 999px; border: 0; background: #0c1b27e6; font-size: 13px; box-shadow: 0 2px 8px #0005; }
-.adm-tools button.on { background: #ffd166; color: #102a3c; font-weight: 600; }
+.adm-tools button.on { background: #ffd166; color: #102a3c !important; font-weight: 600; }
 
 .adm-side { width: min(380px, 40vw); flex: none; display: flex; flex-direction: column; min-height: 0; background: #102a3c; border-left: 2px solid #ffffff14; }
 .adm-search { margin: 10px 10px 4px; padding: 9px 12px; border-radius: 10px; border: 0; background: #ffffff1c; color: #fff; font: inherit; outline: none; }
@@ -110,6 +114,10 @@
   .adm-paints { gap: 5px; padding: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .adm-paints::-webkit-scrollbar { display: none; }
   .adm-paints > * { flex: none; }
+  .adm-poses { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 5px 8px; gap: 5px; -webkit-overflow-scrolling: touch; }
+  .adm-poses::-webkit-scrollbar { display: none; }
+  .adm-poses > * { flex: none; }
+  .adm-poses button { padding: 6px 11px; font-size: 13px; }
   .adm-paints button, .adm-pick { width: 24px; height: 24px; }
   .adm-tools button { padding: 5px 9px; font-size: 12px; }
   .adm-search { margin: 8px 8px 2px; padding: 8px 10px; }
