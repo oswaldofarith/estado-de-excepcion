@@ -56,7 +56,7 @@ export function decodeBaby(j) {
   }
   const inv = joint.map((p, i) => new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion(...bind[i]), new THREE.Vector3(1, 1, 1)).invert());
   // la suela: talón y punta de cada pie, desde el tobillo
-  const f = J.foot, suela = (j.suela || [-0.028 * j.alto, 0.052 * j.alto]).map((x) => [x - f[0], -f[1], 0]);
+  const f = J.foot, suela = (j.suela || [-0.028 * j.alto, 0.052 * j.alto]).map((x) => (Array.isArray(x) ? x : [x - f[0], -f[1], 0])); // (Pelado trae ya sus puntos)
   // largo de la pierna frente a la del protagonista: su paso se acorta en la misma medida
   return { geo, off, inv, suela, corto: j.corto || 0.74, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
 }

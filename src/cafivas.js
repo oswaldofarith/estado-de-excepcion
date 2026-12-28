@@ -4,6 +4,8 @@
 //  · Qué tan difícil es todo (golpes que aguanta cada uno, cuánto pegan, cuánto corre la Tahoe): cafidif.js.
 //  · Las que ya tienen su modelo 3D propio están en cafivas3d.js. Baby camina de un lado a otro con el celular y, al
 //    llegar, te saluda; las demás conversan y, cuando te acercas, voltean y te saludan. Sweet no se pierde la pelea.
+//  · Pelado Sambo también tiene su modelo 3D (pelado.js): es el cuerpo de su figura de la multitud, así que hace lo mismo
+//    que ella en todas partes (conversa, pelea, cae, se queda al borde).
 //  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. El
 //    daño no se recupera: al amigo lo enfrentas con lo que te quedó de Pelado. Si te noquean, cualquiera de los dos, se
 //    empieza otra vez desde Pelado, entero, en un momento y sin repetir las imágenes (así nadie se queda atascado con un
@@ -22,6 +24,7 @@ import { ENCARGOS } from './story.js';
 import { RIVAL, VIDA, TAHOE, velTahoe } from './cafidif.js';
 import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
+import { cargaPelado, cuerpoPelado } from './pelado.js';
 import { groundY, tickSuelo } from './suelo.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
@@ -46,7 +49,7 @@ const GENTE = {
   queen: [mujer(), { shirt: '#1f5fbf', pat: PAT.TOP, crop: 1.235, sleeve: MANGA.SIN, skirt: null, pants: '#17181c', hem: BASTA.LARGO, glasses: true, hairStyle: 'long', shoe: '#111111', acc: null }],
   diva: [mujer(), { ...vestido('#2350c0'), shoe: '#c9c9d2', acc: null }],
   sweet: [mujer(), { ...vestido('#a81e2c'), shoe: '#b89a80', acc: null }],
-  pelado: [hombre(), { shirt: '#17171b', pants: '#1b1b20', sleeve: MANGA.TRES4, pat: PAT.LISA, hairStyle: 'short', beard: false, shoe: '#111111', sole: false, belly: 1 }],
+  pelado: [hombre(), { shirt: '#17171b', pants: '#1b1b20', sleeve: MANGA.TRES4, pat: PAT.LISA, hairStyle: 'short', beard: false, shoe: '#111111', sole: false, belly: 1, scale: 1.03 * 1.45, wide: 1 }],
   amigo: [hombre({ skin: '#b9805a' }), { shirt: '#1f2127', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#2b1c14', sole: false }],
   amigo2: [hombre({ skin: '#c08a63' }), { shirt: '#f1efe9', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#111111', sole: false }],
 };
@@ -101,10 +104,17 @@ export class Cafivas {
       if (!h && !d) return null;
       o = { h, id };
       if (d) this.en3d(o, d);
+      if (id === 'pelado') this.viste(h);
       this.g.set(id, o);
     }
     Object.assign(o, { x, z, heading, act, va: null }); if (o.h) o.h.act = act;
     return o;
+  }
+  // el modelo 3D de Pelado, apenas esté bajado, en lugar de su figura
+  viste(h) {
+    if (!h || h.m3 || h.i < 0) return;
+    const d = cargaPelado(), T = this.traffic;
+    if (d) h.m3 = cuerpoPelado(d, T.scene, { sombra: T.crowd.body.castShadow });
   }
   quita(id) { const o = this.g.get(id); if (!o) return; if (o.h) this.traffic.crowd.remove(o.h); if (o.m) o.m.userData.quita(); this.g.delete(id); }
   // de la figura de la multitud a su modelo 3D
@@ -195,6 +205,7 @@ export class Cafivas {
     for (const c of edgesNear(x, z, 60)) { const d = Math.hypot((c.a.x + c.b.x) / 2 - x, (c.a.z + c.b.z) / 2 - z); if (d < bd) { bd = d; e = c; } }
     const h = e && this.cabe() ? this.traffic.crowd.add(vestirDe(k)) : null;
     if (!h) return null;
+    if (k === 'pelado') this.viste(h);
     const p = { from: e.a, to: e.b, edge: e, side: e.w / 2 + 1.5, speed: 1.4, h, pos: { x, z }, heading, down: 0, flee: 0, swing: 0, bob: 0, story: true };
     this.traffic.peds.push(p);
     return (this.men[k] = p);
@@ -254,9 +265,11 @@ export class Cafivas {
     const cr = this.traffic.crowd;
     this.t += dt;
     const P = this.player.pos;
+    if (this.men.pelado) this.viste(this.men.pelado.h);
     for (const o of this.g.values()) {
       const c3 = CAFIVAS3D[o.id];
       if (c3) { if (!o.m) { const d = c3.carga(); if (d) this.en3d(o, d); } if (o.m) { this.posa3d(o, dt); continue; } }
+      if (o.id === 'pelado') this.viste(o.h);
       // te miran al acercarte
       if (this.cerca === 'espera' && o.id === 'baby' && Math.hypot(P.x - o.x, P.z - o.z) < 40) o.heading += angD(o.heading, Math.atan2(P.z - o.z, P.x - o.x)) * Math.min(1, dt * 4);
       cr.pose(o.h, o.x, this.y(o.x, o.z), o.z, o.heading);
@@ -302,6 +315,7 @@ export class Cafivas {
   // ------------------------------------------------------------------ entre paso y paso
   empieza() {
     this.vuelta = 0;
+    cargaPelado(); // se va bajando para cuando llegues
     const dn = this.mis.daynight;
     // al reintentar desde SA de día: otra vez es la 01:30
     if (dn && !fiestaOn(dn.hour)) { dn.hour = M.salto.hora; dn.apply(); }
@@ -627,7 +641,7 @@ export class Cafivas {
   update(dt, player) {
     const a = this.a, st = this.paso_, mis = this.mis, sa = mis.places.sa;
     if (this.crowd !== this.traffic.crowd) { // la multitud se rehízo (panel de administración): las asas ya no sirven
-      if (this.crowd) { for (const o of this.g.values()) if (o.m) o.m.userData.quita(); this.g.clear(); this.ring.length = 0; this.men = {}; this.ruedo = false; }
+      if (this.crowd) { for (const o of this.g.values()) if (o.m) o.m.userData.quita(); for (const o of [...this.g.values(), ...Object.values(this.men)]) if (o.h && o.h.m3) { o.h.m3.quita(); o.h.m3 = null; } this.g.clear(); this.ring.length = 0; this.men = {}; this.ruedo = false; }
       this.crowd = this.traffic.crowd;
     }
     if (!mis.talk.isOpen) this.posa(dt);
