@@ -1072,7 +1072,6 @@ export class Admin {
     if (this.anim) this.anim(dt);
     // llegó el carro detallado que se estaba bajando
     if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
-    if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
     if (this.waitFull && this.waitFull()) { this.waitFull = null; this.show(this.cur, false); }
     if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
     // el índice de los detallados llegó después de abrir: se ofrece el botón
