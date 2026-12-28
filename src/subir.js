@@ -193,7 +193,7 @@ function planClimb(S, s0, s1) {
     const inn = t < 1 ? 0.02 : -0.15, rr = t < 1 ? r : r * 0.7;
     const grip = { x: hx - rr * Math.cos(th) + inn * Math.sin(th), y: S.handle + (t < 1 ? 0 : 0.25), d: d + rr * Math.sin(th) + inn * Math.cos(th) };
     return { hip: { x: hipX(t), d: hipD(t) }, sit: sit(t), up: up(t), yaw: yaw(t), lean: lean(t), tilt: 0, head: head(t), headYaw: 0, L: L(t), R: R(t),
-      handL: [[grip, gripW(t)], [{ x: hx - 0.06, y: by, d: d + 0.01 }, barL(t)]],
+      handL: [[grip, gripW(t)], [{ x: hx - 0.14, y: by, d: d - 0.04 }, barL(t)]],
       handR: [[{ x: hx - len + 0.04, y: by - 0.1, d: d + 0.01 }, barR(t)], [{ x: seat.x + 0.45, y: seat.y + 0.3, d: seat.d - 0.15 }, wheelR(t)]],
       fistL: Math.max(gripW(t), barL(t)), fistR: Math.max(barR(t), wheelR(t)) };
   } };
