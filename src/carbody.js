@@ -45,7 +45,8 @@ const D = {
   'GAC Aion V': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'multi', rails: 1, skid: 1, clad: 1, rr: 0.7 },
   'Geely EX2': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'aero' },
   'Geely EX5': { hl: 'bar', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1, pano: 1, rr: 1.2 },
-  'Great Wall Ora 5': { hl: 'slim', gr: 'closed', tl: 'bar', wh: 'five', roof: 1 },
+  // faros redondos, techo de vidrio y barras (de cerca, su modelo detallado: pipeline/carros-tripo)
+  'Great Wall Ora 5': { hl: 'round', gr: 'closed', tl: 'bar', wh: 'five', pano: 1, rails: 1, fr: 1.2 },
   'Hyundai Ioniq 5': { hl: 'classic', gr: 'closed', tl: 'split', wh: 'pixel', clad: 1, hm: 0.85, fr: 1.1, rr: 0.6, roof: 1, pano: 1, hood: 'clam', hero: 'ioniq' },
   'Kia EV2': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'aero', clad: 1 },
   'Kia EV5': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'multi', clad: 1, rails: 1, rr: 0.7 },
