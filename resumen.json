@@ -1,0 +1,170 @@
+[
+ {
+  "size": "pc",
+  "vista": "baja",
+  "cual": "despues",
+  "calle": {
+   "gente": 0.5,
+   "cuadro": 1466.8,
+   "llamadas": 242,
+   "triangulos": 786808
+  },
+  "calleSin": {
+   "gente": 0.5,
+   "cuadro": 1469.7,
+   "llamadas": 238,
+   "triangulos": 794964
+  },
+  "jugando": {
+   "vistos": 94,
+   "con": 94
+  },
+  "mover": {
+   "mediana": 0.6,
+   "peor": 2.1
+  },
+  "grupo": {
+   "gente": 0.8,
+   "cuadro": 1464.2,
+   "llamadas": 268,
+   "triangulos": 915701
+  },
+  "grupoSin": {
+   "gente": 0.8,
+   "cuadro": 1375.9,
+   "llamadas": 253,
+   "triangulos": 811513
+  },
+  "dato": {
+   "k": 0.64,
+   "personas": 55,
+   "cuerpos": 21
+  }
+ },
+ {
+  "size": "pc",
+  "vista": "arriba",
+  "cual": "despues",
+  "calle": {
+   "gente": 0.4,
+   "cuadro": 792.6,
+   "llamadas": 146,
+   "triangulos": 610433
+  },
+  "calleSin": {
+   "gente": 0.4,
+   "cuadro": 791.2,
+   "llamadas": 144,
+   "triangulos": 635429
+  },
+  "jugando": {
+   "vistos": 6,
+   "con": 6
+  },
+  "mover": {
+   "mediana": 0.4,
+   "peor": 1
+  },
+  "grupo": {
+   "gente": 0.5,
+   "cuadro": 774.4,
+   "llamadas": 138,
+   "triangulos": 580285
+  },
+  "grupoSin": {
+   "gente": 0.5,
+   "cuadro": 756.6,
+   "llamadas": 123,
+   "triangulos": 528037
+  },
+  "dato": {
+   "k": 0.9988776951952727,
+   "personas": 31,
+   "cuerpos": 19
+  }
+ },
+ {
+  "size": "pc",
+  "vista": "baja",
+  "cual": "antes",
+  "calle": {
+   "gente": 0.4,
+   "cuadro": 1476.2,
+   "llamadas": 247,
+   "triangulos": 816788
+  },
+  "calleSin": {
+   "gente": 0.5,
+   "cuadro": 1468.1,
+   "llamadas": 245,
+   "triangulos": 814188
+  },
+  "jugando": {
+   "vistos": 63,
+   "con": 63
+  },
+  "mover": {
+   "mediana": 0.6,
+   "peor": 1.1
+  },
+  "grupo": {
+   "gente": 0.6,
+   "cuadro": 1505.8,
+   "llamadas": 214,
+   "triangulos": 937773
+  },
+  "grupoSin": {
+   "gente": 0.5,
+   "cuadro": 1432.7,
+   "llamadas": 198,
+   "triangulos": 846717
+  },
+  "dato": {
+   "k": 0.64,
+   "personas": 54,
+   "cuerpos": 24
+  }
+ },
+ {
+  "size": "pc",
+  "vista": "arriba",
+  "cual": "antes",
+  "calle": {
+   "gente": 0.5,
+   "cuadro": 788.4,
+   "llamadas": 142,
+   "triangulos": 574118
+  },
+  "calleSin": {
+   "gente": 0.4,
+   "cuadro": 796.8,
+   "llamadas": 136,
+   "triangulos": 610986
+  },
+  "jugando": {
+   "vistos": 71,
+   "con": 71
+  },
+  "mover": {
+   "mediana": 0.4,
+   "peor": 0.5
+  },
+  "grupo": {
+   "gente": 0.4,
+   "cuadro": 963.9,
+   "llamadas": 155,
+   "triangulos": 600067
+  },
+  "grupoSin": {
+   "gente": 0.4,
+   "cuadro": 945.7,
+   "llamadas": 135,
+   "triangulos": 584063
+  },
+  "dato": {
+   "k": 0.9993509630047825,
+   "personas": 31,
+   "cuerpos": 22
+  }
+ }
+]
