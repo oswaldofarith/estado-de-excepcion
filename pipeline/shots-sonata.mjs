@@ -150,7 +150,7 @@ const DOORS = [[6.4, 4.6, 2.2, 0.85, 32], [3.4, -5.2, 1.7, 0.85, 36], [-1.2, -3.
 const CRASH = [[6.2, 4.2, 1.8, 0.8, 30], [-6.4, 4.2, 1.9, 0.85, 30], [-6.4, -4.2, 1.9, 0.85, 30]];
 // las vistas de sus hojas: las ortogonales se toman de muy lejos con campo cerrado, para que casi no haya perspectiva
 const HOJAS = { frente: [60, 0, 0.88, 0.88, 2.0], atras: [-60, 0, 0.88, 0.88, 2.0], izquierda: [0, -60, 0.88, 0.88, 3.15], derecha: [0, 60, 0.88, 0.88, 3.15], arriba: [0, 0.02, 61, 0.8, 3.15], frente34: [8.2, -5.6, 2.3, 0.82, 21], atras34: [-8.2, -5.6, 2.3, 0.82, 21] };
-const GRIS = '#74777f', ID = 'm_hyundai_sonata';
+const GRIS = '#b9bec3', ID = 'm_hyundai_sonata';
 
 for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noche', 20.5]]) {
   const tag = `${size}-${mom}`;

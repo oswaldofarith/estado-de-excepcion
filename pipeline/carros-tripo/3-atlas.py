@@ -36,7 +36,8 @@ def retazos(T):
         x = ~k & chico[A] & (~chico[B] | (g[B] < g[A])); np.add.at(v, (g[A[x]], lab[B[x]]), 1); x = ~k & chico[B] & (~chico[A] | (g[A] < g[B])); np.add.at(v, (g[B[x]], lab[A[x]]), 1)
         peor = np.full((len(T), 6), 9.); np.minimum.at(peor, g, d); v[peor < .10] = 0; n = v[g].argmax(1); lab = np.where(v[g].max(1) > 0, n, lab)
     # la luneta, inclinada, va entera mirando hacia atrás: desde arriba la tapa el alerón y tomaría su pintura
-    C = P.mean(1); lab[(C[:, 0] < -1.80) & (np.abs(C[:, 2]) < .62) & (C[:, 1] > 1.29) & (C[:, 1] < 1.60) & (d[:, 1] > .10)] = 1
+    C = P.mean(1)
+    if WHO == 'h6': lab[(C[:, 0] < -1.80) & (np.abs(C[:, 2]) < .62) & (C[:, 1] > 1.29) & (C[:, 1] < 1.60) & (d[:, 1] > .10)] = 1
     capa = np.zeros(len(T), int)
     for _ in range(5):  # si un retazo se tapa a sí mismo, lo de más atrás se va aparte
         k = (lab[A] == lab[B]) & (capa[A] == capa[B]); g = unir(len(T), A[k], B[k]); R = 250.; mov = 0
@@ -105,8 +106,8 @@ def pega(a, u, v):  # lee el logo con suavizado; u hacia la derecha, v hacia aba
     h, w = a.shape; x = np.clip(u * w - .5, 0, w - 1.001); y = np.clip(v * h - .5, 0, h - 1.001); i, j = y.astype(int), x.astype(int); f, g = y - i, x - j
     return (a[i, j] * (1 - g) + a[i, j + 1] * g) * (1 - f) + (a[i + 1, j] * (1 - g) + a[i + 1, j + 1] * g) * f
 aLin = lambda a: np.power(np.clip(a, 0, 255) / 255, 2.2)
-G = D['body']; m = (G[:, 0] > 2.05) & (G[:, 1] > .68) & (G[:, 1] < 1.02) & (np.abs(G[:, 2]) < .58); CE = .0028
-gi = ((G[m, 1] - .67) / CE).astype(int); gj = ((G[m, 2] + .6) / CE).astype(int); o = np.argsort(G[m, 0]); FR = np.zeros((140, 440, 5), np.float32); FR[..., :3] = .004; FR[gi[o], gj[o]] = D['bodyc'][m][o]
+if PARR: G = D['body']; m = (G[:, 0] > 2.05) & (G[:, 1] > .68) & (G[:, 1] < 1.02) & (np.abs(G[:, 2]) < .58); CE = .0028
+if PARR: gi = ((G[m, 1] - .67) / CE).astype(int); gj = ((G[m, 2] + .6) / CE).astype(int); o = np.argsort(G[m, 0]); FR = np.zeros((140, 440, 5), np.float32); FR[..., :3] = .004; FR[gi[o], gj[o]] = D['bodyc'][m][o]
 for i, (pz, mm, l, s) in enumerate(CH):
     a, b = PR[l]; T = PZ[pz][mm]; x, y, rot, lo = POS[i]; uv = (T[..., [a, b]] - lo) * K * s + PAD + .5
     if rot: uv = uv[..., ::-1]
@@ -124,12 +125,34 @@ for w, Q in PEND.items():
     if w == 'body':
             for xr in (RU[0][0], RU[2][0]):  # por dentro de los pasos de rueda no hay pintura, solo plástico oscuro
                 dx, dy = p[:, 0] - xr, p[:, 1] - RR; ra = np.hypot(dx, dy) + 1e-6; ha = (p[:, 3] * dx + p[:, 4] * dy) / ra
-                k = (c[:, 3] > .12) & (np.abs(p[:, 2]) < .97) & ((ra < RR * 1.17) | (ra < RR * 1.32) & (np.abs(p[:, 2]) < .90) | (ra < RR * 1.6) & (np.abs(p[:, 2]) < .87) & (ha < 0)); c[k] = [.008, .008, .009, 0, .05]
-            for (z0, z1, y1, y0), R_ in (((-.370, .362, 1.103, 1.043), (24, 44, 238)), ((-.606, -.522, .862, .826), (44, 57, 27))):
+                k = (c[:, 3] > .12) & (np.abs(p[:, 2]) < .97) & ((ra < RR * (1.17 if WHO == 'h6' else 1.12)) | (ra < RR * 1.32) & (np.abs(p[:, 2]) < .90) | (ra < RR * 1.6) & (np.abs(p[:, 2]) < .87) & (ha < 0)) & ((WHO == 'h6') | (np.abs(p[:, 5]) < .6)); c[k] = [.008, .008, .009, 0, .05]
+            for (z0, z1, y1, y0), R_ in () if WHO != 'h6' else (((-.370, .362, 1.103, 1.043), (24, 44, 238)), ((-.606, -.522, .862, .826), (44, 57, 27))):
                 u, v = (p[:, 2] - z0) / (z1 - z0), (y1 - p[:, 1]) / (y1 - y0); o = .03 / (z1 - z0); k = (atras == 1) & (u > -o) & (u < 1 + o) & (v > -.25) & (v < 1.25) & (p[:, 0] < -2.0)
                 if not k.any(): continue
                 li = c[k & (c[:, 3] > .95)]; c[k] = np.median(li, 0) if len(li) else c[k]; al = pega(LOGO[R_[0]:R_[1], :R_[2]], u[k], v[k]) * ((u[k] > 0) & (u[k] < 1) & (v[k] > 0) & (v[k] < 1)) / 255
                 al = al[:, None]; c[k] = c[k] * (1 - al) + np.array([.60, .61, .62, 0, .6]) * al
+            if WHO == 'sonata':  # la parrilla y su marco salieron con las barras rotas: se pinta la de la vista de frente de la hoja, que calza encima
+                SY, SZ = 4.9496 * .958, 4.9496 * .948; my, mz = (p[:, 1] - .0862 * SY - RR) / SY, -p[:, 2] / SZ; adel = (p[:, 0] > 2.05) & (p[:, 3] > -.3)
+                V = [(-.1045, -.0050), (-.0918, .0104), (-.0760, .0122), (.0760, .0122), (.0918, .0104), (.1045, -.0050), (.0755, -.0722), (.0685, -.0780), (-.0685, -.0780), (-.0755, -.0722)]
+                def dentro(V):
+                    r = np.zeros(len(p), bool)
+                    for i in range(len(V)): (x0, y0), (x1, y1) = V[i], V[(i + 1) % len(V)]; r ^= ((y0 > my) != (y1 > my)) & (mz < (x1 - x0) * (my - y0) / (y1 - y0 + 1e-12) + x0)
+                    return r
+                k = dentro(V) & adel; borde = dentro([(a * 1.05, (b + .033) * 1.07 - .033) for a, b in V]) & adel & ~k; FOTO = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sonata-parrilla.png'))).astype(float)
+                c[borde & (c[:, 3] < .95)] = np.median(c[borde & (c[:, 3] > .95)], 0)  # la orilla del marco viejo que asoma, del color del carro
+                q = np.stack([pega(FOTO[..., i], (.112 + mz[k]) / .224, (.0135 - my[k]) / .0945) for i in range(3)], 1); lu = q @ [.3, .59, .11]
+                c[k] = np.concatenate([aLin(q), np.zeros((len(q), 1)), np.clip((lu - 50) / 160, .08, .7)[:, None]], 1)
+            if WHO == 'sonata':  # los letreros, vueltos a escribir: (dónde está, hacia dónde se lee, centro, alto del centro, ancho, recorte)
+                for k0, eje, ini, cen, alto_, ancho, (r0, r1, c0, c1) in (((atras == 1), 2, 1, -.4305, .7520, .223, (0, 40, 0, 240)), ((atras == 1), 2, 1, .4640, .7600, .160, (0, 110, 250, 450)),
+                                                                   ((atras == 4), 0, 1, 1.095, .7160, .200, (0, 64, 456, 756)), ((atras == 5), 0, -1, 1.095, .7160, .200, (0, 64, 456, 756))):
+                    A4 = LOGO[r0:r1, c0:c1]; f_, k_ = np.nonzero(A4[..., 3] > 40); A4 = A4[f_.min():f_.max() + 1, k_.min():k_.max() + 1]; h_ = ancho * A4.shape[0] / A4.shape[1]
+                    u = (p[:, eje] - cen) * ini / ancho + .5; v = (alto_ - p[:, 1]) / h_ + .5; k = k0 & (u > 0) & (u < 1) & (v > 0) & (v < 1) & ((p[:, 0] < -2.0) if eje == 2 else (np.abs(p[:, 2]) > .8))
+                    if not k.any(): print('letrero sin lugar'); continue
+                    if r1 == 40:  # el cromado sobre plateado no se lee sin su sombra
+                        so = np.zeros((A4.shape[0] + 16, A4.shape[1] + 16)); so[8:-8, 8:-8] = A4[..., 3]; so = sum(np.roll(so, (i, j), (0, 1)) for i, j in ((3, 2), (5, 3), (-2, 0), (0, -2), (2, 4))) / 3
+                        us = (u - .5) * A4.shape[1] / so.shape[1] + .5; vs = (v - .5) * A4.shape[0] / so.shape[0] + .5; ks = k0 & (us > 0) & (us < 1) & (vs > 0) & (vs < 1) & (p[:, 0] < -2.0)
+                        sa = np.clip(pega(so, us[ks], vs[ks]) / 255, 0, 1)[:, None] * .75; c[ks] = c[ks] * (1 - sa) + np.array([.045, .047, .052, 0, .3]) * sa
+                    q = np.stack([pega(A4[..., i], u[k], v[k]) for i in range(4)], 1); al = q[:, 3:] / 255; c[k] = c[k] * (1 - al) + np.concatenate([aLin(q[:, :3]), np.zeros_like(al), np.full_like(al, .55)], 1) * al
     BUF[yy, xx] = c
 print('imagen usada %.0f %%' % (LL.mean() * 100))
 BUF[:14 * SS, :14 * SS] = [.0035, .0035, .004, 0, .05]; LL[:14 * SS, :14 * SS] = True
