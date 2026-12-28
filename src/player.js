@@ -373,10 +373,12 @@ export class Player {
     } else {
       const mx = input.moveX, my = input.moveY;
       let mag = Math.min(1, Math.hypot(mx, my));
+      // pelea con un oponente enfocado: fight.js ya decidió hacia dónde se mueve sin dejar de mirarlo (fMove)
+      const fm = this.fMove;
       // en la vista de arriba el joystick y las flechas apuntan en la pantalla (arriba = norte)
       let want = Math.atan2(-my, mx);
       const h0 = this.heading;
-      if (this.camYaw !== null) {
+      if (this.camYaw !== null && !fm) {
         const cy = this.camYaw;
         if (!input.touchMode) {
           // cámara baja con teclado: W avanza, A y D giran, S da media vuelta y camina hacia la cámara
@@ -394,7 +396,8 @@ export class Player {
       if (this.busyT > 0) { this.busyT -= dt; if (mag > 0.1) this.busyT -= dt * 2; mag = this.busyT > 0 ? 0 : mag; }
       // pelea (fight.js lo pone cada cuadro): fLock 0 lo planta mientras dura el golpe; cubriéndose camina despacio
       const fl = this.fLock ?? 1;
-      if (fl <= 0) mag = 0;
+      if (fl <= 0 || fm) mag = 0;
+      if (fm) this.speed = 0;
       const target = mag > 0.1 ? (input.run && fl >= 1 ? 8.5 : WALK) * gente.k * (input.touchMode ? Math.min(1, mag * 1.3) : 1) * fl : 0;
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
       const rate = target > this.speed ? (this.speed < 4.6 * gente.k ? 9 : 5) : fl <= 0 ? 16 : 8;
@@ -413,8 +416,8 @@ export class Player {
       const slope = (heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x, this.pos.z));
       const sp = this.speed * (slope > 0 ? Math.max(0.55, 1 - slope * 0.6) : 1);
       // (fVx, fVz): el paso hacia el golpe, el vuelo de la patada con salto o el empujón de un golpe recibido
-      this.pos.x += (fx * sp + (this.fVx || 0)) * dt;
-      this.pos.z += (fz * sp + (this.fVz || 0)) * dt;
+      this.pos.x += (fx * sp + (this.fVx || 0) + (fm ? fm.x : 0)) * dt;
+      this.pos.z += (fz * sp + (this.fVz || 0) + (fm ? fm.z : 0)) * dt;
       this.world.collide(this.pos, 0.45, _push);
       // empuje de los carros
       for (const v of this.traffic.vehicles) {
@@ -434,7 +437,7 @@ export class Player {
       this.synced = true;
       if (this.leaving) this.leave(dt);
       this.gz ??= newGaze();
-      animateHero(this.mesh, this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
+      animateHero(this.mesh, fm ? fm.paso : this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
     this.nearPanel = this.near ? this.panelNear(this.near) : null;

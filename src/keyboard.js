@@ -3,6 +3,7 @@
 // y, con el carro ya detenido, te baja. Shift cambia entre caminar y correr (lo lleva input.js).
 // N silencia, K muestra u oculta la ayuda de teclas, R y Q cambian la emisora de la radio del carro. En la pantalla de inicio, Enter o Espacio empiezan el juego.
 // U o Z: puñete; I o X: patada; Y apretada: cubrirse (input.js los anota y fight.js los usa).
+// Peleando, dos toques seguidos de una dirección: evasión a un lado, atrás o adelante (con U o I, gancho lateral o golpe volador).
 import { input, consumeEnter, consumeSpace, consumeSound, consumeKeys, consumeRadio } from './input.js';
 
 let soundBtnRef = null;
@@ -22,7 +23,7 @@ export function handleActions(player, hud, sound, radio) {
   if (consumeKeys() && hud) hud.toggleKeys();
   const rd = consumeRadio();
   if (rd && radio) { if (player.vehicle) radio.next(rd); else if (hud) hud.flash('La radio suena dentro de un carro'); }
-  if (hud && hud.paintKeys) hud.paintKeys(player, input.runToggle, !!(sound && sound.muted));
+  if (hud && hud.paintKeys) hud.paintKeys(player, input.runToggle, !!(sound && sound.muted), input.foco);
 }
 
 export function initKeyboardUI({ soundBtn, playBtn, isRunning }) {
