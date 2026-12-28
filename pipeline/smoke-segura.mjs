@@ -26,7 +26,7 @@ const r2 = (q) => JSON.stringify(q.map((w) => w.map((n) => +n.toFixed(2)))), nt 
 // ---------- el modelo ----------
 const [a, b] = caja(d.parts.body.pos);
 check('mide lo que dice su tipo', Math.abs(b[0] - a[0] - T.L) < 0.1 && Math.abs(b[2] - a[2] - T.W) < 0.12 && a[1] > 0.1, r2([a, b]));
-check('liviana', nt(d.parts.body) + 4 * nt(d.parts.wheel) < 26000 && nt(d.parts.far) < 2600, `${nt(d.parts.body) + 4 * nt(d.parts.wheel) + nt(d.parts.doorR) + nt(d.parts.doorL)} triángulos de cerca, ${nt(d.parts.far)} de lejos`);
+check('liviana', nt(d.parts.body) + 4 * nt(d.parts.wheel) < 26000 && nt(d.parts.far) < 5000, `${nt(d.parts.body) + 4 * nt(d.parts.wheel) + nt(d.parts.doorR) + nt(d.parts.doorL)} triángulos de cerca, ${nt(d.parts.far)} de lejos`);
 check('de lejos mide lo mismo y también pisa la calle', (() => { const [c, e] = caja(d.parts.far.pos); return Math.abs(c[0] - a[0]) < 0.08 && Math.abs(e[0] - b[0]) < 0.08 && Math.abs(c[1]) < 0.03; })());
 const mr = caja(d.parts.luzR.pos), mb = caja(d.parts.luzB.pos);
 check('la mica roja a la izquierda y la azul a la derecha, sobre el techo', mr[1][2] < 0.1 && mb[0][2] > -0.1 && mr[0][1] > 1.75 && mb[0][1] > 1.75, r2([...mr, ...mb]));

@@ -30,8 +30,9 @@ export const PUESTOS = [
 ];
 
 // ---------- los militares: camuflaje, chaleco, casco, pasamontañas y fusil ----------
-const CAMO = ['#5a6340', '#454f31', '#7b7752', '#2f3423'].map((c) => new THREE.Color(c));
-const CHALECO = '#3a4129', CASCO = '#4a5236', NEGRO = '#15160f', BOTA = '#17140f', GUANTE = '#23261b', FIERRO = '#191a1b';
+const CAMO = ['#8b9569', '#6d7850', '#b3a87e', '#4b5237'].map((c) => new THREE.Color(c));
+const CHALECO = '#5f6848', CASCO = '#737e58', NEGRO = '#2b2c2a', BOTA = '#211d17', GUANTE = '#33362a', FIERRO = '#191a1b';
+const BAJA = 0.05; // con el casco y el chaleco el cuello se ve más corto
 const ry = (a) => new THREE.Matrix4().makeRotationY(-a); // hacia la derecha, como el rumbo de los carros
 const rad = (g) => (g * Math.PI) / 180;
 const sobre = (m, x, y) => new THREE.Matrix4().makeTranslation(x, y, 0).multiply(m).multiply(new THREE.Matrix4().makeTranslation(-x, -y, 0));
@@ -54,7 +55,7 @@ function militar(b, q, sem) {
   mats[PB.hips] = cad.clone();
   mats[PB.spine] = tr(q.torso * 0.5);
   mats[PB.chest] = tr(q.torso);
-  mats[PB.head] = tr(q.torso + q.cabeza).multiply(sobre(new THREE.Matrix4().makeRotationZ(-inclina), 0, 1.6));
+  mats[PB.head] = tr(q.torso + q.cabeza).multiply(sobre(new THREE.Matrix4().makeRotationZ(-inclina), 0, 1.6)).multiply(new THREE.Matrix4().makeTranslation(0, -BAJA, 0));
   const pecho = mats[PB.chest];
   // el fusil va con el pecho: de la empuñadura (mano derecha) al guardamano (mano izquierda)
   const [G, F] = { listo: [V(0.25, 1.2, 0.12), V(0.3, 1.26, -0.17)], colgado: [V(0.24, 1.17, 0.1), V(0.27, 1.02, -0.12)], arriba: [V(0.27, 1.08, 0.12), V(0.31, 1.3, -0.04)] }[q.fusil];
@@ -99,9 +100,11 @@ function militar(b, q, sem) {
     if (geo.index) for (let i = 0; i < geo.index.count; i++) b.idx.push(k + geo.index.getX(i));
     else for (let i = 0; i < at.position.count; i++) b.idx.push(k + i);
   };
-  const { copa, faja } = piezas(), hy = HEAD_Y;
-  suma(PRIM.box, M(0.1, hy + 0.012, 0, 0.03, 0.036, 0.12), PB.head, q.piel); // los ojos, por la abertura
-  for (const w of [-1, 1]) suma(PRIM.box, M(0.114, hy + 0.012, w * 0.034, 0.006, 0.016, 0.026), PB.head, '#0c0a08');
+  const { copa, faja, bola } = piezas(), hy = HEAD_Y;
+  suma(bola, M(0, hy - 0.015, 0, 0.25, 0.31, 0.215), PB.head, NEGRO); // el pasamontañas y el cuello de tela
+  suma(faja, M(-0.01, 1.57, 0, 0.19, 0.19, 0.18), PB.chest, NEGRO);
+  suma(PRIM.box, M(0.108, hy + 0.012, 0, 0.03, 0.036, 0.115), PB.head, q.piel); // los ojos, por la abertura
+  for (const w of [-1, 1]) suma(PRIM.box, M(0.122, hy + 0.012, w * 0.034, 0.006, 0.016, 0.026), PB.head, '#0c0a08');
   suma(copa, M(-0.012, hy + 0.035, 0, 0.33, 0.33, 0.29), PB.head, CASCO);
   suma(faja, M(-0.012, hy + 0.022, 0, 0.332, 0.05, 0.292), PB.head, CASCO);
   for (const w of [-1, 1]) suma(PRIM.box, M(-0.02, hy - 0.03, w * 0.128, 0.09, 0.1, 0.02), PB.head, CASCO);
@@ -109,7 +112,7 @@ function militar(b, q, sem) {
   suma(faja, M(0.036, 1.2, 0, 0.45, 0.3, 0.45), PB.chest, CHALECO);
   suma(PRIM.box, M(0.196, 1.32, 0, 0.09, 0.32, 0.29), PB.chest, CHALECO);
   suma(PRIM.box, M(-0.15, 1.3, 0, 0.08, 0.38, 0.32), PB.chest, CHALECO);
-  for (const w of [-1, 0, 1]) suma(PRIM.box, M(0.258, 1.13, w * 0.095, 0.05, 0.13, 0.08), PB.chest, '#31371f');
+  for (const w of [-1, 0, 1]) suma(PRIM.box, M(0.258, 1.13, w * 0.095, 0.05, 0.13, 0.08), PB.chest, '#525a3c');
   for (const w of [-1, 1]) suma(PRIM.box, M(0.03, 1.475, w * 0.115, 0.3, 0.05, 0.065), PB.chest, CHALECO);
   // el fusil
   const d = F.clone().sub(G).normalize(), arr = V(0, 1, 0).addScaledVector(d, -d.y).normalize(), lado = V(0, 0, 0).crossVectors(d, arr);
@@ -120,17 +123,17 @@ function militar(b, q, sem) {
   parte(0.12, -0.05, 0.055, 0.17, 0.034, 0.18); parte(0.08, 0.115, 0.1, 0.045, 0.036);
 }
 let _pz = null;
-const piezas = () => (_pz ??= { copa: new THREE.SphereGeometry(0.5, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2), faja: new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1, true) });
+const piezas = () => (_pz ??= { copa: new THREE.SphereGeometry(0.5, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2), faja: new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1, true), bola: new THREE.SphereGeometry(0.5, 12, 8) });
 
 // de lejos: los mismos, en los mismos puestos, con unas pocas cajas
 function muneco(b, q, i) {
   const alla = alCarro(q), sentado = q.pose === 'sentado', y0 = sentado ? (BANCA - PISO) / q.k + 0.115 - 0.93 : 0;
   const caja = (x, y, z, l, h, w, c, g = 0) => b.addGeometry(PRIM.box, alla.clone().multiply(ry(rad(g))).multiply(M(x, y, z, l, h, w)), c);
-  const tela = '#4d5637', a = q.torso, h = q.torso + q.cabeza;
-  if (sentado) { caja(0.22, y0 + 0.93, 0, 0.56, 0.19, 0.42, tela); caja(0.41, 0.26, 0, 0.14, 0.5, 0.38, i % 2 ? '#3d4529' : tela); caja(0.45, 0.06, 0, 0.28, 0.12, 0.38, BOTA); }
+  const tela = '#7c865c', a = q.torso, h = q.torso + q.cabeza;
+  if (sentado) { caja(0.22, y0 + 0.93, 0, 0.56, 0.19, 0.42, tela); caja(0.41, 0.26, 0, 0.14, 0.5, 0.38, i % 2 ? '#666f4b' : tela); caja(0.45, 0.06, 0, 0.28, 0.12, 0.38, BOTA); }
   else { caja(0, 0.5, 0, 0.2, 0.86, 0.4, tela); caja(0.04, 0.06, 0, 0.28, 0.12, 0.4, BOTA); }
   caja(0.02, y0 + 1.2, 0, 0.36, 0.62, 0.42, CHALECO, a); caja(0.03, y0 + 1.25, 0, 0.26, 0.5, 0.62, tela, a);
-  caja(0.01, y0 + 1.72, 0, 0.23, 0.3, 0.21, NEGRO, h); caja(0.11, y0 + 1.795, 0, 0.03, 0.04, 0.12, q.piel, h); caja(-0.012, y0 + 1.89, 0, 0.31, 0.13, 0.28, CASCO, h);
+  caja(0.01, y0 + 1.67, 0, 0.23, 0.3, 0.21, NEGRO, h); caja(0.115, y0 + 1.745, 0, 0.03, 0.04, 0.12, q.piel, h); caja(-0.012, y0 + 1.84, 0, 0.31, 0.13, 0.28, CASCO, h);
   caja(0.3, y0 + 1.2, 0, 0.06, 0.07, 0.6, FIERRO, a);
 }
 const hechas = [];

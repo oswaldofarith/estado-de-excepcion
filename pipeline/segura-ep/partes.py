@@ -65,7 +65,7 @@ def aligera(k,g,n,w=None,quita=0):
         r=subprocess.run([AL,t+'/a',t+'/b',str(n)],capture_output=True,text=True,check=True).stdout;b=open(t+'/b','rb').read()
     a,c=struct.unpack('<ii',b[:8]);print(k,r.strip(),flush=True);return k,np.frombuffer(b,'<f8',a*3,8).reshape(-1,3),np.frombuffer(b,'<i4',c*3,8+a*24).reshape(-1,3)
 R0=G[rue==1];cz=.79
-J=[('body',G[(rue==0)&(pz==0)],int(os.environ.get('TB',16000)),None,.0006),('doorR',G[pz==1],1100,1),('doorL',G[pz==2],1100,1),('wheel',R0,1300,1,.0004),('far',G[rue==0],1700,None,.02)]
+J=[('body',G[(rue==0)&(pz==0)],int(os.environ.get('TB',16000)),None,.0006),('doorR',G[pz==1],1100,1),('doorL',G[pz==2],1100,1),('wheel',R0,1300,1,.0004),('far',G[rue==0],4000,None,.006)]
 with ThreadPoolExecutor(4) as e: res=list(e.map(lambda j:aligera(*j),J))
 o={}
 for k,v,g in res:

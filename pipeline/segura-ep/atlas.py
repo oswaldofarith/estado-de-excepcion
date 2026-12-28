@@ -186,12 +186,42 @@ for t in TONO:
     q=[a for a,b in EX if b==t]
     if q: suma('body',q,t)
     if q and t==COJ: suma('far',q,t)
-B=PZ['body'];C=B[...,:3].mean(1);fn=B[...,3:6].mean(1);tapa=lambda m,h=.0022:np.concatenate([B[m][...,:3]+B[m][...,3:6]*h,B[m][...,3:]],-1)
-srT=None
+# lo suelto de las puertas (pedacitos del marco del techo) se queda en la carrocería: no se va con la puerta al abrirla
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+for k in('doorR','doorL'):
+    D_=PZ[k];_,q=np.unique(D_[...,:3].reshape(-1,3).round(4),axis=0,return_inverse=True);q=q.reshape(-1,3);e=np.concatenate([q[:,:2],q[:,1:]]);l=connected_components(coo_matrix((np.ones(len(e)),e.T),(q.max()+1,)*2))[1][q[:,0]];g=l==np.bincount(l).argmax()
+    PZ['body']=np.concatenate([PZ['body'],D_[~g]]);PZ[k]=D_[g]
+B=PZ['body'];tapa=lambda m,h=.0022:np.concatenate([B[m][...,:3]+B[m][...,3:6]*h,B[m][...,3:]],-1)
 if not CRUDO:
-    from pintura import faros
-    uv=B[...,6:8].mean(1);cc=c1[(uv[:,1]*TEX).astype(int).clip(0,TEX-1),(uv[:,0]*TEX).astype(int).clip(0,TEX-1)].astype(int)
-    for k,m in faros(C,fn,cc).items(): PZ[k]=tapa(m);print(k,m.sum())
+    from pintura import faros,lente
+    for k,m in faros(B[...,:3].mean(1)).items(): PZ[k]=tapa(m)
+    for k in('head','tail'): PZ[k]=lente(B,k)
+# de lejos, llantas sencillas con la misma cara (el aro sale del mismo dibujo que las de cerca)
+W_=PZ['wheel'];q=W_.reshape(-1,8);q=q[(q[:,5]>.5)&(q[:,2]>0)];M=np.c_[q[:,:2],np.ones(len(q))];rg=np.random.default_rng(1);mej=(0,)
+for _ in range(2000):
+    i=rg.choice(len(q),3,replace=False)
+    if abs(np.linalg.det(M[i]))<.003: continue
+    X=np.linalg.solve(M[i],q[i,6:]);n=(abs(M@X-q[:,6:]).max(1)<.0015).sum()
+    if n>mej[0]: mej=(n,X)
+X=mej[1];n=16;a_=np.arange(n)*2*np.pi/n;an=lambda r,z:np.c_[r*np.cos(a_),r*np.sin(a_),np.full(n,z)]
+def gajos(A,B_,uv=None):
+    r=[];
+    for i in range(n):
+        j=(i+1)%n
+        for t in((A[i],A[j],B_[j]),(A[i],B_[j],B_[i])):
+            t=np.array(t);k=np.cross(t[1]-t[0],t[2]-t[0]);l=np.linalg.norm(k)
+            if l>1e-9: r.append(np.c_[t,np.tile(k/l,(3,1)),np.c_[t[:,:2],np.ones(3)]@X if uv is None else np.tile(uv,(3,1))])
+    return np.array(r)
+goma=np.array([.375,0,1])@X
+def cara(t):  # hacia afuera
+    k=np.cross(t[1,:3]-t[0,:3],t[2,:3]-t[0,:3]);c=t[:,:3].mean(0);f=np.array([0,0,1.]) if np.hypot(*c[:2])<.33 and c[2]>0 else np.array([c[0],c[1],0]) if c[2]<.1 else np.array([c[0],c[1],.3])
+    if k@f<0: t=t[::-1].copy();k=-k
+    t[:,3:6]=k/np.linalg.norm(k);return t
+ll=np.array([cara(t) for t in np.concatenate([gajos(an(1e-4,.09),an(.27,.115)),gajos(an(.27,.115),an(.37,.12)),gajos(an(.37,.12),an(RR,.08),goma),gajos(an(RR,.08),an(RR,-.12),goma)])]);L_=[PZ['far']]
+for x,y in XR:
+    for s in(1,-1): q=ll.copy();q[...,:3]*=[s,1,s];q[...,3:6]*=[s,1,s];q[...,:3]+=[x,y,s*cz];L_.append(q)
+PZ['far']=np.concatenate(L_)
 o={k:np.asarray(v,np.float32) for k,v in PZ.items()};np.savez(OUT+'/piezas.npz',**o);print({k:len(v) for k,v in o.items()})
 R_=lambda v:[round(float(a),4) for a in v];todo=np.concatenate([PZ[k][...,:3].reshape(-1,3) for k in('body','doorL','doorR')])
 xm=lambda k:PZ[k][...,0].max()

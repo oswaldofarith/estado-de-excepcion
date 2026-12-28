@@ -200,7 +200,7 @@ const bien = (r) => r.sale && r.det && r.micas && r.tex > 0 && r.wheels === 4 &&
 
 // ---------- el balde de cerca ----------
 if (want('balde')) {
-  const { ctx, page, errors } = await open('pc', 'hora=10.5');
+  const { ctx, page, errors } = await open('pc', 'hora=13');
   await page.evaluate(HELPERS);
   const r = await page.evaluate(PONE, false), sheet = hojas(page);
   check('balde: sale con su modelo, los militares y las luces', bien(r), JSON.stringify(r));
@@ -210,7 +210,7 @@ if (want('balde')) {
   await ctx.close();
 }
 
-for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 10.5], ['noche', 20.5]]) {
+for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 13], ['noche', 20.5]]) {
   const tag = `${size}-${mom}`;
   if (!want(tag)) continue;
   const { ctx, page, errors } = await open(size, 'hora=' + hora);
@@ -237,7 +237,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 10.5], ['no
       p.pos.x = x; p.pos.z = z; o.cerca = await H.waitLevel(v, 0, 30000); await H.sleep(500); o.tris = H.tris(v); return o;
     }, [VIEWS[0], VIEWS[1], VIEWS[3]]);
     save(`segura-${tag}-lejos.jpg`, lv.hoja); delete lv.hoja;
-    check(`${tag}: a 50 m usa la liviana, con su mismo dibujo y sin flotar, y de cerca vuelve la completa`, lv.lejos[0] !== 0 && lv.lejos[1] && lv.lejos[2] < 6000 && lv.hunde < 0.06 && lv.cerca && lv.tris > 15000, JSON.stringify(lv));
+    check(`${tag}: a 50 m usa la liviana, con su mismo dibujo y sin flotar, y de cerca vuelve la completa`, lv.lejos[0] !== 0 && lv.lejos[1] && lv.lejos[2] < 7000 && lv.hunde < 0.06 && lv.cerca && lv.tris > 15000, JSON.stringify(lv));
     const ab = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car; const ya = () => { const f = H.openFrac(v); return f[1] > 0.97 && f[-1] > 0.97; }; for (let i = 0; i < 200 && !ya(); i++) { if (!(i % 20)) for (const k of [1, -1]) g.swingDoor(v, k, 900); await H.sleep(150); } return [ya(), H.openFrac(v)]; });
     check(`${tag}: abre las dos puertas de adelante`, ab[0], JSON.stringify(ab));
     save(`segura-${tag}-puertas.jpg`, await sheet([[6.4, -4.6, 2.2, 0.95, 32], [3.4, -5.2, 1.7, 0.95, 36], [-1.2, -3.6, 1.6, 1.0, 52], [0.2, -10, 1.6, 1.0, 32]], 2, true));
@@ -260,7 +260,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 10.5], ['no
 }
 
 // ---------- patrullando de verdad ----------
-for (const [mom, hora] of [['dia', 16], ['noche', 20.5]]) {
+for (const [mom, hora] of [['dia', 13], ['noche', 20.5]]) {
   if (!want('patrulla-' + mom)) continue;
   const { ctx, page, errors } = await open('medio', 'hora=' + hora);
   await page.evaluate(HELPERS);
@@ -286,7 +286,7 @@ for (const [mom, hora] of [['dia', 16], ['noche', 20.5]]) {
     r.foto.forEach((f, i) => save(`patrulla-${mom}-${i}.jpg`, f)); delete r.foto;
     check(`patrulla ${mom}: anda por la calle con los militares, le giran las llantas y no flota`, r.lv === 0 && r.tot > 5 && r.squad && r.hunde < 0.12 && r.giro.some((n) => n > 0.001), JSON.stringify(r));
     // y si te persigue, prende la barra
-    const c = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car; v.mode = 'chase'; v.lights = true; let a = 0, b = 0; for (let i = 0; i < 100; i++) { if (v.red.material === v.on[0]) a++; if (v.blue.material === v.on[1]) b++; await H.sleep(60); } return [a, b, v.squad.visible]; });
+    const c = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car; let a = 0, b = 0; for (let i = 0; i < 400 && !(a && b); i++) { g.police.level = Math.max(1, g.police.level); g.police.lastSeen.x = v.pos.x; g.police.lastSeen.z = v.pos.z; v.mode = 'chase'; v.lights = true; if (v.red.material === v.on[0]) a++; if (v.blue.material === v.on[1]) b++; await H.sleep(60); } return [a, b, v.squad.visible]; });
     check(`patrulla ${mom}: persiguiendo destella roja y azul`, c[0] > 0 && c[1] > 0, JSON.stringify(c));
   }
   check(`patrulla ${mom}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));

@@ -46,6 +46,22 @@ def pinta(p,s,c,pi,XR,RR):
     k=z==11;zz=p[k,2];base=np.where((zz<-.125)[:,None],L(168,16,20),np.where((zz>.118)[:,None],L(20,58,190),L(186,190,194)));o[k]=np.where((Y[k]<1.852)[:,None],L(16,16,17),base*.75+np.power(s[k]/255,2.2)*.25);g[k]=.8
     k=rue;o[k]=np.power(np.clip(np.where(gr[k]>70,gr[k]*.92,gr[k]*.8),4,215)/255,2.2);ra=np.hypot(p[k,0]-XR[0][0],Y[k]-XR[0][1]);g[k]=np.where(ra<RR*.70,.55,.06)
     return o,g
-def faros(C,fn,cc):  # triángulos que alumbran: faros, luces de atrás y los dos lados de la barra
-    X,Y,Z=C.T;A=np.abs(Z);v=cc.max(1);R,G,B=cc.T;b=(Y>1.855)&(X>-.17)&(X<.24)&(A<.66)
-    return dict(head=(X>1.95)&(A>.44)&(A<.86)&dentro(X,Y,FARO)&dentro(A,Y,FAROZ)&(v>90)&(fn[:,0]>.1),tail=(X<-2.30)&(A>.66)&(Y>.95)&(Y<1.20)&(R>G*1.6)&(R>70),luzR=b&(Z<-.13),luzB=b&(Z>.125))
+def faros(C):  # triángulos de la barra que alumbran, a cada lado
+    X,Y,Z=C.T;b=(Y>1.855)&(X>-.17)&(X<.24)&(np.abs(Z)<.66);return dict(luzR=b&(Z<-.13),luzB=b&(Z>.125))
+def circ(z,y,r,n=20): a=np.arange(n)*2*np.pi/n;return np.c_[z+r*np.cos(a),y+r*np.sin(a)]
+# lo que alumbra en los faros y los focos, como manchas limpias sobre el lente (|z|, y): el proyector, el de adentro y la L; atrás, los dos rojos
+LENTES=dict(head=[circ(.693,.992,.056),circ(.573,.958,.04,16),np.array([(.622,.927),(.745,.945),(.764,1.008),(.774,1.10),(.783,1.10),(.780,.935),(.624,.906)])],
+ tail=[np.array([(.838,1.066),(.838,1.128),(.818,1.176),(.726,1.174),(.722,1.152),(.726,1.052),(.770,1.047)]),np.array([(.826,.832),(.726,.832),(.726,.800),(.826,.800)])])
+def lente(B,k,paso=.018,alto=.009):  # recorta cada mancha y la acuesta sobre la carrocería, mirando desde adelante (o desde atrás)
+    from scipy.spatial import Delaunay
+    d=1 if k=='head' else -1;P=B[...,:3];c=P.mean(1);out=[]
+    for pol in LENTES[k]:
+        q=np.roll(pol,-1,0);bor=np.concatenate([a+(b-a)*np.linspace(0,1,max(1,int(np.ceil(np.hypot(*(b-a))/paso))),endpoint=False)[:,None] for a,b in zip(pol,q)])
+        g=np.stack(np.meshgrid(*[np.arange(pol[:,i].min(),pol[:,i].max(),paso) for i in(0,1)]),-1).reshape(-1,2);lj=np.hypot(*(g[:,None]-bor[None]).transpose(2,0,1)).min(1)
+        g=np.concatenate([bor,g[dentro(g[:,0],g[:,1],pol)&(lj>paso*.55)]]);t=Delaunay(g).simplices;m=g[t].mean(1);t=t[dentro(m[:,0],m[:,1],pol)]
+        for s in(1,-1):
+            T=P[(d*c[:,0]>1.9)&(s*c[:,2]>.4)&(c[:,1]>.7)&(c[:,1]<1.35)];A=T[:,0][:,[2,1]];u=T[:,1][:,[2,1]]-A;v=T[:,2][:,[2,1]]-A;D=u[:,0]*v[:,1]-u[:,1]*v[:,0];D[abs(D)<1e-12]=1e-12
+            w=g[:,None]*[s,1]-A[None];a=(w[...,0]*v[:,1]-w[...,1]*v[:,0])/D;b=(u[:,0]*w[...,1]-u[:,1]*w[...,0])/D;x=T[:,0,0]+a*(T[:,1,0]-T[:,0,0])+b*(T[:,2,0]-T[:,0,0]);x=np.where((a>=-1e-6)&(b>=-1e-6)&(a+b<=1+1e-6),x*d,-9).max(1)
+            assert (x>1.5).all(),(k,s,'la mancha se sale de la carrocería')
+            p=np.c_[(x+alto)*d,g[:,1],g[:,0]*s];r=p[t];n=np.cross(r[:,1]-r[:,0],r[:,2]-r[:,0]);f=n[:,0]*d<0;r[f]=r[f][:,::-1];n[f]*=-1;n/=np.linalg.norm(n,axis=1,keepdims=True);o=np.zeros((len(r),3,8));o[...,:3]=r;o[...,3:6]=n[:,None];out.append(o)
+    return np.concatenate(out)
