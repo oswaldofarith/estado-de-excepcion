@@ -131,8 +131,9 @@ const { CAR_TYPES } = await import('../src/actors.js');
 const pk = Object.create(Parked.prototype);
 pk.types = ['m_kia_picanto'];
 const slots = slotsAround(cn.f.cx, cn.f.cz, 70);
-const white = slots.filter((s) => s.type === 'blanca');
-console.log('puestos', slots.length, '· camionetas blancas', white.length);
+const white = slots.filter((s) => s.type === 'blanca' || s.type === 'cnel'), propias = white.filter((s) => s.type === 'cnel');
+console.log('puestos', slots.length, '· camionetas blancas', white.length, '· de las unidades operativas', propias.length);
+if (propias.length < 3 || propias.length > white.length / 2) fail('no sale bien repartida la de las unidades operativas', propias.length);
 if (white.length < 10) fail('pocas camionetas blancas en los parqueos de los costados', white.length);
 for (const s of white) {
   const t = CAR_TYPES[pk.typeOf(s)];

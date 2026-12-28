@@ -297,11 +297,14 @@ export class CnelGarzota {
       if (r() < 0.78) parkedCar(b, x, 0.02, z, f.a + a, CARS[Math.floor(r() * CARS.length)]);
       return true;
     };
-    // a los costados (atrás y sobre el 2.º Pasaje): camionetas blancas de la empresa, de verdad (parked.js)
+    // a los costados (atrás y sobre el 2.º Pasaje): camionetas blancas de la empresa, de verdad (parked.js); una de cada tres,
+    // la de las unidades operativas, con su logo y su escalera (cnelpoer.js)
+    let camionetas = 0;
     const pickupAt = (u, v, a) => {
       const [x, z] = f.F(u, v);
       if (this.roadGap(x, z) < 2.6) return false;
-      if (r() < 0.85 && parkSlot(x, z, f.a + a, { owner: b, type: 'blanca' })) {
+      if (r() < 0.85 && parkSlot(x, z, f.a + a, { owner: b, type: camionetas % 3 === 1 ? 'cnel' : 'blanca' })) {
+        camionetas++;
         const c = Math.cos(f.a + a), sn = Math.sin(f.a + a);
         b.addGeometry(PRIM.box, M(x - c * 2.95, 0.08, z - sn * 2.95, 0.22, 0.12, 1.5, -(f.a + a)), '#c9c5ba');
       }
