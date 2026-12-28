@@ -1,0 +1,26 @@
+[
+ {
+  "size": "video",
+  "name": "hay un sitio despejado",
+  "ok": true,
+  "extra": "a 15 m"
+ },
+ {
+  "size": "video",
+  "name": "cuadros grabados",
+  "ok": true,
+  "extra": 752
+ },
+ {
+  "size": "video",
+  "name": "la pelea pesa menos de 0.5 ms por cuadro",
+  "ok": true,
+  "extra": "0.046 ms"
+ },
+ {
+  "size": "video",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
