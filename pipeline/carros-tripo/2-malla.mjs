@@ -65,6 +65,7 @@ function comprime({P,N,U,F}){F=orden(F);const re=new Map(),or=[];const idx=F.fla
   const r={nv:cnt,ni:idx.length,min:mn.map(v=>+v.toFixed(5)),max:mx.map(v=>+v.toFixed(5))};
   for(const [k,a,s] of [['pos',u8(pos),8],['nrm',u8(nor),4],['uv',u8(uv),4]]){const e=encV(a,cnt,s);if(!decV(e,cnt,s).every((v,i)=>v===a[i]))throw Error('no vuelve igual: '+k);r[k]=b64(e);}
   const ei=encI(idx),di=decI(ei,idx.length);for(let t=0;t<idx.length;t+=3)if(![0,1,2].some(r=>[0,1,2].every(q=>idx[t+q]===di[t+(q+r)%3])))throw Error('índices');r.idx=b64(ei);return r;}
+if(who==='ora5')META.body=13000;
 const parts={},crudo={};
 for(const k of Object.keys(META)){const m=aligera(k,lee(k),META[k]*(k==='head'||k==='tail'?1:K));
   if(SOLO){const a=[];for(const t of m.F)for(const i of t)a.push(...m.P[i],...uni(m.N[i]),0,0);fs.writeFileSync(`${SOLO}/${who}-${k}.bin`,Buffer.from(new Float32Array(a).buffer));continue;}
