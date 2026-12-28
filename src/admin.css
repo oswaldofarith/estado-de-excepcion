@@ -129,7 +129,17 @@
 .adm-edit .txtin { display: block; box-sizing: border-box; width: 100%; padding: 7px 9px; border: 1px solid #ffffff40; border-radius: 8px; background: #0f1a26; color: #fff; font: inherit; font-size: 13.5px; line-height: 1.35; }
 .adm-edit textarea.txtin { resize: vertical; min-height: 5.5em; }
 .adm-edit .txtin:focus { outline: 2px solid #ffd166; outline-offset: 0; border-color: transparent; }
-/* cuánta gente camina en cada sector (arriba de la lista de Personas) */
+/* Personas: los personajes con nombre y la gente de la ciudad, cada sección con su título; los botones van sobre la lista */
+.adm-secs { flex: none; display: flex; gap: 6px; margin: 4px 10px 2px; }
+.adm-secs.hidden { display: none; }
+.adm-secs button { flex: 1; min-width: 0; padding: 8px 6px; border: 2px solid #ffffff2a; border-radius: 10px; background: #ffffff14; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.adm-secs button small { opacity: .75; font-weight: 400; }
+.adm-secs button.on { border-color: #ffd166; background: #ffd16626; color: #ffd166; }
+.adm-secs button:disabled { opacity: .4; cursor: default; }
+.adm-sec h3 { position: sticky; top: -4px; z-index: 1; margin: 10px -8px 6px; padding: 9px 14px; background: #1b3f57; border-left: 4px solid #ffd166; color: #ffd166; font-size: 15px; line-height: 1.2; }
+.adm-sec .adm-row { scroll-margin-top: 42px; }
+.adm-sec h3 small { margin-left: 2px; color: #fff; opacity: .7; font-weight: 400; }
+/* cuánta gente camina en cada sector (al empezar la sección de los peatones) */
 .adm-crowd { padding-bottom: 4px; border-bottom: 1px solid #ffffff1a; }
 .adm-crowd .adm-group { margin-top: 4px; }
 .adm-edit.solo { margin: 3px 0 4px; border-top: 2px solid #ffd166aa; border-radius: 10px; }

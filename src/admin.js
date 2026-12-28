@@ -38,6 +38,7 @@ import { gente, LOW } from './gente.js';
 import { heightAt } from './terrain.js';
 import { cargaAmigo } from './amigo.js';
 import { FightLayer } from './fightanim.js';
+import { CHARACTERS, MISSIONS, PLACES } from './story.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -80,6 +81,17 @@ const freqLabel = (v) => (v <= 0 ? 'Nunca' : '×' + String(v).replace('.', ','))
 // la descripción de un lugar como texto simple (algunas traen marcas)
 const plain = (h) => String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const PLACE_GROUP = { metro: 'Estaciones de la Metrovía', fuel: 'Gasolineras y electrolineras', ev: 'Gasolineras y electrolineras', fire: 'Estaciones de bomberos' };
+// la pestaña Personas va en dos secciones: los personajes con nombre (el tuyo primero) y la gente que aparece por la ciudad.
+// Un grupo que no esté en ninguna cae en la segunda. [clave, ícono, título, nombre corto del botón, grupos en su orden]
+const SECCIONES = [
+  ['pj', '⭐', 'Personajes del juego', 'Personajes', ['Personajes']],
+  ['calle', '🚶', 'Peatones y gente de la ciudad', 'Peatones', ['Peatones en 3D', 'Gente de la calle', 'Policía y clientes de taxi']],
+];
+const seccionDe = (it) => (SECCIONES.find((s) => s[4].includes(it.group)) || SECCIONES[1])[0];
+const ordenSeccion = (it) => { const k = SECCIONES.flatMap((s) => s[4]).indexOf(it.group); return it.tab !== 'ped' ? -1 : k < 0 ? 99 : k; };
+// los personajes de la historia que no tienen modelo propio: salen con el muñeco sencillo de la misión (missions.js)
+const CON_MODELO = new Set(['tu', 'jj', ...Object.keys(CAFIVAS3D)]);
+const DE_HISTORIA = Object.entries(CHARACTERS).filter(([id, c]) => c.npc && !CON_MODELO.has(id));
 const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares']];
 
 export class Admin {
@@ -150,8 +162,10 @@ export class Admin {
     items.push({ tab: 'ped', id: 'pelado', group: 'Personajes', name: 'Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaPelado, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'amigo-pelado', group: 'Personajes', name: 'Amigo de Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaAmigo, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: true, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
-    items.push({ tab: 'ped', id: 'officer', group: 'Personajes', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
-    items.push({ tab: 'ped', id: 'hail', group: 'Personajes', name: 'Persona que pide un taxi', sub: 'Los clientes de los trabajos y las misiones, con el brazo en alto.', hail: true, lock: 'Siempre activo: lo usan los trabajos y las misiones' });
+    // quien te ofrece una misión te espera con el brazo en alto, igual que aquí
+    for (const [id, c] of DE_HISTORIA) items.push({ tab: 'ped', id: 'pj:' + id, group: 'Personajes', name: c.name, sub: c.role, hail: true, npc: c.npc, llama: MISSIONS.some((m) => m.start && PLACES[m.start].who === id), lock: 'Siempre en el juego: sale en las misiones de «La vacuna»' });
+    items.push({ tab: 'ped', id: 'officer', group: 'Policía y clientes de taxi', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
+    items.push({ tab: 'ped', id: 'hail', group: 'Policía y clientes de taxi', name: 'Persona que pide un taxi', sub: 'Los clientes de los trabajos, con el brazo en alto.', hail: true, lock: 'Siempre activo: lo usan los trabajos' });
 
     const lm = this.getLandmarks();
     if (lm) {
@@ -192,6 +206,7 @@ export class Admin {
     const groups = ['Tráfico de la calle', 'Otros vehículos (policía, servicios, carga)', 'Gente de la calle', 'Personajes', 'Edificios con nombre', 'Otras piezas del decorado',
       'Lugares de la ciudad', 'Gasolineras y electrolineras', 'Estaciones de bomberos', 'Estaciones de la Metrovía'];
     items.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || (a.group === 'Gente de la calle' || a.group === 'Personajes' ? 0 : order(a, b)));
+    items.sort((a, b) => ordenSeccion(a) - ordenSeccion(b)); // las dos secciones de Personas, cada una con sus grupos en orden
     // un mismo lugar puede salir dos veces (dos piezas con la misma clave): se deja una
     const seen = new Set();
     this.items = items.filter((it) => (seen.has(it.id) ? false : seen.add(it.id)));
@@ -260,6 +275,7 @@ export class Admin {
     this.tab = t; this.msg = '';
     if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
     this.paint();
+    if (t === 'ped' && this.$) this.$.list.scrollTop = 0; // desde arriba: primero los personajes
     this.show(this.sel[t]);
   }
 
@@ -306,6 +322,7 @@ export class Admin {
         <div class="adm-side">
           <input class="adm-search" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(this.filter)}">
           <div class="adm-msg" aria-live="polite"></div>
+          <div class="adm-secs hidden" role="group" aria-label="Secciones de Personas"></div>
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
@@ -315,6 +332,8 @@ export class Admin {
       </div>`;
     const q = (s) => this.el.querySelector(s);
     this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search') };
+    this.$.secs = q('.adm-secs');
+    this.$.list.addEventListener('scroll', () => this.marcaSeccion(), { passive: true });
     this.$.search.addEventListener('input', () => { this.filter = this.$.search.value; this.paintList(); });
     this.el.onclick = (e) => {
       if (e.target.closest('[data-close]')) return this.close();
@@ -335,6 +354,8 @@ export class Admin {
         if (sw3) return this.setPaint(sw3.dataset.paint);
         return;
       }
+      const irA = e.target.closest('[data-irsec]');
+      if (irA) return this.irSeccion(irA.dataset.irsec);
       const tab = e.target.closest('[data-tab]');
       if (tab) return this.setTab(tab.dataset.tab);
       const sw = e.target.closest('[data-sw]');
@@ -396,8 +417,14 @@ export class Admin {
     if (!this.$) return;
     const st = this.$.list.scrollTop;
     const list = this.visible();
-    let html = '', grp = null;
+    let html = '', grp = null, sec = null;
     for (const it of list) {
+      if (it.tab === 'ped' && seccionDe(it) !== sec) {
+        if (sec) html += '</section>';
+        sec = seccionDe(it); grp = sec === 'pj' ? it.group : null; // (los personajes van en un solo grupo: basta el título)
+        const S = SECCIONES.find((s) => s[0] === sec);
+        html += `<section class="adm-sec" data-sec="${sec}" aria-label="${S[2]}"><h3>${S[1]} ${S[2]} <small>${list.filter((q) => seccionDe(q) === sec).length}</small></h3>${sec === 'calle' && !this.filter.trim() ? this.crowdHtml() : ''}`;
+      }
       if (it.group !== grp) { grp = it.group; html += `<div class="adm-group">${esc(grp)}</div>`; }
       const on = this.isOn(it), cur = this.sel[this.tab] === it;
       html += `<div class="adm-row${cur ? ' cur' : ''}${on ? '' : ' off'}" data-id="${esc(it.id)}" role="listitem">
@@ -409,14 +436,37 @@ export class Admin {
       else if (cur && it.kind && it.toggle) html += this.pedEditHtml(it);
       else if (cur && it.place) html += this.placeEditHtml(it);
     }
+    if (sec) html += '</section>';
     if (!list.length) html = '<div class="adm-empty">Nada con ese nombre.</div>';
-    if (!this.filter.trim()) html = this.rulesHtml() + (this.tab === 'ped' ? this.crowdHtml() : '') + html;
+    if (!this.filter.trim()) html = this.rulesHtml() + html;
     this.$.list.innerHTML = html;
+    this.paintSecciones(list);
     if (keepScroll) {
       this.$.list.scrollTop = st;
       const cur = this.$.list.querySelector('.cur');
       if (cur) cur.scrollIntoView({ block: 'nearest' });
     }
+  }
+  // los dos botones de Personas, siempre a la vista sobre la lista: llevan a cada sección y muestran en cuál estás
+  paintSecciones(list) {
+    const el = this.$.secs, ped = this.tab === 'ped';
+    el.classList.toggle('hidden', !ped);
+    el.innerHTML = ped ? SECCIONES.map(([k, ico, , corto]) => {
+      const n = list.filter((it) => seccionDe(it) === k).length;
+      return `<button data-irsec="${k}"${n ? '' : ' disabled'}>${ico} ${corto} <small>${n}</small></button>`;
+    }).join('') : '';
+    this.marcaSeccion();
+  }
+  irSeccion(k) {
+    const L = this.$.list, s = L.querySelector(`[data-sec="${k}"]`);
+    if (s) L.scrollTop += s.getBoundingClientRect().top - L.getBoundingClientRect().top;
+    this.marcaSeccion(k);
+  }
+  marcaSeccion(k = null) {
+    if (!this.$ || this.tab !== 'ped') return;
+    const L = this.$.list, top = L.getBoundingClientRect().top + 60;
+    if (!k) for (const s of L.querySelectorAll('.adm-sec')) if (!k || s.getBoundingClientRect().top <= top) k = s.dataset.sec;
+    for (const b of this.$.secs.children) { const on = b.dataset.irsec === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   }
   paintMsg() { if (this.$) this.$.msg.textContent = this.msg || ''; }
   paintInfo() {
@@ -768,7 +818,7 @@ export class Admin {
       ${this.freqRows('ped:' + it.kind, 4, 'Frecuencia')}
     </div>`;
   }
-  // cuánta gente camina en cada sector (arriba de la lista de Personas)
+  // cuánta gente camina en cada sector (al empezar la sección de los peatones)
   crowdHtml() {
     return `<div class="adm-crowd"><div class="adm-group">Peatones por sector</div>
       <div class="adm-edit solo"><div class="ttl">Cuánta gente camina <small>×1 es lo normal; «Nunca»: nadie camina por la calle en ese sector</small></div>
@@ -950,7 +1000,7 @@ export class Admin {
       g = makeOfficer();
       this.anim = (dt) => animatePerson(g, V.walk ? 1.5 : 0, dt);
     } else {
-      g = makePerson(Math.random, { hail: true, scale: 1.08 });
+      g = makePerson(Math.random, it.npc ? { ...it.npc, hail: it.llama, scale: 1.06 } : { hail: true, scale: 1.08 });
       let t = 0;
       this.anim = (dt) => { t += dt; animatePerson(g, V.walk ? 1.5 : 0, dt); if (g.userData.arm) g.userData.arm.rotation.x = Math.sin(t * 5) * 0.35; };
     }
