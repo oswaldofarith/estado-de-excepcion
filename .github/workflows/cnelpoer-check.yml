@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-dia, pc-noche, tel-dia, tel-noche, cnel-pc, cnel-tel, manejar-pc, manejar-tel, llantas-pc, llantas-tel, panel, admin, cnel]
+        parte: [pc-dia, pc-noche, tel-dia, tel-noche, cnel-pc, cnel-tel, manejar-pc, manejar-tel, llantas-pc, llantas-tel, panel, admin, cnel, pagina]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,6 +63,7 @@ jobs:
           case "$PARTE" in
             admin) env -u PARTE node pipeline/shots-admin.mjs capturas;;
             cnel) env -u PARTE node pipeline/shots-cnel.mjs capturas;;
+            pagina) cp -r dist /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina && (cd /tmp/pagina && python3 -m http.server 4180 >/dev/null 2>&1 &) && sleep 2 && node pipeline/shots-paquetes.mjs capturas /tmp/pagina;;
             *) node pipeline/shots-cnelpoer.mjs capturas;;
           esac
       - name: Guardar capturas en la rama capturas-cnelpoer-<parte>
