@@ -48,7 +48,7 @@ const inPage = () => {
     const K = g.gente.k / 0.64, n = p.nino, cx = n ? (p.pos.x + n.x) / 2 : p.pos.x, cz = n ? (p.pos.z + n.z) / 2 : p.pos.z, y = p.h.lp[1], cam = g.camera.clone(), R = g.renderer, c = R.domElement, a = p.heading + a0;
     cam.clearViewOffset(); cam.aspect = c.width / c.height; cam.near = 0.1; cam.far = 1500; cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / cam.aspect)) * 180) / Math.PI; cam.updateProjectionMatrix();
     const va = (b) => { cam.position.set(cx + Math.cos(b) * dist * K, y + alto * K, cz + Math.sin(b) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(cx, y + mira * K, cz); cam.updateMatrixWorld(true); };
-    const otros = n ? [a, a + 0.25, a - 0.25] : [a, p.heading - a0, a + 0.3, a - 0.3];
+    const otros = n ? [a, a + 0.25, a - 0.25, p.heading - a0] : [a, p.heading - a0, a + 0.3, a - 0.3];
     va(otros.find((b) => { va(b); return !tapa(cam, cx, y, cz, K); }) ?? a);
     S.emite(cam); g.player.mesh.visible = false; window.__pinta(cam); g.player.mesh.visible = true;
     const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
