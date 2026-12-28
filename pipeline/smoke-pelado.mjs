@@ -88,7 +88,7 @@ check('al terminar vuelve a pararse y abre las manos', anota(nuevo(), mide()).hi
 let gira = 0; h.act = 'talk';
 for (let i = 0; i < 300; i++) { cr.flush(DT); cr.pose(h, 3, 0.2, -4, 2.2, 0, 0); if (i > 60) gira = Math.max(gira, dif(giroCabeza(), 2.2)); }
 check('queda donde se lo pone', C.g.position.distanceTo(new THREE.Vector3(3, 0.2, -4)) < 1e-6);
-check('conversando mira al frente, con el vaivén de siempre', gira < 35, gira.toFixed(1) + '°');
+check('conversando mira al frente, con el vaivén de siempre', gira < 18, gira.toFixed(1) + '°');
 cr.remove(h);
 check('al irse no deja nada', !C.g.parent && !h.m3);
 check('en la misión, solo Pelado tiene este cuerpo', /if \(k === 'pelado'\) this\.viste\(h\)/.test(fs.readFileSync('src/cafivas.js', 'utf8')));

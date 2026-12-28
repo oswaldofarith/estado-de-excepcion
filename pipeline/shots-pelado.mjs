@@ -107,6 +107,8 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(2500);
   let q = await datos();
   check(size, 'su figura de antes no se ve debajo, y está parado en el piso', !!q && q.figura < 1e-4 && q.visible && Math.abs(q.piso) < 0.02 && q.puno < 0.02, JSON.stringify(q));
+  const vai = await page.evaluate(async () => { let m = 0; const t0 = performance.now(); while (performance.now() - t0 < 9000) { await new Promise((r) => requestAnimationFrame(r)); m = Math.max(m, Math.abs(window.__datos().caraCuerpo)); } return m; });
+  check(size, 'conversando mira al frente, sin voltear la cabeza', vai < 20, vai + '°');
   const otros = await page.evaluate(() => { const C = window.__gye.missions.caf; return ['amigo', 'amigo2'].map((k) => { const o = C.g.get(k); return !!(o && o.h && !o.h.m3); }); });
   check(size, 'sus dos amigos siguen como estaban', otros.every(Boolean), JSON.stringify(otros));
   check(size, 'hay uno solo', await page.evaluate(() => window.__cuerpos()) === 1);

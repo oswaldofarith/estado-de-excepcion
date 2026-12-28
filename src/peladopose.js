@@ -16,6 +16,7 @@ const norma = (q) => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return
 const suma = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 const PUNO = 0.055, TEND = 0.035; // medio puño; y tendido, de canto
+const MIRA = 0.24; // rad: lo más que voltea la cabeza sin pelear
 // d: { off, suela, pierna, puno, cuerpo: [[hueso, x, y, z]…] } · Q: 14 cuaterniones seguidos · h: lo que se mueve la cadera
 // pelea: 0..1, cuánto manda la capa de golpes. Devuelve { q: [[x,y,z,w]…], p: [x,y,z] } (p: la cadera)
 export function posePelado(d, Q, h, pelea = 0) {
@@ -27,6 +28,17 @@ export function posePelado(d, Q, h, pelea = 0) {
   // tendido, la cabeza descansa hacia atrás
   const tronco = qmul(qmul(q[0], q[1]), q[2]), echado = 1 - ss(0.1, 0.55, qrot(tronco, Y)[1]);
   if (echado > 0) q[3] = qmul(q[3], qaxis(Z, 0.34 * echado));
+  // de pie, la captura de reposo voltea la cabeza hasta 65° a cada lado; él mira casi al frente y derecho, con un vaivén corto
+  const quieto = suelto * (1 - echado);
+  if (quieto > 0.01) {
+    const R3 = qmul(tronco, q[3]), f = qrot(R3, X), giro = Math.atan2(f[2], f[0]);
+    if (Math.hypot(f[0], f[2]) > 0.2) {
+      const g = MIRA * Math.tanh(giro / MIRA), r = qmul(qaxis(Y, giro - g), R3), recta = qaxis(Y, -g), sg = r[0] * recta[0] + r[1] * recta[1] + r[2] * recta[2] + r[3] * recta[3] < 0 ? -1 : 1;
+      // y la mitad de lo ladeada y agachada
+      const m = norma(r.map((v, k) => v * 0.5 + recta[k] * sg * 0.5)), s0 = R3[0] * m[0] + R3[1] * m[1] + R3[2] * m[2] + R3[3] * m[3] < 0 ? -1 : 1;
+      q[3] = norma(qmul(qconj(tronco), norma(R3.map((v, k) => v * (1 - quieto) + m[k] * s0 * quieto))));
+    }
+  }
   // dónde queda cada hueso, con la cadera en el origen
   const R = [], T = [];
   for (let j = 0; j < NB; j++) { const p = PARENT[j]; if (p < 0) { R[j] = q[j]; T[j] = [0, 0, 0]; } else { R[j] = qmul(R[p], q[j]); T[j] = suma(T[p], qrot(R[p], d.off[j])); } }
