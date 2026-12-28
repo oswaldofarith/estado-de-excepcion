@@ -1,12 +1,14 @@
 // Las Cafivas que ya tienen su propio modelo 3D (public/personajes3d/<archivo>.json y .webp). La que no está aquí se
-// dibuja con la figura de la multitud. Para sumar una: su línea aquí. Lo leen cafivas.js (la misión) y admin.js (el visor).
+// dibuja con la figura de la multitud. Para sumar una: su línea aquí. mirada: al mirarte, la cara apunta hacia ti. Lo leen cafivas.js (la misión) y admin.js (el visor).
 import { cargaCafiva, matCafiva } from './cafivababy.js';
+import { matSweet } from './cafivasweet.js';
 import { ESTILO_QUEEN } from './cafivaqueen.js';
 
 export const CAFIVAS3D = {
-  baby: { name: 'Cafiva Baby', carga: () => cargaCafiva('cafiva-baby') },
+  baby: { name: 'Cafiva Baby', carga: () => cargaCafiva('cafiva-baby'), mirada: true },
   diva: { name: 'Cafiva Diva', carga: () => cargaCafiva('cafiva-diva', matLentejuelas) },
-  queen: { name: 'Cafiva Queen', carga: () => cargaCafiva('cafiva-queen', matQueen, ESTILO_QUEEN) },
+  sweet: { name: 'Cafiva Sweet', carga: () => cargaCafiva('cafiva-sweet', matSweet), mirada: true },
+  queen: { name: 'Cafiva Queen', carga: () => cargaCafiva('cafiva-queen', matQueen, ESTILO_QUEEN), mirada: true },
 };
 
 // el pelo castaño y el pantalón oscuro de Queen piden un poco más de luz propia de noche

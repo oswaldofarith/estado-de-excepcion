@@ -4,8 +4,8 @@
 const CADERA = [-0.31, 0.88, 0.32, 1.4, 0.45]; // la mano apoyada en la cadera
 
 export const ESTILO_QUEEN = {
-  // con pantalón da el paso casi completo, apoya el peso en la otra pierna y, cuando te mira, la cara apunta hacia ti
-  paso: 0.88, abre: 0.1, izquierda: true, deFrente: true,
+  // con pantalón da el paso casi completo, y apoya el peso en la otra pierna
+  paso: 0.88, abre: 0.1, izquierda: true,
   // brazos: [adelante, afuera, codo, giro del antebrazo hacia adentro, giro de la palma]
   gesto(act, t) {
     const p = Math.max(0, Math.sin(t * 2.3));

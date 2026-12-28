@@ -3,7 +3,7 @@
 //  · Afuera de SA: las cuatro Cafivas y los tres manes, con la multitud del juego (crowd.js).
 //  · Qué tan difícil es todo (golpes que aguanta cada uno, cuánto pegan, cuánto corre la Tahoe): cafidif.js.
 //  · Las que ya tienen su modelo 3D propio están en cafivas3d.js. Baby camina de un lado a otro con el celular y, al
-//    llegar, te saluda; las demás conversan y, cuando te acercas, voltean y te saludan.
+//    llegar, te saluda; las demás conversan y, cuando te acercas, voltean y te saludan. Sweet no se pierde la pelea.
 //  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. El
 //    daño no se recupera: al amigo lo enfrentas con lo que te quedó de Pelado. Si te noquean, cualquiera de los dos, se
 //    empieza otra vez desde Pelado, entero, en un momento y sin repetir las imágenes (así nadie se queda atascado con un
@@ -45,7 +45,7 @@ const GENTE = {
   baby: [mujer(), { ...vestido('#141416'), pat: PAT.TOP, crop: 1.235, shoe: '#111111', acc: null }],
   queen: [mujer(), { shirt: '#1f5fbf', pat: PAT.TOP, crop: 1.235, sleeve: MANGA.SIN, skirt: null, pants: '#17181c', hem: BASTA.LARGO, glasses: true, hairStyle: 'long', shoe: '#111111', acc: null }],
   diva: [mujer(), { ...vestido('#2350c0'), shoe: '#c9c9d2', acc: null }],
-  sweet: [mujer(), { ...vestido('#c4152b'), shoe: '#c4152b', acc: 'bag', accCol: '#c4152b' }],
+  sweet: [mujer(), { ...vestido('#a81e2c'), shoe: '#b89a80', acc: null }],
   pelado: [hombre(), { shirt: '#17171b', pants: '#1b1b20', sleeve: MANGA.TRES4, pat: PAT.LISA, hairStyle: 'short', beard: false, shoe: '#111111', sole: false, belly: 1 }],
   amigo: [hombre({ skin: '#b9805a' }), { shirt: '#1f2127', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#2b1c14', sole: false }],
   amigo2: [hombre({ skin: '#c08a63' }), { shirt: '#f1efe9', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#111111', sole: false }],
@@ -57,7 +57,7 @@ export function vestirDe(id) {
   return L;
 }
 // dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda (baby delante, con espacio para caminar); los manes, más allá
-const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'look'] };
+const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'talk'] };
 const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
 const CHICAS = Object.keys(ESPERA);
 
@@ -110,7 +110,7 @@ export class Cafivas {
   // de la figura de la multitud a su modelo 3D
   en3d(o, d) {
     if (o.h) this.traffic.crowd.remove(o.h);
-    o.h = null; o.m = makeBaby(d, { sombra: this.traffic.crowd.body.castShadow });
+    o.h = null; o.m = makeBaby(d, { sombra: this.traffic.crowd.body.castShadow, mirada: CAFIVAS3D[o.id].mirada });
     this.traffic.scene.add(o.m);
   }
   // Cafiva Baby: mientras llegas camina de un lado a otro viendo el celular; cuando te ve, se para, voltea y te saluda.
@@ -140,6 +140,7 @@ export class Cafivas {
         act = 'text';
       }
     }
+    if (o.id === 'sweet' && this.cerca === 'pelea') mira = RUEDO; // en la pelea no les quita los ojos a los que pelean
     o.heading += angD(o.heading, quiere) * Math.min(1, dt * 4.5);
     // sobre la vereda dibujada (con su bordillo) cuando estás cerca; de lejos, sobre el terreno
     if (d < 60) tickSuelo(o.x, o.z);

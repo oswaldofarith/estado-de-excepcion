@@ -22,7 +22,7 @@ for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i
 check('cada punto repartido entre los 14 huesos', mal === 0, mal + ' malos');
 check('las capturas traen al menos esos 14 huesos', ['walk', 'idle'].every((k) => HERO_ANIMS[k].q.length / HERO_ANIMS[k].n / 4 >= 14));
 
-const g = makeBaby(d), u = g.userData;
+const g = makeBaby(d, { mirada: true }), u = g.userData;
 g.scale.setScalar(1);
 u.S.t = 3; // siempre las mismas posturas
 const a = new THREE.Vector3(), P0 = A.position.array;
