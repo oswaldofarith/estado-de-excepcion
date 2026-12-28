@@ -38,7 +38,7 @@ def pinta(p,s,c,pi,XR,RR):
     q=np.minimum(gr,14+(gr-14)*.42);o=np.repeat(L(1)*0+np.power(np.clip(q,3,95)/255,2.2),3,1).astype(np.float32);g[:]=np.where((p[:,1]>1.25)&(p[:,0]<-1.0),.42,.16)
     # pintura
     k=np.nonzero(z==1)[0];rng=np.random.default_rng(1);m=rng.choice(k,min(len(k),260000),False);t=cKDTree(p[m,:3]);ce=m[:22000];me=np.median(v[m][t.query(p[ce,:3],k=70,workers=-1)[1]],1);d,i=cKDTree(p[ce,:3]).query(p[k,:3],k=4,workers=-1);w=1/(d+.01);me=(me[i]*w).sum(1)/w.sum(1)
-    r=np.clip(v[k]/np.maximum(me,22),0,1);r=np.where(r>.66,1,np.clip(r/.66,.25,1));o[k]=np.power(21.*r/255,2.2)[:,None]*np.array([1,1.01,1.07]);g[k]=.30+.62*r
+    r=np.clip(v[k]/np.maximum(me,22),0,1);r=np.where(r>.66,1,np.clip(r/.66,.25,1));o[k]=np.power(21.*r/255,2.2)[:,None]*np.array([1,1,1.02]);g[k]=.17+.36*r  # poco brillo, como la Tahoe: de noche se ve negra y no azul
     k=z==2;h=np.clip((Y[k]-1.25)/.5,0,1);o[k]=L(44,55,55)*(1-h)[:,None]+L(25,31,33)*h[:,None];g[k]=1
     k=z==3;o[k]=np.power(np.clip(gr[k]*.95+28,0,235)/255,2.2);g[k]=.8
     k=(z==4)|(z==5)|(z==6);o[k]=np.power(np.clip(s[k]*1.04,0,250)/255,2.2);g[k]=.75
