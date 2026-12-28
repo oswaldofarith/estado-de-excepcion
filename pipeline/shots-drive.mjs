@@ -21,6 +21,14 @@ const check = (size, name, ok, extra = '') => {
 const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
+// Aquí el juego se dibuja a 1-3 cuadros por segundo y cada cuadro avanza como mucho 0,05 s: un segundo del juego puede ser
+// diez del reloj. Lo que en el juego dura un tiempo (subirse, protestar, que la cámara se aleje) se espera en segundos del juego.
+const juego = async (page, seg) => {
+  await page.evaluate(() => { if (window.__seg !== undefined) return; window.__seg = 0; let a = performance.now(); const f = (t) => { window.__seg += Math.min(0.05, Math.max(0, (t - a) / 1000)); a = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const t0 = await page.evaluate(() => window.__seg);
+  return waitFor(page, (t) => window.__seg >= t, seg * 60000, t0 + seg);
+};
+
 // pone al jugador a pie junto a un carro de la IA (no bus) y devuelve si lo encontró
 const nextToAiCar = (page) => page.evaluate(() => {
   const g = window.__gye, p = g.player;
@@ -77,16 +85,17 @@ async function play(size, viewport, phone) {
   if (found) {
     await page.waitForTimeout(600);
     if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-    const took = await waitFor(page, () => window.__gye.player.vehicle === window.__testCar, 8000);
+    const took = await waitFor(page, () => window.__gye.player.vehicle === window.__testCar, 120000);
     const s = await snapState(page);
     check(size, 'al tomar el carro el conductor se baja', took && s.victims.length === 1, s.victims.join(','));
-    await waitFor(page, () => window.__gye.carjack.list.some((q) => q.st !== 'exit'), 15000);
+    await waitFor(page, () => window.__gye.carjack.list.some((q) => q.st !== 'exit'), 60000);
     await shot(page, `${out}/${size}-conductor.png`);
     const s2 = await snapState(page);
     check(size, 'el conductor protesta, huye o va a la policía', s2.victims.length === 1 && !/exit/.test(s2.victims[0]), s2.victims.join(','));
   }
 
   // ---- manejo: acelerar (cámara se aleja y abre el ángulo) ----
+  if (!phone) await juego(page, 2.5); // que la cámara termine de subir desde la altura de ir a pie
   const rest = await snapState(page);
   if (!phone) {
     // con más tráfico, se despeja el camino para medir la cámara a buena velocidad
@@ -95,8 +104,8 @@ async function play(size, viewport, phone) {
       for (const o of tr.vehicles.slice()) if (o !== p.vehicle && o.driver === 'ai' && !o.metro && !o.route && !o.police && Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 150) tr.removeVehicle(o);
     });
     await page.keyboard.down('KeyW');
-    const fast = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 16, 45000);
-    await page.waitForTimeout(1200);
+    const fast = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 16, 180000);
+    await juego(page, 1.5);
     const run = await snapState(page);
     await shot(page, `${out}/${size}-rapido.png`);
     check(size, 'la cámara se aleja y abre el ángulo con la velocidad', fast && run.fov > rest.fov + 1.5 && run.camY > rest.camY + 5,

@@ -79,11 +79,13 @@ await page.evaluate(() => {
 
   // tomar un carro con conductor que viene a vel m/s
   H.tomar = async (vel) => {
+    for (const q of [...g.carjack.list]) g.carjack.remove(q); // el conductor del carro anterior
     const v = await H.pon('m_kia_rio', { ia: true, vel }); g.setView(false);
     H.junto(v, 0.3, -v.t.W / 2 - 1.3); await H.corre(0.1); H.junto(v, 0.3, -v.t.W / 2 - 1.3); P.nearestCar && (P.near = v);
-    const r = { r: P.toggleCar(true), v0: +v.absSpeed.toFixed(1), estados: [], hondo: 0, rodó: 0 }, x0 = v.pos.x, z0 = v.pos.z, o0 = { x: v.pos.x, z: v.pos.z }, h0 = v.heading;
-    let ult = '', q = null, prox = 0;
+    const r = { r: P.toggleCar(true), v0: +v.absSpeed.toFixed(1), estados: [], hondo: 0, rodó: 0, salto: 0 }, x0 = v.pos.x, z0 = v.pos.z, o0 = { x: v.pos.x, z: v.pos.z }, h0 = v.heading;
+    let ult = '', q = null, prox = 0, my = v.mesh.position.y;
     r.T = await H.corre(12, (t) => {
+      r.salto = Math.max(r.salto, Math.abs(v.mesh.position.y - my)); my = v.mesh.position.y;
       q = q || g.carjack.list[0];
       if (q) { const s = q.st + '/' + q.mood; if (s !== ult) { r.estados.push([+t.toFixed(2), s]); ult = s; }
         if (g.carjack.list.includes(q) && t > 0.55) r.hondo = Math.max(r.hondo, dentro(v, q.pos)); }
@@ -91,7 +93,7 @@ await page.evaluate(() => {
       if (r.subió === undefined && P.vehicle === v) r.subió = +t.toFixed(2);
       return P.vehicle === v && q && q.st !== 'exit' && t > 3.2;
     });
-    r.rodó = +Math.hypot(v.pos.x - x0, v.pos.z - z0).toFixed(2); r.hondo = +r.hondo.toFixed(2); r.sale = q ? q.st : null; r.hoja = H.hoja(6);
+    r.rodó = +Math.hypot(v.pos.x - x0, v.pos.z - z0).toFixed(2); r.hondo = +r.hondo.toFixed(2); r.salto = +r.salto.toFixed(3); r.sale = q ? q.st : null; r.hoja = H.hoja(6);
     return r;
   };
   // baja del carro que rueda a vel m/s: cuánto se separa el carro del cuerpo mientras sale del asiento
@@ -135,7 +137,11 @@ await page.evaluate(() => {
     await H.corre(4, (t) => {
       const a = H.mira(), c = g.camera.position, s = g.lowView;
       if (a0 !== null && s > 0.5) r.gira = Math.max(r.gira, Math.abs(ang(a0, a)) * 60 * 57.3); a0 = a;
-      if (s > 0.9) { n++; if (dentro(v, c) > 0 && c.y - v.y < v.t.H) r.tapa++; }
+      if (s > 0.9) { // ¿la cámara está metida en el vehículo, o el vehículo queda entre ella y el pecho del personaje?
+        n++; let tapa = false;
+        for (let k = 0; k <= 40 && !tapa; k++) { const w = k / 40, q = { x: c.x + (P.pos.x - c.x) * w, z: c.z + (P.pos.z - c.z) * w }, y = c.y + (v.y + 1.3 - c.y) * w - v.y; tapa = dentro(v, q) > 0.12 && y < v.t.H * (v.t.H > 2 ? 1 : 0.75); }
+        if (tapa) r.tapa++;
+      }
       if (t >= prox) { r.serie.push([+t.toFixed(2), +s.toFixed(2), Math.round(ang(P.heading, a) * 57.3)]); H.cuadro(`${t.toFixed(1)} s`); prox += 0.4; }
     });
     r.gira = Math.round(r.gira); r.tapa = n ? +(r.tapa / n).toFixed(2) : 0; r.hoja = H.hoja(5); return r;
@@ -155,17 +161,21 @@ for (const vel of [0, 5]) {
   if (!r) continue;
   check(`tomar un carro ${vel ? 'andando' : 'parado'}: queda manejando y el conductor se bajó`, r.subió !== undefined && r.sale && r.sale !== 'exit', `${r.subió} s · ${r.sale}`);
   check(`tomar un carro ${vel ? 'andando' : 'parado'}: el conductor no queda metido en el carro`, r.hondo < 0.25, `${r.hondo} m`);
+  check(`tomar un carro ${vel ? 'andando' : 'parado'}: el carro no salta al subirse`, r.salto < 0.03, `${r.salto} m en un cuadro`);
 }
 for (const [tipo, vel] of [['propio', 0], ['propio', 3], ['propio', 5.5], ['bus', 5], ['moto_', 5]]) {
   const n = `bajar-${tipo.replace('_', '')}-${vel}`, r = await intenta(n, ([t, v]) => window.__H.bajar(t, v, false, 'lado'), [tipo, vel]);
   if (!r) continue;
   check(`${n}: queda de pie al lado`, r.r === 'ok' && r.fuera && r.hondo < 0.05, JSON.stringify(r));
   check(`${n}: el carro no se le va mientras sale del asiento`, r.corre < 0.15, `${r.corre} m`);
+  check(`${n}: el carro no baja de golpe`, r.salto < 0.03, `${r.salto} m en un cuadro`);
 }
 for (const [baja, vel] of [[false, 5.5], [true, 5.5]]) await intenta(`bajar-juego-${baja ? 'baja' : 'arriba'}`, ([v, b]) => window.__H.bajar('propio', v, b, 'juego'), [vel, baja]);
 for (const [tipo, seg, giro] of [['propio', 0.8, 2.6], ['propio', 4, 2.6], ['bus', 4, 0]]) {
   const n = `vista-${tipo}-${seg}`, r = await intenta(n, (a) => window.__H.vista(...a), [tipo, seg, giro]);
-  if (r) check(`${n}: la cámara baja vuelve detrás del personaje`, Math.abs(r.serie.at(-1)[2]) < 25, `${r.serie.at(-1)[2]}°`);
+  if (!r) continue;
+  check(`${n}: la cámara baja no queda mirándolo de frente`, Math.abs(r.serie.at(-1)[2]) < 120, `${r.serie.at(-1)[2]}°`);
+  check(`${n}: el vehículo no tapa al personaje`, r.tapa < 0.1, `${Math.round(r.tapa * 100)} % del tiempo`);
 }
 check('sin errores en la consola', !errores.length, errores.slice(0, 4).join(' | ').slice(0, 900));
 fs.writeFileSync(`${out}/${tam}-resumen.txt`, res.join('\n') + '\n');

@@ -66,7 +66,7 @@ export class Manejo {
     v.drive = (dt, t, s, b) => { if (!this.seguro(() => this.maneja(dt, t, s, b))) v.drive(dt, t, s, b); };
     v.sync = () => { this.acomoda(); this.dibuja(); };
     this.caido = 0; this.lean = 0; this.ruta = null;
-    this.coloca();
+    this.coloca(v.apoyo && !v.lift ? v.apoyo.y * v.apoyo.k : 0);
     this.dibuja();
   }
 
@@ -82,14 +82,16 @@ export class Manejo {
     v.mesh.quaternion.identity(); body.quaternion.identity();
     if (ws && this.y0) ws.forEach((w, i) => { w.position.y = this.y0[i] ?? w.position.y; });
     v.sliding = false; v.yawRate = 0; v.pitchVis = v.rollVis = 0; v.steerIn = 0;
+    v.apoyo = { k: 1, y: v.apoyo ? v.apoyo.y : 0.1 }; // se queda a la altura a la que lo dejaste (actors.js)
     v.sync();
   }
 
   // el cuerpo de Rapier, donde el juego dice que está el vehículo
-  coloca() {
+  // sobre: cuánto más arriba del terreno está ya apoyado (la calle dibujada), para que no dé un salto al subirte
+  coloca(sobre = 0) {
     const v = this.v;
     v.y = this.g.elevated.surface(v);
-    this.f.poner(v.pos.x, v.y, v.pos.z, v.heading, v.vel.x, v.vel.z);
+    this.f.poner(v.pos.x, v.y + (sobre ? sobre - 0.03 : 0), v.pos.z, v.heading, v.vel.x, v.vel.z);
     this.calma = 0.35; // al aparecer pegado a otro carro o a una pared, separarse no es un choque
     this.escribe();
   }
