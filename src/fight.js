@@ -295,7 +295,7 @@ export class Fight {
       quita(p.pos.x, p.pos.z, 0.3 * (p.h && p.h.look ? p.h.look.scale : 1.4) * k);
     }
     if (this.carjack) for (const v of this.carjack.list) if (v !== no && !(v.down > 0)) quita(v.pos.x, v.pos.z, 0.42 * k);
-    if (this.police && this.police.posts) for (const post of this.police.posts) if (post.officers) for (const o of post.officers) if (o !== no && !(o.down > 0)) quita(o.x, o.z, 0.42 * k);
+    if (this.police && this.police.posts) for (const post of this.police.grupos || this.police.posts) if (post.officers) for (const o of post.officers) if (o !== no && !(o.down > 0)) quita(o.x, o.z, 0.42 * k);
     return { x: vx, z: vz };
   }
 
@@ -390,7 +390,7 @@ export class Fight {
       see('ped', p, p.pos.x, p.pos.z, 0.3 * L.scale * k);
     }
     if (this.carjack) for (const v of this.carjack.list) if (v.st !== 'exit' && v.st !== 'down' && v.down <= 0) see('cj', v, v.pos.x, v.pos.z, 0.42 * k);
-    if (this.police && this.police.posts) for (const post of this.police.posts) if (post.officers) for (const o of post.officers) if (!(o.down > 0)) see('cop', o, o.x, o.z, 0.42 * k);
+    if (this.police && this.police.posts) for (const post of this.police.grupos || this.police.posts) if (post.officers) for (const o of post.officers) if (!(o.down > 0)) see('cop', o, o.x, o.z, 0.42 * k);
     return best;
   }
   posOf(t) {
