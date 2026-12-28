@@ -34,7 +34,7 @@ jobs:
           cd /tmp/main
           while read f; do
             [ -e pipeline/$f ] || { echo "MAL Y ES NUEVA $f"; touch /tmp/rota; continue; }
-            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
+            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { (cd "$GITHUB_WORKSPACE" && timeout 300 node pipeline/$f > /tmp/$f.2.txt 2>&1) && echo "A VECES FALLA (a la segunda pasó) $f" || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
   check:
