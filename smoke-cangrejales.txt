@@ -1,0 +1,8 @@
+bulevar 494 m, 61 puestos, 18 con motos
+calidad 2 {"locales":11,"terrazas":11,"mesas":52,"asientos":198,"motos":60,"puestos":61,"humo":39,"verts":139724,"ms":134,"max":61.8}
+calidad 0 {"locales":11,"terrazas":11,"mesas":52,"asientos":198,"motos":60,"puestos":61,"humo":39,"verts":129380,"ms":52.8,"max":24.7}
+pocos cangrejales 11 11
+pocas mesas 52
+barrio en el chunk del bulevar: {"shops":9,"avisos":5,"graf":10,"notices":0,"poles":20,"vendors":4} dentro del bulevar: 0
+llegada -1839.8 -7596.9 s = 7.1 carro {"x":-1842.4444659636574,"z":-7591.208928744692,"h":-1.551836523126444}
+gente de día {"comen":14,"caminan":24} de noche {"comen":120,"caminan":52} total {"locales":11,"terrazas":11,"mesas":52,"asientos":198,"motos":60}
