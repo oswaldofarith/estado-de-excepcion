@@ -1,4 +1,4 @@
-name: Las Cafivas completa, antes y después (prueba temporal)
+name: Las Cafivas en el sitio publicado (prueba temporal)
 on:
   push:
     branches: [tahoe-prueba]
@@ -11,21 +11,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [tahoe-persecucion]
         parte: [pc, tel]
-        n: [1, 2, 3, 4, 5, 6]
+        n: [1, 2]
     steps:
       - uses: actions/checkout@v4
-        with: { path: prueba }
-      - uses: actions/checkout@v4
-        with: { ref: "${{ matrix.ref }}", path: juego }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - working-directory: juego
-        run: |
-          npm ci && npm run build
+      - run: |
           npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-          cp ../prueba/pipeline/shots-cafivas.mjs pipeline/shots-cafivas.mjs
-          npx vite preview --port 4173 --strictPort &
-          sleep 3
-          node pipeline/shots-cafivas.mjs /tmp/capturas ${{ matrix.parte }}
+          curl -s https://oswaldofarith.github.io/estado-de-excepcion/ | grep -o "assets/index[^\"]*"
+          B=$(curl -s https://oswaldofarith.github.io/estado-de-excepcion/ | grep -o "assets/index[^\"]*js" | head -1); curl -s "https://oswaldofarith.github.io/estado-de-excepcion/$B" | grep -c "sigue:.75\|sigue:0.75" || true
+          BASE="https://oswaldofarith.github.io/estado-de-excepcion/" node pipeline/shots-cafivas.mjs /tmp/capturas ${{ matrix.parte }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "cap-${{ matrix.parte }}-${{ matrix.n }}", path: /tmp/capturas }
