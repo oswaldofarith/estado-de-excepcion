@@ -54,6 +54,7 @@ import { Musica } from './musica.js';
 import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor, setDetailTex } from './car3d.js';
+import { setBusLejos } from './bus3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
 import { Historial } from './historial.js';
@@ -61,7 +62,7 @@ import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
-if (lowSpec) setDetailTex(1024); // y sus texturas, a menos tamaño
+if (lowSpec) { setDetailTex(1024); setBusLejos(45); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------

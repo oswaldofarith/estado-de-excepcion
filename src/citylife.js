@@ -6,7 +6,7 @@
 // con la multitud de instancias de crowd.js.
 import { Vehicle, CAR_TYPES } from './actors.js';
 import './metrobus.js'; // registra el tipo de vehículo «metro»
-import { DECK_H, deckH } from './metrovia.js';
+import { DECK_H, deckH, andenDoors } from './metrovia.js';
 import { heightAt } from './terrain.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { randomLook, stepWalk } from './crowd.js';
@@ -19,6 +19,22 @@ const PARK_Y = { park: 0.035, plaza: 0.05 };
 const RAMP = 7; // largo de la rampa del andén (como en metrovia.js)
 const DOCK = 2.6 / 2 + 0.2; // del borde del andén al centro del bus
 const STOP_AT = 3.6; // el centro del cuerpo delantero se detiene un poco pasado el centro del andén
+// El articulado para donde más puertas suyas quedan frente a las de vidrio del andén, lo más al centro que se pueda.
+// Devuelve dónde se detiene (a lo largo, en su sentido) y qué puertas usa la gente. En las paradas abiertas, todas.
+function acomoda(v, s, dir) {
+  const P = v.t.puertas;
+  if (!P) return { stop: STOP_AT, u: null };
+  const k = dir > 0 ? 'par1' : 'par2';
+  if (s[k]) return s[k];
+  if (s.k === 'p' || s.k === 't') return (s[k] = { stop: 3.3, u: P.map((x) => 3.3 + x).filter((u) => Math.abs(u) < s.l / 2 - 0.3) });
+  const A = andenDoors(s.l).map((u) => u * dir), da = (u) => A.some((q) => Math.abs(q - u) < 0.95);
+  let best = null, bs = -1;
+  for (let a = Math.max(-s.l / 2 + 6, -7); a <= Math.min(s.l / 2 - 2.5, 7); a += 0.05) {
+    const u = P.map((x) => a + x).filter(da), q = u.length * 10 - Math.abs(a - 2.5) - u.reduce((m, x) => m + Math.min(...A.map((y) => Math.abs(y - x))), 0) * 2;
+    if (q > bs) { bs = q; best = { stop: a, u }; }
+  }
+  return (s[k] = best || { stop: 3.3, u: [3.3] });
+}
 // qué parte de la flota de cada troncal ya son buses nuevos (la Troncal 1 cambió casi todos sus
 // articulados en 2026; en las demás siguen mandando los articulados azules)
 const NEW_SHARE = { T1: 0.8, T2: 0.25, T3: 0.25, T4: 1, EX: 0.4, S8: 1 };
@@ -306,6 +322,8 @@ export class CityLife {
         const lat = ox * -s.uz + oz * s.ux;
         const sd = Math.sign(lat);
         if (!this.doors(s).includes(sd) || Math.abs(lat) > s.w / 2 + 13) continue;
+        // el articulado solo tiene puertas a la izquierda: por la derecha sigue de largo y atienden los buses nuevos
+        if (v.t.izq && sd * dir < 0) continue;
         D.st = 'approach'; D.s = s; D.dir = dir; D.sd = sd;
         break;
       }
@@ -316,16 +334,16 @@ export class CityLife {
     const along = (ox * s.ux + oz * s.uz) * dir;
     const lat = ox * -s.uz + oz * s.ux;
     const off = sd * (s.w / 2 + DOCK);
-    const aim = (a) => this.P(s, a * dir, off);
+    const aim = (a) => this.P(s, a * dir, off), { stop } = acomoda(v, s, dir);
     if (D.st === 'approach') {
       // se fue de la estación (lo chocaron, o el jugador lo empujó): sigue de largo
-      if (Math.abs(lat - off) > 18 || along > STOP_AT + 6) { D.st = 'leave'; D.last = s; D.t = 3; return null; }
-      const rest = STOP_AT - along;
-      const p = aim(Math.min(along + 10, STOP_AT + 7));
+      if (Math.abs(lat - off) > 18 || along > stop + 6) { D.st = 'leave'; D.last = s; D.t = 3; return null; }
+      const rest = stop - along;
+      const p = aim(Math.min(along + 10, stop + 7));
       const vmax = Math.sqrt(Math.max(0, 2 * 1.4 * rest)) + 0.3;
       if (rest < 0.6 || (rest < 2.5 && v.ai.speed < 0.6)) {
         D.st = 'dwell'; D.t = rand(6, 10);
-        this.onDock(v, s, sd);
+        this.onDock(v, s, sd, dir);
       }
       return { x: p.x, z: p.z, v: vmax };
     }
@@ -338,8 +356,9 @@ export class CityLife {
   }
 
   // el bus llegó: unos suben y otros se bajan
-  onDock(v, s, sd) {
-    const doors = s.l >= 28 ? [-s.l / 4, 0, s.l / 4] : [-s.l / 6, s.l / 6];
+  onDock(v, s, sd, dir = 1) {
+    const { u: suyas } = acomoda(v, s, dir); // las puertas del articulado que quedaron frente al andén
+    const doors = suyas ? suyas.map((u) => u * dir) : s.l >= 28 ? [-s.l / 4, 0, s.l / 4] : [-s.l / 6, s.l / 6];
     const top = this.platformY(s);
     // suben: caminan a la puerta más cercana y desaparecen dentro del bus
     const board = s.waiting.filter((p) => !p.path).sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
