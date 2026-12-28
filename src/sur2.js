@@ -278,7 +278,7 @@ export class Sur2 {
       if (R() < 0.3) continue;
       const u = pu0 + 16 + R() * (pl - 40), [x, z] = f.F(u, v + s * (PW / 2 + 1.7));
       // un articulado de verdad (parked.js), que se puede tomar y manejar; el punto anotado es el cuerpo delantero
-      const a = f.a + (s > 0 ? 0 : Math.PI);
+      const a = f.a + (s > 0 ? Math.PI : 0); // sus puertas están solo a la izquierda: de ese lado queda el andén
       parkSlot(x + Math.cos(a) * 3.1, z + Math.sin(a) * 3.1, a, { owner: b, type: 'metro' });
     }
     // edificio de boletería y torniquetes en el extremo, con el vestíbulo de vidrio

@@ -123,5 +123,5 @@ for (const ref of Object.keys(TRUNK_COLORS)) {
 CAR_TYPES.bus_urbano = {
   ...MEDIDAS, max: 24, acc: 6, grip: 7, turn: 1.0, mass: 4.5, big: true, snd: { p: 0.7, rough: 0.6 }, dibujo: 'calle', completo: completo('calle'),
   // parqueado a media distancia: la versión liviana, todos en una malla (parked.js); más lejos, una caja de este color
-  parkGeo: () => { const s = listo('calle'); return s && [s.geo[LEJOS], s.piezas.mat]; }, lejos: '#efd66a', espera: () => !hayBus('calle'),
+  parkGeo: () => { const s = listo('calle'); return s && [s.geo[LEJOS], s.piezas.mat]; }, lejos: '#f0ebc8', espera: () => !hayBus('calle'),
 };

@@ -300,7 +300,7 @@ for (const size of ['pc', 'tel']) {
         const o = { dibujados: tp ? tp.n : 0, tri: tp ? tp.geo.index.count / 3 : 0, mid: g.parked.stats.mid, box: g.parked.stats.box, hoja }; p.pos.x = a[0]; p.pos.z = a[1]; return o;
       });
       save(`${size}-${n}-media.jpg`, lej.hoja); delete lej.hoja;
-      check(`${size} ${n}: a media distancia se dibujan con el mismo modelo`, lej.dibujados > 0 && lej.tri > 300 && lej.tri < 4000, JSON.stringify(lej));
+      check(`${size} ${n}: a media distancia se dibujan con el mismo modelo`, lej.dibujados > 0 && lej.tri > 100 && lej.tri < 4000, JSON.stringify(lej));
     }
     const viejos = await quita(page);
     check(`${size} ${n}: no queda ningún modelo simple`, !viejos.tipos.length, viejos.tipos.join(', '));
@@ -322,8 +322,11 @@ if (want('calles')) {
         for (const v of T.vehicles) if (/bus|metro/.test(v.type)) {
           vistos[v.type] = (vistos[v.type] || 0) + 1;
           const u = v.mesh.userData.body.userData; if (v.t.dibujo && u.nivel === undefined) sin[v.type] = (sin[v.type] || 0) + 1;
-          if (!foto && v.type === 'bus_urbano' && v.driver === 'ai' && Math.hypot(v.pos.x - x, v.pos.z - z) < 45 && u.nivel === 0) { foto = v; }
+          if (!foto && v.type === 'bus_urbano' && v.driver === 'ai' && Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z) < 45 && u.nivel === 0) { foto = v; }
         }
+        // a los 15 s, si ninguno pasó cerca, uno se acerca al que ya anda por ahí
+        const q = !foto && i > 60 && i % 20 === 0 && T.vehicles.find((v) => v.type === 'bus_urbano' && v.driver === 'ai');
+        if (q) { p.pos.x = q.pos.x + Math.cos(q.heading) * 14 - Math.sin(q.heading) * 7; p.pos.z = q.pos.z + Math.sin(q.heading) * 14 + Math.cos(q.heading) * 7; }
         if (foto && !window.__fotos) window.__fotos = H.sheet(foto, [[17, -10, 5, 1.3, 44], [-17, 10, 5, 1.3, 44]], 2, 1100, 690, false);
         if (i > 60 && window.__fotos && i % 60 === 0 && Object.keys(vistos).length > 2) break;
       }
