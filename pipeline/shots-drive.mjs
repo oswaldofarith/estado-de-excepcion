@@ -211,7 +211,7 @@ async function play(size, viewport, phone) {
     check(size, 'el recolector se para a recoger con la baliza encendida', picking && lit > 0, `baliza encendida en ${lit} cuadros`);
     // la parada dura de 5 a 9 s del juego, que aquí corre más lento que el reloj: se acorta para la prueba
     await page.evaluate(() => { const T = window.__truck; if (T.ai && T.ai.pick > 0.4) T.ai.pick = 0.4; });
-    const goes = await waitFor(page, () => window.__gye.traffic.vehicles.includes(window.__truck) && window.__tk.after > 6, 50000);
+    const goes = await waitFor(page, () => window.__gye.traffic.vehicles.includes(window.__truck) && window.__tk.after > 6, 240000); // 50 s del reloj eran a veces solo 4 o 5 del juego: un semáforo ya no alcanzaba
     const st = await page.evaluate(() => { window.__tkStop = true; const T = window.__truck; return { d: Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z), after: window.__tk.after, alive: window.__gye.traffic.vehicles.includes(T) }; });
     check(size, 'el recolector sigue su recorrido después de recoger', goes, `recorrió ${st.d.toFixed(0)} m, ${st.after.toFixed(0)} m después de la parada${st.alive ? '' : ' (ya no está)'}`);
   }
