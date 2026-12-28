@@ -1,0 +1,40 @@
+name: JJ en el sitio publicado (prueba)
+on:
+  push:
+    branches: [jj-publicado]
+permissions:
+  contents: write
+jobs:
+  sitio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [pc, tel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright@1 && npx playwright install --with-deps chromium
+      - name: En el sitio publicado
+        env:
+          BASE: https://oswaldofarith.github.io/estado-de-excepcion/
+          PARTE: ${{ matrix.parte }}
+        run: |
+          for f in jj.json jj.webp; do curl -sSf "${BASE}personajes3d/$f" | cmp - "public/personajes3d/$f" && echo "ok   $f publicado, igual al del repositorio"; done
+          node pipeline/shots-jj.mjs capturas "$PARTE"
+      - name: Guardar capturas
+        if: always()
+        env:
+          CAP: capturas-jj-sitio-${{ matrix.parte }}
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas del sitio desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
