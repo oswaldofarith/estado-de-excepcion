@@ -246,8 +246,12 @@ export class Cafivas {
     const C = RUEDO;
     for (let i = this.ring.length - 1; i >= 0; i--) {
       const p = this.ring[i], lado = Math.cos(p.a) < 0 ? -1 : 1;
-      const dz = (R() - 0.5) * 15, tras = lado < 0 && Math.abs(dz - 0.5) < 3.3 ? 1.1 : 0; // detrás de los noqueados, sin pisarlos
-      const q = this.hueco(C.x + lado * (5.6 + tras + R() * (1.6 - tras)), C.z + dz);
+      let q = null; // detrás de los noqueados y sin amontonarse
+      for (let n = 0; n < 6 && !q; n++) {
+        const dz = (R() - 0.5) * 15, tras = lado < 0 && Math.abs(dz - 0.5) < 3.3 ? 1.1 : 0;
+        q = this.hueco(C.x + lado * (5.6 + tras + R() * 1.6), C.z + dz);
+        if (q && n < 5 && this.ring.some((o, j) => j > i && Math.hypot(o.x - q.x, o.z - q.z) < 0.9)) q = null;
+      }
       if (!q || Math.abs(q.x - C.x) < 4.7) { this.traffic.crowd.remove(p.h); this.ring.splice(i, 1); continue; }
       p.x = q.x; p.z = q.z; p.salta = false; p.heading = Math.atan2(CARRO.z - q.z, CARRO.x - q.x);
     }

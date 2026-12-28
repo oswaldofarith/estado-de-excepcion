@@ -51,7 +51,7 @@ export class Traffic {
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
     // la ropa de cada persona depende del sector donde aparece (ropa.js)
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
-    this.crowd.piso = pisoGente; // de pie o tendidos, sobre la vereda y la calle dibujadas (suelo.js)
+    this.crowd.piso = pisoGente; this.crowd.terreno = heightAt; // de pie o tendidos, sobre la vereda y la calle dibujadas (suelo.js)
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);

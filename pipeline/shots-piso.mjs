@@ -55,6 +55,21 @@ const inPage = () => {
     g.scene.traverse((m) => { if (!m.isSkinnedMesh) return; for (let q = m; q; q = q.parent) if (!q.visible) return; const e = m.matrixWorld.elements; if (Math.hypot(e[12] - cx, e[14] - cz) > R) return; let u = ''; for (let q = m; q && !u; q = q.parent) u = Object.keys(q.userData).filter((k) => q.userData[k] === true).join('/') || q.name; o.modelos.push(`${u || 'protagonista'}: ${r3(mide3d(m)).join(' ')}`); });
     return o;
   };
+  // ---- la esquina entera, metro a metro: la misma persona parada en cada punto
+  window.__barrido = (cx, cz, R, paso) => {
+    const o = { n: 0, hunde: 0, flota: 0, malos: [] }, h = cr.owners.find((k) => k && !k.m3 && k.lp && k.seatY == null && Math.hypot(k.lp[0] - cx, k.lp[2] - cz) < 25);
+    if (!h) return o;
+    const lp = [...h.lp], up = h.up, act = h.act; h.up = 0; h.act = 'talk';
+    for (let x = cx - R; x <= cx + R; x += paso) for (let z = cz - R; z <= cz + R; z += paso) {
+      if (g.world.blocked(x, z, 0.35)) continue;
+      const y = S.heightAt(x, z), hd = (o.n * 2.4) % 6.283;
+      h.an = null; for (let k = 0; k < 3; k++) cr.pose(h, x, y, z, hd, 0, 0, 0, 0);
+      const q = r3(mideFigura(h)); o.n++; o.hunde = Math.max(o.hunde, q[0]); o.flota = Math.max(o.flota, q[2]);
+      if (q[0] > 9 || q[2] > 9) { const A = h.an || {}; o.malos.push([...q, x.toFixed(2), z.toFixed(2), hd.toFixed(1), 'py', ...[A.py, ...(A.pf || []), ...(A.pd || [])].map((v) => (v - (v > 1.01 ? y : 0)).toFixed(2)), 'modo', A.modo].join(' ')); }
+    }
+    h.an = null; h.up = up; h.act = act; cr.pose(h, ...lp);
+    return o;
+  };
   // ---- una foto mirando a (x, z) desde el rumbo a, a esa distancia y altura
   window.__foto = (x, z, a, dist, alto, mira, fov, w, h, solos = false) => {
     const cam = g.camera.clone(), R = g.renderer, c = R.domElement, y = piso(x, z);
@@ -196,7 +211,7 @@ for (const size of ['pc', 'tel']) {
     await waitFor(page, () => { const C = window.__gye.missions.caf, o = C.g.get('amigo'), q = C.g.get('pelado'); return !!(o && o.h && o.h.m3 && q && q.h && q.h.m3); }, 60000);
     await page.evaluate(() => { window.__rapido(true); window.__gye.missions.marks.hide(); });
     await page.waitForTimeout(3000);
-    const ver = (n, o, tope = 9.5, flota = 14) => { const t = `${o.n} personas, se hunde ${o.hunde} cm, flota ${o.flota} cm · ${o.modelos.join(' · ')} ${o.malos.slice(0, 5).join(' | ')}`; if (nuevo) check(T, n, o.hunde < tope && o.flota < flota && o.modelos.every((m) => parseFloat(m.split(': ')[1]) < 9.5), t); else console.log(`     [${T}] ${n}: ${t}`); };
+    const ver = (n, o, tope = 9.5, flota = 14) => { const t = `${o.n} personas, se hunde ${o.hunde} cm, flota ${o.flota} cm · ${o.modelos.join(' · ')} ${o.malos.slice(0, 14).join(' | ')}`; if (nuevo) check(T, n, o.hunde < tope && o.flota < flota && o.modelos.every((m) => parseFloat(m.split(': ')[1]) < 9.5), t); else console.log(`     [${T}] ${n}: ${t}`); };
     await page.evaluate(() => { const g = window.__gye, p = g.missions.places.sa, P = g.player; P.pos.x = p.x + 4; P.pos.z = p.z - 15; }); await page.waitForTimeout(2500); // cerca, como quien llega a pie
     ver('afuera de SA, todos en el piso', await page.evaluate(() => { const C = window.__gye.missions.caf, o = C.g.get('pelado').h.lp; return window.__todos(o[0], o[2]); }));
     { const o = await page.evaluate(() => { const o = window.__gye.missions.caf.g.get('pelado').h.lp; return [o[0], o[2], o[3]]; }); await foto(page, 'afuera', o[0], o[1], o[2] + 0.5, 7, 1.9, 0.9, 44, 1200, 800); }
@@ -216,6 +231,7 @@ for (const size of ['pc', 'tel']) {
     res.ko = await page.evaluate(() => ['pelado', 'amigo'].map((k) => [k, ...window.__mideFigura(window.__gye.missions.caf.men[k].h)]));
     for (const [n, hu, , fl] of res.ko) { const t = `se hunde ${hu} cm, flota ${fl} cm`; if (nuevo) check(T, n + ' noqueado, sobre el piso', hu < 7.6 && fl < 3, t); else console.log(`     [${T}] ${n} noqueado: ${t}`); }
     const L = await page.evaluate(() => { const m = window.__gye.missions.caf.men, a = m.pelado.pos, b = m.amigo.pos; return { a: [a.x, a.z], b: [b.x, b.z], c: [(a.x + b.x) / 2, (a.z + b.z) / 2] }; });
+    ver('la esquina, punto por punto', { modelos: [], ...await page.evaluate(() => { const D = window.__gye.missions.caf.men.pelado.pos; return window.__barrido(D.x + 5, D.z, 10, 0.77); }) }, 9.5, 9);
     ver('los demás alrededor', await page.evaluate((L) => window.__todos(L.c[0], L.c[1]), L));
     // la escena de la captura de Oswaldo, desde los cuatro lados
     for (const [k, a] of [0.5, 2.1, 3.7, 5.2].entries()) await foto(page, 'noqueados-' + (k + 1), ...L.c, a, 7.5, 3.4, 0.3, 46, 1200, 750);

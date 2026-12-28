@@ -711,7 +711,8 @@ export class Crowd {
     out[0] = x; out[1] = y + alza; out[2] = z;
     if (!this.piso) return out;
     const lejos = this.ojo ? Math.hypot(x - this.ojo.x, z - this.ojo.z) : 0;
-    const en = (a, b) => { const g = this.piso(a, b, y); return g === g ? g : y; };
+    const alto = this.terreno ? y - this.terreno(x, z) > 0.02 : undefined;
+    const en = (a, b) => { const g = this.piso(a, b, y, alto); return g === g ? g : y; };
     // cuánto está echado: la altura del pecho (sentado en el piso cuenta: la cadera y las piernas van sobre él)
     const c = PB.chest * 12, p1 = 2 * (_P[0] * _P[1] + _P[3] * _P[2]), p2 = 1 - 2 * (_P[0] * _P[0] + _P[2] * _P[2]), p3 = 2 * (_P[1] * _P[2] - _P[3] * _P[0]);
     const pecho = MB[c + 3] * p1 + MB[c + 7] * p2 + MB[c + 11] * p3 + alza / s;
