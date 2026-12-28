@@ -1,7 +1,7 @@
 // Prueba en Chromium sin pantalla de la mototaxi (src/mototaxi.js): las mismas vistas de las láminas; circulando en un
 // barrio, de día y de noche, en computadora y teléfono, con lo que pesa en pantalla; de lejos, chocada, quemada y
 // arreglada; cómo se sube y se baja el jugador, paso a paso; manejarla y chocarla; y cómo sale en el panel.
-// Uso (con el juego servido en http://localhost:4173/): PARTE=<laminas|pc-dia|pc-noche|tel-dia|tel-noche|subir|manejar-pc|manejar-tel|panel> node pipeline/shots-mototaxi.mjs capturas
+// Uso (con el juego servido en http://localhost:4173/): PARTE=<laminas|pc-dia|pc-noche|tel-dia|tel-noche|subir|manejar-pc|manejar-tel|panel|sectores-<pc|tel>-<1|2|3>> node pipeline/shots-mototaxi.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -339,6 +339,50 @@ for (const size of ['pc', 'tel']) {
   await shot(page, `${size}-abajo.png`);
   check(`${size}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
+}
+
+// ---------- sector por sector: en los doce de Oswaldo el tráfico la saca, y en los demás barrios no ----------
+const SITIOS = [['guasmo', 'El Guasmo', -1357, 6807], ['pascuales', 'Pascuales', -5588, -12671], ['duran', 'Durán', 4973, -1207], ['bastion', 'Flor de Bastión', -9090, -9386], [null, 'Isla Trinitaria', -4440, 5164],
+  ['socio', 'Socio Vivienda', -9700, -6860], ['toral', 'Jaime Toral', -10185, -9036], ['sinai', 'Monte Sinaí', -14650, -7209], ['prosperina', 'Prosperina', -6626, -6095], [null, 'Bastión Popular', -4730, -10600],
+  ['florida', 'La Florida', -6001, -7476], ['jacome', 'Pancho Jácome', -6674, -6950], ['mapasingue', 'Mapasingue', -4182, -3750], ['suburbio', 'Suburbio', -5700, 3700], [null, 'El Fortín', -7718, -8569]];
+for (const size of ['pc', 'tel']) for (const parte of [1, 2, 3]) {
+  if (!want(`sectores-${size}-${parte}`)) continue;
+  for (const [id, nombre, x, z] of SITIOS.slice((parte - 1) * 5, parte * 5)) {
+    const { ctx, page, errors } = await open(size === 'pc' ? 'medio' : size, `hora=11&en=${x},${z}`);
+    await page.evaluate(HELPERS);
+    const r = await page.evaluate(async (hay) => {
+      const g = window.__gye, H = window.__H, T = g.traffic, p = g.player, n = { mototaxi: 0, otros: 0 };
+      for (const v of T.vehicles.filter((q) => q.type === 'mototaxi')) { n.yaHabia = (n.yaHabia || 0) + 1; T.removeVehicle(v); }
+      let max = 0;
+      for (let i = 0; i < 600; i++) {
+        const a = new Set(T.vehicles); T.spawnCar(p.pos.x, p.pos.z);
+        const v = T.vehicles.find((q) => !a.has(q)); if (!v) continue;
+        if (v.type === 'mototaxi') { n.mototaxi++; max = Math.max(max, T.vehicles.filter((q) => q.type === 'mototaxi').length); } else { n.otros++; T.removeVehicle(v); }
+      }
+      n.max = max; n.barrio = g.world.sectors.at(p.pos.x, p.pos.z);
+      if (!hay) return n;
+      // la más cercana al jugador, con el jugador a su lado hasta que tenga su modelo y su chofer
+      for (let i = 0; i < 480; i++) {
+        let v = T.vehicles.filter((q) => q.type === 'mototaxi' && q.ai).sort((a, b) => Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) - Math.hypot(b.pos.x - p.pos.x, b.pos.z - p.pos.z))[0];
+        if (!v) { for (let k = 0; k < 40; k++) T.spawnCar(p.pos.x, p.pos.z); await H.sleep(250); continue; }
+        const c = Math.cos(v.heading), s = Math.sin(v.heading);
+        p.pos.x = v.pos.x - c * 7 - s * 5; p.pos.z = v.pos.z - s * 7 + c * 5;
+        await H.sleep(250);
+        const ud = v.mesh.userData.body.userData;
+        if (i > 24 && H.level(v) === 0 && ud.chofer && ud.chofer.visible) {
+          n.foto = H.sheet(v, [[8, -5, 2.6, 0.9, 50]], 1, 1200, 750, false);
+          n.calle = v.ai.edge.name; n.suya = T.popular(v.ai.edge); n.barrio = g.world.sectors.at(v.pos.x, v.pos.z); break;
+        }
+      }
+      return n;
+    }, !!id);
+    if (r.foto) save(`sector-${size}-${id}.jpg`, r.foto);
+    const ok = id ? r.mototaxi > 0 && r.max <= (size === 'tel' ? 2 : 3) && !!r.foto && r.suya : r.mototaxi === 0 && !r.yaHabia && r.otros > 20;
+    delete r.foto;
+    check(`${size}: ${nombre}: ${id ? 'circulan' : 'no sale ninguna'}`, ok, JSON.stringify(r));
+    check(`${size}: ${nombre}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
 }
 
 // ---------- en el panel: sale con su nombre y su modelo, y sin colores que escoger ----------
