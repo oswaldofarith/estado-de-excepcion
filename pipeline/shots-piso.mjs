@@ -109,7 +109,7 @@ const inPage = () => {
         const a = (q * Math.PI) / 4, ux = Math.cos(a), uz = Math.sin(a); let ok = true; // u: de la calle a la vereda
         const h = (s, t) => piso(x + ux * s - uz * t, z + uz * s + ux * t) - S.heightAt(x + ux * s - uz * t, z + uz * s + ux * t);
         for (let t = -4; t <= 4 && ok; t += 0.5) ok = h(0.3, t) > 0.155 && h(1.3, t) > 0.155 && h(1.3, t) < 0.2 && h(-0.3, t) < 0.135 && h(-1.5, t) < 0.135 && h(-1.5, t) > 0.05;
-        if (ok) for (let t = -4; t <= 4 && ok; t += 0.7) for (const s of [0, 0.9]) { const px = x + ux * s - uz * t, pz = z + uz * s + ux * t; if (g.world.blocked && g.world.blocked(px, pz, 0.3)) ok = false; } }
+        if (ok) for (let t = -4; t <= 4 && ok; t += 0.7) for (const s of [0, 0.9]) { const px = x + ux * s - uz * t, pz = z + uz * s + ux * t; if (g.world.blocked && g.world.blocked(px, pz, 0.3)) ok = false; }
         if (ok) { mejor = { x, z, a }; break; }
       }
       if (mejor) break;
