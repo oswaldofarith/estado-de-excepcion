@@ -164,6 +164,9 @@ for (let k = 0; k < 30 * 60 * 11; k++) {
       const w = b.ai.speed < 6 ? (b.dock.st === 'approach' ? 'arrima ' : 'calle ') + (b.ai.speed < 0.5 ? 'quieto ' : 'lento ') + (b.ai.blk && b.ai.blkT ? '' : '') + (b.ai.blk ? (b.ai.blk.type || 'peatón') : 'nada') : null;
       if (w) g.by[w] = (g.by[w] || 0) + dt;
     }
+    if (b.ai.stuck > 7 && !g.dicho) { g.dicho = 1;
+      const near = traffic.vehicles.filter((o) => o !== b && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 18).map((o) => `${o.type} (${o.pos.x.toFixed(1)}, ${o.pos.z.toFixed(1)}) rumbo ${(o.heading * 57.3).toFixed(0)}° v ${o.ai ? o.ai.speed.toFixed(1) : '-'} ${o.ai ? 'parado ' + o.ai.stuck.toFixed(0) + ' por ' + (o.ai.blk ? o.ai.blk.type || 'peatón' : 'nada') : ''}`);
+      console.log(`LARGO ${b.type} ${nm} ${b.dock.st} (${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}) rumbo ${(b.heading * 57.3).toFixed(0)}° por ${b.ai.blk ? b.ai.blk.type || 'peatón' : 'nada'}; ${near.join(' | ')}`); }
     if (px != null && (nm === 'Prueba este' ? px < 0 && b.pos.x >= 0 : px > 0 && b.pos.x <= 0)) {
       const LL = traffic.life, R = b.route, SP = 6.5 * LL.headway, sch = LL.clock * 6.5 + R.r.phase * SP - R.k * SP;
       console.log(`CRUZA ${b.type} ${nm} T ${T.toFixed(0)} salió T ${g.T0.toFixed(0)} x ${g.x0.toFixed(0)}; adelanto ${((R.s - sch) / 6.5).toFixed(0)} s; en andén ${g.dw.toFixed(0)} s; ${b.dock.st}; ${Object.entries(g.by).filter((e) => e[1] > 1).map(([q, t]) => q + ' ' + t.toFixed(0)).join(', ')}`);

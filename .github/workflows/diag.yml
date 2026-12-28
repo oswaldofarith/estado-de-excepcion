@@ -5,7 +5,7 @@ jobs:
   d:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { de: [rama, main], v: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { de: [rama, main], v: [1, 2, 3, 4, 5, 6] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,4 +14,4 @@ jobs:
       - run: |
           if [ ${{ matrix.de }} = main ]; then git fetch -q --depth 1 origin main; git checkout -q FETCH_HEAD -- src; sed -i "s/const { DECK_H, andenDoors } = await import/const { DECK_H, andenDoors = () => [] } = await import/" pipeline/smoke-life.mjs; fi
           seq 4 | xargs -P4 -I{} sh -c 'timeout 700 node pipeline/smoke-life.mjs > /tmp/v{}.txt 2>&1; echo $? > /tmp/v{}.sale'
-          for i in 1 2 3 4; do echo "VIDA $i sale $(cat /tmp/v$i.sale)"; grep -a "^MAL\|^frecuencia\|^CRUZA\|^paradas de bus\|Error" /tmp/v$i.txt | cut -c1-700; done
+          for i in 1 2 3 4; do echo "VIDA $i sale $(cat /tmp/v$i.sale)"; grep -a "^MAL\|^frecuencia\|^CRUZA\|^LARGO\|^paradas de bus\|Error" /tmp/v$i.txt | cut -c1-700; done
