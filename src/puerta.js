@@ -59,7 +59,9 @@ const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.Doub
 function skinOf(geo, t) {
   let s = skins.get(geo);
   if (s) return s;
-  const big = t.L > 6.6 || t.H > 3, cab = big ? findCab(geo, t) : null;
+  const src = geo;
+  if (geo.userData.piel) geo = geo.userData.piel; // el costado con sus colores, si el dibujo va en la textura (busurbano.js)
+  const big = t.L > 6.6 || t.H > 3, cab = geo.userData.cab || (big ? findCab(geo, t) : null);
   const S = boardSpec(t, null, cab);
   const { hx, len } = S, y0 = S.y0, y1 = Math.min(S.y1, t.H - 0.06), W2 = t.W / 2;
   const xs = Array.from({ length: NX }, (_, i) => hx - len * ((i + 0.5) / NX)), ys = Array.from({ length: NY }, (_, j) => y0 + (y1 - y0) * ((j + 0.5) / NY));
@@ -108,8 +110,8 @@ function skinOf(geo, t) {
   }
   const build = (o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.computeVertexNormals(); return g; };
   s = { cab: { hx, len, y0: y0 + h * a, y1: y0 + h * (b + 1), d: -zh }, zh, leaf: build(leaf), hole: build(hole) };
-  skins.set(geo, s);
-  geo.addEventListener('dispose', () => { s.leaf.dispose(); s.hole.dispose(); skins.delete(geo); });
+  skins.set(src, s);
+  src.addEventListener('dispose', () => { s.leaf.dispose(); s.hole.dispose(); skins.delete(src); });
   return s;
 }
 // la puerta suelta del modelo detallado

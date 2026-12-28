@@ -14,6 +14,7 @@ import { CityLife } from './citylife.js';
 import { Perros, nuevoPerro } from './perros.js';
 import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
+import { updateBuses } from './busurbano.js';
 import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
@@ -59,6 +60,7 @@ export class Traffic {
     this.multitudes = [this.crowd]; // a quiénes les toca un cuerpo 3D; main.js agrega a los vendedores (barrio.js)
     this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
+    this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js)
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
     // los perros que sacan a pasear en las urbanizaciones de La Aurora
@@ -133,7 +135,7 @@ export class Traffic {
     if (!e) return;
     const forward = e.oneway || Math.random() < 0.5;
     let from = forward ? e.a : e.b, to = forward ? e.b : e.a;
-    // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus
+    // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus: el de siempre o el urbano nuevo
     // los tráileres y camiones con cajón van por sus rutas, de La Aurora y la vía a Daule por la Perimetral a los
     // puertos y de vuelta (carga.js); con datos viejos, sin esas rutas, aparecen como antes en la 25 de Julio y la Perimetral
     let type = null, plan = null;
@@ -145,7 +147,8 @@ export class Traffic {
       const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
       if (Math.random() < tr) type = Math.random() < 0.7 ? 'trailer40' : 'trailer20';
     }
-    if (!type) type = e.major && Math.random() < 0.06 ? 'bus' : randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
+    if (!type && e.major) { const r = Math.random(); type = r < 0.06 ? 'bus' : r < 0.12 ? 'bus_urbano' : null; }
+    if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
@@ -497,6 +500,7 @@ export class Traffic {
     if (this.timer <= 0) {
       this.timer = 0.35;
       updateCarLods(this.vehicles, px, pz);
+      updateBuses(this.vehicles, px, pz, this.busCerca);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
       this.p3d.reparte(this.multitudes, px, pz, this.camara);
