@@ -2,15 +2,19 @@
 import { makeHero, animateHero, heroAction, heroActionLeft, heroStop, heroFight, heroJumping } from './hero.js';
 // paso normal: un andar de verdad (antes 4,6, que el cuerpo ya hacía al trote)
 const WALK = 3.6;
-import { gente } from './gente.js';
+import { gente, setPersonK } from './gente.js';
 import { newGaze, pickGaze } from './mirada.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { input } from './input.js';
-import { swingDoor, carPanels, panelOpen, setPanel } from './car3d.js';
+import { carPanels, panelOpen, setPanel } from './car3d.js';
+import { openDoor, closeDoor, doorAngle, doorK, tickDoors, specOf } from './puerta.js';
+import { standPoint, exitPoint, doorScale, planBoard, planExit, solvePose, mirrorPose, walkPath, roundPath, pathLen, pathAt } from './subir.js';
 
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 const _push = { x: 0, z: 0, hit: false };
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const smooth = (v) => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); };
 
 export class Player {
   constructor(scene, world, traffic, x, z) {
@@ -70,29 +74,31 @@ export class Player {
         this.sync();
         return 'ok';
       }
-      // sale por el lado izquierdo (el del conductor); si está bloqueado, por el derecho; si los dos, por detrás
-      const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-      for (const s of [1, -1, 0]) {
-        const x = v.pos.x + fz * s * (v.t.W / 2 + 1.1) - (s === 0 ? fx * (v.t.L / 2 + 1) : 0);
-        const z = v.pos.z - fx * s * (v.t.W / 2 + 1.1) - (s === 0 ? fz * (v.t.L / 2 + 1) : 0);
-        if (!this.world.blocked(x, z)) {
-          this.pos.x = x; this.pos.z = z;
-          // la puerta de ese lado se abre y se cierra sola cuando ya salió (en el carro detallado, car3d.js)
-          if (s) swingDoor(v, -s, 0.9);
-          break;
-        }
+      // sale por su puerta (la izquierda, la del conductor); si está tapada, por la derecha; si las dos, por detrás
+      const fx = Math.cos(v.heading), fz = Math.sin(v.heading), S = specOf(v), ex = exitPoint(S);
+      let spot = null;
+      for (const strict of [true, false]) for (const s of [1, -1, 0]) {
+        if (spot) break;
+        const ax = s ? ex.x : -(v.t.L / 2 + 1), d = s * ex.d;
+        const x = v.pos.x + fx * ax + fz * d, z = v.pos.z + fz * ax - fx * d;
+        if (!this.world.blocked(x, z) && !(strict && this.carAt(x, z, v))) spot = { x, z, s };
       }
       v.driver = null;
+      if (v.t.onSync && v.mesh) v.t.onSync(v); // el muñeco de la moto deja de verse apenas se baja él
       this.vehicle = null;
-      this.mesh.visible = true;
-      // se para de espaldas al carro, como quien acaba de salir del asiento
-      const ox = this.pos.x - v.pos.x, oz = this.pos.z - v.pos.z;
-      this.heading = Math.hypot(ox, oz) > 0.1 ? Math.atan2(oz, ox) : v.heading;
-      this.speed = 0;
-      this.busyT = heroAction(this.mesh, 'stand', { rate: 1.7, now: true }) * 0.75;
       this.entering = null;
+      this.mesh.visible = true;
+      heroStop(this.mesh);
+      if (spot) { this.pos.x = spot.x; this.pos.z = spot.z; }
+      // queda de espaldas al carro, como quien acaba de salir del asiento
+      const ox = this.pos.x - v.pos.x, oz = this.pos.z - v.pos.z;
+      this.heading = spot && spot.s ? Math.atan2(-fx * spot.s, fz * spot.s) : Math.hypot(ox, oz) > 0.1 ? Math.atan2(oz, ox) : v.heading;
+      this.speed = 0;
+      this.busyT = 0.15;
+      this.gy = null;
+      if (spot && spot.s) this.startExit(v, S, -spot.s);
     } else {
-      if (this.entering) return 'busy';
+      if (this.entering || (this.leaving && this.leaving.t < this.leaving.plan.T * 0.72)) return 'busy';
       const v = this.nearestCar();
       if (!v) return 'none';
       const pid = enterOnly ? null : this.panelNear(v);
@@ -102,9 +108,10 @@ export class Player {
         setPanel(v, pid, open);
         return open ? 'open' : 'close';
       }
+      let out = null;
       if (v.driver === 'ai') {
         // el conductor se baja: protesta, sale corriendo o corre a avisar a la policía (carjack.js)
-        if (this.carjack) this.carjack.eject(v, this);
+        if (this.carjack) out = this.carjack.eject(v, this);
         else {
           const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
           this.traffic.spawnDriverOut?.(v.pos.x + fz * 2.2, v.pos.z - fx * 2.2);
@@ -113,17 +120,7 @@ export class Player {
       }
       v.driver = 'player';
       v.yawRate = 0; v.sliding = false;
-      // se acerca a la puerta de su lado, se da la vuelta y se sienta; al terminar ya maneja
-      const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
-      const side = (this.pos.x - v.pos.x) * -fz + (this.pos.z - v.pos.z) * fx >= 0 ? 1 : -1;
-      const d = v.t.W / 2 + 0.35;
-      this.entering = { v, x0: this.pos.x, z0: this.pos.z, h0: this.heading, t: 0,
-        x1: v.pos.x - fz * side * d + fx * v.t.L * 0.05, z1: v.pos.z + fx * side * d + fz * v.t.L * 0.05,
-        h1: Math.atan2(fx * side, -fz * side),
-        dur: heroAction(this.mesh, 'sit', { rate: 2.1, hold: true }) };
-      // abre la puerta de su lado mientras se sienta; se cierra sola al final
-      swingDoor(v, side, this.entering.dur * 0.8);
-      this.speed = 0;
+      this.startBoard(v, out);
       this.stoppedT = 0;
       return 'ok';
     }
@@ -134,9 +131,159 @@ export class Player {
   // lo bajaron del carro sin el botón (viaje con «Ir ahí», arresto, carro varado en un puente): se para,
   // en vez de quedarse con la pose de sentado (que se sostiene mientras maneja)
   standUp() {
-    this.entering = null;
+    this.entering = null; this.leaving = null;
     this.speed = 0; this.stoppedT = 0;
-    this.busyT = heroAction(this.mesh, 'stand', { rate: 1.7, now: true }) * 0.75;
+    heroStop(this.mesh);
+    this.busyT = 0.2;
+  }
+
+  // ---------- subir y bajar (subir.js: el camino y la pose; puerta.js: la puerta) ----------
+  // ¿hay otro vehículo en ese punto?
+  carAt(x, z, not = null, m = 0) {
+    for (const v of this.traffic.vehicles) {
+      if (v === not || Math.abs(v.lift || 0) > 1.2) continue;
+      const dx = x - v.pos.x, dz = z - v.pos.z;
+      if (dx * dx + dz * dz > (v.t.L / 2 + 2) ** 2) continue;
+      const c = Math.cos(v.heading), s = Math.sin(v.heading);
+      if (Math.abs(dx * c + dz * s) < v.t.L / 2 + m && Math.abs(dz * c - dx * s) < v.t.W / 2 + m) return true;
+    }
+    return false;
+  }
+  // cuánto lugar libre hay hacia afuera de la puerta de ese lado (−1 la del conductor), en metros
+  clearAt(v, S, side) {
+    const fx = Math.cos(v.heading), fz = Math.sin(v.heading), p = { x: 0, z: 0 };
+    for (let d = 0.2; d < 1.35; d += 0.1) for (const x of [S.hx - S.len - 0.15, S.hx - S.len * 0.6]) {
+      const z = side * (S.W2 + d);
+      p.x = v.pos.x + fx * x - fz * z; p.z = v.pos.z + fz * x + fx * z;
+      if (this.world.blocked(p.x, p.z) || this.carAt(p.x, p.z, v)) return d - 0.1;
+    }
+    return 1.35;
+  }
+  // El espacio de la maniobra: el del carro visto desde el lado por el que sube (reflejado si es el derecho).
+  // f: { x, z, h, y } del carro; side: −1 conductor, 1 pasajero
+  toCar(f, side, x, z) { const c = Math.cos(f.h), s = Math.sin(f.h), dx = x - f.x, dz = z - f.z; return { x: dx * c + dz * s, z: -side * (dz * c - dx * s) }; }
+  toWorld(f, side, x, z) { const c = Math.cos(f.h), s = Math.sin(f.h), q = -side * z; return { x: f.x + x * c - q * s, z: f.z + x * s + q * c }; }
+  frameOf(v) { return { x: v.pos.x, z: v.pos.z, h: v.heading, y: v.mesh && v.mesh.position ? v.mesh.position.y : v.y || 0 }; }
+
+  // empieza a subir: siempre a la puerta del conductor, rodeando el vehículo; solo si esa puerta está tapada (una
+  // pared, otro carro pegado) va a la otra. out: el conductor que se está bajando, si había
+  startBoard(v, out = null) {
+    const S = specOf(v), f = this.frameOf(v), S0 = this.mesh.userData.baseScale * gente.k, ds = doorScale(S, S0);
+    const cl = this.clearAt(v, S, -1), cr = cl < 0.45 ? this.clearAt(v, S, 1) : 0;
+    const side = cl < 0.45 && cr >= 0.45 ? 1 : -1, clear = side < 0 ? cl : cr;
+    const plan = planBoard(S, ds), p = standPoint(S, ds);
+    // con poco lugar al lado, se arrima más al carro y la puerta abre hasta donde se puede
+    const a = this.toCar(f, side, this.pos.x, this.pos.z), b = { x: p.x, z: -p.d };
+    const cost = (q) => { const w = this.toWorld(f, side, q.x, q.z); return this.world.blocked(w.x, w.z) ? 6 : this.carAt(w.x, w.z, v, 0.1) ? 5 : 0; };
+    const path = roundPath(walkPath(a, b, v.t.L / 2, v.t.W / 2, cost, v.t.art && v.mesh.userData.rear ? 9 : 0)), len = pathLen(path);
+    // cerca, camina; si tiene que dar la vuelta, trota: que llegar a la puerta no pase de un par de segundos
+    const top = Math.max(clamp(len / 1.05, WALK * gente.k * 1.05, 8.5 * gente.k), len / 2.4);
+    heroStop(this.mesh);
+    this.leaving = null; this.mesh.userData.board = null;
+    if (this.mesh.userData.fl && this.mesh.userData.fl.cut) this.mesh.userData.fl.cut();
+    v.boarding = true;
+    if (v.t.onSync) v.t.onSync(v);
+    this.entering = this.maneuver = { v, S, side, plan, yaw: p.yaw, path, len, q: 0, phase: 'walk', dead0: !!v.dead, t: 0, wt: 0, bt: 0, w: 0, out, k: doorK(clear, S.len), ds, S0,
+      sp: Math.min(this.speed, 5 * gente.k), top, dur: len / top + 0.35 + plan.T };
+  }
+  // termina o se corta: el personaje vuelve a su tamaño y suelta la pose
+  endManeuver() {
+    const e = this.maneuver;
+    this.maneuver = null;
+    if (!e) return;
+    if (e.v) { e.v.boarding = false; if (e.v.t.onSync && e.v.mesh) e.v.t.onSync(e.v); if (!e.exit) closeDoor(e.v, e.side); }
+    this.mesh.userData.board = null;
+    setPersonK(this.mesh, 1);
+  }
+  // el tamaño del cuerpo va de a poco hacia el que cabe por la puerta (desde arriba se dibuja más grande que un carro)
+  sizeTo(want, dt, rate = 1.25) {
+    const base = this.mesh.userData.baseScale * gente.k, cur = this.mesh.scale.x, n = cur + clamp(want - cur, -rate * dt, rate * dt);
+    setPersonK(this.mesh, n / base);
+    return n;
+  }
+  // un cuadro de la pose (P) en el espacio del carro f, encima del personaje ya puesto en su sitio
+  poseIn(e, f, P, w, dt) {
+    const side = e.side, m = this.mesh, o = e.o || (e.o = { c: { air: true }, q: new Float32Array(56), h: new Float32Array(3), w: 0, fist: 0, update() { return this.w; } });
+    const r = this.toCar(f, side, this.pos.x, this.pos.z), rel = angDiff(f.h, this.heading);
+    const root = { x: r.x, z: r.z, yaw: -side * rel, y: m.position.y - f.y, s: m.scale.x };
+    const ref = this.gy ?? m.position.y;
+    solvePose(P, root, e.S.seat.y, (x, z) => { const q = this.toWorld(f, side, x, z); return groundY(q.x, q.z, ref) - f.y; }, o);
+    if (side > 0) mirrorPose(o);
+    o.fist = Math.max(P.fistL || 0, P.fistR || 0) * 0.8;
+    o.w = w;
+    m.userData.board = o;
+  }
+  // subiendo: camina hasta la puerta y entra. No lo mueve el joystick; con la pose, el cuerpo va donde dice el carro
+  board(dt) {
+    const e = this.entering, v = e.v;
+    e.t += dt;
+    if (v.absSpeed > 0.05) { const k = Math.exp(-6 * dt); v.vel.x *= k; v.vel.z *= k; if (v.drive) v.drive(dt, 0, 0, true); } // venía andando: frena
+    const f = this.frameOf(v), side = e.side;
+    if (e.phase === 'walk') {
+      e.wt += dt;
+      const rem = e.len - e.q, dir = pathAt(e.path, e.q + 0.12);
+      const near = rem < 0.5 * this.mesh.scale.x, yaw = near ? e.yaw : dir.yaw, want = f.h - side * yaw;
+      const d = angDiff(this.heading, want), h0 = this.heading;
+      this.heading += clamp(d * Math.min(1, dt * 16), -11 * dt, 11 * dt);
+      const tgt = Math.min(e.top, Math.sqrt(2 * 11 * gente.k * Math.max(0, rem)) + 0.7 * gente.k) * (!near && Math.abs(d) > 1.1 ? 0.35 : 1);
+      e.sp += (tgt - e.sp) * Math.min(1, dt * (tgt > e.sp ? 10 : 16));
+      e.q = Math.min(e.len, e.q + e.sp * dt);
+      const p = pathAt(e.path, e.q), w = this.toWorld(f, side, p.x, p.z);
+      this.pos.x = w.x; this.pos.z = w.z;
+      const there = e.q >= e.len - 1e-3;
+      this.speed = there ? 0 : e.sp;
+      this.sizeTo(rem < 2.2 * this.mesh.scale.x ? e.ds : e.S0, dt);
+      tickSuelo(this.pos.x, this.pos.z);
+      this.sync(dt); this.synced = true;
+      animateHero(this.mesh, this.speed, dt, angDiff(h0, this.heading) / Math.max(dt, 1e-3), groundY);
+      // ya en la puerta, y el que salía ya salió: abre
+      const wait = e.out && e.out.st === 'exit' && e.t < 1.6;
+      if (there && ((Math.abs(angDiff(this.heading, f.h - side * e.yaw)) < 0.35 && !wait) || e.wt > 4.5)) {
+        e.phase = 'board'; e.h0 = angDiff(f.h - side * e.yaw, this.heading);
+        // la puerta que dejó abierta el otro no se vuelve a abrir
+        if (e.plan.open !== null && doorAngle(v, side) > 0.9 * e.k) { openDoor(v, side, Infinity, e.k); e.opened = true; e.bt = 0.3; }
+      }
+    } else {
+      // quien ya aprieta para arrancar, entra un poco más rápido
+      const go = Math.abs(input.throttle || 0) > 0.1 || (input.stickActive && Math.hypot(input.moveX, input.moveY) > 0.3);
+      e.bt += dt * (go ? 1.25 : 1);
+      const { plan } = e;
+      if (plan.open !== null) {
+        if (!e.opened && e.bt >= plan.open) { openDoor(v, side, Infinity, e.k); e.opened = true; }
+        if (!e.closed && e.bt >= plan.close) { closeDoor(v, side); e.closed = true; }
+      }
+      const P = plan.pose(e.bt, doorAngle(v, side)), w = this.toWorld(f, side, P.hip.x, -P.hip.d);
+      this.pos.x = w.x; this.pos.z = w.z;
+      this.heading = f.h - side * P.yaw + (e.h0 || 0) * (1 - smooth(e.bt / 0.25));
+      this.speed = 0;
+      e.w = Math.min(1, e.w + dt / 0.16);
+      this.sizeTo(e.bt > plan.T * 0.28 ? plan.s1 : e.ds, dt);
+      this.sync(dt); this.synced = true;
+      this.poseIn(e, f, P, smooth(e.w), dt);
+      animateHero(this.mesh, 0, dt, 0, groundY);
+      if (e.bt >= plan.T) return this.finishEnter();
+    }
+    e.lx = this.pos.x; e.lz = this.pos.z;
+    if ((v.dead && !e.dead0) || e.t > 9) this.finishEnter();
+  }
+  // bajando: ya está parado al lado (pos), y el cuerpo sale del asiento hasta ahí
+  startExit(v, S, side) {
+    const S0 = this.mesh.userData.baseScale * gente.k, plan = planExit(S, S0), cl = this.clearAt(v, S, side);
+    openDoor(v, side, 0.95 * plan.T, doorK(cl, S.len));
+    this.leaving = this.maneuver = { exit: true, v: null, S, side, plan, f: this.frameOf(v), t: 0, w: 1 };
+    this.busyT = plan.T;
+    setPersonK(this.mesh, plan.s1 / S0);
+  }
+  leave(dt) {
+    const e = this.leaving, T = e.plan.T;
+    e.t += dt;
+    // desde que ya está parado, si quiere caminar, camina
+    if (e.t < T * 0.72) this.busyT = Math.max(this.busyT, 0.03);
+    const S0 = this.mesh.userData.baseScale * gente.k, k = e.t / T;
+    if (e.t >= T || this.busyT <= 0) e.w -= dt / 0.16;
+    if (e.w <= 0 && Math.abs(this.mesh.scale.x - S0) < 0.02) { this.leaving = null; return this.endManeuver(); }
+    this.sizeTo(k < 0.3 ? e.plan.s1 : S0, dt);
+    if (e.w > 0) this.poseIn(e, e.f, e.plan.pose(Math.min(e.t, T)), smooth(e.w), dt); else this.mesh.userData.board = null;
   }
 
   // termina de entrar: ya sentado, el carro es suyo
@@ -145,6 +292,7 @@ export class Player {
     this.entering = null;
     if (!e) return;
     const v = e.v;
+    this.endManeuver();
     this.vehicle = v;
     this.mesh.visible = false;
     this.pos.x = v.pos.x; this.pos.z = v.pos.z;
@@ -157,7 +305,7 @@ export class Player {
   jumping() { return heroJumping(this.mesh); }
   stopAction() { heroStop(this.mesh); }
   jump() {
-    if (this.vehicle || this.entering || this.fBusy || heroActionLeft(this.mesh) > 0.15) return 'busy';
+    if (this.vehicle || this.entering || this.leaving || this.fBusy || heroActionLeft(this.mesh) > 0.15) return 'busy';
     heroAction(this.mesh, 'jump', { rate: 1.35 });
     return 'jump';
   }
@@ -171,6 +319,9 @@ export class Player {
   }
 
   update(dt) {
+    tickDoors();
+    // el juego lo sacó de la maniobra (viaje, misión, arresto): vuelve a lo normal
+    if (this.maneuver && this.maneuver !== this.entering && this.maneuver !== this.leaving) this.endManeuver();
     if (this.vehicle) {
       const v = this.vehicle;
       let throttle = input.throttle, steer = input.steer;
@@ -202,22 +353,14 @@ export class Player {
       this.speed = v.absSpeed;
       this.stoppedT = v.absSpeed < 0.6 ? (this.stoppedT || 0) + dt : 0;
     } else if (this.entering) {
-      // entrando al carro: llega a la puerta y se sienta (no se mueve con el joystick)
       const e = this.entering;
       if (e.lx !== undefined && Math.hypot(this.pos.x - e.lx, this.pos.z - e.lz) > 2) {
         // el juego lo llevó a otra parte a medio entrar: el carro queda donde estaba
         if (e.v.driver === 'player') e.v.driver = null;
-        this.entering = null; heroStop(this.mesh);
+        this.entering = null; this.endManeuver();
         return this.update(dt);
       }
-      e.t += dt;
-      const k = Math.min(1, e.t / 0.3), s = k * k * (3 - 2 * k);
-      this.pos.x = e.x0 + (e.x1 - e.x0) * s; this.pos.z = e.z0 + (e.z1 - e.z0) * s;
-      this.heading = e.h0 + angDiff(e.h0, e.h1) * s;
-      e.lx = this.pos.x; e.lz = this.pos.z;
-      this.speed = 0;
-      animateHero(this.mesh, 0, dt, 0, groundY);
-      if (e.t >= e.dur || e.v.dead) this.finishEnter();
+      this.board(dt);
     } else {
       const mx = input.moveX, my = input.moveY;
       let mag = Math.min(1, Math.hypot(mx, my));
@@ -280,6 +423,7 @@ export class Player {
       tickSuelo(this.pos.x, this.pos.z);
       this.sync(dt);
       this.synced = true;
+      if (this.leaving) this.leave(dt);
       this.gz ??= newGaze();
       animateHero(this.mesh, this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }

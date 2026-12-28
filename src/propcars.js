@@ -68,7 +68,7 @@ function prop(id, group, spec, draw) {
   CAR_TYPES[id] = {
     H: 2, max: 20, acc: 5, grip: 7, turn: 1.2, mass: 2, ...rest, group,
     make, parkGeo: () => [body(), mat],
-    onSync: rider ? (v) => { const r = v.mesh.userData.rider; if (r) r.visible = v.driver !== null; } : undefined,
+    onSync: rider ? (v) => { const r = v.mesh.userData.rider; if (r) r.visible = v.driver !== null && !v.boarding; } : undefined,
   };
 }
 const shade = (col, k) => '#' + new THREE.Color(col).multiplyScalar(k).getHexString();

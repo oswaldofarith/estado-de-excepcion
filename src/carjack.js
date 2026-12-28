@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { matActor } from './actors.js';
 import { heightAt } from './terrain.js';
-import { swingDoor } from './car3d.js';
+import { openDoor, specOf } from './puerta.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52'];
 const SHIRT = ['#f4f1e8', '#2d7dd2', '#f2c14e', '#e15554', '#3bb273', '#1d3557', '#ffffff', '#f5c400', '#1e4fa3', '#444b55', '#7768ae'];
@@ -99,14 +99,16 @@ export class Carjack {
     const out = v.t.W / 2 + 0.9;
     if (this.world.blocked(v.pos.x + fz * out, v.pos.z - fx * out)) side = -1;
     const lx = fz * side, lz = -fx * side; // hacia afuera de la puerta
-    swingDoor(v, -side, 1.1); // la puerta del conductor se abre mientras sale (carro detallado, car3d.js)
-    const door = Math.min(0.5, v.t.L * 0.08); // la puerta va un poco adelante del centro
+    openDoor(v, -side, 1.4); // la puerta del conductor se abre mientras sale (puerta.js)
+    const S = specOf(v), door = S.hx - 0.55 * S.len; // por donde está su puerta
     const mesh = makeVictim();
     this.scene.add(mesh);
     const p = {
       mesh, age: 0, st: 'exit', t: 0, speed: 0,
       from: { x: v.pos.x + fx * door + lx * (v.t.W / 2 - 0.35), z: v.pos.z + fz * door + lz * (v.t.W / 2 - 0.35) },
       out: { x: v.pos.x + fx * door + lx * out, z: v.pos.z + fz * door + lz * out },
+      // y se hace a un lado, hacia adelante, para no quedarse en la puerta por la que entra el jugador
+      aside: { x: v.pos.x + fx * (S.hx + 0.75) + lx * (v.t.W / 2 + 2), z: v.pos.z + fz * (S.hx + 0.75) + lz * (v.t.W / 2 + 2) }, side,
       pos: { x: 0, z: 0 }, heading: Math.atan2(lz, lx), phase: Math.random() * 6, car: v,
       bubble: null, bubbleT: 0, down: 0, target: null,
     };
@@ -188,6 +190,18 @@ export class Carjack {
         else { p.st = 'run'; this.say(p, SCARED, 2); }
       }
       return;
+    }
+    // de la puerta al costado, sin dejar de mirar el carro (después protesta ahí o se va)
+    if (p.asT === undefined) p.asT = 0.55;
+    if (p.asT > 0 && p.st !== 'down') {
+      p.asT -= dt;
+      const dx = p.aside.x - p.pos.x, dz = p.aside.z - p.pos.z, d = Math.hypot(dx, dz);
+      if (d > 0.15) {
+        p.heading += angDiff(p.heading, Math.atan2(dz, dx)) * Math.min(1, dt * 12);
+        p.speed = 3.4;
+        this.move(p, Math.atan2(dz, dx), Math.min(3.4, d / Math.max(dt, 1e-3)), dt);
+        return;
+      }
     }
     if (p.st === 'down') {
       p.down -= dt;
