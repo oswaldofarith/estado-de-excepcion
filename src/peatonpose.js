@@ -129,9 +129,6 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   rot(_c, 0, 0, 1, 0, _v, 0);
   const echado = 1 - ss(0.1, 0.55, _v[1]);
   if (echado > 0) { eje(_a, 0, 0, 1, 0.34 * echado); mul(q, 12, _a, 0, q, 12); }
-  if (d.recto && echado > 0) for (const a of [B.armL, B.armR]) if (!(d.fija && a === B.armR)) { // tendida, los brazos más cerca del cuerpo: no se meten en el bordillo
-    const o = a * 4, k = 1 - 0.4 * echado, g = q[o + 3] < 0 ? -1 : 1; q[o] *= k; q[o + 1] *= k; q[o + 2] *= k; q[o + 3] = q[o + 3] * k + (1 - k) * g; nrm(q, o);
-  }
   const quieto = suelto * (1 - echado);
   if (d.recto * E.quieta * quieto > 0.01) enderezar(d.recto * E.quieta * quieto, O);
   if (quieto > 0.01) {
@@ -159,7 +156,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
     for (const p of d.cuerpo) { enPiel(E, p.c); bajo = Math.min(bajo, _p[1]); }
     for (const lado of LADOS) { // un puño que quedaría bajo el piso: el brazo se abre desde el hombro
       const a = lado.a, f = lado.f; rot(R, f * 4, d.palma[0], d.palma[1], d.palma[2] * lado.s, _v, 0);
-      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + 0.035 * echado - T[a * 3 + 1];
+      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + (d.recto ? 0.065 : 0.035) * echado - T[a * 3 + 1];
       if (vy >= falta || m < 1e-3) continue;
       const l = Math.hypot(m, vy); eje(_a, -vz / m, 0, vx / m, Math.min(1.5, Math.asin(lim(falta / l, -1, 1)) - Math.asin(vy / l)));
       gira(E, a, f, _a, O);
