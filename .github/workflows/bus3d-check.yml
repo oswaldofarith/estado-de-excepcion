@@ -19,6 +19,10 @@ jobs:
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mitad: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +33,7 @@ jobs:
       - run: node pipeline/smoke-bus3d.mjs
       - if: always()
         run: |
-          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          ls pipeline/smoke*.mjs | awk 'NR % 2 == ${{ matrix.mitad }}' | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
           [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
