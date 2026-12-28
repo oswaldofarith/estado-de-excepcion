@@ -7,6 +7,6 @@ a.paste(Image.open(D+'cara.png').resize((512,512),Image.LANCZOS),(0,1024)); a.pa
 # la malla simplificada se asoma un par de puntos fuera del borde de la pierna, donde ya es cabello: ahí sigue la piel
 px=a.load()
 for x in range(680,722):
-    for y in range(948,968):
+    for y in range(948,962):
         if px[x,y][0]<205: px[x,y]=px[x,945]
 a.save(D+'atlas.ppm'); a.save(D+'cafiva-diva.webp',quality=84,method=6); import os; print(os.path.getsize(D+'cafiva-diva.webp')//1024,'KB')
