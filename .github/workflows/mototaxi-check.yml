@@ -26,6 +26,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node pipeline/smoke-mototaxi.mjs && node pipeline/smoke-subir.mjs
+        if: always()
       - run: |
           ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main

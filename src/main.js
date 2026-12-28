@@ -1162,7 +1162,6 @@ function frame(now) {
   player.update(dt);
   traffic.update(dt, player);
   parkedCars.update(dt, player); // los carros de los parqueos: de verdad cerca, dibujados lejos
-  sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar
   barrio.update(dt, player.pos.x, player.pos.z);
   cangrejales.update(dt, player.pos.x, player.pos.z, { vehicle: player.vehicle });
   police.update(dt, player);
@@ -1196,6 +1195,7 @@ function frame(now) {
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
+  sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   look.render(elevated.xray);
   if (elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X

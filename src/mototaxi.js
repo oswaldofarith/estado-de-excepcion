@@ -124,7 +124,7 @@ function viste(body, s, nivel) {
     attachWheels(body, s.piezas);
     if (ud.wheels) ud.wheels[1].visible = false; // la dirección cuenta con dos ruedas adelante: aquí van en el mismo sitio
   } else detachWheels(body); // de lejos van en la malla
-  ud.fork.visible = ud.bar.visible = ud.glass.visible = nivel === CERCA;
+  ud.fork.visible = ud.bar.visible = nivel === CERCA; ud.glass.visible = nivel === CERCA && !ud.negra;
   ud.nivel = nivel;
 }
 
@@ -216,24 +216,29 @@ export function updateMototaxis(vehicles, px, pz, cerca, alCrear) {
     const s = listo(), body = v.mesh.userData.body, d = Math.hypot(v.pos.x - px, v.pos.z - pz);
     const c = v.driver === 'player' || d < (body.userData.nivel === CERCA ? cerca + 8 : cerca);
     if (v.driver === 'ai') sienta(body, c && d < 24);
-    if (s) viste(body, s, c ? CERCA : LEJOS);
+    muestraChofer(v, body.userData);
+    if (s) { viste(body, s, c ? CERCA : LEJOS); tizna(v, body.userData); } // también las que están quietas
   }
 }
 
 // ---------- en cada cuadro ----------
+// quemada, o arreglada otra vez (damage.js cambia solo la carrocería)
+function tizna(v, ud) {
+  if (!ud.fork || ud.negra === !!v.burnt) return;
+  ud.negra = !!v.burnt;
+  ud.fork.material = ud.bar.material = ud.negra ? quemado : modelo.piezas.mat;
+  ud.glass.visible = !ud.negra && ud.nivel === CERCA;
+}
+function muestraChofer(v, ud) { if (ud.chofer) ud.chofer.visible = v.driver !== null && v.driver !== 'player' && !v.boarding && !v.burnt; }
 function alMover(v) {
   const body = v.mesh.userData.body, ud = body.userData, s = modelo;
-  if (ud.chofer) ud.chofer.visible = v.driver !== null && v.driver !== 'player' && !v.boarding && !v.burnt;
+  muestraChofer(v, ud);
   if (ud.nivel !== CERCA || !ud.fork) return;
   const w = ud.wheels && ud.wheels[0];
   if (w) { ud.fork.rotation.y = w.rotation.y; ud.fork.position.y = w.position.y; if (ud.wheels[1].visible) ud.wheels[1].visible = false; }
   ud.vuelta = (w ? w.rotation.y : 0) * (v.driver === 'player' ? 1 : GIRA_IA);
   ud.bar.quaternion.setFromAxisAngle(s.giro, ud.vuelta);
-  if (ud.negra !== !!v.burnt) { // quemada, o arreglada otra vez (damage.js cambia solo la carrocería)
-    ud.negra = !!v.burnt;
-    ud.fork.material = ud.bar.material = ud.negra ? quemado : s.piezas.mat;
-    ud.glass.visible = !ud.negra;
-  }
+  tizna(v, ud);
 }
 
 // ---------- el jugador al manubrio ----------
