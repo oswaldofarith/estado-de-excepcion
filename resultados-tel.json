@@ -1,0 +1,158 @@
+[
+ {
+  "size": "tel",
+  "name": "hay un sitio despejado",
+  "ok": true,
+  "extra": "a 15 m"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: lado-derecha (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "2.2 m, desvío 4°, entre 1.9 y 2.0 m, - ready pasoR pasoBR"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: lado-izquierda (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-2.2 m, desvío 4°, entre 1.9 y 2.0 m, - ready pasoL pasoBL"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: evasion-derecha (joystick)",
+  "ok": true,
+  "extra": "lado 1.6 m, de 1.8 a 2.0 m, desvío 9°, - dodgeR ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: evasion-izquierda (joystick)",
+  "ok": true,
+  "extra": "lado -1.6 m, de 1.8 a 2.0 m, desvío 9°, - ready dodgeL ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: evasion-atras (joystick)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 1.8 a 3.4 m, desvío 0°, - ready dodgeB ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: acercarse (joystick)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 4.1 a 1.4 m, desvío 0°, - ready dashF ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: gancho-derecha (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideR, golpes 1, él queda hit"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: gancho-izquierda (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideL, golpes 1, él queda hit"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: punete-volador (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "tel",
+  "name": "tel-arriba: patada-voladora (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpKick, golpes 1, él queda ko"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: lado-derecha (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "1.4 m, desvío 4°, entre 1.2 y 1.4 m, ready pasoR"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: lado-izquierda (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-1.4 m, desvío 4°, entre 1.2 y 1.4 m, ready pasoB pasoL"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: evasion-derecha (joystick)",
+  "ok": true,
+  "extra": "lado 1.1 m, de 1.2 a 1.3 m, desvío 9°, - dodgeR ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: evasion-izquierda (joystick)",
+  "ok": false,
+  "extra": "lado 0.0 m, de 1.2 a 2.2 m, desvío 0°, - ready dodgeB ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: evasion-atras (joystick)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 1.2 a 2.2 m, desvío 0°, - ready dodgeB ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: acercarse (joystick)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 2.6 a 0.9 m, desvío 0°, - dashF ready"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: gancho-derecha (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideR, golpes 1, él queda hit"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: gancho-izquierda (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideL, golpes 1, él queda hit"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: punete-volador (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "tel",
+  "name": "tel-baja: patada-voladora (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpKick, golpes 1, él queda ko"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
