@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: mototaxi-check
+  group: mototaxi-check-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
