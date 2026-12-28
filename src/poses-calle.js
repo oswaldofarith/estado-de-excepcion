@@ -7,7 +7,7 @@ import { stepWalk } from './crowd.js';
 
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return d; };
 const rand = (a, b) => a + Math.random() * (b - a);
-const DURA = { taxi: [3.5, 6], saluda: [2.2, 3], cintura: [4, 8], brazos: [5, 10], cubre: [1.1, 1.6], peina: [2.6, 3.6], zapatos: [2.4, 3.6], pasadores: [5, 7], beso: [2, 2.4], cabeza: [2.4, 3.8] };
+const DURA = { taxi: [3.5, 6], saluda: [2.6, 3.4], cintura: [4, 8], brazos: [5, 10], cubre: [1.1, 1.6], peina: [2.6, 3.6], zapatos: [2.4, 3.6], pasadores: [5, 7], beso: [2, 2.4], cabeza: [2.4, 3.8] };
 const CAMINA = { taxi: 3, saluda: 3, pasadores: 1.7, cabeza: 1.4, peina: 1.4, zapatos: 1.2, cintura: 1, brazos: 0.8, beso: 0.7, corre: 2 };
 const PARADA = { taxi: 2.2, brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.9, pasadores: 0.5 };
 const ANDEN = { brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.6 };
@@ -72,12 +72,12 @@ export class PosesCalle {
     let q = null, m = 9;
     const ve = (x, z) => { const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz); return d > 2 && d < m && Math.abs(angDiff(p.heading, Math.atan2(dz, dx))) < ang ? d : 0; };
     for (const o of lista) if (o !== p && !(o.down > 0) && !(o.scare > 0) && !(o.fi && o.fi.st) && !o.ge && !o.story) { const d = ve(o.pos.x, o.pos.z); if (d) { m = d; q = o; } }
-    if (this.aPie) { const d = ve(this.aPie.x, this.aPie.z); if (d && (!q || Math.random() < 0.5)) q = { pos: this.aPie, tu: true }; }
+    if (this.aPie) { const d = ve(this.aPie.x, this.aPie.z); if (d && (!q || Math.random() < 0.3)) q = { pos: this.aPie, tu: true }; }
     return q;
   }
   saluda(p, id, q, lista) {
     const cara = Math.atan2(q.pos.z - p.pos.z, q.pos.x - p.pos.x);
-    if (!q.tu && lista === this.T.peds && Math.random() < 0.6 && !q.nino && !q.dog && !(q.prisa > 0) && this.enVereda(q) && q.h.look.acc !== 'umbrella') this.empieza(q, 'saluda', { cara: cara + Math.PI, espera: rand(0.5, 1) }); // le responden
+    if (!q.tu && lista === this.T.peds && Math.random() < 0.75 && !q.nino && !q.dog && !(q.prisa > 0) && this.enVereda(q) && q.h.look.acc !== 'umbrella') this.empieza(q, 'saluda', { cara: cara + Math.PI, espera: rand(0.5, 1) }), (this.cuenta.responde = (this.cuenta.responde || 0) + 1); // le responden
     return this.empieza(p, id, { cara });
   }
 
