@@ -63,7 +63,7 @@ function arma() {
   const B = geosBase(), g = new THREE.Group(), body = new THREE.Mesh(B.cuerpo, matSencillo);
   body.castShadow = true;
   const beam = new THREE.Mesh(B.haz, beamMat), sh = new THREE.Mesh(B.sombra, sombraMat);
-  beam.visible = false; beam.renderOrder = 2; sh.position.y = 0.16;
+  beam.visible = false; beam.renderOrder = 2; sh.position.y = 0.05;
   body.add(new THREE.Mesh(B.f, headMat), new THREE.Mesh(B.b, tailMat), beam);
   g.add(body, sh);
   g.userData.body = body; g.userData.beam = beam;
@@ -230,7 +230,9 @@ function tizna(v, ud) {
   ud.glass.visible = !ud.negra && ud.nivel === CERCA;
 }
 function muestraChofer(v, ud) { if (ud.chofer) ud.chofer.visible = v.driver !== null && v.driver !== 'player' && !v.boarding && !v.burnt; }
+const ALZA = 0.1; // las calles van dibujadas a esta altura del terreno: con ruedas tan chicas se la vería hundida
 function alMover(v) {
+  v.mesh.position.y += ALZA;
   const body = v.mesh.userData.body, ud = body.userData, s = modelo;
   muestraChofer(v, ud);
   if (ud.nivel !== CERCA || !ud.fork) return;

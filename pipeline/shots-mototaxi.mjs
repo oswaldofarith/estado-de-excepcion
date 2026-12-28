@@ -165,8 +165,9 @@ if (want('laminas')) {
   save('chocada.jpg', await hoja(page, CRASH, 3, true));
   const q = await page.evaluate(async (vs) => {
     const g = window.__gye, H = window.__H, v = window.__car, b = v.mesh.userData.body, m0 = !!b.material.map, dent = !!b.userData.dentGeo;
-    g.damage.char(v); await H.sleep(1500); const m1 = !!b.material.map, h = H.sheet(v, vs, 3, 720, 450, true), vid = b.userData.glass.visible, f1 = !!b.userData.fork.material.map;
-    v.burnt = v.fire = false; g.damage.repair(v); await H.sleep(1500); v.sync();
+    const espera = async (si) => { for (let i = 0; i < 600 && b.userData.glass.visible !== si; i++) await H.sleep(100); };
+    g.damage.char(v); await espera(false); const m1 = !!b.material.map, h = H.sheet(v, vs, 3, 720, 450, true), vid = b.userData.glass.visible, f1 = !!b.userData.fork.material.map;
+    v.burnt = v.fire = false; g.damage.repair(v); await espera(true); v.sync();
     return { h, dent, m0, m1, vid, f1, m2: !!b.material.map, dent2: !!b.userData.dentGeo, vid2: b.userData.glass.visible, f2: !!b.userData.fork.material.map, lv: H.level(v), ruedas: b.userData.wheels.filter((w) => w.visible).length };
   }, CRASH);
   save('quemada.jpg', q.h); delete q.h;
