@@ -44,7 +44,20 @@ jobs:
       - if: always() && matrix.tanda == 0 # la de la calle tiene azar: que pase siempre, no una vez
         run: |
           for t in 1 2 3; do seq 4 | xargs -P4 -I{} sh -c 'node pipeline/smoke-poses-calle.mjs > /tmp/calle-'$t'-{}.txt 2>&1 || { echo "MAL calle '$t'-{}"; grep -a "^FALLA" /tmp/calle-'$t'-{}.txt; touch /tmp/mal-calle; }'; done
-          grep -ha "salen todas\|pocos" /tmp/calle-*.txt; [ ! -e /tmp/mal-calle ]
+          grep -ha "salen todas\|pocos\|atropellan" /tmp/calle-*.txt; [ ! -e /tmp/mal-calle ]
+  vida: # la prueba de la vida urbana tiene azar: varias vueltas aquí y varias en main
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          for d in "$PWD" /tmp/main; do echo "== $d"; (cd "$d"; seq 16 | xargs -P4 -I{} sh -c 'node pipeline/smoke-life.mjs > /tmp/v{}.txt 2>&1 && echo bien || { echo mal; grep -a "^MAL\|Error" /tmp/v{}.txt | head -3; }' | sort | uniq -c); done
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 45
