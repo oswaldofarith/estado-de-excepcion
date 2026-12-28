@@ -35,10 +35,21 @@ const inPage = () => {
     p.scare = 0; return p;
   };
   // una foto con cámara propia: a0 = desde dónde (0 de frente, a la derecha de quien camina +), medida a su tamaño
+  // ¿hay una pared, un poste o un pilar entre la cámara y la persona?
+  const ray = new g.THREE.Raycaster(), tapa = (cam, x, y, z, K) => {
+    ray.near = 0.05; ray.camera = cam;
+    for (const [h, lado] of [[1.45, 0], [0.9, 0.3], [0.9, -0.3], [0.3, 0]]) {
+      const o = new g.THREE.Vector3(x, y + h * K, z), d = cam.position.clone().sub(o), l = Math.hypot(d.x, d.z); o.x += (-d.z / l) * lado * K; o.z += (d.x / l) * lado * K; d.copy(cam.position).sub(o); ray.far = d.length(); ray.set(o, d.normalize());
+      for (const m of g.scene.children) if (!m.isLight && m !== g.player.mesh) { let hit = false; try { hit = ray.intersectObject(m, true).some((q) => q.object.visible && q.object.isMesh && !(q.object.material && q.object.material.transparent) && !(q.object.geometry && q.object.geometry.isInstancedBufferGeometry && q.distance < 0.6)); } catch { /* sin geometría común */ } if (hit) return true; }
+    }
+    return false;
+  };
   window.__foto = (p, a0, dist, alto, mira, fov, w, h) => {
     const K = g.gente.k / 0.64, n = p.nino, cx = n ? (p.pos.x + n.x) / 2 : p.pos.x, cz = n ? (p.pos.z + n.z) / 2 : p.pos.z, y = p.h.lp[1], cam = g.camera.clone(), R = g.renderer, c = R.domElement, a = p.heading + a0;
     cam.clearViewOffset(); cam.aspect = c.width / c.height; cam.near = 0.1; cam.far = 1500; cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / cam.aspect)) * 180) / Math.PI; cam.updateProjectionMatrix();
-    cam.position.set(cx + Math.cos(a) * dist * K, y + alto * K, cz + Math.sin(a) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(cx, y + mira * K, cz); cam.updateMatrixWorld(true);
+    const va = (b) => { cam.position.set(cx + Math.cos(b) * dist * K, y + alto * K, cz + Math.sin(b) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(cx, y + mira * K, cz); cam.updateMatrixWorld(true); };
+    const otros = n ? [a, a + 0.25, a - 0.25] : [a, p.heading - a0, a + 0.3, a - 0.3];
+    va(otros.find((b) => { va(b); return !tapa(cam, cx, y, cz, K); }) ?? a);
     S.emite(cam); g.player.mesh.visible = false; window.__pinta(cam); g.player.mesh.visible = true;
     const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
     q.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h);
@@ -54,14 +65,15 @@ const guarda = (name, u) => u && fs.writeFileSync(`${out}/${name}.jpg`, Buffer.f
 for (const size of ['pc', 'tel']) {
   if (solo && solo !== size) continue;
   const tel = size === 'tel';
-  for (const [hora, momento] of [[10, 'dia'], [20.5, 'noche']]) {
+  for (const [hora, momento] of [[12, 'dia'], [20.5, 'noche']]) {
     if (parte && parte !== momento) continue;
-    const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 750 } });
+    const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1000, height: 640 } });
+    if (!tel) await ctx.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 })); // una computadora de verdad: calidad alta, con sombras
     const page = await ctx.newPage(); page.setDefaultTimeout(200000);
     const errors = [], et = `${size}-${momento}`;
     page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 400)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-    await page.goto(`${base}?en=-300,900&hora=${hora}&vista=baja`, { waitUntil: 'load' });
+    await page.goto(`${base}?en=-300,900&hora=${hora}&vista=baja${tel ? '' : '&calidad=alta'}`, { waitUntil: 'load' });
     await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
     if (tel) await page.tap('#play'); else await page.click('#play');
     await page.waitForTimeout(4000);
@@ -168,7 +180,7 @@ for (const size of ['pc', 'tel']) {
   }
   if (parte && parte !== 'panel') continue;
   // ---------- en el visor del panel ----------
-  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 750 } });
+  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1000, height: 640 } });
   const p2 = await ctx.newPage(), er2 = []; p2.setDefaultTimeout(120000);
   p2.on('pageerror', (e) => er2.push(String(e).split('\n')[0]));
   await p2.goto(base + '?admin&hora=11', { waitUntil: 'domcontentloaded' });
