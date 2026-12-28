@@ -13,8 +13,10 @@ import { headMat, tailMat } from './fx.js';
 
 const BASE = './carros3d/metrovia';
 const LLEGA = 330; // a esta distancia se empieza a bajar
-let CERCA = 60, LEJOS = 70;
-export function setBusLejos(m) { CERCA = m; LEJOS = m * 1.15; } // en el celular, el modelo entero solo más cerca
+let CERCA = 60, LEJOS = 70, MAX = 4; // y cuántos enteros a la vez (el que se maneja siempre entra)
+export function setBusLejos(m, max = MAX) { CERCA = m; LEJOS = m * 1.15; MAX = max; } // en el celular, el modelo entero solo más cerca y menos a la vez
+const cerca = new Map(); // los que están a esa distancia
+export function fueraBus(v) { cerca.delete(v); soltarFuelle(v); }
 
 let D = null, pide = null; // los datos ya listos
 export function busListo() { return D; }
@@ -23,7 +25,7 @@ export function pideBus() {
   if (pide || typeof fetch !== 'function') return pide;
   pide = Promise.all([fetch(BASE + '.json').then((r) => (r.ok ? r.json() : null)), carTex('metrovia', true), carTex('metrovia-m', false), MeshoptDecoder.ready])
     .then(([j, tex, mask]) => { if (j) ponBus(j, texturedCarMat(tex, mask)); })
-    .catch(() => { D = null; });
+    .catch((e) => { D = null; console.warn('no llegó el articulado', e); });
   return pide;
 }
 
@@ -50,7 +52,13 @@ export function lodBus(v, px, pz) {
   if (!body || !rear) return;
   const d = Math.hypot(v.pos.x - px, v.pos.z - pz), u = body.userData;
   if (!D) { if (d < LLEGA) pideBus(); return; }
-  const lv = v.driver === 'player' || d < (u.busLv === 1 ? LEJOS : CERCA) ? 1 : 2;
+  let lv = v.driver === 'player' || d < (u.busLv === 1 ? LEJOS : CERCA) ? 1 : 2;
+  if (lv === 1) {
+    cerca.set(v, v.driver === 'player' ? 0 : d);
+    let antes = 0;
+    for (const [o, q] of cerca) if (o !== v && q < d * (u.busLv === 1 ? 0.88 : 1)) antes++;
+    if (antes >= MAX && v.driver !== 'player') lv = 2;
+  } else cerca.delete(v);
   if (lv === u.busLv) return;
   if (u.dentGeo) { // uno abollado se queda con su geometría, salvo que el golpe haya sido en la de lejos o la de cajas
     if (u.busLv === 1 || lv === 2) return;

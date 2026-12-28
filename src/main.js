@@ -62,7 +62,7 @@ import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
-if (lowSpec) { setDetailTex(1024); setBusLejos(45); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
+if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------

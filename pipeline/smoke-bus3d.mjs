@@ -72,6 +72,14 @@ body.userData.busLv = 0; B.lodBus(v, X, Z);
   ok(queda && v2.mesh.userData.body.geometry === D.g.front && !u.dentGeo, 'abollado de lejos: de cerca vuelve a tener su modelo');
 }
 
+{ // varios a la vez: enteros solo los más cercanos, y el que se maneja siempre
+  const w = [5, 10, 15, 20, 25, 30].map((x) => new Vehicle(plano, 'metro', X + x, Z, 0)), pasa = () => { for (let i = 0; i < 2; i++) for (const q of w) B.lodBus(q, X, Z); return w.map((q) => q.mesh.userData.body.userData.busLv).join(''); };
+  CAR_TYPES.metro.suelta(v); CAR_TYPES.metro.suelta(v2);
+  const a = pasa(); w[5].driver = 'player'; const b = pasa(); w[5].driver = null; CAR_TYPES.metro.suelta(w[0]); w.shift(); const c = pasa();
+  ok(a === '111122' && b[5] === '1' && c === '11112', 'con seis juntos, cuatro enteros', `${a} ${b} ${c}`);
+  for (const q of w) CAR_TYPES.metro.suelta(q);
+}
+
 // ---------- 3) el fuelle ----------
 const _p = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _n = new THREE.Vector3();
 function revisa(v) {
