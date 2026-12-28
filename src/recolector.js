@@ -192,9 +192,9 @@ function sincroniza(v) {
   const u = v.mesh.userData;
   if (u.beacon) u.beacon.visible = !!(v.ai && v.ai.pick > 0) && Math.floor(performance.now() / 280) % 2 === 0;
   if (u.gente) u.gente.visible = !(v.burnt || v.fire);
-  // las calles van dibujadas a esta altura del terreno: en el tráfico las llantas quedarían hundidas. El que maneja el
-  // jugador (v.fis) o el que ya dejó (v.apoyo) vienen apoyados en lo dibujado, y los puentes, en su tablero (v.lift).
-  if (!v.fis && !v.lift && !(v.apoyo && v.apoyo.k >= 1)) v.mesh.position.y = Math.max(v.mesh.position.y, v.y + CALZADA);
+  // las llantas las apoya en la calle dibujada quien lo mueve (manejo.js, actors.js: asienta); mientras la calle de esa
+  // cuadra no está lista, va a la altura de siempre. Los puentes, en su tablero (v.lift).
+  if (!v.fis && !v.lift && !(v.apoyo && (v.apoyo.en || v.apoyo.ya))) v.mesh.position.y = Math.max(v.mesh.position.y, v.y + CALZADA);
 }
 
 Object.assign(T, { make: arma, completo, onSync: sincroniza });
