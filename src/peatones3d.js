@@ -230,7 +230,7 @@ function materialSombra(tex) {
 const _tela = new Float32Array(16), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
 const _v = new THREE.Matrix4(), _i = new THREE.Matrix4(), _p = new THREE.Vector3();
 const CUERPOS = ['hincha-barcelona', 'mujer-curvilinea', 'hombre-afroecuatoriano', 'senora-vestido', 'hincha-emelec', 'hombre-mayor-guayabera', 'nino-7-anos'];
-for (const id in PEATONES3D) if (TELA[id].nuevo) PEATONES3D[id].est = { recto: 0.9, ...PEATONES3D[id].est }; // parados, con las piernas rectas
+for (const id in PEATONES3D) if (TELA[id].nuevo) PEATONES3D[id].est = { recto: 1, ...PEATONES3D[id].est }; // parados, con las piernas rectas
 const TODOS = [...CUERPOS, ...Object.keys(PEATONES3D).filter((id) => TELA[id].nuevo)]; // en la computadora se bajan todos; en el teléfono, estos últimos solo si hacen falta
 const ocupada = (h) => h.lp[6] > 0.01 || !!(h.fx && h.fx.w > 1e-3); // en el suelo o peleando: no se la toca
 const repite = (cr, h) => { const p = h.lp; cr.pose(h, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]); }; // la misma pose, ya con su nuevo cuerpo

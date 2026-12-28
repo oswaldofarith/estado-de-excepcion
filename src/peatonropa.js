@@ -29,7 +29,7 @@ export const TELA = {
   [ATL]: { L: [0.039, 0.056, 0.016, 1, 0.018], S: [0.539, 0.287, 0.202], pelo: Y(0.345), ojos: Y(0.428), bra: 0.18, nuevo: true, lleva: ['glasses', 'phone'], gafas: 0.9 },
   [CAR]: { L: [0.222, 0.014, 0.029, 0.056, 0.025], S: [0.474, 0.212, 0.141], pelo: Y(0.345), ojos: Y(0.411), bra: 0.2, nuevo: true, lleva: ['glasses'], gafas: 0.9, talla: 0.94 },
   [CNE]: { L: [1, 1, 0.016, 1, 1], S: [0.347, 0.175, 0.133], pelo: Y(0.345), ojos: Y(0.393), bra: 0.21, nuevo: true, lleva: [] },
-  [TER]: { L: [0.048, 0.043, 0.033, 0.021, 1], S: [0.479, 0.258, 0.209], pelo: Y(0.345), ojos: Y(0.42), bra: 0.2, nuevo: true, lleva: ['glasses', 'phone'] },
+  [TER]: { L: [0.106, 0.095, 0.033, 0.021, 1], S: [0.479, 0.258, 0.209], pelo: Y(0.345), ojos: Y(0.42), bra: 0.2, nuevo: true, lleva: ['glasses', 'phone'] },
   [NEN]: { L: [0.451, 0.077, 0.1, 1, 1], S: [0.332, 0.159, 0.109], pelo: Y(0.345), ojos: Y(0.414), bra: 0.21, nuevo: true, lleva: ['glasses', 'phone'] },
   [NIN]: { L: [0.349, 0.065, 0.014, 0.05, 0.12], S: [0.468, 0.212, 0.12], pelo: Y(0.3), ojos: Y(0.374), bra: 0.19 },
 };
@@ -155,12 +155,13 @@ function visteNuevo(L, id, out) {
   else if (id === IND) { T = L.shawl; B = L.skirt; E = L.hat === 'felt' ? L.hatCol : null; H = null; }
   else if (id === VEN) { T = L.shirt; B = L.pants; E = de(MANDIL, 6); }
   else if (id === CAR) { T = L.shirt; B = L.pants; E = L.acc === 'bag' ? L.accCol : de(CARTERA, 5); Z = L.shoe; if (luz(T) < 0.06) T = de(BLUSA, 7); if (luz(H) > 0.3 && s(8) < 0.5) H = de(TINTE, 5); }
-  else if (id === TER) { T = B = L.shirt; E = parecidos(L.trim, L.shirt) ? '#8a1c2c' : L.trim; }
+  else if (id === TER) { const g = s(7); T = B = g < 0.3 ? null : g < 0.7 ? de(TERNOS, 5) : L.shirt; E = parecidos(L.trim, T || '#55575c') ? '#8a1c2c' : L.trim; } // el gris de su modelo, otras telas claras o el oscuro de siempre
   else if (id === NEN) { T = luz(L.shirt) > 0.14 ? L.shirt : de(CLARAS, 7); B = luz(L.pants) < 0.3 ? L.pants : de(AZUL, 8); }
   const acc = id === TRE && L.acc === 'bag' ? empaca(L.accCol) + 1 : 0;
   out.set([empaca(S), empaca(T), empaca(B), empaca(H), empaca(E), empaca(Z), empaca(adorno), pat, hem, manga, acc, 0, (L.kind === 'teen' ? 0.92 : 0.95) + s(2) * 0.09, 0, barriga, 0]);
   return out;
 }
+const TERNOS = ['#6d6f74', '#5b6478', '#41598a', '#7a6f62', '#b5a88f', '#33466b'];
 const TINTE = ['#1b1512', '#2e1f14', '#3b2a1a', '#4a2f1c', '#6f6f6c']; // la mitad de las mayores se tiñe las canas
 const BLUSA = ['#e6a8b4', '#9fc3e6', '#c9b6e4', '#f2c78a', '#a8d5ba', '#e15554', '#5bc0eb'];
 const CARTERA = ['#3a2a20', '#7a4b2a', '#111111', '#a0522d', '#c9a27c', '#8a1c2c', '#2b2d42'];

@@ -84,7 +84,7 @@ function enderezar(r, O) {
     const [m, c, f] = PIERNAS[i], P = _pier[i], l1 = -O[c * 3 + 1], l2 = -O[f * 3 + 1];
     mul(q, 0, q, m * 4, _a, 0); mul(_a, 0, q, c * 4, _b, 0); rot(_a, 0, 0, -l1, 0, _v, 0); rot(_b, 0, 0, -l2, 0, _w, 0);
     P[0] = _v[0] + _w[0]; P[1] = _v[1] + _w[1]; P[2] = _v[2] + _w[2]; P[3] = l1; P[4] = l2;
-    const h2 = P[0] * P[0] + P[2] * P[2], L = (l1 + l2) * 0.992; if (h2 > L * L * 0.4 || P[1] > -0.6 * L) return; // sentada o a media caída: no
+    const h2 = P[0] * P[0] + P[2] * P[2], L = (l1 + l2) * 0.997; if (h2 > L * L * 0.4 || P[1] > -0.6 * L) return; // sentada o a media caída: no
     sube = Math.min(sube, Math.sqrt(L * L - h2) + P[1]);
   }
   sube *= r; if (!(sube > 0.002)) return;
@@ -103,6 +103,7 @@ function enderezar(r, O) {
   }
 }
 const PIERNAS = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]];
+const CODO = 0.02;
 const MIRA = 0.3; // rad: lo más que voltea la cabeza sin pelear
 // E: cuerpoVacio() · d: esqueleto() · Q, hx, hy, hz, pelea, q0, x, y, z, s: lo que entrega crowd.js a h.m3
 // alza: lo que y ya trae de más por estar tendida (q0 la acuesta): aquí se cambia por lo que necesita este cuerpo
@@ -156,10 +157,15 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
     for (const p of d.cuerpo) { enPiel(E, p.c); bajo = Math.min(bajo, _p[1]); }
     for (const lado of LADOS) { // un puño que quedaría bajo el piso: el brazo se abre desde el hombro
       const a = lado.a, f = lado.f; rot(R, f * 4, d.palma[0], d.palma[1], d.palma[2] * lado.s, _v, 0);
-      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + (d.recto ? 0.065 : 0.035) * echado - T[a * 3 + 1];
+      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + 0.035 * echado - T[a * 3 + 1];
       if (vy >= falta || m < 1e-3) continue;
       const l = Math.hypot(m, vy); eje(_a, -vz / m, 0, vx / m, Math.min(1.5, Math.asin(lim(falta / l, -1, 1)) - Math.asin(vy / l)));
       gira(E, a, f, _a, O);
+    }
+    if (d.recto) for (const { a, f } of LADOS) { // y el codo, que con manga gruesa se hunde antes que la mano
+      const vx = T[f * 3] - T[a * 3], vy = T[f * 3 + 1] - T[a * 3 + 1], vz = T[f * 3 + 2] - T[a * 3 + 2], m = Math.hypot(vx, vz), l = Math.hypot(m, vy), falta = bajo + 0.05 + CODO * echado - T[a * 3 + 1];
+      if (vy >= falta || m < 1e-3) continue;
+      eje(_a, -vz / m, 0, vx / m, Math.min(0.9, Math.asin(lim(falta / l, -1, 1)) - Math.asin(vy / l))); gira(E, a, f, _a, O);
     }
   }
   const cx = hx * d.pierna + O[0], cz = hz * d.pierna;
