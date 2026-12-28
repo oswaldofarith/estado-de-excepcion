@@ -117,7 +117,7 @@ for (const size of ['pc', 'tel']) {
   }
   if (R.antes && R.despues && R.antes.costo && R.despues.costo) {
     const a = R.antes.costo, d = R.despues.costo;
-    check(size, 'posar a la gente cuesta casi lo mismo', d.porCuadro - a.porCuadro < 0.25 /* de 16 ms que dura un cuadro; medido entre 0,07 y 0,16 según la máquina */, `por persona ${a.porPersona} → ${d.porPersona} µs, por cuadro ${a.porCuadro} → ${d.porCuadro} ms`);
+    check(size, 'posar a la gente cuesta casi lo mismo', d.porCuadro - a.porCuadro < 0.5 /* el mismo tope de smoke-piso.mjs, de 16 ms que dura un cuadro: entre 0,07 y 0,26 según lo cargada que esté la máquina */, `por persona ${a.porPersona} → ${d.porPersona} µs, por cuadro ${a.porCuadro} → ${d.porCuadro} ms`);
   }
 }
 await browser.close();
