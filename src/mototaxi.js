@@ -230,11 +230,12 @@ function tizna(v, ud) {
   ud.glass.visible = !ud.negra && ud.nivel === CERCA;
 }
 function muestraChofer(v, ud) { if (ud.chofer) ud.chofer.visible = v.driver !== null && v.driver !== 'player' && !v.boarding && !v.burnt; }
-// Las ruedas las apoya en la calle dibujada quien la mueve (manejo.js, actors.js: asienta); mientras la calle de esa cuadra
-// no está lista, va a la altura de siempre sobre el terreno.
+// Las calles van dibujadas a esta altura del terreno: con ruedas tan chicas, en el tráfico se la vería hundida. La que
+// maneja el jugador (v.fis) o la que ya dejó (v.apoyo) vienen apoyadas en lo dibujado (manejo.js, actors.js). Si el
+// juego ya apoya así a todos los carros (v.apoyo siempre puesto), esto no suma nada y se puede quitar.
 const ALZA = 0.1;
 function alMover(v) {
-  if (!v.fis && !(v.apoyo && (v.apoyo.en || v.apoyo.ya))) v.mesh.position.y = Math.max(v.mesh.position.y, v.y + ALZA);
+  if (!v.fis && !(v.apoyo && v.apoyo.k >= 1)) v.mesh.position.y = Math.max(v.mesh.position.y, v.y + ALZA);
   const body = v.mesh.userData.body, ud = body.userData, s = modelo;
   muestraChofer(v, ud);
   if (ud.nivel !== CERCA || !ud.fork) return;
