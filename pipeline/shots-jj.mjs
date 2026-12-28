@@ -51,6 +51,7 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- espera en el paradero ----------
   await waitFor(page, () => window.__gye.missions.places.rectorado, 20000);
+  await page.evaluate(() => { const l = window.__gye.lluvia; l.events.length = 0; l.cloudFix = 0; l.dayPlanned = 1e9; }); // despejado, para que las fotos se comparen
   const lejos = (d, l = 0) => page.evaluate(([d, l]) => { const g = window.__gye, p = g.missions.places.rectorado, P = g.player, h = p.h + Math.PI; P.pos.x = p.x + Math.cos(h) * d - Math.sin(h) * l; P.pos.z = p.z + Math.sin(h) * d + Math.cos(h) * l; P.heading = Math.atan2(p.z - P.pos.z, p.x - P.pos.x); }, [d, l]);
   await lejos(50);
   check(size, 'JJ aparece con su modelo 3D', await waitFor(page, () => { const p = window.__jj(); return !!(p && p.m && p.g && p.g.userData.jj); }, 60000));
@@ -91,12 +92,17 @@ for (const size of ['pc', 'tel']) {
   const alt = await page.evaluate(() => { const m = window.__jj().g, b = m.userData.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * m.scale.y).toFixed(2), piso: +(m.position.y - window.__gye.suelo.heightAt(m.position.x, m.position.z)).toFixed(3) }; });
   check(size, 'del tamaño de la gente y parado en la vereda', alt.alto > 1.6 && alt.alto < 2.85 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como lo ve quien juega: a pie en la vista baja, y desde arriba
-  await page.evaluate(() => { const M = window.__gye.missions; M.animateJJ = window.__an; window.__rapido(false); window.__gye.setView(true); });
-  await lejos(9.6, 1.5);
-  await page.waitForTimeout(4500);
+  await page.evaluate(() => { const M = window.__gye.missions; M.animateJJ = window.__an; window.__rapido(false); });
+  await lejos(7.5, 1);
+  await page.evaluate(() => window.__gye.setView(true));
+  await waitFor(page, () => window.__gye.lowView > 0.99, 90000); // la cámara baja de a poco, y aquí van pocos cuadros por segundo
+  await page.evaluate(() => { const g = window.__gye, m = window.__jj().g.position, P = g.player; P.heading = Math.atan2(m.z - P.pos.z, m.x - P.pos.x); });
+  await page.waitForTimeout(3000);
+  await waitFor(page, () => window.__jj().g.userData.S.gr > 0.9, 15000);
   await shot(page, `${size}-jugando`);
   await page.evaluate(() => window.__gye.setView(false));
-  await page.waitForTimeout(4500);
+  await waitFor(page, () => window.__gye.lowView === 0, 90000);
+  await page.waitForTimeout(1500);
   await shot(page, `${size}-jugando-arriba`);
 
   // ---------- al irse y al volver, sin dejar copias ----------
