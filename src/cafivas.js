@@ -475,7 +475,7 @@ export class Cafivas {
   // sale atras metros más atrás, en un lugar del rastro donde no haya otro carro (un patrullero de un retén, uno
   // parqueado o un bus no se pueden quitar: encima de ellos quedaba destrozada apenas salía). Si todavía no hay
   // rastro para que salga detrás de ti, o está todo ocupado, no sale: huida() lo vuelve a intentar mientras avanzas
-  sacaTahoe(atras = TAHOE.atras) {
+  sacaTahoe(atras = TAHOE.atras, tt = 0) {
     this.guardaTahoe();
     if (!this.rastro) this.marca(this.player);
     const s0 = this.rastro[0].s, fin = this.punta();
@@ -510,7 +510,7 @@ export class Cafivas {
     let e = null, bd = Infinity;
     for (const c of edgesNear(q.x, q.z, 60)) { const d = Math.hypot((c.a.x + c.b.x) / 2 - q.x, (c.a.z + c.b.z) / 2 - q.z); if (c.drive && d < bd) { bd = d; e = c; } }
     v.ai = { from: e ? e.a : null, to: e ? e.b : null, edge: e, lane: 0, speed: 0, stuck: 0 };
-    v.rs = s; v.lado = 0; v.vs = 11; v.tt = 0; v.dx = v.dz = 0;
+    v.rs = s; v.lado = 0; v.vs = 11; v.tt = tt; v.dx = v.dz = 0;
     v.pilot = (c, dt) => this.pilota(c, dt);
     this.traffic.addVehicle(v);
     this.tahoe = v;
@@ -534,6 +534,9 @@ export class Cafivas {
       for (let i = T.length - 1; i >= 0 && T[i].s > v.rs + 35; i--) if (Math.hypot(T[i].x - v.pos.x, T[i].z - v.pos.z) < 11 && Math.abs(T[i].y - v.y) < 2) { v.dx += v.pos.x - v.dx - T[i].x; v.dz += v.pos.z - v.dz - T[i].z; v.rs = T[i].s; break; }
     }
     v.vs = velTahoe(v, gap, ps, dt);
+    // si estás encerrado y le das reversa, retrocede contigo hasta dejarte lugar para salir
+    const re = a.veh.speed;
+    if (re < -0.4 && Math.hypot(v.pos.x - a.veh.pos.x, v.pos.z - a.veh.pos.z) < 16) v.vs = Math.max(-7, re - 2.5);
     const rs0 = v.rs;
     v.rs = Math.min(fin - 6.6, v.rs + v.vs * dt);
     if (v.rs < this.rastro[0].s) v.rs = this.rastro[0].s;
@@ -559,7 +562,7 @@ export class Cafivas {
     v.pos.x = x; v.pos.z = z;
     // su velocidad es la que lleva por el rastro: si se la saca de cuánto se movió, el empujón de otro carro cuenta como
     // si fuera a 100 km/h y cada roce termina en un choque que la destroza
-    const vr = dt > 0 ? clamp((v.rs - rs0) / dt, 0, v.vs) : 0;
+    const vr = dt > 0 ? clamp((v.rs - rs0) / dt, Math.min(0, v.vs), Math.max(0, v.vs)) : 0;
     v.vel.x = Math.cos(h) * vr; v.vel.z = Math.sin(h) * vr;
     if (Math.abs(q.y - v.y) > 0.6) { v.y = q.y; v.el = q.el || null; }
     v.sync();
@@ -568,13 +571,13 @@ export class Cafivas {
   huida(st, s, dt, player) {
     const a = this.a, v = this.tahoe;
     if (!v || !this.mis.alive(v) || v.dead || v.driver !== 'ai') { // no está, o ya no puede seguirte: sale otra
-      this.sacaTahoe(); a.target = this.tahoe;
+      this.sacaTahoe(TAHOE.atras, s.tt); a.target = this.tahoe;
       if (!this.tahoe) { s.gap = 0; s.p = 0; s.vuelve = Math.max(s.vuelve || 0, 0.5); }
       return;
     }
     a.target = v;
     const gap = this.punta() - v.rs, recto = Math.hypot(v.pos.x - a.veh.pos.x, v.pos.z - a.veh.pos.z);
-    s.gap = gap; s.p = clamp(gap / st.gana, 0, 1);
+    s.gap = gap; s.p = clamp(gap / st.gana, 0, 1); s.tt = v.tt;
     if (s.vuelve > 0) s.vuelve -= dt;
     // cuenta como alcanzado si te quedas parado con ellos encima
     if (a.veh.absSpeed > 5) s.movio = true;
@@ -589,14 +592,15 @@ export class Cafivas {
     // muy adelante, pero dando vueltas a la manzana, todavía no
     if (gap >= st.gana && recto > 150 && s.t > 20) this.mis.nextStep();
   }
-  // la persecución otra vez desde donde estás, con ellos un poco más atrás
+  // la persecución otra vez desde donde estás, con ellos un poco más atrás. Se acuerdan de casi todo lo que ya te
+  // siguieron: si cada trancón los dejara como nuevos, con mala suerte no se los perdería nunca
   otraVez(s) {
     this.rastro = this.rastro && this.rastro.length > 3 ? this.rastro : null;
     this.marca(this.player);
     // el carro pudo aparecer en otra calle: rastro nuevo
     const u = this.rastro[this.rastro.length - 1], v = this.a.veh;
     if (Math.hypot(u.x - v.pos.x, u.z - v.pos.z) > 40) { this.rastro = null; this.marca(this.player); }
-    this.sacaTahoe(70);
+    this.sacaTahoe(70, (s.tt || 0) * TAHOE.sigue);
     if (this.tahoe) this.tahoe.vs = 2;
     this.mis.active.target = this.tahoe;
     Object.assign(s, { t: 0, quieto: 0, movio: false, vuelve: 4, roto: 0 });
