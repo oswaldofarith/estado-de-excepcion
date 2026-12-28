@@ -15,6 +15,8 @@ import { Perros, nuevoPerro } from './perros.js';
 import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
 import { updateBuses } from './busurbano.js';
+import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
+import { tierOf } from './zones.js';
 import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
@@ -61,6 +63,7 @@ export class Traffic {
     this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js)
+    this.maxMototaxis = opts.lowSpec ? 2 : 3;
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
     // los perros que sacan a pasear en las urbanizaciones de La Aurora
@@ -151,6 +154,8 @@ export class Traffic {
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
+    // y en los barrios populares, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
+    if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -165,6 +170,16 @@ export class Traffic {
     if (plan) v.cargo = { g: plan.g };
     this.pickNext(v);
     this.addVehicle(v);
+  }
+
+  // ¿una calle de barrio popular por donde andan mototaxis? (se averigua una vez por calle)
+  popular(e) {
+    if (e.moto === undefined) {
+      if (!this.world.sectors) return false;
+      const x = (e.a.x + e.b.x) / 2, z = (e.a.z + e.b.z) / 2, s = this.world.sectors.at(x, z);
+      e.moto = calleDeMototaxi(e, tierOf(typeof s === 'string' ? s : s && s.name, x, z));
+    }
+    return e.moto;
   }
 
   pickNext(v) {
@@ -182,6 +197,8 @@ export class Traffic {
         let wt = (d < 0.5 ? 4 : d < 1.9 ? 1.2 : 0.1) * (e.major ? 1.5 : 1) * (e.t === 'service' ? 0.2 : 1);
         // los tráileres y camiones grandes no se meten a las calles de barrio
         if (v.t.cargo && /residential|living_street|service|unclassified/.test(e.t)) wt *= 0.05;
+        // la mototaxi no sale de su barrio ni se mete a las avenidas
+        if (v.t.group === 'mototaxi' && !this.popular(e)) wt *= e.major ? 0.02 : 0.15;
         // los buses de la Metrovía siguen derecho por las avenidas troncales, hacia la próxima estación
         if (v.metro) wt *= (d < 0.5 ? 3 : 0.4) * (e.major ? 2 : 0.15) * this.life.edgeWeight(ai.to, Math.atan2(other.z - ai.to.z, other.x - ai.to.x));
         // la camioneta que escapa (missions.js) prefiere las calles que la alejan de quien la sigue
@@ -241,6 +258,7 @@ export class Traffic {
       dx = ai.wp.x - v.pos.x; dz = ai.wp.z - v.pos.z; dist = Math.hypot(dx, dz);
     }
     let target = v.metro ? (ai.edge.major ? 11 : 7) : ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
+    if (v.t.group === 'mototaxi') target = Math.min(target, 7.5);
     if (v.rush) target *= v.rush; // apurado: la camioneta que escapa (missions.js)
     if (dist < 16 && ai.turn > 0.6) target = Math.min(target, (v.metro ? 3.5 : 5) + (dist / 16) * 4);
     // el recolector va despacio y se para a recoger
@@ -501,6 +519,7 @@ export class Traffic {
       this.timer = 0.35;
       updateCarLods(this.vehicles, px, pz);
       updateBuses(this.vehicles, px, pz, this.busCerca);
+      updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
       this.p3d.reparte(this.multitudes, px, pz, this.camara);

@@ -6,6 +6,7 @@ import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
 import { Vehicle, CAR_TYPES } from './actors.js';
 import { Manejo } from './manejo.js';
+import { sientaJugador } from './mototaxi.js';
 import { terminalBuses } from './terminalbuses.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, ownName, ownPaint, OWN_ID } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
@@ -1161,6 +1162,7 @@ function frame(now) {
   player.update(dt);
   traffic.update(dt, player);
   parkedCars.update(dt, player); // los carros de los parqueos: de verdad cerca, dibujados lejos
+  sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar
   barrio.update(dt, player.pos.x, player.pos.z);
   cangrejales.update(dt, player.pos.x, player.pos.z, { vehicle: player.vehicle });
   police.update(dt, player);
