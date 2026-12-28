@@ -2,7 +2,7 @@ name: Vehículos en el panel (prueba)
 
 # Que los vehículos hechos con Tripo salgan en el panel de administración (pipeline/smoke-panel.mjs, shots-panel.mjs), con
 # todas las pruebas en Node comparadas con main. «antes»: qué se ve hoy en el juego publicado.
-# Cada parte deja sus capturas en la rama «capturas-panel-<parte>».
+# Cada parte deja sus capturas en la rama «capturas-<rama>-<parte>».
 on:
   workflow_dispatch:
   push:
@@ -69,10 +69,10 @@ jobs:
             antes-*) BASE=https://oswaldofarith.github.io/estado-de-excepcion/ node pipeline/shots-panel.mjs capturas ;;
             *) node pipeline/shots-panel.mjs capturas ;;
           esac
-      - name: Guardar capturas en la rama capturas-panel-<parte>
+      - name: Guardar capturas en la rama capturas-<rama>-<parte>
         if: always()
         env:
-          CAP: capturas-panel-${{ matrix.parte }}
+          CAP: capturas-${{ github.ref_name }}-${{ matrix.parte }}
         run: |
           [ -d capturas ] || exit 0
           cd capturas
