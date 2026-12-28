@@ -52,7 +52,11 @@ for n, (v, c, (x, y, w, h), modo) in P.items():
     hoja.paste(Image.fromarray(o), (x, y))
 D = ImageDraw.Draw(hoja)
 for k, (n, c) in enumerate(MUESTRA.items()): D.rectangle((920 + (k % 2) * 48, 150 + (k // 2) * 48, 967 + (k % 2) * 48, 197 + (k // 2) * 48), fill=c + (255,))
-hoja.save(os.path.join(SAL, 'umo-letras.webp'), quality=88, method=6, alpha_quality=90); hoja.save(os.path.join(TRA, 'umo-letras.png'))
+# el color del juego (look.js) aplasta los negros: el uniforme se aclara un poco y sin el tinte morado, para que se le noten las piezas como en la lámina
+def aclara(im):
+    A = np.asarray(im).astype(np.float32); c = A[..., :3]; L = c @ np.array([.299, .587, .114], np.float32); k = np.clip((L - 20) / 90, 0, 1)[..., None]
+    c = np.where((c.max(-1) - c.min(-1) < 34)[..., None], L[..., None] + (c - L[..., None]) * (.35 + .65 * k), c); A = A.copy(); A[..., :3] = 255 * (np.clip(c, 0, 255) / 255) ** (.72 + .20 * k); return Image.fromarray(np.clip(A, 0, 255).astype(np.uint8))
+aclara(hoja).save(os.path.join(SAL, 'umo-letras.webp'), quality=88, method=6, alpha_quality=90); hoja.save(os.path.join(TRA, 'umo-letras.png'))
 print('umo-letras.webp', os.path.getsize(os.path.join(SAL, 'umo-letras.webp')) // 1024, 'KB')
 # dónde va cada uno en el cuerpo: lado al que mira, [a la derecha de quien mira: de, a], [alto: de, a] (alto del cuerpo 1, centrado). Igual que en src/umo3d.js
 LUGAR = {'pecho': ('f', (-.0688, .0678), (.2228, .2632)), 'espalda': ('a', (-.0762, .0768), (.2197, .2803)), 'policia': ('a', (-.0486, .0442), (.1926, .2184)),
@@ -68,4 +72,4 @@ for n, (l, (r0, r1), (y0, y1)) in LUGAR.items():
         c = col; sat = c.max(-1) - c.min(-1); fu = cov & (u > -.35) & (u < 1.35) & (v > -.12) & (v < 1.15) & (sat > 24); col[fu | den] = (27, 26, 31)
     k = (h[Y, X, 3:] / 255) * den[..., None]; col = col * (1 - k) + h[Y, X, :3] * k
 im = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS)
-im.save(os.path.join(TRA, 'umo.ppm')); im.save(os.path.join(SAL, 'umo.webp'), quality=82, method=6); print('umo.webp', os.path.getsize(os.path.join(SAL, 'umo.webp')) // 1024, 'KB')
+im.save(os.path.join(TRA, 'umo.ppm')); aclara(im).save(os.path.join(SAL, 'umo.webp'), quality=82, method=6); print('umo.webp', os.path.getsize(os.path.join(SAL, 'umo.webp')) // 1024, 'KB')

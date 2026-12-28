@@ -89,8 +89,8 @@ void mHuesos() {
 `;
 const MUEVE = 'vec4 m0 = vec4(position, 1.0); vec3 transformed = vec3(dot(mX, m0), dot(mY, m0), dot(mZ, m0));';
 function material(map, tex, op = null) {
-  // la misma luz propia de los demás peatones 3D; lo transparente brilla con el sol y toma su color y lo que deja ver de cada punto
-  const m = op ? new THREE.MeshPhongMaterial(op) : new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.16 });
+  // un poco más de luz propia que los demás peatones 3D, porque va todo de negro; lo transparente brilla con el sol y toma su color y lo que deja ver de cada punto
+  const m = op ? new THREE.MeshPhongMaterial(op) : new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.26 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.mTex = { value: tex };
     sh.vertexShader = CABEZA + sh.vertexShader

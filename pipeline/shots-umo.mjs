@@ -35,12 +35,13 @@ if (parte === 'panel') {
     });
     check('sale el cordón', c && c.n >= 4, JSON.stringify(c)); report.cordon = c;
     if (c) {
-      await page.evaluate(() => { const g = window.__gye, s = g.police.cordon.sitio, p = g.player; p.pos.x = s.x + s.ux * 24; p.pos.z = s.z + s.uz * 24; p.heading = Math.atan2(-s.uz, -s.ux); if (p.sync) p.sync(); });
+      await page.evaluate(() => { const g = window.__gye, s = g.police.cordon.sitio, p = g.player; p.pos.x = s.x + s.ux * 13; p.pos.z = s.z + s.uz * 13; p.heading = Math.atan2(-s.uz, -s.ux); if (p.sync) p.sync(); });
       await page.waitForTimeout(6000);
     }
   }
   check('bajan y se ven en 3D', await page.waitForFunction(() => window.__gye.umos.vistos > 0 && window.__gye.umos.mallas, null, { timeout: 90000 }).then(() => true, () => false), JSON.stringify(await page.evaluate(() => { const M = window.__gye.umos; return { vistos: M.vistos, cajas: M.enCajas, puestos: M.puestos.size }; })));
   await page.waitForTimeout(2500); await shot(parte + '-juego');
+  await page.keyboard.press('v'); await page.waitForTimeout(5000); await shot(parte + '-juego-baja'); // detrás del hombro
   await page.evaluate(() => {
     const g = window.__gye, S = g.umos, real = g.look.render.bind(g.look), d = g.daynight; d.update = () => d.apply(); window.__real = real; g.look.render = () => {};
     window.__toma = (x, y, z, lx, ly, lz, fov, w, h, solo = false) => { // una foto con cámara propia

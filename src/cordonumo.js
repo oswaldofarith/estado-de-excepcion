@@ -35,11 +35,14 @@ export class CordonUmo {
     this.quita(); this.sitio = s; this.avance = 0; this.avisado = false;
     const n = Math.max(3, Math.min(this.police.lowSpec ? 6 : 10, Math.floor((s.w - 0.4) / SEPARA) + 1)), paso = Math.min(1.7, (s.w - 0.8) / (n - 1)), a = Math.atan2(s.uz, s.ux);
     for (let i = 0; i < n; i++) {
-      const v = (i - (n - 1) / 2) * paso, x = s.x - s.uz * v, z = s.z + s.ux * v, mesh = new Umo3D(x, heightAt(x, z), z, a, { pose: 'guardia' });
+      const v = (i - (n - 1) / 2) * paso, x = s.x - s.uz * v, z = s.z + s.ux * v;
+      if (this.police.world.blocked(x, z, 0.35)) continue; // ahí hay un contenedor o un poste
+      const mesh = new Umo3D(x, heightAt(x, z), z, a, { pose: 'guardia' });
       regPerson(mesh, 1 / LOW); mesh.rotation.order = 'YXZ'; // del mismo tamaño que el resto de la gente en cada vista
       this.police.scene.add(mesh);
       this.officers.push({ mesh, x, z, v, heading: a, cur: a, down: 0, agil: 0.35 + ((i * 0.618) % 1) * 0.75 });
     }
+    if (this.officers.length < 3) this.quita();
   }
   quita() { for (const o of this.officers) this.police.scene.remove(o.mesh); this.officers.length = 0; this.sitio = null; this.espera = 10; }
 
