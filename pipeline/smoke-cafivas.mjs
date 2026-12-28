@@ -136,32 +136,38 @@ entre('dosatento', 95, 100, 'quien juega bien las gana a la primera');
 
 // ---------- la persecución ----------
 // quien maneja: velocidad media, qué tanto varía, y cada cuánto se choca o se frena del todo
-const CHOFER = { lento: { v: 14, choca: 22 }, normal: { v: 18, choca: 28 }, rapido: { v: 23, choca: 60 } };
+const CHOFER = { lento: { v: 14, choca: 22 }, normal: { v: 18, choca: 28 }, rapido: { v: 23, choca: 60 }, fondo: { v: 31, choca: 90 } };
 function huida(tipo, seed) {
   const C = CHOFER[tipo]; let r = seed * 104729 + 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
-  const v = { vs: 11, tt: 0, tropieza: 14 }; let gap = TAHOE.atras, ps = 8, t = 0, freno = 0, prox = C.choca * (0.5 + rnd()), quieto = 0, veces = 0, m = 0, fase = rnd() * 6, desde = 0;
+  const v = { vs: 11, tt: 0 }; let gap = TAHOE.atras, ps = 8, t = 0, freno = 0, prox = C.choca * (0.5 + rnd()), quieto = 0, veces = 0, m = 0, fase = rnd() * 6, desde = 0;
   for (; t < 900; t += DT) {
     v.tt += DT;
     if ((prox -= DT) <= 0) { prox = C.choca * (0.5 + rnd()); freno = 1.5 + rnd() * 2; ps = Math.min(ps, 3); }
     let want = C.v * (1 + 0.3 * Math.sin(t * 0.45 + fase)); // rectas y curvas
     if (freno > 0) { freno -= DT; want = 1; }
     ps += Math.max(-12 * DT, Math.min(5 * DT, want - ps)); m += ps * DT;
-    v.vs = velTahoe(v, gap, ps, DT, rnd); gap = Math.max(6.6, gap + (ps - v.vs) * DT);
+    v.vs = velTahoe(v, gap, ps, DT); gap = Math.max(6.6, gap + (ps - v.vs) * DT);
     quieto = gap < 10 && ps < 1.5 ? quieto + DT : 0;
-    if (quieto > 4.5) { veces++; quieto = 0; gap = 70; v.vs = 2; v.tt = 0; v.tropieza = 14; desde = t; }
+    if (quieto > 4.5) { veces++; quieto = 0; gap = 70; v.vs = 2; v.tt = 0; desde = t; }
     if (gap >= 500 && t - desde > 20) return { ok: true, t, m, veces };
   }
   return { ok: false, t, m, veces };
 }
 console.log('La persecución');
 for (const tipo of Object.keys(CHOFER)) {
-  let n = 0, T = 0, mt = 0, min = 1e9, max = 0; const N = 100;
-  for (let i = 1; i <= N; i++) { const q = huida(tipo, i); if (q.ok) { n++; T += q.t; mt += q.m; min = Math.min(min, q.t); max = Math.max(max, q.t); } }
+  let n = 0, T = 0, mt = 0, min = 1e9, max = 0, vz = 0; const N = 100;
+  for (let i = 1; i <= N; i++) { const q = huida(tipo, i); if (q.ok) { n++; T += q.t; mt += q.m; vz += q.veces; min = Math.min(min, q.t); max = Math.max(max, q.t); } }
   RES[tipo] = { gana: pct(n, N), t: T / n, min, max };
-  console.log(`    ${tipo} (${CHOFER[tipo].v} m/s): los pierde ${pct(n, N)}% · ${(T / n).toFixed(0)} s (de ${min.toFixed(0)} a ${max.toFixed(0)}) · ${(mt / n / 1000).toFixed(1)} km`);
+  console.log(`    ${tipo} (${CHOFER[tipo].v} m/s): los pierde ${pct(n, N)}% · ${(T / n).toFixed(0)} s (de ${min.toFixed(0)} a ${max.toFixed(0)}) · ${(mt / n / 1000).toFixed(1)} km · te alcanzan ${(vz / N).toFixed(1)} veces`);
 }
-ok(['lento', 'normal', 'rapido'].every((k) => RES[k].gana === 100), 'manejando lento, normal o rápido, al final los pierdes');
-ok(RES.rapido.min > 110, 'ni el más rápido los pierde en menos de 110 s');
+ok(['lento', 'normal', 'rapido', 'fondo'].every((k) => RES[k].gana === 100), 'manejando lento, normal, rápido o a fondo, al final los pierdes');
+ok(RES.rapido.min > 200 && RES.fondo.min > 170, 'ni yendo a fondo los pierdes en menos de casi 3 minutos');
+ok(RES.normal.t > 255, 'y manejando normal cuesta más de 4 minutos');
+{ // mientras está entera no se queda atrás en una recta larga
+  const v = { vs: 20, tt: 0 }; let gap = 45, max = 0;
+  for (let t = 0; t < 100; t += DT) { v.tt += DT; v.vs = velTahoe(v, gap, 34, DT); gap = Math.max(6.6, gap + (34 - v.vs) * DT); max = Math.max(max, gap); }
+  ok(max < 130, `en recta y a fondo (34 m/s) no le sacas más de ${max.toFixed(0)} m antes de que se canse`);
+}
 ok(RES.lento.max < 480, 'ni el más lento necesita más de 8 minutos');
 if (fails) { console.error(`\n${fails} fallas`); process.exit(1); }
 console.log('\nTodo bien');
