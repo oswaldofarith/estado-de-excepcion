@@ -36,6 +36,12 @@ export class Sectors {
     this.lx = Infinity; this.lz = Infinity; this.last = null;
   }
 
+  // nombres de todos los contornos que contienen el punto, del más pequeño al más grande (barrio, ciudadela, parroquia)
+  contornos(x, z) {
+    const l = this.grid.get(Math.floor(x / CELL) * 100000 + Math.floor(z / CELL)) || [];
+    return l.map((i) => this.polys[i]).filter((q) => pip(q.p, x, z) && !(q.h && q.h.some((h) => pip(h, x, z)))).map((q) => q.n);
+  }
+
   // nombre del sector, o null si no hay datos aquí
   at(x, z) {
     if (Math.abs(x - this.lx) < 12 && Math.abs(z - this.lz) < 12) return this.last;

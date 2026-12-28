@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [laminas, pc-dia, pc-noche, tel-dia, tel-noche, subir, manejar-pc, manejar-tel, panel]
+        parte: [laminas, pc-dia, pc-noche, tel-dia, tel-noche, subir, manejar-pc, manejar-tel, panel, sectores-pc-1, sectores-pc-2, sectores-pc-3, sectores-pc-4, sectores-pc-5, sectores-pc-6, sectores-tel-1, sectores-tel-2, sectores-tel-3, sectores-tel-4, sectores-tel-5, sectores-tel-6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

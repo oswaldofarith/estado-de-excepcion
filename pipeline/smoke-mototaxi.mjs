@@ -1,7 +1,7 @@
 // Prueba en Node de la mototaxi (src/mototaxi.js): el modelo se abre, mide lo que dice y pesa poco, con tres ruedas; siempre
 // es amarilla (ni sorteo ni pintura que cambiar); el chofer va sentado, con las palmas en el manubrio, las suelas en el
 // piso y la cabeza bajo el techo; el jugador igual, también con el manubrio girado, y al subir y bajar no atraviesa el
-// techo; y el tráfico la saca solo en calles de barrio popular, sin pasarse del máximo. Uso: node pipeline/smoke-mototaxi.mjs
+// techo; y el tráfico la saca solo en las calles de sus sectores, sin pasarse del máximo. Uso: node pipeline/smoke-mototaxi.mjs
 import fs from 'node:fs';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
 const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
@@ -116,19 +116,30 @@ for (const id of ['hombre-afroecuatoriano', 'hombre-mayor-guayabera', 'hincha-ba
   }
 }
 
-// ---------- en las calles: en un barrio popular sí, en una avenida grande o en un barrio alto no ----------
+// ---------- en las calles: en sus sectores sí, y en los demás barrios y en las avenidas no ----------
 {
   const { addRoads } = await import('../src/graph.js');
   const { Sectors } = await import('../src/sectors.js');
   const sectors = new Sectors(JSON.parse(fs.readFileSync(pub('data/sectors.json'), 'utf8')));
-  const sitios = [['Febres Cordero (Suburbio)', -2813, -72, true], ['Flor de Bastión', -9090, -9386, true], ['Guasmo Este', -757, 8618, true], ['Urdesa Central', -1865, -2130, false], ['Samborondón', 2600, -5200, false]];
+  const { SECTORES_MOTOTAXI, sectorDeMototaxi } = await import('../src/mototaxi.js');
+  // los sectores de Oswaldo (con su clave en mototaxi.js) y barrios donde no debe salir ninguna
+  const sitios = [['El Guasmo', -1357, 6807, 'guasmo'], ['Pascuales', -5588, -12671, 'pascuales'], ['Durán', 4973, -1207, 'duran'], ['Flor de Bastión', -9090, -9386, 'bastion'],
+    ['Socio Vivienda', -9700, -6860, 'socio'], ['Jaime Toral', -10185, -9036, 'toral'], ['Monte Sinaí', -14650, -7209, 'sinai'], ['Prosperina', -6626, -6095, 'prosperina'],
+    ['La Florida', -6001, -7476, 'florida'], ['Pancho Jácome', -6674, -6950, 'jacome'], ['Mapasingue', -4182, -3750, 'mapasingue'], ['Suburbio', -2813, -72, 'suburbio'], ['Suburbio (Batallón)', -5700, 3700, 'suburbio'],
+    ['Isla Trinitaria', -4440, 5164, 'trinitaria'], ['Bastión Popular', -4730, -10600, 'popular'], ['El Fortín', -7718, -8569, 'fortin'], ['San Francisco', -7750, -15800, 'sanfrancisco'],
+    ['Juan Montalvo', -4941, -7411, 'montalvo'], ['Mucho Lote', -4321, -11392, 'mucholote'], ['Los Ranchos', -5509, -10700, 'ranchos'], ['Paraíso de la Flor', -7695, -9638, 'paraiso'],
+    ['San Nicolás', -4400, -13620, 'nicolas'], ['Quinto Guayas Oeste', -5250, -8790, 'quinto'], ['Monte Bello', -6438, -8127, 'aledanas'], ['Valerio Estacio', -9011, -8299, 'aledanas'],
+    ['Nueva Prosperina', -9163, -7646, 'aledanas'], ['Sergio Toral', -11362, -9137, 'aledanas'], ['31 de Octubre', -10547, -8239, 'aledanas'], ['Reynaldo Quiñónez', -10650, -7126, 'aledanas'],
+    ['Los Vergeles', -2300, -11300, null], ['Villa España', -4075, -12228, null], ['La Alborada', -2600, -6200, null], ['Urdesa Central', -1865, -2130, null], ['Samborondón', 2600, -5200, null]];
+  check('cada sector tiene su sitio de prueba', SECTORES_MOTOTAXI.every((q) => sitios.some((t) => t[3] === q.id)), SECTORES_MOTOTAXI.map((q) => q.nombre).join(', '));
   const R = 600, CH = 200, keys = new Set();
   for (const [, cx, cz] of sitios) for (let x = Math.floor((cx - R) / CH); x <= (cx + R) / CH; x++) for (let z = Math.floor((cz - R) / CH); z <= (cz + R) / CH; z++) keys.add(x + '_' + z);
   for (const f of fs.readdirSync(pub('data/regions/'))) for (const [k, ch] of Object.entries(JSON.parse(fs.readFileSync(pub('data/regions/' + f), 'utf8')))) if (keys.has(k)) addRoads(k, ch.roads || []);
   for (const [n, cx, cz, si] of sitios) {
     const world = { chunks: new Map(), blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null, sectors };
     const tr = new Traffic(new THREE.Scene(), world, { cars: 26, peds: 0, park: 0, metroBuses: 0, daynight: { hour: 10 } }), player = { pos: { x: cx, z: cz }, vehicle: null };
-    const vistas = new Set(); let max = 0, total = new Set(), d = 0, nn = 0, avenida = 0, quieto = 0, ult = new Map();
+    check(`${n}: es ${si ? 'uno de los sectores' : 'un barrio sin mototaxis'}`, sectorDeMototaxi(sectors, cx, cz) === si, `${sectorDeMototaxi(sectors, cx, cz)}`);
+    const vistas = new Set(); let fuera = 0, max = 0, total = new Set(), d = 0, nn = 0, avenida = 0, quieto = 0, ult = new Map();
     for (let k = 0; k < 30 * 150; k++) {
       player.pos.x = cx + Math.cos(k / 1500) * 90; player.pos.z = cz + Math.sin(k / 1500) * 90;
       tr.update(1 / 30, player);
@@ -140,11 +151,12 @@ for (const id of ['hombre-afroecuatoriano', 'hombre-mayor-guayabera', 'hincha-ba
         const u = ult.get(v); if (u) d += Math.hypot(v.pos.x - u[0], v.pos.z - u[1]); ult.set(v, [v.pos.x, v.pos.z]);
         if (v.absSpeed < 0.3) quieto++;
         if (v.ai && v.ai.edge.major) avenida++;
+        if (v.ai && !tr.popular(v.ai.edge)) fuera++;
       }
       max = Math.max(max, c);
     }
-    const dato = JSON.stringify({ sector: sectors.at(cx, cz), mototaxis: vistas.size, de: total.size, alaVez: max, vel: f2(d / (nn / 30 || 1)), quieta: f2(quieto / (nn || 1)), enAvenida: f2(avenida / (nn || 1)) });
-    if (si) check(`${n}: pasan mototaxis, tres a la vez como mucho, y andan`, vistas.size > 0 && max <= 3 && d / (nn / 30) > 1.5 && avenida / nn < 0.25, dato);
+    const dato = JSON.stringify({ sector: sectors.at(cx, cz), mototaxis: vistas.size, de: total.size, alaVez: max, vel: f2(d / (nn / 30 || 1)), quieta: f2(quieto / (nn || 1)), enAvenida: f2(avenida / (nn || 1)), fuera: f2(fuera / (nn || 1)) });
+    if (si) check(`${n}: pasan mototaxis, tres a la vez como mucho, y andan sin salirse`, vistas.size > 0 && max <= 3 && d / (nn / 30) > 1.5 && avenida === 0 && fuera / nn < 0.02, dato);
     else check(`${n}: no aparece ninguna`, vistas.size === 0, dato);
   }
 }

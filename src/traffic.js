@@ -17,7 +17,6 @@ import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
 import { updateBuses, hayBus } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
-import { tierOf, RE_ALTO } from './zones.js';
 import { updateRecolectores } from './recolector.js';
 import { updateCnel, ID as CNEL } from './cnelpoer.js';
 import { trailerShare } from './trailer.js';
@@ -160,8 +159,8 @@ export class Traffic {
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
-    // y en los barrios populares, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
-    if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
+    // y en sus sectores, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
+    if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.conSalida(e) && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
     // rara vez, en cualquier calle, una camioneta de CNEL EP camino a un trabajo (cnelpoer.js): una sola a la vez
     if (!plan && type !== 'basura' && type !== 'mototaxi' && Math.random() < 0.025 && !this.vehicles.some((o) => o.type === CNEL && !o.parkSlot)) type = CNEL;
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
@@ -180,22 +179,30 @@ export class Traffic {
     this.addVehicle(v);
   }
 
-  // ¿una calle de barrio popular por donde andan mototaxis? (se averigua una vez por calle)
+  // ¿una calle de los sectores por donde andan mototaxis? (se averigua una vez por calle)
   popular(e) {
     if (e.moto === undefined) {
       if (!this.world.sectors) return false;
-      const x = (e.a.x + e.b.x) / 2, z = (e.a.z + e.b.z) / 2, s = this.world.sectors.at(x, z);
-      const n = (typeof s === 'string' ? s : s && s.name) || '';
-      // la zona manda sobre el nombre: Isla Sol o Isla Mocolí, en Samborondón, no son la Isla Trinitaria
-      e.moto = calleDeMototaxi(e, RE_ALTO.test(n) || tierOf('', x, z) !== 'mixto' ? 'alto' : tierOf(n, x, z));
+      e.moto = calleDeMototaxi(e, this.world.sectors);
     }
     return e.moto;
+  }
+
+  // ¿puede seguir la mototaxi por esta calle sin acabar fuera de su sector? Una de una sola vía tiene que llevar a otra suya
+  conSalida(e, n = 9) {
+    return this.popular(e) && (!e.oneway || n === 0 || e.b.edges.some((f) => f !== e && f.drive && !f.steps && (!f.oneway || f.a === e.b) && this.conSalida(f, n - 1)));
   }
 
   pickNext(v) {
     const ai = v.ai;
     const din = Math.atan2(ai.to.z - ai.from.z, ai.to.x - ai.from.x);
-    const opts = ai.to.edges.filter((e) => e !== ai.edge && e.drive && !e.steps && (!e.oneway || e.a === ai.to));
+    let opts = ai.to.edges.filter((e) => e !== ai.edge && e.drive && !e.steps && (!e.oneway || e.a === ai.to));
+    // la mototaxi no sale de su sector ni se mete a las avenidas: donde se acaban sus calles, da la vuelta
+    if (v.t.group === 'mototaxi') {
+      const suyas = opts.filter((e) => this.popular(e)), libres = suyas.filter((e) => this.conSalida(e));
+      if (libres.length || !ai.edge.oneway) opts = libres;
+      else if (suyas.length) opts = suyas;
+    }
     // el tráiler sigue su ruta hacia el puerto o hacia la salida (carga.js)
     let next = v.cargo ? cargoNext(v, ai) || null : null;
     if (next) { /* ya eligió */ } else if (opts.length) {
@@ -207,8 +214,6 @@ export class Traffic {
         let wt = (d < 0.5 ? 4 : d < 1.9 ? 1.2 : 0.1) * (e.major ? 1.5 : 1) * (e.t === 'service' ? 0.2 : 1);
         // los tráileres y camiones grandes no se meten a las calles de barrio
         if (v.t.cargo && /residential|living_street|service|unclassified/.test(e.t)) wt *= 0.05;
-        // la mototaxi no sale de su barrio ni se mete a las avenidas
-        if (v.t.group === 'mototaxi' && !this.popular(e)) wt *= e.major ? 0.02 : 0.15;
         // los buses de la Metrovía siguen derecho por las avenidas troncales, hacia la próxima estación
         if (v.metro) wt *= (d < 0.5 ? 3 : 0.4) * (e.major ? 2 : 0.15) * this.life.edgeWeight(ai.to, Math.atan2(other.z - ai.to.z, other.x - ai.to.x));
         // la camioneta que escapa (missions.js) prefiere las calles que la alejan de quien la sigue

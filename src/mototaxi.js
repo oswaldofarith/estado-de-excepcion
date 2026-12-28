@@ -1,7 +1,7 @@
 // La mototaxi de los barrios: modelo 3D hecho con las láminas de Oswaldo (pipeline/mototaxi). Tres ruedas, techo y nada a
 // los lados: se ve a través, con el asiento del chofer, la banca de los pasajeros, los tubos y los vidrios transparentes.
 // Siempre es amarilla: el color va en su dibujo y no hay pintura que cambiar (ni sorteo, ni taller, ni panel).
-// Circula por las calles de los barrios populares (traffic.js) y se maneja como los demás carros, pero sin puertas: el
+// Circula solo por las calles de los sectores que eligió Oswaldo (SECTORES_MOTOTAXI) y se maneja como los demás carros, pero sin puertas: el
 // jugador se sube por el lado abierto (subir.js) y se lo ve sentado, con las manos en el manubrio que gira.
 // El modelo se baja solo cuando hay una cerca; mientras tanto se ve un cuerpo sencillo con la misma forma y color.
 import * as THREE from 'three';
@@ -17,6 +17,8 @@ import { cuerpoVacio, posar, matrices, palma, NB } from './peatonpose.js';
 import { cargaPeaton } from './peatones3d.js';
 import { animateHero } from './hero.js';
 import { gente, setPersonK } from './gente.js';
+import { RE_ALTO } from './zones.js';
+import { sectorOf } from './sectores.js';
 
 const ID = 'mototaxi';
 const L = 2.79, W = 1.38, H = 1.68;
@@ -285,9 +287,58 @@ export function sientaJugador(player, dt, suelo) {
   animateHero(m, 0, dt, 0, suelo);
 }
 
-// el tráfico: ¿pasa una mototaxi por esta calle? Las de barrio popular, nunca las avenidas ni los barrios altos.
+// ---------- por dónde circulan (traffic.js) ----------
 export const PROB = 0.2; // de cada carro nuevo en esas calles, uno de cada cinco
 const CALLES = /^(residential|living_street|tertiary|unclassified)$/;
-export const calleDeMototaxi = (e, tier) => tier === 'popular' && !e.major && CALLES.test(e.t);
+// Solo circulan por estos sectores (el primero que cumple gana). Cada uno: contornos de data/sectors.json que lo forman (c), nombres de
+// barrio que le pertenecen (n) o un recuadro (r: x0, z0, x1, z1) o contorno propio (p) en metros del juego, donde el mapa solo tiene puntos.
+export const SECTORES_MOTOTAXI = [
+  { id: 'jacome', nombre: 'Pancho Jácome', n: /^Francisco J[aá]come$/ }, // el mapa lo llama Francisco Jácome; queda dentro de La Florida
+  { id: 'guasmo', nombre: 'El Guasmo', c: ['Guasmo Norte', 'Guasmo Oeste', 'Guasmo Este', 'Unión'], n: /Guasmo/ }, // y la Unión de Bananeros, en el Guasmo Sur
+  { id: 'pascuales', nombre: 'Pascuales', c: ['Pascuales'] },
+  { id: 'duran', nombre: 'Durán', r: [2700, -5600, 10500, 3400], s: 'duran' }, // la ciudad, sin la Isla Santay ni el campo
+  { id: 'bastion', nombre: 'Flor de Bastión', n: /Flor de Basti[oó]n/i },
+  { id: 'socio', nombre: 'Socio Vivienda', n: /Socio Vivienda/ },
+  { id: 'toral', nombre: 'Jaime Toral', n: /Janeth Toral/ }, // en el mapa son las cooperativas Janeth Toral 1, 2 y 3
+  { id: 'sinai', nombre: 'Monte Sinaí', r: [-15700, -8950, -11300, -6100], n: /Cooperativa Monte Sina[ií]/, no: /Sergio Toral/ },
+  { id: 'florida', nombre: 'La Florida', c: ['La Florida'], n: /(Colinas|Lomas) de la Florida/ },
+  { id: 'prosperina', nombre: 'Prosperina', c: ['Prosperina'], n: /^Lomas de Prosperina$/ }, // la Nueva Prosperina es otro sector
+  { id: 'mapasingue', nombre: 'Mapasingue', c: ['Mapasingue'], n: /Mapasingue/ },
+  { id: 'sanfrancisco', nombre: 'San Francisco', r: [-8150, -16300, -7180, -15380] }, // frente a la Penitenciaría; el mapa no le pone nombre
+  { id: 'montalvo', nombre: 'Juan Montalvo', c: ['Juan Montalvo'] },
+  { id: 'mucholote', nombre: 'Mucho Lote', c: ['Mucho Lote 2'], n: /^Mucho Lote/ },
+  { id: 'ranchos', nombre: 'Los Ranchos', p: [-4948, -11375, -5005, -11084, -5029, -10923, -5448, -10388, -5635, -10509, -5686, -10594, -5847, -10606, -5938, -11226] }, // la Lotización Los Ranchos, según OpenStreetMap
+  { id: 'popular', nombre: 'Bastión Popular', c: ['Bastión Popular'], n: /Basti[oó]n Popular/, no: /Villa España/ }, // Villa España es una urbanización cerrada
+  { id: 'paraiso', nombre: 'Paraíso de la Flor', n: /Para[ií]so de la Flor/ },
+  { id: 'fortin', nombre: 'El Fortín', c: ['Cooperativa El Fortín'], n: /Fort[ií]n/ },
+  { id: 'trinitaria', nombre: 'Isla Trinitaria', c: ['Isla Trinitaria'], n: /Isla Trinitaria/ },
+  { id: 'suburbio', nombre: 'Suburbio', c: ['Febres Cordero', 'Letamendi', 'Batallón del Suburbio', 'Abel Gilbert', 'Puerto Lisa', 'Estero Salado'], n: /^Cristo del Consuelo$/ },
+  // las zonas pequeñas que quedan entre esos sectores: van al final, con lo que ninguno de los de arriba cubre
+  { id: 'nicolas', nombre: 'San Nicolás', c: ['Cooperativa San Nicolás'] }, // al lado de Pascuales
+  { id: 'quinto', nombre: 'Quinto Guayas Oeste', c: ['Quinto Guayas Oeste'] }, // entre Juan Montalvo y Bastión Popular
+  { id: 'aledanas', nombre: 'Cooperativas del noroeste', no: /Ecocity|Cumbres del Sol/, // Monte Bello, Valerio Estacio, Nueva Prosperina, Sergio Toral, 31 de Octubre, Reynaldo Quiñónez…
+    p: [-12750, -9800, -12250, -11150, -7350, -11400, -7350, -12103, -5530, -12103, -5530, -6650, -11300, -6650, -11300, -8300, -12750, -8300] },
+];
+const dentro = (p, x, z) => {
+  let c = false;
+  for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > z !== p[j + 1] > z && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c;
+  return c;
+};
+// ¿en cuál de esos sectores queda este punto? null si en ninguno. n: el nombre del barrio (sectors.at)
+export function sectorDeMototaxi(sectors, x, z) {
+  const n = sectors.at(x, z) || '';
+  if (RE_ALTO.test(n)) return null;
+  let c = null;
+  for (const s of SECTORES_MOTOTAXI) {
+    if (s.no && s.no.test(n)) continue;
+    if (s.n && s.n.test(n)) return s.id;
+    if (s.c && (c || (c = sectors.contornos(x, z))).some((q) => s.c.includes(q))) return s.id;
+    if (s.p && dentro(s.p, x, z)) return s.id;
+    if (s.r && x > s.r[0] && x < s.r[2] && z > s.r[1] && z < s.r[3] && (!s.s || sectorOf(x, z) === s.s)) return s.id;
+  }
+  return null;
+}
+// ¿una calle por donde andan? Las de barrio de esos sectores, nunca las avenidas
+export const calleDeMototaxi = (e, sectors) => !e.major && CALLES.test(e.t) && !!sectorDeMototaxi(sectors, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
 
 CAR_TYPES[ID] = { L, W, H, group: ID, max: 16, acc: 5.2, grip: 7, turn: 2.1, mass: 0.42, circles: [-0.7, 0.7], snd: { p: 1.4, rough: 0.5 }, paint: AMARILLO, make: arma, onSync: alMover, vitrina };
