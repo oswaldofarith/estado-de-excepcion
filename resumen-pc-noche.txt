@@ -1,0 +1,5 @@
+ok   pc-noche: las llantas pisan la calle, ni hundidas ni en el aire {"calle":0.1,"l":[0.01,0.01,0.001,0.001,0.001,0.001]}
+ok   pc-noche: el camión con su modelo, seis ruedas y sus recolectores en el estribo {"calle":"1 Callejón 52A SE","L":85,"donde":[-428,7119],"ok":true,"tris":17774,"tex":1024,"ruedas":6,"largo":9.99,"alto":3.4,"pies":0.622,"letreros":0}
+ok   pc-noche: la baliza parpadea al recoger {"vio":[20,20]}
+ok   pc-noche: peso en pantalla {"con":{"fps":1.3,"triangles":354070,"calls":102},"sin":{"fps":0.5,"triangles":320320,"calls":88},"con2":{"fps":0.3,"triangles":353782,"calls":102},"texturas":30}
+ok   pc-noche: sin errores en la consola 
