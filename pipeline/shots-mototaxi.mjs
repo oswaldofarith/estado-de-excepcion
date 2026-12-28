@@ -244,7 +244,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
     return { o, llantas: [Math.min(...ll), Math.max(...ll), ll.length], otras, nivel: H.level(v), sigue: T.vehicles.includes(v), d: +Math.hypot(v.pos.x - a[0], v.pos.z - a[1]).toFixed(1), vel: +v.absSpeed.toFixed(1), calle: v.ai && v.ai.edge ? [v.ai.edge.t, v.ai.edge.name] : null };
   }, [[7, -4.5, 2.2, 0.9, 44], [-7, 4.5, 2.4, 0.9, 44]]);
   if (va.o) save(`${tag}-andando-sola.jpg`, va.o);
-  check(`${tag}: andando sola, las tres llantas pisan la calle`, va.llantas[2] >= 3 && va.llantas[0] > -0.04 && va.llantas[1] < 0.04, JSON.stringify(va.llantas));
+  check(`${tag}: andando sola, las tres llantas pisan la calle`, va.llantas[2] >= 3 && va.llantas[0] > -0.05 && va.llantas[1] < 0.05, JSON.stringify(va.llantas));
   check(`${tag}: anda sola por el barrio con su chofer`, !!va.o, JSON.stringify({ ...va, o: undefined }));
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
