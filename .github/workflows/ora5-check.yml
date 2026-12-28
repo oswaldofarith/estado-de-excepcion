@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-dia, pc-noche, tel-dia, tel-noche, maneja-pc, maneja-tel, panel, tripo-pc-dia, tripo-tel-dia, manejo, manejo-main, inicio]
+        parte: [pc-dia, pc-noche, tel-dia, tel-noche, maneja-pc, maneja-tel, panel, haval-tel-dia, haval-manejar-tel, tripo-tel-dia, manejo, manejo-main, inicio]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +64,7 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           sleep 3
           case "$PARTE" in
+            haval-*) PARTE="${PARTE#haval-}" node pipeline/shots-haval.mjs capturas;;
             tripo-*) PARTE="${PARTE#tripo-}" node pipeline/shots-tripo.mjs capturas;;
             inicio) env -u PARTE node pipeline/shots-inicio.mjs capturas;;
             manejo|manejo-main) env -u PARTE node pipeline/shots-drive.mjs capturas;;
