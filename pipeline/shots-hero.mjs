@@ -271,6 +271,9 @@ async function play(size, viewport, phone) {
     check(size, 'camina con W (anda, no trota)', st.speed > 3.2 && st.speed < 4 && st.move > 0.8 && st.run < 0.5, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-camina-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-camina-frente.png`, 0.6);
+    // de frente y de espaldas, de cuerpo entero: los brazos tienen que ir junto al cuerpo (sin meterse en la chaqueta)
+    for (let i = 0; i < 2; i++) { await close(page, `${out}/${size}-camina-frente-cuerpo-${i}.png`, 0, 5.2, 1.0, 0.2); await page.waitForTimeout(150); }
+    for (let i = 0; i < 2; i++) { await close(page, `${out}/${size}-camina-espalda-${i}.png`, Math.PI, 5.2, 1.0, 0.2); await page.waitForTimeout(150); }
     await shot(page, `${out}/${size}-juego-camina.png`);
     await page.keyboard.press('ShiftLeft');
     await until(page, () => window.__gye.player.speed > 8 && window.__gye.player.mesh.userData.run > 0.9);
@@ -278,6 +281,19 @@ async function play(size, viewport, phone) {
     check(size, 'Shift: corre', st.speed > 8 && st.run > 0.8, `v=${st.speed.toFixed(2)} mezcla=${st.move.toFixed(2)}/${st.run.toFixed(2)}`);
     for (let i = 0; i < 4; i++) { await close(page, `${out}/${size}-corre-lado-${i}.png`, Math.PI / 2); await page.waitForTimeout(120); }
     await close(page, `${out}/${size}-corre-frente.png`, 0.6);
+    // salto corriendo, cuadro a cuadro: el juego en pausa y avanzado a mano de a 1/30 s (sin tarjeta de video
+    // los cuadros salen muy espaciados y el salto entero cabría en dos o tres)
+    await page.evaluate(() => { window.__gye.options.isOpen = true; });
+    await page.waitForTimeout(120);
+    const sj = await page.evaluate(() => { const p = window.__gye.player; const r = p.jump(); const u = p.mesh.userData; return { r, act: u.act, jr: !!u.jr, v: p.speed }; });
+    check(size, 'salta corriendo: sale un salto de carrera (no el de parado)', sj.act === 'jump' && sj.jr, JSON.stringify(sj));
+    for (let i = 0; i < 12; i++) {
+      await close(page, `${out}/${size}-salta-corriendo-${String(i).padStart(2, '0')}.png`, Math.PI / 2, 7.5, 1.1, 0.4);
+      await page.evaluate(() => { for (let k = 0; k < 2; k++) window.__gye.player.update(1 / 30); });
+    }
+    st = await state(page);
+    check(size, 'salta corriendo: sigue corriendo al caer', st.speed > 7 && st.run > 0.8, `v=${st.speed.toFixed(2)} act=${st.act}`);
+    await page.evaluate(() => { window.__gye.options.isOpen = false; });
     await page.keyboard.press('ShiftLeft');
     await until(page, () => window.__gye.player.speed < 3.9 && window.__gye.player.mesh.userData.run < 0.5);
     st = await state(page);
