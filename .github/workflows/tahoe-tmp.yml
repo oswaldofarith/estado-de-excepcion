@@ -13,7 +13,7 @@ jobs:
       matrix:
         ref: [main, tahoe-persecucion]
         parte: [pc, tel]
-        n: [1, 2, 3, 4, 5]
+        n: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with: { path: prueba }
