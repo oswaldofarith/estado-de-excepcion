@@ -16,5 +16,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: |
-          for a in 0.035 0.065 0.09 0.12; do (ALTO=$a timeout 700 node pipeline/smoke-piso.mjs > /tmp/p$a.txt 2>&1) & done; wait
-          for a in 0.035 0.065 0.09 0.12; do echo "== ALTO $a"; grep -a "FALLA\|Error" /tmp/p$a.txt || echo "todo ok"; done
+          for a in 0 0.03 0.06; do (CODO=$a timeout 700 node pipeline/smoke-piso.mjs > /tmp/p$a.txt 2>&1) & done; (CODO=0.03 timeout 700 node pipeline/smoke-peatones.mjs > /tmp/q.txt 2>&1) & wait
+          for a in 0 0.03 0.06; do echo "== CODO $a"; grep -a "FALLA\|Error" /tmp/p$a.txt || echo "todo ok"; done; echo "== peatones"; grep -a "FALLA\|Error\|golpeado" /tmp/q.txt

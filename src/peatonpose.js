@@ -103,7 +103,7 @@ function enderezar(r, O) {
   }
 }
 const PIERNAS = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]];
-const CODO = 0.02;
+const CODO = +(globalThis.process?.env.CODO || 0.02);
 const MIRA = 0.3; // rad: lo más que voltea la cabeza sin pelear
 // E: cuerpoVacio() · d: esqueleto() · Q, hx, hy, hz, pelea, q0, x, y, z, s: lo que entrega crowd.js a h.m3
 // alza: lo que y ya trae de más por estar tendida (q0 la acuesta): aquí se cambia por lo que necesita este cuerpo
