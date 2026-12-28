@@ -1,14 +1,17 @@
 // El bus urbano de piso bajo, el modelo 3D hecho con las láminas de Oswaldo (pipeline/bus-t4): 13 m, amarillo y blanco
 // con franjas celestes y verdes. Es una sola malla con dos dibujos:
 // · «t4»: el de la Troncal 4 de la Metrovía (metro2_T4, citylife.js), con su número y sus letreros;
-// · «calle»: el mismo bus sin troncal (bus_urbano), que circula por las avenidas con el resto del tráfico (traffic.js).
+// · «calle»: el mismo bus sin troncal (bus_urbano). Es el único bus de la calle: el de las avenidas (traffic.js), los
+//   que paran en el Terminal Terrestre (terminalbuses.js) y los parqueados (parked.js). También es el bus rígido de las
+//   demás troncales de la Metrovía (metro2_T1…), donde va junto al articulado.
 // Los costados no son iguales: a la izquierda van las dos puertas dobles del andén y a la derecha las dos de la vereda.
 // El modelo se baja solo cuando hay un bus de estos en la calle, y de cada dibujo solo el que hace falta. Mientras no
-// llega se ve el bus de siempre con estos colores (metrobus.js); de lejos, una versión liviana con el mismo dibujo.
+// llega no salen buses (hayBus); de lejos, una versión liviana con el mismo dibujo. En las pruebas sin navegador, y en
+// la Metrovía si no se pudo bajar, queda el armazón de cajas de metrobus.js.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { CAR_TYPES } from './actors.js';
-import { makeMetroMesh } from './metrobus.js';
+import { makeMetroMesh, TRUNK_COLORS } from './metrobus.js';
 import { BASE, decode, carTex, detailedBody, detailedShared, attachWheels, detachWheels } from './car3d.js';
 import { texturedCarMat } from './carpaint.js';
 import { bodyMat, lamps } from './carmodels.js';
@@ -28,7 +31,7 @@ function pideModelo() {
 }
 // puerta.js saca el color de la hoja del conductor de los colores por vértice; aquí el dibujo va en la textura, así que
 // el modelo trae aparte una rejilla con el color y la profundidad de ese pedazo del costado
-function piel(q) {
+export function piel(q) {
   const [x0, dx, nx] = q.x, [y0, dy, ny] = q.y, P = [], C = [], I = [];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i;
@@ -40,7 +43,7 @@ function piel(q) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   g.setIndex(I);
-  g.userData.cab = { hx: q.cab[0], len: q.cab[1] };
+  g.userData.cab = { hx: q.cab[0], len: q.cab[1], y0: q.cab[2], y1: q.cab[3] }; // las alturas, si el modelo las dice
   g.userData.uv = (x, y) => [q.u[0] + q.u[1] * x, q.v[0] + q.v[1] * y]; // y de qué parte del dibujo sale cada punto
   return g;
 }
@@ -58,14 +61,19 @@ function pintura(tex, brillo) {
 // lo que hace falta para vestir un bus con ese dibujo; null mientras se baja (o si no se pudo bajar)
 function listo(dib) {
   const s = dibujos.get(dib);
-  if (s) return s === 'pedido' ? null : s;
+  if (s) return typeof s === 'string' ? null : s;
   dibujos.set(dib, 'pedido');
   Promise.all([pideModelo(), carTex(`${ID}-${dib}`, true)]).then(([m, tex]) => {
     const piezas = detailedShared({ ...m.d, id: `${ID}-${dib}`, mat: pintura(tex, m.brillo) });
     dibujos.set(dib, { piezas, geo: [m.cerca, m.lejos] });
-  }).catch(() => {}); // sin conexión: se queda el bus de siempre
+  }).catch(() => dibujos.set(dib, 'fallo')); // sin conexión: la calle se queda sin buses
   return null;
 }
+// ¿ya se puede poner un bus con ese dibujo en la calle? (la primera vez, lo pide). Sin navegador no hay nada que bajar
+const NAV = !!import.meta.env;
+export const hayBus = (dib) => !!listo(dib) || !NAV;
+// ¿se está bajando? La Metrovía espera, pero si no se pudo bajar pasa igual, con el armazón de cajas
+export const busBajando = (dib) => !hayBus(dib) && dibujos.get(dib) !== 'fallo';
 
 function viste(body, s, nivel) {
   const ud = body.userData;
@@ -80,17 +88,40 @@ function arma(type) {
   if (s) viste(g.userData.body, s, LEJOS);
   return g;
 }
+// uno entero, como se ve de cerca, para verlo aparte (el panel de administración); null mientras se baja
+const completo = (dib) => () => {
+  const s = listo(dib);
+  if (!s) return null;
+  const g = makeMetroMesh('metro2_T4');
+  viste(g.userData.body, s, CERCA);
+  return g;
+};
 
-// unas veces por segundo (traffic.js): de cerca, la malla completa con ruedas que giran; cerca = a cuántos metros
-export function updateBuses(vehicles, px, pz, cerca) {
+// unas veces por segundo (traffic.js): de cerca, la malla completa con ruedas que giran; cerca = a cuántos metros y
+// max = cuántos a la vez, los más próximos (el que se maneja siempre)
+const fila = [];
+export function updateBuses(vehicles, px, pz, cerca, max = 8) {
+  fila.length = 0;
   for (const v of vehicles) {
     const dib = v.t.dibujo, body = dib && v.mesh && v.mesh.userData.body, s = body && listo(dib);
     if (!s) continue;
-    const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
-    viste(body, s, v.driver === 'player' || d < (body.userData.nivel === CERCA ? cerca + 8 : cerca) ? CERCA : LEJOS);
+    const u = body.userData, d = Math.hypot(v.pos.x - px, v.pos.z - pz), ya = u.nivel === CERCA;
+    // el que ya está entero lo sigue estando un poco más allá, para que dos parejos no se turnen
+    if (v.driver === 'player') fila.push({ body, s, d: -99 });
+    else if (d < (ya ? cerca + 8 : cerca)) fila.push({ body, s, d: ya ? d - 3 : d });
+    else viste(body, s, LEJOS);
   }
+  fila.sort((a, b) => a.d - b.d);
+  for (let i = 0; i < fila.length; i++) viste(fila[i].body, fila[i].s, i < max ? CERCA : LEJOS);
 }
 
 const MEDIDAS = { L: 13, W: 2.6, H: 3.5, circles: [-4.7, -1.6, 1.6, 4.7], make: arma };
-Object.assign(CAR_TYPES.metro2_T4, MEDIDAS, { dibujo: 't4' });
-CAR_TYPES.bus_urbano = { ...CAR_TYPES.bus, ...MEDIDAS, turn: 1.0, mass: 4.5, big: true, snd: { p: 0.7, rough: 0.6 }, dibujo: 'calle' };
+for (const ref of Object.keys(TRUNK_COLORS)) {
+  const dib = ref === 'T4' ? 't4' : 'calle';
+  Object.assign(CAR_TYPES['metro2_' + ref], MEDIDAS, { dibujo: dib, completo: completo(dib) });
+}
+CAR_TYPES.bus_urbano = {
+  ...MEDIDAS, max: 24, acc: 6, grip: 7, turn: 1.0, mass: 4.5, big: true, snd: { p: 0.7, rough: 0.6 }, dibujo: 'calle', completo: completo('calle'),
+  // parqueado a media distancia: la versión liviana, todos en una malla (parked.js); más lejos, una caja de este color
+  parkGeo: () => { const s = listo('calle'); return s && [s.geo[LEJOS], s.piezas.mat]; }, lejos: '#f0ebc8', espera: () => !hayBus('calle'),
+};

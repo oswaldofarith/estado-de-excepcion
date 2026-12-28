@@ -48,7 +48,7 @@ const LIST = [
   ['Ford F-150', 'p', 5.89, 2.03, 1.96, 0.6, { v8: 1, max: 38, acc: 15, mass: 1.75 }],
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
-  ['Hyundai Sonata', 's', 4.90, 1.86, 1.45, 1.0, { max: 39, acc: 15 }],
+  ['Hyundai Sonata', 's', 4.86, 1.87, 1.48, 1.0, { max: 39, acc: 15, y: 1 }],
   ['Hyundai Creta', 'u', 4.33, 1.79, 1.64, 2.2, {}],
   ['Hyundai Grand i10', 's', 3.99, 1.68, 1.52, 2.8, { tiny: 1, tx: 1 }],
   ['Hyundai Tucson', 'u', 4.63, 1.87, 1.67, 2.0, {}],
@@ -205,9 +205,9 @@ function sound(m) {
 // un carro de la calle al azar, según lo que más se ve; taxi = qué parte son taxis amarillos
 // Por ahora el tráfico y los parqueos salen solo de los modelos que tienen versión detallada (car3d.js), en
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
-const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
+export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6'];
+  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros
@@ -295,6 +295,7 @@ function beamGeo(L) {
 }
 // llamar cuando un carro sale de la escena para siempre
 export function releaseCarMesh(v) {
+  if (v.t && v.t.suelta) v.t.suelta(v); // el fuelle del articulado (bus3d.js)
   const body = v.mesh && v.mesh.userData.body;
   const key = body && body.userData.key;
   if (!key) return;
@@ -340,6 +341,7 @@ export function updateCarLods(vehicles, px, pz) {
   _near.length = 0;
   for (const v of vehicles) {
     const t = v.t, body = v.mesh && v.mesh.userData.body;
+    if (t && t.lod) { t.lod(v, px, pz); continue; } // el articulado de la Metrovía lleva los suyos (bus3d.js)
     if (!t || !t.model || !body || body.userData.dentGeo) continue;
     const e = bodies.get(body.userData.key);
     if (!e) continue;

@@ -29,7 +29,7 @@ for (const id of ids) {
   for (let i = 0; i < w.length; i += 4) if (w[i] + w[i + 1] + w[i + 2] + w[i + 3] !== 255 || Math.max(h[i], h[i + 1], h[i + 2], h[i + 3]) > 13) mal++;
   check(`${id}: liviano y completo`, k < 300 && j.ni / 3 <= 6000 && j.ni2 / 3 <= 1700 && !mal && Math.max(...M[id].lejos.array) < j.nv, `${Math.round(k)} KB, ${j.ni / 3} triángulos de cerca y ${j.ni2 / 3} de lejos`);
 }
-check('los siete juntos pesan menos de 1,6 MB', kb < 1600, Math.round(kb) + ' KB');
+check('los dieciséis juntos pesan menos de 3,5 MB', kb < 3500, Math.round(kb) + ' KB');
 
 // ---------- las posturas, punto por punto ----------
 const esc = new THREE.Scene();
@@ -37,18 +37,18 @@ let cr = new Crowd(esc, 8), P3 = new Peatones3D(esc, { cap: 8 });
 const DT = 1 / 30, NBF = ANCHO * 4; // por persona: sus huesos y su ropa
 const mide = (c, D = P3.data, piso = c.E.p[1]) => { // la piel de una persona, con los huesos que se le suben a la tarjeta
   const A = c.m.attrs, p0 = A.position.array, n = p0.length / 3, hu = A.aHu.array, pe = A.aPe.array, o = c.fila * NBF, p = new Float32Array(n * 3), s = c.E.s, idx = c.m.cerca.array;
-  let lo = Infinity, hi = -Infinity, nan = 0, largo = 0;
+  let lo = Infinity, hi = -Infinity, nan = 0, largo = 0, donde = '';
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < 4; k++) { const w = pe[i * 4 + k] / 255, e = o + hu[i * 4 + k] * 12; if (w) for (let a = 0; a < 3; a++) p[i * 3 + a] += w * (D[e + a * 4] * p0[i * 3] + D[e + a * 4 + 1] * p0[i * 3 + 1] + D[e + a * 4 + 2] * p0[i * 3 + 2] + D[e + a * 4 + 3]); }
     const y = p[i * 3 + 1] - piso; if (!Number.isFinite(p[i * 3] + y + p[i * 3 + 2])) nan++; lo = Math.min(lo, y); hi = Math.max(hi, y);
   }
   const l = (q, i, k, e) => Math.hypot(q[i * 3] - q[k * 3], q[i * 3 + 1] - q[k * 3 + 1], q[i * 3 + 2] - q[k * 3 + 2]) / e;
-  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) largo = Math.max(largo, l(p, idx[t + e], idx[t + (e + 1) % 3], s) - l(p0, idx[t + e], idx[t + (e + 1) % 3], 1));
-  return { lo, hi, nan, largo };
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) { const i = idx[t + e], k = idx[t + (e + 1) % 3], d = l(p, i, k, s) - l(p0, i, k, 1); if (d > largo) { largo = d; donde = [i, k].map((v) => `${p0[v * 3].toFixed(2)},${p0[v * 3 + 1].toFixed(2)},${p0[v * 3 + 2].toFixed(2)}[${[0, 1, 2, 3].filter((n) => pe[v * 4 + n]).map((n) => hu[v * 4 + n] + ':' + pe[v * 4 + n]).join(' ')}]`).join(' – '); } }
+  return { lo, hi, nan, largo, donde };
 };
 const nuevo = () => ({ lo: Infinity, flota: -Infinity, hi: 0, largo: 0, nan: 0 });
-const anota = (r, m) => { r.lo = Math.min(r.lo, m.lo); r.flota = Math.max(r.flota, m.lo); r.hi = Math.max(r.hi, m.hi); r.largo = Math.max(r.largo, m.largo); r.nan += m.nan; };
-const ver = (r) => `del piso ${(r.lo * 100).toFixed(1)} a ${(r.flota * 100).toFixed(1)} cm, estira ${(r.largo * 100).toFixed(1)} cm, alto ${r.hi.toFixed(2)} m`;
+const anota = (r, m) => { r.lo = Math.min(r.lo, m.lo); r.flota = Math.max(r.flota, m.lo); r.hi = Math.max(r.hi, m.hi); if (m.largo > r.largo) { r.largo = m.largo; r.donde = m.donde; } r.nan += m.nan; };
+const ver = (r) => `del piso ${(r.lo * 100).toFixed(1)} a ${(r.flota * 100).toFixed(1)} cm, estira ${(r.largo * 100).toFixed(1)} cm, alto ${r.hi.toFixed(2)} m${r.largo > 0.2 ? ' · ' + r.donde : ''}`;
 setGenteK(LOW);
 for (const id of ids) {
   const h = cr.add(Object.assign(randomLook(Math.random, { kind: PEATONES3D[id].kind }), { dressed: true, seed: 0.5 })); P3.viste(h, id);
@@ -153,6 +153,9 @@ check('si se va la mujer se va también el niño', cr.n === 0 && P3.gente.length
   const L = (o) => ({ kind: 'man', fem: false, pat: 0, ...o }), si = () => 0;
   check('cada hincha con su camiseta', elige(L({ pat: 2 }), si) === 'hincha-barcelona' && elige(L({ pat: 1 }), si) === 'hincha-emelec');
   check('la guayabera, en el señor mayor; el vestido, en la señora', elige(L({ kind: 'old', pat: 4 }), () => 0.99) === 'hombre-mayor-guayabera' && elige(L({ kind: 'woman', fem: true, skirt: '#fff' }), si) === 'senora-vestido');
+  const F = (o) => L({ kind: 'woman', fem: true, ...o });
+  check('los nueve de después, donde les toca', elige(L({ oficio: 'cnel' }), si) === 'trabajador-cnel' && elige(L({ pat: 5 }), si) === 'joven-terno' && elige(L({ pat: 4 }), si) === 'calvo-guayabera' && elige(L({ hat: 'cap' }), si) === 'nengoso' && elige(F({ indig: true, longSkirt: true }), si) === 'indigena-anaco' && elige(F({ slim: true }), si) === 'mujer-atletica' && elige(F({}), () => 0.3) === 'mujer-trenzas' && elige(F({ kind: 'old' }), () => 0.3) === 'senora-cartera');
+  check('el uniforme de CNEL y la vendedora no salen en cualquiera', !elige(L({ oficio: 'jugos' }), si) && elige(L({}), si) !== 'trabajador-cnel');
   check('ni niños ni jóvenes ni quien va con ropa tradicional cambian', !elige(L({ kind: 'kid' }), si) && !elige(L({ kind: 'teen' }), si) && !elige(L({ kind: 'woman', fem: true, indig: true }), si));
 }
 console.log(fails ? `${fails} fallas` : 'todo bien');

@@ -2,10 +2,14 @@ import * as THREE from 'three';
 import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
 import { Traffic } from './traffic.js';
+import { randomLook } from './crowd.js';
+import { cuerpos } from './peatonropa.js';
+import { vendedora } from './ropa.js';
 import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
 import { Vehicle, CAR_TYPES } from './actors.js';
 import { Manejo } from './manejo.js';
+import { sientaJugador } from './mototaxi.js';
 import { terminalBuses } from './terminalbuses.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, ownName, ownPaint, OWN_ID } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
@@ -20,6 +24,7 @@ import { handleActions, initKeyboardUI } from './keyboard.js';
 import { CityMap } from './citymap.js';
 import { Ruta } from './ruta.js';
 import { Police } from './police.js';
+import { Militares3D } from './militares3d.js';
 import { Fire } from './fire.js';
 import { Ambulances } from './ambulance.js';
 import { DayNight } from './daynight.js';
@@ -54,6 +59,7 @@ import { Musica } from './musica.js';
 import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor, setDetailTex } from './car3d.js';
+import { setBusLejos } from './bus3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
 import { Historial } from './historial.js';
@@ -61,7 +67,7 @@ import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
-if (lowSpec) setDetailTex(1024); // y sus texturas, a menos tamaño
+if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------
@@ -114,7 +120,7 @@ look.initBloom();
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
 const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo, militares;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
@@ -167,6 +173,8 @@ async function boot() {
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
   traffic.camara = camera; traffic.p3d.alCrear = patchMaterial;
+  // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
+  militares = new Militares3D(scene, { lowSpec, sombras: !lowSpec }); militares.alCrear = patchMaterial;
   // los buses urbanos que entran, paran y salen de los andenes del Terminal Terrestre (terminalbuses.js)
   terminalBuses(traffic, Vehicle, { lowSpec });
   // carros parqueados de verdad en los parqueaderos y las entradas de las casas (parked.js)
@@ -1047,6 +1055,32 @@ const lookD = { x: 0, y: 0 };
 const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new THREE.Vector3(), lowAim = new THREE.Vector3(), sunAim = new THREE.Vector3();
 const topPos = new THREE.Vector3(), topQ = new THREE.Quaternion(), poseCam = new THREE.PerspectiveCamera();
 const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+// Al bajarse, la cámara baja se pone a lo largo del vehículo, un poco hacia afuera: se ve al personaje, la puerta y la
+// calle. Detrás de él (que sale de espaldas al carro) quedaba el carro en medio, y con un bus se tapaba la pantalla entera.
+let lowVeh = null, camGira = null;
+// ¿hay un vehículo alto (bus, camión) en ese punto y a esa altura?
+function altoEn(x, y, z) {
+  for (const o of traffic.vehicles) {
+    if (o.t.H < 2.1) continue;
+    const dx = x - o.pos.x, dz = z - o.pos.z;
+    if (dx * dx + dz * dz > (o.t.L / 2 + 2) ** 2 || y > o.y + o.t.H + 0.2) continue;
+    const c = Math.cos(o.heading), q = Math.sin(o.heading);
+    if (Math.abs(dx * c + dz * q) < o.t.L / 2 + 0.25 && Math.abs(dz * c - dx * q) < o.t.W / 2 + 0.25) return true;
+  }
+  return false;
+}
+function yawAlBajar(v) {
+  const c = Math.cos(v.heading), q = Math.sin(v.heading), px = player.pos.x, pz = player.pos.z;
+  const lado = Math.sign((pz - v.pos.z) * c - (px - v.pos.x) * q) || -1; // de qué lado del vehículo quedó
+  let best = player.heading, bd = -1;
+  for (const [a, d] of [[0, 0.35], [Math.PI, 0.35], [0, 0.8], [Math.PI, 0.8]]) {
+    const yaw = v.heading + a - lado * d * (a ? -1 : 1), fx = Math.cos(yaw), fz = Math.sin(yaw);
+    let t = 0.6;
+    for (; t < 6; t += 0.4) { const x = px - fx * t, z = pz - fz * t; if (world.blocked(x, z, 0.3) || player.carAt(x, z, null, 0.2)) break; }
+    if (t > bd + 0.5) { bd = t; best = yaw; }
+  }
+  return best;
+}
 function toggleView() {
   if (player.vehicle) { hud.toast('<b>Vista baja</b>Es solo para caminar: bájate del carro y aprieta V.', 3); return; }
   lowView = !lowView;
@@ -1062,6 +1096,9 @@ function updateLowView(dt, v, gy) {
   // la gente baja a su tamaño real al acercarse la cámara (desde arriba se dibuja más grande)
   if (setGenteK(1 - s * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
   player.camYaw = want && lowT > 0.5 ? camYaw : null;
+  if (lowVeh && !v && want) camGira = { yaw: yawAlBajar(lowVeh), t: 0 };
+  else if (v || !want) camGira = null;
+  lowVeh = v;
   if (hidHero && (s <= 0.001 || !want) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
   if (s <= 0.001) {
     camYaw = null; camDist = 5.5;
@@ -1071,7 +1108,12 @@ function updateLowView(dt, v, gy) {
     streetLevel.update(player.pos.x, player.pos.z, 0);
     return 0;
   }
-  if (camYaw === null) { camYaw = player.heading; camPitch = 0.14; lookHold = 0; }
+  if (camYaw === null) { camYaw = camGira ? camGira.yaw : player.heading; camPitch = 0.14; lookHold = 0; }
+  if (camGira) { // recién bajado: si la vista de arriba no llegó a ponerse, gira rápido en vez de quedarse mirando a donde iba antes
+    camGira.t += dt;
+    camYaw += angD(camYaw, camGira.yaw) * (s < 0.15 ? 1 : Math.min(1, dt * 7));
+    if (lookD.x || lookD.y || camGira.t > 1.1 || player.speed > 1) camGira = null;
+  }
   if (want) {
     if (lookD.x || lookD.y) {
       camYaw += lookD.x * (isTouch ? 0.007 : 0.0055);
@@ -1105,7 +1147,7 @@ function updateLowView(dt, v, gy) {
   let free = distWant;
   for (let t = 0.6; t <= distWant + 0.01; t += 0.35) {
     const x = pivot.x - fx * cp * t, z = pivot.z - fz * cp * t;
-    if (world.blocked(x, z, 0.3)) { free = Math.max(0.9, t - 0.45); break; }
+    if (world.blocked(x, z, 0.3) || altoEn(x, pivot.y + spch * t, z)) { free = Math.max(0.9, t - 0.45); break; }
   }
   camDist = free < camDist ? free : camDist + (free - camDist) * Math.min(1, dt * 2.5);
   const lift = Math.max(0, 1.8 - camDist) * 0.8; // muy pegado a una pared: sube un poco para no tapar al personaje
@@ -1194,6 +1236,8 @@ function frame(now) {
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
+  sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
+  militares.emite(dt, camera); // con los carros y la cámara ya en su sitio
   look.render(elevated.xray);
   if (elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
@@ -1342,4 +1386,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { CAR_TYPES, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { CAR_TYPES, get militares() { return militares; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

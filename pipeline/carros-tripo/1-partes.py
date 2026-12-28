@@ -1,7 +1,7 @@
 # 1) Lee un modelo de Tripo (una sola malla con su textura) y lo separa en las piezas del juego: carrocería, dos
 # puertas de adelante, una rueda y las luces. También arma las dos texturas: la de color y la de «papeles»
 # (rojo = pintura que cambia de color, verde = brillo). Solo usa numpy y Pillow.
-# Uso: python3 -I 1-partes.py modelo.glb <s05|tahoe|h6> carpeta-de-salida [tamaño de la textura]
+# Uso: python3 -I 1-partes.py modelo.glb <s05|tahoe|h6|ora5|sonata> carpeta-de-salida [tamaño de la textura]
 import sys, json, struct, io, os
 import numpy as np
 from PIL import Image
@@ -39,6 +39,16 @@ CFG = {
           [(687, 400), (1008, 400), (1003, 475), (1002, 512), (685.5, 512)]],
     ring=[(662, 84), (750, 88), (800, 94.5), (838, 108), (878, 130), (918, 155), (968, 199), (999, 237), (1006, 255), (1010, 278), (1010.5, 300), (1008, 400), (1003, 475), (1002, 512), (685.5, 512), (687, 400), (684, 300), (679.5, 237)],
     belt=237, mirror=(0.088, 0.158, 0.043, 0.186), zmin=0.10, tapa=0.0965, bajo=0.022),
+  # el Sonata híbrido (Tripo H3.1): 0,981 de largo en su archivo, una sola pieza con los pasos de rueda completos y la rueda pegada
+  # atrás por arriba. La orilla de atrás de su puerta es curva hacia adentro, por eso va en franjas
+  'sonata': dict(L=4.9496, largo=4.855, sy=0.958, sz=0.948, axis=[(0.2960, -0.0862), (-0.2719, -0.0862)], R=0.0688, rw=0.0718, zw=0.1375, zs=0.1365, rs=0.0,
+    door=[[(671.5, 121.5), (700, 122), (740, 124.5), (780, 129), (820, 138), (860, 150), (900, 167), (940, 186), (970, 202), (1000, 222), (1010, 229.5), (1012.5, 238), (687, 238)],
+          [(687, 238), (1012.5, 238), (1020, 262), (1025, 281), (692, 281)],
+          [(692, 281), (1025, 281), (1029, 310), (1029.7, 330), (695.5, 330)],
+          [(695.5, 330), (1029.7, 330), (1030, 345), (1028, 380), (696, 380)],
+          [(696, 380), (1028, 380), (1024, 420), (1020, 451), (1012.5, 469), (692.5, 463.5)]],
+    ring=[(671.5, 121.5), (700, 122), (740, 124.5), (780, 129), (820, 138), (860, 150), (900, 167), (940, 186), (970, 202), (1000, 222), (1010, 229.5), (1012.5, 238), (1020, 262), (1025, 281), (1029, 310), (1030, 345), (1028, 380), (1024, 420), (1020, 451), (1012.5, 469), (692.5, 463.5), (696, 380), (695.5, 330), (692, 281), (687, 238)],
+    belt=238, mirror=(0.120, 0.170, 0.044, 0.1735), zmin=0.10, tapa=0.0800, bajo=0.028, alto=0.1552),
 }[WHO]
 
 # ---------- leer ----------
@@ -205,6 +215,48 @@ elif WHO == 'h6':
     out = np.where((red & (x < -.33) & (y > .03))[..., None], np.minimum(out * 1.3, 235), out)  # las luces de atrás, rojo vivo como en la hoja
     out = np.where((wh & (lum > 90))[..., None], out * .80, out)  # los aros, plata y no blancos
     out = np.where((paint & (lum > 60) & (lum < 180) & ((metal > 120) | (y > -.075)))[..., None], out * (60 / np.maximum(lum, 60))[..., None], out)
+elif WHO == 'sonata':
+    # todo en los píxeles de cada vista (trompa a la derecha de costado; de frente y de atrás, el centro en 750)
+    vista = lambda L, a, c: inpoly([((q - 750) / 1444.4, (325 - w) / 1444.4) for q, w in L], a, c)
+    lado = vista([(268, 219), (300, 231), (400, 233.5), (500, 236.5), (600, 240.5), (690, 244), (800, 250), (880, 256), (940, 259.5), (1000, 263.5), (1040, 266), (1082, 269), (1078, 262), (1040, 239), (1000, 215), (960, 194),
+                  (920, 174), (880, 156.5), (840, 143), (800, 133), (760, 126), (720, 122.5), (640, 121.5), (600, 123), (560, 126), (520, 131), (480, 140), (440, 151), (400, 162.5), (360, 177), (320, 192.5), (290, 206)], x, y) & (az > .09) & (nor[..., 2] * np.sign(z) > .1)
+    espejo = (x > .118) & (x < .172) & (y > .042) & (y < .086) & (az > .1735)
+    sideg = lado & ~espejo & (lum < 205)
+    arriba = lambda L: inpoly([((750 - q) / 1444.4, (325 - w) / 1444.4) for q, w in L], x, az)
+    wind = arriba([(346, 330), (349, 300), (353, 240), (358, 200), (372, 160), (392, 120), (407, 89), (425, 87), (500, 101), (600, 124), (628, 131), (627, 140), (621, 180), (616, 230), (613, 300), (612, 330)]) & (y > .055) & (ny > .3)
+    back = arriba([(1101, 330), (1100, 300), (1097, 240), (1091, 142), (1095, 139), (1180, 131), (1282, 122.5), (1287, 135), (1300, 180), (1307, 230), (1312, 290), (1312, 330)]) & (y > .070) & (ny > .3)
+    glass = sideg | wind | back
+    faro = vista([(1424, 368), (1425, 350), (1421, 337), (1412, 327), (1400, 317), (1382, 310), (1360, 304), (1340, 298), (1320, 291), (1300, 287), (1260, 281), (1242, 283), (1250, 293), (1300, 326), (1340, 345), (1380, 354), (1415, 366)], x, y) & (az > .104)
+    niebla = vista([(1434, 430), (1430, 417), (1410, 410), (1375, 405), (1366, 410), (1330, 462), (1334, 467), (1414, 466), (1434, 442)], x, y) & (az > .100) & (x > .38)
+    atraslado = vista([(208, 260), (201, 253), (170, 252), (110, 249), (90, 251), (78, 257), (70, 267), (66, 278), (66, 287), (76, 292), (82, 309), (100, 309), (140, 298), (180, 285), (197, 273)], x, y) & (x < -.36)
+    atraslampa = atraslado & ((az > .137) | vista([(520, 244), (570, 250.5), (620, 261), (645, 271), (651, 280), (612, 282), (592, 293), (563, 310), (500, 310)], -az, y))
+    marco = vista([(598, 332), (617, 309), (640, 306), (755, 306), (755, 441), (650, 439), (641, 431)], -az, y) & (x > .42)
+    emblema = (x < -.42) & (np.hypot(az / .0205, (y - .0450) / .0096) < 1)
+    # los nombres salieron deformes: se borran y 3-atlas.py los pinta de nuevo
+    letras = (x > .197) & (x < .247) & (y > -.0145) & (y < .0010) & (az > .15) | (x < -.42) & (z > -.121) & (z < -.063) & (y > -.004) & (y < .008) | (x < -.42) & (z > .070) & (z < .128) & (y > -.007) & (y < .016)
+    oscuro = np.median(lum[used & ~wh & (metal > 200) & (lum > 110) & (lum < 215) & ~glass]); print('gris de la pintura', oscuro)
+    for zona, orilla in ((letras & (z > .15), (.194, .250, -.0175, .004)), (letras & (z < -.15), (.194, .250, -.0175, .004))):
+        cerca = used & (x > orilla[0]) & (x < orilla[1]) & (y > orilla[2]) & (y < orilla[3]) & (np.sign(z) == np.sign(z[zona][0])) & (az > .15) & ~letras; lum[zona] = np.median(lum[cerca])
+    for z0, z1, y0, y1, c0, c1 in ((-.121, -.063, -.004, .008, -.063, -.052), (.070, .128, -.007, .016, .058, .070)):  # con el gris de al lado, a la misma altura
+        zona = letras & (x < -.42) & (z > z0) & (z < z1); cerca = used & (x < -.42) & (z > c0) & (z < c1) & (y > y0) & (y < y1)
+        cerca &= np.abs(lum - np.median(lum[cerca])) < 22; k = np.polyfit(y[cerca], lum[cerca], 1); lum[zona] = np.polyval(k, y[zona])
+    lente = (x < -.42) & (az > .094) & (az < .120) & (y > -.0685) & (y < -.0625)  # el vidrio claro de los reflectores de abajo
+    paint = used & ~wh & ~glass & ~red & ~faro & ~niebla & ~atraslampa & ~marco & ~emblema & ~lente & ~(lado & ~espejo)
+    mask = np.where(letras, 1., paint * np.maximum(ss(metal, 110, 175), ss(lum, 105, 135)) * ss(lum, 60, 95) * (1 - ss(lum, 222, 238)))
+    ref = oscuro
+    # las sombras de la imagen, a la mitad: el juego pone las suyas, y con las dos la plata salía oscura abajo
+    shade = np.clip(lum / ref, .3, 1.3); shade = np.where(shade > 1, 1.06 + (shade - 1) * .3, 1.06 * np.where(shade > .6, shade ** .55, shade * .755 / .6))
+    # vidrios polarizados: se quedan con el interior dibujado de sus imágenes, más oscuro
+    gl = np.minimum(lum, 170) * .44 + 5; g3 = np.stack([gl * .94, gl, gl * 1.02], -1)
+    out = np.where(glass[..., None], g3, col)
+    # el techo corredizo de la vista de arriba: marco negro y vidrio oscuro
+    rr = lambda a, c, r_: np.hypot(np.maximum(np.abs(x + .0106) - a + r_, 0), np.maximum(az - c + r_, 0)) + np.minimum(np.maximum(np.abs(x + .0106) - a, az - c) + r_, 0) < r_
+    techo = (y > .12) & (ny > .5) & rr(.0484, .0779, .012); vid = techo & rr(.0324, .0620, .006)
+    out[techo] = [17, 18, 19]; out[vid] = [30, 34, 35]; mask = np.where(techo, 0, mask); glass = glass | techo; paint = paint & ~techo
+    out = np.where((atraslampa & red)[..., None], np.minimum(out * 1.25, 235), out)
+    out = np.where((wh & (lum > 90))[..., None], out * .84, out)  # los aros, plata y no blancos
+    # donde la pintura se junta con lo negro no debe quedar un filo del plateado original
+    out = np.where((paint & (lum > 60) & (lum < 225))[..., None], out * (60 / np.maximum(lum, 60))[..., None], out)
 else:
     sideg = (poly([(150, 212), (185, 100), (412, 100), (330, 208)]) | poly([(497, 222), (540, 94), (710, 94), (710, 222)]) | poly([(775, 224), (775, 100), (850, 100), (915, 125), (960, 170), (985, 225)])) & (az > .09)
     wind = (x > .13) & (x < .275) & (az < .165) & (y > .078) & (ny > .3)
@@ -270,6 +322,9 @@ elif WHO == 's05':
 elif WHO == 'h6':  # la franja completa de atrás; adelante, la tira blanca y los proyectores
     tl = red & (col[..., 0] > 100) & (x < -.33) & (y > .036) & (y < .080)
     hd = lampz & (lum > 185) & (az > .118) & (y < .034)
+elif WHO == 'sonata':  # el rojo de las lámparas de atrás; adelante, los proyectores y las tiras de luces de día
+    tl = atraslampa & red & (col[..., 0] > 105)
+    hd = faro & (np.hypot(x - px(1346.5), (y - py(320)) * .92) < .0083) | niebla & (lum > 175) & (y > py(432)) & (y < py(410))
 else:
     tl = red & (col[..., 0] > 95) & (x < -.40) & (y > -.02) & (y < .09) & (az > .11)
     hd = (lum > 140) & (x > .38) & (az > .115) & (y > -.045) & (y < .030) & (rough > 45)
@@ -319,6 +374,9 @@ for t in np.nonzero(kind == 0)[0]:
     elif not left: part[sd].append(tri)
     else: part[sd] += moved; part['body'] += left; cutn += 1
 for t in np.nonzero(kind == 1)[0]: part['wheel'].append([V[i] for i in I[t]])
+if WHO == 'sonata':  # el aro es calado de verdad: un disco oscuro por dentro, para que no se vea la calle a través
+    c = [np.array([CFG['axis'][0][0] + np.cos(k / 6 * np.pi) * .047, CFG['axis'][0][1] + np.sin(k / 6 * np.pi) * .047, .158, 0, 0, 1, 0, 0]) for k in range(12)]
+    part['wheel'] += [[c[0], c[k], c[k + 1]] for k in range(1, 11)]
 # el espejo y los pedacitos que quedaron sueltos en la carrocería al sacar la puerta se van con ella
 def sueltos(tris):
     A = np.array(tris); key = {}; E = np.array([[key.setdefault(tuple(q), len(key)) for q in t] for t in np.round(A[:, :, :3], 5)])
@@ -447,8 +505,6 @@ for s in (1, -1):
 print('fondos oscuros', len(GB))
 arr = {k: game(np.array(v).reshape(-1, 8), k == 'wheel').astype(np.float32) for k, v in part.items()}
 if WHO == 'h6':
-    # el dibujo de este modelo viene en miles de retazos y no aguanta aligerarse: se guarda cada punto de color con su
-    # lugar en el carro, y 3-atlas.py hace un dibujo nuevo sobre la malla ya liviana
     # la malla de rombos de la parrilla son miles de huequitos de verdad: se cambia por una lámina curva con ese mismo dibujo
     PZ = lambda y_: np.interp(y_, [.702, .893, 1.003], [.515, .555, .405])  # medio ancho por dentro del marco cromado
     T = arr['body'].reshape(-1, 3, 8); C = T[..., :3].mean(1); fuera = (C[:, 0] > 2.10) & (C[:, 1] > .702) & (C[:, 1] < 1.003) & (np.abs(C[:, 2]) < PZ(C[:, 1]))
@@ -463,11 +519,14 @@ if WHO == 'h6':
     G[..., 3:6] = n_ / np.linalg.norm(n_, axis=-1, keepdims=True)
     arr['parrilla'] = np.array([t for i in range(5) for j in range(14) for t in ([G[i, j], G[i, j + 1], G[i + 1, j + 1]], [G[i, j], G[i + 1, j + 1], G[i + 1, j]])])[:, ::-1].reshape(-1, 8).astype(np.float32)
     arr['body'] = T[~fuera].reshape(-1, 8); print('parrilla: quitados', fuera.sum(), 'error de la curva', np.abs(base(fy[ok], fz[ok]) @ co - top[ok]).mean())
+if WHO in ('h6', 'sonata'):
+    # el dibujo de estos modelos viene en miles de retazos y no aguanta aligerarse: se guarda cada punto de color con su
+    # lugar en el carro, y 3-atlas.py hace un dibujo nuevo sobre la malla ya liviana
     ko = np.where(used, kind[own], 9); D = {}
     for k, sel in (('body', ko == 0), ('wheel', ko == 1)):
         g = game(np.concatenate([pos[sel], nor[sel]], 1), k == 'wheel'); g[:, 3:6] /= np.linalg.norm(g[:, 3:6], axis=1, keepdims=True) + 1e-9
         D[k] = g.astype(np.float32); D[k + 'c'] = np.concatenate([lin(out[sel]), mask[sel][:, None], gloss[sel][:, None]], 1).astype(np.float32)
-    np.savez(f'{OUT}/h6-tex.npz', **D)
+    np.savez(f'{OUT}/{WHO}-tex.npz', **D)
 arr['fondo'] = np.array(GB).reshape(-1, 8).astype(np.float32)
 for k, v in arr.items():
     v.tofile(f'{OUT}/{WHO}-{k}.bin'); meta['parts'][k] = len(v) // 3

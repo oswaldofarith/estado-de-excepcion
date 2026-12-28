@@ -36,21 +36,24 @@ const entre = (o, ax, ay, az, bx, by, bz) => {
 };
 
 // ---------- el esqueleto de un modelo ----------
+// una articulación con su lado (armR…) manda sobre la que vale para los dos
 // j: el archivo del modelo · pos: sus vértices · ji, jw: sus huesos y pesos
 // est (peatones3d.js): { brazos: cuánto se abren, paso: cuánto de la zancada (la falda no deja más) }
 export function esqueleto(j, pos, ji, jw, est = {}) {
-  const J = j.juntas, joint = HU.map((k) => { const p = J[k.replace(/[LR]$/, '')] || J[k]; return [p[0], p[1], k.endsWith('L') ? -p[2] : p[2]]; });
+  const J = j.juntas, joint = HU.map((k) => { const p = J[k] || J[k.replace(/[LR]$/, '')]; return [p[0], p[1], k.endsWith('L') ? -p[2] : p[2]]; });
   const menos = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const bind = joint.map(() => [0, 0, 0, 1]), off = joint.map((p, i) => (PARENT[i] < 0 ? p : menos(p, joint[PARENT[i]])));
   for (const s of ['L', 'R']) {
     for (const [a, b, c] of [['arm', 'fore', 'mano'], ['thigh', 'shin', 'foot']]) {
-      const E = [J[c][0], J[c][1], s === 'L' ? -J[c][2] : J[c][2]], d1 = menos(joint[B[b + s]], joint[B[a + s]]), d2 = menos(E, joint[B[b + s]]), l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
+      const e = J[c + s] || J[c], E = [e[0], e[1], s === 'L' ? -e[2] : e[2]], d1 = menos(joint[B[b + s]], joint[B[a + s]]), d2 = menos(E, joint[B[b + s]]), l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
       bind[B[a + s]] = qfromTo([0, -1, 0], d1.map((v) => v / l1)); bind[B[b + s]] = qfromTo([0, -1, 0], d2.map((v) => v / l2));
       off[B[b + s]] = [0, -l1, 0]; if (c === 'foot') off[B[c + s]] = [0, -l2, 0];
     }
     bind[B['foot' + s]] = [...eje([], 0, 1, 0, (s === 'L' ? 1 : -1) * (j.abre || 0) * 0.6)]; // los pies, menos abiertos
   }
   // piel: girar de vuelta desde el reposo. Un punto p del modelo queda en T + R · conj(reposo) · (p − articulación)
+  // quien lleva la mano a la correa del bolso no mece ese brazo: se queda como en su modelo
+  let fija = null; if (J.armR) { fija = new Float64Array(8); fija.set(bind[B.armR], 0); const b = bind[B.armR]; mul([-b[0], -b[1], -b[2], b[3]], 0, bind[B.foreR], 0, fija, 4); }
   const bc = new Float64Array(NB * 4), O = new Float64Array(NB * 3), Jn = new Float64Array(NB * 3);
   for (let i = 0; i < NB; i++) { const b = bind[i]; bc.set([-b[0], -b[1], -b[2], b[3]], i * 4); O.set(off[i], i * 3); Jn.set(joint[i], i * 3); }
   const aHueso = (i, p) => { rot(bc, i * 4, p[0] - joint[i][0], p[1] - joint[i][1], p[2] - joint[i][2], _v, 0); return [_v[0], _v[1], _v[2]]; };
@@ -60,18 +63,47 @@ export function esqueleto(j, pos, ji, jw, est = {}) {
   const suma = (i) => jw[i * 4] + jw[i * 4 + 1] + jw[i * 4 + 2] + jw[i * 4 + 3];
   for (let i = 0; i < n; i++) { let k = 0; for (let t = 1; t < 4; t++) if (jw[i * 4 + t] > jw[i * 4 + k]) k = t; due[i] = ji[i * 4 + k]; }
   // el centro de la palma derecha, visto desde el antebrazo
-  const pal = [0, 0, 0]; let np = 0;
-  for (let i = 0; i < n; i++) if (due[i] === B.foreR && pos[i * 3 + 1] < J.mano[1] - 0.012 * j.alto && pos[i * 3 + 1] > J.mano[1] - 0.056 * j.alto) { np++; for (let k = 0; k < 3; k++) pal[k] += pos[i * 3 + k]; }
+  const pal = [0, 0, 0]; let np = 0; const mano = J.manoR || J.mano;
+  for (let i = 0; i < n; i++) if (due[i] === B.foreR && (J.manoR ? Math.hypot(pos[i * 3] - mano[0], pos[i * 3 + 1] - mano[1], pos[i * 3 + 2] - mano[2]) < 0.05 * j.alto && pos[i * 3 + 1] > mano[1] : pos[i * 3 + 1] < mano[1] - 0.012 * j.alto && pos[i * 3 + 1] > mano[1] - 0.056 * j.alto)) { np++; for (let k = 0; k < 3; k++) pal[k] += pos[i * 3 + k]; }
  
   const borde = contorno(pos, due, (j, p) => p).map(([j, x, y, z]) => { let i = 0; while (due[i] !== j || pos[i * 3] !== x || pos[i * 3 + 1] !== y || pos[i * 3 + 2] !== z) i++; return { pierna: j >= B.thighL, c: piel(i) }; });
   const conj = [bc[B.footR * 4], bc[B.footR * 4 + 1], bc[B.footR * 4 + 2], bc[B.footR * 4 + 3]];
   const suela = j.suela.map((s) => { rot(conj, 0, s[0], s[1], s[2], _v, 0); return [_v[0], _v[1], _v[2]]; });
-  return { off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1 };
+  return { off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija, recto: est.recto || 0 };
 }
 
 // lo que se guarda de cada persona en cada cuadro: giros y lugar de sus huesos (en su cuerpo) y dónde está parada
-export const cuerpoVacio = () => ({ R: new Float64Array(NB * 4), T: new Float64Array(NB * 3), q0: new Float64Array(4), p: new Float64Array(3), s: 1 });
+export const cuerpoVacio = () => ({ R: new Float64Array(NB * 4), T: new Float64Array(NB * 3), q0: new Float64Array(4), p: new Float64Array(3), s: 1, quieta: 0 }); // quieta: cuánto está parada (0 andando, 1 quieta)
 
+// parada, la captura dobla las rodillas: aquí la cadera sube lo que den las piernas, y cada pie se queda donde estaba, apoyado igual
+// (así, con un pie en la vereda y otro en la calle, la rodilla del que está más arriba sigue doblada)
+const _pier = [new Float64Array(6), new Float64Array(6)];
+function enderezar(r, O) {
+  let sube = Infinity;
+  for (let i = 0; i < 2; i++) {
+    const [m, c, f] = PIERNAS[i], P = _pier[i], l1 = -O[c * 3 + 1], l2 = -O[f * 3 + 1];
+    mul(q, 0, q, m * 4, _a, 0); mul(_a, 0, q, c * 4, _b, 0); rot(_a, 0, 0, -l1, 0, _v, 0); rot(_b, 0, 0, -l2, 0, _w, 0);
+    P[0] = _v[0] + _w[0]; P[1] = _v[1] + _w[1]; P[2] = _v[2] + _w[2]; P[3] = l1; P[4] = l2;
+    const h2 = P[0] * P[0] + P[2] * P[2], L = (l1 + l2) * 0.997; if (h2 > L * L * 0.4 || P[1] > -0.6 * L) return; // sentada o a media caída: no
+    sube = Math.min(sube, Math.sqrt(L * L - h2) + P[1]);
+  }
+  sube *= r; if (!(sube > 0.002)) return;
+  for (let i = 0; i < 2; i++) {
+    const [m, c, f] = PIERNAS[i], [x, y, z, l1, l2] = _pier[i], y1 = y - sube, D2 = x * x + y1 * y1 + z * z;
+    mul(q, 0, q, m * 4, _a, 0); mul(_a, 0, q, c * 4, _b, 0); mul(_b, 0, q, f * 4, _c, 0); // _c: cómo está girado el pie
+    // la rodilla: el mismo eje, con el ángulo que pide el largo nuevo
+    const o = c * 4, n = Math.hypot(q[o], q[o + 1], q[o + 2]), g = q[o + 3] < 0 ? -1 : 1, t = Math.acos(lim((D2 - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1)) / 2;
+    if (n < 1e-4) continue;
+    const k = (Math.sin(t) / n) * g; q[o] *= k; q[o + 1] *= k; q[o + 2] *= k; q[o + 3] = Math.cos(t);
+    // el muslo: gira lo justo para que el tobillo caiga en su sitio
+    mul(_a, 0, q, o, _b, 0); rot(_a, 0, 0, -l1, 0, _v, 0); rot(_b, 0, 0, -l2, 0, _w, 0);
+    entre(_b, _v[0] + _w[0], _v[1] + _w[1], _v[2] + _w[2], x, y1, z);
+    mul(_b, 0, _a, 0, _a, 0); _b[0] = -q[0]; _b[1] = -q[1]; _b[2] = -q[2]; _b[3] = q[3]; mul(_b, 0, _a, 0, q, m * 4);
+    mul(_a, 0, q, o, _b, 0); _b[0] = -_b[0]; _b[1] = -_b[1]; _b[2] = -_b[2]; mul(_b, 0, _c, 0, q, f * 4);
+  }
+}
+const PIERNAS = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]];
+const MANO = 0.09; // m sobre el plano en que descansa: con manga gruesa y un brazo encima de la vereda, menos se hunde
 const MIRA = 0.3; // rad: lo más que voltea la cabeza sin pelear
 // E: cuerpoVacio() · d: esqueleto() · Q, hx, hy, hz, pelea, q0, x, y, z, s: lo que entrega crowd.js a h.m3
 // alza: lo que y ya trae de más por estar tendida (q0 la acuesta): aquí se cambia por lo que necesita este cuerpo
@@ -81,10 +113,17 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   for (let k = 0; k < NB * 4; k++) q[k] = Q[k];
   for (let j = 0; j < NB; j++) nrm(q, j * 4);
   const suelto = 1 - pelea;
-  if (d.paso < 1) for (let j = B.thighL; j < NB; j++) if (j !== B.footL && j !== B.footR) { const o = j * 4, k = 1 - (1 - d.paso) * suelto, g = q[o + 3] < 0 ? -1 : 1; q[o] *= k; q[o + 1] *= k; q[o + 2] *= k; q[o + 3] = q[o + 3] * k + (1 - k) * g; nrm(q, o); }
+  const falda = Math.max(suelto, 0.65); // al caer la falda tampoco deja abrir del todo
+  if (d.paso < 1) for (let j = B.thighL; j < NB; j++) if (j !== B.footL && j !== B.footR) { const o = j * 4, k = 1 - (1 - d.paso) * falda, g = q[o + 3] < 0 ? -1 : 1; q[o] *= k; q[o + 1] *= k; q[o + 2] *= k; q[o + 3] = q[o + 3] * k + (1 - k) * g; nrm(q, o); }
   if (suelto > 0.01) for (const lado of LADOS) { // los brazos, algo más abiertos que en la figura de la multitud
     eje(_a, 1, 0, 0, -lado.s * d.brazos * suelto); mul(_a, 0, q, lado.a * 4, q, lado.a * 4);
     eje(_a, 0, 0, 1, d.codo * suelto); mul(q, lado.f * 4, _a, 0, q, lado.f * 4);
+  }
+  const agarra = Math.max(suelto, 0.85); // al caer no suelta la correa
+  if (d.fija) for (let t = 0; t < 2; t++) {
+    const o = (B.armR + t) * 4, f = t * 4, sg = q[o] * d.fija[f] + q[o + 1] * d.fija[f + 1] + q[o + 2] * d.fija[f + 2] + q[o + 3] * d.fija[f + 3] < 0 ? -1 : 1;
+    for (let k = 0; k < 4; k++) q[o + k] = q[o + k] * (1 - agarra) + d.fija[f + k] * sg * agarra;
+    nrm(q, o);
   }
   // tronco, y la cabeza: tendido descansa hacia atrás; de pie mira casi al frente, con un vaivén corto
   mul(q, 0, q, 4, _c, 0); mul(_c, 0, q, 8, _c, 0);
@@ -92,6 +131,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   const echado = 1 - ss(0.1, 0.55, _v[1]);
   if (echado > 0) { eje(_a, 0, 0, 1, 0.34 * echado); mul(q, 12, _a, 0, q, 12); }
   const quieto = suelto * (1 - echado);
+  if (d.recto * E.quieta * quieto > 0.01) enderezar(d.recto * E.quieta * quieto, O);
   if (quieto > 0.01) {
     mul(_c, 0, q, 12, _b, 0); rot(_b, 0, 1, 0, 0, _v, 0);
     if (Math.hypot(_v[0], _v[2]) > 0.2) {
@@ -139,6 +179,17 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
       if (ac - ap < 0.25) break;
       eje(_a, -uz, 0, ux, lim((hp - hc) / (ac - ap), -0.3, 0.3) * cuanto); mul(_a, 0, E.q0, 0, E.q0, 0);
     }
+    if (d.recto && cuanto > 0) { // los brazos que quedarían bajo la vereda se abren desde el hombro
+      let suelo = Infinity; const n = Math.hypot(gx, 1, gz); _c[0] = -E.q0[0]; _c[1] = -E.q0[1]; _c[2] = -E.q0[2]; _c[3] = E.q0[3]; rot(_c, 0, -gx / n, 1 / n, -gz / n, _n, 0); // _n: hacia arriba, vista desde el cuerpo
+      for (const p of d.cuerpo) { enPiel(E, p.c); suelo = Math.min(suelo, _p[0] * _n[0] + _p[1] * _n[1] + _p[2] * _n[2]); }
+      for (const lado of LADOS) for (const mano of [false, true]) {
+        const { a, f } = lado; if (mano) enHueso(E, f, d.palma[0], d.palma[1], d.palma[2] * lado.s); else for (let k = 0; k < 3; k++) _p[k] = T[f * 3 + k];
+        const vx = _p[0] - T[a * 3], vy = _p[1] - T[a * 3 + 1], vz = _p[2] - T[a * 3 + 2], l = Math.hypot(vx, vy, vz), h = vx * _n[0] + vy * _n[1] + vz * _n[2], falta = suelo + MANO - (T[a * 3] * _n[0] + T[a * 3 + 1] * _n[1] + T[a * 3 + 2] * _n[2]);
+        if (h >= falta || l < 1e-3) continue;
+        const ex = vy * _n[2] - vz * _n[1], ey = vz * _n[0] - vx * _n[2], ez = vx * _n[1] - vy * _n[0], m = Math.hypot(ex, ey, ez); if (m < 1e-3) continue;
+        eje(_a, ex / m, ey / m, ez / m, Math.min(0.9, Math.asin(lim(falta / l, -1, 1)) - Math.asin(lim(h / l, -1, 1))) * cuanto); gira(E, a, f, _a, O);
+      }
+    }
     let min = Infinity; const ve = () => { rot(E.q0, 0, _p[0], _p[1], _p[2], _w, 0); min = Math.min(min, _w[1] - gx * _w[0] - gz * _w[2]); };
     for (const p of d.cuerpo) { enPiel(E, p.c); ve(); }
     for (const lado of LADOS) { enHueso(E, lado.f, d.palma[0], d.palma[1], d.palma[2] * lado.s); ve(); for (const v of d.suela) { enHueso(E, lado.pie, v[0], v[1], v[2] * lado.s); ve(); } }
@@ -146,7 +197,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   }
 }
 // un punto del cuerpo, visto desde un hueso o de la piel (con todos los suyos), en _p
-const _p = new Float64Array(3);
+const _p = new Float64Array(3), _n = new Float64Array(3);
 const enHueso = (E, j, x, y, z) => { rot(E.R, j * 4, x, y, z, _p, 0); for (let k = 0; k < 3; k++) _p[k] += E.T[j * 3 + k]; };
 const enPiel = (E, c) => { let x = 0, y = 0, z = 0; for (let i = 0; i < c.length; i += 5) { const j = c[i], w = c[i + 4]; rot(E.R, j * 4, c[i + 1], c[i + 2], c[i + 3], _v, 0); x += w * (E.T[j * 3] + _v[0]); y += w * (E.T[j * 3 + 1] + _v[1]); z += w * (E.T[j * 3 + 2] + _v[2]); } _p[0] = x; _p[1] = y; _p[2] = z; };
 const LADOS = [{ s: -1, a: B.armL, f: B.foreL, pie: B.footL }, { s: 1, a: B.armR, f: B.foreR, pie: B.footR }];

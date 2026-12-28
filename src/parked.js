@@ -12,13 +12,14 @@
 // Si te llevas un carro, su puesto queda vacío hasta que te alejas bastante; entonces vuelve a llenarse.
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
+import { groundY, pisoListo } from './suelo.js';
 import { CAR_TYPES } from './actors.js';
 import { parkedTypes, parkedBodyGeo } from './carmodels.js';
 import { matCar } from './carpaint.js';
 import { Builder, PRIM, M } from './geom.js';
 import './propcars.js'; // registra los tipos de circo, chocones, motos, mixers y volquetas
 import './trailer.js'; // registra los tráileres parqueados (rig_p*)
-import './metrobus.js'; // registra los articulados parqueados (metro_p*)
+import './busurbano.js'; // registra el bus urbano y el articulado de la Metrovía
 
 // ---------- los puestos, anotados por el decorado ----------
 const CELL = 48;
@@ -31,10 +32,10 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 // cuartel, las camionetas militares de las cárceles y los camiones con cajón de los mercados y las bodegas
 // (y, en los que tienen remolque o cuerpo trasero, cuánto se corre el centro hacia atrás desde el punto anotado)
 const SIZE = {
-  car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], blanca: [2.72, 1.0], camion: [4.8, 1.3], bus: [6.0, 1.3],
+  car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], blanca: [2.72, 1.0], camion: [4.8, 1.3], bus: [6.55, 1.3],
   // los tráileres del puerto (el punto es el cabezal; el contenedor va detrás), el articulado de la Metrovía
   rig_box: [8.0, 1.3, -4.8], rig_flat: [8.0, 1.3, -4.8], rig_van: [8.5, 1.3, -5.3], rig_box20: [4.95, 1.3, -1.75],
-  metro_p: [9.75, 1.3, -3.95],
+  metro: [7.3, 1.33, -3.11],
   // el circo, los carros chocones, las motos de los cangrejales, los mixers de Holcim y las volquetas de las canteras
   circo_semi: [6.5, 1.3], circo_casa: [4.0, 1.25], chocon: [1.15, 0.8], moto: [1.0, 0.4], mixer: [6.2, 1.25], volqueta: [3.9, 1.6],
 };
@@ -115,7 +116,6 @@ export const slotsAround = (x, z, r) => slotsNear(x, z, r, [], true);
 
 const AVAIL = 0, REAL = 1, GONE = 2;
 const POL = ['pol_sportage', 'pol_cerato', 'pol_tasman', 'pol_z9'];
-const BUS = [0, 1, 2, 3, 4].map((i) => 'bus_p' + i); // actors.js: el bus, cada uno con su color fijo
 const CAMION = [0, 1, 2, 3, 4, 5].map((i) => 'camion_p' + i); // trailer.js: el camión con cajón, cada uno con su pinta fija
 const GROUPS = new Map();
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -194,7 +194,7 @@ export class Parked {
     if (!s.type) return pick(this.types);
     if (s.type === 'pol') return pick(POL);
     if (s.type === 'camion') return pick(CAMION) in CAR_TYPES ? pick(CAMION) : 'camion';
-    if (s.type === 'bus') return pick(BUS);
+    if (s.type === 'bus') return 'bus_urbano'; // busurbano.js
     // las demás clases: los tipos de vehículo que dicen pertenecer a ella (group), cada puesto con el suyo
     let g = GROUPS.get(s.type);
     if (!g || !g.length) GROUPS.set(s.type, (g = Object.keys(CAR_TYPES).filter((k) => CAR_TYPES[k].group === s.type)));
@@ -206,7 +206,12 @@ export class Parked {
     for (const s of slotsNear(x, z, r, [], true)) if (s.type && s.type.startsWith(pre)) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; best = s; } }
     return best && { x: best.x, z: best.z, a: best.a, st: best.st, live: best.live, owned: best.owned, blk: best.blk, type: this.typeOf(best) };
   }
-  ground(s) { if (s.y === null) s.y = heightAt(s.x, s.z); return s.y; }
+  // sobre la calle dibujada, apenas se sabe dónde está (suelo.js); mientras tanto, el terreno
+  ground(s) {
+    if (s.y === null) s.y = heightAt(s.x, s.z);
+    if (!s.piso && pisoListo(s.x, s.z)) { const h = s.y; s.y = Math.max(h, groundY(s.x, s.z)); s.piso = true; s.sube = s.y - h; }
+    return s.y;
+  }
   // ¿el puesto quedó dentro de un edificio o en el agua? (se revisa una vez, cuando ya está cargado ese pedazo)
   solid(s) {
     if (s.blk === undefined) {
@@ -222,6 +227,7 @@ export class Parked {
   spawn(s) {
     const tr = this.traffic;
     const tp = this.typeOf(s);
+    if (CAR_TYPES[tp].espera && CAR_TYPES[tp].espera()) return false; // el modelo del bus todavía se está bajando
     // no encima de otro carro (el tuyo, uno que dejaste ahí, uno del tráfico)
     if (s.d < 2.5 || this.solid(s)) return false; // el jugador está parado justo ahí, o el puesto quedó dentro de un edificio
     for (const v of tr.vehicles) if (!v.parkSlot && Math.abs(v.pos.x - s.x) < 4 && Math.abs(v.pos.z - s.z) < 4 && Math.hypot(v.pos.x - s.x, v.pos.z - s.z) < 2.6) return false;
@@ -325,10 +331,10 @@ export class Parked {
         // la carrocería de cada combinación se arma la primera vez (una o dos por vuelta, para no trabar el cuadro);
         // los camiones traen su propia malla liviana (parkGeo); un tipo sin carrocería se queda en caja
         if (pool === undefined && built < 2) {
-          built++;
           const gm = t.parkGeo ? t.parkGeo() : t.model ? [parkedBodyGeo(tp), matCar] : null;
+          if (gm || !t.lejos) built++;
           pool = gm ? new Pool(this.scene, gm[0], gm[1], !this.lowSpec) : null;
-          this.models.set(tp, pool);
+          if (pool || !t.lejos) this.models.set(tp, pool); // los buses bajan su modelo: mientras tanto, la caja
         }
       }
       // los de remolque o cuerpo trasero: la sombra y la caja cubren todo el largo (pl), corridas hacia atrás (po)
@@ -336,12 +342,12 @@ export class Parked {
       if (pool) {
         _m.compose(_p.set(s.x, y, s.z), _q, _s.set(1, 1, 1));
         pool.push(_m);
-        _m.compose(_p.set(sx, y + 0.16, sz), _q, _s.set(PL * 1.04, 1, t.W * 1.08));
+        _m.compose(_p.set(sx, y + Math.max(0.03, 0.16 - (s.sube || 0) * 1.35), sz), _q, _s.set(PL * 1.04, 1, t.W * 1.08));
         this.shadows.push(_m);
         mid++; st.mid++;
       } else {
         _m.compose(_p.set(sx, y, sz), _q, _s.set(PL / 4.3, Math.min(t.big ? 2.4 : 1.15, t.H / 1.45), t.W / 1.8));
-        (BUS.includes(tp) ? this.busBoxes : this.boxes).push(_m, _c.set(t.paint));
+        (t.lejos ? this.busBoxes : this.boxes).push(_m, _c.set(t.lejos || t.paint));
         st.box++;
       }
     }

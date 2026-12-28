@@ -19,7 +19,15 @@ const check = (size, name, ok, extra = '') => {
 // con WebGL por software una captura puede tardar mucho mientras el juego corre: se espera más y, si
 // aun así no sale, se anota y la prueba sigue
 const shot = async (page, path) => { try { await page.screenshot({ path, timeout: 90000 }); } catch (e) { console.log('sin captura', path, String(e).split('\n')[0]); } };
-const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
+const waitFor = async (page, fn, ms = 120000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
+
+// Aquí el juego se dibuja a 1-3 cuadros por segundo y cada cuadro avanza como mucho 0,05 s: un segundo del juego puede ser
+// diez del reloj. Lo que en el juego dura un tiempo (subirse, protestar, que la cámara se aleje) se espera en segundos del juego.
+const juego = async (page, seg) => {
+  await page.evaluate(() => { if (window.__seg !== undefined) return; window.__seg = 0; let a = performance.now(); const f = (t) => { window.__seg += Math.min(0.05, Math.max(0, (t - a) / 1000)); a = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const t0 = await page.evaluate(() => window.__seg);
+  return waitFor(page, (t) => window.__seg >= t, seg * 60000, t0 + seg);
+};
 
 // pone al jugador a pie junto a un carro de la IA (no bus) y devuelve si lo encontró
 const nextToAiCar = (page) => page.evaluate(() => {
@@ -76,17 +84,33 @@ async function play(size, viewport, phone) {
   check(size, 'hay un carro del tráfico cerca para tomar', found);
   if (found) {
     await page.waitForTimeout(600);
+    await juego(page, 0.05);
+    const seg0 = await page.evaluate(() => window.__seg);
     if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-    const took = await waitFor(page, () => window.__gye.player.vehicle === window.__testCar, 8000);
+    const took = await waitFor(page, () => window.__gye.player.vehicle === window.__testCar, 360000);
+    const tardo = (await page.evaluate(() => window.__seg)) - seg0; // lo que tardó en el juego, no en el reloj
     const s = await snapState(page);
-    check(size, 'al tomar el carro el conductor se baja', took && s.victims.length === 1, s.victims.join(','));
-    await waitFor(page, () => window.__gye.carjack.list.some((q) => q.st !== 'exit'), 15000);
+    check(size, 'al tomar el carro el conductor se baja', took && tardo < 8 && s.victims.length === 1, `${s.victims.join(',')} · ${tardo.toFixed(1)} s del juego`);
+    await waitFor(page, () => window.__gye.carjack.list.some((q) => q.st !== 'exit'), 60000);
     await shot(page, `${out}/${size}-conductor.png`);
     const s2 = await snapState(page);
     check(size, 'el conductor protesta, huye o va a la policía', s2.victims.length === 1 && !/exit/.test(s2.victims[0]), s2.victims.join(','));
   }
 
   // ---- manejo: acelerar (cámara se aleja y abre el ángulo) ----
+  // El carro que toca y la calle en que está cambian en cada corrida (a veces de frente a una pared, o con la policía encima):
+  // se acelera siempre en la misma avenida recta y después se vuelve a la calle de barrio.
+  const aqui = phone ? null : await page.evaluate(() => {
+    const g = window.__gye, p = g.player, v = p.vehicle;
+    if (!v) return null;
+    const a = { x: v.pos.x, z: v.pos.z, h: v.heading };
+    window.__lleva = (x, z, h) => { g.police.forgive(); v.vel.x = v.vel.z = 0; v.pos.x = x; v.pos.z = z; v.heading = h; p.pos.x = x; p.pos.z = z; v.sync(); };
+    window.__lista = () => { const C = g.world.C, c = g.world.chunks.get(`${Math.floor(v.pos.x / C)}_${Math.floor(v.pos.z / C)}`); return !!(c && c.state === 'built' && c.group); };
+    window.__lleva(53, -565, Math.atan2(115, -29));
+    return a;
+  });
+  if (aqui) await waitFor(page, () => window.__lista(), 60000);
+  if (!phone) await juego(page, 2.5); // que la cámara termine de subir desde la altura de ir a pie
   const rest = await snapState(page);
   if (!phone) {
     // con más tráfico, se despeja el camino para medir la cámara a buena velocidad
@@ -95,8 +119,8 @@ async function play(size, viewport, phone) {
       for (const o of tr.vehicles.slice()) if (o !== p.vehicle && o.driver === 'ai' && !o.metro && !o.route && !o.police && Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z) < 150) tr.removeVehicle(o);
     });
     await page.keyboard.down('KeyW');
-    const fast = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 16, 45000);
-    await page.waitForTimeout(1200);
+    const fast = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.absSpeed > 16, 180000);
+    await juego(page, 1.5);
     const run = await snapState(page);
     await shot(page, `${out}/${size}-rapido.png`);
     check(size, 'la cámara se aleja y abre el ángulo con la velocidad', fast && run.fov > rest.fov + 1.5 && run.camY > rest.camY + 5,
@@ -104,11 +128,12 @@ async function play(size, viewport, phone) {
     // curva con freno de mano: derrapa
     await page.evaluate(() => { window.__slid = false; const f = () => { const v = window.__gye.player.vehicle; if (v && v.sliding) window.__slid = true; if (!window.__slidStop) requestAnimationFrame(f); }; f(); });
     await page.keyboard.down('KeyD'); await page.keyboard.down('Space');
-    const slid = await waitFor(page, () => window.__slid, 20000);
+    const slid = await waitFor(page, () => window.__slid, 120000);
     await shot(page, `${out}/${size}-derrape.png`);
     await page.keyboard.up('Space'); await page.keyboard.up('KeyD'); await page.keyboard.up('KeyW');
     await page.evaluate(() => { window.__slidStop = true; });
     check(size, 'freno de mano en curva hace derrapar', slid);
+    if (aqui) { await page.evaluate((a) => window.__lleva(a.x, a.z, a.h), aqui); await waitFor(page, () => window.__lista(), 60000); await juego(page, 1.5); }
   }
 
   // ---- daño: tres golpes fuertes en la trompa ----
@@ -118,11 +143,12 @@ async function play(size, viewport, phone) {
     for (const [imp, side] of [[22, 0.6], [23, -0.6], [22, 0], [23, 0.3], [22, -0.3], [22, 0]]) {
       await page.evaluate(([imp, side]) => {
         const v = window.__gye.player.vehicle, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+        v.vel.x = v.vel.z = 0; // andando, hasta el cuadro siguiente avanza casi un metro y el golpe ya no caía en la trompa
         v.bump(imp, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
       }, [imp, side]);
-      await waitFor(page, () => !window.__gye.player.vehicle || !window.__gye.player.vehicle.hit, 15000);
+      await waitFor(page, () => !window.__gye.player.vehicle || !window.__gye.player.vehicle.hit, 120000);
     }
-    const dmg = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.damage > 0.6, 20000);
+    const dmg = await waitFor(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.damage > 0.6, 120000);
     await page.waitForTimeout(2500);
     // acercar la cámara para que se vean las abolladuras y el humo
     if (!phone) { await page.keyboard.press('KeyC'); await page.keyboard.press('KeyC'); await page.waitForTimeout(2500); }
@@ -134,6 +160,15 @@ async function play(size, viewport, phone) {
     if (!phone) { await page.keyboard.press('KeyC'); }
   }
   // ---- el recolector de basura: recorre la calle de barrio, para a recoger con la baliza y sigue ----
+  // si todos los carros que hay van por avenidas, se piden más hasta que uno salga en una calle de barrio
+  await page.evaluate(() => {
+    const g = window.__gye, tr = g.traffic, p = g.player;
+    const sirve = (v) => v.driver === 'ai' && v.ai && !v.metro && !v.route && !v.t.big && !v.t.trailer && !v.ai.edge.major && Math.abs(v.lift || 0) <= 0.5;
+    for (let i = 0; i < 400 && !tr.vehicles.some(sirve); i++) {
+      const n = tr.vehicles.length; tr.spawnCar(p.pos.x, p.pos.z);
+      for (const v of tr.vehicles.slice(n)) if (!sirve(v)) tr.removeVehicle(v);
+    }
+  });
   const truck = await page.evaluate(() => {
     const g = window.__gye, tr = g.traffic, p = g.player;
     let c = null, bd = 1e9;
@@ -178,7 +213,7 @@ async function play(size, viewport, phone) {
     let picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 25000);
     if (!picking) {
       await page.evaluate(() => { const T = window.__truck; if (T.ai) { T.ai.pick = 5; T.ai.gNext = 99; } });
-      picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 30000);
+      picking = await waitFor(page, () => window.__tk.picked && window.__truck.absSpeed < 0.6, 120000);
     }
     if (picking) await page.waitForTimeout(1500);
     await shot(page, `${out}/${size}-recolector.png`);
@@ -186,7 +221,7 @@ async function play(size, viewport, phone) {
     check(size, 'el recolector se para a recoger con la baliza encendida', picking && lit > 0, `baliza encendida en ${lit} cuadros`);
     // la parada dura de 5 a 9 s del juego, que aquí corre más lento que el reloj: se acorta para la prueba
     await page.evaluate(() => { const T = window.__truck; if (T.ai && T.ai.pick > 0.4) T.ai.pick = 0.4; });
-    const goes = await waitFor(page, () => window.__gye.traffic.vehicles.includes(window.__truck) && window.__tk.after > 6, 50000);
+    const goes = await waitFor(page, () => window.__gye.traffic.vehicles.includes(window.__truck) && window.__tk.after > 6, 240000); // 50 s del reloj eran a veces solo 4 o 5 del juego: un semáforo ya no alcanzaba
     const st = await page.evaluate(() => { window.__tkStop = true; const T = window.__truck; return { d: Math.hypot(T.pos.x - window.__truck0.x, T.pos.z - window.__truck0.z), after: window.__tk.after, alive: window.__gye.traffic.vehicles.includes(T) }; });
     check(size, 'el recolector sigue su recorrido después de recoger', goes, `recorrió ${st.d.toFixed(0)} m, ${st.after.toFixed(0)} m después de la parada${st.alive ? '' : ' (ya no está)'}`);
   }
@@ -215,10 +250,10 @@ async function play(size, viewport, phone) {
   });
   check(size, 'un carro hecho pedazos queda sin motor y se incendia', !!burnOk && burnOk.dead);
   if (burnOk) {
-    await waitFor(page, () => window.__burn.fire.t > 15.5, 30000);
+    await waitFor(page, () => window.__burn.fire.t > 15.5, 120000);
     await shot(page, `${out}/${size}-incendio.png`);
     await page.evaluate(() => { const f = window.__burn.fire; f.boomAt = Math.min(f.boomAt, f.t + 1.5); });
-    const boomed = await waitFor(page, () => window.__burn.fire.boomed, 40000);
+    const boomed = await waitFor(page, () => window.__burn.fire.boomed, 120000);
     await page.waitForTimeout(700);
     await shot(page, `${out}/${size}-explosion.png`);
     const st = await page.evaluate(() => ({ booms: window.__booms, burnt: !!window.__burn.burnt }));
@@ -237,7 +272,7 @@ async function play(size, viewport, phone) {
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading), side = v.t.W * 0.38;
       v.bump(12, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
     });
-    const one = await waitFor(page, () => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b && (b.f[0] !== b.f[1]); }, 10000);
+    const one = await waitFor(page, () => { const b = window.__gye.player.vehicle.mesh.userData.body.userData.broken; return b && (b.f[0] !== b.f[1]); }, 120000);
     await page.waitForTimeout(1500);
     const lb = await page.evaluate(() => {
       const v = window.__gye.player.vehicle, bm = v.mesh.userData.beam, body = v.mesh.userData.body;
@@ -255,7 +290,7 @@ async function play(size, viewport, phone) {
     });
     await shot(page, `${out}/${size}-noche-un-faro.png`);
     check(size, 'de noche, con un faro roto la luz sigue pegada al frente del carro', one && lb.vis && !lb.out && Math.abs(lb.z) <= lb.W / 2 && lb.x <= 0 && lb.x > -0.7 && lb.stick < 0.12,
-      `luz ${lb.vis ? 'prendida' : 'apagada'} · corrida ${lb.z.toFixed(2)} m · ancho ${lb.W.toFixed(2)} m · faro sale ${lb.stick.toFixed(2)} m de la carrocería`);
+      `luz ${lb.vis ? 'prendida' : 'apagada'} · corrida ${lb.z.toFixed(2)} m · atrás ${(-lb.x).toFixed(2)} m · un solo faro roto: ${one} · ancho ${lb.W.toFixed(2)} m · faro sale ${lb.stick.toFixed(2)} m de la carrocería`);
   }
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();

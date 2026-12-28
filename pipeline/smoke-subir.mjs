@@ -12,7 +12,7 @@ globalThis.addEventListener ??= () => {};
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
 const { Vehicle, CAR_TYPES } = await import('../src/actors.js');
-await import('../src/carmodels.js'); await import('../src/propcars.js'); await import('../src/trailer.js'); await import('../src/garbage.js'); await import('../src/metrobus.js');
+await import('../src/carmodels.js'); await import('../src/propcars.js'); await import('../src/trailer.js'); await import('../src/garbage.js'); await import('../src/busurbano.js'); await import('../src/mototaxi.js');
 const { Player } = await import('../src/player.js');
 const { setGenteK } = await import('../src/gente.js');
 const { doorAngle } = await import('../src/puerta.js');
@@ -77,7 +77,7 @@ function getOff(v) {
   return r;
 }
 
-const TYPES = ['propio', 'm_kia_picanto', 'm_toyota_hilux', 'm_ceibo_chongon', 'taxi', 'bus', 'camion', 'basura', 'metro', ...['moto_', 'chocon_', 'volqueta_', 'mixer_', 'circo_semi_', 'bus_p'].map((p) => Object.keys(CAR_TYPES).find((k) => k.startsWith(p))).filter(Boolean)];
+const TYPES = ['propio', 'm_kia_picanto', 'm_toyota_hilux', 'm_ceibo_chongon', 'taxi', 'bus_urbano', 'camion', 'basura', 'metro', 'mototaxi', ...['moto_', 'chocon_', 'volqueta_', 'mixer_', 'circo_semi_'].map((p) => Object.keys(CAR_TYPES).find((k) => k.startsWith(p))).filter(Boolean)];
 for (const k of [1, 0.64]) {
   globalThis.__k = k; setGenteK(k);
   console.log(k === 1 ? '— vista de arriba' : '— vista baja');

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Vehicle, randomCarType, matActor } from './actors.js';
 import { graph, randomEdgeAround, edgesNear } from './graph.js';
 import { heightAt } from './terrain.js';
-import { groundY, pisoGente, tickSueloGente } from './suelo.js';
+import { groundY, pisoGente, pisoListo, tickSueloGente } from './suelo.js';
 import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk, kindWeights } from './crowd.js';
 import { adminPrefs } from './adminprefs.js';
@@ -14,7 +14,10 @@ import { CityLife } from './citylife.js';
 import { Perros, nuevoPerro } from './perros.js';
 import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
-import { updateBuses } from './busurbano.js';
+import { updateBuses, hayBus } from './busurbano.js';
+import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
+import { tierOf, RE_ALTO } from './zones.js';
+import { updateRecolectores } from './recolector.js';
 import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
@@ -60,7 +63,10 @@ export class Traffic {
     this.multitudes = [this.crowd]; // a quiénes les toca un cuerpo 3D; main.js agrega a los vendedores (barrio.js)
     this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
-    this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js)
+    this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js), y el recolector (recolector.js)
+    this.busMax = opts.lowSpec ? 3 : 8; // y cuántos buses enteros a la vez (en los terminales hay muchos juntos)
+    hayBus('calle'); // se va bajando desde el comienzo: es el bus de todas las avenidas
+    this.maxMototaxis = opts.lowSpec ? 2 : 3;
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
     // los perros que sacan a pasear en las urbanizaciones de La Aurora
@@ -93,7 +99,7 @@ export class Traffic {
       const d = Math.hypot(v.pos.x - x, v.pos.z - z);
       if (d < bd) { bd = d; best = v; }
     }
-    return best ? { d: bd, sp: best.absSpeed, x: best.pos.x, z: best.pos.z, snd: best.t.snd || null, big: best.type === 'bus' || best.metro || !!best.t.trailer || !!best.t.big } : null;
+    return best ? { d: bd, sp: best.absSpeed, x: best.pos.x, z: best.pos.z, snd: best.t.snd || null, big: !!best.metro || !!best.t.trailer || !!best.t.big } : null;
   }
 
   // lo que hay alrededor para el sonido de la calle (ambiente.js): cuántos carros andan cerca, cuánta gente,
@@ -109,7 +115,7 @@ export class Traffic {
       const ai = v.ai;
       if (!ai || !(ai.stuck > 1.5) || v.police) continue;
       if (d < 90) jam++;
-      if (d < hd && ai.blk && (ai.blk === player || (pv && ai.blk === pv))) { hd = d; honk = { d, x: v.pos.x, z: v.pos.z, big: v.type === 'bus' || !!v.metro || !!v.t.trailer || !!v.t.big }; }
+      if (d < hd && ai.blk && (ai.blk === player || (pv && ai.blk === pv))) { hd = d; honk = { d, x: v.pos.x, z: v.pos.z, big: !!v.metro || !!v.t.trailer || !!v.t.big }; }
     }
     let peds = 0, dog = null, dd = 45;
     for (const p of this.peds) {
@@ -135,7 +141,7 @@ export class Traffic {
     if (!e) return;
     const forward = e.oneway || Math.random() < 0.5;
     let from = forward ? e.a : e.b, to = forward ? e.b : e.a;
-    // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus: el de siempre o el urbano nuevo
+    // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando el bus urbano
     // los tráileres y camiones con cajón van por sus rutas, de La Aurora y la vía a Daule por la Perimetral a los
     // puertos y de vuelta (carga.js); con datos viejos, sin esas rutas, aparecen como antes en la 25 de Julio y la Perimetral
     let type = null, plan = null;
@@ -147,10 +153,12 @@ export class Traffic {
       const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
       if (Math.random() < tr) type = Math.random() < 0.7 ? 'trailer40' : 'trailer20';
     }
-    if (!type && e.major) { const r = Math.random(); type = r < 0.06 ? 'bus' : r < 0.12 ? 'bus_urbano' : null; }
+    if (!type && e.major && Math.random() < 0.12 && hayBus('calle')) type = 'bus_urbano';
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
+    // y en los barrios populares, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
+    if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -165,6 +173,18 @@ export class Traffic {
     if (plan) v.cargo = { g: plan.g };
     this.pickNext(v);
     this.addVehicle(v);
+  }
+
+  // ¿una calle de barrio popular por donde andan mototaxis? (se averigua una vez por calle)
+  popular(e) {
+    if (e.moto === undefined) {
+      if (!this.world.sectors) return false;
+      const x = (e.a.x + e.b.x) / 2, z = (e.a.z + e.b.z) / 2, s = this.world.sectors.at(x, z);
+      const n = (typeof s === 'string' ? s : s && s.name) || '';
+      // la zona manda sobre el nombre: Isla Sol o Isla Mocolí, en Samborondón, no son la Isla Trinitaria
+      e.moto = calleDeMototaxi(e, RE_ALTO.test(n) || tierOf('', x, z) !== 'mixto' ? 'alto' : tierOf(n, x, z));
+    }
+    return e.moto;
   }
 
   pickNext(v) {
@@ -182,6 +202,8 @@ export class Traffic {
         let wt = (d < 0.5 ? 4 : d < 1.9 ? 1.2 : 0.1) * (e.major ? 1.5 : 1) * (e.t === 'service' ? 0.2 : 1);
         // los tráileres y camiones grandes no se meten a las calles de barrio
         if (v.t.cargo && /residential|living_street|service|unclassified/.test(e.t)) wt *= 0.05;
+        // la mototaxi no sale de su barrio ni se mete a las avenidas
+        if (v.t.group === 'mototaxi' && !this.popular(e)) wt *= e.major ? 0.02 : 0.15;
         // los buses de la Metrovía siguen derecho por las avenidas troncales, hacia la próxima estación
         if (v.metro) wt *= (d < 0.5 ? 3 : 0.4) * (e.major ? 2 : 0.15) * this.life.edgeWeight(ai.to, Math.atan2(other.z - ai.to.z, other.x - ai.to.x));
         // la camioneta que escapa (missions.js) prefiere las calles que la alejan de quien la sigue
@@ -241,6 +263,7 @@ export class Traffic {
       dx = ai.wp.x - v.pos.x; dz = ai.wp.z - v.pos.z; dist = Math.hypot(dx, dz);
     }
     let target = v.metro ? (ai.edge.major ? 11 : 7) : ai.edge.major ? 12.5 : ai.edge.t === 'service' ? 5 : 9.5;
+    if (v.t.group === 'mototaxi') target = Math.min(target, 7.5);
     if (v.rush) target *= v.rush; // apurado: la camioneta que escapa (missions.js)
     if (dist < 16 && ai.turn > 0.6) target = Math.min(target, (v.metro ? 3.5 : 5) + (dist / 16) * 4);
     // el recolector va despacio y se para a recoger
@@ -500,7 +523,9 @@ export class Traffic {
     if (this.timer <= 0) {
       this.timer = 0.35;
       updateCarLods(this.vehicles, px, pz);
-      updateBuses(this.vehicles, px, pz, this.busCerca);
+      updateBuses(this.vehicles, px, pz, this.busCerca, this.busMax);
+      updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear);
+      updateRecolectores(this.vehicles, px, pz, this.busCerca);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
       this.p3d.reparte(this.multitudes, px, pz, this.camara);
@@ -537,6 +562,7 @@ export class Traffic {
       } else if (v.driver === null) {
         if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);
+        else if (v.apoyo && !v.apoyo.en && !v.el && pisoListo(v.pos.x, v.pos.z)) v.sync(); // ya se sabe qué calle hay debajo: se apoya en ella
       }
       // las puertas que se abren al subir o bajar, también en un carro quieto (que no pasa por sync)
       if (v.doorSwing && v.mesh) animDoors(v, v.mesh.userData.body);
