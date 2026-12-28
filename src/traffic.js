@@ -527,7 +527,7 @@ export class Traffic {
       updateBuses(this.vehicles, px, pz, this.busCerca);
       updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear);
       updateRecolectores(this.vehicles, px, pz, this.busCerca);
-      updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 2 : 5);
+      updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
       this.p3d.reparte(this.multitudes, px, pz, this.camara);

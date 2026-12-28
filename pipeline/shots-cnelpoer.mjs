@@ -161,6 +161,19 @@ const HELPERS = () => {
     const s = (v.mesh.userData.sombras || [])[0];
     return { nivel: H.level(v), esquinas: e, peor: Math.max(...e.map((n) => Math.abs(n))), antes: +(g.suelo.groundY(v.pos.x, v.pos.z, v.y) - v.y).toFixed(3), sombra: s ? +(v.mesh.position.y + s.position.y - g.suelo.groundY(v.pos.x, v.pos.z, v.mesh.position.y)).toFixed(3) : null };
   };
+  // lo mismo contra lo que se ve dibujado debajo (un parqueadero de un edificio no es calle): un rayo por llanta
+  H.pisa = (v) => {
+    v.mesh.updateMatrixWorld(true);
+    const ray = new g.THREE.Raycaster(), fx = Math.cos(v.heading), fz = Math.sin(v.heading), out = [];
+    const objs = g.scene.children.filter((o) => o !== v.mesh && !g.traffic.vehicles.some((q) => q.mesh === o));
+    for (const [a, b] of [[1.72, 0.8], [1.72, -0.8], [-1.45, 0.8], [-1.45, -0.8]]) {
+      const x = v.pos.x + fx * a - fz * b, z = v.pos.z + fz * a + fx * b;
+      ray.set(new g.THREE.Vector3(x, v.mesh.position.y + 0.9, z), new g.THREE.Vector3(0, -1, 0)); ray.far = 2; ray.camera = g.camera;
+      const h = ray.intersectObjects(objs, true).find((i) => i.object.visible && !(i.object.material && i.object.material.transparent));
+      out.push(h ? +(h.point.y - v.mesh.position.y).toFixed(3) : null);
+    }
+    return out;
+  };
   // como estaba antes, sobre el terreno: para comparar en la misma captura
   H.comoAntes = (v, f) => {
     const y = v.mesh.position.y, l = v.mesh.userData.sombras || [], ys = l.map((o) => o.position.y);
@@ -189,7 +202,8 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   await page.evaluate(HELPERS);
   const r = await page.evaluate(async (tipo) => {
     const g = window.__gye, H = window.__H, v = H.place(tipo);
-    const ok = await H.waitLevel(v, 0, 90000), b = v.mesh.userData.body, box = new g.THREE.Box3().setFromBufferAttribute(b.geometry.attributes.position);
+    const ok = await H.waitLevel(v, 0, 90000), b = v.mesh.userData.body, box = new g.THREE.Box3(), q = new g.THREE.Vector3(), a = b.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) if (q.fromBufferAttribute(a, i).y < 1.2) box.expandByPoint(q); // sin la escalera, que sobresale
     return { ok, tris: H.tris(v), wheels: (b.userData.wheels || []).length, doors: Object.keys(H.openFrac(v)), tex: b.material.map ? b.material.map.image.width : 0, L: +(box.max.x - box.min.x).toFixed(2), W: +(box.max.z - box.min.z).toFixed(2), H: +box.max.y.toFixed(2), t: [v.t.L, v.t.W, v.t.H], nombre: g.modelLabel(v) };
   }, ID);
   check(`${tag}: modelo, ruedas y puertas en su lugar y con su tamaño`, r.ok && r.tex > 0 && r.wheels === 4 && r.doors.length === 2 && Math.abs(r.L - r.t[0]) < 0.1, JSON.stringify(r));
@@ -240,15 +254,17 @@ for (const [size, hora] of [['pc', 10], ['tel', 10], ['pc', 20.5]]) {
     let l = [];
     for (let i = 0; i < 400; i++) { l = g.traffic.vehicles.filter((v) => v.type === ID && v.parkSlot && Math.hypot(v.pos.x - x, v.pos.z - z) < 60); if (l.length && H.level(l.sort((a, b) => Math.hypot(a.pos.x - x, a.pos.z - z) - Math.hypot(b.pos.x - x, b.pos.z - z))[0]) === 0) break; await H.sleep(200); }
     o.reales = l.length; if (!l.length) return o;
-    const v = window.__car = l[0]; o.nivel = H.level(v); o.hunde = H.hunde(v);
+    const v = window.__car = l[0]; o.nivel = H.level(v); o.hunde = H.hunde(v); o.pisa = H.pisa(v);
+    { const w = g.traffic.vehicles.find((q) => q.t.group === 'blanca' && q.parkSlot && Math.hypot(q.pos.x - v.pos.x, q.pos.z - v.pos.z) < 30); if (w) { o.vecina = H.hunde(w); o.vecinaPisa = H.pisa(w); } }
+    o.llantas = H.sheet(v, [[1.9, -3.4, 0.55, 0.3, 26, 1.45], [-1.8, -3.4, 0.55, 0.3, 26, -1.4], [-5.2, 1.6, 0.6, 0.3, 30, -1.4]], 3, 900, 560, false);
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
     o.foto = H.sheet(v, V, 1, 1280, 800, false);
     const cam = new g.camera.constructor(50, 1.6, 0.5, 3000), y0 = v.y, shot = (u, w, h, lu, lv, lh) => { const [a, b] = f.F(u, w), [c, d] = f.F(lu, lv); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); cam.position.set(a, y0 + h, b); cam.lookAt(c, y0 + lh, d); g.renderer.render(g.scene, cam); return g.renderer.domElement.toDataURL('image/jpeg', 0.9); };
     o.costado = shot(-44, 24, 4.5, -31, -2, 1.2); o.alto = shot(-62, 40, 34, -18, 0, 2);
     return o;
   }, [ID, [[5.6, -4.6, 2.2, 1.0, 46], [-6.4, -4.2, 2.6, 1.0, 46]]]);
-  for (const k of ['foto', 'costado', 'alto']) if (r[k]) { save(`${tag}-${k}.jpg`, r[k]); delete r[k]; }
-  check(`${tag}: hay camionetas parqueadas junto al edificio, completas y pisando la calle`, r.reales > 0 && r.nivel === 0 && r.hunde.peor < 0.05, JSON.stringify(r));
+  for (const k of ['foto', 'costado', 'alto', 'llantas']) if (r[k]) { save(`${tag}-${k}.jpg`, r[k]); delete r[k]; }
+  check(`${tag}: hay camionetas parqueadas junto al edificio, completas y pisando la calle`, r.reales > 0 && r.nivel === 0 && (r.hunde.peor < 0.05 || (r.pisa.filter((q) => q !== null).length >= 3 && r.pisa.every((q) => q === null || Math.abs(q) < 0.06))), JSON.stringify(r));
   await page.waitForTimeout(1500);
   await shot(page, `${tag}-juego.png`);
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
