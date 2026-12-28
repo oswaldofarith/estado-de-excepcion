@@ -1,0 +1,66 @@
+name: Radio en Admin (prueba)
+
+# Prueba de Admin → Radio (frases, diálogos y canciones subidas) en Node y en Chromium sin pantalla, y de que la radio
+# y el panel de siempre siguen igual. Las partes van a la vez. Las capturas quedan en la rama «capturas-radio-admin».
+on:
+  workflow_dispatch:
+  push:
+    branches: [radio-admin]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radio-admin-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { parte: pc, cmd: 'node pipeline/shots-radio-admin.mjs capturas pc' }
+          - { parte: tel, cmd: 'node pipeline/shots-radio-admin.mjs capturas tel' }
+          - { parte: radio, cmd: 'node pipeline/shots-radio.mjs capturas' }
+          - { parte: admin, cmd: 'node pipeline/shots-admin.mjs capturas' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pruebas en Node
+        run: node pipeline/smoke-radio.mjs && node pipeline/smoke-radio-admin.mjs && node pipeline/smoke-sonido.mjs
+      - run: npm run build
+      - name: Chromium y ffmpeg (para fabricar el audio de prueba)
+        run: |
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - name: En el navegador
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          ${{ matrix.cmd }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'c-${{ matrix.parte }}', path: capturas, if-no-files-found: ignore }
+  capturas:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas }
+      - name: Guardar capturas en la rama capturas-radio-admin
+        run: |
+          cd capturas
+          git init -q -b capturas-radio-admin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-radio-admin

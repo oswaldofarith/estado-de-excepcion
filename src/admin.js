@@ -5,6 +5,7 @@
 // A la gente se le pone cuánta camina en cada sector y cuánto sale cada tipo de persona en cada uno; en la pestaña
 // Lugares se cambia la descripción que se abre al tocar el aviso de cada lugar. El juego lo respeta.
 // Se guarda en este navegador y se puede copiar para que valga para todos (adminprefs.js, public/admin.json).
+// La pestaña Radio (frases, diálogos y canciones de las emisoras) no usa el visor: es de adminradio.js.
 //
 // No está en ningún menú: se abre con ?admin (o #admin) en la dirección, con cinco toques seguidos en la portada o
 // escribiendo «admin» en la pantalla de inicio (main.js). Mientras está abierto el juego queda en pausa. El visor
@@ -18,6 +19,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { adminPrefs } from './adminprefs.js';
+import { RadioPanel } from './adminradio.js';
+import { radioPrefs } from './radioprefs.js';
+import { STATIONS } from './radio.js';
 import { MODELS, DETAILED, TAXI, PAINT_LIST, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
@@ -103,7 +107,7 @@ const ordenSeccion = (it) => { const k = SECCIONES.flatMap((s) => s[4]).indexOf(
 // los personajes de la historia que no tienen modelo propio: salen con el muñeco sencillo de la misión (missions.js)
 const CON_MODELO = new Set(['tu', 'jj', ...Object.keys(CAFIVAS3D)]);
 const DE_HISTORIA = Object.entries(CHARACTERS).filter(([id, c]) => c.npc && !CON_MODELO.has(id));
-const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares']];
+const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares'], ['rad', '📻', 'Radio']];
 
 // las poses de los personajes (poses.js) en el visor
 const conPoses = (it) => !!(it.kind || it.hero || it.cafiva || it.jj || it.pelado || it.p3d);
@@ -111,7 +115,8 @@ const anda = (V, camina, corre = 4.4) => (V.pose === 'corre' ? corre : V.walk ? 
 const ponPose = (h, V) => { h.gesto = V.pose; h.trote = V.pose === 'corre' ? 4.4 : 0; };
 
 export class Admin {
-  constructor({ world, getLandmarks, isTouch = false, onOpen, onClose } = {}) {
+  constructor({ world, getLandmarks, isTouch = false, clock, onOpen, onClose } = {}) {
+    this.clock = clock;
     this.world = world; this.getLandmarks = getLandmarks; this.isTouch = isTouch;
     this.onOpen = onOpen; this.onClose = onClose;
     this.isOpen = false;
@@ -251,8 +256,9 @@ export class Admin {
     this.$ = null; // lienzo nuevo cada vez: el del visor anterior se soltó al cerrar
     this.paint();
     this.startViewer();
+    this.paintRadio();
     for (const [t] of TABS) if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
-    this.show(this.sel[this.tab]);
+    if (this.tab !== 'rad') this.show(this.sel[this.tab]);
     if (this.onOpen) this.onOpen();
   }
   close() {
@@ -260,6 +266,7 @@ export class Admin {
     this.isOpen = false;
     this.el.classList.add('hidden');
     this.stopViewer();
+    if (this.radio) { this.radio.close(); this.radio = null; }
     if (this.onClose) this.onClose();
   }
 
@@ -277,6 +284,7 @@ export class Admin {
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     // en los controles de colores y frecuencia, las flechas y el Espacio son de esos controles
     if (e.target && e.target.closest && e.target.closest('.adm-edit')) return;
+    if (this.tab === 'rad' && !/^Digit/.test(e.code)) return;
     const list = this.visible();
     const i = list.indexOf(this.sel[this.tab]);
     if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
@@ -286,17 +294,27 @@ export class Admin {
     } else if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       if (this.sel[this.tab]) this.toggle(this.sel[this.tab]);
-    } else if (/^Digit[1-4]$/.test(e.code)) { e.preventDefault(); this.setTab(TABS[+e.code[5] - 1][0]); }
+    } else if (/^Digit[1-5]$/.test(e.code)) { e.preventDefault(); this.setTab(TABS[+e.code[5] - 1][0]); }
     else if (e.code === 'KeyR') { e.preventDefault(); if (this.controls) this.controls.autoRotate = !this.controls.autoRotate; this.paintTools(); }
   }
 
   setTab(t) {
     if (t === this.tab) return;
     this.tab = t; this.msg = '';
+    this.paintRadio();
+    if (t === 'rad') { this.paintHead(); return; }
     if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
     this.paint();
     if (t === 'ped' && this.$) this.$.list.scrollTop = 0; // desde arriba: primero los personajes
     this.show(this.sel[t]);
+  }
+
+  // la pestaña Radio ocupa todo el panel; el visor queda tapado y quieto
+  paintRadio() {
+    const on = this.tab === 'rad';
+    this.el.classList.toggle('en-radio', on);
+    if (this.radio && !on) { this.radio.close(); this.radio = null; }
+    if (on && !this.radio) { this.$.radio.scrollTop = 0; this.radio = new RadioPanel(this.$.radio, { isTouch: this.isTouch, clock: this.clock }); }
   }
 
   visible() {
@@ -350,13 +368,14 @@ export class Admin {
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
-            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>4</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
+            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>5</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
           </div>
         </div>
+        <div class="adm-radio"></div>
       </div>`;
     const q = (s) => this.el.querySelector(s);
     this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search'), tripo: q('.adm-tripo') };
-    this.$.secs = q('.adm-secs');
+    this.$.secs = q('.adm-secs'); this.$.radio = q('.adm-radio');
     this.$.list.addEventListener('scroll', () => this.marcaSeccion(), { passive: true });
     this.$.search.addEventListener('input', () => { this.filter = this.$.search.value; this.paintList(); });
     this.el.onclick = (e) => {
@@ -436,7 +455,7 @@ export class Admin {
     if (!this.$) return;
     this.$.tabs.innerHTML = TABS.map(([t, ico, label]) => {
       const all = this.items.filter((it) => it.tab === t && (it.toggle || it.place)), on = all.filter((it) => this.isOn(it)).length;
-      const n = t === 'lug' ? `${all.length}` : `${on}/${all.length}`;
+      const n = t === 'rad' ? STATIONS.length : t === 'lug' ? `${all.length}` : `${on}/${all.length}`;
       return `<button role="tab" data-tab="${t}" aria-selected="${t === this.tab}" class="${t === this.tab ? 'on' : ''}">${ico} ${label} <small>${n}</small></button>`;
     }).join('');
   }
@@ -580,6 +599,7 @@ export class Admin {
       this.raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
+      if (this.tab === 'rad') return; // el visor está tapado
       this.tick(dt);
       c.update();
       r.render(scene, this.camera);
