@@ -103,7 +103,7 @@ def main():
     V[:, 1] -= bot; V *= s
     J = np.array(Pk, float); J[:, 1] -= bot; J *= s
     N = vnormals(V, T)
-    from proyecta import fit_uv
+    from proyecta import fit_uv, COLLAR_TOP, COLLAR_GAP
     Va = pj['Va'].copy(); Va[:, 1] -= bot; Va *= s
     pfit = fit_uv(Va, pj['uv'])
     # la cabeza con textura: UV en la textura de la cabeza; el resto -1 (sin textura)
@@ -176,7 +176,7 @@ def main():
                 col=b64(C), uv=b64(uvq), si=b64(I), sw=b64(Wq.astype(np.uint8)), cloth=b64(K.astype(np.uint8)),
                 idx=b64(T.astype(np.uint16)), bones=bones, sole=[heel, toe], tex=texuri,
                 pw=b64(pw), ptex=ptexuri, pfit=pfit, pclamp=pj['clamp'],
-                pose=dict(arm=0.36, leg=0.085, warp=[[round((a - bot) * s, 4), round((b_ - bot) * s, 4)] for a, b_ in pj['warp']]))
+                pose=dict(arm=0.36, leg=0.085, collar=[round((COLLAR_TOP - bot) * s, 4), round(COLLAR_GAP * s, 4)], warp=[[round((a - bot) * s, 4), round((b_ - bot) * s, 4)] for a, b_ in pj['warp']]))
     assert len(V) < 65536
     js = ('// Malla del protagonista, generada por pipeline/human/export.py desde la base humana de MakeHuman (CC0).\n'
           '// No editar a mano: se regenera con `python3 export.py` en pipeline/human (ver su README).\n'

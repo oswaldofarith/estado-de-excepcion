@@ -102,7 +102,7 @@ def skin_px(px):
     return (px[:, 0] > px[:, 2] * 1.25) & (px[:, 0] > 0.38) & (sat > 0.22) & (px[:, 1] < px[:, 0] * 0.9) & (px[:, 0] - px[:, 1] > 0.06)
 
 
-COLLAR_TOP = 1.625   # desde aquí arriba el cuello de la chaqueta no toma la hoja
+COLLAR_TOP, COLLAR_GAP = 1.625, 0.012   # desde aquí arriba el cuello de la chaqueta toma el cuero de la hoja de más abajo (doblado hacia abajo, y cuánto más)
 
 
 def proyectar(o, sharp=3.0):
@@ -121,7 +121,10 @@ def proyectar(o, sharp=3.0):
     img = np.where(far[:, :, None], blur, img)
     top, bot = float(warp_y(V[:, 1].max())), V[:, 1].min()   # el marco de la hoja: la coronilla de antes
     N = vnormals(V, T)
-    V = V.copy(); V[:, 1] = warp_y(V[:, 1])
+    V = V.copy()
+    fold = np.isin(K, (6, 7)) & (V0[:, 1] > COLLAR_TOP)
+    V[fold, 1] -= 2 * (V[fold, 1] - COLLAR_TOP) + COLLAR_GAP
+    V[:, 1] = warp_y(V[:, 1])
     head = (V0[:, 1] > 1.62) & (np.abs(V0[:, 2]) < 0.16)
     neck = (K == 0) & (V0[:, 1] > 1.55) & (V0[:, 1] < 1.66) & (np.abs(V0[:, 2]) < 0.16) & (V0[:, 0] > -0.02)   # garganta: la hoja pinta ahí el cuello de la camisa
     # el cuello de la camisa y el oro (cadena, reloj, pulsera) se quedan con su color: en la hoja no calzan al
@@ -138,8 +141,10 @@ def proyectar(o, sharp=3.0):
     hand |= (K == 9) & (V0[:, 1] > 1.45)
     hand |= (K == 6) & (V0[:, 0] > 0) & (np.abs(V0[:, 2]) < 0.075) & (V0[:, 1] > 1.52)
     # lo alto del cuello de la chaqueta (cuero y tejido de punto) sube más que en la hoja: ahí la hoja pinta la piel
-    # del cuello y la barba, con una raya recta donde acaba su cuello. Queda del cuero y del punto lisos
-    hand |= np.isin(K, (6, 7)) & (V0[:, 1] > COLLAR_TOP)
+    # del cuello y la barba, con una raya recta donde acaba su cuello. Ahí se toma el cuero de la hoja de justo debajo,
+    # como si el cuello se doblara hacia abajo (el juego dobla igual la altura con que lee la hoja): queda con la misma
+    # textura de cuero que el resto, sin piel encima
+    fold = np.isin(K, (6, 7)) & (V0[:, 1] > COLLAR_TOP)
     # la suela: caucho oscuro parejo (la de la hoja no calza al milímetro con la de la malla y salía a manchas)
     hand |= (K == 5) & (legs > 0.3) & (V0[:, 1] < V0[:, 1].min() + 0.034)
     collar = (K == 1) & (V0[:, 1] > 1.52)
@@ -149,12 +154,14 @@ def proyectar(o, sharp=3.0):
         base = 'side' if vn.startswith('side') else vn
         u, v, dep = project(V, base, F[base], top, bot)
         if vn == 'sideL': dep = -dep
-        zb = zbuffer(T, u, v, dep, mask.shape)   # con la cabeza corrida igual que las coordenadas
+        Tz = T[~fold[T].any(1)]   # (el cuello doblado queda detrás del pecho: no tapa nada)
+        zb = zbuffer(Tz, u, v, dep, mask.shape)   # con la cabeza corrida igual que las coordenadas
         zbd = maximum_filter(zb, size=9)
         ui = np.clip((u * 0.5).astype(int), 0, zb.shape[1] - 1); vi = np.clip((v * 0.5).astype(int), 0, zb.shape[0] - 1)
         # visible: delante en el z-buffer, y no pegado al borde de algo que lo tapa (la hoja y la malla no calzan
         # al milímetro: la mano delante del muslo pintaría el muslo de piel)
         vis = (dep >= zb[vi, ui] - 0.012) & (dep >= zbd[vi, ui] - 0.12)
+        vis |= fold   # el cuello doblado no se mira contra el z-buffer: lo que lee es el cuero de delante
         uc = np.clip(u.astype(int), 0, Ww - 1); vc = np.clip(v.astype(int), 0, Hh - 1)
         ins = dist[vc, uc] < 30
         sk = skin_px(ref[iy, ix][vc, uc])

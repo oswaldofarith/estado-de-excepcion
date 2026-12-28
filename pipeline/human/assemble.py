@@ -764,7 +764,13 @@ def assemble(cache='/tmp/mh'):
     if len(bord):
         dd_, _ = cKDTree(V2_paint[bord]).query(V2_paint[vs])
         ew[:len(vs)] = 1 - smoothstep(0.002, EDGE_FADE, dd_)
-    tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex, edge_w=ew)
+    # la oreja de la malla (la misma máscara que build.py): alrededor de ella, en el pelo, se borra la oreja de la
+    # hoja, que es más alta y más ancha y dejaba un arco oscuro y una franja de piel detrás de la oreja
+    bb = d['b']
+    ear_m = np.maximum(bb.mag('ears/r-ear-wing-incr.target'), bb.mag('ears/l-ear-wing-incr.target'))
+    ear_v = ear_m / ear_m.max()
+    eaw = np.zeros(offs[-1]); eaw[:len(vs)] = ear_v[vs]
+    tex = rostro.pintar(np.concatenate(Vr), np.concatenate(Tr), np.concatenate(Ur), tex, edge_w=ew, ear_w=eaw)
     tex_parts = [1] + [e[0] for e in eye_parts]
     # ojos color miel (lo pidió Oswaldo; la hoja los trae oscuros y con la sombra del párpado encima): el cuadrito
     # de cada ojo se pinta como un ojo, con el iris en el centro mirando al frente: blanco, iris miel con su aro

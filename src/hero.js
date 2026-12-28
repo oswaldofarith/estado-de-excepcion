@@ -55,7 +55,7 @@ function buildGeometry() {
       chains.push([B['arm' + s], sg * D.pose.arm, ['arm', 'fore', 'hand', 'fing', 'thumb'].map((k) => B[k + s])]);
       chains.push([B['thigh' + s], sg * D.pose.leg, ['thigh', 'shin', 'foot', 'toe'].map((k) => B[k + s])]);
     }
-    const PU = new Float32Array(n * 6);
+    const PU = new Float32Array(n * 6), cloth8 = new Uint8Array(b64(D.cloth));
     for (let i = 0; i < n; i++) {
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
       let ay = y, az = z;
@@ -66,6 +66,10 @@ function buildGeometry() {
         const J = BONES[root], dy = y - J[3], dz = z - J[4], c = Math.cos(a), s = Math.sin(a);
         ay += w * (c * dy - s * dz + J[3] - y); az += w * (s * dy + c * dz + J[4] - z);
       }
+      // lo alto del cuello de la chaqueta lee el cuero de la hoja de justo debajo, doblado hacia abajo (la hoja pinta
+      // ahí la piel del cuello y la barba)
+      const cl = D.pose.collar;
+      if (cl && (cloth8[i] === 6 || cloth8[i] === 7) && y > cl[0]) ay -= 2 * (y - cl[0]) + cl[1];
       // la cara de la hoja va un poco más arriba que la de la malla: la altura de la cabeza se corre por tramos
       const wp = D.pose.warp;
       if (wp && ay > wp[0][0]) {
@@ -212,7 +216,7 @@ const CLOTH_APPLY = /* glsl */ `
   if (sheetOn > 0.5 && (vCloth < 0.5 || vHUv.x >= 0.0)) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
   // el cuero de la chaqueta donde no llega la hoja (lo alto del cuello, el canto junto a la garganta): con su color
   // de cuero de la hoja y la misma luz que el resto de la chaqueta (con la del juego quedaba casi negro)
-  else if (sheetOn > 0.5 && vCloth > 5.5 && vCloth < 7.5) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
+  else if (sheetOn > 0.5 && vCloth > 5.5 && vCloth < 7.5 && p.y > 1.5) { gSc = mix(diffuseColor.rgb, gSc, sa); gSa = 1.0; }
 }
 `;
 // brillo de borde: el cuero y el oro reflejan algo de luz al mirarlos de canto

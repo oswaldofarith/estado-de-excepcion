@@ -33,6 +33,8 @@ VIEWS = {                  # u = U0 + su·(coordenada) ; dirección desde donde 
 SOFT_CHEEK, SOFT_FOLD = 0.85, 0.8   # cuánto se suaviza el dibujo en mejillas y surco nasogeniano
 SOFT_DBG = False
 SOFT_SIDEBURN, SB_X, SB_Y, SB_DENSE = 0.5, 0.07, 1.762, 0.8   # patilla y maxilar de lado: cuánto se suaviza, dónde
+EAR_DBG = False   # (depuración: pinta la zona que se borra y de dónde se copia)
+EAR_ZONE = 0.010   # metros alrededor de la oreja de la malla donde se borra la oreja de la hoja
 EAR_DARK = 0.035   # cuánto puede oscurecer el detalle en la oreja (sin contornos dibujados)
 LOW_WSIG = 2.5   # texeles: suavizado del peso de cada vista en el tono de fondo
 SOFT_BROWTAIL, BT_Z, BT_Y = 0.95, 0.063, 1.806   # punta de la ceja y sien: cuánto se suaviza, dónde
@@ -142,9 +144,54 @@ ZONE_FRONT_UP = 38.0  # lo mismo arriba de las cejas
 ZONE_BACK = 128.0   # desde aquí pinta la de atrás
 LOW_W = 14.0       # medio ancho extra del paso para el tono de fondo
 LOW_SIGMA = 10.0   # texeles: qué tan borroso es el tono de fondo
+JAW_SW_Y, JAW_SW_FRONT, JAW_SW_W = 1.77, 50.0, 6.0   # barba de la mejilla: desde qué altura, hasta qué ángulo la de frente, cuánto más ancho el paso
 ZONE_W = 4.0        # medio ancho del paso entre vistas, en grados
 
-def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None):
+def borrar_oreja_hoja(P, col, et, Ve):
+    """alrededor de la oreja de la malla (arriba y atrás), en el pelo, la hoja dibuja su propia oreja (más alta y
+    ancha): un arco oscuro y una franja de piel. Ahí el color se toma del pelo de un poco más afuera. La oreja se
+    mira de costado (x, y): lo de dentro de su contorno (la concha, el lóbulo) no se toca"""
+    from scipy.spatial import cKDTree, Delaunay, ConvexHull
+    sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+    out = col.copy()
+    for sg in (1, -1):
+        es = Ve[np.sign(Ve[:, 2]) == sg]
+        if len(es) < 10: continue
+        cxy = es[:, :2].mean(0)
+        side = (np.sign(P[:, 2]) == sg) & (np.abs(P[:, 2]) > 0.045)
+        inside = Delaunay(es[:, :2]).find_simplex(P[:, :2]) >= 0
+        hv = es[ConvexHull(es[:, :2]).vertices, :2]
+        hb = np.concatenate([hv + (np.roll(hv, -1, 0) - hv) * t for t in np.linspace(0, 1, 12, endpoint=False)])
+        dh, _ = cKDTree(hb).query(P[:, :2])
+        d2, _ = cKDTree(es[:, :2]).query(P[:, :2])
+        # con signo: afuera del contorno positivo; adentro, cerca del borde y sin ser oreja (pelo bajo el pabellón)
+        d2 = np.where(inside, -dh, d2)
+        rel = P[:, :2] - cxy
+        topback = np.maximum(sm((rel[:, 1] + 0.008) / 0.012), sm((-rel[:, 0] + 0.0) / 0.008))
+        wz = (1 - sm((d2 - EAR_ZONE) / 0.005)) * sm((d2 + 0.004) / 0.002) * side * topback * (1 - sm((et - 0.05) / 0.1))
+        don = side & ~inside & (et < 0.15) & (d2 > EAR_ZONE + 0.007) & (d2 < EAR_ZONE + 0.035)
+        zi = np.nonzero(wz > 0.01)[0]
+        if len(zi) == 0 or don.sum() < 50: continue
+        di = np.nonzero(don)[0]
+        # se copia el pelo corrido en bloque (sin estirar): hacia arriba en la parte de arriba, hacia atrás detrás
+        up = sm((rel[zi, 1] + 0.008) / 0.012); bk = sm((-rel[zi, 0]) / 0.008)
+        sh = EAR_ZONE + 0.014
+        Q = P[zi].copy(); Q[:, 1] += sh * up * (1 - 0.5 * bk); Q[:, 0] -= sh * bk * (1 - 0.5 * up)
+        dq, nn = cKDTree(P[di]).query(Q)
+        # el pelo cambia de tono (más claro abajo, el degradado): el color copiado se lleva al tono del pelo que
+        # rodea la zona por fuera, en el punto más cercano
+        wl_ = np.array([0.3, 0.55, 0.15]); Lc = col @ wl_
+        ring = np.nonzero(side & ~inside & (et < 0.15) & (d2 > EAR_ZONE + 0.004) & (d2 < EAR_ZONE + 0.011))[0]
+        tr = cKDTree(P[ring]); _, kr = tr.query(P[zi], k=40); tgt = Lc[ring][kr].mean(1)
+        _, kd = cKDTree(P[di]).query(P[di[nn]], k=40); srl = Lc[di][kd].mean(1)
+        g = tgt / np.maximum(srl, 1e-6)
+        src = col[di[nn]] * np.clip(g, 0.8, 1.3)[:, None]
+        out[zi] = col[zi] * (1 - wz[zi, None]) + src * wz[zi, None]
+        if EAR_DBG: out[zi] = np.stack([wz[zi], et[zi], np.zeros(len(zi))], 1); out[di] = [0, 0, 1]
+    return out
+
+
+def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None, ear_w=None):
     """Vh, Th, UVh: la parte de la cabeza (posición final, triángulos, UV en 0..1 de la caja de la cabeza)"""
     H, W = tex.shape[:2]
     img, dist = hoja()
@@ -203,6 +250,11 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None):
     # y en la frente la de lado manda desde más adelante: la esquina de la frente la pinta con su entrada de pelo,
     # que de otro modo quedaba como una placa clara entre el pelo de la esquina (de frente) y el de la sien
     zfa = ZONE_FRONT + (ZONE_FRONT_UP - ZONE_FRONT) * up
+    # abajo, en la barba de la mejilla, la de frente llega de canto y estira el borde de la barba en rayas que terminan
+    # en un corte recto: ahí la de lado manda desde más adelante, con un paso ancho (en la barba no se nota doble)
+    lowf = sm((JAW_SW_Y - P[:, 1]) / 0.015) * (1 - up)
+    zfa = zfa + (JAW_SW_FRONT - ZONE_FRONT) * lowf
+    zw = zw + JAW_SW_W * lowf
     def zonas(zw):
         zf = sm((zfa + zw - phi) / (2 * zw))
         zb = sm((phi - ZONE_BACK + zw) / (2 * zw))
@@ -296,6 +348,8 @@ def pintar(Vh, Th, UVh, tex, Vocc=None, Tocc=None, sharp=3.0, edge_w=None):
     if edge_w is not None:
         bw = np.einsum('nk,nk->n', b, edge_w[Th[ti]]) * (1 - 0.6 * under)
         col = col * (1 - bw[:, None]) + neck_rgb * bw[:, None]
+    if ear_w is not None and ear_w.sum() > 20:
+        col = borrar_oreja_hoja(P, col, np.einsum('nk,nk->n', b, ear_w[Th[ti]]), Vh[ear_w > 0.3])
     pintar.neck_rgb = neck_rgb
     a = np.clip(wsum0 / 0.02, 0, 1)
     # lo que ninguna vista ve (detrás de la oreja, bajo la mandíbula, arriba de la coronilla) toma el color del
