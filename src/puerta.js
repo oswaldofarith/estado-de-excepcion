@@ -82,7 +82,12 @@ function skinOf(geo, t) {
   const h = (y1 - y0) / NY, zAt = (j) => (j <= a ? rows[a] : j > b ? rows[b] : (rows[j - 1] + rows[j]) / 2); // en los bordes entre filas
   // el borde de adelante sigue el parante del parabrisas: por encima del capó la hoja empieza donde empieza el costado
   const FX = NX * 4, side = look(geo, Array.from({ length: FX }, (_, i) => hx - len * ((i + 0.5) / FX)), ys);
-  const front = rows.map((_, j) => { let i = 0; while (i < FX / 2 && !(side.z[j * FX + i] < -W2 + 0.5)) i++; return i >= FX / 2 ? 0 : len * (i / FX); });
+  let edge = 0; // solo de la mitad para arriba, y cada fila empieza igual o más atrás que la de abajo: queda un borde limpio
+  const front = rows.map((_, j) => {
+    if (j < NY * 0.45) return 0;
+    let i = 0; while (i < FX / 2 && !(side.z[j * FX + i] < -W2 + 0.5)) i++;
+    return (edge = Math.max(edge, len * (i / FX)));
+  });
   const fAt = (j) => (j <= a ? front[a] : j > b ? front[b] : (front[j - 1] + front[j]) / 2);
   const zh = rows[a + ((b - a) >> 2)]; // la bisagra
   const leaf = { p: [], c: [] }, hole = { p: [], c: [] };
