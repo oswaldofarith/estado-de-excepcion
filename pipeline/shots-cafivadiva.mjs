@@ -88,7 +88,10 @@ for (const size of ['pc', 'tel']) {
   await retrato('saluda', 0.25, 4.6, 1.35, 0.95, 26, 720, 960);
   const mira = await page.evaluate(() => { const g = window.__gye, o = window.__diva(), P = g.player.pos, d = Math.atan2(P.z - o.z, P.x - o.x) - o.heading; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); });
   check(size, 'voltea a verte', mira < 0.25, mira.toFixed(2) + ' rad');
-  await page.waitForTimeout(6500);
+  // la cara de Diva, medida durante 8 segundos (la captura «idle» la dejaba viendo hasta 30° a un lado)
+  await page.waitForTimeout(1500);
+  const cara = await page.evaluate(async () => { const g = window.__gye, o = window.__diva(), P = g.player.pos, h = o.m.userData.mesh.skeleton.bones.find((b) => b.name === 'head').matrixWorld.elements, t0 = performance.now(); let r = 0; while (performance.now() - t0 < 8000) { const a = Math.atan2(h[2], h[0]) - Math.atan2(P.z - o.z, P.x - o.x); r = Math.max(r, Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 180 / Math.PI); await new Promise((f) => requestAnimationFrame(f)); } return r; });
+  check(size, 'te mira a la cara', cara < 14, cara.toFixed(1) + ' grados lo más');
   await retrato('frente', 0, 4.6, 1.2, 0.9, 25, 720, 960);
   await retrato('perfil', Math.PI / 2, 4.6, 1.2, 0.9, 25, 720, 960);
   await retrato('espalda', Math.PI, 4.6, 1.2, 0.9, 25, 720, 960);
@@ -121,8 +124,8 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => window.__rapido(true));
   const deja = await page.evaluate(async () => { const g = window.__gye, C = g.missions.caf, m = window.__diva().m; C.limpia(); const fuera = !m.parent && !C.g.has('diva'); await window.__espera("M.caf.g.has('diva')", 8000); const o = window.__diva(); return { fuera, vuelve: !!(o && o.m && o.m !== m) }; });
   check(size, 'se va y vuelve sin dejar copias', deja.fuera && deja.vuelve, JSON.stringify(deja));
-  const n = await page.evaluate(() => { let k = 0; window.__gye.scene.traverse((q) => { if (q.userData && q.userData.baby) k++; }); return k; });
-  check(size, 'Diva y Baby, una de cada una', n === 2, String(n));
+  const n = await page.evaluate(() => { const L = []; window.__gye.scene.traverse((q) => { if (q.userData && q.userData.baby) L.push(q.userData.mesh.geometry.id); }); return { hay: L.length, distintas: new Set(L).size }; });
+  check(size, 'las Cafivas en 3D, una de cada una', n.hay >= 1 && n.hay === n.distintas, JSON.stringify(n));
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   // ---------- en el visor del panel ----------

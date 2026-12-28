@@ -56,11 +56,12 @@ const inPage = () => {
   });
   // maneja por la ruta hasta que se cumpla «hasta»
   window.__maneja = (hasta, ms, tope = 17) => new Promise((res) => {
-    const cond = new Function('g', 'M', `return (${hasta});`), t0 = performance.now(), log = []; let quieto = 0, saltos = 0, last = t0, lt = 0, vmax = 0, metros = 0, px = null, pz = null;
+    const cond = new Function('g', 'M', `return (${hasta});`), t0 = performance.now(), log = []; let ax = null, az = 0, at0 = 0, rev = 0, revs = 0, sx = 0, sz = 0, saltos = 0, reversas = 0;
+    const atascos = []; let lt = 0, vmax = 0, metros = 0, px = null, pz = null;
     const f = (now) => {
-      const M = g.missions, v = g.player.vehicle, R = g.hud.ruta && g.hud.ruta.r, dt = (now - last) / 1000; last = now;
+      const M = g.missions, v = g.player.vehicle, R = g.hud.ruta && g.hud.ruta.r;
       const fin = cond(g, M);
-      if (fin || now - t0 > ms) { window.__suelta(); res({ ok: !!fin, seg: +((now - t0) / 1000).toFixed(1), saltos, vmax: +vmax.toFixed(1), metros: Math.round(metros), log }); return; }
+      if (fin || now - t0 > ms) { window.__suelta(); res({ ok: !!fin, seg: +((now - t0) / 1000).toFixed(1), saltos, reversas, atascos, vmax: +vmax.toFixed(1), metros: Math.round(metros), log }); return; }
       if (v && px !== null) { const d = Math.hypot(v.pos.x - px, v.pos.z - pz); if (d < 8) metros += d; }
       if (v) { px = v.pos.x; pz = v.pos.z; }
       if (v && R && !M.talk.isOpen) {
@@ -69,11 +70,24 @@ const inPage = () => {
         const d = ang(v.heading, Math.atan2(z - v.pos.z, x - v.pos.x)), d2 = Math.abs(ang(v.heading, Math.atan2(z2 - v.pos.z, x2 - v.pos.x)));
         const want = Math.max(6, tope * (1 - Math.min(0.68, d2 * 0.9)));
         vmax = Math.max(vmax, sp);
-        key('KeyD', d > 0.05); key('KeyA', d < -0.05); key('KeyW', sp < want); key('KeyS', sp > want + 3);
-        quieto = sp < 1 ? quieto + dt : 0;
-        if (quieto > 2.5) { quieto = 0; saltos++; const [a, b] = at(s + 14), [a2, b2] = at(s + 18); v.pos.x = a; v.pos.z = b; v.heading = Math.atan2(b2 - b, a2 - a); v.vel.x = Math.cos(v.heading) * 6; v.vel.z = Math.sin(v.heading) * 6; v.sync(); }
+        // si en 3 s no avanzó ni 6 m está atascado: hace lo que haría una persona, dar reversa girando el volante. Solo
+        // si con tres reversas no sale, se lo pasa de un salto un poco más adelante en la ruta
+        if (ax === null || Math.hypot(v.pos.x - ax, v.pos.z - az) > 6) { ax = v.pos.x; az = v.pos.z; at0 = now; }
+        if (revs && Math.hypot(v.pos.x - sx, v.pos.z - sz) > 30) revs = 0;
+        if (rev > now) { key('KeyW', false); key('KeyS', true); key('KeyD', d < 0 === revs % 2 > 0); key('KeyA', d > 0 === revs % 2 > 0); }
+        else {
+          key('KeyD', d > 0.05); key('KeyA', d < -0.05); key('KeyW', sp < want); key('KeyS', sp > want + 3);
+          if (now - at0 > 3000) {
+            let o = null, od = 99; for (const q of g.traffic.vehicles) { if (q === v) continue; const l = Math.hypot(q.pos.x - v.pos.x, q.pos.z - v.pos.z); if (l < od) { od = l; o = q; } }
+            const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+            atascos.push(`${((now - t0) / 1000).toFixed(0)}s (${v.pos.x.toFixed(0)},${v.pos.z.toFixed(0)}) daño ${(v.damage || 0).toFixed(2)} pared adelante ${!!g.world.blocked(v.pos.x + fx * 3, v.pos.z + fz * 3, 0.6)} carro ${o ? `${o.type}/${o.driver} a ${od.toFixed(1)}` : '-'} ${revs >= 3 ? 'SALTO' : 'reversa'}`);
+            if (revs >= 3) { revs = 0; saltos++; const [a, b] = at(s + 14), [a2, b2] = at(s + 18); v.pos.x = a; v.pos.z = b; v.heading = Math.atan2(b2 - b, a2 - a); v.vel.x = Math.cos(v.heading) * 6; v.vel.z = Math.sin(v.heading) * 6; v.sync(); }
+            else { if (!revs++) { sx = v.pos.x; sz = v.pos.z; } reversas++; rev = now + 1700; }
+            at0 = now + (rev > now ? 1700 : 0);
+          }
+        }
       }
-      if (now - lt > 5000) { lt = now; const a = M.active, T = M.caf.tahoe; if (a) log.push(`${((now - t0) / 1000).toFixed(0)}s ${v ? v.absSpeed.toFixed(0) : '-'}m/s${T ? ` gap ${Math.round(a.st.gap || 0)} vT ${T.vs.toFixed(0)}` : ''}`); }
+      if (now - lt > 5000) { lt = now; const a = M.active, T = M.caf.tahoe; if (a) log.push(`${((now - t0) / 1000).toFixed(0)}s ${v ? v.absSpeed.toFixed(0) : '-'}m/s${T ? ` gap ${Math.round(a.st.gap || 0)} vT ${T.vs.toFixed(0)} daño ${(T.damage || 0).toFixed(2)}${T.dead ? ' MUERTA' : ''}` : ''}`); }
       requestAnimationFrame(f);
     };
     requestAnimationFrame(f);
@@ -236,8 +250,10 @@ for (const size of ['pc', 'tel']) {
   m = await page.evaluate(() => window.__maneja('M.active.st.t>9', 60000, 13));
   await captura(page, `${size}-10-persecucion`, 2500);
   { const q = await page.evaluate(() => { const T = window.__gye.missions.caf.tahoe; return T && [T.pos.x, T.pos.z]; }); if (q) await foto(page, `${size}-10b-tahoe`, q, 7, 5, 9); }
-  const zig = await page.evaluate(() => new Promise((res) => { const T = window.__gye.missions.caf.tahoe, a = []; const f = () => { a.push(T.lado); if (a.length > 400) res(+(Math.max(...a) - Math.min(...a)).toFixed(2)); else requestAnimationFrame(f); }; window.__maneja('false', 12000, 13); f(); }));
-  check(size, 'zigzaguea', zig > 1, zig + ' m de lado a lado');
+  const zig = await page.evaluate(() => new Promise((res) => { const T = window.__gye.missions.caf.tahoe, a = []; const f = () => { a.push(T.lado); if (a.length > 400) { let c = 0, l = 0; for (const q of a) { const k = q > 0.35 ? 1 : q < -0.35 ? -1 : 0; if (k && k !== l) { if (l) c++; l = k; } } res({ ancho: +(Math.max(...a) - Math.min(...a)).toFixed(2), cambios: c }); } else requestAnimationFrame(f); }; window.__maneja('false', 12000, 13); f(); }));
+  // (se abre solo para pasar a otro carro: por eso se cuenta cuántas veces cambia de lado, no cuánto)
+  check(size, 'va derecha, sin zigzag', zig.cambios <= 2, JSON.stringify(zig));
+  check(size, 'la Tahoe está entera y persiguiendo', await page.evaluate(() => { const T = window.__gye.missions.caf.tahoe; return !!T && !T.dead && T.driver === 'ai'; }));
   if (tel) { // el carro queda destrozado: se arregla y va de nuevo
     await page.evaluate(() => { window.__gye.missions.active.veh.dead = true; });
     check(size, 'con el carro destrozado, la persecución vuelve a empezar', await page.evaluate(() => window.__espera('M.active&&M.active.st.t<3&&!M.active.veh.dead&&g.player.vehicle===M.active.veh', 20000)), JSON.stringify(await st(page)));

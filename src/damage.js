@@ -151,7 +151,7 @@ export class Damage {
   // suma daño a un carro y decide si se queda sin motor o se incendia
   hurt(v, add) {
     const before = v.damage || 0;
-    v.damage = Math.min(1, before + add);
+    v.damage = Math.min(v.tope || 1, before + add); // (v.tope: hasta dónde se puede dañar un carro de una misión)
     if (!v.dead && v.damage >= DEAD) {
       v.dead = true;
       // se decide una sola vez, al destrozarse (una prueba puede fijarlo antes)

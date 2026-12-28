@@ -2,12 +2,17 @@
 // dibuja con la figura de la multitud. Para sumar una: su línea aquí. mirada: al mirarte, la cara apunta hacia ti. Lo leen cafivas.js (la misión) y admin.js (el visor).
 import { cargaCafiva, matCafiva } from './cafivababy.js';
 import { matSweet } from './cafivasweet.js';
+import { ESTILO_QUEEN } from './cafivaqueen.js';
 
 export const CAFIVAS3D = {
   baby: { name: 'Cafiva Baby', carga: () => cargaCafiva('cafiva-baby'), mirada: true },
-  diva: { name: 'Cafiva Diva', carga: () => cargaCafiva('cafiva-diva', matLentejuelas) },
+  diva: { name: 'Cafiva Diva', carga: () => cargaCafiva('cafiva-diva', matLentejuelas), mirada: true },
   sweet: { name: 'Cafiva Sweet', carga: () => cargaCafiva('cafiva-sweet', matSweet), mirada: true },
+  queen: { name: 'Cafiva Queen', carga: () => cargaCafiva('cafiva-queen', matQueen, ESTILO_QUEEN), mirada: true },
 };
+
+// el pelo castaño y el pantalón oscuro de Queen piden un poco más de luz propia de noche
+const matQueen = (tex) => Object.assign(matCafiva(tex), { emissiveIntensity: 0.22 });
 
 // El vestido de Diva es de lentejuelas: sobre la tela azul (no las sandalias), cada lentejuela tiene su propia
 // inclinación y destella cuando la luz y la cámara la agarran; al caminar o al moverte tú, titila. De lejos, cuando una

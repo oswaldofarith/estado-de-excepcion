@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { decodeBaby, makeBaby } from '../src/cafivababy.js';
+import { CAFIVAS3D } from '../src/cafivas3d.js';
 import { HERO_ANIMS } from '../src/heroanim-data.js';
 
 let fails = 0;
@@ -21,7 +22,7 @@ for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i
 check('cada punto repartido entre los 14 huesos', mal === 0, mal + ' malos');
 check('las capturas traen al menos esos 14 huesos', ['walk', 'idle'].every((k) => HERO_ANIMS[k].q.length / HERO_ANIMS[k].n / 4 >= 14));
 
-const g = makeBaby(d), u = g.userData;
+const g = makeBaby(d, { mirada: CAFIVAS3D.diva.mirada }), u = g.userData;
 g.scale.setScalar(1);
 u.S.t = 3; // siempre las mismas posturas
 const a = new THREE.Vector3(), P0 = A.position.array;
@@ -56,5 +57,15 @@ for (let i = 0; i < 40; i++) u.posa(1 / 30, {});
 fase = u.S.ph; u.posa(1 / 30, {});
 check('se queda de pie cuando para', u.S.mv < 0.1);
 u.posa(0, {}); check('un cuadro sin tiempo no la daña', mide().nan === 0);
+// cuando te mira, la cara apunta hacia ti (la captura «idle» la dejaba viendo hasta 30° a un lado)
+{
+  const cab = u.mesh.skeleton.bones.find((b) => b.name === 'head'), q = new THREE.Quaternion(); let peorMira = 0;
+  g.position.set(0, 0, 0); g.rotation.y = 0;
+  for (const rumbo of [0, 0.6, -0.6]) for (let t = 0; t < 30; t += 1.5) {
+    u.S.t = t; u.posa(0, { mira: { x: 20 * Math.cos(rumbo), z: 20 * Math.sin(rumbo) } }); g.updateMatrixWorld(true);
+    a.set(1, 0, 0).applyQuaternion(cab.getWorldQuaternion(q)); peorMira = Math.max(peorMira, Math.abs(Math.atan2(a.z, a.x) - rumbo));
+  }
+  check('te mira a la cara', peorMira < 0.12, `${((peorMira * 180) / Math.PI).toFixed(1)}° lo más`);
+}
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien');
 process.exit(fails ? 1 : 0);
