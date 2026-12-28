@@ -147,12 +147,12 @@ export class Peatones3D {
     this.grupo(id, m); this.gente.push(c);
     h.m3 = {
       cuerpo: c,
-      posa(Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0) {
+      posa(Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx = 0, gz = 0) {
         if (yo.suelo) { // la vereda se dibuja más arriba que el terreno: los pies van sobre lo dibujado
           const y0 = y - alza, g = yo.suelo(x, z, y0) - y0, d = g > -0.06 && g < 0.32 ? g : 0;
           c.sube += c.listo ? (d - c.sube) * 0.3 : d; y += c.sube;
         }
-        posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza); c.listo = true;
+        posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza, gx || 0, gz || 0); c.listo = true;
       },
       tobillo: (M, f, i, hx, hz) => tobillo(m.d, M, f, hx, hz),
       quita() {

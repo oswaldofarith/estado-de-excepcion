@@ -25,7 +25,7 @@ import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
 import { ownName } from './carmodels.js';
 import { cargaJJ, makeJJ } from './jj.js';
 import { heightAt } from './terrain.js';
-import { groundY, tickSuelo } from './suelo.js';
+import { groundY, tickSuelo, pisoEn } from './suelo.js';
 import { edgesNear } from './graph.js';
 import { JobMarks } from './jobmarks.js';
 import { money$ } from './economy.js';
@@ -280,6 +280,7 @@ export class Missions {
       p.t += dt;
       if (p.jj && !p.m) { const d = cargaJJ(), pl = this.places[pid]; if (d && pl) { this.removePerson(p); this.people.set(pid, this.jj3d(d, p.role, pl)); continue; } }
       if (p.m) { this.animateJJ(p, dt, px, pz); continue; }
+      p.g.position.y = pisoEn(p.x, p.z); // sobre la vereda dibujada
       animatePerson(p.g, 0, dt);
       const arm = p.g.userData.arm;
       if (arm) arm.rotation.x = Math.sin(p.t * 6) * 0.45;

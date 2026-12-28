@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Vehicle, randomCarType, matActor } from './actors.js';
 import { graph, randomEdgeAround, edgesNear } from './graph.js';
 import { heightAt } from './terrain.js';
+import { groundY, pisoGente, tickSueloGente } from './suelo.js';
 import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk, kindWeights } from './crowd.js';
 import { adminPrefs } from './adminprefs.js';
@@ -18,7 +19,6 @@ import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
-import { groundY } from './suelo.js';
 import { Peatones3D } from './peatones3d.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
@@ -52,6 +52,7 @@ export class Traffic {
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
     // la ropa de cada persona depende del sector donde aparece (ropa.js)
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
+    this.crowd.piso = pisoGente; this.crowd.terreno = heightAt; // de pie o tendidos, sobre la vereda y la calle dibujadas (suelo.js)
     // los peatones con modelo 3D propio, entre la gente de siempre (peatones3d.js)
     this.p3d = new Peatones3D(scene, { cap: opts.lowSpec ? 12 : 24, sombras: !opts.lowSpec, lowSpec: opts.lowSpec });
     if (!this.crowd.piso) this.p3d.suelo = groundY;
@@ -473,7 +474,8 @@ export class Traffic {
 
   update(dt, player) {
     const px = player.pos.x, pz = player.pos.z;
-    this.lastPlayer = player.pos;
+    this.lastPlayer = this.crowd.ojo = player.pos;
+    tickSueloGente(px, pz);
     this.adapt(dt);
     const dens = this.density();
     const maxCars = Math.round(this.maxCars * dens.car * this.scale);

@@ -16,6 +16,8 @@ import { pedGeometry, pedAccessories, PED_BONES, PB, HEAD_Y } from './pedbody.js
 import { HERO_ANIMS } from './heroanim-data.js';
 import { vestir, zonaRopa } from './ropa.js';
 import { LOWER } from './fightanim.js';
+import { qrot } from './pisada.js';
+import { acostar, inclinar, pierna, pisando, contorno, contacto } from './apoyo.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52', '#9a6240', '#7a4b31', '#c79873'];
 const HAIR = ['#1b1b1b', '#2e1f14', '#3b2a1a', '#140d08', '#1b1b1b', '#4a2f1c'];
@@ -396,11 +398,38 @@ const ACC = [
 void HAT_HAIR;
 
 const FALL = -Math.PI / 2 + 0.1;
+const PIERNAS = [[PB.thighL, PB.shinL, PB.footL], [PB.thighR, PB.shinR, PB.footR]];
+const PIES = [PB.footL, PB.footR], _pies = [0, 0];
+// el contorno de la suela, visto desde el tobillo: los lados del talón, los de la punta, los del medio y los dos extremos
+const SUELA = [[-0.046, -0.1, -0.041], [-0.046, -0.1, 0.041], [0.162, -0.1, -0.041], [0.162, -0.1, 0.041], [0.058, -0.1, -0.058], [0.058, -0.1, 0.058], [-0.09, -0.1, 0], [0.206, -0.1, 0]], NS = SUELA.length, _sue = [0, 0, 0], _sx = SUELA.map(() => 0), _sz = SUELA.map(() => 0);
+const MANOS = [[PB.armL, PB.foreL, [0.01, -0.38, 0]], [PB.armR, PB.foreR, [0.01, -0.38, 0]]];
+let _con = null; // contorno del cuerpo (se saca de la malla la primera vez que alguien cae o se sienta)
+const cuerpo = () => {
+  if (_con) return _con;
+  const g = pedGeometry(), b = g.attributes.aBone, w = g.attributes.aBW;
+  return (_con = contorno(g.attributes.position.array, (i) => (w.getX(i) > 0.5 ? b.getY(i) : b.getX(i)), REST, new Set([PB.armL, PB.armR, PB.foreL, PB.foreR])));
+};
+const CERCA = 26, LEJOS = 70; // m: hasta dónde se cuida cada pie, y hasta dónde cómo descansa quien está tendido
+const _pl = [0, 0, 0], _pie = [0, 0, 0], _a = [0, 0, 0], _b = [0, 0, 0], _c = [0, 0, 0], _d = [0, 0, 0];
+// un punto del cuerpo, con el rumbo y la caída que hay en _P
+const enCuerpo = (a, b, c, o) => { const v = qrot(_P, [a, b, c]); o[0] = v[0]; o[1] = v[1]; o[2] = v[2]; };
 const pos = (x) => (x > 0 ? x : 0);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 const HAND = [0.01, 0.86, 0.252]; // la mano derecha de pie
 export const PUSH = [0.8, 0.05, 0.6]; // los dos brazos al frente, en el manubrio de la carretilla
+
+// las matrices de los huesos en el cuerpo, desde el hueso j0
+function huesos(j0, hx, hy, hz) {
+  for (let j = j0; j < NB; j++) {
+    const p = PARENT[j], m = j * 12;
+    quatRows(Q, j * 4, _L, 0);
+    if (p < 0) { _L[3] = REST[j][0] + hx; _L[7] = REST[j][1] + hy; _L[11] = REST[j][2] + hz; for (let k = 0; k < 12; k++) MB[m + k] = _L[k]; }
+    else { _L[3] = OFF[j][0]; _L[7] = OFF[j][1]; _L[11] = OFF[j][2]; amul(MB, p * 12, _L, 0, MB, m); }
+  }
+}
+// el punto v del hueso j, en el cuerpo
+const enHueso = (j, v, o) => { const m = j * 12; for (let a = 0; a < 3; a++) o[a] = MB[m + a * 4] * v[0] + MB[m + a * 4 + 1] * v[1] + MB[m + a * 4 + 2] * v[2] + MB[m + a * 4 + 3]; return o; };
 
 export class Crowd {
   constructor(scene, cap = 128, shadows = false) {
@@ -448,7 +477,8 @@ export class Crowd {
   get full() { return this.n >= this.cap; }
 
   // agrega una persona; devuelve su asa (o null si ya no cabe nadie)
-  // act: gesto fijo ('talk' en un grupo que conversa, 'look' esperando el bus); seatY: altura de la banca
+  // act: gesto fijo ('talk' en un grupo que conversa, 'look' esperando el bus); seatY: altura de la banca;
+  // up: cuánto está en el aire (los que saltan)
   add(look) {
     if (this.n >= this.cap) return null;
     const h = { i: this.n++, look, act: null, seatY: null };
@@ -516,6 +546,8 @@ export class Crowd {
   // pone a la persona en (x, y, z) mirando hacia heading (adelante = cos, sin en x, z).
   // swing, bob: si se mueve (el paso lo pone la captura de movimiento, al ritmo de lo que avanza);
   // fall: 0..1 tendido en el suelo; sit: 0..1 sentado en el suelo, o en una banca si su asa tiene seatY
+  // y: la altura del terreno (o del andén, la grada…); si la multitud tiene «piso» (suelo.js), se apoya en lo
+  // que está dibujado ahí: la vereda, la calle, el bordillo
   pose(h, x, y, z, heading, swing = 0, bob = 0, fall = 0, sit = 0) {
     if (!h || h.i < 0) return;
     const L = h.look;
@@ -626,24 +658,36 @@ export class Crowd {
       pelea = fw;
     }
     h.phoneOn = phoneOn; h.umbOn = umbOn;
+    const nuevo = an.first;
     an.first = false;
 
     // ---- matrices: base (lugar, rumbo, caída, tamaño) · hueso en el cuerpo · −reposo
-    const by = bench ? h.seatY - 0.83 * s : y + fall * 0.3;
     axisQ(_T, 0, 1, 0, -heading); axisQ(_G, 0, 0, 1, fall * FALL);
+    // tendido o sentado en el piso: lo más bajo del cuerpo toca el piso, y las manos no se meten en él
+    let by = 0, px = x, pz = z;
+    const suelto = fall > 0.01 ? fall : bench || sit <= 0.01 ? 0 : sit;
+    if (suelto) {
+      const H0 = [REST[0][0] + hx, REST[0][1] + hy, REST[0][2] + hz], pies = fall > 0.01 ? null : _pies;
+      by = -contacto(Q, OFF, PARENT, H0, _G, cuerpo(), MANOS, PIES, pies) * s * suelto;
+      if (pies) for (let k = 0; k < 2; k++) if (pies[k] > 0.005) pierna(Q, OFF, H0, ...PIERNAS[k], pies[k] * suelto); // sentado: los talones encima del piso
+    }
     qmul(_T, 0, _G, 0, _P, 0);
+    huesos(0, hx, hy, hz);
+    let alza = 0;
+    if (bench) by = h.seatY - 0.83 * s;
+    else {
+      const e = this.apoya(h, an, x, y, z, heading, s, dt, nuevo, mv, fall > 0.01 ? -1 : sit, hx, hy, hz, by);
+      px = e[0]; pz = e[2];
+      if (suelto) alza = this.piso ? e[1] - an.py - (an.gx * (px - x - (an.ox || 0)) + an.gz * (pz - z - (an.oz || 0))) : by;
+      by = e[1] + (h.up || 0);
+    }
     // con cuerpo propio (h.m3, un modelo 3D: pelado.js) la pose va a ese modelo y la figura de aquí no se dibuja
-    if (h.m3) h.m3.posa(Q, hx, hy, hz, pelea, _P, x, by, z, s, bench ? 0 : fall * 0.3);
+    // (alza: lo que el origen va más arriba que el piso que tiene debajo, por estar tendido o sentado en él)
+    if (h.m3) h.m3.posa(Q, hx, hy, hz, pelea, _P, px, by, pz, s, alza, an.gx, an.gz);
     const dib = h.m3 ? 0 : s;
     quatRows(_P, 0, BASE, 0, dib, dib, dib * (L.wide || 1));
-    BASE[3] = x; BASE[7] = by; BASE[11] = z;
+    BASE[3] = px; BASE[7] = by; BASE[11] = pz;
     const d4 = this.data, row = i * TW * 4;
-    for (let j = 0; j < NB; j++) {
-      const p = PARENT[j], m = j * 12;
-      quatRows(Q, j * 4, _L, 0);
-      if (p < 0) { _L[3] = REST[j][0] + hx; _L[7] = REST[j][1] + hy; _L[11] = REST[j][2] + hz; for (let k = 0; k < 12; k++) MB[m + k] = _L[k]; }
-      else { _L[3] = OFF[j][0]; _L[7] = OFF[j][1]; _L[11] = OFF[j][2]; amul(MB, p * 12, _L, 0, MB, m); }
-    }
     for (let j = 0; j < NB; j++) {
       const m = j * 12;
       // M · T(−reposo)
@@ -661,6 +705,104 @@ export class Crowd {
       um.makeRotationY(-heading).scale(_sv.set(s, s, s)).setPosition(px, py, pz);
     }
     this.texDirty = true;
+  }
+
+  // Sobre qué se apoya (this.piso, de suelo.js; sin él, la altura y tal cual). Con la pose ya armada en MB y el rumbo y
+  // la caída en _P: de pie, el cuerpo a la altura del pie más bajo y el otro pie en su propio piso (dobla la rodilla);
+  // tendido, descansa sobre la vereda, el bordillo o la rampa y se inclina con ellos (cambia _P). alza: lo que sube el
+  // cuerpo por estar tendido o sentado. Devuelve dónde queda el origen del cuerpo.
+  apoya(h, an, x, y, z, heading, s, dt, nuevo, mv, quieto, hx, hy, hz, alza) { // quieto: −1 cayendo, 0..1 sentado
+    const out = an.en || (an.en = [0, 0, 0]);
+    out[0] = x; out[1] = y + alza; out[2] = z;
+    if (!this.piso) return out;
+    const lejos = this.ojo ? Math.hypot(x - this.ojo.x, z - this.ojo.z) : 0;
+    const alto = this.terreno ? y - this.terreno(x, z) > 0.02 : undefined;
+    const en = (a, b) => { const g = this.piso(a, b, y, alto); return g === g ? g : y; };
+    // cuánto está echado: la altura del pecho (sentado en el piso cuenta: la cadera y las piernas van sobre él)
+    const c = PB.chest * 12, p1 = 2 * (_P[0] * _P[1] + _P[3] * _P[2]), p2 = 1 - 2 * (_P[0] * _P[0] + _P[2] * _P[2]), p3 = 2 * (_P[1] * _P[2] - _P[3] * _P[0]);
+    const pecho = MB[c + 3] * p1 + MB[c + 7] * p2 + MB[c + 11] * p3 + alza / s;
+    const sentado = quieto > 0.01, echado = lejos > LEJOS || (quieto < 0 && pecho > 0.42) ? 0 : sentado ? quieto : clamp01((0.95 - pecho) / 0.55);
+    let quiere, gx = 0, gz = 0;
+    const cerca = lejos < CERCA && quieto >= 0 && !sentado && echado < 0.02;
+    if (cerca) {
+      // ---- de pie: el piso bajo el talón y la punta de cada pie
+      const ch = Math.cos(heading), sh = Math.sin(heading), F = an.pf || (an.pf = [0, 0]), D = an.pd || (an.pd = [0, 0]);
+      const seg = nuevo || an.modo !== 1;
+      for (let i = 0; i < 2; i++) {
+        const f = PIERNAS[i][2], de = i ? 1 : -1, T = h.m3 ? h.m3.tobillo(MB, f, i, hx, hz) : null;
+        // el talón y la punta, por los dos lados de la suela
+        let bajo = Infinity, ax = 0, az = 0, bx = 0, bz = 0;
+        for (let k = 0; k < NS; k++) {
+          const v = SUELA[k]; _sue[0] = v[0]; _sue[1] = v[1]; _sue[2] = v[2] * de;
+          enHueso(f, _sue, _pie);
+          if (_pie[1] < bajo) bajo = _pie[1];
+          if (T) { _pie[0] += T[0] - MB[f * 12 + 3]; _pie[2] += T[2] - MB[f * 12 + 11]; }
+          const wx = _sx[k] = x + s * (_pie[0] * ch - _pie[2] * sh), wz = _sz[k] = z + s * (_pie[0] * sh + _pie[2] * ch);
+          if (k < 2) { ax += wx / 2; az += wz / 2; } else if (k < 4) { bx += wx / 2; bz += wz / 2; }
+        }
+        // el pie que no se ha movido sigue sobre el mismo piso: no hace falta volver a mirarlo
+        const V = an.pv ? an.pv[i] : (an.pv = [[NaN, 0, 0, 0, 0, 0, 0, false], [NaN, 0, 0, 0, 0, 0, 0, false]])[i];
+        const aire = mv > 0.15 && bajo > 0.02, tol = aire ? 0.16 : mv > 0.15 ? 0.05 : 0.012; // (en el aire alcanza con mirar cada tanto)
+        let g = V[5];
+        if (seg || aire !== V[7] || !(Math.abs(ax - V[0]) + Math.abs(az - V[1]) + Math.abs(bx - V[2]) + Math.abs(bz - V[3]) < tol) || Math.abs(y - V[4]) > 0.01 || this.t > V[6]) {
+          if (aire) g = Math.max(en(ax, az), en(bx, bz), en(bx + (bx - ax) * 0.8, bz + (bz - az) * 0.8)); // va a pisar más adelante: sube a tiempo
+          else { g = -Infinity; for (let k = 0; k < NS; k++) g = Math.max(g, en(_sx[k], _sz[k])); }
+          V[0] = ax; V[7] = aire; V[1] = az; V[2] = bx; V[3] = bz; V[4] = y; V[5] = g; V[6] = this.t + 0.5 + h.look.seed * 0.3;
+        }
+        F[i] = seg || Math.abs(g - F[i]) > 1 ? g : F[i] + (g - F[i]) * Math.min(1, dt * (g > F[i] ? 34 : 16));
+        D[i] = pisando(bajo);
+      }
+      quiere = Math.min(F[0], F[1]);
+      an.modo = 1;
+    } else {
+      // ---- el piso bajo el cuerpo; de lejos no hace falta mirarlo en cada cuadro
+      const mira = lejos < CERCA ? 0.02 : 0.3;
+      if (nuevo || an.modo !== 2 || Math.abs(x - an.cx) > mira || Math.abs(z - an.cz) > mira || Math.abs(y - an.cy) > 0.02 || this.t > an.ct) {
+        an.cx = x; an.cz = z; an.cy = y; an.ct = this.t + 0.6 + h.look.seed * 0.4; an.cf = en(x, z);
+      }
+      quiere = an.cf;
+      an.modo = 2;
+      if (echado > 0.02) {
+        // ---- tendido: por dónde se extiende, de los pies a la cabeza
+        const w = (j, o) => { const m = j * 12, a = MB[m + 3], b = MB[m + 7], d = MB[m + 11]; enCuerpo(a, b, d, o); return o; };
+        const pi = w(PB.footL, _a), pd = w(PB.footR, _b), ca = w(PB.head, _c), ta = w(PB.hips, _d);
+        const fx = (pi[0] + pd[0]) / 2, fz = (pi[2] + pd[2]) / 2;
+        let ux = ca[0] - fx, uz = ca[2] - fz; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+        const mx = (ca[0] + ta[0] * 2) / 3, mz = (ca[2] + ta[2] * 2) / 3; // el centro, entre la cadera y el pecho
+        const s1 = ((ca[0] - mx) * ux + (ca[2] - mz) * uz + 0.2) * s, s0 = ((fx - mx) * ux + (fz - mz) * uz - 0.08) * s;
+        const K = an.ek || (an.ek = [NaN, 0, 0, 0, 0, 0, 0]), cx = x + mx * s, cz = z + mz * s;
+        if (!(Math.abs(cx - K[0]) + Math.abs(cz - K[1]) + Math.abs(ux - K[2]) + Math.abs(uz - K[3]) + Math.abs(s0 - K[4]) + Math.abs(s1 - K[5]) < 0.03) || this.t > K[6]) {
+          acostar(en, cx, cz, ux, uz, s0, s1, 0.26 * s, _pl);
+          K[0] = cx; K[1] = cz; K[2] = ux; K[3] = uz; K[4] = s0; K[5] = s1; K[6] = this.t + 0.8;
+          an.pl0 = _pl[0]; an.pl1 = _pl[1]; an.pl2 = _pl[2];
+        }
+        quiere += (an.pl0 - quiere) * echado; gx = an.pl1 * echado; gz = an.pl2 * echado;
+        an.ox = mx * s; an.oz = mz * s;
+      }
+    }
+    // el cambio de un piso a otro, suave (y de una si apareció, lo movieron o está lejos)
+    const k = nuevo || an.py === undefined || lejos > LEJOS || Math.abs(quiere - an.py) > 1 ? 1 : Math.min(1, dt * 14);
+    if (an.py === undefined) { an.py = quiere; an.gx = an.gz = 0; }
+    an.py += (quiere - an.py) * k; an.gx += (gx - an.gx) * k; an.gz += (gz - an.gz) * k;
+    if (cerca) {
+      let dobla = false;
+      for (let i = 0; i < 2; i++) {
+        const dy = Math.max(-0.12, Math.min(0.5, (an.pf[i] - an.py) / s)) * an.pd[i];
+        if (Math.abs(dy) < 0.008) continue;
+        const [a, b, f] = PIERNAS[i];
+        pierna(Q, OFF, [REST[0][0] + hx, REST[0][1] + hy, REST[0][2] + hz], a, b, f, dy);
+        dobla = true;
+      }
+      if (dobla) huesos(PB.thighL, hx, hy, hz);
+    }
+    out[1] = an.py + alza;
+    if (Math.abs(an.gx) + Math.abs(an.gz) > 1e-3) {
+      // gira alrededor del punto del piso bajo su centro
+      const q = inclinar(an.gx, an.gz), v = qrot(q, [-an.ox, alza, -an.oz]);
+      _T.set(q); qmul(_T, 0, _P, 0, _P, 0);
+      out[0] = x + an.ox + v[0]; out[1] = an.py + v[1]; out[2] = z + an.oz + v[2];
+    }
+    return out;
   }
 
   // vuelve a posar a todos con su última postura (al cambiar el tamaño de la gente)

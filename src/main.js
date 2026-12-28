@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { World } from './world.js';
-import { initSuelo, groundY } from './suelo.js';
+import { initSuelo, groundY, pisoEn } from './suelo.js';
 import { Traffic } from './traffic.js';
 import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
@@ -332,7 +332,7 @@ async function boot() {
   traffic.spawnIguanas(...landmarks.pos.seminario);
   hud = new HUD(world, landmarks, new Sectors(sectors));
   // puñetes, patadas, combos y cubrirse; la gente que recibe los golpes (fight.js)
-  fight = new Fight({ player, traffic, police, carjack, sound, hud, world, input, gente, heightAt });
+  fight = new Fight({ player, traffic, police, carjack, sound, hud, world, input, gente, heightAt, piso: pisoEn });
   traffic.fight = fight;
   lluvia.onStart = (k) => hud.toast(k === 'aguacero' ? '<b>🌧️ Se largó el aguacero</b>Las calles se ponen resbalosas y los faroles se reflejan en los charcos.' : '<b>🌦️ Empezó a llover</b>Garúa sobre la ciudad.', 4);
   // mapa de la ciudad (M): el juego se pausa mientras está abierto

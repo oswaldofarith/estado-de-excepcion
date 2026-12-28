@@ -63,7 +63,7 @@ export function vestirDe(id) {
 }
 // dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda (baby delante, con espacio para caminar); los manes, más allá
 const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'talk'] };
-const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
+const MANES = { pelado: [-0.56, -5.04, 'talk'], amigo: [-0.44, -7.13, 'talk'], amigo2: [0.55, -6.07, 'look'] }; // en la vereda, sin pisar la jardinera del edificio
 const CHICAS = Object.keys(ESPERA);
 
 export class Cafivas {
@@ -180,7 +180,7 @@ export class Cafivas {
       if (this.g.has(id)) continue;
       const q = this.hueco(pl.x + dx, pl.z + dz);
       if (!q) continue;
-      const cx = L === ESPERA ? pl.x - 1.3 : pl.x - 1.6, cz = L === ESPERA ? pl.z + 0.1 : pl.z - 6.2;
+      const cx = L === ESPERA ? pl.x - 1.3 : pl.x - 0.2, cz = L === ESPERA ? pl.z + 0.1 : pl.z - 6.1;
       this.pon(id, q.x, q.z, id === 'baby' ? 0 : Math.atan2(cz - q.z, cx - q.x), act);
     }
     this.cerca = 'espera';
@@ -246,7 +246,12 @@ export class Cafivas {
     const C = RUEDO;
     for (let i = this.ring.length - 1; i >= 0; i--) {
       const p = this.ring[i], lado = Math.cos(p.a) < 0 ? -1 : 1;
-      const q = this.hueco(C.x + lado * (5.6 + R() * 1.6), C.z + (R() - 0.5) * 15);
+      let q = null; // detrás de los noqueados y sin amontonarse
+      for (let n = 0; n < 6 && !q; n++) {
+        const dz = (R() - 0.5) * 15, tras = lado < 0 && Math.abs(dz - 0.5) < 3.3 ? 1.1 : 0;
+        q = this.hueco(C.x + lado * (5.6 + tras + R() * 1.6), C.z + dz);
+        if (q && n < 5 && this.ring.some((o, j) => j > i && Math.hypot(o.x - q.x, o.z - q.z) < 0.9)) q = null;
+      }
       if (!q || Math.abs(q.x - C.x) < 4.7) { this.traffic.crowd.remove(p.h); this.ring.splice(i, 1); continue; }
       p.x = q.x; p.z = q.z; p.salta = false; p.heading = Math.atan2(CARRO.z - q.z, CARRO.x - q.x);
     }
@@ -258,7 +263,7 @@ export class Cafivas {
       if (q) { p.pos.x = q.x; p.pos.z = q.z; p.heading = -PI / 2; }
       if (p.fi) { p.fi.face = null; p.fi.vx = p.fi.vz = 0; }
     }
-    const q = this.hueco(C.x - 5, C.z + 1);
+    const q = this.hueco(C.x - 6.7, C.z + 0.6);
     if (q) this.pon('amigo2', q.x, q.z, Math.atan2(CARRO.z - q.z, CARRO.x - q.x), 'talk');
     for (const id of CHICAS) this.quita(id);
     this.cerca = 'despues';
@@ -278,7 +283,8 @@ export class Cafivas {
     }
     for (const p of this.ring) {
       const up = p.salta && this.cerca === 'pelea' ? Math.max(0, Math.sin(this.t * 7 + p.ph)) * 0.16 : 0;
-      cr.pose(p.h, p.x, this.y(p.x, p.z) + up, p.z, p.heading);
+      p.h.up = up;
+      cr.pose(p.h, p.x, this.y(p.x, p.z), p.z, p.heading);
     }
   }
 

@@ -65,6 +65,12 @@ export function cuerpoPelado(d, donde, { sombra = true } = {}) {
       g.position.set(x, y, z); g.quaternion.set(q0[0], q0[1], q0[2], q0[3]); g.scale.setScalar(s);
       g.visible = true;
     },
+    // dónde le queda el tobillo f (i: 0 izquierdo, 1 derecho) con sus propios largos, para buscarle su piso (crowd.js). M: los huesos de la multitud
+    tobillo(M, f, i, hx, hz) {
+      const o = [hx * d.pierna + d.off[0][0], 0, hz * d.pierna];
+      for (const [m, j] of [[0, f - 2], [f - 2, f - 1], [f - 1, f]]) for (let a = 0; a < 3; a++) o[a] += M[m * 12 + a * 4] * d.off[j][0] + M[m * 12 + a * 4 + 1] * d.off[j][1] + M[m * 12 + a * 4 + 2] * d.off[j][2];
+      return o;
+    },
     quita() { g.removeFromParent(); mesh.skeleton.dispose(); },
   };
 }

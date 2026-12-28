@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { matActor } from './actors.js';
 import { heightAt } from './terrain.js';
+import { pisoEn } from './suelo.js';
 import { openDoor, specOf } from './puerta.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52'];
@@ -258,7 +259,7 @@ export class Carjack {
   // pone el cuerpo y anima piernas y brazos según lo que está haciendo
   place(p, dt) {
     const u = p.mesh.userData;
-    const y = heightAt(p.pos.x, p.pos.z);
+    const piso = pisoEn(p.pos.x, p.pos.z), y = p.py = p.py == null || Math.abs(piso - p.py) > 1 ? piso : p.py + (piso - p.py) * Math.min(1, dt * 14);
     p.mesh.position.set(p.pos.x, y, p.pos.z);
     p.mesh.rotation.y = -p.heading;
     p.phase += dt * (2 + p.speed * 2.4);
