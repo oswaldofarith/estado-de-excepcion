@@ -1,0 +1,17 @@
+name: Variantes al azar
+on: { push: { branches: [bus-troncal4-azar] } }
+permissions: { contents: read }
+jobs:
+  azar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { de: [main, bus-troncal4], tanda: [1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.de }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          seq 1 20 | xargs -P4 -I{} sh -c 'timeout 200 node pipeline/smoke-variantes.mjs > /tmp/v{}.txt 2>&1 && echo bien >> /tmp/r || echo mal >> /tmp/r'
+          echo "RESULTADO ${{ matrix.de }}: $(sort /tmp/r | uniq -c | tr '\n' ' ')"; grep -h FALLA /tmp/v*.txt || true
