@@ -34,8 +34,8 @@ const DUELO = { hp: HP, pausa: [1.2, 1.1], contra: [0.75, 0.6], seguido: [], fir
 const _push = { x: 0, z: 0, hit: false };
 
 export class Fight {
-  constructor({ player, traffic, police = null, carjack = null, sound = null, hud = null, world = null, input, gente, heightAt = () => 0, rnd = Math.random }) {
-    Object.assign(this, { player, traffic, police, carjack, sound, hud, world, input, gente, heightAt, rnd });
+  constructor({ player, traffic, police = null, carjack = null, sound = null, hud = null, world = null, input, gente, heightAt = () => 0, piso = heightAt, rnd = Math.random }) {
+    Object.assign(this, { player, traffic, police, carjack, sound, hud, world, input, gente, heightAt, piso, rnd });
     this.pl = { chain: '', seq: [], grace: 0, move: null, t: 0, hit: false, fin: false, buf: '', ready: 0, hp: PLAYER_HP, calm: 0, st: null, stT: 0, kx: 0, kz: 0, tgt: null, guard: false, blockT: 0, face: null };
     this.threat = null; // quien está peleando con el jugador y más cerca
     this.stats = { swings: 0, hits: 0, kos: 0, combos: 0, blocked: 0, hurt: 0, down: 0, rival: 0 };
@@ -376,7 +376,8 @@ export class Fight {
       p.swing = Math.sin(p.phase) * Math.min(0.8, speed * 0.18);
       p.bob = Math.abs(Math.cos(p.phase)) * Math.min(0.06, speed * 0.01);
     } else { p.swing = 0; p.bob = 0; }
-    this.traffic.crowd.pose(p.h, p.pos.x, this.heightAt(p.pos.x, p.pos.z), p.pos.z, p.heading, p.swing, p.bob);
+    const w = this.world, y = this.heightAt(p.pos.x, p.pos.z) + (w && w.pisoY ? w.pisoY(p.pos.x, p.pos.z) : 0); // (la multitud lo apoya en lo dibujado)
+    this.traffic.crowd.pose(p.h, p.pos.x, y, p.pos.z, p.heading, p.swing, p.bob);
     if (this.threat === p && fi.st !== 'fight') this.threat = null;
     return true;
   }
@@ -410,7 +411,7 @@ export class Fight {
     const ko = o.fhp <= 0 || fin, k = this.gente.k;
     const push = c.push * 1.45 * k * (ko ? 0.9 : 0.5);
     o.x += ux * push; o.z += uz * push;
-    const y = this.heightAt(o.x, o.z);
+    const y = this.piso(o.x, o.z); // la vereda o la calle dibujada (suelo.js)
     if (ko) {
       o.down = 5; o.fhp = HP;
       if (o.mesh) { o.mesh.position.set(o.x, y + 0.3, o.z); if (o.mesh.userData.body) o.mesh.userData.body.rotation.z = -Math.PI / 2 + 0.1; }

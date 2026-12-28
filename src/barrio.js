@@ -17,6 +17,7 @@ import { enCerrada, enUrbAurora } from './cerradas.js';
 import { tallAllowed } from './skyline.js';
 import { nearestEdge, distToEdge, edgesNear, randomEdgeAround } from './graph.js';
 import { heightAt } from './terrain.js';
+import { pisoGente } from './suelo.js';
 import { NIGHT } from './fx.js';
 import { footScaled, footDepth, gente, LOW } from './gente.js';
 import { Crowd, randomLook, stepWalk } from './crowd.js';
@@ -965,6 +966,7 @@ export class Barrio {
     // la gente que atiende: el mismo cuerpo animado de los peatones (crowd.js); la carretilla solo sale con su dueño
     this.crowd = new Crowd(scene, this.lowSpec ? 18 : 36, !this.lowSpec);
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
+    this.crowd.piso = pisoGente; // sobre la vereda dibujada (suelo.js)
     this.staff = new Set(); // vendedores que tienen cuerpo ahora
     this.extra = []; // muestrario para las capturas de prueba (muestrario())
     this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(); this._e = new THREE.Euler();
@@ -1040,7 +1042,10 @@ export class Barrio {
     const off = w.e.w / 2 + 1.0;
     // a la derecha de quien camina (como manejan los carros)
     w.x = a.x + ux * t - uz * -off; w.z = a.z + uz * t + ux * -off;
-    w.y = heightAt(w.x, w.z) + 0.17;
+    // la carretilla y su dueño, sobre lo que está dibujado: la vereda o, donde no hay, la calle
+    const h = heightAt(w.x, w.z), g = pisoGente(w.x, w.z, h), y = g === g ? g : h + 0.17;
+    w.y = w.pisa && Math.abs(y - w.y) < 1 ? w.y + (y - w.y) * Math.min(1, dt * 10) : y;
+    w.pisa = true;
     w.ry = Math.atan2(-uz, ux);
   }
 
@@ -1073,6 +1078,7 @@ export class Barrio {
     // quién tiene cuerpo: los que caminan y luego los fijos más cercanos, hasta llenar la multitud
     const cr = this.crowd;
     cr.day = NIGHT.value < 0.5;
+    cr.ojo = { x: px, z: pz };
     const want = [...this.extra];
     for (const w of this.walkers) if (want.length < cr.cap) want.push(w);
     for (const v of this.sel || []) { if (want.length >= cr.cap) break; want.push(v); }

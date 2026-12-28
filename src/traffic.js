@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Vehicle, randomCarType, matActor } from './actors.js';
 import { graph, randomEdgeAround, edgesNear } from './graph.js';
 import { heightAt } from './terrain.js';
+import { pisoGente, tickSueloGente } from './suelo.js';
 import { Builder, PRIM, M } from './geom.js';
 import { Crowd, randomLook, stepWalk, kindWeights } from './crowd.js';
 import { adminPrefs } from './adminprefs.js';
@@ -50,6 +51,7 @@ export class Traffic {
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
     // la ropa de cada persona depende del sector donde aparece (ropa.js)
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
+    this.crowd.piso = pisoGente; // de pie o tendidos, sobre la vereda y la calle dibujadas (suelo.js)
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
@@ -456,7 +458,8 @@ export class Traffic {
 
   update(dt, player) {
     const px = player.pos.x, pz = player.pos.z;
-    this.lastPlayer = player.pos;
+    this.lastPlayer = this.crowd.ojo = player.pos;
+    tickSueloGente(px, pz);
     this.adapt(dt);
     const dens = this.density();
     const maxCars = Math.round(this.maxCars * dens.car * this.scale);

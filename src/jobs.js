@@ -8,6 +8,7 @@
 // Los puntos salen de jobspots.json (veredas de toda la ciudad, armado por build-services.mjs).
 import { makePerson, animatePerson } from './actors.js';
 import { heightAt } from './terrain.js';
+import { pisoEn } from './suelo.js';
 import { pickSpot, firePay, ambPay, taxiFare, money$ } from './economy.js';
 import { AMB_SPOTS } from './ambulance.js';
 import { JobMarks } from './jobmarks.js';
@@ -197,7 +198,9 @@ export class Jobs {
     if (this.hud) this.hud.jobState = this.shift ? 'on' : k ? 'can' : '';
     if (k && k !== this.lastK && !this.shift && this.hud) this.hud.flash(this.touch() ? 'Toca «Trabajo» para trabajar de ' + KIND[k].title.toLowerCase() : 'J para trabajar de ' + KIND[k].title.toLowerCase(), 4);
     this.lastK = k;
-    for (const p of this.people) if (p.g && !p.lying) {
+    for (const p of this.people) if (p.g) {
+      p.g.position.y = pisoEn(p.x, p.z) + (p.lying ? 0.32 : 0); // sobre la vereda dibujada
+      if (p.lying) continue;
       p.t += dt; animatePerson(p.g, 0, dt);
       p.g.children[0].position.y = Math.max(0, Math.sin(p.t * (p.hail ? 7 : 5))) * (p.hail ? 0.09 : 0.05);
       const arm = p.g.userData.arm;

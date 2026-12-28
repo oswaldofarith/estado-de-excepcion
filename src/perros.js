@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
+import { pisoEn } from './suelo.js';
 
 // L largo del cuerpo, H alto a la cruz, A ancho; c pelaje, c2 segundo color (panza, máscara o manto), o orejas,
 // cola: 'up' parada, 'curl' enroscada, 'down' caída, 'none'; peludo: copa esponjosa (poodle)
@@ -119,7 +120,9 @@ export class Perros {
     const ll = Math.hypot(lx, lz);
     if (ll > 1.9) { d.x = hx + (lx / ll) * 1.9; d.z = hz + (lz / ll) * 1.9; lx = d.x - hx; lz = d.z - hz; }
     if (d.sp > 0.2 && dist > 0.05) { const want = Math.atan2(mz, mx); let a = want - d.ry; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; d.ry += a * Math.min(1, dt * 7); }
-    const y = heightAt(d.x, d.z), stride = r.L * 1.1;
+    const piso = pisoEn(d.x, d.z);
+    d.y = d.y == null || Math.abs(piso - d.y) > 1 ? piso : d.y + (piso - d.y) * Math.min(1, dt * 12); // sobre la vereda, y sube el bordillo sin saltos
+    const y = d.y, stride = r.L * 1.1;
     d.ph = (d.ph + (d.sp / stride) * dt) % 1;
     const sw = Math.sin(d.ph * Math.PI * 2) * Math.min(0.55, d.sp * 0.35), bob = Math.abs(Math.cos(d.ph * Math.PI * 2)) * Math.min(0.03, d.sp * 0.02);
     const sniffDip = d.sniff > 0 && d.sp < 0.3 ? 0.12 : 0;

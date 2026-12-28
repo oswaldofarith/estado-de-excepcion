@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
+import { pisoEn } from './suelo.js';
 import { Vehicle, CAR_TYPES, makePerson, animatePerson, matActor } from './actors.js';
 import { nearestEdge, randomEdgeAround } from './graph.js';
 import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
@@ -661,11 +662,13 @@ export class Police {
     for (const o of p.officers) {
       if (o.down > 0) {
         o.down -= dt;
-        if (o.down <= 0) { o.mesh.userData.body.rotation.z = 0; o.mesh.position.y = heightAt(o.x, o.z); }
+        if (o.down <= 0) o.mesh.userData.body.rotation.z = 0;
+        o.mesh.position.y = pisoEn(o.x, o.z) + (o.down > 0 ? 0.3 : 0);
         continue;
       }
       o.t += dt;
       const dx = px - o.x, dz = pz - o.z, d = Math.hypot(dx, dz);
+      if (d < 60) o.mesh.position.y = pisoEn(o.x, o.z); // sobre la vereda dibujada
       const want = d < 30 ? Math.atan2(dz, dx) : o.heading;
       o.cur = (o.cur ?? o.heading) + angDiff(o.cur ?? o.heading, want) * Math.min(1, dt * 4);
       o.mesh.rotation.y = -o.cur;
@@ -676,7 +679,7 @@ export class Police {
         if (Math.abs(ox * fx + oz * fz) < pv.t.L / 2 + 0.4 && Math.abs(ox * -fz + oz * fx) < pv.t.W / 2 + 0.4) {
           o.down = 5;
           o.x += (pv.vel.x / pv.absSpeed) * 2.2; o.z += (pv.vel.z / pv.absSpeed) * 2.2;
-          o.mesh.position.set(o.x, heightAt(o.x, o.z) + 0.3, o.z);
+          o.mesh.position.set(o.x, pisoEn(o.x, o.z) + 0.3, o.z);
           o.mesh.userData.body.rotation.z = -Math.PI / 2 + 0.1;
           this.crime(2, 'Golpeaste a un policía', px, pz, true);
         }

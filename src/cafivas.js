@@ -278,7 +278,8 @@ export class Cafivas {
     }
     for (const p of this.ring) {
       const up = p.salta && this.cerca === 'pelea' ? Math.max(0, Math.sin(this.t * 7 + p.ph)) * 0.16 : 0;
-      cr.pose(p.h, p.x, this.y(p.x, p.z) + up, p.z, p.heading);
+      p.h.up = up;
+      cr.pose(p.h, p.x, this.y(p.x, p.z), p.z, p.heading);
     }
   }
 

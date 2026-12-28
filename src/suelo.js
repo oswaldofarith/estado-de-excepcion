@@ -25,7 +25,7 @@ function chunkOf(x, z) {
 }
 
 // empieza (o sigue) a armar el índice de un chunk; devuelve el índice si ya está listo
-function indexFor(ch, work) {
+function indexFor(ch, work, budget = BUDGET) {
   let e = idx.get(ch.key);
   if (e && e.group !== ch.group) { idx.delete(ch.key); e = null; } // el chunk se volvió a armar
   if (!e) {
@@ -38,7 +38,7 @@ function indexFor(ch, work) {
   }
   if (e.ready) return e;
   if (!work) return null;
-  build(e, BUDGET);
+  build(e, budget);
   return e.ready ? e : null;
 }
 
@@ -106,6 +106,31 @@ export function groundY(x, z, ref) {
   return best === -Infinity ? base : best;
 }
 
+// Dónde se apoya la gente (crowd.js y las demás personas): lo que está dibujado en (x, z), cuando quien la mueve la pone
+// a la altura y. Si y es la del terreno, manda el dibujo (vereda, calle, rampa); si es otra a propósito (un andén, una
+// grada, el césped de un parque), solo si el dibujo queda más arriba. NaN si esa cuadra todavía no está lista.
+const SUBE = 0.3; // la gente sube bordillos y parterres, no basureros ni muros
+export function pisoGente(x, z, y) {
+  const ch = chunkOf(x, z);
+  if (!ch || !indexFor(ch, false)) return NaN;
+  const g = groundY(x, z, y + SUBE - MAX_UP);
+  return y - heightAt(x, z) > 0.02 ? Math.max(g, y) : g;
+}
+// lo mismo, para quien solo quiere una altura: mientras no se sepa, la que ya tenía
+export function pisoEn(x, z, y = heightAt(x, z)) { const g = pisoGente(x, z, y); return g === g ? g : y; }
+
+// cada cuadro, para la gente: también las cuadras a media distancia, de a poco (el jugador ya prepara las suyas)
+export function tickSueloGente(x, z) {
+  const ch = chunkOf(x, z);
+  if (!ch) return;
+  const C = world.C, di = x / C - ch.i < 0.5 ? -1 : 1, dj = z / C - ch.j < 0.5 ? -1 : 1;
+  for (const [a, b] of [[0, 0], [di, 0], [0, dj], [di, dj]]) {
+    const c = a || b ? world.chunks.get(`${ch.i + a}_${ch.j + b}`) : ch;
+    if (c && c.state === 'built' && c.group && !indexFor(c, true, BUDGET / 4)) return; // uno por cuadro
+  }
+  olvida();
+}
+
 // cada cuadro, con el jugador a pie: prepara el chunk donde está y los vecinos hacia donde va
 export function tickSuelo(x, z) {
   const ch = chunkOf(x, z);
@@ -118,6 +143,9 @@ export function tickSuelo(x, z) {
     const c = world.chunks.get(`${ch.i + a}_${ch.j + b}`);
     if (c && c.state === 'built' && c.group && !indexFor(c, true)) return; // uno por cuadro
   }
-  // se olvidan los índices de chunks que ya no están
+  olvida();
+}
+// se olvidan los índices de chunks que ya no están
+function olvida() {
   if (idx.size > 12) for (const [k, e] of idx) { const c = world.chunks.get(k); if (!c || c.group !== e.group) idx.delete(k); }
 }
