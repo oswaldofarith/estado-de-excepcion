@@ -6,7 +6,7 @@ name: Personas en el panel (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [admin-personas]
+    branches: [admin-personas, personajes-2]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
