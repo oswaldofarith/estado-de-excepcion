@@ -105,6 +105,15 @@ if (que === 'calle') {
     if (r.id) { faltan.delete(r.id); check(`calle: ${r.id}`, true, `${r.quien}, ${r.n} a la vez`); guarda(`${cual}-calle-${r.id}-a`, r.u); guarda(`${cual}-calle-${r.id}-b`, r.u2); }
     if (++v % 4 === 0) await p.screenshot({ path: `${out}/${cual}-calle-vista-${v}.png`, timeout: 90000 }).catch(() => {});
   }
+  // dos que se saludan, vistos de lado
+  const par = await p.evaluate(() => {
+    window.__quieto(true); const g = window.__gye, T = g.traffic, hace = (p, ids) => p.ge && ids.includes(p.ge.id) && p.h.po && p.h.po.id === p.ge.id && p.h.po.w > 0.95; let o = null;
+    for (let k = 0; k < 5400 && !o; k++) { window.__anda(1); for (const a of T.peds) if (hace(a, ['saluda', 'beso']) && T.poses.lejos(a) < 45) for (const b of T.peds) { const d = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z); if (a !== b && hace(b, ['saluda']) && d < 9) { o = { a, b, d }; break; } } }
+    if (!o) { window.__quieto(false); return {}; }
+    const q = { h: o.a.h, heading: Math.atan2(o.b.pos.z - o.a.pos.z, o.b.pos.x - o.a.pos.x), pos: { x: (o.a.pos.x + o.b.pos.x) / 2, z: (o.a.pos.z + o.b.pos.z) / 2 } }, dist = 4 + o.d * 0.8;
+    const r = { a: o.a.ge.id, d: o.d, u: window.__foto(q, Math.PI / 2 - 0.25, dist), u2: window.__foto(q, -Math.PI / 2 + 0.25, dist) }; window.__quieto(false); return r;
+  }).catch((e) => ({ err: String(e).slice(0, 300) }));
+  check('calle: uno saluda y el otro responde', !!par.u, par.err || `${par.a}, a ${(par.d || 0).toFixed(1)} m`); guarda(`${cual}-calle-par-a`, par.u); guarda(`${cual}-calle-par-b`, par.u2);
   check('calle: salieron todas', !faltan.size, [...faltan].join(', '));
   // lo que cuesta: el mismo cuadro con ocho personas haciendo gestos y sin ellos
   const m = await p.evaluate(() => {

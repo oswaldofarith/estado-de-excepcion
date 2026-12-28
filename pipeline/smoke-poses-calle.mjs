@@ -46,10 +46,11 @@ const corre = (low, con, min) => {
   }
   R.cuenta = T.poses.cuenta; R.quedan = T.poses.n; R.T = T; return R;
 };
+corre(false, true, 1); corre(false, false, 1); // en frío todo pesa más: que la comparación de lo que cuesta sea pareja
 for (const low of [false, true]) {
   const q = low ? 'teléfono' : 'computadora', a = corre(low, true, 8), b = corre(low, false, 8), quietas = POSES.map((p) => p.id);
   check(`${q}: salen todas`, quietas.every((id) => a.cuenta[id] > 0) && quietas.every((id) => id === 'corre' || a.visto[id] > 0), JSON.stringify(a.cuenta));
-  check(`${q}: pocos a la vez`, a.max <= 9 && a.suma / a.n > 0.4, `${(a.suma / a.n).toFixed(1)} en promedio, ${a.max} como mucho`);
+  check(`${q}: pocos a la vez`, a.max <= 9 && a.suma / a.n > (low ? 0.3 : 0.5), `${(a.suma / a.n).toFixed(1)} en promedio, ${a.max} como mucho`);
   check(`${q}: nadie se queda pegado`, !a.pegado, a.pegado);
   check(`${q}: en la vereda, nunca huyendo, caído, con perro, ni soltando a su hijo`, !a.calzada && !a.prohibido, `${a.calzada} en la calzada, ${a.prohibido} indebidos`);
   check(`${q}: para el taxi en el filo y mirando a la calle`, a.taxi.length > 20 && a.taxi.every(([g, d]) => g < 0.75 && d < 0.95 && d > 0.4), `${a.taxi.length} cuadros, giro hasta ${Math.max(...a.taxi.map((x) => x[0])).toFixed(2)}, a ${Math.max(...a.taxi.map((x) => x[1])).toFixed(2)} m`);

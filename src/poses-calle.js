@@ -16,7 +16,7 @@ const NINO = new Set(['saluda', 'cabeza', 'zapatos', 'pasadores', 'corre']), LEJ
 const adulto = (h) => h.look.kind !== 'kid' && h.look.kind !== 'teen';
 
 export class PosesCalle {
-  constructor(T) { this.T = T; this.n = 0; this.max = 3; this.ult = []; this.paz = true; this.px = this.pz = 0; this.aPie = null; this.reloj = 0; this.cuenta = {}; }
+  constructor(T) { this.T = T; this.n = 0; this.max = 3; this.ult = []; this.paz = true; this.px = this.pz = 0; this.aPie = null; this.reloj = 0; this.cuenta = {}; this.sal = 6; this.ritmo = 1; }
 
   // una vez por cuadro, antes de mover a nadie
   cuadro(dt, player) {
@@ -28,15 +28,31 @@ export class PosesCalle {
     for (const p of this.T.peds) { mira(p); if ((p.scare > 0 || (p.fi && p.fi.st)) && this.lejos(p) < 30) susto++; }
     const L = this.T.life; for (const p of L.park) mira(p); for (const s of L.stopsOn) for (const p of s.people) mira(p); for (const s of L.stations) for (const p of s.waiting) mira(p);
     this.n = n; this.paz = !susto; this.max = Math.max(2, Math.round(cerca * 0.24));
+    this.ritmo = Math.min(1, Math.max(0.4, cerca / 14)); // con poca gente cerca (en el celular), a cada quien le toca más seguido
+    if ((this.sal -= 0.5) <= 0 && this.paz && n < this.max + 1) this.seCruzan();
   }
   lejos(p) { return Math.hypot(p.pos.x - this.px, p.pos.z - this.pz); }
+
+  // dos que se ven venir: uno saluda (o, entre adultos, lanza un beso) y casi siempre le responden. Se busca cada medio segundo hasta que alguien se cruza
+  seCruzan() {
+    const P = this.T.peds, i0 = Math.floor(Math.random() * P.length);
+    for (let k = 0; k < P.length; k++) {
+      const p = P[(i0 + k) % P.length]; if (p.nino || !this.libre(p)) continue;
+      const q = this.alguien(p, P, 1.1); if (!q) continue;
+      const beso = !q.tu && adulto(p.h) && adulto(q.h) && !q.nino && Math.random() < 0.3;
+      this.saluda(p, beso ? 'beso' : 'saluda', q, P); this.sal = rand(9, 20); return;
+    }
+  }
+  // va caminando sin nada que hacer, cerca de ti y por la vereda
+  libre(p) { return !p.ge && !p.dog && !p.story && !p.keep && !(p.down > 0) && !(p.scare > 0) && !(p.flee > 0) && !(p.prisa > 0) && !(p.fi && p.fi.st) && p.h.look.acc !== 'umbrella' && this.lejos(p) < LEJOS && this.enVereda(p); }
 
   // ¿le toca hacer algo? (cada quien tiene su propio reloj, para que no sea todos a la vez)
   toca(p, dt, de = 7, a = 30) {
     if (p.gs === undefined) p.gs = rand(1, a);
     if ((p.gs -= dt) > 0) return false;
-    p.gs = rand(de, a);
-    return this.paz && this.n < this.max && !p.story && !p.keep && p.h.look.acc !== 'umbrella' && this.lejos(p) < LEJOS;
+    const si = this.paz && this.n < this.max && !p.story && !p.keep && p.h.look.acc !== 'umbrella' && this.lejos(p) < LEJOS;
+    p.gs = si ? rand(de, a) * this.ritmo : rand(3, 8);
+    return si;
   }
   escoge(lista, vale) {
     let t = 0; const L = [];
@@ -52,9 +68,9 @@ export class PosesCalle {
   corta(p) { if (p.ge) { p.ge = null; this.n--; } p.prisa = 0; if (p.h.gesto) { p.h.gesto = null; p.h.gestoLado = 0; } }
 
   // a quién saludar: alguien de pie cerca y más o menos al frente, o el jugador a pie
-  alguien(p, lista) {
+  alguien(p, lista, ang = 1.5) {
     let q = null, m = 9;
-    const ve = (x, z) => { const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz); return d > 2 && d < m && Math.abs(angDiff(p.heading, Math.atan2(dz, dx))) < 1.5 ? d : 0; };
+    const ve = (x, z) => { const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz); return d > 2 && d < m && Math.abs(angDiff(p.heading, Math.atan2(dz, dx))) < ang ? d : 0; };
     for (const o of lista) if (o !== p && !(o.down > 0) && !(o.scare > 0) && !(o.fi && o.fi.st) && !o.ge && !o.story) { const d = ve(o.pos.x, o.pos.z); if (d) { m = d; q = o; } }
     if (this.aPie) { const d = ve(this.aPie.x, this.aPie.z); if (d && (!q || Math.random() < 0.5)) q = { pos: this.aPie, tu: true }; }
     return q;
@@ -80,16 +96,17 @@ export class PosesCalle {
       const c = p.susto; p.susto = null; if (!p.nino && this.n < this.max + 2 && this.lejos(p) < LEJOS && this.enVereda(p)) return this.empieza(p, 'cubre', { cara: c === true ? p.heading : c });
     }
     if (p.prisa > 0) { p.prisa -= dt; return false; }
-    if (!this.toca(p, dt) || !this.enVereda(p)) return false;
+    if (!this.toca(p, dt)) return false;
+    if (!this.enVereda(p)) { p.gs = rand(1, 3); return false; } // en la esquina o cruzando: en cuanto llegue a la vereda
     const L = p.h.look, nino = L.kind === 'kid', q = this.alguien(p, this.T.peds), W = this.T.world, e = p.edge, S = this.lateral(p), lado = S.la < 0 ? -1 : 1;
     // hacia afuera de la calle (nx, nz)
-    const nx = -S.uz * lado, nz = S.ux * lado, cabe = (d) => { const x = p.pos.x + nx * d, z = p.pos.z + nz * d; return W.blocked && W.blocked(x, z, 0.45) ? null : { x, z }; };
+    const nx = -S.uz * lado, nz = S.ux * lado, filo = Math.abs(S.la) - (e.w / 2 + 0.7), cabe = (d) => { const x = p.pos.x + nx * d, z = p.pos.z + nz * d; return W.blocked && W.blocked(x, z, 0.45) ? null : { x, z }; };
     const id = this.escoge(CAMINA, (k) => {
       if (nino && !NINO.has(k)) return 0;
       if (p.nino) return k === 'cabeza' || k === 'peina' || (k === 'saluda' && q && Math.abs(angDiff(p.heading, Math.atan2(q.pos.z - p.pos.z, q.pos.x - p.pos.x))) < 0.5) ? 1 : 0; // con su hijo de la mano, sin voltearse
       if (k === 'saluda') return q ? 1 : 0;
       if (k === 'beso') return q && !q.tu && adulto(p.h) && adulto(q.h) && !q.nino ? 1 : 0;
-      if (k === 'taxi') return e.drive ? 1 : 0;
+      if (k === 'taxi') return e.drive && filo < 2.4 && (filo < 0.2 || cabe(-filo)) ? 1 : 0; // si alcanza a llegar al filo
       if (k === 'corre') return L.kind === 'old' ? 0 : 1;
       return 1;
     });
@@ -97,7 +114,7 @@ export class PosesCalle {
     if (id === 'corre') { p.prisa = rand(5, 10); this.cuenta.corre = (this.cuenta.corre || 0) + 1; return false; }
     if (id === 'saluda' || id === 'beso') return this.saluda(p, id, q, this.T.peds);
     if (id === 'taxi') { // en el filo, de cara a la calle y volteado hacia los carros que vienen (por su izquierda)
-      const d = -(Math.abs(S.la) - (e.w / 2 + 0.7)); return this.empieza(p, id, { cara: Math.atan2(-nz, -nx) - 0.6, a: d < -0.15 ? cabe(d) : null });
+      return this.empieza(p, id, { cara: Math.atan2(-nz, -nx) - 0.6, a: filo > 0.15 ? cabe(-filo) : null });
     }
     if (id === 'pasadores') { const a = e.drive ? cabe(0.45) : null; return this.empieza(p, id, { a, cara: p.heading }); }
     return this.empieza(p, id, { cara: id === 'brazos' || id === 'cintura' ? Math.atan2(-nz, -nx) + rand(-0.6, 0.6) : p.heading + (p.nino ? 0 : rand(-0.4, 0.4)) });
@@ -114,13 +131,14 @@ export class PosesCalle {
   sigue(p, g, dt) {
     if (g.a) { // primero se arrima
       const dx = g.a.x - p.pos.x, dz = g.a.z - p.pos.z, d = Math.hypot(dx, dz), v = 1.1; g.va += dt;
-      if (d < 0.08 || g.va > 2.5) g.a = null;
+      if (d < 0.08) g.a = null;
+      else if (g.va > 3) { if (d > 0.3 && g.id === 'taxi') { this.corta(p); p.gs = rand(3, 8); return false; } g.a = null; } // algo no lo dejó llegar
       else { const m = Math.min(d, v * dt); p.pos.x += (dx / d) * m; p.pos.z += (dz / d) * m; p.heading += angDiff(p.heading, Math.atan2(dz, dx)) * Math.min(1, dt * 7); stepWalk(p, v, dt); return true; }
     }
     this.voltea(p, g, dt);
     p.swing = 0; p.bob = 0;
     if (this.gesto(p, g, dt)) return true;
-    this.corta(p); p.gs = rand(16, 45);
+    this.corta(p); p.gs = rand(16, 45) * this.ritmo;
     return false;
   }
   voltea(p, g, dt) { const k = angDiff(p.heading, g.cara), m = (p.nino ? 1.5 : 4.5) * dt; p.heading += Math.abs(k) < m ? k : Math.sign(k) * m; g.falta = Math.abs(k); }
