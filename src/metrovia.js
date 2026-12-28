@@ -31,6 +31,8 @@ const COL = {
   floor: '#c9c3b6', bench: '#3c4a55', gate: '#9aa3a8', ramp: '#aaa497', rail: '#c5ccd0',
 };
 export const DECK_H = 0.95;
+// dónde van las puertas de vidrio de un andén de L metros, a lo largo desde su centro
+export const andenDoors = (L) => (L >= 30 ? [-L / 4 + 1, L / 8, L / 2 - 5] : L >= 24 ? [-L / 6 + 1, L / 4] : [L / 6]);
 export const CURB_H = 0.18; // altura del andén de las paradas a nivel de calle (Troncal 4) y de las terminales
 // colores de las troncales (los de la franja de sus buses)
 export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a' };
@@ -215,7 +217,7 @@ export class Metrovia {
       bx(b, -L / 2 + 3.5, v, top + 1, 0.54, 0.06, 0.2, BLUE);
     }
     // paredes y puertas
-    const doors = L >= 30 ? [-L / 4 + 1, L / 8, L / 2 - 5] : L >= 24 ? [-L / 6 + 1, L / 4] : [L / 6];
+    const doors = andenDoors(L);
     const DW = 2.3, WH = 1.0;
     for (const sd of [1, -1]) {
       const open = doorSides.includes(sd), v = sd * (W / 2 - 0.08);

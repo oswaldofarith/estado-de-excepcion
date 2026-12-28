@@ -21,6 +21,13 @@ const por = (a, b) => ({ // producto de cuaterniones
 });
 let ids = 0;
 
+// dónde van dibujadas las ruedas; un camión de tres ejes (recolector.js) maneja como de dos, con el de atrás al medio de los suyos
+const ejesDe = (ws) => {
+  if (!ws || (ws.length !== 4 && ws.length !== 6)) return null;
+  const p = ws.map((w) => [w.position.x, w.position.z]);
+  return p.length === 4 ? p : [p[0], p[1], [(p[2][0] + p[4][0]) / 2, p[2][1]], [(p[3][0] + p[5][0]) / 2, p[3][1]]];
+};
+
 export class Manejo {
   // g: { world, elevated, traffic, player }
   constructor(g) {
@@ -61,12 +68,12 @@ export class Manejo {
     this.v = v;
     const body = v.mesh.userData.body, ws = body.userData.wheels;
     this.y0 = ws ? ws.map((w) => w.position.y) : null;
-    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ws && ws.length === 4 ? ws.map((w) => [w.position.x, w.position.z]) : null));
+    this.f = new FisicaCarro(this.R, this.env(), specDe(v.t, handling(v.t), ejesDe(ws)));
     v.fis = this.f; // traffic.js ya no resuelve sus choques
     v.drive = (dt, t, s, b) => { if (!this.seguro(() => this.maneja(dt, t, s, b))) v.drive(dt, t, s, b); };
     v.sync = () => { this.acomoda(); this.dibuja(); };
     this.caido = 0; this.lean = 0; this.ruta = null;
-    this.coloca();
+    this.coloca(v.apoyo && !v.lift ? v.apoyo.y * v.apoyo.k : 0);
     this.dibuja();
   }
 
@@ -82,14 +89,16 @@ export class Manejo {
     v.mesh.quaternion.identity(); body.quaternion.identity();
     if (ws && this.y0) ws.forEach((w, i) => { w.position.y = this.y0[i] ?? w.position.y; });
     v.sliding = false; v.yawRate = 0; v.pitchVis = v.rollVis = 0; v.steerIn = 0;
+    v.apoyo = { k: 1, y: v.apoyo ? v.apoyo.y : 0.1 }; // se queda a la altura a la que lo dejaste (actors.js)
     v.sync();
   }
 
   // el cuerpo de Rapier, donde el juego dice que está el vehículo
-  coloca() {
+  // sobre: cuánto más arriba del terreno está ya apoyado (la calle dibujada), para que no dé un salto al subirte
+  coloca(sobre = 0) {
     const v = this.v;
     v.y = this.g.elevated.surface(v);
-    this.f.poner(v.pos.x, v.y, v.pos.z, v.heading, v.vel.x, v.vel.z);
+    this.f.poner(v.pos.x, v.y + (sobre ? sobre - 0.03 : 0), v.pos.z, v.heading, v.vel.x, v.vel.z);
     this.calma = 0.35; // al aparecer pegado a otro carro o a una pared, separarse no es un choque
     this.escribe();
   }
@@ -222,7 +231,8 @@ export class Manejo {
     if (ws) {
       spinWheels(v, body);
       if (!this.y0) this.y0 = ws.map((w) => w.position.y); // aparecieron después de subirte
-      ws.forEach((w, i) => { const r = f.ruedas[i]; if (!r) return; w.position.y += (this.y0[i] + r.hub - f.s.r - w.position.y) * 0.6; if (r.trancada) w.rotation.z = -r.giro; });
+      // el tercer eje (recolector.js) va con el segundo
+      ws.forEach((w, i) => { const r = f.ruedas[i < 4 ? i : 2 + (i & 1)]; if (!r) return; w.position.y += (this.y0[i] + r.hub - f.s.r - w.position.y) * 0.6; if (r.trancada) w.rotation.z = -r.giro; });
     }
     if (body.userData.doors || v.doorSwing) animDoors(v, body);
     if (v.t.onSync) v.t.onSync(v); // el cuerpo de atrás del articulado, el que va en la moto

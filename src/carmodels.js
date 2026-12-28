@@ -295,6 +295,7 @@ function beamGeo(L) {
 }
 // llamar cuando un carro sale de la escena para siempre
 export function releaseCarMesh(v) {
+  if (v.t && v.t.suelta) v.t.suelta(v); // el fuelle del articulado (bus3d.js)
   const body = v.mesh && v.mesh.userData.body;
   const key = body && body.userData.key;
   if (!key) return;
@@ -340,6 +341,7 @@ export function updateCarLods(vehicles, px, pz) {
   _near.length = 0;
   for (const v of vehicles) {
     const t = v.t, body = v.mesh && v.mesh.userData.body;
+    if (t && t.lod) { t.lod(v, px, pz); continue; } // el articulado de la Metrovía lleva los suyos (bus3d.js)
     if (!t || !t.model || !body || body.userData.dentGeo) continue;
     const e = bodies.get(body.userData.key);
     if (!e) continue;

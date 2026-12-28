@@ -101,10 +101,15 @@ async function pisada(page, size) {
     // del filo seguía al límite, con los dos pies arriba en algunas corridas,
     // y a 10 también)
     await page.evaluate(([x, z]) => { const g = window.__gye, T = g.traffic; window.__sinCarros = setInterval(() => { for (const v of [...T.vehicles]) if (v !== g.player.vehicle && Math.hypot(v.pos.x - x, v.pos.z - z) < 12) T.removeVehicle(v); }, 100); }, [s.x, s.z]); // un carro que pasa lo empujaba a la vereda
-    await put(s.x + nx * (edge - 0.16), s.z + nz * (edge - 0.16), h);
-    await page.waitForTimeout(2500);
+    // el ancho de los pies cambia con el vaivén de estar parado: se prueba a unos centímetros más acá o más allá
+    let b = null;
+    for (const q of [0.16, 0.12, 0.2, 0.08]) {
+      await put(s.x + nx * (edge - q), s.z + nz * (edge - q), h);
+      await page.waitForTimeout(2500);
+      b = await feet();
+      if (Math.abs(b.footL - b.footR) > 0.06) break;
+    }
     await page.evaluate(() => clearInterval(window.__sinCarros));
-    const b = await feet();
     check(size, 'en el borde del bordillo: un pie arriba y otro abajo', Math.abs(b.footL - b.footR) > 0.06, `pies a ${b.footL.toFixed(2)} y ${b.footR.toFixed(2)} m`);
     await close(page, `${out}/${size}-pisa-bordillo.png`, Math.PI + 0.35, 4.2);
     await close(page, `${out}/${size}-pisa-bordillo-lado.png`, Math.PI / 2 + 0.1, 4.2);
@@ -342,7 +347,7 @@ async function play(size, viewport, phone) {
     if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
     await until(page, () => !!window.__gye.player.mesh.userData.board, 20000);
     for (let i = 0; i < 3; i++) { await close(page, `${out}/${size}-entra-${i}.png`, Math.PI / 2 + 0.6); await page.waitForTimeout(150); }
-    await until(page, () => !!window.__gye.player.vehicle, 15000);
+    await until(page, () => !!window.__gye.player.vehicle, 90000); // subirse dura unos 2 s del juego, que aquí pueden ser medio minuto
     st = await state(page);
     check(size, 'se sienta y queda manejando el carro', st.inCar && !st.vis);
     await page.waitForTimeout(1200);

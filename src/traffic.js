@@ -15,6 +15,7 @@ import { Perros, nuevoPerro } from './perros.js';
 import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
 import { updateBuses } from './busurbano.js';
+import { updateRecolectores } from './recolector.js';
 import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
@@ -60,7 +61,7 @@ export class Traffic {
     this.multitudes = [this.crowd]; // a quiénes les toca un cuerpo 3D; main.js agrega a los vendedores (barrio.js)
     this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
-    this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js)
+    this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js), y el recolector (recolector.js)
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
     // los perros que sacan a pasear en las urbanizaciones de La Aurora
@@ -501,6 +502,7 @@ export class Traffic {
       this.timer = 0.35;
       updateCarLods(this.vehicles, px, pz);
       updateBuses(this.vehicles, px, pz, this.busCerca);
+      updateRecolectores(this.vehicles, px, pz, this.busCerca);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
       this.p3d.reparte(this.multitudes, px, pz, this.camara);

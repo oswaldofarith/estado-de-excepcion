@@ -57,7 +57,8 @@ export class Player {
   }
 
   // enterOnly: con Espacio siempre se sube al carro; con E (o el botón grande) se abre lo que quede a mano
-  toggleCar(enterOnly) {
+  // ya: baja aunque todavía ruede un poco (el que estaba frenando para bajarse, más abajo)
+  toggleCar(enterOnly, ya = false) {
     if (this.noCar) return 'busy'; // en plena pelea de una misión no se sube a ningún carro (cafivas.js)
     if (this.vehicle) {
       const v = this.vehicle;
@@ -74,6 +75,9 @@ export class Player {
         this.sync();
         return 'ok';
       }
+      // el carro todavía rueda: primero frena del todo y ahí se baja solo (update). Antes salía con el carro andando
+      // y se quedaba sentado en el aire, junto a la puerta de atrás, mientras el carro se le iba
+      if (v.absSpeed > 0.5 && !ya) { if (!this.saliendo || this.saliendo.v !== v) this.saliendo = { v, t: 0 }; return 'ok'; }
       // sale por su puerta (la izquierda, la del conductor); si está tapada, por la derecha; si las dos, por detrás
       const fx = Math.cos(v.heading), fz = Math.sin(v.heading), S = specOf(v), ex = exitPoint(S);
       let spot = null;
@@ -182,6 +186,7 @@ export class Player {
     this.leaving = null; this.mesh.userData.board = null;
     if (this.mesh.userData.fl && this.mesh.userData.fl.cut) this.mesh.userData.fl.cut();
     v.boarding = true;
+    if (!v.apoyo) v.apoyo = { k: 0, y: 0 }; // mientras llega a la puerta, el carro sube despacio a su altura de manejar
     if (v.t.onSync) v.t.onSync(v);
     this.entering = this.maneuver = { v, S, side, plan, yaw: p.yaw, path, len, q: 0, phase: 'walk', dead0: !!v.dead, t: 0, wt: 0, bt: 0, w: 0, out, k: doorK(clear, S.len), ds, S0,
       sp: Math.min(this.speed, 5 * gente.k), top, dur: len / top + 0.35 + plan.T };
@@ -218,6 +223,7 @@ export class Player {
     const e = this.entering, v = e.v;
     e.t += dt;
     if (v.absSpeed > 0.05) { const k = Math.exp(-6 * dt); v.vel.x *= k; v.vel.z *= k; if (v.drive) v.drive(dt, 0, 0, true); } // venía andando: frena
+    if (v.apoyo && v.apoyo.k < 1) { v.apoyo.k = Math.min(1, v.apoyo.k + dt / 0.6); v.sync(); }
     const f = this.frameOf(v), side = e.side;
     if (e.phase === 'walk') {
       e.wt += dt;
@@ -293,7 +299,7 @@ export class Player {
     if (!e) return;
     const v = e.v;
     this.endManeuver();
-    this.vehicle = v;
+    this.vehicle = v; this.saliendo = null;
     this.mesh.visible = false;
     this.pos.x = v.pos.x; this.pos.z = v.pos.z;
     this.stoppedT = 0;
@@ -322,8 +328,9 @@ export class Player {
     tickDoors();
     // el juego lo sacó de la maniobra (viaje, misión, arresto): vuelve a lo normal
     if (this.maneuver && this.maneuver !== this.entering && this.maneuver !== this.leaving) this.endManeuver();
+    if (this.saliendo && this.saliendo.v !== this.vehicle) this.saliendo = null;
     if (this.vehicle) {
-      const v = this.vehicle;
+      const v = this.vehicle, sal = this.saliendo;
       let throttle = input.throttle, steer = input.steer;
       if (input.touchMode && input.stickActive) {
         // en el celular: el carro gira hacia donde apunta el joystick
@@ -348,10 +355,12 @@ export class Player {
         } else { throttle = 0; steer = 0; }
       } else if (input.touchMode) { throttle = 0; steer = 0; }
       this.lastHeading = v.heading;
-      v.drive(dt, throttle, steer, input.brake);
+      if (sal) { sal.t += dt; steer = 0; throttle = v.speed > 0.8 ? -1 : v.speed < -0.8 ? 1 : 0; } // pidió bajarse: frena a fondo
+      v.drive(dt, throttle, steer, input.brake || !!sal);
       this.pos.x = v.pos.x; this.pos.z = v.pos.z;
       this.speed = v.absSpeed;
       this.stoppedT = v.absSpeed < 0.6 ? (this.stoppedT || 0) + dt : 0;
+      if (sal && (v.absSpeed <= 0.5 || sal.t > 1.5)) { this.saliendo = null; this.toggleCar(false, true); }
     } else if (this.entering) {
       const e = this.entering;
       if (e.lx !== undefined && Math.hypot(this.pos.x - e.lx, this.pos.z - e.lz) > 2) {
