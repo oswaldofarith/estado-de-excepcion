@@ -707,7 +707,7 @@ export class Cafivas {
     if (key === this.bk) return;
     this.bk = key;
     const seg = (n, max) => Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
-    const pista = this.mis.touch() ? 'Puñete, Patada y Cubrir' : '<b>U</b> puñete · <b>I</b> patada · <b>Y</b> cubrirse';
+    const pista = this.mis.touch() ? 'Puñete, Patada y Cubrir · joystick dos veces: esquivar' : '<b>U</b> puñete · <b>I</b> patada · <b>Y</b> cubrirse · <b>A</b> o <b>D</b> dos veces: esquivar';
     this.el.innerHTML = `<div class="du yo" role="meter" aria-label="Tu energía" aria-valuemin="0" aria-valuemax="${D.vidaMax}" aria-valuenow="${yo}"><span>Tú <small>${yo}/${D.vidaMax}</small></span><div class="du-b">${seg(yo, D.vidaMax)}</div></div>
       <div class="du el" style="--c:${COLOR[st.rival]}" role="meter" aria-label="Energía de ${NOMBRE[st.rival]}" aria-valuemin="0" aria-valuemax="${D.max}" aria-valuenow="${el}"><span>${NOMBRE[st.rival]}</span><div class="du-b">${seg(el, D.max)}</div></div>
       <div class="du-p">${pista}</div>`;

@@ -36,6 +36,11 @@ const PC = [
     [k('U', 'U', 'U'), 'combo: derecha, izquierda y gancho'],
     [k('U', 'I', 'I'), 'combo: puñete, patada baja y patada alta'],
     [k('I', 'I', 'I'), 'combo: patada baja, patada de frente y patada alta'],
+    ['De frente', 'peleando siempre miras a tu oponente: ' + k('A', 'D') + ' te mueven a los lados, ' + k('W') + ' hacia él y ' + k('S') + ' hacia atrás'],
+    ['Lado ×2', 'evasión rápida a ese costado; con ' + k('U') + ', gancho lateral'],
+    ['Atrás ×2', 'te alejas del alcance de sus puños'],
+    ['Adelante ×2', 'te acercas de golpe; con ' + k('U') + ' o ' + k('I') + ', puñete o patada voladora'],
+    ['🖱️ Botón derecho', 'peleando, apretado y arrastrando te mueve; un tirón corto vale por dos toques'],
     ['Tumbar', 'tres golpes seguidos a la misma persona; la patada con salto la tumba de una'],
   ]],
   ['🚗', 'Manejando', [
@@ -95,6 +100,10 @@ const TOUCH = [
     [t('Puñete') + ' ×3', 'combo: derecha, izquierda y gancho'],
     [t('Puñete') + ' ' + t('Patada') + ' ×2', 'combo: puñete, patada baja y patada alta'],
     [t('Patada') + ' ×3', 'combo: patada baja, patada de frente y patada alta'],
+    ['De frente', 'peleando siempre miras a tu oponente: el joystick te mueve a los lados, hacia él o hacia atrás'],
+    ['🕹️ Lado ×2', 'evasión rápida a ese costado; con ' + t('Puñete') + ', gancho lateral'],
+    ['🕹️ Atrás ×2', 'te alejas del alcance de sus puños'],
+    ['🕹️ Adelante ×2', 'te acercas de golpe; con ' + t('Puñete') + ' o ' + t('Patada') + ', golpe volador'],
     ['Tumbar', 'tres golpes seguidos a la misma persona; la patada con salto la tumba de una'],
   ]],
   ['🚗', 'Manejando', [

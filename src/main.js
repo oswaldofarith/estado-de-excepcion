@@ -1081,7 +1081,11 @@ function updateLowView(dt, v, gy) {
     }
     lookHold -= dt;
     const sp = player.speed;
-    if (lookHold <= 0 && sp > 0.5) {
+    if (lookHold <= 0 && fight && fight.foe) {
+      // peleando: la cámara gira con el oponente y lo deja a un lado del personaje, para que no lo tape
+      camYaw += angD(camYaw, fight.foeAngle() - 0.5 * Math.sign(camShoulder || 1)) * Math.min(1, dt * 7);
+      camPitch += (0.14 - camPitch) * Math.min(1, dt * 0.8);
+    } else if (lookHold <= 0 && sp > 0.5) {
       // al caminar, la cámara vuelve detrás del personaje (en el celular solo si va más o menos hacia adelante)
       const d = angD(camYaw, player.heading);
       if (Math.abs(d) < (input.touchMode ? 1.2 : 2.3)) camYaw += d * Math.min(1, dt * (input.touchMode ? 1.4 : 3.2) * Math.min(1, sp / 3));
@@ -1334,7 +1338,7 @@ function soundEnv(dt) {
   return {
     vehicle: player.vehicle, night: NIGHT.value, hour: daynight.hour, rain: lluvia.rain, wet: lluvia.wet,
     nearRiver: riverDist(x, z, world), near: traffic.nearestAudible(x, z), burn: damage.nearFire,
-    foot: player.vehicle ? 0 : player.speed / gente.k,
+    foot: player.vehicle ? 0 : (player.fMove ? Math.hypot(player.fMove.x, player.fMove.z) : player.speed) / gente.k,
     zone: e.zone, tier: e.tier, wild: e.wild, airport: e.airport, scene: e.scene, ear: e.ear,
   };
 }
