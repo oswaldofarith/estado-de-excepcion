@@ -6,6 +6,7 @@
 // con la multitud de instancias de crowd.js.
 import { Vehicle, CAR_TYPES } from './actors.js';
 import './metrobus.js'; // registra el tipo de vehículo «metro»
+import { busBajando } from './busurbano.js'; // y el dibujo de los rígidos
 import { DECK_H, deckH, andenDoors } from './metrovia.js';
 import { heightAt } from './terrain.js';
 import { edgesNear, distToEdge } from './graph.js';
@@ -224,6 +225,7 @@ export class CityLife {
         if (this.world.elev && this.world.elev.near(x, z)) continue;
         if (this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 24)) continue;
         const type = Math.random() < (NEW_SHARE[r.ref] ?? 0.3) ? 'metro2_' + r.ref : 'metro';
+        if (CAR_TYPES[type].dibujo && busBajando(CAR_TYPES[type].dibujo)) continue; // su modelo se está bajando: sale en la próxima vuelta
         const v = new Vehicle(this.world, type, x, z, Math.atan2(q.dz, q.dx));
         v.driver = 'ai';
         v.metro = true;

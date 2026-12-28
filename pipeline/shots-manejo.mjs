@@ -103,7 +103,7 @@ if (parte === 'hoy') {
   check('con el manejo de hoy: no se baja Rapier', !pedidos.some((u) => /rapier/i.test(u)), `${pedidos.length} pedidos`);
 } else if (parte === 'tipos') {
   await E(() => { window.__gye.damage.off = true; return window.__quieto(); });
-  const tipos = ['propio', 'sedan', 'taxi', 'moto_', 'bus', 'bus_p0', 'metro_p0', 'rig_p0', 'camion_p0', 'cisterna', 'ambulancia', 'basura', 'mixer_0', 'pol_'];
+  const tipos = ['propio', 'sedan', 'taxi', 'moto_', 'bus_urbano', 'metro', 'rig_p0', 'camion_p0', 'cisterna', 'ambulancia', 'basura', 'mixer_0', 'pol_'];
   for (const k of tipos) {
     const r = await E(async ([k, h]) => {
       const g = window.__gye, P = g.player;
@@ -164,7 +164,7 @@ if (parte === 'hoy') {
   // todos los puentes y túneles, de punta a punta y sin tráfico: no se cae, no se traba y no choca con barandas
   await E(() => window.__quieto());
   const k4 = +parte.slice(5), n = await E(() => { const g = window.__gye; window.__sube(g.ownCar); window.__solo(); return window.__gye.manejo.g.elevated.paths.length; });
-  const clase = ['propio', 'bus_p0', 'moto_', 'rig_p0'], cuenta = {};
+  const clase = ['propio', 'bus_urbano', 'moto_', 'rig_p0'], cuenta = {};
   for (let i = 0; i < n; i++) if (i < 5 ? k4 < 4 : i % 8 === k4) {
     const tipo = i < 5 ? clase[k4] : clase[((i >> 3) + k4) % 4];
     for (const dir of i < 5 ? [1, -1] : [i & 16 ? 1 : -1]) {
@@ -174,7 +174,7 @@ if (parte === 'hoy') {
         const v = tipo === 'propio' ? g.ownCar : window.__nuevo(id, S[0].x, S[0].z, h); window.__sube(v); window.__solo(); g.damage.repair(v); v.fuel = 1; window.__r = null; window.__piloto(); window.__pon(v, S[0].x, S[0].z, h);
         await window.__corre(0.7);
         window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
-        let hz = 0, dy = 0, en = 0, m = 0; const seg = 12 + (p.sB - p.sA) / (tipo === 'bus_p0' || tipo === 'rig_p0' ? 5 : 7);
+        let hz = 0, dy = 0, en = 0, m = 0; const seg = 12 + (p.sB - p.sA) / (tipo === 'bus_urbano' || tipo === 'rig_p0' ? 5 : 7);
         let fuera = null; const s = await window.__corre(seg, (v) => { if (!v) { fuera = [g.police.level, g.fight && !!g.fight.active]; return true; } if (window.__r.d < 7) return true; m++; if (v.el === p) { en++; const q = v.elQ; if (q) dy = Math.max(dy, Math.abs(v.y - el.yAt(p, q.s, v.pos.x, v.pos.z))); } hz = Math.max(hz, v.absSpeed); return false; });
         const S0 = window.__s, o = { i, n: p.n, id, dir, L: p.sB - p.sA, s, seg, d: window.__r.d, en: en / Math.max(1, m), dy, v: hz * 3.6, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, fuera, duros: S0.duros.slice(0, 4), x: v.pos.x, z: v.pos.z, dano: v.damage };
         if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
@@ -189,7 +189,7 @@ if (parte === 'hoy') {
   // el mismo choque con los dos manejos (con «hoy» al final, el de antes): cuánto daña y cuánto mueve
   await E(() => window.__quieto()); await E(() => { window.__gye.police.crime = () => {}; });
   const T = [];
-  for (const tipo of ['propio', 'bus_p0', 'moto_']) for (const contra of ['parado', 'de frente', 'por atrás', 'costado', 'pared']) for (const kmh of [15, 30, 50, 80]) T.push([tipo, contra, kmh]);
+  for (const tipo of ['propio', 'bus_urbano', 'moto_']) for (const contra of ['parado', 'de frente', 'por atrás', 'costado', 'pared']) for (const kmh of [15, 30, 50, 80]) T.push([tipo, contra, kmh]);
   for (const [tipo, contra, kmh] of T) {
     const r = await E(async ([tipo, contra, kmh, h]) => {
       const g = window.__gye, V = kmh / 3.6; if (contra === 'pared') h += Math.PI / 2;
