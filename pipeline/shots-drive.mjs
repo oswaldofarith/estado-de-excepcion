@@ -127,6 +127,7 @@ async function play(size, viewport, phone) {
     for (const [imp, side] of [[22, 0.6], [23, -0.6], [22, 0], [23, 0.3], [22, -0.3], [22, 0]]) {
       await page.evaluate(([imp, side]) => {
         const v = window.__gye.player.vehicle, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+        v.vel.x = v.vel.z = 0; // andando, hasta el cuadro siguiente avanza casi un metro y el golpe ya no caía en la trompa
         v.bump(imp, v.pos.x + fx * v.t.L / 2 - fz * side, v.pos.z + fz * v.t.L / 2 + fx * side, -fx, -fz);
       }, [imp, side]);
       await waitFor(page, () => !window.__gye.player.vehicle || !window.__gye.player.vehicle.hit, 15000);
