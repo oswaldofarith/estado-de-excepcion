@@ -93,7 +93,7 @@ if (parte === 'retratos' || parte === 'variantes') {
 } else for (const [lugar, en] of [['centro', '-300,900'], ['mercado', '-462,350'], ['cnel', '-1079,-5130'], ['gimnasio', '-1242,-1578'], ['barrio', '-1214,4098']]) {
   if (parte === 'noche' && ['gimnasio', 'mercado'].includes(lugar)) continue;
   const { ctx, page, errors } = await abre(`en=${en}&hora=${parte === 'noche' ? 20.5 : 12}`, { width: 1280, height: 760 });
-  const r = await saca(page, ([ids, quien]) => { let r; for (let i = 9; i < 15; i++) { window.__semilla(i); r = window.__calle(ids); if (r.ids && r.ids.some((k) => (quien ? k === quien : ids.includes(k)))) break; } window.__quieto(false); return r; }, [IDS, { mercado: 'indigena-anaco', cnel: 'trabajador-cnel' }[lugar] || null]);
+  const r = await saca(page, ([ids, quien]) => { let r; for (let i = 9; i < (innerWidth < innerHeight ? 25 : 15); i++) { window.__semilla(i); r = window.__calle(ids); if (r.ids && r.ids.some((k) => (quien ? k === quien : ids.includes(k)))) break; } window.__quieto(false); return r; }, [IDS, { mercado: 'indigena-anaco', cnel: 'trabajador-cnel' }[lugar] || null]);
   if (r) { guarda(`${parte}-${lugar}`, r.foto); check(`${lugar}: salen los nuevos`, !!r.ids && r.ids.some((i) => IDS.includes(i)), JSON.stringify(r.con)); }
   if (parte === 'dia' && lugar !== 'gimnasio' || lugar === 'centro') { await page.waitForTimeout(2500); await page.screenshot({ path: `${out}/${size}-${parte}-${lugar}-jugando.png`, timeout: 90000 }).catch(() => {}); }
   check(`${lugar}: sin errores en la consola`, !errors.length, errors.slice(0, 2).join(' | ')); await ctx.close();
