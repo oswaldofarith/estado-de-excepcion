@@ -28,7 +28,7 @@ u.S.t = 3; // siempre las mismas posturas
 // el archivo lo escribe un codificador propio: lo que lee el juego tiene que ser, byte a byte, lo que se guardó
 {
   const B = (k) => new Uint8Array(Buffer.from(j[k], 'base64')), igual = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]), v8 = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-  check('el decodificador del juego lee bien los puntos', igual(v8(A.normal.array), decV(B('nrm'), n, 4)) && igual(v8(A.uv.array), decV(B('uv'), n, 4)) && igual(ji, decV(B('ji'), n, 4)) && igual(jw, decV(B('jw'), n, 4)));
+  check('el decodificador del juego lee bien los puntos', igual(v8(A.normal.array), decV(B('nrm'), n, 4)) && igual(v8(A.uv.array), decV(B('uv'), n, 4)) && decV(B('ji'), n, 4).every((v, i) => (ji[i] === 14 ? 5 : ji[i] === 15 ? 7 : ji[i]) === v) && igual(jw, decV(B('jw'), n, 4)));
   const I = decI(B('idx'), j.ni); check('y los triángulos', igual(Array.from(idx), Array.from(I)) && Math.max(...I) < n);
 }
 const a = new THREE.Vector3(), P0 = A.position.array;

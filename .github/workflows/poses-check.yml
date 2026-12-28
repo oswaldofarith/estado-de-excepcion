@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [retratos-0, retratos-1, retratos-2, retratos-3, retratos-4, retratos-5, panel-pc, panel-tel]
+        parte: [retratos-0, retratos-1, retratos-2, retratos-3, retratos-4, retratos-5, panel-pc, panel-tel, calle-pc, calle-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
