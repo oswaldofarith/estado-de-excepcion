@@ -103,7 +103,7 @@ function enderezar(r, O) {
   }
 }
 const PIERNAS = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]];
-const CODO = 0.02;
+const MANO = 0.09; // m sobre el plano en que descansa: con manga gruesa y un brazo encima de la vereda, menos se hunde
 const MIRA = 0.3; // rad: lo más que voltea la cabeza sin pelear
 // E: cuerpoVacio() · d: esqueleto() · Q, hx, hy, hz, pelea, q0, x, y, z, s: lo que entrega crowd.js a h.m3
 // alza: lo que y ya trae de más por estar tendida (q0 la acuesta): aquí se cambia por lo que necesita este cuerpo
@@ -162,11 +162,6 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
       const l = Math.hypot(m, vy); eje(_a, -vz / m, 0, vx / m, Math.min(1.5, Math.asin(lim(falta / l, -1, 1)) - Math.asin(vy / l)));
       gira(E, a, f, _a, O);
     }
-    if (d.recto) for (const { a, f } of LADOS) { // y el codo, que con manga gruesa se hunde antes que la mano
-      const vx = T[f * 3] - T[a * 3], vy = T[f * 3 + 1] - T[a * 3 + 1], vz = T[f * 3 + 2] - T[a * 3 + 2], m = Math.hypot(vx, vz), l = Math.hypot(m, vy), falta = bajo + 0.05 + CODO * echado - T[a * 3 + 1];
-      if (vy >= falta || m < 1e-3) continue;
-      eje(_a, -vz / m, 0, vx / m, Math.min(0.9, Math.asin(lim(falta / l, -1, 1)) - Math.asin(vy / l))); gira(E, a, f, _a, O);
-    }
   }
   const cx = hx * d.pierna + O[0], cz = hz * d.pierna;
   for (let j = 0; j < NB; j++) { T[j * 3] += cx; T[j * 3 + 1] -= bajo; T[j * 3 + 2] += cz; }
@@ -184,6 +179,17 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
       if (ac - ap < 0.25) break;
       eje(_a, -uz, 0, ux, lim((hp - hc) / (ac - ap), -0.3, 0.3) * cuanto); mul(_a, 0, E.q0, 0, E.q0, 0);
     }
+    if (d.recto && cuanto > 0) { // los brazos que quedarían bajo la vereda se abren desde el hombro
+      let suelo = Infinity; const n = Math.hypot(gx, 1, gz); _c[0] = -E.q0[0]; _c[1] = -E.q0[1]; _c[2] = -E.q0[2]; _c[3] = E.q0[3]; rot(_c, 0, -gx / n, 1 / n, -gz / n, _n, 0); // _n: hacia arriba, vista desde el cuerpo
+      for (const p of d.cuerpo) { enPiel(E, p.c); suelo = Math.min(suelo, _p[0] * _n[0] + _p[1] * _n[1] + _p[2] * _n[2]); }
+      for (const lado of LADOS) for (const mano of [false, true]) {
+        const { a, f } = lado; if (mano) enHueso(E, f, d.palma[0], d.palma[1], d.palma[2] * lado.s); else for (let k = 0; k < 3; k++) _p[k] = T[f * 3 + k];
+        const vx = _p[0] - T[a * 3], vy = _p[1] - T[a * 3 + 1], vz = _p[2] - T[a * 3 + 2], l = Math.hypot(vx, vy, vz), h = vx * _n[0] + vy * _n[1] + vz * _n[2], falta = suelo + MANO - (T[a * 3] * _n[0] + T[a * 3 + 1] * _n[1] + T[a * 3 + 2] * _n[2]);
+        if (h >= falta || l < 1e-3) continue;
+        const ex = vy * _n[2] - vz * _n[1], ey = vz * _n[0] - vx * _n[2], ez = vx * _n[1] - vy * _n[0], m = Math.hypot(ex, ey, ez); if (m < 1e-3) continue;
+        eje(_a, ex / m, ey / m, ez / m, Math.min(0.9, Math.asin(lim(falta / l, -1, 1)) - Math.asin(lim(h / l, -1, 1))) * cuanto); gira(E, a, f, _a, O);
+      }
+    }
     let min = Infinity; const ve = () => { rot(E.q0, 0, _p[0], _p[1], _p[2], _w, 0); min = Math.min(min, _w[1] - gx * _w[0] - gz * _w[2]); };
     for (const p of d.cuerpo) { enPiel(E, p.c); ve(); }
     for (const lado of LADOS) { enHueso(E, lado.f, d.palma[0], d.palma[1], d.palma[2] * lado.s); ve(); for (const v of d.suela) { enHueso(E, lado.pie, v[0], v[1], v[2] * lado.s); ve(); } }
@@ -191,7 +197,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   }
 }
 // un punto del cuerpo, visto desde un hueso o de la piel (con todos los suyos), en _p
-const _p = new Float64Array(3);
+const _p = new Float64Array(3), _n = new Float64Array(3);
 const enHueso = (E, j, x, y, z) => { rot(E.R, j * 4, x, y, z, _p, 0); for (let k = 0; k < 3; k++) _p[k] += E.T[j * 3 + k]; };
 const enPiel = (E, c) => { let x = 0, y = 0, z = 0; for (let i = 0; i < c.length; i += 5) { const j = c[i], w = c[i + 4]; rot(E.R, j * 4, c[i + 1], c[i + 2], c[i + 3], _v, 0); x += w * (E.T[j * 3] + _v[0]); y += w * (E.T[j * 3 + 1] + _v[1]); z += w * (E.T[j * 3 + 2] + _v[2]); } _p[0] = x; _p[1] = y; _p[2] = z; };
 const LADOS = [{ s: -1, a: B.armL, f: B.foreL, pie: B.footL }, { s: 1, a: B.armR, f: B.foreR, pie: B.footR }];
