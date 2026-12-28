@@ -43,7 +43,6 @@ const world = (bone, p) => { m.multiplyMatrices(bones[ID[bone]].matrixWorld, inv
 // y se compara con anillos del tronco (altura, radio adelante, atrás, al costado) más media mano
 const TORSO = [[0.95, 0.185, 0.153, 0.209], [1.01, 0.179, 0.175, 0.231], [1.07, 0.178, 0.178, 0.235], [1.13, 0.181, 0.171, 0.23],
   [1.19, 0.176, 0.175, 0.223], [1.25, 0.175, 0.179, 0.228], [1.31, 0.172, 0.188, 0.215], [1.37, 0.166, 0.191, 0.207], [1.43, 0.151, 0.189, 0.202]]; // cadera y chaqueta (medidas en la malla)
-  [1.19, 0.157, 0.116, 0.169], [1.25, 0.164, 0.112, 0.165], [1.31, 0.167, 0.097, 0.165], [1.37, 0.182, 0.091, 0.165], [1.43, 0.185, 0.093, 0.16]]; // cadera y chaqueta (medidas en la malla)
 const mi = new THREE.Matrix4();
 function inTorso(hw) {
   for (const b of ['spine', 'chest']) {
