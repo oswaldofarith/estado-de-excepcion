@@ -49,7 +49,7 @@ const inPage = () => {
     const { k, ux, uz } = q, c = document.createElement('canvas'); c.width = 1500; c.height = 720; const l = [], a = Math.atan2(-uz, -ux), dat = [];
     for (let i = 0; i < n; i++) { const h = window.__crea(id, true); if (!h) return null; const b = (i - (n - 1) / 2) * 0.98 * k; l.push({ h, k, x: q.ox - uz * b, z: q.oz + ux * b, a: a + ((i * 7) % 3 - 1) * 0.25 }); dat.push([h.look.shirt, h.look.pants, h.look.skin, h.look.hair]); }
     for (let i = 0; i < 30; i++) for (const p of l) { p.sw = p.bo = 0; if (!i) C.flush(DT); C.pose(p.h, p.x, y(p.x, p.z), p.z, p.a, 0, 0); if (p === l[n - 1]) C.flush(DT); }
-    recorta(c.getContext('2d'), camara(q.ox - ux * 8 * k, y(q.ox, q.oz) + 1.25 * k, q.oz - uz * 8 * k, q.ox, y(q.ox, q.oz) + 0.9 * k, q.oz, innerWidth < innerHeight ? 70 : 18), 0, 1500, 720);
+    recorta(c.getContext('2d'), camara(q.ox - ux * 8 * k, y(q.ox, q.oz) + 1.25 * k, q.oz - uz * 8 * k, q.ox, y(q.ox, q.oz) + 0.9 * k, q.oz, innerWidth < innerHeight ? 70 : 20.5), 0, 1500, 720);
     for (const p of l) C.remove(p.h); return { foto: c.toDataURL('image/jpeg', 0.92), dat };
   };
   window.__reparte = (x = g.player.pos.x, z = g.player.pos.z) => { S.t0 = 0; S.revisa(T.peds, x, z, 0); for (let i = 0; i < 3; i++) { S.t0 = 0; S.reparte(T.multitudes, x, z, null); } };

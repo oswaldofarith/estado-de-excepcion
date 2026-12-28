@@ -154,13 +154,14 @@ function visteNuevo(L, id, out) {
   else if (id === ATL) { T = L.shirt; B = L.pants; Z = L.shoe; tela(); }
   else if (id === IND) { T = L.shawl; B = L.skirt; E = L.hat === 'felt' ? L.hatCol : null; H = null; }
   else if (id === VEN) { T = L.shirt; B = L.pants; E = de(MANDIL, 6); }
-  else if (id === CAR) { T = L.shirt; B = L.pants; E = L.acc === 'bag' ? L.accCol : de(CARTERA, 5); Z = L.shoe; if (luz(T) < 0.06) T = de(BLUSA, 7); }
+  else if (id === CAR) { T = L.shirt; B = L.pants; E = L.acc === 'bag' ? L.accCol : de(CARTERA, 5); Z = L.shoe; if (luz(T) < 0.06) T = de(BLUSA, 7); if (luz(H) > 0.3 && s(8) < 0.5) H = de(TINTE, 5); }
   else if (id === TER) { T = B = L.shirt; E = parecidos(L.trim, L.shirt) ? '#8a1c2c' : L.trim; }
   else if (id === NEN) { T = luz(L.shirt) > 0.14 ? L.shirt : de(CLARAS, 7); B = luz(L.pants) < 0.3 ? L.pants : de(AZUL, 8); }
   const acc = id === TRE && L.acc === 'bag' ? empaca(L.accCol) + 1 : 0;
   out.set([empaca(S), empaca(T), empaca(B), empaca(H), empaca(E), empaca(Z), empaca(adorno), pat, hem, manga, acc, 0, (L.kind === 'teen' ? 0.92 : 0.95) + s(2) * 0.09, 0, barriga, 0]);
   return out;
 }
+const TINTE = ['#1b1512', '#2e1f14', '#3b2a1a', '#4a2f1c', '#6f6f6c']; // la mitad de las mayores se tiñe las canas
 const BLUSA = ['#e6a8b4', '#9fc3e6', '#c9b6e4', '#f2c78a', '#a8d5ba', '#e15554', '#5bc0eb'];
 const CARTERA = ['#3a2a20', '#7a4b2a', '#111111', '#a0522d', '#c9a27c', '#8a1c2c', '#2b2d42'];
 const CORREA = ['#1c1410', '#3b2a1e', '#111111', '#5c3a22'];
