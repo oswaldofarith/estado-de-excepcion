@@ -36,21 +36,24 @@ const entre = (o, ax, ay, az, bx, by, bz) => {
 };
 
 // ---------- el esqueleto de un modelo ----------
+// una articulación con su lado (armR…) manda sobre la que vale para los dos
 // j: el archivo del modelo · pos: sus vértices · ji, jw: sus huesos y pesos
 // est (peatones3d.js): { brazos: cuánto se abren, paso: cuánto de la zancada (la falda no deja más) }
 export function esqueleto(j, pos, ji, jw, est = {}) {
-  const J = j.juntas, joint = HU.map((k) => { const p = J[k.replace(/[LR]$/, '')] || J[k]; return [p[0], p[1], k.endsWith('L') ? -p[2] : p[2]]; });
+  const J = j.juntas, joint = HU.map((k) => { const p = J[k] || J[k.replace(/[LR]$/, '')]; return [p[0], p[1], k.endsWith('L') ? -p[2] : p[2]]; });
   const menos = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const bind = joint.map(() => [0, 0, 0, 1]), off = joint.map((p, i) => (PARENT[i] < 0 ? p : menos(p, joint[PARENT[i]])));
   for (const s of ['L', 'R']) {
     for (const [a, b, c] of [['arm', 'fore', 'mano'], ['thigh', 'shin', 'foot']]) {
-      const E = [J[c][0], J[c][1], s === 'L' ? -J[c][2] : J[c][2]], d1 = menos(joint[B[b + s]], joint[B[a + s]]), d2 = menos(E, joint[B[b + s]]), l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
+      const e = J[c + s] || J[c], E = [e[0], e[1], s === 'L' ? -e[2] : e[2]], d1 = menos(joint[B[b + s]], joint[B[a + s]]), d2 = menos(E, joint[B[b + s]]), l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
       bind[B[a + s]] = qfromTo([0, -1, 0], d1.map((v) => v / l1)); bind[B[b + s]] = qfromTo([0, -1, 0], d2.map((v) => v / l2));
       off[B[b + s]] = [0, -l1, 0]; if (c === 'foot') off[B[c + s]] = [0, -l2, 0];
     }
     bind[B['foot' + s]] = [...eje([], 0, 1, 0, (s === 'L' ? 1 : -1) * (j.abre || 0) * 0.6)]; // los pies, menos abiertos
   }
   // piel: girar de vuelta desde el reposo. Un punto p del modelo queda en T + R · conj(reposo) · (p − articulación)
+  // quien lleva la mano a la correa del bolso no mece ese brazo: se queda como en su modelo
+  let fija = null; if (J.armR) { fija = new Float64Array(8); fija.set(bind[B.armR], 0); const b = bind[B.armR]; mul([-b[0], -b[1], -b[2], b[3]], 0, bind[B.foreR], 0, fija, 4); }
   const bc = new Float64Array(NB * 4), O = new Float64Array(NB * 3), Jn = new Float64Array(NB * 3);
   for (let i = 0; i < NB; i++) { const b = bind[i]; bc.set([-b[0], -b[1], -b[2], b[3]], i * 4); O.set(off[i], i * 3); Jn.set(joint[i], i * 3); }
   const aHueso = (i, p) => { rot(bc, i * 4, p[0] - joint[i][0], p[1] - joint[i][1], p[2] - joint[i][2], _v, 0); return [_v[0], _v[1], _v[2]]; };
@@ -60,13 +63,13 @@ export function esqueleto(j, pos, ji, jw, est = {}) {
   const suma = (i) => jw[i * 4] + jw[i * 4 + 1] + jw[i * 4 + 2] + jw[i * 4 + 3];
   for (let i = 0; i < n; i++) { let k = 0; for (let t = 1; t < 4; t++) if (jw[i * 4 + t] > jw[i * 4 + k]) k = t; due[i] = ji[i * 4 + k]; }
   // el centro de la palma derecha, visto desde el antebrazo
-  const pal = [0, 0, 0]; let np = 0;
-  for (let i = 0; i < n; i++) if (due[i] === B.foreR && pos[i * 3 + 1] < J.mano[1] - 0.012 * j.alto && pos[i * 3 + 1] > J.mano[1] - 0.056 * j.alto) { np++; for (let k = 0; k < 3; k++) pal[k] += pos[i * 3 + k]; }
+  const pal = [0, 0, 0]; let np = 0; const mano = J.manoR || J.mano;
+  for (let i = 0; i < n; i++) if (due[i] === B.foreR && (J.manoR ? Math.hypot(pos[i * 3] - mano[0], pos[i * 3 + 1] - mano[1], pos[i * 3 + 2] - mano[2]) < 0.05 * j.alto && pos[i * 3 + 1] > mano[1] : pos[i * 3 + 1] < mano[1] - 0.012 * j.alto && pos[i * 3 + 1] > mano[1] - 0.056 * j.alto)) { np++; for (let k = 0; k < 3; k++) pal[k] += pos[i * 3 + k]; }
  
   const borde = contorno(pos, due, (j, p) => p).map(([j, x, y, z]) => { let i = 0; while (due[i] !== j || pos[i * 3] !== x || pos[i * 3 + 1] !== y || pos[i * 3 + 2] !== z) i++; return { pierna: j >= B.thighL, c: piel(i) }; });
   const conj = [bc[B.footR * 4], bc[B.footR * 4 + 1], bc[B.footR * 4 + 2], bc[B.footR * 4 + 3]];
   const suela = j.suela.map((s) => { rot(conj, 0, s[0], s[1], s[2], _v, 0); return [_v[0], _v[1], _v[2]]; });
-  return { off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1 };
+  return { off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija };
 }
 
 // lo que se guarda de cada persona en cada cuadro: giros y lugar de sus huesos (en su cuerpo) y dónde está parada
@@ -85,6 +88,11 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   if (suelto > 0.01) for (const lado of LADOS) { // los brazos, algo más abiertos que en la figura de la multitud
     eje(_a, 1, 0, 0, -lado.s * d.brazos * suelto); mul(_a, 0, q, lado.a * 4, q, lado.a * 4);
     eje(_a, 0, 0, 1, d.codo * suelto); mul(q, lado.f * 4, _a, 0, q, lado.f * 4);
+  }
+  if (d.fija && suelto > 0.01) for (let t = 0; t < 2; t++) {
+    const o = (B.armR + t) * 4, f = t * 4, sg = q[o] * d.fija[f] + q[o + 1] * d.fija[f + 1] + q[o + 2] * d.fija[f + 2] + q[o + 3] * d.fija[f + 3] < 0 ? -1 : 1;
+    for (let k = 0; k < 4; k++) q[o + k] = q[o + k] * (1 - suelto) + d.fija[f + k] * sg * suelto;
+    nrm(q, o);
   }
   // tronco, y la cabeza: tendido descansa hacia atrás; de pie mira casi al frente, con un vaivén corto
   mul(q, 0, q, 4, _c, 0); mul(_c, 0, q, 8, _c, 0);
