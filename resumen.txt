@@ -1,0 +1,40 @@
+ok   pc: el Deepal S05 está al lado al empezar {"name":"Deepal S05","own":true,"ev":true,"d":3.4438350715454886,"det":true,"tris":21402,"doors":true,"wheels":9,"inTraffic":0}
+ok   pc: se ve con su modelo detallado 21402 triángulos
+ok   pc: no sale en el tráfico 
+ok   pc: las dos puertas delanteras se abren del todo [-1.12,1.12]
+ok   pc: con «Carros reales de cerca» apagado el Deepal sigue detallado nivel 0
+ok   pc (inicio): sin errores en la consola 
+ok   pc-dia: modelo detallado 
+ok   pc-dia: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   pc-dia: sube al carro ángulo máximo visto de la puerta 1.15 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   pc-dia: el aviso al subir dice Deepal S05 Deepal S05 · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   pc-dia: manejando sigue detallado {"withCar":{"triangles":637455,"calls":150},"without":{"triangles":599525,"calls":138},"carTris":21402,"level":0,"fps":1.3}
+ok   pc-dia: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.02
+ok   pc-dia: sin errores en la consola 
+ok   pc-noche: modelo detallado 
+ok   pc-noche: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   pc-noche: sube al carro ángulo máximo visto de la puerta 1.15 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   pc-noche: el aviso al subir dice Deepal S05 Deepal S05 · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   pc-noche: manejando sigue detallado {"withCar":{"triangles":650164,"calls":153},"without":{"triangles":611806,"calls":139},"carTris":21402,"level":0,"fps":0.5}
+ok   pc-noche: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.01
+ok   pc-noche: sin errores en la consola 
+ok   tel-dia: modelo detallado 
+ok   tel-dia: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   tel-dia: sube al carro ángulo máximo visto de la puerta 1.15 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   tel-dia: el aviso al subir dice Deepal S05 Deepal S05 · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   tel-dia: manejando sigue detallado {"withCar":{"triangles":443040,"calls":105},"without":{"triangles":419926,"calls":93},"carTris":21402,"level":0,"fps":2.3}
+ok   tel-dia: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.02
+ok   tel-dia: sin errores en la consola 
+ok   tel-noche: modelo detallado 
+ok   tel-noche: al subir se manda abrir la puerta del conductor {"r":"ok","mine":true,"swing":true}
+ok   tel-noche: sube al carro ángulo máximo visto de la puerta 1.15 (la prueba va muy lenta; la medida buena es la de «mini»)
+ok   tel-noche: el aviso al subir dice Deepal S05 Deepal S05 · tu carroEléctrico: casi no suena y acelera de inmediato
+ok   tel-noche: manejando sigue detallado {"withCar":{"triangles":448454,"calls":120},"without":{"triangles":421528,"calls":108},"carTris":21402,"level":0,"fps":1}
+ok   tel-noche: al bajar se manda abrir la puerta ok, ángulo máximo visto 0.01
+ok   tel-noche: sin errores en la consola 
+ok   mini: al subir la puerta del conductor se abre y se vuelve a cerrar {"fps":5,"tries":1,"r1":"ok","r2":"ok","inside":true,"out":true,"maxIn":1.15,"maxOut":1.03,"closedIn":0,"closedOut":0}
+ok   mini: al bajar la puerta se abre y se vuelve a cerrar 5 cuadros por segundo
+ok   mini: sin errores en la consola 
+ok   administración: el Deepal S05 está en la lista {"item":{"name":"Deepal S05","group":"Tu carro","lock":"Siempre activo: es el carro de tu personaje"},"credits":["Deepal S05 (hecho para el juego a partir de un modelo generado con IA)"]}
+ok   créditos: el Deepal figura como hecho para el juego Deepal S05 (hecho para el juego a partir de un modelo generado con IA)
+ok   viaje/administración: sin errores en la consola 
