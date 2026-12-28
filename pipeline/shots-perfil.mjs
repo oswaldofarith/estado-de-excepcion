@@ -70,11 +70,11 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { const p = window.__gye.phone; p.typing = null; p.close(); });
 
   // ---------- el círculo del historial ----------
-  await page.evaluate(() => window.__gye.historial.open());
+  await page.evaluate(() => { const g = window.__gye, h = g.historial; for (const f of h.lista()) g.missions.done.add(f.m.id); h.open(); }); // con todo completado, para que salgan las fotos
   await waitFor(page, () => window.__gye.historial.isOpen, 5000);
   await page.waitForTimeout(700);
   const n = await page.evaluate(() => { const l = [...document.querySelectorAll('#hist .h-pic img')]; return { n: l.length, mal: l.filter((i) => !i.complete || !i.naturalWidth).length, baby: l.some((i) => (i.getAttribute('src') || '').includes('foto-baby')) }; });
-  check(size, 'historial: las fotos cargan', n.mal === 0, JSON.stringify(n));
+  check(size, 'historial: las fotos cargan, y la de Cafiva Baby es la nueva', n.n > 0 && n.mal === 0 && n.baby, JSON.stringify(n));
   await shot('5-historial');
 
   check(size, 'sin errores de JavaScript', errors.length === 0, errors.slice(0, 3).join(' | '));
