@@ -156,7 +156,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
     for (const p of d.cuerpo) { enPiel(E, p.c); bajo = Math.min(bajo, _p[1]); }
     for (const lado of LADOS) { // un puño que quedaría bajo el piso: el brazo se abre desde el hombro
       const a = lado.a, f = lado.f; rot(R, f * 4, d.palma[0], d.palma[1], d.palma[2] * lado.s, _v, 0);
-      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + (d.recto ? 0.065 : 0.035) * echado - T[a * 3 + 1];
+      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + (d.recto ? +(globalThis.process?.env.ALTO || 0.065) : 0.035) * echado - T[a * 3 + 1];
       if (vy >= falta || m < 1e-3) continue;
       const l = Math.hypot(m, vy); eje(_a, -vz / m, 0, vx / m, Math.min(1.5, Math.asin(lim(falta / l, -1, 1)) - Math.asin(vy / l)));
       gira(E, a, f, _a, O);
