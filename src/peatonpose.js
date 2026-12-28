@@ -69,12 +69,39 @@ export function esqueleto(j, pos, ji, jw, est = {}) {
   const borde = contorno(pos, due, (j, p) => p).map(([j, x, y, z]) => { let i = 0; while (due[i] !== j || pos[i * 3] !== x || pos[i * 3 + 1] !== y || pos[i * 3 + 2] !== z) i++; return { pierna: j >= B.thighL, c: piel(i) }; });
   const conj = [bc[B.footR * 4], bc[B.footR * 4 + 1], bc[B.footR * 4 + 2], bc[B.footR * 4 + 3]];
   const suela = j.suela.map((s) => { rot(conj, 0, s[0], s[1], s[2], _v, 0); return [_v[0], _v[1], _v[2]]; });
-  return { off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija, recto: est.recto || 0, mano: est.mano || 0 };
+  return { off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija, recto: est.recto || 0 };
 }
 
 // lo que se guarda de cada persona en cada cuadro: giros y lugar de sus huesos (en su cuerpo) y dónde está parada
 export const cuerpoVacio = () => ({ R: new Float64Array(NB * 4), T: new Float64Array(NB * 3), q0: new Float64Array(4), p: new Float64Array(3), s: 1, quieta: 0 }); // quieta: cuánto está parada (0 andando, 1 quieta)
 
+// parada, la captura dobla las rodillas: aquí la cadera sube lo que den las piernas, y cada pie se queda donde estaba, apoyado igual
+// (así, con un pie en la vereda y otro en la calle, la rodilla del que está más arriba sigue doblada)
+const _pier = [new Float64Array(6), new Float64Array(6)];
+function enderezar(r, O) {
+  let sube = Infinity;
+  for (let i = 0; i < 2; i++) {
+    const [m, c, f] = PIERNAS[i], P = _pier[i], l1 = -O[c * 3 + 1], l2 = -O[f * 3 + 1];
+    mul(q, 0, q, m * 4, _a, 0); mul(_a, 0, q, c * 4, _b, 0); rot(_a, 0, 0, -l1, 0, _v, 0); rot(_b, 0, 0, -l2, 0, _w, 0);
+    P[0] = _v[0] + _w[0]; P[1] = _v[1] + _w[1]; P[2] = _v[2] + _w[2]; P[3] = l1; P[4] = l2;
+    const h2 = P[0] * P[0] + P[2] * P[2], L = (l1 + l2) * 0.992; if (h2 > L * L * 0.4 || P[1] > -0.6 * L) return; // sentada o a media caída: no
+    sube = Math.min(sube, Math.sqrt(L * L - h2) + P[1]);
+  }
+  sube *= r; if (!(sube > 0.002)) return;
+  for (let i = 0; i < 2; i++) {
+    const [m, c, f] = PIERNAS[i], [x, y, z, l1, l2] = _pier[i], y1 = y - sube, D2 = x * x + y1 * y1 + z * z;
+    mul(q, 0, q, m * 4, _a, 0); mul(_a, 0, q, c * 4, _b, 0); mul(_b, 0, q, f * 4, _c, 0); // _c: cómo está girado el pie
+    // la rodilla: el mismo eje, con el ángulo que pide el largo nuevo
+    const o = c * 4, n = Math.hypot(q[o], q[o + 1], q[o + 2]), g = q[o + 3] < 0 ? -1 : 1, t = Math.acos(lim((D2 - l1 * l1 - l2 * l2) / (2 * l1 * l2), -1, 1)) / 2;
+    if (n < 1e-4) continue;
+    const k = (Math.sin(t) / n) * g; q[o] *= k; q[o + 1] *= k; q[o + 2] *= k; q[o + 3] = Math.cos(t);
+    // el muslo: gira lo justo para que el tobillo caiga en su sitio
+    mul(_a, 0, q, o, _b, 0); rot(_a, 0, 0, -l1, 0, _v, 0); rot(_b, 0, 0, -l2, 0, _w, 0);
+    entre(_b, _v[0] + _w[0], _v[1] + _w[1], _v[2] + _w[2], x, y1, z);
+    mul(_b, 0, _a, 0, _a, 0); _b[0] = -q[0]; _b[1] = -q[1]; _b[2] = -q[2]; _b[3] = q[3]; mul(_b, 0, _a, 0, q, m * 4);
+    mul(_a, 0, q, o, _b, 0); _b[0] = -_b[0]; _b[1] = -_b[1]; _b[2] = -_b[2]; mul(_b, 0, _c, 0, q, f * 4);
+  }
+}
 const PIERNAS = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]];
 const MIRA = 0.3; // rad: lo más que voltea la cabeza sin pelear
 // E: cuerpoVacio() · d: esqueleto() · Q, hx, hy, hz, pelea, q0, x, y, z, s: lo que entrega crowd.js a h.m3
@@ -102,15 +129,11 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
   rot(_c, 0, 0, 1, 0, _v, 0);
   const echado = 1 - ss(0.1, 0.55, _v[1]);
   if (echado > 0) { eje(_a, 0, 0, 1, 0.34 * echado); mul(q, 12, _a, 0, q, 12); }
-  const quieto = suelto * (1 - echado);
-  // parada, la captura dobla las rodillas: se enderezan sin girar el pie, que sigue apoyado igual
-  const recto = d.recto * E.quieta * quieto;
-  if (recto > 0.01) for (const [m, c, f] of PIERNAS) {
-    const r = recto * (1 - ss(0.35, 0.6, Math.hypot(q[m * 4], q[m * 4 + 1], q[m * 4 + 2]))); if (r < 0.01) continue; // sentada no
-    mul(q, m * 4, q, c * 4, _a, 0); mul(_a, 0, q, f * 4, _b, 0);
-    for (const j of [m, c]) { const o = j * 4, k = 1 - r, g = q[o + 3] < 0 ? -1 : 1; q[o] *= k; q[o + 1] *= k; q[o + 2] *= k; q[o + 3] = q[o + 3] * k + (1 - k) * g; nrm(q, o); }
-    mul(q, m * 4, q, c * 4, _a, 0); _a[0] = -_a[0]; _a[1] = -_a[1]; _a[2] = -_a[2]; mul(_a, 0, _b, 0, q, f * 4);
+  if (d.recto && echado > 0) for (const a of [B.armL, B.armR]) if (!(d.fija && a === B.armR)) { // tendida, los brazos más cerca del cuerpo: no se meten en el bordillo
+    const o = a * 4, k = 1 - 0.4 * echado, g = q[o + 3] < 0 ? -1 : 1; q[o] *= k; q[o + 1] *= k; q[o + 2] *= k; q[o + 3] = q[o + 3] * k + (1 - k) * g; nrm(q, o);
   }
+  const quieto = suelto * (1 - echado);
+  if (d.recto * E.quieta * quieto > 0.01) enderezar(d.recto * E.quieta * quieto, O);
   if (quieto > 0.01) {
     mul(_c, 0, q, 12, _b, 0); rot(_b, 0, 1, 0, 0, _v, 0);
     if (Math.hypot(_v[0], _v[2]) > 0.2) {
@@ -136,7 +159,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
     for (const p of d.cuerpo) { enPiel(E, p.c); bajo = Math.min(bajo, _p[1]); }
     for (const lado of LADOS) { // un puño que quedaría bajo el piso: el brazo se abre desde el hombro
       const a = lado.a, f = lado.f; rot(R, f * 4, d.palma[0], d.palma[1], d.palma[2] * lado.s, _v, 0);
-      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + d.mano + 0.035 * echado - T[a * 3 + 1];
+      const vx = T[f * 3] + _v[0] - T[a * 3], vy = T[f * 3 + 1] + _v[1] - T[a * 3 + 1], vz = T[f * 3 + 2] + _v[2] - T[a * 3 + 2], m = Math.hypot(vx, vz), falta = bajo + 0.055 + 0.035 * echado - T[a * 3 + 1];
       if (vy >= falta || m < 1e-3) continue;
       const l = Math.hypot(m, vy); eje(_a, -vz / m, 0, vx / m, Math.min(1.5, Math.asin(lim(falta / l, -1, 1)) - Math.asin(vy / l)));
       gira(E, a, f, _a, O);
