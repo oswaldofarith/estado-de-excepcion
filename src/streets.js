@@ -365,7 +365,7 @@ export function addStreetDetail(roads, ctx) {
         const stepB = bins ? 52 : 150;
         let k = 0;
         for (let d = 9 + hash2(r.p[2] || 0, r.p[0]) * stepB; d < L - 4; d += stepB) {
-          const [x, z, ux, uz] = pointAt(pts, cum, d);
+          const [x, z, ux, uz] = pointAt(pts, cum, bins ? d : lejosDelFarol(r, d));
           const s = r.t === 'pedestrian' ? 1 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
           const nx = -uz, nz = ux;
           if (r.t === 'pedestrian') {
@@ -379,8 +379,9 @@ export function addStreetDetail(roads, ctx) {
             const off = hw + 0.75, bx = x + nx * s * off, bz = z + nz * s * off;
             if (free(bx, bz) && !onRoad(bx, bz, ri)) addBin(flat, bx, (hfn ? hfn(bx, bz) : 0) + Y_WALK, bz);
           } else {
-            const off = hw - 0.9, bx = x + nx * s * off, bz = z + nz * s * off;
-            if (free(bx, bz) && !onRoad(bx, bz, ri, 0.8) && !enRioja(bx, bz)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + 0.11, bz, Math.atan2(-uz, ux), hash2(bx, bz));
+            // en la acera, pegado al bordillo: el carril llega casi hasta el borde y los carros se lo llevaban por delante
+            const off = hw + CONTENEDOR, bx = x + nx * s * off, bz = z + nz * s * off, fx = bx + nx * s * 0.6, fz = bz + nz * s * 0.6;
+            if (free(bx, bz) && free(fx, fz) && !onRoad(bx, bz, ri, 0.8) && !enRioja(bx, bz)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + Y_WALK, bz, Math.atan2(-uz, ux), hash2(bx, bz));
           }
         }
       }
@@ -482,7 +483,13 @@ function addBin(b, x, y, z) {
   b.addGeometry(PRIM.cyl8, M(x, y + 0.78, z, 0.46, 0.62, 0.46), '#2f6b3a');
   b.addGeometry(PRIM.cyl8, M(x, y + 1.11, z, 0.5, 0.06, 0.5), '#24512c');
 }
-// contenedor de basura con tapa, junto a la acera
+// contenedor de basura con tapa, en la acera y pegado al bordillo; quien camina (a 1,5 m de la calzada) pasa por detrás
+export const CONTENEDOR = 0.62; // del borde de la calzada a su centro
+// si le toca junto a un farol de la acera (addStreetLamps), se corre a lo largo de la calle
+function lejosDelFarol(r, d) {
+  const u = d - LAMP_STEP * 0.5 - hash2(r.p[0], r.p[1]) * 10, falta = u - Math.round(u / LAMP_STEP) * LAMP_STEP;
+  return Math.abs(falta) < 1.6 ? d + (1.6 - falta) : d;
+}
 function addContainer(b, x, y, z, ry, h) {
   const body = h < 0.7 ? '#2e5f3a' : '#3d4c5c';
   b.addGeometry(PRIM.box, M(x, y + 0.62, z, 1.5, 1.04, 1.05, ry), body);

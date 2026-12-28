@@ -10,6 +10,7 @@ const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(
   { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }) };
 
+const { Color } = await import('three');
 const { Builder } = await import('../src/geom.js');
 const { addStreetDetail, addStreetLamps, markMaterial, semMesh } = await import('../src/streets.js');
 
@@ -20,6 +21,18 @@ const regions = ['0_-1', '-1_-1', '0_-2', '-5_-19', '-1_-3'].filter((r) => fs.ex
 let bad = 0, chunks = 0, ms = 0, maxMs = 0;
 const tot = { flat: 0, marks: 0, sem: 0, bulbs: 0, pools: 0 };
 const stops = [];
+// los contenedores de basura van en la acera: si pisan la calzada, los carros los atraviesan
+const TACHO = ['#2e5f3a', '#3d4c5c'].map((c) => new Color(c));
+let contenedores = 0, pisan = 0, conFarol = 0;
+const alBorde = (x, z, roads) => {
+  let m = Infinity;
+  for (const r of roads) for (let i = 0; i < r.p.length - 2; i += 2) {
+    const ax = r.p[i], az = r.p[i + 1], dx = r.p[i + 2] - ax, dz = r.p[i + 3] - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    m = Math.min(m, Math.hypot(ax + dx * t - x, az + dz * t - z) - r.w / 2);
+  }
+  return m;
+};
 const nanIn = (b) => b.pos.some((v) => !Number.isFinite(v)) || b.uv.some((v) => !Number.isFinite(v));
 for (const reg of regions) {
   const data = read(`public/data/regions/${reg}.json`);
@@ -32,10 +45,20 @@ for (const reg of regions) {
     const hfn = chunks % 2 ? (x, z) => Math.sin(x * 0.01) * 3 + Math.cos(z * 0.013) * 2 : null;
     const t0 = performance.now();
     addStreetLamps(ground, b.flat, b.bulbs, b.pools, hfn, x0, z0, x1, z1);
-    const before = b.bulbs.count;
+    const before = b.bulbs.count, faroles = b.flat.count;
     addStreetDetail(ground, { ...b, hfn, box: { x0, z0, x1, z1 }, tier: 1, metro, isFree: () => true });
     const dt = performance.now() - t0;
     ms += dt; maxMs = Math.max(maxMs, dt); chunks++;
+    const calles = ground.filter((r) => r.t === 'residential' && !r.b), P = b.flat.pos, K = b.flat.col;
+    for (let i = faroles; i < b.flat.count; i++) {
+      if (!TACHO.some((c) => Math.abs(K[i * 3] - c.r) + Math.abs(K[i * 3 + 1] - c.g) + Math.abs(K[i * 3 + 2] - c.b) < 1e-6)) continue;
+      let x = 0, z = 0, borde = Infinity; // el cuerpo es una caja: 24 vértices
+      for (let k = i; k < i + 24; k++) { x += P[k * 3] / 24; z += P[k * 3 + 2] / 24; borde = Math.min(borde, alBorde(P[k * 3], P[k * 3 + 2], calles)); }
+      contenedores++;
+      if (borde < -0.15) pisan++;
+      for (let k = 0; k < faroles; k++) if (Math.hypot(P[k * 3] - x, P[k * 3 + 2] - z) < 0.6 && P[k * 3 + 1] - P[i * 3 + 1] < 1) { conFarol++; break; }
+      i += 23;
+    }
     // cada parada deja un aviso iluminado (24 vértices) en bulbs
     for (let i = before; i < b.bulbs.count; i += 24) {
       let x = 0, z = 0;
@@ -58,6 +81,10 @@ for (const [x, z] of stops) {
   const near = metro.find((s) => Math.hypot(s.x - x, s.z - z) < 90);
   if (near) { console.error('parada junto a la estación', near.n, x.toFixed(0), z.toFixed(0)); bad++; }
 }
+console.log('contenedores', contenedores, 'en la calzada', pisan, 'encima de un farol', conFarol);
+if (!contenedores) { console.error('sin contenedores'); bad++; }
+if (pisan) { console.error('contenedores en la calzada', pisan); bad++; }
+if (conFarol > contenedores * 0.02) { console.error('contenedores encima de un farol', conFarol); bad++; }
 if (!tot.marks) { console.error('sin líneas pintadas'); bad++; }
 if (!sigHeads) { console.error('sin semáforos'); bad++; }
 if (!stops.length) { console.error('sin paradas'); bad++; }
