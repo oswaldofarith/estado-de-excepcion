@@ -11,7 +11,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const THREE = await import('three');
 const { addRoads } = await import('../src/graph.js');
 const { Traffic } = await import('../src/traffic.js');
-const { DECK_H } = await import('../src/metrovia.js');
+const { DECK_H, andenDoors } = await import('../src/metrovia.js');
 const { registerStop } = await import('../src/stops.js');
 const { Crowd, randomLook } = await import('../src/crowd.js');
 
@@ -87,7 +87,9 @@ for (let k = 0; k < 30 * 120; k++) {
         const lat = ox * -s.uz + oz * s.ux, along = (ox * s.ux + oz * s.uz) * D.dir;
         const want = D.sd * (s.w / 2 + 1.5);
         console.log(`bus en ${s.n}: a lo largo ${along.toFixed(1)} m, de lado ${lat.toFixed(2)} m (ideal ${want.toFixed(2)}), rumbo ${(b.heading * 57.3).toFixed(0)}°`);
-        if (Math.abs(lat - want) > 1.2 || Math.abs(along - 3.6) > 3) fail('el bus paró lejos del andén');
+        // el articulado busca que sus puertas queden frente a las del andén; los demás paran un poco pasado el centro
+        const P = b.t.puertas, frente = P && P.filter((x) => andenDoors(s.l).some((u) => Math.abs(u * D.dir - along - x) < 1.3)).length;
+        if (Math.abs(lat - want) > 1.2 || (P ? frente < 2 || Math.abs(along) > s.l / 2 - 2 : Math.abs(along - 3.6) > 3)) fail(`el ${b.type} paró lejos del andén${P ? `, con ${frente} puertas al frente` : ''}`);
       }
     }
   }
