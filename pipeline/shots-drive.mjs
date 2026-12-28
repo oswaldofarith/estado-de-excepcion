@@ -84,10 +84,13 @@ async function play(size, viewport, phone) {
   check(size, 'hay un carro del tráfico cerca para tomar', found);
   if (found) {
     await page.waitForTimeout(600);
+    await juego(page, 0.05);
+    const seg0 = await page.evaluate(() => window.__seg);
     if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-    const took = await waitFor(page, () => window.__gye.player.vehicle === window.__testCar, 120000);
+    const took = await waitFor(page, () => window.__gye.player.vehicle === window.__testCar, 360000);
+    const tardo = (await page.evaluate(() => window.__seg)) - seg0; // lo que tardó en el juego, no en el reloj
     const s = await snapState(page);
-    check(size, 'al tomar el carro el conductor se baja', took && s.victims.length === 1, s.victims.join(','));
+    check(size, 'al tomar el carro el conductor se baja', took && tardo < 8 && s.victims.length === 1, `${s.victims.join(',')} · ${tardo.toFixed(1)} s del juego`);
     await waitFor(page, () => window.__gye.carjack.list.some((q) => q.st !== 'exit'), 60000);
     await shot(page, `${out}/${size}-conductor.png`);
     const s2 = await snapState(page);
