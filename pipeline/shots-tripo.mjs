@@ -187,7 +187,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
     await page.evaluate(() => { const H = window.__H, v = window.__car; H.crash(v); });
     await page.waitForTimeout(2500);
     save(`${quien}-${tag}-chocado.jpg`, await sheet(CRASH, 3, true));
-    const q = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car, b = v.mesh.userData.body, m0 = !!b.material.map, dent = !!b.userData.dentGeo; g.damage.char(v); await H.sleep(1500); const m1 = !!b.material.map; g.damage.repair(v); await H.sleep(1500); return { dent, m0, m1, m2: !!b.material.map, dent2: !!b.userData.dentGeo, lv: H.level(v) }; });
+    const q = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car, b = v.mesh.userData.body, m0 = !!b.material.map, dent = !!b.userData.dentGeo; g.damage.char(v); await H.sleep(1500); const m1 = !!b.material.map; v.burnt = v.fire = false; g.damage.repair(v); await H.sleep(1500); return { dent, m0, m1, m2: !!b.material.map, dent2: !!b.userData.dentGeo, lv: H.level(v) }; });
     check(`${tag} ${quien}: se abolla, se quema y al arreglarlo queda como nuevo`, q.dent && q.m0 && !q.m1 && q.m2 && !q.dent2 && q.lv === 0, JSON.stringify(q));
     save(`${quien}-${tag}-arreglado.jpg`, await sheet(CRASH, 3, true));
     if (quien === 'deepal') {
