@@ -1,0 +1,11 @@
+ok   [tel] se bajan los siete peatones 
+ok   [tel] hay un bordillo despejado 
+ok   [tel] los siete puestos en la vereda 7
+ok   [tel] al lado está el Deepal {"n":"Deepal S05","cerca":true,"b":"Subir"}
+ok   [tel] sube al Deepal con el botón 
+ok   [tel] se baja 
+ok   [tel] corre 5.2 m/s
+ok   [tel] salta corriendo con el botón {"act":"jump","carrera":true,"v":5.377342478311633}
+ok   [tel] sigue corriendo al caer {"v":5.5,"run":1}
+ok   [tel] la fluidez es la de siempre cuadro 666.6 → 650 ms, el peor 5 % 1366.6 → 1283.4 ms, mover gente y carros 1.5 → 1.6 ms
+ok   [tel] sin errores en la consola 
