@@ -1,0 +1,12 @@
+ok   tel terrestre: el parqueado es el nuevo, con su modelo entero {"hay":true,"tipo":"bus_urbano","lleno":true,"cuenta":{"bus_urbano":8},"puestos":{"slots":104,"real":5,"mid":37,"box":41,"spawned":13,"taken":0}}
+ok   tel terrestre: a media distancia se dibujan con el mismo modelo {"dibujados":8,"tri":1562,"mid":32,"box":35}
+ok   tel terrestre: no queda ningún modelo simple 
+ok   tel terrestre: sin errores en la consola 
+ok   tel costa: el parqueado es el nuevo, con su modelo entero {"hay":true,"tipo":"bus_urbano","lleno":true,"cuenta":{"bus_urbano":8},"puestos":{"slots":19,"real":8,"mid":11,"box":0,"spawned":8,"taken":0}}
+ok   tel costa: a media distancia se dibujan con el mismo modelo {"dibujados":13,"tri":1562,"mid":13,"box":6}
+ok   tel costa: no queda ningún modelo simple 
+ok   tel costa: sin errores en la consola 
+ok   tel sur: el parqueado es el nuevo, con su modelo entero {"hay":true,"tipo":"metro","lleno":true,"cuenta":{"metro2_S8":1,"metro":3},"puestos":{"slots":4,"real":2,"mid":2,"box":0,"spawned":2,"taken":0}}
+ok   tel sur: a media distancia se dibujan con el mismo modelo {"dibujados":2,"tri":128,"mid":2,"box":2}
+ok   tel sur: no queda ningún modelo simple 
+ok   tel sur: sin errores en la consola 
