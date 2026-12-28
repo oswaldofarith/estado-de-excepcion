@@ -1,0 +1,6 @@
+ok   tel-noche: con su modelo y su chofer {"ok":true,"sector":"Febres Cordero","mesh":1024}
+ok   tel-noche: peso en pantalla de una {"antes":{"triangles":443657,"llamadas":94,"texturas":16},"con":{"fps":0.5,"triangles":540243,"calls":117},"sin":{"fps":0.5,"triangles":499971,"calls":100},"con2":{"fps":1,"triangles":540783,"calls":117},"tris":22253,"texturas":32}
+ok   tel-noche: el tráfico la saca solo {"mototaxi":2,"otros":373,"max":2}
+ok   tel-noche: andando sola, las tres llantas pisan la calle [0,0.002,465]
+ok   tel-noche: anda sola por el barrio con su chofer {"llantas":[0,0.002,465],"otras":0,"nivel":0,"sigue":true,"d":12.2,"vel":7.5,"calle":["residential","Yaguachi"]}
+ok   tel-noche: sin errores en la consola 
