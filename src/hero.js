@@ -100,7 +100,9 @@ for (const [k, c] of Object.entries(HERO_ANIMS)) {
 }
 const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
 // velocidad natural de cada una (en largos del modelo por segundo): ~1,7 caminar, ~3,2 trotar, ~4,3 correr
-const NAT = LOCO.map((c) => c.stride / c.dur);
+// (sin LEGK: el cambio de caminar a trotar queda a la misma velocidad del juego que antes; con las piernas del
+// modelo nuevo, 6 % más cortas, al volver de correr quedaba trotando a paso normal)
+const NAT = LOCO.map((c) => c.stride / LEGK / c.dur);
 
 const accQ = new Float32Array(NB * 4), accH = new Float32Array(3);
 let accN = 0;
