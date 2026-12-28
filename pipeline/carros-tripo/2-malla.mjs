@@ -1,9 +1,9 @@
 // 2) aligera cada pieza que sacó 1-partes.py y arma public/carros3d/<id>.json con su textura al lado.
-// Uso: node 2-malla.mjs <s05|tahoe|h6> carpeta-de-1-partes destino/<id>.json [factor de triángulos]
+// Uso: node 2-malla.mjs <s05|tahoe|h6|ora5|sonata> carpeta-de-1-partes destino/<id>.json [factor de triángulos]
 // Colapso de aristas con error cuádrico en 8 dimensiones (posición, normal y uv), el mismo método de pipeline/jj/4-malla.mjs.
 import fs from 'fs';import path from 'path';import {encV,decV,encI,decI} from '../jj/codec.mjs';
 const [,,who,dir,out,fac]=process.argv,meta=JSON.parse(fs.readFileSync(`${dir}/${who}.json`)),K=+fac||1;
-const META={body:who==='tahoe'?12000:who==='h6'?15000:13000,doorL:1000,doorR:1000,wheel:who==='h6'?1250:1000,head:180,tail:260};
+const META={body:who==='tahoe'?12000:who==='h6'||who==='sonata'?15000:13000,doorL:1000,doorR:1000,wheel:who==='h6'||who==='sonata'?1250:1000,head:180,tail:260};
 // el H6 va en dos pasadas (ver README): SOLO=carpeta deja la malla liviana sin mirar la textura; LISTO=1 comprime la que ya trae su dibujo nuevo
 const SOLO=process.env.SOLO,LISTO=process.env.LISTO;
 const sub=(a,c)=>[a[0]-c[0],a[1]-c[1],a[2]-c[2]],dot=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2],len=a=>Math.hypot(a[0],a[1],a[2]),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],uni=a=>{const l=len(a)||1;return a.map(v=>v/l)};
