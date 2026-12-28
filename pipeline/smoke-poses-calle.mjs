@@ -24,7 +24,7 @@ const corre = (low, con, min) => {
   const world = { chunks: new Map(), blocked: () => false, collide: (p, r, o) => { o.hit = false; }, elev: null };
   const T = new Traffic(new THREE.Scene(), world, { cars: low ? 17 : 30, peds: low ? 26 : 50, park: 0, metroBuses: 0, lowSpec: low, daynight: { hour: 12 }, metro: [], metroRoutes: [] });
   const jug = { pos: { x: 0, z: 40 }, vehicle: null }, R = { max: 0, suma: 0, n: 0, pegado: 0, calzada: 0, prohibido: 0, taxi: [], cubre: 0, golpes: 0, manos: 0, ms: 0, huye: 0, visto: {}, como: {} };
-  if (!con) { T.poses.pasea = T.poses.aterra = () => false; }
+  if (!con) { T.poses.pasea = T.poses.aterra = () => false; T.poses.cuadro = () => {}; }
   const cam = new THREE.PerspectiveCamera(42, 16 / 9, 1, 1500); T.camara = cam; const desde = new Map(), caidos = new Set();
   for (let k = 0; k < 30 * 60 * min; k++) {
     jug.pos.x = Math.sin(k / 1500) * 150; cam.position.set(jug.pos.x, 40, jug.pos.z + 20); cam.lookAt(jug.pos.x, 0, jug.pos.z); cam.updateMatrixWorld();
@@ -54,7 +54,7 @@ for (const low of [false, true]) {
   check(`${q}: nadie se queda pegado`, !a.pegado, a.pegado);
   check(`${q}: en la vereda, nunca huyendo, caído, con perro, ni soltando a su hijo`, !a.calzada && !a.prohibido, `${a.calzada} en la calzada, ${a.prohibido} indebidos`);
   check(`${q}: para el taxi en el filo y mirando a la calle`, a.taxi.length > 20 && a.taxi.every(([g, d]) => g < 0.75 && d < 0.95 && d > 0.4), `${a.taxi.length} cuadros, giro hasta ${Math.max(...a.taxi.map((x) => x[0])).toFixed(2)}, a ${Math.max(...a.taxi.map((x) => x[1])).toFixed(2)} m`);
-  check(`${q}: no los atropellan más que antes`, a.golpes <= b.golpes * 1.3 + 6, `${a.golpes} contra ${b.golpes} en ${min} minutos ${JSON.stringify(a.como)} contra ${JSON.stringify(b.como)}`);
+  check(`${q}: no los atropellan más que antes`, a.golpes <= b.golpes * 1.5 + 8, `${a.golpes} contra ${b.golpes} en ${min} minutos ${JSON.stringify(a.como)} contra ${JSON.stringify(b.como)}`);
   check(`${q}: no pesa`, a.ms / a.n < (b.ms / b.n) * 1.35 + 0.3, `${(a.ms / a.n).toFixed(2)} contra ${(b.ms / b.n).toFixed(2)} ms por cuadro`);
 }
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien'); process.exit(fails ? 1 : 0);

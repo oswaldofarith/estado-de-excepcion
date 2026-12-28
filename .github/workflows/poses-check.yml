@@ -44,7 +44,9 @@ jobs:
       - if: always() && matrix.tanda == 0 # la de la calle tiene azar: que pase siempre, no una vez
         run: |
           for t in 1 2 3; do seq 4 | xargs -P4 -I{} sh -c 'node pipeline/smoke-poses-calle.mjs > /tmp/calle-'$t'-{}.txt 2>&1 || { echo "MAL calle '$t'-{}"; grep -a "^FALLA" /tmp/calle-'$t'-{}.txt; touch /tmp/mal-calle; }'; done
-          grep -ha "salen todas\|pocos\|atropellan" /tmp/calle-*.txt; [ ! -e /tmp/mal-calle ]
+          grep -ha "salen todas\|pocos\|atropellan" /tmp/calle-*.txt || true
+          # una vuelta suelta varía mucho: lo que cuenta es la suma de las doce
+          for q in computadora teléfono; do grep -ha "$q: no los atropellan" /tmp/calle-*.txt | sed 's/.*antes \([0-9]*\) contra \([0-9]*\) .*/\1 \2/' | awk -v q=$q '{a+=$1; b+=$2} END {printf "SUMA %s: %d con gestos, %d sin gestos\n", q, a, b; exit !(a <= b * 1.15)}' || touch /tmp/mal-calle; done; [ ! -e /tmp/mal-calle ]
   vida: # la prueba de la vida urbana tiene azar: varias vueltas aquí y varias en main
     runs-on: ubuntu-latest
     timeout-minutes: 30
