@@ -35,7 +35,7 @@ import { Radio, STATIONS } from './radio.js';
 import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge, edgesNear, distToEdge } from './graph.js';
-import { Look, patchTree } from './look.js';
+import { Look, patchTree, patchMaterial } from './look.js';
 import { Barrio } from './barrio.js';
 import { Lluvia } from './lluvia.js';
 import { Noche, patchHeroNight } from './noche.js';
@@ -165,6 +165,7 @@ async function boot() {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
+  traffic.camara = camera; traffic.p3d.alCrear = patchMaterial;
   // los buses urbanos que entran, paran y salen de los andenes del Terminal Terrestre (terminalbuses.js)
   terminalBuses(traffic, Vehicle, { lowSpec });
   // carros parqueados de verdad en los parqueaderos y las entradas de las casas (parked.js)

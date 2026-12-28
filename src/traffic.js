@@ -18,6 +18,7 @@ import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
+import { Peatones3D } from './peatones3d.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
@@ -50,6 +51,9 @@ export class Traffic {
     this.crowd = new Crowd(scene, cap, !opts.lowSpec);
     // la ropa de cada persona depende del sector donde aparece (ropa.js)
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
+    // los peatones con modelo 3D propio, entre la gente de siempre (peatones3d.js)
+    this.p3d = new Peatones3D(scene, { cap: opts.lowSpec ? 12 : 24, sombras: !opts.lowSpec, lowSpec: opts.lowSpec });
+    this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
@@ -275,7 +279,7 @@ export class Traffic {
     }
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
     if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2, 2.1, player);
-    if (level) for (const p of this.peds) if (!p.down) check(p.pos.x, p.pos.z, 1.6, 2.1, p);
+    if (level) for (const p of this.peds) if (!p.down) { check(p.pos.x, p.pos.z, 1.6, 2.1, p); if (p.nino) check(p.nino.x, p.nino.z, 1.6, 2.1, p); }
     // y si la barrera igual le queda delante, frena antes de llegar
     if (near && near.length) for (const c of near) {
       const n = Math.max(1, Math.ceil(c.half));
@@ -314,10 +318,14 @@ export class Traffic {
     // panel de administración: si en este sector ningún tipo de persona sale, aquí no camina nadie
     const sector = sectorOf(x, z);
     if (!(kindWeights(sector).reduce((a, k) => a + k[1], 0) > 0)) return;
-    const h = this.crowd.add(randomLook(Math.random, dog ? { kid: false, sector } : { sector }));
+    // de vez en cuando, la mujer con su hijo de la mano (siempre los dos)
+    const par = !dog && e.drive && !e.steps && Math.random() < 0.05 ? this.p3d.pareja(this.crowd, x, z, sector, side, this.peds) : null;
+    const h = par ? par.h : this.crowd.add(randomLook(Math.random, dog ? { kid: false, sector } : { sector }));
     if (!h) return;
     const p = { from, to, edge: e, side, speed: Math.max(1.0, (1.1 + Math.random() * 0.6) * h.look.pace), h, pos: { x, z }, heading: Math.atan2(dz, dx), down: 0, flee: 0, swing: 0, bob: 0 };
     if (dog && h.look.kind !== 'kid') { p.dog = nuevoPerro(); h.leash = true; p.speed = 0.95 + Math.random() * 0.3; }
+    else if (par) { p.nino = par.nino; p.speed = 1.05 + Math.random() * 0.12; this.p3d.ponNino(p, this.crowd, this.world); }
+    else { this.crowd.dress(h, x, z); this.p3d.toca(p, this.peds); }
     this.peds.push(p);
   }
 
@@ -381,6 +389,7 @@ export class Traffic {
         p.via = !!this.world.walkCut(p.pos.x, p.pos.z, nTo.x - (ez / el) * p.side, nTo.z + (ex / el) * p.side);
       }
       this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, p.swing, p.bob);
+      if (p.nino) this.p3d.ponNino(p, this.crowd, this.world);
       return;
     }
     let speed = p.speed;
@@ -400,13 +409,18 @@ export class Traffic {
         if (app > 0.6) { mx = ox / od + (-v.vel.z / vs) * 0.6; mz = oz / od + (v.vel.x / vs) * 0.6; speed = 4.5; p.flee = 0.6; }
       }
     }
-    if (this.hitBy(p)) { this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1); return; }
+    // a la mujer con el niño no los toca ningún carro: se quitan los dos a tiempo
+    const quite = p.nino ? this.p3d.esquiva(p, this.vehicles, this.world) : null;
+    if (quite) { mx = quite.x; mz = quite.z; speed = quite.v; p.flee = 0.6; }
+    if (!p.nino && this.hitBy(p)) { this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, 0, 0, 1); return; }
     const ml = Math.hypot(mx, mz) || 1;
     const want = Math.atan2(mz, mx);
-    p.heading += angDiff(p.heading, want) * Math.min(1, dt * 8);
+    const giro = angDiff(p.heading, want) * Math.min(1, dt * 8), tope = p.nino ? (speed > 3 ? 6 : 2.8) * dt : 9; // de la mano no se voltea de golpe
+    p.heading += giro > tope ? tope : giro < -tope ? -tope : giro;
     p.pos.x += (mx / ml) * speed * dt; p.pos.z += (mz / ml) * speed * dt;
     stepWalk(p, speed, dt);
     this.crowd.pose(p.h, p.pos.x, y(), p.pos.z, p.heading, p.swing, p.bob);
+    if (p.nino) this.p3d.ponNino(p, this.crowd, this.world);
   }
 
   // el conductor que se baja cuando el jugador toma su carro
@@ -476,6 +490,8 @@ export class Traffic {
     if (this.timer <= 0) {
       this.timer = 0.35;
       updateCarLods(this.vehicles, px, pz);
+      this.p3d.revisa(this.peds, px, pz, 0.35);
+      this.p3d.trae(this, px, pz, 0.35, sectorOf);
       const ai = this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length;
       if (ai < maxCars) this.spawnCar(px, pz);
       if (this.peds.length < maxPeds) { this.spawnPed(px, pz); this.spawnPed(px, pz); }
@@ -533,6 +549,7 @@ export class Traffic {
     this.life.update(dt, player, dens.ped, this.scale);
     if (this.daynight) { const hr = this.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.crowd.flush(dt);
+    this.p3d.emite(this.camara);
     this.updateIguanas(dt, player);
   }
 
@@ -602,7 +619,7 @@ export class Traffic {
   stats() {
     return {
       cars: this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length,
-      peds: this.peds.length, crowd: this.crowd.n, scale: this.scale, ...this.life.stats(),
+      peds: this.peds.length, crowd: this.crowd.n, peatones3d: this.p3d.gente.length, scale: this.scale, ...this.life.stats(),
     };
   }
 

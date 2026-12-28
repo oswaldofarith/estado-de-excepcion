@@ -176,7 +176,7 @@ export class Fight {
     for (const p of this.traffic.peds) {
       if (Math.abs(p.pos.x - x) > 12 || Math.abs(p.pos.z - z) > 12 || p.down > 0) continue;
       const L = p.h && p.h.look;
-      if (!L || L.kind === 'kid') continue;
+      if (!L || L.kind === 'kid' || p.nino) continue; // ni a la mujer que lleva a su hijo de la mano
       if (p.fi && (p.fi.st === 'ko' || p.fi.st === 'up')) continue;
       see('ped', p, p.pos.x, p.pos.z, 0.3 * L.scale * k);
     }
