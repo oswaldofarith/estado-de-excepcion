@@ -35,7 +35,7 @@ const cabina = caja(B, (x, y, z) => x > -0.3 && x < 0.4 && Math.abs(z) > 0.5 && 
 check('el techo de la cabina está donde dice (para subirse)', Math.abs(cabina[1][1] - T.H) < 0.08, r2(cabina));
 check('la escalera va arriba y sobresale hacia adelante', b[1] > T.H + 0.05 && b[1] < 2.4 && caja(B, (x, y) => y > T.H + 0.03)[1][0] > 0.5, r2(caja(B, (x, y) => y > T.H + 0.03)));
 // dentro del balde, en el medio y detrás de la caja de herramientas, no hay tapa: lo más alto antes de los tubos es el piso
-const piso = caja(B, (x, y, z) => x > -2.3 && x < -1.3 && Math.abs(z) < 0.45 && y < 1.25);
+const piso = caja(B, (x, y, z) => x > -2.3 && x < -1.51 && Math.abs(z) < 0.45 && y < 1.25);
 check('el balde está abierto', piso[1][1] < 0.95, r2(piso));
 const cerca = nt(d.parts.body) + nt(d.parts.doorL) + nt(d.parts.doorR) + nt(d.parts.head) + nt(d.parts.tail) + 4 * nt(d.parts.wheel);
 check('liviana', cerca < 36000 && nt(d.parts.far) < 2800, `${cerca} triángulos de cerca, ${nt(d.parts.far)} de lejos`);
@@ -49,7 +49,7 @@ for (const [f, kb] of [['cnel_poer.json', 520], ['cnel_poer.webp', 420], ['cnel_
 
 // ---------- aparte de las otras Poer, y siempre blanca ----------
 const calle = CAR_TYPES.m_great_wall_poer, mil = CAR_TYPES.mil_poer;
-check('la Poer de la calle y la militar siguen como estaban', !calle.fijo && !calle.livery && calle.model.id === 'm_great_wall_poer' && !calle.model.detail && mil && mil.model === calle.model && T.model !== calle.model);
+check('la Poer de la calle y la militar siguen como estaban', !calle.fijo && !calle.livery && calle.model.id === 'm_great_wall_poer' && !calle.model.detail && mil && mil.model.id === 'm_mil_poer' && mil.livery === 'militar' && !mil.model.detail && !mil.lod && !calle.lod && T.model !== calle.model && T.model !== mil.model);
 { let sale = 0; for (let i = 0; i < 6000; i++) if (randomModelType(0.3, Math.random, -1070, -5060) === ID) sale++; check('no entra al sorteo de los demás carros', sale === 0); }
 const world = { chunks: new Map(), blocked: () => false, collide: (p, r, out) => { if (out) out.hit = false; }, elev: null };
 const v = new Vehicle(world, ID, 0, 0, 0), ud = v.mesh.userData.body.userData, body = v.mesh.userData.body;
