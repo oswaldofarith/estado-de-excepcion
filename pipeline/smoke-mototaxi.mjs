@@ -59,6 +59,9 @@ MT.preparaModelo(j, new THREE.Texture(), new THREE.Texture());
   MT.updateMototaxis(ve, 90, 0, 40, null); v.sync();
   check('de lejos: malla liviana y el chofer sigue ahí', ud.nivel === 1 && !ud.fork.visible && ud.chofer.visible && !ud.wheels);
   MT.updateMototaxis(ve, 3, 0, 40, null);
+  { const y = [], mide = () => +(v.mesh.position.y - v.y).toFixed(3); v.sync(); y.push(mide()); v.t.onSync(v); v.t.onSync(v); y.push(mide()); // sobre la calle dibujada, una sola vez
+    v.fis = {}; v.mesh.position.y = v.y + 0.1; v.t.onSync(v); y.push(mide()); v.fis = null; v.apoyo = { k: 1, y: 0 }; v.mesh.position.y = v.y; v.t.onSync(v); y.push(mide()); v.apoyo = null;
+    check('las ruedas asientan en la calle: ni hundida ni en el aire', y.join() === '0.1,0.1,0.1,0', y.join()); }
   v.driver = null; v.sync(); check('parada y sin nadie: sin chofer', !ud.chofer.visible);
 }
 

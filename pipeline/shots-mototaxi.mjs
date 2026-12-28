@@ -290,7 +290,7 @@ for (const size of ['pc', 'tel']) {
   check(`${size}: se sube`, inside);
   await page.waitForTimeout(3000);
   await shot(page, `${size}-sentado.png`);
-  const mide = () => page.evaluate(() => { const v = window.__car, ud = v.mesh.userData.body.userData, w = ud.wheels || [], p = window.__gye.player.mesh; v.mesh.updateMatrixWorld(true); const q = v.mesh.userData.body.worldToLocal(p.position.clone()); return { x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), lv: window.__H.level(v), dir: w[0] ? +w[0].rotation.y.toFixed(2) : null, horquilla: +ud.fork.rotation.y.toFixed(2), manubrio: +(ud.vuelta || 0).toFixed(2), ve: p.visible, sitio: q.toArray().map((n) => +n.toFixed(2)), alabeo: +v.mesh.userData.body.rotation.x.toFixed(3) }; });
+  const mide = () => page.evaluate(() => { const v = window.__car, ud = v.mesh.userData.body.userData, w = ud.wheels || [], p = window.__gye.player.mesh; v.mesh.updateMatrixWorld(true); const q = v.mesh.userData.body.worldToLocal(p.position.clone()); return { alto: +(v.mesh.position.y - v.y).toFixed(3), x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), lv: window.__H.level(v), dir: w[0] ? +w[0].rotation.y.toFixed(2) : null, horquilla: +ud.fork.rotation.y.toFixed(2), manubrio: +(ud.vuelta || 0).toFixed(2), ve: p.visible, sitio: q.toArray().map((n) => +n.toFixed(2)), alabeo: +v.mesh.userData.body.rotation.x.toFixed(3) }; });
   const antes = await mide();
   await page.keyboard.down('w');
   const lejos = async (d, ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (await page.evaluate(([x, z, d]) => Math.hypot(window.__car.pos.x - x, window.__car.pos.z - z) > d, [antes.x, antes.z, d])) return; await page.waitForTimeout(200); } };
@@ -302,7 +302,7 @@ for (const size of ['pc', 'tel']) {
   save(`${size}-doblando.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[4.4, -3.4, 1.7, 0.9, 40], [3.6, 1.2, 1.6, 0.95, 40], [-4.4, -3, 1.9, 0.9, 40], [1.2, -2.6, 2.4, 1.0, 44, 0.3]], 2, 900, 560, false)));
   await shot(page, `${size}-doblando.png`);
   await page.keyboard.up('d'); await page.keyboard.up('w');
-  check(`${size}: anda, la rueda delantera y el manubrio giran, y él va sentado adentro`, Math.hypot(va.x - antes.x, va.z - antes.z) > 6 && Math.abs(va.dir) > 0.05 && Math.abs(va.horquilla - va.dir) < 0.05 && va.ve && recto.ve && va.lv === 0 && Math.abs(va.sitio[0] - 0.14) < 0.03 && Math.abs(va.sitio[1]) < 0.03 && Math.abs(va.sitio[2]) < 0.03, JSON.stringify({ antes, recto, va }));
+  check(`${size}: anda, la rueda delantera y el manubrio giran, y él va sentado adentro`, Math.hypot(va.x - antes.x, va.z - antes.z) > 6 && Math.abs(va.dir) > 0.05 && Math.abs(va.horquilla - va.dir) < 0.05 && recto.alto > 0.02 && recto.alto < 0.17 && va.ve && recto.ve && va.lv === 0 && Math.abs(va.sitio[0] - 0.14) < 0.03 && Math.abs(va.sitio[1]) < 0.03 && Math.abs(va.sitio[2]) < 0.03, JSON.stringify({ antes, recto, va }));
   const c2 = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const o = new v.constructor(T.world, 'm_chevrolet_aveo', v.pos.x + fx * 7, v.pos.z + fz * 7, v.heading + Math.PI / 2); T.addVehicle(o);

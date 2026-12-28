@@ -230,9 +230,11 @@ function tizna(v, ud) {
   ud.glass.visible = !ud.negra && ud.nivel === CERCA;
 }
 function muestraChofer(v, ud) { if (ud.chofer) ud.chofer.visible = v.driver !== null && v.driver !== 'player' && !v.boarding && !v.burnt; }
-const ALZA = 0.1; // las calles van dibujadas a esta altura del terreno: con ruedas tan chicas se la vería hundida
+// Las calles van dibujadas a esta altura del terreno: con ruedas tan chicas, en el tráfico se la vería hundida. La que
+// maneja el jugador (v.fis) o la que ya dejó (v.apoyo) vienen apoyadas en lo dibujado (manejo.js, actors.js).
+const ALZA = 0.1;
 function alMover(v) {
-  v.mesh.position.y += ALZA;
+  if (!v.fis && !(v.apoyo && v.apoyo.k >= 1)) v.mesh.position.y = Math.max(v.mesh.position.y, v.y + ALZA);
   const body = v.mesh.userData.body, ud = body.userData, s = modelo;
   muestraChofer(v, ud);
   if (ud.nivel !== CERCA || !ud.fork) return;
