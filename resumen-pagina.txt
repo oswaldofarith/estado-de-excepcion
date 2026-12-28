@@ -1,0 +1,4 @@
+ok   caben en la página, con sitio para más 438 archivos de 512
+ok   las 991 regiones llegan enteras  pedidas de nuevo: 3
+ok   una zona liviana (-4_5, en v2) se arma {"cargado":true,"faltan":0,"paquetes":["v2"]}
+ok   sin errores en la consola 
