@@ -1,6 +1,7 @@
 name: Personas en el panel (prueba)
 
-# Las dos secciones de la pestaña Personas (pipeline/shots-personas.mjs) y el panel entero (shots-admin.mjs).
+# Las dos secciones de la pestaña Personas (pipeline/shots-personas.mjs) el panel entero (shots-admin.mjs) y los vehículos de Tripo
+# (shots-panel.mjs), con las pruebas en Node comparadas con main.
 # Cada parte deja sus capturas en la rama «capturas-<rama>-<parte>».
 on:
   workflow_dispatch:
@@ -16,13 +17,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ningún vehículo de Tripo fuera del panel
+        run: node pipeline/smoke-panel.mjs
+      - if: always()
+        run: |
+          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -f pipeline/$f ] || { echo "FALLA LA PRUEBA NUEVA $f"; touch /tmp/rota; continue; }
+            timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc, tel, admin]
+        parte: [pc, tel, admin, panel-pc, panel-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,6 +66,7 @@ jobs:
           sleep 3
           case "$PARTE" in
             admin) node pipeline/shots-admin.mjs capturas ;;
+            panel-*) PARTE=${PARTE#panel-} node pipeline/shots-panel.mjs capturas ;;
             *) node pipeline/shots-personas.mjs capturas ;;
           esac
       - name: Guardar capturas en la rama capturas-<rama>-<parte>

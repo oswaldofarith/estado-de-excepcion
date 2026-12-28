@@ -11,7 +11,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
 import { headMat, tailMat, beamMat } from './fx.js';
-import { lodBus, doblaFuelle, fueraBus } from './bus3d.js';
+import { lodBus, doblaFuelle, fueraBus, busEntero } from './bus3d.js';
 
 export const LF = 11.6; // cuerpo delantero
 export const LR = 6.8; // cuerpo trasero
@@ -211,7 +211,7 @@ const ARTICULADO = {
 };
 CAR_TYPES.metro = {
   ...ARTICULADO, L: NUEVO.LF, W: NUEVO.W, H: NUEVO.H, circles: [-2.85, -0.95, 0.95, 2.85], rearCircles: [-1.3, 1.3],
-  art3d: true, lod: lodBus, suelta: fueraBus,
+  art3d: true, lod: lodBus, suelta: fueraBus, completo: () => busEntero(makeMetroMesh),
   izq: true, // puertas solo a la izquierda (citylife.js): dónde quedan desde el centro de la cabina
   puertas: [...NUEVO.pf, NUEVO.pr[0] - (NUEVO.LF / 2 + NUEVO.GAP * 2 + NUEVO.LR / 2)],
 };

@@ -102,6 +102,8 @@ export function groundY(x, z, ref) {
   const g = pisoDe(e, x, z, (ref ?? base) + MAX_UP);
   return g === -Infinity ? base : g;
 }
+// ¿ya se sabe qué hay dibujado en esa cuadra? (mientras no, groundY da el terreno)
+export function pisoListo(x, z) { const ch = chunkOf(x, z); return !!(ch && indexFor(ch, false)); }
 // lo más alto dibujado en (x, z) que no pase de top; −Infinity si ahí no hay nada
 function pisoDe(e, x, z, top) {
   let best = -Infinity;
