@@ -182,7 +182,7 @@ export class Traffic {
   }
 
   // ¿puede seguir la mototaxi por esta calle sin acabar fuera de su sector? Una de una sola vía tiene que llevar a otra suya
-  conSalida(e, n = 4) {
+  conSalida(e, n = 9) {
     return this.popular(e) && (!e.oneway || n === 0 || e.b.edges.some((f) => f !== e && f.drive && !f.steps && (!f.oneway || f.a === e.b) && this.conSalida(f, n - 1)));
   }
 
