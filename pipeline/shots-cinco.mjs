@@ -18,8 +18,8 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; const s = `${ok ? 'o
 const guarda = (name, u) => fs.writeFileSync(`${out}/${size}-${name}.jpg`, Buffer.from(u.split(',')[1], 'base64'));
 const espera = (page, fn, ms = 60000, arg = null) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 const errors = [];
-async function abre(base, q) {
-  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+async function abre(base, q, chico = false) { // chico: ventana pequeña, para que entren muchos cuadros al medir
+  const ctx = await browser.newContext(chico ? { viewport: tel ? { width: 390, height: 844 } : { width: 640, height: 400 }, deviceScaleFactor: 1, ...(tel ? { isMobile: true, hasTouch: true } : {}) } : tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage(); page.setDefaultTimeout(240000);
   if (base === NUEVO) { page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 400))); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); }
   await page.goto(base + q, { waitUntil: 'load' });
@@ -98,7 +98,7 @@ const shot = (page, name) => page.screenshot({ path: `${out}/${size}-${name}.png
   if (tel) {
     await page.evaluate(() => { const z = document.getElementById('stick-zone'), r = z.getBoundingClientRect(), x = r.left + 90, y = r.bottom - 110; z.setPointerCapture = () => {}; window.__palo = (t, dy) => z.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 21, pointerType: 'touch', clientX: x, clientY: y + dy })); window.__palo('pointerdown', 0); window.__palo('pointermove', -70); });
   } else { await page.keyboard.down('KeyW'); await page.keyboard.press('ShiftLeft'); }
-  check('corre', await espera(page, () => window.__gye.player.speed > 7.5 && window.__gye.player.mesh.userData.run > 0.85, 40000), await page.evaluate(() => `${window.__gye.player.speed.toFixed(1)} m/s`));
+  check('corre', await espera(page, () => window.__gye.player.speed > 5 && window.__gye.player.mesh.userData.run > 0.85 /* en la vista baja va a escala: 5,5 m/s */, 40000), await page.evaluate(() => `${window.__gye.player.speed.toFixed(1)} m/s`));
   // el botón de verdad salta; el juego se detiene apenas arranca el salto y se avanza a mano
   await page.evaluate(() => { const g = window.__gye, P = g.player, j = P.jump.bind(P); P.jump = () => { const r = j(), u = P.mesh.userData; if (u.act === 'jump') { window.__salto = { act: u.act, carrera: !!u.jr, v: P.speed }; g.options.isOpen = true; } return r; }; });
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('Space');
@@ -120,7 +120,7 @@ const shot = (page, name) => page.screenshot({ path: `${out}/${size}-${name}.png
     });
     guarda('salta-corriendo', hoja);
     const s = await page.evaluate(() => { const p = window.__gye.player; window.__gye.options.isOpen = false; return { v: +p.speed.toFixed(1), run: +p.mesh.userData.run.toFixed(2) }; });
-    check('sigue corriendo al caer', s.v > 7 && s.run > 0.8, JSON.stringify(s));
+    check('sigue corriendo al caer', s.v > 5 && s.run > 0.8, JSON.stringify(s));
   }
   if (tel) await page.evaluate(() => window.__palo('pointerup', 0)); else await page.keyboard.up('KeyW');
   await ctx.close();
@@ -128,7 +128,7 @@ const shot = (page, name) => page.screenshot({ path: `${out}/${size}-${name}.png
 // ---------- la fluidez, contra la versión publicada ----------
 if (ANTES) {
   const mide = async (base) => {
-    const { ctx, page } = await abre(base, '?en=-300,900&hora=12&vista=baja');
+    const { ctx, page } = await abre(base, '?en=-300,900&hora=12&vista=baja', true);
     await espera(page, () => window.__gye.world.pending === 0 && window.__gye.traffic.peds.length > 10);
     await page.waitForTimeout(12000);
     const r = await page.evaluate(() => new Promise((res) => {

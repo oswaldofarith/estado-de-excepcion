@@ -123,7 +123,7 @@ export const inPage = () => {
   window.__reparte = (B) => {
     const ux = Math.cos(B.a), uz = Math.sin(B.a), en = (s, t) => ({ x: B.x + ux * s - uz * t, z: B.z + uz * s + ux * t });
     const L = [['parado en la vereda', 0.75, -3.6, B.a + Math.PI, 'parado'], ['parado en el bordillo', 0.02, -2.5, B.a + Math.PI / 2, 'parado'], ['caminando en la vereda', 0.9, -1.4, B.a + Math.PI / 2, 'camina'], ['noqueado en la vereda', 0.75, 0.6, B.a + Math.PI / 2, 'noqueado'], ['atropellado, atravesado en el bordillo', -0.1, 2.6, B.a, 'atropellado'], ['sentado en la vereda', 1.0, 4.2, B.a + Math.PI / 2, 'sentado']];
-    const lib = g.traffic.peds.filter((p) => !p.down && p.h && p.h.i >= 0).slice(0, L.length); if (lib.length < L.length) return null;
+    const lib = g.traffic.peds.filter((p) => !p.down && p.h && p.h.i >= 0 && !p.h.m3 && !p.h.id3).slice(0, L.length) /* (los siete con modelo 3D los mide smoke-piso.mjs) */; if (lib.length < L.length) return null;
     window.__fijos = L.map(([n, s, t, hd, modo], i) => { const p = lib[i]; p.__fijo = { ...en(s, t), hd, modo }; if (p.h.look.scale < 1.3) p.h.look.scale = 1.45; p.h.act = modo === 'parado' ? 'look' : null; return [n, p]; });
     return L.length;
   };
