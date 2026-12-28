@@ -1,0 +1,12 @@
+ok   pc terrestre: el parqueado es el nuevo, con su modelo entero {"hay":true,"tipo":"bus_urbano","lleno":true,"cuenta":{"bus_urbano":10},"puestos":{"slots":104,"real":5,"mid":37,"box":41,"spawned":13,"taken":0}}
+ok   pc terrestre: a media distancia se dibujan con el mismo modelo {"dibujados":8,"tri":1562,"mid":32,"box":35}
+ok   pc terrestre: no queda ningún modelo simple 
+ok   pc terrestre: sin errores en la consola 
+ok   pc costa: el parqueado es el nuevo, con su modelo entero {"hay":true,"tipo":"bus_urbano","lleno":true,"cuenta":{"bus_urbano":9},"puestos":{"slots":19,"real":8,"mid":11,"box":0,"spawned":8,"taken":0}}
+ok   pc costa: a media distancia se dibujan con el mismo modelo {"dibujados":13,"tri":1562,"mid":13,"box":6}
+ok   pc costa: no queda ningún modelo simple 
+ok   pc costa: sin errores en la consola 
+ok   pc sur: el parqueado es el nuevo, con su modelo entero {"hay":true,"tipo":"metro","lleno":true,"cuenta":{"metro":3},"puestos":{"slots":4,"real":2,"mid":2,"box":0,"spawned":2,"taken":0}}
+ok   pc sur: a media distancia se dibujan con el mismo modelo {"dibujados":2,"tri":128,"mid":2,"box":2}
+ok   pc sur: no queda ningún modelo simple 
+ok   pc sur: sin errores en la consola 
