@@ -5,7 +5,7 @@ name: Fotos de perfil de QuéFue (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [perfil-cafiva-baby]
+    branches: [perfil-cafiva-baby-sitio]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         parte: [pc, tel]
-        version: [antes, despues]
+        version: [sitio]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,14 +41,11 @@ jobs:
           git fetch -q --depth 1 origin main
           rm -rf src public index.html && git checkout -q FETCH_HEAD -- src public index.html
           echo "ANTES=1" >> "$GITHUB_ENV"
-      - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: En el navegador (${{ matrix.parte }}, ${{ matrix.version }})
         run: |
-          npx vite preview --port 4173 --strictPort &
-          sleep 3
-          node pipeline/shots-perfil.mjs capturas ${{ matrix.parte }}
+          BASE=https://oswaldofarith.github.io/estado-de-excepcion/ node pipeline/shots-perfil.mjs capturas ${{ matrix.parte }}
       - name: Guardar capturas en su rama
         if: always()
         env:
