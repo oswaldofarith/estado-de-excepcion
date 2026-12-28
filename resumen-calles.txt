@@ -1,0 +1,3 @@
+ok   calles: sale el bus urbano, y ninguno sin su modelo {"vistos":{"bus_urbano":447,"metro2_T1":179},"sin":{},"foto":true}
+ok   calles: no queda ningún modelo simple 
+ok   calles: sin errores en la consola 
