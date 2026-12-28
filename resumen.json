@@ -1,0 +1,146 @@
+[
+ {
+  "size": "tel",
+  "vista": "baja",
+  "cual": "despues",
+  "calle": {
+   "gente": 0.4,
+   "cuadro": 764.6,
+   "llamadas": 125,
+   "triangulos": 485310
+  },
+  "calleSin": {
+   "gente": 0.4,
+   "cuadro": 761.7,
+   "llamadas": 125,
+   "triangulos": 487218
+  },
+  "jugando": {
+   "vistos": 37,
+   "con": 37
+  },
+  "mover": {
+   "mediana": 0.3,
+   "peor": 0.8
+  },
+  "grupo": {
+   "gente": 0.4,
+   "cuadro": 696.9,
+   "llamadas": 129,
+   "triangulos": 505049
+  },
+  "grupoSin": {
+   "gente": 0.3,
+   "cuadro": 637.5,
+   "llamadas": 118,
+   "triangulos": 471961
+  },
+  "dato": {
+   "k": 0.64,
+   "personas": 29,
+   "cuerpos": 15
+  }
+ },
+ {
+  "size": "tel",
+  "vista": "arriba",
+  "cual": "despues",
+  "calle": {
+   "gente": 0.3,
+   "cuadro": 456.9,
+   "llamadas": 84,
+   "triangulos": 420626
+  },
+  "calleSin": {
+   "gente": 0.3,
+   "cuadro": 456.7,
+   "llamadas": 84,
+   "triangulos": 425944
+  },
+  "jugando": {
+   "vistos": 52,
+   "con": 52
+  },
+  "mover": {
+   "mediana": 0.2,
+   "peor": 0.5
+  },
+  "grupo": {
+   "gente": 0.4,
+   "cuadro": 429,
+   "llamadas": 80,
+   "triangulos": 382311
+  },
+  "grupoSin": {
+   "gente": 0.4,
+   "cuadro": 426.6,
+   "llamadas": 78,
+   "triangulos": 389167
+  },
+  "dato": {
+   "k": 0.9992861945338872,
+   "personas": 19,
+   "cuerpos": 16
+  }
+ },
+ {
+  "size": "tel",
+  "vista": "baja",
+  "cual": "antes",
+  "calle": {
+   "gente": 0.5,
+   "cuadro": 758.2,
+   "llamadas": 122,
+   "triangulos": 536469
+  },
+  "jugando": {
+   "vistos": 47,
+   "con": 0
+  },
+  "mover": {
+   "mediana": 0.3,
+   "peor": 0.5
+  },
+  "grupo": {
+   "gente": 0.5,
+   "cuadro": 829.2,
+   "llamadas": 200,
+   "triangulos": 633487
+  },
+  "dato": {
+   "k": 0.64,
+   "personas": 30,
+   "cuerpos": 9
+  }
+ },
+ {
+  "size": "tel",
+  "vista": "arriba",
+  "cual": "antes",
+  "calle": {
+   "gente": 0.3,
+   "cuadro": 466.9,
+   "llamadas": 86,
+   "triangulos": 434796
+  },
+  "jugando": {
+   "vistos": 18,
+   "con": 0
+  },
+  "mover": {
+   "mediana": 0.2,
+   "peor": 0.3
+  },
+  "grupo": {
+   "gente": 0.3,
+   "cuadro": 441.4,
+   "llamadas": 79,
+   "triangulos": 424406
+  },
+  "dato": {
+   "k": 0.998220492630336,
+   "personas": 19,
+   "cuerpos": 3
+  }
+ }
+]
