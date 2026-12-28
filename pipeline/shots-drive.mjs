@@ -160,8 +160,15 @@ async function play(size, viewport, phone) {
     if (!phone) { await page.keyboard.press('KeyC'); }
   }
   // ---- el recolector de basura: recorre la calle de barrio, para a recoger con la baliza y sigue ----
-  // recién llegado a la cuadra todavía no hay carros: se espera a que pase uno por una calle de barrio
-  await waitFor(page, () => window.__gye.traffic.vehicles.some((v) => v.driver === 'ai' && v.ai && !v.metro && !v.route && !v.t.big && !v.t.trailer && !v.ai.edge.major && Math.abs(v.lift || 0) <= 0.5), 180000);
+  // si todos los carros que hay van por avenidas, se piden más hasta que uno salga en una calle de barrio
+  await page.evaluate(() => {
+    const g = window.__gye, tr = g.traffic, p = g.player;
+    const sirve = (v) => v.driver === 'ai' && v.ai && !v.metro && !v.route && !v.t.big && !v.t.trailer && !v.ai.edge.major && Math.abs(v.lift || 0) <= 0.5;
+    for (let i = 0; i < 400 && !tr.vehicles.some(sirve); i++) {
+      const n = tr.vehicles.length; tr.spawnCar(p.pos.x, p.pos.z);
+      for (const v of tr.vehicles.slice(n)) if (!sirve(v)) tr.removeVehicle(v);
+    }
+  });
   const truck = await page.evaluate(() => {
     const g = window.__gye, tr = g.traffic, p = g.player;
     let c = null, bd = 1e9;
