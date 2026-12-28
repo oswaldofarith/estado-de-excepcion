@@ -114,6 +114,7 @@ varying vec3 vRest; flat varying vec4 vA; flat varying vec4 vB; flat varying vec
 const vec3 pW = vec3(0.2126, 0.7152, 0.0722);
 vec3 pCol(float f) { vec3 c = floor(mod(vec3(f, f / 256.0, f / 65536.0), 256.0)) / 255.0; return c * c; }
 float pLuzDe(float l, float r) { float v = l / r; return v / (1.0 + 0.25 * max(v - 1.0, 0.0)); }
+vec3 pTope(vec3 c, float t) { return c * min(1.0, t / max(max(c.r, c.g), max(c.b, 1e-4))); } // lo muy claro no brilla
 float pBanda(float v, float a, float b) { float e = fwidth(v) * 0.7 + 1e-4; return smoothstep(a - e, a + e, v) * (1.0 - smoothstep(b - e, b + e, v)); }
 float pSube(float v, float a) { float e = fwidth(v) * 0.7 + 1e-4; return smoothstep(a - e, a + e, v); }
 float pRaya(float v) { float e = fwidth(v); return mix(smoothstep(0.25 - e, 0.25 + e, abs(fract(v) - 0.5)), 0.5, clamp(e * 2.0 - 0.6, 0.0, 1.0)); } // de lejos, el promedio
@@ -145,7 +146,10 @@ vec3 pVestir(vec3 o, vec3 z) {
   float lp = l / dot(pPiel, pW); lp = lp / (1.0 + 0.45 * max(lp - 1.0, 0.0)); // cuánta luz tiene la piel aquí
   vec3 sk = vA.x < 0.0 ? pPiel : pCol(vA.x), piel = vA.x < 0.0 ? o : sk * (o / pPiel) / (1.0 + 0.45 * max(l / dot(pPiel, pW) - 1.0, 0.0));
   vec3 cA = vA.y < 0.0 ? o : pCol(vA.y), cB = vA.z < 0.0 ? o : pCol(vA.z), cT = vB.z < 0.0 ? cA : pCol(vB.z);
-  vec3 arriba = o, abajo = o;
+  vec3 arriba = o, abajo = o, lisa = vec3(1.0);
+#ifdef P_ROJA
+  if (vA.y >= 0.0 && p.y > 1.15 && p.y < 1.58) z = mix(z, vec3(0.0, 1.0, 0.0), smoothstep(3.0, 4.5, o.r / max(max(o.g, o.b), 1e-3))); // los pedacitos de la blusa roja entre el pelo
+#endif
 #ifdef P_VESTIDO
   // el vestido entero es de tela (verde) con flores (azul); con falda y blusa se parte en la cintura
   float dg = clamp(z.g + z.b, 0.0, 1.0);
@@ -159,20 +163,19 @@ vec3 pVestir(vec3 o, vec3 z) {
 #else
   if (vA.y >= 0.0) {
     vec4 te = pTela(p, cA, cT, pat, br); if (vC.y > 2.5 && br) te.a = 0.0; // sin mangas
-    arriba = min(mix(sk, te.rgb, te.a) * pLuzDe(l, pLuz.x), 0.8);
+    lisa = mix(sk, te.rgb, te.a);
+    if (vC.z != 0.0 && !br) { // la correa de la cartera (cruzada) o los tirantes de la mochila (negativo)
+      float co = vC.z > 0.0 ? pBanda((p.z - 0.04 + p.y - 1.25) * 0.707, -0.017, 0.017) * step(0.98, p.y) : p.x > 0.0 ? pBanda(az, 0.095, 0.135) * step(1.16, p.y) : pBanda(az, 0.095, 0.135) * step(1.36, p.y);
+      lisa = mix(lisa, pCol(abs(vC.z) - 1.0) * 0.8, co); }
+    arriba = pTope(lisa * pLuzDe(l, pLuz.x), 0.8);
   }
-  if (vA.z >= 0.0) { float t = vC.x > 0.0 ? pSube(p.y, vC.x) : 1.0, lb = pLuzDe(l, pLuz.y); abajo = min(mix(sk * mix(1.0, lb, 0.3), cB * lb, t), 0.8); } // la pierna descubierta no lleva los pliegues de la tela
+  if (vA.z >= 0.0) { float t = vC.x > 0.0 ? pSube(p.y, vC.x) : 1.0, lb = pLuzDe(l, pLuz.y); abajo = pTope(mix(sk * mix(1.0, lb, 0.3), cB * lb, t), 0.8); } // la pierna descubierta no lleva los pliegues de la tela
   if (vC.w > 0.5 && az < 0.26) piel = mix(piel, cB * lp, pBanda(p.y, vC.w > 1.5 ? 0.34 : 0.15, 0.86)); // un pantalón más largo que el del modelo
 #endif
   if (vC.y > 0.5 && vC.y < 2.5 && br) piel = mix(piel, (vA.y < 0.0 ? piel : pTela(p, cA, cT, pat, true).rgb) * lp, pBanda(p.y, vC.y > 1.5 ? 1.08 : 0.965, 1.5)); // mangas largas, sobre el brazo
   // lo que no es piel ni ropa: arriba el pelo, abajo los zapatos, en medio la correa, la cartera o los filos
-  vec3 resto = p.y > pLuz2.z ? (vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z)) : p.y < 0.38 ? (vB.y < 0.0 ? o : min(pCol(vB.y) * pLuzDe(l, pLuz2.x), 0.6)) : vB.x < 0.0 ? o : pCol(vB.x) * pLuzDe(l, pLuz.w);
+  vec3 resto = p.y > pLuz2.z ? (vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z)) : p.y < 0.38 ? (vB.y < 0.0 ? o : pTope(pCol(vB.y) * pLuzDe(l, pLuz2.x), 0.6)) : vB.x < -1.5 ? pTope(lisa * pLuzDe(l, pLuz.w), 0.8) : vB.x < 0.0 ? o : pCol(vB.x) * pLuzDe(l, pLuz.w); // -2: del diseño de la blusa
   float q = max(z.r + z.g + z.b, 1.0); z /= q;
-#ifndef P_VESTIDO
-  if (vC.z != 0.0 && !br) { // la correa de la cartera (cruzada) o los tirantes de la mochila (negativo)
-    float co = vC.z > 0.0 ? pBanda((p.z - 0.04 + p.y - 1.25) * 0.707, -0.017, 0.017) * step(0.98, p.y) : p.x > 0.0 ? pBanda(az, 0.095, 0.135) * step(1.16, p.y) : pBanda(az, 0.095, 0.135) * step(1.36, p.y);
-    arriba = mix(arriba, pCol(abs(vC.z) - 1.0) * 0.8 * pLuzDe(l, pLuz.x), co); }
-#endif
   return max(piel * z.r + arriba * z.g + abajo * z.b + resto * (1.0 - z.r - z.g - z.b), 0.0);
 }
 `;
@@ -188,7 +191,7 @@ function material(m, tex, id) {
     sh.vertexShader = CABEZA + 'uniform vec4 pCasco; varying vec3 vRest; flat varying vec4 vA; flat varying vec4 vB; flat varying vec4 vC;\n' + sh.vertexShader
       .replace('#include <beginnormal_vertex>', 'pHuesos(); vec4 pF = pRopa(3); vA = pRopa(0); vB = pRopa(1); vC = pRopa(2); vRest = position; vec3 objectNormal = normalize(vec3(dot(pX.xyz, normal), dot(pY.xyz, normal), dot(pZ.xyz, normal)));')
       .replace('#include <begin_vertex>', MUEVE.replace('vec3 transformed', CASCO + 'vec3 transformed'));
-    sh.fragmentShader = (T.vestido ? '#define P_VESTIDO\n' : '') + TINTA + sh.fragmentShader
+    sh.fragmentShader = (T.vestido ? '#define P_VESTIDO\n' : '') + (T.roja ? '#define P_ROJA\n' : '') + TINTA + sh.fragmentShader
       .replace('#include <map_fragment>', 'diffuseColor.rgb = pVestir(texture2D(map, vMapUv).rgb, texture2D(pZona, vMapUv).rgb); vec3 pBrillo = diffuseColor.rgb;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= pBrillo;');
   };

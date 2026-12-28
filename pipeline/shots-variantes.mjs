@@ -20,6 +20,9 @@ const inPage = () => {
   window.__pinta = (cam) => { const C = g.look.composer; if (!C) return g.renderer.render(g.scene, cam); const ps = C.passes.filter((q) => q.camera === g.camera); ps.forEach((q) => { q.camera = cam; }); C.render(); ps.forEach((q) => { q.camera = g.camera; }); };
   // el cuerpo 3D de cada quien (en main no existe reparte: queda como estaba)
   window.__reparte = (x = g.player.pos.x, z = g.player.pos.z) => { S.t0 = 0; S.revisa(T.peds, x, z, 0); if (!S.reparte) return; for (let i = 0; i < 3; i++) { S.t0 = 0; S.reparte(T.multitudes, x, z, null); } };
+  // la misma gente, en el mismo sitio, sin las variantes: como se veía antes (las siete originales se quedan)
+  window.__suelta = () => { for (const cr of T.multitudes) for (const h of cr.owners.slice(0, cr.n)) if (h.m3 && h.m3.cuerpo && h.m3.cuerpo.variante) S.suelta(cr, h); };
+  window.__como = (o, toma) => { toma(o); if (S.reparte) { window.__suelta(); toma(o.antes = {}); } };
   window.__foto = (cam) => { S.emite(cam); T.crowd.flush(0); if (g.barrio.crowd) g.barrio.crowd.flush(0); g.player.mesh.visible = false; window.__pinta(cam); g.player.mesh.visible = true; return g.renderer.domElement.toDataURL('image/jpeg', 0.92); };
   window.__cam = (x, y, z, lx, ly, lz, fov) => { const c = g.camera.clone(); c.clearViewOffset(); c.fov = fov; c.near = 0.1; c.far = 1500; c.updateProjectionMatrix(); c.up.set(0, 1, 0); c.position.set(x, y, z); c.lookAt(lx, ly, lz); c.updateMatrixWorld(true); return c; };
   // las mismas personas en las dos versiones: la suerte empieza igual, salen de cero y caminan lo mismo
@@ -58,7 +61,7 @@ async function abre(base, q) {
 }
 const saca = async (page, fn, ...a) => page.evaluate(fn, ...a).catch((e) => { check('en la página', false, String(e).split('\n').slice(0, 3).join(' ')); return null; });
 
-for (const [cual, base] of bases) {
+for (const [cual, base] of ['calle', 'noche', 'mirones'].includes(parte) ? bases.slice(0, 1) : bases) {
   const et = `${size}-${parte}`;
   if (parte === 'calle' || parte === 'noche') {
     // tres lugares de la ciudad: el centro, cerca del Capwell y un barrio
@@ -68,14 +71,15 @@ for (const [cual, base] of bases) {
       const r = await saca(page, () => {
         window.__quieto(true); window.__gente(7); const g = window.__gye, o = {}, G = window.__grupo(15), { ox, oz, ux, uz, y0, k } = G;
         const tel = innerWidth < innerHeight;
+        const dato = () => ({ k: g.gente.k, personas: G.M.length, con: G.M.filter((q) => q.h.m3).length, cuerpos: g.traffic.p3d.gente.length });
+        window.__como(o, (o) => { o.dato = dato();
         o.grupo = window.__foto(window.__cam(ox - ux * (tel ? 1.6 : 0), y0 + 1.75 * k, oz - uz * (tel ? 1.6 : 0), ox + ux * 7 * k, y0 + 0.9 * k, oz + uz * 7 * k, tel ? 62 : 46));
         // de cerca, los de adelante de dos en dos
         for (let i = 0; i < 3; i++) { const p = G.M[i * 2], x = p.pos.x, z = p.pos.z; o['cerca' + (i + 1)] = window.__foto(window.__cam(x - ux * 3 * k, y0 + 1.5 * k, z - uz * 3 * k, x, y0 + 0.95 * k, z, tel ? 44 : 34)); }
-        const p = G.M[7]; o.atras = window.__foto(window.__cam(ox + ux * 14 * k, y0 + 1.75 * k, oz + uz * 14 * k, ox + ux * 6 * k, y0 + 0.9 * k, oz + uz * 6 * k, tel ? 62 : 46)); void p;
-        o.dato = { k: g.gente.k, personas: G.M.length, con: G.M.filter((q) => q.h.m3).length, cuerpos: g.traffic.p3d.gente.length };
+        const p = G.M[7]; o.atras = window.__foto(window.__cam(ox + ux * 14 * k, y0 + 1.75 * k, oz + uz * 14 * k, ox + ux * 6 * k, y0 + 0.9 * k, oz + uz * 6 * k, tel ? 62 : 46)); void p; });
         return o;
       });
-      if (r) { console.log(cual, lugar, JSON.stringify(r.dato)); if (cual === 'despues') check(`${lugar}: casi todos con su cuerpo`, r.dato.con >= r.dato.personas * 0.8, JSON.stringify(r.dato)); for (const n in r) if (n !== 'dato') guarda(`${et}-${lugar}-${n}-${cual}`, r[n]); }
+      if (r) { console.log(cual, lugar, JSON.stringify(r.dato)); if (cual === 'despues') check(`${lugar}: casi todos con su cuerpo`, r.dato.con >= r.dato.personas * 0.8, JSON.stringify(r.dato)); for (const n in r) if (n !== 'dato' && n !== 'antes') { guarda(`${et}-${lugar}-${n}-${cual}`, r[n]); if (r.antes) guarda(`${et}-${lugar}-${n}-antes`, r.antes[n]); } }
       // la calle como la ve quien juega
       await saca(page, () => { window.__gente(11, 400); window.__quieto(false); });
       await page.waitForTimeout(2500); await page.screenshot({ path: `${out}/${et}-${lugar}-jugando-${cual}.png`, timeout: 90000 }).catch(() => {});
@@ -101,10 +105,9 @@ for (const [cual, base] of bases) {
       C.armaRuedo(); const k = g.gente.k / 0.64;
       for (let i = 0; i < 12; i++) { for (const p of C.ring) T.crowd.pose(p.h, p.x, g.suelo.heightAt(p.x, p.z), p.z, p.heading); if (i === 2) window.__reparte(2035.2, -5756.5); T.crowd.flush(1 / 30); }
       const x = 2035.2, z = -5756.5, y = g.suelo.heightAt(x, z);
-      for (const [n, a] of [['a', 0.4], ['b', 2.2], ['c', 4.2]]) o[n] = window.__foto(window.__cam(x + Math.cos(a) * 4, y + 1.75 * k, z + Math.sin(a) * 4, x - Math.cos(a) * 6, y + 0.9 * k, z - Math.sin(a) * 6, innerWidth < innerHeight ? 72 : 60));
-      o.dato = { lejos: Math.round(Math.hypot(g.player.pos.x - x, g.player.pos.z - z)), ruedo: C.ring.length, con: C.ring.filter((p) => p.h.m3).length }; return o;
+      window.__como(o, (o) => { for (const [n, a] of [['a', 0.4], ['b', 2.2], ['c', 4.2]]) o[n] = window.__foto(window.__cam(x + Math.cos(a) * 0.8, y + 1.6 * k, z + Math.sin(a) * 0.8, x - Math.cos(a) * 6, y + 1.0 * k, z - Math.sin(a) * 6, innerWidth < innerHeight ? 72 : 60)); o.dato = { lejos: Math.round(Math.hypot(g.player.pos.x - x, g.player.pos.z - z)), ruedo: C.ring.length, con: C.ring.filter((p) => p.h.m3).length }; }); return o;
     });
-    if (r) { console.log(cual, JSON.stringify(r.dato)); for (const n in r) if (n !== 'dato') guarda(`${et}-${n}-${cual}`, r[n]); }
+    if (r) { console.log(cual, JSON.stringify(r.dato)); for (const n in r) if (n !== 'dato' && n !== 'antes') { guarda(`${et}-${n}-${cual}`, r[n]); if (r.antes) guarda(`${et}-${n}-antes`, r.antes[n]); } }
     check(`${cual}: sin errores en la consola`, errors.length === 0, errors.slice(0, 2).join(' | ')); await ctx.close();
   } else if (parte === 'medida') {
     const { ctx, page, errors } = await abre(base, 'en=-300,900&hora=12');
@@ -114,17 +117,19 @@ for (const [cual, base] of bases) {
       const m = await saca(page, (baja) => {
         const g = window.__gye, T = g.traffic, S = T.p3d, R = g.renderer, gl = R.getContext(), px = new Uint8Array(4); window.__quieto(false); const upd = T.update.bind(T); window.__quieto(true);
         window.__gente(7); const med = (a) => +a.sort((x, y) => x - y)[a.length >> 1].toFixed(2), o = {};
-        const pinta = (cam, n = 9) => { const cpu = [], gpu = []; let c = 0, t = 0; for (let i = 0; i < n; i++) { const t0 = performance.now(); T.crowd.repose(); S.emite(cam); T.crowd.flush(0); cpu.push(performance.now() - t0); R.info.autoReset = false; R.info.reset(); const t1 = performance.now(); window.__pinta(cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gpu.push(performance.now() - t1); c = R.info.render.calls; t = R.info.render.triangles; R.info.autoReset = true; } return { gente: med(cpu), cuadro: med(gpu), llamadas: c, triangulos: t }; };
+        const pinta = (cam, n = 6) => { const cpu = [], gpu = []; let c = 0, t = 0; for (let i = 0; i < n; i++) { const t0 = performance.now(); T.crowd.repose(); S.emite(cam); T.crowd.flush(0); cpu.push(performance.now() - t0); R.info.autoReset = false; R.info.reset(); const t1 = performance.now(); window.__pinta(cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gpu.push(performance.now() - t1); c = R.info.render.calls; t = R.info.render.triangles; R.info.autoReset = true; } return { gente: med(cpu), cuadro: med(gpu), llamadas: c, triangulos: t }; };
+        // el mismo cuadro con las variantes y sin ellas, dos veces cada uno: lo que cuestan, sin que cambie nada más
+        const par = (n, cam, x, z) => { const mejor = (a) => a.sort((p, q) => p.cuadro - q.cuadro)[0], c = [], s = []; for (let v = 0; v < 2; v++) { window.__reparte(x, z); c.push(pinta(cam)); if (S.reparte) { window.__suelta(); s.push(pinta(cam)); } } window.__reparte(x, z); o[n] = mejor(c); if (s.length) o[n + 'Sin'] = mejor(s); };
         // la calle como está, con la cámara del juego
-        T.camara = g.camera; o.calle = pinta(g.camera);
-        // jugando, sin acomodar a nadie: de los que se ven de cerca, cuántos llevan cuerpo 3D
-        { let se = 0, con = 0; const V = g.camera.position.clone(); for (let i = 0; i < 900; i++) { upd(1 / 30, g.player); if (i % 30) continue; g.camera.updateMatrixWorld(); for (const p of T.peds) if (!p.dog) { V.set(p.pos.x, g.suelo.heightAt(p.pos.x, p.pos.z) + 0.6, p.pos.z); const d = V.distanceTo(g.camera.position); V.project(g.camera); if (d < 40 && V.z < 1 && Math.abs(V.x) < 1 && Math.abs(V.y) < 1) { se++; if (p.h.m3) con++; } } } o.jugando = { vistos: se, con }; }
+        T.camara = g.camera; par('calle', g.camera);
+        // jugando, sin acomodar a nadie: de los que pasan a menos de 30 m, cuántos llevan cuerpo 3D
+        { let vistos = 0, con = 0; const P = g.player.pos; for (let i = 0; i < 1800; i++) { upd(1 / 30, g.player); if (i % 30) continue; for (const p of T.peds) if (!p.dog && Math.hypot(p.pos.x - P.x, p.pos.z - P.z) < 30) { vistos++; if (p.h.m3) con++; } } o.jugando = { vistos, con }; }
         // lo que cuesta mover el tráfico y la gente
         const v = []; for (let i = 0; i < 240; i++) { const t0 = performance.now(); upd(1 / 30, g.player); v.push(performance.now() - t0); } o.mover = { mediana: med(v), peor: +v[Math.floor(v.length * 0.98)].toFixed(2) };
         // el peor caso: 15 personas juntas llenando el cuadro
         const { ox, oz, ux, uz, y0, k } = window.__grupo(15), tel = innerWidth < innerHeight;
         const cam = baja ? window.__cam(ox, y0 + 1.75 * k, oz, ox + ux * 7 * k, y0 + 0.9 * k, oz + uz * 7 * k, tel ? 62 : 46) : window.__cam(ox - ux * 6, y0 + 24, oz - uz * 6, ox + ux * 12, y0, oz + uz * 12, 42);
-        o.grupo = pinta(cam); o.foto = window.__foto(cam); o.dato = { k: g.gente.k, personas: T.crowd.n, cuerpos: S.gente.length }; window.__quieto(false); return o;
+        par('grupo', cam, ox, oz); o.foto = window.__foto(cam); o.dato = { k: g.gente.k, personas: T.crowd.n, cuerpos: S.gente.length }; window.__quieto(false); return o;
       }, vista === 'baja');
       if (m) { guarda(`${et}-${vista}-${cual}`, m.foto); delete m.foto; report.push({ size, vista, cual, ...m }); console.log(JSON.stringify(report.at(-1))); }
     }

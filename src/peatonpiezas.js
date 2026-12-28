@@ -27,7 +27,7 @@ export function piezas(M, d, T) {
   pon('cap', k.rx / 0.129, top / 0.125, k.rz / 0.113, [-0.008, HEAD_Y + 0.045], [k.x, k.y]);
   pon('hat', (k.rx * 1.03) / 0.12, 1, (k.rz * 1.03) / 0.12, [0, HEAD_Y + 0.075], [k.x, k.y + 0.004]);
   pon('felt', (k.rx * 1.03) / 0.12, 1, (k.rz * 1.03) / 0.117, [0, HEAD_Y + 0.072], [k.x, k.y + 0.004]);
-  const g = Math.min(1.14, M.sien / 0.098) * (M.chico ? 1.12 : 1);
+  const g = T.gafas || Math.min(1.14, M.sien / 0.098) * (M.chico ? 1.12 : 1); // con el pelo largo, las patas van por debajo
   pon('glasses', 1, 1.12 * (M.chico ? 1.25 : 1), g, [0.118, HEAD_Y + 0.006], [M.cara + 0.004, M.ojos]);
   if (M.chico) pon('hairL', k.rx / 0.118, 1.25, k.rz / 0.106, [0, HEAD_Y], [k.x, M.ojos + 0.03]); // la niña: pelo largo
   tramo('bolso', -0.17, 0.205, M.torso[0] - 0.014, M.torso[1] + 0.012, 1, 1.0, 1.0 + M.dy, (M.cad[2] + 0.04) / 0.255);

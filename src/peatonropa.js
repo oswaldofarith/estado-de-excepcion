@@ -13,10 +13,10 @@ const Y = (v) => (v + 0.5) * 1.86;
 export const TELA = {
   [BSC]: { L: [0.51, 0.057, 0.015, 0.022, 0.076], S: [0.445, 0.202, 0.112], pelo: Y(0.345), ojos: Y(0.421), bra: 0.2 },
   [EME]: { L: [0.071, 0.022, 0.016, 0.357, 0.02], S: [0.392, 0.191, 0.12], pelo: Y(0.345), ojos: Y(0.421), bra: 0.2 },
-  [SEN]: { L: [0.435, 0.251, 0.032, 0.086, 0.038], S: [0.451, 0.212, 0.117], pelo: Y(0.345), ojos: Y(0.417), bra: 0.215, vestido: true },
+  [SEN]: { L: [0.435, 0.251, 0.032, 0.086, 0.038], S: [0.451, 0.212, 0.117], pelo: Y(0.345), ojos: Y(0.417), bra: 0.215, vestido: true, gafas: 0.94 },
   [AFR]: { L: [0.486, 0.034, 0.015, 0.026, 0.024], S: [0.212, 0.093, 0.06], pelo: Y(0.36), ojos: Y(0.428), bra: 0.2 },
   [MAY]: { L: [0.673, 0.217, 0.207, 0.058, 0.032], S: [0.418, 0.198, 0.117], pelo: Y(0.345), ojos: Y(0.414), bra: 0.205 },
-  [MUJ]: { L: [0.196, 0.059, 0.015, 0.05, 0.078], S: [0.521, 0.25, 0.153], pelo: Y(0.1), ojos: Y(0.422), bra: 0.19 },
+  [MUJ]: { L: [0.196, 0.059, 0.015, 0.05, 0.078], S: [0.521, 0.25, 0.153], pelo: Y(0.1), ojos: Y(0.422), bra: 0.19, roja: true, gafas: 0.82 },
   [NIN]: { L: [0.349, 0.065, 0.014, 0.05, 0.12], S: [0.468, 0.212, 0.12], pelo: Y(0.3), ojos: Y(0.374), bra: 0.19 },
 };
 
@@ -82,7 +82,7 @@ export function viste(L, id, out = new Float32Array(16)) {
   if ((id === BSC && pat === PAT.BARCELONA) || (id === EME && pat === PAT.EMELEC)) { arriba = null; pat = 0; manga = 0; }
   else {
     if (id === BSC) detalle = pat === PAT.BARCELONA || pat === PAT.POLO || pat === PAT.RAGLAN ? adorno : L.shirt; // cuello y puños
-    else if (id === EME) detalle = L.shirt;
+    else if (id === EME) detalle = -2; // la banda cruzada de su camiseta sigue el diseño de la nueva
     else if (id === SEN) detalle = L.acc === 'bag' ? L.accCol : CARTERA[Math.floor(s(5) * CARTERA.length)];
     else detalle = CORREA[Math.floor(s(6) * CORREA.length)];
     // una camiseta lisa puede llevar un estampado en el pecho
@@ -105,7 +105,7 @@ export function viste(L, id, out = new Float32Array(16)) {
   if (joven) ancho *= 0.9;
   const curva = id === MUJ ? (L.fiesta ? 0.35 : joven ? 1 : 0.25 + s(3) * 0.75) : 0;
   const gorra = L.hat === 'cap' ? 1 : L.hat ? 2 : 0;
-  out.set([empaca(L.skin), empaca(arriba), empaca(abajo), empaca(pelo), empaca(detalle), empaca(L.shoe), empaca(adorno), pat, hem, manga, cintura, largo, ancho, curva, (L.belly || 0) * (id === MUJ ? 0.5 : 1), gorra]);
+  out.set([empaca(L.skin), empaca(arriba), empaca(abajo), empaca(pelo), detalle === -2 ? -2 : empaca(detalle), empaca(L.shoe), empaca(adorno), pat, hem, manga, cintura, largo, ancho, curva, (L.belly || 0) * (id === MUJ ? 0.5 : 1), gorra]);
   return out;
 }
 const CARTERA = ['#3a2a20', '#7a4b2a', '#111111', '#a0522d', '#c9a27c', '#8a1c2c', '#2b2d42'];
