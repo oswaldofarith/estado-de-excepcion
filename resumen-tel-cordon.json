@@ -1,0 +1,20 @@
+{
+ "cordon": {
+  "calle": "Imbabura",
+  "d": 108,
+  "n": 6
+ },
+ "costo": {
+  "con": {
+   "ms": 1007,
+   "llamadas": 192,
+   "tri": 687044
+  },
+  "sin": {
+   "ms": 991,
+   "llamadas": 188,
+   "tri": 673784
+  },
+  "vistos": 6
+ }
+}
