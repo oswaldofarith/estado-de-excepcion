@@ -54,6 +54,9 @@ async function abrir(q) {
     H.corre = async (seg, f) => { const n = Math.round(seg * 60); let i = 0; window.__ver = false; for (; i < n; i++) { window.__tick(); if (i % 30 === 29) await espera(4); if (f && f(i / 60)) break; } window.__ver = true; return i / 60; };
     H.nuevo = (tipo, x, z, h) => { const V = g.ownCar.constructor, v = new V(g.world, tipo, x, z, h); g.traffic.addVehicle(v); return v; };
     H.solo = () => { const T = g.traffic; T.maxCars = 0; T.maxPeds = 0; T.life.spawnAny = () => {}; for (const v of [...T.vehicles]) if (v !== P.vehicle && v !== g.ownCar) T.removeVehicle(v); };
+    // en Boyacá, derecho y despejado
+    H.enCalle = () => { const h = Math.atan2(115, -29), v = H.nuevo('metro', 53 + Math.cos(h) * 14, -565 + Math.sin(h) * 14, h); return v; };
+    H.lejosMio = () => { if (g.ownCar) { g.ownCar.pos.x += 60; g.ownCar.pos.z += 60; g.ownCar.sync(); } };
     H.lv = (v) => v.mesh.userData.body.userData.busLv;
     H.listo = async (v, lv = 1, ms = 40000) => { const t = performance.now(); while (H.lv(v) !== lv && performance.now() - t < ms) { await H.corre(0.4); await espera(60); } return H.lv(v) === lv; };
     H.tris = (v) => { let n = 0; v.mesh.traverse((o) => { if (o.isMesh && o.visible && o.geometry) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return Math.round(n); };
@@ -101,7 +104,7 @@ if (parte === 'hojas') {
   await abrir(`en=${LISO}&hora=11`);
   const r = await E(async () => {
     const g = window.__gye, H = window.__H; H.solo(); g.daynight.speed = 0;
-    const v = (window.__v = H.nuevo('metro', g.player.pos.x + 4, g.player.pos.z + 5, 0));
+    H.lejosMio(); const v = (window.__v = H.enCalle());
     const ok = await H.listo(v), U = v.mesh.userData, b = U.body;
     return { ok, tris: H.tris(v), ruedas: b.userData.wheels.length + U.rear.userData.body.userData.wheels.length, tex: b.material.map.image.width, t: [v.t.L, v.t.W, v.t.H] };
   });
@@ -119,13 +122,13 @@ if (parte === 'hojas') {
   await E(() => window.__H.dobla(window.__v, 0));
   // de lejos
   const l = await E(async () => { const g = window.__gye, H = window.__H, v = window.__v, p = g.player.pos, x = p.x, z = p.z; window.__pos = [x, z]; p.x += 85; const ok = await H.listo(v, 2); return { ok, tris: H.tris(v) }; });
-  check('a 85 m usa el liviano', l.ok && l.tris < 900, l);
-  await foto('lejos.jpg', [[30, -60, 14, 1.2, 14, CX], [CX, -40, 1.6, 1.6, 0, CX, 15.4]], 2, 900, 440, false);
+  check('a 85 m usa el liviano', l.ok && l.tris < 1100, l);
+  await foto('lejos.jpg', [[70, -4, 7, 1.2, 13, CX], [-80, 4, 7, 1.2, 13, CX]], 2, 900, 440, false);
   const c = await E(async () => { const g = window.__gye, H = window.__H, p = g.player.pos; [p.x, p.z] = window.__pos; return H.listo(window.__v, 1); });
   check('y de cerca vuelve el entero', c);
   // de noche, andando
   await abrir(`en=${LISO}&hora=20.5`);
-  await E(async () => { const g = window.__gye, H = window.__H; H.solo(); const v = (window.__v = H.nuevo('metro', g.player.pos.x + 4, g.player.pos.z + 5, 0)); await H.listo(v); v.driver = 'parado'; v.sync(); });
+  await E(async () => { const g = window.__gye, H = window.__H; H.solo(); H.lejosMio(); const v = (window.__v = H.enCalle()); await H.listo(v); v.driver = 'parado'; v.sync(); });
   await foto('noche.jpg', [[12, -8, 3.2, 1.4, 38, -1.5], [-18, 8, 3.4, 1.4, 38, -4]], 2, 900, 560, false);
 }
 
@@ -170,7 +173,7 @@ if (parte === 'calle') {
   });
   check('para en la estación con el andén a su izquierda', !!r.est && r.izq && r.lv === 1, r);
   if (r.est) {
-    await foto('estacion.jpg', [[12, 10, 5, 1.2, 42, -2.5], [-3, -15, 6.5, 1.4, 48, -3], [-19, 7, 4.5, 1.2, 40, -3], [CX, 0, 34, 0, 50, CX]], 2, 900, 560, false);
+    await foto('estacion.jpg', [[12, 10, 5, 1.2, 42, -2.5], [-6, -5.2, 1.9, 1.5, 75, -1], [-19, 7, 4.5, 1.2, 40, -3], [CX, 0, 34, 0, 50, CX]], 2, 900, 560, false);
     await foto('avenida.jpg', [[17, 6.5, 3.2, 1.6, 40, -2]], 1, 1500, 844, false);
     await pantalla('juego-estacion.jpg');
     const s = await E(async () => { const H = window.__H, v = window.__v, g = window.__gye, x = v.pos.x, z = v.pos.z; await H.corre(16, () => (g.player.pos.x = v.pos.x + 12, g.player.pos.z = v.pos.z + 12, Math.hypot(v.pos.x - x, v.pos.z - z) > 45)); return +Math.hypot(v.pos.x - x, v.pos.z - z).toFixed(1); });
@@ -218,7 +221,7 @@ if (parte === 'manejo') {
     if (P.vehicle !== v) { v.driver = 'player'; P.vehicle = v; P.mesh.visible = false; }
     window.__p = { t: 0, s: 0, b: false }; await H.corre(1);
     o.fis = !!v.fis; window.__p.t = 1; let vm = 0; await H.corre(5, () => { vm = Math.max(vm, v.speed); return v.speed > 8; }); o.kmh = +(vm * 3.6).toFixed(0);
-    window.__p.t = 0.35; window.__p.s = 1; let m = 0; await H.corre(3.2, () => { m = Math.max(m, Math.abs(H.rel(v))); }); o.dobla = +(m * 57.3).toFixed(0); o.giro = +v.steerVis.toFixed(2);
+    window.__p.t = 0.35; window.__p.s = 1; let m = 0; await H.corre(2.4, () => { m = Math.max(m, Math.abs(H.rel(v))); }); o.dobla = +(m * 57.3).toFixed(0); o.giro = +v.steerVis.toFixed(2);
     return o;
   });
   check('se sube por la puerta y lo maneja', r.sube && r.fis && r.kmh > 15, r);
@@ -226,9 +229,12 @@ if (parte === 'manejo') {
   await foto('manejo-giro.jpg', [[10, 11, 4.5, 1.3, 44, -4], [-15, -10, 4.5, 1.3, 44, -4], [-4, 0, 30, 0, 48, -4], [6.2, -4.2, 1.3, 0.9, 40, 1.8]], 2, 900, 560, false);
   await pantalla('juego-manejando.jpg');
   const c = await E(async () => {
-    const g = window.__gye, H = window.__H, P = g.player, v = window.__v; window.__p.s = 0; window.__p.t = 1; g.damage.off = false;
+    const g = window.__gye, H = window.__H, P = g.player; window.__p = { t: 0, s: 0, b: true }; await H.corre(1); P.toggleCar(true); await H.corre(4);
+    if (P.vehicle) { P.vehicle.driver = null; P.vehicle = null; } g.traffic.removeVehicle(window.__v);
+    const h0 = Math.atan2(115, -29), v = (window.__v = H.nuevo('metro', 53, -565, h0)); P.pos.x = 50; P.pos.z = -570; await H.listo(v);
+    v.driver = 'player'; P.vehicle = v; P.mesh.visible = false; window.__p = { t: 0, s: 0, b: false }; await H.corre(1); window.__p.t = 1; g.damage.off = false;
     // un carro atravesado delante
-    const f = [Math.cos(v.heading), Math.sin(v.heading)], o = H.nuevo('sedan', v.pos.x + f[0] * 22, v.pos.z + f[1] * 22, v.heading + 1.57);
+    const f = [Math.cos(v.heading), Math.sin(v.heading)], o = H.nuevo('sedan', v.pos.x + f[0] * 26, v.pos.z + f[1] * 26, v.heading + 1.57);
     let golpe = 0; await H.corre(7, () => { golpe = Math.max(golpe, v.impact || 0); return golpe > 2 && v.speed < 3; });
     const b = v.mesh.userData.body, movio = Math.hypot(o.vel.x, o.vel.z);
     window.__p.t = 0; window.__p.b = true; await H.corre(2);

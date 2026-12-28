@@ -94,7 +94,16 @@ function revisa(v) {
     }
     ancho = Math.min(ancho, z1 - z0);
   }
-  return { d1, d2, reves, raro, ancho };
+  // las caras miran hacia afuera, como dicen sus normales (al revés se veía el hueco por dentro)
+  const I = m.geometry.index, Q = m.geometry.attributes.normal; let dentro = 0;
+  for (let i = 0; i < I.count; i += 3) {
+    const [q0, q1, q2] = [0, 1, 2].map((e) => I.getX(i + e));
+    _a.fromBufferAttribute(P, q0); _b.fromBufferAttribute(P, q1).sub(_a); _c.fromBufferAttribute(P, q2).sub(_a); _n.crossVectors(_b, _c);
+    _p.fromBufferAttribute(Q, q0).add(_a.fromBufferAttribute(Q, q1)).add(_a.fromBufferAttribute(Q, q2));
+    if (_n.dot(_p) < 0) dentro++;
+  }
+  dentro /= I.count / 3;
+  return { d1, d2, reves, raro, ancho, dentro };
 }
 for (const lejos of [0, 100]) for (const rel of [0, 0.25, -0.25, 0.5, -0.5, 0.68, -0.68]) {
   const w = new Vehicle(plano, 'metro', X, Z, 0);
@@ -104,7 +113,7 @@ for (const lejos of [0, 100]) for (const rel of [0, 0.25, -0.25, 0.5, -0.5, 0.68
   w.mesh.userData.body.rotation.x = 0.04 * Math.sign(rel); // con la cabina ladeada
   syncRear(w);
   const r = revisa(w);
-  ok(r.d1 < 0.07 && r.d2 < 0.07 && !r.reves && !r.raro && r.ancho > 1.9, `fuelle ${lejos ? 'de lejos' : 'de cerca'} doblado ${(rel * 57.3).toFixed(0)}°`, JSON.stringify(r, (k, q) => (typeof q === 'number' ? +q.toFixed(3) : q)));
+  ok(r.d1 < 0.07 && r.d2 < 0.07 && !r.reves && !r.raro && r.ancho > 1.9 && r.dentro < 0.1, `fuelle ${lejos ? 'de lejos' : 'de cerca'} doblado ${(rel * 57.3).toFixed(0)}°`, JSON.stringify(r, (k, q) => (typeof q === 'number' ? +q.toFixed(3) : q)));
   CAR_TYPES.metro.suelta(w);
 }
 

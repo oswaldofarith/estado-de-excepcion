@@ -111,7 +111,7 @@ function forma(lv) {
     c.set(lv === 2 ? '#6b6a68' : i === 14 ? '#c9ccce' : i % 2 ? '#a7a099' : '#3f4042');
     const s = 0.8 + 0.2 * Math.min(1, (P[k][0] - Y0) / 1.2); // abajo, con el polvo de la calle
     C.push(c.r * s, c.g * s, c.b * s);
-    if (i) { const k1 = (k + 1) % np, a = (i - 1) * np + k, b = (i - 1) * np + k1, d = i * np + k, e = i * np + k1; I.push(a, b, d, b, e, d); }
+    if (i) { const k1 = (k + 1) % np, a = (i - 1) * np + k, b = (i - 1) * np + k1, d = i * np + k, e = i * np + k1; I.push(a, d, b, b, d, e); }
   }
   return (FORMAS[lv] = { P, np, nr, color: new THREE.Float32BufferAttribute(C, 3), index: new THREE.Uint16BufferAttribute(I, 1) });
 }
