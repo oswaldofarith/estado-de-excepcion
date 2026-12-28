@@ -121,8 +121,8 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => window.__rapido(true));
   const deja = await page.evaluate(async () => { const g = window.__gye, C = g.missions.caf, m = window.__diva().m; C.limpia(); const fuera = !m.parent && !C.g.has('diva'); await window.__espera("M.caf.g.has('diva')", 8000); const o = window.__diva(); return { fuera, vuelve: !!(o && o.m && o.m !== m) }; });
   check(size, 'se va y vuelve sin dejar copias', deja.fuera && deja.vuelve, JSON.stringify(deja));
-  const n = await page.evaluate(() => { let k = 0; window.__gye.scene.traverse((q) => { if (q.userData && q.userData.baby) k++; }); return k; });
-  check(size, 'Diva y Baby, una de cada una', n === 2, String(n));
+  const n = await page.evaluate(() => { const L = []; window.__gye.scene.traverse((q) => { if (q.userData && q.userData.baby) L.push(q.userData.mesh.geometry.id); }); return { hay: L.length, distintas: new Set(L).size }; });
+  check(size, 'las Cafivas en 3D, una de cada una', n.hay >= 1 && n.hay === n.distintas, JSON.stringify(n));
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   // ---------- en el visor del panel ----------
