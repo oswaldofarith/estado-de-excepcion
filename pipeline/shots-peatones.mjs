@@ -30,6 +30,11 @@ const inPage = () => {
     // a media cuadra, para que alcance a caminar derecho
     const p = l.find((q) => Math.hypot(q.to.x - q.pos.x, q.to.z - q.pos.z) > 14 && Math.hypot(q.from.x - q.pos.x, q.from.z - q.pos.z) > 8) || l[0];
     if (!p) return null;
+    { // en la vereda, a media cuadra (si justo estaba cruzando, se vería en la calzada)
+      const dx = p.to.x - p.from.x, dz = p.to.z - p.from.z, L = Math.hypot(dx, dz) || 1, en = (t, s) => [p.from.x + dx * t - (dz / L) * s, p.from.z + dz * t + (dx / L) * s];
+      const t = [0.4, 0.3, 0.5, 0.2, 0.6].find((u) => { const [x, z] = en(u, p.side), [x2, z2] = en(u + 5 / L, p.side); return !T.world.blocked(x, z, 0.8) && !T.world.blocked(x2, z2, 0.8); });
+      if (L > 25 && t !== undefined) { const [x, z] = en(t, p.side); p.pos.x = x; p.pos.z = z; p.heading = Math.atan2(dz, dx); }
+    }
     if (id === 'mujer-curvilinea') { const par = S.formaPareja(T.crowd, p.side > 0 ? 1 : -1); if (!par) return null; T.crowd.remove(p.h); p.h = par.h; p.nino = par.nino; p.speed = 1.1; S.carril(p, true); S.ponNino(p, T.crowd, T.world); }
     else { const h = p.h; if (h.m3) { h.m3.quita(); h.m3 = null; } h.id3 = id; if (!S.viste(h, id)) return null; p.speed = 1.3; }
     p.scare = 0; return p;
@@ -49,7 +54,7 @@ const inPage = () => {
     cam.clearViewOffset(); cam.aspect = c.width / c.height; cam.near = 0.1; cam.far = 1500; cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / cam.aspect)) * 180) / Math.PI; cam.updateProjectionMatrix();
     const va = (b) => { cam.position.set(cx + Math.cos(b) * dist * K, y + alto * K, cz + Math.sin(b) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(cx, y + mira * K, cz); cam.updateMatrixWorld(true); };
     const otros = n ? [a, a + 0.25, a - 0.25, p.heading - a0] : [a, p.heading - a0, a + 0.3, a - 0.3];
-    va(otros.find((b) => { va(b); return !tapa(cam, cx, y, cz, K); }) ?? a);
+    va(otros.find((b) => { va(b); return !(n ? tapa(cam, p.pos.x, y, p.pos.z, K) || tapa(cam, n.x, y, n.z, K * 0.72) : tapa(cam, cx, y, cz, K)); }) ?? a);
     S.emite(cam); g.player.mesh.visible = false; window.__pinta(cam); g.player.mesh.visible = true;
     const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
     q.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h);
@@ -57,7 +62,7 @@ const inPage = () => {
   };
   window.__limpia = (p, r = 9) => { // nadie ni nada tapando la foto
     for (let i = T.peds.length - 1; i >= 0; i--) { const q = T.peds[i]; if (q !== p && Math.hypot(q.pos.x - p.pos.x, q.pos.z - p.pos.z) < r) { T.crowd.remove(q.h); T.peds.splice(i, 1); } }
-    for (const v of [...T.vehicles]) if (v.driver === 'ai' && Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z) < 16) T.removeVehicle(v);
+    for (const v of [...T.vehicles]) if (v !== g.player.vehicle && !v.own && Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z) < 16) T.removeVehicle(v);
   };
 };
 const guarda = (name, u) => u && fs.writeFileSync(`${out}/${name}.jpg`, Buffer.from(u.split(',')[1], 'base64'));
@@ -148,7 +153,7 @@ for (const size of ['pc', 'tel']) {
         if (!T.peds.some((p) => p.nino)) window.__pon('mujer-curvilinea', T.peds.filter((p) => p.h.m3));
         // en la vereda más cercana al jugador, en grupo, y la cámara mirando a lo largo de la cuadra
         const M3 = T.peds.filter((p) => p.h.m3), q = M3[0], e = q.edge, l = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z), ux = (e.b.x - e.a.x) / l, uz = (e.b.z - e.a.z) / l, at = Math.min(l * 0.25, 20), ox = e.a.x + ux * at, oz = e.a.z + uz * at, y0 = g.suelo.heightAt(ox, oz);
-        for (const v of [...T.vehicles]) if (v.driver === 'ai' && Math.hypot(v.pos.x - ox, v.pos.z - oz) < 30) T.removeVehicle(v);
+        for (const v of [...T.vehicles]) if (v !== g.player.vehicle && !v.own && Math.hypot(v.pos.x - ox, v.pos.z - oz) < 30) T.removeVehicle(v);
         M3.forEach((p, i) => { const a = (4.5 + Math.floor(i / 4) * 2.6) * k, b = ((i % 4) - 1.5) * 1.5 * k; p.pos.x = ox + ux * a - uz * b; p.pos.z = oz + uz * a + ux * b; p.heading = Math.atan2(-uz, -ux) + ((i * 7) % 5 - 2) * 0.35; });
         for (let n = 0; n < 6; n++) { for (const p of M3) { T.crowd.pose(p.h, p.pos.x, g.suelo.heightAt(p.pos.x, p.pos.z), p.pos.z, p.heading, 0.4, 0.02); if (p.nino) S.ponNino(p, T.crowd, T.world); } T.crowd.flush(1 / 30); }
         cam.clearViewOffset(); cam.fov = baja ? 50 : 42; cam.updateProjectionMatrix(); cam.up.set(0, 1, 0);
