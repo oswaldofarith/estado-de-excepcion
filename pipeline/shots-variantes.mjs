@@ -5,7 +5,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
-const out = process.argv[2] || 'capturas', size = process.argv[3] || 'pc', parte = process.argv[4] || 'calle';
+const out = process.argv[2] || 'capturas', size = process.argv[3] || 'pc', [parte, solo] = (process.argv[4] || 'calle').split('_'); // calle_capwell: solo ese lugar
 fs.mkdirSync(out, { recursive: true });
 const tel = size === 'tel', bases = [['despues', process.env.BASE || 'http://localhost:4173/'], ...(process.env.ANTES ? [['antes', process.env.ANTES]] : [])];
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -19,7 +19,7 @@ const inPage = () => {
   window.__semilla = (a) => { window.__suerte = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   window.__pinta = (cam) => { const C = g.look.composer; if (!C) return g.renderer.render(g.scene, cam); const ps = C.passes.filter((q) => q.camera === g.camera); ps.forEach((q) => { q.camera = cam; }); C.render(); ps.forEach((q) => { q.camera = g.camera; }); };
   // el cuerpo 3D de cada quien (en main no existe reparte: queda como estaba)
-  window.__reparte = (x = g.player.pos.x, z = g.player.pos.z) => { if (!S.reparte) return; for (let i = 0; i < 3; i++) { S.t0 = 0; S.reparte(T.multitudes, x, z, null); } };
+  window.__reparte = (x = g.player.pos.x, z = g.player.pos.z) => { S.t0 = 0; S.revisa(T.peds, x, z, 0); if (!S.reparte) return; for (let i = 0; i < 3; i++) { S.t0 = 0; S.reparte(T.multitudes, x, z, null); } };
   window.__foto = (cam) => { S.emite(cam); T.crowd.flush(0); if (g.barrio.crowd) g.barrio.crowd.flush(0); g.player.mesh.visible = false; window.__pinta(cam); g.player.mesh.visible = true; return g.renderer.domElement.toDataURL('image/jpeg', 0.92); };
   window.__cam = (x, y, z, lx, ly, lz, fov) => { const c = g.camera.clone(); c.clearViewOffset(); c.fov = fov; c.near = 0.1; c.far = 1500; c.updateProjectionMatrix(); c.up.set(0, 1, 0); c.position.set(x, y, z); c.lookAt(lx, ly, lz); c.updateMatrixWorld(true); return c; };
   // las mismas personas en las dos versiones: la suerte empieza igual, salen de cero y caminan lo mismo
@@ -30,7 +30,7 @@ const inPage = () => {
   };
   // un grupo parado en la vereda más cercana, de frente a la cámara, como quien espera
   window.__grupo = (n, camina = 0.4) => {
-    const k = g.gente.k / 0.64, P = g.player.pos, M = T.peds.filter((p) => !p.dog && !p.story).slice(0, n), l0 = M.filter((p) => p.edge.drive && !p.edge.steps).sort((a, b) => Math.hypot(a.pos.x - P.x, a.pos.z - P.z) - Math.hypot(b.pos.x - P.x, b.pos.z - P.z));
+    const k = g.gente.k / 0.64, P = g.player.pos, ya = new Set(), M = T.peds.filter((p) => !p.dog && !p.story && !(p.h.id3 && (ya.has(p.h.id3) || !ya.add(p.h.id3)))).slice(0, n), l0 = M.filter((p) => p.edge.drive && !p.edge.steps).sort((a, b) => Math.hypot(a.pos.x - P.x, a.pos.z - P.z) - Math.hypot(b.pos.x - P.x, b.pos.z - P.z));
     if (!window.__e) { const e = l0[0].edge; window.__e = { a: { x: e.a.x, z: e.a.z }, b: { x: e.b.x, z: e.b.z } }; }
     const e = window.__e, l = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z), ux = (e.b.x - e.a.x) / l, uz = (e.b.z - e.a.z) / l, at = Math.min(l * 0.25, 20), ox = e.a.x + ux * at, oz = e.a.z + uz * at, y0 = g.suelo.heightAt(ox, oz);
     for (const v of [...T.vehicles]) if (v !== g.player.vehicle && !v.own && Math.hypot(v.pos.x - ox, v.pos.z - oz) < 40) T.removeVehicle(v);
@@ -63,7 +63,7 @@ for (const [cual, base] of bases) {
   if (parte === 'calle' || parte === 'noche') {
     // tres lugares de la ciudad: el centro, cerca del Capwell y un barrio
     for (const [lugar, en] of [['centro', '-300,900'], ['capwell', '-1144,1790'], ['guasmo', 'hospitalguasmo']]) {
-      if (parte === 'noche' && lugar !== 'centro') continue;
+      if (parte === 'noche' && lugar !== 'centro' || solo && lugar !== solo) continue;
       const { ctx, page, errors } = await abre(base, `en=${en}&hora=${parte === 'noche' ? 20.5 : 12}`);
       const r = await saca(page, () => {
         window.__quieto(true); window.__gente(7); const g = window.__gye, o = {}, G = window.__grupo(15), { ox, oz, ux, uz, y0, k } = G;

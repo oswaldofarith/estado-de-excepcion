@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-calle, pc-noche, pc-vendedores, pc-mirones, pc-medida, tel-calle, tel-noche, tel-vendedores, tel-mirones, tel-medida, peatones-pc-dia, peatones-tel-dia, peatones-pc-panel]
+        parte: [pc-calle_centro, pc-calle_capwell, pc-calle_guasmo, pc-noche, pc-vendedores, pc-mirones, pc-medida, tel-calle_centro, tel-calle_capwell, tel-calle_guasmo, tel-noche, tel-vendedores, tel-mirones, tel-medida, peatones-pc-dia, peatones-tel-dia, peatones-pc-panel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
