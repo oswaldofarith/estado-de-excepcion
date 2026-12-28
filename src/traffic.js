@@ -18,6 +18,7 @@ import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
+import { groundY } from './suelo.js';
 import { Peatones3D } from './peatones3d.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
@@ -53,6 +54,7 @@ export class Traffic {
     this.crowd.where = (x, z) => (world.sectors ? world.sectors.at(x, z) : null);
     // los peatones con modelo 3D propio, entre la gente de siempre (peatones3d.js)
     this.p3d = new Peatones3D(scene, { cap: opts.lowSpec ? 12 : 24, sombras: !opts.lowSpec, lowSpec: opts.lowSpec });
+    if (!this.crowd.piso) this.p3d.suelo = groundY;
     this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)

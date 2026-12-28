@@ -113,6 +113,7 @@ export class Peatones3D {
     this.grupos = new Map(); // id → { mat, mallas: [cerca, lejos] }
     this.prof = sombras ? materialSombra(this.tex) : null;
     this.alCrear = null; // (material) → lo que main.js le agrega a todos (nubes, faroles)
+    this.suelo = null; // (x, z, y) → altura de lo dibujado (suelo.js); null si la multitud ya se encarga
     this.t0 = 0;
   }
   grupo(id, m) {
@@ -142,11 +143,17 @@ export class Peatones3D {
     const m = cargaPeaton(id);
     if (!m || h.m3 || !this.libres.length) return false;
     lookDe(h.look, id, m); h.id3 = id;
-    const yo = this, c = { h, id, m, E: cuerpoVacio(), fila: this.libres.pop(), listo: false, nino: null, de: null, lado: 1 };
+    const yo = this, c = { h, id, m, E: cuerpoVacio(), fila: this.libres.pop(), listo: false, nino: null, de: null, lado: 1, sube: 0 };
     this.grupo(id, m); this.gente.push(c);
     h.m3 = {
       cuerpo: c,
-      posa(Q, hx, hy, hz, pelea, q0, x, y, z, s, alza) { posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza); c.listo = true; },
+      posa(Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0) {
+        if (yo.suelo) { // la vereda se dibuja más arriba que el terreno: los pies van sobre lo dibujado
+          const y0 = y - alza, g = yo.suelo(x, z, y0) - y0, d = g > -0.06 && g < 0.32 ? g : 0;
+          c.sube += c.listo ? (d - c.sube) * 0.3 : d; y += c.sube;
+        }
+        posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza); c.listo = true;
+      },
       tobillo: (M, f, i, hx, hz) => tobillo(m.d, M, f, hx, hz),
       quita() {
         yo.gente.splice(yo.gente.indexOf(c), 1); yo.libres.push(c.fila);

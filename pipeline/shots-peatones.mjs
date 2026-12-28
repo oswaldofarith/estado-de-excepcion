@@ -17,6 +17,11 @@ const inPage = () => {
   const g = window.__gye, T = g.traffic, S = T.p3d, real = g.look.render.bind(g.look);
   T.__upd = T.update.bind(T);
   window.__quieto = (on) => { g.look.render = on ? () => {} : real; T.update = on ? () => {} : T.__upd; };
+  // con lo mismo que usa el juego: en computadora, con el brillo de las luces
+  window.__pinta = (cam) => {
+    const C = g.look.composer; if (!C) return g.renderer.render(g.scene, cam);
+    const ps = C.passes.filter((q) => q.camera === g.camera); ps.forEach((q) => { q.camera = cam; }); C.render(); ps.forEach((q) => { q.camera = g.camera; });
+  };
   const anda = (n, dt = 1 / 30) => { for (let k = 0; k < n; k++) T.__upd(dt, g.player); };
   window.__anda = anda;
   // convierte al peatón más cercano que va por la vereda en uno de los modelos
@@ -34,7 +39,7 @@ const inPage = () => {
     const K = g.gente.k / 0.64, n = p.nino, cx = n ? (p.pos.x + n.x) / 2 : p.pos.x, cz = n ? (p.pos.z + n.z) / 2 : p.pos.z, y = p.h.lp[1], cam = g.camera.clone(), R = g.renderer, c = R.domElement, a = p.heading + a0;
     cam.clearViewOffset(); cam.aspect = c.width / c.height; cam.near = 0.1; cam.far = 1500; cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / cam.aspect)) * 180) / Math.PI; cam.updateProjectionMatrix();
     cam.position.set(cx + Math.cos(a) * dist * K, y + alto * K, cz + Math.sin(a) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(cx, y + mira * K, cz); cam.updateMatrixWorld(true);
-    S.emite(cam); g.player.mesh.visible = false; R.render(g.scene, cam); g.player.mesh.visible = true;
+    S.emite(cam); g.player.mesh.visible = false; window.__pinta(cam); g.player.mesh.visible = true;
     const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
     q.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h);
     return q.toDataURL('image/jpeg', 0.92);
@@ -51,7 +56,7 @@ for (const size of ['pc', 'tel']) {
   const tel = size === 'tel';
   for (const [hora, momento] of [[10, 'dia'], [20.5, 'noche']]) {
     if (parte && parte !== momento) continue;
-    const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+    const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 750 } });
     const page = await ctx.newPage(); page.setDefaultTimeout(200000);
     const errors = [], et = `${size}-${momento}`;
     page.on('pageerror', (e) => errors.push(String(e.stack || e).slice(0, 400)));
@@ -121,31 +126,37 @@ for (const size of ['pc', 'tel']) {
 
     // ---------- cuánto cuestan: las mismas personas con su modelo y como la gente de siempre ----------
     for (const vista of ['baja', 'arriba']) {
-      await page.evaluate((b) => window.__gye.setView(b), vista === 'baja'); await page.waitForTimeout(4500);
-      const m = await page.evaluate(() => {
+      await page.evaluate((b) => window.__gye.setView(b), vista === 'baja');
+      await page.waitForFunction((b) => (b ? window.__gye.lowView > 0.98 : window.__gye.lowView === 0), vista === 'baja', { timeout: 150000 }).catch(() => {});
+      const m = await page.evaluate((baja) => {
         window.__quieto(true);
-        const g = window.__gye, T = g.traffic, S = T.p3d, R = g.renderer, gl = R.getContext(), px = new Uint8Array(4), P = g.player.pos, cam = g.camera;
-        // los llena: todos los que admite este aparato, alrededor del jugador
+        const g = window.__gye, T = g.traffic, S = T.p3d, R = g.renderer, gl = R.getContext(), px = new Uint8Array(4), cam = g.camera.clone(), k = g.gente.k / 0.64;
+        // los llena: todos los que admite este aparato
         for (const id of ['hincha-barcelona', 'hincha-emelec', 'senora-vestido', 'hombre-afroecuatoriano', 'hombre-mayor-guayabera']) while (S.gente.filter((c) => c.id === id).length < (S.low ? 2 : 3) && window.__pon(id, T.peds.filter((p) => p.h.m3)));
         if (!T.peds.some((p) => p.nino)) window.__pon('mujer-curvilinea', T.peds.filter((p) => p.h.m3));
-        const f = new g.THREE.Vector3(); cam.getWorldDirection(f); const M3 = T.peds.filter((p) => p.h.m3); // delante de la cámara, en abanico
-        M3.forEach((p, i) => { p.pos.x = P.x + f.x * (4 + (i % 4) * 3) - f.z * ((i % 5) - 2) * 2.2; p.pos.z = P.z + f.z * (4 + (i % 4) * 3) + f.x * ((i % 5) - 2) * 2.2; });
-        for (let k = 0; k < 6; k++) { for (const p of M3) { T.crowd.pose(p.h, p.pos.x, T.world.pisoY ? g.suelo.heightAt(p.pos.x, p.pos.z) + T.world.pisoY(p.pos.x, p.pos.z) : 0, p.pos.z, p.heading, 0.4, 0.02); if (p.nino) S.ponNino(p, T.crowd, T.world); } T.crowd.flush(1 / 30); }
+        // en la vereda más cercana al jugador, en grupo, y la cámara mirando a lo largo de la cuadra
+        const M3 = T.peds.filter((p) => p.h.m3), q = M3[0], e = q.edge, l = Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z), ux = (e.b.x - e.a.x) / l, uz = (e.b.z - e.a.z) / l, at = Math.min(l * 0.25, 20), ox = e.a.x + ux * at, oz = e.a.z + uz * at, y0 = g.suelo.heightAt(ox, oz);
+        for (const v of [...T.vehicles]) if (v.driver === 'ai' && Math.hypot(v.pos.x - ox, v.pos.z - oz) < 30) T.removeVehicle(v);
+        M3.forEach((p, i) => { const a = (4.5 + Math.floor(i / 4) * 2.6) * k, b = ((i % 4) - 1.5) * 1.5 * k; p.pos.x = ox + ux * a - uz * b; p.pos.z = oz + uz * a + ux * b; p.heading = Math.atan2(-uz, -ux) + ((i * 7) % 5 - 2) * 0.35; });
+        for (let n = 0; n < 6; n++) { for (const p of M3) { T.crowd.pose(p.h, p.pos.x, g.suelo.heightAt(p.pos.x, p.pos.z), p.pos.z, p.heading, 0.4, 0.02); if (p.nino) S.ponNino(p, T.crowd, T.world); } T.crowd.flush(1 / 30); }
+        cam.clearViewOffset(); cam.fov = baja ? 50 : 42; cam.updateProjectionMatrix(); cam.up.set(0, 1, 0);
+        if (baja) { cam.position.set(ox, y0 + 1.9, oz); cam.lookAt(ox + ux * 9, y0 + 1, oz + uz * 9); } else { cam.position.set(ox - ux * 6, y0 + 24, oz - uz * 6); cam.lookAt(ox + ux * 12, y0, oz + uz * 12); }
+        cam.updateMatrixWorld(true);
         const mide = () => {
           const cpu = [], gpu = []; let c = 0, t = 0;
-          for (let k = 0; k < 14; k++) {
+          for (let k = 0; k < 5; k++) {
             const t0 = performance.now(); T.crowd.repose(); T.crowd.flush(0); S.emite(cam); cpu.push(performance.now() - t0);
-            const t1 = performance.now(); R.info.autoReset = false; R.info.reset(); R.render(g.scene, cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gpu.push(performance.now() - t1); c = R.info.render.calls; t = R.info.render.triangles; R.info.autoReset = true;
+            const t1 = performance.now(); R.info.autoReset = false; R.info.reset(); window.__pinta(cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gpu.push(performance.now() - t1); c = R.info.render.calls; t = R.info.render.triangles; R.info.autoReset = true;
           }
           const med = (a) => +a.sort((x, y) => x - y)[a.length >> 1].toFixed(2); return { cpu: med(cpu), cuadro: med(gpu), llamadas: c, triangulos: t };
         };
-        const con = mide(), foto = R.domElement.toDataURL('image/jpeg', 0.85), cuantos = S.gente.length, dentro = [...S.grupos.values()].reduce((a, q) => a + q.mallas[0].n + q.mallas[1].n, 0);
+        const con = mide(), foto = R.domElement.toDataURL('image/jpeg', 0.9), cuantos = S.gente.length, dentro = [...S.grupos.values()].reduce((a, q) => a + q.mallas[0].n + q.mallas[1].n, 0);
         const guard = [];
         for (const c of [...S.gente]) { guard.push([c.h, c.h.m3]); c.h.m3 = null; }
         const g0 = S.gente; S.gente = []; const sin = mide(), con2 = (guard.forEach(([h, m]) => { h.m3 = m; }), (S.gente = g0), mide()), sin2 = (guard.forEach(([h]) => { h.m3 = null; }), (S.gente = []), mide());
         guard.forEach(([h, m]) => { h.m3 = m; }); S.gente = g0; window.__quieto(false);
-        return { cuantos, dentro, personas: T.crowd.n, con, sin, con2, sin2, foto };
-      }).catch((e) => ({ err: String(e).split('\n')[0] }));
+        return { k: g.gente.k, cuantos, dentro, personas: T.crowd.n, con, sin, con2, sin2, foto };
+      }, vista === 'baja').catch((e) => ({ err: String(e).split('\n')[0] }));
       if (m.foto) guarda(`${et}-${vista}-varios`, m.foto); delete m.foto;
       report.push({ et, vista, ...m }); console.log(JSON.stringify(report.at(-1)));
       check(et, `vista ${vista}: el juego no se pone más pesado`, !m.err && (m.con.cuadro + m.con2.cuadro) / (m.sin.cuadro + m.sin2.cuadro) < 1.25, m.err || `cuadro ${m.con.cuadro}/${m.con2.cuadro} ms con ellos, ${m.sin.cuadro}/${m.sin2.cuadro} ms sin`);
@@ -157,7 +168,7 @@ for (const size of ['pc', 'tel']) {
   }
   if (parte && parte !== 'panel') continue;
   // ---------- en el visor del panel ----------
-  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 750 } });
   const p2 = await ctx.newPage(), er2 = []; p2.setDefaultTimeout(120000);
   p2.on('pageerror', (e) => er2.push(String(e).split('\n')[0]));
   await p2.goto(base + '?admin&hora=11', { waitUntil: 'domcontentloaded' });
