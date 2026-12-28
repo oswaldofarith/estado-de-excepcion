@@ -1,0 +1,6 @@
+ok   pc-dia: los dos buses con su modelo, su dibujo y sus ruedas {"ok":[true,true],"t4":{"tris":12036,"tex":1024,"ruedas":4,"L":13.25,"H":3.47},"calle":{"tris":12036,"tex":1024,"ruedas":4,"L":13.25,"H":3.47},"otroDibujo":true,"vereda":2.6}
+ok   pc-dia: la vereda de la parada queda a su derecha 2.6
+ok   pc-dia: de lejos usa la malla liviana y de cerca vuelve la completa {"lejos":true,"tris":1616,"cerca":true}
+ok   pc-dia: se abolla, se quema y al arreglarlo queda como nuevo {"dent":true,"m0":true,"m1":false,"m2":true,"dent2":false,"lv":0}
+ok   pc-dia: peso en pantalla de los dos buses juntos {"antes":{"triangles":340304,"texturas":23,"geos":154},"con":{"fps":1.3,"triangles":368214,"calls":136},"sin":{"fps":1.3,"triangles":324742,"calls":118},"con2":{"fps":1.8,"triangles":366306,"calls":136},"texturas":44}
+ok   pc-dia: sin errores en la consola 
