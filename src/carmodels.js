@@ -393,9 +393,9 @@ function setLevel(v, body, e, lv) {
 }
 // el material de la carrocería: el de siempre o el de los modelos con textura (a un carro quemado se le deja para cuando
 // lo arreglen: damage.js)
-function bodyMat(body, mat) { if (body.userData.liveMat) body.userData.liveMat = mat; else body.material = mat; }
+export function bodyMat(body, mat) { if (body.userData.liveMat) body.userData.liveMat = mat; else body.material = mat; }
 // cambia la geometría de las luces (y la que damage.js toma como la compartida)
-function lamps(body, f, b) {
+export function lamps(body, f, b) {
   for (const c of body.children) {
     if (!c.isMesh) continue;
     const g = c.material === headMat ? f : c.material === tailMat ? b : null;

@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { matCar, texturedCarMat, MATE } from './carpaint.js';
 
-const BASE = './carros3d/';
+export const BASE = './carros3d/';
 const GLOSS = [0.35, 1, 1, 0.7, 0.15, 0.03, 0.55, 0.2, 0.5, 0.5]; // por código de papel (car3d.mjs CODE)
 const PAINT = 1, GLASS = 2;
 
@@ -62,7 +62,7 @@ export function detailFor(id, force) {
 // las texturas de un modelo; en el celular se achican a la mitad de memoria (setDetailTex)
 let texMax = 2048;
 export function setDetailTex(n) { texMax = n; }
-async function carTex(file, color) {
+export async function carTex(file, color) {
   let t = await new THREE.TextureLoader().loadAsync(BASE + file + '.webp');
   const im = t.image, max = color ? texMax : texMax / 2;
   if (im.width > max) {
@@ -100,7 +100,7 @@ function decodePart(p) {
   }
   return { n, pos, nrm, col, uv: uq && Float32Array.from(uq, (v) => v / 65535), idx };
 }
-function decode(j) {
+export function decode(j) {
   const d = { id: j.id, L: j.L, W: j.W, H: j.H, wheel: j.wheel || null, doors: j.doors || null, panels: j.panels || null, parts: {} };
   for (const [k, p] of Object.entries(j.parts)) d.parts[k] = decodePart(p);
   // altura del techo en el medio (para el letrero del taxi)
@@ -205,7 +205,7 @@ export function detailedShared(d) {
     g.computeBoundingSphere();
     return g;
   };
-  s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33 };
+  s = { mat: d.mat || matCar, f: plain(d.parts.head), b: plain(d.parts.tail), wheel: d.parts.wheel && d.wheel ? geo(d.parts.wheel, null) : null, wheelR: d.parts.wheelR ? geo(d.parts.wheelR, null) : null, wpos: d.wheel && d.wheel.pos, r: d.wheel ? d.wheel.r : 0.33 };
   if (d.mat) for (const g of [s.f, s.b]) g.userData.tapas = tapas(g);
   shared.set(d.id, s);
   return s;
@@ -216,7 +216,7 @@ export function attachWheels(body, s) {
   if (body.userData.wheels || !s.wheel) return;
   const ws = [];
   s.wpos.forEach((p, q) => {
-    const w = new THREE.Mesh(s.wheel, s.mat);
+    const w = new THREE.Mesh((q > 1 && s.wheelR) || s.wheel, s.mat); // wheelR: las de atrás, si son distintas (busurbano.js)
     w.position.set(p[0], p[1], p[2]);
     // las del lado derecho (z negativo) son la misma rueda en espejo
     if (q === 1 || q === 3) w.scale.z = -1;

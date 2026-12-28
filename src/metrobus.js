@@ -27,6 +27,9 @@ const BLUE = { body: '#1f5fae', band: '#153f78', stripe: '#f2f4f3', glass: '#1c2
 export const TRUNK_COLORS = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a', S8: '#7cc242' };
 const NEW = (c) => ({ body: '#f4f6f6', band: c, stripe: c, glass: '#18222c', roof: '#dde2e5', door: '#33414d', bumper: '#262b31', sign: '#ffb627' });
 
+// el de la Troncal 4 tiene su propio modelo (busurbano.js); esto se ve solo mientras se baja
+const COL_T4 = { ...NEW('#1f86c8'), body: '#f4f6f6', stripe: '#e8df5a', roof: '#eef0f0' };
+
 // los articulados detenidos en los andenes de la Terminal 25 de Julio (parked.js): rojos, azules y verdes
 const ART = (body, band) => ({ ...BLUE, body, band });
 const PARKED_COLS = [ART('#c63d33', '#8e2620'), ART('#1f5fae', '#153f78'), ART('#2f7bbf', '#1f5a8f'), ART('#3a9a5b', '#25693c')];
@@ -107,7 +110,7 @@ function geos(key) {
   } else {
     const ref = key.slice(7);
     g = {
-      front: unit(L2, 'solo', NEW(TRUNK_COLORS[ref] || '#1f7a8c'), H2),
+      front: unit(L2, 'solo', ref === 'T4' ? COL_T4 : NEW(TRUNK_COLORS[ref] || '#1f7a8c'), H2),
       head: lights(L2, 1), tail: lights(L2, -1), beam: beamGeo(L2),
       shF: new THREE.PlaneGeometry(L2 * 1.04, W * 1.1).rotateX(-Math.PI / 2),
     };
