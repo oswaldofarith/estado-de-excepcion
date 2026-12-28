@@ -1,0 +1,4 @@
+ok   pc panel: la camioneta de Segura EP se ve con su modelo y sale una sola vez, en «Hechos con Tripo» {"n":1,"name":"Chevrolet LUV D-Max · Segura EP","group":"Hechos con Tripo","sub":"La que patrulla la ciudad con militares en el balde","doors":"puertas"}
+ok   pc panel: sin errores en la consola 
+ok   tel panel: la camioneta de Segura EP se ve con su modelo y sale una sola vez, en «Hechos con Tripo» {"n":1,"name":"Chevrolet LUV D-Max · Segura EP","group":"Hechos con Tripo","sub":"La que patrulla la ciudad con militares en el balde","doors":"puertas"}
+ok   tel panel: sin errores en la consola 
