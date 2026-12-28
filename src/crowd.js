@@ -400,7 +400,8 @@ void HAT_HAIR;
 const FALL = -Math.PI / 2 + 0.1;
 const PIERNAS = [[PB.thighL, PB.shinL, PB.footL], [PB.thighR, PB.shinR, PB.footR]];
 const PIES = [PB.footL, PB.footR], _pies = [0, 0];
-const SUELA = [[-0.07, -0.1, -0.03], [-0.07, -0.1, 0.035], [0.17, -0.1, -0.03], [0.17, -0.1, 0.045], [0.05, -0.1, -0.03], [0.05, -0.1, 0.045]], _sue = [0, 0, 0], _sx = [0, 0, 0, 0, 0, 0], _sz = [0, 0, 0, 0, 0, 0]; // talón, punta y medio pie, vistos desde el tobillo derecho
+// el contorno de la suela, visto desde el tobillo: los lados del talón, los de la punta, los del medio y los dos extremos
+const SUELA = [[-0.046, -0.1, -0.041], [-0.046, -0.1, 0.041], [0.162, -0.1, -0.041], [0.162, -0.1, 0.041], [0.058, -0.1, -0.058], [0.058, -0.1, 0.058], [-0.09, -0.1, 0], [0.206, -0.1, 0]], NS = SUELA.length, _sue = [0, 0, 0], _sx = SUELA.map(() => 0), _sz = SUELA.map(() => 0);
 const MANOS = [[PB.armL, PB.foreL, [0.01, -0.38, 0]], [PB.armR, PB.foreR, [0.01, -0.38, 0]]];
 let _con = null; // contorno del cuerpo (se saca de la malla la primera vez que alguien cae o se sienta)
 const cuerpo = () => {
@@ -727,7 +728,7 @@ export class Crowd {
         const f = PIERNAS[i][2], de = i ? 1 : -1, T = h.m3 ? h.m3.tobillo(MB, f, i, hx, hz) : null;
         // el talón y la punta, por los dos lados de la suela
         let bajo = Infinity, ax = 0, az = 0, bx = 0, bz = 0;
-        for (let k = 0; k < 6; k++) {
+        for (let k = 0; k < NS; k++) {
           const v = SUELA[k]; _sue[0] = v[0]; _sue[1] = v[1]; _sue[2] = v[2] * de;
           enHueso(f, _sue, _pie);
           if (_pie[1] < bajo) bajo = _pie[1];
@@ -741,7 +742,7 @@ export class Crowd {
         let g = V[5];
         if (seg || !(Math.abs(ax - V[0]) + Math.abs(az - V[1]) + Math.abs(bx - V[2]) + Math.abs(bz - V[3]) < 0.012) || Math.abs(y - V[4]) > 0.01 || this.t > V[6]) {
           if (aire) g = Math.max(en(ax, az), en(bx, bz), en(bx + (bx - ax) * 0.8, bz + (bz - az) * 0.8)); // va a pisar más adelante: sube a tiempo
-          else { g = -Infinity; for (let k = 0; k < 6; k++) g = Math.max(g, en(_sx[k], _sz[k])); }
+          else { g = -Infinity; for (let k = 0; k < NS; k++) g = Math.max(g, en(_sx[k], _sz[k])); }
           V[0] = aire ? NaN : ax; V[1] = az; V[2] = bx; V[3] = bz; V[4] = y; V[5] = g; V[6] = this.t + 0.5 + h.look.seed * 0.3;
         }
         F[i] = seg || Math.abs(g - F[i]) > 1 ? g : F[i] + (g - F[i]) * Math.min(1, dt * (g > F[i] ? 34 : 16));
