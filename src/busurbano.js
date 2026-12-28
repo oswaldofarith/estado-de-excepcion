@@ -80,6 +80,14 @@ function arma(type) {
   if (s) viste(g.userData.body, s, LEJOS);
   return g;
 }
+// uno entero, como se ve de cerca, para verlo aparte (el panel de administración); null mientras se baja
+const completo = (dib) => () => {
+  const s = listo(dib);
+  if (!s) return null;
+  const g = makeMetroMesh('metro2_T4');
+  viste(g.userData.body, s, CERCA);
+  return g;
+};
 
 // unas veces por segundo (traffic.js): de cerca, la malla completa con ruedas que giran; cerca = a cuántos metros
 export function updateBuses(vehicles, px, pz, cerca) {
@@ -92,5 +100,5 @@ export function updateBuses(vehicles, px, pz, cerca) {
 }
 
 const MEDIDAS = { L: 13, W: 2.6, H: 3.5, circles: [-4.7, -1.6, 1.6, 4.7], make: arma };
-Object.assign(CAR_TYPES.metro2_T4, MEDIDAS, { dibujo: 't4' });
-CAR_TYPES.bus_urbano = { ...CAR_TYPES.bus, ...MEDIDAS, turn: 1.0, mass: 4.5, big: true, snd: { p: 0.7, rough: 0.6 }, dibujo: 'calle' };
+Object.assign(CAR_TYPES.metro2_T4, MEDIDAS, { dibujo: 't4', completo: completo('t4') });
+CAR_TYPES.bus_urbano = { ...CAR_TYPES.bus, ...MEDIDAS, turn: 1.0, mass: 4.5, big: true, snd: { p: 0.7, rough: 0.6 }, dibujo: 'calle', completo: completo('calle') };
