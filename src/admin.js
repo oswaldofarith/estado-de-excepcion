@@ -29,8 +29,8 @@ import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
 import { disposeTree } from './north.js';
-import { cargaBaby, makeBaby } from './cafivababy.js';
-import { cargaQueen, makeQueen } from './cafivaqueen.js';
+import { makeBaby } from './cafivababy.js';
+import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -139,8 +139,7 @@ export class Admin {
       items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
     }
     items.push({ tab: 'ped', id: 'hero', group: 'Personajes', name: 'Protagonista', sub: 'Con esqueleto y animaciones: camina, trota y corre.', hero: true, lock: 'Siempre activo: es tu personaje' });
-    items.push({ tab: 'ped', id: 'baby', group: 'Personajes', name: 'Cafiva Baby', sub: 'Modelo 3D según su hoja de personaje: espera, camina y saluda.', baby: true, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
-    items.push({ tab: 'ped', id: 'queen', group: 'Personajes', name: 'Cafiva Queen', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y saluda.', queen: true, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
+    for (const [id, c] of Object.entries(CAFIVAS3D)) items.push({ tab: 'ped', id, group: 'Personajes', name: c.name, sub: 'Modelo 3D según su hoja de personaje: espera, camina y saluda.', cafiva: c, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: true, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
     items.push({ tab: 'ped', id: 'officer', group: 'Personajes', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
     items.push({ tab: 'ped', id: 'hail', group: 'Personajes', name: 'Persona que pide un taxi', sub: 'Los clientes de los trabajos y las misiones, con el brazo en alto.', hail: true, lock: 'Siempre activo: lo usan los trabajos y las misiones' });
@@ -435,7 +434,7 @@ export class Admin {
     const B = [];
     if (it.m && detailedCarsOn() && hasDetail(it.m.id) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
     if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
-    if (it.kind || it.hero || it.officer || it.hail || it.baby || it.queen || it.jj) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
+    if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
@@ -864,13 +863,13 @@ export class Admin {
       return g;
     }
     let g;
-    if (it.baby || it.queen) {
+    if (it.cafiva) {
       // el modelo se baja la primera vez; el encuadre ya queda a su medida
-      const [carga, hace] = it.queen ? [cargaQueen, makeQueen] : [cargaBaby, makeBaby], H = 1.86 * 0.98 * 1.45, caja = new THREE.Group();
+      const H = 1.86 * 0.98 * 1.45, caja = new THREE.Group();
       this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, H * 1.04, 0.7));
       let b = null, t = 0;
       this.anim = (dt) => {
-        if (!b) { const d = carga(); if (!d) return; b = hace(d); b.scale.setScalar(0.98 * 1.45); caja.add(b); }
+        if (!b) { const d = it.cafiva.carga(); if (!d) return; b = makeBaby(d); b.scale.setScalar(0.98 * 1.45); caja.add(b); }
         t = (t + dt) % 21;
         b.userData.posa(dt, V.walk ? { v: 1.9 } : { act: t < 5 ? 'saluda' : t < 11 ? null : t < 16 ? 'talk' : 'phone', v: 0 });
       };

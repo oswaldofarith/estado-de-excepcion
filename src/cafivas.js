@@ -2,8 +2,8 @@
 // missions.js; los pasos están en story.js.
 //  · Afuera de SA: las cuatro Cafivas y los tres manes, con la multitud del juego (crowd.js).
 //  · Qué tan difícil es todo (golpes que aguanta cada uno, cuánto pegan, cuánto corre la Tahoe): cafidif.js.
-//  · Cafiva Baby es un modelo 3D propio (cafivababy.js): camina de un lado a otro con el celular y, al llegar, te saluda.
-//  · Cafiva Queen también (cafivaqueen.js): conversa con las demás y, cuando te acercas, voltea a hablarte.
+//  · Las que ya tienen su modelo 3D propio están en cafivas3d.js. Baby camina de un lado a otro con el celular y, al
+//    llegar, te saluda; las demás conversan y, cuando te acercas, voltean y te saludan.
 //  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. El
 //    daño no se recupera: al amigo lo enfrentas con lo que te quedó de Pelado. Si te noquean, cualquiera de los dos, se
 //    empieza otra vez desde Pelado, entero, en un momento y sin repetir las imágenes (así nadie se queda atascado con un
@@ -20,8 +20,8 @@ import { vestirFiesta, fiestaOn } from './discoteca.js';
 import { MANGA, BASTA, PAT } from './ropa.js';
 import { ENCARGOS } from './story.js';
 import { RIVAL, VIDA, TAHOE, velTahoe } from './cafidif.js';
-import { cargaBaby, makeBaby } from './cafivababy.js';
-import { cargaQueen, makeQueen } from './cafivaqueen.js';
+import { makeBaby } from './cafivababy.js';
+import { CAFIVAS3D } from './cafivas3d.js';
 import { groundY, tickSuelo } from './suelo.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
@@ -60,8 +60,6 @@ export function vestirDe(id) {
 const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'look'] };
 const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
 const CHICAS = Object.keys(ESPERA);
-// las que ya tienen su modelo 3D: [cómo se pide, cómo se arma]
-const EN3D = { baby: [cargaBaby, makeBaby], queen: [cargaQueen, makeQueen] };
 
 export class Cafivas {
   constructor(mis) {
@@ -99,7 +97,7 @@ export class Cafivas {
   pon(id, x, z, heading, act) {
     let o = this.g.get(id);
     if (!o) {
-      const d = EN3D[id] ? EN3D[id][0]() : null, h = !d && this.cabe() ? this.traffic.crowd.add(vestirDe(id)) : null;
+      const d = CAFIVAS3D[id] ? CAFIVAS3D[id].carga() : null, h = !d && this.cabe() ? this.traffic.crowd.add(vestirDe(id)) : null;
       if (!h && !d) return null;
       o = { h, id };
       if (d) this.en3d(o, d);
@@ -112,14 +110,22 @@ export class Cafivas {
   // de la figura de la multitud a su modelo 3D
   en3d(o, d) {
     if (o.h) this.traffic.crowd.remove(o.h);
-    o.h = null; o.m = EN3D[o.id][1](d, { sombra: this.traffic.crowd.body.castShadow });
+    o.h = null; o.m = makeBaby(d, { sombra: this.traffic.crowd.body.castShadow });
     this.traffic.scene.add(o.m);
   }
-  // Cafiva Baby: mientras llegas camina de un lado a otro viendo el celular; cuando te ve, se para, voltea y te saluda
-  posaBaby(o, dt) {
-    const P = this.player.pos, d = Math.hypot(P.x - o.x, P.z - o.z);
+  // Cafiva Baby: mientras llegas camina de un lado a otro viendo el celular; cuando te ve, se para, voltea y te saluda.
+  // Las demás conversan entre ellas; ya cerca, voltean, te saludan un momento y siguen de pie mirándote
+  posa3d(o, dt) {
+    const P = this.player.pos, d = Math.hypot(P.x - o.x, P.z - o.z), u = o.m.userData;
     let act = o.act, mira = d < 14 ? P : null, quiere = o.heading;
-    if (this.cerca === 'espera') {
+    if (this.cerca === 'espera' && o.id !== 'baby') {
+      const V = o.va || (o.va = { saludo: 3.2, tarda: 0.6 + R() * 1.4 });
+      if (d > 34) { V.saludo = 3.2; V.tarda = 0.6 + R() * 1.4; }
+      if (d < 13 && (V.tarda -= dt) < 0) {
+        quiere = Math.atan2(P.z - o.z, P.x - o.x);
+        if (V.saludo > 0) { V.saludo -= dt; act = 'saluda'; }
+      }
+    } else if (this.cerca === 'espera') {
       const V = o.va || (o.va = this.paseo(o));
       if (d > 34) V.saludo = 4;
       if (d < 20) {
@@ -134,32 +140,12 @@ export class Cafivas {
         act = 'text';
       }
     }
-    this.asienta(o, dt, quiere, act, mira);
-  }
-  // Cafiva Queen: conversa con las demás; si te acercas te sigue con la mirada, voltea, te saluda y te habla
-  posaQueen(o, dt) {
-    const P = this.player.pos, d = Math.hypot(P.x - o.x, P.z - o.z);
-    let act = o.act, quiere = o.heading;
-    if (this.cerca === 'espera') {
-      const V = o.va || (o.va = { casa: o.heading, saludo: 1.8, espera: 1.2 });
-      if (d > 34) { V.saludo = 1.8; V.espera = 1.2; }
-      quiere = V.casa;
-      if (d < 12) {
-        quiere = Math.atan2(P.z - o.z, P.x - o.x);
-        if (V.espera > 0) V.espera -= dt; else if (V.saludo > 0) { V.saludo -= dt; act = 'saluda'; } // un momento después que Baby
-      }
-    }
-    this.asienta(o, dt, quiere, act, d < 14 ? P : null);
-  }
-  // un modelo 3D en su sitio: gira hacia donde quiere, pisa el suelo y hace el gesto
-  asienta(o, dt, quiere, act, mira) {
-    const d = Math.hypot(this.player.pos.x - o.x, this.player.pos.z - o.z);
     o.heading += angD(o.heading, quiere) * Math.min(1, dt * 4.5);
     // sobre la vereda dibujada (con su bordillo) cuando estás cerca; de lejos, sobre el terreno
     if (d < 60) tickSuelo(o.x, o.z);
     o.m.position.set(o.x, Math.max(this.y(o.x, o.z), groundY(o.x, o.z)), o.z);
     o.m.rotation.y = -o.heading;
-    o.m.userData.posa(dt, { act, mira });
+    u.posa(dt, { act, mira });
   }
   // hasta dónde puede caminar por la vereda, hacia el norte y hacia el sur
   paseo(o) {
@@ -268,10 +254,8 @@ export class Cafivas {
     this.t += dt;
     const P = this.player.pos;
     for (const o of this.g.values()) {
-      if (EN3D[o.id]) {
-        if (!o.m) { const d = EN3D[o.id][0](); if (d) this.en3d(o, d); }
-        if (o.m) { if (o.id === 'baby') this.posaBaby(o, dt); else this.posaQueen(o, dt); continue; }
-      }
+      const c3 = CAFIVAS3D[o.id];
+      if (c3) { if (!o.m) { const d = c3.carga(); if (d) this.en3d(o, d); } if (o.m) { this.posa3d(o, dt); continue; } }
       // te miran al acercarte
       if (this.cerca === 'espera' && o.id === 'baby' && Math.hypot(P.x - o.x, P.z - o.z) < 40) o.heading += angD(o.heading, Math.atan2(P.z - o.z, P.x - o.x)) * Math.min(1, dt * 4);
       cr.pose(o.h, o.x, this.y(o.x, o.z), o.z, o.heading);

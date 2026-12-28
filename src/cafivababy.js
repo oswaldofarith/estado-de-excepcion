@@ -2,13 +2,14 @@
 // esqueleto de 14 huesos del protagonista y de la gente (pipeline/cafiva-baby/), así camina con las mismas capturas de
 // movimiento. Es una malla con una textura (una llamada de dibujo) que se baja solo cuando la misión la necesita; mientras
 // no llega, cafivas.js muestra la figura de siempre. Mira hacia +x y apoya los tacos en y = 0, como el resto.
+// Las demás Cafivas usan esto mismo con su propio archivo: cargaCafiva('cafiva-diva') y makeBaby(datos).
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, qfromTo } from './pisada.js';
 import { regPerson, UP } from './gente.js';
 
-const BASE = './personajes3d/cafiva-baby';
+const BASE = './personajes3d/';
 const NB = 14;
 const HU = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'];
 const PARENT = [-1, 0, 1, 2, 2, 4, 2, 6, 0, 8, 9, 0, 11, 12];
@@ -16,7 +17,7 @@ const B = Object.fromEntries(HU.map((k, i) => [k, i]));
 const DOWN = [0, -1, 0], X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
 
 // ---------- el modelo ----------
-let datos = null; // null | 'bajando' | { geo, mat, off, inv… } | 'no'
+const datos = new Map(); // archivo → 'bajando' | { geo, mat, off, inv… } | 'no'
 const b64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const menos = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
@@ -55,29 +56,32 @@ export function decodeBaby(j) {
   }
   const inv = joint.map((p, i) => new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion(...bind[i]), new THREE.Vector3(1, 1, 1)).invert());
   // la suela: talón y punta de cada pie, desde el tobillo
-  const f = J.foot, [talon, punta] = j.suela || [-0.028 * j.alto, 0.052 * j.alto], suela = [[talon - f[0], -f[1], 0], [punta - f[0], -f[1], 0]];
+  const f = J.foot, suela = (j.suela || [-0.028 * j.alto, 0.052 * j.alto]).map((x) => [x - f[0], -f[1], 0]);
   // largo de la pierna frente a la del protagonista: su paso se acorta en la misma medida
-  return { geo, off, inv, suela, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
+  return { geo, off, inv, suela, corto: j.corto || 0.74, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
 }
 
-// pide el modelo la primera vez; devuelve los datos cuando ya están (null mientras tanto)
-export function cargaBaby() {
-  if (datos && datos.geo) return datos;
-  if (datos) return null;
+// pide un modelo la primera vez (su archivo en public/personajes3d/); devuelve los datos cuando ya están (null mientras
+// tanto). material(tex): el suyo propio, si no le va el de todas; estilo: su manera de pararse y moverse (cafivaqueen.js)
+export function cargaCafiva(id, material = null, estilo = null) {
+  const ya = datos.get(id);
+  if (ya) return ya.geo ? ya : null;
   if (typeof document === 'undefined') return null; // pruebas en Node
-  datos = 'bajando';
+  datos.set(id, 'bajando');
   Promise.all([
-    fetch(BASE + '.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    new THREE.TextureLoader().loadAsync(BASE + '.webp'),
+    fetch(BASE + id + '.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    new THREE.TextureLoader().loadAsync(BASE + id + '.webp'),
     MeshoptDecoder.ready,
   ]).then(([j, tex]) => {
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const d = decodeBaby(j);
-    d.mat = new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.16 }); // un poco de luz propia: de noche se le ve la cara
-    datos = d;
-  }).catch(() => { datos = 'no'; setTimeout(() => { datos = null; }, 20000); }); // sin señal: se intenta más tarde
+    d.mat = material ? material(tex) : matCafiva(tex); d.estilo = estilo;
+    datos.set(id, d);
+  }).catch(() => { datos.set(id, 'no'); setTimeout(() => datos.delete(id), 20000); }); // sin señal: se intenta más tarde
   return null;
 }
+export const matCafiva = (tex) => new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.16 }); // un poco de luz propia: de noche se le ve la cara
+export const cargaBaby = () => cargaCafiva('cafiva-baby');
 
 // ---------- animación ----------
 const CL = {};
@@ -144,7 +148,7 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   S.lx = x; S.lz = z;
   const v = v0 != null ? v0 / k : dt > 0 ? paso / dt : 0;
   if (dt > 0) { S.v += (v - S.v) * Math.min(1, dt * 10); S.mv += ((v > 0.08 ? 1 : 0) - S.mv) * Math.min(1, dt * 6); }
-  const mv = S.mv, W = CL.walk, I = CL.idle, E = d.estilo || {}, corto = E.paso ?? 0.74; // con falda y tacos, pasos más cortos
+  const mv = S.mv, W = CL.walk, I = CL.idle, E = d.estilo || {}, corto = E.paso ?? d.corto; // con falda y tacos, pasos más cortos
   S.ph = (S.ph + ((v0 != null ? v * dt : paso) / (W.stride * d.pierna * corto)) + (mv > 0.05 && v < 0.08 ? dt * 0.5 * mv : 0)) % 1;
   const fw = S.ph * W.n, fi = ((S.t * 0.85) % I.dur) / I.dur * I.n;
   const Q = [];
@@ -192,6 +196,12 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   S.my += (my - S.my) * kg; S.yaw += (G.cab[0] - S.yaw) * kg; S.pit += (G.cab[1] - S.pit) * kg;
   const cy = -(S.my + S.yaw * (mira ? 0.3 : 1));
   gira(B.chest, qaxis(Y, cy * 0.18)); gira(B.head, qaxis(Y, cy * 0.8)); gira(B.head, qrotEje(cy, S.pit));
+  // la captura «idle» trae la cabeza volteada a un lado y al otro: al mirarte, la cara queda de verdad hacia ti
+  if (E.deFrente) {
+    S.fr = (S.fr || 0) + ((mira ? 1 : 0) - (S.fr || 0)) * kg;
+    const f = qrot(global(B.head), X), e = cy - Math.atan2(-f[2], f[0]);
+    if (S.fr > 1e-3) gira(B.head, qaxis(Y, Math.atan2(Math.sin(e), Math.cos(e)) * S.fr));
+  }
   // pies: parada, planos en el piso; caminando, el talón levanta menos que en zapatos bajos
   for (const f of [B.footL, B.footR]) { const s = f === B.footL ? 1 : -1, P = padre(f); Q[f] = mezcla(Q[f], qmul(qconj(P), qaxis(Y, s * 0.1)), 0.2 + 0.8 * parada); }
 

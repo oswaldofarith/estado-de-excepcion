@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { decodeQueen, makeQueen } from '../src/cafivaqueen.js';
+import { decodeBaby, makeBaby } from '../src/cafivababy.js';
+import { ESTILO_QUEEN } from '../src/cafivaqueen.js';
 import { HERO_ANIMS } from '../src/heroanim-data.js';
 
 let fails = 0;
@@ -14,14 +15,14 @@ await MeshoptDecoder.ready;
 const j = JSON.parse(fs.readFileSync(F + '.json', 'utf8'));
 check('pesa menos de 280 KB con su textura', kb(F + '.json') + kb(F + '.webp') < 280, Math.round(kb(F + '.json') + kb(F + '.webp')) + ' KB');
 check('hasta 12.000 triángulos', j.ni / 3 <= 12000 && j.nv < 65536, `${j.ni / 3} triángulos, ${j.nv} vértices`);
-const d = decodeQueen(j); d.mat = new THREE.MeshBasicMaterial();
+const d = Object.assign(decodeBaby(j), { estilo: ESTILO_QUEEN }); d.mat = new THREE.MeshBasicMaterial();
 const A = d.geo.attributes, n = A.position.count, ji = A.skinIndex.array, jw = A.skinWeight.array, idx = d.geo.index.array;
 let mal = 0;
 for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i * 4 + k]; if (ji[i * 4 + k] > 13) mal++; } if (s !== 255) mal++; }
 check('cada punto repartido entre los 14 huesos', mal === 0, mal + ' malos');
 check('las capturas traen al menos esos 14 huesos', ['walk', 'idle'].every((k) => HERO_ANIMS[k].q.length / HERO_ANIMS[k].n / 4 >= 14));
 
-const g = makeQueen(d), u = g.userData;
+const g = makeBaby(d), u = g.userData;
 g.scale.setScalar(1);
 u.S.t = 3; // siempre las mismas posturas
 const a = new THREE.Vector3(), P0 = A.position.array;
@@ -40,7 +41,7 @@ const mide = () => {
 };
 let peor = { hunde: 0, flota: 0, largo: 0, nan: 0, alto: 0 };
 const anota = (m) => { peor = { hunde: Math.min(peor.hunde, m.lo), flota: Math.max(peor.flota, m.lo), largo: Math.max(peor.largo, m.largo), nan: peor.nan + m.nan, alto: Math.max(peor.alto, m.hi) }; };
-for (const act of [null, 'phone', 'text', 'talk', 'escucha', 'look', 'saluda']) for (let i = 0; i < 60; i++) { u.posa(1 / 20, { act, mira: i > 30 ? { x: 3, z: 2 } : null, v: 0 }); if (i % 6 === 0) anota(mide()); }
+for (const act of [null, 'phone', 'text', 'talk', 'look', 'saluda']) for (let i = 0; i < 60; i++) { u.posa(1 / 20, { act, mira: i > 30 ? { x: 3, z: 2 } : null, v: 0 }); if (i % 6 === 0) anota(mide()); }
 const quieta = { ...peor };
 for (let i = 0; i < 90; i++) { u.posa(1 / 30, { v: 1.35, act: i > 45 ? 'text' : null }); if (i > 15 && i % 3 === 0) anota(mide()); }
 check('ningún valor roto', peor.nan === 0);
@@ -55,6 +56,16 @@ check('camina cuando avanza', u.S.mv > 0.9 && u.S.ph !== fase);
 for (let i = 0; i < 40; i++) u.posa(1 / 30, {});
 fase = u.S.ph; u.posa(1 / 30, {});
 check('se queda de pie cuando para', u.S.mv < 0.1);
+// cuando te mira, la cara apunta hacia ti aunque la captura le voltee la cabeza
+g.position.set(0, 0, 0); u.S.lx = null;
+const cara = new THREE.Vector3(), cabeza = u.bones[3], q = new THREE.Quaternion(); let tuerce = 0;
+for (const [x, z] of [[6, 0], [5, 3], [5, -3]]) for (let i = 0; i < 400; i++) {
+  u.posa(1 / 20, { act: i % 200 < 100 ? 'talk' : 'saluda', mira: { x, z }, v: 0 });
+  if (i < 60) continue;
+  g.updateMatrixWorld(true); cara.set(1, 0, 0).applyQuaternion(cabeza.getWorldQuaternion(q));
+  tuerce = Math.max(tuerce, Math.abs(Math.atan2(cara.z, cara.x) - Math.atan2(z, x)));
+}
+check('al mirarte, la cara apunta hacia ti', tuerce < 0.1, `${(tuerce * 57.3).toFixed(1)}° lo más que se desvía`);
 u.posa(0, {}); check('un cuadro sin tiempo no la daña', mide().nan === 0);
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien');
 process.exit(fails ? 1 : 0);

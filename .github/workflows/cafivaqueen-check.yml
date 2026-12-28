@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [queen-pc, queen-tel, pc, tel, baby-pc]
+        parte: [queen-pc, queen-tel, pc, tel, baby-pc, diva-pc]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,7 +52,7 @@ jobs:
       - run: npm ci
       - name: Pruebas rápidas (Node)
         run: |
-          for f in cafivaqueen cafivababy cafivas; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { cat /tmp/$f.txt; exit 1; }; tail -1 /tmp/$f.txt; done
+          for f in cafivaqueen cafivababy cafivadiva cafivas; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { cat /tmp/$f.txt; exit 1; }; tail -1 /tmp/$f.txt; done
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
@@ -62,7 +62,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          case "$PARTE" in queen-*) node pipeline/shots-cafivaqueen.mjs capturas "${PARTE#queen-}";; baby-*) node pipeline/shots-cafivababy.mjs capturas "${PARTE#baby-}";; *) node pipeline/shots-cafivas.mjs capturas "$PARTE";; esac
+          case "$PARTE" in diva-*) node pipeline/shots-cafivadiva.mjs capturas "${PARTE#diva-}";; queen-*) node pipeline/shots-cafivaqueen.mjs capturas "${PARTE#queen-}";; baby-*) node pipeline/shots-cafivababy.mjs capturas "${PARTE#baby-}";; *) node pipeline/shots-cafivas.mjs capturas "$PARTE";; esac
       - name: Guardar capturas en la rama capturas-cafivaqueen-<parte>
         if: always()
         env:

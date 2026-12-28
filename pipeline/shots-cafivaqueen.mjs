@@ -106,7 +106,7 @@ for (const size of ['pc', 'tel']) {
   const alt = await page.evaluate(() => { const o = window.__queen(), q = o.m.userData, b = q.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * o.m.scale.y).toFixed(2), piso: +(o.m.position.y - window.__gye.missions.caf.y(o.x, o.z)).toFixed(3) }; });
   check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como la ve quien juega
-  await page.evaluate(() => { const g = window.__gye, o = window.__queen(), P = g.player; P.pos.x = o.x + 6.2; P.pos.z = o.z + 0.6; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); if (o.va) { o.va.espera = 0; o.va.saludo = 60; } window.__rapido(false); });
+  await page.evaluate(() => { const g = window.__gye, o = window.__queen(), P = g.player; P.pos.x = o.x + 6.2; P.pos.z = o.z + 0.6; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); if (o.va) { o.va.tarda = 0; o.va.saludo = 60; } window.__rapido(false); });
   await waitFor(page, () => window.__gye.lowView > 0.98, 60000); // la cámara ya bajó detrás del hombro
   await page.waitForTimeout(3500);
   await shot(page, `${size}-jugando`);
@@ -115,8 +115,8 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => window.__rapido(true));
   const deja = await page.evaluate(async () => { const g = window.__gye, C = g.missions.caf, m = window.__queen().m; C.limpia(); const fuera = !m.parent && !C.g.has('queen'); await window.__espera("M.caf.g.has('queen')", 8000); const o = window.__queen(); return { fuera, vuelve: !!(o && o.m && o.m !== m) }; });
   check(size, 'se va y vuelve sin dejar copias', deja.fuera && deja.vuelve, JSON.stringify(deja));
-  const n = await page.evaluate(() => { let k = 0; window.__gye.scene.traverse((q) => { if (q.userData && q.userData.queen) k++; }); return k; });
-  check(size, 'una sola en la escena', n === 1, String(n));
+  const n = await page.evaluate(() => { const L = []; window.__gye.scene.traverse((q) => { if (q.userData && q.userData.baby) L.push(q.userData.mesh.geometry.id); }); return { hay: L.length, distintas: new Set(L).size }; });
+  check(size, 'las Cafivas en 3D, una de cada una', n.hay >= 1 && n.hay === n.distintas, JSON.stringify(n));
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   // ---------- en el visor del panel ----------
