@@ -4,7 +4,8 @@ import { initSuelo, groundY } from './suelo.js';
 import { Traffic } from './traffic.js';
 import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
 import { Player } from './player.js';
-import { Vehicle } from './actors.js';
+import { Vehicle, CAR_TYPES } from './actors.js';
+import { Manejo } from './manejo.js';
 import { terminalBuses } from './terminalbuses.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, ownName, ownPaint, OWN_ID } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
@@ -112,7 +113,7 @@ look.initBloom();
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
 const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
-let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false;
+let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo;
 const wallet = new Wallet(); // el personaje empieza con $5 (economy.js)
 const at = new URLSearchParams(location.search).get('en');
 // partida guardada en el navegador (save.js): dinero, el Deepal, dónde quedaste y el avance.
@@ -445,6 +446,9 @@ async function boot() {
   { const open = cityMap.open.bind(cityMap); cityMap.open = () => { preloadCarga(); open(); }; } // al abrir el mapa ya se baja la imagen de carga
   camPos.set(player.pos.x, 62, player.pos.z + 26);
   patchTree(scene);
+  manejo = new Manejo({ world, elevated, traffic, player }); // la física de lo que manejas (se baja aparte)
+  window.__gye.manejo = manejo;
+  manejo.cargar();
   playBtn.disabled = false;
   if (!overlayOpen()) playBtn.focus({ preventScroll: true });
   loadingEl.textContent = '';
@@ -1146,6 +1150,7 @@ function frame(now) {
   world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
   hud.setClock(daynight.label, daynight.isDay, lluvia.raining ? '☂' : lluvia.cloud > 0.6 ? '☁' : null);
   fight.update(dt); // antes que el jugador: le dice si un golpe lo planta, hacia dónde se cuadra y cuánto lo empuja
+  manejo.antes(); // si subiste o bajaste de un vehículo, Rapier cambia con él
   player.update(dt);
   traffic.update(dt, player);
   parkedCars.update(dt, player); // los carros de los parqueos: de verdad cerca, dibujados lejos
@@ -1330,4 +1335,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { CAR_TYPES, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

@@ -16,7 +16,9 @@
 // Si el navegador no deja usar localStorage (modo privado estricto, una página incrustada que lo
 // bloquea), el juego funciona igual y la pantalla de inicio avisa que no se va a guardar.
 
-const KEY = 'estado-de-excepcion.partida';
+// una página de prueba lleva data-partida en el <html> y guarda aparte, sin tocar la partida de verdad
+const APARTE = globalThis.document?.documentElement?.dataset?.partida;
+const KEY = 'estado-de-excepcion.partida' + (APARTE ? '.' + APARTE : '');
 const VERSION = 1;
 
 function storage() {

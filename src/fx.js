@@ -110,20 +110,40 @@ const POOL_WET_APPLY = /* glsl */ `
         vec2 R = cam + (c - cam) * hc / (hc + hl);
         vec2 d = P - R;
         float a = dot(d, ax), b = dot(d, vec2(-ax.y, ax.x));
-        float L = rad * 0.55, W = 0.22 + rad * 0.05;
-        float ripple = 0.55 + 0.45 * gyePN(vec2(b * 1.5, a * 2.2 - uWetT * (1.5 + 3.0 * uRain)));
-        float s = exp(-a * a / (L * L) - b * b / (W * W)) * ripple;
+        // reflejo ancho y difuso (el asfalto no es espejo): visto desde arriba casi redondo, solo se
+        // alarga cuando la cámara mira de lado
+        float gr = al / (al + hc);
+        float W = 0.7 + rad * 0.16, L = max(W * 1.15, rad * (0.2 + 0.45 * gr));
+        float ripple = 0.8 + 0.2 * gyePN(vec2(b * 0.8, a * 1.2 - uWetT * (1.5 + 3.0 * uRain)));
+        float q = a * a / (L * L) + b * b / (W * W);
+        float s = (0.65 * exp(-q) + 0.35 * exp(-q * 0.3)) * ripple;
         float edge = smoothstep(0.5, 0.36, max(abs(vMapUv.x - 0.5), abs(vMapUv.y - 0.5)));
 #ifdef USE_COLOR
         vec3 tint = vec3(1.0);
 #else
         vec3 tint = vec3(1.0, 0.86, 0.66);
 #endif
-        lit = lit * (1.0 + 0.55 * uWet) + diffuse * tint * s * edge * uWet * 1.6;
+        lit = lit * (1.0 + 0.45 * uWet) + diffuse * tint * s * edge * uWet * 0.75;
       }
     }
   }
   diffuseColor = vec4(lit, opacity);
+}
+`;
+// El charco es un cuadro plano a la altura del poste; donde el piso de al lado queda un poco más alto (el
+// parterre, el bordillo, la calzada de un paso a desnivel) lo tapaba y la luz se cortaba en línea recta. Cada
+// vértice se acerca a la cámara por su propia visual: en la pantalla queda en el mismo sitio, pero se pinta
+// encima de lo que esté hasta ~0,3 m más alto (más cuando la cámara mira casi de lado). Las paredes de verdad lo
+// siguen tapando.
+const POOL_LIFT = /* glsl */ `
+#include <project_vertex>
+{
+  vec3 gyeUp = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+  float gyeD = length(mvPosition.xyz);
+  float gyeS = dot(-mvPosition.xyz / max(gyeD, 1e-3), gyeUp);
+  float gyeB = clamp(0.32 / max(gyeS, 0.12), 0.45, 2.6);
+  mvPosition.xyz *= max(0.05, 1.0 - gyeB / max(gyeD, 1e-3));
+  gl_Position = projectionMatrix * mvPosition;
 }
 `;
 export const POOL_NEAR = { value: 0 };
@@ -131,7 +151,7 @@ export function wetPool(m, key) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, WET);
     sh.uniforms.uPoolNear = POOL_NEAR;
-    sh.vertexShader = POOL_WET_V + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+    sh.vertexShader = POOL_WET_V + sh.vertexShader.replace('#include <project_vertex>', POOL_LIFT).replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
 #ifdef USE_INSTANCING
   vGyeWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
 #else
@@ -141,7 +161,7 @@ export function wetPool(m, key) {
   };
   m.customProgramCacheKey = () => key;
 }
-wetPool(poolMat, 'gye-pool-wet-2');
+wetPool(poolMat, 'gye-pool-wet-4');
 
 // Faros: con la calle mojada el haz brilla más, y detrás de cada carro (u entre 2 y 3, ver beamGeo de
 // carmodels.js y actors.js) aparece el reflejo rojo de las luces de freno. Los haces viejos (u de 0 a 1) no cambian.
@@ -150,16 +170,18 @@ beamMat.onBeforeCompile = (sh) => {
   sh.fragmentShader = 'uniform float uWet;\nuniform float uWetT;\n' + sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
   if (vMapUv.x > 1.5) {
     float t = vMapUv.x - 2.0, y = (vMapUv.y - 0.5) * 2.0;
-    float lane = exp(-pow((abs(y) - 0.42) / 0.16, 2.0));
-    float wob = 0.7 + 0.3 * sin(t * 26.0 - uWetT * 9.0 + y * 3.0);
-    float k = lane * exp(-t * 2.6) * smoothstep(0.0, 0.08, t) * wob * uWet * 2.2;
+    // un resplandor rojo suave y corto, sin franjas: una mancha redonda que se apaga en unos 2 m detrás
+    // del carro (el cuadro mide 8 m de largo y 3 m de ancho)
+    float al = t * 8.0, ac = y * 1.5;
+    float wob = 0.92 + 0.08 * sin(al * 2.0 - uWetT * 6.0);
+    float k = exp(-pow(al / 1.9, 2.0) - pow(ac / 0.85, 2.0)) * smoothstep(1.0, 0.5, abs(y)) * smoothstep(0.0, 0.35, al) * wob * uWet * 0.75;
     diffuseColor = vec4(vec3(1.0, 0.09, 0.05) * k, opacity);
   } else {
     #include <map_fragment>
     diffuseColor.rgb *= 1.0 + 0.7 * uWet;
   }`);
 };
-beamMat.customProgramCacheKey = () => 'gye-beam-wet-1';
+beamMat.customProgramCacheKey = () => 'gye-beam-wet-2';
 // haz giratorio del faro del cerro
 export const lighthouseMat = additive(beamTex(), '#fff3cf');
 

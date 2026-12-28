@@ -184,7 +184,7 @@ async function vistas() {
     const { page, errs } = await open(opts, '?hora=11&lluvia=no&en=malecon9deoctubre');
     let hora = 11;
     for (const v of list) {
-      if (process.env.SOLO === 'peso' && !v.peso) continue;
+      if (process.env.SOLO && !v[process.env.SOLO]) continue; // SOLO=peso o SOLO=r2: solo las vistas con esa marca
       if (size === 'tel' && !v.tel) continue;
       const e0 = errs.length;
       const pos = await page.evaluate((v) => { const g = window.__gye; if (v.k) { const p = g.landmarks.pos[v.k]; return p ? [p[0], p[1]] : null; } return [v.x, v.z]; }, v);

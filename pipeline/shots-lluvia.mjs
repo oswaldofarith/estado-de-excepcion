@@ -17,12 +17,12 @@ const sizes = [
   { name: 'tel', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, q: 'calidad=media' },
 ];
 const spots = [
-  // árboles de prueba en la plaza de La Perla: sombra bajo la copa y flores caídas sueltas
-  { key: 'arboles-tarde', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado&vista=baja', tel: true, trees: true },
-  { key: 'arboles-tarde-arriba', q: 'en=perla&hora=18.25&lluvia=no&cielo=nublado', tel: true, trees: true },
-  { key: 'arboles-dia', q: 'en=perla&hora=11&lluvia=no&cielo=despejado&vista=baja', tel: true, trees: true },
-  { key: 'arboles-dia-arriba', q: 'en=perla&hora=11&lluvia=no&cielo=despejado', tel: true, trees: true },
-  { key: 'arboles-noche', q: 'en=perla&hora=21&lluvia=no&vista=baja', trees: true },
+  // charcos de luz en el intercambiador de la Vía a la Costa: que no se corten en línea recta contra el
+  // parterre ni contra la calzada más alta del paso a desnivel
+  { key: 'inter-seco-arriba', q: 'en=intercambiador&hora=21.08&lluvia=no&cielo=nublado', tel: true },
+  { key: 'inter-mojado-arriba', q: 'en=intercambiador&hora=21.08&lluvia=mojado&cielo=nublado', tel: true },
+  { key: 'inter-seco-baja', q: 'en=intercambiador&hora=21.08&lluvia=no&cielo=nublado&vista=baja' },
+  { key: 'poste-mojado-arriba', q: 'en=seminario&hora=21&lluvia=mojado&cielo=nublado', lamp: true },
 ];
 
 for (const size of sizes) {
@@ -55,6 +55,18 @@ for (const size of sizes) {
           if (location.search.includes('rojo=1')) f.aoMat.color.set('#ff0000');
         });
         await page.waitForTimeout(3000);
+      }
+      if (spot.car) {
+        // sube a su carro y avanza un poco, para ver detrás el reflejo rojo de las luces traseras
+        await page.evaluate(() => { const g = window.__gye, c = g.ownCar, p = g.player; if (c) { p.pos.x = c.pos.x + 1.5; p.pos.z = c.pos.z + 1.5; } });
+        await page.waitForTimeout(500);
+        const r0 = await page.evaluate(() => { const p = window.__gye.player; return p.vehicle ? 'ya' : String(p.toggleCar()); });
+        await page.waitForTimeout(6000);
+        const r1 = await page.evaluate(() => { const g = window.__gye, p = g.player, c = g.ownCar;
+          if (!p.vehicle && c) { p.entering = null; p.vehicle = c; c.driver = p; p.mesh.visible = false; return 'forzado'; } return p.vehicle ? 'dentro' : 'sin carro'; });
+        console.log('carro', spot.key, r0, r1);
+        await page.keyboard.down('w'); await page.waitForTimeout(1800); await page.keyboard.up('w');
+        await page.waitForTimeout(2500);
       }
       if (spot.lamp || spot.moon) {
         // al lado de un poste de la calle (o mirando hacia la luna) y unos pasos para que la cámara se acomode

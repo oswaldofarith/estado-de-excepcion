@@ -278,6 +278,21 @@ export const MODELS = [
       }
     },
   },
+  {
+    // la mata de los jardines: va en las áreas verdes que el mapa traía peladas (pipeline/reverdecer.mjs), también
+    // en el parquecito donde no cabe un árbol
+    key: 'ixora', name: 'Ixora / coralillo', sci: 'Ixora coccinea', h0: 0.3, top: 1.5, amp: 0.05,
+    build(b, H) {
+      if (H) {
+        blob(b, 0, 0.62, 0, 1.7, 1.25, 1.7, '#2f6e2c', H);
+        blob(b, 0.55, 0.5, 0.3, 1.1, 0.95, 1.1, '#3a7d33', H, 0.4);
+        blob(b, -0.5, 0.48, -0.35, 1.0, 0.9, 1.0, '#34752f', H, 1.1);
+        // los ramilletes de flor roja encima
+        for (const [x, , z, a] of ring(6, 0.62, 0, 0.3)) blob(b, x, 1.0 + 0.12 * Math.sin(a * 2), z, 0.34, 0.2, 0.34, a > 3 ? '#d93a2b' : '#e8552f', false, a);
+        blob(b, 0.1, 1.24, 0, 0.36, 0.2, 0.36, '#d93a2b', false);
+      } else blob(b, 0, 0.6, 0, 1.9, 1.3, 1.9, '#34752f', H);
+    },
+  },
 ];
 const IDX = Object.fromEntries(MODELS.map((m, i) => [m.key, i]));
 
@@ -629,12 +644,13 @@ export class Forest {
       if (!clear(x, z)) return;
       if (wild(kind) && world.bosque && world.bosque.has(x, z)) return;
       const st = rule || (maxD ? streetAt(x, z, maxD) : null);
-      const sp = this.pick(x, z, kind, st, cache);
+      const sp = kind === 'mata' ? IDX.ixora : this.pick(x, z, kind, st, cache);
       const h = hash2(x, z);
       // en parterres angostos van árboles más jóvenes, para no tapar toda la calzada
       let s = 0.8 + h * 0.35;
       if (kind === 'median') s = (MODELS[sp].key === 'saman' || MODELS[sp].key === 'guachapeli' ? 0.58 : 0.72) + h * 0.22;
       else if (kind === 'row' || kind === 'palm') s = 0.78 + h * 0.25;
+      else if (kind === 'mata') s = 0.7 + h * 0.55;
       out.push(sp, x, heightAt(x, z) + (kind === 'median' || kind === 'medianWide' ? MED_H : 0), z, s);
       mark(x, z);
     };
@@ -644,6 +660,12 @@ export class Forest {
     for (let i = 0; i < pal.length; i += 2) add(pal[i], pal[i + 1], 'palm', 10);
     const tr = d.trees || [];
     for (let i = 0; i < tr.length; i += 2) add(tr[i], tr[i + 1], d.bare ? 'hill' : 'osm', 9);
+    // árboles y matas de las áreas verdes que el mapa traía peladas (pipeline/reverdecer.mjs): fuera de los lugares
+    // hechos a mano, que traen su propia jardinería, y del agua
+    for (const [l, kind] of [[d.verdes, 'osm'], [d.matas, 'mata']]) {
+      if (!l) continue;
+      for (let i = 0; i < l.length; i += 2) if (!world.isExcluded(l[i], l[i + 1]) && !world.inWater(l[i], l[i + 1])) add(l[i], l[i + 1], kind, kind === 'osm' ? 9 : 0);
+    }
     // la fila de árboles de las franjas verdes de afuera de las urbanizaciones cerradas (franjas.js)
     const fr = (world.franjas && world.franjas.trees(ch.key)) || [];
     for (let i = 0; i < fr.length; i += 2) if (free(fr[i], fr[i + 1]) && !world.isExcluded(fr[i], fr[i + 1])) add(fr[i], fr[i + 1], 'row', 9);
