@@ -1,0 +1,37 @@
+name: El Haval H6 publicado (prueba)
+# Lo publicado en GitHub Pages: los mismos archivos que dist, y el Haval H6 y la gente nueva en la página de verdad
+on: { push: { branches: [comprueba-haval] } }
+permissions: { contents: write }
+env: { SITIO: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: _dist }
+      - run: node pipeline/publicado.mjs "$SITIO" _dist
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { t: [pc, tel, gente] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - if: matrix.t != 'gente'
+        run: BASE="$SITIO" PARTE=manejar-${{ matrix.t }} node pipeline/shots-haval.mjs capturas
+      - if: matrix.t == 'gente'
+        run: BASE="$SITIO" node pipeline/shots-variantes.mjs capturas pc calle_centro
+      - name: Guardar capturas
+        if: always()
+        env: { CAP: 'capturas-haval-publicado-${{ matrix.t }}' }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas de lo publicado"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
