@@ -288,7 +288,7 @@ for (const size of ['pc', 'tel']) {
     for (let n = 0; n < 25; n++) {
       for (const v of g.traffic.vehicles) if (!v.el && v.driver !== 'player' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 90) {
         const con = H.hunde(v), b = v.mesh.userData.body, z = b.rotation.z; b.rotation.z = z - (v.pitchVis || 0); const sin = H.hunde(v); b.rotation.z = z; v.mesh.updateMatrixWorld(true);
-        l.push([n, v.type, v.driver || 'quieto', con.nivel, sin.peor, con.peor, +(v.pitchVis || 0).toFixed(3), con.antes, +v.apoyo.y.toFixed(3), +(v.apoyo.p || 0).toFixed(3), v.apoyo.ya ? 1 : 0, v.ai && v.ai.turn ? +v.ai.turn.toFixed(2) : 0, +v.absSpeed.toFixed(1), g.suelo.pisoListo(v.pos.x, v.pos.z) ? 1 : 0, sin.esquinas.join('/')]);
+        l.push([n, v.type, v.driver || 'quieto', con.nivel, sin.peor, con.peor, +(v.pitchVis || 0).toFixed(3), con.antes, +v.apoyo.y.toFixed(3), +(v.apoyo.p || 0).toFixed(3), v.apoyo.ya ? 1 : 0, v.ai && v.ai.turn ? +v.ai.turn.toFixed(2) : 0, +v.absSpeed.toFixed(1), v.apoyo.en ? 1 : 0, sin.esquinas.join('/')]);
       }
       await H.sleep(1000);
     }
