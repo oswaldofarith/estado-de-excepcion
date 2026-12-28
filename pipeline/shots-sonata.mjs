@@ -281,14 +281,22 @@ for (const size of ['pc', 'tel']) {
     check(`${size}: ${id} pisa la calle, quieto y andando, con un solo arreglo`, r.ruedas > 0 && r.quieto.peor < 0.05 && r.medio < 0.05 && r.peor < 0.09, JSON.stringify(r));
   }
   // los que ya andan y están parqueados por ahí, de cualquier tipo
+  // 25 miradas, una por segundo: cada una con el cabeceo del frenazo y sin él (la carrocería se inclina un momento al frenar o acelerar)
   const todos = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, p = g.player.pos, l = [];
     await H.sleep(4000);
-    for (const v of g.traffic.vehicles) if (!v.el && v.driver !== 'player' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 90) { const h = H.hunde(v); l.push([v.type, v.driver || 'quieto', h.nivel, h.peor, h.antes]); }
-    return l.sort((a, b) => b[3] - a[3]);
+    for (let n = 0; n < 25; n++) {
+      for (const v of g.traffic.vehicles) if (!v.el && v.driver !== 'player' && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 90) {
+        const con = H.hunde(v), b = v.mesh.userData.body, z = b.rotation.z; b.rotation.z = z - (v.pitchVis || 0); const sin = H.hunde(v); b.rotation.z = z; v.mesh.updateMatrixWorld(true);
+        l.push([n, v.type, v.driver || 'quieto', con.nivel, sin.peor, con.peor, +(v.pitchVis || 0).toFixed(3), con.antes, +v.apoyo.y.toFixed(3), +(v.apoyo.p || 0).toFixed(3), v.apoyo.ya ? 1 : 0, v.ai && v.ai.turn ? +v.ai.turn.toFixed(2) : 0, +v.absSpeed.toFixed(1), g.suelo.pisoListo(v.pos.x, v.pos.z) ? 1 : 0, sin.esquinas.join('/')]);
+      }
+      await H.sleep(1000);
+    }
+    return l.sort((a, b) => b[4] - a[4]);
   });
-  const carros = todos.filter((q) => q[0].startsWith('m_')), mal = carros.filter((q) => q[3] > 0.07);
-  check(`${size}: los demás carros de la calle también (${carros.length})`, mal.length <= carros.length * 0.1, JSON.stringify(todos.slice(0, 30)));
+  const carros = todos.filter((q) => q[1].startsWith('m_')), mal = carros.filter((q) => q[4] > 0.07);
+  check(`${size}: los demás carros de la calle también (${mal.length} de ${carros.length} miradas)`, mal.length <= carros.length * 0.03, todos.slice(0, 25).map((q) => JSON.stringify(q)).join('\n     '));
+  console.log('     con el frenazo:', carros.filter((q) => q[5] > 0.07).length, 'de', carros.length);
   check(`${size} llantas: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

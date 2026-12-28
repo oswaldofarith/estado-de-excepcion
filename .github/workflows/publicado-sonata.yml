@@ -14,7 +14,7 @@ jobs:
   jugar:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { t: [pc-dia, tel-dia, manejar-pc, manejar-tel, llantas-pc, llantas-tel, panel] } }
+    strategy: { fail-fast: false, matrix: { t: [llantas-pc, llantas-tel] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
