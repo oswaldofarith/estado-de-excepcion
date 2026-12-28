@@ -1,0 +1,20 @@
+{
+ "cordon": {
+  "calle": "Panamá",
+  "d": 81,
+  "n": 6
+ },
+ "costo": {
+  "con": {
+   "ms": 991,
+   "llamadas": 204,
+   "tri": 696242
+  },
+  "sin": {
+   "ms": 1036,
+   "llamadas": 200,
+   "tri": 682982
+  },
+  "vistos": 6
+ }
+}
