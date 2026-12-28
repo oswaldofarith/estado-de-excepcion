@@ -1,0 +1,4 @@
+ok   tel-noche: los dos buses con su modelo, su dibujo y sus ruedas {"ok":[true,true],"t4":{"tris":12036,"tex":1024,"ruedas":4,"L":13.25,"H":3.47},"calle":{"tris":12036,"tex":1024,"ruedas":4,"L":13.25,"H":3.47},"otroDibujo":true,"vereda":2.6}
+ok   tel-noche: la vereda de la parada queda a su derecha 2.6
+ok   tel-noche: peso en pantalla de los dos buses juntos {"antes":{"triangles":317406,"texturas":16,"geos":130},"con":{"fps":1.3,"triangles":351970,"calls":125},"sin":{"fps":0.8,"triangles":308514,"calls":106},"con2":{"fps":0.8,"triangles":350112,"calls":126},"texturas":34}
+ok   tel-noche: sin errores en la consola 
