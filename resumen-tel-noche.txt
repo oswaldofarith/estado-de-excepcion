@@ -1,0 +1,5 @@
+ok   tel-noche: tu carro es el Deepal S05 y está al lado, con su modelo {"name":"Deepal S05","own":true,"ev":true,"d":3.4,"det":true,"tris":21402,"doors":true,"wheels":4,"tex":1024}
+ok   tel-noche deepal: modelo, ruedas y puertas en su lugar y con su tamaño {"ok":true,"tris":21402,"wheels":4,"doors":["1","-1"],"L":4.61,"W":1.92,"H":1.63,"t":[4.62,1.9,1.6],"tag":{"name":"Deepal S05","kind":"Eléctrico: casi no suena y acelera de inmediato"}}
+ok   tel-noche tahoe: modelo, ruedas y puertas en su lugar y con su tamaño {"ok":true,"tris":20388,"wheels":4,"doors":["1","-1"],"L":5.3,"W":2.06,"H":1.95,"t":[5.3,2.02,1.94],"tag":{"name":"Chevrolet Tahoe · camioneta negra","kind":"Motor V8"}}
+ok   tel-noche: peso en pantalla de los dos juntos {"con":{"fps":2.5,"triangles":638794,"calls":142},"sin":{"fps":1.3,"triangles":564114,"calls":116},"texturas":29}
+ok   tel-noche: sin errores en la consola 
