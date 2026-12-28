@@ -1,0 +1,4 @@
+ok    pc-calle: para en la estación con el andén a su izquierda {"prueba":[["T1","Las Peñas",true,12.1]],"cand":54,"est":"Las Peñas","ref":"T1","izq":true,"lv":1,"waiting":9}
+ok    pc-calle: y después sigue su camino 45 m
+ok    pc-calle: se dobla en las curvas de las troncales {"res":[["T3",125,39,0],["T3",124,39,0],["T3",121,39,0]],"mejor":39}
+ok    pc-calle: sin errores en la consola 
