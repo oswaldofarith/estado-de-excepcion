@@ -18,11 +18,15 @@ const inPage = () => {
   window.__rapido = (on) => { look.render = on ? () => {} : real; };
   window.__diva = () => g.missions.caf.g.get('diva');
   // cámara a un lado de ella, medida desde hacia dónde mira (ang 0 = de frente) y a su tamaño; mide lo que se dibujó
-  window.__retrato = (ang, dist, alto, mira, fov, w, h, px = 0) => {
+  window.__retrato = (ang, dist, alto, mira, fov, w, h, px = 0, sola = true) => {
     const o = window.__diva(), P = o.m.position, K = o.m.scale.x, cam = g.camera.clone(), R = g.renderer, c = R.domElement, a = o.heading + ang;
     cam.clearViewOffset(); cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / (c.width / c.height))) * 180) / Math.PI; cam.near = 0.1; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
     cam.position.set(P.x + Math.cos(a) * dist * K, P.y + alto * K, P.z + Math.sin(a) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(P.x + px, P.y + mira * K, P.z); cam.updateMatrixWorld(true);
+    // sola: sin la gente ni Baby por delante
+    const b = g.missions.caf.g.get('baby'), quita = sola ? [g.traffic.crowd.body, b && b.m].filter((q) => q && q.visible) : [];
+    quita.forEach((q) => { q.visible = false; });
     R.render(g.scene, cam);
+    quita.forEach((q) => { q.visible = true; });
     const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
     q.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h);
     return { u: q.toDataURL('image/jpeg', 0.92), calls: R.info.render.calls, tris: R.info.render.triangles };
@@ -66,7 +70,7 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(3000);
   const quieta = await page.evaluate(() => { const g = window.__gye, o = window.__diva(), p = g.missions.places.sa, b = g.missions.caf.g.get('baby'); return { dx: +(o.x - p.x).toFixed(2), dz: +(o.z - p.z).toFixed(2), act: o.act, baby: !!(b && b.m) }; });
   check(size, 'espera en su lugar, conversando, y Baby sigue en 3D', Math.abs(quieta.dx + 2.2) < 0.6 && Math.abs(quieta.dz - 0.2) < 0.6 && quieta.act === 'talk' && quieta.baby, JSON.stringify(quieta));
-  await retrato('conversa', 0.5, 5.2, 1.4, 0.95, 32, 960, 960);
+  await retrato('conversa', 0.5, 4.6, 1.4, 0.95, 28, 720, 960);
   // caminando, cuadro a cuadro: 24 cuadros de un paso y medio, con la cámara a un costado (el juego en pausa para que salgan parejos)
   const anda = await page.evaluate(async () => {
     const g = window.__gye, C = g.missions.caf, o = window.__diva(), fs = [], ps = C.posa, z0 = o.z, h0 = o.heading;
@@ -89,7 +93,8 @@ for (const size of ['pc', 'tel']) {
   await retrato('perfil', Math.PI / 2, 4.6, 1.2, 0.9, 25, 720, 960);
   await retrato('espalda', Math.PI, 4.6, 1.2, 0.9, 25, 720, 960);
   await retrato('cara', 0.2, 1.7, 1.55, 1.5, 24, 900, 900);
-  await retrato('con-sus-amigas', 0.15, 6.5, 1.7, 0.95, 40, 1200, 800, -0.6);
+  await retrato('con-sus-amigas', 0.15, 6.5, 1.7, 0.95, 40, 1200, 800, -0.6, false);
+  for (const [i, a] of [0.8, 1.3, -0.7, -1.2, 2.4].entries()) await retrato('grupo-' + i, a, 5.2, 1.7, 0.95, 46, 1200, 800, 0.8, false);
   // lo mismo de día, para verla con el sol
   await page.evaluate(() => { const d = window.__gye.daynight; window.__h = d.hour; d.hour = 16.2; d.apply(); });
   await page.waitForTimeout(1200);
@@ -105,8 +110,11 @@ for (const size of ['pc', 'tel']) {
   const alt = await page.evaluate(() => { const o = window.__diva(), q = o.m.userData, b = q.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * o.m.scale.y).toFixed(2), piso: +(o.m.position.y - window.__gye.missions.caf.y(o.x, o.z)).toFixed(3) }; });
   check(size, 'del tamaño de la gente y parada en la vereda', alt.alto > 1.55 && alt.alto < 2.75 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como la ve quien juega
-  await page.evaluate(() => { const g = window.__gye, o = window.__diva(), P = g.player; P.pos.x = o.x + 6.6; P.pos.z = o.z - 1.5; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); if (o.va) { o.va.saludo = 60; o.va.tarda = 0; } window.__rapido(false); });
-  await page.waitForTimeout(3500);
+  const mano = (dx, dz) => page.evaluate(([dx, dz]) => { const g = window.__gye, o = window.__diva(), P = g.player; P.pos.x = o.x + dx; P.pos.z = o.z + dz; P.heading = Math.atan2(o.z - P.pos.z, o.x - P.pos.x); g.setView(true); if (o.va) { o.va.saludo = 60; o.va.tarda = 0; } }, [dx, dz]);
+  await mano(4.2, 3.4);
+  check(size, 'baja la cámara detrás del hombro', await waitFor(page, () => window.__gye.lowView > 0.99, 90000));
+  await page.evaluate(() => window.__rapido(false));
+  await page.waitForTimeout(4000);
   await shot(page, `${size}-jugando`);
 
   // ---------- al irse y al volver ----------

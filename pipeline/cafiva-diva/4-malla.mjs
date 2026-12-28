@@ -2,7 +2,7 @@
 import fs from 'fs';import {glb} from './cargar.mjs';import {ppm} from './ras.mjs';import {MeshoptSimplifier as MS,MeshoptEncoder as ME} from 'meshoptimizer';
 await MS.ready;await ME.ready;
 const m=glb(process.argv[2]),T=ppm('col.ppm'),chart=fs.readFileSync('chart.bin'),{C,pad}=JSON.parse(fs.readFileSync('cartas.json'));
-const TRI=+process.argv[3]||11000;const TW=1024,TH=1536;
+const TRI=+process.argv[3]||12000;const TW=1024,TH=1536;
 const lum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
 const samp=(u,v)=>{const x=Math.max(0,Math.min(2047,u*2048|0)),y=Math.max(0,Math.min(2047,v*2048|0)),o=(y*2048+x)*3;return[T.d[o],T.d[o+1],T.d[o+2]];};
 // --- vértices con su nueva uv
@@ -64,7 +64,7 @@ for(let i=0;i<nw;i++){const [x,y,z]=px[i],c=cc[i],az=Math.abs(z),R=z>0;
   // pelo: café oscuro; la tela es azul
   const tela=c[2]-c[0]>25&&y>-.14;const pelo=lum(c)<98&&!tela&&y>.13;
   const o=i*14,add=(k,v)=>{Wt[o+b[k]]+=v;};
-  if(pelo||y>.375){kind[i]=pelo?1:0;const h=pelo?ss(y,.255,.355):1;add('head',h);const r=1-h,ch=ss(y,.15,.2);add('chest',r*ch);add('spine',r*(1-ch));continue;}
+  if(pelo||y>.375){kind[i]=pelo?1:0;const de=ss(x,-.03,.01),h=pelo?ss(y,.255+.045*de,.355+.015*de):1;add('head',h);const r=1-h,ch=ss(y,.15,.2);add('chest',r*ch);add('spine',r*(1-ch));continue;}
   const [g,d]=lin(y,GAP);let a=ss(az,g-d,g+d);if(y>.335)a*=1-ss(y,.335,.35);
   if(a>0){const e=sub(J.fore,J.arm),L=len(e),q=sub([x,y,az],J.arm),t=dot(q,e)/L;const f=ss(t,L-.022,L+.022);add(R?'armR':'armL',a*(1-f));add(R?'foreR':'foreL',a*f);}
   const r=1-a;if(r<=0)continue;
@@ -78,13 +78,13 @@ for(let i=0;i<nw;i++){const [x,y,z]=px[i],c=cc[i],az=Math.abs(z),R=z>0;
 // suaviza por la malla (sin mezclar pelo con piel)
 for(let it=0;it<14;it++){const W2=Wt.slice();for(let i=0;i<nw;i++){if(px[i][1]<-.42||px[i][1]<-.115&&px[i][1]>-.15||px[i][1]>.375&&!kind[i])continue;let c=0;const s=new Float32Array(14);for(const j of adj[i])if(kind[j]===kind[i]){c++;for(let k=0;k<14;k++)s[k]+=Wt[j*14+k];}if(c)for(let k=0;k<14;k++)W2[i*14+k]=Wt[i*14+k]*.5+s[k]/c*.5;}Wt=W2;}
 // donde un mechón está pegado al hombro, sus puntos siguen un poco al hombro: así no se estira al mover el brazo
-for(let it=0;it<8;it++){const W2=Wt.slice();for(let i=0;i<nw;i++){if(!kind[i]||px[i][1]>.345||Math.abs(px[i][2])<.055)continue;let c=0;const s=new Float32Array(14);for(const j of adj[i]){c++;for(let k=0;k<14;k++)s[k]+=Wt[j*14+k];}if(c)for(let k=0;k<14;k++)W2[i*14+k]=Wt[i*14+k]*.4+s[k]/c*.6;}Wt=W2;}
+for(let it=0;it<8;it++){const W2=Wt.slice();for(let i=0;i<nw;i++){if(!kind[i]||px[i][1]>.345||Math.abs(px[i][2])<.055&&px[i][0]<0)continue;let c=0;const s=new Float32Array(14);for(const j of adj[i]){c++;for(let k=0;k<14;k++)s[k]+=Wt[j*14+k];}if(c)for(let k=0;k<14;k++)W2[i*14+k]=Wt[i*14+k]*.4+s[k]/c*.6;}Wt=W2;}
 // --- aligera por zonas: la cara y el cuello casi enteros
 const pf=new Float32Array(P.flat()),at=new Float32Array(n*5);for(let i=0;i<n;i++){at.set(N[i],i*5);at[i*5+3]=U[i][0]*8;at[i*5+4]=U[i][1]*8*1.5;}
-const zona=(t)=>{if(G[t]===4)return 4;if(G[t]===1)return 0;const y=(P[I[t*3]][1]+P[I[t*3+1]][1]+P[I[t*3+2]][1])/3,z=Math.abs(P[I[t*3]][2]);if(G[t]===2)return 1;if(z>.13&&y<.06||y<-.40||y>.33&&y<.40&&kind[w[I[t*3]]]===0)return 2;return 3;};
-const Z=[[],[],[],[],[]];for(let t=0;t<I.length/3;t++)Z[zona(t)].push(I[t*3],I[t*3+1],I[t*3+2]);
-const F=[.75,.45,.34];let left=TRI-Z[4].length/3-Z.slice(0,3).reduce((s,z,k)=>s+z.length/3*F[k],0);const out=[];
-Z.forEach((z,k)=>{if(k===4){out.push(...z);return;}const target=Math.floor((k<3?z.length/3*F[k]:left))*3;const [r,err]=MS.simplifyWithAttributes(new Uint32Array(z),pf,3,at,5,[.35,.35,.35,.4,.4],null,target,.05,['LockBorder']);console.log('zona',k,z.length/3,'→',r.length/3,'err',err.toFixed(4));out.push(...r);});
+const zona=(t)=>{if(G[t]===4)return 4;if(G[t]===1)return 0;const y=(P[I[t*3]][1]+P[I[t*3+1]][1]+P[I[t*3+2]][1])/3,z=Math.abs(P[I[t*3]][2]);if(G[t]===2)return 1;if(z>.13&&y<.06||y<-.40||y>.33&&y<.40&&kind[w[I[t*3]]]===0)return 2;const xm=Math.min(P[I[t*3]][0],P[I[t*3+1]][0],P[I[t*3+2]][0]),hay=[0,1,2].some(q=>kind[w[I[t*3+q]]]);if(hay&&xm>-.03&&z<.078&&y>.235&&y<.35)return 6;return [0,1,2].filter(q=>kind[w[I[t*3+q]]]).length>1?5:3;}; // el pelo aparte: su orilla sobre la piel queda intacta (y junto al cuello, 6, casi sin aligerar)
+const Z=[[],[],[],[],[],[],[]];for(let t=0;t<I.length/3;t++)Z[zona(t)].push(I[t*3],I[t*3+1],I[t*3+2]);
+const F=[.75,.45,.34];const peso=[0,0,0,.6,0,.4];const F6=.42;let left=TRI-Z[6].length/3*F6-Z[4].length/3-Z.slice(0,3).reduce((s,z,k)=>s+z.length/3*F[k],0);const out=[];
+Z.forEach((z,k)=>{if(k===4){out.push(...z);return;}const target=Math.floor((k===6?z.length/3*F6:k<3?z.length/3*F[k]:left*peso[k]))*3;const [r,err]=MS.simplifyWithAttributes(new Uint32Array(z),pf,3,at,5,[.35,.35,.35,.4,.4],null,target,.05,['LockBorder']);console.log('zona',k,z.length/3,'→',r.length/3,'err',err.toFixed(4));out.push(...r);});
 // --- compacta y ordena
 let idx=new Uint32Array(out);const [remap,cnt]=ME.reorderMesh(idx,true,true);
 const H=1.86,Y0=-.5; // alto de pie con tacos, en unidades del esqueleto del juego

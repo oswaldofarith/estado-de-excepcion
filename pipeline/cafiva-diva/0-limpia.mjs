@@ -21,4 +21,8 @@ const azul=new Uint8Array(S*S);for(let i=0;i<S*S;i++)azul[i]=pos[i*3]<8&&pos[i*3
 const R=9,suma=new Float64Array((S+1)*(S+1)*4);for(let y=0;y<S;y++){const f=[0,0,0,0];for(let x=0;x<S;x++){const i=y*S+x;if(azul[i]){for(let q=0;q<3;q++)f[q]+=d[i*3+q];f[3]++;}const o=((y+1)*(S+1)+x+1)*4;for(let q=0;q<4;q++)suma[o+q]=suma[o-(S+1)*4+q]+f[q];}}
 const e=Buffer.from(d);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;if(!azul[i])continue;const a=Math.max(0,x-R),b=Math.min(S,x+R+1),c=Math.max(0,y-R),g=Math.min(S,y+R+1),s=q=>suma[(g*(S+1)+b)*4+q]-suma[(c*(S+1)+b)*4+q]-suma[(g*(S+1)+a)*4+q]+suma[(c*(S+1)+a)*4+q],n=s(3),kb=Math.min(1,n/((2*R+1)**2*.45)); // junto a una costura o al borde hay menos vecinos: menos contraste, el mismo tono
  for(let q=0;q<3;q++){const mu=s(q)/n,v=d[i*3+q]-mu;e[i*3+q]=Math.max(0,Math.min(255,mu*[.86,1.0,1.10][q]+v*(v>0?1+1.5*kb:1.1)));}}
+// en la barriga y la cintura todo es tela: lo que quedó de otro color (una marquita) toma el de alrededor
+let marca=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,X=pos[i*3],Y=pos[i*3+1],Z=pos[i*3+2];if(X>8||X<.02||Y<-.05||Y>.18||Math.abs(Z)>.06||d[i*3+2]-d[i*3]>52)continue;
+ let n=0;const c=[0,0,0];for(let b=-12;b<=12;b+=2)for(let a=-12;a<=12;a+=2){const j=(y+b)*S+x+a;if(x+a<0||x+a>=S||y+b<0||y+b>=S||!azul[j]||d[j*3+2]-d[j*3]<60)continue;n++;for(let q=0;q<3;q++)c[q]+=e[j*3+q];}if(n<8)continue;for(let q=0;q<3;q++)e[i*3+q]=c[q]/n;marca++;}
+console.log('marcas en la tela:',marca);
 fs.writeFileSync('col.ppm',Buffer.concat([Buffer.from(`P6\n${S} ${S}\n255\n`),e]));
