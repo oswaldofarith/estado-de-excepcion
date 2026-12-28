@@ -39,7 +39,7 @@ export const PEATONES3D = {
   'senora-cartera': { name: 'Señora de la cartera', sub: 'Con la mano en la correa, por toda la ciudad.', kind: 'old', max: [2, 1], paso: 1.0 },
   'trabajador-cnel': { name: 'Trabajador de CNEL', sub: 'Junto al edificio de CNEL en La Garzota y a la Planta Sur.', kind: 'man', max: [3, 2], paso: 1.25, est: { gesto: { gorra: 1, nariz: [0.2, 0.09] } } },
   'joven-terno': { name: 'Joven de terno', sub: 'En el centro, donde la gente va de traje.', kind: 'man', max: [2, 1], paso: 1.35 },
-  'nengoso': { name: 'Ñengoso', sub: 'Con gorra y riñonera, sobre todo en los barrios.', kind: 'man', max: [3, 2], paso: 1.2, est: { gesto: { gorra: 1 } } },
+  'nengoso': { name: 'Ñengoso', sub: 'Con gorra y riñonera, sobre todo en los barrios.', kind: 'man', max: [1, 1], paso: 1.2, est: { gesto: { gorra: 1 } } },
 };
 // el color de la mano de cada uno, tomado de su textura: con ese se pinta la mano con dedos de los gestos (manos.js)
 const PIEL = { 'hincha-barcelona': '#a9735a', 'hincha-emelec': '#a3735f', 'senora-vestido': '#97644a', 'hombre-afroecuatoriano': '#7b5242', 'hombre-mayor-guayabera': '#9b6853', 'mujer-curvilinea': '#b0765e', 'nino-7-anos': '#b67f65', 'calvo-guayabera': '#b17b6c', 'mujer-trenzas': '#81503f', 'indigena-anaco': '#9e6f5f', 'vendedora-jugos': '#b78776', 'mujer-atletica': '#b88879', 'senora-cartera': '#d8937d', 'trabajador-cnel': '#9e7267', 'joven-terno': '#b5857d', 'nengoso': '#9c6c5d' };
@@ -547,7 +547,7 @@ function lookDe(L, id, m) {
 export function elige(L, rnd = Math.random) {
   if (L.kind === 'kid' || L.oficio === 'jugos') return null;
   const largo = !(L.hem > 0.2 && L.hem < 1.2), gorra = L.hat === 'cap', equipo = L.pat === PAT.BARCELONA || L.pat === PAT.EMELEC || L.pat === PAT.ECUADOR;
-  if (L.kind === 'teen') return !L.fem && gorra && largo && !equipo && rnd() < 0.25 ? 'nengoso' : null;
+  if (L.kind === 'teen') return !L.fem && gorra && largo && !equipo && rnd() < 0.08 ? 'nengoso' : null;
   if (L.indig) return L.fem && L.longSkirt && rnd() < 0.5 ? 'indigena-anaco' : null;
   if (L.kind === 'man') {
     if (L.oficio === 'cnel') return rnd() < 0.5 ? 'trabajador-cnel' : null;
@@ -555,7 +555,7 @@ export function elige(L, rnd = Math.random) {
     if (L.pat === PAT.EMELEC) return 'hincha-emelec';
     if (L.pat === PAT.TRAJE) return rnd() < 0.5 ? 'joven-terno' : null;
     if (L.pat === PAT.GUAYABERA || (L.hairStyle === 'none' && !L.hat)) return rnd() < 0.4 ? 'calvo-guayabera' : null;
-    if (gorra && largo && !equipo && rnd() < 0.35) return 'nengoso';
+    if (gorra && largo && !equipo && rnd() < 0.1) return 'nengoso';
     return L.pat !== PAT.ECUADOR && rnd() < 0.3 ? 'hombre-afroecuatoriano' : null;
   }
   if (!L.fem) return L.pat === PAT.GUAYABERA || rnd() < 0.3 ? (L.pat === PAT.GUAYABERA && L.hairStyle === 'none' && !L.hat && rnd() < 0.5 ? 'calvo-guayabera' : 'hombre-mayor-guayabera') : null;
