@@ -165,8 +165,8 @@ const traffic = new Traffic(new THREE.Scene(), world, { cars: 4, peds: 4, park: 
 const player = { pos: { x: 0, z: 0 }, vehicle: null };
 const visto = new Set();
 let para = 0, rigidos = 0, malLado = 0, sinPuerta = 0, peorLat = 0, dobla = 0, abierto = 0;
-for (let k = 0; k < paseo.length * 1500; k++) {
-  const s = S[paseo[Math.floor(k / 1500)]];
+for (let k = 0; k < paseo.length * 2200; k++) {
+  const s = S[paseo[Math.floor(k / 2200)]];
   player.pos.x = s.x + 25; player.pos.z = s.z + 25;
   traffic.update(1 / 30, player);
   for (const b of traffic.life.buses) {

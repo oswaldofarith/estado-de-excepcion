@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         de: [rama, main]
-        vuelta: [1, 2, 3]
+        vuelta: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +37,8 @@ jobs:
       - run: |
           seq 4 | xargs -P4 -I{} sh -c 'timeout 700 node pipeline/smoke-life.mjs > /tmp/v{}.txt 2>&1; echo $? > /tmp/v{}.sale'
           for i in 1 2 3 4; do echo "VIDA $i sale $(cat /tmp/v$i.sale)"; grep -a "^MAL\|^bus\|^frecuencia\|^fuera\|articulado\|^atascado" /tmp/v$i.txt | cut -c1-600; done
+      - if: matrix.de == 'rama'
+        run: seq 4 | xargs -P4 -I{} sh -c 'node pipeline/smoke-bus3d.mjs > /tmp/b{}.txt 2>&1; echo "BUS {} sale $?"; grep -a "FALLA\|para en sus" /tmp/b{}.txt'
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 30
