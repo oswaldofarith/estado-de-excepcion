@@ -51,7 +51,7 @@ for eye,(cx,cy),pest in OJ:
     mk=Image.new('L',(h.shape[1],h.shape[0]),0); ImageDraw.Draw(mk).polygon([tuple(q) for q in P(spline(eye,cierra=True))],fill=255); K=blur(np.asarray(mk)/255.,2.4)
     r=5.8; d=np.hypot(xx-cx,yy-cy)/r; ang=np.arctan2(yy-cy,xx-cx); fib=.5+.5*np.sin(ang*21+2.5*np.sin(ang*5))
     e=np.ones(h.shape,np.float32)*np.array([232,226,222.]); e*=(1-.16*np.clip(np.abs(xx-cx)/14.5,0,1)**2)[...,None]
-    i_=mix(np.array([98,66,48.])[None,None],np.array([68,43,32.])[None,None],np.clip((d-.35)/.5,0,1))*(.9+.2*fib)[...,None]*(1+.35*np.clip((yy-cy)/r,-.6,1))[...,None]
+    i_=mix(np.array([84,66,52.])[None,None],np.array([52,40,33.])[None,None],np.clip((d-.35)/.5,0,1))*(.9+.2*fib)[...,None]*(1+.35*np.clip((yy-cy)/r,-.6,1))[...,None]
     i_=mix(i_,np.array([40,24,18.])[None,None],np.clip((d-.82)/.16,0,1)); i_=mix(i_,np.array([13,9,8.])[None,None],np.clip((.42-d)/.08,0,1))
     e=mix(e,i_,np.clip((1.02-d)/.06,0,1)); e*=(1-.42*np.clip((474.2-yy)/3.2,0,1))[...,None]
     e=mix(e,np.array([255,252,246.])[None,None],.9*np.clip((1.45-np.hypot(xx-cx+1.8,yy-cy+1.7))/.45,0,1))
@@ -112,14 +112,16 @@ rizo|=hay&(l>=60)&(y>=.478)
 rizo|=hay&(l>=60)&(y>.440)&(aa>=1.35)
 # en la nuca, las puntas del pelo que quedaron claras
 nuca=hay&(x<-.030)&(y>.352)&(y<.40)&(l>=78)&(nr[...,1]<.55)&(blur(pelo.astype(np.float32),7)>.38)
-rz=np.clip(blur((rizo|nuca).astype(np.float32),1.6)*1.7-.25,0,1); PELO=np.array([56,46,41.])
-T=mix(T,PELO[None,None]*(.72+.40*np.clip(l/170,0,1.2))[...,None],rz)
+rz=np.maximum((rizo|nuca).astype(np.float32),np.clip(blur((rizo|nuca).astype(np.float32),1.6)*1.7-.25,0,1)); PELO=np.array([56,46,41.])
+T=mix(T,PELO[None,None]*(.80+.22*np.clip(l/170,0,1.2))[...,None],rz)
 Image.fromarray((np.where((rizo|nuca)[...,None],np.array([255,0,0]),T)).clip(0,255).astype('uint8')).save('dbg-rizos.ppm')
 l=T@L; rojo=T[...,0]-T[...,2]
 # piel
 ep=blur((hay&(l>85)&(rojo>28)).astype(np.float32),2.0); pm_=suave(ep,.35,.75); T=mix(T,T*PIEL,pm_)
 # barba corta en los costados y bajo el mentón, seguida de la carta
 en=hay&(y>.325)&(y<.41)&(x>-.006); Tb=conbarba(T,x,y,z); T=mix(T,Tb,en*pm_)
+# un solo tono de pelo: sin vetas color piel en los rizos
+l=T@L; mp=np.clip(blur((hay&(y>.355)&((l<84)|rizo|nuca)).astype(np.float32),1.2)*2-.9,0,1); T=mix(T,PELO[None,None]*np.clip(l/(PELO@L),.62,1.22)[...,None],mp*.85)
 # pelo un poco más oscuro, como en la hoja
 pe=hay&(y>.355)&(l<82); T=mix(T,T*np.array([.88,.86,.85]),blur(pe.astype(np.float32),2))
 # relieve: hebras del pelo, costuras, botones y pliegues, del mapa de normales
@@ -130,7 +132,7 @@ for e in (0,1):
     if e: sal[:,1:]+=d; sal[:,:-1]+=d
     else: sal[1:]+=d; sal[:-1]+=d
 f*=1-np.clip(blur(sal,2.2)*5,0,1)
-T=T*(1+f*np.where(l<75,.24,.045))[...,None]
+T=T*(1+f*np.where(l<75,.17,.045))[...,None]
 T=rellena(T,hay)
 Image.fromarray(np.clip(T,0,255).astype('uint8')).save('cuerpo.png'); Image.fromarray(np.clip(out,0,255).astype('uint8')).save('cara.png')
 for f in ('cuerpo','cara'): Image.open(f+'.png').save(f+'.ppm')
