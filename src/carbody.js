@@ -362,7 +362,7 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   // rodadura: los guardafangos oscuros donde entra la rueda
   const arch = g.clad || big ? PLASTIC : '#1a1a1c';
   for (const x of [fxw, rxw]) both((s) => {
-    sideFlat(b, FLAT.disk12, x, r + 0.02, s * (hwAt(x) + 0.004), r * 2.32, r * 2.32, s, arch);
+    sideFlat(b, FLAT.disk12, x, r + 0.05, s * (hwAt(x) + 0.004), r * 2.24, r * 2.24, s, arch);
     if (g.flares && !far) bx(b, x, r * 1.95 + 0.04, s * (hwAt(x) + 0.01), r * 2.5, 0.08, 0.07, PLASTIC);
   });
   // espejos

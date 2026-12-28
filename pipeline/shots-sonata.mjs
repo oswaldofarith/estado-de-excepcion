@@ -249,7 +249,7 @@ for (const size of ['pc', 'tel']) {
       // andando como los del tráfico, 12 m por la misma calle
       const c = Math.cos(v.heading), s = Math.sin(v.heading);
       v.driver = 'ai'; o.peorAndando = 0;
-      for (let i = 0; i < 120; i++) { v.pos.x -= c * 0.1; v.pos.z -= s * 0.1; v.sync(); if (i % 10 === 9) o.peorAndando = Math.max(o.peorAndando, H.hunde(v).peor); }
+      for (let i = 0; i < 120; i++) { v.pos.x -= c * 0.1; v.pos.z -= s * 0.1; v.sync(); if (i % 10 === 9) { const h = H.hunde(v); if (h.peor > o.peorAndando) { o.peorAndando = h.peor; o.donde = [i, ...h.esquinas, +v.apoyo.y.toFixed(3)]; } } }
       for (let i = 0; i < 120; i++) { v.pos.x += c * 0.1; v.pos.z += s * 0.1; v.sync(); }
       v.driver = null; v.sync();
       // los livianos de lejos
@@ -260,9 +260,9 @@ for (const size of ['pc', 'tel']) {
     save(`llantas-${size}-${n}.jpg`, r.foto); save(`llantas-${size}-${n}-antes.jpg`, r.fotoAntes); save(`llantas-${size}-${n}-lejos.jpg`, r.fotoLejos);
     delete r.foto; delete r.fotoAntes; delete r.fotoLejos;
     check(`${size}: ${n} estacionado pisa la calle`, r.det && r.quieto.nivel === 0 && r.quieto.peor < 0.025, JSON.stringify(r.quieto));
-    check(`${size}: ${n} andando en el tráfico pisa la calle`, r.peorAndando < 0.045, String(r.peorAndando));
+    check(`${size}: ${n} andando en el tráfico pisa la calle`, r.peorAndando < 0.045, JSON.stringify([r.peorAndando, r.donde]));
     check(`${size}: ${n} de lejos pisa la calle`, r.media.peor < 0.05 && r.lejos.peor < 0.05, JSON.stringify([r.media, r.lejos]));
-    check(`${size}: ${n}, la sombra a ras de la calle`, r.quieto.sombra > 0.02 && r.quieto.sombra < 0.08, String(r.quieto.sombra));
+    check(`${size}: ${n}, la sombra a ras de la calle`, r.quieto.sombra > 0.01 && r.quieto.sombra < 0.08, String(r.quieto.sombra));
   }
   // los que ya andan y están parqueados por ahí, de cualquier tipo
   const todos = await page.evaluate(async () => {

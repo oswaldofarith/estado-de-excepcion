@@ -342,7 +342,7 @@ export class Parked {
       if (pool) {
         _m.compose(_p.set(s.x, y, s.z), _q, _s.set(1, 1, 1));
         pool.push(_m);
-        _m.compose(_p.set(sx, y + Math.max(0.05, 0.16 - (s.sube || 0)), sz), _q, _s.set(PL * 1.04, 1, t.W * 1.08));
+        _m.compose(_p.set(sx, y + Math.max(0.03, 0.16 - (s.sube || 0)), sz), _q, _s.set(PL * 1.04, 1, t.W * 1.08));
         this.shadows.push(_m);
         mid++; st.mid++;
       } else {
