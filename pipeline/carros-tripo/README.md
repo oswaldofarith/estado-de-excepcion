@@ -1,4 +1,4 @@
-# Carros con textura: Deepal S05, Chevrolet Tahoe y Haval H6
+# Carros con textura: Deepal S05, Chevrolet Tahoe, Haval H6, Great Wall Ora 5 y Hyundai Sonata
 
 De los dos GLB generados con Tripo (una sola malla de unos 48 mil triángulos y casi 6 MB cada uno) a lo que usa el juego
 en `public/carros3d/`: `<id>.json` (malla), `<id>.webp` (color) y `<id>-m.webp` (máscara: rojo = pintura, verde = brillo).
@@ -32,3 +32,18 @@ por eso lleva un paso más, que hace un dibujo nuevo sobre la malla ya liviana (
 - La parrilla son miles de huequitos de verdad: se cambia por una lámina curva con ese mismo dibujo (`1-partes.py`).
 - `h6-logos.png`: la placa del frente y las letras de atrás, que en el original salían borrosas.
 - Prueba: `pipeline/shots-haval.mjs` y `.github/workflows/haval-check.yml`.
+
+## Hyundai Sonata híbrido
+
+Su original (Tripo H3.1, 373 mil triángulos, 27 MB) sigue el mismo camino del H6, con `sonata` en vez de `h6`:
+
+    python3 -I 1-partes.py hyundai-sonata-original.glb sonata out 1536
+    mkdir liv; SOLO=liv node 2-malla.mjs sonata out ../../public/carros3d/m_hyundai_sonata.json
+    python3 -I 3-atlas.py out liv atl 1536
+    LISTO=1 node 2-malla.mjs sonata atl ../../public/carros3d/m_hyundai_sonata.json
+    cp atl/sonata.webp ../../public/carros3d/m_hyundai_sonata.webp; cp atl/sonata-m.webp ../../public/carros3d/m_hyundai_sonata-m.webp
+
+- `sonata-parrilla.png`: la parrilla de la vista de frente de su hoja; en el modelo las barras salieron rotas.
+- `sonata-logos.png`: «SONATA», «plug-in hybrid» y «blue drive», que salieron deformes. `3-atlas.py` los escribe de nuevo.
+- El techo corredizo de la vista de arriba se pinta en `1-partes.py`.
+- Prueba: `pipeline/shots-sonata.mjs` y `.github/workflows/sonata-check.yml`.
