@@ -68,6 +68,10 @@ for (let k = 0; k < 30 * 400; k++) {
   }
 }
 const l = [...m.values()].filter((q) => q.n > 60), suma = (k) => l.reduce((s, q) => s + q[k], 0);
+{ const v = traffic.vehicles.find((q) => q.t.garbage) || traffic.spawn?.('basura');
+  if (v) { const mide = () => +(v.mesh.position.y - v.y).toFixed(3), y = []; v.sync(); y.push(mide()); v.t.onSync(v); y.push(mide());
+    v.fis = {}; v.mesh.position.y = v.y + 0.18; v.t.onSync(v); y.push(mide()); v.fis = null; v.lift = 3; v.mesh.position.y = v.y; v.t.onSync(v); y.push(mide()); v.lift = 0; v.sync();
+    check('las llantas asientan en la calle dibujada, una sola vez', y.join() === '0.1,0.1,0.18,0', y.join()); } else check('hay un recolector para medir su altura', false); }
 check('sale por el barrio, dos a la vez como mucho', l.length > 0 && mas <= 2, `${l.length} recolectores`);
 check('va despacio', Math.max(...l.map((q) => q.vmax)) < 10 && suma('d') > 100, `máxima ${Math.max(...l.map((q) => q.vmax)).toFixed(1)} m/s, ${Math.round(suma('d'))} m recorridos`);
 check('se detiene a recoger y sigue', suma('paradas') > 0 && suma('sigue') > 0, `${suma('paradas')} paradas, ${suma('sigue')} veces siguió`);

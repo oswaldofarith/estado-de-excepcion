@@ -154,7 +154,7 @@ export function makeGarbageMesh() {
   beam.renderOrder = 2;
   body.add(beam);
   const sh = new THREE.Mesh(p.shadow, p.shadowMat);
-  sh.position.y = 0.16;
+  sh.position.y = 0.06; // el camión ya va sobre la calzada dibujada (recolector.js)
   g.add(body, sh);
   g.userData.body = body;
   g.userData.beam = beam;
