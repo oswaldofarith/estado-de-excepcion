@@ -76,11 +76,12 @@ for x,y in cad: x*=S;y*=S; dn.ellipse([x-17,y-17,x+17,y+17],fill=(150,100,40))
 for x,y in cad: x*=S;y*=S; dn.ellipse([x-13,y-15,x+13,y+11],fill=(222,172,86)); dn.ellipse([x-6,y-11,x+4,y-1],fill=(255,232,168))
 cuello=n.resize((R,R),Image.LANCZOS); cuello.save('cuello.png')
 # ---- todo junto
-# el juego sube la saturación: pelo y pantalón van más apagados para que se vean como en la hoja, y la blusa un poco más viva
+# el juego sube el contraste y la saturación: pelo y pantalón van más claros y apagados para que se vean como en la hoja, y la blusa un poco más viva
 T=np.array(Image.open('col2.ppm').resize((1024,1024),Image.LANCZOS)).astype(np.float32); lu=T.mean(2,keepdims=True)
 sat=(T.max(2)-T.min(2)); blusa=np.clip((T[...,2]-T[...,0]-38)/14,0,1); osc=np.clip((112-lu[...,0])/18,0,1)*(1-blusa)
 rosa=np.clip((T[...,0]-T[...,1]-38)/12,0,1); osc=gaussian_filter(osc*(1-rosa),.8)
-T=mix(T,lu+(T-lu)*.5,osc*.95); T=mix(T,T*np.array([1.05,1.14,1.12]),gaussian_filter(blusa,.8))
+pelo=np.clip((T[...,0]-T[...,2]-3)/6,0,1)
+T=mix(T,(lu+(T-lu)*.72)*1.24+3,osc*pelo); T=mix(T,(lu+(T-lu)*.6)*1.16+2,osc*(1-pelo)); T=mix(T,T*np.array([1.05,1.14,1.12]),gaussian_filter(blusa,.8))
 A=Image.new('RGB',(1024,1536)); A.paste(Image.fromarray(np.clip(T,0,255).astype('uint8')),(0,0))
 A.paste(cara.resize((512,512),Image.LANCZOS),(0,1024)); A.paste(cuello.resize((512,512),Image.LANCZOS),(512,1024))
 d=ImageDraw.Draw(A)
