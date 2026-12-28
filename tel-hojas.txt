@@ -1,0 +1,6 @@
+ok    tel-hojas: llega el modelo entero, con seis ruedas y su textura {"ok":true,"tris":16048,"ruedas":6,"tex":1024,"t":[8.3582,2.66,3.1293]}
+ok    tel-hojas: se dobla (derecha) 0.6
+ok    tel-hojas: se dobla (izquierda) -0.6
+ok    tel-hojas: a 85 m usa el liviano {"ok":true,"tris":1023}
+ok    tel-hojas: y de cerca vuelve el entero 
+ok    tel-hojas: sin errores en la consola 
