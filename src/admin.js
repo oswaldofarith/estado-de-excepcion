@@ -33,6 +33,7 @@ import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
+import { cargaAmigo } from './amigo.js';
 import { FightLayer } from './fightanim.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -142,7 +143,8 @@ export class Admin {
     }
     items.push({ tab: 'ped', id: 'hero', group: 'Personajes', name: 'Protagonista', sub: 'Con esqueleto y animaciones: camina, trota y corre.', hero: true, lock: 'Siempre activo: es tu personaje' });
     for (const [id, c] of Object.entries(CAFIVAS3D)) items.push({ tab: 'ped', id, group: 'Personajes', name: c.name, sub: 'Modelo 3D según su hoja de personaje: espera, camina y saluda.', cafiva: c, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
-    items.push({ tab: 'ped', id: 'pelado', group: 'Personajes', name: 'Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: true, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
+    items.push({ tab: 'ped', id: 'pelado', group: 'Personajes', name: 'Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaPelado, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
+    items.push({ tab: 'ped', id: 'amigo-pelado', group: 'Personajes', name: 'Amigo de Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaAmigo, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: true, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
     items.push({ tab: 'ped', id: 'officer', group: 'Personajes', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
     items.push({ tab: 'ped', id: 'hail', group: 'Personajes', name: 'Persona que pide un taxi', sub: 'Los clientes de los trabajos y las misiones, con el brazo en alto.', hail: true, lock: 'Siempre activo: lo usan los trabajos y las misiones' });
@@ -887,7 +889,7 @@ export class Admin {
       const p = { phase: 0 }, lay = (h.fx = new FightLayer()), GOLPES = ['punchR', 'punchL', 'kickLow', 'hitHigh', 'guard', 'fall', 'getUp'];
       let t = 0, k = -1;
       this.anim = (dt) => {
-        if (!h.m3) { const d = cargaPelado(); if (d) h.m3 = cuerpoPelado(d, caja); }
+        if (!h.m3) { const d = it.pelado(); if (d) h.m3 = cuerpoPelado(d, caja); }
         t = (t + dt) % 22;
         if (V.walk) stepWalk(p, 1.4, dt); else { p.swing = 0; p.bob = 0; }
         const n = V.walk || t < 8 ? -1 : Math.min(GOLPES.length, Math.floor((t - 8) / 1.8)); // 0: se pone en guardia

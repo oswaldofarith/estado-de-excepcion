@@ -1,5 +1,5 @@
 // Pelado Sambo en 3D dentro del juego, en un Chromium sin pantalla (computadora y teléfono): conversa afuera de SA, pelea
-// contigo de frente y con los puños cerrados, cae, se queda al borde cuando le ganas a su amigo (que sigue igual), vuelve al
+// contigo de frente y con los puños cerrados, cae, se queda al borde cuando le ganas a su amigo (que tiene el suyo: shots-amigo.mjs), vuelve al
 // repetir la misión desde el historial, y sale en el visor del panel. La misión entera la prueba shots-cafivas.mjs.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-pelado.mjs capturas [pc|tel]
 import { chromium } from 'playwright';
@@ -109,8 +109,8 @@ for (const size of ['pc', 'tel']) {
   check(size, 'su figura de antes no se ve debajo, y está parado en el piso', !!q && q.figura < 1e-4 && q.visible && Math.abs(q.piso) < 0.02 && q.puno < 0.02, JSON.stringify(q));
   const vai = await page.evaluate(async () => { let m = 0; const t0 = performance.now(); while (performance.now() - t0 < 9000) { await new Promise((r) => requestAnimationFrame(r)); m = Math.max(m, Math.abs(window.__datos().caraCuerpo)); } return m; });
   check(size, 'conversando mira al frente, sin voltear la cabeza', vai < 20, vai + '°');
-  const otros = await page.evaluate(() => { const C = window.__gye.missions.caf; return ['amigo', 'amigo2'].map((k) => { const o = C.g.get(k); return !!(o && o.h && !o.h.m3); }); });
-  check(size, 'sus dos amigos siguen como estaban', otros.every(Boolean), JSON.stringify(otros));
+  const otros = await page.evaluate(() => { const C = window.__gye.missions.caf; return ['amigo', 'amigo2'].map((k) => { const o = C.g.get(k); return !!(o && o.h && o.h.m3); }); });
+  check(size, 'su amigo también con su modelo, y el otro amigo como estaba', otros[0] && !otros[1], JSON.stringify(otros));
   check(size, 'hay uno solo', await page.evaluate(() => window.__cuerpos()) === 1);
   await retrato('conversa', 0.45, 4.8, 1.35, 0.95, 27, 720, 960);
   await retrato('con-sus-amigos', 0.9, 6, 1.7, 0.95, 40, 1200, 800, { tapa: false });
@@ -154,7 +154,7 @@ for (const size of ['pc', 'tel']) {
     q = await datos();
     check(size, R + 'queda tendido mientras peleas con el amigo', !!q && q.golpe === 'fall' && q.figura < 1e-4, JSON.stringify(q));
     if (!rep) { await retrato('tendido', Math.PI / 2, 4.4, 1.7, 0.25, 30, 1000, 700, { px: -0.8 }); await retrato('tendido-arriba', 0.9, 3.6, 3.0, 0.2, 32, 1000, 700, { px: -0.8 }); }
-    check(size, R + 'el amigo, con 8 y su figura de siempre', await waitFor(page, () => { const D = window.__gye.fight.duel, C = window.__gye.missions.caf; return D && D.max === 8 && D.p === C.men.amigo && !D.p.h.m3; }, 20000));
+    check(size, R + 'el amigo, con 8 y su modelo', await waitFor(page, () => { const D = window.__gye.fight.duel, C = window.__gye.missions.caf; return D && D.max === 8 && D.p === C.men.amigo && D.p.h.m3 && D.p.h.m3.g.userData.amigo; }, 20000));
     r = await page.evaluate(() => window.__gana(180000));
     check(size, R + 'le ganas al amigo con 8 golpes', r.ok && r.vidas.split(',').slice(-9).join() === '8,7,6,5,4,3,2,1,0', JSON.stringify(r));
     await salta();
