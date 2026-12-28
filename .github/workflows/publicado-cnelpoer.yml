@@ -10,6 +10,13 @@ permissions:
   contents: write
 
 jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: _dist }
+      - run: node pipeline/publicado.mjs https://oswaldofarith.github.io/estado-de-excepcion/ _dist
   publicado:
     runs-on: ubuntu-latest
     timeout-minutes: 30
