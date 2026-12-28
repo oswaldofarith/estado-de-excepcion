@@ -633,7 +633,7 @@ export class Crowd {
     axisQ(_T, 0, 1, 0, -heading); axisQ(_G, 0, 0, 1, fall * FALL);
     qmul(_T, 0, _G, 0, _P, 0);
     // con cuerpo propio (h.m3, un modelo 3D: pelado.js) la pose va a ese modelo y la figura de aquí no se dibuja
-    if (h.m3) h.m3.posa(Q, hx, hy, hz, pelea, _P, x, by, z, s);
+    if (h.m3) h.m3.posa(Q, hx, hy, hz, pelea, _P, x, by, z, s, bench ? 0 : fall * 0.3);
     const dib = h.m3 ? 0 : s;
     quatRows(_P, 0, BASE, 0, dib, dib, dib * (L.wide || 1));
     BASE[3] = x; BASE[7] = by; BASE[11] = z;

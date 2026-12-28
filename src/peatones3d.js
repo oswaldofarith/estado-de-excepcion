@@ -6,7 +6,7 @@
 // La mujer y el niño de 7 años andan siempre juntos y de la mano: son un solo peatón (p.nino), nadie los puede golpear ni atropellar.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { NB, esqueleto, cuerpoVacio, posar, matrices, tomados } from './peatonpose.js';
+import { NB, tobillo, esqueleto, cuerpoVacio, posar, matrices, tomados } from './peatonpose.js';
 import { gente, LOW } from './gente.js';
 import { adminPrefs } from './adminprefs.js';
 import { randomLook, kindWeights } from './crowd.js';
@@ -146,7 +146,8 @@ export class Peatones3D {
     this.grupo(id, m); this.gente.push(c);
     h.m3 = {
       cuerpo: c,
-      posa(Q, hx, hy, hz, pelea, q0, x, y, z, s) { posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s); c.listo = true; },
+      posa(Q, hx, hy, hz, pelea, q0, x, y, z, s, alza) { posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza); c.listo = true; },
+      tobillo: (M, f, i, hx, hz) => tobillo(m.d, M, f, hx, hz),
       quita() {
         yo.gente.splice(yo.gente.indexOf(c), 1); yo.libres.push(c.fila);
         if (c.nino) { const n = c.nino; c.nino = null; n.de = null; n.alQuitar(); } // el niño nunca se queda solo

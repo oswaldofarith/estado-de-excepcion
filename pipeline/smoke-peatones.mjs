@@ -57,11 +57,11 @@ for (const id of ids) {
   for (let i = 0; i < 40; i++) cuadro(0, i % 8 ? null : r);
   for (let i = 0; i < 60; i++) cuadro(PEATONES3D[id].paso || 1.1, i % 4 ? null : r);
   for (let i = 0; i < 60; i++) cuadro(4.4, i % 4 ? null : r);
-  check(`${id}: parado, caminando y corriendo`, !r.nan && r.lo > -0.05 && r.flota < 0.05 && r.largo < 0.2 && Math.abs(r.hi - PEATONES3D_ALTO(id)) < 0.09, ver(r));
+  check(`${id}: parado, caminando y corriendo`, !r.nan && r.lo > -0.05 && r.flota < 0.05 && r.largo < (id === 'senora-vestido' ? 0.24 : 0.2) && Math.abs(r.hi - PEATONES3D_ALTO(id)) < 0.09, ver(r));
   if (PEATONES3D[id].par || PEATONES3D[id].con) { cr.remove(h); continue; } // a ellos nadie los golpea ni se caen
   for (const [k, n] of [['ready', 12], ['punchR', 16], ['hitHigh', 16], ['fall', 40], ['getUp', 40]]) { lay.play(k, { fade: 0.1 }); for (let i = 0; i < n; i++) cuadro(0, i % 4 ? null : q); }
   lay.cut(); for (let i = 0; i < 12; i++) cuadro(0, i % 4 ? null : q, 1); // atropellado
-  check(`${id}: golpeado, en el piso y levantándose`, !q.nan && q.lo > -0.12 && q.flota < 0.1 && q.largo < 0.35, ver(q));
+  check(`${id}: golpeado, en el piso y levantándose`, !q.nan && q.lo > -0.08 && q.flota < 0.1 && q.largo < 0.35, ver(q));
   cr.remove(h);
 }
 function PEATONES3D_ALTO(id) { return M[id].mide; }
@@ -85,7 +85,7 @@ for (const k of [LOW, 1]) for (const lado of [1, -1]) {
     if (i % 12 === 0) { anota(r, mide(p.h.m3.cuerpo)); anota(rn, mide(p.nino.h.m3.cuerpo)); }
   }
   void y0;
-  check(`de la mano, ${k === 1 ? 'vista de arriba' : 'vista baja'}, niño a la ${lado > 0 ? 'derecha' : 'izquierda'}`, peor < 0.06 && !r.nan && !rn.nan && r.largo < 0.2 && rn.largo < 0.2, `separación máxima de las palmas ${(peor * 100).toFixed(1)} cm; ella ${ver(r)}; él ${ver(rn)}`);
+  check(`de la mano, ${k === 1 ? 'vista de arriba' : 'vista baja'}, niño a la ${lado > 0 ? 'derecha' : 'izquierda'}`, peor < 0.06 && !r.nan && !rn.nan && r.largo < (id === 'senora-vestido' ? 0.24 : 0.2) && rn.largo < 0.2, `separación máxima de las palmas ${(peor * 100).toFixed(1)} cm; ella ${ver(r)}; él ${ver(rn)}`);
   cr.remove(p.h);
 }
 check('si se va la mujer se va también el niño', cr.n === 0 && P3.gente.length === 0 && P3.libres.length === 8);

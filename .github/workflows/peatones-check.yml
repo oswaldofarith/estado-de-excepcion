@@ -36,6 +36,17 @@ jobs:
             timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { (cd "$GITHUB_WORKSPACE" && timeout 300 node pipeline/$f > /tmp/$f.2.txt 2>&1) && echo "A VECES FALLA (a la segunda pasó) $f" || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
+  peatones: # solo la suya, para saber pronto
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node pipeline/smoke-peatones.mjs
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 50
@@ -50,9 +61,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Pruebas rápidas (Node)
-        run: |
-          for f in peatones pelea; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { cat /tmp/$f.txt; exit 1; }; tail -1 /tmp/$f.txt; done
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium

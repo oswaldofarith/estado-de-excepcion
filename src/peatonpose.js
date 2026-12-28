@@ -69,7 +69,8 @@ export const cuerpoVacio = () => ({ R: new Float64Array(NB * 4), T: new Float64A
 
 const MIRA = 0.3; // rad: lo más que voltea la cabeza sin pelear
 // E: cuerpoVacio() · d: esqueleto() · Q, hx, hy, hz, pelea, q0, x, y, z, s: lo que entrega crowd.js a h.m3
-export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s) {
+// alza: lo que y ya trae de más por estar tendida (q0 la acuesta): aquí se cambia por lo que necesita este cuerpo
+export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0) {
   const { R, T } = E, O = d.off;
   for (let k = 0; k < NB * 4; k++) q[k] = Q[k];
   for (let j = 0; j < NB; j++) nrm(q, j * 4);
@@ -120,12 +121,25 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s) {
   for (let j = 0; j < NB; j++) { T[j * 3] += cx; T[j * 3 + 1] -= bajo; T[j * 3 + 2] += cz; }
   for (let k = 0; k < 4; k++) E.q0[k] = q0[k];
   E.p[0] = x; E.p[1] = y; E.p[2] = z; E.s = s;
+  if (alza > 0) { // atropellada: lo más bajo de su cuerpo toca el piso
+    let min = Infinity; const ve = (j, a, b, c) => { rot(R, j * 4, a, b, c, _v, 0); rot(q0, 0, T[j * 3] + _v[0], T[j * 3 + 1] + _v[1], T[j * 3 + 2] + _v[2], _w, 0); if (_w[1] < min) min = _w[1]; };
+    for (const c of d.cuerpo) ve(c[0], c[1], c[2], c[3]);
+    for (const lado of LADOS) { ve(lado.f, d.palma[0], d.palma[1], d.palma[2] * lado.s); for (const v of d.suela) ve(lado.pie, v[0], v[1], v[2] * lado.s); }
+    E.p[1] = y - alza - (min - 0.02) * s;
+  }
 }
 const LADOS = [{ s: -1, a: B.armL, f: B.foreL, pie: B.footL }, { s: 1, a: B.armR, f: B.foreR, pie: B.footR }];
 // gira el brazo entero (hombro a y antebrazo f) por g, en el espacio del cuerpo
 function gira({ R, T }, a, f, g, O) {
   mul(g, 0, R, a * 4, R, a * 4); mul(g, 0, R, f * 4, R, f * 4); rot(R, a * 4, O[f * 3], O[f * 3 + 1], O[f * 3 + 2], _v, 0);
   for (let k = 0; k < 3; k++) T[f * 3 + k] = T[a * 3 + k] + _v[k];
+}
+
+// dónde le queda el tobillo f (i: 0 izquierdo, 1 derecho) con sus propios largos; M: los huesos de la multitud (crowd.js)
+export function tobillo(d, M, f, hx, hz) {
+  const o = [hx * d.pierna + d.off[0], 0, hz * d.pierna];
+  for (const [m, j] of [[0, f - 2], [f - 2, f - 1], [f - 1, f]]) for (let a = 0; a < 3; a++) o[a] += M[m * 12 + a * 4] * d.off[j * 3] + M[m * 12 + a * 4 + 1] * d.off[j * 3 + 1] + M[m * 12 + a * 4 + 2] * d.off[j * 3 + 2];
+  return o;
 }
 
 // las 14 matrices de la persona (3 filas de 4 números cada una) en out, desde o
