@@ -11,6 +11,7 @@ jobs:
         with: { ref: dist, path: _dist }
       - run: node pipeline/publicado.mjs "$SITIO" _dist
   jugar:
+    if: ${{ !contains(github.event.head_commit.message, 'solo archivos') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy: { fail-fast: false, matrix: { t: [pc, tel] } }
