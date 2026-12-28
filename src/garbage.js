@@ -1,13 +1,12 @@
-// Recolectores de basura al estilo de Urvaseo (diseño propio, sin su logo): camión compactador blanco
-// con franjas verdes y celestes, cabina baja adelante, la caja compactadora y la tolva atrás, con dos
-// recolectores de chaleco naranja parados en el estribo. Recorren las calles de barrio despacio y cada
-// tanto se detienen unos segundos a recoger, con la baliza ámbar encendida (traffic.js).
+// El recolector de basura. Recorre las calles de barrio despacio y cada tanto se detiene unos segundos a recoger, con la
+// baliza ámbar encendida (traffic.js). El camión que se ve es el modelo 3D de recolector.js; el de aquí, armado con cajas,
+// aparece solo mientras ese se baja: compactador blanco con franjas verdes y celestes y dos recolectores en el estribo.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES, matActor } from './actors.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 
-const L = 9.0, W = 2.5, H = 3.6, X = L / 2;
+const L = 9.4, W = 2.6, H = 3.6, X = L / 2;
 const WHITE = '#f2f3ef', GREEN = '#1f8a4c', CELESTE = '#46aee3', DARK = '#26292c', GLASS = '#1d2a35', STEEL = '#8d9398';
 
 const wheel = (b, x, z) => {
@@ -144,6 +143,7 @@ export function makeGarbageMesh() {
     const sign = new THREE.Mesh(p.sign, p.signMat);
     sign.position.set(bc, 2.35, s * (W / 2 + 0.03));
     if (s < 0) sign.rotation.y = Math.PI;
+    sign.userData.letrero = true;
     body.add(sign);
   }
   const beacon = new THREE.Mesh(p.beacon, p.beaconMat);
@@ -154,7 +154,7 @@ export function makeGarbageMesh() {
   beam.renderOrder = 2;
   body.add(beam);
   const sh = new THREE.Mesh(p.shadow, p.shadowMat);
-  sh.position.y = 0.16;
+  sh.position.y = 0.06; // el camión ya va sobre la calzada dibujada (recolector.js)
   g.add(body, sh);
   g.userData.body = body;
   g.userData.beam = beam;
@@ -162,17 +162,11 @@ export function makeGarbageMesh() {
   return g;
 }
 
-// la baliza parpadea mientras recoge
-function syncGarbage(v) {
-  const b = v.mesh.userData.beacon;
-  if (b) b.visible = !!(v.ai && v.ai.pick > 0) && Math.floor(performance.now() / 280) % 2 === 0;
-}
-
 CAR_TYPES.basura = {
-  L, W, H, max: 20, acc: 4.2, grip: 7, turn: 1.15, mass: 5.5,
-  make: makeGarbageMesh, onSync: syncGarbage, circles: [-3.2, -1.1, 1.1, 3.2],
-  snd: { p: 0.62, rough: 0.8 }, big: true, garbage: true, tag: 'Urvaseo',
-  model: { id: 'm_recolector', name: 'Recolector de basura', sil: 'x', L, W, H, w: 0, o: { d: 1 }, ev: false, hybrid: false, diesel: true, v8: false },
+  L: 10, W, H: 3.4, max: 20, acc: 4.2, grip: 7, turn: 1.15, mass: 5.5,
+  make: makeGarbageMesh, circles: [-3.7, -1.25, 1.25, 3.7], snd: { p: 0.62, rough: 0.8 }, // recolector.js le pone el modelo
+  big: true, garbage: true, tag: 'Urvaseo',
+  model: { id: 'm_recolector', name: 'Recolector de basura', sil: 'x', L: 10, W, H: 3.4, w: 0, o: { d: 1 }, ev: false, hybrid: false, diesel: true, v8: false },
 };
 
 // En las calles de barrio, despacio, y cada 35 a 90 m se para unos segundos a recoger (lejos de los cruces).

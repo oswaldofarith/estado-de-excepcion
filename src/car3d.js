@@ -219,7 +219,7 @@ export function attachWheels(body, s) {
     const w = new THREE.Mesh((q > 1 && s.wheelR) || s.wheel, s.mat); // wheelR: las de atrás, si son distintas (busurbano.js)
     w.position.set(p[0], p[1], p[2]);
     // las del lado derecho (z negativo) son la misma rueda en espejo
-    if (q === 1 || q === 3) w.scale.z = -1;
+    if (q & 1) w.scale.z = -1;
     w.castShadow = false;
     w.userData.front = q < 2;
     body.add(w);

@@ -58,7 +58,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 const OTHER_CARS = [
   ['propio', null], ['mis_tahoe', null],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
-  ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
+  ['mototaxi', 'Mototaxi'], ['bus_p0', 'Bus urbano'], ['metro_p0', 'Bus articulado de la Metrovía'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
   ['basura', 'Recolector de basura (Urvaseo)'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
@@ -524,7 +524,7 @@ export class Admin {
     if (this.siteObj) { disposeTree(this.siteObj); this.siteObj = null; }
     for (const g of this.own || []) g.dispose();
     this.own = [];
-    this.model = null; this.anim = null; this.hasDoors = null; this.waitDetail = null; this.hookJob = (this.hookJob || 0) + 1;
+    this.model = null; this.anim = null; this.hasDoors = null; this.waitDetail = null; this.waitFull = null; this.waitVitrina = null; this.hookJob = (this.hookJob || 0) + 1;
     if (this.$) this.$.loading.classList.add('hidden');
   }
 
@@ -664,7 +664,10 @@ export class Admin {
       const [g, mat] = t.parkGeo();
       return new THREE.Mesh(g, mat);
     }
-    const g = (t.make || makeCarMesh)(it.type, () => 0.3);
+    let g = t.completo ? t.completo() : null; // los que bajan su modelo aparte (el recolector): entero, o el sencillo mientras llega
+    if (t.completo && !g) { this.waitFull = t.completo; this.$.loading.classList.remove('hidden'); }
+    g ||= (t.make || makeCarMesh)(it.type, () => 0.3);
+    if (t.vitrina && !t.vitrina(g)) this.waitVitrina = () => t.vitrina(g); // la mototaxi: su modelo completo, en cuanto baje
     const beam = g.userData && g.userData.beam;
     if (beam) beam.visible = false;
     return g;
@@ -1048,6 +1051,8 @@ export class Admin {
   tick(dt) {
     if (this.anim) this.anim(dt);
     // llegó el carro detallado que se estaba bajando
+    if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
+    if (this.waitFull && this.waitFull()) { this.waitFull = null; this.show(this.cur, false); }
     if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
     // el índice de los detallados llegó después de abrir: se ofrece el botón
     if (!this.idxSeen && loadIndex()) { this.idxSeen = true; if (this.cur && this.cur.m && detailedCarsOn()) this.show(this.cur, false); }
