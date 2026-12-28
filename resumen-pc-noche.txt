@@ -1,0 +1,4 @@
+ok   pc-noche: los dos buses con su modelo, su dibujo y sus ruedas {"ok":[true,true],"t4":{"tris":12036,"tex":1024,"ruedas":4,"L":13.25,"H":3.47},"calle":{"tris":12036,"tex":1024,"ruedas":4,"L":13.25,"H":3.47},"otroDibujo":true,"vereda":2.6}
+ok   pc-noche: la vereda de la parada queda a su derecha 2.6
+ok   pc-noche: peso en pantalla de los dos buses juntos {"antes":{"triangles":312146,"texturas":24,"geos":152},"con":{"fps":0.8,"triangles":363036,"calls":143},"sin":{"fps":0.3,"triangles":319560,"calls":123},"con2":{"fps":0.3,"triangles":362964,"calls":142},"texturas":43}
+ok   pc-noche: sin errores en la consola 
