@@ -1,0 +1,11 @@
+- ✓ [telefono] la pantalla de controles tiene la sección de pelea 
+- ✓ [telefono] el juego trae los golpes 
+- ✓ [telefono] hay un sitio despejado cerca (sin paredes ni carros) para la pelea de prueba a 12 m
+- ✓ [telefono] a pie se ven los botones «Puñete», «Patada» y «Cubrir», dentro de la pantalla true true true
+- ✓ [telefono] los botones no se pisan entre ellos 
+- ✓ [telefono] hay un peatón cerca para probar man
+- ✓ [telefono] con los botones: puñete, patada y patada tumban al rival golpes 3, combos 1, tumbados 1
+- ✓ [telefono] «Cubrir»: mientras lo aprietas, sube la guardia botón en 136,590
+- ✓ [telefono] al soltarlo, la baja 
+- ✓ [telefono] cuadros por segundo (informativo, sin GPU) 1.7
+- ✓ [telefono] sin errores en la consola 

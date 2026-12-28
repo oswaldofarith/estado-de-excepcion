@@ -1,0 +1,68 @@
+[
+ {
+  "size": "telefono",
+  "name": "la pantalla de controles tiene la sección de pelea",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "el juego trae los golpes",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "hay un sitio despejado cerca (sin paredes ni carros) para la pelea de prueba",
+  "ok": true,
+  "extra": "a 12 m"
+ },
+ {
+  "size": "telefono",
+  "name": "a pie se ven los botones «Puñete», «Patada» y «Cubrir», dentro de la pantalla",
+  "ok": true,
+  "extra": "true true true"
+ },
+ {
+  "size": "telefono",
+  "name": "los botones no se pisan entre ellos",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "hay un peatón cerca para probar",
+  "ok": true,
+  "extra": "man"
+ },
+ {
+  "size": "telefono",
+  "name": "con los botones: puñete, patada y patada tumban al rival",
+  "ok": true,
+  "extra": "golpes 3, combos 1, tumbados 1"
+ },
+ {
+  "size": "telefono",
+  "name": "«Cubrir»: mientras lo aprietas, sube la guardia",
+  "ok": true,
+  "extra": "botón en 136,590"
+ },
+ {
+  "size": "telefono",
+  "name": "al soltarlo, la baja",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "cuadros por segundo (informativo, sin GPU)",
+  "ok": true,
+  "extra": "1.7"
+ },
+ {
+  "size": "telefono",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
