@@ -66,7 +66,7 @@ for (const v of [8, 14, 22, 32]) { const f = nuevo(plano(), 0, 0, 0, 0, v); let 
 const TIPOS = {
   sedan: { L: 4.4, W: 1.85, H: 1.45, max: 36, acc: 14, grip: 9, turn: 2.3, mass: 1, tall: 1 },
   camioneta: { L: 5.2, W: 1.95, H: 1.75, max: 34, acc: 13, grip: 8.5, turn: 2.1, mass: 1.4, tall: 1.45 },
-  bus: { L: 11, W: 2.6, H: 3.1, max: 24, acc: 6, grip: 7, turn: 1.15, mass: 4, tall: 1.9 },
+  bus: { L: 13, W: 2.6, H: 3.5, max: 24, acc: 6, grip: 7, turn: 1.0, mass: 4.5, tall: 1.9 },
   camion: { L: 9.4, W: 2.5, H: 3.4, max: 22, acc: 5, grip: 7, turn: 1.2, mass: 4, tall: 1.9 },
   ambulancia: { L: 5.9, W: 2.1, H: 2.85, max: 34, acc: 11, grip: 8, turn: 1.9, mass: 1.9, tall: 1.9 },
   basura: { L: 9, W: 2.6, H: 3.5, max: 20, acc: 4.5, grip: 7, turn: 1.15, mass: 5.5, tall: 1.9 },

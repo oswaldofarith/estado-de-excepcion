@@ -1,6 +1,6 @@
 // Prueba en Node del bus urbano (src/busurbano.js): el modelo se abre y mide lo que dice, con cuatro ruedas en su sitio
-// y las luces en las puntas; los dos dibujos están; la Troncal 4 y el tráfico lo usan sin quitar los buses comunes; el
-// de calle anda por el Centro sin quedarse trabado más que el bus de siempre; y en las paradas de la Troncal 4 la
+// y las luces en las puntas; los dos dibujos están; es el único bus de la calle, no queda ninguno de
+// modelo simple; anda por el Centro sin quedarse trabado; las demás troncales llevan el mismo modelo; y en las paradas de la Troncal 4 la
 // vereda queda del lado de sus puertas de vereda. Uso: node pipeline/smoke-busurbano.mjs
 import fs from 'node:fs';
 const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
@@ -36,13 +36,14 @@ for (let x = Math.floor((cx - R) / CH); x <= (cx + R) / CH; x++) for (let z = Ma
 for (const f of fs.readdirSync(pub('data/regions/'))) for (const [k, ch] of Object.entries(JSON.parse(fs.readFileSync(pub('data/regions/' + f), 'utf8')))) if (keys.has(k)) addRoads(k, ch.roads || []);
 const world = { chunks: new Map(), blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 const traffic = new Traffic(new THREE.Scene(), world, { cars: 26, peds: 0, park: 0, metroBuses: 3, lowSpec: true, daynight: { hour: 10 }, metro: S, metroRoutes: M.routes });
-const player = { pos: { x: cx, z: cz }, vehicle: null }, vistos = { bus: new Map(), bus_urbano: new Map() };
+const player = { pos: { x: cx, z: cz }, vehicle: null }, vistos = { bus_urbano: new Map() }, otros = new Set();
 let t4 = 0;
 for (let k = 0; k < 30 * 240; k++) {
   player.pos.x = cx + Math.cos(k / 2400) * 120; player.pos.z = cz + Math.sin(k / 2400) * 120;
   traffic.update(1 / 30, player);
   for (const v of traffic.vehicles) {
     if (v.type === 'metro2_T4') t4++;
+    if (/bus/i.test(v.type) && v.type !== 'bus_urbano') otros.add(v.type);
     const m = vistos[v.type];
     if (!m) continue;
     const q = m.get(v) || { x: v.pos.x, z: v.pos.z, d: 0, n: 0, quieto: 0 };
@@ -53,8 +54,10 @@ for (let k = 0; k < 30 * 240; k++) {
   }
 }
 const res = Object.fromEntries(Object.entries(vistos).map(([t, m]) => { const l = [...m.values()].filter((q) => q.n > 90), n = l.reduce((s, q) => s + q.n, 0) || 1; return [t, { cuantos: m.size, vel: +(l.reduce((s, q) => s + q.d, 0) / (n / 30)).toFixed(1), quieto: +(l.reduce((s, q) => s + q.quieto, 0) / n).toFixed(2) }]; }));
-check('circulan los buses comunes y los urbanos', res.bus.cuantos > 0 && res.bus_urbano.cuantos > 0, JSON.stringify(res));
-check('el urbano anda por las calles', res.bus_urbano.vel > 2 && res.bus_urbano.quieto < Math.max(0.5, res.bus.quieto + 0.25));
+check('por la calle solo pasa el bus urbano', res.bus_urbano.cuantos > 0 && !otros.size, JSON.stringify({ ...res, otros: [...otros] }));
+check('no quedan buses de modelo simple', !Object.keys(CAR_TYPES).some((k) => k === 'bus' || /^(bus_p|bus_urb\d|metro_p)/.test(k)));
+for (const ref of ['T1', 'T2', 'T3', 'EX', 'S8']) check(`la troncal ${ref} lleva el mismo modelo, sin el letrero de la 4`, CAR_TYPES['metro2_' + ref].dibujo === 'calle' && CAR_TYPES['metro2_' + ref].L === C.L);
+check('el urbano anda por las calles', res.bus_urbano.vel > 2 && res.bus_urbano.quieto < 0.6);
 console.log('cuadros con buses de la Troncal 4 a la vista:', t4);
 
 // ---------- de qué lado queda cada parada ----------

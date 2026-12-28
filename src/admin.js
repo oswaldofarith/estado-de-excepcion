@@ -34,6 +34,7 @@ import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
 import { PEATONES3D, Peatones3D, interruptor } from './peatones3d.js';
+import { MILITAR, Soldado3D, Militares3D } from './militares3d.js';
 import { gente, LOW } from './gente.js';
 import { heightAt } from './terrain.js';
 import { cargaAmigo } from './amigo.js';
@@ -62,9 +63,9 @@ const OTHER_CARS = [
   ['propio', null], ['mis_tahoe', null],
   ['cnel_poer', 'Camioneta de CNEL EP (Great Wall Poer)', 'La de las unidades operativas: junto al edificio de CNEL en La Garzota y, a veces, en la calle'],
   ['metro', 'Bus articulado de la Metrovía', 'El que recorre las troncales, con su fuelle'], ['metro2_T4', 'Bus de la Troncal 4 (Metrovía)', 'Recorre la Troncal 4'],
-  ['bus_urbano', 'Bus urbano de calle', 'Circula por las avenidas con el resto del tráfico'], ['mototaxi', 'Mototaxi', 'Circula por los barrios populares'],
+  ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula por los barrios populares'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
-  ['bus_p0', 'Bus urbano (modelo anterior)', 'Los que están parqueados'], ['metro_p0', 'Bus articulado (modelo anterior)', 'Los que están parqueados en la Terminal 25 de Julio'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
+  ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
   ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
@@ -167,6 +168,7 @@ export class Admin {
       items.push({ tab: 'ped', id: 'ped:' + k, group: 'Gente de la calle', name: PEOPLE[k][0], sub: PEOPLE[k][1], kind: k, toggle: 'ped:' + k });
     }
     for (const [id, c] of Object.entries(PEATONES3D)) if (!c.con) items.push({ tab: 'ped', id: 'p3d:' + id, group: 'Peatones en 3D', name: c.name, sub: c.sub, p3d: id, toggle: interruptor(id) });
+    items.push({ tab: 'ped', group: 'Peatones en 3D', mil: true, ...MILITAR, id: 'p3d:' + MILITAR.id });
     items.push({ tab: 'ped', id: 'hero', group: 'Personajes', name: 'Protagonista', sub: 'Con esqueleto y animaciones: camina, trota y corre.', hero: true, lock: 'Siempre activo: es tu personaje' });
     for (const [id, c] of Object.entries(CAFIVAS3D)) items.push({ tab: 'ped', id, group: 'Personajes', name: c.name, sub: 'Modelo 3D según su hoja de personaje: espera, camina y saluda.', cafiva: c, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'pelado', group: 'Personajes', name: 'Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaPelado, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
@@ -303,8 +305,8 @@ export class Admin {
   toggle(it) {
     if (!it.toggle) { this.msg = it.lock || ''; this.paintMsg(); return; }
     const on = !this.isOn(it);
-    if (!on && !it.p3d && (it.tab === 'car' || it.tab === 'ped') && it.toggle) {
-      const left = this.items.filter((q) => q.tab === it.tab && q.toggle && !q.p3d && q !== it && this.isOn(q)).length;
+    if (!on && !it.p3d && !it.mil && (it.tab === 'car' || it.tab === 'ped') && it.toggle) {
+      const left = this.items.filter((q) => q.tab === it.tab && q.toggle && !q.p3d && !q.mil && q !== it && this.isOn(q)).length;
       if (!left) { this.msg = it.tab === 'car' ? 'Tiene que quedar al menos un carro en la calle.' : 'Tiene que quedar al menos un tipo de persona en la calle.'; this.paintMsg(); return; }
     }
     const ok = adminPrefs.set(it.toggle, on);
@@ -513,6 +515,7 @@ export class Admin {
     if (this.deCerca(it) && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
     if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
     if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj || it.pelado || it.p3d) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
+    if (it.mil) for (const [k, l] of [['guardia', '💂 De guardia'], ['balde', '🛻 En la camioneta'], ['sentado', '🪑 Sentado']]) B.push(btn('mil:' + k, l, (this.view.mil || 'guardia') === k));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
@@ -548,6 +551,7 @@ export class Admin {
     scene.add(this.floor, this.grid);
     this.holder = new THREE.Group();
     scene.add(this.holder);
+    this.militares = new Militares3D(this.holder, { cap: 24, siempre: true }); // los soldados que tenga lo que se esté viendo
     this.view = { paint: DEFAULT_PAINT, taxi: false, detail: true, walk: false, open: false, seed: 1 };
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.$.view);
@@ -567,6 +571,7 @@ export class Admin {
   stopViewer() {
     cancelAnimationFrame(this.raf);
     this.clearModel();
+    if (this.militares) { this.militares.dispose(); this.militares = null; }
     if (this.ro) this.ro.disconnect();
     if (this.controls) this.controls.dispose();
     if (this.floor) { this.floor.geometry.dispose(); this.floor.material.dispose(); }
@@ -730,7 +735,7 @@ export class Admin {
     }
     if (m && t.livery) return this.simpleCar(m, t.paint, false, t.livery);
     // los demás: su dibujo de parqueo (entero y recto) si lo tiene, o el de la calle
-    if (t.parkGeo) {
+    if (t.parkGeo && !t.completo) {
       const [g, mat] = t.parkGeo();
       return new THREE.Mesh(g, mat);
     }
@@ -980,6 +985,15 @@ export class Admin {
       this.anim(0);
       return caja;
     }
+    if (it.mil) {
+      // el mismo de las cárceles, el Malecón y las patrullas, a tamaño real
+      const caja = new THREE.Group(), s = new Soldado3D(0, 0, 0, 0), banca = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.9), new THREE.MeshLambertMaterial({ color: '#8a8f94' }));
+      banca.position.set(-0.03, 0.22, 0); caja.add(s, banca); this.own.push(banca.geometry, banca.material);
+      this.personBox = new THREE.Box3(new THREE.Vector3(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1.8, 0.5));
+      this.anim = () => { s.pose = V.mil || 'guardia'; banca.visible = s.pose === 'sentado'; };
+      this.anim(0);
+      return caja;
+    }
     if (it.pelado) {
       // el mismo cuerpo que en la misión, sobre una figura de la multitud: conversa y, cada tanto, muestra cómo pelea
       const s = 1.03 * 1.45, H = 1.86 * s, caja = new THREE.Group();
@@ -1117,10 +1131,12 @@ export class Admin {
     else if (k === 'again') { V.seed++; this.show(it, false); }
     else if (k === 'spin') { this.controls.autoRotate = !this.controls.autoRotate; this.paintInfo(); }
     else if (k === 'fit') this.fit();
+    else if (k.startsWith('mil:')) { V.mil = k.slice(4); this.paintInfo(); }
   }
 
   tick(dt) {
     if (this.anim) this.anim(dt);
+    if (this.militares) this.militares.emite(dt);
     // llegó el carro detallado que se estaba bajando
     if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
     if (this.waitFull && this.waitFull()) { this.waitFull = null; this.show(this.cur, false); }

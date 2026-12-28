@@ -5,7 +5,7 @@ name: Bus urbano (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [bus-troncal4]
+    branches: [bus-troncal4, bus-unico]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -26,7 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: |
+      - name: Física de los vehículos
+        run: node pipeline/prueba-rapier.mjs
+      - if: always()
+        run: |
           ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
           [ ! -e /tmp/mal ] && exit 0
@@ -43,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-dia, pc-noche, tel-dia, tel-noche, anden, manejar-pc, manejar-tel]
+        parte: [pc-dia, pc-noche, tel-dia, tel-noche, anden, manejar-pc, manejar-tel, terminales-pc, terminales-tel, calles, peso]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,6 +62,12 @@ jobs:
           PARTE: ${{ matrix.parte }}
         run: |
           npx vite preview --port 4173 --strictPort &
+          if [ "$PARTE" = peso ]; then # el juego de main, para comparar lo que pesa
+            git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+            (cd /tmp/main && npx vite build > /dev/null && exec npx vite preview --port 4174 --strictPort) &
+            until curl -sf -o /dev/null http://localhost:4174/; do sleep 2; done
+            export BASE0=http://localhost:4174/
+          fi
           sleep 3
           node pipeline/shots-busurbano.mjs capturas
       - name: Guardar capturas en la rama capturas-bus-<parte>

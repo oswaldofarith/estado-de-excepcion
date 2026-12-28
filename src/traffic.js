@@ -14,7 +14,7 @@ import { CityLife } from './citylife.js';
 import { Perros, nuevoPerro } from './perros.js';
 import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
-import { updateBuses } from './busurbano.js';
+import { updateBuses, hayBus } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
 import { tierOf, RE_ALTO } from './zones.js';
 import { updateRecolectores } from './recolector.js';
@@ -65,6 +65,8 @@ export class Traffic {
     this.camara = null; // la pone main.js: lo que queda fuera de la vista no se dibuja
     if (opts.daynight) { const hr = opts.daynight.hour; this.crowd.day = hr > 7 && hr < 17.5; }
     this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js), y el recolector (recolector.js)
+    this.busMax = opts.lowSpec ? 3 : 8; // y cuántos buses enteros a la vez (en los terminales hay muchos juntos)
+    hayBus('calle'); // se va bajando desde el comienzo: es el bus de todas las avenidas
     this.maxMototaxis = opts.lowSpec ? 2 : 3;
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
@@ -98,7 +100,7 @@ export class Traffic {
       const d = Math.hypot(v.pos.x - x, v.pos.z - z);
       if (d < bd) { bd = d; best = v; }
     }
-    return best ? { d: bd, sp: best.absSpeed, x: best.pos.x, z: best.pos.z, snd: best.t.snd || null, big: best.type === 'bus' || best.metro || !!best.t.trailer || !!best.t.big } : null;
+    return best ? { d: bd, sp: best.absSpeed, x: best.pos.x, z: best.pos.z, snd: best.t.snd || null, big: !!best.metro || !!best.t.trailer || !!best.t.big } : null;
   }
 
   // lo que hay alrededor para el sonido de la calle (ambiente.js): cuántos carros andan cerca, cuánta gente,
@@ -114,7 +116,7 @@ export class Traffic {
       const ai = v.ai;
       if (!ai || !(ai.stuck > 1.5) || v.police) continue;
       if (d < 90) jam++;
-      if (d < hd && ai.blk && (ai.blk === player || (pv && ai.blk === pv))) { hd = d; honk = { d, x: v.pos.x, z: v.pos.z, big: v.type === 'bus' || !!v.metro || !!v.t.trailer || !!v.t.big }; }
+      if (d < hd && ai.blk && (ai.blk === player || (pv && ai.blk === pv))) { hd = d; honk = { d, x: v.pos.x, z: v.pos.z, big: !!v.metro || !!v.t.trailer || !!v.t.big }; }
     }
     let peds = 0, dog = null, dd = 45;
     for (const p of this.peds) {
@@ -140,7 +142,7 @@ export class Traffic {
     if (!e) return;
     const forward = e.oneway || Math.random() < 0.5;
     let from = forward ? e.a : e.b, to = forward ? e.b : e.a;
-    // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando un bus: el de siempre o el urbano nuevo
+    // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando el bus urbano
     // los tráileres y camiones con cajón van por sus rutas, de La Aurora y la vía a Daule por la Perimetral a los
     // puertos y de vuelta (carga.js); con datos viejos, sin esas rutas, aparecen como antes en la 25 de Julio y la Perimetral
     let type = null, plan = null;
@@ -152,7 +154,7 @@ export class Traffic {
       const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
       if (Math.random() < tr) type = Math.random() < 0.7 ? 'trailer40' : 'trailer20';
     }
-    if (!type && e.major) { const r = Math.random(); type = r < 0.06 ? 'bus' : r < 0.12 ? 'bus_urbano' : null; }
+    if (!type && e.major && Math.random() < 0.12 && hayBus('calle')) type = 'bus_urbano';
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
@@ -524,7 +526,7 @@ export class Traffic {
     if (this.timer <= 0) {
       this.timer = 0.35;
       updateCarLods(this.vehicles, px, pz);
-      updateBuses(this.vehicles, px, pz, this.busCerca);
+      updateBuses(this.vehicles, px, pz, this.busCerca, this.busMax);
       updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear);
       updateRecolectores(this.vehicles, px, pz, this.busCerca);
       updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);

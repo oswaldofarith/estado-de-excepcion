@@ -13,12 +13,12 @@ import { Builder, PRIM, M, addPrism, addFlatPolygon } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Aurora } from './aurora.js';
 import { parkSlot } from './parked.js';
+import { Soldado3D } from './militares3d.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, flag, twoSided, parkedCar } from './oeste.js';
 
 const STYLE = { cs: { wall: '#efe9de', cap: '#2f5d7c', band: '#1d3f5c', stone: '#e2dccd', fg: '#ffffff', urb: 'CIUDAD SANTIAGO' } };
 const A = Aurora.prototype;
 const TAU = Math.PI * 2;
-const CAMO = ['#4f5a3a', '#5d6644', '#3f4930'];
 const AP = ' (El muro sigue el contorno de OSM y es aproximado.)';
 
 const PRISON = {
@@ -71,29 +71,6 @@ function run(seg, step, fn) {
   }
 }
 
-// soldado de pie (pies en y), mirando hacia a: botas, camuflaje, chaleco, fusil cruzado, pasamontañas negro y casco
-export function soldier(b, x, y, z, a, k = 0) {
-  // a tamaño real (1,75 m): junto al protagonista en la vista baja no deben verse más altos que la gente
-  const K = 0.9;
-  const ca = Math.cos(a), sa = Math.sin(a);
-  const P = (u, v) => [x + u * K * ca - v * K * sa, z + u * K * sa + v * K * ca];
-  const B = (px, h, pz, sx, sy, sz, ...r) => M(px, y + h * K, pz, sx * K, sy * K, sz * K, ...r);
-  const shirt = CAMO[k % 3], pants = CAMO[(k + 1) % 3];
-  for (const v of [-0.12, 0.12]) {
-    const [px, pz] = P(0, v), [bx, bz] = P(0.04, v);
-    b.addGeometry(PRIM.box, B(px, 0.5, pz, 0.17, 0.82, 0.17, -a), pants);
-    b.addGeometry(PRIM.box, B(bx, 0.07, bz, 0.28, 0.14, 0.18, -a), '#141414');
-  }
-  b.addGeometry(PRIM.box, B(x, 1.22, z, 0.28, 0.62, 0.46, -a), shirt);
-  b.addGeometry(PRIM.box, B(x, 1.26, z, 0.32, 0.4, 0.5, -a), '#2c3122');
-  for (const v of [-0.3, 0.3]) { const [px, pz] = P(0.1, v); b.addGeometry(PRIM.box, B(px, 1.2, pz, 0.14, 0.55, 0.13, -a), shirt); }
-  const [rx, rz] = P(0.26, 0);
-  b.addGeometry(PRIM.box, B(rx, 1.2, rz, 0.07, 0.07, 0.8, -a, 0.55), '#1b1b1b');
-  b.addGeometry(PRIM.box, B(x, 1.7, z, 0.26, 0.3, 0.26, -a), '#111111');
-  const [ex, ez] = P(0.13, 0);
-  b.addGeometry(PRIM.box, B(ex, 1.74, ez, 0.01, 0.04, 0.17, -a), '#8a5a3c');
-  b.addGeometry(PRIM.box, B(x, 1.88, z, 0.34, 0.13, 0.34, -a), '#3c4529');
-}
 // sacos de arena en arco (centro, radio, desde/hasta en radianes), tres hiladas
 export function sandbags(b, x, z, r, t0, t1) {
   const n = Math.max(3, Math.round((Math.abs(t1 - t0) * r) / 0.62));
@@ -249,7 +226,7 @@ export class ViaDaule {
         obx(b, ix, y + th + 1.3, iz, 3.2, 1.1, 3.2, a, '#3b4a55');
         obx(b, ix, y + th + 2.4, iz, 3.8, 0.35, 3.8, a, '#7a2f22');
         gl.addGeometry(PRIM.box, M(ix, y + th + 2.3, iz, 0.8, 0.1, 0.8), '#fff1c8');
-        if (!low && i % 2 === 0) soldier(b, ix, y + th + 0.3, iz, Math.atan2(-dz, -dx), i);
+        if (!low && i % 2 === 0) g.add(new Soldado3D(ix, y + th + 0.3, iz, Math.atan2(-dz, -dx)));
       });
     };
     wall(C.p, H, true);
@@ -307,7 +284,7 @@ export class ViaDaule {
       const n = low ? 1 : 2;
       for (const s of [-1, 1]) for (let k = 0; k < n; k++) {
         const x = G.x + tx * s * (half + 2 + k * 1.4) + G.ox * (2.5 + k * 0.8), z = G.z + tz * s * (half + 2 + k * 1.4) + G.oz * (2.5 + k * 0.8);
-        soldier(b, x, heightAt(x, z), z, fa + s * 0.25, k + (s > 0 ? 1 : 0));
+        g.add(new Soldado3D(x, heightAt(x, z), z, fa + s * 0.25));
       }
       // barreras de concreto a los lados del paso
       for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
@@ -326,7 +303,7 @@ export class ViaDaule {
       sandbags(b, bx, bz, 2.4, P.a - 1.4, P.a + 1.4);
       for (const [u, v, k] of low ? [[0, 0.6, 0]] : [[0, 0.6, 0], [0, -0.7, 1], [-1.2, 0, 2]]) {
         const x = bx + fx * u + lx * v, z = bz + fz * u + lz * v;
-        soldier(b, x, heightAt(x, z), z, P.a + Math.PI / 2 * (k === 2 ? -1 : 0) + (k === 1 ? 0.6 : 0), k);
+        g.add(new Soldado3D(x, heightAt(x, z), z, P.a + Math.PI / 2 * (k === 2 ? -1 : 0) + (k === 1 ? 0.6 : 0)));
       }
       // carpa del puesto
       const kx = P.x - fx * 6 + lx * 10, kz = P.z - fz * 6 + lz * 10, ky = heightAt(kx, kz);
@@ -343,7 +320,7 @@ export class ViaDaule {
     for (const [x, z, a] of C.guards || []) {
       const lx = -Math.sin(a), lz = Math.cos(a), y = heightAt(x, z);
       sandbags(b, x + Math.cos(a) * 1.2, z + Math.sin(a) * 1.2, 1.6, a - 1.2, a + 1.2);
-      for (const s of low ? [0] : [-0.5, 0.5]) soldier(b, x + lx * s, y, z + lz * s, a + s * 0.4, s > 0 ? 1 : 2);
+      for (const s of low ? [0] : [-0.5, 0.5]) g.add(new Soldado3D(x + lx * s, y, z + lz * s, a + s * 0.4));
     }
     return this.pack(g, b, gl);
   }
