@@ -665,6 +665,7 @@ export class CityLife {
         continue;
       }
       if (T.hitBy(p)) continue;
+      if (p.h.look.kind === 'kid' && T.p3d) { const q = T.p3d.esquiva(p, T.vehicles, this.world); if (q) { p.pos.x += q.x * q.v * dt; p.pos.z += q.z * q.v * dt; } }
       let moving = 0;
       if (p.mode === 'walk' || p.mode === 'kid') {
         if (!p.target) {

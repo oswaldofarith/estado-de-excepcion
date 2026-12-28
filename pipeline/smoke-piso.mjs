@@ -12,7 +12,7 @@ import { Crowd, randomLook, stepWalk } from '../src/crowd.js';
 import { pedGeometry, PB } from '../src/pedbody.js';
 import { FightLayer, FIGHT } from '../src/fightanim.js';
 import { gente } from '../src/gente.js';
-import { Peatones3D, PEATONES3D, decodePeaton, ponPeaton } from '../src/peatones3d.js';
+import { Peatones3D, PEATONES3D, ANCHO, decodePeaton, ponPeaton } from '../src/peatones3d.js';
 import { initSuelo, tickSueloGente, pisoGente, pisoEn } from '../src/suelo.js';
 import { acostar, inclinar } from '../src/apoyo.js';
 import { qrot } from '../src/pisada.js';
@@ -121,8 +121,8 @@ for (const [f, nombre, o] of [['pelado-sambo', 'Pelado', undefined], ['amigo-pel
 const TOPE3 = { ...TOPE, noqueado: [0.05, 0.07, 0.05], 'en guardia': [0.05, 0.07, 0.035] };
 // los siete peatones con modelo 3D (peatones3d.js); a la mujer y al niño nadie los golpea, pero también pisan bien
 for (const id of Object.keys(PEATONES3D)) {
-  const f = 'public/personajes3d/' + id, m = decodePeaton(JSON.parse(fs.readFileSync(f + '.json', 'utf8')), PEATONES3D[id].est); ponPeaton(id, m);
-  const A = m.attrs, p0 = A.position.array, hu = A.aHu.array, pe = A.aPe.array, NBF = 14 * 12;
+  const f = 'public/personajes3d/' + id, m = decodePeaton(JSON.parse(fs.readFileSync(f + '.json', 'utf8')), PEATONES3D[id].est, id); ponPeaton(id, m);
+  const A = m.attrs, p0 = A.position.array, hu = A.aHu.array, pe = A.aPe.array, NBF = ANCHO * 4;
   let P3 = null;
   const mide = (cr, h, piso) => {
     P3.emite(); const c = h.m3.cuerpo, D = P3.data, o = c.fila * NBF; let hunde = 0, brazo = 0, flota = Infinity;

@@ -58,7 +58,7 @@ const GENTE = {
 export function vestirDe(id) {
   const [o, ropa] = GENTE[id], L = randomLook(R, o);
   vestirFiesta(L, R);
-  Object.assign(L, ropa, { phone: true, dressed: true, fixed: {}, stoop: 0 });
+  Object.assign(L, ropa, { phone: true, dressed: true, fixed: {}, stoop: 0, propio: true }); // propio: un personaje, no se le cambia el cuerpo (peatones3d.js)
   return L;
 }
 // dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda (baby delante, con espacio para caminar); los manes, más allá

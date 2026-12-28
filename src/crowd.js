@@ -387,6 +387,8 @@ const ACC = [
   ['glasses', (L) => L.glasses, (L) => L.shadeCol, PB.head, false],
   ['bag', (L) => L.acc === 'bag', (L) => L.accCol, PB.spine, false],
   ['pack', (L) => L.acc === 'backpack', (L) => L.accCol, PB.chest, false],
+  ['bolso', (L, h) => h && h.m3 && L.acc === 'bag', (L) => L.accCol, PB.spine, false], // estos dos, solo en los cuerpos 3D
+  ['mochila', (L, h) => h && h.m3 && L.acc === 'backpack', (L) => L.accCol, PB.chest, false],
   ['phone', (L, h) => h.phoneOn, (L) => L.phoneCol, PB.foreR, false],
   ['umb', (L, h) => h.umbOn, (L) => L.accCol, -1, true],
   ['skirt', (L) => L.skirt && !L.longSkirt, (L) => L.skirt, PB.hips, true],
@@ -481,7 +483,7 @@ export class Crowd {
   // up: cuánto está en el aire (los que saltan)
   add(look) {
     if (this.n >= this.cap) return null;
-    const h = { i: this.n++, look, act: null, seatY: null };
+    const h = { i: this.n++, look, act: null, seatY: null, nace: this.t };
     this.owners[h.i] = h;
     this.paint(h.i, look);
     return h;
@@ -498,6 +500,7 @@ export class Crowd {
     put(4, L.hair, L.crop || 0);
     const fl = (L.beard ? 1 : 0) | (L.slim ? 2 : 0) | (L.sole ? 4 : 0) | (L.hairStyle === 'none' ? 8 : 0) | (L.stripe ? 16 : 0) | ((L.belly | 0) & 7) * 32;
     put(5, L.trim, fl);
+    const h = this.owners[i]; if (h && h.m3 && h.m3.pinta) h.m3.pinta(); // la misma ropa, en su cuerpo 3D
     this.texDirty = true;
   }
 
@@ -683,7 +686,10 @@ export class Crowd {
     }
     // con cuerpo propio (h.m3, un modelo 3D: pelado.js) la pose va a ese modelo y la figura de aquí no se dibuja
     // (alza: lo que el origen va más arriba que el piso que tiene debajo, por estar tendido o sentado en él)
-    if (h.m3) h.m3.posa(Q, hx, hy, hz, pelea, _P, px, by, pz, s, alza, an.gx, an.gz);
+    if (h.m3) {
+      h.m3.posa(Q, hx, hy, hz, pelea, _P, px, by, pz, s, alza, an.gx, an.gz);
+      if (bench && h.m3.cadera) h.m3.cadera(by + (REST[0][1] + hy) * s);
+    }
     const dib = h.m3 ? 0 : s;
     quatRows(_P, 0, BASE, 0, dib, dib, dib * (L.wide || 1));
     BASE[3] = px; BASE[7] = by; BASE[11] = pz;
@@ -699,6 +705,7 @@ export class Crowd {
     // paraguas: derecho, en la mano, aunque el brazo se mueva
     if (umbOn) {
       const o = row + PB.foreR * 12, um = h.umbM || (h.umbM = new THREE.Matrix4());
+      if (h.m3 && h.m3.mano) { h.m3.mano(_a); um.makeRotationY(-heading).scale(_sv.set(s, s, s)).setPosition(_a[0], _a[1], _a[2]); this.texDirty = true; return; }
       const px = d4[o] * HAND[0] + d4[o + 1] * HAND[1] + d4[o + 2] * HAND[2] + d4[o + 3];
       const py = d4[o + 4] * HAND[0] + d4[o + 5] * HAND[1] + d4[o + 6] * HAND[2] + d4[o + 7];
       const pz = d4[o + 8] * HAND[0] + d4[o + 9] * HAND[1] + d4[o + 10] * HAND[2] + d4[o + 11];
@@ -819,7 +826,7 @@ export class Crowd {
   // una vez por cuadro, después de mover a todos: sube las poses y arma las piezas de quien las lleva
   flush(dt = 1 / 60) {
     this.t += Math.min(dt, 0.1);
-    this.body.count = this.n;
+    this.body.count = this.ordena();
     if (this.texDirty) { this.tex.needsUpdate = true; this.texDirty = false; }
     const d = this.data;
     for (const [name, has, color, bone] of ACC) {
@@ -827,8 +834,9 @@ export class Crowd {
       let k = 0;
       for (let i = 0; i < this.n; i++) {
         const h = this.owners[i], L = h.look;
-        if (!h.posed || h.m3 || !has(L, h)) continue;
-        if (bone < 0) { if (!h.umbM) continue; me.set(h.umbM.elements, k * 16); }
+        if (!h.posed || !has(L, h)) continue;
+        if (h.m3 && bone >= 0) { if (!h.m3.pieza || !h.m3.pieza(name, bone, me, k * 16)) continue; } // en el lugar que le toca a su cuerpo 3D
+        else if (bone < 0) { if (!h.umbM || (h.m3 && !(h.m3.cuerpo && h.m3.cuerpo.visto))) continue; me.set(h.umbM.elements, k * 16); }
         else {
           const o = (i * TW + bone * 3) * 4, e = k * 16;
           me[e] = d[o]; me[e + 1] = d[o + 4]; me[e + 2] = d[o + 8]; me[e + 3] = 0;
@@ -846,9 +854,24 @@ export class Crowd {
     }
   }
 
+  // los que tienen cuerpo 3D propio van al final de la lista y no se dibujan aquí. Devuelve cuántos quedan por dibujar
+  ordena() {
+    const own = this.owners, d = this.data, W = TW * 4;
+    let a = 0, b = this.n - 1;
+    for (;;) {
+      while (a <= b && !own[a].m3) a++;
+      while (b >= a && own[b].m3) b--;
+      if (a >= b) return a;
+      _fila.set(d.subarray(a * W, a * W + W)); d.copyWithin(a * W, b * W, b * W + W); d.set(_fila, b * W);
+      const h = own[a]; own[a] = own[b]; own[b] = h; own[a].i = a; own[b].i = b;
+      this.texDirty = true;
+    }
+  }
+
   // dónde está su mano derecha ahora (la correa del perro sale de ahí); out = [x, y, z]
   handR(h, out = [0, 0, 0]) {
     if (!h || h.i < 0 || !h.posed) return null;
+    if (h.m3 && h.m3.mano) return h.m3.mano(out);
     const d = this.data, o = (h.i * TW + PB.foreR * 3) * 4;
     for (let a = 0; a < 3; a++) out[a] = d[o + a * 4] * HAND[0] + d[o + a * 4 + 1] * HAND[1] + d[o + a * 4 + 2] * HAND[2] + d[o + a * 4 + 3];
     return out;
@@ -860,7 +883,7 @@ export class Crowd {
     return out.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1);
   }
 }
-const _sv = new THREE.Vector3();
+const _sv = new THREE.Vector3(), _fila = new Float32Array(TW * 4);
 
 // paso de caminata (el ritmo que usan quienes mueven a la gente; el cuerpo da el paso con la captura)
 export function stepWalk(p, speed, dt) {
