@@ -1081,7 +1081,7 @@ function updateLowView(dt, v, gy) {
     const sp = player.speed;
     if (lookHold <= 0 && fight && fight.foe) {
       // peleando: la cámara gira con el oponente y lo deja a un lado del personaje, para que no lo tape
-      camYaw += angD(camYaw, fight.foeAngle() - 0.42 * Math.sign(camShoulder || 1)) * Math.min(1, dt * 4.5);
+      camYaw += angD(camYaw, fight.foeAngle() - 0.5 * Math.sign(camShoulder || 1)) * Math.min(1, dt * 7);
       camPitch += (0.14 - camPitch) * Math.min(1, dt * 0.8);
     } else if (lookHold <= 0 && sp > 0.5) {
       // al caminar, la cámara vuelve detrás del personaje (en el celular solo si va más o menos hacia adelante)

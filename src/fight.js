@@ -232,7 +232,7 @@ export class Fight {
     const cy = this.player.camYaw;
     let wx = mx, wz = -my; // vista de arriba: arriba de la pantalla es el norte
     if (cy != null) {
-      if (Math.abs(angDiff(cy, a)) < 1.1) return Math.atan2(mx, my); // cámara detrás del jugador: arriba es hacia el oponente
+      if (Math.abs(angDiff(cy, a)) < 1.75) return Math.atan2(mx, my); // cámara detrás del jugador: arriba es hacia el oponente
       const fx = Math.cos(cy), fz = Math.sin(cy); wx = fx * my - fz * mx; wz = fz * my + fx * mx;
     }
     return angDiff(a, Math.atan2(wz, wx));

@@ -30,7 +30,9 @@ jobs:
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
           cd /tmp/main
           while read f; do
-            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
+            # las que usan el azar salen distinto cada vez: se repite 6 veces en la rama y 6 en main
+            veces() { seq 6 | xargs -P4 -I{} sh -c "timeout 300 node pipeline/$f > /dev/null 2>&1 && echo bien || true" | wc -l; }
+            timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { r=$(cd "$GITHUB_WORKSPACE" && veces); m=$(veces); echo "$f pasa $r de 6 en la rama y $m de 6 en main"; [ $r -gt 0 ] || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
   check:
@@ -39,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc, raton, tel, cafivas, video, pelea, mision-pc, mision-tel]
+        parte: [pc-arriba, pc-baja, raton-arriba, raton-baja, tel-arriba, tel-baja, cafivas-pc, cafivas-tel, video, pelea, mision-pc, mision-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

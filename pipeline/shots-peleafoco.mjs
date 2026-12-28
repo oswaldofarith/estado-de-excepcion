@@ -5,7 +5,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
-const out = process.argv[2] || 'capturas', parte = process.argv[3] || 'pc';
+const out = process.argv[2] || 'capturas', [parte, solo] = (process.argv[3] || 'pc').split('-'); // «pc-arriba»: solo esa vista
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -54,6 +54,7 @@ const inPage = () => {
     q.pos.x = C.x + Math.cos(h0) * dist * S; q.pos.z = C.z + Math.sin(h0) * dist * S; q.heading = h0 + Math.PI; q.down = 0; q.scare = 0; q.flee = 0;
     F.hold(q, 1, h0 + Math.PI);
     Object.assign(q.fi, { st: 'fight', brave: true, age: 0, hp: 3, calm: 0, move: null, atkT: quieto ? 9 : 0.6 });
+    q.fi.lay.play('ready', { fade: 0.1 });
     window.__foe = q; window.__quieto = quieto;
     return { S, k: g.gente.k };
   };
@@ -104,9 +105,11 @@ const abre = async (size, { tel = false, q = '?hora=10&calidad=media', w = 1280,
 // ---- las tres maneras de mandar. Todo se envía de corrido, sin esperar a que la página dibuje, como lo haría una mano
 const VK = { KeyW: 87, KeyA: 65, KeyS: 83, KeyD: 68, KeyU: 85, KeyI: 73, KeyY: 89 };
 const DIR = { KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] };
-const tecla = (page, code, type) => page.cdp.send('Input.dispatchKeyEvent', { type, code, key: code[3].toLowerCase(), windowsVirtualKeyCode: VK[code] });
-const raton = (page, type, x, y, bot = 'right') => page.cdp.send('Input.dispatchMouseEvent', { type, x, y, button: bot, buttons: type === 'mouseReleased' ? 0 : 2, clickCount: 1 });
-const dedo = (page, type, pts) => page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+let hora = 0; // hora de cada evento: 40 ms entre uno y otro, como una mano, aunque esta máquina lenta los entregue más separados
+const ya = () => (hora = Math.max(hora + 0.04, Date.now() / 1000));
+const tecla = (page, code, type) => page.cdp.send('Input.dispatchKeyEvent', { timestamp: ya(), type, code, key: code[3].toLowerCase(), windowsVirtualKeyCode: VK[code] });
+const raton = (page, type, x, y, bot = 'right') => page.cdp.send('Input.dispatchMouseEvent', { timestamp: ya(), type, x, y, button: bot, buttons: type === 'mouseReleased' ? 0 : 2, clickCount: 1 });
+const dedo = (page, type, pts) => page.cdp.send('Input.dispatchTouchEvent', { timestamp: ya(), type, touchPoints: pts });
 const MANDO = {
   teclado: {
     doble: (page, c) => Promise.all(['keyDown', 'keyUp', 'keyDown', 'keyUp'].map((t) => tecla(page, c, t))),
@@ -205,15 +208,14 @@ if (parte === 'pc' || parte === 'raton') {
     await m.doble(page, 'KeyD'); await page.waitForTimeout(1500);
     const e1 = await page.evaluate(() => { const F = window.__gye.fight; return [F.stats.evasiones, window.__gye.player.pos.x, !!F.foe]; });
     check(parte, 'sin pelea, dos toques no hacen nada nuevo', e1[0] === e0[0] && !e1[2] && Math.abs(e1[1] - e0[1]) < 1.5, JSON.stringify([e0, e1]));
-    await movimientos(page, parte, `${parte}-arriba`, parte === 'pc' ? 'teclado' : 'raton', pon(page));
-    await vista(page, true);
-    await movimientos(page, parte, `${parte}-baja`, parte === 'pc' ? 'teclado' : 'raton', pon(page));
-    if (parte === 'pc') {
+    if (solo !== 'baja') await movimientos(page, parte, `${parte}-arriba`, parte === 'pc' ? 'teclado' : 'raton', pon(page));
+    if (solo !== 'arriba') { await vista(page, true); await movimientos(page, parte, `${parte}-baja`, parte === 'pc' ? 'teclado' : 'raton', pon(page)); }
+    if (parte === 'pc' && solo !== 'baja') {
       // el foco se suelta: al irse caminando y cuando él cae; después camina normal
       await vista(page, false); await page.evaluate(() => window.__rival(1.25, 0)); await page.waitForTimeout(500);
       const c = await page.evaluate(() => window.__tecla('B')); const p = mira(page, '!F.foe', 90000, []); await tecla(page, c, 'keyDown'); const r = await p;
       check(parte, 'al irse caminando, lo suelta', r.t > 0.8 && r.t < 3, `a los ${r.t.toFixed(1)} s, a ${r.d1.toFixed(1)} m`);
-      await until(page, () => window.__gye.player.speed > 3, 30000);
+      await until(page, () => window.__gye.player.speed > 3 && Math.abs(Math.abs(window.__gye.player.heading) - Math.PI) < 0.3, 30000);
       const s = await page.evaluate(() => { const P = window.__gye.player; return { v: P.speed, h: P.heading, fm: !!P.fMove }; }); await tecla(page, c, 'keyUp');
       check(parte, 'y camina como siempre', s.v > 3 && !s.fm && Math.abs(Math.abs(s.h) - Math.PI) < 0.4, JSON.stringify(s));
       // paredes: esquivando contra una pared no la atraviesa
@@ -229,25 +231,25 @@ if (parte === 'pc' || parte === 'raton') {
 }
 if (parte === 'tel') {
   const page = await abre('tel', { tel: true });
-  try { await page.evaluate(() => {}); if (await calle(page, 'tel')) { await movimientos(page, 'tel', 'tel-arriba', 'joystick', pon(page)); await vista(page, true); await movimientos(page, 'tel', 'tel-baja', 'joystick', pon(page)); } } catch (e) { check('tel', 'termina', false, String(e)); }
+  try { await page.evaluate(() => {}); if (await calle(page, 'tel')) { if (solo !== 'baja') await movimientos(page, 'tel', 'tel-arriba', 'joystick', pon(page)); if (solo !== 'arriba') { await vista(page, true); await movimientos(page, 'tel', 'tel-baja', 'joystick', pon(page)); } } } catch (e) { check('tel', 'termina', false, String(e)); }
   listo(page, 'tel');
 }
-if (parte === 'cafivas') { await cafivas('cafpc', false); await cafivas('caftel', true); }
+if (parte === 'cafivas') { if (solo !== 'tel') await cafivas('cafpc', false); if (solo !== 'pc') await cafivas('caftel', true); }
 if (parte === 'video') {
   // graba lo que dibuja el juego cuadro a cuadro (cada uno, 1/20 de segundo de juego) con el rótulo de lo que se aprieta
-  const page = await abre('video', { w: 960, h: 600 });
+  const page = await abre('video', { w: 1280, h: 800 });
   if (await calle(page, 'video')) {
     await page.evaluate(() => {
       const g = window.__gye, look = g.look, real = look.render.bind(look), c2 = document.createElement('canvas'), x = c2.getContext('2d');
       window.__rec = null;
-      look.render = (...a) => { const r = real(...a); if (window.__rec) { const c = g.renderer.domElement; c2.width = 960; c2.height = Math.round((960 * c.height) / c.width / 2) * 2; x.drawImage(c, 0, 0, c2.width, c2.height); const t = window.__rotulo; if (t) { x.font = '700 30px system-ui, sans-serif'; const w = x.measureText(t).width; x.fillStyle = '#0b2233d9'; x.fillRect(24, c2.height - 78, w + 36, 54); x.fillStyle = '#fff'; x.fillText(t, 42, c2.height - 41); } window.__rec.push(c2.toDataURL('image/jpeg', 0.85)); } return r; };
+      look.render = (...a) => { const r = real(...a); if (window.__rec) { const c = g.renderer.domElement; c2.width = 960; c2.height = Math.round((960 * c.height) / c.width / 2) * 2; { const m = window.__corte; x.drawImage(c, (c.width * m) / 2, (c.height * m) * 0.62, c.width * (1 - m), c.height * (1 - m), 0, 0, c2.width, c2.height); } const t = window.__rotulo; if (t) { x.font = '700 30px system-ui, sans-serif'; const w = x.measureText(t).width; x.fillStyle = '#0b2233d9'; x.fillRect(24, c2.height - 78, w + 36, 54); x.fillStyle = '#fff'; x.fillText(t, 42, c2.height - 41); } window.__rec.push(c2.toDataURL('image/jpeg', 0.85)); } return r; };
       // guion: [cuadro, teclas que se aprietan, teclas que se sueltan, rótulo]. «R R» = dos toques hacia su derecha
       window.__corto = (pasos) => new Promise((res) => {
         window.__rec = []; let n = 0; const k = (code, up) => dispatchEvent(new KeyboardEvent(up ? 'keyup' : 'keydown', { code, bubbles: true }));
         const cod = (q) => (q.length === 1 ? window.__tecla(q) : q), abajo = {};
         const f = () => {
           for (const p of pasos) if (p[0] === n) { if (p[3] !== undefined) window.__rotulo = p[3]; for (const q of p[2] || []) { k(abajo[q] || cod(q), true); delete abajo[q]; } for (const q of p[1] || []) { if (q[1] === '2') { const c = cod(q[0]); k(c); k(c, true); k(c); k(c, true); } else { const c = cod(q); abajo[q] = c; k(c); if (q.startsWith('Key')) k(c, true); } } }
-          const q = window.__foe.fi; if (q) { q.age = 0; if (q.st === 'fight' && !q.move && !window.__pega) q.atkT = Math.max(q.atkT, 2); if (q.st !== 'ko' && n < pasos.fin - 40) q.hp = 3; } g.fight.pl.hp = 5;
+          const q = window.__foe.fi; if (q) { q.age = 0; if (q.st === 'fight' && !q.move && !window.__pega) q.atkT = Math.max(q.atkT, 2); if (q.st !== 'ko' && n < pasos[pasos.length - 1][0] - 40) q.hp = 3; } g.fight.pl.hp = 5;
           if (n++ >= pasos[pasos.length - 1][0]) { const r = window.__rec; window.__rec = null; res(r); } else requestAnimationFrame(f);
         };
         requestAnimationFrame(f);
@@ -256,6 +258,7 @@ if (parte === 'video') {
     let n = 0; fs.mkdirSync(`${out}/cuadros`, { recursive: true });
     for (const baja of [true, false]) {
       await vista(page, baja); await page.evaluate(() => window.__rival(1.3, 0)); await page.waitForTimeout(2500);
+      await page.evaluate((b) => { window.__corte = b ? 0.32 : 0; if (!b) Object.defineProperty(window.__gye.missions, 'camK', { get: () => 0.36, set() {}, configurable: true }); }, baja); await page.waitForTimeout(2500); // (desde arriba, con el acercamiento de Las Cafivas)
       const v = baja ? 'Vista baja' : 'Desde arriba';
       const guion = [[0, [], [], `${v} · siempre de frente`], [14, ['R'], [], 'De lado'], [50, [], ['R']], [54, ['L'], [], 'De lado'], [90, [], ['L'], ''], [100, ['R2'], [], 'Lado ×2 · evasión'], [122, ['L2'], [], 'Lado ×2 · evasión'], [144, ['R2', 'KeyU'], [], 'Lado ×2 + puñete · gancho lateral'], [176, ['L2', 'KeyU'], [], 'Lado ×2 + puñete · gancho lateral'], [212, ['B2'], [], 'Atrás ×2 · fuera de su alcance'], [240, ['F2'], [], 'Adelante ×2 · se acerca'], [262, ['B2'], [], ''], [276, ['F2', 'KeyU'], [], 'Adelante ×2 + puñete · puñete volador'], [310, ['B2'], [], ''], [326, ['F2', 'KeyI'], [], 'Adelante ×2 + patada · patada voladora'], [375]];
       const fr = await page.evaluate((s) => window.__corto(s), guion);

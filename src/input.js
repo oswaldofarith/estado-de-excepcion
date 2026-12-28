@@ -181,7 +181,7 @@ export function initLook(canvas) {
     if (e.button !== 2 || !raton.on) return;
     raton.on = false;
     const dx = e.clientX - raton.ox, dy = e.clientY - raton.oy, m = Math.hypot(dx, dy);
-    if (m > 24 && e.timeStamp - raton.t < 260) input.dash = { x: dx / m, y: -dy / m };
+    if (m > 24 && e.timeStamp - raton.t < 300) input.dash = { x: dx / m, y: -dy / m };
   });
 }
 export { isTouch };
