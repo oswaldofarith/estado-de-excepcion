@@ -246,7 +246,8 @@ export class Cafivas {
     const C = RUEDO;
     for (let i = this.ring.length - 1; i >= 0; i--) {
       const p = this.ring[i], lado = Math.cos(p.a) < 0 ? -1 : 1;
-      const q = this.hueco(C.x + lado * (5.6 + R() * 1.6), C.z + (R() - 0.5) * 15);
+      const dz = (R() - 0.5) * 15, tras = lado < 0 && Math.abs(dz - 0.5) < 3.3 ? 1.1 : 0; // detrás de los noqueados, sin pisarlos
+      const q = this.hueco(C.x + lado * (5.6 + tras + R() * (1.6 - tras)), C.z + dz);
       if (!q || Math.abs(q.x - C.x) < 4.7) { this.traffic.crowd.remove(p.h); this.ring.splice(i, 1); continue; }
       p.x = q.x; p.z = q.z; p.salta = false; p.heading = Math.atan2(CARRO.z - q.z, CARRO.x - q.x);
     }
@@ -258,7 +259,7 @@ export class Cafivas {
       if (q) { p.pos.x = q.x; p.pos.z = q.z; p.heading = -PI / 2; }
       if (p.fi) { p.fi.face = null; p.fi.vx = p.fi.vz = 0; }
     }
-    const q = this.hueco(C.x - 5, C.z + 1);
+    const q = this.hueco(C.x - 6.7, C.z + 0.6);
     if (q) this.pon('amigo2', q.x, q.z, Math.atan2(CARRO.z - q.z, CARRO.x - q.x), 'talk');
     for (const id of CHICAS) this.quita(id);
     this.cerca = 'despues';
