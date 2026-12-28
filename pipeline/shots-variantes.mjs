@@ -117,6 +117,8 @@ for (const [cual, base] of bases) {
         const pinta = (cam, n = 9) => { const cpu = [], gpu = []; let c = 0, t = 0; for (let i = 0; i < n; i++) { const t0 = performance.now(); T.crowd.repose(); S.emite(cam); T.crowd.flush(0); cpu.push(performance.now() - t0); R.info.autoReset = false; R.info.reset(); const t1 = performance.now(); window.__pinta(cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gpu.push(performance.now() - t1); c = R.info.render.calls; t = R.info.render.triangles; R.info.autoReset = true; } return { gente: med(cpu), cuadro: med(gpu), llamadas: c, triangulos: t }; };
         // la calle como está, con la cámara del juego
         T.camara = g.camera; o.calle = pinta(g.camera);
+        // jugando, sin acomodar a nadie: de los que se ven de cerca, cuántos llevan cuerpo 3D
+        { let se = 0, con = 0; const V = g.camera.position.clone(); for (let i = 0; i < 900; i++) { upd(1 / 30, g.player); if (i % 30) continue; g.camera.updateMatrixWorld(); for (const p of T.peds) if (!p.dog) { V.set(p.pos.x, g.suelo.heightAt(p.pos.x, p.pos.z) + 0.6, p.pos.z); const d = V.distanceTo(g.camera.position); V.project(g.camera); if (d < 40 && V.z < 1 && Math.abs(V.x) < 1 && Math.abs(V.y) < 1) { se++; if (p.h.m3) con++; } } } o.jugando = { vistos: se, con }; }
         // lo que cuesta mover el tráfico y la gente
         const v = []; for (let i = 0; i < 240; i++) { const t0 = performance.now(); upd(1 / 30, g.player); v.push(performance.now() - t0); } o.mover = { mediana: med(v), peor: +v[Math.floor(v.length * 0.98)].toFixed(2) };
         // el peor caso: 15 personas juntas llenando el cuadro

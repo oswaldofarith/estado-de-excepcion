@@ -75,6 +75,7 @@ export function viste(L, id, out = new Float32Array(16)) {
   } else if (L.hem > 0.2) hem = Math.min(0.72, L.hem + 0.02);
   if (hem < 0.2) { hem = 0; if (id === EME || id === NIN) largo = 1; }
   else if (id === EME || id === NIN) { hem = 0; if (L.hem < 0.42) largo = 2; } // ya vienen con pantalón corto
+  if (id === NIN && L.skirt) { hem = 0.9; largo = 0; } // la niña con falda: el pantalón corto del modelo no asoma por debajo
   if (id === SEN && !L.skirt) cintura = 1;
   // ---- los que ya vienen con la camiseta del equipo la conservan tal cual
   detalle = null;

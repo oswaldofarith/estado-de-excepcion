@@ -32,7 +32,7 @@ export function piezas(M, d, T) {
   if (M.chico) pon('hairL', k.rx / 0.118, 1.25, k.rz / 0.106, [0, HEAD_Y], [k.x, M.ojos + 0.03]); // la niña: pelo largo
   tramo('bolso', -0.17, 0.205, M.torso[0] - 0.014, M.torso[1] + 0.012, 1, 1.0, 1.0 + M.dy, (M.cad[2] + 0.04) / 0.255);
   { const s = M.chico ? 0.86 : 1; pon('mochila', s, s, s, [-0.165, 1.22], [M.alto[0] + 0.014, 1.22 + M.dy]); }
-  if (!T.vestido) tramo('skirt', -0.163, 0.163, M.cad[0] - 0.012, M.cad[1] + 0.012, 1.1, 0.92, 0.94 + M.dc, (M.cad[2] + 0.014) / 0.19);
+  if (!T.vestido) tramo('skirt', -0.163, 0.163, M.cad[0] - (M.chico ? 0.035 : 0.012), M.cad[1] + (M.chico ? 0.045 : 0.012), 1.1, 0.92, 0.94 + M.dc, (M.cad[2] + 0.014) / 0.19);
   if (!T.vestido) tramo('longskirt', -0.167, 0.167, M.cad[0] - 0.012, M.cad[1] + 0.012, 1.02, 0.92, 0.94 + M.dc, (M.cad[2] + 0.014) / 0.19);
   for (const id of ['shawl', 'poncho', 'necklace', 'braid']) tramo(id, -0.21, 0.27, Math.min(-0.21, M.alto[0] - 0.045), Math.max(0.25, M.torso[1] + 0.055), 1, 1.5, 1.5 + M.dh, Math.max(1, (M.hombro + 0.04) / 0.33));
   // en la mano derecha: gira con el antebrazo, que en el modelo está más abierto. Al revés de d.bc está el giro de reposo
