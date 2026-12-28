@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        que: [main, rama]
-        n: [1, 2, 3, 4]
+        que: [rama, arreglo]
+        n: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: |
-          if [ "${{ matrix.que }}" = main ]; then sed 's/x/x/' pipeline/smoke-variantes.mjs > /tmp/sv.mjs; git checkout -q origin/main -- src public; cp /tmp/sv.mjs pipeline/smoke-variantes.mjs; fi
-          if [ "${{ matrix.que }}" = arreglo ]; then sed -i "s/c.id, c.variante ? L.shirt : null\]/c.id, L.shirt]/" src/peatones3d.js; git diff --stat; fi
+          if [ "${{ matrix.que }}" = arreglo ]; then sed -i "/^  'nengoso'/s/max: \[3, 2\]/max: [1, 1]/; s/rnd() < 0.25 ? 'nengoso'/rnd() < 0.08 ? 'nengoso'/; s/rnd() < 0.35) return 'nengoso'/rnd() < 0.1) return 'nengoso'/" src/peatones3d.js; git diff | grep '^[-+]'; fi
           for r in 1 2 3 4 5; do for i in 1 2 3 4; do (timeout 200 node pipeline/smoke-variantes.mjs > /tmp/v$r$i.txt 2>&1) & done; wait; done
-          grep -ah "FALLA" /tmp/v*.txt; echo "corridas completas: $(grep -al 'cambia de cuerpo' /tmp/v*.txt | wc -l)"; grep -ah "^PAR\|^CAMBIO" /tmp/v*.txt | sort | uniq -c | sort -rn | head -40
+          grep -ah "FALLA" /tmp/v*.txt; echo "corridas completas: $(grep -al 'cambia de cuerpo' /tmp/v*.txt | wc -l)"
+          grep -ah "^VE" /tmp/v*.txt | cut -d' ' -f2-4 | sort | uniq -c; grep -ah "^VE.*nengoso" /tmp/v*.txt | sort | uniq -c | sort -rn | head -30
