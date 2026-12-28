@@ -32,6 +32,8 @@ import { disposeTree } from './north.js';
 import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
+import { cargaPelado, cuerpoPelado } from './pelado.js';
+import { FightLayer } from './fightanim.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -140,6 +142,7 @@ export class Admin {
     }
     items.push({ tab: 'ped', id: 'hero', group: 'Personajes', name: 'Protagonista', sub: 'Con esqueleto y animaciones: camina, trota y corre.', hero: true, lock: 'Siempre activo: es tu personaje' });
     for (const [id, c] of Object.entries(CAFIVAS3D)) items.push({ tab: 'ped', id, group: 'Personajes', name: c.name, sub: 'Modelo 3D según su hoja de personaje: espera, camina y saluda.', cafiva: c, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
+    items.push({ tab: 'ped', id: 'pelado', group: 'Personajes', name: 'Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: true, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: true, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
     items.push({ tab: 'ped', id: 'officer', group: 'Personajes', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
     items.push({ tab: 'ped', id: 'hail', group: 'Personajes', name: 'Persona que pide un taxi', sub: 'Los clientes de los trabajos y las misiones, con el brazo en alto.', hail: true, lock: 'Siempre activo: lo usan los trabajos y las misiones' });
@@ -434,7 +437,7 @@ export class Admin {
     const B = [];
     if (it.m && detailedCarsOn() && hasDetail(it.m.id) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
     if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
-    if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
+    if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj || it.pelado) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
@@ -872,6 +875,28 @@ export class Admin {
         if (!b) { const d = it.cafiva.carga(); if (!d) return; b = makeBaby(d); b.scale.setScalar(0.98 * 1.45); caja.add(b); }
         t = (t + dt) % 21;
         b.userData.posa(dt, V.walk ? { v: 1.9 } : { act: t < 5 ? 'saluda' : t < 11 ? null : t < 16 ? 'talk' : 'phone', v: 0 });
+      };
+      this.anim(0);
+      return caja;
+    }
+    if (it.pelado) {
+      // el mismo cuerpo que en la misión, sobre una figura de la multitud: conversa y, cada tanto, muestra cómo pelea
+      const s = 1.03 * 1.45, H = 1.86 * s, caja = new THREE.Group();
+      this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, H * 1.04, 0.7));
+      const crowd = (this.crowd = new Crowd(this.holder, 1, false)), h = crowd.add(Object.assign(randomLook(Math.random, { kind: 'man', shirt: '#17171b', pants: '#1b1b20', hair: '#15100d' }), { scale: s, wide: 1, acc: null, beard: false, dressed: true }));
+      const p = { phase: 0 }, lay = (h.fx = new FightLayer()), GOLPES = ['punchR', 'punchL', 'kickLow', 'hitHigh', 'guard', 'fall', 'getUp'];
+      let t = 0, k = -1;
+      this.anim = (dt) => {
+        if (!h.m3) { const d = cargaPelado(); if (d) h.m3 = cuerpoPelado(d, caja); }
+        t = (t + dt) % 22;
+        if (V.walk) stepWalk(p, 1.4, dt); else { p.swing = 0; p.bob = 0; }
+        const n = V.walk || t < 8 ? -1 : Math.min(GOLPES.length, Math.floor((t - 8) / 1.8)); // 0: se pone en guardia
+        if (n !== k) { k = n; if (n < 0) lay.stop(); else lay.play(n ? GOLPES[n - 1] : 'ready', { fade: 0.15 }); }
+        else if (n >= 0 && lay.done && lay.name !== 'fall') lay.play('ready', { fade: 0.2 });
+        lay.update(dt);
+        h.act = 'talk';
+        crowd.pose(h, 0, 0, 0, 0, p.swing, p.bob);
+        crowd.flush(dt);
       };
       this.anim(0);
       return caja;

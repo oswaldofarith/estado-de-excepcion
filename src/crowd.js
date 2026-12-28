@@ -483,6 +483,7 @@ export class Crowd {
     }
     this.owners[last] = null;
     h.i = -1;
+    if (h.m3) { h.m3.quita(); h.m3 = null; }
   }
 
   // qué está haciendo con las manos
@@ -609,6 +610,7 @@ export class Crowd {
     // ---- pelea (fight.js): la capa de golpes de esta persona manda sobre lo anterior; en guardia y
     // caminando, las piernas siguen su paso
     const fx = h.fx;
+    let pelea = 0;
     if (fx && fx.c && fx.w > 1e-3) {
       const fw = fx.w, fl = fw * (fx.c.legsFree ? 1 - mv : 1), fq = fx.q;
       for (let j = 0; j < NB; j++) {
@@ -621,6 +623,7 @@ export class Crowd {
       }
       hx += (fx.h[0] - hx) * fl; hy += (fx.h[1] - hy) * fl; hz += (fx.h[2] - hz) * fl;
       if (fw > 0.3) { phoneOn = false; umbOn = false; }
+      pelea = fw;
     }
     h.phoneOn = phoneOn; h.umbOn = umbOn;
     an.first = false;
@@ -629,7 +632,10 @@ export class Crowd {
     const by = bench ? h.seatY - 0.83 * s : y + fall * 0.3;
     axisQ(_T, 0, 1, 0, -heading); axisQ(_G, 0, 0, 1, fall * FALL);
     qmul(_T, 0, _G, 0, _P, 0);
-    quatRows(_P, 0, BASE, 0, s, s, s * (L.wide || 1));
+    // con cuerpo propio (h.m3, un modelo 3D: pelado.js) la pose va a ese modelo y la figura de aquí no se dibuja
+    if (h.m3) h.m3.posa(Q, hx, hy, hz, pelea, _P, x, by, z, s);
+    const dib = h.m3 ? 0 : s;
+    quatRows(_P, 0, BASE, 0, dib, dib, dib * (L.wide || 1));
     BASE[3] = x; BASE[7] = by; BASE[11] = z;
     const d4 = this.data, row = i * TW * 4;
     for (let j = 0; j < NB; j++) {
@@ -676,7 +682,7 @@ export class Crowd {
       let k = 0;
       for (let i = 0; i < this.n; i++) {
         const h = this.owners[i], L = h.look;
-        if (!h.posed || !has(L, h)) continue;
+        if (!h.posed || h.m3 || !has(L, h)) continue;
         if (bone < 0) { if (!h.umbM) continue; me.set(h.umbM.elements, k * 16); }
         else {
           const o = (i * TW + bone * 3) * 4, e = k * 16;
