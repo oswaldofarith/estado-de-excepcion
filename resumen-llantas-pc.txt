@@ -1,0 +1,16 @@
+ok   pc: hyundai_sonata estacionado pisa la calle {"nivel":0,"esquinas":[0.003,0.003,0.003,0.003],"peor":0.003,"antes":0.101,"sombra":0.03}
+ok   pc: hyundai_sonata andando en el tráfico pisa la calle [0.006,0.017,[9,0.003,0.004,-0.017,-0.017,0.09]]
+ok   pc: hyundai_sonata de lejos pisa la calle [{"nivel":1,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03},{"nivel":2,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03}]
+ok   pc: hyundai_sonata, la sombra a ras de la calle 0.03
+ok   pc: haval_h6 estacionado pisa la calle {"nivel":0,"esquinas":[-0.004,-0.003,-0.003,-0.003],"peor":0.004,"antes":0.101,"sombra":0.03}
+ok   pc: haval_h6 andando en el tráfico pisa la calle [0.008,0.024,[9,-0.003,-0.002,0.016,-0.024,0.09]]
+ok   pc: haval_h6 de lejos pisa la calle [{"nivel":1,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03},{"nivel":2,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03}]
+ok   pc: haval_h6, la sombra a ras de la calle 0.03
+ok   pc: great_wall_ora_5 estacionado pisa la calle {"nivel":0,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03}
+ok   pc: great_wall_ora_5 andando en el tráfico pisa la calle [0.006,0.028,[9,0,0.001,-0.028,-0.028,0.095]]
+ok   pc: great_wall_ora_5 de lejos pisa la calle [{"nivel":1,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03},{"nivel":2,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03}]
+ok   pc: great_wall_ora_5, la sombra a ras de la calle 0.03
+ok   pc: basura pisa la calle, quieto y andando, con un solo arreglo {"ruedas":6,"quieto":{"nivel":1,"esquinas":[-0.017,-0.017,-0.011,-0.011],"peor":0.017,"antes":0.06,"sombra":null},"peor":0.034,"medio":0.013749999999999998,"donde":[39,0.034,0.034,-0.003,-0.002,0.007]}
+ok   pc: mototaxi pisa la calle, quieto y andando, con un solo arreglo {"ruedas":4,"quieto":{"nivel":1,"esquinas":[-0.01,-0.01,0.002,0.002],"peor":0.01,"antes":0.06,"sombra":null},"peor":0.01,"medio":0.0017499999999999998,"donde":[9,-0.01,-0.01,0.002,0.002,0.03]}
+ok   pc: los demás carros de la calle también (5) [["basura","ai",1,0.042,0],["m_hyundai_creta","ai",1,0.013,0.1],["propio","quieto",0,0.005,0.1],["m_chevrolet_tracker","quieto",2,0,0.1],["m_chevrolet_sail","quieto",2,0,0.1],["m_great_wall_ora_5","quieto",2,0,0.106],["m_chery_tiggo_2_pro","ai",2,0,0.1]]
+ok   pc llantas: sin errores en la consola 
