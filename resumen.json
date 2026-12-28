@@ -1,0 +1,86 @@
+[
+ {
+  "size": "computadora",
+  "name": "empieza frente a la UPC de Sauces 9",
+  "ok": true,
+  "extra": "a 12.4 m de la garita, en -1330.7,-6870.5"
+ },
+ {
+  "size": "computadora",
+  "name": "mira hacia la UPC",
+  "ok": true,
+  "extra": "desvío 0.00 rad"
+ },
+ {
+  "size": "computadora",
+  "name": "la garita y su retén están armados",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "el Deepal S05 está estacionado al lado",
+  "ok": true,
+  "extra": "a 3.4 m"
+ },
+ {
+  "size": "computadora",
+  "name": "el letrero dice Sauces 9",
+  "ok": true,
+  "extra": "«5° Pasaje 3 NE» / «Sauces 9»"
+ },
+ {
+  "size": "computadora",
+  "name": "el aviso de bienvenida habla de Sauces 9",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "empieza frente a la UPC de Sauces 9",
+  "ok": true,
+  "extra": "a 12.4 m de la garita, en -1330.7,-6870.5"
+ },
+ {
+  "size": "telefono",
+  "name": "mira hacia la UPC",
+  "ok": true,
+  "extra": "desvío 0.00 rad"
+ },
+ {
+  "size": "telefono",
+  "name": "la garita y su retén están armados",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "el Deepal S05 está estacionado al lado",
+  "ok": true,
+  "extra": "a 3.4 m"
+ },
+ {
+  "size": "telefono",
+  "name": "el letrero dice Sauces 9",
+  "ok": true,
+  "extra": "«5° Pasaje 3 NE» / «Sauces 9»"
+ },
+ {
+  "size": "telefono",
+  "name": "el aviso de bienvenida habla de Sauces 9",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
