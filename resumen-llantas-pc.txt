@@ -1,0 +1,5 @@
+ok   pc: cnel_poer estacionado pisa la calle {"nivel":0,"esquinas":[0.002,0.003,0.003,0.002],"peor":0.003,"antes":0.101,"sombra":0.03}
+ok   pc: cnel_poer andando en el tráfico pisa la calle [0.008,0.036,[39,-0.036,-0.036,-0.002,-0.002,0.05]]
+ok   pc: cnel_poer de lejos pisa la calle {"nivel":1,"esquinas":[0,0,0,0],"peor":0,"antes":0.101,"sombra":0.03}
+ok   pc: cnel_poer, la sombra a ras de la calle 0.03
+ok   pc llantas: sin errores en la consola 
