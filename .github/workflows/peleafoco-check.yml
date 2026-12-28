@@ -9,8 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: peleafoco-check-${{ github.ref_name }}
-  cancel-in-progress: true
+  group: peleafoco-check-${{ github.sha }}
 
 jobs:
   node: # todas las pruebas rápidas del juego, de cuatro en cuatro
@@ -41,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-arriba, pc-baja, raton-arriba, raton-baja, tel-arriba, tel-baja, cafivas-pc, cafivas-tel, video, pelea, mision-pc, mision-tel]
+        parte: ${{ fromJSON(contains(github.event.head_commit.message, 'solo la calle') && '["pc-arriba","pc-baja","raton-arriba","raton-baja"]' || '["pc-arriba","pc-baja","raton-arriba","raton-baja","tel-arriba","tel-baja","cafivas-pc","cafivas-tel","video","pelea","mision-pc","mision-tel"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

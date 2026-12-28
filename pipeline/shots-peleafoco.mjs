@@ -131,10 +131,12 @@ const guarda = (pre, r) => { for (const [k, u] of Object.entries(r.fotos)) fs.wr
 const G = (r) => (r * 57.3).toFixed(0) + '°';
 const mira = (page, fin, ms, fotos, vivo) => page.evaluate(([a, b, c, d]) => window.__mira(a, b, c, d), [fin, ms, fotos, vivo]);
 
+// (a esta máquina le toma varios cuadros lentos enfocarlo)
+const enfocado = (page) => until(page, () => !!window.__gye.fight.foe, 30000);
 // todos los movimientos, con un mando y una cámara
 async function movimientos(page, size, pre, mando, pon, reach = 1.08) {
   const M = MANDO[mando];
-  const pos = async (d) => { const i = await pon(d); await page.waitForTimeout(500); return i; };
+  const pos = async (d) => { const i = await pon(d); await enfocado(page); await page.waitForTimeout(300); return i; };
   for (const [q, n] of [['R', 'lado-derecha'], ['L', 'lado-izquierda']]) {
     if (!check(size, `${pre}: hay un oponente`, await pos(1.25))) return;
     const c = await page.evaluate((q) => window.__tecla(q), q);
@@ -212,7 +214,7 @@ if (parte === 'pc' || parte === 'raton') {
     if (solo !== 'arriba') { await vista(page, true); await movimientos(page, parte, `${parte}-baja`, parte === 'pc' ? 'teclado' : 'raton', pon(page)); }
     if (parte === 'pc' && solo !== 'baja') {
       // el foco se suelta: al irse caminando y cuando él cae; después camina normal
-      await vista(page, false); await page.evaluate(() => window.__rival(1.25, 0)); await page.waitForTimeout(500);
+      await vista(page, false); await page.evaluate(() => window.__rival(1.25, 0)); await enfocado(page);
       const c = await page.evaluate(() => window.__tecla('B')); const p = mira(page, '!F.foe', 90000, []); await tecla(page, c, 'keyDown'); const r = await p;
       check(parte, 'al irse caminando, lo suelta', r.t > 0.8 && r.t < 3, `a los ${r.t.toFixed(1)} s, a ${r.d1.toFixed(1)} m`);
       await until(page, () => window.__gye.player.speed > 3 && Math.abs(Math.abs(window.__gye.player.heading) - Math.PI) < 0.3, 30000);
@@ -221,7 +223,7 @@ if (parte === 'pc' || parte === 'raton') {
       // paredes: esquivando contra una pared no la atraviesa
       const w = await page.evaluate(async () => { const g = window.__gye, P = g.player; let malo = 0, n = 0; const f = window.__foe;
         for (let R = 5; R < 90 && n < 6; R += 3) for (let i = 0; i < 24 && n < 6; i++) { const a = (i * Math.PI) / 12, x = window.__c.x + Math.cos(a) * R, z = window.__c.z + Math.sin(a) * R; if (g.world.blocked(x, z, 0.6) || !g.world.blocked(x + Math.cos(a) * 1.4, z + Math.sin(a) * 1.4, 0.2)) continue;
-          n++; window.__c = { ...window.__c, x, z }; const c0 = { ...window.__c }; window.__rival(1.1, a + Math.PI); g.fight.input.dash = null; const y = P.camYaw; const F = g.fight; F.enfoca(0.016); F.pl.pide = { x: Math.cos(a), y: -Math.sin(a) }; F.pl.pideT = 1;
+          n++; window.__c = { ...window.__c, x, z }; const c0 = { ...window.__c }; window.__rival(1.1, a + Math.PI); g.fight.input.dash = null; const y = P.camYaw; const F = g.fight; F.threat = window.__foe; F.enfoca(0.016); F.pl.pide = { x: Math.cos(a), y: -Math.sin(a) }; F.pl.pideT = 1;
           await new Promise((r) => { let k = 0; const q = () => (++k > 14 ? r() : requestAnimationFrame(q)); requestAnimationFrame(q); }); if (g.world.blocked(P.pos.x, P.pos.z, 0.1)) malo++; void c0; void y; }
         return { n, malo, ev: g.fight.stats.evasiones }; });
       check(parte, 'esquivando contra una pared no la atraviesa', w.n > 0 && w.malo === 0, JSON.stringify(w));
