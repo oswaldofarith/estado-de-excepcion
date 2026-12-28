@@ -1,0 +1,37 @@
+name: Las peleas publicadas (prueba)
+on:
+  push:
+    branches: [comprueba-pelea]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [pc-arriba, raton-baja, tel-baja, cafivas-tel, haval, ora5, peatones]
+    env:
+      BASE: https://oswaldofarith.github.io/estado-de-excepcion/
+      PARTE_: ${{ matrix.parte }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Esperar a que la página tenga esta versión
+        run: |
+          js=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1); echo "$js"
+          for i in $(seq 60); do curl -fsS "$BASE?x=$i" | grep -q "$js" && echo publicada && exit 0; sleep 15; done; exit 1
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          case "$PARTE_" in
+            haval|ora5) PARTE=panel node pipeline/shots-$PARTE_.mjs capturas ;;
+            peatones) node pipeline/shots-peatones.mjs capturas pc panel ;;
+            *) node pipeline/shots-peleafoco.mjs capturas "$PARTE_" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "capturas-${{ matrix.parte }}", path: capturas }
