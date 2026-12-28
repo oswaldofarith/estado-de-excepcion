@@ -1,0 +1,66 @@
+[
+ {
+  "et": "pc-dia",
+  "vista": "baja",
+  "k": 0.64,
+  "cuantos": 22,
+  "dentro": 21,
+  "personas": 29,
+  "con": {
+   "cpu": 1,
+   "cuadro": 1278.8,
+   "llamadas": 274,
+   "triangulos": 940630
+  },
+  "sin": {
+   "cpu": 0.6,
+   "cuadro": 1162.9,
+   "llamadas": 251,
+   "triangulos": 801022
+  },
+  "con2": {
+   "cpu": 0.7,
+   "cuadro": 1271.9,
+   "llamadas": 280,
+   "triangulos": 903030
+  },
+  "sin2": {
+   "cpu": 0.4,
+   "cuadro": 1165.4,
+   "llamadas": 251,
+   "triangulos": 801022
+  }
+ },
+ {
+  "et": "pc-dia",
+  "vista": "arriba",
+  "k": 0.9997436350343847,
+  "cuantos": 27,
+  "dentro": 25,
+  "personas": 29,
+  "con": {
+   "cpu": 0.7,
+   "cuadro": 702,
+   "llamadas": 132,
+   "triangulos": 515477
+  },
+  "sin": {
+   "cpu": 0.4,
+   "cuadro": 699.8,
+   "llamadas": 110,
+   "triangulos": 520661
+  },
+  "con2": {
+   "cpu": 0.7,
+   "cuadro": 699.3,
+   "llamadas": 132,
+   "triangulos": 515477
+  },
+  "sin2": {
+   "cpu": 0.5,
+   "cuadro": 699.1,
+   "llamadas": 110,
+   "triangulos": 520661
+  }
+ }
+]
