@@ -405,7 +405,7 @@ export class Police {
     const from = toB ? e.a : e.b, to = toB ? e.b : e.a;
     const car = new PatrolCar(this.world, x, z, Math.atan2(to.z - from.z, to.x - from.x), kind);
     car.mode = mode; car.lights = mode === 'chase'; car.home = home;
-    if (kind === 'muni') embarca(car, squadGeo(car.t.model)); // los militares van en el balde; la estacionada en la EAS está vacía
+    if (kind === 'muni') embarca(car); // los militares van en el balde; la estacionada en la EAS está vacía
     car.nav = { from, to, edge: e, stuck: 0, back: 0 };
     this.traffic.addVehicle(car);
     this.cars.push(car);

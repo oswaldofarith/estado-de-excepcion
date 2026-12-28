@@ -72,7 +72,7 @@ const HELPERS = () => {
   H.alone = (v) => {
     const saved = [];
     let o = v.mesh;
-    while (o.parent) { for (const c of o.parent.children) if (c !== o && !c.isLight) { saved.push([c, c.visible]); c.visible = false; } o = o.parent; }
+    while (o.parent) { for (const c of o.parent.children) if (c !== o && !c.isLight && !String(c.name).startsWith('militar')) { saved.push([c, c.visible]); c.visible = false; } o = o.parent; }
     return () => { for (const [c, vis] of saved) c.visible = vis; };
   };
   H.shoot = (cx, v, view, col, row, tw, th) => {
@@ -87,6 +87,8 @@ const HELPERS = () => {
     const fx = Math.cos(v.heading), fz = Math.sin(v.heading), sx = -fz, sz = fx;
     cam.position.set(v.pos.x + fx * a + sx * b, v.y + h, v.pos.z + fz * a + sz * b);
     cam.lookAt(v.pos.x + fx * (view[5] || 0), v.y + ly, v.pos.z + fz * (view[5] || 0));
+    // los militares se colocan una vez por cuadro según la cámara: aquí, para esta (sola, todos completos)
+    g.scene.updateMatrixWorld(); g.militares.emite(0, H.sola ? null : cam);
     g.renderer.render(g.scene, cam);
     const src = g.renderer.domElement, sw = src.width, sh = src.height;
     const cw = Math.min(sw, sh * tw / th), ch = cw * th / tw;
@@ -96,7 +98,7 @@ const HELPERS = () => {
     const c = document.createElement('canvas');
     c.width = cols * tw; c.height = Math.ceil(views.length / cols) * th;
     const cx = c.getContext('2d');
-    const back = alone ? H.alone(v) : () => {};
+    const back = alone ? H.alone(v) : () => {}; H.sola = !!alone;
     views.forEach((vw, i) => H.shoot(cx, v, vw, i % cols, Math.floor(i / cols), tw, th));
     back();
     return c.toDataURL('image/jpeg', 0.9);
@@ -181,9 +183,12 @@ const PONE = async (luces) => {
   v.mode = 'parked'; v.lights = luces; v.speed = 0; v.vel.x = v.vel.z = 0;
   v.pos.x = c.pos.x - fx * 9.5; v.pos.z = c.pos.z - fz * 9.5; v.heading = c.heading; v.sync();
   window.__car = v;
-  const det = await H.waitLevel(v, 0, 90000); await H.sleep(1500);
+  const det = await H.waitLevel(v, 0, 90000), M = g.militares;
+  for (let i = 0; i < 300 && !(M.mallas && M.mallas[0].mesh.material.map); i++) await H.sleep(200); // el modelo del militar
+  await H.sleep(1500);
+  for (let i = 0; i < 100 && H.hunde(v).peor > 0.04; i++) await H.sleep(300); // con pocos cuadros por segundo tarda en asentarse en la calle
   const b = v.mesh.userData.body, box = new g.THREE.Box3().setFromBufferAttribute(b.geometry.attributes.position);
-  return { sale: true, det, micas: !!v.micas, squad: v.squad.visible ? v.squad.geometry.index.count / 3 : 0, tris: H.tris(v), wheels: (b.userData.wheels || []).length, doors: Object.keys(H.openFrac(v)), tex: b.material.map ? b.material.map.image.width : 0, L: +(box.max.x - box.min.x).toFixed(2), W: +(box.max.z - box.min.z).toFixed(2), H: +box.max.y.toFixed(2), t: [v.t.L, v.t.W, v.t.H], tag: g.modelLabel(v), hunde: H.hunde(v) };
+  return { sale: true, det, micas: !!v.micas, squad: v.squad.visible ? v.squad.children.filter((s) => s.isObject3D && M.puestos.has(s)).length : 0, militares: !!M.mallas, tris: H.tris(v), wheels: (b.userData.wheels || []).length, doors: Object.keys(H.openFrac(v)), tex: b.material.map ? b.material.map.image.width : 0, L: +(box.max.x - box.min.x).toFixed(2), W: +(box.max.z - box.min.z).toFixed(2), H: +box.max.y.toFixed(2), t: [v.t.L, v.t.W, v.t.H], tag: g.modelLabel(v), hunde: H.hunde(v) };
 };
 // adelante, al costado (+ derecha), altura, a dónde mira, campo, hacia adelante
 const VIEWS = [[6.2, -4.2, 1.8, 0.9, 32], [0, -9.0, 1.5, 1.05, 32], [-6.4, -4.2, 2.3, 1.05, 32], [-6.4, 4.2, 2.3, 1.05, 32], [0, 9.0, 1.5, 1.05, 32], [6.2, 4.2, 1.8, 0.9, 32]];
@@ -196,7 +201,7 @@ const CRASH = [[6.2, -4.2, 1.8, 0.8, 30], [-6.4, -4.2, 2.3, 0.95, 32], [-6.4, 4.
 const HOJAS = { frente: [60, 0, 1.0, 1.0, 2.3], atras: [-60, 0, 1.0, 1.0, 2.3], izquierda: [0, -60, 1.05, 1.05, 3.25], derecha: [0, 60, 1.05, 1.05, 3.25], arriba: [0, -0.02, 61, 0.8, 3.25], frente34: [7.6, -6.2, 2.0, 0.9, 19], atras34: [-7.9, 5.8, 2.6, 0.95, 19] };
 const ID = 'veh:muni_dmax';
 const hojas = (page) => (vs, cols, alone, tw = 720, th = 450) => page.evaluate(([vs, cols, alone, tw, th]) => window.__H.sheet(window.__car, vs, cols, tw, th, alone), [vs, cols, alone, tw, th]);
-const bien = (r) => r.sale && r.det && r.micas && r.tex > 0 && r.wheels === 4 && r.doors.length === 2 && r.squad > 4000 && Math.abs(r.L - r.t[0]) < 0.1 && Math.abs(r.W - r.t[1]) < 0.12;
+const bien = (r) => r.sale && r.det && r.micas && r.tex > 0 && r.wheels === 4 && r.doors.length === 2 && r.squad === 5 && r.militares && Math.abs(r.L - r.t[0]) < 0.1 && Math.abs(r.W - r.t[1]) < 0.12;
 
 // ---------- el balde de cerca ----------
 if (want('balde')) {
@@ -279,12 +284,12 @@ for (const [mom, hora] of [['dia', 13], ['noche', 20.5]]) {
         junto(); await H.sleep(100); max = Math.max(max, v.absSpeed); tot += Math.hypot(v.pos.x - lx, v.pos.z - lz); lx = v.pos.x; lz = v.pos.z;
         if (tot > (o.foto.length + 1) * 5) o.foto.push(H.sheet(v, o.foto.length % 2 ? [[-7.4, -4.6, 2.7, 1.1, 38]] : [[7.6, 4.8, 2.3, 1.1, 38]], 1, 1100, 690, false));
       }
-      o.tot = +tot.toFixed(1); o.max = +max.toFixed(1); o.hunde = H.hunde(v).peor; o.squad = v.squad.visible;
+      o.tot = +tot.toFixed(1); o.max = +max.toFixed(1); o.hunde = H.hunde(v).peor; o.squad = v.squad.visible; o.cuerpos = g.militares.vistos; o.cajas = g.militares.enCajas;
       o.giro = (v.mesh.userData.body.userData.wheels || []).map((q, i) => +(1 - Math.abs(q.quaternion.toArray().reduce((s, n, k) => s + n * w0[i][k], 0))).toFixed(3));
       return o;
     }, mom === 'noche');
     r.foto.forEach((f, i) => save(`patrulla-${mom}-${i}.jpg`, f)); delete r.foto;
-    check(`patrulla ${mom}: anda por la calle con los militares, le giran las llantas y no flota`, r.lv === 0 && r.tot > 5 && r.squad && r.hunde < 0.12 && r.giro.some((n) => n > 0.001), JSON.stringify(r));
+    check(`patrulla ${mom}: anda por la calle con los militares, le giran las llantas y no flota`, r.lv === 0 && r.tot > 5 && r.squad && r.cuerpos >= 5 && !r.cajas && r.hunde < 0.12 && r.giro.some((n) => n > 0.001), JSON.stringify(r));
     // y si te persigue, prende la barra
     const c = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car; let a = 0, b = 0; for (let i = 0; i < 400 && !(a && b); i++) { g.police.level = Math.max(1, g.police.level); g.police.lastSeen.x = v.pos.x; g.police.lastSeen.z = v.pos.z; v.mode = 'chase'; v.lights = true; if (v.red.material === v.on[0]) a++; if (v.blue.material === v.on[1]) b++; await H.sleep(60); } return [a, b, v.squad.visible]; });
     check(`patrulla ${mom}: persiguiendo destella roja y azul`, c[0] > 0 && c[1] > 0, JSON.stringify(c));

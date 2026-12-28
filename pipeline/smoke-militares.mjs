@@ -44,7 +44,7 @@ for (const pose of Object.keys(POSTURAS)) {
   }
   check(`${pose}: sin números rotos`, !nan); check(`${pose}: los pies pisan`, piso[0] > -0.03 && piso[1] < 0.03, piso.map((v) => v.toFixed(3)).join(' a '));
   check(`${pose}: las manos agarran el fusil`, agarre < 0.02, (agarre * 100).toFixed(1) + ' cm'); check(`${pose}: nada se estira`, largo < 0.13, (largo * 100).toFixed(1) + ' cm');
-  check(`${pose}: el alto`, pose === 'sentado' ? alto < 1.55 : alto > 1.75 && alto < 1.9, alto.toFixed(2)); check(`${pose}: el fusil no toca el piso`, baja > 0.35, baja.toFixed(2));
+  check(`${pose}: el alto`, POSTURAS[pose].asiento !== undefined ? alto < 1.55 : alto > 1.75 && alto < 1.9, alto.toFixed(2)); check(`${pose}: el fusil no toca el piso`, baja > 0.35, baja.toFixed(2));
 }
 
 // ---------- en la escena ----------
