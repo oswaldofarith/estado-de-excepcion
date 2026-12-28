@@ -65,6 +65,10 @@ export function lodBus(v, px, pz) {
     u.dentGeo.dispose();
     u.dentGeo = u.origGeo = u.orig = u.lampShift = null;
   }
+  viste(v, lv);
+}
+function viste(v, lv) {
+  const body = v.mesh.userData.body, rear = v.mesh.userData.rear, u = body.userData;
   u.busLv = lv;
   const g = D.g, cola = rear.userData.body, L = lv === 1 ? '' : 'L';
   body.geometry = g['front' + L]; cola.geometry = g['rear' + L];
@@ -73,6 +77,14 @@ export function lodBus(v, px, pz) {
   luz(body, headMat, g.head); luz(cola, tailMat, g.tail);
   if (lv === 1) ponRuedas(body, cola); else quitaRuedas(body, cola);
   ponFuelle(v, lv);
+}
+// uno entero y recto, como se ve de cerca, para verlo aparte (el panel de administración); null mientras se baja.
+// arma: makeMetroMesh. Al quitarlo hay que devolver su fuelle (soltarFuelle)
+export function busEntero(arma) {
+  if (!D) { pideBus(); return null; }
+  const mesh = arma('metro');
+  viste({ mesh }, 1);
+  return mesh;
 }
 function luz(b, mat, g) {
   const c = b.children.find((q) => q.isMesh && q.material === mat);
