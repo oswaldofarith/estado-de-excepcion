@@ -1,0 +1,4 @@
+ok   pc panel: el Haval H6 se ve con su modelo y sale una sola vez {"n":1,"name":"Haval H6","doors":"puertas"}
+ok   pc panel: sin errores en la consola 
+ok   tel panel: el Haval H6 se ve con su modelo y sale una sola vez {"n":1,"name":"Haval H6","doors":"puertas"}
+ok   tel panel: sin errores en la consola 
