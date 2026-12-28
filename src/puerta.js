@@ -73,6 +73,12 @@ function skinOf(geo, t) {
   let a = rows.findIndex((q) => q !== null), b = NY - 1; while (b >= 0 && rows[b] === null) b--;
   if (a < 0 || b - a < 3) { a = 0; b = NY - 1; rows.fill(-W2); }
   for (let j = a; j <= b; j++) if (rows[j] === null) rows[j] = rows[j - 1];
+  // las molduras finas (el filo bajo la ventana) sobresalen entre fila y fila: la hoja y el hueco van por fuera de ellas
+  const M = 4, fine = look(geo, xs, Array.from({ length: NY * M }, (_, j) => y0 + (y1 - y0) * ((j + 0.5) / (NY * M))));
+  for (let j = a; j <= b; j++) for (let m = 0; m < M; m++) {
+    const zs = []; for (let i = 0; i < NX; i++) { const q = fine.z[(j * M + m) * NX + i]; if (q < rows[j]) zs.push(q); }
+    if (zs.length > NX / 2) rows[j] = Math.max(Math.min(rows[j], med(zs)), -W2 - 0.12);
+  }
   const h = (y1 - y0) / NY, w = len / NX, zAt = (j) => (j <= a ? rows[a] : j > b ? rows[b] : (rows[j - 1] + rows[j]) / 2); // en los bordes entre filas
   const zh = rows[a + ((b - a) >> 2)]; // la bisagra
   const leaf = { p: [], c: [] }, hole = { p: [], c: [] };

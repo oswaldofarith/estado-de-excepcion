@@ -84,6 +84,7 @@ export class Player {
         if (!this.world.blocked(x, z) && !(strict && this.carAt(x, z, v))) spot = { x, z, s };
       }
       v.driver = null;
+      if (v.t.onSync && v.mesh) v.t.onSync(v); // el muñeco de la moto deja de verse apenas se baja él
       this.vehicle = null;
       this.entering = null;
       this.mesh.visible = true;
@@ -256,7 +257,7 @@ export class Player {
       this.heading = f.h - side * P.yaw + (e.h0 || 0) * (1 - smooth(e.bt / 0.25));
       this.speed = 0;
       e.w = Math.min(1, e.w + dt / 0.16);
-      this.sizeTo(e.bt > plan.T * 0.34 ? plan.s1 : e.ds, dt);
+      this.sizeTo(e.bt > plan.T * 0.28 ? plan.s1 : e.ds, dt);
       this.sync(dt); this.synced = true;
       this.poseIn(e, f, P, smooth(e.w), dt);
       animateHero(this.mesh, 0, dt, 0, groundY);

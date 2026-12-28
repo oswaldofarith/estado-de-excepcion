@@ -17,7 +17,7 @@ const check = (name, ok, extra = '') => { if (!ok) fails++; const s = `${ok ? 'o
 const sizes = {
   pc: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
-  mini: { viewport: { width: 640, height: 400 }, deviceScaleFactor: 1 },
+  mini: { viewport: { width: 760, height: 500 }, deviceScaleFactor: 1 },
 };
 const save = (file, url) => fs.writeFileSync(`${out}/${file}`, Buffer.from(url.split(',')[1], 'base64'));
 async function open(size, q) {
@@ -111,7 +111,7 @@ const HELPERS = () => {
     r.in = P.vehicle === v;
     for (let i = 0; i < 18; i++) { H.step(); if (film && i % film === 0) grab(); }
     tile('manejando');
-    if (off && r.in) { r.offR = P.toggleCar(); const dx = P.pos.x - v.pos.x, dz = P.pos.z - v.pos.z; r.off = Math.sign(dz * Math.cos(v.heading) - dx * Math.sin(v.heading)); run(1.3, 0.2, 'baja'); }
+    if (off && r.in) { r.offR = P.toggleCar(); const dx = P.pos.x - v.pos.x, dz = P.pos.z - v.pos.z; r.off = Math.sign(dz * Math.cos(v.heading) - dx * Math.sin(v.heading)); run(1.6, 0.2, 'baja'); }
     const cols = 6, rows = Math.ceil(tiles.length / cols), s = document.createElement('canvas');
     s.width = tw * cols; s.height = th * rows + 24; const cx = s.getContext('2d');
     cx.fillStyle = '#15181c'; cx.fillRect(0, 0, s.width, s.height); cx.fillStyle = '#fff'; cx.font = 'bold 16px sans-serif'; cx.fillText(name, 8, 17);
@@ -128,7 +128,7 @@ const HELPERS = () => {
 const solo = process.env.SOLO ? process.env.SOLO.split(',') : null;
 for (const low of [true, false]) {
   if (solo && !solo.some((k) => k !== 'pantalla' && k.startsWith('arriba') === !low)) continue;
-  const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
+  const { ctx, page, errors } = await open('mini', 'en=seminario&hora=11');
   await page.evaluate((b) => window.__gye.setView(b), low);
   await page.waitForTimeout(9000);
   await page.evaluate(HELPERS);

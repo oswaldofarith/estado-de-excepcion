@@ -125,7 +125,7 @@ export function exitPoint(S) {
 // tamaño del cuerpo ya sentado, para que quepa bajo el techo
 export function seatScale(S, s) {
   if (S.kind === 'moto' || S.kind === 'open') return Math.min(s, 1);
-  return Math.min(s, 1, S.kind === 'climb' ? 1 : Math.max(0.8, (S.roof - S.seat.y) / 0.9));
+  return Math.min(s, 1, S.kind === 'climb' ? 1 : Math.max(0.8, (S.roof - S.seat.y) / 0.97));
 }
 export const doorScale = (S, s) => Math.min(s, S.kind === 'climb' && S.big ? 1.3 : 1.18);
 
@@ -145,23 +145,23 @@ function planCar(S, s0, s1) {
   const mx = hx - 0.64 * len, md = d + 0.24 + 0.1 * s0;
   const T = 1.66, open = 0.16, close = 1.28;
   const hipX = curve([0, p.x], [0.24, p.x - 0.03], [0.62, mx], [0.92, lerp(mx, seat.x, 0.5)], [1.2, seat.x], [T, seat.x]);
-  const hipD = curve([0, p.d], [0.24, p.d + 0.03], [0.62, md], [0.9, d - 0.02], [1.16, seat.d + 0.03], [1.3, seat.d], [T, seat.d]);
-  const sit = curve([0, 0], [0.62, 0.05], [0.8, 0.22], [1.14, 0.96], [1.3, 1], [T, 1]);
+  const hipD = curve([0, p.d], [0.24, p.d + 0.03], [0.62, md], [0.76, md - 0.07], [0.94, d - 0.04], [1.18, seat.d + 0.03], [1.3, seat.d], [T, seat.d]);
+  const sit = curve([0, 0], [0.56, 0.05], [0.72, 0.3], [0.86, 0.62], [1.06, 0.97], [1.24, 1], [T, 1]);
   const yaw = curve([0, p.yaw], [0.24, p.yaw - 0.05], [0.62, 0.72], [0.9, 0.42], [1.2, 0.1], [1.4, 0], [T, 0]);
-  const lean = curve([0, 0.08], [0.18, 0.3], [0.42, 0.14], [0.62, 0.2], [0.86, 0.62], [1.06, 0.6], [1.34, -0.1], [T, -0.16]);
-  const tilt = curve([0, 0], [0.62, 0.02], [0.88, 0.26], [1.08, 0.2], [1.32, 0], [T, 0]);
-  const head = curve([0, 0.25], [0.2, 0.42], [0.5, 0.2], [0.72, 0.34], [0.95, 0.5], [1.12, 0.42], [1.4, 0.05], [T, 0]);
+  const lean = curve([0, 0.08], [0.18, 0.3], [0.42, 0.14], [0.62, 0.36], [0.82, 0.86], [1.04, 0.74], [1.36, -0.06], [T, -0.16]);
+  const tilt = curve([0, 0], [0.7, 0], [0.9, 0.12], [1.08, 0.12], [1.32, 0], [T, 0]);
+  const head = curve([0, 0.25], [0.2, 0.42], [0.5, 0.2], [0.72, 0.42], [0.92, 0.6], [1.12, 0.46], [1.4, 0.06], [T, 0]);
   const headYaw = curve([0, 0], [0.6, 0.1], [1.0, 0], [1.24, -0.4], [1.42, -0.35], [T, 0]);
   const L = foot(f.L, { t0: 0.3, t1: 0.56, to: gnd(hx - 0.7 * len, d + 0.34 + 0.08 * s0, 0.6), lift: 0.08 },
     { t0: 0.98, t1: 1.32, to: { x: hx - 0.2, d: seat.d + 0.14, y: floor, yaw: -0.06 }, lift: 0.17, early: 2 });
   const R = foot(f.R, { t0: 0.48, t1: 0.86, to: { x: hx - 0.2, d: seat.d - 0.12, y: floor, yaw: 0.05 }, lift: 0.17, early: 2.1 });
   const wheel = (dz) => ({ x: Math.min(hx - 0.34 * len, seat.x + 0.46), y: seat.y + 0.34, d: seat.d + dz });
-  const gripW = curve([0, 0], [0.15, 1], [0.44, 1], [0.6, 0], [1.14, 0], [1.3, 1], [1.54, 1], [T, 0.7]);
-  const wheelL = curve([0, 0], [0.62, 0], [0.86, 0.8], [1.08, 0.8], [1.24, 0], [T, 0]);
+  const gripW = curve([0, 0], [0.15, 1], [0.44, 1], [0.6, 0], [1.12, 0], [1.27, 1], [1.4, 1], [1.56, 0], [T, 0]);
+  const wheelL = curve([0, 0], [0.62, 0], [0.86, 0.8], [1.06, 0.8], [1.2, 0], [1.4, 0], [1.6, 0.9], [T, 0.9]);
   const wheelR = curve([0, 0], [0.6, 0], [0.84, 1], [T, 1]);
   const r = len - 0.13;
   return { T, open, close, s1, pose(t, th) {
-    const hy = t < 0.9 ? S.handle : S.handle - 0.12, rr = t < 0.9 ? r : r * 0.72, inn = t < 0.9 ? 0.02 : -0.07;
+    const hy = t < 0.9 ? S.handle : S.handle - 0.12, rr = t < 0.9 ? r : r * 0.72, inn = t < 0.9 ? 0.02 : -0.15;
     const grip = { x: hx - rr * Math.cos(th) + inn * Math.sin(th), y: hy, d: d + rr * Math.sin(th) + inn * Math.cos(th) };
     return { hip: { x: hipX(t), d: hipD(t) }, sit: sit(t), yaw: yaw(t), lean: lean(t), tilt: tilt(t), head: head(t), headYaw: headYaw(t), L: L(t), R: R(t),
       handL: [[grip, gripW(t)], [wheel(0.15), wheelL(t)]], handR: [[wheel(-0.15), wheelR(t)]], fistL: Math.max(gripW(t), wheelL(t)), fistR: wheelR(t) };
@@ -175,22 +175,22 @@ function planClimb(S, s0, s1) {
   const K = (...a) => curve(...a.map(([t, v]) => [t * k, v]));
   const hipX = K([0, p.x], [0.22, p.x - 0.03], [0.6, mx - 0.05], [1.05, mx], [1.55, seat.x], [1.95, seat.x]);
   const hipD = K([0, p.d], [0.22, p.d + 0.03], [0.6, md], [0.82, d + 0.2], [1.12, d + 0.02], [1.42, seat.d], [1.95, seat.d]);
-  const sit = K([0, 0], [1.3, 0], [1.75, 1], [1.95, 1]);
+  const sit = big ? K([0, 0], [1.3, 0], [1.75, 1], [1.95, 1]) : K([0, 0], [0.62, 0], [0.9, 0.22], [1.15, 0.6], [1.5, 1], [1.95, 1]);
   const up = K([0, 0], [0.6, 0], [0.98, step], [1.36, floor], [1.95, floor]);
   const yaw = K([0, p.yaw], [0.6, 1.45], [1.1, 1.35], [1.5, 0.4], [1.75, 0], [1.95, 0]);
-  const lean = K([0, 0.08], [0.18, 0.2], [0.5, 0.08], [0.85, 0.34], [1.2, 0.36], [1.5, 0.2], [1.95, -0.05]);
+  const lean = big ? K([0, 0.08], [0.18, 0.2], [0.5, 0.08], [0.85, 0.34], [1.2, 0.36], [1.5, 0.2], [1.95, -0.05]) : K([0, 0.08], [0.18, 0.2], [0.5, 0.12], [0.8, 0.6], [1.2, 0.6], [1.5, 0.15], [1.95, -0.05]);
   const head = K([0, 0], [0.6, -0.12], [1.05, 0.12], [1.4, 0.25], [1.95, 0]);
   const L = foot(f.L, { t0: 0.34 * k, t1: 0.68 * k, to: { x: mx + 0.1, d: d + 0.06, y: step, yaw: 1.4 }, lift: 0.14, early: 1.8 },
     { t0: 1.16 * k, t1: 1.5 * k, to: { x: hx - 0.2, d: seat.d + 0.12, y: floor, yaw: 0.2 }, lift: 0.14, early: 1.8 });
   const R = foot(f.R, { t0: 0.26 * k, t1: 0.42 * k, to: gnd(mx - 0.14, d + 0.42 + 0.06 * s0, 1.35), lift: 0.06 },
     { t0: 0.78 * k, t1: 1.18 * k, to: { x: mx - 0.05, d: d - 0.3, y: floor, yaw: 1.1 }, lift: 0.16, early: 1.6 });
-  const gripW = K([0, 0], [0.15, 1], [0.38, 1], [0.52, 0], [1.42, 0], [1.6, 1], [1.95, 1]);
+  const gripW = K([0, 0], [0.15, 1], [0.38, 1], [0.52, 0], [1.36, 0], [1.55, 1], [1.68, 1], [1.84, 0], [1.95, 0]);
   const barL = K([0, 0], [0.42, 0], [0.62, 1], [1.22, 1], [1.42, 0], [1.95, 0]);
   const barR = K([0, 0], [0.4, 0], [0.62, 1], [1.12, 1], [1.4, 0], [1.95, 0]);
   const wheelR = K([0, 0], [1.3, 0], [1.55, 1], [1.95, 1]);
   const r = len - 0.13, by = Math.min(S.y1 - 0.25, floor + (big ? 0.95 : 0.75));
   return { T, open, close, s1, pose(t, th) {
-    const inn = t < 1 ? 0.02 : -0.06, rr = t < 1 ? r : r * 0.7;
+    const inn = t < 1 ? 0.02 : -0.15, rr = t < 1 ? r : r * 0.7;
     const grip = { x: hx - rr * Math.cos(th) + inn * Math.sin(th), y: S.handle + (t < 1 ? 0 : 0.25), d: d + rr * Math.sin(th) + inn * Math.cos(th) };
     return { hip: { x: hipX(t), d: hipD(t) }, sit: sit(t), up: up(t), yaw: yaw(t), lean: lean(t), tilt: 0, head: head(t), headYaw: 0, L: L(t), R: R(t),
       handL: [[grip, gripW(t)], [{ x: hx - 0.06, y: by, d: d + 0.01 }, barL(t)]],
