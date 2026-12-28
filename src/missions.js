@@ -23,7 +23,9 @@
 // no se vuelve a pagar y la repetición no se guarda (al recargar la página, simplemente se acabó).
 import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
 import { ownName } from './carmodels.js';
+import { cargaJJ, makeJJ } from './jj.js';
 import { heightAt } from './terrain.js';
+import { groundY, tickSuelo } from './suelo.js';
 import { edgesNear } from './graph.js';
 import { JobMarks } from './jobmarks.js';
 import { money$ } from './economy.js';
@@ -246,25 +248,36 @@ export class Missions {
       if (this.people.has(pid)) continue;
       const pl = this.places[pid];
       if (!pl || Math.hypot(pl.x - px, pl.z - pz) > 360) continue;
-      const c = CHARACTERS[pl.who];
+      const c = CHARACTERS[pl.who], d = pl.who === 'jj' ? cargaJJ() : null; // JJ tiene su modelo 3D; mientras baja, la figura de siempre
+      if (d) { this.people.set(pid, this.jj3d(d, role, pl)); continue; }
       const g = makePerson(Math.random, { ...(c && c.npc), hail: role === 'giver', scale: 1.06 });
       g.position.set(pl.x, heightAt(pl.x, pl.z), pl.z);
       g.rotation.y = -(pl.h + Math.PI);
       this.scene.add(g);
-      this.people.set(pid, { g, role, t: Math.random() * 6, x: pl.x, z: pl.z });
+      this.people.set(pid, { g, role, t: Math.random() * 6, x: pl.x, z: pl.z, jj: pl.who === 'jj' });
     }
+  }
+  jj3d(d, role, pl) {
+    const g = makeJJ(d);
+    g.position.set(pl.x, heightAt(pl.x, pl.z), pl.z);
+    g.rotation.y = -(pl.h + Math.PI);
+    this.scene.add(g);
+    return { g, role, t: 0, x: pl.x, z: pl.z, jj: true, m: true };
   }
   removePerson(p) {
     if (!p || !p.g) return;
     this.scene.remove(p.g);
+    if (p.m) { p.g.userData.quita(); p.g = null; return; }
     p.g.userData.body.geometry.dispose();
     if (p.g.userData.arm) p.g.userData.arm.geometry.dispose();
     p.g = null;
   }
   animatePeople(dt, px, pz) {
-    for (const p of this.people.values()) {
+    for (const [pid, p] of this.people) {
       if (!p.g) continue;
       p.t += dt;
+      if (p.jj && !p.m) { const d = cargaJJ(), pl = this.places[pid]; if (d && pl) { this.removePerson(p); this.people.set(pid, this.jj3d(d, p.role, pl)); continue; } }
+      if (p.m) { this.animateJJ(p, dt, px, pz); continue; }
       animatePerson(p.g, 0, dt);
       const arm = p.g.userData.arm;
       if (arm) arm.rotation.x = Math.sin(p.t * 6) * 0.45;
@@ -273,6 +286,19 @@ export class Missions {
       const d = Math.hypot(px - p.x, pz - p.z);
       if (d < 30 && d > 0.5) p.g.rotation.y = -Math.atan2(pz - p.z, px - p.x);
     }
+  }
+
+  // JJ te espera con el brazo en alto y cada tanto mira la hora; al acercarte voltea, te sigue con la mirada y baja el brazo
+  animateJJ(p, dt, px, pz) {
+    const g = p.g, d = Math.hypot(px - p.x, pz - p.z);
+    if (d < 60) tickSuelo(p.x, p.z);
+    g.position.y = Math.max(heightAt(p.x, p.z), groundY(p.x, p.z)); // sobre la vereda dibujada
+    if (d < 30 && d > 0.5) {
+      const a = -Math.atan2(pz - p.z, px - p.x) - g.rotation.y;
+      g.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 4);
+    }
+    const act = p.role !== 'giver' ? 'espera' : d < 9 ? null : d < 30 ? 'brazo' : 'llama';
+    g.userData.posa(dt, { act, mira: d < 45 ? { x: px, z: pz } : null, v: 0 });
   }
 
   // ---------- cada cuadro ----------
