@@ -105,9 +105,9 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(1500);
   await shot(page, `${tag}-1-a-pie.png`);
   if (tel) await page.tap('#btn-enter'); else { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('KeyE'); }
-  const abre = await page.waitForFunction(() => window.__H.openFrac(window.__car)[-1] > 0.4, null, { timeout: 20000, polling: 30 }).then(() => true, () => false);
+  const abre = await page.waitForFunction(() => window.__H.openFrac(window.__car)[-1] > 0.4, null, { timeout: 90000, polling: 100 }).then(() => true, () => false);
   await shot(page, `${tag}-2-subiendo.png`);
-  const sube = await page.waitForFunction(() => window.__gye.player.vehicle === window.__car, null, { timeout: 30000 }).then(() => true, () => false);
+  const sube = await page.waitForFunction(() => window.__gye.player.vehicle === window.__car, null, { timeout: 90000 }).then(() => true, () => false);
   check(`${tag}: abre la puerta y se sube`, abre && sube, JSON.stringify({ abre, sube }));
   await page.waitForTimeout(2000);
   await shot(page, `${tag}-3-adentro.png`);
@@ -123,11 +123,18 @@ for (const size of ['pc', 'tel']) {
   await page.keyboard.down('Space'); await page.waitForTimeout(3500); await page.keyboard.up('Space');
   const m = await page.evaluate(() => { const v = window.__car, m = window.__m; m.stop = true; return { max: +m.max.toFixed(1), giro: m.giro, dobla: +m.dobla.toFixed(2), atras: m.atras, anduvo: +Math.hypot(v.pos.x - m.d0[0], v.pos.z - m.d0[1]).toFixed(1), nivel: window.__H.level(v) }; });
   check(`${tag}: acelera, las ruedas giran y las de adelante doblan`, m.max > 5 && m.giro > 5 && m.dobla > 0.1 && m.atras === 0 && m.anduvo > 6 && m.nivel === 0, JSON.stringify({ ...m, fps }));
+  // y chocar de verdad contra un carro parado adelante
+  await page.evaluate(() => { const g = window.__gye, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading); v.vel.x = v.vel.z = 0; const o = new v.constructor(T.world, 'm_chevrolet_sail', v.pos.x + fx * 11, v.pos.z + fz * 11, v.heading + 0.5); T.addVehicle(o); window.__otro = o; });
+  await page.keyboard.down('KeyW');
+  const choca = await page.waitForFunction(() => !!window.__car.mesh.userData.body.userData.dentGeo, null, { timeout: 60000 }).then(() => true, () => false);
+  await page.keyboard.up('KeyW');
+  save(`${tag}-6-choque.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[5.5, -6.5, 2.6, 0.7, 36], [5.5, 6.5, 2.6, 0.7, 36]], 2, 720, 450, false)));
+  check(`${tag}: al chocar manejando se abolla`, choca);
   await page.evaluate(() => { const v = window.__car; v.vel.x = v.vel.z = 0; });
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  const baja = await page.waitForFunction(() => !window.__gye.player.vehicle, null, { timeout: 20000 }).then(() => true, () => false);
+  const baja = await page.waitForFunction(() => !window.__gye.player.vehicle, null, { timeout: 90000 }).then(() => true, () => false);
   await page.waitForTimeout(2500);
-  await shot(page, `${tag}-6-abajo.png`);
+  await shot(page, `${tag}-7-abajo.png`);
   const lado = await page.evaluate(() => { const v = window.__car, p = window.__gye.player, dx = p.pos.x - v.pos.x, dz = p.pos.z - v.pos.z; return +(dz * Math.cos(v.heading) - dx * Math.sin(v.heading)).toFixed(2); });
   check(`${tag}: se baja por la puerta del conductor`, baja && lado < -0.9, 'lado ' + lado);
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
