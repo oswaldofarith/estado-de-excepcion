@@ -37,4 +37,12 @@ export const MODELOS = {
     pega: (x, y, z) => { const az = Math.abs(z); if (z > .108 && y < -.018 && y > -.158) return 'thighR'; if (y > -.02 && y < .076 && (az > .098 || (x > .05 && z > .05))) return 'hips';
       if (y > .080 && y < .165) return 'chest'; if (y >= .165 && y < .335 && az < .096 && !(y > .30 && az < .062)) return 'chest'; return null; },
     J: { hips: [0, .030, 0], spine: [-.004, .072, 0], chest: [-.010, .130, 0], head: [-.012, .345, 0], arm: [-.022, .276, .124], fore: [-.022, .158, .172], muneca: .030, thigh: [-.006, -.012, .060], rodilla: -.225, tobillo: -.440 } },
+  // el militar (militares3d.js): sin fusil, que va aparte
+  'militar': { glb: '16-militar.glb',
+    // la É de EJÉRCITO cae justo donde se parte la textura del pecho
+    placa: [(x, y, z) => x > .08 && y > .236 && y < .275 && z > -.002 && z < .025, (x, y, z) => { const a = (y + .5) * 1.86 - 1.372, b = z * 1.86 - .003; return [(343 - 505 * a + 21 * b) / 1024, (915 - 112 * a + 445 * b) / 1024]; }],
+    alto: 1.75, cerca: 7600, flecos: true, axila: .128, cuello: .345, tiro: -.092, suave: .010,
+    pega: (x, y, z) => { const az = Math.abs(z); if (z > .112 && y < -.022 && y > -.165) return 'thighR'; if (z < -.098 && y < .068 && y > -.02) return 'hips';
+      if (x < -.072 && y > .05 && y < .33 && az < .115) return 'chest'; if (y > .074 && y < .128) return 'chest'; if (x > .055 && y > .074 && y < .30 && az < .10) return 'chest'; if (z < -.045 && z > -.10 && x > .02 && y > .27 && y < .375) return 'chest'; return null; },
+    J: { hips: [0, .030, 0], spine: [-.004, .080, 0], chest: [-.010, .130, 0], head: [-.012, .345, 0], arm: [-.030, .272, .122], fore: [-.028, .140, .180], muneca: .022, thigh: [-.004, -.012, .058], rodilla: -.240, tobillo: -.420 } },
 };
