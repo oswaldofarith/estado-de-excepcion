@@ -155,7 +155,7 @@ export class Traffic {
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
     // y en sus doce sectores, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
-    if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
+    if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.conSalida(e) && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -181,14 +181,20 @@ export class Traffic {
     return e.moto;
   }
 
+  // ¿puede seguir la mototaxi por esta calle sin acabar fuera de su sector? Una de una sola vía tiene que llevar a otra suya
+  conSalida(e, n = 4) {
+    return this.popular(e) && (!e.oneway || n === 0 || e.b.edges.some((f) => f !== e && f.drive && !f.steps && (!f.oneway || f.a === e.b) && this.conSalida(f, n - 1)));
+  }
+
   pickNext(v) {
     const ai = v.ai;
     const din = Math.atan2(ai.to.z - ai.from.z, ai.to.x - ai.from.x);
     let opts = ai.to.edges.filter((e) => e !== ai.edge && e.drive && !e.steps && (!e.oneway || e.a === ai.to));
     // la mototaxi no sale de su sector ni se mete a las avenidas: donde se acaban sus calles, da la vuelta
     if (v.t.group === 'mototaxi') {
-      const suyas = opts.filter((e) => this.popular(e));
-      if (suyas.length || !ai.edge.oneway) opts = suyas;
+      const suyas = opts.filter((e) => this.popular(e)), libres = suyas.filter((e) => this.conSalida(e));
+      if (libres.length || !ai.edge.oneway) opts = libres;
+      else if (suyas.length) opts = suyas;
     }
     // el tráiler sigue su ruta hacia el puerto o hacia la salida (carga.js)
     let next = v.cargo ? cargoNext(v, ai) || null : null;
