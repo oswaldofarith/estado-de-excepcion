@@ -225,7 +225,7 @@ export function bajaSombra(m, sube) {
     const rear = m.userData.rear;
     for (const g of rear ? [m, rear] : [m]) for (const c of g.children) if (c.isMesh && c.position.y === 0.16 && c.material && c.material.depthWrite === false) l.push(c);
   }
-  const y = Math.max(0.03, 0.16 - sube);
+  const y = Math.max(0.03, 0.16 - sube * 1.35);
   for (const c of l) c.position.y = y;
 }
 
@@ -424,7 +424,7 @@ export class Vehicle {
   // La calle se dibuja unos centímetros encima del terreno, y la vereda más: Rapier lleva las llantas sobre lo dibujado, y
   // todos los demás carros (parqueados, del tráfico, el que dejaste) se apoyan aquí. Sin esto se les hundían 10 cm las llantas.
   // apoyo: { k (0..1, cuánto vale), y (altura sobre el terreno), p (cabeceo), r (ladeo) }
-  // Devuelve el apoyo si además trae la inclinación (quieto, en las cuatro llantas); el que va andando solo sube.
+  // Quieto, en las cuatro llantas; andando, en los dos ejes y de a poco. Devuelve null si la inclinación la da el terreno o la vía.
   asienta(rs) {
     const a = this.apoyo;
     if (!a) return null;
@@ -444,9 +444,11 @@ export class Vehicle {
     a.en = null;
     if (!pisoListo(x, z)) return null; // de una cuadra a otra que no está lista, sigue a la altura que traía
     const l = this.t.L * 0.31, fx = Math.cos(h) * l, fz = Math.sin(h) * l, ref = this.y + a.y;
-    const y = Math.max(via, Math.min(0.4, (groundY(x + fx, z + fz, ref) + groundY(x - fx, z - fz, ref)) / 2 - this.y));
-    a.y += (y - a.y) * (this.driver === null || !a.ya ? 1 : 0.25); a.ya = true; // de a poco: las líneas pintadas y los bordillos no lo hacen brincar
-    return null;
+    const f = groundY(x + fx, z + fz, ref), b = groundY(x - fx, z - fz, ref), k = this.driver === null || !a.ya ? 1 : 0.3; // que un bordillo no lo haga brincar
+    a.y += (Math.max(via, Math.min(0.4, (f + b) / 2 - this.y)) - a.y) * k;
+    a.p = (a.p || 0) + (Math.atan2(f - b, 2 * l) - (a.p || 0)) * k;
+    a.r = (a.r || 0) * (1 - k); a.ya = true;
+    return rs == null ? a : null;
   }
   apoya() {
     const a = this.apoyo, fx = Math.cos(this.heading), fz = Math.sin(this.heading), L = Math.max(0.5, this.t.L * 0.31), W = Math.max(0.2, this.t.W * 0.43);
