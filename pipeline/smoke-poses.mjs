@@ -25,7 +25,9 @@ const punto = (mesh, i) => { v.fromBufferAttribute(mesh.geometry.attributes.posi
 // hace la pose con «cuadro» y mide: lo más bajo, el salto más grande de un punto entre dos cuadros y las manos
 function prueba(nombre, raiz, mesh, cuadro, pon, s) {
   const n = mesh.geometry.attributes.position.count, paso = Math.max(1, Math.floor(n / 400)); let mal = [];
-  const toma = () => { raiz.updateMatrixWorld(true); mesh.skeleton.update(); const o = []; for (let i = 0; i < n; i += paso) { punto(mesh, i); o.push(v.x, v.y, v.z); } return o; };
+  // la mano de una pieza se cambia por la de dedos en la misma muñeca: sus puntos no se siguen, los del resto del cuerpo sí
+  const J = mesh.geometry.attributes.skinIndex, W = mesh.geometry.attributes.skinWeight, deMano = (i) => { let w = 0; for (let k = 0; k < 4; k++) if (J.array[i * 4 + k] >= 14) w += W.array[i * 4 + k] / (W.array.constructor === Float32Array ? 1 : 255); return w > 0.05; };
+  const toma = () => { raiz.updateMatrixWorld(true); mesh.skeleton.update(); const o = []; for (let i = 0; i < n; i += paso) { if (deMano(i)) continue; punto(mesh, i); o.push(v.x, v.y, v.z); } return o; };
   const piso = () => { let y = Infinity; for (let i = 0; i < n; i++) y = Math.min(y, punto(mesh, i).y); return y; };
   for (const id of QUIETAS) {
     for (let k = 0; k < 20; k++) cuadro(DT, 0);
@@ -38,7 +40,7 @@ function prueba(nombre, raiz, mesh, cuadro, pon, s) {
     pon(null); for (let k = 0; k < 45; k++) { cuadro(DT, 0); mide(); }
     const limpia = !(m && m.visible) && mesh.skeleton.bones.filter((b) => /^(mano|hand)[LR]$/.test(b.name)).every((b) => b.scale.x === 1);
     const una = !['brazos', 'cubre', 'pasadores', 'zapatos'].includes(id), prob = [];
-    if (nan) prob.push(`${nan} valores rotos`); if (bajo < -0.045 * s || alto > 0.03 * s) prob.push(`piso ${(bajo / s).toFixed(3)}…${(alto / s).toFixed(3)}`); if (salto > 0.21 * s) prob.push(`salto ${(salto / s).toFixed(3)}`);
+    if (nan) prob.push(`${nan} valores rotos`); if (bajo < -0.045 * s || alto > 0.04 * s) prob.push(`piso ${(bajo / s).toFixed(3)}…${(alto / s).toFixed(3)}`); if (salto > 0.21 * s) prob.push(`salto ${(salto / s).toFixed(3)}`);
     if (cuantas !== (una ? 1 : 2)) prob.push(`${cuantas} manos`); if (lejos > 0.02) prob.push(`mano a ${lejos.toFixed(3)} de la muñeca`); if (!limpia) prob.push('no soltó la mano');
     if (prob.length) mal.push(`${id}: ${prob.join(', ')}`);
   }

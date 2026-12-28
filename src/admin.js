@@ -711,7 +711,7 @@ export class Admin {
     if (fr0) { // una persona: de los pies a la mano levantada, en la franja libre
       const V = this.$.view, alto = box.max.y * 1.2, seno = 0.32, vis = alto * Math.sqrt(1 - seno * seno) + box.max.y * 0.32 * seno * 2;
       dir.set(0.78, seno / Math.sqrt(1 - seno * seno) * Math.hypot(0.78, 0.62), 0.62).normalize(); c.y = alto * 0.49;
-      dist = V.clientHeight / 2 / Math.tan(fov / 2) * Math.max(vis / (fr0[1] - fr0[0]), (box.max.y * 0.85) / V.clientWidth) + box.max.y * 0.2;
+      dist = V.clientHeight / 2 / Math.tan(fov / 2) * Math.max((vis * 0.86) / (fr0[1] - fr0[0]), (box.max.y * 0.85) / V.clientWidth) + box.max.y * 0.2;
     }
     cam.position.copy(c).addScaledVector(dir, dist);
     cam.near = Math.max(0.02, dist / 400); cam.far = dist * 12 + rad * 4;
@@ -1052,6 +1052,7 @@ export class Admin {
     }
     if (it.hero) {
       g = makeHero();
+      this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, 1.84 * g.scale.x, 0.7)); // de pie, aunque se lo abra agachado
       this.anim = (dt) => { g.userData.gesto = V.pose; animateHero(g, anda(V, 1.5, 6), dt); };
     } else if (it.officer) {
       g = makeOfficer();

@@ -38,10 +38,10 @@
 .adm-poses { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%; padding: 7px 9px; border-radius: 12px; background: #0c1b27e6; }
 .adm-poses b { font-size: 13px; margin-right: 2px; }
 .adm-poses button { padding: 5px 10px; border-radius: 999px; border: 0; background: #ffffff1f; font-size: 13px; }
-.adm-poses button.on { background: #ffd166; color: #102a3c; font-weight: 600; }
+.adm-poses button.on { background: #ffd166; color: #102a3c !important; font-weight: 600; }
 .adm-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .adm-tools button { padding: 6px 10px; border-radius: 999px; border: 0; background: #0c1b27e6; font-size: 13px; box-shadow: 0 2px 8px #0005; }
-.adm-tools button.on { background: #ffd166; color: #102a3c; font-weight: 600; }
+.adm-tools button.on { background: #ffd166; color: #102a3c !important; font-weight: 600; }
 
 .adm-side { width: min(380px, 40vw); flex: none; display: flex; flex-direction: column; min-height: 0; background: #102a3c; border-left: 2px solid #ffffff14; }
 .adm-search { margin: 10px 10px 4px; padding: 9px 12px; border-radius: 10px; border: 0; background: #ffffff1c; color: #fff; font: inherit; outline: none; }
