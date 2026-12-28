@@ -1,0 +1,21 @@
+ok   tahoe: queda manejando 3.50 s, ok
+ok   tahoe: por la puerta del conductor -1
+ok   tahoe: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   hilux: queda manejando 3.50 s, ok
+ok   hilux: por la puerta del conductor -1
+ok   hilux: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   bus: queda manejando 2.77 s, ok
+ok   bus: por la puerta del conductor -1
+ok   bus: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   camion: queda manejando 2.83 s, ok
+ok   camion: por la puerta del conductor -1
+ok   camion: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   moto: queda manejando 2.37 s, ok
+ok   moto: por la puerta del conductor -1
+ok   moto: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   robado: queda manejando 2.10 s, ok
+ok   robado: por la puerta del conductor -1
+ok   tapado: queda manejando 2.20 s, ok
+ok   tapado: por la puerta libre 1
+ok   tapado: al bajar queda de pie y de su tamaño {"off":1,"board":false,"scale":1}
+ok   sin errores en la consola 
