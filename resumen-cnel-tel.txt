@@ -1,0 +1,2 @@
+ok   cnel-tel-dia: hay camionetas parqueadas junto al edificio, completas y pisando la calle {"reales":3,"nivel":0,"hunde":{"nivel":0,"esquinas":[0.002,0.002,0.002,0.002],"peor":0.002,"antes":0,"sombra":0.16},"pisa":[0.04,0.04,0.04,0.04],"atras":-1.6,"vecina":{"nivel":1,"esquinas":[0,0,0,0],"peor":0,"antes":0,"sombra":0.16},"vecinaPisa":[0.04,0.04,0.04,0.04]}
+ok   cnel-tel-dia: sin errores en la consola 
