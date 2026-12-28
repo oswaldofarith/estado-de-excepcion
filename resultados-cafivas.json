@@ -1,0 +1,182 @@
+[
+ {
+  "size": "caftel",
+  "name": "empieza la misión",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "caftel",
+  "name": "empieza la pelea con pelado",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: lado-derecha (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "2.3 m, desvío 4°, entre 1.9 y 2.0 m, ready pasoR pasoBR"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: lado-izquierda (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-2.3 m, desvío 4°, entre 1.9 y 2.0 m, pasoBR ready pasoL pasoBL"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: evasion-derecha (joystick)",
+  "ok": true,
+  "extra": "lado 1.6 m, de 1.8 a 1.9 m, desvío 9°, pasoBL ready dodgeR ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: evasion-izquierda (joystick)",
+  "ok": true,
+  "extra": "lado -1.7 m, de 1.8 a 2.0 m, desvío 9°, ready dodgeL ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: evasion-atras (joystick)",
+  "ok": true,
+  "extra": "lado -0.0 m, de 1.8 a 3.5 m, desvío 0°, ready dodgeB ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: acercarse (joystick)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 4.1 a 1.4 m, desvío 0°, ready dashF ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: gancho-derecha (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideR, golpes 1, él queda hit"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: gancho-izquierda (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideL, golpes 1, él queda hit"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: punete-volador (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-pelado: patada-voladora (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpKick, golpes 1, él queda fight"
+ },
+ {
+  "size": "caftel",
+  "name": "pelado: la misión sigue en su paso",
+  "ok": true,
+  "extra": "{\"D\":true,\"mis\":2}"
+ },
+ {
+  "size": "caftel",
+  "name": "empieza la pelea con amigo",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: lado-derecha (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "2.4 m, desvío 4°, entre 1.9 y 2.0 m, ready pasoR pasoBR"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: lado-izquierda (joystick): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-2.2 m, desvío 5°, entre 1.8 y 2.0 m, pasoBR ready pasoL pasoBL"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: evasion-derecha (joystick)",
+  "ok": true,
+  "extra": "lado 1.6 m, de 1.8 a 1.9 m, desvío 7°, pasoBL ready dodgeR ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: evasion-izquierda (joystick)",
+  "ok": true,
+  "extra": "lado -1.6 m, de 1.8 a 1.9 m, desvío 7°, ready dodgeL ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: evasion-atras (joystick)",
+  "ok": true,
+  "extra": "lado -0.0 m, de 1.8 a 3.5 m, desvío 0°, ready dodgeB ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: acercarse (joystick)",
+  "ok": true,
+  "extra": "lado 0.6 m, de 4.1 a 1.8 m, desvío 5°, ready dashF ready"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: gancho-derecha (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideR, golpes 1, él queda hit"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: gancho-izquierda (joystick): sale y pega",
+  "ok": true,
+  "extra": "hookSideL, golpes 1, él queda hit"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: punete-volador (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "caftel",
+  "name": "caftel-amigo: patada-voladora (joystick): sale y pega",
+  "ok": true,
+  "extra": "jumpKick, golpes 1, él queda fight"
+ },
+ {
+  "size": "caftel",
+  "name": "amigo: la misión sigue en su paso",
+  "ok": true,
+  "extra": "{\"D\":true,\"mis\":4}"
+ },
+ {
+  "size": "caftel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
