@@ -86,7 +86,7 @@ export class PatrolCar extends Vehicle {
     if (!this.red) return;
     if (this.kind === 'muni') visteSegura(this);
     if (!this.lights) {
-      if (this.red.material !== this.off[0]) { this.red.material = this.off[0]; this.blue.material = this.off[1]; this.glowR.visible = this.glowB.visible = false; }
+      if (this.red.material !== this.off[0] || this.blue.material !== this.off[1]) { this.red.material = this.off[0]; this.blue.material = this.off[1]; this.glowR.visible = this.glowB.visible = false; }
       return;
     }
     const ph = Math.floor(t * 6 + this.pos.x) % 2 === 0;

@@ -156,6 +156,7 @@ if CRUDO: g=np.full(len(p),.5)
 else: from pintura import pinta;c,g=pinta(p,sr,c,pi,XR,RR)
 if not CRUDO:
     X,Y,Z,NX,NY,NZ=p.T
+    k=(X<-2.4)&(Y>.49)&(Y<.60)&(np.abs(Z)<.2)&(NX>=-.30)&(pi!=2);c[k]=np.minimum(c[k],lin(np.float32(14)))  # el blanco de la placa que se corrió al parachoques
     for v,cx,cy,im in todos():
         h,w=im.shape[:2];h/=LK*LS;w/=LK*LS;s=1 if v=='der' else -1
         if v in('izq','der'): m=(Z*s>.78)&(Z*s<.975)&(NZ*s>.30);u=(X-cx)*s;d=cy-Y

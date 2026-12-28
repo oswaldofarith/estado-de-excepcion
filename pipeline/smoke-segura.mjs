@@ -80,8 +80,10 @@ body.geometry = detailedBody(d, T.paint); body.userData.level = 0; visteSegura(v
 check('con el modelo puesto siguen a bordo', v.squad.visible);
 v.lights = true; v.flash(0.1); const on = v.red.material !== v.blue.material; v.fire = true; v.flash(0.2);
 check('quemándose: sin militares y con la barra apagada', on && !v.squad.visible && !v.lights && !v.glowR.visible && !v.glowB.visible);
-v.fire = false; v.driver = 'police'; v.lights = true; v.flash(0.1); v.driver = 'player'; T.onSync(v);
-check('si te la llevas, los militares se bajan y la barra se apaga', !v.squad.visible && !v.lights);
+for (const t of [0.05, 0.22]) { // en el destello rojo y en el azul
+  v.fire = false; v.driver = 'police'; v.lights = true; v.flash(t); const azul = v.glowB.visible; v.driver = 'player'; T.onSync(v);
+  check(`si te la llevas en el destello ${azul ? 'azul' : 'rojo'}, los militares se bajan y la barra se apaga`, !v.squad.visible && !v.lights && !v.glowR.visible && !v.glowB.visible);
+}
 check('es negra', T.paint && parseInt(T.paint.slice(1, 3), 16) < 50, T.paint);
 console.log(bad ? `${bad} FALLAS` : 'todo bien');
 process.exit(bad ? 1 : 0);

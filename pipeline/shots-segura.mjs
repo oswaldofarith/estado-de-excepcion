@@ -250,7 +250,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 13], ['noch
     save(`segura-${tag}-chocada.jpg`, await sheet(CRASH, 3, true));
     const q = await page.evaluate(async () => {
       const g = window.__gye, H = window.__H, v = window.__car, b = v.mesh.userData.body, o = { dent: !!b.userData.dentGeo, squad0: v.squad.visible };
-      g.damage.char(v); await H.sleep(1200); o.negra = !b.material.map; o.squad1 = v.squad.visible; o.luces = v.lights; return o;
+      g.damage.char(v); await H.sleep(1200); o.negra = !b.material.map; o.squad1 = v.squad.visible; o.luces = v.lights || v.glowR.visible || v.glowB.visible; return o;
     });
     save(`segura-${tag}-quemada.jpg`, await sheet(CRASH, 3, true));
     check(`${tag}: chocada se abolla y sigue con sus militares; quemada se queda sin ellos y sin luces`, q.dent && q.squad0 && q.negra && !q.squad1 && !q.luces, JSON.stringify(q));
@@ -319,7 +319,7 @@ for (const size of ['pc', 'tel']) {
     await page.waitForTimeout(150);
   }
   check(`${size}: se sube por la puerta del conductor`, inside, JSON.stringify(go) + ` puerta ${maxIn.toFixed(2)}`);
-  const robo = await page.evaluate(async () => { const g = window.__gye, v = window.__car; await window.__H.sleep(1500); return { squad: v.squad.visible, luces: v.lights, alerta: g.police.level }; });
+  const robo = await page.evaluate(async () => { const g = window.__gye, v = window.__car; await window.__H.sleep(1500); return { squad: v.squad.visible, luces: v.lights || v.glowR.visible || v.glowB.visible, alerta: g.police.level }; });
   check(`${size}: los militares se bajan, la barra se apaga y sube la alerta`, !robo.squad && !robo.luces, JSON.stringify(robo));
   await page.waitForTimeout(3000);
   // manejar con las teclas: adelante y doblando; las ruedas giran y las de adelante doblan

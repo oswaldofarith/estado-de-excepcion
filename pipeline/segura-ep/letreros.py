@@ -53,6 +53,10 @@ def rayo():  # el rayo claro que cruza la franja celeste
     return im
 def capo():
     im=hoja(.60,.68);pon(im,emblema(.40),.30,.215);pon(im,texto('GUAYAQUIL',FI+'Inter-Bold.otf',.062,.42),.30,.535);pon(im,texto('INDEPENDIENTE',FI+'Inter-Bold.otf',.062,.58),.30,.625);return im
+def placa():  # en blanco, con el borde recto (el original lo trae mordido)
+    im=hoja(.352,.176);d=ImageDraw.Draw(im);q=K*S;d.rectangle([0,0,im.width,im.height],fill=(12,12,13,255))
+    for m,c in((.018,(206,210,212,255)),(.023,(120,125,128,255)),(.0255,(206,210,212,255))): d.rounded_rectangle([m*q,m*q,im.width-m*q,im.height-m*q],.010*q,fill=c)
+    return im
 IB=FI+'Inter-ExtraBold.otf';PL=(196,200,204,255)
 # vista, centro (x o z, y; en el capó x del borde de atrás), imagen
 def todos():
@@ -60,6 +64,7 @@ def todos():
     for v in('izq','der'):
         L+=[(v,.700,.838,c),(v,.200,.838,i),(v,-.400,.868,e),(v,1.262,1.140,el),(v,-2.19,1.0,a if v=='izq' else ImageOps.mirror(a)),(v,-1.514,1.096,ra if v=='izq' else ImageOps.mirror(ra)),(v,1.015,1.035,ls)]
     L+=[('atras',0,.835,solo(texto('SEGURA EP',FI+'Inter-Bold.otf',.082,.50))),('atras',.545,1.045,elite(.14)),('atras',-.555,.828,solo(texto('D-MAX',IB,.036,.22,col=PL))),('atras',-.62,.880,solo(texto('LUV',IB,.027,.09,col=PL)))]
+    L+=[('atras',-.004,.627,placa())]
     L+=[('capo',1.745,0,capo().resize((round(.94*.60*K*S),round(.94*.68*K*S)),Image.LANCZOS))];return [(v,x,y,np.asarray(im).astype(np.float32)/255) for v,x,y,im in L]
 if __name__=='__main__':
     import sys
