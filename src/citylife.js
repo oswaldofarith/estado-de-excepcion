@@ -6,6 +6,7 @@
 // con la multitud de instancias de crowd.js.
 import { Vehicle, CAR_TYPES } from './actors.js';
 import './metrobus.js'; // registra el tipo de vehículo «metro»
+import { busBajando } from './busurbano.js'; // y el dibujo de los rígidos
 import { DECK_H, deckH, andenDoors } from './metrovia.js';
 import { heightAt } from './terrain.js';
 import { edgesNear, distToEdge } from './graph.js';
@@ -224,6 +225,7 @@ export class CityLife {
         if (this.world.elev && this.world.elev.near(x, z)) continue;
         if (this.traffic.vehicles.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 24)) continue;
         const type = Math.random() < (NEW_SHARE[r.ref] ?? 0.3) ? 'metro2_' + r.ref : 'metro';
+        if (CAR_TYPES[type].dibujo && busBajando(CAR_TYPES[type].dibujo)) continue; // su modelo se está bajando: sale en la próxima vuelta
         const v = new Vehicle(this.world, type, x, z, Math.atan2(q.dz, q.dx));
         v.driver = 'ai';
         v.metro = true;
@@ -424,7 +426,7 @@ export class CityLife {
             p.path = null;
             p.heading = p.face + rand(-0.4, 0.4);
           }
-        } else {
+        } else if (!this.traffic.poses.espera(p, dt, 'anden', s.waiting)) {
           // parado: mira el celular, se voltea a ver si viene el bus
           p.idle -= dt;
           if (p.idle <= 0) { p.idle = rand(2, 7); p.turn = p.face + rand(-1.2, 1.2); }
@@ -461,6 +463,7 @@ export class CityLife {
 
   // avanza por su camino; devuelve true al llegar al final
   walk(p, dt) {
+    if (p.ge || p.h.gesto) this.traffic.poses.corta(p);
     if (p.delay > 0) { p.delay -= dt; p.swing = 0; p.bob = 0; return false; }
     const t = p.path[0];
     const dx = t.x - p.pos.x, dz = t.z - p.pos.z, d = Math.hypot(dx, dz);
@@ -526,7 +529,7 @@ export class CityLife {
       for (const p of st.people) {
         if (p.path) {
           if (this.walk(p, dt)) { p.path = null; p.heading = p.face; if (p.leaving) { gone.push(p); continue; } }
-        } else if (!p.seat) {
+        } else if (!p.seat && !this.traffic.poses.espera(p, dt, 'parada', st.people, road)) {
           // parado: de vez en cuando voltea hacia donde vienen los carros
           p.idle -= dt;
           if (p.idle <= 0) { p.idle = rand(3, 9); p.turn = p.h.act === 'talk' ? p.face : Math.random() < 0.5 ? p.face : road + p.lookSide * rand(0.6, 1.1); }
@@ -680,16 +683,16 @@ export class CityLife {
       if (Math.hypot(cx - px, cz - pz) > 240) { this.crowd.remove(p.h); this.park.splice(i, 1); continue; }
       const y = heightAt(p.pos.x, p.pos.z) + Math.max(PARK_Y[p.a.k], this.world.pisoY ? this.world.pisoY(p.pos.x, p.pos.z) : 0); // (pisoY: plazas con gradas, cenepa.js)
       if (p.down > 0) {
-        p.down -= dt;
+        p.down -= dt; T.poses.corta(p);
         this.crowd.pose(p.h, p.pos.x, y, p.pos.z, p.heading, 0, 0, 1);
         continue;
       }
       if (T.hitBy(p)) continue;
-      if (p.h.look.kind === 'kid' && T.p3d) { const q = T.p3d.esquiva(p, T.vehicles, this.world); if (q) { p.pos.x += q.x * q.v * dt; p.pos.z += q.z * q.v * dt; } }
+      if (p.h.look.kind === 'kid' && T.p3d) { const q = T.p3d.esquiva(p, T.vehicles, this.world); if (q) { T.poses.corta(p); p.pos.x += q.x * q.v * dt; p.pos.z += q.z * q.v * dt; } }
       let moving = 0;
       if (p.mode === 'walk' || p.mode === 'kid') {
         if (!p.target) {
-          if ((p.idle -= dt) <= 0) {
+          if (!T.poses.espera(p, dt, 'parque', this.park) && (p.idle -= dt) <= 0) {
             // los niños corretean cerca de donde están; los demás pasean por todo el parque
             const q = p.mode === 'kid' ? { x: p.home.x + rand(-7, 7), z: p.home.z + rand(-7, 7) } : this.randomIn(p.a, 6);
             if (q && inside(p.a.p, q.x, q.z) && !this.world.blocked(q.x, q.z, 0.5)) {

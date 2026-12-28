@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { spinWheels, animDoors } from './car3d.js';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
-import { groundY } from './suelo.js';
+import { groundY, pisoListo } from './suelo.js';
 import { headMat, tailMat, beamMat } from './fx.js';
 import { prefs } from './options.js';
 
@@ -78,17 +78,14 @@ export const CAR_TYPES = {
   taxi: { L: 4.4, W: 1.85, H: 1.45, max: 34, acc: 13, grip: 9, turn: 2.3, mass: 1 },
   pickup: { L: 5.2, W: 2.0, H: 1.75, max: 31, acc: 12, grip: 8, turn: 2.0, mass: 1.4 },
   compact: { L: 3.7, W: 1.7, H: 1.4, max: 32, acc: 15, grip: 10, turn: 2.6, mass: 0.8 },
-  bus: { L: 11, W: 2.6, H: 3.1, max: 24, acc: 6, grip: 7, turn: 1.15, mass: 4 },
 };
 const CAR_COLORS = ['#c0392b', '#ecf0f1', '#2c3e50', '#7f8c8d', '#2980b9', '#bdc3c7', '#16a085', '#8e44ad', '#d35400', '#1e272e', '#f5f6fa', '#273c75', '#44bd32'];
-const BUS_COLORS = ['#e67e22', '#27ae60', '#2980b9', '#c0392b', '#f1c40f'];
 export function randomCarType(rnd = Math.random) {
   const r = rnd();
   if (r < 0.3) return 'taxi'; // los taxis amarillos son parte del paisaje guayaquileño
   if (r < 0.62) return 'sedan';
   if (r < 0.8) return 'compact';
-  if (r < 0.93) return 'pickup';
-  return 'bus';
+  return 'pickup'; // los buses los pone el tráfico (traffic.js)
 }
 // La geometría de cada tipo y color se arma una sola vez y se comparte: antes cada carro nuevo
 // armaba la suya y nunca se liberaba, y en un recorrido largo la memoria del celular iba creciendo.
@@ -101,7 +98,7 @@ function carBodyGeo(type, color) {
 }
 export function makeCarMesh(type, rnd = Math.random) {
   const t = CAR_TYPES[type];
-  const color = type === 'taxi' ? '#f6c90e' : type === 'bus' ? BUS_COLORS[Math.floor(rnd() * BUS_COLORS.length)] : CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)];
+  const color = type === 'taxi' ? '#f6c90e' : CAR_COLORS[Math.floor(rnd() * CAR_COLORS.length)];
   const { L, W } = t;
   const mesh = new THREE.Mesh(carBodyGeo(type, color), matActor);
   mesh.castShadow = true;
@@ -118,7 +115,7 @@ export function makeCarMesh(type, rnd = Math.random) {
   // faros y luces traseras aparte, con su propio material, para que brillen de noche
   let lg = lightCache.get(type);
   if (!lg) {
-    const hy = type === 'bus' ? 0.8 : 0.75;
+    const hy = 0.75;
     const fb = new Builder(), tb = new Builder();
     for (const s of [-1, 1]) {
       fb.addGeometry(PRIM.box, M(L / 2, hy, s * (W / 2 - 0.3), 0.08, 0.18, 0.36), '#ffffff');
@@ -136,26 +133,12 @@ export function makeCarMesh(type, rnd = Math.random) {
   g.userData.beam = beam;
   return g;
 }
-// los buses parqueados en los andenes de los terminales (parked.js): cada uno con su color fijo, para que el de lejos
-// y el de cerca sean el mismo
-for (const [i, c] of BUS_COLORS.entries()) {
-  CAR_TYPES['bus_p' + i] = {
-    ...CAR_TYPES.bus, paint: c, circles: [-3.8, -1.3, 1.3, 3.8], big: true, snd: { p: 0.7, rough: 0.6 },
-    make: () => makeCarMesh('bus', () => (i + 0.5) / BUS_COLORS.length), parkGeo: () => [carBodyGeo('bus', c), matActor],
-  };
-}
 function buildCarBody(type, color) {
   const t = CAR_TYPES[type];
   const b = new Builder();
   const glass = '#22313f';
-  const { L, W, H } = t;
-  if (type === 'bus') {
-    b.addGeometry(PRIM.box, M(0, 0.45 + (H - 0.45) / 2, 0, L, H - 0.45, W), color);
-    b.addGeometry(PRIM.box, M(0, H, 0, L - 0.4, 0.1, W - 0.3), '#ecf0f1');
-    b.addGeometry(PRIM.box, M(0.3, 1.9, 0, L - 1.2, 0.9, W + 0.02), glass);
-    b.addGeometry(PRIM.box, M(L / 2 - 0.05, 1.8, 0, 0.12, 1.2, W - 0.3), glass);
-    b.addGeometry(PRIM.box, M(0, 1.1, 0, L + 0.02, 0.18, W + 0.02), '#ffffff');
-  } else if (type === 'pickup') {
+  const { L, W } = t;
+  if (type === 'pickup') {
     b.addGeometry(PRIM.box, M(0, 0.85, 0, L, 0.75, W), color);
     b.addGeometry(PRIM.box, M(0.55, 1.55, 0, 1.9, 0.7, W - 0.15), color);
     b.addGeometry(PRIM.box, M(0.6, 1.55, 0, 1.95, 0.5, W - 0.1), glass);
@@ -173,8 +156,7 @@ function buildCarBody(type, color) {
     }
   }
   // ruedas
-  const wx = type === 'bus' ? [L / 2 - 1.8, -L / 2 + 2.2] : [L / 2 - 0.85, -L / 2 + 0.85];
-  for (const x of wx) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.36, s * (W / 2 - 0.05), 0.72, 0.28, 0.72, 0, Math.PI / 2), '#1a1a1a');
+  for (const x of [L / 2 - 0.85, -L / 2 + 0.85]) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.36, s * (W / 2 - 0.05), 0.72, 0.28, 0.72, 0, Math.PI / 2), '#1a1a1a');
   return b.build();
 }
 const beamCache = new Map();
@@ -216,6 +198,19 @@ export function handling(t) {
   return h;
 }
 
+// la sombra va 16 cm sobre el terreno, para que la calle dibujada no la tape; con el carro ya subido a esa calle queda a
+// ras de ella, y no a media llanta
+export function bajaSombra(m, sube) {
+  let l = m.userData.sombras;
+  if (!l) {
+    l = m.userData.sombras = [];
+    const rear = m.userData.rear;
+    for (const g of rear ? [m, rear] : [m]) for (const c of g.children) if (c.isMesh && c.position.y === 0.16 && c.material && c.material.depthWrite === false) l.push(c);
+  }
+  const y = Math.max(0.03, 0.16 - sube * 1.35);
+  for (const c of l) c.position.y = y;
+}
+
 const _push = { x: 0, z: 0, hit: false };
 export class Vehicle {
   constructor(world, type, x, z, heading, rnd = Math.random) {
@@ -249,8 +244,9 @@ export class Vehicle {
     this.el = null; // paso a desnivel o túnel en el que va (lo maneja elevated.js)
     this.lift = 0; // altura sobre (o bajo) el suelo
     const L = this.t.L;
-    this.circles = this.t.circles || (type === 'bus' ? [-3.8, -1.3, 1.3, 3.8] : [-L * 0.28, L * 0.28]);
+    this.circles = this.t.circles || [-L * 0.28, L * 0.28];
     this.r = this.t.W / 2 + 0.05;
+    this.apoyo = { k: 1, y: 0, p: 0, r: 0 }; // sobre la calle dibujada (apoya)
     this.sync();
   }
   get speed() { return this.vel.x * Math.cos(this.heading) + this.vel.z * Math.sin(this.heading); }
@@ -407,9 +403,35 @@ export class Vehicle {
       }
     }
   }
-  // La calle se dibuja unos centímetros encima del terreno, y la vereda más: Rapier lleva las llantas sobre lo dibujado y
-  // el manejo simple, sobre el terreno. Sin esto el carro se hundía de golpe 10 cm al bajarte, y saltaba al subirte.
+  // La calle se dibuja unos centímetros encima del terreno, y la vereda más: Rapier lleva las llantas sobre lo dibujado, y
+  // todos los demás carros (parqueados, del tráfico, el que dejaste) se apoyan aquí. Sin esto se les hundían 10 cm las llantas.
   // apoyo: { k (0..1, cuánto vale), y (altura sobre el terreno), p (cabeceo), r (ladeo) }
+  // Quieto, en las cuatro llantas; andando, en los dos ejes y de a poco. Devuelve null si la inclinación la da el terreno o la vía.
+  asienta(rs) {
+    const a = this.apoyo;
+    if (!a) return null;
+    // en un paso a desnivel la calzada también se dibuja un poco encima de su altura (lo mismo que en manejo.js)
+    let via = 0;
+    if (this.el) via = Math.min(this.el.kind === 't' ? 0.1 : 0.14, Math.abs(this.lift) * 0.3);
+    if (this.el && (this.lift < 0 || this.lift > 0.3)) { a.y = via; a.en = null; return null; }
+    const x = this.pos.x, z = this.pos.z, h = this.heading;
+    if ((this.driver === null || this.boarding) && rs == null) {
+      // quieto en el mismo sitio: ya está hecha la cuenta
+      if (a.en && a.en.x === x && a.en.z === z && a.en.h === h) return a;
+      if (!pisoListo(x, z)) { a.en = null; return a.y > 0 && a.p != null ? a : null; }
+      this.apoya();
+      a.en = { x, z, h };
+      return a;
+    }
+    a.en = null;
+    if (!pisoListo(x, z)) return null; // de una cuadra a otra que no está lista, sigue a la altura que traía
+    const l = this.t.L * 0.31, fx = Math.cos(h) * l, fz = Math.sin(h) * l, ref = this.y + a.y;
+    const f = groundY(x + fx, z + fz, ref), b = groundY(x - fx, z - fz, ref), k = this.driver === null || !a.ya ? 1 : 0.3; // que un bordillo no lo haga brincar
+    a.y += (Math.max(via, Math.min(0.4, (f + b) / 2 - this.y)) - a.y) * k;
+    a.p = (a.p || 0) + (Math.atan2(f - b, 2 * l) - (a.p || 0)) * k;
+    a.r = (a.r || 0) * (1 - k); a.ya = true;
+    return rs == null ? a : null;
+  }
   apoya() {
     const a = this.apoyo, fx = Math.cos(this.heading), fz = Math.sin(this.heading), L = Math.max(0.5, this.t.L * 0.31), W = Math.max(0.2, this.t.W * 0.43);
     const h = (l, w) => groundY(this.pos.x + fx * l - fz * w, this.pos.z + fz * l + fx * w, this.y + (a.y || 0));
@@ -429,9 +451,9 @@ export class Vehicle {
     const rs = this.world.elev ? this.world.elev.slope(this) : null;
     const pitch = rs != null ? Math.atan(rs) : Math.atan2(heightAt(this.pos.x + fx * L, this.pos.z + fz * L) - heightAt(this.pos.x - fx * L, this.pos.z - fz * L), L * 2);
     const body = m.userData.body;
-    // el que dejaste, o al que te estás subiendo: apoyado en la calle dibujada, como cuando lo manejas
-    const ap = this.apoyo && rs == null && !this.lift && (this.driver === null || this.boarding) ? this.apoya() : null;
-    if (ap) m.position.y += ap.y * ap.k;
+    const ap = this.asienta(rs), sube = this.apoyo ? this.apoyo.y * this.apoyo.k : 0;
+    m.position.y += sube;
+    bajaSombra(m, sube);
     body.rotation.z = (ap ? pitch + (ap.p - pitch) * ap.k : pitch) + this.pitchVis;
     // los faros proyectan luz solo si alguien maneja
     m.userData.beam.visible = this.driver !== null && !this.lightsOut;

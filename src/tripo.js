@@ -1,0 +1,16 @@
+// Los vehículos hechos para el juego con Tripo (a partir de las láminas y fotos de Oswaldo) y con qué ficha salen en el
+// panel de administración (admin.js), donde van juntos en un grupo propio.
+// Clave: el archivo en public/carros3d (sin .json). Valor: sus fichas, 'car:<modelo de la calle>' o 'veh:<tipo>'.
+// Al agregar un vehículo nuevo hay que ponerlo aquí: si se olvida, pipeline/smoke-panel.mjs falla y lo nombra.
+export const TRIPO = {
+  m_deepal_s05: ['car:m_deepal_s05', 'veh:propio'],
+  m_chevrolet_tahoe: ['veh:mis_tahoe'],
+  m_haval_h6: ['car:m_haval_h6'],
+  m_great_wall_ora_5: ['car:m_great_wall_ora_5'],
+  m_hyundai_sonata: ['car:m_hyundai_sonata'],
+  metrovia: ['veh:metro'],
+  bus_urbano: ['veh:metro2_T4', 'veh:bus_urbano'],
+  recolector: ['veh:basura'],
+  mototaxi: ['veh:mototaxi'],
+  cnel_poer: ['veh:cnel_poer'],
+};

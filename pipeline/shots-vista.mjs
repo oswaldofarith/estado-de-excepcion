@@ -58,7 +58,7 @@ for (const size of sizes) {
           if (!V) return;
           const h = p.heading, fx = Math.cos(h), fz = Math.sin(h), rx = -fz, rz = fx;
           const put = (t, f, r, a) => g.traffic.addVehicle(new V(g.world, t, p.pos.x + fx * f + rx * r, p.pos.z + fz * f + rz * r, h + a));
-          put('sedan', 0.5, 2.4, 0); put('pickup', 7, -0.5, Math.PI / 2); put('taxi', 4, -3, 0); put('bus', 15, 2, Math.PI / 2);
+          put('sedan', 0.5, 2.4, 0); put('pickup', 7, -0.5, Math.PI / 2); put('taxi', 4, -3, 0); put('bus_urbano', 15, 2, Math.PI / 2);
         });
         await page.waitForTimeout(1500);
       }

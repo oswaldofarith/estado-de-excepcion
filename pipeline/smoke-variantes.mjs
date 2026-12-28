@@ -9,7 +9,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const THREE = await import('three');
 const { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js');
 const { Peatones3D, PEATONES3D, decodePeaton, ponPeaton } = await import('../src/peatones3d.js');
-const { cuerpos, viste, parecidos, cambiaCamiseta } = await import('../src/peatonropa.js');
+const { TELA, cuerpos, viste, parecidos, cambiaCamiseta } = await import('../src/peatonropa.js');
 const { Crowd, randomLook, stepWalk } = await import('../src/crowd.js');
 const { setGenteK, gente, LOW } = await import('../src/gente.js');
 const { HEAD_Y } = await import('../src/pedbody.js');
@@ -21,11 +21,11 @@ const check = (n, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok
 await MeshoptDecoder.ready;
 let kb = 0;
 for (const id of Object.keys(PEATONES3D)) { const f = 'public/personajes3d/' + id; ponPeaton(id, decodePeaton(JSON.parse(fs.readFileSync(f + '.json', 'utf8')), PEATONES3D[id].est, id)); kb += fs.statSync(f + '-zonas.webp').size / 1024; }
-check('las siete zonas de ropa pesan poco', kb < 120, Math.round(kb) + ' KB');
+check('las zonas de ropa pesan poco', kb < 260, Math.round(kb) + ' KB');
 
 // ---------- la ropa ----------
 {
-  const HOMBRE = ['hincha-barcelona', 'hincha-emelec', 'hombre-afroecuatoriano', 'hombre-mayor-guayabera'], cuenta = {}; let sin = 0, mal = 0, cruzado = 0, total = 0;
+  const HOMBRE = ['hincha-barcelona', 'hincha-emelec', 'hombre-afroecuatoriano', 'hombre-mayor-guayabera', 'calvo-guayabera', 'trabajador-cnel', 'joven-terno', 'nengoso'], cuenta = {}; let sin = 0, mal = 0, cruzado = 0, total = 0;
   for (const kind of ['man', 'woman', 'old', 'teen', 'kid']) for (let i = 0; i < 800; i++) {
     const L = randomLook(Math.random, { kind }), c = cuerpos(L); total++;
     if (!c.length) { sin++; continue; }
@@ -38,6 +38,7 @@ check('las siete zonas de ropa pesan poco', kb < 120, Math.round(kb) + ' KB');
 {
   const esc = new THREE.Scene(), cr = new Crowd(esc, 8), P3 = new Peatones3D(esc, { cap: 8 }), v = new THREE.Vector3(), m = new THREE.Matrix4(); setGenteK(LOW);
   for (const id of Object.keys(PEATONES3D)) {
+    const suya = TELA[id].lleva && !TELA[id].lleva.includes('cap'); // ya trae su sombrero, su visera o su peinado: la gorra de la multitud no se le encima
     const L = Object.assign(randomLook(Math.random, { kind: PEATONES3D[id].kind }), { hat: 'cap', dressed: true, stoop: 0 }), h = cr.add(L), st = {}; let peor = 0, n = 0;
     P3.viste(h, id, true);
     for (let i = 0; i < 60; i++) {
@@ -46,7 +47,7 @@ check('las siete zonas de ropa pesan poco', kb < 120, Math.round(kb) + ' KB');
       cap.getMatrixAt(0, m); v.set(-0.008, HEAD_Y + 0.045, 0).applyMatrix4(m); n++;
       const E = h.m3.cuerpo.E, alto = (v.y - 0) / E.s; peor = Math.max(peor, Math.abs(alto - 1.75), Math.hypot(v.x - i * 0.04, v.z) / E.s);
     }
-    check(`${id}: la gorra va en la cabeza`, n === 60 && peor < 0.16, `se aparta ${(peor * 100).toFixed(1)} cm como mucho`);
+    if (suya) check(`${id}: sin otra gorra encima`, n === 0, n + ' cuadros'); else check(`${id}: la gorra va en la cabeza`, n === 60 && peor < 0.16, `se aparta ${(peor * 100).toFixed(1)} cm como mucho`);
     cr.remove(h); cr.flush(0);
   }
 }

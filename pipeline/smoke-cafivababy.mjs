@@ -17,8 +17,8 @@ check('hasta 12.000 triángulos', j.ni / 3 <= 12000 && j.nv < 65536, `${j.ni / 3
 const d = decodeBaby(j); d.mat = new THREE.MeshBasicMaterial();
 const A = d.geo.attributes, n = A.position.count, ji = A.skinIndex.array, jw = A.skinWeight.array, idx = d.geo.index.array;
 let mal = 0;
-for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i * 4 + k]; if (ji[i * 4 + k] > 13) mal++; } if (s !== 255) mal++; }
-check('cada punto repartido entre los 14 huesos', mal === 0, mal + ' malos');
+for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i * 4 + k]; if (ji[i * 4 + k] > 15) mal++; } if (s !== 255) mal++; }
+check('cada punto repartido entre los 14 huesos y las dos manos', mal === 0, mal + ' malos');
 check('las capturas traen al menos esos 14 huesos', ['walk', 'idle'].every((k) => HERO_ANIMS[k].q.length / HERO_ANIMS[k].n / 4 >= 14));
 
 const g = makeBaby(d, { mirada: true }), u = g.userData;

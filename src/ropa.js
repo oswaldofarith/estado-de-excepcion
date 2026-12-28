@@ -87,6 +87,9 @@ const MERCADOS = [
   8532, 2291, // Mayorista de Durán
 ];
 export const MERCADO_POS = MERCADOS;
+// donde trabaja la gente de la empresa eléctrica: el edificio de CNEL en La Garzota (cnel.js) y la Planta Sur (sur.js)
+const CNEL = [-1079, -5069, -200, 1945];
+export const CNEL_POS = CNEL;
 // barrios que nombró Oswaldo (además de los populares de zones.js)
 const RE_BARRIO = /Sauces|Suburbio|Floresta|Florida|Guasmo|Prosperina|Mapasingue|Socio Vivienda|Bast[ií]on|Fort[ií]n|Sina[ií]|Trinitaria|Chala|Cristo del Consuelo/i;
 const RE_OESTE_ALTO = /Ceibos|Puerto Azul|Bosques|Belohorizonte|Portofino|Terra ?Nostra|Costa|Urdesa|Miraflores|Colinas de los Ceibos|Santa Cecilia|Olivos|Cumbres/i;
@@ -106,11 +109,13 @@ export function zonaRopa(x, z, name = null) {
     if (dx > 400 || dx < -400 || dz > 400 || dz < -400) continue;
     mkt = Math.max(mkt, sstep(380, 120, Math.hypot(dx, dz)));
   }
+  let luz = 0;
+  for (let i = 0; i < CNEL.length; i += 2) luz = Math.max(luz, sstep(190, 80, Math.hypot(x - CNEL[i], z - CNEL[i + 1])));
   const zone = zoneOf(name);
   const centro = zone === 'centro';
   const oeste = x < -4300 && z > -16500 && !(name && RE_OESTE_ALTO.test(name)) && tierOf(name, x, z, zone) !== 'alto';
   const barrio = !centro && ((name && (RE_BARRIO.test(name) || RE_POP.test(name))) || oeste);
-  return { cap, gym, centro, barrio, mkt };
+  return { cap, gym, centro, barrio, mkt, luz };
 }
 
 // ---------- vestir ----------
@@ -128,8 +133,10 @@ export function vestir(L, rnd, ctx = {}) {
   // de partida: camiseta lisa de manga corta, pantalón largo, zapatos
   Object.assign(L, { pat: 0, trim: pick(TRIM, rnd), sleeve: MANGA.CORTA, crop: 0, hem: BASTA.LARGO, slim: false, stripe: false,
     shoe: pick(CASUAL_SHOE, rnd), sole: false, skirt: null, hat: null, hatCol: '#111111', glasses: false, team: null,
-    longSkirt: false, shawl: null, poncho: null, necklace: null, indig: false });
+    longSkirt: false, shawl: null, poncho: null, necklace: null, indig: false, oficio: null });
 
+  // ---- los de la empresa eléctrica, con su uniforme, cerca de su edificio
+  if (ctx.luz > 0 && kind === 'man' && ch(0.5 * ctx.luz)) return electrico(L);
   // ---- gente indígena cerca de los mercados
   if (mkt > 0 && ch(0.34 * mkt)) return indigena(L, rnd);
   const sneakers = () => { L.shoe = pick(SNEAKER, rnd); L.sole = true; };
@@ -274,6 +281,17 @@ export function vestir(L, rnd, ctx = {}) {
     }
     if (!fem && day && ch(0.25)) { L.hat = 'cap'; L.hatCol = fan ? L.team.cap : pick(CAP, rnd); }
   }
+  return L;
+}
+
+// ---------- los que trabajan con uniforme (su cuerpo 3D, en peatonropa.js)
+function electrico(L) { // CNEL: camisa celeste de manga larga, jean, casco blanco y botas
+  Object.assign(L, { oficio: 'cnel', shirt: '#86abdb', trim: '#d8e84a', sleeve: MANGA.LARGA, pants: '#2b4a70', hat: 'cap', hatCol: '#f4f4f0', glasses: true, shoe: '#5a3826', acc: null });
+  return L;
+}
+const JUGOS = ['#1fb8c4', '#e84a8a', '#ff9f1c', '#3bb273', '#7768ae', '#e15554', '#f2c14e', '#2d7dd2'], LICRA_V = ['#5b5e64', '#26282e', '#33415c', '#4a4e57', '#5a3a4a'];
+export function vendedora(L) { // la que atiende un puesto: visera blanca, mandil y licras
+  Object.assign(L, { oficio: 'jugos', shirt: JUGOS[Math.floor(L.seed * 997) % JUGOS.length], pat: 0, team: null, sleeve: MANGA.LARGA, skirt: null, pants: LICRA_V[Math.floor(L.seed * 331) % LICRA_V.length], slim: true, hem: BASTA.LARGO, stripe: false, hat: 'cap', hatCol: '#f4f4f0', glasses: false, shoe: '#f2f2f2', sole: true });
   return L;
 }
 

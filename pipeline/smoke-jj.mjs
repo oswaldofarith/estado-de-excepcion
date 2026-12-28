@@ -18,8 +18,8 @@ check('hasta 12.500 triángulos', j.ni / 3 <= 12500 && j.nv < 65536, `${j.ni / 3
 const d = decodeJJ(j); d.mat = new THREE.MeshBasicMaterial();
 const A = d.geo.attributes, n = A.position.count, ji = A.skinIndex.array, jw = A.skinWeight.array, idx = d.geo.index.array;
 let mal = 0;
-for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i * 4 + k]; if (ji[i * 4 + k] > 13) mal++; } if (s !== 255) mal++; }
-check('cada punto repartido entre los 14 huesos', mal === 0, mal + ' malos');
+for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i * 4 + k]; if (ji[i * 4 + k] > 15) mal++; } if (s !== 255) mal++; }
+check('cada punto repartido entre los 14 huesos y las dos manos', mal === 0, mal + ' malos');
 check('las capturas traen al menos esos 14 huesos', ['walk', 'idle'].every((k) => HERO_ANIMS[k].q.length / HERO_ANIMS[k].n / 4 >= 14));
 
 const g = makeJJ(d), u = g.userData;
@@ -28,7 +28,7 @@ u.S.t = 3; // siempre las mismas posturas
 // el archivo lo escribe un codificador propio: lo que lee el juego tiene que ser, byte a byte, lo que se guardó
 {
   const B = (k) => new Uint8Array(Buffer.from(j[k], 'base64')), igual = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]), v8 = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-  check('el decodificador del juego lee bien los puntos', igual(v8(A.normal.array), decV(B('nrm'), n, 4)) && igual(v8(A.uv.array), decV(B('uv'), n, 4)) && igual(ji, decV(B('ji'), n, 4)) && igual(jw, decV(B('jw'), n, 4)));
+  check('el decodificador del juego lee bien los puntos', igual(v8(A.normal.array), decV(B('nrm'), n, 4)) && igual(v8(A.uv.array), decV(B('uv'), n, 4)) && decV(B('ji'), n, 4).every((v, i) => (ji[i] === 14 ? 5 : ji[i] === 15 ? 7 : ji[i]) === v) && igual(jw, decV(B('jw'), n, 4)));
   const I = decI(B('idx'), j.ni); check('y los triángulos', igual(Array.from(idx), Array.from(I)) && Math.max(...I) < n);
 }
 const a = new THREE.Vector3(), P0 = A.position.array;

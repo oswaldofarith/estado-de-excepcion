@@ -163,7 +163,7 @@ for (const vel of [0, 5]) {
   check(`tomar un carro ${vel ? 'andando' : 'parado'}: el conductor no queda metido en el carro`, r.hondo < 0.25, `${r.hondo} m`);
   check(`tomar un carro ${vel ? 'andando' : 'parado'}: el carro no salta al subirse`, r.salto < 0.03, `${r.salto} m en un cuadro`);
 }
-for (const [tipo, vel] of [['propio', 0], ['propio', 3], ['propio', 5.5], ['bus', 5], ['moto_', 5]]) {
+for (const [tipo, vel] of [['propio', 0], ['propio', 3], ['propio', 5.5], ['bus_urbano', 5], ['moto_', 5]]) {
   const n = `bajar-${tipo.replace('_', '')}-${vel}`, r = await intenta(n, ([t, v]) => window.__H.bajar(t, v, false, 'lado'), [tipo, vel]);
   if (!r) continue;
   check(`${n}: queda de pie al lado`, r.r === 'ok' && r.fuera && r.hondo < 0.05, JSON.stringify(r));
@@ -171,7 +171,7 @@ for (const [tipo, vel] of [['propio', 0], ['propio', 3], ['propio', 5.5], ['bus'
   check(`${n}: el carro no baja de golpe`, r.salto < 0.03, `${r.salto} m en un cuadro`);
 }
 for (const [baja, vel] of [[false, 5.5], [true, 5.5]]) await intenta(`bajar-juego-${baja ? 'baja' : 'arriba'}`, ([v, b]) => window.__H.bajar('propio', v, b, 'juego'), [vel, baja]);
-for (const [tipo, seg, giro] of [['propio', 0.8, 2.6], ['propio', 4, 2.6], ['bus', 4, 0]]) {
+for (const [tipo, seg, giro] of [['propio', 0.8, 2.6], ['propio', 4, 2.6], ['bus_urbano', 4, 0]]) {
   const n = `vista-${tipo}-${seg}`, r = await intenta(n, (a) => window.__H.vista(...a), [tipo, seg, giro]);
   if (!r) continue;
   check(`${n}: la cámara baja no queda mirándolo de frente`, Math.abs(r.serie.at(-1)[2]) < 120, `${r.serie.at(-1)[2]}°`);

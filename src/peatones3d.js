@@ -5,15 +5,17 @@
 // la multitud) y lo que queda detrás de la cámara no se calcula. Cada modelo se baja recién cuando va a salir por primera vez.
 // Con los mismos siete cuerpos se arma también el resto de la gente (reparte): a los que están cerca del jugador se les pone el que mejor
 // le va a la ropa que les tocó, y el sombreador la pinta (piel, pelo, tela, mangas, estampados) sin otra textura ni otra llamada de dibujo.
+// Después llegaron nueve más (diciembre de 2026): se suman a los siete, cada uno con sus propias variantes, y se bajan cuando hacen falta.
 // La mujer y el niño de 7 años andan siempre juntos y de la mano: son un solo peatón (p.nino), nadie los puede golpear ni atropellar.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Manos } from './manos.js';
 import { NB, tobillo, esqueleto, cuerpoVacio, posar, matrices, tomados, palma } from './peatonpose.js';
 import { TELA, ORIGINAL, cuerpos, viste as visteTela, parecidos, cambiaCamiseta } from './peatonropa.js';
 import { medidas, piezas } from './peatonpiezas.js';
 import { gente, LOW } from './gente.js';
 import { adminPrefs } from './adminprefs.js';
-import { randomLook, kindWeights } from './crowd.js';
+import { randomLook, kindWeights, VE_MANOS } from './crowd.js';
 import { PAT } from './ropa.js';
 import { heightAt } from './terrain.js';
 
@@ -24,12 +26,23 @@ export const ANCHO = NB * 3 + 4; // texeles por persona: 42 de huesos y 4 de su 
 export const PEATONES3D = {
   'hincha-barcelona': { name: 'Hincha de Barcelona', sub: 'Con la amarilla. Sale donde el juego ya pone hinchas de Barcelona.', kind: 'man', max: [3, 2], paso: 1.35 },
   'hincha-emelec': { name: 'Hincha de Emelec', sub: 'Con la azul. Sale sobre todo cerca del Capwell.', kind: 'man', max: [3, 2], paso: 1.35 },
-  'senora-vestido': { name: 'Señora de vestido', sub: 'Con su cartera, por toda la ciudad.', kind: 'woman', max: [3, 2], paso: 1.15, est: { brazos: 0.2, paso: 0.72 } },
+  'senora-vestido': { name: 'Señora de vestido', sub: 'Con su cartera, por toda la ciudad.', kind: 'woman', max: [3, 2], paso: 1.15, est: { brazos: 0.2, paso: 0.72, gesto: { dobla: 1 } } },
   'hombre-afroecuatoriano': { name: 'Hombre afroecuatoriano', sub: 'Por toda la ciudad.', kind: 'man', max: [4, 2], paso: 1.35 },
-  'hombre-mayor-guayabera': { name: 'Señor mayor de guayabera', sub: 'Por toda la ciudad, más en el centro.', kind: 'old', max: [3, 2], paso: 1.05 },
+  'hombre-mayor-guayabera': { name: 'Señor mayor de guayabera', sub: 'Por toda la ciudad, más en el centro.', kind: 'old', max: [3, 2], paso: 1.05, est: { gesto: { dobla: 1 } } },
   'mujer-curvilinea': { name: 'Mujer con su hijo de la mano', sub: 'Siempre los dos juntos. Nadie los puede golpear ni atropellar.', kind: 'woman', max: [2, 1], paso: 1.1, est: { brazos: 0.16 }, par: 'nino-7-anos' },
   'nino-7-anos': { name: 'Niño de 7 años', kind: 'kid', con: 'mujer-curvilinea' },
+  'calvo-guayabera': { name: 'Calvo de guayabera', sub: 'En el centro y entre los señores, por toda la ciudad.', kind: 'man', max: [2, 1], paso: 1.2 },
+  'mujer-trenzas': { name: 'Mujer de trenzas', sub: 'Con jean y blusa corta, por toda la ciudad.', kind: 'woman', max: [2, 1], paso: 1.25, est: { brazos: 0.2 } },
+  'indigena-anaco': { name: 'Mujer indígena de anaco', sub: 'Cerca de los mercados, donde ya salía la gente de la Sierra.', kind: 'woman', max: [3, 2], paso: 1.05, est: { brazos: 0.2, paso: 0.62, gesto: { gorra: 1, nariz: [0.165, 0.13], dobla: 1 } } },
+  'vendedora-jugos': { name: 'Vendedora de jugos', sub: 'Atiende los puestos y carretillas de los barrios.', kind: 'woman', max: [2, 1], paso: 1.1, est: { brazos: 0.2, gesto: { gorra: 1 } } },
+  'mujer-atletica': { name: 'Mujer atlética', sub: 'Con licras: junto a los gimnasios y caminando por la ciudad.', kind: 'woman', max: [2, 1], paso: 1.45, est: { brazos: 0.14 } },
+  'senora-cartera': { name: 'Señora de la cartera', sub: 'Con la mano en la correa, por toda la ciudad.', kind: 'old', max: [2, 1], paso: 1.0 },
+  'trabajador-cnel': { name: 'Trabajador de CNEL', sub: 'Junto al edificio de CNEL en La Garzota y a la Planta Sur.', kind: 'man', max: [3, 2], paso: 1.25, est: { gesto: { gorra: 1, nariz: [0.2, 0.09] } } },
+  'joven-terno': { name: 'Joven de terno', sub: 'En el centro, donde la gente va de traje.', kind: 'man', max: [2, 1], paso: 1.35 },
+  'nengoso': { name: 'Ñengoso', sub: 'Con gorra y riñonera, sobre todo en los barrios.', kind: 'man', max: [1, 1], paso: 1.2, est: { gesto: { gorra: 1 } } },
 };
+// el color de la mano de cada uno, tomado de su textura: con ese se pinta la mano con dedos de los gestos (manos.js)
+const PIEL = { 'hincha-barcelona': '#a9735a', 'hincha-emelec': '#a3735f', 'senora-vestido': '#97644a', 'hombre-afroecuatoriano': '#7b5242', 'hombre-mayor-guayabera': '#9b6853', 'mujer-curvilinea': '#b0765e', 'nino-7-anos': '#b67f65', 'calvo-guayabera': '#b17b6c', 'mujer-trenzas': '#81503f', 'indigena-anaco': '#9e6f5f', 'vendedora-jugos': '#b78776', 'mujer-atletica': '#b88879', 'senora-cartera': '#d8937d', 'trabajador-cnel': '#9e7267', 'joven-terno': '#b5857d', 'nengoso': '#9c6c5d' };
 export const interruptor = (id) => 'p3d:' + id;
 const MUJER = 'mujer-curvilinea', NINO = 'nino-7-anos', SENORA = 'senora-vestido';
 const SEP = 0.66; // metros entre la mujer y el niño, a tamaño real
@@ -37,6 +50,8 @@ const LEJOS_DE_SU_IGUAL = 30; // m: dos iguales no salen más cerca que esto
 
 // ---------- los modelos ----------
 const datos = new Map(); // id → 'bajando' | 'no' | { attrs, cerca, lejos, d, tex, zona, mide, alto, A, casco }
+let chico = false; // en el teléfono, los nueve de después van con texturas más pequeñas (así todos juntos ocupan poca memoria)
+const achica = (t, w, h) => { const c = document.createElement('canvas'), i = t.image; if (!i || i.width <= w) return; c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); t.image = c; };
 const b64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 export function decodePeaton(j, est, id = null) {
   const n = j.nv, D = MeshoptDecoder, u8 = (a) => new Uint8Array(a.buffer);
@@ -51,7 +66,8 @@ export function decodePeaton(j, est, id = null) {
     aHu: new THREE.BufferAttribute(ji, 4), aPe: new THREE.BufferAttribute(jw, 4, true),
   };
   const d = esqueleto(j, pos, ji, jw, est), M = id ? medidas(j, pos, ji, jw, TELA[id]) : null;
-  return { attrs, cerca: new THREE.BufferAttribute(cerca, 1), lejos: new THREE.BufferAttribute(lejos, 1), d, mide: j.mide, alto: j.alto, ...(M ? { A: piezas(M, d, TELA[id]), casco: M.casco } : {}) };
+  const e = j.juntas.fore, w = j.juntas.mano, mune = { pMune: { value: new THREE.Vector3(...w) }, pAnte: { value: new THREE.Vector3(w[0] - e[0], w[1] - e[1], w[2] - e[2]).normalize() } };
+  return { mune, attrs, cerca: new THREE.BufferAttribute(cerca, 1), lejos: new THREE.BufferAttribute(lejos, 1), d, mide: j.mide, alto: j.alto, ...(M ? { A: piezas(M, d, TELA[id]), casco: M.casco } : {}) };
 }
 // lo baja la primera vez que hace falta; mientras tanto (y si falla) devuelve null
 export function cargaPeaton(id) {
@@ -66,6 +82,7 @@ export function cargaPeaton(id) {
     MeshoptDecoder.ready,
   ]).then(([j, tex, zona]) => {
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    if (chico && TELA[id].nuevo) { achica(tex, 768, 768); achica(zona, 256, 512); }
     zona.flipY = false; zona.colorSpace = THREE.NoColorSpace;
     datos.set(id, Object.assign(decodePeaton(j, PEATONES3D[id].est, id), { tex, zona }));
   }).catch(() => { datos.set(id, 'no'); setTimeout(() => datos.delete(id), 20000); }); // sin señal: se intenta más tarde
@@ -77,6 +94,7 @@ export const ponPeaton = (id, m) => datos.set(id, m); // para las pruebas en Nod
 const CABEZA = /* glsl */ `
 uniform highp sampler2D pTex;
 attribute vec4 aHu; attribute vec4 aPe; attribute float aFila;
+uniform vec3 pMune; uniform vec3 pAnte; // la muñeca derecha y hacia dónde sigue la mano
 vec4 pX, pY, pZ;
 float pBulto(float y, float c, float h) { float t = clamp(1.0 - abs(y - c) / h, 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 // la forma de esta persona: más delgada o más ancha, con menos curvas, con barriga (f: ancho, curvas de menos, barriga, gorra)
@@ -98,11 +116,20 @@ void pHuesos() {
     pX += w * texelFetch(pTex, ivec2(c, f), 0); pY += w * texelFetch(pTex, ivec2(c + 1, f), 0); pZ += w * texelFetch(pTex, ivec2(c + 2, f), 0);
   }
 }
+// mientras hace un gesto, su mano de dedos pegados se recoge en la muñeca y la dibuja manos.js (gorra + 4: la izquierda, + 8: la derecha)
+vec3 pMano(vec3 p, float t) {
+  if (t < 3.5) return p;
+  bool dere = t > 7.5, izqu = mod(t, 8.0) > 3.5; float wi = 0.0, wd = 0.0;
+  for (int k = 0; k < 4; k++) { int b = int(aHu[k] + 0.5); if (b == 5) wi += aPe[k]; else if (b == 7) wd += aPe[k]; }
+  float s = wd > 0.5 && dere ? 1.0 : wi > 0.5 && izqu ? -1.0 : 0.0; if (s == 0.0) return p;
+  vec3 e = vec3(1.0, 1.0, s), W = pMune * e, D = pAnte * e;
+  return dot(p - W, D) > 0.004 ? W + D * 0.004 : p;
+}
 vec4 pRopa(int k) { return texelFetch(pTex, ivec2(${NB * 3} + k, int(aFila + 0.5)), 0); }
 `;
-const MUEVE = 'vec4 p0 = vec4(pForma(position, pF), 1.0); vec3 transformed = vec3(dot(pX, p0), dot(pY, p0), dot(pZ, p0));';
+const MUEVE = 'vec4 p0 = vec4(pForma(pMano(position, pF.w), pF), 1.0); vec3 transformed = vec3(dot(pX, p0), dot(pY, p0), dot(pZ, p0));';
 // lleva gorra o sombrero: el pelo se aplasta debajo (pCasco: centro en x, altura del filo, medio largo, medio ancho)
-const CASCO = `if (pF.w > 0.5 && position.y > pCasco.y) {
+const CASCO = `pF.w = mod(pF.w, 4.0); if (pF.w > 0.5 && position.y > pCasco.y) {
   vec3 pq = vec3((p0.x - pCasco.x) / pCasco.z, (p0.y - pCasco.y) / (pF.w > 1.5 ? 0.1 : 1.87 - pCasco.y), p0.z / pCasco.w); float pl = length(pq);
   if (pl > 0.93) { p0.xyz = vec3(pCasco.x, pCasco.y, 0.0) + pq / pl * 0.93 * vec3(pCasco.z, pF.w > 1.5 ? 0.1 : 1.87 - pCasco.y, pCasco.w); }
 }
@@ -141,7 +168,8 @@ vec4 pTela(vec3 p, vec3 c, vec3 t, int pat, bool br) {
   else if (pat == 13) c = mix(c, t, pBanda(p.y, 1.17, 1.27) * (br ? 0.0 : 1.0));
   return vec4(c, a);
 }
-vec3 pVestir(vec3 o, vec3 z) {
+// z: piel, arriba, abajo · z2 (solo en los nueve de después): pelo, detalle, zapatos
+vec3 pVestir(vec3 o, vec3 z, vec3 z2) {
   float l = dot(o, pW), az = abs(vRest.z); vec3 p = vRest; int pat = int(vB.w + 0.5); bool br = az > pLuz2.w;
   float lp = l / dot(pPiel, pW); lp = lp / (1.0 + 0.45 * max(lp - 1.0, 0.0)); // cuánta luz tiene la piel aquí
   vec3 sk = vA.x < 0.0 ? pPiel : pCol(vA.x), piel = vA.x < 0.0 ? o : sk * (o / pPiel) / (1.0 + 0.45 * max(l / dot(pPiel, pW) - 1.0, 0.0));
@@ -173,47 +201,56 @@ vec3 pVestir(vec3 o, vec3 z) {
   if (vC.w > 0.5 && az < 0.26) piel = mix(piel, cB * lp, pBanda(p.y, vC.w > 1.5 ? 0.34 : 0.15, 0.86)); // un pantalón más largo que el del modelo
 #endif
   if (vC.y > 0.5 && vC.y < 2.5 && br) piel = mix(piel, (vA.y < 0.0 ? piel : pTela(p, cA, cT, pat, true).rgb) * lp, pBanda(p.y, vC.y > 1.5 ? 1.08 : 0.965, 1.5)); // mangas largas, sobre el brazo
+#ifdef P_NUEVO
+  // cada cosa tiene su zona, y lo que no está en ninguna (logos, bordados, joyas, ojos) se queda como en el modelo
+  vec3 pelo = vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z), deta = vB.x < 0.0 ? o : pTope(pCol(vB.x) * pLuzDe(l, pLuz.w), 0.7), zapa = vB.y < 0.0 ? o : pTope(pCol(vB.y) * pLuzDe(l, pLuz2.x), 0.7);
+  z2 /= max(z2.r + z2.g + z2.b, max(1.0 - z.r - z.g - z.b, 1e-3));
+  vec3 resto = pelo * z2.r + deta * z2.g + zapa * z2.b + o * max(1.0 - z2.r - z2.g - z2.b, 0.0);
+#else
   // lo que no es piel ni ropa: arriba el pelo, abajo los zapatos, en medio la correa, la cartera o los filos
   vec3 resto = p.y > pLuz2.z ? (vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z)) : p.y < 0.38 ? (vB.y < 0.0 ? o : pTope(pCol(vB.y) * pLuzDe(l, pLuz2.x), 0.6)) : vB.x < -1.5 ? pTope(lisa * pLuzDe(l, pLuz.w), 0.8) : vB.x < 0.0 ? o : pCol(vB.x) * pLuzDe(l, pLuz.w); // -2: del diseño de la blusa
+#endif
   float q = max(z.r + z.g + z.b, 1.0); z /= q;
   return max(piel * z.r + arriba * z.g + abajo * z.b + resto * (1.0 - z.r - z.g - z.b), 0.0);
 }
 `;
 function material(m, tex, id) {
   const T = TELA[id], c = m.casco || { x: 0, y: 1.76, rx: 0.12, rz: 0.11 };
-  const mat = new THREE.MeshLambertMaterial({ map: m.tex || null, emissive: '#ffffff', emissiveIntensity: 0.16 }); // algo de luz propia: de noche se les ve la cara
+  const mat = new THREE.MeshLambertMaterial({ map: m.tex || null, emissive: '#ffffff', emissiveIntensity: 0.16, side: T.dos ? THREE.DoubleSide : THREE.FrontSide }); // algo de luz propia: de noche se les ve la cara
   const U = {
     pTex: { value: tex }, pZona: { value: m.zona || null }, pPiel: { value: new THREE.Vector3(...T.S) }, pCasco: { value: new THREE.Vector4(c.x, c.y, c.rx, c.rz) },
-    pLuz: { value: new THREE.Vector4(...T.L.slice(0, 4)) }, pLuz2: { value: new THREE.Vector4(T.L[4], 0, T.pelo, T.bra) },
+    ...m.mune, pLuz: { value: new THREE.Vector4(...T.L.slice(0, 4)) }, pLuz2: { value: new THREE.Vector4(T.L[4], 0, T.pelo, T.bra) },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = CABEZA + 'uniform vec4 pCasco; varying vec3 vRest; flat varying vec4 vA; flat varying vec4 vB; flat varying vec4 vC;\n' + sh.vertexShader
       .replace('#include <beginnormal_vertex>', 'pHuesos(); vec4 pF = pRopa(3); vA = pRopa(0); vB = pRopa(1); vC = pRopa(2); vRest = position; vec3 objectNormal = normalize(vec3(dot(pX.xyz, normal), dot(pY.xyz, normal), dot(pZ.xyz, normal)));')
       .replace('#include <begin_vertex>', MUEVE.replace('vec3 transformed', CASCO + 'vec3 transformed'));
-    sh.fragmentShader = (T.vestido ? '#define P_VESTIDO\n' : '') + (T.roja ? '#define P_ROJA\n' : '') + TINTA + sh.fragmentShader
-      .replace('#include <map_fragment>', 'diffuseColor.rgb = pVestir(texture2D(map, vMapUv).rgb, texture2D(pZona, vMapUv).rgb); vec3 pBrillo = diffuseColor.rgb;')
+    sh.fragmentShader = (T.vestido ? '#define P_VESTIDO\n' : '') + (T.roja ? '#define P_ROJA\n' : '') + (T.nuevo ? '#define P_NUEVO\n' : '') + TINTA + sh.fragmentShader
+      .replace('#include <map_fragment>', 'diffuseColor.rgb = pVestir(texture2D(map, vMapUv).rgb, ' + (T.nuevo ? 'texture2D(pZona, vec2(vMapUv.x, clamp(vMapUv.y, 0.002, 0.998) * 0.5)).rgb, texture2D(pZona, vec2(vMapUv.x, clamp(vMapUv.y, 0.002, 0.998) * 0.5 + 0.5)).rgb' : 'texture2D(pZona, vMapUv).rgb, vec3(0.0)') + '); vec3 pBrillo = diffuseColor.rgb;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= pBrillo;');
   };
-  mat.customProgramCacheKey = () => 'peaton3d-2' + (T.vestido ? 'v' : ''); // seis comparten programa; el del vestido tiene el suyo
+  mat.customProgramCacheKey = () => 'peaton3d-4' + (T.vestido ? 'v' : T.nuevo ? 'n' : ''); // seis comparten programa, los nueve de después otro; el del vestido tiene el suyo
   return mat;
 }
-function materialSombra(tex) {
+function materialSombra(tex, mune) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  m.onBeforeCompile = (sh) => { sh.uniforms.pTex = { value: tex }; sh.vertexShader = CABEZA + sh.vertexShader.replace('#include <begin_vertex>', 'pHuesos(); vec4 pF = pRopa(3); ' + MUEVE); };
-  m.customProgramCacheKey = () => 'peaton3d-sombra-2';
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, mune, { pTex: { value: tex } }); sh.vertexShader = CABEZA + sh.vertexShader.replace('#include <begin_vertex>', 'pHuesos(); vec4 pF = pRopa(3); ' + MUEVE); };
+  m.customProgramCacheKey = () => 'peaton3d-sombra-3';
   return m;
 }
 
 // ---------- los que están en la calle ----------
-const _tela = new Float32Array(16), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
+const _mu = [0, 0, 0], _co = new THREE.Color(), _tela = new Float32Array(16), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
 const _v = new THREE.Matrix4(), _i = new THREE.Matrix4(), _p = new THREE.Vector3();
 const CUERPOS = ['hincha-barcelona', 'mujer-curvilinea', 'hombre-afroecuatoriano', 'senora-vestido', 'hincha-emelec', 'hombre-mayor-guayabera', 'nino-7-anos'];
+for (const id in PEATONES3D) if (TELA[id].nuevo) PEATONES3D[id].est = { recto: 1, ...PEATONES3D[id].est }; // parados, con las piernas rectas
+const TODOS = [...CUERPOS, ...Object.keys(PEATONES3D).filter((id) => TELA[id].nuevo)]; // en la computadora se bajan todos; en el teléfono, estos últimos solo si hacen falta
 const ocupada = (h) => h.lp[6] > 0.01 || !!(h.fx && h.fx.w > 1e-3); // en el suelo o peleando: no se la toca
 const repite = (cr, h) => { const p = h.lp; cr.pose(h, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]); }; // la misma pose, ya con su nuevo cuerpo
 export class Peatones3D {
   constructor(scene, { cap = 24, sombras = false, lowSpec = false } = {}) {
-    this.scene = scene; this.cap = cap; this.sombras = sombras; this.low = lowSpec ? 1 : 0;
+    this.scene = scene; this.cap = cap; this.sombras = sombras; this.low = lowSpec ? 1 : 0; chico = lowSpec;
     this.cerca = lowSpec ? 11 : 17; // m (a tamaño real): hasta aquí, la versión detallada
     this.maxCerca = lowSpec ? 5 : 14; // y cuántos, como mucho
     this.data = new Float32Array(ANCHO * cap * 4);
@@ -222,7 +259,7 @@ export class Peatones3D {
     this.libres = Array.from({ length: cap }, (_, i) => cap - 1 - i);
     this.gente = []; // los cuerpos en la calle
     this.grupos = new Map(); // id → { mat, mallas: [cerca, lejos] }
-    this.prof = sombras ? materialSombra(this.tex) : null;
+    this.manos = null; // las manos con dedos de los gestos: se crean la primera vez que hacen falta
     this.alcance = lowSpec ? 46 : 60; // m: hasta aquí se reparten las variantes
     this.alCrear = null; // (material) → lo que main.js le agrega a todos (nubes, faroles)
     this.suelo = null; // (x, z, y) → altura de lo dibujado (suelo.js); null si la multitud ya se encarga
@@ -233,7 +270,8 @@ export class Peatones3D {
     if (g) return g;
     const mat = material(m, this.tex, id);
     if (this.alCrear) this.alCrear(mat);
-    g = { mat, mallas: [m.cerca, m.lejos].map((idx) => {
+    const prof = this.sombras ? materialSombra(this.tex, m.mune) : null;
+    g = { mat, prof, mallas: [m.cerca, m.lejos].map((idx) => {
       const geo = new THREE.InstancedBufferGeometry();
       for (const k in m.attrs) geo.setAttribute(k, m.attrs[k]);
       geo.setIndex(idx);
@@ -242,7 +280,7 @@ export class Peatones3D {
       const mesh = new THREE.Mesh(geo, mat);
       mesh.frustumCulled = false; mesh.visible = false; mesh.castShadow = this.sombras; mesh.name = id;
       mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; // la posición la traen los huesos
-      if (this.prof) mesh.customDepthMaterial = this.prof;
+      if (prof) mesh.customDepthMaterial = prof;
       this.scene.add(mesh);
       return { mesh, geo, fila, n: 0 };
     }) };
@@ -256,7 +294,8 @@ export class Peatones3D {
     const m = cargaPeaton(id);
     if (!m || h.m3 || !this.libres.length) return false;
     if (!variante) { lookDe(h.look, id, m); h.id3 = id; }
-    const yo = this, c = { h, id, m, E: cuerpoVacio(), fila: this.libres.pop(), listo: false, nino: null, de: null, lado: 1, sube: 0, variante, visto: false };
+    const yo = this, c = { h, id, m, E: cuerpoVacio(), fila: this.libres.pop(), listo: false, nino: null, de: null, lado: 1, sube: 0, variante, visto: false, gorra: 0, sinDer: !!m.d.fija, piel: null };
+    const talla = (variante && TELA[id].talla) || 1, lleva = TELA[id].lleva;
     this.grupo(id, m); this.gente.push(c); this.pinta(c);
     h.m3 = {
       cuerpo: c,
@@ -265,7 +304,7 @@ export class Peatones3D {
           const y0 = y - alza, g = yo.suelo(x, z, y0) - y0, d = g > -0.06 && g < 0.32 ? g : 0;
           c.sube += c.listo ? (d - c.sube) * 0.3 : d; y += c.sube;
         }
-        posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza, gx || 0, gz || 0); c.listo = true;
+        c.E.quieta = h.an ? 1 - h.an.mv : 0; c.E.g = h.po && h.po.w > 0 ? h.po : null; posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s * talla, alza, gx || 0, gz || 0); c.listo = true;
       },
       tobillo: (M, f, i, hx, hz) => tobillo(m.d, M, f, hx, hz),
       mano: (out) => palma(c.E, m.d, 1, out),
@@ -274,7 +313,7 @@ export class Peatones3D {
       // la pieza que lleva encima (crowd.js), en el lugar que le toca a este cuerpo
       pieza(nombre, hueso, out, o) {
         const A = m.A && m.A[nombre];
-        if (!A || !c.visto || !c.variante || (nombre === 'bolso' && id === SENORA)) return false;
+        if (!A || !c.visto || !c.variante || (nombre === 'bolso' && id === SENORA) || (lleva && !lleva.includes(nombre))) return false;
         const D = yo.data, r = (c.fila * ANCHO + hueso * 3) * 4;
         for (let k = 0; k < 4; k++) for (let f = 0; f < 3; f++) out[o + k * 4 + f] = D[r + f * 4] * A[k] + D[r + f * 4 + 1] * A[4 + k] + D[r + f * 4 + 2] * A[8 + k] + (k === 3 ? D[r + f * 4 + 3] : 0);
         out[o + 3] = out[o + 7] = out[o + 11] = 0; out[o + 15] = 1;
@@ -289,7 +328,7 @@ export class Peatones3D {
     return true;
   }
   // su ropa, en los últimos 4 texeles de su fila
-  pinta(c) { this.data.set(c.variante ? visteTela(c.h.look, c.id, _tela) : ORIGINAL, (c.fila * ANCHO + NB * 3) * 4); this.sucio = true; }
+  pinta(c) { this.data.set(c.variante ? visteTela(c.h.look, c.id, _tela) : ORIGINAL, (c.fila * ANCHO + NB * 3) * 4); c.gorra = this.data[(c.fila * ANCHO + NB * 3 + 3) * 4 + 3]; c.piel = null; this.sucio = true; }
   // una vez por cuadro, con todos ya posados: une las manos, decide quién se ve y con qué detalle, y sube sus huesos
   emite(cam = null) {
     const D = this.data, k = gente.k / LOW;
@@ -299,30 +338,52 @@ export class Peatones3D {
       ({ x: cx, y: cy, z: cz } = cam.position); ty = Math.tan((cam.fov * Math.PI) / 360); tx = ty * cam.aspect;
     }
     for (const g of this.grupos.values()) for (const l of g.mallas) l.n = 0;
-    let algo = this.sucio, muy = 0; this.sucio = false;
+    let algo = this.sucio, muy = 0; this.sucio = false; if (this.manos) this.manos.empieza();
     // en una multitud apretada solo los más cercanos van con la versión detallada: el radio se acomoda solo
     const radio = Math.min(this.cerca, (this.radio = this.radio ?? this.cerca)) * k;
     for (const c of this.gente) {
       c.visto = false;
       if (!c.listo) continue;
-      const E = c.E, p = E.p; let lod = 0;
+      const E = c.E, p = E.p; let lod = 0, dedos = !!E.g;
       if (cam) {
         const dx = p[0] - cx, dy = p[1] + 0.9 * k - cy, dz = p[2] - cz, hondo = dx * _f.x + dy * _f.y + dz * _f.z, R = 1.6 * k;
         // fuera del cuadro no se dibuja (con sombras, la de alguien cercano igual puede entrar)
         const ve = hondo > -R && Math.abs(dx * _r.x + dy * _r.y + dz * _r.z) < tx * hondo + R * 1.6 && Math.abs(dx * _u.x + dy * _u.y + dz * _u.z) < ty * hondo + R * 1.6;
         const dist = Math.hypot(dx, dy, dz);
         if (!ve && !(this.sombras && dist < 40 * k)) continue;
+        dedos = dedos && dist < VE_MANOS * k;
         lod = dist > radio * (c.lod ? 0.92 : 1.05) || !ve ? 1 : 0;
       }
       c.lod = lod; c.visto = true; if (!lod) muy++;
       if (c.nino && c.nino.listo) this.une(c); else if (c.de && c.de.listo) this.une(c.de);
       matrices(E, c.m.d, D, c.fila * ANCHO * 4); algo = true;
+      D[(c.fila * ANCHO + NB * 3 + 3) * 4 + 3] = c.gorra + (dedos ? this.dedos(c) : 0);
       const l = this.grupos.get(c.id).mallas[lod]; l.fila.array[l.n++] = c.fila;
     }
     for (const c of this.gente) c.unido = false;
+    if (this.manos) this.manos.termina();
     this.radio = Math.max(3, Math.min(this.cerca, this.radio * (muy > this.maxCerca ? 0.94 : 1.02)));
     for (const g of this.grupos.values()) for (const l of g.mallas) { l.mesh.visible = l.n > 0; l.geo.instanceCount = l.n; if (l.n) l.fila.needsUpdate = true; }
     if (algo) this.tex.needsUpdate = true;
+  }
+  // las manos del gesto que está haciendo c, donde quedaron sus muñecas (con la forma de su cuerpo). Devuelve cuáles se recogen
+  dedos(c) {
+    const D = this.data, E = c.E, o = c.fila * ANCHO * 4, g = E.g, me = c.m.mune.pMune.value, an = D[o + (NB * 3 + 3) * 4]; let tapa = 0;
+    if (!c.piel) c.piel = this.color(c);
+    for (let i = 0; i < 2; i++) {
+      const H = g.manos[i]; if (!H.on) continue;
+      if (!this.manos) this.manos = new Manos(this.scene, this.low ? 16 : 40, { sombras: this.sombras, alCrear: this.alCrear });
+      const s = i ? 1 : -1, r = o + (i ? 7 : 5) * 12, x = me.x * an, y = me.y, z = s * (me.z + Math.min(me.z, 0.2) * (an - 1));
+      _mu[0] = D[r] * x + D[r + 1] * y + D[r + 2] * z + D[r + 3]; _mu[1] = D[r + 4] * x + D[r + 5] * y + D[r + 6] * z + D[r + 7]; _mu[2] = D[r + 8] * x + D[r + 9] * y + D[r + 10] * z + D[r + 11];
+      if (this.manos.pon(H, s, c.m.d.gesto.ancho, c.piel, 0.16, E.q0, _mu, E.s, true)) tapa += i ? 8 : 4;
+    }
+    return tapa;
+  }
+  // el color de su piel, como lo pinta el sombreador (pVestir)
+  color(c) {
+    const o = _co.set(PIEL[c.id]), f = this.data[(c.fila * ANCHO + NB * 3) * 4], S = TELA[c.id].S; if (f < 0) return [o.r, o.g, o.b];
+    const l = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b, t = 1 + 0.45 * Math.max(l(o.r, o.g, o.b) / l(...S) - 1, 0), v = (k) => ((Math.floor(f / 256 ** k) % 256) / 255) ** 2;
+    return [(v(0) * o.r) / S[0] / t, (v(1) * o.g) / S[1] / t, (v(2) * o.b) / S[2] / t];
   }
   une(c) {
     if (c.unido) return;
@@ -330,7 +391,7 @@ export class Peatones3D {
     const an = c.h.an;
     tomados(c.E, c.m.d, c.lado, c.nino.E, c.nino.m.d, -c.lado, an ? 0.05 * Math.sin(an.ph * Math.PI * 2) * (c.E.s / 1.38) : 0);
   }
-  dispose() { for (const g of this.grupos.values()) { g.mat.dispose(); for (const l of g.mallas) { this.scene.remove(l.mesh); l.geo.dispose(); } } this.grupos.clear(); this.tex.dispose(); if (this.prof) this.prof.dispose(); }
+  dispose() { for (const g of this.grupos.values()) { g.mat.dispose(); if (g.prof) g.prof.dispose(); for (const l of g.mallas) { this.scene.remove(l.mesh); l.geo.dispose(); } } this.grupos.clear(); this.tex.dispose(); if (this.manos) { this.manos.dispose(); this.manos = null; } }
 
   // ---------- quién sale, y dónde ----------
   hayLugar(id, x, z, peds) {
@@ -363,7 +424,7 @@ export class Peatones3D {
   reparte(multitudes, px, pz, cam = null) {
     const k = gente.k / LOW, R = this.alcance * Math.min(1.5, k), lista = [], puestos = [];
     // los modelos se van bajando de uno en uno
-    if (typeof document !== 'undefined') for (const id of CUERPOS) if (!adminPrefs.isOff(interruptor(id === NINO ? MUJER : id)) && !cargaPeaton(id)) break;
+    if (typeof document !== 'undefined') for (const id of this.low ? CUERPOS : TODOS) if (!adminPrefs.isOff(interruptor(id === NINO ? MUJER : id)) && !cargaPeaton(id)) break;
     if (cam) { cam.updateMatrixWorld(); _v.multiplyMatrices(cam.projectionMatrix, _i.copy(cam.matrixWorld).invert()); }
     const seVe = (x, y, z) => { if (!cam) return true; _p.set(x, y + 0.9 * k, z).applyMatrix4(_v); return _p.z < 1 && Math.abs(_p.x) < 1.15 && Math.abs(_p.y) < 1.4; };
     for (const cr of multitudes) for (let i = 0; i < cr.n; i++) {
@@ -427,6 +488,7 @@ export class Peatones3D {
     h0.id3 = null; const par = this.pareja(T.crowd, p.pos.x, p.pos.z, s, p.side, T.peds); h0.id3 = id0;
     if (!par) return null;
     T.crowd.remove(h0);
+    if (T.poses) T.poses.corta(p); // si estaba en un gesto, lo suelta: ahora lleva a su hijo de la mano
     p.h = par.h; p.nino = par.nino; p.speed = 1.05 + Math.random() * 0.12; p.scare = 0;
     this.carril(p, true); this.ponNino(p, T.crowd, T.world);
     return p;
@@ -484,12 +546,24 @@ function lookDe(L, id, m) {
 }
 // qué modelo le va a esta persona, según cómo la vistió la zona donde salió (ropa.js)
 export function elige(L, rnd = Math.random) {
-  if (L.indig || L.kind === 'kid' || L.kind === 'teen') return null;
+  if (L.kind === 'kid' || L.oficio === 'jugos') return null;
+  const largo = !(L.hem > 0.2 && L.hem < 1.2), gorra = L.hat === 'cap', equipo = L.pat === PAT.BARCELONA || L.pat === PAT.EMELEC || L.pat === PAT.ECUADOR;
+  if (L.kind === 'teen') return !L.fem && gorra && largo && !equipo && rnd() < 0.08 ? 'nengoso' : null;
+  if (L.indig) return L.fem && L.longSkirt && rnd() < 0.5 ? 'indigena-anaco' : null;
   if (L.kind === 'man') {
+    if (L.oficio === 'cnel') return rnd() < 0.5 ? 'trabajador-cnel' : null;
     if (L.pat === PAT.BARCELONA) return 'hincha-barcelona';
     if (L.pat === PAT.EMELEC) return 'hincha-emelec';
-    return L.pat !== PAT.TRAJE && L.pat !== PAT.ECUADOR && L.pat !== PAT.GUAYABERA && rnd() < 0.3 ? 'hombre-afroecuatoriano' : null;
+    if (L.pat === PAT.TRAJE) return rnd() < 0.5 ? 'joven-terno' : null;
+    if (L.pat === PAT.GUAYABERA || (L.hairStyle === 'none' && !L.hat)) return rnd() < 0.4 ? 'calvo-guayabera' : null;
+    if (gorra && largo && !equipo && rnd() < 0.1) return 'nengoso';
+    return L.pat !== PAT.ECUADOR && rnd() < 0.3 ? 'hombre-afroecuatoriano' : null;
   }
-  if (!L.fem) return L.pat === PAT.GUAYABERA || rnd() < 0.3 ? 'hombre-mayor-guayabera' : null;
-  return L.pat !== PAT.BARCELONA && L.pat !== PAT.EMELEC && rnd() < (L.skirt ? 0.7 : 0.2) ? 'senora-vestido' : null;
+  if (!L.fem) return L.pat === PAT.GUAYABERA || rnd() < 0.3 ? (L.pat === PAT.GUAYABERA && L.hairStyle === 'none' && !L.hat && rnd() < 0.5 ? 'calvo-guayabera' : 'hombre-mayor-guayabera') : null;
+  if (equipo) return null;
+  if (L.skirt) return rnd() < 0.7 ? 'senora-vestido' : null;
+  const r = rnd();
+  if (L.kind === 'old') return r < 0.5 ? 'senora-cartera' : r < 0.6 ? 'senora-vestido' : null;
+  if (L.slim) return r < 0.4 ? 'mujer-atletica' : null;
+  return r < 0.15 ? 'senora-vestido' : r < 0.4 && largo ? 'mujer-trenzas' : r < 0.5 ? 'senora-cartera' : null;
 }

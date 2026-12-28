@@ -1,7 +1,16 @@
-// Los siete peatones de Oswaldo (Tripo): dónde está cada articulación, en las medidas del propio modelo (alto 1, centrado;
+// Los peatones de Oswaldo (Tripo): dónde está cada articulación, en las medidas del propio modelo (alto 1, centrado;
 // mira a +x y su derecha es +z). De codo, muñeca, rodilla y tobillo solo se da la altura: el centro sale de la malla.
 // pegado: [altura, lado] del eje del brazo cuando la mano viene unida a la cadera y hay que cortarla
+// cola: [x, abajo, arriba] trenza o cola suelta a la espalda (detrás de x): sigue a la cabeza por arriba y a la espalda por abajo
+// rigido(x, y, z, r, g, b): lo que cuelga de la correa y no se dobla con la pierna · quita(x, y, z, r, g, b): triángulos que sobran
+// flecos: con flecos, correas o tiras sueltas la versión de lejos necesita poder cerrar huecos chicos
+// corre: cuánto se mueve de lado para que quede centrado · suave: qué tan ancha es la unión del brazo con lo que le cuelga encima
+// derecho: el brazo derecho no está en A (lleva la mano a la correa del bolso): sus articulaciones, y cuero(…) lo que es bolso
 // axila: por debajo de esa altura el brazo ya está separado del cuerpo · alto: metros
+// parejo: [dónde, color, sirve(color)] zonas de un solo color: el triángulo que ahí agarre otro color de la textura se pinta de ese · umbral: qué tan
+// distinto tiene que ser un triángulo para corregirlo (más alto en telas estampadas)
+// pega(x, y, z, r, g, b): el hueso que lleva entero ese punto (mochila y porta cargadores con el pecho, la funda de la pistola con el muslo)
+// cerca: triángulos de la versión de cerca, si no son los de siempre
 export const MODELOS = {
   'hincha-barcelona': { glb: '01-hincha-barcelona.glb', alto: 1.76, axila: .172, cuello: .338, tiro: -.088, J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.010, .190, 0], head: [-.012, .335, 0], arm: [-.036, .284, .114], codo: .120, muneca: -.008, thigh: [-.004, -.012, .055], rodilla: -.245, tobillo: -.442 } },
   'hincha-emelec': { glb: '02-hincha-emelec.glb', alto: 1.75, axila: .177, cuello: .338, tiro: -.104, J: { hips: [0, .035, 0], spine: [-.004, .105, 0], chest: [-.010, .190, 0], head: [-.012, .338, 0], arm: [-.036, .283, .113], codo: .125, muneca: .000, thigh: [-.004, -.022, .055], rodilla: -.230, tobillo: -.447 } },
@@ -10,4 +19,30 @@ export const MODELOS = {
   'hombre-mayor-guayabera': { glb: '05-hombre-mayor-guayabera.glb', alto: 1.70, axila: .140, cuello: .338, tiro: -.104, J: { hips: [0, .030, 0], spine: [-.004, .095, 0], chest: [-.012, .180, 0], head: [-.012, .332, 0], arm: [-.036, .274, .122], codo: .108, muneca: -.016, thigh: [-.004, -.022, .056], rodilla: -.250, tobillo: -.452 } },
   'mujer-curvilinea': { glb: '06a-mujer-curvilinea.glb', alto: 1.64, axila: .188, cuello: .342, tiro: -.057, melena: true, pegado: [[.22, .116], [.13, .135], [0, .150], [-.09, .142]], J: { hips: [0, .055, 0], spine: [-.002, .115, 0], chest: [-.006, .200, 0], head: [-.006, .340, 0], arm: [-.028, .296, .108], codo: .130, muneca: -.006, thigh: [-.004, .010, .056], rodilla: -.245, tobillo: -.442 } },
   'nino-7-anos': { glb: '06b-nino-7-anos.glb', alto: 1.22, axila: .135, cuello: .298, tiro: -.135, J: { hips: [0, -.010, 0], spine: [-.004, .060, 0], chest: [-.010, .145, 0], head: [-.012, .293, 0], arm: [-.031, .244, .112], codo: .104, muneca: -.022, thigh: [-.004, -.058, .056], rodilla: -.260, tobillo: -.420 } },
+  // los nueve de personajes-2 (Tripo H3.1)
+  'calvo-guayabera': { glb: '07-calvo-guayabera.glb', alto: 1.72, axila: .147, cuello: .345, tiro: -.095, J: { hips: [0, .035, 0], spine: [-.004, .100, 0], chest: [-.012, .185, 0], head: [-.012, .345, 0], arm: [-.036, .280, .122], codo: .105, muneca: -.012, thigh: [-.004, -.018, .058], rodilla: -.250, tobillo: -.448 } },
+  'mujer-trenzas': { glb: '08-mujer-trenzas.glb', alto: 1.66, axila: .193, cuello: .345, tiro: -.095, J: { hips: [0, .045, 0], spine: [-.004, .110, 0], chest: [-.008, .195, 0], head: [-.012, .345, 0], arm: [-.032, .295, .108], codo: .125, muneca: .006, thigh: [-.004, -.008, .058], rodilla: -.235, tobillo: -.434 } },
+  'indigena-anaco': { parejo: [[(x, y, z) => y < -.05 && y > -.275 && Math.abs(z) < (y > -.12 ? .145 : .165), [24, 23, 23], (c) => c[0] < 60], [(x, y, z) => x < .01 && y > .15 && y < .30, [150, 14, 32], (c) => !(c[0] > 110 && c[1] > 65 && c[1] < 150 && c[0] - c[1] > 30)]], glb: '09-indigena-anaco.glb', alto: 1.54, flecos: true, axila: .094, cuello: .338, tiro: -.095, suave: .035, falda: [.062, -.312], cola: [-.075, .17, .33], J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.010, .190, 0], head: [-.016, .340, 0], arm: [-.032, .280, .112], fore: [-.020, .115, .165], muneca: .000, thigh: [-.004, -.012, .055], shin: [-.020, -.245, .056], tobillo: -.446 } },
+  'vendedora-jugos': { glb: '10-vendedora-jugos.glb', alto: 1.60, flecos: true, axila: .193, cuello: .342, tiro: -.048, cola: [-.050, .10, .30], quita: (x, y, z) => Math.abs(z) > .0405 && y > .335 && y < .392 && x > -.02 && x < .022, J: { hips: [0, .058, 0], spine: [-.002, .115, 0], chest: [-.006, .200, 0], head: [-.010, .345, 0], arm: [-.026, .296, .100], codo: .120, muneca: .004, thigh: [-.004, .010, .058], rodilla: -.225, tobillo: -.428 } },
+  'mujer-atletica': { glb: '11-mujer-atletica.glb', alto: 1.67, axila: .197, cuello: .345, tiro: -.042, cola: [-.045, .19, .36], J: { hips: [0, .058, 0], spine: [-.004, .115, 0], chest: [-.008, .200, 0], head: [-.012, .345, 0], arm: [-.032, .290, .105], codo: .120, muneca: .004, thigh: [-.004, .010, .058], rodilla: -.232, tobillo: -.432 } },
+  'senora-cartera': { umbral: 70, glb: '12-senora-cartera.glb', alto: 1.52, flecos: true, axila: .048, cuello: .345, tiro: -.125, suave: .014, corre: .0135, J: { hips: [0, .025, 0], spine: [-.004, .095, 0], chest: [-.010, .180, 0], head: [-.012, .345, 0], arm: [-.034, .278, .108], fore: [-.014, .115, .150], muneca: .000, thigh: [-.004, -.030, .056], rodilla: -.250, tobillo: -.446 },
+    derecho: { arm: [-.034, .278, .108], fore: [.002, .150, .164], mano: [.066, .212, .124], cuero: (x, y, z, r, g, b) => z > .048 && y > -.005 && r - b > 22 && r < 150 && r > 1.42 * g } },
+  'trabajador-cnel': { glb: '13-trabajador-cnel.glb', alto: 1.75, flecos: true, axila: .139, cuello: .345, tiro: -.100,
+    rigido: (x, y, z, r, g, b) => (z < -.085 && y < .03 && y > -.15 && r > b + 8) || (z > .10 && y < .05 && y > -.03 && r > b) || (x > .035 && z > .018 && z < .085 && y < .01 && y > -.105 && r + g + b > 330),
+    J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.010, .190, 0], head: [-.012, .342, 0], arm: [-.036, .283, .118], codo: .115, muneca: -.022, thigh: [-.004, -.014, .058], rodilla: -.250, tobillo: -.446 } },
+  'joven-terno': { glb: '14-joven-terno.glb', alto: 1.78, axila: .163, cuello: .350, tiro: -.082, J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.012, .190, 0], head: [-.012, .350, 0], arm: [-.038, .288, .116], codo: .118, muneca: -.012, thigh: [-.004, -.010, .056], rodilla: -.245, tobillo: -.448 } },
+  'nengoso': { glb: '15-nengoso.glb', alto: 1.74, flecos: true, axila: .112, cuello: .345, tiro: -.150, suave: .014, rigido: (x, y, z) => x > .066 && z < -.045 && z > -.082 && y < -.02 && y > -.135, J: { hips: [0, .035, 0], spine: [-.004, .100, 0], chest: [-.010, .185, 0], head: [-.012, .345, 0], arm: [-.036, .282, .116], codo: .108, muneca: -.004, thigh: [-.004, -.020, .058], rodilla: -.250, tobillo: -.432 } },
+  // el policía de la UMO (umo3d.js): sin visor, tolete ni escudo, que van aparte; los letreros, con 6-umo.py
+  'umo': { glb: '17-umo.glb', alto: 1.75, cerca: 7600, flecos: true, axila: .165, cuello: .345, tiro: -.085, suave: .010,
+    pega: (x, y, z) => { const az = Math.abs(z); if (z > .108 && y < -.018 && y > -.158) return 'thighR'; if (y > -.02 && y < .076 && (az > .098 || (x > .05 && z > .05))) return 'hips';
+      if (y > .080 && y < .165) return 'chest'; if (y >= .165 && y < .335 && az < .096 && !(y > .30 && az < .062)) return 'chest'; return null; },
+    J: { hips: [0, .030, 0], spine: [-.004, .072, 0], chest: [-.010, .130, 0], head: [-.012, .345, 0], arm: [-.022, .276, .124], fore: [-.022, .158, .172], muneca: .030, thigh: [-.006, -.012, .060], rodilla: -.225, tobillo: -.440 } },
+  // el militar (militares3d.js): sin fusil, que va aparte
+  'militar': { glb: '16-militar.glb',
+    // la É de EJÉRCITO cae justo donde se parte la textura del pecho
+    placa: [(x, y, z) => x > .08 && y > .236 && y < .275 && z > -.002 && z < .025, (x, y, z) => { const a = (y + .5) * 1.86 - 1.372, b = z * 1.86 - .003; return [(343 - 505 * a + 21 * b) / 1024, (915 - 112 * a + 445 * b) / 1024]; }],
+    alto: 1.75, cerca: 7600, flecos: true, axila: .128, cuello: .345, tiro: -.092, suave: .010,
+    pega: (x, y, z) => { const az = Math.abs(z); if (z > .112 && y < -.022 && y > -.165) return 'thighR'; if (z < -.098 && y < .068 && y > -.02) return 'hips';
+      if (x < -.072 && y > .05 && y < .33 && az < .115) return 'chest'; if (y > .074 && y < .128) return 'chest'; if (x > .055 && y > .074 && y < .30 && az < .10) return 'chest'; if (z < -.045 && z > -.10 && x > .02 && y > .27 && y < .375) return 'chest'; return null; },
+    J: { hips: [0, .030, 0], spine: [-.004, .080, 0], chest: [-.010, .130, 0], head: [-.012, .345, 0], arm: [-.030, .272, .122], fore: [-.028, .140, .180], muneca: .022, thigh: [-.004, -.012, .058], rodilla: -.240, tobillo: -.420 } },
 };

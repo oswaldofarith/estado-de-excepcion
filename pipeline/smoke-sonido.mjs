@@ -180,7 +180,7 @@ console.log(`lo más cargado: ${worstLive} sonidos cortos a la vez · ${worstNod
   run(a, 2, { ...base, vehicle: null });
   run(a, 2, { ...base, vehicle: dead });
   if (doors !== 3 || igns !== 1) fail(`carro destrozado: no debería arrancar (puertas ${doors}, arranques ${igns})`);
-  const bus = car({ type: 'bus', absSpeed: 12 });
+  const bus = car({ type: 'bus_urbano', absSpeed: 12, t: { max: 24, big: true, snd: { p: 0.7, rough: 0.6 } } });
   run(a, 2, { ...base, vehicle: bus });
   bus.absSpeed = 0;
   run(a, 2, { ...base, vehicle: bus });

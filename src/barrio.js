@@ -21,6 +21,7 @@ import { pisoGente } from './suelo.js';
 import { NIGHT } from './fx.js';
 import { footScaled, footDepth, gente, LOW } from './gente.js';
 import { Crowd, randomLook, stepWalk } from './crowd.js';
+import { vendedora } from './ropa.js';
 
 export const hash = (x, z, k = 0) => Math.abs(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453) % 1;
 export function rng(seed) { let k = Math.floor(seed * 2147483646) + 1; return () => ((k = (k * 16807) % 2147483647) / 2147483647); }
@@ -1138,6 +1139,7 @@ export class Barrio {
     if (L.shawl || L.poncho || L.longSkirt) { /* vestimenta indígena: se queda como está */ }
     else if (K.hat) { L.hat = K.hat; L.hatCol = K.hat === 'straw' ? '#e3cc84' : v.umb; }
     if (K.apron) { L.shirt = '#f4f4f0'; L.pat = 0; L.team = null; }
+    if (L.fem && !L.indig && r() < 0.8) vendedora(L);
     this.crowd.paint(h.i, L);
     if (K.push) h.act = 'push';
     return h;

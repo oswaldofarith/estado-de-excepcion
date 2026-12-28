@@ -19,8 +19,8 @@ check('hasta 12.500 triángulos', j.ni / 3 <= 12500 && j.nv < 65536, `${j.ni / 3
 const d = decodeBaby(j); d.mat = new THREE.MeshBasicMaterial(); prepara(d);
 const A = d.geo.attributes, n = A.position.count, ji = A.skinIndex.array, jw = A.skinWeight.array, idx = d.geo.index.array, dp = d.geo.morphAttributes.position[0].array;
 let mal = 0;
-for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i * 4 + k]; if (ji[i * 4 + k] > 13) mal++; } if (s !== 255) mal++; }
-check('cada punto repartido entre los 14 huesos', mal === 0, mal + ' malos');
+for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < 4; k++) { s += jw[i * 4 + k]; if (ji[i * 4 + k] > 15) mal++; } if (s !== 255) mal++; }
+check('cada punto repartido entre los 14 huesos y las dos manos', mal === 0, mal + ' malos');
 let man = 0, otro = 0;
 for (let i = 0; i < n; i++) if (Math.hypot(dp[i * 3], dp[i * 3 + 1], dp[i * 3 + 2]) > 1e-4) { if (A.position.getY(i) > 0.6 && Math.abs(A.position.getZ(i)) > 0.2) man++; else otro++; }
 check('el puño solo mueve las manos', man > 200 && otro === 0, `${man} puntos de las manos, ${otro} de otra parte`);

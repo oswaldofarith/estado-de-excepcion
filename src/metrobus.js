@@ -1,38 +1,27 @@
 // Buses de la Metrovía (diseño propio, formas simplificadas, sin marcas):
 // · «metro»: el articulado azul, con el modelo hecho a partir de las láminas del usuario (bus3d.js): cabina, fuelle
-//   que se dobla y cola que sigue a la cabina como un remolque, con tres puertas dobles solo a la izquierda. Aquí
-//   está su versión de cajas, con las mismas medidas, para mientras baja el modelo.
-// · «metro_p0»…: los articulados de cajas detenidos en la Terminal 25 de Julio, más largos y de varios colores.
-// · «metro2_T1», «metro2_T2»…: los buses rígidos nuevos (2025/26, unos 13 m), blancos con una
-//   franja ancha del color de su troncal, aire acondicionado en el techo y ventanas grandes.
-//   Los colores de los buses nuevos son propios: no encontramos fotos claras de su pintura.
+//   que se dobla y cola que sigue a la cabina como un remolque, con tres puertas dobles solo a la izquierda. Es también
+//   el de los detenidos en la Terminal 25 de Julio (parked.js).
+// · «metro2_T1», «metro2_T2»…: los buses rígidos nuevos (2025/26, unos 13 m). Llevan el modelo del bus urbano
+//   (busurbano.js); el de la Troncal 4, con su número y sus letreros.
+// Aquí están sus armazones de cajas, con las mismas medidas, para las pruebas sin navegador y si no llega el modelo.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
 import { headMat, tailMat, beamMat } from './fx.js';
-import { lodBus, doblaFuelle, fueraBus } from './bus3d.js';
+import { lodBus, doblaFuelle, fueraBus, busEntero, busQuieto } from './bus3d.js';
 
-export const LF = 11.6; // cuerpo delantero
-export const LR = 6.8; // cuerpo trasero
 const L2 = 12.8; // bus rígido nuevo
-const W = 2.6, H = 3.2, H2 = 3.35;
-const GAP = 0.55; // del borde de cada cuerpo al centro del fuelle
-// medidas de los articulados: largo de cada cuerpo, fuelle, ruedas y puertas (x desde el centro de su cuerpo)
-const VIEJO = { LF, LR, W, H, GAP, lados: [-1, 1], pf: [LF / 2 - 1.6, -0.6, -LF / 2 + 1.4], pr: [0.6], rf: [LF / 2 - 2.1, -LF / 2 + 1.9], rr: [-LR / 2 + 2.2] };
-// el de las láminas (los mismos números que trae public/carros3d/metrovia.json)
+const W = 2.6, H2 = 3.35;
+// medidas del articulado (los mismos números que trae public/carros3d/metrovia.json): largo de cada cuerpo, del borde de
+// cada uno al centro del fuelle, ruedas y puertas (x desde el centro de su cuerpo)
 export const NUEVO = { LF: 8.3582, LR: 5.2462, W: 2.66, H: 3.1293, GAP: 0.4829, lados: [-1], pf: [0, -1.35], pr: [1.75], rf: [1.8243, -2.7885], rr: [0.1505] };
 const BLUE = { body: '#1f5fae', band: '#153f78', stripe: '#f2f4f3', glass: '#1c2733', roof: '#c9d1d8', door: '#2a3a4c', bumper: '#22272d', sign: '#ffb627' };
 // S8: el alimentador de la Av. 25 de Julio al Puerto Marítimo (la troncal T2 termina en la Terminal 25 de Julio)
 export const TRUNK_COLORS = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a', S8: '#7cc242' };
-const NEW = (c) => ({ body: '#f4f6f6', band: c, stripe: c, glass: '#18222c', roof: '#dde2e5', door: '#33414d', bumper: '#262b31', sign: '#ffb627' });
+const RIGIDO = { body: '#f4f6f6', band: '#1f86c8', stripe: '#e8df5a', glass: '#18222c', roof: '#eef0f0', door: '#33414d', bumper: '#262b31', sign: '#ffb627' };
 
-// el de la Troncal 4 tiene su propio modelo (busurbano.js); esto se ve solo mientras se baja
-const COL_T4 = { ...NEW('#1f86c8'), body: '#f4f6f6', stripe: '#e8df5a', roof: '#eef0f0' };
-
-// los articulados detenidos en los andenes de la Terminal 25 de Julio (parked.js): rojos, azules y verdes
-const ART = (body, band) => ({ ...BLUE, body, band });
-const PARKED_COLS = [ART('#c63d33', '#8e2620'), ART('#1f5fae', '#153f78'), ART('#2f7bbf', '#1f5a8f'), ART('#3a9a5b', '#25693c')];
 const matBus = new THREE.MeshLambertMaterial({ vertexColors: true });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 
@@ -47,8 +36,8 @@ function beamGeo(L) {
 }
 
 // part: 'front' (delantero del articulado), 'rear' (trasero del articulado) o 'solo' (bus rígido)
-function unit(L, part, COL, Hh, D = VIEJO) {
-  const front = part !== 'rear', solo = part === 'solo', { W, GAP } = D;
+function unit(L, part, COL, Hh, D = NUEVO) {
+  const front = part !== 'rear', solo = part === 'solo', { GAP } = D, W = solo ? 2.6 : D.W;
   const b = new Builder();
   b.addGeometry(PRIM.box, M(0, 0.45 + (Hh - 0.45) / 2, 0, L, Hh - 0.45, W), COL.body);
   if (solo) {
@@ -67,7 +56,7 @@ function unit(L, part, COL, Hh, D = VIEJO) {
   for (const x of solo ? [2.6, -2.4] : [front ? 1.2 : 0]) b.addGeometry(PRIM.box, M(x, Hh + 0.2, 0, 2.6, 0.32, 1.5), COL.roof);
   // puertas a los dos lados (las estaciones pueden quedar a la izquierda o a la derecha)
   const doors = solo ? [L / 2 - 1.6, 0.4, -L / 2 + 2.2] : front ? D.pf : D.pr;
-  for (const u of doors) for (const s of D.lados) {
+  for (const u of doors) for (const s of solo ? [-1, 1] : D.lados) {
     b.addGeometry(PRIM.box, M(u, 1.45, s * (W / 2 + 0.015), 1.25, 2.1, 0.03), COL.door);
     b.addGeometry(PRIM.box, M(u, 1.75, s * (W / 2 + 0.03), 1.05, 1.15, 0.02), COL.glass);
   }
@@ -99,8 +88,8 @@ const GEO = new Map();
 function geos(key) {
   let g = GEO.get(key);
   if (g) return g;
-  if (key === 'metro' || key.startsWith('metro_p')) {
-    const COL = key === 'metro' ? BLUE : PARKED_COLS[+key.slice(7)], D = key === 'metro' ? NUEVO : VIEJO, { LF, LR, W, H, GAP } = D;
+  if (key === 'metro') {
+    const COL = BLUE, D = NUEVO, { LF, LR, W, H, GAP } = D;
     g = {
       front: unit(LF, 'front', COL, H, D), rear: unit(LR, 'rear', COL, H, D),
       head: lights(LF, 1), tail: lights(LR, -1), beam: beamGeo(LF),
@@ -108,9 +97,8 @@ function geos(key) {
       shR: new THREE.PlaneGeometry(LR * 1.06 + GAP * 2, W * 1.1).rotateX(-Math.PI / 2).translate(GAP * 0.8, 0, 0),
     };
   } else {
-    const ref = key.slice(7);
     g = {
-      front: unit(L2, 'solo', ref === 'T4' ? COL_T4 : NEW(TRUNK_COLORS[ref] || '#1f7a8c'), H2),
+      front: unit(L2, 'solo', RIGIDO, H2),
       head: lights(L2, 1), tail: lights(L2, -1), beam: beamGeo(L2),
       shF: new THREE.PlaneGeometry(L2 * 1.04, W * 1.1).rotateX(-Math.PI / 2),
     };
@@ -120,7 +108,7 @@ function geos(key) {
 }
 
 export function makeMetroMesh(type = 'metro') {
-  const G = geos(type), { LF, LR, GAP } = type === 'metro' ? NUEVO : VIEJO;
+  const G = geos(type === 'metro' ? type : 'metro2'), { LF, LR, GAP } = NUEVO;
   const g = new THREE.Group();
   const body = new THREE.Mesh(G.front, matBus);
   body.castShadow = true;
@@ -157,7 +145,7 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 export function syncRear(v) {
   const rear = v.mesh.userData.rear;
   if (!rear) return;
-  const { LF, LR, GAP } = v.t.art3d ? NUEVO : VIEJO, HITCH = LF / 2 + GAP, TRAIL = LR / 2 + GAP, DOBLA = v.t.art3d ? 0.68 : 0.85;
+  const { LF, LR, GAP } = NUEVO, HITCH = LF / 2 + GAP, TRAIL = LR / 2 + GAP, DOBLA = 0.68;
   const h = v.heading, fx = Math.cos(h), fz = Math.sin(h);
   const hx = v.pos.x - fx * HITCH, hz = v.pos.z - fz * HITCH;
   let r = v.rear;
@@ -165,7 +153,7 @@ export function syncRear(v) {
   let dx = r.x - hx, dz = r.z - hz;
   const l = Math.hypot(dx, dz) || 1;
   r.x = hx + (dx / l) * TRAIL; r.z = hz + (dz / l) * TRAIL;
-  // el fuelle no dobla más de unos 50° (39° el nuevo: ahí se tocan las esquinas de los dos cuerpos)
+  // el fuelle no dobla más de 39°: ahí se tocan las esquinas de los dos cuerpos
   let rel = angDiff(h, Math.atan2(hz - r.z, hx - r.x));
   if (Math.abs(rel) > DOBLA) {
     rel = Math.sign(rel) * DOBLA;
@@ -178,15 +166,12 @@ export function syncRear(v) {
   const lx = wx * fx + wz * fz, lz = -wx * fz + wz * fx;
   const alto = Math.abs(v.lift || 0) > 0.5, body = v.mesh.userData.body, cola = rear.userData.body;
   let dy = alto ? 0 : heightAt(r.x, r.z) - heightAt(v.pos.x, v.pos.z);
-  if (v.t.art3d) {
-    // la cola se inclina con la pendiente: su punta de adelante queda a la altura del enganche de la cabina
-    const yh = -Math.sin(body.rotation.z) * HITCH;
-    if (alto) dy = yh * (1 + TRAIL / HITCH);
-    cola.rotation.z = Math.max(-0.2, Math.min(0.2, Math.atan2(yh - dy, TRAIL)));
-  }
+  // la cola se inclina con la pendiente: su punta de adelante queda a la altura del enganche de la cabina
+  const yh = -Math.sin(body.rotation.z) * HITCH;
+  if (alto) dy = yh * (1 + TRAIL / HITCH);
+  cola.rotation.z = Math.max(-0.2, Math.min(0.2, Math.atan2(yh - dy, TRAIL)));
   rear.position.set(lx, dy, lz);
   rear.rotation.y = -rel;
-  if (!v.t.art3d) return;
   const ws = cola.userData.wheels, u = body.userData;
   if (ws) for (const w of ws) w.rotation.z = u.spin || 0;
   doblaFuelle(v);
@@ -205,34 +190,14 @@ export function metroCircles(v, out) {
   return out;
 }
 
-const ARTICULADO = {
-  L: LF, W, H, max: 22, acc: 5, grip: 7, turn: 1.0, mass: 5,
-  make: makeMetroMesh, onSync: syncRear, circles: [-3.9, -1.3, 1.3, 3.9], art: true,
-};
 CAR_TYPES.metro = {
-  ...ARTICULADO, L: NUEVO.LF, W: NUEVO.W, H: NUEVO.H, circles: [-2.85, -0.95, 0.95, 2.85], rearCircles: [-1.3, 1.3],
-  art3d: true, lod: lodBus, suelta: fueraBus,
+  L: NUEVO.LF, W: NUEVO.W, H: NUEVO.H, max: 22, acc: 5, grip: 7, turn: 1.0, mass: 5, circles: [-2.85, -0.95, 0.95, 2.85], rearCircles: [-1.3, 1.3],
+  make: makeMetroMesh, onSync: syncRear, art: true, big: true, lod: lodBus, suelta: fueraBus, completo: () => busEntero(makeMetroMesh),
   izq: true, // puertas solo a la izquierda (citylife.js): dónde quedan desde el centro de la cabina
   puertas: [...NUEVO.pf, NUEVO.pr[0] - (NUEVO.LF / 2 + NUEVO.GAP * 2 + NUEVO.LR / 2)],
+  // los detenidos en la Terminal 25 de Julio (parked.js): largo del bus entero y cuánto queda su centro detrás de la cabina
+  pl: NUEVO.LF + NUEVO.GAP * 2 + NUEVO.LR, po: -(NUEVO.GAP * 2 + NUEVO.LR) / 2, parkGeo: busQuieto, lejos: '#3f79bd',
 };
-// parqueados: el bus entero recto, para el dibujo de lejos (parked.js); se toman y se manejan como cualquier articulado
-for (const [i, c] of PARKED_COLS.entries()) {
-  const id = 'metro_p' + i;
-  CAR_TYPES[id] = {
-    ...ARTICULADO, group: 'metro_p', paint: c.body, big: true, make: () => makeMetroMesh(id),
-    pl: LF + GAP * 2 + LR, po: -(GAP * 2 + LR) / 2,
-    parkGeo: () => {
-      let g = GEO.get(id + 'park');
-      if (!g) {
-        const G = geos(id), b = new Builder();
-        b.addColored(G.front, new THREE.Matrix4());
-        b.addColored(G.rear, new THREE.Matrix4().makeTranslation(-(LF / 2 + GAP * 2 + LR / 2), 0, 0));
-        GEO.set(id + 'park', (g = b.build()));
-      }
-      return [g, matBus];
-    },
-  };
-}
 for (const ref of Object.keys(TRUNK_COLORS)) {
   CAR_TYPES['metro2_' + ref] = {
     L: L2, W, H: H2, max: 22, acc: 5.5, grip: 7, turn: 1.0, mass: 4.5,

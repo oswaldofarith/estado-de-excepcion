@@ -65,6 +65,10 @@ export function lodBus(v, px, pz) {
     u.dentGeo.dispose();
     u.dentGeo = u.origGeo = u.orig = u.lampShift = null;
   }
+  viste(v, lv);
+}
+function viste(v, lv) {
+  const body = v.mesh.userData.body, rear = v.mesh.userData.rear, u = body.userData;
   u.busLv = lv;
   const g = D.g, cola = rear.userData.body, L = lv === 1 ? '' : 'L';
   body.geometry = g['front' + L]; cola.geometry = g['rear' + L];
@@ -73,6 +77,37 @@ export function lodBus(v, px, pz) {
   luz(body, headMat, g.head); luz(cola, tailMat, g.tail);
   if (lv === 1) ponRuedas(body, cola); else quitaRuedas(body, cola);
   ponFuelle(v, lv);
+}
+// uno entero y recto, como se ve de cerca, para verlo aparte (el panel de administración); null mientras se baja.
+// arma: makeMetroMesh. Al quitarlo hay que devolver su fuelle (soltarFuelle)
+export function busEntero(arma) {
+  if (!D) { pideBus(); return null; }
+  const mesh = arma('metro');
+  viste({ mesh }, 1);
+  return mesh;
+}
+// detenido y visto a media distancia: las dos mitades livianas y el fuelle recto en una sola malla, para dibujar varios
+// de una vez (parked.js); null mientras se baja
+let quieto = null;
+export function busQuieto() {
+  if (!D) { pideBus(); return null; }
+  if (quieto) return quieto;
+  const P = [], N = [], U = [], C = [], B = [], I = [], une = (g, dx) => {
+    const n = P.length / 3, a = g.attributes;
+    for (let i = 0; i < a.position.count; i++) {
+      P.push(a.position.getX(i) + dx, a.position.getY(i), a.position.getZ(i)); N.push(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i));
+      U.push(a.uv ? a.uv.getX(i) : 0, a.uv ? a.uv.getY(i) : 0); B.push(a.gloss ? a.gloss.getX(i) : 0);
+      if (a.color) C.push(a.color.getX(i), a.color.getY(i), a.color.getZ(i)); else C.push(0.13, 0.12, 0.12); // el fuelle: sin brillo, el color del vértice
+    }
+    for (let i = 0; i < g.index.count; i++) I.push(n + g.index.getX(i));
+  };
+  une(D.g.frontL, 0);
+  une(D.g.rearL, -(D.LF / 2 + D.GAP * 2 + D.LR / 2));
+  une(new THREE.BoxGeometry(D.GAP * 2 + 0.1, Y1 - Y0, Z1 * 2).translate(0, (Y0 + Y1) / 2, 0), -(D.LF / 2 + D.GAP));
+  const g = new THREE.BufferGeometry();
+  for (const [k, l, m] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3], ['gloss', B, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, m));
+  g.setIndex(I);
+  return (quieto = [g, D.mat]);
 }
 function luz(b, mat, g) {
   const c = b.children.find((q) => q.isMesh && q.material === mat);
