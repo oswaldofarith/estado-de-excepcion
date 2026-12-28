@@ -1,0 +1,8 @@
+ok   pc: aparece con su modelo 
+ok   pc: se sube por la puerta del conductor {"r":"ok","mio":true} puerta 1.00
+ok   pc: manejándolo, las llantas pisan la calle {"nivel":0,"esquinas":[-0.006,-0.004,-0.007,-0.003],"peor":0.007,"antes":0,"sombra":0.03}
+ok   pc: anda, dobla y le giran las ruedas {"d":8.2,"dh":0.08,"vel":11.9,"giro":[0.948,0.948,0.948,0.948],"pos":[[1.72,0.33,0.79],[1.72,0.39,-0.79],[-1.45,0.39,0.79],[-1.45,0.45,-0.79]]}
+ok   pc: manejando {"fps":2.6,"triangles":628919,"calls":144}
+ok   pc: al chocar contra otro carro se abolla {"dent":true,"d0":0,"d1":0.06400253469640932,"dentro":true,"lv":0}
+ok   pc: se baja ok, puerta 0.01
+ok   pc: sin errores en la consola 
