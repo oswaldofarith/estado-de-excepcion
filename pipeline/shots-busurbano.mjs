@@ -1,7 +1,7 @@
 // Prueba en Chromium sin pantalla del bus urbano (src/busurbano.js): el de la Troncal 4 en su parada y el de calle detrás,
-// junto al bus de siempre, de día y de noche; las mismas vistas de las láminas; de lejos; chocado, quemado y arreglado;
+// de día y de noche; las mismas vistas de las láminas; de lejos; chocado, quemado y arreglado;
 // en un andén; y subirse, manejarlo, chocarlo y bajarse, en computadora y teléfono, con lo que pesa en pantalla.
-// Uso (con el juego servido en http://localhost:4173/): PARTE=<pc-dia|pc-noche|tel-dia|tel-noche|anden|manejar-pc|manejar-tel> node pipeline/shots-busurbano.mjs capturas
+// Uso (con el juego servido en http://localhost:4173/): PARTE=<pc-dia|pc-noche|tel-dia|tel-noche|anden|manejar-pc|manejar-tel|terminales-pc|terminales-tel|calles|peso> node pipeline/shots-busurbano.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -136,9 +136,9 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
     const s = L.stations.filter((q) => q.n === nombre).sort((a, b) => Math.hypot(a.x - p.pos.x, a.z - p.pos.z) - Math.hypot(b.x - p.pos.x, b.z - p.pos.z))[0];
     window.__s = s;
     const T4 = (window.__T4 = H.para('metro2_T4', s)), fx = Math.cos(T4.heading), fz = Math.sin(T4.heading);
-    // el de calle y el bus de siempre, detrás, en la misma calle
+    // el de calle, detrás, y uno de otra troncal, en la misma calle
     const calle = (window.__calle = H.pon('bus_urbano', T4.pos.x - fx * 17, T4.pos.z - fz * 17, T4.heading, 9));
-    window.__bus = H.pon('bus', T4.pos.x - fx * 33, T4.pos.z - fz * 33, T4.heading, 9);
+    window.__bus = H.pon('metro2_T1', T4.pos.x - fx * 33, T4.pos.z - fz * 33, T4.heading, 9);
     H.stand(T4, -4, 5.5);
     const o = { ok: [await H.waitLevel(T4, 0, 90000), await H.waitLevel(calle, 0, 90000)] };
     for (const [k, v] of [['t4', T4], ['calle', calle]]) {
@@ -158,7 +158,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   save(`${tag}-calle.jpg`, await sheet('__calle', VIEWS, 2, false, 900, 560));
   save(`${tag}-parada.jpg`, await sheet('__T4', [[10, -7, 2.6, 1.5, 42]], 1, false, 1400, 875));
   save(`${tag}-los-dos.jpg`, await sheet('__calle', [[24, -13, 5.5, 1.2, 40, 6]], 1, false, 1400, 875));
-  save(`${tag}-con-el-comun.jpg`, await sheet('__calle', [[-28, -15, 7, 1.2, 40, -5]], 1, false, 1400, 875));
+  save(`${tag}-con-otra-troncal.jpg`, await sheet('__calle', [[-28, -15, 7, 1.2, 40, -5]], 1, false, 1400, 875));
   await shot(page, `${tag}-juego.png`);
   if (mom === 'dia') {
     if (size === 'pc') for (const [q, n] of [['__T4', 't4'], ['__calle', 'calle']]) for (const [k, v] of Object.entries(LAMINAS)) save(`lamina-${n}-${k}.jpg`, await sheet(q, [v], 1, true, 1400, 875));
@@ -262,6 +262,108 @@ for (const size of ['pc', 'tel']) {
   check(`${size}: se baja`, outR === 'ok' && fuera, outR);
   check(`${size}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
+}
+// ---------- los terminales: todos los buses parqueados y los que circulan son el urbano o el articulado ----------
+const quita = (page) => page.evaluate(() => { return { tipos: Object.keys(window.__gye.CAR_TYPES).filter((k) => k === 'bus' || /^(bus_p|bus_urb\d|metro_p)/.test(k)) }; });
+const LUG = { terrestre: ['terminalterrestre', 'bus'], costa: ['terminalcosta', 'bus'], sur: ['terminal25', 'metro'] };
+for (const size of ['pc', 'tel']) {
+  if (!want('terminales-' + size)) continue;
+  for (const [n, [en, pre]] of Object.entries(LUG)) {
+    const { ctx, page, errors } = await open(size === 'pc' ? 'medio' : size, 'hora=11&en=' + en);
+    await page.evaluate(HELPERS);
+    const r = await page.evaluate(async (pre) => {
+      const g = window.__gye, H = window.__H, p = g.player, o = { hay: false };
+      for (let i = 0; i < 600 && !(window.__q = g.parked.findType(pre, p.pos.x, p.pos.z, 500)); i++) await H.sleep(100);
+      const q = window.__q; if (!q) return o;
+      // al lado del primero, por donde haya campo: se vuelve de verdad y se ve entero
+      p.pos.x = q.x + Math.cos(q.a) * 11; p.pos.z = q.z + Math.sin(q.a) * 11;
+      let v = null; const lleno = () => { const u = v.mesh.userData.body.userData; return u.nivel === 0 || u.busLv === 1; };
+      for (let i = 0; i < 900 && !(v && lleno()); i++) { v = g.traffic.vehicles.find((w) => w.parkSlot && Math.hypot(w.pos.x - q.x, w.pos.z - q.z) < 1.5); await H.sleep(100); }
+      window.__v = v || { pos: { x: q.x, z: q.z }, y: p.y || 0, heading: q.a };
+      await H.sleep(4000);
+      const cuenta = {}; for (const w of g.traffic.vehicles) if (/bus|metro/.test(w.type)) cuenta[w.type] = (cuenta[w.type] || 0) + 1;
+      return { hay: true, tipo: v && v.type, lleno: !!v && lleno(), cuenta, puestos: g.parked.stats };
+    }, pre);
+    check(`${size} ${n}: el parqueado es el nuevo, con su modelo entero`, r.hay && r.lleno && r.tipo === (pre === 'bus' ? 'bus_urbano' : 'metro'), JSON.stringify(r));
+    if (r.hay) {
+      const f = (vs, cols) => page.evaluate(([vs, cols]) => window.__H.sheet(window.__v, vs, cols, 1100, 690, false), [vs, cols]);
+      save(`${size}-${n}-cerca.jpg`, await f([[15, -9, 4.5, 1.4, 46]], 1));
+      save(`${size}-${n}-arriba.jpg`, await f([[45, -30, 32, 0, 48, -10]], 1));
+      save(`${size}-${n}-atras.jpg`, await f([[-26, 14, 8, 1, 48, -4]], 1));
+      // vuelve a ser dibujo al alejarse un poco: la versión liviana, en su mismo sitio
+      const lej = await page.evaluate(async () => {
+        const g = window.__gye, H = window.__H, p = g.player, q = window.__q, a = [p.pos.x, p.pos.z];
+        p.pos.x = q.x + Math.cos(q.a) * 78; p.pos.z = q.z + Math.sin(q.a) * 78;
+        for (let i = 0; i < 200; i++) { await H.sleep(100); const s = g.parked.findType('', q.x, q.z, 1.5); if (s && s.st === 0) break; }
+        await H.sleep(2500);
+        const tp = window.__gye.parked.models.get(q.type), hoja = H.sheet({ pos: { x: q.x, z: q.z }, y: window.__v.y, heading: q.a }, [[15, -9, 4.5, 1.4, 46], [-26, 14, 8, 1, 48, -4]], 2, 1100, 690, false);
+        const o = { dibujados: tp ? tp.n : 0, tri: tp ? tp.geo.index.count / 3 : 0, mid: g.parked.stats.mid, box: g.parked.stats.box, hoja }; p.pos.x = a[0]; p.pos.z = a[1]; return o;
+      });
+      save(`${size}-${n}-media.jpg`, lej.hoja); delete lej.hoja;
+      check(`${size} ${n}: a media distancia se dibujan con el mismo modelo`, lej.dibujados > 0 && lej.tri > 300 && lej.tri < 4000, JSON.stringify(lej));
+    }
+    const viejos = await quita(page);
+    check(`${size} ${n}: no queda ningún modelo simple`, !viejos.tipos.length, viejos.tipos.join(', '));
+    check(`${size} ${n}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+}
+
+// ---------- las avenidas y las troncales con el tráfico que sale solo ----------
+if (want('calles')) {
+  const { ctx, page, errors } = await open('medio', 'hora=11&en=' + EN.arbol);
+  await page.evaluate(HELPERS);
+  const r = await page.evaluate(async () => {
+    const g = window.__gye, H = window.__H, T = g.traffic, p = g.player, vistos = {}, sin = {}; let foto = null;
+    for (const [x, z] of [[p.pos.x, p.pos.z], [53, -565], [-1053, 1378], [-1500, -3000]]) {
+      p.pos.x = x; p.pos.z = z;
+      for (let i = 0; i < 180; i++) {
+        await H.sleep(250);
+        for (const v of T.vehicles) if (/bus|metro/.test(v.type)) {
+          vistos[v.type] = (vistos[v.type] || 0) + 1;
+          const u = v.mesh.userData.body.userData; if (v.t.dibujo && u.nivel === undefined) sin[v.type] = (sin[v.type] || 0) + 1;
+          if (!foto && v.type === 'bus_urbano' && v.driver === 'ai' && Math.hypot(v.pos.x - x, v.pos.z - z) < 45 && u.nivel === 0) { foto = v; }
+        }
+        if (foto && !window.__fotos) window.__fotos = H.sheet(foto, [[17, -10, 5, 1.3, 44], [-17, 10, 5, 1.3, 44]], 2, 1100, 690, false);
+        if (i > 60 && window.__fotos && i % 60 === 0 && Object.keys(vistos).length > 2) break;
+      }
+    }
+    return { vistos, sin, foto: window.__fotos || null };
+  });
+  if (r.foto) save('calles-avenida.jpg', r.foto);
+  check('calles: sale el bus urbano, y ninguno sin su modelo', r.vistos.bus_urbano > 0 && !Object.keys(r.sin).length, JSON.stringify({ vistos: r.vistos, sin: r.sin, foto: !!r.foto }));
+  const viejos = await quita(page);
+  check('calles: no queda ningún modelo simple', !viejos.tipos.length, viejos.tipos.join(', '));
+  check('calles: sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await ctx.close();
+}
+
+// ---------- lo que pesa en el teléfono, contra el juego de antes (BASE0), en los mismos sitios ----------
+if (want('peso')) {
+  const T = {};
+  for (const [cual, url] of [['antes', process.env.BASE0], ['ahora', base]]) {
+    if (!url) continue;
+    for (const en of ['terminalterrestre', 'terminal25', EN.arbol]) {
+      const ctx = await browser.newContext(sizes.tel), page = await ctx.newPage();
+      page.setDefaultTimeout(300000);
+      await page.goto(`${url}?hora=11&en=${en}`, { waitUntil: 'load' });
+      await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
+      await page.click('#play');
+      await page.evaluate(HELPERS);
+      await page.waitForTimeout(45000);
+      const m = await page.evaluate(async () => {
+        const g = window.__gye, H = window.__H, r = g.renderer.info, L = [], F = [];
+        for (let i = 0; i < 8; i++) { F.push(await H.fps(3000)); L.push([r.render.triangles, r.render.calls]); }
+        const med = (q) => q.slice().sort((a, b) => a - b)[q.length >> 1];
+        return { fps: med(F), triangulos: med(L.map((q) => q[0])), llamadas: med(L.map((q) => q[1])), texturas: r.memory.textures, geometrias: r.memory.geometries, buses: g.traffic.vehicles.filter((v) => /bus|metro/.test(v.type)).length, dibujos: g.parked.stats.mid };
+      });
+      T[en] = { ...T[en], [cual]: m };
+      console.log(cual, en, JSON.stringify(m));
+      await shot(page, `peso-${cual}-${en.replace(/\W+/g, '_')}.png`);
+      await ctx.close();
+    }
+  }
+  for (const [en, { antes, ahora }] of Object.entries(T)) check(`peso en ${en}: no se pone lento`, !antes || (ahora.fps >= antes.fps * 0.8 && ahora.triangulos < antes.triangulos + 90000), JSON.stringify({ antes, ahora }));
 }
 fs.writeFileSync(`${out}/resumen${PARTE ? '-' + PARTE : ''}.txt`, report.join('\n') + '\n');
 await browser.close();

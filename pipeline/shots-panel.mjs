@@ -50,7 +50,7 @@ const lista = await page.evaluate(() => window.__gye.admin.items.filter((q) => q
 if (antes) {
   for (const [g, n, id] of lista) console.log(`${g} | ${n} | ${id}`);
   console.log('NO ESTÁN: ' + FICHAS.filter((f) => !lista.some((q) => q[2] === f)).join(', '));
-  for (const f of ['veh:bus_p0', 'veh:metro_p0', ...FICHAS]) if (await fila(f)) { const ok = await entero(); console.log(f, ok ? 'entero' : 'SENCILLO', JSON.stringify(await mide())); await foto('antes-' + f.replace(/\W+/g, '-')); }
+  for (const f of FICHAS) if (await fila(f)) { const ok = await entero(); console.log(f, ok ? 'entero' : 'SENCILLO', JSON.stringify(await mide())); await foto('antes-' + f.replace(/\W+/g, '-')); }
   await browser.close();
   process.exit(0);
 }

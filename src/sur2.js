@@ -279,7 +279,7 @@ export class Sur2 {
       const u = pu0 + 16 + R() * (pl - 40), [x, z] = f.F(u, v + s * (PW / 2 + 1.7));
       // un articulado de verdad (parked.js), que se puede tomar y manejar; el punto anotado es el cuerpo delantero
       const a = f.a + (s > 0 ? 0 : Math.PI);
-      parkSlot(x + Math.cos(a) * 5.3, z + Math.sin(a) * 5.3, a, { owner: b, type: 'metro_p' });
+      parkSlot(x + Math.cos(a) * 3.1, z + Math.sin(a) * 3.1, a, { owner: b, type: 'metro' });
     }
     // edificio de boletería y torniquetes en el extremo, con el vestíbulo de vidrio
     const bu0 = -L / 2 + 3, bu1 = -L / 2 + 31, bv0 = -D / 2 + 8, bv1 = D / 2 - 10;
