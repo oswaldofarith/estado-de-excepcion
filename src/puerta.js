@@ -79,21 +79,27 @@ function skinOf(geo, t) {
     const zs = []; for (let i = 0; i < NX; i++) { const q = fine.z[(j * M + m) * NX + i]; if (q < rows[j]) zs.push(q); }
     if (zs.length > NX / 2) rows[j] = Math.max(Math.min(rows[j], med(zs)), -W2 - 0.12);
   }
-  const h = (y1 - y0) / NY, w = len / NX, zAt = (j) => (j <= a ? rows[a] : j > b ? rows[b] : (rows[j - 1] + rows[j]) / 2); // en los bordes entre filas
+  const h = (y1 - y0) / NY, zAt = (j) => (j <= a ? rows[a] : j > b ? rows[b] : (rows[j - 1] + rows[j]) / 2); // en los bordes entre filas
+  // el borde de adelante sigue el parante del parabrisas: por encima del capó la hoja empieza donde empieza el costado
+  const FX = NX * 4, side = look(geo, Array.from({ length: FX }, (_, i) => hx - len * ((i + 0.5) / FX)), ys);
+  const front = rows.map((_, j) => { let i = 0; while (i < FX / 2 && !(side.z[j * FX + i] < -W2 + 0.5)) i++; return i >= FX / 2 ? 0 : len * (i / FX); });
+  const fAt = (j) => (j <= a ? front[a] : j > b ? front[b] : (front[j - 1] + front[j]) / 2);
   const zh = rows[a + ((b - a) >> 2)]; // la bisagra
   const leaf = { p: [], c: [] }, hole = { p: [], c: [] };
   const quad = (o, q, c) => { for (const k of [0, 1, 2, 0, 2, 3]) { o.p.push(...q[k]); o.c.push(...c); } };
   for (let j = a; j <= b; j++) {
     const ya = y0 + h * j, yb = ya + h, za = zAt(j), zb = zAt(j + 1);
+    const fa = fAt(j), fb = fAt(j + 1); // dónde empieza la chapa abajo y arriba de la fila
     for (let i = 0; i < NX; i++) {
-      const k = j * NX + i, ok = r.z[k] < -W2 + 0.5, c = ok ? [r.rgb[k * 3], r.rgb[k * 3 + 1], r.rgb[k * 3 + 2]] : [0.3, 0.3, 0.32];
-      quad(leaf, [[-w * i, ya, za - zh - 0.02], [-w * i, yb, zb - zh - 0.02], [-w * (i + 1), yb, zb - zh - 0.02], [-w * (i + 1), ya, za - zh - 0.02]], c);
+      const xa = (n) => fa + (len - fa) * (n / NX), xb = (n) => fb + (len - fb) * (n / NX);
+      const m = Math.min(FX - 1, Math.floor(((xa(i + 0.5) + xb(i + 0.5)) / 2 / len) * FX)), k = j * FX + m, c = side.z[k] < -W2 + 0.5 ? [side.rgb[k * 3], side.rgb[k * 3 + 1], side.rgb[k * 3 + 2]] : [0.05, 0.052, 0.058];
+      quad(leaf, [[-xa(i), ya, za - zh - 0.02], [-xb(i), yb, zb - zh - 0.02], [-xb(i + 1), yb, zb - zh - 0.02], [-xa(i + 1), ya, za - zh - 0.02]], c);
     }
     // por dentro, tapizado; y el canto
     const g = [0.05, 0.052, 0.058];
-    quad(leaf, [[0, ya, za - zh + 0.05], [0, yb, zb - zh + 0.05], [-len, yb, zb - zh + 0.05], [-len, ya, za - zh + 0.05]], g);
+    quad(leaf, [[-fa, ya, za - zh + 0.05], [-fb, yb, zb - zh + 0.05], [-len, yb, zb - zh + 0.05], [-len, ya, za - zh + 0.05]], g);
     quad(leaf, [[-len, ya, za - zh - 0.02], [-len, yb, zb - zh - 0.02], [-len, yb, zb - zh + 0.05], [-len, ya, za - zh + 0.05]], [0.1, 0.1, 0.11]);
-    quad(hole, [[hx, ya, za - 0.012], [hx, yb, zb - 0.012], [hx - len, yb, zb - 0.012], [hx - len, ya, za - 0.012]], [0.006, 0.006, 0.008]);
+    quad(hole, [[hx - fa, ya, za - 0.012], [hx - fb, yb, zb - 0.012], [hx - len, yb, zb - 0.012], [hx - len, ya, za - 0.012]], [0.006, 0.006, 0.008]);
   }
   const build = (o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.computeVertexNormals(); return g; };
   s = { cab: { hx, len, y0: y0 + h * a, y1: y0 + h * (b + 1), d: -zh }, zh, leaf: build(leaf), hole: build(hole) };

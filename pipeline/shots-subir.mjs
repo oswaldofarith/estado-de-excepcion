@@ -178,7 +178,7 @@ if (!antes && (!solo || solo.includes('pantalla'))) for (const size of ['pc', 't
   // se detiene el tiempo en cada momento para la foto
   for (const [n, bt] of [['abriendo', 0.45], ['entrando', 0.8], ['sentado', 1.15]]) {
     const ok = await page.evaluate(async (bt) => { const g = window.__gye, p = g.player; const up = p.constructor.prototype.update; const t0 = performance.now();
-      p.update = up; while (performance.now() - t0 < 120000) { const e = p.entering; if (!e) return false; if (e.phase === 'board' && e.bt >= bt) { p.update = () => {}; return true; } await new Promise((r) => requestAnimationFrame(r)); } return false; }, bt);
+      p.update = up; while (performance.now() - t0 < 120000) { const e = p.entering; if (!e) { if (p.vehicle || performance.now() - t0 > 20000) return false; await new Promise((r) => requestAnimationFrame(r)); continue; } if (e.phase === 'board' && e.bt >= bt) { p.update = () => {}; return true; } await new Promise((r) => requestAnimationFrame(r)); } return false; }, bt);
     if (ok) { await page.waitForTimeout(900); await page.screenshot({ path: `${out}/${tag}-${n}.png` }); }
   }
   await page.evaluate(() => { const p = window.__gye.player; delete p.update; });
