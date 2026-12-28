@@ -52,7 +52,7 @@ jobs:
       - run: npm ci
       - name: Pruebas rápidas (Node)
         run: |
-          for f in cafivas missions; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { cat /tmp/$f.txt; exit 1; }; tail -1 /tmp/$f.txt; done
+          for f in cafivas tahoe missions; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { cat /tmp/$f.txt; exit 1; }; tail -1 /tmp/$f.txt; done
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium

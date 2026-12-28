@@ -2,13 +2,14 @@
 // missions.js; los pasos están en story.js.
 //  · Afuera de SA: las cuatro Cafivas y los tres manes, con la multitud del juego (crowd.js).
 //  · Qué tan difícil es todo (golpes que aguanta cada uno, cuánto pegan, cuánto corre la Tahoe): cafidif.js.
-//  · Cafiva Baby es un modelo 3D propio (cafivababy.js): camina de un lado a otro con el celular y, al llegar, te saluda.
+//  · Las que ya tienen su modelo 3D propio están en cafivas3d.js. Baby camina de un lado a otro con el celular y, al
+//    llegar, te saluda; las demás conversan y, cuando te acercas, voltean y te saludan. Sweet no se pierde la pelea.
 //  · Las dos peleas (fight.js, duelo): gente en círculo alrededor, barras de energía y música de combate. El
 //    daño no se recupera: al amigo lo enfrentas con lo que te quedó de Pelado. Si te noquean, cualquiera de los dos, se
 //    empieza otra vez desde Pelado, entero, en un momento y sin repetir las imágenes (así nadie se queda atascado con un
 //    solo golpe de aguante).
 //  · La salida: el carro arranca y a los pocos segundos aparece la Tahoe negra.
-//  · La persecución: la Tahoe sigue el rastro que dejas (la misma calle, los mismos puentes), zigzagueando. La pierdes
+//  · La persecución: la Tahoe sigue el rastro que dejas (la misma calle, los mismos puentes), derecha. La pierdes
 //    a st.gana metros. Si te quedas parado y te alcanza, la persecución vuelve a empezar desde ahí mismo.
 //  · Mientras dura la misión el reloj va más lento, para que no amanezca a media farra.
 import { Vehicle } from './actors.js';
@@ -19,7 +20,8 @@ import { vestirFiesta, fiestaOn } from './discoteca.js';
 import { MANGA, BASTA, PAT } from './ropa.js';
 import { ENCARGOS } from './story.js';
 import { RIVAL, VIDA, TAHOE, velTahoe } from './cafidif.js';
-import { cargaBaby, makeBaby } from './cafivababy.js';
+import { makeBaby } from './cafivababy.js';
+import { CAFIVAS3D } from './cafivas3d.js';
 import { groundY, tickSuelo } from './suelo.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
@@ -43,7 +45,7 @@ const GENTE = {
   baby: [mujer(), { ...vestido('#141416'), pat: PAT.TOP, crop: 1.235, shoe: '#111111', acc: null }],
   queen: [mujer(), { shirt: '#1f5fbf', pat: PAT.TOP, crop: 1.235, sleeve: MANGA.SIN, skirt: null, pants: '#17181c', hem: BASTA.LARGO, glasses: true, hairStyle: 'long', shoe: '#111111', acc: null }],
   diva: [mujer(), { ...vestido('#2350c0'), shoe: '#c9c9d2', acc: null }],
-  sweet: [mujer(), { ...vestido('#c4152b'), shoe: '#c4152b', acc: 'bag', accCol: '#c4152b' }],
+  sweet: [mujer(), { ...vestido('#a81e2c'), shoe: '#b89a80', acc: null }],
   pelado: [hombre(), { shirt: '#17171b', pants: '#1b1b20', sleeve: MANGA.TRES4, pat: PAT.LISA, hairStyle: 'short', beard: false, shoe: '#111111', sole: false, belly: 1 }],
   amigo: [hombre({ skin: '#b9805a' }), { shirt: '#1f2127', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#2b1c14', sole: false }],
   amigo2: [hombre({ skin: '#c08a63' }), { shirt: '#f1efe9', pants: '#23262d', sleeve: MANGA.LARGA, pat: PAT.LISA, hairStyle: 'short', beard: true, shoe: '#111111', sole: false }],
@@ -55,7 +57,7 @@ export function vestirDe(id) {
   return L;
 }
 // dónde espera cada quien, desde el punto de la misión: [dx, dz, gesto]. Las chicas en la vereda (baby delante, con espacio para caminar); los manes, más allá
-const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.2, 1.4, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'look'] };
+const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'talk'] };
 const MANES = { pelado: [-1.2, -5.2, 'talk'], amigo: [-2.5, -6.2, 'talk'], amigo2: [-0.9, -7.2, 'look'] };
 const CHICAS = Object.keys(ESPERA);
 
@@ -95,7 +97,7 @@ export class Cafivas {
   pon(id, x, z, heading, act) {
     let o = this.g.get(id);
     if (!o) {
-      const d = id === 'baby' ? cargaBaby() : null, h = !d && this.cabe() ? this.traffic.crowd.add(vestirDe(id)) : null;
+      const d = CAFIVAS3D[id] ? CAFIVAS3D[id].carga() : null, h = !d && this.cabe() ? this.traffic.crowd.add(vestirDe(id)) : null;
       if (!h && !d) return null;
       o = { h, id };
       if (d) this.en3d(o, d);
@@ -108,14 +110,22 @@ export class Cafivas {
   // de la figura de la multitud a su modelo 3D
   en3d(o, d) {
     if (o.h) this.traffic.crowd.remove(o.h);
-    o.h = null; o.m = makeBaby(d, { sombra: this.traffic.crowd.body.castShadow });
+    o.h = null; o.m = makeBaby(d, { sombra: this.traffic.crowd.body.castShadow, mirada: CAFIVAS3D[o.id].mirada });
     this.traffic.scene.add(o.m);
   }
-  // Cafiva Baby: mientras llegas camina de un lado a otro viendo el celular; cuando te ve, se para, voltea y te saluda
-  posaBaby(o, dt) {
+  // Cafiva Baby: mientras llegas camina de un lado a otro viendo el celular; cuando te ve, se para, voltea y te saluda.
+  // Las demás conversan entre ellas; ya cerca, voltean, te saludan un momento y siguen de pie mirándote
+  posa3d(o, dt) {
     const P = this.player.pos, d = Math.hypot(P.x - o.x, P.z - o.z), u = o.m.userData;
     let act = o.act, mira = d < 14 ? P : null, quiere = o.heading;
-    if (this.cerca === 'espera') {
+    if (this.cerca === 'espera' && o.id !== 'baby') {
+      const V = o.va || (o.va = { saludo: 3.2, tarda: 0.6 + R() * 1.4 });
+      if (d > 34) { V.saludo = 3.2; V.tarda = 0.6 + R() * 1.4; }
+      if (d < 13 && (V.tarda -= dt) < 0) {
+        quiere = Math.atan2(P.z - o.z, P.x - o.x);
+        if (V.saludo > 0) { V.saludo -= dt; act = 'saluda'; }
+      }
+    } else if (this.cerca === 'espera') {
       const V = o.va || (o.va = this.paseo(o));
       if (d > 34) V.saludo = 4;
       if (d < 20) {
@@ -130,6 +140,7 @@ export class Cafivas {
         act = 'text';
       }
     }
+    if (o.id === 'sweet' && this.cerca === 'pelea') mira = RUEDO; // en la pelea no les quita los ojos a los que pelean
     o.heading += angD(o.heading, quiere) * Math.min(1, dt * 4.5);
     // sobre la vereda dibujada (con su bordillo) cuando estás cerca; de lejos, sobre el terreno
     if (d < 60) tickSuelo(o.x, o.z);
@@ -244,7 +255,8 @@ export class Cafivas {
     this.t += dt;
     const P = this.player.pos;
     for (const o of this.g.values()) {
-      if (o.id === 'baby') { if (!o.m) { const d = cargaBaby(); if (d) this.en3d(o, d); } if (o.m) { this.posaBaby(o, dt); continue; } }
+      const c3 = CAFIVAS3D[o.id];
+      if (c3) { if (!o.m) { const d = c3.carga(); if (d) this.en3d(o, d); } if (o.m) { this.posa3d(o, dt); continue; } }
       // te miran al acercarte
       if (this.cerca === 'espera' && o.id === 'baby' && Math.hypot(P.x - o.x, P.z - o.z) < 40) o.heading += angD(o.heading, Math.atan2(P.z - o.z, P.x - o.x)) * Math.min(1, dt * 4);
       cr.pose(o.h, o.x, this.y(o.x, o.z), o.z, o.heading);
@@ -461,18 +473,45 @@ export class Cafivas {
     const a = T[i], b = T[j], f = (s - a.s) / (b.s - a.s || 1);
     return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, y: a.y + (b.y - a.y) * f, el: f < 0.5 ? a.el : b.el };
   }
-  sacaTahoe() {
+  // sale atras metros más atrás, en un lugar del rastro donde no haya otro carro (un patrullero de un retén, uno
+  // parqueado o un bus no se pueden quitar: encima de ellos quedaba destrozada apenas salía). Si todavía no hay
+  // rastro para que salga detrás de ti, o está todo ocupado, no sale: huida() lo vuelve a intentar mientras avanzas
+  sacaTahoe(atras = TAHOE.atras, tt = 0) {
     this.guardaTahoe();
     if (!this.rastro) this.marca(this.player);
-    const s = Math.max(this.rastro[0].s, this.punta() - TAHOE.atras), q = this.en(s), q2 = this.en(s + 3);
-    for (const o of [...this.traffic.vehicles]) if (o.driver === 'ai' && !o.keep && !o.story && !o.metro && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 12) this.traffic.removeVehicle(o);
+    const s0 = this.rastro[0].s, fin = this.punta();
+    if (fin - s0 < 30) return;
+    const quita = (o) => o.driver === 'ai' && !o.keep && !o.story && !o.metro;
+    // cuánto le sobra, puesta en x del rastro, hasta los carros que no se quitan (los círculos con que chocan, traffic.js)
+    const aire = (x) => {
+      const q = this.en(x), p = this.en(x + 3), h = Math.atan2(p.z - q.z, p.x - q.x), c = Math.cos(h), n = Math.sin(h);
+      let m = 50;
+      for (const o of this.traffic.vehicles) {
+        if (quita(o) || Math.hypot(o.pos.x - q.x, o.pos.z - q.z) > 25) continue;
+        const oc = Math.cos(o.heading), on = Math.sin(o.heading);
+        for (const k of o.circles) for (const l of [-1.7, 0, 1.7]) m = Math.min(m, Math.hypot(o.pos.x + oc * k - q.x - c * l, o.pos.z + on * k - q.z - n * l) - o.r - 1.1);
+      }
+      return m;
+    };
+    let s = Math.max(s0, fin - atras), mejor = -1e9;
+    for (const d of [0, 4, -4, 8, -8, 12, 16, 20, 26, 32, 40, 50]) {
+      const x = fin - atras - d;
+      if (x < s0 || fin - x < 24) continue;
+      const m = aire(x);
+      if (m > mejor) { mejor = m; s = x; }
+      if (m > 0.4) break;
+    }
+    if (mejor < 0) return;
+    const q = this.en(s), q2 = this.en(s + 3);
+    for (const o of [...this.traffic.vehicles]) if (quita(o) && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 12) this.traffic.removeVehicle(o);
     const v = new Vehicle(this.world, 'mis_tahoe', q.x, q.z, Math.atan2(q2.z - q.z, q2.x - q.x) || CARRO.h);
     v.y = q.y; v.el = q.el || null;
     v.driver = 'ai'; v.keep = v.story = true;
+    v.tope = 0.5; // se abolla, pero ningún choque la deja sin motor (damage.js): te sigue hasta que la pierdas
     let e = null, bd = Infinity;
     for (const c of edgesNear(q.x, q.z, 60)) { const d = Math.hypot((c.a.x + c.b.x) / 2 - q.x, (c.a.z + c.b.z) / 2 - q.z); if (c.drive && d < bd) { bd = d; e = c; } }
     v.ai = { from: e ? e.a : null, to: e ? e.b : null, edge: e, lane: 0, speed: 0, stuck: 0 };
-    v.rs = s; v.lado = 0; v.vs = 11; v.tz = R() * 6; v.tropieza = 14; v.tt = 0; v.dx = v.dz = 0;
+    v.rs = s; v.lado = 0; v.vs = 11; v.tt = tt; v.dx = v.dz = 0;
     v.pilot = (c, dt) => this.pilota(c, dt);
     this.traffic.addVehicle(v);
     this.tahoe = v;
@@ -483,11 +522,11 @@ export class Cafivas {
     if (this.mis.active) this.mis.active.target = null;
     if (v && this.traffic.vehicles.includes(v)) this.traffic.removeVehicle(v);
   }
-  // la Tahoe va por tu mismo rastro, con el pulso de quien se pasó de tragos
+  // la Tahoe va por tu mismo rastro, derecha
   pilota(v, dt) {
     const a = this.a;
     if (!a || !this.rastro || !a.veh) return true;
-    v.ai.stuck = 0; v.tz += dt; v.tt += dt;
+    v.ai.stuck = 0; v.tt += dt;
     const fin = this.punta(), gap = fin - v.rs, ps = a.veh.absSpeed;
     // si diste la vuelta y pasas cerca, corta camino hacia la parte más nueva del rastro
     if ((v.corta = (v.corta || 0) - dt) <= 0) {
@@ -495,21 +534,26 @@ export class Cafivas {
       const T = this.rastro;
       for (let i = T.length - 1; i >= 0 && T[i].s > v.rs + 35; i--) if (Math.hypot(T[i].x - v.pos.x, T[i].z - v.pos.z) < 11 && Math.abs(T[i].y - v.y) < 2) { v.dx += v.pos.x - v.dx - T[i].x; v.dz += v.pos.z - v.dz - T[i].z; v.rs = T[i].s; break; }
     }
-    v.vs = velTahoe(v, gap, ps, dt, R);
+    v.vs = velTahoe(v, gap, ps, dt);
+    // si estás encerrado y le das reversa, retrocede contigo hasta dejarte lugar para salir
+    const re = a.veh.speed;
+    if (re < -0.4 && Math.hypot(v.pos.x - a.veh.pos.x, v.pos.z - a.veh.pos.z) < 16) v.vs = Math.max(-7, re - 2.5);
+    const rs0 = v.rs;
     v.rs = Math.min(fin - 6.6, v.rs + v.vs * dt);
     if (v.rs < this.rastro[0].s) v.rs = this.rastro[0].s;
     const q = this.en(v.rs), q2 = this.en(v.rs + 5), q0 = this.en(v.rs - 2);
     const h = Math.hypot(q2.x - q0.x, q2.z - q0.z) > 0.6 ? Math.atan2(q2.z - q0.z, q2.x - q0.x) : v.heading;
     const nx = -Math.sin(h), nz = Math.cos(h);
-    // zigzag, y se abre para no llevarse a los carros que tiene delante
-    let lado = Math.sin(v.tz * 1.7) * 1.25 + Math.sin(v.tz * 0.63 + 1) * 0.75;
-    if (v.tropieza < 0) lado *= 1.7;
+    // solo se abre para no llevarse al carro que tiene delante, y nada más lo justo para pasar a su lado
+    let lado = 0, cerca = 6 + Math.max(14, v.vs);
     for (const o of this.traffic.vehicles) {
       if (o === v || o === a.veh) continue;
-      const ox = o.pos.x - q.x, oz = o.pos.z - q.z, al = ox * Math.cos(h) + oz * Math.sin(h), la = ox * nx + oz * nz;
-      if (al > -5 && al < 16 && Math.abs(la) < 3.4) { lado = la > 0 ? la - 3.1 : la + 3.1; break; }
+      const ox = o.pos.x - q.x, oz = o.pos.z - q.z, al = ox * Math.cos(h) + oz * Math.sin(h);
+      if (al < -5 || al > cerca) continue;
+      const p = al > 6 ? this.en(v.rs + al) : q; // por dónde va a pasar a esa altura (en una curva no es de frente)
+      const la = (o.pos.x - p.x) * nx + (o.pos.z - p.z) * nz, pasa = (v.t.W + o.t.W) / 2 + 0.5;
+      if (Math.abs(la) < pasa) { cerca = al; lado = la > 0 ? la - pasa : la + pasa; }
     }
-    lado = clamp(lado, -3.2, 3.2);
     if (q.el || !this.libre(q.x + nx * lado, q.z + nz * lado, 1.1)) lado *= q.el ? 0.4 : 0;
     v.lado += (lado - v.lado) * Math.min(1, dt * 2.4);
     const k = Math.exp(-dt * 2.2); v.dx *= k; v.dz *= k; // lo que le falta para volver al rastro tras cortar camino
@@ -517,17 +561,24 @@ export class Cafivas {
     const mx = x - v.pos.x, mz = z - v.pos.z, mv = Math.hypot(mx, mz);
     if (mv > 0.02) v.heading += angD(v.heading, Math.atan2(mz, mx)) * Math.min(1, dt * 7);
     v.pos.x = x; v.pos.z = z;
-    v.vel.x = dt > 0 ? clamp(mx / dt, -30, 30) : 0; v.vel.z = dt > 0 ? clamp(mz / dt, -30, 30) : 0;
+    // su velocidad es la que lleva por el rastro: si se la saca de cuánto se movió, el empujón de otro carro cuenta como
+    // si fuera a 100 km/h y cada roce termina en un choque que la destroza
+    const vr = dt > 0 ? clamp((v.rs - rs0) / dt, Math.min(0, v.vs), Math.max(0, v.vs)) : 0;
+    v.vel.x = Math.cos(h) * vr; v.vel.z = Math.sin(h) * vr;
     if (Math.abs(q.y - v.y) > 0.6) { v.y = q.y; v.el = q.el || null; }
     v.sync();
     return true;
   }
   huida(st, s, dt, player) {
     const a = this.a, v = this.tahoe;
-    if (!v || !this.mis.alive(v)) { this.sacaTahoe(); a.target = this.tahoe; return; }
+    if (!v || !this.mis.alive(v) || v.dead || v.driver !== 'ai') { // no está, o ya no puede seguirte: sale otra
+      this.sacaTahoe(TAHOE.atras, s.tt); a.target = this.tahoe;
+      if (!this.tahoe) { s.gap = 0; s.p = 0; s.vuelve = Math.max(s.vuelve || 0, 0.5); }
+      return;
+    }
     a.target = v;
     const gap = this.punta() - v.rs, recto = Math.hypot(v.pos.x - a.veh.pos.x, v.pos.z - a.veh.pos.z);
-    s.gap = gap; s.p = clamp(gap / st.gana, 0, 1);
+    s.gap = gap; s.p = clamp(gap / st.gana, 0, 1); s.tt = v.tt;
     if (s.vuelve > 0) s.vuelve -= dt;
     // cuenta como alcanzado si te quedas parado con ellos encima
     if (a.veh.absSpeed > 5) s.movio = true;
@@ -542,15 +593,16 @@ export class Cafivas {
     // muy adelante, pero dando vueltas a la manzana, todavía no
     if (gap >= st.gana && recto > 150 && s.t > 20) this.mis.nextStep();
   }
-  // la persecución otra vez desde donde estás, con ellos un poco más atrás
+  // la persecución otra vez desde donde estás, con ellos un poco más atrás. Se acuerdan de casi todo lo que ya te
+  // siguieron: si cada trancón los dejara como nuevos, con mala suerte no se los perdería nunca
   otraVez(s) {
     this.rastro = this.rastro && this.rastro.length > 3 ? this.rastro : null;
     this.marca(this.player);
     // el carro pudo aparecer en otra calle: rastro nuevo
     const u = this.rastro[this.rastro.length - 1], v = this.a.veh;
     if (Math.hypot(u.x - v.pos.x, u.z - v.pos.z) > 40) { this.rastro = null; this.marca(this.player); }
-    this.sacaTahoe();
-    this.tahoe.rs = Math.max(this.rastro[0].s, this.punta() - 70); this.tahoe.vs = 2;
+    this.sacaTahoe(70, (s.tt || 0) * TAHOE.sigue);
+    if (this.tahoe) this.tahoe.vs = 2;
     this.mis.active.target = this.tahoe;
     Object.assign(s, { t: 0, quieto: 0, movio: false, vuelve: 4, roto: 0 });
   }

@@ -2,13 +2,14 @@
 // esqueleto de 14 huesos del protagonista y de la gente (pipeline/cafiva-baby/), así camina con las mismas capturas de
 // movimiento. Es una malla con una textura (una llamada de dibujo) que se baja solo cuando la misión la necesita; mientras
 // no llega, cafivas.js muestra la figura de siempre. Mira hacia +x y apoya los tacos en y = 0, como el resto.
+// Las demás Cafivas usan esto mismo con su propio archivo: cargaCafiva('cafiva-diva') y makeBaby(datos).
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, qfromTo } from './pisada.js';
 import { regPerson, UP } from './gente.js';
 
-const BASE = './personajes3d/cafiva-baby';
+const BASE = './personajes3d/';
 const NB = 14;
 const HU = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'];
 const PARENT = [-1, 0, 1, 2, 2, 4, 2, 6, 0, 8, 9, 0, 11, 12];
@@ -16,7 +17,7 @@ const B = Object.fromEntries(HU.map((k, i) => [k, i]));
 const DOWN = [0, -1, 0], X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
 
 // ---------- el modelo ----------
-let datos = null; // null | 'bajando' | { geo, mat, off, inv… } | 'no'
+const datos = new Map(); // archivo → 'bajando' | { geo, mat, off, inv… } | 'no'
 const b64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const menos = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
@@ -55,29 +56,32 @@ export function decodeBaby(j) {
   }
   const inv = joint.map((p, i) => new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion(...bind[i]), new THREE.Vector3(1, 1, 1)).invert());
   // la suela: talón y punta de cada pie, desde el tobillo
-  const f = J.foot, suela = [[-0.028 * j.alto - f[0], -f[1], 0], [0.052 * j.alto - f[0], -f[1], 0]];
+  const f = J.foot, suela = (j.suela || [-0.028 * j.alto, 0.052 * j.alto]).map((x) => [x - f[0], -f[1], 0]);
   // largo de la pierna frente a la del protagonista: su paso se acorta en la misma medida
-  return { geo, off, inv, suela, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
+  return { geo, off, inv, suela, corto: j.corto || 0.74, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
 }
 
-// pide el modelo la primera vez; devuelve los datos cuando ya están (null mientras tanto)
-export function cargaBaby() {
-  if (datos && datos.geo) return datos;
-  if (datos) return null;
+// pide un modelo la primera vez (su archivo en public/personajes3d/); devuelve los datos cuando ya están (null mientras
+// tanto). material(tex): el suyo propio, si no le va el de todas; estilo: su manera de pararse y moverse (cafivaqueen.js)
+export function cargaCafiva(id, material = null, estilo = null) {
+  const ya = datos.get(id);
+  if (ya) return ya.geo ? ya : null;
   if (typeof document === 'undefined') return null; // pruebas en Node
-  datos = 'bajando';
+  datos.set(id, 'bajando');
   Promise.all([
-    fetch(BASE + '.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    new THREE.TextureLoader().loadAsync(BASE + '.webp'),
+    fetch(BASE + id + '.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    new THREE.TextureLoader().loadAsync(BASE + id + '.webp'),
     MeshoptDecoder.ready,
   ]).then(([j, tex]) => {
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const d = decodeBaby(j);
-    d.mat = new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.16 }); // un poco de luz propia: de noche se le ve la cara
-    datos = d;
-  }).catch(() => { datos = 'no'; setTimeout(() => { datos = null; }, 20000); }); // sin señal: se intenta más tarde
+    d.mat = material ? material(tex) : matCafiva(tex); d.estilo = estilo;
+    datos.set(id, d);
+  }).catch(() => { datos.set(id, 'no'); setTimeout(() => datos.delete(id), 20000); }); // sin señal: se intenta más tarde
   return null;
 }
+export const matCafiva = (tex) => new THREE.MeshLambertMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.16 }); // un poco de luz propia: de noche se le ve la cara
+export const cargaBaby = () => cargaCafiva('cafiva-baby');
 
 // ---------- animación ----------
 const CL = {};
@@ -108,7 +112,8 @@ function gesto(act, t) {
 const CINTURA = [-0.22, 0.78, 0.22, 1.72, 0.3];
 
 // una Cafiva Baby lista para la escena; g.userData.posa(dt, { act, mira }) la mueve: camina sola según lo que avanza
-export function makeBaby(d, { sombra = true } = {}) {
+// mirada: al mirarte, la cara apunta de verdad hacia ti
+export function makeBaby(d, { sombra = true, mirada = false } = {}) {
   const g = new THREE.Group(), bones = d.off.map((o, i) => { const b = new THREE.Bone(); b.name = HU[i]; b.position.set(...o); return b; });
   const mesh = new THREE.SkinnedMesh(d.geo, d.mat);
   bones.forEach((b, i) => { if (PARENT[i] >= 0) bones[PARENT[i]].add(b); });
@@ -123,7 +128,7 @@ export function makeBaby(d, { sombra = true } = {}) {
   cel.position.set(0.012, m[1] - 0.1, -0.03); cel.rotation.set(0.12, 0, 0);
   bones[B.foreR].add(cel);
   cel.visible = false;
-  const S = { t: Math.random() * 9, ph: 0, mv: 0, v: 0, lx: null, lz: null, gr: 0, gl: 0, R: null, L: null, yaw: 0, pit: 0, my: 0 };
+  const S = { t: Math.random() * 9, ph: 0, mv: 0, v: 0, lx: null, lz: null, gr: 0, gl: 0, R: null, L: null, yaw: 0, pit: 0, my: 0, km: 0, mirada };
   Object.assign(g.userData, { baby: true, bones, mesh, S });
   g.userData.posa = (dt, { act = null, mira = null, v = null } = {}) => posa(g, d, bones, cel, S, dt, act, mira, v);
   g.userData.quita = () => { g.removeFromParent(); mesh.skeleton.dispose(); };
@@ -144,7 +149,7 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   S.lx = x; S.lz = z;
   const v = v0 != null ? v0 / k : dt > 0 ? paso / dt : 0;
   if (dt > 0) { S.v += (v - S.v) * Math.min(1, dt * 10); S.mv += ((v > 0.08 ? 1 : 0) - S.mv) * Math.min(1, dt * 6); }
-  const mv = S.mv, W = CL.walk, I = CL.idle, corto = 0.74; // con falda y tacos, pasos más cortos
+  const mv = S.mv, W = CL.walk, I = CL.idle, E = d.estilo || {}, corto = E.paso ?? d.corto; // con falda y tacos, pasos más cortos
   S.ph = (S.ph + ((v0 != null ? v * dt : paso) / (W.stride * d.pierna * corto)) + (mv > 0.05 && v < 0.08 ? dt * 0.5 * mv : 0)) % 1;
   const fw = S.ph * W.n, fi = ((S.t * 0.85) % I.dur) / I.dur * I.n;
   const Q = [];
@@ -169,11 +174,12 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   gira(B.hips, qaxis(X, lado)); gira(B.spine, qaxis(X, -lado * 1.5)); gira(B.head, qaxis(X, lado * 0.45));
   for (const [t, s] of [['thighL', 1], ['thighR', -1]]) gira(B[t], qaxis(X, -lado - s * (0.035 * mv + 0.045 * parada)));
   // parada, una rodilla suelta y ese pie un poco adelante
-  gira(B.thighR, qaxis(Z, 0.17 * parada)); gira(B.shinR, qaxis(Z, -0.27 * parada));
+  const suelta = E.izquierda ? 'L' : 'R';
+  gira(B['thigh' + suelta], qaxis(Z, 0.17 * parada)); gira(B['shin' + suelta], qaxis(Z, -0.27 * parada));
 
   // brazos: un poco abiertos para no cruzar la falda; los gestos mandan
-  for (const [a, f, s] of [['armL', 'foreL', -1], ['armR', 'foreR', 1]]) { gira(B[a], qaxis(X, -s * (0.17 - 0.03 * mv))); gira(B[f], qaxis(Z, 0.12 * parada)); }
-  const G = gesto(act, S.t), kg = primera || dt === 0 ? 1 : Math.min(1, dt * 6);
+  for (const [a, f, s] of [['armL', 'foreL', -1], ['armR', 'foreR', 1]]) { gira(B[a], qaxis(X, -s * ((E.abre ?? 0.17) - 0.03 * mv))); gira(B[f], qaxis(Z, 0.12 * parada)); }
+  const G = E.gesto?.(act, S.t) || gesto(act, S.t), kg = primera || dt === 0 ? 1 : Math.min(1, dt * 6);
   S.gr += ((G.R ? 1 : 0) - S.gr) * kg; S.gl += ((G.L && mv < 0.5 ? 1 : 0) - S.gl) * kg;
   const va = (A, N) => (!A || kg === 1 ? N.slice() : A.map((q, i) => q + (N[i] - q) * kg));
   if (G.R) S.R = va(S.R, G.R); if (G.L) S.L = va(S.L, G.L);
@@ -191,6 +197,10 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   S.my += (my - S.my) * kg; S.yaw += (G.cab[0] - S.yaw) * kg; S.pit += (G.cab[1] - S.pit) * kg;
   const cy = -(S.my + S.yaw * (mira ? 0.3 : 1));
   gira(B.chest, qaxis(Y, cy * 0.18)); gira(B.head, qaxis(Y, cy * 0.8)); gira(B.head, qrotEje(cy, S.pit));
+  // con «mirada», la cara apunta de verdad hacia ti: la captura «idle» trae la cabeza volteada hasta 30° y, sumada a la
+  // mirada, la dejaba viendo a un lado. Se corrige solo ese giro, sin quitarle el resto del gesto
+  S.km += ((mira && S.mirada ? 1 : 0) - S.km) * (primera || dt === 0 ? 1 : Math.min(1, dt * 5));
+  if (S.km > 1e-3) { const c = qrot(global(B.head), X), e = cy * 0.98 - Math.atan2(-c[2], c[0]); gira(B.head, qaxis(Y, Math.atan2(Math.sin(e), Math.cos(e)) * S.km)); }
   // pies: parada, planos en el piso; caminando, el talón levanta menos que en zapatos bajos
   for (const f of [B.footL, B.footR]) { const s = f === B.footL ? 1 : -1, P = padre(f); Q[f] = mezcla(Q[f], qmul(qconj(P), qaxis(Y, s * 0.1)), 0.2 + 0.8 * parada); }
 

@@ -21,18 +21,18 @@ export const RIVAL = {
 };
 
 // ---------- la persecución ----------
-// v: la Tahoe (vs velocidad, tt segundos persiguiendo, tropieza cuánto falta para que se le vaya el carro).
-// gap: metros de ventaja que le llevas; ps: tu velocidad. Devuelve la velocidad nueva (m/s).
-export const TAHOE = { cerca: 27, media: 20.5, lejos: 18, cansa: 90, atras: 36 };
-export function velTahoe(v, gap, ps, dt, R = Math.random) {
+// v: la Tahoe (vs velocidad, tt segundos persiguiendo). gap: metros de ventaja que le llevas; ps: tu velocidad.
+// Devuelve la velocidad nueva (m/s). Mientras está entera corre lo que tú corras, aunque vayas a fondo: la ventaja se la
+// sacas aguantando sin chocarte ni frenar de más, y recién cuando se cansa se la puede perder.
+//  media, lejos: lo mínimo a lo que va cuando ya le sacaste ventaja; tope: lo más que corre
+//  cansa: segundos hasta que empieza a cansarse; afloja: cuánto tarda en cansarse del todo; queda: con qué parte de su
+//  velocidad termina; atras: a cuántos metros sale; sigue: cuánto le queda del cansancio cuando te alcanza y va de nuevo
+export const TAHOE = { media: 24, lejos: 22, tope: 38, cansa: 110, afloja: 130, queda: 0.38, atras: 36, sigue: 0.75 };
+export function velTahoe(v, gap, ps, dt) {
   const T = TAHOE;
-  // pegada a ti va un poco más rápido que tú; si le sacas ventaja, sigue apurada
-  let want = gap < 45 ? Math.min(ps + 3, T.cerca) : gap < 200 ? T.media : T.lejos;
-  // se cansan: recién después de un buen rato van aflojando
-  want -= clamp((v.tt - T.cansa) / 9, 0, 10);
-  // de vez en cuando se les va el carro
-  if ((v.tropieza -= dt) <= 0) { if (v.tropieza < -1) v.tropieza = 16 + R() * 10; want *= 0.6; }
+  let want = gap < 60 ? ps + 4 : gap < 200 ? Math.max(T.media, ps) : Math.max(T.lejos, ps * 0.96);
+  want = Math.min(want, T.tope) * (1 - (1 - T.queda) * clamp((v.tt - T.cansa) / T.afloja, 0, 1));
   if (gap < 12) want = Math.min(want, Math.max(0, ps * 0.9 + (gap - 8) * 1.2));
-  want = Math.max(gap < 12 ? 0 : 4, want);
-  return v.vs + clamp(want - v.vs, -14 * dt, 9 * dt);
+  want = Math.max(gap < 12 ? 0 : 5, want);
+  return v.vs + clamp(want - v.vs, -14 * dt, 10 * dt);
 }
