@@ -50,7 +50,7 @@ for(let t=0;t<idx.length;t+=3){const v=[idx[t],idx[t+1],idx[t+2]],X=v.map(i=>m.u
  const e=2.5; // un margen alrededor, para las costuras
  for(let y=Math.max(0,Math.floor(Math.min(...Y)-e));y<=Math.min(S-1,Math.ceil(Math.max(...Y)+e));y++)for(let x=Math.max(0,Math.floor(Math.min(...X)-e));x<=Math.min(S-1,Math.ceil(Math.max(...X)+e));x++){const px=x+.5,py=y+.5;let a=((X[1]-px)*(Y[2]-py)-(Y[1]-py)*(X[2]-px))/ar,b=((X[2]-px)*(Y[0]-py)-(Y[2]-py)*(X[0]-px))/ar,c=1-a-b;const o=y*S+x,den=a>=-1e-4&&b>=-1e-4&&c>=-1e-4;if(!den){if(hay[o])continue;a=Math.max(0,a);b=Math.max(0,b);c=Math.max(0,c);const s=a+b+c;a/=s;b/=s;c/=s;const qx=a*X[0]+b*X[1]+c*X[2],qy=a*Y[0]+b*Y[1]+c*Y[2];if(Math.hypot(qx-px,qy-py)>e)continue;}else hay[o]=2;
   if(!den)hay[o]=1;for(let q=0;q<3;q++)P3[o*3+q]=a*pos[v[0]*3+q]+b*pos[v[1]*3+q]+c*pos[v[2]*3+q];if(!den)hay[o]=0;else hay[o]=2;}}
-const LENTE=[119,79,76],PELO=[74,59,51],PIEL=[216,174,152];
+const LENTE=[126,94,91],PELO=[74,59,51],PIEL=[216,174,152];
 const out=Buffer.from(T.d);const esPelo=c=>lum(c)<78&&c[0]-c[2]>8;
 const ruido=(()=>{const h=i=>{const s=Math.sin(i*127.1)*43758.5453;return s-Math.floor(s);};return x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return h(i)*(1-u)+h(i+1)*u;};})();
 const cuenta={lente:0,mechon:0,lobulo:0,pelo:0};

@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, gaussian_filter
 R=1024; PAD=.03; C=[(-.058,.058,.350,.466),(-.052,.052,.236,.350)]
-LENTE,ORO,PERLA=(119,79,76),(214,166,84),(240,232,220)
+LENTE,ORO,PERLA=(126,94,91),(214,166,84),(240,232,220)
 def carga(i): return np.array(Image.open(f'carta{i}.ppm')).astype(np.float32),np.array(Image.open(f'mask{i}.pgm'))>0
 def rellena(a,ok): i=distance_transform_edt(~ok,return_distances=False,return_indices=True); return a[i[0],i[1]]
 def difumina(a,ok,s): w=gaussian_filter(ok.astype(np.float32),s); return np.stack([gaussian_filter(a[...,k]*ok,s) for k in range(3)],-1)/np.maximum(w,1e-4)[...,None]
