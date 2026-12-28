@@ -9,7 +9,7 @@
 //
 // Una misión nueva en MISSIONS o ENCARGOS aparece aquí sola, sin tocar este archivo.
 import { CHARACTERS, MISSIONS, ENCARGOS } from './story.js';
-import { escapeHTML, portraitOf } from './talk.js';
+import { escapeHTML, fotoOf } from './talk.js';
 
 const nombre = (id) => (CHARACTERS[id] ? CHARACTERS[id].name : '');
 
@@ -127,7 +127,7 @@ export class Historial {
   avisa(t) { this.aviso = t; this.paint(); const w = this.el.querySelector('.h-aviso'); if (w) w.scrollIntoView({ block: 'nearest' }); }
 
   fila(f, i) {
-    const pic = f.quien ? portraitOf(f.quien) : '', hecha = f.estado === 'hecha', rep = this.mis.replay;
+    const pic = f.quien ? fotoOf(f.quien) : '', hecha = f.estado === 'hecha', rep = this.mis.replay;
     return `<li class="h-fila ${f.estado}${i === this.sel && !this.touch ? ' sel' : ''}">
       <span class="h-pic">${pic ? `<img src="${escapeHTML(pic)}" alt="" draggable="false">` : '?'}${hecha ? '<i>✓</i>' : ''}</span>
       <span class="h-txt"><small>${this.touch ? '' : `<kbd>${i + 1}</kbd> `}${escapeHTML(f.parte)}</small><b>${escapeHTML(f.titulo)}</b><span>${escapeHTML(f.detalle)}</span></span>

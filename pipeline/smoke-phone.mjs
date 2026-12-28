@@ -4,9 +4,11 @@
 // el historial se arma igual desde el avance guardado.
 globalThis.document = { getElementById: () => null, body: { classList: { contains: () => false } } };
 globalThis.addEventListener = () => {};
+const fs = await import('node:fs');
 const { CHARACTERS, PLACES, MISSIONS } = await import('../src/story.js');
 const { Phone, APP, APP_ICON } = await import('../src/phone.js');
 
+const ph0 = new Phone();
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -20,6 +22,9 @@ for (const m of MISSIONS) {
   check(`misión ${m.id}: contestan al aceptar`, Array.isArray(c.ok) && c.ok.length > 0);
   check(`misión ${m.id}: escribe quien da la misión`, PLACES[m.start] && PLACES[m.start].who === c.from, `${c.from} / ${PLACES[m.start] && PLACES[m.start].who}`);
 }
+
+for (const [id, c] of Object.entries(CHARACTERS)) if (c.foto) check(`${id}: su foto de perfil existe`, fs.existsSync(new URL(`../public/${c.foto}`, import.meta.url)), c.foto);
+check('Cafiva Baby tiene su foto de perfil en el chat', ph0.avatar('baby').includes('foto-baby.webp'));
 
 // una partida nueva: llega el mensaje de la Señora Aracely
 const acc = [];

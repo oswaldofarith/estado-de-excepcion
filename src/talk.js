@@ -20,6 +20,8 @@ export function portraitOf(id) {
   urls[id] = c.img ? c.img : portraitURL(id, { ...c.look, alt: c.name });
   return urls[id];
 }
+// la foto de perfil, para los círculos pequeños (chats de QuéFue, historial): un recorte de la cara, si lo tiene
+export const fotoOf = (id) => (CHARACTERS[id] && CHARACTERS[id].foto) || portraitOf(id);
 
 export class Talk {
   constructor() {
