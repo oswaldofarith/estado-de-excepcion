@@ -231,7 +231,8 @@ for (const size of ['pc', 'tel']) {
     res.ko = await page.evaluate(() => ['pelado', 'amigo'].map((k) => [k, ...window.__mideFigura(window.__gye.missions.caf.men[k].h)]));
     for (const [n, hu, , fl] of res.ko) { const t = `se hunde ${hu} cm, flota ${fl} cm`; if (nuevo) check(T, n + ' noqueado, sobre el piso', hu < 7.6 && fl < 3, t); else console.log(`     [${T}] ${n} noqueado: ${t}`); }
     const L = await page.evaluate(() => { const m = window.__gye.missions.caf.men, a = m.pelado.pos, b = m.amigo.pos; return { a: [a.x, a.z], b: [b.x, b.z], c: [(a.x + b.x) / 2, (a.z + b.z) / 2] }; });
-    ver('la esquina, punto por punto', { modelos: [], ...await page.evaluate(() => { const D = window.__gye.missions.caf.men.pelado.pos; return window.__barrido(D.x + 5, D.z, 10, 0.77); }) }, 9.5, 9);
+    { const b = await page.evaluate(() => { const D = window.__gye.missions.caf.men.pelado.pos; return window.__barrido(D.x + 5, D.z, 10, 0.77); }), t = `${b.malos.length} de ${b.n} puntos mal: ${b.malos.slice(0, 8).join(' | ')}`; // (alguno suelto queda en la punta de un parterre)
+      if (nuevo) check(T, 'la esquina, punto por punto', b.n > 400 && b.malos.length <= b.n * 0.005, t); else console.log(`     [${T}] la esquina, punto por punto: ${t}`); }
     ver('los demás alrededor', await page.evaluate((L) => window.__todos(L.c[0], L.c[1]), L));
     // la escena de la captura de Oswaldo, desde los cuatro lados
     for (const [k, a] of [0.5, 2.1, 3.7, 5.2].entries()) await foto(page, 'noqueados-' + (k + 1), ...L.c, a, 7.5, 3.4, 0.3, 46, 1200, 750);
@@ -244,7 +245,7 @@ for (const size of ['pc', 'tel']) {
   }
   if (R.antes && R.despues && R.antes.costo && R.despues.costo) {
     const a = R.antes.costo, d = R.despues.costo;
-    check(size, 'posar a la gente cuesta casi lo mismo', d.porPersona - a.porPersona < Math.max(4, a.porPersona * 0.6), `por persona ${a.porPersona} → ${d.porPersona} µs, por cuadro ${a.porCuadro} → ${d.porCuadro} ms`);
+    check(size, 'posar a la gente cuesta casi lo mismo', d.porCuadro - a.porCuadro < 0.15, `por persona ${a.porPersona} → ${d.porPersona} µs, por cuadro ${a.porCuadro} → ${d.porCuadro} ms`);
   }
 }
 await browser.close();

@@ -737,13 +737,13 @@ export class Crowd {
           if (k < 2) { ax += wx / 2; az += wz / 2; } else if (k < 4) { bx += wx / 2; bz += wz / 2; }
         }
         // el pie que no se ha movido sigue sobre el mismo piso: no hace falta volver a mirarlo
-        const V = an.pv ? an.pv[i] : (an.pv = [[NaN, 0, 0, 0, 0, 0, 0], [NaN, 0, 0, 0, 0, 0, 0]])[i];
-        const aire = mv > 0.15 && bajo > 0.02;
+        const V = an.pv ? an.pv[i] : (an.pv = [[NaN, 0, 0, 0, 0, 0, 0, false], [NaN, 0, 0, 0, 0, 0, 0, false]])[i];
+        const aire = mv > 0.15 && bajo > 0.02, tol = aire ? 0.16 : mv > 0.15 ? 0.05 : 0.012; // (en el aire alcanza con mirar cada tanto)
         let g = V[5];
-        if (seg || !(Math.abs(ax - V[0]) + Math.abs(az - V[1]) + Math.abs(bx - V[2]) + Math.abs(bz - V[3]) < 0.012) || Math.abs(y - V[4]) > 0.01 || this.t > V[6]) {
+        if (seg || aire !== V[7] || !(Math.abs(ax - V[0]) + Math.abs(az - V[1]) + Math.abs(bx - V[2]) + Math.abs(bz - V[3]) < tol) || Math.abs(y - V[4]) > 0.01 || this.t > V[6]) {
           if (aire) g = Math.max(en(ax, az), en(bx, bz), en(bx + (bx - ax) * 0.8, bz + (bz - az) * 0.8)); // va a pisar más adelante: sube a tiempo
           else { g = -Infinity; for (let k = 0; k < NS; k++) g = Math.max(g, en(_sx[k], _sz[k])); }
-          V[0] = aire ? NaN : ax; V[1] = az; V[2] = bx; V[3] = bz; V[4] = y; V[5] = g; V[6] = this.t + 0.5 + h.look.seed * 0.3;
+          V[0] = ax; V[7] = aire; V[1] = az; V[2] = bx; V[3] = bz; V[4] = y; V[5] = g; V[6] = this.t + 0.5 + h.look.seed * 0.3;
         }
         F[i] = seg || Math.abs(g - F[i]) > 1 ? g : F[i] + (g - F[i]) * Math.min(1, dt * (g > F[i] ? 34 : 16));
         D[i] = pisando(bajo);
