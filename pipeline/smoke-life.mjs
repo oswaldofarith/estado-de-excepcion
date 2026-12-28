@@ -11,7 +11,7 @@ globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext:
 const THREE = await import('three');
 const { addRoads } = await import('../src/graph.js');
 const { Traffic } = await import('../src/traffic.js');
-const { DECK_H } = await import('../src/metrovia.js');
+const { DECK_H, andenDoors } = await import('../src/metrovia.js');
 const { registerStop } = await import('../src/stops.js');
 const { Crowd, randomLook } = await import('../src/crowd.js');
 
@@ -49,6 +49,7 @@ let maxStops = 0, maxSeated = 0;
 let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const dt = 1 / 30;
+let artic = 0, bien = 0; // paradas del articulado, y las que quedaron con sus puertas frente a las del andén
 let docks = 0, maxDocked = 0, maxWaiting = 0, maxPark = 0, maxPeds = 0, maxBuses = 0, maxCars = 0;
 const seen = new Set();
 let worst = 0, total = 0;
@@ -70,7 +71,11 @@ for (let k = 0; k < 30 * 120; k++) {
     if (b.route) {
       routed.add(b.id); types.add(b.type);
       // nunca se sale de su calzada; tras una parada vuelve al centro de a poco
-      if (D.st === 'cruise' && Math.abs(b.pos.x) < 680) offRoute = Math.max(offRoute, Math.abs(Math.abs(b.pos.z) - 7));
+      if (D.st === 'cruise' && Math.abs(b.pos.x) < 680) {
+        const q = Math.abs(Math.abs(b.pos.z) - 7);
+        if (q > 4.2 && offRoute <= 4.2) console.log(`fuera de su calzada: ${b.type} en (${b.pos.x.toFixed(1)}, ${b.pos.z.toFixed(1)}) rumbo ${(b.heading * 57.3).toFixed(0)}°, segundo ${(k * dt).toFixed(0)}`);
+        offRoute = Math.max(offRoute, q);
+      }
       maxStuck = Math.max(maxStuck, b.ai.stuck);
       if (b.ai.stuck > 9 && !told++) {
         const near = traffic.vehicles.filter((o) => o !== b && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < 30)
@@ -87,7 +92,12 @@ for (let k = 0; k < 30 * 120; k++) {
         const lat = ox * -s.uz + oz * s.ux, along = (ox * s.ux + oz * s.uz) * D.dir;
         const want = D.sd * (s.w / 2 + 1.5);
         console.log(`bus en ${s.n}: a lo largo ${along.toFixed(1)} m, de lado ${lat.toFixed(2)} m (ideal ${want.toFixed(2)}), rumbo ${(b.heading * 57.3).toFixed(0)}°`);
-        if (Math.abs(lat - want) > 1.2 || Math.abs(along - 3.6) > 3) fail('el bus paró lejos del andén');
+        // el articulado busca que sus puertas queden frente a las del andén; los demás paran un poco pasado el centro
+        const P = b.t.puertas, frente = (a) => P.filter((x) => andenDoors(s.l).some((u) => Math.abs(u * D.dir - a - x) < 1.3)).length;
+        if (P) { artic++; if (frente(along) >= 2) bien++; else console.log(`  (el articulado quedó con ${frente(along)} puertas frente a las del andén)`); }
+        // si algo lo frenó al llegar puede quedar hasta 2,5 m corto
+        const cerca = P ? [0, 0.5, 1, 1.5, 2, 2.5].some((d) => frente(along + d) >= 2) : Math.abs(along - 3.6) <= 3;
+        if (Math.abs(lat - want) > 1.2 || !cerca) fail(`el ${b.type} paró lejos del andén`);
       }
     }
   }
@@ -115,6 +125,8 @@ for (const s of traffic.life.stations) for (const p of s.waiting) if (!p.path &&
 console.log(`2 min simulados en ${((performance.now() - t0) / 1000).toFixed(1)} s · update ${(total / 3600).toFixed(2)} ms en promedio, ${worst.toFixed(1)} ms el peor`);
 console.log(`máximos: carros ${maxCars}, buses Metrovía ${maxBuses}, buses en andén ${maxDocked}, paradas ${docks}, peatones vereda ${maxPeds}, parque ${maxPark}, esperando ${maxWaiting}`);
 console.log(`buses en troncal: ${routed.size} (${[...types].join(', ')}), lo más lejos del centro de su calzada ${offRoute.toFixed(1)} m, detenido como mucho ${maxStuck.toFixed(1)} s`);
+if (artic) console.log(`articulados: ${artic} paradas, ${bien} con sus puertas frente a las del andén`);
+if (artic && bien < artic / 2) fail('el articulado casi nunca deja sus puertas frente a las del andén');
 if (routed.size < 3) fail('casi no salieron buses por las troncales');
 if (offRoute > 4.2) fail('un bus se salió de su calzada');
 if (maxStuck > 20) fail('un bus de troncal se quedó atascado');

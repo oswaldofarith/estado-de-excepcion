@@ -28,7 +28,7 @@ function pideModelo() {
 }
 // puerta.js saca el color de la hoja del conductor de los colores por vértice; aquí el dibujo va en la textura, así que
 // el modelo trae aparte una rejilla con el color y la profundidad de ese pedazo del costado
-function piel(q) {
+export function piel(q) {
   const [x0, dx, nx] = q.x, [y0, dy, ny] = q.y, P = [], C = [], I = [];
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i;
@@ -40,7 +40,7 @@ function piel(q) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   g.setIndex(I);
-  g.userData.cab = { hx: q.cab[0], len: q.cab[1] };
+  g.userData.cab = { hx: q.cab[0], len: q.cab[1], y0: q.cab[2], y1: q.cab[3] }; // las alturas, si el modelo las dice
   g.userData.uv = (x, y) => [q.u[0] + q.u[1] * x, q.v[0] + q.v[1] * y]; // y de qué parte del dibujo sale cada punto
   return g;
 }

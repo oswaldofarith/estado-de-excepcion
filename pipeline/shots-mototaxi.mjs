@@ -38,6 +38,14 @@ const HELPERS = () => {
   const g = window.__gye;
   const H = {};
   H.level = (v) => v.mesh.userData.body.userData.nivel ?? -1;
+  H.llantas = (v) => { // el punto más bajo de cada llanta contra la calle dibujada (m): + en el aire, − hundida
+    v.mesh.updateMatrixWorld(true);
+    return v.mesh.userData.body.userData.wheels.filter((w) => w.visible).map((w) => {
+      const P = w.geometry.attributes.position, q = w.position.clone(); let y = 1e9, x = 0, z = 0;
+      for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i).applyMatrix4(w.matrixWorld); if (q.y < y) { y = q.y; x = q.x; z = q.z; } }
+      return +(y - g.suelo.groundY(x, z, y + 0.1)).toFixed(3);
+    });
+  };
   H.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   H.waitLevel = async (v, lv, ms = 30000) => {
     const t0 = performance.now();
@@ -218,15 +226,17 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   check(`${tag}: el tráfico la saca solo`, tr.mototaxi > 0 && tr.max <= (size === 'tel' ? 2 : 3), JSON.stringify(tr));
   const va = await page.evaluate(async (vs) => {
     const g = window.__gye, H = window.__H, v = window.__sola, p = g.player, a = [v.pos.x, v.pos.z];
-    let o = null;
+    let o = null, ll = [];
     for (let i = 0; i < 720; i++) { // en Actions de noche va a medio cuadro por segundo
       await H.sleep(250); p.pos.x = v.pos.x - Math.cos(v.heading) * 7 - Math.sin(v.heading) * 5; p.pos.z = v.pos.z - Math.sin(v.heading) * 7 + Math.cos(v.heading) * 5;
       const ud = v.mesh.userData.body.userData;
+      if (H.level(v) === 0) ll.push(...H.llantas(v));
       if (H.level(v) === 0 && ud.chofer && ud.chofer.visible && v.absSpeed > 2 && Math.hypot(v.pos.x - a[0], v.pos.z - a[1]) > 12) { o = H.sheet(v, vs, 2, 900, 560, false); break; }
     }
-    return { o, d: +Math.hypot(v.pos.x - a[0], v.pos.z - a[1]).toFixed(1), vel: +v.absSpeed.toFixed(1), calle: v.ai && v.ai.edge ? [v.ai.edge.t, v.ai.edge.name] : null };
+    return { o, llantas: [Math.min(...ll), Math.max(...ll), ll.length], d: +Math.hypot(v.pos.x - a[0], v.pos.z - a[1]).toFixed(1), vel: +v.absSpeed.toFixed(1), calle: v.ai && v.ai.edge ? [v.ai.edge.t, v.ai.edge.name] : null };
   }, [[7, -4.5, 2.2, 0.9, 44], [-7, 4.5, 2.4, 0.9, 44]]);
   if (va.o) save(`${tag}-andando-sola.jpg`, va.o);
+  check(`${tag}: andando sola, las tres llantas pisan la calle`, va.llantas[2] >= 3 && va.llantas[0] > -0.04 && va.llantas[1] < 0.04, JSON.stringify(va.llantas));
   check(`${tag}: anda sola por el barrio con su chofer`, !!va.o, JSON.stringify({ ...va, o: undefined }));
   check(`${tag}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
@@ -290,7 +300,7 @@ for (const size of ['pc', 'tel']) {
   check(`${size}: se sube`, inside);
   await page.waitForTimeout(3000);
   await shot(page, `${size}-sentado.png`);
-  const mide = () => page.evaluate(() => { const v = window.__car, ud = v.mesh.userData.body.userData, w = ud.wheels || [], p = window.__gye.player.mesh; v.mesh.updateMatrixWorld(true); const q = v.mesh.userData.body.worldToLocal(p.position.clone()); return { alto: +(v.mesh.position.y - window.__gye.suelo.groundY(v.pos.x, v.pos.z, v.mesh.position.y)).toFixed(3), x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), lv: window.__H.level(v), dir: w[0] ? +w[0].rotation.y.toFixed(2) : null, horquilla: +ud.fork.rotation.y.toFixed(2), manubrio: +(ud.vuelta || 0).toFixed(2), ve: p.visible, sitio: q.toArray().map((n) => +n.toFixed(2)), alabeo: +v.mesh.userData.body.rotation.x.toFixed(3) }; });
+  const mide = () => page.evaluate(() => { const v = window.__car, ud = v.mesh.userData.body.userData, w = ud.wheels || [], p = window.__gye.player.mesh; v.mesh.updateMatrixWorld(true); const q = v.mesh.userData.body.worldToLocal(p.position.clone()); return { llantas: window.__H.llantas(v), alto: +(v.mesh.position.y - window.__gye.suelo.groundY(v.pos.x, v.pos.z, v.mesh.position.y)).toFixed(3), x: v.pos.x, z: v.pos.z, h: v.heading, vel: +v.absSpeed.toFixed(1), lv: window.__H.level(v), dir: w[0] ? +w[0].rotation.y.toFixed(2) : null, horquilla: +ud.fork.rotation.y.toFixed(2), manubrio: +(ud.vuelta || 0).toFixed(2), ve: p.visible, sitio: q.toArray().map((n) => +n.toFixed(2)), alabeo: +v.mesh.userData.body.rotation.x.toFixed(3) }; });
   const antes = await mide();
   await page.keyboard.down('w');
   const lejos = async (d, ms) => { for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (await page.evaluate(([x, z, d]) => Math.hypot(window.__car.pos.x - x, window.__car.pos.z - z) > d, [antes.x, antes.z, d])) return; await page.waitForTimeout(200); } };
@@ -302,7 +312,7 @@ for (const size of ['pc', 'tel']) {
   save(`${size}-doblando.jpg`, await page.evaluate(() => window.__H.sheet(window.__car, [[4.4, -3.4, 1.7, 0.9, 40], [3.6, 1.2, 1.6, 0.95, 40], [-4.4, -3, 1.9, 0.9, 40], [1.2, -2.6, 2.4, 1.0, 44, 0.3]], 2, 900, 560, false)));
   await shot(page, `${size}-doblando.png`);
   await page.keyboard.up('d'); await page.keyboard.up('w');
-  check(`${size}: anda, la rueda delantera y el manubrio giran, y él va sentado adentro`, Math.hypot(va.x - antes.x, va.z - antes.z) > 6 && Math.abs(va.dir) > 0.05 && Math.abs(va.horquilla - va.dir) < 0.05 && Math.abs(recto.alto) < 0.06 && Math.abs(antes.alto) < 0.06 && va.ve && recto.ve && va.lv === 0 && Math.abs(va.sitio[0] - 0.14) < 0.03 && Math.abs(va.sitio[1]) < 0.03 && Math.abs(va.sitio[2]) < 0.03, JSON.stringify({ antes, recto, va }));
+  check(`${size}: anda, la rueda delantera y el manubrio giran, y él va sentado adentro`, Math.hypot(va.x - antes.x, va.z - antes.z) > 6 && Math.abs(va.dir) > 0.05 && Math.abs(va.horquilla - va.dir) < 0.05 && [...antes.llantas, ...recto.llantas].every((n) => Math.abs(n) < 0.05) && Math.abs(recto.alto) < 0.06 && Math.abs(antes.alto) < 0.06 && va.ve && recto.ve && va.lv === 0 && Math.abs(va.sitio[0] - 0.14) < 0.03 && Math.abs(va.sitio[1]) < 0.03 && Math.abs(va.sitio[2]) < 0.03, JSON.stringify({ antes, recto, va }));
   const c2 = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, v = window.__car, T = g.traffic, fx = Math.cos(v.heading), fz = Math.sin(v.heading);
     const o = new v.constructor(T.world, 'm_chevrolet_aveo', v.pos.x + fx * 7, v.pos.z + fz * 7, v.heading + Math.PI / 2); T.addVehicle(o);
