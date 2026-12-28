@@ -1,0 +1,6 @@
+ok   pc: aparece con su modelo 
+ok   pc: se sube por la puerta del conductor ok
+ok   pc: anda y le giran las ruedas {"d":9.1,"vel":8.6,"giro":[0.47,0.47,0.432,0.432],"pos":[[3.55,0.49,1.19],[3.55,0.53,-1.19],[-3.08,0.51,1.19],[-3.08,0.55,-1.19]]}
+ok   pc: al chocar contra otro carro se abolla {"dent":true,"dentro":true,"d":7.8}
+ok   pc: se baja ok
+ok   pc: sin errores en la consola 
