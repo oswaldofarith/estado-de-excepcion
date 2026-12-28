@@ -1,0 +1,28 @@
+name: Cafiva Diva en el sitio publicado (prueba)
+# Abre el juego ya publicado y corre las mismas pruebas de Cafiva Diva. Solo en esta rama.
+on:
+  push:
+    branches: [cafiva-diva-sitio]
+permissions:
+  contents: write
+jobs:
+  sitio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { parte: [pc, tel] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && cd /tmp/pw && npx playwright install --with-deps chromium && ln -s /tmp/pw/node_modules "$GITHUB_WORKSPACE/node_modules"
+      - run: BASE=https://oswaldofarith.github.io/estado-de-excepcion/ node pipeline/shots-cafivadiva.mjs capturas ${{ matrix.parte }}
+      - name: Guardar capturas
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas && git init -q -b capturas-cafivadiva-sitio-${{ matrix.parte }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas del sitio publicado"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-cafivadiva-sitio-${{ matrix.parte }}
