@@ -1,0 +1,31 @@
+name: Las Cafivas completa, antes y después (prueba temporal)
+on:
+  push:
+    branches: [tahoe-prueba]
+permissions:
+  contents: read
+jobs:
+  mision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [main, tahoe-persecucion]
+        parte: [pc, tel]
+        n: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: prueba }
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", path: juego }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - working-directory: juego
+        run: |
+          npm ci && npm run build
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          cp ../prueba/pipeline/shots-cafivas.mjs pipeline/shots-cafivas.mjs
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-cafivas.mjs /tmp/capturas ${{ matrix.parte }}
