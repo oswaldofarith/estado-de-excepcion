@@ -16,7 +16,10 @@ let P=[],N=[],U=[],COL=[],I=[];const key=new Map();
 for(let k=0;k<m.idx.length;k++){const i=m.idx[k],p=[m.pos[i*3],m.pos[i*3+1],m.pos[i*3+2]+(M.corre||0)],u=m.uv[i*2],v=m.uv[i*2+1],s=[...p.map(a=>Math.round(a*1e5)),...[0,1,2].map(a=>Math.round(m.nor[i*3+a]*40)),Math.round(u*8192),Math.round(v*8192)].join();
   if(!key.has(s)){key.set(s,P.length);P.push(p);N.push([m.nor[i*3],m.nor[i*3+1],m.nor[i*3+2]]);U.push([u,v]);COL.push(samp(u,v));}I.push(key.get(s));}
 let w=[],nw=0;const suelda=()=>{const wk=new Map();w=P.map(p=>{const s=p.map(a=>Math.round(a*1e5)).join()+(p.lado||'');if(!wk.has(s))wk.set(s,wk.size);return wk.get(s);});nw=wk.size;const I2=[];for(let t=0;t<I.length;t+=3){const a=w[I[t]],d=w[I[t+1]],c=w[I[t+2]];if(a!==d&&d!==c&&a!==c)I2.push(I[t],I[t+1],I[t+2]);}I=I2;};suelda();
-if(M.quita){const I2=[];for(let t=0;t<I.length;t+=3){const v=[I[t],I[t+1],I[t+2]];if(!v.every(i=>M.quita(...P[i],...COL[i])))I2.push(...v);}console.log('  quita',(I.length-I2.length)/3,'triángulos');I=I2;}
+if(M.quita){const I2=[];for(let t=0;t<I.length;t+=3){const v=[I[t],I[t+1],I[t+2]];if(!v.every(i=>M.quita(...P[i],...COL[i])))I2.push(...v);}console.log('  quita',(I.length-I2.length)/3,'triángulos');I=I2;
+  // y los pedacitos que quedaron sueltos en el aire
+  const pa=Array.from({length:nw},(_,i)=>i),raiz=i=>{while(pa[i]!==i)i=pa[i]=pa[pa[i]];return i;};for(let t=0;t<I.length;t+=3){const a=raiz(w[I[t]]);pa[raiz(w[I[t+1]])]=a;pa[raiz(w[I[t+2]])]=raiz(a);}
+  const cu=new Map();for(let t=0;t<I.length;t+=3){const r=raiz(w[I[t]]);cu.set(r,(cu.get(r)||0)+1);}I=I.filter((_,k)=>cu.get(raiz(w[I[k-k%3]]))>400);console.log('  islas',[...cu.values()].filter(v=>v<=400).length);}
 const n0=I.length/3;
 if(M.pegado)despegar();
 // --- a qué parte pertenece cada punto: por debajo de la axila cada brazo es una pieza suelta
@@ -97,7 +100,19 @@ const franjas=F=>{const E=new Map(),k=(a,c)=>a*1e6+c;F.forEach((t,i)=>{for(let q
     if(pk<0){while(he[s])s++;pk=s;pr=F[s];}
     he[pk]=1;o.push(pr);const [a,c,x]=pr;us(a);us(c);us(x);ed.unshift([a,x],[x,c]);if(ed.length>40)ed.length=30;}
   return o;};
-const F1=franjas(baja(CERCA)),F2=franjas((M.flecos?(floja=true,otra()):0,baja(floja?1650:LEJOS)));
+// un triángulo que quedó a caballo entre dos pedazos de la textura pinta una raya de otro color: se compara con el color del modelo original en
+// ese punto y, si no se parece, el triángulo toma el de su mejor esquina
+const CEL=.02,red=new Map(),cel=(p,a=0,d=0,e=0)=>`${Math.floor(p[0]/CEL)+a},${Math.floor(p[1]/CEL)+d},${Math.floor(p[2]/CEL)+e}`;for(let i=0;i<nv;i++){const k=cel(P[i]);if(!red.has(k))red.set(k,[]);red.get(k).push(i);}
+const real=(p,n)=>{let bj=-1,bd=1e9;for(let a=-1;a<2;a++)for(let d=-1;d<2;d++)for(let e=-1;e<2;e++)for(const j of red.get(cel(p,a,d,e))||[]){const q=P[j],k=(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2+(dot(N[j],n)<.2?4e-4:0);if(k<bd){bd=k;bj=j;}}return bj<0?null:bj;};
+const dens=[];for(let t=0;t<I.length;t+=300){const a=I[t],c=I[t+1];const l=len(sub(P[a],P[c]));if(l>1e-4)dens.push(Math.hypot(U[a][0]-U[c][0],U[a][1]-U[c][1])/l);}const DEN=dens.sort((a,c)=>a-c)[dens.length>>1];
+const PT=[[1/3,1/3,1/3],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.7,.15,.15],[.15,.7,.15],[.15,.15,.7]],arregla=F=>{let n=0;const o=F.map(t=>{
+  for(const [en,col,tol] of M.parejo||[])if(t.every(v=>en(...P[v]))&&PT.some(b=>!tol(samp(...[0,1].map(k=>b[0]*U[t[0]][k]+b[1]*U[t[1]][k]+b[2]*U[t[2]][k]))))){let v=-1,d=1e9;for(let i=0;i<nv;i++)if(en(...P[i])){const e=len(sub(COL[i],col));if(e<d){d=e;v=i;}}n++;return t.map(i=>{P.push(P[i]);N.push(N[i]);U.push(U[v]);COL.push(COL[v]);w.push(w[i]);return P.length-1;});}
+  const nn=uni(cr(sub(P[t[1]],P[t[0]]),sub(P[t[2]],P[t[0]]))),R=PT.map(b=>real([0,1,2].map(k=>b[0]*P[t[0]][k]+b[1]*P[t[1]][k]+b[2]*P[t[2]][k]),nn));if(R.some(r=>r===null))return t;
+  // ¿la textura está estirada, o ninguna esquina es de donde debe?
+  const cj=R[0];let es=0;for(let k=0;k<3;k++){const a=t[k],c=t[(k+1)%3];es=Math.max(es,Math.hypot(U[a][0]-U[c][0],U[a][1]-U[c][1])/Math.max(2e-3,len(sub(P[a],P[c]))));}for(let i=0;i<7;i++)R[i]=COL[R[i]];const du=Math.min(...t.map(v=>Math.hypot(U[v][0]-U[cj][0],U[v][1]-U[cj][1])));if(es<DEN*2&&du<.12)return t;
+  const e0=PT.reduce((s,b,i)=>s+len(sub(R[i],samp(...[0,1].map(k=>b[0]*U[t[0]][k]+b[1]*U[t[1]][k]+b[2]*U[t[2]][k])))),0)/7;if(e0<(M.umbral||38))return t;
+  const [e1,v]=[...t,cj].map(v=>[R.reduce((s,r)=>s+len(sub(r,COL[v])),0)/7,v]).sort((a,c)=>a[0]-c[0])[0];if(e1>e0*.55)return t;n++;return t.map(i=>{P.push(P[i]);N.push(N[i]);U.push(U[v]);COL.push(COL[v]);w.push(w[i]);return P.length-1;});});console.log('  triángulos a caballo:',n);return o;};
+const F1=franjas(arregla(baja(CERCA))),F2=franjas(arregla((M.flecos?(floja=true,otra()):0,baja(floja?1650:LEJOS))));
 // los vértices de la versión de lejos van primero, así esa versión lee solo el comienzo
 const re=new Map(),or=[];const num=v=>{if(!re.has(v)){re.set(v,or.length);or.push(v);}return re.get(v);},idx2=F2.flat().map(num),nv2=or.length,idx=F1.flat().map(num),cnt=or.length;
 const peso14=i=>Wt.subarray(w[i]*14,w[i]*14+14);

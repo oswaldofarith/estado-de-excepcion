@@ -29,7 +29,7 @@ for (const id of ids) {
   for (let i = 0; i < w.length; i += 4) if (w[i] + w[i + 1] + w[i + 2] + w[i + 3] !== 255 || Math.max(h[i], h[i + 1], h[i + 2], h[i + 3]) > 13) mal++;
   check(`${id}: liviano y completo`, k < 300 && j.ni / 3 <= 6000 && j.ni2 / 3 <= 1700 && !mal && Math.max(...M[id].lejos.array) < j.nv, `${Math.round(k)} KB, ${j.ni / 3} triángulos de cerca y ${j.ni2 / 3} de lejos`);
 }
-check('los siete juntos pesan menos de 1,6 MB', kb < 1600, Math.round(kb) + ' KB');
+check('los dieciséis juntos pesan menos de 3,5 MB', kb < 3500, Math.round(kb) + ' KB');
 
 // ---------- las posturas, punto por punto ----------
 const esc = new THREE.Scene();
@@ -153,6 +153,9 @@ check('si se va la mujer se va también el niño', cr.n === 0 && P3.gente.length
   const L = (o) => ({ kind: 'man', fem: false, pat: 0, ...o }), si = () => 0;
   check('cada hincha con su camiseta', elige(L({ pat: 2 }), si) === 'hincha-barcelona' && elige(L({ pat: 1 }), si) === 'hincha-emelec');
   check('la guayabera, en el señor mayor; el vestido, en la señora', elige(L({ kind: 'old', pat: 4 }), () => 0.99) === 'hombre-mayor-guayabera' && elige(L({ kind: 'woman', fem: true, skirt: '#fff' }), si) === 'senora-vestido');
+  const F = (o) => L({ kind: 'woman', fem: true, ...o });
+  check('los nueve de después, donde les toca', elige(L({ oficio: 'cnel' }), si) === 'trabajador-cnel' && elige(L({ pat: 5 }), si) === 'joven-terno' && elige(L({ pat: 4 }), si) === 'calvo-guayabera' && elige(L({ hat: 'cap' }), si) === 'nengoso' && elige(F({ indig: true, longSkirt: true }), si) === 'indigena-anaco' && elige(F({ slim: true }), si) === 'mujer-atletica' && elige(F({}), () => 0.3) === 'mujer-trenzas' && elige(F({ kind: 'old' }), () => 0.3) === 'senora-cartera');
+  check('el uniforme de CNEL y la vendedora no salen en cualquiera', !elige(L({ oficio: 'jugos' }), si) && elige(L({}), si) !== 'trabajador-cnel');
   check('ni niños ni jóvenes ni quien va con ropa tradicional cambian', !elige(L({ kind: 'kid' }), si) && !elige(L({ kind: 'teen' }), si) && !elige(L({ kind: 'woman', fem: true, indig: true }), si));
 }
 console.log(fails ? `${fails} fallas` : 'todo bien');

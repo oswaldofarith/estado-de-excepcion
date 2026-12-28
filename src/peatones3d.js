@@ -5,6 +5,7 @@
 // la multitud) y lo que queda detrás de la cámara no se calcula. Cada modelo se baja recién cuando va a salir por primera vez.
 // Con los mismos siete cuerpos se arma también el resto de la gente (reparte): a los que están cerca del jugador se les pone el que mejor
 // le va a la ropa que les tocó, y el sombreador la pinta (piel, pelo, tela, mangas, estampados) sin otra textura ni otra llamada de dibujo.
+// Después llegaron nueve más (diciembre de 2026): se suman a los siete, cada uno con sus propias variantes, y se bajan cuando hacen falta.
 // La mujer y el niño de 7 años andan siempre juntos y de la mano: son un solo peatón (p.nino), nadie los puede golpear ni atropellar.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -29,6 +30,15 @@ export const PEATONES3D = {
   'hombre-mayor-guayabera': { name: 'Señor mayor de guayabera', sub: 'Por toda la ciudad, más en el centro.', kind: 'old', max: [3, 2], paso: 1.05 },
   'mujer-curvilinea': { name: 'Mujer con su hijo de la mano', sub: 'Siempre los dos juntos. Nadie los puede golpear ni atropellar.', kind: 'woman', max: [2, 1], paso: 1.1, est: { brazos: 0.16 }, par: 'nino-7-anos' },
   'nino-7-anos': { name: 'Niño de 7 años', kind: 'kid', con: 'mujer-curvilinea' },
+  'calvo-guayabera': { name: 'Calvo de guayabera', sub: 'En el centro y entre los señores, por toda la ciudad.', kind: 'man', max: [2, 1], paso: 1.2 },
+  'mujer-trenzas': { name: 'Mujer de trenzas', sub: 'Con jean y blusa corta, por toda la ciudad.', kind: 'woman', max: [2, 1], paso: 1.25, est: { brazos: 0.2 } },
+  'indigena-anaco': { name: 'Mujer indígena de anaco', sub: 'Cerca de los mercados, donde ya salía la gente de la Sierra.', kind: 'woman', max: [3, 2], paso: 1.05, est: { brazos: 0.2, paso: 0.62 } },
+  'vendedora-jugos': { name: 'Vendedora de jugos', sub: 'Atiende los puestos y carretillas de los barrios.', kind: 'woman', max: [2, 1], paso: 1.1, est: { brazos: 0.2 } },
+  'mujer-atletica': { name: 'Mujer atlética', sub: 'Con licras: junto a los gimnasios y caminando por la ciudad.', kind: 'woman', max: [2, 1], paso: 1.45, est: { brazos: 0.14 } },
+  'senora-cartera': { name: 'Señora de la cartera', sub: 'Con la mano en la correa, por toda la ciudad.', kind: 'old', max: [2, 1], paso: 1.0 },
+  'trabajador-cnel': { name: 'Trabajador de CNEL', sub: 'Junto al edificio de CNEL en La Garzota y a la Planta Sur.', kind: 'man', max: [3, 2], paso: 1.25 },
+  'joven-terno': { name: 'Joven de terno', sub: 'En el centro, donde la gente va de traje.', kind: 'man', max: [2, 1], paso: 1.35 },
+  'nengoso': { name: 'Ñengoso', sub: 'Con gorra y riñonera, sobre todo en los barrios.', kind: 'man', max: [3, 2], paso: 1.2 },
 };
 export const interruptor = (id) => 'p3d:' + id;
 const MUJER = 'mujer-curvilinea', NINO = 'nino-7-anos', SENORA = 'senora-vestido';
@@ -37,6 +47,8 @@ const LEJOS_DE_SU_IGUAL = 30; // m: dos iguales no salen más cerca que esto
 
 // ---------- los modelos ----------
 const datos = new Map(); // id → 'bajando' | 'no' | { attrs, cerca, lejos, d, tex, zona, mide, alto, A, casco }
+let chico = false; // en el teléfono, los nueve de después van con texturas más pequeñas (así todos juntos ocupan poca memoria)
+const achica = (t, w, h) => { const c = document.createElement('canvas'), i = t.image; if (!i || i.width <= w) return; c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, w, h); t.image = c; };
 const b64 = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 export function decodePeaton(j, est, id = null) {
   const n = j.nv, D = MeshoptDecoder, u8 = (a) => new Uint8Array(a.buffer);
@@ -66,6 +78,7 @@ export function cargaPeaton(id) {
     MeshoptDecoder.ready,
   ]).then(([j, tex, zona]) => {
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    if (chico && TELA[id].nuevo) { achica(tex, 768, 768); achica(zona, 256, 512); }
     zona.flipY = false; zona.colorSpace = THREE.NoColorSpace;
     datos.set(id, Object.assign(decodePeaton(j, PEATONES3D[id].est, id), { tex, zona }));
   }).catch(() => { datos.set(id, 'no'); setTimeout(() => datos.delete(id), 20000); }); // sin señal: se intenta más tarde
@@ -141,7 +154,8 @@ vec4 pTela(vec3 p, vec3 c, vec3 t, int pat, bool br) {
   else if (pat == 13) c = mix(c, t, pBanda(p.y, 1.17, 1.27) * (br ? 0.0 : 1.0));
   return vec4(c, a);
 }
-vec3 pVestir(vec3 o, vec3 z) {
+// z: piel, arriba, abajo · z2 (solo en los nueve de después): pelo, detalle, zapatos
+vec3 pVestir(vec3 o, vec3 z, vec3 z2) {
   float l = dot(o, pW), az = abs(vRest.z); vec3 p = vRest; int pat = int(vB.w + 0.5); bool br = az > pLuz2.w;
   float lp = l / dot(pPiel, pW); lp = lp / (1.0 + 0.45 * max(lp - 1.0, 0.0)); // cuánta luz tiene la piel aquí
   vec3 sk = vA.x < 0.0 ? pPiel : pCol(vA.x), piel = vA.x < 0.0 ? o : sk * (o / pPiel) / (1.0 + 0.45 * max(l / dot(pPiel, pW) - 1.0, 0.0));
@@ -173,8 +187,15 @@ vec3 pVestir(vec3 o, vec3 z) {
   if (vC.w > 0.5 && az < 0.26) piel = mix(piel, cB * lp, pBanda(p.y, vC.w > 1.5 ? 0.34 : 0.15, 0.86)); // un pantalón más largo que el del modelo
 #endif
   if (vC.y > 0.5 && vC.y < 2.5 && br) piel = mix(piel, (vA.y < 0.0 ? piel : pTela(p, cA, cT, pat, true).rgb) * lp, pBanda(p.y, vC.y > 1.5 ? 1.08 : 0.965, 1.5)); // mangas largas, sobre el brazo
+#ifdef P_NUEVO
+  // cada cosa tiene su zona, y lo que no está en ninguna (logos, bordados, joyas, ojos) se queda como en el modelo
+  vec3 pelo = vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z), deta = vB.x < 0.0 ? o : pTope(pCol(vB.x) * pLuzDe(l, pLuz.w), 0.7), zapa = vB.y < 0.0 ? o : pTope(pCol(vB.y) * pLuzDe(l, pLuz2.x), 0.7);
+  z2 /= max(z2.r + z2.g + z2.b, max(1.0 - z.r - z.g - z.b, 1e-3));
+  vec3 resto = pelo * z2.r + deta * z2.g + zapa * z2.b + o * max(1.0 - z2.r - z2.g - z2.b, 0.0);
+#else
   // lo que no es piel ni ropa: arriba el pelo, abajo los zapatos, en medio la correa, la cartera o los filos
   vec3 resto = p.y > pLuz2.z ? (vA.w < 0.0 ? o : pCol(vA.w) * pLuzDe(l, pLuz.z)) : p.y < 0.38 ? (vB.y < 0.0 ? o : pTope(pCol(vB.y) * pLuzDe(l, pLuz2.x), 0.6)) : vB.x < -1.5 ? pTope(lisa * pLuzDe(l, pLuz.w), 0.8) : vB.x < 0.0 ? o : pCol(vB.x) * pLuzDe(l, pLuz.w); // -2: del diseño de la blusa
+#endif
   float q = max(z.r + z.g + z.b, 1.0); z /= q;
   return max(piel * z.r + arriba * z.g + abajo * z.b + resto * (1.0 - z.r - z.g - z.b), 0.0);
 }
@@ -191,11 +212,11 @@ function material(m, tex, id) {
     sh.vertexShader = CABEZA + 'uniform vec4 pCasco; varying vec3 vRest; flat varying vec4 vA; flat varying vec4 vB; flat varying vec4 vC;\n' + sh.vertexShader
       .replace('#include <beginnormal_vertex>', 'pHuesos(); vec4 pF = pRopa(3); vA = pRopa(0); vB = pRopa(1); vC = pRopa(2); vRest = position; vec3 objectNormal = normalize(vec3(dot(pX.xyz, normal), dot(pY.xyz, normal), dot(pZ.xyz, normal)));')
       .replace('#include <begin_vertex>', MUEVE.replace('vec3 transformed', CASCO + 'vec3 transformed'));
-    sh.fragmentShader = (T.vestido ? '#define P_VESTIDO\n' : '') + (T.roja ? '#define P_ROJA\n' : '') + TINTA + sh.fragmentShader
-      .replace('#include <map_fragment>', 'diffuseColor.rgb = pVestir(texture2D(map, vMapUv).rgb, texture2D(pZona, vMapUv).rgb); vec3 pBrillo = diffuseColor.rgb;')
+    sh.fragmentShader = (T.vestido ? '#define P_VESTIDO\n' : '') + (T.roja ? '#define P_ROJA\n' : '') + (T.nuevo ? '#define P_NUEVO\n' : '') + TINTA + sh.fragmentShader
+      .replace('#include <map_fragment>', 'diffuseColor.rgb = pVestir(texture2D(map, vMapUv).rgb, ' + (T.nuevo ? 'texture2D(pZona, vec2(vMapUv.x, clamp(vMapUv.y, 0.002, 0.998) * 0.5)).rgb, texture2D(pZona, vec2(vMapUv.x, clamp(vMapUv.y, 0.002, 0.998) * 0.5 + 0.5)).rgb' : 'texture2D(pZona, vMapUv).rgb, vec3(0.0)') + '); vec3 pBrillo = diffuseColor.rgb;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= pBrillo;');
   };
-  mat.customProgramCacheKey = () => 'peaton3d-2' + (T.vestido ? 'v' : ''); // seis comparten programa; el del vestido tiene el suyo
+  mat.customProgramCacheKey = () => 'peaton3d-3' + (T.vestido ? 'v' : T.nuevo ? 'n' : ''); // seis comparten programa, los nueve de después otro; el del vestido tiene el suyo
   return mat;
 }
 function materialSombra(tex) {
@@ -209,11 +230,12 @@ function materialSombra(tex) {
 const _tela = new Float32Array(16), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
 const _v = new THREE.Matrix4(), _i = new THREE.Matrix4(), _p = new THREE.Vector3();
 const CUERPOS = ['hincha-barcelona', 'mujer-curvilinea', 'hombre-afroecuatoriano', 'senora-vestido', 'hincha-emelec', 'hombre-mayor-guayabera', 'nino-7-anos'];
+const TODOS = [...CUERPOS, ...Object.keys(PEATONES3D).filter((id) => TELA[id].nuevo)]; // en la computadora se bajan todos; en el teléfono, estos últimos solo si hacen falta
 const ocupada = (h) => h.lp[6] > 0.01 || !!(h.fx && h.fx.w > 1e-3); // en el suelo o peleando: no se la toca
 const repite = (cr, h) => { const p = h.lp; cr.pose(h, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7]); }; // la misma pose, ya con su nuevo cuerpo
 export class Peatones3D {
   constructor(scene, { cap = 24, sombras = false, lowSpec = false } = {}) {
-    this.scene = scene; this.cap = cap; this.sombras = sombras; this.low = lowSpec ? 1 : 0;
+    this.scene = scene; this.cap = cap; this.sombras = sombras; this.low = lowSpec ? 1 : 0; chico = lowSpec;
     this.cerca = lowSpec ? 11 : 17; // m (a tamaño real): hasta aquí, la versión detallada
     this.maxCerca = lowSpec ? 5 : 14; // y cuántos, como mucho
     this.data = new Float32Array(ANCHO * cap * 4);
@@ -257,6 +279,7 @@ export class Peatones3D {
     if (!m || h.m3 || !this.libres.length) return false;
     if (!variante) { lookDe(h.look, id, m); h.id3 = id; }
     const yo = this, c = { h, id, m, E: cuerpoVacio(), fila: this.libres.pop(), listo: false, nino: null, de: null, lado: 1, sube: 0, variante, visto: false };
+    const talla = (variante && TELA[id].talla) || 1, lleva = TELA[id].lleva;
     this.grupo(id, m); this.gente.push(c); this.pinta(c);
     h.m3 = {
       cuerpo: c,
@@ -265,7 +288,7 @@ export class Peatones3D {
           const y0 = y - alza, g = yo.suelo(x, z, y0) - y0, d = g > -0.06 && g < 0.32 ? g : 0;
           c.sube += c.listo ? (d - c.sube) * 0.3 : d; y += c.sube;
         }
-        posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza, gx || 0, gz || 0); c.listo = true;
+        posar(c.E, m.d, Q, hx, hy, hz, pelea, q0, x, y, z, s * talla, alza, gx || 0, gz || 0); c.listo = true;
       },
       tobillo: (M, f, i, hx, hz) => tobillo(m.d, M, f, hx, hz),
       mano: (out) => palma(c.E, m.d, 1, out),
@@ -274,7 +297,7 @@ export class Peatones3D {
       // la pieza que lleva encima (crowd.js), en el lugar que le toca a este cuerpo
       pieza(nombre, hueso, out, o) {
         const A = m.A && m.A[nombre];
-        if (!A || !c.visto || !c.variante || (nombre === 'bolso' && id === SENORA)) return false;
+        if (!A || !c.visto || !c.variante || (nombre === 'bolso' && id === SENORA) || (lleva && !lleva.includes(nombre))) return false;
         const D = yo.data, r = (c.fila * ANCHO + hueso * 3) * 4;
         for (let k = 0; k < 4; k++) for (let f = 0; f < 3; f++) out[o + k * 4 + f] = D[r + f * 4] * A[k] + D[r + f * 4 + 1] * A[4 + k] + D[r + f * 4 + 2] * A[8 + k] + (k === 3 ? D[r + f * 4 + 3] : 0);
         out[o + 3] = out[o + 7] = out[o + 11] = 0; out[o + 15] = 1;
@@ -363,7 +386,7 @@ export class Peatones3D {
   reparte(multitudes, px, pz, cam = null) {
     const k = gente.k / LOW, R = this.alcance * Math.min(1.5, k), lista = [], puestos = [];
     // los modelos se van bajando de uno en uno
-    if (typeof document !== 'undefined') for (const id of CUERPOS) if (!adminPrefs.isOff(interruptor(id === NINO ? MUJER : id)) && !cargaPeaton(id)) break;
+    if (typeof document !== 'undefined') for (const id of this.low ? CUERPOS : TODOS) if (!adminPrefs.isOff(interruptor(id === NINO ? MUJER : id)) && !cargaPeaton(id)) break;
     if (cam) { cam.updateMatrixWorld(); _v.multiplyMatrices(cam.projectionMatrix, _i.copy(cam.matrixWorld).invert()); }
     const seVe = (x, y, z) => { if (!cam) return true; _p.set(x, y + 0.9 * k, z).applyMatrix4(_v); return _p.z < 1 && Math.abs(_p.x) < 1.15 && Math.abs(_p.y) < 1.4; };
     for (const cr of multitudes) for (let i = 0; i < cr.n; i++) {
@@ -484,12 +507,24 @@ function lookDe(L, id, m) {
 }
 // qué modelo le va a esta persona, según cómo la vistió la zona donde salió (ropa.js)
 export function elige(L, rnd = Math.random) {
-  if (L.indig || L.kind === 'kid' || L.kind === 'teen') return null;
+  if (L.kind === 'kid' || L.oficio === 'jugos') return null;
+  const largo = !(L.hem > 0.2 && L.hem < 1.2), gorra = L.hat === 'cap', equipo = L.pat === PAT.BARCELONA || L.pat === PAT.EMELEC || L.pat === PAT.ECUADOR;
+  if (L.kind === 'teen') return !L.fem && gorra && largo && !equipo && rnd() < 0.25 ? 'nengoso' : null;
+  if (L.indig) return L.fem && L.longSkirt && rnd() < 0.5 ? 'indigena-anaco' : null;
   if (L.kind === 'man') {
+    if (L.oficio === 'cnel') return rnd() < 0.5 ? 'trabajador-cnel' : null;
     if (L.pat === PAT.BARCELONA) return 'hincha-barcelona';
     if (L.pat === PAT.EMELEC) return 'hincha-emelec';
-    return L.pat !== PAT.TRAJE && L.pat !== PAT.ECUADOR && L.pat !== PAT.GUAYABERA && rnd() < 0.3 ? 'hombre-afroecuatoriano' : null;
+    if (L.pat === PAT.TRAJE) return rnd() < 0.5 ? 'joven-terno' : null;
+    if (L.pat === PAT.GUAYABERA || (L.hairStyle === 'none' && !L.hat)) return rnd() < 0.4 ? 'calvo-guayabera' : null;
+    if (gorra && largo && !equipo && rnd() < 0.35) return 'nengoso';
+    return L.pat !== PAT.ECUADOR && rnd() < 0.3 ? 'hombre-afroecuatoriano' : null;
   }
-  if (!L.fem) return L.pat === PAT.GUAYABERA || rnd() < 0.3 ? 'hombre-mayor-guayabera' : null;
-  return L.pat !== PAT.BARCELONA && L.pat !== PAT.EMELEC && rnd() < (L.skirt ? 0.7 : 0.2) ? 'senora-vestido' : null;
+  if (!L.fem) return L.pat === PAT.GUAYABERA || rnd() < 0.3 ? (L.pat === PAT.GUAYABERA && L.hairStyle === 'none' && !L.hat && rnd() < 0.5 ? 'calvo-guayabera' : 'hombre-mayor-guayabera') : null;
+  if (equipo) return null;
+  if (L.skirt) return rnd() < 0.7 ? 'senora-vestido' : null;
+  const r = rnd();
+  if (L.kind === 'old') return r < 0.5 ? 'senora-cartera' : r < 0.6 ? 'senora-vestido' : null;
+  if (L.slim) return r < 0.4 ? 'mujer-atletica' : null;
+  return r < 0.15 ? 'senora-vestido' : r < 0.4 && largo ? 'mujer-trenzas' : r < 0.5 ? 'senora-cartera' : null;
 }
