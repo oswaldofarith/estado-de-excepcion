@@ -35,7 +35,7 @@ const inPage = () => {
     return [hunde, brazo, Math.max(0, flota)];
   };
   const mide3d = (m) => {
-    m.updateWorldMatrix(true, true); if (m.skeleton) m.skeleton.update();
+    let q = m; while (q.parent && q.parent !== g.scene) q = q.parent; q.updateMatrixWorld(true); if (m.skeleton) m.skeleton.update();
     const v = m.position.clone(), n = m.geometry.attributes.position.count; let hunde = 0, flota = 9;
     for (let i = 0; i < n; i += n > 9000 ? 2 : 1) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); const d = v.y - piso(v.x, v.z); hunde = Math.max(hunde, -d); flota = Math.min(flota, d); }
     return [hunde, 0, Math.max(0, flota)];
@@ -56,11 +56,13 @@ const inPage = () => {
     return o;
   };
   // ---- una foto mirando a (x, z) desde el rumbo a, a esa distancia y altura
-  window.__foto = (x, z, a, dist, alto, mira, fov, w, h) => {
+  window.__foto = (x, z, a, dist, alto, mira, fov, w, h, solos = false) => {
     const cam = g.camera.clone(), R = g.renderer, c = R.domElement, y = piso(x, z);
     cam.clearViewOffset(); cam.near = 0.1; cam.aspect = c.width / c.height; cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / cam.aspect)) * 180) / Math.PI; cam.updateProjectionMatrix();
     cam.position.set(x + Math.cos(a) * dist, y + alto, z + Math.sin(a) * dist); cam.up.set(0, 1, 0); cam.lookAt(x, y + mira, z); cam.updateMatrixWorld(true);
+    const quita = solos ? g.scene.children.filter((q) => q.visible && q.isInstancedMesh && (q === cr.body || q.material === cr.accMat)) : []; quita.forEach((q) => { q.visible = false; }); // solo los modelos 3D
     R.render(g.scene, cam);
+    quita.forEach((q) => { q.visible = true; });
     const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W2 = (H * w) / h; q.width = w; q.height = h;
     q.getContext('2d').drawImage(c, (c.width - W2) / 2, (c.height - H) / 2, W2, H, 0, 0, w, h);
     return q.toDataURL('image/jpeg', 0.92);
@@ -102,18 +104,20 @@ const inPage = () => {
   };
   // un bordillo cerca, con vereda y calle libres; siempre el mismo
   window.__bordillo = () => {
-    const P = g.player.pos; let mejor = null;
-    for (let r = 4; r < 40 && !mejor; r += 1) for (let k = 0; k < 48; k++) {
-      const x = P.x + Math.cos((k * Math.PI) / 24) * r, z = P.z + Math.sin((k * Math.PI) / 24) * r;
-      for (let q = 0; q < 8; q++) {
-        const a = (q * Math.PI) / 4, ux = Math.cos(a), uz = Math.sin(a); let ok = true; // u: de la calle a la vereda
+    const P = g.player.pos, por = { vereda: 0, calle: 0, libre: 0 }; let mejor = null;
+    for (let r = 4; r < 70 && !mejor; r += 1) for (let k = 0; k < 72 && !mejor; k++) {
+      const x = P.x + Math.cos((k * Math.PI) / 36) * r, z = P.z + Math.sin((k * Math.PI) / 36) * r;
+      for (let q = 0; q < 8 && !mejor; q++) {
+        const a = (q * Math.PI) / 4, ux = Math.cos(a), uz = Math.sin(a); // u: de la calle a la vereda
         const h = (s, t) => piso(x + ux * s - uz * t, z + uz * s + ux * t) - S.heightAt(x + ux * s - uz * t, z + uz * s + ux * t);
-        for (let t = -4; t <= 4 && ok; t += 0.5) ok = h(0.3, t) > 0.155 && h(1.3, t) > 0.155 && h(1.3, t) < 0.2 && h(-0.3, t) < 0.135 && h(-1.5, t) < 0.135 && h(-1.5, t) > 0.05;
-        if (ok) for (let t = -4; t <= 4 && ok; t += 0.7) for (const s of [0, 0.9]) { const px = x + ux * s - uz * t, pz = z + uz * s + ux * t; if (g.world.blocked && g.world.blocked(px, pz, 0.3)) ok = false; }
-        if (ok) { mejor = { x, z, a }; break; }
+        let ok = true, c = 'vereda';
+        for (let t = -4; t <= 4.5 && ok; t += 0.5) for (const s of [0.3, 0.8, 1.3]) if (!(h(s, t) > 0.15 && h(s, t) < 0.2)) { ok = false; break; }
+        if (ok) { c = 'calle'; for (let t = -4; t <= 4.5 && ok; t += 0.5) for (const s of [-0.35, -1.5]) if (!(h(s, t) < 0.135)) { ok = false; break; } }
+        if (ok) { c = 'libre'; for (const t of [-3.6, -2.5, -1.4, 0, 1.2, 2.6, 4.2]) if (g.world.blocked && g.world.blocked(x + ux * 0.8 - uz * t, z + uz * 0.8 + ux * t, 0.25)) ok = false; }
+        if (ok) mejor = { x, z, a }; else por[c]++;
       }
-      if (mejor) break;
     }
+    window.__por = JSON.stringify([por, [P.x, P.z], piso(P.x, P.z) - S.heightAt(P.x, P.z)]);
     return mejor;
   };
   window.__reparte = (B) => {
@@ -151,7 +155,7 @@ for (const size of ['pc', 'tel']) {
     await page.evaluate(() => window.__rapido(true));
     await page.waitForTimeout(6000);
     const B = await page.evaluate(() => window.__bordillo());
-    if (check(T, 'hay un bordillo despejado cerca', !!B, JSON.stringify(B))) {
+    if (check(T, 'hay un bordillo despejado cerca', !!B, JSON.stringify(B) + (await page.evaluate(() => window.__por)))) {
       await page.evaluate((B) => { const P = window.__gye.player; P.pos.x = B.x - Math.cos(B.a) * 6; P.pos.z = B.z - Math.sin(B.a) * 6; P.heading = B.a; }, B);
       await page.waitForTimeout(1500);
       check(T, 'seis personas en sus puestos', await page.evaluate((B) => window.__reparte(B), B) === 6);
@@ -214,7 +218,8 @@ for (const size of ['pc', 'tel']) {
     for (const [k, a] of [0.5, 2.1, 3.7, 5.2].entries()) await foto(page, 'noqueados-' + (k + 1), ...L.c, a, 7.5, 3.4, 0.3, 46, 1200, 750);
     // de mañana, para verlos bien
     await page.evaluate(() => { const d = window.__gye.daynight; d.hour = 9; d.apply(); }); await page.waitForTimeout(900);
-    for (const [n, p] of [['pelado', L.a], ['amigo', L.b]]) for (const a of [0.4, 3.5]) await foto(page, `${n}-dia-${a < 1 ? 1 : 2}`, ...p, a, 4.6, 1.8, 0.15, 44, 1100, 700);
+    for (const [n, p] of [['pelado', L.a], ['amigo', L.b]]) for (const a of [0.4, 3.5]) await foto(page, `${n}-dia-${a < 1 ? 1 : 2}`, ...p, a, 4.6, 1.8, 0.15, 44, 1100, 700, true);
+    await foto(page, 'noqueados-dia', ...L.c, 0.4, 7, 2.6, 0.2, 44, 1200, 750, true);
     check(T, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
     await ctx.close();
   }
