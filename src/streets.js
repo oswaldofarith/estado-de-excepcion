@@ -381,7 +381,8 @@ export function addStreetDetail(roads, ctx) {
           } else {
             // en la acera, pegado al bordillo: el carril llega casi hasta el borde y los carros se lo llevaban por delante
             const off = hw + CONTENEDOR, bx = x + nx * s * off, bz = z + nz * s * off, fx = bx + nx * s * 0.6, fz = bz + nz * s * 0.6;
-            if (free(bx, bz) && free(fx, fz) && !onRoad(bx, bz, ri, 0.8) && !enRioja(bx, bz)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + Y_WALK, bz, Math.atan2(-uz, ux), hash2(bx, bz));
+            const pisa = [[-0.8, -0.56], [0.8, -0.56], [-0.8, 0.56], [0.8, 0.56]].some(([l, a]) => onRoad(bx + ux * l + nx * a, bz + uz * l + nz * a, -1, 0)); // ni una esquina en la calzada: ni en otra calle ni en una curva de esta
+            if (free(bx, bz) && free(fx, fz) && !pisa && !onRoad(bx, bz, ri, 0.8) && !enRioja(bx, bz)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + Y_WALK, bz, Math.atan2(-uz, ux), hash2(bx, bz));
           }
         }
       }
