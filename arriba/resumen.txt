@@ -1,0 +1,13 @@
+ok   arriba-propio: queda manejando 2.87 s, ok
+ok   arriba-propio: por la puerta del conductor -1
+ok   arriba-propio: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   arriba-taxi: queda manejando 2.73 s, ok
+ok   arriba-taxi: por la puerta del conductor -1
+ok   arriba-taxi: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   arriba-bus: queda manejando 3.30 s, ok
+ok   arriba-bus: por la puerta del conductor -1
+ok   arriba-bus: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   arriba-moto: queda manejando 1.60 s, ok
+ok   arriba-moto: por la puerta del conductor -1
+ok   arriba-moto: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   sin errores en la consola 

@@ -1,0 +1,8 @@
+ok   pc-arriba: sube con el botón y queda manejando 
+ok   pc-arriba: sin errores en la consola 
+ok   pc-baja: sube con el botón y queda manejando 
+ok   pc-baja: sin errores en la consola 
+ok   tel-arriba: sube con el botón y queda manejando 
+ok   tel-arriba: sin errores en la consola 
+ok   tel-baja: sube con el botón y queda manejando 
+ok   tel-baja: sin errores en la consola 
