@@ -488,6 +488,7 @@ export class Peatones3D {
     h0.id3 = null; const par = this.pareja(T.crowd, p.pos.x, p.pos.z, s, p.side, T.peds); h0.id3 = id0;
     if (!par) return null;
     T.crowd.remove(h0);
+    if (T.poses) T.poses.corta(p); // si estaba en un gesto, lo suelta: ahora lleva a su hijo de la mano
     p.h = par.h; p.nino = par.nino; p.speed = 1.05 + Math.random() * 0.12; p.scare = 0;
     this.carril(p, true); this.ponNino(p, T.crowd, T.world);
     return p;
