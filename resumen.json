@@ -1,0 +1,158 @@
+[
+ {
+  "size": "computadora",
+  "name": "el personaje es el modelo nuevo (malla con esqueleto)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "camina con W (anda, no trota)",
+  "ok": true,
+  "extra": "v=3.48 mezcla=0.91/0.12"
+ },
+ {
+  "size": "computadora",
+  "name": "Shift: corre",
+  "ok": true,
+  "extra": "v=8.01 mezcla=1.00/0.91"
+ },
+ {
+  "size": "computadora",
+  "name": "salta corriendo: sale un salto de carrera (no el de parado)",
+  "ok": true,
+  "extra": "{\"r\":\"jump\",\"act\":\"jump\",\"jr\":true,\"v\":8.4942511396803}"
+ },
+ {
+  "size": "computadora",
+  "name": "salta corriendo: sigue corriendo al caer",
+  "ok": true,
+  "extra": "v=8.50 act=null"
+ },
+ {
+  "size": "computadora",
+  "name": "Shift otra vez: vuelve al paso normal",
+  "ok": true,
+  "extra": "v=3.63"
+ },
+ {
+  "size": "computadora",
+  "name": "al soltar se detiene",
+  "ok": true,
+  "extra": "v=0.03 mezcla=0.07"
+ },
+ {
+  "size": "computadora",
+  "name": "salta",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "vuelve a quedar parado después del salto",
+  "ok": true,
+  "extra": "null"
+ },
+ {
+  "size": "computadora",
+  "name": "parado en la vereda: el cuerpo está a la altura de la vereda, no del terreno",
+  "ok": true,
+  "extra": "vereda +0.17 m, cuerpo +0.17 m"
+ },
+ {
+  "size": "computadora",
+  "name": "en el borde del bordillo: un pie arriba y otro abajo",
+  "ok": false,
+  "extra": "pies a 0.36 y 0.34 m"
+ },
+ {
+  "size": "computadora",
+  "name": "encontró una vereda para probar la pisada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "en la escalinata (Escalinata Diego Noboa y Arteta): pisa los escalones, no la cuesta del cerro",
+  "ok": true,
+  "extra": "escalón +0.08 m sobre el cerro, pies a 27.29 y 27.27 m"
+ },
+ {
+  "size": "computadora",
+  "name": "vista baja: la gente baja a su tamaño real",
+  "ok": true,
+  "extra": "k=0.64"
+ },
+ {
+  "size": "computadora",
+  "name": "vendedor (puesto) junto al protagonista",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "computadora",
+  "name": "cuadros por segundo (informativo, sin GPU)",
+  "ok": true,
+  "extra": "1.3"
+ },
+ {
+  "size": "computadora",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "el personaje es el modelo nuevo (malla con esqueleto)",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "quieto",
+  "ok": true,
+  "extra": "v=0.00"
+ },
+ {
+  "size": "telefono",
+  "name": "con un carro al lado el botón grande dice «Subir»",
+  "ok": true,
+  "extra": "«Subir»"
+ },
+ {
+  "size": "telefono",
+  "name": "se sienta y queda manejando el carro",
+  "ok": false,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "se baja y se para",
+  "ok": true,
+  "extra": "animación: null"
+ },
+ {
+  "size": "telefono",
+  "name": "vista baja: la gente baja a su tamaño real",
+  "ok": true,
+  "extra": "k=0.65"
+ },
+ {
+  "size": "telefono",
+  "name": "vendedor (frutas) junto al protagonista",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "telefono",
+  "name": "cuadros por segundo (informativo, sin GPU)",
+  "ok": true,
+  "extra": "3.3"
+ },
+ {
+  "size": "telefono",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
