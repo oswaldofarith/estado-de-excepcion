@@ -8,6 +8,7 @@ export const TRIPO = {
   m_haval_h6: ['car:m_haval_h6'],
   m_great_wall_ora_5: ['car:m_great_wall_ora_5'],
   m_hyundai_sonata: ['car:m_hyundai_sonata'],
+  m_segura_ep: ['veh:muni_dmax'],
   metrovia: ['veh:metro'],
   bus_urbano: ['veh:metro2_T4', 'veh:bus_urbano'],
   recolector: ['veh:basura'],
