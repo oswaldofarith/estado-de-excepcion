@@ -100,7 +100,7 @@ for (const size of ['pc', 'tel']) {
   // lo mismo con el sol de la mañana dándole de frente, en la vereda y con la postura de la hoja
   await page.evaluate(() => {
     const g = window.__gye, d = g.daynight, C = g.missions.caf, o = window.__ella(); window.__h = d.hour; d.hour = 9; d.apply(); window.__sola(true);
-    C.posaSweet = (o) => { const x = o.x + 2.1, S = o.m.userData.S; S.t = 0; o.heading = 0; o.m.rotation.y = 0; o.m.position.set(x, Math.max(C.y(x, o.z), g.suelo.groundY(x, o.z)), o.z); o.m.userData.posa(0, { act: null }); };
+    C.posaSweet = (o, dt) => { const x = o.x + 2.1; o.heading = 0; o.m.rotation.y = 0; o.m.position.set(x, Math.max(C.y(x, o.z), g.suelo.groundY(x, o.z)), o.z); o.m.userData.posa(dt, { act: null, mira: { x: x + 20, z: o.z } }); };
   });
   await page.waitForTimeout(2500);
   await retrato('dia-frente', 0, 4.6, 1.1, 0.92, 25, 720, 960);
