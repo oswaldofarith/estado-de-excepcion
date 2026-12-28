@@ -16,6 +16,7 @@ const THREE = await import('three');
 const { Vehicle, CAR_TYPES, handling } = await import('../src/actors.js');
 const { MODELS, releaseCarMesh } = await import('../src/carmodels.js');
 const { Damage } = await import('../src/damage.js');
+await import('../src/busurbano.js');
 const { headMat } = await import('../src/fx.js');
 const { Carjack } = await import('../src/carjack.js');
 
@@ -84,14 +85,14 @@ if (slow.sl) fail('el sedán derrapa a 25 km/h');
 if (!fast.sl || fast.m < 2) fail('el sedán no derrapa a 108 km/h con el volante a fondo');
 if (!hand.sl || hand.m < 3) fail('el freno de mano no hace derrapar');
 
-for (const t of [sedan, pickup, ev, 'bus', 'taxi']) {
+for (const t of [sedan, pickup, ev, 'bus_urbano', 'taxi']) {
   const h = handling(CAR_TYPES[t]);
   for (const k of Object.keys(h)) if (!Number.isFinite(h[k]) || h[k] <= 0) fail(`${t}: manejo ${k} = ${h[k]}`);
 }
-const ys = yawTime(sedan), yp = yawTime(pickup), yb = yawTime('bus');
+const ys = yawTime(sedan), yp = yawTime(pickup), yb = yawTime('bus_urbano');
 console.log(`respuesta del giro (s): sedán ${ys.toFixed(2)} · camioneta ${yp.toFixed(2)} · bus ${yb.toFixed(2)}`);
 if (!(yb > ys && yp >= ys)) fail('los pesados deberían tardar más en girar');
-const bs = brakeDist(sedan), bp = brakeDist(pickup), bb = brakeDist('bus');
+const bs = brakeDist(sedan), bp = brakeDist(pickup), bb = brakeDist('bus_urbano');
 console.log(`frenado de 90 km/h a 0 (m): sedán ${bs.toFixed(1)} · camioneta ${bp.toFixed(1)} · bus ${bb.toFixed(1)}`);
 if (!(bb > bs && bp > bs)) fail('los pesados deberían frenar en más metros');
 if (bs < 12 || bs > 40) fail('frenado del sedán fuera de lo razonable');

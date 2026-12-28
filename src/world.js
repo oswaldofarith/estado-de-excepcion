@@ -610,7 +610,11 @@ export class World {
     return r;
   }
 
+  // los paquetes livianos (campo, agua) van varios en un mismo archivo: packIn dice en cuál (pipeline/pack-claude.mjs)
+  packFile(g) { const m = this.manifest.packIn; return (m && m[g]) || g; }
+
   pack(g) {
+    g = this.packFile(g);
     if (!this.packs) this.packs = new Map();
     let p = this.packs.get(g);
     if (!p) {
@@ -629,7 +633,7 @@ export class World {
     for (const k of this.regions.keys()) if (!live.has(k)) this.regions.delete(k);
     const P = this.manifest.regionPack;
     if (P && this.packs) {
-      const g = new Set([...live].map((k) => k.split('_').map((v) => Math.floor(+v / P)).join('_')));
+      const g = new Set([...live].map((k) => this.packFile(k.split('_').map((v) => Math.floor(+v / P)).join('_'))));
       for (const k of this.packs.keys()) if (!g.has(k)) this.packs.delete(k);
     }
   }

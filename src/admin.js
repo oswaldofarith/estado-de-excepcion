@@ -61,10 +61,11 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 // tipo, nombre (null: el de su modelo) y, si hace falta, dónde se lo ve
 const OTHER_CARS = [
   ['propio', null], ['mis_tahoe', null],
+  ['cnel_poer', 'Camioneta de CNEL EP (Great Wall Poer)', 'La de las unidades operativas: junto al edificio de CNEL en La Garzota y, a veces, en la calle'],
   ['metro', 'Bus articulado de la Metrovía', 'El que recorre las troncales, con su fuelle'], ['metro2_T4', 'Bus de la Troncal 4 (Metrovía)', 'Recorre la Troncal 4'],
-  ['bus_urbano', 'Bus urbano de calle', 'Circula por las avenidas con el resto del tráfico'], ['mototaxi', 'Mototaxi', 'Circula por los barrios populares'],
+  ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula por los barrios populares'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
-  ['bus_p0', 'Bus urbano (modelo anterior)', 'Los que están parqueados'], ['metro_p0', 'Bus articulado (modelo anterior)', 'Los que están parqueados en la Terminal 25 de Julio'], ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
+  ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
   ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
@@ -158,8 +159,8 @@ export class Admin {
       // el del personaje se edita como los de la calle (nombre y color), aunque no se pueda apagar
       items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.fijo ? t.model : null,
         ...(t.own ? { own: true, name0: t.model.name } : {}),
-        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.livery === 'muni' ? 'La que patrulla la ciudad con militares en el balde' : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : donde || (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
-        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.livery === 'muni' ? 'Siempre activa: patrulla la ciudad y las EAS' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : donde ? 'Siempre activo' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.livery === 'muni' ? 'La que patrulla la ciudad con militares en el balde' : donde ? donde : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.livery === 'muni' ? 'Siempre activa: patrulla la ciudad y las EAS' : donde ? 'Siempre activo' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
     // los de la calle, solo si ya tienen su modelo
     for (const it of items) if (DE_TRIPO.has(it.id) && (it.lock || DETAILED.includes(it.m.id))) { it.tripo = true; if (!it.own) it.group = GRUPO_TRIPO; }
@@ -734,7 +735,7 @@ export class Admin {
     }
     if (m && t.livery) return this.simpleCar(m, t.paint, false, t.livery);
     // los demás: su dibujo de parqueo (entero y recto) si lo tiene, o el de la calle
-    if (t.parkGeo) {
+    if (t.parkGeo && !t.completo) {
       const [g, mat] = t.parkGeo();
       return new THREE.Mesh(g, mat);
     }

@@ -159,7 +159,7 @@ for (const size of ['pc', 'tel']) {
   const props = await page.evaluate((tel) => {
     const P = window.__gye.landmarks.pos, pick = (...k) => { for (const x of k) if (P[x]) return P[x]; return null; };
     const L = window.__gye.landmarks, cg = (L.info || []).filter((e) => e.key && e.key.startsWith('cg-')).map((e) => [e.x, e.z]);
-    const all = [['puerto', 'rig_', cg[0] || pick('contecon', 'fertisa')], ['puerto2', 'rig_', cg[cg.length - 1] || null], ['terminal25', 'metro_p', pick('terminal25')],
+    const all = [['puerto', 'rig_', cg[0] || pick('contecon', 'fertisa')], ['puerto2', 'rig_', cg[cg.length - 1] || null], ['terminal25', 'metro', pick('terminal25')],
       ['circo', 'circo_', pick('circo')], ['chocones', 'chocon', pick('circo')], ['cangrejales', 'moto', pick('cangrejales')],
       ['holcim', 'mixer', pick('holcim')], ['cantera', 'volqueta', pick('huayco', 'sanantonio', 'canteraholcim')]];
     return all.filter((e) => e[2] && (!tel || ['puerto', 'terminal25', 'cangrejales'].includes(e[0])));
