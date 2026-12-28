@@ -33,6 +33,7 @@ jobs:
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
           cd /tmp/main
           while read f; do
+            [ -f pipeline/$f ] || { echo "FALLA LA PRUEBA NUEVA $f"; touch /tmp/rota; continue; }
             timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
