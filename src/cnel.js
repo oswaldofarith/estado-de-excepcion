@@ -357,7 +357,7 @@ export class CnelGarzota {
       for (let v = -B + 2.5; v < B - 2; v += 3.4) {
         if (curb(u0, v) < 0.4) continue;
         box((u0 + u1) / 2, v + 1.5, 0.04, 5, 0.02, 0.12, COL.linea, -0.7);
-        pickupAt((u0 + u1) / 2 + 0.1, v, 0.7);
+        pickupAt((u0 + u1) / 2 + 0.45, v, 0.7); // pegadas a la jardinera: la llanta de atrás no queda metida en la vereda
       }
       this.aframe(b, g, -A - 1.4, B + 3, [0, 1]);
     }

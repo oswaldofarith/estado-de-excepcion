@@ -255,6 +255,10 @@ for (const [size, hora] of [['pc', 10], ['tel', 10], ['pc', 20.5]]) {
     for (let i = 0; i < 400; i++) { l = g.traffic.vehicles.filter((v) => v.type === ID && v.parkSlot && Math.hypot(v.pos.x - x, v.pos.z - z) < 60); if (l.length && H.level(l.sort((a, b) => Math.hypot(a.pos.x - x, a.pos.z - z) - Math.hypot(b.pos.x - x, b.pos.z - z))[0]) === 0) break; await H.sleep(200); }
     o.reales = l.length; if (!l.length) return o;
     const v = window.__car = l[0]; o.nivel = H.level(v); o.hunde = H.hunde(v); o.pisa = H.pisa(v);
+    // dónde empieza la vereda detrás de ella (para saber cuánto le falta)
+    { const ray = new g.THREE.Raycaster(), objs = g.scene.children.filter((q) => !g.traffic.vehicles.some((w) => w.mesh === q)), c = Math.cos(v.heading), n = Math.sin(v.heading), out = [];
+      for (let a = -1.2; a > -3; a -= 0.1) { ray.set(new g.THREE.Vector3(v.pos.x + c * a - n * 0.8, v.y + 0.9, v.pos.z + n * a + c * 0.8), new g.THREE.Vector3(0, -1, 0)); ray.far = 2; ray.camera = g.camera; const h = ray.intersectObjects(objs, true).find((i) => i.object.visible && !(i.object.material && i.object.material.transparent)); out.push(h ? +(h.point.y - v.y).toFixed(2) : null); }
+      o.atras = out.findIndex((q) => q > 0.05) / -10 - 1.2; }
     { const w = g.traffic.vehicles.find((q) => q.t.group === 'blanca' && q.parkSlot && Math.hypot(q.pos.x - v.pos.x, q.pos.z - v.pos.z) < 30); if (w) { o.vecina = H.hunde(w); o.vecinaPisa = H.pisa(w); } }
     o.llantas = H.sheet(v, [[1.9, -3.4, 0.55, 0.3, 26, 1.45], [-1.8, -3.4, 0.55, 0.3, 26, -1.4], [-5.2, 1.6, 0.6, 0.3, 30, -1.4]], 3, 900, 560, false);
     if (g.world.forest && g.world.forest.uni) g.world.forest.uni.uTreeP.value.set(0, 1e5, 0);
