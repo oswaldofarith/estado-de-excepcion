@@ -11,9 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ref: [main, tahoe-persecucion]
+        ref: [tahoe-persecucion]
         parte: [pc, tel]
-        n: [1, 2, 3, 4]
+        n: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
         with: { path: prueba }
