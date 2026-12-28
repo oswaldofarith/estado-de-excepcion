@@ -58,7 +58,7 @@ export function decodeBaby(j) {
   // la suela: talón y punta de cada pie, desde el tobillo
   const f = J.foot, suela = (j.suela || [-0.028 * j.alto, 0.052 * j.alto]).map((x) => [x - f[0], -f[1], 0]);
   // largo de la pierna frente a la del protagonista: su paso se acorta en la misma medida
-  return { geo, off, inv, suela, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
+  return { geo, off, inv, suela, corto: j.corto || 0.74, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
 }
 
 // pide un modelo la primera vez (su archivo en public/personajes3d/); devuelve los datos cuando ya están (null mientras
@@ -148,7 +148,7 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   S.lx = x; S.lz = z;
   const v = v0 != null ? v0 / k : dt > 0 ? paso / dt : 0;
   if (dt > 0) { S.v += (v - S.v) * Math.min(1, dt * 10); S.mv += ((v > 0.08 ? 1 : 0) - S.mv) * Math.min(1, dt * 6); }
-  const mv = S.mv, W = CL.walk, I = CL.idle, corto = 0.74; // con falda y tacos, pasos más cortos
+  const mv = S.mv, W = CL.walk, I = CL.idle, corto = d.corto; // con falda y tacos, pasos más cortos
   S.ph = (S.ph + ((v0 != null ? v * dt : paso) / (W.stride * d.pierna * corto)) + (mv > 0.05 && v < 0.08 ? dt * 0.5 * mv : 0)) % 1;
   const fw = S.ph * W.n, fi = ((S.t * 0.85) % I.dur) / I.dur * I.n;
   const Q = [];
