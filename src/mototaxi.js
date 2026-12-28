@@ -74,15 +74,16 @@ function arma() {
 
 // ---------- el modelo ----------
 let modelo = null; // null | 'pedido' | { piezas, geo: [cerca, lejos], fork, bar, glass, … }
-// los faros y las colas alumbran solos de noche (el azul de la máscara)
+// los faros y las colas alumbran solos de noche (el azul de la máscara). De día la pintura se aclara un poco (solo lo
+// amarillo) para que a la sombra siga siendo el amarillo de las láminas y no uno oscuro.
 function pintura(tex, brillo) {
   const m = texturedCarMat(tex, brillo), antes = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
     antes(sh);
     sh.uniforms.uNoche = NIGHT;
-    sh.fragmentShader = 'uniform float uNoche;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vGloss > 0.4) totalEmissiveRadiance += texture2D(map, vMapUv).rgb * texture2D(uMask, vMapUv).b * (0.12 + 1.1 * uNoche);');
+    sh.fragmentShader = 'uniform float uNoche;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vGloss > 0.4) { vec3 tc = texture2D(map, vMapUv).rgb; float ama = smoothstep(0.04, 0.2, tc.r - tc.b) * smoothstep(0.22, 0.36, tc.g / (tc.r + 0.001)); totalEmissiveRadiance += tc * (texture2D(uMask, vMapUv).b * (0.12 + 1.1 * uNoche) + ama * 0.24 * (1.0 - uNoche)); }');
   };
-  m.customProgramCacheKey = () => 'gye-mototaxi-1';
+  m.customProgramCacheKey = () => 'gye-mototaxi-2';
   return m;
 }
 const vidrio = new THREE.MeshPhongMaterial({ color: '#dfeeee', transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide, specular: '#ffffff', shininess: 90 });

@@ -115,7 +115,7 @@ const HELPERS = () => {
 const VIEWS = [[5.6, 3.6, 1.7, 0.85, 34], [5.6, -3.6, 1.7, 0.85, 34], [-5.6, 3.6, 1.8, 0.85, 34], [-5.6, -3.6, 1.8, 0.85, 34], [0, 7.6, 1.3, 0.85, 30], [0, -7.6, 1.3, 0.85, 30]];
 const CRASH = [VIEWS[0], VIEWS[2], VIEWS[3]];
 // como las láminas: de lejos y con campo cerrado, casi sin perspectiva
-const LAMINAS = { frente: [40, 0, 0.84, 0.84, 3.0], atras: [-40, 0, 0.84, 0.84, 3.0], izquierda: [0, -40, 0.84, 0.84, 3.0], derecha: [0, 40, 0.84, 0.84, 3.0] };
+const LAMINAS = { frente: [40, 0, 0.84, 0.84, 3.0], atras: [-40, 0, 0.84, 0.84, 3.0], izquierda: [0, -40, 0.84, 0.84, 4.3], derecha: [0, 40, 0.84, 0.84, 4.3] };
 const DENTRO = [[1.9, -1.9, 1.55, 1.05, 44], [-0.25, -2.6, 1.25, 1.0, 44, 0.15], [2.6, 0.5, 1.35, 1.05, 40], [-1.6, 1.9, 1.75, 1.0, 44, 0.2]];
 const SUBURBIO = '-2813,-72';
 const pone = (page, ia) => page.evaluate(async (ia) => { // en la calle, donde nace el carro del jugador, que se corre a otra parte
@@ -130,7 +130,7 @@ const pone = (page, ia) => page.evaluate(async (ia) => { // en la calle, donde n
 // el chofer de las que andan solas lo pone el tráfico: aquí se lo pide para la de prueba
 const conChofer = (page) => page.evaluate(async () => {
   const g = window.__gye, H = window.__H, v = window.__car;
-  v.driver = 'ai'; v.ai = null;
+  v.driver = 'ai'; v.keep = true; v.ai = { stuck: 0, wp: { x: v.pos.x, z: v.pos.z }, from: v.pos, to: v.pos, edge: { t: 'residential' } };
   const u = g.traffic.updateAI; g.traffic.updateAI = function (q, ...r) { if (q === v) return true; return u.call(this, q, ...r); };
   for (let i = 0; i < 300 && !v.mesh.userData.body.userData.chofer; i++) await H.sleep(200);
   v.sync(); await H.sleep(800); v.sync();
@@ -205,6 +205,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
   const tr = await page.evaluate(async () => {
     const g = window.__gye, H = window.__H, T = g.traffic, p = g.player, n = { mototaxi: 0, otros: 0 }, v0 = window.__car;
     T.removeVehicle(v0);
+    for (const v of T.vehicles.filter((q) => q.type === 'mototaxi')) T.removeVehicle(v);
     let max = 0;
     for (let i = 0; i < 400; i++) {
       const a = new Set(T.vehicles); T.spawnCar(p.pos.x, p.pos.z);
