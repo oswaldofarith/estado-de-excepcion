@@ -686,6 +686,7 @@ export class Admin {
     let g = t.completo ? t.completo() : null; // los que bajan su modelo aparte (los buses, el recolector): entero, o el sencillo mientras llega
     if (t.completo && !g) { this.waitFull = () => { const q = t.completo(); if (q && t.suelta) t.suelta({ mesh: q }); return !!q; }; this.$.loading.classList.remove('hidden'); }
     g ||= (t.make || makeCarMesh)(it.type, () => 0.3);
+    if (t.vitrina && !t.vitrina(g)) this.waitVitrina = () => t.vitrina(g); // la mototaxi: su modelo completo, en cuanto baje
     if (t.suelta) this.alQuitar = () => t.suelta({ mesh: g }); // el fuelle del articulado vuelve a los que usa la calle
     const beam = g.userData && g.userData.beam;
     if (beam) beam.visible = false;
@@ -1070,6 +1071,7 @@ export class Admin {
   tick(dt) {
     if (this.anim) this.anim(dt);
     // llegó el carro detallado que se estaba bajando
+    if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
     if (this.waitVitrina && this.waitVitrina()) this.waitVitrina = null;
     if (this.waitFull && this.waitFull()) { this.waitFull = null; this.show(this.cur, false); }
     if (this.waitDetail && detailFor(this.waitDetail, true)) { this.waitDetail = null; this.show(this.cur, false); }
