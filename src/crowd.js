@@ -400,7 +400,7 @@ void HAT_HAIR;
 const FALL = -Math.PI / 2 + 0.1;
 const PIERNAS = [[PB.thighL, PB.shinL, PB.footL], [PB.thighR, PB.shinR, PB.footR]];
 const PIES = [PB.footL, PB.footR], _pies = [0, 0];
-const SUELA = [[-0.07, -0.1, -0.03], [-0.07, -0.1, 0.035], [0.17, -0.1, -0.03], [0.17, -0.1, 0.045], [0.05, -0.1, -0.03], [0.05, -0.1, 0.045]], _sue = [0, 0, 0]; // talón, punta y medio pie, vistos desde el tobillo derecho
+const SUELA = [[-0.07, -0.1, -0.03], [-0.07, -0.1, 0.035], [0.17, -0.1, -0.03], [0.17, -0.1, 0.045], [0.05, -0.1, -0.03], [0.05, -0.1, 0.045]], _sue = [0, 0, 0], _sx = [0, 0, 0, 0, 0, 0], _sz = [0, 0, 0, 0, 0, 0]; // talón, punta y medio pie, vistos desde el tobillo derecho
 const MANOS = [[PB.armL, PB.foreL, [0.01, -0.38, 0]], [PB.armR, PB.foreR, [0.01, -0.38, 0]]];
 let _con = null; // contorno del cuerpo (se saca de la malla la primera vez que alguien cae o se sienta)
 const cuerpo = () => {
@@ -725,18 +725,24 @@ export class Crowd {
       for (let i = 0; i < 2; i++) {
         const f = PIERNAS[i][2], de = i ? 1 : -1, T = h.m3 ? h.m3.tobillo(MB, f, i, hx, hz) : null;
         // el talón y la punta, por los dos lados de la suela
-        let g = -Infinity, bajo = Infinity, ax = 0, az = 0, bx = 0, bz = 0;
+        let bajo = Infinity, ax = 0, az = 0, bx = 0, bz = 0;
         for (let k = 0; k < 6; k++) {
           const v = SUELA[k]; _sue[0] = v[0]; _sue[1] = v[1]; _sue[2] = v[2] * de;
           enHueso(f, _sue, _pie);
           if (_pie[1] < bajo) bajo = _pie[1];
           if (T) { _pie[0] += T[0] - MB[f * 12 + 3]; _pie[2] += T[2] - MB[f * 12 + 11]; }
-          const wx = x + s * (_pie[0] * ch - _pie[2] * sh), wz = z + s * (_pie[0] * sh + _pie[2] * ch);
-          g = Math.max(g, en(wx, wz));
+          const wx = _sx[k] = x + s * (_pie[0] * ch - _pie[2] * sh), wz = _sz[k] = z + s * (_pie[0] * sh + _pie[2] * ch);
           if (k < 2) { ax += wx / 2; az += wz / 2; } else if (k < 4) { bx += wx / 2; bz += wz / 2; }
         }
+        // el pie que no se ha movido sigue sobre el mismo piso: no hace falta volver a mirarlo
+        const V = an.pv ? an.pv[i] : (an.pv = [[NaN, 0, 0, 0, 0, 0, 0], [NaN, 0, 0, 0, 0, 0, 0]])[i];
         const aire = mv > 0.15 && bajo > 0.02;
-        if (aire) g = Math.max(g, en(bx + (bx - ax) * 0.8, bz + (bz - az) * 0.8)); // va a pisar más adelante: sube a tiempo
+        let g = V[5];
+        if (seg || !(Math.abs(ax - V[0]) + Math.abs(az - V[1]) + Math.abs(bx - V[2]) + Math.abs(bz - V[3]) < 0.012) || Math.abs(y - V[4]) > 0.01 || this.t > V[6]) {
+          if (aire) g = Math.max(en(ax, az), en(bx, bz), en(bx + (bx - ax) * 0.8, bz + (bz - az) * 0.8)); // va a pisar más adelante: sube a tiempo
+          else { g = -Infinity; for (let k = 0; k < 6; k++) g = Math.max(g, en(_sx[k], _sz[k])); }
+          V[0] = aire ? NaN : ax; V[1] = az; V[2] = bx; V[3] = bz; V[4] = y; V[5] = g; V[6] = this.t + 0.5 + h.look.seed * 0.3;
+        }
         F[i] = seg || Math.abs(g - F[i]) > 1 ? g : F[i] + (g - F[i]) * Math.min(1, dt * (g > F[i] ? 34 : 16));
         D[i] = pisando(bajo);
       }

@@ -95,8 +95,10 @@ export function groundY(x, z, ref) {
   const base = heightAt(x, z);
   const ch = chunkOf(x, z);
   const e = ch && indexFor(ch, false);
-  if (!e) return base;
-  const top = (ref ?? base) + MAX_UP;
+  return e ? pisoDe(e, x, z, (ref ?? base) + MAX_UP, base) : base;
+}
+// lo más alto dibujado en (x, z) que no pase de top; base si ahí no hay nada
+function pisoDe(e, x, z, top, base) {
   let best = -Infinity;
   const t = e.tri;
   const ii = Math.floor((x - e.x0) / CS), jj = Math.floor((z - e.z0) / CS);
@@ -112,9 +114,10 @@ export function groundY(x, z, ref) {
 const SUBE = 0.3; // la gente sube bordillos y parterres, no basureros ni muros
 export function pisoGente(x, z, y) {
   const ch = chunkOf(x, z);
-  if (!ch || !indexFor(ch, false)) return NaN;
-  const g = groundY(x, z, y + SUBE - MAX_UP);
-  return y - heightAt(x, z) > 0.02 ? Math.max(g, y) : g;
+  const e = ch && indexFor(ch, false);
+  if (!e) return NaN;
+  const base = heightAt(x, z), g = pisoDe(e, x, z, y + SUBE, base);
+  return y - base > 0.02 ? Math.max(g, y) : g;
 }
 // lo mismo, para quien solo quiere una altura: mientras no se sepa, la que ya tenía
 export function pisoEn(x, z, y = heightAt(x, z)) { const g = pisoGente(x, z, y); return g === g ? g : y; }

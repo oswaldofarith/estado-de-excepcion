@@ -197,8 +197,11 @@ for (const size of ['pc', 'tel']) {
     await page.evaluate(() => { window.__rapido(true); window.__gye.missions.marks.hide(); });
     await page.waitForTimeout(3000);
     const ver = (n, o, tope = 9.5, flota = 14) => { const t = `${o.n} personas, se hunde ${o.hunde} cm, flota ${o.flota} cm · ${o.modelos.join(' · ')} ${o.malos.slice(0, 5).join(' | ')}`; if (nuevo) check(T, n, o.hunde < tope && o.flota < flota && o.modelos.every((m) => parseFloat(m.split(': ')[1]) < 9.5), t); else console.log(`     [${T}] ${n}: ${t}`); };
+    await page.evaluate(() => { const g = window.__gye, p = g.missions.places.sa, P = g.player; P.pos.x = p.x + 4; P.pos.z = p.z - 15; }); await page.waitForTimeout(2500); // cerca, como quien llega a pie
     ver('afuera de SA, todos en el piso', await page.evaluate(() => { const C = window.__gye.missions.caf, o = C.g.get('pelado').h.lp; return window.__todos(o[0], o[2]); }));
     { const o = await page.evaluate(() => { const o = window.__gye.missions.caf.g.get('pelado').h.lp; return [o[0], o[2], o[3]]; }); await foto(page, 'afuera', o[0], o[1], o[2] + 0.5, 7, 1.9, 0.9, 44, 1200, 800); }
+    { const j = await page.evaluate(() => { const C = window.__gye.missions.caf, D = [2007, -5783.6], a = (3.5 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return ['pelado', 'amigo', 'amigo2'].filter((k) => { const o = C.g.get(k).h.lp, x = o[0] - D[0], z = o[2] - D[1], S = x * c + z * s, T = -x * s + z * c; return S > 13.6 && S < 23.8 && T > 2 && T < 9.6; }); }); // la jardinera de Del Portal
+      if (nuevo) check(T, 'nadie espera metido en la jardinera', j.length === 0, j.join(', ')); else console.log(`     [${T}] metidos en la jardinera: ${j.join(', ') || 'nadie'}`); }
     await page.evaluate(() => window.__bronca()); await page.waitForTimeout(400); await salta();
     check(T, 'empieza el duelo', await waitFor(page, () => window.__gye.fight.duel, 20000));
     await page.waitForTimeout(1500);
