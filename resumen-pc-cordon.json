@@ -1,0 +1,20 @@
+{
+ "cordon": {
+  "calle": "Luzárraga",
+  "d": 133,
+  "n": 6
+ },
+ "costo": {
+  "con": {
+   "ms": 1579,
+   "llamadas": 294,
+   "tri": 856014
+  },
+  "sin": {
+   "ms": 1551,
+   "llamadas": 290,
+   "tri": 842754
+  },
+  "vistos": 6
+ }
+}
