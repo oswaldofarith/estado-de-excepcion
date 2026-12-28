@@ -1,0 +1,4 @@
+ok   pc administración: el Ora 5 se ve con su modelo, una sola vez y con su crédito {"name":"Great Wall Ora 5","sub":"SUV · eléctrico","doors":"puertas","cuantos":1,"credito":["Great Wall Ora 5 (hecho para el juego a partir de un modelo generado con IA)"]}
+ok   pc administración: sin errores en la consola 
+ok   tel administración: el Ora 5 se ve con su modelo, una sola vez y con su crédito {"name":"Great Wall Ora 5","sub":"SUV · eléctrico","doors":"puertas","cuantos":1,"credito":["Great Wall Ora 5 (hecho para el juego a partir de un modelo generado con IA)"]}
+ok   tel administración: sin errores en la consola 
