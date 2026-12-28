@@ -1,0 +1,17 @@
+name: Vida de la calle, repetida (prueba)
+# smoke-life.mjs usa azar: cuántas veces de 12 falla en esta rama y en main, y por qué
+on: { push: { branches: [sonata-vida] } }
+permissions: { contents: read }
+jobs:
+  repite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { ref: [sonata-union, main] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          seq 12 | xargs -P4 -I{} sh -c 'timeout 700 node pipeline/smoke-life.mjs > /tmp/v{}.txt 2>&1; echo "vez {}: $?  $(grep -a "^MAL" /tmp/v{}.txt | tr "\n" ";")"'
