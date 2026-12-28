@@ -1,0 +1,8 @@
+ok   pc-dia: las llantas pisan la calle, ni hundidas ni en el aire {"calle":0.1,"l":[0.01,0.01,0.001,0.001,0.001,0.001]}
+ok   pc-dia: el camión con su modelo, seis ruedas y sus recolectores en el estribo {"calle":"1 Callejón 52A SE","L":85,"donde":[-428,7119],"ok":true,"tris":17774,"tex":1024,"ruedas":6,"largo":9.99,"alto":3.4,"pies":0.622,"letreros":0}
+ok   pc-dia: la baliza parpadea al recoger {"vio":[17,23]}
+ok   pc-dia: de lejos usa la malla liviana y de cerca vuelve la completa {"lejos":true,"tris":2028,"cerca":true}
+ok   pc-dia: peso en pantalla {"con":{"fps":0.5,"triangles":360216,"calls":103},"sin":{"fps":1,"triangles":328652,"calls":90},"con2":{"fps":0.8,"triangles":360216,"calls":103},"texturas":40}
+ok   pc-dia: se abolla, se quema (sin nadie en el estribo) y al arreglarlo queda como nuevo {"dent":true,"m0":true,"m1":false,"g1":false,"m2":true,"g2":true,"dent2":false,"lv":0}
+ok   pc-dia: en el tráfico avanza y se detiene a recoger {"pick":true,"d":9.6,"quieto":0.43,"nivel":0}
+ok   pc-dia: sin errores en la consola 
