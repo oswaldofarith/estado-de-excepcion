@@ -17,6 +17,8 @@ import { HERO_ANIMS } from './heroanim-data.js';
 import { vestir, zonaRopa } from './ropa.js';
 import { LOWER } from './fightanim.js';
 import { qrot } from './pisada.js';
+import { medir, nuevoGesto, avanza, tronco, arma, brazos, brazosLocales } from './poses.js';
+import { Manos } from './manos.js';
 import { acostar, inclinar, pierna, pisando, contorno, contacto } from './apoyo.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52', '#9a6240', '#7a4b31', '#c79873'];
@@ -234,7 +236,8 @@ vec3 pedShape(vec3 p, int pid, int zone) {
   } else if (zone == 12 && (fl & 2) != 0 && p.y > 0.14) {
     float sz = p.z > 0.0 ? 0.12 : -0.12;
     p.x *= 0.86; p.z = sz + (p.z - sz) * 0.86;
-  } else if (zone == 3 && (fl & 8) != 0) p = vec3(0.0, 1.74, 0.0);
+  } else if (zone == 0 && p.y < 0.96 && (aBone.x == ${PB.foreL}.0 ? (fl & 256) != 0 : aBone.x == ${PB.foreR}.0 && (fl & 512) != 0)) p = vec3(0.004, 0.945, p.z > 0.0 ? 0.251 : -0.251); // su mano la dibuja manos.js
+  else if (zone == 3 && (fl & 8) != 0) p = vec3(0.0, 1.74, 0.0);
   else if (zone == 4 && (fl & 1) == 0) p = vec3(0.0, 1.72, 0.0);
   return p;
 }
@@ -358,7 +361,7 @@ function pedMaterial(tex) {
       .replace('#include <begin_vertex>', 'vec3 transformed = (SK * vec4(pr, 1.0)).xyz;');
     sh.fragmentShader = FRAG_HEAD + sh.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = pedColor(vColor.rgb);');
   };
-  mat.customProgramCacheKey = () => 'ped-skin-1';
+  mat.customProgramCacheKey = () => 'ped-skin-2';
   return mat;
 }
 function pedDepth(tex) {
@@ -372,7 +375,7 @@ function pedDepth(tex) {
         if (aBW > 0.001) SK = SK * (1.0 - aBW) + pedBone(pid, int(aBone.y + 0.5)) * aBW;
         vec3 transformed = (SK * vec4(pr, 1.0)).xyz;`);
   };
-  mat.customProgramCacheKey = () => 'ped-depth-1';
+  mat.customProgramCacheKey = () => 'ped-depth-2';
   return mat;
 }
 
@@ -411,6 +414,19 @@ const cuerpo = () => {
   const g = pedGeometry(), b = g.attributes.aBone, w = g.attributes.aBW;
   return (_con = contorno(g.attributes.position.array, (i) => (w.getX(i) > 0.5 ? b.getY(i) : b.getX(i)), REST, new Set([PB.armL, PB.armR, PB.foreL, PB.foreR])));
 };
+// lo que los gestos (poses.js) necesitan saber de este cuerpo; con el pelo largo encima, la cabeza es algo más ancha
+let _med = null;
+const medidas = (largo) => {
+  if (!_med) {
+    const g = pedGeometry(), b = g.attributes.aBone, w = g.attributes.aBW, n = b.count, due = new Uint8Array(n);
+    for (let i = 0; i < n; i++) due[i] = w.getX(i) > 0.5 ? b.getY(i) : b.getX(i);
+    const M = medir(g.attributes.position.array, due, REST, [0.004, 0.94, 0.251], { nariz: [0.137, 0.163], mano: 0.178, grueso: 0.043 });
+    _med = [M, { ...M, cab: M.cab.map((v) => v + 0.016) }];
+  }
+  return _med[largo ? 1 : 0];
+};
+const _gR = new Float64Array(56), _gT = new Float64Array(42), MUNECA = [0.004, 0.94 - 1.2, 0.001];
+export const VE_MANOS = 34; // m: más lejos no se nota la mano con dedos
 const CERCA = 26, LEJOS = 70; // m: hasta dónde se cuida cada pie, y hasta dónde cómo descansa quien está tendido
 const _pl = [0, 0, 0], _pie = [0, 0, 0], _a = [0, 0, 0], _b = [0, 0, 0], _c = [0, 0, 0], _d = [0, 0, 0];
 // un punto del cuerpo, con el rumbo y la caída que hay en _P
@@ -441,6 +457,7 @@ export class Crowd {
     this.day = true; // de día los paraguas se abren para el sol y hay más gorras y gafas (traffic.js lo cambia según la hora)
     this.where = null; // (x, z) → nombre del sector, para vestir según el lugar (traffic.js lo pone)
     this.t = 0;
+    this.scene = scene; this.sombras = shadows; this.manos = null; this.alCrear = null; // las manos con dedos de los gestos (manos.js): se crean la primera vez que hacen falta
     this.data = new Float32Array(TW * cap * 4);
     this.tex = new THREE.DataTexture(this.data, TW, cap, THREE.RGBAFormat, THREE.FloatType);
     this.tex.magFilter = this.tex.minFilter = THREE.NearestFilter;
@@ -470,7 +487,7 @@ export class Crowd {
     this.list = [this.body, ...Object.values(this.parts)];
     // el material de las piezas también se libera con crowd.mat.dispose() (admin.js)
     const d = this.mat.dispose.bind(this.mat);
-    this.mat.dispose = () => { d(); this.accMat.dispose(); this.tex.dispose(); };
+    this.mat.dispose = () => { d(); this.accMat.dispose(); this.tex.dispose(); if (this.manos) this.manos.dispose(); };
     // las instancias del cuerpo no se mueven: la pose ya trae la posición
     const I = new THREE.Matrix4();
     for (let i = 0; i < cap; i++) this.body.setMatrixAt(i, I);
@@ -500,7 +517,7 @@ export class Crowd {
     put(4, L.hair, L.crop || 0);
     const fl = (L.beard ? 1 : 0) | (L.slim ? 2 : 0) | (L.sole ? 4 : 0) | (L.hairStyle === 'none' ? 8 : 0) | (L.stripe ? 16 : 0) | ((L.belly | 0) & 7) * 32;
     put(5, L.trim, fl);
-    const h = this.owners[i]; if (h && h.m3 && h.m3.pinta) h.m3.pinta(); // la misma ropa, en su cuerpo 3D
+    const h = this.owners[i]; if (h) { h.fl = fl; h.tapa = 0; } if (h && h.m3 && h.m3.pinta) h.m3.pinta(); // la misma ropa, en su cuerpo 3D
     this.texDirty = true;
   }
 
@@ -531,6 +548,23 @@ export class Crowd {
     if (h.act) return h.act;
     const k = Math.floor(this.t / 7 + L.seed * 11);
     return L.idles[(k * 7 + Math.floor(L.seed * 97)) % L.idles.length];
+  }
+
+  // un gesto de poses.js (h.gesto: su nombre, o null; h.gestoLado: con qué mano, si importa). Solo parado y con las manos desocupadas: si camina,
+  // cae, se sienta, pelea, empuja su carretilla o lleva al perro, los brazos vuelven a lo suyo. Devuelve el gesto en curso, o null
+  gestual(h, dt, moving, fall, sit, act) {
+    const g = h.po || (h.po = nuevoGesto()), L = h.look, m = h.m3 && h.m3.cuerpo, ocupada = act === 'push' || act === 'leash' || (h.fx && h.fx.w > 1e-3) || fall > 0.01 || sit > 0.01;
+    const libre = g.libre;
+    // qué manos tiene libres: una puede ir en el paraguas, en la correa del bolso o en la mano de su hijo
+    if (g.w <= 0) {
+      libre[0] = !(L.holdStrap && !m); libre[1] = !(act === 'umbrella' || (m && m.sinDer));
+      if (m && (m.nino || m.de)) libre[(m.nino ? m.lado : -m.de.lado) > 0 ? 1 : 0] = false;
+      if (!libre[0] && !libre[1]) return null;
+      g.lado = h.gestoLado || ((L.seed * 7) % 1 < 0.72 ? 1 : -1); if (!libre[g.lado > 0 ? 1 : 0]) g.lado = -g.lado;
+      g.gorra = m ? m.gorra : L.hat && !h.m3 ? 1 : 0;
+    }
+    const quiere = ocupada || moving ? null : h.gesto === 'pasadores' && (!libre[0] || !libre[1]) ? null : h.gesto;
+    return avanza(g, quiere, dt, 1, ocupada || moving ? 2.6 : 1) ? g : null;
   }
 
   // la viste según el lugar donde aparece y la hora (la primera vez que se la pone en la calle)
@@ -567,7 +601,7 @@ export class Crowd {
     if (d > 4) d = 0;
     an.lx = x; an.lz = z; an.lt = this.t;
     let v = dt > 0 ? d / s / dt : 0;
-    if (moving && v < 0.3) v = NAT[0] * 0.8 * (L.pace || 1); // camina sin avanzar (vista previa)
+    if (moving && v < 0.3) v = h.trote || NAT[0] * 0.8 * (L.pace || 1); // camina (o corre) sin avanzar (vista previa)
     if (!moving) v = 0;
     let tw = 1, tj = 0, tr = 0;
     if (v > NAT[2]) { tw = 0; tr = 1; }
@@ -608,7 +642,9 @@ export class Crowd {
     }
 
     // ---- gestos de las manos y la cabeza
-    const act = this.gesture(h, moving, fall, sit);
+    let act = this.gesture(h, moving, fall, sit);
+    const ge = h.gesto || (h.po && h.po.w > 0) ? this.gestual(h, dt, moving, fall, sit, act) : null;
+    if (ge && act !== 'umbrella') act = 'rest'; // guarda el celular
     let yaw = 0, pitch = 0;
     if (act === 'phone' || act === 'text') pitch = -0.38;
     else if (act === 'watch') { pitch = -0.3; yaw = -0.3; }
@@ -661,6 +697,12 @@ export class Crowd {
       pelea = fw;
     }
     h.phoneOn = phoneOn; h.umbOn = umbOn;
+    // ---- el gesto, en este cuerpo (los de h.m3 lo hacen con sus propias medidas: peatonpose.js)
+    if (ge && !h.m3) {
+      const M = medidas(L.hairStyle === 'long' || L.hairStyle === 'braid');
+      tronco(Q, ge, M, 1 - mv); arma(Q, M, _gR, _gT); brazos(_gR, _gT, ge, M); brazosLocales(_gR, Q);
+      hx += ge.dx; hy += ge.dy;
+    }
     const nuevo = an.first;
     an.first = false;
 
@@ -687,11 +729,16 @@ export class Crowd {
     // con cuerpo propio (h.m3, un modelo 3D: pelado.js) la pose va a ese modelo y la figura de aquí no se dibuja
     // (alza: lo que el origen va más arriba que el piso que tiene debajo, por estar tendido o sentado en él)
     if (h.m3) {
-      h.m3.posa(Q, hx, hy, hz, pelea, _P, px, by, pz, s, alza, an.gx, an.gz);
+      h.m3.posa(Q, hx, hy, hz, pelea, _P, px, by, pz, s, alza, an.gx, an.gz, h.po && h.po.w > 0 ? h.po : null);
       if (bench && h.m3.cadera) h.m3.cadera(by + (REST[0][1] + hy) * s);
     }
     const dib = h.m3 ? 0 : s;
     quatRows(_P, 0, BASE, 0, dib, dib, dib * (L.wide || 1));
+    if (!h.m3 && (ge || h.tapa)) { // la mano con dedos va donde quedó la muñeca, y la de la figura se recoge
+      const cerca = ge && !(this.ojo && Math.hypot(x - this.ojo.x, z - this.ojo.z) > VE_MANOS * gente.k); let tapa = 0;
+      if (cerca) { for (let k = 0; k < 2; k++) { const H = ge.manos[k]; if (!H.on) continue; tapa |= 256 << k; MUNECA[2] = k ? 0.001 : -0.001; enHueso(k ? PB.foreR : PB.foreL, MUNECA, H.P); H.P[2] *= L.wide || 1; } if (tapa) { const q = h.gq || (h.gq = [0, 0, 0, 1]), p = h.gp || (h.gp = [0, 0, 0]); for (let k = 0; k < 4; k++) q[k] = _P[k]; p[0] = px; p[1] = by; p[2] = pz; h.gs = s; } }
+      if (tapa !== h.tapa) { h.tapa = tapa; this.data[(i * TW + PAL + 5) * 4 + 3] = (h.fl || 0) + tapa; }
+    }
     BASE[3] = px; BASE[7] = by; BASE[11] = pz;
     const d4 = this.data, row = i * TW * 4;
     for (let j = 0; j < NB; j++) {
@@ -828,6 +875,7 @@ export class Crowd {
     this.t += Math.min(dt, 0.1);
     this.body.count = this.ordena();
     if (this.texDirty) { this.tex.needsUpdate = true; this.texDirty = false; }
+    this.dedos();
     const d = this.data;
     for (const [name, has, color, bone] of ACC) {
       const m = this.parts[name], me = m.instanceMatrix.array, ce = m.instanceColor.array;
@@ -852,6 +900,18 @@ export class Crowd {
       m.instanceMatrix.needsUpdate = true;
       m.instanceColor.needsUpdate = true;
     }
+  }
+
+  // las manos de quienes hacen un gesto cerca
+  dedos() {
+    const M = this.manos; if (M) M.empieza();
+    for (let i = 0; i < this.n; i++) {
+      const h = this.owners[i]; if (!h.tapa || h.m3 || !h.po) continue;
+      if (!this.manos) { this.manos = new Manos(this.scene, 24, { sombras: this.sombras, alCrear: this.alCrear }); }
+      const c = col(h.look.skin), P = medidas(false).ancho; _pi[0] = c.r; _pi[1] = c.g; _pi[2] = c.b;
+      for (let k = 0; k < 2; k++) if (h.tapa & (256 << k)) this.manos.pon(h.po.manos[k], k ? 1 : -1, P, _pi, 0, h.gq, h.gp, h.gs);
+    }
+    if (this.manos) this.manos.termina();
   }
 
   // los que tienen cuerpo 3D propio van al final de la lista y no se dibujan aquí. Devuelve cuántos quedan por dibujar
@@ -883,7 +943,7 @@ export class Crowd {
     return out.set(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], d[o + 6], d[o + 7], d[o + 8], d[o + 9], d[o + 10], d[o + 11], 0, 0, 0, 1);
   }
 }
-const _sv = new THREE.Vector3(), _fila = new Float32Array(TW * 4);
+const _pi = [0, 0, 0], _sv = new THREE.Vector3(), _fila = new Float32Array(TW * 4);
 
 // paso de caminata (el ritmo que usan quienes mueven a la gente; el cuerpo da el paso con la captura)
 export function stepWalk(p, speed, dt) {

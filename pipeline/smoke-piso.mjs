@@ -35,7 +35,7 @@ const RAMPA = (n) => (n === 'una cuesta con bordillo' ? (x, z) => 0.18 * z : () 
 // ------------------------------------------------------------------ medir cada vértice
 const G = pedGeometry(), P = G.attributes.position, B = G.attributes.aBone, W = G.attributes.aBW;
 const a = new THREE.Vector3(), b = new THREE.Vector3();
-const mano = (j) => j === PB.foreL || j === PB.foreR || j === PB.armL || j === PB.armR;
+const mano = (j) => j === PB.foreL || j === PB.foreR || j === PB.armL || j === PB.armR || j === 14 || j === 15; // 14 y 15: las manos de los que traen malla propia
 // { hunde: lo más que se mete en el piso, flota: lo que le falta a lo más bajo para tocarlo }
 const multitud = (cr, h, piso) => {
   const M = []; for (let j = 0; j < 14; j++) M.push(cr.boneMatrix(h.i, j));

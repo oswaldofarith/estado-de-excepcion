@@ -16,6 +16,7 @@ import { HERO_BODY } from './herobody-data.js';
 import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 import { FightLayer, LOWER, FIGHT } from './fightanim.js';
+import { GestoHeroe } from './gestos3d.js';
 
 // huesos: nombre, padre, posición de la articulación (en el modelo, de pie). Los 14 primeros son los de
 // las animaciones (mismo orden que heroanim-data.js y fightanim.js).
@@ -349,6 +350,11 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   rotModel(bn, B.armL, _ax, -aIn); rotModel(bn, B.armR, _ax, aIn);
   rotModel(bn, B.foreL, _ax, -fIn); rotModel(bn, B.foreR, _ax, fIn);
 
+  // un gesto (poses.js: g.userData.gesto = 'saluda', 'taxi'… o null) manda sobre lo anterior; si se mueve, pelea o salta, lo suelta
+  if (u.gesto && !u.ge) u.ge = new GestoHeroe(g, heroGeo, BONES, bn);
+  const ge = u.ge && u.ge.avanza(u.gesto, dt, mv < 0.1 && !u.act && !(fl && fl.c));
+  if (ge) { u.ge.aplicaHeroe(1 - mv); hips.position.x += u.ge.po.dx; }
+
   // huesos de ayuda: el cuello acompaña a la cabeza, las clavículas un poco a los brazos; los dedos van
   // algo cerrados y en la pelea hacen puño
   for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
@@ -386,6 +392,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
     bn[ha].quaternion.identity();
     rotModel(bn, ha, _az, lag);
   });
+  if (u.ge) u.ge.manos(hips.position.toArray());
   // la punta del pie se dobla al despegar: el talón sube y los dedos siguen en el piso
   const toe = u.toe || (u.toe = [0, 0]);
   [[B.thighL, B.shinL, B.footL, B.toeL, 0], [B.thighR, B.shinR, B.footR, B.toeR, 1]].forEach(([th, sh, ft, to, i]) => {

@@ -41,6 +41,7 @@ import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge, edgesNear, distToEdge } from './graph.js';
 import { Look, patchTree, patchMaterial } from './look.js';
+import { LUZ_MANOS } from './gestos3d.js';
 import { Barrio } from './barrio.js';
 import { Lluvia } from './lluvia.js';
 import { Noche, patchHeroNight } from './noche.js';
@@ -172,7 +173,7 @@ async function boot() {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
-  traffic.camara = camera; traffic.p3d.alCrear = patchMaterial;
+  traffic.camara = camera; traffic.p3d.alCrear = traffic.crowd.alCrear = LUZ_MANOS.alCrear = patchMaterial;
   // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
   militares = new Militares3D(scene, { lowSpec, sombras: !lowSpec }); militares.alCrear = patchMaterial;
   // los buses urbanos que entran, paran y salen de los andenes del Terminal Terrestre (terminalbuses.js)
@@ -181,7 +182,7 @@ async function boot() {
   parkedCars = new Parked(scene, world, traffic, { lowSpec, Vehicle });
   // vida de barrio: rótulos pintados, grafitis, postes con cables y vendedores ambulantes (antes de la precarga)
   barrio = new Barrio(scene, world, { lowSpec, places });
-  if (barrio.crowd) traffic.multitudes.push(barrio.crowd);
+  if (barrio.crowd) { traffic.multitudes.push(barrio.crowd); barrio.crowd.alCrear = patchMaterial; }
   noche.init(pois);
   // el Bulevar de Los Sauces, la zona de los cangrejales (Av. Isidro Ayora junto a Sauces 6; ?en=cangrejales)
   cangrejales = new Cangrejales(scene, world, traffic, landmarks, { lowSpec, sound, Vehicle, carType: randomModelType, renderer });

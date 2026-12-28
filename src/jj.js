@@ -8,6 +8,7 @@ import { HERO_ANIMS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis } from './pisada.js';
 import { regPerson, UP } from './gente.js';
 import { decodeBaby } from './cafivababy.js';
+import { huesosMano, GestoDe } from './gestos3d.js';
 
 const BASE = './personajes3d/jj';
 const NB = 14;
@@ -20,7 +21,7 @@ const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
 let datos = null; // null | 'bajando' | { geo, mat, off, inv… } | 'no'
 
 // mismo formato que el de Baby; la suela viene medida, porque los zapatos son más largos
-export function decodeJJ(j) { const d = decodeBaby(j); d.suela = j.suela; return d; }
+export function decodeJJ(j) { const d = decodeBaby(j); d.suela = j.suela; d.id = 'jj'; return d; }
 
 // pide el modelo la primera vez; devuelve los datos cuando ya están (null mientras tanto)
 export function cargaJJ() {
@@ -43,7 +44,7 @@ export function cargaJJ() {
 
 // ---------- animación ----------
 const CL = {};
-for (const k of ['walk', 'idle']) { const c = HERO_ANIMS[k]; CL[k] = { ...c, nb: c.q.length / c.n / 4 }; }
+for (const k of ['walk', 'jog', 'idle']) { const c = HERO_ANIMS[k]; CL[k] = { ...c, nb: c.q.length / c.n / 4 }; }
 const norma = (q) => { const l = Math.hypot(...q) || 1; return q.map((v) => v / l); };
 const toma = (c, x, j) => { // el hueso j en el cuadro x (con vuelta)
   x = ((x % c.n) + c.n) % c.n;
@@ -76,14 +77,15 @@ export function makeJJ(d, { sombra = true } = {}) {
   const mesh = new THREE.SkinnedMesh(d.geo, d.mat);
   bones.forEach((b, i) => { if (PARENT[i] >= 0) bones[PARENT[i]].add(b); });
   mesh.add(bones[0]);
-  mesh.bind(new THREE.Skeleton(bones, d.inv), new THREE.Matrix4());
+  const { hm, inv } = huesosMano(d, bones);
+  mesh.bind(new THREE.Skeleton([...bones, ...hm], [...d.inv, ...inv]), new THREE.Matrix4());
   mesh.boundingSphere = d.geo.boundingSphere.clone(); mesh.boundingSphere.radius *= 1.25; // con el brazo en alto
   mesh.castShadow = sombra;
   g.add(mesh);
-  const S = { t: 0, ph: 0, mv: 0, v: 0, lx: null, lz: null, gr: 0, gl: 0, R: null, L: null, yaw: 0, pit: 0, my: 0 };
+  const S = { t: 0, ph: 0, mv: 0, v: 0, lx: null, lz: null, gr: 0, gl: 0, R: null, L: null, yaw: 0, pit: 0, my: 0, ge: new GestoDe(g, d, hm, sombra) };
   Object.assign(g.userData, { jj: true, bones, mesh, S });
   g.userData.posa = (dt, { act = null, mira = null, v = null } = {}) => posa(g, d, bones, S, dt, act, mira, v);
-  g.userData.quita = () => { g.removeFromParent(); mesh.skeleton.dispose(); };
+  g.userData.quita = () => { g.removeFromParent(); mesh.skeleton.dispose(); S.ge.quita(); };
   regPerson(g, 1.02 * UP);
   g.userData.posa(0);
   return g;
@@ -97,11 +99,13 @@ function posa(g, d, bones, S, dt, act, mira, v0) {
   S.lx = x; S.lz = z;
   const v = v0 != null ? v0 / k : dt > 0 ? paso / dt : 0;
   if (dt > 0) { S.v += (v - S.v) * Math.min(1, dt * 10); S.mv += ((v > 0.08 ? 1 : 0) - S.mv) * Math.min(1, dt * 6); }
-  const mv = S.mv, W = CL.walk, I = CL.idle, parada = 1 - mv, resp = Math.sin(S.t * 1.6);
-  S.ph = (S.ph + (v0 != null ? v * dt : paso) / (W.stride * d.pierna) + (mv > 0.05 && v < 0.08 ? dt * 0.5 * mv : 0)) % 1;
+  // corriendo (gesto 'corre'), el paso pasa del de caminar al de trotar, en la misma fase
+  S.co = (S.co || 0) + ((g.userData.gesto === 'corre' && v > 0.08 ? 1 : 0) - (S.co || 0)) * Math.min(1, dt * 5);
+  const mv = S.mv, co = S.co, W = CL.walk, C = CL.jog, I = CL.idle, parada = 1 - mv, resp = Math.sin(S.t * 1.6);
+  S.ph = (S.ph + (v0 != null ? v * dt : paso) / ((W.stride + (C.stride - W.stride) * co) * d.pierna) + (mv > 0.05 && v < 0.08 ? dt * 0.5 * mv : 0)) % 1;
   const fw = S.ph * W.n, fi = ((S.t * 0.8) % I.dur) / I.dur * I.n, Q = [];
   for (let j = 0; j < NB; j++) {
-    let a = toma(W, fw, j), b = toma(I, fi, j);
+    let a = toma(W, fw, j), b = toma(I, fi, j); if (co > 0.01) a = mezcla(a, toma(C, S.ph * C.n, j), co);
     if (j >= B.thighL) b = mezcla(b, [0, 0, 0, 1], 0.7);
     else if (j >= B.armL) { a = mezcla(a, [0, 0, 0, 1], 0.1); b = mezcla(b, [0, 0, 0, 1], 0.8); }
     else b = mezcla(b, [0, 0, 0, 1], 0.5);
@@ -138,11 +142,15 @@ function posa(g, d, bones, S, dt, act, mira, v0) {
   // pies: parado, planos en el piso
   for (const f of [B.footL, B.footR]) { const P = padre(f); Q[f] = mezcla(Q[f], qmul(qconj(P), qaxis(Y, 0)), 0.1 + 0.9 * parada); }
 
+  // un gesto (poses.js) manda sobre lo anterior; caminando, lo suelta
+  const ge = S.ge.avanza(g.userData.gesto, dt, v < 0.08); if (ge) S.ge.aplica(Q, parada);
+
   for (let j = 0; j < NB; j++) bones[j].quaternion.set(...Q[j]);
   // la cadera sube o baja hasta que la suela más baja toca el piso
   const R = [], T = [];
   for (let j = 0; j < NB; j++) { const p = PARENT[j]; if (p < 0) { R[j] = Q[j]; T[j] = d.off[j].slice(); } else { R[j] = qmul(R[p], Q[j]); const o = qrot(R[p], d.off[j]); T[j] = [T[p][0] + o[0], T[p][1] + o[1], T[p][2] + o[2]]; } }
   let bajo = Infinity;
   for (const f of [B.footL, B.footR]) for (const s of d.suela) bajo = Math.min(bajo, T[f][1] + qrot(R[f], [s[0], s[1], f === B.footL ? -s[2] : s[2]])[1]);
-  bones[0].position.set(d.off[0][0] + alto(W, fw, 0) * mv * d.pierna, d.off[0][1] - bajo, d.off[0][2] + (alto(W, fw, 2) * mv + lado * 0.4 * parada) * d.pierna);
+  bones[0].position.set(d.off[0][0] + alto(W, fw, 0) * mv * d.pierna + (ge ? S.ge.po.dx : 0), d.off[0][1] - bajo, d.off[0][2] + (alto(W, fw, 2) * mv + lado * 0.4 * parada) * d.pierna);
+  S.ge.manos(bones[0].position.toArray());
 }

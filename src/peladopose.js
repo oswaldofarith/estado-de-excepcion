@@ -3,6 +3,7 @@
 // pasa al esqueleto de su modelo 3D: mismos giros de cada hueso, con sus propios largos de brazo y de pierna, y la cadera a
 // la altura justa para que las suelas (o la espalda, cuando cae) toquen el piso.
 import { qmul, qconj, qrot, qaxis } from './pisada.js';
+import { tronco as troncoG, brazos as brazosG, arma, brazosLocales } from './poses.js';
 
 export const HU = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'];
 export const PARENT = [-1, 0, 1, 2, 2, 4, 2, 6, 0, 8, 9, 0, 11, 12];
@@ -19,17 +20,19 @@ const PUNO = 0.055, TEND = 0.035; // medio puño; y tendido, de canto
 const MIRA = 0.24; // rad: lo más que voltea la cabeza sin pelear
 // d: { off, suela, pierna, puno, cuerpo: [[hueso, x, y, z]…] } · Q: 14 cuaterniones seguidos · h: lo que se mueve la cadera
 // pelea: 0..1, cuánto manda la capa de golpes. Devuelve { q: [[x,y,z,w]…], p: [x,y,z] } (p: la cadera)
-export function posePelado(d, Q, h, pelea = 0) {
+// ge, M: el gesto que hace (poses.js) y las medidas de su cuerpo, o null
+export function posePelado(d, Q, h, pelea = 0, ge = null, M = null) {
   const q = [];
   for (let j = 0; j < NB; j++) q[j] = norma([Q[j * 4], Q[j * 4 + 1], Q[j * 4 + 2], Q[j * 4 + 3]]);
   // fuera de la pelea, los brazos un poco abiertos: la camisa es más ancha que el cuerpo de la multitud
   const suelto = 1 - pelea;
   if (suelto > 0.01) for (const [a, f, s] of [['armL', 'foreL', -1], ['armR', 'foreR', 1]]) { q[B[a]] = qmul(qaxis(X, -s * 0.13 * suelto), q[B[a]]); q[B[f]] = qmul(q[B[f]], qaxis(Z, 0.1 * suelto)); }
+  if (ge) { const f = q.flat(); troncoG(f, ge, M); for (let j = 0; j < NB; j++) q[j] = f.slice(j * 4, j * 4 + 4); }
   // tendido, la cabeza descansa hacia atrás
   const tronco = qmul(qmul(q[0], q[1]), q[2]), echado = 1 - ss(0.1, 0.55, qrot(tronco, Y)[1]);
   if (echado > 0) q[3] = qmul(q[3], qaxis(Z, 0.34 * echado));
   // de pie, la captura de reposo voltea la cabeza hasta 65° a cada lado; él mira casi al frente y derecho, con un vaivén corto
-  const quieto = suelto * (1 - echado);
+  const quieto = suelto * (1 - echado) * (ge ? 1 - ge.cab : 1);
   if (quieto > 0.01) {
     const R3 = qmul(tronco, q[3]), f = qrot(R3, X), giro = Math.atan2(f[2], f[0]);
     if (Math.hypot(f[0], f[2]) > 0.2) {
@@ -39,6 +42,7 @@ export function posePelado(d, Q, h, pelea = 0) {
       q[3] = norma(qmul(qconj(tronco), norma(R3.map((v, k) => v * (1 - quieto) + m[k] * s0 * quieto))));
     }
   }
+  if (ge) { const f = Float64Array.from(q.flat()), Rg = new Float64Array(56), Tg = new Float64Array(42); arma(f, M, Rg, Tg); brazosG(Rg, Tg, ge, M); brazosLocales(Rg, f); for (let j = B.armL; j <= B.foreR; j++) q[j] = [...f.subarray(j * 4, j * 4 + 4)]; }
   // dónde queda cada hueso, con la cadera en el origen
   const R = [], T = [];
   for (let j = 0; j < NB; j++) { const p = PARENT[j]; if (p < 0) { R[j] = q[j]; T[j] = [0, 0, 0]; } else { R[j] = qmul(R[p], q[j]); T[j] = suma(T[p], qrot(R[p], d.off[j])); } }
@@ -47,13 +51,13 @@ export function posePelado(d, Q, h, pelea = 0) {
   for (const s of ['L', 'R']) { const f = B['foot' + s]; for (const v of d.suela) bajo = Math.min(bajo, T[f][1] + qrot(R[f], [v[0], v[1], s === 'L' ? -v[2] : v[2]])[1]); }
   for (const c of d.cuerpo) bajo = Math.min(bajo, T[c[0]][1] + qrot(R[c[0]], [c[1], c[2], c[3]])[1]);
   // y si un puño quedaría bajo el piso (al caer, o al apoyarse para levantarse), el brazo se abre desde el hombro
-  for (const [a, f] of [[B.armL, B.foreL], [B.armR, B.foreR]]) {
+  if (!ge) for (const [a, f] of [[B.armL, B.foreL], [B.armR, B.foreR]]) {
     const v = suma(qrot(R[a], d.off[f]), qrot(R[f], d.puno)), n = Math.hypot(v[0], v[2]), falta = bajo + PUNO + TEND * echado - T[a][1];
     if (v[1] >= falta || n < 1e-3) continue;
     const l = Math.hypot(n, v[1]), giro = Math.min(1.5, Math.asin(Math.max(-1, Math.min(1, falta / l))) - Math.asin(v[1] / l));
     q[a] = norma(qmul(qmul(qconj(R[PARENT[a]]), qmul(qaxis([-v[2] / n, 0, v[0] / n], giro), R[PARENT[a]])), q[a]));
   }
-  return { q, p: [h[0] * d.pierna + d.off[0][0], -bajo, h[2] * d.pierna] };
+  return { q, p: [h[0] * d.pierna + d.off[0][0] + (ge ? ge.dx : 0), -bajo, h[2] * d.pierna] };
 }
 
 // puntos del contorno, para saber qué toca el piso: de cada hueso, los más salidos en varias direcciones.
