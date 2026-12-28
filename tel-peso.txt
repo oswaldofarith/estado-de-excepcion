@@ -1,0 +1,3 @@
+ok    tel-peso: seis articulados a la vista {"con":{"ms":1172.1,"tri":519011,"dib":207},"sin":{"ms":1057.4,"tri":459812,"dib":148},"sync":0.02,"mem":{"geo":285,"tex":30},"lv":[2,2,1,2,1,2],"tris":1023}
+ok    tel-peso: archivos del bus que se bajaron 3
+ok    tel-peso: sin errores en la consola 
