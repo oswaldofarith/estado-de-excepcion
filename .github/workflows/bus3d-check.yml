@@ -16,6 +16,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # la vida urbana tiene azar: varias vueltas en la rama y en main, para saber si un tropiezo viene de aquí
+  vida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        de: [rama, main]
+        vuelta: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.de == 'main' && 'main' || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          seq 4 | xargs -P4 -I{} sh -c 'timeout 700 node pipeline/smoke-life.mjs > /tmp/v{}.txt 2>&1; echo $? > /tmp/v{}.sale'
+          for i in 1 2 3 4; do echo "VIDA $i sale $(cat /tmp/v$i.sale)"; grep -a "^MAL\|^bus\|^fuera\|articulado\|^atascado" /tmp/v$i.txt | cut -c1-600; done
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 30

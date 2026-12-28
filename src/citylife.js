@@ -341,7 +341,8 @@ export class CityLife {
       const rest = stop - along;
       const p = aim(Math.min(along + 10, stop + 7));
       const vmax = Math.sqrt(Math.max(0, 2 * 1.4 * rest)) + 0.3;
-      if (rest < 0.6 || (rest < 2.5 && v.ai.speed < 0.6)) {
+      // (si algo lo frena casi al llegar, el articulado espera un poco antes de abrir ahí: sus puertas quedarían sin andén)
+      if (rest < 0.6 || (rest < 2.5 && v.ai.speed < 0.6 && (!v.t.puertas || v.ai.stuck > 4))) {
         D.st = 'dwell'; D.t = rand(6, 10);
         this.onDock(v, s, sd, dir);
       }
