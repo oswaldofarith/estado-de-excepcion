@@ -19,6 +19,7 @@ import { updateBuses, hayBus } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
 import { tierOf, RE_ALTO } from './zones.js';
 import { updateRecolectores } from './recolector.js';
+import { updateCnel, ID as CNEL } from './cnelpoer.js';
 import { trailerShare } from './trailer.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
@@ -161,6 +162,8 @@ export class Traffic {
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
     // y en los barrios populares, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
     if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
+    // rara vez, en cualquier calle, una camioneta de CNEL EP camino a un trabajo (cnelpoer.js): una sola a la vez
+    if (!plan && type !== 'basura' && type !== 'mototaxi' && Math.random() < 0.025 && !this.vehicles.some((o) => o.type === CNEL && !o.parkSlot)) type = CNEL;
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
@@ -536,6 +539,7 @@ export class Traffic {
       updateBuses(this.vehicles, px, pz, this.busCerca, this.busMax);
       updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear);
       updateRecolectores(this.vehicles, px, pz, this.busCerca);
+      updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
       this.p3d.revisa(this.peds, px, pz, 0.35);
       this.p3d.trae(this, px, pz, 0.35, sectorOf);
       this.p3d.reparte(this.multitudes, px, pz, this.camara);

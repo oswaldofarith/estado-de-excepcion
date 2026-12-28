@@ -12,4 +12,5 @@ export const TRIPO = {
   bus_urbano: ['veh:metro2_T4', 'veh:bus_urbano'],
   recolector: ['veh:basura'],
   mototaxi: ['veh:mototaxi'],
+  cnel_poer: ['veh:cnel_poer'],
 };
