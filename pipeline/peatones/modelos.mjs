@@ -9,6 +9,8 @@
 // axila: por debajo de esa altura el brazo ya está separado del cuerpo · alto: metros
 // parejo: [dónde, color, sirve(color)] zonas de un solo color: el triángulo que ahí agarre otro color de la textura se pinta de ese · umbral: qué tan
 // distinto tiene que ser un triángulo para corregirlo (más alto en telas estampadas)
+// pega(x, y, z, r, g, b): el hueso que lleva entero ese punto (mochila y porta cargadores con el pecho, la funda de la pistola con el muslo)
+// cerca: triángulos de la versión de cerca, si no son los de siempre
 export const MODELOS = {
   'hincha-barcelona': { glb: '01-hincha-barcelona.glb', alto: 1.76, axila: .172, cuello: .338, tiro: -.088, J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.010, .190, 0], head: [-.012, .335, 0], arm: [-.036, .284, .114], codo: .120, muneca: -.008, thigh: [-.004, -.012, .055], rodilla: -.245, tobillo: -.442 } },
   'hincha-emelec': { glb: '02-hincha-emelec.glb', alto: 1.75, axila: .177, cuello: .338, tiro: -.104, J: { hips: [0, .035, 0], spine: [-.004, .105, 0], chest: [-.010, .190, 0], head: [-.012, .338, 0], arm: [-.036, .283, .113], codo: .125, muneca: .000, thigh: [-.004, -.022, .055], rodilla: -.230, tobillo: -.447 } },
@@ -30,4 +32,9 @@ export const MODELOS = {
     J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.010, .190, 0], head: [-.012, .342, 0], arm: [-.036, .283, .118], codo: .115, muneca: -.022, thigh: [-.004, -.014, .058], rodilla: -.250, tobillo: -.446 } },
   'joven-terno': { glb: '14-joven-terno.glb', alto: 1.78, axila: .163, cuello: .350, tiro: -.082, J: { hips: [0, .040, 0], spine: [-.004, .105, 0], chest: [-.012, .190, 0], head: [-.012, .350, 0], arm: [-.038, .288, .116], codo: .118, muneca: -.012, thigh: [-.004, -.010, .056], rodilla: -.245, tobillo: -.448 } },
   'nengoso': { glb: '15-nengoso.glb', alto: 1.74, flecos: true, axila: .112, cuello: .345, tiro: -.150, suave: .014, rigido: (x, y, z) => x > .066 && z < -.045 && z > -.082 && y < -.02 && y > -.135, J: { hips: [0, .035, 0], spine: [-.004, .100, 0], chest: [-.010, .185, 0], head: [-.012, .345, 0], arm: [-.036, .282, .116], codo: .108, muneca: -.004, thigh: [-.004, -.020, .058], rodilla: -.250, tobillo: -.432 } },
+  // el policía de la UMO (umo3d.js): sin visor, tolete ni escudo, que van aparte; los letreros, con 6-umo.py
+  'umo': { glb: '17-umo.glb', alto: 1.75, cerca: 7600, flecos: true, axila: .165, cuello: .345, tiro: -.085, suave: .010,
+    pega: (x, y, z) => { const az = Math.abs(z); if (z > .108 && y < -.018 && y > -.158) return 'thighR'; if (y > -.02 && y < .076 && (az > .098 || (x > .05 && z > .05))) return 'hips';
+      if (y > .080 && y < .165) return 'chest'; if (y >= .165 && y < .335 && az < .096 && !(y > .30 && az < .062)) return 'chest'; return null; },
+    J: { hips: [0, .030, 0], spine: [-.004, .072, 0], chest: [-.010, .130, 0], head: [-.012, .345, 0], arm: [-.022, .276, .124], fore: [-.022, .158, .172], muneca: .030, thigh: [-.006, -.012, .060], rodilla: -.225, tobillo: -.440 } },
 };
