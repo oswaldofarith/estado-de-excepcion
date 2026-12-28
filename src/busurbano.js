@@ -41,7 +41,18 @@ function piel(q) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   g.setIndex(I);
   g.userData.cab = { hx: q.cab[0], len: q.cab[1] };
+  g.userData.uv = (x, y) => [q.u[0] + q.u[1] * x, q.v[0] + q.v[1] * y]; // y de qué parte del dibujo sale cada punto
   return g;
+}
+// la pintura de los carros con textura, más las letras del letrero, que alumbran solas (el azul de la máscara)
+function pintura(tex, brillo) {
+  const m = texturedCarMat(tex, brillo), antes = m.onBeforeCompile;
+  m.onBeforeCompile = (sh) => {
+    antes(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += texture2D(map, vMapUv).rgb * texture2D(uMask, vMapUv).b;');
+  };
+  m.customProgramCacheKey = () => 'gye-bus-urbano-1';
+  return m;
 }
 // lo que hace falta para vestir un bus con ese dibujo; null mientras se baja (o si no se pudo bajar)
 function listo(dib) {
@@ -49,7 +60,7 @@ function listo(dib) {
   if (s) return s === 'pedido' ? null : s;
   dibujos.set(dib, 'pedido');
   Promise.all([pideModelo(), carTex(`${ID}-${dib}`, true)]).then(([m, tex]) => {
-    const piezas = detailedShared({ ...m.d, id: `${ID}-${dib}`, mat: texturedCarMat(tex, m.brillo) });
+    const piezas = detailedShared({ ...m.d, id: `${ID}-${dib}`, mat: pintura(tex, m.brillo) });
     dibujos.set(dib, { piezas, geo: [m.cerca, m.lejos] });
   }).catch(() => {}); // sin conexión: se queda el bus de siempre
   return null;

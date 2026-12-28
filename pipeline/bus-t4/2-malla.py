@@ -27,7 +27,7 @@ def panel(sx,zl,ya,yb,ring=.14,hondo=1.2):
     n=len(V);e=(np.abs(zz)<zl)&(yy>ya)&(yy<yb);x=M(yy,zz)@c+.003;b=np.ones_like(yy,bool);b[1:-1,1:-1]=0;x[b]-=.16;i=np.arange(yy.size).reshape(yy.shape);t=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,:-1],i[1:,1:],i[:-1,1:]],-1).reshape(-1,3)+n
     if sx<0: t=t[:,::-1]
     PAN.append((np.stack([sx*x,yy,zz],-1).reshape(-1,3),t-n));G=G[~dentro];C=V[G].mean(1)
-PAN=[];panel(-1,.96,.84,2.40);panel(1,.80,.40,.82,hondo=.8)
+PAN=[];panel(-1,.96,.84,2.40);panel(-1,.74,.47,.80,hondo=.8);panel(1,.80,.40,.82,hondo=.8)
 XR=(3.55,-3.08);rx,ry,cy=.54,.505,.51;esR=np.zeros(len(G),int)
 for i,xc in enumerate(XR):
     for s in (1,-1):
@@ -99,10 +99,10 @@ def atlas(v):
         pinta(at,L['derecha'],x0,y0,RT,RT,f)
         yy,xx=np.mgrid[0:RT,0:RT];d=np.hypot(xx-RT/2,yy-RT/2)/RT*2*RM;c=at[y0:y0+RT,x0:x0+RT];c[d>.505]=(26,27,29)
     at[OSC[1]-60:OSC[1]+60,OSC[0]-60:OSC[0]+60]=(22,23,25)
-    return at.clip(0,255)
+    return (at*1.1).clip(0,255)  # en el juego la luz de la sombra apaga el blanco y el amarillo de las láminas
 def uves(v,g,nf):
     c=v[g].mean(1);n=nf;x,y,z=c.T;reg=np.where(z>0,'derecha','izquierda').astype(object);az=np.abs(z)
-    reg[(n[:,0]>.62)&(x>5)]='frente';reg[(n[:,0]<-.62)&(x<-5)]='atras'
+    reg[(n[:,0]>.62)&(x>5)]='frente';reg[(n[:,0]<-.62)&((x<-6.15)|((x<-5)&(az<1.1)))]='atras'  # los filos de las ventanas del costado son del costado
     reg[(x>5.75)&(az<1.14)&(y<3)]='frente';reg[(x<-5.95)&(az<1.14)&(y<3)]='atras'
     reg[(n[:,1]>.75)&(y>2.75)]='arriba';reg[(n[:,1]>.5)&(y>3.05)&(np.abs(n[:,1])>np.abs(n[:,2]))&(np.abs(n[:,1])>np.abs(n[:,0]))]='arriba'
     esp=(az>1.31)&(x>5.4)&(y>1.9);lat=esp&(np.abs(n[:,2])>.6);reg[lat]=np.where(z[lat]>0,'espD','espI');reg[esp&~lat]=np.where(n[esp&~lat,0]>-.2,'frente','atras')
@@ -154,8 +154,9 @@ if __name__=='__main__':
                 FF.append(t if np.cross(b-a,c-a)[0]*sx>0 else t[::-1])
         return dict(P=np.array(PP),N=np.array(NN,float),U=np.zeros((len(PP),2)),F=np.array(FF))
     circ=lambda x,y,r:[(x+r*np.cos(a),y+r*np.sin(a)) for a in np.linspace(0,2*np.pi,11)[:-1]]
-    fr=[circ(185,871,17),[(236,876),(250,874),(306,904),(300,910),(244,900)]];fr+=[[(1112-x,y) for x,y in p] for p in fr]
-    tr=[[(166,640),(196,650),(206,690),(206,760),(196,760),(188,690)],[(196,760),(206,760),(236,890),(196,876)]];tr+=[[(1101-x,y) for x,y in p] for p in tr]
+    # el proyector y las tiras de adelante; atrás, la columna roja en tramos para que siga la curva
+    fr=[circ(187,870,8),[(236,876),(250,874),(306,904),(300,910),(244,900)],[(134,821),(138,820),(232,862),(228,867)],[(134,822),(141,826),(165,888),(158,888)]];fr+=[[(1112-x,y) for x,y in p] for p in fr]
+    cx0,cx1=np.linspace(172,178,6),np.linspace(197,207,6);yt=np.linspace(646,832,6);tr=[[(cx0[i],yt[i]),(cx1[i],yt[i]+4),(cx1[i+1],yt[i+1]+4),(cx0[i+1],yt[i+1])] for i in range(5)];tr+=[[(1101-x,y) for x,y in p] for p in tr]
     parts['head']=luz('frente',fr,1);parts['tail']=luz('atras',tr,-1);print('faros',parts['head']['P'].min(0),parts['head']['P'].max(0),'colas',parts['tail']['P'].min(0),parts['tail']['P'].max(0))
     json.dump({k:{a:np.asarray(b).round(6).tolist() for a,b in p.items()} for k,p in parts.items()},open(f'{OUT}/partes.json','w'))
     pos=[[x,.52,z] for x in XR for z in (1.194,-1.194)]
@@ -165,10 +166,13 @@ if __name__=='__main__':
     for y in gy:
         for x in gx:
             c=kd.query_ball_point((x,y),.06);zz.append(round(float(np.median(W3[c,2])) if c else -1.3,3));a=uvm('izquierda',np.array([x,y,0.])).astype(int);c=at[a[1]-6:a[1]+7,a[0]-6:a[0]+7].reshape(-1,3).mean(0)/255;col+=[int(round(255*((v+.055)/1.055)**2.4 if v>.04045 else 255*v/12.92)) for v in c]
-    piel=dict(cab=[5.8,1.1],x=[6.1,-.09,len(gx)],y=[.4,.09,len(gy)],z=zz,col=col)
+    piel=dict(cab=[5.8,1.1],u=[.5,-1/13.1],v=[(REG['izquierda'][1]+H0*ES)/A,-ES/A],x=[6.1,-.09,len(gx)],y=[.4,.09,len(gy)],z=zz,col=col)
     json.dump(dict(L=13.0,W=2.6,H=3.5,wheel=dict(r=.52,pos=pos),piel=piel),open(f'{OUT}/meta.json','w'))
-    for v in ('t4','calle'):
-        im=atlas(v);Image.fromarray(im.round().astype(np.uint8)).save(f'{OUT}/{v}.png');Image.fromarray(im.round().astype(np.uint8)).save(f'{OUT}/bus_urbano-{v}.webp',quality=86,method=6)
-        if v=='calle':  # máscara: nada es pintura repintable (rojo 0); verde = cuánto brilla
-            l=im.mean(-1);sat=np.ptp(im,axis=-1);b=np.where(l<48,.35,np.where((l<135)&(sat<30),.95,.7));b[REG['arriba'][1]:]=.45;b[EY+200:,EX:]=.12
-            b=np.asarray(Image.fromarray((b*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)).resize((1024,1024)));m=np.zeros((1024,1024,3),np.uint8);m[...,1]=b;Image.fromarray(m).save(f'{OUT}/bus_urbano-m.webp',quality=70,method=6)
+    # máscara: nada es pintura repintable (rojo 0); verde = cuánto brilla; azul = las letras del letrero, que se encienden
+    ims={v:atlas(v) for v in ('t4','calle')};led=np.zeros((A,A))
+    for v,im in ims.items():
+        Image.fromarray(im.round().astype(np.uint8)).save(f'{OUT}/{v}.png');Image.fromarray(im.round().astype(np.uint8)).save(f'{OUT}/bus_urbano-{v}.webp',quality=86,method=6)
+        x0,y0,a,b=REG['frente'];y1,y2,x1,x2=int(y0+(H0-3.12)*b),int(y0+(H0-2.45)*b),int(x0+.55*a),int(x0+2.48*a);c=im[y1:y2,x1:x2];led[y1:y2,x1:x2]=np.maximum(led[y1:y2,x1:x2],((c[...,0]-c[...,2]-40)/80).clip(0,1))
+    im=ims['calle'];l=im.mean(-1);sat=np.ptp(im,axis=-1);b=np.where(l<53,.35,np.where((l<148)&(sat<33),.95,.7));b[REG['arriba'][1]:]=.45;b[EY+200:,EX:]=.12
+    red=lambda q,s:np.asarray(Image.fromarray((q*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s)).resize((1024,1024)));m=np.zeros((1024,1024,3),np.uint8);m[...,1]=red(b,3);m[...,2]=red(led,1)
+    print('letrero',led.mean());Image.fromarray(m).save(f'{OUT}/bus_urbano-m.webp',quality=88,method=6)

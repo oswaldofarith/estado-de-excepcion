@@ -92,12 +92,13 @@ function skinOf(geo, t) {
   });
   const fAt = (j) => (j <= a ? front[a] : j > b ? front[b] : (front[j - 1] + front[j]) / 2);
   const zh = rows[a + ((b - a) >> 2)]; // la bisagra
-  const leaf = { p: [], c: [] }, hole = { p: [], c: [] };
+  const leaf = { p: [], c: [] }, hole = { p: [], c: [] }, UV = geo.userData.uv, cara = { p: [], u: [] }; // cara: la hoja por fuera, con el dibujo de la textura
   const quad = (o, q, c) => { for (const k of [0, 1, 2, 0, 2, 3]) { o.p.push(...q[k]); o.c.push(...c); } };
   for (let j = a; j <= b; j++) {
     const ya = y0 + h * j, yb = ya + h, za = zAt(j), zb = zAt(j + 1);
     const fa = fAt(j), fb = fAt(j + 1); // dónde empieza la chapa abajo y arriba de la fila
-    for (let i = 0; i < NX; i++) {
+    if (UV) for (const [x, y, z] of [[fa, ya, za], [len, yb, zb], [fb, yb, zb], [fa, ya, za], [len, ya, za], [len, yb, zb]]) { cara.p.push(-x, y, z - zh - 0.02); cara.u.push(...UV(hx - x, y)); }
+    else for (let i = 0; i < NX; i++) {
       const xa = (n) => fa + (len - fa) * (n / NX), xb = (n) => fb + (len - fb) * (n / NX);
       const m = Math.min(FX - 1, Math.floor(((xa(i + 0.5) + xb(i + 0.5)) / 2 / len) * FX)), k = j * FX + m, c = side.z[k] < -W2 + 0.5 ? [side.rgb[k * 3], side.rgb[k * 3 + 1], side.rgb[k * 3 + 2]] : [0.05, 0.052, 0.058];
       quad(leaf, [[-xa(i), ya, za - zh - 0.02], [-xb(i), yb, zb - zh - 0.02], [-xb(i + 1), yb, zb - zh - 0.02], [-xa(i + 1), ya, za - zh - 0.02]], c);
@@ -109,9 +110,14 @@ function skinOf(geo, t) {
     quad(hole, [[hx - fa, ya, za - 0.012], [hx - fb, yb, zb - 0.012], [hx - len, yb, zb - 0.012], [hx - len, ya, za - 0.012]], [0.006, 0.006, 0.008]);
   }
   const build = (o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.computeVertexNormals(); return g; };
-  s = { cab: { hx, len, y0: y0 + h * a, y1: y0 + h * (b + 1), d: -zh }, zh, leaf: build(leaf), hole: build(hole) };
+  s = { cab: { hx, len, y0: y0 + h * a, y1: y0 + h * (b + 1), d: -zh }, zh, leaf: build(leaf), hole: build(hole), cara: null };
+  if (UV) { // con el material de la carrocería (carpaint.js), que pide color y brillo por vértice
+    const n = cara.p.length / 3, g = (s.cara = new THREE.BufferGeometry());
+    for (const [k, a, m] of [['position', cara.p, 3], ['uv', cara.u, 2], ['color', new Array(n * 3).fill(1), 3], ['gloss', new Array(n).fill(1), 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, m));
+    g.computeVertexNormals();
+  }
   skins.set(src, s);
-  src.addEventListener('dispose', () => { s.leaf.dispose(); s.hole.dispose(); skins.delete(src); });
+  src.addEventListener('dispose', () => { s.leaf.dispose(); s.hole.dispose(); if (s.cara) s.cara.dispose(); skins.delete(src); });
   return s;
 }
 // la puerta suelta del modelo detallado
@@ -141,6 +147,7 @@ function putLeaf(v, side) {
   const leaf = new THREE.Mesh(s.leaf, mat), hole = new THREE.Mesh(s.hole, mat);
   leaf.position.set(s.cab.hx, 0, s.zh);
   leaf.castShadow = true;
+  if (s.cara) leaf.add(new THREE.Mesh(s.cara, b.material));
   g.add(leaf, hole);
   g.scale.z = -side; // la del pasajero es la misma, reflejada
   g.visible = false;
