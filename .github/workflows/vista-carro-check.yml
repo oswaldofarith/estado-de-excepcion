@@ -95,6 +95,11 @@ jobs:
           - { n: tunel2, c: "vistacarro tuneles n2" }
           - { n: tunel3, c: "vistacarro tuneles n3" }
           - { n: tunel4, c: "vistacarro tuneles n4" }
+          - { n: boca0, c: "vistacarro bocas n0" }
+          - { n: boca1, c: "vistacarro bocas n1" }
+          - { n: boca2, c: "vistacarro bocas n2" }
+          - { n: boca3, c: "vistacarro bocas n3" }
+          - { n: boca4, c: "vistacarro bocas n4" }
           - { n: perfil, c: "vistacarro tuneles n0 perfil" }
           - { n: perfil-arriba, c: "vistacarro tuneles n0 perfil arriba" }
           - { n: joystick, c: "vistacarro joystick tel" }

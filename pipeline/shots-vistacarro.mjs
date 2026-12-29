@@ -5,6 +5,7 @@
 //  puentes  por encima y por debajo de los pasos elevados · tuneles  los cinco túneles
 //  joystick el joystick del celular · rend  cuánto dibuja, contra la vista de arriba y la de a pie
 //  video-…  cuadros para un video (centro, rapida, puente, noche)
+//  bocas    las dos bocas de cada túnel, entrando y saliendo, con el bus y con el carro (también n0…n4)
 //  n0…n4: con «tuneles», solo ese (el de San Eduardo es largo)
 //  antes: sin el cuidado de lo que nace delante de la cámara, para comparar
 import { chromium } from 'playwright';
@@ -247,7 +248,36 @@ if (parte === 'tipos') {
         if (f < 1 && (parte === 'tuneles' ? j < 5 : j < 5)) await foto(`${pre}-${i}-${modo}-${Math.round(f * 100)}`);
       }
       const f = await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, o = { ...H.m.fin(), hondo: H.hondo, agachada: H.tope, d: H.r.d }; if (v && v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } for (const k of ['carros', 'gente', 'trozos']) delete o[k]; return o; });
-      nota(`${n} ${i} ${modo} (${tipo})`, f); limpio(`${n} ${i} ${modo}`, f);
+      nota(`${n} ${i} ${modo} (${tipo})`, f); limpio(`${n} ${i} ${modo}`, f); if (parte === 'tuneles') check(`${n} ${i} ${modo}: llega al otro lado`, f.d < 12, { d: f.d });
+    }
+  }
+} else if (parte === 'bocas') {
+  const L = await E(() => { const g = window.__gye, r = []; window.__H.sube(g.ownCar); window.__H.solo(); g.setView(true); g.elevated.paths.forEach((p, i) => { if (p.kind === 't') r.push([i, p.n]); }); return r; });
+  for (const [j, [i, n]] of L.entries()) {
+    if (cual !== null && j !== cual) continue;
+    for (const boca of ['A', 'B']) for (const modo of ['entra', 'sale']) for (const tipo of modo === 'entra' ? ['bus_urbano', 'propio'] : ['propio']) for (const baja of tipo === 'bus_urbano' ? [true, false] : [true]) {
+      const id = `${i}-${boca}-${modo}-${tipo}${baja ? '' : '-arriba'}`;
+      await E(async ([i, boca, modo, tipo, baja]) => {
+        const g = window.__gye, H = window.__H, el = g.elevated, p = el.paths[i], l = Math.min(75, p.L / 2);
+        g.setView(baja);
+        let S = (boca === 'A' ? el.samples(p, 0, l, 3) : el.samples(p, p.L - l, p.L, 3)).map((q) => [q.x, q.z, el.yAt(p, q.s, q.x, q.z)]);
+        if ((boca === 'A') === (modo === 'sale')) S.reverse();
+        const h = Math.atan2(S[1][1] - S[0][1], S[1][0] - S[0][0]);
+        g.player.pos.x = S[0][0]; g.player.pos.z = S[0][1];
+        const v = H.nuevo(tipo, S[0][0], S[0][1], h), pon = () => { H.pon(v, S[0][0], S[0][1], h); if (modo === 'sale') { v.y = S[0][2]; el.surface(v); v.sync(); } };
+        H.sube(v); g.damage.repair(v); pon(); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); H.r = null;
+        for (let k = 0; k < 40 && (k < 4 || g.world.pending); k++) { await H.corre(0.25); await new Promise((r) => setTimeout(r, 60)); }
+        pon(); await H.corre(0.6); H.p.b = false; H.r = H.trazo(S.map((q) => [q[0], q[1]])); H.piloto(10); H.m = H.vigila(); H.T = [];
+      }, [i, boca, modo, tipo, baja]);
+      for (let k = 0; k < 8; k++) {
+        const fin = await E(async () => { const g = window.__gye, H = window.__H, f = H.m; await H.corre(1, (v) => { f.paso(v); return !v || H.r.d < 6; }); const v = g.player.vehicle, c = g.camera.position, F = g.manejo.f, h = g.suelo.heightAt; H.T.push({ x: v.pos.x, z: v.pos.z, y: v.y, piso: h(v.pos.x, v.pos.z), lift: v.lift, v: v.speed, capa: F && F.capa, cam: [c.x, c.y, c.z], pisoCam: h(c.x, c.z), hondo: g.vistaCarro.hondo, xray: g.elevated.xray, d: H.r.d }); return H.r.d < 6; });
+        if (baja) await foto(`${id}-${k}`);
+        if (fin) break;
+      }
+      const f = await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, F = g.manejo.f, o = { d: H.r.d, dano: v.damage, T: H.T, cerca: [] };
+        if (F) for (const [k, m] of F.muros) if (Math.hypot(m.x - v.pos.x, m.z - v.pos.z) < 9 + m.l / 2) o.cerca.push(k);
+        if (v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } return o; });
+      nota(id, f); check(`${n} ${id}: pasa la boca`, f.d < 25 || f.T.length < 8, { d: f.d });
     }
   }
 } else if (parte === 'joystick') {
