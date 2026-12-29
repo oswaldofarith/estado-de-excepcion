@@ -13,7 +13,15 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const suave = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+const nada = () => {};
+
 export const carril = (e) => (e.oneway ? 0 : Math.max(1.6, e.w * 0.25));
+
+// el puente y la calle de abajo son pisos distintos; en una rampa empinada el de adelante va más alto y es el mismo piso
+export const otroPiso = (a, b) => {
+  const d = Math.abs(a.y - b.y);
+  return d >= 2 && d >= 2 + 0.1 * Math.min(20, Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z));
+};
 
 // ---------- cajas ----------
 export const caja = (x, z, h, hl, hw) => ({ x, z, c: Math.cos(h), s: Math.sin(h), hl, hw, R: Math.hypot(hl, hw) });
@@ -124,7 +132,10 @@ export class Esquiva {
   // una vez por cuadro: cuánto lleva quieto cada quien
   cuadro(dt, player) {
     this.reloj += dt; this.cupo = 1;
-    for (const v of this.tr.vehicles) v.quieto = v.absSpeed < 0.3 ? (v.quieto || 0) + dt : 0;
+    for (const v of this.tr.vehicles) {
+      v.quieto = v.absSpeed < 0.3 ? (v.quieto || 0) + dt : 0;
+      if (v.rodea && (v.driver !== 'police' || v.mode !== 'cruise' || v.dead)) this.sueltaPatrulla(v); // te la llevaste, o salió a perseguir
+    }
     const j = this.jug, p = player.pos;
     if (Math.hypot(p.x - j.x, p.z - j.z) > 0.6) { j.x = p.x; j.z = p.z; j.t = 0; } else j.t += dt;
   }
@@ -156,11 +167,50 @@ export class Esquiva {
     const fx = Math.cos(o.heading), fz = Math.sin(o.heading);
     let best = null, bd = 6 + o.t.L / 2;
     for (const c of this.tr.vehicles) {
-      if (c === o || Math.abs(c.y - o.y) >= 2) continue;
+      if (c === o || otroPiso(o, c)) continue;
       const ox = c.pos.x - o.pos.x, oz = c.pos.z - o.pos.z, a = ox * fx + oz * fz;
       if (a > 0 && a - c.t.L / 2 < bd && Math.abs(-ox * fz + oz * fx) < 1.6) { bd = a - c.t.L / 2; best = c; }
     }
     return best;
+  }
+
+  // las patrullas de ronda manejan por su cuenta (police.js) y solo saben frenar: mientras rodean, las lleva la huella, y
+  // al terminar siguen su ronda desde ahí
+  patrulla(v, dt, player) {
+    if (!v.rodea) {
+      const n = v.nav, q = v.pat || (v.pat = {});
+      if (this.apagada || v.mode !== 'cruise' || v.dead || !n || !n.to || !n.from || !n.edge || n.back > 0 || (q.eV || 0) > this.reloj || Object.hasOwn(v, 'drive')) return;
+      q.eV = this.reloj + 0.2;
+      const blk = this.estorbo(v, player);
+      if (!blk || !graph.nodes.has(n.to.x + ',' + n.to.z)) return;
+      v.ai = Object.assign(q, { from: n.from, to: n.to, edge: n.edge, lane: carril(n.edge), speed: Math.max(0, v.speed), stuck: 0, esq: null, cola: null, blk });
+      this.tr.pickNext(v);
+      if (!this.busca(v, player)) { v.ai = null; return; }
+      v.rodea = true; v.drive = nada;
+    }
+    if (!this.sigue(v, dt, player) || !v.ai.esq) this.sueltaPatrulla(v);
+  }
+  sueltaPatrulla(v) {
+    const ai = v.ai || v.pat, n = v.nav;
+    if (n) Object.assign(n, { from: ai.from, to: ai.to, edge: ai.edge, stuck: 0, back: 0 });
+    if (v.drive === nada) delete v.drive;
+    ai.esq = null; v.ai = null; v.rodea = false;
+  }
+  // lo que está parado delante de la patrulla, en su carril
+  estorbo(v, player) {
+    const fx = Math.cos(v.heading), fz = Math.sin(v.heading);
+    let best = null, bd = v.t.L / 2 + 16;
+    const mira = (x, z, l, o) => {
+      const ox = x - v.pos.x, oz = z - v.pos.z, a = ox * fx + oz * fz;
+      if (a > 0 && a - l < bd && Math.abs(-ox * fz + oz * fx) < 2.3) { bd = a - l; best = o; }
+    };
+    for (const o of this.tr.vehicles) {
+      if (o === v || otroPiso(v, o)) continue;
+      mira(o.pos.x, o.pos.z, o.t.L / 2, o);
+      if (o.rear) mira(o.rear.x, o.rear.z, largoAtras(o.t), o);
+    }
+    if (player && !player.vehicle && Math.abs(v.lift || 0) < 1.5) mira(player.pos.x, player.pos.z, 0.5, player);
+    return best && this.parado(best) ? best : null;
   }
 
   // ¿este vehículo puede rodear? La Metrovía no sale de su carril y los buses de los terminales siguen sus andenes
@@ -181,7 +231,7 @@ export class Esquiva {
     const hl = v.t.L / 2, hw = v.t.W / 2;
     let C = null, yo = 0, best = null, bd = 18;
     for (const o of this.tr.vehicles) {
-      if (o === v || o === ai.blk || o.parkSlot || Math.abs(o.y - v.y) >= 2) continue;
+      if (o === v || o === ai.blk || o.parkSlot || otroPiso(v, o)) continue;
       const esq = !!(o.ai && o.ai.esq); // o alguien que viene rodeando por este carril
       if ((!esq && !(o.absSpeed < 2.5)) || Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) > 24 + hl) continue;
       const cs = Math.cos(o.heading), sn = Math.sin(o.heading), firme = !esq && this.parado(o);
@@ -213,7 +263,7 @@ export class Esquiva {
     // lo que está quieto cerca de la calle, con el sitio que ocupa en ella
     const quietos = [], mueven = [], pts = [];
     for (const o of this.tr.vehicles) {
-      if (o === v || Math.abs(o.y - v.y) >= 2) continue;
+      if (o === v || otroPiso(v, o)) continue;
       const d = Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z);
       if (d > 170) continue;
       if ((o.quieto || 0) < 0.4 && o.absSpeed >= 0.3) { mueven.push(o); continue; }
@@ -426,7 +476,7 @@ export class Esquiva {
     const yo = caja(v.pos.x, v.pos.z, v.heading, hl + 0.05, hw + 0.05);
     const est = [];
     for (const o of this.tr.vehicles) {
-      if (o === v || Math.abs(o.y - v.y) >= 2) continue;
+      if (o === v || otroPiso(v, o)) continue;
       const rx = o.pos.x - v.pos.x, rz = o.pos.z - v.pos.z;
       if (rx * rx + rz * rz > (lejosD + hl + o.t.L / 2 + (o.rear ? 14 : 0) + 8) ** 2) continue;
       if ((rx * cd + rz * sd) * sg < -hl - 1 && !o.rear) continue; // quedó atrás
@@ -459,6 +509,7 @@ export class Esquiva {
     if (ai.speed < 0) ai.speed = 0;
     e.i += ((alante ? 1 : -1) * ai.speed * dt) / PASO;
     ai.stuck = ai.speed < 0.3 ? ai.stuck + dt : 0;
+    if (alante && b.dir < 0 && ai.stuck > 1.5) return deja(1); // retrocedía para tener espacio y ya hay alguien atrás
     if (ai.stuck > 5) {
       // trabado a medio paso: si apenas salía, regresa por donde vino y vuelve a intentar; si no, sigue como siempre
       if (alante && b.dir > 0 && b.s < T[0].s + 10 && !v.t.trailer) { e.dir = -1; ai.stuck = 0; }

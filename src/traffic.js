@@ -25,7 +25,7 @@ import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
 import { Peatones3D } from './peatones3d.js';
-import { Esquiva, largoAtras } from './esquiva.js';
+import { Esquiva, largoAtras, otroPiso } from './esquiva.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
@@ -321,7 +321,7 @@ export class Traffic {
       }
     };
     for (const o of this.vehicles) {
-      if (o === v || Math.abs(o.y - v.y) >= 2) continue;
+      if (o === v || otroPiso(v, o)) continue;
       // un carro y el bus se esperan el uno al otro (el bus sale del andén cruzando su carril): pasa el bus
       // (y si lleva rato trabado, avanza despacio igual: los carros le abren paso)
       if (v.metro && !o.metro && (ai.stuck > 6 || (ai.stuck > 4 && o.ai && o.ai.stuck > 2))) continue;
@@ -596,6 +596,8 @@ export class Traffic {
         // los carros de una misión (v.keep) no desaparecen por estar lejos o trabados; los tráileres trabados (en la
         // fila del puerto o detrás de uno parado al final del mapa) solo cuando ya no se ven
         if (!alive || (!v.keep && (d > (v.metro ? 380 : 300) || (v.ai.stuck > (v.metro ? 25 : 8) && d > (v.t.cargo ? 160 : 60))))) this.removeVehicle(v);
+      } else if (v.driver === 'police') {
+        if (this.esquiva) this.esquiva.patrulla(v, dt, player); // la patrulla de ronda también rodea lo que está parado
       } else if (v.driver === null) {
         if (d > 380 && !v.own) this.removeVehicle(v); // el carro propio se queda donde lo dejaste
         else if (v.absSpeed > 0.05) v.drive(dt, 0, 0, true);

@@ -124,13 +124,14 @@ for (let k = 0; k < (SEG * 1000) / DT; k += 3) {
   const url = await page.evaluate(({ DT, foto }) => { for (let i = 0; i < 3; i++) window.__paso(DT); return foto ? window.__A.foto() : null; }, { DT, foto: film ? k * DT > 7000 : k % 180 === 0 && k > 0 });
   if (url) fs.writeFileSync(`${FILM}/${String(nf++).padStart(4, '0')}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
 }
-const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).sort((a, b) => a - b); return { llegaron: A.suyos.length, pasaron: A.pasaron, golpes: A.golpes, esq: A.esq / A.ms.length, plan: A.plan || 0, medio: m.reduce((x, y) => x + y, 0) / m.length, p99: m[Math.floor(m.length * 0.99)], cuenta: window.__gye.traffic.esquiva.cuenta, movido: Math.hypot(A.o.pos.x - A.q.x, A.o.pos.z - A.q.z) }; });
+const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).sort((a, b) => a - b); return { patrullas: window.__gye.traffic.vehicles.filter((v) => v.driver === 'police' && v.mode === 'cruise' && (v.quieto || 0) > 12 && Math.hypot(v.pos.x - A.o.pos.x, v.pos.z - A.o.pos.z) < 35).length, llegaron: A.suyos.length, pasaron: A.pasaron, golpes: A.golpes, esq: A.esq / A.ms.length, plan: A.plan || 0, medio: m.reduce((x, y) => x + y, 0) / m.length, p99: m[Math.floor(m.length * 0.99)], cuenta: window.__gye.traffic.esquiva.cuenta, movido: Math.hypot(A.o.pos.x - A.q.x, A.o.pos.z - A.q.z) }; });
 di(`${nombre}: pasaron ${r.pasaron} de ${r.llegaron}; tráfico ${r.medio.toFixed(3)} ms por cuadro (99%: ${r.p99.toFixed(2)}), de eso rodear ${r.esq.toFixed(3)} (la maniobra más cara ${r.plan.toFixed(1)} ms); maniobras ${JSON.stringify(r.cuenta)}; golpes ${JSON.stringify(r.golpes)}; obstáculo movido ${r.movido.toFixed(2)} m`);
 if (MODO === 'ahora') {
   check('llegaron carros', r.llegaron >= 4, r.llegaron);
   check('siguen su camino', r.pasaron >= r.llegaron - 2, `${r.pasaron}/${r.llegaron}`);
   // (lejos del obstáculo, en otros cruces, el tráfico de siempre a veces se roza)
   const cerca = r.golpes.filter((g) => g[3] || g[4] < 70);
+  check('ninguna patrulla de ronda se queda detrás', r.patrullas === 0, r.patrullas);
   check('sin golpes al rodear', cerca.length === 0, JSON.stringify(cerca));
 }
 // la pantalla del juego, tal como se ve

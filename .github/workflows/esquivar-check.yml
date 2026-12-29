@@ -30,6 +30,7 @@ jobs:
           for c in avenida calle curva puente cruce; do node pipeline/smoke-esquivar.mjs 8 "$c" > "/tmp/s-$c.txt" 2>&1 & done
           node pipeline/smoke-esquivar-casos.mjs 6 > /tmp/s-casos.txt 2>&1 &
           node pipeline/smoke-esquivar.mjs 4 avenida grandes > /tmp/s-grandes.txt 2>&1 &
+          node pipeline/smoke-esquivar-patrulla.mjs 8 > /tmp/s-patrulla.txt 2>&1 &
           for p in $(jobs -p); do wait $p || M=1; done
           cat /tmp/s-*.txt
           exit ${M:-0}
