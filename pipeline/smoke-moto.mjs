@@ -15,7 +15,7 @@ await import('../src/carmodels.js'); await import('../src/propcars.js');
 const { sientaJugador } = await import('../src/mototaxi.js');
 const { Player } = await import('../src/player.js');
 const { gente, setGenteK } = await import('../src/gente.js');
-const { SPEC, quieto, avanza, poseEnMoto, sientaEnMoto } = await import('../src/enmoto.js');
+const { SPEC, quieto, avanza, poseEnMoto, sientaEnMoto, sigueManubrio } = await import('../src/enmoto.js');
 const { planBoard, planExit, solvePose, seatScale } = await import('../src/subir.js');
 const { HERO_BODY } = await import('../src/herobody-data.js');
 const THREE = await import('three');
@@ -76,7 +76,17 @@ for (const s of [1, 0.93]) {
   corre(1, { speed: 0.2, throttle: 0, yawRate: 0 }); check('para: baja el pie', e.pie === 1);
   corre(1 / 60, { impact: 14 }); corre(0.08, { impact: 0 }); const g = e.golpe; corre(1.5); check('choque: lo sacude y se le pasa', g > 0.1 && g < 0.5 && Math.abs(e.golpe) < 0.01, [g, e.golpe]);
   for (let i = 0; i < 300; i++) avanza(e, { speed: Math.random() * 60 - 20, yawRate: Math.random() * 8 - 4, accel: Math.random() * 400 - 200, impact: Math.random() * 40 }, Math.random() * 0.05);
-  check('con números locos sigue entero', Object.values(e).every(Number.isFinite) && Math.abs(e.golpe) < 0.6, e);
+  check('con números locos sigue entero', Object.values(e).flat().every(Number.isFinite) && Math.abs(e.golpe) < 0.6, e);
+}
+// ---------- un choque de frente dobla el manubrio: las manos van con él ----------
+{
+  const { Damage } = await import('../src/damage.js'), v = new Vehicle(world, tipo, 0, 0, 0), d = new Damage({ add() {}, remove() {} }), e = { ...quieto(), pie: 0 };
+  for (let i = 0; i < 3; i++) d.dent(v, { x: 1, z: 0.1, nx: -1, nz: 0 }, 1, true);
+  const ud = v.mesh.userData.body.userData; for (let i = 0; i < 60; i++) sigueManubrio(e, ud, 1 / 60);
+  const Q = ud.dentGeo.attributes.position.array, lado = (z) => { const L = []; for (let i = 0; i < Q.length; i += 3) if (ud.orig[i + 1] > 0.95 && ud.orig[i + 2] * z > 0.3) L.push([Q[i], Q[i + 1], Q[i + 2]]); return media(L); };
+  const V = cuerpo(poseEnMoto(e, 1, nueva()), { x: SPEC.seat.x, z: 0, s: 1 }), l = lado(-1), r = lado(1), f = (h, q) => { const m = mano(V, h); return Math.hypot(m[0] - q[0], m[1] - q[1]); };
+  check('chocada: las manos siguen en el manubrio doblado', bar[0] - l[0] > 0.02 && f('foreL', l) < 0.13 && f('foreR', r) < 0.13, { corrió: bar[0] - l[0], manos: [f('foreL', l), f('foreR', r)] });
+  ud.dentGeo = null; for (let i = 0; i < 60; i++) sigueManubrio(e, ud, 1 / 60); check('arreglada: vuelven a su sitio', Math.hypot(...e.mL, ...e.mR) < 1e-3);
 }
 // ---------- en el juego ----------
 {

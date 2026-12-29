@@ -70,6 +70,26 @@ await E(() => {
   H.nuevo = (k, x, z, h) => { if (k === 'propio') { H.pon(g.ownCar, x, z, h); return g.ownCar; } const v = new V(W, H.tipo(k), x, z, h); T.addVehicle(v); return v; };
   H.sube = (v) => { if (P.vehicle && P.vehicle !== v) { P.vehicle.driver = null; P.vehicle.vel.x = P.vehicle.vel.z = 0; } v.driver = 'player'; v.keep = true; v.fuel = 1; P.vehicle = v; P.mesh.visible = false; P.pos.x = v.pos.x; P.pos.z = v.pos.z; };
   H.solo = () => { T.maxCars = 0; T.maxPeds = 0; T.life.spawnAny = () => {}; for (const v of [...T.vehicles]) if (v !== P.vehicle && v !== g.ownCar) T.removeVehicle(v); };
+  H.trazo = (pts) => { const Q = []; for (let k = 0; k < pts.length - 1; k++) { const [a, b] = pts[k], [c, d] = pts[k + 1], n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / 3)); for (let q = 0; q < n; q++) Q.push([a + ((c - a) * q) / n, b + ((d - b) * q) / n]); } Q.push(pts[pts.length - 1]); return { P: Q, i: 0, d: 1e9 }; };
+  // apunta a un punto de la ruta más adelante; si se traba, retrocede
+  H.piloto = (vmax = 16) => {
+    let last = P.vehicle.heading, quieto = 0, atras = 0;
+    H.p.piloto = (v, dt) => {
+      const r = H.r, sp = v.speed; if (!r) return { t: 0, s: 0, b: true };
+      let i = r.i, d = 1e9; for (let j = r.i; j < Math.min(r.P.length, r.i + 40); j++) { const e = Math.hypot(r.P[j][0] - v.pos.x, r.P[j][1] - v.pos.z); if (e < d) { d = e; i = j; } }
+      r.i = i; let j = i, a = 0; const lej = 7 + v.absSpeed * 0.75; while (j < r.P.length - 1 && a < lej) { a += 3; j++; }
+      let k = j; a = 0; while (k < r.P.length - 1 && a < 14 + sp * (vmax > 20 ? 1.8 : 0.9)) { a += 3; k++; }
+      const an = (x) => Math.atan2(r.P[x][1] - v.pos.z, r.P[x][0] - v.pos.x);
+      const diff = ang(v.heading, an(j)), curva = Math.abs(ang(an(j), an(k))), yaw = ang(last, v.heading) / Math.max(dt, 1e-3); last = v.heading;
+      r.d = Math.hypot(r.P[r.P.length - 1][0] - v.pos.x, r.P[r.P.length - 1][1] - v.pos.z);
+      if (v.damage > 0.5) { if (v.fire && typeof v.fire === 'object') { g.damage.burning.delete(v); v.fire = null; } v.burnt = false; g.damage.repair(v); v.willBurn = false; }
+      if (atras > 0) { atras -= dt; return { t: -0.9, s: -Math.sign(diff) * 0.8, b: false }; }
+      quieto = Math.abs(sp) < 0.5 ? quieto + dt : 0; if (quieto > 2.5) { quieto = 0; atras = 1.6; }
+      const m = Math.min(v.t.max * 0.92, curva > 0.7 || Math.abs(diff) > 0.7 ? 6 : curva > 0.35 ? 9 : curva > 0.15 ? Math.min(vmax, 18) : vmax);
+      let s = Math.max(-1, Math.min(1, diff * 2.4 - yaw * 0.22)); if (sp < 0) s = -s;
+      return { t: sp > m + 2 ? -0.5 : sp > m ? 0.1 : 1, s, b: false };
+    };
+  };
   // de cerca, desde (a, b, h) en metros de la moto: adelante, a su derecha y hacia arriba
   H.hoja = (v, camaras, w = 620, h = 520, titulo = '') => {
     window.__ver = true;
@@ -131,18 +151,18 @@ if (parte === 'poses') {
     }, [baja, q]);
     bien(`${vista} ${n}`, r); await foto(`${pre}-${vista}-${n}`);
   }
-} else if (parte === 'tunel') {
-  const L = await E(async () => { const g = window.__gye, H = window.__H, P = g.player, el = g.elevated, p = el.paths.filter((q) => q.kind === 't').sort((a, b) => b.sB - b.sA - a.sB + a.sA)[0] || null; if (!p) return null; window.__S = el.samples(p, p.sA + (p.sB - p.sA) * 0.4, p.sA + (p.sB - p.sA) * 0.6, 2).map((q) => [q.x, q.z]); return { n: p.n, k: p.kind, L: p.L, pts: window.__S.length }; });
-  nota('túnel', L);
+} else if (parte === 'tunel') { // entra manejando al más corto y se detiene en la mitad
   for (const [vista, baja] of [['arriba', false], ['detras', true]]) {
     const r = await E(async (baja) => {
-      const g = window.__gye, H = window.__H, P = g.player, S = window.__S, v = (window.__m ||= H.nuevo('moto_', S[0][0], S[0][1], 0)); H.sube(v); H.solo(); g.setView(baja);
-      const h = Math.atan2(S[3][1] - S[0][1], S[3][0] - S[0][0]), vuelve = () => { H.pon(v, S[0][0], S[0][1], h); v.el = null; if (g.elevated.engancha) g.elevated.engancha(v); };
-      Object.assign(H.p, { t: 0, s: 0, b: true }); vuelve(); await H.listo(); H.p.b = false; H.p.t = 0.4; await H.corre(1.2);
+      const g = window.__gye, H = window.__H, P = g.player, el = g.elevated, p = el.paths.filter((q) => q.kind === 't').sort((a, b) => a.sB - a.sA - b.sB + b.sA)[0];
+      const S = el.samples(p, Math.max(0, p.sA - 5), Math.min(p.L, p.sB + 5), 3).map((q) => [q.x, q.z]), h = Math.atan2(S[1][1] - S[0][1], S[1][0] - S[0][0]);
+      if (window.__m) { P.vehicle = null; g.traffic.removeVehicle(window.__m); } P.pos.x = S[0][0]; P.pos.z = S[0][1]; P.mesh.visible = true;
+      const v = (window.__m = H.nuevo('moto_', S[0][0], S[0][1], h)); H.sube(v); H.solo(); g.setView(baja); H.p.piloto = null; H.r = null; Object.assign(H.p, { t: 0, s: 0, b: true }); await H.listo();
+      H.pon(v, S[0][0], S[0][1], h); await H.corre(0.8); H.p.b = false; H.r = H.trazo(S); H.piloto(14); await H.corre(40, () => H.r.i / H.r.P.length >= 0.5);
       const capas = (o) => { const q = new Set(); o.traverse((m) => m.isMesh && q.add(m.layers.mask)); return [...q].join(); };
-      return { ...H.como(v), moto: capas(v.mesh), suyas: capas(P.mesh), el: P.mesh.visible, y: 0, z: 0, alto: v.y };
+      return { ...H.como(v), moto: capas(v.mesh.userData.body), suyas: capas(P.mesh), lift: v.lift, n: p.n, i: H.r.i / H.r.P.length };
     }, baja);
-    bien(`túnel ${vista}`, r); if (!antes) check(`túnel ${vista}: se dibuja junto con la moto`, r.moto === r.suyas, r); await foto(`${pre}-${vista}`);
+    bien(`túnel ${vista}`, r); if (!antes) check(`túnel ${vista}: adentro, y se dibuja junto con la moto`, r.moto === r.suyas && r.lift < -1.5, r); await foto(`${pre}-${vista}`);
   }
 } else if (parte === 'sube') {
   for (const lado of [-1, 1]) for (const baja of [true, false]) {
@@ -150,7 +170,7 @@ if (parte === 'poses') {
     const r = await E(async ([lado, baja]) => {
       const g = window.__gye, H = window.__H, P = g.player, h = 1.2; const x = 53, z = -565;
       for (const w of [...g.traffic.vehicles]) if (w !== g.ownCar) { if (P.vehicle === w) P.vehicle = null; g.traffic.removeVehicle(w); }
-      P.vehicle = null; P.entering = null; P.mesh.visible = true; const v = (window.__m = H.nuevo('moto_', x, z, h)); v.locked = false; v.driver = null; v.keep = true; v.fuel = 1; H.solo(); g.setView(baja); H.p.b = false;
+      P.vehicle = null; P.entering = null; P.mesh.visible = true; H.solo(); const v = (window.__m = H.nuevo('moto_', x, z, h)); v.locked = false; v.driver = null; v.keep = true; v.fuel = 1; g.setView(baja); H.p.b = false;
       P.pos.x = x + 0.2 * Math.cos(h) - lado * 2 * Math.sin(h); P.pos.z = z + 0.2 * Math.sin(h) + lado * 2 * Math.cos(h); P.heading = Math.atan2(z - P.pos.z, x - P.pos.x); await H.listo();
       const T = [], cam = baja ? [[-2.8, lado * -3.0, 1.7, 0.85, 34]] : [[-3, -2.5, 6, 0.8, 26]], tira = (t) => T.push(H.hoja(v, cam, 360, 400, t));
       const una = async (seg, nom, fin) => { for (let i = 0; i <= seg * 60; i++) { if (i % 7 === 0) tira(`${nom} ${(i / 60).toFixed(2)} s`); await H.corre(1 / 60); if (fin && fin()) { tira(`${nom} ${(i / 60).toFixed(2)} s, listo`); break; } } };
@@ -163,14 +183,16 @@ if (parte === 'poses') {
     guarda(nom, u); delete r.T;
     if (antes) nota(nom, r); else { check(`${nom}: sube y se queda a la vista`, r.dentro && r.c.el && !r.c.muñeco, r); check(`${nom}: baja y queda de pie, de su tamaño`, r.fuera && Math.abs(r.giro[0]) + Math.abs(r.giro[1]) < 0.01 && Math.abs(r.e - 1) < 0.03, r); }
   }
-} else if (parte === 'rend') {
+} else if (parte === 'rend') { // en la misma página y alternados: con él, y con el muñeco de antes
   for (const [n, baja] of [['arriba', false], ['detras', true]]) {
     const r = await E(async (baja) => {
       const g = window.__gye, H = window.__H, P = g.player, v = (window.__m ||= H.nuevo('moto_', 53, -565, 1.8)); H.sube(v); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(baja); H.solo(); await H.listo();
-      const gl = g.renderer.getContext(), px = new Uint8Array(4), T = [], J = [], i = g.renderer.info; i.autoReset = false; let calls = 0, tris = 0;
-      for (let k = 0; k < 25; k++) { window.__ver = false; let t = window.__reloj(); window.__tick(); J.push(window.__reloj() - t); window.__ver = true; i.reset(); t = window.__reloj(); window.__tick(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T.push(window.__reloj() - t); calls = Math.max(calls, i.render.calls); tris = Math.max(tris, i.render.triangles); }
-      window.__ver = false; i.autoReset = true; const med = (l) => l.sort((a, b) => a - b)[l.length >> 1];
-      return { calls, tris, ms: Math.round(med(T)), js: +med(J).toFixed(2) };
+      const gl = g.renderer.getContext(), px = new Uint8Array(4), i = g.renderer.info, m = P.mesh, rd = v.mesh.userData.rider, R = {}; i.autoReset = false; let modo = 'él';
+      const fija = (o, f) => { let q = o.visible; Object.defineProperty(o, 'visible', { configurable: true, get: () => (modo === 'él' ? q : f), set: (x) => { q = x; } }); return () => { delete o.visible; o.visible = q; }; };
+      const quita = [fija(m, false), fija(rd, true)];
+      for (let k = 0; k < 40; k++) { modo = k % 2 ? 'muñeco' : 'él'; const q = (R[modo] ||= { T: [], J: [], calls: 0, tris: 0 }); window.__ver = false; let t = window.__reloj(); window.__tick(); q.J.push(window.__reloj() - t); window.__ver = true; i.reset(); t = window.__reloj(); window.__tick(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (k > 3) q.T.push(window.__reloj() - t); q.calls = Math.max(q.calls, i.render.calls); q.tris = Math.max(q.tris, i.render.triangles); }
+      for (const f of quita) f(); window.__ver = false; i.autoReset = true; const med = (l) => l.sort((a, b) => a - b)[l.length >> 1];
+      return Object.fromEntries(Object.entries(R).map(([k, q]) => [k, { calls: q.calls, tris: q.tris, ms: Math.round(med(q.T)), js: +med(q.J).toFixed(2) }]));
     }, baja);
     nota(n, r); await foto(`${pre}-${n}`);
   }

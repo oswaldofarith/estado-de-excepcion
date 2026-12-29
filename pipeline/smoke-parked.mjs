@@ -171,10 +171,12 @@ ok([sp, sm, sc].every((s) => s.v && s.v.driver === null && traffic.vehicles.incl
     }
     if (type === 'moto') {
       const r = v.mesh.userData.rider;
-      v.driver = 'player'; v.sync();
+      v.driver = 'ai'; v.sync();
       const on = r ? r.visible : true;
+      v.driver = 'player'; v.sync();
+      const el = !r || !r.visible; // el jugador va él mismo a la vista (enmoto.js)
       v.driver = null; v.sync();
-      ok(on && (!r || !r.visible), 'la moto lleva a alguien solo cuando la manejan');
+      ok(on && el && (!r || !r.visible), 'la moto lleva a alguien solo cuando la manejan');
     }
   });
   player.pos.x = 300; player.pos.z = 300;

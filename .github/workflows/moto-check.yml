@@ -77,9 +77,7 @@ jobs:
           - { n: sube, c: "moto sube" }
           - { n: sube-antes, c: "moto sube antes", antes: 1 }
           - { n: rend-pc, c: "moto rend" }
-          - { n: rend-pc-antes, c: "moto rend antes", antes: 1 }
           - { n: rend-tel, c: "moto rend tel" }
-          - { n: rend-tel-antes, c: "moto rend tel antes", antes: 1 }
           - { n: tipos-pc, c: "vistacarro tipos" }
           - { n: tipos-tel, c: "vistacarro tipos tel" }
           - { n: manejo, c: "manejo juego" }
