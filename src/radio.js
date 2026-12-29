@@ -3,8 +3,12 @@
 // Suena solo dentro de un vehículo. R o el botón 📻 pasan a la emisora siguiente y Q vuelve a la anterior;
 // después de la última viene «radio apagada». Si el navegador tiene una voz en español, los locutores
 // hablan con ella; si no, sus frases salen escritas debajo del nombre de la emisora.
+// En Admin → Radio (adminradio.js) se agregan frases y diálogos propios y se suben canciones: las subidas se
+// alternan con las compuestas, y el locutor las presenta mientras se cargan. Sin nada agregado, todo sigue igual.
 
 import { Talker, AM_SEGMENTS } from './radio-talk.js';
+import { radioPrefs } from './radioprefs.js';
+import { decode, gainFor } from './radioaudio.js';
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const CH = { M: [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10] };
@@ -347,6 +351,11 @@ export class Radio {
     this.talk = null;
     this.rng = makeRng((Date.now() ^ 0x5bd1e995) >>> 0);
     this.talker = new Talker(this.rng);
+    this.prefs = opts.prefs === undefined ? radioPrefs : opts.prefs; // lo agregado en Admin → Radio
+    if (this.prefs) { this.talker.own = (id) => this.prefs.view(id); this.prefs.onChange(() => this.prefsChanged()); }
+    this.mono = !!opts.mono; // teléfono: las canciones subidas se cargan en mono
+    this.files = new Map(); // canciones subidas ya cargadas: id → { state, buf, gain }
+    this.turn = {}; // por emisora: qué toca (canción subida o compuesta) y el mazo de las subidas
     this.ksCache = new Map();
     this.speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
     this.voices = [];
@@ -435,6 +444,7 @@ export class Radio {
       for (const g of [old.dry, old.rev, old.dly]) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.06); }
       setTimeout(() => { try { old.dry.disconnect(); old.rev.disconnect(); old.dly.disconnect(); } catch { /* ya desconectado */ } }, 1500);
     }
+    if (this.ses) this.stopFile(this.ses, 0.08);
     this.ses = null;
     this.idx = idx;
     const st = this.station;
@@ -454,7 +464,13 @@ export class Radio {
       const song = st.song(this.rng);
       ses.song = song; ses.songBars = song.sections.reduce((a, s) => a + s[1], 0);
       ses.bar = 0; ses.st = 0; ses.mode = 'song';
-      if (st.am) { ses.mode = 'talk'; this.startTalk(this.talker.am(song.seg, this.clock()), ses.next); }
+      const sub = this.pickFile(st, true);
+      if (sub) {
+        // toca una subida: el locutor la presenta mientras se carga
+        ses.mode = 'talk'; ses.nextFile = sub; this.load(sub);
+        ses.nextSong = song;
+        this.startTalk(this.talker.remember([...(st.am ? this.talker.am(song.seg, this.clock()) : []), { text: this.talker.next(st.id, sub), voice: 'A' }]), ses.next);
+      } else if (st.am) { ses.mode = 'talk'; this.startTalk(this.talker.am(song.seg, this.clock()), ses.next); }
       else if (this.rng() < 0.2) { ses.mode = 'talk'; this.startTalk(this.talker.ident(st, this.clock()), ses.next); }
       else ses.bar = 2 * Math.floor((this.rng() * ses.songBars * 0.6) / 2);
       this.ses = ses;
@@ -518,18 +534,27 @@ export class Radio {
       if (ses.mode === 'song') {
         if (ses.bar >= ses.songBars) { ses.mode = 'sting'; ses.bar = 0; ses.st = 0; continue; }
         st.play(this, ses.song, ses.bar, ses.st, t + jitter, sectionAt(ses.song, ses.bar));
+      } else if (ses.mode === 'file') {
+        // la canción subida suena sola: aquí solo se espera a que acabe
+        if (t < ses.fileEnd) { ses.next = Math.max(t + 0.01, Math.min(until, ses.fileEnd)); continue; }
+        ses.mode = 'sting'; ses.bar = 0; ses.st = 0; continue;
       } else if (ses.mode === 'sting') {
         if (ses.st === 0 && ses.bar >= 1) {
           ses.mode = 'talk'; ses.bar = 0;
-          const prev = ses.song;
+          const prev = ses.file || ses.song;
+          ses.file = null;
           ses.nextSong = st.song(this.rng);
-          if (st.am) ses.nextSong.seg = (prev.seg + 1) % AM_SEGMENTS;
-          this.startTalk(this.talkLines(st, prev, ses.nextSong), t);
+          if (st.am) ses.nextSong.seg = (ses.song.seg + 1) % AM_SEGMENTS;
+          ses.nextFile = this.pickFile(st);
+          if (ses.nextFile) this.load(ses.nextFile);
+          this.startTalk(this.talkLines(st, prev, ses.nextFile || ses.nextSong, ses.nextSong.seg), t);
           continue;
         }
         st.sting(this, ses.song, ses.st, t);
       } else if (ses.mode === 'talk') {
-        if (ses.st === 0 && this.talkOver(t)) {
+        if (ses.st === 0 && this.talkOver(t) && !this.waiting(ses, t)) {
+          const sub = ses.nextFile; ses.nextFile = null;
+          if (sub && this.startFile(ses, sub, t)) continue;
           ses.mode = st.am ? 'sting' : 'song';
           ses.song = ses.nextSong || st.song(this.rng); ses.nextSong = null;
           ses.songBars = ses.song.sections.reduce((a, s) => a + s[1], 0);
@@ -543,13 +568,96 @@ export class Radio {
     }
   }
 
-  talkLines(st, prev, next) {
-    if (st.am) return this.talker.am(next.seg, this.clock());
+  talkLines(st, prev, next, seg) {
+    if (st.am) {
+      const L = this.talker.am(seg, this.clock());
+      return next.file ? L.concat(this.talker.remember([{ text: this.talker.next(st.id, next), voice: 'A' }])) : L;
+    }
     const r = this.rng;
-    prev.title = prev.title || pick(r, st.titles); prev.artist = prev.artist || pick(r, st.artists);
+    if (!prev.file) { prev.title = prev.title || pick(r, st.titles); prev.artist = prev.artist || pick(r, st.artists); }
+    if (next.file) return this.talker.music(st, prev, next, this.clock());
     next.title = pick(r, st.titles); next.artist = pick(r, st.artists);
     if (next.title === prev.title) next.title = st.titles[(st.titles.indexOf(prev.title) + 1) % st.titles.length];
     return this.talker.music(st, prev, next, this.clock());
+  }
+
+  // ---------- canciones subidas ----------
+  // la que toca ahora, o null si toca una compuesta: se alternan (o solo las subidas, si así se escogió en Admin).
+  // En la AM va una después de cada dos bloques de noticias.
+  pickFile(st, tuning = false) {
+    const v = this.prefs && this.prefs.view(st.id);
+    const l = v ? v.songs.filter((s) => (this.files.get(s.id) || {}).state !== 'bad') : [];
+    if (!l.length) return null;
+    const q = this.turn[st.id] || (this.turn[st.id] = { n: 0, order: [], seen: new Set() });
+    const nueva = l.some((s) => !q.seen.has(s.id)); // una recién subida suena de una vez
+    if (v.sm !== 'solo' && !nueva && q.n > 0) { q.n--; return null; }
+    if (tuning && st.am && v.sm !== 'solo' && !nueva) return null;
+    q.n = st.am ? 2 : 1;
+    q.order = q.order.filter((id) => l.some((s) => s.id === id));
+    if (!q.order.length) {
+      q.order = l.map((s) => s.id);
+      for (let i = q.order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q.order[i], q.order[j]] = [q.order[j], q.order[i]]; }
+      if (q.order.length > 1 && q.order[0] === q.last) q.order.push(q.order.shift());
+    }
+    const s = (nueva && l.find((x) => !q.seen.has(x.id))) || l.find((x) => x.id === q.order[0]);
+    q.order = q.order.filter((id) => id !== s.id);
+    q.seen.add(s.id); q.last = s.id;
+    return { file: true, id: s.id, title: s.t, artist: s.a, g: s.g, song: s };
+  }
+
+  load(sub) {
+    let f = this.files.get(sub.id);
+    if (f && f.state !== 'bad') return f;
+    // tope de memoria: se guardan la que suena y la que viene
+    const keep = this.ses && this.ses.file && this.ses.file.id;
+    for (const k of [...this.files.keys()]) if (k !== keep && this.files.get(k).state !== 'bad') this.files.delete(k);
+    f = { state: 'cargando' };
+    this.files.set(sub.id, f);
+    this.prefs.audio(sub.song).then((b) => decode(b, this.mono, this.ctx)).then((buf) => { f.buf = buf; f.gain = sub.g || gainFor(buf) || 1; f.state = 'lista'; })
+      .catch((e) => { f.state = 'bad'; console.warn('canción subida que no se pudo cargar:', sub.title, e && e.message); });
+    return f;
+  }
+
+  // el locutor terminó y la canción todavía carga: sigue el fondo musical un rato más
+  waiting(ses, t) {
+    const f = ses.nextFile && this.files.get(ses.nextFile.id);
+    if (!f || f.state !== 'cargando') return false;
+    if (ses.waitTo === undefined) ses.waitTo = t + 12;
+    return t < ses.waitTo;
+  }
+
+  startFile(ses, sub, t) {
+    const f = this.files.get(sub.id), ctx = this.ctx;
+    ses.waitTo = undefined;
+    if (!f || f.state !== 'lista') return false;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = f.buf;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(f.gain, t + 0.04);
+    src.connect(g).connect(this.bus);
+    src.start(t);
+    ses.src = src; ses.srcGain = g; ses.file = sub; ses.mode = 'file';
+    ses.fileEnd = t + f.buf.duration + 0.15;
+    // la compuesta que venía queda para la cortina y el fondo de la siguiente presentación
+    if (ses.nextSong) { ses.song = ses.nextSong; ses.nextSong = null; ses.songBars = ses.song.sections.reduce((a, s) => a + s[1], 0); }
+    ses.bar = 0; ses.st = 0;
+    return true;
+  }
+
+  stopFile(ses, fade) {
+    if (!ses.src) return;
+    const t = this.ctx.currentTime, g = ses.srcGain.gain;
+    try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade); ses.src.stop(t + fade + 0.02); } catch { /* ya terminó */ }
+    ses.src = null;
+  }
+
+  // algo cambió en Admin: si se borró o se movió la canción que suena, se corta; lo que falló se vuelve a probar
+  prefsChanged() {
+    for (const [k, f] of this.files) if (f.state === 'bad') this.files.delete(k);
+    const ses = this.ses, st = this.station;
+    if (!ses || !st) return;
+    const ids = new Set(this.prefs.view(st.id).songs.map((s) => s.id));
+    if (ses.nextFile && !ids.has(ses.nextFile.id)) ses.nextFile = null;
+    if (ses.mode === 'file' && ses.file && !ids.has(ses.file.id)) { this.stopFile(ses, 0.1); ses.fileEnd = 0; }
   }
 
   // ---------- locutores ----------
@@ -570,7 +678,7 @@ export class Radio {
       tk.i++;
       if (tk.i >= tk.lines.length) { tk.done = true; this.unduck(); return; }
       const line = tk.lines[tk.i];
-      tk.text = line.text;
+      tk.text = line.text; tk.who = line.voice;
       if (tk.voice) {
         // si el navegador no avisa que terminó, se sigue igual pasado un tiempo prudente
         tk.lineEnd = t + line.text.length * 0.11 + 3;
@@ -582,11 +690,7 @@ export class Radio {
   }
 
   say(line, tk) {
-    const u = new SpeechSynthesisUtterance(line.text);
-    const v = this.voices[line.voice === 'B' && this.voices.length > 1 ? 1 : 0];
-    u.voice = v; u.lang = v.lang;
-    u.rate = this.station && this.station.am ? 1.02 : 1.08;
-    u.pitch = line.voice === 'B' && this.voices.length < 2 ? 0.8 : 1;
+    const u = utter(line, this.voices, this.station && this.station.am);
     u.volume = 0.95 * (this.audio && this.audio.voiceVol !== undefined ? this.audio.voiceVol : 1);
     const end = () => { if (this.talk === tk) { this.speaking = false; tk.lineEnd = Math.min(tk.lineEnd, this.ctx.currentTime + 0.25); } };
     u.onend = end; u.onerror = end;
@@ -612,13 +716,20 @@ export class Radio {
   }
 
   // ---------- pantalla ----------
+  // el nombre del locutor, si se le puso uno en Admin
+  whoName(v) {
+    const n = this.prefs && this.station ? this.prefs.view(this.station.id).n : null;
+    return n && n[v] ? n[v] + ': ' : '';
+  }
+
   paint(force) {
     const el = this.el;
     if (!el.box) return;
     const st = this.station, tk = this.talk, ses = this.ses;
     let now = '';
     if (!st) now = 'Radio apagada · R o 📻 para encender';
-    else if (tk && !tk.done && tk.text && this.ctx && this.ctx.currentTime >= tk.at) now = `🎙 ${tk.text}`;
+    else if (tk && !tk.done && tk.text && this.ctx && this.ctx.currentTime >= tk.at) now = `🎙 ${this.whoName(tk.who)}${tk.text}`;
+    else if (ses && ses.mode === 'file' && ses.file) now = `♪ «${ses.file.title}»${ses.file.artist ? ' · ' + ses.file.artist : ''}`;
     else if (ses && ses.mode === 'song' && !st.am) {
       const s = ses.song;
       if (!s.title) { s.title = pick(this.rng, st.titles); s.artist = pick(this.rng, st.artists); }
@@ -885,8 +996,17 @@ function sectionAt(s, bar) {
   return 'end';
 }
 
+// una línea lista para decirse: 'B' usa la segunda voz (o la misma, más grave) y 'C', un oyente, una más aguda
+export function utter(line, voices, am) {
+  const u = new SpeechSynthesisUtterance(line.text), two = voices.length > 1;
+  const v = voices[line.voice !== 'A' && two ? 1 : 0];
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es';
+  u.rate = am ? 1.02 : 1.08;
+  u.pitch = line.voice === 'C' ? 1.3 : line.voice === 'B' && !two ? 0.8 : 1;
+  return u;
+}
 // voces en español, primero las latinoamericanas
-function pickVoices(all) {
+export function pickVoices(all) {
   const es = all.filter((v) => /^es([-_]|$)/i.test(v.lang));
   const rank = (v) => {
     const l = v.lang.toLowerCase().replace('_', '-');
