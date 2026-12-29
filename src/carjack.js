@@ -8,6 +8,7 @@ import { Builder, PRIM, M } from './geom.js';
 import { matActor } from './actors.js';
 import { heightAt } from './terrain.js';
 import { pisoEn } from './suelo.js';
+import { enAndenAlto } from './anden.js';
 import { openDoor, specOf } from './puerta.js';
 
 const SKIN = ['#8d5a3b', '#a26b47', '#c08a63', '#6e4630', '#d4a27c', '#b47a52'];
@@ -247,7 +248,8 @@ export class Carjack {
     let h = want;
     for (const off of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]) {
       const a = want + off;
-      if (!this.world.blocked(p.pos.x + Math.cos(a) * 2.2, p.pos.z + Math.sin(a) * 2.2)) { h = a; break; }
+      const x = p.pos.x + Math.cos(a) * 2.2, z = p.pos.z + Math.sin(a) * 2.2;
+      if (!this.world.blocked(x, z) && !enAndenAlto(x, z)) { h = a; break; }
     }
     p.heading += angDiff(p.heading, h) * Math.min(1, dt * 7);
     this.move(p, p.heading, p.speed, dt);
@@ -256,7 +258,7 @@ export class Carjack {
   move(p, heading, speed, dt) {
     if (!speed) return;
     const nx = p.pos.x + Math.cos(heading) * speed * dt, nz = p.pos.z + Math.sin(heading) * speed * dt;
-    if (!this.world.blocked(nx, nz)) { p.pos.x = nx; p.pos.z = nz; }
+    if (!this.world.blocked(nx, nz) && (!enAndenAlto(nx, nz) || enAndenAlto(p.pos.x, p.pos.z))) { p.pos.x = nx; p.pos.z = nz; }
   }
 
   // pone el cuerpo y anima piernas y brazos según lo que está haciendo

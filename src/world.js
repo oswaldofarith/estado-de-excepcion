@@ -13,6 +13,7 @@ import { Forest } from './trees.js';
 import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque.js';
 import { Franjas } from './franjas.js';
 import { enEstacion, huella } from './metrovia.js';
+import { HOLGURA } from './anden.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
@@ -122,6 +123,8 @@ export class World {
     this.chunkHooks = []; // fn(datos, group, {x0,z0,x1,z1}): decorado que depende de las calles del chunk
     this.extraTiles = []; // fn(i, j) → true: cuadro sin calles que se arma igual, solo con el suelo (arrozal.js)
     this.waterSegs = new Map();
+    this.carSegs = new Map(); // solo para vehículos: lo que cierra la boca de los andenes de la Metrovía (anden.js)
+    this.footSegs = new Map(); // solo a pie: sus barandas, casetas, torniquetes y bancas
     this.waterPolys = [];
     this.frameBudget = 1;
     this.onChunkData = null;
@@ -494,11 +497,12 @@ export class World {
   }
 
   // empuja un círculo fuera de edificios y agua; devuelve el vector de empuje total
-  collide(pos, r, out = { x: 0, z: 0, hit: false }) {
+  // aPie: quien se mueve es una persona
+  collide(pos, r, out = { x: 0, z: 0, hit: false }, aPie = false) {
     out.x = 0; out.z = 0; out.hit = false;
     const S = 8;
     const ci = Math.floor(pos.x / this.C), cj = Math.floor(pos.z / this.C);
-    const maps = [this.waterSegs];
+    const maps = [this.waterSegs, aPie ? this.footSegs : this.carSegs], R = r, rf = r - HOLGURA;
     for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
       const c = this.chunks.get(`${ci + di}_${cj + dj}`);
       if (c && c.segs) maps.push(c.segs);
@@ -508,6 +512,7 @@ export class World {
       const j0 = Math.floor((pos.z - r) / S), j1 = Math.floor((pos.z + r) / S);
       let moved = false;
       for (const map of maps) {
+        r = map === this.footSegs ? rf : R; // a una baranda o un torniquete se arrima más que a una pared
         for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
           const l = map.get(i * 100003 + j);
           if (!l) continue;
@@ -533,6 +538,7 @@ export class World {
       }
       if (!moved) break;
     }
+    r = R;
     // límites del mundo
     const B = this.bounds;
     if (pos.x < B.minX + r) { out.x += B.minX + r - pos.x; pos.x = B.minX + r; out.hit = true; }

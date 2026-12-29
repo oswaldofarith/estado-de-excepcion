@@ -8,6 +8,7 @@ import { Builder, PRIM, M, addPrism } from './geom.js';
 import { glowMat } from './fx.js';
 import { parkSlot } from './parked.js';
 import { edgesNear, distToEdge } from './graph.js';
+import { ESCALERA, ESC_W, ESC_PASOS, altoEscalera, muros, enMapa, agregaAnden } from './anden.js';
 import { rng, obx, frame, line, tree, palm, bench, lamp, parkedCar, truck, figure, flag, GABLE, VAULT } from './sur.js';
 
 const TAU = Math.PI * 2;
@@ -58,7 +59,8 @@ export class Sur2 {
     // ---------- Terminal de Integración 25 de Julio (Metrovía) ----------
     if (F('terminal25')) {
       const f = fr.terminal25;
-      // el edificio de boletería en el extremo, sólido; los andenes quedan libres
+      // el edificio de boletería en el extremo, sólido; a los andenes se sube por las escaleras de las puntas (anden.js)
+      for (const s of this.andenes25()) { agregaAnden(s, 'terminal25'); for (const q of enMapa(s, muros(s).pie)) w.addSeg(w.footSegs, ...q); }
       this.solidOnce('t25', this.h.ccw(f.rect(-f.L / 2 + 3, -f.L / 2 + 31, -f.D / 2 + 8, f.D / 2 - 10)));
       info('terminal25', 'Terminal de Integración 25 de Julio', 'La estación del sur de la Metrovía, en la Av. 25 de Julio: andenes techados donde los buses articulados y los alimentadores se cruzan.', f.cx, f.cz, 130, { short: 'Terminal 25 de Julio', big: true });
       north.site('terminal25', f.cx, f.cz, 130, () => this.terminal25());
@@ -249,6 +251,11 @@ export class Sur2 {
   }
 
   // ---------- Terminal de Integración 25 de Julio ----------
+  // los tres andenes, entre carriles: largo, ancho y dónde
+  andenes25() {
+    const f = this.fr.terminal25, u0 = -f.L / 2 + 36, u1 = f.L / 2 - 8;
+    return [-0.3, 0, 0.3].map((k) => { const [x, z] = f.F((u0 + u1) / 2, f.D * k); return { x, z, a: f.a, l: u1 - u0, w: 5.2, liso: true }; });
+  }
   terminal25() {
     const g = new THREE.Group(), b = new Builder(), bw = new Builder(), gl = new Builder(), glass = new Builder(), f = this.fr.terminal25, h = this.h;
     const L = f.L, D = f.D, R = rng(25);
@@ -263,6 +270,9 @@ export class Sur2 {
       f.box(b, pm, v - PW / 2 + 0.25, PH, pl, 0.04, 0.4, '#f2c230');
       // paneles de vidrio con puertas cada 12 m
       for (let u = pu0 + 3; u < pu1 - 3; u += 12) for (const s of [-1, 1]) { const [x, z] = f.F(u + 3, v + s * (PW / 2 - 0.1)); obx(glass, x, PH, z, 5.6, 2.3, 0.06, f.a, '#9cc6dc'); }
+      // la escalera de cada punta
+      const p = ESCALERA / ESC_PASOS;
+      for (const e of [-1, 1]) for (let k = 0; k < ESC_PASOS; k++) f.box(b, pm + e * (pl / 2 + p * (k + 0.5)), v, 0, p + 0.01, altoEscalera(k), ESC_W, '#b4b9bb');
       // columnas y bóveda de lámina con lucernario
       for (let u = pu0 + 2; u <= pu1 - 2; u += 12) for (const s of [-1, 1]) f.box(b, u, v + s * (PW / 2 - 0.6), PH, 0.35, 5.6, 0.35, '#5e6a72');
       const [x, z] = f.F(pm, v);
