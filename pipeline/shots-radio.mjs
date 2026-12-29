@@ -114,7 +114,8 @@ const layout = (page) => page.evaluate(() => {
   check(size, 'al bajarte la radio se apaga y se oculta', !r.on && !r.shown && !r.btn && r.out < 0.1, `salida ${r.out}`);
   // volver a subir: el mismo carro conserva su emisora
   const kept = await page.evaluate(() => window.__gye.player.near && window.__gye.player.near.radio);
-  await page.keyboard.press('KeyE');
+  // mientras termina de bajarse la tecla no hace nada: se insiste, como haría cualquiera
+  for (let n = 0; n < 20 && !(await waitFor(page, () => { const p = window.__gye.player; return !!p.vehicle || !!p.entering; }, 4000)); n++) await page.keyboard.press('KeyE');
   await waitFor(page, () => !!window.__gye.player.vehicle && window.__gye.radio.on, 200000);
   await page.waitForTimeout(600);
   check(size, 'el carro conserva su emisora', (await radio(page)).idx === kept, `emisora ${kept} · ` + JSON.stringify(await page.evaluate(() => { const g = window.__gye; return { arriba: !!g.player.vehicle, encendida: g.radio.on, emisora: g.radio.idx }; })));
