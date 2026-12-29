@@ -96,7 +96,7 @@ const Q = [[e[0] - O.tz * off, ye, e[1] + O.tx * off], [e[0] + O.tz * off, ye, e
       modo = d < CERCA ? (bajo ? 3 : 1) : bajo && v.lift < -4 ? 2 : 0;
       // en pleno túnel aunque la boca de al lado, por encima, quede cerca
       if (modo === 3 && this.modo === 2 && d > CERCA - 15) modo = 2;
-      if (modo === 1 && encima && alto < 3) sobre = q.s < el.techoA ? this.bocas.find((o) => o.t === el) : q.s > el.techoB ? this.bocas.findLast((o) => o.t === el) : null;
+      if (modo === 1 && encima && alto < 3) sobre = q.s < el.techoA ? this.bocas.find((o) => o.t === el) : q.s > el.techoB ? this.bocas.filter((o) => o.t === el).pop() : null;
     }
     if (on !== this.on || modo !== this.modo) {
       this.on = on; this.modo = modo;
