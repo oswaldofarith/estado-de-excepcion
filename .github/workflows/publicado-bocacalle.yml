@@ -4,20 +4,23 @@ on: { push: { branches: [comprueba-bocacalle] } }
 permissions: { contents: read }
 env: { SITIO_WEB: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
 jobs:
-  archivos:
+  carga:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: { ref: dist, path: _dist }
-      - run: node pipeline/publicado.mjs "$SITIO_WEB" _dist
-  jugar:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { equipo: [pc, tel], suerte: [1, 2] } }
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { suerte: [0, 1, 2], tanda: [a, b, c] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - run: BASE="$SITIO_WEB" SITIO=km17 MODO=ahora EQUIPO=${{ matrix.equipo }} SUERTE=${{ matrix.suerte }} node pipeline/shots-bocacalles.mjs capturas
+      - run: BASE="$SITIO_WEB" timeout 900 node pipeline/carga.mjs 8 ${{ matrix.suerte }}
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { suerte: [2, 3, 4], otra: [a, b] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: BASE="$SITIO_WEB" SITIO=km17 MODO=ahora EQUIPO=pc SUERTE=${{ matrix.suerte }} node pipeline/shots-bocacalles.mjs capturas
