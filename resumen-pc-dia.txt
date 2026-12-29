@@ -1,0 +1,7 @@
+ok   pc-dia: sale con su modelo y sus luces {"sale":true,"det":true,"micas":true,"tris":28515,"wheels":4,"doors":["1","-1"],"tex":1024,"L":5.51,"W":2.08,"H":2.16,"t":[5.45,2,1.84],"tag":{"name":"Dongfeng Z9 · patrullero","kind":"Diésel"},"hunde":{"nivel":0,"esquinas":[-0.001,-0.001,-0.001,-0.001],"peor":0.001,"antes":0.101,"sombra":0.03}}
+ok   pc-dia: las llantas pisan la calle {"nivel":0,"esquinas":[-0.001,-0.001,-0.001,-0.001],"peor":0.001,"antes":0.101,"sombra":0.03}
+ok   pc-dia: a 50 m usa la liviana, con su mismo dibujo y sin flotar, y de cerca vuelve la completa {"lejos":[1,true,5731],"hunde":0,"cerca":true,"tris":28515}
+ok   pc-dia: abre las dos puertas de adelante [true,{"1":1,"-1":1}]
+ok   pc-dia: chocada se abolla; quemada queda negra {"dent":true,"negra":true,"luces":false}
+ok   pc-dia: peso en pantalla {"con":{"fps":2.3,"triangles":640232,"calls":142},"sin":{"fps":1.5,"triangles":588196,"calls":129},"texturas":28}
+ok   pc-dia: sin errores en la consola 
