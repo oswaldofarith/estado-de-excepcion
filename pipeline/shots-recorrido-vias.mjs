@@ -183,6 +183,16 @@ if (parte !== 'trafico') await E(() => window.__H.solo());
 
 if (parte === 'fotos') {
   for (const f of mio(S.fotos)) { if (!quedan()) { nota({ sinTiempo: f.id }); continue; } try { await vistas(f.id, f.x, f.z, f.P, f.el ?? null, f.fin); nota({ id: f.id, ok: 1 }); } catch (e) { nota({ id: f.id, error: String(e).slice(0, 200) }); } }
+} else if (parte === 'detalle') {
+  // vistas elegidas a mano: punto, rumbo desde donde se mira, distancia y alto de la cámara
+  const DD = JSON.parse(fs.readFileSync(new URL('./recorrido-detalle.json', import.meta.url)));
+  for (const f of mio(DD)) {
+    if (!quedan()) { nota({ sinTiempo: f.id }); continue; }
+    try {
+      const c = await E(async (f) => { const g = window.__gye, H = window.__H, h = g.suelo.heightAt, a = f.az * Math.PI / 180, x = f.x + Math.cos(a) * f.dist, z = f.z + Math.sin(a) * f.dist; await H.listo(f.x, f.z, 0); g.setView(true); return [x, Math.max(h(x, z), h(f.x, f.z)) + f.alt, z, f.x, h(f.x, f.z) + (f.dy || 0), f.z, 55]; }, f);
+      await foto(f.id, c); nota({ id: f.id, ok: 1 });
+    } catch (e) { nota({ id: f.id, error: String(e).slice(0, 200) }); }
+  }
 } else if (parte === 'lomas') {
   for (const f of mio(S.lomas)) {
     if (!quedan()) { nota({ sinTiempo: f.id }); continue; }
