@@ -1,0 +1,2 @@
+ok   detalle: sale con su modelo y sus luces {"sale":true,"det":true,"micas":true,"tris":28515,"wheels":4,"doors":["1","-1"],"tex":1024,"L":5.51,"W":2.08,"H":2.16,"t":[5.45,2,1.84],"tag":{"name":"Dongfeng Z9 · patrullero","kind":"Diésel"},"hunde":{"nivel":0,"esquinas":[-0.001,-0.001,-0.001,-0.001],"peor":0.001,"antes":0.101,"sombra":0.03}}
+ok   detalle: sin errores en la consola 
