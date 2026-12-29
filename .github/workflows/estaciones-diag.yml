@@ -1,0 +1,27 @@
+name: Estaciones, diagnóstico (temporal)
+on:
+  push:
+    branches: [metrovia-estaciones-diag]
+permissions:
+  contents: read
+jobs:
+  vida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        de: [metrovia-estaciones, main]
+        n: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.de }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          sed -i "s/^if (sameRoute) fail/console.log('sameRoute', sameRoute);\nif (sameRoute) fail/" pipeline/smoke-life.mjs
+          seq 16 | xargs -P4 -I{} sh -c 'timeout 300 node pipeline/smoke-life.mjs > /tmp/v{}.txt 2>&1; echo "VUELTA ${{ matrix.de }} {} sale $? $(grep -a "^sameRoute" /tmp/v{}.txt) $(grep -a "^MAL" /tmp/v{}.txt | tr "\n" "|") $(grep -a "^frecuencia" /tmp/v{}.txt | cut -c1-90 | tr "\n" "|")"'
