@@ -1,0 +1,3 @@
+ok    tel-peso: seis tráileres a la vista {"con":{"ms":789.2,"tri":561771,"dib":200},"sin":{"ms":682.8,"tri":468346,"dib":150},"sync":0.014,"mem":{"geo":276,"tex":34},"lv":[2,2,2,2,1,2],"tris":4571}
+ok    tel-peso: archivos del tráiler que se bajaron 6
+ok    tel-peso: sin errores en la consola 
