@@ -1,0 +1,9 @@
+ok   pc: aparece con su modelo {"sale":true,"det":true,"micas":true,"tris":28515,"wheels":4,"doors":["1","-1"],"tex":1024,"L":5.51,"W":2.08,"H":2.16,"t":[5.45,2,1.84],"tag":{"name":"Dongfeng Z9 · patrullero","kind":"Diésel"},"hunde":{"nivel":0,"esquinas":[-0.001,-0.001,-0.001,-0.001],"peor":0.001,"antes":0.101,"sombra":0.03}}
+ok   pc: se sube por la puerta del conductor {"r":"ok","mio":true} puerta 1.00
+ok   pc: llevársela sube la alerta {"luces":true,"alerta":2}
+ok   pc: manejándolo, las llantas pisan la calle {"nivel":0,"esquinas":[-0.002,0.002,-0.001,0.003],"peor":0.003,"antes":0,"sombra":0.03}
+ok   pc: anda, dobla y le giran las ruedas {"d":8.6,"dh":0.1,"vel":12.5,"giro":[0.918,0.918,0.918,0.918],"pos":[[1.77,0.33,0.84],[1.77,0.4,-0.84],[-1.38,0.4,0.84],[-1.38,0.47,-0.84]]}
+ok   pc: manejando {"fps":3.4,"triangles":498241,"calls":125}
+ok   pc: al chocar contra otro carro se abolla {"dent":true,"d0":0,"d1":0.0044725953059813715,"dentro":true,"lv":0}
+ok   pc: se baja ok, puerta 0.57
+ok   pc: sin errores en la consola 
