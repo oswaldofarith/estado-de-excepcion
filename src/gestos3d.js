@@ -37,6 +37,7 @@ export class GestoDe {
   avanza(id, dt, libre = true) {
     if (!this.po) { if (!id) return false; this.po = nuevoGesto(); }
     if (this.po.w <= 0) this.po.lado = this.g.userData.gestoLado || 1;
+    this.po.compas = this.g.userData.compas ?? null; // el pulso de la música, si baila con otras (baile.js)
     return avanza(this.po, libre ? id : null, dt, 1, libre ? 1 : 2.6);
   }
   get w() { return this.po ? this.po.w : 0; }

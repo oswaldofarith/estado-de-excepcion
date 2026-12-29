@@ -60,6 +60,7 @@ export function decodeBaby(j) {
   const f = J.foot, suela = (j.suela || [-0.028 * j.alto, 0.052 * j.alto]).map((x) => (Array.isArray(x) ? x : [x - f[0], -f[1], 0])); // (Pelado trae ya sus puntos)
   // largo de la pierna frente a la del protagonista: su paso se acorta en la misma medida
   const manos = preparaManos(geo, j, joint); // para los gestos: sus medidas y sus manos
+  manos.gesto.suela = suela; // (para bailar: el talón se levanta sobre la punta)
   return { manos, geo, off, inv, suela, corto: j.corto || 0.74, pierna: (J.thigh[1] - J.foot[1]) / 0.83 };
 }
 
@@ -210,7 +211,7 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   for (const f of [B.footL, B.footR]) { const s = f === B.footL ? 1 : -1, P = padre(f); Q[f] = mezcla(Q[f], qmul(qconj(P), qaxis(Y, s * 0.1)), 0.2 + 0.8 * parada); }
 
   // un gesto (poses.js) manda sobre lo anterior; caminando, lo suelta
-  const ge = S.ge.avanza(g.userData.gesto, dt, v < 0.08); if (ge) { S.ge.aplica(Q, parada); if (S.ge.w > 0.3) cel.visible = false; }
+  const ge = S.ge.avanza(g.userData.gesto, dt, v < 0.08); if (ge) { S.ge.po.z0 = lado * 0.35 * parada * d.pierna; S.ge.aplica(Q, parada); if (S.ge.w > 0.3) cel.visible = false; }
 
   for (let j = 0; j < NB; j++) bones[j].quaternion.set(...Q[j]);
   // la cadera sube o baja hasta que la suela más baja toca el piso
@@ -218,7 +219,7 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   for (let j = 0; j < NB; j++) { const p = PARENT[j]; if (p < 0) { R[j] = Q[j]; T[j] = d.off[j].slice(); } else { R[j] = qmul(R[p], Q[j]); const o = qrot(R[p], d.off[j]); T[j] = [T[p][0] + o[0], T[p][1] + o[1], T[p][2] + o[2]]; } }
   let bajo = Infinity;
   for (const f of [B.footL, B.footR]) for (const s of d.suela) bajo = Math.min(bajo, T[f][1] + qrot(R[f], s)[1]);
-  bones[0].position.set(d.off[0][0] + (alto(W, fw, 0) * mv) * d.pierna + (ge ? S.ge.po.dx : 0), d.off[0][1] - bajo, d.off[0][2] + (alto(W, fw, 2) * mv + lado * 0.35 * parada) * d.pierna);
+  bones[0].position.set(d.off[0][0] + (alto(W, fw, 0) * mv) * d.pierna + (ge ? S.ge.po.dx : 0), d.off[0][1] - bajo, d.off[0][2] + (alto(W, fw, 2) * mv + lado * 0.35 * parada) * d.pierna + (ge ? S.ge.po.dz : 0));
   S.ge.manos(bones[0].position.toArray());
 }
 // inclinar la cabeza hacia abajo en la dirección en que mira

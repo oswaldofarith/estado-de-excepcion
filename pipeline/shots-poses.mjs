@@ -45,7 +45,7 @@ if (que === 'retratos') {
       [null, ...P].forEach((id, i) => { A.view.pose = id; window.__gira(id === 'corre' ? 37 : 72); [0, Math.PI / 2].forEach((a, f) => { x.drawImage(window.__cam(a + 0.12, W, H), i * w, f * h, w, h); }); A.view.pose = null; window.__gira(40); });
       o.u = q.toDataURL('image/jpeg', 0.9); return o;
     }).catch((e) => ({ err: String(e).slice(0, 300) }));
-    if (check(`${name}: sus poses`, u.n === (id === 'hero' ? 16 : 11), u.err || u.n)) guarda('retrato-' + id.replace(':', '-'), u.u);
+    if (check(`${name}: sus poses`, u.n === (id === 'hero' ? 16 : /^(baby|diva|sweet|queen)$/.test(id) ? 19 : 11), u.err || u.n)) guarda('retrato-' + id.replace(':', '-'), u.u);
     // grandes, para la lámina y para mirar las manos
     const g = await p.evaluate(() => { const A = window.__gye.admin, o = {}; for (const id of [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.dataset.pose)) { A.view.pose = id; window.__gira(id === 'corre' ? 37 : 72); o[id] = window.__cam(0.55, 720, 1080).toDataURL('image/jpeg', 0.93); A.view.pose = null; window.__gira(40); } window.__cam(0, 480, 800); return o; }).catch(() => ({}));
     for (const k in g) guarda(`grande-${id.replace(':', '-')}-${k}`, g[k]);
