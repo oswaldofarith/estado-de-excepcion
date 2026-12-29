@@ -1,0 +1,40 @@
+name: Tráileres en sus vías publicados (prueba)
+# Lo publicado en GitHub Pages: los mismos archivos que dist, y los tráileres por sus vías en la página de verdad
+on: { push: { branches: [comprueba-traileres] } }
+permissions: { contents: write }
+env: { SITIO: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: _dist }
+      - run: node pipeline/publicado.mjs "$SITIO" _dist
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: BASE="$SITIO" PARTE=${{ matrix.n }}/11 node pipeline/shots-traileres.mjs capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'fotos-${{ matrix.n }}', path: capturas }
+  guardar:
+    needs: [jugar]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas }
+      - run: |
+          cd capturas
+          git init -q -b capturas-publicado-traileres
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas de lo publicado"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-publicado-traileres
