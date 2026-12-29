@@ -21,13 +21,14 @@ const inPage = () => {
   // cámara a un lado de él, medida desde hacia dónde mira (ang 0 = de frente) y a su tamaño
   window.__retrato = (ang, dist, alto, mira, fov, w, h) => {
     const m = window.__ch().g, P = m.position, K = m.scale.x, cam = g.camera.clone(), R = g.renderer, c = R.domElement, a = -m.rotation.y + ang;
-    cam.clearViewOffset(); cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / (c.width / c.height))) * 180) / Math.PI; cam.near = 0.1; cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
+    cam.clearViewOffset(); cam.fov = (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * Math.max(1, w / h / (c.width / c.height))) * 180) / Math.PI; cam.near = Math.max(0.1, dist * K - 1.1); cam.aspect = c.width / c.height; cam.updateProjectionMatrix();
     cam.position.set(P.x + Math.cos(a) * dist * K, P.y + alto * K, P.z + Math.sin(a) * dist * K); cam.up.set(0, 1, 0); cam.lookAt(P.x, P.y + mira * K, P.z); cam.updateMatrixWorld(true);
     R.render(g.scene, cam);
     const q = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; q.width = w; q.height = h;
     q.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h);
     return { u: q.toDataURL('image/jpeg', 0.92), calls: R.info.render.calls, tris: R.info.render.triangles };
   };
+  // (near: lo que quede entre la cámara y ella, como la reja del jardín, no sale)
   // la deja en un gesto (en el segundo t de su reloj propio), sin esperar los pocos cuadros por segundo de esta prueba
   window.__gesto = (act, t, mira) => { const m = window.__ch().g, u = m.userData; u.S.t = t; for (let i = 0; i < 60; i++) { u.S.t = t; u.posa(1 / 30, { act, v: 0, mira }); } };
 };
