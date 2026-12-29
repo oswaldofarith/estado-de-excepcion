@@ -14,6 +14,11 @@ const T = await import('../src/terrain.js');
 
 const root = new URL('../', import.meta.url);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
+const fetch0 = globalThis.fetch;
+globalThis.fetch = async (f) => { const b = fs.readFileSync(new URL('public/data/' + f, root)); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+await T.loadTerrain('');
+globalThis.fetch = fetch0;
+const SENDA = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor', 'cycleway']);
 export const METRO = JSON.parse(fs.readFileSync(new URL('public/data/metroroutes.json', root), 'utf8'));
 export const S = METRO.stations;
 const C = 200, RG = 4, DOCK = 1.5; // DOCK: del borde del andén al centro del bus (citylife.js)
@@ -29,6 +34,22 @@ function region(i, j) {
   return regs.get(k);
 }
 const chunk = (i, j) => region(i, j)[`${i}_${j}`];
+// los pedazos de una senda, de metro en metro, que en la ladera quedan por encima del asfalto
+function asoma(r) {
+  const o = [];
+  for (let q = 0; q + 3 < r.p.length; q += 2) {
+    const [ax, az, bx, bz] = r.p.slice(q, q + 4), l = Math.hypot(bx - ax, bz - az) || 1, n = Math.ceil(l), nx = -(bz - az) / l, nz = (bx - ax) / l;
+    for (let k = 0; k < n; k++) {
+      const x = ax + ((bx - ax) * (k + 0.5)) / n, z = az + ((bz - az) * (k + 0.5)) / n;
+      if (!S.some((s) => !s.nm && Math.hypot(s.x - x, s.z - z) < s.l / 2 + 45)) continue;
+      const L = cerca(x, z);
+      if (![-0.5, -0.25, 0, 0.25, 0.5].some((f) => { const X = x + nx * f * r.w, Z = z + nz * f * r.w, y = alto(L, X, Z); return y > -Infinity && T.heightAt(X, Z) + 0.08 > y - 0.02; })) continue;
+      const e = 0.5 / n;
+      o.push({ p: [x - (bx - ax) * e, z - (bz - az) * e, r.w, x + (bx - ax) * e, z + (bz - az) * e, r.w], gradas: true });
+    }
+  }
+  return o;
+}
 // lo pintado, los parterres y las calzadas de un cuadro de la ciudad
 const armados = new Map();
 function cuadro(i, j) {
@@ -46,8 +67,11 @@ function cuadro(i, j) {
     out.marcas.push({ t, k: Math.floor(marks.uv[marks.idx[q] * 2] * 8) });
   }
   for (const r of ground) if (DRIVE.has(r.t)) for (let q = 0; q < r.p.length - 2; q += 2) out.calles.push({ ax: r.p[q], az: r.p[q + 1], bx: r.p[q + 2], bz: r.p[q + 3], w: r.w, o: r.o, m: r.m, t: r.t, n: r.n || r.t });
-  // (y las gradas de los pasos peatonales, que tapan el piso pero no son borde del carril)
+  // (y las gradas de los pasos peatonales, que tapan el piso pero no son borde del carril; en las laderas también asoman
+  // las sendas, que en lo plano quedan debajo del asfalto)
+  const ladera = T.hillsNear(x0, z0, x1, z1);
   const gradas = ground.filter((r) => r.t === 'steps').map((r) => ({ p: r.p.flatMap((v, q) => (q % 2 ? [v, r.w] : [v])), gradas: true }));
+  if (ladera) for (const r of ground) if (SENDA.has(r.t)) gradas.push(...asoma(r));
   for (const m of [...(d.medians || []), ...gradas]) {
     const p = m.p, n = p.length / 3, E = [];
     for (let q = 0; q < n; q++) {
@@ -221,13 +245,13 @@ function acomoda(m, u, v, g, llano) {
     if (Math.abs(me) < 0.005 && Math.abs(p) < 0.002) break;
   }
   const w = Math.min(...cortes.map((c) => c.w)), W = Math.max(...cortes.map((c) => c.w)), err = Math.max(...cortes.map((c) => Math.abs(c.e)));
-  if (err > 0.12 || W - w > 0.8 || new Set(cortes.map((c) => c.ka + c.kb)).size > 2) return null;
+  if (err > 0.14 || W - w > 0.8 || new Set(cortes.map((c) => c.ka + c.kb)).size > 2) return null;
   if (w / 2 < TINTA + 0.18 || pisa(m, U, V, G, LARGO + 0.3, TINTA + 0.1).length) return null;
   return { u: U, v: V, g: G, w, err, ka: cortes[5].ka, kb: cortes[5].kb };
 }
 // de todos los carriles antes del andén, el sitio limpio más cercano a DIST metros de la punta y al paso del bus: cuando
 // se arrima va derecho, pegado al andén (m.v), y cada metro que el carril se aparta de ahí pesa como PESO metros de distancia
-const DIST = 7.5, PESO = 12;
+const DIST = 7.5, PESO = 20;
 function busca(m, llano, lejos) {
   const L = m.s.l / 2, e = m.s.w / 2, cand = [];
   for (let d = 4; d < lejos; d += 0.5) {
@@ -243,7 +267,7 @@ function busca(m, llano, lejos) {
     }
   }
   cand.sort((a, b) => a.f - b.f);
-  for (const c of cand) { const r = acomoda(m, c.u, c.v, c.g, llano); if (r) return { ...r, d: -r.u - L, f: c.f, llano }; }
+  for (const c of cand) { const r = acomoda(m, c.u, c.v, c.g, llano); if (r && corrida(m, r.u, r.v, r.g) < 0.14) return { ...r, d: -r.u - L, f: c.f, llano }; }
   return null;
 }
 // (sin línea que lo separe solo cuando con sus dos bordes a la vista quedaría lejos del andén o del paso del bus)
@@ -261,20 +285,19 @@ export function sitio(s, l) {
 // lo que mide una marca puesta en (x, z) con rumbo a: cuánto se aparta del centro del carril y qué pisa
 export function mide(s, l, x, z, a) {
   const m = marco(s, l), [u, v] = m.UV(x, z), [p, q] = m.UV(x + Math.cos(a), z + Math.sin(a)), g = Math.atan2(q - v, p - u);
+  return { e: corrida(m, u, v, g), u, v, g, d: -u - s.l / 2, pisa: pisa(m, u, v, g, LARGO, TINTA) };
+}
+function corrida(m, u, v, g) {
   let e = 0;
   for (let d = -LARGO; d <= LARGO + 0.01; d += LARGO / 2) {
     const uu = u + d * Math.cos(g), vv = v + d * Math.sin(g), c = [false, true].map((ll) => carrilBus(m, uu, vv, g, ll)).filter(Boolean).sort((A, B) => Math.abs(A.c) - Math.abs(B.c))[0];
     e = Math.max(e, c ? Math.abs(c.c) : 9);
   }
-  return { e, u, v, g, d: -u - s.l / 2, pisa: pisa(m, u, v, g, LARGO, TINTA) };
+  return e;
 }
 
 // ---- en las laderas ----
 // la calzada no es plana ahí: la hoja de la marca se dobla para quedar justo encima del asfalto que dibuja el juego
-const fetch0 = globalThis.fetch;
-globalThis.fetch = async (f) => { const b = fs.readFileSync(new URL('public/data/' + f, root)); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
-await T.loadTerrain('');
-globalThis.fetch = fetch0;
 const pisos = new Map();
 function piso(i, j) { // triángulos de asfalto de un cuadro, con el relieve
   const k = `${i}_${j}`;
