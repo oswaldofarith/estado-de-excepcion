@@ -1,0 +1,152 @@
+[
+ {
+  "size": "pc",
+  "name": "en Plaza del Centenario se puede viajar",
+  "ok": true,
+  "extra": "estación 57"
+ },
+ {
+  "size": "pc",
+  "name": "Plaza del Centenario está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Biblioteca Municipal se puede viajar",
+  "ok": true,
+  "extra": "estación 25"
+ },
+ {
+  "size": "pc",
+  "name": "Biblioteca Municipal está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Florida se puede viajar",
+  "ok": true,
+  "extra": "estación 13"
+ },
+ {
+  "size": "pc",
+  "name": "Florida está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Floresta 1 se puede viajar",
+  "ok": true,
+  "extra": "estación 34"
+ },
+ {
+  "size": "pc",
+  "name": "Floresta 1 está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Aeropuerto se puede viajar",
+  "ok": true,
+  "extra": "estación 48"
+ },
+ {
+  "size": "pc",
+  "name": "Aeropuerto está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Colegio San Augustin se puede viajar",
+  "ok": true,
+  "extra": "estación 58"
+ },
+ {
+  "size": "pc",
+  "name": "Colegio San Augustin está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Boca 9 se puede viajar",
+  "ok": true,
+  "extra": "estación 81"
+ },
+ {
+  "size": "pc",
+  "name": "Boca 9 está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Iglesia La Dolorosa se puede viajar",
+  "ok": true,
+  "extra": "estación 90"
+ },
+ {
+  "size": "pc",
+  "name": "Iglesia La Dolorosa está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Terminal Bastión Popular se puede viajar",
+  "ok": true,
+  "extra": "estación 100"
+ },
+ {
+  "size": "pc",
+  "name": "Terminal Bastión Popular está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Bahía se puede viajar",
+  "ok": true,
+  "extra": "estación 114"
+ },
+ {
+  "size": "pc",
+  "name": "Bahía está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "los buses paran a los dos lados de la Plaza del Centenario",
+  "ok": true,
+  "extra": "-1 1"
+ },
+ {
+  "size": "pc",
+  "name": "hay gente que sube o baja",
+  "ok": true,
+  "extra": "12"
+ },
+ {
+  "size": "pc",
+  "name": "viaje de Plaza del Centenario a Biblioteca Municipal",
+  "ok": true,
+  "extra": "{\"ok\":true,\"at\":25,\"libre\":true,\"x\":114.05670485842367,\"z\":571.8327853952187}"
+ },
+ {
+  "size": "pc",
+  "name": "viaje de vuelta a Plaza del Centenario",
+  "ok": true,
+  "extra": "{\"ok\":true,\"at\":57,\"libre\":true,\"x\":-567.2041809642344,\"z\":-139.63167348778774}"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
