@@ -1,0 +1,3 @@
+ok    pc-peso: seis tráileres a la vista {"con":{"ms":2565.7,"tri":614676,"dib":255},"sin":{"ms":2241.9,"tri":512008,"dib":189},"sync":0.026,"mem":{"geo":375,"tex":41},"lv":[2,2,2,2,1,2],"tris":4571}
+ok    pc-peso: archivos del tráiler que se bajaron 6
+ok    pc-peso: sin errores en la consola 
