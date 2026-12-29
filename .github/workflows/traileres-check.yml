@@ -4,7 +4,7 @@ name: Tráileres en sus vías (pruebas y capturas)
 # de la página de Claude, y capturas de un tráiler en cada una de sus vías. Queda en la rama «capturas-traileres».
 on:
   push:
-    branches: [traileres-vias]
+    branches: [traileres-vias, traileres-ensayo]
   workflow_dispatch:
 
 permissions:

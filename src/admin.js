@@ -79,7 +79,7 @@ const OTHER_CARS = [
   ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula solo por sus sectores: el sur, el Suburbio, el noroeste, Pascuales y Durán'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
   ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
-  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
+  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor', 'Va y viene entre los puertos y la Perimetral, y espera en los patios de contenedores'], ['rig_p10', 'Tráiler sin contenedor', 'El mismo cabezal con el chasis vacío: en la calle y en los patios de contenedores'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
 // los hechos con Tripo van juntos, arriba de los demás, y salen buscando «tripo» o con el botón de la lista

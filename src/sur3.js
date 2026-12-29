@@ -11,6 +11,7 @@ import { Builder, PRIM, M, addPrism, addFlatPolygon } from './geom.js';
 import { glowMat } from './fx.js';
 import { rng, obx, frame, tree, palm, bench, lamp, parkedCar, truck, figure, flag, GABLE } from './sur.js';
 import { ambSpot } from './ambulance.js';
+import { parkSlot } from './parked.js';
 
 const TAU = Math.PI * 2;
 const CARS = ['#c8423b', '#f4f4f0', '#2b2f33', '#7d868c', '#2f6db5', '#e0b23a', '#9aa3a8'];
@@ -96,14 +97,10 @@ function stack(b, x, z, a, len, tiers, R) {
   if (tiers > 1) obx(b, x, 0, z, len, (tiers - 1) * CH - 0.04, 2.42, a, BOXES[Math.floor(R() * BOXES.length)]);
   obx(b, x, (tiers - 1) * CH, z, len, CH - 0.04, 2.42, a, BOXES[Math.floor(R() * BOXES.length)]);
 }
-// tráiler estacionado (cabezal y plataforma con contenedor), mira hacia a
+// tráiler esperando en el puerto (el centro de su plataforma en x, z), mirando hacia a: es de verdad y se puede manejar (parked.js)
 function parkedTrailer(b, x, z, a, R, withBox = true) {
-  const ca = Math.cos(a), sa = Math.sin(a);
-  obx(b, x + ca * 7.8, 0.6, z + sa * 7.8, 2.6, 2.9, 2.5, a, ['#c0392b', '#f4f4f0', '#1f5fae', '#2c3e50', '#e67e22'][Math.floor(R() * 5)]);
-  obx(b, x + ca * 6.0, 0.5, z + sa * 6.0, 3.2, 0.5, 2.3, a, '#2a2d31');
-  obx(b, x, 1.0, z, 12.6, 0.25, 2.4, a, '#33373b');
-  if (withBox) obx(b, x, 1.26, z, 12.2, CH, 2.44, a, BOXES[Math.floor(R() * BOXES.length)]);
-  for (const u of [-5.2, -4, 6.6, 8.6]) for (const v of [-1.1, 1.1]) b.addGeometry(PRIM.cyl8, M(x + u * ca - v * sa, 0.5, z + u * sa + v * ca, 1, 0.34, 1, -a, 0, Math.PI / 2), '#1a1a1a');
+  R(); if (withBox) R(); // (la misma cuenta de antes, para que el resto del patio no cambie de lugar)
+  parkSlot(x + Math.cos(a) * 5.1, z + Math.sin(a) * 5.1, a, { owner: b, type: withBox ? 'rig_box' : 'rig_flat' });
 }
 function chimney(b, x, z, h, r, stripes = true) {
   b.addGeometry(PRIM.cyl12, M(x, h / 2, z, r * 2, h, r * 2), '#d9d6cc');
