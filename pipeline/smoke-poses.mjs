@@ -8,6 +8,7 @@ import { Crowd, randomLook, stepWalk } from '../src/crowd.js';
 import { Peatones3D, PEATONES3D, decodePeaton, ponPeaton } from '../src/peatones3d.js';
 import { decodeBaby, makeBaby } from '../src/cafivababy.js';
 import { decodeJJ, makeJJ } from '../src/jj.js';
+import { decodeChelita, makeChelita } from '../src/chelita.js';
 import { prepara, cuerpoPelado } from '../src/pelado.js';
 import { AMIGO } from '../src/amigo.js';
 import { makeHero, animateHero, heroAction } from '../src/hero.js';
@@ -17,7 +18,7 @@ const check = (n, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok
 await MeshoptDecoder.ready;
 const lee = (f) => JSON.parse(fs.readFileSync(`public/personajes3d/${f}.json`, 'utf8'));
 const QUIETAS = POSES.filter((p) => esPose(p.id)).map((p) => p.id), DE_HEROE = POSES_HEROE.filter((p) => esPose(p.id)).map((p) => p.id), DT = 1 / 30;
-check('once poses, con su nombre', POSES.length === 11 && POSES.every((p) => p.nombre) && !POSES.some((p) => /victoria|pulgar/i.test(p.nombre)), POSES.map((p) => p.nombre).join(', '));
+check('catorce poses, con su nombre', POSES.length === 14 && POSES.every((p) => p.nombre) && !POSES.some((p) => /victoria|pulgar/i.test(p.nombre)), POSES.map((p) => p.nombre).join(', '));
 
 // ---------- los que tienen su propia malla ----------
 const v = new THREE.Vector3();
@@ -46,10 +47,10 @@ function prueba(nombre, raiz, mesh, cuadro, pon, s, mas = []) {
     const limpia = !(m && m.visible) && mesh.skeleton.bones.filter((b) => /^(mano|hand)[LR]$/.test(b.name)).every((b) => b.scale.x === 1);
     const una = !['brazos', 'cubre', 'pasadores', 'zapatos', 'chaqueta'].includes(id), prob = [];
     if (nan) prob.push(`${nan} valores rotos`); if (bajo < -0.045 * s || alto > 0.04 * s) prob.push(`piso ${(bajo / s).toFixed(3)}…${(alto / s).toFixed(3)}`); if (salto > 0.225 * s) prob.push(`salto ${(salto / s).toFixed(3)} (${donde})`);
-    if (cuantas !== (una ? 1 : 2)) prob.push(`${cuantas} manos`); if (lejos > 0.02) prob.push(`mano a ${lejos.toFixed(3)} de la muñeca`); if (!limpia) prob.push('no soltó la mano');
+    if (cuantas !== (id === 'cielo' ? 0 : una ? 1 : 2)) prob.push(`${cuantas} manos`); if (lejos > 0.02) prob.push(`mano a ${lejos.toFixed(3)} de la muñeca`); if (!limpia) prob.push('no soltó la mano');
     if (prob.length) mal.push(`${id}: ${prob.join(', ')}`);
   }
-  check(`${nombre}: las ${mas.length ? 'trece' : 'diez'} poses quietas`, !mal.length, mal.join(' · '));
+  check(`${nombre}: las ${mas.length ? 'quince' : 'trece'} poses quietas`, !mal.length, mal.join(' · '));
   // al caminar la suelta
   pon('brazos'); for (let k = 0; k < 40; k++) cuadro(DT, 0); for (let k = 0; k < 14; k++) cuadro(DT, 1.6); let q = 0; raiz.traverse((o) => { if (o.name === 'manos' && o.visible) q++; }); check(`${nombre}: al caminar la suelta`, q === 0);
   pon('corre'); let nan = 0, b = Infinity; for (let k = 0; k < 40; k++) { cuadro(DT, 3.8); if (k % 5 === 0) { toma().forEach((x) => { if (!Number.isFinite(x)) nan++; }); b = Math.min(b, piso()); } } check(`${nombre}: corre`, !nan && b > -0.05 * s, `piso ${(b / s).toFixed(3)}`); pon(null);
@@ -58,7 +59,7 @@ for (const id of ['cafiva-baby', 'cafiva-diva', 'cafiva-sweet', 'cafiva-queen'])
   const d = decodeBaby(lee(id)); d.id = id; d.mat = new THREE.MeshBasicMaterial(); const g = makeBaby(d);
   prueba(id, g, g.userData.mesh, (dt, sp) => g.userData.posa(dt, { v: sp }), (p) => { g.userData.gesto = p; }, 1);
 }
-{ const d = decodeJJ(lee('jj')); d.mat = new THREE.MeshBasicMaterial(); const g = makeJJ(d); prueba('jj', g, g.userData.mesh, (dt, sp) => g.userData.posa(dt, { v: sp }), (p) => { g.userData.gesto = p; }, 1); }
+for (const [id, dec, haz] of [['jj', decodeJJ, makeJJ], ['chelita', decodeChelita, makeChelita]]) { const d = dec(lee(id)); d.mat = new THREE.MeshBasicMaterial(); const g = haz(d); prueba(id, g, g.userData.mesh, (dt, sp) => g.userData.posa(dt, { v: sp }), (p) => { g.userData.gesto = p; }, 1); }
 for (const [id, o] of [['pelado-sambo'], ['amigo-pelado', AMIGO]]) {
   const d = decodeBaby(lee(id)); d.id = id; d.mat = new THREE.MeshBasicMaterial(); prepara(d, o); const esc = new THREE.Scene(), cr = new Crowd(esc, 1, false), h = cr.add(Object.assign(randomLook(() => 0.4, { kind: 'man' }), { scale: 1, wide: 1, acc: null, stoop: 0, dressed: true })), p = {}; h.look.idles = ['rest']; // (que no saque el celular a media prueba)
   h.m3 = cuerpoPelado(d, esc); let s = 1;
@@ -74,8 +75,8 @@ for (const [id, o] of [['pelado-sambo'], ['amigo-pelado', AMIGO]]) {
 {
   const esc = new THREE.Scene(), cr = new Crowd(esc, 6, false), h = cr.add(Object.assign(randomLook(() => 0.3, { kind: 'man' }), { dressed: true, holdStrap: false, hat: null, acc: null })), p = {}; let mal = [];
   const cuadro = (n, sp = 0, fall = 0) => { for (let k = 0; k < n; k++) { if (sp) stepWalk(p, sp, DT); else { p.swing = 0; p.bob = 0; } cr.pose(h, 0, 0, 0, 0, p.swing, p.bob, fall); cr.flush(DT); } };
-  for (const id of QUIETAS) { h.gesto = id; cuadro(60); const n = cr.manos ? cr.manos.n : 0; h.gesto = null; cuadro(45); if (n !== (['brazos', 'cubre', 'pasadores', 'zapatos'].includes(id) ? 2 : 1) || h.po.w !== 0 || cr.manos.n) mal.push(`${id}: ${n} manos, queda ${h.po.w}`); }
-  check('gente de siempre: las diez poses', !mal.length, mal.join(' · '));
+  for (const id of QUIETAS) { h.gesto = id; cuadro(60); const n = cr.manos ? cr.manos.n : 0; h.gesto = null; cuadro(45); if (n !== (['brazos', 'cubre', 'pasadores', 'zapatos'].includes(id) ? 2 : id === 'cielo' ? 0 : 1) || h.po.w !== 0 || cr.manos.n) mal.push(`${id}: ${n} manos, queda ${h.po.w}`); }
+  check('gente de siempre: las trece poses', !mal.length, mal.join(' · '));
   h.gesto = 'brazos'; cuadro(40); cuadro(8, 0, 1); check('gente de siempre: al caer la suelta', h.po.w === 0, h.po.w); h.gesto = null;
 }
 {
@@ -83,9 +84,9 @@ for (const [id, o] of [['pelado-sambo'], ['amigo-pelado', AMIGO]]) {
   for (const id of Object.keys(PEATONES3D)) {
     if (PEATONES3D[id].con || PEATONES3D[id].par) continue; ponPeaton(id, decodePeaton(lee(id), {}, id));
     const h = cr.add(Object.assign(randomLook(() => 0.3, { kind: PEATONES3D[id].kind }), { dressed: true })); if (!S.viste(h, id)) { mal.push(`${id}: no se viste`); continue; }
-    for (const g of QUIETAS) { h.gesto = g; for (let k = 0; k < 50; k++) { cr.pose(h, 0, 0, 0, 0, 0, 0); cr.flush(DT); } S.emite(); const n = S.manos ? S.manos.n : 0, malo = S.data.some((x) => !Number.isFinite(x)); h.gesto = null; for (let k = 0; k < 45; k++) { cr.pose(h, 0, 0, 0, 0, 0, 0); cr.flush(DT); } S.emite(); if ((!n && !(g === 'pasadores' && h.m3.cuerpo.sinDer)) || malo || S.manos.n) mal.push(`${id} ${g}: ${n} manos${malo ? ', valores rotos' : ''}`); }
+    for (const g of QUIETAS) { h.gesto = g; for (let k = 0; k < 50; k++) { cr.pose(h, 0, 0, 0, 0, 0, 0); cr.flush(DT); } S.emite(); const n = S.manos ? S.manos.n : 0, malo = S.data.some((x) => !Number.isFinite(x)); h.gesto = null; for (let k = 0; k < 45; k++) { cr.pose(h, 0, 0, 0, 0, 0, 0); cr.flush(DT); } S.emite(); if ((!n && g !== 'cielo' && !(g === 'pasadores' && h.m3.cuerpo.sinDer)) || malo || S.manos.n) mal.push(`${id} ${g}: ${n} manos${malo ? ', valores rotos' : ''}`); }
     cr.remove(h);
   }
-  check('peatones en 3D: las diez poses', !mal.length, mal.join(' · '));
+  check('peatones en 3D: las trece poses', !mal.length, mal.join(' · '));
 }
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien'); process.exit(fails ? 1 : 0);
