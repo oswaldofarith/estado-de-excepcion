@@ -37,8 +37,9 @@ export class VistaCarro {
 
   suelta() { this.v = null; this.hondo = false; this.sesgo.x = this.sesgo.z = 0; }
 
-  empieza(v) {
-    this.v = v; this.yaw = v.heading; this.gx = 0; this.pitch = 0; this.hold = 0; this.rev = 0; this.reversa = false; this.sg = 0;
+  // desde: hacia dónde miraba la cámara, para que gire hasta quedar detrás en vez de saltar
+  empieza(v, desde) {
+    this.v = v; this.yaw = Number.isFinite(desde) ? desde : v.heading; this.gx = 0; this.pitch = 0; this.hold = 0; this.rev = 0; this.reversa = false; this.sg = 0;
     this.y = v.y; this.D = null; this.cd = null; this.pend = 0; this.bajo = 0; this.tope = 0; this.parado = 0;
     this.ux = v.pos.x; this.uz = v.pos.z;
   }
@@ -95,9 +96,19 @@ export class VistaCarro {
     return false;
   }
 
-  // o: { mira: {x, y} arrastre en pixeles, touch, vertical, zoom, sacude }
+  // qué tan atrás cabe la cámara mirando hacia yaw, sin edificios, vehículos altos ni columnas de puentes en medio
+  cabe(v, yaw, desde, D, cp, alza, h0, sube) {
+    const fx = Math.cos(yaw) * cp, fz = Math.sin(yaw) * cp, H = Math.max(1.4, v.t.H || 1.5), w = this.world;
+    for (let k = desde; k <= D + 0.01; k += 0.5) {
+      const x = v.pos.x - fx * k, z = v.pos.z - fz * k, y = this.y + H + 0.3 + (h0 + alza - H - 0.3) * (k / D);
+      if ((!sube && w.blocked(x, z, 0.35) && !w.inWater(x, z)) || this.alto(x, y, z) || (!sube && this.columna(x, z, y))) return k - 0.6;
+    }
+    return D;
+  }
+
+  // o: { mira: {x, y} arrastre en pixeles, touch, vertical, zoom, sacude, desde }
   pose(dt, v, o) {
-    if (this.v !== v || Math.hypot(v.pos.x - this.ux, v.pos.z - this.uz) > 25) this.empieza(v);
+    if (this.v !== v || Math.hypot(v.pos.x - this.ux, v.pos.z - this.uz) > 25) this.empieza(v, this.v === v ? undefined : o.desde);
     this.ux = v.pos.x; this.uz = v.pos.z;
     const { world } = this, sp = v.absSpeed, vl = v.speed, gas = v.wantThrottle ?? v.throttle ?? 0;
     const t = v.t, H = Math.max(1.4, t.H || 1.5), el = v.el, tunel = !!(el && el.kind === 't' && v.lift < -0.05);
@@ -137,15 +148,16 @@ export class VistaCarro {
     const D = this.D, cp = Math.cos(this.pitch), alza = Math.sin(this.pitch) * D, h0 = H + 0.95 + D * 0.04;
 
     // edificios y vehículos altos entre la cámara y el vehículo. Arriba de un puente o en un túnel, los edificios no cuentan
-    const libre0 = Math.abs(v.lift || 0) > 1.2, min = ext + 0.7;
-    let libre = D;
-    for (let k = ext + 0.5; k <= D + 0.01; k += 0.5) {
-      const x = v.pos.x - fx * cp * k, z = v.pos.z - fz * cp * k, y = this.y + H + 0.3 + (h0 + alza - H - 0.3) * (k / D);
-      if ((!libre0 && world.blocked(x, z, 0.35) && !world.inWater(x, z)) || this.alto(x, y, z)) { libre = Math.max(min, k - 0.6); break; }
-    }
+    // (de lado puede quedar encima del techo; por detrás no, que se metería en el remolque)
+    const libre0 = Math.abs(v.lift || 0) > 1.2, min = 0.6 + (ext + 0.1) * c * c, k0 = Math.min(ext, min) + 0.5;
+    const libre = Math.max(min, this.cabe(v, yaw, k0, D, cp, alza, h0, libre0));
+    // girando, mira también adonde va a quedar enseguida: así se acerca de a poco y no de un salto al llegar a la pared
+    const gira = angD(this.yaw, to), pronto = Math.abs(gira) > 0.12 ? Math.max(min, this.cabe(v, yaw + clamp(gira, -0.5, 0.5), k0, D, cp, alza, h0, libre0)) : D;
+    const va = Math.min(libre, pronto);
     if (this.cd === null) this.cd = libre;
-    this.cd = libre < this.cd ? libre : this.cd + (libre - this.cd) * Math.min(1, dt * 2.5);
-    let cd = Math.min(this.cd, D);
+    this.cd += (va - this.cd) * Math.min(1, dt * (va < this.cd ? 9 : 2.5));
+    if (libre < this.cd) this.cd = libre;
+    const cd = Math.min(this.cd, D);
     let px = v.pos.x - fx * cp * cd, pz = v.pos.z - fz * cp * cd;
 
     // cuesta: la cámara sube o baja con el piso que tiene debajo
@@ -175,7 +187,6 @@ export class VistaCarro {
       // y nunca dentro de la losa, aunque no haya alcanzado a bajar
       const s = this.losa(px, pz, this.y);
       if (s < Infinity && y > s - LOSA - 0.45 && y < s + 1.4) y = Math.max(s - LOSA - 0.45, this.y + 1.2);
-      for (let k = 0; k < 6 && cd > min && this.columna(px, pz, y); k++) { cd = Math.max(min, cd - 0.5); px = v.pos.x - fx * cp * cd; pz = v.pos.z - fz * cp * cd; }
       y = Math.max(y, calzada(v, px, pz, v.y) + 0.8, heightAt(px, pz) + 0.8);
     }
     if (o.sacude > 0) { px += (Math.random() - 0.5) * o.sacude * 0.14; y += (Math.random() - 0.5) * o.sacude * 0.14; pz += (Math.random() - 0.5) * o.sacude * 0.14; }

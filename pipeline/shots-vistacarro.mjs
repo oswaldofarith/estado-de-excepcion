@@ -43,13 +43,14 @@ await page.waitForFunction(() => !document.getElementById('play').disabled, null
 if (tel) await page.tap('#play'); else await page.click('#play');
 await page.waitForFunction(() => window.__gye.manejo ? window.__gye.manejo.R : true, null, { timeout: 90000 }).catch(() => {});
 await page.waitForTimeout(3500);
+await page.evaluate(() => { const h = document.getElementById('keys'); if (h) h.style.display = 'none'; });
 await E(() => window.__quieto());
 await E((antes) => {
   const g = window.__gye, P = g.player, T = g.traffic, W = g.world, V = g.ownCar.constructor, C = g.camera, D = 180 / Math.PI;
   const R = g.look.render.bind(g.look);
   window.__ver = false; g.look.render = (x) => { if (window.__ver) R(x); };
   g.daynight.update = () => g.daynight.apply();
-  g.police.crime = () => {};
+  g.police.crime = () => {}; g.damage.off = true;
   if (antes) { delete T.nace; delete T.spawnCar; delete T.spawnPed; const u = W.update.bind(W); W.update = (x, z) => u(x, z); }
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const H = (window.__H = { p: { t: 0, s: 0, b: false } });
@@ -157,7 +158,7 @@ if (parte === 'tipos') {
       const g = window.__gye, H = window.__H, P = g.player, v = P.vehicle, o = {};
       H.p.t = 1; o.vuelve = await H.corre(6, (q) => q.speed > 1 && Math.abs(H.ang(q.heading, H.mira())) < 0.3); H.p.t = 0; H.p.b = true; await H.corre(1.5); H.p.b = false; v.vel.x = v.vel.z = 0;
       const c = g.camera.position; let px, py, pz, pm, ant = 0; const mide = (q) => { if (px !== undefined) { const d = Math.hypot(c.x - px, c.y - py, c.z - pz); o[q] = Math.max(o[q] || 0, Math.abs(d - ant)); o[q + 'G'] = Math.max(o[q + 'G'] || 0, Math.abs(H.ang(pm, H.mira())) * 57.3); ant = d; } px = c.x; py = c.y; pz = c.z; pm = H.mira(); };
-      mide('baja'); P.toggleCar(true); await H.corre(3.5, () => mide('baja')); o.bajó = !P.vehicle; o.camina = P.camYaw != null; P.near = v; P.toggleCar(true); o.sube_s = await H.corre(9, () => { mide('sube'); return !!P.vehicle; }); await H.corre(2, () => mide('sube')); o.subió = P.vehicle === v; o.fin = H.ang(v.heading, H.mira());
+      mide('baja'); P.toggleCar(true); await H.corre(3.5, () => mide('baja')); o.bajó = !P.vehicle; o.camina = P.camYaw != null; P.near = v; P.toggleCar(true); o.sube_s = await H.corre(9, () => { mide(P.vehicle ? 'sube' : 'aPie'); return !!P.vehicle; }); await H.corre(2, () => mide('sube')); o.subió = P.vehicle === v; o.fin = H.ang(v.heading, H.mira());
       if (!P.vehicle) H.sube(v); return o;
     });
     nota(k, { ...r, ...f, ...b });
@@ -228,12 +229,12 @@ if (parte === 'tipos') {
   const [bx, by] = await E(() => window.__c); await page.touchscreen.tap(bx, by);
   await E(() => window.__H.corre(2.5)); check('el botón pone la cámara detrás', await E(() => window.__gye.lowView > 0.95 && window.__gye.player.vistaCarro));
   const X = 90, Y = 700;
-  const lleva = async (dx, dy, seg) => { await dedo('touchStart', X, Y); await dedo('touchMove', X + dx * 0.5, Y + dy * 0.5); await dedo('touchMove', X + dx, Y + dy); await page.waitForTimeout(80); const r = await E(async (s) => { const H = window.__H, v = window.__gye.player.vehicle, h = v.heading; let vm = 0; await H.corre(s, () => { vm = Math.abs(v.speed) > Math.abs(vm) ? v.speed : vm; }); return { v: v.speed * 3.6, giro: H.ang(h, v.heading), gas: v.wantThrottle, mira: H.ang(v.heading, H.mira()) }; }, seg); return r; };
+  const lleva = async (dx, dy, seg, v0 = 0) => { await E(async ([h, v0]) => { const H = window.__H, v = window.__gye.ownCar; H.pon(v, 53, -565, h); await H.corre(0.6); v.vel.x = Math.cos(v.heading) * v0; v.vel.z = Math.sin(v.heading) * v0; }, [H0, v0]); await dedo('touchStart', X, Y); await dedo('touchMove', X + dx * 0.5, Y + dy * 0.5); await dedo('touchMove', X + dx, Y + dy); await page.waitForTimeout(80); const r = await E(async (s) => { const H = window.__H, v = window.__gye.player.vehicle, h = v.heading; let vm = 0; await H.corre(s, () => { vm = Math.abs(v.speed) > Math.abs(vm) ? v.speed : vm; }); return { v: v.speed * 3.6, giro: H.ang(h, v.heading), gas: v.wantThrottle, mira: H.ang(v.heading, H.mira()) }; }, seg); return r; };
   const suelta = async () => { await dedo('touchEnd'); await page.waitForTimeout(60); };
   const a = await lleva(0, -55, 2.5); await foto(`${pre}-acelera`); await suelta(); check('arriba acelera derecho', a.v > 20 && Math.abs(a.giro) < 0.12, a);
-  const d = await lleva(40, -38, 0.9); await foto(`${pre}-gira`); await suelta(); check('a la derecha gira a la derecha', d.giro > 0.15 && d.v > 5, d);
-  const i = await lleva(-40, -38, 0.9); await suelta(); check('a la izquierda gira a la izquierda', i.giro < -0.15, i);
-  const f = await lleva(0, 55, 5); await foto(`${pre}-reversa`); await suelta(); check('abajo frena y retrocede mirando atrás', f.v < -5 && Math.abs(f.mira) > 2.4, f);
+  const d = await lleva(40, -38, 0.9, 7); await foto(`${pre}-gira`); await suelta(); check('a la derecha gira a la derecha', d.giro > 0.15 && d.v > 5, d);
+  const i = await lleva(-40, -38, 0.9, 7); await suelta(); check('a la izquierda gira a la izquierda', i.giro < -0.15, i);
+  const f = await lleva(0, 55, 3.6, 7); await foto(`${pre}-reversa`); await suelta(); check('abajo frena y retrocede mirando atrás', f.v < -5 && Math.abs(f.mira) > 2.4, f);
   await E(() => window.__H.corre(2)); await page.touchscreen.tap(bx, by); await E(() => window.__H.corre(3)); check('el botón vuelve a la vista de arriba', await E(() => window.__gye.lowView < 0.02 && !window.__gye.player.vistaCarro));
 } else if (parte === 'rend') {
   const sitios = [['centro', 53, -565, H0], ['perimetral', -7195.6, -9707.4, 1.44], ['orellana', -3267.9, -11154.1, -1.8], ['malecon', 640, -760, -1.3]];

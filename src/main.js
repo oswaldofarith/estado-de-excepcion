@@ -1082,7 +1082,7 @@ const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; wh
 let lowVeh = null, camGira = null;
 // la cámara detrás del vehículo, y el paso de una pose a otra al subirse o bajarse
 const vistaCarro = new VistaCarro(world, () => traffic);
-const mixP = new THREE.Vector3(), mixQ = new THREE.Quaternion(), ultP = new THREE.Vector3(), ultQ = new THREE.Quaternion();
+const mixP = new THREE.Vector3(), mixQ = new THREE.Quaternion(), ultP = new THREE.Vector3(), ultQ = new THREE.Quaternion(), ultL = new THREE.Vector3(1, 0, 0);
 let techoTunel = null, mixT = 1, mixV;
 // ¿hay un vehículo alto (bus, camión) en ese punto y a esa altura?
 function altoEn(x, y, z) {
@@ -1124,8 +1124,8 @@ function updateLowView(dt, v, gy) {
   if (setGenteK(1 - s * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
   player.camYaw = want && !v && lowT > 0.5 ? camYaw : null;
   player.vistaCarro = want && !!v && lowT > 0.5; // el joystick va con el carro y no con el mapa (player.js)
-  if (lowVeh && !v) camYaw = null;
-  if (lowVeh && !v && want) camGira = { yaw: yawAlBajar(lowVeh), t: 0 };
+  if (lowVeh && !v) camYaw = lowT > 0.5 ? Math.atan2(ultL.z, ultL.x) : null;
+  if (lowVeh && !v && want) camGira = { yaw: yawAlBajar(lowVeh), t: 0, suave: lowT > 0.5 };
   else if (v || !want) camGira = null;
   lowVeh = v;
   if (hidHero && (s <= 0.001 || !want || v) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
@@ -1139,7 +1139,7 @@ function updateLowView(dt, v, gy) {
     return 0;
   }
   if (v) {
-    vistaCarro.pose(dt, v, { mira: lookD, touch: isTouch, vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake });
+    vistaCarro.pose(dt, v, { mira: lookD, touch: isTouch, vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake, desde: s > 0.5 ? Math.atan2(ultL.z, ultL.x) : undefined });
     lowPos.copy(vistaCarro.pos); lowLook.copy(vistaCarro.look); lowAim.copy(vistaCarro.aim);
   } else { vistaCarro.suelta(); poseAPie(dt, want, s, gy); }
   verTunel(!!v && s > 0.3);
@@ -1155,7 +1155,7 @@ function updateLowView(dt, v, gy) {
     if (mixP.distanceToSquared(poseCam.position) > 1600) mixT = 1; // apareció en otra parte (viaje, arresto)
     else { poseCam.position.lerpVectors(mixP, poseCam.position, e); poseCam.quaternion.slerpQuaternions(mixQ, poseCam.quaternion, e); }
   }
-  ultP.copy(poseCam.position); ultQ.copy(poseCam.quaternion);
+  ultP.copy(poseCam.position); ultQ.copy(poseCam.quaternion); ultL.set(0, 0, -1).applyQuaternion(ultQ);
   // mezcla con la vista de arriba
   topPos.copy(camera.position); topQ.copy(camera.quaternion);
   camera.position.lerpVectors(topPos, poseCam.position, s);
@@ -1191,7 +1191,8 @@ function poseAPie(dt, want, s, gy) {
   if (camYaw === null) { camYaw = camGira ? camGira.yaw : player.heading; camPitch = 0.14; lookHold = 0; }
   if (camGira) { // recién bajado: si la vista de arriba no llegó a ponerse, gira rápido en vez de quedarse mirando a donde iba antes
     camGira.t += dt;
-    camYaw += angD(camYaw, camGira.yaw) * (s < 0.15 ? 1 : Math.min(1, dt * 7));
+    const d = angD(camYaw, camGira.yaw);
+    camYaw += camGira.suave ? Math.max(-4.5 * dt, Math.min(4.5 * dt, d * Math.min(1, dt * 5))) : d * (s < 0.15 ? 1 : Math.min(1, dt * 7)); // suave: ya venía mirando desde atrás del vehículo
     if (lookD.x || lookD.y || camGira.t > 1.1 || player.speed > 1) camGira = null;
   }
   if (want) {
