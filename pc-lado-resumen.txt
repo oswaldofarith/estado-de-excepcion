@@ -1,0 +1,2 @@
+medida [pc] choque: {"imp":26.9,"t":4,"cojo":1,"falta":28.4,"v":0,"k":1,"pie":true,"aviso":"Te golpeaste: no puedes correr","boton":"Correr"}
+ok    [pc] sin errores en la consola 
