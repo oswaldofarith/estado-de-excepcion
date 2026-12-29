@@ -107,9 +107,9 @@ const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
 // modelo nuevo, 6 % más cortas, al volver de correr quedaba trotando a paso normal)
 const NAT = LOCO.map((c) => c.stride / LEGK / c.dur);
 // salto de carrera: despega de un pie siguiendo la zancada, en el aire va con las piernas abiertas (la fase de la
-// carrera donde más se separan: izquierda adelante en 0,22, derecha en 0,72), cae sobre el pie de adelante y sigue
+// carrera donde más se separan: izquierda adelante en 0,14, derecha en 0,64), cae sobre el pie de adelante y sigue
 // corriendo; air y land en segundos, h: altura de la cadera (largos del modelo)
-const RJ = { split: [0.22, 0.72], air: 0.6, land: 0.16, h: 0.3 };
+const RJ = { split: [0.14, 0.64], air: 0.6, land: 0.16, h: 0.3 };
 
 const accQ = new Float32Array(NB * 4), accH = new Float32Array(3);
 let accN = 0;
