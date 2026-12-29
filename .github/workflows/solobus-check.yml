@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-ahora-1, pc-ahora-2, tel-ahora, pc-antes-1, pc-antes-2, tel-antes]
+        parte: [pc-ahora-1, pc-ahora-2, tel-ahora, pc-todas-1, pc-todas-2, pc-todas-3, pc-todas-4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

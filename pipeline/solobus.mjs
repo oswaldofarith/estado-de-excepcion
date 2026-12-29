@@ -34,7 +34,7 @@ const armados = new Map();
 function cuadro(i, j) {
   const k = `${i}_${j}`;
   if (armados.has(k)) return armados.get(k);
-  const d = chunk(i, j), out = { marcas: [], med: [], calles: [] };
+  const d = chunk(i, j), out = { marcas: [], med: [], gradas: [], calles: [] };
   armados.set(k, out);
   if (!d) return out;
   const x0 = i * C, z0 = j * C, x1 = x0 + C, z1 = z0 + C, ground = (d.roads || []).filter((r) => !r.u && !r.e);
@@ -46,13 +46,15 @@ function cuadro(i, j) {
     out.marcas.push({ t, k: Math.floor(marks.uv[marks.idx[q] * 2] * 8) });
   }
   for (const r of ground) if (DRIVE.has(r.t)) for (let q = 0; q < r.p.length - 2; q += 2) out.calles.push({ ax: r.p[q], az: r.p[q + 1], bx: r.p[q + 2], bz: r.p[q + 3], w: r.w, o: r.o, m: r.m, t: r.t, n: r.n || r.t });
-  for (const m of d.medians || []) {
+  // (y las gradas de los pasos peatonales, que tapan el piso pero no son borde del carril)
+  const gradas = ground.filter((r) => r.t === 'steps').map((r) => ({ p: r.p.flatMap((v, q) => (q % 2 ? [v, r.w] : [v])), gradas: true }));
+  for (const m of [...(d.medians || []), ...gradas]) {
     const p = m.p, n = p.length / 3, E = [];
     for (let q = 0; q < n; q++) {
       const a = Math.max(0, q - 1), b = Math.min(n - 1, q + 1), tx = p[b * 3] - p[a * 3], tz = p[b * 3 + 1] - p[a * 3 + 1], l = Math.hypot(tx, tz) || 1, w = Math.max(0.2, p[q * 3 + 2] / 2);
       E.push([p[q * 3] - (tz / l) * w, p[q * 3 + 1] + (tx / l) * w, p[q * 3] + (tz / l) * w, p[q * 3 + 1] - (tx / l) * w]);
     }
-    for (let q = 0; q < n - 1; q++) { const A = E[q], B = E[q + 1]; out.med.push({ t: [A[0], A[1], A[2], A[3], B[0], B[1]] }, { t: [A[2], A[3], B[0], B[1], B[2], B[3]] }); }
+    for (let q = 0; q < n - 1; q++) { const A = E[q], B = E[q + 1]; (m.gradas ? out.gradas : out.med).push({ t: [A[0], A[1], A[2], A[3], B[0], B[1]] }, { t: [A[2], A[3], B[0], B[1], B[2], B[3]] }); }
   }
   return out;
 }
@@ -83,7 +85,7 @@ export function marco(s, { sd, fwd }) {
   const R = s.l / 2 + 60, tri = [], calles = [], ci = Math.floor(s.x / C), cj = Math.floor(s.z / C);
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const q = cuadro(ci + i, cj + j);
-    for (const [l, tipo] of [[q.marcas, 0], [q.med, 'parterre']]) for (const m of l) {
+    for (const [l, tipo] of [[q.marcas, 0], [q.med, 'parterre'], [q.gradas, 'gradas']]) for (const m of l) {
       if (Math.abs(m.t[0] - s.x) > R + 60 || Math.abs(m.t[1] - s.z) > R + 60) continue;
       const a = UV(m.t[0], m.t[1]), b = UV(m.t[2], m.t[3]), c = UV(m.t[4], m.t[5]);
       const u0 = Math.min(a[0], b[0], c[0]), u1 = Math.max(a[0], b[0], c[0]), v0 = Math.min(a[1], b[1], c[1]), v1 = Math.max(a[1], b[1], c[1]);
@@ -118,7 +120,7 @@ function corta(p, u, v, tx, tv) { // intervalo del triángulo sobre la recta (u,
 export function carril(m, u, v, g = 0, alcance = 7) {
   const tx = -Math.sin(g), tv = Math.cos(g), hay = [];
   for (const t of m.tri) {
-    if (t.u1 < u - alcance || t.u0 > u + alcance || t.v1 < v - alcance || t.v0 > v + alcance || t.k === 'cebra') continue;
+    if (t.u1 < u - alcance || t.u0 > u + alcance || t.v1 < v - alcance || t.v0 > v + alcance || t.k === 'cebra' || t.k === 'gradas') continue;
     const q = corta(t.p, u, v, tx, tv);
     if (q) hay.push([q[0], q[1], t.k]);
   }
@@ -225,7 +227,7 @@ function acomoda(m, u, v, g, llano) {
 }
 // de todos los carriles antes del andén, el sitio limpio más cercano a DIST metros de la punta y al paso del bus: cuando
 // se arrima va derecho, pegado al andén (m.v), y cada metro que el carril se aparta de ahí pesa como PESO metros de distancia
-const DIST = 7.5, PESO = 10;
+const DIST = 7.5, PESO = 12;
 function busca(m, llano, lejos) {
   const L = m.s.l / 2, e = m.s.w / 2, cand = [];
   for (let d = 4; d < lejos; d += 0.5) {
