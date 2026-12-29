@@ -1,0 +1,43 @@
+{
+ "parte": "sube",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "pc-sube-izq-cerca: sube y se queda a la vista",
+   "ok": true,
+   "extra": "{\"st\":\"ok\",\"off\":\"ok\",\"dentro\":true,\"c\":{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0},\"fuera\":true,\"giro\":[0,0],\"e\":1,\"capas\":1}"
+  },
+  {
+   "n": "pc-sube-izq-cerca: baja y queda de pie, de su tamaño",
+   "ok": true,
+   "extra": "{\"st\":\"ok\",\"off\":\"ok\",\"dentro\":true,\"c\":{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0},\"fuera\":true,\"giro\":[0,0],\"e\":1,\"capas\":1}"
+  },
+  {
+   "n": "pc-sube-izq-arriba: sube y se queda a la vista",
+   "ok": true,
+   "extra": "{\"st\":\"ok\",\"off\":\"ok\",\"dentro\":true,\"c\":{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0},\"fuera\":true,\"giro\":[0,0],\"e\":1,\"capas\":1}"
+  },
+  {
+   "n": "pc-sube-izq-arriba: baja y queda de pie, de su tamaño",
+   "ok": true,
+   "extra": "{\"st\":\"ok\",\"off\":\"ok\",\"dentro\":true,\"c\":{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0},\"fuera\":true,\"giro\":[0,0],\"e\":1,\"capas\":1}"
+  },
+  {
+   "n": "pc-sube-der-cerca: sube y se queda a la vista",
+   "ok": true,
+   "extra": "{\"st\":\"ok\",\"off\":\"ok\",\"dentro\":true,\"c\":{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0},\"fuera\":true,\"giro\":[0,0],\"e\":1,\"capas\":1}"
+  },
+  {
+   "n": "pc-sube-der-cerca: baja y queda de pie, de su tamaño",
+   "ok": true,
+   "extra": "{\"st\":\"ok\",\"off\":\"ok\",\"dentro\":true,\"c\":{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0},\"fuera\":true,\"giro\":[0,0],\"e\":1,\"capas\":1}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
