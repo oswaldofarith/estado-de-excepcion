@@ -673,11 +673,14 @@ export class Admin {
     const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // en pantallas angostas la ficha tapa la parte de abajo: el modelo se dibuja un poco más arriba
-    const auto = !!this.cur && this.cur.tab === 'car', gente = this.cur && (auto ? this.libreAuto() : conPoses(this.cur) && this.libre()), up = gente ? Math.round(h / 2 - (gente[0] + gente[1]) / 2) : w < 760 ? Math.round(h * 0.16) : 0;
+    this.corre();
+    if (this.cur && this.cur.tab === 'car' && !this.tocado) this.fit(true); // al voltear el celular o la tablet, si no se lo ha movido con el dedo
+  }
+  // en pantallas angostas la ficha tapa la parte de abajo: el modelo se dibuja un poco más arriba
+  corre() {
+    const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight), auto = !!this.cur && this.cur.tab === 'car', gente = this.cur && (auto ? this.libreAuto() : conPoses(this.cur) && this.libre()), up = gente ? Math.round(h / 2 - (gente[0] + gente[1]) / 2 + (auto ? this.desfase || 0 : 0)) : w < 760 ? Math.round(h * 0.16) : 0;
     if (up) this.camera.setViewOffset(w, h, 0, up, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
-    if (auto && !this.tocado) this.fit(true); // al voltear el celular o la tablet, si no se lo ha movido con el dedo
   }
 
   // quita el modelo que se está viendo y libera lo que se armó solo para el visor
@@ -773,15 +776,20 @@ export class Admin {
   }
   // a qué distancia un vehículo cabe entero dando toda la vuelta: las esquinas de su caja, en la franja libre
   distAuto(box, dir) {
-    const V = this.$.view, [a, b] = this.libreAuto(), s = box.getSize(new THREE.Vector3()).multiplyScalar(0.5), cos = Math.hypot(dir.x, dir.z);
-    const tv = Math.tan((this.camera.fov * Math.PI) / 360), kv = (tv * 0.94 * (b - a)) / Math.max(1, V.clientHeight), kh = tv * 0.94 * this.camera.aspect;
-    let d = 0.5;
+    const V = this.$.view, H = Math.max(1, V.clientHeight), [a, b] = this.libreAuto(), s = box.getSize(new THREE.Vector3()).multiplyScalar(0.5), cos = Math.hypot(dir.x, dir.z);
+    const tv = Math.tan((this.camera.fov * Math.PI) / 360), P = [];
     for (let i = 0; i < 24; i++) for (const q of [1, -1]) for (const y of [s.y, -s.y]) {
-      const t = (i / 24) * Math.PI * 2, lado = s.x * Math.cos(t) - q * s.z * Math.sin(t), cerca = s.x * Math.sin(t) + q * s.z * Math.cos(t);
-      const prof = cerca * cos + y * dir.y;
-      d = Math.max(d, prof + Math.abs(y * cos - cerca * dir.y) / kv, prof + Math.abs(lado) / kh);
+      const t = (i / 24) * Math.PI * 2, cerca = s.x * Math.sin(t) + q * s.z * Math.cos(t);
+      P.push([Math.abs(s.x * Math.cos(t) - q * s.z * Math.sin(t)), y * cos - cerca * dir.y, cerca * cos + y * dir.y]);
     }
-    return d;
+    // a esa distancia, hasta dónde llega dando la vuelta: a los lados, arriba y abajo (1: el borde del visor)
+    const mide = (d) => { let x = 0, m = -9, n = 9; for (const [l, y, z] of P) { const k = tv * Math.max(0.05, d - z); x = Math.max(x, l / k / this.camera.aspect); m = Math.max(m, y / k); n = Math.min(n, y / k); } return [x, m, n]; };
+    let lo = Math.max(...P.map((c) => c[2])) + 0.1, hi = lo + 200;
+    for (let i = 0; i < 40; i++) { const d = (lo + hi) / 2, [x, m, n] = mide(d); if (x > 0.94 || (m - n) / 2 > (0.95 * (b - a)) / H) lo = d; else hi = d; }
+    const [, m, n] = mide(hi);
+    this.desfase = -((m + n) / 2) * (H / 2); // lo de cerca baja más de lo que sube lo de lejos: se lo centra en la franja
+    this.corre();
+    return hi;
   }
   // sigue: un vehículo se vuelve a encuadrar desde donde se lo estaba viendo, sin saltar
   fit(sigue = false) {

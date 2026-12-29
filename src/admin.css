@@ -298,7 +298,7 @@ details.adm-rules summary:focus-visible { outline: 2px solid #ffd166; outline-of
 #admin.en-autos .adm-search { font-size: 16px; }
 #admin.en-autos .adm-foot { flex-wrap: wrap; gap: 6px 10px; }
 #admin.en-autos .adm-foot span { flex: 1 1 100%; }
-#admin.en-autos .adm-btns { max-width: none; }
+#admin.en-autos .adm-btns { flex: 0 1 auto; min-width: 0; max-width: none; }
 
 /* celular de pie: el modelo siempre arriba y, debajo, las opciones o la lista, con dos botones para pasar de una a otra */
 @media (max-width: 699px) and (max-aspect-ratio: 1/1) {
