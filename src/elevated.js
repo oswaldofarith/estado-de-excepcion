@@ -118,7 +118,7 @@ export class Elevated {
       let ids = idx;
       if (o === p) { // un lazo que vuelve sobre sí mismo
         if (s === null) continue;
-        ids = new Set([...idx].filter((i) => Math.min(Math.abs(o.s[i] - s), Math.abs(o.s[i + 1] - s)) > 25));
+        ids = new Set([...idx].filter((i) => s < o.s[i] - 25 || s > o.s[i + 1] + 25)); // sin el tramo donde ya va
         if (!ids.size) continue;
       }
       const q = this.project(o, x, z, ids);
