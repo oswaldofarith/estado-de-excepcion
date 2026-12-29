@@ -26,6 +26,8 @@ jobs:
           - { parte: tel, cmd: 'node pipeline/shots-radio-admin.mjs capturas tel' }
           - { parte: radio, cmd: 'node pipeline/shots-radio.mjs capturas' }
           - { parte: admin, cmd: 'node pipeline/shots-admin.mjs capturas' }
+          # todas las pruebas de Node del juego; cada registro queda con las capturas
+          - { parte: node, cmd: 'mkdir -p capturas; ls pipeline/smoke*.mjs | xargs -P 4 -I{} sh -c "timeout 600 node {} > capturas/\$(basename {}).log 2>&1 && echo ok {} || { echo FALLA {}; exit 1; }"' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
