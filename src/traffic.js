@@ -307,7 +307,7 @@ export class Traffic {
     const cl = this.world.closures;
     const near = cl && cl.length ? cl.filter((c) => Math.hypot(v.pos.x - (c.ax + c.bx) / 2, v.pos.z - (c.az + c.bz) / 2) < c.half + 45) : null;
     if (near && near.length) { const o = closureSteer(v, near, tx, tz, ai.speed); if (o) { tx = o.x; tz = o.z; } }
-    const esq = this.esquiva.puede(v) ? this.esquiva : null;
+    const esq = this.esquiva && this.esquiva.puede(v) ? this.esquiva : null;
     const check = (x, z, rad, half = 2.1, what) => {
       const ox = x - v.pos.x, oz = z - v.pos.z;
       const ahead = ox * fx + oz * fz;
