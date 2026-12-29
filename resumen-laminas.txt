@@ -1,0 +1,5 @@
+ok   láminas: aparece con su modelo {"ok":true,"sector":"Febres Cordero","mesh":1024}
+ok   láminas: el chofer se ve sentado 
+ok   láminas: de lejos usa la malla liviana y de cerca vuelve la completa {"lejos":true,"tris":4837,"cerca":true,"trisCerca":22267}
+ok   láminas: se abolla, se quema toda y al arreglarla queda como nueva {"dent":true,"m0":true,"m1":false,"vid":false,"f1":false,"m2":true,"dent2":false,"vid2":true,"f2":true,"lv":0,"ruedas":3}
+ok   láminas: sin errores en la consola 
