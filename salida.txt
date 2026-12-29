@@ -1,0 +1,17 @@
+{"id":"espol-lago2","ok":1}
+{"id":"antenas","ok":1}
+{"id":"costa2","ok":1}
+{"id":"mapa1","ok":1}
+{"id":"mirador1","ok":1}
+{"id":"virgen1","ok":1}
+{"id":"boyaca","ok":1}
+{"id":"col-perim-daule","ok":1}
+{"id":"agua2","ok":1}
+{"id":"agua6","ok":1}
+{"id":"bajo12","ok":1}
+{"id":"bajo5","ok":1}
+{"id":"rampa-47-fin","ok":1}
+{"id":"rampa-90-fin","ok":1}
+{"id":"cruce-48-18","ok":1}
+{"id":"edif-130","ok":1}
+{"errores":0,"ej":[]}
