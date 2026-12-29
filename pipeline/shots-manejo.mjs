@@ -61,6 +61,7 @@ await E(() => {
   window.__nuevo = (tipo, x, z, h) => { const V = g.ownCar.constructor, v = new V(g.world, tipo, x, z, h); g.traffic.addVehicle(v); return v; };
   window.__tipo = (k) => { const T = Object.keys(g.CAR_TYPES); return T.includes(k) ? k : T.find((q) => q.startsWith(k)); };
   window.__pon = (v, x, z, h) => { v.pos.x = x; v.pos.z = z; v.heading = h; v.vel.x = v.vel.z = 0; v.el = null; v.elQ = null; v.lift = 0; v.sync(); };
+  window.__arriba = (v, p) => { const el = window.__gye.manejo.g.elevated, q = el.project(p, v.pos.x, v.pos.z); v.el = p; v.elQ = q; v.y = el.yAt(p, q.s, v.pos.x, v.pos.z); v.lift = p.prof(q.s); v.sync(); };
   window.__solo = () => { const T = g.traffic, v0 = P.vehicle; T.maxCars = 0; T.maxPeds = 0; T.life.spawnAny = () => {}; for (const v of [...T.vehicles]) if (v !== v0 && v !== g.ownCar) T.removeVehicle(v); };
   window.__piloto = () => {
     const S = (window.__s = { choques: 0, fuerte: 0, atasco: 0, vuelco: 0, arreglos: 0, duros: [], golpe: 0, ms: 0, n: 0, pico: 0 });
@@ -236,9 +237,10 @@ if (parte === 'hoy') {
     const tipo = i < 5 ? clase[k4] : clase[((i >> 3) + k4) % 4];
     for (const dir of i < 5 ? [1, -1] : [i & 16 ? 1 : -1]) {
       const r = await E(async ([i, dir, tipo]) => {
-        const g = window.__gye, P = g.player, el = g.manejo.g.elevated, p = el.paths[i], S = el.samples(p, p.sA, p.sB, 3); if (dir < 0) S.reverse();
+        const g = window.__gye, P = g.player, el = g.manejo.g.elevated, p = el.paths[i], S = el.samples(p, p.sA + (p.altaA ? 2 : 0), p.sB - (p.altaB ? 2 : 0), 3); if (dir < 0) S.reverse();
         const h = Math.atan2(S[1].z - S[0].z, S[1].x - S[0].x), id = tipo === 'propio' ? tipo : window.__tipo(tipo);
         const v = tipo === 'propio' ? g.ownCar : window.__nuevo(id, S[0].x, S[0].z, h); window.__sube(v); window.__solo(); g.damage.repair(v); v.fuel = 1; window.__r = null; window.__piloto(); window.__pon(v, S[0].x, S[0].z, h);
+        if (dir > 0 ? p.altaA : p.altaB) window.__arriba(v, p); // la rampa nace arriba, unida a otra: va sobre la losa
         await window.__corre(0.7);
         window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
         let hz = 0, dy = 0, en = 0, m = 0; const seg = 12 + (p.sB - p.sA) / (tipo === 'bus_urbano' || tipo === 'rig_p0' ? 5 : 7);
@@ -247,11 +249,49 @@ if (parte === 'hoy') {
         if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
         return o;
       }, [i, dir, tipo]);
-      const ok = r.d < 7 && !r.fuera && !r.vuelco && !r.fuerte && r.dy < 0.8; cuenta[ok] = (cuenta[ok] || 0) + 1;
+      const ok = r.d < 7 && !r.fuera && !r.vuelco && !r.fuerte && r.dy < 0.8 && (r.en > 0.5 || r.L < 60); cuenta[ok] = (cuenta[ok] || 0) + 1;
       if (!ok || i < 5) check(`vía ${i}`, ok, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
     }
   }
   console.log('=== vías', JSON.stringify(cuenta));
+} else if (parte.startsWith('uniones-')) {
+  // donde una rampa se une arriba con otra vía: se cruza la unión manejando, sin caerse ni chocar con una baranda
+  await E(() => window.__quieto());
+  const k = +parte.slice(8), clase = ['propio', 'bus_urbano', 'moto_'], cuenta = {};
+  const U = await E(() => {
+    const g = window.__gye, el = g.manejo.g.elevated, U = []; window.__sube(g.ownCar); window.__solo();
+    for (const p of el.paths) for (const fin of [0, 1]) if (p.kind === 'o' && (fin ? p.altaB : p.altaA)) {
+      const s = fin ? p.L : 0, q = el.punto(p, s), sg = fin ? 1 : -1, y = el.yAt(p, s, q.x, q.z); let b = null;
+      for (const o of el.paths) { if (o === p || o.kind !== 'o') continue; const w = el.project(o, q.x, q.z); if (w.d > o.hw || Math.abs(el.yAt(o, w.s, q.x, q.z) - y) > 0.9) continue; const c = (w.tx * q.tx + w.tz * q.tz) * sg; if (!b || Math.abs(c) > Math.abs(b.c)) b = { o: o.id, s: w.s, c }; }
+      U.push({ p: p.id, fin, b });
+    }
+    return U;
+  });
+  for (const [j, u] of U.entries()) {
+    if (j % 3 !== k) continue;
+    if (!u.b) { check(`unión ${u.p}-${u.fin}`, false, 'no hay otra vía a esa altura'); continue; }
+    for (const [m, dir] of [1, -1].entries()) {
+      const tipo = clase[(j + m) % 3];
+      const r = await E(async ([u, dir, tipo]) => {
+        const g = window.__gye, el = g.manejo.g.elevated, p = el.paths[u.p], o = el.paths[u.b.o], sg = Math.sign(u.b.c) || 1;
+        const A = u.fin ? el.samples(p, Math.max(p.sA, p.L - 45), p.L - 6, 3) : el.samples(p, 6, Math.min(p.sB, 45), 3).reverse();
+        let B = sg > 0 ? el.samples(o, Math.min(o.L, u.b.s + 10), Math.min(o.sB, u.b.s + 55), 3) : el.samples(o, Math.max(o.sA, u.b.s - 55), Math.max(0, u.b.s - 10), 3).reverse();
+        const S = [...A, ...B]; if (B.length < 3 || A.length < 3) return { corta: true }; if (dir < 0) S.reverse();
+        const h = Math.atan2(S[1].z - S[0].z, S[1].x - S[0].x), id = tipo === 'propio' ? tipo : window.__tipo(tipo);
+        const v = tipo === 'propio' ? g.ownCar : window.__nuevo(id, S[0].x, S[0].z, h); window.__sube(v); window.__solo(); g.damage.repair(v); v.fuel = 1; window.__r = null; window.__piloto(); window.__pon(v, S[0].x, S[0].z, h); window.__arriba(v, dir > 0 ? p : o);
+        await window.__corre(0.7);
+        window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
+        const via = dir > 0 ? o : p; let cae = 0, y0 = v.y; const s = await window.__corre(40, (v) => { if (!v) return true; if (window.__r.d < 7) return true; cae = Math.max(cae, y0 - v.y); y0 = v.y; return false; });
+        const S0 = window.__s, r = { p: p.n, o: o.n, id, dir, s, d: window.__r.d, cae, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, duros: S0.duros.slice(0, 3), via: v.el === via, el: v.el && v.el.id, y: v.y, x: v.pos.x, z: v.pos.z };
+        if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
+        return r;
+      }, [u, dir, tipo]);
+      if (r.corta) { cuenta.corta = (cuenta.corta || 0) + 1; continue; }
+      const ok = r.d < 7 && !r.vuelco && !r.fuerte && !r.atasco && r.cae < 0.5; cuenta[ok] = (cuenta[ok] || 0) + 1;
+      if (!ok) check(`unión ${u.p}-${u.fin}`, false, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
+    }
+  }
+  console.log('=== uniones', U.length, JSON.stringify(cuenta));
 } else if (parte === 'golpes') {
   // el mismo choque con los dos manejos (con «hoy» al final, el de antes): cuánto daña y cuánto mueve
   await E(() => window.__quieto()); await E(() => { window.__gye.police.crime = () => {}; });

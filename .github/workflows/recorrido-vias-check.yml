@@ -66,6 +66,9 @@ jobs:
           - { n: vias-5, c: "manejo capturas vias-5" }
           - { n: vias-6, c: "manejo capturas vias-6" }
           - { n: vias-7, c: "manejo capturas vias-7" }
+          - { n: uniones-0, c: "manejo capturas uniones-0" }
+          - { n: uniones-1, c: "manejo capturas uniones-1" }
+          - { n: uniones-2, c: "manejo capturas uniones-2" }
     steps:
       - id: va
         env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
