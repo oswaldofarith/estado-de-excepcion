@@ -1,0 +1,45 @@
+{"id":"via1","n":"Túnel Cerro del Carmen","x":253,"z":-1231,"carros":18,"enVia":0,"malos":[]}
+{"id":"via5","n":"José Julián Coronel","x":45,"z":-869,"carros":19,"enVia":2,"malos":[["gente en rampa","",104,-893,0.4],["gente en rampa","",119,-893,0.4],["gente en rampa","",127,-895,1.7],["gente en rampa","",119,-896,0.5],["gente en rampa","",125,-893,1.4]]}
+{"id":"via9","n":"Avenida Francisco de Orellana","x":-1819,"z":-4932,"carros":21,"enVia":0,"malos":[]}
+{"id":"via13","n":"Chimborazo","x":-119,"z":788,"carros":36,"enVia":1,"malos":[]}
+{"id":"via17","n":"","x":-1489,"z":5266,"carros":36,"enVia":0,"malos":[["gente en rampa","",-1453,5215,1.6]]}
+{"id":"via21","n":"Avenida 25 de Julio","x":-1680,"z":3428,"carros":49,"enVia":2,"malos":[]}
+{"id":"via26","n":"Avenida de las Américas","x":-962,"z":-1148,"carros":48,"enVia":1,"malos":[]}
+{"id":"via30","n":"Pedro Menéndez Gilbert","x":439,"z":-2130,"carros":24,"enVia":2,"malos":[]}
+{"id":"via33","n":"Avenida 5 de Junio","x":-1836,"z":-677,"carros":41,"enVia":0,"malos":[]}
+{"id":"via39","n":"Avenida Presidente Carlos Julio Arosemena Tola","x":-4204,"z":-2710,"carros":20,"enVia":1,"malos":[]}
+{"id":"via45","n":"Viaducto Flavio Alfaro","x":-6936,"z":-5688,"carros":31,"enVia":1,"malos":[["gente en rampa","",-6873,-5715,0.6],["gente en rampa","",-6873,-5715,0.6],["gente en rampa","",-6875,-5711,0.9],["salto","m_nissan_versa_tx",-6985,-5681,-4],["salto","bus_urbano",-6985,-5682,-4.1],["salto","m_chery_tiggo_7_pro",-6887,-5691,-3.5]]}
+{"id":"via49","n":"Benjamín Carrión Mora","x":-3112,"z":-4918,"carros":52,"enVia":0,"malos":[]}
+{"id":"via55","n":"","x":-1171,"z":-3918,"carros":29,"enVia":3,"malos":[["gente en rampa","",-1059,-3917,1.7]]}
+{"id":"via59","n":"Avenida Samborondón","x":2031,"z":-4315,"carros":21,"enVia":2,"malos":[["gente en rampa","",2021,-4244,1.7],["gente en rampa","",2049,-4393,0.4]]}
+{"id":"via64","n":"","x":1223,"z":-14631,"carros":28,"enVia":0,"malos":[["gente en rampa","",1291,-14651,0.4]]}
+{"id":"via69","n":"Avenida Camilo Ponce Enríquez","x":-5815,"z":-10191,"carros":24,"enVia":0,"malos":[]}
+{"id":"via73","n":"Avenida Juan Tanca Marengo","x":-948,"z":-3030,"carros":30,"enVia":1,"malos":[["gente en rampa","",-945,-3121,0.5],["gente en rampa","",-946,-3115,1.1]]}
+{"id":"via81","n":"Avenida Presidente Carlos Julio Arosemena Tola","x":-3469,"z":-1991,"carros":26,"enVia":0,"malos":[]}
+{"id":"via91","n":"BUS","x":275,"z":-5291,"carros":2,"enVia":0,"malos":[]}
+{"id":"via100","n":"Vía Perimetral","x":-7150,"z":-9807,"carros":35,"enVia":0,"malos":[]}
+{"id":"via105","n":"Avenida de las Américas","x":-916,"z":-2260,"carros":27,"enVia":1,"malos":[]}
+{"id":"via108","n":"","x":-7899,"z":-587,"carros":38,"enVia":1,"malos":[]}
+{"id":"via115","n":"Puente Guasamda","x":1981,"z":-7749,"carros":24,"enVia":0,"malos":[]}
+{"id":"via126","n":"Vía Perimetral","x":-8038,"z":-463,"carros":25,"enVia":1,"malos":[["gente en rampa","",-8058,-409,0.4],["gente en rampa","",-8055,-412,0.9]]}
+{"id":"via134","n":"","x":-20888,"z":1839,"carros":32,"enVia":0,"malos":[["parado","m_kia_picanto",-20881,1832,35],["parado","cnel_poer",-20877,1828,35],["parado","bus_urbano",-20869,1820,35],["parado","m_ceibo_chongon",-20858,1810,35],["gente en rampa","",-20945,1786,0.4]]}
+{"id":"p88","n":"Puente Unidad Nacional - Rafael Mendoza Avilés","x":2428,"z":-4173,"carros":44,"enVia":0,"malos":[]}
+{"id":"p34","n":"Puente Guayaquil - Daule","x":-3059,"z":-14861,"carros":32,"enVia":0,"malos":[]}
+{"id":"p81","n":"Puente Unidad Nacional - Carlos Pérez Peraso","x":1565,"z":-4297,"carros":38,"enVia":0,"malos":[]}
+{"id":"p80","n":"Avenida Isla Mocolí","x":1725,"z":-9858,"carros":36,"enVia":0,"malos":[]}
+{"id":"p65","n":"Vía Perimetral","x":-6905,"z":4506,"carros":29,"enVia":0,"malos":[]}
+{"id":"p50","n":"Puente Vicente Rocafuerte","x":-4692,"z":-14420,"carros":29,"enVia":0,"malos":[]}
+{"id":"p61","n":"Vía Perimetral","x":-6036,"z":4737,"carros":31,"enVia":0,"malos":[]}
+{"id":"p52","n":"Calle Carlos Gómez Rendón","x":-5321,"z":105,"carros":35,"enVia":0,"malos":[]}
+{"id":"p35","n":"Puente de la 17","x":-3214,"z":-106,"carros":33,"enVia":0,"malos":[]}
+{"id":"p58","n":"Avenida Portete de Tarqui","x":-5817,"z":532,"carros":39,"enVia":0,"malos":[["parado","m_renault_logan_tx",-5793,537,35]]}
+{"id":"p83","n":"Avenida Raúl Clemente Huerta","x":1764,"z":7992,"carros":22,"enVia":0,"malos":[["parado","m_hyundai_grand_i10",1788,7986,35],["parado","m_haval_h6",1783,7989,35],["parado","m_suzuki_swift",1800,7973,35],["parado","m_chevrolet_tracker",1804,7969,35]]}
+{"id":"p21","n":"Puente 5 de Junio","x":-1625,"z":-581,"carros":28,"enVia":0,"malos":[]}
+{"id":"p29","n":"Avenida Carlos Luis Plaza Dañin","x":-1979,"z":-2549,"carros":33,"enVia":4,"malos":[]}
+{"id":"p31","n":"Víctor Hugo Sicouret P.","x":-2126,"z":-3766,"carros":36,"enVia":0,"malos":[["parado","m_ceibo_chongon",-2082,-3751,35],["parado","m_hyundai_grand_i10_tx",-2073,-3746,35]]}
+{"id":"p10","n":"Autopista Narcisa de Jesús","x":-1033,"z":-10593,"carros":43,"enVia":0,"malos":[]}
+{"id":"p72","n":"tertiary","x":65,"z":-15611,"carros":29,"enVia":0,"malos":[]}
+{"id":"p43","n":"Avenida Doctor Jorge Pérez Concha","x":-3747,"z":-3145,"carros":14,"enVia":0,"malos":[]}
+{"id":"p2","n":"tertiary","x":-10151,"z":-7873,"carros":32,"enVia":0,"malos":[]}
+{"id":"p4","n":"Autopista Narcisa de Jesús","x":1,"z":-8391,"carros":36,"enVia":0,"malos":[]}
+{"errores":0,"ej":[]}
