@@ -659,7 +659,7 @@ export class Forest {
     const pal = d.palms || [];
     for (let i = 0; i < pal.length; i += 2) add(pal[i], pal[i + 1], 'palm', 10);
     const tr = d.trees || [];
-    for (let i = 0; i < tr.length; i += 2) add(tr[i], tr[i + 1], d.bare ? 'hill' : 'osm', 9);
+    for (let i = 0; i < tr.length; i += 2) add(tr[i], tr[i + 1], d.bare || d.monte ? 'hill' : 'osm', 9);
     // árboles y matas de las áreas verdes que el mapa traía peladas (pipeline/reverdecer.mjs): fuera de los lugares
     // hechos a mano, que traen su propia jardinería, y del agua
     for (const [l, kind] of [[d.verdes, 'osm'], [d.matas, 'mata']]) {

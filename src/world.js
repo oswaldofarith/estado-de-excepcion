@@ -664,16 +664,21 @@ export class World {
     return (i + 1) * C > B.minX && i * C < B.maxX && (j + 1) * C > B.minZ && j * C < B.maxZ;
   }
 
+  // matorral seco de los cerros: unos 70 árboles por cuadro, más en las partes altas
+  matorral(ch) {
+    const C = this.C, trees = [];
+    for (let n = 0; n < 140; n++) {
+      const x = ch.i * C + hash2(ch.i * 7.1 + n, ch.j * 3.3) * C, z = ch.j * C + hash2(ch.j * 5.7 + n * 1.3, ch.i * 2.9 + n) * C;
+      const y = heightAt(x, z);
+      if (y < 2 || hash2(x, z) > 0.35 + y / 120) continue;
+      trees.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10);
+    }
+    return trees;
+  }
+
   async load(ch) {
     if (!(ch.key in this.manifest.chunks)) {
-      const C = this.C, trees = [];
-      // matorral seco de los cerros: unos 70 árboles por cuadro, más en las partes altas
-      for (let n = 0; n < 140; n++) {
-        const x = ch.i * C + hash2(ch.i * 7.1 + n, ch.j * 3.3) * C, z = ch.j * C + hash2(ch.j * 5.7 + n * 1.3, ch.i * 2.9 + n) * C;
-        const y = heightAt(x, z);
-        if (y < 2 || hash2(x, z) > 0.35 + y / 120) continue;
-        trees.push(Math.round(x * 10) / 10, Math.round(z * 10) / 10);
-      }
+      const trees = this.matorral(ch);
       ch.data = { roads: [], buildings: [], areas: [], trees, bare: 1 };
       ch.state = 'data';
       return;
@@ -683,6 +688,8 @@ export class World {
       const data = reg[ch.key];
       if (!data) throw new Error('sin datos');
       if (ch.state !== 'loading') return;
+      // cuadro de monte que solo tiene un pedazo de calle larga (pipeline/partir-largos.mjs): conserva su matorral
+      if (data.monte && !data.trees.length) data.trees = this.matorral(ch);
       ch.data = data;
       ch.vecinas = vecinasDeRegion(reg, ch.i, ch.j); // calles de los cuadros de al lado, para cortar las veredas en la esquina
       ch.state = 'data';
@@ -850,9 +857,9 @@ export class World {
     this.franjas.ground(flat, ch.key, hfn, (x, z) => this.exclusions.some((e) => e.p && Math.hypot(x - e.x, z - e.z) < e.r && pointInFlat(x, z, e.p)));
 
     // --- calles ---
-    // en los cerros la cinta lleva también puntos a lo ancho (cada 3 m): con solo los dos bordes, el terreno asomaba
+    // en los cerros la cinta lleva también puntos a lo ancho (cada 2,5 m): con solo los dos bordes, el terreno asomaba
     // por el medio de la calzada
-    const step = hilly ? 5 : 0, cols = hilly ? 3 : 0;
+    const step = hilly ? 5 : 0, cols = hilly ? 2.5 : 0;
     // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
     const ground = d.roads.filter((r) => !r.u && !r.e);
     const paving = new Builder();
@@ -871,9 +878,9 @@ export class World {
         if (hfn) addStairs(steps, r.p, r.w, COL.steps, hfn);
         else addRibbon(steps, r.p, r.w, 0.14, COL.steps, { hfn, step: 0, vScale: 0.55, caps: false });
       } else if (r.t === 'cycleway') {
-        addRibbon(flat, r.p, r.w, 0.085, COL.cycle, { hfn, step });
+        addRibbon(flat, r.p, r.w, 0.085, COL.cycle, { hfn, step, cols });
       } else if (FOOT.has(r.t)) {
-        addRibbon(flat, r.p, r.w, 0.08, COL.foot, { hfn, step });
+        addRibbon(flat, r.p, r.w, 0.08, COL.foot, { hfn, step, cols });
       } else if (r.t === 'runway') {
         // pista: asfalto oscuro, línea central discontinua y bordes blancos
         addRibbon(roads, r.p, r.w, 0.07, COL.runway, { vScale: 30, caps: false });
