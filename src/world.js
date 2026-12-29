@@ -944,7 +944,7 @@ export class World {
     const metroAqui = (this.metroStops || []).filter((s) => !s.nm && s.x > x0 - 45 && s.x < x1 + 45 && s.z > z0 - 45 && s.z < z1 + 45);
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
-    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, isFree: (x, z) => !this.isExcluded(x, z) });
+    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 0.4) });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4));
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();

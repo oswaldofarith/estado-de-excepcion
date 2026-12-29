@@ -17,7 +17,9 @@ const waitFor = async (page, fn, arg = null, ms = 20000) => { try { await page.w
 const settle = async (page, ms = 2500) => { await waitFor(page, () => window.__gye.world.pending === 0, null, 90000); await page.waitForTimeout(ms); };
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const POCAS = [57, 25, 80];
-const LISTA = (process.env.CUALES || '57,56,64,25,21,24,13,32,34,41,48,49,53,58,77,80,81,82,83,90,94,98,100,103,104,114').split(',').map(Number);
+const LISTA = (process.env.CUALES || '57,56,64,25,21,24,13,32,34,38,41,48,49,53,58,77,80,81,82,83,90,94,98,100,103,104,114').split(',').map(Number)
+  .filter((i, k) => !process.env.TANDA || k % 3 === +process.env.TANDA - 1); // TANDA=1…3: un tercio de la lista
+const VIAJE = !process.env.TANDA || process.env.TANDA === '1';
 
 // vista libre: u, v en el marco de la estación (a lo largo, a lo ancho), h sobre el suelo
 async function vista(page, s, [u, v, h], [tu, tv, th] = [0, 0, 1.5], fov = 50) {
@@ -54,6 +56,9 @@ for (const size of sizes) {
     // el jugador, al pie de la rampa
     await page.evaluate(([x, z]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; }, [s.x - Math.cos(s.a) * (s.l / 2 + 9.5), s.z - Math.sin(s.a) * (s.l / 2 + 9.5)]);
     await settle(page, 2500);
+    // (en el navegador sin tarjeta de video los sitios se arman de a poco: se pide el de la estación de una vez)
+    await page.evaluate(([x, z]) => window.__gye.landmarks.prepare(x, z, 60), [s.x, s.z]);
+    await page.waitForTimeout(600);
     if (i === 57 || tel) await page.screenshot({ path: `${out}/${size}-${k}-juego-${cual}.jpg`, type: 'jpeg', quality: 88, timeout: 90000 }).catch(() => {});
     const D = tel ? 1.5 : 1, L = s.l / 2;
     fs.writeFileSync(`${out}/${size}-${k}-arriba-${cual}.jpg`, await vista(page, s, [0, 0, (s.l + 34) * D], [0, 0, 0]));
@@ -62,16 +67,19 @@ for (const size of sizes) {
     if (ahora) {
       const q = await page.evaluate((i) => { const g = window.__gye; return { at: g.metroRide.at, n: g.metroRide.stations[i].n }; }, i);
       check(size, `en ${q.n} se puede viajar`, q.at === i || i === 98, `estación ${q.at}`);
+      check(size, `${q.n} está armada`, await page.evaluate((i) => { const s = window.__gye.landmarks.north.sites.find((q) => q.key === 'metro' + i); return !!(s && s.obj); }, i));
     }
   }
 
-  if (ahora) {
+  if (ahora && !VIAJE) check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 4).join(' | '));
+  if (ahora && VIAJE) {
     // ---------- un bus se arrima a la Plaza del Centenario, por los dos lados ----------
     await page.evaluate(([x, z]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; }, [c57.x - Math.cos(c57.a) * 40, c57.z - Math.sin(c57.a) * 40]);
     await settle(page, 2000);
+    await page.evaluate(([x, z]) => window.__gye.landmarks.prepare(x, z, 60), [c57.x, c57.z]);
     const lados = new Set();
     let suben = 0;
-    for (let k = 0; k < 40 && lados.size < 2; k++) {
+    for (let k = 0; k < 110 && lados.size < 2; k++) {
       const r = await page.evaluate(() => {
         const g = window.__gye, T = g.traffic;
         T.life.headway = 60;
@@ -80,7 +88,7 @@ for (const size of sizes) {
       });
       if (!r || lados.has(r.sd)) continue;
       lados.add(r.sd); suben += r.suben + r.van;
-      fs.writeFileSync(`${out}/${size}-057-bus-${lados.size}.jpg`, await vista(page, c57, [-30, r.sd * 17 * (tel ? 1.3 : 1), 7], [4, 0, 1.5]));
+      fs.writeFileSync(`${out}/${size}-057-bus-${lados.size}.jpg`, await vista(page, c57, [-34, r.sd * 4.5, 8 * (tel ? 1.4 : 1)], [6, r.sd * 2, 1]));
       console.log(`info [${size}] ${r.type} en el andén, lado ${r.sd}; suben ${r.suben}, caminan ${r.van}`);
     }
     check(size, 'los buses paran a los dos lados de la Plaza del Centenario', lados.size === 2, [...lados].join(' '));
@@ -122,6 +130,6 @@ for (const size of sizes) {
   await ctx.close();
 }
 await browser.close();
-fs.writeFileSync(`${out}/resumen-${cual}-${sizes.join('-')}.json`, JSON.stringify(results, null, 1));
+fs.writeFileSync(`${out}/resumen-${cual}-${sizes.join('-')}${process.env.TANDA || ''}.json`, JSON.stringify(results, null, 1));
 console.log(fails ? `${fails} fallas` : 'todo ok');
 process.exit(fails ? 1 : 0);
