@@ -1,0 +1,78 @@
+{
+ "parte": "tuneles",
+ "op": [
+  "n0"
+ ],
+ "pruebas": [
+  {
+   "n": "Túnel Cerro del Carmen 0 ida: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":2054,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":14.51,\"vmax\":57.8,\"dmin\":7.71,\"ej\":[],\"nCarros\":10,\"vistosC\":0,\"cerca100\":0,\"vistosG\":0,\"hondo\":1935,\"agachada\":1916,\"d\":7.9}"
+  },
+  {
+   "n": "Túnel Cerro del Carmen 0 ida: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.9}"
+  },
+  {
+   "n": "Túnel Cerro del Carmen 0 vuelta: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":2171,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":13.43,\"vmax\":57.69,\"dmin\":13.87,\"ej\":[],\"nCarros\":7,\"vistosC\":0,\"cerca100\":0,\"vistosG\":0,\"hondo\":2014,\"agachada\":2012,\"d\":7.78}"
+  },
+  {
+   "n": "Túnel Cerro del Carmen 0 vuelta: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.78}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "Túnel Cerro del Carmen 0 ida (propio)": {
+   "n": 2054,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 14.51,
+   "vmax": 57.8,
+   "dmin": 7.71,
+   "ej": [],
+   "nCarros": 10,
+   "vistosC": 0,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 1935,
+   "agachada": 1916,
+   "d": 7.9
+  },
+  "Túnel Cerro del Carmen 0 vuelta (bus_urbano)": {
+   "n": 2171,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 13.43,
+   "vmax": 57.69,
+   "dmin": 13.87,
+   "ej": [],
+   "nCarros": 7,
+   "vistosC": 0,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 2014,
+   "agachada": 2012,
+   "d": 7.78
+  }
+ },
+ "fallas": 0
+}
