@@ -251,10 +251,29 @@ export class Traffic {
     return this.popular(e) && (!e.oneway || n === 0 || e.b.edges.some((f) => f !== e && f.drive && !f.steps && (!f.oneway || f.a === e.b) && this.conSalida(f, n - 1)));
   }
 
+  // ¿las dos calles pasan por ese nudo a la misma altura?
+  aNivel(e, f, n) {
+    const el = this.world.elev;
+    return !el || !el.empalman || !el.near(n.x, n.z) || el.empalman(e, f, n);
+  }
+
+  // una calle de una sola vía que acaba al pie de una rampa a la que no se puede subir
+  cortada(e, desde, n = 3) {
+    if (!e.oneway || n === 0) return false;
+    const fin = e.a === desde ? e.b : e.a;
+    const sigue = fin.edges.filter((f) => f !== e && f.drive && !f.steps && (!f.oneway || f.a === fin));
+    return sigue.length > 0 && !sigue.some((f) => this.aNivel(e, f, fin) && !this.cortada(f, fin, n - 1));
+  }
+
   pickNext(v) {
     const ai = v.ai;
     const din = Math.atan2(ai.to.z - ai.from.z, ai.to.x - ai.from.x);
     let opts = ai.to.edges.filter((e) => e !== ai.edge && e.drive && !e.steps && (!e.oneway || e.a === ai.to));
+    // de una rampa no se baja a la calle que pasa por debajo, ni desde abajo se sube a media rampa
+    if (opts.length > 1 || !ai.edge.oneway) {
+      const bien = opts.filter((e) => this.aNivel(ai.edge, e, ai.to) && !this.cortada(e, ai.to));
+      if (bien.length || !ai.edge.oneway) opts = bien;
+    }
     // la mototaxi no sale de su sector ni se mete a las avenidas: donde se acaban sus calles, da la vuelta
     if (v.t.group === 'mototaxi') {
       const suyas = opts.filter((e) => this.popular(e)), libres = suyas.filter((e) => this.conSalida(e));
