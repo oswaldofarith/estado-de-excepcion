@@ -1,0 +1,10 @@
+ok   propio-derecha: queda manejando 3.30 s, ok
+ok   propio-derecha: por la puerta del conductor -1
+ok   propio-derecha: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   propio-puerta: queda manejando 2.27 s, ok
+ok   propio-puerta: por la puerta del conductor -1
+ok   propio-puerta: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   kia-simple: queda manejando 2.83 s, ok
+ok   kia-simple: por la puerta del conductor -1
+ok   kia-simple: al bajar queda de pie y de su tamaño {"off":-1,"board":false,"scale":1}
+ok   sin errores en la consola 
