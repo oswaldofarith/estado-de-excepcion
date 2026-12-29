@@ -4,7 +4,7 @@
 // muestra la figura de siempre. Mira hacia +x y apoya los zapatos en y = 0, como el resto.
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { HERO_ANIMS } from './heroanim-data.js';
+import { HERO_ANIMS } from './parado.js';
 import { qmul, qconj, qrot, qaxis } from './pisada.js';
 import { regPerson, UP } from './gente.js';
 import { decodeBaby } from './cafivababy.js';
