@@ -58,7 +58,7 @@ const enPagina = () => {
   window.__pies = () => {
     let hunde = 0, flota = 9, quien = ''; P.mesh.updateMatrixWorld(true);
     P.mesh.traverseVisible((m) => {
-      if (!m.isMesh || !m.geometry.attributes.position) return;
+      if (!m.isMesh || !m.geometry.attributes.position || m.name === 'manos') return; // (se miden los pies: las manos en reposo esperan bajo el suelo, también en main)
       if (m.skeleton) m.skeleton.update();
       const n = m.geometry.attributes.position.count;
       for (let i = 0; i < n; i += n > 4000 ? 3 : 1) {
