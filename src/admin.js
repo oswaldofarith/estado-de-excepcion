@@ -42,6 +42,7 @@ import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
 import { cargaChelita, makeChelita } from './chelita.js';
+import { cargaGoyo, makeGoyo } from './goyo.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
 import { PEATONES3D, Peatones3D, interruptor } from './peatones3d.js';
 import { MILITAR, Soldado3D, Militares3D } from './militares3d.js';
@@ -110,7 +111,7 @@ const SECCIONES = [
 const seccionDe = (it) => (SECCIONES.find((s) => s[4].includes(it.group)) || SECCIONES[1])[0];
 const ordenSeccion = (it) => { const k = SECCIONES.flatMap((s) => s[4]).indexOf(it.group); return it.tab !== 'ped' ? -1 : k < 0 ? 99 : k; };
 // los personajes de la historia que no tienen modelo propio: salen con el muñeco sencillo de la misión (missions.js)
-const CON_MODELO = new Set(['tu', 'jj', 'aracely', ...Object.keys(CAFIVAS3D)]);
+const CON_MODELO = new Set(['tu', 'jj', 'aracely', 'kleber', ...Object.keys(CAFIVAS3D)]);
 const DE_HISTORIA = Object.entries(CHARACTERS).filter(([id, c]) => c.npc && !CON_MODELO.has(id));
 const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares'], ['rad', '📻', 'Radio']];
 
@@ -195,6 +196,7 @@ export class Admin {
     items.push({ tab: 'ped', id: 'amigo-pelado', group: 'Personajes', name: 'Amigo de Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaAmigo, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: { carga: cargaJJ, make: makeJJ, alto: 1.02 }, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
     items.push({ tab: 'ped', id: 'pj:aracely', group: 'Personajes', name: CHARACTERS.aracely.name, sub: 'Dueña de Víveres Chelita, en Sauces 9. Modelo 3D según su lámina: saluda, mira la hora, conversa y camina.', jj: { carga: cargaChelita, make: makeChelita, alto: 0.9 }, lock: 'Siempre en el juego: te espera frente a su tienda en las misiones de «La vacuna»' });
+    items.push({ tab: 'ped', id: 'pj:kleber', group: 'Personajes', name: CHARACTERS.kleber.name, sub: CHARACTERS.kleber.role + '. Modelo 3D según su lámina: saluda, mira la hora, conversa y camina.', jj: { carga: cargaGoyo, make: makeGoyo, alto: 1 }, lock: 'Siempre en el juego: te espera en Kennedy Norte en la misión «El motorizado»' });
     // quien te ofrece una misión te espera con el brazo en alto, igual que aquí
     for (const [id, c] of DE_HISTORIA) items.push({ tab: 'ped', id: 'pj:' + id, group: 'Personajes', name: c.name, sub: c.role, hail: true, npc: c.npc, llama: MISSIONS.some((m) => m.start && PLACES[m.start].who === id), lock: 'Siempre en el juego: sale en las misiones de «La vacuna»' });
     items.push({ tab: 'ped', id: 'officer', group: 'Policía y clientes de taxi', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
