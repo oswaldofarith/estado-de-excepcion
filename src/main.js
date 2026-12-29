@@ -14,6 +14,7 @@ import { Player } from './player.js';
 import { Vehicle, CAR_TYPES } from './actors.js';
 import { Manejo } from './manejo.js';
 import { sientaJugador } from './mototaxi.js';
+import { sientaEnMoto } from './enmoto.js';
 import { terminalBuses } from './terminalbuses.js';
 import { randomModelType, modelLabel, showroom, repaintCar, setDetailBudget, ownName, ownPaint, OWN_ID } from './carmodels.js';
 import { Landmarks } from './landmarks.js';
@@ -1316,6 +1317,7 @@ function frame(now) {
   if (landmarks.north && landmarks.north.metrovia) landmarks.north.metrovia.destapa(est && est.clave);
   salpica.update(dt, { vehicles: traffic.vehicles, wet: lluvia.wet, px: player.pos.x, pz: player.pos.z, player, env: sndEnv, cam: camera, alto: renderer.domElement.height, cielo: daynight.sky }); // el agua de los charcos, a los lados
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
+  sientaEnMoto(player, dt, groundY); // y en la moto
   militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
   const tunel = verTunel();
   if (tunel) {
