@@ -36,9 +36,9 @@ const nada = new THREE.MeshBasicMaterial({ visible: false }); // apagada, la mic
 let halos = null; // el resplandor, que se ve desde cualquier lado
 const haloMat = (m) => new THREE.SpriteMaterial({ map: m.map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.85 });
 
-// La patrulla con su modelo nuevo ya puesto (mientras se baja, la de cajas): la barra pasa a las micas del modelo. Los
-// militares se bajan si el jugador se la lleva o si se quema.
-export function visteSegura(v) {
+// Con su modelo nuevo ya puesto (mientras se baja, la de cajas), la barra de la patrulla pasa a las micas del modelo.
+// c: dónde va el resplandor de la barra (x, y) y a qué distancia del centro queda cada mica (z)
+export function ponMicas(v, c) {
   const body = v.mesh && v.mesh.userData.body;
   if (!body) return;
   const ud = body.userData, texto = !!(ud.dentGeo ? ud.origGeo : body.geometry).attributes.uv;
@@ -49,10 +49,10 @@ export function visteSegura(v) {
       s.micas ||= [d.parts.luzR, d.parts.luzB].map((q) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q.nrm, 3)); g.setIndex(new THREE.BufferAttribute(q.idx, 1)); return g; });
       halos ||= [haloMat(v.glowR.material), haloMat(v.glowB.material)];
       v.off = [nada, nada];
-      [[v.red, v.glowR, -0.42], [v.blue, v.glowB, 0.42]].forEach(([m, glow, z], i) => {
+      [[v.red, v.glowR, -c.z], [v.blue, v.glowB, c.z]].forEach(([m, glow, z], i) => {
         m.geometry = s.micas[i]; m.position.set(0, 0, 0); m.scale.setScalar(1);
         if (m.material !== v.on[i]) m.material = nada;
-        glow.position.set(0.035, 2.03, z * 1.6); glow.scale.setScalar(4.4);
+        glow.position.set(c.x, c.y, z * 1.6); glow.scale.setScalar(4.4);
         const h = new THREE.Sprite(halos[i]);
         h.position.set(0, -0.1 / 4.4, -z * 0.6 / 4.4); h.scale.setScalar(1.5 / 4.4); // va con su resplandor: se prenden y apagan juntos
         glow.add(h);
@@ -60,6 +60,12 @@ export function visteSegura(v) {
       v.micas = true;
     }
   }
+}
+const BARRA = { x: 0.035, y: 2.03, z: 0.42 };
+// Los militares se bajan si el jugador se la lleva o si se quema.
+export function visteSegura(v) {
+  if (!v.mesh || !v.mesh.userData.body) return;
+  ponMicas(v, BARRA);
   const mal = !!(v.burnt || v.fire), suya = v.driver === 'police' && !v.boarding;
   if (v.squad) v.squad.visible = suya && !mal;
   // sin policías a bordo (o quemada) la barra se queda apagada

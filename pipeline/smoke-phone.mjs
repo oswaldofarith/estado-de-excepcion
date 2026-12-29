@@ -26,7 +26,7 @@ for (const m of MISSIONS) {
 for (const [id, c] of Object.entries(CHARACTERS)) if (c.foto) check(`${id}: su foto de perfil existe`, fs.existsSync(new URL(`../public/${c.foto}`, import.meta.url)), c.foto);
 check('Cafiva Baby tiene su foto de perfil en el chat', ph0.avatar('baby').includes('foto-baby.webp'));
 
-// una partida nueva: llega el mensaje de la Señora Aracely
+// una partida nueva: llega el mensaje de la Señora Chelita
 const acc = [];
 const places = Object.fromEntries(Object.keys(PLACES).map((k) => [k, { x: 0, z: 0, label: PLACES[k].label, who: PLACES[k].who }]));
 const missions = { places, player: { pos: { x: 300, z: 400 } }, where: () => 'Sauces 9', accept: (m) => acc.push(m.id) };
@@ -36,7 +36,7 @@ check('al empezar no hay chats', ph.threads.length === 0);
 ph.offer(MISSIONS[0]);
 await sleep(900 + 1500 * (MISSIONS[0].chat.msgs.length - 1) + 400);
 const th = ph.thread('aracely', false);
-check('llegan los mensajes de la Señora Aracely', th && th.msgs.length === MISSIONS[0].chat.msgs.length, th && th.msgs.length);
+check('llegan los mensajes de la Señora Chelita', th && th.msgs.length === MISSIONS[0].chat.msgs.length, th && th.msgs.length);
 check('quedan sin leer', ph.unread === MISSIONS[0].chat.msgs.length, ph.unread);
 check('con la hora del juego', th.msgs.every((m) => m.t === '16:30'));
 ph.openChat('aracely');
@@ -51,13 +51,13 @@ check('al responder que sí se acepta la misión', acc[0] === 'viveres');
 await sleep(1500 * 2 + 400);
 check('le contestan y mandan la ubicación', th.msgs[th.msgs.length - 1].loc === 'aracely' && th.msgs.some((m) => m.text === MISSIONS[0].chat.ok[0]));
 check('ya no hay nada que responder', ph.replies(th).length === 0 && !th.offer);
-check('la ubicación dice el lugar y la distancia', /Víveres Aracely/.test(ph.locText('aracely').name) && /500 m/.test(ph.locText('aracely').where), JSON.stringify(ph.locText('aracely')));
+check('la ubicación dice el lugar y la distancia', /Víveres Chelita/.test(ph.locText('aracely').name) && /500 m/.test(ph.locText('aracely').where), JSON.stringify(ph.locText('aracely')));
 
 // una partida avanzada: el historial se arma desde el avance, ya leído
 const done = new Set(['viveres', 'motorizado', 'camioneta']);
 const ph2 = new Phone({ missions, clock: () => '' });
 ph2.rebuild(MISSIONS, (m) => done.has(m.id), (m) => m.id === 'denuncia');
-check('historial: cuatro chats (Aracely, Kléber, Karina, Don Lalo)', ph2.threads.length === 4, ph2.threads.map((t) => t.who).join(','));
+check('historial: cuatro chats (Chelita, Goyo, Karina, Don Lalo)', ph2.threads.length === 4, ph2.threads.map((t) => t.who).join(','));
 check('historial: todo leído y sin ofertas pendientes', ph2.unread === 0 && ph2.threads.every((t) => !t.offer));
 check('historial: cada chat termina con la ubicación', ph2.threads.every((t) => t.msgs[t.msgs.length - 1].loc));
 

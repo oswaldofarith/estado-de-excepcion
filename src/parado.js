@@ -86,7 +86,7 @@ export function parejo(c, J, o) {
     for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1, p = L[i][f], pie = o.punta + (par('pie', i, f) - mp) * o.gira, rod = o.rodilla + (par('rod', i, f) - mr) * o.gira;
       p.T[2] = s * (o.ancho + (par('z', i, f) - mz) * o.abre);
-      pata(Q, p, p.raiz, qaxis(Y, -s * rod), norma(qmul(qmul(qaxis(Y, -s * pie), qaxis(X, s * par('lad', i, f) * o.gira)), p.cab)));
+      pata(Q, p, p.raiz, qaxis(Y, -s * rod), norma(qmul(qmul(qmul(qaxis(Y, -s * pie), qaxis(X, s * par('lad', i, f) * o.gira)), p.cab), qaxis(Y, s * (o.bota || 0)))));
     }
     for (let j = 0; j < NB; j++) q.push(...Q[j].map((v) => v * 1000));
   }
@@ -106,7 +106,7 @@ export function bracea(c, o) {
     const T = tronco(f), y = qrot(T, Y); echado += Math.atan2(y[0], y[1]) / n;
     [B.armL, B.armR].forEach((j, i) => { const d = qrot(qmul(T, at(f, j)), [0, -1, 0]), v = Math.atan2(d[0], -d[1]) * (i ? -1 : 1), t = 2 * PI * f / n; sx += v * Math.cos(t); sy += v * Math.sin(t); });
   }
-  const fi = Math.atan2(sy, sx), q = c.q.slice();
+  const fi = o.fase == null ? Math.atan2(sy, sx) : 2 * PI * (o.fase + 0.245), q = c.q.slice(); // (fase: en qué momento de la pisada de su lado va más adelante)
   for (let f = 0; f < n; f++) [B.armL, B.armR].forEach((j, i) => {
     const s = i ? 1 : -1, t = 2 * PI * f / n - fi + i * PI, k = Math.cos(t), kc = Math.cos(t - 0.25); // (el codo va un poco detrás del hombro)
     const brazo = qmul(qmul(qaxis(X, -s * (o.abre + (o.fuera || 0) * Math.max(0, -k)) * G), qaxis(Z, (o.va[0] + o.va[1] * k) * G + echado)), qaxis(Y, s * (o.cierra[0] + o.cierra[1] * k) * G));
@@ -120,20 +120,97 @@ const BRAZOS = {
   jog: { va: [-11, 27], codo: [84, 6, 7], abre: 9, fuera: 2, cierra: [9, 5], palma: 28 },
   run: { va: [-10, 41], codo: [85, 8, 9], abre: 10, fuera: 3, cierra: [9, 6], palma: 28 },
 };
-const andar = (k, o, br = {}) => { const c = parejo(CRUDAS[k], J0, o); return BRAZOS[k] ? bracea(c, { ...BRAZOS[k], ...br }) : c; };
+// Correr y trotar, armados de nuevo. La captura de correr era de alguien que salta más de lo que corre: iba ladeado, con el tronco y la cabeza
+// girados a un lado, el pie de adelante estirado y flotando antes de pisar, y con el pie de atrás abierto hacia afuera mientras va en el aire
+// (el derecho más que el izquierdo), que es justo el que se ve desde la cámara. Emparejarla por partes no alcanzaba. Aquí cada pierna hace
+// lo mismo que la otra media vuelta después: mientras pisa, la planta va quieta sobre el piso (talón, planta, punta) y la rodilla sale de ahí;
+// en el aire sigue los ángulos de cadera, rodilla y tobillo de quien corre bien. El pie va siempre en la línea de su pierna.
+// o, en las medidas de la multitud: zancada (m por vuelta); nat: a qué velocidad (m/s) va cuando todavía no la apura; pisa: qué parte de la vuelta apoya cada pie; toca: cuánto adelante de la cadera cae
+// el tobillo; alto y rebote: la cadera; aire: [momento, muslo, rodilla, empeine] en grados; suela: [momento del apoyo, cuánto sube el talón];
+// ancho y rodilla: a los lados; punta: cuánto abre el pie; inclina, gira, cae: la cadera; tronco, contra: el pecho; bota: ver BOTA
+const PIE = [[-0.07, -0.1], [0.11, -0.1], [0.185, -0.085]]; // talón, planta y punta respecto al tobillo
+function curva(P) { // pasa por todos los puntos [t, x, y…] y da la vuelta en 1, sin pasarse entre uno y otro
+  const n = P.length, dt = (i) => ((P[(i + 1) % n][0] - P[i][0]) % 1 + 1) % 1, dim = P[0].length - 1;
+  const m = P.map((p, i) => Array.from({ length: dim }, (_, k) => {
+    const a = P[(i + n - 1) % n], b = P[(i + 1) % n], ha = dt((i + n - 1) % n), hb = dt(i), da = (p[k + 1] - a[k + 1]) / ha, db = (b[k + 1] - p[k + 1]) / hb;
+    return (da * hb + db * ha) / (ha + hb);
+  }));
+  return (t) => {
+    t = ((t - P[0][0]) % 1 + 1) % 1 + P[0][0]; let i = 0; while (i < n - 1 && P[i + 1][0] <= t) i++;
+    const h = dt(i), u = (t - P[i][0]) / h, u2 = u * u, u3 = u2 * u, a = P[i], b = P[(i + 1) % n], ma = m[i], mb = m[(i + 1) % n];
+    return Array.from({ length: dim }, (_, k) => (2 * u3 - 3 * u2 + 1) * a[k + 1] + (u3 - 2 * u2 + u) * h * ma[k] + (3 * u2 - 2 * u3) * b[k + 1] + (u3 - u2) * h * mb[k]);
+  };
+}
+export function carrera(J, o) {
+  const G = PI / 180, n = 32, l1 = J[8][1] - J[9][1], l2 = J[9][1] - J[10][1], e0 = (l1 + l2) / 0.83, alto = J[8][1] + o.alto * e0, suela = curvaSimple(o.suela); // e0: sus piernas contra las de la multitud, para las que van las medidas
+  const pie = PIE.map(([x, y]) => [x * e0, y * J[10][1] / 0.1]), zancada = o.zancada * e0, cad = (p) => alto - o.rebote * e0 * Math.cos(4 * PI * (p - o.pisa / 2)), rueda = (a, q) => [q[0] * Math.cos(a) - q[1] * Math.sin(a), q[0] * Math.sin(a) + q[1] * Math.cos(a)];
+  // el tobillo mientras pisa: la planta (y al final la punta) queda en el mismo sitio del piso
+  const x0 = o.toca * e0 + pie[1][0], K = [], N = 9, giro = 24 * G;
+  for (let k = 0; k <= N; k++) {
+    const u = k / N, a = -suela(u) * G, b = Math.max(a, -giro), pl = rueda(b, pie[1]); let x = x0 - pl[0], y = -pl[1];
+    if (a > 0) { const t = rueda(a, pie[0]); y = -t[1]; } // cae con el talón
+    if (a < b) { const c = rueda(b, pie[2]), d = rueda(a, pie[2]); x += c[0] - d[0]; y += c[1] - d[1]; }
+    K.push([u * o.pisa, x - zancada * u * o.pisa, y, a]);
+  }
+  for (const [p, muslo, rod, emp] of o.aire) {
+    const c = muslo * G, e = (muslo - rod) * G;
+    K.push([p, l1 * Math.sin(c) + l2 * Math.sin(e), cad(p) - l1 * Math.cos(c) - l2 * Math.cos(e), e - emp * G]);
+  }
+  const paso = curva(K), q = [], h = [];
+  for (let f = 0; f < n; f++) {
+    const pd = (f / n - 0.745 + 2) % 1, on = (c, d = pd) => Math.cos(2 * PI * (d - c)), Q = [];
+    const giro3 = (yaw, roll, inc) => qmul(qmul(qaxis(Y, yaw * G), qaxis(X, roll * G)), qaxis(Z, -inc * G));
+    const vai = on(0.86), W0 = giro3(o.gira * vai, -o.cae * on(0.11), o.inclina), W2 = giro3(-o.contra * vai, 0.35 * o.cae * on(0.11), o.tronco), W1 = norma(W0.map((v, i) => v + W2[i])), W3 = giro3(-0.12 * o.contra * vai, 0, o.cabeza);
+    Q[0] = W0; Q[1] = qmul(qconj(W0), W1); Q[2] = qmul(qconj(W1), W2); Q[3] = qmul(qconj(W2), W3); for (let j = 4; j < 8; j++) Q[j] = [0, 0, 0, 1];
+    const H = [J[0][0], cad(pd) + J[0][1] - J[8][1], 0.012 * e0 * on(0.13)];
+    [8, 11].forEach((m, i) => {
+      const s = i ? 1 : -1, [x, y, a] = paso(pd + (i ? 0 : 0.5)), d1 = resta(J[m + 1], J[m]), d2 = resta(J[m + 2], J[m + 1]), S = suma(H, qrot(W0, resta(J[m], J[0])));
+      const F = qmul(qmul(qmul(qaxis(Y, -s * o.punta * G), qaxis(X, s * (o.ladea || 0) * G)), qaxis(Z, a)), qaxis(Y, s * (o.bota || 0)));
+      pata(Q, { m, d1, d2, l1: Math.hypot(...d1), l2: Math.hypot(...d2), T: [J[0][0] + x, y, s * o.ancho * e0] }, S, qaxis(Y, -s * o.rodilla * G), F);
+    });
+    for (let j = 0; j < NB; j++) q.push(...Q[j].map((v) => v * 1000));
+    for (let k = 0; k < 3; k++) h.push((H[k] - J[0][k]) * 1000);
+  }
+  return { dur: zancada / o.nat, stride: zancada, n, q, h };
+}
+// una curva suave por unos puntos [t, valor], de 0 a 1 (sin dar la vuelta)
+function curvaSimple(P) {
+  return (t) => {
+    let i = 0; while (i < P.length - 2 && P[i + 1][0] <= t) i++;
+    const m = (j) => { if (j <= 0 || j >= P.length - 1) { const a = Math.max(0, Math.min(P.length - 2, j ? j - 1 : 0)); return (P[a + 1][1] - P[a][1]) / (P[a + 1][0] - P[a][0]); } return (P[j + 1][1] - P[j - 1][1]) / (P[j + 1][0] - P[j - 1][0]); };
+    const [t0, a] = P[i], [t1, b] = P[i + 1], hh = t1 - t0, u = (t - t0) / hh, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * hh * m(i) + (3 * u2 - 2 * u3) * b + (u3 - u2) * hh * m(i + 1);
+  };
+}
+const CORRE = {
+  jog: { zancada: 2.5, nat: 3.15, pisa: 0.29, toca: 0.165, alto: -0.042, rebote: 0.022, ancho: 0.08, rodilla: 3, punta: 5, inclina: 6, gira: 5, cae: 3.5, tronco: 7, contra: 8, cabeza: 2, fase: 0.27,
+    suela: [[0, -4], [0.18, 0], [0.5, 4], [0.72, 22], [0.88, 40], [1, 54]],
+    aire: [[0.42, -12, 56, 14], [0.5, 3, 82, 8], [0.58, 18, 92, 4], [0.66, 30, 83, 2], [0.75, 38, 62, 4], [0.84, 37, 40, 5], [0.92, 28, 22, 6]] },
+  run: { zancada: 3.35, nat: 4.68, pisa: 0.24, toca: 0.225, alto: -0.042, rebote: 0.028, ancho: 0.07, rodilla: 2, punta: 5, inclina: 9, gira: 7, cae: 4, tronco: 10, contra: 11, cabeza: 3, fase: 0.27,
+    suela: [[0, -4], [0.15, 0], [0.42, 4], [0.65, 24], [0.84, 46], [1, 62]],
+    aire: [[0.34, -19, 48, 18], [0.42, -5, 86, 12], [0.5, 14, 108, 6], [0.58, 33, 108, 2], [0.66, 47, 90, 2], [0.75, 52, 66, 4], [0.84, 46, 40, 6], [0.92, 34, 23, 9]] },
+};
+const andar = (k, o, { br = {}, bota = 0, J = J0 } = {}) => {
+  const c = CORRE[k] ? carrera(J, { ...CORRE[k], bota }) : parejo(CRUDAS[k], J0, { ...o, bota });
+  return BRAZOS[k] ? bracea(c, { ...BRAZOS[k], ...br, fase: CORRE[k] && CORRE[k].fase }) : c;
+};
 
 // el esqueleto de la multitud (el de fightanim.js y las capturas)
 const J0 = [[0, 0.95, 0], [0, 1.05, 0], [0, 1.27, 0], [0, 1.6, 0], [0, 1.47, -0.245], [0, 1.2, -0.25], [0, 1.47, 0.245], [0, 1.2, 0.25], [0, 0.93, -0.12], [0, 0.52, -0.12], [0, 0.1, -0.12], [0, 0.93, 0.12], [0, 0.52, 0.12], [0, 0.1, 0.12]];
 // (el tronco va algo adelante porque quien usa esta captura lo endereza por su cuenta)
 const PASO = {
-  walk: { vuelta: true, punta: 0.10, rodilla: 0.07, gira: 0.4, ancho: 0.085, abre: 0.7 }, jog: { vuelta: true, punta: 0.08, rodilla: 0.055, gira: 0.4, ancho: 0.10, abre: 0.6 },
-  run: { vuelta: true, punta: 0.07, rodilla: 0.05, gira: 0.4, ancho: 0.09, abre: 0.6 }, jump: { punta: 0.12, rodilla: 0.08, gira: 0.4, ancho: 0.12, abre: 1 },
+  walk: { vuelta: true, punta: 0.10, rodilla: 0.07, gira: 0.4, ancho: 0.085, abre: 0.7 }, jog: {}, // (trotar y correr: CORRE)
+  run: {}, jump: { punta: 0.12, rodilla: 0.08, gira: 0.4, ancho: 0.12, abre: 1 },
 };
 export const HERO_ANIMS = { ...CRUDAS, ...Object.fromEntries(Object.entries(PASO).map(([k, o]) => [k, andar(k, o)])), idle: parar(CRUDAS.idle, J0, { ancho: 0.105, pies: [0.02, -0.02], punta: 0.12, estira: 0.9991, vaiven: 0.8, brazos: 0.25, torso: { [B.hips]: qaxis(Z, 0), [B.spine]: qaxis(Z, -0.12), [B.chest]: qaxis(Z, -0.09), [B.head]: qaxis(Z, 0) } }) };
 // El protagonista. Las botas de su modelo ya vienen abiertas 13,5°: a lo que abre cada pie se le quita eso, para que se vean igual que las de los demás.
 // Parado, a su manera: piernas separadas, pecho arriba y hombros atrás. J: sus articulaciones
 const BOTA = 0.236;
 const MIO = { walk: {}, jog: { abre: 6, cierra: [17, 5], palma: 22 }, run: { va: [-14, 42], abre: 7, cierra: [17, 6], palma: 22 } }; // (sus brazos ya vienen abiertos 10° en el modelo)
-export const pasosHeroe = () => Object.fromEntries(Object.entries(PASO).map(([k, o]) => [k, andar(k, { ...o, punta: o.punta - BOTA }, MIO[k])]));
+// J: sus articulaciones, y legk: cuánto acorta hero.js las capturas para sus piernas (la carrera ya sale a su medida)
+export const pasosHeroe = (J, legk) => Object.fromEntries(Object.entries(PASO).map(([k, o]) => {
+  const c = andar(k, o, { br: MIO[k], bota: BOTA, J });
+  return [k, CORRE[k] ? { ...c, dur: c.dur / legk, stride: c.stride / legk, h: c.h.map((v) => v / legk) } : c];
+}));
 export const paradaHeroe = (J) => parar(CRUDAS.idle, J, { ancho: 0.215, pies: [0.03, -0.03], punta: 0.36 - BOTA, estira: 0.9985, vaiven: 0.6, brazos: 0.18, torso: TORSO });
 const TORSO = { [B.hips]: qaxis(Z, 0.02), [B.spine]: qaxis(Z, 0.02), [B.chest]: qaxis(Z, 0.02), [B.head]: qaxis(Z, 0.05), [B.armL]: qmul(qaxis(X, 0.05), qaxis(Z, -0.06)), [B.foreL]: qaxis(Z, 0.24), [B.armR]: qmul(qaxis(X, -0.05), qaxis(Z, -0.06)), [B.foreR]: qaxis(Z, 0.24) };

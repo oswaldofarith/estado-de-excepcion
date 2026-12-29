@@ -19,6 +19,8 @@ attribute vec4 iP, iQ, iF, iC; attribute vec2 iA; attribute float aTono;
 varying vec4 vPiel;
 vec3 mGira(vec4 q, vec3 v) { vec3 t = 2.0 * cross(q.xyz, v); return v + q.w * t + cross(q.xyz, t); }
 vec3 mLee(int k) { return mix(texelFetch(mForma, ivec2(gl_VertexID, int(iF.x + 0.5) * 2 + k), 0).xyz, texelFetch(mForma, ivec2(gl_VertexID, int(iF.y + 0.5) * 2 + k), 0).xyz, iF.z) * vec3(1.0, 1.0, iF.w); }
+vec4 mCosa(float t) { // el celular (3 a 6) y el reloj (7 a 9)
+  return t < 3.5 ? vec4(0.012, 0.013, 0.016, 0.2) : t < 4.5 ? vec4(0.62, 0.72, 0.78, 0.75) : t < 5.5 ? vec4(0.03, 0.30, 0.26, 0.75) : t < 6.5 ? vec4(0.92, 0.94, 0.95, 0.75) : t < 7.5 ? vec4(0.03, 0.026, 0.024, 0.1) : t < 8.5 ? vec4(0.58, 0.60, 0.62, 0.15) : vec4(0.012, 0.02, 0.045, 0.1); }
 vec3 mPunto() { vec3 p = mLee(0); float f = clamp(1.0 + p.y / 0.45, 0.0, 1.0); p.xz *= 1.0 + (iA - 1.0) * (0.3 + 0.7 * f); return iP.xyz + mGira(iQ, p) * abs(iC.w); }
 `;
 function material() {
@@ -26,14 +28,14 @@ function material() {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.mForma = { value: texFormas };
     sh.vertexShader = VERT + sh.vertexShader
-      .replace('#include <beginnormal_vertex>', 'vPiel = vec4(iC.rgb * (aTono > 1.5 ? 1.0 : aTono), iP.w); if (aTono > 1.5) vPiel.rgb = mix(vPiel.rgb, vPiel.rgb * vec3(1.25, 1.12, 1.1) + 0.03, 0.7); vec3 objectNormal = mGira(iQ, mLee(1));')
+      .replace('#include <beginnormal_vertex>', 'vPiel = aTono > 2.5 ? mCosa(aTono) : vec4(iC.rgb * (aTono > 1.5 ? 1.0 : aTono), iP.w); if (aTono > 1.5 && aTono < 2.5) vPiel.rgb = mix(vPiel.rgb, vPiel.rgb * vec3(1.25, 1.12, 1.1) + 0.03, 0.7); vec3 objectNormal = mGira(iQ, mLee(1));')
       .replace('#include <begin_vertex>', 'vec3 transformed = mPunto();');
     sh.fragmentShader = 'varying vec4 vPiel;\n' + sh.fragmentShader
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);') // la izquierda es la derecha en espejo: las caras salen al revés, las normales no
       .replace('#include <map_fragment>', 'diffuseColor.rgb = vPiel.rgb;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vPiel.rgb * vPiel.a;');
   };
-  mat.customProgramCacheKey = () => 'manos-1';
+  mat.customProgramCacheKey = () => 'manos-2';
   return mat;
 }
 function materialSombra() {
