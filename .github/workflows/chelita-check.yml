@@ -16,9 +16,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  node: # todas las pruebas rápidas del juego, de cuatro en cuatro
+  node: # todas las pruebas rápidas del juego, repartidas en tres máquinas y de cuatro en cuatro
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tercio: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,9 +30,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node pipeline/smoke-chelita.mjs || true # el detalle, a la vista
+      - run: node pipeline/smoke-chelita.mjs
       - run: |
-          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -45 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          ls pipeline/smoke*.mjs | awk 'NR % 3 == ${{ matrix.tercio }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -45 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
           [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
