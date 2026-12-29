@@ -1,0 +1,45 @@
+{"id":"via2","n":"Túnel San Eduardo","x":-4836,"z":-2334,"carros":0,"enVia":0,"malos":[]}
+{"id":"via6","n":"Primer Puente Perimetral","x":-3139,"z":5227,"carros":31,"enVia":6,"malos":[]}
+{"id":"via10","n":"Vía San Jacinto de Yaguachi - Durán","x":8124,"z":-733,"carros":28,"enVia":3,"malos":[]}
+{"id":"via15","n":"Eloy Alfaro Delgado","x":66,"z":905,"carros":33,"enVia":0,"malos":[]}
+{"id":"via18","n":"Viaducto Flavio Alfaro","x":-6159,"z":-5778,"carros":33,"enVia":0,"malos":[]}
+{"id":"via22","n":"Aurora Estrada y Ayala","x":-1954,"z":3348,"carros":28,"enVia":0,"malos":[]}
+{"id":"via27","n":"Luís Cordero Crespo","x":-643,"z":-1207,"carros":38,"enVia":1,"malos":[]}
+{"id":"via31","n":"Pedro Menéndez Gilbert","x":416,"z":-2359,"carros":25,"enVia":0,"malos":[]}
+{"id":"via35","n":"Avenida José Rodríguez Bonín","x":-7055,"z":-644,"carros":39,"enVia":1,"malos":[["salto","m_kia_sonet",-7019,-591,-1.3],["salto","m_hyundai_sonata",-7019,-591,-1.3],["gente en rampa","",-7014,-589,0.4],["gente en rampa","",-7015,-592,0.8],["gente en rampa","",-7017,-595,1.3]]}
+{"id":"via41","n":"Avenida Kennedy","x":-1499,"z":-1301,"carros":31,"enVia":2,"malos":[]}
+{"id":"via47","n":"","x":-5800,"z":-5550,"carros":34,"enVia":2,"malos":[["parado","m_nissan_versa_tx",-5791,-5518,35]]}
+{"id":"via50","n":"","x":-3217,"z":-4657,"carros":23,"enVia":5,"malos":[]}
+{"id":"via56","n":"Avenida Barcelona","x":-3216,"z":-332,"carros":34,"enVia":0,"malos":[["gente en rampa","",-3118,-324,1.7],["gente en rampa","",-3115,-324,1.4]]}
+{"id":"via61","n":"Autopista Narcisa de Jesús","x":122,"z":-5673,"carros":31,"enVia":0,"malos":[["salto","m_hyundai_grand_i10_tx",158,-5741,-3.7]]}
+{"id":"via65","n":"Avenida Camilo Ponce Enríquez","x":-5505,"z":-6818,"carros":48,"enVia":0,"malos":[]}
+{"id":"via70","n":"Vía Perimetral","x":-6177,"z":-12100,"carros":24,"enVia":0,"malos":[["gente en rampa","",-6256,-12085,0.4],["gente en rampa","",-6255,-12085,0.5],["gente en rampa","",-6254,-12085,0.6]]}
+{"id":"via74","n":"Rodolfo Baquerizo Nazur","x":-1289,"z":-5203,"carros":29,"enVia":0,"malos":[["gente en rampa","",-1238,-5120,0.4],["gente en rampa","",-1241,-5125,0.8],["gente en rampa","",-1245,-5131,1.6]]}
+{"id":"via87","n":"Avenida Camilo Ponce Enríquez","x":-5940,"z":-11065,"carros":41,"enVia":0,"malos":[]}
+{"id":"via94","n":"Avenida 25 de Julio","x":-1221,"z":7329,"carros":49,"enVia":2,"malos":[["gente en rampa","",-1195,7216,1.7],["gente en rampa","",-1195,7215,1.5],["gente en rampa","",-1195,7215,1.5],["gente en rampa","",-1173,7221,1.7]]}
+{"id":"via102","n":"Avenida Juan Tanca Marengo","x":-5620,"z":-5710,"carros":49,"enVia":4,"malos":[]}
+{"id":"via106","n":"Avenida 25 de Julio","x":-1558,"z":4251,"carros":37,"enVia":2,"malos":[]}
+{"id":"via110","n":"Avenida de las Américas","x":-164,"z":-5117,"carros":32,"enVia":0,"malos":[]}
+{"id":"via117","n":"","x":-2641,"z":-14000,"carros":35,"enVia":1,"malos":[]}
+{"id":"via129","n":"Avenida Quito","x":-1281,"z":1809,"carros":29,"enVia":1,"malos":[["gente en rampa","",-1311,1919,1.7]]}
+{"id":"via136","n":"","x":-5019,"z":-5704,"carros":50,"enVia":0,"malos":[]}
+{"id":"p66","n":"Puente Guasamda","x":1660,"z":-7517,"carros":21,"enVia":2,"malos":[]}
+{"id":"p33","n":"Puente Guayaquil - Daule","x":-3491,"z":-15756,"carros":19,"enVia":0,"malos":[]}
+{"id":"p77","n":"Vía San Jacinto de Yaguachi - Samborondón","x":8525,"z":-16332,"carros":59,"enVia":0,"malos":[]}
+{"id":"p55","n":"SigSig","x":-5776,"z":2633,"carros":34,"enVia":0,"malos":[]}
+{"id":"p64","n":"Vía Perimetral","x":-7241,"z":4397,"carros":47,"enVia":0,"malos":[]}
+{"id":"p46","n":"Puente Estero - El Muerto","x":-3586,"z":4575,"carros":32,"enVia":0,"malos":[]}
+{"id":"p68","n":"primary_link","x":434,"z":-7208,"carros":23,"enVia":0,"malos":[]}
+{"id":"p53","n":"Calle Carlos Gómez Rendón","x":-5463,"z":-34,"carros":35,"enVia":0,"malos":[]}
+{"id":"p23","n":"Puente del Velero","x":-1914,"z":-248,"carros":38,"enVia":0,"malos":[]}
+{"id":"p91","n":"residential","x":5065,"z":-12711,"carros":21,"enVia":0,"malos":[]}
+{"id":"p42","n":"Ilanes","x":-3689,"z":-2711,"carros":36,"enVia":0,"malos":[]}
+{"id":"p76","n":"6 Paseo 51D SE","x":304,"z":6185,"carros":35,"enVia":0,"malos":[]}
+{"id":"p38","n":"trunk_link","x":-3352,"z":-15480,"carros":39,"enVia":0,"malos":[]}
+{"id":"p51","n":"Puente 4 de Noviembre","x":-4380,"z":1818,"carros":30,"enVia":0,"malos":[]}
+{"id":"p26","n":"Avenida Kennedy","x":-2254,"z":-1631,"carros":34,"enVia":0,"malos":[["parado","bus_urbano",-2272,-1629,35],["parado","m_chery_tiggo_7_pro",-2278,-1636,35],["parado","m_hyundai_sonata",-2285,-1645,35]]}
+{"id":"p86","n":"Avenida León Febres Cordero Ribadeneyra","x":3921,"z":-12994,"carros":33,"enVia":0,"malos":[]}
+{"id":"p14","n":"Autopista Narcisa de Jesús","x":-1491,"z":-12023,"carros":29,"enVia":0,"malos":[]}
+{"id":"p71","n":"residential","x":441,"z":-10077,"carros":28,"enVia":0,"malos":[]}
+{"id":"p78","n":"Vía Durán - Vírgen de Fátima","x":8206,"z":1870,"carros":62,"enVia":0,"malos":[]}
+{"errores":0,"ej":[]}
