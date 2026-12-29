@@ -208,19 +208,20 @@ if (parte === 'fotos') {
       nota(r); if (r.mas > 0.35 || Math.max(r.ida.pend, r.vuelta.pend) > 0.45 || Math.min(r.ida.llego, r.vuelta.llego) < 0.9) await vistas(`loma-${f.id}`, ...(r.mas > 0.35 && r.en ? r.en : [f.x, f.z]), f.P);
     } catch (e) { nota({ id: f.id, error: String(e).slice(0, 200) }); }
   }
-} else if (parte === 'puentes') {
+} else if (parte === 'puentes' || parte === 'pesados') {
   for (const f of mio(S.puentes)) {
     if (!quedan()) { nota({ sinTiempo: f.id }); continue; }
     try {
-      for (const [tipo, dir] of [['propio', 1], ['bus_urbano', -1], ['rig_p0', 1]]) {
+      for (const [tipo, dir] of parte === 'pesados' ? [['bus_urbano', -1], ['rig_p0', 1]] : [['propio', 1], ['bus_urbano', -1], ['rig_p0', 1]]) {
         const r = await E(async ([f, tipo, dir]) => {
           const g = window.__gye, H = window.__H, L = dir > 0 ? f.P : [...f.P].reverse(), h = Math.atan2(L[1][1] - L[0][1], L[1][0] - L[0][0]);
-          await H.listo(L[0][0], L[0][1], h); const v = H.nuevo(tipo, L[0][0], L[0][1], h); H.sube(v); H.solo(); await H.corre(0.6);
+          await H.listo(L[0][0], L[0][1], h); const v = H.nuevo(tipo, L[0][0], L[0][1], h); H.sube(v); H.solo(); if (v !== g.ownCar) H.pon(g.ownCar, L[0][0] + 900, L[0][1] + 900, 0); await H.corre(0.6);
           const r = await H.maneja(L, 20, 25 + (f.L + 140) / 7); const o = { id: f.id, n: f.n, L: f.L, tipo, dir, en: [Math.round(L[0][0]), Math.round(L[0][1])], ...r };
           if (v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } return o;
         }, [f, tipo, dir]);
         nota(r);
       }
+      if (parte === 'pesados') continue;
       const M = f.P[Math.floor((f.b[0] + f.b[1]) / 2)]; const largo = await E(([P, b]) => { const Q = window.__H.trazo(P.slice(b[0], b[1] + 1)).P; return Q[Math.floor(Q.length / 2)]; }, [f.P, f.b]);
       await vistas(`${f.id}-medio`, ...(largo || M), f.P); await vistas(`${f.id}-ini`, ...f.P[f.b[0]], f.P); if (f.L > 150) await vistas(`${f.id}-fin`, ...f.P[f.b[1]], f.P);
     } catch (e) { nota({ id: f.id, error: String(e).slice(0, 200) }); }
