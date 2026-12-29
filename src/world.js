@@ -812,6 +812,12 @@ export class World {
     return h === null || h < 1.5;
   }
 
+  // ¿una losa pasa sobre (x,z) a menos de h metros del piso? un poste ahí la atravesaría
+  tapa(x, z, h) {
+    const l = this.elev ? this.elev.losa(x, z, 0.9) : null;
+    return l !== null && l < h;
+  }
+
   isExcluded(cx, cz) {
     for (const e of this.exclusions) if (Math.hypot(cx - e.x, cz - e.z) < e.r && (!e.p || pointInFlat(cx, cz, e.p))) return true;
     return false;
@@ -997,8 +1003,8 @@ export class World {
     const metroAqui = (this.metroStops || []).filter((s) => !s.nm && s.x > x0 - 45 && s.x < x1 + 45 && s.z > z0 - 45 && s.z < z1 + 45);
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
-    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
-    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4), plano);
+    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, tapa: (x, z, h) => this.tapa(x, z, h), enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
+    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4) || this.tapa(x, z, 9.5), plano);
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
     addStreetDetail(ground, {
@@ -1009,7 +1015,7 @@ export class World {
     if (!sem.empty) { const m = semMesh(sem); m.castShadow = true; group.add(m); }
     // --- parterres de las avenidas divididas: bordillo, césped y postes dobles al centro ---
     const medPalms = [], medTrees = [];
-    if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees, metroAqui);
+    if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees, metroAqui, (x, z, h) => this.tapa(x, z, h));
     // --- puentes sobre el agua: vigas de borde, baranda (sólida), pilas y faroles ---
     for (const r of ground) if (r.b && (DRIVE.has(r.t) || r.pb)) this.addBridgeDeck(r, ch, flat, bulbs, pools, ground);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
@@ -1182,7 +1188,7 @@ function addColonial(b, bld, base, top, cx, cz) {
 const MED_H = 0.24;
 const MED_COL = { grass: new THREE.Color('#78a85a'), grassDark: new THREE.Color('#6a9a4f'), conc: new THREE.Color('#cfc8b8'), curb: new THREE.Color('#e4e0d6'), yellow: new THREE.Color('#e7bd2c'), black: new THREE.Color('#2e2f31') };
 const MED_STEP = 34;
-function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, metro) {
+function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, metro, tapa) {
   const p = m.p, n = p.length / 3;
   if (n < 2) return;
   // normales de cada punto (promedio de los tramos vecinos)
@@ -1283,11 +1289,11 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, met
       const ph = (((u - lamp0) % MED_STEP) + MED_STEP) % MED_STEP;
       if (ph < 3.5 || ph > MED_STEP - 3.5) continue;
       const [x, z, w, [nx, nz]] = at(u);
-      if (!inside(x, z) || w < 2.2 || enEstacion(metro, x, z, 1.6)) continue;
+      if (!inside(x, z) || w < 2.2 || enEstacion(metro, x, z, 1.6) || tapa(x, z, 12)) continue;
       palms.push(x, z);
       if (w >= 7) for (const sd of [1, -1]) {
         const v = w / 4 + 0.5, tx = x + nx * v * sd, tz = z + nz * v * sd;
-        if (hash2(tx, tz) < 0.75 && !enEstacion(metro, tx, tz, 1.8)) trees.push(tx, tz);
+        if (hash2(tx, tz) < 0.75 && !enEstacion(metro, tx, tz, 1.8) && !tapa(tx, tz, 12)) trees.push(tx, tz);
       }
     }
   }
@@ -1297,7 +1303,7 @@ function addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, palms, trees, met
   if (wMin < 1.2) return;
   for (let u = lamp0; u < total - 3; u += MED_STEP) {
     const [px, pz, w, [nx, nz]] = at(u);
-    if (!inside(px, pz) || enEstacion(metro, px, pz, 0.5)) continue;
+    if (!inside(px, pz) || enEstacion(metro, px, pz, 0.5) || tapa(px, pz, 9.5)) continue;
     const gy = Y(px, pz) + MED_H, H = 8.2, A = Math.min(2.8, Math.max(1.6, w / 2 + 1.3));
     flat.addGeometry(PRIM.box, M(px, gy + 0.3, pz, 0.34, 0.6, 0.34), '#4a4f55');
     flat.addGeometry(MED_POLE, M(px, gy + H / 2, pz, 1, H, 1), '#6f757b');

@@ -505,7 +505,7 @@ export class Drift {
       const poly = this.polyAt(x, z);
       if (!poly) continue;
       it.x = x; it.z = z; it.poly = poly; it.on = true; it.gen = (it.gen || 0) + 1;
-      it.puente = this.world.bajoPuente(x, z, 1.5 + it.sc); it.hunde = it.puente ? 1 : 0;
+      it.puente = !!this.world.bajoPuente?.(x, z, 1.5 + it.sc); it.hunde = it.puente ? 1 : 0;
       if (this.flow(it) < 8) { it.on = false; continue; }
       return true;
     }
