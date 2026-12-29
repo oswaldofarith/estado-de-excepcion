@@ -57,7 +57,8 @@ matCar.customProgramCacheKey = () => 'gye-carpaint-1';
 // El «gloss» del vértice sube o baja el brillo de la pintura; con menos de 0.4 (la cara de adentro de las puertas)
 // no se usa la imagen, solo el color del vértice.
 const PINTURA = '0.7305'; // el gris 222 en luz lineal
-export function texturedCarMat(map, mask) {
+// negra: la carrocería es negra de verdad (la de Segura EP): lo oscuro refleja en gris, no en el azul del cielo y de la noche.
+export function texturedCarMat(map, mask, negra = false) {
   const m = new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffffff', shininess: 24, map });
   m.onBeforeCompile = (sh) => {
     laca(sh);
@@ -73,8 +74,13 @@ if (vGloss > 0.4) {
   diffuseColor.rgb = mix(tx, vColor.rgb * tx / ${PINTURA}, mk.r);
   carGloss = mk.g * mix(1.0, vGloss, mk.r);
 } else diffuseColor.rgb = vColor.rgb;`);
+    if (negra) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `{
+  float osc = 1.0 - smoothstep(0.008, 0.03, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)));
+  outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(0.3, 0.59, 0.11))), osc * 0.85);
+}
+#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'gye-carpaint-tex-1';
+  m.customProgramCacheKey = () => (negra ? 'gye-carpaint-tex-negra-1' : 'gye-carpaint-tex-1');
   return m;
 }
 

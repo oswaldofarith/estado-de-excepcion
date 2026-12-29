@@ -51,7 +51,7 @@ export function detailFor(id, force) {
       .then(async ([j]) => {
         if (!j) return state.set(id, 'none');
         const d = decode(j);
-        if (j.tex) d.mat = texturedCarMat(...await Promise.all([carTex(id, true), carTex(id + '-m', false)]));
+        if (j.tex) d.mat = texturedCarMat(...await Promise.all([carTex(id, true), carTex(id + '-m', false)]), !!j.negra);
         state.set(id, d);
       })
       .catch(() => state.set(id, 'none'));

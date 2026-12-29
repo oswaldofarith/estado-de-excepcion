@@ -31,14 +31,14 @@ const CINTA = '#e8f0a0', GORRA = '#1f8a4c', GUANTE = '#d8d2c4';
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const J = PED_BONES.map((b) => V(b[2], b[3], b[4]));
+export const J = PED_BONES.map((b) => V(b[2], b[3], b[4]));
 // lleva un hueso de su articulación de reposo j a la p, apuntando a donde le toca (de reposo iba hacia fin)
 function hueso(j, fin, p, meta) {
   _q.setFromUnitVectors(_a.subVectors(fin, j).normalize(), _b.subVectors(meta, p).normalize());
   return new THREE.Matrix4().makeRotationFromQuaternion(_q).setPosition(p).multiply(_m.makeTranslation(-j.x, -j.y, -j.z));
 }
 // brazo o pierna: dos huesos desde p hasta la meta, con el codo (o la rodilla) hacia «codo»
-function dobla(mats, i1, i2, fin, p, meta, codo) {
+export function dobla(mats, i1, i2, fin, p, meta, codo) {
   const l1 = J[i1].distanceTo(J[i2]), l2 = J[i2].distanceTo(fin), dir = V(0, 0, 0).subVectors(meta, p);
   const d = Math.min(dir.length(), (l1 + l2) * 0.999); dir.normalize();
   const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), h = l1 * Math.sqrt(Math.max(0, 1 - c * c));
