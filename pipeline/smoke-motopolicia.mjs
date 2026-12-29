@@ -46,6 +46,26 @@ check('andando, los dos pies en los estribos', [-1, 1].every((l) => Math.abs(pis
 check('detenido, el izquierdo en el piso y el derecho en su estribo', Math.abs(pisa(H[1].cuerpo[0], -1)) < 0.04 && Math.abs(pisa(H[1].cuerpo[0], 1) - S.estribo.y) < 0.03, [-1, 1].map((l) => pisa(H[1].cuerpo[0], l)));
 check('sin escudo ni tolete, liviano', H[0].piezas[0].index.count / 3 < 800 && H[0].cuerpo[1].index.count / 3 < 2000 && H.every((h) => [...h.cuerpo, ...h.piezas, h.visor].every((g) => [...g.attributes.position.array].every(Number.isFinite))));
 
+// ---------- la pareja ----------
+{
+  const t0 = performance.now(), HP = horneaPolicia(umo, true), ms = performance.now() - t0, E = posaPolicia(umo.d, false, true), p = [-1, 1].map((l) => palma(E, umo.d, l));
+  const n = (g) => g.index.count / 3, dos = (a, b) => a.cuerpo.every((g, i) => n(g) === 2 * n(b.cuerpo[i])) && a.piezas.every((g, i) => n(g) === 2 * n(b.piezas[i])) && n(a.visor) === 2 * n(b.visor);
+  check('van dos en las mismas tres mallas', HP.every((h, i) => dos(h, H[i])) && HP.every((h) => [...h.cuerpo, ...h.piezas, h.visor].every((g) => [...g.attributes.position.array].every(Number.isFinite) && Math.max(...g.index.array) < g.attributes.position.count)), `${ms.toFixed(0)} ms`);
+  const V = HP[1].cuerpo[0].attributes.position, m = V.count / 2, A = { x: [9, -9], y: [9, -9] }; let pies = [9, 9];
+  for (let i = m; i < m * 2; i++) { const x = V.getX(i), y = V.getY(i), z = V.getZ(i); A.x = [Math.min(A.x[0], x), Math.max(A.x[1], x)]; A.y = [Math.min(A.y[0], y), Math.max(A.y[1], y)]; if (Math.abs(z) > 0.12) pies[z < 0 ? 0 : 1] = Math.min(pies[z < 0 ? 0 : 1], y); }
+  check('el de atrás: pies en sus estribos, aun detenida, y manos en los costados del que maneja', pies.every((y) => Math.abs(y - 0.53) < 0.03) && p.every((q) => Math.abs(q[0] + 0.4) < 0.02 && Math.abs(q[1] - 1.17) < 0.02), { pies, p });
+  check('el de atrás no se sale de la moto', A.x[0] > -1.09 && A.y[1] < 2.1, A);
+}
+// ---------- los barrios peligrosos ----------
+{
+  const { Sectors } = await import('../src/sectors.js'), { zonaPeligrosa, NOMBRES_ZONAS } = await import('../src/zonaspeligrosas.js'), { sectorDeMototaxi } = await import('../src/mototaxi.js'), Q = new Sectors(lee('data/sectors.json'));
+  const si = { 'Paraíso de la Flor': [-7675, -9587], 'Flor de Bastión': [-9845, -10305], 'Socio Vivienda': [-9622, -6159], 'Monte Sinaí': [-12754, -8509], 'Bastión Popular': [-5000, -10500], 'Los Vergeles y Las Orquídeas': [-2200, -11200], 'San Francisco': [-7700, -15900],
+    Pascuales: [-5300, -13200], 'Isla Trinitaria': [-4600, 5200], 'Las Malvinas': [-2623, 4826], 'El Guasmo': [-2200, 8200], 'La Floresta': [-300, 6900], Suburbio: [-6000, 3300], 'Nueva Prosperina': [-9100, -7900] };
+  for (const [n, [x, z]] of Object.entries(si)) check(`zona peligrosa: ${n}`, zonaPeligrosa(Q, x, z) === n, zonaPeligrosa(Q, x, z) || 'ninguna');
+  check('están todas las de la lista', NOMBRES_ZONAS.every((n) => si[n]) && NOMBRES_ZONAS.length === Object.keys(si).length, NOMBRES_ZONAS);
+  for (const [n, x, z] of [['el centro', 300, 300], ['Urdesa', -1850, -2130], ['Las Peñas', 900, -900], ['Samborondón', 2500, -5000], ['Vía a la Costa', -18280, -200], ['Durán', 5500, -2600], ['Los Ceibos', -6000, -2500]]) check(`${n} no`, zonaPeligrosa(Q, x, z) === null, zonaPeligrosa(Q, x, z) || '');
+  check('las mototaxis siguen en sus sectores', sectorDeMototaxi(Q, -9845, -10305) === 'bastion' && sectorDeMototaxi(Q, 300, 300) === null);
+}
 // ---------- la patrulla, con el cuerpo sencillo y con el modelo ----------
 const world = { blocked: () => false, collide: () => false, elev: null, heightAt: () => 0 };
 const v = new PatrolCar(world, 0, 0, 0, 'moto'), body = v.mesh.userData.body, ud = body.userData;
@@ -102,6 +122,14 @@ check('la rueda de adelante gira con la horquilla', eje.distanceTo(ejeD) < 1e-6 
     const y = ['footL', 'footR'].map((h) => Math.min(...de(V, h).map((q) => q[1])));
     check(`${c}, tamaño ${s}: manos en el manubrio y pies en su sitio`, Math.max(...m) < 0.13 && Math.abs(y[1] - S.estribo.y) < 0.05 && Math.abs(y[0] - (e.pie === 0 ? S.estribo.y : 0)) < 0.05, { m, y, puntas: ['footL', 'footR'].map((h) => Math.max(...de(V, h).map((q) => q[0]))), nalga: Math.min(...de(V, 'pelvis').concat(de(V, 'hips')).map((q) => q[1])) });
   }
+}
+// ---------- la patrulla con dos ----------
+{
+  const q = new PatrolCar(world, 80, 0, 0, 'moto'); q.par = true;
+  const n = () => { updateMotosPolicia([q], 80, 0, 40, null, 2); q.sync(); return q.mesh.userData.body.userData.partes.map((m) => m.geometry.index.count / 3); };
+  const a = n(); updateMotosPolicia([q], 300, 0, 40, null, 2); q.sync(); const l = q.mesh.userData.body.userData.partes[0].geometry.index.count / 3;
+  check('la pareja: dos policías de cerca y de lejos', a[0] === 2 * H[0].cuerpo[0].index.count / 3 && l === 2 * H[0].cuerpo[1].index.count / 3, { a, l });
+  q.driver = 'player'; q.sync(); check('si el jugador se la lleva no queda ninguno', !q.mesh.userData.body.userData.piloto.visible);
 }
 // ---------- choque, quemada y arreglada ----------
 {

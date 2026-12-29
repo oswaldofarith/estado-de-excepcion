@@ -331,12 +331,12 @@ const dentro = (p, x, z) => {
   for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > z !== p[j + 1] > z && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) c = !c;
   return c;
 };
-// ¿en cuál de esos sectores queda este punto? null si en ninguno. n: el nombre del barrio (sectors.at)
-export function sectorDeMototaxi(sectors, x, z) {
+// ¿en cuál de los sectores de la lista queda este punto? null si en ninguno. n: el nombre del barrio (sectors.at)
+export function buscaSector(lista, sectors, x, z) {
   const n = sectors.at(x, z) || '';
   if (RE_ALTO.test(n)) return null;
   let c = null;
-  for (const s of SECTORES_MOTOTAXI) {
+  for (const s of lista) {
     if (s.no && s.no.test(n)) continue;
     if (s.n && s.n.test(n)) return s.id;
     if (s.c && (c || (c = sectors.contornos(x, z))).some((q) => s.c.includes(q))) return s.id;
@@ -345,6 +345,7 @@ export function sectorDeMototaxi(sectors, x, z) {
   }
   return null;
 }
+export const sectorDeMototaxi = (sectors, x, z) => buscaSector(SECTORES_MOTOTAXI, sectors, x, z);
 // ¿una calle por donde andan? Las de barrio de esos sectores, nunca las avenidas
 export const calleDeMototaxi = (e, sectors) => !e.major && CALLES.test(e.t) && !!sectorDeMototaxi(sectors, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
 

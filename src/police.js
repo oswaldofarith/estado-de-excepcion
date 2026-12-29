@@ -14,6 +14,7 @@ import { dims } from './carbody.js';
 import { embarca, visteSegura } from './seguraep.js';
 import { vistePolicia } from './policia3d.js';
 import { ID as MOTO, ponLuces } from './motopolicia.js';
+import { zonaPeligrosa } from './zonaspeligrosas.js';
 import { adminPrefs } from './adminprefs.js';
 import { Soldado3D } from './militares3d.js';
 import { CordonUmo } from './cordonumo.js';
@@ -44,7 +45,8 @@ const beaconMat = new THREE.MeshBasicMaterial({ color: '#3f8cff' });
 // kind: 'pol' policía (Sportage y Cerato 2015 casi siempre, a veces Tasman o Z9), 'mil' patrulla militar
 // (Great Wall Poer blanca con soldados encapuchados en el balde), 'muni' la Chevrolet LUV D-Max negra de Segura EP, la
 // seguridad municipal: patrulla la ciudad y las EAS con militares en el balde (seguraep.js), y hay una estacionada en cada EAS.
-// 'moto' la moto de la policía, con su agente encima (motopolicia.js): da vueltas y se suma a las persecuciones.
+// 'moto' la moto de la policía, con su agente encima (motopolicia.js): da vueltas y se suma a las persecuciones. En los
+// barrios peligrosos (zonaspeligrosas.js) van dos en la misma moto (par).
 const POLICE_MIX = [['pol_sportage', 4], ['pol_cerato', 4], ['pol_tasman', 1.2], ['pol_z9', 1]];
 const MIX_SUM = POLICE_MIX.reduce((s, m) => s + m[1], 0);
 function policeType(rnd = Math.random) {
@@ -399,10 +401,11 @@ export class Police {
 
   // ---------- patrulleros ----------
   // home: la EAS de la que no se alejan las camionetas municipales (aparecen cerca de ella)
-  spawnPatrol(px, pz, mode, kind = 'pol', home = null) {
+  // par: la moto con dos policías; de ronda aparece dentro de un barrio peligroso
+  spawnPatrol(px, pz, mode, kind = 'pol', home = null, par = false) {
     const cx = home ? home.x : px, cz = home ? home.z : pz;
     const e = home ? randomEdgeAround(cx, cz, 20, 130, (e) => e.drive && !e.steps && e.t !== 'service' && e.len > 14)
-      : randomEdgeAround(px, pz, mode === 'chase' ? 120 : 150, mode === 'chase' ? 220 : 260, (e) => e.drive && !e.steps && e.t !== 'service' && e.len > 14);
+      : randomEdgeAround(px, pz, mode === 'chase' ? 120 : 150, mode === 'chase' ? 220 : 260, (e) => e.drive && !e.steps && e.t !== 'service' && e.len > 14 && (!par || this.enPeligro(e)));
     if (!e) return null;
     const t = 0.5, x = e.a.x + (e.b.x - e.a.x) * t, z = e.a.z + (e.b.z - e.a.z) * t;
     if (this.elev && this.elev.near(x, z)) return null;
@@ -414,12 +417,16 @@ export class Police {
     const from = toB ? e.a : e.b, to = toB ? e.b : e.a;
     const car = new PatrolCar(this.world, x, z, Math.atan2(to.z - from.z, to.x - from.x), kind);
     car.mode = mode; car.lights = mode === 'chase'; car.home = home;
+    car.par = kind === 'moto' && (par || (mode === 'chase' && this.enPeligro(e)));
     if (kind === 'muni') embarca(car); // los militares van en el balde; la estacionada en la EAS está vacía
     car.nav = { from, to, edge: e, stuck: 0, back: 0 };
     this.traffic.addVehicle(car);
     this.cars.push(car);
     return car;
   }
+
+  // ¿la calle queda en un barrio peligroso?
+  enPeligro(e) { return (e.peligro ??= !!zonaPeligrosa(this.world.sectors, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2)); }
 
   // elige la siguiente calle en el cruce: hacia el objetivo (persecución) o casi siempre derecho (ronda)
   nextEdge(c, tx, tz) {
@@ -440,6 +447,7 @@ export class Police {
         sc = (d < 0.5 ? 0 : d < 1.9 ? 1.5 : 4) + Math.random() * 2.2 - (e.major ? 0.6 : 0) + (e.t === 'service' ? 3 : 0);
         // la municipal vuelve hacia su EAS cuando se aleja
         if (c.home) { const h = Math.hypot(o.x - c.home.x, o.z - c.home.z); if (h > 160) sc += (h - 160) * 0.08; }
+        if (c.par && !this.enPeligro(e)) sc += 6; // la pareja se queda en su barrio
       }
       if (sc < bs) { bs = sc; best = e; }
     }
@@ -526,7 +534,8 @@ export class Police {
       const want = this.level > 0 ? Math.min(this.lowSpec ? 3 : 5, this.level) : 0;
       const chasing = this.cars.filter((c) => c.driver === 'police' && c.mode === 'chase').length;
       const anda = (kind, mode) => this.cars.filter((c) => c.driver === 'police' && c.mode === mode && c.kind === kind).length;
-      const cruising = anda('pol', 'cruise'), motos = anda('moto', 'cruise');
+      const parejas = this.cars.filter((c) => c.driver === 'police' && c.par && c.mode === 'cruise').length;
+      const cruising = anda('pol', 'cruise'), motos = anda('moto', 'cruise') - parejas;
       if (chasing < want) {
         // primero se suman los de ronda que están cerca (los militares, desde la alerta 2)
         const near = this.cars.find((c) => c.driver === 'police' && (c.mode === 'cruise' || c.mode === 'parked') && (c.kind !== 'mil' || this.level >= 2) && Math.hypot(c.pos.x - px, c.pos.z - pz) < (c.mode === 'parked' ? 160 : 260));
@@ -540,6 +549,8 @@ export class Police {
         if (this.lowSpec) { if (cruising + motos < 1) this.spawnPatrol(px, pz, 'cruise', Math.random() < 0.4 ? 'moto' : 'pol'); }
         else if (motos < 1) this.spawnPatrol(px, pz, 'cruise', 'moto');
         else if (cruising < 2) this.spawnPatrol(px, pz, 'cruise');
+        // en un barrio peligroso, además, parejas en moto
+        if (parejas < (this.lowSpec ? 1 : 2) && zonaPeligrosa(this.world.sectors, px, pz)) this.spawnPatrol(px, pz, 'cruise', 'moto', null, true);
       }
       // patrullas militares del estado de excepción, siempre dando vueltas
       const mil = this.cars.filter((c) => c.driver === 'police' && c.kind === 'mil').length;

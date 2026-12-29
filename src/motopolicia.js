@@ -1,6 +1,7 @@
 // La moto de la Policía Nacional: modelo 3D hecho con la lámina de Oswaldo (pipeline/moto-policia). Blanca y azul, con las
 // defensas negras, la horquilla dorada, el parabrisas y una luz a cada lado: azul a la izquierda y roja a la derecha.
-// Patrulla la ciudad y se suma a las persecuciones (police.js). La conduce un policía con su casco y su visor, el mismo
+// Patrulla la ciudad y se suma a las persecuciones (police.js); en los barrios peligrosos van dos en la misma moto
+// (zonaspeligrosas.js). La conduce un policía con su casco y su visor, el mismo
 // cuerpo de la UMO (umo3d.js), sentado: es una malla quieta con dos poses, andando y detenido con un pie en el piso.
 // El jugador se la puede llevar: se lo ve a él (enmoto.js), con las manos en el manubrio que gira.
 // El modelo se baja solo cuando hay una cerca; mientras tanto se ve un cuerpo sencillo con la misma forma y colores.
@@ -126,17 +127,25 @@ function suelaY(E, d, j, lado) {
   for (const v of d.suela) y = Math.min(y, _v.set(v[0], v[1], v[2] * lado).applyQuaternion(_qh).y);
   return E.p[1] + (E.T[j * 3 + 1] + y) * E.s;
 }
-// detenido: el pie izquierdo en el piso
-export function posaPolicia(d, detenido) {
+// El que va atrás, en las rondas de dos: la cadera, los estribos de atrás con las rodillas abiertas a los lados del que
+// maneja, y las manos en los costados de su chaleco.
+const ATRAS = { x: -0.67, y: 1.045, lean: 0.1, estribo: { x: -0.5, d: 0.27, y: 0.53, yaw: 0.35, abre: 0.62 }, mano: [-0.4, 1.17, 0.215] };
+// detenido: el pie izquierdo en el piso; atras: el acompañante, que va siempre igual
+export function posaPolicia(d, detenido, atras = false) {
   const E = cuerpoVacio(), S = SPEC, s = ESCALA, o = { q: new Float32Array(56), h: new Float32Array(3) }, P = pideEnMoto({ ...quieto(), pie: detenido ? 1 : 0 }, S);
-  const meta = { L: detenido ? 0.005 : S.estribo.y, R: S.estribo.y }, pie = { ...meta }, _q0 = [0, 0, 0, 1];
-  const quiero = { L: [PUNO[0], PUNO[1], -PUNO[2]], R: PUNO }, mano = { L: { ...S.grip }, R: { ...S.grip, d: -S.grip.d } };
+  const A = atras ? ATRAS : null, asiento = A || S.seat, estribo = A ? A.estribo.y : S.estribo.y, m = A ? A.mano : PUNO;
+  if (A) {
+    const pie = (l) => ({ ...P.R, x: A.estribo.x, d: l * A.estribo.d, yaw: -l * A.estribo.yaw, abre: A.estribo.abre });
+    Object.assign(P, { hip: { x: A.x, d: 0 }, lean: A.lean, L: pie(1), R: pie(-1) });
+  }
+  const meta = { L: detenido ? 0.005 : estribo, R: estribo }, pie = { ...meta }, _q0 = [0, 0, 0, 1];
+  const quiero = { L: [m[0], m[1], -m[2]], R: m }, mano = { L: { x: m[0], y: m[1], d: m[2] }, R: { x: m[0], y: m[1], d: -m[2] } };
   for (let vez = 0; vez < 10; vez++) {
     P.L = { ...P.L, y: pie.L }; P.R = { ...P.R, y: pie.R };
     P.handL = [[mano.L, 1]]; P.handR = [[mano.R, 1]];
-    solvePose(P, { x: S.seat.x, z: 0, yaw: 0, y: 0, s }, S.seat.y, () => 0, o);
-    posar(E, d, o.q, 0, 0, 0, 1, _q0, S.seat.x + o.h[0] * s, 0, o.h[2] * s, s);
-    E.p[1] = S.seat.y - E.T[1] * s; // la cadera, en el asiento
+    solvePose(P, { x: asiento.x, z: 0, yaw: 0, y: 0, s }, asiento.y, () => 0, o);
+    posar(E, d, o.q, 0, 0, 0, 1, _q0, asiento.x + o.h[0] * s, 0, o.h[2] * s, s);
+    E.p[1] = asiento.y - E.T[1] * s; // la cadera, en el asiento
     // sus piernas y brazos no miden lo mismo que los del protagonista: se corrige lo que falta
     for (const [k, lado, j] of [['L', -1, 10], ['R', 1, 13]]) {
       const p = palma(E, d, lado), Q = quiero[k];
@@ -172,10 +181,14 @@ const sinCarga = (p) => {
   return new THREE.BufferAttribute(new Uint16Array(u), 1);
 };
 const HEAD = 3;
-export function horneaPolicia(m) {
-  const d = m.d, P = m.piezas, idx = { cerca: sinCarga(P.cerca), lejos: sinCarga(P.lejos), vidrio: sinCarga(P.vidrio) };
-  return [false, true].map((detenido) => {
-    const E = posaPolicia(d, detenido), mt = new Float64Array(HUESOS * 12);
+// los dos policías en una sola malla: dibujar la pareja cuesta lo mismo que dibujar a uno
+const doble = (a, b) => { const A = a.array, B = b.array, u = new A.constructor(A.length + B.length); u.set(A); u.set(B, A.length); return new THREE.BufferAttribute(u, a.itemSize, a.normalized); };
+const dobleIdx = (idx, n) => { const I = idx.array, u = new (n * 2 > 65535 ? Uint32Array : Uint16Array)(I.length * 2); for (let i = 0; i < I.length; i++) { u[i] = I[i]; u[I.length + i] = I[i] + n; } return new THREE.BufferAttribute(u, 1); };
+// par: con su compañero atrás
+export function horneaPolicia(m, par = false) {
+  const d = m.d, P = m.piezas, idx = { cuerpoC: m.cerca, cuerpoL: m.lejos, cerca: sinCarga(P.cerca), lejos: sinCarga(P.lejos), vidrio: sinCarga(P.vidrio) };
+  const uno = (detenido, atras) => {
+    const E = posaPolicia(d, detenido, atras), mt = new Float64Array(HUESOS * 12);
     matrices(E, d, mt, 0);
     // el visor, levantado: gira sobre los pernos del casco
     _qh.set(E.R[HEAD * 4], E.R[HEAD * 4 + 1], E.R[HEAD * 4 + 2], E.R[HEAD * 4 + 3]);
@@ -183,8 +196,18 @@ export function horneaPolicia(m) {
     const p = [0, 1, 2].map((k) => E.T[HEAD * 3 + k] + _v.getComponent(k));
     _qh.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), VISOR.alza));
     matrizPieza(E, { p, q: _qh.toArray() }, mt, EXTRA.visor * 12);
-    const A = hornea(mt, m.attrs), C = hornea(mt, P.cerca.attrs), F = hornea(mt, P.lejos.attrs), V = hornea(mt, P.vidrio.attrs);
-    return { cuerpo: [malla(A, m.cerca), malla(A, m.lejos)], piezas: [malla(C, idx.cerca), malla(F, idx.lejos)], visor: malla(V, idx.vidrio) };
+    return [m.attrs, P.cerca.attrs, P.lejos.attrs, P.vidrio.attrs].map((a) => hornea(mt, a));
+  };
+  let otro = null, fijo = null; // el de atrás va igual andando y detenido
+  if (par) {
+    otro = uno(false, true);
+    fijo = [m.attrs, P.cerca.attrs, P.lejos.attrs, P.vidrio.attrs].map((a) => ({ uv: a.uv && doble(a.uv, a.uv), color: a.color && doble(a.color, a.color) }));
+    const n = [m.attrs, P.cerca.attrs, P.lejos.attrs, P.vidrio.attrs].map((a) => a.position.count);
+    for (const [k, i] of [['cuerpoC', 0], ['cuerpoL', 0], ['cerca', 1], ['lejos', 2], ['vidrio', 3]]) idx[k] = dobleIdx(idx[k], n[i]);
+  }
+  return [false, true].map((detenido) => {
+    const [A, C, F, V] = uno(detenido, false).map((a, i) => (par ? { position: doble(a.position, otro[i].position), normal: doble(a.normal, otro[i].normal), ...fijo[i] } : a));
+    return { cuerpo: [malla(A, idx.cuerpoC), malla(A, idx.cuerpoL)], piezas: [malla(C, idx.cerca), malla(F, idx.lejos)], visor: malla(V, idx.vidrio) };
   });
 }
 function traePolicia() {
@@ -195,23 +218,26 @@ function traePolicia() {
   const mats = [tela(m.tex), tela(m.letras, { alphaTest: 0.45, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, specular: '#c8d4dc', shininess: 90, emissive: '#26323a', emissiveIntensity: 0.35 })];
   if (mejora) for (const x of mats) mejora(x);
-  return (policia = { poses: horneaPolicia(m), mats });
+  return (policia = { poses: [horneaPolicia(m), null], mats, m });
 }
+// las dos poses, solo o con su compañero atrás (se calculan cuando sale la primera pareja)
+const posesDe = (par) => (policia.poses[par ? 1 : 0] ||= horneaPolicia(policia.m, true));
 const conPolicia = (v) => v.driver !== null && v.driver !== 'player' && !v.boarding && !v.burnt;
 // detalle: el de cerca, con el casco y los letreros completos
-function sienta(body, detalle, trae) {
+// par: van dos (police.js los pone en los barrios peligrosos)
+function sienta(body, detalle, trae, par) {
   const ud = body.userData, p = trae || policia ? traePolicia() : null;
   if (!ud.piloto) ud.piloto = cuelga(body, new THREE.Group());
   const g = ud.piloto;
   if (!p) { // todavía no baja: el sencillo
-    if (!g.children.length) { const q = new THREE.Mesh(geosBase().piloto, matSencillo); q.layers.mask = body.layers.mask; g.add(q); }
+    if (!g.children.length) { for (const x of par ? [0, ATRAS.x - SPEC.seat.x] : [0]) { const q = new THREE.Mesh(geosBase().piloto, matSencillo); q.position.set(x, x ? 0.1 : 0, 0); q.layers.mask = body.layers.mask; g.add(q); } }
     return;
   }
   if (!ud.partes) {
     g.clear();
-    ud.partes = p.mats.map((mat, i) => { const q = new THREE.Mesh(p.poses[0].visor, mat); q.layers.mask = body.layers.mask; if (i === 2) q.renderOrder = 1; g.add(q); return q; });
+    ud.partes = p.mats.map((mat, i) => { const q = new THREE.Mesh(p.poses[0][0].visor, mat); q.layers.mask = body.layers.mask; if (i === 2) q.renderOrder = 1; g.add(q); return q; });
   }
-  ud.detalle = detalle ? 0 : 1; ud.posado = null;
+  ud.detalle = detalle ? 0 : 1; ud.par = !!par; ud.posado = null;
 }
 function acomodaPiloto(v, ud) {
   const g = ud.piloto;
@@ -220,7 +246,7 @@ function acomodaPiloto(v, ud) {
   const pie = v.absSpeed < 0.9 ? 1 : 0, k = pie * 2 + (ud.detalle || 0);
   if (!ud.partes || !g.visible || ud.posado === k) return;
   ud.posado = k;
-  const p = policia.poses[pie], [cuerpo, piezas, visor] = ud.partes;
+  const p = posesDe(ud.par)[pie], [cuerpo, piezas, visor] = ud.partes;
   cuerpo.geometry = p.cuerpo[ud.detalle]; piezas.geometry = p.piezas[ud.detalle]; visor.geometry = p.visor;
   visor.visible = ud.detalle === 0; cuerpo.castShadow = ud.detalle === 0;
 }
@@ -262,7 +288,7 @@ export function updateMotosPolicia(vehicles, px, pz, cerca, alCrear, max = 3) {
   fila.sort((a, b) => a.o - b.o);
   for (let i = 0; i < fila.length; i++) {
     const { v, d, cabe } = fila[i], s = listo(), body = v.mesh.userData.body, c = cabe && i < max;
-    if (conPolicia(v)) sienta(body, c, d < 160);
+    if (conPolicia(v)) sienta(body, c, d < 160, v.par);
     acomodaPiloto(v, body.userData);
     if (s) { viste(body, s, c ? CERCA : LEJOS); micas(v, s); tizna(v, body.userData); }
   }

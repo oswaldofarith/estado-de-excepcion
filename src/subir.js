@@ -302,7 +302,7 @@ export function solvePose(P, root, seatY, floorY, out) {
   const feet = ['L', 'R'].map((k) => {
     const f = P[k], z = -f.d, g = floorY(f.x, z);
     const y0 = f.y ?? g, y1 = f.y2 ?? g, y = f.k > 0 ? lerp(y0, y1, f.k) : y0;
-    return { T: M(f.x, y + ANKLE * s + f.up, z), q: qmul(qY(-angDiff(root.yaw, f.yaw)), qZ(f.pitch)), on: f.on, yaw: f.yaw };
+    return { T: M(f.x, y + ANKLE * s + f.up, z), q: qmul(qY(-angDiff(root.yaw, f.yaw)), qZ(f.pitch)), on: f.on, yaw: f.yaw, abre: f.abre ?? 0.1 };
   });
   const hipsG = qmul(Y, qmul(qX(P.tilt * 0.45), qZ(-P.lean * (0.45 - 0.2 * P.sit) + 0.12 * P.sit)));
   const spineG = qmul(Y, qmul(qX(P.tilt * 0.75), qZ(-P.lean * 0.75))), chestG = qmul(Y, qmul(qX(P.tilt), qZ(-P.lean)));
@@ -328,9 +328,9 @@ export function solvePose(P, root, seatY, floorY, out) {
     G[ar] = r.g1; G[fo] = r.g2;
     (out.hand || (out.hand = {}))[k] = r.E;
   }
-  // piernas: la rodilla apunta entre el cuerpo y la punta del pie
+  // piernas: la rodilla apunta entre el cuerpo y la punta del pie, un poco hacia afuera (abre)
   [[I.thighL, I.shinL, I.footL, -1], [I.thighR, I.shinR, I.footR, 1]].forEach(([th, sh, ft, w], i) => {
-    const S = vadd(H, qrot(hipsG, OFF[th])), F = feet[i], ky = a + 0.5 * angDiff(P.yaw, F.yaw) + w * 0.1;
+    const S = vadd(H, qrot(hipsG, OFF[th])), F = feet[i], ky = a + 0.5 * angDiff(P.yaw, F.yaw) + w * F.abre;
     const r = limb(S, F.T, [Math.cos(ky), 0.25, Math.sin(ky)], OFF[sh], OFF[ft], [1, 0, 0]);
     G[th] = r.g1; G[sh] = r.g2; G[ft] = F.q;
     (out.foot || (out.foot = []))[i] = r.E;

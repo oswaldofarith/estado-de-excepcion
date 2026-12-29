@@ -4,12 +4,14 @@
 //  patrulla  con su policía: detenida, andando y con las luces; la malla de lejos al lado de la de cerca; abollada y quemada
 //  vistas    la pantalla del juego: desde arriba y con la cámara detrás, manejándola y con la patrulla al lado
 //  persigue  sale sola a dar vueltas y a perseguirte · sube  cómo se sube y se baja · tunel  adentro de un túnel
+//  barrios   las parejas de los barrios peligrosos: salen solas, van dos, se quedan ahí y en el centro no hay
+//  con «par», patrulla y persigue son con los dos policías en la misma moto
 //  rend      cuánto cuesta dibujarla, contra la moto de la calle y un patrullero · panel  su ficha en Admin
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const [out = 'capturas', parte = 'poses', ...op] = process.argv.slice(2);
-const tel = op.includes('tel'), antes = op.includes('antes'), hora = +(op.find((x) => /^[\d.]+$/.test(x)) || 10);
+const tel = op.includes('tel'), antes = op.includes('antes'), par = op.includes('par'), hora = +(op.find((x) => /^[\d.]+$/.test(x)) || 10);
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -34,7 +36,7 @@ await page.addInitScript(() => {
   window.__tick = (ms = 1000 / 60) => { window.__t += ms; const c = cola; cola = []; for (const f of c) f(window.__t); };
   window.__quieto = async () => { window.__virt = true; for (let i = 0; i < 100 && (i < 3 || !cola.length); i++) await new Promise((r) => setTimeout(r, 100)); window.__t = reloj(); };
 });
-const LUGAR = ['poses', 'patrulla', 'panel'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
+const LUGAR = parte === 'barrios' ? '-2623,4826' : par && parte === 'persigue' ? '-2200,8200' : ['poses', 'patrulla', 'panel'].includes(parte) ? '-7195.6,-9707.4' : '53,-565';
 const calidad = parte === 'rend' ? (tel ? '&calidad=baja' : '&calidad=alta') : '';
 await page.goto(`${base}?en=${LUGAR}&hora=${hora}&lluvia=no${calidad}`, { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null);
@@ -116,7 +118,7 @@ await E(() => {
 });
 const guarda = (n, url) => fs.writeFileSync(`${out}/${n}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
 const foto = async (n) => { await E(() => { window.__ver = true; window.__tick(); window.__tick(); }); await page.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 86, timeout: 120000 }).catch((e) => console.log('sin captura', n, String(e).split('\n')[0])); await E(() => { window.__ver = false; }); };
-const pre = `${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${antes ? '-antes' : ''}`;
+const pre = `${tel ? 'tel' : 'pc'}-${parte}${par ? '-par' : ''}${hora >= 19 ? '-noche' : ''}${antes ? '-antes' : ''}`;
 const bien = (n, r) => { if (antes) nota(n, r); else check(n, r.el && !r.muñeco && r.pose && Math.abs(r.y) < 0.02 && Math.abs(r.z) < 0.02, r); };
 const CAM = [[3.0, 2.4, 1.5], [0.1, -3.8, 1.2], [-3.4, 1.9, 1.9], [0.4, 1.4, 4.2, 0.8, 36]]; // de frente, de costado, de atrás y de arriba
 
@@ -125,17 +127,17 @@ await E(() => {
   const g = window.__gye, H = window.__H, P = g.player, espera = (ms) => new Promise((r) => setTimeout(r, ms));
   // una patrulla con su policía, puesta donde se diga
   const nace = g.police.spawnPatrol.bind(g.police);
-  H.patrulla = async (kind, x, z, h) => { let c = null; for (let k = 0; k < 400 && !c; k++) { c = nace(P.pos.x, P.pos.z, 'cruise', kind); if (!c && k % 20 === 19) await H.corre(0.1); } if (!c) return null; H.pon(c, x, z, h); c.mode = 'parked'; c.lights = false; c.keep = true; return c; };
+  H.patrulla = async (kind, x, z, h, par = false) => { let c = null; for (let k = 0; k < 400 && !c; k++) { c = nace(P.pos.x, P.pos.z, 'cruise', kind); if (!c && k % 20 === 19) await H.corre(0.1); } if (!c) return null; c.par = par; H.pon(c, x, z, h); c.mode = 'parked'; c.lights = false; c.keep = true; return c; };
   H.sinPatrullas = () => { g.police.spawnPatrol = () => null; for (const c of [...g.police.cars]) if (!c.keep) g.police.dropCar(c); };
   H.conPatrullas = () => { g.police.spawnPatrol = nace; };
   H.baja = async (vs, f = () => true) => { for (let k = 0; k < 120; k++) { await H.corre(0.1); if (vs.every((v) => { const u = v.mesh.userData.body.userData; return u.dir && f(u, v); })) return true; await espera(100); } return false; }; // ya bajó el modelo
-  H.ve = (v) => { const b = v.mesh.userData.body, u = b.userData; return { nivel: u.nivel, dir: !!(u.dir && u.dir.visible), ruedas: (u.wheels || []).filter((w) => w.parent && w.visible).length, policia: !!(u.piloto && u.piloto.visible), partes: u.partes ? u.partes.length : 0, vuelta: +(u.vuelta || 0).toFixed(3), giro: +b.rotation.x.toFixed(2), vel: +v.speed.toFixed(1), y: +v.mesh.position.y.toFixed(2) }; };
+  H.ve = (v) => { const b = v.mesh.userData.body, u = b.userData; return { nivel: u.nivel, dir: !!(u.dir && u.dir.visible), ruedas: (u.wheels || []).filter((w) => w.parent && w.visible).length, policia: !!(u.piloto && u.piloto.visible), par: !!u.par, partes: u.partes ? u.partes.length : 0, vuelta: +(u.vuelta || 0).toFixed(3), giro: +b.rotation.x.toFixed(2), vel: +v.speed.toFixed(1), y: +v.mesh.position.y.toFixed(2) }; };
 });
 const X = -7195.6, Z = -9707.4;
 if (parte === 'poses') {
   const listo = await E(async (ID) => { const g = window.__gye, H = window.__H, P = g.player; H.sinPatrullas(); const v = (window.__m = H.nuevo(ID, P.pos.x, P.pos.z, 1.44)); H.sube(v); H.solo(); g.setView(true); H.p.b = true; await H.listo(); return H.baja([v]); }, ID);
   check('bajó el modelo', listo);
-  const pose = async (n, titulo, f, a) => { const r = await E(async ([src, a, CAM, t]) => { const H = window.__H, g = window.__gye, v = window.__m; await (0, eval)(`(${src})`)(g, H, v, a); return { r: { ...H.como(v), ...H.ve(v), z: H.como(v).z }, u: H.hoja(v, CAM, 620, 520, t) }; }, [f.toString(), a, CAM, titulo]); guarda(`${pre}-${n}`, r.u); bien(titulo, r.r); check(`${titulo}: entera, con sus dos ruedas y sin el policía`, r.r.nivel === 0 && r.r.ruedas === 2 && !r.r.policia, r.r); return r.r; };
+  const pose = async (n, titulo, f, a) => { const r = await E(async ([src, a, CAM, t]) => { const H = window.__H, g = window.__gye, v = window.__m; await (0, eval)(`(${src})`)(g, H, v, a); return { r: { ...H.ve(v), ...H.como(v) }, u: H.hoja(v, CAM, 620, 520, t) }; }, [f.toString(), a, CAM, titulo]); guarda(`${pre}-${n}`, r.u); bien(titulo, r.r); check(`${titulo}: entera, con sus dos ruedas y sin el policía`, r.r.nivel === 0 && r.r.ruedas === 2 && !r.r.policia, r.r); return r.r; };
   const otra = async (g, H, v, q) => { H.pon(v, -7195.6, -9707.4, 1.44); H.p.b = false; H.p.s = 0; H.p.t = 1; await H.corre(q.seg); if (q.s) { H.p.s = q.s; H.p.t = q.t ?? 0.4; await H.corre(q.ya ?? 0.7); } if (q.b) { H.p.t = 0; H.p.b = true; await H.corre(q.ya ?? 0.3); } };
   await pose('0-detenido', 'Detenido', async (g, H, v) => { H.p.b = true; H.p.s = 0; await H.corre(1); });
   const dt = await pose('1-timon', 'Detenido, timón a la derecha', async (g, H, v) => { H.p.b = true; H.p.s = 1; await H.corre(1); });
@@ -151,26 +153,27 @@ if (parte === 'poses') {
   }, [CAM, X, Z]);
   guarda(`${pre}-6-chocada`, u.u); delete u.u; check('choca, se abolla y sigue en la moto', u.max > 2 && u.sigue && u.dent, u);
 } else if (parte === 'patrulla') {
-  const r = await E(async ([X, Z, CAM]) => {
+  const r = await E(async ([X, Z, CAM, par]) => {
     const g = window.__gye, H = window.__H, P = g.player, h = 1.44, F = {}, o = {}; g.setView(true); await H.listo(); P.pos.x = X - 6; P.pos.z = Z; P.mesh.visible = true; H.solo(); H.conPatrullas();
-    const c = await H.patrulla('moto', X, Z, h); if (!c) return { c: false }; H.sinPatrullas(); o.baja = await H.baja([c], (u) => u.partes); await H.corre(0.6);
+    const c = await H.patrulla('moto', X, Z, h, par); if (!c) return { c: false }; H.sinPatrullas(); o.baja = await H.baja([c], (u) => u.partes); await H.corre(0.6);
     o.parada = H.ve(c); F['0-detenida'] = H.hoja(c, CAM, 620, 520, 'Detenida');
     c.lights = true; await H.corre(0.4); F['1-luces'] = H.hoja(c, CAM, 620, 520, 'Con las luces'); await H.corre(0.17); F['2-luces'] = H.hoja(c, CAM, 620, 520, 'Con las luces, el otro lado');
     // andando: la lleva ella misma
-    const anda = async (s, seg) => { H.pon(c, X, Z, h); const f = c.drive.bind(c); for (let i = 0; i < seg * 60; i++) { window.__tick(); if (i > (seg - 0.9) * 60) f(1 / 60, 0.6, s, false); else f(1 / 60, 1, 0, false); c.sync(); } P.pos.x = c.pos.x - 6; P.pos.z = c.pos.z; g.traffic.timer = 0; await H.corre(1 / 60); };
+    const anda = async (s, seg) => { H.pon(c, X, Z, h); const f = Object.getPrototypeOf(c).drive.bind(c); c.drive = () => {}; for (let i = 0; i < seg * 60; i++) { window.__tick(); if (i > (seg - 0.9) * 60) f(1 / 60, 0.6, s, false); else f(1 / 60, 1, 0, false); c.sync(); } P.pos.x = c.pos.x - 6; P.pos.z = c.pos.z; g.traffic.timer = 0; await H.corre(1 / 60); delete c.drive; };
     await anda(0, 1.6); o.anda = H.ve(c); F['3-andando'] = H.hoja(c, CAM, 620, 520, 'Andando');
     await anda(0.8, 2); o.curva = H.ve(c); F['4-curva'] = H.hoja(c, CAM, 620, 520, 'En curva');
     // la de lejos
     c.vel.x = c.vel.z = 0; c.lights = false; H.pon(c, X, Z, h); P.pos.x = X - 6; P.pos.z = Z; await H.corre(0.6); F['5-cerca'] = H.hoja(c, [[4.5, 4.5, 2.2, 0.85, 22], [0, 0.4, 14, 0.8, 12]], 620, 520, 'La de cerca');
-    const b = g.traffic.busCerca; g.traffic.busCerca = 1; await H.corre(0.6); o.lejos = H.ve(c); F['5-lejos'] = H.hoja(c, [[4.5, 4.5, 2.2, 0.85, 22], [0, 0.4, 14, 0.8, 12]], 620, 520, 'La de lejos'); g.traffic.busCerca = b; await H.corre(0.6);
+    const b = g.traffic.busCerca; g.traffic.busCerca = -20; await H.corre(0.6); o.lejos = H.ve(c); F['5-lejos'] = H.hoja(c, [[4.5, 4.5, 2.2, 0.85, 22], [0, 0.4, 14, 0.8, 12]], 620, 520, 'La de lejos'); g.traffic.busCerca = b; await H.corre(0.6);
     // abollada y quemada
     g.damage.off = false; for (let i = 0; i < 3; i++) g.damage.dent(c, { x: c.pos.x + Math.cos(h), z: c.pos.z + Math.sin(h), nx: -Math.cos(h), nz: -Math.sin(h) }, 1, true); await H.corre(0.4); F['6-abollada'] = H.hoja(c, CAM, 620, 520, 'Abollada');
     c.burnt = true; g.damage.char && g.damage.char(c); await H.corre(0.5); o.quemada = H.ve(c); F['7-quemada'] = H.hoja(c, CAM, 620, 520, 'Quemada');
     return { c: true, o, F };
-  }, [X, Z, CAM]);
+  }, [X, Z, CAM, par]);
   for (const [n, u] of Object.entries(r.F || {})) guarda(`${pre}-${n}`, u);
   const o = r.o || {};
   check('sale la patrulla en moto y baja su modelo y su policía', r.c && o.baja, o);
+  if (r.c && par) check('van dos, de cerca y de lejos', [o.parada, o.anda, o.curva, o.lejos].every((q) => q.par), o);
   if (r.c) { check('detenida, andando y en curva va el policía encima', [o.parada, o.anda, o.curva].every((q) => q.nivel === 0 && q.policia && q.partes === 3 && q.ruedas === 2), o); check('de lejos es una malla con su policía', o.lejos.nivel === 1 && !o.lejos.dir && !o.lejos.ruedas && o.lejos.policia, o.lejos); check('se acuesta en la curva', Math.abs(o.curva.giro) > 0.03, o.curva); check('quemada no lleva a nadie', !o.quemada.policia, o.quemada); }
 } else if (parte === 'vistas') {
   const H0 = Math.atan2(-450 + 565, 24 - 53);
@@ -189,18 +192,18 @@ if (parte === 'poses') {
     bien(`${vista} ${n}`, r); check(`${vista} ${n}: el policía va en la suya`, r.patrulla && r.patrulla.policia, r.patrulla); await foto(`${pre}-${vista}-${n}`);
   }
 } else if (parte === 'persigue') {
-  const ronda = await E(async () => {
-    const g = window.__gye, H = window.__H, P = g.player, S = { nac: 0, dist: 0, max: 0, trabada: 0, seg: 0 }; g.setView(false); H.solo(); P.mesh.visible = true; let c = null, x = 0, z = 0;
+  const ronda = await E(async (par) => {
+    const g = window.__gye, H = window.__H, P = g.player, S = { nac: 0, dist: 0, max: 0, trabada: 0, seg: 0 }; g.setView(false); H.solo(); P.mesh.visible = true; if (par) window.__aqui = [P.pos.x, P.pos.z]; let c = null, x = 0, z = 0;
     for (let k = 0; k < 90 * 6; k++) {
-      await H.corre(1 / 6); const m = g.police.cars.find((q) => q.kind === 'moto' && q.driver === 'police');
+      await H.corre(1 / 6); const m = g.police.cars.find((q) => q.kind === 'moto' && q.driver === 'police' && !!q.par === par);
       if (m !== c) { c = m; if (c) { S.nac++; x = c.pos.x; z = c.pos.z; } } if (!c) continue;
       S.seg += 1 / 6; S.dist += Math.hypot(c.pos.x - x, c.pos.z - z); x = c.pos.x; z = c.pos.z; S.max = Math.max(S.max, c.absSpeed); S.trabada = Math.max(S.trabada, c.nav.stucks || 0); if (S.seg > 45) break;
     }
     window.__c = c; return S;
-  });
+  }, par);
   check('da vueltas por la ciudad sin trabarse', ronda.nac > 0 && ronda.dist > 120 && ronda.trabada < 4, ronda);
   const caza = await E(async () => {
-    const g = window.__gye, H = window.__H, P = g.player, Q = g.police; H.pon(g.ownCar, 53, -565, 1.8); H.sube(g.ownCar); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(true); await H.corre(1);
+    const g = window.__gye, H = window.__H, P = g.player, Q = g.police; const [x, z] = window.__aqui || [53, -565]; H.pon(g.ownCar, x, z, 1.8); H.sube(g.ownCar); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(true); await H.corre(1);
     const S = { cerca: 1e9, max: 0, motos: 0, t: 0, luces: false }; Q.level = 3; Q.lastSeen.x = P.pos.x; Q.lastSeen.z = P.pos.z; Q.seen = true;
     for (let k = 0; k < 60 * 6; k++) {
       Q.level = 3; Q.hidden = 0; await H.corre(1 / 6); const M = Q.cars.filter((q) => q.kind === 'moto' && q.driver === 'police' && q.mode === 'chase'); S.motos = Math.max(S.motos, M.length);
@@ -210,19 +213,56 @@ if (parte === 'poses') {
   });
   check('se suma a la persecución y te alcanza', caza.motos > 0 && caza.cerca < 30 && caza.luces, caza);
   await foto(`${pre}-detras`); await E(async () => { window.__gye.setView(false); await window.__H.corre(1); }); await foto(`${pre}-arriba`);
-  const u = await E((CAM) => (window.__c ? { r: window.__H.ve(window.__c), u: window.__H.hoja(window.__c, CAM, 620, 520, 'En la persecución') } : null), CAM); if (u) { guarda(`${pre}-moto`, u.u); check('con su policía encima', u.r.policia, u.r); }
+  const u = await E((CAM) => (window.__c ? { r: { ...window.__H.ve(window.__c), par: !!window.__c.par }, u: window.__H.hoja(window.__c, CAM, 620, 520, 'En la persecución') } : null), CAM); if (u) { guarda(`${pre}-moto`, u.u); check(par ? 'con los dos policías encima' : 'con su policía encima', u.r.policia && u.r.par === par, u.r); }
+} else if (parte === 'barrios') { // el juego solo, con su tráfico y su gente
+  const Z0 = [['Las Malvinas', -2623, 4826], ['El Guasmo', -2200, 8200], ['Isla Trinitaria', -4600, 5200], ['Suburbio', -6000, 3300], ['Monte Sinaí', -12754, -8509], ['Flor de Bastión', -9845, -10305]];
+  const lista = tel ? [Z0[1], Z0[3], Z0[4]] : Z0, max = tel ? 1 : 2;
+  await E(() => { window.__gye.player.near = null; });
+  for (const [nom, x, z] of [...lista, ['Centro', 53, -565]]) {
+    const r = await E(async ([x, z, centro]) => {
+      const g = window.__gye, H = window.__H, P = g.player, Q = g.police, S = { t: null, max: 0, todas: 0, dist: 0, fuera: 0, n: 0, trabada: 0, dos: 0 }; Q.level = 0; for (const c of [...Q.cars]) Q.dropCar(c);
+      P.vehicle = null; P.mesh.visible = true; g.setView(false);
+      const cal = () => { let b = null, m = 1e9; for (const c of [0]) for (let a = 0; a < 6.28; a += 0.5) for (let d = 0; d < 60; d += 6) { const u = x + Math.cos(a) * d, w = z + Math.sin(a) * d; if (d < m && !g.world.blocked(u, w, 0.6)) { m = d; b = [u, w]; } } return b || [x, z]; };
+      P.pos.x = x; P.pos.z = z; await H.listo(); [P.pos.x, P.pos.z] = cal(); const q = [P.pos.x, P.pos.z], de = new Map();
+      for (let k = 0; k < 60 * 6; k++) {
+        await H.corre(1 / 6); P.pos.x = q[0]; P.pos.z = q[1]; P.health = 100; const T = Q.cars.filter((c) => c.driver === 'police' && c.kind === 'moto'), M = T.filter((c) => c.par);
+        S.todas = Math.max(S.todas, T.length); S.max = Math.max(S.max, M.length); if (M.length && S.t === null) S.t = k / 6;
+        for (const c of M) { const a = de.get(c); if (a) S.dist += Math.hypot(c.pos.x - a[0], c.pos.z - a[1]); de.set(c, [c.pos.x, c.pos.z]); S.n++; if (c.nav && !Q.enPeligro(c.nav.edge)) S.fuera++; S.trabada = Math.max(S.trabada, c.nav.stucks || 0); }
+        if (centro ? k > 45 * 6 : S.max >= centro.max && k > 45 * 6) break;
+      }
+      S.parejas = de.size; S.fuera = S.n ? S.fuera / S.n : 0; S.sector = g.world.sectors.at(q[0], q[1]);
+      // para la foto: a unos metros de la que esté más cerca, andando sola
+      const c = (window.__c = [...de.keys()].filter((c) => Q.cars.includes(c)).sort((a, b) => Math.hypot(a.pos.x - q[0], a.pos.z - q[1]) - Math.hypot(b.pos.x - q[0], b.pos.z - q[1]))[0]);
+      if (c && !centro) { P.pos.x = c.pos.x; P.pos.z = c.pos.z; await H.listo(); }
+      return S;
+    }, [x, z, nom === 'Centro']);
+    if (nom === 'Centro') { check('en el centro no hay parejas, solo la moto de siempre', r.max === 0 && r.todas <= 1, r); continue; }
+    check(`${nom}: salen parejas en moto`, r.max >= 1 && r.max <= max && r.dist > 60, r); check(`${nom}: se quedan en su barrio`, r.fuera < 0.15 && r.trabada < 4, r);
+    for (const [vista, baja] of [['arriba', false], ['detras', true]]) {
+      const u = await E(async ([baja, CAM, nom]) => {
+        const g = window.__gye, H = window.__H, P = g.player, c = window.__c; if (!c || !g.police.cars.includes(c)) return null; g.setView(baja);
+        const pega = () => { const h = c.heading; P.pos.x = c.pos.x - Math.cos(h) * 6 - Math.sin(h) * 1.5; P.pos.z = c.pos.z - Math.sin(h) * 6 + Math.cos(h) * 1.5; P.heading = h; P.health = 100; }; pega(); g.traffic.timer = 0; await H.corre(2.5, () => { pega(); }); return { r: H.ve(c), u: H.hoja(c, CAM, 620, 520, nom) };
+      }, [baja, CAM, nom]);
+      if (!u) { nota(`${nom}: ya se había ido`, vista); break; }
+      const k = nom.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/ /g, '-');
+      if (!baja) { guarda(`${pre}-${k}-moto`, u.u); check(`${nom}: van dos`, u.r.policia && u.r.par, u.r); } await foto(`${pre}-${k}-${vista}`);
+    }
+  }
 } else if (parte === 'tunel') { // entra manejando al más corto y se detiene en la mitad
   for (const [vista, baja] of [['arriba', false], ['detras', true]]) {
     const r = await E(async ([baja, ID]) => {
-      const g = window.__gye, H = window.__H, P = g.player, el = g.elevated, p = el.paths.filter((q) => q.kind === 't').sort((a, b) => a.sB - a.sA - b.sB + b.sA)[0]; H.sinPatrullas();
+      const espera = (ms) => new Promise((r) => setTimeout(r, ms)), g = window.__gye, H = window.__H, P = g.player, el = g.elevated, p = el.paths.filter((q) => q.kind === 't').sort((a, b) => a.sB - a.sA - b.sB + b.sA)[0]; H.sinPatrullas();
       const S = el.samples(p, Math.max(0, p.sA - 5), Math.min(p.L, p.sB + 5), 3).map((q) => [q.x, q.z]), h = Math.atan2(S[1][1] - S[0][1], S[1][0] - S[0][0]);
       if (window.__m) { P.vehicle = null; g.traffic.removeVehicle(window.__m); } P.pos.x = S[0][0]; P.pos.z = S[0][1]; P.mesh.visible = true;
       const v = (window.__m = H.nuevo(ID, S[0][0], S[0][1], h)); H.sube(v); H.solo(); g.setView(baja); H.p.piloto = null; H.r = null; Object.assign(H.p, { t: 0, s: 0, b: true }); await H.listo(); await H.baja([v]);
       H.pon(v, S[0][0], S[0][1], h); await H.corre(0.8); H.p.b = false; H.r = H.trazo(S); H.piloto(14); await H.corre(40, () => H.r.i / H.r.P.length >= 0.5);
       const capas = (o) => { const q = new Set(); o.traverse((m) => m.isMesh && q.add(m.layers.mask)); return [...q].join(); };
-      return { ...H.como(v), moto: capas(v.mesh.userData.body), suyas: capas(P.mesh), lift: v.lift, n: p.n };
+      // la pareja, delante de la mía
+      H.conPatrullas(); let c = null, pareja = null; const pasa = P.pos.x; c = window.__c || (window.__c = await H.patrulla('moto', 53, -565, h, true)); H.sinPatrullas();
+      if (c) { c.lights = true; const co = Math.cos(v.heading), si = Math.sin(v.heading), pega = () => { c.pos.x = v.pos.x + co * 5; c.pos.z = v.pos.z + si * 5; c.heading = v.heading; c.el = v.el; c.elQ = v.elQ; c.lift = v.lift; c.xray = v.xray; c.vel.x = c.vel.z = 0; }; const sy = c.sync.bind(c); c.sync = () => { pega(); sy(); }; v.vel.x = v.vel.z = 0; H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); for (let k = 0; k < 40; k++) { await H.corre(0.1); const u = c.mesh.userData.body.userData; if (u.partes && u.par) break; await espera(100); } await H.corre(0.3); pareja = { capas: capas(c.mesh.userData.body), lift: c.lift, ...H.ve(c) }; }
+      return { pareja, ...H.como(v), moto: capas(v.mesh.userData.body), suyas: capas(P.mesh), lift: v.lift, n: p.n };
     }, [baja, ID]);
-    bien(`túnel ${vista}`, r); check(`túnel ${vista}: adentro, toda en la misma capa`, r.moto === r.suyas && r.lift < -1.5, r); await foto(`${pre}-${vista}`);
+    bien(`túnel ${vista}`, r); check(`túnel ${vista}: adentro, toda en la misma capa`, r.moto === r.suyas && r.lift < -1.5, r); check(`túnel ${vista}: la pareja, en la misma capa`, !r.pareja || r.pareja.capas === r.moto, r.pareja); await foto(`${pre}-${vista}`);
   }
 } else if (parte === 'sube') {
   for (const lado of [-1, 1]) {
@@ -253,15 +293,15 @@ if (parte === 'poses') {
         window.__ver = false; i.autoReset = true;
       };
       const solo = () => { for (const v of [...g.traffic.vehicles]) if (!v.keep && v !== g.ownCar) g.traffic.removeVehicle(v); }; H.solo = solo; g.traffic.maxCars = g.traffic.maxPeds = 0; g.traffic.life.spawnAny = () => {};
-      if (!window.__listo) { window.__listo = true; H.sube(V['manejar la moto de la Policía']); await H.listo(); H.conPatrullas(); window.__pm = await H.patrulla('moto', x + 9, z, h); window.__pc = await H.patrulla('pol', x + 9, z, h); H.sinPatrullas(); if (window.__pm) await H.baja([V['manejar la moto de la Policía'], window.__pm], (u, v) => v !== window.__pm || u.partes); for (const c of [window.__pm, window.__pc]) if (c) c.lights = true; }
-      solo(); const pm = window.__pm, pc = window.__pc, lejos = (c) => c && H.pon(c, x + 4000, z, h);
+      if (!window.__listo) { window.__listo = true; H.sube(V['manejar la moto de la Policía']); await H.listo(); H.conPatrullas(); window.__pm = await H.patrulla('moto', x + 9, z, h); window.__pp = await H.patrulla('moto', x + 9, z, h, true); window.__pc = await H.patrulla('pol', x + 9, z, h); H.sinPatrullas(); if (window.__pm) await H.baja([V['manejar la moto de la Policía'], window.__pm, window.__pp], (u, v) => v === V['manejar la moto de la Policía'] || u.partes); for (const c of [window.__pm, window.__pp, window.__pc]) if (c) c.lights = true; }
+      solo(); const pm = window.__pm, pp = window.__pp, pc = window.__pc, lejos = (c) => c && H.pon(c, x + 4000, z, h);
       for (let vez = 0; vez < 2; vez++) {
-        lejos(pm); lejos(pc);
+        lejos(pm); lejos(pp); lejos(pc);
         for (const [nom, v] of Object.entries(V)) { for (const w of Object.values(V)) if (w !== v) fuera(w); H.pon(v, x, z, h); H.sube(v); await mide(nom); }
         const co = Math.cos(h), si = Math.sin(h), al = (c) => H.pon(c, x + co * 5 + si * 3, z + si * 5 - co * 3, h);
-        await mide('al lado, nada'); if (pm) { al(pm); await mide('al lado, la patrulla en moto'); lejos(pm); } if (pc) { al(pc); await mide('al lado, un patrullero'); lejos(pc); }
+        await mide('al lado, nada'); if (pm) { al(pm); await mide('al lado, la patrulla en moto'); lejos(pm); } if (pp) { al(pp); await mide('al lado, la pareja en moto'); lejos(pp); } if (pc) { al(pc); await mide('al lado, un patrullero'); lejos(pc); }
       }
-      if (pm) H.pon(pm, x + Math.cos(h) * 5 + Math.sin(h) * 3, z + Math.sin(h) * 5 - Math.cos(h) * 3, h);
+      if (pp) H.pon(pp, x + Math.cos(h) * 5 + Math.sin(h) * 3, z + Math.sin(h) * 5 - Math.cos(h) * 3, h);
       const v = V['manejar la moto de la Policía']; for (const w of Object.values(V)) if (w !== v) fuera(w); H.pon(v, x, z, h); H.sube(v); await H.corre(1);
       return Object.fromEntries(Object.entries(R).map(([k, q]) => [k, { calls: q.calls, tris: q.tris, ms: Math.round(med(q.T)), js: +med(q.J).toFixed(2) }]));
     }, [baja, ID]);
@@ -271,7 +311,7 @@ if (parte === 'poses') {
   await E(async () => { window.__virt = false; window.__ver = true; });
   const r = await E(async (ID) => {
     const g = window.__gye, espera = (ms) => new Promise((r) => setTimeout(r, ms)); g.admin.open(); await espera(1500); const n = g.admin.items.filter((q) => q.type === ID).length, it = g.admin.items.find((q) => q.type === ID); if (!it) return { n }; g.admin.show(it, true); await espera(9000);
-    const m = g.admin.model, u = m && m.userData.body.userData; return { n, cur: g.admin.cur && g.admin.cur.name, grupo: it.group, dir: !!(u && u.dir && u.dir.visible), partes: u && u.partes && u.partes.length, colores: document.querySelectorAll('#admin [data-coladd]').length };
+    const m = g.admin.model, u = m && m.children[0].userData.body.userData; return { n, cur: g.admin.cur && g.admin.cur.name, grupo: it.group, dir: !!(u && u.dir && u.dir.visible), partes: u && u.partes && u.partes.length, colores: document.querySelectorAll('#admin [data-coladd]').length };
   }, ID);
   check('Admin: sale una vez, con su modelo, su policía y entre las hechas con Tripo', r.n === 1 && r.dir && r.partes === 3 && /Tripo/.test(r.grupo), r);
   await page.waitForTimeout(1000); await page.screenshot({ path: `${out}/${pre}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 });

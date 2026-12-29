@@ -71,6 +71,12 @@ jobs:
           - { n: poses, c: "motopolicia poses" }
           - { n: patrulla, c: "motopolicia patrulla" }
           - { n: patrulla-noche, c: "motopolicia patrulla 20.5" }
+          - { n: pareja, c: "motopolicia patrulla par" }
+          - { n: pareja-noche, c: "motopolicia patrulla par 20.5" }
+          - { n: barrios-pc, c: "motopolicia barrios" }
+          - { n: barrios-noche, c: "motopolicia barrios 20.5" }
+          - { n: barrios-tel, c: "motopolicia barrios tel" }
+          - { n: persigue-par, c: "motopolicia persigue par" }
           - { n: vistas-pc, c: "motopolicia vistas" }
           - { n: vistas-noche, c: "motopolicia vistas 20.5" }
           - { n: vistas-tel, c: "motopolicia vistas tel" }
