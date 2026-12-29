@@ -74,6 +74,8 @@ await E((antes) => {
   H.corre = async (seg, f) => { const n = Math.round(seg * 60); let i = 0; for (; i < n; i++) { window.__tick(); if (i % 30 === 29) await espera(4); if (f && f(P.vehicle, i / 60)) break; } return i / 60; };
   H.tipo = (k) => { const K = Object.keys(g.CAR_TYPES); return K.includes(k) ? k : K.find((q) => q.startsWith(k)); };
   H.pon = (v, x, z, h) => { v.pos.x = x; v.pos.z = z; v.heading = h; v.vel.x = v.vel.z = 0; v.el = null; v.elQ = null; v.lift = 0; v.sync(); };
+  // un paso que empieza arriba, unido a otro: el carro se pone sobre la losa y no debajo
+  H.arriba = (v, p) => { const el = g.elevated, q = el.project(p, v.pos.x, v.pos.z); v.el = p; v.elQ = q; v.y = el.yAt(p, q.s, v.pos.x, v.pos.z); v.lift = p.prof(q.s); v.sync(); };
   H.nuevo = (k, x, z, h) => { if (k === 'propio') { H.pon(g.ownCar, x, z, h); return g.ownCar; } const v = new V(W, H.tipo(k), x, z, h); T.addVehicle(v); return v; };
   H.sube = (v) => { if (P.vehicle && P.vehicle !== v) { P.vehicle.driver = null; P.vehicle.vel.x = P.vehicle.vel.z = 0; } v.driver = 'player'; v.keep = true; v.fuel = 1; P.vehicle = v; P.mesh.visible = false; P.pos.x = v.pos.x; P.pos.z = v.pos.z; };
   H.solo = () => { T.maxCars = 0; T.maxPeds = 0; T.life.spawnAny = () => {}; for (const v of [...T.vehicles]) if (v !== P.vehicle && v !== g.ownCar) T.removeVehicle(v); };
@@ -230,7 +232,7 @@ if (parte === 'tipos') {
       const fotos = parte === 'tuneles' ? [0.1, 0.5, 0.9] : [0.5];
       const ok = await E(async ([i, modo, tipo]) => {
         const g = window.__gye, H = window.__H, el = g.elevated, p = el.paths[i];
-        let S = el.samples(p, Math.max(0, p.sA - 5), Math.min(p.L, p.sB + 5), 3).map((q) => [q.x, q.z]); if (modo === 'vuelta') S.reverse();
+        let S = el.samples(p, p.altaA ? 2 : Math.max(0, p.sA - 5), Math.min(p.L, p.sB + 5), 3).map((q) => [q.x, q.z]); if (modo === 'vuelta') S.reverse();
         if (modo === 'debajo') { // se cruza por debajo, de lado, donde la losa va más alta y el camino está libre
           const Q = el.samples(p, p.sA, p.sB, 6); let b = null;
           for (const q of Q) { const y = el.yAt(p, q.s, q.x, q.z) - g.suelo.heightAt(q.x, q.z); if (y < 4.5) continue; for (const a of [0.9, 1.57, 2.2]) { const t = Math.atan2(q.tz, q.tx) + a; let libre = true; for (let k = -55; k <= 55 && libre; k += 2.5) { const x = q.x + Math.cos(t) * k, z = q.z + Math.sin(t) * k; if (g.world.blocked(x, z, 1.6)) libre = false; const c = el.near(x, z); if (c) for (const [o, ix] of c) { const w = el.project(o, x, z, ix); if (w && Math.abs(w.lat) < o.w / 2 + 1 && w.s > o.sA && w.s < o.sB && el.yAt(o, w.s, x, z) - g.suelo.heightAt(x, z) < 4) libre = false; } } if (libre && (!b || y > b.y)) b = { y, q, t }; } }
@@ -239,9 +241,9 @@ if (parte === 'tipos') {
         }
         const h = Math.atan2(S[1][1] - S[0][1], S[1][0] - S[0][0]);
         g.player.pos.x = S[0][0]; g.player.pos.z = S[0][1];
-        if (tipo !== 'propio') H.pon(g.ownCar, 53, -565, 0); const v = H.nuevo(tipo, S[0][0], S[0][1], h); H.sube(v); H.solo(); g.damage.repair(v); H.pon(v, S[0][0], S[0][1], h); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); H.r = null;
+        if (tipo !== 'propio') H.pon(g.ownCar, 53, -565, 0); const v = H.nuevo(tipo, S[0][0], S[0][1], h); H.sube(v); H.solo(); g.damage.repair(v); const pon = () => { H.pon(v, S[0][0], S[0][1], h); if (modo === 'encima' && p.altaA) H.arriba(v, p); }; pon(); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); H.r = null;
         for (let k = 0; k < 40 && (k < 4 || g.world.pending); k++) { await H.corre(0.25); await new Promise((r) => setTimeout(r, 60)); }
-        H.pon(v, S[0][0], S[0][1], h); await H.corre(0.8); H.p.b = false;
+        pon(); await H.corre(0.8); H.p.b = false;
         H.r = H.trazo(S); H.piloto(14); H.m = H.vigila(); H.hondo = 0; H.tope = 0; return true;
       }, [i, modo, tipo]);
       if (!ok) continue;
