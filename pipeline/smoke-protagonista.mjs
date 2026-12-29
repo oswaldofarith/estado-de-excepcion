@@ -32,7 +32,7 @@ for (const [k, nom] of [['walk', 'caminar'], ['jog', 'trotar'], ['run', 'correr'
 // ---------- parado y sus movimientos ----------
 const g = makeHero(), u = g.userData, mesh = u.mesh, v = new THREE.Vector3(), S = g.scale.x, P = mesh.geometry.attributes.position.count;
 const anda = (n, sp = 0, cada) => { for (let k = 0; k < n; k++) { animateHero(g, sp * S, DT); if (cada) { g.updateMatrixWorld(true); mesh.skeleton.update(); cada(k); } } };
-const bajo = () => { let y = Infinity; for (let i = 0; i < P; i += 3) { v.fromBufferAttribute(mesh.geometry.attributes.position, i); mesh.applyBoneTransform(i, v); y = Math.min(y, v.applyMatrix4(mesh.matrixWorld).y); } return y / S; };
+const bajo = () => { g.updateMatrixWorld(true); mesh.skeleton.update(); let y = Infinity; for (let i = 0; i < P; i += 3) { v.fromBufferAttribute(mesh.geometry.attributes.position, i); mesh.applyBoneTransform(i, v); y = Math.min(y, v.applyMatrix4(mesh.matrixWorld).y); } return y / S; };
 const lugar = (b) => mesh.skeleton.bones[b].getWorldPosition(new THREE.Vector3());
 anda(90); g.updateMatrixWorld(true); mesh.skeleton.update();
 { const a = lugar(10), b = lugar(13), ancho = Math.abs(a.z - b.z) / S; check('parado: piernas separadas', ancho > 0.36 && ancho < 0.55, `${ancho.toFixed(2)} m entre los tobillos`); }

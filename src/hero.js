@@ -387,7 +387,8 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
   hips.position.y += jy;
   const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
-  let corr = -low * lw0 * (1 - fwLow) * (1 - u.run * mv) * (1 - jAir);
+  // (los golpes que muestra solo no se despegan del piso: la guardia de la captura da saltitos)
+  let corr = -low * lw0 * (1 - (u.mu && fl === u.mu.fl ? 0 : fwLow)) * (1 - u.run * mv) * (1 - jAir);
   if (low + corr < 0 && !fAir) corr = -low;
   hips.position.y += corr;
 
