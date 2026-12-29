@@ -18,6 +18,8 @@ const VIEWS = { pc: { viewport: { width: 1440, height: 900 } }, tel: { viewport:
 const toca = (c) => cosa === 'todo' || cosa === c;
 const ctx = await browser.newContext(VIEWS[size]);
 const page = await ctx.newPage();
+// una computadora de verdad tiene más núcleos que esta: con pocos, el juego la trata como un teléfono
+if (!tel) await page.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }));
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -71,8 +73,8 @@ await page.evaluate(({ tel }) => {
   window.__ver = null;
   const dib = g.look.render.bind(g.look);
   g.look.render = (x) => { if (window.__dibuja) dib(x); };
-  // n cuadros de 1/60 s; solo se dibuja el último
-  window.__pasa = (n, antes) => { for (let i = 0; i < n; i++) { if (antes) antes(i); window.__dibuja = i === n - 1; const f = window.__cuadro; window.__ahora += 1000 / 60; f(window.__ahora); } };
+  // n cuadros de 1/60 s; solo se dibuja el último (o ninguno: dibujar es lo que más tarda aquí)
+  window.__pasa = (n, ver = true) => { for (let i = 0; i < n; i++) { window.__dibuja = ver && i === n - 1; const f = window.__cuadro; window.__ahora += 1000 / 60; f(window.__ahora); } };
   // una cámara libre sobre lo que se ve: relativa a un vehículo (adelante, costado, alto)
   window.__camara = (v, [a, b, h], [ta, tb, th], fov) => {
     const T = g.THREE, c = Math.cos(v.heading), s = Math.sin(v.heading), P = (u, w) => [v.pos.x + c * u - s * w, v.pos.z + s * u + c * w];
@@ -86,7 +88,7 @@ await page.evaluate(({ tel }) => {
   void tel;
 }, { tel });
 await waitFor(() => !!window.__cuadro);
-const pasa = (n) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.__pasa(1); }, n).catch((e) => { throw e; });
+const pasa = (n) => page.evaluate((n) => window.__pasa(n), n).catch((e) => { throw e; });
 const foto = async (name) => { await page.screenshot({ path: `${out}/${size}-${mom}-${name}.jpg`, type: 'jpeg', quality: 90, timeout: 120000 }).catch((e) => console.log('sin captura', name, String(e).split('\n')[0])); };
 const cerca = async (name, cual, cam, mira, fov = 42) => {
   const d = await page.evaluate(([cual, cam, mira, fov]) => window.__camara(cual === 'mio' ? window.__gye.player.vehicle : window.__v, cam, mira, fov), [cual, cam, mira, fov]);
@@ -117,7 +119,7 @@ if (toca('mio')) {
       // hasta que la llanta de adelante entra al charco, sin pasarse de velocidad
       for (; n < 400; n++) {
         if (v.absSpeed > sp * 1.1) { const k = sp / v.absSpeed; v.vel.x *= k; v.vel.z *= k; }
-        window.__pasa(1); if ((v.pos.x - x) * fx + (v.pos.z - z) * fz > -1.6) break;
+        window.__pasa(1, false); if ((v.pos.x - x) * fx + (v.pos.z - z) * fz > -1.6) break;
       }
       return { n, v: v.absSpeed, total: g.salpica.cuenta.total };
     }, [...sitio(mejor.d, mejor.o), ...F, sp]);
@@ -125,7 +127,7 @@ if (toca('mio')) {
     const momentos = nom === 'lento' ? [40] : [3, 9, 12, 18, 24];
     let i = 0;
     for (const m of momentos) {
-      await page.evaluate(([m, sp]) => { const v = window.__gye.player.vehicle; for (let k = 0; k < m; k++) { if (v.absSpeed > sp * 1.1) { const q = sp / v.absSpeed; v.vel.x *= q; v.vel.z *= q; } window.__pasa(1); } }, [m, sp]);
+      await page.evaluate(([m, sp]) => { const v = window.__gye.player.vehicle; for (let k = 0; k < m; k++) { if (v.absSpeed > sp * 1.1) { const q = sp / v.absSpeed; v.vel.x *= q; v.vel.z *= q; } window.__pasa(1, k === m - 1); } }, [m, sp]);
       i++;
       await foto(`mio-${nom}-${i}-juego`);
       if (nom === 'lento' || i < 5) await cerca(`mio-${nom}-${i}-lado`, 'mio', tel ? [7, 7.5, 3.2] : [6.5, 6, 2.1], [0, 0, 0.6], tel ? 60 : 45);
@@ -137,9 +139,9 @@ if (toca('mio')) {
   }
   check('su carro salpica al pisar el charco a 60 km/h, y despacio casi nada', agua.rapido > 120 && agua.lento < agua.rapido * 0.35, JSON.stringify(agua));
   // se detiene: el agua se va
-  await page.evaluate(() => { const v = window.__gye.player.vehicle; v.vel.x = v.vel.z = 0; });
-  await pasa(110);
-  check('al parar, el agua desaparece', await page.evaluate(() => !window.__gye.salpica.mesh.visible));
+  // (el tráfico que va llegando también salpica: se quita en cada cuadro, para ver solo el agua de su carro)
+  const queda = await page.evaluate(() => { const g = window.__gye, v = g.player.vehicle; v.vel.x = v.vel.z = 0; let n = 0; for (; n < 130 && g.salpica.mesh.visible; n++) { window.__limpia(); window.__pasa(1, false); } window.__pasa(1); return n; });
+  check('al parar, el agua desaparece', queda < 110, `en ${(queda / 60).toFixed(2)} s`);
 }
 
 // ---------- los del tráfico ----------
@@ -162,7 +164,7 @@ for (const [nom, type] of toca('trafico') ? Object.entries(tipos) : []) {
   if (r !== 'ok') { check(`${nom} del tráfico`, false, r); continue; }
   for (let k = 0; k < 6; k++) await pasa(12); // (que alcance a cargar su modelo de cerca)
   const lar = await page.evaluate(() => window.__v.t.L);
-  await page.evaluate(([x, z, fx, fz, a]) => { const v = window.__v; for (let n = 0; n < 200 && (v.pos.x - x) * fx + (v.pos.z - z) * fz < a; n++) window.__pasa(1); }, [...sitio(mejor.d, mejor.o), ...F, 6 - lar * 0.31]);
+  await page.evaluate(([x, z, fx, fz, a]) => { const v = window.__v; for (let n = 0; n < 200 && (v.pos.x - x) * fx + (v.pos.z - z) * fz < a; n++) window.__pasa(1, false); window.__pasa(1); }, [...sitio(mejor.d, mejor.o), ...F, 6 - lar * 0.31]);
   const k = Math.max(1, lar / 5);
   await foto(`trafico-${nom}-juego`);
   await cerca(`trafico-${nom}-lado`, 'v', [6 * k, -6.5 * k, 2.2 * k], [lar * 0.1, 0, 0.7 * k], tel ? 66 : 45);
