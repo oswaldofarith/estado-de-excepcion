@@ -300,6 +300,15 @@ export class CityLife {
     return 1;
   }
 
+  // de qué lado del andén pasa el recorrido del bus (1 o -1; 0 si no se sabe)
+  ladoRuta(v, s) {
+    if (!v.route) return 0;
+    const { r, i, s: s0, lane } = v.route, q = project(r, s.x, s.z, i);
+    if (q.d > 40 || q.s < s0 || q.s > s0 + 130) return 0;
+    const p = routeAt(r, q.s), lat = (p.x - p.dz * lane - s.x) * -s.uz + (p.z + p.dx * lane - s.z) * s.ux;
+    return Math.abs(lat) > 0.5 ? Math.sign(lat) : 0;
+  }
+
   // dirección y velocidad del bus cuando entra a una estación (o null para seguir la calle)
   steer(v, dt) {
     const D = v.dock, f = { x: Math.cos(v.heading), z: Math.sin(v.heading) };
@@ -322,8 +331,9 @@ export class CityLife {
         const along = (ox * s.ux + oz * s.uz) * dir;
         if (along > -14 || along < -80) continue;
         const lat = ox * -s.uz + oz * s.ux;
-        const sd = Math.sign(lat);
-        if (!this.doors(s).includes(sd) || Math.abs(lat) > s.w / 2 + 13) continue;
+        // (el lado es el de su recorrido al pasar por la estación: antes de llegar puede venir por el otro)
+        const sd = this.ladoRuta(v, s) || Math.sign(lat);
+        if (!this.doors(s).includes(sd) || Math.abs(lat) > s.w / 2 + (s.lej || 13)) continue; // lej: la avenida es más ancha y el bus viene más lejos
         // el articulado solo tiene puertas a la izquierda: por la derecha sigue de largo y atienden los buses nuevos
         if (v.t.izq && sd * dir < 0) continue;
         D.st = 'approach'; D.s = s; D.dir = dir; D.sd = sd;

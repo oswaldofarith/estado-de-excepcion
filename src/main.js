@@ -866,6 +866,7 @@ async function metroTo(s, info) {
   await Promise.race([ride.ready, new Promise((r) => setTimeout(r, 1500))]);
   const wait = RIDE_MIN - (performance.now() - t0);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  landmarks.prepare(s.x, s.z, 60); // la estación ya armada al llegar (en un teléfono lento aparecía después)
   const q = stationFoot(s);
   player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0;
   lastVeh = null;

@@ -37,6 +37,8 @@ function walkable(world, e) {
 }
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
+const enAnden = (v) => !!(v.dock && v.dock.st === 'dwell');
+
 export class Traffic {
   constructor(scene, world, opts) {
     this.scene = scene;
@@ -706,7 +708,8 @@ export class Traffic {
         if (d >= min || d < 1e-4) continue;
         nx /= d; nz /= d;
         const pen = min - d;
-        const ma = a.t.mass, mb = b.t.mass;
+        // (al bus parado en el andén no lo corre un carro que lo roza: quedaría metido en la estación)
+        const ma = enAnden(a) ? 1e7 : a.t.mass, mb = enAnden(b) ? 1e7 : b.t.mass;
         const wa = mb / (ma + mb), wb = ma / (ma + mb);
         a.pos.x += nx * pen * wa; a.pos.z += nz * pen * wa;
         b.pos.x -= nx * pen * wb; b.pos.z -= nz * pen * wb;

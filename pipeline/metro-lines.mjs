@@ -44,7 +44,7 @@ const T4_IN = [
   { n: 'Ayacucho', on: 'rumichaca', a: 'franco davila', b: 'ayacucho' },
   { n: 'El Castillo', on: 'garcia aviles', a: 'sucre', b: 'colon' },
   'I.E.S.S.',
-  { n: 'Bahía', on: 'villamil', xz: [215, 615] },
+  { n: 'Bahía', on: 'villamil', xz: [214, 630] } /* a unos 20 m de la esquina: el bus dobla ahí y no debe cortar el andén */,
   'El Correo', 'Jardines Del Malecón', 'Las Peñas',
   { n: 'Mercado Artesanal', on: 'cordova', a: 'loja', b: 'juan montalvo' },
   { n: 'La Merced', on: 'urdaneta', xz: [235, -378] },
@@ -478,32 +478,43 @@ export function buildLines(places, regionsDir, osm, relRoutes = []) {
   return { routes: out, lines, stations, notes, far, graph: G };
 }
 
-// parada nueva junto a su arista: andén de 15 m en la vereda de la derecha, de cara a la calle
+// parada nueva junto a su arista: andén en la vereda de la derecha, de cara a la calle. Prueba a correrlo a lo largo
+// (y, en las terminales, a hacerlo más angosto) hasta que no pise una casa ni la calzada de ninguna calle: ni la
+// bocacalle de una transversal ni la otra calzada de la misma avenida.
 function placeStop(G, s, sn, notes) {
   s.placed = true;
   const e = sn.e, [dx, dz] = dirOf(e);
   // a la derecha del sentido de marcha (x − dz·d, z + dx·d)
   const rx = -dz, rz = dx;
   const px = sn.p.px, pz = sn.p.pz;
-  const W = s.w, L = s.l;
-  let o = e.w / 2 + W / 2 + 0.35;
-  if (s.k === 'm') o = e.w / 2 + W / 2 + 0.4;
-  // que no quede dentro de una casa: se acerca al borde de la calle, y si igual choca, se corre a lo largo
-  const clear = (cx, cz, oo) => {
-    for (const u of [-L / 2, 0, L / 2]) for (const v of [-W / 2, W / 2]) {
-      const x = cx + rx * (oo + v) + dx * u, z = cz + rz * (oo + v) + dz * u;
-      if (G.inBuilding(x, z)) return false;
+  const L = s.l, half = s.k === 't' ? 0.4 : 0.35;
+  const roads = [...G.near(px, pz, L / 2 + 60)].filter((r) => !r.bridge);
+  // cuánto pisa un andén de ancho W corrido du a lo largo y oo de lado: [metros de calzada, puntos dentro de una casa]
+  const hits = (du, oo, W) => {
+    let road = 0, house = 0;
+    const n = Math.max(4, Math.round(L / 2));
+    for (let k = 0; k <= n; k++) for (const v of [-W / 2, 0, W / 2]) {
+      const u = du - L / 2 + (L * k) / n, x = px + dx * u + rx * (oo + v), z = pz + dz * u + rz * (oo + v);
+      if (G.inBuilding(x, z)) house++;
+      for (const r of roads) { const p = proj(r, x, z); if (r.w / 2 - p.d > road) road = r.w / 2 - p.d; }
     }
-    return true;
+    return [road, house];
   };
-  let cx = px, cz = pz, ok = clear(cx, cz, o);
-  if (!ok) { const o2 = e.w / 2 + W / 2 + 0.15; if (clear(cx, cz, o2)) { o = o2; ok = true; } }
-  if (!ok) for (const du of [8, -8, 16, -16, 24, -24]) { if (clear(px + dx * du, pz + dz * du, o)) { cx = px + dx * du; cz = pz + dz * du; ok = true; break; } }
-  if (!ok) notes.push(`«${s.n}»: la parada roza una casa`);
-  s.x = Math.round((cx + rx * o) * 10) / 10; s.z = Math.round((cz + rz * o) * 10) / 10;
+  let best = null;
+  const widths = s.k === 't' && !s.nm ? [s.w, 5, 4, 3.4] : [s.w], far = s.nm ? 0 : 16; // (nm: la 25 de Julio ya tiene su patio hecho en sur2.js)
+  for (const W of widths) for (let q = 0; q <= far; q++) for (const sd of q ? [1, -1] : [1]) for (const gap of s.nm ? [half] : [half, 0.15, 0.8]) {
+    const du = q * 2 * sd, oo = e.w / 2 + W / 2 + gap;
+    const [road, house] = hits(du, oo, W);
+    const cost = Math.max(0, road - 0.05) * 20 + house * 3 + Math.abs(du) * 0.1 + (s.w - W) * 1.5 + Math.abs(gap - half);
+    if (!best || cost < best.cost - 1e-9) best = { cost, du, oo, W, road, house };
+  }
+  if (best.house) notes.push(`«${s.n}»: la parada roza una casa`);
+  if (best.road > 0.3) notes.push(`«${s.n}»: la parada pisa ${best.road.toFixed(1)} m de calzada`);
+  s.x = Math.round((px + dx * best.du + rx * best.oo) * 10) / 10; s.z = Math.round((pz + dz * best.du + rz * best.oo) * 10) / 10;
   s.a = Math.round(Math.atan2(dz, dx) * 1000) / 1000;
   // el bus queda a la izquierda del andén (lado 2 en metrovia.js: v < 0)
   s.d = 2;
-  if (s.k === 't') s.d = 2;
-  s.l = Math.round(L * 10) / 10; s.w = Math.round(W * 10) / 10;
+  // la terminal que cabe entre dos calzadas (Río Daule) atiende por los dos lados
+  if (s.k === 't' && !s.nm) { const q = [px + dx * best.du + rx * (best.oo + best.W / 2 + 1.2), pz + dz * best.du + rz * (best.oo + best.W / 2 + 1.2)]; if (roads.some((r) => proj(r, q[0], q[1]).d < r.w / 2)) s.d = 3; }
+  s.l = Math.round(L * 10) / 10; s.w = Math.round(best.W * 10) / 10;
 }

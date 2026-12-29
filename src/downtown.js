@@ -194,6 +194,7 @@ export class Downtown {
           for (let s = 4; s < len - 4; s += 3.4) {
             const x = ax + ux * s - uz * sd * off, z = az + uz * s + ux * sd * off;
             if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1 || !inBahia(x, z)) continue;
+            if (box.enEstacion && box.enEstacion(x, z, 1.8)) continue; // el andén y la rampa de la Metrovía quedan libres
             const h = hash2(x, z);
             if (h < 0.22) continue;
             // mesa, mercadería y toldo inclinado hacia la calle
