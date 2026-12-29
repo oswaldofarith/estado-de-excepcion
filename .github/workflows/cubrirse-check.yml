@@ -15,9 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  node: # todas las pruebas rápidas del juego, de cuatro en cuatro
+  node: # todas las pruebas rápidas del juego, repartidas en cuatro máquinas y de cuatro en cuatro
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: |
-          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          ls pipeline/smoke*.mjs | grep -v smoke-atraque | awk 'NR % 4 == ${{ matrix.parte }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
           [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
@@ -36,6 +40,21 @@ jobs:
             timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { (cd "$GITHUB_WORKSPACE" && timeout 300 node pipeline/$f > /tmp/$f.2.txt 2>&1) && echo "A VECES FALLA (a la segunda pasó) $f" || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
+  # los buses en las 115 estaciones: no cabe en 300 s, va en cuatro tandas a la vez
+  atraque:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          seq 0 3 | xargs -P4 -I{} sh -c 'timeout 1200 node pipeline/smoke-atraque.mjs {} 4 > /tmp/a{}.txt 2>&1 || { echo {} >> /tmp/mal; cat /tmp/a{}.txt; }'
+          tail -qn 1 /tmp/a?.txt
+          [ ! -e /tmp/mal ]
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 50
