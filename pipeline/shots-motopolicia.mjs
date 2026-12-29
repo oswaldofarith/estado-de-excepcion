@@ -196,6 +196,7 @@ if (parte === 'poses') {
     const g = window.__gye, H = window.__H, P = g.player, S = { nac: 0, dist: 0, max: 0, trabada: 0, seg: 0 }; g.setView(false); H.solo(); P.mesh.visible = true; if (par) window.__aqui = [P.pos.x, P.pos.z]; let c = null, x = 0, z = 0;
     for (let k = 0; k < 90 * 6; k++) {
       await H.corre(1 / 6); const m = g.police.cars.find((q) => q.kind === 'moto' && q.driver === 'police' && !!q.par === par);
+      if (!m && k % 30 === 29) for (const q of [...g.police.cars]) if (q.driver === 'police' && q.kind === 'pol') g.police.dropCar(q); // en el teléfono sale una sola patrulla, y no siempre es la moto
       if (m !== c) { c = m; if (c) { S.nac++; x = c.pos.x; z = c.pos.z; } } if (!c) continue;
       S.seg += 1 / 6; S.dist += Math.hypot(c.pos.x - x, c.pos.z - z); x = c.pos.x; z = c.pos.z; S.max = Math.max(S.max, c.absSpeed); S.trabada = Math.max(S.trabada, c.nav.stucks || 0); if (S.seg > 45) break;
     }
@@ -266,7 +267,7 @@ if (parte === 'poses') {
       const capas = (o) => { const q = new Set(); o.traverse((m) => m.isMesh && q.add(m.layers.mask)); return [...q].join(); };
       // la pareja, delante de la mía
       H.conPatrullas(); let c = null, pareja = null; const pasa = P.pos.x; c = window.__c || (window.__c = await H.patrulla('moto', 53, -565, h, true)); H.sinPatrullas();
-      if (c) { c.lights = true; const co = Math.cos(v.heading), si = Math.sin(v.heading), pega = () => { c.pos.x = v.pos.x + co * 5; c.pos.z = v.pos.z + si * 5; c.heading = v.heading; c.el = v.el; c.elQ = v.elQ; c.lift = v.lift; c.xray = v.xray; c.vel.x = c.vel.z = 0; }; c.keep = true; const va = () => { pega(); c.sync(); }; v.vel.x = v.vel.z = 0; H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); for (let k = 0; k < 40; k++) { await H.corre(0.1, va); const u = c.mesh.userData.body.userData; if (u.partes && u.par) break; await espera(100); } await H.corre(0.6, va); va(); pareja = { capas: capas(c.mesh.userData.body), lift: c.lift, ...H.ve(c) }; }
+      if (c) { c.lights = true; const co = Math.cos(v.heading), si = Math.sin(v.heading), pega = () => { c.pos.x = v.pos.x + co * 5; c.pos.z = v.pos.z + si * 5; c.heading = v.heading; c.el = v.el; c.elQ = v.elQ; c.lift = v.lift; c.vel.x = c.vel.z = 0; }; c.keep = true; const va = () => { pega(); c.sync(); }; v.vel.x = v.vel.z = 0; H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); for (let k = 0; k < 40; k++) { await H.corre(0.1, va); const u = c.mesh.userData.body.userData; if (u.partes && u.par) break; await espera(100); } await H.corre(0.6, va); va(); pareja = { capas: capas(c.mesh.userData.body), lift: c.lift, ...H.ve(c) }; }
       return { pareja, ...H.como(v), moto: capas(v.mesh.userData.body), suyas: capas(P.mesh), lift: v.lift, n: p.n };
     }, [baja, ID]);
     bien(`túnel ${vista}`, r); check(`túnel ${vista}: adentro, toda en la misma capa`, r.moto === r.suyas && r.lift < -1.5, r); check(`túnel ${vista}: la pareja, en la misma capa`, !r.pareja || r.pareja.capas === r.moto, r.pareja); await foto(`${pre}-${vista}`);
