@@ -3,6 +3,7 @@
 // pasa al esqueleto de su modelo 3D: mismos giros de cada hueso, con sus propios largos de brazo y de pierna, y la cadera a
 // la altura justa para que las suelas (o la espalda, cuando cae) toquen el piso.
 import { qmul, qconj, qrot, qaxis } from './pisada.js';
+import { acomoda, cuerpoCubre } from './cubrirse.js';
 import { tronco as troncoG, brazos as brazosG, arma, brazosLocales } from './poses.js';
 
 export const HU = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'];
@@ -28,6 +29,8 @@ export function posePelado(d, Q, h, pelea = 0, ge = null, M = null) {
   const suelto = 1 - pelea;
   if (suelto > 0.01) for (const [a, f, s] of [['armL', 'foreL', -1], ['armR', 'foreR', 1]]) { q[B[a]] = qmul(qaxis(X, -s * 0.13 * suelto), q[B[a]]); q[B[f]] = qmul(q[B[f]], qaxis(Z, 0.1 * suelto)); }
   if (ge) { const f = q.flat(); troncoG(f, ge, M); for (let j = 0; j < NB; j++) q[j] = f.slice(j * 4, j * 4 + 4); }
+  // peleando, los puños que van junto a la cara, delante de la suya y no dentro (cubrirse.js)
+  if (pelea > 0 && d.nariz) { const f = q.flat(); acomoda(f, d.cubre ??= cuerpoCubre(d.off, d.puno, d.nariz), pelea); for (let j = B.armL; j <= B.foreR; j++) q[j] = f.slice(j * 4, j * 4 + 4); }
   // tendido, la cabeza descansa hacia atrás
   const tronco = qmul(qmul(q[0], q[1]), q[2]), echado = 1 - ss(0.1, 0.55, qrot(tronco, Y)[1]);
   if (echado > 0) q[3] = qmul(q[3], qaxis(Z, 0.34 * echado));
