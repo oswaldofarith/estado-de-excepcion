@@ -90,7 +90,11 @@ jobs:
           - { n: rapida-antes, c: "vistacarro rapida antes" }
           - { n: rapida-tel, c: "vistacarro rapida tel" }
           - { n: puentes, c: "vistacarro puentes" }
-          - { n: tuneles, c: "vistacarro tuneles" }
+          - { n: tunel0, c: "vistacarro tuneles n0" }
+          - { n: tunel1, c: "vistacarro tuneles n1" }
+          - { n: tunel2, c: "vistacarro tuneles n2" }
+          - { n: tunel3, c: "vistacarro tuneles n3" }
+          - { n: tunel4, c: "vistacarro tuneles n4" }
           - { n: joystick, c: "vistacarro joystick tel" }
           - { n: rend-pc, c: "vistacarro rend" }
           - { n: rend-tel, c: "vistacarro rend tel" }

@@ -5,12 +5,14 @@
 //  puentes  por encima y por debajo de los pasos elevados · tuneles  los cinco túneles
 //  joystick el joystick del celular · rend  cuánto dibuja, contra la vista de arriba y la de a pie
 //  video-…  cuadros para un video (centro, rapida, puente, noche)
+//  n0…n4: con «tuneles», solo ese (el de San Eduardo es largo)
 //  antes: sin el cuidado de lo que nace delante de la cámara, para comparar
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const [out = 'capturas', parte = 'tipos', ...op] = process.argv.slice(2);
 const tel = op.includes('tel'), antes = op.includes('antes'), hora = +(op.find((x) => /^[\d.]+$/.test(x)) || 10);
+const cual = op.find((x) => /^n\d$/.test(x)) ? +op.find((x) => /^n\d$/.test(x)).slice(1) : null; // n0…n4: solo ese túnel
 const video = parte.startsWith('video-') ? parte.slice(6) : null;
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
@@ -195,6 +197,7 @@ if (parte === 'tipos') {
   }, parte === 'tuneles');
   const clase = ['propio', 'bus_urbano', 'moto_'];
   for (const [j, [i, n]] of L.entries()) {
+    if (cual !== null && j !== cual) continue;
     for (const modo of parte === 'tuneles' ? ['ida', 'vuelta'] : ['encima', 'debajo']) {
       const tipo = clase[(j + (modo === 'vuelta' ? 1 : 0)) % 3];
       const fotos = parte === 'tuneles' ? [0.1, 0.5, 0.9] : [0.5];
