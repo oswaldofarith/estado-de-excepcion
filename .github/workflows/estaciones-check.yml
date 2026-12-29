@@ -35,7 +35,7 @@ jobs:
       # las estaciones en que algún bus rozó el andén, varias veces seguidas
       - if: always()
         run: |
-          seq 4 | xargs -P4 -I{} sh -c 'CUALES=34,51,67,20,58,59,34,51,34,51 timeout 1500 node pipeline/smoke-atraque.mjs > /tmp/r{}.txt 2>&1; echo "vuelta {} sale $?" >> /tmp/r{}.txt'
+          seq 4 | xargs -P4 -I{} sh -c 'CUALES=34,51,60,114,20,58,59,34,51,60,114 timeout 1500 node pipeline/smoke-atraque.mjs > /tmp/r{}.txt 2>&1; echo "vuelta {} sale $?" >> /tmp/r{}.txt'
           cat /tmp/r?.txt
           ! grep -aq "sale [1-9]" /tmp/r?.txt
   node:

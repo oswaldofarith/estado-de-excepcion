@@ -44,7 +44,7 @@ const T4_IN = [
   { n: 'Ayacucho', on: 'rumichaca', a: 'franco davila', b: 'ayacucho' },
   { n: 'El Castillo', on: 'garcia aviles', a: 'sucre', b: 'colon' },
   'I.E.S.S.',
-  { n: 'Bahía', on: 'villamil', xz: [215, 615] },
+  { n: 'Bahía', on: 'villamil', xz: [214, 630] } /* a unos 20 m de la esquina: el bus dobla ahí y no debe cortar el andén */,
   'El Correo', 'Jardines Del Malecón', 'Las Peñas',
   { n: 'Mercado Artesanal', on: 'cordova', a: 'loja', b: 'juan montalvo' },
   { n: 'La Merced', on: 'urdaneta', xz: [235, -378] },
