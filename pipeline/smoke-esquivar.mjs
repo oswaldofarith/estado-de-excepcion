@@ -175,6 +175,7 @@ if (process.argv[1] && process.argv[1].endsWith('smoke-esquivar.mjs')) {
   const med = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   console.log(`TOTAL antes ${T.antes.join('/')} ahora ${T.ahora.join('/')}; ms por cuadro antes ${med(tiempos.antes).toFixed(3)} ahora ${med(tiempos.ahora).toFixed(3)}`);
   if (mal) fallas.push('posiciones inválidas');
+  if (!T.ahora[1]) fallas.push('no se probó ningún carro');
   if (fallas.length) { console.error('MAL:\n' + fallas.join('\n')); process.exit(1); }
   console.log('bien');
 }

@@ -57,7 +57,7 @@ for (const donde of (process.argv[3] ? [process.argv[3]] : ["avenida ancha", "av
   }
   const f = (a) => `patrullas ${a.p}/${a.n}, carros ${a.o}/${a.on}, toques ${a.t}, encima ${a.e}, fuera ${a.f.toFixed(1)}`;
   console.log(`${donde} · ${ob}: antes ${f(s[0])} | ahora ${f(s[1])}`);
-  if (s[1].p < s[1].n * (donde === 'curva' ? 0.7 : 0.9)) fallas.push(`${donde} · ${ob}: solo pasaron ${s[1].p} patrullas de ${s[1].n}`);
+  if (!s[1].n || s[1].p < s[1].n * (donde === 'curva' ? 0.7 : 0.9)) fallas.push(`${donde} · ${ob}: solo pasaron ${s[1].p} patrullas de ${s[1].n}`);
   if (s[1].t > s[0].t || s[1].e > s[0].e) fallas.push(`${donde} · ${ob}: choques`);
 }
 // te la llevas a media maniobra: queda suelta para manejarla

@@ -40,7 +40,7 @@ for (const [nom, k] of Object.entries(CASOS)) {
       const m = k.revisa && k.revisa(x); if (m) fallas.push(`${nom} · ${donde}: ${m}`);
     }
     console.log(`${nom} · ${donde}: pasan ${s.p}/${s.n}, toques ${s.toques}, encima ${s.encima}, atropellos ${s.pisados}, fuera ${s.fuera.toFixed(1)} m, de frente ${s.f.join('/')}, ${s.ms.toFixed(3)} ms`);
-    if (s.p < s.n * k.pide) fallas.push(`${nom} · ${donde}: solo pasaron ${s.p} de ${s.n}`);
+    if (!s.n || s.p < s.n * k.pide) fallas.push(`${nom} · ${donde}: solo pasaron ${s.p} de ${s.n}`);
     if (s.toques || s.encima || s.pisados) fallas.push(`${nom} · ${donde}: choques ${s.toques}, encimados ${s.encima}, atropellos ${s.pisados}`);
   }
 }
