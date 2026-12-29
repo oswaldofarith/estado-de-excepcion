@@ -47,9 +47,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [chelita-pc, chelita-tel, jj-pc, mis-pc, mis-tel, personas-pc, personas-tel, perfil, historial]
+        parte: [chelita-pc, chelita-tel, jj-pc, mis-pc, mis-tel, personas-pc, personas-tel, perfil, historial, main-historial]
     steps:
       - uses: actions/checkout@v4
+        with: # la misma prueba en main, para comparar
+          ref: ${{ startsWith(matrix.parte, 'main-') && 'main' || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -70,6 +72,7 @@ jobs:
             jj-*) node pipeline/shots-jj.mjs capturas "$T";;
             mis-*) node pipeline/shots-missions.mjs capturas "$T";;
             personas-*) PARTE="$T" node pipeline/shots-personas.mjs capturas "$T";;
+            main-*) node "pipeline/shots-$T.mjs" capturas;;
             *) node "pipeline/shots-$PARTE.mjs" capturas;;
           esac
       - name: Guardar capturas en la rama capturas-chelita-<parte>
