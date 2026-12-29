@@ -1,0 +1,110 @@
+[
+ {
+  "size": "pc",
+  "name": "hay un sitio despejado",
+  "ok": true,
+  "extra": "a 15 m"
+ },
+ {
+  "size": "pc",
+  "name": "sin pelea, dos toques no hacen nada nuevo",
+  "ok": true,
+  "extra": "[[0,-1330.7167580060284],[0,-1330.7167580060284,false]]"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: lado-derecha (teclado): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "2.6 m, desvío 4°, entre 1.9 y 2.1 m, pasoR pasoBR"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: hay un oponente",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: lado-izquierda (teclado): se mueve de lado mirándolo",
+  "ok": true,
+  "extra": "-2.7 m, desvío 4°, entre 1.9 y 2.1 m, pasoL pasoBL"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: evasion-derecha (teclado)",
+  "ok": true,
+  "extra": "lado 1.6 m, de 1.8 a 2.0 m, desvío 0°, dodgeR ready"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: evasion-izquierda (teclado)",
+  "ok": true,
+  "extra": "lado -1.6 m, de 1.8 a 2.0 m, desvío 0°, dodgeL ready"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: evasion-atras (teclado)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 1.8 a 3.5 m, desvío 0°, dodgeB ready"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: acercarse (teclado)",
+  "ok": true,
+  "extra": "lado 0.0 m, de 3.7 a 1.4 m, desvío 0°, dashF ready"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: gancho-derecha (teclado): sale y pega",
+  "ok": true,
+  "extra": "hookSideR, golpes 1, él queda hit"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: gancho-izquierda (teclado): sale y pega",
+  "ok": true,
+  "extra": "hookSideL, golpes 1, él queda hit"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: punete-volador (teclado): sale y pega",
+  "ok": true,
+  "extra": "jumpPunch, golpes 1, él queda fight"
+ },
+ {
+  "size": "pc",
+  "name": "pc-arriba: patada-voladora (teclado): sale y pega",
+  "ok": true,
+  "extra": "jumpKick, golpes 1, él queda ko"
+ },
+ {
+  "size": "pc",
+  "name": "al irse caminando, lo suelta",
+  "ok": true,
+  "extra": "a los 1.4 s, a 2.1 m"
+ },
+ {
+  "size": "pc",
+  "name": "y camina como siempre",
+  "ok": true,
+  "extra": "{\"v\":3.453742427295589,\"h\":-2.9035963267947102,\"fm\":false}"
+ },
+ {
+  "size": "pc",
+  "name": "esquivando contra una pared no la atraviesa",
+  "ok": true,
+  "extra": "{\"n\":6,\"malo\":0,\"ev\":14}"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
