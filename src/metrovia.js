@@ -317,6 +317,17 @@ export class Metrovia {
     return this.finish(g, b, gl, gb, rf, tch);
   }
 
+  // En la vista de arriba, el techo de la estación donde entró el protagonista se quita mientras está adentro (si no, no se
+  // lo ve). clave: la de esa estación, o null
+  destapa(clave) {
+    if (clave !== this.sinTecho) { this.techo(this.sinTecho, true); this.sinTecho = clave; }
+    if (clave) this.techo(clave, false); // cada vez: la estación se pudo volver a armar
+  }
+  techo(clave, se) {
+    const o = clave && this.sitios.get(clave);
+    if (o && o.obj && o.obj.userData.techo) for (const m of o.obj.userData.techo) m.visible = se;
+  }
+
   // andén de hormigón con el borde amarillo de las puertas, rampa con barandas en un extremo y escalera en el otro
   deckAndRamp(b, f, s, y, D, doorSides) {
     const bx = f.bx, L = s.l, W = s.w, top = y + D, { pie, atras, hondo } = desnivel(s, heightAt);
