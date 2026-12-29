@@ -107,14 +107,14 @@ for (const size of ['pc', 'tel']) {
     await page.waitForTimeout(2500);
     await page.evaluate(inPage); await page.evaluate(enPagina);
     const rapido = (on) => page.evaluate((on) => window.__rapido(on), on);
-    const juego = async (name) => { await rapido(false); await page.waitForTimeout(1800); try { await page.screenshot({ path: `${out}/${size}-${name}-${cual}.png`, timeout: 120000 }); } catch (e) { console.log('sin captura', name, String(e).split('\n')[0]); } await rapido(true); };
+    const juego = async (name) => { await page.evaluate(() => { window.__gye.daynight.hour = 10.2; }); await rapido(false); await page.waitForTimeout(1800); try { await page.screenshot({ path: `${out}/${size}-${name}-${cual}.png`, timeout: 120000 }); } catch (e) { console.log('sin captura', name, String(e).split('\n')[0]); } await rapido(true); };
     const vista = async (baja) => { await page.evaluate((b) => window.__gye.setView(b), baja); await waitFor(page, (b) => (b ? window.__gye.lowView > 0.995 : window.__gye.lowView === 0), 40000, baja); };
     for (const [id, nombre] of LUGARES) {
       const s = await page.evaluate((n) => window.__lugar(n), nombre), L = s.l / 2, baja = s.k === 'p' || s.k === 't';
       await rapido(true);
       await vista(false);
       // al pie de la rampa; en las paradas a nivel de la calle, junto al andén
-      const pie = baja ? -L - 1.6 : s.k === 'j' ? -L - 3 : -L - 8.4, medio = baja ? 0 : s.k === 'j' ? -L - 0.7 : -L - 3.5;
+      const pie = baja ? -L - 1.6 : s.k === 'j' ? -L - 3 : -L - 8.4, medio = baja ? -1.5 : s.k === 'j' ? -L - 0.7 : -L - 3.5;
       await page.evaluate(([u]) => window.__pon(u), [pie]);
       await waitFor(page, () => window.__gye.world.pending === 0, 90000);
       if (!check(T, `${s.n}: está armada`, await waitFor(page, () => window.__armada(), 60000))) continue;
