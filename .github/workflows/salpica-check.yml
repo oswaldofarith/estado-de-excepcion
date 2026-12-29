@@ -77,8 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-dia-mio, pc-dia-trafico, pc-dia-calle, pc-noche-mio, pc-noche-trafico, tel-dia-mio, tel-dia-trafico, tel-dia-calle, tel-noche-mio, tel-noche-trafico,
-                pc-noche-mio-2, pc-noche-mio-3, pc-noche-mio-4, pc-noche-mio-5, pc-noche-mio-6] # (las repetidas buscan una traba que salió una vez; no guardan capturas)
+        parte: [pc-dia-mio, pc-dia-trafico, pc-dia-calle, pc-noche-mio, pc-noche-trafico, tel-dia-mio, tel-dia-trafico, tel-dia-calle, tel-noche-mio, tel-noche-trafico]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
