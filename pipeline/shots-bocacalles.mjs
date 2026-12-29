@@ -100,7 +100,8 @@ const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).s
 di(`${nombre}: en ${r.t.toFixed(0)} s, detenidos ${r.q.toFixed(1)}% del tiempo (y ${r.est.toFixed(1)}% detrás de un carro estacionado), fila de hasta ${r.fila} (cada 10 s: ${r.linea.join(' ')}), pasaron ${r.pasaron}, golpes fuertes ${r.fuertes}, gente en el piso ${r.caidos}; tráfico ${r.medio.toFixed(3)} ms por cuadro (99%: ${r.p99.toFixed(2)}); ${JSON.stringify(r.tipos)}`);
 for (const q of r.quienes) di('  ' + q);
 if (MODO === 'ahora') {
-  check('pasan carros', r.pasaron >= (SITIO === 'km17' ? 5 : 1), r.pasaron);
+  check('pasan carros', r.pasaron >= (SITIO === 'km17' ? 5 : 3), r.pasaron); // (por la calle de barrio pasan pocos)
+  check('los estacionados no hacen fila', r.est < 30, `${r.est.toFixed(1)}%`);
   check('no quedan trabados', r.q < 6, `${r.q.toFixed(1)}%`);
   check('posiciones válidas', r.mal === 0, r.mal);
 }

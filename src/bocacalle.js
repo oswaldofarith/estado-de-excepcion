@@ -33,6 +33,16 @@ export function mira(v, ai) {
   return { x: f.x + tx * s - tz * ai.lane, z: f.z + tz * s + tx * ai.lane };
 }
 
+// a cuántos metros de costado lo frena otro carro (moveAI usa 2,3 con todos). El que va derecho y bien centrado en su carril
+// sabe que cabe junto a un estacionado que apenas lo invade: cuenta el ancho de los dos y un palmo de aire
+export function costado(v, o) {
+  if (o.driver !== null || !o.parkSlot || o.absSpeed > 0.3) return 2.3;
+  const f = v.ai.from, t = v.ai.to, d = Math.atan2(t.z - f.z, t.x - f.x);
+  if (Math.abs(Math.sin(v.heading - d)) > 0.06 || Math.cos(v.heading - d) < 0) return 2.3;
+  const a = o.heading - v.heading;
+  return Math.min(2.3, v.t.W / 2 + (Math.abs(Math.cos(a)) * o.t.W + Math.abs(Math.sin(a)) * o.t.L) / 2 + 0.22);
+}
+
 // ---------- el ceda el paso ----------
 // el que sale de una calle a una avenida mira antes de meterse: si por la avenida viene alguien rápido y ya cerca, espera
 // en el borde (si la avenida va lenta, se mete uno y uno). Devuelve { o, d }: a quién espera y a cuántos metros está el borde.

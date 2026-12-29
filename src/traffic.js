@@ -26,7 +26,7 @@ import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
 import { Peatones3D } from './peatones3d.js';
 import { Esquiva, largoAtras, otroPiso, caja, cajasDe, tocan } from './esquiva.js';
-import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado } from './bocacalle.js';
+import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado, costado } from './bocacalle.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
@@ -372,7 +372,7 @@ export class Traffic {
       // un carro y el bus se esperan el uno al otro (el bus sale del andén cruzando su carril): pasa el bus
       // (y si lleva rato trabado, avanza despacio igual: los carros le abren paso)
       if (v.metro && !o.metro && (ai.stuck > 6 || (ai.stuck > 4 && o.ai && o.ai.stuck > 2))) continue;
-      check(o.pos.x, o.pos.z, 2.3, o.t.L / 2, o);
+      check(o.pos.x, o.pos.z, suCarril ? costado(v, o) : 2.3, o.t.L / 2, o);
       if (o.rear) check(o.rear.x, o.rear.z, 2.4, largoAtras(o.t), o); // cuerpo trasero del bus articulado y del tráiler
       if (suCarril) atravesado(v, o, check); // el costado de un bus o un camión que le cruza por delante
     }
