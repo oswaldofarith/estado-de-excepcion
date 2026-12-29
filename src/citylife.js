@@ -7,7 +7,7 @@
 import { Vehicle, CAR_TYPES } from './actors.js';
 import './metrobus.js'; // registra el tipo de vehículo «metro»
 import { busBajando } from './busurbano.js'; // y el dibujo de los rígidos
-import { DECK_H, deckH, andenDoors } from './metrovia.js';
+import { deckH, andenDoors } from './metrovia.js';
 import { heightAt } from './terrain.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { randomLook, stepWalk } from './crowd.js';
@@ -402,7 +402,7 @@ export class CityLife {
     if (this.low(s)) { const a = this.P(s, u, rand(-0.3, 0.3)), c = this.P(s, -s.l / 2 - 1.4, rand(-0.5, 0.5)); return [{ x: a.x, z: a.z, y: top }, { x: c.x, z: c.z, y: g }]; }
     const a = this.P(s, Math.max(u, -s.l / 2 + 4.6), rand(-0.6, 0.6)), b = this.P(s, -s.l / 2 - 0.2, rand(-0.3, 0.3));
     const c = this.P(s, -s.l / 2 - RAMP - 1.2, rand(-0.4, 0.4));
-    return [{ x: a.x, z: a.z, y: top }, { x: b.x, z: b.z, y: top }, { x: c.x, z: c.z, y: g }];
+    return [{ x: a.x, z: a.z, y: top }, { x: b.x, z: b.z, y: top }, { x: c.x, z: c.z, y: heightAt(c.x, c.z) }]; // (en una cuesta, la calle al pie de la rampa no está a la altura del centro de la estación)
   }
 
   // gente esperando en el andén: aparece al acercarse el jugador, llega caminando por la rampa
@@ -464,9 +464,9 @@ export class CityLife {
       p.path = [{ x: q.x, z: q.z, y: this.platformY(s) }];
     } else if (!now) {
       // entra por la rampa
-      const g = heightAt(s.x, s.z), foot = this.P(s, -s.l / 2 - RAMP - 1.2, 0), top = this.P(s, -s.l / 2 - 0.2, 0), gate = this.P(s, -s.l / 2 + 4.6, 0);
+      const foot = this.P(s, -s.l / 2 - RAMP - 1.2, 0), g = heightAt(foot.x, foot.z), top = this.P(s, -s.l / 2 - 0.2, 0), gate = this.P(s, -s.l / 2 + 4.6, 0);
       p.pos = { x: foot.x, z: foot.z }; p.y = g;
-      p.path = [{ x: top.x, z: top.z, y: p.y + DECK_H + 0.04 }, { x: gate.x, z: gate.z, y: this.platformY(s) }, { x: q.x, z: q.z, y: this.platformY(s) }];
+      p.path = [{ x: top.x, z: top.z, y: this.platformY(s) }, { x: gate.x, z: gate.z, y: this.platformY(s) }, { x: q.x, z: q.z, y: this.platformY(s) }];
     }
     s.waiting.push(p);
   }
