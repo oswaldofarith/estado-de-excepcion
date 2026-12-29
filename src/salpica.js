@@ -13,6 +13,7 @@ import { charcoEn } from './charcos.js';
 import { planoConCharcos, pisoAgua } from './suelo.js';
 
 const V_MIN = 1.4; // m/s: más despacio no salpica
+const V_MAX = 150; // m/s: más rápido que eso no va nada en la calle
 const PASO = 0.42; // metros que rueda la llanta entre un chorrito y el siguiente
 const LAMINA = 0, GOTA = 1, ESPUMA = 2, BRUMA = 3;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -304,7 +305,7 @@ export class Salpica {
 
   vehiculo(v, dt, wet, px, pz, player, env) {
     const sp = v.absSpeed;
-    if (!(sp > V_MIN)) return;
+    if (!(sp > V_MIN && sp < V_MAX)) return; // (con tope: si la física dispara un vehículo, el cuadro no se queda haciendo chorros)
     const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
     if (d > this.radio) return;
     // en un paso elevado o un túnel no hay charcos; en el aire, la llanta no toca el agua

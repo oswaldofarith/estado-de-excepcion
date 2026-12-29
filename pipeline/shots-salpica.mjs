@@ -23,6 +23,21 @@ if (!tel) await page.addInitScript(() => Object.defineProperty(navigator, 'hardw
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+// si se queda trabada, dice en qué paso iba y qué estaba corriendo el juego, en vez de colgarse
+const t0 = Date.now(); let paso = 'abrir';
+const va = (p) => { paso = p; console.log(`(${((Date.now() - t0) / 1000).toFixed(0)} s) ${p}`); };
+const cdp = await ctx.newCDPSession(page); await cdp.send('Debugger.enable');
+const fuentes = new Map(); cdp.on('Debugger.scriptParsed', (e) => fuentes.set(e.scriptId, e.url));
+const pila = () => new Promise((si) => {
+  const fin = setTimeout(() => si(['(el navegador no contesta)']), 15000);
+  cdp.once('Debugger.paused', async (e) => { clearTimeout(fin); await cdp.send('Debugger.resume').catch(() => {}); si(e.callFrames.slice(0, 14).map((f) => `${f.functionName || '?'} ${(fuentes.get(f.location.scriptId) || '').split('/').pop()}:${f.location.lineNumber + 1}:${f.location.columnNumber + 1}`)); });
+  cdp.send('Debugger.pause').catch(() => {});
+});
+setTimeout(async () => {
+  console.log(`FALLA [${size} ${mom}] se trabó en: ${paso}`);
+  for (let i = 0; i < 4; i++) { console.log(`pila ${i}: ` + (await pila()).join(' < ')); await new Promise((q) => setTimeout(q, 3000)); }
+  process.exit(1);
+}, 9 * 60000).unref();
 const waitFor = async (fn, arg = null, ms = 60000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
 // ---------- una recta de la calle Boyacá, en el Centro, y su charco más grande ----------
@@ -38,10 +53,10 @@ console.log('charco elegido', JSON.stringify(mejor));
 
 await page.goto(`${base}?en=${sitio(mejor.d - 14, mejor.o).map((v) => v.toFixed(1)).join(',')}&hora=${noche ? 21 : 13}&lluvia=${noche ? 'si' : 'mojado'}&cielo=nublado&calidad=${tel ? 'media' : 'alta'}`, { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
-if (tel) await page.tap('#play'); else await page.click('#play');
+va('entrar'); if (tel) await page.tap('#play'); else await page.click('#play');
 await waitFor(() => document.getElementById('start').classList.contains('hidden'), null, 8000);
-await waitFor(() => window.__gye.world.pending === 0, null, 120000);
-await page.waitForTimeout(6000);
+va('cargar la ciudad'); await waitFor(() => window.__gye.world.pending === 0, null, 120000);
+va('asentar'); await page.waitForTimeout(6000);
 
 // ---------- el charco del shader y el del juego ----------
 if (toca('calle')) {
@@ -64,7 +79,7 @@ if (toca('calle')) {
 }
 
 // ---------- detener el juego: de aquí en adelante avanza cuando se le pide ----------
-await page.evaluate(({ tel }) => {
+va('detener el juego'); await page.evaluate(({ tel }) => {
   const g = window.__gye;
   g.daynight.update = () => g.daynight.apply();
   window.__real = window.requestAnimationFrame.bind(window);
@@ -97,6 +112,7 @@ const cerca = async (name, cual, cam, mira, fov = 42) => {
 
 // ---------- con su carro ----------
 if (toca('mio')) {
+  va('subir a su carro');
   await page.evaluate(() => { const g = window.__gye, c = g.ownCar, p = g.player; window.__limpia(); if (c) { p.pos.x = c.pos.x - Math.sin(c.heading) * -1.8; p.pos.z = c.pos.z + Math.cos(c.heading) * -1.8; } });
   await pasa(3);
   await page.evaluate(() => { const p = window.__gye.player; if (!p.vehicle) p.toggleCar(); });
@@ -108,7 +124,7 @@ if (toca('mio')) {
     v.pos.x = x; v.pos.z = z; v.heading = h; v.vel.x = Math.cos(h) * sp; v.vel.z = Math.sin(h) * sp; p.pos.x = x; p.pos.z = z;
     g.salpica.cuenta.total = 0;
   }, [...sitio(d, mejor.o), H, sp]);
-  // la cámara se acomoda a la altura de manejar
+  va('acomodar la cámara');
   await lleva(mejor.d - 16, 0); await pasa(150);
   const agua = {};
   for (const [nom, sp, atras] of [['lento', 2.2, 4], ['rapido', 17, 12]]) {

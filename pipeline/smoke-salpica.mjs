@@ -99,6 +99,12 @@ check('en una cuesta empinada no salpica', deps(pasa(carro, 16.7, { piso: () => 
   check('el agua cae y desaparece sola', t < 1.8, `${t.toFixed(2)} s`);
 }
 {
+  // un vehículo disparado por un error de la física no puede dejar pegado el cuadro
+  const S = new Salpica(null, { tier: 2, piso: () => 1, altura: { y: 0 } }), t0 = performance.now(); let n = 0;
+  for (const sp of [1e6, 1e12, Infinity, NaN]) { const v = new Vehicle(mundo, carro, CH[0], CH[1], 0); v.driver = 'ai'; v.vel.x = sp; S.update(1 / 60, { vehicles: [v], wet: 1, px: CH[0], pz: CH[1] }); n += S.nuevas; }
+  check('una velocidad absurda no traba el juego', n === 0 && performance.now() - t0 < 200, `${n} chorritos`);
+}
+{
   // el celular: menos chorritos y nunca más que su tope
   const t = pasa(carro, 25, { tier: 0 }), p = pasa(carro, 25, { tier: 2 });
   check('en el celular sale menos agua', t.caen.length < p.caen.length * 0.75 && t.S.max < p.S.max, `${t.caen.length} contra ${p.caen.length}`);
