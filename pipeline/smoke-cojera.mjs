@@ -20,7 +20,8 @@ const { setGenteK } = await import('../src/gente.js');
 const { input, pollInput } = await import('../src/input.js');
 const { handleActions } = await import('../src/keyboard.js');
 let fails = 0;
-const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
+const malas = [];
+const check = (name, ok, extra = '') => { if (!ok) { fails++; malas.push(`${name} ${extra}`); } console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
 const tecla = (code, tipo = 'keydown') => { for (const f of oyen[tipo] || []) f({ code, timeStamp: reloj, preventDefault() {} }); };
 const DT = 1 / 60;
 let reloj = 1000;
@@ -59,7 +60,7 @@ const sano = () => { P.cojera.cura(); P.vehicle = null; P.entering = null; P.lea
   sano(); v = maneja(); golpe(v, 16); corre(60); baja(); check('uno de hace un minuto, sí', P.cojera.activa);
   sano(); v = maneja(); golpe(v, 16); baja(); corre(COJERA.dura + 1); P.toggleCar(true); corre(5); const adentro = P.vehicle === v; baja();
   check('ya curado, volver a subir al mismo carro y bajarse no lo hace cojear otra vez', adentro && !P.cojera.activa);
-  sano(); v = maneja(); golpe(v, 30); check('un choque que lo deja sin motor, sí', v.dead && (baja(), P.cojera.activa));
+  sano(); v = maneja(); golpe(v, 36); check('un choque que lo deja sin motor, sí', v.dead && (baja(), P.cojera.activa));
   sano(); v = maneja('mototaxi'); golpe(v, 14); baja(); check('en la mototaxi también', P.cojera.activa);
   // el choque de otro carro, con el personaje a pie
   sano(); v = new Vehicle(world, 'propio', 5, 5, 0); traffic.vehicles = [v]; golpe(v, 20); check('el choque de un carro ajeno, no', !P.cojera.activa && !P.cojera.golpe);
@@ -103,9 +104,9 @@ for (const k of [1, 0.64]) {
   };
   const a = mide(false), b = mide(true);
   console.log('     normal', JSON.stringify(a), '\n     cojeando', JSON.stringify(b));
-  check('los pies no patinan más que caminando normal', Math.max(...b.pat) < Math.max(...a.pat) * 1.6 + 0.1);
+  check('los pies no patinan más que caminando normal', Math.max(...b.pat) < Math.max(...a.pat) * 1.6 + 0.1, `${a.pat} → ${b.pat}`);
   check('ningún pie se hunde en el piso', b.hondo > -0.01, b.hondo.toFixed(3));
-  check('el cuerpo sube y baja más que al caminar', b.sube > a.sube * 1.25);
+  check('el cuerpo sube y baja más que al caminar', b.sube > a.sube * 1.25, `${a.sube} → ${b.sube}`);
   check('la pierna mala levanta menos el pie que la buena', b.alto[1] < b.alto[0] - 0.03);
 }
 // ---------- casos que podrían estorbar ----------
@@ -119,8 +120,8 @@ for (const k of [1, 0.64]) {
   v = maneja(); golpe(v, 18); baja(); check('otro choque lo pone de nuevo en 30 segundos', P.cojera.falta > 27);
   P.standUp(); corre(1); check('un viaje, una detención o una escena lo dejan como nuevo', !P.cojera.activa && P.mesh.userData.cojo === 0 && !input.cojo);
   // a medio puente, con el carro muerto (liftExit)
-  v = maneja(); golpe(v, 30); v.lift = 5; P.liftExit = () => ({ x: 30, z: 30 }); P.toggleCar(); check('al bajarse en un puente, también cojea', !P.vehicle && P.cojera.activa); v.lift = 0;
+  v = maneja(); golpe(v, 36); v.lift = 5; P.liftExit = () => ({ x: 30, z: 30 }); P.toggleCar(); check('al bajarse en un puente, también cojea', !P.vehicle && P.cojera.activa); v.lift = 0;
   const c = new Cojera(); check('una partida recién abierta empieza sano', !c.activa && c.anda === 1 && c.ritmo(0.3) === 1);
 }
-console.log(fails ? `${fails} FALLAS` : 'todo bien');
+console.log(fails ? `${fails} FALLAS:\n${malas.join('\n')}` : 'todo bien');
 process.exit(fails ? 1 : 0);

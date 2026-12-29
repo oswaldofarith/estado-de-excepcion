@@ -239,8 +239,7 @@ export class Player {
       this.heading += clamp(d * Math.min(1, dt * 16), -11 * dt, 11 * dt);
       const tgt = Math.min(e.top, Math.sqrt(2 * 11 * gente.k * Math.max(0, rem)) + 0.7 * gente.k) * (!near && Math.abs(d) > 1.1 ? 0.35 : 1);
       e.sp += (tgt - e.sp) * Math.min(1, dt * (tgt > e.sp ? 10 : 16));
-      const ritmo = this.cojera.ritmo(this.mesh.userData.phase || 0);
-      e.q = Math.min(e.len, e.q + e.sp * ritmo * dt);
+      e.q = Math.min(e.len, e.q + e.sp * this.cojera.ritmo(this.mesh.userData.phase || 0) * dt);
       const p = pathAt(e.path, e.q), w = this.toWorld(f, side, p.x, p.z);
       this.pos.x = w.x; this.pos.z = w.z;
       const there = e.q >= e.len - 1e-3;
@@ -248,7 +247,7 @@ export class Player {
       this.sizeTo(rem < 2.2 * this.mesh.scale.x ? e.ds : e.S0, dt);
       tickSuelo(this.pos.x, this.pos.z);
       this.sync(dt); this.synced = true;
-      animateHero(this.mesh, this.speed * ritmo, dt, angDiff(h0, this.heading) / Math.max(dt, 1e-3), groundY);
+      animateHero(this.mesh, this.speed, dt, angDiff(h0, this.heading) / Math.max(dt, 1e-3), groundY);
       // ya en la puerta, y el que salía ya salió: abre
       const wait = e.out && e.out.st === 'exit' && e.t < 1.6;
       if (there && ((Math.abs(angDiff(this.heading, f.h - side * e.yaw)) < 0.35 && !wait) || e.wt > 4.5)) {
@@ -449,8 +448,8 @@ export class Player {
       if (this.leaving) this.leave(dt);
       this.gz ??= newGaze();
       const u = this.mesh.userData;
-      u.gesto = rato(this.rt ??= nuevoRato(), u, !fm && !this.leaving && !this.cojera.peso && this.speed < 0.1 && Math.abs(turn) < 0.4 && !u.act && !u.board && !(u.fl && u.fl.c), () => this.solo(), dt);
-      animateHero(this.mesh, fm ? fm.paso : this.speed * ritmo, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
+      u.gesto = rato(this.rt ??= nuevoRato(), u, !fm && !this.leaving && this.speed < 0.1 && Math.abs(turn) < 0.4 && !u.act && !u.board && !(u.fl && u.fl.c), () => this.solo(), dt);
+      animateHero(this.mesh, fm ? fm.paso : this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
     this.nearPanel = this.near ? this.panelNear(this.near) : null;

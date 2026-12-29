@@ -40,13 +40,13 @@ export class Cojera {
   // cuánto de su velocidad de caminar
   get anda() { return 1 - (1 - COJERA.anda) * this.peso; }
   // el cuerpo no avanza parejo: se apura cuando pisa la pierna mala y se demora sobre la buena
-  ritmo(fase) { return 1 + VAIVEN * this.peso * Math.cos(2 * Math.PI * (fase - 0.04)); }
+  ritmo(fase) { return vaiven(this.peso, fase); }
 }
 
 // ---------- la pose ----------
 // fase: la del paso. El pie izquierdo pisa en 0,25 y el derecho en 0,8. La pierna mala es la derecha: el cuerpo carga solo en ella
 // mientras la izquierda va por el aire (de 0,83 a 0,25), y la derecha va por el aire de 0,3 a 0,8.
-const VAIVEN = 0.3;
+export const vaiven = (w, fase) => 1 + 0.3 * w * Math.cos(2 * Math.PI * (fase - 0.04)); // el avance del cuerpo, y con él el de los pies
 const PASO = 0.8; // el paso es más corto…
 export const pasoCorto = (w) => 1 - (1 - PASO) * w; // …y para que los pies no patinen, hero.js lo descuenta de la zancada
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
