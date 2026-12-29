@@ -1,0 +1,10 @@
+ok   tel: Sergio Toral: circulan {"mototaxi":6,"otros":514,"yaHabia":6,"max":6,"barrio":"Sergio Toral","calle":"","suya":true}
+ok   tel: Sergio Toral: sin errores en la consola 
+ok   tel: 31 de Octubre: circulan {"mototaxi":6,"otros":477,"yaHabia":6,"max":6,"barrio":"Cooperativa 31 de Octubre","calle":"monte sinai","suya":true}
+ok   tel: 31 de Octubre: sin errores en la consola 
+ok   tel: Reynaldo Quiñónez: circulan {"mototaxi":6,"otros":528,"yaHabia":6,"max":6,"barrio":"Cooperativa Reynaldo Quiñonez","calle":"no tiene nombre","suya":true}
+ok   tel: Reynaldo Quiñónez: sin errores en la consola 
+ok   tel: Los Vergeles: no sale ninguna {"mototaxi":0,"otros":522,"max":0,"barrio":"Los Vergeles"}
+ok   tel: Los Vergeles: sin errores en la consola 
+ok   tel: Urdesa Central: no sale ninguna {"mototaxi":0,"otros":302,"max":0,"barrio":"Kennedy Vieja"}
+ok   tel: Urdesa Central: sin errores en la consola 
