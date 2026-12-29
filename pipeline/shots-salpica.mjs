@@ -23,12 +23,12 @@ page.on('pageerror', (e) => errors.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 const waitFor = async (fn, arg = null, ms = 60000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
-// ---------- una recta (de la avenida de shots-drive) y su charco más grande ----------
-const A = { x: 53, z: -565 }, L = Math.hypot(115, 29), F = [115 / L, -29 / L], H = Math.atan2(F[1], F[0]);
+// ---------- una recta de la calle Boyacá, en el Centro, y su charco más grande ----------
+const A = { x: -59.5, z: -79.4 }, H = 1.80941, F = [Math.cos(H), Math.sin(H)];
 const WET = noche ? 1 : 0.85;
 const sitio = (d, o) => [A.x + F[0] * d - F[1] * o, A.z + F[1] * d + F[0] * o];
 let mejor = null;
-for (let o = -4; o <= 4; o += 0.5) for (let d = 45; d < 135; d++) {
+for (let o = -2.5; o <= 2.5; o += 0.5) for (let d = 170; d < 205; d++) {
   let s = 0; for (let a = 0; a < 10; a++) for (const w of [-0.8, 0.8]) s += charcoEn(...sitio(d + a, o + w), WET);
   if (!mejor || s > mejor.s + 0.01) mejor = { s, d, o };
 }
@@ -158,7 +158,7 @@ for (const [nom, type] of toca('trafico') ? Object.entries(tipos) : []) {
     v.pilot = (o, dt) => { const s = 13; o.vel.x = Math.cos(h) * s; o.vel.z = Math.sin(h) * s; o.pos.x += o.vel.x * dt; o.pos.z += o.vel.z * dt; o.sync(); return true; };
     g.traffic.addVehicle(v); window.__v = v; g.salpica.cuenta.total = 0;
     return 'ok';
-  }, [type, ...sitio(mejor.d - 24, mejor.o), H, ...sitio(mejor.d + 6, mejor.o + 11)]);
+  }, [type, ...sitio(mejor.d - 24, mejor.o), H, ...sitio(mejor.d + 19, mejor.o - 3)]);
   if (r !== 'ok') { check(`${nom} del tráfico`, false, r); continue; }
   for (let k = 0; k < 6; k++) await pasa(12); // (que alcance a cargar su modelo de cerca)
   const lar = await page.evaluate(() => window.__v.t.L);

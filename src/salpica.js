@@ -134,7 +134,7 @@ void main() {
       if (q < 1.0) acc += uLampC[i] * pow(1.0 - q, 1.3);
     }
     acc = acc * 0.75; acc /= 1.0 + 0.6 * acc;
-    if (faro > 1.5) acc += vec3(0.16, 0.035, 0.025);
+    if (faro > 1.5) acc += vec3(0.055, 0.02, 0.016);
     else if (faro > 0.5) acc += vec3(0.24, 0.23, 0.2);
     luz += acc * uNoche;
   }
@@ -152,20 +152,20 @@ void main() {
   if (tipo < 0.5) {
     if (r > 1.0) discard;
     // lámina: hilachas que se van rompiendo a medida que vuela
-    float n = texture2D(uTex, vQ * vec2(0.22, 0.3) + vD.z * vec2(7.3, 3.1)).r;
+    float n = texture2D(uTex, vQ * vec2(0.2, 0.46) + vD.z * vec2(7.3, 3.1)).r;
     float m = n * (1.0 - r * r * 0.75);
     float corte = 0.12 + 0.5 * e;
-    a = smoothstep(corte, corte + 0.22, m) * (1.0 - smoothstep(0.6, 1.0, e)) * 0.85;
-    claro = 0.72 + 0.5 * n;
+    a = smoothstep(corte, corte + 0.42, m) * (1.0 - smoothstep(0.5, 1.0, e)) * 0.62;
+    claro = 0.66 + 0.55 * n;
   } else if (tipo < 1.5) {
-    a = smoothstep(1.0, 0.35, r) * (1.0 - smoothstep(0.75, 1.0, e)) * 0.95;
+    a = smoothstep(1.0, 0.35, r) * (1.0 - smoothstep(0.75, 1.0, e)) * 0.8;
     claro = 1.12;
   } else if (tipo < 2.5) {
     if (r > 1.0) discard;
     float n = texture2D(uTex, vQ * 0.24 + vD.z * vec2(5.7, 9.1)).g;
-    float aro = smoothstep(1.0, 0.8, r) * (0.45 + 0.55 * smoothstep(0.1, 0.75, r));
+    float aro = smoothstep(1.0, 0.8, r) * (0.75 + 0.25 * smoothstep(0.1, 0.75, r));
     float corte = 0.25 + 0.5 * e;
-    a = smoothstep(corte, corte + 0.2, n * aro + 0.08) * (1.0 - e) * 0.6;
+    a = smoothstep(corte, corte + 0.2, n * aro + 0.08) * (1.0 - e) * 0.42;
     claro = 0.95;
   } else {
     a = exp(-r * r * 3.0) * (1.0 - r) * sin(3.1416 * min(1.0, 0.15 + e)) * 0.3;
@@ -288,7 +288,7 @@ export class Salpica {
     if (cielo) {
       // de día, blanca con algo del cielo; de noche, oscura: la aclaran los postes y los faros
       const n = NIGHT.value;
-      u.uLuz.value.copy(cielo).lerp(BLANCO, 0.6).multiplyScalar(0.92 - 0.76 * n);
+      u.uLuz.value.copy(cielo).lerp(BLANCO, 0.45).multiplyScalar(0.88 - 0.74 * n);
     }
   }
 
