@@ -1,12 +1,12 @@
 // Los escalones de la Metrovía en un Chromium sin pantalla (computadora y teléfono), antes y después: el protagonista sube
 // caminando y corriendo por la rampa de cada tipo de parada, entra al andén y vuelve a bajar. Se mide su cuerpo y sus pies contra
 // lo dibujado, cuánto brinca la cámara, y se toma la foto en el juego y otra de cerca.
-// Uso: BASE=http://localhost:4173/ ANTES=http://localhost:4174/ node pipeline/shots-escalones.mjs capturas [pc|tel]
+// Uso: BASE=http://localhost:4173/ ANTES=http://localhost:4174/ node pipeline/shots-escalones.mjs capturas [pc|tel][-1|-2]
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { inPage } from './piso-pagina.mjs';
 
-const out = process.argv[2] || 'capturas', solo = process.argv[3];
+const out = process.argv[2] || 'capturas', [solo, mitad] = (process.argv[3] || '').split('-'); // pc-1, pc-2, tel-1, tel-2: la mitad de los lugares
 fs.mkdirSync(out, { recursive: true });
 const BASES = [['antes', process.env.ANTES], ['despues', process.env.BASE || 'http://localhost:4173/']].filter((b) => b[1]);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -15,10 +15,11 @@ const check = (size, name, ok, extra = '') => { if (!ok) fails++; console.log(`$
 const waitFor = async (page, fn, ms = 20000, arg = null) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 const guarda = (name, u) => fs.writeFileSync(`${out}/${name}.jpg`, Buffer.from(u.split(',')[1], 'base64'));
 
-const LUGARES = [
+const TODOS = [
   ['la-playita', 'La Playita'], ['angosta', null], ['cuesta', 'Federación Deportivo del Guayas'], ['aeropuerto', 'Aeropuerto'],
   ['el-arbol', 'El Árbol'], ['terminal-bastion', 'Terminal Bastión Popular'], ['25-de-julio', 'Terminal 25 de Julio'],
 ];
+const LUGARES = mitad ? TODOS.filter((_, k) => (k % 2 ? '2' : '1') === mitad) : TODOS;
 const enPagina = () => {
   const g = window.__gye, S = g.suelo, P = g.player, north = g.landmarks.north, V = P.mesh.position.clone();
   let E = null;

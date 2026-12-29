@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc, tel]
+        parte: [pc-1, pc-2, tel-1, tel-2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
