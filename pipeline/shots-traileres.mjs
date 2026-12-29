@@ -24,7 +24,7 @@ for (let i = 0; i < T.edges.length; i += 3) { const [a, b, v] = T.edges.slice(i,
 const spots = [
   ['perimetral', -8064, 1389, 1, 10], ['25-de-julio', -1165, 7208, 2, 11], ['la-aurora', -1580, -15459, 3, 15],
   ['via-a-salitre', 1700, -17900, 4, 9], ['via-samborondon', 4075, -16820, 5, 16],
-  ['francisco-de-orellana', -4496, -13530, 6, 10], ['puente-vicente-rocafuerte', -4680, -14250, 6, 16],
+  ['francisco-de-orellana', -4300, -13280, 6, 10], ['puente-vicente-rocafuerte', -4680, -14250, 6, 16],
   ['via-a-la-costa', -14482, -565, 7, 10], ['via-a-daule', -7230, -17100, 8, 9], ['pantanal', -9166, -20895, 8, 15],
   ['sin-orellana', -2850, -9400, 0, 11], ['sin-via-a-daule', -5572.4, -6543.1, 0, 11],
 ].filter(([n]) => !process.env.SOLO || process.env.SOLO.split(',').some((q) => n.includes(q)));

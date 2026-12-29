@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: ${{ fromJSON(contains(github.event.head_commit.message, '[solo nuevas]') && '[1, 2, 3, 4, 5, 6, 7, 8]' || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]') }}
+        parte: ${{ fromJSON(contains(github.event.head_commit.message, '[solo orellana]') && '[1, 2]' || contains(github.event.head_commit.message, '[solo nuevas]') && '[1, 2, 3, 4, 5, 6, 7, 8]' || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,7 +62,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          PARTE=${{ matrix.parte }}/${{ contains(github.event.head_commit.message, '[solo nuevas]') && '8' || '12' }} SOLO=${{ contains(github.event.head_commit.message, '[solo nuevas]') && 'orellana,puente,costa,daule,pantanal' || '' }} node pipeline/shots-traileres.mjs capturas
+          PARTE=${{ matrix.parte }}/${{ contains(github.event.head_commit.message, '[solo orellana]') && '2' || contains(github.event.head_commit.message, '[solo nuevas]') && '8' || '12' }} SOLO=${{ contains(github.event.head_commit.message, '[solo orellana]') && 'francisco' || contains(github.event.head_commit.message, '[solo nuevas]') && 'orellana,puente,costa,daule,pantanal' || '' }} node pipeline/shots-traileres.mjs capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'fotos-${{ matrix.parte }}', path: capturas }

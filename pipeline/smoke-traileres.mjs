@@ -80,23 +80,26 @@ const SPOTS = [
 for (const [name, px, pz, via] of SPOTS) {
   graph.nodes.clear(); graph.cells.clear();
   for (const [k, rs] of chunks) { const [i, j] = k.split('_').map(Number); if (Math.hypot(i * 200 + 100 - px, j * 200 + 100 - pz) < 700) addRoads(k + name, rs); }
-  const world = { elev: null, blocked: () => false, collide: () => null, chunks: new Map(), metroStops: [] };
-  const tr = new Traffic(new THREE.Scene(), world, { cars: 30, peds: 0, park: 0, metroBuses: 0, lowSpec: false, metro: null, metroRoutes: null });
-  tr.life.spawnAny = () => {};
-  const player = { pos: { x: px, z: pz }, vehicle: { pos: { x: px, z: pz }, vel: { x: 0, z: 0 }, t: { L: 4, W: 2 }, y: -99 } }; // (sin estorbar en la calle)
   const fuera = new Set(), ids = new Set(), cam = new Set(), cerca = [];
   let enVia = 0;
-  const rm = tr.removeVehicle.bind(tr);
-  tr.removeVehicle = (v) => { if (v.cargo && v.cargo.via) { const r = Math.hypot(v.pos.x - px, v.pos.z - pz); if (r < 125) cerca.push(Math.round(r)); } rm(v); };
-  for (let t = 0; t < 180; t += 1 / 20) {
-    tr.update(1 / 20, player);
-    for (const v of tr.vehicles) {
-      if (v.driver !== 'ai') continue;
-      if (v.type === 'camion') cam.add(v);
-      if (!v.t.trailer) continue;
-      ids.add(v);
-      const e = v.ai.edge, q = trailerVia(v.ai.from, v.ai.to);
-      if (q < 0) fuera.add(e.name || e.t); else { if (viaOf({ n: e.name, t: e.t }, (e.a.z + e.b.z) / 2, (e.a.x + e.b.x) / 2) !== q) fuera.add('vía cambiada: ' + e.name); seen[q]++; if (q === via) enVia++; }
+  // en una vía permitida, si en tres minutos no pasó ninguno se mira otro rato (hasta cuatro veces): los carros salen al azar
+  for (let vez = 0; vez < (via > 0 ? 4 : 1) && !enVia; vez++) {
+    const world = { elev: null, blocked: () => false, collide: () => null, chunks: new Map(), metroStops: [] };
+    const tr = new Traffic(new THREE.Scene(), world, { cars: 30, peds: 0, park: 0, metroBuses: 0, lowSpec: false, metro: null, metroRoutes: null });
+    tr.life.spawnAny = () => {};
+    const player = { pos: { x: px, z: pz }, vehicle: { pos: { x: px, z: pz }, vel: { x: 0, z: 0 }, t: { L: 4, W: 2 }, y: -99 } }; // (sin estorbar en la calle)
+    const rm = tr.removeVehicle.bind(tr);
+    tr.removeVehicle = (v) => { if (v.cargo && v.cargo.via) { const r = Math.hypot(v.pos.x - px, v.pos.z - pz); if (r < 125) cerca.push(Math.round(r)); } rm(v); };
+    for (let t = 0; t < 180; t += 1 / 20) {
+      tr.update(1 / 20, player);
+      for (const v of tr.vehicles) {
+        if (v.driver !== 'ai') continue;
+        if (v.type === 'camion') cam.add(v);
+        if (!v.t.trailer) continue;
+        ids.add(v);
+        const e = v.ai.edge, q = trailerVia(v.ai.from, v.ai.to);
+        if (q < 0) fuera.add(e.name || e.t); else { if (viaOf({ n: e.name, t: e.t }, (e.a.z + e.b.z) / 2, (e.a.x + e.b.x) / 2) !== q) fuera.add('vía cambiada: ' + e.name); seen[q]++; if (q === via) enVia++; }
+      }
     }
   }
   camiones += cam.size; vistos += ids.size;
