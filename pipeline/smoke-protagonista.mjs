@@ -1,0 +1,61 @@
+// Prueba rápida del protagonista (Node, sin navegador): cómo se para, que al caminar, trotar y correr los dos pies apunten igual sin que se
+// muevan de donde pisaban, sus cinco movimientos, y cuándo los hace solo.
+import * as THREE from 'three';
+import { HERO_ANIMS as CRUDAS } from '../src/heroanim-data.js';
+import { HERO_ANIMS, pasosHeroe } from '../src/parado.js';
+import { qmul, qrot } from '../src/pisada.js';
+import { makeHero, animateHero, heroFight, heroAction, SERIE } from '../src/hero.js';
+import { POSES, POSES_HEROE } from '../src/poses.js';
+import { nuevoRato, rato } from '../src/ratos.js';
+
+let fails = 0;
+const check = (n, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${n} ${extra}`); };
+const DT = 1 / 60, med = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+
+// ---------- los andares ----------
+const J = [[0, 0, 0], [0, -0.02, 0.12], [0, -0.41, 0], [0, -0.42, 0]];
+const pie = (c, f, i) => {
+  const g = (j) => { const v = c.q.slice((f * 14 + j) * 4, (f * 14 + j) * 4 + 4), l = Math.hypot(...v); return Array.from(v, (x) => x / l); }, m = i ? 11 : 8, s = i ? 1 : -1;
+  const W1 = qmul(g(0), g(m)), W2 = qmul(W1, g(m + 1)), F = qmul(W2, g(m + 2)), a = qrot(g(0), [0, J[1][1], s * J[1][2]]), b = qrot(W1, J[2]), d = qrot(W2, J[3]), z = qrot(F, [0, 0, 1]);
+  return { x: a[0] + b[0] + d[0], y: a[1] + b[1] + d[1], punta: -s * Math.atan2(z[0], z[2]) * 57.3 };
+};
+const H = pasosHeroe();
+for (const [k, nom] of [['walk', 'caminar'], ['jog', 'trotar'], ['run', 'correr']]) {
+  const n = CRUDAS[k].n, todo = (c) => [0, 1].map((i) => Array.from({ length: n }, (_, f) => pie(c, f, i)));
+  const de = todo(CRUDAS[k]), di = (T) => { let m = 0; for (let f = 0; f < n; f++) m = Math.max(m, Math.abs(T[0][f].punta - T[1][(f + n / 2) % n].punta)); return m; };
+  const [antes, todos, el] = [de, todo(HERO_ANIMS[k]), todo(H[k])];
+  check(`${nom}: los dos pies apuntan igual`, di(todos) < 1 && di(el) < 1, `la diferencia más grande era ${di(antes).toFixed(0)}°, ahora ${di(el).toFixed(1)}°`);
+  const abre = (T) => Math.max(...T.flat().map((p) => Math.abs(p.punta))); check(`${nom}: las puntas van hacia adelante`, abre(todos) < 14, `hasta ${abre(todos).toFixed(0)}°`);
+  let mueve = 0; for (const i of [0, 1]) for (let f = 0; f < n; f++) mueve = Math.max(mueve, Math.hypot(el[i][f].x - de[i][f].x, el[i][f].y - de[i][f].y)); check(`${nom}: cada pie pisa donde pisaba`, mueve < 0.004, `${(mueve * 100).toFixed(2)} cm`);
+}
+
+// ---------- parado y sus movimientos ----------
+const g = makeHero(), u = g.userData, mesh = u.mesh, v = new THREE.Vector3(), S = g.scale.x, P = mesh.geometry.attributes.position.count;
+const anda = (n, sp = 0, cada) => { for (let k = 0; k < n; k++) { animateHero(g, sp * S, DT); if (cada) { g.updateMatrixWorld(true); mesh.skeleton.update(); cada(k); } } };
+const bajo = () => { let y = Infinity; for (let i = 0; i < P; i += 3) { v.fromBufferAttribute(mesh.geometry.attributes.position, i); mesh.applyBoneTransform(i, v); y = Math.min(y, v.applyMatrix4(mesh.matrixWorld).y); } return y / S; };
+const lugar = (b) => mesh.skeleton.bones[b].getWorldPosition(new THREE.Vector3());
+anda(90); g.updateMatrixWorld(true); mesh.skeleton.update();
+{ const a = lugar(10), b = lugar(13), ancho = Math.abs(a.z - b.z) / S; check('parado: piernas separadas', ancho > 0.36 && ancho < 0.55, `${ancho.toFixed(2)} m entre los tobillos`); }
+check('los cinco movimientos, solo suyos', POSES_HEROE.length === 5 && POSES_HEROE.every((p) => p.nombre && !POSES.some((q) => q.id === p.id)), POSES_HEROE.map((p) => p.nombre).join(', '));
+for (const id in SERIE) {
+  u.gesto = id; let y0 = Infinity, y1 = -Infinity, sube = 0, nan = 0, ant = null, salto = 0; const manos = [];
+  anda(260, 0, (k) => { if (k % 4 === 0) { const y = bajo(); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const l = [6, 7, 9, 10, 12, 13].map(lugar); l.forEach((p, i) => { if (!Number.isFinite(p.x + p.y + p.z)) nan++; if (ant) salto = Math.max(salto, p.distanceTo(ant[i]) / S); }); ant = l; sube = Math.max(sube, lugar(13).y / S, lugar(10).y / S); manos.push(u.mu && u.mu.i); });
+  check(`${id}: entero, con el pie en el piso`, !nan && y0 > -0.045 && y1 < 0.05 && salto < 0.45, `piso ${y0.toFixed(3)}…${y1.toFixed(3)}, salto ${salto.toFixed(2)}`);
+  check(`${id}: hace toda la serie`, SERIE[id].every((_, i) => manos.includes(i)));
+  if (id === 'patada') check('patada: llega alto', sube > 1.45, `${sube.toFixed(2)} m`);
+  u.gesto = null; anda(60); check(`${id}: al soltarla queda parado`, !u.mu && Math.abs(bajo()) < 0.03, bajo().toFixed(3));
+}
+// pelear, caminar y saltar mandan
+u.gesto = 'combo'; anda(40); heroFight(g).play('punchL'); anda(3); check('si pelea de verdad, deja la muestra', u.fl.c && u.fl.c.name === 'punchL'); u.fl.stop(); anda(90);
+u.gesto = 'patada'; anda(40); anda(40, 1.6); check('si camina, la deja', !u.mu || !u.mu.id); u.gesto = null; anda(60);
+u.gesto = 'combo'; anda(20); heroAction(g, 'jump'); anda(20); check('si salta, la deja', !u.mu || !u.mu.id); u.gesto = null; anda(120);
+
+// ---------- cuándo los hace solo ----------
+{
+  const st = nuevoRato(), vio = {}; let solo = false, t1 = null, ant = null;
+  const pasa = (seg, quieto = true) => { for (let k = 0; k < seg * 60; k++) { const r = rato(st, u, quieto, () => solo, DT); u.gesto = r; animateHero(g, quieto ? 0 : 1.5 * S, DT); if (r && !t1) t1 = st.quieto; if (r && r !== ant) vio[r] = (vio[r] || 0) + 1; ant = r; } };
+  pasa(5); check('recién parado no hace nada', !t1); pasa(115); check('con gente cerca: solo los tranquilos, los tres', ['reloj', 'barba', 'chaqueta'].every((k) => vio[k]) && !vio.combo && !vio.patada, JSON.stringify(vio));
+  solo = true; pasa(200); check('sin nadie cerca: también los golpes', vio.combo > 0 && vio.patada > 0, JSON.stringify(vio));
+  pasa(1, false); check('al caminar deja todo', !u.gesto && st.quieto === 0); for (let k = 0; k < 60; k++) animateHero(g, 0, DT);
+}
+console.log(fails ? `\n${fails} fallas` : '\nTodo bien'); process.exit(fails ? 1 : 0);

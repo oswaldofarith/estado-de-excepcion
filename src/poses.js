@@ -13,7 +13,12 @@ export const POSES = [
   { id: 'zapatos', nombre: 'Mirarse los zapatos' }, { id: 'pasadores', nombre: 'Amarrarse los pasadores' }, { id: 'beso', nombre: 'Lanzar un beso' },
   { id: 'cabeza', nombre: 'Rascarse la cabeza' },
 ];
-const IDS = new Set(POSES.map((p) => p.id));
+// y las que solo hace el protagonista: los golpes son animaciones de pelea (hero.js); las otras tres van aquí, como las de todos
+export const POSES_HEROE = [
+  { id: 'combo', nombre: 'Combo de puños' }, { id: 'patada', nombre: 'Patada alta' }, { id: 'reloj', nombre: 'Mirar la hora' },
+  { id: 'barba', nombre: 'Peinarse la barba' }, { id: 'chaqueta', nombre: 'Acomodarse la chaqueta' },
+];
+const IDS = new Set([...POSES.map((p) => p.id), 'reloj', 'barba', 'chaqueta']);
 export const esPose = (id) => IDS.has(id) && id !== 'corre'; // correr es andar más rápido: lo hace la captura de siempre
 
 const NB = 14, B = { hips: 0, spine: 1, chest: 2, head: 3, armL: 4, foreL: 5, armR: 6, foreR: 7, thighL: 8, shinL: 9, footL: 10, thighR: 11, shinR: 12, footR: 13 };
@@ -124,11 +129,13 @@ const costado = (M, y) => { const a = lim((y - M.y0) / 0.04, 0, TY - 1.001), p =
 const vaciaM = () => ({ on: false, w: 0, P: V(), q: Qn(), a: 0, b: 0, m: 0, l: 0.18 });
 // lado: con qué mano lo hace (1 derecha, −1 izquierda) · libre: qué manos tiene libres [izquierda, derecha]
 export const nuevoGesto = () => ({ id: null, w: 0, t: 0, lado: 1, libre: [true, true], semilla: Math.random() * 10, manos: [vaciaM(), vaciaM()], dx: 0, dy: 0, pie: 0 });
-const ENTRA = { pasadores: 1.6, zapatos: 0.7, brazos: 0.75, cintura: 0.65, cubre: 0.54, beso: 0.55, taxi: 0.88, saluda: 0.6, peina: 0.75, cabeza: 0.7 };
+const ENTRA = { pasadores: 1.6, zapatos: 0.7, brazos: 0.75, cintura: 0.65, cubre: 0.54, beso: 0.55, taxi: 0.88, saluda: 0.6, peina: 0.75, cabeza: 0.7, reloj: 0.6, barba: 0.65, chaqueta: 0.55 };
+const LADO = { reloj: -1 }; // el reloj va en la izquierda
 // lo que manda la escena: qué gesto (o null) hace ahora. Entra y sale suave; si cambia de uno a otro, primero baja el que tenía
 export function avanza(g, id, dt, sube = 1, baja = 1) {
   const quiere = id && esPose(id) ? id : null;
   if (g.id !== quiere && g.w <= 0) { g.id = quiere; g.t = 0; }
+  if (LADO[g.id]) g.lado = LADO[g.id];
   const dur = ENTRA[g.id] || 0.5;
   if (g.id && g.id === quiere) { g.w = Math.min(1, g.w + (dt * sube) / dur); g.t += dt; }
   else if (g.id) { g.w = Math.max(0, g.w - (dt * baja) / (dur * 0.85)); if (g.w <= 0) { g.id = quiere; g.t = 0; } }
@@ -138,6 +145,9 @@ const suave = (g) => ss(0, 1, g.w);
 
 // ---------- el tronco y la cabeza ----------
 // [inclina hacia adelante, gira hacia el lado s, ladea hacia el lado s] de espalda, pecho y cabeza; cad: la cadera (se corre y se ladea)
+// la barba: la mano baja del labio a la punta, la suelta y vuelve arriba por fuera · la chaqueta: un jalón, afloja, y otro más firme
+const barba = (t) => { const u = (t % 1.7) / 1.7; return { baja: ss(0.05, 0.58, u) * (1 - ss(0.66, 0.98, u)), fuera: Math.sin(PI * ss(0.55, 1, u)) }; };
+const jalon = (t) => { const u = t % 2.6; return Math.sin(PI * ss(0.45, 0.95, u)) * 0.6 + Math.sin(PI * ss(1.05, 1.7, u)); };
 const T0 = { esp: [0, 0, 0], pecho: [0, 0, 0], cab: [0, 0, 0], cad: 0 };
 const TRONCO = {
   brazos: (t) => ({ esp: [-0.02, 0, 0], pecho: [-0.03, 0, 0], cab: [0.02 + 0.03 * Math.sin(t * 0.9), 0.32 * Math.sin(t * 0.55), 0.03], cad: 0.6 }),
@@ -149,6 +159,9 @@ const TRONCO = {
   zapatos: (t) => ({ esp: [0.10, 0, 0], pecho: [0.14, 0.04, 0], cab: [0.60, 0.10 + 0.10 * Math.sin(t * 0.9), 0], cad: 0 }),
   pasadores: (t) => ({ esp: [0, 0, 0], pecho: [0, 0, 0], cab: [0.28, 0.12, 0], cad: 0 }), // (la espalda, en agacha)
   beso: (t) => { const f = beso(t); return { esp: [0.05 * f.ida, 0, 0], pecho: [0.07 * f.ida, 0, 0], cab: [0.04 - 0.10 * f.ida, 0, 0.06], cad: 0.4 }; },
+  reloj: (t) => ({ esp: [0.02, 0, 0], pecho: [0.03, 0.05, 0], cab: [0.40 + 0.02 * Math.sin(t * 1.7), 0.12, 0.04], cad: 0 }),
+  barba: (t) => ({ esp: [-0.01, 0, 0], pecho: [-0.02, 0, 0.02], cab: [-0.06 + 0.05 * barba(t).baja, 0.10 * Math.sin(t * 0.7), -0.05], cad: 0 }),
+  chaqueta: (t) => { const k = jalon(t); return { esp: [-0.02 - 0.02 * k, 0, 0], pecho: [-0.03 - 0.05 * k, 0, 0], cab: [0.02 - 0.03 * k, 0.10 * Math.sin(t * 1.21), 0.05 * Math.sin(t * 2.4)], cad: 0 }; },
   cabeza: (t) => ({ esp: [0.01, 0, 0], pecho: [0.01, 0, 0.02], cab: [0.10, -0.12, -0.10], cad: 0.4 }),
 };
 // el beso: los dedos en los labios, el beso, la mano que se va y se queda un momento abierta
@@ -302,9 +315,24 @@ const MANO = {
     o.marco = B.head; const lleva = M.gorra || g.gorra, az = lleva ? 140 : 112, el = (lleva ? -20 : 40) + 5 * k; enCabeza(M, az, el, s, -0.020, o.P);
     pon(o.n, M.cen[0] - o.P[0], M.cen[1] - o.P[1], -o.P[2]); pon(o.f, -0.34, lleva ? 0.35 : 0.80, -s * 0.44); o.c = 0.84 + 0.05 * k; pon(o.codo, 0.35, 0.0, s); o.a = o.b = F.garra; pon(o.via, 0.14, 0, s * 0.12);
   },
+  reloj(o, t, s, M) {
+    // el antebrazo cruzado delante del pecho y el dorso de la muñeca hacia los ojos
+    const S = M.J[B.armR], Cx = M.J[B.chest], y = S[1] - 0.20; o.marco = B.chest; o.muneca = true;
+    pon(o.P, frente(M, y, 0) + 0.20 - Cx[0], y - Cx[1] + 0.006 * Math.sin(t * 1.9), s * 0.035); pon(o.f, 0.12, 0.10, -s); pon(o.n, 0.55, -0.83, 0); pon(o.codo, 0.1, -0.75, s); o.a = o.b = F.curva; pon(o.via, 0.12, 0, s * 0.04);
+  },
+  barba(o, t, s, M) {
+    // el pulgar en una mejilla y los dedos en la otra, y bajan hasta la punta de la barba
+    const b = barba(t), x = M.nariz[0], y = M.nariz[1]; o.marco = B.head;
+    pon(o.P, x - 0.020 - 0.004 * b.baja + 0.045 * b.fuera, y - 0.108 - 0.030 * b.baja, s * 0.004); pon(o.f, -0.42, 0.50, -s * 0.76); pon(o.n, -0.88, 0.12, s * 0.30); o.c = 0.44; o.g = -0.20; pon(o.codo, 0.1, -1, s * 0.5); o.a = F.menton; o.b = F.pinza; o.m = 0.5 * b.baja; pon(o.via, 0.14, 0, s * 0.05);
+  },
+  chaqueta(o, t, s, M) {
+    // cada mano agarra su solapa y la jala hacia adelante y abajo
+    const S = M.J[B.armR], Cx = M.J[B.chest], y = S[1] - 0.15, z = 0.075, k = jalon(t); o.marco = B.chest;
+    pon(o.P, frente(M, y, z) - Cx[0] + 0.012 + 0.028 * k, y - Cx[1] - 0.030 * k, s * (z + 0.012 * k)); pon(o.f, -0.10, 0.22, -s * 0.95); pon(o.n, -0.97, -0.05, s * 0.1); o.c = 0.52; pon(o.codo, 0.05, -0.8, s); o.a = o.b = F.agarra; pon(o.via, 0.12, 0, s * 0.04);
+  },
 };
 const pon3 = (x, y, z) => { pon(_p2, x, y, z); return _p2; };
-const DOS = new Set(['brazos', 'cubre', 'pasadores', 'zapatos']); // los que se hacen con las dos manos
+const DOS = new Set(['brazos', 'cubre', 'pasadores', 'zapatos', 'chaqueta']); // los que se hacen con las dos manos
 
 // codo y antebrazo para que la muñeca del brazo a llegue a W, con el codo hacia C (un punto). Deja los giros en Ra, Rf y el codo en _e
 const _e = V(), _d = V();

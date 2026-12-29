@@ -13,7 +13,7 @@ import { gente } from './gente.js';
 import { adminPrefs } from './adminprefs.js';
 import * as THREE from 'three';
 import { pedGeometry, pedAccessories, PED_BONES, PB, HEAD_Y } from './pedbody.js';
-import { HERO_ANIMS } from './heroanim-data.js';
+import { HERO_ANIMS } from './parado.js';
 import { vestir, zonaRopa } from './ropa.js';
 import { LOWER } from './fightanim.js';
 import { qrot } from './pisada.js';
