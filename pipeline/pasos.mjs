@@ -90,6 +90,9 @@ for (const { c, R } of cuadros(-3100, 5225, 60)) for (const r of c.roads) {
   if (a) a.r = [5, 60, 76, 119];
   if (b) b.r = [18, 61, 87.9, 142.9];
 }
+// la salida del puente Guasamda a la autopista Narcisa de Jesús subía encima del carril derecho: ahora empieza a subir
+// donde ya se separó de la calzada
+{ const o = O[busca(431.5, -7218.7)]; if (o) { o.s0 = 100; o.r = [130, 215, 311.3, 401.3]; } }
 {
   const P = O.map(via), pares = [];
   P.forEach((p, k) => {
