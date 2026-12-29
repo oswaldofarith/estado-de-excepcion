@@ -35,3 +35,22 @@ jobs:
           cd capturas && git init -q -b capturas-comprueba-vista-${{ matrix.eq }}
           git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "capturas" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD
+  tunel:
+    if: contains(github.event.head_commit.message, '[tunel]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { k: [1, 2, 3, 4, 5, 6], v: ['', arriba] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build && mv dist /tmp/servir && rm -rf node_modules
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 4173 --directory /tmp/servir > /dev/null 2>&1 & sleep 2
+          node pipeline/shots-vistacarro.mjs capturas tuneles n2 ${{ matrix.v }}
+      - if: failure()
+        run: |
+          cd capturas && git init -q -b capturas-comprueba-vista-t${{ matrix.k }}${{ matrix.v }}
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD

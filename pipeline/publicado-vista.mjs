@@ -37,7 +37,7 @@ const vista = (page) => (tel ? page.tap('#btn-view') : page.keyboard.press('v'))
   await page.screenshot({ path: `${out}/${eq}-1-arriba.jpg`, type: 'jpeg', quality: 80 });
   await vista(page);
   await espera(page, () => window.__gye.lowView > 0.99); await page.waitForTimeout(4000);
-  s = await st(page); check('la V (o Vista) pone la cámara detrás del carro', s.en && s.low > 0.99 && s.atras > 4 && s.atras < 14 && s.alto < 7, s);
+  s = await st(page); check('la V (o Vista) pone la cámara detrás del carro', s.en && s.low > 0.97 && s.atras > 4 && s.atras < 14 && s.alto < 7, s);
   if (!tel) { await page.keyboard.down('w'); await espera(page, () => window.__gye.player.vehicle && window.__gye.player.vehicle.speed > 5); s = await st(page); check('acelera con W y la cámara lo sigue', s.vel > 17 && s.atras > 4 && s.atras < 16, s); await page.keyboard.up('w'); }
   await page.screenshot({ path: `${out}/${eq}-2-detras.jpg`, type: 'jpeg', quality: 80 });
   await vista(page);

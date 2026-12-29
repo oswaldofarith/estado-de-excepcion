@@ -248,6 +248,8 @@ if (parte === 'tipos') {
         await E(async (f) => { const H = window.__H, g = window.__gye; await H.corre(40, (v) => { H.m.paso(v); if (g.vistaCarro.hondo) H.hondo++; if (g.vistaCarro.bajo > 0.5) H.tope++; return !v || H.r.d < 8 || H.r.i / H.r.P.length >= f; }); }, f);
         if (f < 1 && (parte === 'tuneles' ? j < 5 : j < 5)) await foto(`${pre}-${i}-${modo}-${Math.round(f * 100)}`);
       }
+      console.log('quien', JSON.stringify(await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle; return { d: H.r.d, mio: v && [v.pos.x, v.pos.z, v.heading, v.speed, v.damage], cerca: v && g.traffic.vehicles.filter((o) => o !== v && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < 14).map((o) => [o.type || o.kind || (o.def && o.def.id), +(o.pos.x - v.pos.x).toFixed(1), +(o.pos.z - v.pos.z).toFixed(1), +o.heading.toFixed(2), +o.speed.toFixed(1), o.driver]) }; })));
+      if (await E(() => window.__H.r.d > 12)) await foto(`${pre}-${i}-${modo}-trabado`);
       const f = await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, o = { ...H.m.fin(), hondo: H.hondo, agachada: H.tope, d: H.r.d }; if (v && v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } for (const k of ['carros', 'gente', 'trozos']) delete o[k]; return o; });
       nota(`${n} ${i} ${modo} (${tipo})`, f); limpio(`${n} ${i} ${modo}`, f); if (parte === 'tuneles') check(`${n} ${i} ${modo}: llega al otro lado`, f.d < 12, { d: f.d });
     }
