@@ -45,8 +45,8 @@ for (const i of LISTA) {
   const s = S[i], marcas = SOLO_BUS[`${s.x},${s.z}`];
   for (const [k, m] of marcas.entries()) {
     const n = `${size}-${String(i).padStart(3, '0')}-${slug(s.n)}-${k + 1}`, c = Math.cos(m[2]), q = Math.sin(m[2]);
-    // el jugador, detrás de las letras, mirando hacia la estación
-    await page.evaluate(([x, z]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; }, [m[0] - 9 * c, m[1] - 9 * q]);
+    // el jugador, detrás de las letras y de las cámaras
+    await page.evaluate(([x, z]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; }, [m[0] - 19 * c, m[1] - 19 * q]);
     if (!k) await page.waitForTimeout(3000);
     await settle(page, k ? 800 : 2500);
     await page.evaluate(([x, z]) => window.__gye.landmarks.prepare(x, z, 60), [s.x, s.z]);
