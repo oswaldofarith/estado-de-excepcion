@@ -10,6 +10,7 @@ import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { spinWheels, animDoors } from './car3d.js';
 import { handling, bajaSombra } from './actors.js';
+import { tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
 import { FisicaCarro, elegirVia, specDe, rot } from './rapierfisica.js';
 
@@ -227,7 +228,8 @@ export class Manejo {
       q = por(q, { x: Math.sin(this.lean / 2), y: 0, z: 0, w: Math.cos(this.lean / 2) });
     }
     body.quaternion.set(q.x, q.y, q.z, q.w);
-    m.userData.beam.visible = v.driver !== null && !v.lightsOut;
+    m.userData.beam.visible = v.driver !== null && !v.lightsOut && f.up > 0.35; // volcado no alumbra la calle
+    tiendeHaz(v);
     const ws = body.userData.wheels;
     if (ws) {
       spinWheels(v, body);

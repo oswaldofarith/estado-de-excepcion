@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 import { lodBus, doblaFuelle, fueraBus, busEntero, busQuieto } from './bus3d.js';
 
 const L2 = 12.8; // bus rígido nuevo
@@ -25,15 +26,6 @@ const RIGIDO = { body: '#f4f6f6', band: '#1f86c8', stripe: '#e8df5a', glass: '#1
 const matBus = new THREE.MeshLambertMaterial({ vertexColors: true });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 
-function beamGeo(L) {
-  const beam = new THREE.BufferGeometry();
-  const x0 = L / 2 + 0.2, x1 = x0 + 24, hw = 7, y = 0.22;
-  beam.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  beam.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  beam.setIndex([0, 1, 2, 0, 2, 3]);
-  beam.computeVertexNormals();
-  return beam;
-}
 
 // part: 'front' (delantero del articulado), 'rear' (trasero del articulado) o 'solo' (bus rígido)
 function unit(L, part, COL, Hh, D = NUEVO) {
@@ -92,14 +84,14 @@ function geos(key) {
     const COL = BLUE, D = NUEVO, { LF, LR, W, H, GAP } = D;
     g = {
       front: unit(LF, 'front', COL, H, D), rear: unit(LR, 'rear', COL, H, D),
-      head: lights(LF, 1), tail: lights(LR, -1), beam: beamGeo(LF),
+      head: lights(LF, 1), tail: lights(LR, -1),
       shF: new THREE.PlaneGeometry(LF * 1.04, W * 1.1).rotateX(-Math.PI / 2),
       shR: new THREE.PlaneGeometry(LR * 1.06 + GAP * 2, W * 1.1).rotateX(-Math.PI / 2).translate(GAP * 0.8, 0, 0),
     };
   } else {
     g = {
       front: unit(L2, 'solo', RIGIDO, H2),
-      head: lights(L2, 1), tail: lights(L2, -1), beam: beamGeo(L2),
+      head: lights(L2, 1), tail: lights(L2, -1),
       shF: new THREE.PlaneGeometry(L2 * 1.04, W * 1.1).rotateX(-Math.PI / 2),
     };
   }
@@ -114,15 +106,11 @@ export function makeMetroMesh(type = 'metro') {
   body.castShadow = true;
   body.add(new THREE.Mesh(G.head, headMat));
   if (!G.rear) body.add(new THREE.Mesh(G.tail, tailMat));
-  const beam = new THREE.Mesh(G.beam, beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  body.add(beam);
   const sh = new THREE.Mesh(G.shF, shadowMat);
   sh.position.y = 0.16;
   g.add(body, sh);
   g.userData.body = body;
-  g.userData.beam = beam;
+  ponHaz(g, G.rear ? LF : L2);
   if (!G.rear) return g;
   // cuerpo trasero: hijo del grupo, se acomoda en cada cuadro (syncRear)
   const rear = new THREE.Group();
