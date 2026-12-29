@@ -1297,7 +1297,7 @@ playBtn.addEventListener('click', () => {
     if (!p || missions.talk.isOpen) return; // si aún no la aceptas, el aviso llega como mensaje al teléfono
     const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
     const first = m === MISSION_LIST[0];
-    hud.toast(`<b>💬 ${first ? 'La Señora Aracely te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
+    hud.toast(`<b>💬 ${first ? 'La Señora Chelita te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
   }, 7500);
   // el mapa de la ciudad se descarga en segundo plano para que abra al instante
   setTimeout(() => cityMap && cityMap.load(), 4000);

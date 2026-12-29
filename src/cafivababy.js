@@ -155,7 +155,7 @@ function posa(g, d, bones, cel, S, dt, act, mira, v0) {
   if (dt > 0) { S.v += (v - S.v) * Math.min(1, dt * 10); S.mv += ((v > 0.08 ? 1 : 0) - S.mv) * Math.min(1, dt * 6); }
   // corriendo (gesto 'corre'), el paso pasa del de caminar al de trotar, en la misma fase
   S.co = (S.co || 0) + ((g.userData.gesto === 'corre' && v > 0.08 ? 1 : 0) - (S.co || 0)) * Math.min(1, dt * 5);
-  const mv = S.mv, co = S.co, W = CL.walk, C = CL.jog, I = CL.idle, E = d.estilo || {}, corto = (E.paso ?? d.corto) * (1 - co) + 0.9 * co; // con falda y tacos, pasos más cortos
+  const mv = S.mv, co = S.co, W = CL.walk, C = CL.jog, I = CL.idle, E = d.estilo || {}, corto = (E.paso ?? d.corto) * (1 - co) + 0.74 * co; // con falda y tacos, pasos más cortos (y al trotar, sin que el muslo asome por la tela)
   S.ph = (S.ph + ((v0 != null ? v * dt : paso) / ((W.stride + (C.stride - W.stride) * co) * d.pierna * corto)) + (mv > 0.05 && v < 0.08 ? dt * 0.5 * mv : 0)) % 1;
   const fw = S.ph * W.n, fi = ((S.t * 0.85) % I.dur) / I.dur * I.n;
   const Q = [];

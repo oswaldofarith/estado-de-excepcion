@@ -26,20 +26,21 @@
 // img: el retrato de los diálogos; foto: el recorte cuadrado de la cara para los círculos pequeños (pipeline/fotos-perfil.py)
 export const CHARACTERS = {
   tu: { name: 'Tú', role: 'Vecino de Sauces 9', img: 'personajes/tu.webp', framed: true },
+  // la señora Chelita se llamaba Aracely: su clave se queda igual para que sirvan las partidas y lo guardado en Admin
   aracely: {
-    name: 'Señora Aracely', role: 'Dueña de Víveres Aracely, en Sauces 9', img: 'personajes/aracely.webp', framed: true, foto: 'personajes/foto-aracely.webp',
+    name: 'Señora Chelita', role: 'Dueña de Víveres Chelita, en Sauces 9', img: 'personajes/chelita.webp', framed: true, foto: 'personajes/foto-chelita.webp',
     look: { skin: '#b9825c', hair: 'curly', hairC: '#2a1c16', shirt: '#efe0cf', wear: 'floral', mood: 'worried', earrings: true, wrinkles: true },
     npc: { shirt: '#efe0cf', pants: '#3d405b', hair: '#2a1c16', skin: '#b9825c' },
   },
   charo: {
-    name: 'Doña Charo', role: 'Hermana de la Señora Aracely, en la Alborada',
+    name: 'Doña Charo', role: 'Hermana de la Señora Chelita, en la Alborada',
     look: { skin: '#a8714c', hair: 'curly', hairC: '#3a2418', shirt: '#3aa38f', wear: 'floral', mood: 'worried', wrinkles: true, bgTop: '#2b1a5c', bgBottom: '#e0526b' },
     npc: { shirt: '#3aa38f', pants: '#3aa38f', hair: '#3a2418', skin: '#a8714c' },
   },
+  // Goyo se llamaba Kléber: su clave se queda igual, como la de la señora Chelita
   kleber: {
-    name: 'Kléber', role: 'Motorizado de entregas, sobrino de la Señora Aracely',
-    look: { skin: '#9b6a45', hair: 'none', hairC: '#1b1b1b', hat: 'cap', hatC: '#1f6fb3', shirt: '#2b2d42', wear: 'vest', mood: 'grin', bgTop: '#1d2a6b', bgBottom: '#f08a4b' },
-    npc: { shirt: '#f2b705', pants: '#2b2d42', hair: '#1f6fb3', skin: '#9b6a45' },
+    name: 'Goyo', role: 'Motorizado de entregas, sobrino de la Señora Chelita', img: 'personajes/goyo.webp', framed: true, foto: 'personajes/foto-goyo.webp',
+    npc: { shirt: '#ece6d6', pants: '#34506b', hair: '#1c1a18', skin: '#c08a66' },
   },
   lalo: {
     name: 'Don Lalo', role: 'Comerciante de la Bahía',
@@ -72,9 +73,9 @@ export const CHARACTERS = {
 // Lugares de la historia: un punto ancla; el juego busca la vereda más cercana (jobspots.json).
 //  near: cerca de otro lugar (entre min y max metros); post: el puesto policial más cercano a la Bahía, a más de min metros.
 export const PLACES = {
-  aracely: { home: true, min: 22, max: 70, who: 'aracely', label: 'Víveres Aracely' },
+  aracely: { home: true, min: 22, max: 70, who: 'aracely', label: 'Víveres Chelita' },
   charo: { at: [-1846, -5394], who: 'charo', label: 'Casa de Doña Charo' },
-  kleber: { at: [-1891, -3731], who: 'kleber', label: 'Kléber' },
+  kleber: { at: [-1891, -3731], who: 'kleber', label: 'Goyo' },
   lalo: { at: [130, 760], who: 'lalo', label: 'Puesto de Don Lalo' },
   karina: { near: 'lalo', min: 22, max: 60, who: 'karina', label: 'Karina' },
   upc: { post: true, from: [130, 760], min: 650, who: 'vera', label: 'UPC' },
@@ -174,15 +175,15 @@ export const MISSIONS = [
     chat: {
       from: 'aracely',
       msgs: ['Vecino, buenas tardes. ¿Está por aquí por Sauces 9?', 'Necesito un favorcito antes del toque de queda 🙏 Le tengo una caja para mi hermana en la Alborada. ¿Me la lleva en su carro?'],
-      yes: 'Claro, Señora Aracely. Ya voy para allá.',
+      yes: 'Claro, Señora Chelita. Ya voy para allá.',
       no: 'Ahorita no puedo, le aviso apenas me desocupe.',
       ok: ['¡Dios le pague, vecino! Lo espero frente a la tienda.'],
       wait: 'Ya, vecino, no se preocupe. Pero no se demore mucho, que la caja no se va sola 😅',
-      later: 'Ya me desocupé, Señora Aracely. Voy para allá.',
+      later: 'Ya me desocupé, Señora Chelita. Voy para allá.',
     },
     intro: [
       ['aracely', '¡Vecino! Qué bueno verlo. ¿Ya escuchó? Con el estado de excepción el toque de queda empieza a las once, y aquí todos andamos a la carrera.'],
-      ['tu', 'Así mismo, Señora Aracely. ¿En qué le ayudo?'],
+      ['tu', 'Así mismo, Señora Chelita. ¿En qué le ayudo?'],
       ['aracely', 'Mi hermana Charo vive en la Alborada, en la tercera etapa. Le armé una caja con víveres y sus pastillas de la presión. ¿Me la lleva en su carro?'],
       ['tu', 'Claro, de una. Me paga con un bolón el domingo.'],
       ['aracely', 'Con bolón y café pasado. Y ojo: si ve una camioneta gris rondando, no se pare. Dicen que anda cobrando la vacuna a los negocios.'],
@@ -193,11 +194,11 @@ export const MISSIONS = [
       { type: 'goto', to: 'charo', text: 'Lleva la caja a Doña Charo, en la Alborada' },
     ],
     outro: [
-      ['charo', '¡Ay, mijo, Dios le pague! Aracely siempre tan pendiente.'],
+      ['charo', '¡Ay, mijo, Dios le pague! Chelita siempre tan pendiente.'],
       ['charo', 'Aquí en la etapa también pasó la camioneta gris. Al de la farmacia de la esquina le dejaron un papelito: que pague cada viernes o le cierran el negocio.'],
       ['tu', '¿Y nadie ha puesto la denuncia?'],
       ['charo', 'Todo el mundo tiene miedo, mijo. Uno no sabe quién está mirando.'],
-      ['narra', '📱 Te vibra el teléfono: un mensaje de Kléber, el sobrino de la Señora Aracely.'],
+      ['narra', '📱 Te vibra el teléfono: un mensaje de Goyo, el sobrino de la Señora Chelita.'],
     ],
   },
   {
@@ -205,11 +206,11 @@ export const MISSIONS = [
     chat: {
       from: 'kleber',
       msgs: ['¡Pana! Se me apagó la moto en Kennedy Norte 😩', 'Tengo que llevarle un pedido a Don Lalo en la Bahía. ¿Me das un aventón? Te explico en el camino'],
-      yes: 'De una, Kléber. Mándame la ubicación.',
+      yes: 'De una, Goyo. Mándame la ubicación.',
       no: 'Ahorita no, pana. Más rato te escribo.',
       ok: ['¡Bacán! Aquí te espero, frente al edificio 👇'],
       wait: 'Ya, pana. Aquí sigo empujando la moto 🛵',
-      later: 'Ya estoy libre, Kléber. Voy por ti.',
+      later: 'Ya estoy libre, Goyo. Voy por ti.',
     },
     intro: [
       ['kleber', '¡Llegaste, bacán! La moto no prende ni a empujones. Se la dejé encargada al guardia del edificio.'],
@@ -218,10 +219,10 @@ export const MISSIONS = [
       ['kleber', 'Hace rato me siguió una camioneta gris desde la Garzota. Me pitaban y me hacían señas. Mejor vámonos ya.'],
     ],
     steps: [
-      { type: 'deliver', to: 'lalo', text: 'Lleva a Kléber al puesto de Don Lalo, en la Bahía' },
+      { type: 'deliver', to: 'lalo', text: 'Lleva a Goyo al puesto de Don Lalo, en la Bahía' },
     ],
     outro: [
-      ['lalo', '¡Kléber, muchacho! Pensé que ya no llegabas.'],
+      ['lalo', '¡Goyo, muchacho! Pensé que ya no llegabas.'],
       ['kleber', 'Gracias a mi pana, Don Lalo. Si no, todavía estaba empujando la moto.'],
       ['lalo', 'Ustedes no saben lo que ha sido esta semana. La camioneta gris viene cada viernes. Que veinte dólares por puesto, que es «por seguridad».'],
       ['karina', 'Por eso estoy aquí. Soy Karina, de La Voz del Estero. Estamos haciendo un reportaje sobre la vacuna en la Bahía.'],
@@ -291,7 +292,7 @@ export const MISSIONS = [
       ['lalo', 'Me pidieron veinte dólares cada viernes. A mí y a los vecinos del puesto.'],
       ['vera', 'Con su denuncia y las fotos de la señorita, la Fiscalía puede abrir el caso. Hicieron lo correcto.'],
       ['karina', 'Esta noche sale el reportaje en La Voz del Estero, sin los nombres de los comerciantes, para cuidarlos.'],
-      ['karina', 'Por cierto, la Señora Aracely dice que le guardó comida. Y ya mismo empieza el toque de queda.'],
+      ['karina', 'Por cierto, la Señora Chelita dice que le guardó comida. Y ya mismo empieza el toque de queda.'],
     ],
   },
   {
@@ -301,17 +302,17 @@ export const MISSIONS = [
       msgs: ['Vecino, ya mismo empieza el toque de queda ⏰', 'Véngase rapidito a la tienda, que le guardé comida. ¡Antes de que baje la reja!'],
     },
     intro: [
-      ['narra', 'Faltan pocos minutos para el toque de queda. Vuelve a Sauces 9, a la tienda de la Señora Aracely.'],
+      ['narra', 'Faltan pocos minutos para el toque de queda. Vuelve a Sauces 9, a la tienda de la Señora Chelita.'],
     ],
     steps: [
-      { type: 'goto', to: 'aracely', limit: 540, soft: true, text: 'Vuelve a la tienda de la Señora Aracely antes del toque de queda' },
+      { type: 'goto', to: 'aracely', limit: 540, soft: true, text: 'Vuelve a la tienda de la Señora Chelita antes del toque de queda' },
     ],
     outroOnTime: [['aracely', '¡Llegó justito, vecino! Ya iba a bajar la reja.']],
     outroLate: [['aracely', '¡Vecino, ya pasó la hora! Menos mal que la patrulla de la UPC lo conoce. Entre rapidito.']],
     outro: [
       ['kleber', '¡Pana! Ya salió el reportaje en la radio. Dicen que la Policía detuvo a los de la camioneta gris.'],
       ['aracely', 'Y en la Bahía los comerciantes se están organizando con la UPC. Eso es lo que hacía falta: que nadie se quede callado.'],
-      ['tu', 'Yo solo manejé, Señora Aracely.'],
+      ['tu', 'Yo solo manejé, Señora Chelita.'],
       ['aracely', 'Manejó cuando otros se escondían. Siéntese, que el bolón está caliente.'],
       ['narra', 'Fin del primer capítulo, «La vacuna». Tu avance queda guardado en este dispositivo.'],
     ],

@@ -60,7 +60,7 @@ await foto('04-peatones-lista');
 for (const id of [...CON, 'officer', 'hail']) {
   await centra(`#admin [data-id="${id}"]`);
   await toca(`#admin [data-id="${id}"] .txt`);
-  const con3d = !/^pj:|^officer|^hail/.test(id);
+  const con3d = id === 'pj:aracely' || id === 'pj:kleber' || !/^pj:|^officer|^hail/.test(id);
   const ok = await espera(([i, d]) => { const A = window.__gye.admin; if (A.cur.id !== i) return false; let n = 0; A.holder.traverse((o) => { if (o.isSkinnedMesh || (!d && o.isMesh)) n++; }); return n > 0; }, [id, con3d]);
   await page.evaluate(() => { const a = window.__gye.admin; a.controls.autoRotate = false; });
   await page.waitForTimeout(700);
@@ -77,7 +77,8 @@ if (!phone) {
 
 // ---------- el buscador ----------
 let b = await busca('araceli'); check('buscar algo que no está', b.length === 0);
-b = await busca('aracely'); check('buscar «aracely»', b.length === 1 && b[0].ids[0] === 'pj:aracely', JSON.stringify(b.map((s) => s.nombres)));
+b = await busca('aracely'); check('buscar «aracely» ya no encuentra a nadie', b.length === 0);
+b = await busca('chelita'); check('buscar «chelita»', b.length === 1 && b[0].ids[0] === 'pj:aracely', JSON.stringify(b.map((s) => s.nombres)));
 b = await busca('policia'); check('buscar «policia» (sin tilde)', b.some((s) => s.sec === 'calle' && s.ids.includes('officer')) && b.some((s) => s.ids.includes('pj:vera')), JSON.stringify(b.map((s) => s.nombres)));
 b = await busca('señora'); check('buscar «señora» sale en las dos, cada una con su título', b.length === 2, JSON.stringify(b.map((s) => s.nombres)));
 await foto('05-buscar');
