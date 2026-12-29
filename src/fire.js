@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { Vehicle, CAR_TYPES, matActor } from './actors.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 
 // medidas del sitio (las mismas de pipeline/build-fire.mjs)
 const FW = 18, BD = 12.5, AP = 9;
@@ -35,7 +36,7 @@ const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: t
 
 // ---------- camión cisterna (modelo propio: cabina roja, tanque rojo con franjas reflectivas, escalera arriba) ----------
 const TL = 8.6, TW = 2.5;
-let tankerGeo = null, tankerLights = null, tankerShadow = null, tankerBeam = null;
+let tankerGeo = null, tankerLights = null, tankerShadow = null;
 function buildTanker() {
   const b = new Builder();
   const red = '#c8161d', dark = '#8e0f14', white = '#f2f2ee', yellow = '#f3c623', glass = '#1f2c38', black = '#151515', steel = '#b8bdc2', chrome = '#d9dde0';
@@ -93,15 +94,6 @@ function buildTanker() {
   b.addGeometry(PRIM.box, M(fx - 1.35, 1.12, 0, 1.3, 0.08, W + 0.02), black);
   return b.build();
 }
-function beamGeo(L) {
-  const x0 = L / 2 + 0.2, x1 = x0 + 24, hw = 7, y = 0.22;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3]);
-  g.computeVertexNormals();
-  return g;
-}
 function makeTankerMesh() {
   if (!tankerGeo) {
     tankerGeo = buildTanker();
@@ -112,7 +104,6 @@ function makeTankerMesh() {
     }
     tankerLights = { f: fb.build(), b: tb.build() };
     tankerShadow = new THREE.PlaneGeometry(TL * 1.04, TW * 1.12);
-    tankerBeam = beamGeo(TL);
   }
   const g = new THREE.Group();
   const body = new THREE.Mesh(tankerGeo, matActor);
@@ -122,10 +113,7 @@ function makeTankerMesh() {
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.16;
   g.add(sh);
   body.add(new THREE.Mesh(tankerLights.f, headMat), new THREE.Mesh(tankerLights.b, tailMat));
-  const beam = new THREE.Mesh(tankerBeam, beamMat);
-  beam.visible = false; beam.renderOrder = 2;
-  body.add(beam);
-  g.userData.body = body; g.userData.beam = beam;
+  g.userData.body = body; ponHaz(g, TL);
   return g;
 }
 CAR_TYPES.cisterna = {

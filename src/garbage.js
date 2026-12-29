@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES, matActor } from './actors.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 
 const L = 9.4, W = 2.6, H = 3.6, X = L / 2;
 const WHITE = '#f2f3ef', GREEN = '#1f8a4c', CELESTE = '#46aee3', DARK = '#26292c', GLASS = '#1d2a35', STEEL = '#8d9398';
@@ -89,14 +90,6 @@ function beaconGeo() {
   for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(X - 2.25 + 1.4, 2.99, s * 0.75, 0.24, 0.18, 0.32), '#ffb21c');
   return b.build();
 }
-function beamGeo() {
-  const g = new THREE.BufferGeometry();
-  const x0 = X + 0.2, x1 = x0 + 24, hw = 7, y = 0.22;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3]);
-  return g;
-}
 
 // rotulado a los costados: el nombre en letras verdes sencillas (no es su logo) y el servicio
 function signTexture() {
@@ -123,7 +116,7 @@ function parts() {
   if (shared) return shared;
   const signMat = new THREE.MeshLambertMaterial({ map: signTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   shared = {
-    body: truckGeo(), head: lightsGeo(true), tail: lightsGeo(false), beacon: beaconGeo(), beam: beamGeo(),
+    body: truckGeo(), head: lightsGeo(true), tail: lightsGeo(false), beacon: beaconGeo(),
     sign: new THREE.PlaneGeometry(3.6, 1.12), signMat,
     beaconMat: new THREE.MeshBasicMaterial({ color: '#ffb21c' }),
     shadow: new THREE.PlaneGeometry(L * 1.03, W * 1.1).rotateX(-Math.PI / 2),
@@ -149,15 +142,11 @@ export function makeGarbageMesh() {
   const beacon = new THREE.Mesh(p.beacon, p.beaconMat);
   beacon.visible = false;
   body.add(beacon);
-  const beam = new THREE.Mesh(p.beam, beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  body.add(beam);
   const sh = new THREE.Mesh(p.shadow, p.shadowMat);
   sh.position.y = 0.06; // el camión ya va sobre la calzada dibujada (recolector.js)
   g.add(body, sh);
   g.userData.body = body;
-  g.userData.beam = beam;
+  ponHaz(g, X * 2);
   g.userData.beacon = beacon;
   return g;
 }
