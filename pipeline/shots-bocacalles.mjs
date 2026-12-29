@@ -57,7 +57,9 @@ const prep = await page.evaluate(({ C, tel }) => {
   if (P.vehicle) { const v = P.vehicle; v.driver = null; P.vehicle = null; }
   P.pos.x = lugar[0]; P.pos.z = lugar[1]; P.heading = Math.atan2(X - lugar[0], Z - lugar[1]);
   if (g.ownCar) { g.ownCar.pos.x = X + 90; g.ownCar.pos.z = Z + 90; for (let k = 0; k < 400 && borde(g.ownCar.pos.x, g.ownCar.pos.z) < 4; k++) { g.ownCar.pos.x = X + 60 + Math.cos(k) * k * 0.3; g.ownCar.pos.z = Z + 60 + Math.sin(k) * k * 0.3; } g.ownCar.sync(); }
-  const A = (window.__A = { t: 0, k: 0, ms: [], quietos: 0, total: 0, fila: 0, pasaron: 0, tipos: {}, fuertes: 0, caidos: new Set(), linea: [], quienes: [] });
+  const A = (window.__A = { t: 0, k: 0, ms: [], quietos: 0, estac: 0, total: 0, fila: 0, pasaron: 0, tipos: {}, fuertes: 0, caidos: new Set(), linea: [], quienes: [] });
+  // el que espera detrás de un carro estacionado (o detrás de quien lo espera) no es cosa de la bocacalle: se cuenta aparte
+  const porEstacionado = (v) => { let o = v.ai.blk; for (let k = 0; k < 10 && o; k++) { if (o.t && o.t.L && !o.ai) return true; o = o.ai && o.ai.blk; } return false; };
   const donde = (o) => `${(o.pos.x - X).toFixed(1)},${(o.pos.z - Z).toFixed(1)}`;
   const ficha = (v) => { const b = v.ai.blk, i = b && b.ai ? T.vehicles.indexOf(b) : -1; return `#${T.vehicles.indexOf(v)} ${v.type} ${donde(v)} h${Math.round(v.heading * 57.3)} ${v.ai.edge.t}${v.ai.esq ? ' rodea' : ''} ${v.ai.stuck.toFixed(0)}s por ${b ? (b === P ? 'quien juega' : i >= 0 ? '#' + i : b.type || (T.peds.includes(b) ? 'peatón' : 'otro')) + (b.pos ? ' ' + donde(b) : '') : 'nadie'}`; };
   const tocado = new WeakSet(), u0 = T.update.bind(T);
@@ -71,9 +73,9 @@ const prep = await page.evaluate(({ C, tel }) => {
       const d = Math.hypot(v.pos.x - X, v.pos.z - Z);
       if (d < 8 && !v._ya) v._ya = 1; else if (d > 20 && v._ya === 1) { v._ya = 2; A.pasaron++; A.tipos[v.type] = (A.tipos[v.type] || 0) + 1; }
       if (d > 120) continue;
-      A.total++; if (v.ai.stuck > 5) { q++; A.quietos++; }
+      A.total++; if (v.ai.stuck > 5) { if (porEstacionado(v)) A.estac++; else { q++; A.quietos++; } }
     }
-    A.fila = Math.max(A.fila, q); if (A.k % 200 === 1) { A.linea.push(q); if (q) A.quienes.push(`${A.t.toFixed(0)} s: ` + T.vehicles.filter((v) => v.driver === 'ai' && v.ai && v.ai.stuck > 5 && Math.hypot(v.pos.x - X, v.pos.z - Z) < 120).map(ficha).join(' | ')); }
+    A.fila = Math.max(A.fila, q); if (A.k % 200 === 1) { A.linea.push(q); if (T.vehicles.some((v) => v.driver === 'ai' && v.ai && v.ai.stuck > 5 && Math.hypot(v.pos.x - X, v.pos.z - Z) < 120)) A.quienes.push(`${A.t.toFixed(0)} s: ` + T.vehicles.filter((v) => v.driver === 'ai' && v.ai && v.ai.stuck > 5 && Math.hypot(v.pos.x - X, v.pos.z - Z) < 120).map(ficha).join(' | ')); }
   };
   if (!tel) T.maxCars = 30; // (sin tarjeta gráfica el juego pone los de un equipo lento)
   // la cámara del video: alta, desde el lado de la vereda
@@ -87,15 +89,15 @@ di(`${nombre}: ${JSON.stringify(prep)}`);
 if (prep.error) process.exit(1);
 
 // dos minutos de juego; se fotografía uno de cada seis cuadros (el video queda cuatro veces más rápido)
-const SEG = +(process.env.SEG || 130), DT = 50, DESDE = 25;
+const SEG = +(process.env.SEG || 160), DT = 50, DESDE = 25;
 let nf = 0;
 for (let k = 0; k < (SEG * 1000) / DT; k += 6) {
   const s = (k * DT) / 1000;
   const url = await page.evaluate(({ DT, foto }) => { for (let i = 0; i < 6; i++) window.__paso(DT); return foto ? window.__A.foto() : null; }, { DT, foto: s > DESDE });
   if (url) fs.writeFileSync(`${FILM}/${String(nf++).padStart(4, '0')}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
 }
-const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).sort((a, b) => a - b); return { t: A.t, q: (100 * A.quietos) / A.total, fila: A.fila, pasaron: A.pasaron, tipos: A.tipos, fuertes: A.fuertes, caidos: A.caidos.size, linea: A.linea, quienes: A.quienes, medio: m.reduce((x, y) => x + y, 0) / m.length, p99: m[Math.floor(m.length * 0.99)], mal: window.__gye.traffic.vehicles.filter((v) => !Number.isFinite(v.pos.x + v.pos.z + v.heading)).length }; });
-di(`${nombre}: en ${r.t.toFixed(0)} s, detenidos ${r.q.toFixed(1)}% del tiempo, fila de hasta ${r.fila} (cada 10 s: ${r.linea.join(' ')}), pasaron ${r.pasaron}, golpes fuertes ${r.fuertes}, gente en el piso ${r.caidos}; tráfico ${r.medio.toFixed(3)} ms por cuadro (99%: ${r.p99.toFixed(2)}); ${JSON.stringify(r.tipos)}`);
+const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).sort((a, b) => a - b); return { t: A.t, q: (100 * A.quietos) / A.total, est: (100 * A.estac) / A.total, fila: A.fila, pasaron: A.pasaron, tipos: A.tipos, fuertes: A.fuertes, caidos: A.caidos.size, linea: A.linea, quienes: A.quienes, medio: m.reduce((x, y) => x + y, 0) / m.length, p99: m[Math.floor(m.length * 0.99)], mal: window.__gye.traffic.vehicles.filter((v) => !Number.isFinite(v.pos.x + v.pos.z + v.heading)).length }; });
+di(`${nombre}: en ${r.t.toFixed(0)} s, detenidos ${r.q.toFixed(1)}% del tiempo (y ${r.est.toFixed(1)}% detrás de un carro estacionado), fila de hasta ${r.fila} (cada 10 s: ${r.linea.join(' ')}), pasaron ${r.pasaron}, golpes fuertes ${r.fuertes}, gente en el piso ${r.caidos}; tráfico ${r.medio.toFixed(3)} ms por cuadro (99%: ${r.p99.toFixed(2)}); ${JSON.stringify(r.tipos)}`);
 for (const q of r.quienes) di('  ' + q);
 if (MODO === 'ahora') {
   check('pasan carros', r.pasaron >= 5, r.pasaron);

@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        caso: [km17 1 pc, km17 2 pc, km17 3 pc, km17 4 pc, km17 1 tel, km17 2 tel, barrio 1 pc, barrio 2 pc]
+        caso: [km17 1 pc, km17 2 pc, km17 3 pc, km17 4 pc, km17 5 pc, km17 6 pc, km17 1 tel, km17 2 tel, km17 3 tel, km17 4 tel, barrio 1 pc, barrio 2 pc]
         modo: [antes, ahora]
     steps:
       - uses: actions/checkout@v4
@@ -95,7 +95,8 @@ jobs:
         run: |
           sudo apt-get install -y -q ffmpeg >/dev/null || true
           cd capturas
-          for d in film-*; do n=$(ls "$d" | wc -l); [ "$n" -gt 20 ] || continue; ffmpeg -y -loglevel error -framerate 13.33 -i "$d/%04d.jpg" -c:v libx264 -pix_fmt yuv420p -crf 21 "${d#film-}.mp4"; mkdir -p t; cp "$d/0060.jpg" "t/$d-0060.jpg"; rm -r "$d"; done
+          for d in film-*; do n=$(ls "$d" | wc -l); [ "$n" -gt 20 ] || continue; ffmpeg -y -loglevel error -framerate 13.33 -i "$d/%04d.jpg" -c:v libx264 -pix_fmt yuv420p -crf 27 "${d#film-}.mp4"; mkdir -p t; cp "$d/0060.jpg" "t/$d-0060.jpg"; rm -r "$d"; done
+          git config --global http.postBuffer 524288000
           git init -q -b capturas-bocacalles
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
