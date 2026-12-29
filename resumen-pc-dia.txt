@@ -1,0 +1,6 @@
+ok   pc-dia: con su modelo y su chofer {"ok":true,"sector":"Febres Cordero","mesh":1024}
+ok   pc-dia: peso en pantalla de una {"antes":{"triangles":439710,"llamadas":95,"texturas":19},"con":{"fps":1,"triangles":530250,"calls":113},"sin":{"fps":1,"triangles":489746,"calls":96},"con2":{"fps":1,"triangles":464644,"calls":106},"tris":22267,"texturas":43}
+ok   pc-dia: el tráfico la saca solo {"mototaxi":5,"otros":368,"max":5}
+ok   pc-dia: andando sola, las tres llantas pisan la calle [0,0.002,102]
+ok   pc-dia: anda sola por el barrio con su chofer {"llantas":[0,0.002,102],"otras":0,"nivel":0,"sigue":true,"d":12.2,"vel":7.5,"calle":["residential","Antonio José de Sucre"]}
+ok   pc-dia: sin errores en la consola 
