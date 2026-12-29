@@ -11,7 +11,7 @@ import { TRIPO } from '../src/tripo.js';
 const out = process.argv[2] || 'capturas', parte = process.env.PARTE || 'pc', antes = parte.startsWith('antes'), phone = parte.endsWith('tel');
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
-const FICHAS = Object.entries(TRIPO).filter(([id]) => fs.existsSync(`public/carros3d/${id}.json`)).flatMap(([, f]) => f);
+const FICHAS = [...new Set(Object.entries(TRIPO).filter(([id]) => fs.existsSync(`public/carros3d/${id}.json`)).flatMap(([, f]) => f))]; // (el tráiler viene en dos archivos)
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let bad = 0;
 const check = (n, ok, x = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${n} ${x}`); };
