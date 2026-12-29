@@ -40,7 +40,7 @@ export class VistaCarro {
   // desde: hacia dónde miraba la cámara, para que gire hasta quedar detrás en vez de saltar
   empieza(v, desde) {
     this.v = v; this.yaw = Number.isFinite(desde) ? desde : v.heading; this.gx = 0; this.pitch = 0; this.hold = 0; this.rev = 0; this.reversa = false; this.sg = 0;
-    this.y = v.y; this.D = null; this.cd = null; this.pend = 0; this.bajo = 0; this.tope = 0; this.parado = 0;
+    this.y = v.y; this.D = null; this.cd = null; this.pend = 0; this.bajo = 0; this.tope = 0; this.parado = 0; this.falta = 0;
     this.ux = v.pos.x; this.uz = v.pos.z;
   }
 
@@ -122,7 +122,9 @@ export class VistaCarro {
     if (!this.reversa && sp > 4 && vl > 0) to += clamp(angD(v.heading, Math.atan2(v.vel.z, v.vel.x)) * 0.5, -0.6, 0.6); // derrapando mira hacia donde va
     if (!(v.fis && v.fis.up < 0.3)) { // volcado, la cámara se queda quieta
       let d = angD(this.yaw, to);
-      const vg = t.L > 10 ? 3.8 : 5.5; // con un bus articulado o un tráiler la vuelta es más larga: más despacio
+      // con un bus articulado o un tráiler la vuelta es más larga: más despacio. Y si por el camino hay una pared,
+      // primero se acerca y después gira, para no pasar de lejos a cerca de un salto
+      const vg = (t.L > 10 ? 3.8 : 5.5) * clamp(1.15 - this.falta / 6, 0.12, 1);
       // media vuelta: que no cambie de lado a medio camino
       if (Math.abs(d) > 2.2) { if (this.sg && Math.sign(d) !== this.sg) d += this.sg * Math.PI * 2; this.sg = Math.sign(d); } else this.sg = 0;
       this.yaw += clamp(d * Math.min(1, dt * 4.5), -vg * dt, vg * dt);
@@ -155,8 +157,9 @@ export class VistaCarro {
     // girando, mira también adonde va a quedar enseguida: así se acerca de a poco y no de un salto al llegar a la pared
     const gira = angD(this.yaw, to);
     let va = libre;
-    if (Math.abs(gira) > 0.12) for (const q of [0.5, 1]) va = Math.max(min, Math.min(va, this.cabe(v, yaw + clamp(gira, -q, q), k0, D, cp, alza, h0, libre0)));
+    if (Math.abs(gira) > 0.12) for (const q of [0.25, 0.5, 0.75, 1]) va = Math.max(min, Math.min(va, this.cabe(v, yaw + clamp(gira, -q, q), k0, D, cp, alza, h0, libre0)));
     if (this.cd === null) this.cd = libre;
+    this.falta = this.cd - va;
     this.cd += (va - this.cd) * Math.min(1, dt * (va < this.cd ? 9 : 2.5));
     if (libre < this.cd) this.cd = libre;
     const cd = Math.min(this.cd, D);
