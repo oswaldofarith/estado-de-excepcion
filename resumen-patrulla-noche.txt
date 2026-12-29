@@ -1,0 +1,4 @@
+ok   patrulla noche: sale de ronda {"type":"pol_z9","modo":"cruise","kind":"pol"}
+ok   patrulla noche: anda por la calle, le giran las llantas y no flota {"lv":0,"tot":30.5,"max":11,"hunde":0.051,"giro":[0.02,0.02,0.015,0.015]}
+ok   patrulla noche: persiguiendo destella roja y azul [35,1]
+ok   patrulla noche: sin errores en la consola 
