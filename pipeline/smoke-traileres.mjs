@@ -61,7 +61,9 @@ const SPOTS = [
   ['Perimetral, Bastión', -7168, -10093, 1], ['Perimetral, por la vía a la Costa', -8064, 1389, 1], ['Perimetral, sur', -4600, 5198, 1], ['la intersección con la 25 de Julio', -1403, 5506, 2],
   ['25 de Julio', -1165, 7208, 2], ['Puerto Marítimo', -2530, 9242, 2], ['La Aurora', -1580, -15459, 3], ['Vía a Salitre', 1602, -17300, 4], ['Salitre, punta del mapa', 1834, -19100, 4],
   ['Vía Samborondón', 4075, -16820, 5], ['Samborondón, punta del mapa', 6600, -17260, 5],
-  ['Vía a Daule', -7000, -14800, 0], ['Francisco de Orellana', -4200, -11200, 0], ['Portete', -3300, 1700, 0], ['Ciudad Celeste', 3500, -13000, 0], ['Avenida Samborondón', 1900, -9000, 0], ['centro', 200, -300, 0], ['Durán', 6500, -3000, 0],
+  // por donde antes sí pasaban
+  ['Vía a Daule', -7230, -17100, 0], ['Francisco de Orellana', -2850, -9400, 0], ['Portete', -3500, 1140, 0], ['Túnel San Eduardo', -4850, -2500, 0], ['José de Antepara', -1700, 2600, 0],
+  ['León Febres Cordero en Ciudad Celeste', 6300, -13095, 0], ['Puente Vicente Rocafuerte', -4680, -14250, 0], ['Plaza Dañín', 200, -2328, 0], ['Durán', 5670, -1990, 0],
 ];
 for (const [name, px, pz, via] of SPOTS) {
   graph.nodes.clear(); graph.cells.clear();

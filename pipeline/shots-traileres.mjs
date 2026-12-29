@@ -23,7 +23,7 @@ for (let i = 0; i < T.edges.length; i += 3) { const [a, b, v] = T.edges.slice(i,
 const spots = [
   ['perimetral', -8064, 1389, 1, 10], ['25-de-julio', -1165, 7208, 2, 11], ['la-aurora', -1580, -15459, 3, 15],
   ['via-a-salitre', 1700, -17900, 4, 9], ['via-samborondon', 4075, -16820, 5, 16],
-  ['sin-orellana', -4200, -11200, 0, 11], ['sin-via-a-daule', -7000, -14800, 0, 11],
+  ['sin-orellana', -2850, -9400, 0, 11], ['sin-via-a-daule', -7230, -17100, 0, 11],
 ];
 let k = 0, fails = 0;
 for (const size of ['pc', 'tel']) for (const [name, x, z, via, hora] of spots) {
