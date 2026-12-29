@@ -2,7 +2,7 @@
 // shader del piso y el juego ven el charco en el mismo punto, que tu carro y los del tráfico tiran agua a los lados, y se
 // guardan varios momentos de la salpicada, de día y de noche, en computadora o en celular.
 // El juego se detiene y avanza cuadro por cuadro (1/60 s), para que las capturas muestren cada momento.
-// Uso: BASE=http://localhost:4173/ PANTALLA=pc|tel MOMENTO=dia|noche node pipeline/shots-salpica.mjs capturas
+// Uso: BASE=http://localhost:4173/ PANTALLA=pc|tel MOMENTO=dia|noche COSA=mio|trafico|calle node pipeline/shots-salpica.mjs capturas
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { CHARCO_HASH_GLSL, charcoEn } from '../src/charcos.js';
@@ -10,11 +10,12 @@ import { CHARCO_HASH_GLSL, charcoEn } from '../src/charcos.js';
 const out = process.argv[2] || 'capturas';
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
-const size = process.env.PANTALLA || 'pc', noche = process.env.MOMENTO === 'noche', mom = noche ? 'noche' : 'dia', tel = size === 'tel';
+const size = process.env.PANTALLA || 'pc', noche = process.env.MOMENTO === 'noche', cosa = process.env.COSA || 'todo', mom = noche ? 'noche' : 'dia', tel = size === 'tel';
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fails = 0;
 const check = (n, ok, x = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${size} ${mom}] ${n} ${x}`); };
 const VIEWS = { pc: { viewport: { width: 1440, height: 900 } }, tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+const toca = (c) => cosa === 'todo' || cosa === c;
 const ctx = await browser.newContext(VIEWS[size]);
 const page = await ctx.newPage();
 const errors = [];
@@ -41,7 +42,7 @@ await waitFor(() => window.__gye.world.pending === 0, null, 120000);
 await page.waitForTimeout(6000);
 
 // ---------- el charco del shader y el del juego ----------
-{
+if (toca('calle')) {
   const N = 64, pts = [];
   let k = 4711; const r = () => ((k = (k * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < N * N; i++) pts.push((r() - 0.5) * 3e4, (r() - 0.5) * 3e4);
@@ -93,7 +94,7 @@ const cerca = async (name, cual, cam, mira, fov = 42) => {
 };
 
 // ---------- con su carro ----------
-{
+if (toca('mio')) {
   await page.evaluate(() => { const g = window.__gye, c = g.ownCar, p = g.player; window.__limpia(); if (c) { p.pos.x = c.pos.x - Math.sin(c.heading) * -1.8; p.pos.z = c.pos.z + Math.cos(c.heading) * -1.8; } });
   await pasa(3);
   await page.evaluate(() => { const p = window.__gye.player; if (!p.vehicle) p.toggleCar(); });
@@ -143,12 +144,13 @@ const cerca = async (name, cual, cam, mira, fov = 42) => {
 
 // ---------- los del tráfico ----------
 const tipos = await page.evaluate(() => { const K = Object.keys(window.__gye.CAR_TYPES); return { carro: 'm_kia_soluto', bus: K.includes('bus_urbano') ? 'bus_urbano' : 'metro', mototaxi: 'mototaxi', moto: K.find((k) => k.startsWith('moto_')) }; });
-for (const [nom, type] of Object.entries(tipos)) {
+for (const [nom, type] of toca('trafico') ? Object.entries(tipos) : []) {
   // el jugador mira desde la vereda; el vehículo lo maneja el tráfico, por la misma recta
   const r = await page.evaluate(async ([type, x, z, h, px, pz]) => {
     const g = window.__gye, p = g.player, own = g.ownCar, V = own.constructor;
     window.__limpia();
-    if (p.vehicle) { const v = p.vehicle; v.vel.x = v.vel.z = 0; v.pos.x = px; v.pos.z = pz; v.sync(); p.pos.x = px; p.pos.z = pz; }
+    if (p.vehicle) { const v = p.vehicle; v.vel.x = v.vel.z = 0; v.pos.x = px; v.pos.z = pz; v.sync(); }
+    p.pos.x = px; p.pos.z = pz;
     let v = null;
     for (let k = 0; k < 60 && !v; k++) { try { v = new V(g.world, type, x, z, h); } catch (e) { window.__err = String(e); await new Promise((q) => window.__real(q)); await new Promise((q) => setTimeout(q, 500)); } }
     if (!v) return window.__err;
@@ -171,7 +173,7 @@ for (const [nom, type] of Object.entries(tipos)) {
 }
 
 // ---------- la calle de siempre, sin preparar nada: el tráfico salpica solo, y cuánto cuesta ----------
-{
+if (toca('calle')) {
   await page.evaluate(() => { window.__limpia(); window.__gye.salpica.cuenta.total = 0; const S = window.__gye.salpica, u = S.update.bind(S); window.__ms = []; S.update = (...a) => { const t = performance.now(); u(...a); window.__ms.push(performance.now() - t); }; });
   for (let k = 0; k < 30; k++) await pasa(30);
   const r = await page.evaluate(() => { const g = window.__gye, m = window.__ms.sort((a, b) => a - b); return { total: g.salpica.cuenta.total, carros: g.traffic.vehicles.length, media: m.reduce((a, b) => a + b, 0) / m.length, p95: m[Math.floor(m.length * 0.95)], cuadros: m.length }; });

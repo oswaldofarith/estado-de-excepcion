@@ -241,7 +241,7 @@ export class Salpica {
       const c = lado && s ? 0.32 : 1;
       if (c < 1 && n % 3) continue;
       const fz2 = q * c * (atras ? 0.72 : 1), nx = -fz * L, nz = fx * L;
-      const lat = (0.7 + 6.2 * fz2) * talla, sube = (0.45 + 3.5 * fz2) * talla;
+      const lat = (0.7 + 5.4 * fz2) * talla, sube = (0.45 + 3.5 * fz2) * talla;
       // la rueda también arrastra algo del agua hacia adelante
       const ax = vx * 0.2, az = vz * 0.2;
       const lam = lejos ? 1 : q > 0.35 ? 2 : 1;
@@ -253,7 +253,7 @@ export class Salpica {
       }
       const got = lejos ? (n % 2) : q > 0.5 ? 3 : q > 0.12 ? 2 : 1;
       for (let j = 0; j < got; j++) {
-        const a = 0.5 + R() * 1.05, b = 0.6 + R() * 0.95, w = (R() - 0.5) * 1.6 * q, vy = sube * b;
+        const a = 0.5 + R() * 0.8, b = 0.6 + R() * 0.75, w = (R() - 0.5) * 1.6 * q, vy = sube * b;
         this.pon(GOTA + luz, x + nx * 0.1, y + 0.05, z + nz * 0.1, nx * lat * a + ax + fx * w, vy, nz * lat * a + az + fz * w,
           clamp(0.08 + (2 * vy) / 9.8, 0.16, 1.4), 0.035 + R() * 0.05 * (0.6 + fz2), agua * clamp(0.5 + fz2, 0, 1));
       }
