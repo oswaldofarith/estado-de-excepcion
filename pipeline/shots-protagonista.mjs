@@ -40,7 +40,7 @@ if (que === 'parados') {
     for (const [id, name] of ids) {
       const listo = await p.evaluate(async (id) => {
         const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.view.walk = false; A.show(it); cancelAnimationFrame(A.raf);
-        for (let k = 0; k < 120; k++) { window.__gira(1); let hay = !!it.kind || !!it.hero || ((it.officer || it.hail) && k > 3); if (it.mil || it.umo) { A.scene.traverse((o) => { if (o.isInstancedMesh && o.visible && o.count > 0 && !/foto/.test(o.name)) hay = true; }); } else if (A.p3d) hay = A.p3d.gente.length > 0; else A.holder.traverse((o) => { if (o.isSkinnedMesh) hay = true; }); if (hay && k > 2) return true; await new Promise((r) => setTimeout(r, 250)); }
+        for (let k = 0; k < 120; k++) { window.__gira(1); let hay = !!it.kind || !!it.hero || ((it.officer || it.hail) && k > 3); if (it.mil || it.umo) { A.scene.traverse((o) => { if (o.isMesh && o.visible && o.geometry.isInstancedBufferGeometry && o.geometry.instanceCount > 0) hay = true; }); } else if (A.p3d) hay = A.p3d.gente.length > 0; else A.holder.traverse((o) => { if (o.isSkinnedMesh) hay = true; }); if (hay && k > 2) return true; await new Promise((r) => setTimeout(r, 250)); }
         return false;
       }, id);
       if (!check(`${lado}: ${name} llega`, listo)) continue;
@@ -118,6 +118,7 @@ if (que === 'corre' || que === 'solo') {
       for (const [andar, corre] of [['corre', true], ['camina', false]]) {
         await p.evaluate(() => window.__pon(0.12, 0.12, 0)); await p.waitForTimeout(3500);
         await p.keyboard.down('KeyW'); if (corre !== (await p.evaluate(() => !!window.__gye.player.running))) await p.keyboard.press('ShiftLeft');
+        await p.waitForFunction((c) => !!window.__gye.player.running === c, corre, { timeout: 60000 }).catch(() => {});
         await p.waitForFunction(() => window.__gye.player.speed > 0.05, null, { timeout: 60000 }).catch(() => {});
         const v = await p.evaluate((corre) => { const P = window.__gye.player; for (let k = 0; k < 60; k++) P.update(1 / 60); return P.speed / window.__gye.gente.k; }, corre);
         check(`${lado}: ${andar} por la calle`, corre ? v > 5 : v > 0.7 && v < 5, `a ${v.toFixed(1)} m/s`);

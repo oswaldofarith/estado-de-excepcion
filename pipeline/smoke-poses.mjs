@@ -60,7 +60,7 @@ for (const id of ['cafiva-baby', 'cafiva-diva', 'cafiva-sweet', 'cafiva-queen'])
 }
 { const d = decodeJJ(lee('jj')); d.mat = new THREE.MeshBasicMaterial(); const g = makeJJ(d); prueba('jj', g, g.userData.mesh, (dt, sp) => g.userData.posa(dt, { v: sp }), (p) => { g.userData.gesto = p; }, 1); }
 for (const [id, o] of [['pelado-sambo'], ['amigo-pelado', AMIGO]]) {
-  const d = decodeBaby(lee(id)); d.id = id; d.mat = new THREE.MeshBasicMaterial(); prepara(d, o); const esc = new THREE.Scene(), cr = new Crowd(esc, 1, false), h = cr.add(Object.assign(randomLook(() => 0.4, { kind: 'man' }), { scale: 1, wide: 1, acc: null, stoop: 0, dressed: true })), p = {};
+  const d = decodeBaby(lee(id)); d.id = id; d.mat = new THREE.MeshBasicMaterial(); prepara(d, o); const esc = new THREE.Scene(), cr = new Crowd(esc, 1, false), h = cr.add(Object.assign(randomLook(() => 0.4, { kind: 'man' }), { scale: 1, wide: 1, acc: null, stoop: 0, dressed: true })), p = {}; h.look.idles = ['rest']; // (que no saque el celular a media prueba)
   h.m3 = cuerpoPelado(d, esc); let s = 1;
   const cuadro = (dt, sp) => { if (sp) stepWalk(p, sp, dt); else { p.swing = 0; p.bob = 0; } cr.pose(h, 0, 0, 0, 0, p.swing, p.bob); cr.flush(dt); s = h.m3.g.scale.x; };
   cuadro(DT, 0); prueba(id, h.m3.g, h.m3.mesh, cuadro, (q) => { h.gesto = q; h.trote = q === 'corre' ? 4.4 : 0; }, s);
