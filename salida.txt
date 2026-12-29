@@ -1,0 +1,45 @@
+{"id":"via2","n":"Túnel San Eduardo","x":-4836,"z":-2334,"carros":1,"enVia":0,"malos":[]}
+{"id":"via6","n":"Avenida Francisco de Orellana","x":-2497,"z":-5856,"carros":28,"enVia":0,"malos":[]}
+{"id":"via11","n":"Marcelo Marino Suarez Montesdeoca","x":-4670,"z":5143,"carros":31,"enVia":0,"malos":[]}
+{"id":"via15","n":"Manuel Galecio Ligero","x":-556,"z":-726,"carros":34,"enVia":0,"malos":[]}
+{"id":"via18","n":"Avenida Benjamín Rosales","x":489,"z":-4028,"carros":37,"enVia":2,"malos":[]}
+{"id":"via24","n":"José de Antepara","x":-1446,"z":1767,"carros":35,"enVia":0,"malos":[]}
+{"id":"via28","n":"José Julián Coronel","x":-531,"z":-884,"carros":33,"enVia":5,"malos":[["parado","cnel_poer",-543,-908,35]]}
+{"id":"via31","n":"Presidente José Maria Velasco Ibarra","x":-2871,"z":-1478,"carros":39,"enVia":0,"malos":[]}
+{"id":"via35","n":"","x":-4898,"z":-3290,"carros":38,"enVia":2,"malos":[]}
+{"id":"via42","n":"Avenida Carlos Luis Plaza Dañin","x":-1675,"z":-2316,"carros":32,"enVia":0,"malos":[]}
+{"id":"via47","n":"","x":-5799,"z":-5759,"carros":28,"enVia":3,"malos":[]}
+{"id":"via51","n":"Avenida Francisco de Orellana","x":-1297,"z":-4100,"carros":26,"enVia":2,"malos":[]}
+{"id":"via57","n":"","x":-472,"z":-3845,"carros":32,"enVia":0,"malos":[]}
+{"id":"via61","n":"Vía Perimetral","x":-7170,"z":-3948,"carros":32,"enVia":1,"malos":[["parado","m_chevrolet_tracker",-7133,-3935,35],["parado","m_nissan_versa",-7129,-3930,35],["altura","m_chery_tiggo_7_pro",-7209,-3896,-0.9]]}
+{"id":"via66","n":"Avenida Camilo Ponce Enríquez","x":-5318,"z":-7650,"carros":29,"enVia":1,"malos":[]}
+{"id":"via71","n":"Autopista Narcisa de Jesús","x":-4020,"z":-12965,"carros":28,"enVia":6,"malos":[]}
+{"id":"via77","n":"Avenida del Bombero","x":-5326,"z":-3130,"carros":38,"enVia":2,"malos":[]}
+{"id":"via88","n":"","x":10,"z":-5822,"carros":29,"enVia":1,"malos":[]}
+{"id":"via96","n":"","x":2160,"z":-4556,"carros":31,"enVia":5,"malos":[]}
+{"id":"via102","n":"Vía Perimetral","x":-7249,"z":-7952,"carros":36,"enVia":0,"malos":[]}
+{"id":"via106","n":"Luís Cordero Crespo","x":-929,"z":-1754,"carros":31,"enVia":0,"malos":[]}
+{"id":"via112","n":"","x":222,"z":-7200,"carros":39,"enVia":0,"malos":[]}
+{"id":"via123","n":"Vía Perimetral","x":-8038,"z":-463,"carros":29,"enVia":0,"malos":[["altura","m_chevrolet_aveo_tx",-7949,-503,-0.9],["altura","m_toyota_hilux",-7949,-503,-0.9],["altura","m_toyota_hilux",-7949,-503,-0.9],["altura","trailerVan",-7949,-503,-0.9]]}
+{"id":"via131","n":"","x":-20888,"z":1839,"carros":33,"enVia":3,"malos":[["parado","bus_urbano",-20876,1827,35],["gente en rampa","",-20945,1786,0.4],["gente en rampa","",-20945,1786,0.4]]}
+{"id":"p88","n":"Puente Unidad Nacional - Rafael Mendoza Avilés","x":2428,"z":-4173,"carros":39,"enVia":0,"malos":[]}
+{"id":"p34","n":"Puente Guayaquil - Daule","x":-3059,"z":-14861,"carros":27,"enVia":0,"malos":[]}
+{"id":"p81","n":"Puente Unidad Nacional - Carlos Pérez Peraso","x":1565,"z":-4297,"carros":36,"enVia":0,"malos":[]}
+{"id":"p80","n":"Avenida Isla Mocolí","x":1725,"z":-9858,"carros":27,"enVia":0,"malos":[]}
+{"id":"p65","n":"Vía Perimetral","x":-6905,"z":4506,"carros":26,"enVia":0,"malos":[]}
+{"id":"p49","n":"Puente Vicente Rocafuerte","x":-4657,"z":-14121,"carros":36,"enVia":0,"malos":[]}
+{"id":"p60","n":"Vía Perimetral","x":-6275,"z":4657,"carros":33,"enVia":0,"malos":[]}
+{"id":"p48","n":"Primer Puente Perimetral","x":-3425,"z":5275,"carros":29,"enVia":0,"malos":[]}
+{"id":"p22","n":"Puente del Velero","x":-2074,"z":-334,"carros":29,"enVia":0,"malos":[]}
+{"id":"p59","n":"Avenida Portete de Tarqui","x":-5945,"z":406,"carros":42,"enVia":0,"malos":[]}
+{"id":"p44","n":"Puente de la A","x":-3638,"z":3003,"carros":36,"enVia":0,"malos":[["parado","m_renault_duster",-3633,3008,35],["parado","m_chery_tiggo_7_pro",-3648,3015,35]]}
+{"id":"p1","n":"residential","x":-9426,"z":-20447,"carros":17,"enVia":0,"malos":[]}
+{"id":"p39","n":"Presidente Juan de Dios Martínez Mera","x":-3220,"z":-2165,"carros":23,"enVia":0,"malos":[]}
+{"id":"p92","n":"Samuel Cisneros","x":5515,"z":-4349,"carros":37,"enVia":0,"malos":[]}
+{"id":"p54","n":"SigSig","x":-5401,"z":3016,"carros":33,"enVia":0,"malos":[]}
+{"id":"p62","n":"Avenida Principal de la ESPOL","x":-7099,"z":-5100,"carros":29,"enVia":0,"malos":[]}
+{"id":"p9","n":"service","x":-1520,"z":-753,"carros":12,"enVia":0,"malos":[]}
+{"id":"p84","n":"residential","x":2820,"z":-10247,"carros":26,"enVia":0,"malos":[]}
+{"id":"p0","n":"Calle I","x":-7554,"z":-8727,"carros":29,"enVia":0,"malos":[]}
+{"id":"p90","n":"residential","x":4617,"z":-13590,"carros":29,"enVia":0,"malos":[]}
+{"errores":0,"ej":[]}
