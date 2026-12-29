@@ -1,0 +1,185 @@
+{
+  "fails": 1,
+  "results": [
+    {
+      "size": "pc",
+      "name": "a pie no hay radio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "R a pie avisa que la radio es del carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "en el carro aparece la radio y el botón 📻",
+      "ok": true,
+      "extra": "📻 Perreo del Puerto · 104.1 FM · ♪ «Malecón a las tres» · DJ Garúa"
+    },
+    {
+      "size": "pc",
+      "name": "el audio está corriendo",
+      "ok": true,
+      "extra": "running"
+    },
+    {
+      "size": "pc",
+      "name": "la emisora va programando música por delante",
+      "ok": true,
+      "extra": "adelanto 1.91 s · cuadro más lento 0.00 s"
+    },
+    {
+      "size": "pc",
+      "name": "ayuda de teclas muestra R Q",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "la radio no tapa el minimapa y cabe en la pantalla",
+      "ok": true,
+      "extra": "[12,97,276,137]"
+    },
+    {
+      "size": "pc",
+      "name": "después de la última emisora viene radio apagada",
+      "ok": true,
+      "extra": "Radio apagada · R o 📻 para encender"
+    },
+    {
+      "size": "pc",
+      "name": "R pasa por las 5 emisoras y apagada",
+      "ok": true,
+      "extra": "1,2,3,4,-1,0"
+    },
+    {
+      "size": "pc",
+      "name": "Q vuelve a la anterior",
+      "ok": true,
+      "extra": "1 → 0"
+    },
+    {
+      "size": "pc",
+      "name": "clic en el nombre cambia de emisora",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "con el mapa abierto la radio se calla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al cerrar el mapa vuelve a sonar",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "N silencia también la radio",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "pc",
+      "name": "al bajarte la radio se apaga y se oculta",
+      "ok": true,
+      "extra": "salida 0"
+    },
+    {
+      "size": "pc",
+      "name": "el carro conserva su emisora",
+      "ok": false,
+      "extra": "emisora 1"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Salsa Brava suena sin errores",
+      "ok": true,
+      "extra": "rms -16.4 dB · pico 0.47 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Perreo del Puerto suena sin errores",
+      "ok": true,
+      "extra": "rms -14.7 dB · pico 0.75 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Sabor Manglar suena sin errores",
+      "ok": true,
+      "extra": "rms -15.2 dB · pico 0.60 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora Radio Lagrimón suena sin errores",
+      "ok": true,
+      "extra": "rms -22.2 dB · pico 0.79 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "emisora La Voz del Estero suena sin errores",
+      "ok": true,
+      "extra": "rms -31.5 dB · pico 0.16 · recortes 0"
+    },
+    {
+      "size": "pc",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "a pie no sale el botón 📻",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "botón Subir sube al carro",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "en el carro suena la radio y sale el botón 📻",
+      "ok": true,
+      "extra": "📻 Salsa Brava · 97.3 FM · 🎙 En Salsa Brava la pista nunca se enfría, ni con el aguacero."
+    },
+    {
+      "size": "tel",
+      "name": "la emisora no sale escrita en pantalla",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "el botón 📻 cambia de emisora",
+      "ok": true,
+      "extra": "0 → 1 (📻 Perreo del Puerto · 104.1 FM)"
+    },
+    {
+      "size": "tel",
+      "name": "acostado: la emisora tampoco sale escrita",
+      "ok": true,
+      "extra": ""
+    },
+    {
+      "size": "tel",
+      "name": "sin errores en la consola",
+      "ok": true,
+      "extra": ""
+    }
+  ]
+}

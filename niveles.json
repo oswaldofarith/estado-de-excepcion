@@ -1,0 +1,42 @@
+[
+  {
+    "id": "salsa",
+    "name": "Salsa Brava",
+    "rms": 0.15123944163318317,
+    "peak": 0.474060595035553,
+    "nan": 0,
+    "clip": 0
+  },
+  {
+    "id": "perreo",
+    "name": "Perreo del Puerto",
+    "rms": 0.1832930727992552,
+    "peak": 0.7472561597824097,
+    "nan": 0,
+    "clip": 0
+  },
+  {
+    "id": "manglar",
+    "name": "Sabor Manglar",
+    "rms": 0.1737680621710269,
+    "peak": 0.5980027318000793,
+    "nan": 0,
+    "clip": 0
+  },
+  {
+    "id": "lagrimon",
+    "name": "Radio Lagrimón",
+    "rms": 0.07793228371797492,
+    "peak": 0.7864400148391724,
+    "nan": 0,
+    "clip": 0
+  },
+  {
+    "id": "estero",
+    "name": "La Voz del Estero",
+    "rms": 0.026529294912735923,
+    "peak": 0.1647343933582306,
+    "nan": 0,
+    "clip": 0
+  }
+]
