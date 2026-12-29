@@ -1,0 +1,23 @@
+name: Cojera publicada (prueba)
+# Lo publicado en GitHub Pages: los mismos archivos que dist, y la cojera en la página de verdad (rama temporal, no unir)
+on: { push: { branches: [comprueba-cojera] } }
+permissions: { contents: read }
+env: { SITIO: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: _dist }
+      - run: node pipeline/publicado.mjs "$SITIO" _dist
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { parte: [pc juego, tel juego, pc casos, tel casos] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: BASE="$SITIO" node pipeline/shots-cojera.mjs capturas ${{ matrix.parte }}
