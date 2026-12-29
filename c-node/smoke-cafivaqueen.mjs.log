@@ -1,0 +1,14 @@
+ok   pesa menos de 280 KB con su textura 226 KB
+ok   hasta 12.000 triángulos 11842 triángulos, 8618 vértices
+ok   cada punto repartido entre los 14 huesos y las dos manos 0 malos
+ok   las capturas traen al menos esos 14 huesos 
+ok   ningún valor roto 
+ok   de pie, los tacos en el piso {"hunde":-5.603904863376631e-16,"flota":0.00005613770190393552,"largo":0.07471053317788492,"nan":0,"alto":1.8393702507019043}
+ok   caminando no se hunde ni flota {"hunde":-0.014319071546196938,"flota":0.0010346230119466782,"largo":0.07471053317788492,"nan":0,"alto":1.8393702507019043}
+ok   la malla no se estira en ninguna postura 7.5 cm lo más
+ok   camina cuando avanza 
+ok   se queda de pie cuando para 
+ok   al mirarte, la cara apunta hacia ti 2.3° lo más que se desvía
+ok   un cuadro sin tiempo no la daña 
+
+Todo bien

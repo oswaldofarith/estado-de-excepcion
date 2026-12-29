@@ -1,0 +1,33 @@
+ok   mide lo que dice su tipo [[-2.68,0.23,-0.95],[2.68,1.98,0.94]]
+ok   liviana 23675 triángulos de cerca, 4552 de lejos
+ok   de lejos mide lo mismo y también pisa la calle 
+ok   la mica roja a la izquierda y la azul a la derecha, sobre el techo [[-0.13,1.85,-0.61],[0.2,1.97,-0.01],[-0.13,1.85,0],[0.2,1.98,0.6]]
+ok   dibujo m_segura_ep.webp 
+ok   dibujo m_segura_ep-m.webp 
+ok   cinco puestos 
+ok   van los cinco con su cuerpo 5
+ok   puesto 1 (baranda): los pies en el piso del balde 0.906 a 0.906
+ok   puesto 1 (baranda): no se mete en la cabina ni atraviesa los costados ni la compuerta -1.403 -1.035 0.631 -1.035
+ok   puesto 1 (baranda): el fusil por encima de la baranda 0.008
+ok   puesto 2 (baranda): los pies en el piso del balde 0.906 a 0.906
+ok   puesto 2 (baranda): no se mete en la cabina ni atraviesa los costados ni la compuerta -1.462 -0.971 0.555 -0.971
+ok   puesto 2 (baranda): el fusil por encima de la baranda 0.078
+ok   puesto 3 (banca): los pies en el piso del balde 0.906 a 0.906
+ok   puesto 3 (banca): no se mete en la cabina ni atraviesa los costados ni la compuerta -2.216 -1.732 0.463 0.000
+ok   puesto 3 (banca): sentado en la banca, ni en el aire ni hundido 1.257 a 1.257
+ok   puesto 3 (banca): el fusil no toca el piso 0.482
+ok   puesto 4 (banca): los pies en el piso del balde 0.906 a 0.906
+ok   puesto 4 (banca): no se mete en la cabina ni atraviesa los costados ni la compuerta -1.972 -1.488 0.472 0.000
+ok   puesto 4 (banca): sentado en la banca, ni en el aire ni hundido 1.257 a 1.257
+ok   puesto 4 (banca): el fusil no toca el piso 0.482
+ok   puesto 5 (banca): los pies en el piso del balde 0.906 a 0.906
+ok   puesto 5 (banca): no se mete en la cabina ni atraviesa los costados ni la compuerta -2.472 -1.991 0.459 0.000
+ok   puesto 5 (banca): sentado en la banca, ni en el aire ni hundido 1.257 a 1.257
+ok   puesto 5 (banca): el fusil no toca el piso 0.482
+ok   sale con sus militares en el balde 
+ok   con el modelo puesto siguen a bordo 
+ok   quemándose: sin militares y con la barra apagada 
+ok   si te la llevas en el destello rojo, los militares se bajan y la barra se apaga 
+ok   si te la llevas en el destello azul, los militares se bajan y la barra se apaga 
+ok   es negra #141517
+todo bien

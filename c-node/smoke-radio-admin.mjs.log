@@ -1,0 +1,43 @@
+bien  las emisoras son las mismas en los dos lados
+bien  sin nada agregado, los locutores dicen exactamente lo de siempre
+bien  public/radio/radio.json es válido
+bien  se guardan y se leen
+bien  la frase propia sale con sus huecos llenos
+bien  el diálogo sale entero, en orden y con el mismo nombre
+bien  la AM dice la suya
+bien  no queda ningún hueco sin llenar
+bien  las otras emisoras no las dicen
+bien  «Seguido» es más o menos 6 de cada 10 (64%)
+bien  «Solo las mías» no deja otra cosa que las propias y presentar la canción
+bien  editar cambia la misma frase
+bien  borrar la quita
+bien  la frase callada no sale y las demás sí
+bien  al volver a encenderla todo queda como siempre
+bien  con todas calladas no se rompe ni quedan líneas vacías
+bien  y no sale ninguna de las calladas
+bien  cada frase tiene su propia huella (292)
+bien  los datos raros se limpian
+bien  la primera que suena es una subida y la presenta el locutor
+bien  las dos subidas suenan seguidas por ser nuevas y después se alternan con las del juego
+bien  una y una
+bien  después de una subida hay cortina y locutor
+bien  el locutor nombra las dos, y la que no tiene artista sin «de»
+bien  «Solo las mías» no toca ninguna compuesta
+bien  en la AM la canción va entre los bloques de noticias
+bien  las emisoras sin subidas siguen con las suyas
+canción subida que no se pudo cargar: Dañada no es audio
+bien  si el audio no se puede leer, sigue una del juego y no insiste
+bien  si el audio no llega, la radio no se queda callada
+bien  si se mueve de emisora mientras suena, se corta y sigue la radio
+bien  y suena en la emisora nueva
+bien  sin canciones ni frases, todo vuelve a ser como siempre
+bien  el .zip se lee de vuelta igual
+bien  otro programa abre el .zip
+bien  y se lee aunque lo hayan vuelto a comprimir dentro de una carpeta
+bien  uno dañado se rechaza
+bien  radio-paquete.mjs lo deja en el juego, sin repetir
+bien  puesto en el juego vale para cualquiera: frase, nombre, callada y canción
+bien  quien lo trae otra vez no lo tiene repetido
+bien  lo que trae el juego se puede quitar o encender solo aquí
+bien  --quitar saca la canción y su audio
+todo bien

@@ -1,0 +1,121 @@
+Partidas guardadas
+ok   una partida de antes: sus dos misiones salen completadas 
+ok   salen todas las misiones del juego 7
+ok   las que no le han ofrecido no dicen su nombre 
+ok   ninguna pista adelanta un título 
+ok   con el mensaje en el teléfono ya se ve el nombre 
+ok   aceptada: dice quién espera 
+ok   una partida nueva: ninguna completada 
+ok   un id desconocido no estorba 
+Repetir cada misión de principio a fin
+ok   viveres: se puede repetir 
+ok   viveres: te lleva a donde empieza [[-1300,-6857]]
+ok   viveres: empieza 
+ok   viveres: en la lista sigue completada 
+ok   viveres: a media repetición la partida se guarda igual 
+ok   viveres: termina desde el paso 0
+ok   viveres: recorre sus escenas Víveres antes del toque de queda | Víveres antes del toque de queda
+ok   viveres: no vuelve a pagar $100
+ok   viveres: el avance queda igual 
+ok   viveres: avisa que fue una repetición <b>💬 Misión repetida</b>Víveres antes del toque de queda. Esta vez no hay pago: ya la habías cobrado.
+ok   viveres: no manda mensajes ni deja otra misión pendiente 
+ok   motorizado: se puede repetir 
+ok   motorizado: te lleva a donde empieza [[-1855,-3749]]
+ok   motorizado: empieza 
+ok   motorizado: en la lista sigue completada 
+ok   motorizado: a media repetición la partida se guarda igual 
+ok   motorizado: termina desde el paso 0
+ok   motorizado: recorre sus escenas El motorizado | El motorizado
+ok   motorizado: no vuelve a pagar $100
+ok   motorizado: el avance queda igual 
+ok   motorizado: avisa que fue una repetición <b>💬 Misión repetida</b>El motorizado. Esta vez no hay pago: ya la habías cobrado.
+ok   motorizado: no manda mensajes ni deja otra misión pendiente 
+ok   camioneta: se puede repetir 
+ok   camioneta: te lleva a donde empieza [[136,837]]
+ok   camioneta: empieza 
+ok   camioneta: en la lista sigue completada 
+ok   camioneta: a media repetición la partida se guarda igual 
+ok   camioneta: termina desde el paso 0
+ok   camioneta: recorre sus escenas La camioneta gris | La camioneta gris | La camioneta gris
+ok   camioneta: no vuelve a pagar $100
+ok   camioneta: el avance queda igual 
+ok   camioneta: avisa que fue una repetición <b>💬 Misión repetida</b>La camioneta gris. Esta vez no hay pago: ya la habías cobrado.
+ok   camioneta: no manda mensajes ni deja otra misión pendiente 
+ok   denuncia: se puede repetir 
+ok   denuncia: te lleva a donde empieza [[97,828]]
+ok   denuncia: empieza 
+ok   denuncia: en la lista sigue completada 
+ok   denuncia: a media repetición la partida se guarda igual 
+ok   denuncia: termina desde el paso 0
+ok   denuncia: recorre sus escenas La denuncia | La denuncia
+ok   denuncia: no vuelve a pagar $100
+ok   denuncia: el avance queda igual 
+ok   denuncia: avisa que fue una repetición <b>💬 Misión repetida</b>La denuncia. Esta vez no hay pago: ya la habías cobrado.
+ok   denuncia: no manda mensajes ni deja otra misión pendiente 
+ok   toque: se puede repetir 
+ok   toque: te lleva a donde empieza [[-390,1129]]
+ok   toque: empieza 
+ok   toque: en la lista sigue completada 
+ok   toque: a media repetición la partida se guarda igual 
+ok   toque: termina desde el paso 0
+ok   toque: recorre sus escenas Antes del toque de queda | Antes del toque de queda
+ok   toque: no vuelve a pagar $100
+ok   toque: el avance queda igual 
+ok   toque: avisa que fue una repetición <b>💬 Misión repetida</b>Antes del toque de queda. Esta vez no hay pago: ya la habías cobrado.
+ok   toque: no manda mensajes ni deja otra misión pendiente 
+ok   jj: se puede repetir 
+ok   jj: te lleva a donde empieza [[-9002,-4766]]
+ok   jj: empieza 
+ok   jj: en la lista sigue completada 
+ok   jj: a media repetición la partida se guarda igual 
+ok   jj: termina desde el paso 0
+ok   jj: recorre sus escenas Vuelo a Quito | Vuelo a Quito
+ok   jj: no vuelve a pagar $100
+ok   jj: el avance queda igual 
+ok   jj: avisa que fue una repetición <b>💬 Misión repetida</b>Vuelo a Quito. Esta vez no hay pago: ya la habías cobrado.
+ok   jj: no manda mensajes ni deja otra misión pendiente 
+ok   cafivas: se puede repetir 
+ok   cafivas: te lleva a donde empieza []
+ok   cafivas: empieza 
+ok   cafivas: en la lista sigue completada 
+ok   cafivas: a media repetición la partida se guarda igual 
+ok   cafivas: termina desde el paso 0
+ok   cafivas: recorre sus escenas viñeta 1,2,3 | viñeta 4 | viñeta 5 | viñeta 6 | viñeta 7 | viñeta 8,9 | viñeta 10
+ok   cafivas: no vuelve a pagar $100
+ok   cafivas: el avance queda igual 
+ok   cafivas: avisa que fue una repetición <b>💬 Misión repetida</b>Las Cafivas. Esta vez no hay pago: ya la habías cobrado.
+ok   cafivas: no manda mensajes ni deja otra misión pendiente 
+La primera vez sigue igual
+ok   empieza al llegar 
+ok   se completa, paga y se guarda $120
+ok   la automática sigue sola después de «La denuncia» $175
+Con el capítulo a medias
+ok   antes de repetir espera Karina 
+ok   al repetir solo espera la persona de esa misión 
+ok   la que pide carro no empieza a pie 
+ok   no llegan ofertas mientras repites 
+ok   si te vas lejos sin empezarla, se deja sola 
+ok   y Karina vuelve a esperar 
+ok   al terminar la repetición también 
+ok   aceptar una misión nueva deja la repetición que no empezaste 
+Fallar o dejar una repetición
+ok   fallar: sigue completada y nadie se queda esperando 
+ok   fallar: lo dice <b>💬 Repetición fallida</b>La camioneta gris se perdió de vista. «La camioneta gris» sigue completada: para intentarla otra vez, abre el historial (Tab).
+ok   fallar la automática no la vuelve a lanzar 
+ok   dejar «Las Cafivas» a medias limpia la calle 
+ok   después se puede repetir otra 
+ok   si no se puede llegar (motorizado), no queda nada a medias 
+ok   si no se puede llegar (cafivas), no queda nada a medias 
+ok   y la plata no se movió 
+Cuándo no se puede
+ok   una no completada no se repite 
+ok   en un turno de trabajo 
+ok   con la Policía buscándote 
+ok   con otra misión en curso 
+ok   la misión en curso sale como tal 
+ok   y esa sigue pagando normal 
+La automática después de recargar
+     al recargar entre «La denuncia» y la última, ¿arranca sola? no
+ok   repetir «La denuncia» la vuelve a lanzar y esa sí cuenta y paga $150
+
+Todo bien

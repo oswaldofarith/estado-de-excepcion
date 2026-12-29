@@ -1,0 +1,47 @@
+ok    la medida LF es la misma en el archivo y en el juego 8.3582 8.3582
+ok    la medida LR es la misma en el archivo y en el juego 5.2462 5.2462
+ok    la medida W es la misma en el archivo y en el juego 2.66 2.66
+ok    la medida H es la misma en el archivo y en el juego 3.1293 3.1293
+ok    la medida GAP es la misma en el archivo y en el juego 0.4829 0.4829
+ok    y los ejes 
+ok    lo que se baja 655 KB
+ok    triángulos de cerca 14501
+ok    y de lejos 116
+ok    mientras no llega el modelo se ve el de cajas 
+ok    cerca: modelo entero, seis ruedas y fuelle 
+ok    y sus luces 
+ok    a 65 m todavía no cambia (para que no titile) 
+ok    lejos: el liviano 
+ok    al volver usa otra vez el mismo fuelle 
+ok    al irse el bus, el fuelle queda para otro 
+ok    y el siguiente bus lo usa 
+ok    abollado de lejos: de cerca vuelve a tener su modelo 
+ok    con seis juntos, cuatro enteros 111122 111221 11112
+ok    fuelle de cerca doblado 0° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.51,"dentro":0}
+ok    fuelle de cerca doblado 14° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.432,"dentro":0}
+ok    fuelle de cerca doblado -14° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.432,"dentro":0}
+ok    fuelle de cerca doblado 29° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.203,"dentro":0}
+ok    fuelle de cerca doblado -29° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.203,"dentro":0}
+ok    fuelle de cerca doblado 39° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":1.952,"dentro":0}
+ok    fuelle de cerca doblado -39° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":1.952,"dentro":0}
+ok    fuelle de lejos doblado 0° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.471,"dentro":0}
+ok    fuelle de lejos doblado 14° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.394,"dentro":0}
+ok    fuelle de lejos doblado -14° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.394,"dentro":0}
+ok    fuelle de lejos doblado 29° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.168,"dentro":0}
+ok    fuelle de lejos doblado -29° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":2.168,"dentro":0}
+ok    fuelle de lejos doblado 39° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":1.921,"dentro":0}
+ok    fuelle de lejos doblado -39° {"d1":0,"d2":0,"reves":0,"raro":0,"ancho":1.921,"dentro":0}
+ok    en la curva la cola sigue a la cabina y los dos cuerpos no se tocan dobla hasta 39°, toques 0
+ok    los detenidos en la Terminal 25 de Julio son el mismo articulado, con su largo entero 
+no llegó el articulado Error: sin red
+    at globalThis.fetch (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/pipeline/smoke-bus3d.mjs:21:41)
+    at pideBus (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/bus3d.js:26:23)
+    at Module.lodBus (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/bus3d.js:54:28)
+    at file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/pipeline/smoke-bus3d.mjs:44:5
+ok    el articulado para en sus estaciones 14 veces (0 en paradas abiertas); los nuevos 19
+ok    siempre con el andén a su izquierda 
+ok    y con puertas suyas frente a las del andén 
+ok    arrimado al andén 0.00 m
+ok    y se dobla en el recorrido 39°
+ok    sin números raros 
+todo bien

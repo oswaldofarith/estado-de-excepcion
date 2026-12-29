@@ -1,0 +1,67 @@
+ok   hincha-barcelona: liviano y completo 172 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   hincha-emelec: liviano y completo 160 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   senora-vestido: liviano y completo 274 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   hombre-afroecuatoriano: liviano y completo 153 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   hombre-mayor-guayabera: liviano y completo 168 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   mujer-curvilinea: liviano y completo 181 KB, 6000 triángulos de cerca y 1620 de lejos
+ok   nino-7-anos: liviano y completo 168 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   calvo-guayabera: liviano y completo 160 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   mujer-trenzas: liviano y completo 195 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   indigena-anaco: liviano y completo 264 KB, 5967 triángulos de cerca y 1624 de lejos
+ok   vendedora-jugos: liviano y completo 216 KB, 6000 triángulos de cerca y 1649 de lejos
+ok   mujer-atletica: liviano y completo 160 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   senora-cartera: liviano y completo 267 KB, 5990 triángulos de cerca y 1640 de lejos
+ok   trabajador-cnel: liviano y completo 194 KB, 6000 triángulos de cerca y 1650 de lejos
+ok   joven-terno: liviano y completo 148 KB, 6000 triángulos de cerca y 1300 de lejos
+ok   nengoso: liviano y completo 271 KB, 6000 triángulos de cerca y 1650 de lejos
+ok   los dieciséis juntos pesan menos de 3,5 MB 3151 KB
+ok   hincha-barcelona: parado, caminando y corriendo del piso 0.1 a 1.8 cm, estira 5.8 cm, alto 1.76 m
+ok   hincha-barcelona: golpeado, en el piso y levantándose del piso -3.4 a 1.6 cm, estira 13.6 cm, alto 1.72 m
+ok   hincha-emelec: parado, caminando y corriendo del piso -0.5 a 0.5 cm, estira 4.7 cm, alto 1.74 m
+ok   hincha-emelec: golpeado, en el piso y levantándose del piso -4.0 a 0.5 cm, estira 10.7 cm, alto 1.70 m
+ok   senora-vestido: parado, caminando y corriendo del piso -0.4 a 0.6 cm, estira 20.8 cm, alto 1.62 m · -0.13,0.23,0.04[12:135 9:64 11:32 0:24] – -0.08,0.23,-0.05[9:159 12:40 8:32 0:24]
+ok   senora-vestido: golpeado, en el piso y levantándose del piso -3.0 a 0.6 cm, estira 19.1 cm, alto 1.62 m
+ok   hombre-afroecuatoriano: parado, caminando y corriendo del piso -0.1 a 1.5 cm, estira 4.8 cm, alto 1.81 m
+ok   hombre-afroecuatoriano: golpeado, en el piso y levantándose del piso -5.6 a 1.5 cm, estira 11.2 cm, alto 1.76 m
+ok   hombre-mayor-guayabera: parado, caminando y corriendo del piso -0.2 a 1.2 cm, estira 6.8 cm, alto 1.71 m
+ok   hombre-mayor-guayabera: golpeado, en el piso y levantándose del piso -4.1 a 1.2 cm, estira 14.0 cm, alto 1.69 m
+ok   mujer-curvilinea: parado, caminando y corriendo del piso 0.0 a 1.4 cm, estira 7.4 cm, alto 1.63 m
+ok   nino-7-anos: parado, caminando y corriendo del piso -0.4 a 1.2 cm, estira 6.4 cm, alto 1.23 m
+ok   calvo-guayabera: parado, caminando y corriendo del piso -0.0 a 1.6 cm, estira 10.5 cm, alto 1.73 m
+ok   calvo-guayabera: golpeado, en el piso y levantándose del piso -4.5 a 1.5 cm, estira 30.5 cm, alto 1.68 m · -0.03,1.22,-0.22[1:127 4:72 2:56] – -0.05,1.13,-0.24[4:159 5:96]
+ok   mujer-trenzas: parado, caminando y corriendo del piso -0.4 a 1.7 cm, estira 8.8 cm, alto 1.67 m
+ok   mujer-trenzas: golpeado, en el piso y levantándose del piso -3.4 a 1.6 cm, estira 20.6 cm, alto 1.65 m · 0.15,1.29,-0.16[2:215 1:40] – 0.09,1.33,-0.18[4:159 2:96]
+ok   indigena-anaco: parado, caminando y corriendo del piso 0.1 a 1.6 cm, estira 12.8 cm, alto 1.57 m
+ok   indigena-anaco: golpeado, en el piso y levantándose del piso -2.6 a 1.6 cm, estira 30.8 cm, alto 1.55 m · -0.11,1.20,0.26[6:239 1:16] – -0.12,1.17,0.18[1:223 6:32]
+ok   vendedora-jugos: parado, caminando y corriendo del piso -0.5 a 1.6 cm, estira 7.0 cm, alto 1.60 m
+ok   vendedora-jugos: golpeado, en el piso y levantándose del piso -0.8 a 1.6 cm, estira 14.0 cm, alto 1.58 m
+ok   mujer-atletica: parado, caminando y corriendo del piso -0.5 a 1.6 cm, estira 6.1 cm, alto 1.68 m
+ok   mujer-atletica: golpeado, en el piso y levantándose del piso -3.9 a 1.5 cm, estira 13.9 cm, alto 1.62 m
+ok   senora-cartera: parado, caminando y corriendo del piso -0.0 a 1.0 cm, estira 10.2 cm, alto 1.52 m
+ok   senora-cartera: golpeado, en el piso y levantándose del piso -5.9 a 0.9 cm, estira 22.7 cm, alto 1.52 m · -0.10,1.12,-0.23[4:127 5:88 1:40] – -0.09,1.16,-0.20[1:143 4:96 2:8 5:8]
+ok   trabajador-cnel: parado, caminando y corriendo del piso 0.0 a 1.6 cm, estira 11.8 cm, alto 1.76 m
+ok   trabajador-cnel: golpeado, en el piso y levantándose del piso -3.4 a 1.7 cm, estira 25.3 cm, alto 1.71 m · -0.13,1.25,0.21[6:207 2:24 1:24] – -0.14,1.19,0.18[1:207 2:32 6:16]
+ok   joven-terno: parado, caminando y corriendo del piso -0.2 a 1.9 cm, estira 7.9 cm, alto 1.79 m
+ok   joven-terno: golpeado, en el piso y levantándose del piso -3.9 a 1.7 cm, estira 18.7 cm, alto 1.74 m
+ok   nengoso: parado, caminando y corriendo del piso -0.2 a 1.7 cm, estira 12.3 cm, alto 1.75 m
+ok   nengoso: golpeado, en el piso y levantándose del piso -6.3 a 1.6 cm, estira 28.7 cm, alto 1.70 m · -0.05,1.15,0.21[1:167 6:72 7:16] – -0.05,1.13,0.23[7:127 6:112 1:16]
+ok   al irse, cada uno deja libre su lugar 
+ok   de la mano, vista baja, niño a la derecha separación máxima de las palmas 2.7 cm; ella del piso 0.0 a 1.5 cm, estira 7.6 cm, alto 1.64 m; él del piso -0.3 a 1.2 cm, estira 8.4 cm, alto 1.24 m
+ok   de la mano, vista baja, niño a la izquierda separación máxima de las palmas 2.7 cm; ella del piso 0.0 a 1.6 cm, estira 7.5 cm, alto 1.63 m; él del piso -0.4 a 1.2 cm, estira 10.7 cm, alto 1.23 m
+ok   de la mano, vista de arriba, niño a la derecha separación máxima de las palmas 2.7 cm; ella del piso 0.0 a 2.1 cm, estira 7.5 cm, alto 2.57 m; él del piso -0.5 a 1.9 cm, estira 8.4 cm, alto 1.92 m
+ok   de la mano, vista de arriba, niño a la izquierda separación máxima de las palmas 2.7 cm; ella del piso 0.0 a 2.2 cm, estira 7.4 cm, alto 2.58 m; él del piso -0.5 a 1.9 cm, estira 10.4 cm, alto 1.93 m
+ok   si se va la mujer se va también el niño 
+ok   ningún carro los alcanza, ni de repente 360 casos, 0 toques, lo más rápido que se quitan 11.5 m/s; manos a 2.7 cm
+ok   computadora: la mujer y el niño salen, siempre juntos y nunca caídos 100 % del tiempo hay una pareja cerca; solos 0, caídos 0, separados 0
+ok   computadora: no se acumulan {"hombre-afroecuatoriano":4,"calvo-guayabera":1,"hombre-mayor-guayabera":2,"hincha-barcelona":3,"mujer-curvilinea":2,"senora-vestido":3,"mujer-trenzas":1,"senora-cartera":2,"hincha-emelec":1}
+ok   computadora: subir los huesos cuesta poco 0.022 ms por cuadro
+ok   teléfono: la mujer y el niño salen, siempre juntos y nunca caídos 100 % del tiempo hay una pareja cerca; solos 0, caídos 0, separados 0
+ok   teléfono: no se acumulan {"senora-vestido":2,"mujer-curvilinea":1,"hombre-afroecuatoriano":2,"mujer-trenzas":1,"hincha-emelec":2,"hincha-barcelona":2,"senora-cartera":1}
+ok   teléfono: subir los huesos cuesta poco 0.007 ms por cuadro
+ok   apagados en el panel de administración, no sale ninguno 
+ok   cada hincha con su camiseta 
+ok   la guayabera, en el señor mayor; el vestido, en la señora 
+ok   los nueve de después, donde les toca 
+ok   el uniforme de CNEL y la vendedora no salen en cualquiera 
+ok   ni niños ni jóvenes ni quien va con ropa tradicional cambian 
+todo bien

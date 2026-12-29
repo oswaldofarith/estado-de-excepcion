@@ -1,0 +1,17 @@
+ok   pesa menos de 280 KB con su textura 226 KB
+ok   hasta 12.500 triángulos 12038 triángulos, 8390 vértices
+ok   cada punto repartido entre los 14 huesos y las dos manos 0 malos
+ok   las capturas traen al menos esos 14 huesos 
+ok   el decodificador del juego lee bien los puntos 
+ok   y los triángulos 
+ok   ningún valor roto 
+ok   de pie, los zapatos en el piso {"hunde":0,"flota":0.00011999999696854502,"largo":0.10369817078452513,"nan":0,"alto":1.8669703006744385}
+ok   caminando no se hunde ni flota {"hunde":0,"flota":0.012223849073052406,"largo":0.10369817078452513,"nan":0,"alto":1.871713638305664}
+ok   la malla no se estira en ninguna postura 10.4 cm lo más
+ok   camina cuando avanza 
+ok   se queda de pie cuando para 
+ok   un cuadro sin tiempo no lo daña 
+ok   levanta el brazo por encima del hombro 1.70 m
+ok   el reloj queda delante del pecho 0.32, 1.30, -0.21
+
+Todo bien

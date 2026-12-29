@@ -1,0 +1,15 @@
+ok   pesa menos de 280 KB con su textura 271 KB
+ok   hasta 12.000 triángulos 11412 triángulos, 8039 vértices
+ok   cada punto repartido entre los 14 huesos y las dos manos 0 malos
+ok   las capturas traen al menos esos 14 huesos 
+ok   está en la lista de las Cafivas en 3D, y Baby y ella te miran a la cara 
+ok   ningún valor roto 
+ok   de pie, los tacos en el piso {"hunde":-7.763082901969672e-16,"flota":7.786894586303767e-16,"largo":0.07946501818148531,"nan":0,"alto":1.8672845363616943}
+ok   caminando no se hunde ni flota {"hunde":-0.0031724802684038877,"flota":0.007435434497892857,"largo":0.07946501818148531,"nan":0,"alto":1.8672845363616943}
+ok   la malla no se estira en ninguna postura 7.9 cm lo más
+ok   camina cuando avanza 
+ok   se queda de pie cuando para 
+ok   un cuadro sin tiempo no la daña 
+ok   te mira a la cara 3.7° lo más
+
+Todo bien

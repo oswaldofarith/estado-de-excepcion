@@ -1,0 +1,8 @@
+casas alto: 68779 (steel 28263, teja 30721, steelteja 9795)
+casas medio: 121924 (losa 21866, terraza 21928, imperm 10865, steel 6052, fibro 61213)
+casas popular: 177883 (losa 26112, zinc 151771)
+casas mixto: 91513 (losa 27436, zinc 22716, terraza 13816, fibro 27545)
+techos a cuatro aguas: 163334
+triángulos de casas y edificios genéricos en todo el mapa: antes 49549367, ahora 46897291 (-5.4 %)
+chunk con más triángulos nuevos: -26_-9 (+428); 30196 ms en total armando
+todo ok

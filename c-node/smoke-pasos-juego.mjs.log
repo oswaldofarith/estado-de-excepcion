@@ -1,0 +1,11 @@
+{
+ "pasos": 133,
+ "escalon": [],
+ "bajo": [],
+ "noBaja": [],
+ "levantaAbajo": [],
+ "sinAltura": [],
+ "minAlto": 5.028042136517054,
+ "errors": []
+}
+se pasa bien por encima y por debajo de los 133 pasos

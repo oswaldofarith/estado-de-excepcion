@@ -1,0 +1,85 @@
+sambo: hide,front,notes,aprox,spots,lots,bl,osm,pitch,pool,green,amb,riocentro,terrazas,village,business,piazza,torre,bocca,teatro,arcos,arcosmall,kennedy,cenu,ipac,uees,alhambra,moderna,marbol,liceo,navona,lagos | aprox  | notas Arcos Plaza: huella del hotel de OSM · Arcos Plaza: el edificio de locales sin nombre junto al hotel
+edificios en la zona 13645
+  computadora ?en=riocentroentrerios 2116 -5534 aviso: sb-riocentro suelo 0.0
+  computadora ?en=lasterrazas 1977 -5481 aviso: sb-riocentro,sb-terrazas suelo 0.0
+  computadora ?en=businesscenter 1789 -5753 aviso: sb-business suelo 0.0
+  computadora ?en=piazzasamborondon 2211 -5244 aviso: sb-piazza suelo 0.0
+  computadora ?en=latorre 2172 -5268 aviso: sb-piazza,sb-torre,sb-bocca suelo 0.0
+  computadora ?en=bocca 2124 -5210 aviso: sb-torre,sb-bocca suelo 0.0
+  computadora ?en=sanchezaguilar 1794 -5431 aviso: sb-teatro suelo 0.0
+  computadora ?en=kennedysamborondon 2141 -5935 aviso: sb-kennedy suelo 0.0
+  computadora ?en=cenu 2533 -5201 aviso: sb-cenu,sb-ipac suelo 0.0
+  computadora ?en=ipac 2526 -5082 aviso: sb-cenu,sb-ipac suelo 0.0
+  computadora ?en=uees 1988 -6552 aviso: sb-uees suelo 0.0
+  computadora ?en=alhambra 2237 -6594 aviso: sb-uees,sb-alhambra suelo 0.0
+  computadora ?en=lamoderna 1178 -6649 aviso: sb-moderna suelo 0.0
+  computadora ?en=marbol 2249 -7216 aviso: sb-marbol suelo 0.0
+  computadora ?en=liceopanamericano 1850 -7535 aviso: sb-liceo suelo 0.0
+  computadora ?en=plazanavona 1324 -8822 aviso: sb-navona suelo 0.0
+  computadora ?en=plazalagos 985 -10303 aviso: sb-lagos suelo 0.0
+  computadora ?en=entrerios 2124 -5598 aviso: sb-riocentro suelo 0.0
+  computadora ?en=kilometro25 2252 -6485 aviso: sb-uees suelo 0.0
+  computadora edificio montado sobre un modelo: (sin nombre) de OSM 1264.9 -8862.5
+  computadora edificio montado sobre un modelo: (sin nombre) de OSM 921.4 -10189.9
+FALLA computadora 2 edificios quedan montados sobre los modelos nuevos
+  computadora sb-riocentro vértices 2180 mallas 3 suelo 0.0
+  computadora sb-terrazas vértices 2504 mallas 3 suelo 0.0
+  computadora sb-business vértices 1592 mallas 3 suelo 0.0
+  computadora sb-piazza vértices 1336 mallas 3 suelo 0.0
+  computadora sb-torre vértices 270 mallas 3 suelo 0.0
+  computadora sb-bocca vértices 2036 mallas 3 suelo 0.0
+  computadora sb-teatro vértices 1888 mallas 3 suelo 0.0
+  computadora sb-kennedy vértices 952 mallas 3 suelo 0.0
+  computadora sb-cenu vértices 1720 mallas 3 suelo 0.0
+  computadora sb-ipac vértices 1720 mallas 3 suelo 0.0
+  computadora sb-uees vértices 1648 mallas 3 suelo 0.0
+  computadora sb-alhambra vértices 2708 mallas 3 suelo 0.0
+  computadora sb-moderna vértices 1720 mallas 3 suelo 0.0
+  computadora sb-marbol vértices 1700 mallas 3 suelo 0.0
+  computadora sb-liceo vértices 1720 mallas 3 suelo 0.0
+  computadora sb-navona vértices 2790 mallas 3 suelo 0.0
+  computadora sb-lagos vértices 4644 mallas 3 suelo 0.0
+  computadora sb-ueesdep vértices 1862 mallas 3 suelo 0.0
+  computadora vértices de todos los lugares juntos 34990 | avisos 18 | sólidos 57
+  celular ?en=riocentroentrerios 2116 -5534 aviso: sb-riocentro suelo 0.0
+  celular ?en=lasterrazas 1977 -5481 aviso: sb-riocentro,sb-terrazas suelo 0.0
+  celular ?en=businesscenter 1789 -5753 aviso: sb-business suelo 0.0
+  celular ?en=piazzasamborondon 2211 -5244 aviso: sb-piazza suelo 0.0
+  celular ?en=latorre 2172 -5268 aviso: sb-piazza,sb-torre,sb-bocca suelo 0.0
+  celular ?en=bocca 2124 -5210 aviso: sb-torre,sb-bocca suelo 0.0
+  celular ?en=sanchezaguilar 1794 -5431 aviso: sb-teatro suelo 0.0
+  celular ?en=kennedysamborondon 2141 -5935 aviso: sb-kennedy suelo 0.0
+  celular ?en=cenu 2533 -5201 aviso: sb-cenu,sb-ipac suelo 0.0
+  celular ?en=ipac 2526 -5082 aviso: sb-cenu,sb-ipac suelo 0.0
+  celular ?en=uees 1988 -6552 aviso: sb-uees suelo 0.0
+  celular ?en=alhambra 2237 -6594 aviso: sb-uees,sb-alhambra suelo 0.0
+  celular ?en=lamoderna 1178 -6649 aviso: sb-moderna suelo 0.0
+  celular ?en=marbol 2249 -7216 aviso: sb-marbol suelo 0.0
+  celular ?en=liceopanamericano 1850 -7535 aviso: sb-liceo suelo 0.0
+  celular ?en=plazanavona 1324 -8822 aviso: sb-navona suelo 0.0
+  celular ?en=plazalagos 985 -10303 aviso: sb-lagos suelo 0.0
+  celular ?en=entrerios 2124 -5598 aviso: sb-riocentro suelo 0.0
+  celular ?en=kilometro25 2252 -6485 aviso: sb-uees suelo 0.0
+  celular edificio montado sobre un modelo: (sin nombre) de OSM 1264.9 -8862.5
+  celular edificio montado sobre un modelo: (sin nombre) de OSM 921.4 -10189.9
+FALLA celular 2 edificios quedan montados sobre los modelos nuevos
+  celular sb-riocentro vértices 1796 mallas 3 suelo 0.0
+  celular sb-terrazas vértices 2456 mallas 3 suelo 0.0
+  celular sb-business vértices 1304 mallas 3 suelo 0.0
+  celular sb-piazza vértices 1216 mallas 3 suelo 0.0
+  celular sb-torre vértices 270 mallas 3 suelo 0.0
+  celular sb-bocca vértices 1748 mallas 3 suelo 0.0
+  celular sb-teatro vértices 1648 mallas 3 suelo 0.0
+  celular sb-kennedy vértices 952 mallas 3 suelo 0.0
+  celular sb-cenu vértices 1480 mallas 3 suelo 0.0
+  celular sb-ipac vértices 1480 mallas 3 suelo 0.0
+  celular sb-uees vértices 1576 mallas 3 suelo 0.0
+  celular sb-alhambra vértices 2420 mallas 3 suelo 0.0
+  celular sb-moderna vértices 1480 mallas 3 suelo 0.0
+  celular sb-marbol vértices 1652 mallas 3 suelo 0.0
+  celular sb-liceo vértices 1480 mallas 3 suelo 0.0
+  celular sb-navona vértices 2550 mallas 3 suelo 0.0
+  celular sb-lagos vértices 3604 mallas 3 suelo 0.0
+  celular sb-ueesdep vértices 1862 mallas 3 suelo 0.0
+  celular vértices de todos los lugares juntos 30974 | avisos 18 | sólidos 57
+2 fallas

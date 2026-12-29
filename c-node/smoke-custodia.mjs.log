@@ -1,0 +1,5 @@
+compu { meshes: 2, tris: 3416, info: [ 'custodiamalecon' ], pos: 5 }
+carril cerrado: apunta a v = -1.60
+celular { meshes: 2, tris: 3416, info: [ 'custodiamalecon' ], pos: 5 }
+carril cerrado: apunta a v = -1.60
+todo bien

@@ -1,0 +1,26 @@
+ok   mide lo que dice su tipo (largo y ancho) [[-2.7,0.21,-0.97],[2.71,1.2,0.98]]
+ok   el techo de la cabina está donde dice (para subirse) [[-0.29,0.41,-0.62],[0.39,1.83,0.61]]
+ok   la escalera va arriba y sobresale hacia adelante [[-2.9,1.93,-0.68],[0.61,2.16,0.68]]
+ok   el balde está abierto [[-2.29,0.28,-0.45],[-1.51,0.86,0.45]]
+ok   liviana 32717 triángulos de cerca, 2380 de lejos
+ok   cuatro ruedas, dos adelante y dos atrás, a los dos lados 
+ok   las ruedas tocan el piso 
+ok   faros adelante y luces rojas atrás 
+ok   la de lejos ocupa lo mismo y pisa la calle [[-2.87,0,-1.08],[2.7,2.15,1.07]]
+ok   sin números raros 
+ok   cnel_poer.json está y pesa poco 466 KB
+ok   cnel_poer.webp está y pesa poco 326 KB
+ok   cnel_poer-m.webp está y pesa poco 42 KB
+ok   la Poer de la calle y la militar siguen como estaban 
+ok   no entra al sorteo de los demás carros 
+ok   mientras se baja, la camioneta sencilla 
+ok   de cerca: su dibujo, cuatro ruedas y las dos puertas 
+ok   aunque se pida otra pintura, sigue blanca false
+ok   de lejos: la liviana, con las ruedas en la misma malla 
+ok   no parpadea entre una y otra en el límite 
+ok   la que manejas siempre va completa 
+ok   en el teléfono, dos completas a la vez como mucho 
+ok   la de los parqueos es la liviana con su dibujo 
+ok   circula de vez en cuando, una sola a la vez 7 de 528 carros en 10 minutos; hay una cerca el 36 % del tiempo
+ok   y anda como los demás 2178 m
+todo bien
