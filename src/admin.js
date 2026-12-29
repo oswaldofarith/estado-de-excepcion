@@ -5,6 +5,10 @@
 // A la gente se le pone cuánta camina en cada sector y cuánto sale cada tipo de persona en cada uno; en la pestaña
 // Lugares se cambia la descripción que se abre al tocar el aviso de cada lugar. El juego lo respeta.
 // Se guarda en este navegador y se puede copiar para que valga para todos (adminprefs.js, public/admin.json).
+// La pestaña Vehículos va distinta: la lista a la derecha, el modelo girando a la izquierda y, debajo de él, las opciones
+// del que se escogió (.adm-opts: nombre, colores, frecuencia y si sale). En el celular de pie el modelo queda arriba y
+// debajo se pasa de las opciones a la lista con dos botones (.adm-seg; la clase «ver-opts» dice cuál se ve).
+// La pestaña Radio (frases, diálogos y canciones de las emisoras) no usa el visor: es de adminradio.js.
 //
 // No está en ningún menú: se abre con ?admin (o #admin) en la dirección, con cinco toques seguidos en la portada o
 // escribiendo «admin» en la pantalla de inicio (main.js). Mientras está abierto el juego queda en pausa. El visor
@@ -18,6 +22,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { adminPrefs } from './adminprefs.js';
+import { RadioPanel } from './adminradio.js';
+import { radioPrefs } from './radioprefs.js';
+import { STATIONS } from './radio.js';
 import { MODELS, DETAILED, TAXI, PAINT_LIST, randomModelType, pickPaint, OWN_ID, ownPaint, ownColors } from './carmodels.js';
 import { SECTORES, sectorOf } from './sectores.js';
 import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
@@ -28,11 +35,15 @@ import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detai
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
-import { POSES } from './poses.js';
+import { POSES, POSES_HEROE } from './poses.js';
+import { BAILES } from './baile.js';
+import { nuevoRato, rato } from './ratos.js';
 import { disposeTree } from './north.js';
 import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
+import { cargaChelita, makeChelita } from './chelita.js';
+import { cargaGoyo, makeGoyo } from './goyo.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
 import { PEATONES3D, Peatones3D, interruptor } from './peatones3d.js';
 import { MILITAR, Soldado3D, Militares3D } from './militares3d.js';
@@ -68,7 +79,7 @@ const OTHER_CARS = [
   ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula solo por sus sectores: el sur, el Suburbio, el noroeste, Pascuales y Durán'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
   ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
-  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
+  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor', 'Va y viene entre los puertos y la Perimetral, y espera en los patios de contenedores'], ['rig_p10', 'Tráiler sin contenedor', 'El mismo cabezal con el chasis vacío: en la calle y en los patios de contenedores'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
 // los hechos con Tripo van juntos, arriba de los demás, y salen buscando «tripo» o con el botón de la lista
@@ -101,9 +112,9 @@ const SECCIONES = [
 const seccionDe = (it) => (SECCIONES.find((s) => s[4].includes(it.group)) || SECCIONES[1])[0];
 const ordenSeccion = (it) => { const k = SECCIONES.flatMap((s) => s[4]).indexOf(it.group); return it.tab !== 'ped' ? -1 : k < 0 ? 99 : k; };
 // los personajes de la historia que no tienen modelo propio: salen con el muñeco sencillo de la misión (missions.js)
-const CON_MODELO = new Set(['tu', 'jj', ...Object.keys(CAFIVAS3D)]);
+const CON_MODELO = new Set(['tu', 'jj', 'aracely', 'kleber', ...Object.keys(CAFIVAS3D)]);
 const DE_HISTORIA = Object.entries(CHARACTERS).filter(([id, c]) => c.npc && !CON_MODELO.has(id));
-const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares']];
+const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares'], ['rad', '📻', 'Radio']];
 
 // las poses de los personajes (poses.js) en el visor
 const conPoses = (it) => !!(it.kind || it.hero || it.cafiva || it.jj || it.pelado || it.p3d);
@@ -111,7 +122,8 @@ const anda = (V, camina, corre = 4.4) => (V.pose === 'corre' ? corre : V.walk ? 
 const ponPose = (h, V) => { h.gesto = V.pose; h.trote = V.pose === 'corre' ? 4.4 : 0; };
 
 export class Admin {
-  constructor({ world, getLandmarks, isTouch = false, onOpen, onClose } = {}) {
+  constructor({ world, getLandmarks, isTouch = false, clock, onOpen, onClose } = {}) {
+    this.clock = clock;
     this.world = world; this.getLandmarks = getLandmarks; this.isTouch = isTouch;
     this.onOpen = onOpen; this.onClose = onClose;
     this.isOpen = false;
@@ -120,6 +132,8 @@ export class Admin {
     this.sel = { car: null, ped: null, bld: null };
     this.filter = '';
     this.msg = '';
+    this.giraSolo = true; // los vehículos giran solos al escogerlos, hasta que se apague con su botón
+    this.reglas = false; // las reglas del juego, desplegadas arriba de la lista de Vehículos
     this.el = document.getElementById('admin');
     this.hooks = new Map(); // id → función original del gancho (para verlo aparte)
     addEventListener('keydown', (e) => this.key(e), true);
@@ -166,8 +180,8 @@ export class Admin {
       // el del personaje se edita como los de la calle (nombre y color), aunque no se pueda apagar
       items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.fijo ? t.model : null,
         ...(t.own ? { own: true, name0: t.model.name } : {}),
-        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : donde ? donde : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
-        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : donde ? 'Siempre activo' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.livery === 'muni' ? 'La que patrulla la ciudad con militares en el balde' : donde ? donde : t.fijo && t.livery === 'policia' ? 'La que hace rondas y te persigue cuando sube la alerta' : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.livery === 'muni' ? 'Siempre activa: patrulla la ciudad y las EAS' : donde ? 'Siempre activo' : t.fijo && t.livery === 'policia' ? 'Siempre activa: la usa la policía' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
     // los de la calle, solo si ya tienen su modelo
     for (const it of items) if (DE_TRIPO.has(it.id) && (it.lock || DETAILED.includes(it.m.id))) { it.tripo = true; if (!it.own) it.group = GRUPO_TRIPO; }
@@ -181,7 +195,9 @@ export class Admin {
     for (const [id, c] of Object.entries(CAFIVAS3D)) items.push({ tab: 'ped', id, group: 'Personajes', name: c.name, sub: 'Modelo 3D según su hoja de personaje: espera, camina y saluda.', cafiva: c, lock: 'Siempre activa: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'pelado', group: 'Personajes', name: 'Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaPelado, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'amigo-pelado', group: 'Personajes', name: 'Amigo de Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaAmigo, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
-    items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: true, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
+    items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: { carga: cargaJJ, make: makeJJ, alto: 1.02 }, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
+    items.push({ tab: 'ped', id: 'pj:aracely', group: 'Personajes', name: CHARACTERS.aracely.name, sub: 'Dueña de Víveres Chelita, en Sauces 9. Modelo 3D según su lámina: saluda, mira la hora, conversa y camina.', jj: { carga: cargaChelita, make: makeChelita, alto: 0.9 }, lock: 'Siempre en el juego: te espera frente a su tienda en las misiones de «La vacuna»' });
+    items.push({ tab: 'ped', id: 'pj:kleber', group: 'Personajes', name: CHARACTERS.kleber.name, sub: CHARACTERS.kleber.role + '. Modelo 3D según su lámina: saluda, mira la hora, conversa y camina.', jj: { carga: cargaGoyo, make: makeGoyo, alto: 1 }, lock: 'Siempre en el juego: te espera en Kennedy Norte en la misión «El motorizado»' });
     // quien te ofrece una misión te espera con el brazo en alto, igual que aquí
     for (const [id, c] of DE_HISTORIA) items.push({ tab: 'ped', id: 'pj:' + id, group: 'Personajes', name: c.name, sub: c.role, hail: true, npc: c.npc, llama: MISSIONS.some((m) => m.start && PLACES[m.start].who === id), lock: 'Siempre en el juego: sale en las misiones de «La vacuna»' });
     items.push({ tab: 'ped', id: 'officer', group: 'Policía y clientes de taxi', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
@@ -249,10 +265,12 @@ export class Admin {
     this.catalog();
     this.el.classList.remove('hidden');
     this.$ = null; // lienzo nuevo cada vez: el del visor anterior se soltó al cerrar
+    this.el.classList.toggle('en-autos', this.tab === 'car');
     this.paint();
     this.startViewer();
+    this.paintRadio();
     for (const [t] of TABS) if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
-    this.show(this.sel[this.tab]);
+    if (this.tab !== 'rad') this.show(this.sel[this.tab]);
     if (this.onOpen) this.onOpen();
   }
   close() {
@@ -260,6 +278,7 @@ export class Admin {
     this.isOpen = false;
     this.el.classList.add('hidden');
     this.stopViewer();
+    if (this.radio) { this.radio.close(); this.radio = null; }
     if (this.onClose) this.onClose();
   }
 
@@ -269,14 +288,15 @@ export class Admin {
     // escribiendo un nombre o una descripción: Esc solo sale del cuadro de texto
     if (e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text'))) {
       e.stopImmediatePropagation();
-      if (e.code === 'Escape') { e.preventDefault(); e.target.blur(); }
+      if (e.code === 'Escape' || (e.code === 'Enter' && e.target.matches('input[data-text]'))) { e.preventDefault(); e.target.blur(); }
       return;
     }
     e.stopImmediatePropagation();
     if (e.code === 'Escape') { e.preventDefault(); if (typing && this.filter) { e.target.value = ''; this.filter = ''; this.paintList(); } else this.close(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     // en los controles de colores y frecuencia, las flechas y el Espacio son de esos controles
-    if (e.target && e.target.closest && e.target.closest('.adm-edit')) return;
+    if (e.target && e.target.closest && e.target.closest('.adm-edit, summary')) return;
+    if (this.tab === 'rad' && !/^Digit/.test(e.code)) return;
     const list = this.visible();
     const i = list.indexOf(this.sel[this.tab]);
     if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
@@ -286,17 +306,28 @@ export class Admin {
     } else if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       if (this.sel[this.tab]) this.toggle(this.sel[this.tab]);
-    } else if (/^Digit[1-4]$/.test(e.code)) { e.preventDefault(); this.setTab(TABS[+e.code[5] - 1][0]); }
-    else if (e.code === 'KeyR') { e.preventDefault(); if (this.controls) this.controls.autoRotate = !this.controls.autoRotate; this.paintTools(); }
+    } else if (/^Digit[1-5]$/.test(e.code)) { e.preventDefault(); this.setTab(TABS[+e.code[5] - 1][0]); }
+    else if (e.code === 'KeyR') { e.preventDefault(); if (this.controls) this.giraSolo = this.controls.autoRotate = !this.controls.autoRotate; this.paintTools(); }
   }
 
   setTab(t) {
     if (t === this.tab) return;
     this.tab = t; this.msg = '';
+    this.paintRadio();
+    if (t === 'rad') { this.paintHead(); return; }
     if (!this.sel[t]) this.sel[t] = this.items.find((it) => it.tab === t) || null;
     this.paint();
     if (t === 'ped' && this.$) this.$.list.scrollTop = 0; // desde arriba: primero los personajes
     this.show(this.sel[t]);
+  }
+
+  // la pestaña Radio ocupa todo el panel; el visor queda tapado y quieto
+  paintRadio() {
+    const on = this.tab === 'rad';
+    this.el.classList.toggle('en-radio', on);
+    this.el.classList.toggle('en-autos', this.tab === 'car');
+    if (this.radio && !on) { this.radio.close(); this.radio = null; }
+    if (on && !this.radio) { this.$.radio.scrollTop = 0; this.radio = new RadioPanel(this.$.radio, { isTouch: this.isTouch, clock: this.clock }); }
   }
 
   visible() {
@@ -315,13 +346,14 @@ export class Admin {
     const on = !this.isOn(it);
     if (!on && !it.p3d && !it.mil && !it.umo && (it.tab === 'car' || it.tab === 'ped') && it.toggle) {
       const left = this.items.filter((q) => q.tab === it.tab && q.toggle && !q.p3d && !q.mil && !q.umo && q !== it && this.isOn(q)).length;
-      if (!left) { this.msg = it.tab === 'car' ? 'Tiene que quedar al menos un carro en la calle.' : 'Tiene que quedar al menos un tipo de persona en la calle.'; this.paintMsg(); return; }
+      if (!left) { this.msg = it.tab === 'car' ? 'Tiene que quedar al menos un carro en la calle.' : 'Tiene que quedar al menos un tipo de persona en la calle.'; this.paintMsg(true); return; }
     }
     const ok = adminPrefs.set(it.toggle, on);
     this.msg = ok ? '' : 'Este navegador no deja guardar: el cambio vale hasta que cierres el juego.';
     this.paintList(true);
     this.paintHead();
     this.paintInfo();
+    if (it.tab === 'car') this.paintMsg(true);
   }
 
   // ---------- dibujo del panel ----------
@@ -340,8 +372,11 @@ export class Admin {
         <div class="adm-view"><canvas class="adm-canvas"></canvas>
           <div class="adm-loading hidden">Cargando el modelo…</div>
           <div class="adm-info"></div>
-          <div class="adm-help">${touch ? 'Arrastra para girar · pellizca para acercar' : 'Arrastra para girar · rueda para acercar · clic derecho para mover'}</div>
+          <div class="adm-help">Arrastra para girar<span class="mas">${touch ? ' · pellizca para acercar' : ' · rueda para acercar · clic derecho para mover'}</span></div>
+          <div class="adm-chip"></div>
         </div>
+        <div class="adm-seg" role="group" aria-label="Qué se ve debajo del modelo"><button data-ver="opts">🎨 Opciones</button><button data-ver="lista">📋 Lista <small></small></button></div>
+        <div class="adm-opts"><div class="adm-optmsg" aria-live="polite"></div><div class="adm-optin"></div></div>
         <div class="adm-side">
           <input class="adm-search" type="search" placeholder="Buscar…" aria-label="Buscar" value="${esc(this.filter)}">
           <button class="adm-tripo hidden" data-tripo></button>
@@ -350,13 +385,18 @@ export class Admin {
           <div class="adm-list" role="list"></div>
           <div class="adm-foot">
             <div class="adm-btns"><button class="adm-reset" data-reset>Encender todo</button><button class="adm-reset" data-copy>📋 Copiar ajustes</button><button class="adm-reset hidden" data-base>Volver a los del juego</button></div>
-            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>4</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
+            <span>${touch ? 'Toca un modelo para verlo y su interruptor para apagarlo' : '<kbd>↑</kbd><kbd>↓</kbd> escoger · <kbd>Espacio</kbd> apagar o encender · <kbd>1</kbd>…<kbd>5</kbd> pestañas · <kbd>Esc</kbd> cerrar'}</span>
           </div>
         </div>
+        <div class="adm-radio"></div>
       </div>`;
     const q = (s) => this.el.querySelector(s);
     this.$ = { tabs: q('.adm-tabs'), list: q('.adm-list'), info: q('.adm-info'), msg: q('.adm-msg'), canvas: q('.adm-canvas'), view: q('.adm-view'), loading: q('.adm-loading'), search: q('.adm-search'), tripo: q('.adm-tripo') };
-    this.$.secs = q('.adm-secs');
+    this.$.secs = q('.adm-secs'); this.$.radio = q('.adm-radio');
+    this.$.opts = q('.adm-opts'); this.$.optin = q('.adm-optin'); this.$.optmsg = q('.adm-optmsg'); this.$.chip = q('.adm-chip'); this.$.seg = q('.adm-seg');
+    this.optsDe = null;
+    this.verOpts(false); // en el celular de pie se empieza por la lista
+    this.$.list.addEventListener('toggle', (e) => { if (e.target.matches('details.adm-rules')) this.reglas = e.target.open; }, true);
     this.$.list.addEventListener('scroll', () => this.marcaSeccion(), { passive: true });
     this.$.search.addEventListener('input', () => { this.filter = this.$.search.value; this.paintList(); });
     this.el.onclick = (e) => {
@@ -364,16 +404,20 @@ export class Admin {
       if (e.target.closest('[data-reset]')) { adminPrefs.reset(); this.msg = 'Todo encendido otra vez.'; this.paintList(true); this.paintHead(); this.paintInfo(); this.paintMsg(); return; }
       if (e.target.closest('[data-tripo]')) { this.filter = this.$.search.value = this.soloTripo() ? '' : 'Tripo'; this.paintList(); return; }
       if (e.target.closest('[data-copy]')) return this.copySettings();
-      if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.refreshTexts(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
+      if (e.target.closest('[data-base]')) { adminPrefs.useBase(); this.refreshTexts(); this.msg = 'Volvieron los ajustes del juego.'; this.lastShown = this.optsDe = null; this.show(this.cur, false); this.paintList(true); this.paintHead(); this.paintMsg(); return; }
+      const ver = e.target.closest('[data-ver]');
+      if (ver) return this.verOpts(ver.dataset.ver === 'opts');
+      if (e.target.closest('[data-cabsw]')) return this.toggle(this.cur);
+      if (e.target.matches('input[data-coladd]')) { this.nuevo = null; return; } // se abre el selector: lo que se escoja ahora es un color nuevo
       const rule = e.target.closest('[data-rule]');
       if (rule) return this.toggleRule(rule.dataset.rule);
       const crm = e.target.closest('[data-colrm]');
       if (crm) return this.removeColor(crm.dataset.colrm);
       if (e.target.closest('[data-colreset]')) return this.setColors(null);
       const frs = e.target.closest('[data-freqreset]');
-      if (frs) { for (const [k] of SECTORES) adminPrefs.setFreq(frs.dataset.freqreset, k, 1); this.paintList(true); this.paintFoot(); return; }
+      if (frs) { for (const [k] of SECTORES) adminPrefs.setFreq(frs.dataset.freqreset, k, 1); if (this.tab === 'car') this.paintOpts(); else this.paintList(true); this.paintFoot(); return; }
       const trs = e.target.closest('[data-textreset]');
-      if (trs) { this.setText(trs.dataset.textreset, null); this.paintList(true); return; }
+      if (trs) { this.setText(trs.dataset.textreset, null); if (this.tab === 'car') this.paintOpts(); this.paintList(true); return; }
       if (e.target.closest('.adm-edit')) {
         const sw3 = e.target.closest('[data-paint]');
         if (sw3) return this.setPaint(sw3.dataset.paint);
@@ -386,7 +430,7 @@ export class Admin {
       const sw = e.target.closest('[data-sw]');
       if (sw) { const it = this.items.find((q2) => q2.id === sw.dataset.sw); if (it) { if (this.sel[this.tab] !== it) this.show(it); this.toggle(it); } return; }
       const row = e.target.closest('[data-id]');
-      if (row) { const it = this.items.find((q2) => q2.id === row.dataset.id); if (it) { this.show(it); this.paintList(true); } return; }
+      if (row) { const it = this.items.find((q2) => q2.id === row.dataset.id); if (it) { this.show(it); this.paintList(true); this.verOpts(true); } return; }
       const sw2 = e.target.closest('[data-paint]');
       if (sw2) return this.setPaint(sw2.dataset.paint);
       const pose = e.target.closest('[data-pose]');
@@ -398,13 +442,17 @@ export class Admin {
     // el nombre y la descripción se guardan mientras se escribe (la lista se repinta al salir del cuadro)
     this.el.oninput = (e) => {
       const r = e.target.closest('[data-freq]'); if (r) { const o = r.parentElement.querySelector('output'); if (o) o.textContent = freqLabel(+r.value); return; }
-      const t = e.target.closest('[data-text]'); if (t) this.setText(t.dataset.text, t.value, t);
+      const t = e.target.closest('[data-text]'); if (t) { this.setText(t.dataset.text, t.value, t); return; }
+      // el selector de color abierto: el modelo se va pintando con lo que se ve ahí, sin guardar todavía (tick)
+      if (e.target.matches('input[data-coladd]')) this.prueba = e.target.value;
     };
     this.el.onchange = (e) => {
       const r = e.target.closest('[data-freq]');
-      if (r) { adminPrefs.setFreq(r.dataset.fid, r.dataset.freq, +r.value); this.paintFoot(); return; }
+      if (r) { adminPrefs.setFreq(r.dataset.fid, r.dataset.freq, +r.value); this.paintFoot(); this.marcaOpts(); return; }
+      // (el nombre ya quedó en la lista mientras se escribía: no se la repinta, para no perder el toque que viene)
+      if (this.tab === 'car' && e.target.closest('[data-text]')) { e.target.value = this.cur.name; return; }
       if (e.target.closest('[data-text]')) { this.paintList(true); this.paintInfo(); return; }
-      if (e.target.matches('input[data-coladd]')) this.addColor(e.target.value);
+      if (e.target.matches('input[data-coladd]')) { this.dejaPrueba(); this.addColor(e.target.value); }
     };
     this.paintHead();
     this.paintList();
@@ -413,11 +461,12 @@ export class Admin {
   paintFoot() { if (this.$) this.el.querySelector('[data-base]').classList.toggle('hidden', !adminPrefs.own); }
   // las reglas del juego van arriba de la lista (se desplazan con ella), en todas las pestañas y sin búsqueda
   rulesHtml() {
-    return '<div class="adm-rules" role="group" aria-label="Reglas del juego"><div class="adm-group">Reglas del juego</div>' + RULES.map(([k, ico, name, sub, g]) => {
+    const autos = this.tab === 'car'; // en Vehículos van plegadas, para que la lista empiece por los carros
+    return (autos ? `<details class="adm-rules"${this.reglas ? ' open' : ''}><summary>⚙️ Reglas del juego</summary>` : '<div class="adm-rules" role="group" aria-label="Reglas del juego"><div class="adm-group">Reglas del juego</div>') + RULES.map(([k, ico, name, sub, g]) => {
       const on = !adminPrefs.isOff(k);
       return `<div class="adm-row rule${on ? '' : ' off'}"><span class="ico" aria-hidden="true">${ico}</span><span class="txt"><b>${esc(name)}</b><small>${on ? `Encendid${g} en el juego` : esc(sub)}</small></span>
         <button class="sw${on ? ' on' : ''}" data-rule="${k}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(name)}"><i></i></button></div>`;
-    }).join('') + '</div>';
+    }).join('') + (autos ? '</details>' : '</div>');
   }
   paintRules() {
     const el = this.$ && this.$.list.querySelector('.adm-rules');
@@ -436,7 +485,7 @@ export class Admin {
     if (!this.$) return;
     this.$.tabs.innerHTML = TABS.map(([t, ico, label]) => {
       const all = this.items.filter((it) => it.tab === t && (it.toggle || it.place)), on = all.filter((it) => this.isOn(it)).length;
-      const n = t === 'lug' ? `${all.length}` : `${on}/${all.length}`;
+      const n = t === 'rad' ? STATIONS.length : t === 'lug' ? `${all.length}` : `${on}/${all.length}`;
       return `<button role="tab" data-tab="${t}" aria-selected="${t === this.tab}" class="${t === this.tab ? 'on' : ''}">${ico} ${label} <small>${n}</small></button>`;
     }).join('');
   }
@@ -458,20 +507,21 @@ export class Admin {
         <span class="txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>
         ${it.toggle ? `<button class="sw${on ? ' on' : ''}" data-sw="${esc(it.id)}" role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button>`
           : it.place ? (it.edited ? '<span class="lock" title="Descripción cambiada">cambiada</span>' : '') : '<span class="lock" title="Siempre activo">siempre</span>'}</div>`;
-      if (cur && it.m && it.toggle) html += this.editHtml(it);
-      else if (cur && it.m && it.own) html += this.ownEditHtml(it);
-      else if (cur && it.kind && it.toggle) html += this.pedEditHtml(it);
+      // (las opciones de un vehículo no van aquí: van debajo del modelo, paintOpts)
+      if (cur && it.kind && it.toggle) html += this.pedEditHtml(it);
       else if (cur && it.place) html += this.placeEditHtml(it);
     }
     if (sec) html += '</section>';
     if (!list.length) html = '<div class="adm-empty">Nada con ese nombre.</div>';
     if (!this.filter.trim()) html = this.rulesHtml() + html;
+    if (this.tab === 'car') this.$.seg.querySelector('small').textContent = list.length;
     this.$.list.innerHTML = html;
     this.paintSecciones(list);
     const n = this.items.filter((it) => it.tab === this.tab && it.tripo).length, solo = this.soloTripo();
     this.$.tripo.classList.toggle('hidden', !n);
     this.$.tripo.classList.toggle('on', solo);
-    this.$.tripo.textContent = solo ? 'Ver todos los vehículos' : `✨ Ver solo los hechos con Tripo (${n})`;
+    this.$.tripo.innerHTML = solo ? 'Ver todos<span class="mas"> los vehículos</span>' : `✨ <span class="mas">Ver solo los hechos con </span>Tripo (${n})`;
+    this.$.tripo.setAttribute('aria-label', solo ? 'Ver todos los vehículos' : `Ver solo los hechos con Tripo (${n})`);
     if (keepScroll) {
       this.$.list.scrollTop = st;
       const cur = this.$.list.querySelector('.cur');
@@ -499,11 +549,32 @@ export class Admin {
     if (!k) for (const s of L.querySelectorAll('.adm-sec')) if (!k || s.getBoundingClientRect().top <= top) k = s.dataset.sec;
     for (const b of this.$.secs.children) { const on = b.dataset.irsec === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   }
-  paintMsg() { if (this.$) this.$.msg.textContent = this.msg || ''; }
+  // deOpts: el aviso es de lo que se tocó en las opciones de un vehículo, y sale ahí en vez de sobre la lista
+  paintMsg(deOpts = false) {
+    if (!this.$) return;
+    this.$.msg.textContent = this.$.optmsg.textContent = this.msg || '';
+    this.el.classList.toggle('msg-opts', deOpts && this.tab === 'car');
+  }
+  // en el celular de pie: debajo del modelo van las opciones o la lista (en lo demás se ven las dos)
+  verOpts(on) {
+    this.el.classList.toggle('ver-opts', on);
+    for (const b of this.$.seg.children) { const y = (b.dataset.ver === 'opts') === on; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); }
+  }
+  // sobre el modelo de un vehículo, solo los botones para mirarlo; lo demás va debajo, en sus opciones
+  paintInfoAuto(it) {
+    const V = this.view, B = [], btn = (k, label, largo, on) => `<button data-tool="${k}" class="${on ? 'on' : ''}" title="${largo}" aria-label="${largo}">${label}</button>`;
+    if (this.deCerca(it) && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', V.detail ? '✨ Detallado' : '🧊 Sencillo', V.detail ? 'Modelo detallado: tocar para ver el sencillo' : 'Modelo sencillo: tocar para ver el detallado', V.detail));
+    if (this.hasDoors) B.push(btn('open', V.open ? '🚪 Cerrar' : '🚪 Abrir', V.open ? 'Cerrar las puertas' : this.hasDoors === 'todo' ? 'Abrir puertas, capó y compuerta' : 'Abrir las puertas', V.open));
+    B.push(btn('spin', '🔄 Girar', 'Girar solo', this.controls && this.controls.autoRotate), btn('fit', '🎯 Centrar', 'Volver a encuadrar'));
+    this.$.info.innerHTML = `<div class="adm-tools">${B.join('')}</div>`;
+    this.$.chip.textContent = it.name;
+    this.paintCab(it);
+  }
   paintInfo() {
     if (!this.$) return;
     const it = this.cur;
     if (!it) { this.$.info.innerHTML = ''; return; }
+    if (it.tab === 'car') return this.paintInfoAuto(it);
     if (it.place) {
       // los lugares no tienen un modelo aparte: la ficha muestra el aviso tal como sale en el juego
       this.$.info.innerHTML = `<div class="nm"><b>📍 ${esc(it.name)}</b><small>${esc(it.sub || 'Sin descripción: el aviso muestra solo el nombre.')}</small>
@@ -512,32 +583,23 @@ export class Admin {
     }
     const on = this.isOn(it);
     let tools = '';
-    if (it.m && (!it.lock || it.own)) {
-      const V = this.view;
-      // los colores con que sale en la calle (se editan en la lista, debajo del carro); tocar uno lo pinta en el visor
-      // (en el carro del personaje, tocar uno se lo pone en el juego)
-      const cols = it.own ? ownColors() : it.toggle ? carColors(it.m.id) : [];
-      if (cols.length || it.m.o.tx) tools += `<div class="adm-paints" role="group" aria-label="Ver en un color">${cols.map((c) => `<button data-paint="${c}" style="background:${c}" class="${V.paint === c && !V.taxi ? 'on' : ''}" aria-label="Ver en ${c}"></button>`).join('')}
-        ${it.m.o.tx ? `<button data-paint="taxi" class="taxi${V.taxi ? ' on' : ''}" aria-label="Taxi amarillo">TAXI</button>` : ''}</div>`;
-    }
     const btn = (k, label, on2) => `<button data-tool="${k}" class="${on2 ? 'on' : ''}">${label}</button>`;
     const B = [];
-    if (this.deCerca(it) && hasDetail(detId(it.m)) && !it.lock) B.push(btn('detail', this.view.detail ? '✨ Detallado' : '🧊 Sencillo', this.view.detail));
-    if (this.hasDoors) B.push(btn('open', this.view.open ? '🚪 Cerrar' : this.hasDoors === 'todo' ? '🚪 Abrir todo' : '🚪 Abrir puertas', this.view.open));
     if (it.kind || it.hero || it.officer || it.hail || it.cafiva || it.jj || it.pelado || it.p3d) B.push(btn('walk', this.view.walk ? '🚶 Caminando' : '🧍 Quieto', this.view.walk));
     if (it.mil) for (const [k, l] of [['guardia', '💂 De guardia'], ['balde', '🛻 En la camioneta'], ['sentado', '🪑 Sentado']]) B.push(btn('mil:' + k, l, (this.view.mil || 'guardia') === k));
     if (it.umo) for (const [k, l] of [['guardia', '🛡️ Con escudo'], ['descanso', '💂 Descanso'], ['firme', '🧍 Sin escudo'], ['alerta', '🚨 En alerta'], ['anda', '🚶 Caminando']]) B.push(btn('umo:' + k, l, (this.view.umo || 'guardia') === k));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     // las poses, por su nombre (los policías y quien pide carrera son figuras de una pieza: no mueven los brazos)
-    if (conPoses(it)) tools += `<div class="adm-poses" role="group" aria-label="Poses"><b>Poses</b>${POSES.map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
+    if (conPoses(it)) tools += `<div class="adm-poses" role="group" aria-label="Poses"><b>Poses</b>${(it.hero ? [...POSES_HEROE, ...POSES] : POSES).map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
+    if (it.cafiva) tools += `<div class="adm-poses" role="group" aria-label="Bailes"><b>Bailes</b>${BAILES.map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
     tools += `<div class="adm-tools">${B.join('')}</div>`;
     const state = it.toggle ? (on ? '<span class="st on">Encendido en el juego</span>' : `<span class="st off">Apagado en el juego</span>${it.offNote ? `<small>${esc(it.offNote)}</small>` : ''}`)
       : `<span class="st lock">${esc(it.lock || 'Siempre activo')}</span>`;
     this.$.info.innerHTML = `<div class="nm"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${state}</div>${tools}`;
-    const fila = this.$.info.querySelector('.adm-poses'), cur = fila && fila.querySelector('.on'); // en el celular la fila se desliza: que se vea la escogida
-    if (fila) { fila.scrollLeft = this.posesX || 0; if (cur) { const a = cur.offsetLeft - 60, b = cur.offsetLeft + cur.offsetWidth + 60 - fila.clientWidth; if (fila.scrollLeft > a) fila.scrollLeft = a; else if (fila.scrollLeft < b) fila.scrollLeft = b; } fila.onscroll = () => { this.posesX = fila.scrollLeft; }; }
+    const X = this.posesX || (this.posesX = []); // en el celular cada fila (poses, bailes) se desliza: que se vea la escogida
+    this.$.info.querySelectorAll('.adm-poses').forEach((fila, i) => { const cur = fila.querySelector('.on'); fila.scrollLeft = X[i] || 0; if (cur) { const a = cur.offsetLeft - 60, b = cur.offsetLeft + cur.offsetWidth + 60 - fila.clientWidth; if (fila.scrollLeft > a) fila.scrollLeft = a; else if (fila.scrollLeft < b) fila.scrollLeft = b; } fila.onscroll = () => { X[i] = fila.scrollLeft; }; });
   }
   // escoger una pose; tocar la misma otra vez la quita
   setPose(id) { const V = this.view; V.pose = V.pose === id ? null : id; V.walk = false; this.paintInfo(); }
@@ -562,7 +624,7 @@ export class Admin {
     c.enableDamping = true; c.dampingFactor = 0.1;
     c.autoRotate = true; c.autoRotateSpeed = 1.6;
     c.maxPolarAngle = Math.PI * 0.495;
-    c.addEventListener('start', () => { if (c.autoRotate) { c.autoRotate = false; this.paintTools(); } });
+    c.addEventListener('start', () => { this.tocado = true; if (c.autoRotate) { c.autoRotate = false; this.paintTools(); } });
     this.floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#59626b' }));
     this.grid = new THREE.GridHelper(2, 20, '#7d8792', '#6a737c');
     scene.add(this.floor, this.grid);
@@ -580,8 +642,9 @@ export class Admin {
       this.raf = requestAnimationFrame(loop);
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
+      if (this.tab === 'rad') return; // el visor está tapado
       this.tick(dt);
-      c.update();
+      c.update(dt); // con el tiempo que pasó: gira igual de rápido en cualquier pantalla
       r.render(scene, this.camera);
     };
     this.raf = requestAnimationFrame(loop);
@@ -606,13 +669,23 @@ export class Admin {
     const a = (ay && ay.height && V.width < 760 ? ay.bottom - V.top : 0) + 8, b = (nm && nm.right > V.left + V.width * 0.42 ? nm.top : po.top) - V.top - 8;
     return b - a > V.height * 0.3 ? [a, b] : null;
   }
+  // lo mismo para un vehículo: entre el borde de arriba y sus botones (acostado el celular, los botones van a un lado)
+  libreAuto() {
+    const V = this.$.view.getBoundingClientRect(), t = this.el.querySelector('.adm-info .adm-tools'), T = t && t.getBoundingClientRect(), h = V.height;
+    const a = V.width < 500 ? 26 : 8, b = T && T.height && T.height < 100 && T.top - V.top > h * 0.5 ? T.top - V.top - 4 : h - 8;
+    return b - a > h * 0.4 ? [a, b] : [0, h];
+  }
   resize() {
     if (!this.renderer) return;
     const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // en pantallas angostas la ficha tapa la parte de abajo: el modelo se dibuja un poco más arriba
-    const gente = this.cur && conPoses(this.cur) && this.libre(), up = gente ? Math.round(h / 2 - (gente[0] + gente[1]) / 2) : w < 760 ? Math.round(h * 0.16) : 0;
+    this.corre();
+    if (this.cur && this.cur.tab === 'car' && !this.tocado) this.fit(true); // al voltear el celular o la tablet, si no se lo ha movido con el dedo
+  }
+  // en pantallas angostas la ficha tapa la parte de abajo: el modelo se dibuja un poco más arriba
+  corre() {
+    const w = Math.max(10, this.$.view.clientWidth), h = Math.max(10, this.$.view.clientHeight), auto = !!this.cur && this.cur.tab === 'car', gente = this.cur && (auto ? this.libreAuto() : conPoses(this.cur) && this.libre()), up = gente ? Math.round(h / 2 - (gente[0] + gente[1]) / 2 + (auto ? this.desfase || 0 : 0)) : w < 760 ? Math.round(h * 0.16) : 0;
     if (up) this.camera.setViewOffset(w, h, 0, up, w, h); else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
@@ -636,7 +709,10 @@ export class Admin {
     this.sel[it.tab] = it;
     this.cur = it;
     if (!this.renderer) return;
-    if (it !== this.lastShown) {
+    const auto = it.tab === 'car', otro = it !== this.lastShown;
+    if (otro) {
+      this.prueba = this.antes = this.nuevo = null;
+      if (auto && refit) { this.controls.autoRotate = this.giraSolo; this.tocado = false; }
       // color guardado del modelo (el último que se escogió en el visor)
       if (it.m && it.own) { this.view.taxi = false; this.view.paint = ownPaint(); }
       else if (it.m) {
@@ -648,11 +724,14 @@ export class Admin {
       this.lastShown = it;
     }
     this.clearModel();
+    if (auto && this.optsDe !== it) this.paintOpts();
+    if (auto && refit) { this.paintInfo(); this.resize(); } // sus opciones le dejan más o menos alto al visor
     let obj = null, err = null;
     try { obj = this.build(it); } catch (e) { err = e; console.error(e); }
     if (obj) this.place(obj, refit);
     else if (!err && it.hook) { /* se arma cuando llegan los datos */ }
     this.$.info && this.paintInfo();
+    if (obj && auto && (refit || !this.tocado)) this.fit(!refit);
     if (obj && conPoses(it)) { this.resize(); if (refit) this.fit(); } // ya con la ficha puesta: la persona va entera en lo que queda libre
     if (err) { this.msg = 'No se pudo armar este modelo aparte.'; this.paintMsg(); }
     else if (this.msg && !/guardar|al menos/.test(this.msg)) { this.msg = ''; this.paintMsg(); }
@@ -702,8 +781,27 @@ export class Admin {
     }
     return box;
   }
-  fit() {
+  // a qué distancia un vehículo cabe entero dando toda la vuelta: las esquinas de su caja, en la franja libre
+  distAuto(box, dir) {
+    const V = this.$.view, H = Math.max(1, V.clientHeight), [a, b] = this.libreAuto(), s = box.getSize(new THREE.Vector3()).multiplyScalar(0.5), cos = Math.hypot(dir.x, dir.z);
+    const tv = Math.tan((this.camera.fov * Math.PI) / 360), P = [];
+    for (let i = 0; i < 24; i++) for (const q of [1, -1]) for (const y of [s.y, -s.y]) {
+      const t = (i / 24) * Math.PI * 2, cerca = s.x * Math.sin(t) + q * s.z * Math.cos(t);
+      P.push([Math.abs(s.x * Math.cos(t) - q * s.z * Math.sin(t)), y * cos - cerca * dir.y, cerca * cos + y * dir.y]);
+    }
+    // a esa distancia, hasta dónde llega dando la vuelta: a los lados, arriba y abajo (1: el borde del visor)
+    const mide = (d) => { let x = 0, m = -9, n = 9; for (const [l, y, z] of P) { const k = tv * Math.max(0.05, d - z); x = Math.max(x, l / k / this.camera.aspect); m = Math.max(m, y / k); n = Math.min(n, y / k); } return [x, m, n]; };
+    let lo = Math.max(...P.map((c) => c[2])) + 0.1, hi = lo + 200;
+    for (let i = 0; i < 40; i++) { const d = (lo + hi) / 2, [x, m, n] = mide(d); if (x > 0.94 || (m - n) / 2 > (0.95 * (b - a)) / H) lo = d; else hi = d; }
+    const [, m, n] = mide(hi);
+    this.desfase = -((m + n) / 2) * (H / 2); // lo de cerca baja más de lo que sube lo de lejos: se lo centra en la franja
+    this.corre();
+    return hi;
+  }
+  // sigue: un vehículo se vuelve a encuadrar desde donde se lo estaba viendo, sin saltar
+  fit(sigue = false) {
     if (!this.model) return;
+    this.tocado = false;
     let box = this.boxOf(this.model);
     if (box.isEmpty()) return;
     // un lugar grande con pista o patio: se encuadra lo que se levanta, si es bastante más chico que el todo
@@ -719,6 +817,11 @@ export class Admin {
     const dist0 = fit * (this.cur && this.cur.tab === 'ped' && !this.personBox ? 1.35 : 1.05);
     const dir = new THREE.Vector3(0.78, 0.42, 0.62).normalize(), fr0 = this.cur && conPoses(this.cur) && this.libre();
     let dist = dist0;
+    if (this.cur && this.cur.tab === 'car') {
+      const va = cam.position.clone().sub(this.controls.target);
+      if (sigue && va.length() > 0.1) dir.copy(va); else dir.set(0.78, 0.36, 0.62);
+      dir.normalize(); dist = this.distAuto(box, dir);
+    }
     if (fr0) { // una persona: de los pies a la mano levantada, en la franja libre
       const V = this.$.view, alto = box.max.y * 1.2, seno = 0.32, vis = alto * Math.sqrt(1 - seno * seno) + box.max.y * 0.32 * seno * 2;
       dir.set(0.78, seno / Math.sqrt(1 - seno * seno) * Math.hypot(0.78, 0.62), 0.62).normalize(); c.y = alto * 0.49;
@@ -815,45 +918,93 @@ export class Admin {
   }
   setPaint(c) {
     const it = this.cur;
+    this.dejaPrueba();
     if (it && it.m && it.own) return this.setOwnPaint(c);
     if (!it || !it.m || it.lock) return;
     if (c === 'taxi') { this.view.taxi = !!it.m.o.tx; }
     else { this.view.taxi = false; this.view.paint = c; }
     adminPrefs.setPaint(it.m.id, this.view.taxi ? 'taxi' : this.view.paint);
     this.show(it, false);
-    // la ficha del carro en la lista marca el color que se ve
-    if (this.$) for (const ch of this.$.list.querySelectorAll('.adm-edit .chip')) ch.classList.toggle('on', !this.view.taxi && ch.firstElementChild.dataset.paint === this.view.paint);
+    this.marcaOpts();
   }
 
-  // ---------- colores y frecuencia de los carros de la calle ----------
-  editHtml(it) {
-    const id = it.m.id, own = adminPrefs.colors(id), cols = carColors(id), V = this.view;
-    const chips = cols.map((c) => `<span class="chip${V.paint === c && !V.taxi ? ' on' : ''}"><button data-paint="${c}" style="background:${c}" aria-label="Ver en ${c}"></button><button class="x" data-colrm="${c}" aria-label="Quitar ${c}">✕</button></span>`).join('');
-    const nm = adminPrefs.text('nombre:' + id);
-    return `<div class="adm-edit" data-edit="${esc(id)}">
-      <div class="ttl">Nombre <small>el que se ve al subirte${nm ? `; el del juego es ${esc(it.name0)}` : ''}</small></div>
-      <input class="txtin" type="text" maxlength="60" value="${esc(it.name)}" data-text="nombre:${esc(id)}" aria-label="Nombre del carro" autocomplete="off" spellcheck="false">
-      ${nm ? `<button class="lnk" data-textreset="nombre:${esc(id)}">Volver al nombre del juego</button>` : ''}
-      <div class="ttl">Colores en la calle <small>${own ? `${cols.length} escogidos; sale con uno al azar` : 'los de siempre'}</small></div>
-      <div class="cols">${chips}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
-      ${own ? '<button class="lnk" data-colreset>Volver a los colores de siempre</button>' : ''}
-      <div class="ttl">Frecuencia por sector <small>×1 es lo normal; «Nunca» no sale ahí</small></div>
-      ${this.freqRows(id, 4, 'Frecuencia')}
+  // ---------- las opciones del vehículo escogido, debajo del modelo ----------
+  // nombre, colores y frecuencia por sector de los de la calle; nombre y color del carro del personaje; los demás solo se ven
+  paintOpts() {
+    if (!this.$) return;
+    const it = this.sel.car, O = this.$.opts, st = this.optsDe === it ? O.scrollTop : 0;
+    this.optsDe = it;
+    this.$.optin.innerHTML = it ? `<div class="cab">${this.cabHtml(it)}</div>${it.toggle || it.own ? this.autoHtml(it) : ''}` : '';
+    this.marcaOpts();
+    O.scrollTop = st;
+  }
+  // el nombre del vehículo y si sale en el juego
+  cabHtml(it) {
+    const on = this.isOn(it);
+    return `<div class="txt"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</div>
+      ${it.toggle ? `<label class="sale${on ? '' : ' no'}"><span>${on ? 'Sale en la calle' : 'Apagado: no sale'}</span><button class="sw${on ? ' on' : ''}" data-cabsw role="switch" aria-checked="${on}" aria-label="${on ? 'Apagar' : 'Encender'} ${esc(it.name)}"><i></i></button></label>`
+        : `<p class="fijo">🔒 ${esc(it.lock || 'Siempre activo')}${it.own ? '' : '. Aquí solo se lo puede ver.'}</p>`}`;
+  }
+  paintCab(it) {
+    const c = this.$.optin.querySelector('.cab');
+    if (!c || this.optsDe !== it) return;
+    const foco = c.contains(document.activeElement);
+    c.innerHTML = this.cabHtml(it);
+    if (foco) { const b = c.querySelector('button'); if (b) b.focus(); }
+  }
+  autoHtml(it) {
+    const id = it.m.id, own = !!it.own, volver = (d, t) => `<button class="lnk" ${d}>${t}</button>`;
+    return `<div class="adm-edit auto${own ? ' mio' : ''}" data-edit="${esc(id)}">
+      <section class="nom">
+        <div class="ttl"><span>Nombre</span>${volver(`data-textreset="nombre:${esc(id)}"`, 'Volver al del juego')}</div>
+        <input class="txtin" type="text" maxlength="60" value="${esc(it.name)}" data-text="nombre:${esc(id)}" aria-label="Nombre ${own ? 'de tu carro' : 'del carro'}" autocomplete="off" spellcheck="false" enterkeyhint="done">
+      </section>
+      <section class="col">
+        <div class="ttl"><span>${own ? 'Color' : 'Colores en la calle'}</span>${volver('data-colreset', own ? 'Volver al plateado' : 'Volver a los de siempre')}</div>
+        <p>${own ? 'Toca uno y tu carro queda de ese color en el juego.' : 'Toca uno para verlo. En la calle sale con uno de estos, al azar.'}</p>
+        <div class="cols"><span class="chips">${this.chipsHtml(it)}</span>${it.m.o.tx && !own ? '<button class="taxi" data-paint="taxi" aria-label="Ver de taxi">TAXI</button>' : ''}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
+        <button class="quitar" data-colrm=""><i></i><span>Quitar este color</span></button>
+      </section>
+      ${own ? '' : `<section class="fre">
+        <div class="ttl"><span>Cuánto sale en cada sector</span>${volver(`data-freqreset="${esc(id)}"`, 'Todo normal')}</div>
+        ${this.freqRows(id, 4, 'Frecuencia', false)}
+      </section>`}
     </div>`;
   }
-  // el carro del personaje: su nombre y su color (no sale en la calle, así que no tiene frecuencia)
-  ownEditHtml(it) {
-    const id = it.m.id, cur = ownPaint(), cols = ownColors(), mine = adminPrefs.colors(id) || adminPrefs.pick(id);
-    const chips = cols.map((c) => `<span class="chip${cur === c ? ' on' : ''}"><button data-paint="${c}" style="background:${c}" aria-label="Ponerle ${c}"></button><button class="x" data-colrm="${c}" aria-label="Quitar ${c}">✕</button></span>`).join('');
-    const nm = adminPrefs.text('nombre:' + id);
-    return `<div class="adm-edit" data-edit="${esc(id)}">
-      <div class="ttl">Nombre <small>el que se ve al subirte y en los avisos de tu carro${nm ? `; el del juego es ${esc(it.name0)}` : ''}</small></div>
-      <input class="txtin" type="text" maxlength="60" value="${esc(it.name)}" data-text="nombre:${esc(id)}" aria-label="Nombre de tu carro" autocomplete="off" spellcheck="false">
-      ${nm ? `<button class="lnk" data-textreset="nombre:${esc(id)}">Volver al nombre del juego</button>` : ''}
-      <div class="ttl">Colores <small>toca uno y tu carro queda de ese color en el juego; también puedes pintarlo en la gasolinera</small></div>
-      <div class="cols">${chips}<label class="add" title="Agregar un color">＋<input type="color" value="#2f6fb0" data-coladd aria-label="Agregar un color"></label></div>
-      ${mine ? '<button class="lnk" data-colreset>Volver al plateado y los colores de siempre</button>' : ''}
-    </div>`;
+  chipsHtml(it) { return colsOf(it).map((c) => `<span class="chip"><button data-paint="${c}" style="background:${c}" aria-label="${it.own ? 'Ponerle' : 'Ver en'} ${c}"></button></span>`).join(''); }
+  // la paleta cambió: se repinta sola, sin tocar el selector de color (puede seguir abierto)
+  paintColores() {
+    const c = this.$ && this.$.optin.querySelector('.chips');
+    if (c && this.cur) c.innerHTML = this.chipsHtml(this.cur);
+    this.marcaOpts();
+  }
+  // marca el color que se ve, el que se puede quitar, y qué «volver» hace falta
+  marcaOpts() {
+    const E = this.$ && this.$.optin.querySelector('.adm-edit'), it = this.sel.car;
+    if (!E || !it) return;
+    const V = this.view, id = it.m.id, q = (s) => E.querySelector(s), ver = V.taxi ? 'taxi' : V.paint;
+    for (const b of E.querySelectorAll('[data-paint]')) {
+      const on = b.dataset.paint === ver;
+      (b.closest('.chip') || b).classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    }
+    const x = q('.quitar'), cols = colsOf(it), hay = !V.taxi && cols.includes(V.paint) && cols.length > 1;
+    x.disabled = !hay; x.dataset.colrm = hay ? V.paint : ''; x.firstElementChild.style.background = V.taxi ? TAXI : V.paint;
+    q('[data-textreset]').hidden = !adminPrefs.text('nombre:' + id);
+    q('[data-colreset]').hidden = !adminPrefs.colors(id) && !(it.own && adminPrefs.pick(id));
+    const f = q('[data-freqreset]'); if (f) f.hidden = !adminPrefs.hasFreq(id);
+  }
+  // el selector de color abierto pinta el modelo sin guardar; al escoger (o al tocar otra cosa) vuelve lo que había
+  verPrueba(c) {
+    const V = this.view;
+    if (!this.cur || !this.cur.m || !/^#[0-9a-f]{6}$/i.test(c)) return;
+    this.antes = this.antes || { paint: V.paint, taxi: V.taxi };
+    V.paint = c.toLowerCase(); V.taxi = false;
+    this.show(this.cur, false);
+  }
+  dejaPrueba() {
+    this.prueba = null;
+    if (this.antes) Object.assign(this.view, this.antes);
+    this.antes = null;
   }
   setOwnPaint(c) {
     const it = this.cur;
@@ -862,15 +1013,15 @@ export class Admin {
     this.msg = ok ? '' : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
     this.view.taxi = false; this.view.paint = c.toLowerCase();
     this.show(it, false);
-    this.paintList(true); this.paintFoot(); this.paintMsg();
+    this.marcaOpts(); this.paintFoot(); this.paintMsg(true);
   }
   // los ocho sectores con su deslizador; fid: de quién es la frecuencia (un carro, 'ped:<tipo>' o 'ped:*')
-  freqRows(fid, max, what) {
+  freqRows(fid, max, what, volver = true) {
     const rows = SECTORES.map(([k, name]) => {
       const v = adminPrefs.freq(fid, k);
       return `<label class="fq"><span>${esc(name)}</span><input type="range" min="0" max="${max}" step="0.25" value="${v}" data-fid="${esc(fid)}" data-freq="${k}" aria-label="${what} en ${esc(name)}"><output>${freqLabel(v)}</output></label>`;
     }).join('');
-    return `<div class="fqs">${rows}</div>${adminPrefs.hasFreq(fid) ? `<button class="lnk" data-freqreset="${esc(fid)}">Todo normal</button>` : ''}`;
+    return `<div class="fqs">${rows}</div>${volver && adminPrefs.hasFreq(fid) ? `<button class="lnk" data-freqreset="${esc(fid)}">Todo normal</button>` : ''}`;
   }
   // cuánto sale este tipo de persona en cada sector
   pedEditHtml(it) {
@@ -899,9 +1050,17 @@ export class Admin {
     const ok = adminPrefs.setText(k, v);
     this.refreshTexts();
     this.msg = ok ? '' : 'Este navegador no deja guardar: vale hasta que cierres el juego.';
-    this.paintMsg(); this.paintFoot();
-    if (el) {
-      const row = el.closest('.adm-edit') && el.closest('.adm-edit').previousElementSibling, it = this.cur;
+    const it = this.cur;
+    this.paintMsg(true); this.paintFoot();
+    if (it && it.tab === 'car') {
+      // el nombre de un vehículo: en su fila de la lista y sobre las opciones, mientras se escribe
+      for (const f of this.$.list.querySelectorAll('.adm-row[data-id]')) if (f.dataset.id === it.id) f.querySelector('.txt b').textContent = it.name;
+      const b = this.$.optin.querySelector('.cab .txt b');
+      if (b) b.textContent = it.name;
+      this.$.chip.textContent = it.name;
+      this.marcaOpts();
+    } else if (el) {
+      const row = el.closest('.adm-edit') && el.closest('.adm-edit').previousElementSibling;
       if (row && it) {
         const b = row.querySelector('.txt b'), sm = row.querySelector('.txt small');
         if (b) b.textContent = it.name;
@@ -913,35 +1072,37 @@ export class Admin {
   setColors(list) {
     const it = this.cur;
     if (!it || !it.m) return;
+    this.dejaPrueba();
     adminPrefs.setColors(it.m.id, list);
     if (it.own) {
       // sin lista: vuelve también al plateado; si se quitó el color que tenía, se le pone otro de la paleta
       if (!list) adminPrefs.setPick(it.m.id, null);
       const cols = ownColors();
-      if (list && !cols.includes(ownPaint())) return this.setOwnPaint(cols[cols.length - 1]);
-      this.view.paint = ownPaint(); this.show(it, false); this.paintList(true); this.paintFoot();
+      if (list && !cols.includes(ownPaint())) { this.setOwnPaint(cols[cols.length - 1]); this.paintColores(); return; }
+      this.view.taxi = false; this.view.paint = ownPaint(); this.show(it, false); this.paintColores(); this.paintFoot();
       return;
     }
     const cols = carColors(it.m.id);
     if (!this.view.taxi && !cols.includes(this.view.paint)) this.setPaint(cols[cols.length - 1]);
-    else this.paintInfo();
-    this.paintList(true);
+    this.paintColores();
     this.paintFoot();
   }
   addColor(c) {
     const it = this.cur;
     if (!it || !it.m || !/^#[0-9a-f]{6}$/i.test(c)) return;
     c = c.toLowerCase();
-    const cols = colsOf(it);
-    if (!cols.includes(c)) this.setColors([...(adminPrefs.colors(it.m.id) || cols), c]);
+    // con el selector todavía abierto se puede cambiar de idea: el color de recién se cambia por este, no se amontonan
+    const todos = colsOf(it), cols = todos.filter((q) => q !== this.nuevo);
+    if (!cols.includes(c)) { this.nuevo = c; this.setColors([...cols, c]); }
+    else if (cols.length < todos.length) { this.nuevo = null; this.setColors(cols); }
     this.setPaint(c);
-    this.paintList(true);
   }
   removeColor(c) {
     const it = this.cur;
     if (!it || !it.m) return;
     const cols = colsOf(it);
-    if (cols.length <= 1) { this.msg = 'Tiene que quedar al menos un color.'; this.paintMsg(); return; }
+    if (cols.length <= 1) { this.msg = 'Tiene que quedar al menos un color.'; this.paintMsg(true); return; }
+    this.nuevo = null;
     this.setColors(cols.filter((q) => q !== c));
   }
   async copySettings() {
@@ -1066,11 +1227,11 @@ export class Admin {
       return caja;
     }
     if (it.jj) {
-      const H = 1.86 * 1.02 * 1.45, caja = new THREE.Group();
+      const H = 1.86 * it.jj.alto * 1.45, caja = new THREE.Group();
       this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, H * 1.04, 0.7));
       let j = null, t = 0;
       this.anim = (dt) => {
-        if (!j) { const d = cargaJJ(); if (!d) return; j = makeJJ(d); j.scale.setScalar(1.02 * 1.45); caja.add(j); }
+        if (!j) { const d = it.jj.carga(); if (!d) return; j = it.jj.make(d); j.scale.setScalar(it.jj.alto * 1.45); caja.add(j); }
         t = (t + dt) % 20;
         j.userData.gesto = V.pose; const v = anda(V, 2.2, 4);
         j.userData.posa(dt, v || V.pose ? { v } : { act: t < 5 ? 'brazo' : t < 9 ? null : t < 15 ? 'habla' : 'reloj', v: 0 });
@@ -1081,7 +1242,8 @@ export class Admin {
     if (it.hero) {
       g = makeHero();
       this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, 1.84 * g.scale.x, 0.7)); // de pie, aunque se lo abra agachado
-      this.anim = (dt) => { g.userData.gesto = V.pose; animateHero(g, anda(V, 1.5, 6), dt); };
+      const rt = nuevoRato(4, [2.5, 4], 0), solo = () => true; // sin escoger nada, va haciendo sus movimientos
+      this.anim = (dt) => { const r = rato(rt, g.userData, !V.pose && !V.walk, solo, dt); g.userData.gesto = V.pose || r; animateHero(g, anda(V, 1.5, 6), dt); };
     } else if (it.officer) {
       g = makeOfficer();
       this.anim = (dt) => animatePerson(g, V.walk ? 1.5 : 0, dt);
@@ -1180,13 +1342,15 @@ export class Admin {
     else if (k === 'walk') { V.walk = !V.walk; V.pose = null; this.paintInfo(); }
     else if (k === 'open') { V.open = !V.open; this.paintInfo(); }
     else if (k === 'again') { V.seed++; this.show(it, false); }
-    else if (k === 'spin') { this.controls.autoRotate = !this.controls.autoRotate; this.paintInfo(); }
+    else if (k === 'spin') { this.giraSolo = this.controls.autoRotate = !this.controls.autoRotate; this.paintInfo(); }
     else if (k === 'fit') this.fit();
     else if (k.startsWith('mil:')) { V.mil = k.slice(4); this.paintInfo(); }
     else if (k.startsWith('umo:')) { V.umo = k.slice(4); this.paintInfo(); }
   }
 
   tick(dt) {
+    this.pruebaT = Math.max(0, (this.pruebaT || 0) - dt);
+    if (this.prueba && !this.pruebaT) { const c = this.prueba; this.prueba = null; this.pruebaT = 0.12; this.verPrueba(c); }
     if (this.anim) this.anim(dt);
     if (this.militares) this.militares.emite(dt);
     if (this.umos) this.umos.emite(dt);

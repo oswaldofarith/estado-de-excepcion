@@ -9,8 +9,8 @@ import { poolGeo } from './fx.js';
 import { registerStop } from './stops.js';
 import { enRioja } from './cerradas.js';
 import { zebraSkips, zebraKey } from './cebras.js';
+import { DRIVE, Y_WALK, dibujarVeredas, anchoCruce, enCalzada, planoDeCalles } from './veredas.js';
 
-const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const LIT = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'primary_link', 'secondary_link', 'tertiary_link', 'pedestrian']);
 // peso de cada clase para decidir dónde hay semáforo
@@ -19,9 +19,7 @@ const BUS_ROADS = new Set(['trunk', 'primary', 'secondary']);
 const BIN_ROADS = new Set(['primary', 'secondary', 'tertiary', 'pedestrian', 'trunk']);
 const hash2 = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
 
-// alturas: calzada 0.10–0.12 (world.js), acera 0.17 (bajita: los peatones caminan a nivel del suelo)
-const WALK = 1.7; // ancho de la acera a cada lado (world.js dibuja la franja base de w + 3.4)
-const Y_WALK = 0.17, Y_LIP = 0.178;
+// alturas: calzada 0.10–0.12, acera 0.17 (bajita: los peatones caminan a nivel del suelo); las dibuja veredas.js
 const C = {
   walk: new THREE.Color('#b3b4b0'), walk2: new THREE.Color('#bbbbb5'), walk3: new THREE.Color('#acaeaa'),
   lip: new THREE.Color('#ebe7dc'), face: new THREE.Color('#d9d4c8'),
@@ -150,47 +148,6 @@ function normals(pts) {
   }
   return out;
 }
-// banda plana entre dos desplazamientos laterales (o0, o1) a la altura y
-// slab: la banda es una acera de losas; la uv lleva los metros desde el borde (u, desde 8) y a lo largo (v),
-// y superficies.js dibuja con eso las juntas siguiendo la calle
-function band(b, pts, nrm, o0, o1, y, col, hfn, slab = false) {
-  const hi = Math.max(o0, o1), lo = Math.min(o0, o1);
-  const base = b.count;
-  let dist = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const [x, z] = pts[i], [nx, nz] = nrm[i];
-    const lx = x + nx * hi, lz = z + nz * hi, rx = x + nx * lo, rz = z + nz * lo;
-    if (slab) {
-      if (i) dist += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
-      b.vert(lx, (hfn ? hfn(lx, lz) : 0) + y, lz, 0, 1, 0, col, 8 + hi - lo, dist);
-      b.vert(rx, (hfn ? hfn(rx, rz) : 0) + y, rz, 0, 1, 0, col, 8, dist);
-      continue;
-    }
-    b.vert(lx, (hfn ? hfn(lx, lz) : 0) + y, lz, 0, 1, 0, col);
-    b.vert(rx, (hfn ? hfn(rx, rz) : 0) + y, rz, 0, 1, 0, col);
-  }
-  for (let i = 0; i < pts.length - 1; i++) { const a = base + i * 2; b.idx.push(a, a + 3, a + 1, a, a + 2, a + 3); }
-}
-// cara vertical del bordillo en el desplazamiento o, de y0 a y1, mirando hacia `facing` (±1 lateral)
-function face(b, pts, nrm, o, y0, y1, facing, col, hfn) {
-  const base = b.count;
-  for (let i = 0; i < pts.length; i++) {
-    const [x, z] = pts[i], [nx, nz] = nrm[i];
-    const px = x + nx * o, pz = z + nz * o, g = hfn ? hfn(px, pz) : 0;
-    const l = Math.hypot(nx, nz) || 1, fx = (nx / l) * facing, fz = (nz / l) * facing;
-    b.vert(px, g + y0, pz, fx, 0, fz, col);
-    b.vert(px, g + y1, pz, fx, 0, fz, col);
-  }
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = base + i * 2, A = pts[i], B = pts[i + 1];
-    // orden según hacia dónde mira la cara
-    const tx = B[0] - A[0], tz = B[1] - A[1];
-    const [nx, nz] = nrm[i];
-    const front = (tx * nz - tz * nx) * facing; // (t × up) · (n·facing)
-    if (front > 0) b.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
-    else b.idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-  }
-}
 // línea pintada: tira de ancho `wd` sobre la polilínea, con la columna del atlas
 function paint(b, pts, wd, y, kind, period, hfn) {
   if (pts.length < 2) return;
@@ -243,13 +200,15 @@ function findCrossings(roads) {
   }
   return out;
 }
-// tramos libres de la calle r (fuera de los cruces), con el corte `pad` además de media calle cruzada
-function freeSpans(r, ri, pts, cum, crossings, pad, padSig) {
+// tramos libres de la calle r (fuera de los cruces), con el corte `pad` además de media calle cruzada. El ancho de lo
+// que cruza sale del plano (veredas.js), que también conoce las calles de los cuadros de al lado.
+function freeSpans(r, plano, pts, cum, crossings, pad, padSig) {
   const cut = [];
   for (let i = 0; i < pts.length; i++) {
+    const w = anchoCruce(plano, r, r.p[i * 2], r.p[i * 2 + 1]);
+    if (!w) continue;
     const e = crossings.get(r.p[i * 2] + ',' + r.p[i * 2 + 1]);
-    if (!e) continue;
-    const t = e.wOther(ri) / 2 + (e.sig ? padSig : pad);
+    const t = w / 2 + (e && e.sig ? padSig : pad);
     cut.push([cum[i] - t, cum[i] + t]);
   }
   cut.sort((a, b) => a[0] - b[0]);
@@ -260,11 +219,10 @@ function freeSpans(r, ri, pts, cum, crossings, pad, padSig) {
   return spans;
 }
 
-// índice de tramos de calle del chunk: ¿el punto cae sobre otra calzada? (para no tapar una calle vecina)
-function roadIndex(roads) {
+// índice de tramos de calle: ¿el punto cae sobre otra calzada? (para no tapar una calle vecina, sea de este cuadro o del de al lado)
+function roadIndex(roads, vecinas) {
   const CS = 20, cells = new Map();
-  roads.forEach((r, ri) => {
-    if (!DRIVE.has(r.t)) return;
+  const mete = (r, ri) => {
     const hw = r.w / 2;
     for (let i = 0; i < r.p.length - 2; i += 2) {
       const sg = [r.p[i], r.p[i + 1], r.p[i + 2], r.p[i + 3], hw, ri];
@@ -277,7 +235,9 @@ function roadIndex(roads) {
         l.push(sg);
       }
     }
-  });
+  };
+  roads.forEach((r, ri) => { if (DRIVE.has(r.t)) mete(r, ri); });
+  for (const v of vecinas) mete(v, -2);
   return (x, z, ri, pad = 0.1) => {
     const l = cells.get(Math.floor(x / CS) * 100003 + Math.floor(z / CS));
     if (!l) return false;
@@ -292,55 +252,32 @@ function roadIndex(roads) {
 }
 
 // ---------------- todo junto ----------------
-// ctx: { flat, marks, sem, bulbs, pools, hfn, box:{x0,z0,x1,z1}, tier, metro:[{x,z}], isFree(x,z) }
+// ctx: { plano (veredas.js), flat, marks, sem, bulbs, pools, hfn, box:{x0,z0,x1,z1}, tier, metro:[{x,z}], isFree(x,z) }
 export function addStreetDetail(roads, ctx) {
-  const { flat, marks, sem, bulbs, pools, hfn, box, tier } = ctx;
+  const { flat, marks, sem, bulbs, hfn, box, tier } = ctx, plano = ctx.plano || planoDeCalles(roads, null, hfn);
   const inBox = (x, z) => x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1;
   const free = (x, z) => inBox(x, z) && (!ctx.isFree || ctx.isFree(x, z));
   const crossings = findCrossings(roads);
-  const onRoad = roadIndex(roads);
+  const onRoad = roadIndex(roads, plano.calles.filter((c) => !c.prop));
   const step = hfn ? 5 : 0;
   const nearCross = (x, z, r) => { for (const e of crossings.values()) if (Math.abs(e.x - x) < r && Math.abs(e.z - z) < r && Math.hypot(e.x - x, e.z - z) < r) return true; return false; };
   const metro = ctx.metro || [];
   const nearMetro = (x, z, r) => metro.some((s) => Math.abs(s.x - x) < r && Math.abs(s.z - z) < r);
+
+  // --- aceras elevadas con bordillo (veredas.js): se juntan en las esquinas y no pisan ninguna calzada ---
+  dibujarVeredas(plano, flat, { losa: (r) => [C.walk, C.walk2, C.walk3][Math.floor(hash2(r.p[0], r.p[1]) * 3)], lip: C.lip, face: C.face });
 
   roads.forEach((r, ri) => {
     if (!DRIVE.has(r.t) || r.b) return;
     const pts = toPts(r.p), cum = cumul(pts), L = cum[cum.length - 1];
     if (L < 2) return;
     const hw = r.w / 2;
-    // --- aceras elevadas con bordillo (no en entradas de servicio) ---
-    if (r.t !== 'service') {
-      const sides = r.m ? [-r.m] : [1, -1];
-      const walkCol = [C.walk, C.walk2, C.walk3][Math.floor(hash2(r.p[0], r.p[1]) * 3)];
-      for (const [a, b] of freeSpans(r, ri, pts, cum, crossings, 0.3, 0.3)) {
-        const sp0 = subLine(pts, cum, a, b, 6), nrm0 = normals(sp0);
-        for (const s of sides) {
-          // la acera se corta donde caería sobre otra calzada (carriles paralelos, curvas de un cruce)
-          const ok = sp0.map((p, i) => !onRoad(p[0] + nrm0[i][0] * s * (hw + 1.0), p[1] + nrm0[i][1] * s * (hw + 1.0), ri, 0.6));
-          let i = 0;
-          while (i < sp0.length) {
-            if (!ok[i]) { i++; continue; }
-            let j = i;
-            while (j + 1 < sp0.length && ok[j + 1]) j++;
-            if (j > i) {
-              const sp = sp0.slice(i, j + 1), nrm = nrm0.slice(i, j + 1);
-              // la cuneta es la propia calzada; la cara del bordillo baja hasta ella (sin capas casi a la misma altura)
-              face(flat, sp, nrm, s * (hw + 0.02), 0.06, Y_LIP, -s, C.face, hfn);
-              band(flat, sp, nrm, s * (hw + 0.02), s * (hw + 0.26), Y_LIP, C.lip, hfn);
-              band(flat, sp, nrm, s * (hw + 0.26), s * (hw + WALK), Y_WALK, walkCol, hfn, true);
-            }
-            i = j + 1;
-          }
-        }
-      }
-    }
     // --- líneas pintadas ---
     if (MARKED.has(r.t) && r.w >= 6.4) {
       const yl = (MARKED.has(r.t) && !r.o && r.w >= 9 ? 0.12 : 0.1) + 0.012;
       const oneway = !!(r.o || r.m);
       const edgeWhite = r.t === 'trunk' || r.t === 'primary' || r.t === 'motorway';
-      for (const [a, b] of freeSpans(r, ri, pts, cum, crossings, 1.6, 5.6)) {
+      for (const [a, b] of freeSpans(r, plano, pts, cum, crossings, 1.6, 5.6)) {
         const sp = subLine(pts, cum, a, b, step), nrm = normals(sp);
         const line = (o, wd, kind, period) => paint(marks, o ? offsetPts(sp, nrm, o) : sp, wd, yl, kind, period, hfn);
         if (oneway) {
@@ -365,7 +302,7 @@ export function addStreetDetail(roads, ctx) {
         const stepB = bins ? 52 : 150;
         let k = 0;
         for (let d = 9 + hash2(r.p[2] || 0, r.p[0]) * stepB; d < L - 4; d += stepB) {
-          const [x, z, ux, uz] = pointAt(pts, cum, d);
+          const [x, z, ux, uz] = pointAt(pts, cum, bins ? d : lejosDelFarol(r, d));
           const s = r.t === 'pedestrian' ? 1 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
           const nx = -uz, nz = ux;
           if (r.t === 'pedestrian') {
@@ -379,8 +316,10 @@ export function addStreetDetail(roads, ctx) {
             const off = hw + 0.75, bx = x + nx * s * off, bz = z + nz * s * off;
             if (free(bx, bz) && !onRoad(bx, bz, ri)) addBin(flat, bx, (hfn ? hfn(bx, bz) : 0) + Y_WALK, bz);
           } else {
-            const off = hw - 0.9, bx = x + nx * s * off, bz = z + nz * s * off;
-            if (free(bx, bz) && !onRoad(bx, bz, ri, 0.8) && !enRioja(bx, bz)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + 0.11, bz, Math.atan2(-uz, ux), hash2(bx, bz));
+            // en la acera, pegado al bordillo: el carril llega casi hasta el borde y los carros se lo llevaban por delante
+            const off = hw + CONTENEDOR, bx = x + nx * s * off, bz = z + nz * s * off, fx = bx + nx * s * 0.6, fz = bz + nz * s * 0.6;
+            const pisa = [[-0.8, -0.56], [0.8, -0.56], [-0.8, 0.56], [0.8, 0.56]].some(([l, a]) => onRoad(bx + ux * l + nx * a, bz + uz * l + nz * a, -1, 0)); // ni una esquina en la calzada: ni en otra calle ni en una curva de esta
+            if (free(bx, bz) && free(fx, fz) && !pisa && !onRoad(bx, bz, ri, 0.8) && !enRioja(bx, bz)) addContainer(flat, bx, (hfn ? hfn(bx, bz) : 0) + Y_WALK, bz, Math.atan2(-uz, ux), hash2(bx, bz));
           }
         }
       }
@@ -482,7 +421,13 @@ function addBin(b, x, y, z) {
   b.addGeometry(PRIM.cyl8, M(x, y + 0.78, z, 0.46, 0.62, 0.46), '#2f6b3a');
   b.addGeometry(PRIM.cyl8, M(x, y + 1.11, z, 0.5, 0.06, 0.5), '#24512c');
 }
-// contenedor de basura con tapa, junto a la acera
+// contenedor de basura con tapa, en la acera y pegado al bordillo; quien camina (a 1,5 m de la calzada) pasa por detrás
+export const CONTENEDOR = 0.62; // del borde de la calzada a su centro
+// si le toca junto a un farol de la acera (addStreetLamps), se corre a lo largo de la calle
+function lejosDelFarol(r, d) {
+  const u = d - LAMP_STEP * 0.5 - hash2(r.p[0], r.p[1]) * 10, falta = u - Math.round(u / LAMP_STEP) * LAMP_STEP;
+  return Math.abs(falta) < 1.6 ? d + (1.6 - falta) : d;
+}
 function addContainer(b, x, y, z, ry, h) {
   const body = h < 0.7 ? '#2e5f3a' : '#3d4c5c';
   b.addGeometry(PRIM.box, M(x, y + 0.62, z, 1.5, 1.04, 1.05, ry), body);
@@ -520,7 +465,7 @@ function addBusStop(b, bulbs, cx, y, cz, ux, uz, bx, bz, h) {
 // ---------------- faroles ----------------
 // postes de acero con brazo y cabeza LED; de noche, la luz llega al piso como un charco suave
 const LAMP_STEP = 30;
-export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
+export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1, ocupado, plano) {
   for (const r of roads) {
     if (!LIT.has(r.t) || r.b) continue;
     const ped = r.t === 'pedestrian';
@@ -533,11 +478,17 @@ export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
       const ux = (bx - ax) / len, uz = (bz - az) / len;
       while (acc < len) {
         // calzada con parterre: los postes van solo por la acera de afuera
-        const side = ped ? 0 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
+        let side = ped ? 0 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
         const off = ped ? 0 : r.w / 2 + 0.75;
-        const px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
+        let px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
+        // si de ese lado hay otra calzada (un cruce, una vía pegada), el poste va en la acera de enfrente o no va
+        if (plano && !ped && enCalzada(plano, px, pz, 0.15)) {
+          side = -side; px = ax + ux * acc - uz * side * off; pz = az + uz * acc + ux * side * off;
+          if (r.m || enCalzada(plano, px, pz, 0.15)) { acc += LAMP_STEP; continue; }
+        }
         acc += LAMP_STEP;
         if (px < x0 || px >= x1 || pz < z0 || pz >= z1) continue;
+        if (ocupado && ocupado(px, pz)) continue; // andén de la Metrovía
         const g0 = hfn ? hfn(px, pz) : 0, gy = g0 + (ped ? 0.08 : Y_WALK);
         if (ped) {
           // farol de paseo: poste bajo con linterna

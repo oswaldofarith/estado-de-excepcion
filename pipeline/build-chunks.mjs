@@ -44,6 +44,7 @@ import { santay, santayFill, SANTAY_ISLAND, SANTAY_BRIDGES } from './santay.mjs'
 import { inMalecon, inMaleconFloor, maleconLowH, maleconTall } from './malecon-zona.mjs';
 import { despejarTodo, secarAguas, huellasDeLugares } from './despejar-calles.mjs';
 import { reverdecer, jardinesHechos } from './reverdecer.mjs';
+import { marcarVecinas } from './veredas.mjs';
 
 const RAW = new URL('./raw/osm.json', import.meta.url);
 const RAWGZ = new URL('./raw/osm.json.gz', import.meta.url);
@@ -2368,6 +2369,8 @@ for (const [k, c] of chunks) {
   regions.get(rk)[k] = c;
   index[k] = [c.buildings.length, c.roads.length];
 }
+// calles de los otros archivos que pasan junto a cada cuadro, para que las veredas formen la esquina (veredas.mjs)
+console.log('veredas:', JSON.stringify(marcarVecinas(Object.keys(index), (i, j) => regions.get(`${Math.floor(i / REGION)}_${Math.floor(j / REGION)}`)?.[`${i}_${j}`])));
 let maxRegion = 0;
 for (const [rk, r] of regions) {
   const s = JSON.stringify(r);

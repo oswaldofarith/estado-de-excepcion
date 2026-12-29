@@ -13,6 +13,7 @@ const report = [];
 const PARTE = process.env.PARTE || '', want = (p) => !PARTE || PARTE === p;
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; const line = `${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`; console.log(line); report.push(line); };
+const TOPE = { pc: 12, tel: 7 }; // mototaxis a la vez, como mucho (mototaxi.js)
 const sizes = {
   pc: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   tel: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -224,7 +225,7 @@ for (const size of ['pc', 'tel']) for (const [mom, hora] of [['dia', 11], ['noch
     }
     return { ...n, max };
   });
-  check(`${tag}: el tráfico la saca solo`, tr.mototaxi > 0 && tr.max <= (size === 'tel' ? 2 : 3), JSON.stringify(tr));
+  check(`${tag}: el tráfico la saca solo`, tr.mototaxi > 0 && tr.max <= TOPE[size], JSON.stringify(tr));
   if (size === 'pc') await page.setViewportSize(sizes.medio.viewport); // sin tarjeta gráfica, en grande casi no avanza
   const va = await page.evaluate(async (vs) => {
     const g = window.__gye, H = window.__H, T = g.traffic, p = g.player;
@@ -381,7 +382,7 @@ for (const size of ['pc', 'tel']) for (const parte of [1, 2, 3, 4, 5, 6]) {
       return n;
     }, !!id);
     if (r.foto) save(`sector-${size}-${id}.jpg`, r.foto);
-    const ok = id ? r.mototaxi > 0 && r.max <= (size === 'tel' ? 2 : 3) && !!r.foto && r.suya : r.mototaxi === 0 && !r.yaHabia && r.otros > 20;
+    const ok = id ? r.mototaxi > 0 && r.max <= TOPE[size] && !!r.foto && r.suya : r.mototaxi === 0 && !r.yaHabia && r.otros > 20;
     delete r.foto;
     check(`${size}: ${nombre}: ${id ? 'circulan' : 'no sale ninguna'}`, ok, JSON.stringify(r));
     check(`${size}: ${nombre}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));

@@ -11,6 +11,8 @@ import { Vehicle, CAR_TYPES, makePerson, animatePerson, matActor } from './actor
 import { nearestEdge, randomEdgeAround } from './graph.js';
 import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
 import { dims } from './carbody.js';
+import { embarca, visteSegura } from './seguraep.js';
+import { vistePolicia } from './policia3d.js';
 import { adminPrefs } from './adminprefs.js';
 import { Soldado3D } from './militares3d.js';
 import { CordonUmo } from './cordonumo.js';
@@ -19,8 +21,8 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 // ---------- materiales ----------
-const lightOn = { r: new THREE.MeshBasicMaterial({ color: '#ff2b2b' }), b: new THREE.MeshBasicMaterial({ color: '#2b7bff' }), a: new THREE.MeshBasicMaterial({ color: '#ffb21f' }) };
-const lightOff = { r: new THREE.MeshLambertMaterial({ color: '#5a1515' }), b: new THREE.MeshLambertMaterial({ color: '#15305a' }), a: new THREE.MeshLambertMaterial({ color: '#5a4012' }) };
+const lightOn = { r: new THREE.MeshBasicMaterial({ color: '#ff2b2b' }), b: new THREE.MeshBasicMaterial({ color: '#2b7bff' }) };
+const lightOff = { r: new THREE.MeshLambertMaterial({ color: '#5a1515' }), b: new THREE.MeshLambertMaterial({ color: '#15305a' }) };
 function glowTex(rgb) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d'), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -31,7 +33,6 @@ function glowTex(rgb) {
 const glowMats = {
   r: new THREE.MeshBasicMaterial({ map: glowTex('255,60,60'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.9 }),
   b: new THREE.MeshBasicMaterial({ map: glowTex('70,140,255'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.9 }),
-  a: new THREE.MeshBasicMaterial({ map: glowTex('255,170,30'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0.9 }),
 };
 const glowGeo = (() => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); return g; })();
 const beaconMat = new THREE.MeshBasicMaterial({ color: '#3f8cff' });
@@ -40,8 +41,8 @@ const beaconMat = new THREE.MeshBasicMaterial({ color: '#3f8cff' });
 // Cada uno anda a la velocidad de su modelo real (ver SPECIAL en carmodels.js): ninguno es más rápido
 // que un carro común de su clase, y tu Deepal los deja atrás en una recta.
 // kind: 'pol' policía (Sportage y Cerato 2015 casi siempre, a veces Tasman o Z9), 'mil' patrulla militar
-// (Great Wall Poer blanca con soldados encapuchados en el balde), 'muni' seguridad municipal cerca de las
-// EAS (Chevrolet D-Max 4x4 negra con barra de luces ámbar).
+// (Great Wall Poer blanca con soldados encapuchados en el balde), 'muni' la Chevrolet LUV D-Max negra de Segura EP, la
+// seguridad municipal: patrulla la ciudad y las EAS con militares en el balde (seguraep.js), y hay una estacionada en cada EAS.
 const POLICE_MIX = [['pol_sportage', 4], ['pol_cerato', 4], ['pol_tasman', 1.2], ['pol_z9', 1]];
 const MIX_SUM = POLICE_MIX.reduce((s, m) => s + m[1], 0);
 function policeType(rnd = Math.random) {
@@ -50,7 +51,7 @@ function policeType(rnd = Math.random) {
   return POLICE_MIX[0][0];
 }
 const KIND_TYPE = { mil: 'mil_poer', muni: 'muni_dmax' };
-const KIND_NAME = { pol: 'un patrullero', mil: 'una camioneta militar', muni: 'una camioneta de la seguridad municipal' };
+const KIND_NAME = { pol: 'un patrullero', mil: 'una camioneta militar', muni: 'una camioneta de Segura EP' };
 
 // la escuadra de pie en el balde, mirando hacia afuera (militares3d.js)
 export function escuadra(m) {
@@ -59,7 +60,7 @@ export function escuadra(m) {
   return g;
 }
 
-class PatrolCar extends Vehicle {
+export class PatrolCar extends Vehicle {
   constructor(world, x, z, heading, kind = 'pol') {
     super(world, KIND_TYPE[kind] || policeType(), x, z, heading);
     this.kind = kind;
@@ -68,14 +69,14 @@ class PatrolCar extends Vehicle {
       this.squad = escuadra(this.t.model);
       body.add(this.squad);
     } else {
-      // barra de luces sobre la base que trae la pintura: roja y azul la policía, ámbar la municipal
+      // barra de luces sobre la base que trae la pintura: roja y azul (la de Segura EP pasa a las micas
+      // de su modelo en cuanto baja: seguraep.js)
       const cx = (d.roofF + d.roofR) / 2, y = d.H + 0.11, half = Math.min(0.6, d.cw / 2 - 0.15);
-      const pal = kind === 'muni' ? ['a', 'a'] : ['r', 'b'];
-      this.on = [lightOn[pal[0]], lightOn[pal[1]]]; this.off = [lightOff[pal[0]], lightOff[pal[1]]];
+      this.on = [lightOn.r, lightOn.b]; this.off = [lightOff.r, lightOff.b];
       this.red = new THREE.Mesh(PRIM.box, this.off[0]); this.red.position.set(cx, y, half / 2 + 0.02); this.red.scale.set(0.26, 0.11, half - 0.04);
       this.blue = new THREE.Mesh(PRIM.box, this.off[1]); this.blue.position.set(cx, y, -half / 2 - 0.02); this.blue.scale.set(0.26, 0.11, half - 0.04);
-      this.glowR = new THREE.Mesh(glowGeo, glowMats[pal[0]]); this.glowR.position.set(cx, y + 0.17, 1.1); this.glowR.scale.setScalar(5);
-      this.glowB = new THREE.Mesh(glowGeo, glowMats[pal[1]]); this.glowB.position.set(cx, y + 0.17, -1.1); this.glowB.scale.setScalar(5);
+      this.glowR = new THREE.Mesh(glowGeo, glowMats.r); this.glowR.position.set(cx, y + 0.17, 1.1); this.glowR.scale.setScalar(5);
+      this.glowB = new THREE.Mesh(glowGeo, glowMats.b); this.glowB.position.set(cx, y + 0.17, -1.1); this.glowB.scale.setScalar(5);
       this.glowR.visible = this.glowB.visible = false;
       body.add(this.red, this.blue, this.glowR, this.glowB);
     }
@@ -85,8 +86,10 @@ class PatrolCar extends Vehicle {
   }
   flash(t) {
     if (!this.red) return;
+    if (this.kind === 'muni') visteSegura(this);
+    else if (this.t === CAR_TYPES.pol_z9) vistePolicia(this);
     if (!this.lights) {
-      if (this.red.material !== this.off[0]) { this.red.material = this.off[0]; this.blue.material = this.off[1]; this.glowR.visible = this.glowB.visible = false; }
+      if (this.red.material !== this.off[0] || this.blue.material !== this.off[1]) { this.red.material = this.off[0]; this.blue.material = this.off[1]; this.glowR.visible = this.glowB.visible = false; }
       return;
     }
     const ph = Math.floor(t * 6 + this.pos.x) % 2 === 0;
@@ -361,7 +364,7 @@ export class Police {
       p.car = car;
       break;
     }
-    // en las EAS, una camioneta negra de la seguridad municipal estacionada al otro lado
+    // en las EAS, una camioneta negra de Segura EP estacionada al otro lado
     if (p.k === 'eas') for (const u of [-18, 20, -24]) {
       const [cx, cz] = at(u, -s * (w / 2 + 1.2));
       if (this.world.blocked(cx, cz, 1.3)) continue;
@@ -408,6 +411,7 @@ export class Police {
     const from = toB ? e.a : e.b, to = toB ? e.b : e.a;
     const car = new PatrolCar(this.world, x, z, Math.atan2(to.z - from.z, to.x - from.x), kind);
     car.mode = mode; car.lights = mode === 'chase'; car.home = home;
+    if (kind === 'muni') embarca(car); // los militares van en el balde; la estacionada en la EAS está vacía
     car.nav = { from, to, edge: e, stuck: 0, back: 0 };
     this.traffic.addVehicle(car);
     this.cars.push(car);
@@ -531,7 +535,9 @@ export class Police {
       // patrullas militares del estado de excepción, siempre dando vueltas
       const mil = this.cars.filter((c) => c.driver === 'police' && c.kind === 'mil').length;
       if (mil < (this.lowSpec ? 1 : 2) && Math.random() < 0.3) this.spawnPatrol(px, pz, 'cruise', 'mil');
-      // una camioneta municipal de ronda cerca de cada EAS armada
+      // la de Segura EP con los militares en el balde, también siempre dando vueltas por la ciudad
+      if (!this.cars.some((c) => c.driver === 'police' && c.kind === 'muni' && !c.home) && Math.random() < 0.3) this.spawnPatrol(px, pz, 'cruise', 'muni');
+      // y otra de ronda cerca de cada EAS armada
       for (const p of this.posts) {
         if (!p.obj || p.k !== 'eas' || Math.hypot(p.b.x - px, p.b.z - pz) > 320) continue;
         if (!this.cars.some((c) => c.driver === 'police' && c.kind === 'muni' && c.home === p.b && c.mode !== 'parked')) this.spawnPatrol(px, pz, 'cruise', 'muni', p.b);
@@ -790,7 +796,7 @@ export class Police {
       if (v.driver !== 'police') continue;
       const px = (v.pos.x - x) * S, pz = (v.pos.z - z) * S;
       if (Math.hypot(px, pz) > R * S - 4) continue;
-      c.fillStyle = v.kind === 'muni' ? (v.lights && ph ? '#ffb21f' : '#141517') : v.kind === 'mil' ? '#6b7a45' : v.lights ? (ph ? '#ff2b2b' : '#2b7bff') : '#1f5a3a';
+      c.fillStyle = v.kind === 'muni' ? (v.lights ? (ph ? '#ff2b2b' : '#2b7bff') : '#141517') : v.kind === 'mil' ? '#6b7a45' : v.lights ? (ph ? '#ff2b2b' : '#2b7bff') : '#1f5a3a';
       c.beginPath(); c.arc(px, pz, 3.6, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#ffffff'; c.lineWidth = 1; c.stroke();
     }

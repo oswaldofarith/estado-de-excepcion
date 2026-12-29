@@ -41,6 +41,9 @@ export const POSTURAS = {
   // en el balde andando: más abierto de piernas y las rodillas algo dobladas
   balde: { fusil: { p: [0.265, 0.015, 0.095], b: [0.24, -0.62, -0.75], u: [0.12, 0.76, -0.62] }, pies: [[0.09, -0.25, 0.25], [-0.09, 0.25, 0.3]], codos: [[-0.35, -1, -0.5], [-0.75, -0.8, 0.75]], baja: 0.035 },
   sentado: { fusil: { p: [0.275, -0.075, 0.13], b: [0.26, 0.52, -0.80], u: [0.05, 0.84, 0.54] }, pies: [[0.47, -0.17, 0.12], [0.43, 0.17, 0.16]], codos: [[-0.3, -1, -0.6], [-0.6, -0.9, 0.7]], asiento: 0.46 },
+  // la camioneta de Segura EP (seguraep.js): de pie detrás de la cabina, con el fusil por encima de la baranda; y en una banca angosta, con los pies cerca y la mochila libre
+  baranda: { fusil: { p: [0.275, 0.0, 0.12], b: [0.36, 0.46, -0.80], u: [0.05, 0.84, 0.54] }, pies: [[0.05, -0.17, 0.22], [-0.05, 0.17, 0.28]], codos: [[-0.3, -1, -0.6], [-0.6, -0.9, 0.7]], baja: 0.03 },
+  banca: { fusil: { p: [0.275, -0.06, 0.13], b: [0.22, 0.62, -0.75], u: [0.05, 0.84, 0.54] }, pies: [[0.37, -0.15, 0.10], [0.33, 0.15, 0.14]], codos: [[-0.3, -1, -0.6], [-0.6, -0.9, 0.7]], asiento: 0.41 },
 };
 
 // un número suave que va y viene sin repetirse pronto, entre -1 y 1

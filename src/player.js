@@ -4,6 +4,7 @@ import { makeHero, animateHero, heroAction, heroActionLeft, heroStop, heroFight,
 const WALK = 3.6;
 import { gente, setPersonK } from './gente.js';
 import { newGaze, pickGaze } from './mirada.js';
+import { nuevoRato, rato, CERCA } from './ratos.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { input } from './input.js';
@@ -326,6 +327,7 @@ export class Player {
 
   update(dt) {
     tickDoors();
+    this.mesh.userData.gesto = null; // solo hace gestos parado y a pie (más abajo)
     // el juego lo sacó de la maniobra (viaje, misión, arresto): vuelve a lo normal
     if (this.maneuver && this.maneuver !== this.entering && this.maneuver !== this.leaving) this.endManeuver();
     if (this.saliendo && this.saliendo.v !== this.vehicle) this.saliendo = null;
@@ -437,6 +439,8 @@ export class Player {
       this.synced = true;
       if (this.leaving) this.leave(dt);
       this.gz ??= newGaze();
+      const u = this.mesh.userData;
+      u.gesto = rato(this.rt ??= nuevoRato(), u, !fm && !this.leaving && this.speed < 0.1 && Math.abs(turn) < 0.4 && !u.act && !u.board && !(u.fl && u.fl.c), () => this.solo(), dt);
       animateHero(this.mesh, fm ? fm.paso : this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
@@ -447,6 +451,11 @@ export class Player {
     this.running = input.runToggle;
     if (!this.synced) this.sync(dt);
     this.synced = false;
+  }
+  // ¿no hay nadie (ni un carro andando) cerca? Para no tirarle un golpe al aire en la cara a alguien
+  solo() {
+    const { x, z } = this.pos, lejos = (p, r) => Math.abs(p.x - x) > r || Math.abs(p.z - z) > r;
+    return (this.traffic.peds || []).every((p) => lejos(p.pos, CERCA)) && this.traffic.vehicles.every((v) => Math.abs(v.speed || 0) < 0.5 || lejos(v.pos, CERCA + 4));
   }
   // dt: suaviza el paso de un piso a otro (bordillo, escalón); sin dt (lo llevaron a otra parte) va directo
   sync(dt = 0) {

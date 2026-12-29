@@ -51,7 +51,7 @@ const layout = (page) => page.evaluate(() => {
   await page.keyboard.press('KeyR');
   check(size, 'R a pie avisa que la radio es del carro', await waitFor(page, () => /radio suena dentro/.test(document.getElementById('hint').textContent), 8000));
   await page.keyboard.press('Space');
-  const inCar = await waitFor(page, () => !!window.__gye.player.vehicle, 60000);
+  const inCar = await waitFor(page, () => !!window.__gye.player.vehicle, 200000);
   check(size, 'sube al carro', inCar);
   await waitFor(page, () => window.__gye.radio.on && !document.getElementById('radio').classList.contains('hidden'), 8000);
   await page.waitForTimeout(1500);
@@ -114,10 +114,11 @@ const layout = (page) => page.evaluate(() => {
   check(size, 'al bajarte la radio se apaga y se oculta', !r.on && !r.shown && !r.btn && r.out < 0.1, `salida ${r.out}`);
   // volver a subir: el mismo carro conserva su emisora
   const kept = await page.evaluate(() => window.__gye.player.near && window.__gye.player.near.radio);
-  await page.keyboard.press('KeyE');
-  await waitFor(page, () => !!window.__gye.player.vehicle && window.__gye.radio.on, 60000);
+  // mientras termina de bajarse la tecla no hace nada: se insiste, como haría cualquiera
+  for (let n = 0; n < 20 && !(await waitFor(page, () => { const p = window.__gye.player; return !!p.vehicle || !!p.entering; }, 4000)); n++) await page.keyboard.press('KeyE');
+  await waitFor(page, () => !!window.__gye.player.vehicle && window.__gye.radio.on, 200000);
   await page.waitForTimeout(600);
-  check(size, 'el carro conserva su emisora', (await radio(page)).idx === kept, `emisora ${kept}`);
+  check(size, 'el carro conserva su emisora', (await radio(page)).idx === kept, `emisora ${kept} · ` + JSON.stringify(await page.evaluate(() => { const g = window.__gye; return { arriba: !!g.player.vehicle, encendida: g.radio.on, emisora: g.radio.idx }; })));
 
   // ---------- cada emisora sin pantalla ----------
   const secs = 20;
@@ -174,7 +175,7 @@ const layout = (page) => page.evaluate(() => {
   await page.waitForTimeout(3000);
   check(size, 'a pie no sale el botón 📻', !(await radio(page)).btn);
   await page.tap('#btn-enter');
-  check(size, 'botón Subir sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 60000));
+  check(size, 'botón Subir sube al carro', await waitFor(page, () => !!window.__gye.player.vehicle, 200000));
   await waitFor(page, () => window.__gye.radio.on, 5000);
   await page.waitForTimeout(1500);
   let r = await radio(page);

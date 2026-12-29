@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
 import { Traffic } from './traffic.js';
+import { setTrailerRoads } from './traileres.js';
 import { randomLook } from './crowd.js';
 import { cuerpos } from './peatonropa.js';
 import { vendedora } from './ropa.js';
@@ -38,6 +39,7 @@ import { Elevated, XRAY } from './elevated.js';
 import { CityAudio, VOLUMES } from './audio.js';
 import { zoneOf, tierOf } from './zones.js';
 import { Radio, STATIONS } from './radio.js';
+import { radioPrefs } from './radioprefs.js';
 import { riverDist } from './hud.js';
 import { heightAt, terrainMeta } from './terrain.js';
 import { randomEdgeAround, nearestEdge, edgesNear, distToEdge } from './graph.js';
@@ -62,6 +64,7 @@ import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor, setDetailTex } from './car3d.js';
 import { setBusLejos } from './bus3d.js';
+import { setTrailerLejos } from './trailer3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
 import { Historial } from './historial.js';
@@ -69,7 +72,7 @@ import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
-if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
+if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); setTrailerLejos(38, 1); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------
@@ -97,7 +100,7 @@ const daynight = new DayNight({ scene, sun, hemi, startHour: Number.isFinite(hq)
 const skids = new Skids(scene);
 const damage = new Damage(scene, lowSpec); // abolladuras, luces rotas, chispas y humo
 const sound = new CityAudio();
-const radio = new Radio(sound, { clock: () => daynight.label });
+const radio = new Radio(sound, { clock: () => daynight.label, mono: isTouch });
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -137,7 +140,7 @@ initStartSave(saveGame, playBtn);
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase] = await Promise.all([
+  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase, trailerRoads] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
@@ -146,8 +149,13 @@ async function boot() {
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     // los ajustes del panel de administración que valen para todos los jugadores (adminprefs.js)
     fetch('./admin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    // las vías por donde pasan los tráileres (traileres.js); sin este archivo no sale ninguno
+    fetch('./data/trailers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   adminPrefs.setBase(adminBase);
+  setTrailerRoads(trailerRoads);
+  // y lo que la radio trae para todos: frases, diálogos y canciones de Admin → Radio (radioprefs.js)
+  fetch('./radio/radio.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { if (d) radioPrefs.setBase(d); });
   // troncales de la Metrovía: recorridos, orden de las paradas y las estaciones (las de OSM y las paradas
   // nuevas de la Troncal 4 y las terminales, en una sola lista; metro-lines.mjs). El formato viejo era solo la lista de recorridos.
   const metro = Array.isArray(metroRoutes) ? { routes: metroRoutes, lines: [], stations: places && places.metro } : metroRoutes;
@@ -164,7 +172,7 @@ async function boot() {
   // panel de administración (⚙️ Opciones → Administración, o ?admin): ver cada modelo aparte, cambiar el color de
   // los carros y apagar modelos; se engancha ahora, antes de armar la ciudad, para que lo apagado no se arme (admin.js)
   admin = new Admin({
-    world, getLandmarks: () => landmarks, isTouch,
+    world, getLandmarks: () => landmarks, isTouch, clock: () => daynight.label,
     onOpen: () => { if (options) options.close(); if (fuelSt) fuelSt.close(); if (sound.ctx) sound.ctx.suspend(); if (radio) radio.pause(); },
     onClose: () => { clearPresses(); if (sound.ctx && !document.hidden && !traveling && running) sound.ctx.resume(); last = performance.now(); },
   });
@@ -469,7 +477,7 @@ async function boot() {
   loadingEl.textContent = '';
   renderer.render(scene, camera);
   // si se pidió el panel de administración (?admin, o los toques o «admin» mientras cargaba), se abre ahora
-  if (wantAdmin) admin.open();
+  if (wantAdmin) admin.open(adminTab);
 }
 
 // ---------- modo de pruebas: el Deepal siempre a mano ----------
@@ -863,6 +871,7 @@ async function metroTo(s, info) {
   await Promise.race([ride.ready, new Promise((r) => setTimeout(r, 1500))]);
   const wait = RIDE_MIN - (performance.now() - t0);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  landmarks.prepare(s.x, s.z, 60); // la estación ya armada al llegar (en un teléfono lento aparecía después)
   const q = stationFoot(s);
   player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0;
   lastVeh = null;
@@ -1293,7 +1302,7 @@ playBtn.addEventListener('click', () => {
     if (!p || missions.talk.isOpen) return; // si aún no la aceptas, el aviso llega como mensaje al teléfono
     const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
     const first = m === MISSION_LIST[0];
-    hud.toast(`<b>💬 ${first ? 'La Señora Aracely te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
+    hud.toast(`<b>💬 ${first ? 'La Señora Chelita te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
   }, 7500);
   // el mapa de la ciudad se descarga en segundo plano para que abra al instante
   setTimeout(() => cityMap && cityMap.load(), 4000);
@@ -1325,6 +1334,7 @@ const openMap = (kbd) => {
 // entrada escondida al panel de administración (no está en ningún menú, para que los jugadores no lo vean):
 // ?admin o #admin en la dirección, cinco toques o clics seguidos en la portada, o escribir «admin» en la
 // pantalla de inicio. Si la ciudad todavía está cargando, se abre al terminar.
+const adminTab = new URLSearchParams(location.search).get('admin') === 'radio' ? 'rad' : undefined; // ?admin=radio entra directo a esa pestaña
 let wantAdmin = new URLSearchParams(location.search).has('admin') || /^#admin$/i.test(location.hash);
 function askAdmin() { if (admin && !playBtn.disabled) admin.open(); else wantAdmin = true; }
 {
@@ -1390,4 +1400,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

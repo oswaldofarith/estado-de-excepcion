@@ -1,8 +1,10 @@
 // Tráileres y camiones de carga (diseño propio, formas simplificadas, sin marcas ni logos):
 // - el cabezal, de cabina alta plana (cabover) o trompudo, con el capó largo adelante, los escapes y el tanque de
 //   combustible;
-// - la plataforma con un contenedor de 40 o de 20 pies (trailer40, trailer20) o el furgón cerrado de 13 m
-//   (trailerVan), que sigue al cabezal desde la quinta rueda, como el cuerpo trasero del bus articulado;
+// - la plataforma con un contenedor de 20 pies (trailer20) o el furgón cerrado de 13 m (trailerVan), que sigue al
+//   cabezal desde la quinta rueda, como el cuerpo trasero del bus articulado;
+// - el de 40 pies, con contenedor o sin él (trailer40), lleva el modelo en 3D de trailer3d.js; aquí está su armazón de
+//   cajas, con las mismas medidas, para las pruebas sin navegador y mientras se baja;
 // - el camión con cajón (camion): de una pieza, con el cajón metálico cerrado o de estacas con la lona encima.
 // Circulan por la Perimetral, la vía a Daule y la 25 de Julio hacia los puertos (carga.js decide por dónde) y se
 // ven estacionados en los patios de contenedores (rigInto los dibuja quietos, en la misma geometría del patio).
@@ -10,7 +12,9 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
+import { RIG3D, lodTrailer, fueraTrailer, visteTrailer, trailerEntero, trailerQuieto, trailerEspera } from './trailer3d.js';
 
 const LC = 6.4; // cabezal
 const W = 2.5;
@@ -21,6 +25,9 @@ export const BOX_COLORS = ['#b3392e', '#2f5f8f', '#e0a526', '#3f7d4f', '#8a8f94'
 const VAN_COLORS = ['#f2f2ee', '#f2f2ee', '#d8dcdf', '#c9ced2', '#e9e6dc', '#2f5f8f', '#8a2b2b'];
 const KINDS = { trailer40: 12.2, trailer20: 6.1, trailerVan: 13.2 };
 const HITCH = LC / 2 - 1.4; // la quinta rueda queda sobre el eje de atrás del cabezal
+// el modelo en 3D: el rojo de la lámina sale más, y pocos colores (cada uno es una copia de los vértices)
+const ROJO = '#bd2728', CAB3D = [ROJO, ROJO, ROJO, '#efeee8', '#efeee8', '#1f5fae', '#2b3138', '#dba51f', '#1f6b3e'];
+const SIN = 0.2; // de cada cuántos de 40 pies, los que van sin contenedor
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
@@ -37,14 +44,6 @@ class Kit {
 }
 const shade = (col, k) => '#' + new THREE.Color(col).multiplyScalar(k).getHexString();
 
-function beamGeo(L) {
-  const g = new THREE.BufferGeometry();
-  const x0 = L / 2 + 0.2, x1 = x0 + 24, hw = 7, y = 0.22;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3]);
-  return g;
-}
 
 // ---------- el cabezal ----------
 function cabover(k, color) {
@@ -143,7 +142,7 @@ function flatTrailer(k, len) {
   for (const s of [-1, 1]) k.box(0, 1.33, s * (W / 2 - 0.2), len + 0.4, 0.12, 0.12, '#3a3d40');
   for (const xx of [-len / 2 + 1.2, -len / 2 + 2.5, -len / 2 + 3.8]) for (const s of [-1, 1]) k.wheel(xx, s * (W / 2 - 0.15));
 }
-function rearGeoOf(k, type, len, color) { if (type === 'trailerVan') vanTrailer(k, len, color); else if (type === 'flat') flatTrailer(k, len); else containerTrailer(k, len, color); }
+function rearGeoOf(k, type, len, color) { if (type === 'trailerVan') vanTrailer(k, len, color); else containerTrailer(k, len, color); }
 
 function lights(L, x, y = 0.85) {
   const b = new Builder();
@@ -165,19 +164,16 @@ export function makeTrailerMesh(type, fx) {
   const cab = f ? f.cab : pick(CAB);
   const box = f ? f.box : type === 'trailerVan' ? pick(VAN_COLORS) : pick(BOX_COLORS);
   if (f) type = f.kind;
+  if (type === 'trailer40') return makeRig3D({ cab: pick(CAB3D), box: Math.random() < SIN ? null : box });
   const g = new THREE.Group();
   const body = new THREE.Mesh(geo(style + cab, () => built((k) => CABS[style](k, cab))), mat);
   body.castShadow = true;
   body.add(new THREE.Mesh(geo('head', () => lights(LC, 1, 0.75)), headMat));
-  const beam = new THREE.Mesh(geo('beam', () => beamGeo(LC)), beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  body.add(beam);
   const sh = new THREE.Mesh(geo('shc', () => new THREE.PlaneGeometry(LC * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
   sh.position.y = 0.16;
   g.add(body, sh);
   g.userData.body = body;
-  g.userData.beam = beam;
+  ponHaz(g, LC);
   // la plataforma con el contenedor o el furgón: hija del grupo, se acomoda en cada cuadro (syncTrailer)
   const rear = new THREE.Group();
   const rb = new THREE.Mesh(geo(type + box, () => built((k) => rearGeoOf(k, type, len, box))), mat);
@@ -186,9 +182,33 @@ export function makeTrailerMesh(type, fx) {
   const rsh = new THREE.Mesh(geo('shr' + len, () => new THREE.PlaneGeometry(len * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
   rsh.position.y = 0.16;
   rear.add(rb, rsh);
+  rear.userData.body = rb;
   rear.position.set(-HITCH - (len / 2 - 1.2), 0, 0);
   g.add(rear);
   g.userData.rear = rear;
+  return g;
+}
+
+// ---------- el de 40 pies, con el modelo en 3D (trailer3d.js) ----------
+const K3 = RIG3D.L / LC;
+const caja3D = (cab) => geo('hood3' + cab, () => built((k) => hood(k, cab)).scale(K3, 1, 1));
+const atras3D = (box) => geo('atras3' + box, () => built((k) => (box ? containerTrailer(k, 12.2, box) : flatTrailer(k, 12.2))));
+const sombra = (key, L) => { const s = new THREE.Mesh(geo(key, () => new THREE.PlaneGeometry(L * 1.02, W * 1.1).rotateX(-Math.PI / 2)), shadowMat); s.position.y = 0.16; return s; };
+// pinta: { cab: color del cabezal, box: color del contenedor o null sin contenedor }
+function makeRig3D(pinta) {
+  const g = new THREE.Group(), rear = new THREE.Group();
+  const body = new THREE.Mesh(caja3D(pinta.cab), mat), cola = new THREE.Mesh(atras3D(pinta.box), mat);
+  body.castShadow = cola.castShadow = true;
+  body.add(new THREE.Mesh(geo('head3', () => lights(RIG3D.L, 1, 0.75)), headMat));
+  cola.add(new THREE.Mesh(geo('tail3', () => lights(12.6, -1, 0.95)), tailMat));
+  g.add(body, sombra('sh3', RIG3D.L));
+  rear.add(cola, sombra('shr3', RIG3D.LEN));
+  rear.userData.body = cola;
+  rear.position.set(-RIG3D.HITCH - RIG3D.TRAIL, 0, 0);
+  g.add(rear);
+  Object.assign(g.userData, { body, rear, pinta });
+  ponHaz(g, RIG3D.L);
+  visteTrailer(g, 2); // si el modelo ya se bajó, sale con él; lodTrailer decide si va entero
   return g;
 }
 
@@ -198,7 +218,7 @@ const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2;
 function syncTrailer(v) {
   const rear = v.mesh.userData.rear;
   if (!rear) return;
-  const len = v.t.len || KINDS[v.type] || 12.2, TRAIL = len / 2 - 1.2;
+  const len = v.t.len || KINDS[v.type] || 12.2, TRAIL = v.t.trail || len / 2 - 1.2, HITCH = v.t.hitch || LC / 2 - 1.4;
   const h = v.heading, fx = Math.cos(h), fz = Math.sin(h);
   const hx = v.pos.x - fx * HITCH, hz = v.pos.z - fz * HITCH;
   let r = v.rear;
@@ -219,6 +239,13 @@ function syncTrailer(v) {
   const dy = Math.abs(v.lift || 0) > 0.5 ? 0 : heightAt(r.x, r.z) - heightAt(v.pos.x, v.pos.z);
   rear.position.set(lx, dy, lz);
   rear.rotation.y = -rel;
+  const cola = rear.userData.body, body = v.mesh.userData.body;
+  if (v.t.trail && cola) {
+    // en una pendiente el chasis se inclina: el perno sigue apoyado en la quinta rueda
+    const yh = -Math.sin(body.rotation.z) * HITCH;
+    cola.rotation.z = Math.max(-0.2, Math.min(0.2, Math.atan2(yh - dy, TRAIL)));
+    if (cola.userData.wheels) for (const w of cola.userData.wheels) w.rotation.z = body.userData.spin || 0;
+  }
 }
 
 for (const [type, len] of Object.entries(KINDS)) {
@@ -228,6 +255,12 @@ for (const [type, len] of Object.entries(KINDS)) {
     rearCircles: len > 9 ? [-4.6, -1.5, 1.6, 4.6] : [-1.6, 1.6], trailer: true, cargo: true,
   };
 }
+// el de 40 pies: las medidas y el modelo en 3D
+const RIG = {
+  L: RIG3D.L, H: RIG3D.H, len: RIG3D.LEN, hitch: RIG3D.HITCH, trail: RIG3D.TRAIL, circles: [-2.7, -0.9, 0.9, 2.7], rearCircles: [-4.9, -1.6, 1.6, 4.9],
+  lod: lodTrailer, suelta: fueraTrailer,
+};
+Object.assign(CAR_TYPES.trailer40, RIG);
 
 // ---------- el camión con cajón (de una pieza) ----------
 const LT = 9.4;
@@ -283,15 +316,11 @@ export function makeCamionMesh(f) {
   body.castShadow = true;
   body.add(new THREE.Mesh(geo('headT', () => lights(LT, 1, 0.72)), headMat));
   body.add(new THREE.Mesh(geo('tailT', () => lights(LT, -1, 0.85)), tailMat));
-  const beam = new THREE.Mesh(geo('beamT', () => beamGeo(LT)), beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  body.add(beam);
   const sh = new THREE.Mesh(geo('shT', () => new THREE.PlaneGeometry(LT * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
   sh.position.y = 0.16;
   g.add(body, sh);
   g.userData.body = body;
-  g.userData.beam = beam;
+  ponHaz(g, LT);
   return g;
 }
 CAR_TYPES.camion = {
@@ -306,16 +335,30 @@ for (const [i, f] of PARKED_CAMION.entries()) {
 // Cada uno con su pinta fija (cabezal, color y carga), para que el de lejos y el de cerca sean el mismo. Se toman y se
 // manejan como los que andan por la Perimetral. group: la clase de puesto que llenan (rig_box, rig_box20, rig_van, rig_flat).
 const PARKED_RIG = [
-  ['hood', '#c0392b', 'box', '#2f5f8f'], ['cabover', '#f4f4f0', 'box', '#b3392e'], ['hood', '#1f5fae', 'box', '#e0a526'],
-  ['cabover', '#2c3e50', 'box', '#3f7d4f'], ['hood', '#e67e22', 'box', '#8a8f94'], ['cabover', '#27ae60', 'box', '#1f7a8c'],
+  ['3d', ROJO, 'box', '#9ea1a1'], ['3d', '#efeee8', 'box', '#b3392e'], ['3d', '#1f5fae', 'box', '#e0a526'],
+  ['3d', '#2b3138', 'box', '#3f7d4f'], ['3d', ROJO, 'box', '#2f5f8f'], ['3d', '#efeee8', 'box', '#1f7a8c'],
   ['hood', '#f2c230', 'box20', '#c7652a'], ['cabover', '#7f8c8d', 'box20', '#4b4f8a'],
   ['hood', '#e8e8e2', 'van', '#f2f2ee'], ['cabover', '#8e1b1b', 'van', '#d8dcdf'],
-  ['hood', '#2c3e50', 'flat', null], ['cabover', '#f4f4f0', 'flat', null],
+  ['3d', ROJO, 'flat', null], ['3d', '#1f5fae', 'flat', null],
 ];
-const RIG_KIND = { box: ['trailer40', 12.2], box20: ['trailer20', 6.1], van: ['trailerVan', 13.2], flat: ['flat', 12.2] };
+const RIG_KIND = { box20: ['trailer20', 6.1], van: ['trailerVan', 13.2] };
+function rig3D(i, cab, load, box) {
+  const pinta = { cab, box }, hace = () => makeRig3D(pinta), at = -RIG3D.HITCH - RIG3D.TRAIL; // at: el centro del chasis
+  // el de cajas, entero y recto, cuando el modelo no se puede bajar
+  const cajas = () => [geo('rigP' + i, () => built((k) => {
+    k.W = new THREE.Matrix4().makeScale(K3, 1, 1); hood(k, cab);
+    k.W = new THREE.Matrix4().makeTranslation(at, 0, 0); if (box) containerTrailer(k, 12.2, box); else flatTrailer(k, 12.2);
+  })), mat];
+  const a = RIG3D.L / 2, b = at - RIG3D.LEN / 2;
+  CAR_TYPES['rig_p' + i] = {
+    ...CAR_TYPES.trailer40, group: 'rig_' + load, paint: cab, big: true, pl: a - b, po: (a + b) / 2, make: hace,
+    parkGeo: () => (trailerEspera() ? undefined : trailerQuieto(pinta) || cajas()), espera: trailerEspera, completo: () => trailerEntero(hace),
+  };
+}
 for (const [i, [style, cab, load, box]] of PARKED_RIG.entries()) {
+  if (style === '3d') { rig3D(i, cab, load, box); continue; }
   const [kind, len] = RIG_KIND[load], fx = { style, cab, kind, box, len };
-  const base = CAR_TYPES[kind === 'flat' ? 'trailer40' : kind];
+  const base = CAR_TYPES[kind];
   // la planta completa, recta: el cabezal y la plataforma detrás (para el dibujo de lejos)
   const parkGeo = () => [geo('rigP' + i, () => built((k) => {
     CABS[style](k, cab);
@@ -323,7 +366,7 @@ for (const [i, [style, cab, load, box]] of PARKED_RIG.entries()) {
     rearGeoOf(kr, kind, len, box);
   })), mat];
   CAR_TYPES['rig_p' + i] = {
-    ...base, H: kind === 'flat' ? 3.6 : base.H, len, group: 'rig_' + load, paint: cab, big: true,
+    ...base, len, group: 'rig_' + load, paint: cab, big: true,
     rearCircles: len > 9 ? [-4.6, -1.5, 1.6, 4.6] : [-1.6, 1.6],
     pl: LC / 2 + HITCH + len - 1.2, po: (LC / 2 - (HITCH + len - 1.2)) / 2,
     make: () => makeTrailerMesh(kind, fx), parkGeo,
@@ -352,13 +395,4 @@ export function rigInto(b, x, z, a, R = Math.random, load = 'box', y = 0) {
   }
 }
 // la planta de un tráiler de 40 quieto (para hacerlo sólido): [adelante, atrás] desde (x, z) a lo largo de a
-export const RIG_SPAN = [LC / 2, HITCH + 12.2 + 0.2 - 1.2];
-
-// ¿la calle va cerca del puerto, por la 25 de Julio o por la Perimetral? Ahí hay muchos tráileres
-// (lo que se usaba antes de carga.js; queda para los datos sin las rutas de la carga)
-export function trailerShare(x, z, name = '') {
-  if (/Perimetral|25 de Julio|Cacique Tomal|Puerto Mar|Portete/i.test(name)) return 0.3;
-  // zona del puerto, Fertisa y las bodegas de contenedores (al oeste de la 25 de Julio, desde la Terminal 25 de Julio)
-  if (x < -800 && x > -3600 && z > 5200 && z < 10600) return 0.35;
-  return 0;
-}
+export const RIG_SPAN = [RIG3D.L / 2, RIG3D.HITCH + RIG3D.TRAIL + RIG3D.LEN / 2];

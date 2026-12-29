@@ -11,7 +11,7 @@ import { TRIPO } from '../src/tripo.js';
 const out = process.argv[2] || 'capturas', parte = process.env.PARTE || 'pc', antes = parte.startsWith('antes'), phone = parte.endsWith('tel');
 fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
-const FICHAS = Object.entries(TRIPO).filter(([id]) => fs.existsSync(`public/carros3d/${id}.json`)).flatMap(([, f]) => f);
+const FICHAS = [...new Set(Object.entries(TRIPO).filter(([id]) => fs.existsSync(`public/carros3d/${id}.json`)).flatMap(([, f]) => f))]; // (el tráiler viene en dos archivos)
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let bad = 0;
 const check = (n, ok, x = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${n} ${x}`); };
@@ -27,7 +27,10 @@ const abre = async (q = '') => {
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   return espera(() => !document.getElementById('admin').classList.contains('hidden'), null, 15000);
 };
+// en el celular de pie la lista y las opciones del escogido se turnan debajo del modelo
+const aLista = async () => { if (phone && await page.evaluate(() => { const l = document.querySelector('#admin [data-ver="lista"]'); return !!l && !l.classList.contains('on'); })) { await page.tap('#admin [data-ver="lista"]'); await page.waitForTimeout(150); } };
 const fila = async (id) => {
+  await aLista();
   const s = `#admin [data-id="${id}"]`;
   if (!(await page.evaluate((q) => { const el = document.querySelector(q); if (el) el.scrollIntoView({ block: 'center' }); return !!el; }, s))) return false;
   await toca(s + ' .txt');
@@ -39,7 +42,7 @@ const mide = () => page.evaluate(() => {
   a.model.updateMatrixWorld(true);
   a.model.traverse((o) => { if (!o.isMesh || !o.visible) return; const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tri += n; if (o.material.map && o.material.map.image) conDibujo += n; if (o.userData.front !== undefined) ruedas++; });
   const b = a.boxOf(a.model), l = document.querySelector('#admin .adm-loading');
-  return { tri: Math.round(tri), conDibujo: Math.round(conDibujo), largo: +Math.max(b.max.x - b.min.x, b.max.z - b.min.z).toFixed(2), alto: +(b.max.y - b.min.y).toFixed(2), piso: +b.min.y.toFixed(2), cargando: !l.classList.contains('hidden'), nombre: document.querySelector('#admin .adm-info .nm b').textContent };
+  return { tri: Math.round(tri), conDibujo: Math.round(conDibujo), largo: +Math.max(b.max.x - b.min.x, b.max.z - b.min.z).toFixed(2), alto: +(b.max.y - b.min.y).toFixed(2), piso: +b.min.y.toFixed(2), cargando: !l.classList.contains('hidden'), nombre: document.querySelector('#admin .adm-opts .cab b, #admin .adm-info .nm b').textContent };
 });
 const entero = () => espera(() => { const a = window.__gye.admin; let n = 0; if (a.model) a.model.traverse((o) => { if (o.isMesh && o.material.map && o.material.map.image) n += (o.geometry.index ? o.geometry.index.count : 0) / 3; }); return n > 3500 && document.querySelector('#admin .adm-loading').classList.contains('hidden'); }, null, 45000);
 
@@ -70,7 +73,7 @@ for (const f of FICHAS) {
   const ok = await entero(), m = await mide();
   check(`${m.nombre}: se ve su modelo entero`, ok && !m.cargando, JSON.stringify(m));
   if (LARGO[f]) check(`${m.nombre}: mide lo suyo y está en el piso`, Math.abs(m.largo - LARGO[f]) < 0.7 && Math.abs(m.piso) < 0.1, `${m.largo} m`);
-  const q = await page.evaluate(() => { const it = window.__gye.admin.cur; return { calle: !!it.toggle, colores: document.querySelectorAll('#admin .adm-paints [data-paint]').length, sw: !!document.querySelector(`#admin [data-sw="${it.id}"]`) }; });
+  const q = await page.evaluate(() => { const it = window.__gye.admin.cur; return { calle: !!it.toggle, colores: document.querySelectorAll('#admin .adm-opts .chip [data-paint]').length, sw: !!document.querySelector(`#admin [data-sw="${it.id}"]`) }; });
   if (q.calle) check(`${m.nombre}: con sus colores y su interruptor`, q.colores >= 10 && q.sw, JSON.stringify(q));
   await page.evaluate(() => { const a = window.__gye.admin; a.controls.autoRotate = false; a.fit(); });
   await page.waitForTimeout(900);
@@ -86,7 +89,7 @@ if (await fila('veh:metro') && await entero()) {
 }
 
 // ---------- el buscador ----------
-const escribe = async (t) => { await page.fill('#admin .adm-search', t); await page.waitForTimeout(250); return page.evaluate(() => [...document.querySelectorAll('#admin .adm-row[data-id]')].map((q) => q.dataset.id)); };
+const escribe = async (t) => { await aLista(); await page.fill('#admin .adm-search', t); await page.waitForTimeout(250); return page.evaluate(() => [...document.querySelectorAll('#admin .adm-row[data-id]')].map((q) => q.dataset.id)); };
 for (const [t, f] of [['tahoe', 'veh:mis_tahoe'], ['Haval', 'car:m_haval_h6'], ['ora 5', 'car:m_great_wall_ora_5'], ['metrovia', 'veh:metro'], ['troncal 4', 'veh:metro2_T4'], ['bus urbano', 'veh:bus_urbano'], ['recolector', 'veh:basura']])
   check(`buscar «${t}»`, (await escribe(t)).includes(f));
 await foto('90-buscar');

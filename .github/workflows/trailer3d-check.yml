@@ -1,0 +1,89 @@
+name: "Tráiler en 3D (prueba)"
+
+# El tráiler hecho con la lámina (src/trailer3d.js, pipeline/trailer-3d): todas las pruebas en Node comparadas con
+# main, y Chromium sin pantalla en computadora y teléfono. Cada parte deja sus capturas en «capturas-trailer3d-<parte>».
+on:
+  workflow_dispatch:
+  push:
+    branches: [trailer-3d]
+    paths-ignore: ['pipeline/trailer-3d/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trailer3d-check
+  cancel-in-progress: true
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mitad: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node pipeline/smoke-trailer3d.mjs
+      - if: always()
+        run: |
+          ls pipeline/smoke*.mjs | awk 'NR % 2 == ${{ matrix.mitad }}' | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; grep -a "^MAL\|FALLA\|^bus en" /tmp/$(basename {}).txt | head -24; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [pc-hojas, tel-hojas, pc-calle, tel-calle, pc-manejo, tel-manejo, pc-peso, tel-peso, pc-peso-main, tel-peso-main, pc-panel, tel-panel, los-parqueados]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # «-main» mide lo mismo con el juego de main, para comparar antes y después
+      - if: endsWith(matrix.parte, '-main')
+        run: |
+          cp pipeline/shots-trailer3d.mjs /tmp/ && git fetch -q --depth 1 origin main && git checkout -q -f FETCH_HEAD && cp /tmp/shots-trailer3d.mjs pipeline/
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.parte }})
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          case "$PARTE" in
+            *-panel) PARTE="${PARTE%-panel}" node pipeline/shots-panel.mjs capturas ;;
+            *-parqueados) node pipeline/shots-parked.mjs capturas ;;
+            *) node pipeline/shots-trailer3d.mjs capturas "${PARTE%-main}" ;;
+          esac
+      - name: Guardar capturas en la rama capturas-trailer3d-<parte>
+        if: always()
+        env:
+          CAP: capturas-trailer3d-${{ matrix.parte }}
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"

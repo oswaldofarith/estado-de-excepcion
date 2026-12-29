@@ -94,7 +94,7 @@ class Pool {
 // cono de luz de un solo faro: más angosto y corrido hacia el faro sano, sin salirse del ancho
 // del carro (vale para cualquier modelo porque solo usa el ancho del tipo)
 export function beamOneSide(beam, W, side) {
-  beam.scale.set(1, 1, 0.5);
+  beam.scale.z = 0.5; // su alto y su inclinación los lleva haz.js
   beam.position.z = side * Math.max(0, W / 2 - 0.35);
 }
 
@@ -499,12 +499,18 @@ export class Damage {
     if (this.onEvent) this.onEvent('boom', v, Math.hypot(player.pos.x - x, player.pos.z - z));
   }
 
+  doorMat(body, mat) {
+    const m = body.userData.doors;
+    if (m) for (const k in m) if (m[k] && m[k].isMesh) m[k].material = mat;
+  }
+
   // la carcasa queda negra, sin luces
   char(v) {
     const body = v.mesh && v.mesh.userData.body;
     if (body && !body.userData.liveMat) {
       body.userData.liveMat = body.material;
       body.material = charMat;
+      this.doorMat(body, charMat); // las puertas de los modelos detallados son mallas aparte
       body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
       for (const c of body.userData.hidden) c.visible = false;
     }
@@ -572,7 +578,7 @@ export class Damage {
     const beam = v.mesh.userData.beam;
     if (beam) beam.position.x = 0;
     ud.broken = null; ud.dents = null;
-    if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; }
+    if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; this.doorMat(body, body.material); }
     if (ud.hidden) { for (const c of ud.hidden) c.visible = true; ud.hidden = null; }
     this.dented.delete(v);
     this.burning.delete(v);
@@ -584,7 +590,7 @@ export class Damage {
     this.release(v);
     v.damage = 0; v.dead = false; v.willBurn = undefined; v.pull = 0; v.lightsOut = false; v.mis = false; v.misT = 0;
     const beam = v.mesh && v.mesh.userData.beam;
-    if (beam) { beam.scale.set(1, 1, 1); beam.position.set(0, 0, 0); }
+    if (beam) { beam.scale.z = 1; beam.position.x = beam.position.z = 0; }
     if (this.onRepair) this.onRepair(v); // main.js: el color que esperaba el carro del personaje mientras estaba abollado
     return true;
   }

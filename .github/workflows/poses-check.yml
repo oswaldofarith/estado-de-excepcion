@@ -5,7 +5,7 @@ name: Poses de los personajes (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [poses-personajes]
+    branches: [poses-personajes, pose-protagonista, poses-ronda2]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -16,6 +16,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  protagonista: # el antes (main) y el después de cómo se paran todos, los movimientos del protagonista y cómo corre
+    if: github.ref_name == 'pose-protagonista' || github.ref_name == 'poses-ronda2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJSON(github.ref_name == 'poses-ronda2' && '["corre-pc", "movs-pc"]' || '["parados-0", "parados-1", "parados-2", "parados-3", "movs-pc", "movs-tel", "corre-pc", "corre-tel", "solo-pc", "solo-tel"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          git fetch -q --depth 1 origin 1ffe295df9cdb51632a5ad9b1778ba82bb593d4a
+          git worktree add -q /tmp/main 1ffe295df9cdb51632a5ad9b1778ba82bb593d4a && ln -s "$PWD/node_modules" /tmp/main/node_modules && cd /tmp/main && npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - env:
+          Q: ${{ matrix.parte }}
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          (cd /tmp/main && npx vite preview --port 4174 --strictPort) &
+          sleep 5
+          case "$Q" in
+            parados-*) node pipeline/shots-protagonista.mjs capturas parados "${Q#*-}/4";;
+            *) node pipeline/shots-protagonista.mjs capturas "${Q%%-*}" "${Q#*-}";;
+          esac
+      - name: Guardar capturas en la rama capturas-prota-<parte>
+        if: always()
+        env:
+          CAP: capturas-prota-${{ matrix.parte }}
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
   node: # todas las pruebas rápidas del juego, repartidas en cuatro máquinas
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -66,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [retratos-0, retratos-1, retratos-2, retratos-3, retratos-4, retratos-5, panel-pc, panel-tel, calle-pc, calle-tel]
+        parte: [chelita-pc, chelita-tel, misiones-pc, retratos-0, retratos-1, retratos-2, retratos-3, retratos-4, retratos-5, panel-tel, calle-pc, calle-tel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,9 +125,12 @@ jobs:
         env:
           Q: ${{ matrix.parte }}
         run: |
-          npx vite preview --port 4173 --strictPort &
-          sleep 4
+          case "$Q" in antes-*) git fetch -q --depth 1 origin main; git worktree add -q /tmp/main FETCH_HEAD; ln -s "$PWD/node_modules" /tmp/main/node_modules; (cd /tmp/main && npm run build > /dev/null && npx vite preview --port 4173 --strictPort) & until curl -sf http://localhost:4173/ > /dev/null; do sleep 2; done;; *) npx vite preview --port 4173 --strictPort & sleep 4;; esac
           case "$Q" in
+            antes-calle) SOLO=brazos node pipeline/shots-poses.mjs capturas calle pc;; # los brazos cruzados del juego publicado, para comparar
+            antes-*) SOLO=brazos node pipeline/shots-poses.mjs capturas retratos "${Q#*-}/2";;
+            chelita-*) node pipeline/shots-chelita.mjs capturas "${Q#*-}";; # los otros con esqueleto propio, por si un cambio de los gestos los daña
+            misiones-*) node pipeline/shots-missions.mjs capturas "${Q#*-}";;
             retratos-*) node pipeline/shots-poses.mjs capturas retratos "${Q#*-}/6";;
             *) node pipeline/shots-poses.mjs capturas "${Q%%-*}" "${Q#*-}";;
           esac

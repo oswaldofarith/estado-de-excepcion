@@ -10,7 +10,8 @@ import { CAR_TYPES } from './actors.js';
 import { BASE, decode, carTex, detailedBody, detailedShared, attachWheels, detachWheels } from './car3d.js';
 import { texturedCarMat } from './carpaint.js';
 import { bodyMat, lamps } from './carmodels.js';
-import { NIGHT, headMat, tailMat, beamMat } from './fx.js';
+import { NIGHT, headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 import { Builder, PRIM, M } from './geom.js';
 import { boardSpec, planBoard, solvePose } from './subir.js';
 import { cuerpoVacio, posar, matrices, palma, NB } from './peatonpose.js';
@@ -55,20 +56,16 @@ function geosBase() {
   b.addGeometry(PRIM.cyl12, M(1.159, 0.217, 0, 0.434, 0.12, 0.434, 0, Math.PI / 2), N);
   caja(b, 1.13, 0.46, 0, 0.42, 0.05, 0.3, Y);
   const luces = (x, y, z, l, h, w) => { const q = new Builder(); for (const s of [-1, 1]) caja(q, x, y, s * z, l, h, w, '#ffffff'); return q.build(); };
-  const x0 = L / 2 + 0.2, haz = new THREE.BufferGeometry();
-  haz.setAttribute('position', new THREE.Float32BufferAttribute([x0, 0.22, -4.6, x0, 0.22, 4.6, x0 + 20, 0.22, 4.6, x0 + 20, 0.22, -4.6], 3));
-  haz.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  haz.setIndex([0, 1, 2, 0, 2, 3]);
-  return (base = { cuerpo: b.build(), f: luces(1.08, 0.74, 0.32, 0.04, 0.1, 0.1), b: luces(-1.37, 0.7, 0.42, 0.03, 0.08, 0.14), haz, sombra: new THREE.PlaneGeometry(L * 1.02, W * 1.08).rotateX(-Math.PI / 2) });
+  return (base = { cuerpo: b.build(), f: luces(1.08, 0.74, 0.32, 0.04, 0.1, 0.1), b: luces(-1.37, 0.7, 0.42, 0.03, 0.08, 0.14), sombra: new THREE.PlaneGeometry(L * 1.02, W * 1.08).rotateX(-Math.PI / 2) });
 }
 function arma() {
   const B = geosBase(), g = new THREE.Group(), body = new THREE.Mesh(B.cuerpo, matSencillo);
   body.castShadow = true;
-  const beam = new THREE.Mesh(B.haz, beamMat), sh = new THREE.Mesh(B.sombra, sombraMat);
-  beam.visible = false; beam.renderOrder = 2; sh.position.y = 0.05;
-  body.add(new THREE.Mesh(B.f, headMat), new THREE.Mesh(B.b, tailMat), beam);
+  const sh = new THREE.Mesh(B.sombra, sombraMat);
+  sh.position.y = 0.05;
+  body.add(new THREE.Mesh(B.f, headMat), new THREE.Mesh(B.b, tailMat));
   g.add(body, sh);
-  g.userData.body = body; g.userData.beam = beam;
+  g.userData.body = body; ponHaz(g, L, { largo: 20, hw: 4.6 });
   const s = listo();
   if (s) viste(body, s, LEJOS);
   return g;
@@ -210,13 +207,20 @@ function vitrina(g) {
   return !!s;
 }
 
-// unas veces por segundo (traffic.js); cerca = a cuántos metros se ve con todo su detalle
-export function updateMototaxis(vehicles, px, pz, cerca, alCrear) {
+// unas veces por segundo (traffic.js); cerca = a cuántos metros se ve con todo su detalle; max = cuántas a la vez (las más cercanas)
+const fila = [];
+export function updateMototaxis(vehicles, px, pz, cerca, alCrear, max = 4) {
   if (alCrear && !mejora) { mejora = alCrear; }
+  fila.length = 0;
   for (const v of vehicles) {
     if (v.t.group !== ID || !v.mesh) continue;
-    const s = listo(), body = v.mesh.userData.body, d = Math.hypot(v.pos.x - px, v.pos.z - pz);
-    const c = v.driver === 'player' || d < (body.userData.nivel === CERCA ? cerca + 8 : cerca);
+    const ya = v.mesh.userData.body.userData.nivel === CERCA, d = Math.hypot(v.pos.x - px, v.pos.z - pz), mia = v.driver === 'player';
+    // la que ya está entera lo sigue estando un poco más allá, para que dos parejas no se turnen
+    fila.push({ v, d, cabe: mia || d < (ya ? cerca + 8 : cerca), o: mia ? -99 : ya ? d - 3 : d });
+  }
+  fila.sort((a, b) => a.o - b.o);
+  for (let i = 0; i < fila.length; i++) {
+    const { v, d, cabe } = fila[i], s = listo(), body = v.mesh.userData.body, c = cabe && i < max;
     if (v.driver === 'ai') sienta(body, c && d < 24);
     muestraChofer(v, body.userData);
     if (s) { viste(body, s, c ? CERCA : LEJOS); tizna(v, body.userData); } // también las que están quietas
@@ -288,7 +292,10 @@ export function sientaJugador(player, dt, suelo) {
 }
 
 // ---------- por dónde circulan (traffic.js) ----------
-export const PROB = 0.2; // de cada carro nuevo en esas calles, uno de cada cinco
+// Cuántas a la vez: dos de cada cinco vehículos del tráfico, y no más de una por cada 150 m de sus calles. No se suman al
+// tráfico: ocupan el puesto de otros carros, así que el juego dibuja y mueve lo mismo.
+export const PARTE = 0.4;
+export const cupoMototaxis = (carros, metros) => Math.min(Math.round(carros * PARTE), Math.floor(metros / 150));
 const CALLES = /^(residential|living_street|tertiary|unclassified)$/;
 // Solo circulan por estos sectores (el primero que cumple gana). Cada uno: contornos de data/sectors.json que lo forman (c), nombres de
 // barrio que le pertenecen (n) o un recuadro (r: x0, z0, x1, z1) o contorno propio (p) en metros del juego, donde el mapa solo tiene puntos.

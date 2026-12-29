@@ -1,11 +1,11 @@
 // La carga pesada (arte original, formas simplificadas, letreros con el nombre y sin logotipos).
-// 1) Por dónde van los tráileres y camiones con cajón: cada uno lleva un destino (a: el Puerto Marítimo; b: TPG,
-//    Naportec, Fertisa o un patio de la 25 de Julio; d: la salida por la vía a Daule; l: la salida por La Aurora) y
-//    en cada cruce toma la calle que más lo acerca, según los campos de distancia que calcula pipeline/carga.mjs (los
-//    vértices del grafo traen f = [a, b, d, l]). Así entran por el puente Vicente Rocafuerte o bajan por la vía a
-//    Daule, recorren la Perimetral entera y llegan a los puertos; ahí esperan un rato (cargan o descargan) y vuelven a
-//    salir, unos por La Aurora y otros por la vía a Daule, hasta donde termina el mapa (ahí se quedan parados mientras
-//    el jugador esté cerca, para no desaparecer a la vista: traffic.js).
+// 1) Por dónde van los camiones con cajón (los tráileres solo pasan por sus vías: traileres.js). Cada uno lleva un
+//    destino (a: el Puerto Marítimo; b: TPG, Naportec, Fertisa o un patio de la 25 de Julio; d: la salida por la vía a
+//    Daule; l: la salida por La Aurora) y en cada cruce toma la calle que más lo acerca, según los campos de distancia
+//    que calcula pipeline/carga.mjs (los vértices del grafo traen f = [a, b, d, l]). Así entran por el puente Vicente
+//    Rocafuerte o bajan por la vía a Daule, recorren la Perimetral entera y llegan a los puertos; ahí esperan un rato
+//    (cargan o descargan) y vuelven a salir, unos por La Aurora y otros por la vía a Daule, hasta donde termina el mapa
+//    (ahí se quedan parados mientras el jugador esté cerca, para no desaparecer a la vista: traffic.js).
 //    No se meten a las calles de barrio. traffic.js los hace aparecer y les pregunta por dónde seguir.
 // 2) Los patios de contenedores de las empresas que los guardan, en sus lotes de OpenStreetMap junto a la Perimetral
 //    y la 25 de Julio: bloques de contenedores apilados, el muro con el portón y la garita, las grúas apiladoras, las
@@ -20,26 +20,20 @@ import { BOX_COLORS, RIG_SPAN } from './trailer.js';
 import { parkSlot } from './parked.js';
 
 // ---------- 1) el tráfico de carga ----------
-const TYPES = [['trailer40', 0.4], ['trailer20', 0.13], ['trailerVan', 0.17], ['camion', 0.3]];
-export function cargoType(rnd = Math.random) {
-  let r = rnd();
-  for (const [t, w] of TYPES) if ((r -= w) < 0) return t;
-  return 'trailer40';
-}
 const F = (n, g) => (n && n.f && n.f[g] !== undefined ? n.f[g] : -1);
 const EXIT = (g) => g >= 2;
 // una de las dos salidas (la otra si desde aquí no se llega a esa)
 const exitFor = (n, rnd) => { const g = rnd() < 0.5 ? 2 : 3; return F(n, g) >= 0 ? g : 5 - g; };
 const onNet = (e) => !!(e.a.f && e.b.f);
-// cuántos de los carros que aparecen en esta calle son de carga: en la ruta, uno de cada tres; cerca de los puertos,
-// más de la mitad (la distancia del campo cuenta con peso: unos 1500 son un par de kilómetros por la 25 de Julio)
+// cuántos de los carros que aparecen en esta calle son camiones con cajón: algo más en la ruta cerca de los
+// puertos (la distancia del campo cuenta con peso: unos 1500 son un par de kilómetros por la 25 de Julio)
 export function cargoShare(e) {
   // (no aparecen en las calles de barrio, aunque alguna quede en la ruta para entrar a un patio)
   if (!onNet(e) || /residential|living_street|unclassified|service/.test(e.t)) return 0;
   const near = [0, 1].some((g) => F(e.a, g) >= 0 && F(e.a, g) < 1500);
-  return near ? 0.6 : e.major || /trunk|primary|link/.test(e.t) ? 0.4 : 0.2;
+  return near ? 0.18 : e.major || /trunk|primary|link/.test(e.t) ? 0.12 : 0.06;
 }
-// el plan de un tráiler que aparece en la arista e: el destino y el sentido en que la recorre (bajando por su campo)
+// el plan de un camión que aparece en la arista e: el destino y el sentido en que la recorre (bajando por su campo)
 export function cargoPlan(e, rnd = Math.random) {
   if (!onNet(e)) return null;
   const x = rnd() < 0.5 ? 2 : 3, y = 5 - x;
@@ -49,7 +43,7 @@ export function cargoPlan(e, rnd = Math.random) {
     if (fa < 0 || fb < 0 || fa === fb) continue;
     const [from, to] = fa > fb ? [e.a, e.b] : [e.b, e.a];
     if (e.oneway && from !== e.a) continue;
-    return { g, from, to, type: cargoType(rnd) };
+    return { g, from, to, type: 'camion' };
   }
   return null;
 }

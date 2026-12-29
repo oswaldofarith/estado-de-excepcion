@@ -2,6 +2,7 @@
 // locutores, oyentes, negocios, canciones y noticias. Los barrios y las calles son de Guayaquil.
 // Cada lista se reparte como un mazo barajado: no se repite una frase hasta que salieron las demás,
 // y nunca sale la misma línea dos veces seguidas. Algunas frases cambian según la hora del juego.
+// Lo que se agrega o se calla en Admin → Radio llega por Talker.own (radioprefs.js) y se mezcla con esto.
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -42,7 +43,7 @@ const ADS = [
   'Cyber El Rapidito: copias, impresiones y recargas. Si no es rápido, es gratis. Aplican condiciones.',
   'Mudanzas Cuesta Arriba: subimos tu refrigeradora hasta el cerro Santa Ana. Cuatrocientos cuarenta y cuatro escalones, cero excusas.',
   'Lavadora de carros La Espumita: tu carro brillando como el Malecón un domingo.',
-  'Víveres Aracely, en Sauces nueve: arroz, aceite, huevitos y su conversa. Abierto hasta antes del toque de queda.',
+  'Víveres Chelita, en Sauces nueve: arroz, aceite, huevitos y su conversa. Abierto hasta antes del toque de queda.',
   'Vulcanizadora El Clavo Feliz: arreglamos tu llanta mientras te tomas un café. Si te reímos del clavo, va gratis.',
   'Cevichería La Ola Brava: camarón, concha y mixto. ¡Con el limón que te hace cerrar los ojos!',
   'Ópticas Visión Porteña: para que veas el bache antes de caer en él.',
@@ -68,6 +69,9 @@ const BACK = ['Eso fue «{t}», de {a}.', 'Acabamos de escuchar «{t}», con {a}
   '{a}, con «{t}». Ya la estaban pidiendo.', 'Se nos fue «{t}», de {a}, pero vuelve más tarde.'];
 
 // frases de cualquier emisora musical cuando ya empezó el toque de queda (de once de la noche a cinco de la mañana en el juego)
+// para las canciones subidas sin artista
+const NEXT_SOLO = ['Ahora viene «{t}».', 'Sigue «{t}».', 'Y para usted, «{t}».', 'No se mueva, que aquí suena «{t}».', 'Súbale, que ya suena «{t}».'];
+const BACK_SOLO = ['Eso fue «{t}».', 'Acabamos de escuchar «{t}».', 'Sonó «{t}».'];
 const CURFEW_MUSIC = [
   'Ya pasaron las once, mi gente. Si anda manejando, que sea para llegar a la casa. Con el toque de queda no se juega.',
   'Recuerde: con el estado de excepción, a esta hora solo circula quien tiene salvoconducto. Nosotros lo acompañamos con música.',
@@ -355,9 +359,33 @@ export function partOfDay(h) { return h < 5 ? 'madrugada' : h < 12 ? 'manana' : 
 export const curfewAt = (h) => h >= 23 || h < 5;
 const preCurfewAt = (h) => h >= 20 && h < 23;
 
+// Las frases del juego de una emisora, en grupos con nombre: para verlas, oírlas y callarlas en Admin → Radio.
+// Las piezas sueltas (vías, barrios, nombres) no salen porque no son frases enteras.
+export function talkGroups(id) {
+  const h = (H) => [['Por la mañana', H.manana], ['Por la tarde', H.tarde], ['Por la noche', H.noche], ['En la madrugada', H.madrugada]];
+  if (id === 'estero') {
+    return {
+      f: [['Presentación de la emisora', AM_IDS], ...h(AM_HOUR), ['Noticias del estado de excepción', NEWS_EXC], ['Noticias de la ciudad', NEWS_CITY],
+        ...h(WEATHER).map(([n, l]) => ['El clima ' + low(n), l]), ['Antes del toque de queda', AM_PRECURFEW], ['Durante el toque de queda', AM_CURFEW], ['Cuñas de negocios', ADS, 'B']],
+      d: [['Tertulia de los dos locutores', TALKS], ['Llamadas de oyentes', AM_CALLS]],
+    };
+  }
+  const M = MUSIC[id];
+  return {
+    f: [['Presentación de la emisora', M.ids], ['Saludos', M.shout], ['Ocurrencias', M.jokes], ...h(M.hour), ['Presenta la canción que viene', NEXT], ['Despide la canción que sonó', BACK],
+      ['Antes del toque de queda', PRECURFEW_MUSIC], ['Durante el toque de queda', CURFEW_MUSIC], ['Cuñas de negocios', ADS, 'B']],
+    d: [['Llamadas de oyentes', MUSIC_CALLS]],
+  };
+}
+
+// los huecos que se pueden poner en las frases propias, con su nombre fácil
+export const HUECOS = [['{barrio}', 'un barrio'], ['{nombre}', 'un nombre'], ['{calle}', 'una calle'], ['{hora}', 'la hora']];
+
 export class Talker {
   constructor(rng) {
     this.r = rng;
+    this.own = null; // (emisora) → lo de Admin → Radio; null: solo lo del juego
+    this.cur = null; // la vista de la emisora que está hablando
     this.bags = new Map();
     this.recent = []; // últimas frases dichas, para que no se repitan seguidas aunque vengan de listas distintas
     this.lastText = '';
@@ -365,6 +393,7 @@ export class Talker {
 
   // saca la siguiente de un mazo barajado; al acabarse se baraja de nuevo sin repetir la última
   draw(key, list) {
+    if (!list.length) return undefined; // todas calladas en Admin
     let bag = this.bags.get(key);
     if (!bag || bag.list !== list || !bag.order.length) {
       const order = list.map((_, i) => i);
@@ -380,6 +409,7 @@ export class Talker {
   }
 
   fill(text, extra = {}) {
+    if (!text) return '';
     return text
       .replace(/\{b\}/g, () => extra.b || (extra.b = this.draw('barrio', BARRIOS)))
       .replace(/\{n\}/g, () => extra.n || (extra.n = this.draw('nombre', NOMBRES)))
@@ -391,6 +421,7 @@ export class Talker {
   // una frase de la lista que no se haya dicho hace poco (prueba unas cuantas antes de rendirse)
   one(key, list, extra) {
     let text = '';
+    if (this.cur) list = this.cur.list(list);
     for (let k = 0; k < 4; k++) {
       text = this.fill(this.draw(key, list), extra ? { ...extra } : {});
       if (!this.recent.includes(text)) break;
@@ -401,10 +432,12 @@ export class Talker {
   // un diálogo: los huecos ({n}, {b}) se llenan igual en todas sus líneas
   dialog(key, list) {
     const ex = {};
-    return this.draw(key, list).map(([voice, text]) => ({ voice, text: this.fill(text, ex) }));
+    if (this.cur) list = this.cur.list(list);
+    return (this.draw(key, list) || []).map(([voice, text]) => ({ voice, text: this.fill(text, ex) }));
   }
 
   remember(lines) {
+    lines = lines.filter((l) => l.text);
     for (const l of lines) { this.recent.push(l.text); }
     while (this.recent.length > 60) this.recent.shift();
     // nunca dos líneas iguales seguidas, ni entre un bloque y el siguiente
@@ -416,9 +449,27 @@ export class Talker {
     return out;
   }
 
+  // ---------- lo agregado en Admin ----------
+  // busca lo propio de la emisora; sin nada agregado no se gasta ni un número al azar y todo sale como siempre
+  look(id) { this.cur = this.own ? this.own(id) : null; return this.cur && this.cur.items.length ? this.cur : null; }
+
+  // la siguiente frase o el siguiente diálogo propio, en su propio mazo
+  mine(id, own, clock) {
+    const q = this.draw(`${id}:propias`, own.items), ex = {};
+    return (q.l || [[q.v, q.t]]).map(([voice, text]) => ({ voice, text: this.fillOwn(text, ex, clock) }));
+  }
+  fillOwn(text, ex, clock) {
+    return this.fill(text.replace(/\{barrio\}/gi, '{b}').replace(/\{nombre\}/gi, '{n}').replace(/\{calle\}/gi, '{r}').replace(/\{hora\}/gi, clock || 'la hora de siempre'), ex);
+  }
+
+  // cómo se presenta la canción que viene y se despide la que sonó (una subida puede no tener artista)
+  next(id, s) { this.look(id); return s.artist ? this.one(`${id}:next`, NEXT, { t: s.title, a: s.artist }) : this.one(`${id}:nextsolo`, NEXT_SOLO, { t: s.title }); }
+  back(id, s) { this.look(id); return s.artist ? this.one(`${id}:back`, BACK, { t: s.title, a: s.artist }) : this.one(`${id}:backsolo`, BACK_SOLO, { t: s.title }); }
+
   // al sintonizar una emisora musical a veces se cae justo en el locutor: dice el nombre o saluda según la hora
   ident(st, clock) {
-    const M = MUSIC[st.id] || MUSIC.salsa, part = partOfDay(hourOf(clock));
+    const M = MUSIC[st.id] || MUSIC.salsa, part = partOfDay(hourOf(clock)), own = this.look(st.id);
+    if (own && this.r() < own.p) return this.remember(this.mine(st.id, own, clock));
     const text = this.r() < 0.5 ? this.one(`${st.id}:id`, M.ids) : this.one(`${st.id}:hour:${part}`, M.hour[part]);
     return this.remember([{ text, voice: 'A' }]);
   }
@@ -427,8 +478,15 @@ export class Talker {
   music(st, prev, next, clock) {
     const M = MUSIC[st.id] || MUSIC.salsa, r = this.r, h = hourOf(clock), part = partOfDay(h), id = st.id;
     const A = (text) => ({ text, voice: 'A' });
-    const L = [];
-    if (r() < 0.55) L.push(A(this.one(`${id}:back`, BACK, { t: prev.title, a: prev.artist })));
+    const L = [], own = this.look(id);
+    if (r() < 0.55) L.push(A(this.back(id, prev)));
+    if (own && r() < own.p) {
+      L.push(...this.mine(id, own, clock));
+      if (own.m === 'solo') { L.push(A(this.next(id, next))); return this.remember(L); }
+      if (r() < 0.25) L.push({ text: this.one('ads', ADS), voice: 'B' });
+      L.push(A(this.next(id, next)));
+      return this.remember(L);
+    }
     const roll = r();
     if (roll < 0.22) L.push(A(this.one(`${id}:id`, M.ids)));
     else if (roll < 0.42) L.push(A(this.one(`${id}:hour:${part}`, M.hour[part])));
@@ -438,7 +496,7 @@ export class Talker {
     if (curfewAt(h) && r() < 0.4) L.push(A(this.one('music:curfew', CURFEW_MUSIC)));
     else if (preCurfewAt(h) && r() < 0.3) L.push(A(this.one('music:precurfew', PRECURFEW_MUSIC)));
     if (r() < 0.4) L.push({ text: this.one('ads', ADS), voice: 'B' });
-    L.push(A(this.one(`${id}:next`, NEXT, { t: next.title, a: next.artist })));
+    L.push(A(this.next(id, next)));
     return this.remember(L);
   }
 
@@ -447,10 +505,16 @@ export class Talker {
     const r = this.r, h = hourOf(clock), part = partOfDay(h);
     const A = (text) => ({ text, voice: 'A' });
     const news = () => (r() < (curfewAt(h) ? 0.6 : 0.4) ? this.one('am:exc', NEWS_EXC) : this.one('am:city', NEWS_CITY));
-    const kind = seg % AM_SEGMENTS;
+    const kind = seg % AM_SEGMENTS, own = this.look('estero');
     let L;
+    if (own && r() < own.p) {
+      L = this.mine('estero', own, clock);
+      if (own.items.length > 1 && r() < 0.5) L.push(...this.mine('estero', own, clock));
+      if (own.m !== 'solo' && r() < 0.3) L.push({ text: this.one('ads', ADS), voice: 'B' });
+      return this.remember(L);
+    }
     if (kind === 0) {
-      L = [A(`${this.one('am:hour:' + part, AM_HOUR[part])} ${this.one('am:id', AM_IDS)}${clock ? ` Son las ${clock} en Guayaquil.` : ''}`), A(news())];
+      L = [A(`${this.one('am:hour:' + part, AM_HOUR[part])} ${this.one('am:id', AM_IDS)}${clock ? ` Son las ${clock} en Guayaquil.` : ''}`.trim()), A(news())];
       if (curfewAt(h)) L.push(A(this.one('am:curfew', AM_CURFEW)));
       else if (preCurfewAt(h)) L.push(A(this.one('am:precurfew', AM_PRECURFEW)));
     } else if (kind === 1) {
@@ -460,7 +524,8 @@ export class Talker {
         A(`${cap(a)} ${this.draw(...rs)}.`), A(`Y ${b} ${this.draw(...rs)}.`)];
       if (curfewAt(h)) L.push(A('Durante el toque de queda, solo circulan vehículos con permiso.'));
     } else if (kind === 2) {
-      L = [A(`El clima: ${low(this.one('am:sky:' + part, WEATHER[part]))}`), A(news())];
+      const sky = this.one('am:sky:' + part, WEATHER[part]);
+      L = [A(sky && `El clima: ${low(sky)}`), A(news())];
     } else if (kind === 3) {
       L = this.dialog('am:talk', TALKS);
     } else if (kind === 4) {
