@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
@@ -27,14 +28,6 @@ function lights(L, W, dir, y, w = 0.36) {
   for (const s of [-1, 1]) b.addGeometry(PRIM.box, M(dir * (L / 2 + 0.05), y, s * Math.max(0.12, W / 2 - 0.3), 0.08, 0.18, w), '#ffffff');
   return b.build();
 }
-function beamGeo(L, hw = 7) {
-  const g = new THREE.BufferGeometry();
-  const x0 = L / 2 + 0.2, x1 = x0 + 24, y = 0.22;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3]);
-  return g;
-}
 
 // registra un tipo: id, su clase de puesto (group), medidas, manejo y la función que lo dibuja
 function prop(id, group, spec, draw) {
@@ -46,15 +39,11 @@ function prop(id, group, spec, draw) {
     m.castShadow = true;
     m.add(new THREE.Mesh(geo(id + 'h', () => lights(L, W, 1, ly, spec.lw)), headMat));
     m.add(new THREE.Mesh(geo(id + 't', () => lights(L, W, -1, ly, spec.lw)), tailMat));
-    const beam = new THREE.Mesh(geo(id + 'b', () => beamGeo(L, spec.beamW)), beamMat);
-    beam.visible = false;
-    beam.renderOrder = 2;
-    m.add(beam);
     const sh = new THREE.Mesh(geo(id + 's', () => new THREE.PlaneGeometry(L * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
     sh.position.y = 0.16;
     g.add(m, sh);
     g.userData.body = m;
-    g.userData.beam = beam;
+    ponHaz(g, L, { hw: spec.beamW });
     if (spec.rider) {
       // el que maneja la moto: se ve solo mientras alguien la maneja (el jugador se esconde al subir)
       const r = new THREE.Mesh(geo(id + 'r', () => built(spec.rider)), mat);

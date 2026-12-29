@@ -139,7 +139,7 @@ const dmg = new Damage(scene, false);
   {
     const bm = a.mesh.userData.beam;
     console.log(`luz con un faro roto: corrida ${bm.position.z.toFixed(2)} m de lado, ancho del carro ${a.t.W.toFixed(2)} m`);
-    if (Math.abs(bm.position.z) > a.t.W / 2 || bm.position.x > 0 || bm.position.x < -0.7 || bm.position.y !== 0) fail('la luz de los faros se despega del carro tras el choque');
+    if (Math.abs(bm.position.z) > a.t.W / 2 || bm.position.x > 0 || bm.position.x < -0.7 || Math.abs(bm.position.y) > 0.4) fail('la luz de los faros se despega del carro tras el choque');
   }
   // varios choques fuertes: humo y motor más lento
   for (let k = 0; k < 6; k++) { a.bump(20, a.pos.x - a.t.L / 2, a.pos.z, 1, 0); dmg.update(dt, [a], player); }
