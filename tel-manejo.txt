@@ -1,0 +1,5 @@
+ok    tel-manejo: se sube por la puerta y lo maneja {"sube":true,"ts":2.3833333333333333,"suelo":[-0.009,0.007],"fis":true,"kmh":29,"dobla":38,"giro":1.81}
+ok    tel-manejo: el remolque lo sigue al doblar 38
+ok    tel-manejo: choca con un carro {"golpe":11.3,"abolla":true,"dano":0.02,"carro":0.03,"movio":11.1}
+ok    tel-manejo: se abolla, se quema, se arregla y se baja {"abolla":true,"negro":true,"nuevo":true,"baja":true}
+ok    tel-manejo: sin errores en la consola 
