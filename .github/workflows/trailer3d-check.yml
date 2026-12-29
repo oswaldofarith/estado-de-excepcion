@@ -5,14 +5,14 @@ name: "Tráiler en 3D (prueba)"
 on:
   workflow_dispatch:
   push:
-    branches: [trailer-3d]
+    branches: [trailer-3d-calle]
     paths-ignore: ['pipeline/trailer-3d/**']
 
 permissions:
   contents: write
 
 concurrency:
-  group: trailer3d-check
+  group: trailer3d-calle
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mitad: [0, 1]
+        mitad: [0]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-hojas, tel-hojas, pc-calle, tel-calle, pc-manejo, tel-manejo, pc-peso, tel-peso, pc-peso-main, tel-peso-main, pc-panel, tel-panel, los-parqueados]
+        parte: [pc-calle, tel-calle, pc-panel, tel-panel]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
