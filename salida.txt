@@ -1,0 +1,14 @@
+ok    vía 0 {"i":0,"n":"Túnel Cerro del Carmen","id":"moto_c1121f","dir":1,"L":541.07,"s":31.43,"seg":89.3,"d":6.84,"en":1,"dy":0.2,"v":64.86,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":573.46,"z":-1413.61,"dano":0}
+ok    vía 0 {"i":0,"n":"Túnel Cerro del Carmen","id":"moto_c1121f","dir":-1,"L":541.07,"s":31.3,"seg":89.3,"d":7,"en":1,"dy":0.26,"v":64.88,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":775.55,"z":-930.12,"dano":0}
+ok    vía 1 {"i":1,"n":"Túnel Cerro del Carmen","id":"moto_c1121f","dir":1,"L":735.61,"s":42.2,"seg":117.09,"d":6.99,"en":1,"dy":0.18,"v":64.88,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":133.59,"z":-913.42,"dano":0}
+ok    vía 1 {"i":1,"n":"Túnel Cerro del Carmen","id":"moto_c1121f","dir":-1,"L":735.61,"s":42.17,"seg":117.09,"d":6.85,"en":1,"dy":0.32,"v":64.87,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":526.08,"z":-1451.81,"dano":0}
+FALLA vía 2 {"i":2,"n":"Túnel San Eduardo","id":"moto_c1121f","dir":1,"L":1298.33,"s":81.3,"seg":197.48,"d":6.98,"en":1,"dy":1.19,"v":64.64,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":-4778.95,"z":-1697.5,"dano":0}
+FALLA vía 2 {"i":2,"n":"Túnel San Eduardo","id":"moto_c1121f","dir":-1,"L":1298.33,"s":70.9,"seg":197.48,"d":96.36,"en":1,"dy":0.25,"v":64.9,"choques":1,"fuerte":1,"atasco":0,"vuelco":0,"fuera":[0,false],"duros":[[29.5,18,0.93,"muni_dmax:police:1",-4909,-2877]],"x":-4908.32,"z":-2876.67,"dano":0}
+ok    vía 3 {"i":3,"n":"Túnel San Eduardo","id":"moto_c1121f","dir":1,"L":1294.95,"s":73.38,"seg":196.99,"d":6.96,"en":1,"dy":0.3,"v":64.94,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":-4845.14,"z":-2948.64,"dano":0}
+ok    vía 3 {"i":3,"n":"Túnel San Eduardo","id":"moto_c1121f","dir":-1,"L":1294.95,"s":80.93,"seg":196.99,"d":6.8,"en":1,"dy":0.33,"v":64.8,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":-4762.05,"z":-1693.02,"dano":0}
+ok    vía 4 {"i":4,"n":"BUS","id":"moto_c1121f","dir":1,"L":176.33,"s":11.15,"seg":37.19,"d":6.9,"en":1,"dy":0.33,"v":64.87,"choques":1,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":527.92,"z":-5231.68,"dano":0}
+ok    vía 4 {"i":4,"n":"BUS","id":"moto_c1121f","dir":-1,"L":176.33,"s":10.93,"seg":37.19,"d":6.76,"en":1,"dy":0.2,"v":64.84,"choques":0,"fuerte":0,"atasco":0,"vuelco":0,"fuera":null,"duros":[],"x":442.47,"z":-5093.17,"dano":0}
+=== vías {"true":24,"false":2}
+ok    sin errores en la página 
+ok    Rapier no se cayó 
+2 fallas
