@@ -18,7 +18,7 @@ for (let k = 0; k < N; k++) {
   let ok = false;
   try {
     await page.goto(`${base}?en=-105.6,111.5&hora=${noche ? 21 : 13}&lluvia=${noche ? 'si' : 'mojado'}&cielo=nublado&calidad=alta`, { waitUntil: 'commit', timeout: LIM });
-    await page.waitForFunction(() => { const b = document.getElementById('play'); return b && !b.disabled; }, null, { timeout: LIM, polling: 250 }); ok = true;
+    await page.waitForFunction(() => { const b = document.getElementById('play'); return !!(window.__gye && window.__gye.manejo && b && !b.disabled); }, null, { timeout: LIM, polling: 250 }); ok = true;
   } catch (e) { di(String(e).split('\n')[0]); }
   const s = (Date.now() - t0) / 1000; ts.push(s);
   if (!ok) {
