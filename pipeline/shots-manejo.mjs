@@ -244,7 +244,7 @@ if (parte === 'hoy') {
         await window.__corre(0.7);
         window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
         let hz = 0, dy = 0, en = 0, m = 0; const seg = 12 + (p.sB - p.sA) / (tipo === 'bus_urbano' || tipo === 'rig_p0' ? 5 : 7);
-        let fuera = null; const s = await window.__corre(seg, (v) => { if (!v) { fuera = [g.police.level, g.fight && !!g.fight.active]; return true; } if (window.__r.d < 7) return true; m++; if (v.el === p) { en++; const q = v.elQ; if (q) dy = Math.max(dy, Math.abs(v.y - el.yAt(p, q.s, v.pos.x, v.pos.z))); } hz = Math.max(hz, v.absSpeed); return false; });
+        let fuera = null; const s = await window.__corre(seg, (v) => { if (!v) { fuera = [g.police.level, g.fight && !!g.fight.active]; return true; } if (window.__r.d < 7 && window.__r.i > S.length * 0.8) return true; m++; if (v.el === p) { en++; const q = v.elQ; if (q) dy = Math.max(dy, Math.abs(v.y - el.yAt(p, q.s, v.pos.x, v.pos.z))); } hz = Math.max(hz, v.absSpeed); return false; });
         const S0 = window.__s, o = { i, n: p.n, id, dir, L: p.sB - p.sA, s, seg, d: window.__r.d, en: en / Math.max(1, m), dy, v: hz * 3.6, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, fuera, duros: S0.duros.slice(0, 4), x: v.pos.x, z: v.pos.z, dano: v.damage };
         if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
         return o;
@@ -257,12 +257,13 @@ if (parte === 'hoy') {
 } else if (parte.startsWith('sola-')) {
   // una sola vía elevada, con los cuatro tamaños y en los dos sentidos; fotos desde arriba de la vía y de donde se traba
   await E(() => window.__quieto());
+  await E(() => { const d = window.__gye.daynight; d.hour = 12; d.update = () => d.apply(); d.apply(); });
   const i = +parte.slice(5);
   const ver = async (n, x, z, alto) => {
     const url = await E(async ([x, z, alto]) => {
       const g = window.__gye, v = g.ownCar; window.__sube(v); window.__p.piloto = null; Object.assign(window.__p, { t: 0, s: 0, b: true });
       for (let k = 0; k < 300; k++) { g.world.update(x, z); await new Promise((r) => setTimeout(r, 60)); if (k > 20 && g.world.pending === 0) break; }
-      const cam = new g.camera.constructor(50, innerWidth / innerHeight, 0.5, 4000), y = g.suelo.heightAt(x, z) + 6; cam.position.set(x + 1, y + alto, z + alto * 0.35); cam.lookAt(x, y, z); g.renderer.render(g.scene, cam); return g.renderer.domElement.toDataURL('image/jpeg', 0.85);
+      const cam = new g.camera.constructor(50, innerWidth / innerHeight, 0.5, 4000), y = g.suelo.heightAt(x, z) + 6; cam.position.set(x + 0.1, y + alto, z + 1); cam.lookAt(x, y, z); g.renderer.render(g.scene, cam); return g.renderer.domElement.toDataURL('image/jpeg', 0.85);
     }, [x, z, alto]);
     fs.writeFileSync(`${out}/${n}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
   };
@@ -274,14 +275,14 @@ if (parte === 'hoy') {
       const v = tipo === 'propio' ? g.ownCar : window.__nuevo(id, S[0].x, S[0].z, h); window.__sube(v); window.__solo(); g.damage.repair(v); v.fuel = 1; window.__r = null; window.__piloto(); window.__pon(v, S[0].x, S[0].z, h);
       if (dir > 0 ? p.altaA : p.altaB) window.__arriba(v, p);
       await window.__corre(0.7); window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
-      const T = []; let t = 0; const s = await window.__corre(110, (v) => { if (!v || window.__r.d < 7) return true; if (v.absSpeed < 1.5 && t++ % 30 === 0 && T.length < 12) T.push([v.pos.x, v.pos.z, v.heading, v.y].map((q) => +q.toFixed(1))); return false; });
+      const T = []; let t = 0; const s = await window.__corre(110, (v) => { if (!v || (window.__r.d < 7 && window.__r.i > S.length * 0.8)) return true; if (v.absSpeed < 1.5 && t++ % 30 === 0 && T.length < 12) T.push([v.pos.x, v.pos.z, v.heading, v.y].map((q) => +q.toFixed(1))); return false; });
       const S0 = window.__s, o = { id, dir, s, d: window.__r.d, choques: S0.choques, fuerte: S0.fuerte, atasco: S0.atasco, vuelco: S0.vuelco, x: v.pos.x, z: v.pos.z, lento: T };
       if (v !== g.ownCar) { window.__sube(g.ownCar); g.traffic.removeVehicle(v); }
       return o;
     }, [i, dir, tipo]);
     check(`vía ${i}`, r.d < 7 && !r.vuelco && !r.atasco, JSON.stringify(r, (q, x) => (typeof x === 'number' ? +x.toFixed(2) : x)));
   }
-  const F = await E((i) => { const el = window.__gye.manejo.g.elevated, p = el.paths[i]; return [0, 0.3, 0.5, 0.75, 1].map((f) => { const q = el.punto(p, p.L * f); return [q.x, q.z]; }); }, i);
+  const F = await E((i) => { const el = window.__gye.manejo.g.elevated, p = el.paths[i]; return [0.27, 0.33, 0.5, 0.75, 1].map((f) => { const q = el.punto(p, p.L * f); return [q.x, q.z]; }); }, i);
   for (const [k, q] of F.entries()) await ver(`via-${i}-${k}`, q[0], q[1], 45);
 } else if (parte.startsWith('uniones-')) {
   // donde una rampa se une arriba con otra vía: se cruza la unión manejando, sin caerse ni chocar con una baranda
