@@ -1,0 +1,10 @@
+ok   pc: Socio Vivienda: circulan {"mototaxi":6,"otros":390,"yaHabia":6,"max":6,"barrio":"Cooperativa Socio Vivienda 2","calle":"calle cerca de la iglesia","suya":true}
+ok   pc: Socio Vivienda: sin errores en la consola 
+ok   pc: Jaime Toral: circulan {"mototaxi":6,"otros":508,"yaHabia":6,"max":6,"barrio":"Cooperativa Janeth Toral 1","calle":"Coop. Janeth Toral","suya":true}
+ok   pc: Jaime Toral: sin errores en la consola 
+ok   pc: Monte Sinaí: circulan {"mototaxi":6,"otros":528,"yaHabia":6,"max":6,"barrio":"Cooperativa San Alejo","calle":"","suya":true}
+ok   pc: Monte Sinaí: sin errores en la consola 
+ok   pc: Prosperina: circulan {"mototaxi":6,"otros":510,"yaHabia":6,"max":6,"barrio":"Prosperina","calle":"","suya":true}
+ok   pc: Prosperina: sin errores en la consola 
+ok   pc: Bastión Popular: circulan {"mototaxi":6,"otros":515,"yaHabia":6,"max":6,"barrio":"Cooperativa Bastión Popular – Bloque 3","calle":"Calle 24A NO","suya":true}
+ok   pc: Bastión Popular: sin errores en la consola 
