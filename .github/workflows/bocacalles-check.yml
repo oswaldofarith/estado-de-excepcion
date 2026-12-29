@@ -1,0 +1,105 @@
+name: Bocacalles sin trabas (prueba)
+
+# Prueba de src/bocacalle.js: en Node, con las calles de verdad (cuánto pasan detenidos en el km 17 de la vía a Daule y en
+# bocacalles de todo el mapa) y todas las demás pruebas del juego; y en Chromium, con el juego completo, en computadora y
+# teléfono, main contra esta rama, con video. Las capturas quedan en la rama «capturas-bocacalles».
+on:
+  workflow_dispatch:
+  push:
+    branches: [bocacalle-daule]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bocacalles-check
+  cancel-in-progress: true
+
+jobs:
+  calles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Km 17 y 60 bocacalles del mapa
+        run: |
+          set +e
+          for p in 0 1 2 3; do node pipeline/smoke-bocacalles.mjs 10 16 $p 4 > /tmp/s-$p.txt 2>&1 & done
+          for p in $(jobs -p); do wait $p || M=1; done
+          cat /tmp/s-*.txt
+          exit ${M:-0}
+  todas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        tanda: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node pipeline/build-routes.mjs
+      - name: Las demás pruebas del juego
+        run: |
+          ls pipeline/smoke*.mjs | grep -v bocacalles | awk 'NR % 4 == ${{ matrix.tanda }}' | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -e pipeline/$f ] || { echo "MAL Y ES NUEVA $f"; touch /tmp/rota; continue; }
+            timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { (cd "$GITHUB_WORKSPACE" && timeout 700 node pipeline/$f > /tmp/$f.2.txt 2>&1) && echo "A VECES FALLA (a la segunda pasó) $f" || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  juego:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        caso: [km17 1 pc, km17 2 pc, km17 3 pc, km17 4 pc, km17 5 pc, km17 6 pc, km17 1 tel, km17 2 tel, km17 3 tel, km17 4 tel, barrio 1 pc, barrio 2 pc, barrio 3 pc, barrio 4 pc, barrio 5 pc, barrio 6 pc, barrio 7 pc, barrio 8 pc]
+        modo: [antes, ahora]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: El antes es main
+        if: matrix.modo == 'antes'
+        run: git fetch -q --depth 1 origin main && git checkout -q FETCH_HEAD -- src public index.html
+      - run: npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: El juego
+        env: { CASO: '${{ matrix.caso }}', MODO: '${{ matrix.modo }}' }
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          set -- $CASO
+          SITIO=$1 SUERTE=$2 EQUIPO=$3 node pipeline/shots-bocacalles.mjs capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'c-${{ matrix.caso }}-${{ matrix.modo }}', path: capturas }
+  guardar:
+    needs: juego
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas, pattern: 'c-*', merge-multiple: true }
+      - name: Video de cada escena y rama capturas-bocacalles
+        run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null || true
+          cd capturas
+          for d in film-*; do n=$(ls "$d" | wc -l); [ "$n" -gt 20 ] || continue; ffmpeg -y -loglevel error -framerate 13.33 -i "$d/%04d.jpg" -c:v libx264 -pix_fmt yuv420p -crf 27 "${d#film-}.mp4"; mkdir -p t; cp "$d/0060.jpg" "t/$d-0060.jpg"; rm -r "$d"; done
+          git config --global http.postBuffer 524288000
+          git init -q -b capturas-bocacalles
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-bocacalles
