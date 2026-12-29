@@ -1,0 +1,22 @@
+{
+ "parte": "vias-7",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 119",
+   "ok": false,
+   "extra": "{\"i\":119,\"n\":\"\",\"id\":\"bus_urbano\",\"dir\":1,\"L\":86.1,\"s\":29.22,\"seg\":29.22,\"d\":11.12,\"en\":1,\"dy\":0.3,\"v\":45.47,\"choques\":54,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[12.6,12.6,0.03,\"\",-4562,-2963]],\"x\":-4561.59,\"z\":-2962.9,\"dano\":0.03}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
