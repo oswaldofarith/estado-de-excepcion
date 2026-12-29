@@ -13,6 +13,7 @@ import { Forest } from './trees.js';
 import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque.js';
 import { Franjas } from './franjas.js';
 import { enEstacion, huella } from './metrovia.js';
+import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY } from './veredas.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
@@ -26,6 +27,7 @@ const COL = {
   campus: '#c4c79c',
   water: '#4f86b0', apron: '#a3a49f', airfield: '#9cc47a', runway: '#3d4045', taxiway: '#55585c',
 };
+const CALZADA = { base: new THREE.Color(COL.sidewalk), major: new THREE.Color(COL.major), asphalt: new THREE.Color(COL.asphalt) };
 const GROUND = new THREE.Color(COL.ground), GROUND_HILL = new THREE.Color(COL.groundHill), GROUND_HIGH = new THREE.Color(COL.groundHigh);
 const AREA_Y = { campus: 0.025, airfield: 0.02, wood: 0.03, park: 0.035, pitch: 0.04, parking: 0.045, apron: 0.048, plaza: 0.05, pier: 0.35 };
 // ríos grandes con malecón (baranda, faroles, barcos y olas); el Estero Salado lleva manglar en la orilla.
@@ -86,7 +88,6 @@ function mangroveGround(b, b64, x0, z0, skip, hfn) {
 }
 const MANGLE_TINT = [new THREE.Color('#ffffff'), new THREE.Color('#e4ecd8'), new THREE.Color('#f4f8e6'), new THREE.Color('#d6e0cc'), new THREE.Color('#fff8e8')];
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
-const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const FOOT = new Set(['pedestrian', 'footway', 'path', 'track', 'corridor']);
 // Las Peñas: casas coloniales con techo de teja y balcones de madera
 const PENAS = { x: 860, z: -1010, r: 230 };
@@ -666,6 +667,7 @@ export class World {
       if (!data) throw new Error('sin datos');
       if (ch.state !== 'loading') return;
       ch.data = data;
+      ch.vecinas = vecinasDeRegion(reg, ch.i, ch.j); // calles de los cuadros de al lado, para cortar las veredas en la esquina
       ch.state = 'data';
       addRoads(ch.key, data.roads);
       if (this.onChunkData) this.onChunkData(ch);
@@ -835,17 +837,15 @@ export class World {
     // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
     const ground = d.roads.filter((r) => !r.u && !r.e);
     const paving = new Builder();
-    for (const r of ground) {
-      if (DRIVE.has(r.t)) addRibbon(flat, r.p, r.w + 3.4, 0.06, COL.sidewalk, { hfn, step });
-    }
+    // calzadas de los carros y la franja base de sus aceras (veredas.js); las aceras con bordillo y las líneas
+    // pintadas (carriles, centro, bordes, cebras) las pone streets.js
+    const plano = planoDeCalles(ground, ch.vecinas, hfn);
+    dibujarCalzadas(plano, flat, roads, CALZADA);
     for (const r of ground) {
       if (DRIVE.has(r.t)) {
-        const marked = MARKED.has(r.t) && !r.o && r.w >= 9;
-        // las líneas pintadas (carriles, centro, bordes, cebras) las pone streets.js
-        addRibbon(roads, r.p, r.w, marked ? 0.12 : 0.1, MARKED.has(r.t) ? COL.major : COL.asphalt, { hfn, step });
         // regeneración urbana: adoquines encima del asfalto (adoquin.js)
         const pv = pavedTest(r);
-        if (pv) addPaving(paving, r, (marked ? 0.12 : 0.1) + 0.006, hfn, pv);
+        if (pv) addPaving(paving, r, calzadaY(r) + 0.006, hfn, pv);
       } else if (r.t === 'steps') {
         // en el cerro, escalones de verdad (escalones.js); en lo plano no hay desnivel que dibujar
         if (hfn) addStairs(steps, r.p, r.w, COL.steps, hfn);
@@ -952,7 +952,7 @@ export class World {
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
     addStreetDetail(ground, {
-      flat, marks, sem, bulbs, pools, hfn, box: { x0, z0, x1, z1 }, tier: this.facadeQ,
+      plano, flat, marks, sem, bulbs, pools, hfn, box: { x0, z0, x1, z1 }, tier: this.facadeQ,
       metro: this.metroStops, isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 0.4),
     });
     if (!marks.empty) { const m = new THREE.Mesh(marks.build(), markMaterial()); m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); }
