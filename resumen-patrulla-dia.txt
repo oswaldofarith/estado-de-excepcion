@@ -1,0 +1,4 @@
+ok   patrulla dia: sale sola a dar vueltas con los militares {"seg":0,"squad":true}
+ok   patrulla dia: anda por la calle con los militares, le giran las llantas y no flota {"lv":0,"tot":30.4,"max":10.9,"hunde":0.004,"squad":true,"cuerpos":5,"cajas":0,"giro":[0.992,0.992,0.992,0.992]}
+ok   patrulla dia: persiguiendo destella roja y azul [1,139,true]
+ok   patrulla dia: sin errores en la consola 
