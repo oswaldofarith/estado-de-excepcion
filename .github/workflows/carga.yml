@@ -6,20 +6,19 @@ jobs:
   carga:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { t: [pub-1, pub-2, pub-3, pub-4, ahora-1, ahora-2, ahora-3, ahora-4, antes-1, antes-2, antes-3, antes-4] } }
+    strategy: { fail-fast: false, matrix: { t: [par-1, par-2, par-3, par-4, par-5, par-6] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
-        if: startsWith(matrix.t, 'antes')
+        if: true
         with: { ref: 869f3a5103e40cb29973f709b8e95a193e1c44d4, path: antes }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: |
-          export N=20
-          case "${{ matrix.t }}" in
-            pub-*) export BASE=https://oswaldofarith.github.io/estado-de-excepcion/ ;;
-            ahora-*) npm run build; (npx vite preview --port 4173 --strictPort &) ; sleep 3 ;;
-            antes-*) ln -s "$PWD/node_modules" antes/node_modules; (cd antes && npm run build && (npx vite preview --port 4173 --strictPort &)); sleep 3 ;;
-          esac
-          node pipeline/carga.mjs
+          export N=16
+          ln -s "$PWD/node_modules" antes/node_modules
+          npm run build > /dev/null & (cd antes && npm run build > /dev/null) & wait
+          (npx vite preview --port 4173 --strictPort &) ; (cd antes && npx vite preview --port 4174 --strictPort &) ; sleep 4
+          lscpu | grep 'Model name'
+          BASE=http://localhost:4173/,http://localhost:4174/ node pipeline/carga.mjs

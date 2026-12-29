@@ -1,10 +1,10 @@
 // ¿El juego arranca siempre? Lo abre N veces y, si no llega al botón de jugar en 90 s, dice qué pedido falta, qué error
 // hubo y en qué estaba. Uso: BASE=… N=8 node pipeline/carga.mjs
 import { chromium } from 'playwright';
-const base = process.env.BASE || 'http://localhost:4173/', N = +(process.env.N || 8), LIM = 90000;
-let mal = 0; const ts = [];
+const bases = (process.env.BASE || 'http://localhost:4173/').split(','), N = +(process.env.N || 8), LIM = 90000;
+let mal = 0; const ts = [], por = bases.map(() => []);
 for (let k = 0; k < N; k++) {
-  const noche = k % 2, browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const v = k % bases.length, base = bases[v], noche = (k / bases.length | 0) % 2, browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), page = await ctx.newPage();
   await page.addInitScript(() => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }));
   const ev = [], faltan = new Map(), t0 = Date.now(), di = (s) => ev.push(`${((Date.now() - t0) / 1000).toFixed(1)} ${s}`);
@@ -20,7 +20,7 @@ for (let k = 0; k < N; k++) {
     await page.goto(`${base}?en=-105.6,111.5&hora=${noche ? 21 : 13}&lluvia=${noche ? 'si' : 'mojado'}&cielo=nublado&calidad=alta`, { waitUntil: 'commit', timeout: LIM });
     await page.waitForFunction(() => { const b = document.getElementById('play'); return !!(window.__gye && window.__gye.manejo && b && !b.disabled); }, null, { timeout: LIM, polling: 250 }); ok = true;
   } catch (e) { di(String(e).split('\n')[0]); }
-  const s = (Date.now() - t0) / 1000; ts.push(s);
+  const s = (Date.now() - t0) / 1000; ts.push(s); por[v].push(s);
   if (!ok) {
     mal++; console.log(`FALLA carga ${k + 1}: no arrancó en ${s.toFixed(0)} s`);
     const txt = await Promise.race([page.evaluate(() => document.getElementById('loading')?.textContent), new Promise((q) => setTimeout(() => q('(la página no contesta)'), 8000))]).catch((e) => String(e));
@@ -31,4 +31,5 @@ for (let k = 0; k < N; k++) {
   await Promise.race([browser.close(), new Promise((q) => setTimeout(q, 10000))]);
 }
 console.log(`${mal ? 'FALLA' : 'ok  '} arrancó ${N - mal} de ${N}; mediana ${ts.sort((a, b) => a - b)[N >> 1].toFixed(1)} s, peor ${ts.at(-1).toFixed(1)} s`);
+por.forEach((a, i) => { a.sort((x, y) => x - y); console.log(`arrancó-par ${bases[i]} mediana ${a[a.length >> 1].toFixed(2)} s, de ${a[0].toFixed(2)} a ${a.at(-1).toFixed(2)}`); });
 process.exit(mal ? 1 : 0);
