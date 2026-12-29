@@ -1,0 +1,20 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "Admin: sale una vez, con su modelo, su policía y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Moto de la Policía\",\"grupo\":\"Hechos con Tripo\",\"dir\":true,\"partes\":3,\"colores\":0}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
