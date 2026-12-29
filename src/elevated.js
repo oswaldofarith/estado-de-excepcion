@@ -131,7 +131,7 @@ export class Elevated {
   // ¿la baranda del lado sd se abre en q? (ahí entra o sale otra vía a la misma altura)
   abierta(p, q, sd) {
     const o = sd * (p.w / 2 + 0.7), x = q.x - q.tz * o, z = q.z + q.tx * o;
-    return !!this.empalme(p, x, z, this.yAt(p, q.s, q.x, q.z), q.s, -0.2);
+    return !!this.empalme(p, x, z, this.yAt(p, q.s, q.x, q.z), q.s, 0.4);
   }
 
   // altura de la calzada en la distancia s
