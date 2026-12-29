@@ -237,3 +237,123 @@
   .rad-in .rad-lin select { width: auto; flex: 1; }
   .rad-lin textarea { order: 1; flex-basis: 100%; }
 }
+
+/* Vehículos: la lista a la derecha, el modelo a la izquierda y, debajo de él, las opciones del que se escogió */
+.adm-opts, .adm-seg, .adm-chip { display: none; }
+#admin.en-autos .adm-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 32vw, 400px); grid-template-rows: minmax(0, 1fr) fit-content(54%); }
+#admin.en-autos .adm-view { grid-area: 1 / 1; height: auto; min-height: 0; }
+#admin.en-autos .adm-side { grid-area: 1 / 2 / 3 / 3; width: auto; min-width: 0; border-top: 0; border-left: 2px solid #ffffff14; }
+#admin.en-autos .adm-opts { grid-area: 2 / 1; display: block; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; container-type: inline-size; padding: 0 18px max(14px, env(safe-area-inset-bottom)); background: #102a3c; border-top: 2px solid #ffd16655; }
+#admin.en-autos .adm-info { left: 14px; right: 14px; bottom: 12px; }
+#admin.en-autos .adm-tools { justify-content: center; }
+#admin.en-autos .adm-tools button { min-height: 38px; padding: 6px 14px; white-space: nowrap; }
+.adm-optmsg { padding: 8px 0 0; font-size: 13px; color: #ffd166; }
+.adm-optmsg:empty { display: none; }
+#admin.en-autos.msg-opts .adm-msg, #admin.en-autos:not(.msg-opts) .adm-optmsg { display: none; }
+#admin button[hidden] { visibility: hidden; }
+/* el nombre y si sale en el juego, siempre a la vista al deslizar las opciones */
+.adm-opts .cab { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 0 -18px; padding: 10px 18px 9px; background: #102a3c; border-bottom: 1px solid #ffffff1a; }
+.adm-opts .cab .txt { flex: 1; min-width: 0; }
+.adm-opts .cab b { display: block; font-size: 19px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-opts .cab small { display: block; font-size: 12.5px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-opts .fijo { flex-basis: 100%; margin: 4px 0 2px; font-size: 13px; line-height: 1.35; opacity: .9; }
+.adm-opts .sale { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 13px; font-weight: 600; cursor: pointer; color: #8fe3ad; }
+.adm-opts .sale:focus-within { border-radius: 10px; }
+.adm-opts .sale.no { color: #ffa79f; }
+.adm-opts .sw { position: relative; flex: none; width: 54px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: #ffffff40; transition: background .2s; }
+.adm-opts .sw i { position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0008; transition: left .2s; }
+.adm-opts .sw.on { background: #3fbf6a; }
+.adm-opts .sw.on i { left: 25px; }
+/* las tres partes: nombre, colores y frecuencia */
+.adm-edit.auto { display: grid; gap: 16px 30px; margin: 0; padding: 12px 0 0; border: 0; border-radius: 0; background: none; }
+.adm-edit.auto section { min-width: 0; }
+.adm-edit.auto .ttl { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; margin: 0 0 4px; font-size: 14px; }
+.adm-edit.auto .lnk { flex: none; min-height: 28px; margin: 0; padding: 2px 0; font-size: 12.5px; font-weight: 400; }
+.adm-edit.auto p { margin: 0 0 9px; font-size: 12.5px; line-height: 1.35; opacity: .8; }
+.adm-edit.auto .txtin { padding: 10px 12px; border-radius: 10px; font-size: 16px; }
+.adm-edit.auto .cols { gap: 10px; }
+.adm-edit.auto .chips { display: contents; }
+.adm-edit.auto .chip > button:first-child, .adm-edit.auto .add { width: 40px; height: 40px; }
+.adm-edit.auto .chip.on > button:first-child { box-shadow: 0 0 0 2px #102a3c, 0 0 0 5px #ffd166; border-color: #ffffff66; }
+.adm-edit.auto .add { box-sizing: border-box; font-size: 22px; }
+.adm-edit.auto .taxi { height: 40px; padding: 0 13px; border: 2px solid #ffffff66; border-radius: 20px; background: #f6c90e; color: #222 !important; font-size: 13px; font-weight: 800; }
+.adm-edit.auto .taxi.on { box-shadow: 0 0 0 2px #102a3c, 0 0 0 5px #ffd166; }
+.adm-edit.auto .quitar { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; margin-top: 13px; padding: 6px 14px 6px 9px; border: 1px solid #ffffff3a; border-radius: 19px; background: #ffffff12; font-size: 13px; }
+.adm-edit.auto .quitar i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #ffffff66; }
+.adm-edit.auto .quitar:disabled { opacity: .4; cursor: default; }
+.adm-edit.auto .fqs { gap: 2px 26px; }
+.adm-edit.auto .fq { min-height: 32px; font-size: 13px; }
+.adm-opts button:focus-visible, .adm-opts label:focus-within, .adm-tools button:focus-visible, .adm-seg button:focus-visible { outline: 2px solid #ffd166; outline-offset: 3px; }
+@container (min-width: 520px) { .adm-edit.auto .fqs { grid-template-columns: 1fr 1fr; } .adm-edit.auto .fq { grid-template-columns: 94px minmax(0, 1fr) 44px; } }
+@container (min-width: 760px) {
+  .adm-edit.auto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .adm-edit.auto .fre { grid-area: 1 / 2 / 3 / 3; }
+  .adm-edit.auto.mio { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .adm-edit.auto .fqs { grid-template-columns: 1fr; gap: 0; }
+}
+/* las reglas del juego, plegadas arriba de la lista de Vehículos */
+details.adm-rules { padding: 2px 0 6px; }
+details.adm-rules summary { padding: 11px 10px; border-radius: 10px; background: #ffffff10; font-weight: 600; cursor: pointer; }
+details.adm-rules summary:focus-visible { outline: 2px solid #ffd166; outline-offset: -2px; }
+#admin.en-autos .adm-search { font-size: 16px; }
+#admin.en-autos .adm-foot { flex-wrap: wrap; gap: 6px 10px; }
+#admin.en-autos .adm-foot span { flex: 1 1 100%; }
+#admin.en-autos .adm-btns { flex: 0 1 auto; min-width: 0; max-width: none; }
+
+/* celular de pie: el modelo siempre arriba y, debajo, las opciones o la lista, con dos botones para pasar de una a otra */
+@media (max-width: 699px) and (max-aspect-ratio: 1/1) {
+  #admin.en-autos .adm-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(190px, 42%) auto minmax(0, 1fr); }
+  #admin.en-autos .adm-opts, #admin.en-autos .adm-side { grid-area: 3 / 1; border: 0; }
+  #admin.en-autos .adm-opts { padding-left: 14px; padding-right: 14px; }
+  .adm-opts .cab { margin: 0 -14px; padding: 8px 14px; }
+  .adm-edit.auto .col { order: -1; } /* los colores primero: se ven sin bajar */
+  /* con la lista a la vista el modelo cede un poco de alto, y el buscador y el botón de Tripo van en una fila */
+  #admin.en-autos:not(.ver-opts) .adm-body { grid-template-rows: minmax(165px, 34%) auto minmax(0, 1fr); }
+  #admin.en-autos .adm-side { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; }
+  #admin.en-autos .adm-search { min-width: 0; margin: 8px 6px 4px 8px; }
+  #admin.en-autos .adm-tripo { margin: 8px 8px 4px 0; white-space: nowrap; }
+  #admin.en-autos .adm-tripo .mas { display: none; }
+  #admin.en-autos .adm-msg { grid-area: 2 / 1 / 3 / 3; }
+  #admin.en-autos .adm-list { grid-area: 3 / 1 / 4 / 3; min-height: 0; }
+  #admin.en-autos .adm-foot { grid-area: 4 / 1 / 5 / 3; }
+  #admin.en-autos .adm-btns { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #admin.en-autos .adm-btns button { flex: none; }
+  /* el que no se ve sigue en su sitio, para que la lista no pierda por dónde iba */
+  #admin.en-autos:not(.ver-opts) .adm-opts, #admin.en-autos.ver-opts .adm-side { visibility: hidden; pointer-events: none; }
+  #admin.en-autos.msg-opts .adm-msg:not(:empty) { display: block; }
+  .en-autos .adm-seg { grid-area: 2 / 1; display: flex; gap: 4px; padding: 6px 10px; background: #0c1b27; }
+  .adm-seg button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: #ffffff14; font-size: 15px; font-weight: 600; }
+  .adm-seg button.on { background: #ffd166; color: #102a3c !important; }
+  .adm-seg small { font-weight: 400; opacity: .75; }
+  #admin.en-autos .adm-info { left: 6px; right: 6px; bottom: 6px; }
+  #admin.en-autos .adm-tools { flex-wrap: nowrap; overflow-x: auto; justify-content: safe center; scrollbar-width: none; }
+  #admin.en-autos .adm-tools button { flex: none; min-height: 36px; padding: 5px 10px; font-size: 13px; }
+  .adm-help .mas { display: none; }
+  #admin:not(.en-autos) .adm-help .mas { display: inline; }
+  .en-autos .adm-chip { position: absolute; left: 6px; top: 6px; display: block; max-width: calc(100% - 140px); padding: 4px 10px; border-radius: 8px; background: #0c1b27e6; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+  .en-autos.ver-opts .adm-chip { display: none; }
+  /* sin las cuentas, las pestañas caben en dos filas y el modelo gana ese alto */
+  #admin.en-autos .adm-tabs button small { display: none; }
+  #admin.en-autos .adm-loading { top: 34px; }
+  .adm-edit.auto .fq { min-height: 38px; }
+  .adm-edit.auto .fq input { height: 34px; }
+}
+/* celular acostado: todo más bajo, y los botones del visor a un lado del modelo */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #admin.en-autos .adm-head { flex-wrap: nowrap; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  #admin.en-autos .adm-tabs { order: 0; flex-basis: 0; flex-wrap: nowrap; }
+  #admin.en-autos .adm-body { grid-template-columns: minmax(0, 1fr) clamp(220px, 36vw, 300px); grid-template-rows: minmax(0, 1fr) fit-content(50%); }
+  #admin.en-autos .adm-side { padding-right: env(safe-area-inset-right); }
+  #admin.en-autos .adm-opts { padding-left: max(14px, env(safe-area-inset-left)); padding-right: 14px; }
+  .adm-opts .cab { margin: 0 -14px; padding: 4px 14px; }
+  .adm-opts .cab b { font-size: 16px; }
+  #admin.en-autos .adm-info { left: auto; right: 8px; bottom: 0; top: 0; justify-content: center; }
+  #admin.en-autos .adm-tools { flex-direction: column; flex-wrap: nowrap; gap: 5px; }
+  #admin.en-autos .adm-tools button { min-height: 32px; padding: 3px 10px; font-size: 12.5px; text-align: left; }
+  #admin.en-autos .adm-help { display: none; }
+  #admin.en-autos .adm-search { margin: 6px 8px 2px; padding: 6px 10px; }
+  #admin.en-autos .adm-tripo { margin: 3px 8px 2px; padding: 5px 10px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #admin.en-autos .adm-foot { padding: 5px 8px; }
+  #admin.en-autos .adm-foot span { display: none; }
+  #admin.en-autos .adm-btns { flex: 1; min-width: 0; max-width: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+}
