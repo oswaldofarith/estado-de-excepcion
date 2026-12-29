@@ -139,7 +139,9 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
 // ---- vehículos de la policía, los militares y la seguridad municipal (police.js) ----
 // Tienen la velocidad y el manejo de un carro de su clase, no más: la Sportage 2015 y el Cerato 2015
 // (los más comunes de la policía), la Kia Tasman y la Dongfeng Z9 (menos), la Great Wall Poer blanca de
-// las patrullas militares y la Chevrolet D-Max 4x4 negra de la seguridad municipal. No salen en el tráfico.
+// las patrullas militares y la Chevrolet LUV D-Max negra de Segura EP, la seguridad municipal. No salen en el tráfico.
+// detail: su modelo 3D (car3d.js), que se ve siempre aunque la opción «Carros reales de cerca» esté apagada; con «lejos», también
+// de lejos lleva su versión liviana con el mismo dibujo, y la de cajas queda solo mientras se baja.
 const SPECIAL = [
   // tipo, nombre, silueta, L, W, H, opciones, pintura (livery), etiqueta al subirse
   ['pol_sportage', 'Kia Sportage 2015', 'u', 4.44, 1.86, 1.65, { max: 33, acc: 12.5 }, 'policia', 'patrullero'],
@@ -147,17 +149,18 @@ const SPECIAL = [
   ['pol_tasman', 'Kia Tasman', 'p', 5.41, 1.93, 1.88, { d: 1, acc: 12.5 }, 'policia', 'patrullero'],
   ['pol_z9', 'Dongfeng Z9', 'p', 5.29, 1.95, 1.84, { d: 1 }, 'policia', 'patrullero'],
   ['mil_poer', 'Great Wall Poer', 'p', 5.41, 1.93, 1.87, { d: 1 }, 'militar', 'patrulla militar'],
-  ['muni_dmax', 'Chevrolet D-Max', 'p', 5.27, 1.87, 1.79, { d: 1, mass: 1.5 }, 'muni', 'seguridad municipal · 4x4'],
+  ['muni_dmax', 'Chevrolet LUV D-Max', 'p', 5.35, 1.89, 1.79, { d: 1, mass: 1.5, detail: 'm_segura_ep' }, 'muni', 'Segura EP'],
 ];
 for (const [id, name, sil, L, W, H, o, livery, tag] of SPECIAL) {
   const b = BASE[sil];
   const m = { id: 'm_' + id, name, sil, L, W, H, w: 0, o, ev: false, hybrid: false, diesel: !!o.d, v8: false };
+  if (o.detail) m.detail = o.detail;
   CAR_TYPES[id] = {
     L, W, H,
     max: o.max || b.max, acc: o.acc || b.acc,
     grip: b.grip, turn: b.turn * (L > 5.2 ? 0.92 : 1), mass: o.mass || b.mass,
     ev: false, model: m, snd: sound(m), make: makeModelMesh,
-    livery, paint: LIVERY[livery], tag,
+    livery, paint: LIVERY[livery], tag, ...(o.detail ? { fijo: true, lejos: true } : {}),
   };
 }
 
@@ -303,11 +306,12 @@ export function releaseCarMesh(v) {
   const e = bodies.get(key);
   if (!e) return;
   e.n--;
-  if (e.n <= 0 && bodies.size > 48 && (body.geometry === e.g || body.geometry === e.gf || body.geometry === e.gd)) {
+  if (e.n <= 0 && bodies.size > 48 && (body.geometry === e.g || body.geometry === e.gf || body.geometry === e.gd || body.geometry === e.gl)) {
     bodies.delete(key);
     e.g.dispose();
     if (e.gf) e.gf.dispose();
     if (e.gd) e.gd.dispose();
+    if (e.gl) e.gl.dispose();
     for (const g of doorGeos(e.gdd)) g.dispose();
   }
 }
@@ -378,6 +382,21 @@ function setLevel(v, body, e, lv) {
     attachDoors(body, e.gdd);
     body.userData.level = 0;
     return true;
+  }
+  // con versión liviana propia (la de Segura EP): el mismo dibujo, con las ruedas en la malla
+  if (t.lejos) {
+    const dd = detailFor(detId(t.model), t.fijo);
+    if (dd && dd.parts.far) {
+      if (!e.gl) e.gl = detailedBody({ ...dd, parts: { body: dd.parts.far } }, colorOfKey(body.userData.key, t));
+      if (body.geometry !== e.gl) {
+        const s = detailedShared(dd);
+        body.geometry = e.gl;
+        bodyMat(body, s.mat); lamps(body, s.f, s.b);
+        detachWheels(body); detachDoors(body);
+      }
+      body.userData.level = lv;
+      return true;
+    }
   }
   const g = lv === 2 ? (e.gf || (e.gf = buildCarBody(t.model, colorOfKey(body.userData.key, t), t.taxi, t.livery, true))) : e.g;
   if (body.geometry !== g) body.geometry = g;
