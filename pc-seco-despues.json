@@ -1,0 +1,392 @@
+{
+ "size": "pc",
+ "fase": "despues",
+ "piso": "seco",
+ "pruebas": [
+  {
+   "n": "plano: acelerando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":47.3,\"n\":62}"
+  },
+  {
+   "n": "plano: al soltar",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":36.1,\"n\":21}"
+  },
+  {
+   "n": "plano: frenando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":13.24,\"n\":21}"
+  },
+  {
+   "n": "plano: doblando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":38.84,\"n\":30}"
+  },
+  {
+   "n": "paso a desnivel, subida: acelerando",
+   "ok": true,
+   "extra": "{\"peor\":0.15,\"alto\":7.82,\"tapado\":0,\"v\":54.56,\"n\":96}"
+  },
+  {
+   "n": "paso a desnivel, subida: al soltar",
+   "ok": true,
+   "extra": "{\"peor\":0.15,\"alto\":8.88,\"tapado\":0,\"v\":37.68,\"n\":21}"
+  },
+  {
+   "n": "paso a desnivel, cima: acelerando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":58.87,\"n\":96}"
+  },
+  {
+   "n": "paso a desnivel, cima: al soltar",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":47.73,\"n\":21}"
+  },
+  {
+   "n": "paso a desnivel, bajada: acelerando",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"v\":57.21,\"n\":96}"
+  },
+  {
+   "n": "paso a desnivel, bajada: al soltar",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":1.07,\"tapado\":0,\"v\":44.43,\"n\":21}"
+  },
+  {
+   "n": "calle empinada (22 %, quiebre 0.2 m): acelerando",
+   "ok": true,
+   "extra": "{\"peor\":0.05,\"alto\":0.75,\"tapado\":0,\"v\":21.77,\"n\":48}"
+  },
+  {
+   "n": "calle empinada (22 %, quiebre 0.2 m): al soltar",
+   "ok": true,
+   "extra": "{\"peor\":0.13,\"alto\":0.83,\"tapado\":0,\"v\":14.1,\"n\":21}"
+  },
+  {
+   "n": "calle empinada, bajando (22 %, quiebre 0.2 m): acelerando",
+   "ok": true,
+   "extra": "{\"peor\":0.04,\"alto\":0.77,\"tapado\":0,\"v\":32.71,\"n\":48}"
+  },
+  {
+   "n": "calle empinada, bajando (22 %, quiebre 0.2 m): al soltar",
+   "ok": true,
+   "extra": "{\"peor\":0.09,\"alto\":0.81,\"tapado\":0,\"v\":27.03,\"n\":21}"
+  },
+  {
+   "n": "calle quiebre (-0 %, quiebre 16.4 m): acelerando",
+   "ok": true,
+   "extra": "{\"peor\":3.26,\"alto\":20.76,\"tapado\":14.38,\"v\":11.73,\"n\":48}"
+  },
+  {
+   "n": "calle quiebre (-0 %, quiebre 16.4 m): al soltar",
+   "ok": true,
+   "extra": "{\"peor\":3.51,\"alto\":20.38,\"tapado\":14.38,\"v\":4.49,\"n\":21}"
+  },
+  {
+   "n": "sedan: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":86,\"v\":23.53}"
+  },
+  {
+   "n": "taxi: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":88,\"v\":23.93}"
+  },
+  {
+   "n": "moto_c1121f: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":114,\"v\":23.87}"
+  },
+  {
+   "n": "bus_urbano: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":150,\"v\":23.76}"
+  },
+  {
+   "n": "metro: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":170,\"v\":23.69}"
+  },
+  {
+   "n": "rig_p0: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":187,\"v\":23.62}"
+  },
+  {
+   "n": "camion_p0: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":156,\"v\":23.74}"
+  },
+  {
+   "n": "cisterna: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":153,\"v\":23.76}"
+  },
+  {
+   "n": "ambulancia: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":102,\"v\":23.82}"
+  },
+  {
+   "n": "basura: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":203,\"v\":23.64}"
+  },
+  {
+   "n": "mixer_0: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":194,\"v\":23.68}"
+  },
+  {
+   "n": "pol_sportage: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":91,\"v\":23.64}"
+  },
+  {
+   "n": "mototaxi: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":186,\"v\":23.74}"
+  },
+  {
+   "n": "cnel_poer: acelera, suelta y frena",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"alto\":0.12,\"tapado\":0,\"n\":96,\"v\":23.65}"
+  },
+  {
+   "n": "tráfico: el haz no se mete bajo la calle",
+   "ok": true,
+   "extra": "{\"peor\":-0.12,\"n\":8406,\"malos\":0,\"tapado\":0,\"quien\":{},\"autos\":13,\"us_por_vehiculo\":48.95,\"calls\":144,\"tri\":416158,\"geos\":364,\"programas\":66}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "plano: acelerando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 47.29907606323191,
+   "n": 62
+  },
+  "plano: al soltar": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 36.09857094174329,
+   "n": 21
+  },
+  "plano: frenando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 13.242527344123461,
+   "n": 21
+  },
+  "plano: doblando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 38.839940712313094,
+   "n": 30
+  },
+  "paso a desnivel, subida: acelerando": {
+   "peor": 0.15366603247144806,
+   "alto": 7.817170865084223,
+   "tapado": 0,
+   "v": 54.563588904909935,
+   "n": 96
+  },
+  "paso a desnivel, subida: al soltar": {
+   "peor": 0.15212550832607707,
+   "alto": 8.881666285771606,
+   "tapado": 0,
+   "v": 37.68028070219555,
+   "n": 21
+  },
+  "paso a desnivel, cima: acelerando": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 58.8672251471178,
+   "n": 96
+  },
+  "paso a desnivel, cima: al soltar": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "v": 47.73244365104456,
+   "n": 21
+  },
+  "paso a desnivel, bajada: acelerando": {
+   "peor": -0.11736693036281785,
+   "alto": 0.12442921294453216,
+   "tapado": 0,
+   "v": 57.212298317424555,
+   "n": 96
+  },
+  "paso a desnivel, bajada: al soltar": {
+   "peor": -0.11634997992238906,
+   "alto": 1.069759186653088,
+   "tapado": 0,
+   "v": 44.42874154009073,
+   "n": 21
+  },
+  "calle empinada (22 %, quiebre 0.2 m): acelerando": {
+   "peor": 0.049552952045957,
+   "alto": 0.7505616211895756,
+   "tapado": 0,
+   "v": 21.768330254685097,
+   "n": 48
+  },
+  "calle empinada (22 %, quiebre 0.2 m): al soltar": {
+   "peor": 0.12503346451715913,
+   "alto": 0.8259727881966938,
+   "tapado": 0,
+   "v": 14.101370638555174,
+   "n": 21
+  },
+  "calle empinada, bajando (22 %, quiebre 0.2 m): acelerando": {
+   "peor": 0.03508078740321707,
+   "alto": 0.7687765436357523,
+   "tapado": 0,
+   "v": 32.713721383488746,
+   "n": 48
+  },
+  "calle empinada, bajando (22 %, quiebre 0.2 m): al soltar": {
+   "peor": 0.08949017327094566,
+   "alto": 0.8095852131643824,
+   "tapado": 0,
+   "v": 27.02738610100882,
+   "n": 21
+  },
+  "calle quiebre (-0 %, quiebre 16.4 m): acelerando": {
+   "peor": 3.2639163450810975,
+   "alto": 20.76146128188722,
+   "tapado": 14.375,
+   "v": 11.733102442201831,
+   "n": 48
+  },
+  "calle quiebre (-0 %, quiebre 16.4 m): al soltar": {
+   "peor": 3.5075932573363624,
+   "alto": 20.384306307429277,
+   "tapado": 14.375,
+   "v": 4.486792913624155,
+   "n": 21
+  },
+  "sedan: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 86,
+   "v": 23.53140953140227
+  },
+  "taxi: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 88,
+   "v": 23.930523503487684
+  },
+  "moto_c1121f: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 114,
+   "v": 23.867449909596395
+  },
+  "bus_urbano: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 150,
+   "v": 23.762182599950187
+  },
+  "metro: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 170,
+   "v": 23.688280541644996
+  },
+  "rig_p0: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 187,
+   "v": 23.624268408155448
+  },
+  "camion_p0: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 156,
+   "v": 23.74093059048531
+  },
+  "cisterna: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 153,
+   "v": 23.759544510828686
+  },
+  "ambulancia: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 102,
+   "v": 23.81697831603625
+  },
+  "basura: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 203,
+   "v": 23.644090019315588
+  },
+  "mixer_0: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 194,
+   "v": 23.67843274526551
+  },
+  "pol_sportage: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 91,
+   "v": 23.640350545904823
+  },
+  "mototaxi: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 186,
+   "v": 23.735531354348726
+  },
+  "cnel_poer: acelera, suelta y frena": {
+   "peor": -0.12,
+   "alto": 0.12,
+   "tapado": 0,
+   "n": 96,
+   "v": 23.65411126272463
+  },
+  "trafico": {
+   "peor": -0.11999999999999997,
+   "n": 8406,
+   "malos": 0,
+   "tapado": 0,
+   "quien": {},
+   "autos": 13,
+   "us_por_vehiculo": 48.94871794872392,
+   "calls": 144,
+   "tri": 416158,
+   "geos": 364,
+   "programas": 66
+  }
+ }
+}
