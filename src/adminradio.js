@@ -116,7 +116,8 @@ export class RadioPanel {
   lineas(l) { return l.map(([w, t]) => `<p><b>${esc(w === 'C' ? WHO.C : this.who(w))}:</b> ${esc(t)}</p>`).join(''); }
   delJuego(v, kind) {
     const G = talkGroups(this.st)[kind];
-    return `<section><h3>${kind === 'f' ? 'Frases' : 'Diálogos'} que trae el juego</h3><p class="rad-nota">Apaga las que no quieras oír en ${esc(this.station().name)}, o cópialas para cambiarlas a tu gusto.</p>
+    const g = kind === 'f' ? 'la' : 'lo';
+    return `<section><h3>${kind === 'f' ? 'Frases' : 'Diálogos'} que trae el juego</h3><p class="rad-nota">Apaga ${g}s que no quieras oír en ${esc(this.station().name)}, o cópial${g.slice(1)}s para cambiarl${g.slice(1)}s a tu gusto.</p>
       ${G.map(([n, l, w], g) => {
         const k = `${this.st}:${kind}:${g}`, on = l.filter((x) => !v.off.has(huella(x))).length;
         return `<details data-g="${k}"${this.abiertos.has(k) ? ' open' : ''}><summary>${esc(n)} <small>${on}/${l.length}</small></summary>${this.abiertos.has(k) ? l.map((x, i) => {
