@@ -135,6 +135,7 @@ if (parte === 'hojas') {
 
 if (parte === 'calle') {
   await abrir('en=puerto&hora=16');
+  await E(() => { const D = window.__gye.daynight; D.update = () => { D.hour = 15.5; D.apply(); }; }); // siempre de día, para las fotos
   // uno del tráfico, por su ruta de carga: se lo sigue hasta que dobla
   const c = await E(async () => {
     const g = window.__gye, H = window.__H, T = g.traffic, P = g.player; g.damage.off = true; g.daynight.speed = 0;
