@@ -1,18 +1,18 @@
 // Cuándo hace cada gesto (poses.js) la gente de la calle. No al azar porque sí: para un taxi quien está en el filo de la vereda, mirando hacia donde
 // vienen los carros; saluda a alguien que tiene cerca (y a veces le responden) o a ti si vas a pie; se amarra los zapatos arrimado a un lado; se
 // cubre la cara del susto; corre quien va tarde; y quien espera el bus, la Metrovía o descansa en un parque cruza los brazos, se pone la mano en
-// la cintura, se peina, se rasca la cabeza o se mira los zapatos. Pocos a la vez y solo cerca de ti. Nunca en una pelea, huyendo, conversando,
+// la cintura, se peina, se rasca la cabeza, se mira los zapatos, revisa el celular, ve la hora o mira al cielo. Pocos a la vez y solo cerca de ti. Nunca en una pelea, huyendo, conversando,
 // en una misión, con el perro o cruzando la calle; y si viene un carro, lo suelta y se aparta.
 import { stepWalk } from './crowd.js';
 
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; return d; };
 const rand = (a, b) => a + Math.random() * (b - a);
-const DURA = { taxi: [3.5, 6], saluda: [2.6, 3.4], cintura: [4, 8], brazos: [5, 10], cubre: [1.1, 1.6], peina: [2.6, 3.6], zapatos: [2.4, 3.6], pasadores: [5, 7], beso: [2, 2.4], cabeza: [2.4, 3.8] };
-const CAMINA = { taxi: 3, saluda: 3, pasadores: 1.7, cabeza: 1.4, peina: 1.4, zapatos: 1.2, cintura: 1.3, brazos: 1.3, beso: 0.9, corre: 2 };
-const PARADA = { taxi: 2.2, brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.9, pasadores: 0.5 };
-const ANDEN = { brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.6 };
-const PARQUE = { brazos: 1.5, cintura: 1.8, cabeza: 1, peina: 1, zapatos: 1, saluda: 1.2, pasadores: 1.2, beso: 0.5 };
-const NINO = new Set(['saluda', 'cabeza', 'zapatos', 'pasadores', 'corre']), LEJOS = 48; // más lejos que esto casi no se nota
+const DURA = { taxi: [3.5, 6], saluda: [2.6, 3.4], cintura: [4, 8], brazos: [5, 10], cubre: [1.1, 1.6], peina: [2.6, 3.6], zapatos: [2.4, 3.6], pasadores: [5, 7], beso: [2, 2.4], cabeza: [2.4, 3.8], celular: [5, 10], reloj: [2.4, 3.4], cielo: [3, 5] };
+const CAMINA = { taxi: 3, saluda: 3, pasadores: 1.7, cabeza: 1.4, peina: 1.4, zapatos: 1.2, cintura: 1.3, brazos: 1.3, beso: 0.9, corre: 2, celular: 2, reloj: 1.4, cielo: 1.1 };
+const PARADA = { taxi: 2.2, brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.9, pasadores: 0.5, celular: 2.4, reloj: 1.8, cielo: 0.7 };
+const ANDEN = { brazos: 2.2, cintura: 2, cabeza: 1.2, peina: 1.2, zapatos: 1.2, saluda: 0.6, celular: 2.4, reloj: 1.8, cielo: 0.6 };
+const PARQUE = { brazos: 1.5, cintura: 1.8, cabeza: 1, peina: 1, zapatos: 1, saluda: 1.2, pasadores: 1.2, beso: 0.5, celular: 1.8, reloj: 0.7, cielo: 1.4 };
+const NINO = new Set(['saluda', 'cabeza', 'zapatos', 'pasadores', 'corre', 'cielo']), LEJOS = 48; // más lejos que esto casi no se nota
 const adulto = (h) => h.look.kind !== 'kid' && h.look.kind !== 'teen';
 
 export class PosesCalle {
@@ -64,7 +64,7 @@ export class PosesCalle {
   }
   empieza(p, id, { cara = p.heading, a = null, espera = 0, dura = 0 } = {}) {
     const d = DURA[id]; p.ge = { id, cara, a, espera, t: dura || rand(d[0], d[1]), va: 0 }; this.n++;
-    this.cuenta[id] = (this.cuenta[id] || 0) + 1; this.ult.push(id); if (this.ult.length > 5) this.ult.shift();
+    this.cuenta[id] = (this.cuenta[id] || 0) + 1; this.ult.push(id); if (this.ult.length > 6) this.ult.shift();
     return true;
   }
   corta(p) { if (p.ge) { p.ge = null; this.n--; } p.prisa = 0; if (p.h.gesto) { p.h.gesto = null; p.h.gestoLado = 0; } }

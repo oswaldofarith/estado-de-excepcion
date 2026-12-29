@@ -27,6 +27,7 @@ import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
 import { cargaAmigo } from './amigo.js';
 import { groundY, tickSuelo } from './suelo.js';
+import { BPM } from './baile.js';
 
 export const M = ENCARGOS.find((m) => m.id === 'cafivas');
 const R = Math.random, PI = Math.PI;
@@ -65,6 +66,16 @@ export function vestirDe(id) {
 const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-2.2, 0.2, 'talk'], sweet: [-1.4, -1.2, 'talk'] };
 const MANES = { pelado: [-0.56, -5.04, 'talk'], amigo: [-0.44, -7.13, 'talk'], amigo2: [0.55, -6.07, 'look'] }; // en la vereda, sin pisar la jardinera del edificio
 const CHICAS = Object.keys(ESPERA);
+// lo que baila cada una, por turnos de 16 pulsos de la misma música (null: conversa, camina o ve el celular). En ningún turno hay dos con el
+// mismo paso, ni una empieza el que otra está terminando, y siempre queda alguna conversando. Los que abren los brazos van con Baby y Queen, que tienen lugar a los lados
+export const TANDA = 16;
+export const TURNOS = {
+  baby: [null, 'palmas', 'vuelta', 'abierta', null, 'salsa', null, 'regueton'],
+  queen: ['salsa', 'merengue', null, 'cumbia', 'arriba', null, 'abierta', null],
+  diva: ['vuelta', null, 'salsa', null, 'palmas', 'cumbia', 'merengue', 'arriba'],
+  sweet: ['cumbia', null, 'arriba', 'merengue', 'regueton', 'vuelta', null, 'palmas'],
+};
+export const leToca = (id, compas) => { const L = TURNOS[id], b = L && L[Math.floor(compas / TANDA) % L.length]; return b ? 'baile-' + b : null; };
 
 export class Cafivas {
   constructor(mis) {
@@ -76,6 +87,7 @@ export class Cafivas {
     this.rastro = null; // por dónde vas desde que sales: [{ x, z, y, el, s }]
     this.tahoe = null;
     this.t = 0;
+    this.compas = 0; // el pulso de la música que bailan (baile.js), el mismo para todas
     this.cerca = null; // 'espera' | 'pelea' | 'despues' | 'casa'
     this.crowd = null;
   }
@@ -130,20 +142,23 @@ export class Cafivas {
   posa3d(o, dt) {
     const P = this.player.pos, d = Math.hypot(P.x - o.x, P.z - o.z), u = o.m.userData;
     let act = o.act, mira = d < 14 ? P : null, quiere = o.heading;
+    // bailan mientras esperan afuera de SA y al llegar a la casa; para saludarte, primero terminan el paso
+    const suelta = !(u.S.ge.w > 0); let baile = this.cerca === 'espera' || this.cerca === 'casa' ? leToca(o.id, this.compas) : null;
     if (this.cerca === 'espera' && o.id !== 'baby') {
       const V = o.va || (o.va = { saludo: 3.2, tarda: 0.6 + R() * 1.4 });
       if (d > 34) { V.saludo = 3.2; V.tarda = 0.6 + R() * 1.4; }
-      if (d < 13 && (V.tarda -= dt) < 0) {
-        quiere = Math.atan2(P.z - o.z, P.x - o.x);
-        if (V.saludo > 0) { V.saludo -= dt; act = 'saluda'; }
+      if (d < 13) {
+        if (V.saludo > 0) baile = null;
+        if ((V.tarda -= dt) < 0) { quiere = Math.atan2(P.z - o.z, P.x - o.x); if (V.saludo > 0 && suelta) { V.saludo -= dt; act = 'saluda'; } }
       }
     } else if (this.cerca === 'espera') {
       const V = o.va || (o.va = this.paseo(o));
       if (d > 34) V.saludo = 4;
       if (d < 20) {
         quiere = Math.atan2(P.z - o.z, P.x - o.x);
-        if (V.saludo > 0) { V.saludo -= dt; act = 'saluda'; }
-      } else if ((V.pausa -= dt) > 0) quiere = 0;
+        if (V.saludo > 0) { baile = null; if (suelta) { V.saludo -= dt; act = 'saluda'; } }
+      } else if (baile || !suelta) { quiere = 0; act = 'text'; } // baila donde esté, con el celular guardado
+      else if ((V.pausa -= dt) > 0) quiere = 0;
       else {
         const fin = V.lado > 0 ? V.b : V.a, dz = fin - o.z;
         quiere = V.lado * PI / 2;
@@ -153,7 +168,10 @@ export class Cafivas {
       }
     }
     if (o.id === 'sweet' && this.cerca === 'pelea') mira = RUEDO; // en la pelea no les quita los ojos a los que pelean
-    o.heading += angD(o.heading, quiere) * Math.min(1, dt * 4.5);
+    // (bailando voltea despacio, con los pasos)
+    { const g = angD(o.heading, quiere); o.heading += suelta ? g * Math.min(1, dt * 4.5) : clamp(g, -dt, dt); }
+    if (baile && suelta && Math.abs(angD(o.heading, quiere)) > 0.35) baile = null; // primero da la cara
+    u.gesto = baile; u.compas = this.compas;
     // sobre la vereda dibujada (con su bordillo) cuando estás cerca; de lejos, sobre el terreno
     if (d < 60) tickSuelo(o.x, o.z);
     o.m.position.set(o.x, Math.max(this.y(o.x, o.z), groundY(o.x, o.z)), o.z);
@@ -270,7 +288,7 @@ export class Cafivas {
   }
   posa(dt) {
     const cr = this.traffic.crowd;
-    this.t += dt;
+    this.t += dt; this.compas += (dt * BPM) / 60;
     const P = this.player.pos;
     for (const k in this.men) this.viste(this.men[k].h, k);
     for (const o of this.g.values()) {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
 import { Traffic } from './traffic.js';
+import { setTrailerRoads } from './traileres.js';
 import { randomLook } from './crowd.js';
 import { cuerpos } from './peatonropa.js';
 import { vendedora } from './ropa.js';
@@ -64,6 +65,7 @@ import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor, setDetailTex } from './car3d.js';
 import { setBusLejos } from './bus3d.js';
+import { setTrailerLejos } from './trailer3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
 import { Historial } from './historial.js';
@@ -71,7 +73,7 @@ import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
-if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
+if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); setTrailerLejos(38, 1); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------
@@ -140,7 +142,7 @@ initStartSave(saveGame, playBtn);
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase] = await Promise.all([
+  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase, trailerRoads] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
@@ -149,8 +151,11 @@ async function boot() {
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     // los ajustes del panel de administración que valen para todos los jugadores (adminprefs.js)
     fetch('./admin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    // las vías por donde pasan los tráileres (traileres.js); sin este archivo no sale ninguno
+    fetch('./data/trailers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   adminPrefs.setBase(adminBase);
+  setTrailerRoads(trailerRoads);
   // y lo que la radio trae para todos: frases, diálogos y canciones de Admin → Radio (radioprefs.js)
   fetch('./radio/radio.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { if (d) radioPrefs.setBase(d); });
   // troncales de la Metrovía: recorridos, orden de las paradas y las estaciones (las de OSM y las paradas
@@ -1300,7 +1305,7 @@ playBtn.addEventListener('click', () => {
     if (!p || missions.talk.isOpen) return; // si aún no la aceptas, el aviso llega como mensaje al teléfono
     const d = Math.hypot(p.x - player.pos.x, p.z - player.pos.z);
     const first = m === MISSION_LIST[0];
-    hud.toast(`<b>💬 ${first ? 'La Señora Aracely te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
+    hud.toast(`<b>💬 ${first ? 'La Señora Chelita te está buscando' : 'Una misión te espera'}</b>${first ? 'Está a pocos pasos, frente a su tienda' : 'Te esperan'}, a ${d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1).replace('.', ',') + ' km'}. Busca el 💬 rosado en el minimapa.`, 7);
   }, 7500);
   // el mapa de la ciudad se descarga en segundo plano para que abra al instante
   setTimeout(() => cityMap && cityMap.load(), 4000);

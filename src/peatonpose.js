@@ -6,6 +6,7 @@
 import { contorno } from './peladopose.js';
 import { qfromTo } from './pisada.js';
 import { medir, tronco, brazos } from './poses.js';
+import { acomoda, cuerpoCubre, narizDe } from './cubrirse.js';
 
 export const NB = 14;
 const HU = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'];
@@ -72,7 +73,8 @@ export function esqueleto(j, pos, ji, jw, est = {}) {
   const suela = j.suela.map((s) => { rot(conj, 0, s[0], s[1], s[2], _v, 0); return [_v[0], _v[1], _v[2]]; });
   const muneca = J.manoR ? [...J.mano] : J.mano, largo = J.manoR ? { ...joint, 6: J.arm, 7: J.fore } : joint; // la mano que va en la correa está doblada: se mide la otra
   const gesto = medir(pos, due, Object.assign([...joint], largo), muneca, est.gesto);
-  return { gesto, off: O, bc, J: Jn, suela, palma: np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija, recto: est.recto || 0 };
+  const centro = np ? aHueso(B.foreR, pal.map((v) => v / np)) : [0, -0.4, 0], cubre = cuerpoCubre(off, centro, narizDe(pos, due, joint[B.head]));
+  return { gesto, cubre, off: O, bc, J: Jn, suela, palma: centro, cuerpo: borde, pierna: (J.thigh[1] - J.foot[1]) / 0.83, brazos: est.brazos ?? 0.13, paso: est.paso ?? 1, codo: est.codo ?? 0.1, fija, recto: est.recto || 0 };
 }
 
 // lo que se guarda de cada persona en cada cuadro: giros y lugar de sus huesos (en su cuerpo) y dónde está parada
@@ -128,6 +130,7 @@ export function posar(E, d, Q, hx, hy, hz, pelea, q0, x, y, z, s, alza = 0, gx =
     for (let k = 0; k < 4; k++) q[o + k] = q[o + k] * (1 - agarra) + d.fija[f + k] * sg * agarra;
     nrm(q, o);
   }
+  if (pelea > 0 && d.cubre) acomoda(q, d.cubre, pelea, d.fija ? 0 : -1); // los puños, delante de su cara (a quien lleva bolso, solo el izquierdo)
   // tronco, y la cabeza: tendido descansa hacia atrás; de pie mira casi al frente, con un vaivén corto
   mul(q, 0, q, 4, _c, 0); mul(_c, 0, q, 8, _c, 0);
   rot(_c, 0, 0, 1, 0, _v, 0);

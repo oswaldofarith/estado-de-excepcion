@@ -1,12 +1,13 @@
 // Los gestos de los personajes dentro del juego, en un Chromium sin pantalla: retratos de cada pose en cada cuerpo (de frente y de lado, con
 // el visor del panel), y el panel como lo ve quien lo usa, escogiendo cada pose por su nombre, en computadora y teléfono.
 // Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-poses.mjs capturas retratos <n>/<de> | panel <pc|tel> | calle <pc|tel>
+// SOLO=brazos,…: nada más esas poses (para retratar el antes, con el juego de antes)
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const [out = 'capturas', que = 'retratos', cual = '0/1'] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const base = process.env.BASE || 'http://localhost:4173/';
+const base = process.env.BASE || 'http://localhost:4173/', SOLO = process.env.SOLO ? process.env.SOLO.split(',') : null;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); return ok; };
@@ -39,30 +40,30 @@ if (que === 'retratos') {
       return false;
     }, id);
     if (!check(`${name}: llega`, listo)) continue;
-    const u = await p.evaluate(() => {
-      const A = window.__gye.admin, P = [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.dataset.pose), W = 480, H = 800, w = 240, h = 400;
+    const u = await p.evaluate((SOLO) => {
+      const A = window.__gye.admin, P = SOLO || [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.dataset.pose), W = 480, H = 800, w = 240, h = 400;
       const q = document.createElement('canvas'); q.width = w * (P.length + 1); q.height = h * 2; const x = q.getContext('2d'); const o = { n: P.length };
       [null, ...P].forEach((id, i) => { A.view.pose = id; window.__gira(id === 'corre' ? 37 : 72); [0, Math.PI / 2].forEach((a, f) => { x.drawImage(window.__cam(a + 0.12, W, H), i * w, f * h, w, h); }); A.view.pose = null; window.__gira(40); });
       o.u = q.toDataURL('image/jpeg', 0.9); return o;
-    }).catch((e) => ({ err: String(e).slice(0, 300) }));
-    if (check(`${name}: sus poses`, u.n === (id === 'hero' ? 16 : 11), u.err || u.n)) guarda('retrato-' + id.replace(':', '-'), u.u);
+    }, SOLO).catch((e) => ({ err: String(e).slice(0, 300) }));
+    if (check(`${name}: sus poses`, u.n === (SOLO ? SOLO.length : id === 'hero' ? 18 : /^(baby|diva|sweet|queen)$/.test(id) ? 22 : 14), u.err || u.n)) guarda('retrato-' + id.replace(':', '-'), u.u);
     // grandes, para la lámina y para mirar las manos
-    const g = await p.evaluate(() => { const A = window.__gye.admin, o = {}; for (const id of [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.dataset.pose)) { A.view.pose = id; window.__gira(id === 'corre' ? 37 : 72); o[id] = window.__cam(0.55, 720, 1080).toDataURL('image/jpeg', 0.93); A.view.pose = null; window.__gira(40); } window.__cam(0, 480, 800); return o; }).catch(() => ({}));
+    const g = await p.evaluate((SOLO) => { const A = window.__gye.admin, o = {}; for (const id of SOLO || [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.dataset.pose)) { A.view.pose = id; window.__gira(id === 'corre' ? 37 : 72); o[id] = window.__cam(0.55, 720, 1080).toDataURL('image/jpeg', 0.93); A.view.pose = null; window.__gira(40); } window.__cam(0, 480, 800); return o; }, SOLO).catch(() => ({}));
     for (const k in g) guarda(`grande-${id.replace(':', '-')}-${k}`, g[k]);
   }
   check('sin errores en la consola', !er.length, er.slice(0, 3).join(' | '));
 }
 if (que === 'panel') {
   const tel = cual === 'tel', { p, er, toca } = await abre(tel), foto = (n) => p.screenshot({ path: `${out}/${cual}-panel-${n}.png`, timeout: 90000 }).catch((e) => check('foto ' + n, false, String(e).slice(0, 200)));
-  for (const [id, poses] of [['p3d:hombre-afroecuatoriano', null], ['baby', ['beso', 'peina']], ['pelado', ['brazos']], ['jj', ['zapatos']], ['hero', ['pasadores']], ['ped:man', ['taxi']]]) {
+  for (const [id, poses] of [['p3d:hombre-afroecuatoriano', null], ['baby', ['beso', 'peina']], ['pelado', ['brazos']], ['jj', ['zapatos']], ['hero', ['pasadores', 'brazos', 'celular']], ['ped:man', ['taxi']]]) {
     await toca(`#admin [data-id="${id}"] .txt`);
     if (id !== 'ped:man') await p.waitForTimeout(3500);
     const L = poses || await p.evaluate(() => [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.dataset.pose));
-    if (!poses) { check('panel: once poses con su nombre', L.length === 11, await p.evaluate(() => [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.textContent.trim()).join(', '))); await foto('sin-pose'); }
+    if (!poses) { check('panel: catorce poses con su nombre', L.length === 14, await p.evaluate(() => [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.textContent.trim()).join(', '))); await foto('sin-pose'); }
     for (const k of L) {
       if (await p.evaluate((k) => window.__gye.admin.view.pose !== k, k)) await toca(`#admin [data-pose="${k}"]`);
       check(`panel: ${id} hace ${k}`, await p.evaluate((k) => { const A = window.__gye.admin, b = document.querySelector(`#admin [data-pose="${k}"]`); for (let i = 0; i < 60; i++) A.tick(1 / 30); const r = b.getBoundingClientRect(); return A.view.pose === k && b.classList.contains('on') && r.left >= -1 && r.right <= innerWidth + 1; }, k));
-      await p.waitForTimeout(500); if (poses || ['taxi', 'cubre', 'cabeza'].includes(k)) await foto(`${id.replace(':', '-')}-${k}`);
+      await p.waitForTimeout(500); if (poses || ['taxi', 'cubre', 'cabeza', 'brazos', 'celular', 'reloj', 'cielo'].includes(k)) await foto(`${id.replace(':', '-')}-${k}`);
     }
   }
   check('panel: sin errores', !er.length, er.slice(0, 2).join(' | '));
@@ -91,7 +92,7 @@ if (que === 'calle') {
     };
   });
   await p.evaluate(() => window.__anda(300)); await p.waitForTimeout(8000); // se bajan los modelos
-  const faltan = new Set(['taxi', 'saluda', 'cintura', 'brazos', 'peina', 'zapatos', 'pasadores', 'beso', 'cabeza', 'corre', 'cubre']);
+  const faltan = new Set(SOLO || ['taxi', 'saluda', 'cintura', 'brazos', 'peina', 'zapatos', 'pasadores', 'beso', 'cabeza', 'corre', 'cubre', 'celular', 'reloj', 'cielo']);
   const t0 = Date.now(); let v = 0;
   while (faltan.size && Date.now() - t0 < (tel ? 420000 : 900000)) {
     const r = await p.evaluate((F) => {
@@ -105,6 +106,7 @@ if (que === 'calle') {
     if (r.id) { faltan.delete(r.id); check(`calle: ${r.id}`, true, `${r.quien}, ${r.n} a la vez`); guarda(`${cual}-calle-${r.id}-a`, r.u); guarda(`${cual}-calle-${r.id}-b`, r.u2); }
     if (++v % 4 === 0) await p.screenshot({ path: `${out}/${cual}-calle-vista-${v}.png`, timeout: 90000 }).catch(() => {});
   }
+  if (SOLO) { await browser.close(); process.exit(0); }
   // dos que se saludan, vistos de lado
   const par = await p.evaluate(() => {
     window.__quieto(true); const g = window.__gye, T = g.traffic, hace = (p, ids) => p.ge && ids.includes(p.ge.id) && p.h.po && p.h.po.id === p.ge.id && p.h.po.w > 0.95; let o = null;

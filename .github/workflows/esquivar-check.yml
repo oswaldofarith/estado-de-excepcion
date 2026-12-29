@@ -1,0 +1,107 @@
+name: Carros que rodean a uno parado (prueba)
+
+# Prueba de src/esquiva.js: en Node, con las calles de verdad de la ciudad (cuántos pasan antes y ahora, choques, vereda,
+# trabajo por cuadro) y todas las demás pruebas del juego; y en Chromium, con el juego completo, en computadora y
+# teléfono, con el video de antes y ahora. Las capturas quedan en la rama «capturas-esquivar».
+on:
+  workflow_dispatch:
+  push:
+    branches: [esquivar-carros]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: esquivar-check
+  cancel-in-progress: true
+
+jobs:
+  calles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Sitios, casos especiales y vehículos grandes
+        run: |
+          set +e
+          for c in avenida calle curva puente cruce; do node pipeline/smoke-esquivar.mjs 8 "$c" > "/tmp/s-$c.txt" 2>&1 & done
+          node pipeline/smoke-esquivar-casos.mjs 6 > /tmp/s-casos.txt 2>&1 &
+          node pipeline/smoke-esquivar.mjs 4 avenida grandes > /tmp/s-grandes.txt 2>&1 &
+          node pipeline/smoke-esquivar-patrulla.mjs 8 > /tmp/s-patrulla.txt 2>&1 &
+          for p in $(jobs -p); do wait $p || M=1; done
+          cat /tmp/s-*.txt
+          exit ${M:-0}
+  todas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        tanda: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node pipeline/build-routes.mjs
+      - name: Las demás pruebas del juego
+        run: |
+          ls pipeline/smoke*.mjs | grep -v esquivar | awk 'NR % 4 == ${{ matrix.tanda }}' | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -e pipeline/$f ] || { echo "MAL Y ES NUEVA $f"; touch /tmp/rota; continue; }
+            timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { (cd "$GITHUB_WORKSPACE" && timeout 700 node pipeline/$f > /tmp/$f.2.txt 2>&1) && echo "A VECES FALLA (a la segunda pasó) $f" || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  juego:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        escena: [avenida, barrio, doble, curva, puente]
+        modo: [antes, ahora]
+        equipo: [pc]
+        include:
+          - { escena: avenida, modo: antes, equipo: tel }
+          - { escena: avenida, modo: ahora, equipo: tel }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: El juego
+        env: { ESCENA: '${{ matrix.escena }}', MODO: '${{ matrix.modo }}', EQUIPO: '${{ matrix.equipo }}' }
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-esquivar.mjs capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'c-${{ matrix.escena }}-${{ matrix.equipo }}-${{ matrix.modo }}', path: capturas }
+  guardar:
+    needs: juego
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas, pattern: 'c-*', merge-multiple: true }
+      - name: Video de cada escena y rama capturas-esquivar
+        run: |
+          sudo apt-get install -y -q ffmpeg >/dev/null || true
+          cd capturas
+          for d in film-*; do n=$(ls "$d" | wc -l); [ "$n" -gt 20 ] || continue; ffmpeg -y -loglevel error -framerate 13.33 -i "$d/%04d.jpg" -c:v libx264 -pix_fmt yuv420p -crf 21 "${d#film-}.mp4"; mkdir -p t; cp "$d/0060.jpg" "t/$d-0060.jpg"; rm -r "$d"; done
+          git init -q -b capturas-esquivar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-esquivar

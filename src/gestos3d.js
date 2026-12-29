@@ -6,7 +6,7 @@ import { Manos } from './manos.js';
 import { medir, nuevoGesto, avanza, tronco, brazos, arma, brazosLocales } from './poses.js';
 
 // el color de la mano de cada uno, tomado de su textura
-const PIEL = { 'cafiva-baby': '#d8a890', 'cafiva-diva': '#dda78b', 'cafiva-sweet': '#dfaf96', 'cafiva-queen': '#d2ad9a', 'pelado-sambo': '#d8ac90', 'amigo-pelado': '#d9a482', jj: '#b88461', heroe: '#aa806c' };
+const PIEL = { 'cafiva-baby': '#d8a890', 'cafiva-diva': '#dda78b', 'cafiva-sweet': '#dfaf96', 'cafiva-queen': '#d2ad9a', 'pelado-sambo': '#d8ac90', 'amigo-pelado': '#d9a482', jj: '#b88461', chelita: '#c78b6a', goyo: '#c88f7a', heroe: '#aa806c' };
 export const LUZ_MANOS = { alCrear: null }; // main.js: el material de la mano, con la misma luz que lo demás
 const RECOGE = 0.004, CHICA = 1e-3; // la mano recogida queda en un punto, apenas pasada la muñeca
 
@@ -37,6 +37,7 @@ export class GestoDe {
   avanza(id, dt, libre = true) {
     if (!this.po) { if (!id) return false; this.po = nuevoGesto(); }
     if (this.po.w <= 0) this.po.lado = this.g.userData.gestoLado || 1;
+    this.po.compas = this.g.userData.compas ?? null; // el pulso de la música, si baila con otras (baile.js)
     return avanza(this.po, libre ? id : null, dt, 1, libre ? 1 : 2.6);
   }
   get w() { return this.po ? this.po.w : 0; }
@@ -72,7 +73,7 @@ export class GestoHeroe extends GestoDe {
       for (let i = 0; i < n; i++) { let k = 0; for (let t = 1; t < 4; t++) if (jw[i * 4 + t] > jw[i * 4 + k]) k = t; due[i] = DE(ji[i * 4 + k]); }
       const J = huesos.slice(0, 14).map((b) => b.slice(2, 5)), M = huesos[18].slice(2, 5), bq = J.map(() => new THREE.Quaternion()), ab = new THREE.Vector3(0, -1, 0);
       for (const [a, b] of [[4, J[5]], [5, huesos[17].slice(2, 5)], [6, J[7]], [7, M], [8, J[9]], [9, J[10]], [11, J[12]], [12, J[13]]]) bq[a].setFromUnitVectors(ab, new THREE.Vector3(...b.map((v, k) => v - J[a][k])).normalize());
-      heroe = { d: { id: 'heroe', manos: { gesto: medir(pos, due, J, M) } }, bq };
+      heroe = { d: { id: 'heroe', manos: { gesto: Object.assign(medir(pos, due, J, M), { reloj: true }) } }, bq };
     }
     super(g, heroe.d, [bn[17], bn[18]], true); this.bn = bn;
   }

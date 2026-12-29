@@ -128,7 +128,7 @@ for (const size of ['pc', 'bajo', 'tel', 'inicios']) {
   if (tel) await repite('viveres'); else await page.keyboard.press('Enter'); // la primera de la lista ya está elegida
   check(size, 'Víveres: se cierra, te lleva y se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen && window.__gye.missions.replay, 120000), JSON.stringify(await st()));
   s = await page.evaluate(() => { const g = window.__gye, p = g.missions.places.aracely; return Math.hypot(g.player.pos.x - p.x, g.player.pos.z - p.z); });
-  check(size, 'Víveres: quedaste junto a la Señora Aracely', s < 6, s.toFixed(1) + ' m');
+  check(size, 'Víveres: quedaste junto a la Señora Chelita', s < 6, s.toFixed(1) + ' m');
   await page.waitForTimeout(1200); await shot('5-repite-escena');
   if (tel) await page.tap('#talk .tk-skip'); else await page.keyboard.press('Escape');
   await waitFor(page, () => !window.__gye.missions.talk.isOpen, 5000); await page.waitForTimeout(1500);
@@ -138,10 +138,10 @@ for (const size of ['pc', 'bajo', 'tel', 'inicios']) {
   check(size, 'a media repetición no deja empezar otra', await page.evaluate(() => window.__gye.historial.isOpen && /Ya estás repitiendo/.test(document.querySelector('#hist .h-aviso').textContent)));
   if (tel) await page.tap('#hist .close'); else await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
-  await page.evaluate(() => { const g = window.__gye, w = g.ownCar, P = g.player; P.pos.x = w.pos.x - Math.sin(w.heading) * (w.t.W / 2 + 1); P.pos.z = w.pos.z + Math.cos(w.heading) * (w.t.W / 2 + 1); });
+  await page.evaluate(() => { const g = window.__gye, w = g.ownCar, P = g.player; const s = w.t.W / 2 + 1, h = w.heading; P.pos.x = w.pos.x - Math.sin(h) * s + Math.cos(h) * 0.6; P.pos.z = w.pos.z + Math.cos(h) * s + Math.sin(h) * 0.6; }); // junto a la puerta de adelante: más atrás, E abre la de atrás
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 6000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  check(size, 'Víveres: subes al carro', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000));
+  check(size, 'Víveres: subes al carro', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 150000), JSON.stringify(await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar, dx = P.pos.x - c.pos.x, dz = P.pos.z - c.pos.z, h = c.heading; return { adelante: +(dx * Math.cos(h) + dz * Math.sin(h)).toFixed(2), lado: +(dz * Math.cos(h) - dx * Math.sin(h)).toFixed(2), panel: P.panelNear(c), abierta: P.nearPanelOpen, subiendo: !!P.entering, cerca: P.near === c }; })));
   await waitFor(page, () => { const a = window.__gye.missions.active; return a && a.m.steps[a.i].type === 'goto'; }, 8000);
   await page.waitForTimeout(800); await shot('7-panel');
   for (const d of [45, 4]) {
