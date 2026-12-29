@@ -1,0 +1,6 @@
+ok   subir cerca: aparece 
+ok   subir cerca: sube, se lo ve sentado y baja entero {"go":"ok","dentro":true,"visible":true,"off":"ok","fuera":true,"giro":[-0.000006985343162773081,0.008541336654962543],"escala":1}
+ok   subir cerca: sin errores en la consola 
+ok   subir arriba: aparece 
+ok   subir arriba: sube, se lo ve sentado y baja entero {"go":"ok","dentro":true,"visible":true,"off":"ok","fuera":true,"giro":[-0.0000012441532535095882,0.006947176174684026],"escala":1}
+ok   subir arriba: sin errores en la consola 
