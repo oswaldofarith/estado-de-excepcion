@@ -33,11 +33,11 @@ function prueba(nombre, raiz, mesh, cuadro, pon, s, mas = []) {
   { for (let k = 0; k < 60; k++) cuadro(DT, 0); raiz.updateMatrixWorld(true); const H = {}; mesh.skeleton.bones.forEach((b) => { H[b.name] = b; }); const W = (b) => b.getWorldPosition(new THREE.Vector3());
     const R = ['L', 'R'].map((l) => { const pie = mesh.skeleton.bones[l === 'L' ? 10 : 13], can = pie.parent, mus = can.parent, a = W(mus), k = W(can), p = W(pie), d = k.clone().sub(a).angleTo(p.clone().sub(k)) * 57.3; const f = new THREE.Vector3(1, 0, 0).applyQuaternion(pie.getWorldQuaternion(new THREE.Quaternion())); return [d, (l === 'L' ? -1 : 1) * Math.atan2(f.z, f.x) * 57.3]; });
     // (las Cafivas, con tacos, se paran con el peso en una pierna y la otra algo suelta)
-    const tope = /^(baby|diva|sweet|queen)$/.test(nombre) ? 20 : 13, y = piso(); check(`${nombre}: parado derecho`, R.every(([d]) => d < tope) && Math.abs(R[0][1] - R[1][1]) < 4 && Math.abs(y) < 0.03 * s, `rodillas ${R.map((r) => r[0].toFixed(0)).join('° y ')}°, puntas ${R.map((r) => r[1].toFixed(0)).join('° y ')}°, piso ${(y / s).toFixed(3)}`); }
+    const tope = /^cafiva-/.test(nombre) ? 20 : 13, y = piso(); check(`${nombre}: parado derecho`, R.every(([d]) => d < tope) && Math.abs(R[0][1] - R[1][1]) < 4 && Math.abs(y) < 0.03 * s, `rodillas ${R.map((r) => r[0].toFixed(0)).join('° y ')}°, puntas ${R.map((r) => r[1].toFixed(0)).join('° y ')}°, piso ${(y / s).toFixed(3)}`); }
   for (const id of [...QUIETAS, ...mas]) {
     for (let k = 0; k < 20; k++) cuadro(DT, 0);
-    let ant = toma(), salto = 0, bajo = Infinity, alto = -Infinity, nan = 0;
-    const mide = () => { const a = toma(); for (let i = 0; i < a.length; i += 3) { if (!Number.isFinite(a[i] + a[i + 1] + a[i + 2])) nan++; salto = Math.max(salto, Math.hypot(a[i] - ant[i], a[i + 1] - ant[i + 1], a[i + 2] - ant[i + 2])); } ant = a; };
+    let ant = toma(), salto = 0, cu = 0, donde = '', bajo = Infinity, alto = -Infinity, nan = 0;
+    const mide = () => { const a = toma(); for (let i = 0; i < a.length; i += 3) { if (!Number.isFinite(a[i] + a[i + 1] + a[i + 2])) nan++; const d = Math.hypot(a[i] - ant[i], a[i + 1] - ant[i + 1], a[i + 2] - ant[i + 2]); if (d > salto) { salto = d; donde = `cuadro ${cu}, a ${(a[i + 1] / s).toFixed(2)} de alto`; } } ant = a; cu++; };
     pon(id); for (let k = 0; k < 75; k++) { cuadro(DT, 0); mide(); if (k % 12 === 5) { const y = piso(); bajo = Math.min(bajo, y); alto = Math.max(alto, y); } }
     const M = []; raiz.traverse((o) => { if (o.name === 'manos') M.push(o); }); const m = M[0], cuantas = m && m.visible ? m.geometry.instanceCount : 0;
     // cada mano, en su muñeca
@@ -45,7 +45,7 @@ function prueba(nombre, raiz, mesh, cuadro, pon, s, mas = []) {
     pon(null); for (let k = 0; k < 45; k++) { cuadro(DT, 0); mide(); }
     const limpia = !(m && m.visible) && mesh.skeleton.bones.filter((b) => /^(mano|hand)[LR]$/.test(b.name)).every((b) => b.scale.x === 1);
     const una = !['brazos', 'cubre', 'pasadores', 'zapatos', 'chaqueta'].includes(id), prob = [];
-    if (nan) prob.push(`${nan} valores rotos`); if (bajo < -0.045 * s || alto > 0.04 * s) prob.push(`piso ${(bajo / s).toFixed(3)}…${(alto / s).toFixed(3)}`); if (salto > 0.225 * s) prob.push(`salto ${(salto / s).toFixed(3)}`);
+    if (nan) prob.push(`${nan} valores rotos`); if (bajo < -0.045 * s || alto > 0.04 * s) prob.push(`piso ${(bajo / s).toFixed(3)}…${(alto / s).toFixed(3)}`); if (salto > 0.225 * s) prob.push(`salto ${(salto / s).toFixed(3)} (${donde})`);
     if (cuantas !== (una ? 1 : 2)) prob.push(`${cuantas} manos`); if (lejos > 0.02) prob.push(`mano a ${lejos.toFixed(3)} de la muñeca`); if (!limpia) prob.push('no soltó la mano');
     if (prob.length) mal.push(`${id}: ${prob.join(', ')}`);
   }

@@ -33,14 +33,15 @@ function pata(Q, p, S, R, F) {
 
 // c: la captura (enteros × 1000) · J: las 14 articulaciones en reposo
 // o: ancho, de tobillo al centro (m); pies: cuánto adelanta cada uno [izquierdo, derecho]; punta: cuánto abre cada pie (rad); estira: cuánto
-// de la pierna usa (1 = rodilla trabada); vaiven: cuánto queda del balanceo; torso: cómo van el tronco y la cabeza, y si se quiere los brazos
+// de la pierna usa (1 = rodilla trabada); vaiven: cuánto queda del balanceo; brazos: lo mismo para los brazos, si van
+// aparte (en la captura el izquierdo se abre de golpe); torso: cómo van el tronco y la cabeza, y si se quiere los brazos
 export function parar(c, J, o) {
   const at = (f, j) => norma([0, 1, 2, 3].map((k) => c.q[(f * NB + j) * 4 + k] / 1000)), q = [], h = [];
   // lo de siempre de la captura (su promedio), para dejar solo cuánto se mueve
   const media = []; for (let j = 0; j < 8; j++) { const s = [0, 0, 0, 0], a = at(0, j); for (let f = 0; f < c.n; f++) { const b = at(f, j), g = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1; for (let k = 0; k < 4; k++) s[k] += b[k] * g; } media[j] = norma(s); }
   const hm = [0, 0, 0]; for (let f = 0; f < c.n; f++) for (let k = 0; k < 3; k++) hm[k] += c.h[f * 3 + k] / 1000 / c.n;
   for (let f = 0; f < c.n; f++) {
-    const Q = []; for (let j = 0; j < 8; j++) Q[j] = o.torso[j] ? norma(qmul(o.torso[j], poco(qmul(qconj(media[j]), at(f, j)), o.vaiven))) : at(f, j);
+    const Q = []; for (let j = 0; j < 8; j++) Q[j] = o.torso[j] ? norma(qmul(o.torso[j], poco(qmul(qconj(media[j]), at(f, j)), j > 3 ? o.brazos ?? o.vaiven : o.vaiven))) : at(f, j);
     if (!o.torso[B.armL]) { const de = qmul(qconj(qmul(qmul(Q[0], Q[1]), Q[2])), qmul(qmul(at(f, 0), at(f, 1)), at(f, 2))); for (const j of [B.armL, B.armR]) Q[j] = norma(qmul(de, Q[j])); } // los brazos cuelgan como en la captura
     const H = [J[0][0] + (c.h[f * 3] / 1000 - hm[0]) * o.vaiven + (o.cadera || 0), 0, J[0][2] + (c.h[f * 3 + 2] / 1000 - hm[2]) * o.vaiven];
     const pie = [8, 11].map((m, i) => {
@@ -102,5 +103,5 @@ export const HERO_ANIMS = { ...CRUDAS, ...Object.fromEntries(Object.entries(PASO
 // Parado, a su manera: piernas separadas, pecho arriba y hombros atrás. J: sus articulaciones
 const BOTA = 0.236;
 export const pasosHeroe = () => Object.fromEntries(Object.entries(PASO).map(([k, o]) => [k, parejo(CRUDAS[k], J0, { ...o, punta: o.punta - BOTA })]));
-export const paradaHeroe = (J) => parar(CRUDAS.idle, J, { ancho: 0.215, pies: [0.03, -0.03], punta: 0.36 - BOTA, estira: 0.9985, vaiven: 0.6, torso: TORSO });
+export const paradaHeroe = (J) => parar(CRUDAS.idle, J, { ancho: 0.215, pies: [0.03, -0.03], punta: 0.36 - BOTA, estira: 0.9985, vaiven: 0.6, brazos: 0.18, torso: TORSO });
 const TORSO = { [B.hips]: qaxis(Z, 0.02), [B.spine]: qaxis(Z, 0.02), [B.chest]: qaxis(Z, 0.02), [B.head]: qaxis(Z, 0.05), [B.armL]: qmul(qaxis(X, 0.05), qaxis(Z, -0.06)), [B.foreL]: qaxis(Z, 0.24), [B.armR]: qmul(qaxis(X, -0.05), qaxis(Z, -0.06)), [B.foreR]: qaxis(Z, 0.24) };

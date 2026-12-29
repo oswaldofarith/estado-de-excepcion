@@ -29,7 +29,7 @@ const abre = async (base) => {
 const fijo = (p) => p.evaluate(() => {
   const A = window.__gye.admin; cancelAnimationFrame(A.raf); // el visor queda quieto: los cuadros se dan a mano
   window.__gira = (k) => { for (let i = 0; i < k; i++) A.tick(1 / 30); };
-  window.__cam = (a, W, H, el = 0) => { const r = A.renderer, c = A.camera, b = A.personBox, alto = b ? b.max.y : 2.7, k = alto / 2.65, R = 7.4 * k; if (r.domElement.width !== W || r.domElement.height !== H) { r.setPixelRatio(1); r.setSize(W, H, false); } c.clearViewOffset(); c.fov = 26; c.aspect = W / H; c.near = 0.1; c.far = 100; c.position.set(Math.cos(a) * R * Math.cos(el), 1.45 * k + R * Math.sin(el), Math.sin(a) * R * Math.cos(el)); c.lookAt(0, 1.32 * k * Math.cos(el), 0); c.updateProjectionMatrix(); r.render(A.scene, c); return r.domElement; };
+  window.__cam = (a, W, H, el = 0, pies = false) => { const r = A.renderer, c = A.camera, b = A.personBox, alto = b ? b.max.y : 2.7, k = alto / 2.65, R = 7.4 * k; if (r.domElement.width !== W || r.domElement.height !== H) { r.setPixelRatio(1); r.setSize(W, H, false); } c.clearViewOffset(); c.fov = 26; c.aspect = W / H; c.near = 0.1; c.far = 100; c.position.set(Math.cos(a) * R * Math.cos(el), 1.45 * k + R * Math.sin(el), Math.sin(a) * R * Math.cos(el)); c.lookAt(0, 1.32 * k * Math.cos(el), 0); if (pies) { c.fov = 9.5; c.position.y = 1.1 * k; c.lookAt(0, 0.42 * k, 0); } c.updateProjectionMatrix(); r.render(A.scene, c); return r.domElement; };
 });
 
 if (que === 'parados') {
@@ -71,7 +71,7 @@ if (que === 'movs') {
   check('sin errores', !er.length, er.slice(0, 2).join(' | '));
 }
 if (que === 'corre') {
-  // en el visor del panel, con la cámara quieta: ocho momentos del paso, de frente, de espaldas y desde arriba
+  // en el visor del panel, con la cámara quieta: ocho momentos del paso, de frente, y los pies de cerca por delante y por detrás
   for (const [lado, base] of [['antes', ANTES], ['despues', NUEVO]]) {
     const { p, er, ctx } = await abre(base); await fijo(p);
     for (const [quien, id] of [['tuyo', 'hero'], ['hincha', 'p3d:hincha-barcelona']]) for (const andar of ['corre', 'camina']) {
@@ -83,7 +83,7 @@ if (que === 'corre') {
         const w = 230, h = 300, n = 8, q = document.createElement('canvas'); q.width = w * n; q.height = h * 3; const x = q.getContext('2d'), T = andar === 'corre' ? 0.72 : 1.1;
         for (let f = 0; f < n; f++) {
           if (g) for (let k = 0; k < 400; k++) { const a = g.userData.phase; A.tick(1 / 240); const b = g.userData.phase, t = f / n; if ((a <= b && a < t + 1e-6 && b >= t) || (a > b && f === 0)) break; } else for (let k = 0; k < 10; k++) A.tick(T / n / 10);
-          [[0.02, 0.02], [Math.PI, 0.02], [Math.PI, 1.25]].forEach(([a, e], j) => x.drawImage(window.__cam(a, w * 2, h * 2, e), f * w, j * h, w, h));
+          [[0.02, 0.02], [0.02, 0.02, true], [Math.PI, 0.02, true]].forEach(([a, e, z], j) => x.drawImage(window.__cam(a, w * 2, h * 2, e, z), f * w, j * h, w, h));
         }
         return { u: q.toDataURL('image/jpeg', 0.92), fase: !!g };
       }, [id, andar]).catch((e) => ({ err: String(e).slice(0, 300) }));
@@ -118,6 +118,7 @@ if (que === 'corre' || que === 'solo') {
       for (const [andar, corre] of [['corre', true], ['camina', false]]) {
         await p.evaluate(() => window.__pon(0.12, 0.12, 0)); await p.waitForTimeout(3500);
         await p.keyboard.down('KeyW'); if (corre !== (await p.evaluate(() => !!window.__gye.player.running))) await p.keyboard.press('ShiftLeft');
+        await p.waitForFunction(() => window.__gye.player.speed > 0.05, null, { timeout: 60000 }).catch(() => {});
         const v = await p.evaluate((corre) => { const P = window.__gye.player; for (let k = 0; k < 60; k++) P.update(1 / 60); return P.speed / window.__gye.gente.k; }, corre);
         check(`${lado}: ${andar} por la calle`, corre ? v > 5 : v > 0.7 && v < 5, `a ${v.toFixed(1)} m/s`);
         for (let k = 0; k < 3; k++) { await p.screenshot({ path: `${out}/${cual}-juego-${andar}-${lado}-${k}.png`, timeout: 90000 }).catch(() => {}); await p.waitForTimeout(150); }
@@ -137,7 +138,7 @@ if (que === 'corre' || que === 'solo') {
         if (r.id) { vio.add(r.id); guarda(`${cual}-solo-${r.id}`, r.u); await p.screenshot({ path: `${out}/${cual}-solo-${r.id}-vista.png`, timeout: 90000 }).catch(() => {}); }
       }
       check(`${cual}: parado en la calle hace los cinco`, F.every((k) => vio.has(k)), [...vio].join(', '));
-      await p.keyboard.down('KeyW'); await p.waitForTimeout(600);
+      await p.keyboard.down('KeyW'); await p.waitForFunction(() => window.__gye.player.speed > 0.05, null, { timeout: 60000 }).catch(() => {});
       const q = await p.evaluate(() => { const P = window.__gye.player, u = P.mesh.userData; for (let k = 0; k < 40; k++) P.update(1 / 60); return { g: u.gesto, v: P.speed }; }); check(`${cual}: al caminar deja todo`, !q.g && q.v > 0.3, JSON.stringify(q)); await p.keyboard.up('KeyW');
     }
     check(`${lado}: sin errores`, !er.length, er.slice(0, 2).join(' | ')); await ctx.close();
