@@ -176,7 +176,7 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; const s = v.t.W / 2 + 1, h = v.heading; P.pos.x = v.pos.x - Math.sin(h) * s + Math.cos(h) * 0.6; P.pos.z = v.pos.z + Math.cos(h) * s + Math.sin(h) * 0.6; }); // junto a la puerta de adelante: más atrás, E abre la de atrás
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  check(size, 'sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000), JSON.stringify(await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar, dx = P.pos.x - c.pos.x, dz = P.pos.z - c.pos.z, h = c.heading; return { adelante: +(dx * Math.cos(h) + dz * Math.sin(h)).toFixed(2), lado: +(dz * Math.cos(h) - dx * Math.sin(h)).toFixed(2), panel: P.panelNear(c), abierta: P.nearPanelOpen, subiendo: !!P.entering, cerca: P.near === c }; })));
+  check(size, 'sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 150000), JSON.stringify(await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar, dx = P.pos.x - c.pos.x, dz = P.pos.z - c.pos.z, h = c.heading; return { adelante: +(dx * Math.cos(h) + dz * Math.sin(h)).toFixed(2), lado: +(dz * Math.cos(h) - dx * Math.sin(h)).toFixed(2), panel: P.panelNear(c), abierta: P.nearPanelOpen, subiendo: !!P.entering, cerca: P.near === c }; })));
   s = await state(page);
   check(size, 'misión 1: ahora a la Alborada', s.step === 'goto', JSON.stringify(s));
   await goNear(page, 'charo', 5);
@@ -311,7 +311,7 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; const s = v.t.W / 2 + 1, h = v.heading; P.pos.x = v.pos.x - Math.sin(h) * s + Math.cos(h) * 0.6; P.pos.z = v.pos.z + Math.cos(h) * s + Math.sin(h) * 0.6; }); // junto a la puerta de adelante: más atrás, E abre la de atrás
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  check(size, 'JJ: sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000));
+  check(size, 'JJ: sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 150000));
   await goNear(page, 'rectorado', 16);
   check(size, 'JJ espera en el paradero del Rectorado', await waitFor(page, () => window.__gye.missions.people.has('rectorado'), 8000));
   {

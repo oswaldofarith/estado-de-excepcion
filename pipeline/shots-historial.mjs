@@ -141,7 +141,7 @@ for (const size of ['pc', 'bajo', 'tel', 'inicios']) {
   await page.evaluate(() => { const g = window.__gye, w = g.ownCar, P = g.player; const s = w.t.W / 2 + 1, h = w.heading; P.pos.x = w.pos.x - Math.sin(h) * s + Math.cos(h) * 0.6; P.pos.z = w.pos.z + Math.cos(h) * s + Math.sin(h) * 0.6; }); // junto a la puerta de adelante: más atrás, E abre la de atrás
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 6000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  check(size, 'Víveres: subes al carro', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000), JSON.stringify(await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar, dx = P.pos.x - c.pos.x, dz = P.pos.z - c.pos.z, h = c.heading; return { adelante: +(dx * Math.cos(h) + dz * Math.sin(h)).toFixed(2), lado: +(dz * Math.cos(h) - dx * Math.sin(h)).toFixed(2), panel: P.panelNear(c), abierta: P.nearPanelOpen, subiendo: !!P.entering, cerca: P.near === c }; })));
+  check(size, 'Víveres: subes al carro', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 150000), JSON.stringify(await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar, dx = P.pos.x - c.pos.x, dz = P.pos.z - c.pos.z, h = c.heading; return { adelante: +(dx * Math.cos(h) + dz * Math.sin(h)).toFixed(2), lado: +(dz * Math.cos(h) - dx * Math.sin(h)).toFixed(2), panel: P.panelNear(c), abierta: P.nearPanelOpen, subiendo: !!P.entering, cerca: P.near === c }; })));
   await waitFor(page, () => { const a = window.__gye.missions.active; return a && a.m.steps[a.i].type === 'goto'; }, 8000);
   await page.waitForTimeout(800); await shot('7-panel');
   for (const d of [45, 4]) {

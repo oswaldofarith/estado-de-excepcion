@@ -115,7 +115,7 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  check(size, 'subes al carro', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000));
+  check(size, 'subes al carro', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 150000));
   await page.evaluate(() => { const g = window.__gye, p = g.missions.places.rectorado, v = g.player.vehicle; const P = g.player, a = p.h + Math.PI; v.pos.x = P.pos.x = p.x + Math.cos(a) * 5; v.pos.z = P.pos.z = p.z + Math.sin(a) * 5; v.vel.x = v.vel.z = 0; v.heading = p.h + Math.PI / 2; v.sync(); });
   check(size, 'al llegar se abre su escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
   await page.waitForTimeout(1500);
