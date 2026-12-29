@@ -14,7 +14,7 @@ import { Bosque, FLOOR as BOSQUE_FLOOR, FAR_GREEN as BOSQUE_FAR } from './bosque
 import { Franjas } from './franjas.js';
 import { enEstacion, huella } from './metrovia.js';
 import { HOLGURA } from './anden.js';
-import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY } from './veredas.js';
+import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY, callesEncima, hundirSuelo } from './veredas.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
 import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
@@ -692,6 +692,8 @@ export class World {
       if (data.monte && !data.trees.length) data.trees = this.matorral(ch);
       ch.data = data;
       ch.vecinas = vecinasDeRegion(reg, ch.i, ch.j); // calles de los cuadros de al lado, para cortar las veredas en la esquina
+      const C = this.C;
+      if (hillsNear(ch.i * C, ch.j * C, (ch.i + 1) * C, (ch.j + 1) * C)) ch.encima = callesEncima(reg, ch.i, ch.j, C);
       ch.state = 'data';
       addRoads(ch.key, data.roads);
       if (this.onChunkData) this.onChunkData(ch);
@@ -807,11 +809,15 @@ export class World {
     const steps = new Builder();
     const builds = new Builder();
     const roofs = new Builder();
+    // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
+    const ground = d.roads.filter((r) => !r.u && !r.e);
+    const plano = planoDeCalles(ground, ch.vecinas, hfn);
 
     // --- suelo ---
     const drapedAreas = d.areas.filter((a) => a.k !== 'pier' && areaTouchesHill(a.p));
     if (hilly || drapedAreas.length) {
       const N = 40, S = C / N;
+      const hunde = hilly ? hundirSuelo([plano.calles, ch.encima], x0, z0, S, N) : null; // debajo de las calzadas
       const base = flat.count;
       const gc = new THREE.Color();
       for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
@@ -827,7 +833,7 @@ export class World {
         const e = 1.5;
         const nx = heightAt(x - e, z) - heightAt(x + e, z), nz = heightAt(x, z - e) - heightAt(x, z + e);
         const nl = Math.hypot(nx, 2 * e, nz);
-        flat.vert(x, y, z, nx / nl, (2 * e) / nl, nz / nl, gc);
+        flat.vert(x, hunde ? y - hunde[j * (N + 1) + i] : y, z, nx / nl, (2 * e) / nl, nz / nl, gc);
       }
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const a = base + j * (N + 1) + i;
@@ -860,12 +866,9 @@ export class World {
     // en los cerros la cinta lleva también puntos a lo ancho (cada 2,5 m): con solo los dos bordes, el terreno asomaba
     // por el medio de la calzada
     const step = hilly ? 5 : 0, cols = hilly ? 2.5 : 0;
-    // los túneles (u) y los pasos elevados (e) los dibuja elevated.js a su altura
-    const ground = d.roads.filter((r) => !r.u && !r.e);
     const paving = new Builder();
     // calzadas de los carros y la franja base de sus aceras (veredas.js); las aceras con bordillo y las líneas
     // pintadas (carriles, centro, bordes, cebras) las pone streets.js
-    const plano = planoDeCalles(ground, ch.vecinas, hfn);
     dibujarCalzadas(plano, flat, roads, CALZADA);
     addPavingRemates(paving, plano, (r) => calzadaY(r) + 0.006, hfn, pavedTest);
     for (const r of ground) {
