@@ -84,6 +84,20 @@ for (const { c, R } of cuadros(-3100, 5225, 60)) for (const r of c.roads) {
 // ---------- 2. rampas que se unen arriba ----------
 // La Puntilla: el lazo vuelve sobre sí mismo, así que se queda arriba todo el recorrido
 { const o = O[busca(2057.4, -4428.8)]; if (o) o.j = [null, o.H]; }
+// y donde sale del lazo la esquina es de casi 90 grados en una vía angosta: la baranda de adentro se metía en la calzada y
+// los carros se trababan. Va en curva, y la punta del lazo sigue derecho hasta donde termina la curva
+{
+  const o = O[busca(2057.4, -4428.8)], k = o ? o.p.findIndex((v, i) => i > 1 && i % 2 === 0 && i < o.p.length - 4 && cerca(v, o.p[i + 1], 2152.8, -4496.3, 0.2)) : -1;
+  if (k > 0) {
+    const [x, z] = [o.p[k], o.p[k + 1]], t = 6, uni = (i) => { const dx = o.p[i] - x, dz = o.p[i + 1] - z, l = Math.hypot(dx, dz); return [dx / l, dz / l]; };
+    const a = uni(k - 2), b = uni(k + 2), m = Math.acos(a[0] * b[0] + a[1] * b[1]) / 2, R = t * Math.tan(m), lb = Math.hypot(a[0] + b[0], a[1] + b[1]);
+    const cx = x + ((a[0] + b[0]) / lb) * (R / Math.sin(m)), cz = z + ((a[1] + b[1]) / lb) * (R / Math.sin(m)), arco = [];
+    const h0 = Math.atan2(z + a[1] * t - cz, x + a[0] * t - cx), h1 = Math.atan2(z + b[1] * t - cz, x + b[0] * t - cx), g = Math.atan2(Math.sin(h1 - h0), Math.cos(h1 - h0));
+    for (let i = 0; i <= 6; i++) arco.push(r1(cx + R * Math.cos(h0 + (g * i) / 6)), r1(cz + R * Math.sin(h0 + (g * i) / 6)));
+    const L0 = via(o).L; o.p.splice(k, 2, ...arco); o.p.push(r1(x + b[0] * t), r1(z + b[1] * t));
+    const d = via(o).L - L0; o.s1 = r1(o.s1 + d); if (o.r) o.r = [o.r[0], o.r[1], r1(o.r[2] + d), r1(o.r[3] + d)];
+  }
+}
 // Raúl Gómez Lince: dos puentes seguidos en la misma curva; uno termina de bajar donde el otro empieza a subir
 {
   const a = O[busca(-3183.8, -4764.4)], b = O[busca(-3260.2, -4711.2)];
