@@ -27,7 +27,7 @@ const elev = new Elevated({ add: nada }, world);
 { const d = JSON.parse(fs.readFileSync(new URL('elevated.json', DATA))); for (const t of d.tunnels || []) elev.add('t', t); for (const o of d.overpasses || []) elev.add('o', o); world.elev = elev; }
 
 // el carro sin su modelo: aquí solo importa por dónde va
-const malla = () => ({ position: { x: 0, y: 0, z: 0, set: nada }, rotation: { x: 0, y: 0, z: 0, set: nada }, userData: { body: { rotation: {}, position: {}, children: [] }, rear: { children: [], position: { set: nada }, rotation: {}, userData: { body: { rotation: {} } } } }, children: [], traverse: nada, add: nada, visible: true });
+const malla = () => ({ position: { x: 0, y: 0, z: 0, set: nada }, rotation: { x: 0, y: 0, z: 0, set: nada }, userData: { body: { rotation: {}, position: {}, children: [] }, rear: { children: [], position: { set: nada }, rotation: {}, userData: { body: { rotation: {}, userData: {} } } } }, children: [], traverse: nada, add: nada, visible: true });
 for (const t of Object.values(CAR_TYPES)) { t.make = malla; if (!t.trailer) t.onSync = null; }
 Vehicle.prototype.sync = function () { this.y = world.elev.surface(this); if (this.t.onSync) this.t.onSync(this); };
 function trafico(apagada) {

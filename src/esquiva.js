@@ -356,7 +356,7 @@ export class Esquiva {
     const cerca = [];
     for (const o of quietos) for (const b of o.cj) cerca.push(b);
     let rx = 0, rz = 0, rh = 0, H = 0, TR = 0, rl = 0;
-    if (v.t.trailer && v.rear) { rx = v.rear.x; rz = v.rear.z; H = hl - 1.4; rl = largoAtras(v.t); TR = Math.hypot(x - Math.cos(h) * H - rx, z - Math.sin(h) * H - rz) || 1; }
+    if (v.t.trailer && v.rear) { rx = v.rear.x; rz = v.rear.z; H = v.t.hitch || hl - 1.4; rl = largoAtras(v.t); TR = Math.hypot(x - Math.cos(h) * H - rx, z - Math.sin(h) * H - rz) || 1; }
     const mira = clamp(R * 0.8, 1.8, 5), n = Math.ceil((C.fin - s) / PASO) + 30;
     const borde = Math.abs(v.lift || 0) > 1.5 ? 0.6 : 0.2, s0 = s, y = C.ubica(x, z, 0, 1).lat;
     const quiere = (u) => {
