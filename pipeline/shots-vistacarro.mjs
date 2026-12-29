@@ -52,6 +52,7 @@ await E((antes) => {
   const g = window.__gye, P = g.player, T = g.traffic, W = g.world, V = g.ownCar.constructor, C = g.camera, D = 180 / Math.PI;
   const R = g.look.render.bind(g.look);
   window.__ver = false; g.look.render = (x) => { if (window.__ver) R(x); };
+  const rr = g.look.renderer, dib = rr.render.bind(rr); rr.render = (...a) => { if (window.__ver) dib(...a); }; // en los túneles se dibuja en dos pasadas: solo al tomar la foto
   g.daynight.update = () => g.daynight.apply();
   g.police.crime = () => {}; g.damage.off = true;
   if (antes) { delete T.nace; delete T.spawnCar; delete T.spawnPed; const u = W.update.bind(W); W.update = (x, z) => u(x, z); }
