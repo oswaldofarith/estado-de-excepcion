@@ -211,6 +211,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   const u = g.userData, bn = u.bones;
   if (!u.hero) return;
   u.t += dt;
+  if (u.cojo) u.gesto = null; // (cojeando no hace gestos)
   // velocidad respecto al cuerpo: el mismo paso se ve igual de cerca (vista baja) o de lejos
   const v = speed / (g.scale.x || 1);
   // cuánto de cada andar: caminar → trotar → correr
@@ -364,7 +365,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   rotModel(bn, B.armL, _ax, -aIn); rotModel(bn, B.armR, _ax, aIn);
   rotModel(bn, B.foreL, _ax, -fIn); rotModel(bn, B.foreR, _ax, fIn);
   // después de un choque fuerte cojea (cojera.js; player.js dice cuánto)
-  if (u.cojo) { u.gesto = null; cojea(bn, SOLE, u.cojo * lw, mv, u.phase); }
+  if (u.cojo) cojea(bn, SOLE, u.cojo * lw, mv, u.phase);
 
   // un gesto (poses.js: g.userData.gesto = 'saluda', 'taxi'… o null) manda sobre lo anterior; si se mueve, pelea o salta, lo suelta
   if (u.gesto && !u.ge) u.ge = new GestoHeroe(g, heroGeo, BONES, bn);
