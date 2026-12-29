@@ -1,0 +1,8 @@
+barrio-tel-ahora: {"calle":"Calle 18","ancho":8,"tramos":13,"largo":358.4488227981361,"obstaculo":"accidentado","cars":17}
+barrio-tel-ahora: pasaron 5 de 7; tráfico 0.700 ms por cuadro (99%: 4.00), de eso rodear 0.048 (la maniobra más cara 4.7 ms); maniobras {"planes":45,"hechas":12,"canceladas":0}; golpes []; obstáculo movido 1.11 m
+faltan [["taxi","x-5846","z-4202","v4.0","parado 0","libre",true],["sedan","x-5859","z-4193","v0.2","parado 1","sedan",false]] listos 15 18 22 33 45 - -
+ok   llegaron carros 7
+ok   siguen su camino 5/7
+ok   ninguna patrulla de ronda se queda detrás 0
+ok   sin golpes al rodear []
+ok   sin errores en la página 
