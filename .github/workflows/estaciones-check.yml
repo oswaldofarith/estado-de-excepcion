@@ -32,14 +32,12 @@ jobs:
           seq 0 3 | xargs -P4 -I{} sh -c 'timeout 1500 node pipeline/smoke-atraque.mjs {} 4 > /tmp/a{}.txt 2>&1; echo "tanda {} sale $?" >> /tmp/a{}.txt'
           cat /tmp/a?.txt
           ! grep -aq "sale [1-9]" /tmp/a?.txt
-      # lo mismo con el juego de main, y el rastro de las que tuvieron algún tropiezo
+      # las estaciones en que algún bus rozó el andén, varias veces seguidas
       - if: always()
         run: |
-          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules && cp pipeline/smoke-atraque.mjs /tmp/main/pipeline/
-          # las tres en que un bus rozó el andén, varias veces en la rama y en main
-          for d in . /tmp/main; do echo "===== $d"; (cd $d; seq 4 | xargs -P4 -I{} sh -c 'CUALES=34,38,51,34,38,51 timeout 900 node pipeline/smoke-atraque.mjs > /tmp/r{}.txt 2>&1 || true'; cat /tmp/r?.txt); done
-          echo "===== el juego de main, todas"
-          cd /tmp/main && seq 0 3 | xargs -P4 -I{} sh -c 'timeout 1500 node pipeline/smoke-atraque.mjs {} 4 > /tmp/m{}.txt 2>&1 || true' ; cat /tmp/m?.txt
+          seq 4 | xargs -P4 -I{} sh -c 'CUALES=34,51,67,20,58,59,34,51,34,51 timeout 1500 node pipeline/smoke-atraque.mjs > /tmp/r{}.txt 2>&1; echo "vuelta {} sale $?" >> /tmp/r{}.txt'
+          cat /tmp/r?.txt
+          ! grep -aq "sale [1-9]" /tmp/r?.txt
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 40
