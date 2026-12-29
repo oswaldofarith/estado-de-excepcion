@@ -3,6 +3,7 @@
 // node pipeline/smoke-esquivar-patrulla.mjs [sitios por caso]
 import { corre, sitios, en, OBS, Vehicle, world } from './smoke-esquivar.mjs';
 const { Police } = await import('../src/police.js');
+const { otroPiso } = await import('../src/esquiva.js');
 const { CAR_TYPES } = await import('../src/actors.js');
 const N = +(process.argv[2] || 4), fallas = [];
 const tipo = Object.keys(CAR_TYPES).find((k) => /_p\d/.test(k) && CAR_TYPES[k].L > 4.2) || 'sedan', camioneta = Object.keys(CAR_TYPES).find((k) => CAR_TYPES[k].L > 5 && CAR_TYPES[k].L < 5.7 && !CAR_TYPES[k].group) || 'sedan';
@@ -21,7 +22,7 @@ function mando(tr, c) {
   return P;
 }
 const uno = (c, ob, apagada, puente, i = 0) => {
-  let pol = [], P = null, pasa = new Set(), susto = null;
+  let pol = [], P = null, pasa = new Set(), abajo = new Set(), susto = null;
   const q = en(c, OBS);
   const r = corre(c, ob, apagada, {
     n: 4, inicio(tr) { P = mando(tr, c); 
@@ -36,6 +37,7 @@ const uno = (c, ob, apagada, puente, i = 0) => {
         if (!tr.vehicles.includes(v)) continue;
         P.drivePatrol(v, 1 / 30, pl);
         const a = (v.pos.x - q.x) * Math.cos(q.h) + (v.pos.z - q.z) * Math.sin(q.h);
+        if (o && Math.abs(a) < 8 && otroPiso(v, o)) abajo.add(v); // va por la calle de abajo: no tiene nada que rodear
         if (a > 14 && Math.hypot(v.pos.x - q.x, v.pos.z - q.z) < 60) pasa.add(v);
         if (!v.rodea && (v.ai || Object.hasOwn(v, 'drive'))) susto = 'quedó sin manejo al terminar';
         if (pasa.has(v) && Math.hypot(v.pos.x - q.x, v.pos.z - q.z) > 110) tr.removeVehicle(v);
@@ -43,7 +45,8 @@ const uno = (c, ob, apagada, puente, i = 0) => {
     },
   });
   // la patrulla que se roba el jugador a media maniobra tiene que poder manejarse
-  return { pasa: pasa.size, n: pol.length, toques: r.toques, enc: r.montados, otros: r.pasaron, no: r.n, fuera: r.peor, susto };
+  const p = pol.filter((v) => !abajo.has(v));
+  return { pasa: p.filter((v) => pasa.has(v)).length, n: p.length, toques: r.toques, enc: r.montados, otros: r.pasaron, no: r.n, fuera: r.peor, susto };
 };
 for (const donde of (process.argv[3] ? [process.argv[3]] : ["avenida ancha", "avenida doble vía", "calle de barrio", "curva", "puente"])) for (const ob of ['el tuyo', 'accidentado']) {
   const s = [0, 1].map(() => ({ p: 0, n: 0, t: 0, e: 0, o: 0, on: 0, f: 0 }));
