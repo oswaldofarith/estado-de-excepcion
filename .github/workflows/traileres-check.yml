@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [0, 1, 2]
+        parte: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -35,7 +35,7 @@ jobs:
           mkdir -p sal
           una() { n=$(basename "$1" .mjs); for d in . ../main; do t=aqui; [ "$d" = . ] || t=main; [ -f "$d/$1" ] || continue; (cd "$d" && timeout 420 node "$1") > "sal/$n.$t.txt" 2>&1; echo $? > "sal/$n.$t.cod"; done; echo "$n aquí $(cat sal/$n.aqui.cod) main $(cat sal/$n.main.cod 2>/dev/null)"; }
           export -f una
-          ls pipeline/smoke*.mjs | grep -v smoke-pasos-juego | awk "NR % 3 == ${{ matrix.parte }}" | xargs -P 4 -I{} bash -c 'una {}' | tee sal/resumen-${{ matrix.parte }}.txt
+          ls pipeline/smoke*.mjs | grep -v smoke-pasos-juego | awk "NR % 5 == ${{ matrix.parte }}" | xargs -P 4 -I{} bash -c 'una {}' | tee sal/resumen-${{ matrix.parte }}.txt
           awk '$3 != 0 && $5 == 0 { print "peor que main:", $0; m = 1 } END { exit m }' sal/resumen-${{ matrix.parte }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4]
+        parte: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,7 +61,7 @@ jobs:
         run: |
           npx vite preview --port 4173 --strictPort &
           sleep 3
-          PARTE=${{ matrix.parte }}/4 node pipeline/shots-traileres.mjs capturas
+          PARTE=${{ matrix.parte }}/6 node pipeline/shots-traileres.mjs capturas
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'fotos-${{ matrix.parte }}', path: capturas }

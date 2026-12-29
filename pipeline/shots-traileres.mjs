@@ -50,7 +50,7 @@ for (const size of ['pc', 'tel']) for (const [name, x, z, via, hora] of spots) {
           const tr = [...g.traffic.vehicles].filter((v) => v.t.trailer && v.driver === 'ai' && v.ai && v.ai.to);
           for (const v of tr) { S.vistos.add(v); const e = red[key(v.ai.from) + '>' + key(v.ai.to)]; if (e === undefined) S.fuera.push(v.ai.edge && (v.ai.edge.name || v.ai.edge.t)); }
           const en = tr.filter((v) => red[key(v.ai.from) + '>' + key(v.ai.to)] === via).map((v) => [Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z), v]).sort((a, b) => a[0] - b[0])[0];
-          if (en && (!S.v || !tr.includes(S.v))) S.v = en[1];
+          if (!window.__sigue || !tr.includes(S.v)) S.v = en ? en[1] : null; // el más cercano, hasta que se lo empieza a seguir
           S.d = S.v ? Math.hypot(S.v.pos.x - p.pos.x, S.v.pos.z - p.pos.z) : null;
           if (S.v && window.__sigue) {
             const h = S.v.heading, fx = Math.cos(h), fz = Math.sin(h), t = innerWidth < innerHeight ? 1.5 : 1;
@@ -61,11 +61,14 @@ for (const size of ['pc', 'tel']) for (const [name, x, z, via, hora] of spots) {
         orig(sc, cam);
       };
     }, [x, z, red, via]);
+    const { viewport } = sizes[size];
+    if (size === 'pc') await page.setViewportSize({ width: 480, height: 300 }); // mientras espera, chica: sin tarjeta gráfica va muy despacio
     if (via) {
-      await page.waitForFunction(() => window.__t.v && window.__t.d < 110, null, { timeout: 420000, polling: 200 });
+      await page.waitForFunction(() => window.__t.v && window.__t.d < 140, null, { timeout: 660000, polling: 200 });
       await page.evaluate(() => { window.__sigue = true; });
-      await page.waitForTimeout(4000);
-    } else await page.waitForTimeout(90000);
+      await page.setViewportSize(viewport);
+      await page.waitForTimeout(5000);
+    } else { await page.waitForTimeout(90000); await page.setViewportSize(viewport); await page.waitForTimeout(5000); }
     await page.screenshot({ path: `${out}/${size}-${name}.png`, timeout: 90000 });
     Object.assign(line, await page.evaluate(() => { const S = window.__t, v = S.v; return { traileres: S.vistos.size, fuera: [...new Set(S.fuera)], d: S.d && Math.round(S.d), calle: v && v.ai.edge && v.ai.edge.name, tipo: v && v.type }; }));
     if (line.fuera.length || (via ? !line.traileres : line.traileres)) line.failed = 'tráileres donde no van, o ninguno donde sí';
