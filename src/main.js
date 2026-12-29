@@ -321,6 +321,7 @@ async function boot() {
     return null;
   };
   traffic.onRemove = (v) => damage.release(v);
+  damage.onGolpe = (v, imp, destrozado) => player.cojera.choca(v, imp, destrozado); // si se baja, cojea (cojera.js)
   // carro destrozado, en llamas o que explota: aviso, sonido y sacudón de cámara
   damage.onEvent = (type, v, d) => {
     if (type === 'fire' && v === player.vehicle) hud.toast('<b>¡Tu carro se está quemando!</b>Bájate y aléjate antes de que explote.', 5);
@@ -789,7 +790,7 @@ async function doTravel(d, road, op = null) {
     // mira hacia el punto marcado; si llegó justo ahí, hacia su carro
     player.heading = dt > 3 ? Math.atan2(d.z - foot.z, d.x - foot.x) : dc < 40 ? Math.atan2(ownCar.pos.z - foot.z, ownCar.pos.x - foot.x) : player.heading;
   }
-  player.speed = 0;
+  player.speed = 0; player.cojera.cura();
   lastVeh = player.vehicle;
   // la cámara salta de una vez, sin cruzar la ciudad volando
   const gy = heightAt(player.pos.x, player.pos.z);
@@ -868,7 +869,7 @@ async function metroTo(s, info) {
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   landmarks.prepare(s.x, s.z, 60); // la estación ya armada al llegar (en un teléfono lento aparecía después)
   const q = stationFoot(s);
-  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0;
+  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0; player.cojera.cura();
   lastVeh = null;
   const gy = heightAt(player.pos.x, player.pos.z);
   camPos.set(player.pos.x, gy + camH, player.pos.z + camH * 0.42);
@@ -921,7 +922,7 @@ async function aeroTo(f, info) {
   const wait = RIDE_MIN - (performance.now() - t0);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   const q = aeroFoot(f);
-  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0;
+  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0; player.cojera.cura();
   lastVeh = null;
   const gy = heightAt(player.pos.x, player.pos.z);
   camPos.set(player.pos.x, gy + camH, player.pos.z + camH * 0.42);

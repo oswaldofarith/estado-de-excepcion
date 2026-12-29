@@ -19,6 +19,10 @@ export function handleActions(player, hud, sound, radio) {
   if (enter) r = player.toggleCar();
   else if (space) r = player.spaceAction();
   if (r && WHY[r] && hud) hud.flash(WHY[r]);
+  const c = player.cojera;
+  if (c && c.nueva) { c.nueva = false; input.runToggle = false; if (hud) hud.flash('Te golpeaste en el choque: cojeas y no puedes correr', 3.5); }
+  else if (input.quiereCorrer && hud) hud.flash('Todavía cojeas: no puedes correr');
+  input.quiereCorrer = false;
   if (consumeSound() && soundBtnRef) soundBtnRef.click();
   if (consumeKeys() && hud) hud.toggleKeys();
   const rd = consumeRadio();

@@ -13,6 +13,7 @@
 import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { HERO_BODY } from './herobody-data.js';
+import { cojea, pasoCorto } from './cojera.js';
 import { HERO_ANIMS, paradaHeroe, pasosHeroe } from './parado.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 import { FightLayer, LOWER, FIGHT } from './fightanim.js';
@@ -228,7 +229,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   const mv = Math.max(u.move, 0.55 * u.ts);
   // la fase avanza con lo recorrido; muy despacio, el paso no se vuelve cámara lenta
   const stride = w[0] * LOCO[0].stride + w[1] * LOCO[1].stride + w[2] * LOCO[2].stride;
-  u.prate = Math.max(v, NAT[0] * 0.55 * mv) / stride; // vueltas de paso por segundo
+  u.prate = Math.max(v, NAT[0] * 0.55 * mv) / (stride * pasoCorto(u.cojo || 0)); // vueltas de paso por segundo
   u.phase = (u.phase + u.prate * dt) % 1;
   u.it = (u.it + dt) % CLIP.idle.dur;
 
@@ -362,6 +363,8 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   const aIn = (0.035 + 0.015 * (1 - mv)) * ain * (1 - rn), fIn = (0.21 + 0.03 * (1 - mv)) * ain * (1 - rn); // corriendo no: con el codo doblado eso torcía la mano (parado.js ya los pone en su sitio)
   rotModel(bn, B.armL, _ax, -aIn); rotModel(bn, B.armR, _ax, aIn);
   rotModel(bn, B.foreL, _ax, -fIn); rotModel(bn, B.foreR, _ax, fIn);
+  // después de un choque fuerte cojea (cojera.js; player.js dice cuánto)
+  if (u.cojo) cojea(bn, SOLE, u.cojo * lw, mv, u.phase);
 
   // un gesto (poses.js: g.userData.gesto = 'saluda', 'taxi'… o null) manda sobre lo anterior; si se mueve, pelea o salta, lo suelta
   if (u.gesto && !u.ge) u.ge = new GestoHeroe(g, heroGeo, BONES, bn);

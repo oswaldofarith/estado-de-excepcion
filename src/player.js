@@ -5,6 +5,7 @@ const WALK = 3.6;
 import { gente, setPersonK } from './gente.js';
 import { newGaze, pickGaze } from './mirada.js';
 import { nuevoRato, rato, CERCA } from './ratos.js';
+import { Cojera } from './cojera.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo } from './suelo.js';
 import { input } from './input.js';
@@ -28,6 +29,7 @@ export class Player {
     this.vehicle = null;
     this.speed = 0;
     this.near = null;
+    this.cojera = new Cojera(); // si se baja de un vehículo recién chocado, cojea un rato (damage.js le avisa de los golpes)
     // con la cámara baja detrás del hombro, main.js pone aquí hacia dónde mira (si no, null: vista de arriba)
     this.camYaw = null;
     this.sync();
@@ -72,7 +74,8 @@ export class Player {
         if (!spot) return 'lift';
         v.driver = null; this.vehicle = null; this.mesh.visible = true;
         this.pos.x = spot.x; this.pos.z = spot.z; this.heading = v.heading;
-        this.standUp();
+        this.standUp(true);
+        this.cojera.baja(v);
         this.sync();
         return 'ok';
       }
@@ -101,6 +104,7 @@ export class Player {
       this.speed = 0;
       this.busyT = 0.15;
       this.gy = null;
+      this.cojera.baja(v);
       if (spot && spot.s) this.startExit(v, S, -spot.s);
     } else {
       if (this.entering || (this.leaving && this.leaving.t < this.leaving.plan.T * 0.72)) return 'busy';
@@ -134,8 +138,9 @@ export class Player {
   }
 
   // lo bajaron del carro sin el botón (viaje con «Ir ahí», arresto, carro varado en un puente): se para,
-  // en vez de quedarse con la pose de sentado (que se sostiene mientras maneja)
-  standUp() {
+  // en vez de quedarse con la pose de sentado (que se sostiene mientras maneja). golpeado: si cojeaba, sigue cojeando
+  standUp(golpeado = false) {
+    if (!golpeado) this.cojera.cura();
     this.entering = null; this.leaving = null;
     this.speed = 0; this.stoppedT = 0;
     heroStop(this.mesh);
@@ -182,7 +187,7 @@ export class Player {
     const cost = (q) => { const w = this.toWorld(f, side, q.x, q.z); return this.world.blocked(w.x, w.z) ? 6 : this.carAt(w.x, w.z, v, 0.1) ? 5 : 0; };
     const path = roundPath(walkPath(a, b, v.t.L / 2, v.t.W / 2, cost, v.t.art && v.mesh.userData.rear ? 9 : 0)), len = pathLen(path);
     // cerca, camina; si tiene que dar la vuelta, trota: que llegar a la puerta no pase de un par de segundos
-    const top = Math.max(clamp(len / 1.05, WALK * gente.k * 1.05, 8.5 * gente.k), len / 2.4);
+    const top = Math.max(clamp(len / 1.05, WALK * gente.k * 1.05, 8.5 * gente.k), len / 2.4) * (1 - this.cojera.peso) + Math.max(WALK * gente.k * this.cojera.anda, len / 4) * this.cojera.peso; // (cojeando no trota)
     heroStop(this.mesh);
     this.leaving = null; this.mesh.userData.board = null;
     if (this.mesh.userData.fl && this.mesh.userData.fl.cut) this.mesh.userData.fl.cut();
@@ -234,7 +239,8 @@ export class Player {
       this.heading += clamp(d * Math.min(1, dt * 16), -11 * dt, 11 * dt);
       const tgt = Math.min(e.top, Math.sqrt(2 * 11 * gente.k * Math.max(0, rem)) + 0.7 * gente.k) * (!near && Math.abs(d) > 1.1 ? 0.35 : 1);
       e.sp += (tgt - e.sp) * Math.min(1, dt * (tgt > e.sp ? 10 : 16));
-      e.q = Math.min(e.len, e.q + e.sp * dt);
+      const ritmo = this.cojera.ritmo(this.mesh.userData.phase || 0);
+      e.q = Math.min(e.len, e.q + e.sp * ritmo * dt);
       const p = pathAt(e.path, e.q), w = this.toWorld(f, side, p.x, p.z);
       this.pos.x = w.x; this.pos.z = w.z;
       const there = e.q >= e.len - 1e-3;
@@ -242,7 +248,7 @@ export class Player {
       this.sizeTo(rem < 2.2 * this.mesh.scale.x ? e.ds : e.S0, dt);
       tickSuelo(this.pos.x, this.pos.z);
       this.sync(dt); this.synced = true;
-      animateHero(this.mesh, this.speed, dt, angDiff(h0, this.heading) / Math.max(dt, 1e-3), groundY);
+      animateHero(this.mesh, this.speed * ritmo, dt, angDiff(h0, this.heading) / Math.max(dt, 1e-3), groundY);
       // ya en la puerta, y el que salía ya salió: abre
       const wait = e.out && e.out.st === 'exit' && e.t < 1.6;
       if (there && ((Math.abs(angDiff(this.heading, f.h - side * e.yaw)) < 0.35 && !wait) || e.wt > 4.5)) {
@@ -327,6 +333,8 @@ export class Player {
 
   update(dt) {
     tickDoors();
+    this.cojera.avanza(dt);
+    this.mesh.userData.cojo = this.cojera.peso;
     this.mesh.userData.gesto = null; // solo hace gestos parado y a pie (más abajo)
     // el juego lo sacó de la maniobra (viaje, misión, arresto): vuelve a lo normal
     if (this.maneuver && this.maneuver !== this.entering && this.maneuver !== this.leaving) this.endManeuver();
@@ -400,7 +408,7 @@ export class Player {
       const fl = this.fLock ?? 1;
       if (fl <= 0 || fm) mag = 0;
       if (fm) this.speed = 0;
-      const target = mag > 0.1 ? (input.run && fl >= 1 ? 8.5 : WALK) * gente.k * (input.touchMode ? Math.min(1, mag * 1.3) : 1) * fl : 0;
+      const target = mag > 0.1 ? (input.run && fl >= 1 && !this.cojera.activa ? 8.5 : WALK) * gente.k * this.cojera.anda * (input.touchMode ? Math.min(1, mag * 1.3) : 1) * fl : 0;
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
       const rate = target > this.speed ? (this.speed < 4.6 * gente.k ? 9 : 5) : fl <= 0 ? 16 : 8;
       this.speed += (target - this.speed) * Math.min(1, dt * rate);
@@ -416,7 +424,8 @@ export class Player {
       // pendiente: subir los cerros cuesta un poco más
       const fx = Math.cos(this.heading), fz = Math.sin(this.heading);
       const slope = (heightAt(this.pos.x + fx, this.pos.z + fz) - heightAt(this.pos.x, this.pos.z));
-      const sp = this.speed * (slope > 0 ? Math.max(0.55, 1 - slope * 0.6) : 1);
+      const ritmo = this.cojera.ritmo(this.mesh.userData.phase || 0); // cojeando, el cuerpo va a tirones
+      const sp = this.speed * ritmo * (slope > 0 ? Math.max(0.55, 1 - slope * 0.6) : 1);
       // (fVx, fVz): el paso hacia el golpe, el vuelo de la patada con salto o el empujón de un golpe recibido
       this.pos.x += (fx * sp + (this.fVx || 0) + (fm ? fm.x : 0)) * dt;
       this.pos.z += (fz * sp + (this.fVz || 0) + (fm ? fm.z : 0)) * dt;
@@ -440,13 +449,14 @@ export class Player {
       if (this.leaving) this.leave(dt);
       this.gz ??= newGaze();
       const u = this.mesh.userData;
-      u.gesto = rato(this.rt ??= nuevoRato(), u, !fm && !this.leaving && this.speed < 0.1 && Math.abs(turn) < 0.4 && !u.act && !u.board && !(u.fl && u.fl.c), () => this.solo(), dt);
-      animateHero(this.mesh, fm ? fm.paso : this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
+      u.gesto = rato(this.rt ??= nuevoRato(), u, !fm && !this.leaving && !this.cojera.peso && this.speed < 0.1 && Math.abs(turn) < 0.4 && !u.act && !u.board && !(u.fl && u.fl.c), () => this.solo(), dt);
+      animateHero(this.mesh, fm ? fm.paso : this.speed * ritmo, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
     this.nearPanel = this.near ? this.panelNear(this.near) : null;
     this.nearPanelOpen = !!this.nearPanel && panelOpen(this.near, this.nearPanel);
     input.inVehicle = !!this.vehicle;
+    input.cojo = this.cojera.activa && !this.vehicle; // no puede correr
     input.nearCar = !!this.near;
     this.running = input.runToggle;
     if (!this.synced) this.sync(dt);

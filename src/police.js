@@ -603,7 +603,7 @@ export class Police {
       let close = false;
       for (const c of this.cars) if (c.driver === 'police' && Math.hypot(c.pos.x - px, c.pos.z - pz) < (pv ? 10 : 8) && c.absSpeed < 6) { close = true; break; }
       if (!close) for (const p of this.grupos) if (p.officers) for (const o of p.officers) if (!o.down && Math.hypot(o.x - px, o.z - pz) < (pv ? 6 : 3.5)) { close = true; break; }
-      const still = pv ? pv.absSpeed < 1.2 : player.speed < 1.5;
+      const still = pv ? pv.absSpeed < 1.2 : player.speed < (player.cojera && player.cojera.activa ? 0.7 : 1.5); // (cojeando va despacio, pero no está quieto)
       this.arrest = close && still ? this.arrest + dt : Math.max(0, this.arrest - dt * 2);
       if (this.arrest > (pv ? 2.5 : 1.5)) this.bust(player);
     } else this.arrest = 0;
@@ -717,6 +717,7 @@ export class Police {
       this.prevVehicle = null;
       player.sync();
     }
+    if (player.cojera) player.cojera.cura(); // detenido a pie: cuando lo sueltan ya no cojea
     this.bustedEl.querySelector('.bz-sub').textContent = 'Te soltaron con una multa y una advertencia. El carro se queda.';
     this.bustedEl.classList.add('show');
     this.busyMsg = 3.5;

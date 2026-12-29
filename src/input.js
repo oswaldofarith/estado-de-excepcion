@@ -6,6 +6,8 @@ export const input = {
   enterPressed: false, camPressed: false, timePressed: false, horn: false,
   spacePressed: false, // Espacio recién apretado: tecla de acción a pie (y para bajarse con el carro detenido)
   runToggle: false, // Shift (o el botón «Correr») cambia entre caminar y correr
+  cojo: false, // lo pone el jugador: cojeando no puede correr
+  quiereCorrer: false, // …y lo pidió: keyboard.js le dice por qué no
   inVehicle: false, // lo pone el jugador; cambia lo que hace el botón «Correr/Freno» del celular
   nearCar: false, // lo pone el jugador: a pie con un carro al lado, el botón grande es «Subir»; si no, «Saltar»
   soundPressed: false, keysPressed: false,
@@ -133,7 +135,8 @@ export function pollInput() {
   input.throttle = (up ? 1 : 0) - (down ? 1 : 0);
   input.steer = (right ? 1 : 0) - (left ? 1 : 0);
   // a pie: Shift o el botón dejan corriendo; en el celular, llevar el joystick al borde también corre
-  input.run = input.runToggle || (stick.id !== null && Math.hypot(stick.x, stick.y) > 0.92);
+  if (input.cojo && input.runToggle) { input.runToggle = false; input.quiereCorrer = true; }
+  input.run = !input.cojo && (input.runToggle || (stick.id !== null && Math.hypot(stick.x, stick.y) > 0.92));
   input.brake = k('Space') || (bHeld && input.inVehicle);
   input.guard = !input.inVehicle && (k('KeyY') || guardHeld);
 }
