@@ -1,0 +1,126 @@
+{
+ "parte": "poses",
+ "op": [
+  "antes"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "Detenido": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.09,
+   "z": 0.01,
+   "giro": 0.13,
+   "vel": 0
+  },
+  "Acelerando": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.11,
+   "z": 0,
+   "giro": 0,
+   "vel": 6.5
+  },
+  "A fondo": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 22.8
+  },
+  "Curva a la derecha": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.09,
+   "z": 0.05,
+   "giro": 0.53,
+   "vel": 14.4
+  },
+  "Curva a la izquierda": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.09,
+   "z": -0.05,
+   "giro": -0.53,
+   "vel": 14.4
+  },
+  "Frenando": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0.01,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 15.2
+  },
+  "En reversa": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "giro": 0,
+   "vel": -5.2
+  },
+  "choque 0": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.08,
+   "z": 0,
+   "giro": -0.05,
+   "vel": 4.8
+  },
+  "choque 1": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.03,
+   "z": 0,
+   "giro": 0.01,
+   "vel": 4.1
+  },
+  "choque 2": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.08,
+   "z": 0,
+   "giro": 0,
+   "vel": 1.9
+  },
+  "choque 3": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 0
+  }
+ },
+ "fallas": 0
+}
