@@ -316,6 +316,15 @@ export class CityAudio {
     this.burst({ type: 'bandpass', f: 900, q: 1.5, dur: 0.12, vol: vol * 0.8, pan, bus });
   }
 
+  // una llanta que entra a un charco: el golpe del agua y las gotas que caen después (k: 0 a 1,2)
+  charco(k, pan = 0) {
+    if (!this.ctx || this.muted || this.live > 40) return;
+    const out = this.panOut(this.fx, pan);
+    this.burst({ buf: this.brown, type: 'lowpass', f: 420 + k * 160, dur: 0.16 + k * 0.08, vol: 0.16 * k, attack: 0.012, out });
+    this.burst({ type: 'bandpass', f: 1900 + R() * 700, f1: 750, q: 0.5, dur: 0.26 + k * 0.26, vol: 0.075 * k, attack: 0.03, out });
+    if (k > 0.35) this.burst({ type: 'highpass', f: 3600, q: 0.5, dur: 0.3, vol: 0.018 * k, at: 0.16, attack: 0.05, out });
+  }
+
   // un paso: el golpe sordo del zapato, el roce, y el chapoteo si la calle está mojada
   step(run, wet) {
     this.stepSide = -this.stepSide;
