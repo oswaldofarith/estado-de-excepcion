@@ -161,9 +161,9 @@ if (parte === 'poses') {
     // andando: la lleva ella misma
     const anda = async (s, seg) => { H.pon(c, X, Z, h); const f = Object.getPrototypeOf(c).drive.bind(c); c.drive = () => {}; for (let i = 0; i < seg * 60; i++) { window.__tick(); if (i > (seg - 0.9) * 60) f(1 / 60, 0.6, s, false); else f(1 / 60, 1, 0, false); c.sync(); } P.pos.x = c.pos.x - 6; P.pos.z = c.pos.z; g.traffic.timer = 0; await H.corre(1 / 60); delete c.drive; };
     await anda(0, 1.6); o.anda = H.ve(c); F['3-andando'] = H.hoja(c, CAM, 620, 520, 'Andando');
-    await anda(0.8, 2); o.curva = H.ve(c); F['4-curva'] = H.hoja(c, CAM, 620, 520, 'En curva');
+    await anda(0.8, 1.3); o.curva = H.ve(c); F['4-curva'] = H.hoja(c, CAM, 620, 520, 'En curva');
     // la de lejos
-    c.vel.x = c.vel.z = 0; c.lights = false; H.pon(c, X, Z, h); P.pos.x = X - 6; P.pos.z = Z; await H.corre(0.6); F['5-cerca'] = H.hoja(c, [[4.5, 4.5, 2.2, 0.85, 22], [0, 0.4, 14, 0.8, 12]], 620, 520, 'La de cerca');
+    c.lights = false; H.pon(c, X, Z, h); P.pos.x = X - 6; P.pos.z = Z; { const f = Object.getPrototypeOf(c).drive.bind(c); for (let i = 0; i < 60; i++) f(1 / 60, 0, 0, true); H.pon(c, X, Z, h); } await H.corre(0.6); // ya derecha F['5-cerca'] = H.hoja(c, [[4.5, 4.5, 2.2, 0.85, 22], [0, 0.4, 14, 0.8, 12]], 620, 520, 'La de cerca');
     const b = g.traffic.busCerca; g.traffic.busCerca = -20; await H.corre(0.6); o.lejos = H.ve(c); F['5-lejos'] = H.hoja(c, [[4.5, 4.5, 2.2, 0.85, 22], [0, 0.4, 14, 0.8, 12]], 620, 520, 'La de lejos'); g.traffic.busCerca = b; await H.corre(0.6);
     // abollada y quemada
     g.damage.off = false; for (let i = 0; i < 3; i++) g.damage.dent(c, { x: c.pos.x + Math.cos(h), z: c.pos.z + Math.sin(h), nx: -Math.cos(h), nz: -Math.sin(h) }, 1, true); await H.corre(0.4); F['6-abollada'] = H.hoja(c, CAM, 620, 520, 'Abollada');
@@ -199,11 +199,11 @@ if (parte === 'poses') {
       if (m !== c) { c = m; if (c) { S.nac++; x = c.pos.x; z = c.pos.z; } } if (!c) continue;
       S.seg += 1 / 6; S.dist += Math.hypot(c.pos.x - x, c.pos.z - z); x = c.pos.x; z = c.pos.z; S.max = Math.max(S.max, c.absSpeed); S.trabada = Math.max(S.trabada, c.nav.stucks || 0); if (S.seg > 45) break;
     }
-    window.__c = c; return S;
+    window.__c = c; if (par && c) window.__aqui = [c.pos.x, c.pos.z]; return S; // en la calle por donde iba
   }, par);
   check('da vueltas por la ciudad sin trabarse', ronda.nac > 0 && ronda.dist > 120 && ronda.trabada < 4, ronda);
   const caza = await E(async () => {
-    const g = window.__gye, H = window.__H, P = g.player, Q = g.police; const [x, z] = window.__aqui || [53, -565]; H.pon(g.ownCar, x, z, 1.8); H.sube(g.ownCar); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(true); await H.corre(1);
+    const g = window.__gye, H = window.__H, P = g.player, Q = g.police; const [x, z] = window.__aqui || [53, -565]; H.pon(g.ownCar, x, z, 1.8); H.sube(g.ownCar); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(true); for (const c of [...Q.cars]) Q.dropCar(c); await H.listo(); await H.corre(1);
     // tres veces 40 s: de cada patrulla que persigue, lo más cerca que llegó (las motos contra los carros, que siguen el mismo camino)
     const S = { cerca: 1e9, max: 0, motos: 0, t: 0, luces: false, todas: [] }; Q.level = 3; Q.seen = true;
     for (let vez = 0; vez < 3; vez++) {

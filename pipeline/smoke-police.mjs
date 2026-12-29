@@ -23,7 +23,7 @@ const { Police } = await import('../src/police.js');
 
 let bad = 0;
 const scene = new THREE.Scene();
-const world = { blocked: () => false, collide: () => false, waterSegs: [], elev: null };
+const world = { blocked: () => false, collide: () => false, waterSegs: [], elev: null, sectors: null };
 // el mundo de verdad tiene más métodos: los que use Vehicle.drive se piden aquí sin fallar
 const worldProxy = new Proxy(world, { get: (t, k) => (k in t ? t[k] : () => false) });
 const traffic = {
