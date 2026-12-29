@@ -1,0 +1,10 @@
+ok   pc: San Francisco: circulan {"mototaxi":6,"otros":527,"yaHabia":6,"max":6,"barrio":"Mi casa","calle":"","suya":true}
+ok   pc: San Francisco: sin errores en la consola 
+ok   pc: Juan Montalvo: circulan {"mototaxi":6,"otros":538,"yaHabia":6,"max":6,"barrio":"6 de Marzo","calle":"","suya":true}
+ok   pc: Juan Montalvo: sin errores en la consola 
+ok   pc: Mucho Lote: circulan {"mototaxi":6,"otros":548,"yaHabia":6,"max":6,"barrio":"Mucho Lote 1, 4ta etapa","calle":"12° Peatonal 33 NO","suya":true}
+ok   pc: Mucho Lote: sin errores en la consola 
+ok   pc: Los Ranchos: circulan {"mototaxi":6,"otros":490,"yaHabia":6,"max":6,"barrio":"Cooperativa 22 de Septiembre","calle":"10° Pasaje 38E NO","suya":true}
+ok   pc: Los Ranchos: sin errores en la consola 
+ok   pc: Paraíso de la Flor: circulan {"mototaxi":6,"otros":524,"yaHabia":6,"max":6,"barrio":"Paraíso de la Flor","calle":"Calle 11","suya":true}
+ok   pc: Paraíso de la Flor: sin errores en la consola 
