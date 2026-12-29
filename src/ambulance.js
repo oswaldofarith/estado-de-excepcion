@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { Vehicle, CAR_TYPES, matActor } from './actors.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 import { edgesNear, distToEdge } from './graph.js';
 
 // ---------- puestos de ambulancias (los registran hospitals.js, kennedy.js, sur.js, ceibos.js…) ----------
@@ -61,7 +62,7 @@ function wordMats() {
 
 // ---------- la furgoneta (modelo propio: cabina adelante, caja alta atrás) ----------
 const AL = 5.7, AW = 2.1;
-let vanGeo = null, vanLights = null, vanShadow = null, vanBeam = null, wordGeo = null;
+let vanGeo = null, vanLights = null, vanShadow = null, wordGeo = null;
 function buildVan() {
   const b = new Builder();
   const white = '#f4f5f2', orange = '#ef7d1a', red = '#c8161d', glass = '#1f2c38', black = '#161616', grey = '#9aa0a5', blue = '#2f5fb4';
@@ -105,15 +106,6 @@ function buildVan() {
   }
   return b.build();
 }
-function beamGeo(L) {
-  const x0 = L / 2 + 0.2, x1 = x0 + 22, hw = 6.5, y = 0.22;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3]);
-  g.computeVertexNormals();
-  return g;
-}
 function makeVanMesh() {
   if (!vanGeo) {
     vanGeo = buildVan();
@@ -124,7 +116,6 @@ function makeVanMesh() {
     }
     vanLights = { f: fb.build(), b: tb.build() };
     vanShadow = new THREE.PlaneGeometry(AL * 1.04, AW * 1.12);
-    vanBeam = beamGeo(AL);
     wordGeo = new THREE.PlaneGeometry(2.4, 0.45);
   }
   const g = new THREE.Group();
@@ -145,10 +136,7 @@ function makeVanMesh() {
   const hood = new THREE.Mesh(wordGeo, wr);
   hood.scale.set(0.62, 0.7, 1); hood.position.set(AL / 2 - 0.55, 1.44, 0); hood.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
   body.add(hood);
-  const beam = new THREE.Mesh(vanBeam, beamMat);
-  beam.visible = false; beam.renderOrder = 2;
-  body.add(beam);
-  g.userData.body = body; g.userData.beam = beam;
+  g.userData.body = body; ponHaz(g, AL, { largo: 22, hw: 6.5 });
   return g;
 }
 CAR_TYPES.ambulancia = {
