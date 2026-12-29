@@ -54,26 +54,6 @@ jobs:
           FIN
           xargs -P4 -I{} bash /tmp/compara.sh {} < /tmp/mal
           [ ! -e /tmp/rota ]
-  repetidas: # estas dos salen distinto de una vez a otra: cuántas de ocho fallan aquí y cuántas en main
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        prueba: [smoke-life, smoke-atraque]
-        donde: [rama, main]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.donde == 'main' && 'main' || github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: |
-          seq 1 8 | xargs -P4 -I{} sh -c 'timeout 300 node pipeline/${{ matrix.prueba }}.mjs > /tmp/r{}.txt 2>&1 && echo "PASA {}" || echo "NO PASA {}"'
-          grep -ahE "^(FALLA|MAL)" /tmp/r*.txt | cut -c1-220 | sort | uniq -c | sort -rn | head -20
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 50

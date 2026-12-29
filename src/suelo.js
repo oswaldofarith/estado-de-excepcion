@@ -36,7 +36,7 @@ function indexFor(ch, work, budget = BUDGET) {
     const meshes = [];
     ch.group.traverse((o) => { if (o.isMesh && o.userData.walk && o.geometry) meshes.push(o); });
     const n = Math.ceil(world.C / CS);
-    e = { group: ch.group, ready: false, n, x0: ch.i * world.C, z0: ch.j * world.C, cells: new Array(n * n), big: [], tri: [], job: { meshes, m: 0, t: 0 } };
+    e = { group: ch.group, ready: false, n, x0: ch.i * world.C, z0: ch.j * world.C, cells: new Array(n * n), big: [], tri: [], agua: [], job: { meshes, m: 0, t: 0 } };
     idx.set(ch.key, e);
   }
   if (e.ready) return e;
@@ -50,6 +50,7 @@ function build(e, budget) {
   while (budget > 0 && j.m < j.meshes.length) {
     const mesh = j.meshes[j.m], geo = mesh.geometry, pos = geo.attributes.position.array, index = geo.index ? geo.index.array : null;
     const count = index ? index.length / 3 : pos.length / 9;
+    const agua = !!(mesh.material && mesh.material.__gyeCharcos); // calles, veredas y adoquín: ahí se dibujan los charcos
     const me = mesh.matrixWorld.elements, moved = me[12] !== 0 || me[13] !== 0 || me[14] !== 0;
     for (; j.t < count && budget > 0; j.t++, budget--) {
       const ia = index ? index[j.t * 3] : j.t * 3, ib = index ? index[j.t * 3 + 1] : j.t * 3 + 1, ic = index ? index[j.t * 3 + 2] : j.t * 3 + 2;
@@ -64,6 +65,7 @@ function build(e, budget) {
       if (nl < 1e-9 || Math.abs(ny) / nl < 0.6) continue;
       const k = tri.length / 9;
       tri.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+      e.agua.push(agua ? Math.abs(ny) / nl : 0);
       const i0 = Math.max(0, Math.floor((Math.min(ax, bx, cx) - e.x0) / CS)), i1 = Math.min(n - 1, Math.floor((Math.max(ax, bx, cx) - e.x0) / CS));
       const j0 = Math.max(0, Math.floor((Math.min(az, bz, cz) - e.z0) / CS)), j1 = Math.min(n - 1, Math.floor((Math.max(az, bz, cz) - e.z0) / CS));
       if (i1 < i0 || j1 < j0) continue;
@@ -110,16 +112,29 @@ export function pisoPie(x, z, ref, cuerpo = false) {
   const g = groundY(x, z, ref), a = pisoAnden(x, z);
   return a > g && (cuerpo || ref === undefined || a <= ref + MAX_UP) ? a : g;
 }
+// Para el agua que salpica (salpica.js): qué tan plano es lo que se pisa en (x, z), si es un piso donde se dibujan
+// charcos (0 si es otra cosa: gradas, el tablero de un puente, o una cuadra que todavía no está lista). Deja la altura en pisoAgua.y
+export const pisoAgua = { y: 0 };
+export function planoConCharcos(x, z, ref) {
+  const ch = chunkOf(x, z), e = ch && indexFor(ch, false);
+  if (!e) return 0;
+  const g = pisoDe(e, x, z, (ref ?? heightAt(x, z)) + MAX_UP);
+  if (g === -Infinity) return 0;
+  pisoAgua.y = g;
+  return e.agua[cual];
+}
 // ¿ya se sabe qué hay dibujado en esa cuadra? (mientras no, groundY da el terreno)
 export function pisoListo(x, z) { const ch = chunkOf(x, z); return !!(ch && indexFor(ch, false)); }
 // lo más alto dibujado en (x, z) que no pase de top; −Infinity si ahí no hay nada
+let cual = -1; // el triángulo que ganó en la última pregunta
 function pisoDe(e, x, z, top) {
   let best = -Infinity;
+  cual = -1;
   const t = e.tri;
   const ii = Math.floor((x - e.x0) / CS), jj = Math.floor((z - e.z0) / CS);
   const cell = ii >= 0 && jj >= 0 && ii < e.n && jj < e.n ? e.cells[jj * e.n + ii] : null;
-  if (cell) for (const k of cell) { const y = triY(t, k, x, z); if (y <= top && y > best) best = y; }
-  for (const k of e.big) { const y = triY(t, k, x, z); if (y <= top && y > best) best = y; }
+  if (cell) for (const k of cell) { const y = triY(t, k, x, z); if (y <= top && y > best) { best = y; cual = k; } }
+  for (const k of e.big) { const y = triY(t, k, x, z); if (y <= top && y > best) { best = y; cual = k; } }
   return best;
 }
 

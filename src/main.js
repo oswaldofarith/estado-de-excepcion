@@ -3,6 +3,7 @@ import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
 import { bajoTecho, pisoAnden } from './anden.js';
 import { Traffic } from './traffic.js';
+import { setTrailerRoads } from './traileres.js';
 import { randomLook } from './crowd.js';
 import { cuerpos } from './peatonropa.js';
 import { vendedora } from './ropa.js';
@@ -47,6 +48,7 @@ import { Look, patchTree, patchMaterial } from './look.js';
 import { LUZ_MANOS } from './gestos3d.js';
 import { Barrio } from './barrio.js';
 import { Lluvia } from './lluvia.js';
+import { Salpica } from './salpica.js';
 import { Noche, patchHeroNight } from './noche.js';
 import { Cangrejales } from './cangrejales.js';
 import { Parked } from './parked.js';
@@ -64,6 +66,7 @@ import { MISSIONS as MISSION_LIST, ENCARGOS } from './story.js';
 import { Options, prefs as optPrefs } from './options.js';
 import { setDetailedCars, carCredits, swingDoor, setDetailTex } from './car3d.js';
 import { setBusLejos } from './bus3d.js';
+import { setTrailerLejos } from './trailer3d.js';
 import { Phone } from './phone.js';
 import { setOverlayHooks, overlayOpen } from './controls.js';
 import { Historial } from './historial.js';
@@ -71,7 +74,7 @@ import { setCerradas } from './cerradas.js';
 
 const lowSpec = isTouch || navigator.hardwareConcurrency <= 4;
 setDetailBudget(lowSpec ? 6 : 12); // carros detallados de cerca a la vez (car3d.js)
-if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
+if (lowSpec) { setDetailTex(1024); setBusLejos(45, 2); setTrailerLejos(38, 1); } // y sus texturas, a menos tamaño; el articulado de la Metrovía, entero solo más cerca
 if (isTouch) document.body.classList.add('touch');
 
 // ---------- render ----------
@@ -122,6 +125,7 @@ const streetLevel = new StreetLevel(scene, world, { lowSpec }); // plantas bajas
 look.initBloom();
 // aguaceros de invierno con calles mojadas (lluvia.js) y la noche con vida: neones, ventanas, puentes (noche.js)
 const lluvia = new Lluvia({ scene, camera, world, sound, tier: look.tier });
+const salpica = new Salpica(scene, { tier: look.tier, lowSpec, sound }); // el agua que tiran las llantas al pisar un charco (salpica.js)
 const noche = new Noche(scene, world, { tier: look.tier, camera });
 const elevated = new Elevated(scene, world);
 let traffic, player, landmarks, hud, cityMap, police, carjack, fight, fire, ambulances, barrio, cangrejales, parkedCars, fuelSt, jobs, missions, metroRide, aeroRide, ownCar = null, startHome = false, manejo, militares, umos;
@@ -139,7 +143,7 @@ initStartSave(saveGame, playBtn);
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase] = await Promise.all([
+  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase, trailerRoads] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
@@ -148,8 +152,11 @@ async function boot() {
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     // los ajustes del panel de administración que valen para todos los jugadores (adminprefs.js)
     fetch('./admin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    // las vías por donde pasan los tráileres (traileres.js); sin este archivo no sale ninguno
+    fetch('./data/trailers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   adminPrefs.setBase(adminBase);
+  setTrailerRoads(trailerRoads);
   // y lo que la radio trae para todos: frases, diálogos y canciones de Admin → Radio (radioprefs.js)
   fetch('./radio/radio.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { if (d) radioPrefs.setBase(d); });
   // troncales de la Metrovía: recorridos, orden de las paradas y las estaciones (las de OSM y las paradas
@@ -1255,6 +1262,7 @@ function frame(now) {
   // desde arriba, el techo de la estación donde está el personaje se quita para que se lo vea subir y andar por el andén
   const est = !player.vehicle && lowT < 0.5 && pisoAnden(player.pos.x, player.pos.z) > -Infinity ? bajoTecho(player.pos.x, player.pos.z) : null;
   if (landmarks.north && landmarks.north.metrovia) landmarks.north.metrovia.destapa(est && est.clave);
+  salpica.update(dt, { vehicles: traffic.vehicles, wet: lluvia.wet, px: player.pos.x, pz: player.pos.z, player, env: sndEnv, cam: camera, alto: renderer.domElement.height, cielo: daynight.sky }); // el agua de los charcos, a los lados
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
   look.render(elevated.xray);
@@ -1406,4 +1414,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
