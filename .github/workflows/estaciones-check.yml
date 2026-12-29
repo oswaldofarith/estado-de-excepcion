@@ -36,10 +36,10 @@ jobs:
       - if: always()
         run: |
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules && cp pipeline/smoke-atraque.mjs /tmp/main/pipeline/
-          C=$(grep -ah "^MAL" /tmp/a?.txt | awk '{print $2}' | paste -sd,)
-          [ -z "$C" ] || CUALES=$C timeout 900 node pipeline/smoke-atraque.mjs || true
-          echo "===== el juego de main"
-          cd /tmp/main && seq 0 3 | xargs -P4 -I{} sh -c 'timeout 1500 node pipeline/smoke-atraque.mjs {} 4 > /tmp/m{}.txt 2>&1' ; cat /tmp/m?.txt
+          # las tres en que un bus rozó el andén, varias veces en la rama y en main
+          for d in . /tmp/main; do echo "===== $d"; (cd $d; seq 4 | xargs -P4 -I{} sh -c 'CUALES=34,38,51,34,38,51 timeout 900 node pipeline/smoke-atraque.mjs > /tmp/r{}.txt 2>&1 || true'; cat /tmp/r?.txt); done
+          echo "===== el juego de main, todas"
+          cd /tmp/main && seq 0 3 | xargs -P4 -I{} sh -c 'timeout 1500 node pipeline/smoke-atraque.mjs {} 4 > /tmp/m{}.txt 2>&1 || true' ; cat /tmp/m?.txt
   node:
     runs-on: ubuntu-latest
     timeout-minutes: 40

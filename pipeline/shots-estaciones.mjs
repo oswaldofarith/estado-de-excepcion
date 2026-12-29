@@ -17,7 +17,7 @@ const waitFor = async (page, fn, arg = null, ms = 20000) => { try { await page.w
 const settle = async (page, ms = 2500) => { await waitFor(page, () => window.__gye.world.pending === 0, null, 90000); await page.waitForTimeout(ms); };
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const POCAS = [57, 25, 80];
-const LISTA = (process.env.CUALES || '57,56,64,25,21,24,13,32,34,38,41,48,49,53,58,77,80,81,82,83,90,94,98,100,103,104,114').split(',').map(Number)
+const LISTA = (process.env.CUALES || '57,56,64,25,21,24,13,32,33,34,38,41,48,49,53,58,77,80,81,82,83,90,94,98,100,103,104,114').split(',').map(Number)
   .filter((i, k) => !process.env.TANDA || k % 3 === +process.env.TANDA - 1); // TANDA=1…3: un tercio de la lista
 const VIAJE = !process.env.TANDA || process.env.TANDA === '1';
 
@@ -65,6 +65,7 @@ for (const size of sizes) {
     fs.writeFileSync(`${out}/${size}-${k}-lado-${cual}.jpg`, await vista(page, s, [-L - 16 * D, 15 * D, 13 * D], [0, 0, 1]));
     fs.writeFileSync(`${out}/${size}-${k}-calle-${cual}.jpg`, await vista(page, s, [-L - 24, s.d & 1 ? 3.2 : -3.2, 2.1], [0, 0, 1.6]));
     if (ahora) {
+      await waitFor(page, (i) => window.__gye.metroRide.at === i, i, 15000);
       const q = await page.evaluate((i) => { const g = window.__gye; return { at: g.metroRide.at, n: g.metroRide.stations[i].n }; }, i);
       check(size, `en ${q.n} se puede viajar`, q.at === i || i === 98, `estación ${q.at}`);
       check(size, `${q.n} está armada`, await page.evaluate((i) => { const s = window.__gye.landmarks.north.sites.find((q) => q.key === 'metro' + i); return !!(s && s.obj); }, i));
@@ -77,6 +78,8 @@ for (const size of sizes) {
     await page.evaluate(([x, z]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; }, [c57.x - Math.cos(c57.a) * 40, c57.z - Math.sin(c57.a) * 40]);
     await settle(page, 2000);
     await page.evaluate(([x, z]) => window.__gye.landmarks.prepare(x, z, 60), [c57.x, c57.z]);
+    // (el carro propio del jugador aparece estacionado en uno de los dos carriles y no deja pasar a los buses: se quita)
+    await page.evaluate(([x, z]) => { const T = window.__gye.traffic; for (const v of T.vehicles.slice()) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 60) T.removeVehicle(v); }, [c57.x, c57.z]);
     const lados = new Set();
     let suben = 0;
     for (let k = 0; k < 110 && lados.size < 2; k++) {

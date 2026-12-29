@@ -746,17 +746,19 @@ export class World {
   }
 
   // ¿el polígono pisa el andén de alguna estación de la Metrovía? (puntos repartidos sobre el andén y la rampa)
-  onMetro(p, x0, z0, x1, z1) {
+  // techo: solo cuenta si es el techo de la propia estación (OSM dibuja el de algunas); el de las terminales se queda
+  onMetro(p, x0, z0, x1, z1, techo = false) {
     if (!this.metroStops) return false;
     if (!this._metroPts) {
       this._metroPts = [];
       for (const s of this.metroStops) {
         if (s.nm) continue;
-        this._metroPts.push({ x: s.x, z: s.z, r: s.l / 2 + 8, pts: huella(s).flat() });
+        this._metroPts.push({ x: s.x, z: s.z, r: s.l / 2 + 8, pts: huella(s).flat(), term: /^Terminal /.test(s.n || '') });
       }
     }
     for (const m of this._metroPts) {
       if (m.x < x0 - m.r || m.x > x1 + m.r || m.z < z0 - m.r || m.z > z1 + m.r) continue;
+      if (techo) { if (!m.term && pointInFlat(m.x, m.z, p)) return true; continue; }
       for (let i = 0; i < m.pts.length; i += 2) if (pointInFlat(m.pts[i], m.pts[i + 1], p)) return true;
     }
     return false;
@@ -875,9 +877,10 @@ export class World {
       }
       cx /= n; cz /= n;
       if (this.isExcluded(cx, cz) || this.franjas.hides(ch.key, cx, cz)) continue;
-      // las casas que OSM pone donde quedó un andén de la Metrovía (el andén se corrió fuera de la calzada) no se
-      // levantan, para que la estación se vea entera; los techos sueltos y las iglesias se quedan
-      if (!b.r && b.k !== 'ch' && this.onMetro(b.p, bx0, bz0, bx1, bz1)) continue;
+      // lo que OSM pone donde va una estación de la Metrovía no se levanta: algunas estaciones están dibujadas ahí como un
+      // edificio (el de la Plaza del Centenario salía de 26 m entre los dos carriles) o como un techo, y hay casas que
+      // le pisan el filo; los demás techos sueltos y las iglesias se quedan
+      if (b.k !== 'ch' && this.onMetro(b.p, bx0, bz0, bx1, bz1, !!b.r)) continue;
       let hooked = false, noSolid = false;
       if (b.n) for (const h of this.nameHooks) if (h.re.test(b.n)) {
         const r = h.fn(b, group, { cx, cz }) || {};
@@ -944,7 +947,7 @@ export class World {
     const metroAqui = (this.metroStops || []).filter((s) => !s.nm && s.x > x0 - 45 && s.x < x1 + 45 && s.z > z0 - 45 && s.z < z1 + 45);
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
-    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 0.4) });
+    for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
     addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4));
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
