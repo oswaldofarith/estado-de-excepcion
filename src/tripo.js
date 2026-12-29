@@ -14,4 +14,6 @@ export const TRIPO = {
   recolector: ['veh:basura'],
   mototaxi: ['veh:mototaxi'],
   cnel_poer: ['veh:cnel_poer'],
+  trailer_cabezal: ['veh:rig_p0', 'veh:rig_p10'], // el mismo cabezal con y sin contenedor
+  trailer_remolque: ['veh:rig_p0', 'veh:rig_p10'],
 };
