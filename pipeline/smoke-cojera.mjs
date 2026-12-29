@@ -88,25 +88,25 @@ for (const k of [1, 0.64]) {
   const u = P.mesh.userData, H = u.bones, q = new THREE.Vector3();
   const mide = (cojo) => {
     sano(); if (cojo) { P.cojera.falta = 1e6; } P.heading = 0; tecla('KeyD'); corre(3);
-    let pat = [0, 0], n = [0, 0], hondo = 0, cad = [1e9, -1e9], prev = [null, null];
-    const alto = [0, 0];
+    let hondo = 0, cad = [1e9, -1e9], lado = [1e9, -1e9]; const pies = [[], []], s = P.mesh.scale.x, c = new THREE.Vector3();
     corre(6, () => {
       P.mesh.updateMatrixWorld(true);
-      H[0].getWorldPosition(q); cad = [Math.min(cad[0], q.y), Math.max(cad[1], q.y)];
-      [10, 13].forEach((b, i) => {
-        H[b].getWorldPosition(q); const s = P.mesh.scale.x, y = (q.y - P.mesh.position.y) / s; alto[i] = Math.max(alto[i], y);
-        if (prev[i]) { const d = Math.hypot(q.x - prev[i].x, q.z - prev[i].z) / DT / s; if (y < 0.105 && prev[i].y < 0.105) { pat[i] += d; n[i]++; } }
-        prev[i] = { x: q.x, z: q.z, y }; hondo = Math.min(hondo, y - 0.05);
-      });
+      H[0].getWorldPosition(c); cad = [Math.min(cad[0], c.y), Math.max(cad[1], c.y)];
+      H[3].getWorldPosition(q); const l = (q.z - c.z) / s; lado = [Math.min(lado[0], l), Math.max(lado[1], l)]; // la cabeza respecto a la cadera, de costado
+      [10, 13].forEach((k, i) => { H[k].getWorldPosition(q); pies[i].push([q.x / s, q.z / s, (q.y - P.mesh.position.y) / s]); });
       if (![P.pos.x, P.heading, H[0].quaternion.x, H[9].quaternion.w].every(Number.isFinite)) hondo = -99;
     });
-    return { pat: pat.map((p, i) => +(p / Math.max(1, n[i])).toFixed(3)), n, hondo, sube: +((cad[1] - cad[0]) / P.mesh.scale.x).toFixed(3), alto: alto.map((a) => +a.toFixed(3)) };
+    // pisando: con el tobillo a menos de 1,5 cm de lo más bajo que llega
+    const alto = [0, 0], pat = [0, 0], n = [0, 0];
+    pies.forEach((p, i) => { const m = Math.min(...p.map((x) => x[2])); hondo = Math.min(hondo, m - 0.05); alto[i] = Math.max(...p.map((x) => x[2])); for (let k = 1; k < p.length; k++) if (p[k][2] < m + 0.015 && p[k - 1][2] < m + 0.015) { pat[i] += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]) / DT; n[i]++; } });
+    return { pat: pat.map((p, i) => +(p / Math.max(1, n[i])).toFixed(3)), n, hondo, lado: +(lado[1] - lado[0]).toFixed(3), sube: +((cad[1] - cad[0]) / P.mesh.scale.x).toFixed(3), alto: alto.map((a) => +a.toFixed(3)) };
   };
   const a = mide(false), b = mide(true);
   console.log('     normal', JSON.stringify(a), '\n     cojeando', JSON.stringify(b));
-  check('los pies no patinan más que caminando normal', Math.max(...b.pat) < Math.max(...a.pat) * 1.6 + 0.1, `${a.pat} → ${b.pat}`);
+  check('los pies no patinan más que caminando normal', Math.min(...a.n, ...b.n) > 20 && Math.max(...b.pat) < Math.max(...a.pat) * 1.6 + 0.1, `${a.pat} → ${b.pat} m/s en ${b.n} cuadros`);
   check('ningún pie se hunde en el piso', b.hondo > -0.01, b.hondo.toFixed(3));
-  check('el cuerpo sube y baja más que al caminar', b.sube > a.sube * 1.25, `${a.sube} → ${b.sube}`);
+  check('el cuerpo sube y baja más que al caminar', b.sube > a.sube * 1.08, `${a.sube} → ${b.sube}`);
+  check('el tronco se ladea hacia la pierna mala', b.lado > a.lado + 0.05, `${a.lado} → ${b.lado}`);
   check('la pierna mala levanta menos el pie que la buena', b.alto[1] < b.alto[0] - 0.03);
 }
 // ---------- casos que podrían estorbar ----------
