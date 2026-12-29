@@ -316,6 +316,8 @@ details.adm-rules summary:focus-visible { outline: 2px solid #ffd166; outline-of
   #admin.en-autos .adm-msg { grid-area: 2 / 1 / 3 / 3; }
   #admin.en-autos .adm-list { grid-area: 3 / 1 / 4 / 3; min-height: 0; }
   #admin.en-autos .adm-foot { grid-area: 4 / 1 / 5 / 3; }
+  #admin.en-autos .adm-btns { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #admin.en-autos .adm-btns button { flex: none; }
   /* el que no se ve sigue en su sitio, para que la lista no pierda por dónde iba */
   #admin.en-autos:not(.ver-opts) .adm-opts, #admin.en-autos.ver-opts .adm-side { visibility: hidden; pointer-events: none; }
   #admin.en-autos.msg-opts .adm-msg:not(:empty) { display: block; }
