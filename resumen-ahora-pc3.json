@@ -1,0 +1,116 @@
+[
+ {
+  "size": "pc",
+  "name": "en Maternidad Enrique Sotomayor se puede viajar",
+  "ok": true,
+  "extra": "estación 64"
+ },
+ {
+  "size": "pc",
+  "name": "Maternidad Enrique Sotomayor está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Plaza La Victoria se puede viajar",
+  "ok": true,
+  "extra": "estación 24"
+ },
+ {
+  "size": "pc",
+  "name": "Plaza La Victoria está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Guasmo Norte se puede viajar",
+  "ok": true,
+  "extra": "estación 33"
+ },
+ {
+  "size": "pc",
+  "name": "Guasmo Norte está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Barrio Cuba se puede viajar",
+  "ok": true,
+  "extra": "estación 41"
+ },
+ {
+  "size": "pc",
+  "name": "Barrio Cuba está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Cdla. Simón Bolívar se puede viajar",
+  "ok": true,
+  "extra": "estación 53"
+ },
+ {
+  "size": "pc",
+  "name": "Cdla. Simón Bolívar está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Catedral se puede viajar",
+  "ok": true,
+  "extra": "estación 80"
+ },
+ {
+  "size": "pc",
+  "name": "Catedral está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Barrio Del IESS se puede viajar",
+  "ok": true,
+  "extra": "estación 83"
+ },
+ {
+  "size": "pc",
+  "name": "Barrio Del IESS está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Terminal Río Daule se puede viajar",
+  "ok": true,
+  "extra": "estación 98"
+ },
+ {
+  "size": "pc",
+  "name": "Terminal Río Daule está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Hospital Guayaquil se puede viajar",
+  "ok": true,
+  "extra": "estación 104"
+ },
+ {
+  "size": "pc",
+  "name": "Hospital Guayaquil está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
