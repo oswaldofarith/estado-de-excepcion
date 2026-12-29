@@ -30,6 +30,26 @@ jobs:
       - run: node pipeline/smoke-life.mjs
       - run: node pipeline/smoke-barrio.mjs
       - run: node pipeline/smoke-estaciones.mjs
+  armado:
+    # lo mismo que corre build-dist.yml antes de publicar, para enterarse aquí si algo falla
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node pipeline/build-routes.mjs
+      - name: Pruebas de build-dist
+        run: |
+          mal=0
+          for f in $(grep -o 'node pipeline/smoke[a-z0-9-]*\.mjs' .github/workflows/build-dist.yml | sort -u | sed 's/node //'); do
+            if [ -f "$f" ]; then node "$f" > /tmp/s.txt 2>&1 && echo "bien $f" || { echo "MAL $f"; tail -20 /tmp/s.txt; mal=1; }; fi
+          done
+          exit $mal
+      - run: npm run build
   capturas:
     runs-on: ubuntu-latest
     timeout-minutes: 60
