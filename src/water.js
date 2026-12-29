@@ -536,7 +536,7 @@ export class Drift {
           if (!far && !this.inside(it.poly, it.x, it.z)) it.poly = this.polyAt(it.x, it.z); // del Daule pasa al Guayas
           if (far || !it.poly || this.flow(it) < 2) it.on = false;
           // el tablero de los puentes va a ras del agua: el lechuguín se hunde, pasa por debajo y sale del otro lado
-          it.puente = it.on && this.world.bajoPuente(it.x, it.z, 1.5 + it.sc);
+          it.puente = it.on && this.world.bajoPuente?.(it.x, it.z, 1.5 + it.sc);
         }
         it.hunde = Math.max(0, Math.min(1, (it.hunde || 0) + (it.puente ? dt : -dt) * 1.6));
       }
