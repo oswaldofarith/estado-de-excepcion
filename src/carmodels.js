@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { CAR_TYPES } from './actors.js';
 import { matCar } from './carpaint.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
 import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId } from './car3d.js';
 import { adminPrefs } from './adminprefs.js';
@@ -251,7 +252,7 @@ export function randomModelType(taxi = 0.25, rnd = Math.random, x = null, z = nu
 
 // Las geometrías se comparten por modelo y color. Cuando ningún carro usa una y ya hay muchas
 // guardadas, se libera, para que un paseo largo no llene la memoria del celular.
-const bodies = new Map(), lights = new Map(), shadows = new Map(), beams = new Map();
+const bodies = new Map(), lights = new Map(), shadows = new Map();
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 function makeModelMesh(type, rnd = Math.random) {
   const t = CAR_TYPES[type], m = t.model;
@@ -276,24 +277,7 @@ function makeModelMesh(type, rnd = Math.random) {
   if (!lg) lights.set(m.id, (lg = buildCarLights(m)));
   mesh.add(new THREE.Mesh(lg.f, headMat), new THREE.Mesh(lg.b, tailMat));
   mesh.userData.lampGeo = lg; // las luces del carro de siempre (car3d.js las cambia de cerca)
-  let bg = beams.get(m.id);
-  if (!bg) beams.set(m.id, (bg = beamGeo(m.L)));
-  const beam = new THREE.Mesh(bg, beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  mesh.add(beam);
-  g.userData.beam = beam;
-  return g;
-}
-function beamGeo(L) {
-  const x0 = L / 2 + 0.2, x1 = x0 + 22, hw = 6.5, y = 0.22;
-  const g = new THREE.BufferGeometry();
-  // atrás, el reflejo rojo de las luces de freno en la calle mojada (u de 2 a 3; fx.js lo dibuja solo si llovió)
-  const r0 = -L / 2 - 0.15, r1 = r0 - 8, rw = 1.5;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw, r0, y, -rw, r0, y, rw, r1, y, rw, r1, y, -rw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0, 2, 0, 2, 1, 3, 1, 3, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6]);
-  g.computeVertexNormals();
+  ponHaz(g, m.L, { largo: 22, hw: 6.5, frenos: true });
   return g;
 }
 // llamar cuando un carro sale de la escena para siempre
