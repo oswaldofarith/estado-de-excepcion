@@ -1,11 +1,13 @@
-// Por dónde pueden pasar los tráileres del tráfico: solo estas cinco vías (decisión de Oswaldo, 29 dic 2026):
+// Por dónde pueden pasar los tráileres del tráfico: solo estas ocho vías (decisión de Oswaldo, 29 dic 2026):
 //   Vía Perimetral · Av. 25 de Julio, desde la intersección con la Perimetral hasta el Puerto Marítimo ·
-//   Av. León Febres Cordero Ribadeneyra, solo en La Aurora · Vía a Salitre · Vía Samborondón
+//   Av. León Febres Cordero Ribadeneyra, solo en La Aurora · Vía a Salitre · Vía Samborondón ·
+//   Av. Francisco de Orellana, solo del puente Vicente Rocafuerte (incluido) al intercambiador de la Perimetral ·
+//   Vía a la Costa, hasta el intercambiador de la Perimetral · Vía a Daule, del Pantanal (la punta del mapa) al
+//   intercambiador de la Perimetral
 // Lee las calles ya armadas (public/data/regions) y escribe public/data/trailers.json: los tramos de esas vías por donde
 // un tráiler puede circular siempre sin salirse, y los enlaces indispensables entre ellas (rampas de los intercambiadores,
-// retornos y la Pío Jaramillo Alvarado, que en el mapa une la Perimetral con la 25 de Julio).
-// Son dos circuitos separados: el del puerto (Perimetral y 25 de Julio) y el del norte (León Febres, Salitre y
-// Samborondón). No se unen, porque habría que pasar por la Av. Francisco de Orellana, que no está en la lista.
+// retornos y la Pío Jaramillo Alvarado, que en el mapa une la Perimetral con la 25 de Julio). Es una sola red: por la
+// Perimetral se llega al puerto desde La Aurora, desde Daule y desde la vía a la Costa.
 //
 // Formato: { nodes: [x, z, ...], edges: [i, j, vía, ...], goals: [...], f: [[...] por destino] }
 //   edges: el tráiler puede ir del nodo i al j; vía = índice en `vias` (0 es un enlace)
@@ -14,11 +16,12 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const DATA = fileURLToPath(new URL('../public/data/', import.meta.url));
-export const VIAS = ['enlace', 'Vía Perimetral', 'Avenida 25 de Julio', 'Avenida León Febres Cordero Ribadeneyra', 'Vía a Salitre', 'Vía Samborondón'];
+export const VIAS = ['enlace', 'Vía Perimetral', 'Avenida 25 de Julio', 'Avenida León Febres Cordero Ribadeneyra', 'Vía a Salitre', 'Vía Samborondón', 'Avenida Francisco de Orellana', 'Vía a la Costa', 'Vía a Daule'];
 const Z_25 = 5215; // la 25 de Julio, de la intersección con la Perimetral hacia el sur
+const Z_ORE = -12860, X_COSTA = -7750, Z_DAULE = -11850; // hasta los intercambiadores de la Perimetral
 
-// a cuál de las cinco vías pertenece un tramo de calle (0: a ninguna)
-export function viaOf(r, z) {
+// a cuál de las vías permitidas pertenece un tramo de calle (0: a ninguna)
+export function viaOf(r, z, x) {
   const n = r.n || '', t = r.t;
   if (/^(V[ií]a Perimetral|Primer Puente Perimetral)$/i.test(n) && /^(trunk|primary)$/.test(t)) return 1;
   if (/^Avenida 25 de Julio$/.test(n) && t === 'primary' && z > Z_25) return 2;
@@ -26,12 +29,17 @@ export function viaOf(r, z) {
   if (/^Avenida Le[oó]n Febres Cordero Ribadene[iy]ra$/.test(n) && t === 'trunk') return 3; // (en Ciudad Celeste es tertiary)
   if (/^V[ií]a a Salitre$/.test(n)) return 4;
   if (/^(V[ií]a Samborond[oó]n|Redondel Samborondon|V[ií]a Samborondon - Guayaquil)$/.test(n)) return 5;
+  if (/^Puente Vicente Rocafuerte$/.test(n) || (/^Avenida Francisco de Orellana$/.test(n) && /^(trunk|primary)$/.test(t) && z < Z_ORE)) return 6;
+  if (/^V[ií]a a la Costa$/.test(n) && /^(trunk|primary)$/.test(t) && x < X_COSTA) return 7;
+  if (/^V[ií]a a Daule$/.test(n) && t === 'trunk' && z < Z_DAULE) return 8;
   return 0;
 }
-// cuánto cuesta usar un enlace, por metro (0: prohibido). Solo rampas y retornos sin nombre, y la Pío Jaramillo Alvarado
-const linkCost = (r) => {
+// cuánto cuesta usar un enlace, por metro (0: prohibido). Solo rampas y retornos sin nombre, la Pío
+// Jaramillo Alvarado y los metros de la Narcisa de Jesús que cruzan por debajo la Francisco de Orellana hasta la oreja del trébol
+const linkCost = (r, x, z) => {
   const n = r.n || '', t = r.t;
   if (/^P[ií]o Jaramillo Alvarado$/.test(n) && t === 'trunk') return 1;
+  if (/^Autopista Narcisa de Jes[uú]s$/.test(n) && x < -3850 && z > -13125) return 1.5;
   if (n) return 0;
   if (/_link$/.test(t)) return 1.5;
   if (/^(trunk|primary|secondary)$/.test(t)) return 2;
@@ -42,19 +50,22 @@ const linkCost = (r) => {
 // los destinos: el último retorno de cada vía y las puntas del mapa (out: ahí el tráiler se va de la ciudad)
 const GOALS = [
   { n: 'Puerto Marítimo', at: [-2525, 9290] },
-  { n: 'Perimetral norte', at: [-5993.7, -12214.1] },
   { n: 'La Aurora', at: [-3943.9, -15039.7] },
   { n: 'Salitre', at: [1647.8, -17581.7] },
   { n: 'Samborondón', at: [5726.8, -17082.1] },
+  { n: 'Vía a la Costa', at: [-21121.4, 2101.5] },
+  { n: 'Vía a Daule', at: [-9158.1, -20900.1] },
   { n: 'Salitre, al norte', at: [1857.4, -19298.5], out: 1 },
   { n: 'Samborondón, al este', at: [6832.5, -17302.2], out: 1 },
+  { n: 'Vía a la Costa, al oeste', at: [-23689.8, 4059.9], out: 1 },
+  { n: 'Vía a Daule, en el Pantanal', at: [-9336.1, -21219.9], out: 1 },
 ];
 
 export function buildTrailers(roads) {
   const N = new Map(), E = [];
   const node = (x, z) => { const k = x + ',' + z; let n = N.get(k); if (!n) N.set(k, (n = { x, z, out: [], in: [], f: [] })); return n; };
   for (const r of roads) for (let i = 0; i < r.p.length - 2; i += 2) {
-    const via = viaOf(r, (r.p[i + 1] + r.p[i + 3]) / 2), k = via ? 1 : linkCost(r);
+    const x = (r.p[i] + r.p[i + 2]) / 2, z = (r.p[i + 1] + r.p[i + 3]) / 2, via = viaOf(r, z, x), k = via ? 1 : linkCost(r, x, z);
     if (!k) continue;
     const a = node(r.p[i], r.p[i + 1]), b = node(r.p[i + 2], r.p[i + 3]);
     if (a === b) continue;
@@ -78,7 +89,7 @@ export function buildTrailers(roads) {
       for (const e of u.in) if (u.f[k] + e.c < e.a.f[k]) { e.a.f[k] = u.f[k] + e.c; q.add(e.a); }
     }
   });
-  // los tramos que de verdad se usan: los que bajan hacia algún destino desde cualquier punto de las cinco vías. Un
+  // los tramos que de verdad se usan: los que bajan hacia algún destino desde cualquier punto de las vías. Un
   // tramo solo entra si desde ahí se sigue pudiendo llegar a un destino con retorno
   const home = (n) => goals.some((g, k) => !g.out && n.f[k] < Infinity);
   const next = (n, k) => { let b = null; for (const e of n.out) if (e.b.f[k] < n.f[k] && (!b || e.b.f[k] + e.c < b.b.f[k] + b.c)) b = e; return b; };

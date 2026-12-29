@@ -1,5 +1,5 @@
 // La carga pesada (arte original, formas simplificadas, letreros con el nombre y sin logotipos).
-// 1) Por dónde van los camiones con cajón (los tráileres solo pasan por sus cinco vías: traileres.js). Cada uno lleva un
+// 1) Por dónde van los camiones con cajón (los tráileres solo pasan por sus vías: traileres.js). Cada uno lleva un
 //    destino (a: el Puerto Marítimo; b: TPG, Naportec, Fertisa o un patio de la 25 de Julio; d: la salida por la vía a
 //    Daule; l: la salida por La Aurora) y en cada cruce toma la calle que más lo acerca, según los campos de distancia
 //    que calcula pipeline/carga.mjs (los vértices del grafo traen f = [a, b, d, l]). Así entran por el puente Vicente

@@ -148,7 +148,7 @@ async function boot() {
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     // los ajustes del panel de administración que valen para todos los jugadores (adminprefs.js)
     fetch('./admin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    // las cinco vías por donde pasan los tráileres (traileres.js); sin este archivo no sale ninguno
+    // las vías por donde pasan los tráileres (traileres.js); sin este archivo no sale ninguno
     fetch('./data/trailers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   adminPrefs.setBase(adminBase);

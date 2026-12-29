@@ -1,6 +1,7 @@
-// Capturas de los tráileres en cada una de sus cinco vías (src/traileres.js), en un Chromium sin pantalla (WebGL por
+// Capturas de los tráileres en cada una de sus vías (src/traileres.js), en un Chromium sin pantalla (WebGL por
 // software), en computadora y teléfono: espera a que pase uno de verdad, lo sigue desde la vereda y revisa que ninguno
-// ande fuera. También mira la Francisco de Orellana y la vía a Daule, donde no tiene que salir ninguno.
+// ande fuera. También mira la Francisco de Orellana y la vía a Daule pasada la
+// Perimetral, donde no tiene que salir ninguno. SOLO=orellana,daule hace solo las que tengan esas palabras en el nombre.
 // Uso (con el juego servido en BASE): BASE=http://localhost:4173/ PARTE=1/3 node pipeline/shots-traileres.mjs carpeta
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -23,8 +24,10 @@ for (let i = 0; i < T.edges.length; i += 3) { const [a, b, v] = T.edges.slice(i,
 const spots = [
   ['perimetral', -8064, 1389, 1, 10], ['25-de-julio', -1165, 7208, 2, 11], ['la-aurora', -1580, -15459, 3, 15],
   ['via-a-salitre', 1700, -17900, 4, 9], ['via-samborondon', 4075, -16820, 5, 16],
-  ['sin-orellana', -2850, -9400, 0, 11], ['sin-via-a-daule', -7230, -17100, 0, 11],
-];
+  ['francisco-de-orellana', -4496, -13530, 6, 10], ['puente-vicente-rocafuerte', -4680, -14250, 6, 16],
+  ['via-a-la-costa', -14482, -565, 7, 10], ['via-a-daule', -7230, -17100, 8, 9], ['pantanal', -9166, -20895, 8, 15],
+  ['sin-orellana', -2850, -9400, 0, 11], ['sin-via-a-daule', -5572.4, -6543.1, 0, 11],
+].filter(([n]) => !process.env.SOLO || process.env.SOLO.split(',').some((q) => n.includes(q)));
 let k = 0, fails = 0;
 for (const size of ['pc', 'tel']) for (const [name, x, z, via, hora] of spots) {
   if (size === 'tel' && !via) continue;

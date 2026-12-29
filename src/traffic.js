@@ -146,7 +146,7 @@ export class Traffic {
     const forward = e.oneway || Math.random() < 0.5;
     let from = forward ? e.a : e.b, to = forward ? e.b : e.a;
     // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando el bus urbano
-    // los tráileres solo aparecen en las cinco vías por donde pueden pasar (traileres.js); los camiones con cajón van
+    // los tráileres solo aparecen en las vías por donde pueden pasar (traileres.js); los camiones con cajón van
     // por sus rutas, de La Aurora y la vía a Daule a los puertos y de vuelta (carga.js)
     let type = null, plan = null;
     const st = trailerShare(e), sc = graph.cargo ? cargoShare(e) : 0, r = Math.random();
@@ -173,7 +173,7 @@ export class Traffic {
     const v = new Vehicle(this.world, type, x, z, Math.atan2(dz, dx));
     v.driver = 'ai';
     v.ai = { from, to, edge: e, lane, speed: 6, stuck: 0 };
-    if (plan) v.cargo = { g: plan.g, via: plan.type !== 'camion' }; // via: tráiler, solo por sus cinco vías
+    if (plan) v.cargo = { g: plan.g, via: plan.type !== 'camion' }; // via: tráiler, solo por sus vías
     this.pickNext(v);
     this.addVehicle(v);
   }

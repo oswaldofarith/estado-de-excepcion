@@ -1,6 +1,6 @@
-// Prueba en Node de las vías de los tráileres (src/traileres.js y trailers.json): solo las cinco vías y los enlaces
-// indispensables, cada circuito cerrado, y el tráfico de verdad cerca de cada vía y en otras calles grandes: ningún
-// tráiler fuera, en las cinco se ven, ninguno desaparece a la vista, y el camión con cajón sigue saliendo.
+// Prueba en Node de las vías de los tráileres (src/traileres.js y trailers.json): solo las vías permitidas y los
+// enlaces indispensables, una sola red, y el tráfico de verdad cerca de cada vía y en otras calles grandes: ningún
+// tráiler fuera, en todas se ven, ninguno desaparece a la vista, y el camión con cajón sigue saliendo.
 // Uso: node pipeline/smoke-traileres.mjs
 import fs from 'node:fs';
 import { buildTrailers, readRoads, viaOf, VIAS } from './build-trailers.mjs';
@@ -23,11 +23,20 @@ const data = new URL('../public/data/', import.meta.url);
 const roads = readRoads(), built = buildTrailers(roads), d = JSON.parse(fs.readFileSync(new URL('trailers.json', data), 'utf8'));
 check('trailers.json está al día con las calles (si no: node pipeline/build-trailers.mjs)', JSON.stringify(built.data) === JSON.stringify(d));
 const km = VIAS.map(() => 0), otros = new Set();
-for (const e of built.edges) { km[e.via] += Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z) / 1000; if (!e.via && e.r.n && !/Jaramillo/.test(e.r.n)) otros.add(e.r.n); }
-check('están las cinco vías', km.slice(1).every((k) => k > 5), VIAS.map((v, i) => `${v} ${km[i].toFixed(1)} km`).join(', '));
+for (const e of built.edges) { km[e.via] += Math.hypot(e.b.x - e.a.x, e.b.z - e.a.z) / 1000; if (!e.via && e.r.n && !/Jaramillo/.test(e.r.n) && !(/Narcisa/.test(e.r.n) && Math.hypot(e.a.x + 4020, e.a.z + 12970) < 200)) otros.add(e.r.n); }
+check('están todas las vías', km.slice(1).every((k) => k > 4), VIAS.map((v, i) => `${v} ${km[i].toFixed(1)} km`).join(', '));
 check('los enlaces no pasan por otra calle con nombre', otros.size === 0, [...otros].join(', '));
 check('la León Febres Cordero, solo en La Aurora', built.edges.filter((e) => e.via === 3).every((e) => e.a.x < 1300 && e.a.z < -14400));
 check('la 25 de Julio, solo de la Perimetral al puerto', built.edges.filter((e) => e.via === 2).every((e) => (e.a.z + e.b.z) / 2 > 5200));
+check('la Francisco de Orellana, solo del puente al intercambiador de la Perimetral', built.edges.filter((e) => e.via === 6).every((e) => e.a.z < -12780));
+check('la vía a la Costa, solo hasta el intercambiador de la Perimetral', built.edges.filter((e) => e.via === 7).every((e) => e.a.x < -7700));
+check('la vía a Daule, solo hasta el intercambiador de la Perimetral', built.edges.filter((e) => e.via === 8).every((e) => e.a.z < -11780));
+{
+  const g = (n) => d.goals.findIndex((q) => q.n === n), cerca = (x, z) => { let b = 0, bd = Infinity; for (let i = 0; i < d.nodes.length; i += 2) { const q = Math.hypot(d.nodes[i] - x, d.nodes[i + 1] - z); if (q < bd) { bd = q; b = i / 2; } } return b; };
+  const va = (de, a) => d.f[g(a)][typeof de === 'string' ? d.goals[g(de)].i : cerca(...de)] > 0;
+  check('se va y se vuelve de La Aurora, Daule y la Costa al puerto por la Perimetral', ['La Aurora', 'Vía a Daule', 'Vía a la Costa'].every((n) => va(n, 'Puerto Marítimo') && va('Puerto Marítimo', n)));
+  check('los que entran por las puntas del mapa llegan al puerto', va([-9338.3, -21204.3], 'Puerto Marítimo') && va([-23679.7, 4063.7], 'Puerto Marítimo'));
+}
 {
   const n = d.nodes.length / 2, out = Array.from({ length: n }, () => []);
   for (let i = 0; i < d.edges.length; i += 3) out[d.edges[i]].push(d.edges[i + 1]);
@@ -56,14 +65,17 @@ const chunks = new Map();
 for (const f of fs.readdirSync(new URL('regions/', data))) for (const [k, c] of Object.entries(JSON.parse(fs.readFileSync(new URL('regions/' + f, data), 'utf8')))) if (c.roads && c.roads.length) chunks.set(k, c.roads);
 const seen = VIAS.map(() => 0);
 let camiones = 0, vistos = 0;
-// [lugar, x, z, vía donde se tienen que ver (0: no se ve ninguno; -1: desde ahí se alcanza a ver una vía, pero por la calle no pasan)]
+// [lugar, x, z, vía donde se tienen que ver (0: no se ve ninguno)]
 const SPOTS = [
   ['Perimetral, Bastión', -7168, -10093, 1], ['Perimetral, por la vía a la Costa', -8064, 1389, 1], ['Perimetral, sur', -4600, 5198, 1], ['la intersección con la 25 de Julio', -1403, 5506, 2],
   ['25 de Julio', -1165, 7208, 2], ['Puerto Marítimo', -2530, 9242, 2], ['La Aurora', -1580, -15459, 3], ['Vía a Salitre', 1602, -17300, 4], ['Salitre, punta del mapa', 1834, -19100, 4],
   ['Vía Samborondón', 4075, -16820, 5], ['Samborondón, punta del mapa', 6600, -17260, 5],
+  ['el puente Vicente Rocafuerte', -4680, -14250, 6], ['Francisco de Orellana, antes de la Perimetral', -4496, -13530, 6],
+  ['Vía a la Costa, Puerto Azul', -10908, -895, 7], ['Vía a la Costa, camino a Chongón', -14482, -565, 7], ['Vía a la Costa, punta del mapa', -23229, 3579, 7],
+  ['Vía a Daule', -7230, -17100, 8], ['Vía a Daule, El Pantanal', -9166, -20895, 8],
   // por donde antes sí pasaban
-  ['Vía a Daule', -7230, -17100, 0], ['Francisco de Orellana', -2850, -9400, 0], ['Portete', -3500, 1140, 0], ['Túnel San Eduardo', -4850, -2500, 0], ['José de Antepara', -1700, 2600, 0],
-  ['León Febres Cordero en Ciudad Celeste', 6300, -13095, 0], ['Puente Vicente Rocafuerte', -4680, -14250, -1], ['Plaza Dañín', 200, -2328, 0], ['Durán', 5670, -1990, 0],
+  ['Vía a Daule, pasada la Perimetral', -5572.4, -6543.1, 0], ['Autopista Narcisa de Jesús', -2682, -13944, 0], ['Vía a la Costa, pasada la Perimetral', -7000, -560, 0], ['Francisco de Orellana, pasada la Perimetral', -2850, -9400, 0], ['Portete', -3500, 1140, 0], ['Túnel San Eduardo', -4850, -2500, 0], ['José de Antepara', -1700, 2600, 0],
+  ['León Febres Cordero en Ciudad Celeste', 6300, -13095, 0], ['Plaza Dañín', 200, -2328, 0], ['Durán', 5670, -1990, 0],
 ];
 for (const [name, px, pz, via] of SPOTS) {
   graph.nodes.clear(); graph.cells.clear();
@@ -84,13 +96,13 @@ for (const [name, px, pz, via] of SPOTS) {
       if (!v.t.trailer) continue;
       ids.add(v);
       const e = v.ai.edge, q = trailerVia(v.ai.from, v.ai.to);
-      if (q < 0) fuera.add(e.name || e.t); else { if (viaOf({ n: e.name, t: e.t }, (e.a.z + e.b.z) / 2) !== q) fuera.add('vía cambiada: ' + e.name); seen[q]++; if (q === via) enVia++; }
+      if (q < 0) fuera.add(e.name || e.t); else { if (viaOf({ n: e.name, t: e.t }, (e.a.z + e.b.z) / 2, (e.a.x + e.b.x) / 2) !== q) fuera.add('vía cambiada: ' + e.name); seen[q]++; if (q === via) enVia++; }
     }
   }
   camiones += cam.size; vistos += ids.size;
   check(name, !fuera.size && !cerca.length && (via > 0 ? enVia > 0 : via < 0 || ids.size === 0), `${ids.size} tráileres${fuera.size ? ', fuera: ' + [...fuera].join(', ') : ''}${cerca.length ? ', desaparecen a ' + cerca.join(', ') + ' m' : ''}, ${cam.size} camiones`);
 }
-check('hay tráileres en las cinco vías', seen.slice(1).every((n) => n > 100), seen.join(', '));
+check('hay tráileres en todas las vías', seen.slice(1).every((n) => n > 100), seen.join(', '));
 check('el camión con cajón sigue saliendo', camiones > 20, `${camiones}`);
 setTrailerRoads(null);
 check('sin trailers.json no sale ninguno', trailerVia({ x: d.nodes[0], z: d.nodes[1] }, { x: d.nodes[2], z: d.nodes[3] }) === -1);
