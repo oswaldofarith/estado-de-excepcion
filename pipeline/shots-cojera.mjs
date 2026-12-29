@@ -103,7 +103,7 @@ if (parte === 'juego') {
   check('el choque a unos 60 km/h daña el carro y cuenta', d.ahora > d.antes && d.golpe, JSON.stringify(d));
   await E(() => { const v = window.__H.v; v.vel.x = v.vel.z = 0; }); await corre(0.5, { cada: 3 });
   await E(() => window.__H.accion()); await corre(1.6, { cada: 3 });
-  const a = await est(); log('se bajó', a); check('se baja cojeando y se lo dice', a.pie && a.cojo > 0.95 && /cojeas/.test(a.aviso), JSON.stringify(a)); await foto('1-se-baja');
+  const a = await est(); log('se bajó', a); check('se baja cojeando y se lo dice', a.pie && a.cojo > 0.95 && /golpeaste/.test(a.aviso), JSON.stringify(a)); await foto('1-se-baja');
   await E(() => window.__H.mueve(0, -1)); await corre(1.2, { cada: 3 }); // se aleja del bus
   if (!tel) { await E(() => window.__H.mueve(0, 1)); }
   await corre(5, { cada: 3 }); await foto('2-cojea');
