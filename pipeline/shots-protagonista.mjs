@@ -40,7 +40,7 @@ if (que === 'parados') {
     for (const [id, name] of ids) {
       const listo = await p.evaluate(async (id) => {
         const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.view.walk = false; A.show(it); cancelAnimationFrame(A.raf);
-        for (let k = 0; k < 120; k++) { window.__gira(1); let hay = !!it.kind || !!it.hero || ((it.officer || it.hail || it.mil || it.umo) && k > 30); if (A.p3d) hay = A.p3d.gente.length > 0; else A.holder.traverse((o) => { if (o.isSkinnedMesh) hay = true; }); if (hay && k > 2) return true; await new Promise((r) => setTimeout(r, 250)); }
+        for (let k = 0; k < 120; k++) { window.__gira(1); let hay = !!it.kind || !!it.hero || ((it.officer || it.hail) && k > 3); if (it.mil || it.umo) { A.scene.traverse((o) => { if (o.isInstancedMesh && o.visible && o.count > 0 && !/foto/.test(o.name)) hay = true; }); } else if (A.p3d) hay = A.p3d.gente.length > 0; else A.holder.traverse((o) => { if (o.isSkinnedMesh) hay = true; }); if (hay && k > 2) return true; await new Promise((r) => setTimeout(r, 250)); }
         return false;
       }, id);
       if (!check(`${lado}: ${name} llega`, listo)) continue;
