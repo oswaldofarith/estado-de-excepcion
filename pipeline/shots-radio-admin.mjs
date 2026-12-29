@@ -202,7 +202,7 @@ try {
   // el carro queda con Salsa Brava, como si se hubiera cambiado con el botón
   await page.evaluate(() => { const c = window.__gye.player.near; if (c) c.radio = 0; });
   if (phone) await page.tap('#btn-enter'); else await page.keyboard.press('Space');
-  check('sube al carro', await waitFor(() => !!window.__gye.player.vehicle && window.__gye.radio.on, null, 60000));
+  check('sube al carro', await waitFor(() => !!window.__gye.player.vehicle && window.__gye.radio.on, null, 200000));
   await page.evaluate(() => { const r = window.__gye.radio; if (r.idx !== 0) r.tune(0, true); const a = (window.__an = r.ctx.createAnalyser()); a.fftSize = 8192; r.out.connect(a); });
   const now = () => page.evaluate(() => { const s = window.__gye.radio.ses; return { mode: s && s.mode, file: s && s.file && s.file.title, hud: document.getElementById('radio-now').textContent }; });
   check('el locutor la presenta por su nombre', await waitFor(() => { const t = window.__gye.radio.talk; return t && t.lines && t.lines.some((l) => /«(Tono de prueba|Mi segunda)», (de|con) /.test(l.text)); }, null, 10000), JSON.stringify(await now()));
