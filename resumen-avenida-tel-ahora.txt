@@ -1,0 +1,7 @@
+avenida-tel-ahora: {"calle":"Víctor Emilio Estrada S","ancho":10.5,"tramos":9,"largo":540.8874940503515,"obstaculo":"el tuyo","cars":17}
+avenida-tel-ahora: pasaron 7 de 7; tráfico 1.202 ms por cuadro (99%: 5.50), de eso rodear 0.035 (la maniobra más cara 3.4 ms); maniobras {"planes":9,"hechas":8,"canceladas":0}; golpes []; obstáculo movido 0.00 m
+ok   llegaron carros 7
+ok   siguen su camino 7/7
+ok   ninguna patrulla de ronda se queda detrás 0
+ok   sin golpes al rodear []
+ok   sin errores en la página 

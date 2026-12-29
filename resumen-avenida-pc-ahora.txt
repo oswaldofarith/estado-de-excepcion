@@ -1,0 +1,7 @@
+avenida-pc-ahora: {"calle":"Víctor Emilio Estrada S","ancho":10.5,"tramos":9,"largo":540.8874940503515,"obstaculo":"el tuyo","cars":17}
+avenida-pc-ahora: pasaron 7 de 7; tráfico 0.913 ms por cuadro (99%: 4.10), de eso rodear 0.026 (la maniobra más cara 2.2 ms); maniobras {"planes":10,"hechas":9,"canceladas":0}; golpes []; obstáculo movido 0.00 m
+ok   llegaron carros 7
+ok   siguen su camino 7/7
+ok   ninguna patrulla de ronda se queda detrás 0
+ok   sin golpes al rodear []
+ok   sin errores en la página 

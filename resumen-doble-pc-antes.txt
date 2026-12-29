@@ -1,0 +1,3 @@
+doble-pc-antes: {"calle":"Calle 14","ancho":10,"tramos":14,"largo":291.0460127312681,"obstaculo":"de otra persona","cars":17}
+doble-pc-antes: pasaron 0 de 7; tráfico 1.089 ms por cuadro (99%: 4.00), de eso rodear 0.011 (la maniobra más cara 0.0 ms); maniobras {"planes":0,"hechas":0,"canceladas":0}; golpes []; obstáculo movido 0.00 m
+ok   sin errores en la página 

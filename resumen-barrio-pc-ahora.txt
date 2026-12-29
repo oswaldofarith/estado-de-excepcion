@@ -1,0 +1,7 @@
+barrio-pc-ahora: {"calle":"Calle 18","ancho":8,"tramos":13,"largo":358.4488227981361,"obstaculo":"accidentado","cars":17}
+barrio-pc-ahora: pasaron 7 de 7; tráfico 1.055 ms por cuadro (99%: 4.00), de eso rodear 0.057 (la maniobra más cara 3.5 ms); maniobras {"planes":27,"hechas":13,"canceladas":0}; golpes []; obstáculo movido 1.11 m
+ok   llegaron carros 7
+ok   siguen su camino 7/7
+ok   ninguna patrulla de ronda se queda detrás 0
+ok   sin golpes al rodear []
+ok   sin errores en la página 

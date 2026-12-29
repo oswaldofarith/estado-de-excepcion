@@ -1,0 +1,7 @@
+doble-pc-ahora: {"calle":"Calle 14","ancho":10,"tramos":14,"largo":291.0460127312681,"obstaculo":"de otra persona","cars":17}
+doble-pc-ahora: pasaron 7 de 7; tráfico 0.781 ms por cuadro (99%: 3.00), de eso rodear 0.029 (la maniobra más cara 3.6 ms); maniobras {"planes":9,"hechas":9,"canceladas":0}; golpes []; obstáculo movido 0.00 m
+ok   llegaron carros 7
+ok   siguen su camino 7/7
+ok   ninguna patrulla de ronda se queda detrás 0
+ok   sin golpes al rodear []
+ok   sin errores en la página 

@@ -1,0 +1,3 @@
+puente-pc-antes: {"calle":"Avenida de las Américas","ancho":12.8,"tramos":14,"largo":591.1502446843252,"obstaculo":"accidentado","cars":17}
+puente-pc-antes: pasaron 0 de 7; tráfico 0.694 ms por cuadro (99%: 2.90), de eso rodear 0.005 (la maniobra más cara 0.0 ms); maniobras {"planes":0,"hechas":0,"canceladas":0}; golpes []; obstáculo movido 0.00 m
+ok   sin errores en la página 

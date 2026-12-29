@@ -1,0 +1,3 @@
+curva-pc-antes: {"calle":"6 Pasaje 3 NE","ancho":8,"tramos":21,"largo":318.40750039486414,"obstaculo":"de otra persona","cars":17}
+curva-pc-antes: pasaron 0 de 7; tráfico 0.969 ms por cuadro (99%: 4.60), de eso rodear 0.007 (la maniobra más cara 0.0 ms); maniobras {"planes":0,"hechas":0,"canceladas":0}; golpes []; obstáculo movido 0.00 m
+ok   sin errores en la página 
