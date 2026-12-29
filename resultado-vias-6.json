@@ -1,0 +1,22 @@
+{
+ "parte": "vias-6",
+ "hoy": false,
+ "pruebas": [
+  {
+   "n": "vía 110",
+   "ok": false,
+   "extra": "{\"i\":110,\"n\":\"Loja\",\"id\":\"rig_p0\",\"dir\":-1,\"L\":179.29,\"s\":14.72,\"seg\":47.86,\"d\":6.85,\"en\":1,\"dy\":0.18,\"v\":55.67,\"choques\":7,\"fuerte\":1,\"atasco\":0,\"vuelco\":0,\"fuera\":null,\"duros\":[[27,15.4,0.29,\"mil_poer:police:14\",227,-859]],\"x\":274.49,\"z\":-839.4,\"dano\":0.3}"
+  },
+  {
+   "n": "sin errores en la página",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Rapier no se cayó",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {}
+}
