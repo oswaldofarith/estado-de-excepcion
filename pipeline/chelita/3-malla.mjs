@@ -36,6 +36,9 @@ for(let i=0;i<nw;i++){const [x,y,z]=px[i],c=cc[i],az=Math.abs(z),R=z>0,o=i*14,ad
   const sw=y>-.110?.040:.003+.02*ss(y,-.150,-.110),rr=ss(z,-sw,sw),kn=1-ss(y,J.shin[1]-.036,J.shin[1]+.036),an=1-ss(y,J.foot[1]-.008,J.foot[1]+.008);
   for(const [s,v] of [['R',rr],['L',1-rr]]){add('thigh'+s,l*v*(1-kn));add('shin'+s,l*v*kn*(1-an));add('foot'+s,l*v*kn*an);}}
 for(let it=0;it<12;it++){const W2=Wt.slice();for(let i=0;i<nw;i++){const y=px[i][1];if(y<-.45||y>.385)continue;if(Math.abs(px[i][2])>.13&&y<.02)continue;let c=0;const s=new Float32Array(14);for(const j of adj[i]){if(kind[i]!==kind[j]&&(y<.15||kind[i]===1||kind[j]===1))continue;c++;for(let k=0;k<14;k++)s[k]+=Wt[j*14+k];}if(c)for(let k=0;k<14;k++)W2[i*14+k]=Wt[i*14+k]*.5+s[k]/c*.5;}Wt=W2;}
+// la axila: el brazo y la blusa se juntan en un solo punto de la malla (y ≈ .137); ahí el peso pasa de uno a otra poco a poco, siguiendo
+// la malla y no la distancia (más abajo el brazo va suelto y no se contagia). Sin esto, al levantar el brazo ese borde se estiraba 20 cm
+for(let it=0;it<60;it++){const W2=Wt.slice();for(let i=0;i<nw;i++){const y=px[i][1],az=Math.abs(px[i][2]);if(kind[i]===1||y<.06||y>.20||az<.07||az>.15)continue;const m=.5*ss(y,.06,.10)*(1-ss(y,.16,.20))*ss(az,.07,.09)*(1-ss(az,.13,.15));if(m<=0)continue;let c=0;const s=new Float32Array(14);for(const j of adj[i]){c++;for(let k=0;k<14;k++)s[k]+=Wt[j*14+k];}if(c)for(let k=0;k<14;k++)W2[i*14+k]=Wt[i*14+k]*(1-m)+s[k]/c*m;}Wt=W2;}
 // --- aligerar: colapso de aristas con error cuádrico en 8 dimensiones (posición, normal y uv), propio
 const WN=.010,WU=.55,D=8,QS=45;const nv=P.length;
 const X=new Float64Array(nv*D);for(let i=0;i<nv;i++){X.set(P[i],i*D);for(let k=0;k<3;k++)X[i*D+3+k]=N[i][k]*WN;X[i*D+6]=U[i][0]*WU;X[i*D+7]=U[i][1]*WU*1.5;}
