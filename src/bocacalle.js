@@ -1,7 +1,7 @@
 // Cómo toma un carro del tráfico una bocacalle, para que el que entra y el que sale quepan a la vez. traffic.js lo llama
 // desde pickNext y updateAI. Antes cada uno apuntaba de esquina a esquina: el que entraba desde una avenida de una vía
 // cruzaba por el medio de la calle, quedaba de trompa con el que salía y los dos se esperaban para siempre.
-import { caja, largoAtras, tocan } from './esquiva.js';
+import { caja, cajasDe, largoAtras, tocan } from './esquiva.js';
 
 const RADIO = 3.5; // el radio con que gira moveAI
 
@@ -33,15 +33,34 @@ export function mira(v, ai) {
   return { x: f.x + tx * s - tz * ai.lane, z: f.z + tz * s + tx * ai.lane };
 }
 
+// ---------- el ceda el paso ----------
+// el que sale de una calle a una avenida mira antes de meterse: si por la avenida viene alguien rápido y ya cerca, espera
+// en el borde (si la avenida va lenta, se mete uno y uno). Devuelve { o, d }: a quién espera y a cuántos metros está el borde.
+export function cede(v, carros, dt) {
+  const ai = v.ai, n = ai.to, sale = ai.next;
+  if (!sale || !sale.major || ai.edge.major) return null;
+  const dx = n.x - ai.from.x, dz = n.z - ai.from.z, l = Math.hypot(dx, dz) || 1;
+  const d = ((n.x - v.pos.x) * dx + (n.z - v.pos.z) * dz) / l - (sale.w / 2 + v.t.L / 2 + 0.6);
+  if (d < -0.8 || d > 14) { ai.cedeT = 0; return null; }
+  if (ai.cedeT > 7) return null; // ya esperó bastante: se mete
+  for (const o of carros) {
+    const a = o.ai;
+    if (!a || o === v || a.to !== n || a.edge === ai.edge || !a.edge.major || a.speed < 3 || o.driver !== 'ai') continue;
+    const m = Math.hypot(o.pos.x - n.x, o.pos.z - n.z) - o.t.L / 2;
+    if (m / a.speed < 2.2) { if (d < 1) ai.cedeT = (ai.cedeT || 0) + dt; return { o, d: Math.max(0, d) }; }
+  }
+  return null;
+}
+
 // ---------- los costados ----------
 // moveAI solo mira el centro de cada carro: el costado de un bus o de un tráiler que cruza por delante no lo veía, y se le
 // metía de lado. Aquí se miran también puntos a lo largo de su cuerpo (y del remolque).
 export function atravesado(v, o, check) {
   if (o.t.L < 6) return;
-  const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z;
-  if (dx * dx + dz * dz > 900) return;
+  const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z, R = 14 + (v.t.L + o.t.L) / 2 + (o.rear ? 12 : 0);
+  if (dx * dx + dz * dz > R * R) return;
   const cuerpo = (x, z, h, medio) => {
-    if (Math.abs(Math.sin(h - v.heading)) < 0.35) return;
+    if (Math.abs(Math.sin(h - v.heading)) < 0.5) return; // (si van casi para el mismo lado, lo resuelve pegado)
     const c = Math.cos(h), s = Math.sin(h), n = Math.ceil(medio / 2);
     for (let k = -n; k <= n; k++) if (k) check(x + (c * medio * k) / n, z + (s * medio * k) / n, v.t.W / 2 + 0.6, o.t.W / 2, o);
   };
@@ -53,13 +72,13 @@ export function atravesado(v, o, check) {
 // que el otro pase. Antes los dos seguían empujándose y avanzaban a paso de hombre con toda la fila detrás.
 export function pegado(v, carros, otroPiso) {
   for (const o of carros) {
-    if (o === v || !o.ai || o.driver !== 'ai' || o.parked || o.ai.stuck > 2) continue;
-    const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z, R = (v.t.L + o.t.L) / 2 + 0.5;
-    if (dx * dx + dz * dz > R * R || Math.cos(o.heading - v.heading) < 0.5 || otroPiso(v, o)) continue;
+    const dx = o.pos.x - v.pos.x, dz = o.pos.z - v.pos.z, R = (v.t.L + o.t.L) / 2 + (o.rear ? 13 : 0.5);
+    if (dx * dx + dz * dz > R * R || o === v || !o.ai || o.driver !== 'ai' || o.parked || o.ai.stuck > 2 || Math.cos(o.heading - v.heading) < 0.5 || otroPiso(v, o)) continue;
     const mx = Math.cos(v.heading) + Math.cos(o.heading), mz = Math.sin(v.heading) + Math.sin(o.heading), m = Math.hypot(mx, mz);
     const delante = (dx * mx + dz * mz) / m + (o.t.L - v.t.L) / 2; // cuánto más adelante va su trompa
     if (delante < 0) continue;
-    if (tocan(caja(v.pos.x, v.pos.z, v.heading, v.t.L / 2, v.t.W / 2 + 0.2), caja(o.pos.x, o.pos.z, o.heading, o.t.L / 2, o.t.W / 2))) return o;
+    const mia = caja(v.pos.x, v.pos.z, v.heading, v.t.L / 2, v.t.W / 2 + 0.2);
+    if (cajasDe(o).some((q) => tocan(mia, q))) return o;
   }
   return null;
 }
@@ -67,11 +86,12 @@ export function pegado(v, carros, otroPiso) {
 // ---------- cuando dos se esperan el uno al otro ----------
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
-// ¿están los dos (o tres, o cuatro) esperándose en ronda? v frena por o, o por otro… y ese por v
+// los que están esperándose en ronda (dos, tres o cuatro): v frena por o, o por otro… y ese por v. null si no hay ronda
 export function seEsperan(v) {
+  const r = [];
   let o = v.ai.blk;
-  for (let k = 0; k < 4 && o && o.ai; k++) { if (o === v) return true; o = o.ai.blk; }
-  return false;
+  for (let k = 0; k < 4 && o && o.ai; k++) { r.push(o); if (o === v) return r; o = o.ai.blk; }
+  return null;
 }
 
 // los próximos metros del carro a paso lento, tal como los va a manejar moveAI: por su carril y, en la esquina, a la otra calle

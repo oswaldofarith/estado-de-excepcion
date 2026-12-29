@@ -26,7 +26,7 @@ import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
 import { Peatones3D } from './peatones3d.js';
 import { Esquiva, largoAtras, otroPiso, caja, cajasDe, tocan } from './esquiva.js';
-import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, pegado } from './bocacalle.js';
+import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado } from './bocacalle.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
@@ -376,7 +376,11 @@ export class Traffic {
       if (o.rear) check(o.rear.x, o.rear.z, 2.4, largoAtras(o.t), o); // cuerpo trasero del bus articulado y del tráiler
       if (suCarril) atravesado(v, o, check); // el costado de un bus o un camión que le cruza por delante
     }
-    if (!v.metro && !v.pilot) { const o = pegado(v, this.vehicles, otroPiso); if (o) { target = 0; ai.blk = o; } }
+    if (!v.metro && !v.pilot) {
+      if ((ai.pegT = (ai.pegT || 0) - dt) <= 0) { ai.pegT = 0.1; ai.pega = pegado(v, this.vehicles, otroPiso); } // (diez veces por segundo basta)
+      if (ai.pega) { target = 0; ai.blk = ai.pega; }
+    }
+    if (suCarril) { const c = cede(v, this.vehicles, dt); if (c && c.d * 1.1 < target) { target = c.d * 1.1; ai.blk = c.o; } }
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
     if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2, 2.1, player);
     if (level) for (const p of this.peds) if (!p.down) { check(p.pos.x, p.pos.z, 1.6, 2.1, p); if (p.nino) check(p.nino.x, p.nino.z, 1.6, 2.1, p); }
@@ -410,9 +414,9 @@ export class Traffic {
   }
 
   // las cajas de lo que tiene cerca: carros, gente y el jugador a pie
-  alrededor(v, player) {
+  alrededor(v, player, menos = null) {
     const cerca = [];
-    for (const o of this.vehicles) if (o !== v && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < 30 && !otroPiso(v, o)) cajasDe(o, 0, cerca);
+    for (const o of this.vehicles) if (o !== v && !(menos && menos.includes(o)) && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < 30 && !otroPiso(v, o)) cajasDe(o, 0, cerca);
     if (Math.abs(v.lift || 0) < 1.5) {
       for (const p of this.peds) if (Math.hypot(p.pos.x - v.pos.x, p.pos.z - v.pos.z) < 15) { cerca.push(caja(p.pos.x, p.pos.z, 0, 0.7, 0.7)); if (p.nino) cerca.push(caja(p.nino.x, p.nino.z, 0, 0.7, 0.7)); }
       if (player && !player.vehicle) cerca.push(caja(player.pos.x, player.pos.z, 0, 0.9, 0.9));
@@ -442,21 +446,23 @@ export class Traffic {
   // a qué velocidad puede salir el que quedó trabado con otro que también lo espera (0: que siga esperando)
   desata(v, dt, player) {
     const ai = v.ai;
+    let ronda = null;
     if (ai.paso > 0) ai.paso -= dt;
     else {
       if ((ai.pasoT = (ai.pasoT || 0) - dt) > 0) return 0;
       ai.pasoT = 0.3;
-      if (ai.blk.ai.paso > 0 || ai.blk.ai.atras > 0 || ai.blk.ai.cede > 0 || !seEsperan(v)) return 0;
+      if (ai.blk.ai.paso > 0 || ai.blk.ai.atras > 0 || ai.blk.ai.cede > 0 || !(ronda = seEsperan(v))) return 0;
+      ai.roza = null;
     }
-    const cerca = this.alrededor(v, player);
-    if (!cabe(v, cerca, ai.paso > 0 ? 1.5 : 7, caja, tocan)) {
-      ai.paso = 0;
-      // no cabe ninguno de los dos: el que tiene sitio atrás retrocede un poco y deja pasar al otro
-      if (ai.stuck > 2.5) { ai.atras = [5, 3].find((d) => this.libreAtras(v, d, cerca)) || 0; ai.cede = ai.atras ? 2.5 : 0; }
-      return 0;
-    }
-    if (!(ai.paso > 0)) ai.paso = 5;
-    return 2.2;
+    const cerca = this.alrededor(v, player, ai.roza);
+    if (cabe(v, cerca, ai.paso > 0 ? 1.5 : 7, caja, tocan)) { if (!(ai.paso > 0)) ai.paso = 5; return ai.roza ? 1.4 : 2.2; }
+    ai.paso = 0;
+    if (!ronda) return 0;
+    // no cabe ninguno de los dos: el que tiene sitio atrás retrocede un poco y deja pasar al otro
+    if (ai.stuck > 2.5) { ai.atras = [5, 3, 1.5].find((d) => this.libreAtras(v, d, cerca)) || 0; ai.cede = ai.atras ? 2.5 : 0; }
+    // y si tampoco hay sitio atrás, uno se abre paso muy despacio, rozando al otro (solo a él: nunca a la gente)
+    if (!ai.atras && ai.stuck > 6 && cabe(v, this.alrededor(v, player, ronda), 3, caja, tocan)) { ai.roza = ronda; ai.paso = 4; return 1.4; }
+    return 0;
   }
 
   spawnPed(px, pz) {
@@ -843,9 +849,9 @@ export class Traffic {
           // golpe con su punto de contacto y hacia dónde entra en cada uno (para las abolladuras)
           const cx = ca[ia] - nx * a.r, cz = ca[ia + 1] - nz * a.r;
           a.bump(imp, cx, cz, nx, nz); b.bump(imp, cx, cz, -nx, -nz);
-          // (el bus que lleva rato trabado contra un carro sigue empujando despacio)
-          if (a.ai && !(a.metro && a.ai.stuck > 6)) a.ai.speed *= 0.4;
-          if (b.ai && !(b.metro && b.ai.stuck > 6)) b.ai.speed *= 0.4;
+          // (el bus que lleva rato trabado contra un carro sigue empujando despacio; y al que va adelante no lo frena el que ya se detuvo a su costado)
+          if (a.ai && !(a.metro && a.ai.stuck > 6) && !(b.ai && b.ai.pega === a)) a.ai.speed *= 0.4;
+          if (b.ai && !(b.metro && b.ai.stuck > 6) && !(a.ai && a.ai.pega === b)) b.ai.speed *= 0.4;
           // un carro de la IA golpeado fuerte se queda detenido un rato
           if (imp > 6) { if (a.ai) a.ai.stuck = 0; if (b.ai) b.ai.stuck = 0; }
         }
