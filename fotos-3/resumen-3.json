@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-via-a-la-costa",
+    "traileres": 1,
+    "fuera": [],
+    "d": 126,
+    "calle": "Vía a la Costa",
+    "tipo": "trailer20"
+  },
+  {
+    "file": "tel-via-a-daule",
+    "traileres": 3,
+    "fuera": [],
+    "d": 119,
+    "calle": "Vía a Daule",
+    "tipo": "trailer40"
+  }
+]

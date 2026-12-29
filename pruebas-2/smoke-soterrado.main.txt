@@ -1,0 +1,14 @@
+puntilla {"chunks":16,"con":0,"sin":65,"lineasCon":0,"lineasSin":3606}
+mocoli {"chunks":16,"con":0,"sin":104,"lineasCon":0,"lineasSin":4752}
+celeste {"chunks":16,"con":11,"sin":205,"lineasCon":465,"lineasSin":10393}
+aurora {"chunks":16,"con":0,"sin":233,"lineasCon":0,"lineasSin":14563}
+villaclub {"chunks":16,"con":0,"sin":91,"lineasCon":0,"lineasSin":4345}
+lajoya {"chunks":16,"con":0,"sin":197,"lineasCon":0,"lineasSin":10309}
+santiago {"chunks":12,"con":53,"sin":165,"lineasCon":2844,"lineasSin":8473}
+puertoazul {"chunks":15,"con":0,"sin":38,"lineasCon":0,"lineasSin":1750}
+olimpo {"chunks":12,"con":11,"sin":100,"lineasCon":492,"lineasSin":4952}
+sauces {"chunks":16,"con":278,"sin":278,"lineasCon":18788,"lineasSin":18788}
+guasmo {"chunks":16,"con":340,"sin":340,"lineasCon":25443,"lineasSin":25443}
+salitre {"chunks":14,"con":5,"sin":5,"lineasCon":275,"lineasSin":275}
+km de calles: sin cables 925 · con cables en Samborondón y Daule (pueblos y campo) 101 · resto del mapa 4586 (1751 ms)
+bien

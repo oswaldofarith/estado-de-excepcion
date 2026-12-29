@@ -1,0 +1,19 @@
+ok   mide lo que dice su tipo (los espejos sobresalen un poco) [[-6.61,0.06,-1.5],[6.65,3.47,1.49]]
+ok   liviano 9702 triángulos de cerca, 1562 de lejos
+ok   cuatro ruedas: dos adelante y dos atrás 
+ok   faros adelante y luces rojas atrás 
+ok   dibujo t4 
+ok   dibujo calle 
+ok   dibujo m 
+ok   los dos tipos comparten el modelo con otro dibujo 
+ok   por la calle solo pasa el bus urbano {"bus_urbano":{"cuantos":17,"vel":10.1,"quieto":0.03},"otros":[]}
+ok   no quedan buses de modelo simple 
+ok   la troncal T1 lleva el mismo modelo, sin el letrero de la 4 
+ok   la troncal T2 lleva el mismo modelo, sin el letrero de la 4 
+ok   la troncal T3 lleva el mismo modelo, sin el letrero de la 4 
+ok   la troncal EX lleva el mismo modelo, sin el letrero de la 4 
+ok   la troncal S8 lleva el mismo modelo, sin el letrero de la 4 
+ok   el urbano anda por las calles 
+cuadros con buses de la Troncal 4 a la vista: 7934
+ok   en casi todas las paradas de la vereda el bus arrima el lado derecho (ENTRADA) 31 paradas, por la izquierda: La Merced, Terminal Batallón del Suburbio
+todo bien

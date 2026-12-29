@@ -1,0 +1,35 @@
+  computadora edificio montado sobre sólido: (sin nombre) de OSM 693.7 -901.2
+  computadora edificio montado sobre sólido: (sin nombre) genérico 755.5 -1646.5
+  computadora edificio montado sobre sólido: (sin nombre) genérico 701.1 -1640.0
+  computadora edificio montado sobre sólido: Maxximus Guayaquil City Center de OSM 820.7 -1409.5
+FALLA computadora 4 edificios quedan montados sobre los modelos nuevos
+  computadora perla vértices 24196 mallas 5
+  computadora faro vértices 5151 mallas 4
+  computadora sagrado vértices 11919 mallas 2
+  computadora fortin vértices 6827 mallas 2 suelo 67.5
+  computadora planchada vértices 10273 mallas 2 suelo 0.0
+  computadora numapompilio vértices 250 mallas 1 suelo 11.9
+  computadora maac vértices 2396 mallas 3 suelo 0.0
+  computadora espolpenas vértices 1399 mallas 2 suelo 0.0
+  computadora thepoint vértices 5840 mallas 3 suelo 0.0
+  computadora maxximus vértices 3088 mallas 3 suelo 0.0
+  computadora yoo vértices 7836 mallas 2 suelo 0.0
+  computadora thehills vértices 19246 mallas 2 suelo 0.0
+  celular edificio montado sobre sólido: (sin nombre) de OSM 693.7 -901.2
+  celular edificio montado sobre sólido: (sin nombre) genérico 755.5 -1646.5
+  celular edificio montado sobre sólido: (sin nombre) genérico 701.1 -1640.0
+  celular edificio montado sobre sólido: Maxximus Guayaquil City Center de OSM 820.7 -1409.5
+FALLA celular 4 edificios quedan montados sobre los modelos nuevos
+  celular perla vértices 24196 mallas 5
+  celular faro vértices 5151 mallas 4
+  celular sagrado vértices 11919 mallas 2
+  celular fortin vértices 6827 mallas 2 suelo 67.5
+  celular planchada vértices 10273 mallas 2 suelo 0.0
+  celular numapompilio vértices 250 mallas 1 suelo 11.9
+  celular maac vértices 2396 mallas 3 suelo 0.0
+  celular espolpenas vértices 1079 mallas 2 suelo 0.0
+  celular thepoint vértices 5840 mallas 3 suelo 0.0
+  celular maxximus vértices 2648 mallas 3 suelo 0.0
+  celular yoo vértices 7196 mallas 2 suelo 0.0
+  celular thehills vértices 11146 mallas 2 suelo 0.0
+2 fallas

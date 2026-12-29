@@ -1,0 +1,30 @@
+ok    las medidas son las mismas en los archivos y en el juego 8.029 4.009 -2.7 5.3 12.414
+ok    lo que se baja, cabezal, chasis y contenedor 1522 KB
+ok    triángulos de cerca y de lejos 36127 4547
+ok    las ruedas llegan al suelo -0.007 0.001 0.000
+ok    y nada queda bajo el suelo 
+ok    mientras no llega el modelo se ve el de cajas, del mismo largo 18.4
+ok    y los parqueados también 
+ok    cerca: el modelo entero con sus doce ruedas 36127
+ok    sin contenedor es el mismo, menos el contenedor 35299
+ok    y sus luces en su lugar 
+ok    a 60 m todavía no cambia (para que no titile) 
+ok    lejos: el liviano 4547
+ok    uno nuevo ya sale con el modelo 
+ok    abollado de lejos: de cerca vuelve a tener su modelo 
+ok    con seis juntos, cuatro enteros; en el celular, uno 111122 111221 212222
+ok    en orden: adelante derecha, adelante izquierda y los dos ejes de atrás 
+ok    las doce tocan el suelo -0.008 0.000
+ok    las del remolque giran igual que las del cabezal -0.02348759999999947
+ok    el perno no se despega de la quinta rueda 0.000
+ok    y el remolque dobla 46°
+     lo más adelante que llega el contenedor en el marco del cabezal: x -1.29
+ok    el contenedor no toca la cabina espalda de la cabina en x -1.09
+ok    rig_p0: parqueado, una sola malla del largo que dice 18.19 18.23 centro -5.10
+ok    rig_p0: entero para el panel, con contenedor 
+ok    rig_p10: parqueado, una sola malla del largo que dice 18.19 18.23 centro -5.10
+ok    rig_p10: entero para el panel, sin contenedor 
+ok    la planta de los patios tiene su largo 4.02 14.21
+ok    en la calle salen con y sin contenedor 76 de 400 sin
+ok    la puerta del chofer está en la puerta del modelo {"kind":"climb","big":true,"hx":1.95,"len":0.8,"y0":1.28,"y1":2.64,"d":0.8560000061988831,"W2":1.25,"floor":1.02,"step":0.52,"seat":{"x":1.3259999999999998,"d":0.3,"y":1.58},"roof":3.94,"handle":1.35}
+todo bien

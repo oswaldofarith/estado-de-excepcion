@@ -1,0 +1,72 @@
+Las reglas de la pelea
+  ✓ pelado, semilla 1: cae al golpe número 6 (12.7 s)
+  ✓ y no se levanta
+  ✓ la pelea de la misión no llama a la policía
+  ✓ pelado, semilla 2: cae al golpe número 6 (9.3 s)
+  ✓ y no se levanta
+  ✓ la pelea de la misión no llama a la policía
+  ✓ amigo, semilla 1: cae al golpe número 8 (17.7 s)
+  ✓ y no se levanta
+  ✓ la pelea de la misión no llama a la policía
+  ✓ amigo, semilla 2: cae al golpe número 8 (17.7 s)
+  ✓ y no se levanta
+  ✓ la pelea de la misión no llama a la policía
+  ✓ pelado, semilla 5: sin defenderte te noquea al golpe número 13 (17.7 s)
+  ✓ y no de golpe
+  ✓ al reintentar, los dos empiezan enteros
+  ✓ al amigo se lo enfrenta con lo que quedó, sin recuperarse (7 de 7)
+  ✓ al terminar, la pelea normal queda como antes
+  ✓ pelado, semilla 6: sin defenderte te noquea al golpe número 13 (20.2 s)
+  ✓ y no de golpe
+  ✓ al reintentar, los dos empiezan enteros
+  ✓ al amigo se lo enfrenta con lo que quedó, sin recuperarse (7 de 7)
+  ✓ al terminar, la pelea normal queda como antes
+  ✓ amigo, semilla 5: sin defenderte te noquea al golpe número 13 (17.5 s)
+  ✓ y no de golpe
+  ✓ al reintentar, los dos empiezan enteros
+  ✓ al amigo se lo enfrenta con lo que quedó, sin recuperarse (7 de 7)
+  ✓ al terminar, la pelea normal queda como antes
+  ✓ amigo, semilla 6: sin defenderte te noquea al golpe número 13 (20.2 s)
+  ✓ y no de golpe
+  ✓ al reintentar, los dos empiezan enteros
+  ✓ al amigo se lo enfrenta con lo que quedó, sin recuperarse (7 de 7)
+  ✓ al terminar, la pelea normal queda como antes
+  ✓ 30 s cubriéndote: sigues en pie (13 de 13, 19 parados)
+  ✓ pelado: lanza 19 golpes en 30 s
+  ✓ amigo: lanza 20 golpes en 30 s
+Cuánto cuesta ganar (200 peleas de cada una)
+    pelado · aporrea: gana 100% · 14.1 s (la más corta, 11.2) · le quedan 6.2 de 13 · él lanza 15.5
+    pelado · normal: gana 100% · 12.2 s (la más corta, 8.4) · le quedan 10.0 de 13 · él lanza 9.4
+    pelado · esquiva: gana 100% · 12.4 s (la más corta, 9.2) · le quedan 8.0 de 13 · él lanza 11.0
+    pelado · salta: gana 100% · 13.6 s (la más corta, 8.2) · le quedan 7.7 de 13 · él lanza 12.6
+    pelado · atento: gana 100% · 10.8 s (la más corta, 7.8) · le quedan 12.1 de 13 · él lanza 7.4
+    amigo · aporrea: gana 90% · 19.4 s (la más corta, 15.2) · le quedan 3.1 de 13 · él lanza 22.1
+    amigo · normal: gana 100% · 17.4 s (la más corta, 11.4) · le quedan 8.5 de 13 · él lanza 15.2
+    amigo · esquiva: gana 99% · 17.0 s (la más corta, 13.2) · le quedan 5.9 de 13 · él lanza 16.4
+    amigo · salta: gana 97% · 19.0 s (la más corta, 13.7) · le quedan 5.2 de 13 · él lanza 18.6
+    amigo · atento: gana 100% · 14.9 s (la más corta, 10.6) · le quedan 11.9 de 13 · él lanza 11.6
+Las dos peleas seguidas (200 veces cada jugador)
+    aporrea: gana las dos 2% · cae con Pelado 0%, con el amigo 99% · llega al amigo con 6.2 de 13 · termina con 2.0
+    normal: gana las dos 93% · cae con Pelado 0%, con el amigo 8% · llega al amigo con 10.0 de 13 · termina con 6.1
+    esquiva: gana las dos 56% · cae con Pelado 0%, con el amigo 44% · llega al amigo con 8.0 de 13 · termina con 2.5
+    salta: gana las dos 40% · cae con Pelado 0%, con el amigo 61% · llega al amigo con 7.7 de 13 · termina con 2.4
+    atento: gana las dos 100% · cae con Pelado 0%, con el amigo 0% · llega al amigo con 12.1 de 13 · termina con 11.0
+  ✓ quien se cubre y pega le gana a Pelado (100%)
+  ✓ quien juega bien, también (100%)
+  ✓ solo aporreando no llegas a ganar las dos (2%)
+  ✓ quien se cubre y pega gana las dos casi siempre (93%)
+  ✓ quien juega bien las gana a la primera (100%)
+La persecución
+    lento (14 m/s): los pierde 100% · 363 s (de 324 a 419) · 4.3 km · te alcanzan 0.0 veces
+    normal (18 m/s): los pierde 100% · 275 s (de 258 a 304) · 4.3 km · te alcanzan 0.0 veces
+    rapido (23 m/s): los pierde 100% · 230 s (de 221 a 247) · 4.9 km · te alcanzan 0.0 veces
+    fondo (31 m/s): los pierde 100% · 200 s (de 194 a 207) · 5.9 km · te alcanzan 0.0 veces
+    trancon (20 m/s): los pierde 100% · 304 s (de 256 a 361) · 5.4 km · te alcanzan 1.9 veces
+  ✓ manejando lento, normal, rápido o a fondo, al final los pierdes
+  ✓ y aunque los trancones te detengan a cada rato (361 s lo más)
+  ✓ ni yendo a fondo los pierdes en menos de casi 3 minutos
+  ✓ y manejando normal cuesta más de 4 minutos
+  ✓ en recta y a fondo (34 m/s) no le sacas más de 55 m antes de que se canse
+  ✓ ni el más lento necesita más de 8 minutos
+
+Todo bien

@@ -1,0 +1,5 @@
+calles cerca: 123
+vértices 20701 caja -1122.0,0.0,-5111.4 → -1037.7,15.7,-5021.9
+?en=cnel cae a -4.0 m del borde de la calle más cercana (negativo = sobre la calzada)
+puestos 41 · camionetas blancas 24 · de las unidades operativas 8
+CNEL Garzota OK

@@ -1,0 +1,2 @@
+estaciones y paradas: 129; con andén en OpenStreetMap 89, sin andén 9; pisan el filo de alguna casa sin nombre 10
+todas las estaciones están en su sitio

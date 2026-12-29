@@ -1,0 +1,30 @@
+compu {
+  palacio: { meshes: 4, tris: 41810, nan: 0, lines: 0 },
+  guayas: { meshes: 4, tris: 8253, nan: 0, lines: 170 },
+  club: { meshes: 2, tris: 2974, nan: 0, lines: 0 }
+}
+buque {
+  centro: [ '427.2', '382.2' ],
+  alto: '38.3',
+  fondo: '-4.2',
+  diagonal: '90.3'
+}
+celular {
+  palacio: { meshes: 4, tris: 31550, nan: 0, lines: 0 },
+  guayas: { meshes: 4, tris: 7673, nan: 0, lines: 104 },
+  club: { meshes: 2, tris: 2974, nan: 0, lines: 0 }
+}
+buque {
+  centro: [ '427.2', '382.2' ],
+  alto: '38.3',
+  fondo: '-4.2',
+  diagonal: '90.3'
+}
+palacio { hx: '32.2', hz: '29.1', ry: '-0.218' }
+?en= {
+  palaciomunicipal: [ '341.0', '365.7' ],
+  baeguayas: [ '370.0', '392.0' ],
+  yachtclubnaval: [ '366.0', '389.0' ]
+}
+lechuguines frente al Malecón { balsas: 90, matas: 320 }
+todo bien

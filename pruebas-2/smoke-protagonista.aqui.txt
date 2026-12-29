@@ -1,0 +1,57 @@
+ok   trotar, todos: ningún pie se abre, ni pisando ni en el aire de 0° a 5° (en la captura, izquierdo hasta 4° y derecho hasta 10°)
+ok   trotar, todos: las dos piernas hacen lo mismo 0.00°
+ok   trotar, todos: el pie que pisa no resbala 0.2 cm por cuadro en 14 cuadros, lo más hondo -0.0 cm
+ok   trotar, todos: rodillas y muslos de quien corre rodilla de 17° a 93°, muslo hasta 39°
+ok   trotar, el protagonista: ningún pie se abre, ni pisando ni en el aire de 0° a 5° (en la captura, izquierdo hasta 18° y derecho hasta 23°)
+ok   trotar, el protagonista: las dos piernas hacen lo mismo 0.00°
+ok   trotar, el protagonista: el pie que pisa no resbala 0.2 cm por cuadro en 14 cuadros, lo más hondo -0.0 cm
+ok   trotar, el protagonista: rodillas y muslos de quien corre rodilla de 18° a 93°, muslo hasta 39°
+ok   correr, todos: ningún pie se abre, ni pisando ni en el aire de -1° a 5° (en la captura, izquierdo hasta 8° y derecho hasta 14°)
+ok   correr, todos: las dos piernas hacen lo mismo 0.00°
+ok   correr, todos: el pie que pisa no resbala 0.2 cm por cuadro en 10 cuadros, lo más hondo -0.1 cm
+ok   correr, todos: rodillas y muslos de quien corre rodilla de 9° a 112°, muslo hasta 52°
+ok   correr, el protagonista: ningún pie se abre, ni pisando ni en el aire de -1° a 5° (en la captura, izquierdo hasta 22° y derecho hasta 28°)
+ok   correr, el protagonista: las dos piernas hacen lo mismo 0.00°
+ok   correr, el protagonista: el pie que pisa no resbala 0.2 cm por cuadro en 10 cuadros, lo más hondo -0.0 cm
+ok   correr, el protagonista: rodillas y muslos de quien corre rodilla de 12° a 112°, muslo hasta 52°
+ok   caminar: los dos pies apuntan igual la diferencia más grande era 13°, ahora 0.0°
+ok   caminar: las puntas van hacia adelante hasta 10°
+ok   caminar: cada pie pisa donde pisaba 0.00 cm
+ok   caminar, todos: las palmas miran al cuerpo y no al piso adentro desde 0.95 (antes 0.71), al piso hasta 0.22 (antes 0.67)
+ok   caminar, todos: los brazos van y vienen de -28° a 17° (antes de -37° a 23°)
+ok   caminar, todos: codos y manos en su sitio codo de 14° a 36°, la mano a 16 cm o más del centro
+ok   caminar, el protagonista: las palmas miran al cuerpo y no al piso adentro desde 0.95 (antes 0.71), al piso hasta 0.22 (antes 0.67)
+ok   caminar, el protagonista: los brazos van y vienen de -28° a 17° (antes de -37° a 23°)
+ok   caminar, el protagonista: codos y manos en su sitio codo de 14° a 36°, la mano a 16 cm o más del centro
+ok   trotar: los dos pies apuntan igual la diferencia más grande era 15°, ahora 0.0°
+ok   trotar, todos: las palmas miran al cuerpo y no al piso adentro desde 0.82 (antes 0.79), al piso hasta -0.18 (antes 0.57)
+ok   trotar, todos: los brazos van y vienen de -39° a 17° (antes de -42° a -14°)
+ok   trotar, todos: codos y manos en su sitio codo de 76° a 97°, la mano a 12 cm o más del centro
+ok   trotar, el protagonista: las palmas miran al cuerpo y no al piso adentro desde 0.79 (antes 0.79), al piso hasta -0.17 (antes 0.57)
+ok   trotar, el protagonista: los brazos van y vienen de -39° a 16° (antes de -42° a -14°)
+ok   trotar, el protagonista: codos y manos en su sitio codo de 76° a 97°, la mano a 7 cm o más del centro
+ok   correr: los dos pies apuntan igual la diferencia más grande era 12°, ahora 0.0°
+ok   correr, todos: las palmas miran al cuerpo y no al piso adentro desde 0.73 (antes 0.73), al piso hasta -0.07 (antes 0.59)
+ok   correr, todos: los brazos van y vienen de -52° a 32° (antes de -51° a -5°)
+ok   correr, todos: codos y manos en su sitio codo de 75° a 102°, la mano a 9 cm o más del centro
+ok   correr, el protagonista: las palmas miran al cuerpo y no al piso adentro desde 0.71 (antes 0.73), al piso hasta -0.03 (antes 0.59)
+ok   correr, el protagonista: los brazos van y vienen de -57° a 28° (antes de -51° a -5°)
+ok   correr, el protagonista: codos y manos en su sitio codo de 75° a 102°, la mano a 6 cm o más del centro
+ok   parado: piernas separadas 0.43 m entre los tobillos
+ok   sus cuatro movimientos, solo suyos Combo de puños, Patada alta, Peinarse la barba, Acomodarse la chaqueta
+ok   combo: entero, con el pie en el piso piso 0.000…0.029, salto 0.21
+ok   combo: hace toda la serie 
+ok   combo: al soltarla queda parado 0.000
+ok   patada: entero, con el pie en el piso piso 0.000…0.029, salto 0.31
+ok   patada: hace toda la serie 
+ok   patada: llega alto 1.71 m
+ok   patada: al soltarla queda parado 0.000
+ok   si pelea de verdad, deja la muestra 
+ok   si camina, la deja 
+ok   si salta, la deja 
+ok   recién parado no hace nada 
+ok   con gente cerca: solo los tranquilos, los cinco {"chaqueta":1,"barba":2,"cielo":2,"reloj":1,"celular":1}
+ok   sin nadie cerca: también los golpes {"chaqueta":3,"barba":3,"cielo":3,"reloj":3,"celular":3,"combo":2,"patada":2}
+ok   al caminar deja todo 
+
+Todo bien

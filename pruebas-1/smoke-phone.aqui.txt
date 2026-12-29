@@ -1,0 +1,40 @@
+ok   la app tiene nombre propio (no es WhatsApp) 
+ok   misión viveres: mensaje en el teléfono aracely
+ok   misión viveres: respuestas sí, no y después 
+ok   misión viveres: contestan al aceptar 
+ok   misión viveres: escribe quien da la misión aracely / aracely
+ok   misión motorizado: mensaje en el teléfono kleber
+ok   misión motorizado: respuestas sí, no y después 
+ok   misión motorizado: contestan al aceptar 
+ok   misión motorizado: escribe quien da la misión kleber / kleber
+ok   misión camioneta: mensaje en el teléfono karina
+ok   misión camioneta: respuestas sí, no y después 
+ok   misión camioneta: contestan al aceptar 
+ok   misión camioneta: escribe quien da la misión karina / karina
+ok   misión denuncia: mensaje en el teléfono lalo
+ok   misión denuncia: respuestas sí, no y después 
+ok   misión denuncia: contestan al aceptar 
+ok   misión denuncia: escribe quien da la misión lalo / lalo
+ok   misión toque: mensaje en el teléfono aracely
+ok   aracely: su foto de perfil existe personajes/foto-chelita.webp
+ok   kleber: su foto de perfil existe personajes/foto-goyo.webp
+ok   jj: su foto de perfil existe personajes/foto-jj.webp
+ok   baby: su foto de perfil existe personajes/foto-baby.webp
+ok   Cafiva Baby tiene su foto de perfil en el chat 
+ok   al empezar no hay chats 
+ok   llegan los mensajes de la Señora Chelita 2
+ok   quedan sin leer 2
+ok   con la hora del juego 
+ok   al abrir el chat se leen 
+ok   dos respuestas: sí y ahorita no 
+ok   «ahorita no»: no acepta y le contestan 
+ok   queda una respuesta para aceptar después 
+ok   al responder que sí se acepta la misión 
+ok   le contestan y mandan la ubicación 
+ok   ya no hay nada que responder 
+ok   la ubicación dice el lugar y la distancia {"name":"Víveres Chelita","where":"Sauces 9 · a 500 m"}
+ok   historial: cuatro chats (Chelita, Goyo, Karina, Don Lalo) aracely,kleber,karina,lalo
+ok   historial: todo leído y sin ofertas pendientes 
+ok   historial: cada chat termina con la ubicación 
+
+Todo bien

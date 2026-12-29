@@ -1,0 +1,9 @@
+datos: {"houses":2203,"blocks":19,"fronts":2200}
+casas y bloques generados en el sector: 2249 · partes de bloques en U: 57
+antena-sauces9 1388 triángulos
+parque-sauces9 1696 triángulos
+explanada-sauces9 5476 triángulos
+?en=parquesauces9 -1037.4 -6842.7
+?en=mercadosauces9 -1017.4 -6863.8
+chunks decorados: 18 · vértices: 660056 · con luces: 14
+todo bien

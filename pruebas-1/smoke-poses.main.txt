@@ -1,0 +1,47 @@
+ok   catorce poses, con su nombre Cruzar los brazos, Parar un taxi, Saludar, Mano en la cintura, Correr, Cubrirse la cara, Peinarse con la mano, Mirarse los zapatos, Amarrarse los pasadores, Lanzar un beso, Rascarse la cabeza, Revisar el celular, Mirar el reloj, Mirar al cielo
+ok   cafiva-baby: parado derecho rodillas 2° y 17°, puntas 6° y 6°, piso 0.001
+ok   cafiva-baby: las trece poses quietas 
+ok   cafiva-baby: al caminar la suelta 
+ok   cafiva-baby: corre piso 0.000
+ok   cafiva-diva: parado derecho rodillas 1° y 17°, puntas 6° y 6°, piso 0.000
+ok   cafiva-diva: las trece poses quietas 
+ok   cafiva-diva: al caminar la suelta 
+ok   cafiva-diva: corre piso -0.021
+ok   cafiva-sweet: parado derecho rodillas 2° y 17°, puntas 6° y 6°, piso 0.000
+ok   cafiva-sweet: las trece poses quietas 
+ok   cafiva-sweet: al caminar la suelta 
+ok   cafiva-sweet: corre piso -0.002
+ok   cafiva-queen: parado derecho rodillas 2° y 17°, puntas 6° y 6°, piso 0.000
+ok   cafiva-queen: las trece poses quietas 
+ok   cafiva-queen: al caminar la suelta 
+ok   cafiva-queen: corre piso -0.006
+ok   jj: parado derecho rodillas 1° y 2°, puntas 0° y -0°, piso 0.001
+ok   jj: las trece poses quietas 
+ok   jj: al caminar la suelta 
+ok   jj: corre piso -0.001
+ok   chelita: parado derecho rodillas 1° y 2°, puntas -0° y 0°, piso 0.000
+ok   chelita: las trece poses quietas 
+ok   chelita: al caminar la suelta 
+ok   chelita: corre piso 0.001
+ok   goyo: parado derecho rodillas 1° y 2°, puntas -0° y -0°, piso 0.000
+ok   goyo: las trece poses quietas 
+ok   goyo: al caminar la suelta 
+ok   goyo: corre piso 0.001
+ok   pelado-sambo: parado derecho rodillas 6° y 5°, puntas 7° y 7°, piso 0.000
+ok   pelado-sambo: las trece poses quietas 
+ok   pelado-sambo: al caminar la suelta 
+ok   pelado-sambo: corre piso 0.001
+ok   amigo-pelado: parado derecho rodillas 6° y 5°, puntas 7° y 7°, piso 0.000
+ok   amigo-pelado: las trece poses quietas 
+ok   amigo-pelado: al caminar la suelta 
+ok   amigo-pelado: corre piso 0.001
+ok   protagonista: parado derecho rodillas 6° y 6°, puntas 7° y 7°, piso 0.000
+ok   protagonista: las quince poses quietas 
+ok   protagonista: al caminar la suelta 
+ok   protagonista: corre piso 0.002
+ok   protagonista: al saltar la suelta 
+ok   gente de siempre: las trece poses 
+ok   gente de siempre: al caer la suelta 0
+ok   peatones en 3D: las trece poses 
+
+Todo bien

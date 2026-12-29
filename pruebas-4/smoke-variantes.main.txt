@@ -1,0 +1,34 @@
+ok   las zonas de ropa pesan poco 203 KB
+ok   a cada persona le toca un cuerpo que va con ella 4000 personas, 0 se quedan con la figura de siempre, 0 con números malos, 0 con cuerpo ajeno · {"hincha-emelec":401,"nengoso":196,"hombre-afroecuatoriano":219,"hincha-barcelona":417,"calvo-guayabera":36,"mujer-curvilinea":574,"senora-vestido":482,"mujer-trenzas":367,"mujer-atletica":73,"senora-cartera":117,"hombre-mayor-guayabera":318,"nino-7-anos":800}
+ok   hincha-barcelona: la gorra va en la cabeza se aparta 8.7 cm como mucho
+ok   hincha-emelec: la gorra va en la cabeza se aparta 8.9 cm como mucho
+ok   senora-vestido: la gorra va en la cabeza se aparta 8.1 cm como mucho
+ok   hombre-afroecuatoriano: la gorra va en la cabeza se aparta 12.3 cm como mucho
+ok   hombre-mayor-guayabera: la gorra va en la cabeza se aparta 9.2 cm como mucho
+ok   mujer-curvilinea: la gorra va en la cabeza se aparta 10.5 cm como mucho
+ok   nino-7-anos: la gorra va en la cabeza se aparta 14.2 cm como mucho
+ok   calvo-guayabera: sin otra gorra encima 0 cuadros
+ok   mujer-trenzas: sin otra gorra encima 0 cuadros
+ok   indigena-anaco: sin otra gorra encima 0 cuadros
+ok   vendedora-jugos: sin otra gorra encima 0 cuadros
+ok   mujer-atletica: sin otra gorra encima 0 cuadros
+ok   senora-cartera: sin otra gorra encima 0 cuadros
+ok   trabajador-cnel: sin otra gorra encima 0 cuadros
+ok   joven-terno: sin otra gorra encima 0 cuadros
+ok   nengoso: sin otra gorra encima 0 cuadros
+ok   computadora: casi todos los que están cerca tienen su cuerpo 3D 239 de 239
+ok   computadora: no hay dos iguales lado a lado 0 de 22 parejas de vecinos
+ok   computadora: nadie cambia de cuerpo a la vista 0 veces
+ok   computadora: la multitud solo dibuja a quien no tiene cuerpo 3D 
+ok   computadora: pocos con la versión detallada 0 cuadros pasados
+ok   computadora: ningún niño en el piso 
+ok   computadora: repartirlas cuesta poco 0.106 ms, tres veces por segundo
+ok   teléfono: casi todos los que están cerca tienen su cuerpo 3D 298 de 298
+ok   teléfono: no hay dos iguales lado a lado 0 de 70 parejas de vecinos
+ok   teléfono: nadie cambia de cuerpo a la vista 0 veces
+ok   teléfono: la multitud solo dibuja a quien no tiene cuerpo 3D 
+ok   teléfono: pocos con la versión detallada 0 cuadros pasados
+ok   teléfono: ningún niño en el piso 
+ok   teléfono: repartirlas cuesta poco 0.060 ms, tres veces por segundo
+ok   quien quedaría igual al de al lado se cambia la camiseta #f2c14e
+todo bien

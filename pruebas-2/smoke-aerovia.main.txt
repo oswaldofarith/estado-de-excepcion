@@ -1,0 +1,14 @@
+estaciones con sala: Cuatro Mosqueteros → Los 4 Mosqueteros | Durán → Durán | Julián Coronel | Parque Centenario → Av. Quito y 9 de Octubre
+  Cuatro Mosqueteros: 46×24 m, 1992 vértices, techo a 18.5 m, 3 letreros; torre (727, -686), se llega a (725.7, -680.2)
+  Durán: 35×24 m, 1976 vértices, techo a 18.5 m, 3 letreros; torre (2959, -459), se llega a (2964.1, -458.5)
+  Julián Coronel: 41×24 m, 1896 vértices, techo a 18.5 m, 3 letreros; torre (-419, -855), se llega a (-413.3, -852.9)
+  Parque Centenario: 43×21 m, 2216 vértices, techo a 18.5 m, 3 letreros; torre (-618, -256), se llega a (-619.7, -251.1)
+  Av. Quito y 9 de Octubre → Los 4 Mosqueteros: 10 minutos en la Aerovía, pasando por Julián Coronel.
+  Los 4 Mosqueteros → Durán: 11 minutos en la Aerovía.
+  Durán → Av. Quito y 9 de Octubre: 19 minutos en la Aerovía, pasando por Los 4 Mosqueteros y Julián Coronel.
+  cabina (cuerpo): 192 triángulos, de -4.26 a 0.18 m respecto al cable
+  cabina (ventanas): 12 triángulos, de -3.16 a -2.06 m respecto al cable
+  179 cabinas: 73 hacia Durán, 73 hacia el centro, 24 dentro de las estaciones; una cada 9.0 s (54 m entre una y otra en la línea)
+  135 cabinas: 56 hacia Durán, 55 hacia el centro, 19 dentro de las estaciones; una cada 12.0 s (72 m entre una y otra en la línea)
+  circuito de 8228 m; la vuelta completa dura 26.9 min
+todo bien

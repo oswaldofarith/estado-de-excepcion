@@ -1,0 +1,22 @@
+ok   mide lo que dice su tipo [[-5.01,0.23,-1.64],[4.98,3.4,1.64]]
+ok   liviano 13158 triángulos de cerca, 1128 de lejos
+ok   seis ruedas: dos adelante y cuatro atrás, a los dos lados 
+ok   las ruedas tocan el piso 
+ok   faros adelante y luces rojas atrás 
+ok   dibujo recolector.webp 
+ok   dibujo recolector-m.webp 
+ok   el estribo del modelo está donde se paran [[-4.71,0.57,-1.42],[-3.89,0.62,1.42]]
+ok   de cerca, lado derecho: los pies sobre el estribo [[-4.61,0.62,1.19],[-4.23,0.7,1.46]]
+ok   de cerca, lado izquierdo: los pies sobre el estribo [[-4.58,0.62,-1.46],[-4.22,0.7,-1.2]]
+ok   lado derecho: las dos manos agarradas [[0,0.02],[0,0.07]]
+ok   lado izquierdo: las dos manos agarradas [[0.01,0.03],[0,0.08]]
+ok   de cerca: sin números raros 3908 triángulos
+ok   de lejos, lado derecho: los pies sobre el estribo [[-4.63,0.62,1.33],[-4.21,0.62,1.49]]
+ok   de lejos, lado izquierdo: los pies sobre el estribo [[-4.6,0.62,-1.48],[-4.2,0.62,-1.34]]
+ok   de lejos: sin números raros 192 triángulos
+ok   las llantas asientan en la calle dibujada, una sola vez 0.1,0.1,0.18,0
+ok   sale por el barrio, dos a la vez como mucho 5 recolectores
+ok   va despacio máxima 9.0 m/s, 1054 m recorridos
+ok   se detiene a recoger y sigue 11 paradas, 11 veces siguió
+ok   la baliza parpadea solo al recoger 
+todo bien

@@ -1,0 +1,69 @@
+ok   es una sola malla con esqueleto 27 huesos
+ok   geometría razonable para el celular 17850 triángulos, 11828 vértices
+ok   cada vértice va a un hueso válido 
+ok   sin NaN (dt 0.017) 
+ok   ningún hueso salta entre cuadros (< 0,4 rad a 60 cps) 0.231 rad en shinL t=6.13 v=8.5
+ok   la cadera no da saltos entre cuadros 0.0247 por cuadro
+ok   los pies no se hunden (dt 0.017) punto más bajo -0.000
+ok   siempre hay un pie cerca del suelo al caminar (dt 0.017) máx 0.007
+ok   las manos no atraviesan la barriga (dt 0.017) 0 cuadros 
+  pie más bajo: quieto -0.000, caminar 0.000..0.007, correr -0.000..0.131
+ok   sin NaN (dt 0.050) 
+ok   los pies no se hunden (dt 0.050) punto más bajo -0.000
+ok   siempre hay un pie cerca del suelo al caminar (dt 0.050) máx 0.006
+ok   las manos no atraviesan la barriga (dt 0.050) 0 cuadros 
+  pie más bajo: quieto -0.000, caminar 0.001..0.006, correr -0.000..0.126
+ok   al detenerse queda de pie, quieto piernas 0.06 / 0.00
+ok   jump: sin NaN ni saltos de pose giro máx. 0.228 rad por cuadro
+ok   jump: la cadera se mueve suave 0.0526 por cuadro
+ok   jump: los pies no se hunden punto más bajo 0.000, más alto 0.257
+ok   jump: despega del suelo y vuelve pies hasta 0.26
+ok   jump corriendo: sin NaN ni saltos de pose giro máx. 0.227 rad por cuadro
+ok   jump corriendo: la cadera se mueve suave 0.0356 por cuadro
+ok   jump corriendo: los pies no se hunden punto más bajo -0.000, más alto 0.486
+ok   jump corriendo: despega del suelo y vuelve pies hasta 0.49
+ok   sit: sin NaN ni saltos de pose giro máx. 0.303 rad por cuadro
+ok   sit: la cadera se mueve suave 0.0098 por cuadro
+ok   sit: los pies no se hunden punto más bajo -0.000, más alto 0.048
+ok   sentarse: la cadera baja cadera a 0.89
+ok   stand: sin NaN ni saltos de pose giro máx. 0.086 rad por cuadro
+ok   stand: la cadera se mueve suave 0.0077 por cuadro
+ok   stand: los pies no se hunden punto más bajo 0.000, más alto 0.038
+ok   pisada, piso plano: sin NaN ni saltos de pose giro máx. 0.157 rad (toeR t=0.87); sin pisada en lo plano 0.159
+ok   pisada, piso plano: los pies no se meten en el piso lo más hundido -0.000 (footL t=0.50 x=-2.07)
+ok   pisada, piso plano: la cadera se mueve suave 0.0161 por cuadro
+ok   pisada, subir y bajar un bordillo: sin NaN ni saltos de pose giro máx. 0.267 rad (shinL t=3.32); sin pisada en lo plano 0.156
+ok   pisada, subir y bajar un bordillo: los pies no se meten en el piso lo más hundido -0.000 (footR t=0.35 x=-2.13)
+ok   pisada, subir y bajar un bordillo: la cadera se mueve suave 0.0345 por cuadro
+ok   pisada, subir escalones: sin NaN ni saltos de pose giro máx. 0.354 rad (shinL t=3.28); sin pisada en lo plano 0.166
+ok   pisada, subir escalones: los pies no se meten en el piso lo más hundido -0.000 (footL t=0.88 x=-1.27)
+ok   pisada, subir escalones: la cadera se mueve suave 0.0471 por cuadro
+ok   pisada, subir una rampa: sin NaN ni saltos de pose giro máx. 0.158 rad (toeR t=0.87); sin pisada en lo plano 0.157
+ok   pisada, subir una rampa: los pies no se meten en el piso lo más hundido 0.000 (footL t=0.37 x=-1.78)
+ok   pisada, subir una rampa: la cadera se mueve suave 0.0197 por cuadro
+ok   pisada, correr por la vereda: sin NaN ni saltos de pose giro máx. 0.243 rad (shinR t=1.62); sin pisada en lo plano 0.223
+ok   pisada, correr por la vereda: los pies no se meten en el piso lo más hundido -0.001 (footL t=1.75 x=5.42)
+ok   pisada, correr por la vereda: la cadera se mueve suave 0.0219 por cuadro
+ok   pisada: quieto en la escalera, cada pie sobre su escalón 0.000 / 0.000
+ok   pisada: el pie apoyado no patina más que la captura sola al doblar sin pisada 0.158, con pisada 0.158
+ok   pisada: caminando en lo plano la pose queda como la captura 0.000 (footR t=4.33)
+ok   mirar: la cabeza gira hacia lo que mira izquierda 1.11, derecha -1.11 rad
+ok   mirar: algo que queda atrás no lo tuerce -0.00
+ok   mirar: algo arriba al frente no lo gira de lado -0.00
+ok   parado: la cabeza mira hacia donde va el pecho si no hay nada que mirar 0.12 rad
+ok   respira: el pecho se mueve, poco 0.0274
+ok   toda la malla tiene su lugar en la textura 0 fuera
+ok   la cara lleva su parte de la textura 531 vértices
+ok   vendedor parado: cada vértice sabe si se encoge 360 de 384
+ok   vendedor parado: de 2.87 m arriba a 1.84 m en la vista baja 
+ok   vendedor con carretilla: cada vértice sabe si se encoge 360 de 384
+ok   vendedor con carretilla: de 2.87 m arriba a 1.84 m en la vista baja 
+ok   el de la carretilla: las manos siguen en el manubrio (x 0,70 a 0,95) 0.90 m
+ok   sin trackFeet no hay aFoot 
+ok   la gente suelta a la misma escala: UP × LOW 0.928
+ok   animar cuesta poco 24.4 µs por cuadro
+ok   animar con la pisada cuesta poco 27.3 µs por cuadro
+ok   el protagonista trae jab, recto, gancho y guardia de boxeadores reales punchL punchR hookR ready
+ok   cada golpe pega antes de poder encadenar el siguiente 
+ok   pegar con la animación nueva no rompe el esqueleto 
+todo bien

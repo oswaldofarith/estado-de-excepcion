@@ -1,0 +1,32 @@
+vc-bosquira-bosquira   12176 vértices   5976 triángulos  742×7×329 m
+vc-casole-casole     13568 vértices   6672 triángulos  413×7×719 m
+vc-cl-brisana        10016 vértices   4896 triángulos  290×7×507 m
+vc-cl-floreana        8960 vértices   4368 triángulos  263×7×582 m
+vc-cl-paradisa        3632 vértices   1704 triángulos  323×7×195 m
+vc-cl-pontiana        8992 vértices   4312 triángulos  318×7×370 m
+vc-cl-soleana         7472 vértices   3624 triángulos  319×7×212 m
+vc-matices-matices   14864 vértices   7320 triángulos  925×7×749 m
+vc-natura            10208 vértices   4992 triángulos  490×7×312 m
+vc-pp-village         8480 vértices   4128 triángulos  326×7×439 m
+vc-pp-village2        8960 vértices   4368 triángulos  401×7×335 m
+vc-sambo-hollywoodpark    4736 vértices   2256 triángulos  288×7×452 m
+vc-sambo-madisonpark    2336 vértices   1056 triángulos  155×7×261 m
+vc-sambo-manhattanpark    2048 vértices    912 triángulos  191×7×227 m
+vc-sambo-sambocity   35072 vértices  16776 triángulos  802×7×1361 m
+vc-smcg-santamariadecasagrande   13808 vértices   6792 triángulos  591×7×992 m
+vc-villaclub         64304 vértices  30960 triángulos  2136×7×2605 m
+vc-vistana-vistana1000    8896 vértices   4264 triángulos  452×7×416 m
+vc-vistana-vistana2000    9104 vértices   4440 triángulos  432×7×306 m
+vc-piazza             1500 vértices    686 triángulos  55×11×45 m
+vc-plazalaguna        1212 vértices    542 triángulos  37×11×42 m
+vc-plazalaguna2       1452 vértices    662 triángulos  51×10×57 m
+vc-plazacl            1356 vértices    614 triángulos  29×9×38 m
+vc-ppshops            1164 vértices    518 triángulos  77×11×66 m
+vc-plazole            1500 vértices    686 triángulos  56×11×74 m
+vc-eldorado           5364 vértices   2466 triángulos  279×20×270 m
+vc-platinum            932 vértices    474 triángulos  115×55×121 m
+vc-parque             7094 vértices   3144 triángulos  113×7×91 m
+vc-colibri           10112 vértices   3476 triángulos  42×15×42 m
+computadora: sitios 29 triángulos si se arman todos 133084 tramos de muro 3876 sólidos 145
+claves ?en= brisanacasalaguna brisana floreanacasalaguna floreana paradisacasalaguna paradisa pontianacasalaguna pontiana soleanacasalaguna soleana naturavillaclub natura villageplazaparque village hollywoodparksambocity hollywoodpark madisonparksambocity madisonpark manhattanparksambocity manhattanpark vistana1000vistana vistana1000 vistana2000vistana vistana2000 villaclub urbanizacionvillaclub santamariadecasagrande casagrande santamaria casalaguna urbanizacioncasalaguna sambocity sambo vistana bosquira urbanizacionbosquira plazaparquevillage matices urbanizacionmatices casole ladolcevita casoleladolcevita piazzavillaclub lapiazzavillaclub piazzavc plazalaguna ccplazalaguna plazalaguna2 plazalagunaii plazacasalaguna plazacomercialcasalaguna plazaparque plazaparqueshops towncenter plazaparquetowncenter plazole plazoleplaza eldorado cceldorado centrocomercialeldorado riocentroeldorado platinum edificioplatinum millenium milleniumtowers ciudadmillenium centrolaaurora parquelaaurora parquemunicipallaaurora auroracentro colibri monumentocolibri monumentoalcolibri redondeldenatura
+celular: sitios 29 triángulos si se arman todos 131320 tramos de muro 3876 sólidos 145

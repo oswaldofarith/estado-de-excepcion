@@ -1,0 +1,13 @@
+MAL: franjas.json está viejo: hay que correr «node pipeline/franjas.mjs»
+franjas: 166 de 189 urbanizaciones, 27804 m, 2292 árboles, 243 chunks, 149 KB
+MAL: casa quitada que no está en su chunk 11_-22 2214.7 -4343.9
+MAL: casa quitada que no está en su chunk 11_-22 2238.5 -4294
+MAL: casa quitada que no está en su chunk 5_-55 1111.9 -10956.3
+MAL: casa quitada que no está en su chunk 11_-28 2237 -5578.3
+MAL: casa quitada que no está en su chunk 18_-65 3682.2 -12925.5
+casas de relleno que se quitan de la franja: 127
+MAL: la cuenta de casas quitadas no cuadra 127 132
+MAL: árbol dentro de un edificio 1114.5 -10958.5
+2526 pedazos de césped (5052 triángulos en todo el mapa), 2292 árboles; un pedazo se sale como mucho 19.9 m de su chunk
+armado: 7245 pedazos en la malla del suelo
+8 errores

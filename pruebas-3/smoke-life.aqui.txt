@@ -1,0 +1,39 @@
+bus en Prueba 1: a lo largo 3.9 m, de lado 4.03 m (ideal 4.00), rumbo -0°
+bus en Prueba 2: a lo largo 3.1 m, de lado -4.01 m (ideal -4.00), rumbo 180°
+bus en Prueba 0: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+bus en Prueba 1: a lo largo 3.9 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 1: a lo largo 3.9 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 1: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+bus en Prueba 2: a lo largo 3.9 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 2: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+bus en Prueba 2: a lo largo 3.9 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 0: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+paradas de bus: hasta 4 personas esperando, 1 sentadas en la banca
+2 min simulados en 10.9 s · update 2.97 ms en promedio, 215.9 ms el peor
+máximos: carros 19, buses Metrovía 4, buses en andén 3, paradas 10, peatones vereda 42, parque 14, esperando 14
+buses en troncal: 5 (metro, metro2_T1), lo más lejos del centro de su calzada 2.5 m, detenido como mucho 6.1 s
+articulados: 5 paradas, 5 con sus puertas frente a las del andén
+a las 3 de la mañana: {"cars":9,"peds":11,"crowd":44,"peatones3d":0,"scale":1,"buses":3,"routed":["T1 metro2_T1 860/1400","T2 metro2_T2 928/1400","T1 metro2_T1 488/1400"],"headway":60,"docked":0,"waiting":15,"atStops":2,"stops":2,"park":14,"walkers":2,"areas":2}
+frecuencia Prueba este: pasaron 2 buses en 11 min, cada 3.9 min
+frecuencia Prueba oeste: pasaron 3 buses en 11 min, cada 4.1 min, 4.0 min
+variedad en 3000: man 35 %, bag 20 %, woman 34 %, falda o vestido 19 %, pelo largo 40 %, celular 51 %, umbrella 7 %, teen 14 %, cap 19 %, old 12 %, straw 3 %, encorvado 12 %, backpack 12 %, kid 5 %
+de pie: pie a 0.03 m, cabeza a 2.72 m (escala 1.55)
+no llegó el articulado TypeError: document.createElementNS is not a function
+    at createElementNS (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:1865:18)
+    at ImageLoader.load (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:46176:17)
+    at TextureLoader.load (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:46584:10)
+    at file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:45332:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:45330:10)
+    at carTex (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/car3d.js:66:43)
+    at pideBus (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/bus3d.js:26:84)
+    at Object.lodBus [as lod] (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/bus3d.js:54:28)
+    at updateCarLods (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/src/carmodels.js:332:25)
+ropa en capwell: seleccion 8 %, zapatillas 50 %, emelec 55 %, gafas 24 %, gorra 19 %, licra 8 %, pantaloneta 5 %, barcelona 4 %, guayabera 0 %
+ropa en gimnasio: pantaloneta 35 %, zapatillas 77 %, gorra 15 %, licra 32 %, top 23 %, gafas 18 %, barcelona 3 %, emelec 1 %, seleccion 2 %, guayabera 2 %
+ropa en barrio: barcelona 12 %, zapatillas 62 %, gafas 23 %, pantaloneta 23 %, gorra 21 %, licra 8 %, emelec 3 %, seleccion 8 %, guayabera 2 %
+ropa en centro: barcelona 7 %, gafas 23 %, guayabera 10 %, gorra 15 %, traje 11 %, emelec 5 %, licra 2 %, zapatillas 24 %, seleccion 4 %, pantaloneta 4 %
+ropa en mercado: seleccion 5 %, gafas 15 %, pantaloneta 3 %, gorra 14 %, indigena 33 %, zapatillas 33 %, barcelona 9 %, emelec 2 %, licra 2 %, guayabera 1 %
+ropa en ciudad: gafas 23 %, zapatillas 48 %, seleccion 7 %, gorra 20 %, barcelona 12 %, emelec 4 %, pantaloneta 4 %, guayabera 2 %, licra 3 %
+paradas que dibujó streets.js en 900 m de avenida: 2
+vida urbana: bien

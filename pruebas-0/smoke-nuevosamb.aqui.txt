@@ -1,0 +1,15 @@
+aproximados: lacostaclub, country club: el campo, los lagos, los greens y los edificios, Hombre Renacido: el lugar en el redondel y la forma, hospital, consultorios, oficinas
+edificios en la zona 1723 chunks 50 el más lleno 94 mediana 29
+ns-lacosta        1320 vértices    658 triángulos  55×9×54 m
+ns-golf          66262 vértices  33268 triángulos  1313×10×845 m
+ns-ccclub        81719 vértices  37947 triángulos  702×18×536 m
+ns-ccportada       896 vértices    416 triángulos  13×8×21 m
+ns-santiago       5164 vértices   2318 triángulos  131×55×150 m
+ns-bulevar        6656 vértices   3136 triángulos  43×8×280 m
+ns-redondel       3063 vértices   1644 triángulos  45×8×44 m
+ns-renacido      11844 vértices   4084 triángulos  22×8×21 m
+ns-pk-countryclub    2036 vértices    874 triángulos  78×7×133 m
+ns-pk-hospital    1892 vértices    802 triángulos  45×7×90 m
+computadora: sitios 10 triángulos si se arman todos 85147 tramos de muro 0 sólidos 21
+claves ?en= nuevas 24: casaclublacosta clublacosta entradalacosta garitalacosta countryclubsamborondon guayaquilcountryclubsamborondon countryclubnuevosamborondon gccsamborondon golfsamborondon clubdegolfsamborondon portadacountry portadacountryclub entradacountryclub hombrerenacido monumentohombrerenacido renacido elhombrerenacido hospitalsantiago hospitalsantiagosamborondon santiagodelnuevosamborondon santiagonuevosamborondon nuevosamborondon islaherminia herminia
+celular: sitios 10 triángulos si se arman todos 61999 tramos de muro 0 sólidos 21

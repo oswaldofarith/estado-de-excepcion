@@ -1,0 +1,11 @@
+entrada oeste (Pedro Moncayo): 12 m de ancho, a 11 % del centro de su lado
+entrada norte (Víctor Manuel Rendón): 10 m de ancho, a 13 % del centro de su lado
+entrada este (Lorenzo de Garaycoa): 12 m de ancho, a 6 % del centro de su lado
+entrada sur (José Vélez): 10 m de ancho, a 1 % del centro de su lado
+calles de carros: ninguna toca la reja; la más cercana (Seis de Marzo) queda a 1.3 m (borde de calzada); vereda exterior más cercana a 1.5 m; veredas que entran por cada entrada: {"este":1,"oeste":1,"norte":1,"sur":1}
+peatones: 3915 pasos posibles alrededor del parque, ninguno atraviesa la reja (el más cercano pasa a 0.79 m); 3 pasan primero por la esquina; entran por {"este":27,"oeste":27,"norte":18,"sur":6} y salen por {"este":18,"oeste":18,"norte":9,"sur":9}
+computadora: reja de 656 m en 14 tramos, 15368 triángulos
+faroles del parque dentro de la reja: 30
+celular: reja de 656 m en 14 tramos, 8984 triángulos
+caminando: 25417 m² libres dentro del parque, todos alcanzables; cada entrada sola lleva a la plaza; sin huecos fuera de las entradas
+todo ok

@@ -1,0 +1,81 @@
+Animaciones
+  ✓ todas las poses salen completas (sin NaN y con los giros normalizados)
+  ✓ ningún pie se hunde más de 4 cm en el piso
+  ✓ cada golpe pega antes de poder encadenar el siguiente
+  ✓ los puñetes llegan con el brazo estirado al frente
+  ✓ el gancho sube hasta la quijada
+  ✓ la patada baja pega a la altura de la pierna
+  ✓ la patada alta pega a la altura de la cabeza
+  ✓ la patada con salto llega con la pierna estirada
+  ✓ en la patada con salto los dos pies van en el aire
+  ✓ tres puñetes: derecha, izquierda y gancho
+  ✓ puñete y dos patadas: puñete, patada baja y patada alta
+  ✓ de un golpe al siguiente ningún hueso salta (máx 0.63 rad por cuadro)
+Pelea
+  ✓ P P P: salen los tres golpes y los tres llegan (3)
+  ✓ P P P es el combo derecha, izquierda y gancho
+  ✓ el tercer golpe del combo lo tumba
+  ✓ cae hacia atrás, lejos del jugador
+  ✓ a los pocos segundos se levanta
+  ✓ y se va asustado
+  ✓ P K K: puñete, patada baja y patada alta (Combo: derecha, patada baja y patada alta)
+  ✓ y lo tumba
+  ✓ un puñete suelto le quita 1 de 3 y no lo tumba
+  ✓ el segundo tampoco
+  ✓ si lo dejas unos segundos, se recupera
+  ✓ al tercer golpe seguido, cae
+  ✓ patada baja y patada de frente: le queda 1 de 3
+  ✓ K K K: patada baja, de frente y alta, y lo tumba (Combo: patada baja, patada de frente y patada alta)
+  ✓ P K K apretado de corrido: salen los tres (3) y arma el combo
+  ✓ patada en el aire: sale la patada con salto
+  ✓ la patada con salto tumba de una
+  ✓ corriendo, la patada también sale con salto y tumba
+  ✓ a los niños no se les pega
+  ✓ manejando no hay golpes
+  ✓ un valiente, tras el primer golpe, se cuadra a pelear
+  ✓ y si no te cubres, te pega (4 golpes)
+  ✓ cubriéndote, sus golpes se quedan en los brazos (4 parados)
+  ✓ y no te hacen daño
+  ✓ sin cubrirte, a la larga te tumban
+  ✓ y te levantas entero
+  ✓ pegarle a un policía lo tumba al tercer golpe y sube la alerta
+  ✓ el conductor que bajaste también cae con un combo
+  ✓ los que están cerca se asustan y se alejan
+De frente al oponente
+  ✓ con alguien peleándole, queda enfocado
+  ✓ de lado, nunca deja de mirarlo (se desvía 1° como mucho)
+  ✓ y lo rodea (-67°, entre 1.8 y 2.1 m)
+  ✓ con el paso de costado (pasoBR)
+  ✓ y por darle la vuelta no lo suelta
+  ✓ al soltar, se queda quieto con los puños arriba
+  ✓ desde arriba, dos toques a la derecha: se corre 1.6 m a ese lado y lo sigue mirando
+  ✓ desde arriba, dos toques a la izquierda: se corre 1.6 m a ese lado y lo sigue mirando
+  ✓ desde arriba, dos toques atrás: queda a 3.5 m, fuera del alcance de sus golpes
+  ✓ desde arriba, dos toques adelante: de 3.8 a 1.3 m
+  ✓ en la vista baja, dos toques a la derecha: se corre 1.6 m a ese lado y lo sigue mirando
+  ✓ en la vista baja, dos toques a la izquierda: se corre 1.6 m a ese lado y lo sigue mirando
+  ✓ en la vista baja, dos toques atrás: queda a 3.5 m, fuera del alcance de sus golpes
+  ✓ en la vista baja, dos toques adelante: de 3.8 a 1.3 m
+  ✓ derecha + puñete, juntos: hookSideR, y llega
+  ✓ derecha + puñete, un poco después: hookSideR, y llega
+  ✓ derecha + puñete, el golpe primero: hookSideR, y llega
+  ✓ izquierda + puñete, juntos: hookSideL, y llega
+  ✓ izquierda + puñete, un poco después: hookSideL, y llega
+  ✓ izquierda + puñete, el golpe primero: hookSideL, y llega
+  ✓ adelante + puñete, juntos: jumpPunch, y llega
+  ✓ adelante + puñete, un poco después: jumpPunch, y llega
+  ✓ adelante + puñete, el golpe primero: jumpPunch, y llega
+  ✓ adelante + patada, juntos: jumpKick, y llega
+  ✓ adelante + patada, un poco después: jumpKick, y llega
+  ✓ adelante + patada, el golpe primero: jumpKick, y llega
+  ✓ esquivando a un lado cuando lanza, no llega (0 de 20; sin esquivar, 20)
+  ✓ machacando dos toques, salen 6 evasiones en 4 s
+  ✓ sin oponente, dos toques no hacen nada y camina como siempre
+  ✓ con alguien que solo pasa, tampoco
+  ✓ un paso atrás no lo suelta
+  ✓ caminando un rato en sentido contrario, lo suelta
+  ✓ corriendo en sentido contrario, lo suelta enseguida
+  ✓ cuando cae, vuelve a caminar normal
+  ✓ ni caminando ni esquivando atraviesa a nadie (0.87 y 2.25 m)
+
+Todo bien

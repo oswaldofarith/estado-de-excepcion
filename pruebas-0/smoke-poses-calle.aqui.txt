@@ -1,0 +1,16 @@
+ok   computadora: salen todas {"cubre":28,"saluda":46,"responde":13,"celular":9,"cintura":5,"beso":13,"zapatos":6,"pasadores":9,"corre":17,"brazos":6,"peina":8,"cabeza":5,"taxi":8,"cielo":6,"reloj":6}
+ok   computadora: pocos a la vez 0.8 en promedio, 3 como mucho
+ok   computadora: nadie se queda pegado 0
+ok   computadora: en la vereda, nunca huyendo, caído, con perro, ni soltando a su hijo 0 en la calzada, 0 indebidos
+ok   computadora: para el taxi en el filo y mirando a la calle 958 cuadros, giro hasta 0.60, a 0.78 m
+ok   computadora: no los atropellan más que antes 90 contra 104 en 14 minutos {"camina":56,"se aparta":34} contra {"se aparta":36,"camina":68}
+ok   computadora: no pesa 0.85 contra 0.54 ms por cuadro
+ok   teléfono: salen todas {"saluda":57,"responde":21,"brazos":10,"pasadores":12,"taxi":10,"zapatos":12,"reloj":8,"peina":10,"cintura":10,"celular":9,"beso":10,"corre":20,"cubre":21,"cielo":10,"cabeza":7}
+ok   teléfono: pocos a la vez 0.6 en promedio, 4 como mucho
+ok   teléfono: nadie se queda pegado 0
+ok   teléfono: en la vereda, nunca huyendo, caído, con perro, ni soltando a su hijo 0 en la calzada, 0 indebidos
+ok   teléfono: para el taxi en el filo y mirando a la calle 1082 cuadros, giro hasta 0.60, a 0.78 m
+ok   teléfono: no los atropellan más que antes 69 contra 66 en 24 minutos {"camina":41,"se aparta":28} contra {"camina":37,"se aparta":29}
+ok   teléfono: no pesa 0.22 contra 0.21 ms por cuadro
+
+Todo bien

@@ -1,0 +1,27 @@
+bien  manglar 0: sin NaN
+bien  manglar 0: 252 triángulos (máx 400)
+bien  manglar 0: alto -0.08..4.47 m
+bien  manglar 1: sin NaN
+bien  manglar 1: 152 triángulos (máx 400)
+bien  manglar 1: alto -0.12..8.57 m
+bien  manglar 2: sin NaN
+bien  manglar 2: 40 triángulos (máx 400)
+bien  manglar 2: alto 0.29..2.14 m
+bien  las raíces del mangle de orilla tocan el agua
+bien  orilla natural: 38 en el agua, 47 en tierra, 0 del lado equivocado
+bien  densidad en el agua 38 por 200 m
+bien  orilla con casas: manglar solo en el agua
+bien  franja de orilla armada
+bien  franja vacía no crea malla
+bien  reflejos de faroles
+bien  shore.json: 66/66 polígonos coinciden con water.json (si no, correr node pipeline/build-shore.mjs)
+bien  shore.json: 6827 tramos naturales válidos
+bien  el Daule y el Guayas tienen orilla natural
+bien  water.js no agrega lanchas
+bien  lechuguín: 364 triángulos (máx 500)
+bien  lechuguín: alto -0.03..0.79 m
+bien  lechuguines en el río: 90 de 90
+bien  bajan con la corriente: 22.1 m en 30 s (90 balsas)
+bien  siguen dentro del río
+bien  lejos del río no se dibujan
+todo bien

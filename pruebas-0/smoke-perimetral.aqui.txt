@@ -1,0 +1,35 @@
+peri: hide,front,notes,aprox,spots,lots,bl,osm,ind,amb,mall,hosp,ocho,puente | aprox ocho | notas -
+plantas 239 | con nombre 155 | galpones 765
+edificios en la zona 121517
+  ?en=mallelfortin -7203 -9101 aviso: pe-mall
+  ?en=hospitaluniversitario -7066 -10538 aviso: pe-hosp
+  ?en=entradadela8 -7218 -7938 aviso: pe-ocho,pe-i1526762227
+  ?en=casuarina -7218 -7938 aviso: pe-ocho,pe-i1526762227
+  ?en=perimetral -7149 -9697 aviso: -
+  ?en=perimetralnorte -6710 -11831 aviso: -
+  ?en=viaadaule -5979 -9623 aviso: pe-i1526788578,pe-i1134957173,pe-i1526788579
+  ?en=pascuales -5661 -13456 aviso: -
+  ?en=prosperina -6141 -5879 aviso: -
+  ?en=laflorida -5391 -7166 aviso: -
+  ?en=panchojacome -6924 -6920 aviso: -
+  ?en=montebello -6676 -11849 aviso: -
+  ?en=bastionpopular -4693 -10880 aviso: -
+  ?en=elfortin -7689 -8523 aviso: -
+  ?en=zonaindustrial -6691 -14130 aviso: pe-zona
+  ?en=puentevicenterocafuerte -4640 -14130 aviso: pe-puente
+  ?en=narcisadejesus -3936 -13020 aviso: -
+  ?en=franciscodeorellana -4617 -13899 aviso: -
+  ?en=terminalpascuales -7232 -13181 aviso: -
+  ?en=centralenriquegarcia -7018 -15453 aviso: pe-i232634468
+  ?en=acesco -6803 -14554 aviso: pe-zona
+  ?en=pronaca -6730 -14356 aviso: pe-zona
+  ?en=agripac 7120 619 aviso: -
+  computadora pe-mall vértices 1892 mallas 3
+  computadora pe-hosp vértices 1372 mallas 3
+  computadora pe-ocho vértices 2168 mallas 2
+  computadora lugares 242 | vértices de todos 497160 | el más pesado pe-i1565053315 4244 | avisos 162 | sólidos 1094
+  celular pe-mall vértices 1748 mallas 3
+  celular pe-hosp vértices 1108 mallas 3
+  celular pe-ocho vértices 1304 mallas 2
+  celular lugares 242 | vértices de todos 376224 | el más pesado pe-i1352375509 2672 | avisos 162 | sólidos 1094
+perimetral: todo bien

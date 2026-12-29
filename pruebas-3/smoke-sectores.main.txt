@@ -1,0 +1,8 @@
+bien: los ocho sectores · norte,samborondon,daule,duran,oeste,costa,centro,sur
+bien: los nombres
+bien: cada barrio cae en su sector · {"norte":89,"costa":20,"duran":15,"samborondon":23,"oeste":53,"daule":87,"sur":29,"centro":14}
+bien: hay barrios de los ocho sectores · {"norte":89,"costa":20,"duran":15,"samborondon":23,"oeste":53,"daule":87,"sur":29,"centro":14}
+bien: ajustes de antes: la Aurora pasa al Daule, el Norte también a Samborondón, el Oeste a la vía a la Costa y el Centro al Sur · {"m_x":{"daule":3,"duran":0,"oeste":2,"costa":2,"norte":4,"samborondon":4,"centro":0.25,"sur":0.25}}
+bien: el Daule de antes (la vía a Daule) no pasa a ningún sector de ahora
+bien: los ajustes de ahora se quedan como están, también al leerlos otra vez · {"m_x":{"daule":2,"sur":0,"samborondon":3}}
+todo bien

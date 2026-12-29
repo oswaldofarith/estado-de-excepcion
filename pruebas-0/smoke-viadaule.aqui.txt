@@ -1,0 +1,14 @@
+vd-vd-cs-este         5360 vértices   2568 triángulos  351×7×281 m
+vd-vd-cs-viii         5168 vértices   2472 triángulos  243×7×254 m
+vd-vd-cs-xi           6080 vértices   2928 triángulos  265×7×252 m
+vd-vd-cs-xii          4256 vértices   2016 triángulos  173×7×219 m
+vd-vd-cs-xiii         4304 vértices   2040 triángulos  160×7×228 m
+vd-peni              23056 vértices  11520 triángulos  522×14×580 m
+vd-regional          30672 vértices  15348 triángulos  435×14×424 m
+vd-roca              12628 vértices   6282 triángulos  125×16×108 m
+vd-cal1              13959 vértices   6925 triángulos  282×11×324 m
+vd-cal2              19706 vértices   9790 triángulos  442×11×517 m
+vd-zoo               26491 vértices  13306 triángulos  256×8×271 m
+computadora: sitios 11 triángulos si se arman todos 75195 tramos de muro 423 sólidos 49
+claves ?en= ciudadsantiagoviii santiagoviii ciudadsantiagoxi santiagoxi ciudadsantiagoxii santiagoxii ciudadsantiagoxiii santiagoxiii ciudadsantiago santiago urbanizacionciudadsantiago penitenciaria penitenciariadellitoral peni litoral carcel regional carcelregional cpl8 carcelregionalguayaquil laroca carcellaroca roca parquecalifornia california parqueempresarialcalifornia california1 parquecalifornia1 california2 parquecalifornia2 pantanal elpantanal zoologicoelpantanal zoopantanal zoologico zoo lagodecapeira capeira lagunadecapeira countryclub guayaquilcountryclub country loslojas lojas recintoloslojas viadaulekm17 km17 viadaulekm22 km22
+celular: sitios 11 triángulos si se arman todos 60703 tramos de muro 423 sólidos 49

@@ -1,0 +1,12 @@
+Salsa Brava        canciones/segmentos   9 · locutor   8 · 136 nodos por segundo · guitarras guardadas 0
+Perreo del Puerto  canciones/segmentos   6 · locutor   5 · 35 nodos por segundo · guitarras guardadas 0
+Sabor Manglar      canciones/segmentos   6 · locutor   5 · 67 nodos por segundo · guitarras guardadas 0
+Radio Lagrimón     canciones/segmentos   7 · locutor   6 · 20 nodos por segundo · guitarras guardadas 32
+La Voz del Estero  canciones/segmentos  40 · locutor  39 · 10 nodos por segundo · guitarras guardadas 0
+cambio de emisora (13 veces y una hacia atrás): emisora -1
+Salsa Brava        locutor: 1310 líneas, 638 distintas, la más repetida 17 veces · toque de queda de noche 21, de día 1
+Perreo del Puerto  locutor: 1334 líneas, 664 distintas, la más repetida 15 veces · toque de queda de noche 18, de día 1
+Sabor Manglar      locutor: 1347 líneas, 627 distintas, la más repetida 18 veces · toque de queda de noche 20, de día 1
+Radio Lagrimón     locutor: 1329 líneas, 605 distintas, la más repetida 17 veces · toque de queda de noche 22, de día 0
+La Voz del Estero  locutor: 1075 líneas, 401 distintas, la más repetida 25 veces · toque de queda de noche 68, de día 14
+radio bien

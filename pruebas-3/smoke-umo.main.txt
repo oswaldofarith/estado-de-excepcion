@@ -1,0 +1,68 @@
+ok    pesa poco 285 KB
+ok    triángulos cerca 7600 + 2159, lejos 1650 + 88, transparente 236
+ok    piezas cerca sin números rotos 
+ok    piezas lejos sin números rotos 
+ok    piezas vidrio sin números rotos 
+ok    firme: sin números rotos 
+ok    firme: las manos agarran 0.0 cm
+ok    firme: nada se estira 3.2 cm
+ok    firme: los pies pisan 0.000 a 0.000
+ok    firme: el alto 1.86
+ok    descanso: sin números rotos 
+ok    descanso: las manos agarran 0.0 cm
+ok    descanso: nada se estira 11.3 cm
+ok    descanso: los pies pisan 0.000 a 0.000
+ok    descanso: el alto 1.85
+ok    descanso: el escudo no se hunde 0.01
+ok    guardia: sin números rotos 
+ok    guardia: las manos agarran 0.0 cm
+ok    guardia: nada se estira 4.6 cm
+ok    guardia: los pies pisan 0.000 a 0.000
+ok    guardia: el alto 1.85
+ok    guardia: el escudo no se hunde 0.38
+ok    alerta: sin números rotos 
+ok    alerta: las manos agarran 0.0 cm
+ok    alerta: nada se estira 8.8 cm
+ok    alerta: los pies pisan 0.000 a 0.000
+ok    alerta: el alto 1.78
+ok    alerta: el escudo no se hunde 0.41
+ok    caido: sin números rotos 
+ok    caido: las manos agarran 0.0 cm
+ok    caido: nada se estira 14.7 cm
+ok    guardia andando: sin números rotos 
+ok    guardia andando: las manos agarran 0.0 cm
+ok    guardia andando: nada se estira 7.3 cm
+ok    guardia andando: los pies pisan 0.000 a 0.000
+ok    guardia andando: el alto 1.84
+ok    guardia andando: el escudo no se hunde 0.35
+ok    alerta andando: sin números rotos 
+ok    alerta andando: las manos agarran 0.0 cm
+ok    alerta andando: nada se estira 8.7 cm
+ok    alerta andando: los pies pisan 0.000 a 0.000
+ok    alerta andando: el alto 1.82
+ok    alerta andando: el escudo no se hunde 0.40
+ok    firme andando: sin números rotos 
+ok    firme andando: las manos agarran 0.0 cm
+ok    firme andando: nada se estira 7.2 cm
+ok    firme andando: los pies pisan 0.000 a 0.000
+ok    firme andando: el alto 1.85
+ok    salen los 7: seis con cuerpo y uno de cajas 6 y 1
+ok    en cinco llamadas 
+ok    escondidos con su grupo 
+ok    apagados en el panel no salen 
+ok    y vuelven 
+ok    cuesta poco 0.001 ms por agente
+ok    se van con su lugar 
+ok    sin alerta no hay cordón 
+ok    con alerta 4 cierran una calle más adelante Avenida 0 a 135 m, 8 agentes
+ok    se ven 
+ok    fight.js y la detención los cuentan 
+ok    a pie, avanzan con el visor abajo 8.8 m
+ok    avisan una vez 
+ok    un carro los hace apartarse, y al que alcanza lo tumba 0 golpeados de 8
+ok    se levantan 
+ok    sin alerta descansan 
+ok    y se van 
+ok    se libera 
+
+Todo bien

@@ -1,0 +1,3 @@
+edificios quitados en la manzana 7 · de afuera tapados por error 0
+multicomercio: vértices 42184 mallas 8 altura 48.7 m
+multicomercio: todo bien

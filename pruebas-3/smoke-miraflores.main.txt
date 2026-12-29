@@ -1,0 +1,10 @@
+lugares 8 sólidos 38 muros 51 ocultos 194
+albanborja     vértices 14716
+beisbol        vértices 5872
+unamuno        vértices 3984
+fedenador      vértices 4896
+patinodromo    vértices 5220
+colegio28      vértices 8804
+doloressucre   vértices 14174
+clubnacional   vértices 22956
+miraflores ok

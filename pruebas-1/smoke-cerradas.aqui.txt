@@ -1,0 +1,12 @@
+urbanizaciones cerradas de Samborondón: 202
+lagunadelsol {"dentro":629,"rejasAntes":469,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":50,"tiendasDespues":0,"tiendasDentro":0,"tiendasFuera":0}
+batan {"dentro":300,"rejasAntes":232,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":23,"tiendasDespues":5,"tiendasDentro":0,"tiendasFuera":5}
+cortijo {"dentro":158,"rejasAntes":114,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":30,"tiendasDespues":14,"tiendasDentro":0,"tiendasFuera":14}
+celeste {"dentro":895,"rejasAntes":452,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":100,"tiendasDespues":11,"tiendasDentro":0,"tiendasFuera":11}
+puntilla {"dentro":311,"rejasAntes":232,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":41,"tiendasDespues":11,"tiendasDentro":0,"tiendasFuera":11}
+salitre {"dentro":776,"rejasAntes":530,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":89,"tiendasDespues":7,"tiendasDentro":0,"tiendasFuera":7}
+sauces {"dentro":0,"rejasAntes":0,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":171,"tiendasDespues":171,"tiendasDentro":0,"tiendasFuera":171}
+guasmo {"dentro":0,"rejasAntes":0,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":201,"tiendasDespues":201,"tiendasDentro":0,"tiendasFuera":201}
+villaclub {"dentro":0,"rejasAntes":0,"rejasDespues":0,"lanforDespues":0,"cambiosFuera":0,"tiendasAntes":57,"tiendasDespues":57,"tiendasDentro":0,"tiendasFuera":57}
+casas de Samborondón que tenían rejas: 2029; tiendas de barrio quitadas: 285
+bien

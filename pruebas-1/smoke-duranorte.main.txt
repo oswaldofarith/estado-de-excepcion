@@ -1,0 +1,17 @@
+aproximados: pedregal, cantera
+cerro Peñón del Río: sí · altura en la cima 46.7 m · en el patio de la cantera 0.0 m
+edificios en la zona 18611 chunks 294 el más lleno 133 mediana 67
+dn-pedregal      19255 vértices   9506 triángulos  73×17×233 m
+dn-cantera        9178 vértices   4550 triángulos  341×47×592 m
+dn-j-parquelaprimavera    1156 vértices    588 triángulos  18×5×19 m
+dn-j-juegosprimavera1    1156 vértices    588 triángulos  19×5×18 m
+dn-j-areacomunprimavera1    1156 vértices    588 triángulos  18×5×19 m
+dn-j-parquerecreacionalprimavera1    1156 vértices    588 triángulos  18×5×19 m
+dn-j-juegosabelgilbert1     764 vértices    404 triángulos  19×5×18 m
+dn-j-juegos2abelgilbert1     956 vértices    500 triángulos  15×5×14 m
+dn-j-parqueabelgilbert1    1156 vértices    588 triángulos  19×5×18 m
+dn-j-parque2abelgilbert1    1156 vértices    588 triángulos  18×5×19 m
+dn-j-juegos3abelgilbert1     764 vértices    404 triángulos  19×5×18 m
+computadora: sitios 19 triángulos si se arman todos 19372 tramos de muro 75 sólidos 1
+claves ?en= nuevas 67: clubelpedregal clubpedregal pedregalduran elpedregalduran piscinadeolasduran parqueacuaticoduran canteradelpenon canterapenon canteraduran canteradelpenondelrio cerropenon cerropenondelrio cerrodelpenon cerroduran santuariodivinonino divinonino concatedraldivinonino concatedralduran iglesiadivinonino parquedivinonino secap secapduran maxcortez complejomaxcortez complejodeportivomaxcortez cementerioduran cementeriogeneralduran cementeriodeduran urbsangabriel cdlahectorcobos jardinesdeduran camposantojardinesdeduran parquelaprimavera juegosprimavera1 areacomunprimavera1 parquerecreacionalprimavera1 juegosabelgilbert1 juegos2abelgilbert1 parqueabelgilbert1 parque2abelgilbert1 juegos3abelgilbert1 primavera1 primaverai laprimavera1 ciudadelaprimavera1 abelgilbert1 abelgilbertponton1 ciudadelaabelgilbert1 pedromenendezgilbert pedromenendez ciudadelapedromenendez launion ciudadelalaunion launionduran hectorcobos ciudadelahectorcobos hectorcobosduran arbolitos losarbolitos elarbolito sangabriel urbanizacionsangabriel sangabrielduran penondelrio elpenon penondelrioduran parroquiapenondelrio
+celular: sitios 19 triángulos si se arman todos 19372 tramos de muro 75 sólidos 1

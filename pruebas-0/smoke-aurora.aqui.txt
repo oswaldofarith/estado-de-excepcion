@@ -1,0 +1,86 @@
+notas: Bolonia: solo 423 de 501 solares con casa
+Bolonia: 423 solares con casa; 2874 casas con fachada de La Rioja
+au-florencia      8096 vértices   3936 triángulos  239×7×396 m
+au-bari           8240 vértices   4008 triángulos  360×7×368 m
+au-genova         5888 vértices   2832 triángulos  182×7×406 m
+au-toscana        8336 vértices   4056 triángulos  297×7×316 m
+au-verona         6464 vértices   3120 triángulos  291×7×317 m
+au-napoles        6128 vértices   2952 triángulos  338×7×170 m
+au-padova         5888 vértices   2832 triángulos  334×7×239 m
+au-palermo        6560 vértices   3168 triángulos  136×7×300 m
+au-perugia        5360 vértices   2568 triángulos  321×7×308 m
+au-baypark        6320 vértices   3048 triángulos  243×7×354 m
+au-garita-asturias-0    2608 vértices   1304 triángulos  12×11×26 m
+au-asturias       2592 vértices   1296 triángulos  458×3×420 m
+au-garita-bolonia-0    2608 vértices   1304 triángulos  26×11×12 m
+au-bolonia        8640 vértices   4320 triángulos  363×3×550 m
+au-garita-almeria-0    2608 vértices   1304 triángulos  14×11×25 m
+au-garita-almeria-1    2608 vértices   1304 triángulos  12×11×26 m
+au-almeria        4512 vértices   2256 triángulos  378×3×377 m
+au-garita-toreno-0    2608 vértices   1304 triángulos  23×11×15 m
+au-garita-toreno-1    2608 vértices   1304 triángulos  11×11×24 m
+au-garita-toreno-2    2608 vértices   1304 triángulos  18×11×22 m
+au-toreno         9072 vértices   4536 triángulos  380×3×661 m
+au-garita-canaria-0    2608 vértices   1304 triángulos  22×11×21 m
+au-canaria        7248 vértices   3624 triángulos  337×3×452 m
+au-garita-lamancha-0    2608 vértices   1304 triángulos  23×11×19 m
+au-lamancha       4896 vértices   2448 triángulos  326×3×351 m
+au-garita-lapalma-0    2608 vértices   1304 triángulos  23×11×19 m
+au-lapalma        5952 vértices   2976 triángulos  279×3×370 m
+au-garita-marbella-0    2608 vértices   1304 triángulos  22×11×22 m
+au-marbella       6048 vértices   3024 triángulos  340×3×491 m
+au-garita-portil-0    2608 vértices   1304 triángulos  26×11×11 m
+au-portil         4944 vértices   2472 triángulos  337×3×342 m
+au-garita-salamanca-0    2608 vértices   1304 triángulos  12×11×26 m
+au-salamanca      5424 vértices   2712 triángulos  341×3×431 m
+au-fach--28_-78  157072 vértices  77020 triángulos  226×10×154 m
+au-fach--29_-78  209980 vértices 105076 triángulos  222×10×221 m
+au-fach--29_-77  158132 vértices  78096 triángulos  214×10×216 m
+au-fach--28_-77  212796 vértices 105288 triángulos  226×10×212 m
+au-fach--28_-76  158972 vértices  77196 triángulos  221×9×151 m
+au-fach--29_-76  183604 vértices  91060 triángulos  218×10×195 m
+au-fach--27_-77  250500 vértices 125776 triángulos  232×10×219 m
+au-fach--27_-76  171756 vértices  86140 triángulos  218×10×198 m
+au-fach--27_-78  148824 vértices  74860 triángulos  225×10×145 m
+au-fach--26_-78   26108 vértices  13136 triángulos  74×10×162 m
+au-fach--26_-77  117056 vértices  58908 triángulos  218×10×207 m
+au-fach--26_-76   79820 vértices  40120 triángulos  183×10×153 m
+au-fach--26_-79   19156 vértices   9656 triángulos  73×10×137 m
+au-fach--25_-77   48436 vértices  24372 triángulos  123×10×209 m
+au-fach--25_-78   53896 vértices  27140 triángulos  138×10×200 m
+au-fach--25_-76    5088 vértices   2568 triángulos  50×10×42 m
+au-fach--31_-77   11984 vértices   5968 triángulos  34×10×194 m
+au-fach--31_-76   11224 vértices   5632 triángulos  22×10×73 m
+au-fach--30_-76  249436 vértices 125644 triángulos  218×10×218 m
+au-fach--30_-77  220720 vértices 111000 triángulos  228×10×218 m
+au-fach--30_-75   12816 vértices   6432 triángulos  104×10×38 m
+au-fach--31_-78   64448 vértices  32428 triángulos  76×10×204 m
+au-fach--30_-78  122228 vértices  61520 triángulos  210×10×218 m
+au-fach--31_-79   66120 vértices  33316 triángulos  112×10×221 m
+au-fach--31_-80   20216 vértices  10108 triángulos  67×10×63 m
+au-fach--30_-80  111132 vértices  56032 triángulos  224×10×125 m
+au-fach--30_-79  213976 vértices 107608 triángulos  216×10×221 m
+au-fach--29_-80  130668 vértices  65864 triángulos  224×10×134 m
+au-fach--29_-79  246676 vértices 124032 triángulos  222×11×224 m
+au-fach--28_-80  186912 vértices  93896 triángulos  222×10×189 m
+au-fach--28_-79  268060 vértices 134740 triángulos  221×11×208 m
+au-fach--27_-79  208412 vértices 104876 triángulos  213×11×192 m
+au-fach--27_-80  209228 vértices 105336 triángulos  221×10×218 m
+au-fach--27_-81    5832 vértices   2940 triángulos  29×10×21 m
+au-fach--26_-80   12568 vértices   6364 triángulos  47×10×89 m
+au-bolonia-parque   78081 vértices  34494 triángulos  154×6×247 m
+au-redondel       2368 vértices   1024 triángulos  42×8×42 m
+sitios 70 triángulos si se arman todos 2304802 tramos de muro 2354 sólidos 83
+claves ?en= florencia florenciavillaitalia bari barivillaitalia genova genovavillaitalia toscana toscanavillaitalia verona veronavillaitalia napoles napolesvillaitalia padova padovavillaitalia palermo palermovillaitalia perugia perugiavillaitalia baypark bayparkvillaitalia asturias asturiaslarioja bolonia bolonialarioja almeria almerialarioja toreno torenolarioja canaria canarialarioja lamancha lamanchalarioja lapalma lapalmalarioja marbella marbellalarioja portil portillarioja salamanca salamancalarioja casabolonia clubbolonia clubsocialbolonia piscinabolonia canchabolonia futbolbolonia canchafutbolbolonia parquebolonia parquecitobolonia garitabolonia entradabolonia villaitalia italia larioja rioja redondellarioja redondel aurora laaurora
+perro labrador       1.25×0.40×0.32 m, lejos de la mano 1.20 m
+perro labradorNegro  1.25×0.40×0.32 m, lejos de la mano 1.20 m
+perro golden         1.28×0.41×0.37 m, lejos de la mano 1.25 m
+perro pastor         1.34×0.53×0.32 m, lejos de la mano 1.20 m
+perro husky          1.11×0.48×0.32 m, lejos de la mano 1.20 m
+perro beagle         0.88×0.27×0.26 m, lejos de la mano 1.20 m
+perro schnauzer      0.78×0.33×0.24 m, lejos de la mano 1.60 m
+perro bulldog        0.65×0.37×0.30 m, lejos de la mano 1.38 m
+perro pug            0.63×0.23×0.27 m, lejos de la mano 1.38 m
+perro poodle         0.72×0.23×0.24 m, lejos de la mano 1.20 m
+perro chihuahua      0.48×0.21×0.15 m, lejos de la mano 1.35 m
+perro mestizo        1.03×0.33×0.28 m, lejos de la mano 1.20 m

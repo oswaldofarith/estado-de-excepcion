@@ -1,0 +1,7 @@
+sauces {"chunks":16,"shops":171,"avisos":77,"graf":364,"notices":58,"poles":278,"vendors":21,"deco":2680,"lines":18788,"ms":13.1,"max":56.1,"kinds":{"raspados":5,"comida":6,"puesto":2,"frutas":2,"helados":3,"cooler":3}}
+guasmo {"chunks":48,"shops":459,"avisos":217,"graf":604,"notices":158,"poles":1066,"vendors":94,"deco":5752,"lines":76227,"ms":5.7,"max":19.5,"kinds":{"frutas":15,"puesto":26,"raspados":14,"comida":19,"helados":19,"cooler":1}}
+cristo {"chunks":16,"shops":235,"avisos":105,"graf":209,"notices":70,"poles":340,"vendors":26,"deco":2476,"lines":24651,"ms":4,"max":8.2,"kinds":{"puesto":5,"frutas":4,"cooler":3,"raspados":4,"helados":8,"comida":2}}
+centro {"chunks":32,"shops":61,"avisos":32,"graf":54,"notices":14,"poles":321,"vendors":36,"deco":644,"lines":16301,"ms":1.3,"max":6.8,"kinds":{"frutas":8,"puesto":7,"helados":7,"cooler":3,"comida":8,"raspados":3}}
+tiendas por chunk { sauces: '10.7', guasmo: '9.6', cristo: '14.7', centro: '1.9' }
+postes por chunk { sauces: '17.4', guasmo: '22.2', cristo: '21.3', centro: '10.0' }
+bien

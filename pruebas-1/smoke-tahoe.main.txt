@@ -1,0 +1,16 @@
+La Tahoe (60 persecuciones de cada una)
+    calle libre: destrozada 0 de 60 · daño máximo 0.00 · sale encima de otro 0 · lo más que tarda en salir 0.0 s · de lado a lado 0.0 m
+    sale donde hay un patrullero: destrozada 0 de 60 · daño máximo 0.09 · sale encima de otro 0 · lo más que tarda en salir 0.0 s · de lado a lado 2.0 m
+    sale donde hay un carro parqueado: destrozada 0 de 60 · daño máximo 0.12 · sale encima de otro 0 · lo más que tarda en salir 0.0 s · de lado a lado 2.0 m
+    sale donde hay un bus y una ambulancia: destrozada 0 de 60 · daño máximo 0.50 · sale encima de otro 0 · lo más que tarda en salir 0.2 s · de lado a lado 2.9 m
+    la calle llena de carros parados: destrozada 0 de 60 · daño máximo 0.50 · sale encima de otro 0 · lo más que tarda en salir 0.0 s · de lado a lado 4.1 m
+    te detienes y das reversa: destrozada 0 de 60 · daño máximo 0.00 · sale encima de otro 0 · lo más que tarda en salir 0.0 s · de lado a lado 0.0 m
+  ✓ si le das reversa retrocede y te deja salir (nunca a menos de 6.2 m)
+  ✓ cuando te alcanzan sigue casi igual de cansada (75 de 100 s)
+  ✓ nunca queda destrozada por chocar con otros carros
+  ✓ nunca deja de perseguirte
+  ✓ y siempre sale en los primeros 4 segundos
+  ✓ no aparece encima de otro carro
+  ✓ con la calle libre va derecha, sin zigzag (0.00 m)
+
+Todo bien

@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-via-a-daule",
+    "traileres": 2,
+    "fuera": [],
+    "d": 71,
+    "calle": "Vía a Daule",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "tel-pantanal",
+    "traileres": 2,
+    "fuera": [],
+    "d": 123,
+    "calle": "Vía a Daule",
+    "tipo": "trailerVan"
+  }
+]

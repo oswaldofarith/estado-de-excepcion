@@ -1,0 +1,1265 @@
+ok   un hombre, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, caminando en la calle (desde arriba) se hunde 4.0 cm (brazos 0.0), flota 7.5 cm
+ok   un hombre, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   un hombre, cayendo en la calle (desde arriba) se hunde 3.1 cm (brazos 0.0), flota 6.9 cm
+ok   un hombre, noqueado en la calle (desde arriba) se hunde 3.1 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, levantándose en la calle (desde arriba) se hunde 2.9 cm (brazos 0.0), flota 6.6 cm
+ok   un hombre, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, sentado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, caminando en la vereda (desde arriba) se hunde 2.8 cm (brazos 0.0), flota 7.3 cm
+ok   un hombre, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   un hombre, cayendo en la vereda (desde arriba) se hunde 3.0 cm (brazos 0.0), flota 6.8 cm
+ok   un hombre, noqueado en la vereda (desde arriba) se hunde 3.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, levantándose en la vereda (desde arriba) se hunde 2.9 cm (brazos 0.0), flota 6.4 cm
+ok   un hombre, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, sentado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, parado en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, caminando en el bordillo (desde arriba) se hunde 5.3 cm (brazos 0.0), flota 7.4 cm
+ok   un hombre, en guardia en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   un hombre, cayendo en el bordillo (desde arriba) se hunde 6.7 cm (brazos 0.0), flota 12.1 cm
+ok   un hombre, noqueado en el bordillo (desde arriba) se hunde 3.8 cm (brazos 0.0), flota 0.7 cm
+ok   un hombre, levantándose en el bordillo (desde arriba) se hunde 5.5 cm (brazos 0.0), flota 10.6 cm
+ok   un hombre, atropellado en el bordillo (desde arriba) se hunde 0.1 cm (brazos 4.0), flota 2.8 cm
+ok   un hombre, sentado en el bordillo (desde arriba) se hunde 1.8 cm (brazos 0.0), flota 5.8 cm
+ok   un hombre, parado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 0.0), flota 0.2 cm
+ok   un hombre, caminando en una cuesta con bordillo (desde arriba) se hunde 4.4 cm (brazos 0.0), flota 12.1 cm
+ok   un hombre, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.8 cm (brazos 0.0), flota 0.7 cm
+ok   un hombre, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.0 cm (brazos 0.0), flota 12.3 cm
+ok   un hombre, noqueado en una cuesta con bordillo (desde arriba) se hunde 3.8 cm (brazos 0.0), flota 0.8 cm
+ok   un hombre, levantándose en una cuesta con bordillo (desde arriba) se hunde 10.5 cm (brazos 0.0), flota 12.3 cm
+ok   un hombre, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 4.8), flota 3.7 cm
+ok   un hombre, sentado en una cuesta con bordillo (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 4.4 cm
+ok   un hombre, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, caminando en la calle (de cerca) se hunde 1.7 cm (brazos 0.0), flota 4.8 cm
+ok   un hombre, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un hombre, cayendo en la calle (de cerca) se hunde 2.0 cm (brazos 0.0), flota 4.4 cm
+ok   un hombre, noqueado en la calle (de cerca) se hunde 2.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, levantándose en la calle (de cerca) se hunde 1.9 cm (brazos 0.0), flota 4.2 cm
+ok   un hombre, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, sentado en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, caminando en la vereda (de cerca) se hunde 3.3 cm (brazos 0.0), flota 4.5 cm
+ok   un hombre, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un hombre, cayendo en la vereda (de cerca) se hunde 1.9 cm (brazos 0.0), flota 4.4 cm
+ok   un hombre, noqueado en la vereda (de cerca) se hunde 1.9 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, levantándose en la vereda (de cerca) se hunde 1.9 cm (brazos 0.0), flota 4.1 cm
+ok   un hombre, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, sentado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, caminando en el bordillo (de cerca) se hunde 4.0 cm (brazos 0.0), flota 5.3 cm
+ok   un hombre, en guardia en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un hombre, cayendo en el bordillo (de cerca) se hunde 6.7 cm (brazos 0.0), flota 6.8 cm
+ok   un hombre, noqueado en el bordillo (de cerca) se hunde 2.9 cm (brazos 0.0), flota 1.7 cm
+ok   un hombre, levantándose en el bordillo (de cerca) se hunde 5.7 cm (brazos 1.9), flota 7.7 cm
+ok   un hombre, atropellado en el bordillo (de cerca) se hunde 0.9 cm (brazos 4.6), flota 2.7 cm
+ok   un hombre, sentado en el bordillo (de cerca) se hunde 0.8 cm (brazos 0.0), flota 5.0 cm
+ok   un hombre, parado en una cuesta con bordillo (de cerca) se hunde 0.7 cm (brazos 0.0), flota 0.0 cm
+ok   un hombre, caminando en una cuesta con bordillo (de cerca) se hunde 3.1 cm (brazos 0.0), flota 8.2 cm
+ok   un hombre, en guardia en una cuesta con bordillo (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.5 cm
+ok   un hombre, cayendo en una cuesta con bordillo (de cerca) se hunde 6.8 cm (brazos 0.0), flota 8.2 cm
+ok   un hombre, noqueado en una cuesta con bordillo (de cerca) se hunde 2.9 cm (brazos 0.0), flota 1.7 cm
+ok   un hombre, levantándose en una cuesta con bordillo (de cerca) se hunde 8.8 cm (brazos 1.9), flota 8.4 cm
+ok   un hombre, atropellado en una cuesta con bordillo (de cerca) se hunde 1.5 cm (brazos 5.2), flota 3.7 cm
+ok   un hombre, sentado en una cuesta con bordillo (de cerca) se hunde 0.4 cm (brazos 0.0), flota 5.0 cm
+ok   una mujer, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en la calle (desde arriba) se hunde 3.8 cm (brazos 0.0), flota 6.8 cm
+ok   una mujer, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   una mujer, cayendo en la calle (desde arriba) se hunde 2.8 cm (brazos 0.0), flota 6.4 cm
+ok   una mujer, noqueado en la calle (desde arriba) se hunde 2.8 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, levantándose en la calle (desde arriba) se hunde 2.7 cm (brazos 0.0), flota 6.0 cm
+ok   una mujer, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, sentado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en la vereda (desde arriba) se hunde 2.0 cm (brazos 0.0), flota 6.6 cm
+ok   una mujer, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   una mujer, cayendo en la vereda (desde arriba) se hunde 2.8 cm (brazos 0.0), flota 6.4 cm
+ok   una mujer, noqueado en la vereda (desde arriba) se hunde 2.8 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, levantándose en la vereda (desde arriba) se hunde 2.7 cm (brazos 0.0), flota 6.1 cm
+ok   una mujer, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, sentado en la vereda (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, parado en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en el bordillo (desde arriba) se hunde 4.1 cm (brazos 0.0), flota 8.4 cm
+ok   una mujer, en guardia en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   una mujer, cayendo en el bordillo (desde arriba) se hunde 6.7 cm (brazos 0.0), flota 11.0 cm
+ok   una mujer, noqueado en el bordillo (desde arriba) se hunde 3.7 cm (brazos 0.0), flota 0.9 cm
+ok   una mujer, levantándose en el bordillo (desde arriba) se hunde 6.6 cm (brazos 0.0), flota 9.9 cm
+ok   una mujer, atropellado en el bordillo (desde arriba) se hunde 1.8 cm (brazos 3.7), flota 2.9 cm
+ok   una mujer, sentado en el bordillo (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 5.8 cm
+ok   una mujer, parado en una cuesta con bordillo (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en una cuesta con bordillo (desde arriba) se hunde 4.4 cm (brazos 0.0), flota 11.4 cm
+ok   una mujer, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 1.0 cm
+ok   una mujer, cayendo en una cuesta con bordillo (desde arriba) se hunde 8.7 cm (brazos 0.0), flota 11.7 cm
+ok   una mujer, noqueado en una cuesta con bordillo (desde arriba) se hunde 3.8 cm (brazos 0.0), flota 0.8 cm
+ok   una mujer, levantándose en una cuesta con bordillo (desde arriba) se hunde 10.1 cm (brazos 0.0), flota 11.7 cm
+ok   una mujer, atropellado en una cuesta con bordillo (desde arriba) se hunde 0.2 cm (brazos 3.8), flota 2.9 cm
+ok   una mujer, sentado en una cuesta con bordillo (desde arriba) se hunde 0.6 cm (brazos 0.0), flota 6.2 cm
+ok   una mujer, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en la calle (de cerca) se hunde 3.7 cm (brazos 0.0), flota 4.3 cm
+ok   una mujer, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   una mujer, cayendo en la calle (de cerca) se hunde 1.8 cm (brazos 0.0), flota 4.0 cm
+ok   una mujer, noqueado en la calle (de cerca) se hunde 1.8 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, levantándose en la calle (de cerca) se hunde 1.7 cm (brazos 0.0), flota 3.8 cm
+ok   una mujer, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, sentado en la calle (de cerca) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en la vereda (de cerca) se hunde 2.9 cm (brazos 0.0), flota 4.3 cm
+ok   una mujer, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   una mujer, cayendo en la vereda (de cerca) se hunde 1.8 cm (brazos 0.0), flota 4.1 cm
+ok   una mujer, noqueado en la vereda (de cerca) se hunde 1.8 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, levantándose en la vereda (de cerca) se hunde 1.7 cm (brazos 0.0), flota 3.9 cm
+ok   una mujer, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, sentado en la vereda (de cerca) se hunde 0.3 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en el bordillo (de cerca) se hunde 3.3 cm (brazos 0.0), flota 5.3 cm
+ok   una mujer, en guardia en el bordillo (de cerca) se hunde 3.8 cm (brazos 0.0), flota 0.4 cm
+ok   una mujer, cayendo en el bordillo (de cerca) se hunde 6.7 cm (brazos 0.2), flota 6.6 cm
+ok   una mujer, noqueado en el bordillo (de cerca) se hunde 3.0 cm (brazos 0.2), flota 1.9 cm
+ok   una mujer, levantándose en el bordillo (de cerca) se hunde 5.7 cm (brazos 2.4), flota 6.7 cm
+ok   una mujer, atropellado en el bordillo (de cerca) se hunde 1.1 cm (brazos 3.7), flota 2.8 cm
+ok   una mujer, sentado en el bordillo (de cerca) se hunde 0.6 cm (brazos 0.0), flota 5.0 cm
+ok   una mujer, parado en una cuesta con bordillo (de cerca) se hunde 0.7 cm (brazos 0.0), flota 0.0 cm
+ok   una mujer, caminando en una cuesta con bordillo (de cerca) se hunde 0.5 cm (brazos 0.0), flota 8.0 cm
+ok   una mujer, en guardia en una cuesta con bordillo (de cerca) se hunde 1.4 cm (brazos 0.0), flota 0.7 cm
+ok   una mujer, cayendo en una cuesta con bordillo (de cerca) se hunde 6.8 cm (brazos 0.0), flota 7.8 cm
+ok   una mujer, noqueado en una cuesta con bordillo (de cerca) se hunde 2.9 cm (brazos 0.0), flota 1.9 cm
+ok   una mujer, levantándose en una cuesta con bordillo (de cerca) se hunde 8.7 cm (brazos 2.0), flota 7.6 cm
+ok   una mujer, atropellado en una cuesta con bordillo (de cerca) se hunde 0.1 cm (brazos 4.6), flota 2.9 cm
+ok   una mujer, sentado en una cuesta con bordillo (de cerca) se hunde 0.7 cm (brazos 0.0), flota 4.8 cm
+ok   un niño, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en la calle (desde arriba) se hunde 1.8 cm (brazos 0.0), flota 4.8 cm
+ok   un niño, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un niño, cayendo en la calle (desde arriba) se hunde 2.0 cm (brazos 0.0), flota 4.6 cm
+ok   un niño, noqueado en la calle (desde arriba) se hunde 2.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, levantándose en la calle (desde arriba) se hunde 2.0 cm (brazos 0.0), flota 4.4 cm
+ok   un niño, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, sentado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en la vereda (desde arriba) se hunde 4.2 cm (brazos 0.0), flota 5.1 cm
+ok   un niño, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un niño, cayendo en la vereda (desde arriba) se hunde 2.1 cm (brazos 0.0), flota 4.7 cm
+ok   un niño, noqueado en la vereda (desde arriba) se hunde 2.1 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, levantándose en la vereda (desde arriba) se hunde 2.0 cm (brazos 0.0), flota 4.4 cm
+ok   un niño, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, sentado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, parado en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en el bordillo (desde arriba) se hunde 3.7 cm (brazos 0.0), flota 9.3 cm
+ok   un niño, en guardia en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un niño, cayendo en el bordillo (desde arriba) se hunde 6.7 cm (brazos 0.0), flota 7.6 cm
+ok   un niño, noqueado en el bordillo (desde arriba) se hunde 3.3 cm (brazos 0.0), flota 1.9 cm
+ok   un niño, levantándose en el bordillo (desde arriba) se hunde 5.7 cm (brazos 2.0), flota 8.3 cm
+ok   un niño, atropellado en el bordillo (desde arriba) se hunde 0.1 cm (brazos 3.5), flota 3.6 cm
+ok   un niño, sentado en el bordillo (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 5.7 cm
+ok   un niño, parado en una cuesta con bordillo (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en una cuesta con bordillo (desde arriba) se hunde 2.5 cm (brazos 0.0), flota 8.8 cm
+ok   un niño, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 0.7 cm
+ok   un niño, cayendo en una cuesta con bordillo (desde arriba) se hunde 6.8 cm (brazos 0.0), flota 8.2 cm
+ok   un niño, noqueado en una cuesta con bordillo (desde arriba) se hunde 3.3 cm (brazos 0.0), flota 1.7 cm
+ok   un niño, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.1 cm (brazos 1.7), flota 9.3 cm
+ok   un niño, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.7 cm (brazos 3.7), flota 3.7 cm
+ok   un niño, sentado en una cuesta con bordillo (desde arriba) se hunde 1.2 cm (brazos 0.0), flota 5.4 cm
+ok   un niño, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en la calle (de cerca) se hunde 1.5 cm (brazos 0.0), flota 3.2 cm
+ok   un niño, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   un niño, cayendo en la calle (de cerca) se hunde 1.3 cm (brazos 0.0), flota 3.0 cm
+ok   un niño, noqueado en la calle (de cerca) se hunde 1.3 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, levantándose en la calle (de cerca) se hunde 1.3 cm (brazos 0.0), flota 2.8 cm
+ok   un niño, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, sentado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en la vereda (de cerca) se hunde 2.7 cm (brazos 0.0), flota 3.2 cm
+ok   un niño, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   un niño, cayendo en la vereda (de cerca) se hunde 1.3 cm (brazos 0.0), flota 3.0 cm
+ok   un niño, noqueado en la vereda (de cerca) se hunde 1.3 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, levantándose en la vereda (de cerca) se hunde 1.3 cm (brazos 0.0), flota 2.8 cm
+ok   un niño, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, sentado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en el bordillo (de cerca) se hunde 4.5 cm (brazos 0.0), flota 4.2 cm
+ok   un niño, en guardia en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   un niño, cayendo en el bordillo (de cerca) se hunde 6.3 cm (brazos 2.1), flota 5.8 cm
+ok   un niño, noqueado en el bordillo (de cerca) se hunde 2.3 cm (brazos 2.1), flota 1.7 cm
+ok   un niño, levantándose en el bordillo (de cerca) se hunde 5.8 cm (brazos 2.0), flota 6.6 cm
+ok   un niño, atropellado en el bordillo (de cerca) se hunde 0.0 cm (brazos 4.4), flota 2.8 cm
+ok   un niño, sentado en el bordillo (de cerca) se hunde 0.2 cm (brazos 0.0), flota 3.5 cm
+ok   un niño, parado en una cuesta con bordillo (de cerca) se hunde 0.4 cm (brazos 0.0), flota 0.0 cm
+ok   un niño, caminando en una cuesta con bordillo (de cerca) se hunde 1.6 cm (brazos 0.0), flota 7.3 cm
+ok   un niño, en guardia en una cuesta con bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   un niño, cayendo en una cuesta con bordillo (de cerca) se hunde 6.8 cm (brazos 0.0), flota 6.8 cm
+ok   un niño, noqueado en una cuesta con bordillo (de cerca) se hunde 2.8 cm (brazos 0.0), flota 1.6 cm
+ok   un niño, levantándose en una cuesta con bordillo (de cerca) se hunde 8.0 cm (brazos 0.9), flota 7.6 cm
+ok   un niño, atropellado en una cuesta con bordillo (de cerca) se hunde 0.1 cm (brazos 4.3), flota 2.7 cm
+ok   un niño, sentado en una cuesta con bordillo (de cerca) se hunde 0.1 cm (brazos 0.0), flota 3.4 cm
+ok   un mayor, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en la calle (desde arriba) se hunde 4.2 cm (brazos 0.0), flota 6.6 cm
+ok   un mayor, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   un mayor, cayendo en la calle (desde arriba) se hunde 2.7 cm (brazos 0.0), flota 6.1 cm
+ok   un mayor, noqueado en la calle (desde arriba) se hunde 2.7 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, levantándose en la calle (desde arriba) se hunde 2.6 cm (brazos 0.0), flota 5.8 cm
+ok   un mayor, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, sentado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en la vereda (desde arriba) se hunde 5.2 cm (brazos 0.0), flota 6.7 cm
+ok   un mayor, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   un mayor, cayendo en la vereda (desde arriba) se hunde 2.7 cm (brazos 0.0), flota 6.1 cm
+ok   un mayor, noqueado en la vereda (desde arriba) se hunde 2.7 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, levantándose en la vereda (desde arriba) se hunde 2.6 cm (brazos 0.0), flota 5.8 cm
+ok   un mayor, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, sentado en la vereda (desde arriba) se hunde 0.6 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, parado en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en el bordillo (desde arriba) se hunde 3.1 cm (brazos 0.0), flota 8.3 cm
+ok   un mayor, en guardia en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   un mayor, cayendo en el bordillo (desde arriba) se hunde 6.7 cm (brazos 0.0), flota 10.6 cm
+ok   un mayor, noqueado en el bordillo (desde arriba) se hunde 3.6 cm (brazos 0.0), flota 2.6 cm
+ok   un mayor, levantándose en el bordillo (desde arriba) se hunde 6.6 cm (brazos 0.0), flota 9.6 cm
+ok   un mayor, atropellado en el bordillo (desde arriba) se hunde 2.6 cm (brazos 4.1), flota 2.9 cm
+ok   un mayor, sentado en el bordillo (desde arriba) se hunde 1.8 cm (brazos 0.0), flota 5.3 cm
+ok   un mayor, parado en una cuesta con bordillo (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en una cuesta con bordillo (desde arriba) se hunde 3.9 cm (brazos 0.0), flota 11.2 cm
+ok   un mayor, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.4 cm (brazos 0.0), flota 0.7 cm
+ok   un mayor, cayendo en una cuesta con bordillo (desde arriba) se hunde 8.8 cm (brazos 0.0), flota 11.2 cm
+ok   un mayor, noqueado en una cuesta con bordillo (desde arriba) se hunde 3.5 cm (brazos 0.0), flota 0.8 cm
+ok   un mayor, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.9 cm (brazos 0.0), flota 12.0 cm
+ok   un mayor, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.8 cm (brazos 4.9), flota 3.6 cm
+ok   un mayor, sentado en una cuesta con bordillo (desde arriba) se hunde 1.9 cm (brazos 0.0), flota 6.4 cm
+ok   un mayor, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en la calle (de cerca) se hunde 3.1 cm (brazos 0.0), flota 4.3 cm
+ok   un mayor, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un mayor, cayendo en la calle (de cerca) se hunde 1.7 cm (brazos 0.0), flota 3.9 cm
+ok   un mayor, noqueado en la calle (de cerca) se hunde 1.7 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, levantándose en la calle (de cerca) se hunde 1.7 cm (brazos 0.0), flota 3.7 cm
+ok   un mayor, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, sentado en la calle (de cerca) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en la vereda (de cerca) se hunde 2.1 cm (brazos 0.0), flota 4.2 cm
+ok   un mayor, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   un mayor, cayendo en la vereda (de cerca) se hunde 1.7 cm (brazos 0.0), flota 3.9 cm
+ok   un mayor, noqueado en la vereda (de cerca) se hunde 1.7 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, levantándose en la vereda (de cerca) se hunde 1.7 cm (brazos 0.0), flota 3.7 cm
+ok   un mayor, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, sentado en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en el bordillo (de cerca) se hunde 3.8 cm (brazos 0.0), flota 5.5 cm
+ok   un mayor, en guardia en el bordillo (de cerca) se hunde 3.5 cm (brazos 0.0), flota 0.3 cm
+ok   un mayor, cayendo en el bordillo (de cerca) se hunde 6.7 cm (brazos 0.6), flota 6.4 cm
+ok   un mayor, noqueado en el bordillo (de cerca) se hunde 2.7 cm (brazos 0.6), flota 1.0 cm
+ok   un mayor, levantándose en el bordillo (de cerca) se hunde 5.7 cm (brazos 2.6), flota 6.6 cm
+ok   un mayor, atropellado en el bordillo (de cerca) se hunde 0.0 cm (brazos 4.9), flota 2.7 cm
+ok   un mayor, sentado en el bordillo (de cerca) se hunde 0.7 cm (brazos 0.0), flota 4.8 cm
+ok   un mayor, parado en una cuesta con bordillo (de cerca) se hunde 0.6 cm (brazos 0.0), flota 0.0 cm
+ok   un mayor, caminando en una cuesta con bordillo (de cerca) se hunde 1.4 cm (brazos 0.0), flota 10.3 cm
+ok   un mayor, en guardia en una cuesta con bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   un mayor, cayendo en una cuesta con bordillo (de cerca) se hunde 6.8 cm (brazos 0.1), flota 8.0 cm
+ok   un mayor, noqueado en una cuesta con bordillo (de cerca) se hunde 2.9 cm (brazos 0.1), flota 1.8 cm
+ok   un mayor, levantándose en una cuesta con bordillo (de cerca) se hunde 8.6 cm (brazos 2.2), flota 7.5 cm
+ok   un mayor, atropellado en una cuesta con bordillo (de cerca) se hunde 1.6 cm (brazos 4.5), flota 3.3 cm
+ok   un mayor, sentado en una cuesta con bordillo (de cerca) se hunde 0.9 cm (brazos 0.0), flota 4.6 cm
+ok   Pelado, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   Pelado, caminando en la calle (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 1.3 cm
+ok   Pelado, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   Pelado, cayendo en la calle (desde arriba) se hunde 0.8 cm (brazos 0.0), flota 4.1 cm
+ok   Pelado, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   Pelado, levantándose en la calle (desde arriba) se hunde 0.2 cm (brazos 9.3), flota 1.2 cm
+ok   Pelado, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   Pelado, caminando en la vereda (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 1.3 cm
+ok   Pelado, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   Pelado, cayendo en la vereda (desde arriba) se hunde 0.8 cm (brazos 0.0), flota 4.1 cm
+ok   Pelado, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   Pelado, levantándose en la vereda (desde arriba) se hunde 0.2 cm (brazos 9.3), flota 1.2 cm
+ok   Pelado, parado en el bordillo (desde arriba) se hunde 6.2 cm (brazos 0.0), flota 0.2 cm
+ok   Pelado, caminando en el bordillo (desde arriba) se hunde 6.6 cm (brazos 0.0), flota 5.7 cm
+ok   Pelado, en guardia en el bordillo (desde arriba) se hunde 2.2 cm (brazos 0.0), flota 3.3 cm
+ok   Pelado, cayendo en el bordillo (desde arriba) se hunde 6.9 cm (brazos 0.8), flota 8.6 cm
+ok   Pelado, noqueado en el bordillo (desde arriba) se hunde 1.1 cm (brazos 0.8), flota 3.3 cm
+ok   Pelado, levantándose en el bordillo (desde arriba) se hunde 6.3 cm (brazos 10.6), flota 6.7 cm
+ok   Pelado, parado en una cuesta con bordillo (desde arriba) se hunde 5.0 cm (brazos 0.0), flota 0.7 cm
+ok   Pelado, caminando en una cuesta con bordillo (desde arriba) se hunde 10.2 cm (brazos 0.0), flota 10.4 cm
+ok   Pelado, en guardia en una cuesta con bordillo (desde arriba) se hunde 3.7 cm (brazos 0.0), flota 3.8 cm
+ok   Pelado, cayendo en una cuesta con bordillo (desde arriba) se hunde 12.2 cm (brazos 3.1), flota 9.8 cm
+ok   Pelado, noqueado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 1.4), flota 3.3 cm
+ok   Pelado, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.6 cm (brazos 17.3), flota 7.7 cm
+ok   Pelado, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   Pelado, caminando en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.9 cm
+ok   Pelado, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   Pelado, cayendo en la calle (de cerca) se hunde 0.5 cm (brazos 0.0), flota 2.6 cm
+ok   Pelado, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   Pelado, levantándose en la calle (de cerca) se hunde 0.1 cm (brazos 6.0), flota 0.7 cm
+ok   Pelado, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   Pelado, caminando en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.9 cm
+ok   Pelado, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   Pelado, cayendo en la vereda (de cerca) se hunde 0.5 cm (brazos 0.0), flota 2.6 cm
+ok   Pelado, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   Pelado, levantándose en la vereda (de cerca) se hunde 0.1 cm (brazos 6.0), flota 0.7 cm
+ok   Pelado, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   Pelado, caminando en el bordillo (de cerca) se hunde 6.8 cm (brazos 0.0), flota 3.8 cm
+ok   Pelado, en guardia en el bordillo (de cerca) se hunde 5.8 cm (brazos 0.0), flota 2.1 cm
+ok   Pelado, cayendo en el bordillo (de cerca) se hunde 6.3 cm (brazos 6.8), flota 7.2 cm
+ok   Pelado, noqueado en el bordillo (de cerca) se hunde 1.0 cm (brazos 6.8), flota 2.7 cm
+ok   Pelado, levantándose en el bordillo (de cerca) se hunde 4.9 cm (brazos 13.0), flota 4.2 cm
+ok   Pelado, parado en una cuesta con bordillo (de cerca) se hunde 0.8 cm (brazos 0.0), flota 0.4 cm
+ok   Pelado, caminando en una cuesta con bordillo (de cerca) se hunde 8.2 cm (brazos 0.0), flota 3.8 cm
+ok   Pelado, en guardia en una cuesta con bordillo (de cerca) se hunde 3.2 cm (brazos 0.0), flota 3.4 cm
+ok   Pelado, cayendo en una cuesta con bordillo (de cerca) se hunde 9.0 cm (brazos 6.8), flota 7.9 cm
+ok   Pelado, noqueado en una cuesta con bordillo (de cerca) se hunde 1.1 cm (brazos 6.8), flota 2.7 cm
+ok   Pelado, levantándose en una cuesta con bordillo (de cerca) se hunde 8.5 cm (brazos 13.5), flota 5.4 cm
+ok   su amigo, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   su amigo, caminando en la calle (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 2.1 cm
+ok   su amigo, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   su amigo, cayendo en la calle (desde arriba) se hunde 0.4 cm (brazos 0.3), flota 1.6 cm
+ok   su amigo, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.3), flota 0.0 cm
+ok   su amigo, levantándose en la calle (desde arriba) se hunde 0.2 cm (brazos 9.9), flota 1.6 cm
+ok   su amigo, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   su amigo, caminando en la vereda (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 2.1 cm
+ok   su amigo, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   su amigo, cayendo en la vereda (desde arriba) se hunde 0.4 cm (brazos 0.3), flota 1.6 cm
+ok   su amigo, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.3), flota 0.0 cm
+ok   su amigo, levantándose en la vereda (desde arriba) se hunde 0.2 cm (brazos 9.9), flota 1.6 cm
+ok   su amigo, parado en el bordillo (desde arriba) se hunde 6.6 cm (brazos 0.0), flota 0.3 cm
+ok   su amigo, caminando en el bordillo (desde arriba) se hunde 5.5 cm (brazos 0.0), flota 4.2 cm
+ok   su amigo, en guardia en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   su amigo, cayendo en el bordillo (desde arriba) se hunde 5.9 cm (brazos 2.8), flota 7.1 cm
+ok   su amigo, noqueado en el bordillo (desde arriba) se hunde 1.0 cm (brazos 2.8), flota 1.9 cm
+ok   su amigo, levantándose en el bordillo (desde arriba) se hunde 6.6 cm (brazos 12.2), flota 5.8 cm
+ok   su amigo, parado en una cuesta con bordillo (desde arriba) se hunde 5.5 cm (brazos 0.0), flota 0.9 cm
+ok   su amigo, caminando en una cuesta con bordillo (desde arriba) se hunde 8.3 cm (brazos 0.0), flota 6.1 cm
+ok   su amigo, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 0.9 cm
+ok   su amigo, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.4 cm (brazos 3.4), flota 7.8 cm
+ok   su amigo, noqueado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 2.7), flota 1.9 cm
+ok   su amigo, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.3 cm (brazos 13.1), flota 7.9 cm
+ok   su amigo, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   su amigo, caminando en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 1.3 cm
+ok   su amigo, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   su amigo, cayendo en la calle (de cerca) se hunde 0.3 cm (brazos 0.2), flota 1.0 cm
+ok   su amigo, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.2), flota 0.0 cm
+ok   su amigo, levantándose en la calle (de cerca) se hunde 0.1 cm (brazos 6.3), flota 1.0 cm
+ok   su amigo, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   su amigo, caminando en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 1.3 cm
+ok   su amigo, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   su amigo, cayendo en la vereda (de cerca) se hunde 0.3 cm (brazos 0.2), flota 1.0 cm
+ok   su amigo, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.2), flota 0.0 cm
+ok   su amigo, levantándose en la vereda (de cerca) se hunde 0.1 cm (brazos 6.3), flota 1.0 cm
+ok   su amigo, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   su amigo, caminando en el bordillo (de cerca) se hunde 4.5 cm (brazos 0.0), flota 3.4 cm
+ok   su amigo, en guardia en el bordillo (de cerca) se hunde 6.6 cm (brazos 0.0), flota 0.8 cm
+ok   su amigo, cayendo en el bordillo (de cerca) se hunde 6.9 cm (brazos 7.2), flota 5.5 cm
+ok   su amigo, noqueado en el bordillo (de cerca) se hunde 1.1 cm (brazos 7.2), flota 2.7 cm
+ok   su amigo, levantándose en el bordillo (de cerca) se hunde 5.3 cm (brazos 13.3), flota 7.0 cm
+ok   su amigo, parado en una cuesta con bordillo (de cerca) se hunde 0.7 cm (brazos 0.0), flota 0.6 cm
+ok   su amigo, caminando en una cuesta con bordillo (de cerca) se hunde 5.4 cm (brazos 0.0), flota 7.4 cm
+ok   su amigo, en guardia en una cuesta con bordillo (de cerca) se hunde 6.1 cm (brazos 0.0), flota 0.6 cm
+ok   su amigo, cayendo en una cuesta con bordillo (de cerca) se hunde 8.5 cm (brazos 7.2), flota 6.2 cm
+ok   su amigo, noqueado en una cuesta con bordillo (de cerca) se hunde 1.3 cm (brazos 7.2), flota 4.2 cm
+ok   su amigo, levantándose en una cuesta con bordillo (de cerca) se hunde 7.7 cm (brazos 13.7), flota 5.6 cm
+ok   hincha-barcelona, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   hincha-barcelona, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.8 cm
+ok   hincha-barcelona, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.0 cm
+ok   hincha-barcelona, cayendo en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   hincha-barcelona, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   hincha-barcelona, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 5.6), flota 2.5 cm
+ok   hincha-barcelona, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   hincha-barcelona, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   hincha-barcelona, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.8 cm
+ok   hincha-barcelona, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.0 cm
+ok   hincha-barcelona, cayendo en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   hincha-barcelona, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   hincha-barcelona, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 5.6), flota 2.5 cm
+ok   hincha-barcelona, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   hincha-barcelona, parado en el bordillo (desde arriba) se hunde 6.1 cm (brazos 0.0), flota 0.5 cm
+ok   hincha-barcelona, caminando en el bordillo (desde arriba) se hunde 6.0 cm (brazos 0.0), flota 7.8 cm
+ok   hincha-barcelona, en guardia en el bordillo (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 2.1 cm
+ok   hincha-barcelona, cayendo en el bordillo (desde arriba) se hunde 6.2 cm (brazos 0.6), flota 9.1 cm
+ok   hincha-barcelona, noqueado en el bordillo (desde arriba) se hunde 1.0 cm (brazos 0.6), flota 3.8 cm
+ok   hincha-barcelona, levantándose en el bordillo (desde arriba) se hunde 6.1 cm (brazos 9.7), flota 7.0 cm
+ok   hincha-barcelona, atropellado en el bordillo (desde arriba) se hunde 1.0 cm (brazos 5.7), flota 2.9 cm
+ok   hincha-barcelona, parado en una cuesta con bordillo (desde arriba) se hunde 4.2 cm (brazos 0.0), flota 1.1 cm
+ok   hincha-barcelona, caminando en una cuesta con bordillo (desde arriba) se hunde 7.3 cm (brazos 0.0), flota 12.2 cm
+ok   hincha-barcelona, en guardia en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 0.0), flota 3.6 cm
+ok   hincha-barcelona, cayendo en una cuesta con bordillo (desde arriba) se hunde 9.8 cm (brazos 0.5), flota 7.6 cm
+ok   hincha-barcelona, noqueado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 0.6), flota 3.9 cm
+ok   hincha-barcelona, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.9 cm (brazos 13.9), flota 7.4 cm
+ok   hincha-barcelona, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.0 cm (brazos 5.7), flota 3.1 cm
+ok   hincha-barcelona, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-barcelona, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   hincha-barcelona, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   hincha-barcelona, cayendo en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   hincha-barcelona, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   hincha-barcelona, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 3.6), flota 1.6 cm
+ok   hincha-barcelona, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-barcelona, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-barcelona, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   hincha-barcelona, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   hincha-barcelona, cayendo en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   hincha-barcelona, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   hincha-barcelona, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 3.6), flota 1.6 cm
+ok   hincha-barcelona, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-barcelona, parado en el bordillo (de cerca) se hunde 5.7 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-barcelona, caminando en el bordillo (de cerca) se hunde 5.2 cm (brazos 0.0), flota 1.8 cm
+ok   hincha-barcelona, en guardia en el bordillo (de cerca) se hunde 0.4 cm (brazos 0.0), flota 1.4 cm
+ok   hincha-barcelona, cayendo en el bordillo (de cerca) se hunde 5.7 cm (brazos 3.8), flota 4.6 cm
+ok   hincha-barcelona, noqueado en el bordillo (de cerca) se hunde 0.5 cm (brazos 3.8), flota 3.9 cm
+ok   hincha-barcelona, levantándose en el bordillo (de cerca) se hunde 6.4 cm (brazos 10.6), flota 4.4 cm
+ok   hincha-barcelona, atropellado en el bordillo (de cerca) se hunde 1.0 cm (brazos 6.3), flota 2.7 cm
+ok   hincha-barcelona, parado en una cuesta con bordillo (de cerca) se hunde 4.2 cm (brazos 0.0), flota 0.5 cm
+ok   hincha-barcelona, caminando en una cuesta con bordillo (de cerca) se hunde 5.6 cm (brazos 0.0), flota 4.0 cm
+ok   hincha-barcelona, en guardia en una cuesta con bordillo (de cerca) se hunde 0.7 cm (brazos 0.0), flota 2.3 cm
+ok   hincha-barcelona, cayendo en una cuesta con bordillo (de cerca) se hunde 8.0 cm (brazos 3.8), flota 6.1 cm
+ok   hincha-barcelona, noqueado en una cuesta con bordillo (de cerca) se hunde 0.5 cm (brazos 3.8), flota 3.9 cm
+ok   hincha-barcelona, levantándose en una cuesta con bordillo (de cerca) se hunde 8.1 cm (brazos 10.9), flota 5.2 cm
+ok   hincha-barcelona, atropellado en una cuesta con bordillo (de cerca) se hunde 0.9 cm (brazos 6.2), flota 2.8 cm
+ok   hincha-emelec, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   hincha-emelec, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, cayendo en la calle (desde arriba) se hunde 0.8 cm (brazos 0.0), flota 0.7 cm
+ok   hincha-emelec, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   hincha-emelec, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 6.8), flota 0.6 cm
+ok   hincha-emelec, atropellado en la calle (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   hincha-emelec, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, cayendo en la vereda (desde arriba) se hunde 0.8 cm (brazos 0.0), flota 0.7 cm
+ok   hincha-emelec, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   hincha-emelec, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 6.8), flota 0.6 cm
+ok   hincha-emelec, atropellado en la vereda (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, parado en el bordillo (desde arriba) se hunde 6.1 cm (brazos 0.0), flota 0.1 cm
+ok   hincha-emelec, caminando en el bordillo (desde arriba) se hunde 6.9 cm (brazos 0.0), flota 5.1 cm
+ok   hincha-emelec, en guardia en el bordillo (desde arriba) se hunde 6.4 cm (brazos 0.0), flota 0.1 cm
+ok   hincha-emelec, cayendo en el bordillo (desde arriba) se hunde 6.9 cm (brazos 0.7), flota 7.1 cm
+ok   hincha-emelec, noqueado en el bordillo (desde arriba) se hunde 0.6 cm (brazos 0.7), flota 7.1 cm
+ok   hincha-emelec, levantándose en el bordillo (desde arriba) se hunde 6.1 cm (brazos 10.4), flota 7.1 cm
+ok   hincha-emelec, atropellado en el bordillo (desde arriba) se hunde 1.2 cm (brazos 6.8), flota 5.0 cm
+ok   hincha-emelec, parado en una cuesta con bordillo (desde arriba) se hunde 5.5 cm (brazos 0.0), flota 0.1 cm
+ok   hincha-emelec, caminando en una cuesta con bordillo (desde arriba) se hunde 8.9 cm (brazos 0.0), flota 9.2 cm
+ok   hincha-emelec, en guardia en una cuesta con bordillo (desde arriba) se hunde 5.5 cm (brazos 0.0), flota 0.3 cm
+ok   hincha-emelec, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.3 cm (brazos 0.6), flota 7.3 cm
+ok   hincha-emelec, noqueado en una cuesta con bordillo (desde arriba) se hunde 0.8 cm (brazos 0.6), flota 7.2 cm
+ok   hincha-emelec, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.5 cm (brazos 10.9), flota 7.2 cm
+ok   hincha-emelec, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.2 cm (brazos 6.8), flota 5.0 cm
+ok   hincha-emelec, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   hincha-emelec, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, cayendo en la calle (de cerca) se hunde 0.5 cm (brazos 0.0), flota 0.5 cm
+ok   hincha-emelec, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   hincha-emelec, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 4.4), flota 0.4 cm
+ok   hincha-emelec, atropellado en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   hincha-emelec, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, cayendo en la vereda (de cerca) se hunde 0.5 cm (brazos 0.0), flota 0.5 cm
+ok   hincha-emelec, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   hincha-emelec, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 4.4), flota 0.4 cm
+ok   hincha-emelec, atropellado en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, parado en el bordillo (de cerca) se hunde 6.9 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, caminando en el bordillo (de cerca) se hunde 4.9 cm (brazos 0.0), flota 0.6 cm
+ok   hincha-emelec, en guardia en el bordillo (de cerca) se hunde 6.4 cm (brazos 0.0), flota 0.6 cm
+ok   hincha-emelec, cayendo en el bordillo (de cerca) se hunde 6.6 cm (brazos 3.9), flota 5.5 cm
+ok   hincha-emelec, noqueado en el bordillo (de cerca) se hunde 0.9 cm (brazos 3.9), flota 2.9 cm
+ok   hincha-emelec, levantándose en el bordillo (de cerca) se hunde 5.9 cm (brazos 11.4), flota 4.6 cm
+ok   hincha-emelec, atropellado en el bordillo (de cerca) se hunde 1.2 cm (brazos 6.9), flota 3.0 cm
+ok   hincha-emelec, parado en una cuesta con bordillo (de cerca) se hunde 5.3 cm (brazos 0.0), flota 0.0 cm
+ok   hincha-emelec, caminando en una cuesta con bordillo (de cerca) se hunde 6.1 cm (brazos 0.0), flota 3.2 cm
+ok   hincha-emelec, en guardia en una cuesta con bordillo (de cerca) se hunde 5.1 cm (brazos 0.0), flota 0.2 cm
+ok   hincha-emelec, cayendo en una cuesta con bordillo (de cerca) se hunde 8.5 cm (brazos 3.9), flota 6.1 cm
+ok   hincha-emelec, noqueado en una cuesta con bordillo (de cerca) se hunde 1.1 cm (brazos 3.9), flota 3.3 cm
+ok   hincha-emelec, levantándose en una cuesta con bordillo (de cerca) se hunde 8.4 cm (brazos 11.6), flota 4.9 cm
+ok   hincha-emelec, atropellado en una cuesta con bordillo (de cerca) se hunde 1.1 cm (brazos 6.9), flota 4.8 cm
+ok   senora-vestido, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   senora-vestido, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   senora-vestido, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, cayendo en la calle (desde arriba) se hunde 3.7 cm (brazos 0.0), flota 0.6 cm
+ok   senora-vestido, noqueado en la calle (desde arriba) se hunde 3.1 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, levantándose en la calle (desde arriba) se hunde 3.1 cm (brazos 6.6), flota 0.7 cm
+ok   senora-vestido, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   senora-vestido, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   senora-vestido, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   senora-vestido, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, cayendo en la vereda (desde arriba) se hunde 3.7 cm (brazos 0.0), flota 0.6 cm
+ok   senora-vestido, noqueado en la vereda (desde arriba) se hunde 3.1 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, levantándose en la vereda (desde arriba) se hunde 3.1 cm (brazos 6.6), flota 0.7 cm
+ok   senora-vestido, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   senora-vestido, parado en el bordillo (desde arriba) se hunde 4.7 cm (brazos 0.0), flota 0.6 cm
+ok   senora-vestido, caminando en el bordillo (desde arriba) se hunde 6.6 cm (brazos 0.0), flota 1.5 cm
+ok   senora-vestido, en guardia en el bordillo (desde arriba) se hunde 2.6 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, cayendo en el bordillo (desde arriba) se hunde 6.9 cm (brazos 2.2), flota 5.3 cm
+ok   senora-vestido, noqueado en el bordillo (desde arriba) se hunde 5.9 cm (brazos 2.2), flota 2.6 cm
+ok   senora-vestido, levantándose en el bordillo (desde arriba) se hunde 6.9 cm (brazos 10.5), flota 5.7 cm
+ok   senora-vestido, atropellado en el bordillo (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 2.6 cm
+ok   senora-vestido, parado en una cuesta con bordillo (desde arriba) se hunde 2.8 cm (brazos 0.0), flota 0.7 cm
+ok   senora-vestido, caminando en una cuesta con bordillo (desde arriba) se hunde 9.6 cm (brazos 0.0), flota 3.8 cm
+ok   senora-vestido, en guardia en una cuesta con bordillo (desde arriba) se hunde 3.3 cm (brazos 0.0), flota 0.5 cm
+ok   senora-vestido, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.7 cm (brazos 2.2), flota 6.6 cm
+ok   senora-vestido, noqueado en una cuesta con bordillo (desde arriba) se hunde 5.6 cm (brazos 2.2), flota 2.6 cm
+ok   senora-vestido, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.4 cm (brazos 11.3), flota 6.5 cm
+ok   senora-vestido, atropellado en una cuesta con bordillo (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 2.9 cm
+ok   senora-vestido, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   senora-vestido, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   senora-vestido, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, cayendo en la calle (de cerca) se hunde 2.4 cm (brazos 0.0), flota 0.4 cm
+ok   senora-vestido, noqueado en la calle (de cerca) se hunde 2.0 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, levantándose en la calle (de cerca) se hunde 2.0 cm (brazos 4.2), flota 0.4 cm
+ok   senora-vestido, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   senora-vestido, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   senora-vestido, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   senora-vestido, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, cayendo en la vereda (de cerca) se hunde 2.4 cm (brazos 0.0), flota 0.4 cm
+ok   senora-vestido, noqueado en la vereda (de cerca) se hunde 2.0 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, levantándose en la vereda (de cerca) se hunde 2.0 cm (brazos 4.2), flota 0.4 cm
+ok   senora-vestido, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   senora-vestido, parado en el bordillo (de cerca) se hunde 4.4 cm (brazos 0.0), flota 0.4 cm
+ok   senora-vestido, caminando en el bordillo (de cerca) se hunde 6.7 cm (brazos 0.0), flota 0.5 cm
+ok   senora-vestido, en guardia en el bordillo (de cerca) se hunde 2.4 cm (brazos 0.0), flota 0.0 cm
+ok   senora-vestido, cayendo en el bordillo (de cerca) se hunde 6.7 cm (brazos 4.5), flota 3.9 cm
+ok   senora-vestido, noqueado en el bordillo (de cerca) se hunde 4.2 cm (brazos 4.5), flota 2.4 cm
+ok   senora-vestido, levantándose en el bordillo (de cerca) se hunde 6.9 cm (brazos 11.2), flota 4.8 cm
+ok   senora-vestido, atropellado en el bordillo (de cerca) se hunde 0.9 cm (brazos 2.0), flota 2.5 cm
+ok   senora-vestido, parado en una cuesta con bordillo (de cerca) se hunde 2.9 cm (brazos 0.0), flota 0.3 cm
+ok   senora-vestido, caminando en una cuesta con bordillo (de cerca) se hunde 6.1 cm (brazos 0.0), flota 2.5 cm
+ok   senora-vestido, en guardia en una cuesta con bordillo (de cerca) se hunde 2.8 cm (brazos 0.0), flota 0.4 cm
+ok   senora-vestido, cayendo en una cuesta con bordillo (de cerca) se hunde 8.4 cm (brazos 4.4), flota 6.0 cm
+ok   senora-vestido, noqueado en una cuesta con bordillo (de cerca) se hunde 4.2 cm (brazos 4.4), flota 2.4 cm
+ok   senora-vestido, levantándose en una cuesta con bordillo (de cerca) se hunde 8.2 cm (brazos 11.5), flota 5.2 cm
+ok   senora-vestido, atropellado en una cuesta con bordillo (de cerca) se hunde 1.1 cm (brazos 1.9), flota 2.9 cm
+ok   hombre-afroecuatoriano, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   hombre-afroecuatoriano, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   hombre-afroecuatoriano, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   hombre-afroecuatoriano, cayendo en la calle (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 2.0 cm
+ok   hombre-afroecuatoriano, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-afroecuatoriano, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 8.9), flota 2.3 cm
+ok   hombre-afroecuatoriano, atropellado en la calle (desde arriba) se hunde 0.1 cm (brazos 0.6), flota 0.1 cm
+ok   hombre-afroecuatoriano, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   hombre-afroecuatoriano, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   hombre-afroecuatoriano, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   hombre-afroecuatoriano, cayendo en la vereda (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 2.0 cm
+ok   hombre-afroecuatoriano, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-afroecuatoriano, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 8.9), flota 2.3 cm
+ok   hombre-afroecuatoriano, atropellado en la vereda (desde arriba) se hunde 0.1 cm (brazos 0.6), flota 0.1 cm
+ok   hombre-afroecuatoriano, parado en el bordillo (desde arriba) se hunde 4.9 cm (brazos 0.0), flota 0.2 cm
+ok   hombre-afroecuatoriano, caminando en el bordillo (desde arriba) se hunde 6.2 cm (brazos 0.0), flota 7.4 cm
+ok   hombre-afroecuatoriano, en guardia en el bordillo (desde arriba) se hunde 0.8 cm (brazos 0.0), flota 2.4 cm
+ok   hombre-afroecuatoriano, cayendo en el bordillo (desde arriba) se hunde 6.9 cm (brazos 2.0), flota 8.7 cm
+ok   hombre-afroecuatoriano, noqueado en el bordillo (desde arriba) se hunde 2.7 cm (brazos 2.0), flota 3.8 cm
+ok   hombre-afroecuatoriano, levantándose en el bordillo (desde arriba) se hunde 6.6 cm (brazos 13.0), flota 6.9 cm
+ok   hombre-afroecuatoriano, atropellado en el bordillo (desde arriba) se hunde 1.2 cm (brazos 7.7), flota 1.5 cm
+ok   hombre-afroecuatoriano, parado en una cuesta con bordillo (desde arriba) se hunde 2.6 cm (brazos 0.0), flota 0.5 cm
+ok   hombre-afroecuatoriano, caminando en una cuesta con bordillo (desde arriba) se hunde 8.3 cm (brazos 0.0), flota 11.7 cm
+ok   hombre-afroecuatoriano, en guardia en una cuesta con bordillo (desde arriba) se hunde 1.5 cm (brazos 0.0), flota 3.4 cm
+ok   hombre-afroecuatoriano, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.4 cm (brazos 1.9), flota 8.9 cm
+ok   hombre-afroecuatoriano, noqueado en una cuesta con bordillo (desde arriba) se hunde 2.8 cm (brazos 1.9), flota 3.8 cm
+ok   hombre-afroecuatoriano, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.1 cm (brazos 17.1), flota 8.1 cm
+ok   hombre-afroecuatoriano, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 7.7), flota 1.7 cm
+ok   hombre-afroecuatoriano, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-afroecuatoriano, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   hombre-afroecuatoriano, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-afroecuatoriano, cayendo en la calle (de cerca) se hunde 0.2 cm (brazos 0.0), flota 1.3 cm
+ok   hombre-afroecuatoriano, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-afroecuatoriano, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 5.7), flota 1.5 cm
+ok   hombre-afroecuatoriano, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.4), flota 0.1 cm
+ok   hombre-afroecuatoriano, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-afroecuatoriano, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   hombre-afroecuatoriano, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-afroecuatoriano, cayendo en la vereda (de cerca) se hunde 0.2 cm (brazos 0.0), flota 1.3 cm
+ok   hombre-afroecuatoriano, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-afroecuatoriano, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 5.7), flota 1.5 cm
+ok   hombre-afroecuatoriano, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.4), flota 0.1 cm
+ok   hombre-afroecuatoriano, parado en el bordillo (de cerca) se hunde 0.2 cm (brazos 0.0), flota 0.1 cm
+ok   hombre-afroecuatoriano, caminando en el bordillo (de cerca) se hunde 6.0 cm (brazos 0.0), flota 1.5 cm
+ok   hombre-afroecuatoriano, en guardia en el bordillo (de cerca) se hunde 4.3 cm (brazos 0.0), flota 1.5 cm
+ok   hombre-afroecuatoriano, cayendo en el bordillo (de cerca) se hunde 5.7 cm (brazos 4.9), flota 4.0 cm
+ok   hombre-afroecuatoriano, noqueado en el bordillo (de cerca) se hunde 1.7 cm (brazos 4.9), flota 3.8 cm
+ok   hombre-afroecuatoriano, levantándose en el bordillo (de cerca) se hunde 6.4 cm (brazos 12.7), flota 4.1 cm
+ok   hombre-afroecuatoriano, atropellado en el bordillo (de cerca) se hunde 1.1 cm (brazos 7.4), flota 1.2 cm
+ok   hombre-afroecuatoriano, parado en una cuesta con bordillo (de cerca) se hunde 0.5 cm (brazos 0.0), flota 0.2 cm
+ok   hombre-afroecuatoriano, caminando en una cuesta con bordillo (de cerca) se hunde 7.0 cm (brazos 0.0), flota 3.9 cm
+ok   hombre-afroecuatoriano, en guardia en una cuesta con bordillo (de cerca) se hunde 2.1 cm (brazos 0.0), flota 2.1 cm
+ok   hombre-afroecuatoriano, cayendo en una cuesta con bordillo (de cerca) se hunde 8.3 cm (brazos 4.8), flota 5.7 cm
+ok   hombre-afroecuatoriano, noqueado en una cuesta con bordillo (de cerca) se hunde 1.7 cm (brazos 4.8), flota 3.7 cm
+ok   hombre-afroecuatoriano, levantándose en una cuesta con bordillo (de cerca) se hunde 8.3 cm (brazos 13.0), flota 5.2 cm
+ok   hombre-afroecuatoriano, atropellado en una cuesta con bordillo (de cerca) se hunde 1.0 cm (brazos 7.4), flota 1.7 cm
+ok   hombre-mayor-guayabera, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.9 cm
+ok   hombre-mayor-guayabera, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.7 cm
+ok   hombre-mayor-guayabera, cayendo en la calle (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 1.8 cm
+ok   hombre-mayor-guayabera, noqueado en la calle (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, levantándose en la calle (desde arriba) se hunde 0.8 cm (brazos 6.5), flota 1.9 cm
+ok   hombre-mayor-guayabera, atropellado en la calle (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 0.1 cm
+ok   hombre-mayor-guayabera, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.9 cm
+ok   hombre-mayor-guayabera, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.7 cm
+ok   hombre-mayor-guayabera, cayendo en la vereda (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 1.8 cm
+ok   hombre-mayor-guayabera, noqueado en la vereda (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, levantándose en la vereda (desde arriba) se hunde 0.8 cm (brazos 6.5), flota 1.9 cm
+ok   hombre-mayor-guayabera, atropellado en la vereda (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 0.1 cm
+ok   hombre-mayor-guayabera, parado en el bordillo (desde arriba) se hunde 5.4 cm (brazos 0.0), flota 0.1 cm
+ok   hombre-mayor-guayabera, caminando en el bordillo (desde arriba) se hunde 6.1 cm (brazos 0.0), flota 7.0 cm
+ok   hombre-mayor-guayabera, en guardia en el bordillo (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 1.9 cm
+ok   hombre-mayor-guayabera, cayendo en el bordillo (desde arriba) se hunde 6.5 cm (brazos 0.8), flota 8.6 cm
+ok   hombre-mayor-guayabera, noqueado en el bordillo (desde arriba) se hunde 3.7 cm (brazos 0.8), flota 2.2 cm
+ok   hombre-mayor-guayabera, levantándose en el bordillo (desde arriba) se hunde 5.4 cm (brazos 10.6), flota 6.6 cm
+ok   hombre-mayor-guayabera, atropellado en el bordillo (desde arriba) se hunde 1.1 cm (brazos 3.7), flota 3.3 cm
+ok   hombre-mayor-guayabera, parado en una cuesta con bordillo (desde arriba) se hunde 5.0 cm (brazos 0.0), flota 0.8 cm
+ok   hombre-mayor-guayabera, caminando en una cuesta con bordillo (desde arriba) se hunde 7.2 cm (brazos 0.0), flota 11.2 cm
+ok   hombre-mayor-guayabera, en guardia en una cuesta con bordillo (desde arriba) se hunde 1.8 cm (brazos 0.0), flota 2.9 cm
+ok   hombre-mayor-guayabera, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.4 cm (brazos 0.8), flota 8.6 cm
+ok   hombre-mayor-guayabera, noqueado en una cuesta con bordillo (desde arriba) se hunde 3.8 cm (brazos 0.8), flota 2.2 cm
+ok   hombre-mayor-guayabera, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.2 cm (brazos 14.8), flota 7.4 cm
+ok   hombre-mayor-guayabera, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 3.6), flota 3.4 cm
+ok   hombre-mayor-guayabera, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-mayor-guayabera, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.1 cm
+ok   hombre-mayor-guayabera, cayendo en la calle (de cerca) se hunde 0.6 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-mayor-guayabera, noqueado en la calle (de cerca) se hunde 0.6 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, levantándose en la calle (de cerca) se hunde 0.5 cm (brazos 4.1), flota 1.2 cm
+ok   hombre-mayor-guayabera, atropellado en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-mayor-guayabera, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.1 cm
+ok   hombre-mayor-guayabera, cayendo en la vereda (de cerca) se hunde 0.6 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-mayor-guayabera, noqueado en la vereda (de cerca) se hunde 0.6 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, levantándose en la vereda (de cerca) se hunde 0.5 cm (brazos 4.1), flota 1.2 cm
+ok   hombre-mayor-guayabera, atropellado en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   hombre-mayor-guayabera, parado en el bordillo (de cerca) se hunde 7.0 cm (brazos 0.0), flota 0.2 cm
+ok   hombre-mayor-guayabera, caminando en el bordillo (de cerca) se hunde 6.0 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-mayor-guayabera, en guardia en el bordillo (de cerca) se hunde 5.7 cm (brazos 0.0), flota 1.2 cm
+ok   hombre-mayor-guayabera, cayendo en el bordillo (de cerca) se hunde 6.7 cm (brazos 4.0), flota 4.0 cm
+ok   hombre-mayor-guayabera, noqueado en el bordillo (de cerca) se hunde 2.0 cm (brazos 4.0), flota 2.7 cm
+ok   hombre-mayor-guayabera, levantándose en el bordillo (de cerca) se hunde 7.0 cm (brazos 11.1), flota 4.1 cm
+ok   hombre-mayor-guayabera, atropellado en el bordillo (de cerca) se hunde 1.2 cm (brazos 5.0), flota 2.4 cm
+ok   hombre-mayor-guayabera, parado en una cuesta con bordillo (de cerca) se hunde 5.5 cm (brazos 0.0), flota 0.4 cm
+ok   hombre-mayor-guayabera, caminando en una cuesta con bordillo (de cerca) se hunde 6.5 cm (brazos 0.0), flota 3.4 cm
+ok   hombre-mayor-guayabera, en guardia en una cuesta con bordillo (de cerca) se hunde 4.8 cm (brazos 0.0), flota 1.8 cm
+ok   hombre-mayor-guayabera, cayendo en una cuesta con bordillo (de cerca) se hunde 8.3 cm (brazos 4.0), flota 5.5 cm
+ok   hombre-mayor-guayabera, noqueado en una cuesta con bordillo (de cerca) se hunde 2.0 cm (brazos 4.0), flota 2.7 cm
+ok   hombre-mayor-guayabera, levantándose en una cuesta con bordillo (de cerca) se hunde 8.4 cm (brazos 11.4), flota 4.6 cm
+ok   hombre-mayor-guayabera, atropellado en una cuesta con bordillo (de cerca) se hunde 1.4 cm (brazos 4.9), flota 2.5 cm
+ok   mujer-curvilinea, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-curvilinea, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.3 cm
+ok   mujer-curvilinea, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.9 cm
+ok   mujer-curvilinea, cayendo en la calle (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 1.9 cm
+ok   mujer-curvilinea, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 3.4), flota 2.2 cm
+ok   mujer-curvilinea, atropellado en la calle (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-curvilinea, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.3 cm
+ok   mujer-curvilinea, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.9 cm
+ok   mujer-curvilinea, cayendo en la vereda (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 1.9 cm
+ok   mujer-curvilinea, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 3.4), flota 2.2 cm
+ok   mujer-curvilinea, atropellado en la vereda (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, parado en el bordillo (desde arriba) se hunde 2.5 cm (brazos 0.0), flota 0.3 cm
+ok   mujer-curvilinea, caminando en el bordillo (desde arriba) se hunde 5.2 cm (brazos 0.0), flota 6.2 cm
+ok   mujer-curvilinea, en guardia en el bordillo (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 2.4 cm
+ok   mujer-curvilinea, cayendo en el bordillo (desde arriba) se hunde 5.0 cm (brazos 0.0), flota 8.8 cm
+ok   mujer-curvilinea, noqueado en el bordillo (desde arriba) se hunde 2.6 cm (brazos 0.0), flota 4.4 cm
+ok   mujer-curvilinea, levantándose en el bordillo (desde arriba) se hunde 3.7 cm (brazos 7.9), flota 7.3 cm
+ok   mujer-curvilinea, atropellado en el bordillo (desde arriba) se hunde 0.9 cm (brazos 1.8), flota 2.4 cm
+ok   mujer-curvilinea, parado en una cuesta con bordillo (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 1.9 cm
+ok   mujer-curvilinea, caminando en una cuesta con bordillo (desde arriba) se hunde 6.0 cm (brazos 0.0), flota 11.5 cm
+ok   mujer-curvilinea, en guardia en una cuesta con bordillo (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 5.8 cm
+ok   mujer-curvilinea, cayendo en una cuesta con bordillo (desde arriba) se hunde 9.1 cm (brazos 0.0), flota 8.6 cm
+ok   mujer-curvilinea, noqueado en una cuesta con bordillo (desde arriba) se hunde 2.6 cm (brazos 0.0), flota 4.4 cm
+ok   mujer-curvilinea, levantándose en una cuesta con bordillo (desde arriba) se hunde 7.6 cm (brazos 12.5), flota 8.0 cm
+ok   mujer-curvilinea, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.0 cm (brazos 1.7), flota 2.4 cm
+ok   mujer-curvilinea, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-curvilinea, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   mujer-curvilinea, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   mujer-curvilinea, cayendo en la calle (de cerca) se hunde 0.2 cm (brazos 0.0), flota 1.2 cm
+ok   mujer-curvilinea, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 2.2), flota 1.4 cm
+ok   mujer-curvilinea, atropellado en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-curvilinea, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   mujer-curvilinea, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   mujer-curvilinea, cayendo en la vereda (de cerca) se hunde 0.2 cm (brazos 0.0), flota 1.2 cm
+ok   mujer-curvilinea, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 2.2), flota 1.4 cm
+ok   mujer-curvilinea, atropellado en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-curvilinea, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   mujer-curvilinea, caminando en el bordillo (de cerca) se hunde 6.0 cm (brazos 0.0), flota 1.5 cm
+ok   mujer-curvilinea, en guardia en el bordillo (de cerca) se hunde 0.5 cm (brazos 0.0), flota 1.5 cm
+ok   mujer-curvilinea, cayendo en el bordillo (de cerca) se hunde 5.7 cm (brazos 3.1), flota 5.7 cm
+ok   mujer-curvilinea, noqueado en el bordillo (de cerca) se hunde 1.6 cm (brazos 3.1), flota 4.4 cm
+ok   mujer-curvilinea, levantándose en el bordillo (de cerca) se hunde 4.8 cm (brazos 9.2), flota 4.7 cm
+ok   mujer-curvilinea, atropellado en el bordillo (de cerca) se hunde 1.2 cm (brazos 3.7), flota 2.2 cm
+ok   mujer-curvilinea, parado en una cuesta con bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.9 cm
+ok   mujer-curvilinea, caminando en una cuesta con bordillo (de cerca) se hunde 5.4 cm (brazos 0.0), flota 3.6 cm
+ok   mujer-curvilinea, en guardia en una cuesta con bordillo (de cerca) se hunde 0.6 cm (brazos 0.0), flota 3.2 cm
+ok   mujer-curvilinea, cayendo en una cuesta con bordillo (de cerca) se hunde 7.5 cm (brazos 3.0), flota 6.7 cm
+ok   mujer-curvilinea, noqueado en una cuesta con bordillo (de cerca) se hunde 1.7 cm (brazos 3.0), flota 4.4 cm
+ok   mujer-curvilinea, levantándose en una cuesta con bordillo (de cerca) se hunde 7.3 cm (brazos 9.4), flota 5.7 cm
+ok   mujer-curvilinea, atropellado en una cuesta con bordillo (de cerca) se hunde 1.2 cm (brazos 3.6), flota 2.4 cm
+ok   nino-7-anos, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   nino-7-anos, caminando en la calle (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 1.9 cm
+ok   nino-7-anos, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   nino-7-anos, cayendo en la calle (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 1.6 cm
+ok   nino-7-anos, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   nino-7-anos, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 3.8), flota 1.8 cm
+ok   nino-7-anos, atropellado en la calle (desde arriba) se hunde 0.5 cm (brazos 0.3), flota 0.0 cm
+ok   nino-7-anos, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   nino-7-anos, caminando en la vereda (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 1.9 cm
+ok   nino-7-anos, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   nino-7-anos, cayendo en la vereda (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 1.6 cm
+ok   nino-7-anos, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   nino-7-anos, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 3.8), flota 1.8 cm
+ok   nino-7-anos, atropellado en la vereda (desde arriba) se hunde 0.5 cm (brazos 0.3), flota 0.0 cm
+ok   nino-7-anos, parado en el bordillo (desde arriba) se hunde 6.5 cm (brazos 0.0), flota 0.1 cm
+ok   nino-7-anos, caminando en el bordillo (desde arriba) se hunde 6.0 cm (brazos 0.0), flota 5.5 cm
+ok   nino-7-anos, en guardia en el bordillo (desde arriba) se hunde 4.6 cm (brazos 0.0), flota 2.3 cm
+ok   nino-7-anos, cayendo en el bordillo (desde arriba) se hunde 6.2 cm (brazos 3.4), flota 4.6 cm
+ok   nino-7-anos, noqueado en el bordillo (desde arriba) se hunde 1.1 cm (brazos 3.4), flota 2.7 cm
+ok   nino-7-anos, levantándose en el bordillo (desde arriba) se hunde 4.8 cm (brazos 10.8), flota 4.6 cm
+ok   nino-7-anos, atropellado en el bordillo (desde arriba) se hunde 2.4 cm (brazos 6.9), flota 1.5 cm
+ok   nino-7-anos, parado en una cuesta con bordillo (desde arriba) se hunde 5.4 cm (brazos 0.0), flota 0.7 cm
+ok   nino-7-anos, caminando en una cuesta con bordillo (desde arriba) se hunde 6.0 cm (brazos 0.0), flota 6.2 cm
+ok   nino-7-anos, en guardia en una cuesta con bordillo (desde arriba) se hunde 2.8 cm (brazos 0.0), flota 2.5 cm
+ok   nino-7-anos, cayendo en una cuesta con bordillo (desde arriba) se hunde 9.1 cm (brazos 3.3), flota 6.1 cm
+ok   nino-7-anos, noqueado en una cuesta con bordillo (desde arriba) se hunde 1.2 cm (brazos 3.3), flota 2.7 cm
+ok   nino-7-anos, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.6 cm (brazos 11.1), flota 5.5 cm
+ok   nino-7-anos, atropellado en una cuesta con bordillo (desde arriba) se hunde 2.2 cm (brazos 6.9), flota 1.8 cm
+ok   nino-7-anos, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nino-7-anos, caminando en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 1.2 cm
+ok   nino-7-anos, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   nino-7-anos, cayendo en la calle (de cerca) se hunde 0.5 cm (brazos 0.0), flota 1.1 cm
+ok   nino-7-anos, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   nino-7-anos, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 2.4), flota 1.1 cm
+ok   nino-7-anos, atropellado en la calle (de cerca) se hunde 0.3 cm (brazos 0.2), flota 0.0 cm
+ok   nino-7-anos, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nino-7-anos, caminando en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 1.2 cm
+ok   nino-7-anos, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   nino-7-anos, cayendo en la vereda (de cerca) se hunde 0.5 cm (brazos 0.0), flota 1.1 cm
+ok   nino-7-anos, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   nino-7-anos, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 2.4), flota 1.1 cm
+ok   nino-7-anos, atropellado en la vereda (de cerca) se hunde 0.3 cm (brazos 0.2), flota 0.0 cm
+ok   nino-7-anos, parado en el bordillo (de cerca) se hunde 5.5 cm (brazos 0.0), flota 0.1 cm
+ok   nino-7-anos, caminando en el bordillo (de cerca) se hunde 5.7 cm (brazos 0.0), flota 1.2 cm
+ok   nino-7-anos, en guardia en el bordillo (de cerca) se hunde 2.0 cm (brazos 0.0), flota 1.0 cm
+ok   nino-7-anos, cayendo en el bordillo (de cerca) se hunde 6.3 cm (brazos 4.7), flota 4.2 cm
+ok   nino-7-anos, noqueado en el bordillo (de cerca) se hunde 6.3 cm (brazos 4.7), flota 1.6 cm
+ok   nino-7-anos, levantándose en el bordillo (de cerca) se hunde 6.3 cm (brazos 9.0), flota 4.2 cm
+ok   nino-7-anos, atropellado en el bordillo (de cerca) se hunde 0.3 cm (brazos 6.7), flota 1.3 cm
+ok   nino-7-anos, parado en una cuesta con bordillo (de cerca) se hunde 5.1 cm (brazos 0.0), flota 0.5 cm
+ok   nino-7-anos, caminando en una cuesta con bordillo (de cerca) se hunde 6.0 cm (brazos 0.0), flota 2.6 cm
+ok   nino-7-anos, en guardia en una cuesta con bordillo (de cerca) se hunde 1.8 cm (brazos 0.0), flota 1.3 cm
+ok   nino-7-anos, cayendo en una cuesta con bordillo (de cerca) se hunde 7.7 cm (brazos 4.7), flota 4.5 cm
+ok   nino-7-anos, noqueado en una cuesta con bordillo (de cerca) se hunde 6.3 cm (brazos 4.7), flota 2.6 cm
+ok   nino-7-anos, levantándose en una cuesta con bordillo (de cerca) se hunde 7.8 cm (brazos 9.4), flota 4.4 cm
+ok   nino-7-anos, atropellado en una cuesta con bordillo (de cerca) se hunde 0.5 cm (brazos 6.6), flota 1.5 cm
+ok   calvo-guayabera, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   calvo-guayabera, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.5 cm
+ok   calvo-guayabera, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.0 cm
+ok   calvo-guayabera, cayendo en la calle (desde arriba) se hunde 3.0 cm (brazos 0.0), flota 2.0 cm
+ok   calvo-guayabera, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, levantándose en la calle (desde arriba) se hunde 2.1 cm (brazos 7.1), flota 2.4 cm
+ok   calvo-guayabera, atropellado en la calle (desde arriba) se hunde 0.4 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   calvo-guayabera, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.5 cm
+ok   calvo-guayabera, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.0 cm
+ok   calvo-guayabera, cayendo en la vereda (desde arriba) se hunde 3.0 cm (brazos 0.0), flota 2.0 cm
+ok   calvo-guayabera, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, levantándose en la vereda (desde arriba) se hunde 2.1 cm (brazos 7.1), flota 2.4 cm
+ok   calvo-guayabera, atropellado en la vereda (desde arriba) se hunde 0.4 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, parado en el bordillo (desde arriba) se hunde 6.2 cm (brazos 0.0), flota 0.4 cm
+ok   calvo-guayabera, caminando en el bordillo (desde arriba) se hunde 5.9 cm (brazos 0.0), flota 7.5 cm
+ok   calvo-guayabera, en guardia en el bordillo (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 2.3 cm
+ok   calvo-guayabera, cayendo en el bordillo (desde arriba) se hunde 6.3 cm (brazos 1.2), flota 8.5 cm
+ok   calvo-guayabera, noqueado en el bordillo (desde arriba) se hunde 2.3 cm (brazos 1.2), flota 4.2 cm
+ok   calvo-guayabera, levantándose en el bordillo (desde arriba) se hunde 6.2 cm (brazos 11.6), flota 7.0 cm
+ok   calvo-guayabera, atropellado en el bordillo (desde arriba) se hunde 1.5 cm (brazos 0.5), flota 2.5 cm
+ok   calvo-guayabera, parado en una cuesta con bordillo (desde arriba) se hunde 4.0 cm (brazos 0.0), flota 1.0 cm
+ok   calvo-guayabera, caminando en una cuesta con bordillo (desde arriba) se hunde 7.6 cm (brazos 0.0), flota 12.2 cm
+ok   calvo-guayabera, en guardia en una cuesta con bordillo (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 3.5 cm
+ok   calvo-guayabera, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.3 cm (brazos 1.1), flota 8.6 cm
+ok   calvo-guayabera, noqueado en una cuesta con bordillo (desde arriba) se hunde 2.3 cm (brazos 1.1), flota 4.2 cm
+ok   calvo-guayabera, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.1 cm (brazos 15.6), flota 7.8 cm
+ok   calvo-guayabera, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.5 cm (brazos 0.4), flota 2.6 cm
+ok   calvo-guayabera, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   calvo-guayabera, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   calvo-guayabera, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   calvo-guayabera, cayendo en la calle (de cerca) se hunde 1.9 cm (brazos 0.0), flota 1.3 cm
+ok   calvo-guayabera, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, levantándose en la calle (de cerca) se hunde 1.3 cm (brazos 4.5), flota 1.5 cm
+ok   calvo-guayabera, atropellado en la calle (de cerca) se hunde 0.3 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   calvo-guayabera, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   calvo-guayabera, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   calvo-guayabera, cayendo en la vereda (de cerca) se hunde 1.9 cm (brazos 0.0), flota 1.3 cm
+ok   calvo-guayabera, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, levantándose en la vereda (de cerca) se hunde 1.3 cm (brazos 4.5), flota 1.5 cm
+ok   calvo-guayabera, atropellado en la vereda (de cerca) se hunde 0.3 cm (brazos 0.0), flota 0.0 cm
+ok   calvo-guayabera, parado en el bordillo (de cerca) se hunde 5.9 cm (brazos 0.0), flota 0.2 cm
+ok   calvo-guayabera, caminando en el bordillo (de cerca) se hunde 5.9 cm (brazos 0.0), flota 1.6 cm
+ok   calvo-guayabera, en guardia en el bordillo (de cerca) se hunde 0.5 cm (brazos 0.0), flota 1.5 cm
+ok   calvo-guayabera, cayendo en el bordillo (de cerca) se hunde 5.8 cm (brazos 4.4), flota 4.5 cm
+ok   calvo-guayabera, noqueado en el bordillo (de cerca) se hunde 1.4 cm (brazos 4.4), flota 4.4 cm
+ok   calvo-guayabera, levantándose en el bordillo (de cerca) se hunde 6.6 cm (brazos 11.4), flota 4.3 cm
+ok   calvo-guayabera, atropellado en el bordillo (de cerca) se hunde 1.3 cm (brazos 2.9), flota 2.1 cm
+ok   calvo-guayabera, parado en una cuesta con bordillo (de cerca) se hunde 4.9 cm (brazos 0.0), flota 0.5 cm
+ok   calvo-guayabera, caminando en una cuesta con bordillo (de cerca) se hunde 6.1 cm (brazos 0.0), flota 3.7 cm
+ok   calvo-guayabera, en guardia en una cuesta con bordillo (de cerca) se hunde 1.0 cm (brazos 0.0), flota 2.3 cm
+ok   calvo-guayabera, cayendo en una cuesta con bordillo (de cerca) se hunde 8.3 cm (brazos 4.3), flota 5.5 cm
+ok   calvo-guayabera, noqueado en una cuesta con bordillo (de cerca) se hunde 1.4 cm (brazos 4.3), flota 4.4 cm
+ok   calvo-guayabera, levantándose en una cuesta con bordillo (de cerca) se hunde 8.3 cm (brazos 11.7), flota 5.1 cm
+ok   calvo-guayabera, atropellado en una cuesta con bordillo (de cerca) se hunde 1.6 cm (brazos 2.9), flota 2.2 cm
+ok   mujer-trenzas, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.6 cm
+ok   mujer-trenzas, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   mujer-trenzas, cayendo en la calle (desde arriba) se hunde 0.6 cm (brazos 0.0), flota 2.1 cm
+ok   mujer-trenzas, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 5.5), flota 2.2 cm
+ok   mujer-trenzas, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   mujer-trenzas, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.6 cm
+ok   mujer-trenzas, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   mujer-trenzas, cayendo en la vereda (desde arriba) se hunde 0.6 cm (brazos 0.0), flota 2.1 cm
+ok   mujer-trenzas, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 5.5), flota 2.2 cm
+ok   mujer-trenzas, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   mujer-trenzas, parado en el bordillo (desde arriba) se hunde 2.6 cm (brazos 0.0), flota 0.6 cm
+ok   mujer-trenzas, caminando en el bordillo (desde arriba) se hunde 6.8 cm (brazos 0.0), flota 6.2 cm
+ok   mujer-trenzas, en guardia en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.0 cm
+ok   mujer-trenzas, cayendo en el bordillo (desde arriba) se hunde 6.0 cm (brazos 2.1), flota 8.6 cm
+ok   mujer-trenzas, noqueado en el bordillo (desde arriba) se hunde 2.7 cm (brazos 2.1), flota 3.9 cm
+ok   mujer-trenzas, levantándose en el bordillo (desde arriba) se hunde 4.2 cm (brazos 9.7), flota 6.4 cm
+ok   mujer-trenzas, atropellado en el bordillo (desde arriba) se hunde 1.3 cm (brazos 0.0), flota 3.5 cm
+ok   mujer-trenzas, parado en una cuesta con bordillo (desde arriba) se hunde 1.4 cm (brazos 0.0), flota 1.6 cm
+ok   mujer-trenzas, caminando en una cuesta con bordillo (desde arriba) se hunde 7.6 cm (brazos 0.0), flota 11.1 cm
+ok   mujer-trenzas, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.8 cm
+ok   mujer-trenzas, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.1 cm (brazos 2.0), flota 7.5 cm
+ok   mujer-trenzas, noqueado en una cuesta con bordillo (desde arriba) se hunde 2.7 cm (brazos 2.0), flota 3.9 cm
+ok   mujer-trenzas, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.9 cm (brazos 10.4), flota 7.2 cm
+ok   mujer-trenzas, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.2 cm (brazos 0.0), flota 3.5 cm
+ok   mujer-trenzas, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.7 cm
+ok   mujer-trenzas, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   mujer-trenzas, cayendo en la calle (de cerca) se hunde 0.4 cm (brazos 0.0), flota 1.3 cm
+ok   mujer-trenzas, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 3.5), flota 1.4 cm
+ok   mujer-trenzas, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   mujer-trenzas, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.7 cm
+ok   mujer-trenzas, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   mujer-trenzas, cayendo en la vereda (de cerca) se hunde 0.4 cm (brazos 0.0), flota 1.3 cm
+ok   mujer-trenzas, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-trenzas, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 3.5), flota 1.4 cm
+ok   mujer-trenzas, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   mujer-trenzas, parado en el bordillo (de cerca) se hunde 5.6 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-trenzas, caminando en el bordillo (de cerca) se hunde 4.8 cm (brazos 0.0), flota 1.7 cm
+ok   mujer-trenzas, en guardia en el bordillo (de cerca) se hunde 4.5 cm (brazos 0.0), flota 1.3 cm
+ok   mujer-trenzas, cayendo en el bordillo (de cerca) se hunde 5.8 cm (brazos 4.7), flota 4.6 cm
+ok   mujer-trenzas, noqueado en el bordillo (de cerca) se hunde 1.9 cm (brazos 4.7), flota 3.7 cm
+ok   mujer-trenzas, levantándose en el bordillo (de cerca) se hunde 6.5 cm (brazos 10.5), flota 3.8 cm
+ok   mujer-trenzas, atropellado en el bordillo (de cerca) se hunde 1.5 cm (brazos 2.4), flota 2.6 cm
+ok   mujer-trenzas, parado en una cuesta con bordillo (de cerca) se hunde 4.4 cm (brazos 0.0), flota 0.8 cm
+ok   mujer-trenzas, caminando en una cuesta con bordillo (de cerca) se hunde 5.8 cm (brazos 0.0), flota 3.9 cm
+ok   mujer-trenzas, en guardia en una cuesta con bordillo (de cerca) se hunde 4.1 cm (brazos 0.0), flota 1.8 cm
+ok   mujer-trenzas, cayendo en una cuesta con bordillo (de cerca) se hunde 8.1 cm (brazos 4.6), flota 6.1 cm
+ok   mujer-trenzas, noqueado en una cuesta con bordillo (de cerca) se hunde 2.0 cm (brazos 4.6), flota 3.7 cm
+ok   mujer-trenzas, levantándose en una cuesta con bordillo (de cerca) se hunde 7.6 cm (brazos 10.8), flota 4.3 cm
+ok   mujer-trenzas, atropellado en una cuesta con bordillo (de cerca) se hunde 1.5 cm (brazos 2.4), flota 2.8 cm
+ok   indigena-anaco, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   indigena-anaco, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.5 cm
+ok   indigena-anaco, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   indigena-anaco, cayendo en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   indigena-anaco, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 4.1), flota 1.9 cm
+ok   indigena-anaco, atropellado en la calle (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   indigena-anaco, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.5 cm
+ok   indigena-anaco, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   indigena-anaco, cayendo en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   indigena-anaco, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 4.1), flota 1.9 cm
+ok   indigena-anaco, atropellado en la vereda (desde arriba) se hunde 0.7 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, parado en el bordillo (desde arriba) se hunde 5.6 cm (brazos 0.0), flota 0.9 cm
+ok   indigena-anaco, caminando en el bordillo (desde arriba) se hunde 6.4 cm (brazos 0.0), flota 3.0 cm
+ok   indigena-anaco, en guardia en el bordillo (desde arriba) se hunde 3.9 cm (brazos 0.0), flota 0.2 cm
+ok   indigena-anaco, cayendo en el bordillo (desde arriba) se hunde 5.8 cm (brazos 2.0), flota 6.5 cm
+ok   indigena-anaco, noqueado en el bordillo (desde arriba) se hunde 0.8 cm (brazos 3.1), flota 4.4 cm
+ok   indigena-anaco, levantándose en el bordillo (desde arriba) se hunde 6.7 cm (brazos 9.2), flota 6.8 cm
+ok   indigena-anaco, atropellado en el bordillo (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 2.1 cm
+ok   indigena-anaco, parado en una cuesta con bordillo (desde arriba) se hunde 3.8 cm (brazos 0.0), flota 1.7 cm
+ok   indigena-anaco, caminando en una cuesta con bordillo (desde arriba) se hunde 7.0 cm (brazos 0.0), flota 5.4 cm
+ok   indigena-anaco, en guardia en una cuesta con bordillo (desde arriba) se hunde 3.9 cm (brazos 0.0), flota 1.4 cm
+ok   indigena-anaco, cayendo en una cuesta con bordillo (desde arriba) se hunde 9.3 cm (brazos 1.9), flota 7.5 cm
+ok   indigena-anaco, noqueado en una cuesta con bordillo (desde arriba) se hunde 0.9 cm (brazos 3.0), flota 4.4 cm
+ok   indigena-anaco, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.0 cm (brazos 10.0), flota 7.4 cm
+ok   indigena-anaco, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.6 cm (brazos 0.0), flota 2.2 cm
+ok   indigena-anaco, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   indigena-anaco, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   indigena-anaco, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   indigena-anaco, cayendo en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   indigena-anaco, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 2.6), flota 1.2 cm
+ok   indigena-anaco, atropellado en la calle (de cerca) se hunde 0.5 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   indigena-anaco, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   indigena-anaco, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   indigena-anaco, cayendo en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.8 cm
+ok   indigena-anaco, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 2.6), flota 1.2 cm
+ok   indigena-anaco, atropellado en la vereda (de cerca) se hunde 0.5 cm (brazos 0.0), flota 0.0 cm
+ok   indigena-anaco, parado en el bordillo (de cerca) se hunde 5.3 cm (brazos 0.0), flota 0.8 cm
+ok   indigena-anaco, caminando en el bordillo (de cerca) se hunde 5.6 cm (brazos 0.0), flota 1.6 cm
+ok   indigena-anaco, en guardia en el bordillo (de cerca) se hunde 3.5 cm (brazos 0.0), flota 0.1 cm
+ok   indigena-anaco, cayendo en el bordillo (de cerca) se hunde 6.1 cm (brazos 4.5), flota 6.0 cm
+ok   indigena-anaco, noqueado en el bordillo (de cerca) se hunde 3.5 cm (brazos 4.5), flota 3.6 cm
+ok   indigena-anaco, levantándose en el bordillo (de cerca) se hunde 6.8 cm (brazos 7.7), flota 5.9 cm
+ok   indigena-anaco, atropellado en el bordillo (de cerca) se hunde 1.6 cm (brazos 1.8), flota 2.2 cm
+ok   indigena-anaco, parado en una cuesta con bordillo (de cerca) se hunde 3.9 cm (brazos 0.0), flota 1.1 cm
+ok   indigena-anaco, caminando en una cuesta con bordillo (de cerca) se hunde 7.5 cm (brazos 0.0), flota 3.5 cm
+ok   indigena-anaco, en guardia en una cuesta con bordillo (de cerca) se hunde 3.4 cm (brazos 0.0), flota 0.7 cm
+ok   indigena-anaco, cayendo en una cuesta con bordillo (de cerca) se hunde 7.7 cm (brazos 4.5), flota 6.2 cm
+ok   indigena-anaco, noqueado en una cuesta con bordillo (de cerca) se hunde 3.4 cm (brazos 4.5), flota 3.6 cm
+ok   indigena-anaco, levantándose en una cuesta con bordillo (de cerca) se hunde 7.0 cm (brazos 8.2), flota 6.1 cm
+ok   indigena-anaco, atropellado en una cuesta con bordillo (de cerca) se hunde 1.6 cm (brazos 1.7), flota 2.5 cm
+ok   vendedora-jugos, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   vendedora-jugos, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   vendedora-jugos, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   vendedora-jugos, cayendo en la calle (desde arriba) se hunde 1.1 cm (brazos 0.0), flota 2.3 cm
+ok   vendedora-jugos, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 1.3), flota 2.3 cm
+ok   vendedora-jugos, atropellado en la calle (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   vendedora-jugos, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   vendedora-jugos, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   vendedora-jugos, cayendo en la vereda (desde arriba) se hunde 1.1 cm (brazos 0.0), flota 2.3 cm
+ok   vendedora-jugos, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 1.3), flota 2.3 cm
+ok   vendedora-jugos, atropellado en la vereda (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, parado en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.1 cm
+ok   vendedora-jugos, caminando en el bordillo (desde arriba) se hunde 6.8 cm (brazos 0.0), flota 5.9 cm
+ok   vendedora-jugos, en guardia en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.1 cm
+ok   vendedora-jugos, cayendo en el bordillo (desde arriba) se hunde 6.5 cm (brazos 0.6), flota 7.1 cm
+ok   vendedora-jugos, noqueado en el bordillo (desde arriba) se hunde 1.7 cm (brazos 0.6), flota 4.3 cm
+ok   vendedora-jugos, levantándose en el bordillo (desde arriba) se hunde 4.7 cm (brazos 6.6), flota 6.2 cm
+ok   vendedora-jugos, atropellado en el bordillo (desde arriba) se hunde 1.9 cm (brazos 0.0), flota 0.7 cm
+ok   vendedora-jugos, parado en una cuesta con bordillo (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 1.8 cm
+ok   vendedora-jugos, caminando en una cuesta con bordillo (desde arriba) se hunde 9.2 cm (brazos 0.0), flota 11.3 cm
+ok   vendedora-jugos, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 3.8 cm
+ok   vendedora-jugos, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.4 cm (brazos 0.5), flota 8.2 cm
+ok   vendedora-jugos, noqueado en una cuesta con bordillo (desde arriba) se hunde 1.8 cm (brazos 0.5), flota 4.3 cm
+ok   vendedora-jugos, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.5 cm (brazos 8.9), flota 6.9 cm
+ok   vendedora-jugos, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.8 cm (brazos 0.0), flota 1.4 cm
+ok   vendedora-jugos, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   vendedora-jugos, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   vendedora-jugos, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   vendedora-jugos, cayendo en la calle (de cerca) se hunde 0.7 cm (brazos 0.0), flota 1.4 cm
+ok   vendedora-jugos, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 0.8), flota 1.5 cm
+ok   vendedora-jugos, atropellado en la calle (de cerca) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   vendedora-jugos, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   vendedora-jugos, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   vendedora-jugos, cayendo en la vereda (de cerca) se hunde 0.7 cm (brazos 0.0), flota 1.4 cm
+ok   vendedora-jugos, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 0.8), flota 1.5 cm
+ok   vendedora-jugos, atropellado en la vereda (de cerca) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   vendedora-jugos, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   vendedora-jugos, caminando en el bordillo (de cerca) se hunde 6.8 cm (brazos 0.0), flota 1.5 cm
+ok   vendedora-jugos, en guardia en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   vendedora-jugos, cayendo en el bordillo (de cerca) se hunde 6.2 cm (brazos 3.7), flota 5.0 cm
+ok   vendedora-jugos, noqueado en el bordillo (de cerca) se hunde 5.9 cm (brazos 3.7), flota 3.0 cm
+ok   vendedora-jugos, levantándose en el bordillo (de cerca) se hunde 6.0 cm (brazos 7.8), flota 4.0 cm
+ok   vendedora-jugos, atropellado en el bordillo (de cerca) se hunde 1.8 cm (brazos 2.0), flota 2.4 cm
+ok   vendedora-jugos, parado en una cuesta con bordillo (de cerca) se hunde 0.3 cm (brazos 0.0), flota 1.2 cm
+ok   vendedora-jugos, caminando en una cuesta con bordillo (de cerca) se hunde 6.5 cm (brazos 0.0), flota 4.2 cm
+ok   vendedora-jugos, en guardia en una cuesta con bordillo (de cerca) se hunde 3.3 cm (brazos 0.0), flota 1.9 cm
+ok   vendedora-jugos, cayendo en una cuesta con bordillo (de cerca) se hunde 8.5 cm (brazos 3.7), flota 6.5 cm
+ok   vendedora-jugos, noqueado en una cuesta con bordillo (de cerca) se hunde 5.9 cm (brazos 3.7), flota 3.1 cm
+ok   vendedora-jugos, levantándose en una cuesta con bordillo (de cerca) se hunde 7.6 cm (brazos 8.3), flota 4.9 cm
+ok   vendedora-jugos, atropellado en una cuesta con bordillo (de cerca) se hunde 1.8 cm (brazos 2.0), flota 2.4 cm
+ok   mujer-atletica, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-atletica, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.5 cm
+ok   mujer-atletica, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   mujer-atletica, cayendo en la calle (desde arriba) se hunde 1.1 cm (brazos 0.0), flota 2.2 cm
+ok   mujer-atletica, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   mujer-atletica, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 6.1), flota 2.3 cm
+ok   mujer-atletica, atropellado en la calle (desde arriba) se hunde 0.4 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-atletica, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-atletica, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.5 cm
+ok   mujer-atletica, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   mujer-atletica, cayendo en la vereda (desde arriba) se hunde 1.1 cm (brazos 0.0), flota 2.2 cm
+ok   mujer-atletica, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   mujer-atletica, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 6.1), flota 2.3 cm
+ok   mujer-atletica, atropellado en la vereda (desde arriba) se hunde 0.4 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-atletica, parado en el bordillo (desde arriba) se hunde 4.6 cm (brazos 0.0), flota 1.7 cm
+ok   mujer-atletica, caminando en el bordillo (desde arriba) se hunde 6.4 cm (brazos 0.0), flota 6.3 cm
+ok   mujer-atletica, en guardia en el bordillo (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 1.8 cm
+ok   mujer-atletica, cayendo en el bordillo (desde arriba) se hunde 6.2 cm (brazos 0.9), flota 8.5 cm
+ok   mujer-atletica, noqueado en el bordillo (desde arriba) se hunde 1.1 cm (brazos 0.9), flota 4.3 cm
+ok   mujer-atletica, levantándose en el bordillo (desde arriba) se hunde 4.4 cm (brazos 10.1), flota 6.5 cm
+ok   mujer-atletica, atropellado en el bordillo (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 2.5 cm
+ok   mujer-atletica, parado en una cuesta con bordillo (desde arriba) se hunde 3.2 cm (brazos 0.0), flota 1.7 cm
+ok   mujer-atletica, caminando en una cuesta con bordillo (desde arriba) se hunde 6.1 cm (brazos 0.0), flota 11.1 cm
+ok   mujer-atletica, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 5.2 cm
+ok   mujer-atletica, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.2 cm (brazos 0.8), flota 7.8 cm
+ok   mujer-atletica, noqueado en una cuesta con bordillo (desde arriba) se hunde 1.2 cm (brazos 0.8), flota 4.3 cm
+ok   mujer-atletica, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.7 cm (brazos 13.8), flota 7.1 cm
+ok   mujer-atletica, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.6 cm (brazos 0.0), flota 2.4 cm
+ok   mujer-atletica, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-atletica, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   mujer-atletica, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.1 cm
+ok   mujer-atletica, cayendo en la calle (de cerca) se hunde 0.7 cm (brazos 0.0), flota 1.4 cm
+ok   mujer-atletica, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   mujer-atletica, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 3.9), flota 1.5 cm
+ok   mujer-atletica, atropellado en la calle (de cerca) se hunde 0.3 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-atletica, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-atletica, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   mujer-atletica, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.1 cm
+ok   mujer-atletica, cayendo en la vereda (de cerca) se hunde 0.7 cm (brazos 0.0), flota 1.4 cm
+ok   mujer-atletica, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   mujer-atletica, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 3.9), flota 1.5 cm
+ok   mujer-atletica, atropellado en la vereda (de cerca) se hunde 0.3 cm (brazos 0.0), flota 0.0 cm
+ok   mujer-atletica, parado en el bordillo (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   mujer-atletica, caminando en el bordillo (de cerca) se hunde 6.6 cm (brazos 0.0), flota 1.6 cm
+ok   mujer-atletica, en guardia en el bordillo (de cerca) se hunde 0.2 cm (brazos 0.0), flota 3.1 cm
+ok   mujer-atletica, cayendo en el bordillo (de cerca) se hunde 5.9 cm (brazos 4.3), flota 4.9 cm
+ok   mujer-atletica, noqueado en el bordillo (de cerca) se hunde 1.3 cm (brazos 4.3), flota 3.6 cm
+ok   mujer-atletica, levantándose en el bordillo (de cerca) se hunde 5.3 cm (brazos 10.9), flota 4.3 cm
+ok   mujer-atletica, atropellado en el bordillo (de cerca) se hunde 1.6 cm (brazos 1.5), flota 1.8 cm
+ok   mujer-atletica, parado en una cuesta con bordillo (de cerca) se hunde 0.1 cm (brazos 0.0), flota 1.1 cm
+ok   mujer-atletica, caminando en una cuesta con bordillo (de cerca) se hunde 5.6 cm (brazos 0.0), flota 4.0 cm
+ok   mujer-atletica, en guardia en una cuesta con bordillo (de cerca) se hunde 0.2 cm (brazos 0.0), flota 3.3 cm
+ok   mujer-atletica, cayendo en una cuesta con bordillo (de cerca) se hunde 8.2 cm (brazos 4.2), flota 6.3 cm
+ok   mujer-atletica, noqueado en una cuesta con bordillo (de cerca) se hunde 1.4 cm (brazos 4.3), flota 3.6 cm
+ok   mujer-atletica, levantándose en una cuesta con bordillo (de cerca) se hunde 8.0 cm (brazos 11.1), flota 4.6 cm
+ok   mujer-atletica, atropellado en una cuesta con bordillo (de cerca) se hunde 1.6 cm (brazos 1.5), flota 1.9 cm
+ok   senora-cartera, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   senora-cartera, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   senora-cartera, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   senora-cartera, cayendo en la calle (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 1.2 cm
+ok   senora-cartera, noqueado en la calle (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 0.0 cm
+ok   senora-cartera, levantándose en la calle (desde arriba) se hunde 0.6 cm (brazos 9.7), flota 1.4 cm
+ok   senora-cartera, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   senora-cartera, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   senora-cartera, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.6 cm
+ok   senora-cartera, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.2 cm
+ok   senora-cartera, cayendo en la vereda (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 1.2 cm
+ok   senora-cartera, noqueado en la vereda (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 0.0 cm
+ok   senora-cartera, levantándose en la vereda (desde arriba) se hunde 0.6 cm (brazos 9.7), flota 1.4 cm
+ok   senora-cartera, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.6 cm
+ok   senora-cartera, parado en el bordillo (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 0.2 cm
+ok   senora-cartera, caminando en el bordillo (desde arriba) se hunde 5.6 cm (brazos 0.0), flota 5.1 cm
+ok   senora-cartera, en guardia en el bordillo (desde arriba) se hunde 0.8 cm (brazos 0.0), flota 1.5 cm
+ok   senora-cartera, cayendo en el bordillo (desde arriba) se hunde 5.6 cm (brazos 1.8), flota 5.3 cm
+ok   senora-cartera, noqueado en el bordillo (desde arriba) se hunde 0.9 cm (brazos 1.8), flota 3.2 cm
+ok   senora-cartera, levantándose en el bordillo (desde arriba) se hunde 4.6 cm (brazos 16.7), flota 4.4 cm
+ok   senora-cartera, atropellado en el bordillo (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 3.8 cm
+ok   senora-cartera, parado en una cuesta con bordillo (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 0.6 cm
+ok   senora-cartera, caminando en una cuesta con bordillo (desde arriba) se hunde 5.3 cm (brazos 0.0), flota 10.4 cm
+ok   senora-cartera, en guardia en una cuesta con bordillo (desde arriba) se hunde 0.9 cm (brazos 0.0), flota 1.9 cm
+ok   senora-cartera, cayendo en una cuesta con bordillo (desde arriba) se hunde 9.0 cm (brazos 1.7), flota 6.9 cm
+ok   senora-cartera, noqueado en una cuesta con bordillo (desde arriba) se hunde 0.9 cm (brazos 1.7), flota 3.2 cm
+ok   senora-cartera, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.6 cm (brazos 17.2), flota 6.8 cm
+ok   senora-cartera, atropellado en una cuesta con bordillo (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 4.2 cm
+ok   senora-cartera, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   senora-cartera, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.1 cm
+ok   senora-cartera, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   senora-cartera, cayendo en la calle (de cerca) se hunde 0.4 cm (brazos 0.0), flota 0.8 cm
+ok   senora-cartera, noqueado en la calle (de cerca) se hunde 0.4 cm (brazos 0.0), flota 0.0 cm
+ok   senora-cartera, levantándose en la calle (de cerca) se hunde 0.4 cm (brazos 6.2), flota 0.9 cm
+ok   senora-cartera, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   senora-cartera, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   senora-cartera, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.1 cm
+ok   senora-cartera, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   senora-cartera, cayendo en la vereda (de cerca) se hunde 0.4 cm (brazos 0.0), flota 0.8 cm
+ok   senora-cartera, noqueado en la vereda (de cerca) se hunde 0.4 cm (brazos 0.0), flota 0.0 cm
+ok   senora-cartera, levantándose en la vereda (de cerca) se hunde 0.4 cm (brazos 6.2), flota 0.9 cm
+ok   senora-cartera, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   senora-cartera, parado en el bordillo (de cerca) se hunde 0.4 cm (brazos 0.0), flota 0.1 cm
+ok   senora-cartera, caminando en el bordillo (de cerca) se hunde 4.4 cm (brazos 0.0), flota 1.1 cm
+ok   senora-cartera, en guardia en el bordillo (de cerca) se hunde 0.7 cm (brazos 0.0), flota 1.0 cm
+ok   senora-cartera, cayendo en el bordillo (de cerca) se hunde 6.1 cm (brazos 3.6), flota 4.2 cm
+ok   senora-cartera, noqueado en el bordillo (de cerca) se hunde 2.9 cm (brazos 3.6), flota 3.4 cm
+ok   senora-cartera, levantándose en el bordillo (de cerca) se hunde 5.3 cm (brazos 13.2), flota 4.2 cm
+ok   senora-cartera, atropellado en el bordillo (de cerca) se hunde 2.0 cm (brazos 0.0), flota 3.9 cm
+ok   senora-cartera, parado en una cuesta con bordillo (de cerca) se hunde 0.3 cm (brazos 0.0), flota 0.3 cm
+ok   senora-cartera, caminando en una cuesta con bordillo (de cerca) se hunde 4.3 cm (brazos 0.0), flota 3.4 cm
+ok   senora-cartera, en guardia en una cuesta con bordillo (de cerca) se hunde 0.6 cm (brazos 0.0), flota 1.4 cm
+ok   senora-cartera, cayendo en una cuesta con bordillo (de cerca) se hunde 7.6 cm (brazos 3.6), flota 5.2 cm
+ok   senora-cartera, noqueado en una cuesta con bordillo (de cerca) se hunde 2.9 cm (brazos 3.6), flota 3.4 cm
+ok   senora-cartera, levantándose en una cuesta con bordillo (de cerca) se hunde 7.5 cm (brazos 13.5), flota 4.9 cm
+ok   senora-cartera, atropellado en una cuesta con bordillo (de cerca) se hunde 2.1 cm (brazos 0.0), flota 4.1 cm
+ok   trabajador-cnel, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   trabajador-cnel, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.8 cm
+ok   trabajador-cnel, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.1 cm
+ok   trabajador-cnel, cayendo en la calle (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 2.2 cm
+ok   trabajador-cnel, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   trabajador-cnel, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 5.6), flota 2.4 cm
+ok   trabajador-cnel, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   trabajador-cnel, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.2 cm
+ok   trabajador-cnel, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.8 cm
+ok   trabajador-cnel, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.1 cm
+ok   trabajador-cnel, cayendo en la vereda (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 2.2 cm
+ok   trabajador-cnel, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 1.0 cm
+ok   trabajador-cnel, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 5.6), flota 2.4 cm
+ok   trabajador-cnel, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   trabajador-cnel, parado en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   trabajador-cnel, caminando en el bordillo (desde arriba) se hunde 5.7 cm (brazos 0.0), flota 6.5 cm
+ok   trabajador-cnel, en guardia en el bordillo (desde arriba) se hunde 0.3 cm (brazos 0.0), flota 2.3 cm
+ok   trabajador-cnel, cayendo en el bordillo (desde arriba) se hunde 6.5 cm (brazos 0.9), flota 9.0 cm
+ok   trabajador-cnel, noqueado en el bordillo (desde arriba) se hunde 1.3 cm (brazos 0.9), flota 4.2 cm
+ok   trabajador-cnel, levantándose en el bordillo (desde arriba) se hunde 6.4 cm (brazos 9.7), flota 7.0 cm
+ok   trabajador-cnel, atropellado en el bordillo (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 3.0 cm
+ok   trabajador-cnel, parado en una cuesta con bordillo (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 1.4 cm
+ok   trabajador-cnel, caminando en una cuesta con bordillo (desde arriba) se hunde 7.4 cm (brazos 0.0), flota 12.1 cm
+ok   trabajador-cnel, en guardia en una cuesta con bordillo (desde arriba) se hunde 1.0 cm (brazos 0.0), flota 3.9 cm
+ok   trabajador-cnel, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.2 cm (brazos 0.8), flota 8.9 cm
+ok   trabajador-cnel, noqueado en una cuesta con bordillo (desde arriba) se hunde 1.4 cm (brazos 0.8), flota 4.3 cm
+ok   trabajador-cnel, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.9 cm (brazos 14.1), flota 7.5 cm
+ok   trabajador-cnel, atropellado en una cuesta con bordillo (desde arriba) se hunde 0.1 cm (brazos 0.0), flota 3.1 cm
+ok   trabajador-cnel, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   trabajador-cnel, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   trabajador-cnel, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   trabajador-cnel, cayendo en la calle (de cerca) se hunde 0.1 cm (brazos 0.0), flota 1.4 cm
+ok   trabajador-cnel, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   trabajador-cnel, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 3.6), flota 1.6 cm
+ok   trabajador-cnel, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   trabajador-cnel, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.1 cm
+ok   trabajador-cnel, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.8 cm
+ok   trabajador-cnel, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   trabajador-cnel, cayendo en la vereda (de cerca) se hunde 0.1 cm (brazos 0.0), flota 1.4 cm
+ok   trabajador-cnel, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.7 cm
+ok   trabajador-cnel, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 3.6), flota 1.6 cm
+ok   trabajador-cnel, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.5 cm
+ok   trabajador-cnel, parado en el bordillo (de cerca) se hunde 6.7 cm (brazos 0.0), flota 0.2 cm
+ok   trabajador-cnel, caminando en el bordillo (de cerca) se hunde 5.1 cm (brazos 0.0), flota 1.8 cm
+ok   trabajador-cnel, en guardia en el bordillo (de cerca) se hunde 4.2 cm (brazos 0.0), flota 1.5 cm
+ok   trabajador-cnel, cayendo en el bordillo (de cerca) se hunde 6.3 cm (brazos 3.9), flota 4.0 cm
+ok   trabajador-cnel, noqueado en el bordillo (de cerca) se hunde 1.0 cm (brazos 3.9), flota 2.8 cm
+ok   trabajador-cnel, levantándose en el bordillo (de cerca) se hunde 6.7 cm (brazos 10.6), flota 4.4 cm
+ok   trabajador-cnel, atropellado en el bordillo (de cerca) se hunde 1.4 cm (brazos 1.7), flota 1.8 cm
+ok   trabajador-cnel, parado en una cuesta con bordillo (de cerca) se hunde 5.3 cm (brazos 0.0), flota 0.7 cm
+ok   trabajador-cnel, caminando en una cuesta con bordillo (de cerca) se hunde 5.3 cm (brazos 0.0), flota 3.9 cm
+ok   trabajador-cnel, en guardia en una cuesta con bordillo (de cerca) se hunde 1.9 cm (brazos 0.0), flota 2.4 cm
+ok   trabajador-cnel, cayendo en una cuesta con bordillo (de cerca) se hunde 8.2 cm (brazos 3.9), flota 5.7 cm
+ok   trabajador-cnel, noqueado en una cuesta con bordillo (de cerca) se hunde 1.0 cm (brazos 3.9), flota 2.8 cm
+ok   trabajador-cnel, levantándose en una cuesta con bordillo (de cerca) se hunde 8.2 cm (brazos 10.9), flota 5.0 cm
+ok   trabajador-cnel, atropellado en una cuesta con bordillo (de cerca) se hunde 1.2 cm (brazos 1.7), flota 2.0 cm
+ok   joven-terno, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, caminando en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 3.0 cm
+ok   joven-terno, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   joven-terno, cayendo en la calle (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 2.4 cm
+ok   joven-terno, noqueado en la calle (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, levantándose en la calle (desde arriba) se hunde 1.6 cm (brazos 6.2), flota 2.7 cm
+ok   joven-terno, atropellado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   joven-terno, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, caminando en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 3.0 cm
+ok   joven-terno, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.4 cm
+ok   joven-terno, cayendo en la vereda (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 2.4 cm
+ok   joven-terno, noqueado en la vereda (desde arriba) se hunde 1.7 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, levantándose en la vereda (desde arriba) se hunde 1.6 cm (brazos 6.2), flota 2.7 cm
+ok   joven-terno, atropellado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.4 cm
+ok   joven-terno, parado en el bordillo (desde arriba) se hunde 3.8 cm (brazos 0.0), flota 0.2 cm
+ok   joven-terno, caminando en el bordillo (desde arriba) se hunde 5.9 cm (brazos 0.0), flota 7.9 cm
+ok   joven-terno, en guardia en el bordillo (desde arriba) se hunde 0.4 cm (brazos 0.0), flota 2.5 cm
+ok   joven-terno, cayendo en el bordillo (desde arriba) se hunde 7.0 cm (brazos 0.0), flota 9.0 cm
+ok   joven-terno, noqueado en el bordillo (desde arriba) se hunde 4.2 cm (brazos 0.0), flota 3.0 cm
+ok   joven-terno, levantándose en el bordillo (desde arriba) se hunde 5.5 cm (brazos 10.0), flota 7.6 cm
+ok   joven-terno, atropellado en el bordillo (desde arriba) se hunde 0.0 cm (brazos 0.2), flota 2.2 cm
+ok   joven-terno, parado en una cuesta con bordillo (desde arriba) se hunde 4.1 cm (brazos 0.0), flota 1.2 cm
+ok   joven-terno, caminando en una cuesta con bordillo (desde arriba) se hunde 7.3 cm (brazos 0.0), flota 12.2 cm
+ok   joven-terno, en guardia en una cuesta con bordillo (desde arriba) se hunde 1.6 cm (brazos 0.0), flota 3.9 cm
+ok   joven-terno, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.2 cm (brazos 0.0), flota 9.5 cm
+ok   joven-terno, noqueado en una cuesta con bordillo (desde arriba) se hunde 4.2 cm (brazos 0.0), flota 2.9 cm
+ok   joven-terno, levantándose en una cuesta con bordillo (desde arriba) se hunde 8.8 cm (brazos 14.7), flota 8.2 cm
+ok   joven-terno, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.2 cm (brazos 0.2), flota 2.2 cm
+ok   joven-terno, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, caminando en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.9 cm
+ok   joven-terno, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   joven-terno, cayendo en la calle (de cerca) se hunde 1.1 cm (brazos 0.0), flota 1.5 cm
+ok   joven-terno, noqueado en la calle (de cerca) se hunde 1.1 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, levantándose en la calle (de cerca) se hunde 1.0 cm (brazos 4.0), flota 1.7 cm
+ok   joven-terno, atropellado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   joven-terno, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, caminando en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.9 cm
+ok   joven-terno, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.5 cm
+ok   joven-terno, cayendo en la vereda (de cerca) se hunde 1.1 cm (brazos 0.0), flota 1.5 cm
+ok   joven-terno, noqueado en la vereda (de cerca) se hunde 1.1 cm (brazos 0.0), flota 0.0 cm
+ok   joven-terno, levantándose en la vereda (de cerca) se hunde 1.0 cm (brazos 4.0), flota 1.7 cm
+ok   joven-terno, atropellado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.3 cm
+ok   joven-terno, parado en el bordillo (de cerca) se hunde 0.9 cm (brazos 0.0), flota 0.1 cm
+ok   joven-terno, caminando en el bordillo (de cerca) se hunde 6.0 cm (brazos 0.0), flota 1.9 cm
+ok   joven-terno, en guardia en el bordillo (de cerca) se hunde 0.3 cm (brazos 0.0), flota 1.6 cm
+ok   joven-terno, cayendo en el bordillo (de cerca) se hunde 5.8 cm (brazos 3.2), flota 4.5 cm
+ok   joven-terno, noqueado en el bordillo (de cerca) se hunde 2.9 cm (brazos 3.2), flota 3.3 cm
+ok   joven-terno, levantándose en el bordillo (de cerca) se hunde 6.8 cm (brazos 10.9), flota 4.4 cm
+ok   joven-terno, atropellado en el bordillo (de cerca) se hunde 1.4 cm (brazos 2.6), flota 1.5 cm
+ok   joven-terno, parado en una cuesta con bordillo (de cerca) se hunde 0.5 cm (brazos 0.0), flota 0.6 cm
+ok   joven-terno, caminando en una cuesta con bordillo (de cerca) se hunde 6.8 cm (brazos 0.0), flota 3.9 cm
+ok   joven-terno, en guardia en una cuesta con bordillo (de cerca) se hunde 1.0 cm (brazos 0.0), flota 2.5 cm
+ok   joven-terno, cayendo en una cuesta con bordillo (de cerca) se hunde 8.2 cm (brazos 3.2), flota 6.1 cm
+ok   joven-terno, noqueado en una cuesta con bordillo (de cerca) se hunde 2.9 cm (brazos 3.2), flota 3.3 cm
+ok   joven-terno, levantándose en una cuesta con bordillo (de cerca) se hunde 8.1 cm (brazos 11.0), flota 5.7 cm
+ok   joven-terno, atropellado en una cuesta con bordillo (de cerca) se hunde 1.3 cm (brazos 2.6), flota 1.6 cm
+ok   nengoso, parado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, caminando en la calle (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 2.6 cm
+ok   nengoso, en guardia en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.0 cm
+ok   nengoso, cayendo en la calle (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 2.1 cm
+ok   nengoso, noqueado en la calle (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, levantándose en la calle (desde arriba) se hunde 0.0 cm (brazos 9.9), flota 2.1 cm
+ok   nengoso, atropellado en la calle (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, parado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, caminando en la vereda (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 2.6 cm
+ok   nengoso, en guardia en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 2.0 cm
+ok   nengoso, cayendo en la vereda (desde arriba) se hunde 0.5 cm (brazos 0.0), flota 2.1 cm
+ok   nengoso, noqueado en la vereda (desde arriba) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, levantándose en la vereda (desde arriba) se hunde 0.0 cm (brazos 9.9), flota 2.1 cm
+ok   nengoso, atropellado en la vereda (desde arriba) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, parado en el bordillo (desde arriba) se hunde 6.2 cm (brazos 0.0), flota 0.3 cm
+ok   nengoso, caminando en el bordillo (desde arriba) se hunde 6.5 cm (brazos 0.0), flota 7.7 cm
+ok   nengoso, en guardia en el bordillo (desde arriba) se hunde 1.8 cm (brazos 0.0), flota 3.2 cm
+ok   nengoso, cayendo en el bordillo (desde arriba) se hunde 6.2 cm (brazos 2.6), flota 9.0 cm
+ok   nengoso, noqueado en el bordillo (desde arriba) se hunde 2.4 cm (brazos 2.6), flota 3.7 cm
+ok   nengoso, levantándose en el bordillo (desde arriba) se hunde 5.7 cm (brazos 14.0), flota 6.8 cm
+ok   nengoso, atropellado en el bordillo (desde arriba) se hunde 1.2 cm (brazos 0.2), flota 2.7 cm
+ok   nengoso, parado en una cuesta con bordillo (desde arriba) se hunde 3.5 cm (brazos 0.0), flota 0.7 cm
+ok   nengoso, caminando en una cuesta con bordillo (desde arriba) se hunde 8.2 cm (brazos 0.0), flota 12.6 cm
+ok   nengoso, en guardia en una cuesta con bordillo (desde arriba) se hunde 2.7 cm (brazos 0.0), flota 4.0 cm
+ok   nengoso, cayendo en una cuesta con bordillo (desde arriba) se hunde 10.9 cm (brazos 2.6), flota 9.0 cm
+ok   nengoso, noqueado en una cuesta con bordillo (desde arriba) se hunde 2.5 cm (brazos 2.6), flota 3.8 cm
+ok   nengoso, levantándose en una cuesta con bordillo (desde arriba) se hunde 9.2 cm (brazos 14.8), flota 7.8 cm
+ok   nengoso, atropellado en una cuesta con bordillo (desde arriba) se hunde 1.1 cm (brazos 0.1), flota 2.7 cm
+ok   nengoso, parado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, caminando en la calle (de cerca) se hunde 0.3 cm (brazos 0.0), flota 1.7 cm
+ok   nengoso, en guardia en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   nengoso, cayendo en la calle (de cerca) se hunde 0.3 cm (brazos 0.0), flota 1.3 cm
+ok   nengoso, noqueado en la calle (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, levantándose en la calle (de cerca) se hunde 0.0 cm (brazos 6.3), flota 1.3 cm
+ok   nengoso, atropellado en la calle (de cerca) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, parado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, caminando en la vereda (de cerca) se hunde 0.3 cm (brazos 0.0), flota 1.7 cm
+ok   nengoso, en guardia en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 1.3 cm
+ok   nengoso, cayendo en la vereda (de cerca) se hunde 0.3 cm (brazos 0.0), flota 1.3 cm
+ok   nengoso, noqueado en la vereda (de cerca) se hunde 0.0 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, levantándose en la vereda (de cerca) se hunde 0.0 cm (brazos 6.3), flota 1.3 cm
+ok   nengoso, atropellado en la vereda (de cerca) se hunde 0.2 cm (brazos 0.0), flota 0.0 cm
+ok   nengoso, parado en el bordillo (de cerca) se hunde 6.1 cm (brazos 0.0), flota 0.1 cm
+ok   nengoso, caminando en el bordillo (de cerca) se hunde 6.1 cm (brazos 0.0), flota 1.7 cm
+ok   nengoso, en guardia en el bordillo (de cerca) se hunde 1.4 cm (brazos 0.0), flota 3.3 cm
+ok   nengoso, cayendo en el bordillo (de cerca) se hunde 5.8 cm (brazos 5.2), flota 4.0 cm
+ok   nengoso, noqueado en el bordillo (de cerca) se hunde 0.9 cm (brazos 5.2), flota 3.5 cm
+ok   nengoso, levantándose en el bordillo (de cerca) se hunde 5.9 cm (brazos 13.3), flota 4.2 cm
+ok   nengoso, atropellado en el bordillo (de cerca) se hunde 2.2 cm (brazos 2.7), flota 1.2 cm
+ok   nengoso, parado en una cuesta con bordillo (de cerca) se hunde 5.0 cm (brazos 0.0), flota 0.5 cm
+ok   nengoso, caminando en una cuesta con bordillo (de cerca) se hunde 7.0 cm (brazos 0.0), flota 4.0 cm
+ok   nengoso, en guardia en una cuesta con bordillo (de cerca) se hunde 1.7 cm (brazos 0.0), flota 2.8 cm
+ok   nengoso, cayendo en una cuesta con bordillo (de cerca) se hunde 8.6 cm (brazos 5.1), flota 5.7 cm
+ok   nengoso, noqueado en una cuesta con bordillo (de cerca) se hunde 0.9 cm (brazos 5.1), flota 3.5 cm
+ok   nengoso, levantándose en una cuesta con bordillo (de cerca) se hunde 8.3 cm (brazos 13.6), flota 5.7 cm
+ok   nengoso, atropellado en una cuesta con bordillo (de cerca) se hunde 2.0 cm (brazos 2.6), flota 1.4 cm
+ok   sin piso (el visor del panel), la altura es la que le dan 
+ok   sube el bordillo sin saltos lo más brusco 4.0 cm por cuadro
+ok   quien salta, salta entero sobre la vereda 16.0 cm
+ok   sentado en una banca, el asiento manda 
+ok   se levanta de la banca lejos de ti 
+ok   mientras la cuadra no está lista, como antes 0.0 cm
+ok   caminando pegado al bordillo, ningún pie se mete en la vereda 3240 posturas, lo más hundido 0.8 cm
+ok   tendido, el plano no queda por debajo de lo que toca 0.0 cm
+ok   ni más arriba que la vereda 0.0 cm
+ok   se inclina con el piso 
+ok   antes de preparar la cuadra no inventa una altura 
+ok   calle y vereda dibujadas 
+ok   la gente no se sube a un muro 
+ok   un andén más alto que la vereda se respeta 
+ok   también la cuadra vecina 
+ok   cien personas: menos de medio milisegundo más por cuadro 0.44 → 0.49 ms
+todo bien

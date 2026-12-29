@@ -1,0 +1,13 @@
+centro   en 30 min: pitos 186 · perros 14 · pájaros 140 · grillos 361 · gallos 0 · motos 31 · silbatos 36 · parlante 2 · heladero 5 · aspersor 0 · chicharras 0 · ranas 0 · helicóptero 4 · sirena lejana 5 · avión 6
+popular  en 30 min: pitos 95 · perros 100 · pájaros 229 · grillos 416 · gallos 45 · motos 44 · silbatos 0 · parlante 7 · heladero 7 · aspersor 0 · chicharras 2 · ranas 18 · helicóptero 6 · sirena lejana 7 · avión 6
+medio    en 30 min: pitos 77 · perros 48 · pájaros 310 · grillos 510 · gallos 6 · motos 18 · silbatos 2 · parlante 4 · heladero 10 · aspersor 9 · chicharras 4 · ranas 13 · helicóptero 4 · sirena lejana 4 · avión 9
+alto     en 30 min: pitos 18 · perros 23 · pájaros 431 · grillos 597 · gallos 0 · motos 4 · silbatos 0 · parlante 0 · heladero 1 · aspersor 51 · chicharras 11 · ranas 32 · helicóptero 4 · sirena lejana 4 · avión 5
+mixto    en 30 min: pitos 93 · perros 44 · pájaros 245 · grillos 454 · gallos 15 · motos 28 · silbatos 7 · parlante 4 · heladero 6 · aspersor 0 · chicharras 4 · ranas 13 · helicóptero 4 · sirena lejana 6 · avión 6
+monte    en 30 min: pitos 0 · perros 10 · pájaros 553 · grillos 711 · gallos 6 · motos 0 · silbatos 0 · parlante 0 · heladero 0 · aspersor 0 · chicharras 23 · ranas 68 · helicóptero 3 · sirena lejana 0 · avión 6
+lo más cargado: 30 sonidos cortos a la vez · 27 nodos por segundo
+lluvia: sigue a la lluvia del juego (seco, garúa, aguacero, techo, plumas, llantas en el agua)
+a pie y en carro: pasos, puerta, arranque, choque, freno de aire y los cinco tipos de motor
+cuando estorbas: te pitan 14 veces por minuto · trancón 22 · perro cerca 5 · parlante del vecino en 10 min: 5
+volumen: cuatro canales, de 0 a 100, se guarda y se recupera; apagar con N no se pisa
+
+Sonido: todo en orden

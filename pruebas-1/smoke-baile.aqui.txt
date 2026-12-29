@@ -1,0 +1,26 @@
+ok   ocho pasos con su nombre, y son gestos Salsa, Salsa de lado, Cumbia, Merengue, Reguetón de lado a lado, Con palmas, Manos arriba, Vueltita
+ok   las poses de los demás siguen siendo las de antes 
+ok   Salsa: la ronda cierra y no salta 
+ok   Salsa de lado: la ronda cierra y no salta 
+ok   Cumbia: la ronda cierra y no salta 
+ok   Merengue: la ronda cierra y no salta 
+ok   Reguetón de lado a lado: la ronda cierra y no salta 
+ok   Con palmas: la ronda cierra y no salta 
+ok   Manos arriba: la ronda cierra y no salta 
+ok   Vueltita: la ronda cierra y no salta 
+ok   baby: los ocho pasos  | salto 5.4 cm, resbala 0.0 mm, rodilla de apoyo 28°, la otra 54°, palma -0.45, en Admin cambia en 1.3 s
+ok   diva: los ocho pasos  | salto 5.0 cm, resbala 0.0 mm, rodilla de apoyo 28°, la otra 56°, palma -0.45, en Admin cambia en 1.3 s
+ok   sweet: los ocho pasos  | salto 5.2 cm, resbala 0.0 mm, rodilla de apoyo 28°, la otra 53°, palma -0.45, en Admin cambia en 1.3 s
+ok   queen: los ocho pasos  | salto 4.7 cm, resbala 0.0 mm, rodilla de apoyo 28°, la otra 57°, palma -0.45, en Admin cambia en 1.3 s
+ok   nunca dos el mismo paso a la vez, siempre alguna baila y alguna conversa 0,0,0
+ok   cada una hace al menos cinco pasos distintos, y conversa entre medio 
+ok   ninguna empieza el paso que otra está terminando 
+ok   entre las cuatro salen los ocho 
+ok   de lejos: cada una baila varios pasos y también hace lo de siempre baby 5 pasos, 61% · diva 6 pasos, 77% · sweet 6 pasos, 77% · queen 5 pasos, 66%
+ok   no coinciden en el paso, y Baby no camina bailando 0 0
+ok   al llegar, primero saludan: ninguna saluda bailando 0
+ok   ya saludadas, siguen la fiesta de frente a ti 0.00
+ok   en la pelea no baila nadie 0
+ok   al llegar a la casa también bailan 
+ok   de una vuelta empezada no se entra 
+todo bien

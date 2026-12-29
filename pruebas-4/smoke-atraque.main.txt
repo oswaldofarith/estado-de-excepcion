@@ -1,0 +1,127 @@
+ok     0 Universidad Católica           2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok     1 Ciudadela Ferroviaria          2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok     2 Las Monjas                     2 paradas en 52 s, lados 1 -1; lo más cerca 1.5 m 
+ok     3 Bellavista                     2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok     4 Colegio 28 de Mayo             3 paradas en 150 s, lados 1, sin parar: T3Bastión Popular - I.E.S.S.; lo más cerca 1.5 m 
+ok     5 Centro de Arte                 4 paradas en 150 s, lados -1, sin parar: T3I.E.S.S. - Bastión Popular; lo más cerca 1.5 m 
+ok     6 Federación Deportivo del Guaya 3 paradas en 150 s, lados -1, sin parar: T3I.E.S.S. - Bastión Popular; lo más cerca 1.5 m 
+ok     7 Av. Juan Tanca Marengo         2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok     8 Cerros de Mapasingue           2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok     9 Colegio Dolores Sucre          2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    10 Gallegos Lara                  2 paradas en 48 s, lados 1 -1; lo más cerca 1.5 m 
+ok    11 Mapasingue                     3 paradas en 150 s, lados -1, sin parar: T3Bastión Popular - I.E.S.S.; lo más cerca 1.5 m 
+ok    12 Prosperina                     2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    13 Florida                        2 paradas en 45 s, lados 1 -1; lo más cerca 1.1 m 
+ok    14 Fuerte Huancavilca             2 paradas en 55 s, lados 1 -1; lo más cerca 1.5 m 
+ok    15 Inmaconsa                      2 paradas en 52 s, lados -1 1; lo más cerca 1.5 m 
+ok    16 Luz del Guayas                 2 paradas en 45 s, lados 1 -1; lo más cerca 1.5 m 
+ok    17 Parque California              2 paradas en 47 s, lados -1 1; lo más cerca 1.5 m 
+ok    18 Universidad de Guayaquil       2 paradas en 80 s, lados -1 1; lo más cerca 0.8 m 
+ok    19 Calle Esmeraldas               2 paradas en 52 s, lados 1 -1; lo más cerca 1.5 m 
+ok    20 Colegio Vicente Rocafuerte     2 paradas en 57 s, lados -1 1; lo más cerca 1.5 m 
+ok    21 García Avilés                  1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    22 I.E.S.S.                       2 paradas en 150 s, lados -1 1, sin parar: T3Bastión Popular - I.E.S.S.; lo más cerca 1.5 m 
+ok    23 Mercado Central                3 paradas en 94 s, lados -1 1; lo más cerca 1.5 m 
+ok    24 Plaza La Victoria              1 paradas en 150 s, lados -1, sin parar: T3Bastión Popular - I.E.S.S.; lo más cerca 1.4 m 
+ok    25 Biblioteca Municipal           2 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    26 El Correo                      2 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    27 Banco Central                  1 paradas en 46 s, lados 1; lo más cerca 1.5 m 
+ok    28 Jardines Del Malecón           3 paradas en 150 s, lados 1, sin parar: T4Batallón del Suburbio → el Centro; lo más cerca 1.5 m 
+ok    29 Las Peñas                      2 paradas en 46 s, lados 1; lo más cerca 1.5 m 
+ok    30 Santa Leonor                   1 paradas en 54 s, lados 1; lo más cerca 1.5 m 
+ok    31 Base Naval                     1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    32 Guasmo Sur                     3 paradas en 70 s, lados 1 -1; lo más cerca 1.5 m 
+ok    33 Guasmo Norte                   2 paradas en 45 s, lados 1 -1; lo más cerca 1.5 m 
+ok    34 Floresta 1                     2 paradas en 45 s, lados 1 -1; lo más cerca 1.5 m 
+ok    35 Floresta 2                     3 paradas en 150 s, lados -1, sin parar: T1Guasmo - Río Daule; lo más cerca 1.5 m 
+ok    36 Guasmo Central                 2 paradas en 50 s, lados -1 1; lo más cerca 1.5 m 
+ok    37 Los Tulipanes                  2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    38 Ciudadela 9 de Octubre         2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    39 Pradera 1                      2 paradas en 46 s, lados 1 -1; lo más cerca 1.5 m 
+ok    40 Pradera 2                      2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    41 Barrio Cuba                    1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok    42 Caraguay                       2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    43 Barrio del Centenario          1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    44 Hospital León Becerra          1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    45 El Astillero                   1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    46 La Providencia                 1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    47 Plaza de La Integración        1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    48 Aeropuerto                     2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    49 Aviación Civil Este            3 paradas en 150 s, lados 1, sin parar: T2Río Daule - 25 de Julio; lo más cerca 1.5 m 
+ok    50 Aviación Civil Oeste           2 paradas en 52 s, lados 1 -1; lo más cerca 1.5 m 
+ok    51 Aviación Naval Este            2 paradas en 50 s, lados -1 1; lo más cerca 1.5 m 
+ok    52 Aviación Naval Oeste           2 paradas en 58 s, lados -1 1; lo más cerca 1.5 m 
+ok    53 Cdla. Simón Bolívar            3 paradas en 146 s, lados -1 1; lo más cerca 1.3 m 
+ok    54 Centro de Convenciones Este    2 paradas en 64 s, lados 1 -1; lo más cerca 1.5 m 
+ok    55 Centro de Convenciones Oeste   2 paradas en 61 s, lados -1 1; lo más cerca 1.5 m 
+ok    56 Colegio Aguirre Abad           4 paradas en 48 s, lados -1 1; lo más cerca 1.5 m 
+ok    57 Plaza del Centenario           4 paradas en 60 s, lados -1 1; lo más cerca 1.5 m 
+ok    58 Colegio San Augustin           9 paradas en 150 s, lados -1 1, sin parar: T225 de Julio - Río Daule; lo más cerca 1.5 m 
+ok    59 Coliseo Cerrado V.P.           2 paradas en 65 s, lados -1 1; lo más cerca 1.0 m 
+ok    60 Estadio George Capwell Este    2 paradas en 133 s, lados 1; lo más cerca 1.5 m 
+ok    61 Estadio George Capwell Oeste   3 paradas en 150 s, lados 1, sin parar: T4Los Próceres → el Suburbio; lo más cerca 1.5 m 
+ok    62 Hospital del Niño              1 paradas en 150 s, lados 1, sin parar: T2Río Daule - 25 de Julio / T4Batallón del Suburbio → el Centro / T4Los Próceres → el Suburbio; lo más cerca 1.5 m 
+ok    63 Iglesia de La Victoria         7 paradas en 107 s, lados -1 1; lo más cerca 1.5 m 
+ok    64 Maternidad Enrique Sotomayor   2 paradas en 90 s, lados 1 -1; lo más cerca 1.5 m 
+ok    65 Mercado Cuatro Manzanas        2 paradas en 58 s, lados -1 1; lo más cerca 1.5 m 
+ok    66 Parroquia Bolivar              9 paradas en 150 s, lados 1 -1, sin parar: T4Batallón del Suburbio → el Centro; lo más cerca 1.5 m 
+ok    67 Bloques de IESS Este           2 paradas en 150 s, lados 1, sin parar: T4Batallón del Suburbio → el Centro; lo más cerca 1.5 m 
+ok    68 Bloques de IESS Oeste          1 paradas en 51 s, lados 1; lo más cerca 1.5 m 
+ok    69 Cdla. La Sopeña                2 paradas en 58 s, lados 1 -1; lo más cerca 1.5 m 
+ok    70 Hospital del I.E.S.S.          5 paradas en 150 s, lados 1, sin parar: EXTerminal Río Daule → La Playita / T2Río Daule - 25 de Julio; lo más cerca 1.5 m 
+ok    71 Mall del Sur                   4 paradas en 62 s, lados 1 -1; lo más cerca 1.5 m 
+ok    72 Plaza de Artes Este            1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    73 Plaza de Artes Oeste           1 paradas en 51 s, lados 1; lo más cerca 1.5 m 
+ok    74 Sagrada Familia Este           1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    75 Sagrada Familia Oeste          1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    76 Viejo Cangrejal                1 paradas en 45 s, lados 1; lo más cerca 1.3 m 
+ok    77 La Atarazana                   1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    78 Terminal Guasmo                0 paradas en 150 s, lados , sin parar: T1Guasmo - Río Daule / T1Río Daule - Guasmo; lo más cerca 1.5 m (punta del recorrido) 
+ok    79 La Providencia Oeste           1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    80 Catedral                       1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    81 Boca 9                         1 paradas en 80 s, lados 1; lo más cerca 1.6 m 
+ok    82 Hospital Luis Vernaza          1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok    83 Barrio Del IESS                1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    84 Barrio Del IESS                1 paradas en 45 s, lados 1; lo más cerca 1.5 m 
+ok    85 La Playita                     3 paradas en 150 s, lados -1, sin parar: EXLa Playita → Terminal Río Daule; lo más cerca 1.5 m 
+ok    86 La Placita                     2 paradas en 48 s, lados -1 1; lo más cerca 1.5 m 
+ok    87 Abdón Calderón                 2 paradas en 45 s, lados 1 -1; lo más cerca 1.5 m 
+ok    88 Unión de Bananeros             2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    89 Martín Avilés                  2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    90 Iglesia La Dolorosa            2 paradas en 51 s, lados -1 1; lo más cerca 1.5 m 
+ok    91 Las Canchas                    2 paradas en 45 s, lados 1 -1; lo más cerca 1.5 m 
+ok    92 Virgen de Monserrate           2 paradas en 56 s, lados 1 -1; lo más cerca 1.5 m 
+ok    93 Mercado Las Esclusas           2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    94 Juan Pendola                   1 paradas en 46 s, lados -1; lo más cerca 1.5 m 
+ok    95 Roberto Serrano                2 paradas en 45 s, lados 1 -1; lo más cerca 1.5 m 
+ok    96 Valdivia                       2 paradas en 45 s, lados -1 1; lo más cerca 1.5 m 
+ok    97 U. Agraria                     3 paradas en 150 s, lados -1, sin parar: EXLa Playita → Terminal Río Daule / T225 de Julio - Río Daule; lo más cerca 1.8 m 
+ok   101 Terminal Batallón del Suburbio 0 paradas en 150 s, lados , sin parar: T4Batallón del Suburbio → el Centro / T4Los Próceres → el Suburbio; lo más cerca 9.0 m (punta del recorrido) 
+ok   102 Padre Canals Este              1 paradas en 49 s, lados -1; lo más cerca 1.5 m 
+ok   103 Colegio Otto Arosemena         1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   104 Hospital Guayaquil             1 paradas en 47 s, lados -1; lo más cerca 1.5 m 
+ok   105 Mercado Santa Teresita         1 paradas en 60 s, lados -1; lo más cerca 1.5 m 
+ok   106 El Árbol                       1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   107 Iglesia de Fátima              1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   108 El Cisne Sur                   1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   109 Puerto Lisa Sur                1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   110 Colegio San Francisco de Asís  1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   111 REDIMA                         1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   112 Ayacucho                       1 paradas en 67 s, lados -1; lo más cerca 1.5 m 
+ok   113 El Castillo                    2 paradas en 102 s, lados -1; lo más cerca 1.5 m 
+ok   114 Bahía                          1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   115 Mercado Artesanal              1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   116 La Merced                      1 paradas en 104 s, lados -1; lo más cerca 1.2 m 
+ok   117 Los Próceres                   2 paradas en 150 s, lados -1, sin parar: T4Los Próceres → el Suburbio; lo más cerca 1.3 m 
+ok   118 Parque Chile                   1 paradas en 49 s, lados -1; lo más cerca 1.5 m 
+ok   119 Escuela Gabriel Pino Roca      1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   120 Colegio San Francisco de Asís  1 paradas en 58 s, lados -1; lo más cerca 1.5 m 
+ok   121 Puerto Lisa Norte              1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   122 El Cisne Norte                 1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   123 Iglesia de Fátima              1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   124 El Árbol                       1 paradas en 50 s, lados -1; lo más cerca 1.5 m 
+ok   125 Mercado Santa Teresita         1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   126 Hospital Guayaquil             1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   127 Colegio Otto Arosemena         1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+ok   128 Padre Canals Oeste             1 paradas en 45 s, lados -1; lo más cerca 1.5 m 
+los buses paran en las 126 estaciones de esta tanda

@@ -1,0 +1,44 @@
+ok   trailers.json está al día con las calles (si no: node pipeline/build-trailers.mjs) 
+ok   están todas las vías enlace 19.5 km, Vía Perimetral 50.6 km, Avenida 25 de Julio 17.5 km, Avenida León Febres Cordero Ribadeneyra 13.7 km, Vía a Salitre 8.8 km, Vía Samborondón 10.7 km, Avenida Francisco de Orellana 4.3 km, Vía a la Costa 35.2 km, Vía a Daule 19.9 km
+ok   los enlaces no pasan por otra calle con nombre 
+ok   la León Febres Cordero, solo en La Aurora 
+ok   la 25 de Julio, solo de la Perimetral al puerto 
+ok   la Francisco de Orellana, solo del puente al intercambiador de la Perimetral 
+ok   la vía a la Costa, solo hasta el intercambiador de la Perimetral 
+ok   la vía a Daule, solo hasta el intercambiador de la Perimetral 
+ok   se va y se vuelve de La Aurora, Daule y la Costa al puerto por la Perimetral 
+ok   los que entran por las puntas del mapa llegan al puerto 
+ok   desde cualquier punto se llega a un destino sin salirse 0 sin bajada, 0 sin destino
+ok   en cada destino con retorno se puede seguir a otro 
+ok   Perimetral, Bastión 7 tráileres, 0 camiones
+ok   Perimetral, por la vía a la Costa 30 tráileres, 17 camiones
+ok   Perimetral, sur 4 tráileres, 4 camiones
+ok   la intersección con la 25 de Julio 18 tráileres, 4 camiones
+ok   25 de Julio 13 tráileres, 8 camiones
+ok   Puerto Marítimo 15 tráileres, 19 camiones
+ok   La Aurora 11 tráileres, 3 camiones
+ok   Vía a Salitre 3 tráileres, 0 camiones
+ok   Salitre, punta del mapa 20 tráileres, 0 camiones
+ok   Vía Samborondón 15 tráileres, 0 camiones
+ok   Samborondón, punta del mapa 23 tráileres, 0 camiones
+ok   el puente Vicente Rocafuerte 23 tráileres, 9 camiones
+ok   Francisco de Orellana, antes de la Perimetral 8 tráileres, 1 camiones
+ok   Vía a la Costa, Puerto Azul 1 tráileres, 0 camiones
+ok   Vía a la Costa, camino a Chongón 18 tráileres, 0 camiones
+ok   Vía a la Costa, punta del mapa 22 tráileres, 0 camiones
+ok   Vía a Daule 13 tráileres, 4 camiones
+ok   Vía a Daule, El Pantanal 19 tráileres, 9 camiones
+ok   Vía a Daule, pasada la Perimetral 0 tráileres, 3 camiones
+ok   Autopista Narcisa de Jesús 0 tráileres, 0 camiones
+ok   Vía a la Costa, pasada la Perimetral 0 tráileres, 1 camiones
+ok   Francisco de Orellana, pasada la Perimetral 0 tráileres, 4 camiones
+ok   Portete 0 tráileres, 3 camiones
+ok   Túnel San Eduardo 0 tráileres, 0 camiones
+ok   José de Antepara 0 tráileres, 1 camiones
+ok   León Febres Cordero en Ciudad Celeste 0 tráileres, 3 camiones
+ok   Plaza Dañín 0 tráileres, 5 camiones
+ok   Durán 0 tráileres, 2 camiones
+ok   hay tráileres en todas las vías 4423, 19835, 23175, 9093, 7469, 18805, 10764, 22835, 21625
+ok   el camión con cajón sigue saliendo 100
+ok   sin trailers.json no sale ninguno 
+todo bien

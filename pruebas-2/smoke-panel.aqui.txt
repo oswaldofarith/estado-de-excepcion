@@ -1,0 +1,100 @@
+ok   hay modelos hechos con Tripo bus_urbano, cnel_poer, m_chevrolet_tahoe, m_deepal_s05, m_great_wall_ora_5, m_haval_h6, m_hyundai_sonata, m_policia_z9, m_segura_ep, metrovia, mototaxi, recolector, trailer_cabezal, trailer_remolque
+ok   «bus_urbano» está en la lista de src/tripo.js 
+ok   «cnel_poer» está en la lista de src/tripo.js 
+ok   «m_chevrolet_tahoe» está en la lista de src/tripo.js 
+ok   «m_deepal_s05» está en la lista de src/tripo.js 
+ok   «m_great_wall_ora_5» está en la lista de src/tripo.js 
+ok   «m_haval_h6» está en la lista de src/tripo.js 
+ok   «m_hyundai_sonata» está en la lista de src/tripo.js 
+ok   «m_policia_z9» está en la lista de src/tripo.js 
+ok   «m_segura_ep» está en la lista de src/tripo.js 
+ok   «metrovia» está en la lista de src/tripo.js 
+ok   «mototaxi» está en la lista de src/tripo.js 
+ok   «recolector» está en la lista de src/tripo.js 
+ok   «trailer_cabezal» está en la lista de src/tripo.js 
+ok   «trailer_remolque» está en la lista de src/tripo.js 
+ok   Bus de la Troncal 4 (Metrovía): va con los hechos con Tripo Hechos con Tripo
+ok   Bus de la Troncal 4 (Metrovía): se ve con su modelo 
+ok   Bus de la Troncal 4 (Metrovía): con su nombre y su descripción Recorre la Troncal 4
+ok   Bus de la Troncal 4 (Metrovía): lo encuentra el buscador 
+ok   Bus urbano de calle: va con los hechos con Tripo Hechos con Tripo
+ok   Bus urbano de calle: se ve con su modelo 
+ok   Bus urbano de calle: con su nombre y su descripción Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado
+ok   Bus urbano de calle: lo encuentra el buscador 
+ok   Camioneta de CNEL EP (Great Wall Poer): va con los hechos con Tripo Hechos con Tripo
+ok   Camioneta de CNEL EP (Great Wall Poer): se ve con su modelo 
+ok   Camioneta de CNEL EP (Great Wall Poer): con su nombre y su descripción La de las unidades operativas: junto al edificio de CNEL en La Garzota y, a veces, en la calle
+ok   Camioneta de CNEL EP (Great Wall Poer): lo encuentra el buscador 
+ok   Chevrolet Tahoe · camioneta negra: va con los hechos con Tripo Hechos con Tripo
+ok   Chevrolet Tahoe · camioneta negra: se ve con su modelo 
+ok   Chevrolet Tahoe · camioneta negra: con su nombre y su descripción La que te persigue en la misión «Las Cafivas»
+ok   Chevrolet Tahoe · camioneta negra: lo encuentra el buscador 
+ok   Deepal S05: va con los hechos con Tripo Hechos con Tripo
+ok   Deepal S05: se ve con su modelo 
+ok   Deepal S05: con su nombre y su descripción SUV · eléctrico
+ok   Deepal S05: lo encuentra el buscador 
+ok   Deepal S05: va con los hechos con Tripo Tu carro
+ok   Deepal S05: se ve con su modelo 
+ok   Deepal S05: con su nombre y su descripción SUV eléctrico: el carro con que empiezas, estacionado a tu lado
+ok   Deepal S05: lo encuentra el buscador 
+ok   Great Wall Ora 5: va con los hechos con Tripo Hechos con Tripo
+ok   Great Wall Ora 5: se ve con su modelo 
+ok   Great Wall Ora 5: con su nombre y su descripción SUV · eléctrico
+ok   Great Wall Ora 5: lo encuentra el buscador 
+ok   Haval H6: va con los hechos con Tripo Hechos con Tripo
+ok   Haval H6: se ve con su modelo 
+ok   Haval H6: con su nombre y su descripción SUV · híbrido
+ok   Haval H6: lo encuentra el buscador 
+ok   Hyundai Sonata: va con los hechos con Tripo Hechos con Tripo
+ok   Hyundai Sonata: se ve con su modelo 
+ok   Hyundai Sonata: con su nombre y su descripción Sedán · híbrido
+ok   Hyundai Sonata: lo encuentra el buscador 
+ok   Dongfeng Z9 · patrullero: va con los hechos con Tripo Hechos con Tripo
+ok   Dongfeng Z9 · patrullero: se ve con su modelo 
+ok   Dongfeng Z9 · patrullero: con su nombre y su descripción La que hace rondas y te persigue cuando sube la alerta
+ok   Dongfeng Z9 · patrullero: lo encuentra el buscador 
+ok   Chevrolet LUV D-Max · Segura EP: va con los hechos con Tripo Hechos con Tripo
+ok   Chevrolet LUV D-Max · Segura EP: se ve con su modelo 
+ok   Chevrolet LUV D-Max · Segura EP: con su nombre y su descripción La que patrulla la ciudad con militares en el balde
+ok   Chevrolet LUV D-Max · Segura EP: lo encuentra el buscador 
+ok   Bus articulado de la Metrovía: va con los hechos con Tripo Hechos con Tripo
+ok   Bus articulado de la Metrovía: se ve con su modelo 
+ok   Bus articulado de la Metrovía: con su nombre y su descripción El que recorre las troncales, con su fuelle
+ok   Bus articulado de la Metrovía: lo encuentra el buscador 
+ok   Mototaxi: va con los hechos con Tripo Hechos con Tripo
+ok   Mototaxi: se ve con su modelo 
+ok   Mototaxi: con su nombre y su descripción Circula solo por sus sectores: el sur, el Suburbio, el noroeste, Pascuales y Durán
+ok   Mototaxi: lo encuentra el buscador 
+ok   Recolector de basura (Urvaseo): va con los hechos con Tripo Hechos con Tripo
+ok   Recolector de basura (Urvaseo): se ve con su modelo 
+ok   Recolector de basura (Urvaseo): con su nombre y su descripción Recoge la basura en los barrios
+ok   Recolector de basura (Urvaseo): lo encuentra el buscador 
+ok   Tráiler con contenedor: va con los hechos con Tripo Hechos con Tripo
+ok   Tráiler con contenedor: se ve con su modelo 
+ok   Tráiler con contenedor: con su nombre y su descripción Va y viene entre los puertos y la Perimetral, y espera en los patios de contenedores
+ok   Tráiler con contenedor: lo encuentra el buscador 
+ok   Tráiler sin contenedor: va con los hechos con Tripo Hechos con Tripo
+ok   Tráiler sin contenedor: se ve con su modelo 
+ok   Tráiler sin contenedor: con su nombre y su descripción El mismo cabezal con el chasis vacío: en la calle y en los patios de contenedores
+ok   Tráiler sin contenedor: lo encuentra el buscador 
+ok   Tráiler con contenedor: va con los hechos con Tripo Hechos con Tripo
+ok   Tráiler con contenedor: se ve con su modelo 
+ok   Tráiler con contenedor: con su nombre y su descripción Va y viene entre los puertos y la Perimetral, y espera en los patios de contenedores
+ok   Tráiler con contenedor: lo encuentra el buscador 
+ok   Tráiler sin contenedor: va con los hechos con Tripo Hechos con Tripo
+ok   Tráiler sin contenedor: se ve con su modelo 
+ok   Tráiler sin contenedor: con su nombre y su descripción El mismo cabezal con el chasis vacío: en la calle y en los patios de contenedores
+ok   Tráiler sin contenedor: lo encuentra el buscador 
+ok   buscar «tahoe» 
+ok   buscar «haval» 
+ok   buscar «ora 5» 
+ok   buscar «deepal» 
+ok   buscar «articulado» 
+ok   buscar «metrovia» 
+ok   buscar «troncal 4» 
+ok   buscar «bus urbano» 
+ok   buscar «recolector» 
+ok   buscar «basura» 
+ok   en ese grupo no hay ninguno sin su modelo 
+ok   no hay dos vehículos con el mismo nombre 
+todo bien

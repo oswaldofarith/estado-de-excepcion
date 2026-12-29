@@ -1,0 +1,42 @@
+ok   existe data/rutas.json (pipeline/build-routes.mjs) 
+ok   rutas.json pesa menos de 3 MB 1939 KB
+ok   la red se arma 115291 tramos, 142 ms
+ok   armada por pasos queda lista 5 pasos, el más largo 56 ms
+ok   ningún paso del armado pasa de 250 ms 56 ms
+ok   ruta sauces9 → rotonda (carro) 9,5 km · recta 7,6 km · 3.7 ms
+ok     sauces9 → rotonda: línea continua tramo más largo 335 m
+ok   ruta rotonda → urdesa (carro) 5,0 km · recta 4,2 km · 1.2 ms
+ok     rotonda → urdesa: línea continua tramo más largo 247 m
+ok   ruta urdesa → duran (carro) 10,9 km · recta 6,2 km · 9.3 ms
+ok     urdesa → duran: línea continua tramo más largo 1959 m
+ok   ruta terminal → puntilla (carro) 5,3 km · recta 2,2 km · 4.4 ms
+ok     terminal → puntilla: línea continua tramo más largo 974 m
+ok   ruta guasmo → kennedy (carro) 14,1 km · recta 11,6 km · 2.3 ms
+ok     guasmo → kennedy: línea continua tramo más largo 247 m
+ok   ruta rotonda → centenario (a pie) 1,4 km · recta 970 m · 0.7 ms
+ok     rotonda → centenario: línea continua tramo más largo 98 m
+ok   ruta centenario → rotonda (carro) 1,4 km · recta 970 m · 0.5 ms
+ok     centenario → rotonda: línea continua tramo más largo 87 m
+ok   ruta kennedy → sauces9 (a pie) 6,2 km · recta 4,6 km · 7.0 ms
+ok     kennedy → sauces9: línea continua tramo más largo 234 m
+ok   ninguna ruta de prueba tarda más de 120 ms 9.3 ms
+ok   rutas al azar por toda la ciudad 200 de 200
+ok   el cálculo es rápido promedio 2.1 ms, la peor 28 ms
+ok   hay calles de una sola vía en la red 
+ok   a favor del sentido: se va derecho por la calle 640 m
+ok   en contra: el carro da la vuelta, a pie no 5,5 km en carro · 640 m a pie
+ok   con el destino puesto y la red sin cargar, todavía no hay ruta 
+ok   al cargar la red sale la ruta 5,2 km
+ok   al avanzar por la ruta, baja lo que falta y no se calcula otra vez 5,2 km → 4,6 km
+ok   se dibuja solo lo que falta 
+ok   en el minimapa se dibuja solo lo cercano 8 de 81 puntos
+ok   un desvío de medio segundo no cambia la ruta 
+ok   desviado más de un segundo: se calcula otra vez desde donde estás 1 cálculo · 0.3 ms
+ok   quieto después del desvío: no se sigue calculando 
+ok   al bajarte del carro sale la ruta a pie 
+ok   con otro destino sale otra ruta en seguida 
+ok   sin destino no queda ruta 
+ok   sin destino no se calcula nada 
+ok   distancias en palabras 350 m · 2,4 km
+
+Todo bien

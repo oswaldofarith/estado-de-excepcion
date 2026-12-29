@@ -1,0 +1,262 @@
+ok   misión viveres: id único 
+ok   misión viveres: título Víveres antes del toque de queda
+ok   misión viveres: escena de entrada 
+ok   misión viveres: escena de salida 
+ok   misión viveres: pago $15
+ok   misión viveres: empieza en un lugar conocido aracely
+ok   misión viveres: tiene pasos 
+ok   misión viveres: paso car conocido 
+ok   misión viveres: paso car con texto 
+ok   misión viveres: paso goto conocido 
+ok   misión viveres: paso goto con texto 
+ok   misión viveres: destino charo existe 
+ok   misión viveres: línea con texto ¡Vecino! Qué bueno verlo. ¿Ya 
+ok   misión viveres: línea con texto Así mismo, Señora Chelita. ¿En
+ok   misión viveres: línea con texto Mi hermana Charo vive en la Al
+ok   misión viveres: línea con texto Claro, de una. Me paga con un 
+ok   misión viveres: línea con texto Con bolón y café pasado. Y ojo
+ok   misión viveres: línea con texto Súbete a un carro y lleva la c
+ok   misión viveres: línea con texto ¡Ay, mijo, Dios le pague! Chel
+ok   misión viveres: línea con texto Aquí en la etapa también pasó 
+ok   misión viveres: línea con texto ¿Y nadie ha puesto la denuncia
+ok   misión viveres: línea con texto Todo el mundo tiene miedo, mij
+ok   misión viveres: línea con texto 📱 Te vibra el teléfono: un me
+ok   misión motorizado: id único 
+ok   misión motorizado: título El motorizado
+ok   misión motorizado: escena de entrada 
+ok   misión motorizado: escena de salida 
+ok   misión motorizado: pago $20
+ok   misión motorizado: empieza en un lugar conocido kleber
+ok   misión motorizado: pasajero kleber existe 
+ok   misión motorizado: tiene pasos 
+ok   misión motorizado: paso deliver conocido 
+ok   misión motorizado: paso deliver con texto 
+ok   misión motorizado: destino lalo existe 
+ok   misión motorizado: deliver con pasajeros 
+ok   misión motorizado: línea con texto ¡Llegaste, bacán! La moto no p
+ok   misión motorizado: línea con texto Ahora sí, a la Bahía. Llevo un
+ok   misión motorizado: línea con texto Súbete. ¿Y esa cara de susto?
+ok   misión motorizado: línea con texto Hace rato me siguió una camion
+ok   misión motorizado: línea con texto ¡Goyo, muchacho! Pensé que ya 
+ok   misión motorizado: línea con texto Gracias a mi pana, Don Lalo. S
+ok   misión motorizado: línea con texto Ustedes no saben lo que ha sid
+ok   misión motorizado: línea con texto Por eso estoy aquí. Soy Karina
+ok   misión motorizado: línea con texto Si la gente denuncia con prueb
+ok   misión motorizado: línea con texto ¿Y cómo piensa averiguarlo?
+ok   misión motorizado: línea con texto Con su ayuda, si se anima. Le 
+ok   misión camioneta: id único 
+ok   misión camioneta: título La camioneta gris
+ok   misión camioneta: escena de entrada 
+ok   misión camioneta: escena de salida 
+ok   misión camioneta: pago $40
+ok   misión camioneta: empieza en un lugar conocido karina
+ok   misión camioneta: pasajero karina existe 
+ok   misión camioneta: tiene pasos 
+ok   misión camioneta: paso follow conocido 
+ok   misión camioneta: paso follow con texto 
+ok   misión camioneta: follow con near < far 
+ok   misión camioneta: paso talk conocido 
+ok   misión camioneta: paso chase conocido 
+ok   misión camioneta: paso chase con texto 
+ok   misión camioneta: chase con números 
+ok   misión camioneta: línea con texto Ahí está la gris, saliendo por
+ok   misión camioneta: línea con texto Sígala sin que nos vea: ni muy
+ok   misión camioneta: línea con texto Tranquila. No se nos va.
+ok   misión camioneta: línea con texto Y nada de hacerse el héroe. No
+ok   misión camioneta: línea con texto Dos patrulleros le cierran el 
+ok   misión camioneta: línea con texto Sargento Vera, de la UPC. Ya l
+ok   misión camioneta: línea con texto Y usted, caballero: la próxima
+ok   misión camioneta: línea con texto Entendido, mi sargento.
+ok   misión camioneta: línea con texto Para que esto llegue a algo, l
+ok   misión camioneta: línea con texto Voy a hablar con Don Lalo. Seg
+ok   misión denuncia: id único 
+ok   misión denuncia: título La denuncia
+ok   misión denuncia: escena de entrada 
+ok   misión denuncia: escena de salida 
+ok   misión denuncia: pago $25
+ok   misión denuncia: empieza en un lugar conocido lalo
+ok   misión denuncia: pasajero lalo existe 
+ok   misión denuncia: pasajero karina existe 
+ok   misión denuncia: tiene pasos 
+ok   misión denuncia: paso deliver conocido 
+ok   misión denuncia: paso deliver con texto 
+ok   misión denuncia: destino upc existe 
+ok   misión denuncia: deliver con pasajeros 
+ok   misión denuncia: línea con texto Ya me contó Karina. ¿Usted cre
+ok   misión denuncia: línea con texto Si nadie denuncia, siguen cobr
+ok   misión denuncia: línea con texto Tiene razón. Vamos. Karina nos
+ok   misión denuncia: línea con texto Pasen, pasen. Aquí les tomamos
+ok   misión denuncia: línea con texto Me pidieron veinte dólares cad
+ok   misión denuncia: línea con texto Con su denuncia y las fotos de
+ok   misión denuncia: línea con texto Esta noche sale el reportaje e
+ok   misión denuncia: línea con texto Por cierto, la Señora Chelita 
+ok   misión toque: id único 
+ok   misión toque: título Antes del toque de queda
+ok   misión toque: escena de entrada 
+ok   misión toque: escena de salida 
+ok   misión toque: pago $30
+ok   misión toque: tiene pasos 
+ok   misión toque: paso goto conocido 
+ok   misión toque: paso goto con texto 
+ok   misión toque: destino aracely existe 
+ok   misión toque: línea con texto Faltan pocos minutos para el t
+ok   misión toque: línea con texto ¡Pana! Ya salió el reportaje e
+ok   misión toque: línea con texto Y en la Bahía los comerciantes
+ok   misión toque: línea con texto Yo solo manejé, Señora Chelita
+ok   misión toque: línea con texto Manejó cuando otros se escondí
+ok   misión toque: línea con texto Fin del primer capítulo, «La v
+ok   misión toque: línea con texto ¡Llegó justito, vecino! Ya iba
+ok   misión toque: línea con texto ¡Vecino, ya pasó la hora! Meno
+ok   misión jj: id único 
+ok   misión jj: título Vuelo a Quito
+ok   misión jj: escena de entrada 
+ok   misión jj: escena de salida 
+ok   misión jj: pago $30
+ok   misión jj: empieza en un lugar conocido rectorado
+ok   misión jj: pasajero jj existe 
+ok   misión jj: tiene pasos 
+ok   misión jj: paso deliver conocido 
+ok   misión jj: paso deliver con texto 
+ok   misión jj: destino aeropuerto existe 
+ok   misión jj: deliver con pasajeros 
+ok   misión jj: línea con texto Te demoraste. Vamos rápido al 
+ok   misión jj: línea con texto Pero me hubieras dicho eso y l
+ok   misión jj: línea con texto ¡Llegamos a tiempo! Gracias, a
+ok   misión cafivas: id único 
+ok   misión cafivas: título Las Cafivas
+ok   misión cafivas: pago $30
+ok   misión cafivas: empieza en un lugar conocido sa
+ok   misión cafivas: pasajero baby existe 
+ok   misión cafivas: pasajero queen existe 
+ok   misión cafivas: pasajero diva existe 
+ok   misión cafivas: pasajero sweet existe 
+ok   misión cafivas: tiene pasos 
+ok   misión cafivas: paso goto conocido 
+ok   misión cafivas: paso goto con texto 
+ok   misión cafivas: destino sa existe 
+ok   misión cafivas: paso vinetas conocido 
+ok   misión cafivas: imagen 1 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/1.webp 262 kB
+ok   misión cafivas: imagen 2 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/2.webp 262 kB
+ok   misión cafivas: imagen 3 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/3.webp 245 kB
+ok   misión cafivas: paso pelea conocido 
+ok   misión cafivas: paso pelea con texto 
+ok   misión cafivas: paso vinetas conocido 
+ok   misión cafivas: imagen 4 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/4.webp 262 kB
+ok   misión cafivas: paso pelea conocido 
+ok   misión cafivas: paso pelea con texto 
+ok   misión cafivas: paso vinetas conocido 
+ok   misión cafivas: imagen 5 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/5.webp 244 kB
+ok   misión cafivas: paso maneja conocido 
+ok   misión cafivas: paso maneja con texto 
+ok   misión cafivas: paso vinetas conocido 
+ok   misión cafivas: imagen 6 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/6.webp 249 kB
+ok   misión cafivas: paso huida conocido 
+ok   misión cafivas: paso huida con texto 
+ok   misión cafivas: paso vinetas conocido 
+ok   misión cafivas: imagen 7 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/7.webp 224 kB
+ok   misión cafivas: paso deliver conocido 
+ok   misión cafivas: paso deliver con texto 
+ok   misión cafivas: destino cafivas_casa existe 
+ok   misión cafivas: deliver con pasajeros 
+ok   misión cafivas: paso vinetas conocido 
+ok   misión cafivas: imagen 8 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/8.webp 238 kB
+ok   misión cafivas: imagen 9 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/9.webp 244 kB
+ok   misión cafivas: paso espera conocido 
+ok   misión cafivas: paso vinetas conocido 
+ok   misión cafivas: imagen 10 con cuadros y descripción 
+ok   misión cafivas: archivo public/misiones/cafivas/10.webp 160 kB
+ok   encargo jj: suelto y no automático 
+ok   encargo jj: chat con respuesta para aceptar Voy
+ok   encargo jj: tiempo límite y motivo al fallar 600 s
+ok   encargo cafivas: suelto y no automático 
+ok   encargo cafivas: chat con respuesta para aceptar Voy. En 8 minutos estoy ahí.
+ok   JJ: acepta con «Voy» y espera en el Rectorado 
+ok   JJ: espera en el paradero del Rectorado (-2.14858, -79.96443) 
+ok   JJ: 10 minutos para llegar al aeropuerto 
+ok   Cafivas: el mensaje y la respuesta del guion 
+ok   Cafivas: sale junto a Village Plaza a la 01:30 
+ok   Cafivas: las 10 imágenes, en orden y una sola vez 
+ok   Cafivas: dos peleas, primero Pelado 
+ok   la misión automática no es la primera 
+ok   quien habla existe: aracely 
+ok   quien habla existe: tu 
+ok   quien habla existe: narra 
+ok   quien habla existe: charo 
+ok   quien habla existe: kleber 
+ok   quien habla existe: lalo 
+ok   quien habla existe: karina 
+ok   quien habla existe: vera 
+ok   quien habla existe: jj 
+ok   personaje tu: nombre y rol Tú
+ok   personaje tu: imagen en public/ personajes/tu.webp
+ok   personaje aracely: nombre y rol Señora Chelita
+ok   personaje aracely: imagen en public/ personajes/chelita.webp
+ok   personaje charo: nombre y rol Doña Charo
+ok   personaje charo: retrato SVG sin NaN ni undefined 6238 bytes
+ok   personaje charo: URL de datos 
+ok   personaje charo: colores del muñeco en la calle 
+ok   personaje kleber: nombre y rol Goyo
+ok   personaje kleber: imagen en public/ personajes/goyo.webp
+ok   personaje lalo: nombre y rol Don Lalo
+ok   personaje lalo: retrato SVG sin NaN ni undefined 5599 bytes
+ok   personaje lalo: URL de datos 
+ok   personaje lalo: colores del muñeco en la calle 
+ok   personaje karina: nombre y rol Karina
+ok   personaje karina: retrato SVG sin NaN ni undefined 5220 bytes
+ok   personaje karina: URL de datos 
+ok   personaje karina: colores del muñeco en la calle 
+ok   personaje vera: nombre y rol Sargento Vera
+ok   personaje vera: retrato SVG sin NaN ni undefined 4905 bytes
+ok   personaje vera: URL de datos 
+ok   personaje vera: colores del muñeco en la calle 
+ok   personaje jj: nombre y rol JJ
+ok   personaje jj: imagen en public/ personajes/jj.webp
+ok   personaje baby: nombre y rol Cafiva Baby
+ok   personaje baby: imagen en public/ personajes/cafiva-baby.webp
+ok   personaje queen: nombre y rol Cafiva Queen
+ok   personaje queen: imagen en public/ personajes/cafiva-queen.webp
+ok   personaje diva: nombre y rol Cafiva Diva
+ok   personaje diva: imagen en public/ personajes/cafiva-diva.webp
+ok   personaje sweet: nombre y rol Cafiva Sweet
+ok   personaje sweet: imagen en public/ personajes/cafiva-sweet.webp
+ok   lugar charo: vereda a menos de 150 m 78 m
+ok   lugar kleber: vereda a menos de 150 m 38 m
+ok   lugar lalo: vereda a menos de 150 m 73 m
+ok   lugar rectorado: a menos de 8 m de una calle 4.6 m
+ok   lugar aeropuerto: a menos de 8 m de una calle 0.1 m
+ok   lugar sa: a menos de 8 m de una calle 4.8 m
+ok   lugar cafivas_casa: a menos de 8 m de una calle 1.8 m
+ok   hay UPC de Sauces 9 
+ok   hay una UPC para la denuncia 105 UPC
+ok   postal guacamayo: id único y nombre El Guacamayo
+ok   postal guacamayo: archivo compu 152 KB
+ok   postal guacamayo: archivo celular 141 KB
+ok   postal iguana: id único y nombre La Iguana
+ok   postal iguana: archivo compu 314 KB
+ok   postal iguana: archivo celular 212 KB
+ok   postal mono: id único y nombre El Mono Machín
+ok   postal mono: archivo compu 269 KB
+ok   postal mono: archivo celular 219 KB
+ok   hay postales 3
+ok   misión viveres: postal guacamayo existe 
+ok   misión viveres: tiene postal de fondo guacamayo
+ok   misión motorizado: postal iguana existe 
+ok   misión motorizado: tiene postal de fondo iguana
+ok   misión camioneta: postal mono existe 
+ok   misión camioneta: tiene postal de fondo mono
+ok   misión denuncia: postal iguana existe 
+ok   misión denuncia: tiene postal de fondo iguana
+ok   misión toque: postal guacamayo existe 
+ok   misión toque: tiene postal de fondo guacamayo
+ok   el protagonista usa el retrato enmarcado 
+
+Todo bien

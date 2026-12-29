@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-puente-vicente-rocafuerte",
+    "traileres": 2,
+    "fuera": [],
+    "d": 121,
+    "calle": "Avenida Francisco de Orellana",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "tel-via-a-la-costa",
+    "traileres": 2,
+    "fuera": [],
+    "d": 128,
+    "calle": "Vía a la Costa",
+    "tipo": "trailerVan"
+  }
+]

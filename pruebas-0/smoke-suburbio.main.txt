@@ -1,0 +1,13 @@
+aproximados: cristo, olas, mercado, cementerio, puertolisa, yeyo, la18
+edificios en la zona 34198 chunks 543 el más lleno 206 mediana 67
+sb-cristo         7489 vértices   3401 triángulos  73×40×147 m
+sb-cisne2        19248 vértices  10248 triángulos  169×15×183 m
+sb-olas           7971 vértices   4105 triángulos  132×8×120 m
+sb-mercado        1936 vértices    860 triángulos  105×10×104 m
+sb-cem           61416 vértices  30708 triángulos  426×9×430 m
+sb-puertolisa    18846 vértices   8961 triángulos  143×9×188 m
+sb-yeyo           3386 vértices   1890 triángulos  175×29×156 m
+sb-la18          23016 vértices   9188 triángulos  65×7×132 m
+computadora: sitios 14 triángulos si se arman todos 69721 tramos de muro 283 sólidos 6
+claves ?en= nuevas 50: cristodelconsuelo cristo monumentocristodelconsuelo plazoletacristodelconsuelo cisne2 cisneii complejocisne2 complejodeportivocisne2 ligabarrialcisne2 piscinadeolas lagunadeolas olasartificiales piscinadeolasdelsuburbio lagunadeolasartificiales mercadobatallon mercadodelbatallon mercadobatallondelsuburbio terminalt4 terminalbatallon terminaltroncal4 cementeriodelsuburbio cementeriosuburbio cementeriopadreangel cementeriobatallon parquepuertolisa parquedepuertolisa polifuncionalpuertolisa parquepuertoliza yeyouraga estadioyeyouraga yeyo estadiodebeisbol la18 la18ava calle18 calle18ava batallondelsuburbio batallon suburbio elsuburbio puertolisa puertoliza febrescordero febrescorderosuburbio barriocristodelconsuelo parroquiacristodelconsuelo elcisne cisne elcisne2 letamendi
+celular: sitios 14 triángulos si se arman todos 58393 tramos de muro 283 sólidos 6

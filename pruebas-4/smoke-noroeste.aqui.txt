@@ -1,0 +1,14 @@
+aproximados: hospital
+edificios en la zona 64991 chunks 742 el más lleno 197 mediana 97
+nw-hosp           3680 vértices   1688 triángulos  112×20×143 m
+nw-bloques        3320 vértices   1710 triángulos  145×14×487 m
+nw-salud            68 vértices     34 triángulos  16×5×19 m
+nw-replica        1128 vértices    608 triángulos  112×11×112 m
+nw-tia             740 vértices    370 triángulos  49×7×55 m
+nw-cem           21240 vértices  10620 triángulos  322×9×429 m
+nw-sub            6552 vértices   3408 triángulos  268×14×274 m
+nw-mil            9584 vértices   4796 triángulos  342×10×231 m
+nw-q              3842 vértices   1918 triángulos  430×14×290 m
+computadora: sitios 23 triángulos si se arman todos 25992 tramos de muro 9044 sólidos 305
+claves ?en= nuevas 54: flordebastion flordebastian bastionflor paraisodelaflor paraisodeloflor valerioestacio janethtoral nuevaprosperina sociovivienda sociovivienda1 socio socio1 sociovivienda2 socio2 sociovivienda3 socio3 nuevosceibos sociovivienda4 socio4 suenoguayaquileno suenoguayaquil sergiotoral toral hogardecristo valleesperanza montesinai sinai montesinay hospitalmontesinai hospitalgeneralmontesinai hospitalsinai bloquessociovivienda bloquessocio condominiossociovivienda centrodesaludsociovivienda subcentrosociovivienda replicavicenterocafuerte colegioreplica tiamontesinai mercadomontesinai cementeriomontesinai cementeriosinai subestacionnuevaprosperina subestacionsinai cuartelsinai cuartelmontesinai militarsinai canterasinai canteramontesinai polifuncionalsergiotoral complejomontesinai complejodeportivomontesinai laspiscinas complejolaspiscinas
+celular: sitios 23 triángulos si se arman todos 25992 tramos de muro 9044 sólidos 305

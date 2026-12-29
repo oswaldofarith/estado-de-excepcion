@@ -1,0 +1,16 @@
+ok   mide lo que dice su tipo [[-2.75,0.19,-1.04],[2.75,2.16,1.04]]
+ok   liviana 25591 triángulos de cerca, 4768 de lejos
+ok   de lejos mide lo mismo y también pisa la calle 
+ok   la mica roja a la izquierda y la azul a la derecha, sobre el techo [[-0.08,1.91,-0.64],[0.25,1.99,-0.09],[-0.08,1.91,0.09],[0.25,1.99,0.65]]
+ok   dibujo m_policia_z9.webp 
+ok   dibujo m_policia_z9-m.webp 
+ok   las cuatro llantas tocan el piso [[1.769,0.4,0.84],[1.769,0.4,-0.84],[-1.3815,0.4,0.84],[-1.3815,0.4,-0.84]]
+ok   dos puertas de verdad 
+ok   los faros adelante y los focos atrás, a los dos lados [[2.4,0.87,-0.88],[2.59,1.13,0.88],[-2.56,0.88,-0.88],[-2.51,1.22,0.88]]
+ok   doorR sin agujeros en la lata 0
+ok   doorL sin agujeros en la lata 0
+ok   la policía la saca a patrullar pol_z9
+ok   destella roja y azul por turnos [[true,false],[false,true]]
+ok   apagada no alumbra 
+ok   sigue siendo blanca de la policía 
+todo bien

@@ -1,0 +1,40 @@
+bus en Prueba 1: a lo largo 3.1 m, de lado 4.04 m (ideal 4.00), rumbo -0°
+bus en Prueba 2: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+bus en Prueba 2: a lo largo 3.1 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 0: a lo largo -3.8 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+bus en Prueba 1: a lo largo 3.9 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 1: a lo largo 3.9 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 1: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+bus en Prueba 2: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+bus en Prueba 2: a lo largo 3.9 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 2: a lo largo 4.0 m, de lado 4.00 m (ideal 4.00), rumbo -0°
+bus en Prueba 0: a lo largo 3.1 m, de lado -4.00 m (ideal -4.00), rumbo 180°
+paradas de bus: hasta 2 personas esperando, 0 sentadas en la banca
+MAL: nadie se sienta en la banca de la parada
+2 min simulados en 4.5 s · update 1.23 ms en promedio, 123.6 ms el peor
+máximos: carros 19, buses Metrovía 4, buses en andén 3, paradas 11, peatones vereda 43, parque 14, esperando 15
+buses en troncal: 6 (metro2_T2, metro2_T1, metro), lo más lejos del centro de su calzada 2.8 m, detenido como mucho 6.1 s
+articulados: 5 paradas, 5 con sus puertas frente a las del andén
+a las 3 de la mañana: {"cars":9,"peds":11,"crowd":42,"peatones3d":0,"scale":1,"buses":4,"routed":["T2 metro 1163/1400","T1 metro2_T1 707/1400","T2 metro2_T2 943/1400","T1 metro2_T1 496/1400"],"headway":60,"docked":1,"waiting":12,"atStops":2,"stops":2,"park":14,"walkers":3,"areas":2}
+frecuencia Prueba este: pasaron 3 buses en 11 min, cada 4.7 min, 3.3 min
+frecuencia Prueba oeste: pasaron 3 buses en 11 min, cada 3.8 min, 4.2 min
+variedad en 3000: teen 13 %, celular 51 %, man 35 %, woman 35 %, pelo largo 41 %, falda o vestido 19 %, bag 20 %, kid 5 %, backpack 13 %, umbrella 6 %, cap 20 %, old 12 %, encorvado 12 %, straw 3 %
+de pie: pie a 0.03 m, cabeza a 2.49 m (escala 1.41)
+no llegó el articulado TypeError: document.createElementNS is not a function
+    at createElementNS (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:1865:18)
+    at ImageLoader.load (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:46176:17)
+    at TextureLoader.load (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:46584:10)
+    at file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:45332:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync (file:///home/runner/work/estado-de-excepcion/estado-de-excepcion/node_modules/three/build/three.core.js:45330:10)
+    at carTex (file:///home/runner/work/estado-de-excepcion/main/src/car3d.js:66:43)
+    at pideBus (file:///home/runner/work/estado-de-excepcion/main/src/bus3d.js:26:84)
+    at Object.lodBus [as lod] (file:///home/runner/work/estado-de-excepcion/main/src/bus3d.js:54:28)
+    at updateCarLods (file:///home/runner/work/estado-de-excepcion/main/src/carmodels.js:332:25)
+ropa en capwell: emelec 56 %, licra 8 %, zapatillas 49 %, gorra 19 %, gafas 22 %, barcelona 4 %, seleccion 7 %, guayabera 0 %, pantaloneta 5 %
+ropa en gimnasio: pantaloneta 35 %, zapatillas 80 %, gorra 14 %, licra 34 %, top 24 %, gafas 16 %, seleccion 3 %, guayabera 2 %, barcelona 3 %, emelec 1 %
+ropa en barrio: barcelona 14 %, zapatillas 58 %, gorra 23 %, pantaloneta 22 %, guayabera 2 %, gafas 23 %, licra 9 %, seleccion 7 %, emelec 3 %
+ropa en centro: emelec 6 %, pantaloneta 4 %, zapatillas 26 %, gorra 17 %, gafas 24 %, traje 9 %, licra 2 %, seleccion 4 %, guayabera 9 %, barcelona 9 %
+ropa en mercado: indigena 33 %, zapatillas 31 %, gafas 14 %, barcelona 7 %, gorra 14 %, seleccion 6 %, pantaloneta 2 %, guayabera 1 %, licra 2 %, emelec 2 %
+ropa en ciudad: zapatillas 48 %, guayabera 2 %, gafas 24 %, seleccion 8 %, gorra 19 %, barcelona 11 %, licra 2 %, pantaloneta 3 %, emelec 3 %
+paradas que dibujó streets.js en 900 m de avenida: 2

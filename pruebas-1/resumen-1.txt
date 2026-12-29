@@ -1,0 +1,21 @@
+smoke-cafivababy aquí 0 main 0
+smoke-cangrejales aquí 1 main 1
+smoke-adoquin aquí 0 main 0
+smoke-costa2 aquí 0 main 0
+smoke-duranorte aquí 0 main 0
+smoke-hero aquí 0 main 0
+smoke-cerradas aquí 0 main 0
+smoke-monumentos aquí 0 main 0
+smoke-palacio aquí 0 main 0
+smoke-baile aquí 0 main 
+smoke-laderas aquí 0 main 0
+smoke-metro aquí 0 main 0
+smoke-phone aquí 0 main 0
+smoke-recreo aquí 1 main 1
+smoke-sauces9 aquí 0 main 0
+smoke-sonido aquí 0 main 0
+smoke-trees aquí 1 main 1
+smoke-villaclub aquí 0 main 0
+smoke-poses aquí 0 main 0
+smoke-peatones aquí 0 main 0
+smoke-tahoe aquí 0 main 0

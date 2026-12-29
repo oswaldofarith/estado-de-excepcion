@@ -1,0 +1,91 @@
+ok   mide lo que dice su tipo [[-1.396,0.135,-0.688],[1.122,1.675,0.688]]
+ok   liviana cuerpo 11280, horquilla 999, manubrio 352, vidrios 130, en total de cerca 15353, de lejos 2006
+ok   una rueda adelante y dos atrás 
+ok   mototaxi.webp está y pesa poco 327 KB
+ok   mototaxi-m.webp está y pesa poco 89 KB
+ok   mototaxi.json está y pesa poco 297 KB
+ok   no tiene modelo que pintar: ni sorteo de colores, ni taller, ni panel 
+ok   no entra al sorteo de los demás carros 
+ok   aunque se pida otra pintura, no cambia false
+ok   de cerca: tres ruedas a la vista, horquilla, manubrio, vidrio y chofer 
+ok   de lejos: malla liviana y el chofer sigue ahí 
+ok   las ruedas asientan en la calle: ni hundida ni en el aire 0,0,0.1,0
+ok   parada y sin nadie: sin chofer 
+ok   hombre-afroecuatoriano: palmas en el manubrio, suelas en el piso, cabeza bajo el techo {"palma":0,"piso":0.302,"cabeza":1.539,"asiento":0.619,"espalda":-0.017,"adelante":0.637,"ancho":0.38}
+ok   hombre-mayor-guayabera: palmas en el manubrio, suelas en el piso, cabeza bajo el techo {"palma":0,"piso":0.311,"cabeza":1.559,"asiento":0.607,"espalda":-0.032,"adelante":0.62,"ancho":0.388}
+ok   hincha-barcelona: palmas en el manubrio, suelas en el piso, cabeza bajo el techo {"palma":0,"piso":0.302,"cabeza":1.543,"asiento":0.616,"espalda":-0.011,"adelante":0.626,"ancho":0.377}
+ok   jugador sentado, manubrio a 0 {"cabeza":1.598,"pies":0.32,"espalda":-0.021,"manos":[0.091,0.09]}
+ok   jugador sentado, manubrio a 0.5 {"cabeza":1.598,"pies":0.32,"espalda":-0.021,"manos":[0.116,0.086]}
+ok   jugador sentado, manubrio a -0.5 {"cabeza":1.598,"pies":0.32,"espalda":-0.021,"manos":[0.087,0.115]}
+ok   al subir no atraviesa el techo lo más alto bajo el techo: 1.598 m
+ok   al bajar no atraviesa el techo lo más alto bajo el techo: 1.602 m
+ok   cada sector tiene su sitio de prueba Pancho Jácome, El Guasmo, Pascuales, Durán, Flor de Bastión, Socio Vivienda, Jaime Toral, Monte Sinaí, La Florida, Prosperina, Mapasingue, San Francisco, Juan Montalvo, Mucho Lote, Los Ranchos, Bastión Popular, Paraíso de la Flor, El Fortín, Isla Trinitaria, Suburbio, San Nicolás, Quinto Guayas Oeste, Cooperativas del noroeste
+ok   El Guasmo: es uno de los sectores guasmo
+ok   El Guasmo: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Guasmo Oeste","mototaxis":5,"de":77,"alaVez":3,"vel":7.084,"quieta":0.037,"enAvenida":0,"fuera":0}
+ok   Pascuales: es uno de los sectores pascuales
+ok   Pascuales: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Paquisha","mototaxis":5,"de":88,"alaVez":3,"vel":7.096,"quieta":0.014,"enAvenida":0,"fuera":0}
+ok   Durán: es uno de los sectores duran
+ok   Durán: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cementerio General – Durán","mototaxis":9,"de":81,"alaVez":3,"vel":7.404,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Flor de Bastión: es uno de los sectores bastion
+ok   Flor de Bastión: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Flor de Bastión","mototaxis":10,"de":90,"alaVez":3,"vel":6.98,"quieta":0.043,"enAvenida":0,"fuera":0}
+ok   Socio Vivienda: es uno de los sectores socio
+ok   Socio Vivienda: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa Socio Vivienda 2","mototaxis":5,"de":72,"alaVez":3,"vel":6.447,"quieta":0.072,"enAvenida":0,"fuera":0}
+ok   Jaime Toral: es uno de los sectores toral
+ok   Jaime Toral: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa Janeth Toral 1","mototaxis":8,"de":72,"alaVez":3,"vel":7.2,"quieta":0.025,"enAvenida":0,"fuera":0}
+ok   Monte Sinaí: es uno de los sectores sinai
+ok   Monte Sinaí: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa San Alejo","mototaxis":11,"de":78,"alaVez":3,"vel":7.356,"quieta":0.001,"enAvenida":0,"fuera":0}
+ok   Prosperina: es uno de los sectores prosperina
+ok   Prosperina: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Prosperina","mototaxis":5,"de":65,"alaVez":3,"vel":7.04,"quieta":0.045,"enAvenida":0,"fuera":0}
+ok   La Florida: es uno de los sectores florida
+ok   La Florida: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Colinas del Sol","mototaxis":5,"de":57,"alaVez":3,"vel":7.374,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Pancho Jácome: es uno de los sectores jacome
+ok   Pancho Jácome: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Francisco Jacome","mototaxis":5,"de":84,"alaVez":3,"vel":7.403,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Mapasingue: es uno de los sectores mapasingue
+ok   Mapasingue: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Mapasingue","mototaxis":1,"de":75,"alaVez":1,"vel":7.471,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Suburbio: es uno de los sectores suburbio
+ok   Suburbio: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Febres Cordero","mototaxis":5,"de":76,"alaVez":3,"vel":7.286,"quieta":0.014,"enAvenida":0,"fuera":0}
+ok   Suburbio (Batallón): es uno de los sectores suburbio
+ok   Suburbio (Batallón): pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Estero Mogollón","mototaxis":6,"de":53,"alaVez":3,"vel":7.372,"quieta":0.001,"enAvenida":0,"fuera":0}
+ok   Isla Trinitaria: es uno de los sectores trinitaria
+ok   Isla Trinitaria: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Isla Trinitaria","mototaxis":4,"de":107,"alaVez":2,"vel":7.417,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Bastión Popular: es uno de los sectores popular
+ok   Bastión Popular: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa Bastión Popular – Bloque 3","mototaxis":8,"de":70,"alaVez":3,"vel":7.387,"quieta":0.002,"enAvenida":0,"fuera":0}
+ok   El Fortín: es uno de los sectores fortin
+ok   El Fortín: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa El Fortín Bl 5","mototaxis":6,"de":71,"alaVez":3,"vel":7.397,"quieta":0,"enAvenida":0,"fuera":0}
+ok   San Francisco: es uno de los sectores sanfrancisco
+ok   San Francisco: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Mi casa","mototaxis":11,"de":80,"alaVez":3,"vel":7.072,"quieta":0.038,"enAvenida":0,"fuera":0}
+ok   Juan Montalvo: es uno de los sectores montalvo
+ok   Juan Montalvo: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"6 de Marzo","mototaxis":6,"de":74,"alaVez":3,"vel":7.243,"quieta":0.02,"enAvenida":0,"fuera":0}
+ok   Mucho Lote: es uno de los sectores mucholote
+ok   Mucho Lote: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Mucho Lote 1, 4ta etapa","mototaxis":9,"de":89,"alaVez":3,"vel":6.453,"quieta":0.131,"enAvenida":0,"fuera":0}
+ok   Los Ranchos: es uno de los sectores ranchos
+ok   Los Ranchos: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa 22 de Septiembre","mototaxis":5,"de":69,"alaVez":3,"vel":7.165,"quieta":0.028,"enAvenida":0,"fuera":0}
+ok   Paraíso de la Flor: es uno de los sectores paraiso
+ok   Paraíso de la Flor: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Paraíso de la Flor","mototaxis":7,"de":75,"alaVez":3,"vel":7.255,"quieta":0.023,"enAvenida":0,"fuera":0}
+ok   San Nicolás: es uno de los sectores nicolas
+ok   San Nicolás: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa San Nicolás","mototaxis":4,"de":51,"alaVez":3,"vel":7.208,"quieta":0.021,"enAvenida":0,"fuera":0}
+ok   Quinto Guayas Oeste: es uno de los sectores quinto
+ok   Quinto Guayas Oeste: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Quinto Guayas Oeste","mototaxis":6,"de":56,"alaVez":3,"vel":5.966,"quieta":0.113,"enAvenida":0,"fuera":0}
+ok   Monte Bello: es uno de los sectores aledanas
+ok   Monte Bello: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Monte Bello","mototaxis":5,"de":97,"alaVez":2,"vel":7.421,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Valerio Estacio: es uno de los sectores aledanas
+ok   Valerio Estacio: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa Valerio Estacio 2","mototaxis":8,"de":83,"alaVez":3,"vel":7.25,"quieta":0.021,"enAvenida":0,"fuera":0}
+ok   Nueva Prosperina: es uno de los sectores aledanas
+ok   Nueva Prosperina: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa Nueva Prosperina L-2","mototaxis":7,"de":74,"alaVez":3,"vel":6.904,"quieta":0.041,"enAvenida":0,"fuera":0}
+ok   Sergio Toral: es uno de los sectores aledanas
+ok   Sergio Toral: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Sergio Toral","mototaxis":8,"de":57,"alaVez":3,"vel":7.452,"quieta":0,"enAvenida":0,"fuera":0}
+ok   31 de Octubre: es uno de los sectores aledanas
+ok   31 de Octubre: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa 31 de Octubre","mototaxis":7,"de":68,"alaVez":3,"vel":6.57,"quieta":0.05,"enAvenida":0,"fuera":0}
+ok   Reynaldo Quiñónez: es uno de los sectores aledanas
+ok   Reynaldo Quiñónez: pasan mototaxis, tres a la vez como mucho, y andan sin salirse {"sector":"Cooperativa Reynaldo Quiñonez","mototaxis":5,"de":59,"alaVez":3,"vel":7.235,"quieta":0.019,"enAvenida":0,"fuera":0}
+ok   Los Vergeles: es un barrio sin mototaxis null
+ok   Los Vergeles: no aparece ninguna {"sector":"Los Vergeles","mototaxis":0,"de":68,"alaVez":0,"vel":0,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Villa España: es un barrio sin mototaxis null
+ok   Villa España: no aparece ninguna {"sector":"Villa España 1","mototaxis":0,"de":54,"alaVez":0,"vel":0,"quieta":0,"enAvenida":0,"fuera":0}
+ok   La Alborada: es un barrio sin mototaxis null
+ok   La Alborada: no aparece ninguna {"sector":"Alborada 12va etapa","mototaxis":0,"de":84,"alaVez":0,"vel":0,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Urdesa Central: es un barrio sin mototaxis null
+ok   Urdesa Central: no aparece ninguna {"sector":"Urdesa Central","mototaxis":0,"de":107,"alaVez":0,"vel":0,"quieta":0,"enAvenida":0,"fuera":0}
+ok   Samborondón: es un barrio sin mototaxis null
+ok   Samborondón: no aparece ninguna {"sector":"Samborondón","mototaxis":0,"de":107,"alaVez":0,"vel":0,"quieta":0,"enAvenida":0,"fuera":0}
+todo bien

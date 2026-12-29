@@ -1,0 +1,22 @@
+notas: letrero de El Recreo 2da etapa junto a edificios | El Recreo 3ra etapa: OSM no la ubica
+aproximados: frente de la cantera, parqueadero de plazarioduran (dentro del lote)
+Cerro Grande: sí · altura en la cima 69.1 m · en el patio de la cantera 7.6 m
+Redondel La Toma en [ 12012.6, -4400.6 ] radio 38.3
+edificios en la zona 29511 chunks 414 el más lleno 157 mediana 75
+  ?en=plazarioduran dentro de un edificio Plaza Río Durán
+  ?en=rioduran dentro de un edificio Plaza Río Durán
+  ?en=plazario dentro de un edificio Plaza Río Durán
+3 puntos de llegada mal puestos
+rc-cantera       10518 vértices   5220 triángulos  770×67×670 m
+rc-latoma         1040 vértices    572 triángulos  63×8×63 m
+rc-mercadorecreo    2706 vértices   1100 triángulos  9×6×24 m
+rc-centrosaludrecreo     672 vértices    308 triángulos  21×6×14 m
+rc-ube             672 vértices    308 triángulos  18×6×9 m
+rc-plazatiarecreo    1240 vértices    556 triángulos  44×8×41 m
+rc-plazarioduran    1240 vértices    556 triángulos  30×8×27 m
+rc-roquetas-portal    2360 vértices   1188 triángulos  108×8×118 m
+rc-vienesa        3588 vértices   1728 triángulos  147×10×165 m
+computadora: sitios 19 triángulos si se arman todos 12136 tramos de muro 95 sólidos 1
+claves ?en= nuevas 90: cerrogrande canteracerrogrande canteradelrecreo canteraduran2 cimacerrogrande cimadelcerrogrande latoma redondellatoma redondeldelatoma limiteduran viaayaguachi mercadorecreo mercadomarianadejesus mercadodelrecreo marianadejesus sanjuanxxiii parroquiasanjuanxxiii iglesiasanjuanxxiii iglesiadelrecreo centrosaludrecreo centrodesaludrecreo subcentrorecreo msprecreo ligabeisbol beisbolrecreo ligadebeisbol diamanterecreo ube universidadbolivariana universidadbolivarianadelecuador plazatiarecreo tiarecreo plazatiaduran plazarioduran rioduran plazario roquetas roquetasdelmar complejoroquetas piscinasroquetas lavienesa plantalavienesa embutidoslavienesa parquerecreo5 parquequintaetapa parquelafamilia parquedelafamilia parquerecreo4 sanalfonso iglesiasanalfonso sanalfonsomariadeligorio parque28deagosto coop28deagosto elrecreo recreo cdlaelrecreo recreoduran elrecreoduran recreo1 recreo1raetapa primeraetapadelrecreo elrecreo1 recreo2 recreo2daetapa segundaetapadelrecreo elrecreo2 recreo4 recreo4taetapa cuartaetapadelrecreo elrecreo4 recreo5 recreo5taetapa quintaetapadelrecreo elrecreo5 ciudaddoral urbciudaddoral doral doralduran grancolonia cdlagrancolonia grancoloniaduran villahermosa urbvillahermosa villahermosaduran villasdesantay urbvillasdesantay villassantay casablanca urbcasablanca casablancaduran
+3 puntos de llegada mal puestos
+celular: sitios 19 triángulos si se arman todos 12136 tramos de muro 95 sólidos 1

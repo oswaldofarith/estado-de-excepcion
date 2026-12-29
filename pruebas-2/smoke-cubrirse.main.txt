@@ -1,0 +1,21 @@
+ok   la guardia camina en siete direcciones (de frente se queda quieto) cubreR cubreL cubreB cubreFR cubreFL cubreBR cubreBL
+ok   pelado-sambo: tiene cara y dos manos que medir 3317 triángulos, 438 y 435 puntos
+ok   pelado-sambo: sube la guardia y se queda cubierto a 5.1 cm (mano derecha, quieto), 0 puntos dentro
+ok   pelado-sambo: camina cubierto a todos lados a 5.2 cm (mano derecha, cubreBL), 0 puntos dentro
+ok   pelado-sambo: para golpes con los brazos a 4.0 cm (mano derecha, al parar un golpe), 0 puntos dentro
+ok   pelado-sambo: pasa de la guardia a pegar, a recibir y a soltar los brazos a 5.1 cm (mano derecha, hacia hookL), 0 puntos dentro
+ok   amigo-pelado: tiene cara y dos manos que medir 4257 triángulos, 452 y 450 puntos
+ok   amigo-pelado: sube la guardia y se queda cubierto a 6.5 cm (mano derecha, al subir la guardia), 0 puntos dentro
+ok   amigo-pelado: camina cubierto a todos lados a 6.9 cm (mano derecha, cubreBL), 0 puntos dentro
+ok   amigo-pelado: para golpes con los brazos a 5.1 cm (mano derecha, al parar un golpe), 0 puntos dentro
+ok   amigo-pelado: pasa de la guardia a pegar, a recibir y a soltar los brazos a 6.5 cm (mano derecha, hacia hookL), 0 puntos dentro
+ok   protagonista: tiene cara y dos manos que medir 2876 triángulos, 655 y 676 puntos
+ok   protagonista: sube la guardia y se queda cubierto a 5.2 cm (mano derecha, al subir la guardia), 0 puntos dentro
+ok   protagonista: camina cubierto a todos lados a 5.4 cm (mano derecha, cubreBL), 0 puntos dentro
+ok   protagonista: para golpes con los brazos a 4.2 cm (mano derecha, al parar un golpe), 0 puntos dentro
+ok   protagonista: pasa de la guardia a pegar, a recibir y a soltar los brazos a 4.4 cm (mano derecha, hacia hitHigh), 0 puntos dentro
+ok   protagonista: al pegar, sus golpes de siempre 0.000
+ok   los 14 peatones en 3D: las manos no tocan la cara ni la gorra a 1.5 cm (mano nengoso, izquierda, blockHit), 0 puntos dentro
+ok   cubrirse dura lo mismo 1, 0.32
+
+Todo bien

@@ -1,0 +1,75 @@
+— vista de arriba
+ok   propio: siempre por la puerta del conductor, y baja por ella 
+ok   propio: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.00 vel=7.6 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   m_kia_picanto: siempre por la puerta del conductor, y baja por ella 
+ok   m_kia_picanto: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.90 vel=6.2 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   m_toyota_hilux: siempre por la puerta del conductor, y baja por ella 
+ok   m_toyota_hilux: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.00 vel=8.2 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   m_ceibo_chongon: siempre por la puerta del conductor, y baja por ella 
+ok   m_ceibo_chongon: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.00 vel=8.3 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   taxi: siempre por la puerta del conductor, y baja por ella 
+ok   taxi: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.93 vel=7.0 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   bus_urbano: siempre por la puerta del conductor, y baja por ella 
+ok   bus_urbano: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.90 vel=8.5 giro=11.0 escala=1.25 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   camion: siempre por la puerta del conductor, y baja por ella 
+ok   camion: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.63 vel=8.5 giro=11.0 escala=1.25 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   basura: siempre por la puerta del conductor, y baja por ella 
+ok   basura: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.67 vel=8.5 giro=11.0 escala=1.25 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   metro: siempre por la puerta del conductor, y baja por ella 
+ok   metro: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.87 vel=9.9 giro=11.0 escala=1.25 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   mototaxi: siempre por la puerta del conductor, y baja por ella 
+ok   mototaxi: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.83 vel=5.1 giro=11.0 escala=1.25 puerta=0.00 bajar=1.17 dentro=0 antes=0.00
+ok   moto_c1121f: siempre por la puerta del conductor, y baja por ella 
+ok   moto_c1121f: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.43 vel=4.1 giro=11.0 escala=1.25 puerta=0.00 bajar=1.17 dentro=0 antes=0.00
+ok   chocon_d0342c: siempre por la puerta del conductor, y baja por ella 
+ok   chocon_d0342c: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.63 vel=5.2 giro=11.0 escala=1.25 puerta=0.00 bajar=1.17 dentro=0 antes=0.00
+ok   volqueta_0: siempre por la puerta del conductor, y baja por ella 
+ok   volqueta_0: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.50 vel=8.5 giro=11.0 escala=1.25 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   mixer_0: siempre por la puerta del conductor, y baja por ella 
+ok   mixer_0: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.97 vel=8.5 giro=11.0 escala=1.25 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   circo_semi_2f6db5: siempre por la puerta del conductor, y baja por ella 
+ok   circo_semi_2f6db5: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.10 vel=8.5 giro=11.0 escala=1.25 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+— vista baja
+ok   propio: siempre por la puerta del conductor, y baja por ella 
+ok   propio: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.37 vel=5.4 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   m_kia_picanto: siempre por la puerta del conductor, y baja por ella 
+ok   m_kia_picanto: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.13 vel=5.4 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   m_toyota_hilux: siempre por la puerta del conductor, y baja por ella 
+ok   m_toyota_hilux: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.50 vel=5.4 giro=11.0 escala=0.70 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   m_ceibo_chongon: siempre por la puerta del conductor, y baja por ella 
+ok   m_ceibo_chongon: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.57 vel=5.4 giro=11.0 escala=0.00 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   taxi: siempre por la puerta del conductor, y baja por ella 
+ok   taxi: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=3.27 vel=5.4 giro=11.0 escala=1.25 puerta=1.15 bajar=1.17 dentro=0 antes=0.00
+ok   bus_urbano: siempre por la puerta del conductor, y baja por ella 
+ok   bus_urbano: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.70 vel=5.8 giro=11.0 escala=0.00 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   camion: siempre por la puerta del conductor, y baja por ella 
+ok   camion: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.43 vel=5.4 giro=11.0 escala=0.00 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   basura: siempre por la puerta del conductor, y baja por ella 
+ok   basura: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.47 vel=5.4 giro=11.0 escala=0.00 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   metro: siempre por la puerta del conductor, y baja por ella 
+ok   metro: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=5.10 vel=9.9 giro=11.0 escala=0.00 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   mototaxi: siempre por la puerta del conductor, y baja por ella 
+ok   mototaxi: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.87 vel=5.1 giro=11.0 escala=1.25 puerta=0.00 bajar=1.17 dentro=0 antes=0.00
+ok   moto_c1121f: siempre por la puerta del conductor, y baja por ella 
+ok   moto_c1121f: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.47 vel=4.1 giro=11.0 escala=0.00 puerta=0.00 bajar=1.17 dentro=0 antes=0.00
+ok   chocon_d0342c: siempre por la puerta del conductor, y baja por ella 
+ok   chocon_d0342c: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=2.70 vel=5.2 giro=11.0 escala=0.00 puerta=0.00 bajar=1.17 dentro=0 antes=0.00
+ok   volqueta_0: siempre por la puerta del conductor, y baja por ella 
+ok   volqueta_0: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.17 vel=5.4 giro=11.0 escala=0.00 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   mixer_0: siempre por la puerta del conductor, y baja por ella 
+ok   mixer_0: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.67 vel=6.2 giro=11.0 escala=0.00 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   circo_semi_2f6db5: siempre por la puerta del conductor, y baja por ella 
+ok   circo_semi_2f6db5: no atraviesa el vehículo, no se sienta afuera, sin saltos y sin demorar T=4.67 vel=6.6 giro=11.0 escala=0.00 puerta=1.15 bajar=1.40 dentro=0 antes=0.00
+ok   con una pared pegada a su puerta, entra por la otra {"st":"ok","T":2.033333333333336,"inside":0,"jump":2.3681751187249356,"turn":11.000000000000002,"scale":1.249999999999999,"nan":false,"side":1,"open":1.15,"early":0,"wt":0.36666666666666664,"ok":true}
+ok   y baja por la libre {"T":1.166666666666667,"jump":0,"nan":false,"side":1,"vis":true,"d":1,"moved":0,"ok":true}
+ok   con otro carro pegado, también {"st":"ok","T":2.033333333333336,"inside":0,"jump":2.3681751187249356,"turn":11.000000000000002,"scale":1.249999999999999,"nan":false,"side":1,"open":1.15,"early":0,"wt":0.36666666666666664,"ok":true}
+ok   viaje a los 5 cuadros: queda de pie, de su tamaño 
+ok      y si otro sistema lo corta 
+ok   viaje a los 25 cuadros: queda de pie, de su tamaño 
+ok      y si otro sistema lo corta 
+ok   viaje a los 45 cuadros: queda de pie, de su tamaño 
+ok      y si otro sistema lo corta 
+ok   viaje a los 60 cuadros: queda de pie, de su tamaño 
+ok      y si otro sistema lo corta 
+ok   acelerando, entra antes 2.13 → 1.80 s
+todo bien

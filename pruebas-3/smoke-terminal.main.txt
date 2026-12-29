@@ -1,0 +1,7 @@
+completa 29319 triángulos · 44 letreros · alto 26.0 · sólidos 5
+modesta 12791 triángulos · 23 letreros · alto 26.0 · sólidos 5
+puestos: taxis 28 · buses 116
+de día: 44 buses en 8 min · a la vez 6.9 (máx 7) · paradas usadas 8 de 8 · terminaron el recorrido 38 · trabados 0 · al bordillo 0.44 a 1.49 m · cuadros encimados 0
+a las 21.5 h: hasta 2 buses
+a las 3 h: hasta 0 buses
+todo bien

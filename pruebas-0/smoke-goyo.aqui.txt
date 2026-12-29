@@ -1,0 +1,23 @@
+ok   pesa menos de 290 KB con su textura 273 KB
+ok   hasta 12.500 triángulos 11850 triángulos, 8306 vértices
+ok   cada punto repartido entre los 14 huesos y las dos manos 0 malos
+ok   las capturas traen al menos esos 14 huesos 
+ok   el decodificador del juego lee bien los puntos 
+ok   y los triángulos 
+ok   ningún valor roto 
+ok   de pie, los zapatos en el piso {"hunde":-5.766191082114634e-16,"flota":0.00022700541012454778,"largo":0.10388209908280795,"nan":0,"alto":1.8682992458343506}
+ok   caminando no se hunde ni flota {"hunde":-5.766191082114634e-16,"flota":0.013322862796485424,"largo":0.10388209908280795,"nan":0,"alto":1.8757102489471436}
+ok   la malla no se estira en ninguna postura 10.4 cm lo más
+ok   camina cuando avanza 
+ok   se queda de pie cuando para 
+ok   un cuadro sin tiempo no lo daña 
+ok   saluda con la mano a la altura de la cara 0.15, 1.58, 0.39
+ok   el reloj queda delante del pecho 0.39, 1.20, -0.05
+ok   descansa la mano en la cintura -0.02, 1.07, 0.29
+ok   de pie, los brazos cuelgan a los lados -0.00,0.84,-0.32 · 0.02,0.85,0.36
+ok   los brazos no se le meten en la barriga cm: {"quieto 0":0,"habla 1":0,"habla 2.3":0,"habla 3.7":0,"brazo 1":0,"reloj 1":0,"espera 12":0,"camina":2.1}
+ok   se llama Goyo 
+ok   sus fotos existen 
+ok   ni la radio ni los avisos lo llaman como antes 
+
+Todo bien

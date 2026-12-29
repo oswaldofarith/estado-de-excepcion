@@ -1,0 +1,23 @@
+compu {
+  caminos: 120,
+  lugares: 34,
+  maxTris: 4220,
+  reja: 47512,
+  piso: 29016,
+  tramos: 66
+}
+celular {
+  caminos: 120,
+  lugares: 34,
+  maxTris: 3308,
+  reja: 28752,
+  piso: 29016,
+  tramos: 66
+}
+piso 76478 m² 1529 franjas
+césped 43313 m²
+La Previsora compu { tris: 700, nan: 0, meshes: 5 } alto 148.0 centro 410.7 29.1 huella 405.0 29.6
+UArtes compu { tris: 51416, nan: 0, meshes: 2 } alto 29.1 centro 313.9 307.4 huella 313.0 307.2
+La Previsora celular { tris: 700, nan: 0, meshes: 5 } alto 148.0 centro 410.7 29.1 huella 405.0 29.6
+UArtes celular { tris: 30872, nan: 0, meshes: 2 } alto 29.1 centro 313.9 307.4 huella 313.0 307.2
+todo bien

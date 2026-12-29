@@ -1,0 +1,42 @@
+ok    pesa poco 266 KB
+ok    triángulos cerca 7600, lejos 1650, fusil 420
+ok    guardia: sin números rotos 
+ok    guardia: los pies pisan 0.001 a 0.001
+ok    guardia: las manos agarran el fusil 0.0 cm
+ok    guardia: nada se estira 4.2 cm
+ok    guardia: el alto 1.85
+ok    guardia: el fusil no toca el piso 0.86
+ok    balde: sin números rotos 
+ok    balde: los pies pisan 0.001 a 0.001
+ok    balde: las manos agarran el fusil 0.0 cm
+ok    balde: nada se estira 4.2 cm
+ok    balde: el alto 1.81
+ok    balde: el fusil no toca el piso 0.81
+ok    sentado: sin números rotos 
+ok    sentado: los pies pisan 0.001 a 0.001
+ok    sentado: las manos agarran el fusil 0.0 cm
+ok    sentado: nada se estira 5.3 cm
+ok    sentado: el alto 1.46
+ok    sentado: el fusil no toca el piso 0.55
+ok    baranda: sin números rotos 
+ok    baranda: los pies pisan 0.001 a 0.001
+ok    baranda: las manos agarran el fusil 0.0 cm
+ok    baranda: nada se estira 7.5 cm
+ok    baranda: el alto 1.82
+ok    baranda: el fusil no toca el piso 1.01
+ok    banca: sin números rotos 
+ok    banca: los pies pisan 0.001 a 0.001
+ok    banca: las manos agarran el fusil 0.0 cm
+ok    banca: nada se estira 6.1 cm
+ok    banca: el alto 1.41
+ok    banca: el fusil no toca el piso 0.49
+ok    salen los 7: seis con cuerpo y uno de cajas 6 y 1
+ok    van con su camioneta en el mismo cuadro 
+ok    escondidos con su grupo 3
+ok    se van con su camioneta 3
+ok    apagados en el panel no salen 
+ok    y vuelven 
+ok    cuesta poco 0.001 ms por soldado
+ok    se libera 
+
+Todo bien
