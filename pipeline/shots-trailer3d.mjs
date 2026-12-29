@@ -129,7 +129,7 @@ if (parte === 'hojas') {
   await abrir(`en=${LISO}&hora=20.5`);
   for (const [tipo, n] of [['rig_p0', 'con'], ['rig_p10', 'sin']]) {
     await E(async (tipo) => { const g = window.__gye, H = window.__H; if (window.__v && g.traffic.vehicles.includes(window.__v)) g.traffic.removeVehicle(window.__v); H.solo(); H.lejosMio(); const v = (window.__v = H.enCalle(tipo)); await H.listo(v); v.driver = 'parado'; v.sync(); }, tipo);
-    await foto(`${n}-noche.jpg`, [[13, -9, 3.2, 1.7, 42, -1.5], [-22, 9, 3.6, 1.7, 42, -5]], 2, 900, 560, false);
+    await foto(`${n}-noche.jpg`, [[11, -7, 2.8, 1.8, 46, -1.5], [-21, -9, 4, 1.7, 42, -6]], 2, 900, 560, false);
   }
 }
 
