@@ -11,7 +11,7 @@ const base = process.env.BASE || 'http://localhost:4173/';
 const LUGARES = [
   ['centro-malecon', 494, -1416, 45], ['centro', 392, -896, 35], ['centro-quito', -822, -1007, 40], ['sur-guasmo', -784, 6092, 35], ['sur-25julio', -824, 4841, 40],
   ['alborada', -3376, -6280, 50], ['norte-juantanca', -5316, -7366, 60], ['norte-cerro', -3610, -7824, 40], ['norte', -6298, -7497, 40],
-  ['duran', 10600, 380, 40], ['samborondon', 4603, -13797, 45], ['parterre', -1015, -6260, 45],
+  ['duran', 10600, 380, 40], ['samborondon', 4603, -13797, 45], ['parterre', -1015, -6260, 45], ['metrovia', -1669, 2788, 45], ['metrovia-centro', 123, 537, 45], ['redondel', -20456, 2343, 70], ['noche', -822, -1007, 40, 21],
 ];
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const rep = [];
@@ -25,9 +25,10 @@ for (const [size, opts, cal] of [['pc', { viewport: { width: 1280, height: 720 }
   if (opts.hasTouch) await page.tap('#play'); else await page.click('#play');
   await page.waitForTimeout(3000);
   await page.evaluate(() => { const t = window.__gye.missions && window.__gye.missions.talk; if (t && t.isOpen) t.close(); });
-  for (const [n, x, z, h] of LUGARES) {
+  for (const [n, x, z, h, hora = 11] of LUGARES) {
     if (process.env.SOLO && !process.env.SOLO.split(',').includes(n)) continue;
     const e0 = errs.length;
+    await page.evaluate((h) => { const d = window.__gye.daynight; d.hour = h; d.apply(); }, hora);
     // lleva al personaje a la vereda más cercana (12 a 25 m del cruce) y carga lo de alrededor
     const st = await page.evaluate(async ([x, z]) => {
       const g = window.__gye, w = g.world, p = g.player;

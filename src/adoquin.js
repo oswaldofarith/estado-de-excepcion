@@ -105,6 +105,18 @@ export function addPaving(b, r, y, hfn, test) {
     i = j + 1;
   }
 }
+// la vuelta de una calle adoquinada donde se junta con la siguiente (los remates de veredas.js), con el dibujo en el
+// sentido de la calle; plano.P da los puntos del borde
+export function addPavingRemates(b, plano, y, hfn, test) {
+  for (const m of plano.remates) {
+    const t = m.c.prop && test(m.c.r);
+    if (!t || !t(m.x, m.z)) continue;
+    const [ux, uz] = m.giro[0], o = b.count, v = (x, z) => b.vert(x, (hfn ? hfn(x, z) : 0) + y(m.c.r), z, 0, 1, 0, _white, ((x - m.x) * ux + (z - m.z) * uz + m.c.hw) / TILE, ((z - m.z) * ux - (x - m.x) * uz) / TILE);
+    v(m.x, m.z);
+    for (const g of m.giro) { const q = plano.P(m, g, 0); v(q[0], q[1]); }
+    for (let i = 1; i < m.giro.length; i++) b.idx.push(o, o + i + 1, o + i);
+  }
+}
 const _white = new THREE.Color('#ffffff');
 
 // textura: adoquín rectangular trabado, gris con algunas piezas ocres, juntas oscuras

@@ -15,7 +15,7 @@ import { Franjas } from './franjas.js';
 import { enEstacion, huella } from './metrovia.js';
 import { planoDeCalles, dibujarCalzadas, vecinasDeRegion, calzadaY } from './veredas.js';
 import { addStreetDetail, addStreetLamps, markMaterial, semMesh } from './streets.js';
-import { pavedTest, addPaving, pavingMaterial } from './adoquin.js';
+import { pavedTest, addPaving, addPavingRemates, pavingMaterial } from './adoquin.js';
 import { makeWaterMaterial, makePoolMaterial, makeMangroveGeos, mangroveAlong, MANGROVE_STRIDE, ShoreBuilder, WaterFX } from './water.js';
 import { patchSurface, setSurfaceOrigin } from './superficies.js';
 
@@ -841,6 +841,7 @@ export class World {
     // pintadas (carriles, centro, bordes, cebras) las pone streets.js
     const plano = planoDeCalles(ground, ch.vecinas, hfn);
     dibujarCalzadas(plano, flat, roads, CALZADA);
+    addPavingRemates(paving, plano, (r) => calzadaY(r) + 0.006, hfn, pavedTest);
     for (const r of ground) {
       if (DRIVE.has(r.t)) {
         // regeneración urbana: adoquines encima del asfalto (adoquin.js)
@@ -948,7 +949,7 @@ export class World {
     // --- faroles de las calles: postes en el piso, focos que brillan y charcos de luz ---
     const bulbs = new Builder(), pools = new Builder();
     for (const h of this.chunkHooks) h(d, group, { x0, z0, x1, z1, flat, bulbs, hfn, gen, key: ch.key, enEstacion: (x, z, m) => enEstacion(metroAqui, x, z, m), isFree: (x, z) => !this.isExcluded(x, z) && !enEstacion(metroAqui, x, z, 1.3) });
-    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4));
+    addStreetLamps(ground, flat, bulbs, pools, hfn, x0, z0, x1, z1, (x, z) => enEstacion(metroAqui, x, z, 0.4), plano);
     // --- aceras con bordillo, líneas pintadas, semáforos, paradas de bus y basureros (streets.js) ---
     const marks = new Builder(), sem = new Builder();
     addStreetDetail(ground, {

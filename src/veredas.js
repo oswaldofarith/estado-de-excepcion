@@ -271,6 +271,20 @@ export function planoDeCalles(ground, vecinas, hfn) {
   return { calles, remates, nudos, calz, bord, acer, hfn, paso, P };
 }
 
+// ¿el punto cae en la calzada de alguna calle (de este cuadro o de los de al lado)? pad: metros de más alrededor
+export function enCalzada(pl, x, z, pad = 0) {
+  for (const c of pl.calles) {
+    const p = c.p, m = c.hw + pad;
+    for (let i = 0; i < p.length - 2; i += 2) {
+      const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3];
+      if ((ax < x - m && bx < x - m) || (ax > x + m && bx > x + m) || (az < z - m && bz < z - m) || (az > z + m && bz > z + m)) continue;
+      const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(x - ax - dx * t, z - az - dz * t) < m) return true;
+    }
+  }
+  return false;
+}
+
 const caja = (p) => { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); z0 = Math.min(z0, p[i + 1]); z1 = Math.max(z1, p[i + 1]); } return [x0, z0, x1, z1]; };
 function recortar(q, quitar) {
   let l = [q];

@@ -9,7 +9,7 @@ import { poolGeo } from './fx.js';
 import { registerStop } from './stops.js';
 import { enRioja } from './cerradas.js';
 import { zebraSkips, zebraKey } from './cebras.js';
-import { DRIVE, Y_WALK, dibujarVeredas, anchoCruce, planoDeCalles } from './veredas.js';
+import { DRIVE, Y_WALK, dibujarVeredas, anchoCruce, enCalzada, planoDeCalles } from './veredas.js';
 
 const MARKED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary']);
 const LIT = new Set(['trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'primary_link', 'secondary_link', 'tertiary_link', 'pedestrian']);
@@ -465,7 +465,7 @@ function addBusStop(b, bulbs, cx, y, cz, ux, uz, bx, bz, h) {
 // ---------------- faroles ----------------
 // postes de acero con brazo y cabeza LED; de noche, la luz llega al piso como un charco suave
 const LAMP_STEP = 30;
-export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1, ocupado) {
+export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1, ocupado, plano) {
   for (const r of roads) {
     if (!LIT.has(r.t) || r.b) continue;
     const ped = r.t === 'pedestrian';
@@ -478,9 +478,14 @@ export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1, o
       const ux = (bx - ax) / len, uz = (bz - az) / len;
       while (acc < len) {
         // calzada con parterre: los postes van solo por la acera de afuera
-        const side = ped ? 0 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
+        let side = ped ? 0 : r.m ? -r.m : (k++ % 2 ? 1 : -1);
         const off = ped ? 0 : r.w / 2 + 0.75;
-        const px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
+        let px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
+        // si de ese lado hay otra calzada (un cruce, una vía pegada), el poste va en la acera de enfrente o no va
+        if (plano && !ped && enCalzada(plano, px, pz, 0.15)) {
+          side = -side; px = ax + ux * acc - uz * side * off; pz = az + uz * acc + ux * side * off;
+          if (r.m || enCalzada(plano, px, pz, 0.15)) { acc += LAMP_STEP; continue; }
+        }
         acc += LAMP_STEP;
         if (px < x0 || px >= x1 || pz < z0 || pz >= z1) continue;
         if (ocupado && ocupado(px, pz)) continue; // andén de la Metrovía
