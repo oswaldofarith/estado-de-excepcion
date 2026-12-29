@@ -6,7 +6,7 @@ import { HERO_ANIMS as CRUDAS } from './heroanim-data.js';
 import { qmul, qconj, qrot, qaxis } from './pisada.js';
 
 const NB = 14, B = { hips: 0, spine: 1, chest: 2, head: 3, armL: 4, foreL: 5, armR: 6, foreR: 7 };
-const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+const PI = Math.PI, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
 const norma = (q) => { const l = Math.hypot(...q) || 1; return q.map((v) => v / l); };
 const poco = (q, k) => { const s = q[3] < 0 ? -1 : 1; return norma([q[0] * s * k, q[1] * s * k, q[2] * s * k, 1 + (q[3] * s - 1) * k]); }; // una parte de un giro chico
 const resta = (a, b) => a.map((v, i) => v - b[i]), suma = (a, b) => a.map((v, i) => v + b[i]), punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -93,6 +93,35 @@ export function parejo(c, J, o) {
   return { ...c, q };
 }
 
+// Bracear. En las capturas la persona lleva los codos muy doblados y siempre detrás, los brazos pegados al cuerpo y las palmas hacia el piso,
+// como tocando piano. Aquí el vaivén se arma de nuevo: cada brazo va del hombro, adelante y atrás, en el momento en que lo hacía en la captura
+// (al revés que la pierna de su lado), con el codo cerca de los 90° y sin torcer el antebrazo, así la palma mira hacia el cuerpo.
+// o, en grados: va: [centro, vaivén] del brazo (+ adelante); codo: [medio, más adelante que atrás, más en las puntas que al pasar]; abre: cuánto
+// se separa del cuerpo; cierra: [cuánto, y cuánto más adelante] va la mano hacia el centro; palma: cuánto se gira para que mire al cuerpo
+export function bracea(c, o) {
+  const G = PI / 180, at = (f, j) => norma([0, 1, 2, 3].map((k) => c.q[(f * NB + j) * 4 + k] / 1000)), n = c.n, tronco = (f) => qmul(qmul(at(f, 0), at(f, 1)), at(f, 2));
+  // el momento del vaivén (izquierdo y derecho, media vuelta aparte) y cuánto va inclinado el tronco
+  let sx = 0, sy = 0, echado = 0;
+  for (let f = 0; f < n; f++) {
+    const T = tronco(f), y = qrot(T, Y); echado += Math.atan2(y[0], y[1]) / n;
+    [B.armL, B.armR].forEach((j, i) => { const d = qrot(qmul(T, at(f, j)), [0, -1, 0]), v = Math.atan2(d[0], -d[1]) * (i ? -1 : 1), t = 2 * PI * f / n; sx += v * Math.cos(t); sy += v * Math.sin(t); });
+  }
+  const fi = Math.atan2(sy, sx), q = c.q.slice();
+  for (let f = 0; f < n; f++) [B.armL, B.armR].forEach((j, i) => {
+    const s = i ? 1 : -1, t = 2 * PI * f / n - fi + i * PI, k = Math.cos(t), kc = Math.cos(t - 0.25); // (el codo va un poco detrás del hombro)
+    const brazo = qmul(qmul(qaxis(X, -s * (o.abre + (o.fuera || 0) * Math.max(0, -k)) * G), qaxis(Z, (o.va[0] + o.va[1] * k) * G + echado)), qaxis(Y, s * (o.cierra[0] + o.cierra[1] * k) * G));
+    const ante = qmul(qaxis(Z, (o.codo[0] + o.codo[1] * kc + o.codo[2] * Math.cos(2 * t - 0.5)) * G), qaxis(Y, -s * (o.palma || 0) * G));
+    for (let m = 0; m < 4; m++) { q[(f * NB + j) * 4 + m] = brazo[m] * 1000; q[(f * NB + j + 1) * 4 + m] = ante[m] * 1000; }
+  });
+  return { ...c, q };
+}
+const BRAZOS = {
+  walk: { va: [-5, 22], codo: [25, 11, 0], abre: 3, cierra: [8, 4] },
+  jog: { va: [-11, 27], codo: [84, 6, 7], abre: 9, fuera: 2, cierra: [9, 5], palma: 28 },
+  run: { va: [-10, 41], codo: [85, 8, 9], abre: 10, fuera: 3, cierra: [9, 6], palma: 28 },
+};
+const andar = (k, o, br = {}) => { const c = parejo(CRUDAS[k], J0, o); return BRAZOS[k] ? bracea(c, { ...BRAZOS[k], ...br }) : c; };
+
 // el esqueleto de la multitud (el de fightanim.js y las capturas)
 const J0 = [[0, 0.95, 0], [0, 1.05, 0], [0, 1.27, 0], [0, 1.6, 0], [0, 1.47, -0.245], [0, 1.2, -0.25], [0, 1.47, 0.245], [0, 1.2, 0.25], [0, 0.93, -0.12], [0, 0.52, -0.12], [0, 0.1, -0.12], [0, 0.93, 0.12], [0, 0.52, 0.12], [0, 0.1, 0.12]];
 // (el tronco va algo adelante porque quien usa esta captura lo endereza por su cuenta)
@@ -100,10 +129,11 @@ const PASO = {
   walk: { vuelta: true, punta: 0.10, rodilla: 0.07, gira: 0.4, ancho: 0.085, abre: 0.7 }, jog: { vuelta: true, punta: 0.08, rodilla: 0.055, gira: 0.4, ancho: 0.10, abre: 0.6 },
   run: { vuelta: true, punta: 0.07, rodilla: 0.05, gira: 0.4, ancho: 0.09, abre: 0.6 }, jump: { punta: 0.12, rodilla: 0.08, gira: 0.4, ancho: 0.12, abre: 1 },
 };
-export const HERO_ANIMS = { ...CRUDAS, ...Object.fromEntries(Object.entries(PASO).map(([k, o]) => [k, parejo(CRUDAS[k], J0, o)])), idle: parar(CRUDAS.idle, J0, { ancho: 0.105, pies: [0.02, -0.02], punta: 0.12, estira: 0.9991, vaiven: 0.8, brazos: 0.25, torso: { [B.hips]: qaxis(Z, 0), [B.spine]: qaxis(Z, -0.12), [B.chest]: qaxis(Z, -0.09), [B.head]: qaxis(Z, 0) } }) };
+export const HERO_ANIMS = { ...CRUDAS, ...Object.fromEntries(Object.entries(PASO).map(([k, o]) => [k, andar(k, o)])), idle: parar(CRUDAS.idle, J0, { ancho: 0.105, pies: [0.02, -0.02], punta: 0.12, estira: 0.9991, vaiven: 0.8, brazos: 0.25, torso: { [B.hips]: qaxis(Z, 0), [B.spine]: qaxis(Z, -0.12), [B.chest]: qaxis(Z, -0.09), [B.head]: qaxis(Z, 0) } }) };
 // El protagonista. Las botas de su modelo ya vienen abiertas 13,5°: a lo que abre cada pie se le quita eso, para que se vean igual que las de los demás.
 // Parado, a su manera: piernas separadas, pecho arriba y hombros atrás. J: sus articulaciones
 const BOTA = 0.236;
-export const pasosHeroe = () => Object.fromEntries(Object.entries(PASO).map(([k, o]) => [k, parejo(CRUDAS[k], J0, { ...o, punta: o.punta - BOTA })]));
+const MIO = { walk: {}, jog: { abre: 6, cierra: [17, 5], palma: 22 }, run: { va: [-14, 42], abre: 7, cierra: [17, 6], palma: 22 } }; // (sus brazos ya vienen abiertos 10° en el modelo)
+export const pasosHeroe = () => Object.fromEntries(Object.entries(PASO).map(([k, o]) => [k, andar(k, { ...o, punta: o.punta - BOTA }, MIO[k])]));
 export const paradaHeroe = (J) => parar(CRUDAS.idle, J, { ancho: 0.215, pies: [0.03, -0.03], punta: 0.36 - BOTA, estira: 0.9985, vaiven: 0.6, brazos: 0.18, torso: TORSO });
 const TORSO = { [B.hips]: qaxis(Z, 0.02), [B.spine]: qaxis(Z, 0.02), [B.chest]: qaxis(Z, 0.02), [B.head]: qaxis(Z, 0.05), [B.armL]: qmul(qaxis(X, 0.05), qaxis(Z, -0.06)), [B.foreL]: qaxis(Z, 0.24), [B.armR]: qmul(qaxis(X, -0.05), qaxis(Z, -0.06)), [B.foreR]: qaxis(Z, 0.24) };

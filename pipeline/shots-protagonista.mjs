@@ -29,7 +29,7 @@ const abre = async (base) => {
 const fijo = (p) => p.evaluate(() => {
   const A = window.__gye.admin; cancelAnimationFrame(A.raf); // el visor queda quieto: los cuadros se dan a mano
   window.__gira = (k) => { for (let i = 0; i < k; i++) A.tick(1 / 30); };
-  window.__cam = (a, W, H, el = 0, pies = false) => { const r = A.renderer, c = A.camera, b = A.personBox, alto = b ? b.max.y : 2.7, k = alto / 2.65, R = 7.4 * k; if (r.domElement.width !== W || r.domElement.height !== H) { r.setPixelRatio(1); r.setSize(W, H, false); } c.clearViewOffset(); c.fov = 26; c.aspect = W / H; c.near = 0.1; c.far = 100; c.position.set(Math.cos(a) * R * Math.cos(el), 1.45 * k + R * Math.sin(el), Math.sin(a) * R * Math.cos(el)); c.lookAt(0, 1.32 * k * Math.cos(el), 0); if (pies) { c.fov = 9.5; c.position.y = 1.1 * k; c.lookAt(0, 0.42 * k, 0); } c.updateProjectionMatrix(); r.render(A.scene, c); return r.domElement; };
+  window.__cam = (a, W, H, el = 0, pies = false, manos = false) => { const r = A.renderer, c = A.camera, b = A.personBox, alto = b ? b.max.y : 2.7, k = alto / 2.65, R = 7.4 * k; if (r.domElement.width !== W || r.domElement.height !== H) { r.setPixelRatio(1); r.setSize(W, H, false); } c.clearViewOffset(); c.fov = 26; c.aspect = W / H; c.near = 0.1; c.far = 100; c.position.set(Math.cos(a) * R * Math.cos(el), 1.45 * k + R * Math.sin(el), Math.sin(a) * R * Math.cos(el)); c.lookAt(0, 1.32 * k * Math.cos(el), 0); if (pies) { c.fov = 9.5; c.position.y = 1.1 * k; c.lookAt(0, 0.42 * k, 0); } if (manos) { c.fov = 13; c.position.y = 1.75 * k; c.lookAt(0, 1.62 * k, 0); } c.updateProjectionMatrix(); r.render(A.scene, c); return r.domElement; };
 });
 
 if (que === 'parados') {
@@ -71,19 +71,19 @@ if (que === 'movs') {
   check('sin errores', !er.length, er.slice(0, 2).join(' | '));
 }
 if (que === 'corre') {
-  // en el visor del panel, con la cámara quieta: ocho momentos del paso, de frente, y los pies de cerca por delante y por detrás
+  // en el visor del panel, con la cámara quieta: ocho momentos del paso, de frente, de lado y por detrás, y de cerca las manos (de frente y de lado) y los pies (por delante y por detrás)
   for (const [lado, base] of [['antes', ANTES], ['despues', NUEVO]]) {
     const { p, er, ctx } = await abre(base); await fijo(p);
-    for (const [quien, id] of [['tuyo', 'hero'], ['hincha', 'p3d:hincha-barcelona']]) for (const andar of ['corre', 'camina']) {
+    for (const [quien, id] of [['tuyo', 'hero'], ['hincha', 'p3d:hincha-barcelona'], ['mujer', 'p3d:mujer-curvilinea']]) for (const andar of ['corre', 'camina']) {
       const r = await p.evaluate(async ([id, andar]) => {
         const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.view.walk = false; A.show(it); cancelAnimationFrame(A.raf);
         for (let k = 0; k < 120; k++) { window.__gira(1); if (it.hero ? k > 2 : A.p3d && A.p3d.gente.length) break; await new Promise((q) => setTimeout(q, 250)); }
         A.view.pose = andar === 'corre' ? 'corre' : null; A.view.walk = andar === 'camina'; window.__gira(75);
         let g = null; A.holder.traverse((o) => { if (o.userData && Number.isFinite(o.userData.phase) && !g) g = o; });
-        const w = 230, h = 300, n = 8, q = document.createElement('canvas'); q.width = w * n; q.height = h * 3; const x = q.getContext('2d'), T = andar === 'corre' ? 0.72 : 1.1;
+        const w = 230, h = 300, n = 8, q = document.createElement('canvas'); q.width = w * n; q.height = h * 7; const x = q.getContext('2d'), T = andar === 'corre' ? 0.72 : 1.1;
         for (let f = 0; f < n; f++) {
           if (g) for (let k = 0; k < 400; k++) { const a = g.userData.phase; A.tick(1 / 240); const b = g.userData.phase, t = f / n; if ((a <= b && a < t + 1e-6 && b >= t) || (a > b && f === 0)) break; } else for (let k = 0; k < 10; k++) A.tick(T / n / 10);
-          [[0.02, 0.02], [0.02, 0.02, true], [Math.PI, 0.02, true]].forEach(([a, e, z], j) => x.drawImage(window.__cam(a, w * 2, h * 2, e, z), f * w, j * h, w, h));
+          [[0.02, 0.02], [Math.PI / 2, 0.02], [Math.PI, 0.02], [0.02, 0, false, true], [Math.PI / 2, 0, false, true], [0.02, 0.02, true], [Math.PI, 0.02, true]].forEach(([a, e, z, m], j) => x.drawImage(window.__cam(a, w * 2, h * 2, e, z, m), f * w, j * h, w, h));
         }
         return { u: q.toDataURL('image/jpeg', 0.92), fase: !!g };
       }, [id, andar]).catch((e) => ({ err: String(e).slice(0, 300) }));
@@ -123,6 +123,13 @@ if (que === 'corre' || que === 'solo') {
         const v = await p.evaluate((corre) => { const P = window.__gye.player; for (let k = 0; k < 60; k++) P.update(1 / 60); return P.speed / window.__gye.gente.k; }, corre);
         check(`${lado}: ${andar} por la calle`, corre ? v > 5 : v > 0.7 && v < 5, `a ${v.toFixed(1)} m/s`);
         for (let k = 0; k < 3; k++) { await p.screenshot({ path: `${out}/${cual}-juego-${andar}-${lado}-${k}.png`, timeout: 90000 }).catch(() => {}); await p.waitForTimeout(150); }
+        // y corriendo por la calle, visto de frente, de lado y por detrás, en cuatro momentos del paso
+        const t = await p.evaluate(() => {
+          const P = window.__gye.player, u = P.mesh.userData, w = 420, h = 560, q = document.createElement('canvas'); q.width = w * 4; q.height = h * 3; const x = q.getContext('2d');
+          for (let f = 0; f < 4; f++) { for (let k = 0; k < 400; k++) { const a = u.phase; P.update(1 / 120); const b = u.phase, t = (f + 0.5) / 4; if (a <= b && a < t && b >= t) break; } [0.12, Math.PI / 2, Math.PI - 0.12].forEach((a, j) => x.drawImage(window.__foto(a, 5.2, 0.1, w, h, 0.92), f * w, j * h)); }
+          return { u: q.toDataURL('image/jpeg', 0.92) };
+        }).catch((e) => ({ err: String(e).slice(0, 300) }));
+        check(`${lado}: ${andar} en la calle, de los tres lados`, !t.err, t.err); guarda(`${cual}-calle-${andar}-${lado}`, t.u);
         await p.keyboard.up('KeyW'); await p.waitForTimeout(400);
       }
     } else {

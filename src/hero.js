@@ -359,7 +359,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // los abren algo más: parado y andando bajan junto al cuerpo, el brazo apenas y el antebrazo más (el codo queda
   // fuera de la chaqueta y la mano junto al jean); más parado, donde la captura los lleva más abiertos
   const ain = lw * (1 - (u.fist || 0)), rn = u.run * mv;
-  const aIn = (0.035 + 0.015 * (1 - mv)) * ain, fIn = (0.21 + 0.03 * (1 - mv) - 0.07 * rn) * ain; // corriendo bracea cruzado: menos
+  const aIn = (0.035 + 0.015 * (1 - mv)) * ain * (1 - rn), fIn = (0.21 + 0.03 * (1 - mv)) * ain * (1 - rn); // corriendo no: con el codo doblado eso torcía la mano (parado.js ya los pone en su sitio)
   rotModel(bn, B.armL, _ax, -aIn); rotModel(bn, B.armR, _ax, aIn);
   rotModel(bn, B.foreL, _ax, -fIn); rotModel(bn, B.foreR, _ax, fIn);
 
@@ -373,7 +373,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
   u.fist = (u.fist || 0) + ((fl && fl.c ? fl.fist ?? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
   // corriendo, las manos se cierran a medias (no van con los dedos abiertos)
-  const rc = 0.45 * u.run * mv * (1 - u.fist);
+  const rc = 0.65 * u.run * mv * (1 - u.fist);
   // dos articulaciones por dedo: nudillo y segunda falange (la malla ya trae los dedos algo doblados)
   const fa = 0.06 + FIST[0] * u.fist + rc, fb = 0.04 + FIST[1] * u.fist + 0.8 * rc, ta = 0.08 + FIST[2] * u.fist + 0.5 * rc;
   bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);

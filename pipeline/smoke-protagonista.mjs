@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { HERO_ANIMS as CRUDAS } from '../src/heroanim-data.js';
 import { HERO_ANIMS, pasosHeroe } from '../src/parado.js';
-import { qmul, qrot } from '../src/pisada.js';
+import { qmul, qrot, qconj } from '../src/pisada.js';
 import { makeHero, animateHero, heroFight, heroAction, SERIE } from '../src/hero.js';
 import { POSES, POSES_HEROE } from '../src/poses.js';
 import { nuevoRato, rato } from '../src/ratos.js';
@@ -19,6 +19,12 @@ const pie = (c, f, i) => {
   const W1 = qmul(g(0), g(m)), W2 = qmul(W1, g(m + 1)), F = qmul(W2, g(m + 2)), a = qrot(g(0), [0, J[1][1], s * J[1][2]]), b = qrot(W1, J[2]), d = qrot(W2, J[3]), z = qrot(F, [0, 0, 1]);
   return { x: a[0] + b[0] + d[0], y: a[1] + b[1] + d[1], punta: -s * Math.atan2(z[0], z[2]) * 57.3 };
 };
+// las manos, vistas desde el tronco: hacia dónde mira la palma (en reposo miran al cuerpo), cuánto se dobla el codo y cuánto va y viene el brazo
+const mano = (c, f, i) => {
+  const g = (j) => { const v = c.q.slice((f * 14 + j) * 4, (f * 14 + j) * 4 + 4), l = Math.hypot(...v); return Array.from(v, (x) => x / l); }, j = i ? 6 : 4, s = i ? 1 : -1;
+  const T = qmul(qmul(g(0), g(1)), g(2)), A = qmul(T, g(j)), F = qmul(A, g(j + 1)), a = qrot(A, [0, -1, 0]), b = qrot(F, [0, -1, 0]), p = qrot(F, [0, 0, -s]), h = qrot(g(j), [0, -0.28, 0]), m = qrot(qmul(g(j), g(j + 1)), [0, -0.3, 0]);
+  return { adentro: -s * p[2], abajo: -p[1], codo: Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 57.3, va: Math.atan2(a[0], -a[1]) * 57.3, lado: s * (h[2] + m[2]) + 0.17 };
+};
 const H = pasosHeroe();
 for (const [k, nom] of [['walk', 'caminar'], ['jog', 'trotar'], ['run', 'correr']]) {
   const n = CRUDAS[k].n, todo = (c) => [0, 1].map((i) => Array.from({ length: n }, (_, f) => pie(c, f, i)));
@@ -27,6 +33,12 @@ for (const [k, nom] of [['walk', 'caminar'], ['jog', 'trotar'], ['run', 'correr'
   check(`${nom}: los dos pies apuntan igual`, di(todos) < 1 && di(el) < 1, `la diferencia más grande era ${di(antes).toFixed(0)}°, ahora ${di(el).toFixed(1)}°`);
   const abre = (T) => Math.max(...T.flat().map((p) => Math.abs(p.punta))); check(`${nom}: las puntas van hacia adelante`, abre(todos) < 14, `hasta ${abre(todos).toFixed(0)}°`);
   let mueve = 0; for (const i of [0, 1]) for (let f = 0; f < n; f++) mueve = Math.max(mueve, Math.hypot(el[i][f].x - de[i][f].x, el[i][f].y - de[i][f].y)); check(`${nom}: cada pie pisa donde pisaba`, mueve < 0.004, `${(mueve * 100).toFixed(2)} cm`);
+  for (const [quien, c] of [['todos', HERO_ANIMS[k]], ['el protagonista', H[k]]]) {
+    const M = [0, 1].flatMap((i) => Array.from({ length: n }, (_, f) => mano(c, f, i))), D = [0, 1].flatMap((i) => Array.from({ length: n }, (_, f) => mano(CRUDAS[k], f, i))), mx = (T, q) => Math.max(...T.map((m) => m[q])), mn = (T, q) => Math.min(...T.map((m) => m[q]));
+    check(`${nom}, ${quien}: las palmas miran al cuerpo y no al piso`, mn(M, 'adentro') > 0.6 && mx(M, 'abajo') < 0.3, `adentro desde ${mn(M, 'adentro').toFixed(2)} (antes ${mn(D, 'adentro').toFixed(2)}), al piso hasta ${mx(M, 'abajo').toFixed(2)} (antes ${mx(D, 'abajo').toFixed(2)})`);
+    check(`${nom}, ${quien}: los brazos van y vienen`, mx(M, 'va') > (k === 'walk' ? 12 : 10) && mn(M, 'va') < -15, `de ${mn(M, 'va').toFixed(0)}° a ${mx(M, 'va').toFixed(0)}° (antes de ${mn(D, 'va').toFixed(0)}° a ${mx(D, 'va').toFixed(0)}°)`);
+    check(`${nom}, ${quien}: codos y manos en su sitio`, mx(M, 'codo') < 112 && mn(M, 'lado') > 0.02, `codo de ${mn(M, 'codo').toFixed(0)}° a ${mx(M, 'codo').toFixed(0)}°, la mano a ${(mn(M, 'lado') * 100).toFixed(0)} cm o más del centro`);
+  }
 }
 
 // ---------- parado y sus movimientos ----------
