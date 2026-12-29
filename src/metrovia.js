@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
-import { DECK_H, CURB_H, RAMPA, ESCALERA, RAMPA_W, PASOS, ESC_W, ESC_PASOS, deckH, altoRampa, altoEscalera, desnivel, caseta, torniquetes, bancas, muros, enMapa, initAnden, agregaAnden } from './anden.js';
+import { DECK_H, CURB_H, RAMPA, RAMPA_W, ESC_W, pasosRampa, escaleraDe, deckH, altoRampa, altoEscalera, desnivel, caseta, torniquetes, bancas, muros, enMapa, initAnden, agregaAnden } from './anden.js';
 import { adminPrefs } from './adminprefs.js';
 export { DECK_H, CURB_H, deckH }; // las medidas del andén, que también usan los pies de la gente (anden.js)
 
@@ -43,7 +43,7 @@ export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8
 export const lineName = (ref) => (ref === 'EX' ? 'Troncal 2 Expreso Playita' : 'Troncal ' + String(ref).slice(1));
 
 // Lo que ocupa una estación en el suelo, a lo largo de su eje: el andén y, si es elevada, la rampa (7 m) y la escalera.
-const punta = (s) => (s.k === 'p' || s.k === 't' ? [0, 0] : [RAMPA, ESCALERA]);
+const punta = (s) => (s.k === 'p' || s.k === 't' ? [0, 0] : [RAMPA, escaleraDe(s).l]);
 // ¿el punto cae sobre alguna estación (con m metros de holgura)? Lo usa world.js para no sembrar palmeras, postes ni
 // árboles del parterre encima de los andenes.
 export function enEstacion(list, x, z, m = 0) {
@@ -333,8 +333,8 @@ export class Metrovia {
     bx(b, 0, 0, top, L - 0.2, 0.04, W - 0.2, COL.floor);
     for (const sd of doorSides) bx(b, 0, sd * (W / 2 - 0.35), top + 0.04, L - 0.4, 0.02, 0.4, COL.edge);
     // (en una cuesta, los escalones van de la calle, que ahí está más abajo o más arriba, hasta el andén)
-    const RL = RAMPA, RW = RAMPA_W, y0 = y + Math.min(0, pie), y1 = y + Math.min(0, atras);
-    for (let k = 0; k < PASOS; k++) bx(b, -L / 2 - RL + (RL / PASOS) * (k + 0.5), 0, y0, RL / PASOS + 0.02, y + altoRampa(k, pie) - y0, RW, COL.ramp);
+    const RL = RAMPA, RW = RAMPA_W, y0 = y + Math.min(0, pie), y1 = y + Math.min(0, atras), N = pasosRampa(pie), E = escaleraDe(s), p = E.l / E.n;
+    for (let k = 0; k < N; k++) bx(b, -L / 2 - RL + (RL / N) * (k + 0.5), 0, y0, RL / N + 0.02, y + altoRampa(k, pie) - y0, RW, COL.ramp);
     for (const v of [-RW / 2, RW / 2]) {
       const sube = D - pie;
       for (let k = 0; k <= 4; k++) bx(b, -L / 2 - RL + (RL / 4) * k, v, y0, 0.07, y + pie - y0 + 1 + (sube * k) / 4, 0.07, RAIL);
@@ -342,10 +342,9 @@ export class Metrovia {
       const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
       for (const hh of [1, 0.5]) b.addGeometry(PRIM.box, M(mx, y + pie + hh + sube / 2, mz, Math.hypot(RL, sube), 0.06, 0.06, -s.a, 0, Math.atan2(sube, RL)), RAIL);
     }
-    const p = ESCALERA / ESC_PASOS;
-    for (let k = 0; k < ESC_PASOS; k++) bx(b, L / 2 + p * (k + 0.5), 0, y1, p + 0.01, y + altoEscalera(k, atras) - y1, ESC_W, COL.ramp);
+    for (let k = 0; k < E.n; k++) bx(b, L / 2 + p * (k + 0.5), 0, y1, p + 0.01, y + altoEscalera(s, k, atras) - y1, ESC_W, COL.ramp);
     for (const v of [-0.95, 0.95]) {
-      bx(b, L / 2 + ESCALERA, v, y1, 0.07, y + atras - y1 + 1, 0.07, RAIL);
+      bx(b, L / 2 + E.l, v, y1, 0.07, y + atras - y1 + 1, 0.07, RAIL);
       bx(b, L / 2 + 0.05, v, top, 0.07, 1, 0.07, RAIL);
     }
   }

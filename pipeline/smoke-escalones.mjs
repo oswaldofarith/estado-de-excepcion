@@ -5,7 +5,15 @@
 // 3) a los carros los paran las mismas paredes de siempre, y una estación apagada en el panel no deja un piso invisible.
 // node pipeline/smoke-escalones.mjs
 import fs from 'node:fs';
-import * as THREE from 'three';
+
+// lo que otros módulos dibujan en un canvas al cargarse, sin navegador
+const img = (w = 256, h = 256) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+const ctx = new Proxy({ createImageData: img, getImageData: (x, y, w, h) => img(w, h), measureText: () => ({ width: 10 }) },
+  { get: (t, k) => (k in t ? t[k] : () => ({ addColorStop() {} })), set: (t, k, v) => ((t[k] = v), true) });
+globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, style: {} }), body: { classList: { contains: () => false } }, getElementById: () => null };
+globalThis.addEventListener ||= () => {};
+
+const THREE = await import('three');
 
 const D = new URL('../public/data/', import.meta.url);
 globalThis.fetch = async (u) => { const p = new URL(String(u).split('/').pop(), D); const b = fs.readFileSync(p); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
@@ -69,8 +77,9 @@ for (const [i, s] of S.entries()) {
   const L = s.l / 2, W = s.w / 2, pts = [];
   const lista = baja ? [-L + 0.3, -3.1, 0.2, L - 0.3].map((u) => [u, 0]) : [];
   if (!baja) {
-    for (let k = 0; k < A.PASOS; k++) for (const v of [-0.8, 0, 0.7]) for (const t of [0.12, 0.5, 0.88]) lista.push([-L - A.RAMPA + k + t, v]);
-    for (let k = 0; k < A.ESC_PASOS; k++) for (const v of [-0.6, 0.5]) lista.push([L + 0.35 * k + 0.17, v]);
+    const N = A.pasosRampa(A.desnivel(s, heightAt).pie), E = A.escaleraDe(s);
+    for (let k = 0; k < N; k++) for (const v of [-0.8, 0, 0.7]) for (const t of [0.12, 0.5, 0.88]) lista.push([-L - A.RAMPA + ((k + t) * A.RAMPA) / N, v]);
+    for (let k = 0; k < E.n; k++) for (const v of [-0.6, 0.5]) lista.push([L + (E.l / E.n) * (k + 0.5), v]);
     for (const u of [-L + 0.4, -L + 3, 1, L - 0.5]) for (const v of [-W + 0.35, 0, W - 0.35]) lista.push([u, v]);
   }
   for (const [u, v] of lista) {
@@ -116,7 +125,7 @@ function camina(s, ruta, v, dt, W = w) {
     // la boca, entre los torniquetes, por un costado de las bancas hasta el fondo y de regreso; en el Aeropuerto, sale por la escalera
     const va = [[-L - 8.6, 0], [-L - 0.6, 0], [-L + 0.6, vt], [-L + 4.4, vt], [-L + 6, lado], [L - 1, lado]];
     const rutas = [[...va, ...va.slice(0, -1).reverse()]];
-    if (A.esAeropuerto(s)) rutas.push([...va, [L - 0.7, 0], [L + 2.6, 0]], [[L + 2.6, 0], [L - 0.7, 0], [L - 1, lado]]);
+    if (A.esAeropuerto(s)) rutas.push([...va, [L - 0.7, 0], [L + 4, 0]], [[L + 4, 0], [L - 0.7, 0], [L - 1, lado]]);
     for (const ruta of rutas) for (const [como, v] of [['caminando', 3.2], ['corriendo', 8.5], ['corriendo en la vista baja', 5.4]]) for (const dt of [1 / 60, 1 / 25]) {
       const r = camina(s, ruta, v, dt); n++;
       salto = Math.max(salto, r.salto); if (dt < 0.02) cuadro = Math.max(cuadro, r.bajo);
@@ -124,7 +133,20 @@ function camina(s, ruta, v, dt, W = w) {
     }
   }
   check('sube, recorre el andén y baja sin trabarse', n > 500 && !mal.length, `${n} recorridos, ${mal.length} con problemas ${mal.slice(0, 8).join(' | ')}`);
-  check('cada escalón es de los que se suben de un paso', salto < 0.42, `el más alto ${cm(salto)}`);
+  // y sin apuntar bien: quien camina derecho hacia la salida, pegado a cualquiera de los lados, la encuentra
+  let sale = 0, m = 0; const pega = [];
+  for (const s of S) {
+    if (s.nm || A.esBaja(s) || !s.s) continue;
+    const L = s.l / 2, W = s.w / 2;
+    for (const lado of A.esAeropuerto(s) ? [-1, 1] : [-1]) for (let v0 = -W + 0.5; v0 <= W - 0.5; v0 += 0.23) for (const g of [-0.12, 0, 0.12]) {
+      const p = {}; [p.x, p.z] = en(s, lado * (L - 5), v0); const a = s.a + (lado < 0 ? Math.PI : 0) + g; m++;
+      let u = 0;
+      for (let k = 0; k < 60 * 9 && Math.abs(u) < L + 0.6; k++) { p.x += Math.cos(a) * 3.2 / 60; p.z += Math.sin(a) * 3.2 / 60; w.collide(p, 0.45, undefined, true); u = (p.x - s.x) * Math.cos(s.a) + (p.z - s.z) * Math.sin(s.a); }
+      if (Math.abs(u) >= L + 0.6) sale++; else pega.push(`${s.n} v ${v0.toFixed(2)} giro ${g}`);
+    }
+  }
+  check('saliendo derecho, pegado a un lado, no se queda trabado en la esquina', sale > m * 0.98, `${sale} de ${m} ${pega.slice(0, 6).join(' | ')}`);
+  check('cada escalón es de los que se suben de un paso', salto < 0.26, `el más alto ${cm(salto)}`);
   check('el cuerpo (y la cámara, que va con él) sube parejo', cuadro < 0.09, `lo más que cambia en un cuadro: ${cm(cuadro)}`);
 }
 // las barandas y las paredes: en el andén no se cae ni se sale por el costado, y del lado de la calle no se trepa

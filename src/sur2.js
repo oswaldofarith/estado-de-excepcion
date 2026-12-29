@@ -8,7 +8,7 @@ import { Builder, PRIM, M, addPrism } from './geom.js';
 import { glowMat } from './fx.js';
 import { parkSlot } from './parked.js';
 import { edgesNear, distToEdge } from './graph.js';
-import { ESCALERA, ESC_W, ESC_PASOS, altoEscalera, muros, enMapa, agregaAnden } from './anden.js';
+import { ESC_W, escaleraDe, altoEscalera, muros, enMapa, agregaAnden } from './anden.js';
 import { rng, obx, frame, line, tree, palm, bench, lamp, parkedCar, truck, figure, flag, GABLE, VAULT } from './sur.js';
 
 const TAU = Math.PI * 2;
@@ -271,8 +271,8 @@ export class Sur2 {
       // paneles de vidrio con puertas cada 12 m
       for (let u = pu0 + 3; u < pu1 - 3; u += 12) for (const s of [-1, 1]) { const [x, z] = f.F(u + 3, v + s * (PW / 2 - 0.1)); obx(glass, x, PH, z, 5.6, 2.3, 0.06, f.a, '#9cc6dc'); }
       // la escalera de cada punta
-      const p = ESCALERA / ESC_PASOS;
-      for (const e of [-1, 1]) for (let k = 0; k < ESC_PASOS; k++) f.box(b, pm + e * (pl / 2 + p * (k + 0.5)), v, 0, p + 0.01, altoEscalera(k), ESC_W, '#b4b9bb');
+      const liso = { liso: true }, E = escaleraDe(liso), p = E.l / E.n;
+      for (const e of [-1, 1]) for (let k = 0; k < E.n; k++) f.box(b, pm + e * (pl / 2 + p * (k + 0.5)), v, 0, p + 0.01, altoEscalera(liso, k), ESC_W, '#b4b9bb');
       // columnas y bóveda de lámina con lucernario
       for (let u = pu0 + 2; u <= pu1 - 2; u += 12) for (const s of [-1, 1]) f.box(b, u, v + s * (PW / 2 - 0.6), PH, 0.35, 5.6, 0.35, '#5e6a72');
       const [x, z] = f.F(pm, v);

@@ -30,8 +30,8 @@ const enPagina = () => {
   };
   const en = (u, v) => { const s = E.s, c = Math.cos(s.a), n = Math.sin(s.a); return [s.x + u * c - v * n, s.z + u * n + v * c]; };
   window.__armada = () => { const o = north.sites.find((q) => q.key === E.key); return !!(o && o.obj); };
-  window.__dibujo = () => { // sus triángulos que miran hacia arriba, hasta el andén
-    const o = north.sites.find((q) => q.key === E.key).obj, tope = S.heightAt(E.s.x, E.s.z) + 1.07, T = [], a = V.clone(), b = V.clone(), c = V.clone();
+  window.__dibujo = () => { // sus triángulos que miran hacia arriba, hasta el andén (sin bancas ni torniquetes)
+    const o = north.sites.find((q) => q.key === E.key).obj, tope = S.heightAt(E.s.x, E.s.z) + (E.s.k === 'p' || E.s.k === 't' ? 0.3 : 1.07), T = [], a = V.clone(), b = V.clone(), c = V.clone();
     o.updateMatrixWorld(true);
     o.traverse((m) => {
       if (!m.isMesh || (m.material && m.material.transparent)) return;
@@ -56,9 +56,9 @@ const enPagina = () => {
   // el protagonista contra lo dibujado: cuánto se mete lo más bajo de su cuerpo y cuánto le falta para tocar. Un zapato que se
   // arrima a la cara de un escalón no cuenta: vale lo más bajo que haya a 12 cm
   window.__pies = () => {
-    let hunde = 0, flota = 9; P.mesh.updateMatrixWorld(true);
-    P.mesh.traverse((m) => {
-      if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return;
+    let hunde = 0, flota = 9, quien = ''; P.mesh.updateMatrixWorld(true);
+    P.mesh.traverseVisible((m) => {
+      if (!m.isMesh || !m.geometry.attributes.position) return;
       if (m.skeleton) m.skeleton.update();
       const n = m.geometry.attributes.position.count;
       for (let i = 0; i < n; i += n > 4000 ? 3 : 1) {
@@ -66,12 +66,13 @@ const enPagina = () => {
         if (V.y > P.mesh.position.y + 0.35) continue;
         let d = V.y - alto(V.x, V.z);
         if (d < -0.04) for (const [a, b] of [[-0.12, 0], [0.12, 0], [0, -0.12], [0, 0.12]]) d = Math.max(d, Math.min(-0.04, V.y - alto(V.x + a, V.z + b)));
-        hunde = Math.max(hunde, -d); flota = Math.min(flota, d);
+        if (-d > hunde) { hunde = -d; quien = `${m.name || m.parent.name || m.type} de ${n} vértices, ${(P.mesh.position.y - V.y).toFixed(2)} bajo su origen, a ${Math.hypot(V.x - P.pos.x, V.z - P.pos.z).toFixed(2)} m`; } flota = Math.min(flota, d);
       }
     });
-    return [hunde, Math.max(0, flota)].map((v) => +(v * 100).toFixed(1));
+    return [...[hunde, Math.max(0, flota)].map((v) => +(v * 100).toFixed(1)), hunde > 0.05 ? quien : ''];
   };
   window.__pon = (u, v = 0, gira = 0) => { const [x, z] = en(u, v); P.pos.x = x; P.pos.z = z; P.heading = E.s.a + gira; P.speed = 0; P.gy = null; P.sync(); return [x, z, E.s.a]; };
+  window.__gira = () => { P.heading = E.s.a + Math.PI; P.speed = 0; }; // de cara a la salida
   window.__uv = () => { const s = E.s, dx = P.pos.x - s.x, dz = P.pos.z - s.z, c = Math.cos(s.a), n = Math.sin(s.a); return [dx * c + dz * n, -dx * n + dz * c]; };
   // cada cuadro de una caminata
   let rec = null;
@@ -123,24 +124,24 @@ for (const size of ['pc', 'tel']) {
       const p = await page.evaluate(([u, v]) => window.__pon(u, v), [medio, baja ? 0.2 : 0]);
       await vista(true); await page.waitForTimeout(1500);
       const q = await page.evaluate(() => window.__pies());
-      ver(`${s.n}: parado en el escalón`, q[0] < 5 && q[1] < 5, `se hunde ${q[0]} cm, flota ${q[1]} cm`);
+      ver(`${s.n}: parado en el escalón`, q[0] < 5 && q[1] < 5, `se hunde ${q[0]} cm, flota ${q[1]} cm ${nuevo ? q[2] : ''}`);
       await juego(id);
       try { guarda(`${size}-${id}-cerca-${cual}`, await page.evaluate(([x, z, a]) => window.__foto(x, z, a + 2.2, 4.4, 2.1, 0.75, 44, 1200, 800), p)); } catch (e) { check(T, 'foto de cerca', false, String(e).split('\n')[0]); }
       // ---------- sube y baja, caminando y corriendo
-      if (nuevo || id === 'la-playita') for (const como of ['caminando', 'corriendo']) {
+      if (nuevo || baja || id === 'la-playita') for (const como of ['caminando', 'corriendo']) {
         await vista(false); await page.evaluate(([u]) => window.__pon(u, -0.03), [pie]); await vista(true); await page.waitForTimeout(600);
         const meta = baja ? L - 1 : s.k === 'j' ? -L + 6 : -L + 5;
         if (como === 'corriendo') await page.keyboard.press('ShiftLeft');
         await page.evaluate(() => window.__graba());
         await page.keyboard.down('KeyW');
-        const llega = await waitFor(page, (m) => window.__uv()[0] > m, 30000, meta);
+        const llega = await waitFor(page, (m) => window.__uv()[0] > m, nuevo ? 80000 : 25000, meta);
         await page.keyboard.up('KeyW');
         const r = await page.evaluate(() => window.__para());
-        await page.waitForTimeout(500);
+        await vista(false); await page.evaluate(() => window.__gira()); await vista(true); await page.waitForTimeout(800); // media vuelta, y sale caminando de frente
         await page.evaluate(() => window.__graba());
-        await page.keyboard.down('KeyS');
-        const vuelve = await waitFor(page, (m) => window.__uv()[0] < m, 30000, pie + 0.4);
-        await page.keyboard.up('KeyS');
+        await page.keyboard.down('KeyW');
+        const vuelve = await waitFor(page, (m) => window.__uv()[0] < m, nuevo ? 80000 : 25000, pie + 0.4);
+        await page.keyboard.up('KeyW');
         const b = await page.evaluate(() => window.__para());
         if (como === 'corriendo') await page.keyboard.press('ShiftLeft');
         const t = (r) => `cuerpo ${(r.hondo * 100).toFixed(1)} cm metido, ${(r.vuela * 100).toFixed(1)} en el aire, pies ${r.pies} cm, cámara ${(r.dcam * 100).toFixed(1)} cm en un cuadro (${r.vcam.toFixed(1)} m/s), ${r.n} cuadros`;
