@@ -1,0 +1,17 @@
+{"id":"espol-entrada","ok":1}
+{"id":"staana-llona","ok":1}
+{"id":"costa4","ok":1}
+{"id":"mapa3","ok":1}
+{"id":"mirador3","ok":1}
+{"id":"virgen3","ok":1}
+{"id":"col-machala","ok":1}
+{"id":"col-marengo","ok":1}
+{"id":"agua-guabo","ok":1}
+{"id":"bar-perim","ok":1}
+{"id":"bajo50","ok":1}
+{"id":"prosperina2","ok":1}
+{"id":"rampa-128-fin","ok":1}
+{"id":"rampa-114-ini","ok":1}
+{"id":"cruce-54-53","ok":1}
+{"id":"col-19-20","ok":1}
+{"errores":0,"ej":[]}
