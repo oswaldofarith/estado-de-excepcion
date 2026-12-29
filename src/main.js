@@ -1082,8 +1082,8 @@ const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; wh
 let lowVeh = null, camGira = null;
 // la cámara detrás del vehículo, y el paso de una pose a otra al subirse o bajarse
 const vistaCarro = new VistaCarro(world, () => traffic);
-const mixP = new THREE.Vector3(), mixQ = new THREE.Quaternion(), ultP = new THREE.Vector3(), ultQ = new THREE.Quaternion(), ultL = new THREE.Vector3(1, 0, 0);
-let techoTunel = null, mixT = 1, mixV;
+const mixP = new THREE.Vector3(), mixL = new THREE.Vector3(), ultP = new THREE.Vector3(), ultL = new THREE.Vector3(1, 0, 0);
+let techoTunel = null, mixT = 1, mixV, mixG = null;
 // ¿hay un vehículo alto (bus, camión) en ese punto y a esa altura?
 function altoEn(x, y, z) {
   for (const o of traffic.vehicles) {
@@ -1147,15 +1147,22 @@ function updateLowView(dt, v, gy) {
   poseCam.lookAt(lowLook);
   if (v && Math.abs(camRoll) > 0.0005) poseCam.rotateZ(camRoll);
   // al subirse o bajarse, la cámara pasa de un sitio al otro sin cortes (y acompaña al vehículo si ya va andando)
-  if (v !== mixV) { mixV = v; mixT = 0; mixP.copy(ultP); mixQ.copy(ultQ); }
+  if (v !== mixV) { mixV = v; mixT = 0; mixP.copy(ultP); mixG = null; }
   if (mixT < 1) {
     mixT = Math.min(1, mixT + dt / 0.85);
     const e = mixT * mixT * (3 - 2 * mixT);
     if (v) { mixP.x += v.vel.x * dt; mixP.z += v.vel.z * dt; }
     if (mixP.distanceToSquared(poseCam.position) > 1600) mixT = 1; // apareció en otra parte (viaje, arresto)
-    else { poseCam.position.lerpVectors(mixP, poseCam.position, e); poseCam.quaternion.slerpQuaternions(mixQ, poseCam.quaternion, e); }
+    else { // la mirada pasa por rumbo e inclinación, que mezclando giros enteros la cámara daría la vuelta por arriba
+      const q = poseCam.getWorldDirection(mixL), ru = Math.atan2(q.z, q.x), al = Math.asin(q.y);
+      if (!mixG) mixG = [angD(ru, Math.atan2(ultL.z, ultL.x)), Math.asin(ultL.y) - al];
+      const a = ru + mixG[0] * (1 - e), b = al + mixG[1] * (1 - e);
+      poseCam.position.lerpVectors(mixP, poseCam.position, e);
+      poseCam.lookAt(mixL.set(poseCam.position.x + Math.cos(a) * Math.cos(b), poseCam.position.y + Math.sin(b), poseCam.position.z + Math.sin(a) * Math.cos(b)));
+      if (v && Math.abs(camRoll) > 0.0005) poseCam.rotateZ(camRoll);
+    }
   }
-  ultP.copy(poseCam.position); ultQ.copy(poseCam.quaternion); ultL.set(0, 0, -1).applyQuaternion(ultQ);
+  ultP.copy(poseCam.position); poseCam.getWorldDirection(ultL);
   // mezcla con la vista de arriba
   topPos.copy(camera.position); topQ.copy(camera.quaternion);
   camera.position.lerpVectors(topPos, poseCam.position, s);
