@@ -90,6 +90,7 @@ Lo que hay:
 | Freno de mano | Espacio | Botón «Freno» (dentro del carro, mientras lo aprietas) |
 | Subir o bajar del carro (acción) | E, F o Enter; Espacio a pie o con el carro ya detenido | Botón «Subir» / «Bajar» |
 | Acercar o alejar la cámara | C | Botón «Zoom» |
+| Cámara desde arriba, o baja y por detrás (del personaje o del vehículo) | V | Botón «Vista» |
 | Pito | H | Botón «Pito» (dentro del carro) |
 | Radio: emisora siguiente / anterior | R / Q | Botón 📻 o tocar el nombre de la emisora (dentro del carro) |
 | Adelantar una hora | T | Tocar el reloj |
