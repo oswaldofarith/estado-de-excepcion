@@ -1,0 +1,9 @@
+ok   tel: aparece con su modelo y sus militares {"sale":true,"det":true,"micas":true,"squad":5,"militares":true,"tris":26186,"wheels":4,"doors":["1","-1"],"tex":1024,"L":5.35,"W":1.89,"H":1.98,"t":[5.35,1.89,1.79],"tag":{"name":"Chevrolet LUV D-Max · Segura EP","kind":"Diésel"},"hunde":{"nivel":0,"esquinas":[-0.001,0,-0.001,0],"peor":0.001,"antes":0.101,"sombra":0.03}}
+ok   tel: se sube por la puerta del conductor {"r":"ok","mio":true} puerta 1.00
+ok   tel: los militares se bajan, la barra se apaga y sube la alerta {"squad":false,"luces":false,"alerta":2}
+ok   tel: manejándolo, las llantas pisan la calle {"nivel":0,"esquinas":[0.001,0.001,0.003,0.002],"peor":0.003,"antes":-0.003,"sombra":0.033}
+ok   tel: anda, dobla y le giran las ruedas {"d":8.5,"dh":0.11,"vel":12.4,"giro":[0.843,0.843,0.841,0.841],"pos":[[1.69,0.33,0.79],[1.69,0.4,-0.79],[-1.43,0.39,0.79],[-1.43,0.46,-0.79]]}
+ok   tel: manejando {"fps":1.8,"triangles":585004,"calls":136}
+ok   tel: al chocar contra otro carro se abolla {"dent":true,"d0":0,"d1":0.00516468202268902,"dentro":true,"lv":0}
+ok   tel: se baja ok, puerta 0.55
+ok   tel: sin errores en la consola 
