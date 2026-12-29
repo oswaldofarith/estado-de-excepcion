@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Prueba de la radio en Node
-        run: node pipeline/smoke-radio.mjs
+        run: node pipeline/smoke-radio.mjs && node pipeline/smoke-radio-admin.mjs
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
