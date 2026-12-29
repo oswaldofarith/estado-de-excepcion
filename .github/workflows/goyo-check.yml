@@ -32,7 +32,7 @@ jobs:
       - run: npm ci
       - run: node pipeline/smoke-goyo.mjs
       - run: |
-          ls pipeline/smoke*.mjs | awk 'NR % 3 == ${{ matrix.tercio }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -45 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          ls pipeline/smoke*.mjs | grep -v smoke-atraque | awk 'NR % 3 == ${{ matrix.tercio }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -45 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           # las que miden milisegundos o sortean carros pueden fallar por el apuro: se repiten solas antes de contarlas
           [ -e /tmp/mal ] && while read f; do timeout 300 node pipeline/$f > /tmp/$f.txt 2>&1 && echo "ok al repetirla sola $f" || echo $f >> /tmp/mal2; done < /tmp/mal
           rm -f /tmp/mal; [ -e /tmp/mal2 ] && mv /tmp/mal2 /tmp/mal
@@ -44,6 +44,20 @@ jobs:
             timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
+  # los buses en las 115 estaciones: no cabe en 300 s, va en cuatro tandas a la vez
+  atraque:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          seq 0 3 | xargs -P4 -I{} sh -c 'timeout 1200 node pipeline/smoke-atraque.mjs {} 4 > /tmp/a{}.txt 2>&1 || { echo {} >> /tmp/mal; cat /tmp/a{}.txt; }'
+          tail -qn 1 /tmp/a?.txt
+          [ ! -e /tmp/mal ]
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 50
