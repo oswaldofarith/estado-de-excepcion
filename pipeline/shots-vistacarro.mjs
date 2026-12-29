@@ -109,7 +109,9 @@ await E((antes) => {
   };
   let todas = null; // columnas de los pasos elevados, como en elevated.js
   const cols = (x, z) => {
-    if (!todas) { todas = []; const el = g.elevated; for (const p of el.paths) { if (p.kind !== 'o') continue; let last = -99; for (const q of el.samples(p, p.sA, p.sB, 3)) { const h = el.yAt(p, q.s, q.x, q.z); if (h - g.suelo.heightAt(q.x, q.z) > 3 && q.s - last > 16) { last = q.s; todas.push({ x: q.x, z: q.z, y: h - 1, h: Math.atan2(q.tz, q.tx), hw: p.w * 0.275 }); } } } }
+    if (!todas) { todas = []; const el = g.elevated; for (const p of el.paths) { if (p.kind !== 'o') continue;
+      if (p.col) { for (const [sc, k, a, b] of p.col) { const q = el.punto(p, sc), y = el.yAt(p, sc, q.x, q.z) - 1; for (const [o, w] of k === 1 ? [[a, 1.3], [b, 1.3]] : [[a, b]]) todas.push({ x: q.x - q.tz * o, z: q.z + q.tx * o, y, h: Math.atan2(q.tz, q.tx), hw: w / 2 }); } continue; }
+      let last = -99; for (const q of el.samples(p, p.sA, p.sB, 3)) { const h = el.yAt(p, q.s, q.x, q.z); if (h - g.suelo.heightAt(q.x, q.z) > 3 && q.s - last > 16) { last = q.s; todas.push({ x: q.x, z: q.z, y: h - 1, h: Math.atan2(q.tz, q.tx), hw: p.w * 0.275 }); } } } }
     return todas.filter((q) => Math.abs(q.x - x) < 8 && Math.abs(q.z - z) < 8);
   };
   H.vigila = () => {
