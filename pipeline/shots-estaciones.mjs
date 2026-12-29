@@ -51,7 +51,7 @@ for (const size of sizes) {
   await waitFor(page, () => document.getElementById('start').classList.contains('hidden'), null, 8000);
   await settle(page, 4000);
 
-  for (const i of tel ? POCAS : LISTA) {
+  for (const i of process.env.SOLO_BUS ? [] : tel ? POCAS : LISTA) {
     const s = S[i], k = `${String(i).padStart(3, '0')}-${slug(s.n)}`;
     // el jugador, al pie de la rampa
     await page.evaluate(([x, z]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; }, [s.x - Math.cos(s.a) * (s.l / 2 + 9.5), s.z - Math.sin(s.a) * (s.l / 2 + 9.5)]);
@@ -89,6 +89,11 @@ for (const size of sizes) {
         for (let j = 0; j < 180; j++) { T.update(1 / 30, g.player); const b = T.life.buses.find((v) => v.dock.st === 'dwell' && v.dock.s.i === 57 && !v.__visto); if (b) { for (let q = 0; q < 45; q++) T.update(1 / 30, g.player); b.__visto = 1; const s = b.dock.s; return { sd: b.dock.sd, type: b.type, suben: s.waiting.filter((p) => p.board).length, van: T.life.walkers.length }; } }
         return null;
       });
+      // el rastro de los buses que se acercan, cada 30 s: qué frena al que no llega
+      if (k % 5 === 4) console.log(`rastro [${size}] ${6 * (k + 1)} s: ` + await page.evaluate(([x, z, a]) => window.__gye.traffic.life.buses.map((b) => {
+        const ox = b.pos.x - x, oz = b.pos.z - z, c = Math.cos(a), n = Math.sin(a), q = b.ai.blk;
+        return `#${b.id} ${b.type} ${b.route ? b.route.r.name : ''} u ${(ox * c + oz * n).toFixed(0)} v ${(-ox * n + oz * c).toFixed(1)} ${b.dock.st} ${b.ai.speed.toFixed(1)} m/s${b.ai.stuck > 1 ? ` trabado ${b.ai.stuck.toFixed(0)} s por ${typeof q === 'string' ? q : q ? `${q.type || (q.fi !== undefined || q.speed ? 'peatón' : 'jugador')} en u ${((q.pos.x - x) * c + (q.pos.z - z) * n).toFixed(0)} v ${(-(q.pos.x - x) * n + (q.pos.z - z) * c).toFixed(1)}` : '?'}` : ''}`;
+      }).join(' | '), [c57.x, c57.z, c57.a]));
       if (!r || lados.has(r.sd)) continue;
       lados.add(r.sd); suben += r.suben + r.van;
       fs.writeFileSync(`${out}/${size}-057-bus-${lados.size}.jpg`, await vista(page, c57, [-34, r.sd * 4.5, 8 * (tel ? 1.4 : 1)], [6, r.sd * 2, 1]));
