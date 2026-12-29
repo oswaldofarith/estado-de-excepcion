@@ -42,7 +42,8 @@ const en = (s, u, v) => { const c = Math.cos(s.a), n = Math.sin(s.a); return [s.
 
 // ------------------------------------------------------------------ 1) los pies contra lo dibujado
 // lo dibujado de una estación: sus triángulos que miran hacia arriba y se pisan (nada de techos, bancas ni pasamanos)
-function dibujo(g, alto) {
+// (alto: hasta qué altura se mira en cada tramo; en una cuesta, la rampa o la escalera de atrás pasan del andén)
+function dibujo(g) {
   const T = [];
   g.updateMatrixWorld(true);
   g.traverse((o) => {
@@ -51,13 +52,14 @@ function dibujo(g, alto) {
     for (let i = 0; i < n; i += 3) {
       V.forEach((q, k) => q.fromBufferAttribute(p, ix ? ix.getX(i + k) : i + k).applyMatrix4(o.matrixWorld));
       const [a, b, c] = V, ux = b.x - a.x, uz = b.z - a.z, vx = c.x - a.x, vz = c.z - a.z, d = uz * vx - ux * vz;
-      if (d < 1e-4 || Math.max(a.y, b.y, c.y) > alto) continue;
-      T.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z]);
+      if (d < 1e-4) continue;
+      T.push([a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, Math.max(a.y, b.y, c.y)]);
     }
   });
-  return (x, z) => {
+  return (x, z, alto) => {
     let best = -Infinity;
-    for (const [ax, ay, az, bx, by, bz, cx, cy, cz] of T) {
+    for (const [ax, ay, az, bx, by, bz, cx, cy, cz, my] of T) {
+      if (my > alto) continue;
       const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz), l = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, m = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
       if (l < 0 || m < 0 || l + m > 1) continue;
       best = Math.max(best, l * ay + m * by + (1 - l - m) * cy);
@@ -71,7 +73,7 @@ let malas = [], alcance = 0;
 for (const [i, s] of S.entries()) {
   if (s.nm) continue; // los andenes de la terminal 25 de Julio son de sur2.js: abajo
   const o = sites.find((q) => q.key === 'metro' + i), dn = A.desnivel(s, heightAt), g = o.build(), y = heightAt(s.x, s.z), baja = A.esBaja(s);
-  const H = dibujo(g, y + Math.max(A.deckH(s), dn.pie, dn.atras) + 0.12), r = (R[tipo(s)] ??= { n: 0, antes: 0, ahora: 0, hondo: 0, peor: 0, gente: 0 });
+  const H = dibujo(g), r = (R[tipo(s)] ??= { n: 0, antes: 0, ahora: 0, hondo: 0, peor: 0, gente: 0 });
   r.n++;
   let antes = 0, ahora = 0, gente = 0;
   const L = s.l / 2, W = s.w / 2, pts = []; let donde = '';
@@ -83,7 +85,7 @@ for (const [i, s] of S.entries()) {
     for (const u of [-L + 0.4, -L + 3, 1, L - 0.5]) for (const v of [-W + 0.35, 0, W - 0.35]) lista.push([u, v]);
   }
   for (const [u, v] of lista) {
-    const [x, z] = en(s, u, v), h = Math.max(H(x, z), heightAt(x, z));
+    const [x, z] = en(s, u, v), h = Math.max(H(x, z, y + Math.max(A.deckH(s), u < -L ? dn.pie : u > L ? dn.atras : 0) + 0.12), heightAt(x, z));
     if (!(h > -1e5)) { check(`${s.n}: hay piso dibujado en (${u}, ${v})`, false); break; }
     antes = Math.max(antes, h - groundY(x, z)); // donde andaba antes: el terreno (sin estaciones)
     const e = Math.abs(h - pisoPie(x, z, undefined, true)); if (e > ahora) { ahora = e; donde = `(${u.toFixed(1)}, ${v.toFixed(1)})`; }
