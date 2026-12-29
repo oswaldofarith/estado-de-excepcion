@@ -1,0 +1,10 @@
+ok   tel: El Guasmo: circulan {"mototaxi":6,"otros":522,"yaHabia":6,"max":6,"barrio":"Guasmo Oeste","calle":"Avenida 1A SO","suya":true}
+ok   tel: El Guasmo: sin errores en la consola 
+ok   tel: Pascuales: circulan {"mototaxi":6,"otros":488,"yaHabia":6,"max":6,"barrio":"Paquisha","calle":"11° Callejón 26","suya":true}
+ok   tel: Pascuales: sin errores en la consola 
+ok   tel: Durán: circulan {"mototaxi":6,"otros":522,"yaHabia":6,"max":6,"barrio":"Ciudadela Vida Nueva 2000","calle":"","suya":true}
+ok   tel: Durán: sin errores en la consola 
+ok   tel: Flor de Bastión: circulan {"mototaxi":6,"otros":526,"yaHabia":6,"max":6,"barrio":"Flor de Bastión","calle":"Calle 53","suya":true}
+ok   tel: Flor de Bastión: sin errores en la consola 
+ok   tel: Isla Trinitaria: circulan {"mototaxi":6,"otros":300,"yaHabia":6,"max":6,"barrio":"Isla Trinitaria","calle":"1 Paseo 45B SO","suya":true}
+ok   tel: Isla Trinitaria: sin errores en la consola 
