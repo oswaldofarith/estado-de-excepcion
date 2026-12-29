@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        parte: ${{ fromJSON(contains(github.event.head_commit.message, '[solo salitre]') && '[4, 11]' || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,7 +55,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Paquete de la página de Claude
-        if: matrix.parte == 1
+        if: matrix.parte == 1 || matrix.parte == 4
         run: cp -r dist /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina && find /tmp/pagina -type f | wc -l
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Capturas
