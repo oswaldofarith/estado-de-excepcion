@@ -1,0 +1,10 @@
+ok   pc: Sergio Toral: circulan {"mototaxi":6,"otros":519,"yaHabia":6,"max":6,"barrio":"Sergio Toral","calle":"C. CJ","suya":true}
+ok   pc: Sergio Toral: sin errores en la consola 
+ok   pc: 31 de Octubre: circulan {"mototaxi":6,"otros":468,"yaHabia":6,"max":6,"barrio":"Cooperativa 31 de Octubre","calle":"monte sinai","suya":true}
+ok   pc: 31 de Octubre: sin errores en la consola 
+ok   pc: Reynaldo Quiñónez: circulan {"mototaxi":6,"otros":517,"yaHabia":6,"max":6,"barrio":"Cooperativa Reynaldo Quiñonez","calle":"no tiene nombre","suya":true}
+ok   pc: Reynaldo Quiñónez: sin errores en la consola 
+ok   pc: Los Vergeles: no sale ninguna {"mototaxi":0,"otros":539,"max":0,"barrio":"Los Vergeles"}
+ok   pc: Los Vergeles: sin errores en la consola 
+ok   pc: Urdesa Central: no sale ninguna {"mototaxi":0,"otros":270,"max":0,"barrio":"Kennedy Vieja"}
+ok   pc: Urdesa Central: sin errores en la consola 
