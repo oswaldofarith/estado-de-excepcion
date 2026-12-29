@@ -13,8 +13,8 @@ const ALTO = 5.45; // del piso al techo
 const CERCA = 130; // desde qué distancia de una boca se dibujan el túnel y la ciudad
 
 export class BocasTunel {
-  constructor(elevated, scene, capa) {
-    this.elev = elevated; this.bocas = []; this.modo = 0; this.grupo = [];
+  constructor(elevated, scene, capa, horizon) {
+    this.elev = elevated; this.horizon = horizon; this.bocas = []; this.modo = 0; this.grupo = [];
     const pared = new THREE.Color('#d8d2c4'), concreto = new THREE.Color('#bdb8ae'), asfalto = new THREE.Color('#3c3f45'), techo = new THREE.Color('#4a4740');
     const b = new Builder(), bt = new Builder(), luz = new Builder(), tapa = new Builder(), piso = new Builder();
     for (const t of elevated.paths) {
@@ -83,6 +83,12 @@ export class BocasTunel {
       // en pleno túnel aunque la boca de al lado, por encima, quede cerca
       if (modo === 1 && abajo && this.modo === 2 && d > CERCA - 15) modo = 2;
     }
+    // con la cámara bajo el suelo no se dibujan los cerros gruesos de lo lejos, que van un poco más abajo que el terreno y
+    // atravesarían la rampa
+    const h = this.horizon, W = this.elev.world, bajo = modo === 1 && cam.y < heightAt(cam.x, cam.z) + 0.35;
+    if (h.hills) h.hills.layers.set(bajo ? 2 : 0);
+    if (W.backdrop && (bajo || this.bajo)) for (const r of W.backdrop) r.mesh.layers.set(bajo && cam.x > r.x0 - 200 && cam.x < r.x1 + 200 && cam.z > r.z0 - 200 && cam.z < r.z1 + 200 ? 2 : 0);
+    this.bajo = bajo;
     if (on !== this.on || modo !== this.modo) {
       this.on = on; this.modo = modo;
       const e = this.elev;

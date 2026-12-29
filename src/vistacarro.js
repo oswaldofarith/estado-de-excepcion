@@ -190,12 +190,21 @@ export class VistaCarro {
 
     if (tunel) {
       const e = world.elev, q = e.project(el, px, pz), dentroT = q && q.s > el.sA && q.s < el.sB && el.prof(q.s) < -0.5;
+      // el techo que hay entre la cámara y el vehículo, y un poco más allá: se agacha antes de llegar al dintel
+      let tope = Infinity;
+      if (q && v.elQ) {
+        const ds = clamp(sp * 0.6, 3, 12) * Math.sign(v.elQ.s - q.s || 1), a = Math.max(Math.min(q.s, v.elQ.s + ds), el.techoA ?? Infinity), b = Math.min(Math.max(q.s, v.elQ.s + ds), el.techoB ?? -Infinity);
+        if (a <= b) for (const k of [a, (a + b) / 2, b]) tope = Math.min(tope, e.yAt(el, k, px, pz) + 4.6);
+      }
+      if (tope < Infinity) { const b = Math.max(tope, this.y + 1.3); this.tope = this.bajo < 0.02 ? b : this.tope + (b - this.tope) * Math.min(1, dt * 8); }
+      this.bajo += ((tope < Infinity ? 1 : 0) - this.bajo) * Math.min(1, dt * (tope < Infinity ? 7 : 2.5));
+      if (this.bajo > 0.001 && y > this.tope) y += (this.tope - y) * this.bajo;
       if (dentroT) {
         const lim = el.w / 2 + 0.3, f = clamp(q.lat, -lim, lim) - q.lat;
         px += -q.tz * f; pz += q.tx * f;
         const yr = e.yAt(el, q.s, px, pz);
         y = clamp(y, yr + 0.8, yr + 4.7);
-      }
+      } else y = Math.max(y, calzada(v, px, pz, v.y) + 0.8);
     } else {
       // bajo un paso elevado se agacha desde que el vehículo entra, para llegar ya por debajo de la losa
       let tope = Infinity;

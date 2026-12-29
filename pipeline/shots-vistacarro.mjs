@@ -272,7 +272,7 @@ if (parte === 'tipos') {
       }, [i, boca, modo, tipo, baja]);
       for (let k = 0; k < 11; k++) {
         const fin = await E(async () => { const g = window.__gye, H = window.__H, f = H.m; await H.corre(1, (v) => { f.paso(v); return !v || H.r.d < 6; }); const v = g.player.vehicle, c = g.camera.position, F = g.manejo.f, h = g.suelo.heightAt; H.T.push({ x: v.pos.x, z: v.pos.z, y: v.y, piso: h(v.pos.x, v.pos.z), lift: v.lift, v: v.speed, capa: F && F.capa, cam: [c.x, c.y, c.z], pisoCam: h(c.x, c.z), hondo: g.vistaCarro.hondo, xray: g.elevated.xray, d: H.r.d }); return H.r.d < 6; });
-        if (baja || k === 1) await foto(`${id}-${k}`);
+        if (baja || k === 1) await foto(`${id}-${k}`); if (k === 0 && modo === 'entra' && tipo === 'propio') { await E(() => { const b = window.__gye.bocas; b.guarda = b.bocas; b.bocas = []; }); await foto(`${id}-${k}-sintunel`); await E(() => { const b = window.__gye.bocas; b.bocas = b.guarda; }); }
         if (fin) break;
       }
       const f = await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, F = g.manejo.f, o = { d: H.r.d, dano: v.damage, T: H.T, cerca: [] };
