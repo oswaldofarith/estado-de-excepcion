@@ -8,8 +8,9 @@ const nada2d = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => nada2d), se
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => nada2d, style: {} }) };
 const { Builder } = await import('../src/geom.js');
 const { addStreetDetail } = await import('../src/streets.js');
-const { planoDeCalles, vecinasDeRegion } = await import('../src/veredas.js');
+const { planoDeCalles, vecinasDeRegion, dibujarCalzadas } = await import('../src/veredas.js');
 const { enEstacion } = await import('../src/metrovia.js');
+const T = await import('../src/terrain.js');
 
 const root = new URL('../', import.meta.url);
 const DRIVE = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'service', 'road']);
@@ -264,4 +265,70 @@ export function mide(s, l, x, z, a) {
     e = Math.max(e, c ? Math.abs(c.c) : 9);
   }
   return { e, u, v, g, d: -u - s.l / 2, pisa: pisa(m, u, v, g, LARGO, TINTA) };
+}
+
+// ---- en las laderas ----
+// la calzada no es plana ahí: la hoja de la marca se dobla para quedar justo encima del asfalto que dibuja el juego
+const fetch0 = globalThis.fetch;
+globalThis.fetch = async (f) => { const b = fs.readFileSync(new URL('public/data/' + f, root)); return { ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+await T.loadTerrain('');
+globalThis.fetch = fetch0;
+const pisos = new Map();
+function piso(i, j) { // triángulos de asfalto de un cuadro, con el relieve
+  const k = `${i}_${j}`;
+  if (pisos.has(k)) return pisos.get(k);
+  const d = chunk(i, j), out = [];
+  pisos.set(k, out);
+  if (!d) return out;
+  const hfn = T.hillsNear(i * C, j * C, (i + 1) * C, (j + 1) * C) ? T.heightAt : null, b = new Builder(), col = { r: 0, g: 0, b: 0 };
+  dibujarCalzadas(planoDeCalles((d.roads || []).filter((r) => !r.u && !r.e), vecinasDeRegion(region(i, j), i, j), hfn), new Builder(), b, { base: col, major: col, asphalt: col });
+  for (let q = 0; q < b.idx.length; q += 3) out.push([0, 1, 2].flatMap((e) => b.pos.slice(b.idx[q + e] * 3, b.idx[q + e] * 3 + 3)));
+  return out;
+}
+const cerca = (x, z) => { // asfalto alrededor de una marca (una calle puede venir del cuadro vecino)
+  const o = [], i = Math.floor(x / C), j = Math.floor(z / C);
+  for (let a = -1; a <= 1; a++) for (let e = -1; e <= 1; e++) for (const t of piso(i + a, j + e)) if (Math.min(t[0], t[3], t[6]) < x + 5 && Math.max(t[0], t[3], t[6]) > x - 5 && Math.min(t[2], t[5], t[8]) < z + 5 && Math.max(t[2], t[5], t[8]) > z - 5) o.push(t);
+  return o;
+};
+const alto = (L, x, z) => { // el asfalto más alto en ese punto
+  let y = -Infinity;
+  for (const t of L) {
+    const d = (t[5] - t[8]) * (t[0] - t[6]) + (t[6] - t[3]) * (t[2] - t[8]);
+    if (Math.abs(d) < 1e-9) continue;
+    const u = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) / d, v = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) / d, w = 1 - u - v;
+    if (u > -1e-6 && v > -1e-6 && w > -1e-6) y = Math.max(y, u * t[1] + v * t[4] + w * t[7]);
+  }
+  return y;
+};
+const NX = 2, NY = 4, W = 2.6, H = 6.5; // la hoja de metrovia.js: PlaneGeometry(2.6, 6.5, 2, 4)
+const punto = (x, z, a, lx, ly) => [x + Math.cos(a) * ly - Math.sin(a) * lx, z + Math.sin(a) * ly + Math.cos(a) * lx];
+const alturaHoja = (q, s, t) => { // altura de la hoja sobre el suelo de su centro; s y t de 0 a 1, desde la esquina de la flecha
+  if (!q) return 0.135;
+  const i = Math.min(NX - 1, Math.floor(s * NX)), j = Math.min(NY - 1, Math.floor(t * NY)), u = s * NX - i, v = t * NY - j, k = (a, b) => q[(j + b) * (NX + 1) + i + a] / 1000;
+  return u + v <= 1 ? k(0, 0) + u * (k(1, 0) - k(0, 0)) + v * (k(0, 1) - k(0, 0)) : k(1, 1) + (1 - u) * (k(0, 1) - k(1, 1)) + (1 - v) * (k(1, 0) - k(1, 1));
+};
+// cuánto queda la hoja por encima del asfalto: [lo menos, lo más] (negativo: el asfalto la tapa)
+export function despegue(x, z, a, q) {
+  const L = cerca(x, z), y0 = T.heightAt(x, z);
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i <= 10; i++) for (let j = 0; j <= 26; j++) {
+    const s = 0.1 + (0.8 * i) / 10, t = j / 26, y = alto(L, ...punto(x, z, a, (s - 0.5) * W, (0.5 - t) * H));
+    if (y === -Infinity) continue;
+    const g = y0 + alturaHoja(q, s, t) - y;
+    lo = Math.min(lo, g); hi = Math.max(hi, g);
+  }
+  return [lo, hi];
+}
+// alturas de la hoja en milímetros sobre el suelo de su centro, o nada si la calle es plana
+export function hoja(x, z, a) {
+  const [lo, hi] = despegue(x, z, a, null);
+  if (lo >= 0.01 && hi <= 0.04) return null;
+  const L = cerca(x, z), y0 = T.heightAt(x, z), q = [];
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+    let y = -Infinity; // la esquina puede caer fuera de la calzada: se acerca al eje
+    for (let f = 1; f > 0 && y === -Infinity; f -= 0.1) y = alto(L, ...punto(x, z, a, (i / NX - 0.5) * W * f, (0.5 - j / NY) * H));
+    q.push(y === -Infinity ? 135 : Math.round((y - y0 + 0.02) * 1000));
+  }
+  const falta = 0.012 - despegue(x, z, a, q)[0];
+  return falta > 0 ? q.map((h) => h + Math.ceil(falta * 1000)) : q;
 }

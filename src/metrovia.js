@@ -131,10 +131,11 @@ export class Metrovia {
   busSolo(g, s) {
     const mat = busSoloMat();
     if (!mat) return;
-    for (const [x, z, a] of SOLO_BUS[`${s.x},${s.z}`] || []) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 6.5), mat);
+    for (const [x, z, a, h] of SOLO_BUS[`${s.x},${s.z}`] || []) {
+      const p = new THREE.PlaneGeometry(2.6, 6.5, h ? 2 : 1, h ? 4 : 1), m = new THREE.Mesh(p, mat);
+      if (h) { h.forEach((y, i) => p.attributes.position.setZ(i, y / 1000 - 0.135)); p.computeVertexNormals(); } // en ladera sigue la calzada
       const c = Math.cos(a), n = Math.sin(a);
-      m.rotation.x = -Math.PI / 2 + Math.atan((heightAt(x + 3 * c, z + 3 * n) - heightAt(x - 3 * c, z - 3 * n)) / 6); // acostado en la cuesta
+      m.rotation.x = -Math.PI / 2;
       const hold = new THREE.Group();
       hold.position.set(x, heightAt(x, z) + 0.135, z);
       hold.rotation.y = Math.atan2(-c, -n);
