@@ -156,7 +156,7 @@ for (const id of ['hombre-afroecuatoriano', 'hombre-mayor-guayabera', 'hincha-ba
       max = Math.max(max, c);
     }
     const dato = JSON.stringify({ sector: sectors.at(cx, cz), mototaxis: vistas.size, de: total.size, alaVez: max, vel: f2(d / (nn / 30 || 1)), quieta: f2(quieto / (nn || 1)), enAvenida: f2(avenida / (nn || 1)), fuera: f2(fuera / (nn || 1)) });
-    if (si) check(`${n}: pasan mototaxis, tres a la vez como mucho, y andan sin salirse`, vistas.size > 0 && max <= 3 && d / (nn / 30) > 1.5 && avenida === 0 && fuera / nn < 0.02, dato);
+    if (si) check(`${n}: pasan mototaxis, sin pasarse del cupo ni salirse`, vistas.size > 3 && max <= MT.cupoMototaxis(26, 1e9) && d / (nn / 30) > 1.5 && avenida === 0 && fuera / nn < 0.02, dato);
     else check(`${n}: no aparece ninguna`, vistas.size === 0, dato);
   }
 }

@@ -1,0 +1,84 @@
+name: Camioneta de la Policía Nacional en 3D (prueba)
+
+# La camioneta de la policía hecha con la lámina (pipeline/policia-3d): todas las pruebas en Node comparadas con main, y Chromium sin pantalla
+# en computadora y teléfono. Cada parte deja sus capturas en la rama «capturas-policia3d-<parte>».
+on:
+  workflow_dispatch:
+  push:
+    branches: [policia-3d]
+    paths-ignore: ['pipeline/raw/**', 'pipeline/policia-3d/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: policia-3d-check
+  cancel-in-progress: true
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          # algunas pruebas sortean gente y carros: se repiten en la rama y en main para saber si falla igual de seguido
+          repite() { for d in "$GITHUB_WORKSPACE" /tmp/main; do m=0; for i in 1 2 3 4 5 6 7 8; do (cd $d && timeout 300 node pipeline/$1 > /tmp/rep-$i.txt 2>&1 || echo "SALE MAL" >> /tmp/rep-$i.txt) & done; wait; for i in 1 2 3 4 5 6 7 8; do grep -aq "SALE MAL" /tmp/rep-$i.txt && m=$((m+1)); done; echo "  $d: falla $m de 8"; grep -ah "MAL:\|FALLA" /tmp/rep-*.txt | sort | uniq -c | head -8; done; }
+          while read f; do
+            timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; grep -a "FALLA\|MAL\|Error" /tmp/$f.txt; touch /tmp/rota; repite $f; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [detalle, pc-dia, pc-noche, tel-dia, tel-noche, patrulla-dia, patrulla-noche, manejar-pc, manejar-tel, panel, admin, manejo, manejo-main]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # «manejo-main» corre la misma prueba en main, para saber qué fallas ya estaban
+          ref: ${{ endsWith(matrix.parte, '-main') && 'main' || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.parte }})
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          case "$PARTE" in
+            admin) env -u PARTE node pipeline/shots-admin.mjs capturas;;
+            manejo|manejo-main) env -u PARTE node pipeline/shots-drive.mjs capturas;;
+            *) node pipeline/shots-policia3d.mjs capturas;;
+          esac
+      - name: Guardar capturas en la rama capturas-policia3d-<parte>
+        if: always()
+        env:
+          CAP: capturas-policia3d-${{ matrix.parte }}
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"

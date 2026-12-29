@@ -16,10 +16,10 @@ import { Perros, nuevoPerro } from './perros.js';
 import { enUrbAurora } from './cerradas.js';
 import { metroCircles } from './metrobus.js';
 import { updateBuses, hayBus } from './busurbano.js';
-import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
+import { updateMototaxis, calleDeMototaxi, cupoMototaxis } from './mototaxi.js';
 import { updateRecolectores } from './recolector.js';
 import { updateCnel, ID as CNEL } from './cnelpoer.js';
-import { trailerShare } from './trailer.js';
+import { trailerShare, trailerPlan, trailerNext } from './traileres.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
@@ -70,7 +70,7 @@ export class Traffic {
     this.busCerca = opts.lowSpec ? 32 : 50; // hasta aquí el bus urbano se ve con todo su detalle (busurbano.js), y el recolector (recolector.js)
     this.busMax = opts.lowSpec ? 3 : 8; // y cuántos buses enteros a la vez (en los terminales hay muchos juntos)
     hayBus('calle'); // se va bajando desde el comienzo: es el bus de todas las avenidas
-    this.maxMototaxis = opts.lowSpec ? 2 : 3;
+    this.motoCerca = opts.lowSpec ? 2 : 4; // cuántas mototaxis a la vez con todo su detalle; las demás, con la malla liviana
     this.maxCargo = opts.lowSpec ? 6 : 12; // tráileres y camiones a la vez, como mucho (carga.js)
     this.life = new CityLife(this, opts);
     // los perros que sacan a pasear en las urbanizaciones de La Aurora
@@ -134,6 +134,8 @@ export class Traffic {
   }
 
   spawnCar(px, pz) {
+    // en sus sectores, primero las mototaxis que falten para el cupo (mototaxi.js)
+    if (this.faltanMototaxis(px, pz) && this.spawnMototaxi(px, pz)) return;
     // más carros en las avenidas que en las calles de barrio
     let e = null, total = 0;
     for (const c of edgesNear(px, pz, 230)) {
@@ -148,39 +150,76 @@ export class Traffic {
     const forward = e.oneway || Math.random() < 0.5;
     let from = forward ? e.a : e.b, to = forward ? e.b : e.a;
     // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando el bus urbano
-    // los tráileres y camiones con cajón van por sus rutas, de La Aurora y la vía a Daule por la Perimetral a los
-    // puertos y de vuelta (carga.js); con datos viejos, sin esas rutas, aparecen como antes en la 25 de Julio y la Perimetral
+    // los tráileres solo aparecen en las vías por donde pueden pasar (traileres.js); los camiones con cajón van
+    // por sus rutas, de La Aurora y la vía a Daule a los puertos y de vuelta (carga.js)
     let type = null, plan = null;
-    if (graph.cargo) {
-      if (Math.random() < cargoShare(e) && this.vehicles.filter((o) => o.cargo).length < this.maxCargo && (plan = cargoPlan(e))) {
-        from = plan.from; to = plan.to; type = plan.type;
-      }
-    } else {
-      const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
-      if (Math.random() < tr) type = Math.random() < 0.7 ? 'trailer40' : 'trailer20';
+    const st = trailerShare(e), sc = graph.cargo ? cargoShare(e) : 0, r = Math.random();
+    if (r < st + sc && this.vehicles.filter((o) => o.cargo).length < this.maxCargo) {
+      plan = r < st ? trailerPlan(e) : cargoPlan(e);
+      if (plan) { from = plan.from; to = plan.to; type = plan.type; }
     }
     if (!type && e.major && Math.random() < 0.12 && hayBus('calle')) type = 'bus_urbano';
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
     // en las calles de barrio pasa de vez en cuando el recolector de basura (dos a la vez como mucho)
     if (!plan && !e.major && e.t !== 'service' && Math.random() < 0.05 && this.vehicles.filter((o) => o.t.garbage).length < 2) type = 'basura';
-    // y en sus sectores, las mototaxis (mototaxi.js): tres a la vez como mucho, dos en el teléfono
-    if (!plan && type !== 'basura' && this.popular(e) && Math.random() < MOTOTAXI && this.conSalida(e) && this.vehicles.filter((o) => o.t.group === 'mototaxi').length < this.maxMototaxis) type = 'mototaxi';
     // rara vez, en cualquier calle, una camioneta de CNEL EP camino a un trabajo (cnelpoer.js): una sola a la vez
-    if (!plan && type !== 'basura' && type !== 'mototaxi' && Math.random() < 0.025 && !this.vehicles.some((o) => o.type === CNEL && !o.parkSlot)) type = CNEL;
+    if (!plan && type !== 'basura' && Math.random() < 0.025 && !this.vehicles.some((o) => o.type === CNEL && !o.parkSlot)) type = CNEL;
+    this.nace(type, e, from, to, plan);
+  }
+
+  // un vehículo nuevo de la IA en esa calle; null si ahí no cabe
+  nace(type, e, from, to, plan = null) {
     const dx = to.x - from.x, dz = to.z - from.z, l = Math.hypot(dx, dz) || 1;
     const lane = e.oneway ? 0 : Math.max(1.6, e.w * 0.25);
     const t = 0.3 + Math.random() * 0.4;
     const x = from.x + dx * t - (dz / l) * lane, z = from.z + dz * t + (dx / l) * lane;
     // ni en un puente o túnel a medio camino (aparecería a la altura equivocada)
-    if (this.world.elev && this.world.elev.near(x, z)) return;
+    if (this.world.elev && this.world.elev.near(x, z)) return null;
     // no aparecer encima de otro carro
-    for (const v of this.vehicles) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 9) return;
+    for (const v of this.vehicles) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 9) return null;
     const v = new Vehicle(this.world, type, x, z, Math.atan2(dz, dx));
     v.driver = 'ai';
     v.ai = { from, to, edge: e, lane, speed: 6, stuck: 0 };
-    if (plan) v.cargo = { g: plan.g };
+    if (plan) v.cargo = { g: plan.g, via: plan.type !== 'camion' }; // via: tráiler, solo por sus vías
     this.pickNext(v);
-    this.addVehicle(v);
+    return this.addVehicle(v);
+  }
+
+  // cuántas mototaxis faltan alrededor del jugador: una parte de los carros que hay a esa hora, y menos donde solo
+  // unas pocas calles son de sus sectores (en el borde, o desde una avenida)
+  faltanMototaxis(px, pz) {
+    let metros = 0;
+    for (const e of edgesNear(px, pz, 230)) if (e.drive && this.popular(e) && Math.hypot((e.a.x + e.b.x) / 2 - px, (e.a.z + e.b.z) / 2 - pz) < 230) metros += e.len;
+    if (!metros) return 0;
+    let hay = 0;
+    for (const v of this.vehicles) if (v.driver === 'ai' && v.t.group === 'mototaxi') hay++;
+    return Math.max(0, cupoMototaxis(this.maxCars * this.density().car * this.scale, metros) - hay);
+  }
+
+  // una mototaxi nueva en una calle de su sector, fuera de la vista y casi siempre viniendo hacia el jugador; si ya tiene
+  // dos al lado, casi siempre para otra parte: que no se le junten donde se quede parado
+  spawnMototaxi(px, pz) {
+    const e = randomEdgeAround(px, pz, 80, 180, (e) => e.drive && !e.steps && this.popular(e) && this.conSalida(e));
+    if (!e) return null;
+    const viene = Math.hypot(e.b.x - px, e.b.z - pz) < Math.hypot(e.a.x - px, e.a.z - pz);
+    let junto = 0;
+    for (const v of this.vehicles) if (v.t.group === 'mototaxi' && v.driver === 'ai' && Math.hypot(v.pos.x - px, v.pos.z - pz) < 70) junto++;
+    const forward = e.oneway || (Math.random() < (junto < 2 ? 0.8 : 0.2) ? viene : !viene);
+    return this.nace('mototaxi', e, forward ? e.a : e.b, forward ? e.b : e.a);
+  }
+
+  // les hace sitio: si el tráfico está completo y faltan, se va el carro más lejano que ya no se ve; y la mototaxi que
+  // quedó muy atrás deja su puesto para una más cerca
+  sitioMototaxis(px, pz, lleno) {
+    const faltan = this.faltanMototaxis(px, pz);
+    if (faltan && !lleno) return;
+    let far = null, fd = faltan ? 170 : 200;
+    for (const v of this.vehicles) {
+      if (v.driver !== 'ai' || v.metro || v.keep || v.cargo || v.route || v.pilot || (v.t.group === 'mototaxi') === !!faltan) continue;
+      const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
+      if (d > fd) { fd = d; far = v; }
+    }
+    if (far) this.removeVehicle(far);
   }
 
   // ¿una calle de los sectores por donde andan mototaxis? (se averigua una vez por calle)
@@ -207,12 +246,13 @@ export class Traffic {
       if (libres.length || !ai.edge.oneway) opts = libres;
       else if (suyas.length) opts = suyas;
     }
-    // el tráiler sigue su ruta hacia el puerto o hacia la salida (carga.js)
-    let next = v.cargo ? cargoNext(v, ai) || null : null;
+    // el tráiler sigue por sus vías y nunca sortea calle (traileres.js); el camión con cajón, su ruta (carga.js)
+    const via = v.cargo && v.cargo.via;
+    let next = via ? trailerNext(v, ai) : v.cargo ? cargoNext(v, ai) || null : null;
     // el que va rodeando algo ya decidió por dónde sigue (esquiva.js)
     const ya = !v.cargo && ai.cola && ai.cola.shift();
     if (ya && opts.includes(ya)) next = ya;
-    if (next) { /* ya eligió */ } else if (opts.length) {
+    if (next || via) { /* ya eligió */ } else if (opts.length) {
       // prefiere seguir derecho
       let total = 0;
       const w = opts.map((e) => {
@@ -251,6 +291,7 @@ export class Traffic {
 
   advance(v) {
     const ai = v.ai;
+    if (!ai.next && v.cargo && v.cargo.via) this.pickNext(v); // la calle que sigue pudo cargarse recién
     if (!ai.next) return false;
     const nTo = ai.next.a === ai.to ? ai.next.b : ai.next.a;
     ai.from = ai.to; ai.to = nTo; ai.edge = ai.next;
@@ -560,7 +601,7 @@ export class Traffic {
       this.timer = 0.35;
       updateCarLods(this.vehicles, px, pz);
       updateBuses(this.vehicles, px, pz, this.busCerca, this.busMax);
-      updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear);
+      updateMototaxis(this.vehicles, px, pz, this.busCerca * 0.8, this.p3d.alCrear, this.motoCerca);
       updateRecolectores(this.vehicles, px, pz, this.busCerca);
       updateCnel(this.vehicles, px, pz, this.busCerca * 0.7, this.busCerca < 40 ? 3 : 5);
       this.p3d.revisa(this.peds, px, pz, 0.35);
@@ -568,6 +609,7 @@ export class Traffic {
       this.p3d.reparte(this.multitudes, px, pz, this.camara);
       const ai = this.vehicles.filter((v) => v.driver === 'ai' && !v.metro).length;
       if (ai < maxCars) this.spawnCar(px, pz);
+      this.sitioMototaxis(px, pz, ai >= maxCars);
       if (this.peds.length < maxPeds) { this.spawnPed(px, pz); this.spawnPed(px, pz); }
       // de noche (o si el teléfono va lento) sobran: se va el más lejano, fuera de la vista
       if (this.peds.length > maxPeds + 1) {

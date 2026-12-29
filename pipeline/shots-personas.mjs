@@ -60,7 +60,7 @@ await foto('04-peatones-lista');
 for (const id of [...CON, 'officer', 'hail']) {
   await centra(`#admin [data-id="${id}"]`);
   await toca(`#admin [data-id="${id}"] .txt`);
-  const con3d = id === 'pj:aracely' || !/^pj:|^officer|^hail/.test(id);
+  const con3d = id === 'pj:aracely' || id === 'pj:kleber' || !/^pj:|^officer|^hail/.test(id);
   const ok = await espera(([i, d]) => { const A = window.__gye.admin; if (A.cur.id !== i) return false; let n = 0; A.holder.traverse((o) => { if (o.isSkinnedMesh || (!d && o.isMesh)) n++; }); return n > 0; }, [id, con3d]);
   await page.evaluate(() => { const a = window.__gye.admin; a.controls.autoRotate = false; });
   await page.waitForTimeout(700);

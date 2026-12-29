@@ -35,7 +35,7 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 const SIZE = {
   car: [2.25, 0.975], pol: [2.35, 0.98], mil_poer: [2.75, 1.0], blanca: [2.72, 1.0], cnel: [2.75, 1.0], camion: [4.8, 1.3], bus: [6.55, 1.3],
   // los tráileres del puerto (el punto es el cabezal; el contenedor va detrás), el articulado de la Metrovía
-  rig_box: [8.0, 1.3, -4.8], rig_flat: [8.0, 1.3, -4.8], rig_van: [8.5, 1.3, -5.3], rig_box20: [4.95, 1.3, -1.75],
+  rig_box: [9.12, 1.3, -5.1], rig_flat: [9.12, 1.3, -5.1], rig_van: [8.5, 1.3, -5.3], rig_box20: [4.95, 1.3, -1.75],
   metro: [7.3, 1.33, -3.11],
   // el circo, los carros chocones, las motos de los cangrejales, los mixers de Holcim y las volquetas de las canteras
   circo_semi: [6.5, 1.3], circo_casa: [4.0, 1.25], chocon: [1.15, 0.8], moto: [1.0, 0.4], mixer: [6.2, 1.25], volqueta: [3.9, 1.6],

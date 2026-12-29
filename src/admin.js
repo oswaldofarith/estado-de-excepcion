@@ -36,12 +36,14 @@ import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
 import { POSES, POSES_HEROE } from './poses.js';
+import { BAILES } from './baile.js';
 import { nuevoRato, rato } from './ratos.js';
 import { disposeTree } from './north.js';
 import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
 import { cargaJJ, makeJJ } from './jj.js';
 import { cargaChelita, makeChelita } from './chelita.js';
+import { cargaGoyo, makeGoyo } from './goyo.js';
 import { cargaPelado, cuerpoPelado } from './pelado.js';
 import { PEATONES3D, Peatones3D, interruptor } from './peatones3d.js';
 import { MILITAR, Soldado3D, Militares3D } from './militares3d.js';
@@ -77,7 +79,7 @@ const OTHER_CARS = [
   ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula solo por sus sectores: el sur, el Suburbio, el noroeste, Pascuales y Durán'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['mil_poer', null], ['muni_dmax', null],
   ['ambulancia', 'Ambulancia'], ['cisterna', 'Camión cisterna de los bomberos'],
-  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor'], ['rig_p10', 'Tráiler de plataforma'],
+  ['basura', 'Recolector de basura (Urvaseo)', 'Recoge la basura en los barrios'], ['camion_p0', 'Camión con cajón'], ['rig_p0', 'Tráiler con contenedor', 'Va y viene entre los puertos y la Perimetral, y espera en los patios de contenedores'], ['rig_p10', 'Tráiler sin contenedor', 'El mismo cabezal con el chasis vacío: en la calle y en los patios de contenedores'],
   ['@mixer', 'Mixer de concreto'], ['@volqueta', 'Volqueta'], ['@moto', 'Moto'], ['@circo_semi', 'Camión del circo'], ['@circo_casa', 'Casa rodante del circo'], ['@chocon', 'Carro chocón'],
 ];
 // los hechos con Tripo van juntos, arriba de los demás, y salen buscando «tripo» o con el botón de la lista
@@ -110,7 +112,7 @@ const SECCIONES = [
 const seccionDe = (it) => (SECCIONES.find((s) => s[4].includes(it.group)) || SECCIONES[1])[0];
 const ordenSeccion = (it) => { const k = SECCIONES.flatMap((s) => s[4]).indexOf(it.group); return it.tab !== 'ped' ? -1 : k < 0 ? 99 : k; };
 // los personajes de la historia que no tienen modelo propio: salen con el muñeco sencillo de la misión (missions.js)
-const CON_MODELO = new Set(['tu', 'jj', 'aracely', ...Object.keys(CAFIVAS3D)]);
+const CON_MODELO = new Set(['tu', 'jj', 'aracely', 'kleber', ...Object.keys(CAFIVAS3D)]);
 const DE_HISTORIA = Object.entries(CHARACTERS).filter(([id, c]) => c.npc && !CON_MODELO.has(id));
 const TABS = [['car', '🚗', 'Vehículos'], ['ped', '🧍', 'Personas'], ['bld', '🏛️', 'Edificios'], ['lug', '📍', 'Lugares'], ['rad', '📻', 'Radio']];
 
@@ -178,8 +180,8 @@ export class Admin {
       // el del personaje se edita como los de la calle (nombre y color), aunque no se pueda apagar
       items.push({ tab: 'car', id: 'veh:' + k, group: t.own ? 'Tu carro' : 'Otros vehículos (policía, servicios, carga)', name, type: k, m: t.livery || t.fijo ? t.model : null,
         ...(t.own ? { own: true, name0: t.model.name } : {}),
-        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.livery === 'muni' ? 'La que patrulla la ciudad con militares en el balde' : donde ? donde : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
-        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.livery === 'muni' ? 'Siempre activa: patrulla la ciudad y las EAS' : donde ? 'Siempre activo' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
+        sub: t.own ? 'SUV eléctrico: el carro con que empiezas, estacionado a tu lado' : t.livery === 'muni' ? 'La que patrulla la ciudad con militares en el balde' : donde ? donde : t.fijo && t.livery === 'policia' ? 'La que hace rondas y te persigue cuando sube la alerta' : t.fijo ? 'La que te persigue en la misión «Las Cafivas»' : (t.livery ? 'Con sus colores de servicio' : 'Lo usa el juego en sus lugares y trabajos'),
+        lock: t.own ? 'Siempre activo: es el carro de tu personaje' : t.livery === 'muni' ? 'Siempre activa: patrulla la ciudad y las EAS' : donde ? 'Siempre activo' : t.fijo && t.livery === 'policia' ? 'Siempre activa: la usa la policía' : t.fijo ? 'Siempre activa: sale en la misión «Las Cafivas»' : 'Siempre activo: lo usa el juego en patrullas, trabajos o parqueos' });
     }
     // los de la calle, solo si ya tienen su modelo
     for (const it of items) if (DE_TRIPO.has(it.id) && (it.lock || DETAILED.includes(it.m.id))) { it.tripo = true; if (!it.own) it.group = GRUPO_TRIPO; }
@@ -195,6 +197,7 @@ export class Admin {
     items.push({ tab: 'ped', id: 'amigo-pelado', group: 'Personajes', name: 'Amigo de Pelado Sambo', sub: 'Modelo 3D según su hoja de personaje: conversa, camina y pelea.', pelado: cargaAmigo, lock: 'Siempre activo: sale en la misión «Las Cafivas»' });
     items.push({ tab: 'ped', id: 'jj', group: 'Personajes', name: 'JJ', sub: 'Modelo 3D según su hoja de personaje: levanta el brazo, mira la hora, conversa y camina.', jj: { carga: cargaJJ, make: makeJJ, alto: 1.02 }, lock: 'Siempre activo: te espera en el Rectorado de la ESPOL para ir al aeropuerto' });
     items.push({ tab: 'ped', id: 'pj:aracely', group: 'Personajes', name: CHARACTERS.aracely.name, sub: 'Dueña de Víveres Chelita, en Sauces 9. Modelo 3D según su lámina: saluda, mira la hora, conversa y camina.', jj: { carga: cargaChelita, make: makeChelita, alto: 0.9 }, lock: 'Siempre en el juego: te espera frente a su tienda en las misiones de «La vacuna»' });
+    items.push({ tab: 'ped', id: 'pj:kleber', group: 'Personajes', name: CHARACTERS.kleber.name, sub: CHARACTERS.kleber.role + '. Modelo 3D según su lámina: saluda, mira la hora, conversa y camina.', jj: { carga: cargaGoyo, make: makeGoyo, alto: 1 }, lock: 'Siempre en el juego: te espera en Kennedy Norte en la misión «El motorizado»' });
     // quien te ofrece una misión te espera con el brazo en alto, igual que aquí
     for (const [id, c] of DE_HISTORIA) items.push({ tab: 'ped', id: 'pj:' + id, group: 'Personajes', name: c.name, sub: c.role, hail: true, npc: c.npc, llama: MISSIONS.some((m) => m.start && PLACES[m.start].who === id), lock: 'Siempre en el juego: sale en las misiones de «La vacuna»' });
     items.push({ tab: 'ped', id: 'officer', group: 'Policía y clientes de taxi', name: 'Policía a pie', sub: 'Uniforme verde oliva, gorra y chaleco reflectivo.', officer: true, lock: 'Siempre activo: lo usa la policía' });
@@ -588,14 +591,15 @@ export class Admin {
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     // las poses, por su nombre (los policías y quien pide carrera son figuras de una pieza: no mueven los brazos)
     if (conPoses(it)) tools += `<div class="adm-poses" role="group" aria-label="Poses"><b>Poses</b>${(it.hero ? [...POSES_HEROE, ...POSES] : POSES).map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
+    if (it.cafiva) tools += `<div class="adm-poses" role="group" aria-label="Bailes"><b>Bailes</b>${BAILES.map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
     tools += `<div class="adm-tools">${B.join('')}</div>`;
     const state = it.toggle ? (on ? '<span class="st on">Encendido en el juego</span>' : `<span class="st off">Apagado en el juego</span>${it.offNote ? `<small>${esc(it.offNote)}</small>` : ''}`)
       : `<span class="st lock">${esc(it.lock || 'Siempre activo')}</span>`;
     this.$.info.innerHTML = `<div class="nm"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${state}</div>${tools}`;
-    const fila = this.$.info.querySelector('.adm-poses'), cur = fila && fila.querySelector('.on'); // en el celular la fila se desliza: que se vea la escogida
-    if (fila) { fila.scrollLeft = this.posesX || 0; if (cur) { const a = cur.offsetLeft - 60, b = cur.offsetLeft + cur.offsetWidth + 60 - fila.clientWidth; if (fila.scrollLeft > a) fila.scrollLeft = a; else if (fila.scrollLeft < b) fila.scrollLeft = b; } fila.onscroll = () => { this.posesX = fila.scrollLeft; }; }
+    const X = this.posesX || (this.posesX = []); // en el celular cada fila (poses, bailes) se desliza: que se vea la escogida
+    this.$.info.querySelectorAll('.adm-poses').forEach((fila, i) => { const cur = fila.querySelector('.on'); fila.scrollLeft = X[i] || 0; if (cur) { const a = cur.offsetLeft - 60, b = cur.offsetLeft + cur.offsetWidth + 60 - fila.clientWidth; if (fila.scrollLeft > a) fila.scrollLeft = a; else if (fila.scrollLeft < b) fila.scrollLeft = b; } fila.onscroll = () => { X[i] = fila.scrollLeft; }; });
   }
   // escoger una pose; tocar la misma otra vez la quita
   setPose(id) { const V = this.view; V.pose = V.pose === id ? null : id; V.walk = false; this.paintInfo(); }

@@ -6,7 +6,7 @@ import { Manos } from './manos.js';
 import { medir, nuevoGesto, avanza, tronco, brazos, arma, brazosLocales } from './poses.js';
 
 // el color de la mano de cada uno, tomado de su textura
-const PIEL = { 'cafiva-baby': '#d8a890', 'cafiva-diva': '#dda78b', 'cafiva-sweet': '#dfaf96', 'cafiva-queen': '#d2ad9a', 'pelado-sambo': '#d8ac90', 'amigo-pelado': '#d9a482', jj: '#b88461', chelita: '#c78b6a', heroe: '#aa806c' };
+const PIEL = { 'cafiva-baby': '#d8a890', 'cafiva-diva': '#dda78b', 'cafiva-sweet': '#dfaf96', 'cafiva-queen': '#d2ad9a', 'pelado-sambo': '#d8ac90', 'amigo-pelado': '#d9a482', jj: '#b88461', chelita: '#c78b6a', goyo: '#c88f7a', heroe: '#aa806c' };
 export const LUZ_MANOS = { alCrear: null }; // main.js: el material de la mano, con la misma luz que lo demás
 const RECOGE = 0.004, CHICA = 1e-3; // la mano recogida queda en un punto, apenas pasada la muñeca
 
@@ -37,6 +37,7 @@ export class GestoDe {
   avanza(id, dt, libre = true) {
     if (!this.po) { if (!id) return false; this.po = nuevoGesto(); }
     if (this.po.w <= 0) this.po.lado = this.g.userData.gestoLado || 1;
+    this.po.compas = this.g.userData.compas ?? null; // el pulso de la música, si baila con otras (baile.js)
     return avanza(this.po, libre ? id : null, dt, 1, libre ? 1 : 2.6);
   }
   get w() { return this.po ? this.po.w : 0; }
