@@ -382,7 +382,7 @@ for (const size of ['pc', 'tel']) {
     for (let i = 0; i < 300 && (a.waitDetail || !a.hasDoors); i++) await H.sleep(200);
     return { n: it.length, name: it[0].name, group: it[0].group, sub: it[0].sub, doors: a.hasDoors };
   }, ID);
-  check(`${size} panel: la camioneta de la policía se ve con su modelo y sale una sola vez, en «Hechos con Tripo»`, !!o && o.n === 1 && o.doors === 'puertas', JSON.stringify(o));
+  check(`${size} panel: la camioneta de la policía se ve con su modelo y sale una sola vez, en «Hechos con Tripo»`, !!o && o.n === 1 && o.doors === 'puertas' && /rondas/.test(o.sub), JSON.stringify(o));
   await page.waitForTimeout(6000);
   await shot(page, `${size}-panel.png`);
   check(`${size} panel: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));
