@@ -1,0 +1,16 @@
+name: Radio en Admin, comparación con main (temporal)
+on:
+  push:
+    branches: [radio-admin-base]
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node pipeline/build-routes.mjs
+      - run: |
+          for n in bosque cangrejales franjas penas recreo samborondon trees; do (timeout 600 node pipeline/smoke-$n.mjs > /tmp/$n.log 2>&1 && echo "ok $n" || { echo "BASE FALLA $n"; grep -iE 'falla|mal|error|✗' /tmp/$n.log | head -4; }) & done; wait
