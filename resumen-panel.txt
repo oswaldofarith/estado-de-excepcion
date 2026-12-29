@@ -1,0 +1,4 @@
+ok   pc panel: la camioneta de la policía se ve con su modelo y sale una sola vez, en «Hechos con Tripo» {"n":1,"name":"Dongfeng Z9 · patrullero","group":"Hechos con Tripo","sub":"La que hace rondas y te persigue cuando sube la alerta","doors":"puertas"}
+ok   pc panel: sin errores en la consola 
+ok   tel panel: la camioneta de la policía se ve con su modelo y sale una sola vez, en «Hechos con Tripo» {"n":1,"name":"Dongfeng Z9 · patrullero","group":"Hechos con Tripo","sub":"La que hace rondas y te persigue cuando sube la alerta","doors":"puertas"}
+ok   tel panel: sin errores en la consola 
