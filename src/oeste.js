@@ -4,6 +4,7 @@
 // Bellavista, la central térmica de El Salitral, las portadas de los túneles de San Eduardo y los carteles
 // de los puentes de la 17 y El Velero. Como en north.js, cada lugar se arma al acercarse y se libera al
 // alejarse. Los contornos vienen de OpenStreetMap (data/places.json → west).
+import { PORTADAS } from './bocatunel.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, orientedBox } from './geom.js';
 import { glowMat } from './fx.js';
@@ -235,6 +236,7 @@ export class Oeste {
 
     // ---------- túneles de San Eduardo ----------
     (S.tunnelMouths || []).forEach((m, i) => {
+      PORTADAS.push(m);
       info('tunel-se-' + i, 'Túneles de San Eduardo', 'Las dos galerías que cruzan el cerro San Eduardo por la Av. del Bombero, entre Urdesa y la Av. Barcelona.', m.x, m.z, 60, { short: i ? undefined : 'Túneles San Eduardo' });
       north.site('tunel-se-' + i, m.x, m.z, 40, () => this.portal(m));
       lm.pos[i ? 'tunelsur' : 'tunelnorte'] = [m.x + m.ox * 60, m.z + m.oz * 60];

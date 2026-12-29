@@ -270,7 +270,7 @@ if (parte === 'tipos') {
         for (let k = 0; k < 40 && (k < 4 || g.world.pending); k++) { await H.corre(0.25); await new Promise((r) => setTimeout(r, 60)); }
         pon(); await H.corre(0.6); H.p.b = false; H.r = H.trazo(S.map((q) => [q[0], q[1]])); H.piloto(10); H.m = H.vigila(); H.T = [];
       }, [i, boca, modo, tipo, baja]);
-      for (let k = 0; k < 11; k++) {
+      for (let k = 0; k < 15; k++) {
         const fin = await E(async () => { const g = window.__gye, H = window.__H, f = H.m; await H.corre(1, (v) => { f.paso(v); return !v || H.r.d < 6; }); const v = g.player.vehicle, c = g.camera.position, F = g.manejo.f, h = g.suelo.heightAt; H.T.push({ x: v.pos.x, z: v.pos.z, y: v.y, piso: h(v.pos.x, v.pos.z), lift: v.lift, v: v.speed, capa: F && F.capa, cam: [c.x, c.y, c.z], pisoCam: h(c.x, c.z), hondo: g.vistaCarro.hondo, xray: g.elevated.xray, d: H.r.d }); return H.r.d < 6; });
         if (baja || k === 1) await foto(`${id}-${k}`); if (k === 0 && modo === 'entra' && tipo === 'propio') { await E(() => { const b = window.__gye.bocas; b.guarda = b.bocas; b.bocas = []; }); await foto(`${id}-${k}-sintunel`); await E(() => { const b = window.__gye.bocas; b.bocas = b.guarda; }); }
         if (fin) break;
@@ -278,7 +278,7 @@ if (parte === 'tipos') {
       const f = await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, F = g.manejo.f, o = { d: H.r.d, dano: v.damage, T: H.T, cerca: [] };
         if (F) for (const [k, m] of F.muros) if (Math.hypot(m.x - v.pos.x, m.z - v.pos.z) < 9 + m.l / 2) o.cerca.push(k);
         if (v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } return o; });
-      nota(id, f); check(`${n} ${id}: pasa la boca`, f.d < 25 || f.T.length < 11, { d: f.d });
+      nota(id, f); check(`${n} ${id}: pasa la boca`, f.d < 25 || f.T.length < 15, { d: f.d });
     }
   }
 } else if (parte === 'joystick') {

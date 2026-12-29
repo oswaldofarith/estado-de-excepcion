@@ -2,21 +2,24 @@
 //
 // El terreno no tiene hueco donde entra un túnel. Desde arriba se arregla dibujando el túnel encima de la ciudad, como
 // con rayos X; desde atrás del carro eso taparía el cerro, los edificios y los otros carros. Aquí el hueco se hace al
-// dibujar: primero va el túnel y después la ciudad, y sobre la zanja de la rampa hay una tapa que no se ve pero que no
-// deja pintar el suelo. Así por la boca se ve la rampa que baja, y desde adentro se ve la calle al final.
+// dibujar. Con la cámara afuera, primero va el túnel y después la ciudad, y sobre la zanja de la rampa hay una tapa que no
+// se ve pero que no deja pintar el suelo: así por la boca se ve la rampa que baja. Con la cámara ya bajo el suelo es al
+// revés: primero la ciudad y encima el túnel, que la tapa toda menos lo que se ve por la salida.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
 
 const ALTO = 5.45; // del piso al techo
+// Las portadas que cruzan la calle delante de una boca (oeste.js): la cámara pasa por debajo (vistacarro.js).
+export const PORTADAS = [];
 const CERCA = 130; // desde qué distancia de una boca se dibujan el túnel y la ciudad
 
 export class BocasTunel {
-  constructor(elevated, scene, capa, horizon) {
-    this.elev = elevated; this.horizon = horizon; this.bocas = []; this.modo = 0; this.grupo = [];
+  constructor(elevated, scene, capa) {
+    this.elev = elevated; this.bocas = []; this.modo = 0; this.grupo = [];
     const pared = new THREE.Color('#d8d2c4'), concreto = new THREE.Color('#bdb8ae'), asfalto = new THREE.Color('#3c3f45'), techo = new THREE.Color('#4a4740');
-    const b = new Builder(), bt = new Builder(), luz = new Builder(), tapa = new Builder(), piso = new Builder();
+    const b = new Builder(), bt = new Builder(), luz = new Builder(), tapa = new Builder(), pegada = new Builder(), piso = new Builder();
     for (const t of elevated.paths) {
       if (t.kind !== 't') continue;
       const S = elevated.samples(t, 0, t.L, 3), n = S.length, off = t.w / 2 + 0.8;
@@ -43,7 +46,7 @@ export class BocasTunel {
       }
       for (const [i, j, d] of [[0, Math.min(a, n - 1), 1], [n - 1, Math.max(z, 0), -1]]) {
         const O = S[i], J = S[j];
-        this.bocas.push({ x: O.x, z: O.z, jx: J.x, jz: J.z });
+        this.bocas.push({ t, x: O.x, z: O.z, jx: J.x, jz: J.z });
         // el dintel: del techo hasta el suelo de encima
         if (J.hay) {
           const l = P(J, -off - 0.3), r = P(J, off + 0.3), y = J.y + ALTO;
@@ -51,44 +54,50 @@ export class BocasTunel {
         }
         // un poco de calzada antes de la boca, para que no quede una rendija en el borde
         const e = [O.x - d * O.tx * 4, O.z - d * O.tz * 4], ye = heightAt(e[0], e[1]) + 0.1, yo = O.y + 0.1;
-        cara(piso, [e[0] - O.tz * off, ye, e[1] + O.tx * off], [e[0] + O.tz * off, ye, e[1] - O.tx * off], [O.x + O.tz * off, yo, O.z - O.tx * off], [O.x - O.tz * off, yo, O.z + O.tx * off], 0, 1, 0, asfalto);
+const Q = [[e[0] - O.tz * off, ye, e[1] + O.tx * off], [e[0] + O.tz * off, ye, e[1] - O.tx * off], [O.x + O.tz * off, yo, O.z - O.tx * off], [O.x - O.tz * off, yo, O.z + O.tx * off]];
+        if (d > 0) Q.reverse(); // la cara hacia arriba
+        cara(piso, ...Q, 0, 1, 0, asfalto);
         // la tapa que no se ve: un poco por encima del suelo y de lo que hay pintado en él
-        const base = heightAt(O.x, O.z) + 0.13, R = S.slice(Math.min(i, j), Math.max(i, j) + 1), c0 = tapa.count;
-        for (const q of R) for (const [m, o] of [[2, off], [1, 0], [0, -off]]) { const [x, zz] = P(q, o); tapa.vert(x, Math.max(q.g[m], base) + 0.3, zz, 0, 1, 0, pared); }
-        for (let k = 0; k < R.length - 1; k++) for (const m of [0, 1]) { const v = c0 + k * 3 + m; tapa.idx.push(v, v + 3, v + 1, v + 1, v + 3, v + 4); }
+        const base = heightAt(O.x, O.z) + 0.13, R = S.slice(Math.min(i, j), Math.max(i, j) + 1), c0 = tapa.count, c1 = pegada.count, i1 = pegada.idx.length;
+        for (const q of R) for (const [m, o] of [[2, off], [1, 0], [0, -off]]) { const [x, zz] = P(q, o); tapa.vert(x, Math.max(q.g[m], base) + 0.3, zz, 0, 1, 0, pared); pegada.vert(x, q.g[m] - 0.05, zz, 0, 1, 0, pared); }
+        for (let k = 0; k < R.length - 1; k++) for (const m of [0, 1]) { const v = c0 + k * 3 + m; tapa.idx.push(v, v + 3, v + 1, v + 1, v + 3, v + 4); const w = c1 + k * 3 + m; pegada.idx.push(w, w + 3, w + 1, w + 1, w + 3, w + 4); }
+        Object.assign(this.bocas[this.bocas.length - 1], { i: i1, ni: pegada.idx.length - i1 });
       }
     }
     const pon = (bb, mat, layer, orden = 0) => {
-      if (bb.empty) return;
+      if (bb.empty) return null;
       const m = new THREE.Mesh(bb.build(), mat);
       m.layers.set(layer); m.matrixAutoUpdate = false; m.visible = false; m.frustumCulled = false; m.renderOrder = orden;
-      scene.add(m); this.grupo.push(m);
+      scene.add(m); this.grupo.push(m); return m;
     };
     pon(b, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), capa);
     pon(bt, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), capa);
-    pon(piso, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), capa);
+    this.piso = pon(piso, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide }), capa);
     pon(luz, glowMat, capa);
-    pon(tapa, new THREE.MeshBasicMaterial({ colorWrite: false }), 0, -1000);
+    this.tapa = pon(tapa, new THREE.MeshBasicMaterial({ colorWrite: false }), 0, -1000);
+    // la misma tapa, solo la de la rampa que toca, para cuando la cámara va encima de ella, casi al ras del suelo: a la altura del suelo, pero contando como
+    // lo más cercano, para que tampoco se pinten la calle ni las veredas que van un poco más altas
+    const mat = new THREE.MeshBasicMaterial({ colorWrite: false });
+    mat.onBeforeCompile = (h) => { h.vertexShader = h.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  gl_Position.z = -0.9999 * gl_Position.w;'); };
+    this.pegada = pon(pegada, mat, 0, -1000);
   }
 
-  // Cada cuadro. on: la cámara va detrás de un vehículo. Deja en modo: 0, solo la ciudad; 1, el túnel y la ciudad (cerca
-  // de una boca); 2, solo el túnel (muy adentro, donde no se ve la calle).
+  // Cada cuadro. on: la cámara va detrás de un vehículo. Deja en modo: 0, solo la ciudad; 1, el túnel y encima la ciudad (cerca
+  // de una boca); 2, solo el túnel (muy adentro, donde no se ve la calle); 3, la ciudad y encima el túnel (la cámara ya va
+  // bajo el suelo y se ve la salida).
   mira(on, cam, v) {
-    let modo = 0;
+    let modo = 0, sobre = null;
     if (on) {
-      let d = Infinity;
-      for (const q of this.bocas) d = Math.min(d, Math.hypot(q.x - cam.x, q.z - cam.z), Math.hypot(q.jx - cam.x, q.jz - cam.z));
-      const el = v.el && v.el.kind === 't' ? v.el : null, abajo = el && cam.y < heightAt(cam.x, cam.z) + 0.35;
-      modo = d < CERCA ? 1 : abajo && v.lift < -4 ? 2 : 0;
+      let d = Infinity, b = null;
+      for (const q of this.bocas) { const k = Math.min(Math.hypot(q.x - cam.x, q.z - cam.z), Math.hypot(q.jx - cam.x, q.jz - cam.z)); if (k < d) { d = k; b = q; } }
+      const el = v.el && v.el.kind === 't' ? v.el : b && d < CERCA ? b.t : null, alto = cam.y - heightAt(cam.x, cam.z);
+      const q = el && this.elev.project(el, cam.x, cam.z), encima = !!q && q.s > 0.01 && q.s < el.L - 0.01 && Math.abs(q.lat) < el.w / 2 + 1;
+      const bajo = encima && alto < 0;
+      modo = d < CERCA ? (bajo ? 3 : 1) : bajo && v.lift < -4 ? 2 : 0;
       // en pleno túnel aunque la boca de al lado, por encima, quede cerca
-      if (modo === 1 && abajo && this.modo === 2 && d > CERCA - 15) modo = 2;
+      if (modo === 3 && this.modo === 2 && d > CERCA - 15) modo = 2;
+      if (modo === 1 && encima && alto < 3) sobre = q.s < el.techoA ? this.bocas.find((o) => o.t === el) : q.s > el.techoB ? this.bocas.findLast((o) => o.t === el) : null;
     }
-    // con la cámara bajo el suelo no se dibujan los cerros gruesos de lo lejos, que van un poco más abajo que el terreno y
-    // atravesarían la rampa
-    const h = this.horizon, W = this.elev.world, bajo = modo === 1 && cam.y < heightAt(cam.x, cam.z) + 0.35;
-    if (h.hills) h.hills.layers.set(bajo ? 2 : 0);
-    if (W.backdrop && (bajo || this.bajo)) for (const r of W.backdrop) r.mesh.layers.set(bajo && cam.x > r.x0 - 200 && cam.x < r.x1 + 200 && cam.z > r.z0 - 200 && cam.z < r.z1 + 200 ? 2 : 0);
-    this.bajo = bajo;
     if (on !== this.on || modo !== this.modo) {
       this.on = on; this.modo = modo;
       const e = this.elev;
@@ -97,7 +106,10 @@ export class BocasTunel {
       if (e.tLuz) e.tLuz.visible = !on;
       if (e.veil) e.veil.visible = !on;
       for (const m of this.grupo) m.visible = modo > 0;
+      if (this.piso) this.piso.visible = modo === 1;
     }
+    if (this.tapa) this.tapa.visible = modo === 1;
+    if (this.pegada && (this.pegada.visible = !!sobre)) this.pegada.geometry.setDrawRange(sobre.i, sobre.ni);
     return modo;
   }
 }

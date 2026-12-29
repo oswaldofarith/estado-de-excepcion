@@ -187,7 +187,7 @@ async function boot() {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
-  bocas = new BocasTunel(elevated, scene, XRAY, horizon);
+  bocas = new BocasTunel(elevated, scene, XRAY);
   cuidaTrafico(traffic, world, camera, vistaCarro, () => lowT > 0.5 && !!player && !!player.vehicle, lowSpec); // vista detrás del carro: nada nace a la vista
   traffic.camara = camera; traffic.p3d.alCrear = traffic.crowd.alCrear = LUZ_MANOS.alCrear = patchMaterial;
   // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
@@ -1179,12 +1179,12 @@ function updateLowView(dt, v, gy) {
   streetLevel.update(player.pos.x + vistaCarro.sesgo.x, player.pos.z + vistaCarro.sesgo.z, s);
   return s;
 }
-// Túneles con la cámara detrás del vehículo (bocatunel.js): cerca de una boca se dibuja primero el túnel y encima la
-// ciudad; muy adentro, solo el túnel. Devuelve cuál de las dos toca, o 0 si no hay túnel a la vista.
+// Túneles con la cámara detrás del vehículo (bocatunel.js): cerca de una boca se dibujan el túnel y la ciudad; muy
+// adentro, solo el túnel. Devuelve cuál de las formas toca, o 0 si no hay túnel a la vista.
 let tunelT = 0;
 function verTunel() {
   const v = player.vehicle, m = bocas ? bocas.mira(lowT > 0.5 && !!v, camera.position, v) : 0;
-  if (m !== verTunel.m) { verTunel.m = m; horizon.sky.layers.set(m ? XRAY : 0); }
+  if (m !== verTunel.m) { verTunel.m = m; horizon.sky.layers.set(m === 1 || m === 2 ? XRAY : 0); }
   if (m && --tunelT < 0) { // las piezas que un carro estrena (al verse de cerca) también van en su capa
     tunelT = 20;
     for (const c of traffic.vehicles) if (c.xray) elevated.capa(c);
@@ -1319,8 +1319,16 @@ function frame(now) {
   militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
   const tunel = verTunel();
   if (tunel) {
-    camera.layers.set(XRAY);
+    camera.layers.set(tunel === 3 ? 0 : XRAY);
     look.render(true);
+    if (tunel === 3) { // la ciudad ya está: encima, el túnel
+      const fondo = scene.background;
+      scene.background = null; renderer.autoClear = false;
+      renderer.clearDepth();
+      camera.layers.set(XRAY);
+      renderer.render(scene, camera);
+      scene.background = fondo; renderer.autoClear = true;
+    }
     camera.layers.set(0);
     if (tunel === 1) { // y encima la ciudad, sin borrar lo que se ve por la boca
       const fondo = scene.background;

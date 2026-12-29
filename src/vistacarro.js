@@ -7,6 +7,7 @@
 //
 // cuidaTrafico() evita que carros y gente aparezcan de la nada delante de esta cámara, que ve mucho más lejos que la
 // de arriba: lo que nace a la vista tiene que nacer lejos o tapado por un edificio.
+import { PORTADAS } from './bocatunel.js';
 import * as THREE from 'three';
 import { heightAt } from './terrain.js';
 import { calzada } from './haz.js';
@@ -119,6 +120,19 @@ export class VistaCarro {
     return D;
   }
 
+  // la portada que cruza la calle (los túneles de San Eduardo) entre la cámara y un poco delante del vehículo: hasta dónde puede
+  // subir la cámara. pasa: solo si la cámara va justo por debajo
+  portada(v, px, pz, pasa) {
+    const k = pasa ? 0 : clamp(v.absSpeed * 0.6, 3, 12), ax = v.pos.x + Math.cos(v.heading) * k * Math.sign(v.speed || 1), az = v.pos.z + Math.sin(v.heading) * k * Math.sign(v.speed || 1);
+    for (const m of PORTADAS) {
+      const dx = px - m.x, dz = pz - m.z; if (dx * dx + dz * dz > 3600) continue;
+      if (Math.abs(dx * -m.oz + dz * m.ox) > m.w / 2 + 5) continue;
+      const a = dx * m.ox + dz * m.oz, b = pasa ? a : (ax - m.x) * m.ox + (az - m.z) * m.oz;
+      if (Math.min(a, b) < 2 && Math.max(a, b) > -2) return heightAt(m.x, m.z) + 5.4;
+    }
+    return Infinity;
+  }
+
   // o: { mira: {x, y} arrastre en pixeles, touch, vertical, zoom, sacude, desde }
   pose(dt, v, o) {
     if (this.v !== v || Math.hypot(v.pos.x - this.ux, v.pos.z - this.uz) > 25) this.empieza(v, this.v === v ? undefined : o.desde);
@@ -188,10 +202,11 @@ export class VistaCarro {
     this.pend += (clamp((piso - v.y) * 0.55, -3, 3) - this.pend) * Math.min(1, dt * 4);
     let y = this.y + h0 + alza + this.pend + Math.min(2.2, (D - cd) * 0.3); // pegada a una pared, sube para no taparlo todo
 
+    const porta = this.portada(v, px, pz);
     if (tunel) {
       const e = world.elev, q = e.project(el, px, pz), dentroT = q && q.s > el.sA && q.s < el.sB && el.prof(q.s) < -0.5;
       // el techo que hay entre la cámara y el vehículo, y un poco más allá: se agacha antes de llegar al dintel
-      let tope = Infinity;
+      let tope = porta;
       if (q && v.elQ) {
         const ds = clamp(sp * 0.6, 3, 12) * Math.sign(v.elQ.s - q.s || 1), a = Math.max(Math.min(q.s, v.elQ.s + ds), el.techoA ?? Infinity), b = Math.min(Math.max(q.s, v.elQ.s + ds), el.techoB ?? -Infinity);
         if (a <= b) for (const k of [a, (a + b) / 2, b]) tope = Math.min(tope, e.yAt(el, k, px, pz) + 4.6);
@@ -210,17 +225,19 @@ export class VistaCarro {
       let tope = Infinity;
       const de = -Math.min(12, sp * 0.45);
       for (let k = de; k < cd + 3; k += 2.5) { const s = this.losa(v.pos.x - fx * k, v.pos.z - fz * k, this.y); if (s < tope) tope = s; }
-      if (tope < Infinity) {
-        const b = Math.max(tope - LOSA - 0.6, this.y + 1.3);
+      if (tope < Infinity || porta < Infinity) {
+        const b = Math.max(Math.min(tope - LOSA - 0.6, porta), this.y + 1.3);
         this.tope = this.bajo < 0.02 ? b : this.tope + (b - this.tope) * Math.min(1, dt * 8);
       }
-      this.bajo += ((tope < Infinity ? 1 : 0) - this.bajo) * Math.min(1, dt * (tope < Infinity ? 9 : 2.5));
+      const hay = tope < Infinity || porta < Infinity;
+      this.bajo += ((hay ? 1 : 0) - this.bajo) * Math.min(1, dt * (hay ? 9 : 2.5));
       if (this.bajo > 0.001 && y > this.tope) y += (this.tope - y) * this.bajo;
       // y nunca dentro de la losa, aunque no haya alcanzado a bajar
       const s = this.losa(px, pz, this.y);
       if (s < Infinity && y > s - LOSA - 0.45 && y < s + 1.4) y = Math.max(s - LOSA - 0.45, this.y + 1.2);
       y = Math.max(y, calzada(v, px, pz, v.y) + 0.8, heightAt(px, pz) + 0.8);
     }
+    if (porta < Infinity) y = Math.max(Math.min(y, this.portada(v, px, pz, true)), this.y + 1.2);
     if (o.sacude > 0) { px += (Math.random() - 0.5) * o.sacude * 0.14; y += (Math.random() - 0.5) * o.sacude * 0.14; pz += (Math.random() - 0.5) * o.sacude * 0.14; }
     this.pos.set(px, y, pz);
     const ade = 6 * (1 - Math.min(1, Math.max(0, this.pitch) / 0.6));
