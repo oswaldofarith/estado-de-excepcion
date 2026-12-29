@@ -86,7 +86,7 @@ for (const size of sizes) {
     for (let k = 0; k < 110 && lados.size < 2; k++) {
       const r = await page.evaluate(() => {
         const g = window.__gye, T = g.traffic;
-        T.life.headway = 60;
+        T.life.headway = 60; T.life.maxBuses = 24; // (con la frecuencia apurada, el cupo se llenaría con los de un solo sentido)
         for (let j = 0; j < 180; j++) { T.update(1 / 30, g.player); const b = T.life.buses.find((v) => v.dock.st === 'dwell' && v.dock.s.i === 57 && !v.__visto); if (b) { for (let q = 0; q < 45; q++) T.update(1 / 30, g.player); b.__visto = 1; const s = b.dock.s; return { sd: b.dock.sd, type: b.type, suben: s.waiting.filter((p) => p.board).length, van: T.life.walkers.length }; } }
         return null;
       });
@@ -104,7 +104,7 @@ for (const size of sizes) {
     check(size, 'hay gente que sube o baja', suben > 0, String(suben));
 
     // ---------- viajar desde la Plaza del Centenario y volver ----------
-    await page.evaluate(() => { window.__gye.traffic.life.headway = 240; window.__gye.wallet.add(5); });
+    await page.evaluate(() => { window.__gye.traffic.life.headway = 240; window.__gye.traffic.life.maxBuses = 6; window.__gye.wallet.add(5); });
     const viaje = async (a, n) => {
       await page.waitForTimeout(500);
       if (tel) await page.tap('#btn-metro'); else await page.keyboard.press('KeyB');
