@@ -1,0 +1,6 @@
+ok   tel: aparece con su modelo 
+ok   tel: se sube 
+ok   tel: anda, la rueda delantera y el manubrio giran, y él va sentado adentro {"antes":{"llantas":[0,0,0],"alto":0.001,"x":-2809.763671875,"z":-74.19071960449219,"h":-1.226126335710203,"vel":0,"lv":0,"dir":0,"horquilla":0,"manubrio":0,"ve":true,"sitio":[0.14,0,0],"alabeo":0},"recto":{"llantas":[0.001,0.001,0.001],"alto":0.001,"x":-2807.00732421875,"z":-81.8673095703125,"h":-1.2261302668636331,"vel":7.7,"lv":0,"dir":0,"horquilla":0,"manubrio":0,"ve":true,"sitio":[0.14,0,0],"alabeo":0},"va":{"llantas":[-0.002,0.004,-0.008],"alto":0,"x":-2805.216064453125,"z":-86.43077087402344,"h":-1.1146490576210148,"vel":8.8,"lv":0,"dir":-0.42,"horquilla":-0.42,"manubrio":-0.42,"ve":true,"sitio":[0.14,0,0],"alabeo":-0.048}}
+ok   tel: al chocar contra otro carro se abolla {"dent":true,"dentro":true,"ve":true,"d":2.3}
+ok   tel: se baja y queda de pie {"ve":true,"rx":0,"rz":0,"e":1,"pose":false}
+ok   tel: sin errores en la consola 
