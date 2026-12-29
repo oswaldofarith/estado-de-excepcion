@@ -66,7 +66,7 @@ export function pavedTest(r) {
 // manto de adoquines sobre la calzada (y del asfalto + 0.006), con UV en metros para que el dibujo no se estire
 const TILE = 2.4; // metros que cubre la textura
 export function addPaving(b, r, y, hfn, test) {
-  const STEP = 3;
+  const STEP = hfn ? 5 : 3; // en el cerro, los mismos puntos del asfalto (veredas.js): si no, el asfalto asoma entre los adoquines
   const pts = [];
   for (let i = 0; i < r.p.length; i += 2) pts.push([r.p[i], r.p[i + 1]]);
   // puntos cada 3 m con su distancia acumulada
@@ -103,6 +103,18 @@ export function addPaving(b, r, y, hfn, test) {
       for (let k = 0; k < run.length - 1; k++) { const a = base + k * 2; b.idx.push(a, a + 3, a + 1, a, a + 2, a + 3); }
     }
     i = j + 1;
+  }
+}
+// la vuelta de una calle adoquinada donde se junta con la siguiente (los remates de veredas.js), con el dibujo en el
+// sentido de la calle; plano.P da los puntos del borde
+export function addPavingRemates(b, plano, y, hfn, test) {
+  for (const m of plano.remates) {
+    const t = m.c.prop && test(m.c.r);
+    if (!t || !t(m.x, m.z)) continue;
+    const [ux, uz] = m.giro[0], o = b.count, v = (x, z) => b.vert(x, (hfn ? hfn(x, z) : 0) + y(m.c.r), z, 0, 1, 0, _white, ((x - m.x) * ux + (z - m.z) * uz + m.c.hw) / TILE, ((z - m.z) * ux - (x - m.x) * uz) / TILE);
+    v(m.x, m.z);
+    for (const g of m.giro) { const q = plano.P(m, g, 0); v(q[0], q[1]); }
+    for (let i = 1; i < m.giro.length; i++) b.idx.push(o, o + i + 1, o + i);
   }
 }
 const _white = new THREE.Color('#ffffff');
