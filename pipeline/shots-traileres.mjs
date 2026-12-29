@@ -50,6 +50,8 @@ for (const size of ['pc', 'tel']) for (const [name, x, z, via, hora] of spots) {
       const r = g.renderer, orig = r.render.bind(r);
       r.render = (sc, cam) => {
         if (cam === g.camera) {
+          // sin tarjeta gráfica pasa menos de un cuadro por segundo: mientras espera, adelanta el tráfico
+          if (via && !window.__sigue) for (let i = 0; i < 12 && !(S.v && S.d < 120); i++) { g.traffic.update(1 / 20, p); if (S.v) S.d = Math.hypot(S.v.pos.x - p.pos.x, S.v.pos.z - p.pos.z); }
           const tr = [...g.traffic.vehicles].filter((v) => v.t.trailer && v.driver === 'ai' && v.ai && v.ai.to);
           for (const v of tr) { S.vistos.add(v); const e = red[key(v.ai.from) + '>' + key(v.ai.to)]; if (e === undefined) S.fuera.push(v.ai.edge && (v.ai.edge.name || v.ai.edge.t)); }
           const en = tr.filter((v) => red[key(v.ai.from) + '>' + key(v.ai.to)] === via).map((v) => [Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z), v]).sort((a, b) => a[0] - b[0])[0];

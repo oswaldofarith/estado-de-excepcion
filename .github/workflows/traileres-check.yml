@@ -33,10 +33,12 @@ jobs:
         run: |
           git worktree add ../main origin/main && ln -s "$PWD/node_modules" ../main/node_modules
           mkdir -p sal
-          una() { n=$(basename "$1" .mjs); for d in . ../main; do t=aqui; [ "$d" = . ] || t=main; [ -f "$d/$1" ] || continue; (cd "$d" && timeout 420 node "$1") > "sal/$n.$t.txt" 2>&1; echo $? > "sal/$n.$t.cod"; done; echo "$n aquí $(cat sal/$n.aqui.cod) main $(cat sal/$n.main.cod 2>/dev/null)"; }
+          una() { n=$(basename "$1" .mjs); for d in . ../main; do t=aqui; [ "$d" = . ] || t=main; [ -f "$d/$1" ] || continue; (cd "$d" && timeout 420 node "$1") > "sal/$n.$t.txt" 2>&1; echo $? > "sal/$n.$t.cod"; done; if [ "$(cat sal/$n.aqui.cod)" != 0 ] && [ "$(cat sal/$n.main.cod 2>/dev/null)" = 0 ]; then for v in 1 2 3; do for d in . ../main; do t=aqui; [ "$d" = . ] || t=main; (cd "$d" && timeout 420 node "$1") > "sal/$n.$t.rep$v.txt" 2>&1; echo "  repite $n $t vez $v: $? $(grep FALLA sal/$n.$t.rep$v.txt | head -2 | cut -c1-200)" >> sal/repiten.txt; done; done; grep FALLA "sal/$n.aqui.txt" >> sal/repiten.txt; fi; echo "$n aquí $(cat sal/$n.aqui.cod) main $(cat sal/$n.main.cod 2>/dev/null)"; }
           export -f una
           ls pipeline/smoke*.mjs | grep -v smoke-pasos-juego | awk "NR % 5 == ${{ matrix.parte }}" | xargs -P 4 -I{} bash -c 'una {}' | tee sal/resumen-${{ matrix.parte }}.txt
           awk '$3 != 0 && $5 == 0 { print "peor que main:", $0; m = 1 } END { exit m }' sal/resumen-${{ matrix.parte }}.txt
+      - if: always()
+        run: cat sal/repiten.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'pruebas-${{ matrix.parte }}', path: sal }
