@@ -843,7 +843,7 @@ export class World {
     const drapedAreas = d.areas.filter((a) => a.k !== 'pier' && areaTouchesHill(a.p));
     if (hilly || drapedAreas.length) {
       const N = 40, S = C / N;
-      const hunde = hilly ? hundirSuelo([plano.calles, ch.encima], x0, z0, S, N) : null; // debajo de las calzadas
+      const hunde = hilly ? hundirSuelo([plano.calles, ch.encima], x0, z0, S, N, heightAt) : null; // debajo de las calzadas
       const base = flat.count;
       const gc = new THREE.Color();
       for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {

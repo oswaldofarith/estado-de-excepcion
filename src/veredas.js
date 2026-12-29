@@ -84,18 +84,23 @@ export function callesEncima(reg, i, j, C) {
 // malla y la calzada se apoyan en el relieve en puntos distintos y sin esto la tierra asomaba sobre el asfalto. Solo se
 // baja lo que se dibuja; la altura por donde ruedan los carros no cambia.
 export const HUNDE = 0.22;
-export function hundirSuelo(listas, x0, z0, paso, n) {
-  const out = new Float32Array((n + 1) * (n + 1));
+export function hundirSuelo(listas, x0, z0, paso, n, H = null) {
+  const out = new Float32Array((n + 1) * (n + 1)), R = 2.4;
+  // junto a un talud la malla une el punto que cae bajo la calzada con los de afuera, y ese pliegue tapaba el borde y la
+  // vereda: ahí el punto de adentro (que no se ve) baja más, según cuánto quiebra el suelo
+  const quiebre = (x, z) => { const h = H(x, z) * 2; let q = 0; for (const [a, b] of [[paso, 0], [0, paso], [paso, -paso], [paso, paso]]) q = Math.max(q, Math.abs(H(x + a, z + b) + H(x - a, z - b) - h)); return q; };
   for (const calles of listas) for (const c of calles || []) {
     const p = c.p, hw = c.hw;
     for (let k = 0; k < p.length - 2; k += 2) {
       const ax = p[k], az = p[k + 1], dx = p[k + 2] - ax, dz = p[k + 3] - az, L2 = dx * dx + dz * dz || 1;
-      const i0 = Math.max(0, Math.ceil((Math.min(ax, ax + dx) - hw - x0) / paso)), i1 = Math.min(n, Math.floor((Math.max(ax, ax + dx) + hw - x0) / paso));
-      const j0 = Math.max(0, Math.ceil((Math.min(az, az + dz) - hw - z0) / paso)), j1 = Math.min(n, Math.floor((Math.max(az, az + dz) + hw - z0) / paso));
+      const i0 = Math.max(0, Math.ceil((Math.min(ax, ax + dx) - hw - R - x0) / paso)), i1 = Math.min(n, Math.floor((Math.max(ax, ax + dx) + hw + R - x0) / paso));
+      const j0 = Math.max(0, Math.ceil((Math.min(az, az + dz) - hw - R - z0) / paso)), j1 = Math.min(n, Math.floor((Math.max(az, az + dz) + hw + R - z0) / paso));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const x = x0 + i * paso, z = z0 + j * paso, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2));
         const d = hw - Math.hypot(x - ax - dx * t, z - az - dz * t); // metros desde el borde hacia adentro
-        if (d > 0) { const o = j * (n + 1) + i; out[o] = Math.max(out[o], Math.min(HUNDE, 0.08 + d * 0.1)); }
+        if (d <= (H ? -R : 0)) continue;
+        const q = H ? quiebre(x, z) : 0, o = j * (n + 1) + i; // d < 0: bajo la vereda
+        out[o] = Math.max(out[o], d > 0 ? Math.min(HUNDE, 0.08 + d * 0.1) + Math.min(0.5, q * 0.3) : q > 0.1 ? Math.min(0.2, 0.05 + q * 0.2) : 0);
       }
     }
   }
