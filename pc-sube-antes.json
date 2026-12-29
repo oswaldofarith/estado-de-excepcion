@@ -1,0 +1,82 @@
+{
+ "parte": "sube",
+ "op": [
+  "antes"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "pc-sube-antes-izq-cerca": {
+   "st": "ok",
+   "off": "ok",
+   "dentro": true,
+   "c": {
+    "el": false,
+    "muñeco": true,
+    "pose": false,
+    "x": -0.25,
+    "y": 0,
+    "z": 0,
+    "giro": 0,
+    "vel": 0
+   },
+   "fuera": true,
+   "giro": [
+    0,
+    0
+   ],
+   "e": 1,
+   "capas": 1
+  },
+  "pc-sube-antes-izq-arriba": {
+   "st": "ok",
+   "off": "ok",
+   "dentro": true,
+   "c": {
+    "el": false,
+    "muñeco": true,
+    "pose": false,
+    "x": -0.25,
+    "y": 0,
+    "z": 0,
+    "giro": 0,
+    "vel": 0
+   },
+   "fuera": true,
+   "giro": [
+    0,
+    0
+   ],
+   "e": 1,
+   "capas": 1
+  },
+  "pc-sube-antes-der-cerca": {
+   "st": "ok",
+   "off": "ok",
+   "dentro": true,
+   "c": {
+    "el": false,
+    "muñeco": true,
+    "pose": false,
+    "x": -0.25,
+    "y": 0,
+    "z": 0,
+    "giro": 0,
+    "vel": 0
+   },
+   "fuera": true,
+   "giro": [
+    0,
+    0
+   ],
+   "e": 1,
+   "capas": 1
+  }
+ },
+ "fallas": 0
+}
