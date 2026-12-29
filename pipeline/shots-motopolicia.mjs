@@ -224,7 +224,7 @@ if (parte === 'poses') {
 } else if (parte === 'barrios') { // el juego solo, con su tráfico y su gente
   const Z0 = [['Las Malvinas', -2623, 4826], ['El Guasmo', -2200, 8200], ['Isla Trinitaria', -4600, 5200], ['Suburbio', -6000, 3300], ['Monte Sinaí', -12754, -8509], ['Flor de Bastión', -9845, -10305]];
   const lista = tel ? [Z0[1], Z0[3], Z0[4]] : Z0, max = tel ? 1 : 2;
-  await E(() => { window.__gye.player.near = null; });
+  await E((tel) => { window.__gye.police.lowSpec = tel; }, tel); // esta máquina cuenta como teléfono por sus pocos núcleos
   for (const [nom, x, z] of [...lista, ['Centro', 53, -565]]) {
     const r = await E(async ([x, z, centro]) => {
       const g = window.__gye, H = window.__H, P = g.player, Q = g.police, S = { t: null, max: 0, todas: 0, dist: 0, fuera: 0, n: 0, trabada: 0, dos: 0 }; Q.level = 0; for (const c of [...Q.cars]) Q.dropCar(c);
@@ -266,7 +266,7 @@ if (parte === 'poses') {
       const capas = (o) => { const q = new Set(); o.traverse((m) => m.isMesh && q.add(m.layers.mask)); return [...q].join(); };
       // la pareja, delante de la mía
       H.conPatrullas(); let c = null, pareja = null; const pasa = P.pos.x; c = window.__c || (window.__c = await H.patrulla('moto', 53, -565, h, true)); H.sinPatrullas();
-      if (c) { c.lights = true; const co = Math.cos(v.heading), si = Math.sin(v.heading), pega = () => { c.pos.x = v.pos.x + co * 5; c.pos.z = v.pos.z + si * 5; c.heading = v.heading; c.el = v.el; c.elQ = v.elQ; c.lift = v.lift; c.xray = v.xray; c.vel.x = c.vel.z = 0; }; const sy = c.sync.bind(c); c.sync = () => { pega(); sy(); }; v.vel.x = v.vel.z = 0; H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); for (let k = 0; k < 40; k++) { await H.corre(0.1); const u = c.mesh.userData.body.userData; if (u.partes && u.par) break; await espera(100); } await H.corre(0.3); pareja = { capas: capas(c.mesh.userData.body), lift: c.lift, ...H.ve(c) }; }
+      if (c) { c.lights = true; const co = Math.cos(v.heading), si = Math.sin(v.heading), pega = () => { c.pos.x = v.pos.x + co * 5; c.pos.z = v.pos.z + si * 5; c.heading = v.heading; c.el = v.el; c.elQ = v.elQ; c.lift = v.lift; c.xray = v.xray; c.vel.x = c.vel.z = 0; }; c.keep = true; const va = () => { pega(); c.sync(); }; v.vel.x = v.vel.z = 0; H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); for (let k = 0; k < 40; k++) { await H.corre(0.1, va); const u = c.mesh.userData.body.userData; if (u.partes && u.par) break; await espera(100); } await H.corre(0.6, va); va(); pareja = { capas: capas(c.mesh.userData.body), lift: c.lift, ...H.ve(c) }; }
       return { pareja, ...H.como(v), moto: capas(v.mesh.userData.body), suyas: capas(P.mesh), lift: v.lift, n: p.n };
     }, [baja, ID]);
     bien(`túnel ${vista}`, r); check(`túnel ${vista}: adentro, toda en la misma capa`, r.moto === r.suyas && r.lift < -1.5, r); check(`túnel ${vista}: la pareja, en la misma capa`, !r.pareja || r.pareja.capas === r.moto, r.pareja); await foto(`${pre}-${vista}`);
