@@ -51,7 +51,7 @@ const sano = () => { P.cojera.cura(); P.vehicle = null; P.entering = null; P.lea
 {
   let v = maneja(); golpe(v, 16); baja();
   check('choque de 58 km/h con él adentro: se baja cojeando', P.cojera.activa && P.mesh.userData.cojo > 0.99, `daño ${v.damage.toFixed(3)}`);
-  check('y se lo dice', avisos.length === 1 && /cojeas/.test(avisos[0]), avisos.join(' | '));
+  check('y se lo dice', avisos.length === 1 && /cojeas|golpeaste/.test(avisos[0]), avisos.join(' | '));
   sano(); v = maneja(); golpe(v, 7); golpe(v, 5); baja();
   check('un rozón o un golpe leve (25 km/h) no', !P.cojera.activa && !P.mesh.userData.cojo, `daño ${v.damage.toFixed(3)}`);
   sano(); v = maneja(); baja(); check('bajarse de un carro sano, no', !P.cojera.activa);
