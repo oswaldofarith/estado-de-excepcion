@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
+import { SOLO_BUS } from './solobus.js';
 
 const glassMat = new THREE.MeshLambertMaterial({ color: '#a9d6e2', transparent: true, opacity: 0.38, depthWrite: false });
 const apGlassMat = new THREE.MeshLambertMaterial({ color: '#7fcfb5', transparent: true, opacity: 0.45, depthWrite: false });
@@ -126,19 +127,20 @@ export class Metrovia {
     }
   }
 
-  // «BUS SOLO» y la flecha pintados en el carril, antes de llegar al andén (fwd: sentido de marcha a lo largo de u)
-  busSolo(g, s, f, v, fwd, L) {
+  // «SOLO BUS» y la flecha pintados antes de llegar al andén, al centro del carril del bus (solobus.js)
+  busSolo(g, s) {
     const mat = busSoloMat();
     if (!mat) return;
-    const u = -fwd * (L / 2 + 7.5), [x, z] = f.P(u, v);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 6.5), mat);
-    m.rotation.x = -Math.PI / 2;
-    const hold = new THREE.Group();
-    const fx = fwd * f.ux, fz = fwd * f.uz;
-    hold.position.set(x, heightAt(x, z) + 0.135, z);
-    hold.rotation.y = Math.atan2(-fx, -fz);
-    hold.add(m);
-    g.add(hold);
+    for (const [x, z, a] of SOLO_BUS[`${s.x},${s.z}`] || []) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 6.5), mat);
+      const c = Math.cos(a), n = Math.sin(a);
+      m.rotation.x = -Math.PI / 2 + Math.atan((heightAt(x + 3 * c, z + 3 * n) - heightAt(x - 3 * c, z - 3 * n)) / 6); // acostado en la cuesta
+      const hold = new THREE.Group();
+      hold.position.set(x, heightAt(x, z) + 0.135, z);
+      hold.rotation.y = Math.atan2(-c, -n);
+      hold.add(m);
+      g.add(hold);
+    }
   }
 
   // parada a nivel de la vereda (Troncal 4): andén bajo cercado con rejas, techo a dos aguas de lámina roja
@@ -175,7 +177,7 @@ export class Metrovia {
     for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 - (sd > 0 ? 0.1 : 0.3)), EAVE - 0.18, L + 0.2, 0.18, 0.12, COL.steel);
     bx(gl, 0, 0, EAVE - 0.06, L - 1, 0.05, 0.22, '#fff1c8');
     this.nameSigns(g, s, f, L / 2 + 0.46, Math.min(W + 0.9, 5.5), EAVE - 0.38);
-    this.busSolo(g, s, f, -(W / 2 + 1.6), 1, L);
+    this.busSolo(g, s);
     return this.finish(g, b, gl, gb, rf);
   }
 
@@ -306,7 +308,7 @@ export class Metrovia {
       for (const e of [-1, 1]) bx(b, k * L * 0.25 + 2 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
     }
     this.nameSigns(g, s, f, L / 2 + 1.16, Math.min(W + 1.4, 7), EAVE - 0.42);
-    for (const sd of doorSides) this.busSolo(g, s, f, sd * (W / 2 + 1.7), sd, L);
+    this.busSolo(g, s);
     return this.finish(g, b, gl, gb, rf);
   }
 
@@ -394,7 +396,7 @@ export class Metrovia {
     g.add(glass);
     this._agb = null;
     this.nameSigns(g, s, f, L / 2 + 2.6, W, edgeY - 0.1);
-    for (const sd of doorSides) this.busSolo(g, s, f, sd * (W / 2 + 1.7), sd, L);
+    this.busSolo(g, s);
     return g;
   }
 }
@@ -506,8 +508,8 @@ function busSoloMat() {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = '900 118px system-ui, -apple-system, Helvetica, Arial, sans-serif';
   // letras altas y angostas, como las pintadas en la calzada
-  g.save(); g.translate(128, 330); g.scale(0.78, 1.5); g.fillText('BUS', 0, 0); g.restore();
-  g.save(); g.translate(128, 530); g.scale(0.6, 1.5); g.fillText('SOLO', 0, 0); g.restore();
+  // (de ancho, 2 m a lo sumo con cualquier tipo de letra: caben en el carril más angosto sin tocar las líneas)
+  for (const [t, y, k] of [['BUS', 330, 0.78], ['SOLO', 530, 0.6]]) { g.save(); g.translate(128, y); g.scale(Math.min(k, 197 / g.measureText(t).width), 1.5); g.fillText(t, 0, 0); g.restore(); }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
