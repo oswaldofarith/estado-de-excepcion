@@ -1,0 +1,98 @@
+name: Los escalones de la Metrovía (prueba)
+
+# El protagonista y la gente sobre los escalones y andenes de todas las paradas, comparado con main.
+# Las capturas quedan en las ramas «capturas-escalones-<parte>».
+on:
+  workflow_dispatch:
+  push:
+    branches: [escalones-metrovia]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: escalones-check-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  medicion: # la cuenta de paradas con la falla y los recorridos: lo primero que interesa
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node pipeline/smoke-escalones.mjs
+  node: # todas las pruebas rápidas del juego, de cuatro en cuatro
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          cat > /tmp/compara.sh <<'FIN'
+          f=$1; R="$GITHUB_WORKSPACE"
+          [ -e /tmp/main/pipeline/$f ] || { echo "MAL Y ES NUEVA $f"; touch /tmp/rota; exit 0; }
+          if (cd /tmp/main && timeout 300 node pipeline/$f > /tmp/main-$f.txt 2>&1); then
+            for k in 2 3; do (cd "$R" && timeout 300 node pipeline/$f > /tmp/$f.$k.txt 2>&1) && { echo "A VECES FALLA (al intento $k pasó) $f"; exit 0; }; done
+            echo "ROTA EN LA RAMA $f"; grep -a "FALLA\|MAL\|Error" /tmp/$f.3.txt | head -5; touch /tmp/rota
+          else echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt | sed "s#$R##"); fi
+          exit 0
+          FIN
+          xargs -P4 -I{} bash /tmp/compara.sh {} < /tmp/mal
+          [ ! -e /tmp/rota ]
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [pc-1, pc-2, tel-1, tel-2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: El juego como está en main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main && npm run build
+      - name: Chromium para las capturas
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.parte }})
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          [ -d /tmp/main/dist ] && (cd /tmp/main && npx vite preview --port 4174 --strictPort) &
+          sleep 4
+          ANTES=http://localhost:4174/ node pipeline/shots-escalones.mjs capturas "$PARTE"
+      - name: Guardar capturas en la rama capturas-escalones-<parte>
+        if: always()
+        env:
+          CAP: capturas-escalones-${{ matrix.parte }}
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"

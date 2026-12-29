@@ -6,6 +6,7 @@
 // que el jugador anda cerca, se arma un índice de sus triángulos que miran hacia arriba en celdas de 2 m,
 // repartido en varios cuadros para no trabar el juego. Mientras no esté listo, vale el terreno, como antes.
 import { heightAt } from './terrain.js';
+import { pisoAnden } from './anden.js';
 
 const CS = 2; // celda del índice (m)
 const MAX_UP = 0.42; // lo más alto que se sube de un paso (bordillo 0,18; parterre 0,24; muelle 0,35)
@@ -104,6 +105,13 @@ export function groundY(x, z, ref) {
   const g = pisoDe(e, x, z, (ref ?? base) + MAX_UP);
   return g === -Infinity ? base : g;
 }
+// Lo mismo, para quien anda a pie: además, los andenes, rampas y escaleras de la Metrovía (anden.js), que se arman aparte de
+// las cuadras. Los carros usan groundY: a un andén no suben. cuerpo: es el punto donde está parado, no un pie que tantea; si
+// ahí hay un andén, está encima aunque venga de más abajo (apareció ahí al cargar la partida o lo bajaron de un carro).
+export function pisoPie(x, z, ref, cuerpo = false) {
+  const g = groundY(x, z, ref), a = pisoAnden(x, z);
+  return a > g && (cuerpo || ref === undefined || a <= ref + MAX_UP) ? a : g;
+}
 // Para el agua que salpica (salpica.js): qué tan plano es lo que se pisa en (x, z), si es un piso donde se dibujan
 // charcos (0 si es otra cosa: gradas, el tablero de un puente, o una cuadra que todavía no está lista). Deja la altura en pisoAgua.y
 export const pisoAgua = { y: 0 };
@@ -138,6 +146,9 @@ const SUBE = 0.3; // la gente sube bordillos y parterres, no basureros ni muros
 export function pisoGente(x, z, y, alto = y - heightAt(x, z) > 0.02) {
   const ch = chunkOf(x, z);
   const e = ch && indexFor(ch, false);
+  // en un andén de la Metrovía o en su rampa manda lo dibujado: ni metido en el escalón ni flotando encima
+  const an = pisoAnden(x, z);
+  if (an > -Infinity) return e ? Math.max(an, pisoDe(e, x, z, an + SUBE)) : an;
   if (!e) return NaN;
   const g = pisoDe(e, x, z, y + SUBE);
   return alto ? Math.max(g, y) : g === -Infinity ? heightAt(x, z) : g;

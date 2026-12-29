@@ -157,6 +157,7 @@ export class Damage {
     this.dented = new Set();
     this.burning = new Set();
     this.nearFire = null; // el fuego más cercano al jugador, para el sonido { d, i }
+    this.onGolpe = null; // (carro, m/s que perdió, si quedó sin motor): un golpe con el jugador adentro
     this.onEvent = null; // (tipo, carro, dato): 'dead' | 'fire' | 'boom'
     this.t = 0;
   }
@@ -220,7 +221,9 @@ export class Damage {
     // a 80 km/h unos ocho, y uno de 110 km/h o más deja cualquier carro sin motor de una vez
     const sev = clamp((hit.imp - 4) / 18, 0, 1);
     const m = v.t.mass || 1;
+    const antes = !!v.dead;
     this.hurt(v, (0.005 + 0.13 * Math.pow(sev, 1.8) + Math.max(0, hit.imp - 24) * 0.12) / Math.pow(m, 0.3));
+    if (isPlayer && this.onGolpe) this.onGolpe(v, hit.imp, !antes && !!v.dead);
     // chispas en el punto del golpe
     const y = v.y + 0.6;
     const n = Math.round((this.lowSpec ? 5 : 9) * (0.4 + sev));

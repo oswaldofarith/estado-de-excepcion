@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
+import { bajoTecho, pisoAnden } from './anden.js';
 import { Traffic } from './traffic.js';
 import { setTrailerRoads } from './traileres.js';
 import { randomLook } from './crowd.js';
@@ -328,6 +329,7 @@ async function boot() {
     return null;
   };
   traffic.onRemove = (v) => damage.release(v);
+  damage.onGolpe = (v, imp, destrozado) => player.cojera.choca(v, imp, destrozado); // si se baja, cojea (cojera.js)
   // carro destrozado, en llamas o que explota: aviso, sonido y sacudón de cámara
   damage.onEvent = (type, v, d) => {
     if (type === 'fire' && v === player.vehicle) hud.toast('<b>¡Tu carro se está quemando!</b>Bájate y aléjate antes de que explote.', 5);
@@ -621,7 +623,7 @@ function footFree(x, z) {
   if (x < B.minX + 5 || x > B.maxX - 5 || z < B.minZ + 5 || z > B.maxZ - 5) return false;
   if (world.blocked(x, z, 0.3)) return false;
   _fp.x = x; _fp.z = z;
-  world.collide(_fp, 0.6, _fo);
+  world.collide(_fp, 0.6, _fo, true);
   return !_fo.hit;
 }
 // ¿está sobre la calzada de una calle para carros? (mejor dejarlo en la vereda)
@@ -796,7 +798,7 @@ async function doTravel(d, road, op = null) {
     // mira hacia el punto marcado; si llegó justo ahí, hacia su carro
     player.heading = dt > 3 ? Math.atan2(d.z - foot.z, d.x - foot.x) : dc < 40 ? Math.atan2(ownCar.pos.z - foot.z, ownCar.pos.x - foot.x) : player.heading;
   }
-  player.speed = 0;
+  player.speed = 0; player.cojera.cura();
   lastVeh = player.vehicle;
   // la cámara salta de una vez, sin cruzar la ciudad volando
   const gy = heightAt(player.pos.x, player.pos.z);
@@ -875,7 +877,7 @@ async function metroTo(s, info) {
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   landmarks.prepare(s.x, s.z, 60); // la estación ya armada al llegar (en un teléfono lento aparecía después)
   const q = stationFoot(s);
-  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0;
+  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0; player.cojera.cura();
   lastVeh = null;
   const gy = heightAt(player.pos.x, player.pos.z);
   camPos.set(player.pos.x, gy + camH, player.pos.z + camH * 0.42);
@@ -928,7 +930,7 @@ async function aeroTo(f, info) {
   const wait = RIDE_MIN - (performance.now() - t0);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   const q = aeroFoot(f);
-  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0;
+  player.pos.x = q.x; player.pos.z = q.z; player.heading = q.h; player.speed = 0; player.cojera.cura();
   lastVeh = null;
   const gy = heightAt(player.pos.x, player.pos.z);
   camPos.set(player.pos.x, gy + camH, player.pos.z + camH * 0.42);
@@ -1102,6 +1104,7 @@ function toggleView() {
   try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
   hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
 }
+let camTope = 0, camBajo = 0; // bajo el techo de un andén: hasta qué altura sube la cámara, y cuánto se aplica (0 a 1)
 function updateLowView(dt, v, gy) {
   const want = lowView && !v;
   lowT += ((want ? 1 : 0) - lowT) * Math.min(1, dt * 2.6);
@@ -1167,6 +1170,12 @@ function updateLowView(dt, v, gy) {
   camDist = free < camDist ? free : camDist + (free - camDist) * Math.min(1, dt * 2.5);
   const lift = Math.max(0, 1.8 - camDist) * 0.8; // muy pegado a una pared: sube un poco para no tapar al personaje
   lowPos.set(pivot.x - fx * cp * camDist, pivot.y + spch * camDist + lift, pivot.z - fz * cp * camDist);
+  // en un andén de la Metrovía la cámara va por debajo del techo y del letrero de la entrada (si no, los atraviesa); se
+  // acomoda de a poco, ya desde la rampa
+  const est = bajoTecho(player.pos.x, player.pos.z, 1.5) || bajoTecho(lowPos.x, lowPos.z, 0.5);
+  if (est) camTope = est.y + 1.9;
+  camBajo += ((est ? 1 : 0) - camBajo) * Math.min(1, dt * 5);
+  if (camBajo > 0.001 && lowPos.y > camTope) lowPos.y += (camTope - lowPos.y) * camBajo;
   const floor = heightAt(lowPos.x, lowPos.z) + 0.5;
   if (lowPos.y < floor) lowPos.y = floor;
   const ahead = 8;
@@ -1251,6 +1260,9 @@ function frame(now) {
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
+  // desde arriba, el techo de la estación donde está el personaje se quita para que se lo vea subir y andar por el andén
+  const est = !player.vehicle && lowT < 0.5 && pisoAnden(player.pos.x, player.pos.z) > -Infinity ? bajoTecho(player.pos.x, player.pos.z) : null;
+  if (landmarks.north && landmarks.north.metrovia) landmarks.north.metrovia.destapa(est && est.clave);
   salpica.update(dt, { vehicles: traffic.vehicles, wet: lluvia.wet, px: player.pos.x, pz: player.pos.z, player, env: sndEnv, cam: camera, alto: renderer.domElement.height, cielo: daynight.sky }); // el agua de los charcos, a los lados
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
@@ -1403,4 +1415,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
