@@ -40,7 +40,7 @@ export class VistaCarro {
   // desde: hacia dónde miraba la cámara, para que gire hasta quedar detrás en vez de saltar
   empieza(v, desde) {
     this.v = v; this.yaw = Number.isFinite(desde) ? desde : v.heading; this.gx = 0; this.pitch = 0; this.hold = 0; this.rev = 0; this.reversa = false; this.sg = 0;
-    this.y = v.y; this.D = null; this.cd = null; this.pend = 0; this.bajo = 0; this.tope = 0; this.parado = 0; this.falta = 0;
+    this.y = v.y; this.D = null; this.cd = null; this.pend = 0; this.bajo = 0; this.tope = 0; this.parado = 0; this.falta = 0; this.lado = 0;
     this.ux = v.pos.x; this.uz = v.pos.z;
   }
 
@@ -69,8 +69,9 @@ export class VistaCarro {
     return r;
   }
 
-  // las columnas de los pasos elevados, por cuadros de 30 m (la misma cuenta que las dibuja en elevated.js)
-  columna(x, z, y) {
+  // las columnas de los pasos elevados, por cuadros de 30 m (la misma cuenta que las dibuja en elevated.js). Se las
+  // esquiva: devuelve cuánto hacerse a un lado (hacia la derecha de quien mira) para no atravesar la que venga
+  columna(x, z, y, fx, fz, sp) {
     if (!this.cols) {
       this.cols = new Map();
       const el = this.world.elev;
@@ -89,19 +90,31 @@ export class VistaCarro {
       }
     }
     const i = Math.floor(x / 30), j = Math.floor(z / 30);
+    let r = 0;
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
       const l = this.cols.get((i + a) * 100003 + j + b);
-      if (l) for (const c of l) if (y < c.y && dentro(x - c.x, z - c.z, c.h, 0.8 + 0.4, c.hw + 0.4)) return true;
+      if (l) for (const c of l) {
+        if (y >= c.y) continue;
+        const dx = c.x - x, dz = c.z - z, de = Math.abs(dx * fx + dz * fz), la = dz * fx - dx * fz;
+        const co = Math.abs(Math.cos(c.h) * fx + Math.sin(c.h) * fz), se = Math.sqrt(Math.max(0, 1 - co * co));
+        const hu = co * 0.8 + se * c.hw + 0.5, hs = se * 0.8 + co * c.hw + 0.5;
+        if (Math.abs(la) >= hs) continue;
+        const w = clamp(1 - (de - hu - sp * 0.15) / Math.max(5, sp * 0.45), 0, 1);
+        if (!w) continue;
+        // por el lado más corto, o por el que ya iba
+        const izq = Math.abs(this.lado) > 0.4 ? this.lado < 0 : la > 0, q = (izq ? la - hs : la + hs) * w * w * (3 - 2 * w);
+        if (Math.abs(q) > Math.abs(r)) r = q;
+      }
     }
-    return false;
+    return clamp(r, -5, 5);
   }
 
-  // qué tan atrás cabe la cámara mirando hacia yaw, sin edificios, vehículos altos ni columnas de puentes en medio
+  // qué tan atrás cabe la cámara mirando hacia yaw, sin edificios ni vehículos altos en medio
   cabe(v, yaw, desde, D, cp, alza, h0, sube) {
     const fx = Math.cos(yaw) * cp, fz = Math.sin(yaw) * cp, H = Math.max(1.4, v.t.H || 1.5), w = this.world;
     for (let k = desde; k <= D + 0.01; k += 0.5) {
       const x = v.pos.x - fx * k, z = v.pos.z - fz * k, y = this.y + H + 0.3 + (h0 + alza - H - 0.3) * (k / D);
-      if ((!sube && w.blocked(x, z, 0.35) && !w.inWater(x, z)) || this.alto(x, y, z) || (!sube && this.columna(x, z, y))) return k - 0.6;
+      if ((!sube && w.blocked(x, z, 0.35) && !w.inWater(x, z)) || this.alto(x, y, z)) return k - 0.6;
     }
     return D;
   }
@@ -164,6 +177,11 @@ export class VistaCarro {
     if (libre < this.cd) this.cd = libre;
     const cd = Math.min(this.cd, D);
     let px = v.pos.x - fx * cp * cd, pz = v.pos.z - fz * cp * cd;
+
+    // por debajo de un puente se hace a un lado de las columnas, y vuelve despacio para no culebrear entre una y otra
+    const col = libre0 ? 0 : this.columna(px, pz, this.y + h0, fx, fz, sp);
+    this.lado += (col - this.lado) * Math.min(1, dt * (Math.abs(col) > Math.abs(this.lado) ? 11 : 1.3));
+    if (Math.abs(this.lado) > 0.01 && (libre0 || !world.blocked(px - fz * this.lado, pz + fx * this.lado, 0.35))) { px -= fz * this.lado; pz += fx * this.lado; }
 
     // cuesta: la cámara sube o baja con el piso que tiene debajo
     const piso = tunel ? this.y : calzada(v, px, pz, v.y);

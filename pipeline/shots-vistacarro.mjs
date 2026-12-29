@@ -103,8 +103,13 @@ await E((antes) => {
     for (let k = 3; k < d - 5; k += 2) { const a = cx + (dx * k) / d, b = cz + (dz * k) / d; if (W.blocked(a, b) && !W.inWater(a, b)) return 0; }
     return d;
   };
+  let todas = null; // columnas de los pasos elevados, como en elevated.js
+  const cols = (x, z) => {
+    if (!todas) { todas = []; const el = g.elevated; for (const p of el.paths) { if (p.kind !== 'o') continue; let last = -99; for (const q of el.samples(p, p.sA, p.sB, 3)) { const h = el.yAt(p, q.s, q.x, q.z); if (h - g.suelo.heightAt(q.x, q.z) > 3 && q.s - last > 16) { last = q.s; todas.push({ x: q.x, z: q.z, y: h - 1, h: Math.atan2(q.tz, q.tx), hw: p.w * 0.275 }); } } } }
+    return todas.filter((q) => Math.abs(q.x - x) < 8 && Math.abs(q.z - z) < 8);
+  };
   H.vigila = () => {
-    const m = { n: 0, edificio: 0, losa: 0, vehiculo: 0, suelo: 0, tapa: 0, salto: 0, giro: 0, vmax: 0, dmin: 99, carros: [], gente: [], trozos: [], ej: [] };
+    const m = { n: 0, edificio: 0, losa: 0, vehiculo: 0, suelo: 0, tapa: 0, columna: 0, salto: 0, giro: 0, vmax: 0, dmin: 99, carros: [], gente: [], trozos: [], ej: [] };
     const V0 = new Set(T.vehicles), G0 = new Set(T.peds), K0 = new Set([...W.chunks].filter(([, c]) => c.state === 'built').map(([k]) => k));
     let px = null, py, pz, pm;
     m.paso = (v) => {
@@ -117,6 +122,7 @@ await E((antes) => {
       if (!(v.el && v.el.kind === 't') && !sobre && c.y < g.suelo.heightAt(c.x, c.z) + 0.3) apunta('suelo');
       for (const o of T.vehicles) if (o !== v && Math.hypot(o.pos.x - c.x, o.pos.z - c.z) < 12 && c.y < o.y + o.t.H && c.y > o.y && caja(c.x - o.pos.x, c.z - o.pos.z, o.heading, o.t.L / 2, o.t.W / 2)) { apunta('vehiculo'); break; }
       if (caja(c.x - v.pos.x, c.z - v.pos.z, v.heading, v.t.L / 2 + 0.2, v.t.W / 2 + 0.2) && c.y < v.y + v.t.H) apunta('vehiculo');
+      if (Math.abs(v.lift) < 1.2 && cols(c.x, c.z).some((q) => c.y < q.y && caja(c.x - q.x, c.z - q.z, q.h, 0.8, q.hw))) apunta('columna');
       m.dmin = Math.min(m.dmin, Math.hypot(c.x - v.pos.x, c.z - v.pos.z));
       if (px !== null) { m.salto = Math.max(m.salto, Math.hypot(c.x - px - v.vel.x / 60, c.y - py, c.z - pz - v.vel.z / 60)); m.giro = Math.max(m.giro, Math.abs(ang(pm, H.mira())) * D * 60); }
       px = c.x; py = c.y; pz = c.z; pm = H.mira();
@@ -133,7 +139,7 @@ await E((antes) => {
 const foto = async (n) => { await E(() => { window.__ver = true; window.__tick(); window.__tick(); }); await page.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 86, timeout: 120000 }).catch((e) => console.log('sin captura', n, String(e).split('\n')[0])); await E(() => { window.__ver = false; }); };
 const H0 = Math.atan2(-450 + 565, 24 - 53);
 const pre = `${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${antes ? '-antes' : ''}`;
-const limpio = (n, m) => check(`${n}: la cámara no se mete en nada`, m.edificio + m.losa + m.vehiculo + m.suelo <= m.n * 0.004, m);
+const limpio = (n, m) => check(`${n}: la cámara no se mete en nada`, m.edificio + m.losa + m.vehiculo + m.suelo + m.columna <= m.n * 0.004, m);
 
 if (parte === 'tipos') {
   const tipos = ['propio', 'sedan', 'taxi', 'moto_', 'mototaxi', 'bus_urbano', 'metro', 'rig_p0', 'camion_p0', 'ambulancia', 'basura', 'mixer_0', 'pol_', 'm_chevrolet_tahoe'];
