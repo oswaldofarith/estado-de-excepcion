@@ -197,12 +197,15 @@ export class Traffic {
     return Math.max(0, cupoMototaxis(this.maxCars * this.density().car * this.scale, metros) - hay);
   }
 
-  // una mototaxi nueva en una calle de su sector, fuera de la vista y casi siempre viniendo hacia el jugador
+  // una mototaxi nueva en una calle de su sector, fuera de la vista y casi siempre viniendo hacia el jugador; si ya tiene
+  // dos al lado, casi siempre para otra parte: que no se le junten donde se quede parado
   spawnMototaxi(px, pz) {
     const e = randomEdgeAround(px, pz, 80, 180, (e) => e.drive && !e.steps && this.popular(e) && this.conSalida(e));
     if (!e) return null;
     const viene = Math.hypot(e.b.x - px, e.b.z - pz) < Math.hypot(e.a.x - px, e.a.z - pz);
-    const forward = e.oneway || (Math.random() < 0.8 ? viene : !viene);
+    let junto = 0;
+    for (const v of this.vehicles) if (v.t.group === 'mototaxi' && v.driver === 'ai' && Math.hypot(v.pos.x - px, v.pos.z - pz) < 70) junto++;
+    const forward = e.oneway || (Math.random() < (junto < 2 ? 0.8 : 0.2) ? viene : !viene);
     return this.nace('mototaxi', e, forward ? e.a : e.b, forward ? e.b : e.a);
   }
 
