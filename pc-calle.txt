@@ -1,0 +1,3 @@
+ok    pc-calle: uno del tráfico anda por su ruta y se dobla en la esquina {"res":[["con",74,191,19,1]],"mejor":74}
+ok    pc-calle: en el puerto hay parqueados, con y sin contenedor, y de cerca son de verdad [["rig_p0",true,"rig_p1",1],["rig_p10",true,"rig_p11",1]]
+ok    pc-calle: sin errores en la consola 
