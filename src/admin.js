@@ -514,7 +514,8 @@ export class Admin {
     const n = this.items.filter((it) => it.tab === this.tab && it.tripo).length, solo = this.soloTripo();
     this.$.tripo.classList.toggle('hidden', !n);
     this.$.tripo.classList.toggle('on', solo);
-    this.$.tripo.textContent = solo ? 'Ver todos los vehículos' : `✨ Ver solo los hechos con Tripo (${n})`;
+    this.$.tripo.innerHTML = solo ? 'Ver todos<span class="mas"> los vehículos</span>' : `✨ <span class="mas">Ver solo los hechos con </span>Tripo (${n})`;
+    this.$.tripo.setAttribute('aria-label', solo ? 'Ver todos los vehículos' : `Ver solo los hechos con Tripo (${n})`);
     if (keepScroll) {
       this.$.list.scrollTop = st;
       const cur = this.$.list.querySelector('.cur');
@@ -636,7 +637,7 @@ export class Admin {
       this.last = now;
       if (this.tab === 'rad') return; // el visor está tapado
       this.tick(dt);
-      c.update();
+      c.update(dt); // con el tiempo que pasó: gira igual de rápido en cualquier pantalla
       r.render(scene, this.camera);
     };
     this.raf = requestAnimationFrame(loop);

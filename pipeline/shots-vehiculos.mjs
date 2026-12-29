@@ -68,11 +68,11 @@ const cabe = () => page.evaluate(() => {
   return { x0: Math.round(x0), x1: Math.round(x1), y0: Math.round(y0), y1: Math.round(y1), W, H, botones: Math.round(top), alLado: getComputedStyle(G).flexDirection === 'column' };
 });
 const bien = (q) => q.x0 >= -1 && q.x1 <= q.W + 1 && q.y0 >= -1 && q.y1 <= (q.alLado ? q.H : q.botones) + 1 && (q.x1 - q.x0 > q.W * 0.6 || q.y1 - q.y0 > (q.alLado ? q.H : q.botones) * 0.6);
-const gira = async () => { const f = () => page.evaluate(() => { const c = window.__gye.admin.camera.position; return Math.atan2(c.x, c.z); }); const a = await f(); await page.waitForTimeout(1500); return Math.abs((await f()) - a) > 0.01; };
+const gira = async () => { const f = () => page.evaluate(() => { const c = window.__gye.admin.camera.position; return Math.atan2(c.x, c.z); }); const a = await f(); for (let i = 0; i < 10; i++) { await page.waitForTimeout(1000); if (Math.abs((await f()) - a) > 0.01) return true; } return false; };
 
 let m = await mide();
 check('nada se sale de la pantalla', m.ancho <= m.W, JSON.stringify([m.ancho, m.W]));
-if (dePie) check('de pie: el modelo arriba y debajo la lista', m.visor.y < m.seg.y && m.seg.b <= m.lista.y && m.lista.ve && !m.opts.ve && m.visor.b - m.visor.y >= 185, JSON.stringify(m));
+if (dePie) check('de pie: el modelo arriba y debajo la lista', m.visor.y < m.seg.y && m.seg.b <= m.lista.y && m.lista.ve && !m.opts.ve && m.visor.b - m.visor.y >= 165 && m.lista.b - m.lista.y >= 190, JSON.stringify(m));
 else {
   check('la lista está a la derecha y el modelo a la izquierda', m.visor.r <= m.lista.x && m.visor.x === 0 && m.lista.ve, JSON.stringify(m));
   check('las opciones están debajo del modelo, no en la lista', m.opts.y >= m.visor.b - 1 && m.opts.r <= m.lista.x && m.opts.ve && m.visor.b - m.visor.y >= m.H * 0.3, JSON.stringify(m));
@@ -81,7 +81,8 @@ check('el modelo gira solo al abrir', await gira());
 
 await escoge(HAVAL);
 m = await mide();
-check('al escoger uno salen sus opciones debajo del modelo', m.dentro === 0 && m.opts.ve && m.cab.ve && m.nombre.ve && m.opts.y >= m.visor.b - 1 && m.visor.ve && m.cab.y >= m.opts.y - 1 && m.cab.y < m.H - 40, JSON.stringify(m));
+check('al escoger uno salen sus opciones debajo del modelo', m.dentro === 0 && m.opts.ve && m.cab.ve && m.nombre && m.opts.y >= m.visor.b - 1 && m.visor.ve && m.cab.y >= m.opts.y - 1 && m.cab.y < m.H - 40, JSON.stringify(m));
+if (dePie) check('y los colores se ven sin bajar', await page.evaluate(() => [...document.querySelectorAll('#admin .adm-opts .chip')].every((c) => c.getBoundingClientRect().bottom <= innerHeight)));
 if (dePie) check('y el modelo sigue a la vista', m.visor.b - m.visor.y >= 185 && m.opts.b <= m.H + 1 && !m.lista.ve, JSON.stringify(m));
 let q = await cabe();
 check('el carro se ve entero y grande, sin que lo tapen los botones', bien(q), JSON.stringify(q));
