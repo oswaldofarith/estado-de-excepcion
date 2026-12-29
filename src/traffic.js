@@ -19,7 +19,7 @@ import { updateBuses, hayBus } from './busurbano.js';
 import { updateMototaxis, calleDeMototaxi, PROB as MOTOTAXI } from './mototaxi.js';
 import { updateRecolectores } from './recolector.js';
 import { updateCnel, ID as CNEL } from './cnelpoer.js';
-import { trailerShare } from './trailer.js';
+import { trailerShare, trailerPlan, trailerNext } from './traileres.js';
 import { cargoShare, cargoPlan, cargoNext, cargoHold } from './carga.js';
 import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
@@ -146,16 +146,13 @@ export class Traffic {
     const forward = e.oneway || Math.random() < 0.5;
     let from = forward ? e.a : e.b, to = forward ? e.b : e.a;
     // los modelos que más circulan en Guayaquil; en las avenidas, de vez en cuando el bus urbano
-    // los tráileres y camiones con cajón van por sus rutas, de La Aurora y la vía a Daule por la Perimetral a los
-    // puertos y de vuelta (carga.js); con datos viejos, sin esas rutas, aparecen como antes en la 25 de Julio y la Perimetral
+    // los tráileres solo aparecen en las cinco vías por donde pueden pasar (traileres.js); los camiones con cajón van
+    // por sus rutas, de La Aurora y la vía a Daule a los puertos y de vuelta (carga.js)
     let type = null, plan = null;
-    if (graph.cargo) {
-      if (Math.random() < cargoShare(e) && this.vehicles.filter((o) => o.cargo).length < this.maxCargo && (plan = cargoPlan(e))) {
-        from = plan.from; to = plan.to; type = plan.type;
-      }
-    } else {
-      const tr = e.major || e.t === 'trunk' || e.t === 'primary' ? trailerShare((e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2, e.name) : 0;
-      if (Math.random() < tr) type = Math.random() < 0.7 ? 'trailer40' : 'trailer20';
+    const st = trailerShare(e), sc = graph.cargo ? cargoShare(e) : 0, r = Math.random();
+    if (r < st + sc && this.vehicles.filter((o) => o.cargo).length < this.maxCargo) {
+      plan = r < st ? trailerPlan(e) : cargoPlan(e);
+      if (plan) { from = plan.from; to = plan.to; type = plan.type; }
     }
     if (!type && e.major && Math.random() < 0.12 && hayBus('calle')) type = 'bus_urbano';
     if (!type) type = randomModelType(e.major ? 0.24 : 0.32, Math.random, (e.a.x + e.b.x) / 2, (e.a.z + e.b.z) / 2);
@@ -176,7 +173,7 @@ export class Traffic {
     const v = new Vehicle(this.world, type, x, z, Math.atan2(dz, dx));
     v.driver = 'ai';
     v.ai = { from, to, edge: e, lane, speed: 6, stuck: 0 };
-    if (plan) v.cargo = { g: plan.g };
+    if (plan) v.cargo = { g: plan.g, via: plan.type !== 'camion' }; // via: tráiler, solo por sus cinco vías
     this.pickNext(v);
     this.addVehicle(v);
   }
@@ -205,9 +202,10 @@ export class Traffic {
       if (libres.length || !ai.edge.oneway) opts = libres;
       else if (suyas.length) opts = suyas;
     }
-    // el tráiler sigue su ruta hacia el puerto o hacia la salida (carga.js)
-    let next = v.cargo ? cargoNext(v, ai) || null : null;
-    if (next) { /* ya eligió */ } else if (opts.length) {
+    // el tráiler sigue por sus vías y nunca sortea calle (traileres.js); el camión con cajón, su ruta (carga.js)
+    const via = v.cargo && v.cargo.via;
+    let next = via ? trailerNext(v, ai) : v.cargo ? cargoNext(v, ai) || null : null;
+    if (next || via) { /* ya eligió */ } else if (opts.length) {
       // prefiere seguir derecho
       let total = 0;
       const w = opts.map((e) => {
@@ -246,6 +244,7 @@ export class Traffic {
 
   advance(v) {
     const ai = v.ai;
+    if (!ai.next && v.cargo && v.cargo.via) this.pickNext(v); // la calle que sigue pudo cargarse recién
     if (!ai.next) return false;
     const nTo = ai.next.a === ai.to ? ai.next.b : ai.next.a;
     ai.from = ai.to; ai.to = nTo; ai.edge = ai.next;

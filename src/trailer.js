@@ -353,12 +353,3 @@ export function rigInto(b, x, z, a, R = Math.random, load = 'box', y = 0) {
 }
 // la planta de un tráiler de 40 quieto (para hacerlo sólido): [adelante, atrás] desde (x, z) a lo largo de a
 export const RIG_SPAN = [LC / 2, HITCH + 12.2 + 0.2 - 1.2];
-
-// ¿la calle va cerca del puerto, por la 25 de Julio o por la Perimetral? Ahí hay muchos tráileres
-// (lo que se usaba antes de carga.js; queda para los datos sin las rutas de la carga)
-export function trailerShare(x, z, name = '') {
-  if (/Perimetral|25 de Julio|Cacique Tomal|Puerto Mar|Portete/i.test(name)) return 0.3;
-  // zona del puerto, Fertisa y las bodegas de contenedores (al oeste de la 25 de Julio, desde la Terminal 25 de Julio)
-  if (x < -800 && x > -3600 && z > 5200 && z < 10600) return 0.35;
-  return 0;
-}

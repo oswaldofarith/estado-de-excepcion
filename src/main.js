@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
 import { Traffic } from './traffic.js';
+import { setTrailerRoads } from './traileres.js';
 import { randomLook } from './crowd.js';
 import { cuerpos } from './peatonropa.js';
 import { vendedora } from './ropa.js';
@@ -138,7 +139,7 @@ initStartSave(saveGame, playBtn);
 
 async function boot() {
   await world.init();
-  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase] = await Promise.all([
+  const [pois, aerovia, stairs, places, sectors, metroRoutes, adminBase, trailerRoads] = await Promise.all([
     fetch('./data/pois.json').then((r) => r.json()),
     fetch('./data/aerovia.json').then((r) => r.json()),
     fetch('./data/stairs.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
@@ -147,8 +148,11 @@ async function boot() {
     fetch('./data/metroroutes.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     // los ajustes del panel de administración que valen para todos los jugadores (adminprefs.js)
     fetch('./admin.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    // las cinco vías por donde pasan los tráileres (traileres.js); sin este archivo no sale ninguno
+    fetch('./data/trailers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   adminPrefs.setBase(adminBase);
+  setTrailerRoads(trailerRoads);
   // y lo que la radio trae para todos: frases, diálogos y canciones de Admin → Radio (radioprefs.js)
   fetch('./radio/radio.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { if (d) radioPrefs.setBase(d); });
   // troncales de la Metrovía: recorridos, orden de las paradas y las estaciones (las de OSM y las paradas

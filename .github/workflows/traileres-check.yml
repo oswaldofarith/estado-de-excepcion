@@ -1,0 +1,82 @@
+name: Tráileres en sus vías (pruebas y capturas)
+
+# Las pruebas en Node del juego comparadas con las de main (lo que falle aquí y no allá es de este cambio), el paquete
+# de la página de Claude, y capturas de un tráiler en cada una de sus cinco vías. Queda en la rama «capturas-traileres».
+on:
+  push:
+    branches: [traileres-vias]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: traileres-check
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node pipeline/smoke-traileres.mjs
+      - name: Las demás pruebas, aquí y en main
+        run: |
+          git worktree add ../main origin/main && ln -s "$PWD/node_modules" ../main/node_modules
+          mkdir -p sal
+          una() { n=$(basename "$1" .mjs); for d in . ../main; do t=aqui; [ "$d" = . ] || t=main; [ -f "$d/$1" ] || continue; (cd "$d" && timeout 420 node "$1") > "sal/$n.$t.txt" 2>&1; echo $? > "sal/$n.$t.cod"; done; echo "$n aquí $(cat sal/$n.aqui.cod) main $(cat sal/$n.main.cod 2>/dev/null)"; }
+          export -f una
+          ls pipeline/smoke*.mjs | grep -v smoke-pasos-juego | awk "NR % 3 == ${{ matrix.parte }}" | xargs -P 4 -I{} bash -c 'una {}' | tee sal/resumen-${{ matrix.parte }}.txt
+          awk '$3 != 0 && $5 == 0 { print "peor que main:", $0; m = 1 } END { exit m }' sal/resumen-${{ matrix.parte }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'pruebas-${{ matrix.parte }}', path: sal }
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Paquete de la página de Claude
+        if: matrix.parte == 1
+        run: cp -r dist /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina && find /tmp/pagina -type f | wc -l
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Capturas
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          PARTE=${{ matrix.parte }}/4 node pipeline/shots-traileres.mjs capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'fotos-${{ matrix.parte }}', path: capturas }
+  guardar:
+    needs: [pruebas, fotos]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas }
+      - run: |
+          cd capturas
+          git init -q -b capturas-traileres
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-traileres
