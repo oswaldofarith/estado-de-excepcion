@@ -1,0 +1,10 @@
+ok   tel: San Nicolás: circulan {"mototaxi":6,"otros":430,"yaHabia":6,"max":6,"barrio":"Cooperativa San Nicolás","calle":"5° Callejón 27A NE","suya":true}
+ok   tel: San Nicolás: sin errores en la consola 
+ok   tel: Quinto Guayas Oeste: circulan {"mototaxi":6,"otros":319,"yaHabia":6,"max":6,"barrio":"Quinto Guayas Oeste","calle":"M.M.P.E.9771","suya":true}
+ok   tel: Quinto Guayas Oeste: sin errores en la consola 
+ok   tel: Monte Bello: circulan {"mototaxi":6,"otros":399,"yaHabia":6,"max":6,"barrio":"Monte Bello","calle":"8º Pasaje 42A NO","suya":true}
+ok   tel: Monte Bello: sin errores en la consola 
+ok   tel: Valerio Estacio: circulan {"mototaxi":6,"otros":508,"yaHabia":6,"max":6,"barrio":"Cooperativa Valerio Estacio 2","calle":"Calle L","suya":true}
+ok   tel: Valerio Estacio: sin errores en la consola 
+ok   tel: Nueva Prosperina: circulan {"mototaxi":6,"otros":524,"yaHabia":6,"max":6,"barrio":"Cooperativa Nueva Prosperina L-2","calle":"Las cañas","suya":true}
+ok   tel: Nueva Prosperina: sin errores en la consola 
