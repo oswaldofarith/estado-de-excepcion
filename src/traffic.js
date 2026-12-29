@@ -31,8 +31,22 @@ import { esquina, mira, porSuCarril, seEsperan, cabe, atravesado, cede, pegado, 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
 // (world.walkCut: la del Malecón 2000 y la del Parque Centenario, reja.js); se calcula una vez por calle
+// ¿la vereda de esta calle pasa por debajo de una rampa donde la losa va muy baja para una persona? (elevated.js; se
+// mira una vez por calle: los pasos elevados no cambian)
+function bajoRampa(world, e) {
+  if (e.rampa !== undefined) return e.rampa;
+  const el = world.elev;
+  if (!el) return false;
+  const dx = e.b.x - e.a.x, dz = e.b.z - e.a.z, l = Math.hypot(dx, dz) || 1, n = Math.max(1, Math.ceil(l / 5)), o = e.drive ? e.w / 2 + 1.5 : 0;
+  let r = false;
+  for (let i = 0; i <= n && !r; i++) for (const s of o ? [-o, 0, o] : [0]) {
+    const h = el.losa(e.a.x + dx * i / n - (dz / l) * s, e.a.z + dz * i / n + (dx / l) * s);
+    if (h !== null && h > 0.35 && h < 2.4) { r = true; break; }
+  }
+  return (e.rampa = r);
+}
 function walkable(world, e) {
-  if (NO_WALK.has(e.t)) return false;
+  if (NO_WALK.has(e.t) || bajoRampa(world, e)) return false;
   if (e.drive || !world.walkCut) return true;
   if (e.cut === undefined) e.cut = !!world.walkCut(e.a.x, e.a.z, e.b.x, e.b.z);
   return !e.cut;
