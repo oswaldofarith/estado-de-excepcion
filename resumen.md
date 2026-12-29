@@ -1,0 +1,26 @@
+- ✓ [computadora] el personaje es el modelo nuevo (malla con esqueleto) 
+- ✓ [computadora] camina con W (anda, no trota) v=3.52 mezcla=0.93/0.14
+- ✓ [computadora] Shift: corre v=8.02 mezcla=1.00/0.91
+- ✓ [computadora] salta corriendo: sale un salto de carrera (no el de parado) {"r":"jump","act":"jump","jr":true,"v":8.494359150663488}
+- ✓ [computadora] salta corriendo: sigue corriendo al caer v=8.50 act=null
+- ✓ [computadora] Shift otra vez: vuelve al paso normal v=3.63
+- ✓ [computadora] al soltar se detiene v=0.03 mezcla=0.07
+- ✓ [computadora] salta 
+- ✓ [computadora] vuelve a quedar parado después del salto null
+- ✓ [computadora] parado en la vereda: el cuerpo está a la altura de la vereda, no del terreno vereda +0.17 m, cuerpo +0.17 m
+- ✓ [computadora] en el borde del bordillo: un pie arriba y otro abajo pies a 0.25 y 0.33 m
+- ✓ [computadora] encontró una vereda para probar la pisada 
+- ✓ [computadora] en la escalinata (Escalinata Diego Noboa y Arteta): pisa los escalones, no la cuesta del cerro escalón +0.08 m sobre el cerro, pies a 27.35 y 27.25 m
+- ✓ [computadora] vista baja: la gente baja a su tamaño real k=0.64
+- ✓ [computadora] vendedor (puesto) junto al protagonista 
+- ✓ [computadora] cuadros por segundo (informativo, sin GPU) 2.0
+- ✓ [computadora] sin errores en la consola 
+- ✓ [telefono] el personaje es el modelo nuevo (malla con esqueleto) 
+- ✓ [telefono] quieto v=0.00
+- ✓ [telefono] con un carro al lado el botón grande dice «Subir» «Subir»
+- ✓ [telefono] se sienta y queda manejando el carro 
+- ✓ [telefono] se baja y se para animación: null
+- ✓ [telefono] vista baja: la gente baja a su tamaño real k=0.64
+- ✓ [telefono] vendedor (frutas) junto al protagonista 
+- ✓ [telefono] cuadros por segundo (informativo, sin GPU) 4.0
+- ✓ [telefono] sin errores en la consola 
