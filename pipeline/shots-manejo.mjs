@@ -263,6 +263,7 @@ if (parte === 'hoy') {
     for (const p of el.paths) for (const fin of [0, 1]) if (p.kind === 'o' && (fin ? p.altaB : p.altaA)) {
       const s = fin ? p.L : 0, q = el.punto(p, s), sg = fin ? 1 : -1, y = el.yAt(p, s, q.x, q.z); let b = null;
       for (const o of el.paths) { if (o === p || o.kind !== 'o') continue; const w = el.project(o, q.x, q.z); if (w.d > o.hw || Math.abs(el.yAt(o, w.s, q.x, q.z) - y) > 0.9) continue; const c = (w.tx * q.tx + w.tz * q.tz) * sg; if (!b || Math.abs(c) > Math.abs(b.c)) b = { o: o.id, s: w.s, c }; }
+      if (!b) for (const w of el.samples(p, 0, p.L, 1)) if (Math.abs(w.s - s) > 60 && Math.hypot(w.x - q.x, w.z - q.z) < 1.5) { b = { o: p.id, s: w.s, c: (w.tx * q.tx + w.tz * q.tz) * sg }; break; } // un lazo que vuelve sobre sí mismo
       U.push({ p: p.id, fin, b });
     }
     return U;
@@ -278,6 +279,7 @@ if (parte === 'hoy') {
         let B = sg > 0 ? el.samples(o, Math.min(o.L, u.b.s + 10), Math.min(o.sB, u.b.s + 55), 3) : el.samples(o, Math.max(o.sA, u.b.s - 55), Math.max(0, u.b.s - 10), 3).reverse();
         const S = [...A, ...B]; if (B.length < 3 || A.length < 3) return { corta: true }; if (dir < 0) S.reverse();
         const h = Math.atan2(S[1].z - S[0].z, S[1].x - S[0].x), id = tipo === 'propio' ? tipo : window.__tipo(tipo);
+        if (tipo !== 'propio') window.__pon(g.ownCar, 53, -565, 0); // el propio no se queda parado en la salida del otro
         const v = tipo === 'propio' ? g.ownCar : window.__nuevo(id, S[0].x, S[0].z, h); window.__sube(v); window.__solo(); g.damage.repair(v); v.fuel = 1; window.__r = null; window.__piloto(); window.__pon(v, S[0].x, S[0].z, h); window.__arriba(v, dir > 0 ? p : o);
         await window.__corre(0.7);
         window.__r = { P: S.map((q) => [q.x, q.z]), i: 0, d: 1e9 }; g.police.level = 0; g.police.heat = 0;
