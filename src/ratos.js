@@ -1,8 +1,8 @@
-// Lo que hace el protagonista solo cuando se queda parado un rato: mira la hora, se peina la barba o se acomoda la chaqueta; y si lleva más
+// Lo que hace el protagonista solo cuando se queda parado un rato: mira la hora, revisa el celular, mira al cielo, se peina la barba o se acomoda la chaqueta; y si lleva más
 // tiempo quieto y no hay nadie cerca, suelta un combo o una patada al aire. En cuanto camina, pelea o sube a un carro, lo deja.
 import { SERIE } from './hero.js';
 
-const CALMAS = [['reloj', 3.4], ['barba', 4.6], ['chaqueta', 3.6]];
+const CALMAS = [['reloj', 3.4], ['barba', 4.6], ['chaqueta', 3.6], ['celular', 6], ['cielo', 4]];
 export const CERCA = 5; // m: con alguien a menos de esto, no
 
 // primero: segundos parado hasta el primer gesto; pausa: entre uno y otro; largo: segundos parado antes de tirar golpes al aire

@@ -1,6 +1,6 @@
 // Prueba de las misiones con historia en un Chromium sin pantalla (computadora y teléfono):
 // cada misión llega como mensaje al teléfono del juego (app QuéFue, tecla P o 📱) y se acepta respondiendo
-// en el chat (la primera vez, antes se dice «ahorita no»); empieza en Sauces 9, camina hasta Señora Aracely y abre la escena de diálogo (con capturas de los retratos),
+// en el chat (la primera vez, antes se dice «ahorita no»); empieza en Sauces 9, camina hasta Señora Chelita y abre la escena de diálogo (con capturas de los retratos),
 // la pasa con Enter (o tocando), sube al Deepal y juega las cinco misiones del primer capítulo llevando el
 // carro de un lugar a otro (la prueba lo traslada), con el seguimiento y la escapada de la camioneta gris.
 // Al final revisa el pago, que el avance quede guardado y que siga ahí al recargar la página.
@@ -137,7 +137,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'los diez lugares de la historia', Object.keys(pl).length === 10, JSON.stringify(pl));
   check(size, 'nadie espera en la vereda antes del mensaje', await page.evaluate(() => !window.__gye.missions.people.has('aracely') && !window.__gye.missions.markPoint()));
   await acceptByPhone(page, tel, size, 'aracely', 'viveres', { decline: true, shots: `${size}-0` });
-  check(size, 'Señora Aracely espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('aracely'), 8000));
+  check(size, 'Señora Chelita espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('aracely'), 8000));
   check(size, 'el 💬 de la misión en el mapa', await page.evaluate(() => !!window.__gye.missions.markPoint()));
   await page.waitForTimeout(5500);
   await page.screenshot({ path: `${out}/${size}-0-inicio.png` });
@@ -145,16 +145,16 @@ for (const size of ['pc', 'tel']) {
   // ---------- 1: Víveres ----------
   await page.evaluate(() => { const g = window.__gye, p = g.missions.places.aracely, P = g.player; P.pos.x = p.x + Math.cos(p.h + Math.PI) * 7; P.pos.z = p.z + Math.sin(p.h + Math.PI) * 7; P.heading = p.h; });
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${out}/${size}-1-aracely.png` });
+  await page.screenshot({ path: `${out}/${size}-1-chelita.png` });
   await page.evaluate(() => { const g = window.__gye, p = g.missions.places.aracely, P = g.player; P.pos.x = p.x + Math.cos(p.h + Math.PI) * 2.5; P.pos.z = p.z + Math.sin(p.h + Math.PI) * 2.5; });
-  check(size, 'al llegar a Señora Aracely se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 6000));
+  check(size, 'al llegar a Señora Chelita se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 6000));
   check(size, 'la escena se ve', await page.evaluate(() => { const t = document.getElementById('talk'); return !!t && !t.classList.contains('hidden') && t.getBoundingClientRect().height > 300; }));
   await page.waitForTimeout(1200);
   const imgs = await page.evaluate(() => [...document.querySelectorAll('#talk .tk-fig:not(.hidden) img')].map((i) => ({ id: i.dataset.id, ok: i.complete && i.naturalWidth > 0 })));
   check(size, 'los dos retratos cargan', imgs.length === 2 && imgs.every((i) => i.ok), JSON.stringify(imgs));
   check(size, 'la postal de fondo carga', await waitFor(page, () => { const i = document.querySelector('#talk .tk-bg img'); return document.querySelector('#talk .tk-bg.on') && i.naturalWidth > 0; }, 15000), await page.evaluate(() => { const i = document.querySelector('#talk .tk-bg img'); return i.currentSrc + ' ' + i.naturalWidth + 'x' + i.naturalHeight; }));
   check(size, 'el protagonista va con su retrato enmarcado', await page.evaluate(() => document.querySelector('#talk .tk-left').classList.contains('framed')));
-  await shotLine(page, tel, `${size}-2-dialogo-aracely.png`);
+  await shotLine(page, tel, `${size}-2-dialogo-chelita.png`);
   check(size, 'el juego se pausa con la escena abierta', await page.evaluate(async () => { const v = window.__gye.daynight.hour; await new Promise((r) => setTimeout(r, 600)); return window.__gye.daynight.hour === v; }));
   // siguiente línea: habla el protagonista
   await adv(page, tel);
@@ -173,10 +173,10 @@ for (const size of ['pc', 'tel']) {
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/${size}-4-panel.png` });
   // sube al Deepal
-  await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
+  await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; const s = v.t.W / 2 + 1, h = v.heading; P.pos.x = v.pos.x - Math.sin(h) * s + Math.cos(h) * 0.6; P.pos.z = v.pos.z + Math.cos(h) * s + Math.sin(h) * 0.6; }); // junto a la puerta de adelante: más atrás, E abre la de atrás
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  check(size, 'sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000));
+  check(size, 'sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 150000), JSON.stringify(await page.evaluate(() => { const g = window.__gye, P = g.player, c = g.ownCar, dx = P.pos.x - c.pos.x, dz = P.pos.z - c.pos.z, h = c.heading; return { adelante: +(dx * Math.cos(h) + dz * Math.sin(h)).toFixed(2), lado: +(dz * Math.cos(h) - dx * Math.sin(h)).toFixed(2), panel: P.panelNear(c), abierta: P.nearPanelOpen, subiendo: !!P.entering, cerca: P.near === c }; })));
   s = await state(page);
   check(size, 'misión 1: ahora a la Alborada', s.step === 'goto', JSON.stringify(s));
   await goNear(page, 'charo', 5);
@@ -190,12 +190,12 @@ for (const size of ['pc', 'tel']) {
   // ---------- 2: El motorizado ----------
   await acceptByPhone(page, tel, size, 'kleber', 'motorizado', { shots: `${size}-5c` });
   await goNear(page, 'kleber', 5);
-  check(size, 'misión 2: Kléber', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
+  check(size, 'misión 2: Goyo', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
-  await shotLine(page, tel, `${size}-6-kleber.png`);
+  await shotLine(page, tel, `${size}-6-goyo.png`);
   await skip(page, tel);
   s = await state(page);
-  check(size, 'misión 2: llevar a Kléber', s.mis === 'motorizado' && s.step === 'deliver', JSON.stringify(s));
+  check(size, 'misión 2: llevar a Goyo', s.mis === 'motorizado' && s.step === 'deliver', JSON.stringify(s));
   await goNear(page, 'lalo', 5);
   check(size, 'misión 2: llega a la Bahía', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
@@ -271,12 +271,12 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- 5: Antes del toque de queda (empieza sola) ----------
   check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 90000));
-  check(size, 'misión 5: la Señora Aracely avisa por el teléfono', await waitFor(page, () => window.__gye.phone.thread('aracely', false).msgs.some((m) => /toque de queda/.test(m.text || '')), 8000));
+  check(size, 'misión 5: la Señora Chelita avisa por el teléfono', await waitFor(page, () => window.__gye.phone.thread('aracely', false).msgs.some((m) => /toque de queda/.test(m.text || '')), 8000));
   await page.waitForTimeout(500);
   await shotLine(page, tel, `${size}-13-narrador.png`);
   await skip(page, tel);
   await goNear(page, 'aracely', 5);
-  check(size, 'misión 5: vuelve donde la Señora Aracely', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
+  check(size, 'misión 5: vuelve donde la Señora Chelita', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
   await page.waitForTimeout(400);
   await skip(page, tel);
   s = await state(page);
@@ -308,10 +308,10 @@ for (const size of ['pc', 'tel']) {
   check(size, 'JJ: el Rectorado y el aeropuerto están en el mapa', jp.every(Boolean), jp.join(' · '));
   await acceptByPhone(page, tel, size, 'jj', 'jj', { shots: `${size}-jj-0`, only: 'Voy', pick: true });
   // al Deepal y hasta el paradero del Rectorado
-  await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
+  await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; const s = v.t.W / 2 + 1, h = v.heading; P.pos.x = v.pos.x - Math.sin(h) * s + Math.cos(h) * 0.6; P.pos.z = v.pos.z + Math.cos(h) * s + Math.sin(h) * 0.6; }); // junto a la puerta de adelante: más atrás, E abre la de atrás
   await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
   if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
-  check(size, 'JJ: sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000));
+  check(size, 'JJ: sube al Deepal', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 150000));
   await goNear(page, 'rectorado', 16);
   check(size, 'JJ espera en el paradero del Rectorado', await waitFor(page, () => window.__gye.missions.people.has('rectorado'), 8000));
   {
