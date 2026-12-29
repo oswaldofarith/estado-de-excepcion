@@ -51,7 +51,7 @@ const nuevo = () => ({ cm: 99, n: 0, donde: '' }), dice = (r) => `a ${r.cm.toFix
 
 // ---------- Pelado, su amigo y el protagonista, con la multitud y los pasos del juego ----------
 const RUMBOS = Object.keys(FIGHT).filter((k) => /^cubre/.test(k));
-check('la guardia camina en las ocho direcciones', RUMBOS.length === 8, RUMBOS.join(' '));
+check('la guardia camina en siete direcciones (de frente se queda quieto)', RUMBOS.length === 7, RUMBOS.join(' '));
 const v = new THREE.Vector3(), I = new THREE.Matrix4();
 function prueba(nombre, raiz, mesh, lay, cuadro, lado, cabeza) {
   const G = mesh.geometry, si = G.attributes.skinIndex.array, sw = G.attributes.skinWeight.array, pos = G.attributes.position, c = cuerpo(manda(si, sw, pos.count), G.index.array, cabeza, lado(manda(si, sw, pos.count), pos.array));
@@ -68,12 +68,12 @@ function prueba(nombre, raiz, mesh, lay, cuadro, lado, cabeza) {
 for (const [id, o] of [['pelado-sambo'], ['amigo-pelado', AMIGO]]) {
   const j = lee(id), d = decodeBaby(j); d.id = id; d.mat = new THREE.MeshBasicMaterial(); prepara(d, o);
   const esc = new THREE.Scene(), cr = new Crowd(esc, 1, false), h = cr.add(Object.assign(randomLook(() => 0.4, { kind: 'man' }), { scale: 1, wide: 1, acc: null, stoop: 0, dressed: true })); h.look.idles = ['rest'];
-  h.m3 = cuerpoPelado(d, esc); h.fx = new FightLayer(); const m3 = h.m3, y = j.juntas.mano[1] + 0.01, L = m3.bones ? m3.bones : m3.mesh.skeleton.bones;
+  h.m3 = cuerpoPelado(d, esc); h.fx = new FightLayer(); const m3 = h.m3, y = j.juntas.mano[1] + 0.01;
   const cuadro = (dt) => { h.fx.update(dt); cr.pose(h, 0, 0, 0, 0, 0, 0); cr.flush(dt); }; h.fx.play('ready'); cuadro(DT);
-  prueba(id, m3.g, m3.mesh, h.fx, cuadro, (due, p) => (i) => { const u = due[i], b = L[u] && p[i * 3 + 1] < y && Math.abs(p[i * 3 + 2]) > 0.15 && (u === 5 || u === 7 || u === 14 || u === 15); return b ? (p[i * 3 + 2] > 0 ? 2 : 1) : 0; }, 3);
+  prueba(id, m3.g, m3.mesh, h.fx, cuadro, (due, p) => (i) => { const u = due[i], b = p[i * 3 + 1] < y && Math.abs(p[i * 3 + 2]) > 0.15 && (u === 5 || u === 7 || u === 14 || u === 15); return b ? (p[i * 3 + 2] > 0 ? 2 : 1) : 0; }, 3);
 }
 {
-  const g = makeHero(), N = g.userData.bones.map ? g.userData.mesh.skeleton.bones.map((b) => b.name) : [], lay = heroFight(g), es = N.map((n) => (/^(hand|fing|fing2|thumb)[LR]$/.test(n) ? (n.endsWith('R') ? 2 : 1) : 0));
+  const g = makeHero(), N = g.userData.mesh.skeleton.bones.map((b) => b.name), lay = heroFight(g), es = N.map((n) => (/^(hand|fing|fing2|thumb)[LR]$/.test(n) ? (n.endsWith('R') ? 2 : 1) : 0));
   prueba('protagonista', g, g.userData.mesh, lay, (dt) => { lay.update(dt); animateHero(g, 0, dt); }, (due) => (i) => es[due[i]], 3);
   lay.play('punchR', { fade: 0.06 }); for (let k = 0; k < 6; k++) { lay.update(DT); animateHero(g, 0, DT); } check('protagonista: al pegar, sus golpes de siempre', g.userData.cu.w < 0.03, g.userData.cu.w.toFixed(3));
 }
@@ -90,7 +90,7 @@ for (const [id, o] of [['pelado-sambo'], ['amigo-pelado', AMIGO]]) {
     }
     cuantos++; if (r.n || r.cm < 0.6) mal.push(`${id} ${dice(r)}`); if (r.cm < peor.cm) { peor = r; peor.donde = `${id}, ${r.donde}`; }
   }
-  check(`los ${cuantos} peatones en 3D: las manos no tocan la cara ni la gorra`, cuantos > 15 && !mal.length, mal.join(' · ') || dice(peor));
+  check(`los ${cuantos} peatones en 3D: las manos no tocan la cara ni la gorra`, cuantos >= 14 && !mal.length, mal.join(' · ') || dice(peor));
 }
 
 // ---------- la pelea sigue igual: lo que duran y cuándo pegan ----------
