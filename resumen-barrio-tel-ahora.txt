@@ -1,0 +1,8 @@
+barrio-tel-ahora: {"calle":"Calle 18","ancho":8,"tramos":13,"largo":358.4488227981361,"obstaculo":"accidentado","cars":17}
+barrio-tel-ahora: pasaron 7 de 7; tráfico 0.945 ms por cuadro (99%: 4.90), de eso rodear 0.043 (la maniobra más cara 7.9 ms); maniobras {"planes":22,"hechas":16,"canceladas":0}; golpes []; obstáculo movido 1.11 m
+faltan [] listos 15 18 22 33 40 41 43
+ok   llegaron carros 7
+ok   siguen su camino 7/7
+ok   ninguna patrulla de ronda se queda detrás 0
+ok   sin golpes al rodear []
+ok   sin errores en la página 
