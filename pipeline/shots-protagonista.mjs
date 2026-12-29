@@ -36,7 +36,7 @@ if (que === 'parados') {
   const [n, de] = cual.split('/').map(Number);
   for (const [lado, base] of [['antes', ANTES], ['despues', NUEVO]]) {
     const { p, er, ctx } = await abre(base); await fijo(p);
-    const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped').map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
+    const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped' && !i.mil && !i.umo).map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
     for (const [id, name] of ids) {
       const listo = await p.evaluate(async (id) => {
         const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.view.walk = false; A.show(it); cancelAnimationFrame(A.raf);
