@@ -8,6 +8,7 @@ import { Crowd, randomLook, stepWalk } from '../src/crowd.js';
 import { Peatones3D, PEATONES3D, decodePeaton, ponPeaton } from '../src/peatones3d.js';
 import { decodeBaby, makeBaby } from '../src/cafivababy.js';
 import { decodeJJ, makeJJ } from '../src/jj.js';
+import { decodeChelita, makeChelita } from '../src/chelita.js';
 import { prepara, cuerpoPelado } from '../src/pelado.js';
 import { AMIGO } from '../src/amigo.js';
 import { makeHero, animateHero, heroAction } from '../src/hero.js';
@@ -58,7 +59,7 @@ for (const id of ['cafiva-baby', 'cafiva-diva', 'cafiva-sweet', 'cafiva-queen'])
   const d = decodeBaby(lee(id)); d.id = id; d.mat = new THREE.MeshBasicMaterial(); const g = makeBaby(d);
   prueba(id, g, g.userData.mesh, (dt, sp) => g.userData.posa(dt, { v: sp }), (p) => { g.userData.gesto = p; }, 1);
 }
-{ const d = decodeJJ(lee('jj')); d.mat = new THREE.MeshBasicMaterial(); const g = makeJJ(d); prueba('jj', g, g.userData.mesh, (dt, sp) => g.userData.posa(dt, { v: sp }), (p) => { g.userData.gesto = p; }, 1); }
+for (const [id, dec, haz] of [['jj', decodeJJ, makeJJ], ['chelita', decodeChelita, makeChelita]]) { const d = dec(lee(id)); d.mat = new THREE.MeshBasicMaterial(); const g = haz(d); prueba(id, g, g.userData.mesh, (dt, sp) => g.userData.posa(dt, { v: sp }), (p) => { g.userData.gesto = p; }, 1); }
 for (const [id, o] of [['pelado-sambo'], ['amigo-pelado', AMIGO]]) {
   const d = decodeBaby(lee(id)); d.id = id; d.mat = new THREE.MeshBasicMaterial(); prepara(d, o); const esc = new THREE.Scene(), cr = new Crowd(esc, 1, false), h = cr.add(Object.assign(randomLook(() => 0.4, { kind: 'man' }), { scale: 1, wide: 1, acc: null, stoop: 0, dressed: true })), p = {}; h.look.idles = ['rest']; // (que no saque el celular a media prueba)
   h.m3 = cuerpoPelado(d, esc); let s = 1;
