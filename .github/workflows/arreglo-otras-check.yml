@@ -65,6 +65,7 @@ jobs:
       matrix:
         include:
           - { n: puentes, c: "vistacarro puentes" }
+          - { n: puentes-antes, c: "vistacarro puentes", antes: 1 }
           - { n: tunel0, c: "vistacarro tuneles n0" }
           - { n: tunel1, c: "vistacarro tuneles n1" }
           - { n: tunel2, c: "vistacarro tuneles n2" }
