@@ -1,0 +1,96 @@
+{
+ "parte": "vistas",
+ "op": [
+  "antes"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba detenido": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 0
+  },
+  "arriba andando": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 13.3
+  },
+  "arriba curva": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.09,
+   "z": 0.05,
+   "giro": 0.52,
+   "vel": 11.8
+  },
+  "arriba frena": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0.01,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 11.3
+  },
+  "detras detenido": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 0
+  },
+  "detras andando": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 14.8
+  },
+  "detras curva": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0,
+   "y": -0.09,
+   "z": 0.05,
+   "giro": 0.52,
+   "vel": 11.8
+  },
+  "detras frena": {
+   "el": false,
+   "muñeco": true,
+   "pose": false,
+   "x": 0.01,
+   "y": -0.1,
+   "z": 0,
+   "giro": 0,
+   "vel": 11.3
+  }
+ },
+ "fallas": 0
+}
