@@ -8,6 +8,7 @@ const nada2d = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => nada2d), se
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => nada2d, style: {} }) };
 const { Builder } = await import('../src/geom.js');
 const { addStreetDetail } = await import('../src/streets.js');
+const { planoDeCalles, vecinasDeRegion } = await import('../src/veredas.js');
 const { enEstacion } = await import('../src/metrovia.js');
 
 const root = new URL('../', import.meta.url);
@@ -17,15 +18,16 @@ export const S = METRO.stations;
 const C = 200, RG = 4, DOCK = 1.5; // DOCK: del borde del andén al centro del bus (citylife.js)
 
 const regs = new Map();
-function chunk(i, j) {
+function region(i, j) {
   const k = `${Math.floor(i / RG)}_${Math.floor(j / RG)}`;
   if (!regs.has(k)) {
     let d = {};
     try { const b = fs.readFileSync(new URL(`public/data/regions/${k}.json`, root)); d = JSON.parse(b[0] === 0x1f ? zlib.gunzipSync(b) : b); } catch { /* sin datos */ }
     regs.set(k, d);
   }
-  return regs.get(k)[`${i}_${j}`];
+  return regs.get(k);
 }
+const chunk = (i, j) => region(i, j)[`${i}_${j}`];
 // lo pintado, los parterres y las calzadas de un cuadro de la ciudad
 const armados = new Map();
 function cuadro(i, j) {
@@ -37,7 +39,7 @@ function cuadro(i, j) {
   const x0 = i * C, z0 = j * C, x1 = x0 + C, z1 = z0 + C, ground = (d.roads || []).filter((r) => !r.u && !r.e);
   const aqui = S.filter((s) => !s.nm && s.x > x0 - 45 && s.x < x1 + 45 && s.z > z0 - 45 && s.z < z1 + 45);
   const marks = new Builder(), nada = () => new Builder();
-  addStreetDetail(ground, { flat: nada(), marks, sem: nada(), bulbs: nada(), pools: nada(), hfn: null, box: { x0, z0, x1, z1 }, tier: 0, metro: S, isFree: (x, z) => !enEstacion(aqui, x, z, 0.4) });
+  addStreetDetail(ground, { plano: planoDeCalles(ground, vecinasDeRegion(region(i, j), i, j), null), flat: nada(), marks, sem: nada(), bulbs: nada(), pools: nada(), hfn: null, box: { x0, z0, x1, z1 }, tier: 0, metro: S, isFree: (x, z) => !enEstacion(aqui, x, z, 0.4) });
   for (let q = 0; q < marks.idx.length; q += 3) {
     const t = [0, 1, 2].flatMap((e) => { const v = marks.idx[q + e]; return [marks.pos[v * 3], marks.pos[v * 3 + 2]]; });
     out.marcas.push({ t, k: Math.floor(marks.uv[marks.idx[q] * 2] * 8) });
