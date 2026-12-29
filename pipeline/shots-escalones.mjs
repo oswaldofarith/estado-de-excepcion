@@ -25,8 +25,8 @@ const enPagina = () => {
   let E = null;
   window.__lugar = (n) => { // la estación (o el andén de en medio de la terminal 25 de Julio), y lo que tiene dibujado para pisar
     const L = g.metroRide.stations; let i = n ? L.findIndex((s) => s.n === n) : L.findIndex((s) => s.s && s.w === 3 && s.l > 30 && Math.abs(S.heightAt(s.x, s.z)) < 0.01), s = L[i], key = 'metro' + i;
-    if (s.nm) { const f = north.sur2.fr.terminal25, u0 = -f.L / 2 + 36, u1 = f.L / 2 - 8, q = f.F((u0 + u1) / 2, 0); s = { ...s, x: q[0], z: q[1], a: f.a, l: u1 - u0, w: 5.2 }; key = 'terminal25'; }
-    E = { s, key, T: null }; return { n: s.n, k: s.nm ? 'j' : s.k || 'e', l: s.l, w: s.w };
+    if (s.nm) { const f = north.sur2.fr.terminal25, u0 = -f.L / 2 + 36, u1 = f.L / 2 - 8, q = f.F((u0 + u1) / 2, 0); s = { ...s, x: q[0], z: q[1], a: f.a, l: u1 - u0, w: 5.2, k: '' }; key = 'terminal25'; }
+    E = { s, key, T: null }; return { n: s.n, k: key === 'terminal25' ? 'j' : s.k || 'e', l: s.l, w: s.w };
   };
   const en = (u, v) => { const s = E.s, c = Math.cos(s.a), n = Math.sin(s.a); return [s.x + u * c - v * n, s.z + u * n + v * c]; };
   window.__armada = () => { const o = north.sites.find((q) => q.key === E.key); return !!(o && o.obj); };
@@ -114,14 +114,14 @@ for (const size of ['pc', 'tel']) {
       await rapido(true);
       await vista(false);
       // al pie de la rampa; en las paradas a nivel de la calle, junto al andén
-      const pie = baja ? -L - 1.6 : s.k === 'j' ? -L - 3 : -L - 8.4, medio = baja ? -1.5 : s.k === 'j' ? -L - 0.7 : -L - 3.5;
+      const pie = baja ? -L - 1.6 : s.k === 'j' ? -L - 3 : -L - 8.4, medio = s.k === 'p' ? L - 3 : baja ? -1.5 : s.k === 'j' ? -L - 0.7 : -L - 3.5;
       await page.evaluate(([u]) => window.__pon(u), [pie]);
       await waitFor(page, () => window.__gye.world.pending === 0, 90000);
       if (!check(T, `${s.n}: está armada`, await waitFor(page, () => window.__armada(), 60000))) continue;
       await page.waitForTimeout(1500);
       await page.evaluate(() => window.__dibujo());
       // ---------- parado en un escalón (o en el andén)
-      const p = await page.evaluate(([u, v]) => window.__pon(u, v), [medio, baja ? 0.2 : 0]);
+      const p = await page.evaluate(([u, v]) => window.__pon(u, v), [medio, s.k === 'p' ? -0.3 : baja ? 0.2 : 0]);
       await vista(true); await page.waitForTimeout(1500);
       const q = await page.evaluate(() => window.__pies());
       ver(`${s.n}: parado en el escalón`, q[0] < 5 && q[1] < 5, `se hunde ${q[0]} cm, flota ${q[1]} cm ${nuevo ? q[2] : ''}`);
@@ -150,9 +150,9 @@ for (const size of ['pc', 'tel']) {
       }
       // ---------- adentro del andén, en las dos vistas
       if (!baja) {
-        await vista(false); await page.evaluate(([u, v]) => window.__pon(u, v), [-L + 6, s.w / 2 - 0.8]); await vista(true); await page.waitForTimeout(600);
+        await vista(false); await page.evaluate(([u, v]) => window.__pon(u, v), [-L + 6, s.k === 'j' ? 0 : s.w / 2 - 0.8]); await vista(true); await page.waitForTimeout(600);
         await juego(`${id}-anden`);
-        await vista(false); await page.waitForTimeout(1500); await juego(`${id}-arriba`);
+        await vista(false); await page.waitForTimeout(1500); if (s.k !== 'j') await juego(`${id}-arriba`);
         if (nuevo) check(T, `${s.n}: desde arriba se le quita el techo`, s.k === 'j' || await page.evaluate(() => { const M = window.__gye.landmarks.north.metrovia, o = M.sitios.get(M.sinTecho); return !!o && o.obj.userData.techo.every((m) => !m.visible); }));
       }
       // ---------- la gente que entra a esperar el bus sube por los mismos escalones

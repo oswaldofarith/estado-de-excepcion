@@ -70,8 +70,8 @@ const R = {};
 let malas = [], alcance = 0;
 for (const [i, s] of S.entries()) {
   if (s.nm) continue; // los andenes de la terminal 25 de Julio son de sur2.js: abajo
-  const o = sites.find((q) => q.key === 'metro' + i), g = o.build(), y = heightAt(s.x, s.z), baja = A.esBaja(s);
-  const H = dibujo(g, y + Math.max(A.deckH(s), A.desnivel(s, heightAt).pie) + 0.12), r = (R[tipo(s)] ??= { n: 0, antes: 0, ahora: 0, hondo: 0, peor: 0, gente: 0 });
+  const o = sites.find((q) => q.key === 'metro' + i), dn = A.desnivel(s, heightAt), g = o.build(), y = heightAt(s.x, s.z), baja = A.esBaja(s);
+  const H = dibujo(g, y + Math.max(A.deckH(s), dn.pie, dn.atras) + 0.12), r = (R[tipo(s)] ??= { n: 0, antes: 0, ahora: 0, hondo: 0, peor: 0, gente: 0 });
   r.n++;
   let antes = 0, ahora = 0, gente = 0;
   const L = s.l / 2, W = s.w / 2, pts = []; let donde = '';
