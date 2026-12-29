@@ -6,7 +6,7 @@ import { Manos } from './manos.js';
 import { medir, nuevoGesto, avanza, tronco, brazos, arma, brazosLocales } from './poses.js';
 
 // el color de la mano de cada uno, tomado de su textura
-const PIEL = { 'cafiva-baby': '#d8a890', 'cafiva-diva': '#dda78b', 'cafiva-sweet': '#dfaf96', 'cafiva-queen': '#d2ad9a', 'pelado-sambo': '#d8ac90', 'amigo-pelado': '#d9a482', jj: '#b88461', heroe: '#aa806c' };
+const PIEL = { 'cafiva-baby': '#d8a890', 'cafiva-diva': '#dda78b', 'cafiva-sweet': '#dfaf96', 'cafiva-queen': '#d2ad9a', 'pelado-sambo': '#d8ac90', 'amigo-pelado': '#d9a482', jj: '#b88461', chelita: '#c78b6a', heroe: '#aa806c' };
 export const LUZ_MANOS = { alCrear: null }; // main.js: el material de la mano, con la misma luz que lo demás
 const RECOGE = 0.004, CHICA = 1e-3; // la mano recogida queda en un punto, apenas pasada la muñeca
 

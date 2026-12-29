@@ -24,6 +24,7 @@
 import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
 import { ownName } from './carmodels.js';
 import { cargaJJ, makeJJ } from './jj.js';
+import { cargaChelita, makeChelita } from './chelita.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo, pisoEn } from './suelo.js';
 import { edgesNear } from './graph.js';
@@ -50,6 +51,9 @@ const tuCarro = (t) => String(t).replace(/\btu Deepal\b/g, 'tu ' + ownName(true)
 const MIS_COLOR = '#ff4f9a';
 // todas: las del capítulo (en cadena) y los encargos sueltos (story.js)
 const ALL = [...MISSIONS, ...ENCARGOS];
+
+// los que esperan con su propio modelo 3D (en story.js, su clave). La señora Chelita antes se llamaba Aracely: su clave quedó igual
+const EN_3D = { jj: { carga: cargaJJ, make: makeJJ }, aracely: { carga: cargaChelita, make: makeChelita } };
 
 export class Missions {
   constructor({ scene, world, traffic, police, jobs, wallet, hud, camera }) {
@@ -250,21 +254,21 @@ export class Missions {
       if (this.people.has(pid)) continue;
       const pl = this.places[pid];
       if (!pl || Math.hypot(pl.x - px, pl.z - pz) > 360) continue;
-      const c = CHARACTERS[pl.who], d = pl.who === 'jj' ? cargaJJ() : null; // JJ tiene su modelo 3D; mientras baja, la figura de siempre
-      if (d) { this.people.set(pid, this.jj3d(d, role, pl)); continue; }
+      const c = CHARACTERS[pl.who], e3 = EN_3D[pl.who], d = e3 ? e3.carga() : null; // JJ y la señora Chelita tienen su modelo 3D; mientras baja, la figura de siempre
+      if (d) { this.people.set(pid, this.en3d(e3, d, role, pl)); continue; }
       const g = makePerson(Math.random, { ...(c && c.npc), hail: role === 'giver', scale: 1.06 });
       g.position.set(pl.x, heightAt(pl.x, pl.z), pl.z);
       g.rotation.y = -(pl.h + Math.PI);
       this.scene.add(g);
-      this.people.set(pid, { g, role, t: Math.random() * 6, x: pl.x, z: pl.z, jj: pl.who === 'jj' });
+      this.people.set(pid, { g, role, t: Math.random() * 6, x: pl.x, z: pl.z, e3 });
     }
   }
-  jj3d(d, role, pl) {
-    const g = makeJJ(d);
+  en3d(e3, d, role, pl) {
+    const g = e3.make(d);
     g.position.set(pl.x, heightAt(pl.x, pl.z), pl.z);
     g.rotation.y = -(pl.h + Math.PI);
     this.scene.add(g);
-    return { g, role, t: 0, x: pl.x, z: pl.z, jj: true, m: true };
+    return { g, role, t: 0, x: pl.x, z: pl.z, e3, m: true };
   }
   removePerson(p) {
     if (!p || !p.g) return;
@@ -278,8 +282,8 @@ export class Missions {
     for (const [pid, p] of this.people) {
       if (!p.g) continue;
       p.t += dt;
-      if (p.jj && !p.m) { const d = cargaJJ(), pl = this.places[pid]; if (d && pl) { this.removePerson(p); this.people.set(pid, this.jj3d(d, p.role, pl)); continue; } }
-      if (p.m) { this.animateJJ(p, dt, px, pz); continue; }
+      if (p.e3 && !p.m) { const d = p.e3.carga(), pl = this.places[pid]; if (d && pl) { this.removePerson(p); this.people.set(pid, this.en3d(p.e3, d, p.role, pl)); continue; } }
+      if (p.m) { this.animate3d(p, dt, px, pz); continue; }
       p.g.position.y = pisoEn(p.x, p.z); // sobre la vereda dibujada
       animatePerson(p.g, 0, dt);
       const arm = p.g.userData.arm;
@@ -291,8 +295,8 @@ export class Missions {
     }
   }
 
-  // JJ te espera con el brazo en alto y cada tanto mira la hora; al acercarte voltea, te sigue con la mirada y baja el brazo
-  animateJJ(p, dt, px, pz) {
+  // te espera llamándote con la mano y cada tanto mira la hora; al acercarte voltea, te sigue con la mirada y baja el brazo
+  animate3d(p, dt, px, pz) {
     const g = p.g, d = Math.hypot(px - p.x, pz - p.z);
     if (d < 60) tickSuelo(p.x, p.z);
     g.position.y = Math.max(heightAt(p.x, p.z), groundY(p.x, p.z)); // sobre la vereda dibujada
