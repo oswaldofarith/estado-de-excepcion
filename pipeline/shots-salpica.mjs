@@ -177,9 +177,17 @@ for (const [nom, type] of toca('trafico') ? Object.entries(tipos) : []) {
 // ---------- la calle de siempre, sin preparar nada: el tráfico salpica solo, y cuánto cuesta ----------
 if (toca('calle')) {
   await page.evaluate(() => { window.__limpia(); window.__gye.salpica.cuenta.total = 0; const S = window.__gye.salpica, u = S.update.bind(S); window.__ms = []; S.update = (...a) => { const t = performance.now(); u(...a); window.__ms.push(performance.now() - t); }; });
-  for (let k = 0; k < 30; k++) await pasa(30);
+  // cuántas veces hubo un vehículo andando sobre un charco cerca (contado aparte): el tráfico vuelve a salir de lejos y a
+  // veces lo para un semáforo, así que se espera a que pase alguno, hasta un minuto y medio de juego
+  const paso = { cerca: 0, sobre: 0, seg: 0 };
+  for (let k = 0; k < 180 && (k < 30 || paso.sobre < 3); k++) {
+    await pasa(30); paso.seg += 0.5;
+    const vs = await page.evaluate(() => { const g = window.__gye, p = g.player.pos; return { wet: g.lluvia.wet, l: g.traffic.vehicles.filter((v) => v.absSpeed > 4 && Math.abs(v.lift || 0) < 0.3 && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 70).map((v) => [v.pos.x, v.pos.z]) }; });
+    paso.cerca += vs.l.length; paso.sobre += vs.l.filter(([x, z]) => charcoEn(x, z, vs.wet) > 0.5).length;
+  }
+  console.log('tráfico cerca', JSON.stringify(paso));
   const r = await page.evaluate(() => { const g = window.__gye, m = window.__ms.sort((a, b) => a - b); return { total: g.salpica.cuenta.total, carros: g.traffic.vehicles.length, media: m.reduce((a, b) => a + b, 0) / m.length, p95: m[Math.floor(m.length * 0.95)], cuadros: m.length }; });
-  check('en 15 segundos de calle el tráfico salpica solo', r.total > 20, JSON.stringify(r));
+  check('en la calle, sin preparar nada, el tráfico salpica solo', paso.sobre > 0 && r.total > 20, JSON.stringify(r));
   check('calcularlo cuesta menos de medio milisegundo por cuadro', r.media < 0.5, `${r.media.toFixed(3)} ms`);
   await foto('calle-juego');
   // lo que cuesta dibujarla: el mismo cuadro con y sin el agua (aquí, sin tarjeta de video)

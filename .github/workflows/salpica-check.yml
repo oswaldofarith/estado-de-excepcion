@@ -52,6 +52,25 @@ jobs:
             timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
+  azar:
+    # smoke-life sortea la gente y a veces falla sola: se corre 12 veces en la rama y 12 en main, y se comparan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          for d in "$PWD" /tmp/main; do
+            cd "$d"; rm -rf /tmp/v; mkdir /tmp/v
+            seq 12 | xargs -P4 -I{} sh -c 'timeout 600 node pipeline/smoke-life.mjs > /tmp/v/{}.txt 2>&1 && touch /tmp/v/{}.bien || true'
+            echo "VIDA $d: $(ls /tmp/v/*.bien 2>/dev/null | wc -l) de 12 bien"
+            grep -ahE "^MAL:" /tmp/v/*.txt | sed 's/[0-9.]\+ min/N min/' | sort | uniq -c || true
+          done
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 45
