@@ -1,0 +1,9 @@
+ok    tel-hojas: con contenedor: llega el modelo entero, con doce ruedas y su textura {"ok":true,"tris":36151,"ruedas":12,"tex":1024,"t":[8.04,2.5,4.01]}
+ok    tel-hojas: con contenedor: se dobla 0.8
+ok    tel-hojas: con contenedor: a 85 m usa el liviano {"ok":true,"tris":4571}
+ok    tel-hojas: con contenedor: y de cerca vuelve el entero 
+ok    tel-hojas: sin contenedor: llega el modelo entero, con doce ruedas y su textura {"ok":true,"tris":35323,"ruedas":12,"tex":1024,"t":[8.04,2.5,4.01]}
+ok    tel-hojas: sin contenedor: se dobla 0.8
+ok    tel-hojas: sin contenedor: a 85 m usa el liviano {"ok":true,"tris":4529}
+ok    tel-hojas: sin contenedor: y de cerca vuelve el entero 
+ok    tel-hojas: sin errores en la consola 
