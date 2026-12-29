@@ -1,0 +1,12 @@
+medida [pc] choque: {"antes":0,"ahora":0.456241917359905,"vel":0.10729631167112073,"golpe":true,"imp":26.9}
+ok    [pc] el choque a unos 60 km/h daña el carro y cuenta {"antes":0,"ahora":0.456241917359905,"vel":0.10729631167112073,"golpe":true,"imp":26.9}
+medida [pc] se bajó: {"t":4.5,"cojo":1,"falta":28.4,"v":0,"k":0.6409655404134227,"pie":true,"aviso":"Te golpeaste: no puedes correr","boton":"Correr"}
+ok    [pc] se baja cojeando y se lo dice {"t":4.5,"cojo":1,"falta":28.4,"v":0,"k":0.6409655404134227,"pie":true,"aviso":"Te golpeaste: no puedes correr","boton":"Correr"}
+medida [pc] pide correr: {"t":11.1,"cojo":1,"falta":21.8,"v":1.43,"k":0.6409655404134227,"pie":true,"aviso":"Todavía cojeas: no puedes correr","boton":"Correr"}
+ok    [pc] pide correr y no corre; se lo dice {"t":11.1,"cojo":1,"falta":21.8,"v":1.43,"k":0.6409655404134227,"pie":true,"aviso":"Todavía cojeas: no puedes correr","boton":"Correr"}
+ok    [pc] sigue cojeando, más lento que caminando {"t":12.6,"cojo":1,"falta":20.2,"v":1.43,"k":0.6409655404134227,"pie":true,"aviso":"","boton":"Correr"}
+medida [pc] a los 30 s: {"t":34.3,"cojo":0,"falta":0,"v":2.31,"k":0.6409655404134227,"pie":true,"aviso":"","boton":"Correr"}
+ok    [pc] a los 30 segundos camina normal {"t":34.3,"cojo":0,"falta":0,"v":2.31,"k":0.6409655404134227,"pie":true,"aviso":"","boton":"Correr"}
+medida [pc] corre: {"t":37.3,"cojo":0,"falta":0,"v":5.45,"k":0.6409655404134227,"pie":true,"aviso":"","boton":"Caminar"}
+ok    [pc] y ya puede correr {"t":37.3,"cojo":0,"falta":0,"v":5.45,"k":0.6409655404134227,"pie":true,"aviso":"","boton":"Caminar"}
+ok    [pc] sin errores en la consola 
