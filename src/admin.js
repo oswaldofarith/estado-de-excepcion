@@ -32,7 +32,8 @@ import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detai
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
-import { POSES } from './poses.js';
+import { POSES, POSES_HEROE } from './poses.js';
+import { nuevoRato, rato } from './ratos.js';
 import { disposeTree } from './north.js';
 import { makeBaby } from './cafivababy.js';
 import { CAFIVAS3D } from './cafivas3d.js';
@@ -548,7 +549,7 @@ export class Admin {
     if (it.umo) for (const [k, l] of [['guardia', '🛡️ Con escudo'], ['descanso', '💂 Descanso'], ['firme', '🧍 Sin escudo'], ['alerta', '🚨 En alerta'], ['anda', '🚶 Caminando']]) B.push(btn('umo:' + k, l, (this.view.umo || 'guardia') === k));
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     // las poses, por su nombre (los policías y quien pide carrera son figuras de una pieza: no mueven los brazos)
-    if (conPoses(it)) tools += `<div class="adm-poses" role="group" aria-label="Poses"><b>Poses</b>${POSES.map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
+    if (conPoses(it)) tools += `<div class="adm-poses" role="group" aria-label="Poses"><b>Poses</b>${(it.hero ? [...POSES_HEROE, ...POSES] : POSES).map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
     tools += `<div class="adm-tools">${B.join('')}</div>`;
@@ -1101,7 +1102,8 @@ export class Admin {
     if (it.hero) {
       g = makeHero();
       this.personBox = new THREE.Box3(new THREE.Vector3(-0.7, 0, -0.7), new THREE.Vector3(0.7, 1.84 * g.scale.x, 0.7)); // de pie, aunque se lo abra agachado
-      this.anim = (dt) => { g.userData.gesto = V.pose; animateHero(g, anda(V, 1.5, 6), dt); };
+      const rt = nuevoRato(4, [2.5, 4], 0), solo = () => true; // sin escoger nada, va haciendo sus movimientos
+      this.anim = (dt) => { const r = rato(rt, g.userData, !V.pose && !V.walk, solo, dt); g.userData.gesto = V.pose || r; animateHero(g, anda(V, 1.5, 6), dt); };
     } else if (it.officer) {
       g = makeOfficer();
       this.anim = (dt) => animatePerson(g, V.walk ? 1.5 : 0, dt);
