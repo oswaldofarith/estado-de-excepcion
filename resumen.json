@@ -1,0 +1,333 @@
+[
+  {
+    "size": "pc",
+    "spot": "seminario",
+    "load_s": 77,
+    "calls": 121,
+    "triangles": 536152,
+    "trees": 270,
+    "near": 33,
+    "far": 237,
+    "by": {
+      "saman": 78,
+      "palma": 47,
+      "ficus": 90,
+      "adonidia": 11,
+      "almendro": 14,
+      "guayacan": 30
+    },
+    "pos": [
+      68,
+      362
+    ],
+    "errors": []
+  },
+  {
+    "size": "pc",
+    "spot": "orellana",
+    "load_s": 44,
+    "calls": 97,
+    "triangles": 384771,
+    "trees": 595,
+    "near": 22,
+    "far": 573,
+    "by": {
+      "adonidia": 13,
+      "kigelia": 74,
+      "almendro": 66,
+      "guayacan": 44,
+      "ficus": 236,
+      "saman": 87,
+      "palma": 32,
+      "olivo": 43
+    },
+    "pos": [
+      -1416,
+      -3004
+    ],
+    "errors": []
+  },
+  {
+    "size": "pc",
+    "spot": "urdesa-estrada",
+    "load_s": 54,
+    "calls": 93,
+    "triangles": 307938,
+    "trees": 70,
+    "near": 6,
+    "far": 64,
+    "by": {
+      "flamboyan": 8,
+      "almendro": 5,
+      "ficus": 13,
+      "guayacan": 29,
+      "adonidia": 11,
+      "palma": 3,
+      "nim": 1
+    },
+    "pos": [
+      -2933,
+      -2414
+    ],
+    "errors": []
+  },
+  {
+    "size": "pc",
+    "spot": "nueve-octubre",
+    "load_s": 46,
+    "calls": 104,
+    "triangles": 465060,
+    "trees": 637,
+    "near": 35,
+    "far": 602,
+    "by": {
+      "ceibo": 98,
+      "ficus": 145,
+      "palma": 145,
+      "saman": 243,
+      "adonidia": 1,
+      "acacia": 1,
+      "guayacan": 3,
+      "nim": 1
+    },
+    "pos": [
+      -730,
+      -252
+    ],
+    "errors": []
+  },
+  {
+    "size": "pc",
+    "spot": "americas",
+    "load_s": 51,
+    "calls": 99,
+    "triangles": 316674,
+    "trees": 348,
+    "near": 15,
+    "far": 333,
+    "by": {
+      "adonidia": 14,
+      "kigelia": 25,
+      "saman": 29,
+      "fernan": 16,
+      "nim": 48,
+      "ficus": 77,
+      "guachapeli": 19,
+      "guayacan": 19,
+      "flamboyan": 16,
+      "acacia": 40,
+      "palma": 4,
+      "almendro": 28,
+      "olivo": 13
+    },
+    "pos": [
+      -478,
+      -3760
+    ],
+    "errors": []
+  },
+  {
+    "size": "pc",
+    "spot": "tanca-marengo",
+    "load_s": 44,
+    "calls": 85,
+    "triangles": 419372,
+    "trees": 282,
+    "near": 45,
+    "far": 237,
+    "by": {
+      "flamboyan": 169,
+      "adonidia": 58,
+      "almendro": 8,
+      "acacia": 1,
+      "olivo": 15,
+      "guayacan": 7,
+      "ficus": 20,
+      "palma": 3,
+      "saman": 1
+    },
+    "pos": [
+      -2914,
+      -4862
+    ],
+    "errors": []
+  },
+  {
+    "size": "tel",
+    "spot": "seminario",
+    "load_s": 34,
+    "calls": 99,
+    "triangles": 499928,
+    "trees": 270,
+    "near": 33,
+    "far": 237,
+    "by": {
+      "saman": 78,
+      "palma": 47,
+      "ficus": 90,
+      "adonidia": 11,
+      "almendro": 14,
+      "guayacan": 30
+    },
+    "pos": [
+      68,
+      362
+    ],
+    "errors": []
+  },
+  {
+    "size": "tel",
+    "spot": "orellana",
+    "load_s": 23,
+    "calls": 92,
+    "triangles": 367803,
+    "trees": 595,
+    "near": 22,
+    "far": 573,
+    "by": {
+      "olivo": 43,
+      "saman": 87,
+      "guayacan": 44,
+      "adonidia": 13,
+      "kigelia": 74,
+      "palma": 32,
+      "ficus": 236,
+      "almendro": 66
+    },
+    "pos": [
+      -1416,
+      -3004
+    ],
+    "errors": []
+  },
+  {
+    "size": "tel",
+    "spot": "urdesa-estrada",
+    "load_s": 27,
+    "calls": 76,
+    "triangles": 277121,
+    "trees": 70,
+    "near": 6,
+    "far": 64,
+    "by": {
+      "flamboyan": 8,
+      "almendro": 5,
+      "ficus": 13,
+      "guayacan": 29,
+      "palma": 3,
+      "adonidia": 11,
+      "nim": 1
+    },
+    "pos": [
+      -2933,
+      -2414
+    ],
+    "errors": []
+  },
+  {
+    "size": "tel",
+    "spot": "nueve-octubre",
+    "load_s": 24,
+    "calls": 90,
+    "triangles": 429731,
+    "trees": 637,
+    "near": 35,
+    "far": 602,
+    "by": {
+      "ceibo": 98,
+      "ficus": 145,
+      "palma": 145,
+      "saman": 243,
+      "adonidia": 1,
+      "acacia": 1,
+      "guayacan": 3,
+      "nim": 1
+    },
+    "pos": [
+      -730,
+      -252
+    ],
+    "errors": []
+  },
+  {
+    "size": "tel",
+    "spot": "americas",
+    "load_s": 24,
+    "calls": 92,
+    "triangles": 300045,
+    "trees": 348,
+    "near": 15,
+    "far": 333,
+    "by": {
+      "adonidia": 14,
+      "kigelia": 25,
+      "saman": 29,
+      "fernan": 16,
+      "nim": 48,
+      "ficus": 77,
+      "guachapeli": 19,
+      "guayacan": 19,
+      "flamboyan": 16,
+      "acacia": 40,
+      "palma": 4,
+      "almendro": 28,
+      "olivo": 13
+    },
+    "pos": [
+      -478,
+      -3760
+    ],
+    "errors": []
+  },
+  {
+    "size": "tel",
+    "spot": "tanca-marengo",
+    "load_s": 23,
+    "calls": 73,
+    "triangles": 387807,
+    "trees": 282,
+    "near": 45,
+    "far": 237,
+    "by": {
+      "flamboyan": 169,
+      "adonidia": 58,
+      "almendro": 8,
+      "acacia": 1,
+      "olivo": 15,
+      "guayacan": 7,
+      "ficus": 20,
+      "palma": 3,
+      "saman": 1
+    },
+    "pos": [
+      -2914,
+      -4862
+    ],
+    "errors": []
+  },
+  {
+    "size": "tel",
+    "spot": "noche",
+    "load_s": 31,
+    "calls": 99,
+    "triangles": 374845,
+    "trees": 595,
+    "near": 22,
+    "far": 573,
+    "by": {
+      "adonidia": 13,
+      "kigelia": 74,
+      "almendro": 66,
+      "guayacan": 44,
+      "ficus": 236,
+      "saman": 87,
+      "palma": 32,
+      "olivo": 43
+    },
+    "pos": [
+      -1416,
+      -3004
+    ],
+    "errors": []
+  }
+]
