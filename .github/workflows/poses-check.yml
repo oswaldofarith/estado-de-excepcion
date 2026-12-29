@@ -5,7 +5,7 @@ name: Poses de los personajes (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [poses-personajes, pose-protagonista]
+    branches: [poses-personajes, pose-protagonista, poses-ronda2]
     paths-ignore: ['pipeline/raw/**']
 
 permissions:
@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [retratos-0, retratos-1, retratos-2, retratos-3, retratos-4, retratos-5, panel-pc, panel-tel, calle-pc, calle-tel]
+        parte: [retratos-0, retratos-1, retratos-2, retratos-3, retratos-4, retratos-5, panel-pc, panel-tel, calle-pc, calle-tel, antes-0, antes-1, antes-calle]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,9 +81,10 @@ jobs:
         env:
           Q: ${{ matrix.parte }}
         run: |
-          npx vite preview --port 4173 --strictPort &
-          sleep 4
+          case "$Q" in antes-*) git fetch -q --depth 1 origin main; git worktree add -q /tmp/main FETCH_HEAD; ln -s "$PWD/node_modules" /tmp/main/node_modules; (cd /tmp/main && npm run build > /dev/null && npx vite preview --port 4173 --strictPort) & until curl -sf http://localhost:4173/ > /dev/null; do sleep 2; done;; *) npx vite preview --port 4173 --strictPort & sleep 4;; esac
           case "$Q" in
+            antes-calle) SOLO=brazos node pipeline/shots-poses.mjs capturas calle pc;; # los brazos cruzados del juego publicado, para comparar
+            antes-*) SOLO=brazos node pipeline/shots-poses.mjs capturas retratos "${Q#*-}/2";;
             retratos-*) node pipeline/shots-poses.mjs capturas retratos "${Q#*-}/6";;
             *) node pipeline/shots-poses.mjs capturas "${Q%%-*}" "${Q#*-}";;
           esac
@@ -101,13 +102,13 @@ jobs:
           git commit -qm "capturas desde ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
   protagonista: # el antes (main) y el después de cómo se paran todos, los movimientos del protagonista y cómo corre
-    if: github.ref_name == 'pose-protagonista'
+    if: github.ref_name == 'pose-protagonista' || github.ref_name == 'poses-ronda2'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        parte: [parados-0, parados-1, parados-2, parados-3, movs-pc, movs-tel, corre-pc, corre-tel, solo-pc, solo-tel]
+        parte: ${{ fromJSON(github.ref_name == 'poses-ronda2' && '["movs-pc", "movs-tel", "solo-pc", "solo-tel"]' || '["parados-0", "parados-1", "parados-2", "parados-3", "movs-pc", "movs-tel", "corre-pc", "corre-tel", "solo-pc", "solo-tel"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

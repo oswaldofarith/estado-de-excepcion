@@ -48,7 +48,7 @@ const bajo = () => { g.updateMatrixWorld(true); mesh.skeleton.update(); let y = 
 const lugar = (b) => mesh.skeleton.bones[b].getWorldPosition(new THREE.Vector3());
 anda(90); g.updateMatrixWorld(true); mesh.skeleton.update();
 { const a = lugar(10), b = lugar(13), ancho = Math.abs(a.z - b.z) / S; check('parado: piernas separadas', ancho > 0.36 && ancho < 0.55, `${ancho.toFixed(2)} m entre los tobillos`); }
-check('los cinco movimientos, solo suyos', POSES_HEROE.length === 5 && POSES_HEROE.every((p) => p.nombre && !POSES.some((q) => q.id === p.id)), POSES_HEROE.map((p) => p.nombre).join(', '));
+check('sus cuatro movimientos, solo suyos', POSES_HEROE.length === 4 && POSES_HEROE.every((p) => p.nombre && !POSES.some((q) => q.id === p.id)), POSES_HEROE.map((p) => p.nombre).join(', '));
 for (const id in SERIE) {
   u.gesto = id; let y0 = Infinity, y1 = -Infinity, sube = 0, nan = 0, ant = null, salto = 0; const manos = [];
   anda(260, 0, (k) => { if (k % 4 === 0) { const y = bajo(); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const l = [6, 7, 9, 10, 12, 13].map(lugar); l.forEach((p, i) => { if (!Number.isFinite(p.x + p.y + p.z)) nan++; if (ant) salto = Math.max(salto, p.distanceTo(ant[i]) / S); }); ant = l; sube = Math.max(sube, lugar(13).y / S, lugar(10).y / S); manos.push(u.mu && u.mu.i); });
@@ -66,7 +66,7 @@ u.gesto = 'combo'; anda(20); heroAction(g, 'jump'); anda(20); check('si salta, l
 {
   const st = nuevoRato(), vio = {}; let solo = false, t1 = null, ant = null;
   const pasa = (seg, quieto = true) => { for (let k = 0; k < seg * 60; k++) { const r = rato(st, u, quieto, () => solo, DT); u.gesto = r; animateHero(g, quieto ? 0 : 1.5 * S, DT); if (r && !t1) t1 = st.quieto; if (r && r !== ant) vio[r] = (vio[r] || 0) + 1; ant = r; } };
-  pasa(5); check('recién parado no hace nada', !t1); pasa(115); check('con gente cerca: solo los tranquilos, los tres', ['reloj', 'barba', 'chaqueta'].every((k) => vio[k]) && !vio.combo && !vio.patada, JSON.stringify(vio));
+  pasa(5); check('recién parado no hace nada', !t1); pasa(115); check('con gente cerca: solo los tranquilos, los cinco', ['reloj', 'barba', 'chaqueta', 'celular', 'cielo'].every((k) => vio[k]) && !vio.combo && !vio.patada, JSON.stringify(vio));
   solo = true; pasa(200); check('sin nadie cerca: también los golpes', vio.combo > 0 && vio.patada > 0, JSON.stringify(vio));
   pasa(1, false); check('al caminar deja todo', !u.gesto && st.quieto === 0); for (let k = 0; k < 60; k++) animateHero(g, 0, DT);
 }

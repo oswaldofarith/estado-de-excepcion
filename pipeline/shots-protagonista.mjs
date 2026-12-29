@@ -51,10 +51,10 @@ if (que === 'parados') {
 }
 if (que === 'movs') {
   const { p, er, toca } = await abre(NUEVO), foto = (n) => p.screenshot({ path: `${out}/${cual}-${n}.png`, timeout: 90000 }).catch((e) => check('foto ' + n, false, String(e).slice(0, 200)));
-  const M = [['combo', [0.35, 0.72, 1, 1.3, 1.75, 2.3]], ['patada', [0.4, 0.75, 0.86, 0.94, 1.12, 1.5]], ['reloj', [0.2, 0.4, 0.8, 1.6, 2.4, 3.2]], ['barba', [0.25, 0.5, 0.9, 1.3, 1.7, 2.3]], ['chaqueta', [0.2, 0.45, 0.9, 1.5, 2, 2.6]]];
-  await toca('#admin [data-id="p3d:hincha-barcelona"] .txt'); check('otra persona no tiene los movimientos del protagonista', await p.evaluate(() => document.querySelectorAll('#admin [data-pose]').length === 11));
+  const M = [['combo', [0.35, 0.72, 1, 1.3, 1.75, 2.3]], ['patada', [0.4, 0.75, 0.86, 0.94, 1.12, 1.5]], ['reloj', [0.2, 0.4, 0.8, 1.6, 2.4, 3.2]], ['barba', [0.25, 0.5, 0.9, 1.3, 1.7, 2.3]], ['chaqueta', [0.2, 0.45, 0.9, 1.5, 2, 2.6]], ['celular', [0.2, 0.45, 0.9, 1.6, 2.4, 3.2]], ['cielo', [0.2, 0.5, 0.9, 1.6, 2.4, 3.2]], ['brazos', [0.15, 0.3, 0.45, 0.6, 0.9, 2]]];
+  await toca('#admin [data-id="p3d:hincha-barcelona"] .txt'); check('otra persona no tiene los movimientos del protagonista', await p.evaluate(() => document.querySelectorAll('#admin [data-pose]').length === 14));
   await toca('#admin [data-id="hero"] .txt'); await p.waitForTimeout(1500); await foto('panel-parado');
-  check('el protagonista: sus cinco y las once', await p.evaluate(() => document.querySelectorAll('#admin [data-pose]').length === 16), await p.evaluate(() => [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.textContent.trim()).join(', ')));
+  check('el protagonista: sus cuatro y las catorce', await p.evaluate(() => document.querySelectorAll('#admin [data-pose]').length === 18), await p.evaluate(() => [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.textContent.trim()).join(', ')));
   for (const [id, T] of M) {
     await toca(`#admin [data-pose="${id}"]`);
     check(`${cual}: ${id} se escoge y se ve su botón`, await p.evaluate((k) => { const A = window.__gye.admin, b = document.querySelector(`#admin [data-pose="${k}"]`), r = b.getBoundingClientRect(); return A.view.pose === k && b.classList.contains('on') && r.left >= -1 && r.right <= innerWidth + 1; }, id));
@@ -135,8 +135,8 @@ if (que === 'corre' || que === 'solo') {
     } else {
       // parado un rato junto a la vereda, mirando hacia la calle: qué hace por su cuenta
       await p.evaluate(() => window.__pon(0.5, 0.3, -Math.PI / 2)); await p.waitForTimeout(3500);
-      const F = ['reloj', 'barba', 'chaqueta', 'combo', 'patada'], vio = new Set();
-      for (let v = 0; v < 40 && vio.size < 5; v++) {
+      const F = ['reloj', 'barba', 'chaqueta', 'celular', 'cielo', 'combo', 'patada'], vio = new Set();
+      for (let v = 0; v < 40 && vio.size < F.length; v++) {
         const r = await p.evaluate(({ ya, solo }) => {
           const g = window.__gye, P = g.player, u = P.mesh.userData; if (solo) P.solo = () => true;
           for (let k = 0; k < 60 * 25; k++) { P.update(1 / 60); const id = u.gesto; if (!id || ya.includes(id)) continue; const en = id === 'combo' ? 0.75 : id === 'patada' ? 0.92 : 1.5; let t = 0; for (; t < en && u.gesto === id; t += 1 / 60) P.update(1 / 60); if (t < en) continue; return { id, u: window.__foto(id === 'patada' ? 1.1 : 0.5, 5.6, 0.16, 700, 900, 0.95).toDataURL('image/jpeg', 0.92) }; }
@@ -145,7 +145,7 @@ if (que === 'corre' || que === 'solo') {
         if (r.err) { check('solo', false, r.err); break; }
         if (r.id) { vio.add(r.id); guarda(`${cual}-solo-${r.id}`, r.u); await p.screenshot({ path: `${out}/${cual}-solo-${r.id}-vista.png`, timeout: 90000 }).catch(() => {}); }
       }
-      check(`${cual}: parado en la calle hace los cinco`, F.every((k) => vio.has(k)), [...vio].join(', '));
+      check(`${cual}: parado en la calle hace los siete`, F.every((k) => vio.has(k)), [...vio].join(', '));
       await p.keyboard.down('KeyW'); await p.waitForFunction(() => window.__gye.player.speed > 0.05, null, { timeout: 60000 }).catch(() => {});
       const q = await p.evaluate(() => { const P = window.__gye.player, u = P.mesh.userData; for (let k = 0; k < 40; k++) P.update(1 / 60); return { g: u.gesto, v: P.speed }; }); check(`${cual}: al caminar deja todo`, !q.g && q.v > 0.3, JSON.stringify(q)); await p.keyboard.up('KeyW');
     }
