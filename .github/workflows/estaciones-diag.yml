@@ -1,0 +1,26 @@
+name: "Estaciones: rastro de buses (temporal)"
+on:
+  push:
+    branches: [metrovia-estaciones-diag]
+permissions:
+  contents: read
+jobs:
+  bus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        pantalla: [pc, tel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          SOLO_BUS=1 PANTALLA=${{ matrix.pantalla }} node pipeline/shots-estaciones.mjs capturas ahora
