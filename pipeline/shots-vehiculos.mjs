@@ -64,8 +64,8 @@ const cabe = () => page.evaluate(() => {
     for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { v.set(x, y, z).project(c); const X = ((v.x + 1) / 2) * W, Y = ((1 - v.y) / 2) * H; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
   }
   c.position.copy(p); c.quaternion.copy(q); c.updateMatrixWorld(true);
-  const T = V.querySelector('.adm-tools').getBoundingClientRect(), top = T.top - V.getBoundingClientRect().top;
-  return { x0: Math.round(x0), x1: Math.round(x1), y0: Math.round(y0), y1: Math.round(y1), W, H, botones: Math.round(top), alLado: T.height > 100 };
+  const G = V.querySelector('.adm-tools'), T = G.getBoundingClientRect(), top = T.top - V.getBoundingClientRect().top;
+  return { x0: Math.round(x0), x1: Math.round(x1), y0: Math.round(y0), y1: Math.round(y1), W, H, botones: Math.round(top), alLado: getComputedStyle(G).flexDirection === 'column' };
 });
 const bien = (q) => q.x0 >= -1 && q.x1 <= q.W + 1 && q.y0 >= -1 && q.y1 <= (q.alLado ? q.H : q.botones) + 1 && (q.x1 - q.x0 > q.W * 0.6 || q.y1 - q.y0 > (q.alLado ? q.H : q.botones) * 0.6);
 const gira = async () => { const f = () => page.evaluate(() => { const c = window.__gye.admin.camera.position; return Math.atan2(c.x, c.z); }); const a = await f(); await page.waitForTimeout(1500); return Math.abs((await f()) - a) > 0.01; };
@@ -188,7 +188,7 @@ await foto('10-reglas');
 await toca('#admin [data-rule="juego:lluvia"]'); await toca('#admin details.adm-rules summary');
 if (dePie) {
   await page.evaluate(() => { document.querySelector('#admin .adm-list').scrollTop = 900; }); await page.waitForTimeout(200);
-  const id = await page.evaluate(() => { const L = document.querySelector('#admin .adm-list').getBoundingClientRect(); return [...document.querySelectorAll('#admin .adm-list .adm-row[data-id]')].find((r) => r.getBoundingClientRect().top > L.top + 60).dataset.id; });
+  const id = await page.evaluate(() => { const L = document.querySelector('#admin .adm-list').getBoundingClientRect(); return [...document.querySelectorAll('#admin .adm-list .adm-row[data-id]')].find((r) => r.getBoundingClientRect().top > L.top + 10 && r.getBoundingClientRect().bottom < L.bottom - 10).dataset.id; });
   const y0 = await page.evaluate(() => document.querySelector('#admin .adm-list').scrollTop);
   await toca(`#admin .adm-list [data-id="${id}"] .txt`); await toca('#admin [data-ver="lista"]');
   const y1 = await page.evaluate(() => document.querySelector('#admin .adm-list').scrollTop);
@@ -196,7 +196,7 @@ if (dePie) {
   await foto('11-lista');
 }
 // un toque en el interruptor de la lista no cambia de lugar lo que se ve
-if (dePie) { await aLista(); const id = (await filas())[4]; await ver(`#admin .adm-list [data-sw="${id}"]`); await toca(`#admin .adm-list [data-sw="${id}"]`); check('apagar desde la lista no saca de la lista', !(await page.evaluate(() => document.getElementById('admin').classList.contains('ver-opts')))); await toca(`#admin .adm-list [data-sw="${id}"]`); }
+if (dePie) { await aLista(); const id = HAVAL; await ver(`#admin .adm-list [data-sw="${id}"]`); await toca(`#admin .adm-list [data-sw="${id}"]`); check('apagar desde la lista no saca de la lista', !(await page.evaluate(() => document.getElementById('admin').classList.contains('ver-opts')))); await toca(`#admin .adm-list [data-sw="${id}"]`); }
 
 // ---------- voltear la pantalla ----------
 if (parte === 'tel' || parte === 'acostado') {
