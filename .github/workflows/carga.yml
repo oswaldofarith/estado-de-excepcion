@@ -6,7 +6,7 @@ jobs:
   carga:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { t: [pub-1, pub-2, pub-3, ahora-1, ahora-2, ahora-3, antes-1, antes-2, antes-3] } }
+    strategy: { fail-fast: false, matrix: { t: [pub-1, pub-2, pub-3, pub-4, ahora-1, ahora-2, ahora-3, ahora-4, antes-1, antes-2, antes-3, antes-4] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -16,7 +16,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: |
-          export N=8
+          export N=20
           case "${{ matrix.t }}" in
             pub-*) export BASE=https://oswaldofarith.github.io/estado-de-excepcion/ ;;
             ahora-*) npm run build; (npx vite preview --port 4173 --strictPort &) ; sleep 3 ;;
