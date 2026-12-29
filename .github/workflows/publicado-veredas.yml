@@ -1,0 +1,41 @@
+name: Las esquinas publicadas (prueba)
+on:
+  push:
+    branches: [comprueba-veredas]
+permissions:
+  contents: write
+concurrency:
+  group: publicado-veredas
+  cancel-in-progress: true
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tam: [pc, tel]
+        cual: [pages, claude]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Copia empaquetada igual a la de la página de Claude
+        if: matrix.cual == 'claude'
+        run: |
+          git clone -q --depth 1 -b dist https://github.com/${GITHUB_REPOSITORY}.git /tmp/dist
+          node pipeline/pack-claude.mjs /tmp/dist
+          (cd /tmp/dist && python3 -m http.server 4173 > /dev/null 2>&1 &)
+          sleep 2
+      - name: Mirar cuatro cruces
+        run: |
+          if [ "${{ matrix.cual }}" = pages ]; then export BASE=https://${GITHUB_REPOSITORY%%/*}.github.io/${GITHUB_REPOSITORY##*/}/; else export BASE=http://localhost:4173/; fi
+          TAM=${{ matrix.tam }} SOLO=centro-malecon,sur-guasmo,duran,samborondon node pipeline/shots-veredas.mjs capturas ${{ matrix.cual }}- | tee salida.txt
+          ! grep -q FALLA salida.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.cual }}-${{ matrix.tam }}
+          path: capturas
