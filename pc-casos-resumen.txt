@@ -1,0 +1,6 @@
+medida [pc] choque: {"imp":26.9,"t":4,"cojo":1,"falta":28.4,"v":0,"k":1,"pie":true,"aviso":"Te golpeaste: no puedes correr","boton":"Correr"}
+ok    [pc] después de saltar, cubrirse y pegar, sigue cojeando {"t":12.1,"cojo":1,"falta":20.2,"v":0,"k":0.6409655404134227,"pie":true,"aviso":"","boton":"Correr"}
+ok    [pc] se sube al carro cojeando {"dentro":true,"falta":13.01666666666475}
+ok    [pc] al volver a bajar le queda el resto {"t":20.9,"cojo":1,"falta":11.4,"v":0,"k":0.6409650019698225,"pie":true,"aviso":"","boton":"Correr"}
+ok    [pc] detenido: queda sano {"t":21.9,"cojo":0,"falta":0,"v":0,"k":0.6409650019698225,"pie":true,"aviso":"","boton":"Correr"}
+ok    [pc] sin errores en la consola 
