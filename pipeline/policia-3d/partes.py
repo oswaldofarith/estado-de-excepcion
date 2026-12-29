@@ -7,6 +7,13 @@ from concurrent.futures import ThreadPoolExecutor
 AL,OUT=sys.argv[1:3]
 _,u,inv=np.unique(np.round(P*5e5).astype(np.int64),axis=0,return_index=True,return_inverse=True);V=P[u];G=inv.ravel()[F]
 G=G[(G[:,0]!=G[:,1])&(G[:,1]!=G[:,2])&(G[:,0]!=G[:,2])]
+# el lomo del medio de la tapa (8 mm) partía las letras al verlas de frente: ahí la tapa queda lisa
+def llano(v):
+    m=(v[:,0]>1.30)&(v[:,0]<2.30)&(np.abs(v[:,2])<.42)&(v[:,1]>1.20)&(v[:,1]<1.40);a=m&(np.abs(v[:,2])>.13)&(np.abs(v[:,2])<.36)
+    f=lambda q:np.c_[np.ones(len(q)),q[:,0],q[:,0]**2,q[:,0]**3,q[:,2],q[:,2]**2,q[:,2]**2*q[:,0]]
+    for _ in range(4): w=np.linalg.lstsq(f(v[a]),v[a,1],rcond=None)[0];r=v[:,1]-f(v)@w;a&=np.abs(r)<max(.0025,2*r[a].std())
+    k=m&(r>-.006)&(r<.014);h=np.clip((.40-np.abs(v[k,2]))/.10,0,1)*np.clip((v[k,0]-1.30)/.08,0,1)*np.clip((2.30-v[k,0])/.08,0,1);print('tapa',k.sum(),r[k].min().round(4),r[k].max().round(4));v=v.copy();v[k,1]-=r[k]*h;return v
+V=llano(V)
 # Tripo dejó unos pocos triángulos al revés: en el juego serían agujeros. Se reconocen porque recorren el borde en el mismo sentido que sus vecinos
 for _ in range(3):
     e=(G[:,[0,1,2]].astype(np.int64)*len(V)+G[:,[1,2,0]]);r=G[:,[1,2,0]].astype(np.int64)*len(V)+G[:,[0,1,2]];u_,n_=np.unique(e,return_counts=True)

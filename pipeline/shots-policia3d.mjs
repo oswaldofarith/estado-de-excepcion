@@ -294,7 +294,7 @@ for (const [mom, hora] of [['dia', 13], ['noche', 20.5]]) {
     r.foto.forEach((f, i) => save(`patrulla-${mom}-${i}.jpg`, f)); delete r.foto;
     check(`patrulla ${mom}: anda por la calle, le giran las llantas y no flota`, r.lv === 0 && r.tot > 5 && r.hunde < 0.12 && r.giro.some((n) => n > 0.001), JSON.stringify(r));
     // y si te persigue, prende la barra
-    const c = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car; let a = 0, b = 0; for (let i = 0; i < 400 && !(a && b); i++) { g.police.level = Math.max(1, g.police.level); g.police.lastSeen.x = v.pos.x; g.police.lastSeen.z = v.pos.z; v.mode = 'chase'; v.lights = true; if (v.red.material === v.on[0]) a++; if (v.blue.material === v.on[1]) b++; await H.sleep(60); } return [a, b, v.squad.visible]; });
+    const c = await page.evaluate(async () => { const g = window.__gye, H = window.__H, v = window.__car; let a = 0, b = 0; for (let i = 0; i < 400 && !(a && b); i++) { g.police.level = Math.max(1, g.police.level); g.police.lastSeen.x = v.pos.x; g.police.lastSeen.z = v.pos.z; v.mode = 'chase'; v.lights = true; if (v.red.material === v.on[0]) a++; if (v.blue.material === v.on[1]) b++; await H.sleep(60); } return [a, b]; });
     check(`patrulla ${mom}: persiguiendo destella roja y azul`, c[0] > 0 && c[1] > 0, JSON.stringify(c));
   }
   check(`patrulla ${mom}: sin errores en la consola`, errors.length === 0, errors.slice(0, 3).join(' | '));

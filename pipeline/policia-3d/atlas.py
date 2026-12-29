@@ -83,7 +83,7 @@ for pz,T in PZ.items():
             if l==3: s=.14
             elif l==1: s=1.1 if c[0]<-2.38 else .3
             elif l==0: s=1.05 if c[0]>2.0 else .35
-            elif l==2: s=1.15 if c[0]>1.2 else .5 if c[1]>1.7 else .4
+            elif l==2: s=1.45 if c[0]>1.2 else .5 if c[1]>1.7 else .4
             else: s=1.1 if az>.78 else .35
             if c[1]<.62 and az<.70 and abs(c[0])<2.3: s=min(s,.14)
             if -2.42<c[0]<-1.0 and az<.72 and .70<c[1]<1.33: s=min(s,.32)
@@ -215,7 +215,10 @@ def cara(t):  # hacia afuera
     k=np.cross(t[1,:3]-t[0,:3],t[2,:3]-t[0,:3]);c=t[:,:3].mean(0);f=np.array([0,0,1.]) if np.hypot(*c[:2])<.33 and c[2]>0 else np.array([c[0],c[1],0]) if c[2]<.1 else np.array([c[0],c[1],.3])
     if k@f<0: t=t[::-1].copy();k=-k
     t[:,3:6]=k/np.linalg.norm(k);return t
-ll=np.array([cara(t) for t in np.concatenate([gajos(an(1e-4,.09),an(.27,.115)),gajos(an(.27,.115),an(.37,.12)),gajos(an(.37,.12),an(RR,.08),goma),gajos(an(RR,.08),an(RR,-.12),goma)])]);L_=[PZ['far']]
+ll=np.array([cara(t) for t in np.concatenate([gajos(an(1e-4,.09),an(.27,.115)),gajos(an(.27,.115),an(.37,.12)),gajos(an(.37,.12),an(RR,.08),goma),gajos(an(RR,.08),an(RR,-.12),goma)])])
+tapa=np.zeros((n-2,3,8));tapa[...,6:]=goma;tapa[...,5]=-1;_b=an(RR,-.12)  # la cara de adentro, para que no se vea hueca
+for i in range(1,n-1): tapa[i-1,:,:3]=_b[[0,i+1,i]]
+ll=np.concatenate([ll,tapa]);L_=[PZ['far']]
 for x,y in XR:
     for s in(1,-1): q=ll.copy();q[...,:3]*=[s,1,s];q[...,3:6]*=[s,1,s];q[...,:3]+=[x,y,s*cz];L_.append(q)
 PZ['far']=np.concatenate(L_)

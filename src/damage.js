@@ -499,12 +499,18 @@ export class Damage {
     if (this.onEvent) this.onEvent('boom', v, Math.hypot(player.pos.x - x, player.pos.z - z));
   }
 
+  doorMat(body, mat) {
+    const m = body.userData.doors;
+    if (m) for (const k in m) if (m[k] && m[k].isMesh) m[k].material = mat;
+  }
+
   // la carcasa queda negra, sin luces
   char(v) {
     const body = v.mesh && v.mesh.userData.body;
     if (body && !body.userData.liveMat) {
       body.userData.liveMat = body.material;
       body.material = charMat;
+      this.doorMat(body, charMat); // las puertas de los modelos detallados son mallas aparte
       body.userData.hidden = body.children.filter((c) => c.isMesh && (c.material === headMat || c.material === tailMat) && c.visible);
       for (const c of body.userData.hidden) c.visible = false;
     }
@@ -572,7 +578,7 @@ export class Damage {
     const beam = v.mesh.userData.beam;
     if (beam) beam.position.x = 0;
     ud.broken = null; ud.dents = null;
-    if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; }
+    if (ud.liveMat) { body.material = ud.liveMat; ud.liveMat = null; this.doorMat(body, body.material); }
     if (ud.hidden) { for (const c of ud.hidden) c.visible = true; ud.hidden = null; }
     this.dented.delete(v);
     this.burning.delete(v);
