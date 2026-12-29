@@ -1,0 +1,6 @@
+ok   tel-dia: con su modelo y su chofer {"ok":true,"sector":"Febres Cordero","mesh":1024}
+ok   tel-dia: peso en pantalla de una {"antes":{"triangles":443319,"llamadas":91,"texturas":15},"con":{"fps":1.5,"triangles":530151,"calls":114},"sin":{"fps":1.8,"triangles":428273,"calls":94},"con2":{"fps":1.5,"triangles":468069,"calls":109},"tris":22267,"texturas":35}
+ok   tel-dia: el tráfico la saca solo {"mototaxi":5,"otros":362,"max":5}
+ok   tel-dia: andando sola, las tres llantas pisan la calle [0,0.002,138]
+ok   tel-dia: anda sola por el barrio con su chofer {"llantas":[0,0.002,138],"otras":0,"nivel":0,"sigue":true,"d":12.1,"vel":7.5,"calle":["residential","Antonio José de Sucre"]}
+ok   tel-dia: sin errores en la consola 
