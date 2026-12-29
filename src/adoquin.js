@@ -66,7 +66,7 @@ export function pavedTest(r) {
 // manto de adoquines sobre la calzada (y del asfalto + 0.006), con UV en metros para que el dibujo no se estire
 const TILE = 2.4; // metros que cubre la textura
 export function addPaving(b, r, y, hfn, test) {
-  const STEP = 3;
+  const STEP = hfn ? 5 : 3; // en el cerro, los mismos puntos del asfalto (veredas.js): si no, el asfalto asoma entre los adoquines
   const pts = [];
   for (let i = 0; i < r.p.length; i += 2) pts.push([r.p[i], r.p[i + 1]]);
   // puntos cada 3 m con su distancia acumulada
