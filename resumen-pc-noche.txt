@@ -1,0 +1,6 @@
+ok   pc-noche: con su modelo y su chofer {"ok":true,"sector":"Febres Cordero","mesh":1024}
+ok   pc-noche: peso en pantalla de una {"antes":{"triangles":443104,"llamadas":107,"texturas":21},"con":{"fps":0.3,"triangles":544478,"calls":137},"sin":{"fps":1,"triangles":490196,"calls":113},"con2":{"fps":0.3,"triangles":529952,"calls":128},"tris":22267,"texturas":38}
+ok   pc-noche: el tráfico la saca solo {"mototaxi":4,"otros":368,"max":4}
+ok   pc-noche: andando sola, las tres llantas pisan la calle [0,0.002,171]
+ok   pc-noche: anda sola por el barrio con su chofer {"llantas":[0,0.002,171],"otras":0,"nivel":0,"sigue":true,"d":12.3,"vel":7.5,"calle":["residential","Diez de Agosto"]}
+ok   pc-noche: sin errores en la consola 
