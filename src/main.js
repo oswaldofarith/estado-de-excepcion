@@ -8,6 +8,7 @@ import { randomLook } from './crowd.js';
 import { cuerpos } from './peatonropa.js';
 import { vendedora } from './ropa.js';
 import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
+import { VistaCarro, techoTuneles, cuidaTrafico } from './vistacarro.js';
 import { Player } from './player.js';
 import { Vehicle, CAR_TYPES } from './actors.js';
 import { Manejo } from './manejo.js';
@@ -185,6 +186,8 @@ async function boot() {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
+  techoTunel = techoTuneles(elevated, scene, XRAY);
+  cuidaTrafico(traffic, world, camera, vistaCarro, () => lowT > 0.5 && !!player && !!player.vehicle, lowSpec); // vista detrás del carro: nada nace a la vista
   traffic.camara = camera; traffic.p3d.alCrear = traffic.crowd.alCrear = LUZ_MANOS.alCrear = patchMaterial;
   // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
   militares = new Militares3D(scene, { lowSpec, sombras: !lowSpec }); militares.alCrear = patchMaterial;
@@ -1064,9 +1067,11 @@ function updateCamera(dt) {
 // ---------- vista baja ----------
 // A pie, la V (o el botón «Vista» en el celular) cambia entre la vista de arriba y una cámara baja
 // detrás del hombro. Arrastrar sobre la ciudad mira alrededor; al caminar la cámara vuelve sola
-// detrás del personaje. Manejando siempre se usa la vista de arriba. Se recuerda entre partidas.
+// detrás del personaje. Manejando, la misma V pone la cámara detrás del vehículo (vistacarro.js). Vale para los dos: el
+// que camina con la vista baja, al subirse sigue con ella. Se recuerda entre partidas.
 const vistaQ = new URLSearchParams(location.search).get('vista');
-let lowView = vistaQ ? vistaQ === 'baja' : (() => { try { return localStorage.getItem('gye-vista') === 'baja'; } catch { return false; } })();
+// (una página de prueba puede empezar con ella puesta: data-vista, pipeline/pagina-prueba.mjs)
+let lowView = (vistaQ || (() => { try { return localStorage.getItem('gye-vista'); } catch { return null; } })() || document.documentElement.dataset.vista) === 'baja';
 let lowT = lowView ? 1 : 0, camShoulder = 0.55, hidHero = false, camYaw = null, camPitch = 0.14, lookHold = 0, camDist = 5.5, lowFov = 0, lastFov = 42;
 const lookD = { x: 0, y: 0 };
 const pivot = new THREE.Vector3(), lowPos = new THREE.Vector3(), lowLook = new THREE.Vector3(), lowAim = new THREE.Vector3(), sunAim = new THREE.Vector3();
@@ -1075,6 +1080,10 @@ const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; wh
 // Al bajarse, la cámara baja se pone a lo largo del vehículo, un poco hacia afuera: se ve al personaje, la puerta y la
 // calle. Detrás de él (que sale de espaldas al carro) quedaba el carro en medio, y con un bus se tapaba la pantalla entera.
 let lowVeh = null, camGira = null;
+// la cámara detrás del vehículo, y el paso de una pose a otra al subirse o bajarse
+const vistaCarro = new VistaCarro(world, () => traffic);
+const mixP = new THREE.Vector3(), mixQ = new THREE.Quaternion(), ultP = new THREE.Vector3(), ultQ = new THREE.Quaternion();
+let techoTunel = null, mixT = 1, mixV;
 // ¿hay un vehículo alto (bus, camión) en ese punto y a esa altura?
 function altoEn(x, y, z) {
   for (const o of traffic.vehicles) {
@@ -1099,33 +1108,86 @@ function yawAlBajar(v) {
   return best;
 }
 function toggleView() {
-  if (player.vehicle) { hud.toast('<b>Vista baja</b>Es solo para caminar: bájate del carro y aprieta V.', 3); return; }
   lowView = !lowView;
   try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
+  if (player.vehicle) { hud.toast(lowView ? `<b>Vista detrás del vehículo</b>${isTouch ? 'El joystick va con el carro: arriba acelera, a los lados gira, abajo frena y retrocede.' : 'Arrastra con el ratón para mirar alrededor.'}` : '<b>Vista desde arriba</b>', 3); return; }
   hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
 }
 let camTope = 0, camBajo = 0; // bajo el techo de un andén: hasta qué altura sube la cámara, y cuánto se aplica (0 a 1)
 function updateLowView(dt, v, gy) {
-  const want = lowView && !v;
+  const want = lowView;
   lowT += ((want ? 1 : 0) - lowT) * Math.min(1, dt * 2.6);
   if (!want && lowT < 0.002) lowT = 0;
   consumeLook(lookD);
   const s = lowT * lowT * (3 - 2 * lowT);
   // la gente baja a su tamaño real al acercarse la cámara (desde arriba se dibuja más grande)
   if (setGenteK(1 - s * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
-  player.camYaw = want && lowT > 0.5 ? camYaw : null;
+  player.camYaw = want && !v && lowT > 0.5 ? camYaw : null;
+  player.vistaCarro = want && !!v && lowT > 0.5; // el joystick va con el carro y no con el mapa (player.js)
+  if (lowVeh && !v) camYaw = null;
   if (lowVeh && !v && want) camGira = { yaw: yawAlBajar(lowVeh), t: 0 };
   else if (v || !want) camGira = null;
   lowVeh = v;
-  if (hidHero && (s <= 0.001 || !want) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
+  if (hidHero && (s <= 0.001 || !want || v) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
   if (s <= 0.001) {
-    camYaw = null; camDist = 5.5;
+    camYaw = null; camDist = 5.5; mixT = 1; mixV = v;
+    vistaCarro.suelta(); verTunel(false);
     if (camera.near !== 1 || camera.fov !== fov) { camera.near = 1; camera.far = 1500; camera.fov = fov; camera.updateProjectionMatrix(); }
     lastFov = fov;
     horizon.update(dt, camera, daynight, 0);
     streetLevel.update(player.pos.x, player.pos.z, 0);
     return 0;
   }
+  if (v) {
+    vistaCarro.pose(dt, v, { mira: lookD, touch: isTouch, vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake });
+    lowPos.copy(vistaCarro.pos); lowLook.copy(vistaCarro.look); lowAim.copy(vistaCarro.aim);
+  } else { vistaCarro.suelta(); poseAPie(dt, want, s, gy); }
+  verTunel(!!v && s > 0.3);
+  poseCam.position.copy(lowPos);
+  poseCam.lookAt(lowLook);
+  if (v && Math.abs(camRoll) > 0.0005) poseCam.rotateZ(camRoll);
+  // al subirse o bajarse, la cámara pasa de un sitio al otro sin cortes (y acompaña al vehículo si ya va andando)
+  if (v !== mixV) { mixV = v; mixT = 0; mixP.copy(ultP); mixQ.copy(ultQ); }
+  if (mixT < 1) {
+    mixT = Math.min(1, mixT + dt / 0.85);
+    const e = mixT * mixT * (3 - 2 * mixT);
+    if (v) { mixP.x += v.vel.x * dt; mixP.z += v.vel.z * dt; }
+    if (mixP.distanceToSquared(poseCam.position) > 1600) mixT = 1; // apareció en otra parte (viaje, arresto)
+    else { poseCam.position.lerpVectors(mixP, poseCam.position, e); poseCam.quaternion.slerpQuaternions(mixQ, poseCam.quaternion, e); }
+  }
+  ultP.copy(poseCam.position); ultQ.copy(poseCam.quaternion);
+  // mezcla con la vista de arriba
+  topPos.copy(camera.position); topQ.copy(camera.quaternion);
+  camera.position.lerpVectors(topPos, poseCam.position, s);
+  camera.quaternion.slerpQuaternions(topQ, poseCam.quaternion, s);
+  const fovLow = (camera.aspect < 1 ? 70 : 60) + (v ? (fov - 42) * 0.8 : 0); // a alta velocidad se abre un poco
+  const f = fov + (fovLow - fov) * s;
+  const near = s > 0.3 ? 0.4 : 1, far = s > 0.02 ? 5200 : 1500;
+  if (Math.abs(f - lastFov) > 0.05 || camera.near !== near || camera.far !== far) {
+    camera.fov = f; camera.near = near; camera.far = far; camera.updateProjectionMatrix(); lastFov = f;
+  }
+  // neblina: la ciudad cercana se ve limpia; más allá, cerros y torres se pierden poco a poco
+  setLowFog(scene.fog, s, world.radius * 0.95, lowSpec ? 520 : 760);
+  horizon.update(dt, camera, daynight, s);
+  streetLevel.update(player.pos.x + vistaCarro.sesgo.x, player.pos.z + vistaCarro.sesgo.z, s);
+  return s;
+}
+// Túneles con la cámara detrás del vehículo: con techo, sin el velo que tapa la ciudad desde arriba, y ya desde la
+// rampa. Con la cámara bajo el suelo se dibuja solo el túnel, y al fondo de la boca, el cielo.
+function verTunel(on) {
+  elevated.desde = on ? -0.05 : -1;
+  if (elevated.veil) elevated.veil.visible = !on;
+  if (techoTunel) techoTunel.visible = on && elevated.xray;
+  const h = on && vistaCarro.hondo;
+  if (h !== verTunel.h) { verTunel.h = h; horizon.sky.layers.set(h ? XRAY : 0); }
+  if (h && --verTunel.n < 0) { // las piezas que un carro estrena adentro (al verse de cerca) también van en esa capa
+    verTunel.n = 20;
+    for (const c of traffic.vehicles) if (c.xray) c.mesh.traverse((o) => o.layers.set(XRAY));
+  }
+}
+verTunel.n = 0;
+// detrás del hombro del personaje: deja en lowPos, lowLook y lowAim dónde va la cámara y a dónde mira
+function poseAPie(dt, want, s, gy) {
   if (camYaw === null) { camYaw = camGira ? camGira.yaw : player.heading; camPitch = 0.14; lookHold = 0; }
   if (camGira) { // recién bajado: si la vista de arriba no llegó a ponerse, gira rápido en vez de quedarse mirando a donde iba antes
     camGira.t += dt;
@@ -1184,23 +1246,6 @@ function updateLowView(dt, v, gy) {
   // con la cámara pegada a la cabeza (contra una pared) se esconde al personaje para no tapar la vista
   const hide = want && lowT > 0.8 && camDist < 1.15;
   if (player.mesh && hide !== hidHero) { hidHero = hide; player.mesh.visible = !hide; }
-  poseCam.position.copy(lowPos);
-  poseCam.lookAt(lowLook);
-  // mezcla con la vista de arriba
-  topPos.copy(camera.position); topQ.copy(camera.quaternion);
-  camera.position.lerpVectors(topPos, lowPos, s);
-  camera.quaternion.slerpQuaternions(topQ, poseCam.quaternion, s);
-  const fovLow = camera.aspect < 1 ? 70 : 60;
-  const f = fov + (fovLow - fov) * s;
-  const near = s > 0.3 ? 0.4 : 1, far = s > 0.02 ? 5200 : 1500;
-  if (Math.abs(f - lastFov) > 0.05 || camera.near !== near || camera.far !== far) {
-    camera.fov = f; camera.near = near; camera.far = far; camera.updateProjectionMatrix(); lastFov = f;
-  }
-  // neblina: la ciudad cercana se ve limpia; más allá, cerros y torres se pierden poco a poco
-  setLowFog(scene.fog, s, world.radius * 0.95, lowSpec ? 520 : 760);
-  horizon.update(dt, camera, daynight, s);
-  streetLevel.update(player.pos.x, player.pos.z, s);
-  return s;
 }
 
 // ---------- bucle ----------
@@ -1245,7 +1290,7 @@ function frame(now) {
   saveGame.update(dt); // guardado automático de la partida
   missions.update(dt, player); // misiones con historia y sus escenas de diálogo
   carjack.update(dt, player, camera); // conductores que se bajaron
-  world.update(player.pos.x, player.pos.z);
+  world.update(player.pos.x, player.pos.z, vistaCarro.sesgo.x, vistaCarro.sesgo.z);
   landmarks.update(dt, player.pos.x, player.pos.z);
   elevated.update(player, traffic.vehicles);
   skids.update(player.vehicle);
@@ -1266,8 +1311,10 @@ function frame(now) {
   salpica.update(dt, { vehicles: traffic.vehicles, wet: lluvia.wet, px: player.pos.x, pz: player.pos.z, player, env: sndEnv, cam: camera, alto: renderer.domElement.height, cielo: daynight.sky }); // el agua de los charcos, a los lados
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
+  if (vistaCarro.hondo && lowT > 0.5) camera.layers.set(XRAY); // dentro del túnel, visto desde adentro
   look.render(elevated.xray);
-  if (elevated.xray) {
+  if (camera.layers.mask !== 1) camera.layers.set(0);
+  else if (elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
     renderer.autoClear = false;
     renderer.clearDepth();
@@ -1415,4 +1462,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, elevated, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

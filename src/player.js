@@ -33,6 +33,7 @@ export class Player {
     this.cojera = new Cojera(); // si se baja de un vehículo recién chocado, cojea un rato (damage.js le avisa de los golpes)
     // con la cámara baja detrás del hombro, main.js pone aquí hacia dónde mira (si no, null: vista de arriba)
     this.camYaw = null;
+    this.vistaCarro = false; // manejando con la cámara detrás del vehículo
     this.sync();
   }
 
@@ -345,7 +346,12 @@ export class Player {
       if (input.touchMode && input.stickActive) {
         // en el celular: el carro gira hacia donde apunta el joystick
         const mag = Math.min(1, Math.hypot(input.moveX, input.moveY));
-        if (mag > 0.15) {
+        if (this.vistaCarro) {
+          // con la cámara detrás, el joystick va con el carro: arriba acelera, a los lados gira, abajo frena y retrocede
+          const x = Math.abs(input.moveX) < 0.1 ? 0 : (Math.abs(input.moveX) - 0.1) / 0.9;
+          steer = Math.sign(input.moveX) * Math.pow(x, 1.4);
+          throttle = mag < 0.15 ? 0 : input.moveY < -0.35 ? input.moveY : Math.max(0.35, Math.min(1, input.moveY * 1.25 + 0.25)) * Math.min(1, mag * 1.2);
+        } else if (mag > 0.15) {
           const want = Math.atan2(-input.moveY, input.moveX);
           const diff = angDiff(v.heading, want);
           const sp = v.speed;

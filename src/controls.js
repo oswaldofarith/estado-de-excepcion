@@ -48,6 +48,7 @@ const PC = [
     [k('A') + ' ' + k('D'), 'girar'],
     [k('Espacio'), 'freno de mano; con el carro parado, te bajas'],
     [k('E') + o + k('F') + o + k('Enter'), 'bajarte'],
+    [k('V'), 'vista detrás del vehículo o desde arriba; con la de atrás, arrastra el ratón para mirar'],
     [k('H'), 'pito'],
     [k('L'), 'sirena y luces (bomberos y ambulancia)'],
     [k('R') + ' ' + k('Q'), 'emisora siguiente · anterior'],
@@ -107,7 +108,8 @@ const TOUCH = [
     ['Tumbar', 'tres golpes seguidos a la misma persona; la patada con salto la tumba de una'],
   ]],
   ['🚗', 'Manejando', [
-    ['🕹️ Joystick', 'el carro va hacia donde apuntes'],
+    ['🕹️ Joystick', 'el carro va hacia donde apuntes; en la vista de atrás, arriba acelera, a los lados gira y abajo retrocede'],
+    [t('Vista'), 'cámara detrás del vehículo o desde arriba'],
     [t('Freno'), 'frena mientras lo aprietas'],
     [t('Bajar'), 'bajarte del carro'],
     [t('Pito'), 'tocar el pito'],

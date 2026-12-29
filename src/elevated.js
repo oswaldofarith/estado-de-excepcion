@@ -26,6 +26,7 @@ export class Elevated {
     this.paths = [];
     this.cells = new Map();
     this.xray = false;
+    this.desde = -1; // qué tan hondo empieza el túnel (main.js lo cambia con la cámara detrás del carro)
     this.inTunnel = null; // nombre del túnel donde va el jugador
   }
 
@@ -326,12 +327,12 @@ export class Elevated {
   // cada cuadro: qué carros se ven por rayos X y si el jugador va en un túnel
   update(player, vehicles) {
     const v = player.vehicle;
-    const under = v && v.el && v.el.kind === 't' && v.lift < -1;
+    const under = v && v.el && v.el.kind === 't' && v.lift < this.desde;
     this.inTunnel = under ? v.el.n : null;
     this.xray = !!under;
     if (under) this.veil.position.set(v.pos.x, DEPTH - 0.5, v.pos.z);
     for (const c of vehicles) {
-      const deep = !!(c.el && c.el.kind === 't' && c.lift < -1);
+      const deep = !!(c.el && c.el.kind === 't' && c.lift < this.desde);
       if (deep !== !!c.xray) {
         c.xray = deep;
         c.mesh.traverse((o) => o.layers.set(deep ? XRAY : 0));

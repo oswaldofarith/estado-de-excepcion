@@ -563,7 +563,10 @@ export class World {
     return this.inWater(x, z);
   }
 
-  update(px, pz) {
+  // ax, az: cuánto se corre el centro de lo que se arma (la cámara detrás del carro ve más hacia adelante)
+  update(px, pz, ax = 0, az = 0) {
+    const jx = px, jz = pz;
+    px += ax; pz += az;
     setSurfaceOrigin(px, pz, this.facadeQ | 0);
     const C = this.C;
     const R = this.radius;
@@ -595,8 +598,8 @@ export class World {
       if (d > R + C * 1.6 && c.state === 'built') { this.unload(c); this.pruneNeeded = true; }
     }
     if (this.pruneNeeded) { this.pruneNeeded = false; this.pruneRegions(); }
-    this.forest.update(px, pz);
-    this.bosque.update(px, pz);
+    this.forest.update(jx, jz);
+    this.bosque.update(jx, jz);
   }
 
   get pending() { let n = 0; for (const c of this.chunks.values()) if (c.state !== 'built') n++; return n; }

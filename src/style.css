@@ -95,6 +95,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87b7d8; fon
 body.touch #map-help .tip-touch { display: inline; }
 #btn-horn, #btn-view { right: calc(30px + env(safe-area-inset-right)); bottom: calc(210px + env(safe-area-inset-bottom)); }
 
+#btn-view.carro { right: calc(118px + env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); } /* manejando, su sitio es del pito */
+
 #touch { position: fixed; inset: 0; pointer-events: none; }
 #stick-zone { position: absolute; left: 0; bottom: 0; width: 50%; height: 65%; pointer-events: auto; touch-action: none; }
 #stick-base { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; background: #ffffff22; border: 2px solid #ffffff66; left: 90px; top: calc(100% - 110px); }

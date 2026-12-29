@@ -1,0 +1,254 @@
+// Vista detrás del vehículo: la cámara de la vista baja (V) cuando el jugador maneja.
+//
+// VistaCarro.pose() dice dónde va la cámara y a dónde mira; main.js la mezcla con la vista de arriba y con la baja de a
+// pie. Sigue al vehículo con suavidad, más lejos cuanto más largo y alto es, se voltea a mirar atrás en reversa y se
+// acerca cuando detrás hay un edificio o un vehículo alto. Bajo un puente se agacha, encima de él va sobre su
+// calzada, y en un túnel se queda entre las paredes.
+//
+// cuidaTrafico() evita que carros y gente aparezcan de la nada delante de esta cámara, que ve mucho más lejos que la
+// de arriba: lo que nace a la vista tiene que nacer lejos o tapado por un edificio.
+import * as THREE from 'three';
+import { heightAt } from './terrain.js';
+import { calzada } from './haz.js';
+
+const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const LOSA = 1.1; // grosor de la losa de un paso elevado (elevated.js)
+
+// cuánto vehículo hay detrás y delante de su centro (con remolque o segundo cuerpo, hasta su cola)
+export function largos(v) {
+  const t = v.t, m = t.L / 2;
+  let atras = m;
+  if (v.rear && Number.isFinite(v.rear.x)) {
+    const c = t.rearCircles || [-2, 1.4];
+    atras = Math.max(m, Math.hypot(v.rear.x - v.pos.x, v.rear.z - v.pos.z) + Math.max(Math.max(...c), -Math.min(...c)) + t.W / 2);
+  }
+  return { atras, frente: m };
+}
+
+export class VistaCarro {
+  constructor(world, traffic) {
+    this.world = world; this.traffic = traffic; // traffic: función que lo devuelve (se arma después)
+    this.v = null; this.yaw = 0; this.gx = 0; this.pitch = 0; this.hold = 0;
+    this.pos = new THREE.Vector3(); this.look = new THREE.Vector3(); this.aim = new THREE.Vector3();
+    this.hondo = false; this.reversa = false;
+    this.sesgo = { x: 0, z: 0 };
+  }
+
+  suelta() { this.v = null; this.hondo = false; this.sesgo.x = this.sesgo.z = 0; }
+
+  empieza(v) {
+    this.v = v; this.yaw = v.heading; this.gx = 0; this.pitch = 0; this.hold = 0; this.rev = 0; this.reversa = false; this.sg = 0;
+    this.y = v.y; this.D = null; this.cd = null; this.pend = 0; this.bajo = 0; this.tope = 0; this.parado = 0;
+    this.ux = v.pos.x; this.uz = v.pos.z;
+  }
+
+  // ¿un vehículo alto (bus, camión, su remolque) ocupa ese punto a esa altura?
+  alto(x, y, z) {
+    const T = this.traffic();
+    if (T) for (const o of T.vehicles) {
+      if (o === this.v || !(o.t.H >= 2.1) || Math.abs(o.pos.x - x) > 24 || Math.abs(o.pos.z - z) > 24 || y > o.y + o.t.H + 0.3 || y < o.y - 0.5) continue;
+      if (dentro(x - o.pos.x, z - o.pos.z, o.heading, o.t.L / 2 + 0.35, o.t.W / 2 + 0.35)) return true;
+      if (o.rear && Number.isFinite(o.rear.h) && dentro(x - o.rear.x, z - o.rear.z, o.rear.h, largos(o).atras - Math.hypot(o.rear.x - o.pos.x, o.rear.z - o.pos.z) + 0.35, o.t.W / 2 + 0.35)) return true;
+    }
+    return false;
+  }
+
+  // la losa más baja que pasa por encima de (x, z), contando desde la altura y
+  losa(x, z, y) {
+    const el = this.world.elev, c = el && el.near(x, z);
+    let r = Infinity;
+    if (c) for (const [p, idx] of c) {
+      if (p.kind !== 'o' || p === this.v.el) continue;
+      const q = el.project(p, x, z, idx);
+      if (!q || Math.abs(q.lat) > p.w / 2 + 1.3 || q.s < p.sA || q.s > p.sB) continue;
+      const h = el.yAt(p, q.s, x, z);
+      if (h > y + 2.2 && h < r) r = h;
+    }
+    return r;
+  }
+
+  // las columnas de los pasos elevados, por cuadros de 30 m (la misma cuenta que las dibuja en elevated.js)
+  columna(x, z, y) {
+    if (!this.cols) {
+      this.cols = new Map();
+      const el = this.world.elev;
+      if (el) for (const p of el.paths) {
+        if (p.kind !== 'o') continue;
+        let last = -99;
+        for (const q of el.samples(p, p.sA, p.sB, 3)) {
+          const h = el.yAt(p, q.s, q.x, q.z);
+          if (h - heightAt(q.x, q.z) <= 3 || q.s - last <= 16) continue;
+          last = q.s;
+          const k = Math.floor(q.x / 30) * 100003 + Math.floor(q.z / 30);
+          let l = this.cols.get(k);
+          if (!l) this.cols.set(k, (l = []));
+          l.push({ x: q.x, z: q.z, h: Math.atan2(q.tz, q.tx), hw: p.w * 0.275, y: h });
+        }
+      }
+    }
+    const i = Math.floor(x / 30), j = Math.floor(z / 30);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const l = this.cols.get((i + a) * 100003 + j + b);
+      if (l) for (const c of l) if (y < c.y && dentro(x - c.x, z - c.z, c.h, 0.8 + 0.4, c.hw + 0.4)) return true;
+    }
+    return false;
+  }
+
+  // o: { mira: {x, y} arrastre en pixeles, touch, vertical, zoom, sacude }
+  pose(dt, v, o) {
+    if (this.v !== v || Math.hypot(v.pos.x - this.ux, v.pos.z - this.uz) > 25) this.empieza(v);
+    this.ux = v.pos.x; this.uz = v.pos.z;
+    const { world } = this, sp = v.absSpeed, vl = v.speed, gas = v.wantThrottle ?? v.throttle ?? 0;
+    const t = v.t, H = Math.max(1.4, t.H || 1.5), el = v.el, tunel = !!(el && el.kind === 't' && v.lift < -0.05);
+
+    // reversa: mira atrás cuando de verdad vas retrocediendo, no en un toque para acomodarte ni al rebotar de un choque
+    this.rev = vl < -0.8 && gas < -0.1 ? this.rev + dt * (vl < -3.5 ? 2 : 1) : 0;
+    this.parado = sp < 0.4 && gas > -0.1 ? this.parado + dt : 0;
+    if (!this.reversa && this.rev > 0.6) this.reversa = true;
+    else if (this.reversa && (vl > 0.8 || gas > 0.1 || this.parado > 0.7)) this.reversa = false;
+    let to = v.heading + (this.reversa ? Math.PI : 0);
+    if (!this.reversa && sp > 4 && vl > 0) to += clamp(angD(v.heading, Math.atan2(v.vel.z, v.vel.x)) * 0.5, -0.6, 0.6); // derrapando mira hacia donde va
+    if (!(v.fis && v.fis.up < 0.3)) { // volcado, la cámara se queda quieta
+      let d = angD(this.yaw, to);
+      // media vuelta: que no cambie de lado a medio camino
+      if (Math.abs(d) > 2.2) { if (this.sg && Math.sign(d) !== this.sg) d += this.sg * Math.PI * 2; this.sg = Math.sign(d); } else this.sg = 0;
+      this.yaw += clamp(d * Math.min(1, dt * 4.5), -5.5 * dt, 5.5 * dt);
+    }
+
+    // mirar alrededor arrastrando; andando, vuelve sola
+    if (o.mira.x || o.mira.y) {
+      this.gx += o.mira.x * (o.touch ? 0.007 : 0.0055);
+      this.gx = angD(0, this.gx);
+      this.pitch = clamp(this.pitch + o.mira.y * (o.touch ? 0.005 : 0.004), -0.14, 0.9);
+      this.hold = 1.6;
+    }
+    this.hold -= dt;
+    if (this.hold <= 0 && sp > 1.5) { const k = Math.min(1, dt * 2.6); this.gx -= this.gx * k; this.pitch -= this.pitch * k; }
+
+    const yaw = this.yaw + this.gx, fx = Math.cos(yaw), fz = Math.sin(yaw);
+    this.y += (v.y - this.y) * Math.min(1, dt * 9);
+
+    // qué tan atrás va: lo que mide el vehículo hacia ese lado, más un espacio que crece con su altura y la velocidad
+    const l = largos(v), c = Math.cos(yaw - v.heading), w = t.W / 2;
+    const ext = w + ((c > 0 ? l.atras : l.frente) - w) * Math.abs(c);
+    const want = ext + (3.4 + H * 1.25 + Math.min(1, sp / 35) * 1.5) * (o.vertical ? 1.14 : 1) * o.zoom;
+    this.D = this.D === null ? want : this.D + (want - this.D) * Math.min(1, dt * 3);
+    const D = this.D, cp = Math.cos(this.pitch), alza = Math.sin(this.pitch) * D, h0 = H + 0.95 + D * 0.04;
+
+    // edificios y vehículos altos entre la cámara y el vehículo. Arriba de un puente o en un túnel, los edificios no cuentan
+    const libre0 = Math.abs(v.lift || 0) > 1.2, min = ext + 0.7;
+    let libre = D;
+    for (let k = ext + 0.5; k <= D + 0.01; k += 0.5) {
+      const x = v.pos.x - fx * cp * k, z = v.pos.z - fz * cp * k, y = this.y + H + 0.3 + (h0 + alza - H - 0.3) * (k / D);
+      if ((!libre0 && world.blocked(x, z, 0.35) && !world.inWater(x, z)) || this.alto(x, y, z)) { libre = Math.max(min, k - 0.6); break; }
+    }
+    if (this.cd === null) this.cd = libre;
+    this.cd = libre < this.cd ? libre : this.cd + (libre - this.cd) * Math.min(1, dt * 2.5);
+    let cd = Math.min(this.cd, D);
+    let px = v.pos.x - fx * cp * cd, pz = v.pos.z - fz * cp * cd;
+
+    // cuesta: la cámara sube o baja con el piso que tiene debajo
+    const piso = tunel ? this.y : calzada(v, px, pz, v.y);
+    this.pend += (clamp((piso - v.y) * 0.55, -3, 3) - this.pend) * Math.min(1, dt * 4);
+    let y = this.y + h0 + alza + this.pend + Math.min(2.2, (D - cd) * 0.3); // pegada a una pared, sube para no taparlo todo
+
+    if (tunel) {
+      const e = world.elev, q = e.project(el, px, pz), dentroT = q && q.s > el.sA && q.s < el.sB && el.prof(q.s) < -0.5;
+      if (dentroT) {
+        const lim = el.w / 2 + 0.3, f = clamp(q.lat, -lim, lim) - q.lat;
+        px += -q.tz * f; pz += q.tx * f;
+        const yr = e.yAt(el, q.s, px, pz);
+        y = clamp(y, yr + 0.8, yr + 4.7);
+      }
+    } else {
+      // bajo un paso elevado se agacha desde que el vehículo entra, para llegar ya por debajo de la losa
+      let tope = Infinity;
+      const de = -Math.min(12, sp * 0.45);
+      for (let k = de; k < cd + 3; k += 2.5) { const s = this.losa(v.pos.x - fx * k, v.pos.z - fz * k, this.y); if (s < tope) tope = s; }
+      if (tope < Infinity) {
+        const b = Math.max(tope - LOSA - 0.6, this.y + 1.3);
+        this.tope = this.bajo < 0.02 ? b : this.tope + (b - this.tope) * Math.min(1, dt * 8);
+      }
+      this.bajo += ((tope < Infinity ? 1 : 0) - this.bajo) * Math.min(1, dt * (tope < Infinity ? 9 : 2.5));
+      if (this.bajo > 0.001 && y > this.tope) y += (this.tope - y) * this.bajo;
+      // y nunca dentro de la losa, aunque no haya alcanzado a bajar
+      const s = this.losa(px, pz, this.y);
+      if (s < Infinity && y > s - LOSA - 0.45 && y < s + 1.4) y = Math.max(s - LOSA - 0.45, this.y + 1.2);
+      for (let k = 0; k < 6 && cd > min && this.columna(px, pz, y); k++) { cd = Math.max(min, cd - 0.5); px = v.pos.x - fx * cp * cd; pz = v.pos.z - fz * cp * cd; }
+      y = Math.max(y, calzada(v, px, pz, v.y) + 0.8, heightAt(px, pz) + 0.8);
+    }
+    if (o.sacude > 0) { px += (Math.random() - 0.5) * o.sacude * 0.14; y += (Math.random() - 0.5) * o.sacude * 0.14; pz += (Math.random() - 0.5) * o.sacude * 0.14; }
+    this.pos.set(px, y, pz);
+    const ade = 6 * (1 - Math.min(1, Math.max(0, this.pitch) / 0.6));
+    this.look.set(v.pos.x + fx * ade, this.y + H * 0.8 + Math.max(0, -this.pitch) * 8, v.pos.z + fz * ade);
+    this.aim.set(v.pos.x + fx * 45, v.y, v.pos.z + fz * 45);
+    // dentro del túnel, bajo el suelo: la ciudad no se dibuja (main.js)
+    this.hondo = tunel && y < heightAt(px, pz) + 0.35;
+    // la ciudad se arma un poco más allá hacia donde se mira
+    const b = Math.min(1, 0.45 + sp / 45) * world.radius * 0.24, k = Math.min(1, dt * 1.5);
+    this.sesgo.x += (fx * b - this.sesgo.x) * k; this.sesgo.z += (fz * b - this.sesgo.z) * k;
+  }
+}
+
+function dentro(dx, dz, h, hl, hw) {
+  const c = Math.cos(h), s = Math.sin(h);
+  return Math.abs(dx * c + dz * s) < hl && Math.abs(dz * c - dx * s) < hw;
+}
+
+// El techo de los túneles: desde arriba no hace falta, y desde adentro sin él se vería el cielo.
+export function techoTuneles(elevated, scene, capa) {
+  const p = [], idx = [];
+  for (const t of elevated.paths) {
+    if (t.kind !== 't') continue;
+    let prev = -1;
+    for (const q of elevated.samples(t, 0, t.L, 4)) {
+      const y = elevated.yAt(t, q.s, q.x, q.z) + 5.45;
+      if (t.prof(q.s) > -5.4) { prev = -1; continue; }
+      const hw = t.w / 2 + 1.4, a = p.length / 3;
+      p.push(q.x - q.tz * hw, y, q.z + q.tx * hw, q.x + q.tz * hw, y, q.z - q.tx * hw);
+      if (prev >= 0) idx.push(prev, prev + 1, a, prev + 1, a + 1, a);
+      prev = a;
+    }
+  }
+  if (!p.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#4a4740', side: THREE.DoubleSide }));
+  m.layers.set(capa); m.matrixAutoUpdate = false; m.visible = false; m.frustumCulled = false;
+  scene.add(m);
+  return m;
+}
+
+// Carros y gente que nacen delante de la cámara: lejos (carros) o donde no se ven. activo() dice si está puesta la vista.
+export function cuidaTrafico(T, world, camera, vista, activo, lowSpec) {
+  const LEJOS_CARRO = lowSpec ? 130 : 165, LEJOS_GENTE = lowSpec ? 60 : 75;
+  const seVe = (x, z, max) => {
+    const cx = camera.position.x, cz = camera.position.z, dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz);
+    if (d > max) return false;
+    const e = camera.matrixWorld.elements, fl = Math.hypot(e[8], e[10]) || 1, co = (-e[8] * dx - e[10] * dz) / fl / (d || 1);
+    const half = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) + 0.08;
+    if (d > 6 && co < Math.cos(Math.min(3, half))) return false;
+    for (let k = 14; k < d - 6; k += 5) { const a = cx + (dx * k) / d, b = cz + (dz * k) / d; if (world.blocked(a, b) && !world.inWater(a, b)) return false; }
+    return true;
+  };
+  const nace = T.nace.bind(T), sale = T.spawnCar.bind(T), gente = T.spawnPed.bind(T);
+  T.nace = (...a) => {
+    const v = nace(...a);
+    if (v && activo() && seVe(v.pos.x, v.pos.z, LEJOS_CARRO)) { T.removeVehicle(v); return null; }
+    return v;
+  };
+  // yendo rápido, los carros nuevos salen más bien adelante, que es por donde se va a pasar
+  T.spawnCar = (px, pz) => {
+    if (!activo()) return sale(px, pz);
+    const n = T.vehicles.length, k = Math.min(1, vista.v ? vista.v.absSpeed / 20 : 0) * 0.55;
+    for (let i = 0; i < 3 && T.vehicles.length === n; i++) sale(px + vista.sesgo.x * k, pz + vista.sesgo.z * k);
+  };
+  T.spawnPed = (px, pz) => {
+    const n = T.peds.length;
+    gente(px, pz);
+    const p = T.peds[n];
+    if (p && activo() && seVe(p.pos.x, p.pos.z, LEJOS_GENTE)) { T.crowd.remove(p.h); T.peds.splice(n, 1); }
+  };
+  return seVe;
+}

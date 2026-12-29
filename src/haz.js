@@ -52,7 +52,7 @@ export function ponHaz(g, L, { largo = 24, hw = 7, frenos = false } = {}) {
 
 // Altura de la calzada en (x, z), siguiendo desde la altura `antes`: la vía en la que va el vehículo, otra que empieza
 // ahí (una rampa) o el terreno.
-function calzada(v, x, z, antes) {
+export function calzada(v, x, z, antes) {
   const g = heightAt(x, z), el = v.world.elev;
   if (!el) return g;
   if (v.el) {

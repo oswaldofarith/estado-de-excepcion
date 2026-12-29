@@ -60,7 +60,7 @@ export class HUD {
   }
   paintKeys(player, run, muted, foco) {
     if (!this.keysEl) return;
-    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanel + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null ? 'L' : '') + (foco ? 'F' : '') + (muted ? 'M' : '') + (this.jobState || '');
+    const state = this.keysHidden ? 'off' : (player.vehicle ? (player.vehicle.fire || player.vehicle.amb ? 'fire' : 'car') : 'foot') + (run ? 'R' : '') + (player.near ? 'N' : '') + (player.nearPanel ? 'P' + player.nearPanel + (player.nearPanelOpen ? 'o' : '') : '') + (player.camYaw != null || player.vistaCarro ? 'L' : '') + (foco ? 'F' : '') + (muted ? 'M' : '') + (this.jobState || '');
     if (state === this.keysState) return;
     this.keysState = state;
     const row = (k, t, on) => `<div${on ? ' class="on"' : ''}><span>${k}</span>${t}</div>`;
@@ -72,6 +72,7 @@ export class HUD {
     this.keysEl.innerHTML = player.vehicle
       ? row('<kbd>W</kbd><kbd>S</kbd>', 'acelerar · reversa') + row('<kbd>A</kbd><kbd>D</kbd>', 'girar') +
         row('<kbd>Espacio</kbd>', 'freno de mano') + row('<kbd>E</kbd>', 'bajarte (o Espacio con el carro parado)') +
+        row('<kbd>V</kbd>', player.vistaCarro ? 'vista desde arriba (arrastra el ratón para mirar)' : 'vista detrás del vehículo') +
         row('<kbd>H</kbd>', 'pito') + row('<kbd>R</kbd><kbd>Q</kbd>', 'cambiar emisora') + (player.vehicle.fire || player.vehicle.amb ? row('<kbd>L</kbd>', 'sirena y luces') : '') +
         (this.jobState ? row('<kbd>J</kbd>', this.jobState === 'on' ? 'dejar el trabajo' : 'trabajar (pagan por cada uno)', this.jobState === 'on') : '') +
         row('<kbd>G</kbd>', 'gasolinera: cargar, arreglar, pintar') + common
@@ -197,7 +198,7 @@ export class HUD {
       this.bBtn.textContent = player.vehicle ? 'Freno' : player.running ? 'Caminar' : 'Correr';
       this.bBtn.classList.toggle('on', !player.vehicle && !!player.running);
       if (this.hornBtn) this.hornBtn.classList.toggle('hidden', !player.vehicle);
-      if (this.viewBtn) this.viewBtn.classList.toggle('hidden', !!player.vehicle);
+      if (this.viewBtn) this.viewBtn.classList.toggle('carro', !!player.vehicle);
       for (const b of this.fightBtns) b.classList.toggle('hidden', !!player.vehicle || !!player.entering);
     }
     if (this.radioBtn) this.radioBtn.classList.toggle('hidden', !player.vehicle);
