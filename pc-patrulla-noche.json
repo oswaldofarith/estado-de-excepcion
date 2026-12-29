@@ -1,0 +1,40 @@
+{
+ "parte": "patrulla",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale la patrulla en moto y baja su modelo y su policía",
+   "ok": true,
+   "extra": "{\"baja\":true,\"parada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"anda\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.1},\"curva\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.1},\"lejos\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.09},\"quemada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.09}}"
+  },
+  {
+   "n": "detenida, andando y en curva va el policía encima",
+   "ok": true,
+   "extra": "{\"baja\":true,\"parada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"anda\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.1},\"curva\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.1},\"lejos\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.09},\"quemada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.09}}"
+  },
+  {
+   "n": "de lejos es una malla con su policía",
+   "ok": false,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.09}"
+  },
+  {
+   "n": "se acuesta en la curva",
+   "ok": false,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.1}"
+  },
+  {
+   "n": "quemada no lleva a nadie",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"partes\":3,\"vuelta\":-0.01,\"giro\":0,\"vel\":0,\"y\":0.09}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 2
+}
