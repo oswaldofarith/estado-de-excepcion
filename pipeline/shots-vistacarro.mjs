@@ -139,6 +139,28 @@ await E((antes) => {
   H.ocupa = () => { const v = P.vehicle, w = C.position.clone(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const c = Math.cos(v.heading), s = Math.sin(v.heading); for (const a of [-1, 1]) for (const b of [-1, 1]) for (const h of [0, v.t.H]) { w.set(v.pos.x + (a * v.t.L * c) / 2 - (b * v.t.W * s) / 2, v.y + h, v.pos.z + (a * v.t.L * s) / 2 + (b * v.t.W * c) / 2).project(C); x0 = Math.min(x0, w.x); x1 = Math.max(x1, w.x); y0 = Math.min(y0, w.y); y1 = Math.max(y1, w.y); } return { ancho: (x1 - x0) / 2, alto: (y1 - y0) / 2, abajo: (y0 + 1) / 2, arriba: (y1 + 1) / 2 }; };
 }, antes);
 const foto = async (n) => { await E(() => { window.__ver = true; window.__tick(); window.__tick(); }); await page.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 86, timeout: 120000 }).catch((e) => console.log('sin captura', n, String(e).split('\n')[0])); await E(() => { window.__ver = false; }); };
+// dónde se va el tiempo de cada cuadro: anda hasta que se pone lento y saca el perfil de la CPU
+const perfil = async (n) => {
+  const cdp = await ctx.newCDPSession(page); await cdp.send('Profiler.enable');
+  let hecho = false; const L = [], t0 = Date.now();
+  while (Date.now() - t0 < 200000 && L.length < 60) {
+    const lento = L.length && L[L.length - 1][0] > 40;
+    if (lento && !hecho) await cdp.send('Profiler.start');
+    const q = await E(async (lento) => { const g = window.__gye, H = window.__H, v = g.player.vehicle, r = window.__reloj, a = r(); let k = 0; await H.corre(lento ? 1 : 4, () => { k++; return !g.player.vehicle || H.r.d < 8; }); return [+((r() - a) / k).toFixed(1), k, v ? [Math.round(v.pos.x), Math.round(v.pos.z), +v.lift.toFixed(1), +v.speed.toFixed(1), +v.damage.toFixed(2)] : null, g.traffic.vehicles.length, g.traffic.peds.length, +H.r.d.toFixed(0), g.lowView]; }, lento);
+    if (lento && !hecho) {
+      hecho = true; const { profile: P } = await cdp.send('Profiler.stop'), dt = {}, self = {};
+      P.samples.forEach((id, k) => { dt[id] = (dt[id] || 0) + (P.timeDeltas[k] || 0); });
+      const N = new Map(P.nodes.map((x) => [x.id, x])), total = {};
+      const suma = (id, en) => { const x = N.get(id), k = `${x.callFrame.functionName || '?'}:${x.callFrame.lineNumber}:${x.callFrame.columnNumber}`, nuevo = !en.has(k); let t = dt[id] || 0; self[k] = (self[k] || 0) + t; if (nuevo) en.add(k); for (const c of x.children || []) t += suma(c, en); if (nuevo) { en.delete(k); total[k] = (total[k] || 0) + t; } return t; };
+      suma(P.nodes[0].id, new Set());
+      const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 28).map(([k, t]) => `${k} ${(t / 1000).toFixed(0)}ms`);
+      console.log('PROPIO', JSON.stringify(top(self))); console.log('TOTAL', JSON.stringify(top(total)));
+      await foto(`${n}-lento`);
+    }
+    L.push(q); console.log(JSON.stringify(q)); if (q[5] < 8) break;
+  }
+  res.medidas[n] = L;
+};
 const H0 = Math.atan2(-450 + 565, 24 - 53);
 const pre = `${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${antes ? '-antes' : ''}`;
 const limpio = (n, m) => check(`${n}: la cámara no se mete en nada`, m.edificio + m.losa + m.vehiculo + m.suelo + m.columna <= m.n * 0.004, m);
@@ -198,7 +220,8 @@ if (parte === 'tipos') {
   const clase = ['propio', 'bus_urbano', 'moto_'];
   for (const [j, [i, n]] of L.entries()) {
     if (cual !== null && j !== cual) continue;
-    for (const modo of parte === 'tuneles' ? ['ida', 'vuelta'] : ['encima', 'debajo']) {
+    if (op.includes('arriba')) await E(() => window.__gye.setView(false));
+    for (const modo of parte === 'tuneles' ? (op.includes('perfil') ? ['vuelta'] : ['ida', 'vuelta']) : ['encima', 'debajo']) {
       const tipo = clase[(j + (modo === 'vuelta' ? 1 : 0)) % 3];
       const fotos = parte === 'tuneles' ? [0.1, 0.5, 0.9] : [0.5];
       const ok = await E(async ([i, modo, tipo]) => {
@@ -218,6 +241,7 @@ if (parte === 'tipos') {
         H.r = H.trazo(S); H.piloto(14); H.m = H.vigila(); H.hondo = 0; H.tope = 0; return true;
       }, [i, modo, tipo]);
       if (!ok) continue;
+      if (op.includes('perfil')) { await perfil(`${pre}-${i}-${modo}`); continue; }
       for (const f of [...fotos, 1.1]) {
         await E(async (f) => { const H = window.__H, g = window.__gye; await H.corre(40, (v) => { H.m.paso(v); if (g.vistaCarro.hondo) H.hondo++; if (g.vistaCarro.bajo > 0.5) H.tope++; return !v || H.r.d < 8 || H.r.i / H.r.P.length >= f; }); }, f);
         if (f < 1 && (parte === 'tuneles' ? j < 5 : j < 5)) await foto(`${pre}-${i}-${modo}-${Math.round(f * 100)}`);

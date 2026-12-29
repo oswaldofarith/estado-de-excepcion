@@ -95,6 +95,8 @@ jobs:
           - { n: tunel2, c: "vistacarro tuneles n2" }
           - { n: tunel3, c: "vistacarro tuneles n3" }
           - { n: tunel4, c: "vistacarro tuneles n4" }
+          - { n: perfil, c: "vistacarro tuneles n0 perfil" }
+          - { n: perfil-arriba, c: "vistacarro tuneles n0 perfil arriba" }
           - { n: joystick, c: "vistacarro joystick tel" }
           - { n: rend-pc, c: "vistacarro rend" }
           - { n: rend-tel, c: "vistacarro rend tel" }
