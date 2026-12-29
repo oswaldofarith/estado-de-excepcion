@@ -1,0 +1,29 @@
+name: Los carros que esquivan, publicado (prueba)
+# Lo publicado en GitHub Pages: los mismos archivos que dist, y los carros esquivando en la página de verdad
+on: { push: { branches: [comprueba-esquivar] } }
+permissions: { contents: write }
+env: { SITIO: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: _dist }
+      - run: git -C _dist log -1 --format=%s
+      - run: node pipeline/publicado.mjs "$SITIO" _dist
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { t: [avenida-pc, avenida-tel, doble-pc, barrio-pc, curva-pc, puente-pc, doble-tel, puente-tel] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          T='${{ matrix.t }}'
+          BASE="$SITIO" ESCENA=${T%-*} EQUIPO=${T#*-} MODO=ahora node pipeline/shots-esquivar.mjs capturas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'c-${{ matrix.t }}', path: capturas }
