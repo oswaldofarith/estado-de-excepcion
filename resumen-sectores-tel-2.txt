@@ -1,0 +1,10 @@
+ok   tel: Socio Vivienda: circulan {"mototaxi":6,"otros":399,"yaHabia":6,"max":6,"barrio":"Cooperativa Socio Vivienda 2","calle":"","suya":true}
+ok   tel: Socio Vivienda: sin errores en la consola 
+ok   tel: Jaime Toral: circulan {"mototaxi":6,"otros":514,"yaHabia":6,"max":6,"barrio":"Cooperativa Janeth Toral 1","calle":"","suya":true}
+ok   tel: Jaime Toral: sin errores en la consola 
+ok   tel: Monte Sinaí: circulan {"mototaxi":6,"otros":523,"yaHabia":6,"max":6,"barrio":"Cooperativa San Alejo","calle":"","suya":true}
+ok   tel: Monte Sinaí: sin errores en la consola 
+ok   tel: Prosperina: circulan {"mototaxi":6,"otros":511,"yaHabia":6,"max":6,"barrio":"Prosperina","calle":"2 Pasaje 44","suya":true}
+ok   tel: Prosperina: sin errores en la consola 
+ok   tel: Bastión Popular: circulan {"mototaxi":6,"otros":517,"yaHabia":6,"max":6,"barrio":"Cooperativa Bastión Popular – Bloque 2","calle":"","suya":true}
+ok   tel: Bastión Popular: sin errores en la consola 
