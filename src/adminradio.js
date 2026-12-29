@@ -90,7 +90,7 @@ export class RadioPanel {
     </section>
     <section class="rad-card"><h3>Nombres de los locutores</h3>
       <div class="rad-two">${['A', 'B'].map((k) => `<label>${WHO[k]}<input type="text" data-name="${k}" maxlength="${MAX_NAME}" value="${esc(v.n[k] || '')}" placeholder="Sin nombre"></label>`).join('')}</div>
-      <p class="rad-nota">Se ve junto a lo que dice, en la pantalla del carro.</p></section>
+      <p class="rad-nota">Se ve junto a lo que dice, al manejar${this.isTouch ? ' en computadora' : ''}.</p></section>
     ${this.delJuego(v, 'f')}`;
   }
   modo(v) {
@@ -180,7 +180,7 @@ export class RadioPanel {
     lines = lines.filter((l) => l[1].trim());
     if (!lines.length) return this.say('Escribe algo primero.', true);
     const vo = this.speech ? pickVoices(this.speech.getVoices()) : [];
-    if (!vo.length) { this.paint(); return this.say(`Este ${this.isTouch ? 'teléfono' : 'navegador'} no tiene una voz en español: en el carro se verá escrito.`, true); }
+    if (!vo.length) { this.paint(); return this.say(this.isTouch ? 'Este teléfono no tiene una voz en español: instálala en sus ajustes para oír a los locutores.' : 'Este navegador no tiene una voz en español: en el carro se verá escrito.', true); }
     const ex = {}, am = this.station().am, tk = (this.tk = {});
     const fill = (t) => this.talker.fillOwn(t.replace(/\{t\}/g, 'Mi canción').replace(/\{a\}/g, 'Mi artista'), ex, this.clock());
     const say = (i) => {

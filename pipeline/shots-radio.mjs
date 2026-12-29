@@ -117,7 +117,7 @@ const layout = (page) => page.evaluate(() => {
   await page.keyboard.press('KeyE');
   await waitFor(page, () => !!window.__gye.player.vehicle && window.__gye.radio.on, 60000);
   await page.waitForTimeout(600);
-  check(size, 'el carro conserva su emisora', (await radio(page)).idx === kept, `emisora ${kept}`);
+  check(size, 'el carro conserva su emisora', (await radio(page)).idx === kept, `emisora ${kept} · ` + JSON.stringify(await page.evaluate(() => { const g = window.__gye; return { arriba: !!g.player.vehicle, encendida: g.radio.on, emisora: g.radio.idx }; })));
 
   // ---------- cada emisora sin pantalla ----------
   const secs = 20;

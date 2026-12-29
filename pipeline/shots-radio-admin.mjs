@@ -214,8 +214,8 @@ try {
   check('y suena en el carro, con su título y su artista', plays && /^♪ «(Tono de prueba|Mi segunda)» · (Los Panas del Puerto|Yo mismo)$/.test(n.hud), JSON.stringify(n));
   // que el sonido que sale es de verdad el de la canción: el tono más fuerte es el suyo
   const spec = await page.evaluate(() => { const a = window.__an, d = new Float32Array(a.frequencyBinCount), w = new Float32Array(a.fftSize); a.getFloatFrequencyData(d); a.getFloatTimeDomainData(w); let k = 0; d.forEach((x, i) => { if (x > d[k]) k = i; }); return { hz: (k * a.context.sampleRate) / a.fftSize, db: 10 * Math.log10(w.reduce((s, x) => s + x * x, 0) / w.length) }; });
-  const want = n.file === 'Tono de prueba' ? 440 : 330;
-  check('lo que se oye es esa canción', Math.abs(spec.hz - want) < 12 && spec.db > -32 && spec.db < -12, `${spec.hz.toFixed(0)} Hz (${want}) · ${spec.db.toFixed(1)} dB`);
+  const want = n.file === 'Tono de prueba' ? [440, 660] : [330, 495]; // sus dos tonos
+  check('lo que se oye es esa canción', want.some((w) => Math.abs(spec.hz - w) < 12) && spec.db > -32 && spec.db < -12, `${spec.hz.toFixed(0)} Hz (${want.join(' o ')}) · ${spec.db.toFixed(1)} dB`);
   await shot('11-cancion-en-el-carro');
   const first = n.file;
   check('después suena la otra', await waitFor((f) => { const s = window.__gye.radio.ses; return s && s.mode === 'file' && s.file.title !== f; }, first, 120000), JSON.stringify(await now()));

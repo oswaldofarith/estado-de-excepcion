@@ -11,7 +11,7 @@
 .adm-tabs::-webkit-scrollbar { display: none; }
 .adm-tabs button { flex: none; padding: 7px 12px; border: 2px solid transparent; border-radius: 999px; background: #ffffff1a; white-space: nowrap; }
 .adm-tabs button small { opacity: .75; font-size: 11.5px; margin-left: 2px; }
-.adm-tabs button.on { background: #ffd166; color: #102a3c; font-weight: 700; }
+.adm-tabs button.on { background: #ffd166; color: #102a3c !important; font-weight: 700; }
 .adm-close { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #ffffff22; font-size: 16px; }
 
 .adm-body { flex: 1; display: flex; min-height: 0; }
@@ -169,7 +169,7 @@
 .rad-in button { min-height: 38px; padding: 6px 12px; border: 0; border-radius: 10px; background: #ffffff1f; }
 .rad-in button:focus-visible, .rad-in summary:focus-visible, .rad-in select:focus-visible, .rad-up:focus-within { outline: 2px solid #ffd166; outline-offset: 1px; }
 .rad-in button:disabled { opacity: .45; cursor: default; }
-.rad-in button.pri { background: #ffd166; color: #102a3c; font-weight: 700; }
+.rad-in button.pri { background: #ffd166; color: #102a3c !important; font-weight: 700; }
 .rad-in button.sure { background: #e05a4f; color: #fff; font-weight: 700; }
 .rad-sts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .rad-in .rad-sts button { padding: 7px 8px; text-align: left; border: 2px solid transparent; background: #ffffff14; line-height: 1.2; }
@@ -178,7 +178,7 @@
 .rad-sts small { opacity: .8; font-size: 12px; }
 .rad-secs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .rad-in .rad-secs button { flex: 1 1 auto; border-radius: 999px; white-space: nowrap; }
-.rad-in .rad-secs button.on, .rad-in .rad-seg button.on { background: #ffd166; color: #102a3c; font-weight: 700; }
+.rad-in .rad-secs button.on, .rad-in .rad-seg button.on { background: #ffd166; color: #102a3c !important; font-weight: 700; }
 .rad-msg { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #3fbf6a2e; }
 .rad-msg.bad { background: #e05a4f3d; }
 .rad-msg:empty { display: none; }
@@ -220,7 +220,7 @@
 .rad-up.busy { border-style: solid; opacity: .8; cursor: default; }
 .rad-up input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .rad-song { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; margin: 8px 0; padding: 10px; border-radius: 12px; background: #ffffff10; }
-.rad-in .rad-song .ply { width: 46px; background: #ffd166; color: #102a3c; font-size: 17px; }
+.rad-in .rad-song .ply { width: 46px; background: #ffd166; color: #102a3c !important; font-size: 17px; }
 .rad-song .dat { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .rad-song .pie { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .rad-song .pie small { flex: 1; opacity: .8; }
@@ -232,5 +232,8 @@
   .rad-row { flex-wrap: wrap; }
   .rad-row .txt { flex-basis: 100%; }
   .rad-row .acc { margin-left: auto; }
-  .rad-in .rad-lin select { width: 104px; }
+  /* quién habla arriba, con su ✕, y debajo el texto a todo el ancho */
+  .rad-lin { flex-wrap: wrap; }
+  .rad-in .rad-lin select { width: auto; flex: 1; }
+  .rad-lin textarea { order: 1; flex-basis: 100%; }
 }
