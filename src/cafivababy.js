@@ -5,7 +5,7 @@
 // Las demás Cafivas usan esto mismo con su propio archivo: cargaCafiva('cafiva-diva') y makeBaby(datos).
 import * as THREE from 'three';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { HERO_ANIMS } from './heroanim-data.js';
+import { HERO_ANIMS } from './parado.js';
 import { qmul, qconj, qrot, qaxis, qfromTo } from './pisada.js';
 import { regPerson, UP } from './gente.js';
 import { preparaManos, huesosMano, GestoDe } from './gestos3d.js';

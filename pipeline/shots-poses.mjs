@@ -31,7 +31,7 @@ if (que === 'retratos') {
     window.__gira = (k) => { for (let i = 0; i < k; i++) A.tick(1 / 30); };
     window.__cam = (a, W, H) => { const r = A.renderer, c = A.camera, b = A.personBox, alto = b ? b.max.y : 2.7, k = alto / 2.65; if (r.domElement.width !== W) { r.setPixelRatio(1); r.setSize(W, H, false); } c.clearViewOffset(); c.fov = 26; c.aspect = W / H; c.near = 0.1; c.far = 100; c.position.set(Math.cos(a) * 7.4 * k, 1.75 * k, Math.sin(a) * 7.4 * k); c.lookAt(0, 1.32 * k, 0); c.updateProjectionMatrix(); r.render(A.scene, c); return r.domElement; };
   });
-  const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped' && !i.officer && !i.hail && !i.mil).map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
+  const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped' && !i.officer && !i.hail && !i.mil && !i.umo).map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
   for (const [id, name] of ids) {
     const listo = await p.evaluate(async (id) => {
       const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.show(it); cancelAnimationFrame(A.raf);
@@ -45,7 +45,7 @@ if (que === 'retratos') {
       [null, ...P].forEach((id, i) => { A.view.pose = id; window.__gira(id === 'corre' ? 37 : 72); [0, Math.PI / 2].forEach((a, f) => { x.drawImage(window.__cam(a + 0.12, W, H), i * w, f * h, w, h); }); A.view.pose = null; window.__gira(40); });
       o.u = q.toDataURL('image/jpeg', 0.9); return o;
     }).catch((e) => ({ err: String(e).slice(0, 300) }));
-    if (check(`${name}: once poses`, u.n === 11, u.err || u.n)) guarda('retrato-' + id.replace(':', '-'), u.u);
+    if (check(`${name}: sus poses`, u.n === (id === 'hero' ? 16 : 11), u.err || u.n)) guarda('retrato-' + id.replace(':', '-'), u.u);
     // grandes, para la lámina y para mirar las manos
     const g = await p.evaluate(() => { const A = window.__gye.admin, o = {}; for (const id of [...document.querySelectorAll('#admin [data-pose]')].map((b) => b.dataset.pose)) { A.view.pose = id; window.__gira(id === 'corre' ? 37 : 72); o[id] = window.__cam(0.55, 720, 1080).toDataURL('image/jpeg', 0.93); A.view.pose = null; window.__gira(40); } window.__cam(0, 480, 800); return o; }).catch(() => ({}));
     for (const k in g) guarda(`grande-${id.replace(':', '-')}-${k}`, g[k]);

@@ -13,7 +13,8 @@ import { gente } from './gente.js';
 import { adminPrefs } from './adminprefs.js';
 import * as THREE from 'three';
 import { pedGeometry, pedAccessories, PED_BONES, PB, HEAD_Y } from './pedbody.js';
-import { HERO_ANIMS } from './heroanim-data.js';
+import { HERO_ANIMS } from './parado.js';
+import { HERO_ANIMS as CRUDAS } from './heroanim-data.js';
 import { vestir, zonaRopa } from './ropa.js';
 import { LOWER } from './fightanim.js';
 import { qrot } from './pisada.js';
@@ -112,8 +113,8 @@ const PARENT = PED_BONES.map((b) => b[1]);
 const REST = PED_BONES.map((b) => [b[2], b[3], b[4]]);
 const OFF = REST.map((r, j) => (PARENT[j] < 0 ? r.slice() : [r[0] - REST[PARENT[j]][0], r[1] - REST[PARENT[j]][1], r[2] - REST[PARENT[j]][2]]));
 const CLIP = {};
-for (const [k, c] of Object.entries(HERO_ANIMS)) {
-  CLIP[k] = { dur: c.dur, stride: c.stride, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
+for (const [k, c] of [...Object.entries(HERO_ANIMS), ['tendido', CRUDAS.idle]]) { // (tendido: la captura como vino, con los brazos y las piernas sueltos)
+  CLIP[k] = { dur: c.dur, stride: c.stride, n: c.n, loop: ['walk', 'jog', 'run', 'idle', 'tendido'].includes(k),
     q: Float32Array.from(c.q, (v) => v / 1000), h: Float32Array.from(c.h, (v) => v / 1000) };
 }
 const LOCO = [CLIP.walk, CLIP.jog, CLIP.run];
@@ -619,7 +620,8 @@ export class Crowd {
     accQ.fill(0); accH.fill(0); accN = 0;
     for (let c = 0; c < 3; c++) addClip(LOCO[c], an.ph * LOCO[c].n, mv * w[c]);
     const idle = CLIP.idle;
-    addClip(idle, (((t * 0.9) % idle.dur) / idle.dur) * idle.n, 1 - mv);
+    const it = (((t * 0.9) % idle.dur) / idle.dur) * idle.n;
+    addClip(idle, it, (1 - mv) * (1 - fall)); addClip(CLIP.tendido, it, (1 - mv) * fall);
     for (let j = 0; j < NB; j++) {
       const o = j * 4, l = Math.hypot(accQ[o], accQ[o + 1], accQ[o + 2], accQ[o + 3]) || 1;
       Q[o] = accQ[o] / l; Q[o + 1] = accQ[o + 1] / l; Q[o + 2] = accQ[o + 2] / l; Q[o + 3] = accQ[o + 3] / l;
