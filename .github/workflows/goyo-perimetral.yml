@@ -1,0 +1,15 @@
+name: La Perimetral, sola y con tiempo (prueba)
+on: { push: { branches: [prueba-goyo-perimetral] } }
+permissions: { contents: read }
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { ref: [goyo-3d, main] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: time timeout 1200 node pipeline/smoke-perimetral.mjs
