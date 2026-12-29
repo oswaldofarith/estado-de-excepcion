@@ -323,7 +323,7 @@ const MANO = {
   barba(o, t, s, M) {
     // el pulgar en una mejilla y los dedos en la otra, y bajan hasta la punta de la barba
     const b = barba(t), x = M.nariz[0], y = M.nariz[1]; o.marco = B.head;
-    pon(o.P, x - 0.020 - 0.004 * b.baja + 0.045 * b.fuera, y - 0.108 - 0.030 * b.baja, s * 0.004); pon(o.f, -0.42, 0.50, -s * 0.76); pon(o.n, -0.88, 0.12, s * 0.30); o.c = 0.44; o.g = -0.20; pon(o.codo, 0.1, -1, s * 0.5); o.a = F.menton; o.b = F.pinza; o.m = 0.5 * b.baja; pon(o.via, 0.14, 0, s * 0.05);
+    pon(o.P, x - 0.020 - 0.004 * b.baja + 0.045 * b.fuera, y - 0.120 - 0.030 * b.baja, s * 0.004); pon(o.f, -0.42, 0.50, -s * 0.76); pon(o.n, -0.88, 0.12, s * 0.30); o.c = 0.44; o.g = -0.20; pon(o.codo, 0.1, -1, s * 0.5); o.a = F.menton; o.b = F.pinza; o.m = 0.5 * b.baja; pon(o.via, 0.14, 0, s * 0.05);
   },
   chaqueta(o, t, s, M) {
     // cada mano agarra su solapa y la jala hacia adelante y abajo
