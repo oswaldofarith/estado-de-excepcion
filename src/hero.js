@@ -13,10 +13,11 @@
 import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { HERO_BODY } from './herobody-data.js';
-import { HERO_ANIMS } from './heroanim-data.js';
+import { HERO_ANIMS, paradaHeroe, pasosHeroe } from './parado.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 import { FightLayer, LOWER, FIGHT } from './fightanim.js';
 import { GestoHeroe } from './gestos3d.js';
+import { reloj } from './reloj.js';
 
 // huesos: nombre, padre, posición de la articulación (en el modelo, de pie). Los 14 primeros son los de
 // las animaciones (mismo orden que heroanim-data.js y fightanim.js).
@@ -78,8 +79,9 @@ export function makeHero(opts = {}) {
   mesh.frustumCulled = false; // siempre está en pantalla; evita recalcular la esfera con los huesos
   const g = new THREE.Group();
   g.add(mesh);
+  const hora = reloj(0.0475, 0.035); bones[B.foreL].add(hora);
   const rest = bones.map((bn) => bn.position.clone());
-  g.userData = { hero: true, mesh, bones, rest, phase: 0, move: 0, run: 0, lean: 0, look: 0, gy: 0, gp: 0, ex: 0, bp: 0, t: 0, it: 0,
+  g.userData = { hero: true, mesh, bones, rest, hora, phase: 0, move: 0, run: 0, lean: 0, look: 0, gy: 0, gp: 0, ex: 0, bp: 0, t: 0, it: 0,
     w: [1, 0, 0], act: null, at: 0, arate: 1, aw: 0, ahold: false };
   regPerson(g, (opts.scale || 1.05) * UP); // mismo tamaño que el resto de personas
   return g;
@@ -94,8 +96,8 @@ const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 const NB = ANB;
 // (retarget.py pasó las capturas al largo de las piernas del modelo anterior; legk las lleva a las de este)
 const LEGK = HERO_BODY.legk || 1;
-const CLIP = {};
-for (const [k, c] of Object.entries(HERO_ANIMS)) {
+const CLIP = {}, PARADO = paradaHeroe(BONES.slice(0, NB).map((b) => b.slice(2))); // se para con las piernas separadas (en sus propios largos: sin LEGK)
+for (const [k, c] of Object.entries({ ...HERO_ANIMS, ...pasosHeroe(), idle: { ...PARADO, h: PARADO.h.map((v) => v / LEGK) } })) {
   CLIP[k] = { dur: c.dur, stride: c.stride * LEGK, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
     q: Float32Array.from(c.q, (v) => v / 1000), h: Float32Array.from(c.h, (v) => (v / 1000) * LEGK) };
 }
@@ -175,6 +177,20 @@ for (const [k, c] of Object.entries(HERO_ANIMS)) {
   const dur = base.loop ? c.dur : c.dur / FSPD, r = dur / base.dur;
   HERO_FIGHT[name] = { ...base, name, dur, n: cq.length / 56, q: Float32Array.from(cq, (v) => v / 1000), h: Float32Array.from(ch, (v) => v / 1000),
     ...(c.hit != null ? fightTimes(base, c.hit / FSPD, r) : {}) };
+}
+// Los golpes que muestra solo (g.userData.gesto = 'combo' o 'patada'), sin pelear con nadie: se pone en guardia, los suelta encadenados
+// como en una pelea, vuelve a la guardia, se para un rato y otra vez. Va en su propia capa: si pelea de verdad, camina o salta, la suelta
+export const SERIE = { combo: [['ready', 0.5], ['punchR'], ['punchL'], ['hookR'], ['ready', 0.9], [null, 1.1]], patada: [['ready', 0.6], ['kickHigh'], ['ready', 0.9], [null, 1.1]] };
+function muestra(u, dt, quieto) {
+  const S = quieto && !u.board && SERIE[u.gesto], m = u.mu;
+  if (!S || (m && m.id !== u.gesto)) { if (m) { m.fl.stop(); m.id = null; if (!m.fl.c) u.mu = null; } return m ? m.fl : null; }
+  if (m && m.id) m.t += dt; else if (!m) u.mu = { fl: new FightLayer(HERO_FIGHT), id: u.gesto, i: -1, t: 0 }; else { m.id = u.gesto; m.i = -1; }
+  const o = u.mu, cuanto = o.i < 0 ? 0 : S[o.i][1], c = o.fl.c;
+  if (o.i < 0 || o.t >= (cuanto ?? c.cancel - o.desde)) { // el que sigue: encadenado, entra ya empezado
+    const suelto = o.i >= 0 && !cuanto; o.i = (o.i + 1) % S.length; o.t = 0; const n = S[o.i][0];
+    if (!n) o.fl.stop(); else { o.desde = suelto && !S[o.i][1] ? o.fl.clip(n).skip || 0 : 0; o.fl.play(n, { from: o.desde, fade: S[o.i][1] ? 0.22 : 0.1 }); }
+  }
+  return o.fl;
 }
 // ¿está saltando (la animación de una sola vez es el salto)?
 export function heroJumping(g) { const u = g.userData; return u.act === 'jump' && u.at < CLIP.jump.dur * 0.8; }
@@ -269,7 +285,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // pelea: el golpe (o la guardia, o la caída) manda sobre lo anterior; en guardia y caminando, las piernas
   // siguen el paso y solo el tronco y los brazos pelean
   // (u.board: la pose de subir o bajar de un vehículo, que pone player.js, va por el mismo camino)
-  const fl = u.board || u.fl;
+  const fl = u.board || (u.fl && u.fl.c ? u.fl : muestra(u, dt, mv < 0.1 && !u.act));
   let fw = 0, fwLow = 0, fAir = false;
   if (fl && fl.c) {
     fw = fl.update(dt);
@@ -314,12 +330,9 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   const gw = lw * (1 - 0.75 * u.run * mv);
   u.gy += (gyw * gw - u.gy) * Math.min(1, dt * 3.5);
   u.gp += (gpw * gw - u.gp) * Math.min(1, dt * 3.5);
-  // parado: la captura de reposo está algo encorvada y mira mucho a los lados por su cuenta; se endereza
-  // un poco y la cabeza vuelve al frente, así lo que mira lo decide lo que pasa cerca (mirada.js)
+  // parado: la captura de reposo mira mucho a los lados por su cuenta; la cabeza vuelve al frente, así lo que mira lo decide lo que pasa cerca (mirada.js)
   const iw = lw * (1 - mv);
   if (iw > 1e-3) {
-    rotModel(bn, B.spine, _az, 0.11 * iw);
-    rotModel(bn, B.chest, _az, 0.07 * iw);
     modelQ(bn, B.chest, _P2); modelQ(bn, B.head, _G2);
     _v1.set(1, 0, 0).applyQuaternion(_P2); _v2.set(1, 0, 0).applyQuaternion(_G2);
     const dyaw = Math.atan2(-_v2.z, _v2.x) - Math.atan2(-_v1.z, _v1.x);
@@ -346,7 +359,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // los abren algo más: parado y andando bajan junto al cuerpo, el brazo apenas y el antebrazo más (el codo queda
   // fuera de la chaqueta y la mano junto al jean); más parado, donde la captura los lleva más abiertos
   const ain = lw * (1 - (u.fist || 0)), rn = u.run * mv;
-  const aIn = (0.035 + 0.015 * (1 - mv)) * ain, fIn = (0.21 + 0.03 * (1 - mv) - 0.07 * rn) * ain; // corriendo bracea cruzado: menos
+  const aIn = (0.035 + 0.015 * (1 - mv)) * ain * (1 - rn), fIn = (0.21 + 0.03 * (1 - mv)) * ain * (1 - rn); // corriendo no: con el codo doblado eso torcía la mano (parado.js ya los pone en su sitio)
   rotModel(bn, B.armL, _ax, -aIn); rotModel(bn, B.armR, _ax, aIn);
   rotModel(bn, B.foreL, _ax, -fIn); rotModel(bn, B.foreR, _ax, fIn);
 
@@ -360,7 +373,7 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   for (const [h, src, f] of HELP) bn[h].quaternion.identity().slerp(bn[src].quaternion, f);
   u.fist = (u.fist || 0) + ((fl && fl.c ? fl.fist ?? 1 : 0) - (u.fist || 0)) * Math.min(1, dt * 12);
   // corriendo, las manos se cierran a medias (no van con los dedos abiertos)
-  const rc = 0.45 * u.run * mv * (1 - u.fist);
+  const rc = 0.65 * u.run * mv * (1 - u.fist);
   // dos articulaciones por dedo: nudillo y segunda falange (la malla ya trae los dedos algo doblados)
   const fa = 0.06 + FIST[0] * u.fist + rc, fb = 0.04 + FIST[1] * u.fist + 0.8 * rc, ta = 0.08 + FIST[2] * u.fist + 0.5 * rc;
   bn[B.fingL].quaternion.setFromAxisAngle(_ax, -fa); bn[B.fingR].quaternion.setFromAxisAngle(_ax, fa);
@@ -374,7 +387,8 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
   // la cadera sigue la captura (con su instante en el aire), y ningún pie se hunde
   hips.position.y += jy;
   const low = Math.min(soleY(bn, B.thighL, B.shinL, B.footL), soleY(bn, B.thighR, B.shinR, B.footR));
-  let corr = -low * lw0 * (1 - fwLow) * (1 - u.run * mv) * (1 - jAir);
+  // (los golpes que muestra solo no se despegan del piso: la guardia de la captura da saltitos)
+  let corr = -low * lw0 * (1 - (u.mu && fl === u.mu.fl ? 0 : fwLow)) * (1 - u.run * mv) * (1 - jAir);
   if (low + corr < 0 && !fAir) corr = -low;
   hips.position.y += corr;
 
@@ -393,6 +407,11 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
     rotModel(bn, ha, _az, lag);
   });
   if (u.ge) u.ge.manos(hips.position.toArray());
+  // el reloj va en la muñeca izquierda: gira con la mano (también con la de los gestos)
+  const mi = u.ge && u.ge.po && u.ge.po.w > 0 && u.ge.po.manos[0].on ? u.ge.po.manos[0] : null;
+  modelQ(bn, B.foreL, _P2).invert();
+  if (mi) u.hora.quaternion.copy(_P2).multiply(_q.fromArray(mi.q)); else u.hora.quaternion.copy(bn[B.handL].quaternion).multiply(MANO_L);
+  u.hora.position.copy(u.rest[B.handL]).add(_v1.set(0, -HORA, 0).applyQuaternion(u.hora.quaternion));
   // la punta del pie se dobla al despegar: el talón sube y los dedos siguen en el piso
   const toe = u.toe || (u.toe = [0, 0]);
   [[B.thighL, B.shinL, B.footL, B.toeL, 0], [B.thighR, B.shinR, B.footR, B.toeR, 1]].forEach(([th, sh, ft, to, i]) => {
@@ -410,6 +429,8 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
 }
 
 
+// cómo cuelga la mano izquierda en la malla, y a cuánto de la muñeca va el reloj
+const MANO_L = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...BONES[B.handL].slice(2).map((v, k) => v - BONES[B.foreL][2 + k])).normalize()), HORA = 0.016;
 const HELP = [[B.neck, B.head, 0.4], [B.clavL, B.armL, 0.12], [B.clavR, B.armR, 0.12]];
 
 // gira un hueso alrededor de un eje del cuerpo (no del hueso): local' = P⁻¹ · R · P · local
