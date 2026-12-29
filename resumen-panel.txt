@@ -1,0 +1,2 @@
+ok   panel: la mototaxi con su modelo completo y sin colores {"cur":"Mototaxi","vid":true,"colores":0,"chips":0}
+ok   panel: sin errores en la consola 
