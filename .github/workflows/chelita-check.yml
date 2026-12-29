@@ -26,8 +26,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node pipeline/smoke-chelita.mjs || true # el detalle, a la vista
       - run: |
-          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          ls pipeline/smoke*.mjs | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -45 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
           # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
           [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
@@ -50,9 +51,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Pruebas rápidas (Node)
-        run: |
-          for f in chelita jj missions phone; do node pipeline/smoke-$f.mjs > /tmp/$f.txt 2>&1 || { cat /tmp/$f.txt; exit 1; }; tail -1 /tmp/$f.txt; done
       - run: npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium

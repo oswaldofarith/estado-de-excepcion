@@ -35,27 +35,30 @@ u.S.t = 3; // siempre las mismas posturas
 }
 const a = new THREE.Vector3(), P0 = A.position.array;
 const arista = (p, i, k) => Math.hypot(p[i * 3] - p[k * 3], p[i * 3 + 1] - p[k * 3 + 1], p[i * 3 + 2] - p[k * 3 + 2]);
+const largos = new Map(), punto = (i) => `(${[0, 1, 2].map((c) => P0[i * 3 + c].toFixed(3))}) huesos ${[0, 1, 2, 3].filter((k) => jw[i * 4 + k]).map((k) => ji[i * 4 + k] + ':' + jw[i * 4 + k])}`;
 const mide = () => {
   g.updateMatrixWorld(true); u.mesh.skeleton.update();
   const B = u.mesh.skeleton.boneMatrices, p = new Float32Array(n * 3);
-  let lo = Infinity, hi = -Infinity, nan = 0, largo = 0;
+  let lo = Infinity, hi = -Infinity, nan = 0, largo = 0, donde = null;
   for (let i = 0; i < n; i++) {
     a.fromBufferAttribute(A.position, i);
     for (let k = 0; k < 4; k++) { const w = jw[i * 4 + k] / 255, e = ji[i * 4 + k] * 16; if (w) for (let c = 0; c < 3; c++) p[i * 3 + c] += w * (B[e + c] * a.x + B[e + 4 + c] * a.y + B[e + 8 + c] * a.z + B[e + 12 + c]); }
     const y = p[i * 3 + 1]; if (!Number.isFinite(y)) nan++; lo = Math.min(lo, y); hi = Math.max(hi, y);
   }
-  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) largo = Math.max(largo, arista(p, idx[t + e], idx[t + (e + 1) % 3]) - arista(P0, idx[t + e], idx[t + (e + 1) % 3]));
-  return { lo, hi, nan, largo };
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) { const i = idx[t + e], k = idx[t + (e + 1) % 3], l = arista(p, i, k) - arista(P0, i, k); if (l > 0.08) largos.set(i * 65536 + k, Math.max(l, largos.get(i * 65536 + k) || 0)); if (l > largo) { largo = l; donde = [i, k]; } }
+  return { lo, hi, nan, largo, donde };
 };
 let peor = { hunde: 0, flota: 0, largo: 0, nan: 0, alto: 0 };
-const anota = (m) => { peor = { hunde: Math.min(peor.hunde, m.lo), flota: Math.max(peor.flota, m.lo), largo: Math.max(peor.largo, m.largo), nan: peor.nan + m.nan, alto: Math.max(peor.alto, m.hi) }; };
-for (const act of [null, 'brazo', 'reloj', 'habla', 'llama', 'espera']) for (let i = 0; i < 60; i++) { u.posa(1 / 20, { act, mira: i > 30 ? { x: 3, z: 2 } : null, v: 0 }); if (i % 6 === 0) anota(mide()); }
+const porPose = {};
+const anota = (m, n) => { if (!(porPose[n]?.largo > m.largo)) porPose[n] = m; peor = { hunde: Math.min(peor.hunde, m.lo), flota: Math.max(peor.flota, m.lo), largo: Math.max(peor.largo, m.largo), nan: peor.nan + m.nan, alto: Math.max(peor.alto, m.hi) }; };
+for (const act of [null, 'brazo', 'reloj', 'habla', 'llama', 'espera']) for (let i = 0; i < 60; i++) { u.posa(1 / 20, { act, mira: i > 30 ? { x: 3, z: 2 } : null, v: 0 }); if (i % 6 === 0) anota(mide(), act || 'quieta'); }
 const quieta = { ...peor };
-for (let i = 0; i < 90; i++) { u.posa(1 / 30, { v: 1.35, act: null }); if (i > 15 && i % 3 === 0) anota(mide()); }
+for (let i = 0; i < 90; i++) { u.posa(1 / 30, { v: 1.35, act: null }); if (i > 15 && i % 3 === 0) anota(mide(), 'camina'); }
 check('ningún valor roto', peor.nan === 0);
 check('de pie, las sandalias en el piso', quieta.hunde > -0.02 && quieta.flota < 0.02, JSON.stringify(quieta));
 check('caminando no se hunde ni flota', peor.hunde > -0.035 && peor.flota < 0.03, JSON.stringify(peor));
 check('la malla no se estira en ninguna postura', peor.largo < 0.14, `${(peor.largo * 100).toFixed(1)} cm lo más`);
+if (peor.largo >= 0.14) { for (const [k, m] of Object.entries(porPose)) console.log('   ', k, (m.largo * 100).toFixed(1), 'cm', m.donde ? m.donde.map(punto).join(' — ') : ''); console.log('    aristas de más de 8 cm:', largos.size); for (const [k, l] of [...largos].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log('     ', (l * 100).toFixed(1), punto(Math.floor(k / 65536)), '—', punto(k % 65536)); }
 // avanza solo: camina según lo que se movió, y se queda quieto al parar
 g.position.set(0, 0, 0); u.S.lx = null;
 let fase = u.S.ph;
