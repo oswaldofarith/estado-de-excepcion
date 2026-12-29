@@ -1,0 +1,28 @@
+{
+ "parte": "rend",
+ "op": [
+  "antes"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba": {
+   "calls": 143,
+   "tris": 389668,
+   "ms": 1301,
+   "js": 4.1
+  },
+  "detras": {
+   "calls": 270,
+   "tris": 595965,
+   "ms": 2280,
+   "js": 4.6
+  }
+ },
+ "fallas": 0
+}
