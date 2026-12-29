@@ -385,8 +385,11 @@ export class Elevated {
             struct.addGeometry(PRIM.box, M(q.x, g + (y - g - 1) / 2, q.z, 1.6, y - g - 1, p.w * 0.55, Math.atan2(-q.tz, q.tx)), '#a9a49a');
           }
           if (y - g > 1.5 && q.s - lastLamp > 30) {
+            let sd = (Math.floor(q.s / 30) % 2) ? 1 : -1;
+            if (this.abierta(p, q, sd)) sd = -sd; // donde se junta con otra vía no hay borde: el poste va al otro lado
+            if (this.abierta(p, q, sd)) continue; // ni de un lado ni del otro: sigue hasta que haya borde
             lastLamp = q.s;
-            const sd = (Math.floor(q.s / 30) % 2) ? 1 : -1, off = sd * (p.w / 2 + 0.7);
+            const off = sd * (p.w / 2 + 0.7);
             const lx = q.x - q.tz * off, lz = q.z + q.tx * off;
             struct.addGeometry(PRIM.cyl6, M(lx, y + 3, lz, 0.18, 6, 0.18), '#3b3f44');
             bulbs.addGeometry(PRIM.box, M(lx + q.tz * sd * 1.2, y + 6, lz - q.tx * sd * 1.2, 0.6, 0.22, 0.6), '#fff1c8');
