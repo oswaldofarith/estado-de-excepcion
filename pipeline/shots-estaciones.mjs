@@ -55,6 +55,7 @@ for (const size of sizes) {
     const s = S[i], k = `${String(i).padStart(3, '0')}-${slug(s.n)}`;
     // el jugador, al pie de la rampa
     await page.evaluate(([x, z]) => { const p = window.__gye.player; p.pos.x = x; p.pos.z = z; }, [s.x - Math.cos(s.a) * (s.l / 2 + 9.5), s.z - Math.sin(s.a) * (s.l / 2 + 9.5)]);
+    await page.waitForTimeout(3000); // (que alcance a pedir la zona nueva)
     await settle(page, 2500);
     // (en el navegador sin tarjeta de video los sitios se arman de a poco: se pide el de la estación de una vez)
     await page.evaluate(([x, z]) => window.__gye.landmarks.prepare(x, z, 60), [s.x, s.z]);
@@ -117,6 +118,7 @@ for (const size of sizes) {
       if (tel) await row.tap(); else await row.click();
       const ok = await waitFor(page, ([x, z]) => { const p = window.__gye.player.pos; return document.getElementById('travel').classList.contains('hidden') && Math.hypot(p.x - x, p.z - z) < 60; }, [S[a].x, S[a].z], 180000);
       await settle(page, 2000);
+      await waitFor(page, (a) => window.__gye.metroRide.at === a, a, 20000);
       return { ok, ...(await page.evaluate(() => { const g = window.__gye, p = g.player.pos; return { at: g.metroRide.at, libre: !g.world.blocked(p.x, p.z, 0.3), x: p.x, z: p.z }; })) };
     };
     const R = await page.evaluate(() => { const st = window.__gye.metroRide.stations; return { c: st[57].b || st[57].n, o: st[25].b || st[25].n }; });
