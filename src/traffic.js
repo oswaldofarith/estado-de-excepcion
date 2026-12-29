@@ -25,6 +25,7 @@ import { garbageTarget } from './garbage.js';
 import { randomModelType, releaseCarMesh, updateCarLods } from './carmodels.js';
 import { animDoors } from './car3d.js';
 import { Peatones3D } from './peatones3d.js';
+import { Esquiva, largoAtras } from './esquiva.js';
 
 const NO_WALK = new Set(['motorway', 'service', 'runway', 'taxiway', 'motorway_link']);
 // ¿un peatón puede ir por esta calle? No por las de NO_WALK, ni por una vereda que atraviesa una reja
@@ -75,6 +76,7 @@ export class Traffic {
     // los perros que sacan a pasear en las urbanizaciones de La Aurora
     this.perros = new Perros(scene, opts.lowSpec ? 8 : 14, !opts.lowSpec);
     this._hand = [0, 0, 0];
+    this.esquiva = new Esquiva(this); // rodear lo que está parado en el carril (esquiva.js)
     this.poses = new PosesCalle(this); // cuándo saluda, para un taxi, se amarra los zapatos… (poses-calle.js)
   }
 
@@ -207,6 +209,9 @@ export class Traffic {
     }
     // el tráiler sigue su ruta hacia el puerto o hacia la salida (carga.js)
     let next = v.cargo ? cargoNext(v, ai) || null : null;
+    // el que va rodeando algo ya decidió por dónde sigue (esquiva.js)
+    const ya = !v.cargo && ai.cola && ai.cola.shift();
+    if (ya && opts.includes(ya)) next = ya;
     if (next) { /* ya eligió */ } else if (opts.length) {
       // prefiere seguir derecho
       let total = 0;
@@ -261,6 +266,7 @@ export class Traffic {
       if (!player || Math.hypot(v.pos.x - player.pos.x, v.pos.z - player.pos.z) > 160) return false;
       return this.moveAI(v, dt, player, v.pos.x + Math.cos(v.heading) * 5, v.pos.z + Math.sin(v.heading) * 5, 0);
     }
+    if (ai.esq && this.esquiva.sigue(v, dt, player)) return true;
     let dx = ai.wp.x - v.pos.x, dz = ai.wp.z - v.pos.z;
     let dist = Math.hypot(dx, dz);
     // pasó el cruce: también cuenta si va corrido a un lado (el bus que entra a la estación)
@@ -301,13 +307,16 @@ export class Traffic {
     const cl = this.world.closures;
     const near = cl && cl.length ? cl.filter((c) => Math.hypot(v.pos.x - (c.ax + c.bx) / 2, v.pos.z - (c.az + c.bz) / 2) < c.half + 45) : null;
     if (near && near.length) { const o = closureSteer(v, near, tx, tz, ai.speed); if (o) { tx = o.x; tz = o.z; } }
+    const esq = this.esquiva.puede(v) ? this.esquiva : null;
     const check = (x, z, rad, half = 2.1, what) => {
       const ox = x - v.pos.x, oz = z - v.pos.z;
       const ahead = ox * fx + oz * fz;
       if (ahead <= 0 || ahead > reach) return;
       const side = Math.abs(ox * -fz + oz * fx);
       if (side < rad) {
-        const t = Math.max(0, (ahead - v.t.L * 0.5 - half - 1.4) * 1.1);
+        // detrás de algo parado de verdad deja más espacio, para poder salir; y a quien viene rodeando, para que regrese
+        const gap = !esq ? 1.4 : esq.parado(what) ? esq.hueco(v) : what && what.ai && what.ai.esq && Math.cos(what.heading) * fx + Math.sin(what.heading) * fz < -0.3 ? 7 : 1.4;
+        const t = Math.max(0, (ahead - v.t.L * 0.5 - half - gap) * 1.1);
         if (t < target) { target = t; ai.blk = what; } // qué lo hace frenar (para depurar)
       }
     };
@@ -317,7 +326,7 @@ export class Traffic {
       // (y si lleva rato trabado, avanza despacio igual: los carros le abren paso)
       if (v.metro && !o.metro && (ai.stuck > 6 || (ai.stuck > 4 && o.ai && o.ai.stuck > 2))) continue;
       check(o.pos.x, o.pos.z, 2.3, o.t.L / 2, o);
-      if (o.rear) check(o.rear.x, o.rear.z, 2.4, 3.8, o); // cuerpo trasero del bus articulado
+      if (o.rear) check(o.rear.x, o.rear.z, 2.4, largoAtras(o.t), o); // cuerpo trasero del bus articulado y del tráiler
     }
     const level = Math.abs(v.lift || 0) < 1.5; // en el puente o en el túnel no hay peatones
     if (level && player && !player.vehicle) check(player.pos.x, player.pos.z, 2.2, 2.1, player);
@@ -327,6 +336,11 @@ export class Traffic {
       const n = Math.max(1, Math.ceil(c.half));
       for (let k = 0; k <= n; k++) check(c.ax + ((c.bx - c.ax) * k) / n, c.az + ((c.bz - c.az) * k) / n, c.r + v.t.W / 2, 0.3, 'cierre');
     }
+    if (esq) {
+      const c = esq.curva(v), t = c ? Math.max(0, (c.d - Math.hypot(v.pos.x - c.x, v.pos.z - c.z) - c.g) * 1.1) : target;
+      if (t < target) { target = t; ai.blk = c.o; }
+    }
+    if (esq && ai.blk && esq.busca(v, player)) return esq.sigue(v, dt, player) || true;
     ai.speed += Math.max(-14 * dt, Math.min((v.metro ? 2.5 : v.rush ? 10 : v.t.ev ? 9 : 6) * dt, target - ai.speed));
     if (ai.speed < 0) ai.speed = 0;
     // dirección hacia el punto de paso
@@ -523,6 +537,8 @@ export class Traffic {
   update(dt, player) {
     const px = player.pos.x, pz = player.pos.z;
     this.lastPlayer = this.crowd.ojo = player.pos;
+    this.lastPlayerObj = player;
+    this.esquiva.cuadro(dt, player);
     tickSueloGente(px, pz);
     this.adapt(dt);
     const dens = this.density();
