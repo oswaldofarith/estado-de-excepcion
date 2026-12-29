@@ -717,7 +717,7 @@ export class World {
   // tablero de un puente: donde el borde queda sobre el agua va una viga, baranda con colisión,
   // una pila cada ~36 m y un farol cada ~32 m (alternando lados). Los puentes peatonales de la Isla Santay (r.pb) no
   // tienen vereda: la baranda va al borde del tablero y los faroles son más bajos
-  addBridgeDeck(r, ch, flat, bulbs, pools) {
+  addBridgeDeck(r, ch, flat, bulbs, pools, calles = []) {
     const off = r.pb ? r.w / 2 + 0.45 : r.w / 2 + 1.75; // por fuera de la vereda
     let acc = hash2(r.p[0], r.p[1]) * 20, lamp = 0;
     const noRail = r.br || 0;
@@ -727,7 +727,20 @@ export class World {
       if (len < 0.5) continue;
       const ux = (bx - ax) / len, uz = (bz - az) / len, nx = -uz, nz = ux;
       const ry = Math.atan2(-uz, ux);
-      const k = Math.max(1, Math.ceil(len / 10));
+      // bocacalles que entran al puente de costado: ahí la baranda se abre (y se parte más fino para abrir solo eso)
+      const bocas = [];
+      for (const o of calles) {
+        if (o === r || o.b || o.u || !DRIVE.has(o.t)) continue;
+        for (let j = 0; j < o.p.length - 2; j += 2) {
+          const cx = o.p[j], cz = o.p[j + 1], dx = o.p[j + 2] - cx, dz = o.p[j + 3] - cz, l = Math.hypot(dx, dz);
+          if (l < 0.5 || Math.abs(dx * ux + dz * uz) / l > 0.8) continue;
+          const m = off + o.w, side = (x, z) => (x - ax) * nx + (z - az) * nz, along = (x, z) => (x - ax) * ux + (z - az) * uz;
+          const d0 = side(cx, cz), d1 = side(cx + dx, cz + dz), a0 = along(cx, cz), a1 = along(cx + dx, cz + dz);
+          if (Math.min(Math.abs(d0), Math.abs(d1)) < m && Math.max(a0, a1) > -m && Math.min(a0, a1) < len + m) bocas.push([cx, cz, dx / l, dz / l, l, o.w / 2 + 0.6]);
+        }
+      }
+      const enBoca = (x, z) => bocas.some(([cx, cz, dx, dz, l, w]) => { const t = Math.max(-1, Math.min(l + 1, (x - cx) * dx + (z - cz) * dz)); return Math.hypot(x - cx - dx * t, z - cz - dz * t) < w; });
+      const k = Math.max(1, Math.ceil(len / (bocas.length ? 2.5 : 10)));
       for (let q = 0; q < k; q++) {
         const s0 = (q / k) * len, s1 = ((q + 1) / k) * len, sm = (s0 + s1) / 2, pl = s1 - s0;
         for (const sd of [-1, 1]) {
@@ -736,7 +749,7 @@ export class World {
           if (!this.inWater(px0, pz0) && !this.inWater(px1, pz1)) continue;
           const mx = (px0 + px1) / 2, mz = (pz0 + pz1) / 2, Y = this.waterY(px0, pz0) || this.waterY(px1, pz1);
           // de ese lado va pegada la otra calzada del puente (r.br, pipeline/despejar-calles.mjs): ahí no hay baranda
-          if (!(noRail & (sd < 0 ? 1 : 2))) {
+          if (!(noRail & (sd < 0 ? 1 : 2)) && !enBoca(mx, mz)) {
             flat.addGeometry(PRIM.box, M(mx - nx * sd * 0.6, Y - 0.25, mz - nz * sd * 0.6, pl + 0.05, 0.7, 1.4, ry), '#8d8a83');
             flat.addGeometry(PRIM.box, M(mx, Y + 0.55, mz, pl + 0.05, 1.0, 0.4, ry), '#dcd9d1');
             flat.addGeometry(PRIM.box, M(mx, Y + 1.08, mz, pl + 0.05, 0.08, 0.5, ry), '#a9b4bd');
@@ -790,6 +803,13 @@ export class World {
       for (let i = 0; i < m.pts.length; i += 2) if (pointInFlat(m.pts[i], m.pts[i + 1], p)) return true;
     }
     return false;
+  }
+
+  // ¿(x,z) queda bajo un puente que va a ras del agua? (los pasos altos no cuentan)
+  bajoPuente(x, z, m) {
+    if (!nearRoad(x, z, m)) return false;
+    const h = this.elev ? this.elev.losa(x, z, m) : null;
+    return h === null || h < 1.5;
   }
 
   isExcluded(cx, cz) {
@@ -991,7 +1011,7 @@ export class World {
     const medPalms = [], medTrees = [];
     if (d.medians) for (const m of d.medians) addMedian(flat, bulbs, pools, m, hfn, x0, z0, x1, z1, medPalms, medTrees, metroAqui);
     // --- puentes sobre el agua: vigas de borde, baranda (sólida), pilas y faroles ---
-    for (const r of ground) if (r.b && (DRIVE.has(r.t) || r.pb)) this.addBridgeDeck(r, ch, flat, bulbs, pools);
+    for (const r of ground) if (r.b && (DRIVE.has(r.t) || r.pb)) this.addBridgeDeck(r, ch, flat, bulbs, pools, ground);
     if (!bulbs.empty) { const m = new THREE.Mesh(bulbs.build(), glowMat); m.matrixAutoUpdate = false; group.add(m); }
     if (!pools.empty) { const m = new THREE.Mesh(pools.build(), poolMat); m.matrixAutoUpdate = false; m.renderOrder = 2; group.add(m); }
 
@@ -1026,7 +1046,7 @@ export class World {
         if (!wet) {
           // en tierra: nada en calidad baja, ni encima de calles ni de los lugares hechos a mano
           if (low || this.isExcluded(x, z) || nearRoad(x, z, 4)) continue;
-        } else if (low && h > 0.6) continue;
+        } else if ((low && h > 0.6) || nearRoad(x, z, 2)) continue; // tampoco en la calle que va pegada a la orilla
         lists[t].push(x, wet ? 0 : heightAt(x, z), z, h);
       }
       const tint = new THREE.Color();

@@ -505,6 +505,7 @@ export class Drift {
       const poly = this.polyAt(x, z);
       if (!poly) continue;
       it.x = x; it.z = z; it.poly = poly; it.on = true; it.gen = (it.gen || 0) + 1;
+      it.puente = this.world.bajoPuente(x, z, 1.5 + it.sc); it.hunde = it.puente ? 1 : 0;
       if (this.flow(it) < 8) { it.on = false; continue; }
       return true;
     }
@@ -534,12 +535,15 @@ export class Drift {
           const far = Math.hypot(it.x - px, it.z - pz) > R * 1.15;
           if (!far && !this.inside(it.poly, it.x, it.z)) it.poly = this.polyAt(it.x, it.z); // del Daule pasa al Guayas
           if (far || !it.poly || this.flow(it) < 2) it.on = false;
+          // el tablero de los puentes va a ras del agua: el lechuguín se hunde, pasa por debajo y sale del otro lado
+          it.puente = it.on && this.world.bajoPuente(it.x, it.z, 1.5 + it.sc);
         }
+        it.hunde = Math.max(0, Math.min(1, (it.hunde || 0) + (it.puente ? dt : -dt) * 1.6));
       }
       // las nuevas aparecen lejos (fuera de cuadro); al empezar, en todo el círculo
       if (!it.on && spawned < 6) { spawned++; this.spawn(it, px, pz, first ? 0 : 0.5); }
       if (it.on) {
-        const y = 0.06 + 0.035 * Math.sin(t * 1.1 + it.ph);
+        const y = 0.06 + 0.035 * Math.sin(t * 1.1 + it.ph) - (it.hunde || 0) * 1.6 * it.sc;
         this.mesh.setMatrixAt(i, M(it.x, y, it.z, it.sc * it.sx, it.sc, it.sc, it.yaw, 0.03 * Math.sin(t * 0.9 + it.ph), 0.03 * Math.cos(t * 0.8 + it.ph)));
       } else this.mesh.setMatrixAt(i, M(0, -50, 0, 0, 0, 0));
     }

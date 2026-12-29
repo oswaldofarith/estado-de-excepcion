@@ -642,6 +642,8 @@ export class Forest {
     const wild = (kind) => kind === 'hill' || kind === 'osm';
     const add = (x, z, kind, maxD, rule) => {
       if (!clear(x, z)) return;
+      // ni atravesando la losa de un paso elevado ni en la boca de un túnel (elevated.js)
+      if (world.elev && world.elev.estorba(x, z, kind === 'mata' ? 0.5 : 3)) return;
       if (wild(kind) && world.bosque && world.bosque.has(x, z)) return;
       const st = rule || (maxD ? streetAt(x, z, maxD) : null);
       const sp = kind === 'mata' ? IDX.ixora : this.pick(x, z, kind, st, cache);
