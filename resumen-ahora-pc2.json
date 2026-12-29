@@ -1,0 +1,116 @@
+[
+ {
+  "size": "pc",
+  "name": "en Colegio Aguirre Abad se puede viajar",
+  "ok": true,
+  "extra": "estación 56"
+ },
+ {
+  "size": "pc",
+  "name": "Colegio Aguirre Abad está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en García Avilés se puede viajar",
+  "ok": true,
+  "extra": "estación 21"
+ },
+ {
+  "size": "pc",
+  "name": "García Avilés está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Guasmo Sur se puede viajar",
+  "ok": true,
+  "extra": "estación 32"
+ },
+ {
+  "size": "pc",
+  "name": "Guasmo Sur está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Ciudadela 9 de Octubre se puede viajar",
+  "ok": true,
+  "extra": "estación 38"
+ },
+ {
+  "size": "pc",
+  "name": "Ciudadela 9 de Octubre está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Aviación Civil Este se puede viajar",
+  "ok": true,
+  "extra": "estación 49"
+ },
+ {
+  "size": "pc",
+  "name": "Aviación Civil Este está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en La Atarazana se puede viajar",
+  "ok": true,
+  "extra": "estación 77"
+ },
+ {
+  "size": "pc",
+  "name": "La Atarazana está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Hospital Luis Vernaza se puede viajar",
+  "ok": true,
+  "extra": "estación 82"
+ },
+ {
+  "size": "pc",
+  "name": "Hospital Luis Vernaza está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Juan Pendola se puede viajar",
+  "ok": true,
+  "extra": "estación 94"
+ },
+ {
+  "size": "pc",
+  "name": "Juan Pendola está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "en Colegio Otto Arosemena se puede viajar",
+  "ok": true,
+  "extra": "estación 103"
+ },
+ {
+  "size": "pc",
+  "name": "Colegio Otto Arosemena está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
