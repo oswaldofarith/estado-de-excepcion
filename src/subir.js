@@ -98,7 +98,7 @@ function foot(from, ...steps) {
 // fila: lo que se sabe de la cabina (puerta.js la busca en la carrocería): { hx, len, y0, y1, d }.
 export function boardSpec(t, real = null, cab = null) {
   const { L, W, H = 1.5 } = t, id = t.group || '';
-  if (id === 'moto' || (W < 1 && L < 2.6)) return { kind: 'moto', hx: 0.42, len: 0.6, d: 0.18, seat: { x: -0.25, d: 0, y: 0.86 }, floor: 0.32, grip: { x: 0.6, y: 1.02, d: 0.31 }, W2: W / 2 };
+  if (id === 'moto' || (W < 1 && L < 2.6)) return { kind: 'moto', hx: 0.42, len: 0.6, d: 0.18, seat: { x: -0.16, d: 0, y: 0.86 }, floor: 0.32, grip: { x: 0.24, y: 1.03, d: 0.28 }, W2: W / 2 }; // grip: las muñecas; el manubrio queda 5 cm delante (propcars.js)
   // la mototaxi (mototaxi.js): sin puertas y con techo; se entra por el lado abierto, entre el respaldo y el tablero
   if (id === 'mototaxi') return { kind: 'open', tri: true, hx: 0.65, len: 1, d: W / 2, seat: { x: 0.14, d: 0, y: 0.81 }, floor: 0.32, grip: { x: 0.455, y: 1.045, d: 0.27 }, agarre: { x: 0.503, y: 1.03, d: 0.27 }, roof: 1.6, W2: W / 2 };
   if (id === 'chocon' || (L < 2.6 && W < 1.8)) return { kind: 'open', hx: 0.65, len: 1, d: W / 2, seat: { x: -0.3, d: 0.02, y: 0.62 }, floor: 0.34, sill: 0.62, W2: W / 2 };
@@ -202,7 +202,8 @@ function planClimb(S, s0, s1) {
       fistL: Math.max(gripW(t), barL(t)), fistR: Math.max(barR(t), wheelR(t)) };
   } };
 }
-// moto: manos al manubrio y la pierna derecha por encima, por atrás
+// moto: manos al manubrio y la pierna derecha por encima, por atrás. Termina como va parado en ella (enmoto.js)
+export const TRONCO_MOTO = 0.2; // lo que se inclina hacia el manubrio
 function planMoto(S, s0, s1) {
   const p = standPoint(S, s0), f = feetAt(p, s0, p.yaw), { seat, grip } = S;
   const T = 1.2;
@@ -210,7 +211,7 @@ function planMoto(S, s0, s1) {
   const hipD = curve([0, p.d], [0.35, 0.36], [0.85, 0.05], [1.05, 0], [T, 0]);
   const sit = curve([0, 0], [0.3, 0.06], [0.72, 0.2], [1.02, 1], [T, 1]);
   const yaw = curve([0, p.yaw], [0.4, 0.1], [0.8, -0.06], [T, 0]);
-  const lean = curve([0, 0.1], [0.3, 0.42], [0.7, 0.5], [1.05, 0.26], [T, 0.22]);
+  const lean = curve([0, 0.1], [0.3, 0.42], [0.7, 0.5], [1.05, 0.24], [T, TRONCO_MOTO]);
   const tilt = curve([0, 0], [0.3, 0.02], [0.6, -0.2], [0.95, -0.02], [T, 0]);
   const head = curve([0, 0.3], [0.5, 0.2], [T, 0]);
   const L = foot(f.L, { t0: 0.1, t1: 0.32, to: gnd(seat.x + 0.16, 0.3, 0.02), lift: 0.05 });
@@ -271,9 +272,9 @@ export function planExit(S, s0) {
   const sit = K([0, 1], [0.12, 0.97], [0.4, 0.45], [0.66, 0.04], [1, 0]);
   const up = high ? K([0, floor], [0.2, floor], [0.45, S.step], [0.68, 0], [1, 0]) : null;
   const yaw = moto ? K([0, 0], [0.5, -0.2], [1, out]) : K([0, 0], [0.3, -0.55], [0.6, -1.05], [1, out]);
-  const lean = K([0, 0], [0.22, 0.42], [0.45, 0.5], [0.75, 0.12], [1, 0.02]);
+  const lean = K([0, moto ? TRONCO_MOTO : 0], [0.22, 0.42], [0.45, 0.5], [0.75, 0.12], [1, 0.02]);
   const tilt = K([0, 0], [0.25, -0.12], [0.5, -0.06], [0.8, 0], [1, 0]);
-  const head = K([0, 0.1], [0.3, 0.45], [0.6, 0.2], [1, 0]);
+  const head = K([0, moto ? 0 : 0.1], [0.3, 0.45], [0.6, 0.2], [1, 0]);
   const fe = feetAt(e, s0, out);
   const lf = { x: moto ? seat.x + 0.16 : hx - 0.2, d: seat.d + (moto ? 0.3 : 0.14), y: moto ? null : floor, yaw: 0 };
   const rf = { x: moto ? seat.x + 0.2 : hx - 0.2, d: seat.d - (moto ? 0.2 : 0.12), y: moto ? 0.3 : floor, yaw: 0 };
@@ -282,10 +283,11 @@ export function planExit(S, s0) {
     ? foot(lf, { t0: 0.04 * T, t1: 0.36 * T, to: { x: x0 + 0.05, d: d + 0.06, y: S.step, yaw: -0.8 }, lift: 0.1 }, { t0: 0.46 * T, t1: 0.92 * T, to: fe.L, lift: 0.06 })
     : foot(lf, { t0: 0.04 * T, t1: 0.36 * T, to: lg, lift: ls }, { t0: 0.64 * T, t1: 0.94 * T, to: fe.L, lift: 0.07 });
   const R = foot(rf, { t0: (moto ? 0.12 : 0.34) * T, t1: 0.68 * T, to: fe.R, via: moto ? { x: seat.x - 0.6, d: 0.1 } : undefined, lift: moto ? 0.7 : high ? 0.12 : ls + 0.04, early: 1.4 });
-  const push = K([0, 0], [0.14, 1], [0.4, 1], [0.6, 0], [1, 0]);
+  const push = moto ? K([0, 1], [0.4, 1], [0.6, 0], [1, 0]) : K([0, 0], [0.14, 1], [0.4, 1], [0.6, 0], [1, 0]);
+  const suelta = moto ? K([0, 1], [0.12, 1], [0.38, 0], [1, 0]) : null; // en la moto la derecha suelta primero
   const pt = moto ? { x: S.grip.x, y: S.grip.y, d: S.grip.d } : { x: hx - S.len * 0.95, y: seat.y + 0.42, d: d - 0.03 };
   return { T, s1, pose: (t) => ({ hip: { x: hipX(t), d: hipD(t) }, sit: sit(t), up: up ? up(t) : 0, yaw: yaw(t), lean: lean(t), tilt: tilt(t), head: head(t), headYaw: 0, L: L(t), R: R(t),
-    handL: [[pt, push(t) * (moto ? 1 : 0)]], handR: [[moto ? { ...pt, d: -pt.d } : pt, push(t) * (moto && t > 0.25 * T ? 0 : 0.8)]], fistL: 0.3, fistR: push(t) }) };
+    handL: [[pt, push(t) * (moto ? 1 : 0)]], handR: [[moto ? { ...pt, d: -pt.d } : pt, moto ? suelta(t) : push(t) * 0.8]], fistL: moto ? push(t) : 0.3, fistR: push(t) }) };
 }
 
 // ---------- la pose: de lo que pide la coreografía a los giros de los 14 huesos ----------
@@ -304,7 +306,7 @@ export function solvePose(P, root, seatY, floorY, out) {
   });
   const hipsG = qmul(Y, qmul(qX(P.tilt * 0.45), qZ(-P.lean * (0.45 - 0.2 * P.sit) + 0.12 * P.sit)));
   const spineG = qmul(Y, qmul(qX(P.tilt * 0.75), qZ(-P.lean * 0.75))), chestG = qmul(Y, qmul(qX(P.tilt), qZ(-P.lean)));
-  const headG = qmul(qmul(qY(-P.headYaw), Y), qmul(qX(P.tilt * 0.35), qZ(-P.head)));
+  const headG = qmul(qmul(qY(-P.headYaw), Y), qmul(qX(P.headTilt ?? P.tilt * 0.35), qZ(-P.head)));
   const base = floorY(P.hip.x, -P.hip.d) + (P.up || 0);
   const H = M(P.hip.x, lerp(base + (HIP_Y - 0.012) * s, seatY, P.sit), -P.hip.d);
   // si un pie apoyado queda lejos, la cadera baja lo justo (la pierna nunca se estira de más)

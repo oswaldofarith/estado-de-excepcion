@@ -45,7 +45,7 @@ function prop(id, group, spec, draw) {
     g.userData.body = m;
     ponHaz(g, L, { hw: spec.beamW });
     if (spec.rider) {
-      // el que maneja la moto: se ve solo mientras alguien la maneja (el jugador se esconde al subir)
+      // el que maneja la moto cuando no es el jugador (a él se lo ve en persona, enmoto.js)
       const r = new THREE.Mesh(geo(id + 'r', () => built(spec.rider)), mat);
       r.visible = false;
       m.add(r);
@@ -57,7 +57,7 @@ function prop(id, group, spec, draw) {
   CAR_TYPES[id] = {
     H: 2, max: 20, acc: 5, grip: 7, turn: 1.2, mass: 2, ...rest, group,
     make, parkGeo: () => [body(), mat],
-    onSync: rider ? (v) => { const r = v.mesh.userData.rider; if (r) r.visible = v.driver !== null && !v.boarding; } : undefined,
+    onSync: rider ? (v) => { const r = v.mesh.userData.rider; if (r) r.visible = v.driver !== null && v.driver !== 'player' && !v.boarding; } : undefined,
   };
 }
 const shade = (col, k) => '#' + new THREE.Color(col).multiplyScalar(k).getHexString();
@@ -111,10 +111,11 @@ for (const col of MOTO) {
   prop('moto_' + col.slice(1), 'moto', { L: 2.0, W: 0.8, H: 1.2, max: 31, acc: 8.5, grip: 6.5, turn: 2.0, mass: 0.6, paint: col, circles: [-0.45, 0.45], ly: 0.85, lw: 0.14, beamW: 4, rider, snd: { p: 1.35, rough: 0.45 } }, (k) => {
     for (const x of [-0.62, 0.62]) k.cyl(x, 0.31, 0, 0.6, 0.12, 0.6, '#151515', 0, Math.PI / 2);
     k.box(0, 0.41, 0, 1.0, 0.28, 0.24, col);
-    k.box(0.25, 0.68, 0, 0.42, 0.2, 0.3, col);
+    k.box(0.2, 0.68, 0, 0.38, 0.2, 0.3, col);
     k.box(-0.25, 0.73, 0, 0.55, 0.1, 0.28, '#1d1d1d');
-    k.b.addGeometry(PRIM.box, M(0.58, 0.72, 0, 0.08, 0.6, 0.08, 0, 0, -0.35), '#9aa0a6');
-    k.box(0.66, 0.995, 0, 0.06, 0.05, 0.7, '#2b2b2b');
+    k.b.addGeometry(PRIM.box, M(0.46, 0.66, 0, 0.08, 0.78, 0.08, 0, 0, 0.43), '#9aa0a6'); // la horquilla: del eje al manubrio
+    k.box(0.29, 0.99, 0, 0.05, 0.05, 0.74, '#2b2b2b'); // el manubrio, donde llegan las manos (subir.js)
+    k.box(0.14, 0.26, 0, 0.07, 0.04, 0.5, '#2b2b2b'); // los estribos
   });
 }
 
