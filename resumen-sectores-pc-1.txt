@@ -1,0 +1,10 @@
+ok   pc: El Guasmo: circulan {"mototaxi":6,"otros":514,"yaHabia":6,"max":6,"barrio":"Guasmo Oeste","calle":"Avenida 1A SO","suya":true}
+ok   pc: El Guasmo: sin errores en la consola 
+ok   pc: Pascuales: circulan {"mototaxi":6,"otros":488,"yaHabia":6,"max":6,"barrio":"Pascuales","calle":"8° Callejón 26 NO","suya":true}
+ok   pc: Pascuales: sin errores en la consola 
+ok   pc: Durán: circulan {"mototaxi":6,"otros":539,"yaHabia":6,"max":6,"barrio":"Ciudadela Vida Nueva 2000","calle":"Calle E-1","suya":true}
+ok   pc: Durán: sin errores en la consola 
+ok   pc: Flor de Bastión: circulan {"mototaxi":6,"otros":521,"yaHabia":6,"max":6,"barrio":"Flor de Bastión","calle":"Calle J-1","suya":true}
+ok   pc: Flor de Bastión: sin errores en la consola 
+ok   pc: Isla Trinitaria: circulan {"mototaxi":6,"otros":343,"yaHabia":6,"max":6,"barrio":"Isla Trinitaria","calle":"Sgto. Hector Gonzalo Chica Espinoza","suya":true}
+ok   pc: Isla Trinitaria: sin errores en la consola 
