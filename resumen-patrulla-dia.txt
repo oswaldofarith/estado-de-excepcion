@@ -1,0 +1,4 @@
+ok   patrulla dia: sale de ronda {"type":"pol_z9","modo":"cruise","kind":"pol"}
+ok   patrulla dia: anda por la calle, le giran las llantas y no flota {"lv":0,"tot":30.3,"max":11,"hunde":0.002,"giro":[0.015,0.015,0.015,0.015]}
+ok   patrulla dia: persiguiendo destella roja y azul [25,1]
+ok   patrulla dia: sin errores en la consola 
