@@ -207,13 +207,20 @@ function vitrina(g) {
   return !!s;
 }
 
-// unas veces por segundo (traffic.js); cerca = a cuántos metros se ve con todo su detalle
-export function updateMototaxis(vehicles, px, pz, cerca, alCrear) {
+// unas veces por segundo (traffic.js); cerca = a cuántos metros se ve con todo su detalle; max = cuántas a la vez (las más cercanas)
+const fila = [];
+export function updateMototaxis(vehicles, px, pz, cerca, alCrear, max = 4) {
   if (alCrear && !mejora) { mejora = alCrear; }
+  fila.length = 0;
   for (const v of vehicles) {
     if (v.t.group !== ID || !v.mesh) continue;
-    const s = listo(), body = v.mesh.userData.body, d = Math.hypot(v.pos.x - px, v.pos.z - pz);
-    const c = v.driver === 'player' || d < (body.userData.nivel === CERCA ? cerca + 8 : cerca);
+    const ya = v.mesh.userData.body.userData.nivel === CERCA, d = Math.hypot(v.pos.x - px, v.pos.z - pz), mia = v.driver === 'player';
+    // la que ya está entera lo sigue estando un poco más allá, para que dos parejas no se turnen
+    fila.push({ v, d, cabe: mia || d < (ya ? cerca + 8 : cerca), o: mia ? -99 : ya ? d - 3 : d });
+  }
+  fila.sort((a, b) => a.o - b.o);
+  for (let i = 0; i < fila.length; i++) {
+    const { v, d, cabe } = fila[i], s = listo(), body = v.mesh.userData.body, c = cabe && i < max;
     if (v.driver === 'ai') sienta(body, c && d < 24);
     muestraChofer(v, body.userData);
     if (s) { viste(body, s, c ? CERCA : LEJOS); tizna(v, body.userData); } // también las que están quietas
@@ -285,7 +292,10 @@ export function sientaJugador(player, dt, suelo) {
 }
 
 // ---------- por dónde circulan (traffic.js) ----------
-export const PROB = 0.2; // de cada carro nuevo en esas calles, uno de cada cinco
+// Cuántas a la vez: dos de cada cinco vehículos del tráfico, y no más de una por cada 150 m de sus calles. No se suman al
+// tráfico: ocupan el puesto de otros carros, así que el juego dibuja y mueve lo mismo.
+export const PARTE = 0.4;
+export const cupoMototaxis = (carros, metros) => Math.min(Math.round(carros * PARTE), Math.floor(metros / 150));
 const CALLES = /^(residential|living_street|tertiary|unclassified)$/;
 // Solo circulan por estos sectores (el primero que cumple gana). Cada uno: contornos de data/sectors.json que lo forman (c), nombres de
 // barrio que le pertenecen (n) o un recuadro (r: x0, z0, x1, z1) o contorno propio (p) en metros del juego, donde el mapa solo tiene puntos.
