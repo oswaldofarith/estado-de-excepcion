@@ -11,7 +11,7 @@ fs.mkdirSync(out, { recursive: true });
 const base = process.env.BASE || 'http://localhost:4173/';
 const S = JSON.parse(fs.readFileSync(new URL('../public/data/metroroutes.json', import.meta.url), 'utf8')).stations;
 const size = process.env.PANTALLA || 'pc', tel = size === 'tel', T = +(process.env.TANDA || 0);
-const LISTA = (process.env.CUALES || (todas ? S.flatMap((s, i) => (SOLO_BUS[`${s.x},${s.z}`] ? [i] : [])).join() : tel ? '86,85,12,57,108' : '86,85,5,56,88,89,96,57,108,32,59,77,97,16,12,107,9,14,13,6,2,3')).split(',').map(Number).filter((i, k) => !T || k % (todas ? 4 : 2) === T - 1);
+const LISTA = (process.env.CUALES || (todas ? S.flatMap((s, i) => (SOLO_BUS[`${s.x},${s.z}`] ? [i] : [])).join() : tel ? '86,85,12,57,108' : '86,85,5,56,88,89,96,57,108,32,59,77,97,16,12,107,9,14,13,6,2,3,78')).split(',').map(Number).filter((i, k) => !T || k % (todas ? 4 : 2) === T - 1);
 let fails = 0;
 const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} [${size}] ${name} ${extra}`); };
 const waitFor = async (page, fn, arg = null, ms = 20000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
