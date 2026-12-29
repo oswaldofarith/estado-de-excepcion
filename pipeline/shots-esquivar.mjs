@@ -118,7 +118,7 @@ di(`${nombre}: ${JSON.stringify(prep)}`);
 if (prep.error) process.exit(1);
 
 // 48 segundos de juego; se fotografía un cuadro de cada tres desde que llega el primero
-const SEG = 48, DT = 50, film = EQUIPO === 'pc' && ['avenida', 'barrio'].includes(ESCENA);
+const SEG = +process.env.SEG || 48, DT = 50, film = EQUIPO === 'pc' && ['avenida', 'barrio'].includes(ESCENA);
 let nf = 0;
 for (let k = 0; k < (SEG * 1000) / DT; k += 3) {
   const url = await page.evaluate(({ DT, foto }) => { for (let i = 0; i < 3; i++) window.__paso(DT); return foto ? window.__A.foto() : null; }, { DT, foto: film ? k * DT > 7000 : k % 180 === 0 && k > 0 });
@@ -126,6 +126,7 @@ for (let k = 0; k < (SEG * 1000) / DT; k += 3) {
 }
 const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).sort((a, b) => a - b); return { patrullas: window.__gye.traffic.vehicles.filter((v) => v.driver === 'police' && v.mode === 'cruise' && (v.quieto || 0) > 12 && Math.hypot(v.pos.x - A.o.pos.x, v.pos.z - A.o.pos.z) < 35).length, llegaron: A.suyos.length, pasaron: A.pasaron, golpes: A.golpes, esq: A.esq / A.ms.length, plan: A.plan || 0, medio: m.reduce((x, y) => x + y, 0) / m.length, p99: m[Math.floor(m.length * 0.99)], cuenta: window.__gye.traffic.esquiva.cuenta, movido: Math.hypot(A.o.pos.x - A.q.x, A.o.pos.z - A.q.z) }; });
 di(`${nombre}: pasaron ${r.pasaron} de ${r.llegaron}; tráfico ${r.medio.toFixed(3)} ms por cuadro (99%: ${r.p99.toFixed(2)}), de eso rodear ${r.esq.toFixed(3)} (la maniobra más cara ${r.plan.toFixed(1)} ms); maniobras ${JSON.stringify(r.cuenta)}; golpes ${JSON.stringify(r.golpes)}; obstáculo movido ${r.movido.toFixed(2)} m`);
+di('faltan ' + await page.evaluate(() => { const A = window.__A; return JSON.stringify(A.suyos.filter((v) => !v.listo).map((v) => [v.type, 'x' + Math.round(v.pos.x), 'z' + Math.round(v.pos.z), 'v' + (v.absSpeed || 0).toFixed(1), 'parado ' + (v.ai ? v.ai.stuck : -1).toFixed(0), v.ai && v.ai.blk ? (v.ai.blk.type || 'persona') : 'libre', !!(v.ai && v.ai.esq)])) + ' listos ' + A.suyos.map((v) => v.listo ? v.listo.toFixed(0) : '-').join(' '); }));
 if (MODO === 'ahora') {
   check('llegaron carros', r.llegaron >= 4, r.llegaron);
   check('siguen su camino', r.pasaron >= r.llegaron - 2, `${r.pasaron}/${r.llegaron}`);

@@ -15,7 +15,7 @@ jobs:
   jugar:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { t: [avenida-pc, avenida-tel, doble-pc, barrio-pc, curva-pc, puente-pc, doble-tel, puente-tel] } }
+    strategy: { fail-fast: false, matrix: { t: [barrio-pc-48, barrio-pc-49, barrio-pc-80, barrio-tel-48, barrio-tel-80] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +23,11 @@ jobs:
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: |
           T='${{ matrix.t }}'
-          BASE="$SITIO" ESCENA=${T%-*} EQUIPO=${T#*-} MODO=ahora node pipeline/shots-esquivar.mjs capturas
-      - uses: actions/upload-artifact@v4
+          IFS=- read E Q S <<< "$T"; SEG=$S BASE="$SITIO" ESCENA=$E EQUIPO=$Q MODO=ahora node pipeline/shots-esquivar.mjs capturas
+      - name: Guardar unas fotos
         if: always()
-        with: { name: 'c-${{ matrix.t }}', path: capturas }
+        run: |
+          cd capturas; for d in film-*; do n=$(ls "$d" | wc -l); mkdir f; for k in 30 45 60 70 80 90 99; do cp "$d/$(printf %04d $((n * k / 100))).jpg" "f/$k.jpg" || true; done; rm -r "$d"; done
+          CAP='capturas-publicado-esquivar-${{ matrix.t }}'; git init -q -b "$CAP"; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas de lo publicado"
+          for i in 1 2 3; do git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP" && break; sleep 5; done
