@@ -168,8 +168,65 @@ export class Elevated {
     return by;
   }
 
-  // altura de un vehículo; actualiza su estado (v.el = vía en la que va, o null)
+  // las vías elevadas o túneles por los que va una calle del grafo: donde coinciden, tienen el mismo eje
+  viasDe(e) {
+    if (e.vias) return e.vias;
+    const S = (e.vias = new Set()), l = e.len || 1, dx = (e.b.x - e.a.x) / l, dz = (e.b.z - e.a.z) / l;
+    const n = Math.max(4, Math.ceil(l / 6)), otras = new Set();
+    const en = (k) => [e.a.x + dx * l * (k / n), e.a.z + dz * l * (k / n)];
+    for (let k = 0; k <= n; k++) for (const p of (this.near(...en(k)) || new Map()).keys()) otras.add(p);
+    for (const p of otras) {
+      let junto = 0, va = true;
+      for (let k = 0; k <= n && va; k++) {
+        const q = this.project(p, ...en(k));
+        if (q.s < 0.5 || q.s > p.L - 0.5) continue; // antes de su punta o después: la calle sigue sola
+        if (q.d < 1.5 && (k === 0 || k === n || Math.abs(q.tx * dx + q.tz * dz) > 0.9)) junto++; else va = false;
+      }
+      if (va && junto > 1 && (junto - 1) * (l / n) >= Math.min(10, l * 0.5)) S.add(p);
+    }
+    return S;
+  }
+
+  // las alturas (sobre el suelo) por las que una calle pasa por su nudo n
+  alturas(e, n) {
+    const k = n === e.a ? 'altA' : 'altB';
+    if (e[k]) return e[k];
+    const h = [];
+    for (const p of this.viasDe(e)) {
+      const q = this.project(p, n.x, n.z);
+      if (q.d < 2 && q.s >= p.sA && q.s <= p.sB) h.push(p.prof(q.s));
+    }
+    return (e[k] = h.length ? h : [0]);
+  }
+
+  // ¿se pasa de una calle a la otra en ese nudo sin caerse? (hay enlaces que en el mapa nacen de media rampa)
+  empalman(e, f, n) {
+    const B = this.alturas(f, n);
+    return this.alturas(e, n).some((h) => B.some((o) => Math.abs(h - o) < 0.9));
+  }
+
+  // el tráfico sabe por qué calle va: no se sube a una rampa que solo le pasa al lado, ni sigue por ella cuando su calle
+  // se separa (quien maneja, en cambio, va por donde lo lleve el volante)
+  suya(v, p) {
+    const e = v.ai && v.ai.edge, f = v.ai && v.ai.next;
+    if (!e || !e.a) return true;
+    return this.viasDe(e).has(p) || !!(f && f.a && this.viasDe(f).has(p));
+  }
+
+  // altura de un vehículo; actualiza su estado. El carro del tráfico que entra a la rampa cuando ya va subiendo toma su
+  // altura en unos metros, no de un salto
   surface(v) {
+    if (!v.ai || !v.ai.edge) return this.altura(v);
+    const y0 = v.y, el = v.el, y = this.altura(v);
+    if (v.el !== el && y0 !== undefined && Math.abs(y - y0) > 0.12 && Math.abs(y - y0) < 1.3) v.entra = { d: y0 - y, x: v.pos.x, z: v.pos.z };
+    if (!v.entra) return y;
+    const f = 1 - Math.hypot(v.pos.x - v.entra.x, v.pos.z - v.entra.z) / 8;
+    if (f <= 0) { v.entra = null; return y; }
+    return y + v.entra.d * f;
+  }
+
+  // la altura exacta donde va (v.el = vía en la que va, o null)
+  altura(v) {
     const x = v.pos.x, z = v.pos.z, g = heightAt(x, z);
     if (v.el) {
       const p = v.el, q = this.project(p, x, z);
@@ -192,7 +249,7 @@ export class Elevated {
         const q = this.project(p, x, z, idx);
         if (!q || Math.abs(q.lat) > p.hw || q.s < p.sA || q.s > p.sB) continue;
         const y = this.yAt(p, q.s, x, z);
-        if (Math.abs(y - prev) < 0.9) { v.el = p; v.elQ = q; v.lift = y - g; return y; }
+        if (Math.abs(y - prev) < 0.9 && this.suya(v, p)) { v.el = p; v.elQ = q; v.lift = y - g; return y; }
       }
     }
     v.elQ = null;
