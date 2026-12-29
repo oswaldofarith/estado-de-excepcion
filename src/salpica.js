@@ -133,9 +133,9 @@ void main() {
       float q = length(p.xz - L.xz) / (L.w * 1.15);
       if (q < 1.0) acc += uLampC[i] * pow(1.0 - q, 1.3);
     }
-    acc = acc * 0.75; acc /= 1.0 + 0.6 * acc;
-    if (faro > 1.5) acc += vec3(0.055, 0.02, 0.016);
-    else if (faro > 0.5) acc += vec3(0.24, 0.23, 0.2);
+    acc *= 1.5; acc /= 1.0 + 0.7 * acc;
+    if (faro > 1.5) acc += vec3(0.09, 0.035, 0.028);
+    else if (faro > 0.5) acc += vec3(0.34, 0.33, 0.29);
     luz += acc * uNoche;
   }
   vC = luz;
@@ -163,9 +163,9 @@ void main() {
   } else if (tipo < 2.5) {
     if (r > 1.0) discard;
     float n = texture2D(uTex, vQ * 0.24 + vD.z * vec2(5.7, 9.1)).g;
-    float aro = smoothstep(1.0, 0.8, r) * (0.75 + 0.25 * smoothstep(0.1, 0.75, r));
+    float aro = smoothstep(1.0, 0.35, r) * (0.75 + 0.25 * smoothstep(0.1, 0.75, r));
     float corte = 0.25 + 0.5 * e;
-    a = smoothstep(corte, corte + 0.2, n * aro + 0.08) * (1.0 - e) * 0.42;
+    a = smoothstep(corte, corte + 0.35, n * aro + 0.12) * (1.0 - e) * 0.42;
     claro = 0.95;
   } else {
     a = exp(-r * r * 3.0) * (1.0 - r) * sin(3.1416 * min(1.0, 0.15 + e)) * 0.3;
@@ -288,7 +288,7 @@ export class Salpica {
     if (cielo) {
       // de día, blanca con algo del cielo; de noche, oscura: la aclaran los postes y los faros
       const n = NIGHT.value;
-      u.uLuz.value.copy(cielo).lerp(BLANCO, 0.45).multiplyScalar(0.88 - 0.74 * n);
+      u.uLuz.value.copy(cielo).lerp(BLANCO, 0.45).multiplyScalar(0.88 - 0.62 * n);
     }
   }
 
