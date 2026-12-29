@@ -1,6 +1,6 @@
 // Prueba en Chromium sin pantalla de las bocacalles (src/bocacalle.js), con el juego completo (edificios, gente, buses,
 // tráileres): el tráfico entra y sale solo de la bocacalle durante dos minutos; se cuenta cuánto tiempo pasan detenidos,
-// la fila más larga, cuántos pasan y cuánto trabaja el tráfico por cuadro, y se guardan los últimos segundos cuadro a cuadro.
+// la fila más larga, cuántos pasan y cuánto trabaja el tráfico por cuadro, y se guardan la escena para el video.
 // El «antes» es el mismo script contra una copia compilada de main (no hay interruptor en el juego).
 // Uso (con el juego servido en BASE): SITIO=<km17|barrio> SUERTE=<n> MODO=<antes|ahora> EQUIPO=<pc|tel> node pipeline/shots-bocacalles.mjs capturas
 import { chromium } from 'playwright';
@@ -57,7 +57,9 @@ const prep = await page.evaluate(({ C, tel }) => {
   if (P.vehicle) { const v = P.vehicle; v.driver = null; P.vehicle = null; }
   P.pos.x = lugar[0]; P.pos.z = lugar[1]; P.heading = Math.atan2(X - lugar[0], Z - lugar[1]);
   if (g.ownCar) { g.ownCar.pos.x = X + 90; g.ownCar.pos.z = Z + 90; for (let k = 0; k < 400 && borde(g.ownCar.pos.x, g.ownCar.pos.z) < 4; k++) { g.ownCar.pos.x = X + 60 + Math.cos(k) * k * 0.3; g.ownCar.pos.z = Z + 60 + Math.sin(k) * k * 0.3; } g.ownCar.sync(); }
-  const A = (window.__A = { t: 0, k: 0, ms: [], quietos: 0, total: 0, fila: 0, pasaron: 0, tipos: {}, fuertes: 0, caidos: new Set(), linea: [] });
+  const A = (window.__A = { t: 0, k: 0, ms: [], quietos: 0, total: 0, fila: 0, pasaron: 0, tipos: {}, fuertes: 0, caidos: new Set(), linea: [], quienes: [] });
+  const donde = (o) => `${(o.pos.x - X).toFixed(1)},${(o.pos.z - Z).toFixed(1)}`;
+  const ficha = (v) => { const b = v.ai.blk, i = b && b.ai ? T.vehicles.indexOf(b) : -1; return `#${T.vehicles.indexOf(v)} ${v.type} ${donde(v)} h${Math.round(v.heading * 57.3)} ${v.ai.edge.t}${v.ai.esq ? ' rodea' : ''} ${v.ai.stuck.toFixed(0)}s por ${b ? (b === P ? 'quien juega' : i >= 0 ? '#' + i : b.type || (T.peds.includes(b) ? 'peatón' : 'otro')) + (b.pos ? ' ' + donde(b) : '') : 'nadie'}`; };
   const tocado = new WeakSet(), u0 = T.update.bind(T);
   T.update = (dt, p) => {
     const t0 = performance.now(); u0(dt, p); A.ms.push(performance.now() - t0); A.t += dt;
@@ -71,8 +73,9 @@ const prep = await page.evaluate(({ C, tel }) => {
       if (d > 120) continue;
       A.total++; if (v.ai.stuck > 5) { q++; A.quietos++; }
     }
-    A.fila = Math.max(A.fila, q); if (A.k % 200 === 1) A.linea.push(q);
+    A.fila = Math.max(A.fila, q); if (A.k % 200 === 1) { A.linea.push(q); if (q) A.quienes.push(`${A.t.toFixed(0)} s: ` + T.vehicles.filter((v) => v.driver === 'ai' && v.ai && v.ai.stuck > 5 && Math.hypot(v.pos.x - X, v.pos.z - Z) < 120).map(ficha).join(' | ')); }
   };
+  if (!tel) T.maxCars = 30; // (sin tarjeta gráfica el juego pone los de un equipo lento)
   // la cámara del video: alta, desde el lado de la vereda
   const cam = g.camera.clone(), l = Math.hypot(lugar[0] - X, lugar[1] - Z), ux = (lugar[0] - X) / l, uz = (lugar[1] - Z) / l, y = P.y || P.pos.y || 0;
   cam.fov = tel ? 62 : 46; cam.near = 1; cam.updateProjectionMatrix();
@@ -83,16 +86,17 @@ const prep = await page.evaluate(({ C, tel }) => {
 di(`${nombre}: ${JSON.stringify(prep)}`);
 if (prep.error) process.exit(1);
 
-// dos minutos de juego; se fotografían los últimos 25 segundos, un cuadro de cada tres
-const SEG = +(process.env.SEG || 130), DT = 50, DESDE = SEG - 25;
+// dos minutos de juego; se fotografía uno de cada seis cuadros (el video queda cuatro veces más rápido)
+const SEG = +(process.env.SEG || 130), DT = 50, DESDE = 25;
 let nf = 0;
-for (let k = 0; k < (SEG * 1000) / DT; k += 3) {
+for (let k = 0; k < (SEG * 1000) / DT; k += 6) {
   const s = (k * DT) / 1000;
-  const url = await page.evaluate(({ DT, foto }) => { for (let i = 0; i < 3; i++) window.__paso(DT); return foto ? window.__A.foto() : null; }, { DT, foto: s > DESDE });
+  const url = await page.evaluate(({ DT, foto }) => { for (let i = 0; i < 6; i++) window.__paso(DT); return foto ? window.__A.foto() : null; }, { DT, foto: s > DESDE });
   if (url) fs.writeFileSync(`${FILM}/${String(nf++).padStart(4, '0')}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
 }
-const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).sort((a, b) => a - b); return { t: A.t, q: (100 * A.quietos) / A.total, fila: A.fila, pasaron: A.pasaron, tipos: A.tipos, fuertes: A.fuertes, caidos: A.caidos.size, linea: A.linea, medio: m.reduce((x, y) => x + y, 0) / m.length, p99: m[Math.floor(m.length * 0.99)], mal: window.__gye.traffic.vehicles.filter((v) => !Number.isFinite(v.pos.x + v.pos.z + v.heading)).length }; });
+const r = await page.evaluate(() => { const A = window.__A, m = A.ms.slice(60).sort((a, b) => a - b); return { t: A.t, q: (100 * A.quietos) / A.total, fila: A.fila, pasaron: A.pasaron, tipos: A.tipos, fuertes: A.fuertes, caidos: A.caidos.size, linea: A.linea, quienes: A.quienes, medio: m.reduce((x, y) => x + y, 0) / m.length, p99: m[Math.floor(m.length * 0.99)], mal: window.__gye.traffic.vehicles.filter((v) => !Number.isFinite(v.pos.x + v.pos.z + v.heading)).length }; });
 di(`${nombre}: en ${r.t.toFixed(0)} s, detenidos ${r.q.toFixed(1)}% del tiempo, fila de hasta ${r.fila} (cada 10 s: ${r.linea.join(' ')}), pasaron ${r.pasaron}, golpes fuertes ${r.fuertes}, gente en el piso ${r.caidos}; tráfico ${r.medio.toFixed(3)} ms por cuadro (99%: ${r.p99.toFixed(2)}); ${JSON.stringify(r.tipos)}`);
+for (const q of r.quienes) di('  ' + q);
 if (MODO === 'ahora') {
   check('pasan carros', r.pasaron >= 5, r.pasaron);
   check('no quedan trabados', r.q < 6, `${r.q.toFixed(1)}%`);

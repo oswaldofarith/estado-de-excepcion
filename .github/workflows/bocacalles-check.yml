@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        caso: [km17 1 pc, km17 2 pc, km17 3 pc, km17 1 tel, km17 2 tel, barrio 1 pc]
+        caso: [km17 1 pc, km17 2 pc, km17 3 pc, km17 4 pc, km17 1 tel, km17 2 tel, barrio 1 pc, barrio 2 pc]
         modo: [antes, ahora]
     steps:
       - uses: actions/checkout@v4
