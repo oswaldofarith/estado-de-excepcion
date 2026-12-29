@@ -1,0 +1,10 @@
+ok   pc: San Nicolás: circulan {"mototaxi":6,"otros":484,"yaHabia":6,"max":6,"barrio":"Cooperativa San Nicolás","calle":"","suya":true}
+ok   pc: San Nicolás: sin errores en la consola 
+ok   pc: Quinto Guayas Oeste: circulan {"mototaxi":6,"otros":298,"yaHabia":6,"max":6,"barrio":"Quinto Guayas Oeste","calle":"","suya":true}
+ok   pc: Quinto Guayas Oeste: sin errores en la consola 
+ok   pc: Monte Bello: circulan {"mototaxi":6,"otros":323,"yaHabia":6,"max":6,"barrio":"Monte Bello","calle":"8º Pasaje 42A NO","suya":true}
+ok   pc: Monte Bello: sin errores en la consola 
+ok   pc: Valerio Estacio: circulan {"mototaxi":6,"otros":482,"yaHabia":6,"max":6,"barrio":"Cooperativa Valerio Estacio 2","calle":"Calle P","suya":true}
+ok   pc: Valerio Estacio: sin errores en la consola 
+ok   pc: Nueva Prosperina: circulan {"mototaxi":6,"otros":514,"yaHabia":6,"max":6,"barrio":"Cooperativa Nueva Prosperina L-2","calle":"Callejón 41","suya":true}
+ok   pc: Nueva Prosperina: sin errores en la consola 
