@@ -25,6 +25,7 @@ import { makePerson, animatePerson, Vehicle, CAR_TYPES } from './actors.js';
 import { ownName } from './carmodels.js';
 import { cargaJJ, makeJJ } from './jj.js';
 import { cargaChelita, makeChelita } from './chelita.js';
+import { cargaGoyo, makeGoyo } from './goyo.js';
 import { heightAt } from './terrain.js';
 import { groundY, tickSuelo, pisoEn } from './suelo.js';
 import { edgesNear } from './graph.js';
@@ -52,8 +53,8 @@ const MIS_COLOR = '#ff4f9a';
 // todas: las del capítulo (en cadena) y los encargos sueltos (story.js)
 const ALL = [...MISSIONS, ...ENCARGOS];
 
-// los que esperan con su propio modelo 3D (en story.js, su clave). La señora Chelita antes se llamaba Aracely: su clave quedó igual
-const EN_3D = { jj: { carga: cargaJJ, make: makeJJ }, aracely: { carga: cargaChelita, make: makeChelita } };
+// los que esperan con su propio modelo 3D (en story.js, su clave). La señora Chelita antes se llamaba Aracely, y Goyo, Kléber: sus claves quedaron igual
+const EN_3D = { jj: { carga: cargaJJ, make: makeJJ }, aracely: { carga: cargaChelita, make: makeChelita }, kleber: { carga: cargaGoyo, make: makeGoyo } };
 
 export class Missions {
   constructor({ scene, world, traffic, police, jobs, wallet, hud, camera }) {
@@ -254,7 +255,7 @@ export class Missions {
       if (this.people.has(pid)) continue;
       const pl = this.places[pid];
       if (!pl || Math.hypot(pl.x - px, pl.z - pz) > 360) continue;
-      const c = CHARACTERS[pl.who], e3 = EN_3D[pl.who], d = e3 ? e3.carga() : null; // JJ y la señora Chelita tienen su modelo 3D; mientras baja, la figura de siempre
+      const c = CHARACTERS[pl.who], e3 = EN_3D[pl.who], d = e3 ? e3.carga() : null; // JJ, la señora Chelita y Goyo tienen su modelo 3D; mientras baja, la figura de siempre
       if (d) { this.people.set(pid, this.en3d(e3, d, role, pl)); continue; }
       const g = makePerson(Math.random, { ...(c && c.npc), hail: role === 'giver', scale: 1.06 });
       g.position.set(pl.x, heightAt(pl.x, pl.z), pl.z);

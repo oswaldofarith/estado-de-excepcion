@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { cargaCafiva, matCafiva } from './cafivababy.js';
 import { posePelado, contorno, puno, HU, PARENT, ABRE, MANO } from './peladopose.js';
+import { narizDe } from './cubrirse.js';
 import { qconj, qrot } from './pisada.js';
 import { huesosMano, GestoDe } from './gestos3d.js';
 
@@ -35,6 +36,7 @@ export function prepara(d, { quien = 'pelado', abre = ABRE, mano = MANO } = {}) 
   const si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, due = new Uint8Array(n);
   for (let i = 0; i < n; i++) { let k = 0; for (let q = 1; q < 4; q++) if (sw[i * 4 + q] > sw[i * 4 + k]) k = q; due[i] = si[i * 4 + k]; }
   d.cuerpo = contorno(pos, due, aHueso);
+  const cb = HU.indexOf('head'); d.nariz = narizDe(pos, due, new THREE.Vector3().setFromMatrixPosition(d.inv[cb].clone().invert()).toArray());
   const nor = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { nor[i * 3] = nr.getX(i); nor[i * 3 + 1] = nr.getY(i); nor[i * 3 + 2] = nr.getZ(i); }
   const { dp, dn } = puno(pos, nor, mano);

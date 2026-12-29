@@ -10,6 +10,8 @@
 // Ángulos del tronco [giro, inclinación, ladeo]: giro + a su izquierda, inclinación + hacia adelante,
 // ladeo + hacia su derecha.
 
+import { NARIZ } from './cubrirse.js';
+
 // huesos (iguales a hero.js y pedbody.js): nombre, padre, articulación de pie
 const BONES = [
   ['hips', -1, 0, 0.95, 0], ['spine', 0, 0, 1.05, 0], ['chest', 1, 0, 1.27, 0], ['head', 2, 0, 1.6, 0],
@@ -199,11 +201,20 @@ const READY = pose(STAND, {
   hL: [0.36, 1.46, -0.1], eL: [-0.15, -1, -0.5], hR: [0.2, 1.44, 0.15], eR: [-0.3, -1, 0.55],
   pL: [0.2, -0.15, -0.08, 0], kL: [1, 0, -0.1], pR: [-0.25, 0.17, -0.72, 0.22], kR: [0.75, 0, 0.66],
 });
-// cubriéndose: antebrazos delante de la cara, mentón abajo, más agachado
-const GUARD = pose(READY, {
+// pone los dos puños delante de la cara: L y R, desde la punta de la nariz [adelante, arriba, a su derecha], con la
+// cabeza donde la deje el tronco (así, por más que se agache, la cara nunca se mete en las manos)
+function enCara(p, L, R) {
+  const Wh = euler(p.hr), Ws = qmul(Wh, euler(p.sp)), Wc = qmul(Ws, euler(p.ch)), W = qmul(Wc, euler(p.hd));
+  const P = add(add(add(add(REST[B.hips], p.hip), qrot(Wh, OFFV(B.spine))), qrot(Ws, OFFV(B.chest))), qrot(Wc, OFFV(B.head)));
+  const en = (d) => add(P, qrot(W, [NARIZ[0] + d[0], NARIZ[1] + d[1], d[2]]));
+  return pose(p, { hL: en(L), hR: en(R) });
+}
+// cubriéndose: antebrazos delante de la cara, los puños a la altura de las cejas, mentón abajo, más agachado
+const PUNO_L = [0.1, 0.085, -0.095], PUNO_R = [0.088, 0.07, 0.092];
+const GUARD = enCara(pose(READY, {
   hip: [-0.02, -0.12, 0.0], hr: [-0.3, 0.1, 0], sp: [-0.05, 0.12, 0], ch: [-0.05, 0.14, 0], hd: [0.38, 0.2, 0],
-  hL: [0.25, 1.6, -0.075], eL: [0.25, -1, -0.28], hR: [0.21, 1.58, 0.085], eR: [0.2, -1, 0.3],
-});
+  eL: [0.25, -1, -0.28], eR: [0.2, -1, 0.3],
+}), PUNO_L, PUNO_R);
 
 // dónde queda la mano de una pose si se mantiene, respecto al pecho, igual que en «ref» (la mano de la
 // guardia que acompaña el giro del tronco)
@@ -512,11 +523,12 @@ export const PASO = 0.56;
       const L = plant(0.2 + sL * dx, -0.15 + sL * dz, -0.08, yL * 0.25), R = plant(-0.25 + sR * dx, 0.17 + sR * dz, -0.72, 0.22 + yR * 0.2);
       L.f[1] += yL * 0.05; R.f[1] += yR * 0.05;
       const b = Math.cos(f * Math.PI * 4) * 0.012;
-      keys.push([f, pose(base, {
+      const p = pose(base, {
         hip: [base.hip[0] + dx * 0.02, base.hip[1] - 0.03 + b, base.hip[2] + dz * 0.03], hr: [base.hr[0], base.hr[1] + dx * 0.05, base.hr[2] + dz * 0.05],
         fL: L.f, tL: L.t, fR: R.f, tR: R.t,
         hL: [base.hL[0], base.hL[1] - 0.02 + b, base.hL[2] + dz * 0.02], hR: [base.hR[0], base.hR[1] - 0.02 + b, base.hR[2] + dz * 0.02],
-      }), 'lin']);
+      });
+      keys.push([f, base === GUARD ? enCara(p, [PUNO_L[0], PUNO_L[1] + b * 0.5, PUNO_L[2]], [PUNO_R[0], PUNO_R[1] - b * 0.5, PUNO_R[2]]) : p, 'lin']);
     }
     K[pre + d] = clip(pre + d, 1, keys, { loop: true });
   }
@@ -525,13 +537,12 @@ export const PASO = 0.56;
 {
   const a = READY, b = pose(READY, { hip: [0.0, -0.1, 0.0], hL: [0.355, 1.445, -0.1], hR: [0.2, 1.425, 0.15], ch: [-0.08, 0.095, 0] });
   K.ready = clip('ready', 1.2, [[0, a], [0.6, b, 's'], [1.2, a, 's']], { loop: true, legsFree: true });
-  const g2 = pose(GUARD, { hip: [-0.02, -0.132, 0.0], hL: [0.25, 1.59, -0.075], hR: [0.21, 1.57, 0.085] });
+  const g2 = enCara(pose(GUARD, { hip: [-0.02, -0.132, 0.0] }), [PUNO_L[0] - 0.006, PUNO_L[1] - 0.004, PUNO_L[2]], [PUNO_R[0] - 0.006, PUNO_R[1] - 0.004, PUNO_R[2]]);
   K.guard = clip('guard', 1.0, [[0, GUARD], [0.5, g2, 's'], [1.0, GUARD, 's']], { loop: true, legsFree: true });
   // un golpe que se para con los brazos: retrocede un poco y vuelve
-  const rec = pose(GUARD, {
+  const rec = enCara(pose(GUARD, {
     hip: [-0.1, -0.15, 0.0], hr: [-0.3, 0.02, 0], sp: [-0.05, 0.06, 0], ch: [-0.05, 0.08, 0], hd: [0.38, 0.26, 0],
-    hL: [0.18, 1.6, -0.07], hR: [0.14, 1.585, 0.08],
-  });
+  }), [0.08, 0.075, -0.085], [0.072, 0.062, 0.082]); // los puños ceden hacia la cara, sin llegar a tocarla
   K.blockHit = clip('blockHit', 0.32, [[0, GUARD], [0.06, rec, 'out'], [0.32, GUARD, 's']], { legsFree: true });
 }
 // ---- encajar un golpe: arriba (la cabeza se va atrás) y al medio (se dobla)

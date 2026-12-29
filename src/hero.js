@@ -13,6 +13,7 @@
 import { regPerson, UP } from './gente.js';
 import * as THREE from 'three';
 import { HERO_BODY } from './herobody-data.js';
+import { acomoda, cuerpoCubre, narizDe, PUNO_HEROE } from './cubrirse.js';
 import { HERO_ANIMS, paradaHeroe, pasosHeroe } from './parado.js';
 import { qmul, qconj, qrot, qaxis, twoBone } from './pisada.js';
 import { FightLayer, LOWER, FIGHT } from './fightanim.js';
@@ -61,6 +62,15 @@ if (typeof Image !== 'undefined') {
 const matHero = new THREE.MeshLambertMaterial({ map: heroTex, emissive: '#ffffff', emissiveMap: heroTex, emissiveIntensity: 0.16 });
 
 let heroGeo = null;
+// las medidas de su cuerpo para cubrirse: dónde tiene la nariz, los hombros y los puños
+let HERO_CUBRE = null;
+function cuerpoHeroe() {
+  heroGeo ??= buildGeometry();
+  const pos = heroGeo.attributes.position.array, si = heroGeo.attributes.skinIndex.array, sw = heroGeo.attributes.skinWeight.array, due = new Uint8Array(pos.length / 3);
+  for (let i = 0; i < due.length; i++) { let k = 0; for (let t = 1; t < 4; t++) if (sw[i * 4 + t] > sw[i * 4 + k]) k = t; due[i] = si[i * 4 + k]; }
+  const off = BONES.slice(0, ANB).map(([, p, ...r]) => (p < 0 ? r : r.map((v, k) => v - BONES[p][2 + k])));
+  return cuerpoCubre(off, PUNO_HEROE, narizDe(pos, due, BONES[B.head].slice(2)));
+}
 export function makeHero(opts = {}) {
   heroGeo ??= buildGeometry();
   const bones = BONES.map(([name, parent, x, y, z]) => {
@@ -299,6 +309,14 @@ export function animateHero(g, speed, dt, turn = 0, ground = null, gaze = null) 
         const o = j * 4, q = bn[j].quaternion;
         const d = q.x * fq[o] + q.y * fq[o + 1] + q.z * fq[o + 2] + q.w * fq[o + 3] < 0 ? -1 : 1;
         q.set(q.x + (fq[o] * d - q.x) * wj, q.y + (fq[o + 1] * d - q.y) * wj, q.z + (fq[o + 2] * d - q.z) * wj, q.w + (fq[o + 3] * d - q.w) * wj).normalize();
+      }
+      // cubierto, los puños delante de su cara (cubrirse.js); en los demás golpes no se toca nada
+      const cu = (u.cu ??= { q: new Float64Array(NB * 4), w: 0 });
+      cu.w += ((/^(guard|cubre|blockHit)/.test(c.name) ? 1 : 0) - cu.w) * Math.min(1, dt * 25);
+      if (!u.board && cu.w > 0.01) {
+        for (let j = 0; j < NB; j++) bn[j].quaternion.toArray(cu.q, j * 4);
+        acomoda(cu.q, HERO_CUBRE ??= cuerpoHeroe(), fw * cu.w);
+        for (const j of [B.armL, B.foreL, B.armR, B.foreR]) bn[j].quaternion.fromArray(cu.q, j * 4);
       }
       hips.position.x += (r0.x + fl.h[0] - hips.position.x) * fwLow;
       hips.position.y += (r0.y + fl.h[1] - hips.position.y) * fwLow;

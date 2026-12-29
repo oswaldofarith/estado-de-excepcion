@@ -190,12 +190,12 @@ for (const size of ['pc', 'tel']) {
   // ---------- 2: El motorizado ----------
   await acceptByPhone(page, tel, size, 'kleber', 'motorizado', { shots: `${size}-5c` });
   await goNear(page, 'kleber', 5);
-  check(size, 'misión 2: Kléber', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
+  check(size, 'misión 2: Goyo', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
-  await shotLine(page, tel, `${size}-6-kleber.png`);
+  await shotLine(page, tel, `${size}-6-goyo.png`);
   await skip(page, tel);
   s = await state(page);
-  check(size, 'misión 2: llevar a Kléber', s.mis === 'motorizado' && s.step === 'deliver', JSON.stringify(s));
+  check(size, 'misión 2: llevar a Goyo', s.mis === 'motorizado' && s.step === 'deliver', JSON.stringify(s));
   await goNear(page, 'lalo', 5);
   check(size, 'misión 2: llega a la Bahía', await waitFor(page, () => window.__gye.missions.talk.isOpen, 30000));
   await page.waitForTimeout(600);
