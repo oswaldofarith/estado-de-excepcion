@@ -1,0 +1,23 @@
+name: Bocacalle publicada (prueba)
+# Lo publicado en GitHub Pages: los mismos archivos que dist, y el km 17 en la página de verdad (rama temporal, no unir)
+on: { push: { branches: [comprueba-bocacalle] } }
+permissions: { contents: read }
+env: { SITIO_WEB: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: _dist }
+      - run: node pipeline/publicado.mjs "$SITIO_WEB" _dist
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { equipo: [pc, tel], suerte: [1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: BASE="$SITIO_WEB" SITIO=km17 MODO=ahora EQUIPO=${{ matrix.equipo }} SUERTE=${{ matrix.suerte }} node pipeline/shots-bocacalles.mjs capturas
