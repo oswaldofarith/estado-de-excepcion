@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-via-a-salitre",
+    "traileres": 1,
+    "fuera": [],
+    "d": 116,
+    "calle": "Vía a Salitre",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "tel-la-aurora",
+    "traileres": 3,
+    "fuera": [],
+    "d": 105,
+    "calle": "Avenida León Febres Cordero Ribadeneyra",
+    "tipo": "trailer40"
+  }
+]

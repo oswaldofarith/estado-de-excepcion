@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-via-a-la-costa",
+    "traileres": 1,
+    "fuera": [],
+    "d": 122,
+    "calle": "Vía a la Costa",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "tel-puente-vicente-rocafuerte",
+    "traileres": 2,
+    "fuera": [],
+    "d": 108,
+    "calle": "Puente Vicente Rocafuerte",
+    "tipo": "trailerVan"
+  }
+]

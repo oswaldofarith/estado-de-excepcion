@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-perimetral",
+    "traileres": 4,
+    "fuera": [],
+    "d": 119,
+    "calle": "Vía Perimetral",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "pc-sin-via-a-daule",
+    "traileres": 0,
+    "fuera": [],
+    "d": null,
+    "calle": null,
+    "tipo": null
+  }
+]

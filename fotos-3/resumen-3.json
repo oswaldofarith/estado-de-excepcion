@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-la-aurora",
+    "traileres": 2,
+    "fuera": [],
+    "d": 128,
+    "calle": "Avenida León Febres Cordero Ribadeneyra",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "tel-25-de-julio",
+    "traileres": 3,
+    "fuera": [],
+    "d": 147,
+    "calle": "Avenida 25 de Julio",
+    "tipo": "trailer40"
+  }
+]

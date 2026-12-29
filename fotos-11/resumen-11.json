@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-sin-orellana",
+    "traileres": 0,
+    "fuera": [],
+    "d": null,
+    "calle": null,
+    "tipo": null
+  },
+  {
+    "file": "tel-pantanal",
+    "traileres": 2,
+    "fuera": [],
+    "d": 133,
+    "calle": "Vía a Daule",
+    "tipo": "trailer40"
+  }
+]

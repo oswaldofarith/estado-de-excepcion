@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-via-samborondon",
+    "traileres": 1,
+    "fuera": [],
+    "d": 102,
+    "calle": "Vía Samborondón",
+    "tipo": "trailerVan"
+  },
+  {
+    "file": "tel-via-a-salitre",
+    "traileres": 1,
+    "fuera": [],
+    "d": 92,
+    "calle": "Vía a Salitre",
+    "tipo": "trailerVan"
+  }
+]

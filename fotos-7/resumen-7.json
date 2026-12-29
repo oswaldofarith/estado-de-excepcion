@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-puente-vicente-rocafuerte",
+    "traileres": 3,
+    "fuera": [],
+    "d": 124,
+    "calle": "Avenida Francisco de Orellana",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "tel-francisco-de-orellana",
+    "traileres": 3,
+    "fuera": [],
+    "d": 138,
+    "calle": "Avenida Francisco de Orellana",
+    "tipo": "trailer20"
+  }
+]

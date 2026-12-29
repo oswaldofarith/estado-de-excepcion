@@ -1,0 +1,23 @@
+[
+  {
+    "file": "pc-via-a-daule",
+    "failed": "TimeoutError: page.waitForFunction: Timeout 660000ms exceeded.",
+    "t": {
+      "d": null,
+      "vistos": 0,
+      "fuera": [],
+      "pos": {
+        "x": -7216,
+        "z": -17086
+      }
+    }
+  },
+  {
+    "file": "tel-via-a-la-costa",
+    "traileres": 1,
+    "fuera": [],
+    "d": 85,
+    "calle": "Vía a la Costa",
+    "tipo": "trailerVan"
+  }
+]

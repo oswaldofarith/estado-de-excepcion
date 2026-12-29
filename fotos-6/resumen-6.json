@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-francisco-de-orellana",
+    "traileres": 2,
+    "fuera": [],
+    "d": 135,
+    "calle": "Avenida Francisco de Orellana",
+    "tipo": "trailerVan"
+  },
+  {
+    "file": "tel-via-samborondon",
+    "traileres": 4,
+    "fuera": [],
+    "d": 87,
+    "calle": "Vía Samborondón",
+    "tipo": "trailer40"
+  }
+]

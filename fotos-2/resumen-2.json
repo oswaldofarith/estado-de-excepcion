@@ -1,0 +1,18 @@
+[
+  {
+    "file": "pc-25-de-julio",
+    "traileres": 1,
+    "fuera": [],
+    "d": 127,
+    "calle": "Avenida 25 de Julio",
+    "tipo": "trailer40"
+  },
+  {
+    "file": "tel-perimetral",
+    "traileres": 3,
+    "fuera": [],
+    "d": 123,
+    "calle": "Vía Perimetral",
+    "tipo": "trailer20"
+  }
+]
