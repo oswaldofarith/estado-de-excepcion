@@ -108,7 +108,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: ${{ fromJSON(github.ref_name == 'poses-ronda2' && '["movs-pc", "movs-tel", "solo-pc", "solo-tel"]' || '["parados-0", "parados-1", "parados-2", "parados-3", "movs-pc", "movs-tel", "corre-pc", "corre-tel", "solo-pc", "solo-tel"]') }}
+        parte: ${{ fromJSON(github.ref_name == 'poses-ronda2' && '["movs-pc", "movs-tel", "corre-pc", "corre-tel", "solo-pc", "solo-tel"]' || '["parados-0", "parados-1", "parados-2", "parados-3", "movs-pc", "movs-tel", "corre-pc", "corre-tel", "solo-pc", "solo-tel"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -118,8 +118,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: |
-          git fetch -q --depth 1 origin 72773865f72a91b695891600d7561eaca238c2bf
-          git worktree add -q /tmp/main 72773865f72a91b695891600d7561eaca238c2bf && ln -s "$PWD/node_modules" /tmp/main/node_modules && cd /tmp/main && npm run build
+          git fetch -q --depth 1 origin 1ffe295df9cdb51632a5ad9b1778ba82bb593d4a
+          git worktree add -q /tmp/main 1ffe295df9cdb51632a5ad9b1778ba82bb593d4a && ln -s "$PWD/node_modules" /tmp/main/node_modules && cd /tmp/main && npm run build
       - name: Chromium para las capturas
         run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - env:

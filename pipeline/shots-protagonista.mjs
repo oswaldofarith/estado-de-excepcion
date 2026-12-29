@@ -130,6 +130,14 @@ if (que === 'corre' || que === 'solo') {
           return { u: q.toDataURL('image/jpeg', 0.92) };
         }).catch((e) => ({ err: String(e).slice(0, 300) }));
         check(`${lado}: ${andar} en la calle, de los tres lados`, !t.err, t.err); guarda(`${cual}-calle-${andar}-${lado}`, t.u);
+        // y seguido, para el video: 40 cuadros (1.3 s) por cada lado, y como se ve al jugar
+        if (corre && !tel) for (const [v, a, dist, el] of [['frente', 0.12, 5.2, 0.1], ['atras', Math.PI - 0.12, 5.2, 0.1], ['lado', Math.PI / 2, 5.2, 0.1], ['juego', Math.PI, 7.5, 0.3]]) {
+          const c = await p.evaluate(([a, dist, el]) => {
+            const P = window.__gye.player, w = 360, h = 480, q = document.createElement('canvas'); q.width = w * 8; q.height = h * 5; const x = q.getContext('2d'); window.__pon(0.12, 0.12, 0); for (let k = 0; k < 60; k++) P.update(1 / 60);
+            for (let f = 0; f < 40; f++) { P.update(1 / 60); P.update(1 / 60); x.drawImage(window.__foto(a, dist, el, w, h, 0.92), (f % 8) * w, Math.floor(f / 8) * h); }
+            return q.toDataURL('image/jpeg', 0.92);
+          }, [a, dist, el]).catch((e) => (console.log('sin cinta', String(e).slice(0, 200)), null)); guarda(`cinta-${v}-${lado}`, c);
+        }
         await p.keyboard.up('KeyW'); await p.waitForTimeout(400);
       }
     } else {

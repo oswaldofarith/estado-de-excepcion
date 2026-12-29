@@ -23,13 +23,13 @@ const DT = 1 / 30, dif = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos
 const corre = (low, con, min) => {
   const world = { chunks: new Map(), blocked: () => false, collide: (p, r, o) => { o.hit = false; }, elev: null };
   const T = new Traffic(new THREE.Scene(), world, { cars: low ? 17 : 30, peds: low ? 26 : 50, park: 0, metroBuses: 0, lowSpec: low, daynight: { hour: 12 }, metro: [], metroRoutes: [] });
-  const jug = { pos: { x: 0, z: 40 }, vehicle: null }, R = { max: 0, suma: 0, n: 0, pegado: 0, calzada: 0, prohibido: 0, taxi: [], cubre: 0, golpes: 0, manos: 0, ms: 0, huye: 0, visto: {}, como: {} };
+  const jug = { pos: { x: 0, z: 40 }, vehicle: null }, R = { max: 0, suma: 0, n: 0, pegado: 0, calzada: 0, prohibido: 0, taxi: [], cubre: 0, golpes: 0, manos: 0, ms: [], huye: 0, visto: {}, como: {} };
   if (!con) { T.poses.pasea = T.poses.aterra = () => false; T.poses.cuadro = () => {}; }
   const cam = new THREE.PerspectiveCamera(42, 16 / 9, 1, 1500); T.camara = cam; const desde = new Map(), caidos = new Set();
   for (let k = 0; k < 30 * 60 * min; k++) {
     jug.pos.x = Math.sin(k / 1500) * 150; cam.position.set(jug.pos.x, 40, jug.pos.z + 20); cam.lookAt(jug.pos.x, 0, jug.pos.z); cam.updateMatrixWorld();
     if (k % 1500 === 700) for (const p of T.peds) if (Math.hypot(p.pos.x - jug.pos.x, p.pos.z - jug.pos.z) < 25) p.scare = 4; // un susto cada tanto
-    const t0 = performance.now(); T.update(DT, jug); R.ms += performance.now() - t0; let n = 0;
+    const t0 = performance.now(); T.update(DT, jug); R.ms.push(performance.now() - t0); let n = 0;
     for (const p of T.peds) {
       if (p.down > 0) { if (!caidos.has(p)) { caidos.add(p); R.golpes++; const c = p.antes || 'camina'; R.como[c] = (R.como[c] || 0) + 1; } if (p.ge || p.h.gesto) R.prohibido++; } else caidos.delete(p);
       const w = p.h.po && p.h.po.w > 0.5 ? p.h.po.id : null; if (!(p.down > 0)) p.antes = p.ge ? p.ge.id : p.scare > 0 ? 'susto' : p.flee > 0 ? 'se aparta' : p.prisa > 0 ? 'corre' : 'camina';
@@ -44,17 +44,17 @@ const corre = (low, con, min) => {
     }
     R.max = Math.max(R.max, n); R.suma += n; R.n++;
   }
-  R.cuenta = T.poses.cuenta; R.quedan = T.poses.n; R.T = T; return R;
+  R.ms = R.ms.sort((a, b) => a - b)[R.ms.length >> 1]; R.cuenta = T.poses.cuenta; R.quedan = T.poses.n; R.T = T; return R;
 };
 corre(false, true, 1); corre(false, false, 1); // en frío todo pesa más: que la comparación de lo que cuesta sea pareja
 for (const low of [false, true]) {
-  const q = low ? 'teléfono' : 'computadora', min = low ? 14 : 8, a = corre(low, true, min), b = corre(low, false, min), quietas = POSES.map((p) => p.id);
+  const q = low ? 'teléfono' : 'computadora', min = low ? 24 : 14, a = corre(low, true, min), b = corre(low, false, min), quietas = POSES.map((p) => p.id);
   check(`${q}: salen todas`, quietas.every((id) => a.cuenta[id] > 0) && quietas.every((id) => id === 'corre' || a.visto[id] > 0), JSON.stringify(a.cuenta));
   check(`${q}: pocos a la vez`, a.max <= 9 && a.suma / a.n > (low ? 0.3 : 0.5), `${(a.suma / a.n).toFixed(1)} en promedio, ${a.max} como mucho`);
   check(`${q}: nadie se queda pegado`, !a.pegado, a.pegado);
   check(`${q}: en la vereda, nunca huyendo, caído, con perro, ni soltando a su hijo`, !a.calzada && !a.prohibido, `${a.calzada} en la calzada, ${a.prohibido} indebidos`);
   check(`${q}: para el taxi en el filo y mirando a la calle`, a.taxi.length > 20 && a.taxi.every(([g, d]) => g < 0.75 && d < 0.95 && d > 0.4), `${a.taxi.length} cuadros, giro hasta ${Math.max(...a.taxi.map((x) => x[0])).toFixed(2)}, a ${Math.max(...a.taxi.map((x) => x[1])).toFixed(2)} m`);
   check(`${q}: no los atropellan más que antes`, a.golpes <= b.golpes * 1.5 + 8, `${a.golpes} contra ${b.golpes} en ${min} minutos ${JSON.stringify(a.como)} contra ${JSON.stringify(b.como)}`);
-  check(`${q}: no pesa`, a.ms / a.n < (b.ms / b.n) * 1.35 + 0.3, `${(a.ms / a.n).toFixed(2)} contra ${(b.ms / b.n).toFixed(2)} ms por cuadro`);
+  check(`${q}: no pesa`, a.ms < b.ms * 1.35 + 0.3, `${a.ms.toFixed(2)} contra ${b.ms.toFixed(2)} ms por cuadro`);
 }
 console.log(fails ? `\n${fails} fallas` : '\nTodo bien'); process.exit(fails ? 1 : 0);
