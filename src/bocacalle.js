@@ -86,11 +86,11 @@ export function pegado(v, carros, otroPiso) {
 // ---------- cuando dos se esperan el uno al otro ----------
 const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; };
 
-// los que están esperándose en ronda (dos, tres o cuatro): v frena por o, o por otro… y ese por v. null si no hay ronda
+// los que están esperándose en ronda (dos o más): v frena por o, o por otro… y ese por v. null si no hay ronda
 export function seEsperan(v) {
   const r = [];
   let o = v.ai.blk;
-  for (let k = 0; k < 4 && o && o.ai; k++) { r.push(o); if (o === v) return r; o = o.ai.blk; }
+  for (let k = 0; k < 10 && o && o.ai; k++) { r.push(o); if (o === v) return r; o = o.ai.blk; }
   return null;
 }
 
@@ -113,9 +113,10 @@ function* recorrido(v, metros) {
   }
 }
 
-// ¿puede seguir despacio sin tocar a nadie? cajas: las de los que tiene cerca (esquiva.js); toca: si dos cajas se tocan
-export function cabe(v, cerca, metros, caja, tocan) {
-  const hl = v.t.L / 2, hw = v.t.W / 2 + 0.12;
+// ¿puede seguir despacio sin tocar a nadie? cerca: las cajas de lo que tiene alrededor; aire: cuánto espacio deja al costado
+// (negativo: cuánto se acepta que roce)
+export function cabe(v, cerca, metros, aire = 0.12) {
+  const hl = v.t.L / 2 + Math.min(0, aire), hw = v.t.W / 2 + aire;
   for (const q of recorrido(v, metros)) { const c = caja(q.x, q.z, q.h, hl, hw); if (cerca.some((b) => tocan(c, b))) return false; }
   return true;
 }

@@ -455,13 +455,14 @@ export class Traffic {
       ai.roza = null;
     }
     const cerca = this.alrededor(v, player, ai.roza);
-    if (cabe(v, cerca, ai.paso > 0 ? 1.5 : 7, caja, tocan)) { if (!(ai.paso > 0)) ai.paso = 5; return ai.roza ? 1.4 : 2.2; }
+    if (cabe(v, cerca, ai.paso > 0 ? 1.5 : 7)) { if (!(ai.paso > 0)) ai.paso = 5; return ai.roza ? 1.4 : 2.2; }
     ai.paso = 0;
     if (!ronda) return 0;
     // no cabe ninguno de los dos: el que tiene sitio atrás retrocede un poco y deja pasar al otro
     if (ai.stuck > 2.5) { ai.atras = [5, 3, 1.5].find((d) => this.libreAtras(v, d, cerca)) || 0; ai.cede = ai.atras ? 2.5 : 0; }
-    // y si tampoco hay sitio atrás, uno se abre paso muy despacio, rozando al otro (solo a él: nunca a la gente)
-    if (!ai.atras && ai.stuck > 6 && cabe(v, this.alrededor(v, player, ronda), 3, caja, tocan)) { ai.roza = ronda; ai.paso = 4; return 1.4; }
+    // y si tampoco hay sitio atrás, se abre paso muy despacio el que apenas roza al otro (solo a él: nunca a la gente); el
+    // que lo tiene de frente no lo empuja, salvo que ya no quede otra salida
+    if (!ai.atras && ai.stuck > 5 && (ai.stuck > 16 || cabe(v, cerca, 5, -0.4)) && cabe(v, this.alrededor(v, player, ronda), 3)) { ai.roza = ronda; ai.paso = 4; return 1.4; }
     return 0;
   }
 
