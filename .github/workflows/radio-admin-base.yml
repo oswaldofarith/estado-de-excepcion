@@ -1,16 +1,23 @@
-name: Radio en Admin, comparación con main (temporal)
+name: Radio en Admin publicada (temporal)
 on:
   push:
     branches: [radio-admin-base]
 jobs:
-  base:
+  publicada:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { parte: [pc, tel] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node pipeline/build-routes.mjs
       - run: |
-          for n in bosque cangrejales franjas penas recreo samborondon trees; do (timeout 600 node pipeline/smoke-$n.mjs > /tmp/$n.log 2>&1 && echo "ok $n" || { echo "BASE FALLA $n"; grep -iE 'falla|mal|error|✗' /tmp/$n.log | head -4; }) & done; wait
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - run: |
+          U=https://oswaldofarith.github.io/estado-de-excepcion/
+          curl -s "$U?v=$GITHUB_SHA" | grep -o 'assets/index-[^"]*'; curl -s -w ' %{http_code}\n' "$U"radio/radio.json
+          BASE=$U node pipeline/shots-radio-admin.mjs capturas ${{ matrix.parte }}
