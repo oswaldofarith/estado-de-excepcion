@@ -59,7 +59,7 @@ const Q = [[e[0] - O.tz * off, ye, e[1] + O.tx * off], [e[0] + O.tz * off, ye, e
         cara(piso, ...Q, 0, 1, 0, asfalto);
         // la tapa que no se ve: un poco por encima del suelo y de lo que hay pintado en él
         const base = heightAt(O.x, O.z) + 0.13, R = S.slice(Math.min(i, j), Math.max(i, j) + 1), c0 = tapa.count, c1 = pegada.count, i1 = pegada.idx.length;
-        for (const q of R) for (const [m, o] of [[2, off], [1, 0], [0, -off]]) { const [x, zz] = P(q, o); tapa.vert(x, Math.max(q.g[m], base) + 0.3, zz, 0, 1, 0, pared); pegada.vert(x, q.g[m] - 0.05, zz, 0, 1, 0, pared); }
+        for (const q of R) for (const [m, o] of [[2, off], [1, 0], [0, -off]]) { const [x, zz] = P(q, o); tapa.vert(x, Math.max(q.g[m], base) + 0.3, zz, 0, 1, 0, pared); const [u, w] = P(q, o * (1 + 0.25 / off)); pegada.vert(u, q.g[m] - 0.2, w, 0, 1, 0, pared); }
         for (let k = 0; k < R.length - 1; k++) for (const m of [0, 1]) { const v = c0 + k * 3 + m; tapa.idx.push(v, v + 3, v + 1, v + 1, v + 3, v + 4); const w = c1 + k * 3 + m; pegada.idx.push(w, w + 3, w + 1, w + 1, w + 3, w + 4); }
         Object.assign(this.bocas[this.bocas.length - 1], { i: i1, ni: pegada.idx.length - i1 });
       }
@@ -74,7 +74,7 @@ const Q = [[e[0] - O.tz * off, ye, e[1] + O.tx * off], [e[0] + O.tz * off, ye, e
     pon(bt, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), capa);
     this.piso = pon(piso, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide }), capa);
     pon(luz, glowMat, capa);
-    this.tapa = pon(tapa, new THREE.MeshBasicMaterial({ colorWrite: false }), 0, -1000);
+    this.tapa = pon(tapa, [new THREE.MeshBasicMaterial({ colorWrite: false })], 0, -1000);
     // la misma tapa, solo la de la rampa que toca, para cuando la cámara va encima de ella, casi al ras del suelo: a la altura del suelo, pero contando como
     // lo más cercano, para que tampoco se pinten la calle ni las veredas que van un poco más altas
     const mat = new THREE.MeshBasicMaterial({ colorWrite: false });
@@ -92,7 +92,7 @@ const Q = [[e[0] - O.tz * off, ye, e[1] + O.tx * off], [e[0] + O.tz * off, ye, e
       for (const q of this.bocas) { const k = Math.min(Math.hypot(q.x - cam.x, q.z - cam.z), Math.hypot(q.jx - cam.x, q.jz - cam.z)); if (k < d) { d = k; b = q; } }
       const el = v.el && v.el.kind === 't' ? v.el : b && d < CERCA ? b.t : null, alto = cam.y - heightAt(cam.x, cam.z);
       const q = el && this.elev.project(el, cam.x, cam.z), encima = !!q && q.s > 0.01 && q.s < el.L - 0.01 && Math.abs(q.lat) < el.w / 2 + 1;
-      const bajo = encima && alto < 0;
+      const bajo = encima && alto < 0.3; // hasta ahí la tapan las paredes de la zanja
       modo = d < CERCA ? (bajo ? 3 : 1) : bajo && v.lift < -4 ? 2 : 0;
       // en pleno túnel aunque la boca de al lado, por encima, quede cerca
       if (modo === 3 && this.modo === 2 && d > CERCA - 15) modo = 2;
@@ -108,8 +108,14 @@ const Q = [[e[0] - O.tz * off, ye, e[1] + O.tx * off], [e[0] + O.tz * off, ye, e
       for (const m of this.grupo) m.visible = modo > 0;
       if (this.piso) this.piso.visible = modo === 1;
     }
-    if (this.tapa) this.tapa.visible = modo === 1;
-    if (this.pegada && (this.pegada.visible = !!sobre)) this.pegada.geometry.setDrawRange(sobre.i, sobre.ni);
+    if (!this.tapa) return modo;
+    this.tapa.visible = modo === 1; this.pegada.visible = !!sobre;
+    if (sobre) this.pegada.geometry.setDrawRange(sobre.i, sobre.ni);
+    if (sobre !== this.sobre) { // las tapas de las otras rampas siguen
+      this.sobre = sobre;
+      const g = this.tapa.geometry, n = g.index.count, i = sobre ? sobre.i : n, j = sobre ? sobre.i + sobre.ni : n;
+      g.clearGroups(); g.addGroup(0, i, 0); if (j < n) g.addGroup(j, n - j, 0);
+    }
     return modo;
   }
 }
