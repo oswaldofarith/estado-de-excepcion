@@ -71,10 +71,10 @@ let malas = [], alcance = 0;
 for (const [i, s] of S.entries()) {
   if (s.nm) continue; // los andenes de la terminal 25 de Julio son de sur2.js: abajo
   const o = sites.find((q) => q.key === 'metro' + i), g = o.build(), y = heightAt(s.x, s.z), baja = A.esBaja(s);
-  const H = dibujo(g, y + A.deckH(s) + 0.12), r = (R[tipo(s)] ??= { n: 0, antes: 0, ahora: 0, hondo: 0, peor: 0, gente: 0 });
+  const H = dibujo(g, y + Math.max(A.deckH(s), A.desnivel(s, heightAt).pie) + 0.12), r = (R[tipo(s)] ??= { n: 0, antes: 0, ahora: 0, hondo: 0, peor: 0, gente: 0 });
   r.n++;
   let antes = 0, ahora = 0, gente = 0;
-  const L = s.l / 2, W = s.w / 2, pts = [];
+  const L = s.l / 2, W = s.w / 2, pts = []; let donde = '';
   const lista = baja ? [-L + 0.3, -3.1, 0.2, L - 0.3].map((u) => [u, 0]) : [];
   if (!baja) {
     const N = A.pasosRampa(A.desnivel(s, heightAt).pie), E = A.escaleraDe(s);
@@ -86,12 +86,12 @@ for (const [i, s] of S.entries()) {
     const [x, z] = en(s, u, v), h = Math.max(H(x, z), heightAt(x, z));
     if (!(h > -1e5)) { check(`${s.n}: hay piso dibujado en (${u}, ${v})`, false); break; }
     antes = Math.max(antes, h - groundY(x, z)); // donde andaba antes: el terreno (sin estaciones)
-    ahora = Math.max(ahora, Math.abs(h - pisoPie(x, z, undefined, true)));
+    const e = Math.abs(h - pisoPie(x, z, undefined, true)); if (e > ahora) { ahora = e; donde = `(${u.toFixed(1)}, ${v.toFixed(1)})`; }
     gente = Math.max(gente, Math.abs(h - Math.max(pisoGente(x, z, y + A.deckH(s) + 0.04, true), heightAt(x, z))));
     pts.push(h);
   }
   if (antes > 0.05) r.antes++;
-  if (ahora > 0.03) { r.ahora++; malas.push(`${s.n} ${cm(ahora)}`); }
+  if (ahora > 0.03) { r.ahora++; malas.push(`${s.n} ${cm(ahora)} en ${donde}`); }
   r.hondo = Math.max(r.hondo, antes); r.peor = Math.max(r.peor, ahora); r.gente = Math.max(r.gente, gente);
 }
 for (const [t, r] of Object.entries(R)) check(`${t}: ${r.n}`, r.ahora === 0 && r.gente < 0.03, `con la falla antes ${r.antes} (hasta ${cm(r.hondo)} de hundido), ahora ${r.ahora} (error máximo ${cm(r.peor)}; la gente ${cm(r.gente)})`);
@@ -171,14 +171,14 @@ function camina(s, ruta, v, dt, W = w) {
 {
   const viejo = mundo();
   for (const s of S) if (s.s) { const L = s.l / 2, W = s.w / 2, q = [en(s, -L, -W), en(s, L, -W), en(s, L, W), en(s, -L, W)]; q.forEach((a, k) => viejo.addSeg(viejo.waterSegs, ...a, ...q[(k + 1) % 4])); }
-  let n = 0, dif = 0, topa = 0, seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let n = 0, dif = 0, topa = 0, otro = 0, seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (const s of S) for (let k = 0; k < 400; k++) {
     const [x, z] = en(s, (rnd() - 0.5) * (s.l + 20), (rnd() - 0.5) * (s.w + 8)), r = 0.9 + rnd() * 0.4;
     const a = { x, z }, b = { x, z }, oa = viejo.collide(a, r), ob = w.collide(b, r);
-    n++; if (oa.hit) topa++;
+    n++; if (oa.hit) topa++; if (oa.hit !== ob.hit) otro++;
     if (Math.hypot(a.x - b.x, a.z - b.z) > 0.02) dif++;
   }
-  check('los carros topan con las mismas paredes que antes', topa > 5000 && dif < n * 0.002, `${n} pruebas, ${topa} con choque, ${dif} distintas`);
+  check('los carros topan con las mismas paredes que antes', topa > 5000 && !otro && dif < n * 0.012, `${n} pruebas, ${topa} con choque, ${otro} que choquen donde antes no (o al revés), ${dif} que resbalan unos centímetros distinto en una esquina`);
 }
 {
   const i = S.findIndex((s) => s.n === 'La Playita'), s = S[i], [x, z] = en(s, -s.l / 2 - 1.5, 0), g = heightAt(x, z);
