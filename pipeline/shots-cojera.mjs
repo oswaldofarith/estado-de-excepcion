@@ -74,14 +74,16 @@ await page.evaluate((tel) => {
   H.saca = () => H.film.splice(0, 30);
   H.pinta = () => { window.__ver = true; window.__tick(); window.__ver = false; };
   H.est = () => ({ t: +H.t.toFixed(2), cojo: +(P.mesh.userData.cojo || 0).toFixed(2), falta: +P.cojera.falta.toFixed(1), v: +P.speed.toFixed(2), k: g.gente.k, pie: !P.vehicle, aviso: g.hud.flashT > 0 ? g.hud.flashText : '', boton: document.getElementById('btn-b').textContent });
-  H.escena = async (baja, vel = 17, lejos = 26) => {
+  H.escena = async (baja, vel = 17, lejos = 24) => {
     g.setView(baja);
     const h = Math.atan2(115, -29), c = Math.cos(h), s = Math.sin(h), v = g.ownCar, b = new V(g.world, 'bus_urbano', 53 + c * lejos, -565 + s * lejos, h + Math.PI / 2);
     for (const q of [...T.vehicles]) if (q !== v) T.removeVehicle(q);
     if (!T.vehicles.includes(v)) T.addVehicle(v); T.addVehicle(b);
     P.cojera.cura(); P.entering = P.leaving = null; b.driver = null; b.keep = v.keep = true; b.sync();
     v.pos.x = 53; v.pos.z = -565; v.heading = h; v.vel.x = c * vel; v.vel.z = s * vel; v.el = v.elQ = null; v.lift = 0; v.driver = 'player'; v.hit = null; v.sync();
-    P.vehicle = v; P.mesh.visible = false; P.pos.x = v.pos.x; P.pos.z = v.pos.z; H.v = v; H.t = 0; H.d0 = v.damage || 0;
+    P.vehicle = v; P.mesh.visible = false; P.pos.x = v.pos.x; P.pos.z = v.pos.z; H.v = v; H.t = 0; H.d0 = v.damage || 0; H.imp = 0;
+    const og = g.damage.onGolpe; g.damage.onGolpe = (a, imp, d) => { H.imp = Math.max(H.imp, +imp.toFixed(1)); og(a, imp, d); };
+    H.gas = () => (tel ? H.mueve(c, -s) : H.mueve(0, 1)); H.gas();
     return { h };
   };
 }, tel);
@@ -96,9 +98,8 @@ const log = (n, v) => { const s = `medida [${tam}] ${n}: ${JSON.stringify(v)}`; 
 if (parte === 'juego') {
   // la vida del juego, con la vista baja: chocar, bajarse, cojear, intentar correr, curarse, correr
   await E(() => window.__H.escena(true)); await corre(0.2);
-  if (!tel) await E(() => window.__H.mueve(0, 1));
   await corre(2.2, { cada: 3 }); await E(() => window.__H.mueve(0, 0));
-  const d = await E(() => ({ antes: window.__H.d0, ahora: window.__H.v.damage, vel: window.__H.v.absSpeed, golpe: !!window.__gye.player.cojera.golpe })); log('choque', d);
+  const d = await E(() => ({ antes: window.__H.d0, ahora: window.__H.v.damage, vel: window.__H.v.absSpeed, golpe: !!window.__gye.player.cojera.golpe, imp: window.__H.imp })); log('choque', d);
   check('el choque a unos 60 km/h daña el carro y cuenta', d.ahora > d.antes && d.golpe, JSON.stringify(d));
   await E(() => { const v = window.__H.v; v.vel.x = v.vel.z = 0; }); await corre(0.5, { cada: 3 });
   await E(() => window.__H.accion()); await corre(1.6, { cada: 3 });
@@ -119,7 +120,7 @@ if (parte === 'juego') {
 }
 if (parte === 'lado') {
   // la cojera de cerca, de costado y de frente, y para comparar caminando normal
-  await E(() => window.__H.escena(false)); await corre(2.5); await E(() => { const v = window.__H.v; v.vel.x = v.vel.z = 0; }); await corre(0.4); await E(() => window.__H.accion()); await corre(1.6);
+  await E(() => window.__H.escena(false)); await corre(2); await E(() => { window.__H.mueve(0, 0); const v = window.__H.v; v.vel.x = v.vel.z = 0; }); await corre(0.4); await E(() => window.__H.accion()); await corre(1.6); log('choque', await E(() => ({ imp: window.__H.imp, ...window.__H.est() })));
   await E(() => { const T = window.__gye.traffic; for (const q of [...T.vehicles]) T.removeVehicle(q); const P = window.__gye.player; P.pos.x = 53; P.pos.z = -565; P.gy = null; P.cojera.falta = 30; });
   await E(() => window.__H.mueve(0.35, 1)); await corre(1.5);
   for (const [cam, seg] of [[{ a: Math.PI / 2, d: 5.4, y: 0.95 }, 3], [{ a: 0.35, d: 5.4, y: 1 }, 3], [{ a: Math.PI - 0.5, d: 5.6, y: 1.3 }, 3]]) await corre(seg, { cada: 2, cam });
@@ -128,7 +129,7 @@ if (parte === 'lado') {
 }
 if (parte === 'casos') {
   // desde arriba, saltar, pelear, cubrirse, subirse a otro carro y que lo detengan
-  await E(() => window.__H.escena(false)); await corre(2.5); await E(() => { const v = window.__H.v; v.vel.x = v.vel.z = 0; }); await corre(0.4); await E(() => window.__H.accion()); await corre(1.6);
+  await E(() => window.__H.escena(false)); await corre(2); await E(() => { window.__H.mueve(0, 0); const v = window.__H.v; v.vel.x = v.vel.z = 0; }); await corre(0.4); await E(() => window.__H.accion()); await corre(1.6); log('choque', await E(() => ({ imp: window.__H.imp, ...window.__H.est() })));
   await E(() => window.__H.mueve(0, -1)); await corre(1.5); await foto('7-arriba'); await E(() => window.__H.mueve(0, 0)); await corre(0.5);
   await E(() => window.__gye.player.jump()); await corre(0.35); await foto('8-salta'); await corre(1.5);
   await E(() => { window.__gye.setView(true); }); await corre(1.5);
