@@ -1,0 +1,10 @@
+ok   tel: San Francisco: circulan {"mototaxi":6,"otros":528,"yaHabia":6,"max":6,"barrio":"Mi casa","calle":"","suya":true}
+ok   tel: San Francisco: sin errores en la consola 
+ok   tel: Juan Montalvo: circulan {"mototaxi":6,"otros":484,"yaHabia":6,"max":6,"barrio":"6 de Marzo","calle":"5° Peatonal 38D NO","suya":true}
+ok   tel: Juan Montalvo: sin errores en la consola 
+ok   tel: Mucho Lote: circulan {"mototaxi":6,"otros":534,"yaHabia":6,"max":6,"barrio":"Mucho Lote 1, 4ta etapa","calle":"7° Callejón 24B NO","suya":true}
+ok   tel: Mucho Lote: sin errores en la consola 
+ok   tel: Los Ranchos: circulan {"mototaxi":6,"otros":461,"yaHabia":6,"max":6,"barrio":"Cooperativa 22 de Septiembre","calle":"","suya":true}
+ok   tel: Los Ranchos: sin errores en la consola 
+ok   tel: Paraíso de la Flor: circulan {"mototaxi":6,"otros":525,"yaHabia":6,"max":6,"barrio":"Paraíso de la Flor","calle":"Calle 15","suya":true}
+ok   tel: Paraíso de la Flor: sin errores en la consola 
