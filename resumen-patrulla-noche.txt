@@ -1,0 +1,4 @@
+ok   patrulla noche: sale sola a dar vueltas con los militares {"seg":0,"squad":true}
+ok   patrulla noche: anda por la calle con los militares, le giran las llantas y no flota {"lv":0,"tot":30.4,"max":12.6,"hunde":0.007,"squad":true,"cuerpos":5,"cajas":0,"giro":[0.182,0.182,0.181,0.181]}
+ok   patrulla noche: persiguiendo destella roja y azul [91,1,true]
+ok   patrulla noche: sin errores en la consola 
