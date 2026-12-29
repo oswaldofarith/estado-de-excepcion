@@ -199,9 +199,7 @@ export class CityLife {
   spawnRouteBus(px, pz, force = false) {
     const lo = force ? 35 : 115, hi = force ? 300 : 290, SP = V_SCHED * this.headway;
     const head = this.clock * V_SCHED;
-    // se turnan: primero el recorrido que hace más que no saca un bus (en un equipo lento salen uno o dos a la vez, y
-    // siempre ganaba el primero de la lista: por la estación solo pasaban buses de un sentido)
-    for (const r of this.routes.slice().sort((a, b) => (a.ult || 0) - (b.ult || 0))) {
+    for (const r of this.routes) {
       if (this.buses.length >= this.maxNow) return null;
       if (px < r.x0 - hi || px > r.x1 + hi || pz < r.z0 - hi || pz > r.z1 + hi) continue;
       // tramos del recorrido cerca del jugador
@@ -237,7 +235,6 @@ export class CityLife {
         v.dock = { st: 'cruise', s: null, last: null, scan: 0, t: 0 };
         this.traffic.addVehicle(v);
         this.buses.push(v);
-        r.ult = this.clock;
         if (!force) return v;
       }
     }

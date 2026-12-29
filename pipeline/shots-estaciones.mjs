@@ -81,25 +81,12 @@ for (const size of sizes) {
     await page.evaluate(([x, z]) => window.__gye.landmarks.prepare(x, z, 60), [c57.x, c57.z]);
     // (el carro propio del jugador aparece estacionado en uno de los dos carriles y no deja pasar a los buses: se quita)
     await page.evaluate(([x, z]) => { const T = window.__gye.traffic; for (const v of T.vehicles.slice()) if (Math.hypot(v.pos.x - x, v.pos.z - z) < 60) T.removeVehicle(v); }, [c57.x, c57.z]);
-    console.log('DIAG ' + await page.evaluate(([X, Z, a]) => {
-      const g = window.__gye, T = g.traffic, L = T.life, W = g.world, c = Math.cos(a), n = Math.sin(a), out = [];
-      T.life.headway = 60;
-      const uv = (x, z) => `u ${((x - X) * c + (z - Z) * n).toFixed(0)} v ${(-(x - X) * n + (z - Z) * c).toFixed(1)}`;
-      const o0 = L.laneAt.bind(L); let cur = null;
-      L.laneAt = (x, z, dx, dz) => { const r = o0(x, z, dx, dz), e = new Error().stack.includes('driveRoute'); if (!e) { const px = x - dz * r.lane, pz = z + dx * r.lane; out.push(`${L.clock.toFixed(0)}s ${uv(px, pz)} dir ${(dx * c + dz * n).toFixed(1)} elev ${!!(W.elev && W.elev.near(px, pz))} cerca ${T.vehicles.filter((v) => Math.hypot(v.pos.x - px, v.pos.z - pz) < 24).map((v) => v.type + (v.own ? '*' : '') + ' ' + uv(v.pos.x, v.pos.z)).join(',')} buses ${L.buses.length}/${L.maxNow}`); } return r; };
-      const cuenta = []; const m = L.spawnAny.bind(L); let ll = 0;
-      L.spawnAny = (...q) => { ll++; return m(...q); };
-      for (let j = 0; j < 9000; j++) T.update(1 / 30, g.player);
-      L.laneAt = o0; L.spawnAny = m;
-      return `jugador ${uv(g.player.pos.x, g.player.pos.z)} intentos ${ll} escala ${T.scale}\n` + out.slice(0, 120).join('\n') + '\nrutas ' + L.routes.map((r) => `${r.ref} ${r.name} fase ${r.phase} ult ${r.ult}`).join(' | ');
-    }, [c57.x, c57.z, c57.a]));
-    process.exit(0);
     const lados = new Set();
     let suben = 0;
     for (let k = 0; k < 110 && lados.size < 2; k++) {
       const r = await page.evaluate(() => {
         const g = window.__gye, T = g.traffic;
-        T.life.headway = 60;
+        T.life.headway = 60; T.life.maxBuses = 24; // (con la frecuencia apurada, el cupo se llenaría con los de un solo sentido)
         for (let j = 0; j < 180; j++) { T.update(1 / 30, g.player); const b = T.life.buses.find((v) => v.dock.st === 'dwell' && v.dock.s.i === 57 && !v.__visto); if (b) { for (let q = 0; q < 45; q++) T.update(1 / 30, g.player); b.__visto = 1; const s = b.dock.s; return { sd: b.dock.sd, type: b.type, suben: s.waiting.filter((p) => p.board).length, van: T.life.walkers.length }; } }
         return null;
       });
@@ -117,7 +104,7 @@ for (const size of sizes) {
     check(size, 'hay gente que sube o baja', suben > 0, String(suben));
 
     // ---------- viajar desde la Plaza del Centenario y volver ----------
-    await page.evaluate(() => { window.__gye.traffic.life.headway = 240; window.__gye.wallet.add(5); });
+    await page.evaluate(() => { window.__gye.traffic.life.headway = 240; window.__gye.traffic.life.maxBuses = 6; window.__gye.wallet.add(5); });
     const viaje = async (a, n) => {
       await page.waitForTimeout(500);
       if (tel) await page.tap('#btn-metro'); else await page.keyboard.press('KeyB');
