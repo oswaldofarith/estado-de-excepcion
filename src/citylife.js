@@ -323,7 +323,7 @@ export class CityLife {
         if (along > -14 || along < -80) continue;
         const lat = ox * -s.uz + oz * s.ux;
         const sd = Math.sign(lat);
-        if (!this.doors(s).includes(sd) || Math.abs(lat) > s.w / 2 + 13) continue;
+        if (!this.doors(s).includes(sd) || Math.abs(lat) > s.w / 2 + (s.lej || 13)) continue; // lej: la avenida es más ancha y el bus viene más lejos
         // el articulado solo tiene puertas a la izquierda: por la derecha sigue de largo y atienden los buses nuevos
         if (v.t.izq && sd * dir < 0) continue;
         D.st = 'approach'; D.s = s; D.dir = dir; D.sd = sd;

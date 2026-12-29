@@ -32,7 +32,9 @@ const COL = {
 };
 export const DECK_H = 0.95;
 // dónde van las puertas de vidrio de un andén de L metros, a lo largo desde su centro
-export const andenDoors = (L) => (L >= 30 ? [-L / 4 + 1, L / 8, L / 2 - 5] : L >= 24 ? [-L / 6 + 1, L / 4] : [L / 6]);
+// En los andenes muy largos (Plaza del Centenario mide 60 m) las puertas del medio van como en uno de 40 m, para que el
+// bus pare centrado, y se repiten cada 10 m hacia las puntas.
+export const andenDoors = (L) => (L >= 48 ? [-19, -9, 5, 15, 25].filter((u) => u > -L / 2 + 5.5 && u < L / 2 - 4.5) : L >= 30 ? [-L / 4 + 1, L / 8, L / 2 - 5] : L >= 24 ? [-L / 6 + 1, L / 4] : [L / 6]);
 export const CURB_H = 0.18; // altura del andén de las paradas a nivel de calle (Troncal 4) y de las terminales
 // colores de las troncales (los de la franja de sus buses)
 export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a' };
@@ -40,6 +42,30 @@ export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8
 export const lineName = (ref) => (ref === 'EX' ? 'Troncal 2 Expreso Playita' : 'Troncal ' + String(ref).slice(1));
 // altura del piso del andén sobre el terreno: elevado en las estaciones, casi a nivel en las paradas y terminales
 export const deckH = (s) => (s.k === 'p' || s.k === 't' ? CURB_H : DECK_H);
+
+// Lo que ocupa una estación en el suelo, a lo largo de su eje: el andén y, si es elevada, la rampa (7 m) y la escalera.
+const RAMPA = 7, ESCALERA = 1.4;
+const punta = (s) => (s.k === 'p' || s.k === 't' ? [0, 0] : [RAMPA, ESCALERA]);
+// ¿el punto cae sobre alguna estación (con m metros de holgura)? Lo usa world.js para no sembrar palmeras, postes ni
+// árboles del parterre encima de los andenes.
+export function enEstacion(list, x, z, m = 0) {
+  for (const s of list || []) {
+    const dx = x - s.x, dz = z - s.z, R = s.l / 2 + RAMPA + m;
+    if (dx > R || dx < -R || dz > R || dz < -R) continue;
+    const c = Math.cos(s.a), n = Math.sin(s.a), u = dx * c + dz * n, v = -dx * n + dz * c, [a, b] = punta(s);
+    if (Math.abs(v) < s.w / 2 + m && u > -s.l / 2 - a - m && u < s.l / 2 + b + m) return true;
+  }
+  return false;
+}
+// puntos repartidos sobre una estación, para saber qué casas pisa
+export function huella(s) {
+  const c = Math.cos(s.a), n = Math.sin(s.a), out = [], [a, b] = punta(s), h = s.l / 2 - 0.3;
+  const k = Math.max(4, Math.ceil(s.l / 5));
+  for (let i = 0; i <= k; i++) for (const v of [-0.42, 0, 0.42]) out.push([-h + (2 * h * i) / k, v * s.w]);
+  if (a) for (const u of [2, 4.5, 6.7]) for (const v of [-1, 1]) out.push([-s.l / 2 - u, v]);
+  if (b) out.push([s.l / 2 + b - 0.1, -1], [s.l / 2 + b - 0.1, 1]);
+  return out.map(([u, v]) => [s.x + u * c - v * n, s.z + u * n + v * c]);
+}
 
 export class Metrovia {
   constructor(north, h) {
@@ -52,7 +78,8 @@ export class Metrovia {
       const ring = [];
       for (const [u, v] of [[-s.l / 2, -s.w / 2], [s.l / 2, -s.w / 2], [s.l / 2, s.w / 2], [-s.l / 2, s.w / 2]]) ring.push(s.x + u * ux - v * uz, s.z + u * uz + v * ux);
       if (s.s) north.solid(h.ccw(ring));
-      w.treeClear.push({ x: s.x, z: s.z, r: s.l / 2 + 2 });
+      // sin árboles a lo largo del andén y de la rampa (un solo círculo del largo del andén pelaba medio parque)
+      for (let u = -s.l / 2 - (s.k ? 0 : RAMPA); u <= s.l / 2 + 2; u += 4) w.treeClear.push({ x: s.x + u * ux, z: s.z + u * uz, r: s.w / 2 + 3 });
       if (s.k === 'p' || s.k === 't') {
         if (s.nm) continue; // la terminal 25 de Julio ya tiene su patio de buses (sur2.js)
         const lines = (s.ln || []).map(lineName).join(' y ');
@@ -207,12 +234,14 @@ export class Metrovia {
     if (s.d & 2) doorSides.push(-1);
     this.deckAndRamp(b, f, s, y, D, doorSides);
     // boletería y torniquetes junto a la rampa
-    bx(b, -L / 2 + 1.5, -(W / 2 - 0.95), top, 2.4, 2.4, 1.5, CREAM);
-    bx(b, -L / 2 + 1.5, -(W / 2 - 0.95), top, 2.44, 0.18, 1.54, PLINTH);
-    bx(b, -L / 2 + 1.5, -(W / 2 - 0.95), top + 2.25, 2.5, 0.18, 1.6, BLUE);
-    bx(gb, -L / 2 + 1.5, -(W / 2 - 1.72), top + 1.05, 1.7, 0.85, 0.05, 0);
-    for (let k = -1; k <= 1; k++) {
-      const v = k * 0.75 + 0.35;
+    // (en los andenes angostos, entre dos carriles, la caseta es más delgada y hay un torniquete menos)
+    const BW = Math.min(1.5, W - 2.2), bv = -(W / 2 - 0.2 - BW / 2);
+    bx(b, -L / 2 + 1.5, bv, top, 2.4, 2.4, BW, CREAM);
+    bx(b, -L / 2 + 1.5, bv, top, 2.44, 0.18, BW + 0.04, PLINTH);
+    bx(b, -L / 2 + 1.5, bv, top + 2.25, 2.5, 0.18, BW + 0.1, BLUE);
+    bx(gb, -L / 2 + 1.5, bv + BW / 2 + 0.02, top + 1.05, 1.7, 0.85, 0.05, 0);
+    for (let k = W < 3.9 ? 0 : -1; k <= 1; k++) {
+      const v = k * 0.75 + (W < 3.9 ? W / 2 - 1.1 : 0.35);
       bx(b, -L / 2 + 3.5, v, top, 0.5, 1, 0.16, COL.gate);
       bx(b, -L / 2 + 3.5, v, top + 1, 0.54, 0.06, 0.2, BLUE);
     }
@@ -288,7 +317,7 @@ export class Metrovia {
     bx(b, 0, 0, y, L + 0.04, 0.22, W + 0.04, '#8f897d');
     bx(b, 0, 0, top, L - 0.2, 0.04, W - 0.2, COL.floor);
     for (const sd of doorSides) bx(b, 0, sd * (W / 2 - 0.35), top + 0.04, L - 0.4, 0.02, 0.4, COL.edge);
-    const RL = 7, RW = 2.2, steps = 7;
+    const RL = RAMPA, RW = 2.2, steps = 7;
     for (let k = 0; k < steps; k++) {
       const hh = (D * (k + 1)) / (steps + 1), u = -L / 2 - RL + (RL / steps) * (k + 0.5);
       bx(b, u, 0, y, RL / steps + 0.02, hh, RW, COL.ramp);

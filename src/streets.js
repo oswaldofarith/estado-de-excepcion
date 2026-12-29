@@ -520,7 +520,7 @@ function addBusStop(b, bulbs, cx, y, cz, ux, uz, bx, bz, h) {
 // ---------------- faroles ----------------
 // postes de acero con brazo y cabeza LED; de noche, la luz llega al piso como un charco suave
 const LAMP_STEP = 30;
-export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
+export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1, ocupado) {
   for (const r of roads) {
     if (!LIT.has(r.t) || r.b) continue;
     const ped = r.t === 'pedestrian';
@@ -538,6 +538,7 @@ export function addStreetLamps(roads, flat, bulbs, pools, hfn, x0, z0, x1, z1) {
         const px = ax + ux * acc - uz * side * off, pz = az + uz * acc + ux * side * off;
         acc += LAMP_STEP;
         if (px < x0 || px >= x1 || pz < z0 || pz >= z1) continue;
+        if (ocupado && ocupado(px, pz)) continue; // andén de la Metrovía
         const g0 = hfn ? hfn(px, pz) : 0, gy = g0 + (ped ? 0.08 : Y_WALK);
         if (ped) {
           // farol de paseo: poste bajo con linterna
