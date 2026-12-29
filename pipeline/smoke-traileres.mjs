@@ -56,14 +56,14 @@ const chunks = new Map();
 for (const f of fs.readdirSync(new URL('regions/', data))) for (const [k, c] of Object.entries(JSON.parse(fs.readFileSync(new URL('regions/' + f, data), 'utf8')))) if (c.roads && c.roads.length) chunks.set(k, c.roads);
 const seen = VIAS.map(() => 0);
 let camiones = 0, vistos = 0;
-// [lugar, x, z, vía donde se tienen que ver (0: ninguna)]
+// [lugar, x, z, vía donde se tienen que ver (0: no se ve ninguno; -1: desde ahí se alcanza a ver una vía, pero por la calle no pasan)]
 const SPOTS = [
   ['Perimetral, Bastión', -7168, -10093, 1], ['Perimetral, por la vía a la Costa', -8064, 1389, 1], ['Perimetral, sur', -4600, 5198, 1], ['la intersección con la 25 de Julio', -1403, 5506, 2],
   ['25 de Julio', -1165, 7208, 2], ['Puerto Marítimo', -2530, 9242, 2], ['La Aurora', -1580, -15459, 3], ['Vía a Salitre', 1602, -17300, 4], ['Salitre, punta del mapa', 1834, -19100, 4],
   ['Vía Samborondón', 4075, -16820, 5], ['Samborondón, punta del mapa', 6600, -17260, 5],
   // por donde antes sí pasaban
   ['Vía a Daule', -7230, -17100, 0], ['Francisco de Orellana', -2850, -9400, 0], ['Portete', -3500, 1140, 0], ['Túnel San Eduardo', -4850, -2500, 0], ['José de Antepara', -1700, 2600, 0],
-  ['León Febres Cordero en Ciudad Celeste', 6300, -13095, 0], ['Puente Vicente Rocafuerte', -4680, -14250, 0], ['Plaza Dañín', 200, -2328, 0], ['Durán', 5670, -1990, 0],
+  ['León Febres Cordero en Ciudad Celeste', 6300, -13095, 0], ['Puente Vicente Rocafuerte', -4680, -14250, -1], ['Plaza Dañín', 200, -2328, 0], ['Durán', 5670, -1990, 0],
 ];
 for (const [name, px, pz, via] of SPOTS) {
   graph.nodes.clear(); graph.cells.clear();
@@ -88,7 +88,7 @@ for (const [name, px, pz, via] of SPOTS) {
     }
   }
   camiones += cam.size; vistos += ids.size;
-  check(name, !fuera.size && !cerca.length && (via ? enVia > 0 : ids.size === 0), `${ids.size} tráileres${fuera.size ? ', fuera: ' + [...fuera].join(', ') : ''}${cerca.length ? ', desaparecen a ' + cerca.join(', ') + ' m' : ''}, ${cam.size} camiones`);
+  check(name, !fuera.size && !cerca.length && (via > 0 ? enVia > 0 : via < 0 || ids.size === 0), `${ids.size} tráileres${fuera.size ? ', fuera: ' + [...fuera].join(', ') : ''}${cerca.length ? ', desaparecen a ' + cerca.join(', ') + ' m' : ''}, ${cam.size} camiones`);
 }
 check('hay tráileres en las cinco vías', seen.slice(1).every((n) => n > 100), seen.join(', '));
 check('el camión con cajón sigue saliendo', camiones > 20, `${camiones}`);

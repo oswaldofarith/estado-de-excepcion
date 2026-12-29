@@ -8,8 +8,8 @@
 // va por donde quiera. Aquí tampoco entran los tráileres estacionados en los patios y en las filas de los puertos.
 const TYPES = [['trailer40', 0.57], ['trailer20', 0.19], ['trailerVan', 0.24]];
 // cuántos de los carros que aparecen en cada vía son tráileres (en el orden de `vias`; el primero, los enlaces)
-const SHARE = [0.15, 0.28, 0.42, 0.28, 0.2, 0.2];
-const OUT = 0.35; // hacia la punta del mapa van menos
+const SHARE = [0.15, 0.28, 0.42, 0.28, 0.35, 0.28];
+const OUT = 0.6; // hacia la punta del mapa van menos
 
 const key = (n) => n.x + ',' + n.z;
 let net = null; // "x,z" -> { f: [distancia a cada destino, o -1], out: Map("x,z" -> vía) }
