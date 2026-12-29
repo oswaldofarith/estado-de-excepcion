@@ -134,7 +134,7 @@ if (parte === 'hojas') {
 }
 
 if (parte === 'calle') {
-  await abrir('en=contecon&hora=16');
+  await abrir('en=puerto&hora=16');
   // uno del tráfico, por su ruta de carga: se lo sigue hasta que dobla
   const c = await E(async () => {
     const g = window.__gye, H = window.__H, T = g.traffic, P = g.player; g.damage.off = true; g.daynight.speed = 0;
@@ -142,8 +142,12 @@ if (parte === 'calle') {
     const res = []; let mejor = 0;
     const busca = () => { for (let k = 0; k < 4000; k++) { const n = T.vehicles.length; T.spawnCar(P.pos.x, P.pos.z); if (T.vehicles.length > n) { const v = T.vehicles[T.vehicles.length - 1]; if (v.type === 'trailer40') return v; T.removeVehicle(v); } } return null; };
     const sigue = (v) => { P.pos.x = v.pos.x + 13; P.pos.z = v.pos.z + 13; };
+    // cerca de los retornos de la 25 de Julio (en el puerto y en la Perimetral), donde se dobla de verdad
+    const lugares = [[-2021, 8500], [-1300, 5500], [-1410, 5250], [-2021, 8500], [-1267, 6100], [-4390, 5150]];
     for (let k = 0; k < 6 && mejor < 0.6; k++) {
-      const v = busca(); if (!v) { res.push('no salió'); break; }
+      [P.pos.x, P.pos.z] = lugares[k]; await H.corre(1.5); await H.espera(1500); await H.corre(0.5);
+      for (const o of [...T.vehicles]) if (o.driver === 'ai' && !o.metro && !o.parkSlot) T.removeVehicle(o); // que quepa uno de carga
+      const v = busca(); if (!v) { res.push('no salió ' + lugares[k]); continue; }
       sigue(v); await H.corre(0.6, () => sigue(v)); await H.espera(1200); await H.listo(v);
       const x0 = v.pos.x, z0 = v.pos.z; let m = 0, quieto = 0;
       const t = await H.corre(70, () => { sigue(v); if (!T.vehicles.includes(v)) return true; const a = Math.abs(H.rel(v)); if (a > m) m = a; quieto = v.speed < 0.3 ? quieto + 1 : 0; return quieto > 900 || (a < m - 0.03 && m > 0.5); });
@@ -157,10 +161,16 @@ if (parte === 'calle') {
   if (c.mejor) { guarda('curva.jpg', await E(() => window.__foto)); await foto('avenida.jpg', [[20, 8, 3.4, 1.9, 42, -2]], 1, 1500, 844, false); await pantalla('juego-calle.jpg'); }
   // los del patio: el dibujo de lejos (una sola malla por puesto) y el de verdad al acercarse
   const p = await E(async () => {
-    const g = window.__gye, H = window.__H, P = g.player, L = g.landmarks.pos.contecon, o = [];
-    P.pos.x = L[0]; P.pos.z = L[1]; await H.corre(2); await H.espera(2500); await H.corre(1);
-    for (const pre of ['rig_p0', 'rig_p10']) {
-      const s = g.parked.findType(pre, P.pos.x, P.pos.z, 1200); if (!s) { o.push([pre, 'no hay']); continue; }
+    const g = window.__gye, H = window.__H, P = g.player, o = [];
+    for (const [pre, clase] of [['rig_p0', 'rig_box'], ['rig_p10', 'rig_flat']]) {
+      // el patio de contenedores junto a la 25 de Julio (y si ahí no hay, la fila de afuera del puerto)
+      let s = null;
+      for (const L of [[-1825, 8440], [-2577, 9300]]) {
+        P.pos.x = L[0]; P.pos.z = L[1];
+        for (let i = 0; i < 8 && !s; i++) { await H.corre(0.7); await H.espera(700); s = g.parked.findType(clase, P.pos.x, P.pos.z, 260); }
+        if (s) break;
+      }
+      if (!s) { o.push([pre, 'no hay']); continue; }
       P.pos.x = s.x + 60; P.pos.z = s.z + 20; await H.corre(2); await H.espera(2500); await H.corre(2);
       const f = { pos: { x: s.x, z: s.z }, heading: s.a, y: g.parked.ground ? g.landmarks && P.pos.y || 0 : 0 }; 
       window['__' + pre] = H.foto(f, [[14, -13, 6, 1.8, 50, -5], [-26, 12, 7, 1.8, 50, -5]], 2, 900, 560, false);
