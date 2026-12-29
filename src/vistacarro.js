@@ -230,30 +230,6 @@ function dentro(dx, dz, h, hl, hw) {
   return Math.abs(dx * c + dz * s) < hl && Math.abs(dz * c - dx * s) < hw;
 }
 
-// El techo de los túneles: desde arriba no hace falta, y desde adentro sin él se vería el cielo.
-export function techoTuneles(elevated, scene, capa) {
-  const p = [], idx = [];
-  for (const t of elevated.paths) {
-    if (t.kind !== 't') continue;
-    let prev = -1;
-    for (const q of elevated.samples(t, 0, t.L, 4)) {
-      const y = elevated.yAt(t, q.s, q.x, q.z) + 5.45;
-      if (t.prof(q.s) > -5.4) { prev = -1; continue; }
-      const hw = t.w / 2 + 1.4, a = p.length / 3;
-      p.push(q.x - q.tz * hw, y, q.z + q.tx * hw, q.x + q.tz * hw, y, q.z - q.tx * hw);
-      if (prev >= 0) idx.push(prev, prev + 1, a, prev + 1, a + 1, a);
-      prev = a;
-    }
-  }
-  if (!p.length) return null;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx);
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#4a4740', side: THREE.DoubleSide }));
-  m.layers.set(capa); m.matrixAutoUpdate = false; m.visible = false; m.frustumCulled = false;
-  scene.add(m);
-  return m;
-}
-
 // Carros y gente que nacen delante de la cámara: lejos (carros) o donde no se ven. activo() dice si está puesta la vista.
 export function cuidaTrafico(T, world, camera, vista, activo, lowSpec) {
   const LEJOS_CARRO = lowSpec ? 130 : 165, LEJOS_GENTE = lowSpec ? 60 : 75;

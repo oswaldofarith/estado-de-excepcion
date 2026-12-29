@@ -313,8 +313,8 @@ export class Elevated {
     patchWet(road, false, 0.3); // la calzada del paso elevado también se moja (lluvia.js)
     patchLamps(road); // y recibe la luz de sus postes en el piso (noche.js)
     add(tDeck, road, XRAY);
-    add(tWall, mat, XRAY);
-    add(tLamps, glowMat, XRAY);
+    this.tPared = add(tWall, mat, XRAY); // con la cámara detrás del carro se cambian por otras (bocatunel.js)
+    this.tLuz = add(tLamps, glowMat, XRAY);
     // velo oscuro bajo el túnel: tapa la ciudad de arriba mientras se maneja adentro
     const veil = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshBasicMaterial({ color: '#0b0d12', transparent: true, opacity: 0.6, depthWrite: false }));
     veil.rotation.x = -Math.PI / 2;
@@ -332,11 +332,14 @@ export class Elevated {
     this.xray = !!under;
     if (under) this.veil.position.set(v.pos.x, DEPTH - 0.5, v.pos.z);
     for (const c of vehicles) {
-      const deep = !!(c.el && c.el.kind === 't' && c.lift < this.desde);
-      if (deep !== !!c.xray) {
-        c.xray = deep;
-        c.mesh.traverse((o) => o.layers.set(deep ? XRAY : 0));
-      }
+      const deep = c.el && c.el.kind === 't' && c.lift < this.desde;
+      // con la cámara detrás del carro, el que todavía asoma por la boca se dibuja también con la ciudad
+      const x = deep ? (this.desde > -1 && c.lift > -4.5 ? 2 : 1) : 0;
+      if (x !== (c.xray || 0)) { c.xray = x; this.capa(c); }
     }
+  }
+
+  capa(c) {
+    c.mesh.traverse((o) => { o.layers.set(c.xray ? XRAY : 0); if (c.xray === 2) o.layers.enable(0); });
   }
 }

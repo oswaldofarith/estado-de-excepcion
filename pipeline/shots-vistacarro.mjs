@@ -236,7 +236,7 @@ if (parte === 'tipos') {
         }
         const h = Math.atan2(S[1][1] - S[0][1], S[1][0] - S[0][0]);
         g.player.pos.x = S[0][0]; g.player.pos.z = S[0][1];
-        const v = H.nuevo(tipo, S[0][0], S[0][1], h); H.sube(v); g.damage.repair(v); H.pon(v, S[0][0], S[0][1], h); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); H.r = null;
+        if (tipo !== 'propio') H.pon(g.ownCar, 53, -565, 0); const v = H.nuevo(tipo, S[0][0], S[0][1], h); H.sube(v); H.solo(); g.damage.repair(v); H.pon(v, S[0][0], S[0][1], h); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); H.r = null;
         for (let k = 0; k < 40 && (k < 4 || g.world.pending); k++) { await H.corre(0.25); await new Promise((r) => setTimeout(r, 60)); }
         H.pon(v, S[0][0], S[0][1], h); await H.corre(0.8); H.p.b = false;
         H.r = H.trazo(S); H.piloto(14); H.m = H.vigila(); H.hondo = 0; H.tope = 0; return true;
@@ -261,23 +261,23 @@ if (parte === 'tipos') {
         const g = window.__gye, H = window.__H, el = g.elevated, p = el.paths[i], l = Math.min(75, p.L / 2);
         g.setView(baja);
         let S = (boca === 'A' ? el.samples(p, 0, l, 3) : el.samples(p, p.L - l, p.L, 3)).map((q) => [q.x, q.z, el.yAt(p, q.s, q.x, q.z)]);
-        if ((boca === 'A') === (modo === 'sale')) S.reverse();
+        if ((boca === 'A') === (modo === 'sale')) S.reverse(); if (modo === 'entra' && tipo === 'propio') { const [q, r] = S, d = Math.hypot(r[0] - q[0], r[1] - q[1]), u = [(r[0] - q[0]) / d, (r[1] - q[1]) / d]; for (const k of [10, 20, 30]) S.unshift([q[0] - u[0] * k, q[1] - u[1] * k, q[2]]); }
         const h = Math.atan2(S[1][1] - S[0][1], S[1][0] - S[0][0]);
         g.player.pos.x = S[0][0]; g.player.pos.z = S[0][1];
-        const v = H.nuevo(tipo, S[0][0], S[0][1], h), pon = () => { H.pon(v, S[0][0], S[0][1], h); if (modo === 'sale') { v.y = S[0][2]; el.surface(v); v.sync(); } };
-        H.sube(v); g.damage.repair(v); pon(); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); H.r = null;
+        if (tipo !== 'propio') H.pon(g.ownCar, 53, -565, 0); const v = H.nuevo(tipo, S[0][0], S[0][1], h), pon = () => { H.pon(v, S[0][0], S[0][1], h); if (modo === 'sale') { v.y = S[0][2]; el.surface(v); v.sync(); } };
+        H.sube(v); H.solo(); g.damage.repair(v); pon(); H.p.piloto = null; Object.assign(H.p, { t: 0, s: 0, b: true }); H.r = null;
         for (let k = 0; k < 40 && (k < 4 || g.world.pending); k++) { await H.corre(0.25); await new Promise((r) => setTimeout(r, 60)); }
         pon(); await H.corre(0.6); H.p.b = false; H.r = H.trazo(S.map((q) => [q[0], q[1]])); H.piloto(10); H.m = H.vigila(); H.T = [];
       }, [i, boca, modo, tipo, baja]);
-      for (let k = 0; k < 8; k++) {
+      for (let k = 0; k < 11; k++) {
         const fin = await E(async () => { const g = window.__gye, H = window.__H, f = H.m; await H.corre(1, (v) => { f.paso(v); return !v || H.r.d < 6; }); const v = g.player.vehicle, c = g.camera.position, F = g.manejo.f, h = g.suelo.heightAt; H.T.push({ x: v.pos.x, z: v.pos.z, y: v.y, piso: h(v.pos.x, v.pos.z), lift: v.lift, v: v.speed, capa: F && F.capa, cam: [c.x, c.y, c.z], pisoCam: h(c.x, c.z), hondo: g.vistaCarro.hondo, xray: g.elevated.xray, d: H.r.d }); return H.r.d < 6; });
-        if (baja) await foto(`${id}-${k}`);
+        if (baja || k === 1) await foto(`${id}-${k}`);
         if (fin) break;
       }
       const f = await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle, F = g.manejo.f, o = { d: H.r.d, dano: v.damage, T: H.T, cerca: [] };
         if (F) for (const [k, m] of F.muros) if (Math.hypot(m.x - v.pos.x, m.z - v.pos.z) < 9 + m.l / 2) o.cerca.push(k);
         if (v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } return o; });
-      nota(id, f); check(`${n} ${id}: pasa la boca`, f.d < 25 || f.T.length < 8, { d: f.d });
+      nota(id, f); check(`${n} ${id}: pasa la boca`, f.d < 25 || f.T.length < 11, { d: f.d });
     }
   }
 } else if (parte === 'joystick') {

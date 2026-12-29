@@ -8,7 +8,8 @@ import { randomLook } from './crowd.js';
 import { cuerpos } from './peatonropa.js';
 import { vendedora } from './ropa.js';
 import { gente, setGenteK, LOW as GENTE_LOW } from './gente.js';
-import { VistaCarro, techoTuneles, cuidaTrafico } from './vistacarro.js';
+import { VistaCarro, cuidaTrafico } from './vistacarro.js';
+import { BocasTunel } from './bocatunel.js';
 import { Player } from './player.js';
 import { Vehicle, CAR_TYPES } from './actors.js';
 import { Manejo } from './manejo.js';
@@ -186,7 +187,7 @@ async function boot() {
     cars: lowSpec ? 17 : 30, peds: lowSpec ? 26 : 50, park: lowSpec ? 14 : 26, metroBuses: lowSpec ? 3 : 6,
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
-  techoTunel = techoTuneles(elevated, scene, XRAY);
+  bocas = new BocasTunel(elevated, scene, XRAY);
   cuidaTrafico(traffic, world, camera, vistaCarro, () => lowT > 0.5 && !!player && !!player.vehicle, lowSpec); // vista detrás del carro: nada nace a la vista
   traffic.camara = camera; traffic.p3d.alCrear = traffic.crowd.alCrear = LUZ_MANOS.alCrear = patchMaterial;
   // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
@@ -1083,7 +1084,7 @@ let lowVeh = null, camGira = null;
 // la cámara detrás del vehículo, y el paso de una pose a otra al subirse o bajarse
 const vistaCarro = new VistaCarro(world, () => traffic);
 const mixP = new THREE.Vector3(), mixL = new THREE.Vector3(), ultP = new THREE.Vector3(), ultL = new THREE.Vector3(1, 0, 0);
-let techoTunel = null, mixT = 1, mixV, mixG = null;
+let bocas = null, mixT = 1, mixV, mixG = null;
 // ¿hay un vehículo alto (bus, camión) en ese punto y a esa altura?
 function altoEn(x, y, z) {
   for (const o of traffic.vehicles) {
@@ -1131,7 +1132,7 @@ function updateLowView(dt, v, gy) {
   if (hidHero && (s <= 0.001 || !want || v) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
   if (s <= 0.001) {
     camYaw = null; camDist = 5.5; mixT = 1; mixV = v;
-    vistaCarro.suelta(); verTunel(false);
+    vistaCarro.suelta();
     if (camera.near !== 1 || camera.fov !== fov) { camera.near = 1; camera.far = 1500; camera.fov = fov; camera.updateProjectionMatrix(); }
     lastFov = fov;
     horizon.update(dt, camera, daynight, 0);
@@ -1142,7 +1143,6 @@ function updateLowView(dt, v, gy) {
     vistaCarro.pose(dt, v, { mira: lookD, touch: isTouch, vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake, desde: s > 0.5 ? Math.atan2(ultL.z, ultL.x) : undefined });
     lowPos.copy(vistaCarro.pos); lowLook.copy(vistaCarro.look); lowAim.copy(vistaCarro.aim);
   } else { vistaCarro.suelta(); poseAPie(dt, want, s, gy); }
-  verTunel(!!v && s > 0.3);
   poseCam.position.copy(lowPos);
   poseCam.lookAt(lowLook);
   if (v && Math.abs(camRoll) > 0.0005) poseCam.rotateZ(camRoll);
@@ -1179,20 +1179,18 @@ function updateLowView(dt, v, gy) {
   streetLevel.update(player.pos.x + vistaCarro.sesgo.x, player.pos.z + vistaCarro.sesgo.z, s);
   return s;
 }
-// Túneles con la cámara detrás del vehículo: con techo, sin el velo que tapa la ciudad desde arriba, y ya desde la
-// rampa. Con la cámara bajo el suelo se dibuja solo el túnel, y al fondo de la boca, el cielo.
-function verTunel(on) {
-  elevated.desde = on ? -0.05 : -1;
-  if (elevated.veil) elevated.veil.visible = !on;
-  if (techoTunel) techoTunel.visible = on && elevated.xray;
-  const h = on && vistaCarro.hondo;
-  if (h !== verTunel.h) { verTunel.h = h; horizon.sky.layers.set(h ? XRAY : 0); }
-  if (h && --verTunel.n < 0) { // las piezas que un carro estrena adentro (al verse de cerca) también van en esa capa
-    verTunel.n = 20;
-    for (const c of traffic.vehicles) if (c.xray) c.mesh.traverse((o) => o.layers.set(XRAY));
+// Túneles con la cámara detrás del vehículo (bocatunel.js): cerca de una boca se dibuja primero el túnel y encima la
+// ciudad; muy adentro, solo el túnel. Devuelve cuál de las dos toca, o 0 si no hay túnel a la vista.
+let tunelT = 0;
+function verTunel() {
+  const v = player.vehicle, m = bocas ? bocas.mira(lowT > 0.5 && !!v, camera.position, v) : 0;
+  if (m !== verTunel.m) { verTunel.m = m; horizon.sky.layers.set(m ? XRAY : 0); }
+  if (m && --tunelT < 0) { // las piezas que un carro estrena (al verse de cerca) también van en su capa
+    tunelT = 20;
+    for (const c of traffic.vehicles) if (c.xray) elevated.capa(c);
   }
+  return m;
 }
-verTunel.n = 0;
 // detrás del hombro del personaje: deja en lowPos, lowLook y lowAim dónde va la cámara y a dónde mira
 function poseAPie(dt, want, s, gy) {
   if (camYaw === null) { camYaw = camGira ? camGira.yaw : player.heading; camPitch = 0.14; lookHold = 0; }
@@ -1319,10 +1317,19 @@ function frame(now) {
   salpica.update(dt, { vehicles: traffic.vehicles, wet: lluvia.wet, px: player.pos.x, pz: player.pos.z, player, env: sndEnv, cam: camera, alto: renderer.domElement.height, cielo: daynight.sky }); // el agua de los charcos, a los lados
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
-  if (vistaCarro.hondo && lowT > 0.5) camera.layers.set(XRAY); // dentro del túnel, visto desde adentro
-  look.render(elevated.xray);
-  if (camera.layers.mask !== 1) camera.layers.set(0);
-  else if (elevated.xray) {
+  const tunel = verTunel();
+  if (tunel) {
+    camera.layers.set(XRAY);
+    look.render(true);
+    camera.layers.set(0);
+    if (tunel === 1) { // y encima la ciudad, sin borrar lo que se ve por la boca
+      const fondo = scene.background;
+      scene.background = null; renderer.autoClear = false;
+      renderer.render(scene, camera);
+      scene.background = fondo; renderer.autoClear = true;
+    }
+  } else look.render(elevated.xray);
+  if (!tunel && elevated.xray) {
     // dentro del túnel: se dibuja encima de la ciudad, como visto con rayos X
     renderer.autoClear = false;
     renderer.clearDepth();
