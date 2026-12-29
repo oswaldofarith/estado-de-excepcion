@@ -128,6 +128,12 @@ export class Elevated {
     return null;
   }
 
+  // ¿la baranda del lado sd se abre en q? (ahí entra o sale otra vía a la misma altura)
+  abierta(p, q, sd) {
+    const o = sd * (p.w / 2 + 0.7), x = q.x - q.tz * o, z = q.z + q.tx * o;
+    return !!this.empalme(p, x, z, this.yAt(p, q.s, q.x, q.z), q.s, -0.2);
+  }
+
   // altura de la calzada en la distancia s
   yAt(p, s, x, z) {
     if (p.kind === 'o') return heightAt(x, z) + p.prof(s);
@@ -173,7 +179,10 @@ export class Elevated {
         const y = this.yAt(p, q.s, x, z);
         // en los extremos (a ras del suelo) puede salirse por el costado
         if (Math.abs(y - g) < 1.2 && Math.abs(q.lat) > p.hw) v.el = null;
-        else { v.elQ = q; v.lift = y - g; return y; }
+        else {
+          // sale por el costado hacia otra vía que va a la misma altura: se pasa antes de quedarse sin losa
+          const j = p.kind === 'o' && Math.abs(q.lat) > p.hw - 0.9 && this.empalme(p, x, z, y);
+          if (j && j.o !== p && j.o.hw - j.q.d > p.hw - Math.abs(q.lat) + 0.3) { v.el = j.o; v.elQ = j.q; const h = this.yAt(j.o, j.q.s, x, z); v.lift = h - g; return h; } v.elQ = q; v.lift = y - g; return y; }
       } else v.el = null;
     }
     const cand = this.near(x, z);
@@ -309,11 +318,8 @@ export class Elevated {
         wall(struct, S, 0, (q) => yf(q) - 1.1, 1.2, p.w + 1.4, concrete);
         // la baranda empieza donde la rampa ya levantó: a ras del suelo se puede salir hacia el carril lateral
         // y se abre donde otra vía elevada se une a la misma altura
-        for (const sd of [-1, 1]) wall(struct, S, sd * (p.w / 2 + 0.7), yf, 1.0, 0.45, concrete, 1, (A, B) => {
-          if (p.prof(A.s) < 0.6 && p.prof(B.s) < 0.6) return true;
-          const o = sd * (p.w / 2 + 0.7), abre = (q) => this.empalme(p, q.x - q.tz * o, q.z + q.tx * o, yf(q), q.s, -0.2);
-          return !!(abre(A) || abre(B));
-        });
+        for (const sd of [-1, 1]) wall(struct, S, sd * (p.w / 2 + 0.7), yf, 1.0, 0.45, concrete, 1,
+          (A, B) => (p.prof(A.s) < 0.6 && p.prof(B.s) < 0.6) || this.abierta(p, A, sd) || this.abierta(p, B, sd));
         let lastCol = -99, lastLamp = -99;
         for (const q of S) {
           const y = yf(q), g = heightAt(q.x, q.z);
