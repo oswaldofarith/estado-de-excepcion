@@ -1,6 +1,6 @@
 // Los bailes de las cuatro Cafivas, en un Chromium sin pantalla: cada paso cuadro por cuadro con el visor del panel (de frente y de lado), el
 // panel escogiéndolos por su nombre, y su escena de la misión (afuera de SA), en computadora y teléfono. Los cuadros seguidos son para el video.
-// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-baile.mjs capturas pasos <baby|diva|sweet|queen> | panel <pc|tel> | escena <pc|tel>
+// Uso (con el juego servido en http://localhost:4173/): node pipeline/shots-baile.mjs capturas pasos <baby|diva|sweet|queen> | panel <pc|tel> | escena <pc|tel> | video pc
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 
@@ -77,7 +77,7 @@ if (que === 'panel') {
   }
 }
 
-if (que === 'escena') {
+if (que === 'escena' || que === 'video') {
   await p.goto(base + '?hora=16&mision=cafivas', { waitUntil: 'load' });
   await p.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
   if (tel) await p.tap('#play'); else await p.click('#play');
@@ -115,10 +115,11 @@ if (que === 'escena') {
   check('bailan las cuatro, varios pasos cada una y nunca dos el mismo', r.iguales === 0 && Object.keys(r.bailan).length === 4 && Object.values(r.bailan).every((n) => n >= 4) && r.max >= 2 && r.max < 5, JSON.stringify(r));
   const centro = await p.evaluate(() => { const L = Object.values(window.__que()); return [L.reduce((a, o) => a + o.x, 0) / 4, L.reduce((a, o) => a + o.z, 0) / 4]; });
   const [cx, cz] = centro;
-  if (!tel) {
+  if (que === 'video') {
     // para el video: veinte segundos a 15 cuadros por segundo, la cámara dando despacio la vuelta por el lado de la calle
     for (let k = 0; k < 20; k++) { const L = await p.evaluate(([cx, cz, k]) => { const L = []; for (let i = 0; i < 15; i++) { window.__anda(2, 1 / 30); const a = -0.45 + (0.9 * (k * 15 + i)) / 300; L.push(window.__foto(cx, cz, Math.cos(a) * 8.4, 2.6, Math.sin(a) * 8.4, 36, 960, 600, 1.15)); } return L; }, [cx, cz, k]); L.forEach((u, i) => guarda(`e-${String(k * 15 + i).padStart(3, '0')}`, u)); }
   }
+  if (que === 'escena') {
   // de cerca y desde arriba, en varios momentos; de noche como es la escena y con sol para mirar bien
   for (const [n, h] of [['noche', null], ['dia', 16.2]]) {
     if (h) await p.evaluate((h) => { const d = window.__gye.daynight; window.__h = d.hour; d.hour = h; d.apply(); }, h);
@@ -126,14 +127,16 @@ if (que === 'escena') {
   }
   await p.evaluate(() => { const d = window.__gye.daynight; d.hour = window.__h; d.apply(); window.__quietas(false); });
   // como se ve jugando, llegando a pie: de lejos bailan; al llegar te saludan, sin seguir bailando mientras saludan
-  await p.evaluate(([cx, cz]) => { const g = window.__gye, P = g.player; P.pos.x = cx + 7; P.pos.z = cz - 21; P.heading = Math.PI / 2; g.setView(true); window.__rapido(false); }, centro);
+  await p.evaluate(([cx, cz]) => { const g = window.__gye, P = g.player; P.pos.x = cx + 7.5; P.pos.z = cz - 12; P.heading = Math.atan2(cz - P.pos.z, cx - P.pos.x); g.setView(true); window.__rapido(false); }, centro);
   await waitFor(p, () => window.__gye.lowView > 0.98, 60000); await p.waitForTimeout(3000);
-  for (let k = 0; k < 3; k++) { await foto(`jugando-baja-${k}`); await p.waitForTimeout(2500); }
+  for (let k = 0; k < 4; k++) { await p.evaluate(() => window.__rapido(true)); await p.waitForTimeout(6000); await p.evaluate(() => window.__rapido(false)); await p.waitForTimeout(1500); await foto(`jugando-baja-${k}`); }
   await p.evaluate(() => window.__gye.setView(false)); await waitFor(p, () => window.__gye.lowView < 0.02, 60000); await p.waitForTimeout(1500); await foto('jugando-arriba');
-  await p.evaluate(([cx, cz]) => { const g = window.__gye, P = g.player; P.pos.x = cx + 7.5; P.pos.z = cz - 2; window.__rapido(true); }, centro);
-  const s = await p.evaluate(() => new Promise((res) => { const t0 = performance.now(), V = { saludan: {}, mal: 0 }; const f = () => { for (const [id, o] of Object.entries(window.__que())) { const u = window.__gye.missions.caf.g.get(id), sal = u.va && u.va.saludo; V.saludan[id] ??= sal; if (sal < V.saludan[id] - 0.05) { V['s_' + id] = 1; if (o.w > 0.05) V.mal++; } V.saludan[id] = sal; } if (performance.now() - t0 > 14000) res(V); else requestAnimationFrame(f); }; f(); }));
-  check('al llegar te saludan las cuatro, y sin estar bailando', ['baby', 'diva', 'sweet', 'queen'].every((i) => s['s_' + i]) && s.mal === 0, JSON.stringify(s));
+  await p.evaluate(([cx, cz]) => { const P = window.__gye.player; window.__rapido(true); P.pos.x = cx + 7; P.pos.z = cz - 40; }, centro); await p.waitForTimeout(3000); // se aleja y vuelve: saludan de nuevo
+  await p.evaluate(([cx, cz]) => { const P = window.__gye.player; P.pos.x = cx + 7.5; P.pos.z = cz - 2; }, centro);
+  const s = await p.evaluate(() => new Promise((res) => { const t0 = performance.now(), V = { saludan: {}, mal: 0 }; const f = () => { for (const [id, o] of Object.entries(window.__que())) { const u = window.__gye.missions.caf.g.get(id), sal = u.va && u.va.saludo; V.saludan[id] ??= sal; if (sal < V.saludan[id] - 0.0005 && V.saludan[id] > 0) { V['s_' + id] = (V['s_' + id] || 0) + V.saludan[id] - sal; if (o.w > 0.05) V.mal++; } V.saludan[id] = sal; } if (performance.now() - t0 > 14000) res(V); else requestAnimationFrame(f); }; f(); }));
+  check('al llegar te saludan las cuatro, y sin estar bailando', ['baby', 'diva', 'sweet', 'queen'].every((i) => s['s_' + i] > 2) && s.mal === 0, JSON.stringify(s));
   await p.evaluate(() => window.__rapido(false)); await p.waitForTimeout(2500); await foto('jugando-llegaste');
+  }
 }
 check('sin errores en la consola', !er.length, er.slice(0, 3).join(' | '));
 await browser.close();

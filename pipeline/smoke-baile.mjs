@@ -89,6 +89,7 @@ for (const id of IDS) {
   for (let k = 0; k < L; k++) { const q = IDS.map((id) => leToca(id, k * TANDA + 0.5)), b = q.filter(Boolean); if (new Set(b).size !== b.length) igual++; if (b.length === 4) todas++; if (!b.length) nadie++; }
   check('nunca dos el mismo paso a la vez, siempre alguna baila y alguna conversa', !igual && !todas && !nadie, [igual, todas, nadie].join());
   check('cada una hace al menos cinco pasos distintos, y conversa entre medio', IDS.every((id) => TURNOS[id].length === L && TURNOS[id].includes(null) && new Set(TURNOS[id].filter(Boolean)).size >= 5 && TURNOS[id].every((b) => !b || esBaile('baile-' + b))));
+  check('ninguna empieza el paso que otra está terminando', IDS.every((a) => IDS.every((b) => a === b || TURNOS[a].every((p, k) => !p || TURNOS[b][(k + 1) % L] !== p))));
   check('entre las cuatro salen los ocho', new Set(IDS.flatMap((id) => TURNOS[id]).filter(Boolean)).size === 8);
 }
 

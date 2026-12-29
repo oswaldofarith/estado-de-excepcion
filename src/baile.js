@@ -49,15 +49,14 @@ const PASOS = {
       const a = (p / 2) * TAU, c = Math.cos(a), d = Math.sin(a); return { P: [0.18 + 0.05 * c, 0.22 + 0.03 * d, 0.165 + 0.06 * d], f: [0.12 + 0.25 * c, 1, 0.05 + 0.5 * d], n: [0.6, 0, -0.8], codo: [0.1, -0.9, 0.9], forma: 'suelta' };
     },
   },
-  // marcha en el puesto, un pie por pulso, y las manos hacen el molinillo
+  // marcha en el puesto, un pie por pulso, y los antebrazos lo marcan
   merengue: {
     nombre: 'Merengue', n: 8,
     pisa: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [k + 0.5, k % 2 ? -1 : 1, [0.03, 0.03, 0, 0, -0.03, -0.03, 0, 0][k], [0, 0, 0.04, 0.04, 0.04, 0.04, 0, 0][k], 0.12, 0.44, 0.045]),
     peso: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [k + 0.72, k % 2 ? -1 : 1]),
     cuerpo: (p, w) => ({ cad: 1.25, giro: 0.08 * w, pecho: [0.01, 0.1 * onda(p, 8), 0], cab: [0.02, 0.2 * onda(p, 8), 0.07 * w], bota: 0.006 * golpe(p, 1) }),
-    mano: (p, s) => { // un antebrazo da vueltas sobre el otro; la vuelta cambia de lado cada ocho
-      const a = (p / 2) * TAU + (s > 0 ? 0 : PI), sube = 0.05 * onda(p, 8);
-      return { P: [0.3 + 0.065 * Math.cos(a), -0.2 + sube + 0.07 * Math.sin(a), 0], centro: 0.085, f: [0.1, 0.12, -1], n: [-0.85, -0.5, 0], codo: [-0.1, -0.75, 1], forma: 'curva' };
+    mano: (p, s) => { // los codos abiertos y los antebrazos marcando el paso: uno sube al frente mientras el otro baja y se abre
+      const k = Math.cos((p - 0.72) * PI) * s, u = 0.5 + 0.5 * k; return { P: [0.2 + 0.07 * k, -0.18 + 0.065 * k, 0.12 - 0.05 * k], f: [0.85, mez(0.12, 0.62, u), mez(0.4, -0.12, u)], n: [mez(0.3, 0.1, u), 0.2, -1], codo: [-0.9, -1, 0.55], forma: 'suelta' };
     },
   },
   // de lado a lado: abre, junta la otra en punta, y rebota

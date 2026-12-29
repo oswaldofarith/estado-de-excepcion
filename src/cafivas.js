@@ -67,13 +67,13 @@ const ESPERA = { baby: [0.15, 0, 'phone'], queen: [-1.75, 1.5, 'talk'], diva: [-
 const MANES = { pelado: [-0.56, -5.04, 'talk'], amigo: [-0.44, -7.13, 'talk'], amigo2: [0.55, -6.07, 'look'] }; // en la vereda, sin pisar la jardinera del edificio
 const CHICAS = Object.keys(ESPERA);
 // lo que baila cada una, por turnos de 16 pulsos de la misma música (null: conversa, camina o ve el celular). En ningún turno hay dos con el
-// mismo paso, y siempre queda alguna conversando. Los que abren los brazos van con Baby y Queen, que tienen lugar a los lados
+// mismo paso, ni una empieza el que otra está terminando, y siempre queda alguna conversando. Los que abren los brazos van con Baby y Queen, que tienen lugar a los lados
 export const TANDA = 16;
 export const TURNOS = {
-  baby: [null, 'regueton', 'abierta', null, 'vuelta', 'palmas', null, 'salsa'],
-  queen: ['merengue', null, 'cumbia', 'abierta', null, 'arriba', 'salsa', null],
-  diva: ['salsa', 'vuelta', null, 'arriba', 'cumbia', null, 'merengue', 'palmas'],
-  sweet: ['cumbia', 'palmas', 'merengue', null, 'regueton', 'vuelta', null, 'arriba'],
+  baby: [null, 'palmas', 'vuelta', 'abierta', null, 'salsa', null, 'regueton'],
+  queen: ['salsa', 'merengue', null, 'cumbia', 'arriba', null, 'abierta', null],
+  diva: ['vuelta', null, 'salsa', null, 'palmas', 'cumbia', 'merengue', 'arriba'],
+  sweet: ['cumbia', null, 'arriba', 'merengue', 'regueton', 'vuelta', null, 'palmas'],
 };
 export const leToca = (id, compas) => { const L = TURNOS[id], b = L && L[Math.floor(compas / TANDA) % L.length]; return b ? 'baile-' + b : null; };
 
