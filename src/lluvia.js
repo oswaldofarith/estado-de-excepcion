@@ -21,6 +21,7 @@ import { prefs } from './options.js';
 import { pavingMaterial } from './adoquin.js';
 import { adminPrefs } from './adminprefs.js';
 import { SECONDS_PER_HOUR } from './daynight.js';
+import { CHARCO_HASH_GLSL } from './charcos.js';
 
 // ---------------- piso mojado ----------------
 const WET_SKY = { value: new THREE.Color('#7f8a94') }; // lo que refleja el agua en el piso
@@ -30,12 +31,7 @@ uniform float uRain;
 uniform float uWetT;
 uniform vec3 uWetSky;
 float gyeWH(vec2 p) { return fract(sin(dot(p, vec2(269.5, 183.3))) * 43758.5453); }
-float gyeWN(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(gyeWH(i), gyeWH(i + vec2(1.0, 0.0)), f.x), mix(gyeWH(i + vec2(0.0, 1.0)), gyeWH(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-`;
+${CHARCO_HASH_GLSL}`;
 // pud: 1 = charcos en lo plano (calles, aceras, plazas); dark: cuánto se oscurece lo mojado
 const wetApply = (pud, dark) => /* glsl */ `
 #include <lights_fragment_end>
@@ -47,9 +43,7 @@ if (uWet > 0.003) {
   float flatK = smoothstep(0.72, 0.95, dot(gN, gUp));
   float pud = 0.0;
   ${pud ? `
-  float pn = gyeWN(gwp.xz * 0.11) * 0.62 + gyeWN(gwp.xz * 0.41 + 7.3) * 0.38;
-  float thr = 0.76 - 0.22 * uWet;
-  pud = smoothstep(thr, thr + 0.05, pn) * flatK * smoothstep(0.2, 0.55, uWet);` : ''}
+  pud = gyeCharco(gwp.xz, uWet) * flatK; // la misma cuenta que hace charcos.js para que salpiquen las llantas` : ''}
   float dk = uWet * (${dark.toFixed(3)} + 0.3 * pud);
   reflectedLight.directDiffuse *= 1.0 - dk;
   reflectedLight.indirectDiffuse *= 1.0 - dk * 0.85;
@@ -80,6 +74,7 @@ function chain(m, fn, key) {
 export function patchWet(m, pud = true, dark = 0.3) {
   if (!m || m.__gyeWet) return;
   m.__gyeWet = true;
+  m.__gyeCharcos = pud; // ¿aquí se dibujan charcos? (suelo.js, para lo que salpica)
   chain(m, (sh) => {
     if (!sh.fragmentShader.includes('#include <lights_fragment_end>')) return;
     Object.assign(sh.uniforms, WET);
@@ -87,7 +82,7 @@ export function patchWet(m, pud = true, dark = 0.3) {
     sh.fragmentShader = WET_GLSL + sh.fragmentShader
       .replace('#include <lights_fragment_end>', wetApply(pud, dark))
       .replace('#include <opaque_fragment>', 'outgoingLight += gyeWetRefl;\n#include <opaque_fragment>');
-  }, `gye-wet-${pud ? 1 : 0}-${dark}`);
+  }, `gye-wet-2-${pud ? 1 : 0}-${dark}`);
 }
 
 // ---------------- gotas ----------------
