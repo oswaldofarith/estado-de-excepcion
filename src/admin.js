@@ -36,6 +36,7 @@ import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
 import { POSES, POSES_HEROE } from './poses.js';
+import { BAILES } from './baile.js';
 import { nuevoRato, rato } from './ratos.js';
 import { disposeTree } from './north.js';
 import { makeBaby } from './cafivababy.js';
@@ -590,14 +591,15 @@ export class Admin {
     if (it.kind) B.push(btn('again', '🎲 Otra persona'));
     // las poses, por su nombre (los policías y quien pide carrera son figuras de una pieza: no mueven los brazos)
     if (conPoses(it)) tools += `<div class="adm-poses" role="group" aria-label="Poses"><b>Poses</b>${(it.hero ? [...POSES_HEROE, ...POSES] : POSES).map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
+    if (it.cafiva) tools += `<div class="adm-poses" role="group" aria-label="Bailes"><b>Bailes</b>${BAILES.map((p) => `<button data-pose="${p.id}" class="${this.view.pose === p.id ? 'on' : ''}" aria-pressed="${this.view.pose === p.id}">${p.nombre}</button>`).join('')}</div>`;
     B.push(btn('spin', '🔄 Girar solo', this.controls && this.controls.autoRotate));
     B.push(btn('fit', '🎯 Encuadrar'));
     tools += `<div class="adm-tools">${B.join('')}</div>`;
     const state = it.toggle ? (on ? '<span class="st on">Encendido en el juego</span>' : `<span class="st off">Apagado en el juego</span>${it.offNote ? `<small>${esc(it.offNote)}</small>` : ''}`)
       : `<span class="st lock">${esc(it.lock || 'Siempre activo')}</span>`;
     this.$.info.innerHTML = `<div class="nm"><b>${esc(it.name)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${state}</div>${tools}`;
-    const fila = this.$.info.querySelector('.adm-poses'), cur = fila && fila.querySelector('.on'); // en el celular la fila se desliza: que se vea la escogida
-    if (fila) { fila.scrollLeft = this.posesX || 0; if (cur) { const a = cur.offsetLeft - 60, b = cur.offsetLeft + cur.offsetWidth + 60 - fila.clientWidth; if (fila.scrollLeft > a) fila.scrollLeft = a; else if (fila.scrollLeft < b) fila.scrollLeft = b; } fila.onscroll = () => { this.posesX = fila.scrollLeft; }; }
+    const X = this.posesX || (this.posesX = []); // en el celular cada fila (poses, bailes) se desliza: que se vea la escogida
+    this.$.info.querySelectorAll('.adm-poses').forEach((fila, i) => { const cur = fila.querySelector('.on'); fila.scrollLeft = X[i] || 0; if (cur) { const a = cur.offsetLeft - 60, b = cur.offsetLeft + cur.offsetWidth + 60 - fila.clientWidth; if (fila.scrollLeft > a) fila.scrollLeft = a; else if (fila.scrollLeft < b) fila.scrollLeft = b; } fila.onscroll = () => { X[i] = fila.scrollLeft; }; });
   }
   // escoger una pose; tocar la misma otra vez la quita
   setPose(id) { const V = this.view; V.pose = V.pose === id ? null : id; V.walk = false; this.paintInfo(); }
