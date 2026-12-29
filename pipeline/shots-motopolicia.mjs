@@ -204,10 +204,17 @@ if (parte === 'poses') {
   check('da vueltas por la ciudad sin trabarse', ronda.nac > 0 && ronda.dist > 120 && ronda.trabada < 4, ronda);
   const caza = await E(async () => {
     const g = window.__gye, H = window.__H, P = g.player, Q = g.police; const [x, z] = window.__aqui || [53, -565]; H.pon(g.ownCar, x, z, 1.8); H.sube(g.ownCar); Object.assign(H.p, { t: 0, s: 0, b: true }); g.setView(true); await H.corre(1);
-    const S = { cerca: 1e9, max: 0, motos: 0, t: 0, luces: false }; Q.level = 3; Q.lastSeen.x = P.pos.x; Q.lastSeen.z = P.pos.z; Q.seen = true;
-    for (let k = 0; k < 60 * 6; k++) {
-      Q.level = 3; Q.hidden = 0; await H.corre(1 / 6); const M = Q.cars.filter((q) => q.kind === 'moto' && q.driver === 'police' && q.mode === 'chase'); S.motos = Math.max(S.motos, M.length);
-      for (const c of M) { const d = Math.hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z); S.max = Math.max(S.max, c.absSpeed); S.luces ||= c.lights; if (d < S.cerca) { S.cerca = d; window.__c = c; S.t = k / 6; } } if (S.cerca < 13) break;
+    // tres veces 40 s: de cada patrulla que persigue, lo más cerca que llegó (las motos contra los carros, que siguen el mismo camino)
+    const S = { cerca: 1e9, max: 0, motos: 0, t: 0, luces: false, todas: [] }; Q.level = 3; Q.seen = true;
+    for (let vez = 0; vez < 3; vez++) {
+      const de = new Map(); for (const c of [...Q.cars]) Q.dropCar(c); Q.lastSeen.x = P.pos.x; Q.lastSeen.z = P.pos.z;
+      for (let k = 0; k < 40 * 6; k++) {
+        Q.level = 3; Q.hidden = 0; await H.corre(1 / 6); const T = Q.cars.filter((q) => q.driver === 'police' && q.mode === 'chase' && (q.kind === 'moto' || q.kind === 'pol')), M = T.filter((q) => q.kind === 'moto'); S.motos = Math.max(S.motos, M.length);
+        for (const c of T) { const d = Math.hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z), e = de.get(c) || de.set(c, { k: c.kind, par: !!c.par, de: Math.round(d), min: d, t0: k / 6 }).get(c); if (d < e.min) { e.min = d; e.t = k / 6 - e.t0; } }
+        for (const c of M) { const d = Math.hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z); S.max = Math.max(S.max, c.absSpeed); S.luces ||= c.lights; if (d < S.cerca) { S.cerca = d; S.t = k / 6; } if (d < 14 || !window.__c || !Q.cars.includes(window.__c)) window.__c = c; }
+        if (vez === 2 && M.some((c) => Math.hypot(c.pos.x - P.pos.x, c.pos.z - P.pos.z) < 13)) break;
+      }
+      S.todas.push(...[...de.values()].map((e) => `${e.k}${e.par ? ' (dos)' : ''}: de ${e.de} a ${Math.round(e.min)} m en ${Math.round(e.t || 0)} s`));
     }
     return S;
   });
