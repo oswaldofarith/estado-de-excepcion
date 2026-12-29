@@ -1,0 +1,78 @@
+{
+ "parte": "tuneles",
+ "op": [
+  "n2"
+ ],
+ "pruebas": [
+  {
+   "n": "Túnel San Eduardo 2 ida: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":5486,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.51,\"giro\":21.06,\"vmax\":57.73,\"dmin\":6.14,\"ej\":[],\"nCarros\":13,\"vistosC\":2,\"cerca100\":0,\"vistosG\":0,\"hondo\":5339,\"agachada\":5405,\"d\":7.92}"
+  },
+  {
+   "n": "Túnel San Eduardo 2 ida: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.92}"
+  },
+  {
+   "n": "Túnel San Eduardo 2 vuelta: la cámara no se mete en nada",
+   "ok": true,
+   "extra": "{\"n\":4899,\"edificio\":0,\"losa\":0,\"vehiculo\":0,\"suelo\":0,\"tapa\":0,\"columna\":0,\"salto\":0.53,\"giro\":10.35,\"vmax\":57.82,\"dmin\":7.65,\"ej\":[],\"nCarros\":12,\"vistosC\":3,\"cerca100\":0,\"vistosG\":0,\"hondo\":4761,\"agachada\":4844,\"d\":7.92}"
+  },
+  {
+   "n": "Túnel San Eduardo 2 vuelta: llega al otro lado",
+   "ok": true,
+   "extra": "{\"d\":7.92}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "Túnel San Eduardo 2 ida (moto_)": {
+   "n": 5486,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.51,
+   "giro": 21.06,
+   "vmax": 57.73,
+   "dmin": 6.14,
+   "ej": [],
+   "nCarros": 13,
+   "vistosC": 2,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 5339,
+   "agachada": 5405,
+   "d": 7.92
+  },
+  "Túnel San Eduardo 2 vuelta (propio)": {
+   "n": 4899,
+   "edificio": 0,
+   "losa": 0,
+   "vehiculo": 0,
+   "suelo": 0,
+   "tapa": 0,
+   "columna": 0,
+   "salto": 0.53,
+   "giro": 10.35,
+   "vmax": 57.82,
+   "dmin": 7.65,
+   "ej": [],
+   "nCarros": 12,
+   "vistosC": 3,
+   "cerca100": 0,
+   "vistosG": 0,
+   "hondo": 4761,
+   "agachada": 4844,
+   "d": 7.92
+  }
+ },
+ "fallas": 0
+}
