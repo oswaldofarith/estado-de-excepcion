@@ -163,10 +163,26 @@ export function wetPool(m, key) {
 }
 wetPool(poolMat, 'gye-pool-wet-4');
 
-// Faros: con la calle mojada el haz brilla más, y detrás de cada carro (u entre 2 y 3, ver beamGeo de
-// carmodels.js y actors.js) aparece el reflejo rojo de las luces de freno. Los haces viejos (u de 0 a 1) no cambian.
+// Faros: con la calle mojada el haz brilla más, y detrás de cada carro (u entre 2 y 3, ver haz.js)
+// aparece el reflejo rojo de las luces de freno.
+// El piso no es liso (bordillos, parterres, la vereda en una esquina): como en los charcos de los postes, el haz se pinta
+// encima de lo que quede hasta ~0,3 m más alto. Aquí solo cambia la profundidad, no el dibujo, y junto al carro nada,
+// para que la luz no se pinte sobre la trompa.
+const BEAM_LIFT = /* glsl */ `
+#include <project_vertex>
+{
+  float gyeT = uv.x > 1.5 ? uv.x - 2.0 : 1.0 - uv.y;
+  float gyeD = max(length(mvPosition.xyz), 1e-3);
+  float gyeS = dot(-mvPosition.xyz / gyeD, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+  float gyeB = clamp(0.3 / max(gyeS, 0.12), 0.3, 2.0) * smoothstep(0.0, 0.3, gyeT);
+  gl_Position.z += projectionMatrix[3][2] * (1.0 / max(0.2, 1.0 - gyeB / gyeD) - 1.0);
+}
+`;
+beamMat.side = THREE.DoubleSide; // en una bajada la malla se curva al revés (haz.js)
+beamMat.forceSinglePass = true;
 beamMat.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, WET);
+  sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', BEAM_LIFT);
   sh.fragmentShader = 'uniform float uWet;\nuniform float uWetT;\n' + sh.fragmentShader.replace('#include <map_fragment>', /* glsl */ `
   if (vMapUv.x > 1.5) {
     float t = vMapUv.x - 2.0, y = (vMapUv.y - 0.5) * 2.0;
@@ -181,7 +197,7 @@ beamMat.onBeforeCompile = (sh) => {
     diffuseColor.rgb *= 1.0 + 0.7 * uWet;
   }`);
 };
-beamMat.customProgramCacheKey = () => 'gye-beam-wet-2';
+beamMat.customProgramCacheKey = () => 'gye-beam-wet-3';
 // haz giratorio del faro del cerro
 export const lighthouseMat = additive(beamTex(), '#fff3cf');
 
