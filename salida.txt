@@ -1,0 +1,94 @@
+{"id":"peatonal0","s":263.03,"llego":0.99,"saltoPorCuadro":0.02,"en":[3022,-173,0,0],"hunde":0.07,"enH":[3005,0],"flota":0.07,"trabado":null,"agua":true}
+{"id":"peatonal2","s":124.93,"llego":0.97,"saltoPorCuadro":0.02,"en":[359,2915,0.1,0.1],"hunde":0.07,"enH":[400,2918],"flota":0.07,"trabado":null,"agua":true}
+{"id":"peatonal4","s":41.97,"llego":0.92,"saltoPorCuadro":0.02,"en":[600,2934,0.1,0.1],"hunde":0,"enH":[505,2926],"flota":0.07,"trabado":null,"agua":true}
+{"id":"corte0","s":104.58,"llego":0.96,"saltoPorCuadro":0.07,"en":[-8817,-5200,67.8,67.8],"hunde":0.28,"enH":[-8817,-5200],"flota":0.27,"trabado":null,"agua":false}
+{"id":"corte2","s":127.48,"llego":0.97,"saltoPorCuadro":0.07,"en":[-7200,-5038,34.9,34.9],"hunde":0.26,"enH":[-7200,-5038],"flota":0.25,"trabado":null,"agua":false}
+{"id":"corte4","s":87.92,"llego":0.9,"saltoPorCuadro":0.06,"en":[-4796,-740,16.4,16.5],"hunde":0.24,"enH":[-4796,-740],"flota":0.19,"trabado":[-4672,-770],"agua":false}
+{"id":"corte6","s":33.68,"llego":0.88,"saltoPorCuadro":0.01,"en":[-6740,-4069,55.9,55.9],"hunde":0.04,"enH":[-6740,-4069],"flota":0,"trabado":null,"agua":false}
+{"id":"corte8","s":96.6,"llego":0.96,"saltoPorCuadro":0.07,"en":[-9289,-5200,70,70],"hunde":0.2,"enH":[-9277,-5195],"flota":0.27,"trabado":null,"agua":false}
+{"id":"corte10","s":79.32,"llego":0.95,"saltoPorCuadro":0.05,"en":[-9106,-5200,71.7,71.7],"hunde":0.21,"enH":[-9106,-5200],"flota":0.21,"trabado":null,"agua":false}
+{"id":"corte12","s":53.7,"llego":0.93,"saltoPorCuadro":0.06,"en":[1000,-1006,9.1,9.1],"hunde":0.25,"enH":[1000,-1006],"flota":0.2,"trabado":null,"agua":false}
+{"id":"corte14","s":21.48,"llego":0.86,"saltoPorCuadro":0.06,"en":[1030,-1195,13.3,13.3],"hunde":0.13,"enH":[1028,-1200],"flota":0.26,"trabado":null,"agua":false}
+{"id":"corte16","s":84.9,"llego":0.96,"saltoPorCuadro":0.07,"en":[-13800,-1027,25.1,25.1],"hunde":0.14,"enH":[-13796,-1019],"flota":0.3,"trabado":null,"agua":false}
+{"id":"corte18","s":79.13,"llego":0.95,"saltoPorCuadro":0.06,"en":[-6791,-4491,50,50],"hunde":0.24,"enH":[-6791,-4491],"flota":0.05,"trabado":null,"agua":false}
+{"id":"corte20","s":137.67,"llego":0.97,"saltoPorCuadro":0.07,"en":[-3542,-4380,53.2,53.2],"hunde":0.26,"enH":[-3542,-4380],"flota":0.26,"trabado":null,"agua":false}
+{"id":"corte22","s":112.12,"llego":0.96,"saltoPorCuadro":0.07,"en":[-14795,-6345,15.1,15.1],"hunde":0.23,"enH":[-14783,-6398],"flota":0.29,"trabado":null,"agua":false}
+{"id":"p87","n":"Puente Unidad Nacional - Rafael Mendoza Avilés","bajarse":1,"bajo":true,"lift":0,"carro":[3245.58,-3597.39,0.1],"yo":[3246.32,-3598.51,0.1],"lejos":1.35,"dy":0,"carroDespues":[3245.58,-3597.39,0,0],"agua":true}
+{"id":"p66","n":"Puente Guasamda","bajarse":1,"bajo":true,"lift":0,"carro":[798.84,-7255.3,0.05],"yo":[798.68,-7256.64,0.1],"lejos":1.35,"dy":0.05,"carroDespues":[798.84,-7255.3,0,0],"agua":true}
+{"id":"p34","n":"Puente Guayaquil - Daule","bajarse":1,"bajo":true,"lift":0,"carro":[-3291.18,-15323.13,0.1],"yo":[-3289.97,-15323.73,0.1],"lejos":1.35,"dy":0,"carroDespues":[-3291.18,-15323.13,0,0],"agua":true}
+{"id":"p73","n":"Puente Unidad Nacional - Carlos Pérez Peraso","bajarse":1,"bajo":true,"lift":0,"carro":[1139.48,-4224.27,0.1],"yo":[1139.79,-4222.95,0.1],"lejos":1.35,"dy":0,"carroDespues":[1139.48,-4224.27,0,0],"agua":true}
+{"id":"p77","n":"Vía San Jacinto de Yaguachi - Samborondón","bajarse":1,"bajo":true,"lift":0,"carro":[8813.22,-16259.86,0.12],"yo":[8812.96,-16258.54,0.12],"lejos":1.35,"dy":0,"carroDespues":[8813.22,-16259.86,0,0],"agua":true}
+{"id":"p80","n":"Avenida Isla Mocolí","bajarse":1,"bajo":true,"lift":0,"carro":[1521.14,-9808.33,0.1],"yo":[1520.82,-9809.64,0.1],"lejos":1.35,"dy":0,"carroDespues":[1521.14,-9808.33,0,0],"agua":true}
+{"id":"p8","n":"Callejón 2A","bajarse":1,"bajo":true,"lift":0,"carro":[-154.25,-4784.16,0.1],"yo":[-152.61,-4783.04,0.1],"lejos":1.99,"dy":0,"carroDespues":[-154.25,-4784.16,0,0],"agua":false}
+{"id":"p64","n":"Vía Perimetral","bajarse":1,"bajo":true,"lift":0,"carro":[-7055.78,4446.5,0.1],"yo":[-7056.13,4447.8,0.1],"lejos":1.35,"dy":0,"carroDespues":[-7055.78,4446.5,0,0],"agua":true}
+{"id":"p49","n":"Puente Vicente Rocafuerte","bajarse":1,"bajo":true,"lift":0,"carro":[-4685.23,-14281.5,0.1],"yo":[-4683.9,-14281.73,0.1],"lejos":1.35,"dy":0,"carroDespues":[-4685.23,-14281.5,0,0],"agua":true}
+{"id":"p46","n":"Puente Estero - El Muerto","bajarse":1,"bajo":true,"lift":0,"carro":[-3466.18,4480.72,0.12],"yo":[-3465.31,4481.76,0.12],"lejos":1.35,"dy":0,"carroDespues":[-3466.18,4480.72,0,0],"agua":true}
+{"id":"via0","bajarse":1,"bajo":false,"lift":-39.7,"carro":[670.76,-1185.45,-6.61],"yo":[670.76,-1185.45,32.99],"lejos":0,"dy":39.6,"carroDespues":[670.76,-1185.45,-6.61,-39.7],"agua":false}
+{"id":"via2","bajarse":1,"bajo":false,"lift":-154.71,"carro":[-4833.33,-2321.58,35.09],"yo":[-4833.33,-2321.58,189.7],"lejos":0,"dy":154.61,"carroDespues":[-4833.33,-2321.58,35.09,-154.71],"agua":false}
+{"id":"via4","bajarse":1,"bajo":false,"lift":-7.5,"carro":[489.77,-5176.5,-7.4],"yo":[489.77,-5176.5,0],"lejos":0,"dy":7.4,"carroDespues":[489.77,-5176.5,-7.4,-7.5],"agua":false}
+{"id":"via6","bajarse":1,"bajo":false,"lift":6.5,"carro":[-2489.67,-5845.35,6.64],"yo":[-2489.67,-5845.35,0],"lejos":0,"dy":-6.64,"carroDespues":[-2489.67,-5845.35,6.64,6.5],"agua":false}
+{"id":"via8","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1811.76,-4921.63,6.64],"yo":[-1811.76,-4921.63,0],"lejos":0,"dy":-6.64,"carroDespues":[-1811.76,-4921.63,6.64,6.5],"agua":false}
+{"id":"via10","bajarse":1,"bajo":false,"lift":6.5,"carro":[8101.21,-728.76,6.64],"yo":[8101.21,-728.76,0],"lejos":0,"dy":-6.64,"carroDespues":[8101.21,-728.76,6.64,6.5],"agua":false}
+{"id":"via12","bajarse":1,"bajo":false,"lift":6.5,"carro":[-116.52,775.88,6.64],"yo":[-116.52,775.88,0],"lejos":0,"dy":-6.64,"carroDespues":[-116.52,775.88,6.64,6.5],"agua":false}
+{"id":"via14","bajarse":1,"bajo":false,"lift":6.5,"carro":[68.08,894.29,6.64],"yo":[68.08,894.29,0],"lejos":0,"dy":-6.64,"carroDespues":[68.08,894.29,6.64,6.5],"agua":false}
+{"id":"via16","bajarse":1,"bajo":false,"lift":13,"carro":[-1498.05,5257.99,13.14],"yo":[-1498.05,5257.99,0],"lejos":0,"dy":-13.14,"carroDespues":[-1498.05,5257.99,13.14,13],"agua":false}
+{"id":"via18","bajarse":1,"bajo":false,"lift":13,"carro":[493.2,-4039,13.14],"yo":[493.2,-4039,0],"lejos":0,"dy":-13.14,"carroDespues":[493.2,-4039,13.14,13],"agua":false}
+{"id":"via20","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1681.54,3414.07,6.64],"yo":[-1681.54,3414.07,0],"lejos":0,"dy":-6.64,"carroDespues":[-1681.54,3414.07,6.64,6.5],"agua":false}
+{"id":"via22","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1495.26,5221.56,6.64],"yo":[-1495.26,5221.56,0],"lejos":0,"dy":-6.64,"carroDespues":[-1495.26,5221.56,6.64,6.5],"agua":false}
+{"id":"via24","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1450.62,1780.43,6.64],"yo":[-1450.62,1780.43,0],"lejos":0,"dy":-6.64,"carroDespues":[-1450.62,1780.43,6.64,6.5],"agua":false}
+{"id":"via26","bajarse":1,"bajo":false,"lift":6.5,"carro":[-645.78,-1222.37,6.64],"yo":[-645.78,-1222.37,0],"lejos":0,"dy":-6.64,"carroDespues":[-645.78,-1222.37,6.64,6.5],"agua":false}
+{"id":"via28","bajarse":1,"bajo":false,"lift":6.5,"carro":[-545.17,-882.02,6.64],"yo":[-545.17,-882.02,0],"lejos":0,"dy":-6.64,"carroDespues":[-545.17,-882.02,6.64,6.5],"agua":false}
+{"id":"via30","bajarse":1,"bajo":false,"lift":6.5,"carro":[417.15,-2346.9,6.64],"yo":[417.15,-2346.9,0],"lejos":0,"dy":-6.64,"carroDespues":[417.15,-2346.9,6.64,6.5],"agua":false}
+{"id":"via32","bajarse":1,"bajo":false,"lift":13,"carro":[-1829.29,-681.66,13.14],"yo":[-1829.29,-681.66,0],"lejos":0,"dy":-13.14,"carroDespues":[-1829.29,-681.66,13.14,13],"agua":false}
+{"id":"via34","bajarse":1,"bajo":false,"lift":6.5,"carro":[-7063.45,-651.93,6.64],"yo":[-7063.45,-651.93,0],"lejos":0,"dy":-6.64,"carroDespues":[-7063.45,-651.93,6.64,6.5],"agua":false}
+{"id":"via36","bajarse":1,"bajo":false,"lift":6.5,"carro":[-4865.75,-3262.48,6.91],"yo":[-4865.75,-3262.48,0.27],"lejos":0,"dy":-6.64,"carroDespues":[-4865.75,-3262.48,6.91,6.5],"agua":false}
+{"id":"via38","bajarse":1,"bajo":false,"lift":6.5,"carro":[-4211.49,-2718.31,6.64],"yo":[-4211.49,-2718.31,0],"lejos":0,"dy":-6.64,"carroDespues":[-4211.49,-2718.31,6.64,6.5],"agua":false}
+{"id":"via40","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1512.36,-1303.22,6.64],"yo":[-1512.36,-1303.22,0],"lejos":0,"dy":-6.64,"carroDespues":[-1512.36,-1303.22,6.64,6.5],"agua":false}
+{"id":"via42","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1664.03,-2308.58,6.64],"yo":[-1664.03,-2308.58,0],"lejos":0,"dy":-6.64,"carroDespues":[-1664.03,-2308.58,6.64,6.5],"agua":false}
+{"id":"via44","bajarse":1,"bajo":false,"lift":6.5,"carro":[-6923.42,-5690.16,6.64],"yo":[-6923.42,-5690.16,0],"lejos":0,"dy":-6.64,"carroDespues":[-6923.42,-5690.16,6.64,6.5],"agua":false}
+{"id":"via46","bajarse":1,"bajo":false,"lift":6.5,"carro":[-5790.61,-5549.16,6.64],"yo":[-5790.61,-5549.16,0],"lejos":0,"dy":-6.64,"carroDespues":[-5790.61,-5549.16,6.64,6.5],"agua":false}
+{"id":"via48","bajarse":1,"bajo":false,"lift":6.5,"carro":[-3117.45,-4905.43,6.64],"yo":[-3117.45,-4905.43,0],"lejos":0,"dy":-6.64,"carroDespues":[-3117.45,-4905.43,6.64,6.5],"agua":false}
+{"id":"via50","bajarse":1,"bajo":false,"lift":6.06,"carro":[-3238.31,-4729.55,6.2],"yo":[-3238.31,-4729.55,0],"lejos":0,"dy":-6.2,"carroDespues":[-3238.31,-4729.55,6.2,6.06],"agua":false}
+{"id":"via52","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1289.12,-4224.22,6.64],"yo":[-1289.12,-4224.22,0],"lejos":0,"dy":-6.64,"carroDespues":[-1289.12,-4224.22,6.64,6.5],"agua":false}
+{"id":"via54","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1161.17,-3910.58,6.64],"yo":[-1161.17,-3910.58,0],"lejos":0,"dy":-6.64,"carroDespues":[-1161.17,-3910.58,6.64,6.5],"agua":false}
+{"id":"via56","bajarse":1,"bajo":false,"lift":6.5,"carro":[-3198.84,-325.07,6.64],"yo":[-3198.84,-325.07,0],"lejos":0,"dy":-6.64,"carroDespues":[-3198.84,-325.07,6.64,6.5],"agua":false}
+{"id":"via58","bajarse":1,"bajo":false,"lift":6.5,"carro":[2033.92,-4330.44,6.64],"yo":[2033.92,-4330.44,0],"lejos":0,"dy":-6.64,"carroDespues":[2033.92,-4330.44,6.64,6.5],"agua":false}
+{"id":"via60","bajarse":1,"bajo":false,"lift":6.5,"carro":[126.08,-5683.6,6.64],"yo":[126.08,-5683.6,0],"lejos":0,"dy":-6.64,"carroDespues":[126.08,-5683.6,6.64,6.5],"agua":false}
+{"id":"via62","bajarse":1,"bajo":false,"lift":6.5,"carro":[-7193.9,-3940.41,47.12],"yo":[-7193.9,-3940.41,40.45],"lejos":0,"dy":-6.68,"carroDespues":[-7193.9,-3940.41,47.12,6.5],"agua":false}
+{"id":"via64","bajarse":1,"bajo":false,"lift":6.5,"carro":[-5500.57,-6832.27,14.38],"yo":[-5500.57,-6832.27,7.72],"lejos":0,"dy":-6.66,"carroDespues":[-5500.57,-6832.27,14.38,6.5],"agua":false}
+{"id":"via66","bajarse":1,"bajo":false,"lift":6.5,"carro":[-5315.25,-7639.63,24.53],"yo":[-5315.25,-7639.63,17.86],"lejos":0,"dy":-6.67,"carroDespues":[-5315.25,-7639.63,24.53,6.5],"agua":false}
+{"id":"via68","bajarse":1,"bajo":false,"lift":6.5,"carro":[-5816.45,-10201.67,6.64],"yo":[-5816.45,-10201.67,0],"lejos":0,"dy":-6.64,"carroDespues":[-5816.45,-10201.67,6.64,6.5],"agua":false}
+{"id":"via70","bajarse":1,"bajo":false,"lift":6.5,"carro":[-6195.17,-12112,6.64],"yo":[-6195.17,-12112,0],"lejos":0,"dy":-6.64,"carroDespues":[-6195.17,-12112,6.64,6.5],"agua":false}
+{"id":"via72","bajarse":1,"bajo":false,"lift":6.5,"carro":[-948.24,-3045.34,6.64],"yo":[-948.24,-3045.34,0],"lejos":0,"dy":-6.64,"carroDespues":[-948.24,-3045.34,6.64,6.5],"agua":false}
+{"id":"via74","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1293.8,-5221.48,6.64],"yo":[-1293.8,-5221.48,0],"lejos":0,"dy":-6.64,"carroDespues":[-1293.8,-5221.48,6.64,6.5],"agua":false}
+{"id":"via76","bajarse":1,"bajo":false,"lift":6.5,"carro":[-4834.9,-3238.82,6.69],"yo":[-4834.9,-3238.82,0.05],"lejos":0,"dy":-6.65,"carroDespues":[-4834.9,-3238.82,6.69,6.5],"agua":false}
+{"id":"via78","bajarse":1,"bajo":false,"lift":6.5,"carro":[-4840.53,-3261.77,6.65],"yo":[-4840.53,-3261.77,0.01],"lejos":0,"dy":-6.64,"carroDespues":[-4840.53,-3261.77,6.65,6.5],"agua":false}
+{"id":"via80","bajarse":1,"bajo":false,"lift":6.5,"carro":[-3476.89,-1997.97,7.56],"yo":[-3476.89,-1997.97,0.92],"lejos":0,"dy":-6.64,"carroDespues":[-3476.89,-1997.97,7.56,6.5],"agua":false}
+{"id":"via82","bajarse":1,"bajo":false,"lift":6.5,"carro":[437.09,-2327.32,6.64],"yo":[437.09,-2327.32,0],"lejos":0,"dy":-6.64,"carroDespues":[437.09,-2327.32,6.64,6.5],"agua":false}
+{"id":"via84","bajarse":1,"bajo":false,"lift":6.5,"carro":[-3989.69,-12956.42,6.64],"yo":[-3989.69,-12956.42,0],"lejos":0,"dy":-6.64,"carroDespues":[-3989.69,-12956.42,6.64,6.5],"agua":false}
+{"id":"via86","bajarse":1,"bajo":false,"lift":6.5,"carro":[-5938.02,-11053.46,6.64],"yo":[-5938.02,-11053.46,0],"lejos":0,"dy":-6.64,"carroDespues":[-5938.02,-11053.46,6.64,6.5],"agua":false}
+{"id":"via88","bajarse":1,"bajo":false,"lift":6.5,"carro":[10.77,-5807.93,6.64],"yo":[10.77,-5807.93,0],"lejos":0,"dy":-6.64,"carroDespues":[10.77,-5807.93,6.64,6.5],"agua":false}
+{"id":"via90","bajarse":1,"bajo":false,"lift":6.5,"carro":[277.89,-5302,6.64],"yo":[277.89,-5302,0],"lejos":0,"dy":-6.64,"carroDespues":[277.89,-5302,6.64,6.5],"agua":false}
+{"id":"via92","bajarse":1,"bajo":false,"lift":6.5,"carro":[98.95,-5663.7,6.64],"yo":[98.95,-5663.7,0],"lejos":0,"dy":-6.64,"carroDespues":[98.95,-5663.7,6.64,6.5],"agua":false}
+{"id":"via94","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1202.41,7315.51,6.64],"yo":[-1202.41,7315.51,0],"lejos":0,"dy":-6.64,"carroDespues":[-1202.41,7315.51,6.64,6.5],"agua":false}
+{"id":"via96","bajarse":1,"bajo":false,"lift":6.5,"carro":[2147.7,-4494.19,6.64],"yo":[2147.7,-4494.19,0],"lejos":0,"dy":-6.64,"carroDespues":[2147.7,-4494.19,6.64,6.5],"agua":false}
+{"id":"via98","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1812.95,-4955.85,6.64],"yo":[-1812.95,-4955.85,0],"lejos":0,"dy":-6.64,"carroDespues":[-1812.95,-4955.85,6.64,6.5],"agua":false}
+{"id":"via100","bajarse":1,"bajo":false,"lift":6.5,"carro":[-7163.36,-9789.14,6.63],"yo":[-7163.36,-9789.14,0],"lejos":0,"dy":-6.63,"carroDespues":[-7163.36,-9789.14,6.63,6.5],"agua":false}
+{"id":"via102","bajarse":1,"bajo":false,"lift":6.5,"carro":[-7247.69,-7964.04,6.64],"yo":[-7247.69,-7964.04,0],"lejos":0,"dy":-6.64,"carroDespues":[-7247.69,-7964.04,6.64,6.5],"agua":false}
+{"id":"via104","bajarse":1,"bajo":false,"lift":6.5,"carro":[-917.06,-2274.65,6.64],"yo":[-917.06,-2274.65,0],"lejos":0,"dy":-6.64,"carroDespues":[-917.06,-2274.65,6.64,6.5],"agua":false}
+{"id":"via106","bajarse":1,"bajo":false,"lift":6.5,"carro":[-924.04,-1741.66,6.64],"yo":[-924.04,-1741.66,0],"lejos":0,"dy":-6.64,"carroDespues":[-924.04,-1741.66,6.64,6.5],"agua":false}
+{"id":"via108","bajarse":1,"bajo":false,"lift":6.5,"carro":[-7889.02,-587.1,25.84],"yo":[-7889.02,-587.1,19.21],"lejos":0,"dy":-6.63,"carroDespues":[-7889.02,-587.1,25.84,6.5],"agua":false}
+{"id":"via110","bajarse":1,"bajo":false,"lift":6.5,"carro":[183.11,-875.52,6.71],"yo":[183.11,-875.52,0.07],"lejos":0,"dy":-6.65,"carroDespues":[183.11,-875.52,6.71,6.5],"agua":false}
+{"id":"via112","bajarse":1,"bajo":false,"lift":6.5,"carro":[209.86,-7200.54,6.64],"yo":[209.86,-7200.54,0],"lejos":0,"dy":-6.64,"carroDespues":[209.86,-7200.54,6.64,6.5],"agua":false}
+{"id":"via114","bajarse":1,"bajo":false,"lift":6.5,"carro":[1976.76,-7763.67,6.64],"yo":[1976.76,-7763.67,0],"lejos":0,"dy":-6.64,"carroDespues":[1976.76,-7763.67,6.64,6.5],"agua":false}
+{"id":"via116","bajarse":1,"bajo":false,"lift":6.5,"carro":[-2637.73,-13987.79,6.64],"yo":[-2637.73,-13987.79,0],"lejos":0,"dy":-6.64,"carroDespues":[-2637.73,-13987.79,6.64,6.5],"agua":false}
+{"id":"via118","bajarse":1,"bajo":false,"lift":4.93,"carro":[-1258.61,-4173.56,5.07],"yo":[-1258.61,-4173.56,0],"lejos":0,"dy":-5.07,"carroDespues":[-1258.61,-4173.56,5.07,4.93],"agua":false}
+{"id":"via120","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1421.12,5348.53,6.64],"yo":[-1421.12,5348.53,0],"lejos":0,"dy":-6.64,"carroDespues":[-1421.12,5348.53,6.64,6.5],"agua":false}
+{"id":"via122","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1675.08,3413.39,6.64],"yo":[-1675.08,3413.39,0],"lejos":0,"dy":-6.64,"carroDespues":[-1675.08,3413.39,6.64,6.5],"agua":false}
+{"id":"via124","bajarse":1,"bajo":false,"lift":6.5,"carro":[-7995.93,-470.21,18.68],"yo":[-7995.93,-470.21,12],"lejos":0,"dy":-6.68,"carroDespues":[-7995.93,-470.21,18.68,6.5],"agua":false}
+{"id":"via126","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1278.12,1798.05,6.64],"yo":[-1278.12,1798.05,0],"lejos":0,"dy":-6.64,"carroDespues":[-1278.12,1798.05,6.64,6.5],"agua":false}
+{"id":"via128","bajarse":1,"bajo":false,"lift":6.5,"carro":[-5823.96,-10165.68,6.64],"yo":[-5823.96,-10165.68,0],"lejos":0,"dy":-6.64,"carroDespues":[-5823.96,-10165.68,6.64,6.5],"agua":false}
+{"id":"via130","bajarse":1,"bajo":false,"lift":6.5,"carro":[-1189.13,6586.8,6.64],"yo":[-1189.13,6586.8,0],"lejos":0,"dy":-6.64,"carroDespues":[-1189.13,6586.8,6.64,6.5],"agua":false}
+{"id":"via132","bajarse":1,"bajo":false,"lift":6.5,"carro":[-20882.27,1854.38,6.64],"yo":[-20882.27,1854.38,0],"lejos":0,"dy":-6.64,"carroDespues":[-20882.27,1854.38,6.64,6.5],"agua":false}
+{"id":"via134","bajarse":1,"bajo":false,"lift":6.5,"carro":[-196.05,-5115.75,6.64],"yo":[-196.05,-5115.75,0],"lejos":0,"dy":-6.64,"carroDespues":[-196.05,-5115.75,6.64,6.5],"agua":false}
+{"errores":0,"ej":[]}
