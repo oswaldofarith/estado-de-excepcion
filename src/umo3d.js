@@ -15,7 +15,8 @@ import { equipo } from './umoequipo.js';
 import { Builder, PRIM, M } from './geom.js';
 import { adminPrefs } from './adminprefs.js';
 
-const BASE = './personajes3d/', ESCALA = 1.75 / 1.86, ANCHO = HUESOS * 3; // texeles por agente: sus 14 huesos, el escudo, el tolete y el visor
+export const ESCALA = 1.75 / 1.86; // miden 1,75 m
+const BASE = './personajes3d/', ANCHO = HUESOS * 3; // texeles por agente: sus 14 huesos, el escudo, el tolete y el visor
 export const PASO = pasoPorMetro(ESCALA);
 export const UMO = { id: 'umo', name: 'Policía de la UMO', sub: 'Con casco, visor, chaleco y escudo. En su cuartel de Durán y en los cordones que cierran la calle con mucha alerta.', toggle: 'p3d:umo', offNote: 'Apagado, no salen agentes de la UMO.' };
 
@@ -40,6 +41,8 @@ function carga() {
     .catch(() => { modelo = 'no'; setTimeout(() => { modelo = null; }, 20000); }); // sin señal: se intenta más tarde
   return null;
 }
+
+export { carga as cargaUmo }; // el policía de la moto (motopolicia.js) lleva el mismo cuerpo
 
 // ---------- el de cajas, de reserva ----------
 let cajas = null;

@@ -1,5 +1,5 @@
 // Aligera una malla: junta aristas empezando por las que menos cambian la forma (error cuádrico), con peso por punto.
-// gcc -O2 -o aligera aligera.c -lm ;  aligera entrada.bin salida.bin <triángulos>
+// gcc -O2 -o aligera aligera.c -lm ;  aligera entrada.bin salida.bin <triángulos> [libre: también junta lo que pellizca, para las versiones de lejos]
 // entrada: int nv, nf; double V[nv][3]; double peso[nv]; int F[nf][3].  salida: igual, sin pesos.
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,7 +36,7 @@ int main(int n,char**s){FILE*f=fopen(s[1],"rb");int goal=atoi(s[3]);if(fread(&nv
     // no pellizcar: los vecinos en común son solo los de los triángulos de la arista
     st++;int com=0,tri=0;EACH(c,a){if(dead[c/3])continue;int*t=F[c/3];int hb=0;for(int k=0;k<3;k++){mk[t[k]]=st;if(t[k]==b)hb=1;}tri+=hb;}
     EACH(c,b){if(dead[c/3])continue;int*t=F[c/3];for(int k=0;k<3;k++)if(t[k]!=a&&t[k]!=b&&mk[t[k]]==st&&mk2[t[k]]!=st){mk2[t[k]]=st;com++;}}
-    if(com!=tri||!tri||volteo(a,b,x.p)||volteo(b,a,x.p))continue;
+    if((com!=tri&&n<5)||!tri||volteo(a,b,x.p)||volteo(b,a,x.p))continue;
     ult=x.e;memcpy(V[a],x.p,24);for(int i=0;i<10;i++)Q[a][i]+=Q[b][i];W[a]=fmax(W[a],W[b]);vd[b]=1;ver[a]++;int last=-1;
     EACH(c,b){int i=c/3;if(!dead[i]){int*t=F[i];if(t[0]==a||t[1]==a||t[2]==a){dead[i]=1;viv--;}else t[c%3]=a;}last=c;}
     if(last>=0){nx[last]=first[a];first[a]=first[b];}

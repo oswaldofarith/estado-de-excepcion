@@ -12,13 +12,14 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, k) => a + (b - a) * k;
 const smooth = (v) => v * v * (3 - 2 * v);
 export const SPEC = boardSpec({ L: 2, W: 0.8, H: 1.2, group: 'moto' });
-const { seat, grip } = SPEC;
-const ESTRIBO = { x: seat.x + 0.2, d: 0.2, y: 0.3 }, SUELO = { x: seat.x + 0.16, d: 0.3 };
+export const esMoto = (t) => t.group === 'moto' || !!t.moto; // moto: las medidas propias de un modelo (motopolicia.js)
+const SPECS = new Map();
+export const specDeMoto = (t) => { if (!t.moto) return SPEC; let S = SPECS.get(t); if (!S) SPECS.set(t, (S = boardSpec(t))); return S; };
 
 // Cómo va: pie (1: el izquierdo en el suelo, 0: los dos en los estribos), lat (la curva: + a la derecha, en radianes de
 // inclinación), acc (m/s², − frenando), vel (0 a 1, qué tan rápido va), golpe (sacudida de un choque), atras (0 a 1:
 // retrocediendo, mira por encima del hombro), mL y mR (cuánto corrió un choque cada lado del manubrio)
-export const quieto = () => ({ pie: 1, lat: 0, acc: 0, vel: 0, golpe: 0, gv: 0, atras: 0, mL: [0, 0, 0], mR: [0, 0, 0] });
+export const quieto = () => ({ pie: 1, lat: 0, acc: 0, vel: 0, golpe: 0, gv: 0, atras: 0, vuelta: 0, mL: [0, 0, 0], mR: [0, 0, 0] });
 export function avanza(e, v, dt) {
   const k = (r) => 1 - Math.exp(-r * dt), sp = v.speed || 0, ab = Math.abs(sp);
   const lat = ab > 1 ? clamp(Math.atan(((v.yawRate || 0) * sp) / 9.81), -0.6, 0.6) : 0;
@@ -32,21 +33,36 @@ export function avanza(e, v, dt) {
   for (let r = Math.min(dt, 0.05); r > 0; r -= 1 / 120) { const h = Math.min(r, 1 / 120); e.gv += (-150 * e.golpe - 15 * e.gv) * h; e.golpe += e.gv * h; }
   return e;
 }
-// la pose de manejar en el espacio de la moto; s: tamaño del cuerpo
-export function poseEnMoto(e, s, out) {
+// la muñeca de cada lado (1: la izquierda); en las motos con manubrio que gira (dir: su eje y un punto de él) va con él
+const _g = new THREE.Vector3(), _o = new THREE.Vector3(), _e = new THREE.Vector3();
+const muneca = (S, lado, m, vuelta) => {
+  _g.set(S.grip.x, S.grip.y, -lado * S.grip.d);
+  if (vuelta && S.dir) { _o.set(...S.dir.piv); _g.sub(_o).applyAxisAngle(_e.set(...S.dir.eje), vuelta).add(_o); }
+  return [[{ x: _g.x + m[0], y: _g.y + m[1], d: -_g.z - m[2] }, 1]];
+};
+// lo que pide la pose de manejar, en el espacio de la moto (S: sus medidas)
+export function pideEnMoto(e, S = SPEC) {
+  const { seat, estribo: E, suelo: G } = S;
   const { lat, acc } = e, p = smooth(e.pie), frena = clamp(-acc / 10, 0, 1), sale = clamp(acc / 9, 0, 1);
-  const pie = (lado, k) => ({ x: lerp(ESTRIBO.x, SUELO.x, k), d: lado * lerp(ESTRIBO.d, SUELO.d, k), y: lerp(ESTRIBO.y, 0, k), y2: null, k: 0, yaw: 0, up: 0.03 * Math.sin(Math.PI * k), pitch: 0, on: 1 });
-  const mano = (lado, m) => [[{ x: grip.x + m[0], y: grip.y + m[1], d: lado * grip.d - m[2] }, 1]];
-  return solvePose({
-    hip: { x: seat.x - 0.03 * e.vel, d: -0.09 * lat }, sit: 1, yaw: 0,
-    lean: clamp(TRONCO_MOTO + 0.2 * e.vel + 0.17 * frena - 0.12 * sale + e.golpe, -0.05, 0.75),
+  const pie = (lado, k) => ({ x: lerp(E.x, G.x, k), d: lado * lerp(E.d, G.d, k), y: lerp(E.y, G.y || 0, k), y2: null, k: 0, yaw: 0, up: 0.03 * Math.sin(Math.PI * k), pitch: (G.pitch || 0) * k, on: 1 });
+  return {
+    hip: { x: seat.x - 0.03 * e.vel, d: -0.09 * lat + (G.cadera || 0) * p }, sit: 1, yaw: 0,
+    lean: clamp((S.tronco ?? TRONCO_MOTO) + 0.2 * e.vel + 0.17 * frena - 0.12 * sale + e.golpe, -0.05, 0.75),
     tilt: 0.3 * lat, headTilt: -0.4 * lat, head: 0.04 * e.vel + 0.12 * frena + 0.7 * e.golpe, headYaw: 0.55 * lat - 0.7 * e.atras,
-    L: pie(1, p), R: pie(-1, 0), handL: mano(1, e.mL), handR: mano(-1, e.mR),
-  }, { x: seat.x, z: 0, yaw: 0, y: 0, s }, seat.y, () => 0, out);
+    L: pie(1, p), R: pie(-1, 0), handL: muneca(S, 1, e.mL, e.vuelta), handR: muneca(S, -1, e.mR, e.vuelta),
+  };
 }
+// la pose de manejar en el espacio de la moto; s: tamaño del cuerpo
+export const poseEnMoto = (e, s, out, S = SPEC) => solvePose(pideEnMoto(e, S), { x: S.seat.x, z: 0, yaw: 0, y: 0, s }, S.seat.y, () => 0, out);
 
 // un choque dobla la moto (damage.js) y con ella el manubrio: las manos van con él
 export function sigueManubrio(e, ud, dt) {
+  if (ud && ud.vuelta !== undefined) { // su manubrio es una pieza aparte: gira y, abollada, se corre entero (motopolicia.js)
+    const c = ud.manos || [0, 0, 0], k = 1 - Math.exp(-14 * dt);
+    e.vuelta = ud.vuelta;
+    for (let j = 0; j < 3; j++) { e.mL[j] += (c[j] - e.mL[j]) * k; e.mR[j] += (c[j] - e.mR[j]) * k; }
+    return;
+  }
   const g = ud && ud.dentGeo, P = g && g.attributes.position;
   if (P && (!ud.manubrio || ud.manubrio.g !== g || ud.manubrio.v !== P.version)) {
     const O = ud.orig, m = (ud.manubrio = { g, v: P.version, L: [0, 0, 0], R: [0, 0, 0] }), n = { L: 0, R: 0 };
@@ -65,7 +81,7 @@ const capas = (m, mask) => { if (m.userData.capaMoto !== mask) { m.userData.capa
 // main.js, en cada cuadro, después de sientaJugador (mototaxi.js)
 export function sientaEnMoto(player, dt, suelo) {
   const v = player.vehicle, m = player.mesh;
-  if (!v || !v.t || v.t.group !== 'moto' || !v.mesh || !m) {
+  if (!v || !v.t || !esMoto(v.t) || !v.mesh || !m) {
     if (!sentado) return;
     sentado = null;
     if (m) capas(m, 1);
@@ -79,14 +95,14 @@ export function sientaEnMoto(player, dt, suelo) {
   if (sentado !== v) { sentado = v; est = quieto(); if (v.absSpeed > 2) est.pie = 0; }
   avanza(est, v, dt);
   sigueManubrio(est, v.mesh.userData.body.userData, dt);
-  const base = m.userData.baseScale * gente.k, sc = seatScale(SPEC, base);
+  const base = m.userData.baseScale * gente.k, S = specDeMoto(v.t), sc = seatScale(S, base);
   setPersonK(m, sc / base);
   v.mesh.updateMatrixWorld(true);
-  _m.makeTranslation(seat.x, 0, 0).premultiply(v.mesh.userData.body.matrixWorld).decompose(_p, _q, _s);
+  _m.makeTranslation(S.seat.x, 0, 0).premultiply(v.mesh.userData.body.matrixWorld).decompose(_p, _q, _s);
   m.position.copy(_p); m.quaternion.copy(_q);
   m.visible = true;
   capas(m, v.mesh.userData.body.layers.mask);
-  poseEnMoto(est, sc, pose);
+  poseEnMoto(est, sc, pose, S);
   m.userData.board = pose;
   animateHero(m, 0, dt, 0, suelo);
 }

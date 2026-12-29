@@ -43,6 +43,8 @@ export function specDe(t, h, ruedas = null) {
     const d = alto && L > 7 ? L / 2 - 1.8 : moto ? L * 0.34 : L / 2 - 0.85, a = alto && L > 7 ? -L / 2 + 2.2 : -d, z = moto ? 0.42 : t.W / 2 - 0.12;
     ruedas = [[d, z], [d, -z], [a, z], [a, -z]];
   }
+  // la moto de la Policía trae las suyas dibujadas en el medio (motopolicia.js): la física las pone a los lados, como en las demás motos
+  if (moto && ruedas.every((q) => Math.abs(q[1]) < 0.05)) ruedas = ruedas.map(([x], i) => [x, i & 1 ? -0.42 : 0.42]);
   const bat = ruedas[0][0] - ruedas[2][0], dz = Math.abs(ruedas[0][1] - ruedas[1][1]);
   const via = dz || Math.abs(ruedas[2][1] - ruedas[3][1]) / 2; // con una sola rueda adelante (la mototaxi), la mitad de la de atrás
   const masa = KG * m, r = moto ? 0.3 : alto ? 0.42 : 0.36;

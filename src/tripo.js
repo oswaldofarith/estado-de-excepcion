@@ -14,6 +14,7 @@ export const TRIPO = {
   bus_urbano: ['veh:metro2_T4', 'veh:bus_urbano'],
   recolector: ['veh:basura'],
   mototaxi: ['veh:mototaxi'],
+  moto_policia: ['veh:moto_policia'],
   cnel_poer: ['veh:cnel_poer'],
   trailer_cabezal: ['veh:rig_p0', 'veh:rig_p10'], // el mismo cabezal con y sin contenedor
   trailer_remolque: ['veh:rig_p0', 'veh:rig_p10'],

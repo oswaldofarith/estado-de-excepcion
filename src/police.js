@@ -13,6 +13,7 @@ import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
 import { dims } from './carbody.js';
 import { embarca, visteSegura } from './seguraep.js';
 import { vistePolicia } from './policia3d.js';
+import { ID as MOTO, ponLuces } from './motopolicia.js';
 import { adminPrefs } from './adminprefs.js';
 import { Soldado3D } from './militares3d.js';
 import { CordonUmo } from './cordonumo.js';
@@ -43,6 +44,7 @@ const beaconMat = new THREE.MeshBasicMaterial({ color: '#3f8cff' });
 // kind: 'pol' policía (Sportage y Cerato 2015 casi siempre, a veces Tasman o Z9), 'mil' patrulla militar
 // (Great Wall Poer blanca con soldados encapuchados en el balde), 'muni' la Chevrolet LUV D-Max negra de Segura EP, la
 // seguridad municipal: patrulla la ciudad y las EAS con militares en el balde (seguraep.js), y hay una estacionada en cada EAS.
+// 'moto' la moto de la policía, con su agente encima (motopolicia.js): da vueltas y se suma a las persecuciones.
 const POLICE_MIX = [['pol_sportage', 4], ['pol_cerato', 4], ['pol_tasman', 1.2], ['pol_z9', 1]];
 const MIX_SUM = POLICE_MIX.reduce((s, m) => s + m[1], 0);
 function policeType(rnd = Math.random) {
@@ -50,8 +52,8 @@ function policeType(rnd = Math.random) {
   for (const [t, w] of POLICE_MIX) if ((r -= w) < 0) return t;
   return POLICE_MIX[0][0];
 }
-const KIND_TYPE = { mil: 'mil_poer', muni: 'muni_dmax' };
-const KIND_NAME = { pol: 'un patrullero', mil: 'una camioneta militar', muni: 'una camioneta de Segura EP' };
+const KIND_TYPE = { mil: 'mil_poer', muni: 'muni_dmax', moto: MOTO };
+const KIND_NAME = { pol: 'un patrullero', mil: 'una camioneta militar', muni: 'una camioneta de Segura EP', moto: 'una moto de la Policía' };
 
 // la escuadra de pie en el balde, mirando hacia afuera (militares3d.js)
 export function escuadra(m) {
@@ -64,8 +66,9 @@ export class PatrolCar extends Vehicle {
   constructor(world, x, z, heading, kind = 'pol') {
     super(world, KIND_TYPE[kind] || policeType(), x, z, heading);
     this.kind = kind;
-    const body = this.mesh.userData.body, d = dims(this.t.model);
-    if (kind === 'mil') {
+    const body = this.mesh.userData.body, d = this.t.model && dims(this.t.model);
+    if (kind === 'moto') ponLuces(this, { on: [lightOn.r, lightOn.b], off: [lightOff.r, lightOff.b], geo: glowGeo, mats: glowMats });
+    else if (kind === 'mil') {
       this.squad = escuadra(this.t.model);
       body.add(this.squad);
     } else {
@@ -522,16 +525,22 @@ export class Police {
       // patrulleros de ronda y de persecución
       const want = this.level > 0 ? Math.min(this.lowSpec ? 3 : 5, this.level) : 0;
       const chasing = this.cars.filter((c) => c.driver === 'police' && c.mode === 'chase').length;
-      const cruising = this.cars.filter((c) => c.driver === 'police' && c.mode === 'cruise' && c.kind === 'pol').length;
+      const anda = (kind, mode) => this.cars.filter((c) => c.driver === 'police' && c.mode === mode && c.kind === kind).length;
+      const cruising = anda('pol', 'cruise'), motos = anda('moto', 'cruise');
       if (chasing < want) {
         // primero se suman los de ronda que están cerca (los militares, desde la alerta 2)
         const near = this.cars.find((c) => c.driver === 'police' && (c.mode === 'cruise' || c.mode === 'parked') && (c.kind !== 'mil' || this.level >= 2) && Math.hypot(c.pos.x - px, c.pos.z - pz) < (c.mode === 'parked' ? 160 : 260));
         if (near) {
           if (near.mode === 'parked') { near.nav = { from: null, to: null, edge: null, stuck: 0, back: 0 }; if (near.post) near.post.car = null; }
           near.mode = 'chase'; near.lights = true;
-        } else this.spawnPatrol(px, pz, 'chase');
+        } else this.spawnPatrol(px, pz, 'chase', anda('moto', 'chase') < Math.floor((want + 1) / 3) ? 'moto' : 'pol'); // más o menos una de cada tres va en moto
       }
-      if (this.level === 0 && cruising < (this.lowSpec ? 1 : 2)) this.spawnPatrol(px, pz, 'cruise');
+      // de ronda: dos patrulleros y una moto; en un teléfono uno solo, que a veces es la moto
+      if (this.level === 0) {
+        if (this.lowSpec) { if (cruising + motos < 1) this.spawnPatrol(px, pz, 'cruise', Math.random() < 0.4 ? 'moto' : 'pol'); }
+        else if (motos < 1) this.spawnPatrol(px, pz, 'cruise', 'moto');
+        else if (cruising < 2) this.spawnPatrol(px, pz, 'cruise');
+      }
       // patrullas militares del estado de excepción, siempre dando vueltas
       const mil = this.cars.filter((c) => c.driver === 'police' && c.kind === 'mil').length;
       if (mil < (this.lowSpec ? 1 : 2) && Math.random() < 0.3) this.spawnPatrol(px, pz, 'cruise', 'mil');
