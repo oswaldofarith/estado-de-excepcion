@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mitad: [0]
+        mitad: [1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [pc-calle, tel-calle, pc-panel, tel-panel]
+        parte: [pc-calle, tel-calle, tel-hojas]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
