@@ -1,0 +1,68 @@
+[
+ {
+  "size": "tel",
+  "name": "en Plaza del Centenario se puede viajar",
+  "ok": true,
+  "extra": "estación 57"
+ },
+ {
+  "size": "tel",
+  "name": "Plaza del Centenario está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en Biblioteca Municipal se puede viajar",
+  "ok": true,
+  "extra": "estación 25"
+ },
+ {
+  "size": "tel",
+  "name": "Biblioteca Municipal está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "en Catedral se puede viajar",
+  "ok": true,
+  "extra": "estación 80"
+ },
+ {
+  "size": "tel",
+  "name": "Catedral está armada",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "size": "tel",
+  "name": "los buses paran a los dos lados de la Plaza del Centenario",
+  "ok": true,
+  "extra": "-1 1"
+ },
+ {
+  "size": "tel",
+  "name": "hay gente que sube o baja",
+  "ok": true,
+  "extra": "21"
+ },
+ {
+  "size": "tel",
+  "name": "viaje de Plaza del Centenario a Biblioteca Municipal",
+  "ok": true,
+  "extra": "{\"ok\":true,\"at\":25,\"libre\":true,\"x\":114.05670485842367,\"z\":571.8327853952187}"
+ },
+ {
+  "size": "tel",
+  "name": "viaje de vuelta a Plaza del Centenario",
+  "ok": true,
+  "extra": "{\"ok\":true,\"at\":57,\"libre\":true,\"x\":-567.2041809642344,\"z\":-139.63167348778774}"
+ },
+ {
+  "size": "tel",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
