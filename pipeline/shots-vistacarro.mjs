@@ -144,7 +144,7 @@ const pre = `${tel ? 'tel' : 'pc'}-${parte}${hora >= 19 ? '-noche' : ''}${antes 
 const limpio = (n, m) => check(`${n}: la cámara no se mete en nada`, m.edificio + m.losa + m.vehiculo + m.suelo + m.columna <= m.n * 0.004, m);
 
 if (parte === 'tipos') {
-  const tipos = ['propio', 'sedan', 'taxi', 'moto_', 'mototaxi', 'bus_urbano', 'metro', 'rig_p0', 'camion_p0', 'ambulancia', 'basura', 'mixer_0', 'pol_', 'm_chevrolet_tahoe'];
+  const tipos = ['propio', 'sedan', 'taxi', 'moto_', 'mototaxi', 'bus_urbano', 'metro', 'rig_p0', 'camion_p0', 'ambulancia', 'basura', 'mixer_0', 'pol_', 'mis_tahoe'];
   for (const k of tipos) {
     const r = await E(async ([k, h]) => {
       const g = window.__gye, H = window.__H, P = g.player;
