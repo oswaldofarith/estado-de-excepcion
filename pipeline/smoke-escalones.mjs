@@ -112,7 +112,7 @@ function camina(s, ruta, v, dt, W = w) {
       W.collide(p, 0.45, undefined, true);
       const n = pisoPie(p.x, p.z, vis, true);
       salto = Math.max(salto, Math.abs(n - y)); y = n;
-      const v0 = vis; vis = Math.abs(n - vis) < 1.5 ? vis + (n - vis) * Math.min(1, dt * 12) : n;
+      const v0 = vis; vis = Math.abs(n - vis) < 1.5 ? vis + (n - vis) * Math.min(1, dt * 18) : n;
       bajo = Math.max(bajo, Math.abs(vis - v0));
       if ((t += dt) > t1) return { ok: false, en: q, t, salto, bajo };
     }

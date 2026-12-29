@@ -7,6 +7,7 @@ import { newGaze, pickGaze } from './mirada.js';
 import { nuevoRato, rato, CERCA } from './ratos.js';
 import { heightAt } from './terrain.js';
 import { pisoPie, tickSuelo } from './suelo.js';
+import { pisoAnden } from './anden.js';
 import { input } from './input.js';
 import { carPanels, panelOpen, setPanel } from './car3d.js';
 import { openDoor, closeDoor, doorAngle, doorK, tickDoors, specOf } from './puerta.js';
@@ -463,8 +464,9 @@ export class Player {
     let y;
     if (this.vehicle) { y = heightAt(x, z); this.gy = null; }
     else {
-      const t = pisoPie(x, z, this.gy ?? undefined, true);
-      y = dt > 0 && this.gy != null && Math.abs(t - this.gy) < 1.5 ? this.gy + (t - this.gy) * Math.min(1, dt * 12) : t;
+      // (en los escalones de la Metrovía se acomoda más rápido: corriendo iba quedando metido al subir y en el aire al bajar)
+      const t = pisoPie(x, z, this.gy ?? undefined, true), k = pisoAnden(x, z) > -Infinity ? 18 : 12;
+      y = dt > 0 && this.gy != null && Math.abs(t - this.gy) < 1.5 ? this.gy + (t - this.gy) * Math.min(1, dt * k) : t;
       this.gy = y;
     }
     this.mesh.position.set(x, y, z);
