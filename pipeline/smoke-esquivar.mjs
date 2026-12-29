@@ -49,7 +49,7 @@ function cadena(e, fwd, largo, max = 0.75) {
   while (tot < largo) {
     const t = M[M.length - 1], f = M[M.length - 2], din = Math.atan2(t.z - f.z, t.x - f.x);
     let b = null, bd = max;
-    for (const o of sale(t, E[E.length - 1])) { const n = o.a === t ? o.b : o.a, d = Math.abs(ang(din, Math.atan2(n.z - t.z, n.x - t.x))); if (d < bd && !E.includes(o) && o.t !== 'service') { bd = d; b = o; } }
+    for (const o of sale(t, E[E.length - 1])) { const n = o.a === t ? o.b : o.a, d = Math.abs(ang(din, Math.atan2(n.z - t.z, n.x - t.x))); if (d < bd && !E.includes(o) && o.t !== 'service' && elev.empalman(E[E.length - 1], o, t)) { bd = d; b = o; } }
     if (!b) return null;
     E.push(b); M.push(b.a === t ? b.b : b.a); tot += b.len;
   }
@@ -65,11 +65,12 @@ const en = (c, s, lat) => {
 const giro = (c, s0, s1) => Math.abs(ang(en(c, s0).h, en(c, s1).h));
 const cruceEn = (c, s0, s1) => c.s.some((s, i) => i > 0 && i < c.M.length - 1 && s > s0 && s < s1 && c.M[i].edges.filter((e) => e.drive).length > 2);
 const OBS = 150;
-const elevado = (c, s) => { const p = en(c, s), l = elev.near(p.x, p.z); if (!l) return 0; for (const [q] of l) { const r = elev.project(q, p.x, p.z); if (r && q.kind === 'o' && Math.abs(r.lat) < 1.5 && r.s > q.sA && r.s < q.sB) return Math.max(0, q.prof(r.s)); } return 0; };
+// a qué altura va la calle ahí (solo cuenta la vía elevada de esa calle, no la que le pasa por encima)
+const elevado = (c, s) => { const p = en(c, s), l = elev.near(p.x, p.z), suyas = elev.viasDe(c.E[p.i]); if (!l) return 0; for (const [q] of l) { if (!suyas.has(q)) continue; const r = elev.project(q, p.x, p.z); if (r && q.kind === 'o' && Math.abs(r.lat) < 1.5 && r.s > q.sA && r.s < q.sB) return Math.max(0, q.prof(r.s)); } return 0; };
 const CASOS = {
   'avenida ancha': (e, c) => e.major && e.oneway && en(c, OBS).w >= 9 && giro(c, 110, 190) < 0.2 && !cruceEn(c, 115, 185),
   'avenida angosta': (e, c) => e.major && e.oneway && en(c, OBS).w < 7.2 && en(c, OBS).w >= 6 && giro(c, 110, 190) < 0.2 && !cruceEn(c, 115, 185),
-  'avenida doble vía': (e, c) => e.major && !c.E.some((q) => q.oneway) && en(c, OBS).w >= 9.5 && giro(c, 110, 190) < 0.3,
+  'avenida doble vía': (e, c) => e.major && !c.E.some((q) => q.oneway) && en(c, OBS).w >= 9.5 && giro(c, 110, 190) < 0.3 && !cruceEn(c, 12, 185),
   'calle de barrio': (e, c) => e.t === 'residential' && !c.E.some((q) => q.oneway) && en(c, OBS).w <= 8 && giro(c, 110, 190) < 0.2 && !cruceEn(c, 115, 185),
   'calle de una vía': (e, c) => e.t === 'residential' && e.oneway && en(c, OBS).w <= 8 && giro(c, 110, 190) < 0.3,
   curva: (e, c) => !elevado(c, OBS) && giro(c, OBS - 22, OBS + 22) > 0.6 && giro(c, OBS - 22, OBS + 22) < 1.8 && !cruceEn(c, 115, 185) && en(c, OBS).w >= 6,
@@ -165,7 +166,8 @@ if (process.argv[1] && process.argv[1].endsWith('smoke-esquivar.mjs')) {
       }
       const f = (a) => `pasan ${a[0]}/${a[1]}, toques ${a[2]}, encima ${a[6]}, fuera ${a[3].toFixed(1)} m, de frente ${a[4]}/${a[5]}`;
       // se exige: que pasen casi todos donde hay sitio, que nadie choque más que antes y que los de frente sigan circulando
-      const piso = GRANDES ? 0 : caso === 'avenida angosta' && ob === 'accidentado' ? 0 : caso === 'curva' || caso === 'calle de una vía' ? 0.8 : 0.95;
+      // (en un puente de 7 m el accidentado queda atravesado: a veces no deja sitio)
+      const piso = GRANDES ? 0 : caso === 'avenida angosta' && ob === 'accidentado' ? 0 : caso === 'curva' || caso === 'calle de una vía' || (caso === 'puente' && ob === 'accidentado') ? 0.8 : 0.95;
       if (S.length && r.ahora[1] && (r.ahora[0] < r.ahora[1] * piso || r.ahora[0] < r.antes[0])) fallas.push(`${caso} · ${ob}: solo pasaron ${r.ahora[0]} de ${r.ahora[1]}`);
       if (r.ahora[2] > r.antes[2] + (GRANDES ? 6 : 0) || (!GRANDES && r.ahora[6] > r.antes[6])) fallas.push(`${caso} · ${ob}: choques ${r.ahora[2]} (antes ${r.antes[2]}), encimados ${r.ahora[6]} (antes ${r.antes[6]})`);
       if (r.ahora[4] < r.antes[4] - 2) fallas.push(`${caso} · ${ob}: los de frente se trabaron ${r.ahora[4]}/${r.ahora[5]}`);
