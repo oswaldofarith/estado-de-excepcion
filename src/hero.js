@@ -96,8 +96,8 @@ const smooth = (v) => { v = clamp01(v); return v * v * (3 - 2 * v); };
 const NB = ANB;
 // (retarget.py pasó las capturas al largo de las piernas del modelo anterior; legk las lleva a las de este)
 const LEGK = HERO_BODY.legk || 1;
-const CLIP = {}, PARADO = paradaHeroe(BONES.slice(0, NB).map((b) => b.slice(2))); // se para con las piernas separadas (en sus propios largos: sin LEGK)
-for (const [k, c] of Object.entries({ ...HERO_ANIMS, ...pasosHeroe(), idle: { ...PARADO, h: PARADO.h.map((v) => v / LEGK) } })) {
+const CLIP = {}, MEDIDAS = BONES.slice(0, NB).map((b) => b.slice(2)), PARADO = paradaHeroe(MEDIDAS); // se para con las piernas separadas (en sus propios largos: sin LEGK)
+for (const [k, c] of Object.entries({ ...HERO_ANIMS, ...pasosHeroe(MEDIDAS, LEGK), idle: { ...PARADO, h: PARADO.h.map((v) => v / LEGK) } })) {
   CLIP[k] = { dur: c.dur, stride: c.stride * LEGK, n: c.n, loop: ['walk', 'jog', 'run', 'idle'].includes(k),
     q: Float32Array.from(c.q, (v) => v / 1000), h: Float32Array.from(c.h, (v) => (v / 1000) * LEGK) };
 }
