@@ -11,7 +11,7 @@ const base = process.env.BASE || 'http://localhost:4173/';
 const LUGARES = [
   ['centro-malecon', 494, -1416, 45], ['centro', 392, -896, 35], ['centro-quito', -822, -1007, 40], ['sur-guasmo', -784, 6092, 35], ['sur-25julio', -824, 4841, 40],
   ['alborada', -3376, -6280, 50], ['norte-juantanca', -5316, -7366, 60], ['norte-cerro', -3610, -7824, 40], ['norte', -6298, -7497, 40],
-  ['duran', 10600, 380, 40], ['samborondon', 4603, -13797, 45], ['parterre', -1015, -6260, 45], ['metrovia', -1669, 2788, 45], ['metrovia-centro', 123, 537, 45], ['redondel', -20456, 2343, 70], ['noche', -822, -1007, 40, 21],
+  ['duran', 10600, 380, 40], ['samborondon', 4603, -13797, 45], ['parterre', -1015, -6260, 45], ['metrovia', -1669, 2788, 45], ['redondel', -20456, 2343, 70], ['noche', -822, -1007, 40, 21],
 ];
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const rep = [];
