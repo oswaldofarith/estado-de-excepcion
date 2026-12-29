@@ -36,11 +36,11 @@ if (que === 'parados') {
   const [n, de] = cual.split('/').map(Number);
   for (const [lado, base] of [['antes', ANTES], ['despues', NUEVO]]) {
     const { p, er, ctx } = await abre(base); await fijo(p);
-    const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped' && !i.officer && !i.hail && !i.mil && !i.umo).map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
+    const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped').map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
     for (const [id, name] of ids) {
       const listo = await p.evaluate(async (id) => {
         const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.view.walk = false; A.show(it); cancelAnimationFrame(A.raf);
-        for (let k = 0; k < 120; k++) { window.__gira(1); let hay = !!it.kind || !!it.hero; if (A.p3d) hay = A.p3d.gente.length > 0; else A.holder.traverse((o) => { if (o.isSkinnedMesh) hay = true; }); if (hay && k > 2) return true; await new Promise((r) => setTimeout(r, 250)); }
+        for (let k = 0; k < 120; k++) { window.__gira(1); let hay = !!it.kind || !!it.hero || ((it.officer || it.hail || it.mil || it.umo) && k > 30); if (A.p3d) hay = A.p3d.gente.length > 0; else A.holder.traverse((o) => { if (o.isSkinnedMesh) hay = true; }); if (hay && k > 2) return true; await new Promise((r) => setTimeout(r, 250)); }
         return false;
       }, id);
       if (!check(`${lado}: ${name} llega`, listo)) continue;
@@ -60,56 +60,85 @@ if (que === 'movs') {
     check(`${cual}: ${id} se escoge y se ve su botón`, await p.evaluate((k) => { const A = window.__gye.admin, b = document.querySelector(`#admin [data-pose="${k}"]`), r = b.getBoundingClientRect(); return A.view.pose === k && b.classList.contains('on') && r.left >= -1 && r.right <= innerWidth + 1; }, id));
     const en = { combo: 0.72, patada: 0.92, reloj: 1.6, barba: 1.2, chaqueta: 1.5 }[id];
     await p.evaluate(([id, en]) => { const A = window.__gye.admin; cancelAnimationFrame(A.raf); A.view.pose = null; for (let k = 0; k < 60; k++) A.tick(1 / 30); A.view.pose = id; for (let t = 0; t < en; t += 1 / 60) A.tick(1 / 60); }, [id, en]); await foto(`panel-${id}`);
-    await fijo(p); guarda(`${cual}-tira-${id}`, await p.evaluate(([id, T]) => {
+  }
+  await fijo(p);
+  for (const [id, T] of M) {
+    guarda(`${cual}-tira-${id}`, await p.evaluate(([id, T]) => {
       const A = window.__gye.admin, w = 300, h = 400, q = document.createElement('canvas'); q.width = w * T.length; q.height = h * 2; const x = q.getContext('2d'); A.view.pose = null; window.__gira(60); A.view.pose = id; let t = 0;
       T.forEach((T1, i) => { for (; t < T1; t += 1 / 60) A.tick(1 / 60); [0.45, id === 'patada' ? Math.PI / 2 : -0.5].forEach((a, f) => x.drawImage(window.__cam(a, 600, 800), i * w, f * h, w, h)); }); A.view.pose = id; return q.toDataURL('image/jpeg', 0.92);
     }, [id, T]));
-    await p.evaluate(() => { const A = window.__gye.admin; A.renderer.setPixelRatio(Math.min(devicePixelRatio, A.isTouch ? 1.75 : 2)); A.resize(); A.fit(); });
   }
   check('sin errores', !er.length, er.slice(0, 2).join(' | '));
+}
+if (que === 'corre') {
+  // en el visor del panel, con la cámara quieta: ocho momentos del paso, de frente, de espaldas y desde arriba
+  for (const [lado, base] of [['antes', ANTES], ['despues', NUEVO]]) {
+    const { p, er, ctx } = await abre(base); await fijo(p);
+    for (const [quien, id] of [['tuyo', 'hero'], ['hincha', 'p3d:hincha-barcelona']]) for (const andar of ['corre', 'camina']) {
+      const r = await p.evaluate(async ([id, andar]) => {
+        const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.view.walk = false; A.show(it); cancelAnimationFrame(A.raf);
+        for (let k = 0; k < 120; k++) { window.__gira(1); if (it.hero ? k > 2 : A.p3d && A.p3d.gente.length) break; await new Promise((q) => setTimeout(q, 250)); }
+        A.view.pose = andar === 'corre' ? 'corre' : null; A.view.walk = andar === 'camina'; window.__gira(75);
+        let g = null; A.holder.traverse((o) => { if (o.userData && Number.isFinite(o.userData.phase) && !g) g = o; });
+        const w = 230, h = 300, n = 8, q = document.createElement('canvas'); q.width = w * n; q.height = h * 3; const x = q.getContext('2d'), T = andar === 'corre' ? 0.72 : 1.1;
+        for (let f = 0; f < n; f++) {
+          if (g) for (let k = 0; k < 400; k++) { const a = g.userData.phase; A.tick(1 / 240); const b = g.userData.phase, t = f / n; if ((a <= b && a < t + 1e-6 && b >= t) || (a > b && f === 0)) break; } else for (let k = 0; k < 10; k++) A.tick(T / n / 10);
+          [[0.02, 0.02], [Math.PI, 0.02], [Math.PI, 1.25]].forEach(([a, e], j) => x.drawImage(window.__cam(a, w * 2, h * 2, e), f * w, j * h, w, h));
+        }
+        return { u: q.toDataURL('image/jpeg', 0.92), fase: !!g };
+      }, [id, andar]).catch((e) => ({ err: String(e).slice(0, 300) }));
+      check(`${lado}: ${quien} ${andar}`, !r.err, r.err || (r.fase ? 'por su paso' : 'por tiempo')); guarda(`${cual}-${quien}-${andar}-${lado}`, r.u);
+    }
+    check(`${lado}: sin errores`, !er.length, er.slice(0, 2).join(' | ')); await ctx.close();
+  }
 }
 if (que === 'corre' || que === 'solo') {
   for (const [lado, base] of que === 'solo' ? [['despues', NUEVO]] : [['antes', ANTES], ['despues', NUEVO]]) {
     const { p, er, ctx } = await pagina(`${base}?en=-300,900&hora=11&vista=baja${tel ? '' : '&calidad=alta'}`);
     if (tel) await p.tap('#play'); else await p.click('#play'); await p.waitForTimeout(6000);
-    await p.evaluate(() => {
-      const g = window.__gye, P = g.player;
+    const donde = await p.evaluate(() => {
+      const g = window.__gye, P = g.player, T = g.traffic;
       window.__pinta = (cam) => { const C = g.look.composer; if (!C) return g.renderer.render(g.scene, cam); const ps = C.passes.filter((q) => q.camera === g.camera); ps.forEach((q) => { q.camera = cam; }); C.render(); ps.forEach((q) => { q.camera = g.camera; }); };
       window.__foto = (a, dist, el, w, h, mira = 0.95) => {
         const K = g.gente.k / 0.64, c = g.renderer.domElement, cam = g.camera.clone(), M = P.mesh.position; cam.clearViewOffset(); cam.aspect = c.width / c.height; cam.near = 0.1; cam.far = 1500; cam.fov = (2 * Math.atan(Math.tan((34 * Math.PI) / 360) * Math.max(1, w / h / cam.aspect)) * 180) / Math.PI; cam.updateProjectionMatrix();
         const b = P.heading + a; cam.position.set(M.x + Math.cos(b) * dist * K * Math.cos(el), M.y + 0.95 * K + Math.sin(el) * dist * K, M.z + Math.sin(b) * dist * K * Math.cos(el)); cam.up.set(0, 1, 0); cam.lookAt(M.x, M.y + mira * K, M.z); cam.updateMatrixWorld(true); window.__pinta(cam);
         const l = document.createElement('canvas'), H = Math.min(c.height, (c.width * h) / w), W = (H * w) / h; l.width = w; l.height = h; l.getContext('2d').drawImage(c, (c.width - W) / 2, (c.height - H) / 2, W, H, 0, 0, w, h); return l;
       };
+      // la calle más larga y despejada de las que tienen tráfico por aquí; el tráfico se queda quieto y lejos
+      const E = new Set(); for (const v of T.vehicles) if (v.ai && v.ai.edge) { E.add(v.ai.edge); for (const n of [v.ai.edge.a, v.ai.edge.b]) for (const e of n.edges) if (e.drive) E.add(e); }
+      let mejor = null, nota = -1; for (const e of E) { const mx = (e.a.x + e.b.x) / 2, mz = (e.a.z + e.b.z) / 2, d = Math.hypot(mx - P.pos.x, mz - P.pos.z), t = Math.min(e.len, 90) + Math.min(e.w, 14) * 3 - Math.max(0, d - 150) * 0.5; if (e.len > 35 && !/link|motorway|trunk/.test(e.t) && t > nota) { nota = t; mejor = e; } }
+      if (!mejor) return null;
+      const e = mejor, dx = (e.b.x - e.a.x) / e.len, dz = (e.b.z - e.a.z) / e.len; T.update = () => {};
+      window.__pon = (a, lado, gira) => { P.pos.x = e.a.x + dx * e.len * a - dz * lado * e.w; P.pos.z = e.a.z + dz * e.len * a + dx * lado * e.w; P.heading = Math.atan2(dz, dx) + gira; P.speed = 0; P.gy = null; };
+      for (const v of T.vehicles) { const ox = v.pos.x - e.a.x, oz = v.pos.z - e.a.z, l = ox * dx + oz * dz, s = Math.abs(-ox * dz + oz * dx); if (l > -15 && l < e.len + 15 && s < e.w) { v.pos.y = -60; v.pos.x += dz * 400; v.pos.z -= dx * 400; if (v.mesh) v.mesh.position.set(v.pos.x, -60, v.pos.z); if (v.group) v.group.position.set(v.pos.x, -60, v.pos.z); } }
+      return { nombre: e.name, largo: e.len, ancho: e.w };
     });
+    if (!check(`${lado}: una calle despejada`, !!donde, JSON.stringify(donde))) { await ctx.close(); continue; }
     if (que === 'corre') {
-      // corre de verdad por la calle (con las teclas del juego), y en cada octavo de su paso se lo retrata de frente, de espaldas y desde arriba
-      await p.keyboard.down('KeyW'); await p.keyboard.press('ShiftLeft');
-      for (const [andar, shift] of [['corre', false], ['camina', true]]) {
-        if (shift) await p.keyboard.press('ShiftLeft'); await p.waitForTimeout(1500);
-        const r = await p.evaluate(() => {
-          const g = window.__gye, P = g.player, u = P.mesh.userData, w = 230, h = 300, q = document.createElement('canvas'); q.width = w * 8; q.height = h * 3; const x = q.getContext('2d'); let v = 0;
-          for (let k = 0; k < 45; k++) P.update(1 / 60);
-          for (let f = 0; f < 8; f++) { for (let k = 0; k < 200; k++) { const a = u.phase; P.update(1 / 240); const t = f / 8; if ((a <= u.phase && a < t + 1e-6 && u.phase >= t) || (a > u.phase && f === 0)) break; } v = Math.max(v, P.speed); [[0.02, 5.2, 0.03], [Math.PI, 5.2, 0.03], [Math.PI, 5.6, 1.2]].forEach(([a, d, e], j) => x.drawImage(window.__foto(a, d, e, w * 2, h * 2, j === 2 ? 0.6 : 0.85), f * w, j * h, w, h)); }
-          return { u: q.toDataURL('image/jpeg', 0.92), v, run: u.run };
-        }).catch((e) => ({ err: String(e).slice(0, 300) }));
-        check(`${lado}: ${andar} por la calle`, !r.err && r.v > 1, r.err || `a ${r.v.toFixed(1)} m/s`); guarda(`${cual}-${andar}-${lado}`, r.u);
-        for (let k = 0; k < 2; k++) { await p.screenshot({ path: `${out}/${cual}-juego-${andar}-${lado}-${k}.png`, timeout: 90000 }).catch(() => {}); await p.waitForTimeout(150); }
+      for (const [andar, corre] of [['corre', true], ['camina', false]]) {
+        await p.evaluate(() => window.__pon(0.12, 0.12, 0)); await p.waitForTimeout(3500);
+        await p.keyboard.down('KeyW'); if (corre !== (await p.evaluate(() => !!window.__gye.player.running))) await p.keyboard.press('ShiftLeft');
+        const v = await p.evaluate((corre) => { const P = window.__gye.player; for (let k = 0; k < 60; k++) P.update(1 / 60); return P.speed / window.__gye.gente.k; }, corre);
+        check(`${lado}: ${andar} por la calle`, corre ? v > 5 : v > 0.7 && v < 5, `a ${v.toFixed(1)} m/s`);
+        for (let k = 0; k < 3; k++) { await p.screenshot({ path: `${out}/${cual}-juego-${andar}-${lado}-${k}.png`, timeout: 90000 }).catch(() => {}); await p.waitForTimeout(150); }
+        await p.keyboard.up('KeyW'); await p.waitForTimeout(400);
       }
-      await p.keyboard.up('KeyW');
     } else {
-      // parado un rato en la calle: qué hace por su cuenta
+      // parado un rato junto a la vereda, mirando hacia la calle: qué hace por su cuenta
+      await p.evaluate(() => window.__pon(0.5, 0.3, -Math.PI / 2)); await p.waitForTimeout(3500);
       const F = ['reloj', 'barba', 'chaqueta', 'combo', 'patada'], vio = new Set();
       for (let v = 0; v < 40 && vio.size < 5; v++) {
         const r = await p.evaluate(({ ya, solo }) => {
           const g = window.__gye, P = g.player, u = P.mesh.userData; if (solo) P.solo = () => true;
-          for (let k = 0; k < 60 * 25; k++) { P.update(1 / 60); const id = u.gesto; if (!id || ya.includes(id)) continue; const en = id === 'combo' ? 0.75 : id === 'patada' ? 0.92 : 1.5; let t = 0; for (; t < en && u.gesto === id; t += 1 / 60) P.update(1 / 60); if (t < en) continue; return { id, u: window.__foto(0.5, 5.4, 0.05, 700, 900, 0.95).toDataURL('image/jpeg', 0.92), mu: u.mu && u.mu.id }; }
+          for (let k = 0; k < 60 * 25; k++) { P.update(1 / 60); const id = u.gesto; if (!id || ya.includes(id)) continue; const en = id === 'combo' ? 0.75 : id === 'patada' ? 0.92 : 1.5; let t = 0; for (; t < en && u.gesto === id; t += 1 / 60) P.update(1 / 60); if (t < en) continue; return { id, u: window.__foto(id === 'patada' ? 1.1 : 0.5, 5.6, 0.16, 700, 900, 0.95).toDataURL('image/jpeg', 0.92) }; }
           return {};
         }, { ya: [...vio], solo: v > 2 }).catch((e) => ({ err: String(e).slice(0, 300) }));
         if (r.err) { check('solo', false, r.err); break; }
         if (r.id) { vio.add(r.id); guarda(`${cual}-solo-${r.id}`, r.u); await p.screenshot({ path: `${out}/${cual}-solo-${r.id}-vista.png`, timeout: 90000 }).catch(() => {}); }
       }
       check(`${cual}: parado en la calle hace los cinco`, F.every((k) => vio.has(k)), [...vio].join(', '));
-      await p.keyboard.down('KeyW'); await p.waitForTimeout(2500); check(`${cual}: al caminar deja todo`, await p.evaluate(() => { const u = window.__gye.player.mesh.userData; return !u.gesto; })); await p.keyboard.up('KeyW');
+      await p.keyboard.down('KeyW'); await p.waitForTimeout(600);
+      const q = await p.evaluate(() => { const P = window.__gye.player, u = P.mesh.userData; for (let k = 0; k < 40; k++) P.update(1 / 60); return { g: u.gesto, v: P.speed }; }); check(`${cual}: al caminar deja todo`, !q.g && q.v > 0.3, JSON.stringify(q)); await p.keyboard.up('KeyW');
     }
     check(`${lado}: sin errores`, !er.length, er.slice(0, 2).join(' | ')); await ctx.close();
   }

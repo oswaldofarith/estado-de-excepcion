@@ -31,7 +31,7 @@ if (que === 'retratos') {
     window.__gira = (k) => { for (let i = 0; i < k; i++) A.tick(1 / 30); };
     window.__cam = (a, W, H) => { const r = A.renderer, c = A.camera, b = A.personBox, alto = b ? b.max.y : 2.7, k = alto / 2.65; if (r.domElement.width !== W) { r.setPixelRatio(1); r.setSize(W, H, false); } c.clearViewOffset(); c.fov = 26; c.aspect = W / H; c.near = 0.1; c.far = 100; c.position.set(Math.cos(a) * 7.4 * k, 1.75 * k, Math.sin(a) * 7.4 * k); c.lookAt(0, 1.32 * k, 0); c.updateProjectionMatrix(); r.render(A.scene, c); return r.domElement; };
   });
-  const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped' && !i.officer && !i.hail && !i.mil).map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
+  const ids = (await p.evaluate(() => window.__gye.admin.catalog().filter((i) => i.tab === 'ped' && !i.officer && !i.hail && !i.mil && !i.umo).map((i) => [i.id, i.name]))).filter((_, i) => i % de === n);
   for (const [id, name] of ids) {
     const listo = await p.evaluate(async (id) => {
       const A = window.__gye.admin, it = A.catalog().find((i) => i.id === id); A.view.pose = null; A.show(it); cancelAnimationFrame(A.raf);

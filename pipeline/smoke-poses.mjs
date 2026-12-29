@@ -32,7 +32,8 @@ function prueba(nombre, raiz, mesh, cuadro, pon, s, mas = []) {
   // parado, sin ninguna pose: las rodillas estiradas, los pies en el piso y los dos abiertos lo mismo
   { for (let k = 0; k < 60; k++) cuadro(DT, 0); raiz.updateMatrixWorld(true); const H = {}; mesh.skeleton.bones.forEach((b) => { H[b.name] = b; }); const W = (b) => b.getWorldPosition(new THREE.Vector3());
     const R = ['L', 'R'].map((l) => { const pie = mesh.skeleton.bones[l === 'L' ? 10 : 13], can = pie.parent, mus = can.parent, a = W(mus), k = W(can), p = W(pie), d = k.clone().sub(a).angleTo(p.clone().sub(k)) * 57.3; const f = new THREE.Vector3(1, 0, 0).applyQuaternion(pie.getWorldQuaternion(new THREE.Quaternion())); return [d, (l === 'L' ? -1 : 1) * Math.atan2(f.z, f.x) * 57.3]; });
-    const y = piso(); check(`${nombre}: parado derecho`, R.every(([d]) => d < 13) && Math.abs(R[0][1] - R[1][1]) < 4 && Math.abs(y) < 0.03 * s, `rodillas ${R.map((r) => r[0].toFixed(0)).join('° y ')}°, puntas ${R.map((r) => r[1].toFixed(0)).join('° y ')}°, piso ${(y / s).toFixed(3)}`); }
+    // (las Cafivas, con tacos, se paran con el peso en una pierna y la otra algo suelta)
+    const tope = /^(baby|diva|sweet|queen)$/.test(nombre) ? 20 : 13, y = piso(); check(`${nombre}: parado derecho`, R.every(([d]) => d < tope) && Math.abs(R[0][1] - R[1][1]) < 4 && Math.abs(y) < 0.03 * s, `rodillas ${R.map((r) => r[0].toFixed(0)).join('° y ')}°, puntas ${R.map((r) => r[1].toFixed(0)).join('° y ')}°, piso ${(y / s).toFixed(3)}`); }
   for (const id of [...QUIETAS, ...mas]) {
     for (let k = 0; k < 20; k++) cuadro(DT, 0);
     let ant = toma(), salto = 0, bajo = Infinity, alto = -Infinity, nan = 0;
