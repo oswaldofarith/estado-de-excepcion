@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
+import { bajoTecho, pisoAnden } from './anden.js';
 import { Traffic } from './traffic.js';
 import { randomLook } from './crowd.js';
 import { cuerpos } from './peatonropa.js';
@@ -614,7 +615,7 @@ function footFree(x, z) {
   if (x < B.minX + 5 || x > B.maxX - 5 || z < B.minZ + 5 || z > B.maxZ - 5) return false;
   if (world.blocked(x, z, 0.3)) return false;
   _fp.x = x; _fp.z = z;
-  world.collide(_fp, 0.6, _fo);
+  world.collide(_fp, 0.6, _fo, true);
   return !_fo.hit;
 }
 // ¿está sobre la calzada de una calle para carros? (mejor dejarlo en la vereda)
@@ -1095,6 +1096,7 @@ function toggleView() {
   try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
   hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
 }
+let camTope = 0, camBajo = 0; // bajo el techo de un andén: hasta qué altura sube la cámara, y cuánto se aplica (0 a 1)
 function updateLowView(dt, v, gy) {
   const want = lowView && !v;
   lowT += ((want ? 1 : 0) - lowT) * Math.min(1, dt * 2.6);
@@ -1160,6 +1162,12 @@ function updateLowView(dt, v, gy) {
   camDist = free < camDist ? free : camDist + (free - camDist) * Math.min(1, dt * 2.5);
   const lift = Math.max(0, 1.8 - camDist) * 0.8; // muy pegado a una pared: sube un poco para no tapar al personaje
   lowPos.set(pivot.x - fx * cp * camDist, pivot.y + spch * camDist + lift, pivot.z - fz * cp * camDist);
+  // en un andén de la Metrovía la cámara va por debajo del techo y del letrero de la entrada (si no, los atraviesa); se
+  // acomoda de a poco, ya desde la rampa
+  const est = bajoTecho(player.pos.x, player.pos.z, 1.5) || bajoTecho(lowPos.x, lowPos.z, 0.5);
+  if (est) camTope = est.y + 1.9;
+  camBajo += ((est ? 1 : 0) - camBajo) * Math.min(1, dt * 5);
+  if (camBajo > 0.001 && lowPos.y > camTope) lowPos.y += (camTope - lowPos.y) * camBajo;
   const floor = heightAt(lowPos.x, lowPos.z) + 0.5;
   if (lowPos.y < floor) lowPos.y = floor;
   const ahead = 8;
@@ -1244,6 +1252,9 @@ function frame(now) {
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
+  // desde arriba, el techo de la estación donde está el personaje se quita para que se lo vea subir y andar por el andén
+  const est = !player.vehicle && lowT < 0.5 && pisoAnden(player.pos.x, player.pos.z) > -Infinity ? bajoTecho(player.pos.x, player.pos.z) : null;
+  if (landmarks.north && landmarks.north.metrovia) landmarks.north.metrovia.destapa(est && est.clave);
   sientaJugador(player, dt, groundY); // en la mototaxi, que va abierta, se lo ve manejar (después de la cámara, que cambia el tamaño de la gente)
   militares.emite(dt, camera); umos.emite(dt, camera); // con los carros y la cámara ya en su sitio
   look.render(elevated.xray);
@@ -1395,4 +1406,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

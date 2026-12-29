@@ -580,7 +580,7 @@ export class Fight {
       }
       if (fi.st === 'fight' && (!this.threat || d < Math.hypot(this.threat.pos.x - P.pos.x, this.threat.pos.z - P.pos.z))) this.threat = p;
     }
-    if (this.world && this.world.collide && (speed || fi.vx || fi.vz)) this.world.collide(p.pos, 0.35, _push);
+    if (this.world && this.world.collide && (speed || fi.vx || fi.vz)) this.world.collide(p.pos, 0.35, _push, true);
     if (fi.face != null) p.heading += angDiff(p.heading, fi.face) * Math.min(1, dt * 14);
     if (speed > 0.05) {
       p.phase = (p.phase || 0) + dt * (2 + speed * 2.4);

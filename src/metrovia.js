@@ -9,6 +9,9 @@ import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { glowMat } from './fx.js';
 import { SOLO_BUS } from './solobus.js';
+import { DECK_H, CURB_H, RAMPA, RAMPA_W, ESC_W, pasosRampa, escaleraDe, deckH, altoRampa, altoEscalera, desnivel, caseta, torniquetes, bancas, muros, enMapa, initAnden, agregaAnden } from './anden.js';
+import { adminPrefs } from './adminprefs.js';
+export { DECK_H, CURB_H, deckH }; // las medidas del andén, que también usan los pies de la gente (anden.js)
 
 const glassMat = new THREE.MeshLambertMaterial({ color: '#a9d6e2', transparent: true, opacity: 0.38, depthWrite: false });
 const apGlassMat = new THREE.MeshLambertMaterial({ color: '#7fcfb5', transparent: true, opacity: 0.45, depthWrite: false });
@@ -31,22 +34,17 @@ const COL = {
   deck: '#b8b2a5', edge: '#e6c229', wall: '#d9d4c8', steel: '#566672', roof: '#e9eef0', band: '#1f7a8c', band2: '#7fbf3f',
   floor: '#c9c3b6', bench: '#3c4a55', gate: '#9aa3a8', ramp: '#aaa497', rail: '#c5ccd0',
 };
-export const DECK_H = 0.95;
 // dónde van las puertas de vidrio de un andén de L metros, a lo largo desde su centro
 // En los andenes muy largos (Plaza del Centenario mide 60 m) las puertas del medio van como en uno de 40 m, para que el
 // bus pare centrado, y se repiten cada 10 m hacia las puntas.
 export const andenDoors = (L) => (L >= 48 ? [-19, -9, 5, 15, 25].filter((u) => u > -L / 2 + 5.5 && u < L / 2 - 4.5) : L >= 30 ? [-L / 4 + 1, L / 8, L / 2 - 5] : L >= 24 ? [-L / 6 + 1, L / 4] : [L / 6]);
-export const CURB_H = 0.18; // altura del andén de las paradas a nivel de calle (Troncal 4) y de las terminales
 // colores de las troncales (los de la franja de sus buses)
 export const LINE_COLOR = { T1: '#f2c200', T2: '#3aa655', T3: '#2f7fd1', T4: '#8e44ad', EX: '#e0662a' };
 // nombre de cada troncal para los textos («Troncal 1»…, y la variante Expreso Playita de la Troncal 2)
 export const lineName = (ref) => (ref === 'EX' ? 'Troncal 2 Expreso Playita' : 'Troncal ' + String(ref).slice(1));
-// altura del piso del andén sobre el terreno: elevado en las estaciones, casi a nivel en las paradas y terminales
-export const deckH = (s) => (s.k === 'p' || s.k === 't' ? CURB_H : DECK_H);
 
 // Lo que ocupa una estación en el suelo, a lo largo de su eje: el andén y, si es elevada, la rampa (7 m) y la escalera.
-const RAMPA = 7, ESCALERA = 1.4;
-const punta = (s) => (s.k === 'p' || s.k === 't' ? [0, 0] : [RAMPA, ESCALERA]);
+const punta = (s) => (s.k === 'p' || s.k === 't' ? [0, 0] : [RAMPA, escaleraDe(s).l]);
 // ¿el punto cae sobre alguna estación (con m metros de holgura)? Lo usa world.js para no sembrar palmeras, postes ni
 // árboles del parterre encima de los andenes.
 export function enEstacion(list, x, z, m = 0) {
@@ -71,14 +69,17 @@ export function huella(s) {
 export class Metrovia {
   constructor(north, h) {
     this.north = north; this.h = h;
+    this.sitios = new Map(); this.sinTecho = null; // las estaciones elevadas (destapa)
     const lm = north.lm, w = north.world;
     const list = (north.places && north.places.metro) || [];
     this.list = list;
+    initAnden(heightAt, (k) => adminPrefs.isOff('site:' + k));
     for (const [i, s] of list.entries()) {
       const ux = Math.cos(s.a), uz = Math.sin(s.a);
-      const ring = [];
-      for (const [u, v] of [[-s.l / 2, -s.w / 2], [s.l / 2, -s.w / 2], [s.l / 2, s.w / 2], [-s.l / 2, s.w / 2]]) ring.push(s.x + u * ux - v * uz, s.z + u * uz + v * ux);
-      if (s.s) north.solid(h.ccw(ring));
+      // por dónde no se pasa: las paredes para todos; a pie se entra por la boca de la rampa, y ahí topan barandas y torniquetes
+      const Q = muros(s);
+      for (const [m, l] of [[w.waterSegs, Q.todos], [w.carSegs, Q.carros], [w.footSegs, Q.pie]]) for (const q of enMapa(s, l)) w.addSeg(m, ...q);
+      if (!s.nm) agregaAnden(s, 'metro' + i); // y por dónde se pisa (suelo.js)
       // sin árboles a lo largo del andén y de la rampa (un solo círculo del largo del andén pelaba medio parque)
       for (let u = -s.l / 2 - (s.k ? 0 : RAMPA); u <= s.l / 2 + 2; u += 4) w.treeClear.push({ x: s.x + u * ux, z: s.z + u * uz, r: s.w / 2 + 3 });
       if (s.k === 'p' || s.k === 't') {
@@ -91,6 +92,7 @@ export class Metrovia {
       const name = s.n ? `Estación ${s.n}` : 'Estación de la Metrovía';
       lm.info.push({ key: 'metro' + i, name: `Metrovía · ${s.n || 'estación'}`, desc: s.n ? `${name}: andén elevado con puertas de vidrio. Los buses de la Metrovía paran junto a las puertas.` : 'Andén elevado con puertas de vidrio. Los buses de la Metrovía paran junto a las puertas.', x: s.x, z: s.z, r: s.l / 2 + 6, kind: 'metro' });
       north.site('metro' + i, s.x, s.z, s.l / 2, () => this.station(s));
+      this.sitios.set('metro' + i, north.sites[north.sites.length - 1]);
     }
     // punto de partida: la estación más cercana al centro de cada nombre pedido
     const byName = (re) => list.find((s) => re.test(s.n || ''));
@@ -211,10 +213,14 @@ export class Metrovia {
     return this.finish(g, b, gl, gb, rf);
   }
 
-  finish(g, b, gl, gb, rf) {
+  // tch: el resto del techo de una estación elevada; con él, todo el techo queda en g.userData.techo (destapa)
+  finish(g, b, gl, gb, rf, tch) {
+    const T = [];
     g.add(this.north.mesh(b));
-    if (rf && !rf.empty) g.add(this.north.mesh(rf, roofMat()));
-    if (!gl.empty) g.add(new THREE.Mesh(gl.build(), glowMat));
+    if (rf && !rf.empty) { const m = this.north.mesh(rf, roofMat()); g.add(m); T.push(m); }
+    if (tch && !tch.empty) { const m = this.north.mesh(tch); g.add(m); T.push(m); }
+    if (!gl.empty) { const m = new THREE.Mesh(gl.build(), glowMat); g.add(m); T.push(m); }
+    if (tch) g.userData.techo = T;
     if (!gb.empty) {
       const glass = new THREE.Mesh(gb.build(), glassMat);
       glass.renderOrder = 2;
@@ -231,20 +237,19 @@ export class Metrovia {
     const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder(), rf = new Builder();
     const f = this.frame(s), bx = f.bx, L = s.l, W = s.w;
     const y = heightAt(s.x, s.z);
-    const D = DECK_H, top = y + D, EAVE = top + 2.75;
+    const D = DECK_H, top = y + D, EAVE = top + 2.75, tch = new Builder(); // tch: lo del techo que no es lámina, aparte para poder quitarlo
     const doorSides = [];
     if (s.d & 1) doorSides.push(1);
     if (s.d & 2) doorSides.push(-1);
     this.deckAndRamp(b, f, s, y, D, doorSides);
     // boletería y torniquetes junto a la rampa
     // (en los andenes angostos, entre dos carriles, la caseta es más delgada y hay un torniquete menos)
-    const BW = Math.min(1.5, W - 2.2), bv = -(W / 2 - 0.2 - BW / 2);
+    const { w: BW, v: bv } = caseta(s);
     bx(b, -L / 2 + 1.5, bv, top, 2.4, 2.4, BW, CREAM);
     bx(b, -L / 2 + 1.5, bv, top, 2.44, 0.18, BW + 0.04, PLINTH);
     bx(b, -L / 2 + 1.5, bv, top + 2.25, 2.5, 0.18, BW + 0.1, BLUE);
     bx(gb, -L / 2 + 1.5, bv + BW / 2 + 0.02, top + 1.05, 1.7, 0.85, 0.05, 0);
-    for (let k = W < 3.9 ? 0 : -1; k <= 1; k++) {
-      const v = k * 0.75 + (W < 3.9 ? W / 2 - 1.1 : 0.35);
+    for (const v of torniquetes(s)) {
       bx(b, -L / 2 + 3.5, v, top, 0.5, 1, 0.16, COL.gate);
       bx(b, -L / 2 + 3.5, v, top + 1, 0.54, 0.06, 0.2, BLUE);
     }
@@ -295,45 +300,43 @@ export class Metrovia {
       const u = -L / 2 + 0.2 + ((L - 0.4) * k) / nc;
       for (const sd of [-1, 1]) bx(b, u, sd * (W / 2 + 0.12), top, 0.18, EAVE - top, 0.18, COL.steel);
     }
-    for (const sd of [-1, 1]) bx(b, 0, sd * (W / 2 + 0.12), EAVE - 0.22, L + 0.6, 0.22, 0.14, COL.steel);
+    for (const sd of [-1, 1]) bx(tch, 0, sd * (W / 2 + 0.12), EAVE - 0.22, L + 0.6, 0.22, 0.14, COL.steel);
     // techo a dos aguas con lucernarios (en la terminal Guasmo el andén queda bajo el techo grande de la terminal,
     // que viene de OSM a 5 m: ahí va un techo plano más bajo)
     const RW = W + 2.2;
     if (/^Terminal Guasmo$/.test(s.n || '')) bx(rf, 0, 0, EAVE, L + 2.2, 0.12, RW, RED);
-    else gableRoof(b, rf, f, { L: L + 2.2, W: RW, y: EAVE, rise: RW * 0.18, lantern: true, col: RED });
+    else gableRoof(tch, rf, f, { L: L + 2.2, W: RW, y: EAVE, rise: RW * 0.18, lantern: true, col: RED });
     bx(gl, 0, 0, EAVE - 0.08, L - 1, 0.06, 0.28, '#fff1c8');
     // bancas al centro
-    for (let k = -1; k <= 1; k++) {
-      if (Math.abs(k * L * 0.25) > L / 2 - 4) continue;
-      bx(b, k * L * 0.25 + 2, 0, top + 0.42, 2.4, 0.08, 0.6, COL.bench);
-      for (const e of [-1, 1]) bx(b, k * L * 0.25 + 2 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
+    for (const u of bancas(s)) {
+      bx(b, u, 0, top + 0.42, 2.4, 0.08, 0.6, COL.bench);
+      for (const e of [-1, 1]) bx(b, u + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
     }
     this.nameSigns(g, s, f, L / 2 + 1.16, Math.min(W + 1.4, 7), EAVE - 0.42);
     this.busSolo(g, s);
-    return this.finish(g, b, gl, gb, rf);
+    return this.finish(g, b, gl, gb, rf, tch);
   }
 
   // andén de hormigón con el borde amarillo de las puertas, rampa con barandas en un extremo y escalera en el otro
   deckAndRamp(b, f, s, y, D, doorSides) {
-    const bx = f.bx, L = s.l, W = s.w, top = y + D;
-    bx(b, 0, 0, y, L, D, W, COL.deck);
-    bx(b, 0, 0, y, L + 0.04, 0.22, W + 0.04, '#8f897d');
+    const bx = f.bx, L = s.l, W = s.w, top = y + D, { pie, atras, hondo } = desnivel(s, heightAt);
+    bx(b, 0, 0, y + hondo, L, D - hondo, W, COL.deck);
+    bx(b, 0, 0, y + hondo, L + 0.04, 0.22 - hondo, W + 0.04, '#8f897d');
     bx(b, 0, 0, top, L - 0.2, 0.04, W - 0.2, COL.floor);
     for (const sd of doorSides) bx(b, 0, sd * (W / 2 - 0.35), top + 0.04, L - 0.4, 0.02, 0.4, COL.edge);
-    const RL = RAMPA, RW = 2.2, steps = 7;
-    for (let k = 0; k < steps; k++) {
-      const hh = (D * (k + 1)) / (steps + 1), u = -L / 2 - RL + (RL / steps) * (k + 0.5);
-      bx(b, u, 0, y, RL / steps + 0.02, hh, RW, COL.ramp);
-    }
+    // (en una cuesta, los escalones van de la calle, que ahí está más abajo o más arriba, hasta el andén)
+    const RL = RAMPA, RW = RAMPA_W, y0 = y + Math.min(0, pie), y1 = y + Math.min(0, atras), N = pasosRampa(pie), E = escaleraDe(s), p = E.l / E.n;
+    for (let k = 0; k < N; k++) bx(b, -L / 2 - RL + (RL / N) * (k + 0.5), 0, y0, RL / N + 0.02, y + altoRampa(k, pie) - y0, RW, COL.ramp);
     for (const v of [-RW / 2, RW / 2]) {
-      for (let k = 0; k <= 4; k++) bx(b, -L / 2 - RL + (RL / 4) * k, v, y, 0.07, 1 + (D * k) / 4, 0.07, RAIL);
+      const sube = D - pie;
+      for (let k = 0; k <= 4; k++) bx(b, -L / 2 - RL + (RL / 4) * k, v, y0, 0.07, y + pie - y0 + 1 + (sube * k) / 4, 0.07, RAIL);
       const [x0, z0] = f.P(-L / 2 - RL, v), [x1, z1] = f.P(-L / 2, v);
       const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-      for (const hh of [1, 0.5]) b.addGeometry(PRIM.box, M(mx, y + hh + D / 2, mz, Math.hypot(RL, D), 0.06, 0.06, -s.a, 0, Math.atan2(D, RL)), RAIL);
+      for (const hh of [1, 0.5]) b.addGeometry(PRIM.box, M(mx, y + pie + hh + sube / 2, mz, Math.hypot(RL, sube), 0.06, 0.06, -s.a, 0, Math.atan2(sube, RL)), RAIL);
     }
-    for (let k = 0; k < 4; k++) bx(b, L / 2 + 0.35 * (k + 0.5), 0, y, 0.36, D - (D / 4) * k, 1.8, COL.ramp);
+    for (let k = 0; k < E.n; k++) bx(b, L / 2 + p * (k + 0.5), 0, y1, p + 0.01, y + altoEscalera(s, k, atras) - y1, ESC_W, COL.ramp);
     for (const v of [-0.95, 0.95]) {
-      bx(b, L / 2 + 1.4, v, y, 0.07, 1, 0.07, RAIL);
+      bx(b, L / 2 + E.l, v, y1, 0.07, y + atras - y1 + 1, 0.07, RAIL);
       bx(b, L / 2 + 0.05, v, top, 0.07, 1, 0.07, RAIL);
     }
   }
@@ -341,7 +344,7 @@ export class Metrovia {
   // la parada Aeropuerto es distinta: un tubo blanco de techo curvo que baja en las puntas, vidrio verdoso
   // con tirantes blancos en diagonal y puertas corredizas del lado de los buses
   airport(s) {
-    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), gb = new Builder();
+    const g = new THREE.Group(), b = new Builder(), gl = new Builder(), tch = new Builder(); // tch: el casco, aparte para poder quitarlo
     const f = this.frame(s), bx = f.bx, L = s.l, W = s.w;
     const y = heightAt(s.x, s.z), D = DECK_H, top = y + D;
     const doorSides = [];
@@ -352,12 +355,12 @@ export class Metrovia {
     const edgeY = top + SH * Math.cos(AP_A), edgeV = SA * Math.sin(AP_A); // el casco llega hasta 64° desde arriba; debajo, vidrio
     {
       const [x, z] = f.P(0, 0);
-      b.addGeometry(AP_SHELL, M(x, top, z, L, SH * 2, SA * 2, -s.a), WHITE);
-      b.addGeometry(AP_SHELL_IN, M(x, top - 0.03, z, L, SH * 2, SA * 2, -s.a), '#d3d8da');
+      tch.addGeometry(AP_SHELL, M(x, top, z, L, SH * 2, SA * 2, -s.a), WHITE);
+      tch.addGeometry(AP_SHELL_IN, M(x, top - 0.03, z, L, SH * 2, SA * 2, -s.a), '#d3d8da');
       for (const e of [-1, 1]) {
         const [cx, cz] = f.P(e * L / 2, 0);
-        b.addGeometry(AP_CAP, M(cx, top, cz, 5, SH * 2, SA * 2, -s.a + (e < 0 ? Math.PI : 0)), WHITE);
-        b.addGeometry(AP_CAP_IN, M(cx, top - 0.03, cz, 5, SH * 2, SA * 2, -s.a + (e < 0 ? Math.PI : 0)), '#d3d8da');
+        tch.addGeometry(AP_CAP, M(cx, top, cz, 5, SH * 2, SA * 2, -s.a + (e < 0 ? Math.PI : 0)), WHITE);
+        tch.addGeometry(AP_CAP_IN, M(cx, top - 0.03, cz, 5, SH * 2, SA * 2, -s.a + (e < 0 ? Math.PI : 0)), '#d3d8da');
       }
     }
     // vigas bajo el borde del casco y vidrio verdoso a los dos lados, con puertas del lado de los buses
@@ -365,7 +368,7 @@ export class Metrovia {
     const DW = 2.4;
     for (const sd of [1, -1]) {
       const v = sd * (W / 2 - 0.08), open = doorSides.includes(sd);
-      bx(b, 0, sd * edgeV, edgeY - 0.25, L, 0.25, edgeV - W / 2 + 0.3, WHITE);
+      bx(tch, 0, sd * edgeV, edgeY - 0.25, L, 0.25, edgeV - W / 2 + 0.3, WHITE);
       bx(b, 0, v, top, L - 0.2, 0.35, 0.14, '#cfd5d7');
       bx(agb(this), 0, v, top + 0.35, L - 0.2, edgeY - top - 0.6, 0.05, 0);
       const nb = Math.max(3, Math.round(L / 4));
@@ -386,12 +389,12 @@ export class Metrovia {
       }
     }
     bx(gl, 0, 0, edgeY + 0.8, L - 2, 0.06, 0.3, '#fff1c8');
-    for (let k = -1; k <= 1; k++) {
-      bx(b, k * L * 0.25 + 2, 0, top + 0.42, 2.4, 0.08, 0.6, COL.bench);
-      for (const e of [-1, 1]) bx(b, k * L * 0.25 + 2 + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
+    for (const u of bancas(s)) {
+      bx(b, u, 0, top + 0.42, 2.4, 0.08, 0.6, COL.bench);
+      for (const e of [-1, 1]) bx(b, u + e, 0, top, 0.1, 0.42, 0.5, COL.steel);
     }
-    g.add(this.north.mesh(b));
-    g.add(new THREE.Mesh(gl.build(), glowMat));
+    const T = (g.userData.techo = [this.north.mesh(tch), new THREE.Mesh(gl.build(), glowMat)]);
+    g.add(this.north.mesh(b), ...T);
     const glass = new THREE.Mesh(this._agb.build(), apGlassMat);
     glass.renderOrder = 2;
     g.add(glass);

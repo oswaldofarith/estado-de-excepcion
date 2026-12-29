@@ -6,7 +6,8 @@ import { gente, setPersonK } from './gente.js';
 import { newGaze, pickGaze } from './mirada.js';
 import { nuevoRato, rato, CERCA } from './ratos.js';
 import { heightAt } from './terrain.js';
-import { groundY, tickSuelo } from './suelo.js';
+import { pisoPie, tickSuelo } from './suelo.js';
+import { pisoAnden } from './anden.js';
 import { input } from './input.js';
 import { carPanels, panelOpen, setPanel } from './car3d.js';
 import { openDoor, closeDoor, doorAngle, doorK, tickDoors, specOf } from './puerta.js';
@@ -213,7 +214,7 @@ export class Player {
     const r = this.toCar(f, side, this.pos.x, this.pos.z), rel = angDiff(f.h, this.heading);
     const root = { x: r.x, z: r.z, yaw: -side * rel, y: m.position.y - f.y, s: m.scale.x };
     const ref = this.gy ?? m.position.y;
-    solvePose(P, root, e.S.seat.y, (x, z) => { const q = this.toWorld(f, side, x, z); return groundY(q.x, q.z, ref) - f.y; }, o);
+    solvePose(P, root, e.S.seat.y, (x, z) => { const q = this.toWorld(f, side, x, z); return pisoPie(q.x, q.z, ref) - f.y; }, o);
     if (side > 0) mirrorPose(o);
     o.fist = Math.max(P.fistL || 0, P.fistR || 0) * 0.8;
     o.w = w;
@@ -242,7 +243,7 @@ export class Player {
       this.sizeTo(rem < 2.2 * this.mesh.scale.x ? e.ds : e.S0, dt);
       tickSuelo(this.pos.x, this.pos.z);
       this.sync(dt); this.synced = true;
-      animateHero(this.mesh, this.speed, dt, angDiff(h0, this.heading) / Math.max(dt, 1e-3), groundY);
+      animateHero(this.mesh, this.speed, dt, angDiff(h0, this.heading) / Math.max(dt, 1e-3), pisoPie);
       // ya en la puerta, y el que salía ya salió: abre
       const wait = e.out && e.out.st === 'exit' && e.t < 1.6;
       if (there && ((Math.abs(angDiff(this.heading, f.h - side * e.yaw)) < 0.35 && !wait) || e.wt > 4.5)) {
@@ -267,7 +268,7 @@ export class Player {
       this.sizeTo(e.bt > plan.T * 0.28 ? plan.s1 : e.ds, dt);
       this.sync(dt); this.synced = true;
       this.poseIn(e, f, P, smooth(e.w), dt);
-      animateHero(this.mesh, 0, dt, 0, groundY);
+      animateHero(this.mesh, 0, dt, 0, pisoPie);
       if (e.bt >= plan.T) return this.finishEnter();
     }
     e.lx = this.pos.x; e.lz = this.pos.z;
@@ -420,7 +421,7 @@ export class Player {
       // (fVx, fVz): el paso hacia el golpe, el vuelo de la patada con salto o el empujón de un golpe recibido
       this.pos.x += (fx * sp + (this.fVx || 0) + (fm ? fm.x : 0)) * dt;
       this.pos.z += (fz * sp + (this.fVz || 0) + (fm ? fm.z : 0)) * dt;
-      this.world.collide(this.pos, 0.45, _push);
+      this.world.collide(this.pos, 0.45, _push, true);
       // empuje de los carros
       for (const v of this.traffic.vehicles) {
         const ox = this.pos.x - v.pos.x, oz = this.pos.z - v.pos.z;
@@ -441,7 +442,7 @@ export class Player {
       this.gz ??= newGaze();
       const u = this.mesh.userData;
       u.gesto = rato(this.rt ??= nuevoRato(), u, !fm && !this.leaving && this.speed < 0.1 && Math.abs(turn) < 0.4 && !u.act && !u.board && !(u.fl && u.fl.c), () => this.solo(), dt);
-      animateHero(this.mesh, fm ? fm.paso : this.speed, dt, turn, groundY, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
+      animateHero(this.mesh, fm ? fm.paso : this.speed, dt, turn, pisoPie, pickGaze(this.gz, this.pos.x, this.pos.z, this.heading, this.speed, this.traffic, dt));
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
     this.nearPanel = this.near ? this.panelNear(this.near) : null;
@@ -463,8 +464,9 @@ export class Player {
     let y;
     if (this.vehicle) { y = heightAt(x, z); this.gy = null; }
     else {
-      const t = groundY(x, z, this.gy ?? undefined);
-      y = dt > 0 && this.gy != null && Math.abs(t - this.gy) < 1.5 ? this.gy + (t - this.gy) * Math.min(1, dt * 12) : t;
+      // (en los escalones de la Metrovía se acomoda más rápido: corriendo iba quedando metido al subir y en el aire al bajar)
+      const t = pisoPie(x, z, this.gy ?? undefined, true), k = pisoAnden(x, z) > -Infinity ? 18 : 12;
+      y = dt > 0 && this.gy != null && Math.abs(t - this.gy) < 1.5 ? this.gy + (t - this.gy) * Math.min(1, dt * k) : t;
       this.gy = y;
     }
     this.mesh.position.set(x, y, z);

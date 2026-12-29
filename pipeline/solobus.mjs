@@ -10,6 +10,7 @@ const { Builder } = await import('../src/geom.js');
 const { addStreetDetail } = await import('../src/streets.js');
 const { planoDeCalles, vecinasDeRegion, dibujarCalzadas } = await import('../src/veredas.js');
 const { enEstacion } = await import('../src/metrovia.js');
+const { RAMPA, escaleraDe } = await import('../src/anden.js');
 const T = await import('../src/terrain.js');
 
 const root = new URL('../', import.meta.url);
@@ -124,7 +125,7 @@ export function marco(s, { sd, fwd }) {
     const c = Math.cos(o.a), n = Math.sin(o.a), baja = o.k === 'p' || o.k === 't';
     const caja = (a, b, w, k) => { const e = [[a, -w], [b, -w], [b, w], [a, w]].map(([u, v]) => UV(o.x + u * c - v * n, o.z + u * n + v * c)); for (const p of [[e[0], e[1], e[2]], [e[0], e[2], e[3]]]) tri.push({ p, u0: Math.min(...p.map((q) => q[0])), u1: Math.max(...p.map((q) => q[0])), v0: Math.min(...p.map((q) => q[1])), v1: Math.max(...p.map((q) => q[1])), k }); };
     caja(-o.l / 2, o.l / 2, o.w / 2, 'andén');
-    if (!baja) { caja(-o.l / 2 - 7, -o.l / 2, 1.14, 'rampa'); caja(o.l / 2, o.l / 2 + 1.4, 1, 'escalera'); }
+    if (!baja) { caja(-o.l / 2 - RAMPA, -o.l / 2, 1.14, 'rampa'); caja(o.l / 2, o.l / 2 + escaleraDe(o).l, 1, 'escalera'); }
   }
   return { s, sd, fwd, P, UV, tri, calles, a: Math.atan2(uz, ux), v: s.w / 2 + DOCK };
 }
