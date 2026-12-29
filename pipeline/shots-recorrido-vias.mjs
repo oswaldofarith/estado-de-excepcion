@@ -226,6 +226,25 @@ if (parte === 'fotos') {
       await vistas(`${f.id}-medio`, ...(largo || M), f.P); await vistas(`${f.id}-ini`, ...f.P[f.b[0]], f.P); if (f.L > 150) await vistas(`${f.id}-fin`, ...f.P[f.b[1]], f.P);
     } catch (e) { nota({ id: f.id, error: String(e).slice(0, 200) }); }
   }
+} else if (parte === 'choque') {
+  // con qué choca en medio de un puente: lo que hay a 12 m en el momento del golpe, y una foto
+  const Q = [['p73', 'propio', 1], ['p73', 'rig_p0', 1], ['p29', 'propio', 1], ['p12', 'propio', 1], ['p67', 'rig_p0', 1], ['p34', 'rig_p0', 1], ['p37', 'propio', 1]];
+  for (const [id, tipo, dir] of mio(Q)) {
+    const f = S.puentes.find((q) => q.id === id); if (!f) { nota({ id, falta: 1 }); continue; }
+    try {
+      const r = await E(async ([f, tipo, dir]) => {
+        const g = window.__gye, H = window.__H, W = g.world, L = dir > 0 ? f.P : [...f.P].reverse(), h = Math.atan2(L[1][1] - L[0][1], L[1][0] - L[0][0]);
+        await H.listo(L[0][0], L[0][1], h); const v = H.nuevo(tipo, L[0][0], L[0][1], h); H.sube(v); H.solo(); if (v !== g.ownCar) H.pon(g.ownCar, L[0][0] + 900, L[0][1] + 900, 0); await H.corre(0.6);
+        H.r = H.trazo(L); H.piloto(20); const G = [], vistos = [];
+        await H.corre(25 + (f.L + 140) / 7, (v) => { if (!v) return true;
+          if (v.impact > 6 && G.length < 3) { const cerca = g.traffic.vehicles.filter((o) => o !== v && Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < 14).map((o) => [o.type, Math.round(o.pos.x), Math.round(o.pos.z), +o.absSpeed.toFixed(1), !!o.ai, !!o.keep, o.driver || '']); const cu = Math.cos(v.heading), su = Math.sin(v.heading), bl = []; for (let a = -2; a < 9; a++) for (let b = -4; b < 5; b++) if (W.blocked(v.pos.x + cu * a - su * b, v.pos.z + su * a + cu * b)) bl.push([a, b]); G.push({ x: +v.pos.x.toFixed(1), z: +v.pos.z.toFixed(1), y: +v.y.toFixed(2), rumbo: +v.heading.toFixed(2), imp: +v.impact.toFixed(1), cerca, bloqueado: bl.slice(0, 20), peds: g.traffic.peds.filter((o) => Math.hypot(o.pos.x - v.pos.x, o.pos.z - v.pos.z) < 8).length }); return true; }
+          return H.r.d < 8; });
+        H.p.piloto = null; const x = v.pos.x, z = v.pos.z; return { id: f.id, tipo, G, x, z, n: g.traffic.vehicles.length, h: v.heading };
+      }, [f, tipo, dir]);
+      nota(r); if (r.G.length) { await foto(`choque-${id}-${tipo}-1`, [r.x - Math.cos(r.h) * 16, 9, r.z - Math.sin(r.h) * 16, r.x + Math.cos(r.h) * 6, 0, r.z + Math.sin(r.h) * 6, 55]); await foto(`choque-${id}-${tipo}-2`, [r.x, 45, r.z + 14, r.x, 0, r.z, 55]); }
+      await E(() => { const g = window.__gye, H = window.__H, v = g.player.vehicle; if (v !== g.ownCar) { H.sube(g.ownCar); g.traffic.removeVehicle(v); } });
+    } catch (e) { nota({ id, error: String(e).slice(0, 200) }); }
+  }
 } else if (parte === 'trafico') {
   // con tráfico: parado junto a cada paso o puente, mira a qué altura va cada carro y cuáles se quedan trabados
   const L = await E((ps) => { const el = window.__gye.elevated, r = []; el.paths.forEach((p, i) => { const S = el.samples(p, p.sA, p.sB, 5), m = S[Math.floor(S.length / 2)]; if (!r.some((q) => Math.hypot(q.x - m.x, q.z - m.z) < 160)) r.push({ id: 'via' + i, n: p.n, x: m.x, z: m.z }); }); for (const f of ps) { const m = f.P[f.b[0]]; if (!r.some((q) => Math.hypot(q.x - m[0], q.z - m[1]) < 160)) r.push({ id: f.id, n: f.n, x: m[0], z: m[1] }); } return r; }, S.puentes);

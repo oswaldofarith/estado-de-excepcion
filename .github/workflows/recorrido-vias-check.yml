@@ -53,6 +53,8 @@ jobs:
           - { n: pie-1, c: "recorrido-vias capturas pie 1 2" }
           - { n: detalle-0, c: "recorrido-vias capturas detalle 0 2" }
           - { n: detalle-1, c: "recorrido-vias capturas detalle 1 2" }
+          - { n: choque-0, c: "recorrido-vias capturas choque 0 2" }
+          - { n: choque-1, c: "recorrido-vias capturas choque 1 2" }
           - { n: pesados-0, c: "recorrido-vias capturas pesados 0 3" }
           - { n: pesados-1, c: "recorrido-vias capturas pesados 1 3" }
           - { n: pesados-2, c: "recorrido-vias capturas pesados 2 3" }
