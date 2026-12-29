@@ -34,7 +34,10 @@ async function play(page, phone) {
   await waitFor(page, () => document.getElementById('start').classList.contains('hidden'), null, 8000);
   await page.waitForTimeout(2500);
 }
+// en el celular de pie, en Vehículos, la lista y las opciones del escogido se turnan debajo del modelo
+const aLista = async (page, phone) => { if (phone && await page.evaluate(() => { const a = document.getElementById('admin'); return a.classList.contains('en-autos') && a.classList.contains('ver-opts'); })) { await page.tap('#admin [data-ver="lista"]'); await page.waitForTimeout(150); } };
 async function pick(page, id, phone) {
+  await aLista(page, phone);
   const sel = `#admin [data-id="${id}"]`;
   await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.scrollIntoView({ block: 'center' }); }, sel);
   if (phone) await page.tap(sel + ' .txt'); else await page.click(sel + ' .txt');
@@ -48,6 +51,7 @@ async function tab(page, t, phone) {
   return page.evaluate((x) => window.__gye.admin.tab === x, t);
 }
 async function flip(page, id, phone) {
+  await aLista(page, phone);
   const sel = `#admin [data-sw="${id}"]`;
   await page.evaluate((s) => { const el = document.querySelector(s); if (el) el.scrollIntoView({ block: 'center' }); }, sel);
   if (phone) await page.tap(sel); else await page.click(sel);
@@ -120,16 +124,16 @@ async function run(size, phone) {
   const spinOff = await page.evaluate(() => window.__gye.admin.controls.autoRotate === false);
   check(size, 'al tocar el visor deja de girar solo', spinOff);
   // color: un tono de la lista y luego taxi
-  const paint = await page.evaluate(() => { const b = [...document.querySelectorAll('#admin [data-paint]')].filter((x) => x.dataset.paint !== 'taxi' && !x.classList.contains('on')); return b.length > 4 ? b[4].dataset.paint : null; });
+  const paint = await page.evaluate(() => { const b = [...document.querySelectorAll('#admin [data-paint]')].filter((x) => x.dataset.paint !== 'taxi' && x.getAttribute('aria-pressed') !== 'true'); return b.length > 4 ? b[4].dataset.paint : null; });
   if (phone) await page.tap(`#admin [data-paint="${paint}"]`); else await page.click(`#admin [data-paint="${paint}"]`);
   await loaded(page);
   await page.waitForTimeout(700);
   const st1 = await stored(page);
   const model = carId.slice(4);
-  check(size, 'cambiar el color se ve y se recuerda', st1.paint && st1.paint[model] === paint && (await page.evaluate((c) => { const b = document.querySelector(`#admin [data-paint="${c}"]`); return b && b.classList.contains('on'); }, paint)), paint);
+  check(size, 'cambiar el color se ve y se recuerda', st1.paint && st1.paint[model] === paint && (await page.evaluate((c) => { const b = document.querySelector(`#admin [data-paint="${c}"]`); return b && b.getAttribute('aria-pressed') === 'true'; }, paint)), paint);
   await shot(page, P('03-carro-color'));
 
-  // colores en la calle y frecuencia por sector, debajo del carro en la lista
+  // colores en la calle y frecuencia por sector, debajo del modelo
   const ed = `#admin .adm-edit[data-edit="${model}"]`;
   check(size, 'debajo del carro escogido están sus colores y la frecuencia', await page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.querySelectorAll('.chip').length >= 10 && e.querySelectorAll('[data-freq]').length === 8; }, ed));
   await page.evaluate((s) => { const i = document.querySelector(s + ' input[data-coladd]'); i.value = '#00a86b'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, ed);
@@ -137,10 +141,13 @@ async function run(size, phone) {
   await page.waitForTimeout(500);
   let cs = (await stored(page)).colors || {};
   check(size, 'agregar un color con el selector', (cs[model] || []).includes('#00a86b') && (cs[model] || []).length === 14, JSON.stringify(cs[model]));
-  const first = await page.evaluate((s) => document.querySelector(s + ' [data-colrm]').dataset.colrm, ed);
-  const xs = `${ed} [data-colrm="${first}"]`;
-  await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), xs);
-  if (phone) await page.tap(xs); else await page.click(xs);
+  // se toca el primero y se lo quita
+  const first = await page.evaluate((s) => document.querySelector(s + ' .chip [data-paint]').dataset.paint, ed);
+  for (const xs of [`${ed} [data-paint="${first}"]`, `${ed} [data-colrm="${first}"]`]) {
+    await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), xs);
+    if (phone) await page.tap(xs); else await page.click(xs);
+    await page.waitForTimeout(300);
+  }
   await page.waitForTimeout(400);
   cs = (await stored(page)).colors || {};
   check(size, 'quitar un color', !(cs[model] || []).includes(first) && (cs[model] || []).length === 13, first);
@@ -263,7 +270,7 @@ async function run(size, phone) {
   await pick(page, carId, phone);
   await loaded(page);
   await page.waitForTimeout(800);
-  const taxiOn = await page.evaluate((t) => { const b = document.querySelector(t ? '#admin .adm-info [data-paint="taxi"]' : '#admin .adm-info [data-paint="#00a86b"]'); return !!b && b.classList.contains('on'); }, canTaxi);
+  const taxiOn = await page.evaluate((t) => { const b = document.querySelector(t ? '#admin [data-paint="taxi"]' : '#admin [data-paint="#00a86b"]'); return !!b && b.getAttribute('aria-pressed') === 'true'; }, canTaxi);
   check(size, 'al recargar recuerda el color del visor', taxiOn);
   const st3 = await stored(page);
   check(size, 'al recargar siguen los colores y la frecuencia', (st3.colors[carModel] || []).includes('#00a86b') && st3.freq[carModel] && st3.freq[carModel].centro === 0);
@@ -302,6 +309,10 @@ async function run(size, phone) {
   check(size, 'el juego queda en pausa', t0 === t1, `${t0} → ${t1}`);
   await shot(page, P('14-abierto-jugando'));
   // reglas del juego: persecución de policías y militares, y daño de los vehículos
+  // (en Vehículos las reglas van plegadas arriba de la lista)
+  await aLista(page, phone);
+  if (phone) await page.tap('#admin details.adm-rules summary'); else await page.click('#admin details.adm-rules summary');
+  await page.waitForTimeout(200);
   const ruleTap = async (k) => { const sel = `#admin [data-rule="${k}"]`; if (phone) await page.tap(sel); else await page.click(sel); await page.waitForTimeout(300); };
   const rules = await page.evaluate(() => [...document.querySelectorAll('#admin [data-rule]')].map((b) => b.dataset.rule + '=' + b.getAttribute('aria-checked')));
   check(size, 'las reglas (persecución, daño, lluvia, día y noche) están, encendidas', rules.join() === 'juego:persecucion=true,juego:dano=true,juego:lluvia=true,juego:diaynoche=true', rules.join());
@@ -454,6 +465,7 @@ async function run(size, phone) {
   await page.waitForTimeout(500);
 
   // encender todo otra vez
+  await aLista(page, phone);
   if (phone) await page.tap('#admin [data-reset]'); else await page.click('#admin [data-reset]');
   await page.waitForTimeout(300);
   check(size, '«Encender todo» deja todo encendido', ((await stored(page)).off || []).length === 0);
