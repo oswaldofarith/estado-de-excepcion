@@ -128,7 +128,7 @@ for (const size of ['pc', 'bajo', 'tel', 'inicios']) {
   if (tel) await repite('viveres'); else await page.keyboard.press('Enter'); // la primera de la lista ya está elegida
   check(size, 'Víveres: se cierra, te lleva y se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen && window.__gye.missions.replay, 120000), JSON.stringify(await st()));
   s = await page.evaluate(() => { const g = window.__gye, p = g.missions.places.aracely; return Math.hypot(g.player.pos.x - p.x, g.player.pos.z - p.z); });
-  check(size, 'Víveres: quedaste junto a la Señora Aracely', s < 6, s.toFixed(1) + ' m');
+  check(size, 'Víveres: quedaste junto a la Señora Chelita', s < 6, s.toFixed(1) + ' m');
   await page.waitForTimeout(1200); await shot('5-repite-escena');
   if (tel) await page.tap('#talk .tk-skip'); else await page.keyboard.press('Escape');
   await waitFor(page, () => !window.__gye.missions.talk.isOpen, 5000); await page.waitForTimeout(1500);

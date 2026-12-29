@@ -1,6 +1,6 @@
 // Prueba de las misiones con historia en un Chromium sin pantalla (computadora y teléfono):
 // cada misión llega como mensaje al teléfono del juego (app QuéFue, tecla P o 📱) y se acepta respondiendo
-// en el chat (la primera vez, antes se dice «ahorita no»); empieza en Sauces 9, camina hasta Señora Aracely y abre la escena de diálogo (con capturas de los retratos),
+// en el chat (la primera vez, antes se dice «ahorita no»); empieza en Sauces 9, camina hasta Señora Chelita y abre la escena de diálogo (con capturas de los retratos),
 // la pasa con Enter (o tocando), sube al Deepal y juega las cinco misiones del primer capítulo llevando el
 // carro de un lugar a otro (la prueba lo traslada), con el seguimiento y la escapada de la camioneta gris.
 // Al final revisa el pago, que el avance quede guardado y que siga ahí al recargar la página.
@@ -137,7 +137,7 @@ for (const size of ['pc', 'tel']) {
   check(size, 'los diez lugares de la historia', Object.keys(pl).length === 10, JSON.stringify(pl));
   check(size, 'nadie espera en la vereda antes del mensaje', await page.evaluate(() => !window.__gye.missions.people.has('aracely') && !window.__gye.missions.markPoint()));
   await acceptByPhone(page, tel, size, 'aracely', 'viveres', { decline: true, shots: `${size}-0` });
-  check(size, 'Señora Aracely espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('aracely'), 8000));
+  check(size, 'Señora Chelita espera cerca del inicio', await waitFor(page, () => window.__gye.missions.people.has('aracely'), 8000));
   check(size, 'el 💬 de la misión en el mapa', await page.evaluate(() => !!window.__gye.missions.markPoint()));
   await page.waitForTimeout(5500);
   await page.screenshot({ path: `${out}/${size}-0-inicio.png` });
@@ -145,16 +145,16 @@ for (const size of ['pc', 'tel']) {
   // ---------- 1: Víveres ----------
   await page.evaluate(() => { const g = window.__gye, p = g.missions.places.aracely, P = g.player; P.pos.x = p.x + Math.cos(p.h + Math.PI) * 7; P.pos.z = p.z + Math.sin(p.h + Math.PI) * 7; P.heading = p.h; });
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${out}/${size}-1-aracely.png` });
+  await page.screenshot({ path: `${out}/${size}-1-chelita.png` });
   await page.evaluate(() => { const g = window.__gye, p = g.missions.places.aracely, P = g.player; P.pos.x = p.x + Math.cos(p.h + Math.PI) * 2.5; P.pos.z = p.z + Math.sin(p.h + Math.PI) * 2.5; });
-  check(size, 'al llegar a Señora Aracely se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 6000));
+  check(size, 'al llegar a Señora Chelita se abre la escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 6000));
   check(size, 'la escena se ve', await page.evaluate(() => { const t = document.getElementById('talk'); return !!t && !t.classList.contains('hidden') && t.getBoundingClientRect().height > 300; }));
   await page.waitForTimeout(1200);
   const imgs = await page.evaluate(() => [...document.querySelectorAll('#talk .tk-fig:not(.hidden) img')].map((i) => ({ id: i.dataset.id, ok: i.complete && i.naturalWidth > 0 })));
   check(size, 'los dos retratos cargan', imgs.length === 2 && imgs.every((i) => i.ok), JSON.stringify(imgs));
   check(size, 'la postal de fondo carga', await waitFor(page, () => { const i = document.querySelector('#talk .tk-bg img'); return document.querySelector('#talk .tk-bg.on') && i.naturalWidth > 0; }, 15000), await page.evaluate(() => { const i = document.querySelector('#talk .tk-bg img'); return i.currentSrc + ' ' + i.naturalWidth + 'x' + i.naturalHeight; }));
   check(size, 'el protagonista va con su retrato enmarcado', await page.evaluate(() => document.querySelector('#talk .tk-left').classList.contains('framed')));
-  await shotLine(page, tel, `${size}-2-dialogo-aracely.png`);
+  await shotLine(page, tel, `${size}-2-dialogo-chelita.png`);
   check(size, 'el juego se pausa con la escena abierta', await page.evaluate(async () => { const v = window.__gye.daynight.hour; await new Promise((r) => setTimeout(r, 600)); return window.__gye.daynight.hour === v; }));
   // siguiente línea: habla el protagonista
   await adv(page, tel);
@@ -271,12 +271,12 @@ for (const size of ['pc', 'tel']) {
 
   // ---------- 5: Antes del toque de queda (empieza sola) ----------
   check(size, 'misión 5 empieza sola', await waitFor(page, () => window.__gye.missions.talk.isOpen, 90000));
-  check(size, 'misión 5: la Señora Aracely avisa por el teléfono', await waitFor(page, () => window.__gye.phone.thread('aracely', false).msgs.some((m) => /toque de queda/.test(m.text || '')), 8000));
+  check(size, 'misión 5: la Señora Chelita avisa por el teléfono', await waitFor(page, () => window.__gye.phone.thread('aracely', false).msgs.some((m) => /toque de queda/.test(m.text || '')), 8000));
   await page.waitForTimeout(500);
   await shotLine(page, tel, `${size}-13-narrador.png`);
   await skip(page, tel);
   await goNear(page, 'aracely', 5);
-  check(size, 'misión 5: vuelve donde la Señora Aracely', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
+  check(size, 'misión 5: vuelve donde la Señora Chelita', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
   await page.waitForTimeout(400);
   await skip(page, tel);
   s = await state(page);
