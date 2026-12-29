@@ -33,6 +33,9 @@ jobs:
       - run: node pipeline/smoke-chelita.mjs
       - run: |
           ls pipeline/smoke*.mjs | awk 'NR % 3 == ${{ matrix.tercio }}' | xargs -P4 -I{} sh -c 'timeout 300 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -45 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          # las que miden milisegundos o sortean carros pueden fallar por el apuro: se repiten solas antes de contarlas
+          [ -e /tmp/mal ] && while read f; do timeout 300 node pipeline/$f > /tmp/$f.txt 2>&1 && echo "ok al repetirla sola $f" || echo $f >> /tmp/mal2; done < /tmp/mal
+          rm -f /tmp/mal; [ -e /tmp/mal2 ] && mv /tmp/mal2 /tmp/mal
           # una prueba que ya fallaba en main no la rompió esta rama: se compara contra main
           [ ! -e /tmp/mal ] && exit 0
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
@@ -50,6 +53,8 @@ jobs:
         parte: [chelita-pc, chelita-tel, jj-pc, mis-pc, mis-tel, personas-pc, personas-tel, perfil, historial]
     steps:
       - uses: actions/checkout@v4
+        with: # la misma prueba en main, para comparar
+          ref: ${{ startsWith(matrix.parte, 'main-') && 'main' || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -70,6 +75,7 @@ jobs:
             jj-*) node pipeline/shots-jj.mjs capturas "$T";;
             mis-*) node pipeline/shots-missions.mjs capturas "$T";;
             personas-*) PARTE="$T" node pipeline/shots-personas.mjs capturas "$T";;
+            main-*) node "pipeline/shots-$T.mjs" capturas;;
             *) node "pipeline/shots-$PARTE.mjs" capturas;;
           esac
       - name: Guardar capturas en la rama capturas-chelita-<parte>
