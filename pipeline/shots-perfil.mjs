@@ -63,7 +63,7 @@ for (const size of ['pc', 'tel']) {
   });
   await foto('su foto en «escribiendo…»', '#phone .ph-ghost .ph-av', 'foto-baby');
   await foto('la de JJ, sin el marco', '#phone [data-chat="jj"] .ph-av', 'foto-jj');
-  await foto('la de la Señora Aracely, sin el marco', '#phone [data-chat="aracely"] .ph-av', 'foto-aracely');
+  await foto('la de la Señora Chelita, sin el marco', '#phone [data-chat="aracely"] .ph-av', 'foto-chelita');
   for (const who of ['kleber', 'karina', 'lalo']) await foto(`la de ${who}`, `#phone [data-chat="${who}"] .ph-av`);
   await page.waitForTimeout(700);
   await shot('4-contactos');
