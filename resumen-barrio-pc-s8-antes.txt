@@ -1,0 +1,8 @@
+barrio-pc-s8-antes: {"cruce":[["residential",8,"una vía"],["residential",8,"una vía"],["residential",8,"una vía"]],"lugar":[1330.127979053069,-11656.86152369122],"carros":30}
+barrio-pc-s8-antes: en 160 s, detenidos 0.1% del tiempo (y 5.4% detrás de un carro estacionado), fila de hasta 1 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 5, golpes fuertes 2.5, gente en el piso 0; tráfico 0.893 ms por cuadro (99%: 4.20); {"m_chevrolet_sail":1,"m_chevrolet_aveo":1,"m_suzuki_swift":1,"m_deepal_s05":1,"m_hyundai_sonata":1}
+  10 s: #5 m_chevrolet_sail 85.8,-4.9 h149 residential 5s por m_renault_logan 78.1,-2.6
+  80 s: #11 m_chery_tiggo_7_pro 69.8,2.5 h-4 residential 7s por m_renault_logan 78.1,-2.6
+  90 s: #14 cnel_poer 69.4,2.6 h-5 residential 6s por m_renault_logan 78.1,-2.6
+  120 s: #11 m_great_wall_ora_5 70.0,2.8 h-7 residential 5s por m_renault_logan 78.1,-2.6
+  130 s: #9 m_renault_logan_tx -58.5,-13.0 h187 residential 6s por muni_dmax -64.8,-15.5
+ok   sin errores en la página 

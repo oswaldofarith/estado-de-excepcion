@@ -1,0 +1,12 @@
+km17-pc-s5-ahora: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":30}
+km17-pc-s5-ahora: en 160 s, detenidos 2.0% del tiempo (y 4.1% detrás de un carro estacionado), fila de hasta 5 (cada 10 s: 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0), pasaron 33, golpes fuertes 12.5, gente en el piso 7; tráfico 1.592 ms por cuadro (99%: 7.80); {"bus_urbano":1,"m_nissan_versa":1,"m_chevrolet_aveo":3,"m_renault_logan_tx":2,"trailer40":5,"m_hyundai_grand_i10":2,"trailer20":1,"m_nissan_versa_tx":1,"m_chevrolet_tracker":1,"camion":4,"m_hyundai_creta":3,"m_renault_duster":2,"trailerVan":1,"m_ceibo_chongon":1,"cnel_poer":1,"m_chery_tiggo_2_pro":1,"m_suzuki_swift":1,"m_kia_picanto":1,"basura":1}
+  60 s: #3 trailer40 -1.8,30.9 h-87 trunk 5s por #6 -1.3,20.8 | #6 camion -1.3,20.8 h-87 trunk 6s por peatón -1.7,16.9
+  130 s: #2 basura 42.3,11.7 h199 residential 13s por m_chevrolet_spark 29.0,6.5 | #13 basura 62.4,17.4 h-168 residential 7s por mil_poer 48.6,11.3
+  140 s: #2 basura 42.3,11.7 h199 residential 23s por m_chevrolet_spark 29.0,6.5
+  150 s: #2 basura 42.3,11.7 h199 residential 33s por m_chevrolet_spark 29.0,6.5
+  160 s: #2 basura 42.3,11.7 h199 residential 43s por m_chevrolet_spark 29.0,6.5
+ok   pasan carros 33
+ok   los estacionados no hacen fila 4.1%
+ok   no quedan trabados 2.0%
+ok   posiciones válidas 0
+ok   sin errores en la página 

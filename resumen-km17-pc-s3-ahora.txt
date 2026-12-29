@@ -1,0 +1,7 @@
+km17-pc-s3-ahora: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":30}
+km17-pc-s3-ahora: en 160 s, detenidos 0.7% del tiempo (y 0.0% detrás de un carro estacionado), fila de hasta 3 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 36, golpes fuertes 1, gente en el piso 7; tráfico 1.372 ms por cuadro (99%: 5.90); {"m_renault_logan_tx":1,"trailer20":1,"camion":3,"m_chevrolet_sail":1,"trailer40":6,"cnel_poer":2,"m_hyundai_grand_i10_tx":1,"m_kia_sonet":1,"m_kia_picanto":2,"m_chery_tiggo_7_pro":1,"m_chevrolet_aveo":1,"bus_urbano":4,"m_nissan_versa":1,"m_renault_logan":1,"m_hyundai_sonata":1,"m_toyota_hilux":2,"m_hyundai_tucson":1,"m_haval_h6":1,"m_chevrolet_spark":1,"m_nissan_versa_tx":1,"trailerVan":1,"m_deepal_s05":1,"m_renault_duster":1}
+ok   pasan carros 36
+ok   los estacionados no hacen fila 0.0%
+ok   no quedan trabados 0.7%
+ok   posiciones válidas 0
+ok   sin errores en la página 

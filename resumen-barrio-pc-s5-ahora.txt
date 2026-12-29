@@ -1,0 +1,20 @@
+barrio-pc-s5-ahora: {"cruce":[["residential",8,"una vía"],["residential",8,"una vía"],["residential",8,"una vía"]],"lugar":[1330.127979053069,-11656.86152369122],"carros":30}
+barrio-pc-s5-ahora: en 160 s, detenidos 0.4% del tiempo (y 38.8% detrás de un carro estacionado), fila de hasta 1 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 0, golpes fuertes 0, gente en el piso 2; tráfico 1.123 ms por cuadro (99%: 5.00); {}
+  40 s: #11 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 15s por m_toyota_hilux 11.6,-2.8
+  50 s: #10 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 25s por m_toyota_hilux 11.6,-2.8
+  60 s: #10 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 35s por m_toyota_hilux 11.6,-2.8
+  70 s: #8 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 45s por m_toyota_hilux 11.6,-2.8
+  80 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 9s por mil_poer 28.2,-4.5 | #8 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 55s por m_toyota_hilux 11.6,-2.8
+  90 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 19s por mil_poer 28.2,-4.5 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 65s por m_toyota_hilux 11.6,-2.8
+  100 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 29s por mil_poer 28.2,-4.5 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 75s por m_toyota_hilux 11.6,-2.8
+  110 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 39s por mil_poer 28.2,-4.5 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 85s por m_toyota_hilux 11.6,-2.8
+  120 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 49s por mil_poer 28.2,-4.5 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 95s por m_toyota_hilux 11.6,-2.8
+  130 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 59s por mil_poer 28.2,-4.5 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 105s por m_toyota_hilux 11.6,-2.8 | #17 m_chevrolet_aveo_tx 49.0,-5.0 h-178 residential 10s por #5 38.9,-5.1
+  140 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 69s por mil_poer 28.2,-4.5 | #6 m_nissan_versa_tx 3.8,4.1 h-1822 residential 8s por m_toyota_hilux 11.6,-2.8 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 115s por m_toyota_hilux 11.6,-2.8 | #17 m_chevrolet_aveo_tx 49.0,-5.0 h-178 residential 20s por #5 38.9,-5.1
+  150 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 79s por mil_poer 28.2,-4.5 | #6 m_nissan_versa_tx 3.8,4.1 h-1822 residential 18s por m_toyota_hilux 11.6,-2.8 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 125s por m_toyota_hilux 11.6,-2.8 | #17 m_chevrolet_aveo_tx 49.0,-5.0 h-178 residential 30s por #5 38.9,-5.1
+  160 s: #5 m_nissan_versa 38.9,-5.1 h-1260 residential 89s por mil_poer 28.2,-4.5 | #6 m_nissan_versa_tx 3.8,4.1 h-1822 residential 28s por m_toyota_hilux 11.6,-2.8 | #7 m_chevrolet_aveo_tx 22.3,-4.2 h-197 residential 135s por m_toyota_hilux 11.6,-2.8 | #16 m_chevrolet_aveo_tx 49.0,-5.0 h-178 residential 40s por #5 38.9,-5.1
+FALLA pasan carros 0
+FALLA los estacionados no hacen fila 38.8%
+ok   no quedan trabados 0.4%
+ok   posiciones válidas 0
+ok   sin errores en la página 

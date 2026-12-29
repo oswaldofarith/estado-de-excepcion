@@ -1,0 +1,3 @@
+barrio-pc-s4-antes: {"cruce":[["residential",8,"una vía"],["residential",8,"una vía"],["residential",8,"una vía"]],"lugar":[1330.127979053069,-11656.86152369122],"carros":30}
+barrio-pc-s4-antes: en 160 s, detenidos 1.0% del tiempo (y 0.2% detrás de un carro estacionado), fila de hasta 1 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 3, golpes fuertes 1, gente en el piso 0; tráfico 1.138 ms por cuadro (99%: 4.50); {"m_nissan_versa_tx":1,"m_chevrolet_sail":1,"m_chevrolet_aveo":1}
+ok   sin errores en la página 

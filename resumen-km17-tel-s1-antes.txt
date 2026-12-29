@@ -1,0 +1,7 @@
+km17-tel-s1-antes: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":17}
+km17-tel-s1-antes: en 160 s, detenidos 18.9% del tiempo (y 0.0% detrás de un carro estacionado), fila de hasta 3 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 3 3 3 3), pasaron 17, golpes fuertes 1, gente en el piso 3; tráfico 1.040 ms por cuadro (99%: 5.30); {"m_chevrolet_sail":3,"m_nissan_versa":1,"bus_urbano":2,"m_great_wall_ora_5":1,"basura":1,"m_renault_duster":1,"m_deepal_s05":2,"m_toyota_hilux":1,"trailer40":1,"m_chevrolet_aveo":1,"trailerVan":1,"m_hyundai_tucson":1,"m_renault_logan":1}
+  130 s: #2 m_hyundai_grand_i10_tx 16.8,3.8 h197 residential 12s por #3 12.8,2.6 | #3 m_chevrolet_aveo 12.8,2.6 h197 residential 14s por #4 7.3,1.1 | #4 m_renault_logan_tx 7.3,1.1 h21 residential 14s por #2 16.8,3.8
+  140 s: #2 m_hyundai_grand_i10_tx 16.8,3.8 h197 residential 22s por #3 12.8,2.6 | #3 m_chevrolet_aveo 12.8,2.6 h197 residential 24s por #4 7.3,1.1 | #4 m_renault_logan_tx 7.3,1.1 h21 residential 24s por #2 16.8,3.8
+  150 s: #2 m_hyundai_grand_i10_tx 16.8,3.8 h197 residential 32s por #3 12.8,2.6 | #3 m_chevrolet_aveo 12.8,2.6 h197 residential 34s por #4 7.3,1.1 | #4 m_renault_logan_tx 7.3,1.1 h21 residential 34s por #2 16.8,3.8
+  160 s: #2 m_hyundai_grand_i10_tx 16.8,3.8 h197 residential 42s por #3 12.8,2.6 | #3 m_chevrolet_aveo 12.8,2.6 h197 residential 44s por #4 7.3,1.1 | #4 m_renault_logan_tx 7.3,1.1 h21 residential 44s por #2 16.8,3.8
+ok   sin errores en la página 

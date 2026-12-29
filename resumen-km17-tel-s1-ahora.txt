@@ -1,0 +1,17 @@
+km17-tel-s1-ahora: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":17}
+km17-tel-s1-ahora: en 160 s, detenidos 0.2% del tiempo (y 13.5% detrás de un carro estacionado), fila de hasta 1 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 21, golpes fuertes 1, gente en el piso 4; tráfico 0.690 ms por cuadro (99%: 3.70); {"m_chevrolet_sail":3,"m_nissan_versa":1,"bus_urbano":3,"m_great_wall_ora_5":2,"trailer40":2,"m_renault_duster":1,"m_chevrolet_aveo":2,"camion":2,"m_renault_logan_tx":1,"m_renault_logan":1,"m_chevrolet_spark":1,"trailerVan":1,"m_toyota_hilux":1}
+  70 s: #3 basura 42.9,11.9 h198 residential 6s por m_hyundai_sonata 29.0,6.5
+  80 s: #3 basura 42.7,11.8 h198 residential 16s por m_hyundai_sonata 29.0,6.5
+  90 s: #3 basura 42.7,11.8 h198 residential 26s por m_hyundai_sonata 29.0,6.5
+  100 s: #2 basura 42.7,11.8 h198 residential 36s por m_hyundai_sonata 29.0,6.5
+  110 s: #2 basura 42.7,11.8 h198 residential 46s por m_hyundai_sonata 29.0,6.5
+  120 s: #2 basura 42.7,11.8 h198 residential 56s por m_hyundai_sonata 29.0,6.5
+  130 s: #2 basura 42.7,11.8 h198 residential 66s por m_hyundai_sonata 29.0,6.5
+  140 s: #2 basura 42.7,11.8 h198 residential 76s por m_hyundai_sonata 29.0,6.5
+  150 s: #2 basura 42.7,11.8 h198 residential 86s por m_hyundai_sonata 29.0,6.5
+  160 s: #2 basura 42.7,11.8 h198 residential 96s por m_hyundai_sonata 29.0,6.5
+ok   pasan carros 21
+ok   los estacionados no hacen fila 13.5%
+ok   no quedan trabados 0.2%
+ok   posiciones válidas 0
+ok   sin errores en la página 

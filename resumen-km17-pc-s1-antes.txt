@@ -1,0 +1,4 @@
+km17-pc-s1-antes: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":30}
+km17-pc-s1-antes: en 160 s, detenidos 0.2% del tiempo (y 1.2% detrás de un carro estacionado), fila de hasta 2 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 28, golpes fuertes 5.5, gente en el piso 3; tráfico 0.803 ms por cuadro (99%: 3.90); {"m_chevrolet_sail":2,"m_nissan_versa":2,"bus_urbano":2,"m_renault_logan":1,"m_chevrolet_sail_tx":1,"trailer40":3,"m_deepal_s05":2,"m_great_wall_ora_5":1,"m_chevrolet_tracker":1,"m_toyota_hilux":1,"cnel_poer":1,"m_suzuki_swift":2,"camion":4,"trailer20":1,"m_chery_tiggo_2_pro":1,"basura":1,"m_renault_duster":1,"m_kia_sonet":1}
+  70 s: #2 m_renault_duster 51.2,14.3 h197 residential 6s por #3 43.0,11.8 | #3 basura 43.0,11.8 h197 residential 8s por m_hyundai_sonata 29.0,6.5
+ok   sin errores en la página 

@@ -1,0 +1,8 @@
+km17-tel-s3-antes: {"cruce":[["residential",8,"doble"],["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":17}
+km17-tel-s3-antes: en 160 s, detenidos 12.5% del tiempo (y 0.0% detrás de un carro estacionado), fila de hasta 2 (cada 10 s: 0 1 0 0 0 0 0 0 0 0 0 0 0 2 2 2 2), pasaron 21, golpes fuertes 4, gente en el piso 5; tráfico 0.622 ms por cuadro (99%: 3.10); {"m_renault_logan_tx":1,"m_chery_tiggo_2_pro":1,"m_chevrolet_sail":1,"trailer20":2,"camion":3,"trailer40":2,"m_hyundai_creta":3,"m_ceibo_chongon":2,"m_toyota_hilux":1,"bus_urbano":1,"m_chevrolet_aveo_tx":1,"m_chevrolet_aveo":1,"m_renault_duster":1,"m_hyundai_tucson":1}
+  10 s: #9 trailer20 -4.0,78.4 h-87 trunk 7s por peatón -4.0,76.4
+  130 s: #2 m_suzuki_swift 12.4,3.1 h21 residential 9s por #4 16.6,3.7 | #4 m_hyundai_sonata 16.6,3.7 h197 residential 8s por #2 12.4,3.1
+  140 s: #2 m_suzuki_swift 12.4,3.1 h21 residential 19s por #3 16.6,3.7 | #3 m_hyundai_sonata 16.6,3.7 h197 residential 19s por #2 12.4,3.1
+  150 s: #2 m_suzuki_swift 12.4,3.1 h21 residential 29s por #3 16.6,3.7 | #3 m_hyundai_sonata 16.6,3.7 h197 residential 29s por #2 12.4,3.1
+  160 s: #2 m_suzuki_swift 12.4,3.1 h21 residential 39s por #3 16.6,3.7 | #3 m_hyundai_sonata 16.6,3.7 h197 residential 38s por #2 12.4,3.1
+ok   sin errores en la página 

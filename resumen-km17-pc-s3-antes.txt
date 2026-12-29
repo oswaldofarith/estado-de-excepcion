@@ -1,0 +1,9 @@
+km17-pc-s3-antes: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":30}
+km17-pc-s3-antes: en 160 s, detenidos 2.4% del tiempo (y 8.4% detrás de un carro estacionado), fila de hasta 2 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 1 2 0 1 0), pasaron 18, golpes fuertes 5, gente en el piso 2; tráfico 0.745 ms por cuadro (99%: 3.30); {"m_renault_logan_tx":2,"m_chery_tiggo_2_pro":1,"m_chevrolet_sail":1,"trailer20":2,"m_chevrolet_spark":1,"camion":1,"trailer40":2,"m_chevrolet_aveo":1,"bus_urbano":1,"m_hyundai_tucson":1,"trailerVan":1,"m_renault_logan":1,"m_toyota_hilux":1,"m_chevrolet_tracker":1,"m_chery_tiggo_7_pro":1}
+  90 s: #14 m_chevrolet_tracker 38.3,10.4 h197 residential 7s por m_nissan_versa 29.0,6.5
+  110 s: #6 basura 42.7,11.7 h197 residential 13s por m_nissan_versa 29.0,6.5 | #13 m_hyundai_tucson 51.0,14.2 h197 residential 12s por #6 42.7,11.7
+  120 s: #6 basura 42.7,11.7 h197 residential 23s por m_nissan_versa 29.0,6.5 | #9 m_chery_tiggo_7_pro 3.0,0.4 h20 residential 11s por #14 13.1,2.6 | #13 m_hyundai_tucson 51.0,14.2 h197 residential 22s por #6 42.7,11.7
+  130 s: #6 basura 42.7,11.7 h197 residential 33s por m_nissan_versa 29.0,6.5 | #9 m_chery_tiggo_7_pro 6.1,1.5 h20 residential 7s por #10 17.5,4.6 | #13 m_hyundai_tucson 51.0,14.2 h197 residential 32s por #6 42.7,11.7 | #14 m_chevrolet_tracker 11.9,2.3 h197 residential 7s por #9 6.1,1.5
+  140 s: #6 basura 42.7,11.7 h197 residential 43s por m_nissan_versa 29.0,6.5 | #13 m_hyundai_tucson 51.0,14.2 h197 residential 42s por #6 42.7,11.7
+  150 s: #5 basura 42.7,11.7 h197 residential 53s por m_nissan_versa 29.0,6.5 | #8 m_chery_tiggo_7_pro 6.7,1.8 h20 residential 12s por #9 10.6,1.0 | #12 m_hyundai_tucson 51.0,14.2 h197 residential 52s por #5 42.7,11.7
+ok   sin errores en la página 

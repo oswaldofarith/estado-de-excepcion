@@ -1,0 +1,7 @@
+barrio-pc-s8-ahora: {"cruce":[["residential",8,"una vía"],["residential",8,"una vía"],["residential",8,"una vía"]],"lugar":[1330.127979053069,-11656.86152369122],"carros":30}
+barrio-pc-s8-ahora: en 160 s, detenidos 0.0% del tiempo (y 1.8% detrás de un carro estacionado), fila de hasta 0 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 3, golpes fuertes 0, gente en el piso 0; tráfico 1.162 ms por cuadro (99%: 5.00); {"m_chevrolet_aveo_tx":1,"m_chevrolet_sail":1,"m_renault_logan_tx":1}
+ok   pasan carros 3
+ok   los estacionados no hacen fila 1.8%
+ok   no quedan trabados 0.0%
+ok   posiciones válidas 0
+ok   sin errores en la página 

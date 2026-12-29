@@ -1,0 +1,3 @@
+barrio-pc-s2-antes: {"cruce":[["residential",8,"una vía"],["residential",8,"una vía"],["residential",8,"una vía"]],"lugar":[1330.127979053069,-11656.86152369122],"carros":30}
+barrio-pc-s2-antes: en 160 s, detenidos 0.0% del tiempo (y 0.0% detrás de un carro estacionado), fila de hasta 0 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 4, golpes fuertes 1, gente en el piso 0; tráfico 0.928 ms por cuadro (99%: 3.90); {"m_chevrolet_aveo_tx":1,"m_toyota_hilux":3}
+ok   sin errores en la página 

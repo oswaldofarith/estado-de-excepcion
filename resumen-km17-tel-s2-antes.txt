@@ -1,0 +1,4 @@
+km17-tel-s2-antes: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":17}
+km17-tel-s2-antes: en 160 s, detenidos 1.3% del tiempo (y 0.2% detrás de un carro estacionado), fila de hasta 3 (cada 10 s: 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 20, golpes fuertes 11, gente en el piso 4; tráfico 0.877 ms por cuadro (99%: 3.90); {"trailer40":1,"m_chevrolet_aveo_tx":2,"trailerVan":2,"m_nissan_versa_tx":1,"camion":3,"m_chery_tiggo_2_pro":2,"m_deepal_s05":1,"bus_urbano":1,"m_chevrolet_aveo":1,"m_haval_h6":1,"m_hyundai_grand_i10":1,"m_ceibo_chongon":1,"trailer20":1,"cnel_poer":1,"m_nissan_versa":1}
+  30 s: #2 m_nissan_versa_tx -0.8,12.7 h-88 trunk 6s por #6 -0.1,-3.8 | #6 trailerVan -0.1,-3.8 h-87 trunk 8s por peatón -0.7,-5.0
+ok   sin errores en la página 

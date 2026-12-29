@@ -1,0 +1,7 @@
+km17-tel-s4-ahora: {"cruce":[["Vía a Daule",6.5,"una vía"],["Vía a Daule",6.5,"una vía"],["residential",8,"doble"]],"lugar":[-7217.596976941319,-17070.58529015192],"carros":17}
+km17-tel-s4-ahora: en 160 s, detenidos 0.0% del tiempo (y 0.0% detrás de un carro estacionado), fila de hasta 0 (cada 10 s: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0), pasaron 24, golpes fuertes 0, gente en el piso 4; tráfico 0.673 ms por cuadro (99%: 3.80); {"bus_urbano":2,"m_kia_sonet":1,"m_chevrolet_tracker":1,"trailer40":2,"m_nissan_versa_tx":2,"m_chevrolet_sail":1,"trailerVan":1,"m_renault_logan_tx":2,"m_chery_tiggo_2_pro":1,"m_hyundai_sonata":3,"m_hyundai_grand_i10_tx":2,"cnel_poer":1,"m_renault_logan":1,"m_chery_tiggo_7_pro":2,"m_chevrolet_sail_tx":1,"trailer20":1}
+ok   pasan carros 24
+ok   los estacionados no hacen fila 0.0%
+ok   no quedan trabados 0.0%
+ok   posiciones válidas 0
+ok   sin errores en la página 
