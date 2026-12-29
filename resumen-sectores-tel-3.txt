@@ -1,0 +1,10 @@
+ok   tel: La Florida: circulan {"mototaxi":6,"otros":517,"yaHabia":6,"max":6,"barrio":"Colinas del Sol","calle":"","suya":true}
+ok   tel: La Florida: sin errores en la consola 
+ok   tel: Pancho Jácome: circulan {"mototaxi":6,"otros":497,"yaHabia":6,"max":6,"barrio":"Francisco Jacome","calle":"","suya":true}
+ok   tel: Pancho Jácome: sin errores en la consola 
+ok   tel: Mapasingue: circulan {"mototaxi":6,"otros":442,"yaHabia":6,"max":6,"barrio":"Mapasingue","calle":"1 Callejón 15-A","suya":true}
+ok   tel: Mapasingue: sin errores en la consola 
+ok   tel: Suburbio: circulan {"mototaxi":6,"otros":505,"yaHabia":6,"max":6,"barrio":"Batallón del Suburbio","calle":"Calle L - Chillanes","suya":true}
+ok   tel: Suburbio: sin errores en la consola 
+ok   tel: El Fortín: circulan {"mototaxi":6,"otros":518,"yaHabia":6,"max":6,"barrio":"Cooperativa El Fortín","calle":"Calle 13","suya":true}
+ok   tel: El Fortín: sin errores en la consola 
