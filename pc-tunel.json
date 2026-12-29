@@ -1,0 +1,33 @@
+{
+ "parte": "tunel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "túnel arriba",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":15.9,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\",\"i\":0.5}"
+  },
+  {
+   "n": "túnel arriba: adentro, y se dibuja junto con la moto",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":15.9,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\",\"i\":0.5}"
+  },
+  {
+   "n": "túnel detras",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":15.9,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\",\"i\":0.5}"
+  },
+  {
+   "n": "túnel detras: adentro, y se dibuja junto con la moto",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":15.9,\"moto\":\"2\",\"suyas\":\"2\",\"lift\":-7.5,\"n\":\"BUS\",\"i\":0.5}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
