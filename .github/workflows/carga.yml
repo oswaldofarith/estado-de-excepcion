@@ -1,0 +1,25 @@
+name: El juego arranca siempre (prueba)
+# rama temporal, no unir: abre el juego muchas veces en la página publicada, en la versión de ahora y en la de antes del agua
+on: { push: { branches: [comprueba-charcos] } }
+permissions: { contents: read }
+jobs:
+  carga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { t: [pub-1, pub-2, pub-3, ahora-1, ahora-2, ahora-3, antes-1, antes-2, antes-3] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: startsWith(matrix.t, 'antes')
+        with: { ref: 869f3a5103e40cb29973f709b8e95a193e1c44d4, path: antes }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          export N=8
+          case "${{ matrix.t }}" in
+            pub-*) export BASE=https://oswaldofarith.github.io/estado-de-excepcion/ ;;
+            ahora-*) npm run build; (npx vite preview --port 4173 --strictPort &) ; sleep 3 ;;
+            antes-*) ln -s "$PWD/node_modules" antes/node_modules; (cd antes && npm run build && (npx vite preview --port 4173 --strictPort &)); sleep 3 ;;
+          esac
+          node pipeline/carga.mjs
