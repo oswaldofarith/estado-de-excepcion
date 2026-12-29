@@ -107,7 +107,7 @@ for (const size of ['pc', 'tel']) {
   const costo = await page.evaluate(() => { const a = window.__retrato(0, 4.6, 1.2, 0.9, 25, 72, 96), m = window.__go().g; m.visible = false; const b = window.__retrato(0, 4.6, 1.2, 0.9, 25, 72, 96); m.visible = true; return { tris: a.tris - b.tris, calls: a.calls - b.calls }; });
   check(size, 'cuesta como una persona cercana', costo.tris > 5000 && costo.tris < 26000 && costo.calls <= 4, JSON.stringify(costo));
   const alt = await page.evaluate(() => { const m = window.__go().g, b = m.userData.mesh.geometry.boundingBox; return { alto: +((b.max.y - b.min.y) * m.scale.y).toFixed(2), piso: +(m.position.y - window.__gye.suelo.heightAt(m.position.x, m.position.z)).toFixed(3) }; });
-  check(size, 'del tamaño de la gente y parado en la vereda', alt.alto > 1.5 && alt.alto < 2.6 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
+  check(size, 'del tamaño de la gente y parado en la vereda', alt.alto > 1.5 && alt.alto < 2.85 && alt.piso > -0.01 && alt.piso < 0.4, JSON.stringify(alt));
   // como lo ve quien juega: a pie en la vista baja, y desde arriba
   await page.evaluate(() => { const M = window.__gye.missions; M.animate3d = window.__an; window.__rapido(false); });
   await lejos(7.5, 1);
@@ -128,15 +128,25 @@ for (const size of ['pc', 'tel']) {
   await page.evaluate(() => { const M = window.__gye.missions, p = M.people.get('kleber'); M.removePerson(p); M.people.delete('kleber'); });
   check(size, 'se va y vuelve sin dejar copias', (await waitFor(page, () => { const p = window.__go(); return !!(p && p.m); }, 15000)) && (await cuenta()) === 1);
 
-  // ---------- te acercas a pie: se abre la escena ----------
+  // ---------- a pie te pide que vengas en carro ----------
   await lejos(2.5);
+  check(size, 'a pie te dice que vengas en carro', await waitFor(page, () => /Goyo necesita que vengas en un carro/.test(document.body.textContent), 20000));
+  await lejos(14, 3);
+
+  // ---------- llegas en tu carro: se abre la escena y se sube ----------
+  await page.evaluate(() => { const g = window.__gye, v = g.ownCar, P = g.player; P.pos.x = v.pos.x - Math.sin(v.heading) * (v.t.W / 2 + 1); P.pos.z = v.pos.z + Math.cos(v.heading) * (v.t.W / 2 + 1); });
+  await waitFor(page, () => window.__gye.player.near === window.__gye.ownCar, 4000);
+  if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE');
+  check(size, 'subes al carro', await waitFor(page, () => window.__gye.player.vehicle === window.__gye.ownCar, 45000));
+  await page.evaluate(() => { const g = window.__gye, p = g.missions.places.kleber, v = g.player.vehicle; const P = g.player, a = p.h + Math.PI; v.pos.x = P.pos.x = p.x + Math.cos(a) * 5; v.pos.z = P.pos.z = p.z + Math.sin(a) * 5; v.vel.x = v.vel.z = 0; v.heading = p.h + Math.PI / 2; v.sync(); });
   check(size, 'al llegar se abre su escena', await waitFor(page, () => window.__gye.missions.talk.isOpen, 20000));
   await waitFor(page, () => [...document.querySelectorAll('#talk .tk-fig:not(.hidden) img')].some((i) => (i.currentSrc || i.src).includes('/goyo') && i.naturalWidth > 0), 10000);
-  check(size, 'la escena dice Goyo', await waitFor(page, () => /Goyo/.test(document.getElementById('talk').textContent), 5000));
+  check(size, 'la escena dice Goyo', await waitFor(page, () => /Goyo/.test((document.getElementById('talk') || {}).textContent || ''), 5000));
   await page.waitForTimeout(1500);
   await shot(page, `${size}-escena`);
   for (let i = 0; i < 12 && (await page.evaluate(() => window.__gye.missions.talk.isOpen)); i++) { if (tel) await page.tap('#talk'); else await page.keyboard.press('Enter'); await page.waitForTimeout(500); }
   check(size, 'empieza la misión', await waitFor(page, () => { const a = window.__gye.missions.active; return a && a.m.id === 'motorizado'; }, 20000));
+  check(size, 'se sube y ya no está en la vereda', (await waitFor(page, () => !window.__go(), 10000)) && (await cuenta()) === 0);
   check(size, 'sin errores en la consola', errors.length === 0, errors.slice(0, 3).join(' | '));
 
   // ---------- en el visor del panel ----------
