@@ -1,0 +1,55 @@
+{
+ "parte": "vistas",
+ "op": [
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba detenido",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0}"
+  },
+  {
+   "n": "arriba andando",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":14.8}"
+  },
+  {
+   "n": "arriba curva",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0.52,\"vel\":11.8}"
+  },
+  {
+   "n": "arriba frena",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":11.3}"
+  },
+  {
+   "n": "detras detenido",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0}"
+  },
+  {
+   "n": "detras andando",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":14.8}"
+  },
+  {
+   "n": "detras curva",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0.52,\"vel\":11.8}"
+  },
+  {
+   "n": "detras frena",
+   "ok": true,
+   "extra": "{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.16,\"y\":0,\"z\":0,\"giro\":0,\"vel\":11.3}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
