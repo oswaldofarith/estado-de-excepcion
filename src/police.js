@@ -12,6 +12,7 @@ import { nearestEdge, randomEdgeAround } from './graph.js';
 import './carmodels.js'; // registra los tipos pol_*, mil_poer y muni_dmax
 import { dims } from './carbody.js';
 import { embarca, visteSegura } from './seguraep.js';
+import { vistePolicia } from './policia3d.js';
 import { adminPrefs } from './adminprefs.js';
 import { Soldado3D } from './militares3d.js';
 import { CordonUmo } from './cordonumo.js';
@@ -86,6 +87,7 @@ export class PatrolCar extends Vehicle {
   flash(t) {
     if (!this.red) return;
     if (this.kind === 'muni') visteSegura(this);
+    else if (this.t === CAR_TYPES.pol_z9) vistePolicia(this);
     if (!this.lights) {
       if (this.red.material !== this.off[0] || this.blue.material !== this.off[1]) { this.red.material = this.off[0]; this.blue.material = this.off[1]; this.glowR.visible = this.glowB.visible = false; }
       return;

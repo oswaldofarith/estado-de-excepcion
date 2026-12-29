@@ -148,7 +148,7 @@ const SPECIAL = [
   ['pol_sportage', 'Kia Sportage 2015', 'u', 4.44, 1.86, 1.65, { max: 33, acc: 12.5 }, 'policia', 'patrullero'],
   ['pol_cerato', 'Kia Cerato 2015', 's', 4.56, 1.78, 1.45, { max: 35, acc: 13 }, 'policia', 'patrullero'],
   ['pol_tasman', 'Kia Tasman', 'p', 5.41, 1.93, 1.88, { d: 1, acc: 12.5 }, 'policia', 'patrullero'],
-  ['pol_z9', 'Dongfeng Z9', 'p', 5.29, 1.95, 1.84, { d: 1 }, 'policia', 'patrullero'],
+  ['pol_z9', 'Dongfeng Z9', 'p', 5.45, 2.0, 1.84, { d: 1, detail: 'm_policia_z9' }, 'policia', 'patrullero'],
   ['mil_poer', 'Great Wall Poer', 'p', 5.41, 1.93, 1.87, { d: 1 }, 'militar', 'patrulla militar'],
   ['muni_dmax', 'Chevrolet LUV D-Max', 'p', 5.35, 1.89, 1.79, { d: 1, mass: 1.5, detail: 'm_segura_ep' }, 'muni', 'Segura EP'],
 ];

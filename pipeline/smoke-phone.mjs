@@ -57,7 +57,7 @@ check('la ubicación dice el lugar y la distancia', /Víveres Chelita/.test(ph.l
 const done = new Set(['viveres', 'motorizado', 'camioneta']);
 const ph2 = new Phone({ missions, clock: () => '' });
 ph2.rebuild(MISSIONS, (m) => done.has(m.id), (m) => m.id === 'denuncia');
-check('historial: cuatro chats (Chelita, Kléber, Karina, Don Lalo)', ph2.threads.length === 4, ph2.threads.map((t) => t.who).join(','));
+check('historial: cuatro chats (Chelita, Goyo, Karina, Don Lalo)', ph2.threads.length === 4, ph2.threads.map((t) => t.who).join(','));
 check('historial: todo leído y sin ofertas pendientes', ph2.unread === 0 && ph2.threads.every((t) => !t.offer));
 check('historial: cada chat termina con la ubicación', ph2.threads.every((t) => t.msgs[t.msgs.length - 1].loc));
 
