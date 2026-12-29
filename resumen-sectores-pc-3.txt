@@ -1,0 +1,10 @@
+ok   pc: La Florida: circulan {"mototaxi":6,"otros":524,"yaHabia":6,"max":6,"barrio":"Colinas del Sol","calle":"","suya":true}
+ok   pc: La Florida: sin errores en la consola 
+ok   pc: Pancho Jácome: circulan {"mototaxi":6,"otros":523,"yaHabia":6,"max":6,"barrio":"Francisco Jacome","calle":"","suya":true}
+ok   pc: Pancho Jácome: sin errores en la consola 
+ok   pc: Mapasingue: circulan {"mototaxi":6,"otros":530,"yaHabia":6,"max":6,"barrio":"Mapasingue","calle":"1er Callejón 15","suya":true}
+ok   pc: Mapasingue: sin errores en la consola 
+ok   pc: Suburbio: circulan {"mototaxi":6,"otros":498,"yaHabia":6,"max":6,"barrio":"Estero Mogollón","calle":"Callejón K - Callejón 44A","suya":true}
+ok   pc: Suburbio: sin errores en la consola 
+ok   pc: El Fortín: circulan {"mototaxi":6,"otros":534,"yaHabia":6,"max":6,"barrio":"Cooperativa El Fortín","calle":"Calle 12","suya":true}
+ok   pc: El Fortín: sin errores en la consola 
