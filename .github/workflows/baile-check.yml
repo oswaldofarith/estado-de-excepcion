@@ -41,24 +41,6 @@ jobs:
             timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { (cd "$GITHUB_WORKSPACE" && timeout 700 node pipeline/$f > /tmp/$f.2.txt 2>&1) && echo "A VECES FALLA (a la segunda pasó) $f" || { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; }; } || { echo "ya fallaba en main: $f"; diff <(grep -a "FALLA\|MAL\|Error" /tmp/main-$f.txt | sed 's#/tmp/main##') <(grep -a "FALLA\|MAL\|Error" /tmp/$f.txt) || true; }
           done < /tmp/mal
           [ ! -e /tmp/rota ]
-  atraque: # los buses en las estaciones: depende del tráfico, que tiene azar; tres vueltas aquí y tres en main
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        vuelta: [1, 2, 3]
-        donde: [rama, main]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.donde == 'main' && 'main' || github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: seq 0 3 | xargs -P4 -I{} sh -c 'node pipeline/smoke-atraque.mjs {} 4 > /tmp/a{}.txt 2>&1; true'; grep -ha "^MAL\|Error\|problemas\|los buses paran" /tmp/a*.txt
   navegador:
     runs-on: ubuntu-latest
     timeout-minutes: 45

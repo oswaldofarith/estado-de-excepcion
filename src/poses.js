@@ -140,8 +140,10 @@ export function avanza(g, id, dt, sube = 1, baja = 1) {
     const antes = g.pulso, cada = Math.max(ronda(g.id), esBaile(quiere) ? ronda(quiere) : 1); g.pulso = g.compas ?? antes + (dt * BPM) / 60;
     if (g.mz < 1) g.mz = Math.min(1, g.mz + Math.abs(g.pulso - antes));
     const cierra = Math.floor(g.pulso / cada + 1e-9) !== Math.floor(antes / cada + 1e-9);
-    if (esBaile(quiere) && quiere !== g.id) { if (cierra && g.w >= 1) { g.viejo = g.id; g.mz = 0; g.id = quiere; } else quiere = g.id; }
-    else if (!quiere && baja <= 1 && g.w >= 1 && g.cu && g.cu.vuelta) quiere = g.id; // a media vuelta no se suelta: la termina
+    const vira = g.w >= 1 && g.cu && g.cu.vuelta; // a media vuelta no se suelta: la termina
+    if (esBaile(quiere) && quiere !== g.id && g.compas == null) { if (vira) quiere = g.id; } // escogido a mano (Admin): suelta este y entra al otro, sin esperar la ronda
+    else if (esBaile(quiere) && quiere !== g.id) { if (cierra && g.w >= 1) { g.viejo = g.id; g.mz = 0; g.id = quiere; } else quiere = g.id; }
+    else if (!quiere && baja <= 1 && vira) quiere = g.id;
   } else if (esBaile(quiere)) { if (!entra(quiere, g.compas ?? 0)) quiere = null; g.pulso = g.compas ?? 0; g.viejo = null; g.mz = 1; g.cu = null; }
   if (g.id !== quiere && g.w <= 0) { g.id = quiere; g.t = 0; }
   if (LADO[g.id]) g.lado = LADO[g.id];

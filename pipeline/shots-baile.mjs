@@ -51,8 +51,8 @@ if (que === 'pasos') {
       return q.toDataURL('image/jpeg', 0.9);
     }, [id, /cumbia|merengue|vuelta/.test(id)]).catch((e) => { check(id, false, String(e).slice(0, 300)); return null; });
     guarda(`tira-${cual}-${n}`, u);
-    // y seguido, a 20 cuadros por segundo, para el video
-    for (let k = 0; k < 5; k++) { const L = await p.evaluate(() => { const L = []; for (let i = 0; i < 20; i++) { window.__gira(1, 1 / 20); L.push(window.__cam(0.35, 360, 576).toDataURL('image/jpeg', 0.88)); } return L; }); L.forEach((u, i) => guarda(`v-${cual}-${n}-${String(k * 20 + i).padStart(3, '0')}`, u)); }
+    // y seguido, a 16 cuadros por segundo, para el video
+    for (let k = 0; k < 4; k++) { const L = await p.evaluate(() => { const L = []; for (let i = 0; i < 20; i++) { window.__gira(1, 1 / 16); L.push(window.__cam(0.35, 360, 576).toDataURL('image/jpeg', 0.88)); } return L; }); L.forEach((u, i) => guarda(`v-${cual}-${n}-${String(k * 20 + i).padStart(3, '0')}`, u)); }
   }
 }
 
@@ -66,7 +66,7 @@ if (que === 'panel') {
     if (id === 'baby') await foto('panel-antes');
     for (const [k, nombre] of id === 'baby' ? L : L.slice(0, 2)) {
       await toca(`#admin [data-pose="${k}"]`);
-      const r = await p.evaluate((k) => { const A = window.__gye.admin, b = document.querySelector(`#admin [data-pose="${k}"]`); for (let i = 0; i < 60; i++) A.tick(1 / 30); const r = b.getBoundingClientRect(), f = b.closest('.adm-poses').getBoundingClientRect(); return { pose: A.view.pose, on: b.classList.contains('on'), l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), fila: [Math.round(f.top), Math.round(f.bottom)], W: innerWidth, H: innerHeight }; }, k);
+      const r = await p.evaluate((k) => { const A = window.__gye.admin, b = document.querySelector(`#admin [data-pose="${k}"]`); for (let i = 0; i < 90; i++) A.tick(1 / 30); const r = b.getBoundingClientRect(), f = b.closest('.adm-poses').getBoundingClientRect(); return { pose: A.view.pose, on: b.classList.contains('on'), l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), fila: [Math.round(f.top), Math.round(f.bottom)], W: innerWidth, H: innerHeight }; }, k);
       check(`${id}: «${nombre}» se escoge y se ve su botón`, r.pose === k && r.on && r.l >= -1 && r.r <= r.W + 1 && r.t >= 0 && r.b <= r.H, JSON.stringify(r));
       await p.waitForTimeout(400); if (id !== 'baby' || /cumbia|arriba|vuelta|abierta/.test(k)) await foto(`panel-${id}-${k.slice(6)}`);
     }

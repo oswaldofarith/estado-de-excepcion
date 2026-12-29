@@ -53,10 +53,10 @@ const mide = ({ u, d }) => { // dónde quedó cada hueso, las suelas y las rodil
 };
 const BODY = {};
 for (const id of IDS) {
-  const o = BODY[id] = arma(id), { u } = o, mal = [], R = { salto: 0, resb: 0, piso: 0, apoyo: 0, alta: 0, palma: 0 }; let t = 0;
+  const o = BODY[id] = arma(id), { u } = o, mal = [], R = { salto: 0, resb: 0, piso: 0, apoyo: 0, alta: 0, palma: 0 }; let t = 0, solo = false, tarda = 0;
   const anda = (gesto, seg, quien, estricto = true) => {
-    let a = null; for (let i = 0; i < seg * 60; i++) {
-      t += DT; u.gesto = gesto; u.compas = (t * BPM) / 60; u.posa(DT, { act: 'talk' }); const m = mide(o);
+    let a = null, listo = false; for (let i = 0; i < seg * 60; i++) {
+      t += DT; u.gesto = gesto; u.compas = solo ? null : (t * BPM) / 60; u.posa(DT, { act: 'talk' }); const m = mide(o); if (solo && u.S.ge.po.id === gesto && u.S.ge.po.w >= 1 && !listo) { listo = true; if (solo !== 'baile-vuelta') tarda = Math.max(tarda, i / 60); }
       if (m.P.flat().some((x) => !Number.isFinite(x))) { mal.push(quien + ': valores rotos'); return; }
       const po = u.S.ge.po || { w: 0 }, piso = Math.min(...m.suela.flat().map((s) => s[1])); R.piso = Math.max(R.piso, Math.abs(piso)); if (Math.abs(piso) > 0.004) mal.push(`${quien}: suela a ${(piso * 1000).toFixed(0)} mm`);
       if (a) { const s = Math.max(...m.P.map((p, j) => dis(p, a.P[j]))); R.salto = Math.max(R.salto, s); if (s > 0.075) mal.push(`${quien}: salta ${(s * 100).toFixed(1)} cm`); }
@@ -79,8 +79,12 @@ for (const id of IDS) {
   anda(null, 6, 'al terminar', false); if (u.S.ge.w !== 0) mal.push('no termina de bailar');
   // a cualquier rato: que entre y salga en medio de una ronda sin saltos (la vuelta espera a dar la cara y la termina)
   for (let k = 0; k < 16; k++) { anda(BAILES[(k * 3 + 7) % 8].id, 3.7 + (k % 5) * 0.41, 'entra y sale'); anda(null, 0.9 + (k % 3) * 0.6, 'entra y sale', false); }
+  // en Admin, sin música de fondo: tocar otro baile lo cambia enseguida (desde la vuelta, al dar la cara)
+  anda(null, 5, 'antes de Admin', false); solo = 'baile-salsa'; anda(solo, 1.7, 'Admin', false);
+  for (let k = 0; k < 14; k++) { const b = BAILES[(k * 5 + 1) % 8].id; anda(b, solo === 'baile-vuelta' ? 5.6 : 1.9 + (k % 4) * 0.37, 'Admin'); if (u.S.ge.po.id !== b) mal.push('Admin: no cambia a ' + b); solo = b; }
+  if (tarda > 1.5) mal.push(`Admin: tarda ${tarda.toFixed(1)} s en cambiar`); solo = false;
   anda(null, 5, 'al final', false); anda('baile-salsa', 3, 'antes de caminar', false); for (let k = 0; k < 40; k++) u.posa(DT, { v: 1.6 }); if (u.S.ge.w > 0) mal.push('camina bailando'); u.gesto = null;
-  check(`${id}: los ocho pasos`, !mal.length, `${[...new Set(mal)].slice(0, 5).join(' · ')} | salto ${(R.salto * 100).toFixed(1)} cm, resbala ${(R.resb * 1000).toFixed(1)} mm, rodilla de apoyo ${R.apoyo.toFixed(0)}°, la otra ${R.alta.toFixed(0)}°, palma ${R.palma.toFixed(2)}`);
+  check(`${id}: los ocho pasos`, !mal.length, `${[...new Set(mal)].slice(0, 5).join(' · ')} | salto ${(R.salto * 100).toFixed(1)} cm, resbala ${(R.resb * 1000).toFixed(1)} mm, rodilla de apoyo ${R.apoyo.toFixed(0)}°, la otra ${R.alta.toFixed(0)}°, palma ${R.palma.toFixed(2)}, en Admin cambia en ${tarda.toFixed(1)} s`);
 }
 
 // ---------- los turnos ----------
