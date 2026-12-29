@@ -5,7 +5,8 @@ import { spinWheels, animDoors } from './car3d.js';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { groundY, pisoListo } from './suelo.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz, tiendeHaz } from './haz.js';
 import { prefs } from './options.js';
 
 const matActor = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -126,11 +127,7 @@ export function makeCarMesh(type, rnd = Math.random) {
   const front = new THREE.Mesh(lg.f, headMat), back = new THREE.Mesh(lg.b, tailMat);
   mesh.add(front, back);
   // cono de luz de los faros sobre la calle (solo se ve de noche)
-  const beam = new THREE.Mesh(beamGeo(L), beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  mesh.add(beam);
-  g.userData.beam = beam;
+  ponHaz(g, L, { largo: 22, hw: 6.5, frenos: true });
   return g;
 }
 function buildCarBody(type, color) {
@@ -158,20 +155,6 @@ function buildCarBody(type, color) {
   // ruedas
   for (const x of [L / 2 - 0.85, -L / 2 + 0.85]) for (const s of [-1, 1]) b.addGeometry(PRIM.cyl8, M(x, 0.36, s * (W / 2 - 0.05), 0.72, 0.28, 0.72, 0, Math.PI / 2), '#1a1a1a');
   return b.build();
-}
-const beamCache = new Map();
-function beamGeo(L) {
-  if (beamCache.has(L)) return beamCache.get(L);
-  const x0 = L / 2 + 0.2, x1 = x0 + 22, hw = 6.5, y = 0.22;
-  const g = new THREE.BufferGeometry();
-  // atrás, el reflejo rojo de las luces de freno en la calle mojada (u de 2 a 3; fx.js lo dibuja solo si llovió)
-  const r0 = -L / 2 - 0.15, r1 = r0 - 8, rw = 1.5;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw, r0, y, -rw, r0, y, rw, r1, y, rw, r1, y, -rw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0, 2, 0, 2, 1, 3, 1, 3, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6]);
-  g.computeVertexNormals();
-  beamCache.set(L, g);
-  return g;
 }
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false });
 
@@ -457,6 +440,7 @@ export class Vehicle {
     body.rotation.z = (ap ? pitch + (ap.p - pitch) * ap.k : pitch) + this.pitchVis;
     // los faros proyectan luz solo si alguien maneja
     m.userData.beam.visible = this.driver !== null && !this.lightsOut;
+    tiendeHaz(this);
     // balanceo al girar
     const sp = this.speed;
     body.rotation.x = (this.driver === 'player' ? -this.rollVis : -this.steerVis * Math.min(1, Math.abs(sp) / 20) * 0.06) - (ap ? ap.r * ap.k : 0);

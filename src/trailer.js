@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { CAR_TYPES } from './actors.js';
 import { heightAt } from './terrain.js';
-import { headMat, tailMat, beamMat } from './fx.js';
+import { headMat, tailMat } from './fx.js';
+import { ponHaz } from './haz.js';
 import { RIG3D, lodTrailer, fueraTrailer, visteTrailer, trailerEntero, trailerQuieto, trailerEspera } from './trailer3d.js';
 
 const LC = 6.4; // cabezal
@@ -43,14 +44,6 @@ class Kit {
 }
 const shade = (col, k) => '#' + new THREE.Color(col).multiplyScalar(k).getHexString();
 
-function beamGeo(L) {
-  const g = new THREE.BufferGeometry();
-  const x0 = L / 2 + 0.2, x1 = x0 + 24, hw = 7, y = 0.22;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, -hw, x0, y, hw, x1, y, hw, x1, y, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-  g.setIndex([0, 1, 2, 0, 2, 3]);
-  return g;
-}
 
 // ---------- el cabezal ----------
 function cabover(k, color) {
@@ -176,15 +169,11 @@ export function makeTrailerMesh(type, fx) {
   const body = new THREE.Mesh(geo(style + cab, () => built((k) => CABS[style](k, cab))), mat);
   body.castShadow = true;
   body.add(new THREE.Mesh(geo('head', () => lights(LC, 1, 0.75)), headMat));
-  const beam = new THREE.Mesh(geo('beam', () => beamGeo(LC)), beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  body.add(beam);
   const sh = new THREE.Mesh(geo('shc', () => new THREE.PlaneGeometry(LC * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
   sh.position.y = 0.16;
   g.add(body, sh);
   g.userData.body = body;
-  g.userData.beam = beam;
+  ponHaz(g, LC);
   // la plataforma con el contenedor o el furgón: hija del grupo, se acomoda en cada cuadro (syncTrailer)
   const rear = new THREE.Group();
   const rb = new THREE.Mesh(geo(type + box, () => built((k) => rearGeoOf(k, type, len, box))), mat);
@@ -212,16 +201,13 @@ function makeRig3D(pinta) {
   body.castShadow = cola.castShadow = true;
   body.add(new THREE.Mesh(geo('head3', () => lights(RIG3D.L, 1, 0.75)), headMat));
   cola.add(new THREE.Mesh(geo('tail3', () => lights(12.6, -1, 0.95)), tailMat));
-  const beam = new THREE.Mesh(geo('beam3', () => beamGeo(RIG3D.L)), beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  body.add(beam);
   g.add(body, sombra('sh3', RIG3D.L));
   rear.add(cola, sombra('shr3', RIG3D.LEN));
   rear.userData.body = cola;
   rear.position.set(-RIG3D.HITCH - RIG3D.TRAIL, 0, 0);
   g.add(rear);
-  Object.assign(g.userData, { body, beam, rear, pinta });
+  Object.assign(g.userData, { body, rear, pinta });
+  ponHaz(g, RIG3D.L);
   visteTrailer(g, 2); // si el modelo ya se bajó, sale con él; lodTrailer decide si va entero
   return g;
 }
@@ -330,15 +316,11 @@ export function makeCamionMesh(f) {
   body.castShadow = true;
   body.add(new THREE.Mesh(geo('headT', () => lights(LT, 1, 0.72)), headMat));
   body.add(new THREE.Mesh(geo('tailT', () => lights(LT, -1, 0.85)), tailMat));
-  const beam = new THREE.Mesh(geo('beamT', () => beamGeo(LT)), beamMat);
-  beam.visible = false;
-  beam.renderOrder = 2;
-  body.add(beam);
   const sh = new THREE.Mesh(geo('shT', () => new THREE.PlaneGeometry(LT * 1.04, W * 1.1).rotateX(-Math.PI / 2)), shadowMat);
   sh.position.y = 0.16;
   g.add(body, sh);
   g.userData.body = body;
-  g.userData.beam = beam;
+  ponHaz(g, LT);
   return g;
 }
 CAR_TYPES.camion = {
