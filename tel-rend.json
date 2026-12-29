@@ -1,0 +1,44 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba": {
+   "él": {
+    "calls": 99,
+    "tris": 243500,
+    "ms": 403,
+    "js": 2.3
+   },
+   "muñeco": {
+    "calls": 98,
+    "tris": 225586,
+    "ms": 398,
+    "js": 2.2
+   }
+  },
+  "detras": {
+   "él": {
+    "calls": 198,
+    "tris": 386029,
+    "ms": 567,
+    "js": 2.3
+   },
+   "muñeco": {
+    "calls": 197,
+    "tris": 368115,
+    "ms": 557,
+    "js": 2.4
+   }
+  }
+ },
+ "fallas": 0
+}
