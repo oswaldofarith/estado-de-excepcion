@@ -907,6 +907,8 @@ export class World {
       // dibuja el pedazo que le cae dentro.
       const big = !hill && a.k !== 'pier' && areaIsWide(a.p);
       if (big) addFlatPolygonIn(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, hfn, x0, z0, x1, z1);
+      // en las lomas el plantel no lleva cerco, pero sus expresos esperan igual
+      if (hill && a.m && a.gt && this.conCerco(a)) puestosDeExpreso(flat, a, (x, z) => this.contornos(x, z, 45));
       if (!a.m || hill) continue;
       if (!big) addFlatPolygon(flat, a.p, AREA_Y[a.k] ?? 0.03, COL[a.k] || COL.plaza, a.k === 'pier' ? null : hfn);
       if (a.k === 'pier') addPierSides(flat, a.p);

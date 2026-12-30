@@ -8,6 +8,7 @@ import { CAR_TYPES } from './actors.js';
 import { loadIndex, detailFor, detailedBody, detailedShared } from './car3d.js';
 import './carmodels.js'; // registra la Kia Pregio
 import { edgesNear, distToEdge } from './graph.js';
+import { heightAt } from './terrain.js';
 import { parkSlot } from './parked.js';
 
 export const ID = 'expreso';
@@ -103,6 +104,8 @@ export function buscaPuestos(gx, gz, muros = []) {
 
 // anota la puerta de un plantel y escoge sus puestos, siempre los mismos en cada escuela (world.js, antes de poner los
 // postes de ese cuadro)
+// en una loma, solo donde la calle es casi pareja: el dibujo de media distancia no se inclina (parked.js)
+const pareja = ([x, z, r]) => { const c = Math.cos(r), s = Math.sin(r); return Math.max(Math.abs(heightAt(x + c * 2.4, z + s * 2.4) - heightAt(x - c * 2.4, z - s * 2.4)), 2 * Math.abs(heightAt(x - s, z + c) - heightAt(x + s, z - c))) < 0.25; };
 export function anotaEscuela(a, muros) {
   if (!esEscuela(a)) return null;
   const [gx, gz] = a.gt, k = gx + ',' + gz;
@@ -110,7 +113,7 @@ export function anotaEscuela(a, muros) {
   if (!p) puertas.set(k, (p = { x: gx, z: gz, puestos: null }));
   if (!p.puestos || !p.puestos.length) {
     const h = Math.sin(gx * 7.13 + gz * 3.77) * 4375.85;
-    p.puestos = buscaPuestos(gx, gz, muros ? muros(gx, gz) : [a.p]).slice(0, h - Math.floor(h) < 0.45 ? 2 : 1);
+    p.puestos = buscaPuestos(gx, gz, muros ? muros(gx, gz) : [a.p]).filter(pareja).slice(0, h - Math.floor(h) < 0.45 ? 2 : 1);
   }
   return p;
 }
