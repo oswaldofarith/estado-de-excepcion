@@ -1,0 +1,30 @@
+{
+ "parte": "panel",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Aymesa Andino\",\"sub\":\"Camioneta · clásica ecuatoriana de 1972, de una cabina\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2e3135\",\"chips\":1,\"calle\":[\"#2e3135\"],\"sale\":10}"
+  },
+  {
+   "n": "su color de fábrica es el gris carbón, y así sale a la calle",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Aymesa Andino\",\"sub\":\"Camioneta · clásica ecuatoriana de 1972, de una cabina\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#2e3135\",\"chips\":1,\"calle\":[\"#2e3135\"],\"sale\":10}"
+  },
+  {
+   "n": "con otro color en el panel, se pinta y sale en los dos",
+   "ok": true,
+   "extra": "{\"calle\":[\"#2e3135\",\"#e8e4d8\"],\"blanco\":0.81}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
