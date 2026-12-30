@@ -1,0 +1,6 @@
+ok   pc: aparece con su modelo 
+ok   pc: se sube 
+ok   pc: anda, la rueda delantera y el manubrio giran, y él va sentado adentro {"antes":{"llantas":[0,0.001,0.001],"alto":0.002,"x":-2809.763427734375,"z":-74.19068908691406,"h":-1.2261245697561851,"vel":0,"lv":0,"dir":0,"horquilla":0,"manubrio":0,"ve":true,"sitio":[0.14,0,0],"alabeo":0},"recto":{"llantas":[0,0,0],"alto":0.001,"x":-2806.96923828125,"z":-81.9809799194336,"h":-1.226125322809833,"vel":7.8,"lv":0,"dir":0,"horquilla":0,"manubrio":0,"ve":true,"sitio":[0.14,0,0],"alabeo":0},"va":{"llantas":[-0.002,0.006,-0.008],"alto":0,"x":-2805.72021484375,"z":-85.18326568603516,"h":-1.1467046406159151,"vel":8.5,"lv":0,"dir":-0.39,"horquilla":-0.39,"manubrio":-0.39,"ve":true,"sitio":[0.14,0,0],"alabeo":-0.036}}
+ok   pc: al chocar contra otro carro se abolla {"dent":true,"dentro":true,"ve":true,"d":2.4}
+ok   pc: se baja y queda de pie {"ve":true,"rx":0,"rz":0,"e":1,"pose":false}
+ok   pc: sin errores en la consola 
