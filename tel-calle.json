@@ -1,0 +1,98 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "salen solas y andan",
+   "ok": true,
+   "extra": "{\"m_dongfeng_z9\":{\"n\":3,\"d\":163.1,\"max\":12.5},\"moto_civil\":{\"n\":4,\"d\":661.81,\"max\":12.5},\"m_chevrolet_d_max\":{\"n\":5,\"d\":458.65,\"max\":12.5}}"
+  },
+  {
+   "n": "no son de la policía ni se pasan de motos",
+   "ok": true,
+   "extra": "{\"n\":73,\"vistas\":{\"m_chevrolet_sail_tx\":3,\"m_chevrolet_aveo\":4,\"m_great_wall_ora_5\":3,\"m_ceibo_chongon\":3,\"m_renault_logan\":2,\"basura\":3,\"m_hyundai_grand_i10\":4,\"m_dongfeng_z9\":3,\"moto_civil\":4,\"m_chevrolet_tracker\":1,\"m_chery_tiggo_7_pro\":2,\"m_chevrolet_aveo_tx\":3,\"m_nissan_versa_tx\":2,\"metro2_T1\":1,\"m_chevrolet_spark\":2,\"m_chevrolet_sail\":3,\"m_suzuki_swift\":1,\"m_chery_tiggo_2_pro\":1,\"m_chevrolet_d_max\":5,\"m_toyota_hilux\":2,\"m_renault_logan_tx\":2,\"bus_urbano\":5,\"m_deepal_s05\":4,\"m_hyundai_sonata\":2,\"m_renault_duster\":2,\"m_haval_h6\":1,\"m_hyundai_creta\":1,\"cnel_poer\":1,\"m_hyundai_grand_i10_tx\":1,\"m_kia_sonet\":1,\"m_kia_picanto\":1},\"motos\":0,\"max\":2,\"policia\":0,\"anda\":{\"m_dongfeng_z9\":{\"n\":3,\"d\":163.1,\"max\":12.5},\"moto_civil\":{\"n\":4,\"d\":661.81,\"max\":12.5},\"m_chevrolet_d_max\":{\"n\":5,\"d\":458.65,\"max\":12.5}},\"tope\":2}"
+  },
+  {
+   "n": "m_chevrolet_d_max: con su modelo y su conductor",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"vel\":12.5,\"cerca\":true,\"abollada\":false,\"color\":\"m_chevrolet_d_max#16181b\"}"
+  },
+  {
+   "n": "m_dongfeng_z9: con su modelo y su conductor",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"vel\":12.5,\"cerca\":true,\"abollada\":false,\"color\":\"m_dongfeng_z9#5a1a2a\"}"
+  },
+  {
+   "n": "moto_civil: con su modelo y su conductor",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"vel\":9.5,\"cerca\":true,\"abollada\":false,\"color\":\"#c9541a\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 73,
+   "vistas": {
+    "m_chevrolet_sail_tx": 3,
+    "m_chevrolet_aveo": 4,
+    "m_great_wall_ora_5": 3,
+    "m_ceibo_chongon": 3,
+    "m_renault_logan": 2,
+    "basura": 3,
+    "m_hyundai_grand_i10": 4,
+    "m_dongfeng_z9": 3,
+    "moto_civil": 4,
+    "m_chevrolet_tracker": 1,
+    "m_chery_tiggo_7_pro": 2,
+    "m_chevrolet_aveo_tx": 3,
+    "m_nissan_versa_tx": 2,
+    "metro2_T1": 1,
+    "m_chevrolet_spark": 2,
+    "m_chevrolet_sail": 3,
+    "m_suzuki_swift": 1,
+    "m_chery_tiggo_2_pro": 1,
+    "m_chevrolet_d_max": 5,
+    "m_toyota_hilux": 2,
+    "m_renault_logan_tx": 2,
+    "bus_urbano": 5,
+    "m_deepal_s05": 4,
+    "m_hyundai_sonata": 2,
+    "m_renault_duster": 2,
+    "m_haval_h6": 1,
+    "m_hyundai_creta": 1,
+    "cnel_poer": 1,
+    "m_hyundai_grand_i10_tx": 1,
+    "m_kia_sonet": 1,
+    "m_kia_picanto": 1
+   },
+   "motos": 0,
+   "max": 2,
+   "policia": 0,
+   "anda": {
+    "m_dongfeng_z9": {
+     "n": 3,
+     "d": 163.1,
+     "max": 12.5
+    },
+    "moto_civil": {
+     "n": 4,
+     "d": 661.81,
+     "max": 12.5
+    },
+    "m_chevrolet_d_max": {
+     "n": 5,
+     "d": 458.65,
+     "max": 12.5
+    }
+   },
+   "tope": 2
+  }
+ },
+ "fallas": 0
+}
