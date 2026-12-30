@@ -12,12 +12,13 @@ const RED = tel ? { latency: 80, downloadThroughput: 9e6 / 8, uploadThroughput: 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const abre = async (solo) => {
   const ctx = await browser.newContext(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } });
-  const page = await ctx.newPage(), c = await ctx.newCDPSession(page), g = { b: 0, n: 0 };
+  const page = await ctx.newPage(), c = await ctx.newCDPSession(page), g = { b: 0, n: 0, mal: 0 };
   page.setDefaultTimeout(240000);
   await c.send('Network.enable'); await c.send('Network.setCacheDisabled', { cacheDisabled: true });
   await c.send('Network.emulateNetworkConditions', { offline: false, ...RED });
   if (tel) await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   c.on('Network.loadingFinished', (e) => { g.b += e.encodedDataLength; g.n++; });
+  c.on('Network.loadingFailed', (e) => { if (!/BLOCKED|ERR_FAILED/.test(e.errorText)) { g.mal++; console.log('no llegó', e.type, e.errorText); } });
   if (solo) await page.route(/\/assets\/.*\.js/, (r) => r.abort()); // sin el juego: solo la página y su guion
   return { ctx, page, g };
 };
@@ -28,7 +29,7 @@ if (parte !== 'juego') {
 const R = { antes: {}, ahora: {} }, peso = { antes: 0, ahora: 0 }, pedidos = { antes: 0, ahora: 0 };
 const P = {}; for (const [k, u] of LADOS) { P[k] = await abre(true); await P[k].page.goto(u, { waitUntil: 'load' }); await P[k].page.waitForTimeout(500); P[k].g.b = P[k].g.n = 0; }
 let i = 0;
-for (const [j, s] of Object.entries(M)) for (let v = 0; v < 3; v++) for (const [k] of (i++ % 2 ? LADOS : [...LADOS].reverse())) {
+for (const [j, s] of Object.entries(M)) for (let v = 0; v < 7; v++) for (const [k] of (i++ % 2 ? LADOS : [...LADOS].reverse())) {
   const b0 = P[k].g.b, n0 = P[k].g.n;
   const ms = await P[k].page.evaluate(async ([j, s]) => {
     const t = performance.now(), id = './' + j.slice(0, -5);
@@ -44,6 +45,9 @@ const ids = Object.keys(M), dif = ids.map((j) => [T.ahora[j] - T.antes[j], j]).s
 for (const [k] of LADOS) console.log(`${equipo} modelos ${k}: ${ids.length} en ${(suma(Object.values(T[k])) / 1000).toFixed(2)} s, cada uno ${mediana(Object.values(T[k])).toFixed(0)} ms (el más lento ${Math.max(...Object.values(T[k])).toFixed(0)}), ${(peso[k] / 1e6).toFixed(2)} MB en ${pedidos[k]} bajadas`);
 console.log('los que más empeoran:', dif.slice(0, 3).map(([d, j]) => `${j} ${d.toFixed(0)} ms`).join(', '), '· los que más mejoran:', dif.slice(-3).map(([d, j]) => `${j} ${d.toFixed(0)} ms`).join(', '));
 
+const raros = ids.filter((j) => LADOS.some(([k]) => Math.max(...R[k][j]) > 2.5 * T.antes[j] + 100));
+for (const j of raros) console.log('  saltos en', j, LADOS.map(([k]) => k + ' ' + R[k][j].map((x) => x.toFixed(0)).join(' ')).join(' · '));
+console.log(`vueltas con salto: ${LADOS.map(([k]) => k + ' ' + suma(ids.map((j) => R[k][j].filter((x) => x > 2.5 * T.antes[j] + 100).length))).join(', ')} de ${ids.length * 7}`);
 const lento = suma(Object.values(T.ahora)) / suma(Object.values(T.antes)), pesa = peso.ahora / peso.antes;
 console.log(`modelos: tiempo ×${lento.toFixed(3)}, descarga ×${pesa.toFixed(3)}`);
 await browser.close();
