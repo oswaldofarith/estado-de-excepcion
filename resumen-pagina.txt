@@ -1,0 +1,9 @@
+ok   caben en la página, con sitio para más 406 archivos de 512
+ok   las 993 regiones llegan enteras  pedidas de nuevo: 3
+ok   una zona liviana (-4_5, en v2) se arma {"cargado":true,"faltan":0,"paquetes":["v2"]}
+ok   los 60 modelos y sus 107 dibujos llegan iguales y se ven 
+ok   dos cortes de red seguidos y el modelo llega 3 intentos
+ok   si el navegador guardó el modelo de antes, baja el nuevo 2 intentos
+ok   si un modelo no llega, los demás sí 
+ok   y al pedirlo otra vez, llega 
+ok   sin errores en la consola 
