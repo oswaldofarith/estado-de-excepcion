@@ -31,7 +31,7 @@ import { CAR_TYPES, makePerson, animatePerson, makeCarMesh } from './actors.js';
 import { buildCarBody, buildCarLights } from './carbody.js';
 import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn, detId } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detailedDoors, attachDoors, doorGeos, PANEL_IDS, hasDetail, detailedCarsOn, detId, dibujoTaxi } from './car3d.js';
 import { Crowd, randomLook, stepWalk, KINDS } from './crowd.js';
 import { makeHero, animateHero } from './hero.js';
 import { makeOfficer } from './police.js';
@@ -856,10 +856,10 @@ export class Admin {
     if (m && !it.lock) {
       const taxi = V.taxi && m.o.tx, color = taxi ? TAXI : V.paint;
       if (V.detail && this.deCerca(it) && hasDetail(detId(m))) {
-        const dd = detailFor(detId(m), it.tripo);
+        const cual = (taxi && dibujoTaxi(m.id)) || detId(m), dd = detailFor(cual, it.tripo);
         if (dd) return this.detailedCar(dd, color, taxi);
         // todavía bajando: se muestra el sencillo y se cambia cuando llegue
-        this.waitDetail = detId(m);
+        this.waitDetail = cual;
         this.$.loading.classList.remove('hidden');
       }
       return this.simpleCar(m, color, taxi);

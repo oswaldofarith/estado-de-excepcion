@@ -14,6 +14,7 @@ export const TRIPO = {
   m_ford_f_150: ['car:m_ford_f_150'],
   m_hyundai_ioniq_hybrid: ['car:m_hyundai_ioniq_hybrid'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
+  m_chevrolet_aveo: ['car:m_chevrolet_aveo'], // y su taxi, la misma malla con otra pintura (car3d.js, VARIANTES)
   m_swm_g01: ['car:m_swm_g01'],
   m_segura_ep: ['veh:muni_dmax'],
   m_policia_z9: ['veh:pol_z9'],

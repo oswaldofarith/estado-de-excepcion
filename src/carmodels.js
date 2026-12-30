@@ -8,7 +8,7 @@ import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe, dibujoTaxi } from './car3d.js';
 import { adminPrefs } from './adminprefs.js';
 import { sectorOf } from './sectores.js';
 
@@ -38,7 +38,7 @@ const LIST = [
   ['Chery Arrizo 5', 's', 4.57, 1.82, 1.48, 2.2, { tx: 1 }],
   ['Chery Tiggo 2 Pro', 'u', 4.20, 1.76, 1.57, 3.0, {}],
   ['Chery Tiggo 4 Pro', 'u', 4.32, 1.83, 1.66, 2.2, {}],
-  ['Chevrolet Aveo', 's', 4.31, 1.73, 1.49, 4.0, { tx: 1 }],
+  ['Chevrolet Aveo', 's', 4.31, 1.71, 1.505, 4.0, { tx: 1, lejos: 1 }], // su modelo y el de su taxi, hechos de sus láminas (pipeline/chevrolet-aveo)
   ['Chevrolet D-Max', 'p', 5.35, 1.89, 1.79, 4.5, { d: 1, lejos: 1 }], // su modelo, el de Segura EP sin emblemas ni luces (pipeline/civiles)
   ['Chevrolet Groove', 'u', 4.32, 1.74, 1.62, 3.0, {}],
   ['Chevrolet Spark', 'h', 3.64, 1.60, 1.52, 3.2, { tiny: 1 }],
@@ -140,8 +140,9 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
   };
   if (o.tx) {
-    // el mismo carro pintado de taxi amarillo, con letrero en el techo
-    CAR_TYPES[id + '_tx'] = { ...CAR_TYPES[id], taxi: true };
+    // el mismo carro pintado de taxi amarillo, con letrero en el techo; si tiene su dibujo de taxi (VARIANTES en car3d.js), con ese
+    const detail = dibujoTaxi(id);
+    CAR_TYPES[id + '_tx'] = { ...CAR_TYPES[id], ...(detail && { model: { ...m, detail } }), taxi: true };
   }
   MODELS.push(m);
 }

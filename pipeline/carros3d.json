@@ -26,40 +26,6 @@
    "url": ""
   },
   {
-   "id": "m_chevrolet_aveo",
-   "file": "/mnt/project-files/carros3d/originales/aveo.glb",
-   "L": 4.31,
-   "tris": 11000,
-   "title": "Chevrolet Aveo MK2 2007-2012",
-   "author": "DEMON_SCARY1235",
-   "license": "CC-BY-4.0",
-   "url": "https://sketchfab.com/3d-models/chevrolet-aveo-mk2-2007-2012-e4a7bfb102e84e10b6abb8c83bd6f911",
-   "roles": {
-    "am5eunew1 \\|": "paint",
-    "indicator": "other",
-    "mirror": "chrome",
-    "underbody": "dark"
-   },
-   "wheelSource": "tire_01a",
-   "W": 1.73,
-   "H": 1.49,
-   "wheelFrac": 0.45,
-   "colorRoles": [
-    {
-     "role": "dark",
-     "lmin": 0.75,
-     "sat": 0.08,
-     "ymax": 0.75,
-     "set": "#1c1d1f",
-     "from": [
-      "none",
-      "other",
-      "dark"
-     ]
-    }
-   ]
-  },
-  {
    "id": "m_chevrolet_spark",
    "file": "/mnt/project-files/carros3d/originales/spark.glb",
    "L": 3.64,

@@ -110,8 +110,8 @@ check('al cerrar el panel se puede jugar', await page.evaluate(() => document.ge
 await page.evaluate(() => window.__gye.options.toggle('carros3d'));
 await page.waitForTimeout(300);
 await page.evaluate(() => window.__gye.admin.open('car'));
-await fila('car:m_chevrolet_aveo');
-check('la opción quedó apagada: el Aveo sale sencillo', await page.evaluate(() => !document.querySelector('#admin [data-tool="detail"]')));
+await fila('car:m_suzuki_swift');
+check('la opción quedó apagada: el Swift sale sencillo', await page.evaluate(() => !document.querySelector('#admin [data-tool="detail"]')));
 for (const f of ['car:m_haval_h6', 'car:m_great_wall_ora_5', 'veh:metro']) { await fila(f); check(`${f} entero con los carros reales apagados`, await entero()); }
 check('sin errores en la página', !errores.length, errores.slice(0, 4).join(' | '));
 await browser.close();
