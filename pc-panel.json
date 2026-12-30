@@ -1,0 +1,28 @@
+{
+ "parte": "panel",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "Admin: m_chevrolet_d_max sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chevrolet D-Max\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true}"
+  },
+  {
+   "n": "Admin: m_dongfeng_z9 sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Dongfeng Z9\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true}"
+  },
+  {
+   "n": "Admin: moto_civil sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Moto de calle\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"partes\":2}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
