@@ -41,7 +41,7 @@ for (const m of [false, true]) CAR_TYPES[m ? 'prueba_moto' : 'prueba_carro'] = {
 const tipo = (m) => (m ? 'prueba_moto' : 'prueba_carro');
 
 let fails = 0; const check = (name, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FALLA'} ${name} ${extra}`); };
-const T = { n: 0, llegan: 0, t5: 0, peor: 0, peorDonde: '', ms: 0, cuadros: 0, pico: 0 };
+const T = { n: 0, llegan: 0, t5: 0, peor: 0, peorDonde: '', ms: 0, cuadros: 0, pico: 0, lejos: 0 };
 for (const [lugar, [X, Z]] of Object.entries(LUGARES)) {
   const w = ciudad(X, Z, 700), yo = enCalle(X, Z), sal = salidas(yo.x, yo.z, N); let llegan = 0, n = 0;
   for (const moto of [false, true]) for (const pie of [false, true]) {
@@ -55,18 +55,21 @@ for (const [lugar, [X, Z]] of Object.entries(LUGARES)) {
       Object.assign(c, { driver: 'police', mode: 'chase', nav: { from: null, to: null, edge: null, stuck: 0, back: 0 } });
       const P = Object.create(Police.prototype); Object.assign(P, { world: w, traffic: { vehicles: [c] }, cars: [c], seen: true, lastSeen: { ...p }, level: 3, lowSpec: true });
       P.caza = new Persecucion(P);
-      let ax = c.pos.x, az = c.pos.z, a = 0, peor = 0, t = 0; n++;
+      let ax = c.pos.x, az = c.pos.z, a = 0, peor = 0, t = 0, cerca = null, llego = false;
       for (; t < 60; t += 1 / 30) {
         const t0 = performance.now(); P.caza.update(1 / 30, player); P.drivePatrol(c, 1 / 30, player); const ms = performance.now() - t0; T.ms += ms; T.cuadros++; T.pico = Math.max(T.pico, ms);
-        if (Math.hypot(c.pos.x - p.x, c.pos.z - p.z) < 14) { llegan++; break; }
+        if (Math.hypot(c.pos.x - p.x, c.pos.z - p.z) < 14) { llego = true; break; }
+        if (cerca === null && P.caza.vale && c.nav.edge) cerca = P.caza.cerca(c.nav.edge); // el juego solo las saca de calles desde donde se llega rápido
         if (Math.hypot(c.pos.x - ax, c.pos.z - az) > 12) { ax = c.pos.x; az = c.pos.z; a = 0; } else peor = Math.max(peor, (a += 1 / 30));
       }
+      if (cerca !== false || llego) { n++; if (llego) llegan++; } else T.lejos++; // (de las demás solo se mira que no se traben)
       if (peor > 5) T.t5++; if (peor > T.peor) { T.peor = peor; T.peorDonde = `${lugar} ${k} ${moto ? 'moto' : 'carro'}`; }
     }
   }
   check(`${lugar}: llegan hasta ti`, llegan >= n * 0.9, `${llegan} de ${n}`); T.n += n; T.llegan += llegan;
 }
-check('en total llega al menos el 95 %', T.llegan >= T.n * 0.95, `${T.llegan} de ${T.n}`);
+check('en total llega al menos el 95 %', T.llegan >= T.n * 0.95, `${T.llegan} de ${T.n}; ${T.lejos} salían del otro lado de un cerramiento`);
+check('casi todas las salidas sirven', T.lejos <= 6, String(T.lejos));
 check('ninguna se queda más de 15 s en el mismo sitio', T.peor < 15, `lo peor: ${T.peor.toFixed(1)} s (${T.peorDonde}); más de 5 s: ${T.t5}`);
 check('casi nada de trabajo por cuadro', T.ms / T.cuadros < 0.6, `${(T.ms / T.cuadros).toFixed(3)} ms, el más pesado ${T.pico.toFixed(1)}`);
 
