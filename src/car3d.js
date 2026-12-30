@@ -187,6 +187,40 @@ function mergeTwo(a, b) {
   return out;
 }
 
+// ---------- cargas del balde (la Hilux con cajas, con víveres o con plátanos) ----------
+// Las cargas de un modelo vienen juntas en <id>_cargas.json, con una sola textura: una pieza de cerca y otra liviana («…F») por
+// carga, en las coordenadas del carro. Se bajan la primera vez que hay uno cargado; mientras tanto se ve la de cajas (carbody.js).
+const cargas = new Map(); // id → 'loading' | 'none' | { mat, cajas: { g, f }, … }
+let sinPintura = null;
+export function cargasFor(id) {
+  const s = cargas.get(id);
+  if (s) return typeof s === 'string' ? null : s;
+  cargas.set(id, 'loading');
+  Promise.all([fetch(BASE + id + '_cargas.json').then((r) => (r.ok ? r.json() : null)), carTex(id + '_cargas', true), MeshoptDecoder.ready]).then(([j, tx]) => {
+    if (!j) return cargas.set(id, 'none');
+    // la máscara de los carros, de un solo punto: nada es pintura y casi nada brilla
+    if (!sinPintura) { sinPintura = new THREE.DataTexture(new Uint8Array([0, 20, 0, 255]), 1, 1); sinPintura.needsUpdate = true; }
+    const o = { mat: texturedCarMat(tx, sinPintura) };
+    for (const k of Object.keys(j.parts)) if (!k.endsWith('F')) o[k] = { g: geo(decodePart(j.parts[k]), null), f: geo(decodePart(j.parts[k + 'F'] || j.parts[k]), null) };
+    cargas.set(id, o);
+  }).catch(() => cargas.set(id, 'none'));
+  return null;
+}
+// La carga es una malla que cuelga de la carrocería: anda, salta y se vuelca con ella.
+export function ponCarga(body, g, mat) {
+  let c = body.userData.carga;
+  if (!c) {
+    c = body.userData.carga = new THREE.Mesh(g, mat);
+    c.castShadow = true;
+    body.add(c);
+  }
+  if (c.userData.sano) return c; // golpeada: se queda con su copia hundida (damage.js)
+  c.geometry = g;
+  c.userData.mat = mat;
+  if (!body.userData.liveMat) c.material = mat; // la de un carro quemado sigue negra
+  return c;
+}
+
 // luces y rueda: una por modelo
 const shared = new Map();
 // La tapa oscura de un faro roto (damage.js) en los modelos con textura: los triángulos de las luces de ese lado

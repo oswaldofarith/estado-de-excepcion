@@ -15,6 +15,8 @@ export const TRIPO = {
   m_hyundai_ioniq_hybrid: ['car:m_hyundai_ioniq_hybrid'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
   m_swm_g01: ['car:m_swm_g01'],
+  m_toyota_hilux: ['car:m_toyota_hilux'], // vacía o cargada: la misma ficha, con su botón «Carga»
+  m_toyota_hilux_cargas: ['car:m_toyota_hilux'],
   m_segura_ep: ['veh:muni_dmax'],
   m_policia_z9: ['veh:pol_z9'],
   metrovia: ['veh:metro'],

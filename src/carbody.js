@@ -18,7 +18,7 @@ import { glossify, hexKey, MATE } from './carpaint.js';
 // roof: techo y pilares negros · rails: barras de techo · clad: plástico en los guardafangos ·
 // pano: techo de vidrio · hm, fr, rr: capó más largo o corto, parabrisas y caída de atrás más o menos
 // inclinados (multiplican lo de su silueta) · skid: protector plateado abajo · flares: guardafangos anchos · step: estribos · rollbar: barra en el
-// balde · spoiler: alerón · chrome: marco cromado de ventanas · fog: neblineros · wing: ala cromada
+// balde · rack: rejilla de tubos claros detrás de la cabina, del alto del techo · spoiler: alerón · chrome: marco cromado de ventanas · fog: neblineros · wing: ala cromada
 // Rasgos que se ven desde la cámara de arriba, para distinguir los modelos parecidos:
 // tone: techo de dos colores (black: negro; contrast: blanco sobre carro oscuro y negro sobre carro claro),
 //    con los pilares negros (techo flotante) · rails: 2 = barras plateadas y más gruesas · sun: quemacocos
@@ -89,7 +89,9 @@ const D = {
   'Suzuki Swift': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'five', spoiler: 1, rr: 0.7, tone: 'black' },
   'Toyota Corolla Cross': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'multi', clad: 1, rails: 1, rr: 1.2 },
   'Toyota Fortuner': { hl: 'slim', gr: 'bars', tl: 'L', wh: 'multi', rails: 1, skid: 1, step: 1, chrome: 1, hm: 1.05 },
-  'Toyota Hilux': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', step: 1, rollbar: 1, fog: 1 },
+  // de una cabina, con el balde largo y la rejilla de tubos detrás: la silueta medida en su modelo detallado
+  'Toyota Hilux': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'steel', rack: 1, fog: 1,
+    forma: { belt: 1.18, hoodFront: 1.09, noseTop: 1.0, xf: 1.3, roofF: 0.6, roofR: -0.06, xr: -0.1, fxw: 1.672, rxw: -1.41, r: 0.364 } },
   'Toyota Raize': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'five', clad: 1, roof: 1, rr: 1.1 },
   'Toyota Yaris': { hl: 'slim', gr: 'hex', tl: 'L', wh: 'steel' },
   // sin capó: la silueta medida en su modelo detallado
@@ -314,8 +316,8 @@ export function shapeOf(m) {
   };
   // ventanas laterales y pilares
   const dp = big || sil === 'u' || sil === 'h' ? 0.13 : 0.07;
-  const winR = xr + dp + (g.forma ? 0.32 : sil === 's' || sil === 'f' ? 0.08 : 0), winF = xf - 0.06;
-  const bpx = pk ? (winR + winF) / 2 + 0.05 : winF - (winF - winR) * (sil === 'h' || o.tiny ? 0.5 : 0.46);
+  const winR = xr + dp + (o.cs ? 0 : g.forma ? 0.32 : sil === 's' || sil === 'f' ? 0.08 : 0), winF = xf - 0.06;
+  const bpx = o.cs ? winR : pk ? (winR + winF) / 2 + 0.05 : winF - (winF - winR) * (sil === 'h' || o.tiny ? 0.5 : 0.46);
   const cpx = (sil === 'u' || sil === 'x') && m.L > 4.4 ? winR + 0.3 : null;
   const hwCab = (x, y) => cwAt(x) - ((y - belt) / (H - belt)) * tumble;
   return { d, g, halfLow, smooth, topAt, botAt, hwAt, lowSec, roofAt, cwAt, cabSec, winR, winF, bpx, cpx, hwCab };
@@ -402,9 +404,10 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
   const doorF = xf - 0.04, doorM = bpx;
   const doorR = pk ? xr + 0.05 : sil === 's' || sil === 'f' ? winR + 0.02 : Math.min(winR + 0.04, rxw + r + 0.12);
   const lineAt = (x) => both((s) => sideFlat(b, FLAT.quad, x, (doorTop + doorBot) / 2, s * (hwAt(x) + 0.006), 0.014, doorTop - doorBot, s, DARK));
-  lineAt(doorF); lineAt(doorM); lineAt(doorR);
+  lineAt(doorF); if (!o.cs) lineAt(doorM); // de una sola cabina: una puerta por lado
+  lineAt(doorR);
   const handle = m.ev ? paint : g.chrome ? CHROME : paint === '#16181b' ? '#2a2c2f' : DARK;
-  for (const x of [doorM + 0.18, doorR + 0.2]) both((s) => bx(b, x, belt - 0.11, s * (hwAt(x) - 0.002), 0.16, 0.035, 0.03, handle));
+  for (const x of o.cs ? [doorR + 0.2] : [doorM + 0.18, doorR + 0.2]) both((s) => bx(b, x, belt - 0.11, s * (hwAt(x) - 0.002), 0.16, 0.035, 0.03, handle));
   // capó: dos nervaduras suaves (más claras con la luz), las juntas a los lados, una V o liso
   const hx = (X - 0.2 + xf) / 2, hy = (hoodFront + belt) / 2, hlen = X - 0.25 - xf, hang = -Math.atan2(belt - hoodFront, X - 0.2 - xf);
   const hood = g.hood || 'ribs';
@@ -425,6 +428,11 @@ export function buildCarBody(m, color, taxi, livery, far = false) {
       both((s) => bx(b, rx0, belt + 0.22, s * (halfLow - 0.08), 0.06, 0.4, 0.06, DARK));
       bx(b, rx0, belt + 0.42, 0, 0.06, 0.06, tw - 0.16, DARK);
     }
+  }
+  if (g.rack) {
+    const x = xr - 0.07, hz = cw / 2 - 0.12, h = H - bedFloor;
+    for (const z of [-hz, -hz / 2, 0, hz / 2, hz]) bx(b, x, bedFloor + h / 2, z, 0.035, h, 0.035, CHROME);
+    for (const y of [H - 0.02, belt + 0.08]) bx(b, x, y, 0, 0.04, 0.04, hz * 2 + 0.04, CHROME);
   }
   // barras de techo
   if (g.rails) both((s) => {
@@ -476,6 +484,29 @@ function farBed(b, d, paint, halfLow) {
   both((s) => bx(b, bc, (bedFloor + belt + 0.04) / 2, s * (halfLow - 0.04), bl + 0.06, belt + 0.04 - bedFloor, 0.08, paint));
   bx(b, -X + 0.04, (bedFloor + belt + 0.02) / 2, 0, 0.08, belt + 0.02 - bedFloor, tw - 0.12, paint); // compuerta
   both((s) => bx(b, bc, belt + 0.05, s * (halfLow - 0.04), bl + 0.06, 0.02, 0.1, DARK)); // bordes
+}
+// La carga del balde con cajas simples (la de verdad, de cerca, la trae car3d.js): cajas de cartón, cajones de frutas o racimos.
+export function buildCarga(m, que) {
+  const b = new Builder(), { X, xr, bedFloor: y0, belt, H } = dims(m);
+  const x0 = -X + 0.16, x1 = xr - 0.16, L = x1 - x0;
+  if (que === 'cajas') {
+    const n = 4, l = L / n, alto = (H - y0) / 2;
+    for (let i = 0; i < n; i++) for (const z of [-0.35, 0.35]) for (let k = 0; k < 2; k++) {
+      const h = alto * (k && (i === 0 || i === n - 1) ? 0.6 : 0.96);
+      bx(b, x0 + l * (i + 0.5), y0 + 0.03 + alto * k + h / 2, z, l - 0.03, h, 0.66, i === 0 ? '#9a7348' : (i + k) % 2 ? '#b98f5e' : '#c49c6b');
+    }
+  } else if (que === 'viveres') {
+    const n = 5, l = L / n, F = ['#b8321f', '#d9821e', '#c9a227', '#6d8f35', '#a98550'], h = belt + 0.06 - y0;
+    for (let i = 0; i < n; i++) [-0.35, 0.35].forEach((z, k) => {
+      bx(b, x0 + l * (i + 0.5), y0 + 0.03 + h / 2, z, l - 0.04, h, 0.64, k === i % 2 ? '#9a7348' : '#b99a6b');
+      bx(b, x0 + l * (i + 0.5), y0 + 0.03 + h + 0.07, z, l - 0.12, 0.14, 0.52, F[(i + k * 2) % 5]);
+    });
+  } else {
+    const n = 4, l = L / n, h = belt - y0;
+    bx(b, (x0 + x1) / 2, y0 + 0.03 + h / 2, 0, L, h, 1.36, '#55702b');
+    for (let i = 0; i < n; i++) for (const z of [-0.33, 0.33]) bx(b, x0 + l * (i + 0.5), belt + 0.16, z, l * 0.92, 0.36 - 0.05 * ((i + (z > 0 ? 1 : 0)) % 2), 0.62, (i + (z > 0 ? 1 : 0)) % 2 ? '#6f8f38' : '#7d9f42', 0.2 * (i % 2 ? 1 : -1));
+  }
+  return glossify(b.build(), () => 0.08);
 }
 const lum = (c) => { const k = new THREE.Color(c); return 0.3 * k.r + 0.59 * k.g + 0.11 * k.b; };
 const TONE_LIGHT = '#e8e9e4';

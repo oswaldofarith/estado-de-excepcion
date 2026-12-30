@@ -37,7 +37,7 @@ import { postalFor } from './postales.js';
 import { Vinetas } from './vinetas.js';
 import { Cafivas } from './cafivas.js';
 
-// la camioneta gris de la historia: una Hilux doble cabina gris oscuro
+// la camioneta gris de la historia: una Hilux gris oscuro, de una cabina y vacía
 CAR_TYPES.mis_gris = { ...CAR_TYPES.m_toyota_hilux, paint: '#5d6166', tag: 'camioneta gris' };
 // la Tahoe negra de «Las Cafivas»: solo sale en esa persecución. Corre, pesa y mide como el Ceibo Chongón, con el que se
 // afinó; de cerca siempre se ve su modelo (pipeline/carros-tripo), aunque la opción «Carros reales de cerca» esté apagada

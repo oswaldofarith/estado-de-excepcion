@@ -211,16 +211,6 @@
    "noAutoPaint": true
   },
   {
-   "id": "m_toyota_hilux",
-   "file": "/mnt/project-files/carros3d/originales/hilux.glb",
-   "L": 5.33,
-   "tris": 7000,
-   "title": "Toyota Hilux Low Poly",
-   "author": "sebodeweb",
-   "license": "CC-BY-4.0",
-   "url": "https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc"
-  },
-  {
    "id": "m_chery_tiggo_2_pro",
    "file": "/mnt/project-files/carros3d/originales/tiggo2x.glb",
    "L": 4.2,
