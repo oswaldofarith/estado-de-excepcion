@@ -1,0 +1,40 @@
+name: Lo publicado sin los retirados (prueba)
+on: { push: { branches: [comprueba-retirados] } }
+permissions: { contents: write }
+env: { SITIO: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  archivos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: _dist }
+      - run: node pipeline/publicado.mjs "$SITIO" _dist
+      - name: los ocho ya no se pueden bajar
+        run: |
+          for i in chevrolet_sail hyundai_grand_i10 nissan_versa chevrolet_tracker chery_tiggo_7_pro kia_sonet hyundai_creta kia_picanto; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' "${SITIO}carros3d/m_$i.json"); echo "$i $c"; [ "$c" = 404 ] || mal=1
+          done; [ -z "$mal" ]
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { c: ['partida', 'partida tel', 'calle', 'listas', 'listas tel'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: el juego de antes, para guardar ahí la partida
+        if: startsWith(matrix.c, 'partida')
+        run: |
+          git fetch -q --depth 1 origin a7eeb5400e49073261cdeebf01d59e259a9dd8c8 && git worktree add -q /tmp/antes FETCH_HEAD
+          cd /tmp/antes && npm ci && npm run build > /dev/null
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - run: |
+          if [ -d /tmp/antes/dist ]; then python3 -m http.server 4175 --directory /tmp/antes/dist > /dev/null 2>&1 & export ANTES=http://localhost:4175/; sleep 2; fi
+          BASE="$SITIO" node pipeline/shots-retirados.mjs capturas ${{ matrix.c }}
+      - if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          b="capturas-publicado-retirados-$(echo '${{ matrix.c }}' | tr ' ' '-')"; cd capturas; git init -q -b "$b"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas de lo publicado" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$b"
