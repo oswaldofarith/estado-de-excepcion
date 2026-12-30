@@ -105,9 +105,9 @@ for (let k = 0; k < 30 * 120; k++) {
   const L = traffic.life;
   const atStops = L.stopsOn.flatMap((st) => st.people);
   maxStops = Math.max(maxStops, atStops.length); maxSeated = Math.max(maxSeated, atStops.filter((p) => p.seat && !p.path).length);
-  const listed = traffic.peds.length + L.park.length + L.walkers.length + L.stations.reduce((n, s) => n + s.waiting.length, 0) + atStops.length;
+  const listed = traffic.peds.length + L.park.length + L.walkers.length + L.stations.reduce((n, s) => n + s.waiting.length, 0) + atStops.length + traffic.bancas.gente.length + traffic.fija.on.length;
   if (listed !== traffic.crowd.n) { fail(`multitud ${traffic.crowd.n} ≠ personas listadas ${listed} (cuadro ${k})`); break; }
-  const all = [...traffic.peds, ...L.park, ...L.walkers, ...L.stations.flatMap((s) => s.waiting), ...atStops];
+  const all = [...traffic.peds, ...L.park, ...L.walkers, ...L.stations.flatMap((s) => s.waiting), ...atStops, ...traffic.bancas.gente, ...traffic.fija.on];
   const idx = new Set(all.map((p) => p.h.i));
   if (idx.size !== all.length || [...idx].some((i) => i < 0 || i >= traffic.crowd.n)) { fail('índices de la multitud repetidos o fuera de rango'); break; }
 }

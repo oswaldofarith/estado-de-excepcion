@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, addDisc, addRibbon, addFlatPolygon } from './geom.js';
 import { heightAt } from './terrain.js';
+import { asiento } from './bancas.js';
 import { glowMat } from './fx.js';
 import { Sculpt } from './monumentos.js';
 
@@ -665,6 +666,7 @@ export class Centenario {
     const bench = (u, v, a) => {
       const [x, z] = P(u, v), ry = Math.atan2(-E[1], E[0]) - a;
       const [nx, nz] = D(Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2));
+      asiento(b, x, 0, z, -ry, { alto: 0.49, mira: Math.atan2(nz, nx) });
       b.addGeometry(PRIM.box, M(x, 0.45, z, 1.9, 0.08, 0.5, ry), COL.madera);
       b.addGeometry(PRIM.box, M(x - nx * 0.25, 0.8, z - nz * 0.25, 1.9, 0.5, 0.06, ry), COL.madera);
       for (const s of [-0.8, 0.8]) { const [ox, oz] = D(Math.cos(a) * s, Math.sin(a) * s); b.addGeometry(PRIM.box, M(x + ox, 0.22, z + oz, 0.08, 0.44, 0.5, ry), IRON); }

@@ -697,6 +697,7 @@ export class CityLife {
         this.crowd.pose(p.h, p.pos.x, y, p.pos.z, p.heading, 0, 0, 1);
         continue;
       }
+      if (p.mode === 'walk' && T.bancas && (p.ba || (p.target && T.bancas.toca(p, dt))) && T.bancas.sigue(p, dt)) continue; // se sienta un rato en una banca (bancas.js)
       if (T.hitBy(p)) continue;
       if (p.h.look.kind === 'kid' && T.p3d) { const q = T.p3d.esquiva(p, T.vehicles, this.world); if (q) { T.poses.corta(p); p.pos.x += q.x * q.v * dt; p.pos.z += q.z * q.v * dt; } }
       let moving = 0;

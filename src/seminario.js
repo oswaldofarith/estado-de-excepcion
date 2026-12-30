@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
+import { asiento } from './bancas.js';
 import { glowMat, poolMat, poolGeo } from './fx.js';
 
 // ---------- marcos de referencia (x al este, z al sur); N = (E.z, -E.x) ----------
@@ -542,7 +543,8 @@ export class Seminario {
     };
     const benchBack = (u, v, au, av, bu, bv) => {
       bench(u, v, au, av);
-      const ry = Math.atan2(av, au);
+      const ry = Math.atan2(av, au), [x, z] = P(F, u, v), [x1, z1] = P(F, u - bu, v - bv);
+      asiento(b, x + gx, g.position.y, z + gz, -(F.ry + ry), { alto: 0.5, mira: Math.atan2(z1 - z, x1 - x) });
       bx(b, F, u + bu * 0.26, v + bv * 0.26, 0.55, 1.9, 0.42, 0.06, C.madera2, 0, 0, ry);
       for (const e of [-0.8, 0.8]) bx(b, F, u + au * e, v + av * e, 0, 0.08, 0.46, 0.5, C.hierro, 0, 0, ry);
     };

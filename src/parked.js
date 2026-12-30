@@ -70,7 +70,7 @@ export function parkSlot(x, z, a, opt = {}) {
 // El puesto existe mientras exista el decorado que lo anotó: el Builder (geom.js) avisa cuando arma su geometría y
 // la geometría avisa cuando se libera (el lugar se desarma al alejarse). Sin decorado, no hay carro ni dibujo.
 function own(b, s) {
-  if (!b._park) { b._park = new Set(); b._onBuild = onBuilt; }
+  if (!b._park) { const antes = b._onBuild; b._park = new Set(); b._onBuild = antes ? function (g) { antes.call(this, g); onBuilt.call(this, g); } : onBuilt; }
   b._park.add(s);
   s.owned = true;
 }

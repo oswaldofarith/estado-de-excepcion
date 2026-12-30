@@ -4,6 +4,7 @@
 // una montaña rusa pequeña y un inflable, con kioscos de comida, guirnaldas de focos y el parqueo junto a la avenida.
 // Los juegos se mueven (como en north.js, el lugar se arma al acercarse y se libera al alejarse).
 // El terreno viene de OpenStreetMap (data/places.json → circo).
+import { persona } from './gentefija.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glowMat } from './fx.js';
@@ -63,13 +64,6 @@ function beam(b, p, q, t, col) {
   if (L < 0.01) return;
   const ry = -Math.atan2(dz, dx), rz = Math.atan2(dy, Math.hypot(dx, dz));
   b.addGeometry(PRIM.box, M((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, L, t, t, ry, 0, rz), col);
-}
-// persona sencilla de cajas (pies en y)
-function person(b, x, y, z, a, s, top, legs) {
-  const ca = Math.cos(a), sa = Math.sin(a);
-  for (const e of [-0.13, 0.13]) b.addGeometry(PRIM.box, M(x - sa * e * s, y + 0.42 * s, z + ca * e * s, 0.2 * s, 0.84 * s, 0.2 * s, -a), legs);
-  b.addGeometry(PRIM.box, M(x, y + 1.2 * s, z, 0.3 * s, 0.72 * s, 0.52 * s, -a), top);
-  b.addGeometry(PRIM.box, M(x, y + 1.75 * s, z, 0.26 * s, 0.3 * s, 0.24 * s, -a), '#a8744f');
 }
 function moving(o) { o.userData.moves = true; o.matrixAutoUpdate = true; return o; }
 
@@ -530,16 +524,15 @@ export class Circo {
       fb(Ca.u, Ca.v + 4.8, y, 3, 0.5, 2.4, '#5fae4f');
       fb(Ca.u, Ca.v - 3.7, y + 3.2, 3.5, 1.6, 0.6, '#d0342c');
       const [x, z] = F(Ca.u - 1, Ca.v + 0.5);
-      person(b, x, y + 1.3, z, f.a, 0.65, '#f2c230', '#2f6db5');
+      persona(b, x, y + 1.3, z, f.a, { nino: true });
     }
 
     // ---------- gente paseando por la feria ----------
-    const cloth = ['#d0342c', '#2f6db5', '#f4f1e8', '#5fae4f', '#f2c230', '#7d2f8f', '#1d1f22', '#e87aa8'];
     const spots = [[W.u - 1.5, 14], [W.u + 1.2, 22], [W.u - 0.5, 34], [W.u + 1.8, 47], [W.u - 1.2, 58], [W.u + 0.6, 70], [W.u - 2, 82], [K.u - 3, K.v0 + 2], [K.u - 3, K.v0 + 11],
       [S.carousel.u + 10, S.carousel.v - 2], [S.wheel.u + 6, S.wheel.v + 9], [S.swing.u + 12, S.swing.v - 3], [S.bumper.u, S.bumper.v + 9], [T.u - T.r - 6, T.v + 2], [T.u - T.r - 7, T.v - 3], [S.ship.u + 9, S.ship.v + 5]];
     for (const [i, [u, v]] of spots.entries()) {
       const [x, z] = F(u, v);
-      person(b, x, y, z, f.a + i * 1.3, i % 5 === 0 ? 0.65 : 0.92, cloth[i % cloth.length], cloth[(i + 3) % cloth.length]);
+      persona(b, x, y, z, f.a + i * 1.3, { nino: i % 5 === 0 });
     }
 
     g.add(this.mesh(b));

@@ -3,22 +3,23 @@
 // Registro Civil del Sur y De Prati Sur. Los letreros llevan solo el nombre en letra propia, sin logos.
 // Como en sur.js, cada lugar se arma al acercarse y se libera al alejarse.
 // Los contornos vienen de OpenStreetMap (data/places.json → south2).
+import { persona } from './gentefija.js';
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism } from './geom.js';
 import { glowMat } from './fx.js';
 import { parkSlot } from './parked.js';
 import { edgesNear, distToEdge } from './graph.js';
 import { ESC_W, escaleraDe, altoEscalera, muros, enMapa, agregaAnden } from './anden.js';
-import { rng, obx, frame, line, tree, palm, bench, lamp, parkedCar, truck, figure, flag, GABLE, VAULT } from './sur.js';
+import { rng, obx, frame, line, tree, palm, bench, lamp, parkedCar, truck, flag, GABLE, VAULT } from './sur.js';
 
 const TAU = Math.PI * 2;
 const CARS = ['#c8423b', '#f4f4f0', '#2b2f33', '#7d868c', '#2f6db5', '#e0b23a', '#9aa3a8'];
 const glassMat = new THREE.MeshLambertMaterial({ color: '#7fb2cf', transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
 
-// persona de pie (gente en la fila, sin detalle)
+// persona de pie (gente en la fila: gentefija.js)
 function person(b, x, z, a, R) {
-  const C = ['#d0342c', '#2f6db5', '#f2c230', '#3bb273', '#f4f4f0', '#6b4c8a', '#2b2f33'];
-  figure(b, x, 0, z, a, 0.8 + R() * 0.11, C[Math.floor(R() * C.length)], '#a8774f');
+  R(); R(); // (el tamaño y el color que tenía el muñeco: lo que sigue sale igual que antes)
+  persona(b, x, 0, z, a);
 }
 
 export class Sur2 {
@@ -280,7 +281,7 @@ export class Sur2 {
       f.box(b, pm, v, PH + 6.7, pl, 0.15, 1.4, '#eef5f8');
       for (let u = pu0 + 8; u < pu1; u += 16) { const [lx, lz] = f.F(u, v); gl.addGeometry(PRIM.box, M(lx, PH + 5.4, lz, 3, 0.1, 0.5, -f.a), '#fff3d6'); }
       // gente esperando
-      for (let k = 0; k < 10; k++) { const [x2, z2] = f.F(pu0 + 6 + R() * (pl - 12), v + (R() - 0.5) * 2.6); figure(b, x2, PH, z2, f.a + R() * TAU, 0.86, ['#d0342c', '#2f6db5', '#f2c230', '#f4f4f0', '#2b2f33'][k % 5], '#a8774f'); }
+      for (let k = 0; k < 10; k++) { const [x2, z2] = f.F(pu0 + 6 + R() * (pl - 12), v + (R() - 0.5) * 2.6); persona(b, x2, PH, z2, f.a + R() * TAU); }
     }
     // carriles: líneas blancas y buses articulados detenidos junto a los andenes
     for (const v of [-D * 0.45, -D * 0.15, D * 0.15, D * 0.45]) line(f, b, pu0, v, pu1, v, 0.06, '#f4f4f0', 0.18);

@@ -194,6 +194,7 @@ async function boot() {
   bocas = new BocasTunel(elevated, scene, XRAY);
   cuidaTrafico(traffic, world, camera, vistaCarro, () => lowT > 0.5 && !!player && !!player.vehicle, lowSpec, () => input.mirando); // vista detrás del carro: nada nace a la vista
   traffic.camara = camera; traffic.p3d.alCrear = traffic.crowd.alCrear = LUZ_MANOS.alCrear = patchMaterial;
+  traffic.bancas.patch = patchMaterial; traffic.bancas.north = landmarks.north; // las bancas nuevas no caen sobre lo que ya está armado (bancas.js)
   // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
   militares = new Militares3D(scene, { lowSpec, sombras: !lowSpec }); militares.alCrear = patchMaterial;
   // y los policías de la UMO: su cuartel de Durán y los cordones (umo3d.js, cordonumo.js)
