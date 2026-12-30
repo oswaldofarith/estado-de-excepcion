@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: casagyq2-check
+  group: casagyq2-check-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
