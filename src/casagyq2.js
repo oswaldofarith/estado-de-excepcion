@@ -38,11 +38,21 @@ export function casaGyq2(north, h) {
 
 // ---- los modelos: se bajan la primera vez que uno se acerca
 const datos = {}; // archivo → { geo, mat } | promesa
+const LUZ = 1.4;
+const matCasa = (map) => { const m = new THREE.MeshLambertMaterial({ map, vertexColors: true }); m.color.setScalar(LUZ); return m; };
 export function decodeCasa(j) {
   const p = decodePart(j.parts.casa), g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(p.pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(p.nrm, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
+  // el dibujo ya trae las sombras de los aleros: en la mañana, con la fachada a la sombra, se veía muy apagada. Las
+  // paredes reciben algo más de luz (la fachada más), y los techos se quedan igual (LUZ es el tope, en matCasa)
+  const n = p.pos.length / 3, c = new Uint8Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const pared = 1 - Math.min(1, Math.abs(p.nrm[i * 3 + 1])), k = 1 + pared * (0.14 + (LUZ - 1.14) * Math.max(0, p.nrm[i * 3 + 2]));
+    c.fill(Math.round((k / LUZ) * 255), i * 3, i * 3 + 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3, true));
   g.setIndex(new THREE.BufferAttribute(p.idx, 1));
   g.computeBoundingSphere();
   return g;
@@ -57,7 +67,7 @@ function trae(f) {
     map.flipY = false;
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
-    return { geo: decodeCasa(j), mat: new THREE.MeshLambertMaterial({ map }) };
+    return { geo: decodeCasa(j), mat: matCasa(map) };
   }).catch(() => { delete datos[f]; return null; })); // sin señal: se intenta la próxima vez que se acerque
 }
 function pieza(north, d) {

@@ -84,7 +84,11 @@ for (const size of (process.env.SIZES || 'pc,tel').split(',')) {
   await page.screenshot({ path: `${out}/${size}-juego.png` });
   const tomar = async (suf, cuales) => { for (const V of views) if (!cuales || cuales.includes(V.name)) fs.writeFileSync(`${out}/${size}-${V.name}${suf}.png`, await shot(page, V)); };
   await tomar('', tel ? ['frente', 'izquierda', 'porton', 'arriba'] : null);
-  await page.evaluate(() => window.__gye.daynight.skip(10));
+  // en la tarde el sol le da de frente
+  await page.evaluate(() => window.__gye.daynight.skip(5.5));
+  await page.waitForTimeout(1500);
+  await tomar('-tarde', tel ? ['izquierda'] : ['frente', 'arriba']);
+  await page.evaluate(() => window.__gye.daynight.skip(4.5));
   await page.waitForTimeout(1500);
   await tomar('-noche', tel ? ['izquierda'] : ['frente', 'izquierda', 'porton']);
   await page.screenshot({ path: `${out}/${size}-juego-noche.png` });
