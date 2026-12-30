@@ -1,0 +1,30 @@
+{
+ "parte": "calle",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":12.49,\"cerca\":true,\"abollada\":false,\"key\":\"m_chevrolet_aveo#f3f3f0\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 43,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     26.9,
+     12.12
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
