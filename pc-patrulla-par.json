@@ -1,0 +1,45 @@
+{
+ "parte": "patrulla",
+ "op": [
+  "par"
+ ],
+ "pruebas": [
+  {
+   "n": "sale la patrulla en moto y baja su modelo y su policía",
+   "ok": true,
+   "extra": "{\"baja\":true,\"parada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"anda\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":13.8,\"y\":0.1},\"curva\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":-0.11,\"giro\":0.51,\"vel\":16.1,\"y\":0.1},\"lejos\":{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"quemada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05}}"
+  },
+  {
+   "n": "van dos, de cerca y de lejos",
+   "ok": true,
+   "extra": "{\"baja\":true,\"parada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"anda\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":13.8,\"y\":0.1},\"curva\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":-0.11,\"giro\":0.51,\"vel\":16.1,\"y\":0.1},\"lejos\":{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"quemada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05}}"
+  },
+  {
+   "n": "detenida, andando y en curva va el policía encima",
+   "ok": true,
+   "extra": "{\"baja\":true,\"parada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"anda\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":13.8,\"y\":0.1},\"curva\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":-0.11,\"giro\":0.51,\"vel\":16.1,\"y\":0.1},\"lejos\":{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05},\"quemada\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05}}"
+  },
+  {
+   "n": "de lejos es una malla con su policía",
+   "ok": true,
+   "extra": "{\"nivel\":1,\"dir\":false,\"ruedas\":0,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05}"
+  },
+  {
+   "n": "se acuesta en la curva",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":true,\"par\":true,\"partes\":3,\"vuelta\":-0.11,\"giro\":0.51,\"vel\":16.1,\"y\":0.1}"
+  },
+  {
+   "n": "quemada no lleva a nadie",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":true,\"partes\":3,\"vuelta\":0,\"giro\":0,\"vel\":0,\"y\":0.05}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
