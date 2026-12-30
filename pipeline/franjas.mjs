@@ -17,6 +17,7 @@
 // Uso: node pipeline/franjas.mjs   (va en «npm run data:build», después de build-chunks.mjs: si cambian los muros o
 // las calles hay que volver a correrlo; pipeline/smoke-franjas.mjs avisa si el archivo quedó viejo)
 import fs from 'node:fs';
+import { ZONAS, colocada, piezas } from '../src/garitas.js';
 
 const DATA = new URL('../public/data/', import.meta.url);
 const read = (f) => JSON.parse(fs.readFileSync(new URL(f, DATA), 'utf8'));
@@ -96,6 +97,23 @@ export function franjas({ log = () => {}, write = true } = {}) {
   const gateGrid = new Grid();
   for (const G of [...((places.mocoli && places.mocoli.gates) || []), ...((places.celeste && places.celeste.egates) || [])]) gateGrid.put(G.x - 30, G.z - 30, G.x + 30, G.z + 30, G);
   const gatesNear = (x, z) => gateGrid.near(x, z, x, z);
+  // las piezas de cada portada, ya acomodada (src/garitas.js): el letrero o la garita pueden quedar en la franja
+  const piezaGrid = new Grid();
+  for (const z of ['mocoli', 'celeste']) {
+    const S = places[z], { g, est } = ZONAS[z], E = new Map(((S && S.etapas) || []).map((e) => [e.key, e]));
+    for (const G of (S && S[g]) || []) {
+      const Q = colocada(G);
+      for (const q of piezas(est(E.get(G.key) || {}, G), Q)) {
+        if (q.k === 'isla') continue;
+        const x = Q.x - Q.oz * q.u + Q.ox * q.v, y = Q.z + Q.ox * q.u + Q.oz * q.v, r = q.L / 2 + q.W / 2 + 2;
+        piezaGrid.put(x - r, y - r, x + r, y + r, { Q, q });
+      }
+    }
+  }
+  const tapaPieza = (x, z) => [...piezaGrid.near(x, z, x, z)].some(({ Q, q }) => {
+    const dx = x - Q.x, dz = z - Q.z, u = -dx * Q.oz + dz * Q.ox, v = dx * Q.ox + dz * Q.oz;
+    return Math.hypot(Math.max(0, Math.abs(u - q.u) - q.L / 2), Math.max(0, Math.abs(v - q.v) - q.W / 2)) < 1.8;
+  });
   // todos los contornos cerrados de la ciudad estorban el paso (dos urbanizaciones pegadas no llevan franja entre ellas)
   const ringGrid = new Grid();
   const rings = [];
@@ -283,6 +301,7 @@ export function franjas({ log = () => {}, write = true } = {}) {
             const d = Math.max(1.3, Math.min(w - 1.1, w * (0.42 + 0.2 * hash(z, x))));
             const tx = x + nx * d, tz = z + nz * d;
             if ([...gatesNear(tx, tz)].some((G) => Math.hypot(tx - G.x, tz - G.z) < G.w / 2 + (G.via ? 5 : 13))) continue;
+            if (tapaPieza(tx, tz)) continue;
             let ok = true;
             for (const s of roadGrid.near(tx - 1, tz - 1, tx + 1, tz + 1)) if (segDist(tx, tz, s.ax, s.az, s.bx, s.bz) < s.h + 0.7) { ok = false; break; }
             if (!ok || allTrees.some((t) => Math.abs(t[0] - tx) < 5 && Math.abs(t[1] - tz) < 5 && Math.hypot(t[0] - tx, t[1] - tz) < 5)) continue;

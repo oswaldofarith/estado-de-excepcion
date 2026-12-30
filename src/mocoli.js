@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M, addPrism, addFlatPolygon, cyl } from './geom.js';
 import { heightAt } from './terrain.js';
-import { Aurora } from './aurora.js';
+import { Aurora, plumas } from './aurora.js';
+import { colocada, sitios, solidosGarita } from './garitas.js';
 import { rng, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar } from './oeste.js';
 
 // muro, remate, letrero y piedra de la portada: en la isla tonos de río y arena, en la vía tonos de tierra
@@ -84,11 +85,8 @@ export class Mocoli {
       for (let i = 0; i + 3 < e.w.length; i += 4) w.addSeg(w.waterSegs, e.w[i], e.w[i + 1], e.w[i + 2], e.w[i + 3]);
       const gs = gatesOf.get(e.key) || [];
       for (const G of gs) {
-        const tx = -G.oz, tz = G.ox, half = G.w / 2 + 2;
-        if (G.via) { for (const s of [-1, 1]) this.post(G.x + tx * s * half, G.z + tz * s * half, 1.8); continue; }
-        // la portada: las dos alas (una es la garita) y el letrero bajo de afuera son sólidos
-        for (const s of [-1, 1]) this.rectSolid(G.x + tx * s * (half + WING / 2) - G.ox * 0.6, G.z + tz * s * (half + WING / 2) - G.oz * 0.6, WING, 4.6, tx, tz);
-        this.rectSolid(G.x - tx * (half + 6.5) + G.ox * 5, G.z - tz * (half + 6.5) + G.oz * 5, 5.6, 1.2, tx, tz);
+        // la portada: las dos alas (una es la garita) y el letrero bajo de afuera son sólidos, fuera de los carriles
+        for (const q of solidosGarita(G, G.via ? 'comun' : 'alas')) { north.solid(h.ccw(q.p)); w.exclusions.push({ x: q.x, z: q.z, r: q.r + 6 }); }
       }
       const club = clubOf.get(e.key), areas = areasOf.get(e.key) || [];
       const torres = /torre|tower|edificio/i.test(e.n);
@@ -195,8 +193,9 @@ export class Mocoli {
   // (como La Costanera), techo largo de lámina verde con la torre-mirador al centro (como la portada de las fotos de
   // Kubiloc) y frontón de dos aguas con cerchas a la vista y el cupulín encima (como Babor). Diseños propios: solo el
   // nombre, sin logotipos.
-  gate(g, b, gl, G, e, st) {
-    if (G.via) return A.gate.call(this, g, b, gl, G, e, st);
+  gate(g, b, gl, G0, e, st) {
+    if (G0.via) return A.gate.call(this, g, b, gl, G0, e, st);
+    const G = colocada(G0), S = sitios('alas', G), sin = G.sin;
     const k = hash(e.key) % 3, P = PORTADA[k];
     const y = heightAt(G.x, G.z) - 0.05, tx = -G.oz, tz = G.ox, ox = G.ox, oz = G.oz, a = Math.atan2(tz, tx);
     const half = G.w / 2 + 2, H = 4.6, low = this.north.lowSpec;
@@ -226,8 +225,8 @@ export class Mocoli {
       } else {
         // el ala de la izquierda: una ventana alta y un portón peatonal de reja hacia afuera
         bx(u, 1.72, y + 2.2, 1.0, 1.0, 0.06, '#3c4a52');
-        for (let q = 0; q < 7; q++) bx(u - WING / 2 - 0.2 - q * 0.24, -0.6, y, 0.05, 2.1, 0.05, '#2e3236');
-        for (const hh of [0.1, 1.95]) bx(u - WING / 2 - 0.92, -0.6, y + hh, 1.55, 0.08, 0.06, '#2e3236');
+        if (!sin.has('reja')) for (let q = 0; q < 7; q++) bx(u - WING / 2 - 0.2 - q * 0.24, -0.6, y, 0.05, 2.1, 0.05, '#2e3236');
+        if (!sin.has('reja')) for (const hh of [0.1, 1.95]) bx(u - WING / 2 - 0.92, -0.6, y + hh, 1.55, 0.08, 0.06, '#2e3236');
       }
     }
     // ---- el pórtico sobre la calle, con el nombre de los dos lados
@@ -290,28 +289,26 @@ export class Mocoli {
       light(0, 0.9, y + top - 0.2);
     }
     // ---- las plumas: la isla al medio (un poco adentro) con la de entrada y la de salida
-    bx(0, -4, y, 0.9, 0.25, 8, '#c9c4b8', a + Math.PI / 2);
-    for (const s of [-1, 1]) {
-      bx(s * 0.6, -s * 2.5, y, 0.5, 1.1, 0.5, '#f2c230');
-      for (let q = 0; q < 4; q++) bx(s * (0.6 + q * 0.9 + 0.45), -s * 2.5, y + 1.0, 0.9, 0.12, 0.12, q % 2 ? '#ffffff' : '#d0342c');
-    }
+    plumas(b, G, S, y);
     // ---- el letrero bajo de afuera: base de piedra, el panel azul con la franja y el nombre
-    const su = -(half + 6.5), sv = 5;
-    bx(su, sv, y, 5.6, 0.7, 1.2, P.base);
-    bx(su, sv, y + 0.7, 5.2, 1.5, 0.5, P.panel);
-    bx(su, sv, y + 0.7, 5.2, 0.18, 0.54, '#e2b93b');
-    bx(su, sv, y + 2.2, 5.4, 0.18, 0.7, P.wall);
-    {
-      const [x, z] = F(su, sv + 0.27);
-      g.add(this.h.put(this.h.sign(e.n.toUpperCase(), 4.8, 1.1, { bg: P.panel, fg: '#ffffff', sub: st.urb }), x, y + 1.5, z, ox, oz));
+    if (S.s) {
+      const [su, sv] = S.s;
+      bx(su, sv, y, 5.6, 0.7, 1.2, P.base);
+      bx(su, sv, y + 0.7, 5.2, 1.5, 0.5, P.panel);
+      bx(su, sv, y + 0.7, 5.2, 0.18, 0.54, '#e2b93b');
+      bx(su, sv, y + 2.2, 5.4, 0.18, 0.7, P.wall);
+      {
+        const [x, z] = F(su, sv + 0.27);
+        g.add(this.h.put(this.h.sign(e.n.toUpperCase(), 4.8, 1.1, { bg: P.panel, fg: '#ffffff', sub: st.urb }), x, y + 1.5, z, ox, oz));
+      }
+      // jardinera con arbustos al pie del letrero y una palmera del lado de afuera de cada ala
+      if (!low && !sin.has('flores')) for (let q = 0; q < 5; q++) { const [x, z] = F(su - 2.2 + q * 1.1, sv + 1.2); b.addGeometry(PRIM.ico, M(x, y + 0.35, z, 0.9, 0.7, 0.9), q % 2 ? '#3f7d3a' : '#c2413a'); }
     }
-    // jardinera con arbustos al pie del letrero y una palmera del lado de afuera de cada ala
-    if (!low) for (let q = 0; q < 5; q++) { const [x, z] = F(su - 2.2 + q * 1.1, sv + 1.2); b.addGeometry(PRIM.ico, M(x, y + 0.35, z, 0.9, 0.7, 0.9), q % 2 ? '#3f7d3a' : '#c2413a'); }
     for (const s of [-1, 1]) {
       const [x, z] = F(s * (half + WING + 2.2), 2.5);
-      if (s > 0 || !low) palm(b, x, heightAt(x, z), z, 0.85);
+      if ((s > 0 || !low) && !sin.has(s < 0 ? 'palma-' : 'palma+')) palm(b, x, heightAt(x, z), z, 0.85);
     }
-    if (G.main) { const [x, z] = F(half + WING + 1.2, 4.5); lamp(b, gl, x, heightAt(x, z), z, 4.5); }
+    if (G.main && !sin.has('farol')) { const [x, z] = F(half + WING + 1.2, 4.5); lamp(b, gl, x, heightAt(x, z), z, 4.5); }
   }
   solidOnce(key, ring, grow = 6) {
     this._solid = this._solid || new Set();

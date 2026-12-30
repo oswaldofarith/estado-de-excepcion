@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { PRIM, M } from './geom.js';
 import { heightAt } from './terrain.js';
 import { obx, palm, lamp, twoSided } from './oeste.js';
+import { colocada, sitios } from './garitas.js';
 
 const CREAM = '#efe6d3', CREAM2 = '#e6dcc6', WOOD = '#5b3d2a', WOOD2 = '#3f2a1d', GRAYR = '#5e5a55';
 const BRICK = '#9a4f3a', GREEN = '#3f7a55', TILE = '#b5583a', BLUE = '#1f5aa6', STONE = '#8c8172', GLASS = '#7fa3bd';
@@ -52,26 +53,10 @@ export function drawWall(b, e, low = false) {
   }
 }
 
-// los puntos sólidos de una portada (pilares y garita), en coordenadas del juego: [x, z, diámetro]
-export function gateSolids(G, gm) {
-  const tx = -G.oz, tz = G.ox, hw = G.w / 2, out = [];
-  const P = (u, v, d) => out.push([G.x + tx * u + G.ox * v, G.z + tz * u + G.oz * v, d]);
-  if (G.via) { for (const s of [-1, 1]) P(s * (hw + 1.2), 0, 1.4); return out; }
-  if (gm === 'madera') {
-    for (const s of [-1, 1]) { P(s * (hw + 1.8), 0, 1.6); P(s * (hw + 8.6), 0, 1.2); }
-    P(hw + 4.8, -0.2, 3.2);
-  } else if (gm === 'arcos') {
-    for (const s of [-1, 1]) for (const u of [hw + 1.2, hw + 6.4, hw + 9.6]) P(s * u, 0, 1.6);
-  } else {
-    for (const s of [-1, 1]) { P(s * (hw + 1.2), 0, 0.9); P(s * (hw + 9.2), 0, 0.9); }
-    P(hw + 4.4, 0, 3.4);
-  }
-  P(-(hw + 6.5), 8, 1.2); // el letrero
-  return out;
-}
-
 // la portada de una etapa: G = entrada (x, z, ox, oz hacia afuera, w ancho de la calle), e = etapa, g = grupo para letreros
-export function drawGate(b, gl, g, h, G, e) {
+// (dónde va cada pieza sale de src/garitas.js, lo mismo que los sólidos, para que ninguna quede sobre un carril)
+export function drawGate(b, gl, g, h, G0, e) {
+  const gm = e.gm || 'torre', name = e.n, G = colocada(G0), S = sitios(gm, G), sin = G.sin;
   const tx = -G.oz, tz = G.ox, a = Math.atan2(tz, tx), hw = G.w / 2;
   const y = heightAt(G.x, G.z) - 0.05;
   const X = (u, v) => G.x + tx * u + G.ox * v, Z = (u, v) => G.z + tz * u + G.oz * v;
@@ -114,8 +99,6 @@ export function drawGate(b, gl, g, h, G, e) {
     for (let k = 0; k < 4; k++) face(b, [q[k], q[(k + 1) % 4], c], col);
   };
   const window_ = (u, v, yy, lu, ly) => box(u, v, yy, lu, ly, 0.06, GLASS);
-  const gm = e.gm || 'torre', name = e.n;
-
   if (gm === 'madera') {
     // la nave central sobre la calle: muros crema a los lados, el dintel y el frontón de madera
     const ui = hw + 1.2, uo = hw + 2.4, H = 5.0;
@@ -127,32 +110,37 @@ export function drawGate(b, gl, g, h, G, e) {
     }
     box(0, 0, y + H, 2 * uo, 1.1, 3.0, CREAM);
     for (const v of [-1, 0, 1]) box(0, v, y + H - 0.25, 2 * ui, 0.25, 0.25, WOOD);
-    gableV(-uo, uo, -1.7, 1.7, y + H + 1.1, uo * 0.55, GRAYR, WOOD);
+    const alto = Math.min(3.6, uo * 0.55); // el frontón no crece más aunque la portada cubra dos calzadas
+    gableV(-uo, uo, -1.7, 1.7, y + H + 1.1, alto, GRAYR, WOOD);
     // la torrecita en la cumbrera
-    const yt = y + H + 1.1 + uo * 0.55 - 0.3;
+    const yt = y + H + 1.1 + alto - 0.3;
     box(0, 0, yt, 1.4, 1.1, 1.4, CREAM);
     window_(0, 0.72, yt + 0.3, 0.8, 0.5);
     pyramid(0, 0, yt + 1.1, 1.0, 0.7, GRAYR);
     // las naves de los lados, más bajas: pilar crema al final, techo gris y vigas de madera
     for (const s of [-1, 1]) {
-      const u0 = s * uo, u1 = s * (hw + 9.2), um = (u0 + u1) / 2, L = Math.abs(u1 - u0);
-      box(s * (hw + 8.6), 0, y, 1.2, 3.8, 2.6, CREAM);
-      box(s * (hw + 8.6), 0, y, 1.26, 0.5, 2.66, STONE);
+      const up = hw + (s < 0 ? S.al : S.ar), u0 = s * uo, u1 = s * (up + 0.6), um = (u0 + u1) / 2, L = Math.abs(u1 - u0);
+      box(s * up, 0, y, 1.2, 3.8, 2.6, CREAM);
+      box(s * up, 0, y, 1.26, 0.5, 2.66, STONE);
       box(um, 0, y + 3.8, L, 0.45, 3.2, CREAM);
       for (let k = 0; k < 5; k++) box(u0 + (s * L * (k + 0.5)) / 5, 0, y + 3.5, 0.22, 0.3, 3.0, WOOD);
       gableV(Math.min(u0, u1), Math.max(u0, u1), -1.9, 1.9, y + 4.25, 0.9, GRAYR, null);
-      bulb(s * (hw + 8.6), 1.35, y + 3.2, 0.3);
+      bulb(s * up, 1.35, y + 3.2, 0.3);
     }
-    // la garita bajo la nave de un lado, con ventanas a la calle y la puerta
-    box(hw + 4.8, -0.2, y, 3.4, 2.9, 2.4, CREAM);
-    box(hw + 4.8, -0.2, y, 3.46, 0.5, 2.46, STONE);
-    window_(hw + 4.4, 1.0, y + 1.1, 1.6, 1.1);
-    box(hw + 3.08, -0.2, y + 1.1, 0.06, 1.1, 1.6, GLASS);
-    box(hw + 5.9, 1.0, y, 0.9, 2.1, 0.06, WOOD2);
-    gl.addGeometry(PRIM.box, M(X(hw + 4.8, -0.2), y + 2.8, Z(hw + 4.8, -0.2), 1, 0.12, 1), '#fff1c8');
+    // la garita bajo la nave de un lado (o en medio de las dos calzadas), con ventanas a la calle y la puerta
+    const [gu, gv, gL = 3.4] = S.g, gs = gu < 0 ? -1 : 1, solo = Math.abs(gu) + gL / 2 > hw + (gu < 0 ? S.al : S.ar) - 0.5 || Math.abs(gv) > 2;
+    box(gu, gv, y, gL, 2.9, 2.4, CREAM);
+    box(gu, gv, y, gL + 0.06, 0.5, 2.46, STONE);
+    window_(gu - gs * gL * 0.12, gv + 1.2, y + 1.1, gL * 0.47, 1.1);
+    for (const s of gL < 3 ? [-1, 1] : [-gs]) box(gu + s * (gL / 2 + 0.02), gv, y + 1.1, 0.06, 1.1, 1.6, GLASS);
+    box(gu + gs * gL * 0.32, gv + 1.2, y, 0.8, 2.1, 0.06, WOOD2);
+    gl.addGeometry(PRIM.box, M(X(gu, gv), y + 2.8, Z(gu, gv), 1, 0.12, 1), '#fff1c8');
+    if (solo) gableV(gu - gL / 2 - 0.1, gu + gL / 2 + 0.1, gv - 1.7, gv + 1.7, y + 2.9, 0.8, GRAYR, WOOD);
     // la puerta peatonal de reja del otro lado
-    for (let k = 0; k < 8; k++) box(-(hw + 3.4 + k * 0.6), 0.6, y, 0.06, 2.0, 0.06, '#2c2f33');
-    box(-(hw + 5.5), 0.6, y + 1.9, 4.6, 0.1, 0.08, '#2c2f33');
+    if (!sin.has('reja')) {
+      for (let k = 0; k < 8; k++) box(-(hw + 3.4 + k * 0.6), 0.6, y, 0.06, 2.0, 0.06, '#2c2f33');
+      box(-(hw + 5.5), 0.6, y + 1.9, 4.6, 0.1, 0.08, '#2c2f33');
+    }
   } else if (gm === 'arcos') {
     // el muro crema con el arco grande, dos arcos chicos y los pilares de los extremos
     const D = 1.6, H = 6.4, R = hw + 0.6, sp = 4.0, uo = hw + 10.2;
@@ -168,6 +156,7 @@ export function drawGate(b, gl, g, h, G, e) {
       // la moldura oscura del arco
       for (let k = 0; k <= 12; k++) {
         const t = (Math.PI * k) / 12;
+        if (spring + Math.sin(t) * (r + 0.12) > top) continue; // un arco más ancho que alto se corta en el dintel
         box(uc + Math.cos(t) * (r + 0.12), -D / 2 - 0.03, spring + Math.sin(t) * (r + 0.12) - 0.1, 0.32, 0.2, 0.06, '#d8ccb4');
         box(uc + Math.cos(t) * (r + 0.12), D / 2 + 0.03, spring + Math.sin(t) * (r + 0.12) - 0.1, 0.32, 0.2, 0.06, '#d8ccb4');
       }
@@ -205,39 +194,43 @@ export function drawGate(b, gl, g, h, G, e) {
     gl.addGeometry(PRIM.box, M(X(sc, -1.6), y + 2.6, Z(sc, -1.6), 1, 0.12, 1), '#fff1c8');
   } else {
     // torre: pilares crema con base de ladrillo y techos verdes a cuatro aguas; la torre de la garita a un lado
-    const tu = hw + 4.4, H = 3.8;
+    const [tu, tv] = S.g, H = 3.8, junto = Math.abs(tv) < 2; // la torre en la línea de la portada, o adentro, detrás del pilar
     const pillar = (u, v) => { box(u, v, y, 0.9, 0.9, 0.9, BRICK); box(u, v, y + 0.9, 0.8, H - 0.9, 0.8, CREAM); bulb(u, v, y + H - 0.3, 0.25); };
-    for (const s of [-1, 1]) for (const v of [-1.6, 1.6]) { pillar(s * (hw + 1.2), v); pillar(s * (hw + 9.2), v); }
+    for (const s of [-1, 1]) for (const v of [-1.6, 1.6]) { pillar(s * (hw + 1.2), v); pillar(s * (hw + (s < 0 ? S.al : S.ar)), v); }
     // las vigas y los techos verdes: sobre la calle y hacia los dos lados
-    box(0, 0, y + H, 2 * (hw + 9.6), 0.45, 3.8, CREAM2);
-    hipU(-(hw + 10.2), tu - 1.9, -2.5, 2.5, y + H + 0.45, 1.3, GREEN);
-    hipU(tu + 1.9, hw + 10.2, -2.5, 2.5, y + H + 0.45, 1.3, GREEN);
+    const ua = -(hw + S.al), ub = hw + S.ar;
+    box((ua + ub) / 2, 0, y + H, ub - ua + 0.8, 0.45, 3.8, CREAM2);
+    if (junto && tu > ua && tu < ub) {
+      hipU(ua - 1, tu - 1.9, -2.5, 2.5, y + H + 0.45, 1.3, GREEN);
+      hipU(tu + 1.9, Math.max(ub + 1, tu + 2.4), -2.5, 2.5, y + H + 0.45, 1.3, GREEN);
+    } else hipU(ua - 1, ub + 1, -2.5, 2.5, y + H + 0.45, 1.3, GREEN);
     // la torre: puerta en arco, ventanita, el mirador con pilares y su techito verde
-    box(tu, 0, y, 3.6, 0.9, 3.6, BRICK);
-    box(tu, 0, y + 0.9, 3.4, 5.6, 3.4, CREAM);
+    box(tu, tv, y, 3.6, 0.9, 3.6, BRICK);
+    box(tu, tv, y + 0.9, 3.4, 5.6, 3.4, CREAM);
     for (const sv of [-1, 1]) {
-      box(tu, sv * 1.72, y + 0.2, 1.4, 2.4, 0.06, WOOD2);
-      face(b, [P(tu - 0.7, y + 2.6, sv * 1.75), P(tu + 0.7, y + 2.6, sv * 1.75), P(tu, y + 3.2, sv * 1.75)], WOOD2);
-      box(tu, sv * 1.72, y + 4.2, 0.7, 0.7, 0.06, '#2a2a2a');
+      box(tu, tv + sv * 1.72, y + 0.2, 1.4, 2.4, 0.06, WOOD2);
+      face(b, [P(tu - 0.7, y + 2.6, tv + sv * 1.75), P(tu + 0.7, y + 2.6, tv + sv * 1.75), P(tu, y + 3.2, tv + sv * 1.75)], WOOD2);
+      box(tu, tv + sv * 1.72, y + 4.2, 0.7, 0.7, 0.06, '#2a2a2a');
     }
-    box(tu, 0, y + 6.5, 3.8, 0.25, 3.8, CREAM2);
-    for (const du of [-1.5, 1.5]) for (const dv of [-1.5, 1.5]) box(tu + du, dv, y + 6.75, 0.35, 1.6, 0.35, CREAM);
-    box(tu, 0, y + 6.75, 2.6, 0.9, 2.6, '#3a3a3a');
-    box(tu, 0, y + 8.35, 4.0, 0.2, 4.0, CREAM2);
-    pyramid(tu, 0, y + 8.55, 2.3, 1.4, GREEN);
-    gl.addGeometry(PRIM.box, M(X(tu, 0), y + 7.2, Z(tu, 0), 1.2, 0.12, 1.2), '#fff1c8');
+    box(tu, tv, y + 6.5, 3.8, 0.25, 3.8, CREAM2);
+    for (const du of [-1.5, 1.5]) for (const dv of [-1.5, 1.5]) box(tu + du, tv + dv, y + 6.75, 0.35, 1.6, 0.35, CREAM);
+    box(tu, tv, y + 6.75, 2.6, 0.9, 2.6, '#3a3a3a');
+    box(tu, tv, y + 8.35, 4.0, 0.2, 4.0, CREAM2);
+    pyramid(tu, tv, y + 8.55, 2.3, 1.4, GREEN);
+    gl.addGeometry(PRIM.box, M(X(tu, tv), y + 7.2, Z(tu, tv), 1.2, 0.12, 1.2), '#fff1c8');
     // las puertas de reja abiertas a los lados de la calle
-    for (const s of [-1, 1]) for (let k = 0; k < 7; k++) box(s * (hw + 0.7), 2.2 + k * 0.6, y, 0.06, 2.2, 0.06, '#2c2f33');
+    for (const s of [-1, 1]) if (!sin.has(s < 0 ? 'reja-' : 'reja+')) for (let k = 0; k < 7; k++) box(s * (hw + 0.7), 2.2 + k * 0.6, y, 0.06, 2.2, 0.06, '#2c2f33');
   }
 
   // las plumas de entrada y salida, con los conos en la raya del medio
   for (const s of [-1, 1]) {
     const v = -s * 2.5;
+    if (sin.has(s < 0 ? 'b-' : 'b+')) continue;
     box(s * (hw - 0.2), v, y, 0.5, 1.1, 0.5, '#f2f2ee');
     box(s * (hw - 0.2), v, y + 1.1, 0.56, 0.12, 0.56, '#d0342c');
     for (let k = 0; k < 4; k++) box(s * (hw - 0.65 - k * 0.9), v, y + 1.0, 0.9, 0.12, 0.12, k % 2 ? '#ffffff' : '#d0342c');
   }
-  for (let k = 0; k < 6; k++) {
+  if (!sin.has('conos')) for (let k = 0; k < 6; k++) {
     const v = 4 + k * 1.6, xx = X(0, v), zz = Z(0, v);
     b.addGeometry(PRIM.cone8, M(xx, y + 0.36, zz, 0.36, 0.7, 0.36), '#ef6a1f');
     b.addGeometry(PRIM.cyl8, M(xx, y + 0.45, zz, 0.27, 0.08, 0.27), '#ffffff');
@@ -245,27 +238,29 @@ export function drawGate(b, gl, g, h, G, e) {
   }
 
   // el letrero azul con el nombre de la etapa, sobre su base baja, del lado de afuera
-  const su = -(hw + 6.5), sv = 8;
-  box(su, sv, y, 5.4, 0.5, 1.5, CREAM2);
-  box(su - 2.7, sv, y, 0.8, 1.6, 1.0, CREAM);
-  box(su, sv, y + 0.5, 4.6, 2.0, 0.55, CREAM);
-  box(su, sv, y + 0.8, 4.2, 1.5, 0.6, BLUE);
-  box(su, sv, y + 0.6, 4.2, 0.2, 0.6, '#f2c230');
-  twoSided(g, h, name.toUpperCase(), 3.9, 0.85, { bg: BLUE, fg: '#ffffff', sub: 'CIUDAD CELESTE' }, X(su, sv), y + 1.55, Z(su, sv), G.ox, G.oz, 0.32);
-  // la jardinera con flores rojas y las palmeras de afuera
-  box(su, sv + 1.4, y, 6, 0.35, 1.4, '#3f7a3a');
-  for (let k = 0; k < 7; k++) b.addGeometry(PRIM.sphere, M(X(su - 2.6 + k * 0.85, sv + 1.4), y + 0.5, Z(su - 2.6 + k * 0.85, sv + 1.4), 0.35, 0.3, 0.35), k % 2 ? '#c8322b' : '#2f6a33');
+  if (S.s) {
+    const [su, sv] = S.s;
+    box(su, sv, y, 5.4, 0.5, 1.5, CREAM2);
+    box(su - 2.7, sv, y, 0.8, 1.6, 1.0, CREAM);
+    box(su, sv, y + 0.5, 4.6, 2.0, 0.55, CREAM);
+    box(su, sv, y + 0.8, 4.2, 1.5, 0.6, BLUE);
+    box(su, sv, y + 0.6, 4.2, 0.2, 0.6, '#f2c230');
+    twoSided(g, h, name.toUpperCase(), 3.9, 0.85, { bg: BLUE, fg: '#ffffff', sub: 'CIUDAD CELESTE' }, X(su, sv), y + 1.55, Z(su, sv), G.ox, G.oz, 0.32);
+    // la jardinera con flores rojas y las palmeras de afuera
+    if (!sin.has('flores')) box(su, sv + 1.4, y, 6, 0.35, 1.4, '#3f7a3a');
+    if (!sin.has('flores')) for (let k = 0; k < 7; k++) b.addGeometry(PRIM.sphere, M(X(su - 2.6 + k * 0.85, sv + 1.4), y + 0.5, Z(su - 2.6 + k * 0.85, sv + 1.4), 0.35, 0.3, 0.35), k % 2 ? '#c8322b' : '#2f6a33');
+    // el asta con la bandera de Samborondón (verde y amarilla) junto al letrero
+    if (!sin.has('asta')) {
+      const u = su - 3.6, v = sv - 1, xx = X(u, v), zz = Z(u, v);
+      b.addGeometry(PRIM.cyl6, M(xx, y + 4.5, zz, 0.12, 9, 0.12), '#d9d9d9');
+      obx(b, X(u + 0.95, v), y + 8.0, Z(u + 0.95, v), 1.8, 0.55, 0.04, a, '#f2c230');
+      obx(b, X(u + 0.95, v), y + 7.45, Z(u + 0.95, v), 1.8, 0.55, 0.04, a, '#2f8a3a');
+    }
+  }
   for (const s of [-1, 1]) for (const k of [0, 1]) {
     const u = s * (hw + 4 + k * 6), v = 4.5;
-    if (s < 0 && k === 1) continue;
+    if ((s < 0 && k === 1) || sin.has(`palma${k + 1}${s < 0 ? '-' : '+'}`)) continue;
     palm(b, X(u, v), heightAt(X(u, v), Z(u, v)), Z(u, v), 0.9);
   }
-  lamp(b, gl, X(hw + 3, 6), heightAt(X(hw + 3, 6), Z(hw + 3, 6)), Z(hw + 3, 6), 6);
-  // el asta con la bandera de Samborondón (verde y amarilla) junto al letrero
-  {
-    const u = su - 3.6, v = sv - 1, xx = X(u, v), zz = Z(u, v);
-    b.addGeometry(PRIM.cyl6, M(xx, y + 4.5, zz, 0.12, 9, 0.12), '#d9d9d9');
-    obx(b, X(u + 0.95, v), y + 8.0, Z(u + 0.95, v), 1.8, 0.55, 0.04, a, '#f2c230');
-    obx(b, X(u + 0.95, v), y + 7.45, Z(u + 0.95, v), 1.8, 0.55, 0.04, a, '#2f8a3a');
-  }
+  if (!sin.has('farol')) lamp(b, gl, X(hw + 3, 6), heightAt(X(hw + 3, 6), Z(hw + 3, 6)), Z(hw + 3, 6), 6);
 }
