@@ -1,0 +1,63 @@
+{
+ "parte": "mandos",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "un toque corto deja ver un momento y vuelve solo",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":true},{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":false}]"
+  },
+  {
+   "n": "apretada se queda; al soltar vuelve",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":true},{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":false}]"
+  },
+  {
+   "n": "W y D hacen lo mismo mirando atrás",
+   "ok": true,
+   "extra": "[{\"r\":[38.08,-538.24,2.18,17.77],\"on\":false},{\"r\":[38.08,-538.24,2.18,17.77],\"on\":true}]"
+  },
+  {
+   "n": "con V se pasa a la vista de arriba y deja de mirar atrás",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":false}"
+  },
+  {
+   "n": "en la vista de arriba, X no hace nada",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":true}"
+  },
+  {
+   "n": "si la ventana pierde el foco, vuelve",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":false}"
+  },
+  {
+   "n": "al volver del mapa ya no mira atrás",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":false}"
+  },
+  {
+   "n": "al bajarse se acaba, y no queda una patada pendiente",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":null,\"v\":null,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":null}"
+  },
+  {
+   "n": "a pie, X sigue siendo la patada",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":null,\"v\":null,\"touch\":false,\"stick\":false,\"golpes\":1,\"boton\":false,\"atras\":null}"
+  },
+  {
+   "n": "arrastrar gira la vista de atrás y no la de adelante",
+   "ok": true,
+   "extra": "[0.66,0]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
