@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y del color de la lámina",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_vw_escarabajo#86b4c9\",\"tris\":[26916,24601,24456],\"luces\":false,\"ruedas\":[0.52,0.52,0,0],\"abre\":5,\"lejos\":[1,true,4901]}"
+  },
+  {
+   "n": "liviano como los demás",
+   "ok": true,
+   "extra": "[26916,24601,24456]"
+  },
+  {
+   "n": "abren las dos puertas, el baúl y el motor",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_vw_escarabajo#86b4c9\",\"tris\":[26916,24601,24456],\"luces\":false,\"ruedas\":[0.52,0.52,0,0],\"abre\":5,\"lejos\":[1,true,4901]}"
+  },
+  {
+   "n": "de lejos, el liviano con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4901]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
