@@ -48,6 +48,7 @@ export const KG = 1500; // lo que pesa un carro de masa 1 en el juego
 //     delante (1), atras (1.1)   agarre de cada eje sobre el del carro: atrás menor que adelante, se va de cola
 //     traccion (0.8)             parte del empuje que llevan las de adelante, de 0 (solo atrás) a 2 (solo adelante)
 //     peso (0.02)                dónde cae el peso, en metros adelante (+) o atrás (-) del medio
+//     (con cg por encima de 0.8 · medio ancho de vía / agarre se vuelca doblando; pipeline/mide-manejo.mjs dice cómo queda)
 //     cg                         alto del centro de masa, m        subida (0.17)  recorrido hasta el tope, m
 //     r (0.36)                   radio de la llanta, m             bajo (0.28)    dónde empieza la carrocería, m
 export function specDe(t, h, ruedas = null) {
