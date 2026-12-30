@@ -1,0 +1,4 @@
+medida [pc]  autos: {"ids":{"taxi":"hombre-mayor-guayabera","auto":"hombre-afroecuatoriano","pasajero":["hombre-mayor-guayabera","hincha-barcelona","hombre-afroecuatoriano"],"herido":["hombre-afroecuatoriano","mujer-atletica","senora-vestido"]},"taxi":"taxi"}
+ok    [pc] el taxista, de guayabera hombre-mayor-guayabera
+ok    [pc] el otro conductor, no hombre-afroecuatoriano
+ok    [pc] sin errores 
