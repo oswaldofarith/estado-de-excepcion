@@ -104,19 +104,19 @@
         <img src="./portada/portada-horizontal-1280.jpg" alt="" fetchpriority="high" />
       </picture>
       <h1 class="sr-only">Estado de Excepción · Guayaquil</h1>
-      <div class="menu">
+      <div id="menu-zona"><div class="menu">
         <button id="play">Jugar</button>
         <div id="loading">Cargando el mapa…</div>
         <div id="save-info" class="hidden"></div>
-        <button id="btn-new" class="link hidden">Partida nueva</button>
         <div id="new-confirm" class="hidden" role="alertdialog" aria-label="Empezar una partida nueva">
           <p>¿Empezar de cero? Se borra la partida guardada y vuelves a Sauces 9 con $5 y tu Deepal como nuevo.</p>
           <div><button id="new-yes">Sí, empezar de cero</button><button id="new-no">Cancelar</button></div>
         </div>
-        <p class="tip tip-pc"><kbd>Enter</kbd> jugar · <kbd>WASD</kbd> moverte · <kbd>E</kbd> subir al carro · <kbd>M</kbd> mapa · <kbd>P</kbd> teléfono · <span class="tip-f1"><kbd>F1</kbd> todos los controles</span></p>
-        <p class="tip tip-touch"><span class="tip-txt">Arrastra a la izquierda para moverte · botones a la derecha · </span><button class="tip-ctrls" data-open-controls>🎮 ver todos los controles</button></p>
-        <button id="btn-info" class="link">Créditos</button>
-      </div>
+        <div class="links">
+          <button id="btn-new" class="link hidden">Partida nueva</button>
+          <button id="btn-info" class="link">Créditos</button>
+        </div>
+      </div></div>
       <div id="start-attrib">Mapa © colaboradores de OpenStreetMap · Relieve: Copernicus DEM</div>
     </div>
     <div id="info" class="hidden" role="dialog" aria-modal="true" aria-label="Créditos">
