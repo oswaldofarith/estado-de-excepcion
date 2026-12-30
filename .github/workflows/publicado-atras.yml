@@ -1,0 +1,31 @@
+name: La mirada hacia atrás publicada (prueba)
+# Compara GitHub Pages con la rama dist y prueba la mirada hacia atrás en la página de verdad (rama temporal, no unir)
+on: { push: { branches: [comprueba-mirar-atras] } }
+permissions: { contents: write }
+env: { SITIO_WEB: 'https://oswaldofarith.github.io/estado-de-excepcion/' }
+jobs:
+  iguales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: dist, path: publicada }
+      - run: node pipeline/publicado.mjs "$SITIO_WEB" publicada
+  jugar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { p: ["atras", "atras tel", "mandos", "mandos tactil"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - run: BASE="$SITIO_WEB" node pipeline/shots-vistacarro.mjs capturas ${{ matrix.p }}
+      - if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          R=$(echo "capturas-comprueba-mirar-atras-${{ matrix.p }}" | tr ' ' '-')
+          cd capturas && git init -q -b "$R"
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD
