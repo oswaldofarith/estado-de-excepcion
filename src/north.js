@@ -56,6 +56,7 @@ import { delPortal } from './delportal.js';
 import { losArcos } from './losarcos.js';
 import { villagePlaza } from './villageplaza.js';
 import { terminalTerrestre } from './terminalterrestre.js';
+import { casaGyq2 } from './casagyq2.js';
 import { adminPrefs } from './adminprefs.js';
 
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -418,6 +419,8 @@ export class North {
     // el Terminal Terrestre Jaime Roldós Aguilera: el edificio de los tres techos, los andenes celestes en semicírculo, los
     // taxis y el patio de los interprovinciales (terminalterrestre.js). Usa el sitio 'terminal' de siempre.
     terminalTerrestre(this, { sign, put, ccw });
+    // La casa de Guayas y Quil 2, en la calle Rumiñahui (casagyq2.js). Al final, para no cambiar claves.
+    casaGyq2(this, { ccw });
   }
 
   // un lugar que se arma al acercarse
