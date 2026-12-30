@@ -1,0 +1,100 @@
+{
+ "parte": "mandos",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "un toque corto deja ver un momento y vuelve solo",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":true},{\"on\":false,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}]"
+  },
+  {
+   "n": "apretada se queda; al soltar vuelve",
+   "ok": true,
+   "extra": "[{\"on\":true,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":true},{\"on\":false,\"gas\":0,\"v\":0,\"touch\":true,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}]"
+  },
+  {
+   "n": "W y D hacen lo mismo mirando atrás",
+   "ok": true,
+   "extra": "[{\"r\":[38.08,-538.24,2.18,17.77],\"on\":false},{\"r\":[38.08,-538.24,2.18,17.77],\"on\":true}]"
+  },
+  {
+   "n": "con V se pasa a la vista de arriba y deja de mirar atrás",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":false}"
+  },
+  {
+   "n": "en la vista de arriba, X no hace nada",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":true}"
+  },
+  {
+   "n": "si la ventana pierde el foco, vuelve",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}"
+  },
+  {
+   "n": "al volver del mapa ya no mira atrás",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":0,\"v\":0,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":true,\"atras\":false}"
+  },
+  {
+   "n": "al bajarse se acaba, y no queda una patada pendiente",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":null,\"v\":null,\"touch\":false,\"stick\":false,\"golpes\":0,\"boton\":false,\"atras\":null}"
+  },
+  {
+   "n": "a pie, X sigue siendo la patada",
+   "ok": true,
+   "extra": "{\"on\":false,\"gas\":null,\"v\":null,\"touch\":false,\"stick\":false,\"golpes\":1,\"boton\":false,\"atras\":null}"
+  },
+  {
+   "n": "con un dedo en el joystick y otro en el botón mira atrás y sigue andando",
+   "ok": true,
+   "extra": "[{\"on\":false,\"gas\":1,\"v\":39.62,\"touch\":true,\"stick\":true,\"golpes\":1,\"boton\":true,\"atras\":false},{\"on\":true,\"gas\":1,\"v\":73.48,\"touch\":true,\"stick\":true,\"golpes\":1,\"boton\":true,\"atras\":true},{\"on\":false,\"gas\":1,\"v\":95.63,\"touch\":true,\"stick\":true,\"golpes\":1,\"boton\":true,\"atras\":false}]"
+  },
+  {
+   "n": "mirando atrás, el joystick a la derecha gira a la derecha",
+   "ok": true,
+   "extra": "{\"giro\":0.32}"
+  },
+  {
+   "n": "el botón cabe en 390×844 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":218,\"y\":584,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "el botón cabe en 360×740 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":188,\"y\":480,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "el botón cabe en 320×568 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":148,\"y\":308,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "el botón cabe en 844×390 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":590,\"y\":287,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "el botón cabe en 740×360 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":486,\"y\":257,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "el botón cabe en 667×375 y no tapa a otro",
+   "ok": true,
+   "extra": "{\"x\":413,\"y\":272,\"w\":54,\"dentro\":true,\"choca\":[],\"texto\":true,\"arriba\":true}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
