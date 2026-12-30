@@ -407,7 +407,7 @@ body.touch #toast b { font-size: 15px; margin-bottom: 1px; }
 #ropa .close { position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #ffffff22; color: #fff; font-size: 16px; cursor: pointer; }
 #ropa .r-lista { display: flex; flex-direction: column; gap: 6px; }
 #ropa .r-fila { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 12px 6px 6px; border: 2px solid transparent; border-radius: 12px; background: #ffffff1a; color: #fff; text-align: left; font: inherit; cursor: pointer; touch-action: manipulation; }
-#ropa .r-fila img { flex: none; width: 54px; height: 96px; border-radius: 8px; background: #dfe8ee; object-fit: cover; }
+#ropa .r-fila i { flex: none; width: 54px; height: 96px; border-radius: 8px; background: #dfe8ee 0 0 / 500% 100% no-repeat; }
 #ropa .r-fila.puesta { background: #4db8ff33; }
 #ropa .r-fila.sel { border-color: #ffd166; }
 #ropa .r-fila:not(:disabled):hover { background: #ffffff30; }
@@ -419,4 +419,4 @@ body.touch #toast b { font-size: 15px; margin-bottom: 1px; }
 #ropa kbd { font: 700 11px system-ui, sans-serif; background: #ffffffe6; color: #1a0f1f; border-radius: 4px; padding: 1px 5px; }
 #ropa .r-aviso { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #ff5c5c33; font-size: 13px; }
 #ropa .r-pie { margin: 10px 0 0; font-size: 12px; opacity: .8; text-align: center; }
-@media (max-height: 640px) { #ropa .r-fila img { width: 38px; height: 62px; } }
+@media (max-height: 640px) { #ropa .r-fila i { width: 36px; height: 64px; } }

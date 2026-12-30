@@ -19,7 +19,8 @@ const IDS = ROPA.map((r) => r.id).filter((id) => id !== 'chaqueta');
 const lee = (id) => JSON.parse(fs.readFileSync(`public/ropa/${id}.json`, 'utf8'));
 const corta = (id) => cortaRopa(lee(id), new THREE.Texture());
 check('la de siempre y cuatro conjuntos', ROPA[0].id === 'chaqueta' && IDS.join() === 'futbol,casual,terno,workout', IDS.join(', '));
-for (const r of ROPA) check(`${r.id}: tiene su miniatura`, fs.existsSync(`public/ropa/mini-${r.id}.webp`));
+check('un archivo por conjunto y uno con las fotos (la página de Claude admite pocos)', fs.readdirSync('public/ropa').sort().join() === [...IDS.map((i) => i + '.json'), 'mini.webp'].sort().join(), fs.readdirSync('public/ropa').join());
+for (const id of IDS) check(`${id}: trae su textura`, Buffer.from(lee(id).tex || '', 'base64').toString('latin1', 8, 12) === 'WEBP');
 
 // los triángulos en el mundo, ya con los huesos puestos
 const pieles = (g) => {
@@ -54,7 +55,7 @@ const base = mide('chaqueta'), H = makeHero(), hg = H.userData.mesh.geometry;
 const caraDe = (g) => { const p = g.attributes.position, s = new Set(); for (let i = 0; i < p.count; i++) if (p.getY(i) > 1.70 && p.getY(i) < 1.755 && p.getX(i) > 0.05) s.add([p.getX(i), p.getY(i), p.getZ(i)].map((x) => Math.round(x * 500)).join()); return s; };
 const cara0 = caraDe(hg);
 for (const id of IDS) {
-  const D = lee(id), kb = (fs.statSync(`public/ropa/${id}.json`).size + fs.statSync(`public/ropa/${id}.webp`).size) / 1024, r = corta(id), at = r.geo.attributes;
+  const D = lee(id), kb = fs.statSync(`public/ropa/${id}.json`).size / 1024, r = corta(id), at = r.geo.attributes;
   check(`${id}: liviano para el celular`, r.geo.index.count / 3 <= hg.index.count / 3 * 1.1 && kb < 700, `${r.geo.index.count / 3} triángulos (la de siempre ${hg.index.count / 3}), ${kb.toFixed(0)} KB`);
   let mal = 0; for (let i = 0; i < at.skinIndex.count; i++) { let s = 0; for (const q of ['getX', 'getY', 'getZ', 'getW']) { if (at.skinIndex[q](i) > 26) mal++; s += at.skinWeight[q](i); } if (Math.abs(s - 1) > 0.02) mal++; }
   check(`${id}: cada vértice va a un hueso válido y sus pesos suman 1`, mal === 0, `${mal}`);

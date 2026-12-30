@@ -62,7 +62,7 @@ const PQ=16000,pos=new Int16Array(cnt*3),nrm=new Int8Array(cnt*3),uv=new Uint16A
 or.forEach((i,k)=>{for(let a=0;a<3;a++){pos[k*3+a]=Math.round(P[i][a]*PQ);nrm[k*3+a]=Math.round(N[i][a]*127);}for(let a=0;a<2;a++)uv[k*2+a]=Math.round(Math.min(1,Math.max(0,U[i][a]))*65535);
   const l=[...WS[i]].map((v,j)=>[j,v]).sort((a,c)=>c[1]-a[1]).slice(0,4),Ss=l.reduce((s,e)=>s+e[1],0),v=l.map(e=>Math.round(e[1]/Ss*255));v[0]+=255-v.reduce((s,e)=>s+e,0);l.forEach((e,j)=>{si[k*4+j]=v[j]?e[0]:0;swt[k*4+j]=v[j];});});
 const B64=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64');
-const out=JSON.stringify({n:cnt,pq:PQ,pos:B64(pos),nrm:B64(nrm),uv:B64(uv),si:B64(si),sw:B64(swt),idx:B64(new Uint16Array(idx))});fs.writeFileSync(OUTF,out);
+const out=JSON.stringify({n:cnt,pq:PQ,pos:B64(pos),nrm:B64(nrm),uv:B64(uv),si:B64(si),sw:B64(swt),idx:B64(new Uint16Array(idx)),tex:fs.readFileSync(DIR+'/atlas.webp').toString('base64')});fs.writeFileSync(OUTF,out);
 console.log('final',cnt,'vértices',idx.length/3,'triángulos',(out.length/1024|0)+' KB');
 // para revisar con ver.mjs y posa.mjs
 const V=DIR+'/../fin';fs.mkdirSync(V,{recursive:true});const f32=(f,a)=>fs.writeFileSync(V+'/'+f,Buffer.from(Float32Array.from(a).buffer));

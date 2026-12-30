@@ -87,10 +87,18 @@ if (!ropero) {
   check('con la chaqueta no se baja ninguna otra ropa', bajadas.length === 0, bajadas.join());
   await alRopero(); check('al acercarse a pie avisa', await waitFor(() => window.__gye.player.nearRopa, 15000)); await page.waitForTimeout(700); await shot('1-pista');
   let s = await st(); check('dice cómo', tel ? /Ropa/.test(s.btn) : /ropa/i.test(s.hint || ''), `${s.btn} · ${s.hint}`);
-  const abre = async () => { if (tel) await page.tap('#btn-enter'); else await page.keyboard.press('KeyE'); return waitFor(() => window.__gye.vestuario.isOpen, 10000); };
+  // el dedo se queda un momento en el botón, como el de una persona: al levantarlo, el ropero recién abierto no escoge ni se cierra
+  const cdp = tel ? await ctx.newCDPSession(page) : null;
+  const dedo = async () => {
+    const q = await page.evaluate(() => { const r = document.querySelector('#btn-enter').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }), antes = (await st()).id;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }); await waitFor(() => window.__gye.vestuario.isOpen, 10000);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(500);
+    if (!(await page.evaluate((a) => { const v = window.__gye.vestuario; return v.isOpen && !v.espera && v.id === a; }, antes))) check('el toque que abre no escoge ni cierra', false);
+  };
+  const abre = async () => { if (tel) await dedo(); else await page.keyboard.press('KeyE'); return waitFor(() => window.__gye.vestuario.isOpen, 10000); };
   const elige = async (id, k) => { if (tel) { await page.evaluate((q) => document.querySelector(`#ropa [data-id="${q}"]`).scrollIntoView({ block: 'center' }), id); await page.tap(`#ropa [data-id="${id}"]`); } else await page.keyboard.press(k); return waitFor((q) => window.__gye.vestuario.id === q && !window.__gye.vestuario.isOpen, 30000, id); };
   check('se abre el ropero', await abre()); await page.waitForTimeout(700); await shot('2-ropero');
-  const c = await page.evaluate(() => { const s = document.querySelector('#ropa .sheet').getBoundingClientRect(), b = [...document.querySelectorAll('#ropa .r-fila')], q = document.querySelector('#ropa .sheet'); return { ancho: s.left >= 0 && s.right <= innerWidth + 0.5, alto: s.top >= -0.5 && s.bottom <= innerHeight + 0.5, dedo: Math.min(...b.map((x) => x.getBoundingClientRect().height)), n: b.length, corta: q.scrollWidth - q.clientWidth, fotos: [...document.querySelectorAll('#ropa img')].every((i) => i.complete && i.naturalWidth > 0) }; });
+  const c = await page.evaluate(() => { const s = document.querySelector('#ropa .sheet').getBoundingClientRect(), b = [...document.querySelectorAll('#ropa .r-fila')], q = document.querySelector('#ropa .sheet'); return { ancho: s.left >= 0 && s.right <= innerWidth + 0.5, alto: s.top >= -0.5 && s.bottom <= innerHeight + 0.5, dedo: Math.min(...b.map((x) => x.getBoundingClientRect().height)), n: b.length, corta: q.scrollWidth - q.clientWidth, fotos: document.querySelectorAll('#ropa .r-fila i').length === 5 && performance.getEntriesByType('resource').some((r) => /mini\.webp/.test(r.name) && (r.responseStatus || 200) === 200) }; });
   check('cabe en la pantalla, con sus cinco fotos y botones para el dedo', c.ancho && c.alto && c.dedo >= 44 && c.n === 5 && c.corta <= 0 && c.fotos, JSON.stringify(c));
   const t0 = await page.evaluate(() => window.__gye.daynight.hour); await page.waitForTimeout(1500); check('el juego se pausa', Math.abs((await page.evaluate(() => window.__gye.daynight.hour)) - t0) < 1e-6);
   if (!tel) { await page.keyboard.press('Escape'); check('Esc lo cierra', await waitFor(() => !window.__gye.vestuario.isOpen, 5000)); await abre(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); check('con las flechas se escoge', await page.evaluate(() => document.querySelector('#ropa .sel').dataset.id === 'casual')); await page.keyboard.press('Enter'); check('Enter se la pone', await waitFor(() => window.__gye.vestuario.id === 'casual' && !window.__gye.vestuario.isOpen, 30000)); await abre(); }

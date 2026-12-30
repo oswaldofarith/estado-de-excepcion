@@ -19,11 +19,10 @@ export const ROPA = [
 const BASE = './ropa/';
 
 const bajada = async (id) => {
-  const [D, tex] = await Promise.all([
-    fetch(BASE + id + '.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    new THREE.TextureLoader().loadAsync(BASE + id + '.webp'),
-  ]);
-  return cortaRopa(D, tex);
+  const r = await fetch(BASE + id + '.json');
+  if (!r.ok) throw new Error(r.status);
+  const D = await r.json();
+  return cortaRopa(D, await new THREE.TextureLoader().loadAsync('data:image/webp;base64,' + D.tex));
 };
 
 export class Vestuario {
@@ -37,7 +36,10 @@ export class Vestuario {
     if (typeof document === 'undefined') return;
     this.marca = scene ? new JobMarks(scene) : null;
     this.el = document.getElementById('ropa');
+    // El botón grande abre el ropero al poner el dedo: ese mismo toque, al levantarlo, no escoge ni cierra nada
+    if (this.el) this.el.addEventListener('pointerdown', () => { this.toque = true; });
     if (this.el) this.el.addEventListener('click', (e) => {
+      if (!this.toque && e.detail) return;
       const b = e.target.closest('[data-id]');
       if (b) return this.escoge(b.dataset.id);
       if (e.target === this.el || e.target.closest('[data-close]')) this.close();
@@ -78,7 +80,7 @@ export class Vestuario {
   get touch() { return document.body.classList.contains('touch'); }
   open() {
     if (this.isOpen || !this.el || (this.isBusy && this.isBusy())) return;
-    this.isOpen = true; this.aviso = ''; this.espera = null;
+    this.isOpen = true; this.toque = false; this.aviso = ''; this.espera = null;
     this.sel = Math.max(0, ROPA.findIndex((r) => r.id === this.id));
     this.paint();
     this.el.classList.remove('hidden');
@@ -117,7 +119,7 @@ export class Vestuario {
       <h2>👕 Cambiarte de ropa</h2>
       ${this.aviso ? `<p class="r-aviso" role="alert">${this.aviso}</p>` : ''}
       <div class="r-lista">${ROPA.map((r, i) => `<button type="button" data-id="${r.id}" class="r-fila${r.id === this.id ? ' puesta' : ''}${i === this.sel && !this.touch ? ' sel' : ''}"${this.espera ? ' disabled' : ''}>
-        <img src="${BASE}mini-${r.id}.webp" alt="" width="54" height="96" draggable="false">
+        <i style="background-image:url(${BASE}mini.webp);background-position:${i * 25}% 0"></i>
         <span class="r-txt"><b>${this.touch ? '' : `<kbd>${i + 1}</kbd> `}${r.nombre}</b><small>${r.nota}</small></span>
         <em>${this.espera === r.id ? 'Un momento…' : r.id === this.id ? 'Puesta' : ''}</em></button>`).join('')}</div>
       ${this.touch ? '' : '<p class="r-pie">Flechas y Enter para ponértela · Esc para cerrar</p>'}</div>`;
