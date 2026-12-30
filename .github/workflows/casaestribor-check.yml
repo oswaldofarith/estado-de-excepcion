@@ -86,9 +86,28 @@ jobs:
           corre() { timeout 240 node "$1" > "$2" 2>&1; }
           for f in pipeline/smoke*.mjs; do
             i=$((i+1)); [ $((i%3)) = ${{ matrix.parte }} ] || continue
+            [ "$f" = pipeline/smoke-perimetral.mjs ] && continue # tarda más de 4 minutos: va aparte, en «perimetral»
             if corre "$f" /tmp/aqui.txt; then echo "ok $f"; continue; fi
             if [ -f "main/$f" ] && ! (cd main && corre "$f" /tmp/main.txt); then echo "YA FALLABA EN MAIN $f"; grep -iE "falla|✗|error" /tmp/aqui.txt | head -5; continue; fi
             if corre "$f" /tmp/aqui.txt; then echo "AL AZAR $f"; continue; fi
             echo "FALLA NUEVA $f"; tail -25 /tmp/aqui.txt; mal=1
           done
           exit $mal
+
+  # la Perimetral no cabe en los 4 minutos por prueba de «todas»: aquí corre completa, en esta rama y en main
+  perimetral:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        donde: [aqui, main]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.donde == 'main' && 'main' || github.sha }}" }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: time timeout 1500 node pipeline/smoke-perimetral.mjs
