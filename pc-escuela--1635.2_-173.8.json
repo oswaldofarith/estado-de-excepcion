@@ -1,0 +1,33 @@
+{
+ "parte": "escuela",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "junto a la escuela espera un expreso, a un lado de la puerta",
+   "ok": true,
+   "extra": "{\"puesto\":{\"x\":-1644.77,\"z\":-176.54,\"a\":-2.94,\"st\":1,\"live\":1,\"owned\":true,\"blk\":false,\"type\":\"expreso\"},\"puerta\":9.95,\"lejos\":{\"real\":0,\"dibujos\":1,\"st\":0},\"esperan\":1,\"cerca\":true,\"dentro\":[false],\"inclina\":[0,0],\"pasan\":2,\"quietos\":[0,0],\"sigue\":true,\"carros\":20}"
+  },
+  {
+   "n": "a media distancia es la liviana",
+   "ok": true,
+   "extra": "{\"real\":0,\"dibujos\":1,\"st\":0}"
+  },
+  {
+   "n": "no está metido en un edificio",
+   "ok": true,
+   "extra": "[false]"
+  },
+  {
+   "n": "los carros pasan a su lado sin quedarse trabados ni golpearlo",
+   "ok": true,
+   "extra": "[2,[0,0],true]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
