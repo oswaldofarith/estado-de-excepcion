@@ -24,6 +24,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node pipeline/prueba-rapier.mjs
+      - run: node pipeline/vuelca-manejo.mjs m_suzuki_forsa_1 m_suzuki_forsa_1_tuneado
       - name: Los tipos de siempre, iguales que en main
         run: |
           git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
