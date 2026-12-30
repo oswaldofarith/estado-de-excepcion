@@ -156,8 +156,8 @@ const save = (file, url) => fs.writeFileSync(`${out}/${file}`, Buffer.from(url.s
 // juego, para ver si se distinguen sin mirar la placa: techo, barras, quemacocos, capó, largo.
 {
   const { ctx, page, errors } = await open('pc', 'en=seminario&hora=11');
-  const names = ['Kia Sportage', 'Hyundai Tucson', 'Chery Tiggo 2 Pro', 'Chery Tiggo 4 Pro', 'Hyundai Creta', 'Kia Seltos', 'Nissan Kicks', 'Chevrolet Tracker',
-    'BYD Yuan Plus', 'BYD Yuan Pro', 'BYD Sealion', 'Deepal S05', 'Chevrolet Groove', 'Kia Picanto', 'Chevrolet Spark', 'Suzuki Swift', 'Hyundai Grand i10'];
+  const names = ['Kia Sportage', 'Hyundai Tucson', 'Chery Tiggo 2 Pro', 'Chery Tiggo 4 Pro', 'Kia Seltos', 'Nissan Kicks',
+    'BYD Yuan Plus', 'BYD Yuan Pro', 'BYD Sealion', 'Deepal S05', 'Chevrolet Groove', 'Chevrolet Spark', 'Suzuki Swift'];
   const paints = ['#ecece8', '#a7abaf', '#9a1c1c', '#1c1e21'];
   const half = Math.ceil(names.length / 2);
   for (const [pi, list] of [[1, names.slice(0, half)], [2, names.slice(half)]]) {

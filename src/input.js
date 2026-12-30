@@ -1,4 +1,5 @@
 // Teclado + controles táctiles. Expone un estado común para el jugador y el carro.
+import { esMovil, tactilAlAbrir } from './equipo.js';
 export const input = {
   moveX: 0, moveY: 0, // ejes en pantalla: x derecha, y arriba (norte)
   throttle: 0, steer: 0, // modo clásico de teclado para el carro
@@ -32,8 +33,27 @@ let toque = { x: 0, y: 0, t: -1e9 };
 function toca(x, y, ms, t) {
   if (t - toque.t < ms && x * toque.x + y * toque.y > 0.75) { input.dash = { x, y }; toque.t = -1e9; } else toque = { x, y, t };
 }
-const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-input.touchMode = isTouch;
+// ¿se juega con los botones de la pantalla? En celulares y tabletas, siempre. En una PC con pantalla táctil cambia
+// solo: tocar la pantalla los pone; una tecla o el ratón los quitan. La clase «touch» del cuerpo lo dice a los demás.
+let tactil = tactilAlAbrir, listo = false, ultimoToque = -1e9;
+input.touchMode = tactil;
+export const esTactil = () => tactil;
+function ponTactil(v) {
+  if (v === tactil) return;
+  tactil = v;
+  document.body.classList.toggle('touch', v);
+  if (listo) document.getElementById('touch').classList.toggle('hidden', !v);
+  if (!v) { input.touchMode = false; bHeld = hornHeld = guardHeld = atrasHeld = false; } // un botón escondido ya no avisa que lo soltaron
+}
+if (!esMovil) {
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { ultimoToque = e.timeStamp; ponTactil(true); } }, true);
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') ultimoToque = e.timeStamp;
+    else if (tactil && e.pointerType === 'mouse' && stick.id === null && e.timeStamp - ultimoToque > 800 && Math.abs(e.movementX) + Math.abs(e.movementY) > 2) ponTactil(false);
+  }, true);
+  // el teclado en pantalla de Windows, al escribir en un cuadro de texto, no cuenta
+  addEventListener('keydown', (e) => { if (tactil && stick.id === null && !(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) ponTactil(false); }, true);
+}
 
 // con el mapa de la ciudad o un menú abierto, las teclas son de ellos y no del juego
 const mapEl = document.getElementById('map');
@@ -127,7 +147,8 @@ export function initTouch() {
   btn('btn-punch', () => (input.punchPressed = true));
   btn('btn-kick', () => (input.kickPressed = true));
   btn('btn-guard', () => (guardHeld = true), () => (guardHeld = false));
-  document.getElementById('touch').classList.remove('hidden');
+  listo = true;
+  document.getElementById('touch').classList.toggle('hidden', !tactil);
 }
 
 export function pollInput() {
@@ -197,7 +218,6 @@ export function initLook(canvas) {
     if (m > 24 && e.timeStamp - raton.t < 300) input.dash = { x: dx / m, y: -dy / m };
   });
 }
-export { isTouch };
 
 export function consumeTime() { const v = input.timePressed; input.timePressed = false; return v; }
 

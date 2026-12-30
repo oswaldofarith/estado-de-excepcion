@@ -1,0 +1,118 @@
+name: Paquetes de la página de Claude (prueba)
+
+# El juego preparado para la página de Claude (pipeline/pack-claude.mjs), con cada modelo y sus dibujos en un solo archivo:
+# todas las pruebas en Node comparadas con main, y Chromium sin pantalla jugando con esa carpeta en :4173. Lo que falle
+# se repite con la página como se armaba antes de juntar los modelos (en :4174), para saber si ya fallaba.
+on:
+  workflow_dispatch:
+  push:
+    branches: [paquetes-pagina]
+    paths-ignore: ['pipeline/raw/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paquetes-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    if: ${{ !contains(github.event.head_commit.message, '[solo medir]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 700 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          # sola en la máquina, por si falló solo por lo que tardaba con otras tres al lado
+          mv /tmp/mal /tmp/otra; while read f; do timeout 700 node pipeline/$f > /tmp/$f.txt 2>&1 && echo "ok sola $f" || echo $f >> /tmp/mal; done < /tmp/otra
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -e pipeline/$f ] || { echo "FALLA (nueva en esta rama) $f"; touch /tmp/rota; continue; }
+            timeout 700 node pipeline/$f > /tmp/main-$f.txt 2>&1 && { echo "ROTA EN LA RAMA $f"; touch /tmp/rota; } || echo "ya fallaba en main: $f"
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # varias por máquina, una tras otra: preparar cada máquina cuesta casi lo que una prueba
+          - { n: paquetes, c: "paquetes.mjs capturas /tmp/pagina" }
+          - { n: medir-pc, m: pc }
+          - { n: medir-tel, m: tel }
+          - n: calle
+            c: |
+              PARTE=pc panel.mjs capturas
+              PARTE=tel panel.mjs capturas
+              motopolicia.mjs capturas patrulla
+              PARTE=tel-dia mototaxi.mjs capturas
+              PARTE=calles busurbano.mjs capturas
+          - n: gente
+            c: |
+              PARTE=pc personas.mjs capturas
+              PARTE=tel personas.mjs capturas
+              personajes2.mjs capturas pc variantes
+              personajes2.mjs capturas tel variantes
+              ropa.mjs capturas tel
+          - n: peatones
+            c: |
+              peatones.mjs capturas pc dia
+              peatones.mjs capturas tel dia
+              militar.mjs capturas pc malecon
+              umo.mjs capturas tel cordon
+          - n: lugares
+            c: |
+              SIZES=pc PARTE=dia casagyq2.mjs capturas
+              SIZES=tel casagyq2.mjs capturas
+              goyo.mjs capturas tel
+              trailer3d.mjs capturas tel-calle
+              bus3d.mjs capturas pc-calle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: ${{ matrix.m || !contains(github.event.head_commit.message, '[solo medir]') }}
+        run: npm ci && npm run build
+      - name: Chromium
+        if: ${{ matrix.m || !contains(github.event.head_commit.message, '[solo medir]') }}
+        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        if: ${{ matrix.m || !contains(github.event.head_commit.message, '[solo medir]') }}
+        env: { SIZES: pc, PRUEBAS: "${{ matrix.c }}" }
+        run: |
+          cp -r dist /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina
+          node pipeline/sirve.mjs /tmp/pagina 4173 & P=$!
+          node pipeline/sirve.mjs /tmp/pagina 4180 &
+          git fetch -q --depth 1 origin a7eeb5400e49073261cdeebf01d59e259a9dd8c8 && git show FETCH_HEAD:pipeline/pack-claude.mjs > /tmp/pack-antes.mjs
+          cp -r dist /tmp/antes && node /tmp/pack-antes.mjs /tmp/antes
+          node pipeline/sirve.mjs /tmp/antes 4174 &
+          sleep 4
+          if [ -n "${{ matrix.m }}" ]; then
+            node -e 'const t=require("fs").readFileSync("/tmp/pagina/index.html","utf8");require("fs").writeFileSync("/tmp/lista.json",t.match(/\}\)\((\{.*\})\);\n<\/script>/)[1])'
+            for k in juego 0 1 2; do ANTES=http://localhost:4174/ AHORA=http://localhost:4173/ node pipeline/mide-paquetes.mjs /tmp/lista.json ${{ matrix.m }} $k || touch /tmp/lento; done
+            [ ! -e /tmp/lento ]; exit
+          fi
+          corre() { local v=(); while [[ "$1" == *=* ]]; do v+=("$1"); shift; done; local f=$1; shift; echo "---------- ${v[*]} $f $*"; env "${v[@]}" node "pipeline/shots-$f" "$@" < /dev/null; }
+          while read -r l; do [ -z "$l" ] || corre $l || echo "$l" >> /tmp/mal; done <<< "$PRUEBAS"
+          [ ! -e /tmp/mal ] && { echo TODO BIEN; exit 0; }
+          [ "${{ matrix.n }}" = paquetes ] && exit 1
+          echo "========== lo que falló, otra vez, como se armaba antes"
+          kill $P; sleep 1; node pipeline/sirve.mjs /tmp/antes 4173 & sleep 4
+          while read -r l; do corre $l && { echo "ROTA POR LOS PAQUETES: $l"; touch /tmp/rota; } || echo "YA FALLABA ANTES: $l"; done < /tmp/mal
+          [ ! -e /tmp/rota ]
+      - name: Guardar capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'fotos-${{ matrix.n }}', path: capturas, if-no-files-found: ignore }

@@ -21,6 +21,7 @@
 // mezcla general. Las reglas están más abajo, en STREETS, AREAS y SECTORS.
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
+import { esMovil } from './equipo.js';
 import { heightAt } from './terrain.js';
 import { Sectors } from './sectors.js';
 import { NIGHT } from './fx.js';
@@ -510,7 +511,7 @@ const _mat4 = new THREE.Matrix4(), _pos = new THREE.Vector3(), _quat = new THREE
 export class Forest {
   constructor(scene, { lowSpec } = {}) {
     this.scene = scene;
-    if (lowSpec === undefined) lowSpec = matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency <= 4;
+    if (lowSpec === undefined) lowSpec = esMovil || navigator.hardwareConcurrency <= 4;
     this.lowSpec = lowSpec;
     this.near = lowSpec ? 100 : 140; // hasta aquí, modelo con detalle (y sombra)
     this.uni = {
