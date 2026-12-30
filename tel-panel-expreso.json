@@ -1,0 +1,26 @@
+{
+ "parte": "panel",
+ "op": [
+  "expreso",
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Expreso escolar (Kia Pregio)\",\"sub\":\"Espera frente a las escuelas y los colegios, y anda por las calles de alrededor\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":0,\"calle\":[\"#c4c8cb\",\"#f3f3f0\",\"#1f3a68\",\"#c9bc9c\"],\"sale\":0}"
+  },
+  {
+   "n": "siempre amarilla: no ofrece otros colores y no entra al sorteo del tráfico",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Expreso escolar (Kia Pregio)\",\"sub\":\"Espera frente a las escuelas y los colegios, y anda por las calles de alrededor\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#b9bec3\",\"chips\":0,\"calle\":[\"#c4c8cb\",\"#f3f3f0\",\"#1f3a68\",\"#c9bc9c\"],\"sale\":0}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
