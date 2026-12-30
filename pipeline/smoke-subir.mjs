@@ -77,7 +77,7 @@ function getOff(v) {
   return r;
 }
 
-const TYPES = ['propio', 'm_kia_picanto', 'm_toyota_hilux', 'm_ceibo_chongon', 'taxi', 'bus_urbano', 'camion', 'basura', 'metro', 'mototaxi', ...['moto_', 'chocon_', 'volqueta_', 'mixer_', 'circo_semi_'].map((p) => Object.keys(CAR_TYPES).find((k) => k.startsWith(p))).filter(Boolean)];
+const TYPES = ['propio', 'm_chevrolet_spark', 'm_toyota_hilux', 'm_ceibo_chongon', 'taxi', 'bus_urbano', 'camion', 'basura', 'metro', 'mototaxi', ...['moto_', 'chocon_', 'volqueta_', 'mixer_', 'circo_semi_'].map((p) => Object.keys(CAR_TYPES).find((k) => k.startsWith(p))).filter(Boolean)];
 for (const k of [1, 0.64]) {
   globalThis.__k = k; setGenteK(k);
   console.log(k === 1 ? '— vista de arriba' : '— vista baja');

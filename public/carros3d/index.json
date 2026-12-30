@@ -77,25 +77,11 @@
   "url": "https://sketchfab.com/3d-models/chevrolet-spark-mk3-2009-2022-131573e2229e47e7ac626328bebb1848"
  },
  {
-  "id": "m_kia_picanto",
-  "title": "2017 Kia Picanto (Low Poly)",
-  "author": "BMW'S Lost Proxy",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/2017-kia-picanto-low-poly-8bc26508a885431f82c3e862bf53310e"
- },
- {
   "id": "m_hyundai_tucson",
   "title": "2015 Hyundai Tucson",
   "author": "razor24",
   "license": "CC-BY-4.0",
   "url": "https://sketchfab.com/3d-models/2015-hyundai-tucson-7674a3bd168a451daf73fc0a33d39589"
- },
- {
-  "id": "m_kia_sonet",
-  "title": "Kia Sonet 2023",
-  "author": "UZBEK 3D",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/kia-sonet-2023-2404c3131b7e439ebb41d0d664044f15"
  },
  {
   "id": "m_toyota_hilux",
@@ -110,13 +96,6 @@
   "author": "GARAGISTA",
   "license": "CC-BY-4.0",
   "url": "https://sketchfab.com/3d-models/chery-tiggo-2x-2020-96b2778d188b457d839137ebe02871a5"
- },
- {
-  "id": "m_chevrolet_tracker",
-  "title": "Chevrolet Tracker_RS",
-  "author": "UZBEK 3D",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/chevrolet-tracker-rs-1db339b60b9c4bda94b6a83f934acc21"
  },
  {
   "id": "m_renault_logan",
@@ -138,41 +117,6 @@
   "author": "Casacade Models",
   "license": "CC-BY-4.0",
   "url": "https://sketchfab.com/3d-models/suzuki-swift-218c3c0c6afd4d0eb343bd50d8868fd0"
- },
- {
-  "id": "m_nissan_versa",
-  "title": "Nissan Versa 1.8 SL 2010",
-  "author": "Velrifea",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/free-nissan-versa-18-sl-2010-3745e5e9b3ef4bacb1a9476b5f15c2c6"
- },
- {
-  "id": "m_chevrolet_sail",
-  "title": "2009 Chevrolet Aveo",
-  "author": "creativelion",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/2009-chevrolet-aveo-0b2cf39c664043ccbdb5fa0261ae5644"
- },
- {
-  "id": "m_hyundai_grand_i10",
-  "title": "hyundai i10 (aura)",
-  "author": "I95XP",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/hyundai-i10-aura-064ab4fa32104628890b4b130c4db143"
- },
- {
-  "id": "m_hyundai_creta",
-  "title": "Hyundai Creta",
-  "author": "MattDoesBlender",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/hyundai-creta-67645b6f549441a786e2b4050dc0268b"
- },
- {
-  "id": "m_chery_tiggo_7_pro",
-  "title": "CHERY TIGGO 7 HIGH ENERGY",
-  "author": "GARAGISTA",
-  "license": "CC-BY-4.0",
-  "url": "https://sketchfab.com/3d-models/chery-tiggo-7-high-energy-8692e25707a64ec094adeb2763ca2f94"
  },
  {
   "id": "m_chevrolet_d_max",
@@ -219,6 +163,20 @@
  {
   "id": "m_swm_g01",
   "title": "SWM G01 (hecha para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_suzuki_forsa_1",
+  "title": "Suzuki Forsa 1 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_suzuki_forsa_1_tuneado",
+  "title": "Suzuki Forsa 1 tuneado (hecho para el juego a partir de un modelo generado con IA)",
   "author": "Estado de Excepción",
   "license": "propio",
   "url": ""

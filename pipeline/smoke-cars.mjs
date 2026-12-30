@@ -14,7 +14,7 @@ let bad = 0;
 const fail = (m) => { console.error('MAL:', m); bad++; };
 const world = { blocked: () => false, collide: (p, r, out) => { out.hit = false; }, elev: null };
 console.log('modelos:', MODELS.length, '· eléctricos:', MODELS.filter((m) => m.ev).length);
-if (MODELS.length !== 63) fail('faltan modelos del listado (deberían ser 63, con los dos Suzuki Forsa 1, el Hyundai Ioniq 5 y el híbrido, el Chery Tiggo 7 Pro, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio y la SWM G01)');
+if (MODELS.length !== 55) fail('el listado no cuadra (deberían ser 55, con los dos Suzuki Forsa 1, el Hyundai Ioniq 5 y el híbrido, el Ceibo Chongón, la Dongfeng Z9, la Aymesa Andino, la Kia Pregio y la SWM G01)');
 if (MODELS.filter((m) => m.ev).length !== 17) fail('deberían ser 17 eléctricos');
 for (const n of ['Hyundai Ioniq 5', 'Hyundai Sonata', 'Ceibo Chongón']) if (!MODELS.some((m) => m.name === n)) fail('falta el ' + n);
 
@@ -114,7 +114,7 @@ function zeroTo100(type) {
   releaseCarMesh(v);
   return t;
 }
-const rows = ['m_byd_seal', 'm_byd_yuan_plus', 'm_dongfeng_nammi', 'm_kia_picanto', 'm_chevrolet_aveo', 'm_toyota_hilux', 'm_ford_f_150', 'm_mazda_3']
+const rows = ['m_byd_seal', 'm_byd_yuan_plus', 'm_dongfeng_nammi', 'm_chevrolet_spark', 'm_chevrolet_aveo', 'm_toyota_hilux', 'm_ford_f_150', 'm_mazda_3']
   .map((t) => [CAR_TYPES[t].model.name, zeroTo100(t)]);
 for (const [n, t] of rows) console.log(`  0-100 km/h ${n}: ${t.toFixed(1)} s`);
 const ev = rows.filter(([n]) => /BYD|Dongfeng Nammi/.test(n)).map((r) => r[1]);
