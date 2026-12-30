@@ -21,6 +21,7 @@ export function fuelSpec(v) {
     const cap = m && /deepal/i.test(m.name) ? 56 : m && m.L > 4.6 ? 70 : 45;
     return { ev: true, diesel: false, cap, perKm: cap / 22 };
   }
+  if (m && t.big) return { ev: false, diesel: true, cap: 30, perKm: 1.1 }; // los camiones viejos (Ford F-600 y chiva)
   const sil = m ? m.sil : t.mass > 1.3 ? 'p' : 's';
   const cap = { h: 10, s: 12, f: 13, u: 14, x: 18, p: 18 }[sil] || (t.L > 8 ? 40 : 12);
   const diesel = !!(m && m.diesel);
@@ -53,7 +54,7 @@ export function repairQuote(v) {
 // solo los carros de modelo y de color propio se pintan (no taxis, policías ni emergencias)
 export function canPaint(v) {
   const t = v.t || {};
-  if (!t.model || t.taxi || t.livery || v.fire || v.amb) return false;
+  if (!t.model || t.taxi || t.livery || t.sinPintar || v.fire || v.amb) return false;
   return true;
 }
 

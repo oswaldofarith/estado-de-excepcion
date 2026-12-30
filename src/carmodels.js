@@ -45,6 +45,15 @@ const LIST = [
   ['Chevrolet Spark', 'h', 3.64, 1.60, 1.49, 3.2, { tiny: 1, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/chevrolet-spark)
   ['Dongfeng Mage', 'u', 4.56, 1.86, 1.60, 0.8, { coupe: 1 }],
   ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/ford-f150)
+  // dos camiones de trompa, hechos de sus láminas (pipeline/f600-chiva). La chiva va siempre con su pintura: no se repinta (sinPintar)
+  ['Ford F-600 1977', 'p', 6.9, 2.5, 2.55, 0.8, { id: 'm_ford_f_600', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 24, acc: 4.7, mass: 2.9, note: 'camión viejo de trompa, con el cajón de madera vacío',
+    circles: [-2.3, 0, 2.3], cols: ['#c4302a'], cabina: { piso: 0.8, x: 0.76, y: 1.32, d: 0.42 },
+    man: { agarre: 0.72, giro: 0.95, volante: 0.72, inercia: 1.15, freno: 0.78, resorte: 0.6, barra: 0.35, peso: 0.05, cg: 0.82, r: 0.516, bajo: 0.42 },
+    snd: { p: 0.6, rough: 0.85, vol: 1.15, aire: 0.7, marchas: 5 } }],
+  ['Chiva fiestera', 'p', 7.83, 2.62, 3.33, 0.5, { id: 'm_chiva_fiestera', d: 1, raro: 1, lejos: 1, fijo: 1, big: 1, cargo: 1, max: 20.5, acc: 4, mass: 3.8, sinPintar: 1, note: 'chiva de fiesta, con pista de baile y tubos en vez de asientos',
+    circles: [-2.75, -0.9, 0.9, 2.75], cols: ['#a683bb'], cabina: { piso: 0.68, x: 1.6, y: 1.18, d: 0.42 },
+    man: { agarre: 0.68, giro: 0.95, volante: 0.62, inercia: 1.2, freno: 0.72, resorte: 0.5, barra: 0.2, peso: 0.05, cg: 0.9, r: 0.473, bajo: 0.4 },
+    snd: { p: 0.56, rough: 0.9, vol: 1.1, aire: 0.6, marchas: 5 } }],
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
   ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de su lámina (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
@@ -120,7 +129,7 @@ const PAINT = [
 ];
 const PAINT_SUM = PAINT.reduce((s, p) => s + p[1], 0);
 // los colores propios de un modelo: los que se le escogieron en el panel de administración o los que trae de fábrica (cols)
-const propios = (id) => adminPrefs.colors(id) || (CAR_TYPES[id] && CAR_TYPES[id].model && CAR_TYPES[id].model.o.cols) || null;
+const propios = (id) => (!(CAR_TYPES[id] && CAR_TYPES[id].sinPintar) && adminPrefs.colors(id)) || (CAR_TYPES[id] && CAR_TYPES[id].model && CAR_TYPES[id].model.o.cols) || null;
 export const carColors = (id) => { const p = propios(id); return p ? [...new Set(p)] : PAINT_LIST; }; // (uno repetido en cols sale más veces)
 // id: el modelo; si tiene colores propios, sale con uno de esos
 function pickPaint(rnd, id) {
@@ -168,6 +177,9 @@ for (const [name, sil, L, W, H, w, o] of LIST) {
     ...(o.motorAtras ? { motorAtras: true } : {}), // el humo y el fuego salen por la cola (damage.js)
     ...(o.man ? { man: o.man } : {}), // manejo propio (specDe en rapierfisica.js dice qué lleva)
     ...(o.lejos ? { lejos: true } : {}), // de lejos también lleva el dibujo de su modelo, en su versión liviana
+    ...(o.fijo ? { fijo: true } : {}), // de cerca siempre con su modelo, aunque «Carros reales de cerca» esté apagada
+    ...(o.big ? { big: true, cargo: !!o.cargo, circles: o.circles, cabina: o.cabina } : {}), // camión: bocina grave, no se mete en callejones y dónde queda sentado el chofer (subir.js)
+    ...(o.sinPintar ? { sinPintar: true } : {}), // siempre con su propia pintura
   };
   if (o.tx) {
     // el mismo carro pintado de taxi amarillo, con letrero en el techo; si tiene su dibujo de taxi (VARIANTES en car3d.js), con ese
@@ -256,7 +268,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_hyundai_tucson',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
+  'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_ford_f_600', 'm_chiva_fiestera', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01', 'm_byd_yuan_pro',
   'm_suzuki_forsa_1', 'm_suzuki_forsa_1_tuneado', 'm_vw_escarabajo', 'm_chevrolet_vitara', 'm_chevrolet_vitara_4x4'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
@@ -367,7 +379,7 @@ export function releaseCarMesh(v) {
 // Solo carros de modelo sin pintura especial; si está abollado, primero hay que arreglarlo.
 export function repaintCar(v, color) {
   const t = v.t, m = t && t.model, body = v.mesh && v.mesh.userData.body;
-  if (!m || !body || t.taxi || t.livery || body.userData.dentGeo) return false;
+  if (!m || !body || t.taxi || t.livery || t.sinPintar || body.userData.dentGeo) return false;
   const key = m.id + color;
   if (body.userData.key === key) return true;
   let e = bodies.get(key);
