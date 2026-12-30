@@ -1,0 +1,7 @@
+- ✓ [ipad-como-mac] abre con los botones de la pantalla 
+- ✓ [ipad-como-mac] calidad de celular, como antes media, nitidez 1.5, radio 300
+- ✓ [ipad-como-mac] jugando: se ven los botones y no la ayuda de teclas 
+- ✓ [ipad-como-mac] la partida y los ajustes siguen 
+- ✓ [ipad-como-mac] el joystick mueve 
+- ✓ [ipad-como-mac] una tecla o un ratón no le quitan los botones, como antes 
+- ✓ [ipad-como-mac] sin errores 

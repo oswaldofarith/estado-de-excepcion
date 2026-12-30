@@ -1,0 +1,21 @@
+- ✓ [android-sitio-de-escritorio] abre con los botones de la pantalla 
+- ✓ [android-sitio-de-escritorio] calidad de celular, como antes media, nitidez 1.5, radio 300
+- ✓ [android-sitio-de-escritorio] jugando: se ven los botones y no la ayuda de teclas 
+- ✓ [android-sitio-de-escritorio] la partida y los ajustes siguen 
+- ✓ [android-sitio-de-escritorio] el joystick mueve 
+- ✓ [android-sitio-de-escritorio] una tecla o un ratón no le quitan los botones, como antes 
+- ✓ [android-sitio-de-escritorio] sin errores 
+- ✓ [tableta-android] abre con los botones de la pantalla 
+- ✓ [tableta-android] calidad de celular, como antes media, nitidez 1.5, radio 300
+- ✓ [tableta-android] jugando: se ven los botones y no la ayuda de teclas 
+- ✓ [tableta-android] la partida y los ajustes siguen 
+- ✓ [tableta-android] el joystick mueve 
+- ✓ [tableta-android] una tecla o un ratón no le quitan los botones, como antes 
+- ✓ [tableta-android] sin errores 
+- ✓ [iphone] abre con los botones de la pantalla 
+- ✓ [iphone] calidad de celular, como antes media, nitidez 1.5, radio 300
+- ✓ [iphone] jugando: se ven los botones y no la ayuda de teclas 
+- ✓ [iphone] la partida y los ajustes siguen 
+- ✓ [iphone] el joystick mueve 
+- ✓ [iphone] una tecla o un ratón no le quitan los botones, como antes 
+- ✓ [iphone] sin errores 

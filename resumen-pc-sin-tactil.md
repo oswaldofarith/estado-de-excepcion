@@ -1,0 +1,29 @@
+- ✓ [pc-sin-tactil] abre con teclado y ratón 
+- ✓ [pc-sin-tactil] calidad de computadora alta, nitidez 1.25, radio 400
+- ✓ [pc-sin-tactil] jugando: sin botones y con la ayuda de teclas 
+- ✓ [pc-sin-tactil] la partida y los ajustes siguen 
+- ✓ [pc-sin-tactil] W mueve al protagonista 
+- ✓ [pc-sin-tactil] sigue sin botones 
+- ✓ [pc-sin-tactil] Espacio lo sube al carro 
+- ✓ [pc-sin-tactil] E lo baja del carro 
+- ✓ [pc-sin-tactil] sin errores 
+- ✓ [pc-tactil] abre con teclado y ratón 
+- ✓ [pc-tactil] calidad de computadora alta, nitidez 1.25, radio 400
+- ✓ [pc-tactil] jugando: sin botones y con la ayuda de teclas 
+- ✓ [pc-tactil] la partida y los ajustes siguen 
+- ✓ [pc-tactil] W mueve al protagonista 
+- ✓ [pc-tactil] sigue sin botones 
+- ✓ [pc-tactil] tocar la pantalla pone los botones 
+- ✓ [pc-tactil] el joystick mueve 
+- ✓ [pc-tactil] «Correr» responde 
+- ✓ [pc-tactil] Opciones abre con el dedo 
+- ✓ [pc-tactil] una tecla los quita 
+- ✓ [pc-tactil] la pista vuelve a su sitio, abajo y de un renglón 
+- ✓ [pc-tactil] mover el ratón también los quita 
+- ✓ [pc-tactil] y W sigue moviendo 
+- ✓ [pc-tactil] con el dedo en el joystick, el ratón no lo quita 
+- ✓ [pc-tactil] «Subir» lo sube al carro 
+- ✓ [pc-tactil] E lo baja 
+- ✓ [pc-tactil] Espacio lo sube al carro 
+- ✓ [pc-tactil] E lo baja del carro 
+- ✓ [pc-tactil] sin errores 

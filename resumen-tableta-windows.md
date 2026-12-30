@@ -1,0 +1,27 @@
+- ✓ [tableta-windows] abre con los botones de la pantalla 
+- ✓ [tableta-windows] calidad de computadora alta, nitidez 1.25, radio 400
+- ✓ [tableta-windows] jugando: se ven los botones y no la ayuda de teclas 
+- ✓ [tableta-windows] la partida y los ajustes siguen 
+- ✓ [tableta-windows] W mueve al protagonista 
+- ✓ [tableta-windows] sigue sin botones 
+- ✓ [tableta-windows] tocar la pantalla pone los botones 
+- ✓ [tableta-windows] el joystick mueve 
+- ✓ [tableta-windows] «Correr» responde 
+- ✓ [tableta-windows] Opciones abre con el dedo 
+- ✓ [tableta-windows] una tecla los quita 
+- ✓ [tableta-windows] la pista vuelve a su sitio, abajo y de un renglón 
+- ✓ [tableta-windows] mover el ratón también los quita 
+- ✓ [tableta-windows] y W sigue moviendo 
+- ✓ [tableta-windows] con el dedo en el joystick, el ratón no lo quita 
+- ✓ [tableta-windows] «Subir» lo sube al carro 
+- ✓ [tableta-windows] E lo baja 
+- ✓ [tableta-windows] Espacio lo sube al carro 
+- ✓ [tableta-windows] E lo baja del carro 
+- ✓ [tableta-windows] sin errores 
+- ✓ [android] abre con los botones de la pantalla 
+- ✓ [android] calidad de celular, como antes media, nitidez 1.5, radio 300
+- ✓ [android] jugando: se ven los botones y no la ayuda de teclas 
+- ✓ [android] la partida y los ajustes siguen 
+- ✓ [android] el joystick mueve 
+- ✓ [android] una tecla o un ratón no le quitan los botones, como antes 
+- ✓ [android] sin errores 
