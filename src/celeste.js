@@ -11,7 +11,8 @@ import { glowMat } from './fx.js';
 import { heightAt } from './terrain.js';
 import { rng, cen, pointIn, obx, frame, palm, tree, bench, lamp, parkedCar, flag, twoSided } from './oeste.js';
 import { drawWall, drawGate, gateSolids, MUROS_DESC } from './celestemuros.js';
-import { estParque, estCasa, CASA_CUERPO } from './estriboroasis.js';
+import { estParque } from './estriboroasis.js';
+import { CasaEstribor } from './casaestribor.js';
 import { fachada, fachadas } from './celestefach.js';
 import { humboldtInit } from './humboldt.js';
 
@@ -707,12 +708,13 @@ export class Celeste {
       pos(['parqueoasis', 'oasisestribor'], [cx, cz]);
     }
     if (E.casa && E.casa.o) {
-      const C = E.casa, [ox, oz] = C.o, [ux, uz] = C.u, vx = -uz, vz = ux, [u0, u1, v0, v1] = CASA_CUERPO;
+      const C = E.casa, [ox, oz] = C.o, [ux, uz] = C.u, vx = -uz, vz = ux;
       const X = (u, v) => [ox + ux * u + vx * v, oz + uz * u + vz * v];
-      this.solidOnce('estcasaoasis', [...X(u0, v0 + 3), ...X(u1, v0 + 8), ...X(u1, v1), ...X(u0, v1)]);
+      const casa = new CasaEstribor(north, C); // casaestribor.js: con sus paredes, su piso y sus interiores
       const [cx, cz] = X(0, 13);
-      info('ce-casaoasis', 'La casa junto al Parque Oasis (Estribor)', 'La casa de dos pisos al lado del Parque Oasis, hecha según los renders de su diseño: dos losas gruesas en L con vuelos grandes, el volumen de arriba con vidrio de piso a techo detrás de aletas de madera, los paneles de lamas hacia el parque, la piedra laja del garaje y del ingreso, las jardineras con enredaderas que cuelgan de la losa del medio, el cobogó de greca sobre el zócalo, la terraza de madera del fondo con el comedor y la hamaca, y la cerca de listones. De noche se encienden los bañadores de las lamas, los apliques de la piedra, los focos de los aleros y los del jardín. El garaje abierto del frente está vacío.', cx, cz, 18, { short: 'Casa del Oasis' });
-      north.site('ce-casaoasis', cx, cz, 220, () => estCasa(this, C));
+      info('ce-casaoasis', 'La casa junto al Parque Oasis (Estribor)', 'La casa de dos pisos al lado del Parque Oasis, y se puede entrar: por la puerta del ingreso, por el garaje o por los ventanales del patio. Abajo están la sala, el comedor, la cocina, el dormitorio de huéspedes y la terraza con su fogata hundida; por la escalera de caracol se sube a los dormitorios. Las puertas se abren solas al acercarse, y de noche se encienden las lámparas.', cx, cz, 18, { short: 'Casa del Oasis' });
+      w.treeClear.push({ x: cx, z: cz, r: 19 });
+      north.site('ce-casaoasis', cx, cz, 220, (s) => casa.arma(s));
       pos(['casaoasis', 'casaestribor'], X(2.5, -12));
     }
     // los solares, en grupos de 160 m: cada grupo se arma al acercarse

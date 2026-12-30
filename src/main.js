@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { World } from './world.js';
 import { initSuelo, groundY, pisoEn } from './suelo.js';
+import { yo, casas } from './interior.js';
 import { bajoTecho, pisoAnden } from './anden.js';
 import { Traffic } from './traffic.js';
 import { setTrailerRoads } from './traileres.js';
@@ -997,19 +998,22 @@ const camPos = new THREE.Vector3();
 const camTarget = new THREE.Vector3();
 const lead = new THREE.Vector2();
 const ZOOMS = [0.65, 1, 1.5];
-let zoomIdx = 1, shake = 0, camH = 62, fov = 42, camKick = 0, camRoll = 0, camT = 0;
+let casaK = 0, zoomIdx = 1, shake = 0, camH = 62, fov = 42, camKick = 0, camRoll = 0, camT = 0;
 const shakeDir = new THREE.Vector2();
 function updateCamera(dt) {
   camT += dt;
   const v = player.vehicle;
   const sp = v ? v.absSpeed : 0;
   // más alto cuanto más rápido, y un poco más pasados los 65 km/h
-  const base = v ? 76 + sp * 1.35 + Math.max(0, sp - 18) * 0.9 : 60;
+  // adentro de una casa (interior.js) baja, para que se vean los cuartos y el personaje en ellos
+  casaK += ((yo.adentro && !v ? 1 : 0) - casaK) * Math.min(1, dt * 2.6);
+  if (casaK < 0.002) casaK = 0;
+  const base = v ? 76 + sp * 1.35 + Math.max(0, sp - 18) * 0.9 : 60 - 38 * casaK;
   // en vertical (celular) se sube la cámara para ver más a los lados
   const portrait = camera.aspect < 1 ? Math.min(1.6, Math.pow(1 / camera.aspect, 0.55)) : 1;
   // en la pelea de una misión se acerca (cafivas.js)
   const hWant = base * ZOOMS[zoomIdx] * portrait * ((missions && missions.camK) || 1);
-  camH += (hWant - camH) * Math.min(1, dt * 1.6);
+  camH += (hWant - camH) * Math.min(1, dt * (casaK > 0 ? 3 : 1.6));
   const h = camH;
   // adelanto: mira hacia donde vas, más lejos cuanto más rápido (en vertical, más hacia arriba/abajo)
   const vx = v ? v.vel.x : Math.cos(player.heading) * player.speed;
@@ -1025,7 +1029,7 @@ function updateCamera(dt) {
   const lr = Math.min(1, dt * (v ? 2.2 : 3));
   lead.x += (lx - lead.x) * lr; lead.y += (lz - lead.y) * lr;
   // sobre un paso elevado la cámara sube con el carro; en el túnel se queda a ras del suelo
-  const gy = Math.max(heightAt(player.pos.x, player.pos.z), v ? v.y : -Infinity);
+  const gy = Math.max(heightAt(player.pos.x, player.pos.z), v ? v.y : yo.c ? player.gy ?? -Infinity : -Infinity);
   camTarget.set(player.pos.x + lead.x, gy, player.pos.z + lead.y);
   camPos.x += (camTarget.x - camPos.x) * Math.min(1, dt * 6);
   camPos.z += (camTarget.z + h * 0.42 - camPos.z) * Math.min(1, dt * 6);
@@ -1141,7 +1145,8 @@ function updateLowView(dt, v, gy) {
   consumeLook(lookD);
   const s = lowT * lowT * (3 - 2 * lowT);
   // la gente baja a su tamaño real al acercarse la cámara (desde arriba se dibuja más grande)
-  if (setGenteK(1 - s * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
+  // y también en la vista de arriba si está adentro de una casa: si no, no cabría por las puertas
+  if (setGenteK(1 - Math.max(s, casaK) * (1 - GENTE_LOW)) && traffic && traffic.crowd) traffic.crowd.repose();
   player.camYaw = want && !v && lowT > 0.5 ? camYaw : null;
   player.vistaCarro = want && !!v && lowT > 0.5; // el joystick va con el carro y no con el mapa (player.js)
   if (lowVeh && !v) camYaw = lowT > 0.5 ? Math.atan2(ultL.z, ultL.x) : null;
@@ -1190,9 +1195,9 @@ function updateLowView(dt, v, gy) {
   topPos.copy(camera.position); topQ.copy(camera.quaternion);
   camera.position.lerpVectors(topPos, poseCam.position, s);
   camera.quaternion.slerpQuaternions(topQ, poseCam.quaternion, s);
-  const fovLow = (camera.aspect < 1 ? 70 : 60) + (v ? (fov - 42) * 0.8 : 0); // a alta velocidad se abre un poco
+  const fovLow = (camera.aspect < 1 ? 70 : 60) + 8 * casaK + (v ? (fov - 42) * 0.8 : 0); // a alta velocidad se abre un poco
   const f = fov + (fovLow - fov) * s;
-  const near = s > 0.3 ? 0.4 : 1, far = s > 0.02 ? 5200 : 1500;
+  const near = s > 0.3 ? (yo.adentro && !v ? 0.12 : 0.4) : 1, far = s > 0.02 ? 5200 : 1500;
   if (Math.abs(f - lastFov) > 0.05 || camera.near !== near || camera.far !== far) {
     camera.fov = f; camera.near = near; camera.far = far; camera.updateProjectionMatrix(); lastFov = f;
   }
@@ -1242,25 +1247,31 @@ function poseAPie(dt, want, s, gy) {
       camPitch += (0.14 - camPitch) * Math.min(1, dt * 0.8);
     }
   }
+  if (yo.giro && want && lookHold <= 0) camYaw += Math.max(-3.2 * dt, Math.min(3.2 * dt, yo.giro)); // en el caracol, gira con él
   const fx = Math.cos(camYaw), fz = Math.sin(camYaw), rx = -fz, rz = fx;
   const py = player.mesh ? player.mesh.position.y : gy;
   // hombro derecho; si ahí hay una pared, el izquierdo, o ninguno
   const sh0 = isTouch ? 0.35 : 0.45;
   let sh = sh0;
   if (world.blocked(player.pos.x + rx * 0.75, player.pos.z + rz * 0.75, 0.25)) sh = world.blocked(player.pos.x - rx * 0.75, player.pos.z - rz * 0.75, 0.25) ? 0 : -sh0;
+  const casa = yo.c, pared = (k) => casa.tapa(player.pos.x + rx * k, py + 1.65, player.pos.z + rz * k);
+  if (casa && yo.adentro) { sh = pared(0.35) || pared(0.6) ? (pared(-0.35) || pared(-0.6) ? 0 : -0.3) : 0.3; if (yo.escalera) sh = 0; }
   camShoulder += (sh - camShoulder) * Math.min(1, dt * 4);
   pivot.set(player.pos.x + rx * camShoulder, py + 1.65, player.pos.z + rz * camShoulder);
   // distancia: más atrás en el celular (pantalla angosta) y al correr; se acerca si hay una pared detrás
-  const distWant = (isTouch ? 6.4 : 5.4) + Math.min(1, player.speed / 7) * 0.9;
+  const distWant = ((isTouch ? 6.4 : 5.4) + Math.min(1, player.speed / 7) * 0.9) * (1 - (yo.techo ? 0.45 : 0.2) * casaK);
   const cp = Math.cos(camPitch), spch = Math.sin(camPitch);
   let free = distWant;
   for (let t = 0.6; t <= distWant + 0.01; t += 0.35) {
     const x = pivot.x - fx * cp * t, z = pivot.z - fz * cp * t;
     if (world.blocked(x, z, 0.3) || altoEn(x, pivot.y + spch * t, z)) { free = Math.max(0.9, t - 0.45); break; }
   }
+  if (casa) free = Math.min(free, casa.alcance(pivot.x, pivot.y, pivot.z, -fx * cp, spch, -fz * cp, distWant));
   camDist = free < camDist ? free : camDist + (free - camDist) * Math.min(1, dt * 2.5);
-  const lift = Math.max(0, 1.8 - camDist) * 0.8; // muy pegado a una pared: sube un poco para no tapar al personaje
-  lowPos.set(pivot.x - fx * cp * camDist, pivot.y + spch * camDist + lift, pivot.z - fz * cp * camDist);
+  let lift = Math.max(0, 1.8 - camDist) * 0.8; // muy pegado a una pared: sube un poco para no tapar al personaje
+  lowPos.set(pivot.x - fx * cp * camDist, pivot.y + spch * camDist, pivot.z - fz * cp * camDist);
+  if (casa && lift > 0.05) lift = Math.min(lift, casa.alcance(lowPos.x, lowPos.y, lowPos.z, 0, 1, 0, lift)); // sin meterse en el techo
+  lowPos.y += lift;
   // en un andén de la Metrovía la cámara va por debajo del techo y del letrero de la entrada (si no, los atraviesa); se
   // acomoda de a poco, ya desde la rampa
   const est = bajoTecho(player.pos.x, player.pos.z, 1.5) || bajoTecho(lowPos.x, lowPos.z, 0.5);
@@ -1273,7 +1284,7 @@ function poseAPie(dt, want, s, gy) {
   lowLook.set(pivot.x + fx * ahead, pivot.y - Math.tan(camPitch) * ahead * 0.85 - lift * 0.6, pivot.z + fz * ahead);
   lowAim.set(pivot.x + fx * 42, py, pivot.z + fz * 42);
   // con la cámara pegada a la cabeza (contra una pared) se esconde al personaje para no tapar la vista
-  const hide = want && lowT > 0.8 && camDist < 1.15;
+  const hide = want && lowT > 0.8 && camDist < (yo.adentro ? 0.6 : 1.15);
   if (player.mesh && hide !== hidHero) { hidHero = hide; player.mesh.visible = !hide; }
 }
 
@@ -1292,6 +1303,8 @@ function frame(now) {
   world.buildMat.emissiveIntensity = NIGHT.value * 0.9;
   world.roofMat.emissiveIntensity = NIGHT.value * 1.1;
   lluvia.update(dt, daynight, look);
+  if (yo.techo) lluvia.drops.visible = false; // bajo techo no caen gotas
+  yo.arriba = lowT < 0.5; // con la vista de arriba, la casa se abre para verlo adentro
   noche.update(dt, daynight);
   look.update(dt, daynight);
   world.waterFx.update(dt, daynight, sun, look.wind, player.pos.x, player.pos.z); // olas, reflejos y faroles en el agua (water.js)
@@ -1510,4 +1523,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { interior: { yo, casas }, radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };

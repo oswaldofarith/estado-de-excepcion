@@ -506,12 +506,13 @@ export class World {
   }
 
   // empuja un círculo fuera de edificios y agua; devuelve el vector de empuje total
-  // aPie: quien se mueve es una persona
+  // aPie: quien se mueve es una persona; 'casa': el protagonista, que sí entra a las casas con interiores (interior.js)
   collide(pos, r, out = { x: 0, z: 0, hit: false }, aPie = false) {
     out.x = 0; out.z = 0; out.hit = false;
     const S = 8;
     const ci = Math.floor(pos.x / this.C), cj = Math.floor(pos.z / this.C);
     const maps = [this.waterSegs, aPie ? this.footSegs : this.carSegs], R = r, rf = r - HOLGURA;
+    if (this.casaSegs && aPie !== 'casa') maps.push(this.casaSegs);
     for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
       const c = this.chunks.get(`${ci + di}_${cj + dj}`);
       if (c && c.segs) maps.push(c.segs);

@@ -233,13 +233,8 @@ for (const size of ['pc', 'tel']) {
           ['ingreso', P(-2.6, 3.5), 3.2, A(-0.45, -0.9), 0.1, 13], ['atras', P(-0.5, 25.5), 3.6, A(-0.2, 1), -0.1, 9], ['atras-cerca', P(1, 26), 2.8, A(-0.65, 0.76), -0.02, 8.5], ['atras-alto', P(0, 24), 6, A(0, 1), 0.38, 19],
         ] };
       });
-      // la altura del piso de la casa: lo más bajo de su modelo (el césped del solar)
-      const hy = await page.evaluate(() => {
-        const s = window.__gye.landmarks.north.sites.find((q) => q.key === 'ce-casaoasis');
-        let m = Infinity;
-        if (s && s.obj) { s.obj.updateMatrixWorld(true); s.obj.traverse((o) => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); if (Number.isFinite(b.min.y)) m = Math.min(m, b.min.y); }); }
-        return Number.isFinite(m) ? m + 0.3 : 0;
-      });
+      // la altura del patio de la casa (casaestribor.js)
+      const hy = await page.evaluate(() => window.__gye.interior.casas[0].y + 0.3);
       for (const [nm, [x, z], h, ang, tilt, d] of cv.vistas) fs.writeFileSync(`${out}/${size}-casaoasis-${nm}.png`, await view(page, null, ang, tilt, 1, [x, h + hy, z, d, true]));
       // de noche, como la toma nocturna: los bañadores en las lamas y la piedra, los aleros, la luz de adentro y los focos del jardín
       await page.evaluate(() => window.__gye.daynight.skip(10));

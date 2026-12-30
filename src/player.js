@@ -9,6 +9,7 @@ import { Cojera } from './cojera.js';
 import { heightAt } from './terrain.js';
 import { pisoPie, tickSuelo } from './suelo.js';
 import { pisoAnden } from './anden.js';
+import { yo, casaEn, rumbo, mueve, suelta } from './interior.js';
 import { input } from './input.js';
 import { carPanels, panelOpen, setPanel } from './car3d.js';
 import { openDoor, closeDoor, doorAngle, doorK, tickDoors, specOf } from './puerta.js';
@@ -378,6 +379,7 @@ export class Player {
       this.speed = v.absSpeed;
       this.stoppedT = v.absSpeed < 0.6 ? (this.stoppedT || 0) + dt : 0;
       if (sal && (v.absSpeed <= 0.5 || sal.t > 1.5)) { this.saliendo = null; this.toggleCar(false, true); }
+      if (yo.c) suelta();
     } else if (this.entering) {
       const e = this.entering;
       if (e.lx !== undefined && Math.hypot(this.pos.x - e.lx, this.pos.z - e.lz) > 2) {
@@ -415,16 +417,24 @@ export class Player {
       const fl = this.fLock ?? 1;
       if (fl <= 0 || fm) mag = 0;
       if (fm) this.speed = 0;
-      const target = mag > 0.1 ? (input.run && fl >= 1 && !this.cojera.activa ? 8.5 : WALK) * gente.k * this.cojera.anda * (input.touchMode ? Math.min(1, mag * 1.3) : 1) * fl : 0;
+      // adentro de una casa (interior.js) se corre menos, y en la escalera de caracol se va despacio
+      const enC = yo.escalera ? 0.62 : yo.adentro ? 0.8 : 1;
+      const target = mag > 0.1 ? (input.run && fl >= 1 && !this.cojera.activa ? (yo.escalera ? WALK : 8.5) : WALK) * enC * gente.k * this.cojera.anda * (input.touchMode ? Math.min(1, mag * 1.3) : 1) * fl : 0;
       // arranque y frenada suaves: se nota el paso de quieto a caminar y de caminar a correr
       const rate = target > this.speed ? (this.speed < 4.6 * gente.k ? 9 : 5) : fl <= 0 ? 16 : 8;
       this.speed += (target - this.speed) * Math.min(1, dt * rate);
+      // el caracol lleva el paso por su curva (y la cámara baja gira con él, main.js)
+      const x0 = this.pos.x, z0 = this.pos.z;
+      let caracol = false;
+      yo.giro = 0;
+      if (mag > 0.1 && !fm) { const q = rumbo(this, x0, z0, want, this.camYaw !== null && !input.touchMode ? (input.throttle < 0 ? Math.PI : 0) : Math.atan2(my, mx)); if (q !== null) { caracol = true; want = q; } } else if (yo.c) yo.c.sentido = 0;
       // giro suave: se voltea rápido pero sin saltar, y al dar media vuelta frena un momento
       if (mag > 0.1) {
         const d = angDiff(this.heading, want), maxW = (this.speed > 5 * gente.k ? 6 : 8) * dt;
         this.heading += Math.max(-maxW, Math.min(maxW, d * Math.min(1, dt * 10)));
         if (Math.abs(d) > 1.9 && this.speed > 2 * gente.k) this.speed -= this.speed * Math.min(1, dt * 6) * 0.6;
       }
+      if (caracol) yo.giro = angDiff(h0, this.heading);
       // pelea: se cuadra de frente a quien le pega (o a quien le va a pegar)
       if (this.fFace != null) { const d = angDiff(this.heading, this.fFace), mw = 13 * dt; this.heading += Math.max(-mw, Math.min(mw, d)); }
       const turn = this.fFace != null ? 0 : angDiff(h0, this.heading) / Math.max(dt, 1e-3);
@@ -436,7 +446,7 @@ export class Player {
       // (fVx, fVz): el paso hacia el golpe, el vuelo de la patada con salto o el empujón de un golpe recibido
       this.pos.x += (fx * sp + (this.fVx || 0) + (fm ? fm.x : 0)) * dt;
       this.pos.z += (fz * sp + (this.fVz || 0) + (fm ? fm.z : 0)) * dt;
-      this.world.collide(this.pos, 0.45, _push, true);
+      this.world.collide(this.pos, 0.45, _push, casaEn(this.pos.x, this.pos.z) || casaEn(x0, z0) ? 'casa' : true);
       // empuje de los carros
       for (const v of this.traffic.vehicles) {
         const ox = this.pos.x - v.pos.x, oz = this.pos.z - v.pos.z;
@@ -449,6 +459,7 @@ export class Player {
           else { const s = Math.sign(along) || 1; this.pos.x += vfx * s * pa; this.pos.z += vfz * s * pa; }
         }
       }
+      mueve(this.pos, x0, z0, this.gy); // las paredes y los muebles de la casa donde esté
       // el cuerpo a la altura del piso que pisa (acera, calle, escalón), y cada pie sobre el suyo
       tickSuelo(this.pos.x, this.pos.z);
       this.sync(dt);
@@ -481,7 +492,7 @@ export class Player {
     if (this.vehicle) { y = heightAt(x, z); this.gy = null; }
     else {
       // (en los escalones de la Metrovía se acomoda más rápido: corriendo iba quedando metido al subir y en el aire al bajar)
-      const t = pisoPie(x, z, this.gy ?? undefined, true), k = pisoAnden(x, z) > -Infinity ? 18 : 12;
+      const t = pisoPie(x, z, this.gy ?? undefined, true), k = yo.escalera || pisoAnden(x, z) > -Infinity ? 18 : 12;
       y = dt > 0 && this.gy != null && Math.abs(t - this.gy) < 1.5 ? this.gy + (t - this.gy) * Math.min(1, dt * k) : t;
       this.gy = y;
     }

@@ -29,7 +29,7 @@ export function pared(world, ax, az, bx, bz) {
     if (q === celda) continue;
     celda = q;
     const toca = (m) => { const l = m && m.get(q); if (l) for (let i = 0; i < l.length; i += 4) if (corta(ax, az, bx, bz, l[i], l[i + 1], l[i + 2], l[i + 3])) return true; return false; };
-    if (toca(world.waterSegs) || toca(world.carSegs)) return true;
+    if (toca(world.waterSegs) || toca(world.carSegs) || (world.casaSegs && toca(world.casaSegs))) return true;
     const ci = Math.floor(x / C), cj = Math.floor(z / C);
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const c = world.chunks.get(`${ci + i}_${cj + j}`);

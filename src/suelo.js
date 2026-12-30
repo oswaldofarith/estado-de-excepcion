@@ -7,6 +7,7 @@
 // repartido en varios cuadros para no trabar el juego. Mientras no esté listo, vale el terreno, como antes.
 import { heightAt } from './terrain.js';
 import { pisoAnden } from './anden.js';
+import { casas, casaEn, pisoCarro } from './interior.js';
 
 const CS = 2; // celda del índice (m)
 const MAX_UP = 0.42; // lo más alto que se sube de un paso (bordillo 0,18; parterre 0,24; muelle 0,35)
@@ -101,14 +102,18 @@ export function groundY(x, z, ref) {
   const base = heightAt(x, z);
   const ch = chunkOf(x, z);
   const e = ch && indexFor(ch, false);
-  if (!e) return base;
+  // la rampa y el garaje de una casa a la que se entra (interior.js) van por encima del terreno
+  const casa = casas.length ? pisoCarro(x, z) : -Infinity;
+  if (!e) return Math.max(base, casa);
   const g = pisoDe(e, x, z, (ref ?? base) + MAX_UP);
-  return g === -Infinity ? base : g;
+  return Math.max(g === -Infinity ? base : g, casa);
 }
 // Lo mismo, para quien anda a pie: además, los andenes, rampas y escaleras de la Metrovía (anden.js), que se arman aparte de
 // las cuadras. Los carros usan groundY: a un andén no suben. cuerpo: es el punto donde está parado, no un pie que tantea; si
 // ahí hay un andén, está encima aunque venga de más abajo (apareció ahí al cargar la partida o lo bajaron de un carro).
 export function pisoPie(x, z, ref, cuerpo = false) {
+  const c = casas.length ? casaEn(x, z) : null; // adentro de una casa manda su propio piso (hay dos, uno sobre otro)
+  if (c) { const h = c.piso(x, z, ref, cuerpo); if (h === h) return h; }
   const g = groundY(x, z, ref), a = pisoAnden(x, z);
   return a > g && (cuerpo || ref === undefined || a <= ref + MAX_UP) ? a : g;
 }

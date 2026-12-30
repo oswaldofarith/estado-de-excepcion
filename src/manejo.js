@@ -144,7 +144,7 @@ export class Manejo {
         return n;
       },
       muros: (x, z, r, f) => {
-        const S = 8, maps = [world.waterSegs, world.carSegs], i0 = Math.floor((x - r) / S), i1 = Math.floor((x + r) / S), j0 = Math.floor((z - r) / S), j1 = Math.floor((z + r) / S);
+        const S = 8, maps = [world.waterSegs, world.carSegs, ...(world.casaSegs ? [world.casaSegs] : [])], i0 = Math.floor((x - r) / S), i1 = Math.floor((x + r) / S), j0 = Math.floor((z - r) / S), j1 = Math.floor((z + r) / S);
         for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
           const c = world.chunks.get(`${i}_${j}`);
           if (c && c.segs) maps.push(c.segs);
