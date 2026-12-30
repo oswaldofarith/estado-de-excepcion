@@ -66,6 +66,7 @@ for (const [f, tr, kj, kw] of [['casa_gyq2', 22000, 560, 760], ['casa_gyq2-l', 1
   check(`${f}: mide 8 × 19,6 × 12,5 m`, b.x - a.x > 7.9 && b.x - a.x < 8.4 && Math.abs(b.z - a.z - C.FONDO) < 0.1 && Math.abs(b.y - C.ALTO) < 0.1 && Math.abs(a.y) < 0.05 && b.z < 0.05, `${f2(b.x - a.x)} × ${f2(b.z - a.z)} × ${f2(b.y)}`);
   check(`${f}: liviano`, n < tr && n > 5000, `${n} triángulos`);
   check(`${f}: sin números raros`, [pos, nor, uv].every((q) => q.array.every(Number.isFinite)) && uv.array.every((v) => v >= 0 && v <= 1));
+  check(`${f}: ninguna parte se oscurece`, g.attributes.color.array.every((v) => v >= 180));
   // abajo, las paredes no se salen del lote (los aleros de arriba sí, 10 cm)
   let fuera = 0, frente = 0, atras = 0;
   for (let i = 0; i < pos.count; i++) if (pos.getY(i) < 3) { fuera = Math.max(fuera, Math.abs(pos.getX(i)) - C.ANCHO / 2); if (pos.getZ(i) > -0.6) frente++; if (pos.getZ(i) < -19) atras++; }

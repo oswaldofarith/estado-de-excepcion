@@ -50,7 +50,7 @@ export function decodeCasa(j) {
   const n = p.pos.length / 3, c = new Uint8Array(n * 3);
   for (let i = 0; i < n; i++) {
     const pared = 1 - Math.min(1, Math.abs(p.nrm[i * 3 + 1])), k = 1 + pared * (0.14 + (LUZ - 1.14) * Math.max(0, p.nrm[i * 3 + 2]));
-    c.fill(Math.round((k / LUZ) * 255), i * 3, i * 3 + 3);
+    c.fill(Math.min(255, Math.round((k / LUZ) * 255)), i * 3, i * 3 + 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3, true));
   g.setIndex(new THREE.BufferAttribute(p.idx, 1));
@@ -118,5 +118,19 @@ function build(north) {
   const hg = new THREE.PlaneGeometry(1.5, 1.5), im = new THREE.InstancedMesh(hg, haloMat, halos.length);
   halos.forEach((p, i) => im.setMatrixAt(i, new THREE.Matrix4().makeTranslation(...p)));
   g.add(im);
+  // y dos cuartos con la luz prendida: la ventana derecha del tercer piso y la puerta izquierda del balcón (del
+  // resplandor solo se usa el centro, para que llene la ventana sin salirse)
+  const vs = [], uv = [], ix = [];
+  for (const [x0, x1, y0, y1, z] of [[0.95, 3.75, 9.66, 10.66, -2.14], [-2.45, -0.88, 5.5, 6.95, -3.1]]) {
+    const k = vs.length / 3;
+    vs.push(x0, y0 + PISO, z, x1, y0 + PISO, z, x1, y1 + PISO, z, x0, y1 + PISO, z);
+    uv.push(0.32, 0.4, 0.68, 0.4, 0.68, 0.6, 0.32, 0.6);
+    ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(vs, 3));
+  lg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  lg.setIndex(ix);
+  g.add(new THREE.Mesh(lg, haloMat));
   return g;
 }
