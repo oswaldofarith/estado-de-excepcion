@@ -22,7 +22,7 @@ import { Admin } from './admin.js';
 import { adminPrefs } from './adminprefs.js';
 import { HUD } from './hud.js';
 import { Sectors } from './sectors.js';
-import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch, consumeView, consumeLook, initLook } from './input.js';
+import { input, initTouch, pollInput, consumeEnter, consumeCam, consumeTime, clearPresses, isTouch, consumeView, consumeAtras, consumeLook, initLook } from './input.js';
 import { Horizon, setLowFog } from './horizon.js';
 import { StreetLevel } from './streetlevel.js';
 import { handleActions, initKeyboardUI } from './keyboard.js';
@@ -189,7 +189,7 @@ async function boot() {
     lowSpec, daynight, metro: places && places.metro, metroRoutes: metro.routes,
   });
   bocas = new BocasTunel(elevated, scene, XRAY);
-  cuidaTrafico(traffic, world, camera, vistaCarro, () => lowT > 0.5 && !!player && !!player.vehicle, lowSpec); // vista detrás del carro: nada nace a la vista
+  cuidaTrafico(traffic, world, camera, vistaCarro, () => lowT > 0.5 && !!player && !!player.vehicle, lowSpec, () => input.mirando); // vista detrás del carro: nada nace a la vista
   traffic.camara = camera; traffic.p3d.alCrear = traffic.crowd.alCrear = LUZ_MANOS.alCrear = patchMaterial;
   // los militares en 3D: los que estén puestos en cualquier lugar o carro de la ciudad (militares3d.js)
   militares = new Militares3D(scene, { lowSpec, sombras: !lowSpec }); militares.alCrear = patchMaterial;
@@ -1084,6 +1084,24 @@ const angD = (a, b) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; wh
 let lowVeh = null, camGira = null;
 // la cámara detrás del vehículo, y el paso de una pose a otra al subirse o bajarse
 const vistaCarro = new VistaCarro(world, () => traffic);
+// y la que mira hacia atrás mientras se aprieta X o el botón «Mirar atrás»: para ver quién te sigue
+const vistaAtras = new VistaCarro(world, () => traffic);
+vistaAtras.atras = true;
+const TOQUE = 0.25, VISTAZO = 1.4, QUIETA = { x: 0, y: 0 }; // un toque corto deja ver un momento y vuelve solo
+let atrasT = 0, atrasFin = 0, corte = false;
+// ¿se mira atrás en este cuadro? Va y vuelve de un corte, sin barrer la calle de lado
+function miraAtras(dt, v) {
+  const era = input.mirando, puede = lowView && !!v && lowT > 0.9 && mixT >= 1 && v === mixV;
+  if (consumeAtras() && puede) { input.mirando = true; atrasT = 0; atrasFin = VISTAZO; }
+  if (input.mirando) {
+    if (input.atras) { if (atrasT > TOQUE) atrasFin = 0; } else if (atrasT >= atrasFin) input.mirando = false;
+    atrasT += dt;
+    if (!puede) input.mirando = false;
+  }
+  player.mirandoAtras = input.mirando;
+  if (input.mirando !== era) { corte = true; vistaAtras.suelta(); vistaAtras.cols = vistaCarro.cols; }
+  return input.mirando;
+}
 const mixP = new THREE.Vector3(), mixL = new THREE.Vector3(), ultP = new THREE.Vector3(), ultL = new THREE.Vector3(1, 0, 0);
 let bocas = null, mixT = 1, mixV, mixG = null;
 // ¿hay un vehículo alto (bus, camión) en ese punto y a esa altura?
@@ -1112,7 +1130,7 @@ function yawAlBajar(v) {
 function toggleView() {
   lowView = !lowView;
   try { localStorage.setItem('gye-vista', lowView ? 'baja' : 'arriba'); } catch { /* sin guardar */ }
-  if (player.vehicle) { hud.toast(lowView ? `<b>Vista detrás del vehículo</b>${isTouch ? 'El joystick va con el carro: arriba acelera, a los lados gira, abajo frena y retrocede.' : 'Arrastra con el ratón para mirar alrededor.'}` : '<b>Vista desde arriba</b>', 3); return; }
+  if (player.vehicle) { hud.toast(lowView ? `<b>Vista detrás del vehículo</b>${isTouch ? 'El joystick va con el carro: arriba acelera, a los lados gira, abajo frena y retrocede. Con «Mirar atrás» ves quién te sigue.' : 'Arrastra con el ratón para mirar alrededor. Con X miras hacia atrás.'}` : '<b>Vista desde arriba</b>', 3); return; }
   hud.toast(lowView ? `<b>Vista baja</b>${isTouch ? 'Arrastra el dedo sobre la ciudad para mirar alrededor.' : 'Arrastra con el ratón para mirar alrededor. W avanza, A y D giran.'}` : '<b>Vista desde arriba</b>', 3);
 }
 let camTope = 0, camBajo = 0; // bajo el techo de un andén: hasta qué altura sube la cámara, y cuánto se aplica (0 a 1)
@@ -1131,6 +1149,7 @@ function updateLowView(dt, v, gy) {
   else if (v || !want) camGira = null;
   lowVeh = v;
   if (hidHero && (s <= 0.001 || !want || v) && player.mesh) { hidHero = false; if (!player.vehicle) player.mesh.visible = true; }
+  const atras = miraAtras(dt, v);
   if (s <= 0.001) {
     camYaw = null; camDist = 5.5; mixT = 1; mixV = v;
     vistaCarro.suelta();
@@ -1141,12 +1160,15 @@ function updateLowView(dt, v, gy) {
     return 0;
   }
   if (v) {
-    vistaCarro.pose(dt, v, { mira: lookD, touch: isTouch, vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake, desde: s > 0.5 ? Math.atan2(ultL.z, ultL.x) : undefined });
-    lowPos.copy(vistaCarro.pos); lowLook.copy(vistaCarro.look); lowAim.copy(vistaCarro.aim);
+    const o = { mira: atras ? QUIETA : lookD, touch: isTouch, vertical: camera.aspect < 1, zoom: [0.8, 1, 1.4][zoomIdx], sacude: shake, desde: s > 0.5 ? Math.atan2(ultL.z, ultL.x) : undefined };
+    vistaCarro.pose(dt, v, o); // sigue andando aunque se mire atrás: al soltar, la vista de adelante está donde iba
+    if (atras) { o.mira = lookD; vistaAtras.pose(dt, v, o); }
+    const c = atras ? vistaAtras : vistaCarro;
+    lowPos.copy(c.pos); lowLook.copy(c.look); lowAim.copy(c.aim);
   } else { vistaCarro.suelta(); poseAPie(dt, want, s, gy); }
   poseCam.position.copy(lowPos);
   poseCam.lookAt(lowLook);
-  if (v && Math.abs(camRoll) > 0.0005) poseCam.rotateZ(camRoll);
+  if (v && Math.abs(camRoll) > 0.0005) poseCam.rotateZ(atras ? -camRoll : camRoll);
   // al subirse o bajarse, la cámara pasa de un sitio al otro sin cortes (y acompaña al vehículo si ya va andando)
   if (v !== mixV) { mixV = v; mixT = 0; mixP.copy(ultP); mixG = null; }
   if (mixT < 1) {
@@ -1312,6 +1334,7 @@ function frame(now) {
   radio.update(dt, { vehicle: player.vehicle, muted: sound.muted });
   hud.update(dt, player);
   updateCamera(dt);
+  if (corte) { corte = false; traffic.p3d.emite(camera); traffic.crowd.flush(0); } // la gente se escogió con la cámara de antes del corte
   // desde arriba, el techo de la estación donde está el personaje se quita para que se lo vea subir y andar por el andén
   const est = !player.vehicle && lowT < 0.5 && pisoAnden(player.pos.x, player.pos.z) > -Infinity ? bajoTecho(player.pos.x, player.pos.z) : null;
   if (landmarks.north && landmarks.north.metrovia) landmarks.north.metrovia.destapa(est && est.clave);
@@ -1487,4 +1510,4 @@ function soundEnv(dt) {
   };
 }
 
-window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
+window.__gye = { radioPrefs, CAR_TYPES, get militares() { return militares; }, get umos() { return umos; }, gente3d: { randomLook, cuerpos, vendedora }, suelo: { groundY, heightAt }, anden: { pisoAnden, bajoTecho }, swingDoor, gente, lluvia, salpica, noche, horizon, streetLevel, setView: (b) => { if (!!b !== lowView) { lowView = !!b; } }, get lowView() { return lowT; }, vistaCarro, vistaAtras, input, elevated, get bocas() { return bocas; }, saveGame, get progress() { return progress; }, repaintCar, look, damage, get carjack() { return carjack; }, get fight() { return fight; }, daynight, sound, radio, Radio, STATIONS, get player() { return player; }, get ownCar() { return ownCar; }, get landmarks() { return landmarks; }, world, get traffic() { return traffic; }, get cityMap() { return cityMap; }, showroom: (h = 0) => showroom(traffic, Vehicle, player.pos.x, player.pos.z, h), get police() { return police; }, get fire() { return fire; }, get ambulances() { return ambulances; }, get barrio() { return barrio; }, get cangrejales() { return cangrejales; }, wallet, get fuel() { return fuelSt; }, get metroRide() { return metroRide; }, get aeroRide() { return aeroRide; }, get options() { return options; }, get admin() { return admin; }, get hud() { return hud; }, modelLabel, get phone() { return phone; }, get historial() { return historial; }, get parked() { return parkedCars; }, get jobs() { return jobs; }, get missions() { return missions; }, scene, camera, renderer, THREE };
