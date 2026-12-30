@@ -32,11 +32,11 @@ def zonas(p,s,pi):  # 0 los bajos, 1 pintura, 3 vidrio, 4 luces, 5 cromo, 6 plá
     def en(m,q,pol,a=0.,color=True): k=np.nonzero(m)[0];d=dist(q[k],pol);return k[(d>a)&(~azul[k] if color else True)]
     # donde el brillo del estudio borró el azul sigue siendo lata: el capó, el techo, los hombros y todo lo claro que no es de otra cosa
     z[(z==6)&(v>78)&(Y>.62)]=1;z[(z==6)&(Y>.80)&(A>.70)&(X>.85)&(X<1.75)]=1;z[(Y>.99)&(X>1.17)&(X<2.02)&(NY>.25)&(A<.86)&(v>40)]=1;z[(Y>1.50)&(NY>.35)]=1;z[(Y>.93)&(A>.60)&(X<.80)&(X>-1.95)&(v>45)]=1
-    z[(z==6)&(Y>1.44)&(X<-1.45)&(v>45)]=1;z[(z==1)&(Y<.31)]=6
+    z[(z==6)&(Y>1.44)&(X<-1.45)&(v>45)]=1;z[(z==6)&(Y>1.26)&(X<-1.62)&(A>.44)]=1;z[(z==1)&(Y<.31)]=6
     reja=dist(XY,REJA)>-.003;z[reja&~azul&(A>.78)&(Y<1.12)]=6
     # vidrios
     k=np.nonzero(~azul&(X>.285)&(X<1.22)&(Y>1.150)&(Y<1.527-.06*A*A)&(A<.76)&(NA<.75)&(NY>.10))[0];z[k]=3
-    k=en((X<-1.55)&(Y>1.10)&(NX<.2),ZY,LUNETA,-.03);z[k]=3
+    k=en((X<-1.55)&(Y>1.10)&(NX<.2),ZY,LUNETA,-.03);z[k[(dist(ZY[k],LUNETA)>-.002)|(v[k]<62)&(NA[k]<.35)]]=3
     piel=A<piel_z(Y)+np.where(X>.45,.045,.09);co=(A>.50)&piel&(Y>1.0)&(Y<1.56)
     k=en(co&(X>-1.0)&(X<.85),XY,VENT);z[k]=7;k=np.nonzero(co&(X<-.09)&(X>-.37)&(Y<1.52))[0];z[k[dist(XY[k],VENT)>.010]]=7;k=en(co&(X<-1.0)&(X>-1.55),XY,VENT_T);z[k]=7
     # techo: las barras, plateadas arriba y negras en las puntas y por dentro
