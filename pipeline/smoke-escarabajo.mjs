@@ -28,7 +28,7 @@ for (const lejos of [false, true]) {
 const l = buildCarLights(m), x = (g, f) => { g.computeBoundingBox(); return f(g.boundingBox); };
 check('los faros van adelante y las luces rojas atrás', x(l.f, (q) => q.min.x) > 1.5 && x(l.b, (q) => q.max.x) < -1.6);
 check('motor atrás y enfriado por aire', T.motorAtras === true && T.snd.boxer === 1 && MODELS.filter((q) => CAR_TYPES[q.id].motorAtras).length === 1);
-check('es lento', T.max <= 28 && T.max <= Math.min(...MODELS.filter((q) => q.id !== ID && !CAR_TYPES[q.id].ev).map((q) => CAR_TYPES[q.id].max)) + 4, String(T.max));
+check('es lento', T.max <= 28 && T.max <= Math.min(...MODELS.filter((q) => q.id !== ID && !CAR_TYPES[q.id].ev && !CAR_TYPES[q.id].big).map((q) => CAR_TYPES[q.id].max)) + 4, String(T.max)); // entre carros: los camiones (F-600, chiva) van más despacio
 // el humo de un carro dañado sale por donde va el motor
 {
   const { Damage } = await import('../src/damage.js');
