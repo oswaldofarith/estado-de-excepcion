@@ -70,6 +70,9 @@ jobs:
           - { n: sola-96, c: "manejo capturas sola-96" }
           - { n: uniones-1, c: "manejo capturas uniones-1" }
           - { n: uniones-2, c: "manejo capturas uniones-2" }
+          - { n: publicada, c: "manejo capturas parchesfotos-0-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
+          - { n: empacada, c: "manejo capturas parchesfotos-0-6", empaca: 1 }
+          - { n: empacada-puente, c: "recorrido-vias capturas puentes 1 4", empaca: 1 }
           - { n: parches-0, c: "manejo capturas parchesfotos-0-6" }
           - { n: parchesantes-0, c: "manejo capturas parchesfotos-0-6", base: "https://oswaldofarith.github.io/estado-de-excepcion/" }
           - { n: parches-1, c: "manejo capturas parchesfotos-1-6" }
@@ -102,6 +105,7 @@ jobs:
         if: steps.va.outputs.si
         env: { BASE: "${{ matrix.base || 'http://localhost:4173/' }}" }
         run: |
+          if [ -n "${{ matrix.empaca }}" ]; then node pipeline/pack-claude.mjs servir; fi
           python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
           sleep 2
           set -- ${{ matrix.c }}
