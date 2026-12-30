@@ -9,6 +9,7 @@ export const input = {
   cojo: false, // lo pone el jugador: cojeando no puede correr
   quiereCorrer: false, // …y lo pidió: keyboard.js le dice por qué no
   inVehicle: false, // lo pone el jugador; cambia lo que hace el botón «Correr/Freno» del celular
+  nearRopa: false, // junto al ropero (vestuario.js), el botón grande es «Ropa»
   nearCar: false, // lo pone el jugador: a pie con un carro al lado, el botón grande es «Subir»; si no, «Saltar»
   soundPressed: false, keysPressed: false,
   radioDir: 0, // R: emisora siguiente (+1), Q: la anterior (-1)
@@ -112,7 +113,7 @@ export function initTouch() {
     if (up) { el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
   };
   // el botón grande: «Subir» o «Bajar» del carro; a pie y sin carro cerca, «Saltar»
-  btn('btn-enter', () => { if (input.inVehicle || input.nearCar) input.enterPressed = true; else input.spacePressed = true; });
+  btn('btn-enter', () => { if (input.inVehicle || input.nearCar || input.nearRopa) input.enterPressed = true; else input.spacePressed = true; });
   // «Correr» a pie cambia entre caminar y correr; en el carro, mientras se aprieta, frena
   btn('btn-b', () => { bHeld = true; if (!input.inVehicle) input.runToggle = !input.runToggle; }, () => (bHeld = false));
   btn('btn-cam', () => (input.camPressed = true));

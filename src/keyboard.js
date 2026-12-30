@@ -14,10 +14,12 @@ const WHY = {
   lift: 'Aquí no te puedes bajar',
 };
 
-export function handleActions(player, hud, sound, radio) {
+// ropa: abre el ropero (vestuario.js) cuando está junto a su marca; ahí E es para la ropa y Espacio sigue subiendo al carro
+export function handleActions(player, hud, sound, radio, ropa) {
   const enter = consumeEnter(), space = consumeSpace();
   let r = null;
-  if (enter) r = player.toggleCar();
+  if (enter && player.nearRopa && ropa) ropa();
+  else if (enter) r = player.toggleCar();
   else if (space) r = player.spaceAction();
   if (r && WHY[r] && hud) hud.flash(WHY[r]);
   const c = player.cojera;

@@ -54,6 +54,7 @@ await page.goto(base + '?hora=13&mision=cafivas', { waitUntil: 'load' });
 await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
 if (tel) await page.tap('#play'); else await page.click('#play');
 await page.waitForTimeout(2500); await page.evaluate(inPage);
+if (process.env.ROPA) check('con ' + process.env.ROPA, await page.evaluate((id) => window.__gye.vestuario.pon(id), process.env.ROPA)); // con otra ropa (vestuario.js)
 check('llega el mensaje', await waitFor(page, () => window.__gye.phone.threads.some((t) => t.who === 'baby' && t.offer), 60000));
 if (tel) await page.tap('#btn-phone'); else await page.keyboard.press('KeyP');
 await waitFor(page, () => window.__gye.phone.isOpen, 5000); await page.waitForTimeout(1200);
@@ -78,7 +79,7 @@ const lamina = async (quien, nombre) => {
   }
 };
 for (const [quien, max] of [['pelado', 6], ['amigo', 8]]) {
-  check(`empieza la pelea con ${quien}`, await waitFor(page, ([q, m]) => { const D = window.__gye.fight.duel; return D && D.max === m && D.p.h.m3 && D.p.h.m3.g.userData[q]; }, 25000, [quien, max]));
+  check(`empieza la pelea con ${quien}`, await waitFor(page, ([q, m]) => { const D = window.__gye.fight.duel; return D && D.max === m && D.p.h.m3 && D.p.h.lp && D.p.h.m3.g.userData[q]; }, 25000, [quien, max]));
   await page.evaluate(() => { const g = window.__gye; g.missions.marks.hide(); g.fight.pl.hp = 13; g.daynight.hour = 13; g.daynight.apply && g.daynight.apply(); }); await page.waitForTimeout(1500);
   await lamina('rival', quien); if (quien === 'pelado') await lamina('yo', 'protagonista');
   await page.evaluate(() => window.__congela('guard', 0.1)); await page.waitForTimeout(1200);

@@ -49,6 +49,7 @@ const LIST = [
   ['Ford F-150', 'p', 5.89, 2.03, 1.98, 1.6, { v8: 1, max: 38, acc: 15, mass: 1.75, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/ford-f150)
   ['Great Wall Poer', 'p', 5.41, 1.93, 1.87, 1.8, { d: 1 }],
   ['Haval H6', 'u', 4.65, 1.89, 1.73, 1.4, { y: 1 }],
+  ['Hyundai Ioniq Hybrid', 'f', 4.47, 1.82, 1.45, 1.0, { y: 1, max: 38, acc: 13, lejos: 1 }], // su modelo, hecho de la lámina de Oswaldo (pipeline/hyundai-ioniq); el Ioniq 5 es otro carro
   ['Hyundai Sonata', 's', 4.86, 1.87, 1.48, 1.0, { max: 39, acc: 15, y: 1 }],
   ['Hyundai Creta', 'u', 4.33, 1.79, 1.64, 2.2, {}],
   ['Hyundai Grand i10', 's', 3.99, 1.68, 1.52, 2.8, { tiny: 1, tx: 1 }],
@@ -77,6 +78,8 @@ const LIST = [
   // La Kia Pregio, la furgoneta de las busetas y los expresos, hecha con la lámina de Oswaldo (pipeline/kia-pregio). Casi siempre
   // blanca; la amarilla de los expresos escolares es otro tipo (expreso.js).
   ['Kia Pregio', 'x', 4.82, 1.83, 2.09, 2.2, { d: 1, van: 1, lejos: 1, max: 31, acc: 10.5, mass: 1.6, cols: ['#f3f3f0', '#f3f3f0', '#f3f3f0', '#f3f3f0', '#c4c8cb', '#1f3a68', '#c9bc9c'] }],
+  // La SWM G01, hecha con la lámina de Oswaldo (pipeline/swm-g01). Sale con el azul grisáceo de la lámina o con uno de los de siempre.
+  ['SWM G01', 'u', 4.61, 1.86, 1.74, 2.0, { lejos: 1, cols: ['#708598', '#e9eae6', '#1b1c1f', '#606368', '#b4b8bb', '#a81c22'] }],
   // ---- clásicos ecuatorianos ----
   // La Aymesa Andino de 1972, hecha con la lámina de Oswaldo (pipeline/aymesa-andino): de una sola cabina, corta y alta.
   // Es muy rara de ver en la calle (Oswaldo): más o menos uno de cada doscientos carros.
@@ -224,7 +227,7 @@ function sound(m) {
 // colores al azar, mientras la opción «Carros reales de cerca» esté prendida. Con ella apagada, todos los de siempre.
 export const DETAILED = ['m_deepal_s05', 'm_great_wall_ora_5', 'm_chevrolet_aveo', 'm_chevrolet_spark', 'm_kia_picanto', 'm_hyundai_tucson', 'm_kia_sonet',
   'm_toyota_hilux', 'm_chery_tiggo_2_pro', 'm_chevrolet_tracker', 'm_renault_logan', 'm_renault_duster', 'm_suzuki_swift',
-  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio'];
+  'm_nissan_versa', 'm_chevrolet_sail', 'm_hyundai_grand_i10', 'm_hyundai_creta', 'm_chery_tiggo_7_pro', 'm_ceibo_chongon', 'm_haval_h6', 'm_hyundai_sonata', 'm_chevrolet_d_max', 'm_dongfeng_z9', 'm_aymesa_andino', 'm_ford_f_150', 'm_kia_pregio', 'm_hyundai_ioniq_hybrid', 'm_swm_g01'];
 let detModels = null;
 // los modelos apagados en el panel de administración (admin.js) no salen en la calle ni en los parqueos;
 // si se apagaran todos los de una lista, se usa la otra (o todos), para que la calle nunca quede sin carros

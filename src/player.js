@@ -475,7 +475,7 @@ export class Player {
     this.nearPanelOpen = !!this.nearPanel && panelOpen(this.near, this.nearPanel);
     input.inVehicle = !!this.vehicle;
     input.cojo = this.cojera.activa && !this.vehicle; // no puede correr
-    input.nearCar = !!this.near;
+    input.nearCar = !!this.near; input.nearRopa = !!this.nearRopa;
     this.running = input.runToggle;
     if (!this.synced) this.sync(dt);
     this.synced = false;

@@ -116,7 +116,8 @@ const skip = async (page, tel, lines = 0) => {
 };
 // deja la línea actual escrita completa y saca una captura
 const shotLine = async (page, tel, file) => {
-  await adv(page, tel); // completa la línea
+  // completa la línea; si ya se escribió sola (la máquina de pruebas va lenta), otro toque pasaría a la siguiente
+  if (await page.evaluate(() => { const t = window.__gye.missions.talk; return !!t.lines && t.shown < t.full.length; })) await adv(page, tel);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${file}` });
 };
@@ -350,6 +351,8 @@ for (const size of ['pc', 'tel']) {
   check(size, 'JJ: sigue aceptada para reintentar', await page.evaluate(() => window.__gye.missions.accepted.has('jj') && !window.__gye.missions.done.has('jj')));
   // otra vez: ahora sí llega a tiempo
   await goNear(page, 'rectorado', 25);
+  // JJ vuelve a estar listo cuando el juego nota que te alejaste (missions.armed): con la máquina de pruebas lenta, eso puede tardar un par de cuadros
+  check(size, 'JJ: al alejarte queda listo otra vez', await waitFor(page, () => window.__gye.missions.armed, 20000), await page.evaluate(() => JSON.stringify({ armed: window.__gye.missions.armed, cuadro: Math.round(window.__gye.renderer?.info.render.frame || 0) })));
   await goNear(page, 'rectorado', 5);
   check(size, 'JJ: se puede reintentar', await waitFor(page, () => window.__gye.missions.talk.isOpen, 8000));
   await skip(page, tel);
