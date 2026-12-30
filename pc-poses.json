@@ -1,0 +1,88 @@
+{
+ "parte": "poses",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "bajó el modelo",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "Detenido",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0,\"giro\":0.13,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Detenido: entera, con sus dos ruedas y sin el policía",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0,\"giro\":0.13,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Detenido, timón a la derecha",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":-0.27,\"giro\":0.13,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Detenido, timón a la derecha: entera, con sus dos ruedas y sin el policía",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":-0.27,\"giro\":0.13,\"vel\":0,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Acelerando",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0,\"giro\":0,\"vel\":14.2,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Acelerando: entera, con sus dos ruedas y sin el policía",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0,\"giro\":0,\"vel\":14.2,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Curva a la derecha",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":-0.04,\"giro\":0.52,\"vel\":20.3,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Curva a la derecha: entera, con sus dos ruedas y sin el policía",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":-0.04,\"giro\":0.52,\"vel\":20.3,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Curva a la izquierda",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0.04,\"giro\":-0.53,\"vel\":20.3,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Curva a la izquierda: entera, con sus dos ruedas y sin el policía",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0.04,\"giro\":-0.53,\"vel\":20.3,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Frenando",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0,\"giro\":0,\"vel\":21.5,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "Frenando: entera, con sus dos ruedas y sin el policía",
+   "ok": true,
+   "extra": "{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0,\"giro\":0,\"vel\":21.5,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}"
+  },
+  {
+   "n": "el timón gira y ella se acuesta para el lado de la curva",
+   "ok": true,
+   "extra": "{\"parado\":-0.27,\"d\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":-0.04,\"giro\":0.52,\"vel\":20.3,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0},\"i\":{\"nivel\":0,\"dir\":true,\"ruedas\":2,\"policia\":false,\"par\":false,\"partes\":0,\"vuelta\":0.04,\"giro\":-0.53,\"vel\":20.3,\"y\":0,\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"z\":0}}"
+  },
+  {
+   "n": "choca, se abolla y sigue en la moto",
+   "ok": true,
+   "extra": "{\"r\":{\"el\":true,\"muñeco\":false,\"pose\":true,\"x\":-0.27,\"y\":0,\"z\":0,\"giro\":0,\"vel\":0},\"max\":20.2,\"sigue\":true,\"dent\":true,\"corre\":[-0.18,-0.04,0.01],\"cae\":null}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
