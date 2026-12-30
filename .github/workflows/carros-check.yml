@@ -1,6 +1,6 @@
 name: Los carros nuevos juntos (prueba)
 
-# Aveo, Logan, Hilux, BYD Yuan Pro, Duster y Tiggo 2 en la misma rama: cada uno al lado de otros carros, andando solo en el tráfico,
+# Aveo, Logan, Hilux, BYD Yuan Pro, Duster, Tiggo 2 y Spark en la misma rama: cada uno al lado de otros carros, andando solo en el tráfico,
 # manejado y en el panel, en computadora y teléfono, y las pruebas que ya tenía el juego. Cada carro tiene además su propia prueba
 # completa (<carro>-check.yml). No publica nada: las capturas quedan en ramas «capturas-carros-…».
 on:
@@ -107,6 +107,10 @@ jobs:
           - { n: tiggo2-maneja, c: "tiggo2 maneja; tiggo2 maneja tel" }
           - { n: tiggo2-panel, c: "tiggo2 panel; tiggo2 panel tel" }
           - { n: tiggo2-calle, c: "PARTE=-1865,-2130 tiggo2 calle; tiggo2 rend tel" }
+          - { n: spark-fila, c: "spark fila; spark fila 20.5" }
+          - { n: spark-maneja, c: "spark maneja; spark maneja tel" }
+          - { n: spark-panel, c: "spark panel; spark panel tel" }
+          - { n: spark-calle, c: "PARTE=-1865,-2130 spark calle; spark rend tel" }
           - { n: aveo-taxi, c: "aveo fila taxi; PARTE=-1865,-2130 aveo calle taxi; aveo carreras taxi" }
           - { n: logan-taxi, c: "logan fila taxi; PARTE=-1865,-2130 logan calle taxi; logan carreras taxi" }
           - { n: hilux-golpes, c: "hilux golpes; SOLO=hilux subir" }
