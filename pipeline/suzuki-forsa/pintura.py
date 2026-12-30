@@ -64,10 +64,15 @@ def pinta(p,s,pi):
         w=((z==6)|(z==8))&((pi==3)==lejos)&(pi!=2);a=np.nonzero(w&(ORLA>.965))[0];b=np.nonzero(w&(ORLA<=.965))[0]
         if len(a) and len(b): e,i=cKDTree(np.c_[p[a,:3],p[a,3:]*.004]).query(np.c_[p[b,:3],p[b,3:]*.004],k=3,workers=-1);c=o[a][i].mean(1);w=e[:,0]<(.03 if lejos else .014);o[b[w]]=np.minimum(o[b[w]],c[w]*1.05)
     # los filos, suavizados un punto para cada lado, para que no salgan serruchos
-    m=(z==1).astype(np.float32);todo=np.c_[o,g,m]
+    m=(z==1).astype(np.float32)
+    for lejos,ta in((False,70),(True,46)):  # el caucho de los bordes es oscuro; ahí la máscara da igual (negro es negro) y se deja prendida para que no se aclare el filo
+        k=((z==6)|(z==8)|(z==0))&((pi==3)==lejos)&(pi!=2)&(ORLA<.985)&(ORLA>.02)
+        if lejos: k&=~((X>1.4)&(Y>.45));o[k]=np.minimum(o[k],lin(ta))
+        m[k&(o.max(1)<=lin(ta)*1.001)]=1
+    todo=np.c_[o,g,m*o.max(1)]
     for lejos in(False,True):
         q=np.nonzero((pi!=2)&((pi==3)==lejos))[0];h=q[(ORLA[q]>.06)&(ORLA[q]<.94)]
-        if len(h): es=.006 if lejos else .0016;t=cKDTree(np.c_[p[q,:3],p[q,3:]*.006]);e,i=t.query(np.c_[p[h,:3],p[h,3:]*.006],k=12,workers=-1);w=np.exp(-(e/es)**2/2)+1e-9;c=(todo[q][i]*w[...,None]).sum(1)/w.sum(1,keepdims=True);o[h],g[h],m[h]=c[:,:3],c[:,3],c[:,4]
+        if len(h): es=.006 if lejos else .0016;t=cKDTree(np.c_[p[q,:3],p[q,3:]*.006]);e,i=t.query(np.c_[p[h,:3],p[h,3:]*.006],k=12,workers=-1);w=np.exp(-(e/es)**2/2)+1e-9;c=(todo[q][i]*w[...,None]).sum(1)/w.sum(1,keepdims=True);o[h],g[h],m[h]=c[:,:3],c[:,3],np.clip(c[:,4]/np.maximum(c[:,:3].max(1),1e-4),0,1)
     MASC['m']=m;return o.astype(np.float32),g.astype(np.float32)
 # lo que alumbra, como manchas limpias sobre el lente (|z|, y)
 LENTES=dict(head=[np.array([(.405,.572),(.605,.570),(.612,.63),(.598,.684),(.458,.688),(.428,.655)])],tail=[np.array([(.490,.670),(.710,.668),(.703,.710),(.695,.750),(.510,.752),(.496,.725)])]) if not TUN else dict(head=[np.array([(.388,.516),(.590,.514),(.592,.612),(.438,.622),(.412,.585)])],tail=[np.array([(.468,.625),(.692,.623),(.686,.665),(.678,.705),(.492,.708),(.476,.675)])])

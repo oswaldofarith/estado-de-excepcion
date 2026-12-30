@@ -97,12 +97,14 @@ for x,y in XR:  # el fondo de los guardafangos, por si quedó algún hueco
     for s in(1,-1):
         t=np.arange(12)*2*np.pi/12
         for i in range(1,11): q=[(x+HUECO*np.cos(a),max(.19,y+HUECO*np.sin(a)),s*(ZR[0]-.02)) for a in(t[0],t[i],t[i+1])];EX.append((np.array(q if s>0 else q[::-1]),FON,'body'))
+        x0,x1,z=max(x-.52,-1.58),min(x+.52,1.58),s*(ZR[0]-.02);q=[(x0,.20,z),(x1,.20,z),(x1,.62,z),(x0,.62,z)];quad(q if s>0 else q[::-1],FON,'far')  # en la de lejos, una sola pared ancha: que no se vea al otro lado por la ranura
 t=np.arange(18)*2*np.pi/18;c_=lambda r,z:np.c_[r*np.cos(t),r*np.sin(t),np.full(18,z)];M=[c_(1e-4,.008),c_(.055,.008),c_(ARO*.70,.008),c_(ARO+.004,-.07),c_(1e-4,-.07)]
 for i in range(18):
     j=(i+1)%18;quad([M[0][i],M[1][i],M[1][j],M[0][j]],GOMA,'wheel');quad([M[1][i],M[2][i],M[2][j],M[1][j]],DISCO,'wheel');quad([M[2][i],M[3][i],M[3][j],M[2][j]],FON,'wheel');quad([M[4][j],M[3][j],M[3][i],M[4][i]],FON,'wheel')
 PZ={k:np.concatenate([T,normales(T,(XR[0][0],XR[0][1],cz) if k=='wheel' else (0,0,0)),np.zeros(T.shape[:2]+(2,))],-1) for k,T in T0.items()}
 # ---- retazos y tamaño de cada uno
 CH=[]
+CARA=np.zeros((2,3,8));CARA[...,5]=1;CARA[...,:2]=np.array([(-1,-1),(1,-1),(1,1),(-1,1)])[[[0,1,2],[0,2,3]]]*ARO*1.01  # la cara entera de la llanta, plana, para la de lejos
 for pz,T in PZ.items():
     lab,g,fn,ar=retazos(T[...,:3]);C=T[...,:3].mean(1)
     for q in np.unique(g):
@@ -120,6 +122,7 @@ for pz,T in PZ.items():
             if c[1]<.27 and abs(c[0])<1.55 and az<.66 or c[1]<.16 and az<.6: s=min(s,.10 if abs(c[0])<1.25 else .55)
             if min(np.hypot(c[0]-x,c[1]-y) for x,y in XR)<HUECO+.03 and az<.70 and c[1]<.66: s=min(s,.40 if l==1 and c[0]<-1.3 else .12)
         CH.append((pz,m,l,s))
+if not CRUDO: PZ['cara']=CARA;CH.append(('cara',np.arange(2),4,.5))
 print('retazos',len(CH))
 # Se acomodan por su forma (no por su rectángulo) en una rejilla de 4 puntos: caben casi un tercio más grandes.
 def acomoda(k,GR=4):
@@ -172,7 +175,9 @@ BUF=np.zeros((TEX,TEX,5),np.float32);LL=np.zeros((TEX,TEX),bool);J=[]
 for i,(pz,mm,l,s) in enumerate(CH):
     a,b=PR[l];T=PZ[pz][mm];x,y,rot,lo=POS[i];uv=(T[...,[a,b]]-lo)*K*s+PAD+.5
     if rot: uv=uv[...,::-1]
-    uv=uv+[x,y];T[...,6:8]=uv/TEX;PZ[pz][mm]=T;t,xx,yy,w=raster(uv[...,0],uv[...,1],.08);ok=(xx>=0)&(yy>=0)&(xx<TEX)&(yy<TEX);t,xx,yy,w=t[ok],xx[ok],yy[ok],w[ok]
+    uv=uv+[x,y];T[...,6:8]=uv/TEX;PZ[pz][mm]=T
+    if pz=='cara': continue
+    t,xx,yy,w=raster(uv[...,0],uv[...,1],.08);ok=(xx>=0)&(yy>=0)&(xx<TEX)&(yy<TEX);t,xx,yy,w=t[ok],xx[ok],yy[ok],w[ok]
     p=np.einsum('ij,ijk->ik',w,T[t][...,:6]);p[:,3:]/=np.linalg.norm(p[:,3:],axis=1,keepdims=True)+1e-9
     if pz=='wheel': p[:,:3]+=[XR[0][0],XR[0][1],cz]
     J.append((yy,xx,p,np.full(len(p),{'body':0,'doorR':1,'doorL':1,'wheel':2,'far':3}[pz]),np.full(len(p),K*s)))
@@ -204,6 +209,10 @@ for _ in range(24):
     s=np.zeros_like(BUF);n=np.zeros(ok.shape,np.float32)
     for dy,dx in((0,1),(0,-1),(1,0),(-1,0)): o=np.roll(ok,(dy,dx),(0,1));s+=np.roll(BUF,(dy,dx),(0,1))*o[...,None];n+=o
     nw=~ok&(n>0);BUF[nw]=s[nw]/n[nw][:,None];ok|=nw
+if not CRUDO:  # la cara de la llanta, vista de frente: lo que está más afuera; entre los rayos, el disco de freno
+    q=PZ['wheel'];q=q[q[...,5].mean(1)>.05];M=600;e=M/(2.04*ARO);t,xx,yy,w=raster((q[...,0]+1.02*ARO)*e,(q[...,1]+1.02*ARO)*e,.05);v=np.einsum('ij,ijk->ik',w,q[t][...,[2,6,7]]);k=(xx>=0)&(yy>=0)&(xx<M)&(yy<M)&(v[:,0]>.004);xx,yy,v=xx[k],yy[k],v[k];o=np.argsort(v[:,0],kind='stable');F_=np.zeros((M,M,5),np.float32);yy_,xx_=np.mgrid[:M,:M]+.5;F_[:]=TONO[FON]+(0,);F_[np.hypot(xx_/e-1.02*ARO,yy_/e-1.02*ARO)<ARO*.70]=TONO[DISCO]+(0,)
+    F_[yy[o],xx[o]]=BUF[(v[o,2]*TEX).astype(int).clip(0,TEX-1),(v[o,1]*TEX).astype(int).clip(0,TEX-1)];F_=F_.reshape(M//5,5,M//5,5,5).mean((1,3))
+    C_=PZ['cara'];t,xx,yy,w=raster(C_[...,6]*TEX,C_[...,7]*TEX,.6);b=np.einsum('ij,ijk->ik',w,C_[t][...,:2]);BUF[yy,xx]=F_[((b[:,1]+1.02*ARO)*e/5).astype(int).clip(0,M//5-1),((b[:,0]+1.02*ARO)*e/5).astype(int).clip(0,M//5-1)]
 # la máscara va a la mitad: donde se mezcla (el filo de franjas y letras) el dibujo se corrige para que no salga un borde claro. Con un gris
 # (fa) y no con el azul de fábrica: si no, en los carros blancos y plateados queda un hilo celeste en cada borde
 q=np.round(np.clip(BUF[...,4].reshape(TEX//2,2,TEX//2,2).mean((1,3)),0,1)*15)/15;q=np.asarray(Image.fromarray(q.astype(np.float32)).resize((TEX,TEX),Image.BILINEAR))[...,None];fa=.12
@@ -236,7 +245,7 @@ def calza(r0,r1):
         X=np.linalg.solve(M[i],q[i,6:]);n=(abs(M@X-q[:,6:]).max(1)<.0015).sum()
         if n>mej[0]: mej=(n,X)
     print('llanta de lejos',r0,r1,mej[0],len(q));return mej[1]
-X0,X=calza(0,ARO*.96),calza(ARO+.008,RR+.01);n=16;a_=np.arange(n)*2*np.pi/n;an=lambda r,z:np.c_[r*np.cos(a_),r*np.sin(a_),np.full(n,z)]
+X0,X=(np.linalg.solve(np.c_[PZ['cara'][0][:,:2],np.ones(3)],PZ['cara'][0][:,6:]) if not CRUDO else calza(0,ARO*.96)),calza(ARO+.008,RR+.01);n=16;a_=np.arange(n)*2*np.pi/n;an=lambda r,z:np.c_[r*np.cos(a_),r*np.sin(a_),np.full(n,z)]
 def gajos(A,B_,uv=None,X=X):
     r=[];
     for i in range(n):
@@ -258,11 +267,15 @@ ll=np.concatenate([ll,tapa]);L_=[PZ['far']]
 for x,y in XR:
     for s in(1,-1): q=ll.copy();q[...,:3]*=[s,1,s];q[...,3:6]*=[s,1,s];q[...,:3]+=[x,y,s*cz];L_.append(q)
 PZ['far']=np.concatenate(L_)
+if not CRUDO:
+    for t_ in TONO:
+        q=[a for a,b,d in EX if b==t_ and d=='far']
+        if q: suma('far',q,t_)
 # la goma venía 2 cm achatada por arriba, donde Tripo la pegó al guardafango: se estira hasta el radio, del aro hacia afuera
 q=PZ['wheel'].reshape(-1,8);r=np.hypot(q[:,0],q[:,1]);a=np.arctan2(q[:,1],q[:,0]);ce=np.linspace(-np.pi,np.pi,49)
 rm=np.array([r[abs((a-c+np.pi)%(2*np.pi)-np.pi)<.14].max() for c in ce]);rm=np.interp(a,ce,rm);ra_=ARO+.012;t=np.clip((r-ra_)/(rm-ra_),0,1)
 q[:,:2]*=((r+t*(RR-rm))/np.maximum(r,1e-6))[:,None];PZ['wheel']=q.reshape(-1,3,8)
-o={k:np.asarray(v,np.float32) for k,v in PZ.items()};np.savez(OUT+'/piezas.npz',**o);print({k:len(v) for k,v in o.items()})
+PZ.pop('cara',0);o={k:np.asarray(v,np.float32) for k,v in PZ.items()};np.savez(OUT+'/piezas.npz',**o);print({k:len(v) for k,v in o.items()})
 R_=lambda v:[round(float(a),4) for a in v];todo=np.concatenate([PZ[k][...,:3].reshape(-1,3) for k in('body','doorL','doorR')])
 xm=lambda k:PZ[k][...,0].max()
 H=float(todo[:,1].max());L=float(np.ptp(todo[:,0]));w=float(np.ptp(todo[:,2]));print('medidas',L,w,H)
