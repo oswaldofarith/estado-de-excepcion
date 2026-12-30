@@ -1,0 +1,35 @@
+{
+ "parte": "fila",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y de fábrica en gris carbón",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_aymesa_andino#2e3135\",\"tris\":[24320,8329,20895],\"luces\":false,\"ruedas\":[0.55,0.55,0,0],\"abre\":3,\"lejos\":[1,true,4647]}"
+  },
+  {
+   "n": "liviana como las demás",
+   "ok": true,
+   "extra": "[24320,8329,20895]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_aymesa_andino#2e3135\",\"tris\":[24320,8329,20895],\"luces\":false,\"ruedas\":[0.55,0.55,0,0],\"abre\":3,\"lejos\":[1,true,4647]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,4647]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
