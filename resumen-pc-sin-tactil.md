@@ -1,0 +1,1 @@
+- ✓ [pc-sin-tactil] Espacio lo sube al carro 
