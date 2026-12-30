@@ -1,7 +1,6 @@
-// Pantalla de inicio y partida guardada (save.js): «Continuar» con un resumen de lo guardado y
+// Pantalla de inicio y partida guardada (save.js): «Continuar» con hace cuánto se guardó y
 // «Partida nueva», que pide confirmar antes de borrar. Si el navegador no deja guardar, lo avisa.
 import { ago } from './save.js';
-import { money$ } from './economy.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -18,10 +17,7 @@ export function initStartSave(save, playBtn) {
   if (!save.has) return;
   const d = save.data;
   playBtn.textContent = 'Continuar';
-  const bits = [money$(d.money)];
-  if (d.progress.jobs) bits.push(`${d.progress.jobs} ${d.progress.jobs === 1 ? 'trabajo' : 'trabajos'}`);
-  if (d.car) bits.push(d.car.burnt ? 'Deepal calcinado' : d.car.dead ? 'Deepal destrozado' : `Deepal al ${Math.round(d.car.fuel * 100)}%`);
-  info.innerHTML = `<b>Partida guardada ${ago(d.savedAt)}</b><span>${bits.join(' · ')}</span>`;
+  info.innerHTML = `<b>Partida guardada ${ago(d.savedAt)}</b>`;
   info.classList.remove('hidden');
   newBtn.classList.remove('hidden');
 
