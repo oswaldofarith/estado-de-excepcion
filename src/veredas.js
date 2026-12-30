@@ -70,10 +70,10 @@ export function vecinasDeRegion(reg, i, j) {
   if (d.rv) for (const v of d.rv) out.push(leerVecina(v));
   return out;
 }
-// tramos de calle de otros cuadros del mismo archivo que pasan por encima del suelo de este (aunque aquí no haya
+// tramos de calle de otros cuadros que pasan por encima del suelo de este (aunque aquí no haya
 // ninguna calle cerca), para hundir el suelo debajo de su calzada (hundirSuelo)
 export function callesEncima(reg, i, j, C) {
-  const caja = [[i * C, j * C, (i + 1) * C, (j + 1) * C]], out = [];
+  const caja = [[i * C, j * C, (i + 1) * C, (j + 1) * C]], d = reg[i + '_' + j], out = ((d && d.en) || []).map((q) => ({ p: q.slice(1), hw: q[0] / 2 })); // d.en: las de otro archivo (pipeline/veredas.mjs)
   for (const k in reg) {
     if (k === i + '_' + j) continue;
     for (const r of reg[k].roads) if (DRIVE.has(r.t) && !r.u && !r.e) for (const q of trozosCerca(r.p, r.w, caja)) out.push({ p: q.p, hw: r.w / 2 });
@@ -100,7 +100,7 @@ export function hundirSuelo(listas, x0, z0, paso, n, H = null) {
         const d = hw - Math.hypot(x - ax - dx * t, z - az - dz * t); // metros desde el borde hacia adentro
         if (d <= (H ? -R : 0)) continue;
         const q = H ? quiebre(x, z) : 0, o = j * (n + 1) + i; // d < 0: bajo la vereda
-        out[o] = Math.max(out[o], d > 0 ? Math.min(HUNDE, 0.08 + d * 0.1) + Math.min(0.5, q * 0.3) : q > 0.1 ? Math.min(0.2, 0.05 + q * 0.2) : 0);
+        out[o] = Math.max(out[o], d > 0 ? Math.min(HUNDE, 0.08 + d * 0.1) + Math.min(0.9, q * 0.3) : q > 0.1 ? Math.min(0.2, 0.05 + q * 0.2) : 0);
       }
     }
   }
