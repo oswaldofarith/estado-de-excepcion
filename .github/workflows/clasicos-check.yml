@@ -1,0 +1,186 @@
+name: Los clásicos juntos (prueba)
+
+# Los dos Suzuki Forsa 1, el VW Escarabajo y los dos Chevrolet Vitara sobre los carros de carros-check.yml: cada uno al lado de otros,
+# andando solo en el tráfico, manejado y en el panel, en computadora y teléfono, y las pruebas que ya tenía el juego. Cada carro tiene
+# además su propia prueba completa (<carro>-check.yml). No publica nada: las capturas quedan en ramas «capturas-clasicos-…».
+on:
+  workflow_dispatch:
+  push:
+    branches: [carros-juntos-2]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clasicos-check-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
+    if: "!contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Las pruebas rápidas del juego, comparadas con main
+        run: |
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 600 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -e pipeline/$f ] || { echo "$f es nueva en esta rama y falla"; touch /tmp/rota; continue; }
+            timeout 600 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 600 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  azar: # las que dependen del tráfico que toque: varias veces en la rama y en main
+    if: "contains(github.event.head_commit.message, '[azar]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { k: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          for i in 1 2 3; do for d in "$PWD" /tmp/main; do (cd $d; timeout 900 node pipeline/smoke-atraque.mjs > /tmp/a-$i-$(basename $d).txt 2>&1 && echo "bien $d" || { echo "mal $d"; grep -v "^ok" /tmp/a-$i-$(basename $d).txt | head -5; }) & done; wait; done
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # varias por máquina, una tras otra: prepararla cuesta casi lo que una prueba
+          - { n: forsa-fila, c: "forsa fila; forsa fila 20.5" }
+          - { n: forsa-maneja, c: "forsa maneja; forsa maneja tel" }
+          - { n: forsa-panel, c: "forsa panel; forsa panel tel" }
+          - { n: forsa-calle, c: "PARTE=-1865,-2130 forsa calle; forsa rend tel" }
+          - { n: forsatun-fila, c: "forsa fila tun; forsa fila tun 20.5" }
+          - { n: forsatun-maneja, c: "forsa maneja tun; forsa maneja tun tel" }
+          - { n: forsatun-panel, c: "forsa panel tun; forsa panel tun tel" }
+          - { n: forsatun-calle, c: "PARTE=-1865,-2130 forsa calle tun; forsa rend tun tel" }
+          - { n: vitara-fila, c: "vitara fila; vitara fila 20.5" }
+          - { n: vitara-maneja, c: "vitara maneja; vitara maneja tel" }
+          - { n: vitara-panel, c: "vitara panel; vitara panel tel" }
+          - { n: vitara-calle, c: "PARTE=-1865,-2130 vitara calle; vitara rend tel" }
+          - { n: vitara4x4-fila, c: "vitara fila x4; vitara fila x4 20.5" }
+          - { n: vitara4x4-maneja, c: "vitara maneja x4; vitara maneja x4 tel" }
+          - { n: vitara4x4-panel, c: "vitara panel x4; vitara panel x4 tel" }
+          - { n: vitara4x4-calle, c: "PARTE=-1865,-2130 vitara calle x4; vitara rend x4 tel" }
+          - { n: escarabajo-fila, c: "escarabajo fila; escarabajo fila 20.5" }
+          - { n: escarabajo-maneja, c: "escarabajo maneja; escarabajo maneja tel" }
+          - { n: escarabajo-panel, c: "escarabajo panel; escarabajo panel tel" }
+          - { n: escarabajo-calle, c: "PARTE=-1865,-2130 escarabajo calle; escarabajo rend tel" }
+          - { n: escarabajo-abrir, c: "escarabajo abrir; escarabajo abrir tel; escarabajo colores" }
+          - { n: vitara-loco, c: "vitara loco; vitara loco x4" }
+          - { n: vitara-puentes, c: "TIPO=m_chevrolet_vitara_4x4 manejo vias-0" }
+          - { n: siete, c: "aveo fila; logan fila; hilux fila" }
+          - { n: siete-2, c: "yuan fila; duster fila; tiggo2 fila; spark fila" }
+          - { n: otros, c: "pregio fila; pregio fila expreso; ioniq fila" }
+          - { n: otros-2, c: "f150 fila; g01 fila; andino fila" }
+          - { n: civiles, c: "civiles panel; civiles maneja; negros" }
+          - { n: portada, c: "portada; retirados listas" }
+          - { n: ropero, c: "ropa pc; ropa tel" }
+          - { n: camioneta, c: "PARTE=tel-dia camioneta" }
+          - { n: paquetes, c: "paquetes /tmp/pagina", q: 1 }
+          - { n: jobs, c: "jobs", m: 1 }
+          - { n: car3d, c: "car3d", m: 1 }
+          - { n: admin, c: "PARTE=pc panel", m: 1 }
+          - { n: admin-tel, c: "PARTE=tel panel", m: 1 }
+          - { n: manejo, c: "manejo juego", m: 1 }
+          - { n: misiones-pc, c: "missions pc", m: 1 }
+          - { n: misiones-pc-2, c: "missions pc", m: 1 }
+          - { n: misiones-pc-3, c: "missions pc", m: 1 }
+          - { n: misiones-pc-4, c: "missions pc", m: 1 }
+          - { n: misiones-tel, c: "missions tel", m: 1 }
+          - { n: misiones-tel-2, c: "missions tel", m: 1 }
+          - { n: garitas-aurora, c: "garitas vivo aurora:bolonia,aurora:florencia,lajoya:lj-onix", m: 1 }
+          - { n: garitas-celeste, c: "garitas vivo celeste:lacostanera,celeste:laserena,celeste:lamarina", m: 1 }
+          - { n: garitas-daule, c: "garitas vivo villaclub:vc-villaclub,costa2:c2-arcadia,costa2:c2-costalmar1", m: 1 }
+          - { n: garitas-mocoli, c: "garitas vivo mocoli:mo-costaverde,mocoli:mo-elrio", m: 1 }
+          - { n: guardar, c: "save", m: 1 }
+    steps:
+      # con «[solo: a b]» en el mensaje del commit corren solo esas partes
+      - id: va
+        env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
+        run: |
+          s=$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)
+          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.va.outputs.si
+      - uses: actions/setup-node@v4
+        if: steps.va.outputs.si
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        if: steps.va.outputs.si
+        with: { name: dist, path: servir }
+      - uses: actions/download-artifact@v4
+        if: matrix.m && steps.va.outputs.si
+        with: { name: dist-main, path: servir-main }
+      - if: steps.va.outputs.si
+        run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        if: steps.va.outputs.si
+        env: { PRUEBAS: "${{ matrix.c }}" }
+        run: |
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          if [ -n "${{ matrix.q }}" ]; then # como va en la página de Claude, con los modelos en paquetes
+            cp -r servir /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina
+            node pipeline/sirve.mjs /tmp/pagina 4180 &
+          fi
+          sleep 3
+          # corre <carpeta de capturas> <variables=…> <prueba> <opciones>
+          corre() { local o=$1 v=(); shift; while [[ "$1" == *=* ]]; do v+=("$1"); shift; done; local p=$1; shift; echo "---------- ${v[*]} $p $*"; env "${v[@]}" node "pipeline/shots-$p.mjs" "$o" "$@" < /dev/null; }
+          IFS=';' read -ra P <<< "$PRUEBAS"
+          for l in "${P[@]}"; do
+            corre capturas $l && continue
+            touch /tmp/mal; echo "FALLÓ: $l"
+            [ -n "${{ matrix.m }}" ] || continue
+            echo "=========== lo mismo con main"
+            corre capturas-main BASE=http://localhost:4174/ $l && echo "ROTA EN LA RAMA: $l" || echo "también falla en main: $l"
+          done
+          [ ! -e /tmp/mal ]
+      - name: Guardar capturas en su rama
+        if: always() && steps.va.outputs.si
+        env: { CAP: "capturas-clasicos-${{ matrix.n }}" }
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b "$CAP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
