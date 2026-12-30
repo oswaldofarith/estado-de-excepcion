@@ -79,7 +79,7 @@ const lamina = async (quien, nombre) => {
   }
 };
 for (const [quien, max] of [['pelado', 6], ['amigo', 8]]) {
-  check(`empieza la pelea con ${quien}`, await waitFor(page, ([q, m]) => { const D = window.__gye.fight.duel; return D && D.max === m && D.p.h.m3 && D.p.h.m3.g.userData[q]; }, 25000, [quien, max]));
+  check(`empieza la pelea con ${quien}`, await waitFor(page, ([q, m]) => { const D = window.__gye.fight.duel; return D && D.max === m && D.p.h.m3 && D.p.h.lp && D.p.h.m3.g.userData[q]; }, 25000, [quien, max]));
   await page.evaluate(() => { const g = window.__gye; g.missions.marks.hide(); g.fight.pl.hp = 13; g.daynight.hour = 13; g.daynight.apply && g.daynight.apply(); }); await page.waitForTimeout(1500);
   await lamina('rival', quien); if (quien === 'pelado') await lamina('yo', 'protagonista');
   await page.evaluate(() => window.__congela('guard', 0.1)); await page.waitForTimeout(1200);

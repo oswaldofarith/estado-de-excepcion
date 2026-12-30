@@ -88,6 +88,7 @@ def arma(n):
     f=pm[...,1]+.65*pm[...,0];q=zona&(f>1.570)&(f<1.67)&(np.hypot(pm[...,0],pm[...,2])<.14);al=ss(f[q],1.575,1.645)*np.clip(m[q]*1.8,0,1);im2[q]*=1+(tab(RC,np.arctan2(pm[q][:,2],pm[q][:,0]+.02))-1)*al[:,None]
     # --- dibujos propios de la camiseta
     if n=='futbol':im2=estampa(im2,pm,tm,M)
+    if n=='casual':im2=sombras(im2,pm,tm,M)
     # --- cuerpo sin cabeza; el cuello calza sobre la superficie de siempre
     vertp=piel(tex(im,M['U']));lim=(np.hypot(P[:,0],P[:,2])<.13)&(fn>1.59);an_=np.arctan2(P[lim][:,2],P[lim][:,0]+.02)
     mv=ss(fn[lim],1.600,1.646)*np.maximum(ss(vertp[lim],.15,.5),ss(fn[lim],1.640,1.646));Pn=P.copy();An=A.copy();Pn[lim]=P[lim]+tab(RD,an_)*mv[:,None]
@@ -115,6 +116,12 @@ def arma(n):
     for nm_,(p,a,i) in dict(cuerpo=(P1,A1,I1),cabeza=(P2,A2,I2)).items():
         a[:,:3]/=np.linalg.norm(a[:,:3],axis=1,keepdims=True)+1e-9;p.astype(np.float64).tofile(f'{d}/{nm_}-pos.f64');a.astype(np.float64).tofile(f'{d}/{nm_}-atr.f64');i.astype(np.uint32).tofile(f'{d}/{nm_}-idx.u32')
     guarda(d,dict(P=np.r_[P1,P2],N=np.r_[A1[:,:3],A2[:,:3]],U=np.r_[A1[:,3:5],A2[:,3:5]],I=np.r_[I1,I2+len(P1)]))
+def sombras(im,pm,tm,M): # en ropa clara, las sombras negras de los pliegues (axilas, entrepierna, bastas) quedan como manchas al moverse: ahí va el color de la tela de al lado, un poco más oscuro
+    W=M['W'][M['I'][np.maximum(tm,0),0]].argmax(-1);y=pm[...,1];tela=(tm>=0)&(y>.17)&(y<1.53)&~np.isin(W,[3,5,7,*range(17,27)]);L=cv2.GaussianBlur(im,(0,0),.8).mean(-1)
+    pi=piel(cv2.GaussianBlur(im,(0,0),1.2))>.3;pi=cv2.dilate(pi.astype(np.uint8),np.ones((7,7)))>0;q=np.argwhere(tela);q=q[(L[tela]>112)&~pi[tela]][::7];t=cKDTree(pm[q[:,0],q[:,1]])
+    v=np.argwhere(tela&(L<115));d,i=t.query(pm[v[:,0],v[:,1]],k=40);r=im[q[i][...,0],q[i][...,1]].mean(1)*.80;a=1-ss(L[v[:,0],v[:,1]]/r.mean(-1),.62,.88)
+    print('  sombras',len(v),'lejos mm',(np.percentile(d[:,0],[50,99])*1000).round(1));al=np.zeros(L.shape,np.float32);al[v[:,0],v[:,1]]=a;C=im.copy();C[v[:,0],v[:,1]]=r
+    al=np.maximum(al,cv2.GaussianBlur(al,(0,0),1.5)*tela)[...,None];return im*(1-al)+C*al
 def estampa(im,pm,tm,M):
     from estampas import espalda,escudo
     N=M['N'][M['I']].mean(1)[np.maximum(tm,0)];W=M['W'][M['I'][np.maximum(tm,0),0]].argmax(-1);tor=(tm>=0)&np.isin(W,[0,1,2,15,16])

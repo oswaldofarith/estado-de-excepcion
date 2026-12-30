@@ -13,7 +13,7 @@ Todo corre en una carpeta de trabajo con `w/<conjunto>/` (Python con numpy, scip
 2. `python3 pipeline/ropa/ajusta.py <conjunto>` — mide codos, rodillas y tobillos, reparte los pesos de los 27 huesos y lleva
    cada parte a donde el juego la espera → `w/<conjunto>/aj.npz`.
 3. `python3 pipeline/ropa/arma.py <conjunto>` — corta los dos cuerpos por el mismo plano del cuello y los hace calzar, iguala el
-   tono de piel, pinta el escudo inventado y MARMOTA 15 en la camiseta (`estampas.py`) y arma el atlas 1024×1536 →
+   tono de piel, aclara las sombras negras de los pliegues del casual, pinta el escudo inventado y MARMOTA 15 en la camiseta (`estampas.py`) y arma el atlas 1024×1536 →
    `w/<conjunto>/ar/` (`atlas.webp` es el `.webp` del juego).
 4. `node pipeline/ropa/aligera.mjs w/<conjunto>/ar public/ropa/<conjunto>.json` — aligera el cuerpo y le suma la cabeza.
 
