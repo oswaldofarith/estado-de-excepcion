@@ -1,0 +1,35 @@
+{
+ "parte": "panel",
+ "op": [
+  "chiva"
+ ],
+ "pruebas": [
+  {
+   "n": "sale una vez, con su modelo y entre las hechas con Tripo",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chiva fiestera\",\"sub\":\"Camión · diésel · chiva de fiesta, con pista de baile y tubos en vez de asientos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#a683bb\",\"agrega\":false,\"calle\":[\"#a683bb\"],\"sale\":37}"
+  },
+  {
+   "n": "sale a la calle, poco y con su pintura",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chiva fiestera\",\"sub\":\"Camión · diésel · chiva de fiesta, con pista de baile y tubos en vez de asientos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#a683bb\",\"agrega\":false,\"calle\":[\"#a683bb\"],\"sale\":37}"
+  },
+  {
+   "n": "no ofrece cambiarle la pintura",
+   "ok": true,
+   "extra": "{\"n\":1,\"cur\":\"Chiva fiestera\",\"sub\":\"Camión · diésel · chiva de fiesta, con pista de baile y tubos en vez de asientos\",\"grupo\":\"Hechos con Tripo\",\"dibujo\":true,\"pintura\":\"#a683bb\",\"agrega\":false,\"calle\":[\"#a683bb\"],\"sale\":37}"
+  },
+  {
+   "n": "la chiva no cambia de color aunque se lo pidan",
+   "ok": true,
+   "extra": "[\"#a683bb\"]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
