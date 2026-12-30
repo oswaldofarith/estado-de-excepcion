@@ -1,0 +1,68 @@
+name: Personajes y bancas (prueba)
+
+# La gente con personajes 3D y las bancas (bancas.js): pruebas en Node y capturas en Chromium sin pantalla, por partes a la vez.
+# Las capturas quedan en las ramas «capturas-personajes-<parte>-<tamaño>».
+on:
+  workflow_dispatch:
+  push:
+    branches: [gente-3d-bancas]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: personajes-check
+  cancel-in-progress: true
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node pipeline/smoke-bancas.mjs
+      - run: node pipeline/smoke-gentefija.mjs
+      - run: node pipeline/smoke-drive.mjs
+  ver:
+    if: "!contains(github.event.head_commit.message, '[solo: node]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [parques, gente, autos, medir]
+        tam: [pc, tel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          npx vite preview --port 4173 --strictPort &
+          sleep 3
+          node pipeline/shots-personajes.mjs capturas ${{ matrix.tam }} ${{ matrix.parte }}
+      - name: Lo mismo en main, para comparar
+        if: always() && matrix.parte == 'medir'
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q ../antes FETCH_HEAD
+          ln -s "$PWD/node_modules" ../antes/node_modules
+          (cd ../antes && npx vite build && (npx vite preview --port 4174 --strictPort &))
+          sleep 3
+          MARCA=-main BASE=http://localhost:4174/ node pipeline/shots-personajes.mjs capturas ${{ matrix.tam }} medir
+      - name: Guardar capturas
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          R=capturas-personajes-${{ matrix.parte }}-${{ matrix.tam }}
+          git init -q -b $R
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" $R
