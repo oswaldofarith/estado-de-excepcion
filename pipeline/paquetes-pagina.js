@@ -15,6 +15,8 @@
     const llega = (x) => {
       if (!dentro) { resto.push(x); return; }
       t += x;
+      // el navegador puede tener guardado el modelo de cuando los dibujos iban sueltos: se pide otra vez, sin esperar
+      if (t.length >= ini.length && !t.startsWith(ini)) throw Object.assign(new Error('modelo de antes'), { viejo: true });
       for (;;) { // en i empieza el nombre de un dibujo; el base64 no tiene comillas, así que la siguiente lo cierra
         const k = t.indexOf('"', i + 1), v = k < 0 ? -1 : t.indexOf('"', k + 3);
         if (v < 0 || t.length < v + 3) return;
@@ -32,12 +34,12 @@
   async function baja(j, da) {
     for (let i = 0; ; i++) {
       try {
-        const r = await pideRed(raiz + j);
+        const r = await (i ? pideRed(raiz + j, { cache: 'reload' }) : pideRed(raiz + j)); // el reintento no se fía de lo guardado en el navegador
         if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
         return await lee(r, da);
       } catch (e) {
         if (i >= ESPERAS.length || (e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429)) throw e;
-        await new Promise((s) => setTimeout(s, ESPERAS[i]));
+        if (!e.viejo) await new Promise((s) => setTimeout(s, ESPERAS[i]));
       }
     }
   }
