@@ -58,7 +58,8 @@ const D = {
   'Chevrolet D-Max': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, fog: 1 },
   'Chevrolet Groove': { hl: 'split', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1, rails: 1, tone: 'black', hood: 'vee' },
   'Chevrolet Sail': { hl: 'classic', gr: 'dual', tl: 'L', wh: 'steel' },
-  'Chevrolet Spark': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', rr: 0.6, fr: 0.9, rails: 2 },
+  'Chevrolet Spark': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', fr: 0.9,
+    forma: { belt: 1.0, hoodFront: 0.89, noseTop: 0.82, xf: 1.06, roofF: 0.2, roofR: -1.36, xr: -1.66, fxw: 1.092, rxw: -1.293, r: 0.29 } }, // medido en su modelo
   'Chevrolet Tracker': { hl: 'split', gr: 'dual', tl: 'L', wh: 'multi', clad: 1, sun: 1, rr: 1.3, hood: 'vee' },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },

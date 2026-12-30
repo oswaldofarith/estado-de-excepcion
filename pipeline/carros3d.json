@@ -60,40 +60,6 @@
    ]
   },
   {
-   "id": "m_chevrolet_spark",
-   "file": "/mnt/project-files/carros3d/originales/spark.glb",
-   "L": 3.64,
-   "tris": 11000,
-   "title": "Chevrolet Spark MK3 2009-2022",
-   "author": "DEMON_SCARY1235",
-   "license": "CC-BY-4.0",
-   "url": "https://sketchfab.com/3d-models/chevrolet-spark-mk3-2009-2022-131573e2229e47e7ac626328bebb1848",
-   "roles": {
-    "am5eunew1 \\|": "paint",
-    "indicator": "other",
-    "mirror": "chrome",
-    "underbody": "dark"
-   },
-   "wheelSource": "tire_01a",
-   "W": 1.6,
-   "H": 1.52,
-   "wheelFrac": 0.45,
-   "colorRoles": [
-    {
-     "role": "dark",
-     "lmin": 0.75,
-     "sat": 0.08,
-     "ymax": 0.75,
-     "set": "#1c1d1f",
-     "from": [
-      "none",
-      "other",
-      "dark"
-     ]
-    }
-   ]
-  },
-  {
    "id": "m_kia_picanto",
    "file": "/mnt/project-files/carros3d/originales/picanto.glb",
    "L": 3.6,
