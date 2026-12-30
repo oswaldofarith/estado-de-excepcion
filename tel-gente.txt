@@ -1,0 +1,15 @@
+medida [tel]  cangrejal: {"hay":25,"yo":[-1840,-7597],"sitios":[],"espera":25,"cuerpos3d":20,"multitud":74}
+ok    [tel] cangrejal: sale gente con cuerpo 3D 
+ok    [tel] cangrejal: sin errores 
+medida [tel]  circo: {"hay":10,"yo":[-432,-3919],"sitios":["circo"],"espera":10,"cuerpos3d":7,"multitud":43}
+ok    [tel] circo: sale gente con cuerpo 3D 
+ok    [tel] circo: sin errores 
+medida [tel]  consulado: {"hay":0,"yo":[-6272,-67],"sitios":["embajada"],"espera":10,"cuerpos3d":10,"multitud":28}
+ok    [tel] consulado: sale gente con cuerpo 3D 
+ok    [tel] consulado: sin errores 
+medida [tel]  registro: {"hay":27,"yo":[-1367,5714],"sitios":["judicial","registro"],"espera":27,"cuerpos3d":17,"multitud":47}
+ok    [tel] registro: sale gente con cuerpo 3D 
+ok    [tel] registro: sin errores 
+medida [tel]  terminal: {"hay":9,"yo":[523,-5455],"sitios":["terminal"],"espera":9,"cuerpos3d":6,"multitud":33}
+ok    [tel] terminal: sale gente con cuerpo 3D 
+ok    [tel] terminal: sin errores 
