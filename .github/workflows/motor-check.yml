@@ -1,0 +1,35 @@
+name: Motor en el Admin (prueba)
+on: { push: { branches: [probar-motor] } }
+permissions: { contents: write }
+concurrency: { group: motor-check, cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { size: [pc, tel, acostado] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          npx vite preview --port 4173 --strictPort > /dev/null 2>&1 &
+          sleep 3
+          mkdir -p capturas; set -o pipefail
+          node pipeline/shots-motor.mjs capturas ${{ matrix.size }} | tee capturas/${{ matrix.size }}-motor.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "motor-${{ matrix.size }}", path: capturas }
+  guarda:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: capturas, merge-multiple: true }
+      - run: |
+          cd capturas && git init -q -b capturas-motor
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-motor
