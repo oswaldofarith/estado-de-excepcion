@@ -8,8 +8,8 @@ import { graph, addRoads, edgesNear } from '../src/graph.js';
 import { ZONAS, ALA, colocada, piezas } from '../src/garitas.js';
 
 const D = new URL('../public/data/', import.meta.url);
-export const LIBRE = 1.6; // m del centro de un carril a la pieza sólida más cercana: medio carro (1 m) y un margen
-const BIEN = 2.3, ADORNO = 1.2, ISLA = 1.0;
+export const LIBRE = 2; // m del centro de un carril a la pieza sólida más cercana: medio camión (1,3 m) y un margen
+const BIEN = 2.7, ADORNO = 1.2, ISLA = 1.0;
 const r1 = (v) => Math.round(v * 10) / 10;
 
 export function cargaCalles(dir = D) {
@@ -72,7 +72,7 @@ const dentro = (x, z, p) => {
   return c;
 };
 
-const castigo = (h) => (h < LIBRE - 1e-9 ? Infinity : h < BIEN ? (BIEN - h) * 1.5 : 0);
+const castigo = (h) => (h < LIBRE - 1e-9 ? Infinity : h < BIEN ? (BIEN - h) * 5 : 0); // los camiones y las curvas piden más que lo justo
 
 // busca el arreglo más chico que deja todo libre
 export function acomoda(est, G0, casas) {
@@ -113,7 +113,7 @@ export function acomoda(est, G0, casas) {
   combos.sort((a, b) => a[0] - b[0]);
   const ala = est === 'madera' || est === 'torre';
   // si ya estaba libre, se queda como está (solo se miran los adornos)
-  let best = antes >= LIBRE ? { cost: 0, aj: { w: G.w } } : null;
+  let best = antes >= 2.2 ? { cost: 0, aj: { w: G.w } } : null;
   if (!best) for (const [base, c, hw, v] of combos) {
     if (best && base >= best.cost) break;
     const Q = { ...G, w: hw * 2 }, half = hw + 2;
