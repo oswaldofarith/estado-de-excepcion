@@ -186,15 +186,10 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(base + '?hora=10', { waitUntil: 'load' });
   await page.waitForFunction(() => !document.getElementById('play').disabled, null, { timeout: 240000 });
-  // en la portada: «ver todos los controles» abre la pantalla en la pestaña táctil; Créditos
+  // la portada no lleva líneas de controles (están en ⚙️ Opciones); Créditos
   const vis = (id) => page.evaluate((i) => !document.getElementById(i).classList.contains('hidden'), id);
   await page.screenshot({ path: `${out}/tel-inicio.png` });
-  await page.tap('#start .tip-ctrls');
-  const tOpen = await vis('ctrls');
-  const tTab = await page.evaluate(() => !document.querySelector('#ctrls [data-pane="touch"]').classList.contains('hidden'));
-  await page.screenshot({ path: `${out}/tel-controles.png` });
-  await page.tap('#ctrls [data-close]');
-  check(size, 'portada: botón de controles abre la pestaña táctil y ✕ cierra', tOpen && tTab && !(await vis('ctrls')));
+  check(size, 'portada: sin líneas de controles', await page.evaluate(() => !document.querySelector('#start .tip, #start kbd')));
   await page.tap('#btn-info');
   await waitFor(page, () => document.querySelectorAll('#cred-cars a').length >= 10, 10000);
   await page.screenshot({ path: `${out}/tel-creditos.png` });
@@ -202,15 +197,9 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   await page.screenshot({ path: `${out}/tel-creditos-medio.png` });
   await page.tap('#info-close');
   check(size, 'portada: Créditos abre y cierra', !(await vis('info')));
-  // acostado: el botón de controles sigue en la portada
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(400);
-  const landBtn = await page.evaluate(() => { const b = document.querySelector('#start .tip-ctrls'); return !!b && b.offsetParent !== null; });
   await page.screenshot({ path: `${out}/tel-inicio-acostado.png` });
-  await page.tap('#start .tip-ctrls');
-  await page.screenshot({ path: `${out}/tel-controles-acostado.png` });
-  await page.tap('#ctrls [data-close]');
-  check(size, 'acostado: botón de controles visible', landBtn);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(400);
   await page.tap('#play');
@@ -222,8 +211,10 @@ const waitFor = async (page, fn, ms = 20000) => { try { await page.waitForFuncti
   await page.screenshot({ path: `${out}/tel-opciones.png` });
   await page.tap('#opts [data-go="controles"]');
   const gOpen = await vis('ctrls');
+  const gTab = await page.evaluate(() => !document.querySelector('#ctrls [data-pane="touch"]').classList.contains('hidden'));
+  await page.screenshot({ path: `${out}/tel-controles.png` });
   await page.tap('#ctrls [data-close]');
-  check(size, 'jugando: ⚙️ → Controles abre y cierra', gOpen && !(await vis('ctrls')));
+  check(size, 'jugando: ⚙️ → Controles abre la pestaña táctil y cierra', gOpen && gTab && !(await vis('ctrls')));
   await page.tap('#btn-b');
   const tr = await waitFor(page, () => window.__gye.player.running && document.getElementById('btn-b').textContent === 'Caminar', 20000);
   const lbl = await page.textContent('#btn-b');

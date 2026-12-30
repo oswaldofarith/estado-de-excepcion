@@ -1,6 +1,6 @@
 // Prueba en Chromium sin pantalla de la partida guardada (computadora 1440×900 y teléfono 390×844):
 // 1) partida nueva en Sauces 9 con $5; se gana plata, el Deepal se mueve, se pinta, se golpea y se descarga;
-// 2) al volver, «Continuar» con el resumen, y todo sigue igual (también la sección de misiones);
+// 2) al volver, «Continuar» y cuándo se guardó, y todo sigue igual (también la sección de misiones);
 // 3) si guardaste manejando tu carro, sigues adentro;
 // 4) «Partida nueva» pide confirmar, borra y vuelve a empezar en Sauces 9 con $5;
 // 5) un navegador que no deja usar localStorage: el juego arranca igual y la pantalla de inicio lo avisa.
@@ -77,7 +77,7 @@ async function run(size, viewport, phone) {
   await page.goto(base, { waitUntil: 'load' });
   await ready(page);
   s = await startInfo(page);
-  check(size, 'al volver el botón dice Continuar y muestra lo guardado', /continuar/i.test(s.play) && /\$42,50/.test(s.info) && /2 trabajos/.test(s.info) && /62%/.test(s.info) && s.newBtn, `«${s.play}» · «${s.info}»`);
+  check(size, 'al volver el botón dice Continuar y cuándo se guardó, sin la plata ni el carro', /continuar/i.test(s.play) && /^Partida guardada (hace|ayer|el) /.test(s.info) && !/\$|Deepal|trabajo/.test(s.info) && s.newBtn, `«${s.play}» · «${s.info}»`);
   await shot(page, `${out}/${size}-2-inicio-continuar.png`);
   await play(page, phone);
   st = await page.evaluate(() => {
