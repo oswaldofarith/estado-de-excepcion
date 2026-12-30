@@ -1,0 +1,33 @@
+{
+ "parte": "calle",
+ "op": [
+  "taxi",
+  "20.5"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":9.5,\"cerca\":true,\"abollada\":false,\"key\":\"m_chevrolet_aveo_tx\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 53,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     115.62,
+     12.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
