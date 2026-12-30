@@ -1,0 +1,4 @@
+medida [tel]  cangrejales: {"trafico":1.28,"cangrejales":0.7,"juego":3.39,"p95":5.9,"dibujo":11,"llamadas":250,"triangulos":753598,"multitud":68,"cuerpos":26}
+medida [tel]  seminario: {"trafico":2.08,"cangrejales":0.03,"juego":3.71,"p95":6.7,"dibujo":13,"llamadas":249,"triangulos":744002,"multitud":53,"cuerpos":19}
+medida [tel]  barrio: {"trafico":2.19,"cangrejales":0.01,"juego":3.95,"p95":7,"dibujo":10,"llamadas":156,"triangulos":700303,"multitud":46,"cuerpos":10}
+medida [tel]  circo: {"trafico":1.61,"cangrejales":0.01,"juego":3.07,"p95":6.1,"dibujo":11,"llamadas":194,"triangulos":736494,"multitud":37,"cuerpos":9}
