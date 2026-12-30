@@ -1,53 +1,180 @@
-name: Modelos de carros (prueba)
+name: Los carros nuevos juntos (prueba)
 
-# Prueba de los modelos de carros: en Node (medidas, triángulos de cerca y de lejos, colores, aceleración)
-# y capturas en Chromium sin pantalla: hojas con todos los modelos y la vista del juego de día y de noche.
-# Las capturas y el resumen quedan en la rama «capturas-carros».
+# Aveo, Logan, Hilux, BYD Yuan Pro, Duster y Tiggo 2 en la misma rama: cada uno al lado de otros carros, andando solo en el tráfico,
+# manejado y en el panel, en computadora y teléfono, y las pruebas que ya tenía el juego. Cada carro tiene además su propia prueba
+# completa (<carro>-check.yml). No publica nada: las capturas quedan en ramas «capturas-carros-…».
 on:
   workflow_dispatch:
   push:
-    branches: [carros]
+    branches: [carros-juntos]
 
 permissions:
   contents: write
 
 concurrency:
-  group: carros-check
+  group: carros-check-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
-  check:
+  node: # las pruebas rápidas, repartidas en cuatro máquinas
+    if: "!contains(github.event.head_commit.message, '[solo:') || contains(github.event.head_commit.message, '[solo: node')"
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Modelos de carros (Node)
-        run: node pipeline/smoke-cars.mjs
-      - name: Manejo y daño (Node)
-        run: node pipeline/smoke-drive.mjs
-      - name: Policía (Node)
-        run: node pipeline/smoke-police.mjs
-      - run: npm run build
-      - name: Chromium para las capturas
-        run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
-      - name: Hojas de modelos y vista del juego
+      - name: Las pruebas rápidas del juego, comparadas con main
         run: |
-          npx vite preview --port 4173 --strictPort &
+          ls pipeline/smoke*.mjs | awk 'NR%4==${{ matrix.k }}' | xargs -P4 -I{} sh -c 'timeout 600 node {} > /tmp/$(basename {}).txt 2>&1 && echo "ok   {}" || { echo "MAL  {}"; tail -12 /tmp/$(basename {}).txt; basename {} >> /tmp/mal; }'
+          [ ! -e /tmp/mal ] && exit 0
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          cd /tmp/main
+          while read f; do
+            [ -e pipeline/$f ] || { echo "$f es nueva en esta rama y falla"; touch /tmp/rota; continue; }
+            timeout 600 node pipeline/$f > /tmp/main-$f.txt 2>&1 || { echo "ya fallaba en main: $f"; continue; }
+            c() { seq 6 | xargs -P3 -I{} sh -c "cd $1 && timeout 600 node pipeline/$f > /dev/null 2>&1 && echo bien || echo mal" | grep -c mal || true; }
+            r=$(c "$GITHUB_WORKSPACE"); m=$(c /tmp/main)
+            echo "$f: falla $r de 6 en la rama y $m de 6 en main"
+            [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
+          done < /tmp/mal
+          [ ! -e /tmp/rota ]
+  azar: # las que dependen del tráfico que toque: varias veces en la rama y en main
+    if: "contains(github.event.head_commit.message, '[azar]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { k: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          for i in 1 2 3; do for d in "$PWD" /tmp/main; do (cd $d; timeout 900 node pipeline/smoke-atraque.mjs > /tmp/a-$i-$(basename $d).txt 2>&1 && echo "bien $d" || { echo "mal $d"; grep -v "^ok" /tmp/a-$i-$(basename $d).txt | head -5; }) & done; wait; done
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: main, para comparar
+        run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          npm --prefix /tmp/main run build > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-main, path: /tmp/main/dist, retention-days: 3 }
+  navegador:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include: # varias por máquina, una tras otra: prepararla cuesta casi lo que una prueba
+          - { n: aveo-fila, c: "aveo fila; aveo fila 20.5" }
+          - { n: aveo-maneja, c: "aveo maneja; aveo maneja tel" }
+          - { n: aveo-panel, c: "aveo panel; aveo panel tel" }
+          - { n: aveo-calle, c: "PARTE=-1865,-2130 aveo calle; aveo rend tel" }
+          - { n: logan-fila, c: "logan fila; logan fila 20.5" }
+          - { n: logan-maneja, c: "logan maneja; logan maneja tel" }
+          - { n: logan-panel, c: "logan panel; logan panel tel" }
+          - { n: logan-calle, c: "PARTE=-1865,-2130 logan calle; logan rend tel" }
+          - { n: hilux-fila, c: "hilux fila; hilux fila 20.5" }
+          - { n: hilux-maneja, c: "hilux maneja; hilux maneja tel" }
+          - { n: hilux-panel, c: "hilux panel; hilux panel tel" }
+          - { n: hilux-calle, c: "PARTE=-1865,-2130 hilux calle; hilux rend tel" }
+          - { n: yuan-fila, c: "yuan fila; yuan fila 20.5" }
+          - { n: yuan-maneja, c: "yuan maneja; yuan maneja tel" }
+          - { n: yuan-panel, c: "yuan panel; yuan panel tel" }
+          - { n: yuan-calle, c: "PARTE=-1865,-2130 yuan calle; yuan rend tel" }
+          - { n: duster-fila, c: "duster fila; duster fila 20.5" }
+          - { n: duster-maneja, c: "duster maneja; duster maneja tel" }
+          - { n: duster-panel, c: "duster panel; duster panel tel" }
+          - { n: duster-calle, c: "PARTE=-1865,-2130 duster calle; duster rend tel" }
+          - { n: tiggo2-fila, c: "tiggo2 fila; tiggo2 fila 20.5" }
+          - { n: tiggo2-maneja, c: "tiggo2 maneja; tiggo2 maneja tel" }
+          - { n: tiggo2-panel, c: "tiggo2 panel; tiggo2 panel tel" }
+          - { n: tiggo2-calle, c: "PARTE=-1865,-2130 tiggo2 calle; tiggo2 rend tel" }
+          - { n: aveo-taxi, c: "aveo fila taxi; PARTE=-1865,-2130 aveo calle taxi; aveo carreras taxi" }
+          - { n: logan-taxi, c: "logan fila taxi; PARTE=-1865,-2130 logan calle taxi; logan carreras taxi" }
+          - { n: hilux-golpes, c: "hilux golpes; SOLO=hilux subir" }
+          - { n: otros, c: "pregio fila; pregio fila expreso; ioniq fila" }
+          - { n: otros-2, c: "f150 fila; g01 fila; andino fila" }
+          - { n: civiles, c: "civiles panel; civiles maneja; negros" }
+          - { n: portada, c: "portada; retirados listas" }
+          - { n: paquetes, c: "paquetes /tmp/pagina", q: 1 }
+          - { n: jobs, c: "jobs", m: 1 }
+          - { n: car3d, c: "car3d", m: 1 }
+          - { n: admin, c: "PARTE=pc panel", m: 1 }
+          - { n: admin-tel, c: "PARTE=tel panel", m: 1 }
+          - { n: manejo, c: "manejo juego", m: 1 }
+          - { n: misiones-pc, c: "missions pc", m: 1 }
+          - { n: misiones-pc-2, c: "missions pc", m: 1 }
+          - { n: misiones-tel, c: "missions tel", m: 1 }
+          - { n: misiones-tel-2, c: "missions tel", m: 1 }
+          - { n: guardar, c: "save", m: 1 }
+    steps:
+      # con «[solo: a b]» en el mensaje del commit corren solo esas partes
+      - id: va
+        env: { MSG: "${{ github.event.head_commit.message }}", N: "${{ matrix.n }}" }
+        run: |
+          s=$(printf '%s' "$MSG" | sed -n 's/.*\[solo: \([^]]*\)\].*/\1/p' | head -1)
+          if [ -z "$s" ] || [[ " $s " == *" $N "* ]]; then echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.va.outputs.si
+      - uses: actions/setup-node@v4
+        if: steps.va.outputs.si
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        if: steps.va.outputs.si
+        with: { name: dist, path: servir }
+      - uses: actions/download-artifact@v4
+        if: matrix.m && steps.va.outputs.si
+        with: { name: dist-main, path: servir-main }
+      - if: steps.va.outputs.si
+        run: npm install --no-save --no-package-lock --prefix /tmp/pw playwright@1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - name: En el navegador (${{ matrix.n }})
+        if: steps.va.outputs.si
+        env: { PRUEBAS: "${{ matrix.c }}" }
+        run: |
+          python3 -m http.server 4173 --directory servir > /dev/null 2>&1 &
+          python3 -m http.server 4174 --directory servir-main > /dev/null 2>&1 &
+          if [ -n "${{ matrix.q }}" ]; then # como va en la página de Claude, con los modelos en paquetes
+            cp -r servir /tmp/pagina && node pipeline/pack-claude.mjs /tmp/pagina
+            node pipeline/sirve.mjs /tmp/pagina 4180 &
+          fi
           sleep 3
-          node pipeline/shots-cars.mjs capturas
-      - name: Guardar capturas en la rama capturas-carros
-        if: always()
+          # corre <carpeta de capturas> <variables=…> <prueba> <opciones>
+          corre() { local o=$1 v=(); shift; while [[ "$1" == *=* ]]; do v+=("$1"); shift; done; local p=$1; shift; echo "---------- ${v[*]} $p $*"; env "${v[@]}" node "pipeline/shots-$p.mjs" "$o" "$@" < /dev/null; }
+          IFS=';' read -ra P <<< "$PRUEBAS"
+          for l in "${P[@]}"; do
+            corre capturas $l && continue
+            touch /tmp/mal; echo "FALLÓ: $l"
+            [ -n "${{ matrix.m }}" ] || continue
+            echo "=========== lo mismo con main"
+            corre capturas-main BASE=http://localhost:4174/ $l && echo "ROTA EN LA RAMA: $l" || echo "también falla en main: $l"
+          done
+          [ ! -e /tmp/mal ]
+      - name: Guardar capturas en su rama
+        if: always() && steps.va.outputs.si
+        env: { CAP: "capturas-carros-${{ matrix.n }}" }
         run: |
           [ -d capturas ] || exit 0
           cd capturas
-          git init -q -b capturas-carros
+          git init -q -b "$CAP"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "capturas desde ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" capturas-carros
+          git add -A && git commit -qm "capturas desde ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$CAP"
