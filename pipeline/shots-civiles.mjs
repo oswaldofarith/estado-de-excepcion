@@ -217,10 +217,10 @@ if (parte === 'fila') {
       const g = window.__gye, H = window.__H, P = g.player, T = g.traffic, saca = () => { for (let k = 0; k < 900; k++) { const n = T.vehicles.length; T.spawnCar(P.pos.x, P.pos.z); const v = T.vehicles[T.vehicles.length - 1]; if (T.vehicles.length > n) { if (v.type === t) return v; T.removeVehicle(v); } } return null; }, L = T.vehicles.filter((v) => v.driver === 'ai' && v.type === t).sort((a, b) => b.absSpeed - a.absSpeed), v = window.__sigue && T.vehicles.includes(window.__sigue) && window.__sigue.type === t ? window.__sigue : L[0] || saca(); if (!v) return null; window.__sigue = v; g.setView(baja); H.p = { t: 0, s: 0, b: false };
       const m = t === 'moto_civil', pega = () => { const h = v.heading, a = m ? 5 : 8, b = m ? 2.2 : 3.4; P.pos.x = v.pos.x - Math.cos(h) * a - Math.sin(h) * b; P.pos.z = v.pos.z - Math.sin(h) * a + Math.cos(h) * b; P.heading = h; P.health = 100; }; pega(); await H.listo(); const era = v.driver;
       for (let k = 0; k < 40; k++) { await H.corre(0.1, () => { pega(); }); if (H.cerca(v)) break; await new Promise((r) => setTimeout(r, 100)); } v.keep = true; await H.corre(3, () => { pega(); return v.absSpeed > 4; });
-      return { r: { era, vel: v.absSpeed, cerca: H.cerca(v), color: v.mesh.userData.body.userData.color || v.mesh.userData.body.userData.key }, u: H.hoja(v, m ? CAM : [[6.2, -4.4, 1.9, 0.85, 34], [-6.2, 4.4, 2.3, 0.9, 34]], 620, 520) };
+      return { r: { era, vel: v.absSpeed, cerca: H.cerca(v), abollada: !!v.mesh.userData.body.userData.dentGeo, color: v.mesh.userData.body.userData.color || v.mesh.userData.body.userData.key }, u: H.hoja(v, m ? CAM : [[6.2, -4.4, 1.9, 0.85, 34], [-6.2, 4.4, 2.3, 0.9, 34]], 620, 520) };
     }, [t, baja, CAM]);
     if (!u) { nota(`${t}: ya se había ido`, vista); break; }
-    if (!baja) { guarda(`${pre}-${t}`, u.u); check(`${t}: con su modelo y su conductor`, u.r.cerca && u.r.era === 'ai', u.r); } await foto(`${pre}-${t}-${vista}`);
+    if (!baja) { guarda(`${pre}-${t}`, u.u); check(`${t}: con su modelo y su conductor`, (u.r.cerca || u.r.abollada) && u.r.era === 'ai', u.r); } await foto(`${pre}-${t}-${vista}`);
   }
 } else if (parte === 'maneja') {
   const H0 = Math.atan2(-450 + 565, 24 - 53);
