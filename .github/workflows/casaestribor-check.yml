@@ -62,3 +62,33 @@ jobs:
           git add -A
           git commit -qm "capturas desde ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$RAMA"
+
+  # todas las pruebas de Node, en esta rama y en main: solo falla si aquí falla una que en main pasa
+  todas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: main, path: main }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && ln -s ../node_modules main/node_modules
+      - name: Pruebas aquí y en main
+        run: |
+          mal=0; i=0
+          corre() { timeout 240 node "$1" > "$2" 2>&1; }
+          for f in pipeline/smoke*.mjs; do
+            i=$((i+1)); [ $((i%3)) = ${{ matrix.parte }} ] || continue
+            if corre "$f" /tmp/aqui.txt; then echo "ok $f"; continue; fi
+            if [ -f "main/$f" ] && ! (cd main && corre "$f" /tmp/main.txt); then echo "YA FALLABA EN MAIN $f"; grep -iE "falla|✗|error" /tmp/aqui.txt | head -5; continue; fi
+            if corre "$f" /tmp/aqui.txt; then echo "AL AZAR $f"; continue; fi
+            echo "FALLA NUEVA $f"; tail -25 /tmp/aqui.txt; mal=1
+          done
+          exit $mal
