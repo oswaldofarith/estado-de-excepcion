@@ -1,0 +1,33 @@
+{
+ "parte": "fila",
+ "op": [],
+ "pruebas": [
+  {
+   "n": "sale con su modelo y su pintura",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_ford_f_600#c4302a\",\"tris\":[19365,26460,21137],\"abre\":3,\"lejos\":[1,true,3242]}"
+  },
+  {
+   "n": "liviana",
+   "ok": true,
+   "extra": "[19365,26460,21137]"
+  },
+  {
+   "n": "abren las dos puertas",
+   "ok": true,
+   "extra": "{\"listas\":true,\"pintura\":\"m_ford_f_600#c4302a\",\"tris\":[19365,26460,21137],\"abre\":3,\"lejos\":[1,true,3242]}"
+  },
+  {
+   "n": "de lejos, la liviana con su mismo dibujo",
+   "ok": true,
+   "extra": "[1,true,3242]"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {},
+ "fallas": 0
+}
