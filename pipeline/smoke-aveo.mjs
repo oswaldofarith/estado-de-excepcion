@@ -46,6 +46,6 @@ check('el taxi lleva copete y no antena; el normal, antena y no copete', nv(bt) 
 {
   const c = {}; let ta = 0; for (let i = 0; i < 40000; i++) { const t = randomModelType(0.25); if (CAR_TYPES[t].taxi) { ta++; c[t] = (c[t] || 0) + 1; } }
   const mios = c[ID + '_tx'] || 0; check('sale entre los taxis de la calle, mezclado con los de siempre', mios > ta * 0.12 && mios < ta * 0.35 && Object.keys(c).length >= 4, c);
-  const o = Object.keys(c).filter((k) => k !== ID + '_tx'); check('los demás taxis siguen iguales', o.length >= 3 && o.every((k) => !CAR_TYPES[k].model?.detail));
+  const o = Object.keys(c).filter((k) => k !== ID + '_tx'); check('los demás taxis siguen iguales, o llevan su propio dibujo', o.length >= 3 && o.every((k) => (CAR_TYPES[k].model?.detail || null) === dibujoTaxi(CAR_TYPES[k].model.id)) && o.some((k) => !CAR_TYPES[k].model.detail));
 }
 console.log(bad ? `=== ${bad} fallas` : '=== todo bien'); process.exit(bad ? 1 : 0);

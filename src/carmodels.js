@@ -66,7 +66,7 @@ const LIST = [
   ['Nissan Versa', 'h', 4.29, 1.70, 1.53, 2.2, { tx: 1 }],
   ['Nissan X-Trail', 'u', 4.68, 1.84, 1.72, 1.0, {}],
   ['Renault Duster', 'u', 4.34, 1.80, 1.66, 1.6, { box: 1 }],
-  ['Renault Logan', 's', 4.40, 1.73, 1.50, 1.8, { tx: 1 }],
+  ['Renault Logan', 's', 4.35, 1.73, 1.52, 1.8, { tx: 1, lejos: 1 }], // su modelo y el de su taxi, hechos de su lámina (pipeline/renault-logan)
   ['Suzuki Fronx', 'u', 4.00, 1.77, 1.55, 1.2, { coupe: 1 }],
   ['Suzuki Swift', 'h', 3.86, 1.73, 1.50, 1.8, {}],
   ['Toyota Corolla Cross', 'u', 4.46, 1.82, 1.62, 1.8, { y: 1 }],
