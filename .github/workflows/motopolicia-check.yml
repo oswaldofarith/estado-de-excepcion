@@ -7,7 +7,7 @@ name: La moto de la Policía (prueba)
 on:
   workflow_dispatch:
   push:
-    branches: [moto-policia]
+    branches: [moto-policia, prueba-moto-policia-vias]
 
 permissions:
   contents: write
@@ -82,6 +82,10 @@ jobs:
           - { n: vistas-tel, c: "motopolicia vistas tel" }
           - { n: vistas-tel-noche, c: "motopolicia vistas tel 20.5" }
           - { n: persigue-pc, c: "motopolicia persigue" }
+          - { n: caza-0, c: "motopolicia caza", parte: "0" }
+          - { n: caza-1, c: "motopolicia caza", parte: "1" }
+          - { n: caza-2, c: "motopolicia caza", parte: "2" }
+          - { n: caza-3, c: "motopolicia caza", parte: "3" }
           - { n: persigue-tel, c: "motopolicia persigue tel" }
           - { n: tunel, c: "motopolicia tunel" }
           - { n: sube, c: "motopolicia sube" }
