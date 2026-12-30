@@ -99,6 +99,11 @@ jobs:
           - { n: calle-tel, c: "ioniq calle tel" }
           - { n: civiles-panel, c: "civiles panel" }
           - { n: civiles-maneja, c: "civiles maneja" }
+          - { n: pregio-fila, c: "pregio fila" }
+          - { n: pregio-escuela, c: "pregio escuela tel", parte: "-776.1,-1697.6" }
+          - { n: pregio-panel, c: "pregio panel" }
+          - { n: f150-panel, c: "f150 panel" }
+          - { n: portada, c: portada }
           - { n: manejo, c: manejo, a: juego, m: 1 }
           - { n: misiones, c: missions, m: 1 }
           - { n: guardar, c: save, m: 1 }

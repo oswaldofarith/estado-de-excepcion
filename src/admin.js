@@ -75,6 +75,7 @@ const LM_NAMES = { sucre: ['Monumento a Sucre', 'Antonio José de Sucre sobre su
 const OTHER_CARS = [
   ['propio', null], ['mis_tahoe', null],
   ['cnel_poer', 'Camioneta de CNEL EP (Great Wall Poer)', 'La de las unidades operativas: junto al edificio de CNEL en La Garzota y, a veces, en la calle'],
+  ['expreso', 'Expreso escolar (Kia Pregio)', 'Espera frente a las escuelas y los colegios, y anda por las calles de alrededor'],
   ['metro', 'Bus articulado de la Metrovía', 'El que recorre las troncales, con su fuelle'], ['metro2_T4', 'Bus de la Troncal 4 (Metrovía)', 'Recorre la Troncal 4'],
   ['bus_urbano', 'Bus urbano de calle', 'Es el bus de las avenidas, de los terminales y de las troncales de la Metrovía donde no va el articulado'], ['mototaxi', 'Mototaxi', 'Circula solo por sus sectores: el sur, el Suburbio, el noroeste, Pascuales y Durán'],
   ['pol_sportage', null], ['pol_cerato', null], ['pol_tasman', null], ['pol_z9', null], ['moto_policia', 'Moto de la Policía', 'La de los L 911, con su agente encima: da vueltas por la ciudad, en los barrios peligrosos van dos y se suma a las persecuciones'], ['mil_poer', null], ['muni_dmax', null],
@@ -169,7 +170,7 @@ export class Admin {
     for (const m of MODELS) {
       const kind = m.ev ? 'eléctrico' : m.hybrid ? 'híbrido' : m.v8 ? 'V8' : m.diesel ? 'diésel' : null;
       items.push({ tab: 'car', id: 'car:' + m.id, group: 'Tráfico de la calle', name: m.name, name0: m.name, m, type: m.id,
-        sub: [SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
+        sub: [m.o.van ? 'Furgoneta' : SIL[m.sil], kind, m.o.tx ? 'también taxi' : null, m.o.note || null].filter(Boolean).join(' · '), toggle: 'car:' + m.id });
     }
     for (const [k0, label, donde] of OTHER_CARS) {
       const k = k0[0] === '@' ? Object.keys(CAR_TYPES).find((q) => CAR_TYPES[q].group === k0.slice(1)) : k0;
