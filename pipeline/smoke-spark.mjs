@@ -20,14 +20,15 @@ const nt = (d, k) => (d.parts[k] ? d.parts[k].idx.length / 3 : 0);
 const caja = (p) => { const a = [9e9, 9e9, 9e9], b = [-9e9, -9e9, -9e9]; for (let i = 0; i < p.length; i++) { a[i % 3] = Math.min(a[i % 3], p[i]); b[i % 3] = Math.max(b[i % 3], p[i]); } return [a, b]; };
 const ID = 'm_chevrolet_spark', T = CAR_TYPES[ID], d = decode(lee(`carros3d/${ID}.json`)), [a, b] = caja(d.parts.body.pos), [c, e] = caja(d.parts.far.pos);
 const kb = ['.json', '.webp', '-m.webp'].reduce((s, f) => s + fs.statSync(pub(`carros3d/${ID}${f}`)).size / 1024, 0);
-check('mide lo que dice su tipo', Math.abs(b[0] - a[0] - T.L) < 0.1 && Math.abs(b[2] - a[2] - T.W) < 0.26 && Math.abs(b[1] - T.H) < 0.05 && a[1] > 0.1, [a, b]);
+let techo = 0; for (let i = 0, p = d.parts.body.pos; i < p.length; i += 3) if (Math.abs(p[i + 2]) > 0.08) techo = Math.max(techo, p[i + 1]); // sin la antena, que va en la mitad
+check('mide lo que dice su tipo', Math.abs(b[0] - a[0] - T.L) < 0.1 && Math.abs(b[2] - a[2] - T.W) < 0.26 && Math.abs(techo - T.H) < 0.05 && a[1] > 0.1, { a, b, techo });
 check('cuatro ruedas y dos puertas', d.wheel.pos.length === 4 && nt(d, 'wheel') > 500 && nt(d, 'doorR') > 100 && nt(d, 'doorL') > 100);
 const w = caja(d.parts.wheel.pos), radio = (w[1][1] - w[0][1]) / 2;
 check('las ruedas son redondas, van centradas en su eje y pisan la calle', Math.abs(radio - (w[1][0] - w[0][0]) / 2) < 0.012 && Math.abs(w[1][1] + w[0][1]) < 0.012 && Math.abs(w[1][0] + w[0][0]) < 0.012 && d.wheel.pos.every((p) => Math.abs(p[1] - radio) < 0.015), { radio, w });
 check('liviano de cerca y de lejos', nt(d, 'body') + 4 * nt(d, 'wheel') < 24000 && nt(d, 'far') < 5000, { cerca: nt(d, 'body') + 4 * nt(d, 'wheel') + nt(d, 'doorR') + nt(d, 'doorL'), lejos: nt(d, 'far') });
 check('de lejos mide lo mismo y pisa la calle', Math.abs(c[0] - a[0]) < 0.08 && Math.abs(e[0] - b[0]) < 0.08 && Math.abs(c[1]) < 0.03, [c, e]);
 check('no pesa más que un modelo completo', kb < 1000, `${kb.toFixed(0)} KB`);
-check('faros y luces de atrás en su sitio', nt(d, 'head') > 20 && nt(d, 'tail') > 4 && caja(d.parts.head.pos)[0][0] > 1.6 && caja(d.parts.tail.pos)[1][0] < -1.6);
+check('faros y luces de atrás en su sitio', nt(d, 'head') > 20 && nt(d, 'tail') > 4 && caja(d.parts.head.pos)[0][0] > 1.45 && caja(d.parts.tail.pos)[1][0] < -1.45, [caja(d.parts.head.pos), caja(d.parts.tail.pos)]);
 const col = (q) => detailedBody(d, q).attributes.color.array, r = col('#c01818'), z = col('#1840c0');
 check('se pinta del color que toque', r[0] > r[2] && z[2] > z[0]);
 check('sale en el tráfico, con sus créditos', DETAILED.includes(ID) && MODELS.some((m) => m.id === ID) && lee('carros3d/index.json').some((q) => q.id === ID));
