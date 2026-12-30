@@ -135,7 +135,7 @@ for (const low of [true, false]) {
   const list = low ? [
     ['propio-derecha', 'propio', { a: 0.2, b: 2.2, film: 2, name: 'Desde el lado del pasajero' }],
     ['propio-puerta', 'propio', { a: 0, b: -2.6, view: 'frente', name: 'Desde el lado del conductor' }],
-    ['kia-simple', 'm_kia_picanto', { a: -2.6, b: 0.4, detailed: false, name: 'Carro chico, sin el modelo detallado' }],
+    ['kia-simple', 'm_chevrolet_spark', { a: -2.6, b: 0.4, detailed: false, name: 'Carro chico, sin el modelo detallado' }],
     ['tahoe', 'mis_tahoe', { a: 0, b: 2.6, name: 'La Tahoe de «Las Cafivas»' }],
     ['hilux', 'm_toyota_hilux', { a: 0, b: 2.4, name: 'Camioneta' }],
     ['bus', 'bus_urbano', { a: 3, b: -3, view: 'frente', name: 'Bus' }],
