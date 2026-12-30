@@ -264,7 +264,7 @@ if (parte === 'hoy') {
     await E(async ([a, h]) => {
       const g = window.__gye, P = g.player, v = g.ownCar; window.__p.piloto = null; Object.assign(window.__p, { t: 0, s: 0, b: true });
       for (let i = 0; i < 400; i++) { P.pos.x = v.pos.x = a[0]; P.pos.z = v.pos.z = a[1]; g.world.update(a[0], a[1]); window.__ver = false; window.__tick(); await new Promise((r) => setTimeout(r, 60)); if (i > 20 && g.world.pending === 0) break; }
-      g.lowView = true; window.__pon(v, a[0], a[1], h); await window.__corre(2.5); window.__ver = true;
+      g.setView(true); window.__pon(v, a[0], a[1], h); await window.__corre(2.5); window.__ver = true;
     }, [a, Math.atan2(b[1] - a[1], b[0] - a[0])]);
     await foto(`${n}-${s}.jpg`);
   }
