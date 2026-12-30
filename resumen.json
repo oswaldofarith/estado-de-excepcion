@@ -1,0 +1,44 @@
+[
+ {
+  "size": "pc",
+  "name": "?en=casagyq2 empieza frente a la casa",
+  "ok": true,
+  "extra": "en 218.5,9572.0 · a 15.1 m"
+ },
+ {
+  "size": "pc",
+  "name": "se arma la casa, con el modelo de cerca y el de lejos",
+  "ok": false,
+  "extra": "[true,[\"0:9567\"],0] en 150 s"
+ },
+ {
+  "size": "pc",
+  "name": "la pared detiene: frente",
+  "ok": true,
+  "extra": "queda en s 36.5, t 5.4"
+ },
+ {
+  "size": "pc",
+  "name": "la pared detiene: izquierda",
+  "ok": true,
+  "extra": "queda en s 33.1, t 14.0"
+ },
+ {
+  "size": "pc",
+  "name": "la pared detiene: derecha (adelante)",
+  "ok": true,
+  "extra": "queda en s 41.9, t 11.0"
+ },
+ {
+  "size": "pc",
+  "name": "la pared detiene: frente derecha",
+  "ok": true,
+  "extra": "queda en s 40.0, t 5.4"
+ },
+ {
+  "size": "pc",
+  "name": "sin errores en la consola",
+  "ok": true,
+  "extra": ""
+ }
+]
