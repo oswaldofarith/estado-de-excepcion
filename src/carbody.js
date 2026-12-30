@@ -52,7 +52,7 @@ const D = {
   'Kia EV5': { hl: 'kia', gr: 'closed', tl: 'vertical', wh: 'multi', clad: 1, rails: 1, rr: 0.7 },
   'Omoda E5': { hl: 'split', gr: 'closed', tl: 'bar', wh: 'multi', roof: 1 },
   'Chery Arrizo 5': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', chrome: 1 },
-  'Chery Tiggo 2 Pro': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', clad: 1, rails: 1, hood: 'vee', rr: 0.7 },
+  'Chery Tiggo 2': { hl: 'classic', gr: 'hex', tl: 'L', wh: 'five', clad: 1, rails: 1, hood: 'vee', rr: 0.7 },
   'Chery Tiggo 4 Pro': { hl: 'split', gr: 'hex', tl: 'bar', wh: 'multi', clad: 1, rails: 2, sun: 1, rr: 1.2 },
   'Chevrolet Aveo': { hl: 'classic', gr: 'dual', tl: 'L', wh: 'steel' },
   'Chevrolet D-Max': { hl: 'slim', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, fog: 1 },
