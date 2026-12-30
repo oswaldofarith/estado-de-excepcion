@@ -1,0 +1,32 @@
+{
+ "parte": "calle",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "sale en el tráfico con su modelo, su conductor y andando",
+   "ok": true,
+   "extra": "{\"era\":\"ai\",\"max\":6.02,\"cerca\":true,\"abollada\":false,\"key\":\"m_kia_pregio#f3f3f0\"}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "el tráfico": {
+   "n": 55,
+   "vistas": 1,
+   "parqueadas": 0,
+   "anda": [
+    [
+     25.01,
+     9.5
+    ]
+   ]
+  }
+ },
+ "fallas": 0
+}
