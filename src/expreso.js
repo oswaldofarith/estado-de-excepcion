@@ -41,9 +41,11 @@ const MEDIO = 0.95; // medio ancho
 // ¿el contorno p pasa por donde quedaría la furgoneta (con un palmo de aire) o la encierra?
 function pisa(p, x, z, r) {
   const c = Math.cos(r), s = Math.sin(r), hl = 2.55, hw = 1.08, n = p.length;
-  if (pointInFlat(x, z, p)) return true;
+  let adentro = false;
   for (let i = 0; i < n; i += 2) {
-    const j = (i + 2) % n, ax = p[i] - x, az = p[i + 1] - z, bx = p[j] - x, bz = p[j + 1] - z;
+    const j = (i + 2) % n;
+    if (p[i + 1] > z !== p[j + 1] > z && x < ((p[j] - p[i]) * (z - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) adentro = !adentro;
+    const ax = p[i] - x, az = p[i + 1] - z, bx = p[j] - x, bz = p[j + 1] - z;
     // el lado i, visto desde la furgoneta, recortado por su rectángulo
     const u0 = ax * c + az * s, v0 = az * c - ax * s, du = bx * c + bz * s - u0, dv = bz * c - bx * s - v0;
     let t0 = 0, t1 = 1;
@@ -54,7 +56,7 @@ function pisa(p, x, z, r) {
     }
     if (t0 <= t1) return true;
   }
-  return false;
+  return adentro;
 }
 
 // Los puestos junto a la vereda, de este lado de la calle y a unos 10 m de la puerta, sin taparla: con la trompa hacia

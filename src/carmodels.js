@@ -8,7 +8,7 @@ import { matCar } from './carpaint.js';
 import { headMat, tailMat } from './fx.js';
 import { ponHaz } from './haz.js';
 import { buildCarBody, buildCarLights, LIVERY } from './carbody.js';
-import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId } from './car3d.js';
+import { loadIndex, detailFor, detailedBody, detailedShared, attachWheels, detachWheels, detailedDoors, attachDoors, detachDoors, doorGeos, detailedCarsOn, detId, baseDe } from './car3d.js';
 import { adminPrefs } from './adminprefs.js';
 import { sectorOf } from './sectores.js';
 
@@ -344,7 +344,7 @@ export function updateCarLods(vehicles, px, pz) {
     const d = Math.hypot(v.pos.x - px, v.pos.z - pz);
     const lv = body.userData.level || 1;
     let want = v.driver !== 'player' && (lv === 2 ? d > FAR_OUT : d > FAR_IN) ? 2 : 1;
-    if (want === 1 && idx && (on || t.fijo) && idx.has(detId(t.model)) && (v.driver === 'player' || d < (lv === 0 ? NEAR_OUT : NEAR_IN))) {
+    if (want === 1 && idx && (on || t.fijo) && idx.has(baseDe(detId(t.model))) && (v.driver === 'player' || d < (lv === 0 ? NEAR_OUT : NEAR_IN))) {
       _near.push(v); v._lodD = v.driver === 'player' ? -1 : d; v._lodE = e;
       continue;
     }
