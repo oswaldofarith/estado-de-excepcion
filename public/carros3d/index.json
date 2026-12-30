@@ -173,5 +173,40 @@
   "author": "Estado de Excepción",
   "license": "propio",
   "url": ""
+ },
+ {
+  "id": "m_suzuki_forsa_1",
+  "title": "Suzuki Forsa 1 (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_suzuki_forsa_1_tuneado",
+  "title": "Suzuki Forsa 1 tuneado (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_vw_escarabajo",
+  "title": "VW Escarabajo de los años sesenta (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_vitara",
+  "title": "Chevrolet Vitara de 3 puertas (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
+ },
+ {
+  "id": "m_chevrolet_vitara_4x4",
+  "title": "Chevrolet Vitara 4x4 extremo (hecho para el juego a partir de un modelo generado con IA)",
+  "author": "Estado de Excepción",
+  "license": "propio",
+  "url": ""
  }
 ]

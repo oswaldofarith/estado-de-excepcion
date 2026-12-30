@@ -73,8 +73,9 @@ for (const f of FICHAS) {
   const ok = await entero(), m = await mide();
   check(`${m.nombre}: se ve su modelo entero`, ok && !m.cargando, JSON.stringify(m));
   if (LARGO[f]) check(`${m.nombre}: mide lo suyo y está en el piso`, Math.abs(m.largo - LARGO[f]) < 0.7 && Math.abs(m.piso) < 0.1, `${m.largo} m`);
-  const q = await page.evaluate(() => { const it = window.__gye.admin.cur; return { calle: !!it.toggle, colores: document.querySelectorAll('#admin .adm-opts .chip [data-paint]').length, sw: !!document.querySelector(`#admin [data-sw="${it.id}"]`) }; });
-  if (q.calle) check(`${m.nombre}: con sus colores y su interruptor`, q.colores >= 10 && q.sw, JSON.stringify(q));
+  const q = await page.evaluate(() => { const it = window.__gye.admin.cur, chips = [...document.querySelectorAll('#admin .adm-opts .chip [data-paint]')].map((c) => c.dataset.paint), calle = it.toggle ? window.__gye.admin.sampleColors(it.m.id, 4000) : []; return { calle: !!it.toggle, colores: chips.length, enLaCalle: calle.length, faltan: calle.filter((c) => !chips.includes(c)), sw: !!document.querySelector(`#admin [data-sw="${it.id}"]`) }; });
+  // cada modelo tiene su propia paleta: el panel muestra justo los colores con que sale a la calle
+  if (q.calle) check(`${m.nombre}: con sus colores y su interruptor`, q.colores >= 1 && q.colores === q.enLaCalle && !q.faltan.length && q.sw, JSON.stringify(q));
   await page.evaluate(() => { const a = window.__gye.admin; a.controls.autoRotate = false; a.fit(); });
   await page.waitForTimeout(900);
   await foto(`${String(k++).padStart(2, '0')}-${f.replace(/\W+/g, '-')}`);

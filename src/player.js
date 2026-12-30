@@ -11,7 +11,7 @@ import { pisoPie, tickSuelo } from './suelo.js';
 import { pisoAnden } from './anden.js';
 import { yo, casaEn, rumbo, mueve, suelta } from './interior.js';
 import { input } from './input.js';
-import { carPanels, panelOpen, setPanel } from './car3d.js';
+import { carPanels, panelNombre, panelOpen, setPanel } from './car3d.js';
 import { openDoor, closeDoor, doorAngle, doorK, tickDoors, specOf } from './puerta.js';
 import { standPoint, exitPoint, doorScale, planBoard, planExit, solvePose, mirrorPose, walkPath, roundPath, pathLen, pathAt } from './subir.js';
 
@@ -472,6 +472,7 @@ export class Player {
     }
     this.near = this.vehicle || this.entering ? null : this.nearestCar();
     this.nearPanel = this.near ? this.panelNear(this.near) : null;
+    this.nearPanelName = this.nearPanel && panelNombre(this.near, this.nearPanel); // su nombre en los avisos (hud.js)
     this.nearPanelOpen = !!this.nearPanel && panelOpen(this.near, this.nearPanel);
     input.inVehicle = !!this.vehicle;
     input.cojo = this.cojera.activa && !this.vehicle; // no puede correr

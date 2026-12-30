@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Builder, PRIM, M } from './geom.js';
 import { glossify, hexKey, MATE } from './carpaint.js';
+import { escarabajo, lucesEscarabajo } from './escarabajo.js';
 
 // ---------- rasgos de cada modelo ----------
 // hl faros: slim (delgados), split (luz diurna arriba y faro abajo), bar (franja de lado a lado),
@@ -59,6 +60,10 @@ const D = {
   'Chevrolet Groove': { hl: 'split', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1, rails: 1, tone: 'black', hood: 'vee' },
   'Chevrolet Spark': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', fr: 0.9,
     forma: { belt: 1.0, hoodFront: 0.89, noseTop: 0.82, xf: 1.06, roofF: 0.2, roofR: -1.36, xr: -1.66, fxw: 1.092, rxw: -1.293, r: 0.29 } }, // medido en su modelo
+  'Chevrolet Vitara': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', clad: 1,
+    forma: { belt: 1.05, hoodFront: 0.98, noseTop: 0.9, deckY: 1.05, xf: 0.78, roofF: 0.2, roofR: -1.42, xr: -1.56, fxw: 1.096, rxw: -1.095, r: 0.337 } },
+  'Chevrolet Vitara 4x4': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', clad: 1, flares: 1, rails: 1, fog: 1,
+    forma: { H: 1.86, cl: 0.5, faceLo: 0.66, belt: 1.32, hoodFront: 1.18, noseTop: 1.08, deckY: 1.32, xf: 0.82, roofF: 0.22, roofR: -1.45, xr: -1.6, fxw: 1.167, rxw: -1.05, r: 0.47 } },
   'Dongfeng Mage': { hl: 'slim', gr: 'hex', tl: 'bar', wh: 'multi', roof: 1 },
   'Ford F-150': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'multi', flares: 1, step: 1, fog: 1 },
   'Great Wall Poer': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'five', flares: 1, step: 1, rollbar: 1 },
@@ -93,6 +98,10 @@ const D = {
   'Kia Pregio': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel',
     forma: { belt: 1.16, hoodFront: 1.02, noseTop: 0.94, xf: 2.2, roofF: 1.28, roofR: -2.14, xr: -2.37, fxw: 1.246, rxw: -1.277, r: 0.345 } },
   'Aymesa Andino': { hl: 'classic', gr: 'bars', tl: 'vertical', wh: 'steel', rollbar: 1, step: 1, fog: 1 },
+  'Suzuki Forsa 1': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'steel', hood: 'flat', rr: 0.8, hm: 1.1 },
+  'Suzuki Forsa 1 tuneado': { hl: 'classic', gr: 'dual', tl: 'vertical', wh: 'five', hood: 'flat', rr: 0.8, hm: 1.1, flares: 1, spoiler: 1, fog: 1 },
+  // de una sola curva: lo arma escarabajo.js
+  'VW Escarabajo': { hl: 'round', gr: 'closed', tl: 'round', wh: 'steel', curva: 1 },
   // solo de la policía (police.js): no salen en el tráfico
   'Kia Sportage 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five', clad: 1 },
   'Kia Cerato 2015': { hl: 'classic', gr: 'tiger', tl: 'L', wh: 'five' },
@@ -323,6 +332,7 @@ export function shapeOf(m) {
 // para que se agarren los soldados) o 'muni' (negro con franja gris reflectiva): diseños propios, sin escudos.
 // far: versión liviana para los carros lejanos (el mismo contorno, sin parrilla, manillas ni rayos)
 export function buildCarBody(m, color, taxi, livery, far = false) {
+  if (designOf(m).curva) return glossify(escarabajo(color, far).build(), glossFor(color, color));
   const b = new Builder();
   const S = shapeOf(m), { d, g, halfLow, lowSec, cabSec, hwAt, winR, winF, bpx, cpx, hwCab } = S, { o, sil } = m;
   const { X, r, cl, belt, hoodFront, tw, xf, xr, H, roofF, roofR, cw, fxw, rxw, pk, big, bedFloor, faceLo } = d;
@@ -881,6 +891,7 @@ function wheels(b, m, d, g, taxi) {
 
 // ---------- luces (mallas aparte, para que brillen de noche) ----------
 export function buildCarLights(m) {
+  if (designOf(m).curva) return lucesEscarabajo();
   const d = dims(m), g = designOf(m);
   const { X, noseTop, tw, faceLo, big, pk, belt, deckY } = d;
   const fb = new Builder(), tb = new Builder();

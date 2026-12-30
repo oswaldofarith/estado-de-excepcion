@@ -14,6 +14,10 @@ export const TRIPO = {
   m_ford_f_150: ['car:m_ford_f_150'],
   m_hyundai_ioniq_hybrid: ['car:m_hyundai_ioniq_hybrid'],
   m_chevrolet_spark: ['car:m_chevrolet_spark'],
+  m_suzuki_forsa_1: ['car:m_suzuki_forsa_1'],
+  m_suzuki_forsa_1_tuneado: ['car:m_suzuki_forsa_1_tuneado'],
+  m_chevrolet_vitara: ['car:m_chevrolet_vitara'],
+  m_chevrolet_vitara_4x4: ['car:m_chevrolet_vitara_4x4'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
   m_chevrolet_aveo: ['car:m_chevrolet_aveo'], // y su taxi, la misma malla con otra pintura (car3d.js, VARIANTES)
   m_renault_logan: ['car:m_renault_logan'], // y su taxi
@@ -23,6 +27,7 @@ export const TRIPO = {
   m_byd_yuan_pro: ['car:m_byd_yuan_pro'],
   m_renault_duster: ['car:m_renault_duster'],
   m_chery_tiggo_2_pro: ['car:m_chery_tiggo_2_pro'],
+  m_vw_escarabajo: ['car:m_vw_escarabajo'],
   m_segura_ep: ['veh:muni_dmax'],
   m_policia_z9: ['veh:pol_z9'],
   metrovia: ['veh:metro'],
