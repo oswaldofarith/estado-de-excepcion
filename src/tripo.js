@@ -15,6 +15,8 @@ export const TRIPO = {
   m_hyundai_ioniq_hybrid: ['car:m_hyundai_ioniq_hybrid'],
   m_suzuki_forsa_1: ['car:m_suzuki_forsa_1'],
   m_suzuki_forsa_1_tuneado: ['car:m_suzuki_forsa_1_tuneado'],
+  m_chevrolet_vitara: ['car:m_chevrolet_vitara'],
+  m_chevrolet_vitara_4x4: ['car:m_chevrolet_vitara_4x4'],
   m_aymesa_andino: ['car:m_aymesa_andino'],
   m_swm_g01: ['car:m_swm_g01'],
   m_segura_ep: ['veh:muni_dmax'],

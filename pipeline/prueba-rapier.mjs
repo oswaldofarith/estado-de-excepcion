@@ -112,10 +112,10 @@ for (const [n, t] of Object.entries(TIPOS)) {
 }
 // ---------- los dos Vitara (carmodels.js): el de calle y el 4x4 extremo, corto, alto y con llantas de 37 pulgadas ----------
 {
-  const ej = (x, z) => [[x, z], [x, -z], [-x, z], [-x, -z]];
-  const VITARA = { L: 3.62, W: 1.63, H: 1.665, max: 31, acc: 11, grip: 9, mass: 0.72, tall: 1.2, ruedas: ej(1.1, 0.7),
-    man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.344, bajo: 0.34 } };
-  const EXTREMO = { L: 3.74, W: 1.82, H: 1.93, max: 26, acc: 12.5, grip: 9, mass: 1.02, tall: 1.2, ruedas: ej(1.1, 0.77),
+  const ej = (x, a, z) => [[x, z], [x, -z], [a, z], [a, -z]]; // los ejes de cada modelo
+  const VITARA = { L: 3.62, W: 1.63, H: 1.665, max: 31, acc: 11, grip: 9, mass: 0.72, tall: 1.2, ruedas: ej(1.096, -1.095, 0.677),
+    man: { agarre: 0.75, giro: 1.12, volante: 1.1, inercia: 0.8, freno: 0.9, rolido: 2.2, resorte: 0.75, rebota: 0.8, subida: 0.2, traccion: 0.5, peso: 0.06, cg: 0.35, r: 0.337, bajo: 0.34 } };
+  const EXTREMO = { L: 3.9, W: 1.82, H: 2.06, max: 26, acc: 12.5, grip: 9, mass: 1.02, tall: 1.2, ruedas: ej(1.167, -1.05, 0.738),
     man: { agarre: 0.6, giro: 0.94, volante: 0.72, inercia: 1.05, freno: 0.62, rolido: 4, resorte: 0.38, comprime: 0.75, rebota: 0.75, subida: 0.34, traccion: 1, peso: -0.04, cg: 0.48, r: 0.47, bajo: 0.6 } };
   const arma = (t) => { const p = t.man, h = manejo({ ...t, grip: t.grip * p.agarre }); h.brakeK *= p.freno; return specDe(t, h, t.ruedas); };
   const res = {};
