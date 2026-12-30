@@ -1,0 +1,86 @@
+{
+ "parte": "rend",
+ "op": [
+  "tel"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuestan más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":21765,\"dmax\":17453,\"z9\":18382,\"moto\":17844}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuestan más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":24601,\"dmax\":20907,\"z9\":21990,\"moto\":21440}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 109,
+   "tris": 246536,
+   "ms": 422
+  },
+  "arriba, un Haval H6": {
+   "calls": 117,
+   "tris": 268301,
+   "ms": 425
+  },
+  "arriba, la D-Max de civil": {
+   "calls": 114,
+   "tris": 263989,
+   "ms": 433
+  },
+  "arriba, la Z9 de civil": {
+   "calls": 116,
+   "tris": 264918,
+   "ms": 439
+  },
+  "arriba, la moto con su gente": {
+   "calls": 117,
+   "tris": 264380,
+   "ms": 435
+  },
+  "detras, nada": {
+   "calls": 202,
+   "tris": 408491,
+   "ms": 582
+  },
+  "detras, un Haval H6": {
+   "calls": 210,
+   "tris": 433092,
+   "ms": 605
+  },
+  "detras, la D-Max de civil": {
+   "calls": 210,
+   "tris": 429398,
+   "ms": 618
+  },
+  "detras, la Z9 de civil": {
+   "calls": 210,
+   "tris": 430481,
+   "ms": 638
+  },
+  "detras, la moto con su gente": {
+   "calls": 210,
+   "tris": 429931,
+   "ms": 632
+  }
+ },
+ "fallas": 0
+}
