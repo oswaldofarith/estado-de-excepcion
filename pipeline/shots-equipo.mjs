@@ -39,6 +39,17 @@ const datos = (page) => page.evaluate(() => {
 const foto = (page, n) => page.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 88, timeout: 120000 }).catch((e) => console.log('sin captura', n, String(e).split('\n')[0]));
 const espera = async (page, fn, arg, ms = 60000) => { try { await page.waitForFunction(fn, arg, { timeout: ms }); return true; } catch { return false; } };
 
+// Espacio junto al carro: sube. El dibujo sin tarjeta gráfica va a uno o dos cuadros por segundo: se espera con calma y se cuenta qué pasó
+async function espacio(page, eq) {
+  await espera(page, () => !window.__gye.player.maneuver && window.__gye.input.nearCar, null, 120000); // termina de bajarse
+  const como = () => page.evaluate(() => { const p = window.__gye.player, m = p.maneuver, i = window.__gye.input; return JSON.stringify({ cerca: i.nearCar, enCarro: !!p.vehicle, maniobra: m ? { fase: m.phase || 'baja', t: +m.t.toFixed(2), falta: m.len ? +(m.len - m.q).toFixed(2) : 0 } : null, ocupado: p.busyT, golpe: !!p.fBusy, espacio: i.spacePressed, cuadros: window.__gye.renderer.info.render.frame, pos: [+p.pos.x.toFixed(1), +p.pos.z.toFixed(1)], modal: [...document.querySelectorAll('body > div:not(.hidden)')].map((d) => d.id).join(',') }); });
+  console.log(`     [${eq}] antes de Espacio ${await como()}`);
+  await page.keyboard.press('Space');
+  let ok = false;
+  for (let i = 0; i < 9 && !ok; i++) { ok = await espera(page, () => !!window.__gye.player.vehicle, null, 20000); console.log(`     [${eq}] ${(i + 1) * 20} s ${await como()}`); }
+  check(eq, 'Espacio lo sube al carro', ok);
+}
+
 async function abre(browser, eq, conPartida) {
   const E = EQ[eq], ctx = await browser.newContext(E.ctx);
   await ctx.addInitScript(({ punteros: p, toques, partida }) => {
@@ -86,6 +97,7 @@ for (const eq of Object.keys(EQ)) {
   await page.waitForTimeout(5000);
   d = await datos(page);
   await foto(page, `${eq}-jugando`);
+  if (antes && eq === 'pc-sin-tactil') await espacio(page, eq);
   if (!antes) {
     check(eq, E.tactil ? 'jugando: se ven los botones y no la ayuda de teclas' : 'jugando: sin botones y con la ayuda de teclas', d.botones === E.tactil && d.teclas === !E.tactil);
     check(eq, 'la partida y los ajustes siguen', await page.evaluate((n) => window.__gye.wallet.money > 60 && localStorage.getItem('gye-volumen') === n && localStorage.getItem('gye-vista') === 'baja', partida[3]));
@@ -132,8 +144,8 @@ for (const eq of Object.keys(EQ)) {
     if (!E.movil) {
       const enCarro = (v) => espera(page, (v) => !!window.__gye.player.vehicle === v, v, 180000);
       if (!await espera(page, () => window.__gye.input.nearCar, null, 5000)) { await page.keyboard.down('KeyW'); await espera(page, () => window.__gye.input.nearCar, null, 60000); await page.keyboard.up('KeyW'); }
-      if (E.ctx.hasTouch) { await page.touchscreen.tap(700, 200); await hay(true); await page.tap('#btn-enter'); check(eq, '«Subir» lo sube al carro', await enCarro(true)); await page.waitForTimeout(1000); await page.keyboard.press('KeyE'); check(eq, 'E lo baja', await enCarro(false)); await page.waitForTimeout(1500); }
-      await page.keyboard.press('Space'); check(eq, 'Espacio lo sube al carro', await enCarro(true));
+      if (E.ctx.hasTouch) { await page.touchscreen.tap(700, 200); await hay(true); await page.tap('#btn-enter'); check(eq, '«Subir» lo sube al carro', await enCarro(true)); await page.waitForTimeout(1000); await page.keyboard.press('KeyE'); check(eq, 'E lo baja', await enCarro(false)); }
+      await espacio(page, eq);
       await page.waitForTimeout(1000); await page.keyboard.press('KeyE'); check(eq, 'E lo baja del carro', await enCarro(false));
     }
     check(eq, 'sin errores', !errores.length, errores.slice(0, 2).join(' | '));
