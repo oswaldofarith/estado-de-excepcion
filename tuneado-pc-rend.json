@@ -1,0 +1,76 @@
+{
+ "parte": "rend",
+ "op": [
+  "tun"
+ ],
+ "pruebas": [
+  {
+   "n": "arriba: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "arriba: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":43738,\"dmax\":36066,\"forsa\":46124}"
+  },
+  {
+   "n": "detras: se mide con cada una a la vista",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "n": "detras: no cuesta más que las demás",
+   "ok": true,
+   "extra": "{\"haval\":46658,\"dmax\":40000,\"forsa\":49056}"
+  },
+  {
+   "n": "sin errores en la consola",
+   "ok": true,
+   "extra": ""
+  }
+ ],
+ "medidas": {
+  "arriba, nada": {
+   "calls": 143,
+   "tris": 427176,
+   "ms": 1262
+  },
+  "arriba, un Haval H6": {
+   "calls": 156,
+   "tris": 470914,
+   "ms": 1273
+  },
+  "arriba, la D-Max": {
+   "calls": 155,
+   "tris": 463242,
+   "ms": 1271
+  },
+  "arriba, el Forsa": {
+   "calls": 156,
+   "tris": 473300,
+   "ms": 1268
+  },
+  "detras, nada": {
+   "calls": 267,
+   "tris": 636505,
+   "ms": 2177
+  },
+  "detras, un Haval H6": {
+   "calls": 280,
+   "tris": 683163,
+   "ms": 2200
+  },
+  "detras, la D-Max": {
+   "calls": 282,
+   "tris": 676505,
+   "ms": 2210
+  },
+  "detras, el Forsa": {
+   "calls": 281,
+   "tris": 685561,
+   "ms": 2209
+  }
+ },
+ "fallas": 0
+}
