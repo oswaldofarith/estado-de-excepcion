@@ -42,6 +42,21 @@ jobs:
             [ "$r" -lt 6 ] || [ "$m" -ge 6 ] || touch /tmp/rota
           done < /tmp/mal
           [ ! -e /tmp/rota ]
+  azar: # las que dependen del tráfico que toque: varias veces en la rama y en main
+    if: "contains(github.event.head_commit.message, '[azar]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { k: [1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/main/node_modules
+          for i in 1 2 3; do for d in "$PWD" /tmp/main; do (cd $d; timeout 900 node pipeline/smoke-atraque.mjs > /tmp/a-$i-$(basename $d).txt 2>&1 && echo "bien $d" || { echo "mal $d"; grep -v "^ok" /tmp/a-$i-$(basename $d).txt | head -5; }) & done; wait; done
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -83,7 +98,7 @@ jobs:
           - { n: calle-tel, c: "ioniq calle tel" }
           - { n: civiles-panel, c: "civiles panel" }
           - { n: civiles-maneja, c: "civiles maneja" }
-          - { n: manejo, c: "manejo juego" }
+          - { n: manejo, c: manejo, a: juego, m: 1 }
           - { n: misiones, c: missions, m: 1 }
           - { n: guardar, c: save, m: 1 }
     steps:
