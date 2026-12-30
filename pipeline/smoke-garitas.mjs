@@ -1,7 +1,7 @@
 // Las garitas y las portadas no estorban: ningún pilar, garita, letrero ni ala queda encima de un carril, en ninguna entrada.
 // Uso: node pipeline/smoke-garitas.mjs
 import fs from 'node:fs';
-import { cargaCalles, carriles, holgura, LIBRE } from './garitas.mjs';
+import { cargaCalles, carriles, holgura, acomodarArcos, LIBRE } from './garitas.mjs';
 import { ZONAS, colocada, piezas, solidosGarita } from '../src/garitas.js';
 
 let mal = 0; const ve = (ok, t) => { console.log(ok ? 'ok   ' : 'FALLA', t); if (!ok) mal++; };
@@ -27,4 +27,6 @@ ve(!islas.length, `ninguna isla de plumas encima de un carril ${islas.slice(0, 8
 ve(!quedan.length, `cada portada sigue en su entrada ${quedan.slice(0, 8)}`);
 const G = P.celeste.egates.find((q) => q.key === 'estribor'), s = solidosGarita(G, 'madera').find((q) => q.k === 'g');
 ve(!!s && !!G.aj, 'la garita de Estribor está puesta en su sitio nuevo');
+const D = acomodarArcos(P).filter((o) => o.antes < LIBRE - 0.15);
+ve(!D.length, `los arcos de Durán no tienen un pilar en la calle que cruza ${D.map((o) => o.n)}`);
 process.exit(mal ? 1 : 0);

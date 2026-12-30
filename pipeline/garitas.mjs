@@ -241,11 +241,28 @@ export function acomodarTodas(places, casas, log = false) {
   return { tot, res };
 }
 
+// las portadas de Durán son un arco sobre la calle: si quedaron en la esquina, con un pilar en la calle que cruza,
+// se corren por su misma calle hasta que los dos pilares queden libres
+export function acomodarArcos(places) {
+  const S = places.duran || {}, out = [];
+  for (const [n, G] of [...(S.ferro || []).map((f) => [f.k, f.gate]), ['primavera', S.primavera && S.primavera.gate], ['abel', S.abel && S.abel.gate]]) {
+    if (!G) continue;
+    const C = carriles(G, 40), half = G.w / 2 + 1.4, libre = (u, v) => Math.min(...[-1, 1].map((s) => holgura({ u: u + s * half, v: v + 1, L: 1.2, W: 1.2 }, C)));
+    const antes = libre(0, 0);
+    let m = null;
+    if (antes < LIBRE) for (let v = -20; v <= 20; v += 1) for (let u = -4; u <= 4; u += 0.5) { const h = libre(u, v), x = Math.abs(v) + Math.abs(u) + (v > 0 ? 3 : 0); if (h >= LIBRE && C.some((c) => Math.abs(c[0] - u) < 2.6 && Math.abs(c[1] - v) < 1) && (!m || x < m[0])) m = [x, u, v, h]; }
+    if (m) { G.x = r1(G.x - G.oz * m[1] + G.ox * m[2]); G.z = r1(G.z + G.ox * m[1] + G.oz * m[2]); }
+    out.push({ n, antes, despues: m ? m[3] : antes, movida: m && [m[1], m[2]] });
+  }
+  return out;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const casas = cargaCalles(), pf = new URL('places.json', D);
   const places = JSON.parse(fs.readFileSync(pf, 'utf8'));
   const { tot, res } = acomodarTodas(places, casas, true);
   console.log(`Garitas: ${tot.entradas} entradas, ${tot.mal} tenían una pieza sobre un carril; ${tot.falla.length} sin arreglo${tot.falla.length ? ' (' + tot.falla.join(', ') + ')' : ''}; ${tot.muros} tramos de muro abiertos`);
   console.log('la que menos libre queda:', Math.min(...res.map((r) => r.despues)).toFixed(2), 'm');
+  for (const o of acomodarArcos(places)) console.log(`Durán ${o.n}: ${o.antes.toFixed(2)} m libres` + (o.movida ? `, ahora ${o.despues.toFixed(2)} m` : ''));
   fs.writeFileSync(process.argv[2] || pf, JSON.stringify(places));
 }
